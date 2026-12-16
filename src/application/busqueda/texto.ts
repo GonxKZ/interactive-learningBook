@@ -36,6 +36,26 @@ function sinSignos(escrita: string): string {
     .replace(/#$/u, 'sharp');
 }
 
+/**
+ * El inglés británico escribe distinto algunas terminaciones, y las dos formas aparecen en las obras del
+ * libro: «behaviour» y «behavior», «optimisation» y «optimization». Se comparan como las americanas. Las
+ * reglas piden delante una raíz de tres letras o una conocida, para no tocar «four», «rise» ni «filling».
+ */
+const BRITANICAS: readonly (readonly [RegExp, string])[] = [
+  [/(?<=\p{L}{3})our(s?)$/u, 'or$1'],
+  [/(?<=\p{L}{3})is(e|es|ed|ing|er|ers|ation|ations)$/u, 'iz$1'],
+  [/(?<=\p{L}{2})ys(e|es|ed|ing|er|ers)$/u, 'yz$1'],
+  [/^(model|label|signal|marshal|travel|cancel|tunnel|channel|level|fuel)l(ed|ing|er|ers)$/u, '$1$2'],
+  [/^(def|off|lic)ence(s?)$/u, '$1ense$2'],
+];
+
+function aLaAmericana(forma: string): string {
+  return BRITANICAS.reduce(
+    (cambiada, [britanica, americana]) => cambiada.replace(britanica, americana),
+    forma,
+  );
+}
+
 /** «SwissTable» → «Swiss Table»; «XMLHttpRequest» → «XML Http Request». «TLBs» no se parte. */
 function trozos(escrita: string): readonly string[] {
   return escrita
@@ -49,8 +69,8 @@ export function palabrasDe(texto: string): readonly Palabra[] {
     const escrita = sinSignos(encontrada[0]);
     const partes = trozos(escrita);
     return {
-      forma: plegar(escrita),
-      partes: partes.length > 1 ? partes.map(plegar) : [],
+      forma: aLaAmericana(plegar(escrita)),
+      partes: partes.length > 1 ? partes.map((parte) => aLaAmericana(plegar(parte))) : [],
       inicio: encontrada.index,
       fin: encontrada.index + encontrada[0].length,
     };

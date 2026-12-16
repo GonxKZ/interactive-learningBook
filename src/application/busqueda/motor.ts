@@ -8,13 +8,17 @@
  *
  *   1. Lo que se llama así gana a lo que lo menciona. Un campo que la consulta cubre entero («TLB» para
  *      «tlb») va antes que uno que además dice otras cosas («La TLB por dentro»).
- *   2. Entre lo que se llama así, primero lo que enseña: el término, después el capítulo y el apartado que
- *      lo explican, después las láminas y lo demás. Así el capítulo que explica un término va antes que
- *      los que solo lo usan.
+ *   2. Entre lo que se llama así, primero lo que lleva también las palabras pequeñas que se han escrito
+ *      («el muro de memoria» es el capítulo que se titula así antes que el término «muro de memoria»), y
+ *      después lo que enseña: el término, el capítulo y el apartado que lo explican, las láminas y lo
+ *      demás. Así el capítulo que explica un término va antes que los que solo lo usan.
  *   3. En lo demás gana quien coincide mejor (igual antes que empezado o con errata, el título antes que
- *      los datos) y, a igualdad, quien tiene el nombre más corto.
+ *      los datos) y, a igualdad, quien lleva también las palabras pequeñas y quien tiene el nombre más corto.
  *
- * Si todo empata decide el orden alfabético del elemento: el mismo libro da siempre la misma lista.
+ * Las palabras pequeñas («de», «la», «the») no hacen falta para encontrar algo, pero cuentan para ordenar.
+ * La última sí hace falta: puede ser el principio de otra («to» camino de «Tomasulo»), y quien acaba de
+ * escribir «asignación de » va a escribir lo que sigue. Si todo empata decide el orden alfabético del
+ * elemento: el mismo libro da siempre la misma lista.
  */
 import { claseDe } from '#dominio/conexiones/conexiones.ts';
 import type { ClaseDeElemento } from '#dominio/conexiones/conexiones.ts';
@@ -169,6 +173,8 @@ interface Puntuacion {
   readonly nombrado: number;
   /** 3, se llama así; 2, se llama así pero está a medio escribir o con erratas; 1, contiene todo lo buscado; 0, parte. */
   readonly nivel: number;
+  /** Cuántas de las palabras que pueden faltar («de», «the») están en el campo elegido. */
+  readonly vacias: number;
   readonly calidad: number;
   readonly cobertura: number;
   /** 1 si las palabras aparecen en el mismo orden que en la consulta. */
@@ -387,8 +393,11 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
     // La última palabra sigue abierta si no hay nada escrito detrás: quien escribe «memoria vir» no ha terminado.
     const abiertaEn = palabras.at(-1)?.fin === texto.length ? palabras.length - 1 : -1;
     const todasVacias = palabras.every(({ forma }) => esPalabraVacia(forma));
+    // La última palabra hace falta aunque sea vacía. Sin ella, «algoritmo de to» o «asignación de »
+    // volverían a encontrar lo que la letra anterior ya había quitado, y los resultados bailarían.
+    const ultima = palabras.length - 1;
     const buscadas = palabras.map(({ forma }, posicion): Buscada => ({
-      requerida: todasVacias || !esPalabraVacia(forma),
+      requerida: todasVacias || posicion === ultima || !esPalabraVacia(forma),
       ...leerConMemoria(forma, posicion === abiertaEn),
     }));
     // Dos palabras se juntan si las dos tienen significado: «swiss table», no «de c».
@@ -478,6 +487,7 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
     buscadas: readonly Buscada[],
   ): Puntuacion {
     const requeridas = buscadas.flatMap(({ requerida }, cual) => (requerida ? [cual] : []));
+    const opcionales = buscadas.flatMap(({ requerida }, cual) => (requerida ? [] : [cual]));
     /** Lo mejor que encuentra cada palabra buscada en cualquiera de los campos. */
     const mejores = requeridas.map((cual) =>
       Math.max(0, ...encajes.map(([uso, encaje]) => PESO[uso.tipo] * (encaje.parecidos[cual] ?? 0))),
@@ -487,6 +497,7 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
       const parecidos = requeridas.map((cual) => encaje.parecidos[cual] ?? 0);
       const estanTodas = parecidos.every((parecido) => parecido > 0);
       const comoIgual = parecidos.every((parecido) => parecido >= COMO_IGUAL);
+      const vaciasDelUso = opcionales.filter((cual) => (encaje.parecidos[cual] ?? 0) > 0).length;
       const nivel =
         ES_NOMBRE[uso.tipo] && estanTodas && encaje.entero
           ? comoIgual
@@ -497,7 +508,7 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
             : 0;
       const valor =
         (PESO[uso.tipo] * parecidos.reduce((suma, parecido) => suma + parecido, 0)) / parecidos.length;
-      return { uso, encaje, nivel, valor, estanTodas };
+      return { uso, encaje, nivel, valor, estanTodas, vacias: vaciasDelUso };
     });
     const elegido = valorados.reduce((mejor, otro) =>
       otro.nivel > mejor.nivel ||
@@ -514,6 +525,7 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
     return {
       nombrado,
       nivel: elegido.nivel,
+      vacias: elegido.vacias,
       calidad: elegido.estanTodas
         ? elegido.valor
         : mejores.reduce((suma, mejor) => suma + mejor, 0) / mejores.length,
@@ -529,10 +541,11 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
     const claseDeOtra = claseDeCada[otra.nombrado] ?? 0;
     return (
       otra.nivel - una.nivel ||
-      (una.nivel === 3 ? claseDeUna - claseDeOtra : 0) ||
+      (una.nivel === 3 ? otra.vacias - una.vacias || claseDeUna - claseDeOtra : 0) ||
       otra.calidad - una.calidad ||
       otra.cobertura - una.cobertura ||
       otra.orden - una.orden ||
+      otra.vacias - una.vacias ||
       claseDeUna - claseDeOtra ||
       (nombrados[una.nombrado]?.titulo.length ?? 0) - (nombrados[otra.nombrado]?.titulo.length ?? 0) ||
       ordenAlfabetico(nombrados[una.nombrado]?.elemento ?? '', nombrados[otra.nombrado]?.elemento ?? '')

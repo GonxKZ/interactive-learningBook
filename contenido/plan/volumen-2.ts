@@ -3,15 +3,16 @@
  * los asignadores.
  *
  * El volumen abre la caja negra que hay entre un programa y la máquina. La primera mitad cuenta qué
- * hace el núcleo (procesos, hilos, llamadas al sistema, planificación) y cómo funciona la memoria
- * virtual, con recorridos de traducción que se pueden hacer a mano y comprobar. La segunda mitad fija
- * el vocabulario de la memoria que usa el resto del libro (valor, representación, objeto,
+ * hace el núcleo del sistema operativo (procesos, hilos, llamadas al sistema, planificación) y cómo
+ * funciona la memoria virtual, con recorridos de traducción que se pueden hacer a mano y comprobar.
+ * Después, el programa de la partícula escrito en otros seis lenguajes enseña a leerlos, y la segunda
+ * mitad fija el vocabulario de la memoria que usa el resto del libro (valor, representación, objeto,
  * almacenamiento, puntero, handle, índice, ámbito, enlace, duración y vida útil) y lo aplica a C: el
  * ejecutable cargado, las `struct`, los punteros, `malloc` y los asignadores por dentro, las reglas
  * de aliasing y procedencia, y los errores de memoria con sus detectores y sus defensas. Aloja dos
  * laboratorios: lab03 (memoria virtual y traducción) y lab04 (mapa de memoria y asignadores).
  *
- * Cambios respecto al esqueleto, que tenía 28 capítulos y ahora tiene 30 (no se ha quitado nada ni
+ * Cambios respecto al esqueleto, que tenía 28 capítulos y ahora tiene 31 (no se ha quitado nada ni
  * cambiado el orden):
  * - `tlb` (nuevo, se parte `traducir-direcciones`): la TLB, su alcance, PCID e invalidación entre
  *   núcleos. `traducir-direcciones` se queda con las tablas, las entradas y los recorridos a mano,
@@ -19,6 +20,9 @@
  * - `paginas-enormes` (nuevo, se parte `medir-la-memoria`): páginas de 2 MiB y 1 GiB, THP,
  *   hugetlbfs, compactación e hinchazón. `medir-la-memoria` se queda con RSS, PSS, conjunto de
  *   trabajo, grupos de control y NUMA.
+ * - `leer-otros-lenguajes` (nuevo, lo pide quien coordina, justo antes de `objetos-y-valores`): el
+ *   programa de la partícula que el lector ya sabe leer en C, ahora en C++, Java, Python, Rust,
+ *   TypeScript y Bash, para que los capítulos que siguen puedan enseñar código en esos lenguajes.
  * - `pedir-y-devolver-memoria` conserva su identificador y se titula «Pedir y liberar memoria».
  * - `seccionesOrigen` queda vacío en todo el volumen: las 49 secciones de la conversación de origen
  *   tratan de C++ y las desarrolla el volumen 4.
@@ -1620,6 +1624,134 @@ const virtualizacionYContenedores = planificar({
     '03-especificacion-2025-kdoc-ksm',
     '03-especificacion-2025-man-man2_clone',
   ],
+});
+
+const leerOtrosLenguajes = planificar({
+  id: 'leer-otros-lenguajes',
+  titulo: 'El mismo programa en otros seis lenguajes',
+  pregunta: 'Sé leer este programa en C. ¿Cuánto me falta para leerlo en C++, en Rust o en Python?',
+  promesa:
+    'Sabrás leer, pieza a pieza, un programa corto en C++, Java, Python, Rust, TypeScript y Bash: cómo se declara cada cosa, qué marca dónde empieza y acaba un bloque, cómo se imprime, qué hace el lenguaje sin que nadie lo escriba y en qué capítulo se cuenta entera cada construcción.',
+  bloques: ['C'],
+  temas: [
+    {
+      id: 'programa-de-partida',
+      compromiso:
+        'Leer una versión corta del programa de las partículas de `leer-un-programa`, con una sola partícula que avanza tres pasos de 3 en 3, y nombrar sus piezas (el tipo `struct particula`, la función `mover`, que recibe la dirección `&p`, la variable `p`, el bucle `for`, la impresión con `printf` y las llaves) para buscarlas después en los otros seis lenguajes.',
+    },
+    {
+      id: 'preguntas-para-un-lenguaje-nuevo',
+      compromiso:
+        'Hacer a un lenguaje desconocido siempre las mismas preguntas (cómo se declara una variable y una función, qué marca dónde empieza y acaba un bloque, cómo se imprime, por dónde empieza a ejecutarse) y anotar de cada pieza si se escribe igual que en C, si cambia de sitio o si desaparece porque el lenguaje la hace solo.',
+    },
+    {
+      id: 'cpp-funciones-dentro-del-tipo',
+      compromiso:
+        'Leer la partícula en C++ con una `struct` que lleva dentro su función: `p.mover()` donde C escribía `mover(&p)`, `x` y `v` usados sin `p->` dentro de `mover`, `Particula p{0, 3}` con llaves y `std::println` con `{}` donde `printf` ponía `%d`.',
+    },
+    {
+      id: 'cpp-clase-que-nace-y-muere',
+      compromiso:
+        'Leer una `class` de C++ con su parte `public` y su parte `private`, un constructor con lista de inicialización (`: nombre_{nombre}, v_{v}`), un valor inicial escrito junto al campo (`int x_ = 0;`), un destructor (`~Particula`) y una función marcada `const`, y predecir en qué línea se imprimen «nace p1» y «muere p1».',
+    },
+    {
+      id: 'cpp-nombres-y-angulos',
+      compromiso:
+        'Leer `sim::Particula` y `std::vector` como nombres que viven dentro de un espacio de nombres, con `::` para entrar en él, y los ángulos de `std::vector<int>` y de `static_cast<double>` como el hueco donde se escribe un tipo.',
+    },
+    {
+      id: 'cpp-referencias-auto-y-lambda',
+      compromiso:
+        'Leer `const std::vector<int>& valores` como un parámetro que es otro nombre del vector de quien llama, sin copiarlo, `for (int valor : valores)` como un bucle que pasa por todos los elementos, `auto` como un tipo que escribe el compilador y `[](int paso, int x) { … }` como una función sin nombre guardada en una variable.',
+    },
+    {
+      id: 'cpp-new-delete-y-molde',
+      compromiso:
+        'Leer `new sim::Particula{"p1", 3}` como la expresión que pide memoria y construye en ella el objeto, `delete p` como la que lo destruye y libera esa memoria, `nullptr` como el puntero nulo y `static_cast<double>(suma)` como una conversión pedida por escrito, y comprobar que sin ese molde la media sale 4 y no 4,5 sin un solo aviso del compilador.',
+    },
+    {
+      id: 'java',
+      compromiso:
+        'Leer la partícula en Java: todo el código dentro de clases, `public static void main(String[] args)` como el punto de entrada, `new Particula(0, 3)` para crear el objeto, el constructor con `this.x = x` y el `+` de `System.out.println`, que convierte los números en texto y lo une.',
+    },
+    {
+      id: 'python',
+      compromiso:
+        'Leer la partícula en Python: dos puntos y sangría donde C pone llaves, `def` y `class`, `self` como el objeto que llega primero a cada método, `__init__` como el constructor, `range(1, 4)`, que se para antes del 4, y las cadenas `f"…{paso}…"`, sin un solo tipo escrito.',
+    },
+    {
+      id: 'rust',
+      compromiso:
+        'Leer la partícula en Rust: `fn`, `let` y `let mut`, el tipo detrás del nombre (`x: i32`), `impl Particula` para las funciones del tipo, `&self` y `&mut self`, el `&p` que presta la partícula a `informar`, el `!` de `println!`, que avisa de que es una macro, y el rango `1..=3`, que incluye el 3.',
+    },
+    {
+      id: 'typescript',
+      compromiso:
+        'Leer la partícula en TypeScript: los tipos escritos tras dos puntos, que se borran antes de ejecutar, `const` y `let`, la flecha `=>` de una función sin nombre, `new` y `this` como en Java y el texto entre comillas invertidas con `${}`.',
+    },
+    {
+      id: 'bash',
+      compromiso:
+        'Leer la partícula en Bash: la primera línea `#!`, que elige el intérprete, variables sin tipo que se leen con `$`, `x=0` sin espacios junto al igual, `local`, `$1` y `$2` dentro de una función, `$(( x + v ))` para la cuenta, `$( … )` para recoger lo que imprime una orden, `do … done` donde C pone llaves y una función que entrega su resultado imprimiéndolo, porque su `return` solo da el estado de salida.',
+    },
+    {
+      id: 'lo-que-no-se-escribe',
+      compromiso:
+        'Señalar en cada versión lo que ocurre sin estar escrito (el objeto que llega a `mover` sin aparecer entre los paréntesis, la llamada al destructor dentro de `delete`, la conversión de los números a texto en el `+` de Java, los tipos que TypeScript borra antes de ejecutar y el proceso hijo que Bash crea para cada `$( … )`) y comprobar cada cosa con la herramienta que la enseña.',
+    },
+    {
+      id: 'falsos-amigos',
+      compromiso:
+        'Separar los signos que se escriben igual y significan otra cosa según el lenguaje: `&` en C, en C++, en Rust y en Bash, `const` en C++ y en TypeScript, `new` en C++ y en Java, `let` en Rust y en TypeScript, y los dos puntos de C++, Python, Rust y TypeScript.',
+    },
+    {
+      id: 'lo-que-contesta-el-compilador',
+      compromiso:
+        'Quitar una pieza en cada lenguaje y leer lo que contesta su compilador o su intérprete (`let` sin `mut` en Rust, un cuerpo sin sangrar en Python, un objeto `const` al que se le pide `mover()` en C++, `x = 0` con espacios en Bash) para saber qué exige cada uno.',
+    },
+    {
+      id: 'tabla-de-construcciones',
+      compromiso:
+        'Terminar con la tabla de todas las construcciones que han salido y, al lado de cada una, el capítulo del libro que la desmonta entera, para volver a ella cuando un programa posterior traiga algo que no se reconoce.',
+    },
+  ],
+  prerrequisitos: ['leer-un-programa'],
+  dialogaCon: [
+    'procesos',
+    'ambito-y-vida',
+    'objetos-y-abstraccion',
+    'criterios-de-diseno-de-lenguajes',
+    'unidades-de-traduccion',
+    'simbolos-y-contexto',
+    'clases',
+    'construir-y-destruir',
+    'referencias',
+    'deduccion-con-auto',
+    'paquetes-y-lambdas',
+    'conversiones',
+    'de-cpp20-a-cpp23',
+    'genericos-comparados',
+    'jvm',
+    'cadenas-en-java',
+    'nombres-en-python',
+    'prestamos',
+  ],
+  laminas: ['lam-construcciones-y-capitulos'],
+  instrumentos: ['ins-lo-que-no-se-escribe'],
+  terminos: [],
+  fuentes: [
+    '04-especificacion-2024-wg14-c23-n3220',
+    '07-spec-2023-wg21-cpp23-n4950',
+    '09-2026-jls27',
+    '06-2026-python-full-grammar-specification',
+    '09-2026-python-glossary',
+    '09-2015-downey-think-python-2nd-edition',
+    '10-2026-the-rust-programming-language-print',
+    '08-guide-2026-typescript-handbook-generics',
+    '05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years',
+  ],
+  lecturas: ['07-ref-2022-stroustrup-tour-cpp3', '10-2026-rust-by-example-print'],
+  hilos: ['particulas'],
 });
 
 const objetosYValores = planificar({
@@ -3574,8 +3706,22 @@ export const escenasDelVolumen2: readonly EscenaDeLaboratorio[] = [
   },
 ];
 
-/** Disecciones del volumen: cada una desmonta una sola línea de código. */
+/**
+ * Disecciones del volumen. Cada una desmonta símbolo a símbolo una línea de código o, en
+ * `leer-otros-lenguajes`, un programa corto entero. Las ocho de ese capítulo dan el mismo nombre a la
+ * misma pieza en todos los lenguajes, para que tocar una lleve a sus equivalentes.
+ */
 export const diseccionesDelVolumen2: Readonly<Partial<Record<IdCapitulo, readonly IdDiseccion[]>>> = {
+  'leer-otros-lenguajes': [
+    'dis-particula-en-c',
+    'dis-particula-en-cpp',
+    'dis-clase-particula-en-cpp',
+    'dis-particula-en-java',
+    'dis-particula-en-python',
+    'dis-particula-en-rust',
+    'dis-particula-en-typescript',
+    'dis-particula-en-bash',
+  ],
   'ambito-y-vida': ['dis-static'],
 };
 
@@ -3622,6 +3768,7 @@ export const volumen2: PlanDeVolumen = {
     medirLaMemoria,
     sistemasDeArchivos,
     virtualizacionYContenedores,
+    leerOtrosLenguajes,
     objetosYValores,
     ambitoYVida,
     delArchivoAlProceso,

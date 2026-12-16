@@ -4034,7 +4034,7 @@ const borradoDeTipos = planificar({
   id: 'borrado-de-tipos',
   titulo: 'Borrar el tipo',
   pregunta:
-    'std::function<int(int)> guarda una lambda, un puntero a función o un objeto enorme, y siempre ocupa 32 bytes. ¿Dónde mete lo que no cabe, y cómo se consigue polimorfismo en ejecución sin que tus tipos hereden de nada?',
+    'std::function<int(int)> guarda una lambda, un puntero a función o un objeto enorme, y con libstdc++ siempre ocupa 32 bytes. ¿Dónde mete lo que no cabe, y cómo se consigue polimorfismo en ejecución sin que tus tipos hereden de nada?',
   promesa:
     'Sabrás construir a mano el borrado de tipos con la técnica de concepto y modelo (Henney, Parent), explicar std::function y sus parientes con sus costes y su búfer interno, aplicar PImpl como cortafuegos de compilación y conocer std::indirect y std::polymorphic de C++26.',
   bloques: ['J', 'I'],

@@ -42,16 +42,35 @@ export type RelacionViva = Omit<Relacion, 'desde' | 'quorum'>;
  * otro modo no se podría preguntar qué paso la dejó como está, ni verla moverse.
  */
 export interface PiezaViva extends FichaDePieza {
-  /**
-   * Valor actual, legible. Dos instantes con el mismo valor significan que la pieza no ha cambiado:
-   * comparándolos se averigua qué paso la dejó como está.
-   */
+  /** Valor actual, legible. */
   readonly valor: string;
   /** Qué es y qué significa que valga eso ahora. */
   readonly explicacion: string;
   /** Las piezas que contiene ahora. Cada una, al examinarla, dice que esta es su `padre`. */
   readonly partes: readonly IdPieza[];
   readonly relaciones: readonly RelacionViva[];
+}
+
+const loQueSeVe = ({ nombre, padre, valor, cifras = [], partes, relaciones }: PiezaViva): string =>
+  JSON.stringify([
+    nombre,
+    padre,
+    valor,
+    cifras.map((cifra) => [cifra.nombre, cifra.valor]),
+    partes,
+    relaciones.map(({ tipo, hacia, enLamina, matiz }) => [tipo, hacia, enLamina, matiz]),
+  ]);
+
+/**
+ * ¿Es distinta la pieza en estos dos instantes? `null` significa que en ese instante no existe.
+ *
+ * Con esto se averigua qué paso la dejó como está. Comparar solo el valor no basta: un objeto que pasa de
+ * la generación joven a la vieja vale lo mismo y ha cambiado de sitio. La explicación no cuenta, porque
+ * puede hablar de lo que hay alrededor.
+ */
+export function haCambiado(antes: PiezaViva | null, ahora: PiezaViva | null): boolean {
+  if (antes === null || ahora === null) return antes !== ahora;
+  return loQueSeVe(antes) !== loQueSeVe(ahora);
 }
 
 export interface Motor<Configuracion, Estado, Accion, Suceso> {

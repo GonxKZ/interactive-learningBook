@@ -2,20 +2,26 @@
  * Evidencia: lo que el libro muestra porque ha ocurrido, no porque alguien lo haya escrito.
  * Ver docs/adr/0008-evidencia-generada.md
  */
-import type { IdPieza } from '../anatomia/relacion.ts';
-import type { IdEjemplo, IdRayosX } from '../compartido/identificadores.ts';
+import type { Cita, IdEjemplo, IdPieza, IdRayosX } from '../compartido/identificadores.ts';
+import type { Elemento } from '../conexiones/conexiones.ts';
+import type { CategoriaEpistemica } from '../epistemologia/categoria.ts';
 
 // — Ejemplos ejecutables ————————————————————————————————————————————————————
+
+/** Qué tiene que haber escrito el programa: un texto exacto en algún sitio, o una expresión regular. */
+export type SalidaEsperada = { readonly contiene: string } | { readonly patron: string };
 
 /**
  * Qué debe ocurrir al ejecutar un paso. Un programa deliberadamente incorrecto declara cómo falla:
  * si un día deja de fallar, el libro estaría enseñando algo falso y la comprobación lo avisa.
  */
 export type Expectativa =
-  | { readonly clase: 'exito' }
+  | { readonly clase: 'exito'; readonly salida?: SalidaEsperada }
+  /** Termina bien, pero el compilador ha avisado de algo. */
+  | { readonly clase: 'avisa'; readonly diagnostico: string }
   | { readonly clase: 'no-compila'; readonly diagnostico: string }
   | { readonly clase: 'no-enlaza'; readonly diagnostico: string }
-  | { readonly clase: 'termina-con'; readonly codigo: number }
+  | { readonly clase: 'termina-con'; readonly codigo: number; readonly salida?: SalidaEsperada }
   | {
       readonly clase: 'muere-por';
       readonly senal: 'SIGSEGV' | 'SIGABRT' | 'SIGBUS' | 'SIGILL' | 'SIGFPE' | 'SIGTRAP';
@@ -45,6 +51,7 @@ export interface ManifiestoDeEjemplo {
 export interface ResultadoDePaso {
   readonly id: string;
   readonly orden: string;
+  /** `null` si lo mató una señal. */
   readonly codigoDeSalida: number | null;
   readonly senal: string | null;
   readonly salida: string;
@@ -58,6 +65,35 @@ export interface ResultadoDeEjemplo {
   readonly ejecutado: string;
   readonly herramientas: Readonly<Record<string, string>>;
   readonly pasos: readonly ResultadoDePaso[];
+}
+
+function coincide(esperada: SalidaEsperada | undefined, salida: string): boolean {
+  if (esperada === undefined) return true;
+  return 'contiene' in esperada
+    ? salida.includes(esperada.contiene)
+    : new RegExp(esperada.patron, 'mu').test(salida);
+}
+
+/** ¿Ha ocurrido lo que se esperaba? Sirve igual para un ejemplo que para la respuesta de un mito. */
+export function cumple(expectativa: Expectativa, resultado: ResultadoDePaso): boolean {
+  const { codigoDeSalida, senal, salida, errores } = resultado;
+  // Cada herramienta elige por dónde habla: javac usa la salida de errores; mypy, la normal.
+  const haDicho = (texto: string): boolean => errores.includes(texto) || salida.includes(texto);
+  switch (expectativa.clase) {
+    case 'exito':
+      return codigoDeSalida === 0 && coincide(expectativa.salida, salida);
+    case 'avisa':
+      return codigoDeSalida === 0 && haDicho(expectativa.diagnostico);
+    case 'no-compila':
+    case 'no-enlaza':
+      return codigoDeSalida !== 0 && senal === null && haDicho(expectativa.diagnostico);
+    case 'termina-con':
+      return codigoDeSalida === expectativa.codigo && coincide(expectativa.salida, salida);
+    case 'muere-por':
+      return senal === expectativa.senal;
+    case 'detectado-por':
+      return haDicho(expectativa.aviso);
+  }
 }
 
 // — Ejecución paso a paso —————————————————————————————————————————————————————
@@ -89,6 +125,23 @@ export interface MarcoDeLlamada {
   readonly datos: readonly DatoEnMemoria[];
 }
 
+export interface HiloDeEjecucion {
+  readonly id: IdPieza;
+  readonly nombre: string;
+  readonly archivo: string;
+  /** Línea que está a punto de ejecutar; `null` si está dentro de código ajeno o esperando. */
+  readonly linea: number | null;
+  readonly pila: readonly MarcoDeLlamada[];
+}
+
+/** Zona de memoria que no es la pila ni la dinámica: `.data`, `.bss`, `.rodata`, la de cada hilo. */
+export interface RegionDeMemoria {
+  readonly id: IdPieza;
+  readonly nombre: string;
+  readonly queGuarda: string;
+  readonly datos: readonly DatoEnMemoria[];
+}
+
 export interface BloqueDinamico {
   readonly id: IdPieza;
   readonly bytes: number;
@@ -97,12 +150,10 @@ export interface BloqueDinamico {
 }
 
 export interface InstanteDeEjecucion {
-  readonly archivo: string;
-  /** Línea que está a punto de ejecutarse. */
-  readonly linea: number;
-  readonly pila: readonly MarcoDeLlamada[];
+  /** El que acaba de avanzar va primero. */
+  readonly hilos: readonly [HiloDeEjecucion, ...HiloDeEjecucion[]];
+  readonly regiones: readonly RegionDeMemoria[];
   readonly dinamica: readonly BloqueDinamico[];
-  readonly globales: readonly DatoEnMemoria[];
   /** Todo lo que el programa ha escrito hasta ahora. */
   readonly salida: string;
   /** Explicación del autor para este instante, si la hay. */
@@ -121,13 +172,19 @@ export interface Ejecucion {
 
 /** Las ocho profundidades a las que se puede mirar una misma construcción. */
 export const PROFUNDIDADES = [
+  /** El código, tal como se escribe. */
   'fuente',
+  /** Los símbolos en que lo parte el compilador y la regla gramatical que los une. */
   'gramatica',
+  /** Qué exige la norma que signifique. */
   'semantica',
+  /** El árbol sintáctico, con los tipos ya resueltos. */
   'arbol',
+  /** La representación intermedia: LLVM IR, GIMPLE, bytecode, MIR o PTX. */
   'intermedia',
   'ensamblador',
   'bytes',
+  /** Qué hace el procesador con esas instrucciones: puertos, latencias, dependencias. */
   'maquina',
 ] as const;
 export type Profundidad = (typeof PROFUNDIDADES)[number];
@@ -151,7 +208,14 @@ export interface LineaDeCapa {
   readonly origenes: readonly Tramo[];
   /** Explicación propia de esta línea, si la merece. */
   readonly nota?: string;
+  /** Por dónde seguir bajando desde aquí: la lámina de esa unidad, el término, otro capítulo. */
+  readonly sigueEn?: readonly Elemento[];
 }
+
+/** De dónde sale una capa: de una herramienta, o de un documento que alguien ha leído y explica. */
+export type ProcedenciaDeCapa =
+  | { readonly clase: 'generada'; readonly orden: string }
+  | { readonly clase: 'explicada'; readonly categoria: CategoriaEpistemica; readonly cita: Cita };
 
 export interface CapaDeRayosX {
   readonly id: string;
@@ -159,7 +223,7 @@ export interface CapaDeRayosX {
   /** Lo que la distingue de sus hermanas: «x86-64 · GCC 15.2 · -O2». */
   readonly variante: string;
   readonly gramatica: string;
-  readonly orden: string | null;
+  readonly procedencia: ProcedenciaDeCapa;
   readonly lineas: readonly LineaDeCapa[];
 }
 
@@ -196,7 +260,7 @@ export interface SerieMedida {
 }
 
 export interface Medicion {
-  /** «v1-c12/salto-de-linea». */
+  /** El ejemplo cuyo programa mide: «cache/salto-de-linea». El resultado vive en su misma carpeta. */
   readonly id: IdEjemplo;
   readonly huella: string;
   readonly pregunta: string;

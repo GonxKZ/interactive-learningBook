@@ -2147,7 +2147,7 @@ const compilarUnProgramaEnC = planificar({
     {
       id: 'el-objeto-no-es-el-programa',
       compromiso:
-        'Qué contiene un archivo objeto recién compilado: código con huecos, símbolos definidos y sin definir, y la lista de reubicaciones que dice cómo rellenar cada hueco.',
+        'Qué contiene un archivo objeto recién compilado: código con huecos, símbolos definidos y sin definir, y la lista de relocalizaciones que dice cómo rellenar cada hueco.',
     },
     {
       id: 'lo-que-anade-el-enlazador',

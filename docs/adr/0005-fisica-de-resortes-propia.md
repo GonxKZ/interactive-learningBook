@@ -16,11 +16,12 @@ Además, las animaciones no deben depender del hilo principal: si un laboratorio
 4. **Los gestos entregan su velocidad** al resorte al soltar.
 5. **`prefers-reduced-motion`** sustituye los desplazamientos por un cambio inmediato o un fundido breve. La lógica no cambia: es el mismo objetivo sin trayecto.
 6. **En lienzo** (grafo, partículas) se usa la misma solución evaluada por fotograma.
+7. **Cuándo se para.** Un resorte, en teoría, no termina nunca. Aquí se da por parado cuando la energía que le queda no basta para alejarlo del objetivo más que un umbral: un cuarto de píxel en los desplazamientos, una milésima en las escalas y cuatro milésimas en las opacidades. Como la energía solo baja, pasado ese momento no puede volver a moverse de forma visible. Cortar antes daría un salto al final.
 
 ## Alternativas descartadas
 
-- **Motion.** Excelente biblioteca, y usa la misma idea de `linear()`. Pero el armazón de lectura no lleva React, el presupuesto inicial es de 60 KB y necesitamos la misma física en DOM y en lienzo, probada con propiedades. Nuestra versión son unos cientos de líneas.
-- **Transiciones CSS con Bézier.** Aceptables para un cambio de color; no para nada que se mueva.
+- **Motion.** Usa la misma idea de `linear()` y funciona muy bien. Pero el armazón de lectura no lleva React, el presupuesto inicial es de 60 KB y necesitamos la misma física en DOM y en lienzo, probada con propiedades. Nuestra versión son unos cientos de líneas.
+- **Transiciones CSS con Bézier.** Valen para un cambio de color, pero no para nada que se mueva.
 - **Integración numérica por fotograma en el DOM.** Ocupa el hilo principal justo cuando más ocupado está.
 
 ## Consecuencias

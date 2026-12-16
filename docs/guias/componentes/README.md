@@ -2,7 +2,7 @@
 
 Todo lo que se puede usar dentro de un `.mdx` sin importarlo. Los ejemplos de esta página se compilan en las pruebas (`pnpm pruebas:construccion`), así que se pueden copiar tal cual.
 
-> **Qué se comprueba hoy.** La construcción se detiene con una fórmula mal escrita, con una marca sin cerrar en la pregunta de una predicción, con un capítulo fuera de su carpeta o con dos que se llaman igual. Que los identificadores existan y que no falte ninguna propiedad lo hará `pnpm contenido:comprobar`, que se está escribiendo en otra rama. Hasta que llegue, un identificador inventado se publica sin avisar.
+> **Qué se comprueba hoy.** La construcción se detiene con una fórmula mal escrita o con un enlace dentro, con unos dólares que no forman una fórmula clara, con una barra que parte la celda de una tabla, con una fórmula en un titular, con una marca sin cerrar en la pregunta de una predicción, con un capítulo fuera de su carpeta o guardado como `.md`, y con dos que se llaman igual. Que los identificadores existan y que no falte ninguna propiedad lo hará `pnpm contenido:comprobar`, que se está escribiendo en otra rama. Hasta que llegue, un identificador inventado se publica sin avisar.
 
 Los componentes que enseñan algo leen sus datos de un archivo con tipos, y en el texto solo se escribe el identificador. Así el contenido se comprueba, se reutiliza y se conecta con el resto del libro.
 
@@ -50,7 +50,7 @@ Los argumentos no siempre pasan por la pila. <Epi c="abi">En System V, el primer
 
 Enlazan con otro capítulo, si se quiere en un apartado concreto, y con un momento de la historia. El identificador de un capítulo es su nombre; el número se calcula y lo añade el componente.
 
-El de un apartado es su titular en minúsculas, con guiones en lugar de espacios, sin signos y con sus tildes: «Quién avisa, y cuándo» es `quién-avisa-y-cuándo`. Es el mismo que sale en la barra de direcciones al pulsar el titular.
+El de un apartado es su titular en minúsculas, con guiones en lugar de espacios, sin signos y con sus tildes: «Quién avisa, y cuándo» es `quién-avisa-y-cuándo`.
 
 ```mdx
 Lo desmontamos en <C id="procesos" a="copia-en-escritura">copia en escritura</C>.
@@ -150,6 +150,8 @@ Una fórmula con símbolos que se explican, se leen en voz alta y se mueven. Los
 
 Un bloque de 64 bytes cabe en $2^6$, así que hacen falta seis bits para elegir un byte dentro de él.
 ```
+
+Entre dólares solo va una fórmula, con cada dólar pegado a ella por dentro y sin una letra ni una cifra pegada por fuera: `$2^6$`. Los dólares de una orden o de un precio se escriben `\$HOME` o dentro del código, `` `$HOME` ``; si no, la construcción se detiene y dice en qué línea están. Las palabras con tilde o con eñe van dentro de `\text{}` (`\text{tamaño}`), y ni `¿`, ni `¡`, ni las comillas `« »` entran en una fórmula. En una tabla, la barra de una fórmula se escribe `\vert` (o `\mid`, si se lee «tal que») y la de un código, `\|`, porque una barra suelta parte la celda. Un titular no lleva fórmulas: su dirección y el índice la repetirían tres veces.
 
 ### `<Cronologia hitos>`
 

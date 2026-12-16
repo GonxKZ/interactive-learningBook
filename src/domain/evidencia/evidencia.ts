@@ -95,8 +95,10 @@ function coincide(esperada: SalidaEsperada | undefined, salida: string): boolean
 }
 
 /**
- * Cómo empieza el informe de cada detector. Todos hablan por la salida de errores. Que un programa
- * escriba «heap-use-after-free» por su cuenta no significa que alguien lo haya detectado.
+ * Lo que cada detector escribe solo cuando ha encontrado algo. Todos hablan por la salida de errores.
+ * Que un programa escriba «heap-use-after-free» por su cuenta no significa que alguien lo haya
+ * detectado. Valgrind escribe siempre un resumen, también cuando no hay nada («definitely lost:
+ * 0 bytes»), así que de él se mira la cuenta de errores.
  */
 const INFORME_DE: Readonly<Record<Detector, RegExp>> = {
   address: /ERROR: AddressSanitizer: /u,
@@ -104,7 +106,7 @@ const INFORME_DE: Readonly<Record<Detector, RegExp>> = {
   thread: /WARNING: ThreadSanitizer: /u,
   memory: /WARNING: MemorySanitizer: /u,
   leak: /ERROR: LeakSanitizer: /u,
-  valgrind: /^==\d+== /mu,
+  valgrind: /^==\d+== ERROR SUMMARY: [1-9]/mu,
   miri: /^error: Undefined Behavior: /mu,
 };
 

@@ -21,9 +21,10 @@
  *   trabajo, grupos de control y NUMA.
  * - `seccionesOrigen` queda vacío en todo el volumen: las 49 secciones de la conversación de origen
  *   tratan de C++ y las desarrolla el volumen 4.
- * - `alineacion`, `representacion-de-valor` y `estado` no son términos de este volumen: los construye
- *   el volumen 1 (`bytes-y-texto` y `que-es-calcular`), que se lee antes, y aquí se usan sin definirlos
- *   otra vez.
+ * - Términos, según el reparto de quien coordina: `alineacion`, `representacion-de-valor`, `estado`,
+ *   `direccion` y `numa` los construye el volumen 1, que se lee antes, y aquí se usan sin definirlos
+ *   otra vez. `objetos-y-valores` construye `tipo`, `detectores-de-memoria` construye
+ *   `puntero-etiquetado`, y `defensas-de-memoria`, `handle-con-generacion` y `capacidad-de-cheri`.
  * - Al final del archivo hay tres listas que el contrato todavía no recoge: las escenas de lab03 y
  *   lab04 repartidas por capítulo, las disecciones y los hitos que el volumen menciona sin contar.
  */
@@ -651,7 +652,7 @@ const memoriaVirtual = planificar({
     'direccion-virtual',
     'direccion-fisica',
     'pagina',
-    'marco',
+    'marco-de-pagina',
     'mmu',
   ],
   fuentes: [
@@ -1354,7 +1355,7 @@ const medirLaMemoria = planificar({
     {
       id: 'acceso-no-uniforme',
       compromiso:
-        'Explicar el acceso no uniforme a la memoria (NUMA): nodos, distancias y por qué la misma lectura tarda distinto según el núcleo que la haga.',
+        'Medir el acceso no uniforme a la memoria (NUMA), que presentó `mover-datos`: nodos, distancias y por qué la misma lectura tarda distinto según el núcleo que la haga.',
     },
     {
       id: 'politicas-numa',
@@ -1379,7 +1380,7 @@ const medirLaMemoria = planificar({
   laminas: ['lam-cuatro-procesos-cien-megas'],
   instrumentos: ['ins-que-numero-mirar'],
   rayosx: ['rx-pss-al-morir-los-hermanos'],
-  terminos: ['memoria-proporcional', 'grupo-de-control', 'acceso-no-uniforme'],
+  terminos: ['memoria-proporcional', 'grupo-de-control'],
   fuentes: [
     '03-especificacion-2025-man-man5_proc_pid_smaps',
     '03-especificacion-2025-man-man5_proc_pid_status',
@@ -1638,6 +1639,11 @@ const objetosYValores = planificar({
         'Leer los bytes de cualquier objeto a través de `unsigned char` y decir qué garantiza la norma de C cuando se hace.',
     },
     {
+      id: 'tipo',
+      compromiso:
+        'Definir el tipo en general, lo que dice qué significan unos bytes y qué se puede hacer con ellos, con la regla de la norma de C de que el significado de un valor guardado en un objeto lo decide el tipo de la expresión con que se lee, y dejar a `que-es-un-tipo` los tipos propios de C++.',
+    },
+    {
       id: 'almacenamiento',
       compromiso:
         'Definir el almacenamiento como bytes con dirección, y explicar con la norma de C por qué un objeto es una región de almacenamiento cuyo contenido puede representar valores.',
@@ -1725,6 +1731,7 @@ const objetosYValores = planificar({
     'variable',
     'valor',
     'representacion-de-objeto',
+    'tipo',
     'almacenamiento',
     'puntero',
     'handle',
@@ -2655,9 +2662,9 @@ const asignadoresMultinucleo = planificar({
         'Explicar por qué un asignador con un solo cerrojo deja de ir más rápido al añadir hilos, y medir que el `malloc` de glibc sí sigue ganando hasta 16 hilos en una prueba sencilla.',
     },
     {
-      id: 'falso-compartir-en-el-asignador',
+      id: 'comparticion-falsa-en-el-asignador',
       compromiso:
-        'Explicar cómo un asignador provoca falso compartir al dar a dos hilos objetos de la misma línea de caché, y cómo lo evita.',
+        'Explicar cómo un asignador provoca compartición falsa al dar a dos hilos objetos de la misma línea de caché, y cómo lo evita.',
     },
     {
       id: 'productor-consumidor',
@@ -3177,7 +3184,7 @@ const detectoresDeMemoria = planificar({
     {
       id: 'hwasan-y-kasan',
       compromiso:
-        'Explicar cómo usa HWASan el byte alto del puntero como etiqueta y cómo lleva KASAN estas técnicas al núcleo en sus tres modos.',
+        'Explicar qué es un puntero etiquetado (uno que guarda información en bits que la dirección no usa, como el byte alto que AArch64 permite ignorar), cómo usa HWASan ese byte como etiqueta y cómo lleva KASAN estas técnicas al núcleo de Linux en sus tres modos.',
     },
     {
       id: 'el-optimizador-borra-el-error',
@@ -3214,7 +3221,7 @@ const detectoresDeMemoria = planificar({
   laminas: ['lam-memoria-sombra-de-asan', 'lam-que-ve-cada-detector'],
   instrumentos: ['ins-calcular-la-sombra'],
   rayosx: ['rx-asan-nombra-el-error', 'rx-el-optimizador-borra-el-error', 'rx-sanitizadores-en-verde'],
-  terminos: ['memoria-sombra', 'zona-roja', 'sanitizador'],
+  terminos: ['memoria-sombra', 'zona-roja', 'sanitizador', 'puntero-etiquetado'],
   fuentes: [
     '04-paper-2012-serebryany-asan-2012',
     '04-especificacion-2025-clang-asan',
@@ -3298,7 +3305,7 @@ const defensasDeMemoria = planificar({
     {
       id: 'punteros-etiquetados',
       compromiso:
-        'Explicar los punteros etiquetados, que usan bits del puntero que la dirección no necesita (como el byte alto que AArch64 permite ignorar), y por qué rompen la idea de que un puntero es un entero con una dirección.',
+        'Volver a los punteros etiquetados de `detectores-de-memoria` para ver qué hace el hardware con los bits que la dirección no necesita (el byte alto que AArch64 permite ignorar) y por qué rompen la idea de que un puntero es un entero con una dirección.',
     },
     {
       id: 'capacidades',
@@ -3337,7 +3344,7 @@ const defensasDeMemoria = planificar({
   laminas: ['lam-defensas-sobre-un-marco-de-pila', 'lam-una-capacidad-cheri'],
   instrumentos: ['ins-etiquetas-de-memoria'],
   rayosx: ['rx-tres-finales-para-un-desbordamiento', 'rx-handle-caducado'],
-  terminos: ['canario', 'etiquetado-de-memoria', 'capacidad'],
+  terminos: ['canario', 'etiquetado-de-memoria', 'handle-con-generacion', 'capacidad-de-cheri'],
   fuentes: [
     '04-paper-2013-szekeres-sok-2013',
     '04-paper-2018-serebryany-mte-2018',
@@ -3567,7 +3574,7 @@ export const diseccionesDelVolumen2: Readonly<Partial<Record<IdCapitulo, readonl
 
 /**
  * Hitos que el volumen menciona sin contar su historia. Los declara un capítulo de otro volumen. El de
- * los cursos de 2025 se ha pedido a `rutas-y-especialidades` (volumen 3), que todavía no lo tiene.
+ * los cursos de 2025 lo relata `rutas-y-especialidades` (volumen 3), según el reparto.
  */
 export const hitosQueSoloMencionaElVolumen2: Readonly<Partial<Record<IdCapitulo, readonly IdHito[]>>> = {
   'nucleo-y-privilegios': ['ms-2025-mit-stanford-cmu-parallel-systems-courses'],

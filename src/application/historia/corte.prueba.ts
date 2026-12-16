@@ -45,6 +45,11 @@ describe('el estrato de un hito', () => {
     expect(estratoDe(hito('ms-1970-unix', 1970, 'hilo', [SISTEMA, SILICIO]))).toBe(2);
   });
 
+  it('si dos volúmenes dicen tener la misma carpeta, la carpeta es del primero', () => {
+    const doble = estratoDeHito([volumen(1, 'Silicio', [CACHES]), volumen(2, 'Sistema', [SISTEMA, CACHES])]);
+    expect(doble(hito('ms-1980-cache', 1980, 'hilo', [CACHES]))).toBe(1);
+  });
+
   it('se niega a elegir entre dos capítulos que cuentan el mismo hito', () => {
     const repetido = [
       ...plan,

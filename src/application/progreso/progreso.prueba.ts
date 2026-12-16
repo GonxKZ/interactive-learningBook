@@ -3,10 +3,10 @@ import { avanceEn, dondeSeguir } from './progreso.ts';
 import type { Marca } from './progreso.ts';
 
 const leido = (elemento: `seccion:${string}#${string}`): Marca => ({ clase: 'leido', elemento, cuando: 1 });
-const posicion = (capitulo: string, seccion: `${string}#${string}`, cuando: number): Marca => ({
+const posicion = (capitulo: string, apartado: string, cuando: number): Marca => ({
   clase: 'posicion',
   elemento: `capitulo:${capitulo}`,
-  seccion,
+  apartado,
   cuando,
 });
 
@@ -24,13 +24,9 @@ describe('progreso', () => {
   });
 
   it('propone seguir por lo último que se leyó, esté donde esté en la lista', () => {
-    const marcas = [
-      posicion('tlb', 'tlb#c', 20),
-      posicion('cache', 'cache#a', 30),
-      posicion('gpu', 'gpu#a', 10),
-    ];
+    const marcas = [posicion('tlb', 'c', 20), posicion('cache', 'a', 30), posicion('gpu', 'a', 10)];
     expect(dondeSeguir(marcas)).toBe('cache#a');
-    expect(dondeSeguir([posicion('tlb', 'tlb#c', 20), posicion('gpu', 'gpu#a', 20)])).toBe('tlb#c');
+    expect(dondeSeguir([posicion('tlb', 'c', 20), posicion('gpu', 'a', 20)])).toBe('tlb#c');
     expect(dondeSeguir([leido('seccion:tlb#a')])).toBeNull();
     expect(dondeSeguir([])).toBeNull();
   });

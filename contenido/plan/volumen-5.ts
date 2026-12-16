@@ -2255,7 +2255,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'regla-del-huerfano',
           compromiso:
-            'Por qué no se puede implementar un rasgo ajeno para un tipo ajeno (E0117) y qué evita: dos bibliotecas con implementaciones que chocan.',
+            'Por qué no se puede implementar un rasgo ajeno para un tipo ajeno (E0117) y qué evita: dos bibliotecas con implementaciones que chocan. Cómo se sortea envolviendo el tipo ajeno en una estructura propia de un solo campo, que ocupa lo mismo; el patrón del tipo nuevo completo es de idiomas-de-cpp-y-rust.',
         },
         {
           id: 'tipos-asociados',
@@ -2270,17 +2270,12 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'estado-de-tipo',
           compromiso:
-            'Cómo se guarda el estado de un protocolo en el tipo (Archivo<Cerrado>, Archivo<Abierto>) para que llamar en mal momento no compile, con la idea de Aldrich de 2009.',
+            'Cómo se guarda el estado de un protocolo en el tipo (Archivo<Cerrado>, Archivo<Abierto>) para que llamar en mal momento no compile, y por qué eso exige controlar los alias del objeto: Aldrich lo hacía en 2009 con permisos y Rust lo hace con métodos que consumen self. El idioma con tipos de tamaño cero es de idiomas-de-cpp-y-rust.',
         },
         {
           id: 'tipos-avanzados-y-personas',
           compromiso:
             'Qué encontraron Coblenz y otros en 2020 al estudiar si la propiedad y el estado de tipo se pueden usar en la práctica.',
-        },
-        {
-          id: 'nuevo-tipo',
-          compromiso:
-            'El patrón newtype: envolver un tipo para darle otro significado o implementar rasgos ajenos, sin coste en memoria.',
         },
         {
           id: 'optimizacion-de-nicho',
@@ -2315,7 +2310,6 @@ export const volumen5: PlanDeVolumen = {
         'tipo-asociado',
         'estado-de-tipo',
         'optimizacion-de-nicho',
-        'nuevo-tipo',
       ],
       fuentes: [
         '10-2026-the-rust-reference-print',

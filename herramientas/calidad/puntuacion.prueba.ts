@@ -12,7 +12,7 @@ describe('puntuación de mutación', () => {
     const puntuaciones = puntuar({
       files: {
         'b.ts': mutantes({ Killed: 9, Timeout: 1 }),
-        'a.ts': mutantes({ Killed: 2, Survived: 1, NoCoverage: 1, CompileError: 7, Ignored: 3 }),
+        'a.ts': mutantes({ Killed: 2, Survived: 1, NoCoverage: 1, CompileError: 7 }),
         'tipos.ts': mutantes({}),
       },
     });
@@ -23,6 +23,11 @@ describe('puntuación de mutación', () => {
     ]);
     expect(porDebajo(puntuaciones, 75).map(({ archivo }) => archivo)).toEqual(['a.ts']);
     expect(porDebajo(puntuaciones, 50)).toEqual([]);
+  });
+
+  it('mandar ignorar los mutantes no es haberlos detectado', () => {
+    const [callado] = puntuar({ files: { 'callado.ts': mutantes({ Ignored: 8 }) } });
+    expect(callado).toEqual({ archivo: 'callado.ts', detectados: 0, total: 8, porcentaje: 0 });
   });
 });
 

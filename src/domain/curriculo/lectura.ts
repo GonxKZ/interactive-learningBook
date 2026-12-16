@@ -61,6 +61,8 @@ interface Conocimiento {
   readonly adelantado: boolean;
 }
 
+const QUE_HACE = { usa: 'da por sabido', adelanta: 'adelanta', consulta: 'enlaza' } as const;
+
 function huecoDe(uso: Uso, aqui: IdCapitulo, conocimiento: Conocimiento): string | null {
   const { responsable, construido, adelantado } = conocimiento;
   switch (uso.clase) {
@@ -77,7 +79,9 @@ function huecoDe(uso: Uso, aqui: IdCapitulo, conocimiento: Conocimiento): string
     case 'usa':
     case 'adelanta':
     case 'consulta':
-      if (responsable === undefined) return `${aqui} nombra «${uso.termino}», que ningún capítulo construye`;
+      if (responsable === undefined) {
+        return `${aqui} ${QUE_HACE[uso.clase]} «${uso.termino}», que ningún capítulo construye`;
+      }
       if (uso.clase === 'usa' && !construido && !adelantado) {
         return `${aqui} da por sabido «${uso.termino}» antes de construirlo (${responsable})`;
       }
@@ -88,7 +92,8 @@ function huecoDe(uso: Uso, aqui: IdCapitulo, conocimiento: Conocimiento): string
 }
 
 /**
- * Recorre un capítulo y anota sus huecos. `construidos` va creciendo con lo que se define.
+ * Recorre un capítulo y anota sus huecos. `construidos` va creciendo con lo que define quien debe: una
+ * definición fuera de su capítulo es un error, y no cuenta.
  *
  * Si el capítulo que explica un término va antes pero aún no está escrito, se da por leído: ese capítulo
  * figura entre los pendientes, y con pendientes no se publica.
@@ -108,7 +113,7 @@ function huecosDelTexto(
       construido: construidos.has(termino) || (responsable !== undefined && pendientes.has(responsable)),
       adelantado: adelantados.has(termino),
     });
-    if (uso.clase === 'define') construidos.add(termino);
+    if (uso.clase === 'define' && responsable === texto.capitulo) construidos.add(termino);
     if (uso.clase === 'adelanta') adelantados.add(termino);
     return hueco === null ? [] : [hueco];
   });
@@ -198,7 +203,8 @@ export interface Dependencia {
 
 /**
  * Qué hace falta haber leído para entender cada capítulo, y por qué. Nadie lo declara: sale de los
- * términos que el texto da por sabidos. Recorrido al revés, dice qué puertas abre cada capítulo.
+ * términos que el texto da por sabidos, los enlace o los escriba como una palabra corriente. Recorrido al
+ * revés, dice qué puertas abre cada capítulo.
  */
 export function dependencias(
   plan: readonly PlanDeVolumen[],
@@ -207,10 +213,11 @@ export function dependencias(
   const dueno = responsables(plan);
   return textos.flatMap(({ capitulo, usos }) => {
     const porOrigen = new Map<IdCapitulo, Set<IdTermino>>();
-    for (const uso of usos) {
-      const origen = uso.clase === 'usa' ? dueno.get(uso.termino) : undefined;
-      if (origen === undefined || origen === capitulo || uso.termino === null) continue;
-      porOrigen.set(origen, (porOrigen.get(origen) ?? new Set()).add(uso.termino));
+    for (const { clase, termino } of usos) {
+      if (termino === null || (clase !== 'usa' && clase !== 'nombra')) continue;
+      const origen = dueno.get(termino);
+      if (origen === undefined || origen === capitulo) continue;
+      porOrigen.set(origen, (porOrigen.get(origen) ?? new Set()).add(termino));
     }
     return [...porOrigen].map(([necesita, terminos]) => ({ capitulo, necesita, terminos: [...terminos] }));
   });

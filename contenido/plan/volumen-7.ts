@@ -587,7 +587,7 @@ const c05 = planificar({
     {
       id: 'particulas-con-paso-fijo',
       compromiso:
-        'Cómo avanza el proyecto de partículas con paso fijo y cómo una suma de comprobación del estado tras miles de pasos demuestra que dos ejecuciones son idénticas.',
+        'Cómo avanza el proyecto de partículas con paso fijo y cómo la huella SHA-256 del volcado canónico del volumen 6 (las partículas ordenadas por identificador, con los bits de cada campo) tras miles de pasos demuestra que dos ejecuciones son idénticas.',
     },
     {
       id: 'bases-de-tiempo-historicas',
@@ -602,6 +602,7 @@ const c05 = planificar({
     'fisica-de-cuerpos-rigidos',
     'trabajos-del-fotograma',
     'relojes-logicos',
+    'particulas-en-cpu',
   ],
   hitos: ['ms-2006-game-loop-physics-bvh'],
   laminas: ['lam-linea-de-tiempo-del-bucle'],
@@ -1665,13 +1666,13 @@ const c15 = planificar({
   pregunta:
     'Tengo tres tipos de partícula con comportamientos distintos: ¿las escribo con herencia y virtuales, con una tabla de funciones, con std::variant, con un array por tipo o con un ECS, y cómo sé que las cinco dan el mismo resultado?',
   promesa:
-    'Sabrás escribir el mismo simulador de partículas de cinco formas, comprobar con una suma de comprobación que las cinco calculan lo mismo y comparar lo que ocupa cada una en memoria, cuántas indirecciones hace por paso y cuánto cuesta añadirle un tipo nuevo.',
+    'Sabrás escribir el mismo simulador de partículas de cinco formas, comprobar con la huella SHA-256 del volcado canónico que las cinco calculan lo mismo y comparar lo que ocupa cada una en memoria, cuántas indirecciones hace por paso y cuánto cuesta añadirle un tipo nuevo.',
   bloques: ['P'],
   temas: [
     {
       id: 'mismo-problema-cinco-veces',
       compromiso:
-        'El problema de partículas «P» con tres comportamientos, su estado inicial a partir de una semilla y lo que deben cumplir las cinco versiones para poder compararse.',
+        'El problema de partículas «P» con las constantes y el orden de operaciones del volumen 6, repartido en tres comportamientos, su estado inicial a partir de una semilla y lo que deben cumplir las cinco versiones para poder compararse.',
     },
     {
       id: 'jerarquia-con-virtuales',
@@ -1706,7 +1707,7 @@ const c15 = planificar({
     {
       id: 'demostrar-que-hacen-lo-mismo',
       compromiso:
-        'Cómo se demuestra que las cinco versiones calculan lo mismo: misma semilla, mismos pasos, estado ordenado por identificador y una suma de comprobación, sin que el compilador fusione operaciones de forma distinta en cada una.',
+        'Cómo se demuestra que las cinco versiones calculan lo mismo: misma semilla, mismos pasos y la huella SHA-256 del volcado canónico, con el estado ordenado por identificador, sin que el compilador fusione operaciones de forma distinta en cada una.',
     },
     {
       id: 'medir-lo-que-cuesta',
@@ -1736,7 +1737,7 @@ const c15 = planificar({
     {
       id: 'paradigmas-que-conviven',
       compromiso:
-        'Un mismo motor con ECS para las partículas, objetos con virtuales para lo que es raro y funciones puras dentro de los sistemas, comprobando que la suma no cambia.',
+        'Un mismo motor con ECS para las partículas, objetos con virtuales para lo que es raro y funciones puras dentro de los sistemas, comprobando que la huella del volcado no cambia.',
     },
   ],
   prerrequisitos: ['diseno-orientado-a-datos', 'herencia-y-despacho'],
@@ -1751,7 +1752,7 @@ const c15 = planificar({
   laboratorios: ['lab10'],
   laminas: ['lam-cinco-formas-en-memoria'],
   instrumentos: ['ins-anadir-un-tipo'],
-  terminos: ['tabla-de-funciones', 'componente', 'suma-de-comprobacion-de-estado'],
+  terminos: ['tabla-de-funciones', 'componente'],
   fuentes: [
     '15_pap_2018_nikolov_oop_is_dead_long_live_dod_cppcon',
     '15_lib_2014_nystrom_gpp_component',

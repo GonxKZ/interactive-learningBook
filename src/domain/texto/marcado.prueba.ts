@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { analizarMarcado, aTextoPlano, escribirMarcado, terminosMencionados } from './marcado.ts';
 
+const fragmentos = (fuente: string) => {
+  const { fragmentos, errores } = analizarMarcado(fuente);
+  expect(errores).toEqual([]);
+  return fragmentos;
+};
+
 describe('marcado de los textos en datos', () => {
   it('reconoce cada marca y conserva el texto que las separa', () => {
-    expect(analizarMarcado('Un `int` **no** es *siempre* [[alineacion|de 4 bytes]], [[abi]].')).toEqual([
+    expect(fragmentos('Un `int` **no** es *siempre* [[alineacion|de 4 bytes]], [[abi]].')).toEqual([
       { clase: 'texto', texto: 'Un ' },
       { clase: 'codigo', texto: 'int' },
       { clase: 'texto', texto: ' ' },
@@ -16,26 +22,66 @@ describe('marcado de los textos en datos', () => {
       { clase: 'termino', id: 'abi', texto: null },
       { clase: 'texto', texto: '.' },
     ]);
+    expect(analizarMarcado('')).toEqual({ fragmentos: [], errores: [] });
   });
 
-  it('dentro del código no hay más marcas: los punteros no son énfasis', () => {
-    expect(analizarMarcado('`char **argv` y `a * b * c`')).toEqual([
+  it('dentro del código no hay más marcas ni escapes: los punteros no son énfasis', () => {
+    expect(fragmentos(String.raw`${'`char **argv`'} y ${'`"\\n" [0]`'}`)).toEqual([
       { clase: 'codigo', texto: 'char **argv' },
       { clase: 'texto', texto: ' y ' },
-      { clase: 'codigo', texto: 'a * b * c' },
+      { clase: 'codigo', texto: String.raw`"\n" [0]` },
     ]);
   });
 
-  it('una marca sin cerrar es texto corriente', () => {
-    expect(analizarMarcado('2 * 3 y `sin cerrar')).toEqual([
-      { clase: 'texto', texto: '2 * 3 y `sin cerrar' },
+  it('una barra invertida permite escribir las marcas tal cual, también dentro de un realce', () => {
+    expect(fragmentos(String.raw`a \* b, \[0\], \\ y \` suelto; C:\temp \n \ `.trimEnd())).toEqual([
+      { clase: 'texto', texto: 'a * b, [0], \\ y ` suelto; C:\\temp \\n \\' },
     ]);
-    expect(analizarMarcado('')).toEqual([]);
+    expect(fragmentos(String.raw`**el \* doble** y *un \`* y [[puntero|el \*]]`)).toEqual([
+      { clase: 'fuerza', texto: 'el * doble' },
+      { clase: 'texto', texto: ' y ' },
+      { clase: 'enfasis', texto: 'un `' },
+      { clase: 'texto', texto: ' y ' },
+      { clase: 'termino', id: 'puntero', texto: 'el *' },
+    ]);
   });
 
-  it('escribe cada clase de fragmento con su marca', () => {
-    const fuente = 'a `b` **c** *d* [[e]] [[f|g]]';
-    expect(escribirMarcado(analizarMarcado(fuente))).toBe(fuente);
+  const mal: readonly (readonly [string, string, RegExp])[] = [
+    [
+      'dos asteriscos en una frase no son énfasis',
+      'Lee con * y multiplica con *: igual.',
+      /asterisco suelto/u,
+    ],
+    ['un asterisco sin pareja', '2 * 3', /Falta «\*»/u],
+    ['una fuerza sin cerrar', 'es **importante', /Falta «\*\*»/u],
+    ['un realce con blancos', 'es ** importante ** aquí', /empieza o acaba en blanco/u],
+    ['un realce vacío', 'nada **** aquí', /empieza o acaba en blanco/u],
+    ['código sin cerrar', 'el `int', /acento grave/u],
+    ['código vacío', 'el `` aquí', /código vacío/u],
+    ['un enlace en mayúsculas', 'Véase la [[TLB]].', /«TLB» no es un identificador/u],
+    ['un enlace con tildes', 'la [[línea-de-caché]]', /«línea-de-caché» no es un identificador/u],
+    ['un enlace sin cerrar', 'la [[tlb] de siempre', /Falta «\]\]»/u],
+    ['un enlace con rótulo vacío', 'la [[abi|]]', /rótulo del enlace a «abi»/u],
+    ['un enlace con rótulo en blanco', 'la [[abi| ]]', /rótulo del enlace a «abi»/u],
+    ['un enlace con marcas en el rótulo', 'la [[abi|`abi`]]', /rótulo del enlace a «abi»/u],
+    ['un enlace dentro de una fuerza', 'Es **[[atomicidad]]**, sí', /no se anidan/u],
+    ['un enlace dentro de un énfasis', 'no *[[orden]]*', /no se anidan/u],
+    ['código dentro de un énfasis', 'el *tipo `int`*', /no se anidan/u],
+    ['un corchete suelto', 'el elemento a[0]', /corchete suelto/u],
+    ['unos corchetes de cierre sueltos', 'sobra]] algo', /corchete suelto/u],
+  ];
+  it.each(mal)('%s es un error, y no se pierde ni una letra', (_, fuente, motivo) => {
+    const { errores } = analizarMarcado(fuente);
+    expect(errores[0]).toMatch(motivo);
+    expect(aTextoPlano(fuente, (id) => id).replace(/[[\]*`|\s]/gu, '')).toBe(
+      fuente.replace(/[[\]*`|\s]/gu, ''),
+    );
+  });
+
+  it('un corchete suelto no estropea el enlace que viene detrás', () => {
+    const { fragmentos, errores } = analizarMarcado('a]][[tlb]]');
+    expect(fragmentos.at(-1)).toEqual({ clase: 'termino', id: 'tlb', texto: null });
+    expect(errores).toHaveLength(2);
   });
 
   it('en texto plano, un término sin rótulo toma su nombre de la ontología', () => {
@@ -46,6 +92,11 @@ describe('marcado de los textos en datos', () => {
   });
 
   it('lista los términos mencionados, en orden y con repeticiones', () => {
-    expect(terminosMencionados('[[a]] [[b|x]] [[a]]')).toEqual(['a', 'b', 'a']);
+    expect(terminosMencionados('[[a]] `[[c]]` [[b|x]] [[a]]')).toEqual(['a', 'b', 'a']);
+  });
+
+  it('escribe cada clase de fragmento con su marca', () => {
+    const fuente = String.raw`a \* ${'`b`'} **c** *d* [[e]] [[f|g \[0\]]]`;
+    expect(escribirMarcado(fragmentos(fuente))).toBe(fuente);
   });
 });

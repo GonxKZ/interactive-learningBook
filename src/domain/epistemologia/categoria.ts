@@ -29,7 +29,8 @@ export const FICHAS_EPISTEMICAS: Readonly<Record<CategoriaEpistemica, FichaEpist
     nombreCompleto: 'Norma ISO o especificación oficial',
     significa:
       'Lo exige el documento citado, en la versión citada. Quien diga cumplirla tiene que hacerlo así.',
-    noSignifica: 'Que todos los compiladores lo hayan implementado ya, ni que sea gratis.',
+    noSignifica:
+      'Que todos los compiladores lo hayan implementado ya, ni que cumplirlo no cueste tiempo de ejecución.',
   },
   implementacion: {
     etiqueta: 'Implementación',

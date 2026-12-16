@@ -18,7 +18,8 @@ const EQUIVALENCIAS: Readonly<Record<string, string>> = {
   þ: 'th',
   ð: 'd',
   ħ: 'h',
-  ŀ: 'l',
+  // La ele geminada (ŀ) se descompone en ele y punto volado: sin el punto, «col·lecció» es «colleccio».
+  '·': '',
   ς: 'σ',
   '–': '-',
   '—': '-',

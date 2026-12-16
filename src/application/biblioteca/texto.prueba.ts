@@ -13,6 +13,7 @@ describe('plegar el texto para buscar', () => {
     expect(plegar('Søren Ærøskøbing')).toBe('soren aeroskobing');
     expect(plegar('Straße')).toBe('strasse');
     expect(plegar('Œuvre')).toBe('oeuvre');
+    expect(plegar('Col·lecció, ŀ, Ŀ')).toBe('colleccio, l, l');
   });
 
   it('iguala las rayas, los guiones y los apóstrofos tipográficos', () => {

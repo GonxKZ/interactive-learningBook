@@ -13,7 +13,12 @@ export default defineConfig({
   compressHTML: true,
   integrations: [biblioteca(), contenido(), react(), mdx()],
   markdown: {
-    processor: unified({ remarkPlugins: [remarkMath], rehypePlugins: [formulas] }),
+    processor: unified({
+      remarkPlugins: [remarkMath],
+      rehypePlugins: [formulas],
+      // Convertiría el `--` de `--frozen-lockfile` en una raya. Las comillas ya se escriben bien a mano.
+      smartypants: false,
+    }),
     // Los colores del código son variables de nuestros tokens: un solo HTML para los dos temas.
     shikiConfig: { theme: 'css-variables' },
   },

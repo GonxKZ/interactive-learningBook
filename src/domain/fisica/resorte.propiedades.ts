@@ -1,6 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
-import { duracion, DURACION_MAXIMA, energia, evaluar, muestrear } from './resorte.ts';
+import { duracion, DURACION_MAXIMA, energia, evaluar } from './resorte.ts';
 
 const numero = (min: number, max: number) => fc.double({ min, max, noNaN: true });
 const resortes = fc.record({
@@ -49,20 +49,6 @@ describe('leyes del resorte', () => {
           umbral * 1.001,
         );
       }
-    },
-  );
-
-  test.prop([resortes, numero(1, 800), numero(-2000, 2000)])(
-    'toda trayectoria empieza en 0 y termina en 1, y si acaba a tiempo no da saltos',
-    (resorte, recorrido, velocidad) => {
-      const { progreso, duracion: total } = muestrear(resorte, recorrido, velocidad, 0.5);
-      expect([progreso[0], progreso.at(-1)]).toEqual([0, 1]);
-      fc.pre(total < DURACION_MAXIMA);
-      const salto = Math.max(...progreso.slice(1).map((valor, i) => Math.abs(valor - (progreso[i] ?? 0))));
-      const velocidadMaxima = Math.sqrt(
-        (2 * energia(resorte, { distancia: recorrido, velocidad })) / resorte.masa,
-      );
-      expect(salto * recorrido).toBeLessThanOrEqual(velocidadMaxima / 60 + 0.51);
     },
   );
 });

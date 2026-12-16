@@ -68,7 +68,8 @@ const ARRANQUES = alEmpezar([
 
 /** Los usos técnicos de algunas de esas palabras, que no cuentan. */
 const USOS_TECNICOS = expresion([
-  '(el|la|los|las|un|una|unos|unas|su|sus|esta|esa|cada|otra|otras|misma|nueva|cuya|de|del|por|con|sin|sobre|entre|cualquier|palabra|palabras) claves?',
+  '(el|la|los|las|un|una|unos|unas|su|sus|esta|esa|cada|otra|otras|misma|nueva|cuya|de|del|por|con|sin|sobre|entre|cualquier|palabra|palabras) clave',
+  'claves',
   'claves?(-| )(pública|públicas|privada|privadas|primaria|primarias|secundaria|secundarias|foránea|foráneas|de|del|valor)',
   'robust(o|a|os|as) (frente a|ante|contra)',
   '(copias?|aprendizaje|redes|red|neuronal|neuronales) profund(o|a|os|as)',
@@ -79,6 +80,8 @@ const USOS_TECNICOS = expresion([
   'ciclo vital',
   'recorridos? (en|de|del|inorden|preorden|postorden)',
   '(la|una|las|unas|de|esta|esa|su|sus|sin|con) evidencias?',
+  '(la|una|las|unas|su|sus|de|del|esta|esa|cada|otra|misma|mayor|menor|gran|alta|baja|por|en|con|sin) potencias?',
+  'potencias de',
 ]);
 
 export interface PalabraDeMaquina extends Tramo {

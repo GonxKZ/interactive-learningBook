@@ -117,6 +117,15 @@ describe('palabras de máquina', () => {
     ).toEqual([]);
   });
 
+  it('no cuenta «claves» en plural ni «potencia» cuando es un nombre', () => {
+    expect(
+      contadas(
+        'Usaban claves más fáciles; todas esas claves y estas claves. La potencia de diez, una potencia y potencias de dos.',
+      ),
+    ).toEqual([]);
+    expect(contadas('Esto potencia el rendimiento.')).toEqual(['potencia']);
+  });
+
   it('cuenta «clave» cuando hace de adjetivo', () => {
     expect(contadas('Es una pieza clave. Ese paso es clave. Son factores clave.')).toEqual([
       'clave',

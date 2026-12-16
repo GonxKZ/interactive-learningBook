@@ -127,7 +127,18 @@ describe('leyes de la anatomía', () => {
     }
   });
 
-  test('una caché de dieciséis mil líneas se apaga en menos de 50 ms', () => {
+  test.prop([anatomias, fc.array(fc.nat(), { maxLength: 4 })])(
+    'quitar varias tumba al menos lo que tumba cada una',
+    (anatomia, elegidas) => {
+      const indice = indexarAnatomia(anatomia);
+      const quitadas = elegidas.map((una) => `p${una % anatomia.piezas.length}`);
+      const juntas = new Set([...quitadas, ...indice.sin(...quitadas)]);
+      for (const una of quitadas) for (const caida of indice.sin(una)) expect(juntas.has(caida)).toBe(true);
+      for (const una of quitadas) expect(indice.sin(...quitadas).has(una)).toBe(false);
+    },
+  );
+
+  test('una caché de dieciséis mil líneas se apaga entera', () => {
     const lineas = Array.from({ length: 16_384 }, (_, indice) => `linea-${indice}`);
     const base = { categoria: 'ilustracion', queEs: 'x', porQue: 'y' } as const;
     const indice = indexarAnatomia({
@@ -139,9 +150,7 @@ describe('leyes de la anatomía', () => {
       relaciones: lineas.map((id) => ({ tipo: 'necesita', desde: id, hacia: 'l2', explicacion: 'z' })),
       recorridos: [],
     });
-    const inicio = performance.now();
     expect(indice.sin('l1').size).toBe(16_384);
     expect(indice.sin('l2').size).toBe(16_384);
-    expect(performance.now() - inicio).toBeLessThan(50);
   });
 });

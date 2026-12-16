@@ -12,6 +12,9 @@
  * laboratorios: lab03 (memoria virtual y traducción) y lab04 (mapa de memoria y asignadores).
  *
  * Cambios respecto al esqueleto (no se ha quitado nada ni cambiado el orden):
+ * - `tlb` (nuevo, se parte `traducir-direcciones`): la TLB, su alcance, PCID e invalidación entre
+ *   núcleos. `traducir-direcciones` se queda con las tablas, las entradas y los recorridos a mano,
+ *   que solos ya llenan un capítulo.
  * - `seccionesOrigen` queda vacío en todo el volumen: las 49 secciones de la conversación de origen
  *   tratan de C++ y las desarrolla el volumen 4.
  * - Al final del archivo hay tres listas que el contrato todavía no recoge: las escenas de lab03 y
@@ -548,6 +551,436 @@ const planificacion = planificar({
   lecturas: ['03-ref-2010-love-linux-kernel-development'],
 });
 
+const memoriaVirtual = planificar({
+  id: 'memoria-virtual',
+  titulo: 'Un espacio de direcciones para cada uno',
+  pregunta: 'Si dos programas imprimen la misma dirección, ¿por qué no se pisan los datos?',
+  promesa:
+    'Sabrás explicar qué es una dirección virtual, por qué cada proceso tiene su propio espacio de direcciones y qué se gana con las páginas: aislamiento, protección y compartición, que no tienen nada que ver con usar el disco como RAM.',
+  bloques: ['E', 'D'],
+  temas: [
+    {
+      id: 'un-programa-solo',
+      compromiso:
+        'Contar cómo se usaba la memoria con un solo programa cargado y por qué tener varios a la vez obligó a decidir dónde va cada uno.',
+    },
+    {
+      id: 'reubicar',
+      compromiso:
+        'Explicar qué problema tiene un programa que no sabe en qué dirección lo van a cargar, y cómo lo resuelven la reubicación al cargar y la traducción en cada acceso.',
+    },
+    {
+      id: 'base-y-limite',
+      compromiso:
+        'Traducir direcciones con un registro base y un registro límite, y decir qué protege ese esquema y cuánta memoria desperdicia.',
+    },
+    {
+      id: 'segmentos',
+      compromiso:
+        'Explicar la segmentación (código, montón y pila, cada uno con su base y su límite) y por qué deja huecos inservibles entre segmentos, la fragmentación externa.',
+    },
+    {
+      id: 'paginas-y-marcos',
+      compromiso:
+        'Explicar la paginación: el espacio virtual y la memoria física partidos en trozos del mismo tamaño, páginas y marcos, de modo que cualquier página puede ir en cualquier marco.',
+    },
+    {
+      id: 'de-donde-viene-la-paginacion',
+      compromiso:
+        'Contar de dónde viene la paginación, el Atlas de Manchester en 1962, y qué parte de aquella idea sigue igual en un procesador de hoy.',
+    },
+    {
+      id: 'mapa-de-un-espacio',
+      compromiso:
+        'Describir el espacio de direcciones de un proceso de Linux en x86-64 (código, datos, montón, proyecciones, pila y la mitad reservada al núcleo) y explicar el enorme hueco que queda en medio.',
+    },
+    {
+      id: 'una-direccion-impresa',
+      compromiso:
+        'Explicar por qué la dirección que imprime `printf("%p")` no dice dónde está el dato en la RAM, y dónde se ve el marco físico (`/proc/self/pagemap`) y quién tiene permiso para leerlo.',
+    },
+    {
+      id: 'la-mmu',
+      compromiso:
+        'Decir qué hace la MMU en cada acceso, con qué datos trabaja y qué ocurre cuando no encuentra la traducción o el permiso no alcanza.',
+    },
+    {
+      id: 'aislar',
+      compromiso:
+        'Explicar cómo aísla la traducción: un proceso no tiene ninguna dirección que lleve a los marcos de otro, así que no puede ni nombrarlos.',
+    },
+    {
+      id: 'proteger',
+      compromiso:
+        'Explicar los permisos por página (lectura, escritura, ejecución, acceso desde modo usuario) y qué errores de programación convierten en un fallo inmediato.',
+    },
+    {
+      id: 'compartir',
+      compromiso:
+        'Explicar cómo dos procesos comparten un marco sin compartir el espacio de direcciones, con el código de las bibliotecas como primer ejemplo.',
+    },
+    {
+      id: 'lo-que-no-es',
+      compromiso:
+        'Refutar el mito 8: la memoria virtual no es usar el disco como RAM, ni una caché, ni la virtualización de máquinas, aunque tenga relación con las tres.',
+    },
+    {
+      id: 'el-precio-de-traducir',
+      compromiso:
+        'Explicar por qué traducir cada acceso parece carísimo y presentar las dos respuestas que da el volumen: tablas en forma de árbol y una caché de traducciones.',
+    },
+  ],
+  prerrequisitos: ['procesos'],
+  dialogaCon: ['cache', 'reemplazo-de-paginas', 'virtualizacion-y-contenedores', 'memoria-unificada'],
+  hiperaristas: ['he-os-virtual-memory-and-isolation', 'he-causal-evolutionary-spine-1936-2026'],
+  mitos: [8],
+  laboratorios: ['lab03'],
+  laminas: ['lam-dos-espacios-una-memoria'],
+  instrumentos: ['ins-base-y-limite'],
+  rayosx: ['rx-misma-direccion-dos-valores'],
+  terminos: [
+    'memoria-virtual',
+    'espacio-de-direcciones',
+    'direccion-virtual',
+    'direccion-fisica',
+    'pagina',
+    'marco',
+    'mmu',
+  ],
+  fuentes: [
+    '03-libro-2023-ostep-13-vm-intro',
+    '03-libro-2023-ostep-15-vm-mechanism',
+    '03-libro-2023-ostep-16-vm-segmentation',
+    '03-libro-2023-ostep-18-vm-paging',
+    '03-especificacion-2025-linux-mm-concepts',
+    '03-especificacion-2025-linux-page-tables',
+    '03-especificacion-2025-kdoc-x86_64_mm_memory_map',
+    '03-especificacion-2025-kdoc-admin_mm_pagemap',
+    '03-especificacion-2025-kdoc-memory-model',
+    '03-especificacion-2025-kdoc-mm_process_addrs',
+    '03-guia_curso-2009-duarte-anatomy',
+  ],
+  lecturas: [
+    '03-ref-1962-kilburn-atlas-one-level-storage',
+    '03-ref-1970-denning-virtual-memory',
+    '03-libro-2023-ostep-12-vm-dialogue',
+  ],
+});
+
+const traducirDirecciones = planificar({
+  id: 'traducir-direcciones',
+  titulo: 'Traducir una dirección a mano',
+  pregunta:
+    'Mi programa lee la dirección 0x7ffd5e3c1a48. ¿Qué hace el procesador para encontrar ese byte en la RAM?',
+  promesa:
+    'Sabrás partir una dirección virtual en índices, bajar a mano por una tabla de páginas de cuatro o cinco niveles, leer los bits de cada entrada y decir qué dirección física sale o por qué falla.',
+  bloques: ['E'],
+  temas: [
+    {
+      id: 'la-tabla-plana-no-cabe',
+      compromiso:
+        'Calcular cuánto ocuparía una tabla de páginas plana para 48 bits y páginas de 4 KiB, y explicar por qué eso obliga a guardarla como un árbol del que solo existen las ramas que se usan.',
+    },
+    {
+      id: 'partir-la-direccion',
+      compromiso:
+        'Partir una dirección virtual de 48 bits en cuatro índices de 9 bits y un desplazamiento de 12 con divisiones y restos, y comprobar el resultado volviendo a componerla.',
+    },
+    {
+      id: 'registro-raiz',
+      compromiso:
+        'Decir dónde empieza el recorrido en cada arquitectura (CR3, `satp`, TTBR0 y TTBR1) y por qué cambiar ese registro cambia el espacio de direcciones entero.',
+    },
+    {
+      id: 'cuatro-niveles-a-mano',
+      compromiso:
+        'Recorrer a mano una traducción de x86-64 de cuatro niveles (PML4, PDPT, PD y PT) con entradas de ejemplo y llegar a la dirección física, anotando cada lectura de memoria.',
+    },
+    {
+      id: 'bits-de-una-entrada',
+      compromiso:
+        'Leer los bits de una entrada de tabla de páginas (presente, escritura, usuario, accedida, sucia, no ejecutable) y decir cuáles pone el hardware y cuáles el núcleo.',
+    },
+    {
+      id: 'permiso-que-no-basta',
+      compromiso:
+        'Seguir un recorrido que termina en un permiso que no basta, decir qué excepción se produce y qué información recibe el núcleo para decidir qué hacer.',
+    },
+    {
+      id: 'direcciones-canonicas',
+      compromiso:
+        'Explicar por qué en x86-64 los bits altos de una dirección deben copiar el bit 47, de dónde sale el hueco entre la mitad baja y la alta, y qué pasa con una dirección que no lo cumple.',
+    },
+    {
+      id: 'cinco-niveles',
+      compromiso:
+        'Explicar qué añade la paginación de cinco niveles (direcciones de 57 bits) y cuándo la activa Linux.',
+    },
+    {
+      id: 'sv39-a-mano',
+      compromiso:
+        'Recorrer a mano una traducción Sv39 de RISC-V con las tablas de xv6 y comparar su formato de entrada con el de x86-64.',
+    },
+    {
+      id: 'aarch64',
+      compromiso:
+        'Explicar cómo reparte AArch64 el espacio en dos mitades con dos registros raíz y qué tamaños de página y número de niveles admite.',
+    },
+    {
+      id: 'niveles-en-linux',
+      compromiso:
+        'Nombrar los niveles como los llama Linux (PGD, P4D, PUD, PMD y PTE) y explicar cómo el mismo código del núcleo sirve para máquinas con dos, tres, cuatro o cinco niveles.',
+    },
+    {
+      id: 'quien-escribe-las-tablas',
+      compromiso:
+        'Decir quién escribe las tablas (el núcleo) y quién las recorre (la MMU), y cómo llega el núcleo a ellas a través de su proyección directa de la memoria física.',
+    },
+    {
+      id: 'lo-que-cuesta-un-recorrido',
+      compromiso:
+        'Contar cuántos accesos a memoria cuesta una traducción completa en cada formato y por qué, sin una caché de traducciones, la memoria virtual sería impagable.',
+    },
+    {
+      id: 'tabla-invertida',
+      compromiso:
+        'Explicar la tabla de páginas invertida (una entrada por marco y una tabla hash para buscar) y qué ventaja tenía para máquinas con espacios virtuales enormes.',
+    },
+  ],
+  prerrequisitos: ['memoria-virtual'],
+  dialogaCon: ['tlb', 'paginas-enormes', 'virtualizacion-y-contenedores', 'arranque-sin-sistema'],
+  hiperaristas: ['he-os-virtual-memory-and-isolation'],
+  laboratorios: ['lab03'],
+  laminas: ['lam-arbol-de-tablas-de-paginas', 'lam-entrada-de-tabla-de-paginas'],
+  instrumentos: ['ins-traductor-de-direcciones'],
+  rayosx: ['rx-escribir-en-solo-lectura'],
+  terminos: ['tabla-de-paginas', 'entrada-de-tabla-de-paginas', 'recorrido-de-tablas'],
+  fuentes: [
+    '03-libro-2023-ostep-18-vm-paging',
+    '03-libro-2023-ostep-20-vm-smalltables',
+    'intel-2026-sdm-vol3a',
+    '03-especificacion-2021-riscv-priv',
+    '03-libro-2025-xv6-riscv-rev5',
+    '03-guia_curso-2024-mit-6.1810-pgtbl',
+    '03-guia_curso-2024-mit-61810-l-vm',
+    '03-especificacion-2019-arm-mmu-guide-2020',
+    '03-especificacion-2025-linux-page-tables',
+    '03-especificacion-2025-kdoc-x86_64_5level_paging',
+    '03-especificacion-2017-intel-5level-wp',
+    '03-guia_curso-2005-lwn-4level',
+    '03-guia_curso-2017-lwn-5level',
+    '03-guia_curso-2023-ostep-hw-vm-paging',
+    '03-guia_curso-2023-ostep-hw-vm-smalltables',
+    '03-libro-2004-gorman-understand',
+  ],
+  lecturas: ['03-ref-2005-bovet-cesati-understanding-linux-kernel'],
+});
+
+const tlb = planificar({
+  id: 'tlb',
+  titulo: 'Una caché para las traducciones',
+  pregunta:
+    'Si cada acceso a memoria necesita recorrer cuatro tablas, ¿cómo es que mi programa no va cinco veces más lento?',
+  promesa:
+    'Sabrás explicar qué guarda la TLB, calcular cuánta memoria cubre, distinguir un fallo de TLB de un fallo de página y de un fallo de caché, y decir qué hay que invalidar cuando cambia una tabla y a quién hay que avisar.',
+  bloques: ['E'],
+  temas: [
+    {
+      id: 'que-guarda-la-tlb',
+      compromiso:
+        'Explicar qué guarda una entrada de TLB (página virtual, marco, permisos, identificador de espacio) y por qué casi siempre acierta.',
+    },
+    {
+      id: 'acierto-y-fallo',
+      compromiso:
+        'Seguir un acceso con acierto de TLB y otro con fallo, y contar cuántos accesos a memoria hace cada uno.',
+    },
+    {
+      id: 'tres-fallos-distintos',
+      compromiso:
+        'Distinguir un fallo de TLB, un fallo de página y un fallo de caché: qué falta en cada caso, quién lo resuelve y cuánto tarda.',
+    },
+    {
+      id: 'quien-rellena-la-tlb',
+      compromiso:
+        'Comparar la TLB que rellena el hardware recorriendo las tablas (x86-64, AArch64) con la que rellena el núcleo cuando falla (MIPS), y qué deja libre cada diseño.',
+    },
+    {
+      id: 'alcance',
+      compromiso:
+        'Calcular el alcance de una TLB (número de entradas por tamaño de página) y compararlo con la memoria que toca un programa real.',
+    },
+    {
+      id: 'varias-tlb',
+      compromiso:
+        'Explicar por qué hay varias TLB (de instrucciones, de datos, de segundo nivel) y cachés de recorrido que guardan los niveles intermedios de la tabla.',
+    },
+    {
+      id: 'medir-el-tamano-de-la-tlb',
+      compromiso:
+        'Estimar el tamaño de la TLB con un programa que toca cada vez más páginas y ver el salto de tiempo cuando dejan de caber.',
+    },
+    {
+      id: 'orden-de-recorrido',
+      compromiso:
+        'Explicar por qué recorrer una matriz grande por filas o por columnas cambia los fallos de TLB, y medir la diferencia.',
+    },
+    {
+      id: 'al-cambiar-de-proceso',
+      compromiso:
+        'Explicar qué pasa con la TLB al cambiar de proceso: vaciarla entera o etiquetar cada entrada con un identificador de espacio (ASID, PCID).',
+    },
+    {
+      id: 'paginas-globales',
+      compromiso:
+        'Explicar para qué sirve marcar como globales las páginas del núcleo y qué cambió en eso la separación de tablas contra Meltdown.',
+    },
+    {
+      id: 'invalidar-una-entrada',
+      compromiso:
+        'Decir cuándo hay que invalidar una entrada (al quitar una proyección o cambiar un permiso) y con qué instrucción se hace en cada arquitectura (INVLPG, SFENCE.VMA, TLBI).',
+    },
+    {
+      id: 'derribo-entre-nucleos',
+      compromiso:
+        'Explicar por qué, al cambiar una tabla que usan varios núcleos, hay que avisarles con una interrupción (el derribo de TLB), y medir cuántas provoca un `munmap`.',
+    },
+    {
+      id: 'evitar-derribos',
+      compromiso:
+        'Explicar dos maneras de ahorrarse trabajo con la TLB: llevar la cuenta de qué núcleos tienen cada traducción para avisar solo a esos (RadixVM) y no cambiar de tabla cuando el núcleo ejecuta un hilo suyo que no la necesita (la TLB perezosa de Linux).',
+    },
+  ],
+  prerrequisitos: ['traducir-direcciones', 'cache'],
+  dialogaCon: ['jerarquia-de-caches', 'paginas-enormes', 'llamadas-al-sistema', 'hilos'],
+  hiperaristas: ['he-os-virtual-memory-and-isolation'],
+  laboratorios: ['lab03'],
+  laminas: ['lam-tlb-junto-a-la-mmu'],
+  instrumentos: ['ins-tlb-y-recorrido'],
+  rayosx: ['rx-munmap-y-derribos-de-tlb'],
+  terminos: ['tlb', 'alcance-de-la-tlb', 'invalidacion-de-tlb'],
+  fuentes: [
+    '03-libro-2023-ostep-19-vm-tlbs',
+    'drepper-2007-memory',
+    'intel-2026-sdm-vol3a',
+    '03-especificacion-2019-arm-mmu-guide-2020',
+    '03-paper-2010-barr-pwc-2010',
+    '03-paper-2013-clements-radixvm-2013',
+    '03-especificacion-2025-kdoc-mm_active_mm',
+    '03-especificacion-2025-kdoc-x86_pti',
+    '03-especificacion-2021-riscv-priv',
+    'slotin-2022-alg-04_paging_tlb',
+  ],
+});
+
+const fallosDePagina = planificar({
+  id: 'fallos-de-pagina',
+  titulo: 'Fallos que no son errores',
+  pregunta: 'Si pido un gigabyte con mmap y el sistema me lo da al instante, ¿dónde está ese gigabyte?',
+  promesa:
+    'Sabrás seguir un fallo de página desde la MMU hasta el núcleo, distinguir un fallo menor de uno mayor, explicar la copia en escritura y separar la memoria reservada, la comprometida y la residente.',
+  bloques: ['E', 'D'],
+  temas: [
+    {
+      id: 'viaje-de-un-fallo',
+      compromiso:
+        'Seguir un fallo de página entero: la MMU no encuentra la traducción, el procesador anota la dirección y salta al núcleo, el núcleo busca la región, pone un marco y repite la instrucción.',
+    },
+    {
+      id: 'regiones-del-proceso',
+      compromiso:
+        'Explicar cómo sabe el núcleo si una dirección es válida, mirando las regiones del proceso (las VMA de Linux), y qué hace cuando no pertenece a ninguna.',
+    },
+    {
+      id: 'menor-y-mayor',
+      compromiso:
+        'Distinguir un fallo menor, que se resuelve sin tocar el disco, de uno mayor, que espera una lectura, y contar los dos con `getrusage`.',
+    },
+    {
+      id: 'paginacion-por-demanda',
+      compromiso:
+        'Explicar la paginación por demanda (el marco llega la primera vez que se toca la página) y medir cuántos fallos da recorrer una región recién pedida.',
+    },
+    {
+      id: 'pagina-de-ceros',
+      compromiso:
+        'Explicar por qué leer memoria anónima recién pedida no gasta marcos (todas sus páginas apuntan a una página de ceros compartida) y qué pasa en la primera escritura.',
+    },
+    {
+      id: 'copia-en-escritura',
+      compromiso:
+        'Explicar la copia en escritura: tras `fork`, padre e hijo comparten los marcos marcados como de solo lectura, y el primero que escribe provoca un fallo que copia la página.',
+    },
+    {
+      id: 'fork-barato',
+      compromiso:
+        'Explicar por qué la copia en escritura abarata `fork` y en qué casos deja de hacerlo (padres con tablas de páginas enormes, hijos que escriben mucho).',
+    },
+    {
+      id: 'fallo-mayor',
+      compromiso:
+        'Seguir un fallo mayor: la página está en un archivo o en el espacio de intercambio, el proceso se bloquea, otro usa el procesador mientras tanto y la instrucción se repite al volver.',
+    },
+    {
+      id: 'reservar-comprometer-residir',
+      compromiso:
+        'Separar tres cantidades que se suelen confundir (espacio de direcciones reservado, memoria comprometida y memoria residente) y medir las tres en un mismo programa.',
+    },
+    {
+      id: 'paginas-de-guarda',
+      compromiso:
+        'Explicar cómo `mprotect` y las páginas de guarda convierten un acceso indebido en un fallo controlado, como la página que vigila el final de una pila.',
+    },
+    {
+      id: 'fallos-atendidos-por-el-programa',
+      compromiso:
+        'Explicar qué permite `userfaultfd`, que un programa atienda los fallos de página de una región suya, y para qué se usa.',
+    },
+    {
+      id: 'sobrecompromiso',
+      compromiso:
+        'Explicar el sobrecompromiso de Linux, los tres modos de `overcommit_memory` y por qué `malloc` casi nunca devuelve NULL aunque la memoria no alcance.',
+    },
+    {
+      id: 'otros-nucleos',
+      compromiso:
+        'Comparar cómo organizan los fallos FreeBSD y UVM (objetos de memoria y cadenas de copias en sombra) con las regiones y la caché de páginas de Linux.',
+    },
+  ],
+  prerrequisitos: ['traducir-direcciones', 'procesos'],
+  dialogaCon: ['archivos-en-memoria', 'reemplazo-de-paginas', 'medir-la-memoria', 'memoria-unificada'],
+  laboratorios: ['lab03'],
+  laminas: ['lam-viaje-de-un-fallo-de-pagina'],
+  instrumentos: ['ins-contador-de-fallos'],
+  rayosx: ['rx-fallos-de-una-region-nueva', 'rx-reservar-comprometer-residir'],
+  terminos: [
+    'fallo-de-pagina',
+    'paginacion-por-demanda',
+    'copia-en-escritura',
+    'memoria-comprometida',
+    'memoria-residente',
+    'sobrecompromiso',
+  ],
+  fuentes: [
+    '03-libro-2023-ostep-21-vm-beyondphys',
+    '03-libro-2025-xv6-riscv-rev5',
+    '03-guia_curso-2024-mit-6.1810-cow',
+    '03-guia_curso-2024-mit-61810-l-pgfaults',
+    'intel-2026-sdm-vol3a',
+    '03-especificacion-2025-man-man2_getrusage',
+    '03-especificacion-2025-man-man2_mmap',
+    '03-especificacion-2025-man-man2_mprotect',
+    '03-especificacion-2025-kdoc-mm_overcommit_accounting',
+    '03-especificacion-2025-kdoc-admin_sysctl_vm',
+    '03-especificacion-2025-kdoc-admin_mm_userfaultfd',
+    '03-paper-1999-cranor-uvm-1999',
+    '03-especificacion-2025-freebsd-vm-design',
+    '03-especificacion-2025-freebsd-arch-vm',
+    '03-paper-2019-baumann-fork-2019',
+  ],
+  lecturas: ['03-libro-2023-ostep-23-vm-complete', '03-guia_curso-2009-duarte-kernel-mm'],
+});
+
 /** Una escena de un laboratorio y el capítulo que la usa. */
 interface EscenaDeLaboratorio {
   readonly capitulo: IdCapitulo;
@@ -560,7 +993,92 @@ interface EscenaDeLaboratorio {
  * Las escenas de lab03 y lab04 repartidas por capítulo. El contrato del plan todavía no tiene campo
  * para ellas. El detalle de cada una está en el expediente de su capítulo.
  */
-export const escenasDelVolumen2: readonly EscenaDeLaboratorio[] = [];
+export const escenasDelVolumen2: readonly EscenaDeLaboratorio[] = [
+  {
+    capitulo: 'memoria-virtual',
+    laboratorio: 'lab03',
+    escena: 'dos-procesos-misma-direccion',
+    queEnsena: 'La misma dirección virtual lleva a dos marcos distintos en dos procesos.',
+  },
+  {
+    capitulo: 'memoria-virtual',
+    laboratorio: 'lab03',
+    escena: 'compartir-un-marco',
+    queEnsena: 'Dos páginas de dos procesos apuntan a un mismo marco de solo lectura.',
+  },
+  {
+    capitulo: 'traducir-direcciones',
+    laboratorio: 'lab03',
+    escena: 'traduccion-a-mano-4-niveles',
+    queEnsena: 'Una dirección de 48 bits partida en índices y bajada nivel a nivel hasta el marco.',
+  },
+  {
+    capitulo: 'traducir-direcciones',
+    laboratorio: 'lab03',
+    escena: 'permiso-denegado',
+    queEnsena: 'Un recorrido que llega a una entrada sin permiso de escritura y termina en fallo.',
+  },
+  {
+    capitulo: 'traducir-direcciones',
+    laboratorio: 'lab03',
+    escena: 'cinco-niveles',
+    queEnsena: 'El mismo recorrido con un nivel más y direcciones de 57 bits.',
+  },
+  {
+    capitulo: 'traducir-direcciones',
+    laboratorio: 'lab03',
+    escena: 'sv39-de-xv6',
+    queEnsena: 'La traducción de RISC-V con las tablas de páginas de xv6.',
+  },
+  {
+    capitulo: 'tlb',
+    laboratorio: 'lab03',
+    escena: 'acierto-de-tlb',
+    queEnsena: 'Un acceso que encuentra la traducción en la TLB y no toca las tablas.',
+  },
+  {
+    capitulo: 'tlb',
+    laboratorio: 'lab03',
+    escena: 'fallo-de-tlb',
+    queEnsena: 'Un acceso que no está en la TLB, el recorrido de las tablas y la entrada nueva.',
+  },
+  {
+    capitulo: 'tlb',
+    laboratorio: 'lab03',
+    escena: 'cambio-de-contexto-con-y-sin-pcid',
+    queEnsena: 'Lo que queda en la TLB al cambiar de proceso con PCID y sin él.',
+  },
+  {
+    capitulo: 'fallos-de-pagina',
+    laboratorio: 'lab03',
+    escena: 'demanda-cero',
+    queEnsena: 'La primera escritura en memoria anónima nueva trae un marco lleno de ceros.',
+  },
+  {
+    capitulo: 'fallos-de-pagina',
+    laboratorio: 'lab03',
+    escena: 'copia-en-escritura-tras-fork',
+    queEnsena: 'Padre e hijo comparten marcos hasta que uno escribe y la página se copia.',
+  },
+  {
+    capitulo: 'fallos-de-pagina',
+    laboratorio: 'lab03',
+    escena: 'fallo-mayor',
+    queEnsena: 'Una página que está en el disco: el proceso espera y la instrucción se repite.',
+  },
+  {
+    capitulo: 'fallos-de-pagina',
+    laboratorio: 'lab03',
+    escena: 'reservado-comprometido-residente',
+    queEnsena: 'Las tres cantidades de memoria de un proceso, contadas mientras crece.',
+  },
+  {
+    capitulo: 'fallos-de-pagina',
+    laboratorio: 'lab03',
+    escena: 'sobrecompromiso',
+    queEnsena: 'Lo que pasa cuando los procesos tocan más memoria de la que el sistema prometió.',
+  },
+];
 
 /** Disecciones del volumen: cada una desmonta una sola línea de código. */
 export const diseccionesDelVolumen2: Readonly<Partial<Record<IdCapitulo, readonly IdDiseccion[]>>> = {};
@@ -573,6 +1091,7 @@ export const hitosQueSoloMencionaElVolumen2: Readonly<Partial<Record<IdCapitulo,
   'nucleo-y-privilegios': ['ms-2025-mit-stanford-cmu-parallel-systems-courses'],
   hilos: ['ms-2011-futexes-tricky'],
   'llamadas-al-sistema': ['ms-2018-meltdown-spectre'],
+  tlb: ['ms-2007-drepper-memory'],
 };
 
 export const volumen2: PlanDeVolumen = {
@@ -582,7 +1101,17 @@ export const volumen2: PlanDeVolumen = {
   resumen:
     'Qué hace el núcleo entre un programa y la máquina y cómo se traduce cada dirección, con recorridos que se pueden hacer a mano. Después, el vocabulario exacto de la memoria (valor, objeto, almacenamiento, puntero, ámbito, vida) aplicado a C, hasta los asignadores por dentro, los errores de memoria, sus detectores y sus defensas.',
   carpetas: ['03_sistema_operativo_y_memoria_virtual', '04_ontologia_y_gestion_de_memoria'],
-  capitulos: [nucleoYPrivilegios, procesos, hilos, llamadasAlSistema, planificacion],
+  capitulos: [
+    nucleoYPrivilegios,
+    procesos,
+    hilos,
+    llamadasAlSistema,
+    planificacion,
+    memoriaVirtual,
+    traducirDirecciones,
+    tlb,
+    fallosDePagina,
+  ],
 };
 
 export default volumen2;

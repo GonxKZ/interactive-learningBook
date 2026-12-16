@@ -72,6 +72,9 @@ const alternar = (): number => {
   return vueltas % 2;
 };
 
+/** La escena sin comparación, para darle una configuración de otro tipo. */
+const { comparar: _sinComparacion, ...sinComparar } = dosHilos;
+
 const conFecha: Mesa<
   ConfiguracionDeCuenta & { readonly desde: Date },
   EstadoDeCuenta,
@@ -79,7 +82,7 @@ const conFecha: Mesa<
   SucesoDeCuenta
 > = {
   ...mesaDeCuenta,
-  escenarios: [{ ...dosHilos, configuracion: { hilos: 2, vueltas: 2, desde: new Date(0) } }],
+  escenarios: [{ ...sinComparar, configuracion: { hilos: 2, vueltas: 2, desde: new Date(0) } }],
 };
 
 const caso = <Configuracion, Estado, Accion, Suceso>(

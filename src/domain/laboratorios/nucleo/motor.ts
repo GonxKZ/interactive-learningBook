@@ -153,9 +153,11 @@ export interface Prediccion<Estado> {
   readonly opciones: readonly [string, string, ...string[]];
   /**
    * De qué finales se deduce la respuesta. «¿Cuántos fallos habrá?» mira cómo acaba esta historia;
-   * «¿puede salir cero en los dos hilos?» solo se contesta mirando cómo acaban todas.
+   * «¿puede salir cero en los dos hilos?» solo se contesta mirando cómo acaban todas; «¿cuál termina
+   * antes?» mira cómo acaban las dos historias de la comparación, primero la de la escena y después la
+   * de `comparar`.
    */
-  readonly segun: 'esta-historia' | 'todas-las-historias';
+  readonly segun: 'esta-historia' | 'todas-las-historias' | 'las-dos-historias';
   /**
    * La pregunta se refiere solo a los pasos que caben en el horizonte, porque la simulación no termina sola
    * o tiene demasiadas historias. El libro lo dice al lado: «en los primeros doce pasos». Si alguna historia
@@ -166,6 +168,18 @@ export interface Prediccion<Estado> {
   readonly correcta: (finales: Finales<Estado>) => number;
   /** Por qué ha salido así y por qué la intuición suele fallar. */
   readonly explicacion: (finales: Finales<Estado>) => string;
+}
+
+/**
+ * La otra mitad de una comparación A/B: la misma escena con una sola cosa distinta. El lector ve las dos
+ * historias a la vez, alineadas por el reloj del motor o, si no tiene, por el número de paso.
+ */
+export interface Comparacion<Configuracion, Accion> {
+  /** Cómo se llama cada historia, primero la de la escena: «Con búfer», «Sin búfer». */
+  readonly rotulos: readonly [string, string];
+  readonly configuracion: Configuracion;
+  /** Si no se da, la otra historia se prepara igual que la escena. */
+  readonly preparacion?: readonly Accion[];
 }
 
 /** Situación de partida preparada para enseñar una cosa concreta. */
@@ -188,6 +202,8 @@ export interface Escenario<Configuracion, Estado, Accion> {
    */
   readonly horizonte: number;
   readonly prediccion?: Prediccion<Estado>;
+  /** La misma escena con una sola cosa distinta, para verlas una al lado de la otra. */
+  readonly comparar?: Comparacion<Configuracion, Accion>;
   /** Pasos cuyo estado se imprime en papel y se muestra sin JavaScript. */
   readonly fotogramas: readonly number[];
 }

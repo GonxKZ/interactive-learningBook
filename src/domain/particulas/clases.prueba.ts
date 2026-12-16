@@ -106,6 +106,33 @@ describe('extensión opcional de clases para lab10', () => {
     expect(huellaConClases(porClase.particulas)).toBe(huellaConClases(intercalado.particulas));
   });
 
+  it('coincide en SHA-256 con la cabecera C++ `clases_lab10.hpp` en los modos con y sin fuerzas', () => {
+    const sinFuerzas = avanzarConClasesPasos(
+      crearEstadoConClases({
+        cuantas: 36,
+        semilla: 2026,
+        clasesActivas: ['chispa', 'humo', 'metralla', 'brasa'],
+        conFuerzas: false,
+      }),
+      20,
+    );
+    const conFuerzas = avanzarConClasesPasos(
+      crearEstadoConClases({
+        cuantas: 36,
+        semilla: 2026,
+        clasesActivas: ['chispa', 'humo', 'metralla', 'brasa'],
+        conFuerzas: true,
+      }),
+      20,
+    );
+    expect(huellaConClases(sinFuerzas.particulas)).toBe(
+      'd49b4a5259027d2c84fdc7deca5ce5b5d4c1edad1f1f67d26ae72f94f4158121',
+    );
+    expect(huellaConClases(conFuerzas.particulas)).toBe(
+      'dd778382a79d55d8382e78885ad947923c5ffca83f57676d8e913ea0908016a3',
+    );
+  });
+
   it('rechaza clases vacías, clases desconocidas, bytes fríos negativos o pasos inválidos', () => {
     expect(() => crearEstadoConClases({ cuantas: 4, semilla: 0, clasesActivas: [] })).toThrow(RangeError);
     expect(() => crearEstadoConClases({ cuantas: 4, semilla: 0, clasesActivas: ['desconocida'] })).toThrow(

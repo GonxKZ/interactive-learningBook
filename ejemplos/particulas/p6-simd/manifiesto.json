@@ -1,0 +1,25 @@
+{
+  "id": "particulas/p6-simd",
+  "titulo": "P6: SIMD explícito en AVX-512 con máscaras y variante portable TS 2",
+  "archivos": ["particulas.cpp", "particulas_ts2.cpp"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar la versión AVX-512 y la variante portable con -ffp-contract=off",
+      "orden": "g++ -std=c++23 -O3 -march=znver4 -Wall -Wextra -Werror -ffp-contract=off particulas.cpp -o p6 && g++ -std=c++23 -O3 -march=znver4 -Wall -Wextra -Werror -ffp-contract=off particulas_ts2.cpp -o p6_ts2",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "huella",
+      "titulo": "Ambas coinciden bit a bit con P1",
+      "orden": "./p6 4096 100 2026 | sha256sum && ./p6_ts2 4096 100 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

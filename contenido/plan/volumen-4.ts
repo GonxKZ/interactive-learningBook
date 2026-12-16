@@ -174,7 +174,7 @@ const historiaDeCpp = planificar({
     {
       id: 'cpp14-y-cpp17',
       compromiso:
-        'C++14 como pulido y C++17 contado por los problemas que resolvía: elisión garantizada, deducción de argumentos de plantillas de clase, if constexpr, variant y optional, enlaces estructurados y orden de evaluación.',
+        'C++14 como pulido y C++17 contado por los problemas que resolvía: elisión garantizada, deducción de argumentos de plantillas de clase, if constexpr, variant y optional, ligaduras estructuradas y orden de evaluación.',
     },
     {
       id: 'el-tren-de-tres-anos',
@@ -429,7 +429,7 @@ const queEsUnTipo = planificar({
   instrumentos: ['ins-mismos-bits-otro-tipo'],
   rayosx: ['rx-suma-segun-el-tipo'],
   terminos: [
-    'tipo',
+    'tipo-completo',
     'tipado-estatico',
     'tipado-dinamico',
     'tipo-fundamental',
@@ -564,7 +564,7 @@ const simbolosYContexto = planificar({
     {
       id: 'corchetes',
       compromiso:
-        '[] como declarador de array, subíndice (con varios índices desde C++23), introductor de lambda, atributo [[...]], enlace estructurado y new[] y delete[].',
+        '[] como declarador de array, subíndice (con varios índices desde C++23), introductor de lambda, atributo [[...]], ligadura estructurada y new[] y delete[].',
     },
     {
       id: 'parentesis',
@@ -695,7 +695,7 @@ const declaradores = planificar({
   laminas: ['lam-arbol-del-declarador'],
   instrumentos: ['ins-espiral-contra-gramatica'],
   rayosx: ['rx-declarador-en-el-ast'],
-  terminos: ['declaracion', 'declarador', 'especificador-de-declaracion'],
+  terminos: ['declarador', 'especificador-de-declaracion'],
   fuentes: [
     '07-spec-2026-eel-dcl-meaning',
     '07-spec-2023-wg21-cpp23-n4950',
@@ -804,7 +804,7 @@ const referencias = planificar({
   pregunta:
     'Si una referencia «es otro nombre» del objeto, ¿cómo es posible que se quede colgando, y por qué la estructura que la contiene ocupa ocho bytes más?',
   promesa:
-    'Sabrás decir qué es una referencia según la norma, separar enlazar de asignar, saber cuándo ocupa memoria, cuándo prolonga la vida de un temporal y cuándo cuelga, y por qué referencia, puntero, dirección e identificador son cuatro cosas distintas.',
+    'Sabrás decir qué es una referencia según la norma, separar ligar de asignar, saber cuándo ocupa memoria, cuándo prolonga la vida de un temporal y cuándo cuelga, y por qué referencia, puntero, dirección e identificador son cuatro cosas distintas.',
   bloques: ['I', 'C'],
   temas: [
     {
@@ -813,9 +813,9 @@ const referencias = planificar({
         'La norma no considera objeto a una referencia: designa un objeto o una función que ya existe, y por eso no hay referencias a referencias, ni arrays de referencias, ni punteros a referencias.',
     },
     {
-      id: 'enlazar-y-asignar',
+      id: 'ligar-y-asignar',
       compromiso:
-        'Inicializar una referencia la enlaza para siempre; r = x; después escribe en el objeto referido, comprobado imprimiendo las direcciones.',
+        'Inicializar una referencia la liga para siempre; r = x; después escribe en el objeto referido, comprobado imprimiendo las direcciones.',
     },
     {
       id: 'cuatro-cosas-distintas',
@@ -835,12 +835,12 @@ const referencias = planificar({
     {
       id: 'temporales-y-const',
       compromiso:
-        'Una referencia a const se puede enlazar a un temporal y alarga su vida hasta la de la referencia, con las excepciones que la norma enumera (miembros inicializados en un constructor, valores devueltos).',
+        'Una referencia a const se puede ligar a un temporal y alarga su vida hasta la de la referencia, con las excepciones que la norma enumera (miembros inicializados en un constructor, valores devueltos).',
     },
     {
       id: 'referencias-colgantes',
       compromiso:
-        'Tres maneras de dejar una referencia colgando (devolver una a una variable local, enlazarla a un temporal que muere, guardarla a un elemento de un vector que se realoja) y qué avisos dan GCC 15.2 y Clang 21.',
+        'Tres maneras de dejar una referencia colgando (devolver una a una variable local, ligarla a un temporal que muere, guardarla a un elemento de un vector que se realoja) y qué avisos dan GCC 15.2 y Clang 21.',
     },
     {
       id: 'paso-de-parametros',
@@ -974,7 +974,6 @@ const funciones = planificar({
   instrumentos: ['ins-que-es-parte-del-tipo'],
   rayosx: ['rx-puntero-a-miembro-dos-palabras'],
   terminos: [
-    'funcion',
     'tipo-de-funcion',
     'atributo',
     'especificacion-noexcept',
@@ -1616,7 +1615,7 @@ const raii = planificar({
     {
       id: 'que-es-un-recurso',
       compromiso:
-        'Un recurso es algo que se adquiere y hay que devolver (memoria, descriptores de archivo, cerrojos, conexiones, transacciones, contextos de GPU), y la memoria es solo uno de ellos.',
+        'Un recurso es algo que se adquiere y hay que liberar (memoria, descriptores de archivo, cerrojos, conexiones, transacciones, contextos de GPU), y la memoria es solo uno de ellos.',
     },
     {
       id: 'la-idea',
@@ -1910,7 +1909,7 @@ const categoriasDeValor = planificar({
   pregunta:
     'Declaras int&& r = 42; y luego f(r) llama a la versión de f que recibe int&. ¿Cómo puede ser r un lvalue si su tipo es una referencia a rvalue?',
   promesa:
-    'Sabrás clasificar cualquier expresión de C++ como lvalue, xvalue o prvalue, separar tipo y categoría como dos propiedades distintas, explicar la materialización de temporales y predecir qué referencia se enlaza a qué y qué sobrecarga se elige.',
+    'Sabrás clasificar cualquier expresión de C++ como lvalue, xvalue o prvalue, separar tipo y categoría como dos propiedades distintas, explicar la materialización de temporales y predecir qué referencia se liga a qué y qué sobrecarga se elige.',
   bloques: ['I', 'C'],
   temas: [
     {
@@ -1939,9 +1938,9 @@ const categoriasDeValor = planificar({
         'Un prvalue no es un objeto hasta que hace falta uno, y en ese momento la conversión de prvalue a xvalue de C++17 crea el temporal.',
     },
     {
-      id: 'que-se-enlaza-a-que',
+      id: 'que-se-liga-a-que',
       compromiso:
-        'La tabla completa de enlaces: T& acepta lvalues no const, T const& acepta cualquier cosa, T&& acepta rvalues, comprobada con el compilador.',
+        'La tabla completa de ligaduras: T& acepta lvalues no const, T const& acepta cualquier cosa, T&& acepta rvalues, comprobada con el compilador.',
     },
     {
       id: 'categoria-y-sobrecarga',
@@ -1978,7 +1977,7 @@ const categoriasDeValor = planificar({
   seccionesOrigen: [16],
   laboratorios: ['lab05'],
   laminas: ['lam-taxonomia-de-categorias'],
-  instrumentos: ['ins-tabla-de-enlaces'],
+  instrumentos: ['ins-tabla-de-ligaduras'],
   rayosx: ['rx-materializacion-del-temporal'],
   terminos: [
     'categoria-de-valor',
@@ -2013,7 +2012,7 @@ const mover = planificar({
     {
       id: 'referencias-a-rvalue',
       compromiso:
-        'La referencia a rvalue propuesta en N1377 (2002) y adoptada en C++11: un tipo de referencia que solo se enlaza a objetos que nadie más va a usar.',
+        'La referencia a rvalue propuesta en N1377 (2002) y adoptada en C++11: un tipo de referencia que solo se liga a objetos que nadie más va a usar.',
     },
     {
       id: 'constructor-de-movimiento',
@@ -2418,7 +2417,7 @@ const deduccionConAuto = planificar({
   pregunta:
     'Con int datos[3], auto a = datos; da un int* y auto& b = datos; da un int(&)[3]. ¿Qué reglas sigue auto, y por qué decltype(x) y decltype((x)) no dan lo mismo?',
   promesa:
-    'Sabrás predecir el tipo que deducen auto, auto&, auto&&, decltype, decltype(auto) y los enlaces estructurados, refutar que auto vuelva dinámico el tipado y comprobar cada deducción con static_assert.',
+    'Sabrás predecir el tipo que deducen auto, auto&, auto&&, decltype, decltype(auto) y las ligaduras estructuradas, refutar que auto vuelva dinámico el tipado y comprobar cada deducción con static_assert.',
   bloques: ['J'],
   temas: [
     {
@@ -2434,7 +2433,7 @@ const deduccionConAuto = planificar({
     {
       id: 'auto-con-referencias',
       compromiso:
-        'auto&, const auto& y auto&&: qué se enlaza a qué en cada caso, y por qué auto&& es una referencia de reenvío.',
+        'auto&, const auto& y auto&&: qué se liga a qué en cada caso, y por qué auto&& es una referencia de reenvío.',
     },
     {
       id: 'auto-con-llaves',
@@ -2472,7 +2471,7 @@ const deduccionConAuto = planificar({
         'La deducción del tipo de retorno (N3638, C++14): auto f(), varios return que deben coincidir, recursión, y cuándo es mejor escribir el tipo.',
     },
     {
-      id: 'enlaces-estructurados',
+      id: 'ligaduras-estructuradas',
       compromiso:
         'auto [a, b] = par; crea un objeto oculto y dos nombres que designan partes de él, con arrays, tuplas y struct, y lo que muestra el árbol de Clang.',
     },
@@ -2500,12 +2499,12 @@ const deduccionConAuto = planificar({
   laboratorios: ['lab05'],
   laminas: ['lam-auto-frente-a-decltype'],
   instrumentos: ['ins-tabla-de-deduccion'],
-  rayosx: ['rx-enlace-estructurado-oculto'],
+  rayosx: ['rx-ligadura-estructurada-oculta'],
   terminos: [
     'especificador-auto',
     'especificador-decltype',
     'decltype-auto',
-    'enlace-estructurado',
+    'ligadura-estructurada',
     'deduccion-del-tipo-de-retorno',
   ],
   fuentes: [
@@ -3615,7 +3614,7 @@ const paquetesYLambdas = planificar({
         'La indexación de paquetes de C++26 (P2662): Ts...[0] y valores...[1], que ya compilan GCC 15.2 y Clang 21.',
     },
     {
-      id: 'paquetes-en-enlaces-estructurados',
+      id: 'paquetes-en-ligaduras-estructuradas',
       compromiso: 'auto [...xs] = t; de C++26 (P1061), que Clang 21 acepta y GCC 15.2 rechaza.',
     },
     {
@@ -4478,6 +4477,7 @@ const corutinasEnCpp = planificar({
   instrumentos: ['ins-estados-de-una-corutina'],
   rayosx: ['rx-corutina-como-maquina-de-estados'],
   terminos: [
+    'corutina',
     'marco-de-corutina',
     'tipo-promesa',
     'esperable',
@@ -4592,7 +4592,7 @@ const cpp26 = planificar({
     {
       id: 'novedades-que-ya-compilan',
       compromiso:
-        'Las novedades del lenguaje que ya aceptan los dos compiladores: indexación de paquetes, la variable _, mensajes propios en static_assert, = delete con motivo, enlaces estructurados como condición, placement new constexpr, friend variádico y #embed.',
+        'Las novedades del lenguaje que ya aceptan los dos compiladores: indexación de paquetes, la variable _, mensajes propios en static_assert, = delete con motivo, ligaduras estructuradas como condición, placement new constexpr, friend variádico y #embed.',
     },
     {
       id: 'comportamiento-erroneo',
@@ -4880,7 +4880,7 @@ export const diseccionesDelVolumen4: Readonly<Record<string, readonly IdDiseccio
   'punteros-inteligentes': ['dis-make-unique', 'dis-unique-ptr-con-eliminador', 'dis-weak-lock'],
   'herencia-y-despacho': ['dis-override-final', 'dis-virtual-pura'],
   'herencia-multiple-y-rtti': ['dis-dynamic-cast-a-referencia', 'dis-herencia-virtual'],
-  'deduccion-con-auto': ['dis-auto-ref-a-array', 'dis-decltype-auto-de-retorno', 'dis-enlace-estructurado'],
+  'deduccion-con-auto': ['dis-auto-ref-a-array', 'dis-decltype-auto-de-retorno', 'dis-ligadura-estructurada'],
   'teoria-de-tipos': ['dis-identidad-parametrica', 'dis-variant-como-suma'],
   parametrizar: ['dis-maximo', 'dis-qsort'],
   'plantillas-de-clase': ['dis-constante-auto', 'dis-plantilla-de-plantilla', 'dis-plantilla-de-variable'],

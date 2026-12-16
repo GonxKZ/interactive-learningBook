@@ -1,0 +1,21 @@
+{
+  "id": "ambito-y-vida/nombres-en-python",
+  "titulo": "Nombres que sobreviven al bucle y objetos que sobreviven al nombre",
+  "archivos": [
+    "nombres.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "python3 nombres.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "NameError: name 'a' is not defined"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

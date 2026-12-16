@@ -1,0 +1,19 @@
+{
+  "id": "ambito-y-vida/empieza-despues",
+  "titulo": "Una variable que se lee a sí misma",
+  "archivos": [
+    "propio.c"
+  ],
+  "pasos": [
+    {
+      "id": "avisar",
+      "titulo": "Pedir el aviso",
+      "orden": "gcc -std=c23 -Wall -Winit-self -c propio.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wuninitialized]"
+      }
+    }
+  ],
+  "determinista": true
+}

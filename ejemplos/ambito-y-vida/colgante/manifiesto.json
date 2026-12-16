@@ -1,0 +1,48 @@
+{
+  "id": "ambito-y-vida/colgante",
+  "titulo": "Un mismo programa roto y cuatro desenlaces",
+  "archivos": [
+    "colgante.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC sin optimizar",
+      "orden": "gcc -std=c23 -Wall -O0 colgante.c -o c && ./c",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Clang sin optimizar",
+      "orden": "clang -std=c23 -w -O0 colgante.c -o c && ./c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^42$"
+        }
+      }
+    },
+    {
+      "id": "clang-optimizado",
+      "titulo": "Clang optimizando",
+      "orden": "clang -std=c23 -w -O2 colgante.c -o c && ./c",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "detectar",
+      "titulo": "Con un detector",
+      "orden": "clang -std=c23 -w -g -fsanitize=address colgante.c -o c && ./c",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "stack-use-after-return"
+      }
+    }
+  ],
+  "determinista": false
+}

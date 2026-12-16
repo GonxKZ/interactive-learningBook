@@ -1,0 +1,62 @@
+{
+  "id": "ambito-y-vida/dos-archivos",
+  "titulo": "Un saldo y dos intentos",
+  "archivos": [
+    "banco.c",
+    "cajero.c",
+    "copia.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar, enlazar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra banco.c cajero.c -o cajero && ./cajero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "saldo 70, intentos 99"
+        }
+      }
+    },
+    {
+      "id": "simbolos-banco",
+      "titulo": "Los nombres de banco.o",
+      "orden": "gcc -std=c23 -Wall -Wextra -c banco.c && nm banco.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "d intentos"
+        }
+      }
+    },
+    {
+      "id": "simbolos-cajero",
+      "titulo": "Los nombres de cajero.o",
+      "orden": "gcc -std=c23 -Wall -Wextra -c cajero.c && nm cajero.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "U saldo"
+        }
+      }
+    },
+    {
+      "id": "simbolos-final",
+      "titulo": "Los nombres del ejecutable",
+      "orden": "gcc -std=c23 -Wall -Wextra banco.c cajero.c -o cajero && nm cajero | grep -E 'saldo|intentos|anotar|retirar'",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "duplicado",
+      "titulo": "Dos archivos que definen el mismo nombre",
+      "orden": "gcc -std=c23 -Wall -Wextra banco.c cajero.c copia.c -o cajero",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "saldo"
+      }
+    }
+  ],
+  "determinista": true
+}

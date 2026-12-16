@@ -1,0 +1,45 @@
+{
+  "id": "ambito-y-vida/generador",
+  "titulo": "Tres generadores y tres maneras de recordar",
+  "archivos": [
+    "olvida.c",
+    "recuerda.c",
+    "comparte.c"
+  ],
+  "pasos": [
+    {
+      "id": "olvida",
+      "titulo": "Con una variable local corriente",
+      "orden": "gcc -std=c23 -Wall -Wextra olvida.c -o olvida && ./olvida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16838 16838 16838 16838"
+        }
+      }
+    },
+    {
+      "id": "recuerda",
+      "titulo": "Con `static` dentro de la función",
+      "orden": "gcc -std=c23 -Wall -Wextra recuerda.c -o recuerda && ./recuerda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16838 5758 10113 17515"
+        }
+      }
+    },
+    {
+      "id": "comparte",
+      "titulo": "Con `static` fuera de las dos funciones",
+      "orden": "gcc -std=c23 -Wall -Wextra comparte.c -o comparte && ./comparte",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16838 5758 10113 17515"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

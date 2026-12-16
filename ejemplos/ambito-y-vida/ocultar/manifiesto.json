@@ -1,0 +1,30 @@
+{
+  "id": "ambito-y-vida/ocultar",
+  "titulo": "Una variable oculta a otra",
+  "archivos": [
+    "ocultar.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra ocultar.c -o ocultar && ./ocultar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dentro: x = 2, *exterior = 101\nfuera:  x = 101"
+        }
+      }
+    },
+    {
+      "id": "avisar",
+      "titulo": "Pedir el aviso",
+      "orden": "gcc -std=c23 -Wshadow -c ocultar.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wshadow]"
+      }
+    }
+  ],
+  "determinista": true
+}

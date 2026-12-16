@@ -16,6 +16,35 @@ const conAviso = paso({ errores: "warning: 'x' is used uninitialized" });
 const fallo = paso({ codigoDeSalida: 1, errores: 'error: expected ;' });
 const muerto = paso({ codigoDeSalida: null, senal: 'SIGSEGV' });
 
+// Lo que escribe Valgrind 3.26 con «--leak-check=full» sobre tres programas compilados con GCC 15.2.
+/** El programa termina con un bloque que todavía se puede alcanzar desde una variable global. */
+const SIN_ERRORES = `==4842== Memcheck, a memory error detector
+==4842== HEAP SUMMARY:
+==4842==     in use at exit: 100 bytes in 1 blocks
+==4842== 
+==4842== LEAK SUMMARY:
+==4842==    definitely lost: 0 bytes in 0 blocks
+==4842==    indirectly lost: 0 bytes in 0 blocks
+==4842==      possibly lost: 0 bytes in 0 blocks
+==4842==    still reachable: 100 bytes in 1 blocks
+==4842== 
+==4842== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)`;
+const FUGA = `==4842== Memcheck, a memory error detector
+==4842== HEAP SUMMARY:
+==4842==     in use at exit: 100 bytes in 1 blocks
+==4842== 
+==4842== 100 bytes in 1 blocks are definitely lost in loss record 1 of 1
+==4842==    at 0x4850858: malloc (vg_replace_malloc.c:447)
+==4842==    by 0x400117E: main (fuga.c:3)
+==4842== 
+==4842== ERROR SUMMARY: 1 errors from 1 contexts (suppressed: 0 from 0)`;
+const LECTURA_INVALIDA = `==4842== Memcheck, a memory error detector
+==4842== Invalid read of size 4
+==4842==    at 0x40011B7: main (uaf.c:3)
+==4842==  Address 0x4aa4044 is 4 bytes inside a block of size 16 free'd
+==4842== 
+==4842== ERROR SUMMARY: 1 errors from 1 contexts (suppressed: 0 from 0)`;
+
 describe('¿ha ocurrido lo que el autor esperaba?', () => {
   const casos: readonly (readonly [
     string,
@@ -70,10 +99,11 @@ describe('¿ha ocurrido lo que el autor esperaba?', () => {
       'una herramienta, aunque el programa siga adelante',
       { clase: 'detectado-por', herramienta: 'valgrind', aviso: 'Invalid read' },
       [
-        paso({ errores: '==4267== Memcheck\n==4267== Invalid read of size 4' }),
-        paso({ codigoDeSalida: 1, errores: '==4267== Invalid read of size 4' }),
+        paso({ errores: LECTURA_INVALIDA }),
+        paso({ codigoDeSalida: 1, errores: LECTURA_INVALIDA }),
+        paso({ codigoDeSalida: null, senal: 'SIGSEGV', errores: LECTURA_INVALIDA }),
       ],
-      [bien, fallo, paso({ errores: '==4267== Memcheck, a memory error detector' })],
+      [bien, fallo, paso({ errores: SIN_ERRORES })],
     ],
   ];
 
@@ -134,7 +164,7 @@ describe('¿ha ocurrido lo que el autor esperaba?', () => {
       ['memory', '==4840==WARNING: MemorySanitizer: use-of-uninitialized-value', 'uninitialized-value'],
       ['thread', 'WARNING: ThreadSanitizer: data race (pid=4833)', 'data race'],
       ['undefined', 'ub.c:3:65: runtime error: signed integer overflow: 1 + 1', 'signed integer overflow'],
-      ['valgrind', '==4842== Invalid read of size 4', 'Invalid read'],
+      ['valgrind', LECTURA_INVALIDA, 'Invalid read'],
       ['miri', 'error: Undefined Behavior: using uninitialized data', 'uninitialized data'],
     ] as const;
 
@@ -147,11 +177,20 @@ describe('¿ha ocurrido lo que el autor esperaba?', () => {
         expect(cumple({ ...detectado, herramienta: otra }, paso({ errores: informe }))).toBe(false);
       }
     });
+
+    it('Valgrind nombra las fugas aunque no haya ninguna, y eso no es detectarlas', () => {
+      for (const aviso of ['definitely lost', 'HEAP SUMMARY', 'ERROR SUMMARY']) {
+        const detectado: Expectativa = { clase: 'detectado-por', herramienta: 'valgrind', aviso };
+        expect(cumple(detectado, paso({ errores: SIN_ERRORES }))).toBe(false);
+        expect(cumple(detectado, paso({ errores: FUGA }))).toBe(true);
+      }
+    });
   });
 
   describe('y lo reconoce tal como queda guardado, ya limpio', () => {
     // Salidas reales de cada herramienta, pasadas por la misma limpieza que «pnpm ejemplos»: ya no
-    // llevan el número de proceso ni las direcciones. Miri no estaba instalado al capturarlas.
+    // llevan el número de proceso ni las direcciones. Valgrind, sin «-q», que le quita el resumen. Miri
+    // no estaba instalado al capturarlas.
     const guardados: Readonly<Record<Detector, readonly [informe: string, aviso: string]>> = {
       address: [
         '=================================================================\n' +
@@ -179,7 +218,12 @@ describe('¿ha ocurrido lo que el autor esperaba?', () => {
       valgrind: [
         '==‹pid›== Invalid read of size 4\n' +
           '==‹pid›==    at ‹A›: main (valgrind.c:4)\n' +
-          "==‹pid›==  Address ‹B› is 0 bytes after a block of size 16 alloc'd",
+          "==‹pid›==  Address ‹B› is 0 bytes after a block of size 16 alloc'd\n" +
+          '==‹pid›==    at ‹C›: malloc (vg_replace_malloc.c:447)\n' +
+          '==‹pid›==    by ‹A-0x9›: main (valgrind.c:3)\n' +
+          '==‹pid›== \n' +
+          '==‹pid›== For lists of detected and suppressed errors, rerun with: -s\n' +
+          '==‹pid›== ERROR SUMMARY: 1 errors from 1 contexts (suppressed: 0 from 0)',
         'Invalid read of size 4',
       ],
       miri: ['error: Undefined Behavior: using uninitialized data', 'uninitialized data'],

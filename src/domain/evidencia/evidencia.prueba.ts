@@ -69,13 +69,83 @@ describe('¿ha ocurrido lo que el autor esperaba?', () => {
     [
       'una herramienta, aunque el programa siga adelante',
       { clase: 'detectado-por', herramienta: 'valgrind', aviso: 'Invalid read' },
-      [paso({ errores: '== Invalid read of size 4' }), paso({ codigoDeSalida: 1, errores: 'Invalid read' })],
-      [bien, fallo],
+      [
+        paso({ errores: '==4267== Memcheck\n==4267== Invalid read of size 4' }),
+        paso({ codigoDeSalida: 1, errores: '==4267== Invalid read of size 4' }),
+      ],
+      [bien, fallo, paso({ errores: '==4267== Memcheck, a memory error detector' })],
     ],
   ];
 
   it.each(casos)('%s', (_, expectativa, conformes, disconformes) => {
     for (const resultado of conformes) expect(cumple(expectativa, resultado)).toBe(true);
     for (const resultado of disconformes) expect(cumple(expectativa, resultado)).toBe(false);
+  });
+
+  describe('un texto esperado tiene que aparecer entero', () => {
+    const escribe = (contiene: string, salida: string) =>
+      cumple({ clase: 'exito', salida: { contiene } }, paso({ salida }));
+
+    it.each([
+      ['intentos 2', 'saldo 70, intentos 2'],
+      ['intentos 2', 'intentos 29\nintentos 2\n'],
+      ['2', 'son 2.'],
+      ['2', '(2)'],
+      ['2', 'a, b, 2, c'],
+      ['a = 1', 'a = 1; b = 2'],
+      ['dentro: x = 2\nfuera:  x = 1', 'dentro: x = 2\nfuera:  x = 1\n'],
+      ['= 3', 'x= 3'],
+      ['x =', 'x =3'],
+      ['¿misma? sí', '¿misma? sí'],
+    ])('«%s» está en «%s»', (contiene, salida) => {
+      expect(escribe(contiene, salida)).toBe(true);
+    });
+
+    it.each([
+      // Otro número, que empieza o acaba igual.
+      ['intentos 2', 'saldo 70, intentos 29'],
+      ['2 intentos', '12 intentos'],
+      ['intentos 2', 'intentos 2.5'],
+      ['intentos 2', 'intentos 2,5'],
+      ['5 intentos', '2.5 intentos'],
+      ['5 intentos', '2,5 intentos'],
+      ['2', '-2'],
+      // Otra palabra.
+      ['copia', 'copiado'],
+      ['movido', 'removido'],
+      ['b2', 'ab2'],
+      ['año', 'años'],
+      ['x', 'x_1'],
+      ['x', '_x'],
+      ['2', 'x2'],
+    ])('«%s» no está en «%s»', (contiene, salida) => {
+      expect(escribe(contiene, salida)).toBe(false);
+    });
+  });
+
+  describe('lo que cuenta es el informe de la herramienta, no lo que escriba el programa', () => {
+    const informes = [
+      [
+        'address',
+        '==4831==ERROR: AddressSanitizer: heap-use-after-free on address 0x7b',
+        'heap-use-after-free',
+      ],
+      ['leak', '==4832==ERROR: LeakSanitizer: detected memory leaks', 'detected memory leaks'],
+      ['memory', '==4840==WARNING: MemorySanitizer: use-of-uninitialized-value', 'uninitialized-value'],
+      ['thread', 'WARNING: ThreadSanitizer: data race (pid=4833)', 'data race'],
+      ['undefined', 'ub.c:3:65: runtime error: signed integer overflow: 1 + 1', 'signed integer overflow'],
+      ['valgrind', '==4842== Invalid read of size 4', 'Invalid read'],
+      ['miri', 'error: Undefined Behavior: using uninitialized data', 'uninitialized data'],
+    ] as const;
+
+    it.each(informes)('%s', (herramienta, informe, aviso) => {
+      const detectado: Expectativa = { clase: 'detectado-por', herramienta, aviso };
+      expect(cumple(detectado, paso({ errores: `una línea del programa\n${informe}\n` }))).toBe(true);
+      expect(cumple(detectado, paso({ salida: informe }))).toBe(false);
+      expect(cumple(detectado, paso({ errores: `este programa enseña qué es: ${aviso}` }))).toBe(false);
+      for (const [otra] of informes.filter(([nombre]) => nombre !== herramienta)) {
+        expect(cumple({ ...detectado, herramienta: otra }, paso({ errores: informe }))).toBe(false);
+      }
+    });
   });
 });

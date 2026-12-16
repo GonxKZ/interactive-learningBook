@@ -2,7 +2,7 @@
 
 Todo lo que el lector lee en este libro tiene que sonar a una persona que sabe del tema y se lo cuenta a otra: los capítulos, las fichas de las piezas, lo que narran los laboratorios, los botones, los mensajes de error, los títulos del plan.
 
-Wikipedia mantiene una página, [*Signs of AI writing*](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), con los rasgos que delatan un texto generado por una máquina. Esta guía los recoge todos, adaptados al español, y añade los que más se repiten en los libros técnicos. Aquí ninguno es aceptable.
+Wikipedia mantiene una página, [*Signs of AI writing*](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), con los rasgos que delatan un texto generado por una máquina. Esta guía reúne los que afectan a un libro, adaptados al español, y añade los que más se repiten en los libros técnicos. Aquí ninguno es aceptable.
 
 ## De dónde viene el problema
 
@@ -30,6 +30,8 @@ Por eso cambiar «crucial» por «importante» no arregla la frase. Lo que falta
 
 **Atribuir a nadie.** *Muchos expertos, algunos autores, se considera, es bien sabido, los críticos señalan, diversos estudios.* Nombre, año y cita. Si solo lo dice una persona, lo dice una persona.
 
+**Excusarse en las fuentes.** *La información disponible no permite establecer, no está ampliamente documentado, los detalles son escasos.* Es lo que sale cuando no se ha buscado. Sigue buscando. Si de verdad no se sabe, di quién lo ha buscado, dónde y qué encontró.
+
 **La fórmula de los retos y el futuro.** *A pesar de sus ventajas, se enfrenta a varios desafíos; de cara al futuro; queda mucho camino por recorrer.* Cada capítulo termina en un límite concreto, con su número o su contraejemplo.
 
 **Cubrirse.** *Es importante señalar, cabe destacar, conviene recordar, vale la pena mencionar, hay que tener en cuenta que, debe entenderse como X más que como Y, esto no significa necesariamente que.* Si importa, dilo directamente.
@@ -43,9 +45,9 @@ Por eso cambiar «crucial» por «importante» no arregla la frase. Lo que falta
 - Nombres abstractos: *panorama, ecosistema, entramado, tapiz, abanico, sinergia, viaje, matices, complejidades, recorrido*.
 - Arranques: *además, asimismo, por otro lado, en este sentido, en definitiva, en última instancia, dicho esto, ahora bien* cuando solo sirven de bisagra.
 
-Algunas tienen un uso técnico correcto: la *clave* de una tabla hash, un *recorrido* de un árbol, un consenso *robusto* frente a fallos. Ahí se quedan.
+Algunas tienen un uso técnico correcto: la *clave* de una tabla hash, un *recorrido* de un árbol, un consenso *robusto* frente a fallos, los *tipos fundamentales* de C++, una *copia profunda*, *explorar* el espacio de estados. Ahí se quedan, aunque salgan tres en el mismo párrafo. La herramienta no cuenta los nombres registrados en la ontología ni lo que va como código.
 
-**Esquivar el verbo ser.** *Sirve como, actúa como, funciona como, se erige en, se posiciona como, constituye, representa, supone, cuenta con, ofrece, presenta, alberga.* Casi siempre es *es*, *tiene* o *hay*. «La TLB es una caché», no «la TLB actúa como una caché».
+**Esquivar el verbo ser.** *Sirve como, actúa como, funciona como, se erige en, se posiciona como, constituye, representa, supone, cuenta con, ofrece, presenta, alberga.* Casi siempre es *es*, *tiene* o *hay*. «La TLB es una caché», no «la TLB actúa como una caché». Que un `int` *represente* los enteros de −2³¹ a 2³¹ − 1 está bien dicho: es lo que hace.
 
 **Definir la palabra en vez de la cosa.** «El término *puntero* hace referencia a…». Un puntero es…
 
@@ -62,13 +64,15 @@ Algunas tienen un uso técnico correcto: la *clave* de una tabla hash, un *recor
 
 ## Las frases
 
-**Corregir al lector sin motivo.** *No es X, es Y; no solo X, sino también Y; más que X, Y; Y en lugar de X; no se trata de X, sino de Y.* Es el rasgo más reconocible de todos. Di Y. Solo tiene sentido negar X cuando alguien lo cree de verdad y lo hemos dicho antes, como en los mitos.
+**Corregir al lector sin motivo.** *No es X, es Y; no solo X, sino también Y; más que X, Y; Y en lugar de X; no se trata de X, sino de Y.* Es el rasgo más reconocible de todos: se niega algo que nadie había pensado, para que Y suene a hallazgo. Di Y.
+
+Negar es contenido, y hace falta, en dos casos. Uno es deshacer una confusión que la gente tiene de verdad: «`volatile` no sirve para comunicar hilos». Otro es nombrar la alternativa que se descartó, porque eso es la mitad del porqué: «TCP numera bytes en lugar de segmentos, y así puede reenviar lo perdido cortado de otra forma».
 
 **Las cosas de tres en tres.** *Rápido, seguro y fiable. Más simple, más claro, más mantenible.* Enumera lo que haya: si son dos, dos; si son siete, una lista.
 
 **La sentencia final.** *Y ahí está la diferencia. Esa es la clave. El sitio era bueno; el momento, no.* Cerrar cada párrafo con una frase redonda cansa y suena a anuncio. El párrafo termina cuando se acaba la idea.
 
-**Preguntarse y responderse.** *¿El resultado? Un desastre. ¿La solución? Paginar.* Las preguntas del libro son de verdad: las contesta el lector.
+**El remate con pregunta.** *¿El resultado? Un desastre. ¿La solución? Paginar.* Eso es un anuncio. Una pregunta de verdad es la que se haría alguien que va siguiendo la explicación, y el libro la contesta razonando o deja que la conteste el lector. Cada capítulo sale de una de esas.
 
 **El ritmo de metrónomo.** Frases todas iguales, de entre ocho y veinte palabras, o telegramas seguidos: *Sin copias. Sin esperas. Sin sorpresas.* Al hablar mezclamos frases largas, que llevan su porqué dentro, con otras cortas. Lee en voz alta: si tropiezas o si suena a tambor, reescribe.
 
@@ -83,6 +87,15 @@ Algunas tienen un uso técnico correcto: la *clave* de una tabla hash, un *recor
 - **Sin emojis, sin líneas de separación, sin tablas para dos datos.**
 - **Comillas españolas** («así»), y dentro de ellas las “inglesas”.
 - **Sin resumen al final** del capítulo ni del apartado. Quien acaba de leerlo no lo necesita. *En resumen, en conclusión, en definitiva, como hemos visto* no aparecen.
+- **Los niveles de título van en orden**, sin saltar del segundo al cuarto.
+
+## Las citas y los restos
+
+Una cita inventada es lo peor que puede tener este libro, y las máquinas las escriben con mucho aplomo.
+
+- **Abre la obra y comprueba que dice lo que le atribuyes**, en la página o el apartado que citas. Un libro citado sin página no es una cita.
+- **Comprueba cada DOI, ISBN y dirección.** Que el número exista no basta: tiene que llevar a esa obra y no a otra. Una dirección con `utm_source=chatgpt.com` no la ha abierto quien escribe.
+- **No dejes restos.** Ni huecos de plantilla (*2025-XX-XX*, *[describe aquí…]*, *INSERT_SOURCE_URL*), ni instrucciones para ti en un comentario, ni marcas de otra herramienta (`contentReference[oaicite:1]`, `turn0search0`), ni una frase cortada a la mitad.
 
 ## Hablar con el lector
 
@@ -98,12 +111,12 @@ La misma página de Wikipedia señala lo que abunda en los textos escritos por p
 - Afirmaciones rotundas cuando están documentadas: *fue el primero, es el único, nadie lo había medido*.
 - Matices de hablar: *muy, bastante, casi, quizá, suele, más o menos*, si de verdad es más o menos.
 - *Porque, así que, o sea, por eso, aunque, total, en cambio.* El razonamiento vive en las conjunciones.
-- Repetir una palabra, abrir un paréntesis, contar un caso con nombres, reconocer que algo no se sabe.
+- Repetir una palabra, abrir un paréntesis, contar un caso con nombres, reconocer que algo no se sabe y quién ha intentado averiguarlo.
 - Alguna gracia, si sale sola.
 
 ## Cómo se comprueba
 
-1. `pnpm prosa <archivo>` señala todo lo que una máquina puede reconocer. Las fórmulas sin uso legítimo detienen la construcción; lo que depende del contexto (tríadas, ritmo, densidad de vocabulario) sale como aviso y hay que mirarlo.
+1. `pnpm prosa <archivo>`, una orden que se está construyendo en otra rama, señala todo lo que una máquina puede reconocer. Las fórmulas sin uso legítimo y los restos detendrán la construcción. Lo que depende del contexto (tríadas, ritmo, densidad de vocabulario) sale como aviso, y hay que mirarlo.
 2. Lee el texto en voz alta, de corrido.
 3. Lo revisa otra persona solo con esta guía en la mano, sin mirar todavía si el contenido es correcto. Marca cada frase que podría estar en cualquier otro libro.
 

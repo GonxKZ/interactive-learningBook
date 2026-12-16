@@ -4,8 +4,9 @@
  *   `código`   *énfasis*   **fuerza**   [[linea-de-cache]]   [[linea-de-cache|las líneas]]
  *
  * Los dobles corchetes enlazan con la ontología. Así, hasta la explicación más pequeña de una pieza
- * queda cosida al resto del libro. Las marcas no se anidan. Para escribir un asterisco, un acento grave,
- * un corchete o una barra invertida tal cual, se le antepone una barra invertida: `\*`.
+ * queda cosida al resto del libro. Las marcas no se anidan, y un realce abarca palabras enteras. Para
+ * escribir un asterisco, un acento grave, un corchete o una barra invertida tal cual, se le antepone una
+ * barra invertida: `\*`.
  *
  * Una marca mal escrita no se muestra como si nada: es un error, y detiene la construcción.
  */
@@ -65,6 +66,11 @@ function leerCodigo(fuente: string, inicio: number): Lectura {
     : { fragmento: { clase: 'codigo', texto }, fin: fin + 1 };
 }
 
+/** ¿Hay una letra o una cifra justo antes o justo después? En «a*b*c» los asteriscos multiplican. */
+function estaPegado(fuente: string, inicio: number, fin: number): boolean {
+  return /[\p{L}\p{N}]$/u.test(fuente.slice(0, inicio)) || /^[\p{L}\p{N}]/u.test(fuente.slice(fin));
+}
+
 function leerRealce(fuente: string, inicio: number): Lectura {
   const marca = fuente.startsWith('**', inicio) ? '**' : '*';
   const desde = inicio + marca.length;
@@ -74,6 +80,11 @@ function leerRealce(fuente: string, inicio: number): Lectura {
   if (texto.trim() !== texto || texto === '') {
     return {
       error: `«${marca}${texto}${marca}» empieza o acaba en blanco; un asterisco suelto se escribe \\*`,
+    };
+  }
+  if (estaPegado(fuente, inicio, fin + marca.length)) {
+    return {
+      error: `«${marca}${texto}${marca}» está pegado a una palabra; un asterisco suelto se escribe \\*`,
     };
   }
   if (tieneMarcas(texto)) return { error: `«${texto}» contiene otra marca, y las marcas no se anidan` };
@@ -124,6 +135,11 @@ export function analizarMarcado(fuente: string): Marcado {
 
 const conEscapes = (texto: string): string => texto.replace(ESPECIALES, '\\$&');
 
+function escribirCodigo(texto: string): string {
+  if (texto.includes('`')) throw new RangeError(`Un código no puede contener un acento grave: ${texto}`);
+  return `\`${texto}\``;
+}
+
 /** Inversa de `analizarMarcado`: lo que escribe se lee igual. */
 export function escribirMarcado(fragmentos: readonly Fragmento[]): string {
   return fragmentos
@@ -132,7 +148,7 @@ export function escribirMarcado(fragmentos: readonly Fragmento[]): string {
         case 'texto':
           return conEscapes(fragmento.texto);
         case 'codigo':
-          return `\`${fragmento.texto}\``;
+          return escribirCodigo(fragmento.texto);
         case 'fuerza':
           return `**${conEscapes(fragmento.texto)}**`;
         case 'enfasis':

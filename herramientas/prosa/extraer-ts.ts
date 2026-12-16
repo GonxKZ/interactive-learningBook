@@ -72,6 +72,9 @@ const CAMPOS: ReadonlyMap<string, Campo> = new Map([
     'queGuarda',
     'narracion',
     'adelanto',
+    // Lo que una lámina o un laboratorio deja fuera y lo que reproduce: se leen en «Qué deja fuera».
+    'omite',
+    'representa',
   ].map((nombre): [string, Campo] => [nombre, PROSA]),
 ]);
 

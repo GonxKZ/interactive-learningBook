@@ -69,6 +69,28 @@ describe('la orden de revisión', () => {
     expect(salida).toMatch(/contenido\/v1\/roto\.mdx:\d+:\d+ {2}error {2}archivo-ilegible/u);
   });
 
+  it('una opción que no existe se explica sin traza y con el uso', () => {
+    const uso =
+      'Uso: pnpm prosa [--json] [archivo o carpeta…]\nSin rutas revisa todo contenido/. Con --json da el resultado en JSON.\n';
+    expect(ejecutar(['--libro'], raiz)).toEqual({
+      salida: `pnpm prosa no tiene la opción --libro.\n${uso}`,
+      codigo: 1,
+    });
+    expect(ejecutar(['contenido', '-j'], raiz).salida).toBe(`pnpm prosa no tiene la opción -j.\n${uso}`);
+    expect(ejecutar(['--json=si'], raiz)).toEqual({
+      salida: `--json va sola, sin «=» ni valor detrás.\n${uso}`,
+      codigo: 1,
+    });
+  });
+
+  it('acepta --json detrás de las rutas y una ruta que empieza por guion detrás de --', () => {
+    escribir('docs/-raro.md', '# Guía\n\nCabe destacar algo.\n');
+    const { salida, codigo } = ejecutar(['docs', '--json'], raiz);
+    expect(codigo).toBe(1);
+    expect(JSON.parse(salida)).toMatchObject({ archivos: 1, errores: 1 });
+    expect(ejecutar(['--', 'docs/-raro.md'], raiz).salida).toContain('docs/-raro.md:3:1  error  cubrirse');
+  });
+
   it('una ruta que no existe es un error', () => {
     const { salida, codigo } = ejecutar(['no-existe.mdx'], raiz);
     expect(codigo).toBe(1);

@@ -93,6 +93,19 @@ describe('resumen', () => {
       'Lo guarda en suma de comprobación.',
       'Como has visto en la lámina, la TLB acierta.',
       'Hemos visto que el núcleo decide.',
+      'Para terminar el proceso, el núcleo le envía `SIGKILL`.',
+      'Para cerrar el descriptor, llama a `close`.',
+      'Para cerrar un préstamo mutable usa una función hacia atrás.',
+      'Para finalizar con la confusión, AT&T publicó System V.',
+      'Para concluir que el bucle acaba, basta una cota.',
+    ]);
+  });
+
+  it('reconoce la bisagra aunque diga qué cierra', () => {
+    detecta(resumen, [
+      ['Para cerrar este apartado, un dato.', 'Para cerrar este apartado'],
+      ['Para resumir lo anterior: la pila gana.', 'Para resumir lo anterior'],
+      ['Para terminar : mide.', 'Para terminar'],
     ]);
   });
 });

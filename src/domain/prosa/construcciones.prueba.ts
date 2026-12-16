@@ -49,9 +49,94 @@ describe('«No es X, es Y»', () => {
       'Si bien no puede prevenir los bloqueos, puede detectarlos.',
       'Dado que un archivo no puede pertenecer a más de un grupo, puede hacer falta crear otros.',
       'Ya no tiene que comprobar nada (se simplifica), `intermediario()` tiene más trabajo.',
+      'No guarda nada; `cache` guarda traducciones.',
       'No debe hacerlo así, debe pedir permiso.',
       'Como no es primo, es compuesto.',
+      'El tono es bajo, es suave.',
+      'No es lento, espera un ciclo.',
     ]);
+  });
+
+  it('reconoce la negación aunque haya código antes del signo o una coma detrás', () => {
+    const hallazgos = hallazgosDe(noEsXEsY, 'No guarda los `datos`; guarda traducciones.');
+    expect(hallazgos.map(({ fragmento }) => fragmento)).toEqual(['No guarda los datos; guarda']);
+    expect(hallazgos[0]?.mensaje).toBe(
+      '«No guarda los datos; guarda» niega algo para afirmarlo justo después.',
+    );
+    expect(
+      fragmentosDe(noEsXEsY, 'El bloque no copia el dato, copia el puntero, y `free()` lo libera.'),
+    ).toEqual(['no copia el dato, copia']);
+  });
+
+  it('deja pasar «es decir» solo cuando sigue justo a «es»', () => {
+    calla(noEsXEsY, ['No es lo mismo, es  decir, cambia el tipo.']);
+    detecta(noEsXEsY, [
+      ['No quiere nada, quiere decir otra cosa.', 'No quiere nada, quiere'],
+      ['No es lento, es rápido para decir la verdad.', 'No es lento, es'],
+    ]);
+  });
+
+  it('no toma por verbo repetido preposiciones, partículas ni verbos auxiliares', () => {
+    const particulas = [
+      'a',
+      'al',
+      'con',
+      'de',
+      'del',
+      'desde',
+      'el',
+      'en',
+      'entre',
+      'hacia',
+      'hasta',
+      'más',
+      'menos',
+      'muy',
+      'nada',
+      'para',
+      'por',
+      'siempre',
+      'sin',
+      'sobre',
+      'solo',
+      'tan',
+      'todo',
+      'un',
+      'una',
+      'ya',
+    ];
+    for (const palabra of particulas) {
+      calla(noEsXEsY, [`No ${palabra} uno, ${palabra} dos.`]);
+    }
+    calla(noEsXEsY, ['No Para uno, Para dos.']);
+
+    const auxiliares = [
+      'puede',
+      'pueden',
+      'podía',
+      'podían',
+      'podrá',
+      'podrán',
+      'podría',
+      'podrían',
+      'pudo',
+      'pudieron',
+      'debe',
+      'deben',
+      'debía',
+      'debían',
+      'deberá',
+      'deberán',
+      'debería',
+      'deberían',
+      'suele',
+      'suelen',
+      'solía',
+      'solían',
+    ];
+    for (const auxiliar of auxiliares) {
+      calla(noEsXEsY, [`No ${auxiliar} copiar, ${auxiliar} mover.`]);
+    }
   });
 
   it('con un pronombre delante, el verbo que se repite es el de después', () => {
@@ -89,6 +174,7 @@ describe('corregir al lector', () => {
       ],
       ['No es un espejo, sino un portal.', 'No es un espejo, sino'],
       ['El núcleo no lo copia, lo comparte.', 'no lo copia, lo comparte'],
+      ['El bloque no lo copia, lo comparte.', 'no lo copia, lo comparte'],
       ['No se discuten, se aprovechan.', 'No se discuten, se aprovechan'],
     ]);
   });
@@ -104,7 +190,46 @@ describe('corregir al lector', () => {
       'No solo eso.',
       'Los hilos comparten direcciones y los procesos, al ser independientes, no lo hacen.',
       'Dado que no se puede modificar el agente, se implementan tres hilos.',
+      'El núcleo no lo copia en disco, lo copia en memoria.',
+      'El núcleo no lo copia, lo Copia.',
+      'Como no lo copia, lo comparte.',
+      'La caché guarda líneas. Es rápida.',
+      'El núcleo no copia. Es una copia.',
+      'No mide nada. Esto es una copia.',
+      'No mide nada. Espera un ciclo.',
+      'Busca el orden, no con prisa.',
+      'Busca el orden de cada bloque en memoria principal sin parar, no la suerte.',
     ]);
+  });
+
+  it('reconoce el contraste paralelo entre artículos y preposiciones de la misma clase', () => {
+    detecta(corregirAlLector, [
+      ['El orden, no la suerte.', ', no la suerte.'],
+      ['Mide la latencia, no el ancho.', ', no el ancho.'],
+      ['Mide los bytes, no las palabras.', ', no las palabras.'],
+      ['Cuida las capas, no los detalles.', ', no los detalles.'],
+      ['Es un fallo, no unos avisos.', ', no unos avisos.'],
+      ['Hay una causa, no unas notas.', ', no unas notas.'],
+      ['Habla del núcleo, no de la placa.', ', no de la placa.'],
+      ['Viene de disco, no del bus.', ', no del bus.'],
+      ['Va al núcleo, no a la pila.', ', no a la pila.'],
+      ['Llega a disco, no al bus.', ', no al bus.'],
+    ]);
+  });
+
+  it('da mensajes claros para cada molde de corrección', () => {
+    expect(hallazgosDe(corregirAlLector, 'No se trata de copiar, sino de compartir.')[0]?.mensaje).toBe(
+      '«No se trata de copiar, sino de» corrige una idea que nadie ha defendido.',
+    );
+    expect(hallazgosDe(corregirAlLector, 'El núcleo no lo copia, lo comparte.')[0]?.mensaje).toBe(
+      '«no lo copia, lo comparte» corrige una idea que nadie ha defendido.',
+    );
+    expect(hallazgosDe(corregirAlLector, 'Su objetivo es la seguridad, no la comodidad.')[0]?.mensaje).toBe(
+      '«, no la comodidad.» corrige una idea que nadie ha defendido.',
+    );
+    expect(hallazgosDe(corregirAlLector, 'No mide cuánto vive. Es una propiedad.')[0]?.mensaje).toBe(
+      'Niega en una frase para afirmar en la siguiente.',
+    );
   });
 });
 
@@ -214,18 +339,130 @@ describe('tríadas', () => {
       ['Aporta claridad, previsibilidad y portabilidad.', 'claridad, previsibilidad y portabilidad'],
       ['Es más seguro, más simple y más eficiente.', 'más seguro, más simple y más eficiente'],
       ['Gana en sencillez, rigor e innovación.', 'sencillez, rigor e innovación'],
+      ['Tiene Claridad, memoria y Rigor.', 'Claridad, memoria y Rigor'],
     ]);
+    expect(hallazgosDe(triada, 'Aporta claridad, memoria y rigor.')[0]?.mensaje).toBe(
+      '«claridad, memoria y rigor» son tres cualidades en fila.',
+    );
   });
 
-  it('no confunde las enumeraciones de cosas ni las listas largas', () => {
+  it('reconoce cada cualidad del catálogo incluso si solo dos de las tres lo son', () => {
+    const cualidades = [
+      'accesible',
+      'accesibilidad',
+      'agilidad',
+      'ágil',
+      'calidad',
+      'claridad',
+      'claro',
+      'coherencia',
+      'coherente',
+      'colaboración',
+      'comodidad',
+      'completo',
+      'consistencia',
+      'consistente',
+      'creatividad',
+      'dinámico',
+      'eficacia',
+      'eficaz',
+      'eficiencia',
+      'eficiente',
+      'elegancia',
+      'elegante',
+      'escalabilidad',
+      'escalable',
+      'estabilidad',
+      'estable',
+      'excelencia',
+      'fiabilidad',
+      'fiable',
+      'flexibilidad',
+      'flexible',
+      'fluidez',
+      'fluido',
+      'innovación',
+      'innovador',
+      'intuitivo',
+      'legibilidad',
+      'legible',
+      'ligero',
+      'limpio',
+      'mantenibilidad',
+      'mantenible',
+      'moderno',
+      'modularidad',
+      'portabilidad',
+      'portable',
+      'potencia',
+      'potente',
+      'práctico',
+      'precisión',
+      'preciso',
+      'predecible',
+      'previsibilidad',
+      'previsible',
+      'productividad',
+      'rapidez',
+      'rápido',
+      'rendimiento',
+      'resiliencia',
+      'rigor',
+      'riguroso',
+      'robustez',
+      'robusto',
+      'seguridad',
+      'seguro',
+      'sencillez',
+      'sencillo',
+      'simple',
+      'simplicidad',
+      'solidez',
+      'sólido',
+      'sostenibilidad',
+      'sostenible',
+      'transparencia',
+      'transparente',
+      'usabilidad',
+      'velocidad',
+      'versatilidad',
+      'versátil',
+    ];
+    for (const cualidad of cualidades) {
+      const pareja = cualidad === 'rigor' ? 'claridad' : 'rigor';
+      expect(fragmentosDe(triada, `Aporta ${cualidad}, discos y ${pareja}.`), cualidad).toEqual([
+        `${cualidad}, discos y ${pareja}`,
+      ]);
+    }
+  });
+
+  it('no confunde las enumeraciones de cosas, las listas largas ni un adverbio delante', () => {
     calla(triada, [
       'Guarda la pila, el montículo y los registros.',
+      'Ofrece memoria, discos y claridad.',
       'Las tres primeras son la sincronización, la planificación y la paginación.',
       'Usa `malloc`, `calloc` y `realloc`.',
       'Es rápido, barato, seguro y eficiente.',
       'Es rápido y seguro.',
-      'Funciona como siempre, simple y elegante.',
     ]);
+    const adverbios = [
+      'siempre',
+      'nunca',
+      'también',
+      'tampoco',
+      'ahora',
+      'antes',
+      'después',
+      'así',
+      'bien',
+      'mal',
+      'aún',
+      'todavía',
+      'casi',
+    ];
+    for (const adverbio of adverbios) {
+      calla(triada, [`Funciona como ${adverbio}, simple y elegante.`]);
+    }
   });
 });
 
@@ -241,24 +478,39 @@ describe('pregunta y respuesta', () => {
       ['¿El resultado? Un programa que falla.', '¿El resultado? Un programa que falla.'],
       ['Lo midió. ¿La causa? Una carrera.', '¿La causa? Una carrera.'],
       ['¿Y la solución? Sincronizar.', '¿Y la solución? Sincronizar.'],
+      ['¿Y  el  caso  real? Un fallo.', '¿Y el caso real? Un fallo.'],
     ]);
-    calla(remateConPregunta, ['¿El resultado?', '¿Qué imprime el programa? Lo verás al ejecutarlo.']);
+    expect(hallazgosDe(remateConPregunta, '¿El resultado? Un fallo.')[0]?.mensaje).toBe(
+      '«¿El resultado? Un fallo.» se pregunta y se contesta para crear intriga.',
+    );
+    calla(remateConPregunta, [
+      '¿El resultado?',
+      '¿Qué imprime el programa? Lo verás al ejecutarlo.',
+      '¿El primer caso real? Un fallo.',
+      'Dice ¿el resultado? Un fallo.',
+    ]);
   });
 
   it('es un aviso la pregunta que se contesta sola en la frase siguiente', () => {
     detecta(preguntaYRespuesta, [
       ['¿Para qué complicarlo? Porque así no se rompe.', '¿Para qué complicarlo? Porque'],
       ['¿Es correcto devolver `&copia`? Sí.', '¿Es correcto devolver &copia? Sí'],
+      ['¿Cómo sigue? (Sí, se espera.)', '¿Cómo sigue? (Sí'],
       [
         '¿Y si dos archivos lo ofrecen? Entonces el enlazador se queja.',
         '¿Y si dos archivos lo ofrecen? Entonces',
       ],
       ['¿Cuánto vive? La respuesta depende.', '¿Cuánto vive? La respuesta'],
     ]);
+    expect(hallazgosDe(preguntaYRespuesta, '¿Para qué? Porque cabe.')[0]?.mensaje).toBe(
+      'La pregunta se contesta en la frase siguiente.',
+    );
     calla(preguntaYRespuesta, [
       '¿Qué imprime? Pruébalo antes de seguir.',
       '¿El resultado? Un programa que falla.',
       'Sí. No. ¿Por qué no?',
+      '¿Qué hace? Lo copia porque cabe.',
+      '¿Qué hace? Notifica al núcleo.',
     ]);
   });
 
@@ -320,42 +572,90 @@ describe('sentencia final', () => {
   it('detecta la frase redonda que cierra un párrafo', () => {
     detecta(sentenciaFinal, [
       ['El compilador reordena. Con varios hilos, todo cambia. Y ahí está la clave.', 'Y ahí está la clave.'],
+      ['Mide la latencia. Y  ahí  está  la  clave.', 'Y ahí está la clave.'],
       ['Pide un byte y trae 64. Esa es la diferencia.', 'Esa es la diferencia.'],
       ['Se libera al salir. Así de sencillo.', 'Así de sencillo.'],
+      ['Se libera al salir. Así  de  fácil!', 'Así de fácil!'],
       ['Cambia un bit. Eso lo cambia todo.', 'Eso lo cambia todo.'],
+      ['Cambia un bit. Y  eso  cambia  todo.', 'Y eso cambia todo.'],
+      ['Solo copia cuatro bytes. Ni más ni menos.', 'Ni más ni menos.'],
+      ['Solo copia cuatro bytes. Nada  más  y  nada  menos.', 'Nada más y nada menos.'],
+      ['Solo copia cuatro bytes. Y  punto.', 'Y punto.'],
       [
         'Guardó la dirección correcta. El sitio era bueno; el momento, no.',
         'El sitio era bueno; el momento, no.',
       ],
+      [
+        'Guardó la dirección correcta. El sitio era bueno;  el  momento,  no!',
+        'El sitio era bueno; el momento, no!',
+      ],
     ]);
+    expect(hallazgosDe(sentenciaFinal, 'Pide un byte. Esa es la diferencia.')[0]?.mensaje).toBe(
+      '«Esa es la diferencia.» remata el párrafo con una frase redonda.',
+    );
   });
 
-  it('solo al final de un párrafo de varias frases', () => {
+  it('solo al final de un párrafo de varias frases y como frase entera', () => {
     calla(sentenciaFinal, [
       'Esa es la diferencia.',
       'Esa es la diferencia. La segunda copia no la ve nadie.',
       'La clave es el índice. Con él se encuentra todo.',
+      'Pide un byte. En este caso esa es la diferencia real.',
+      'Pide un byte. Cambia algo y eso lo cambia todo en el bucle.',
+      'Pide un byte. No es así de simple de medir.',
+      'Pide un byte. Lo explicó ni más ni menos que ayer.',
+      'Pide un byte. Quedó en nada más y nada menos que cero.',
+      'Pide un byte. Lo explicó y punto seguido pasó al bucle.',
+      'Pide un byte. El sitio era bueno; el momento, no lo fue.',
     ]);
     expect(fragmentosDe(sentenciaFinal, elemento('Pide un byte. Esa es la diferencia.'))).toEqual([]);
   });
 });
 
 describe('telegramas', () => {
-  it('detecta tres frases muy cortas seguidas', () => {
+  it('detecta tres frases muy cortas seguidas, hasta cuatro palabras cada una', () => {
     detecta(telegramas, [
       [
         'Sin copias. Sin esperas. Sin sorpresas. Así funciona el paso de mensajes.',
         'Sin copias. Sin esperas. Sin sorpresas.',
       ],
       ['Un dueño. Un mensaje. Una garantía.', 'Un dueño. Un mensaje. Una garantía.'],
+      [
+        'No copia ningún dato. No espera ningún turno. No pierde ningún byte.',
+        'No copia ningún dato. No espera ningún turno. No pierde ningún byte.',
+      ],
     ]);
+    expect(hallazgosDe(telegramas, 'Sin copias. Sin esperas. Sin sorpresas.')[0]?.mensaje).toBe(
+      '3 frases telegráficas seguidas.',
+    );
   });
 
-  it('no confunde dos frases cortas ni las frases con código', () => {
+  it('no confunde dos frases cortas ni frases de cinco palabras', () => {
     calla(telegramas, [
       'Sin copias. Sin esperas. Así funciona el paso de mensajes.',
+      'No copia ningún dato nuevo. No espera ningún turno largo. No pierde ningún byte útil.',
       'Primero compila el programa con las opciones de depuración. Luego ejecútalo. Mira la salida con calma.',
     ]);
+  });
+});
+
+describe('mensajes de las reglas de construcciones', () => {
+  it('cada regla de frases explica por qué avisa', () => {
+    expect(hallazgosDe(gerundioValorativo, 'Adoptó el diseño, destacando su sencillez.')[0]?.mensaje).toBe(
+      '«, destacando» cuelga una opinión al final de la frase.',
+    );
+    expect(hallazgosDe(gerundioDeEfecto, 'Divide la memoria, permitiendo compartirlas.')[0]?.mensaje).toBe(
+      '«, permitiendo» encadena la consecuencia con un gerundio.',
+    );
+    expect(hallazgosDe(serEsquivado, 'La TLB actúa como una caché.')[0]?.mensaje).toBe(
+      '«actúa como una» da un rodeo: quizá baste con «es» o «tiene».',
+    );
+    expect(hallazgosDe(relacionVaga, 'Está estrechamente relacionado con la caché.')[0]?.mensaje).toBe(
+      '«Está estrechamente relacionado con» dice que hay relación sin decir cuál.',
+    );
+    expect(hallazgosDe(definirLaPalabra, 'La palabra «caché» significa escondite.')[0]?.mensaje).toBe(
+      '«La palabra «caché» significa» define la palabra en vez de explicar la cosa.',
+    );
   });
 });
 

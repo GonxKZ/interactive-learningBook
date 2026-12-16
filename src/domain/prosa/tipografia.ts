@@ -367,14 +367,22 @@ export const saltoDeNivel: Regla = {
   },
 };
 
-/** Una página de libro: el norma pide un punto y coma por página como mucho. */
+/** Una página de libro: la norma pide un punto y coma por página como mucho. */
 const PALABRAS_POR_PAGINA = 300;
+
+/** Cuánto hay desde el punto y coma anterior, dicho como se diría: «una palabra», no «1 palabras». */
+function distanciaAlAnterior(palabras: number): string {
+  if (palabras === 0) return 'Otro punto y coma pegado al anterior, sin ninguna palabra en medio.';
+  const cuantas = palabras === 1 ? 'una palabra' : `${palabras} palabras`;
+  return `Otro punto y coma: el anterior está ${cuantas} más arriba.`;
+}
 
 export const puntoYComa: Regla = {
   id: 'punto-y-coma',
   gravedad: 'aviso',
   familia: 'tipografia',
-  detecta: 'Un punto y coma a menos de trescientas palabras (una página) del anterior.',
+  detecta:
+    'Un punto y coma a menos de trescientas palabras (una página) del anterior. En los datos, dentro del mismo campo.',
   porQue:
     'Uno por página ya es bastante. En serie, el punto y coma da a la prosa un tono de informe y suele esconder dos frases que piden un punto o un «porque».',
   arreglo:
@@ -385,6 +393,10 @@ export const puntoYComa: Regla = {
     let anterior: number | null = null;
     for (const bloque of bloques) {
       if (!TEXTO_CORRIDO.includes(bloque.bloque.clase)) continue;
+      // Cada campo de un archivo de datos se lee en su sitio (una ficha, un paso, una nota), no detrás
+      // del campo anterior del archivo: la página empieza y acaba con él.
+      const campoSuelto = bloque.bloque.clase === 'dato';
+      if (campoSuelto) anterior = null;
       const comienzos = palabras(bloque.voz).map(({ inicio }) => inicio);
       for (const { inicio } of coincidencias(/;/gu, bloque.voz)) {
         const posicion = palabrasAntes + comienzos.filter((comienzo) => comienzo < inicio).length;
@@ -393,12 +405,13 @@ export const puntoYComa: Regla = {
             bloque,
             inicio,
             fin: inicio + 1,
-            mensaje: `Otro punto y coma: el anterior está ${posicion - anterior} palabras más arriba.`,
+            mensaje: distanciaAlAnterior(posicion - anterior),
           });
         }
         anterior = posicion;
       }
       palabrasAntes += comienzos.length;
+      if (campoSuelto) anterior = null;
     }
     return marcas;
   },

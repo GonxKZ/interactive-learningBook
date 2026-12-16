@@ -59,7 +59,9 @@ export const resumen = reglaDeFrases(
       'como (ya )?se ha (visto|explicado|comentado|mencionado|dicho)',
     ],
     alEmpezar: [
-      'para (resumir|concluir|terminar|finalizar|cerrar|recapitular)',
+      // Solo como bisagra, con su coma o sus dos puntos detrás: «Para cerrar el descriptor, llama a
+      // `close`» da una instrucción y no resume nada.
+      'para (resumir|concluir|terminar|finalizar|cerrar|recapitular)( (lo (anterior|dicho|visto)|todo (esto|lo anterior|lo dicho)|(este|el) (capítulo|apartado|tema)))?(?=\\s*[,:])',
       'resumiendo|recapitulando|en suma',
     ],
     mensaje: (cita) => `«${cita}» resume lo que el lector acaba de leer.`,

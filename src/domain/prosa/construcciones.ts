@@ -21,7 +21,7 @@ const textoDe = (bloque: BloqueLeido, tramo: Tramo): string => bloque.voz.slice(
  * Una negación dentro de una subordinada («como no es primo, es compuesto») da una razón, no corrige.
  */
 const NEGACION_REPETIDA =
-  /(?<![\p{L}\p{N}])(?<!(?:que|si|cuando|como|aunque|porque|mientras|donde)\s+)no\s+(?:(lo|la|los|las|le|les|se|me|te|nos|os)\s+)?(?!(?:lo|la|los|las|le|les|se|me|te|nos|os)\s)(\p{L}+)\s+([^,.;:¿?¡!]{1,80}?)[,;:]\s+(?:\1\s+)?\2(?![\p{L}\p{N}])/giu;
+  /(?<![\p{L}\p{N}])(?<!(?<![\p{L}\p{N}])(?:que|si|cuando|como|aunque|porque|mientras|donde)\s+)no\s+(?:(lo|la|los|las|le|les|se|me|te|nos|os)\s+)?(?!(?:lo|la|los|las|le|les|se|me|te|nos|os)\s)(\p{L}+)\s+([^,.;:¿?¡!]{1,80}?)[,;:]\s+(?:\1\s+)?\2(?![\p{L}\p{N}])/giu;
 const NO_SON_VERBOS: ReadonlySet<string> = new Set([
   'a',
   'al',
@@ -148,7 +148,7 @@ const contrastes = reglaDeFrases(descripcionDeCorregir, {
  * verbo ya es un error de «no es X, es Y».
  */
 const PRONOMBRE_REPETIDO =
-  /(?<![\p{L}\p{N}])(?<!(?:que|si|cuando|como|aunque|porque|mientras|donde)\s+)no\s+(lo|la|los|las|le|les|se|me|te|nos|os)\s+(\p{L}+)[^,.;:¿?¡!]{0,80}?[,;:]\s+\1\s+(\p{L}+)/giu;
+  /(?<![\p{L}\p{N}])(?<!(?<![\p{L}\p{N}])(?:que|si|cuando|como|aunque|porque|mientras|donde)\s+)no\s+(lo|la|los|las|le|les|se|me|te|nos|os)\s+(\p{L}+)[^,.;:¿?¡!]{0,80}?[,;:]\s+\1\s+(\p{L}+)/giu;
 
 function pronombreRepetido(bloque: BloqueLeido): Hallado[] {
   return [...bloque.voz.matchAll(PRONOMBRE_REPETIDO)].flatMap((encontrada): Hallado[] => {

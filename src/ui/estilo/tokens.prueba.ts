@@ -92,6 +92,7 @@ export const PARES: readonly Par[] = [
     uso: 'anillo de foco',
   },
   { tinta: 'linea-firme', fondos: PAPELES, wcag: 3, apca: 15, uso: 'borde de un control' },
+  { tinta: 'linea', fondos: PAPELES, wcag: 1.3, apca: 15, uso: 'separador' },
   { tinta: 'astro-code-foreground', fondos: ['astro-code-background'], ...CUERPO, uso: 'código' },
   ...TROZOS_DE_CODIGO.map((tinta) => ({
     tinta,

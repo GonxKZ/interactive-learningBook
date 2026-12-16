@@ -45,6 +45,7 @@ Estas combinaciones están garantizadas en los dos temas y en los ocho volúmene
 | `--sobre-acento` | `--acento` | 4,5:1 · Lc 60 |
 | `--foco` | papeles, `--acento-tenue`, `--acento-suave` | 3:1 · Lc 45 |
 | `--linea-firme` | papeles | 3:1 · Lc 15 |
+| `--linea` | papeles | 1,3:1 · Lc 15 |
 
 Lc 75 es lo que pide APCA para el cuerpo del texto. Por eso `--acento` no sirve para texto corrido: un enlace dentro de un párrafo va en `--tinta`.
 

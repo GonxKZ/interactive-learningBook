@@ -1,10 +1,51 @@
 ---
+/**
+ * Una lámina explorable. Dentro de un capítulo: `<Lamina id="lam-linea-de-cache" pieza="indice" />`.
+ * Cómo se escribe una: docs/guias/componentes/laminas.md
+ */
+import dibujoCss from '../dibujo/dibujo.css?inline';
+import laminaCss from './lamina.css?inline';
+import { estiloDeLegibilidad } from './legibilidad.ts';
+import { LaminaViva } from './LaminaViva.tsx';
+import { laminaCompuesta, nombresDePiezas } from './registro.ts';
+
+/** Evita repetir las hojas de dibujo y lámina si una página lleva varias láminas. */
+const conEstilos = new WeakSet<Request>();
+
 interface Props {
   id: string;
+  /** Pieza elegida al llegar. */
   pieza?: string;
+  /** Recorrido en marcha al llegar. */
   recorrido?: string;
+  /** `pagina` en su propia página, donde cada pieza tiene su ancla; dentro de un capítulo, se omite. */
+  modo?: 'pagina' | 'incrustada';
 }
-const { id, pieza, recorrido } = Astro.props;
+
+const { id, pieza, recorrido, modo = 'incrustada' } = Astro.props;
+const compuesta = laminaCompuesta(id);
+if (pieza !== undefined && !compuesta.lamina.piezas.some((una) => una.id === pieza)) {
+  throw new Error(`<Lamina id="${id}" pieza="${pieza}">: esa pieza no está en la lámina`);
+}
+if (recorrido !== undefined && !compuesta.lamina.recorridos.some((uno) => uno.id === recorrido)) {
+  throw new Error(`<Lamina id="${id}" recorrido="${recorrido}">: ese recorrido no está en la lámina`);
+}
+const primeraEnPagina = !conEstilos.has(Astro.request);
+if (primeraEnPagina) conEstilos.add(Astro.request);
+const estilosBase = `${dibujoCss}\n${laminaCss}`;
 ---
 
-<figure data-lamina={id} data-pieza-inicial={pieza} data-recorrido={recorrido}></figure>
+{primeraEnPagina && <style is:inline set:html={estilosBase}></style>}
+<anatomia-viva
+  data-lamina={id}
+  data-modo={modo}
+  data-pieza-inicial={pieza}
+  data-recorrido-inicial={recorrido}
+>
+  <LaminaViva compuesta={compuesta} modo={modo} raiz={import.meta.env.BASE_URL} ajenas={nombresDePiezas()} />
+</anatomia-viva>
+<style is:inline set:html={estiloDeLegibilidad(compuesta.escena, id)}></style>
+
+<script>
+  import './anatomia-viva.ts';
+</script>

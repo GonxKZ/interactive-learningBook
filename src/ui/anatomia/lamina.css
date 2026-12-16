@@ -1,0 +1,550 @@
+/*
+ * Una lámina: el dibujo, su leyenda de fichas, los recorridos y lo que deja fuera.
+ *
+ * Sin JavaScript todo se lee en orden, como un plano con su leyenda debajo; en papel, igual. Cuando
+ * `<anatomia-viva>` toma la lámina pone `data-viva` en la figura: la leyenda pasa a ser la columna de
+ * fichas junto al dibujo o, en pantallas estrechas, una hoja que sube desde abajo sin tapar la pieza.
+ */
+@layer componentes {
+  .lamina {
+    --ancho-ficha: 23rem;
+    margin: var(--e6) 0;
+    font-family: var(--letra-interfaz);
+    font-size: var(--cuerpo-interfaz);
+    line-height: var(--interlinea-interfaz);
+    color: var(--tinta);
+  }
+
+  .lamina__cabecera {
+    display: grid;
+    gap: var(--e1);
+    margin-block-end: var(--e4);
+  }
+
+  .lamina__titulo {
+    font-size: var(--titulo-3);
+    font-weight: 650;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .lamina__pregunta {
+    font-family: var(--letra-prosa);
+    font-size: var(--cuerpo-prosa);
+    line-height: var(--interlinea-prosa);
+    color: var(--tinta-secundaria);
+    text-wrap: pretty;
+  }
+
+  .lamina__mesa {
+    display: grid;
+    gap: var(--e3);
+    min-inline-size: 0;
+  }
+
+  /* El dibujo nunca baja de la anchura a la que se leen sus nombres principales: si no cabe, se desliza. */
+  .lamina__dibujo {
+    container-type: inline-size;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    background: var(--papel);
+    border: var(--trazo) solid var(--linea);
+    border-radius: var(--radio-panel);
+  }
+
+  .lamina__dibujo > .dibujo {
+    min-inline-size: var(--ancho-minimo, 0);
+  }
+
+  .lamina__dibujo:focus-visible {
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: 2px;
+  }
+
+  .lamina__apartado {
+    margin: var(--e5) 0 var(--e2);
+    font-size: var(--cuerpo-interfaz);
+    font-weight: 650;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--tinta-secundaria);
+  }
+
+  /* — Leyenda: una ficha por pieza ———————————————————————————————————————————————— */
+
+  .leyenda {
+    display: grid;
+    gap: var(--e3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ficha {
+    padding: var(--e3) var(--e4);
+    background: var(--papel-elevado);
+    border: var(--trazo) solid var(--linea);
+    border-radius: var(--radio-panel);
+    scroll-margin-block: var(--e6);
+  }
+
+  .ficha:target {
+    border-color: var(--acento);
+  }
+
+  .ficha__titulo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--e2);
+    margin: 0 0 var(--e2);
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  .ficha__numero {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 1.6em;
+    padding: 0 0.35em;
+    font-size: var(--cuerpo-nota);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    border: var(--trazo) solid currentColor;
+    border-radius: 1em;
+  }
+
+  .ficha__ingles {
+    font-size: var(--cuerpo-nota);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--tinta-secundaria);
+  }
+
+  .ficha__cuerpo {
+    display: grid;
+    gap: var(--e2);
+  }
+
+  .ficha__cuerpo p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  .ficha__que-es {
+    font-family: var(--letra-prosa);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+
+  .ficha__rotulo {
+    font-weight: 650;
+  }
+
+  .ficha__lista ul {
+    display: grid;
+    gap: var(--e1);
+    margin: var(--e1) 0 0;
+    padding-inline-start: var(--e4);
+  }
+
+  .ficha__partes a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e2);
+  }
+
+  .ficha__cifras {
+    display: grid;
+    gap: var(--e1);
+    margin: 0;
+    padding: var(--e2) var(--e3);
+    background: var(--papel-hundido);
+    border-radius: var(--radio);
+  }
+
+  .cifra {
+    display: grid;
+    grid-template-columns: minmax(7rem, 2fr) 3fr;
+    gap: var(--e2);
+  }
+
+  .cifra dt {
+    color: var(--tinta-secundaria);
+  }
+
+  .cifra dd {
+    margin: 0;
+  }
+
+  .cifra__valor {
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cifra__clase,
+  .ficha__clase {
+    display: inline-block;
+    margin-inline-start: var(--e2);
+    padding: 0 var(--e1);
+    font-size: var(--cuerpo-nota);
+    color: var(--tinta-secundaria);
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: var(--radio);
+  }
+
+  .ficha__clase {
+    margin-inline-start: 0;
+  }
+
+  .fuente {
+    display: block;
+    font-size: var(--cuerpo-nota);
+    font-style: normal;
+    color: var(--tinta-secundaria);
+  }
+
+  .fuente--lugar {
+    display: inline;
+    margin-inline-start: var(--e2);
+  }
+
+  .ficha__pie .fuente {
+    display: inline;
+  }
+
+  .lamina a {
+    color: var(--acento);
+    text-underline-offset: 0.15em;
+  }
+
+  .recorrido__pasos,
+  .lamina__limites ul {
+    display: grid;
+    gap: var(--e1);
+    margin: 0;
+    padding-inline-start: var(--e5);
+  }
+
+  .recorrido__titulo {
+    margin: var(--e3) 0 var(--e1);
+    font-size: 1rem;
+    font-weight: 650;
+  }
+
+  /* — Con JavaScript: la lámina se vuelve instrumento —————————————————————————————— */
+
+  .lamina__mandos,
+  .lamina__estado,
+  .ficha__acciones {
+    display: none;
+  }
+
+  .lamina[data-viva] .ficha__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2);
+  }
+
+  .lamina[data-viva] .lamina__mandos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e2);
+  }
+
+  .lamina[data-viva] .lamina__estado {
+    display: block;
+    min-block-size: calc(2 * var(--interlinea-interfaz) * 1em);
+    color: var(--tinta-secundaria);
+  }
+
+  .lamina__paso {
+    display: grid;
+    gap: var(--e2);
+    padding: var(--e3) var(--e4);
+    background: var(--papel-elevado);
+    border: var(--trazo) solid var(--acento);
+    border-radius: var(--radio-panel);
+  }
+
+  .lamina__paso[hidden] {
+    display: none;
+  }
+
+  .lamina__paso-texto {
+    margin: 0;
+    font-family: var(--letra-prosa);
+    font-size: var(--cuerpo-prosa);
+    line-height: var(--interlinea-prosa);
+  }
+
+  .lamina__mandos-del-paso {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e2);
+  }
+
+  .lamina__paso-numero {
+    color: var(--tinta-secundaria);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lamina__boton {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e1);
+    min-block-size: 2.25rem;
+    padding: 0 var(--e3);
+    font: inherit;
+    color: var(--tinta);
+    background: var(--papel-elevado);
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: var(--radio);
+    cursor: pointer;
+  }
+
+  .lamina__boton[hidden] {
+    display: none;
+  }
+
+  .lamina__boton[aria-pressed='true'] {
+    background: var(--acento-suave);
+    border-color: var(--acento);
+  }
+
+  .lamina__boton:disabled {
+    color: var(--tinta-tenue);
+    cursor: default;
+  }
+
+  .lamina__boton:focus-visible {
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: 2px;
+  }
+
+  .lamina__filtro {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e1) var(--e3);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .lamina__filtro legend {
+    float: inline-start;
+    margin-inline-end: var(--e2);
+    color: var(--tinta-secundaria);
+  }
+
+  .lamina__filtro label {
+    display: inline-flex;
+    gap: var(--e1);
+    align-items: center;
+    min-block-size: 1.75rem;
+  }
+
+  /* Las piezas de un dibujo que no es SVG (código, una tabla) se iluminan igual. */
+  .lamina__dibujo :not(svg *)[data-pieza] {
+    border-radius: 2px;
+    transition: background-color var(--cambio);
+  }
+
+  .lamina__dibujo :not(svg *)[data-pieza][tabindex] {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .lamina__dibujo :not(svg *)[data-pieza][data-estado] {
+    background: var(--acento-tenue);
+    box-shadow: inset 0 -2px var(--acento);
+  }
+
+  .lamina__dibujo :not(svg *)[data-pieza][data-estado='foco'],
+  .lamina__dibujo :not(svg *)[data-pieza]:focus-visible {
+    background: var(--acento-suave);
+  }
+
+  .lamina[data-viva] .ficha:not([data-elegida]) .ficha__cuerpo {
+    display: none;
+  }
+
+  .lamina[data-viva][data-con-ficha] .ficha:not([data-elegida]) {
+    display: none;
+  }
+
+  .lamina[data-viva]:not([data-con-ficha]) .ficha {
+    padding-block: var(--e2);
+    cursor: pointer;
+  }
+
+  .lamina[data-viva] .ficha[data-estado] {
+    border-color: var(--acento);
+  }
+
+  .ficha__consecuencia {
+    margin: var(--e2) 0 0;
+    padding: var(--e2) var(--e3);
+    font-family: var(--letra-interfaz);
+    font-size: var(--cuerpo-interfaz);
+    line-height: 1.45;
+    background: var(--papel-hundido);
+    border-inline-start: 3px solid var(--acento);
+  }
+
+  .ficha__consecuencia[hidden] {
+    display: none;
+  }
+
+  .lamina[data-viva] :is([data-quitada], [data-caida]) .ficha__nombre {
+    text-decoration: line-through;
+    color: var(--tinta-tenue);
+  }
+
+  .lamina__hoja-asa {
+    display: none;
+  }
+
+  .lamina__cerrar {
+    display: none;
+  }
+
+  .lamina[data-viva][data-con-ficha] .lamina__cerrar {
+    display: inline-flex;
+  }
+
+  @media (min-width: 75rem) {
+    .lamina[data-viva] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--ancho-ficha);
+      grid-template-areas:
+        'cabecera cabecera'
+        'mesa leyenda'
+        'recorridos recorridos'
+        'limites limites';
+      gap: 0 var(--e5);
+    }
+
+    .lamina[data-viva] .lamina__cabecera {
+      grid-area: cabecera;
+    }
+
+    .lamina[data-viva] .lamina__mesa {
+      grid-area: mesa;
+      align-self: start;
+    }
+
+    .lamina[data-viva] .lamina__leyenda {
+      grid-area: leyenda;
+      position: sticky;
+      inset-block-start: var(--e4);
+      align-self: start;
+      max-block-size: calc(100dvh - 2 * var(--e4));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .lamina[data-viva] .lamina__leyenda .lamina__apartado {
+      margin-block-start: 0;
+    }
+
+    .lamina[data-viva][data-con-ficha] .lamina__hoja-asa {
+      display: flex;
+      justify-content: flex-end;
+      margin-block-end: var(--e2);
+    }
+
+    .lamina[data-viva] .lamina__recorridos {
+      grid-area: recorridos;
+    }
+
+    .lamina[data-viva] .lamina__limites {
+      grid-area: limites;
+    }
+  }
+
+  /* En una pantalla estrecha, la ficha elegida sube desde abajo como una hoja que se puede arrastrar. */
+  @media (max-width: 74.99rem) {
+    .lamina[data-viva][data-con-ficha]:not([data-en-recorrido]) .lamina__leyenda {
+      position: fixed;
+      inset-inline: 0;
+      inset-block-end: 0;
+      max-block-size: var(--alto-hoja, 45dvh);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 0 var(--e3) var(--e3);
+      background: var(--papel);
+      border-block-start: var(--trazo) solid var(--linea-firme);
+      border-radius: var(--radio-panel) var(--radio-panel) 0 0;
+      box-shadow: var(--sombra-panel);
+    }
+
+    .lamina[data-viva][data-con-ficha]:not([data-en-recorrido]) .lamina__leyenda .lamina__apartado {
+      display: none;
+    }
+
+    .lamina[data-viva][data-con-ficha]:not([data-en-recorrido]) .lamina__hoja-asa {
+      position: sticky;
+      inset-block-start: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--e2);
+      margin: 0 calc(-1 * var(--e3)) var(--e2);
+      padding: var(--e2) var(--e3);
+      background: var(--papel);
+      touch-action: none;
+      cursor: grab;
+    }
+
+    /* En un recorrido, lo que sube desde abajo es el paso, no la ficha: el paso es lo que se lee. */
+    .lamina[data-viva][data-en-recorrido] .lamina__paso {
+      position: fixed;
+      inset-inline: 0;
+      inset-block-end: 0;
+      max-block-size: 45dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      margin: 0;
+      padding: var(--e3);
+      background: var(--papel);
+      border: 0;
+      border-block-start: var(--trazo) solid var(--linea-firme);
+      border-radius: var(--radio-panel) var(--radio-panel) 0 0;
+      box-shadow: var(--sombra-panel);
+    }
+
+    .lamina__hoja-asa::before {
+      content: '';
+      inline-size: 2.5rem;
+      block-size: 0.25rem;
+      margin-inline: auto;
+      background: var(--linea-firme);
+      border-radius: 1rem;
+    }
+  }
+
+  @media print {
+    .lamina__mandos,
+    .lamina__estado,
+    .lamina__hoja-asa {
+      display: none !important;
+    }
+
+    .lamina__dibujo {
+      overflow: visible;
+      border: 0;
+    }
+
+    .lamina__dibujo > .dibujo {
+      min-inline-size: 0;
+    }
+
+    .ficha {
+      break-inside: avoid;
+    }
+  }
+}

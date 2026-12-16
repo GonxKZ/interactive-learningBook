@@ -232,6 +232,95 @@ describe('revisar una mesa', () => {
     });
     expect(mensajesDe(defectos, 'narracion')).toBe('');
   });
+
+  it('comprueba los invariantes en todos los estados alcanzables hasta el límite y enseña el camino hasta el fallo', () => {
+    // Trampa H3: 4 hilos de 4 vueltas (625 estados) con fallo solo al llegar a [0, 4, 3, 2] en el paso 9.
+    const esTrampa = ({ hilos }: EstadoDeCuenta): boolean =>
+      hilos.map(({ hechas }) => hechas).join(',') === '0,4,3,2';
+    const trampaH3: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [{ ...libre, configuracion: { hilos: 4, vueltas: 4 }, horizonte: 16 }],
+      motor: {
+        ...motorDeCuenta,
+        reducir: (estado, accion) => {
+          const transicion = motorDeCuenta.reducir(estado, accion);
+          return esTrampa(transicion.estado)
+            ? { ...transicion, estado: { ...transicion.estado, cuenta: transicion.estado.cuenta + 1 } }
+            : transicion;
+        },
+      },
+    };
+    const [defecto] = revisarMesa(trampaH3);
+    expect(defecto).toMatchObject({
+      regla: 'invariante',
+      mensaje: 'Se incumple «la cuenta es la suma de las vueltas de todos los hilos»',
+    });
+    expect(defecto?.donde).toContain('a 9 pasos del principio');
+    expect(defecto?.donde).toContain('El hilo 2 suma uno');
+    expect(defecto?.donde).toContain('El hilo 3 suma uno');
+    expect(defecto?.donde).toContain('El hilo 4 suma uno');
+  });
+
+  it('al llegar al límite revisa todos los estados ya vistos en lugar de abandonar los pendientes', () => {
+    const vistosEnInvariante = new Set<string>();
+    const vistosEnDetalle = new Set<string>();
+    const grande: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [{ ...libre, configuracion: { hilos: 4, vueltas: 4 }, horizonte: 8 }],
+      motor: {
+        ...motorDeCuenta,
+        piezas: (estado) => {
+          vistosEnDetalle.add(estado.hilos.map(({ hechas }) => hechas).join(','));
+          return motorDeCuenta.piezas(estado);
+        },
+        invariantes: [
+          {
+            nombre: 'la cuenta es la suma de las vueltas de todos los hilos',
+            seCumple: (estado) => {
+              vistosEnInvariante.add(estado.hilos.map(({ hechas }) => hechas).join(','));
+              return estado.cuenta === estado.hilos.reduce((suma, { hechas }) => suma + hechas, 0);
+            },
+          },
+        ],
+      },
+    };
+    expect(revisarMesa(grande, { estados: 40, limite: 300 })).toEqual([]);
+    expect(vistosEnInvariante.size).toBe(300);
+    expect(vistosEnDetalle.size).toBeGreaterThanOrEqual(40);
+  });
+
+  it('el camino en un defecto del recorrido distingue 1 paso de varios pasos', () => {
+    const soloSegundoHilo: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [libre],
+      motor: {
+        ...motorDeCuenta,
+        invariantes: [
+          {
+            nombre: 'el segundo hilo no suma el primero',
+            seCumple: ({ hilos }) => (hilos[1]?.hechas ?? 0) === 0 || (hilos[0]?.hechas ?? 0) > 0,
+          },
+        ],
+      },
+    };
+    const [defecto] = revisarMesa(soloSegundoHilo);
+    expect(defecto).toEqual({
+      regla: 'invariante',
+      donde: 'escena «libre», a 1 paso del principio (El hilo 2 suma uno)',
+      mensaje: 'Se incumple «el segundo hilo no suma el primero»',
+    });
+  });
+
+  it('permite exigir que el recorrido mire el espacio entero de estados alcanzables', () => {
+    const grande: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [{ ...libre, configuracion: { hilos: 4, vueltas: 4 }, horizonte: 16 }],
+    };
+    expect(revisarMesa(grande, { limite: 625, espacioCompleto: true })).toEqual([]);
+    const incompleta = revisarMesa(grande, { limite: 624, espacioCompleto: true });
+    expect(mensajesDe(incompleta, 'invariante')).toContain('más de 624 estados alcanzables');
+    expect(revisarMesa(grande, { limite: 300 })).toEqual([]);
+  });
 });
 
 describe('revisar un recorrido', () => {

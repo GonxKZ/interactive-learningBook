@@ -43,6 +43,16 @@ export interface Defecto {
 export interface OpcionesDeRevision {
   /** Estados distintos de cada escena que se revisan con todo detalle. Por omisión, 300. */
   readonly estados?: number;
+  /**
+   * Estados distintos que se miran como mucho al comprobar los invariantes de cada historia.
+   * Por omisión, `MAXIMO_DE_ESTADOS` (10 000), o `estados` si es mayor.
+   */
+  readonly limite?: number;
+  /**
+   * Si es verdadero, se señala como defecto cualquier historia cuyo espacio alcanzable supere `limite`,
+   * para que una mesa pueda exigir que los invariantes se comprueben en todos sus estados.
+   */
+  readonly espacioCompleto?: boolean;
 }
 
 /** Cómo sigue una historia en una prueba al azar. Los índices se toman en módulo, así que todos valen. */
@@ -64,6 +74,9 @@ const DEFECTOS_POR_REGLA = 3;
 const PATRON_DE_PIEZA = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/u;
 
 type Anatomia = ReadonlyMap<IdPieza, PiezaViva>;
+type Donde = string | (() => string);
+
+const sitioDe = (donde: Donde): string => (typeof donde === 'function' ? donde() : donde);
 
 /** Una historia que se revisa: la de una escena o la otra de su comparación, con el nombre de su sitio. */
 interface HistoriaRevisable<Configuracion, Estado, Accion> {
@@ -131,13 +144,13 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
   const conocidas: Accion[] = [];
   const clavesConocidas = new Set<string>();
 
-  const anotar = (regla: Regla, donde: string, mensaje: string): void => {
+  const anotar = (regla: Regla, donde: Donde, mensaje: string): void => {
     const clave = `${regla}\u0000${mensaje}`;
     if (anotados.has(clave)) return;
     anotados.add(clave);
     const cuantos = porRegla.get(regla) ?? 0;
     porRegla.set(regla, cuantos + 1);
-    if (cuantos < DEFECTOS_POR_REGLA) defectos.push({ regla, donde, mensaje });
+    if (cuantos < DEFECTOS_POR_REGLA) defectos.push({ regla, donde: sitioDe(donde), mensaje });
   };
 
   /** Clave de un dato congelado, que no puede cambiar: se calcula una vez. */
@@ -153,7 +166,7 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
 
   const revisarTexto = (
     regla: Regla,
-    donde: string,
+    donde: Donde,
     sujeto: string,
     texto: string,
     forma: FormaDeTexto,
@@ -168,7 +181,7 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
   };
 
   /** Ejecuta una función del motor; si lanza, lo anota y devuelve `undefined`. */
-  const llamar = <Valor>(donde: string, que: string, hacer: () => Valor): Valor | undefined => {
+  const llamar = <Valor>(donde: Donde, que: string, hacer: () => Valor): Valor | undefined => {
     const intento = intentar(hacer);
     if (intento.ok) return intento.valor;
     if (esEscrituraProhibida(intento.error)) {
@@ -179,7 +192,7 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
     return undefined;
   };
 
-  const describir = (donde: string, accion: Accion, estado: Estado): string => {
+  const describir = (donde: Donde, accion: Accion, estado: Estado): string => {
     const descripcion = llamar(donde, 'describir', () => motor.describir(accion, estado));
     if (descripcion === undefined) return esPlano(accion) ? claveDe(accion) : 'una acción';
     revisarTexto('descripcion', donde, `La descripción «${descripcion}»`, descripcion, 'rotulo');
@@ -196,7 +209,7 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
 
   /** Invariantes, en un solo estado. Devuelve cuáles no se exigían y cuáles de esos estaban rotos. */
   const revisarInvariantes = (
-    donde: string,
+    donde: Donde,
     estado: Estado,
     noExigidos: Set<string>,
     rotos: Set<string>,
@@ -212,7 +225,7 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
     }
   };
 
-  const revisarPieza = (donde: string, pieza: PiezaViva): void => {
+  const revisarPieza = (donde: Donde, pieza: PiezaViva): void => {
     const { id } = pieza;
     revisarTexto('anatomia', donde, `El nombre de «${id}»`, pieza.nombre, 'rotulo');
     revisarTexto('anatomia', donde, `El valor de «${id}»`, pieza.valor, 'valor');
@@ -220,7 +233,7 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
   };
 
   /** Recorre las piezas desde las de primer nivel y comprueba que el árbol está cerrado. */
-  const revisarAnatomia = (donde: string, estado: Estado): Anatomia | undefined => {
+  const revisarAnatomia = (donde: Donde, estado: Estado): Anatomia | undefined => {
     const raices = llamar(donde, 'piezas', () => motor.piezas(estado));
     if (raices === undefined) return undefined;
     const anatomia = new Map<IdPieza, PiezaViva>();
@@ -285,7 +298,7 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
 
   /** Lo que se comprueba de cada estado alcanzado. */
   const revisarEstado = (
-    donde: string,
+    donde: Donde,
     estado: Estado,
     noExigidos: Set<string>,
     rotos: Set<string>,
@@ -297,7 +310,7 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
 
   /** Lo que podría pasar ahora, comprobando que `siguiente` y `alternativas` dicen lo mismo. */
   const posibles = (
-    donde: string,
+    donde: Donde,
     estado: Estado,
   ): { siguiente: Accion | null; alternativas: readonly Accion[] } => {
     const propuesta = llamar(donde, 'siguiente', () => motor.siguiente(estado));
@@ -347,7 +360,7 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
     return { siguiente, alternativas: planas };
   };
 
-  const revisarReloj = (donde: string, descripcion: string, antes: Estado, despues: Estado): void => {
+  const revisarReloj = (donde: Donde, descripcion: string, antes: Estado, despues: Estado): void => {
     const { reloj } = motor;
     if (reloj === undefined) return;
     const [desde, hasta] = [antes, despues].map((estado) =>
@@ -365,7 +378,7 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
       anotar('reloj', donde, `Con «${descripcion}», el reloj retrocede de ${desde} a ${hasta}`);
   };
 
-  const revisarIdentidad = (donde: string, descripcion: string, antes: Anatomia, despues: Anatomia): void => {
+  const revisarIdentidad = (donde: Donde, descripcion: string, antes: Anatomia, despues: Anatomia): void => {
     const nuevas = [...despues.values()].filter(({ id }) => !antes.has(id));
     for (const vieja of antes.values()) {
       if (despues.has(vieja.id)) continue;
@@ -385,7 +398,7 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
    * narraciones, reloj y, si se conocen las piezas de antes, identidad. Devuelve el estado siguiente.
    */
   const revisarPaso = (
-    donde: string,
+    donde: Donde,
     estado: Estado,
     accion: Accion,
     antes: Anatomia | undefined,
@@ -705,47 +718,100 @@ function posiblesSinRevisar<Configuracion, Estado, Accion, Suceso>(
   return intento.ok ? intento.valor.filter((accion) => accion !== null) : [];
 }
 
+interface NodoDeRecorrido<Estado, Accion> {
+  readonly estado: Estado;
+  readonly profundidad: number;
+  readonly llegada: { readonly desde: NodoDeRecorrido<Estado, Accion>; readonly accion: Accion } | null;
+}
+
+function describirPasoDeCamino<Configuracion, Estado, Accion, Suceso>(
+  { motor }: Mesa<Configuracion, Estado, Accion, Suceso>,
+  accion: Accion,
+  estado: Estado,
+): string {
+  const intento = intentar(() => motor.describir(accion, estado));
+  if (intento.ok) return intento.valor;
+  return esPlano(accion) ? claveDe(accion) : 'una acción';
+}
+
+function caminoDe<Configuracion, Estado, Accion, Suceso>(
+  mesa: Mesa<Configuracion, Estado, Accion, Suceso>,
+  nodo: NodoDeRecorrido<Estado, Accion>,
+  extra?: Accion,
+): string[] {
+  const pasos: string[] = [];
+  for (let actual = nodo.llegada; actual !== null; actual = actual.desde.llegada) {
+    pasos.unshift(describirPasoDeCamino(mesa, actual.accion, actual.desde.estado));
+  }
+  if (extra !== undefined) pasos.push(describirPasoDeCamino(mesa, extra, nodo.estado));
+  return pasos;
+}
+
 /**
- * Recorre por anchura los estados de una escena, sin repetirlos, con sus alternativas y con las
- * acciones conocidas fuera de su momento. En detalle revisa cada estado y cada paso con todo; si no,
- * solo los invariantes, para poder mirar muchos más estados.
+ * Recorre por anchura los estados alcanzables de una historia, sin repetirlos, con sus alternativas y
+ * con acciones conocidas de otros momentos. Los primeros `enDetalle` estados se revisan por completo;
+ * los demás hasta `limite`, solo con los invariantes. Devuelve `true` si recorrió el espacio entero.
  */
 function recorrerEscena<Configuracion, Estado, Accion, Suceso>(
   mesa: Mesa<Configuracion, Estado, Accion, Suceso>,
   { escenario, lugar: sitio }: HistoriaRevisable<Configuracion, Estado, Accion>,
   revisor: Revisor<Configuracion, Estado, Accion, Suceso>,
   partida: Estado,
-  { maximo, enDetalle }: { readonly maximo: number; readonly enDetalle: boolean },
+  { enDetalle, limite }: { readonly enDetalle: number; readonly limite: number },
   noExigidos: Set<string>,
   rotos: Set<string>,
-): void {
-  if (!esPlano(partida)) return;
-  const lugar = (profundidad: number): string =>
-    `${sitio}, a ${profundidad} ${profundidad === 1 ? 'paso' : 'pasos'} del principio`;
+): boolean {
+  if (!esPlano(partida)) return true;
+  const formato = (profundidad: number, pasos: readonly string[]): string => {
+    const base = `${sitio}, a ${profundidad} ${profundidad === 1 ? 'paso' : 'pasos'} del principio`;
+    return pasos.length === 0 ? base : `${base} (${pasos.join(' → ')})`;
+  };
+  const lugarDe =
+    (nodo: NodoDeRecorrido<Estado, Accion>): (() => string) =>
+    () =>
+      formato(nodo.profundidad, caminoDe(mesa, nodo));
+  const lugarDelPaso =
+    (nodo: NodoDeRecorrido<Estado, Accion>, accion: Accion): (() => string) =>
+    () =>
+      formato(nodo.profundidad + 1, caminoDe(mesa, nodo, accion));
+
   const vistos = new Set([claveDe(partida)]);
-  const pendientes: [Estado, number][] = [[partida, 0]];
-  let turno = 0;
-  for (let actual = pendientes.shift(); actual !== undefined; actual = pendientes.shift()) {
-    const [estado, profundidad] = actual;
-    turno += 1;
-    if (enDetalle) revisor.revisarEstado(lugar(profundidad), estado, noExigidos, rotos);
-    else revisor.revisarInvariantes(lugar(profundidad), estado, noExigidos, rotos);
+  const pendientes: NodoDeRecorrido<Estado, Accion>[] = [{ estado: partida, profundidad: 0, llegada: null }];
+  let completo = true;
+  for (let indice = 0; indice < pendientes.length; indice += 1) {
+    const nodo = pendientes[indice];
+    if (nodo === undefined) break;
+    const { estado, profundidad } = nodo;
+    const turno = indice + 1;
+    const detallado = turno <= enDetalle;
+    const donde = lugarDe(nodo);
+    if (detallado) revisor.revisarEstado(donde, estado, noExigidos, rotos);
+    else revisor.revisarInvariantes(donde, estado, noExigidos, rotos);
     if (profundidad >= escenario.horizonte) continue;
-    const posibles = enDetalle
-      ? revisor.posibles(lugar(profundidad), estado).alternativas
+    if (!detallado && !completo) continue;
+    const posibles = detallado
+      ? revisor.posibles(donde, estado).alternativas
       : posiblesSinRevisar(mesa, estado);
     for (const accion of [...posibles, ...porTurnos(revisor.conocidas, turno)]) {
-      const siguiente = enDetalle
-        ? revisor.revisarPaso(lugar(profundidad + 1), estado, accion, undefined, () => undefined)
+      const siguiente = detallado
+        ? revisor.revisarPaso(lugarDelPaso(nodo, accion), estado, accion, undefined, () => undefined)
         : sinRevisar(mesa, estado, accion);
       if (siguiente === undefined || !esPlano(siguiente)) continue;
       const clave = claveDe(siguiente);
       if (vistos.has(clave)) continue;
-      if (vistos.size >= maximo) return;
+      if (vistos.size >= limite) {
+        completo = false;
+        continue;
+      }
       vistos.add(clave);
-      pendientes.push([congelar(siguiente), profundidad + 1]);
+      pendientes.push({
+        estado: congelar(siguiente),
+        profundidad: profundidad + 1,
+        llegada: { desde: nodo, accion },
+      });
     }
   }
+  return completo;
 }
 
 /** Unas pocas acciones de la lista, distintas en cada turno, para probarlas todas sin probarlas siempre. */
@@ -768,14 +834,14 @@ function sinRevisar<Configuracion, Estado, Accion, Suceso>(
 
 /**
  * Todo lo que se puede comprobar de una mesa sin azar: su ficha y sus escenas, cada una siguiendo al
- * piloto automático y recorriendo sus estados por anchura, primero con todo detalle y, si hace falta
- * para ver roto un invariante que la escena deja romper, solo con los invariantes hasta
- * `MAXIMO_DE_ESTADOS`.
+ * piloto automático y recorriendo sus estados por anchura, los primeros con todo detalle y el resto
+ * hasta `limite` (por omisión `MAXIMO_DE_ESTADOS`) comprobando los invariantes.
  */
 export function revisarMesa<Configuracion, Estado, Accion, Suceso>(
   mesa: Mesa<Configuracion, Estado, Accion, Suceso>,
-  { estados = ESTADOS_EN_DETALLE }: OpcionesDeRevision = {},
+  { estados = ESTADOS_EN_DETALLE, limite, espacioCompleto = false }: OpcionesDeRevision = {},
 ): Defecto[] {
+  const limiteReal = limite ?? Math.max(estados, MAXIMO_DE_ESTADOS);
   const revisor = crearRevisor(mesa);
   revisarFicha(mesa, revisor);
   revisarOrdenDeEscenas(mesa, revisor);
@@ -784,19 +850,25 @@ export function revisarMesa<Configuracion, Estado, Accion, Suceso>(
   for (const escenario of mesa.escenarios) {
     const noExigidos = new Set<string>();
     const rotos = new Set<string>();
-    const partidas: (readonly [HistoriaRevisable<Configuracion, Estado, Accion>, Estado])[] = [];
     for (const historia of historiasDe(escenario)) {
       const partida = prepararEscena(mesa, historia, revisor, noExigidos, rotos);
       if (partida === undefined) continue;
       seguirAlPiloto(historia, revisor, partida, noExigidos, rotos);
-      const enDetalle = { maximo: estados, enDetalle: true };
-      recorrerEscena(mesa, historia, revisor, partida.estado, enDetalle, noExigidos, rotos);
-      partidas.push([historia, partida.estado]);
-    }
-    if ([...noExigidos].some((nombre) => !rotos.has(nombre))) {
-      const deprisa = { maximo: MAXIMO_DE_ESTADOS, enDetalle: false };
-      for (const [historia, partida] of partidas) {
-        recorrerEscena(mesa, historia, revisor, partida, deprisa, noExigidos, rotos);
+      const completo = recorrerEscena(
+        mesa,
+        historia,
+        revisor,
+        partida.estado,
+        { enDetalle: estados, limite: limiteReal },
+        noExigidos,
+        rotos,
+      );
+      if (espacioCompleto && !completo) {
+        revisor.anotar(
+          'invariante',
+          historia.lugar,
+          `Tiene más de ${limiteReal} estados alcanzables: no se han podido comprobar los invariantes en todos`,
+        );
       }
     }
     for (const nombre of noExigidos) {

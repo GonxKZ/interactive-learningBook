@@ -66,11 +66,16 @@ export function nombreDeRuta(titulo: string): string {
   return titulo.replace(/^Ruta\s+\d+\s*[—–:-]\s*/u, '');
 }
 
-const MILES = new Intl.NumberFormat('es', { useGrouping: 'always', maximumFractionDigits: 0 });
+/** El espacio fino que no deja partir la cifra al final de una línea. */
+const ESPACIO_FINO = '\u202F';
 
-/** Una cifra como se escribe en el libro: con punto de miles, también en las de cuatro cifras. */
-export function cifra(numero: number): string {
-  return MILES.format(numero);
+/**
+ * Un recuento como manda la RAE: hasta cuatro cifras, juntas (1840); desde cinco, en grupos de tres
+ * separados por un espacio fino (16 384). Nunca con punto.
+ */
+export function cifra(cuantas: number): string {
+  const cifras = String(cuantas);
+  return cifras.length <= 4 ? cifras : cifras.replace(/\B(?=(?:\d{3})+$)/gu, ESPACIO_FINO);
 }
 
 export function cuantasObras(cuantas: number): string {

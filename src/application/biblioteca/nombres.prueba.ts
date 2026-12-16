@@ -51,16 +51,17 @@ describe('nombres de las opciones', () => {
 });
 
 describe('cifras y recuentos para leer', () => {
-  it('separa los miles con un punto también en las de cuatro cifras', () => {
+  it('escribe los millares como manda la RAE: cuatro cifras juntas y, desde cinco, con espacio fino', () => {
     expect(cifra(0)).toBe('0');
     expect(cifra(999)).toBe('999');
-    expect(cifra(1753)).toBe('1.753');
-    expect(cifra(1234567)).toBe('1.234.567');
+    expect(cifra(1753)).toBe('1753');
+    expect(cifra(16384)).toBe('16\u202F384');
+    expect(cifra(1234567)).toBe('1\u202F234\u202F567');
   });
 
   it('dice cuántas obras hay, en singular, en plural o ninguna', () => {
     expect(cuantasObras(0)).toBe('Ninguna obra');
     expect(cuantasObras(1)).toBe('1 obra');
-    expect(cuantasObras(1753)).toBe('1.753 obras');
+    expect(cuantasObras(1753)).toBe('1753 obras');
   });
 });

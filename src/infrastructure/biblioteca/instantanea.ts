@@ -40,6 +40,17 @@ export const MAESTRO_DEL_GRAFO = 'GRAFO_RELACIONAL_Y_CRONOLOGIA.json';
 
 /** Nombre de archivo → contenido. */
 export type Archivos = ReadonlyMap<string, string>;
+
+/** Los archivos de la instantánea, además del sello. Ni uno más ni uno menos. */
+const COLECCIONES = [
+  'aristas.jsonl',
+  'carpetas.jsonl',
+  'hiperaristas.jsonl',
+  'hitos.jsonl',
+  'obras.jsonl',
+  'rutas.jsonl',
+] as const;
+
 export type Huella = Sello['maestros'][typeof MAESTRO_DEL_CATALOGO];
 export type HuellasDeLosMaestros = Sello['maestros'];
 
@@ -171,14 +182,19 @@ export function leerInstantanea(archivos: Archivos): Validacion<InstantaneaLeida
   if (!sello.ok) return sello;
 
   const problemas: string[] = [];
-  const nombres = new Set([...Object.keys(sello.valor.archivos), ...archivos.keys()]);
+  const nombres = new Set([...COLECCIONES, ...Object.keys(sello.valor.archivos), ...archivos.keys()]);
   nombres.delete(SELLO);
   for (const nombre of [...nombres].sort()) {
     const contenido = archivos.get(nombre);
     const sellado = sello.valor.archivos[nombre];
     const archivo = `${CARPETA_DE_LA_INSTANTANEA}/${nombre}`;
-    if (contenido === undefined) problemas.push(`Falta ${archivo}, que figura en el sello.`);
-    else if (sellado === undefined) problemas.push(`${archivo} no figura en el sello.`);
+    if (sellado !== undefined && !COLECCIONES.some((coleccion) => coleccion === nombre)) {
+      problemas.push(`${archivo} figura en el sello y no es ninguna de las seis colecciones.`);
+    } else if (contenido === undefined) {
+      problemas.push(
+        sellado === undefined ? `Falta ${archivo}.` : `Falta ${archivo}, que figura en el sello.`,
+      );
+    } else if (sellado === undefined) problemas.push(`${archivo} no figura en el sello.`);
     else if (sha256(contenido) !== sellado.sha256 || contar(contenido) !== sellado.lineas) {
       problemas.push(
         `${archivo} no coincide con su sello: se ha cambiado a mano. Se regenera con «pnpm instantanea», que lee los maestros.`,

@@ -161,6 +161,26 @@ describe('la instantánea leída', () => {
     ]);
   });
 
+  it('exige en el sello las seis colecciones, ni una más ni una menos', () => {
+    const textoDelSello = archivos.get('sello.json') ?? '';
+    const selloSinRutas: unknown = JSON.parse(textoDelSello, (clave: string, valor: unknown) =>
+      clave === 'rutas.jsonl' ? undefined : valor,
+    );
+    const sinRutas = new Map([...archivos].filter(([nombre]) => nombre !== 'rutas.jsonl'));
+    sinRutas.set('sello.json', JSON.stringify(selloSinRutas));
+    expect(problemasAlLeer(sinRutas)).toEqual(['Falta datos/instantanea/rutas.jsonl.']);
+
+    const notas = JSON.stringify({ sha256: sha256(''), lineas: 0 });
+    const conNotas = cambiar(
+      cambiar(archivos, 'notas.jsonl', ''),
+      'sello.json',
+      textoDelSello.replace('"archivos": {', `"archivos": {"notas.jsonl": ${notas},`),
+    );
+    expect(problemasAlLeer(conNotas)).toEqual([
+      'datos/instantanea/notas.jsonl figura en el sello y no es ninguna de las seis colecciones.',
+    ]);
+  });
+
   /** Reescribe el sello para que el problema que se busca sea el del contenido. */
   function resellada(nombre: string, contenido: string): Archivos {
     const sello: unknown = JSON.parse(archivos.get('sello.json') ?? '');

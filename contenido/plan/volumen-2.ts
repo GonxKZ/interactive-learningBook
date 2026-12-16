@@ -1393,6 +1393,223 @@ const medirLaMemoria = planificar({
   lecturas: ['03-ref-2020-gregg-systems-performance-2e'],
 });
 
+const sistemasDeArchivos = planificar({
+  id: 'sistemas-de-archivos',
+  titulo: 'Guardar sin perder',
+  pregunta:
+    'Si se va la luz justo cuando guardo un archivo, ¿qué encuentro al encender: el viejo, el nuevo o basura?',
+  promesa:
+    'Sabrás explicar cómo guarda un sistema de archivos sus datos en un disco o en un SSD, qué puede quedar a medias si se va la luz y cómo lo evitan el diario, la escritura sin sobrescribir y `fsync`.',
+  bloques: ['E'],
+  temas: [
+    {
+      id: 'el-apagon',
+      compromiso:
+        'Explicar por qué añadir un bloque a un archivo exige tres escrituras (el mapa de libres, el inodo y los datos) y qué contradicción queda en el disco si solo llegan una o dos.',
+    },
+    {
+      id: 'disco-que-gira',
+      compromiso:
+        'Calcular el tiempo de una lectura en un disco duro (búsqueda, giro y transferencia) y explicar por qué leer al azar es cientos de veces más lento que leer seguido.',
+    },
+    {
+      id: 'memoria-flash',
+      compromiso:
+        'Explicar por qué una memoria flash no puede sobrescribir una página, qué hace la capa de traducción de un SSD y por qué se desgasta.',
+    },
+    {
+      id: 'la-interfaz',
+      compromiso:
+        'Usar la interfaz que ve el programa (abrir, leer, escribir, moverse con `lseek`, cerrar) y explicar qué guarda el núcleo de cada archivo abierto.',
+    },
+    {
+      id: 'nombres-y-enlaces',
+      compromiso:
+        'Explicar qué es un directorio, qué son un enlace duro y uno simbólico, y por qué borrar un archivo es quitarle un nombre.',
+    },
+    {
+      id: 'guardar-renombrando',
+      compromiso:
+        'Explicar por qué los programas guardan escribiendo un archivo temporal y renombrándolo después, y qué garantiza `rename`.',
+    },
+    {
+      id: 'fsync',
+      compromiso:
+        'Explicar qué asegura `fsync` y qué no, y por qué después de un `rename` también hay que sincronizar el directorio.',
+    },
+    {
+      id: 'forma-en-disco',
+      compromiso:
+        'Dibujar la forma en disco de un sistema de archivos sencillo (superbloque, mapas de bits, tabla de inodos y datos) y calcular en qué sector está un inodo dado.',
+    },
+    {
+      id: 'punteros-del-inodo',
+      compromiso:
+        'Explicar el índice de varios niveles de un inodo (punteros directos, indirectos y doblemente indirectos) y calcular el archivo más grande que admite.',
+    },
+    {
+      id: 'ffs',
+      compromiso:
+        'Explicar qué cambió el Fast File System (grupos de cilindros, cada archivo cerca de su directorio) y por qué el primer sistema de archivos de UNIX aprovechaba solo un 2 % del ancho de banda del disco.',
+    },
+    {
+      id: 'fsck',
+      compromiso:
+        'Explicar qué comprueba `fsck` al arrancar y por qué tarda más cuanto mayor es el disco, aunque solo haya un error.',
+    },
+    {
+      id: 'registro-por-diario',
+      compromiso:
+        'Seguir una escritura con registro por diario (escribir en el diario, confirmar, escribir en su sitio y liberar) y decir qué se recupera si el corte llega en cada paso.',
+    },
+    {
+      id: 'diario-de-metadatos',
+      compromiso:
+        'Distinguir el diario de datos del de metadatos y explicar en qué orden escribe ext4 en su modo habitual para no dejar basura dentro de un archivo.',
+    },
+    {
+      id: 'no-sobrescribir',
+      compromiso:
+        'Explicar el sistema de archivos por registro (LFS): escribir siempre al final, el mapa de inodos y la limpieza, y por qué un SSD hace lo mismo por dentro.',
+    },
+    {
+      id: 'una-interfaz-muchos-sistemas',
+      compromiso:
+        'Explicar cómo la capa VFS de Linux consigue que el mismo `read` funcione sobre ext4, XFS o un sistema de archivos en red.',
+    },
+    {
+      id: 'de-extremo-a-extremo',
+      compromiso:
+        'Aplicar el argumento de Saltzer, Reed y Clark (1984) a guardar archivos: la única comprobación que asegura que los datos llegaron bien es la que hace la aplicación.',
+    },
+  ],
+  prerrequisitos: ['llamadas-al-sistema', 'archivos-en-memoria'],
+  dialogaCon: ['procesos', 'motor-de-almacenamiento', 'arboles-lsm', 'transacciones'],
+  hiperaristas: ['he-distributed-systems-and-system-design'],
+  laminas: ['lam-capas-de-un-sistema-de-archivos'],
+  instrumentos: ['ins-corte-de-luz-en-el-diario', 'ins-inodo-y-sus-punteros'],
+  rayosx: ['rx-guardar-sin-fsync', 'rx-archivo-borrado-pero-abierto'],
+  terminos: ['sistema-de-archivos', 'inodo', 'registro-por-diario'],
+  fuentes: [
+    '03-libro-2023-ostep-37-file-disks',
+    '03-libro-2023-ostep-39-file-intro',
+    '03-libro-2023-ostep-40-file-implementation',
+    '03-libro-2023-ostep-41-file-ffs',
+    '03-libro-2023-ostep-42-file-journaling',
+    '03-libro-2023-ostep-43-file-lfs',
+    '03-libro-2023-ostep-44-file-ssd',
+    '03-libro-2025-xv6-riscv-rev5',
+    '03-libro-2010-tlpi-04',
+    '03-especificacion-2025-kdoc-vfs',
+    '03-paper-1984-saltzer-end2end-1984',
+  ],
+  lecturas: ['03-ref-2014-mckusick-freebsd-design-2e'],
+});
+
+const virtualizacionYContenedores = planificar({
+  id: 'virtualizacion-y-contenedores',
+  titulo: 'Máquinas virtuales y contenedores',
+  pregunta:
+    '¿Qué diferencia hay de verdad entre correr mi servicio en una máquina virtual y en un contenedor, si los dos parecen un ordenador aparte?',
+  promesa:
+    'Sabrás explicar cómo un hipervisor atrapa y emula a un sistema operativo invitado, cómo se traducen sus direcciones dos veces y cómo le quita memoria sin que se entere, y qué ve, qué comparte y qué puede romper un contenedor.',
+  bloques: ['E'],
+  temas: [
+    {
+      id: 'un-piso-mas-arriba',
+      compromiso:
+        'Explicar qué hace un hipervisor (darle a un sistema operativo entero la ilusión de tener el hardware) y en qué se distingue de la memoria virtual que tiene cada proceso.',
+    },
+    {
+      id: 'atrapar-y-emular',
+      compromiso:
+        'Explicar cómo el núcleo invitado ejecuta instrucciones privilegiadas que el hipervisor atrapa y emula, y qué tiene que hacer el procesador para que eso funcione.',
+    },
+    {
+      id: 'tres-clases-de-direcciones',
+      compromiso:
+        'Distinguir la dirección virtual del invitado, su dirección «física» y la dirección de máquina, con la terminología que usa Waldspurger.',
+    },
+    {
+      id: 'tablas-en-sombra',
+      compromiso:
+        'Explicar las tablas de páginas en sombra, en las que el hipervisor traduce directamente de virtual del invitado a máquina, y cuánto le cuesta tenerlas al día.',
+    },
+    {
+      id: 'traduccion-anidada',
+      compromiso:
+        'Recorrer una traducción anidada (EPT de Intel) y contar hasta 24 lecturas de memoria en un fallo de TLB cuando hay cuatro niveles en cada dimensión.',
+    },
+    {
+      id: 'globo',
+      compromiso:
+        'Explicar el globo de memoria: un controlador dentro del invitado que pide memoria para que el hipervisor pueda quitársela sin que el invitado lo sepa.',
+    },
+    {
+      id: 'impuesto-a-la-memoria-ociosa',
+      compromiso:
+        'Explicar el impuesto a la memoria ociosa de VMware ESX (cobrar más por la memoria que un invitado no usa) y cómo se estima qué parte usa.',
+    },
+    {
+      id: 'compartir-por-contenido',
+      compromiso:
+        'Explicar cómo se comparten páginas idénticas entre invitados buscándolas por su contenido (ESX en 2002, KSM en Linux) y qué cuesta buscarlas.',
+    },
+    {
+      id: 'un-contenedor-por-dentro',
+      compromiso:
+        'Explicar que un contenedor no virtualiza el hardware: es un grupo de procesos corrientes sobre el mismo núcleo, con una vista recortada, unos límites y un filtro.',
+    },
+    {
+      id: 'espacios-de-nombres',
+      compromiso:
+        'Enumerar los espacios de nombres de Linux (PID, montajes, red, usuarios, UTS, IPC, cgroup) y decir qué recorta cada uno.',
+    },
+    {
+      id: 'limites-de-un-contenedor',
+      compromiso:
+        'Explicar cómo usa un contenedor los grupos de control para limitar memoria y procesador, con lo aprendido en `medir-la-memoria`.',
+    },
+    {
+      id: 'seccomp',
+      compromiso:
+        'Explicar cómo filtra seccomp las llamadas al sistema de un proceso, y leer en `/proc` qué procesos de una máquina tienen un filtro puesto.',
+    },
+    {
+      id: 'espacios-sin-privilegio',
+      compromiso:
+        'Explicar por qué algunas distribuciones impiden que un usuario corriente cree espacios de nombres de usuario y qué se ve al intentarlo.',
+    },
+    {
+      id: 'que-comparte-cada-forma',
+      compromiso:
+        'Comparar procesos, contenedores y máquinas virtuales por lo que comparten (núcleo, hardware, memoria física) y por lo que deja pasar un fallo de aislamiento en cada caso.',
+    },
+  ],
+  prerrequisitos: ['traducir-direcciones', 'tlb', 'medir-la-memoria'],
+  dialogaCon: ['nucleo-y-privilegios', 'memoria-virtual', 'procesos', 'maquina-virtual'],
+  hitos: ['ms-2002-waldspurger-virtualization-memory'],
+  hiperaristas: ['he-os-virtual-memory-and-isolation'],
+  laminas: ['lam-tres-formas-de-aislar', 'lam-globo-de-memoria'],
+  instrumentos: ['ins-recorrido-bidimensional'],
+  rayosx: ['rx-filtros-seccomp-en-marcha', 'rx-espacio-de-nombres-denegado'],
+  terminos: [
+    'hipervisor',
+    'maquina-virtual-de-sistema',
+    'traduccion-anidada',
+    'espacio-de-nombres-de-linux',
+    'contenedor-de-linux',
+  ],
+  fuentes: [
+    '03-libro-2023-ostep-b-vmm-intro',
+    '03-paper-2002-waldspurger-esx-2002',
+    '03-especificacion-2017-intel-5level-wp',
+    '03-paper-2010-barr-pwc-2010',
+    '03-especificacion-2025-kdoc-ksm',
+    '03-especificacion-2025-man-man2_clone',
+  ],
+});
+
 /** Una escena de un laboratorio y el capítulo que la usa. */
 interface EscenaDeLaboratorio {
   readonly capitulo: IdCapitulo;
@@ -1558,6 +1775,8 @@ export const volumen2: PlanDeVolumen = {
     reemplazoDePaginas,
     paginasEnormes,
     medirLaMemoria,
+    sistemasDeArchivos,
+    virtualizacionYContenedores,
   ],
 };
 

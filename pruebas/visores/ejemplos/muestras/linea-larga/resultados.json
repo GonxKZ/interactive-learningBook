@@ -1,0 +1,18 @@
+{
+  "id": "muestras/linea-larga",
+  "huella": "d4d2909ca1a447775c83b1977126b5077e33bc1cc2ee2cc76d9f62a0739a8a0c",
+  "ejecutado": "2026-12-16T02:29:37.407Z",
+  "herramientas": {
+    "g++": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra registro.cpp -o registro && ./registro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sensores: 3, lecturas de temperatura: 1, tamaño de una lectura: 56 bytes, tamaño de un Registro vacío: 56 bytes\n",
+      "errores": ""
+    }
+  ]
+}

@@ -102,4 +102,16 @@ describe('números de la leyenda', () => {
       ['b', 2],
     ]);
   });
+
+  it('las piezas que se contienen en círculo también reciben número, después de las huérfanas', () => {
+    // Una anatomía así no pasa la comprobación, pero numerar no puede dejar a nadie sin número.
+    expect([
+      ...numerarPiezas([pieza('c1', 'c2'), pieza('c2', 'c1'), pieza('o', 'nadie'), pieza('r')]),
+    ]).toEqual([
+      ['r', 1],
+      ['o', 2],
+      ['c1', 3],
+      ['c2', 4],
+    ]);
+  });
 });

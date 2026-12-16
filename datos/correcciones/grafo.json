@@ -85,6 +85,15 @@
     "fuentes": ["05-1973-hoare-hints-on-programming-language-design"]
   },
   {
+    "id": "ms-1973-hoare-hints-pl-design",
+    "campo": "previous_problem",
+    "clase": "contenido",
+    "dice": "Los comites de lenguajes acumulaban caracteristicas complejas, conversiones peligrosas y punteros nulos sin analizar su coste de fiabilidad.",
+    "debeDecir": "Los comités de lenguajes acumulaban características complejas, conversiones peligrosas, referencias y punteros sin analizar su coste de fiabilidad.",
+    "motivo": "El texto de 1973 no habla de punteros nulos: no contiene «null». Lo que critica es meter en el lenguaje referencias y punteros como datos que se pueden asignar: «introducing the concept of reference, pointer, or indirect address into the language as an assignable item of data».",
+    "fuentes": ["05-1973-hoare-hints-on-programming-language-design"]
+  },
+  {
     "id": "ms-1974-ritchie-thompson-unix",
     "campo": "previous_problem",
     "clase": "contenido",

@@ -136,10 +136,12 @@ describe('abrir la biblioteca de verdad', () => {
     const hito = (id: string) => biblioteca.hipergrafo.hitos.find((h) => h.id === id);
     const arista = (id: string) => biblioteca.hipergrafo.aristas.find((a) => a.id === id);
     expect(hito('ms-1973-hoare-hints-pl-design')?.titulo).not.toMatch(/bill[oó]n/u);
+    expect(hito('ms-1973-hoare-hints-pl-design')?.problemaPrevio).not.toContain('nulos');
     expect(arista('e-239')?.porQue).not.toContain('LLVM');
     expect(arista('e-143')?.porQue).toContain('retrorreferencias');
     expect(biblioteca.correcciones.get('e-123')?.map((c) => c.clase)).toEqual(['contenido']);
     expect(biblioteca.correcciones.size).toBe(20);
+    expect([...biblioteca.correcciones.values()].flat()).toHaveLength(21);
   });
 });
 

@@ -276,6 +276,8 @@ describe('el análisis de un programa', () => {
     expect(errores(main('c', declarar('p', 'int*', nulo()), imprimir(nombre('p'))))).toEqual(['tipos']);
     expect(errores(main('c', declarar('x', 'int', nulo())))).toEqual(['tipos']);
     expect(errores(main('c', declarar('x', 'int'), liberar(nombre('x'))))).toEqual(['tipos']);
+    expect(errores(main('c', liberar(nulo())))).toEqual([]);
+    expect(errores(main('cpp', liberar(nulo())))).toEqual(['tipos']);
     expect(errores(main('c', declarar('x', 'int'), imprimir(contenido(nombre('x')))))).toEqual(['tipos']);
     expect(errores(main('c', imprimir(sinSigno(1))))).toEqual(['tipos']);
     expect(errores(main('c', declarar('p', 'int*', reservar(entero(1)))))).toEqual(['solo-cpp']);

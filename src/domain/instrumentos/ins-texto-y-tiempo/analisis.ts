@@ -390,7 +390,7 @@ class Analizador {
       }
       case 'liberacion': {
         const puntero = this.tipo(sentencia.puntero);
-        this.exigir(puntero, this.programa.lenguaje === 'c' ? ['int*', 'char*', 'nulo'] : ['int*', 'nulo']);
+        this.exigir(puntero, this.programa.lenguaje === 'c' ? ['int*', 'char*', 'nulo'] : ['int*']);
         return;
       }
       case 'destruccion':

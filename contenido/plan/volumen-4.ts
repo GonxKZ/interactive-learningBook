@@ -4592,7 +4592,7 @@ const cpp26 = planificar({
     {
       id: 'novedades-que-ya-compilan',
       compromiso:
-        'Las novedades del lenguaje que ya aceptan los dos compiladores: indexación de paquetes, la variable _, mensajes propios en static_assert, = delete con motivo, ligaduras estructuradas como condición, placement new constexpr, friend variádico y #embed.',
+        'Las novedades del lenguaje que ya aceptan los dos compiladores: indexación de paquetes, la variable _, mensajes propios en static_assert, = delete con motivo, ligaduras estructuradas como condición, placement new constexpr, friend variádico y #embed, que Clang 21 acepta en C++ solo como extensión, con un aviso y sin definir __cpp_pp_embed.',
     },
     {
       id: 'comportamiento-erroneo',

@@ -4,8 +4,8 @@
  * Un motor es una función de reducción pura. No conoce la pantalla, el reloj ni el azar global:
  * todo lo que necesita está en la configuración o en el estado.
  */
-import type { IdPieza, TipoDeRelacion } from '../../anatomia/relacion.ts';
-import type { Cita, IdLaboratorio, IdTermino } from '../../compartido/identificadores.ts';
+import type { TipoDeRelacion } from '../../anatomia/relacion.ts';
+import type { Cita, IdLaboratorio, IdPieza, IdTermino } from '../../compartido/identificadores.ts';
 import type { CategoriaEpistemica } from '../../epistemologia/categoria.ts';
 
 /** Resultado de aplicar una acción: el estado siguiente y lo que ha ocurrido al aplicarla. */

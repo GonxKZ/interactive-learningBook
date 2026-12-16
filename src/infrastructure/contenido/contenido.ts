@@ -68,11 +68,18 @@ export interface ConexionRota {
   readonly linea: number | null;
 }
 
+export interface PlanLeido {
+  readonly archivo: string;
+  readonly fuente: string;
+  /** La constante de la que se leyó, si el archivo no tiene `export default`. */
+  readonly exportacion: string | null;
+}
+
 export interface Lectura {
   readonly contenido: Contenido;
   readonly capitulos: readonly CapituloLeido[];
   /** Texto de cada archivo del plan, por número de volumen, para situar sus capítulos. */
-  readonly planes: ReadonlyMap<number, { readonly archivo: string; readonly fuente: string }>;
+  readonly planes: ReadonlyMap<number, PlanLeido>;
   /** Los laboratorios y los instrumentos, como los ve la interfaz: con sus escenas a mano. */
   readonly registro: Registro;
   readonly defectos: readonly Defecto[];
@@ -188,14 +195,15 @@ export async function leerContenido(
   ]);
 
   const plan: PlanDeVolumen[] = [];
-  const fuentesDelPlan = new Map<number, { readonly archivo: string; readonly fuente: string }>();
+  const fuentesDelPlan = new Map<number, PlanLeido>();
   for (const { origen, carga } of planes) {
-    if (carga.defectos !== undefined) {
-      defectos.push(...carga.defectos);
-      continue;
-    }
-    const volumen = carga.valor;
-    const localizar = crearLocalizador(carga.fuente);
+    // Un plan sin «export default» se usa igual si se puede: si no, cada capítulo suyo que otro nombre
+    // saldría como inexistente, y el defecto es solo de este archivo.
+    if (carga.defectos !== undefined) defectos.push(...carga.defectos);
+    const leido = carga.defectos === undefined ? { ...carga, exportacion: null } : (carga.rescatado ?? null);
+    if (leido === null) continue;
+    const volumen = leido.valor;
+    const localizar = crearLocalizador(leido.fuente, leido.exportacion);
     if (volumen.numero !== origen.volumen) {
       defectos.push({
         archivo: origen.archivo,
@@ -206,7 +214,11 @@ export async function leerContenido(
       continue;
     }
     plan.push(volumen);
-    fuentesDelPlan.set(volumen.numero, { archivo: origen.archivo, fuente: carga.fuente });
+    fuentesDelPlan.set(volumen.numero, {
+      archivo: origen.archivo,
+      fuente: leido.fuente,
+      exportacion: leido.exportacion,
+    });
     origenes.push({
       aportacion: aportaPlan([volumen]),
       archivo: origen.archivo,

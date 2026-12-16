@@ -14,7 +14,7 @@
  *   lector hizo a lápiz, escrito en C, compilado y ejecutado. Enseña a leer, no a programar, y
  *   construye `compilador` (que deja `lo-indecidible`), `funcion`, `declaracion`, `expresion` y
  *   `sentencia`. Su disección, `dis-primer-programa`, va en `diseccionesDelVolumen1`.
- * - `enteros` pasa al cuarto lugar, delante de `transistores-y-puertas`: bit, byte, binario, acarreo
+ * - `enteros` pasa al quinto lugar, delante de `transistores-y-puertas`: bit, byte, binario, acarreo
  *   y desbordamiento tienen que existir antes de que un circuito sume.
  * - `sumar-con-puertas` (nuevo, se parte `transistores-y-puertas`): circuitos combinacionales,
  *   multiplexor, sumador, acarreo anticipado y ALU. Del transistor a la ALU en un solo capítulo, para

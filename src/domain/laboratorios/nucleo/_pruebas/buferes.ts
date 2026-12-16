@@ -65,6 +65,10 @@ export const motor: Motor<null, Estado, Accion, string> = {
   },
   siguiente: (estado) => alternativas(estado)[0] ?? null,
   alternativas,
+  describir: ({ tipo, hilo }) =>
+    tipo === 'vaciar'
+      ? `El búfer del hilo ${hilo} llega a memoria`
+      : `El hilo ${hilo} ejecuta una instrucción`,
   narrar: (texto) => ({ texto }),
   piezas: () => [],
   examinar: () => null,

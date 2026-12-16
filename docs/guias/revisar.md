@@ -81,6 +81,14 @@ Solo miras cómo suena. Con la guía [escribir con naturalidad](escribir-con-nat
 
 Señala la frase y di qué le pasa. No la reescribas tú: quien la escribió sabe qué dato le falta.
 
+## PR que tocan `datos/ortografia/`
+
+La integración continua no tiene la biblioteca, así que no compara las correcciones de ortografía con los textos originales del grafo. Solo comprueba la forma del archivo y el sello, y el sello no descubre que se quite una tilde ni un cambio hecho a propósito con el sello rehecho (los detalles están en `herramientas/ortografia/sello.ts`).
+
+Antes de fusionar un PR que toque `datos/ortografia/`, quien revisa ejecuta `pnpm ortografia` con la biblioteca en disco, o con `BIBLIOTECA_RAIZ` apuntando a ella. La primera línea tiene que decir «Con la biblioteca en disco» y la orden tiene que terminar sin defectos.
+
+Este paso sobrará cuando la instantánea de la biblioteca guarde los textos originales del grafo y la integración continua compare con ella.
+
 ## Informe
 
 ```markdown

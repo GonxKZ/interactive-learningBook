@@ -5,7 +5,7 @@
  *   node herramientas/ortografia/comprobar.ts --sellar  además reescribe datos/ortografia/sello.json
  *
  * Con la biblioteca en disco compara cada corrección con su texto original. Sin ella solo puede
- * comprobar la forma del archivo y que las correcciones sigan siendo las que se sellaron.
+ * comprobar la forma del archivo y el sello; lo que el sello descubre y lo que no, en sello.ts.
  */
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -56,7 +56,12 @@ if (fallos > 0) {
 } else if (original === null) {
   console.log(
     `✓ ${String(contar(correcciones))} textos corregidos, en ${String(correcciones.size)} elementos. ` +
-      'Coinciden con el sello, que se tomó comparándolos con el grafo original.',
+      'Coinciden con el sello.',
+  );
+  console.log(
+    '  Sin la biblioteca no se comparan con el grafo original. El sello descubre un carácter cambiado ' +
+      'por descuido, pero no que se ponga o se quite una tilde, una eñe o una diéresis, ni un cambio hecho ' +
+      'a propósito con el sello rehecho. Antes de fusionar, repite la comprobación con la biblioteca en disco.',
   );
 } else {
   console.log(

@@ -91,6 +91,28 @@ describe('defectosContraElSello', () => {
   it('señala un sello cuyo número de textos se ha tocado a mano', () => {
     expect(defectosContraElSello({ ...sello, textosCorregidos: 4 }, correcciones)).toHaveLength(1);
   });
+
+  /** Las correcciones selladas con otra descripción para 01_fundamentos. */
+  const conDescripcion = (description: string) =>
+    leerCorrecciones({
+      '01_fundamentos': { description, title: 'Fundamentos de cálculo' },
+      'ms-1975-b': { what_it_solved: 'Acotó las pausas.' },
+    });
+
+  it('señala una marca que la regla no admite, porque el esqueleto la conserva', () => {
+    const negadas = conDescripcion('Computabilidad y lógica booleana\u0338.');
+    expect(defectosContraElSello(sello, negadas)).toHaveLength(1);
+  });
+
+  it('no nota que se quite una tilde: eso solo se ve comparando con el grafo original', () => {
+    expect(defectosContraElSello(sello, conDescripcion('Computabilidad y logica booleana.'))).toEqual([]);
+  });
+
+  it('no protege de un cambio hecho a propósito: basta con calcular otra vez la huella', () => {
+    const cambiadas = conDescripcion('Computabilidad y lógica binaria.');
+    const rehecho = { ...sello, sha256DeLosEsqueletos: huellaDeLosEsqueletos(cambiadas) };
+    expect(defectosContraElSello(rehecho, cambiadas)).toEqual([]);
+  });
 });
 
 describe('leerSello', () => {

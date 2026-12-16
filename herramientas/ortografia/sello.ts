@@ -1,10 +1,19 @@
 /**
- * El sello de las correcciones (`datos/ortografia/sello.json`).
+ * El sello de las correcciones (`datos/ortografia/sello.json`). Es provisional: cuando la instantánea
+ * de la biblioteca guarde los textos originales del grafo, la integración continua comparará con ella y
+ * el sello sobrará.
  *
  * La integración continua no tiene la biblioteca, así que no puede comparar cada corrección con su
- * texto original. Lo que sí puede es recalcular, desde las correcciones, la huella de sus esqueletos
- * (el texto sin las marcas que la regla deja poner) y compararla con la que se tomó de los textos originales
- * al sellar con la biblioteca en disco. Si alguien cambia una letra después, la huella ya no coincide.
+ * texto original. El sello guarda la huella de los esqueletos de esos textos originales (el texto sin
+ * las marcas que la regla deja poner), tomada con la biblioteca en disco. Sin la biblioteca, la orden
+ * calcula la huella de los esqueletos de las correcciones y la compara con la guardada.
+ *
+ * Así se descubre un descuido: un carácter cambiado, añadido o quitado, o una marca que la regla no
+ * admite, en un archivo que nadie ha vuelto a sellar. No nota que se ponga o se quite una tilde, una
+ * eñe o una diéresis, porque el esqueleto no las lleva. Y no sirve contra un cambio hecho a propósito:
+ * la huella sale solo de las correcciones, y quien cambie una letra puede calcularla otra vez. Por eso
+ * un PR que toque `datos/ortografia/` se comprueba con la biblioteca en disco antes de fusionarlo
+ * (docs/guias/revisar.md).
  */
 import { createHash } from 'node:crypto';
 import { z } from 'zod';

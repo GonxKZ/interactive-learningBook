@@ -1,11 +1,13 @@
 /**
- * El plan curricular: qué capítulos existen, qué se comprometen a explicar y de qué dependen.
+ * El plan curricular: qué capítulos existen, qué se comprometen a explicar y en qué orden se leen.
  */
 import type {
   Bloque,
   IdCapitulo,
   IdCarpeta,
+  IdHiperarista,
   IdHito,
+  IdInstrumento,
   IdLaboratorio,
   IdLamina,
   IdMito,
@@ -28,24 +30,30 @@ export interface Tema {
 
 export interface PlanDeCapitulo {
   readonly id: IdCapitulo;
-  readonly slug: string;
   readonly titulo: string;
-  /** La crisis que hace necesario el capítulo, formulada como pregunta. */
+  /** Lo que alguien se preguntaría delante de su programa y el capítulo contesta. */
   readonly pregunta: string;
   /** Lo que el lector sabrá hacer al terminar. */
   readonly promesa: string;
   readonly bloques: readonly Bloque[];
   /** Un tema nombrado aquí se desarrolla en el capítulo; no basta mencionarlo. */
   readonly temas: readonly [Tema, ...Tema[]];
-  /** Hay que haberlos leído. Siempre apuntan hacia atrás. */
+  /**
+   * Los capítulos que le recomendarías leer antes a quien llega directo a este. Siempre anteriores.
+   * Las dependencias exactas, término a término, se calculan a partir del texto.
+   */
   readonly prerrequisitos: readonly IdCapitulo[];
   /** Enriquecen la lectura, en cualquier dirección. */
   readonly dialogaCon: readonly IdCapitulo[];
+  /** Hitos cuya historia cuenta este capítulo. Cada hito se cuenta en uno solo. */
   readonly hitos: readonly IdHito[];
+  /** Temas que atraviesan el libro y que este capítulo continúa. */
+  readonly hiperaristas: readonly IdHiperarista[];
   readonly seccionesOrigen: readonly number[];
   readonly mitos: readonly IdMito[];
   readonly laboratorios: readonly IdLaboratorio[];
   readonly laminas: readonly IdLamina[];
+  readonly instrumentos: readonly IdInstrumento[];
   readonly rayosx: readonly IdRayosX[];
   /** Términos que este capítulo construye y define. Cada término tiene un único capítulo responsable. */
   readonly terminos: readonly IdTermino[];
@@ -63,6 +71,7 @@ export interface PlanDeVolumen {
   readonly titulo: string;
   readonly resumen: string;
   readonly carpetas: readonly IdCarpeta[];
+  /** En orden de lectura. El número de cada capítulo es su lugar en esta lista. */
   readonly capitulos: readonly PlanDeCapitulo[];
 }
 
@@ -70,10 +79,12 @@ export interface PlanDeVolumen {
 type Opcionales =
   | 'dialogaCon'
   | 'hitos'
+  | 'hiperaristas'
   | 'seccionesOrigen'
   | 'mitos'
   | 'laboratorios'
   | 'laminas'
+  | 'instrumentos'
   | 'rayosx'
   | 'lecturas'
   | 'hilos';
@@ -84,13 +95,39 @@ export function planificar(borrador: BorradorDeCapitulo): PlanDeCapitulo {
   return {
     dialogaCon: [],
     hitos: [],
+    hiperaristas: [],
     seccionesOrigen: [],
     mitos: [],
     laboratorios: [],
     laminas: [],
+    instrumentos: [],
     rayosx: [],
     lecturas: [],
     hilos: [],
     ...borrador,
   };
+}
+
+/** Todos los capítulos, en el orden en que se leen. */
+export function capitulosDe(plan: readonly PlanDeVolumen[]): readonly PlanDeCapitulo[] {
+  return plan.flatMap((volumen) => volumen.capitulos);
+}
+
+/** El lugar de un capítulo, tal como lo ve el lector. Cambia si se reordena el libro; su nombre, no. */
+export interface Numeracion {
+  readonly volumen: NumeroDeVolumen;
+  readonly numero: number;
+  /** «2·15». */
+  readonly etiqueta: string;
+}
+
+export function numerar(plan: readonly PlanDeVolumen[]): ReadonlyMap<IdCapitulo, Numeracion> {
+  return new Map(
+    plan.flatMap(({ numero: volumen, capitulos }) =>
+      capitulos.map(({ id }, indice) => {
+        const numero = indice + 1;
+        return [id, { volumen, numero, etiqueta: `${volumen}·${numero}` }] as const;
+      }),
+    ),
+  );
 }

@@ -139,10 +139,3 @@ export function esIdCarpeta(valor: string): valor is IdCarpeta {
 export function esIdHito(valor: string): valor is IdHito {
   return valor.startsWith('ms-') && valor.length > 3;
 }
-
-/** Volumen al que pertenece un capítulo, deducido de su identificador. */
-export function volumenDe(id: IdCapitulo): NumeroDeVolumen {
-  const volumen = VOLUMENES.find((numero) => id.startsWith(`v${numero}-`));
-  if (volumen === undefined) throw new RangeError(`Capítulo sin volumen reconocible: ${id}`);
-  return volumen;
-}

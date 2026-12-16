@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "ESNext.Iterator"],
+    "types": []
+  },
+  "include": ["src/domain"],
+  "exclude": [
+    "node_modules",
+    "src/domain/**/*.prueba.ts",
+    "src/domain/**/*.propiedades.ts",
+    "src/domain/**/_pruebas"
+  ]
+}

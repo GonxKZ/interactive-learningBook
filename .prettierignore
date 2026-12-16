@@ -1,0 +1,14 @@
+dist
+.astro
+.cache
+.worktrees
+.equipo
+coverage
+reports
+pnpm-lock.yaml
+datos/instantanea
+contenido/**/*.mdx
+ejemplos
+rayosx
+*.md
+LICENSE

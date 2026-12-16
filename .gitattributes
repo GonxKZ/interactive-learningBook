@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.woff2 binary
+*.png binary
+*.avif binary
+pnpm-lock.yaml linguist-generated=true -diff
+datos/instantanea/** linguist-generated=true
+ejemplos/**/resultados.json linguist-generated=true
+rayosx/**/capas.json linguist-generated=true

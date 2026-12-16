@@ -1,0 +1,32 @@
+# Dependencias y artefactos de construcción
+node_modules/
+dist/
+.astro/
+.cache/
+coverage/
+reports/
+.stryker-tmp/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Árboles de trabajo de los equipos (una rama por paquete de trabajo)
+.worktrees/
+
+# Coordinación local del equipo (encargos e informes intermedios)
+.equipo/
+
+# La biblioteca primaria vive FUERA de este repositorio y nunca se publica.
+# Ver docs/adr/0003-biblioteca-externa-e-instantanea.md
+*.pdf
+*.epub
+*.djvu
+*.zip
+*.tgz
+*.tar.*
+
+# Entorno
+.env
+.env.*
+.DS_Store
+*.log

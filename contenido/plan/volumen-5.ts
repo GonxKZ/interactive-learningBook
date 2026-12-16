@@ -702,7 +702,7 @@ export const volumen5: PlanDeVolumen = {
       instrumentos: ['ins-interprete-jvm'],
       laminas: ['lam-archivo-class', 'lam-carga-de-una-clase'],
       rayosx: ['rx-javap-metodo'],
-      terminos: ['archivo-class', 'pila-de-operandos', 'cargador-de-clases', 'verificador-de-bytecode'],
+      terminos: ['archivo-class', 'cargador-de-clases', 'verificador-de-bytecode'],
       fuentes: ['09-2026-jvms27', '09-2026-jls27', '09-2014-jep-122-remove-permgen'],
       lecturas: [
         '09-2022-eck-introduction-to-programming-using-java-9th-edition',
@@ -1924,7 +1924,7 @@ export const volumen5: PlanDeVolumen = {
       instrumentos: ['ins-bytecode-que-se-especializa'],
       laminas: ['lam-de-texto-a-bytecode', 'lam-marcos-en-la-pila-por-hilo'],
       rayosx: ['rx-dis-adaptativo'],
-      terminos: ['objeto-de-codigo', 'especializacion-adaptativa', 'cache-en-linea', 'gil'],
+      terminos: ['objeto-de-codigo', 'especializacion-adaptativa', 'gil'],
       fuentes: [
         '09-2026-cpython-compiler',
         '09-2026-cpython-code-objects',

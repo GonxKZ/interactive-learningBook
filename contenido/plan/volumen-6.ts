@@ -3607,7 +3607,7 @@ export const volumen6: PlanDeVolumen = {
       pregunta:
         '¿Cuánto más rápido puede ir la simulación de partículas en este procesador si se le aplica todo lo del volumen, y cómo se sabe que cada versión sigue calculando lo mismo?',
       promesa:
-        'Sabrás llevar la simulación de partículas de la versión ingenua a una paralela y vectorizada pasando por diez versiones intermedias, medir lo que aporta cada paso en ciclos, en escalado y en energía, y demostrar que nueve de ellas dan exactamente los mismos bits y que las otras dos se quedan dentro de una cota de error calculada.',
+        'Sabrás llevar la simulación de partículas de la versión ingenua a una paralela y vectorizada pasando por las versiones intermedias del hilo, medir lo que aporta cada paso en ciclos, en escalado y en energía, y demostrar que todas las versiones desde la rejilla dan exactamente los mismos bits, salvo la que aprovecha la tercera ley de Newton, que, como la ingenua, se queda dentro de una cota de error calculada.',
       bloques: ['O'],
       temas: [
         {

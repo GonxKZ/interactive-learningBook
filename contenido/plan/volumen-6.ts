@@ -172,7 +172,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'funcion-hash',
           compromiso:
-            'Construye funciones hash por división y por multiplicación y dice qué parte de la clave aprovecha cada una.',
+            'Construye funciones hash por división y por multiplicación y dice qué parte de la clave usa cada una.',
         },
         {
           id: 'encadenamiento',
@@ -378,7 +378,7 @@ export const volumen6: PlanDeVolumen = {
       pregunta:
         'Si un árbol equilibrado encuentra una clave entre un millón en unos veinte pasos, ¿por qué std::map tarda en esta máquina más de dos mil ciclos en hacerlo?',
       promesa:
-        'Sabrás mantener equilibrado un árbol de búsqueda de seis maneras distintas (AVL, rojinegro, LLRB, splay, treap y skip list), aumentarlo para contestar preguntas de orden y hacerlo persistente, y verás con mediciones que cada nivel del árbol puede costar un viaje a la memoria.',
+        'Sabrás mantener equilibrado un árbol de búsqueda de seis maneras distintas (AVL, rojinegro, LLRB, splay, treap y skip list), aumentarlo para contestar preguntas de orden y hacerlo persistente, y verás con mediciones que cada nivel del árbol puede costar un fallo de caché.',
       bloques: ['M'],
       temas: [
         {
@@ -505,7 +505,7 @@ export const volumen6: PlanDeVolumen = {
       id: 'arboles-para-la-cache',
       titulo: 'Árboles para la caché',
       pregunta:
-        'Si cada nivel de un árbol binario puede costar un viaje a la memoria, ¿cuántas claves conviene meter en cada nodo, y cómo se ordena un array para que buscar en él no espere a la memoria?',
+        'Si cada nivel de un árbol binario puede costar un fallo de caché, ¿cuántas claves conviene meter en cada nodo, y cómo se ordena un array para que buscar en él no espere a la memoria?',
       promesa:
         'Sabrás construir un B-Tree y sus variantes para memoria, cambiar la disposición de un array ordenado para que la búsqueda pida las líneas antes de necesitarlas, y explicar con mediciones por qué quitar los saltos acelera tres veces un array pequeño y frena uno grande.',
       bloques: ['M'],
@@ -740,7 +740,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'tramos-y-estabilidad',
           compromiso:
-            'Explica cómo una ordenación estable aprovecha los tramos ya ordenados y por qué la estabilidad importa al ordenar por varias claves.',
+            'Explica cómo una ordenación estable usa los tramos ya ordenados y por qué la estabilidad importa al ordenar por varias claves.',
         },
         {
           id: 'ordenacion-por-recuento',
@@ -1753,7 +1753,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'hipotesis-de-cache-alta',
           compromiso:
-            'Explica qué supone M = Ω(B²), qué algoritmos la necesitan y si la cumplen las cachés de esta máquina.',
+            'Explica qué significa M = Ω(B²), qué algoritmos la necesitan y si la cumplen las cachés de esta máquina.',
         },
         {
           id: 'disposicion-de-van-emde-boas',
@@ -1981,7 +1981,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'algoritmo-de-peterson',
           compromiso:
-            'Demuestra Peterson con un invariante y señala qué orden de lecturas y escrituras supone la demostración.',
+            'Demuestra Peterson con un invariante y señala qué orden de lecturas y escrituras da por hecho la demostración.',
         },
         {
           id: 'panaderia-de-lamport',
@@ -3607,7 +3607,7 @@ export const volumen6: PlanDeVolumen = {
       pregunta:
         '¿Cuánto más rápido puede ir la simulación de partículas en este procesador si se le aplica todo lo del volumen, y cómo se sabe que cada versión sigue calculando lo mismo?',
       promesa:
-        'Sabrás llevar la simulación de partículas de la versión ingenua a una paralela y vectorizada pasando por las versiones intermedias del hilo, medir lo que aporta cada paso en ciclos, en escalado y en energía, y demostrar que todas las versiones desde la rejilla dan exactamente los mismos bits, salvo la que aprovecha la tercera ley de Newton, que, como la ingenua, se queda dentro de una cota de error calculada.',
+        'Sabrás llevar la simulación de partículas de la versión ingenua a una paralela y vectorizada pasando por las versiones intermedias del hilo, medir lo que aporta cada paso en ciclos, en escalado y en energía, y demostrar que todas las versiones desde la rejilla dan exactamente los mismos bits, salvo la que usa la tercera ley de Newton, que, como la ingenua, se queda dentro de una cota de error calculada.',
       bloques: ['O'],
       temas: [
         {

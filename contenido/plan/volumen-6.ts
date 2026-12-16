@@ -453,7 +453,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'cada-nivel-un-fallo',
           compromiso:
-            'Mide std::map con mil y con ocho millones de claves y explica el salto de 150 a más de 4 000 ciclos por búsqueda.',
+            'Mide std::map con mil y con ocho millones de claves y explica el salto de 150 a más de 4000 ciclos por búsqueda.',
         },
         {
           id: 'la-busqueda-binaria-tambien-tropieza',
@@ -1124,7 +1124,7 @@ export const volumen6: PlanDeVolumen = {
       id: 'consultas-de-intervalo',
       titulo: 'Consultas sobre intervalos',
       pregunta:
-        '¿Cómo se responden millones de preguntas del tipo «cuánto suman los elementos del 300 al 9 000» mientras los datos no paran de cambiar?',
+        '¿Cómo se responden millones de preguntas del tipo «cuánto suman los elementos del 300 al 9000» mientras los datos no paran de cambiar?',
       promesa:
         'Sabrás elegir entre suma de prefijos, árbol de Fenwick, árbol de segmentos y tabla dispersa según haya cambios o no, programar cada uno sin punteros y explicar con mediciones por qué el más corto de escribir no siempre es el más rápido.',
       bloques: ['M'],
@@ -1468,7 +1468,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'mapas-de-bits-roaring',
           compromiso:
-            'Explica cómo Roaring parte los enteros en trozos de 2¹⁶ y por qué cambia de array a mapa de bits en 4 096 elementos.',
+            'Explica cómo Roaring parte los enteros en trozos de 2¹⁶ y por qué cambia de array a mapa de bits en 4096 elementos.',
         },
         {
           id: 'operaciones-entre-conjuntos',
@@ -1643,7 +1643,7 @@ export const volumen6: PlanDeVolumen = {
       id: 'bloques-y-teselas',
       titulo: 'Trabajar por teselas',
       pregunta:
-        '¿Por qué transponer una matriz de 4 096 columnas es cuatro veces más lento que una de 4 097, y cuándo sirve de verdad partir el trabajo en teselas que quepan en la caché?',
+        '¿Por qué transponer una matriz de 4096 columnas es cuatro veces más lento que una de 4097, y cuándo sirve de verdad partir el trabajo en teselas que quepan en la caché?',
       promesa:
         'Sabrás contar los fallos de caché de un algoritmo con el modelo de caché ideal, reordenar bucles y partirlos en teselas, distinguir un fallo de capacidad de uno de conflicto con una medición, y explicar cómo empaqueta los datos una biblioteca de álgebra lineal.',
       bloques: ['M', 'O'],
@@ -1690,7 +1690,7 @@ export const volumen6: PlanDeVolumen = {
         },
         {
           id: 'de-python-a-avx',
-          compromiso: 'Recorre la tabla del MIT de 21 042 segundos a 0,39 y explica qué aporta cada paso.',
+          compromiso: 'Recorre la tabla del MIT de 21 042 segundos a 0,39 y explica qué aporta cada paso.',
         },
         {
           id: 'empaquetar-como-gotoblas',

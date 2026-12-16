@@ -216,7 +216,7 @@ describe('listas con título en negrita', () => {
       elemento('**Ninguno**. Solo dentro del bloque.'),
     );
     expect(hallazgos.map(({ fragmento, gravedad }) => [fragmento, gravedad])).toEqual([
-      ['Externo:', 'error'],
+      ['Externo:', 'aviso'],
     ]);
     expect(hallazgos[0]?.mensaje).toBe('3 puntos de esta lista empiezan con un título en negrita.');
   });

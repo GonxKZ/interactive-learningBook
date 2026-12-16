@@ -302,13 +302,13 @@ function porGrupo(bloques: readonly BloqueLeido[], clase: ClaseDeBloque): Bloque
 
 export const listaConTitulos: Regla = {
   id: 'lista-con-titulos',
-  gravedad: 'error',
+  gravedad: 'aviso',
   familia: 'tipografia',
   detecta: 'Listas cuyos puntos empiezan con un título en negrita y dos puntos: «**Externo**: …».',
   porQue:
-    'Es la forma de una presentación, no de un libro: trocea un razonamiento en fichas y obliga al lector a reconstruir lo que las une.',
+    'Es la forma de una presentación, no de un libro: trocea un razonamiento en fichas y obliga al lector a reconstruir lo que las une. Si son cosas sueltas, como tres clases de enlace, la lista vale.',
   arreglo:
-    'Si es un razonamiento, cuéntalo en un párrafo con sus «porque» y sus «así que». Si de verdad son cosas sueltas, deja la lista sin títulos.',
+    'Si es un razonamiento, cuéntalo en un párrafo con sus «porque» y sus «así que». Si de verdad son cosas sueltas, déjala.',
   buscar: (bloques) =>
     porGrupo(bloques, 'elemento').flatMap((puntos): Marca[] => {
       const conTitulo = puntos.flatMap((bloque) => {

@@ -66,6 +66,7 @@ describe('respetaElOriginal', () => {
     ['una diéresis sobre la a', 'cada', 'cäda'],
     ['una diéresis sobre la o fuera de un nombre de la lista', 'como', 'cömo'],
     ['una diéresis sobre la o en un nombre que no está en la lista', 'Lofgren', 'Löfgren'],
+    ['una tilde sobre el punto que sigue a un apellido de la lista', 'Martin-Löf.', 'Martin-Löf.\u0301'],
     ['un signo de interrogación de apertura', 'Que significa?', '¿Qué significa?'],
     ['un signo de exclamación de apertura', 'C++ = lento', 'C¡++ = lento'],
     ['quitar una tilde que traía el original', 'requería una tabla', 'requeria una tabla'],

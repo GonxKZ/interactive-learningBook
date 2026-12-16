@@ -42,7 +42,7 @@ function base(caracter: string): string {
   return caracter.replace(MARCAS, '');
 }
 
-/** La palabra que contiene el carácter `i`, en NFC. */
+/** La palabra de la que forma parte la letra `i`, en NFC. */
 function palabraEn(caracteres: readonly string[], i: number): string {
   let desde = i;
   while (LETRA.test(caracteres[desde - 1] ?? '')) desde -= 1;

@@ -105,6 +105,21 @@ describe('respetaElOriginal', () => {
     },
   );
 
+  test.prop([
+    textoLlano,
+    fc.constantFrom('Löf', 'Hölzle'),
+    textoLlano,
+    fc.constantFrom(...FUERA_DE_LA_LISTA),
+  ])(
+    'tampoco se admite otra marca dentro de los dos apellidos ni a su lado',
+    (antes, apellido, despues, marca) => {
+      const texto = antes + apellido + despues;
+      for (let i = 0; i < texto.length; i += 1) {
+        expect(respetaElOriginal(texto, detrasDe(texto, i, marca))).toBe(false);
+      }
+    },
+  );
+
   test.prop([textoLlano, fc.nat(), fc.array(cualquierMarca, { minLength: 2, maxLength: 6 })])(
     'dos marcas o más sobre la misma letra se rechazan, aunque cada una cupiera sola',
     (texto, n, marcas) => {

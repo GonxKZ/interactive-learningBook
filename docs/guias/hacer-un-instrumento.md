@@ -20,12 +20,12 @@ Todo lo del motor vive en `src/domain/instrumentos/ins-<nombre>/`. Solo puede im
 | `analisis.ts` | Lo que se sabe sin ejecutar: qué es correcto, qué no compilaría y por qué. |
 | `maquina.ts` | La ejecución, paso a paso, con estados inmutables. Cada paso deja sucesos que luego se narran. |
 | `motor.ts`, `escenas.ts`, `ficha.ts` | El contrato de `src/domain/laboratorios/nucleo/motor.ts`: acciones, piezas, narración, predicciones y fuentes. |
+| `_pruebas/generador.ts` | Programas al azar a partir de una semilla. La misma semilla da siempre el mismo programa. Lo usan las pruebas de propiedades del motor y la comparación con el sistema real. |
 
 Las pruebas que necesitan el sistema real van en `pruebas/<nombre>/`:
 
 | Archivo | Qué hace |
 |---|---|
-| `generador.ts` | Programas al azar a partir de una semilla. La misma semilla da siempre el mismo programa. |
 | `oraculo.ts` | Compila y ejecuta con GCC y Clang, con y sin detectores, y resume lo que pasó. |
 | `acuerdo.ts` | Las reglas que dicen cuándo el motor y el sistema real dicen lo mismo. Cada regla, con su porqué escrito. |
 | `comparar.ts` | La campaña: miles de semillas en paralelo. Guarda lo observado en `evidencias/`. |

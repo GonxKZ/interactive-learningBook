@@ -164,12 +164,12 @@ export const masHilos: EscenarioDeCuenta = {
     opciones: ['En la de dos hilos', 'En la de tres hilos', 'Acaban igual'],
     segun: 'las-dos-historias',
     correcta: ([dos, tres]) => {
-      const diferencia = dos.estado.cuenta - (tres?.estado.cuenta ?? 0);
+      const diferencia = dos.estado.cuenta - tres.estado.cuenta;
       if (diferencia > 0) return 0;
       return diferencia < 0 ? 1 : 2;
     },
     explicacion: ([dos, tres]) =>
-      `Con dos hilos la cuenta acaba en ${dos.estado.cuenta}, y con tres, en ${tres?.estado.cuenta ?? 0}.`,
+      `Con dos hilos la cuenta acaba en ${dos.estado.cuenta}, y con tres, en ${tres.estado.cuenta}.`,
   },
 };
 

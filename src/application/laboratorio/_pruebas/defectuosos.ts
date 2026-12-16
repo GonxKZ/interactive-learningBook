@@ -3,13 +3,19 @@
  * descubrir. Cada caso dice qué regla incumple y un trozo del mensaje que debe dar.
  */
 import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
-import type { Invariante, Mesa, MesaRegistrada, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import type {
+  Finales,
+  Invariante,
+  Mesa,
+  MesaRegistrada,
+  PiezaViva,
+  Prediccion,
+} from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Regla } from '../revision.ts';
 import { conVentaja, dosHilos, masHilos, mesaDeCuenta, motorDeCuenta } from './cuenta.ts';
 import type {
   AccionDeCuenta,
   ConfiguracionDeCuenta,
-  EscenarioDeCuenta,
   EstadoDeCuenta,
   MesaDeCuenta,
   MotorDeCuenta,
@@ -50,22 +56,41 @@ const sinCumplir: Invariante<EstadoDeCuenta> = {
 const { alternativas: _sinAlternativas, ...motorSinAlternativas } = motorDeCuenta;
 const comparacion = masHilos.comparar ?? { rotulos: ['A', 'B'], configuracion: masHilos.configuracion };
 
-const conPrediccion = (cambios: Partial<NonNullable<EscenarioDeCuenta['prediccion']>>): MesaDeCuenta => ({
-  ...mesaDeCuenta,
-  escenarios: [
-    {
-      ...dosHilos,
-      prediccion: {
-        pregunta: '¿Cuánto valdrá la cuenta al final?',
-        opciones: ['Dos', 'Cuatro'],
-        segun: 'esta-historia',
-        correcta: () => 1,
-        explicacion: () => 'Cada hilo suma dos veces.',
-        ...cambios,
+interface CambiosDePrediccion {
+  readonly pregunta?: string;
+  readonly opciones?: readonly [string, string, ...string[]];
+  readonly segun?: Prediccion<EstadoDeCuenta>['segun'];
+  readonly hastaElHorizonte?: true;
+  readonly correcta?: (finales: Finales<EstadoDeCuenta>) => number;
+  readonly explicacion?: (finales: Finales<EstadoDeCuenta>) => string;
+}
+
+const conPrediccion = (cambios: CambiosDePrediccion): MesaDeCuenta => {
+  const {
+    pregunta = '¿Cuánto valdrá la cuenta al final?',
+    opciones = ['Dos', 'Cuatro'] as const,
+    segun = 'esta-historia',
+    hastaElHorizonte,
+    correcta = ([final]: Finales<EstadoDeCuenta>) => (final.estado.cuenta === 4 ? 1 : 0),
+    explicacion = ([final]: Finales<EstadoDeCuenta>) => `La cuenta acaba en ${final.estado.cuenta}.`,
+  } = cambios;
+  return {
+    ...mesaDeCuenta,
+    escenarios: [
+      {
+        ...dosHilos,
+        prediccion: {
+          pregunta,
+          opciones,
+          segun,
+          ...(hastaElHorizonte === undefined ? {} : { hastaElHorizonte }),
+          correcta,
+          explicacion,
+        },
       },
-    },
-  ],
-});
+    ],
+  };
+};
 
 let vueltas = 0;
 const alternar = (): number => {

@@ -308,12 +308,13 @@ describe('las dos historias de una comparación', () => {
     { tipo: 'ejecutar', hilo: 1 },
     { tipo: 'vaciar', hilo: 1 },
   ] as const;
-  const leeLoMismo = pregunta({
+  const leeLoMismo: NonNullable<Escenario<null, Estado, Accion>['prediccion']> = {
     pregunta: '¿Lee lo mismo el primer hilo en las dos historias?',
+    opciones: ['Sí', 'No'],
     segun: 'las-dos-historias',
-    correcta: ([a, b]) => (a.estado.hilos[0].leido === b?.estado.hilos[0].leido ? 0 : 1),
+    correcta: ([a, b]) => (a.estado.hilos[0].leido === b.estado.hilos[0].leido ? 0 : 1),
     explicacion: (finales) => `Hay ${finales.length} finales.`,
-  });
+  };
   const comparacion = (horizonte: number, cambios: Partial<Escenario<null, Estado, Accion>> = {}) =>
     escenario(horizonte, {
       prediccion: leeLoMismo,
@@ -368,6 +369,24 @@ describe('las dos historias de una comparación', () => {
       clase: 'sin-respuesta',
       motivo: '«sb» pregunta por las dos historias de una comparación, pero no tiene ninguna',
     });
+  });
+
+  it('tampoco hay respuesta si alguna de las dos historias supera el máximo', () => {
+    const primeraCorta = responder(motor, comparacion(8), { ...limites, maximo: 5 });
+    expect(primeraCorta?.clase).toBe('sin-respuesta');
+    if (primeraCorta?.clase === 'sin-respuesta') {
+      expect(primeraCorta.motivo).toContain('pasa por más de 5 estados');
+    }
+    const segundaLarga = escenario(8, {
+      preparacion: yaEscrita,
+      prediccion: leeLoMismo,
+      comparar: { rotulos: ['Corta', 'Larga'], configuracion: null, preparacion: [] },
+    });
+    const segundaCortada = responder(motor, segundaLarga, { ...limites, maximo: 6 });
+    expect(segundaCortada?.clase).toBe('sin-respuesta');
+    if (segundaCortada?.clase === 'sin-respuesta') {
+      expect(segundaCortada.motivo).toContain('pasa por más de 6 estados');
+    }
   });
 });
 

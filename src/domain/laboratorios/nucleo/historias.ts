@@ -211,46 +211,17 @@ export type Respuesta<Estado, Accion> =
     }
   | { readonly clase: 'sin-respuesta'; readonly motivo: string };
 
-/**
- * Contesta la predicción de un escenario, o dice por qué no se puede, deteniéndose como `buscarHistorias`
- * para que el navegador la reparta en ratos cortos. `null` si el escenario no pregunta nada.
- */
-export function* buscarRespuesta<Configuracion, Estado, Accion, Suceso>(
-  motor: Motor<Configuracion, Estado, Accion, Suceso>,
-  escenario: Escenario<Configuracion, Estado, Accion>,
-  limites: Limites<Estado>,
-): Generator<number, Respuesta<Estado, Accion> | null> {
-  const { id, horizonte, prediccion } = escenario;
-  if (prediccion === undefined) return null;
-  const { opciones, segun, hastaElHorizonte = false, correcta, explicacion } = prediccion;
-  const sinRespuesta = (motivo: string) => ({ clase: 'sin-respuesta', motivo }) as const;
+const sinRespuesta = (motivo: string) => ({ clase: 'sin-respuesta', motivo }) as const;
 
-  if (!Number.isSafeInteger(horizonte) || horizonte < 0) {
-    return sinRespuesta(`El horizonte de «${id}» tiene que ser un número entero de pasos`);
-  }
-  if (!esMaximoValido(limites.maximo))
-    return sinRespuesta(`«${id}» ${maximoNoValido(limites.maximo).motivo}`);
-  if (segun === 'todas-las-historias' && motor.alternativas === undefined) {
-    return sinRespuesta(`«${id}» pregunta por todas las historias, y su motor solo conoce una`);
-  }
-  const comparada = escenaComparada(escenario);
-  if (segun === 'las-dos-historias' && comparada === null) {
-    return sinRespuesta(`«${id}» pregunta por las dos historias de una comparación, pero no tiene ninguna`);
-  }
-  let historias: Historias<Estado, Accion>;
-  if (segun === 'todas-las-historias') {
-    const busqueda = yield* buscarHistorias(motor, escenario, limites);
-    if (busqueda.clase === 'incompleta') return sinRespuesta(`«${id}» ${busqueda.motivo}`);
-    historias = busqueda.historias;
-  } else {
-    const propia = historiaPropia(motor, escenario, limites.maximo);
-    const otra =
-      segun === 'las-dos-historias' && comparada !== null
-        ? historiaPropia(motor, comparada, limites.maximo)
-        : undefined;
-    if (propia === null || otra === null) return sinRespuesta(`«${id}» ${demasiados(limites.maximo).motivo}`);
-    historias = otra === undefined ? [propia] : [propia, otra];
-  }
+function evaluarRespuesta<Estado, Accion, Recibidos extends Historias<Estado, Accion>>(
+  id: string,
+  horizonte: number,
+  opciones: readonly [string, string, ...string[]],
+  hastaElHorizonte: boolean,
+  historias: Recibidos,
+  correcta: (finales: Recibidos) => number,
+  explicacion: (finales: Recibidos) => string,
+): Respuesta<Estado, Accion> {
   const todasTerminan = historias.every(({ terminada }) => terminada);
   if (!todasTerminan && !hastaElHorizonte) {
     return sinRespuesta(
@@ -268,6 +239,82 @@ export function* buscarRespuesta<Configuracion, Estado, Accion, Suceso>(
         `«${id}» contesta con la opción ${opcion} y solo hay ${opciones.length}, contando desde cero`,
       )
     : { clase: 'respondida', opcion, explicacion: explicacion(historias), historias };
+}
+
+/**
+ * Contesta la predicción de un escenario, o dice por qué no se puede, deteniéndose como `buscarHistorias`
+ * para que el navegador la reparta en ratos cortos. `null` si el escenario no pregunta nada.
+ */
+export function* buscarRespuesta<Configuracion, Estado, Accion, Suceso>(
+  motor: Motor<Configuracion, Estado, Accion, Suceso>,
+  escenario: Escenario<Configuracion, Estado, Accion>,
+  limites: Limites<Estado>,
+): Generator<number, Respuesta<Estado, Accion> | null> {
+  const { id, horizonte, prediccion } = escenario;
+  if (prediccion === undefined) return null;
+  const hastaElHorizonte = prediccion.hastaElHorizonte ?? false;
+
+  if (!Number.isSafeInteger(horizonte) || horizonte < 0) {
+    return sinRespuesta(`El horizonte de «${id}» tiene que ser un número entero de pasos`);
+  }
+  if (!esMaximoValido(limites.maximo))
+    return sinRespuesta(`«${id}» ${maximoNoValido(limites.maximo).motivo}`);
+
+  switch (prediccion.segun) {
+    case 'todas-las-historias': {
+      if (motor.alternativas === undefined) {
+        return sinRespuesta(`«${id}» pregunta por todas las historias, y su motor solo conoce una`);
+      }
+      const busqueda = yield* buscarHistorias(motor, escenario, limites);
+      if (busqueda.clase === 'incompleta') return sinRespuesta(`«${id}» ${busqueda.motivo}`);
+      return evaluarRespuesta(
+        id,
+        horizonte,
+        prediccion.opciones,
+        hastaElHorizonte,
+        busqueda.historias,
+        prediccion.correcta,
+        prediccion.explicacion,
+      );
+    }
+    case 'esta-historia': {
+      const propia = historiaPropia(motor, escenario, limites.maximo);
+      if (propia === null) return sinRespuesta(`«${id}» ${demasiados(limites.maximo).motivo}`);
+      const historias: readonly [Historia<Estado, Accion>] = [propia];
+      return evaluarRespuesta(
+        id,
+        horizonte,
+        prediccion.opciones,
+        hastaElHorizonte,
+        historias,
+        prediccion.correcta,
+        prediccion.explicacion,
+      );
+    }
+    case 'las-dos-historias': {
+      const comparada = escenaComparada(escenario);
+      if (comparada === null) {
+        return sinRespuesta(
+          `«${id}» pregunta por las dos historias de una comparación, pero no tiene ninguna`,
+        );
+      }
+      const propia = historiaPropia(motor, escenario, limites.maximo);
+      const otra = historiaPropia(motor, comparada, limites.maximo);
+      if (propia === null || otra === null) {
+        return sinRespuesta(`«${id}» ${demasiados(limites.maximo).motivo}`);
+      }
+      const historias: readonly [Historia<Estado, Accion>, Historia<Estado, Accion>] = [propia, otra];
+      return evaluarRespuesta(
+        id,
+        horizonte,
+        prediccion.opciones,
+        hastaElHorizonte,
+        historias,
+        prediccion.correcta,
+        prediccion.explicacion,
+      );
+    }
+  }
 }
 
 /**

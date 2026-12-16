@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { ambosLeenCero, escenario, limites, motor, pregunta } from './_pruebas/buferes.ts';
 import type { Accion, Estado } from './_pruebas/buferes.ts';
 import {
+  buscarCamino,
   buscarHistorias,
   buscarRespuesta,
+  caminoMasCorto,
   escenaComparada,
   historiaPropia,
   historiasPosibles,
@@ -125,7 +127,7 @@ describe('todas las historias', () => {
     expect(justo).toBeGreaterThan(10);
     expect(estados((justo ?? 0) - 1)).toEqual({
       clase: 'incompleta',
-      motivo: `pasa por más de ${(justo ?? 0) - 1} estados: acórtalo para poder mirarlos todos`,
+      motivo: `pasa por más de ${(justo ?? 0) - 1} estados: acorta su horizonte o quita del estado lo que crece en cada paso`,
     });
     expect(finales(estados(justo ?? 0))).toHaveLength(4);
   });
@@ -244,7 +246,7 @@ describe('la respuesta de una predicción', () => {
 
   it('no hay respuesta si no caben todos los estados, si el motor no da a elegir o si la opción no existe', () => {
     expect(motivo(escenario(8), 5)).toBe(
-      '«sb» pasa por más de 5 estados: acórtalo para poder mirarlos todos',
+      '«sb» pasa por más de 5 estados: acorta su horizonte o quita del estado lo que crece en cada paso',
     );
     expect(motivo(escenario(8, { prediccion: pregunta({ correcta: () => 2 }) }))).toBe(
       '«sb» contesta con la opción 2 y solo hay 2, contando desde cero',
@@ -281,7 +283,7 @@ describe('la respuesta de una predicción', () => {
 
   it('la historia que ocurre sola tampoco pasa del máximo', () => {
     expect(motivo(escenario(8, { prediccion: pregunta({ segun: 'esta-historia' }) }), 3)).toBe(
-      '«sb» pasa por más de 3 estados: acórtalo para poder mirarlos todos',
+      '«sb» pasa por más de 3 estados: acorta su horizonte o quita del estado lo que crece en cada paso',
     );
   });
 
@@ -487,6 +489,122 @@ describe('la búsqueda no se deja engañar', () => {
     ).toMatchObject({
       clase: 'respondida',
       opcion: 0,
+    });
+  });
+});
+
+describe('buscar el camino más corto hasta una condición', () => {
+  it('encuentra un estado intermedio por el camino más corto, sin esperar al final', () => {
+    const ambosPendientes = ({ hilos }: Estado): boolean => hilos.every(({ pendiente }) => pendiente);
+    const resultado = caminoMasCorto(motor, escenario(8), ambosPendientes, limites);
+    expect(resultado.clase).toBe('encontrado');
+    if (resultado.clase !== 'encontrado') return;
+    expect(resultado.historia.camino).toHaveLength(2);
+    expect(resultado.historia.terminada).toBe(false);
+    let estado = partidaDe(motor, escenario(8));
+    for (const accion of resultado.historia.camino) ({ estado } = motor.reducir(estado, accion));
+    expect(estado).toEqual(resultado.historia.estado);
+    expect(ambosPendientes(estado)).toBe(true);
+  });
+
+  it('si la partida ya cumple la condición, la encuentra en cero pasos', () => {
+    const resultado = caminoMasCorto(motor, escenario(8), () => true, limites);
+    expect(resultado).toEqual({
+      clase: 'encontrado',
+      historia: { estado: motor.iniciar(null), terminada: false, camino: [] },
+    });
+  });
+
+  it('marca como terminada la historia encontrada cuando no quedan acciones', () => {
+    const resultado = caminoMasCorto(motor, escenario(8), ambosLeenCero, limites);
+    expect(resultado.clase).toBe('encontrado');
+    if (resultado.clase !== 'encontrado') return;
+    expect(resultado.historia.terminada).toBe(false);
+    const final = caminoMasCorto(
+      motor,
+      escenario(8),
+      (estado) => ambosLeenCero(estado) && (motor.alternativas?.(estado).length ?? 0) === 0,
+      limites,
+    );
+    expect(final.clase).toBe('encontrado');
+    if (final.clase !== 'encontrado') return;
+    expect(final.historia.terminada).toBe(true);
+    expect(final.historia.camino).toHaveLength(6);
+  });
+
+  it('no vuelve a mirar estados ya visitados, así que los ciclos no agotan el límite', () => {
+    const semaforo: Motor<null, string, 'cambiar', string> = {
+      id: 'ins-semaforo',
+      iniciar: () => 'rojo',
+      reducir: (color) => ({ estado: color === 'rojo' ? 'verde' : 'rojo', sucesos: [] }),
+      siguiente: () => 'cambiar',
+      alternativas: () => ['cambiar'],
+      describir: () => 'Cambia de color',
+      narrar: (texto) => ({ texto }),
+      piezas: () => [],
+      examinar: () => null,
+      invariantes: [],
+    };
+    const cruce: Escenario<null, string, 'cambiar'> = {
+      id: 'cruce',
+      titulo: 'Un cruce',
+      invitacion: 'Cuenta los cambios.',
+      configuracion: null,
+      horizonte: 200,
+      fotogramas: [0],
+    };
+    const busqueda = buscarCamino(semaforo, cruce, (color) => color === 'azul', {
+      claveDe: (color) => color,
+      maximo: 2,
+    });
+    const mirados: number[] = [];
+    let tramo = busqueda.next();
+    while (tramo.done !== true) {
+      mirados.push(tramo.value);
+      tramo = busqueda.next();
+    }
+    expect(mirados).toEqual([1, 2]);
+    expect(tramo.value).toEqual({ clase: 'no-existe' });
+  });
+
+  it('se queda en incompleta si supera el máximo, si el máximo no vale o si la clave choca', () => {
+    expect(caminoMasCorto(motor, escenario(8), ambosLeenCero, { ...limites, maximo: 3 })).toEqual({
+      clase: 'incompleta',
+      motivo: 'pasa por más de 3 estados: acorta su horizonte o quita del estado lo que crece en cada paso',
+    });
+    expect(caminoMasCorto(motor, escenario(8), ambosLeenCero, { ...limites, maximo: 0 })).toEqual({
+      clase: 'incompleta',
+      motivo: 'no se puede mirar con un máximo de 0 estados: tiene que ser un número entero mayor que cero',
+    });
+    expect(caminoMasCorto(motor, escenario(8), () => false, { claveDe: String, maximo: 100 })).toEqual({
+      clase: 'incompleta',
+      motivo:
+        'tiene dos estados distintos con la misma clave, «[object Object]»: la búsqueda los tomaría por uno',
+    });
+  });
+
+  it('sin alternativas sigue a siguiente y comprueba la coherencia del motor', () => {
+    const { alternativas: _, ...sinElegir } = motor;
+    const encontrado = caminoMasCorto(
+      sinElegir,
+      escenario(8),
+      ({ hilos }) => hilos[0].leido === 0 && hilos[1].leido === 1,
+      limites,
+    );
+    expect(encontrado.clase).toBe('encontrado');
+    const incoherente: Motor<null, Estado, Accion, string> = { ...motor, siguiente: () => null };
+    expect(caminoMasCorto(incoherente, escenario(8), () => false, limites)).toEqual({
+      clase: 'incompleta',
+      motivo: 'tiene un estado en el que siguiente no propone nada y quedan alternativas',
+    });
+    const fuera: Motor<null, Estado, Accion, string> = {
+      ...motor,
+      siguiente: () => ({ tipo: 'vaciar', hilo: 0 }),
+    };
+    expect(caminoMasCorto(fuera, escenario(8), () => false, limites)).toEqual({
+      clase: 'incompleta',
+      motivo:
+        'tiene un estado en el que siguiente propone «El búfer del hilo 0 llega a memoria», que no es ninguna de las alternativas',
     });
   });
 });

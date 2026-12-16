@@ -2522,7 +2522,7 @@ const teoriaDeTipos = planificar({
   id: 'teoria-de-tipos',
   titulo: 'Lo que dice la teoría de tipos',
   pregunta:
-    'Una función de tipo ∀T. T → T que termina sin fallar solo puede devolver su argumento, y vector<Perro> no sirve donde se pide vector<Animal>. ¿De dónde salen estas reglas y qué garantiza de verdad un sistema de tipos?',
+    'Una función genérica que recibe un valor de cualquier tipo, sin poder mirar dentro de él, y devuelve otro del mismo tipo solo puede devolver el que recibió, si termina sin fallar. Y un vector<Perro> no sirve donde se pide un vector<Animal>. ¿De dónde salen estas reglas y qué garantiza de verdad un sistema de tipos?',
   promesa:
     'Sabrás clasificar cualquier forma de polimorfismo con la taxonomía de Cardelli y Wegner, explicar qué afirma un teorema de solidez y bajo qué supuestos, razonar sobre varianza, contar valores de tipos producto y suma, y comparar sin exagerar C++ con los tipos lineales, afines y dependientes.',
   bloques: ['J'],

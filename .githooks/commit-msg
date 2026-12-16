@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node herramientas/repo/verificar-mensajes.ts --archivo "$1"

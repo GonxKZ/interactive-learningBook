@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  higiene:
+    name: Higiene del repositorio
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/preparar
+      - name: Nada que no deba publicarse
+        run: pnpm guardia
+      - name: Mensajes de commit y autoría
+        if: github.event_name == 'pull_request'
+        run: node herramientas/repo/verificar-mensajes.ts --rango "origin/${{ github.base_ref }}..${{ github.event.pull_request.head.sha }}"
+      - name: Formato
+        run: pnpm formato:comprobar
+
+  calidad:
+    name: Tipos y arquitectura
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/preparar
+      - run: pnpm tipos
+      - run: pnpm lint
+
+  pruebas:
+    name: Pruebas unitarias y de propiedades
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/preparar
+      - run: pnpm pruebas:cobertura
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: cobertura
+          path: coverage
+          retention-days: 7

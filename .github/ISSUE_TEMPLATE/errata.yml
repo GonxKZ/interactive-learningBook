@@ -1,0 +1,21 @@
+name: Errata o imprecisión técnica
+description: Una afirmación del libro es falsa, ambigua o no está respaldada por su fuente
+title: 'errata: '
+labels: [errata]
+body:
+  - type: input
+    id: donde
+    attributes: { label: Dónde, description: 'Capítulo y apartado, p. ej. v2-c05, «Cuatro niveles»' }
+    validations: { required: true }
+  - type: textarea
+    id: afirmacion
+    attributes: { label: Qué dice el libro }
+    validations: { required: true }
+  - type: textarea
+    id: evidencia
+    attributes:
+      {
+        label: Evidencia,
+        description: 'Norma, manual, artículo o experimento reproducible que lo contradice',
+      }
+    validations: { required: true }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { indexarAnatomia } from './anatomia.ts';
-import type { Anatomia, Pieza } from './anatomia.ts';
+import type { Anatomia, IndiceDeAnatomia, Pieza } from './anatomia.ts';
+import { defectosDeAnatomia } from './defectos.ts';
 import { caidasSin } from './quitar.ts';
 import type { Relacion } from './relacion.ts';
 
@@ -26,6 +27,133 @@ const anatomia = (piezas: readonly Pieza[], relaciones: readonly Relacion[]): An
   piezas,
   relaciones,
   recorridos: [],
+});
+
+const relacion = (
+  desde: string,
+  tipo: Relacion['tipo'],
+  hacia: string,
+  extra: Partial<Relacion> = {},
+): Relacion => ({ desde, tipo, hacia, explicacion: 'Porque sí', ...extra });
+
+/** Lo que cae, sin las causas. */
+const caen = (indice: IndiceDeAnatomia, quitadas: readonly string[]): readonly string[] => [
+  ...caidasSin(indice, quitadas).keys(),
+];
+
+const memoria: Anatomia = {
+  piezas: [
+    pieza('nucleo'),
+    pieza('l1d', 'nucleo'),
+    pieza('linea', 'l1d'),
+    pieza('tlb', 'nucleo'),
+    pieza('l2'),
+    pieza('dram'),
+  ],
+  relaciones: [
+    relacion('l2', 'alimenta', 'l1d'),
+    relacion('l1d', 'necesita', 'tlb'),
+    relacion('l2', 'necesita', 'dram'),
+    relacion('l1d', 'necesita', 'l2'),
+    relacion('linea', 'copia', 'dram'),
+  ],
+  recorridos: [
+    {
+      id: 'fallo',
+      titulo: 'Un fallo en L1',
+      pasos: [
+        { pieza: 'l1d', texto: 'No está' },
+        { pieza: 'l2', texto: 'Aquí sí' },
+      ],
+    },
+  ],
+};
+
+describe('¿y si no existiera?', () => {
+  it('cae lo que la necesita, en cadena, con todas sus partes', () => {
+    expect([...caen(indexarAnatomia(memoria), ['dram'])].sort()).toEqual(['l1d', 'l2', 'linea']);
+  });
+
+  it('recibir datos no es necesitar: quitar la L1 no tumba la L2', () => {
+    expect([...caen(indexarAnatomia(memoria), ['l1d'])]).toEqual(['linea']);
+  });
+
+  it('termina aunque dos piezas se necesiten mutuamente', () => {
+    const circular = {
+      piezas: [pieza('a'), pieza('b')],
+      relaciones: [relacion('a', 'necesita', 'b'), relacion('b', 'necesita', 'a')],
+      recorridos: [],
+    };
+    expect([...caen(indexarAnatomia(circular), ['a'])]).toEqual(['b']);
+  });
+
+  describe('un líder de Raft que necesita tres de cinco réplicas', () => {
+    const votantes = ['n1', 'n2', 'n3', 'n4', 'n5'];
+    const mayoria = { grupo: 'mayoria', minimo: 3 };
+    const raft: Anatomia = {
+      piezas: [
+        pieza('lider'),
+        pieza('armario'),
+        ...votantes.map((id) => pieza(id, id > 'n2' ? 'armario' : null)),
+      ],
+      relaciones: votantes.map((id) => relacion('lider', 'necesita', id, { quorum: mayoria })),
+      recorridos: [],
+    };
+
+    it('sobrevive a una caída o a dos, pero no a tres', () => {
+      const indice = indexarAnatomia(raft);
+      expect(defectosDeAnatomia({ ...raft, recorridos: memoria.recorridos })).not.toContainEqual(
+        expect.stringContaining('mayoria'),
+      );
+      for (const nodo of votantes) expect([...caen(indice, [nodo])]).toEqual([]);
+      expect([...caen(indice, ['n1', 'n4'])]).toEqual([]);
+      expect([...caen(indice, ['n1', 'n2', 'n4'])]).toEqual(['lider']);
+      expect([...caen(indice, ['armario'])].sort()).toEqual(['lider', 'n3', 'n4', 'n5']);
+    });
+
+    it('las réplicas dibujadas en otra lámina siguen en pie y cuentan', () => {
+      const enOtroCentro = new Set(['n4', 'n5']);
+      const repartida: Anatomia = {
+        piezas: raft.piezas.filter(({ id }) => !enOtroCentro.has(id)),
+        relaciones: raft.relaciones.map((una) =>
+          enOtroCentro.has(una.hacia) ? { ...una, enLamina: 'lam-otro-centro' } : una,
+        ),
+        recorridos: memoria.recorridos,
+      };
+      expect(defectosDeAnatomia(repartida)).not.toContainEqual(expect.stringContaining('mayoria'));
+      const indice = indexarAnatomia(repartida);
+      expect([...caen(indice, ['n1'])]).toEqual([]);
+      expect([...caen(indice, ['n1', 'n2'])]).toEqual([]);
+      expect([...caen(indice, ['n1', 'n2', 'n3'])]).toEqual(['lider']);
+    });
+  });
+
+  it('quitar varias a la vez no es sumar lo que cae al quitar cada una', () => {
+    const indice = indexarAnatomia(memoria);
+    expect([...caen(indice, [])]).toEqual([]);
+    expect([...caen(indice, ['l1d', 'dram'])].sort()).toEqual(['l2', 'linea']);
+  });
+
+  it('con los justos todavía se sostiene; con uno menos, ya no', () => {
+    const conMinimo = (minimo: number) =>
+      indexarAnatomia({
+        piezas: ['cluster', 'a', 'b', 'c'].map((id) => pieza(id)),
+        relaciones: ['a', 'b', 'c'].map((id) =>
+          relacion('cluster', 'necesita', id, { quorum: { grupo: 'replicas', minimo } }),
+        ),
+        recorridos: [],
+      });
+    expect([...caen(conMinimo(2), ['a'])]).toEqual([]);
+    expect([...caen(conMinimo(3), ['a'])]).toEqual(['cluster']);
+  });
+
+  it('lo que otra lámina necesite no se cuenta aquí', () => {
+    const indice = indexarAnatomia({
+      ...memoria,
+      relaciones: [relacion('l2', 'necesita', 'dram', { enLamina: 'lam-placa' })],
+    });
+    expect([...caen(indice, ['dram'])]).toEqual([]);
+  });
 });
 
 describe('quitar varias piezas a la vez', () => {
@@ -138,5 +266,41 @@ describe('quitar varias piezas a la vez', () => {
       );
       expect(caidasSin(homonimas, ['r4', 'r1']).size).toBe(0);
     });
+  });
+});
+
+describe('lo que cuesta quitar', () => {
+  // Con el código instrumentado para la prueba de mutación todo va diez veces más lento: medir no tiene sentido.
+  const bajoMutacion = process.env['STRYKER_MUTATOR_WORKER'] !== undefined;
+  const lineas = Array.from({ length: 16_384 }, (_, indice) => `linea-${indice}`);
+
+  it.skipIf(bajoMutacion)('una caché de dieciséis mil líneas se apaga en menos de 50 ms', () => {
+    const indice = indexarAnatomia(
+      anatomia(
+        [pieza('l1'), pieza('l2'), ...lineas.map((id) => pieza(id, 'l1'))],
+        lineas.map((id) => necesita(id, 'l2')),
+      ),
+    );
+    const inicio = performance.now();
+    expect(caidasSin(indice, ['l1']).size).toBe(16_384);
+    expect(caidasSin(indice, ['l2']).size).toBe(16_384);
+    expect(performance.now() - inicio).toBeLessThan(50);
+  });
+
+  it.skipIf(bajoMutacion)('un grupo de dieciséis mil réplicas cae en menos de 50 ms', () => {
+    const indice = indexarAnatomia(
+      anatomia(
+        [pieza('cache'), pieza('l1'), ...lineas.map((id) => pieza(id, 'l1'))],
+        lineas.map((id) => necesita('cache', id, { grupo: 'lineas', minimo: 8192 })),
+      ),
+    );
+    const inicio = performance.now();
+    const caidas = caidasSin(indice, ['l1']);
+    expect(performance.now() - inicio).toBeLessThan(50);
+    expect(caidas.size).toBe(16_385);
+    const causa = caidas.get('cache');
+    expect(causa).toMatchObject({ tipo: 'quorum', minimo: 8192, miembros: 16_384 });
+    // Las líneas caen todas a la vez, como partes de la L1: el grupo las ha perdido todas.
+    expect(causa?.tipo === 'quorum' ? causa.perdidos : []).toEqual(lineas);
   });
 });

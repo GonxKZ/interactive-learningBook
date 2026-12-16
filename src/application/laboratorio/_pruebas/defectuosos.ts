@@ -12,7 +12,7 @@ import type {
   Prediccion,
 } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Regla } from '../revision.ts';
-import { conVentaja, dosHilos, masHilos, mesaDeCuenta, motorDeCuenta } from './cuenta.ts';
+import { conVentaja, dosHilos, libre, masHilos, mesaDeCuenta, motorDeCuenta } from './cuenta.ts';
 import type {
   AccionDeCuenta,
   ConfiguracionDeCuenta,
@@ -663,6 +663,138 @@ export const DEFECTUOSAS: readonly Defectuosa[] = [
     conPrediccion({ explicacion: () => 'Cada hilo suma dos veces.' }),
     'prediccion',
     'La explicación de «dos-hilos» no mira los finales: está escrita a mano',
+  ),
+  caso(
+    'un iniciar que no da siempre lo mismo',
+    conMotor({
+      iniciar: (configuracion) => ({ ...motorDeCuenta.iniciar(configuracion), ns: alternar() }),
+    }),
+    'determinismo',
+    'iniciar da dos respuestas distintas',
+  ),
+  caso(
+    'un piezas que cambia de orden entre llamadas',
+    conMotor({
+      piezas: () => (alternar() === 0 ? ['cuenta', 'hilos'] : ['hilos', 'cuenta']),
+    }),
+    'determinismo',
+    'piezas da dos respuestas distintas',
+  ),
+  caso(
+    'un examinar que devuelve un valor distinto cada vez',
+    conMotor({
+      examinar: examinarCon((pieza) =>
+        pieza.id === 'cuenta' ? { ...pieza, valor: `${pieza.valor} (${alternar()} ns)` } : pieza,
+      ),
+    }),
+    'determinismo',
+    'examinar «cuenta» da dos respuestas distintas',
+  ),
+  caso(
+    'un describir que cambia de una vez a otra',
+    conMotor({
+      describir: ({ hilo }) => `El hilo ${hilo} suma ${alternar() === 0 ? 'uno' : '1'}`,
+    }),
+    'determinismo',
+    'describir da dos respuestas distintas',
+  ),
+  caso(
+    'un reloj cuyo momento cambia en el mismo estado',
+    conMotor({
+      reloj: { momento: ({ ns }) => ns + alternar(), describir: (ns) => `${ns} ns` },
+    }),
+    'determinismo',
+    'El reloj da dos respuestas distintas',
+  ),
+  caso(
+    'un reloj cuya lectura cambia para el mismo momento',
+    conMotor({
+      reloj: {
+        momento: ({ ns }) => ns,
+        describir: (ns) => `${ns} ${alternar() === 0 ? 'ns' : 'nanosegundos'}`,
+      },
+    }),
+    'determinismo',
+    'La lectura del reloj da dos respuestas distintas',
+  ),
+  caso(
+    'un invariante que cambia de opinión en el mismo estado',
+    conMotor({
+      invariantes: [
+        {
+          nombre: 'la cuenta es la suma de las vueltas de todos los hilos',
+          seCumple: () => alternar() === 0,
+        },
+      ],
+    }),
+    'determinismo',
+    'da dos respuestas distintas',
+  ),
+  caso(
+    'un exigible que cambia de opinión en el mismo estado',
+    conMotor({
+      invariantes: [
+        {
+          nombre: 'la cuenta es la suma de las vueltas de todos los hilos',
+          seCumple: ({ cuenta, hilos }) => cuenta === hilos.reduce((suma, { hechas }) => suma + hechas, 0),
+          exigible: () => alternar() === 0,
+        },
+      ],
+    }),
+    'determinismo',
+    'da dos respuestas distintas sobre si se exige',
+  ),
+  caso(
+    'una comparación cuya configuración no cambia las historias',
+    {
+      ...mesaDeCuenta,
+      motor: {
+        ...motorDeCuenta,
+        iniciar: () => motorDeCuenta.iniciar({ hilos: 2, vueltas: 2 }),
+      },
+      escenarios: [masHilos, libre],
+    },
+    'escenario',
+    'Las dos historias de «mas-hilos» son iguales paso a paso: la configuración de comparar no cambia nada',
+  ),
+  caso(
+    'un piloto atascado sin alternativas',
+    {
+      ...mesaDeCuenta,
+      motor: { ...motorSinAlternativas, siguiente: () => ({ hilo: 7 }) },
+      escenarios: [dosHilos, libre],
+    },
+    'alternativas',
+    'siguiente propone «El hilo 7 suma uno», que no cambia nada: el piloto la repetiría hasta el horizonte',
+  ),
+  caso(
+    'un piloto atascado con alternativas',
+    {
+      ...mesaDeCuenta,
+      motor: {
+        ...motorDeCuenta,
+        alternativas: (estado) => [...(motorDeCuenta.alternativas?.(estado) ?? []), { hilo: 9 }],
+        siguiente: () => ({ hilo: 9 }),
+      },
+      escenarios: [dosHilos, libre],
+    },
+    'alternativas',
+    'siguiente propone «El hilo 9 suma uno», que no cambia nada: el piloto la repetiría hasta el horizonte',
+  ),
+  caso(
+    'una preparación que no cambia el estado',
+    {
+      ...mesaDeCuenta,
+      escenarios: [{ ...conVentaja, preparacion: [{ hilo: 3 }] }, libre],
+    },
+    'escenario',
+    'El paso 1 de la preparación («El hilo 3 suma uno») no cambia el estado',
+  ),
+  caso(
+    'dos alternativas distintas descritas igual',
+    conMotor({ describir: () => 'Un hilo suma uno' }),
+    'descripcion',
+    'Las alternativas «{"hilo":1}» y «{"hilo":2}» se describen igual («Un hilo suma uno»): el lector no sabría cuál elige',
   ),
   caso(
     'un fotograma justo después del último paso',

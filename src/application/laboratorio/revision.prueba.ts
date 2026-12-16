@@ -375,6 +375,75 @@ describe('revisar una mesa', () => {
     };
     expect(revisarMesa(porLongitud)).toEqual([]);
   });
+
+  it('un reloj al azar se señala como falta de determinismo y no como retroceso', () => {
+    let paso = 0;
+    const aleatorio: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [dosHilos, libre],
+      motor: {
+        ...motorDeCuenta,
+        reloj: {
+          momento: ({ ns }) => {
+            paso += 1;
+            return ns + (paso % 2 === 0 ? 5 : 1);
+          },
+          describir: (ns) => `${ns} ns`,
+        },
+      },
+    };
+    const defectos = revisarMesa(aleatorio);
+    expect(mensajesDe(defectos, 'determinismo')).toContain('El reloj da dos respuestas distintas');
+    expect(mensajesDe(defectos, 'reloj')).toBe('');
+  });
+
+  it('detecta una preparación inútil también en la segunda historia de una comparación', () => {
+    const segundaInutil: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [
+        {
+          ...masHilos,
+          comparar: {
+            rotulos: ['Dos hilos', 'Tres hilos'],
+            configuracion: { hilos: 3, vueltas: 2 },
+            preparacion: [{ hilo: 9 }],
+          },
+        },
+        libre,
+      ],
+    };
+    const [primero] = revisarMesa(segundaInutil);
+    expect(primero).toEqual({
+      regla: 'escenario',
+      donde: 'escena «mas-hilos», historia «Tres hilos», preparación 1',
+      mensaje: 'El paso 1 de la preparación («El hilo 9 suma uno») no cambia el estado',
+    });
+  });
+
+  it('una comparación en la que iniciar muta la configuración se señala como inmutabilidad', () => {
+    const mutaConfig: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [dosHilos, libre],
+      motor: {
+        ...motorDeCuenta,
+        iniciar: (configuracion) => {
+          Reflect.set(configuracion, 'hilos', 99);
+          return motorDeCuenta.iniciar({ hilos: 2, vueltas: 2 });
+        },
+      },
+    };
+    expect(mensajesDe(revisarMesa(mutaConfig), 'inmutabilidad')).toContain('iniciar ha cambiado');
+  });
+
+  it('también detecta un piloto atascado al revisar un recorrido', () => {
+    const { alternativas: _sin, ...motorSinAlt } = motorDeCuenta;
+    const atascado: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      motor: { ...motorSinAlt, siguiente: () => ({ hilo: 7 }) },
+    };
+    const defectos = revisarRecorrido(atascado, 0, [{ tipo: 'piloto' }]);
+    expect(mensajesDe(defectos, 'alternativas')).toContain('no cambia nada');
+  });
 });
 
 describe('revisar un recorrido', () => {

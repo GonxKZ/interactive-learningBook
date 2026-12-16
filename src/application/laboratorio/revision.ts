@@ -213,6 +213,9 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
   const describir = (donde: Donde, accion: Accion, estado: Estado): string => {
     const descripcion = llamar(donde, 'describir', () => motor.describir(accion, estado));
     if (descripcion === undefined) return esPlano(accion) ? claveDe(accion) : 'una acción';
+    if (!mismaRespuesta(descripcion, () => motor.describir(accion, estado))) {
+      anotar('determinismo', donde, 'describir da dos respuestas distintas para el mismo estado');
+    }
     revisarTexto('descripcion', donde, `La descripción «${descripcion}»`, descripcion, 'rotulo');
     return descripcion;
   };
@@ -231,11 +234,31 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
     estado: Estado,
     noExigidos: Set<string>,
     rotos: Set<string>,
+    comprobarDeterminismo = false,
   ): void => {
     for (const { nombre, seCumple, exigible } of motor.invariantes) {
       const seExige =
         exigible === undefined ? true : llamar(donde, `El invariante «${nombre}»`, () => exigible(estado));
+      if (
+        comprobarDeterminismo &&
+        exigible !== undefined &&
+        seExige !== undefined &&
+        !mismaRespuesta(seExige, () => exigible(estado))
+      ) {
+        anotar(
+          'determinismo',
+          donde,
+          `El invariante «${nombre}» da dos respuestas distintas sobre si se exige`,
+        );
+      }
       const cumple = llamar(donde, `El invariante «${nombre}»`, () => seCumple(estado));
+      if (comprobarDeterminismo && cumple !== undefined && !mismaRespuesta(cumple, () => seCumple(estado))) {
+        anotar(
+          'determinismo',
+          donde,
+          `El invariante «${nombre}» da dos respuestas distintas para el mismo estado`,
+        );
+      }
       if (seExige === false) noExigidos.add(nombre);
       if (cumple !== false) continue;
       if (seExige === false) rotos.add(nombre);
@@ -254,6 +277,9 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
   const revisarAnatomia = (donde: Donde, estado: Estado): Anatomia | undefined => {
     const raices = llamar(donde, 'piezas', () => motor.piezas(estado));
     if (raices === undefined) return undefined;
+    if (!mismaRespuesta(raices, () => motor.piezas(estado))) {
+      anotar('determinismo', donde, 'piezas da dos respuestas distintas para el mismo estado');
+    }
     const anatomia = new Map<IdPieza, PiezaViva>();
     const pendientes: [IdPieza, IdPieza | null][] = raices.map((id) => [id, null]);
     for (let siguiente = pendientes.shift(); siguiente !== undefined; siguiente = pendientes.shift()) {
@@ -272,6 +298,9 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
       }
       const pieza = llamar(donde, `examinar «${id}»`, () => motor.examinar(estado, id));
       if (pieza === undefined) continue;
+      if (!mismaRespuesta(pieza, () => motor.examinar(estado, id))) {
+        anotar('determinismo', donde, `examinar «${id}» da dos respuestas distintas para el mismo estado`);
+      }
       if (pieza === null) {
         anotar('anatomia', donde, `«${id}» es ${dondeEsta}, pero examinar dice que no existe`);
         continue;
@@ -322,7 +351,7 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
     rotos: Set<string>,
   ): Anatomia | undefined => {
     for (const defecto of defectosDeDatoPlano(estado, 'estado')) anotar('dato-plano', donde, defecto);
-    revisarInvariantes(donde, estado, noExigidos, rotos);
+    revisarInvariantes(donde, estado, noExigidos, rotos, true);
     return revisarAnatomia(donde, estado);
   };
 
@@ -349,10 +378,24 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
       return { siguiente, alternativas: planas };
     }
     const claves = planas.map((accion) => claveDe(accion));
+    const porDescripcion = new Map<string, string>();
     claves.forEach((clave, posicion) => {
       const accion = planas[posicion];
-      if (accion !== undefined && claves.indexOf(clave) !== posicion) {
-        anotar('alternativas', donde, `Las alternativas repiten «${describir(donde, accion, estado)}»`);
+      if (accion === undefined) return;
+      const texto = describir(donde, accion, estado);
+      if (claves.indexOf(clave) !== posicion) {
+        anotar('alternativas', donde, `Las alternativas repiten «${texto}»`);
+        return;
+      }
+      const primeraClave = porDescripcion.get(texto);
+      if (primeraClave !== undefined) {
+        anotar(
+          'descripcion',
+          donde,
+          `Las alternativas «${primeraClave}» y «${clave}» se describen igual («${texto}»): el lector no sabría cuál elige`,
+        );
+      } else {
+        porDescripcion.set(texto, clave);
       }
     });
     const primera = planas[0];
@@ -381,17 +424,34 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
   const revisarReloj = (donde: Donde, descripcion: string, antes: Estado, despues: Estado): void => {
     const { reloj } = motor;
     if (reloj === undefined) return;
-    const [desde, hasta] = [antes, despues].map((estado) =>
-      llamar(donde, 'El reloj', () => reloj.momento(estado)),
-    );
-    if (desde === undefined || hasta === undefined) return;
+    const desde = llamar(donde, 'El reloj', () => reloj.momento(antes));
+    if (desde === undefined) return;
+    if (!mismaRespuesta(desde, () => reloj.momento(antes))) {
+      anotar('determinismo', donde, 'El reloj da dos respuestas distintas para el mismo estado');
+      return;
+    }
+    const hasta = llamar(donde, 'El reloj', () => reloj.momento(despues));
+    if (hasta === undefined) return;
+    if (!mismaRespuesta(hasta, () => reloj.momento(despues))) {
+      anotar('determinismo', donde, 'El reloj da dos respuestas distintas para el mismo estado');
+      return;
+    }
     const raro = [desde, hasta].find((momento) => !Number.isFinite(momento));
     if (raro !== undefined) {
       anotar('reloj', donde, `Con «${descripcion}», el reloj da un momento que no es un número: ${raro}`);
       return;
     }
     const leido = llamar(donde, 'El reloj', () => reloj.describir(hasta));
-    if (leido !== undefined) revisarTexto('reloj', donde, `El momento «${leido}»`, leido, 'nombre');
+    if (leido !== undefined) {
+      if (!mismaRespuesta(leido, () => reloj.describir(hasta))) {
+        anotar(
+          'determinismo',
+          donde,
+          'La lectura del reloj da dos respuestas distintas para el mismo momento',
+        );
+      }
+      revisarTexto('reloj', donde, `El momento «${leido}»`, leido, 'nombre');
+    }
     if (hasta < desde)
       anotar('reloj', donde, `Con «${descripcion}», el reloj retrocede de ${desde} a ${hasta}`);
   };
@@ -421,7 +481,9 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
     accion: Accion,
     antes: Anatomia | undefined,
     revisarDespues: (siguiente: Estado) => Anatomia | undefined,
-  ): Estado | undefined => {
+  ):
+    | { readonly estado: Estado; readonly sucesos: readonly Suceso[]; readonly descripcion: string }
+    | undefined => {
     for (const defecto of defectosDeDatoPlano(accion, 'accion')) anotar('dato-plano', donde, defecto);
     recordar(accion);
     const descripcion = describir(donde, accion, estado);
@@ -473,7 +535,7 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
     });
     revisarReloj(donde, descripcion, estado, siguiente);
     if (antes !== undefined && despues !== undefined) revisarIdentidad(donde, descripcion, antes, despues);
-    return siguiente;
+    return { estado: siguiente, sucesos, descripcion };
   };
 
   return {
@@ -733,46 +795,85 @@ function prepararEscena<Configuracion, Estado, Accion, Suceso>(
   noExigidos: Set<string>,
   rotos: Set<string>,
 ): { readonly estado: Estado; readonly anatomia: Anatomia | undefined } | undefined {
+  const dondeInicio = `${lugar}, al iniciar`;
   const configuracion = congelar(copiar(escenario.configuracion));
-  const inicial = revisor.llamar(`${lugar}, al iniciar`, 'iniciar', () => motor.iniciar(configuracion));
+  const inicial = revisor.llamar(dondeInicio, 'iniciar', () => motor.iniciar(configuracion));
   if (inicial === undefined) return undefined;
-  let estado = congelar(inicial);
-  let anatomia = revisor.revisarEstado(`${lugar}, al iniciar`, estado, noExigidos, rotos);
+  let estado: Estado = congelar(inicial);
+  if (esPlano(escenario.configuracion) && esPlano(estado)) {
+    const copiaConfig = copiar(escenario.configuracion);
+    const otra = intentar(() => motor.iniciar(copiaConfig));
+    if (claveDe(copiaConfig) !== claveDe(escenario.configuracion)) {
+      revisor.anotar('inmutabilidad', dondeInicio, 'iniciar ha cambiado la configuración que recibió');
+    } else if (!otra.ok || !esPlano(otra.valor) || claveDe(otra.valor) !== claveDe(estado)) {
+      revisor.anotar(
+        'determinismo',
+        dondeInicio,
+        'iniciar da dos respuestas distintas para la misma configuración',
+      );
+    }
+  }
+  let anatomia = revisor.revisarEstado(dondeInicio, estado, noExigidos, rotos);
   const preparacion = escenario.preparacion ?? [];
   for (const [posicion, accion] of preparacion.entries()) {
     const donde = `${lugar}, preparación ${posicion + 1}`;
     let despues: Anatomia | undefined;
-    const siguiente = revisor.revisarPaso(donde, estado, accion, anatomia, (nuevo) => {
+    const paso = revisor.revisarPaso(donde, estado, accion, anatomia, (nuevo) => {
       despues = revisor.revisarEstado(donde, nuevo, noExigidos, rotos);
       return despues;
     });
-    if (siguiente === undefined) return undefined;
-    [estado, anatomia] = [siguiente, despues];
+    if (paso === undefined) return undefined;
+    if (esPlano(estado) && esPlano(paso.estado) && claveDe(paso.estado) === claveDe(estado)) {
+      revisor.anotar(
+        'escenario',
+        donde,
+        `El paso ${posicion + 1} de la preparación («${paso.descripcion}») no cambia el estado`,
+      );
+    }
+    [estado, anatomia] = [paso.estado, despues];
   }
   return { estado, anatomia };
 }
 
-/** Sigue el piloto automático hasta el final o el horizonte y comprueba los fotogramas. */
+const pilotoAtascado = (descripcion: string): string =>
+  `siguiente propone «${descripcion}», que no cambia nada: el piloto la repetiría hasta el horizonte`;
+
+/** Sigue el piloto automático hasta el final o el horizonte, comprueba los fotogramas y devuelve su traza. */
 function seguirAlPiloto<Configuracion, Estado, Accion, Suceso>(
   { escenario, lugar, conFotogramas }: HistoriaRevisable<Configuracion, Estado, Accion>,
   revisor: Revisor<Configuracion, Estado, Accion, Suceso>,
   partida: { readonly estado: Estado; readonly anatomia: Anatomia | undefined },
   noExigidos: Set<string>,
   rotos: Set<string>,
-): void {
+): readonly string[] | undefined {
   let { estado, anatomia } = partida;
+  let traza: string[] | undefined = esPlano(estado) ? [claveDe(estado)] : undefined;
   let pasos = 0;
   while (pasos < escenario.horizonte) {
     const { siguiente: accion } = revisor.posibles(`${lugar}, paso ${pasos}`, estado);
     if (accion === null) break;
     const donde = `${lugar}, paso ${pasos + 1}`;
     let despues: Anatomia | undefined;
-    const siguiente = revisor.revisarPaso(donde, estado, accion, anatomia, (nuevo) => {
+    const paso = revisor.revisarPaso(donde, estado, accion, anatomia, (nuevo) => {
       despues = revisor.revisarEstado(donde, nuevo, noExigidos, rotos);
       return despues;
     });
-    if (siguiente === undefined) break;
-    [estado, anatomia, pasos] = [siguiente, despues, pasos + 1];
+    if (paso === undefined) {
+      traza = undefined;
+      break;
+    }
+    if (esPlano(estado) && esPlano(paso.estado) && claveDe(paso.estado) === claveDe(estado)) {
+      revisor.anotar('alternativas', donde, pilotoAtascado(paso.descripcion));
+      break;
+    }
+    if (traza !== undefined) {
+      if (esPlano(paso.estado) && esPlano(paso.sucesos)) {
+        traza.push(claveDe(paso.sucesos), claveDe(paso.estado));
+      } else {
+        traza = undefined;
+      }
+    }
+    [estado, anatomia, pasos] = [paso.estado, despues, pasos + 1];
   }
   for (const fotograma of conFotogramas ? escenario.fotogramas : []) {
     if (fotograma > pasos && fotograma <= escenario.horizonte) {
@@ -783,6 +884,7 @@ function seguirAlPiloto<Configuracion, Estado, Accion, Suceso>(
       );
     }
   }
+  return traza;
 }
 
 /** Lo que podría pasar en un estado, sin revisar nada: para recorrer muchos estados deprisa. */
@@ -868,15 +970,29 @@ function recorrerEscena<Configuracion, Estado, Accion, Suceso>(
     else revisor.revisarInvariantes(donde, estado, noExigidos, rotos);
     if (profundidad >= escenario.horizonte) continue;
     if (!detallado && !completo) continue;
-    const posibles = detallado
-      ? revisor.posibles(donde, estado).alternativas
-      : posiblesSinRevisar(mesa, estado);
+    const lectura = detallado ? revisor.posibles(donde, estado) : null;
+    const posibles = lectura !== null ? lectura.alternativas : posiblesSinRevisar(mesa, estado);
+    const clavePropuesta =
+      lectura?.siguiente !== null && lectura?.siguiente !== undefined && esPlano(lectura.siguiente)
+        ? claveDe(lectura.siguiente)
+        : null;
     for (const accion of [...posibles, ...porTurnos(revisor.conocidas, turno)]) {
-      const siguiente = detallado
+      const paso = detallado
         ? revisor.revisarPaso(lugarDelPaso(nodo, accion), estado, accion, undefined, () => undefined)
-        : sinRevisar(mesa, estado, accion);
+        : undefined;
+      const siguiente = detallado ? paso?.estado : sinRevisar(mesa, estado, accion);
       if (siguiente === undefined || !esPlano(siguiente)) continue;
       const clave = claveDe(siguiente);
+      if (
+        detallado &&
+        paso !== undefined &&
+        clavePropuesta !== null &&
+        esPlano(accion) &&
+        claveDe(accion) === clavePropuesta &&
+        clave === claveDe(estado)
+      ) {
+        revisor.anotar('alternativas', lugarDelPaso(nodo, accion), pilotoAtascado(paso.descripcion));
+      }
       if (vistos.has(clave)) continue;
       if (vistos.size >= limite) {
         completo = false;
@@ -929,10 +1045,11 @@ export function revisarMesa<Configuracion, Estado, Accion, Suceso>(
   for (const escenario of mesa.escenarios) {
     const noExigidos = new Set<string>();
     const rotos = new Set<string>();
+    const trazas: (readonly string[] | undefined)[] = [];
     for (const historia of historiasDe(escenario)) {
       const partida = prepararEscena(mesa, historia, revisor, noExigidos, rotos);
       if (partida === undefined) continue;
-      seguirAlPiloto(historia, revisor, partida, noExigidos, rotos);
+      trazas.push(seguirAlPiloto(historia, revisor, partida, noExigidos, rotos));
       const completo = recorrerEscena(
         mesa,
         historia,
@@ -947,6 +1064,20 @@ export function revisarMesa<Configuracion, Estado, Accion, Suceso>(
           'invariante',
           historia.lugar,
           `Tiene más de ${limiteReal} estados alcanzables: no se han podido comprobar los invariantes en todos`,
+        );
+      }
+    }
+    if (escenario.comparar !== undefined) {
+      const [primeraTraza, segundaTraza] = trazas;
+      if (
+        primeraTraza !== undefined &&
+        segundaTraza !== undefined &&
+        claveDe(primeraTraza) === claveDe(segundaTraza)
+      ) {
+        revisor.anotar(
+          'escenario',
+          `escena «${escenario.id}»`,
+          `Las dos historias de «${escenario.id}» son iguales paso a paso: la configuración de comparar no cambia nada`,
         );
       }
     }
@@ -996,12 +1127,21 @@ export function revisarRecorrido<Configuracion, Estado, Accion, Suceso>(
     if (accion === undefined) continue;
     const donde = `${lugar}, paso ${pasos + 1}`;
     let despues: Anatomia | undefined;
-    const nuevo = revisor.revisarPaso(donde, estado, accion, anatomia, (otro) => {
+    const paso = revisor.revisarPaso(donde, estado, accion, anatomia, (otro) => {
       despues = revisor.revisarEstado(donde, otro, noExigidos, rotos);
       return despues;
     });
-    if (nuevo === undefined || revisor.defectos.length > 0) break;
-    [estado, anatomia, pasos] = [nuevo, despues, pasos + 1];
+    if (paso === undefined) break;
+    if (
+      decision.tipo === 'piloto' &&
+      esPlano(estado) &&
+      esPlano(paso.estado) &&
+      claveDe(paso.estado) === claveDe(estado)
+    ) {
+      revisor.anotar('alternativas', donde, pilotoAtascado(paso.descripcion));
+    }
+    if (revisor.defectos.length > 0) break;
+    [estado, anatomia, pasos] = [paso.estado, despues, pasos + 1];
   }
   return revisor.defectos;
 }

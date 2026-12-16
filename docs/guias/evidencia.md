@@ -1,0 +1,281 @@
+# La evidencia: ejemplos, ejecuciones y rayos X
+
+Lo que el libro enseña como salida de un programa lo ha escrito ese programa al ejecutarse en esta máquina, nunca una persona ([ADR 0008](../adr/0008-evidencia-generada.md)). Esta guía cuenta cómo se escribe un ejemplo, cómo se pide que se siga paso a paso o que se vea por rayos X, qué hace la herramienta con todo ello y qué hacer cuando protesta.
+
+## Un ejemplo en cinco minutos
+
+**1. Crea su carpeta.** `ejemplos/<capítulo>/<nombre>/`, con nombres en minúsculas, cifras y guiones: `ejemplos/memoria-virtual/copia-en-escritura/`. El identificador del ejemplo es `memoria-virtual/copia-en-escritura`.
+
+**2. Escribe el programa.** Quince líneas que enseñen una sola cosa valen más que cien que lo enseñen todo.
+
+**3. Escribe `manifiesto.json`** al lado:
+
+```json
+{
+  "id": "memoria-virtual/copia-en-escritura",
+  "titulo": "El hijo no copia la memoria hasta que escribe",
+  "archivos": ["copia.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -O0 copia.c -o copia && ./copia",
+      "espera": { "clase": "exito", "salida": { "contiene": "el padre sigue viendo 1" } }
+    }
+  ],
+  "determinista": true
+}
+```
+
+**4. Ejecútalo:**
+
+```sh
+pnpm ejemplos memoria-virtual/copia-en-escritura
+```
+
+Si todo va bien, aparece `resultados.json` en la carpeta. Léelo: es exactamente lo que verá el lector.
+
+**5. Úsalo en el capítulo** y sube la carpeta entera, con `resultados.json`:
+
+```mdx
+<Codigo ejemplo="memoria-virtual/copia-en-escritura" archivo="copia.c" region="hijo" />
+<Salida ejemplo="memoria-virtual/copia-en-escritura" paso="ejecutar" />
+```
+
+Los ocho ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por lenguaje y por cada forma de fallar.
+
+## Qué escribo para conseguir esto
+
+| Quiero enseñar | En el manifiesto | En el capítulo | Modelo en `ejemplos/_modelos/` |
+|---|---|---|---|
+| Lo que escribe un programa | `"espera": { "clase": "exito", "salida": { "contiene": "hola mundo" } }` | `<Salida ejemplo="…" paso="…" />` | `referencias-en-java` |
+| Que termina con cierto código | `{ "clase": "termina-con", "codigo": 5 }` | `<Salida … />` | `suma-en-ensamblador` |
+| Un aviso del compilador | `{ "clase": "avisa", "diagnostico": "[-Wshadow]" }` | `<Salida … />` | `identidad-en-python` |
+| Un error de compilación | `{ "clase": "no-compila", "diagnostico": "error[E0502]" }` | `<Salida … />` | `prestamo-que-no-compila` |
+| Un error del enlazador | `{ "clase": "no-enlaza", "diagnostico": "undefined reference to" }` | `<Salida … />` | `suma-en-ensamblador` |
+| Que muere por una señal | `{ "clase": "muere-por", "senal": "SIGSEGV" }` | `<Salida … />` | `trampa-en-llvm` |
+| Que lo descubre un detector | `-fsanitize=thread` en la orden y `{ "clase": "detectado-por", "herramienta": "thread", "aviso": "data race" }` | `<Salida … />` | `carrera-entre-hilos` |
+| Un trozo del código | `// region: nombre` y `// endregion` en el archivo | `<Codigo ejemplo="…" archivo="…" region="nombre" />` | |
+| El programa avanzando, con su memoria | la clave `ejecucion` ([paso a paso](#paso-a-paso)) | `<Ejecucion id="…" />` | |
+| Cómo baja una construcción hasta la máquina | una carpeta `rayosx/rx-nombre/` ([rayos X](#rayos-x)) | `<RayosX id="rx-nombre" />` | |
+
+Para las siete primeras filas, después basta con `pnpm ejemplos <capítulo>/<nombre>` y subir la carpeta con lo que haya generado. Las dos últimas ya tienen formato y `pnpm evidencia:comprobar` lo revisa, así que puedes escribirlas ahora; las órdenes que las generan, `pnpm ejecuciones` y `pnpm rayosx`, llegan en las próximas entregas.
+
+## El manifiesto
+
+| Campo | Qué es |
+|---|---|
+| `id` | `<capítulo>/<nombre>`, igual que la carpeta. |
+| `titulo` | Lo que enseña, como lo diría el capítulo. |
+| `archivos` | Todo lo que el ejemplo necesita, en el orden en que quieres mostrarlo. Puede haber subcarpetas: `src/main.rs`. Lo que no está aquí no se copia y no existe para el programa. |
+| `pasos` | Lo que se ejecuta, en orden. Al menos uno. |
+| `determinista` | `true` si dos ejecuciones escriben lo mismo. `false` si hay hilos que compiten, tiempos, números al azar o memoria sin inicializar. |
+
+Cada paso:
+
+| Campo | Qué es |
+|---|---|
+| `id` | Nombre corto y estable: `compilar`, `ejecutar`, `con-detector`. El capítulo lo usa para enseñar su salida. |
+| `titulo` | Lo que hace, para el lector. |
+| `orden` | Se ejecuta con `bash -c` en la carpeta del ejemplo. Los pasos comparten la carpeta: lo que compila uno lo puede ejecutar el siguiente. |
+| `espera` | Qué tiene que ocurrir (ver abajo). |
+| `limites` | Opcional: `{ "segundos": 300, "memoriaMiB": 4096 }`. Por omisión, 120 s y 2.048 MiB. |
+
+## Qué puede esperar un paso
+
+Un programa hecho para fallar dice cómo falla. Si un día deja de fallar así, el libro estaría contando algo falso, y la comprobación lo detecta.
+
+| `clase` | Se cumple si… | Campos |
+|---|---|---|
+| `exito` | termina con código 0 | `salida` opcional |
+| `avisa` | termina con código 0 y el compilador dice algo | `diagnostico` |
+| `no-compila` | termina con un código distinto de 0, sin señal, y dice algo | `diagnostico` |
+| `no-enlaza` | lo mismo, pensado para el enlazador | `diagnostico` |
+| `termina-con` | termina con ese código | `codigo`, `salida` opcional |
+| `muere-por` | lo mata esa señal | `senal`: `SIGSEGV`, `SIGABRT`, `SIGBUS`, `SIGILL`, `SIGFPE` o `SIGTRAP` |
+| `detectado-por` | un detector lo avisa | `herramienta`: `address`, `undefined`, `thread`, `memory`, `leak`, `valgrind` o `miri`; `aviso` |
+
+`salida` es `{ "contiene": "texto" }` o `{ "patron": "^total: \\d+$" }`. El texto tiene que aparecer entero: «intentos 2» no está en «intentos 29» ni en «intentos 2,5». El patrón es una expresión regular de JavaScript en la que `^` y `$` marcan principio y fin de línea.
+
+`diagnostico` se busca en la salida y en los errores, porque cada compilador escribe por donde quiere. `aviso` solo cuenta si está en los errores y si en ellos aparece también la cabecera del informe del detector: `ERROR: AddressSanitizer:`, `WARNING: ThreadSanitizer:`, `: runtime error:`, `==‹pid›==` en Valgrind… Que el programa escriba «heap-use-after-free» por su cuenta no quiere decir que nadie lo haya detectado.
+
+Los mensajes salen en inglés: los pasos se ejecutan con `LANG=C.UTF-8`, que es lo que verá la mayoría de los lectores y lo que encontrarán si lo buscan. GCC escribe algunos nombres entre comillas tipográficas, ‘así’. Elige un trozo del mensaje sin comillas, o cópialo de `resultados.json`.
+
+## Dónde se ejecuta
+
+Cada ejecución empieza en una copia nueva de los archivos declarados, montada en `/tmp/ejemplo`. El programa:
+
+- es el usuario `usuario`, en la máquina `estratos`, con `HOME=/home/usuario`;
+- no ve tu carpeta personal ni el repositorio, y no puede escribir fuera de su carpeta;
+- no tiene red;
+- ve las mismas herramientas del sistema que tú, en el mismo orden. Rust y Node, si los instalaste en tu carpeta personal, se montan aparte;
+- tiene como mucho 120 s de reloj, 2.048 MiB de memoria (contando lo que escriba en `/tmp`), 512 procesos, archivos de 256 MiB y 1 MiB de salida por canal. Lo que se pase se corta y el paso falla, sin guardar nada;
+- si usa la tarjeta gráfica (un `.cu`, o `nvcc`, `compute-sanitizer` o `nvidia-smi` en una orden), espera su turno en `/tmp/estratos-gpu.lock`. La espera no cuenta en el límite.
+
+## Dos ejecuciones, y qué se guarda
+
+`pnpm ejemplos` ejecuta cada ejemplo dos veces, cada una en su copia. Lo que espera cada paso se tiene que cumplir las dos veces; si se cumple solo una, el paso falla con «solo a veces». Si el manifiesto dice `"determinista": true`, las dos ejecuciones tienen que escribir lo mismo y, si no, te dice la primera línea que cambia. Si dice `false`, se guarda la primera.
+
+Antes de compararlas y de guardarlas, se quita lo que solo habla de la máquina:
+
+| Lo que escribe el programa | Lo que se guarda |
+|---|---|
+| `/tmp/ejemplo/copia.c:3:5` | `copia.c:3:5` |
+| tu carpeta personal, o `/home/usuario` | `~` |
+| tu nombre de usuario o el de tu máquina | `‹usuario›`, `‹máquina›` |
+| `==31337==`, `(pid=7)`, `tid=10`, `thread 'main' (2)` | `==‹pid›==`, `(pid=‹pid›)`, `tid=‹tid›`, `thread 'main' (‹tid›)` |
+| `/tmp/cc0Xunv6.o`, `/tmp/banco-4a6e4f.o` | `‹temporal 1›.o`, `‹temporal 2›.o` |
+| `0x7ffe5c4b1a40`, y `0x7ffe5c4b1a48` justo después | `‹A›`, `‹A+0x8›` |
+| colores de la terminal | nada |
+
+Las direcciones de memoria cambian en cada ejecución. Cada una recibe una letra por orden de aparición. Si está cerca de otra que ya tiene letra y la distancia entre las dos es la misma en las dos ejecuciones, se escribe como esa letra más la distancia. Así se conserva lo que sí se repite, como dos bloques seguidos o los bordes de una región, y se pierde solo lo que es azar. Se toma como dirección:
+
+- un número en hexadecimal con `0x` entre 2³² y 2⁴⁷, donde Linux coloca la memoria de un programa;
+- en las líneas de Valgrind y de AddressSanitizer (las que empiezan por `==‹pid›==`), cualquier número con `0x` a partir de `0x10000`;
+- cualquier número, también en decimal o sin `0x`, que cambia de una ejecución a otra y está entre 2³² y 2⁴⁷. Así se reconocen el `id()` de Python o una línea de `/proc/self/maps`.
+
+Un número detrás de `+` o `-`, como `c+0x2c364`, es una distancia y se queda. Si tu programa imprime una constante como `0x10000000000` que no es una dirección, imprímela en decimal.
+
+## Regiones
+
+Para enseñar solo un trozo de un archivo, márcalo con comentarios:
+
+```c
+// region: hijo
+if (fork() == 0) {
+    valor = 2;
+}
+// endregion
+```
+
+`<Codigo ... region="hijo">` enseña esas líneas con su numeración original. Las marcas no se ven nunca, ni en la región ni en el archivo entero. Valen `//`, `#`, `;`, `--`, `/* */` y `<!-- -->`, así que sirve para C, Python, ensamblador, LLVM IR o SQL. Las regiones se pueden anidar, y `// endregion: hijo` también cierra. Una región que no se cierra, que se cierra dos veces, que se repite o que está vacía es un error que dice en qué línea está.
+
+Nombra la región por lo que contiene y no por dónde está: si mañana añades líneas antes, el capítulo sigue enseñando lo mismo.
+
+## La huella
+
+`resultados.json` guarda una huella SHA-256 de lo que decide el resultado: los bytes de cada archivo declarado y, del manifiesto, el identificador, la lista de archivos, si es determinista y la orden, el identificador y los límites de cada paso. Si cambia cualquiera de esas cosas, aunque sea una coma, el resultado deja de valer y la construcción del libro se para con un mensaje como este:
+
+```
+ejemplos/ambito-y-vida/fuga: resultados.json es de una versión anterior del ejemplo (ha cambiado fuga.c): vuelve a generarlo con «pnpm ejemplos ambito-y-vida/fuga»
+```
+
+Los títulos no forman parte de la huella: corregir una frase no obliga a ejecutar nada. Lo que espera cada paso tampoco, pero se vuelve a comprobar contra lo guardado cada vez que se abre: si cambias `espera`, te dirá enseguida si lo guardado lo cumple.
+
+`pnpm evidencia:comprobar` hace esa comprobación con todos los ejemplos sin ejecutar ninguno. La integración continua, que no tiene compiladores, la hace al pasar las pruebas. También avisa de los archivos que están en la carpeta y el manifiesto no nombra, de las órdenes que usan rutas de tu máquina y de cualquier cosa guardada que la delate.
+
+`pnpm ejemplos` sin nada ejecuta solo los ejemplos que no están al día. Con un filtro, los que lo contienen: `pnpm ejemplos ambito-y-vida`. Con `--forzar`, también los que están al día. Si el resultado nuevo solo cambia en la fecha, no se reescribe.
+
+## Paso a paso
+
+Para que el lector vea avanzar el programa línea a línea, con sus pilas, su memoria dinámica y sus punteros, añade al manifiesto del ejemplo la clave `ejecucion`. `pnpm ejecuciones` lo seguirá con un depurador (GDB en C, C++ y Rust; `sys.settrace` en Python; JDI en Java) y guardará `ejecucion.json` junto a `resultados.json`. El formato está fijado; la orden llega en la próxima entrega. Hasta entonces, `pnpm evidencia:comprobar` revisa que la clave esté bien escrita.
+
+```json
+"ejecucion": {
+  "lenguaje": "c",
+  "preparar": "gcc -std=c23 -g -O0 ocultar.c -o ocultar",
+  "programa": "./ocultar",
+  "comentarios": [
+    { "en": "int x = 2;", "texto": "Nace otra `x`. La de fuera sigue en la pila, pero este nombre ya no la alcanza." }
+  ]
+}
+```
+
+| Campo | Qué es |
+|---|---|
+| `lenguaje` | `c`, `cpp`, `rust`, `python` o `java`. |
+| `preparar` | Opcional. La orden que compila con información de depuración: `-g -O0` en GCC y Clang, `-g` en `rustc` y en `javac`. |
+| `programa` | Lo que se observa: `./ocultar` en C, C++ y Rust; `nombres.py` en Python; la clase principal en Java. |
+| `funciones` | Opcional. Solo se para dentro de estas funciones. Por omisión, en todas las de los archivos del ejemplo. |
+| `region` | Opcional. Solo se para en las líneas de esa región. |
+| `instantes` | Opcional. Cuántos instantes se guardan como mucho, entre 1 y 5.000. Por omisión, 500. |
+| `comentarios` | Opcional. Lo que el libro dice mientras el programa está en una línea. |
+
+Un comentario no lleva número de línea, porque cambiaría en cuanto alguien añadiese otra por encima. `en` es un trozo del texto de su línea, copiado tal cual, que no puede estar en ninguna otra línea del ejemplo; si el ejemplo tiene varios archivos, `archivo` dice en cuál buscarla. El comentario aparece en todos los instantes en que el programa está en esa línea.
+
+## Rayos X
+
+Unos rayos X enseñan una construcción a varias profundidades: el código, el árbol del compilador, la representación intermedia, el ensamblador y los bytes. Al señalar un trozo del código se ilumina lo que sale de él en cada capa, porque cada línea de cada capa guarda el tramo de código del que procede según la información de depuración del propio compilador.
+
+Viven en su propia carpeta, `rayosx/rx-<nombre>/`, con un solo archivo de código y su manifiesto:
+
+```json
+{
+  "id": "rx-suma",
+  "titulo": "Una suma, de la fuente a los bytes",
+  "archivo": "suma.c",
+  "capas": [
+    { "id": "arbol", "genera": "arbol-clang" },
+    { "id": "ir-o0", "genera": "llvm-ir", "opciones": "-O0" },
+    { "id": "x86-o2", "genera": "ensamblador", "opciones": "-O2" },
+    { "id": "riscv-o2", "genera": "ensamblador", "compilador": "clang", "arquitectura": "riscv64", "opciones": "-O2" },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "opciones": "-O2" }
+  ],
+  "notas": [
+    { "capa": "x86-o2", "de": "a + b", "contiene": "lea", "texto": "Suma con la instrucción que calcula direcciones, que no toca las banderas." }
+  ]
+}
+```
+
+`pnpm rayosx`, que genera `capas.json`, llega en una entrega posterior. El formato está fijado, y hasta entonces `pnpm evidencia:comprobar` revisa el manifiesto, la carpeta y que cada trozo de código aparezca una sola vez.
+
+| Campo | Qué es |
+|---|---|
+| `id` | `rx-` y un nombre estable, igual que la carpeta. |
+| `titulo` | Lo que enseña. |
+| `archivo` | El código, en la misma carpeta. La extensión dice el lenguaje: `.c`, `.cpp`, `.cc`, `.cxx`, `.cu`, `.rs`, `.java` o `.py`. |
+| `region` | Opcional. Se enseña solo esa región y, de cada capa, lo que procede de ella. |
+| `capas` | Las que escribe una herramienta. Al menos una. |
+| `explicadas` | Opcional. Las que no escribe ninguna herramienta (gramática, semántica, máquina): las explica alguien que ha leído el documento. |
+| `notas` | Opcional. Explicaciones para líneas sueltas de las capas generadas o del código. |
+
+Cada capa generada:
+
+| Campo | Qué es |
+|---|---|
+| `id` | Nombre estable. Con él la eligen el capítulo (`<RayosX id="rx-suma" capas={["x86-o2"]} />`) y las notas. `fuente` está reservado para la capa del propio código. |
+| `genera` | Qué capa (tabla siguiente). |
+| `compilador` | Solo en C y C++: `gcc`, que es el de omisión, o `clang`. El árbol, el LLVM IR y la disposición solo los da Clang. |
+| `arquitectura` | `x86-64`, que es la de omisión, `aarch64` o `riscv64`. Solo cuenta en el LLVM IR, el ensamblador, el código máquina y la disposición. |
+| `opciones` | Lo que se añade a la orden: `-O2`, `-std=c++23 -O2 -march=x86-64-v3`. La información de depuración la pide la herramienta. |
+
+| `genera` | Profundidad | Lenguajes |
+|---|---|---|
+| `arbol-clang` | árbol | C, C++ |
+| `llvm-ir` | intermedia | C, C++, Rust |
+| `mir` | intermedia | Rust |
+| `bytecode-jvm` | intermedia | Java |
+| `bytecode-cpython` | intermedia | Python |
+| `ptx` | intermedia | CUDA |
+| `ensamblador` | ensamblador | C, C++, Rust |
+| `sass` | ensamblador | CUDA |
+| `codigo-maquina` | bytes | C, C++, Rust |
+| `disposicion` | bytes: desplazamiento, tamaño y relleno de cada campo | C, C++ |
+
+Cada capa explicada lleva `id`, `explica` (`gramatica`, `semantica` o `maquina`), `variante` (qué documento y qué parte), `categoria` (`norma`, `implementacion`, `abi`, `observacion` o `ilustracion`), `cita` (`{ "recurso": "<id del catálogo>", "lugar": "§6.5" }`) y `lineas`. Cada línea tiene su `texto` y, si quieres, `en`, el trozo del código del que habla, y `sigueEn`, los elementos por los que seguir leyendo: `termino:entero`, `seccion:…`.
+
+Una nota tampoco guarda números de línea: cambian con cada versión del compilador. Encuentra su línea así: de las que proceden del trozo `de`, la única que contiene `contiene`. En la capa `fuente`, `contiene` es el propio trozo de código. Si un compilador nuevo deja la nota sin línea, o con dos, la nota deja de valer y la comprobación lo dice; entonces lee la capa nueva y decide si la explicación sigue siendo cierta. Los trozos de código (`de`, `en`) se copian tal cual y tienen que aparecer una sola vez en el archivo. Si no, alárgalos.
+
+## Los modelos
+
+| Ejemplo | Lenguaje | Enseña a esperar |
+|---|---|---|
+| `_modelos/suma-en-ensamblador` | C y ensamblador x86-64 | `termina-con` y `no-enlaza` |
+| `_modelos/carrera-entre-hilos` | C++ con hilos | `exito` con `patron`, y `detectado-por` ThreadSanitizer, en un ejemplo que no es determinista |
+| `_modelos/prestamo-que-no-compila` | Rust | `no-compila` y la versión arreglada |
+| `_modelos/referencias-en-java` | Java | `exito` con `contiene` |
+| `_modelos/identidad-en-python` | Python | `avisa`, y `no-compila` con los avisos convertidos en errores |
+| `_modelos/precision-en-typescript` | TypeScript con Node | `exito` con `contiene` |
+| `_modelos/suma-en-la-gpu` | CUDA | `exito` en la tarjeta gráfica |
+| `_modelos/trampa-en-llvm` | LLVM IR | `muere-por` `SIGILL` |
+
+## Cuando protesta
+
+| Mensaje | Qué hacer |
+|---|---|
+| `no hace lo que dice el manifiesto` | El programa no hace lo que creías. Antes de cambiar `espera`, averigua por qué: suele ser lo más interesante del capítulo. |
+| `solo a veces` | El resultado depende del azar. Haz el ejemplo más robusto o cambia lo que esperas por algo que se cumpla siempre. |
+| `dice que el ejemplo es determinista, pero…` | Si el cambio es del programa (hilos, tiempos, `rand`), pon `"determinista": false`. Si es una dirección que no se ha reconocido, imprímela con `%p`. |
+| `se cortó porque tardó más de…` | Sube `limites.segundos` solo si el ejemplo de verdad lo necesita. |
+| `está en la carpeta, pero el manifiesto no lo nombra` | Suele ser un ejecutable que compilaste a mano. Bórralo. |
+| `guardaría una ruta de esta máquina` | El programa escribe una ruta que la limpieza no conoce. Haz que escriba rutas relativas. |

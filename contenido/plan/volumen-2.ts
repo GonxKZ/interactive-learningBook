@@ -1849,6 +1849,325 @@ const ambitoYVida = planificar({
   ],
 });
 
+const delArchivoAlProceso = planificar({
+  id: 'del-archivo-al-proceso',
+  titulo: 'De un archivo a un proceso',
+  pregunta:
+    'Mi ejecutable ocupa 16 KB en el disco. ¿Cómo se convierte en un proceso con su pila, su montón y sus bibliotecas?',
+  promesa:
+    'Sabrás leer un ELF como secciones y como segmentos, seguir lo que hacen `execve` y el enlazador dinámico hasta llegar a `main`, y explicar de dónde sale cada línea del mapa de memoria de un proceso.',
+  bloques: ['D', 'E'],
+  temas: [
+    {
+      id: 'dos-lecturas-de-un-elf',
+      compromiso:
+        'Leer un archivo ELF de las dos maneras que admite (como secciones, que es lo que usa el enlazador, y como segmentos, que es lo que usa el cargador) con la figura 1-1 de la especificación de 1995.',
+    },
+    {
+      id: 'secciones',
+      compromiso:
+        'Explicar qué guarda cada sección habitual (`.text`, `.rodata`, `.data`, `.bss`, `.tdata`, `.tbss`) y por qué `.bss` no ocupa sitio en el archivo.',
+    },
+    {
+      id: 'segmentos-y-permisos',
+      compromiso:
+        'Leer los segmentos `LOAD` de un ejecutable con `readelf` y explicar por qué se agrupan las secciones según sus permisos de lectura, escritura y ejecución.',
+    },
+    {
+      id: 'execve',
+      compromiso:
+        'Seguir lo que hace `execve`: tirar el espacio de direcciones viejo, proyectar los segmentos del archivo y preparar la pila inicial.',
+    },
+    {
+      id: 'la-pila-inicial',
+      compromiso:
+        'Dibujar la pila inicial de un proceso según el ABI de System V (`argc`, `argv`, el entorno y el vector auxiliar) y leer el vector auxiliar de un proceso real.',
+    },
+    {
+      id: 'enlazador-dinamico',
+      compromiso:
+        'Explicar qué pasa cuando un ejecutable pide un intérprete (`PT_INTERP`): el enlazador dinámico carga las bibliotecas compartidas y resuelve sus símbolos antes de saltar al punto de entrada.',
+    },
+    {
+      id: 'got-y-plt',
+      compromiso:
+        'Explicar cómo llega una llamada a una función de una biblioteca compartida a través de la PLT y la GOT, y qué cambia si los símbolos se resuelven al cargar o en la primera llamada.',
+    },
+    {
+      id: 'ejecutable-independiente-de-la-posicion',
+      compromiso:
+        'Explicar qué es un ejecutable independiente de la posición (PIE) y por qué hace falta para colocarlo en una dirección distinta en cada ejecución.',
+    },
+    {
+      id: 'relro-y-pila-no-ejecutable',
+      compromiso:
+        'Encontrar en un ejecutable las marcas `GNU_RELRO` y `GNU_STACK` y explicar qué protege cada una.',
+    },
+    {
+      id: 'aleatorizacion',
+      compromiso:
+        'Explicar la aleatorización de direcciones (ASLR), decir qué partes del mapa mueve y comprobar que dos ejecuciones del mismo programa no comparten direcciones.',
+    },
+    {
+      id: 'una-variable-por-hilo',
+      compromiso:
+        'Explicar cómo tiene cada hilo su propia copia de una variable `_Thread_local`: el segmento TLS, el bloque de cada hilo y el registro `%fs`, en las dos variantes que describe Drepper.',
+    },
+    {
+      id: 'pila-monton-y-monticulo',
+      compromiso:
+        'Distinguir la pila, el montón donde vive la memoria dinámica y el montículo que es una estructura de datos, y explicar por qué una variable local no siempre está en la pila ni una global en un sitio fijo.',
+    },
+    {
+      id: 'leer-el-mapa',
+      compromiso:
+        'Explicar cada columna de `/proc/self/maps` (direcciones, permisos, desplazamiento, dispositivo, inodo y ruta) y decir de qué parte del archivo o de qué llamada sale cada línea.',
+    },
+  ],
+  prerrequisitos: ['procesos', 'archivos-en-memoria', 'ambito-y-vida'],
+  dialogaCon: [
+    'hilos',
+    'archivos-objeto',
+    'enlazador',
+    'abi-y-ffi',
+    'arranque-sin-sistema',
+    'defensas-de-memoria',
+  ],
+  hitos: ['ms-1995-tis-elf-format'],
+  hiperaristas: ['he-compilation-lowering-linking-and-abi'],
+  laboratorios: ['lab04'],
+  laminas: ['lam-de-secciones-a-segmentos'],
+  instrumentos: ['ins-mapa-del-proceso'],
+  rayosx: ['rx-dos-ejecuciones-dos-mapas', 'rx-una-variable-por-hilo'],
+  terminos: [
+    'cargador',
+    'biblioteca-compartida',
+    'almacenamiento-local-de-hilo',
+    'aleatorizacion-de-direcciones',
+  ],
+  fuentes: [
+    '03-especificacion-1995-tis-elf-1.2',
+    '03-especificacion-2025-man-man5_elf',
+    '03-especificacion-2025-man-man2_execve',
+    'system-v-2025-amd64-psabi',
+    '03-especificacion-2013-drepper-tls',
+    '03-especificacion-2011-drepper-dsohowto',
+    '03-libro-2025-xv6-riscv-rev5',
+    '03-guia_curso-2009-duarte-anatomy',
+    '03-especificacion-2025-man-man5_proc_pid_maps',
+  ],
+  lecturas: ['03-ref-2015-bryant-ohallaron-csapp-3e'],
+});
+
+const structsPorDentro = planificar({
+  id: 'structs-por-dentro',
+  titulo: 'Una struct por dentro',
+  pregunta: '¿Por qué sizeof dice 24 si los campos de mi struct suman 10 bytes?',
+  promesa:
+    'Sabrás calcular a mano el tamaño, la alineación y el relleno de cualquier struct en x86-64, ordenar sus campos para que ocupe menos y explicar uniones, campos de bits y miembros de array flexibles.',
+  bloques: ['G', 'D'],
+  temas: [
+    {
+      id: 'lo-que-dice-la-norma',
+      compromiso:
+        'Separar lo que fija la norma de C sobre una `struct` (el orden de los miembros, el relleno que puede haber entre ellos y al final pero nunca al principio, el puntero que apunta a la vez a la `struct` y a su primer miembro) de lo que deja en manos del ABI.',
+    },
+    {
+      id: 'alineacion',
+      compromiso:
+        'Explicar qué es la alineación de un tipo, por qué el hardware la exige o la premia y dónde se consulta la de cada tipo en x86-64.',
+    },
+    {
+      id: 'calcular-una-struct',
+      compromiso:
+        'Calcular a mano el desplazamiento de cada miembro, el tamaño y la alineación de una `struct` con la regla del ABI de System V, y comprobarlo con `offsetof` y `sizeof`.',
+    },
+    {
+      id: 'de-donde-sale-el-relleno',
+      compromiso:
+        'Explicar de dónde sale cada byte de relleno y por qué el tamaño de una `struct` es múltiplo de su alineación, que es lo que hace funcionar los arrays de `struct`.',
+    },
+    {
+      id: 'ordenar-campos',
+      compromiso:
+        'Reordenar los campos de una `struct` para quitarle relleno y comprobar el ahorro, de 24 a 16 bytes en el ejemplo del capítulo.',
+    },
+    {
+      id: 'empaquetar',
+      compromiso:
+        'Explicar qué hace `__attribute__((packed))`, por qué la `struct` del ejemplo baja a 10 bytes y qué cuesta leer miembros desalineados.',
+    },
+    {
+      id: 'pedir-mas-alineacion',
+      compromiso:
+        'Usar `alignas` y el atributo `aligned` para pedir más alineación, por ejemplo para que un objeto empiece al principio de una línea de caché.',
+    },
+    {
+      id: 'campos-de-bits',
+      compromiso:
+        'Explicar los campos de bits, por qué el orden de los bits dentro de la palabra lo fija el ABI y no la norma, y leer los bytes de uno en x86-64.',
+    },
+    {
+      id: 'uniones',
+      compromiso:
+        'Explicar la unión (todos los miembros en el mismo sitio, con el tamaño del mayor) y para qué se usa: guardar un dato que unas veces es una cosa y otras veces otra.',
+    },
+    {
+      id: 'miembro-flexible',
+      compromiso:
+        'Explicar el miembro de array flexible, por qué no cuenta en `sizeof` y cómo se pide memoria para una `struct` que termina en uno.',
+    },
+    {
+      id: 'pensar-en-la-cache',
+      compromiso:
+        'Ordenar los campos pensando en la caché (los que se usan juntos, juntos) y examinar la estructura con `pahole`, como propone Drepper.',
+    },
+    {
+      id: 'no-volcar-structs',
+      compromiso:
+        'Explicar por qué un formato de archivo o de red no debe ser una `struct` escrita tal cual (relleno, orden de los bytes, tamaños que cambian de una plataforma a otra).',
+    },
+    {
+      id: 'la-particula-en-bytes',
+      compromiso:
+        'Diseñar la `struct` de una partícula del simulador del libro y justificar el orden de sus campos por su tamaño y por cómo se recorren.',
+    },
+  ],
+  prerrequisitos: ['objetos-y-valores'],
+  dialogaCon: ['cache', 'clases', 'datos-y-cache', 'serializacion'],
+  hiperaristas: ['he-compilation-lowering-linking-and-abi'],
+  laboratorios: ['lab04'],
+  laminas: ['lam-struct-en-bytes'],
+  instrumentos: ['ins-ordenar-campos', 'ins-campos-de-bits'],
+  rayosx: ['rx-24-16-y-10-bytes'],
+  terminos: ['relleno', 'campo-de-bits', 'union', 'miembro-de-array-flexible'],
+  fuentes: [
+    '04-especificacion-2024-wg14-c23-n3220',
+    'system-v-2025-amd64-psabi',
+    '04-especificacion-2025-gcc-type-attrs',
+    'drepper-2007-memory',
+    '04-libro-2024-modern-c',
+    '04-libro-2026-beej-c',
+  ],
+  hilos: ['particulas'],
+});
+
+const punterosYArrays = planificar({
+  id: 'punteros-y-arrays',
+  titulo: 'Punteros y arrays en C',
+  pregunta: '¿Por qué sizeof de mi array da 40 en main y 8 dentro de la función a la que se lo paso?',
+  promesa:
+    'Sabrás explicar cuándo un array se convierte en un puntero y cuándo no, hacer aritmética de punteros sin salirte de lo permitido, recorrer arrays de varias dimensiones y cadenas, y decir qué promete `restrict`.',
+  bloques: ['G'],
+  temas: [
+    {
+      id: 'de-bcpl-a-c',
+      compromiso:
+        'Contar por qué en B y en BCPL el nombre de un array guardaba un puntero y por qué Ritchie lo quitó cuando quiso meter arrays dentro de estructuras.',
+    },
+    {
+      id: 'conversion-de-array-a-puntero',
+      compromiso:
+        'Aplicar la regla de conversión de array a puntero con sus excepciones (`sizeof`, `typeof`, `&` y el literal de cadena que inicializa un array) y predecir el tipo de cada expresión.',
+    },
+    {
+      id: 'parametros-array',
+      compromiso:
+        'Explicar por qué un parámetro declarado como array es un puntero, qué información se pierde y qué añade escribir `[static 10]` en el parámetro.',
+    },
+    {
+      id: 'aritmetica-de-punteros',
+      compromiso:
+        'Explicar por qué sumar 1 a un puntero avanza un elemento y no un byte, restar dos punteros del mismo array y decir de qué tipo es el resultado.',
+    },
+    {
+      id: 'corchetes',
+      compromiso:
+        'Explicar por qué `a[i]` es por definición `*(a + i)` y por qué, en consecuencia, compila `3[a]`.',
+    },
+    {
+      id: 'uno-mas-alla-del-final',
+      compromiso:
+        'Explicar la regla del uno más allá del final: se puede calcular y comparar la dirección que sigue al último elemento pero no leerla, y salir más lejos ya es comportamiento indefinido aunque no se lea nada.',
+    },
+    {
+      id: 'comparar-punteros',
+      compromiso:
+        'Decir qué comparaciones entre punteros están definidas (la igualdad entre punteros válidos, el orden solo dentro del mismo objeto o array) y por qué comparar con `<` dos objetos sueltos es comportamiento indefinido.',
+    },
+    {
+      id: 'puntero-al-array-entero',
+      compromiso:
+        'Distinguir `&a` de `a` (mismo valor, distinto tipo) y comprobar que `&a + 1` salta el array entero.',
+    },
+    {
+      id: 'varias-dimensiones',
+      compromiso:
+        'Explicar un array de varias dimensiones como un array de arrays, calcular la dirección de `m[i][j]` y por qué `m + 1` salta una fila entera.',
+    },
+    {
+      id: 'array-de-punteros',
+      compromiso:
+        'Distinguir una matriz de verdad de un array de punteros a filas, como `argv`, por cómo están en memoria y por cómo se recorren.',
+    },
+    {
+      id: 'cadenas',
+      compromiso:
+        'Explicar las cadenas de C (arrays de `char` terminados en cero), qué pasa cuando falta el cero y por qué `strlen` recorre la cadena entera cada vez que se llama.',
+    },
+    {
+      id: 'literales-de-cadena',
+      compromiso:
+        'Explicar por qué un literal de cadena no se puede modificar, dónde lo coloca el compilador y qué pasa cuando se intenta.',
+    },
+    {
+      id: 'aliasing-y-restrict',
+      compromiso:
+        'Explicar qué es el aliasing (dos expresiones que llegan al mismo objeto), qué promete `restrict` y cómo cambia el código que genera el compilador cuando se cumple la promesa.',
+    },
+    {
+      id: 'puntero-a-void',
+      compromiso:
+        'Explicar qué es `void *`, por qué no admite aritmética en C estándar y por qué se convierte sin molde a cualquier puntero a objeto.',
+    },
+    {
+      id: 'puntero-nulo',
+      compromiso:
+        'Explicar qué es un puntero nulo, qué añade `nullptr` en C23 y por qué desreferenciarlo es comportamiento indefinido aunque en Linux suela terminar en una violación de segmento.',
+    },
+  ],
+  prerrequisitos: ['objetos-y-valores'],
+  dialogaCon: [
+    'de-cpl-a-c',
+    'comportamiento-indefinido',
+    'declaradores',
+    'tipo-efectivo-y-aliasing',
+    'procedencia-de-punteros',
+    'arrays-vectores-y-listas',
+  ],
+  hiperaristas: ['he-c-and-cpp-evolution-1972-2026'],
+  laminas: ['lam-array-y-puntero-al-primero', 'lam-matriz-de-tres-por-cuatro'],
+  instrumentos: ['ins-aritmetica-de-punteros'],
+  rayosx: ['rx-sizeof-de-un-parametro-array', 'rx-escribir-en-un-literal', 'rx-restrict-en-ensamblador'],
+  terminos: [
+    'conversion-de-array-a-puntero',
+    'aritmetica-de-punteros',
+    'uno-mas-alla-del-final',
+    'cadena',
+    'aliasing',
+    'restrict',
+  ],
+  fuentes: [
+    '05-1993-ritchie-hopl2-development-of-c-language-pdf',
+    '04-especificacion-2024-wg14-c23-n3220',
+    '04-especificacion-2003-wg14-c99-rationale',
+    '04-libro-2024-modern-c',
+    '04-libro-2026-beej-c',
+    '04-libro-2026-beej-clr',
+  ],
+  lecturas: ['04-ref-1988-kernighan-ritchie-c-2e', '04-ref-1994-van-der-linden-deep-c-secrets'],
+});
+
 /** Una escena de un laboratorio y el capítulo que la usa. */
 interface EscenaDeLaboratorio {
   readonly capitulo: IdCapitulo;
@@ -1982,6 +2301,25 @@ export const escenasDelVolumen2: readonly EscenaDeLaboratorio[] = [
     escena: 'punteros-handles-e-indices',
     queEnsena: 'Un array que se mueve y qué sigue valiendo: el puntero, el handle o el índice.',
   },
+  {
+    capitulo: 'del-archivo-al-proceso',
+    laboratorio: 'lab04',
+    escena: 'mapa-del-proceso',
+    queEnsena:
+      'El mapa de memoria de un proceso con su código, sus datos, el TLS, la pila con sus marcos y el montón.',
+  },
+  {
+    capitulo: 'structs-por-dentro',
+    laboratorio: 'lab04',
+    escena: 'relleno-por-alineacion',
+    queEnsena: 'De dónde sale cada byte de relleno de una struct.',
+  },
+  {
+    capitulo: 'structs-por-dentro',
+    laboratorio: 'lab04',
+    escena: 'reordenar-campos',
+    queEnsena: 'Mover los campos de una struct y ver al momento cuánto relleno se ahorra.',
+  },
 ];
 
 /** Disecciones del volumen: cada una desmonta una sola línea de código. */
@@ -2031,6 +2369,9 @@ export const volumen2: PlanDeVolumen = {
     virtualizacionYContenedores,
     objetosYValores,
     ambitoYVida,
+    delArchivoAlProceso,
+    structsPorDentro,
+    punterosYArrays,
   ],
 };
 

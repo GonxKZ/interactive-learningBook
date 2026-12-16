@@ -3030,9 +3030,19 @@ const c27 = planificar({
   pregunta:
     'Cada vez que mi servidor lee de un socket o escribe en un archivo pasa por el núcleo del sistema operativo: ¿cuántas llamadas al sistema y cuántas copias cuesta cada petición, y cómo consigue io_uring hablar con el núcleo casi sin llamarlo?',
   promesa:
-    'Sabrás contar llamadas al sistema, copias y cambios de contexto por petición, distinguir avisos de disponibilidad y de terminación, por nivel y por flanco, y seguir una entrada de io_uring byte a byte desde que la escribe el programa hasta que el núcleo devuelve su resultado.',
+    'Sabrás qué es un socket para el programa y para el núcleo, elegir cómo hablan dos procesos de la misma máquina, contar llamadas al sistema, copias y cambios de contexto por petición, distinguir avisos de disponibilidad y de terminación, por nivel y por flanco, y seguir una entrada de io_uring byte a byte desde que la escribe el programa hasta que el núcleo devuelve su resultado.',
   bloques: ['S'],
   temas: [
+    {
+      id: 'un-socket-por-dentro',
+      compromiso:
+        'Qué es un socket para el programa (un descriptor de archivo, un extremo de comunicación) y qué hacen socket, bind, listen, accept, connect, send, recv y close, incluida la cola de conexiones pendientes que el núcleo del sistema operativo guarda para cada socket que escucha.',
+    },
+    {
+      id: 'hablar-con-otro-proceso',
+      compromiso:
+        'Cómo se comunican dos procesos de la misma máquina con dos casos reales: Chrome, que pasa cada mensaje serializado de una pestaña al proceso principal del navegador por un par de sockets, y las bases de datos con un proceso por conexión, que comparten el buffer pool y la tabla de cerrojos en memoria compartida. Lo que cuesta cada mensaje en copias y llamadas al sistema.',
+    },
     {
       id: 'diez-mil-clientes',
       compromiso:
@@ -3120,6 +3130,8 @@ const c27 = planificar({
   instrumentos: ['ins-anillo-compartido'],
   rayosx: ['rx-entrada-de-envio'],
   terminos: [
+    'socket',
+    'comunicacion-entre-procesos',
     'problema-c10k',
     'aviso-de-disponibilidad',
     'aviso-de-terminacion',
@@ -3127,7 +3139,13 @@ const c27 = planificar({
     'aviso-por-flanco',
     'copia-cero',
   ],
-  fuentes: ['16_gui_1999_kegel_the_c10k_problem', '16_pap_2019_axboe_efficient_io_with_io_uring'],
+  fuentes: [
+    '16_gui_2023_van_steen_tanenbaum_distributed_systems_4ed_slides',
+    '16_lib_2013_posa_high_perf_networking_chrome',
+    '16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system',
+    '16_gui_1999_kegel_the_c10k_problem',
+    '16_pap_2019_axboe_efficient_io_with_io_uring',
+  ],
   hiperaristas: ['he-os-virtual-memory-and-isolation'],
 });
 

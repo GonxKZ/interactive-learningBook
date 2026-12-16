@@ -4,7 +4,8 @@
   "archivos": [
     "banco.c",
     "cajero.c",
-    "copia.c"
+    "copia.c",
+    "cajero-provisional.c"
   ],
   "pasos": [
     {
@@ -55,6 +56,26 @@
       "espera": {
         "clase": "no-enlaza",
         "diagnostico": "saldo"
+      }
+    },
+    {
+      "id": "provisional-error",
+      "titulo": "Sin extern en cajero, con GCC 15 por omisión",
+      "orden": "gcc -std=c23 -Wall -Wextra banco.c cajero-provisional.c -o cajero",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "saldo"
+      }
+    },
+    {
+      "id": "provisional-common",
+      "titulo": "Sin extern en cajero, con la extensión -fcommon",
+      "orden": "gcc -std=c23 -Wall -Wextra -fcommon banco.c cajero-provisional.c -o cajero && ./cajero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "saldo 70, intentos 99"
+        }
       }
     }
   ],

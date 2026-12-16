@@ -1,6 +1,6 @@
 {
   "id": "ambito-y-vida/generador",
-  "titulo": "Tres generadores y tres maneras de recordar",
+  "titulo": "Un generador que olvida y dos que recuerdan",
   "archivos": [
     "olvida.c",
     "recuerda.c",
@@ -31,12 +31,12 @@
     },
     {
       "id": "comparte",
-      "titulo": "Con `static` fuera de las dos funciones",
+      "titulo": "Con `static` fuera de las funciones y una semilla",
       "orden": "gcc -std=c23 -Wall -Wextra comparte.c -o comparte && ./comparte",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "16838 5758 10113 17515"
+          "contiene": "16838 5758 10113 17515 \n16838 5758 10113 17515"
         }
       }
     }

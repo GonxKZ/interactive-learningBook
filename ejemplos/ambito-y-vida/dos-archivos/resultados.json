@@ -1,0 +1,89 @@
+{
+  "id": "ambito-y-vida/dos-archivos",
+  "huella": "90724ea7171eda42eb8397d06e47a0a79af84fa4ba90f8f75f75b0626ed8c450",
+  "huellas": {
+    "manifiesto": "3c556acb6395d7872617d1e8d727d68f4e18ac0d7c035b9eda79901a31b1d023",
+    "archivos": [
+      {
+        "nombre": "banco.c",
+        "huella": "89e8bbb45741b6ae6a99108389a0e3715c07bd5a8b212219916adca278a1940e"
+      },
+      {
+        "nombre": "cajero.c",
+        "huella": "4b119e4408cd56178f0481d87c66babcff7489c86d7ffab58b766f081e9dc59e"
+      },
+      {
+        "nombre": "copia.c",
+        "huella": "c63f8cc53104acde640aaf2b94042306a85a4bd00fca83a08f53232f621bb5c5"
+      },
+      {
+        "nombre": "cajero-provisional.c",
+        "huella": "5f52c7b402fa0050b8286a99368183a29c9549a95c1df6db9c153b3ff0ae63f4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:24:40.858Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra banco.c cajero.c -o cajero && ./cajero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "saldo 70, intentos 99\n",
+      "errores": ""
+    },
+    {
+      "id": "simbolos-banco",
+      "orden": "gcc -std=c23 -Wall -Wextra -c banco.c && nm banco.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 t anotar\n0000000000000004 d intentos\n000000000000001a T retirar\n0000000000000000 D saldo\n",
+      "errores": ""
+    },
+    {
+      "id": "simbolos-cajero",
+      "orden": "gcc -std=c23 -Wall -Wextra -c cajero.c && nm cajero.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 d intentos\n0000000000000000 T main\n                 U printf\n                 U retirar\n                 U saldo\n",
+      "errores": ""
+    },
+    {
+      "id": "simbolos-final",
+      "orden": "gcc -std=c23 -Wall -Wextra banco.c cajero.c -o cajero && nm cajero | grep -E 'saldo|intentos|anotar|retirar'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000001149 t anotar\n0000000000004014 d intentos\n0000000000004018 d intentos\n0000000000001163 T retirar\n0000000000004010 D saldo\n",
+      "errores": ""
+    },
+    {
+      "id": "duplicado",
+      "orden": "gcc -std=c23 -Wall -Wextra banco.c cajero.c copia.c -o cajero",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: ‹temporal 1›.o:(.data+0x0): multiple definition of `saldo'; ‹temporal 2›.o:(.data+0x0): first defined here\ncollect2: error: ld returned 1 exit status\n"
+    },
+    {
+      "id": "provisional-error",
+      "orden": "gcc -std=c23 -Wall -Wextra banco.c cajero-provisional.c -o cajero",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: ‹temporal 1›.o:(.bss+0x0): multiple definition of `saldo'; ‹temporal 2›.o:(.data+0x0): first defined here\ncollect2: error: ld returned 1 exit status\n"
+    },
+    {
+      "id": "provisional-common",
+      "orden": "gcc -std=c23 -Wall -Wextra -fcommon banco.c cajero-provisional.c -o cajero && ./cajero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "saldo 70, intentos 99\n",
+      "errores": ""
+    }
+  ]
+}

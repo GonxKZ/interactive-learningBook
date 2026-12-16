@@ -1,7 +1,7 @@
 #include <stdio.h>
 
 // region: azar
-static int azar(void) {
+int azar(void) {
     static unsigned x = 1;
     x = (x * 1103515245u + 12345u) % 2147483648u;
     return (int)(x / 65536u);

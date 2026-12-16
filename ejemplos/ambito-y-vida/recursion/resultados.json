@@ -1,0 +1,29 @@
+{
+  "id": "ambito-y-vida/recursion",
+  "huella": "73909a241985b7a2a8bbd9e65324200f1199cc428b2362c8ad726bd3affb97d4",
+  "huellas": {
+    "manifiesto": "84e9d85ad5a193f85e643ff869bac2b4d31038af134b7cf715a60ec53a9393bd",
+    "archivos": [
+      {
+        "nombre": "bajar.c",
+        "huella": "254aa3fa23241031e9729b33ba86b22331d67511298a75c1c904cfc3c688c99b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:24:42.262Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 bajar.c -o bajar && ./bajar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nivel 3: marca = 'd', 192 bytes por debajo de la primera\nnivel 2: marca = 'c', 128 bytes por debajo de la primera\nnivel 1: marca = 'b', 64 bytes por debajo de la primera\nnivel 0: marca = 'a', 0 bytes por debajo de la primera\n",
+      "errores": ""
+    }
+  ]
+}

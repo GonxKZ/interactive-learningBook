@@ -6,14 +6,50 @@
   ],
   "pasos": [
     {
+      "id": "gcc-wall",
+      "titulo": "GCC con -Wall",
+      "orden": "gcc -std=c23 -Wall -c propio.c",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "clang-wall",
+      "titulo": "Clang con -Wall",
+      "orden": "clang -std=c23 -Wall -c propio.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wuninitialized]"
+      }
+    },
+    {
       "id": "avisar",
-      "titulo": "Pedir el aviso",
+      "titulo": "GCC con -Winit-self",
       "orden": "gcc -std=c23 -Wall -Winit-self -c propio.c",
       "espera": {
         "clase": "avisa",
         "diagnostico": "[-Wuninitialized]"
       }
+    },
+    {
+      "id": "ejecutar-gcc",
+      "titulo": "Ejecutado con GCC sin optimizar",
+      "orden": "gcc -std=c23 -O0 propio.c -o propio && ./propio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^0$"
+        }
+      }
+    },
+    {
+      "id": "ejecutar-clang-o2",
+      "titulo": "Ejecutado con Clang optimizando",
+      "orden": "clang -std=c23 -O2 propio.c -o propio && ./propio",
+      "espera": {
+        "clase": "exito"
+      }
     }
   ],
-  "determinista": true
+  "determinista": false
 }

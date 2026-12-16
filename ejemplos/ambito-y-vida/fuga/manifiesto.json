@@ -1,13 +1,13 @@
 {
   "id": "ambito-y-vida/fuga",
-  "titulo": "Tres bloques sin nombre que los alcance",
+  "titulo": "Tres trozos de memoria sin nombre que los alcance",
   "archivos": [
     "fuga.c"
   ],
   "pasos": [
     {
       "id": "detectar",
-      "titulo": "Con un detector",
+      "titulo": "Con AddressSanitizer y LeakSanitizer",
       "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address fuga.c -o fuga && ./fuga",
       "espera": {
         "clase": "detectado-por",

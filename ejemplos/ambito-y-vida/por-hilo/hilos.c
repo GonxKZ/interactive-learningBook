@@ -11,9 +11,9 @@ int trabajar(void *quien) {
 
 int main(void) {
     thrd_t a, b;
-    thrd_create(&a, trabajar, "hilo A");
+    if (thrd_create(&a, trabajar, "hilo A") != thrd_success) return 1;
     thrd_join(a, nullptr);
-    thrd_create(&b, trabajar, "hilo B");
+    if (thrd_create(&b, trabajar, "hilo B") != thrd_success) return 1;
     thrd_join(b, nullptr);
     printf("hilo principal: cuenta = %d\n", cuenta);
 }

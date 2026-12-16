@@ -1,6 +1,6 @@
 {
   "id": "ambito-y-vida/tipos-distintos",
-  "titulo": "El enlazador empareja nombres, no tipos",
+  "titulo": "El enlazador solo compara los nombres",
   "archivos": [
     "banco.c",
     "cajero.c"

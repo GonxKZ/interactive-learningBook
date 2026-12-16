@@ -3,14 +3,15 @@
 // region: azar
 static unsigned x = 1;
 
-static int azar(void) {
+int azar(void) {
     x = (x * 1103515245u + 12345u) % 2147483648u;
     return (int)(x / 65536u);
 }
 
-static void sembrar(unsigned semilla) { x = semilla; }
+void sembrar(unsigned semilla) { x = semilla; }
 // endregion
 
+// region: main
 int main(void) {
     for (int i = 0; i < 4; i++) printf("%d ", azar());
     puts("");
@@ -18,3 +19,4 @@ int main(void) {
     for (int i = 0; i < 4; i++) printf("%d ", azar());
     puts("");
 }
+// endregion

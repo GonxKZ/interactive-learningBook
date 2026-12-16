@@ -8,7 +8,7 @@
     {
       "id": "gcc",
       "titulo": "GCC sin optimizar",
-      "orden": "gcc -std=c23 -Wall -O0 colgante.c -o c && ./c",
+      "orden": "gcc -std=c23 -O0 colgante.c -o c && ./c",
       "espera": {
         "clase": "muere-por",
         "senal": "SIGSEGV"
@@ -17,7 +17,7 @@
     {
       "id": "clang",
       "titulo": "Clang sin optimizar",
-      "orden": "clang -std=c23 -w -O0 colgante.c -o c && ./c",
+      "orden": "clang -std=c23 -O0 colgante.c -o c && ./c",
       "espera": {
         "clase": "exito",
         "salida": {
@@ -28,15 +28,26 @@
     {
       "id": "clang-optimizado",
       "titulo": "Clang optimizando",
-      "orden": "clang -std=c23 -w -O2 colgante.c -o c && ./c",
+      "orden": "clang -std=c23 -O2 colgante.c -o c && ./c",
       "espera": {
         "clase": "exito"
       }
     },
     {
+      "id": "ensamblador",
+      "titulo": "Qué deja Clang optimizando en main",
+      "orden": "clang -std=c23 -O2 colgante.c -o c && objdump -d -M intel --no-show-raw-insn --disassemble=main c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "printf"
+        }
+      }
+    },
+    {
       "id": "detectar",
-      "titulo": "Con un detector",
-      "orden": "clang -std=c23 -w -g -fsanitize=address colgante.c -o c && ./c",
+      "titulo": "Con AddressSanitizer",
+      "orden": "clang -std=c23 -g -fsanitize=address colgante.c -o c && ./c",
       "espera": {
         "clase": "detectado-por",
         "herramienta": "address",

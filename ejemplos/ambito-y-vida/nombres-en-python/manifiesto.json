@@ -1,6 +1,6 @@
 {
   "id": "ambito-y-vida/nombres-en-python",
-  "titulo": "Nombres que sobreviven al bucle y objetos que sobreviven al nombre",
+  "titulo": "En Python un bucle no cierra ámbito y del borra el nombre",
   "archivos": [
     "nombres.py"
   ],

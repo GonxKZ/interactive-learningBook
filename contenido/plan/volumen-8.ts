@@ -1639,7 +1639,13 @@ const c16 = planificar({
     },
   ],
   prerrequisitos: ['reduccion'],
-  dialogaCon: ['consultas-de-intervalo', 'ordenar', 'modelo-de-memoria-de-gpu', 'particulas-en-gpu'],
+  dialogaCon: [
+    'consultas-de-intervalo',
+    'ordenar',
+    'patrones-paralelos',
+    'modelo-de-memoria-de-gpu',
+    'particulas-en-gpu',
+  ],
   hitos: ['ms-1990-blelloch-parallel-scan'],
   laminas: ['lam-dos-arboles-de-prefijos', 'lam-mirar-atras'],
   instrumentos: ['ins-histograma-y-contencion'],
@@ -1654,6 +1660,7 @@ const c16 = planificar({
   fuentes: [
     '17-1990-blelloch-prefix-sums',
     '17-2007-harris-sengupta-owens-scan',
+    '15_lib_2007_nvidia_gpugems3_ch39_parallel_prefix_sum_scan_cuda',
     '17-2016-merrill-garland-decoupled-lookback-scan',
     '17-2025-stanford-cs149-dataparallel',
     '17-2026-nvidia-cuda-programming-guide-13-5',
@@ -2179,6 +2186,7 @@ const c21 = planificar({
   prerrequisitos: ['multiplicar-matrices', 'cruzar-el-bus'],
   dialogaCon: [
     'coma-flotante',
+    'grafos',
     'tensor-cores',
     'tensor-cores-y-atencion',
     'scan-e-histograma',
@@ -2191,7 +2199,6 @@ const c21 = planificar({
     'plan-de-fft',
     'manejador-de-biblioteca',
     'generador-basado-en-contador',
-    'formato-csr',
     'funcion-intrinseca-de-cuda',
   ],
   fuentes: [
@@ -2550,7 +2557,7 @@ const c25 = planificar({
     {
       id: 'el-modelo-y-la-version-de-partida',
       compromiso:
-        'Qué modelo de partículas se simula (caja 2D, fuerza de corto alcance en r², gravedad, paredes, Euler semiimplícito en `float`) y por qué la versión de partida es P1, la de la rejilla del volumen 6.',
+        'Qué modelo de partículas se simula (caja 2D, fuerza de corto alcance en r², gravedad, paredes, Euler semiimplícito en `float`, con las constantes y el orden de operaciones fijados en el volumen 6) y por qué la versión de partida es P1, la de la rejilla.',
     },
     {
       id: 'construir-la-rejilla-en-paralelo',
@@ -2585,12 +2592,12 @@ const c25 = planificar({
     {
       id: 'los-mismos-bits',
       compromiso:
-        'Cómo se comprueba que la GPU da exactamente los mismos bits que la CPU tras 100 pasos, con el volcado ordenado por identificador y su resumen, y qué deja de cumplirse si cambia el orden de las sumas.',
+        'Cómo se comprueba que la GPU da exactamente los mismos bits que la CPU tras 100 pasos mediante la huella SHA-256 del volcado canónico ordenado por identificador, y qué deja de cumplirse si cambia el orden de las sumas.',
     },
     {
       id: 'la-fma-que-rompe-la-igualdad',
       compromiso:
-        'Por qué la opción por defecto de nvcc, que fusiona `a*b+c` en FMA, hace que 5058 de 16 384 partículas difieran tras un solo paso, y cómo se evita con `--fmad=false` o con FMA explícita en las dos máquinas.',
+        'Por qué la opción por defecto de nvcc, que fusiona `a*b+c` en FMA, hace que 5058 de 16 384 partículas difieran tras un solo paso, y cómo se evita con `-ffp-contract=off` en la CPU y `--fmad=false` en nvcc, o con FMA explícita en las dos máquinas.',
     },
     {
       id: 'caos-y-tolerancias',

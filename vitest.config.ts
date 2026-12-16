@@ -7,8 +7,8 @@ import { defineConfig } from 'vitest/config';
  */
 export default defineConfig({
   test: {
-    include: ['{src,herramientas,servidor,pruebas}/**/*.{prueba,propiedades}.{ts,tsx}'],
-    exclude: ['**/node_modules/**', '.worktrees/**', '.stryker-tmp/**', 'dist/**', 'pruebas/e2e/**'],
+    include: ['{src,herramientas,integraciones,servidor,pruebas}/**/*.{prueba,propiedades}.{ts,tsx}'],
+    exclude: ['**/node_modules/**', '.worktrees/**', '.stryker-tmp/**', 'dist/**', 'pruebas/construccion/**'],
     environment: 'node',
     setupFiles: ['pruebas/configuracion/propiedades.ts'],
     globals: false,

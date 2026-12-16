@@ -636,6 +636,489 @@ export const volumen5: PlanDeVolumen = {
       ],
       lecturas: ['10-2026-rust-async-book-print'],
     }),
+    planificar({
+      id: 'jvm',
+      titulo: 'La máquina virtual de Java',
+      pregunta:
+        'Me pasan un .class compilado por otra persona. ¿Cómo puede la JVM ejecutarlo en mi máquina sin fiarse del compilador que lo generó?',
+      promesa:
+        'Sabrás leer un archivo class con javap, seguir una clase desde que se carga hasta que se ejecuta, ejecutar bytecode a mano y separar lo que promete la especificación de lo que hace HotSpot en tu máquina.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'contrato-y-representacion',
+          compromiso:
+            'Qué promete la especificación de la JVM y qué decide cada implementación, con ejemplos de los dos lados: el formato de una clase frente al tamaño de un objeto.',
+        },
+        {
+          id: 'archivo-class',
+          compromiso:
+            'Cómo está hecho un archivo class (reserva de constantes, campos, métodos y atributos), leído con javap -v sobre un ejemplo real.',
+        },
+        {
+          id: 'bytecode-de-pila',
+          compromiso:
+            'Cómo se ejecuta el bytecode de una máquina de pila, siguiendo a mano un método de cinco instrucciones con su pila de operandos y sus variables locales.',
+        },
+        {
+          id: 'marcos-de-la-jvm',
+          compromiso:
+            'Qué guarda cada marco de la JVM (variables locales, pila de operandos, enlace a la reserva de constantes) y qué pasa al volver de forma normal o con una excepción.',
+        },
+        {
+          id: 'cargadores-de-clases',
+          compromiso:
+            'Cómo se carga una clase: el cargador de arranque, el de la plataforma y el de la aplicación, la delegación entre ellos y las restricciones de carga.',
+        },
+        {
+          id: 'enlace-e-inicializacion',
+          compromiso:
+            'Qué ocurre al preparar, resolver e inicializar una clase, y en qué momento exacto se ejecuta su bloque static.',
+        },
+        {
+          id: 'verificacion',
+          compromiso:
+            'Cómo comprueba el verificador los tipos con la tabla StackMapTable, y qué error da la JVM al cargar un archivo class modificado a mano.',
+        },
+        {
+          id: 'invocaciones',
+          compromiso:
+            'Para qué sirve cada instrucción de llamada (invokestatic, invokevirtual, invokeinterface, invokespecial, invokedynamic) y qué resuelve cada una.',
+        },
+        {
+          id: 'datos-de-clase-en-hotspot',
+          compromiso:
+            'Dónde guarda HotSpot los datos de cada clase desde que retiró la generación permanente, y qué es el archivo compartido de clases.',
+        },
+        {
+          id: 'arranque-de-la-jvm',
+          compromiso:
+            'Cuántas clases carga un programa que solo imprime una línea, de dónde salen y qué hace la JVM antes de llegar a main.',
+        },
+      ],
+      prerrequisitos: ['maquina-virtual', 'paradigmas'],
+      dialogaCon: ['compilacion-jit', 'objetos-en-java', 'interprete', 'cpython-en-marcha'],
+      hitos: ['ms-1996-java-jvm-hotspot-jit'],
+      instrumentos: ['ins-interprete-jvm'],
+      laminas: ['lam-archivo-class', 'lam-carga-de-una-clase'],
+      rayosx: ['rx-javap-metodo'],
+      terminos: ['archivo-class', 'pila-de-operandos', 'cargador-de-clases', 'verificador-de-bytecode'],
+      fuentes: ['09-2026-jvms27', '09-2026-jls27', '09-2014-jep-122-remove-permgen'],
+      lecturas: [
+        '09-2022-eck-introduction-to-programming-using-java-9th-edition',
+        '09-2020-downey-mayfield-think-java-2nd-edition',
+      ],
+    }),
+    planificar({
+      id: 'objetos-en-java',
+      titulo: 'Qué hay dentro de un objeto de Java',
+      pregunta:
+        'Paso un objeto a un método, el método lo cambia y yo veo el cambio. ¿Eso es pasar por referencia? ¿Y cuántos bytes ocupa de verdad ese objeto en mi JVM?',
+      promesa:
+        'Sabrás demostrar con un programa que Java pasa siempre por valor, predecir cómo coloca HotSpot los campos de un objeto según sus opciones y medir lo que cuesta guardar números en cajas.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'paso-por-valor-de-referencias',
+          compromiso:
+            'Por qué Java pasa siempre por valor, y qué se copia cuando el argumento es un objeto: un programa con intercambia, mueve y reasigna lo deja claro.',
+        },
+        {
+          id: 'referencias-y-punteros',
+          compromiso:
+            'Qué es una referencia de Java en HotSpot (un puntero, casi siempre comprimido a 32 bits) y qué deja sin decir la especificación.',
+        },
+        {
+          id: 'cabecera-de-objeto',
+          compromiso:
+            'Qué hay en la cabecera de un objeto (la palabra de marca y el puntero a su clase) leída en la máquina con un JOL casero hecho con Unsafe.',
+        },
+        {
+          id: 'disposicion-de-campos',
+          compromiso:
+            'En qué orden coloca HotSpot los campos y cómo rellena los huecos, con los desplazamientos reales de una clase Particula.',
+        },
+        {
+          id: 'punteros-comprimidos',
+          compromiso:
+            'Cómo caben referencias de 64 bits en 32, en qué modos, y por qué con -Xmx33g dejan de usarse salvo que se cambie la alineación.',
+        },
+        {
+          id: 'alineacion-de-objetos',
+          compromiso:
+            'Por qué los objetos empiezan en múltiplos de 8 bytes, cuánto relleno cuesta y cómo mueve ese número el límite de los punteros comprimidos.',
+        },
+        {
+          id: 'identidad-y-hash',
+          compromiso:
+            'Qué es la identidad de un objeto, dónde guarda HotSpot su hash de identidad y por qué ese hash no es su dirección.',
+        },
+        {
+          id: 'arrays-en-java',
+          compromiso:
+            'Cómo es un array por dentro (un objeto con longitud), cómo se llaman sus clases y por qué guardar un Integer en un String[] visto como Object[] lanza ArrayStoreException.',
+        },
+        {
+          id: 'boxing',
+          compromiso:
+            'Qué hace Java al meter un int en un Integer, por qué 127 == 127 es verdad y 128 == 128 no, y cuánta memoria gasta una lista de un millón de cajas.',
+        },
+        {
+          id: 'cabeceras-compactas',
+          compromiso:
+            'Qué cambian las cabeceras de 64 bits de JEP 450 y 519 en la disposición de un objeto, medido con JDK 25.',
+        },
+        {
+          id: 'objetos-de-valor',
+          compromiso:
+            'Qué proponen los objetos de valor sin identidad de JEP 401 y qué cambiarían en memoria, con la advertencia de que ninguna JVM de la máquina permite probarlos.',
+        },
+        {
+          id: 'particulas-como-objetos',
+          compromiso:
+            'Cuánta memoria ocupan cien mil partículas como array de objetos y como un array de primitivos por campo, medido.',
+        },
+      ],
+      prerrequisitos: ['jvm', 'referencias', 'structs-por-dentro'],
+      dialogaCon: ['cadenas-en-java', 'genericos-en-java', 'nombres-en-python', 'datos-y-cache'],
+      mitos: [10],
+      instrumentos: ['ins-paso-por-valor-java'],
+      laminas: ['lam-objeto-hotspot'],
+      rayosx: ['rx-cabecera-jol-casero'],
+      terminos: ['cabecera-de-objeto', 'puntero-comprimido', 'identidad-de-objeto', 'boxing'],
+      fuentes: [
+        '09-2026-jls27',
+        '09-2026-jvms27',
+        '09-2019-shipilev-quark-23-compressed-references',
+        '09-2019-shipilev-quark-24-object-alignment',
+        '09-2021-shipilev-quark-26-identity-hash-code',
+        '09-2025-jep-450-compact-object-headers-exp',
+        '09-2025-jep-519-compact-object-headers',
+        '09-2026-jep-401-value-objects-preview',
+      ],
+      lecturas: ['09-ref-2018-effective-java-3rd-edition'],
+      hilos: ['particulas'],
+    }),
+    planificar({
+      id: 'cadenas-en-java',
+      titulo: 'Las cadenas de Java',
+      pregunta:
+        '¿Por qué "😀".length() devuelve 2 en Java, cuántos bytes ocupa de verdad una String y por qué a veces dos cadenas iguales no son ==?',
+      promesa:
+        'Sabrás predecir cuántos bytes ocupa una cadena en Java, en CPython y en Rust, cuándo dos cadenas iguales son el mismo objeto y qué genera javac al concatenar.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'unidades-utf-16',
+          compromiso:
+            'Qué cuenta length() (unidades de código UTF-16), qué es un par subrogado y cómo se recorre una cadena por puntos de código.',
+        },
+        {
+          id: 'cadenas-compactas',
+          compromiso:
+            'Cómo guarda HotSpot una String desde JDK 9 (un byte[] y un campo coder) y por qué la ñ cabe en un byte y el euro no.',
+        },
+        {
+          id: 'por-que-jep-254',
+          compromiso:
+            'El dato que justificó JEP 254: casi todas las cadenas solo tienen caracteres Latin-1, así que media memoria de cada String iba vacía.',
+        },
+        {
+          id: 'internado',
+          compromiso:
+            'Qué cadenas comparten instancia según la JLS (literales y constantes), cuáles no (las calculadas al ejecutar) y qué hace intern().',
+        },
+        {
+          id: 'precio-de-intern',
+          compromiso:
+            'Por qué Shipilev desaconseja intern() para ahorrar memoria: la tabla nativa de la JVM y sus problemas de rendimiento, memoria y pausas, frente a un deduplicador hecho en Java.',
+        },
+        {
+          id: 'concatenar-con-invokedynamic',
+          compromiso:
+            'Qué genera javac al concatenar desde JEP 280 (una llamada invokedynamic a makeConcatWithConstants) y qué ganó con ello la JVM.',
+        },
+        {
+          id: 'concatenar-en-un-bucle',
+          compromiso:
+            'Por qué concatenar con += dentro de un bucle crea una cadena nueva en cada vuelta, y cuánto se nota frente a StringBuilder, medido.',
+        },
+        {
+          id: 'hash-de-una-cadena',
+          compromiso:
+            'Cómo calcula y guarda String su hash, para qué sirve el campo hashIsZero y por qué el hash de una cadena es el mismo en todas las ejecuciones.',
+        },
+        {
+          id: 'cadenas-en-cpython',
+          compromiso:
+            'Cómo guarda CPython una cadena con 1, 2 o 4 bytes por carácter según el mayor (PEP 393), con los tamaños medidos con getsizeof.',
+        },
+        {
+          id: 'cadenas-en-rust',
+          compromiso:
+            'Por qué Rust guarda String en UTF-8 y no deja escribir s[3], y qué da a cambio (bytes, chars, rangos que caen en límites de carácter).',
+        },
+      ],
+      prerrequisitos: ['objetos-en-java', 'bytes-y-texto'],
+      dialogaCon: ['inmutabilidad', 'pyobject', 'algoritmos-de-cadenas'],
+      instrumentos: ['ins-unidades-de-codigo'],
+      laminas: ['lam-string-compacta'],
+      rayosx: ['rx-concatenacion-indy'],
+      terminos: ['cadena-compacta', 'internado-de-cadenas', 'par-subrogado'],
+      fuentes: [
+        '09-2017-jep-254-compact-strings',
+        '09-2017-jep-280-indify-string-concat',
+        '09-2019-shipilev-quark-10-string-intern',
+        '09-2026-jls27',
+      ],
+      lecturas: ['09-2010-pep-0393-flexible-string-repr'],
+    }),
+    planificar({
+      id: 'genericos-en-java',
+      titulo: 'Genéricos que se borran al compilar',
+      pregunta:
+        'Si ArrayList<String> y ArrayList<Integer> son la misma clase cuando el programa se ejecuta, ¿qué comprueba Java, cuándo, y qué se escapa?',
+      promesa:
+        'Sabrás escribir lo que javac genera de verdad a partir de una clase genérica, con sus conversiones y sus métodos puente, y explicar por qué Java no deja crear arrays de T ni preguntar si algo es una List<String>.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'por-que-borrar',
+          compromiso:
+            'Por qué GJ en 1998 eligió borrar los tipos: añadir genéricos sin cambiar la JVM ni romper las bibliotecas que ya existían.',
+        },
+        {
+          id: 'traduccion-de-gj',
+          compromiso:
+            'Qué hace la traducción: cambia cada variable de tipo por su cota, mete conversiones donde hacen falta y añade métodos puente, aplicado a mano a una clase Caja<T>.',
+        },
+        {
+          id: 'conversiones-insertadas',
+          compromiso:
+            'Dónde pone javac los checkcast que el programador no escribió, vistos con javap en el sitio de cada llamada.',
+        },
+        {
+          id: 'metodos-puente',
+          compromiso:
+            'Por qué hace falta un método puente para que la sobrescritura funcione después del borrado, con el compareTo(Object) que aparece en javap.',
+        },
+        {
+          id: 'tipos-crudos-y-contaminacion',
+          compromiso:
+            'Cómo un tipo crudo deja entrar un Integer en una lista de cadenas y por qué la ClassCastException salta lejos de donde se coló, lo que la JLS llama contaminación del heap.',
+        },
+        {
+          id: 'lo-que-no-se-puede-hacer',
+          compromiso:
+            'Qué prohíbe el borrado y por qué: preguntar instanceof List<String>, crear new T[], sobrecargar por el tipo de los argumentos genéricos.',
+        },
+        {
+          id: 'genericos-y-cajas',
+          compromiso:
+            'Por qué una List<Integer> guarda cajas y no números, y cuánta memoria y cuántas indirecciones cuesta frente a un int[].',
+        },
+        {
+          id: 'comodines-y-varianza',
+          compromiso:
+            'Cómo dan los comodines ? extends y ? super la varianza que las clases genéricas no tienen, y cuándo usar cada uno.',
+        },
+        {
+          id: 'arrays-frente-a-genericos',
+          compromiso:
+            'Por qué los arrays de Java son covariantes y se comprueban al ejecutar mientras los genéricos son invariantes y se comprueban al compilar.',
+        },
+        {
+          id: 'atributo-signature',
+          compromiso:
+            'Qué información genérica sobrevive en el archivo class (el atributo Signature) y quién la usa: el compilador al compilar contra la clase y la reflexión.',
+        },
+        {
+          id: 'java-en-el-comparador',
+          compromiso:
+            'La escena de Java del laboratorio 6: la misma Caja<T> en el fuente, borrada y en bytecode, comparada con una plantilla de C++ y un genérico de Rust.',
+        },
+      ],
+      prerrequisitos: ['objetos-en-java', 'genericos-comparados'],
+      dialogaCon: ['rasgos-en-rust', 'teoria-de-tipos', 'plantillas-de-clase', 'dos-streams'],
+      hitos: ['ms-1998-gj-java-generics-erasure'],
+      hiperaristas: ['he-type-systems-generics-and-polymorphism'],
+      seccionesOrigen: [41],
+      laboratorios: ['lab06'],
+      laminas: ['lam-borrado'],
+      rayosx: ['rx-metodo-puente'],
+      terminos: ['borrado-de-genericos', 'metodo-puente', 'tipo-crudo', 'comodin', 'contaminacion-del-heap'],
+      fuentes: ['08-paper-1998-bracha-odersky-wadler-gj', '09-2026-jls27', '09-2026-jvms27'],
+      lecturas: ['09-ref-2018-effective-java-3rd-edition'],
+    }),
+    planificar({
+      id: 'dos-streams',
+      titulo: 'Dos cosas que Java llama stream',
+      pregunta:
+        '¿Qué tienen que ver un InputStream que lee un archivo y un list.stream().filter(...)? ¿Y por qué mi forEach paralelo pierde elementos?',
+      promesa:
+        'Sabrás distinguir los flujos de entrada y salida de las tuberías de java.util.stream, predecir el orden en que una tubería procesa los elementos y escribir operaciones paralelas que den siempre el mismo resultado.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'flujos-de-bytes-y-caracteres',
+          compromiso:
+            'Qué son InputStream, OutputStream, Reader y Writer, y en qué capa se convierten los bytes en caracteres con una codificación.',
+        },
+        {
+          id: 'decoradores-de-e-s',
+          compromiso:
+            'Cómo se componen los flujos de E/S envolviendo uno en otro (búfer, decodificación, datos), y qué objeto tiene el descriptor del sistema que alguien debe cerrar.',
+        },
+        {
+          id: 'tuberia-sin-almacen',
+          compromiso:
+            'Por qué un stream de java.util.stream no guarda elementos: lleva los de una fuente a través de operaciones, y solo se puede recorrer una vez.',
+        },
+        {
+          id: 'intermedias-y-terminales',
+          compromiso:
+            'Qué operaciones son intermedias y perezosas, cuáles son terminales y ponen la tubería en marcha, y la traza real de un filter, map y findFirst.',
+        },
+        {
+          id: 'cortocircuito',
+          compromiso:
+            'Cuándo una tubería deja de leer la fuente (findFirst, anyMatch, limit) y qué pasa con fuentes infinitas.',
+        },
+        {
+          id: 'spliterator',
+          compromiso:
+            'Cómo recorre y divide la fuente un Spliterator, y qué características (tamaño conocido, orden) usa la biblioteca para decidir.',
+        },
+        {
+          id: 'streams-paralelos',
+          compromiso:
+            'Cómo reparte una tubería paralela el trabajo entre hilos del ForkJoinPool común y qué condiciones pone el Javadoc: no interferir, no guardar estado, no depender de efectos.',
+        },
+        {
+          id: 'efectos-en-paralelo',
+          compromiso:
+            'Por qué un forEach paralelo que añade a una ArrayList pierde elementos de forma distinta en cada ejecución, y cómo lo arregla collect.',
+        },
+        {
+          id: 'reduccion-y-asociatividad',
+          compromiso:
+            'Por qué reduce necesita una operación asociativa y por qué sumar double en paralelo da otro resultado que en secuencia, con las cifras medidas.',
+        },
+        {
+          id: 'energia-de-las-particulas',
+          compromiso:
+            'La energía total de las partículas calculada con un stream secuencial y uno paralelo, con lo que cuesta cada uno medido.',
+        },
+      ],
+      prerrequisitos: ['evaluacion-perezosa', 'genericos-en-java'],
+      dialogaCon: [
+        'error-numerico',
+        'concurrencia-y-paralelismo',
+        'limites-del-recolector',
+        'robo-de-trabajo',
+      ],
+      instrumentos: ['ins-tuberia-perezosa'],
+      laminas: ['lam-decoradores-de-e-s', 'lam-tuberia-de-stream'],
+      terminos: ['flujo-de-entrada-salida', 'tuberia-de-stream', 'operacion-terminal'],
+      fuentes: [
+        '09-2026-java-util-stream-package-javadoc',
+        '09-2022-eck-introduction-to-programming-using-java-9th-edition',
+      ],
+      lecturas: ['09-2020-downey-mayfield-think-java-2nd-edition'],
+      hilos: ['particulas'],
+    }),
+    planificar({
+      id: 'compilacion-jit',
+      titulo: 'Compilar mientras el programa se ejecuta',
+      pregunta:
+        '¿Por qué mi programa Java va más rápido al cabo de unos segundos, y qué pasa con el código ya compilado cuando aparece una clase que el compilador no había visto?',
+      promesa:
+        'Sabrás leer la salida de PrintCompilation y TraceDeoptimization, explicar por qué HotSpot apuesta con lo que ha visto y cómo se echa atrás, y comprobar si un objeto temporal llega a crearse de verdad.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'interpretar-y-contar',
+          compromiso:
+            'Qué cuenta el intérprete de HotSpot mientras ejecuta (llamadas, vueltas de bucle, tipos vistos en cada llamada) y para qué lo usa después el compilador.',
+        },
+        {
+          id: 'niveles-de-compilacion',
+          compromiso:
+            'Los niveles de HotSpot (intérprete, C1 con y sin contadores, C2) y cuándo pasa un método de uno a otro, leídos en la salida real de PrintCompilation.',
+        },
+        {
+          id: 'insercion-en-linea',
+          compromiso:
+            'Por qué insertar en línea es la optimización de la que dependen casi todas las demás, y qué decide C2 según PrintInlining.',
+        },
+        {
+          id: 'llamadas-monomorficas',
+          compromiso:
+            'Cómo convierte HotSpot una llamada virtual que siempre ve la misma clase en código directo con una comprobación, y qué pasa con dos clases o con muchas.',
+        },
+        {
+          id: 'trampas-y-desoptimizacion',
+          compromiso:
+            'Qué ocurre cuando falla una apuesta: trampa poco común, código «not entrant» y vuelta al intérprete con el marco reconstruido, con la traza de TraceDeoptimization.',
+        },
+        {
+          id: 'reemplazo-en-pila',
+          compromiso:
+            'Cómo cambia HotSpot a código compilado en medio de un bucle que no termina (OSR), marcado con % en PrintCompilation.',
+        },
+        {
+          id: 'analisis-de-escape',
+          compromiso:
+            'Qué es el análisis de escape y cómo el reemplazo escalar desarma un objeto en variables, con los bytes asignados medidos con y sin él.',
+        },
+        {
+          id: 'grafo-de-nodos-de-c2',
+          compromiso:
+            'Qué forma tiene un método dentro de C2: un grafo SSA donde control, datos y memoria son aristas, según Click y Paleczny.',
+        },
+        {
+          id: 'c1-por-dentro',
+          compromiso:
+            'Cómo compila C1 en dos representaciones (HIR y LIR) para compilar rápido, según Kotzmann y otros.',
+        },
+        {
+          id: 'trazas-de-pypy',
+          compromiso:
+            'La idea de PyPy: escribir solo el intérprete y obtener el compilador trazando su bucle, con las cifras reales de su tabla de 2009.',
+        },
+        {
+          id: 'calentamiento',
+          compromiso:
+            'Por qué medir un programa con JIT exige calentarlo antes, y cómo se reconoce en una medición que no se calentó.',
+        },
+        {
+          id: 'particulas-calientes',
+          compromiso:
+            'El bucle de actualización de las partículas compilado por C2, con el objeto Vec2 temporal que desaparece o no según el análisis de escape.',
+        },
+      ],
+      prerrequisitos: ['jvm', 'optimizacion'],
+      dialogaCon: ['cpython-en-marcha', 'clausuras', 'herencia-y-despacho', 'lo-que-hace-el-compilador'],
+      hitos: ['ms-2001-hotspot-c2-server-compiler', 'ms-2009-pypy-metatracing-jit'],
+      instrumentos: ['ins-escalones-de-compilacion'],
+      laminas: ['lam-grafo-de-nodos-c2'],
+      rayosx: ['rx-inlining-c2'],
+      terminos: [
+        'compilacion-escalonada',
+        'reemplazo-en-pila',
+        'analisis-de-escape',
+        'reemplazo-escalar',
+        'jit-de-trazas',
+      ],
+      fuentes: [
+        '05-2001-paleczny-vick-click-hotspot-server-compiler',
+        '09-2008-kotzmann-et-al-hotspot-client-compiler-taco08',
+        '09-2009-bolz-et-al-tracing-meta-level-pypy-jit',
+        '09-2019-shipilev-quark-18-scalar-replacement',
+      ],
+      lecturas: ['09-2021-pep-0659-specializing-adaptive-interpreter'],
+      hilos: ['particulas'],
+    }),
   ],
 };
 

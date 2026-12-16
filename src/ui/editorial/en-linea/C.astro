@@ -1,10 +1,21 @@
 ---
+/**
+ * Enlaza con otro capítulo, o con uno de sus apartados, y muestra su número. El número se calcula: si el
+ * libro se reordena, cambia solo. Un capítulo que aún no está escrito se nombra sin enlace.
+ */
 import { direccionDe } from '#aplicacion/direcciones.ts';
+import type { Elemento } from '#dominio/conexiones/conexiones.ts';
+import { alcanceDe } from '../alcance.ts';
+import { enlazarCapitulo } from '../comprobaciones.ts';
 
 interface Props {
   id: string;
+  /** Apartado dentro del capítulo, sin almohadilla. */
   a?: string;
 }
 const { id, a } = Astro.props;
+const alcance = alcanceDe(Astro.locals);
+const enlace = alcance === null ? null : enlazarCapitulo(alcance, id, a);
+const destino: Elemento = enlace?.destino ?? (a === undefined ? `capitulo:${id}` : `seccion:${id}#${a}`);
 ---
-<a href={direccionDe(a === undefined ? `capitulo:${id}` : `seccion:${id}#${a}`)}><slot>{id}</slot></a>
+{enlace === null ? <span class="ed-c ed-c-pendiente" data-elemento={destino}><slot>{id}</slot></span> : enlace.escrito ? <a class="ed-c" href={direccionDe(destino, import.meta.env.BASE_URL)} data-elemento={destino} data-senalable><slot>{enlace.titulo}</slot><span class="ed-c-numero"><span class="ed-oculto">, capítulo </span>{enlace.etiqueta}</span></a> : <span class="ed-c ed-c-pendiente" data-elemento={destino} data-senalable><slot>{enlace.titulo}</slot><span class="ed-c-numero"><span class="ed-oculto">, capítulo </span>{enlace.etiqueta}<span class="ed-oculto">, aún sin escribir</span></span></span>}

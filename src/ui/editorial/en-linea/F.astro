@@ -1,8 +1,23 @@
 ---
+/**
+ * Cita una obra del catálogo por el lugar exacto. Se ve como una llamada numerada que abre el cajón de
+ * fuentes. Cada obra recibe un número la primera vez que se cita en la página y lo conserva.
+ */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import type { Elemento } from '#dominio/conexiones/conexiones.ts';
+import { alcanceDe, numeroSinLibro } from '../alcance.ts';
+import { citarObra } from '../comprobaciones.ts';
+
 interface Props {
   id: string;
+  /** El lugar exacto: «§6.2.4», «pág. 37», «cap. 3». */
   en: string;
 }
 const { id, en } = Astro.props;
+const alcance = alcanceDe(Astro.locals);
+const obra = alcance === null ? null : citarObra(alcance, id, en);
+const numero = alcance === null ? numeroSinLibro(Astro.locals, id) : alcance.numerar(id);
+const elemento: Elemento = `recurso:${id}`;
+const lugar = en.trim();
 ---
-<cite>[{id}, {en}]</cite>
+<a class="ed-f" href={direccionDe(elemento, import.meta.env.BASE_URL)} data-abre={elemento} data-elemento={elemento} data-lugar={lugar} data-senalable><sup aria-hidden="true">{numero}</sup><span class="ed-oculto"> (fuente {numero}: {obra?.titulo ?? id}, {lugar})</span><span class="ed-f-impresa" aria-hidden="true">[{numero}, {lugar}]</span></a>

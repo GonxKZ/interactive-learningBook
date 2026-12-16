@@ -283,3 +283,312 @@ describe('lo que devuelve', () => {
     });
   });
 });
+
+describe('reglas de desempate y casos límite', () => {
+  it('un capítulo que explica un término no mezcla palabras de su título para adelantarlo', () => {
+    const local = prepararMotor([
+      nombrado('termino:complemento-a-dos', 'complemento a dos', { alias: ["two's complement"] }),
+      nombrado('capitulo:enteros', 'Cómo se guarda un entero', {
+        explica: ['termino:complemento-a-dos'],
+      }),
+    ]);
+    const encontrados = local.buscar({ texto: "two's com", clases: [], maximo: 5 }).map((h) => h.elemento);
+    expect(encontrados).toEqual(['termino:complemento-a-dos', 'capitulo:enteros']);
+  });
+
+  it('un dato exacto no cuenta como llamarse así ni supera a un título igual', () => {
+    const local = prepararMotor([
+      nombrado('recurso:obra-autor', 'Otra memoria', { datos: ['Drepper'] }),
+      nombrado('recurso:obra-titulo', 'Drepper'),
+    ]);
+    expect(local.buscar({ texto: 'drepper', clases: [], maximo: 5 }).map((h) => h.elemento)).toEqual([
+      'recurso:obra-titulo',
+      'recurso:obra-autor',
+    ]);
+    expect(local.buscar({ texto: 'dr', clases: [], maximo: 5 }).map((h) => h.elemento)).toEqual([
+      'recurso:obra-titulo',
+    ]);
+  });
+
+  it('encuentra palabras partidas en dos («lockfree» por «lock-free»)', () => {
+    const local = prepararMotor([
+      nombrado('termino:sin-cerrojos', 'sin cerrojos', { alias: ['lock-free'] }),
+      nombrado('termino:otra-cosa', 'libre de fallos'),
+    ]);
+    const [hallazgo] = local.buscar({ texto: 'lockfree', clases: [], maximo: 5 });
+    expect(hallazgo?.elemento).toBe('termino:sin-cerrojos');
+    expect(hallazgo?.extracto).toEqual([
+      { texto: 'lock', coincide: true },
+      { texto: '-', coincide: false },
+      { texto: 'free', coincide: true },
+    ]);
+  });
+
+  it('distingue entre dos erratas en palabras largas, una en medias y palabra cerrada con espacio', () => {
+    const local = prepararMotor([
+      nombrado('termino:virtualizacion', 'virtualización'),
+      nombrado('termino:puntero', 'puntero'),
+    ]);
+    // Dos erratas permitidas desde 8 letras, no en palabras de 7 letras.
+    expect(local.buscar({ texto: 'virtualzacionx', clases: [], maximo: 5 })[0]?.elemento).toBe(
+      'termino:virtualizacion',
+    );
+    expect(local.buscar({ texto: 'puntero', clases: [], maximo: 5 })[0]?.elemento).toBe('termino:puntero');
+    expect(local.buscar({ texto: 'pxntxro', clases: [], maximo: 5 })).toEqual([]);
+    // Errata mientras se escribe desde 4 letras, no al cerrarla con espacio ni con 3 letras.
+    expect(local.buscar({ texto: 'virtaul', clases: [], maximo: 5 })[0]?.elemento).toBe(
+      'termino:virtualizacion',
+    );
+    expect(local.buscar({ texto: 'virtaul ', clases: [], maximo: 5 })).toEqual([]);
+    expect(local.buscar({ texto: 'vri', clases: [], maximo: 5 })).toEqual([]);
+    // Palabra abierta sin espacio busca prefijos; cerrada con espacio, no.
+    expect(local.buscar({ texto: 'virt', clases: [], maximo: 5 })[0]?.elemento).toBe(
+      'termino:virtualizacion',
+    );
+    expect(local.buscar({ texto: 'virt ', clases: [], maximo: 5 })).toEqual([]);
+  });
+
+  it('prefiere el mismo orden, mayor cobertura, nombre más corto y orden alfabético al empatar', () => {
+    const porOrden = prepararMotor([
+      nombrado('capitulo:al-reves', 'Alfa memoria caché beta'),
+      nombrado('capitulo:en-orden', 'Alfa caché memoria beta'),
+    ]);
+    expect(porOrden.buscar({ texto: 'caché memoria', clases: [], maximo: 5 }).map((h) => h.elemento)).toEqual(
+      ['capitulo:en-orden', 'capitulo:al-reves'],
+    );
+
+    const porCobertura = prepararMotor([
+      nombrado('capitulo:largo', 'Memoria rápida en disco duro'),
+      nombrado('capitulo:corto', 'Memoria rápida'),
+    ]);
+    expect(porCobertura.buscar({ texto: 'memoria', clases: [], maximo: 5 }).map((h) => h.elemento)).toEqual([
+      'capitulo:corto',
+      'capitulo:largo',
+    ]);
+
+    const porEmpate = prepararMotor([nombrado('capitulo:zeta', 'Caché'), nombrado('capitulo:alfa', 'Caché')]);
+    expect(porEmpate.buscar({ texto: 'caché', clases: [], maximo: 5 }).map((h) => h.elemento)).toEqual([
+      'capitulo:alfa',
+      'capitulo:zeta',
+    ]);
+  });
+
+  it('sin coincidencias completas devuelve las parciales, y con una completa oculta las parciales', () => {
+    const local = prepararMotor([
+      nombrado('capitulo:solo-a', 'Semáforo binario'),
+      nombrado('capitulo:solo-b', 'Barrera de memoria'),
+    ]);
+    expect(local.buscar({ texto: 'semáforo barrera', clases: [], maximo: 5 })).toHaveLength(2);
+
+    const conCompleto = prepararMotor([
+      nombrado('capitulo:solo-a', 'Semáforo binario'),
+      nombrado('capitulo:solo-b', 'Barrera de memoria'),
+      nombrado('recurso:ambos', 'Semáforo', { datos: ['Barrera'] }),
+    ]);
+    expect(
+      conCompleto.buscar({ texto: 'semáforo barrera', clases: [], maximo: 5 }).map((h) => h.elemento),
+    ).toEqual(['recurso:ambos']);
+  });
+
+  it('un título hecho solo de palabras vacías se encuentra y un máximo negativo no devuelve nada', () => {
+    const local = prepararMotor([nombrado('capitulo:vacias', 'De la')]);
+    expect(local.buscar({ texto: 'de la', clases: [], maximo: 5 }).map((h) => h.elemento)).toEqual([
+      'capitulo:vacias',
+    ]);
+    expect(local.buscar({ texto: 'de la', clases: [], maximo: -1 })).toEqual([]);
+  });
+
+  it('elige el mejor campo del mismo elemento cuando varios coinciden', () => {
+    const local = prepararMotor([
+      nombrado('termino:registro', 'registro de procesador grande', {
+        alias: ['registro', 'otro registro más largo'],
+      }),
+    ]);
+    const [hallazgo] = local.buscar({ texto: 'registro', clases: [], maximo: 1 });
+    expect(hallazgo?.coincidencia).toBe('otro-nombre');
+    expect(hallazgo?.extracto).toEqual([{ texto: 'registro', coincide: true }]);
+  });
+
+  it('en nivel 3 manda la clase antes que el peso del campo, pero en nivel 2 manda la calidad', () => {
+    const local = prepararMotor([
+      nombrado('termino:cola', 'cola circular', { alias: ['ring buffer'] }),
+      nombrado('capitulo:ring', 'Ring buffer'),
+    ]);
+    expect(local.buscar({ texto: 'ring buffer', clases: [], maximo: 5 }).map((h) => h.elemento)).toEqual([
+      'termino:cola',
+      'capitulo:ring',
+    ]);
+    expect(local.buscar({ texto: 'ring buff', clases: [], maximo: 5 }).map((h) => h.elemento)).toEqual([
+      'capitulo:ring',
+      'termino:cola',
+    ]);
+  });
+
+  it('reconoce abreviaturas de varias iniciales, partes desde dos letras y juntas abiertas sin vacías', () => {
+    const local = prepararMotor([
+      nombrado('termino:arbol-rn', 'árbol rojo-negro', { alias: ['red black tree'] }),
+      nombrado('termino:io', 'io fun', { alias: ['fun io', 'x 987'] }),
+      nombrado('termino:dec', 'dec', { alias: ['swisstable'] }),
+    ]);
+    expect(local.buscar({ texto: 'rbtree', clases: [], maximo: 5 })[0]?.elemento).toBe('termino:arbol-rn');
+    expect(local.buscar({ texto: 'rxtree', clases: [], maximo: 5 })).toEqual([]);
+    expect(local.buscar({ texto: 'rtre', clases: [], maximo: 5 })).toEqual([]);
+    expect(local.buscar({ texto: 'iofun', clases: [], maximo: 5 })[0]?.elemento).toBe('termino:io');
+    expect(local.buscar({ texto: 'funio', clases: [], maximo: 5 })[0]?.elemento).toBe('termino:io');
+    expect(local.buscar({ texto: 'x987', clases: [], maximo: 5 })).toEqual([]);
+    expect(local.buscar({ texto: 'de c', clases: [], maximo: 5 })).toEqual([]);
+    expect(local.buscar({ texto: 'swiss tab', clases: [], maximo: 5 })[0]?.elemento).toBe('termino:dec');
+    expect(local.buscar({ texto: 'swiss tab ', clases: [], maximo: 5 })).toEqual([]);
+  });
+
+  it('entre dos alias con igual nivel y valor elige el de mayor cobertura, y resalta la mejor aparición', () => {
+    const local = prepararMotor([
+      nombrado('termino:doble', 'otra cosa', {
+        alias: ['memoria en disco grande', 'memoria rápida'],
+      }),
+      nombrado('termino:repetida', 'memorias y memoria'),
+    ]);
+    expect(
+      local.buscar({ texto: 'memoria', clases: [], maximo: 5 }).find((h) => h.elemento === 'termino:doble')
+        ?.extracto,
+    ).toEqual([
+      { texto: 'memoria', coincide: true },
+      { texto: ' rápida', coincide: false },
+    ]);
+    expect(
+      local
+        .buscar({ texto: 'memoria ', clases: [], maximo: 5 })
+        .find((h) => h.elemento === 'termino:repetida')?.extracto,
+    ).toEqual([
+      { texto: 'memorias y ', coincide: false },
+      { texto: 'memoria', coincide: true },
+    ]);
+  });
+
+  it('exige todas las palabras exactas para nivel 3 y distingue el orden en consultas de tres palabras', () => {
+    const local = prepararMotor([
+      nombrado('capitulo:exacto', 'Memoria vir'),
+      nombrado('termino:prefijo', 'memoria virtual'),
+    ]);
+    expect(local.buscar({ texto: 'memoria vir', clases: [], maximo: 5 }).map((h) => h.elemento)).toEqual([
+      'capitulo:exacto',
+      'termino:prefijo',
+    ]);
+
+    const orden = prepararMotor([
+      nombrado('capitulo:desorden', 'Alfa gamma beta'),
+      nombrado('capitulo:ordenado', 'Alfa beta gamma'),
+    ]);
+    expect(orden.buscar({ texto: 'alfa beta gamma', clases: [], maximo: 5 }).map((h) => h.elemento)).toEqual([
+      'capitulo:ordenado',
+      'capitulo:desorden',
+    ]);
+  });
+
+  it('oculta coincidencias parciales cuando una palabra corta deja entrar candidatos sin ella', () => {
+    const local = prepararMotor([
+      nombrado('capitulo:completo', 'Semáforo binario'),
+      nombrado('capitulo:parcial', 'Semáforo simple'),
+    ]);
+    expect(local.buscar({ texto: 'semáforo b', clases: [], maximo: 5 }).map((h) => h.elemento)).toEqual([
+      'capitulo:completo',
+    ]);
+  });
+
+  it('ordena coincidencias parciales por peso de campo y respeta los límites exactos de erratas y prefijos', () => {
+    const local = prepararMotor([
+      nombrado('recurso:por-dato', 'Otro libro', { datos: ['Semáforo'] }),
+      nombrado('recurso:por-titulo', 'Semáforo antiguo'),
+      nombrado('termino:memorias', 'memorias'),
+      nombrado('termino:virtualizacion', 'virtualización'),
+      nombrado('termino:virtual', 'virtual'),
+      nombrado('capitulo:dura', 'Dura'),
+      nombrado('capitulo:duracion', 'Duración'),
+    ]);
+    expect(
+      local.buscar({ texto: 'semáforo xilófono', clases: [], maximo: 5 }).map((h) => h.elemento),
+    ).toEqual(['recurso:por-titulo', 'recurso:por-dato']);
+    // Exactamente 8 letras con 2 erratas, 4 letras abiertas con 1 errata, y 1 letra omitida.
+    expect(local.buscar({ texto: 'mxmorixs', clases: [], maximo: 5 })[0]?.elemento).toBe('termino:memorias');
+    expect(local.buscar({ texto: 'vrit', clases: [], maximo: 5 })[0]?.elemento).toBe('termino:virtual');
+    expect(local.buscar({ texto: 'virtul', clases: [], maximo: 5 })[0]?.elemento).toBe('termino:virtual');
+    // Prefijo más cercano al largo de la palabra gana al empatar nivel.
+    expect(local.buscar({ texto: 'dur', clases: [], maximo: 5 }).map((h) => h.elemento)).toEqual([
+      'capitulo:dura',
+      'capitulo:duracion',
+    ]);
+  });
+
+  it('distingue partidas contiguas, juntas frente a exactas, tres iniciales y orden de alias', () => {
+    const local = prepararMotor([
+      nombrado('termino:invertido', 'free lock'),
+      nombrado('termino:separado', 'lock extra free'),
+      nombrado('termino:contiguo', 'lock-free'),
+      nombrado('termino:junta', 'SwissTable'),
+      nombrado('termino:exacta', 'swiss table'),
+      nombrado('termino:mi-junta', 'Mi SwissTable'),
+      nombrado('termino:mi-table', 'Mi table'),
+      nombrado('termino:sola', 'table'),
+      nombrado('termino:tres', 'red black threaded tree'),
+      nombrado('termino:cuatro', 'red black threaded simple tree'),
+      nombrado('termino:cde', 'cde'),
+      nombrado('termino:vacias-largo', 'De la cosa'),
+      nombrado('termino:vacias-solo', 'De la'),
+      nombrado('termino:alias-orden', 'otra', { alias: ['pila corta', 'pila en disco grande'] }),
+      nombrado('termino:alias-valor', 'otra más', { alias: ['pilas', 'pila'] }),
+      nombrado('termino:exacta-antes', 'memoria y memorias'),
+      nombrado('capitulo:alfa', 'Mismo'),
+      nombrado('capitulo:zeta', 'Mismo'),
+    ]);
+    expect(local.buscar({ texto: 'lockfree', clases: [], maximo: 5 }).map((h) => h.elemento)).toEqual([
+      'termino:contiguo',
+    ]);
+    expect(local.buscar({ texto: 'swiss table', clases: [], maximo: 5 }).map((h) => h.elemento)).toEqual([
+      'termino:exacta',
+      'termino:junta',
+      'termino:mi-junta',
+    ]);
+    expect(local.buscar({ texto: 'table ', clases: [], maximo: 5 }).map((h) => h.elemento)).toEqual([
+      'termino:sola',
+      'termino:junta',
+      'termino:mi-table',
+      'termino:exacta',
+      'termino:mi-junta',
+    ]);
+    expect(local.buscar({ texto: 'rbttree', clases: [], maximo: 5 }).map((h) => h.elemento)).toEqual([
+      'termino:tres',
+    ]);
+    expect(local.buscar({ texto: 'rbtstree', clases: [], maximo: 5 })).toEqual([]);
+    expect(local.buscar({ texto: 'c de', clases: [], maximo: 5 })).toEqual([]);
+    expect(local.buscar({ texto: 'de la', clases: [], maximo: 5 }).map((h) => h.elemento)).toEqual([
+      'termino:vacias-solo',
+      'termino:vacias-largo',
+    ]);
+    expect(local.buscar({ texto: 'de', clases: [], maximo: 5 })[0]?.elemento).toBe('termino:vacias-solo');
+    expect(
+      local
+        .buscar({ texto: 'pila', clases: [], maximo: 10 })
+        .find((h) => h.elemento === 'termino:alias-orden')?.extracto,
+    ).toEqual([
+      { texto: 'pila', coincide: true },
+      { texto: ' corta', coincide: false },
+    ]);
+    expect(
+      local
+        .buscar({ texto: 'pila ', clases: [], maximo: 10 })
+        .find((h) => h.elemento === 'termino:alias-valor')?.extracto,
+    ).toEqual([{ texto: 'pila', coincide: true }]);
+    expect(
+      local
+        .buscar({ texto: 'memoria ', clases: [], maximo: 10 })
+        .find((h) => h.elemento === 'termino:exacta-antes')?.extracto,
+    ).toEqual([
+      { texto: 'memoria', coincide: true },
+      { texto: ' y memorias', coincide: false },
+    ]);
+    expect(local.buscar({ texto: 'mismo', clases: [], maximo: 5 }).map((h) => h.elemento)).toEqual([
+      'capitulo:alfa',
+      'capitulo:zeta',
+    ]);
+  });
+});

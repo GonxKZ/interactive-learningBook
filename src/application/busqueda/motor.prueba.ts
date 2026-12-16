@@ -62,8 +62,23 @@ describe('cualquier forma de escribirlo', () => {
     expect(primero('vtable')).toBe('termino:tabla-virtual');
   });
 
+  it('«vtable» se lee como «virtual table» entero, no como «table» con una errata', () => {
+    const [hallazgo] = motor.buscar({ texto: 'vtable', clases: [], maximo: 1 });
+    expect(hallazgo?.extracto).toEqual([
+      { texto: 'virtual', coincide: true },
+      { texto: ' ', coincide: false },
+      { texto: 'table', coincide: true },
+    ]);
+  });
+
   it('«sharing falso» encuentra «false sharing»', () => {
     expect(primero('sharing falso')).toBe('termino:comparticion-falsa');
+  });
+
+  it('cada trozo de un nombre escrito junto encuentra el nombre: «swiss» y «table» en «SwissTable»', () => {
+    expect(buscar('swiss')).toContain('lamina:lam-swisstable');
+    expect(buscar('table ')).toContain('lamina:lam-swisstable');
+    expect(primero('swiss table')).toBe('lamina:lam-swisstable');
   });
 
   it('el orden de las palabras no importa', () => {

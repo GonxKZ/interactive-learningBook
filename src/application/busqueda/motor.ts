@@ -413,8 +413,12 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
     const parecidos = buscadas.map(() => 0);
     const posiciones = buscadas.map(() => -1);
     const hastas = buscadas.map(() => -1);
+    // A igual parecido gana lo que cubre más palabras: «vtable» es «virtual table» entero antes que
+    // «table» con una errata.
     const mejorar = (cual: number, parecido: number, desde: number, hasta: number): void => {
-      if (parecido <= (parecidos[cual] ?? 0)) return;
+      const antes = parecidos[cual] ?? 0;
+      const ancho = (hastas[cual] ?? -1) - (posiciones[cual] ?? -1);
+      if (parecido < antes || (parecido === antes && hasta - desde <= ancho)) return;
       parecidos[cual] = parecido;
       posiciones[cual] = desde;
       hastas[cual] = hasta;

@@ -23,6 +23,7 @@ describe('un libro correcto', () => {
       ].join('\n\n'),
       'v2/sin-formulas.mdx': '## Solo texto\n\nNada más.',
       'v2/_notas.mdx': 'Esto no se publica.',
+      'v2/_borrador.md': 'Esto tampoco.',
     });
     expect(registro).not.toMatch(/\[(?:WARN|ERROR)\]/u);
     expect(bien).toBe(true);
@@ -96,6 +97,9 @@ describe('un libro con un error no se publica', () => {
     'suelto.mdx',
     'v1/Con-Mayúsculas.mdx',
     'v1/otra/hondo.mdx',
+    'v1/apunte.md',
+    'v2/grande.MDX',
+    'v3/notas.markdown',
   ])('un capítulo en %s', async (ruta) => {
     const { bien, registro } = await construir('perdido', { 'v1/bueno.mdx': 'Bien.', [ruta]: 'Mal.' });
     expect(bien).toBe(false);

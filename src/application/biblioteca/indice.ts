@@ -45,16 +45,14 @@ export function indexar(catalogo: CatalogoCompacto): Indice {
   const { obras, anios } = catalogo;
   const tamano = obras.ids.length;
   const anioDe = (p: number): number => obras.aniosOriginales[p] ?? anios.desde;
+  const tituloDe = (p: number): string => obras.titulos[p] ?? '';
 
   // El puesto de cada título en orden alfabético; dos títulos iguales comparten puesto.
-  const alfabetico = permutacion(tamano, (a, b) =>
-    colacion.compare(obras.titulos[a] ?? '', obras.titulos[b] ?? ''),
-  );
+  const alfabetico = permutacion(tamano, (a, b) => colacion.compare(tituloDe(a), tituloDe(b)));
   const puesto = new Uint32Array(tamano);
   alfabetico.forEach((p, lugar) => {
     const anterior = alfabetico[lugar - 1];
-    const igual =
-      anterior !== undefined && colacion.compare(obras.titulos[anterior] ?? '', obras.titulos[p] ?? '') === 0;
+    const igual = anterior !== undefined && colacion.compare(tituloDe(anterior), tituloDe(p)) === 0;
     puesto[p] = igual ? (puesto[anterior] ?? 0) : lugar;
   });
   const porTitulo = (a: number, b: number): number => (puesto[a] ?? 0) - (puesto[b] ?? 0);
@@ -101,5 +99,6 @@ export function entreAnios(indice: Indice, anios: Intervalo): Conjunto {
   const primero = Math.max(anios.desde - desde, 0);
   if (primero > ultimo) return vacio(indice.tamano);
   const hasta = indice.hastaElAnio[ultimo] ?? vacio(indice.tamano);
-  return primero === 0 ? hasta.slice() : sin(hasta, indice.hastaElAnio[primero - 1] ?? vacio(indice.tamano));
+  // Antes del primer año del catálogo no hay ninguna obra que quitar.
+  return sin(hasta, indice.hastaElAnio[primero - 1] ?? vacio(indice.tamano));
 }

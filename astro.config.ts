@@ -11,6 +11,8 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   compressHTML: true,
+  // Dos capítulos con el mismo nombre, o dos páginas con la misma dirección, detienen la construcción.
+  prerenderConflictBehavior: 'error',
   integrations: [biblioteca(), contenido(), react(), mdx()],
   markdown: {
     processor: unified({

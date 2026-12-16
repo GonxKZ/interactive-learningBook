@@ -44,7 +44,7 @@ La autoría es única: no se admiten tráileres `Co-Authored-By` ni firmas de he
 | Navegador | `pnpm navegador` | Lo que depende de Chrome, probado en Chrome |
 | Mutación | `pnpm mutacion --desde origin/main` | Las pruebas detectan al menos el 75 % de los errores que se introducen a propósito en cada archivo |
 
-`pnpm verificar` ejecuta todo eso menos la mutación, que tarda más y se pasa aparte. Las pruebas de navegador usan el Chrome instalado en la máquina.
+`pnpm verificar` ejecuta todo eso menos la mutación, que tarda más y se pasa aparte. Mientras trabajas en una rama, `pnpm rapido` comprueba solo los archivos afectados desde la base (admite `--desde <ref>`, `--plan` y `--arreglar`). Las pruebas de navegador usan el Chrome instalado en la máquina.
 
 ### Órdenes que todavía no funcionan
 

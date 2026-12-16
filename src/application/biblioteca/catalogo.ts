@@ -1,0 +1,218 @@
+/**
+ * El catálogo del explorador, reducido a lo que hace falta para filtrar y pintar la lista: cabe en un
+ * JSON pequeño que el navegador pide solo cuando el lector empieza a explorar.
+ *
+ * Cada documento sale una vez. El catálogo archiva 85 documentos en dos carpetas, como dos entradas:
+ * aquí la copia suma al original su carpeta, sus temas y sus rutas, y todo lo que solo admite un valor
+ * (título, año, tipo, nivel, acceso, licencia) lo pone el original.
+ *
+ * Las obras se guardan en orden de lectura: carpeta a carpeta, en el orden en que se apoyan unas en
+ * otras, y dentro de cada carpeta como dice `ordenDeLectura`. Así una obra es un número, su posición.
+ */
+import { ACCESOS, FICHAS_DE_ACCESO } from '#dominio/catalogo/recurso.ts';
+import type { Recurso } from '#dominio/catalogo/recurso.ts';
+import type { IdRecurso } from '#dominio/compartido/identificadores.ts';
+import type { Intervalo } from '#dominio/hipergrafo/hipergrafo.ts';
+import type { Biblioteca } from '../libro/libro.ts';
+import { porFaceta } from './filtro.ts';
+import type { Faceta } from './filtro.ts';
+import { NIVELES_EN_ORDEN, ordenDeLectura } from './lectura.ts';
+import {
+  FAMILIAS_DE_LICENCIA,
+  NOMBRE_DE_NIVEL,
+  NOMBRE_DE_TIPO,
+  nombreDeRuta,
+  TIPOS_EN_ORDEN,
+} from './nombres.ts';
+
+export interface Opcion {
+  /** Cómo se pide en la dirección de la página. */
+  readonly clave: string;
+  /** Cómo se enseña. */
+  readonly etiqueta: string;
+}
+
+export interface CatalogoCompacto {
+  /** Del año más antiguo al más reciente en que se publicó por primera vez alguna obra. */
+  readonly anios: Intervalo;
+  /** Solo las opciones que tienen alguna obra, en el orden en que se enseñan. */
+  readonly opciones: Readonly<Record<Faceta, readonly Opcion[]>>;
+  /**
+   * Las posiciones de las obras de cada opción, en el mismo orden que `opciones`. Crecientes, salvo en
+   * las rutas, que van en el orden en que la ruta propone leerlas.
+   */
+  readonly miembros: Readonly<Record<Faceta, readonly (readonly number[])[]>>;
+  readonly obras: {
+    readonly ids: readonly IdRecurso[];
+    readonly titulos: readonly string[];
+    readonly autores: readonly (readonly string[])[];
+    /** Año de la edición que guarda la biblioteca. */
+    readonly anios: readonly number[];
+    /** Año en que se publicó por primera vez. */
+    readonly aniosOriginales: readonly number[];
+  };
+}
+
+interface Agrupada {
+  readonly opcion: Opcion;
+  readonly posiciones: readonly number[];
+}
+
+const sinVacias = (grupos: readonly Agrupada[]): readonly Agrupada[] =>
+  grupos.filter(({ posiciones }) => posiciones.length > 0);
+
+/** Las posiciones de cada valor, en el orden de `valores`, de las obras para las que `tiene` dice sí. */
+function agrupar<Valor>(
+  valores: readonly Valor[],
+  cuantas: number,
+  tiene: (posicion: number, valor: Valor) => boolean,
+  opcion: (valor: Valor) => Opcion,
+): readonly Agrupada[] {
+  const todas = Array.from({ length: cuantas }, (_, posicion) => posicion);
+  return sinVacias(
+    valores.map((valor) => ({ opcion: opcion(valor), posiciones: todas.filter((p) => tiene(p, valor)) })),
+  );
+}
+
+/** Repite una clave añadiendo «-2», «-3»… si ya está cogida. */
+function reservar(clave: string, usadas: Set<string>): string {
+  let unica = clave;
+  for (let vez = 2; usadas.has(unica); vez += 1) unica = `${clave}-${vez}`;
+  usadas.add(unica);
+  return unica;
+}
+
+const colacion = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
+
+function licencias(familias: readonly string[]): readonly (Opcion & { readonly familia: string })[] {
+  const presentes = new Set(familias);
+  const conocidas = FAMILIAS_DE_LICENCIA.filter(({ familia }) => presentes.has(familia));
+  const usadas = new Set(conocidas.map(({ clave }) => clave));
+  const desconocidas = [...presentes]
+    .filter((familia) => !FAMILIAS_DE_LICENCIA.some((conocida) => conocida.familia === familia))
+    .sort((a, b) => colacion.compare(a, b) || (a < b ? -1 : 1))
+    .map((familia) => {
+      const propia = familia
+        .toLowerCase()
+        .normalize('NFKD')
+        .replace(/\p{M}/gu, '')
+        .replace(/[^a-z0-9]+/gu, '-')
+        .replace(/^-|-$/gu, '');
+      return { familia, etiqueta: familia, clave: reservar(propia === '' ? 'otra' : propia, usadas) };
+    });
+  return [...conocidas, ...desconocidas];
+}
+
+function claveDeRuta(id: string, usadas: Set<string>): string {
+  const numero = /^track-0*(\d+)-/u.exec(id)?.[1];
+  return reservar(numero ?? id.replace(/^track-/u, ''), usadas);
+}
+
+export function compactar(biblioteca: Pick<Biblioteca, 'recursos' | 'hipergrafo'>): CatalogoCompacto {
+  const { recursos, hipergrafo } = biblioteca;
+
+  /**
+   * El documento del que `id` es copia, siguiendo la cadena. Si no es copia de nada que exista, o la
+   * cadena da la vuelta, cada uno es su propio original.
+   */
+  const originalDe = (id: IdRecurso): IdRecurso => {
+    const vistos = new Set<IdRecurso>();
+    let actual = id;
+    while (!vistos.has(actual)) {
+      vistos.add(actual);
+      const siguiente = recursos.get(actual)?.copiaDe ?? null;
+      if (siguiente === null || !recursos.has(siguiente)) return actual;
+      actual = siguiente;
+    }
+    return id;
+  };
+
+  const documentos = [...recursos.values()].filter(({ id }) => originalDe(id) === id);
+  const carpetas = [...new Set(documentos.map(({ carpeta }) => carpeta))].sort();
+  const enOrden: readonly Recurso[] = carpetas.flatMap((carpeta) => {
+    const suyas = documentos.filter((documento) => documento.carpeta === carpeta);
+    const porId = new Map(suyas.map((documento) => [documento.id, documento]));
+    return ordenDeLectura(suyas, originalDe).flatMap((id) => porId.get(id) ?? []);
+  });
+
+  const posicionDe = new Map(enOrden.map((documento, posicion) => [documento.id, posicion]));
+  const posicion = (id: IdRecurso): number | undefined => posicionDe.get(originalDe(id));
+  const cuantas = enOrden.length;
+  const obra = (p: number): Recurso | undefined => enOrden[p];
+
+  const carpetasDe = enOrden.map((documento) => new Set([documento.carpeta]));
+  for (const recurso of recursos.values()) {
+    const p = posicion(recurso.id);
+    if (p !== undefined) carpetasDe[p]?.add(recurso.carpeta);
+  }
+  const titulosDeCarpeta = new Map(hipergrafo.carpetas.map(({ id, titulo }) => [id, titulo]));
+  const todasLasCarpetas = [...new Set([...recursos.values()].map(({ carpeta }) => carpeta))].sort();
+
+  const usadasEnRutas = new Set<string>();
+  const familias = licencias(enOrden.map(({ familiaDeLicencia }) => familiaDeLicencia));
+
+  const grupos: Readonly<Record<Faceta, readonly Agrupada[]>> = {
+    carpeta: agrupar(
+      todasLasCarpetas,
+      cuantas,
+      (p, carpeta) => carpetasDe[p]?.has(carpeta) ?? false,
+      (carpeta) => ({ clave: carpeta.slice(0, 2), etiqueta: titulosDeCarpeta.get(carpeta) ?? carpeta }),
+    ),
+    tipo: agrupar(
+      TIPOS_EN_ORDEN,
+      cuantas,
+      (p, tipo) => obra(p)?.tipo === tipo,
+      (tipo) => ({ clave: tipo, etiqueta: NOMBRE_DE_TIPO[tipo] }),
+    ),
+    nivel: agrupar(
+      NIVELES_EN_ORDEN,
+      cuantas,
+      (p, nivel) => obra(p)?.nivel === nivel,
+      (nivel) => ({ clave: nivel, etiqueta: NOMBRE_DE_NIVEL[nivel] }),
+    ),
+    acceso: agrupar(
+      ACCESOS,
+      cuantas,
+      (p, acceso) => obra(p)?.acceso === acceso,
+      (acceso) => ({ clave: acceso, etiqueta: FICHAS_DE_ACCESO[acceso].etiqueta }),
+    ),
+    licencia: agrupar(
+      familias,
+      cuantas,
+      (p, { familia }) => obra(p)?.familiaDeLicencia === familia,
+      ({ clave, etiqueta }) => ({ clave, etiqueta }),
+    ),
+    tema: sinVacias(
+      hipergrafo.hiperaristas.map((tema) => ({
+        opcion: { clave: tema.id.replace(/^he-/u, ''), etiqueta: tema.titulo },
+        posiciones: [...new Set(tema.recursos.flatMap((id) => posicion(id) ?? []))].sort((a, b) => a - b),
+      })),
+    ),
+    ruta: sinVacias(
+      hipergrafo.rutas.map((ruta) => ({
+        opcion: { clave: ruta.id, etiqueta: nombreDeRuta(ruta.titulo) },
+        posiciones: [...new Set(ruta.recursos.flatMap((id) => posicion(id) ?? []))],
+      })),
+    ).map(({ opcion, posiciones }) => ({
+      opcion: { ...opcion, clave: claveDeRuta(opcion.clave, usadasEnRutas) },
+      posiciones,
+    })),
+  };
+
+  const aniosOriginales = enOrden.map(({ anioOriginal }) => anioOriginal);
+  return {
+    anios:
+      cuantas === 0
+        ? { desde: 0, hasta: 0 }
+        : { desde: Math.min(...aniosOriginales), hasta: Math.max(...aniosOriginales) },
+    opciones: porFaceta((faceta) => grupos[faceta].map(({ opcion }) => opcion)),
+    miembros: porFaceta((faceta) => grupos[faceta].map(({ posiciones }) => posiciones)),
+    obras: {
+      ids: enOrden.map(({ id }) => id),
+      titulos: enOrden.map(({ titulo }) => titulo),
+      autores: enOrden.map(({ autores }) => [...autores]),
+      anios: enOrden.map(({ anio }) => anio),
+      aniosOriginales,
+    },
+  };
+}

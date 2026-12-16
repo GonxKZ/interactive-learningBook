@@ -8,7 +8,7 @@ import type { ClaseDeBloque } from './documento.ts';
 import { flexiones } from './expresiones.ts';
 import { palabras } from './frases.ts';
 import type { Tramo } from './lectura.ts';
-import type { BloqueLeido, Regla } from './regla.ts';
+import type { BloqueLeido, Marca, Regla } from './regla.ts';
 
 /** Bloques con frases completas, donde se puede mirar qué frase sigue a cuál. */
 const CON_FRASES: readonly ClaseDeBloque[] = ['parrafo', 'elemento', 'dato'];
@@ -468,7 +468,10 @@ export const triada = reglaPorBloque(
 
 const PREGUNTA_DE_TITULAR = /^¿(?:y\s+)?(?:el|la|los|las|lo|su|sus|un|una)\s+\p{L}+(?:\s+\p{L}+)?\?$/iu;
 const RESPUESTA =
-  /^[«"(]*(?:porque|sí|no|pues|entonces|la\s+respuesta|respuesta|simple|sencillo|fácil|depende)(?![\p{L}\p{N}])/iu;
+  /^[«"(]*(?:(?:porque|sí|no|pues|entonces|la\s+respuesta|respuesta|simple|sencillo|fácil|depende|nadie|nada|ninguno|ninguna|todo|toda|todos|todas|uno|una|que)(?![\p{L}\p{N}])|\p{L}+\s+(?:contesta|responde)(?![\p{L}\p{N}]))/iu;
+/** Lo que, al empezar un párrafo, contesta la pregunta con la que acaba el anterior. */
+const RESPUESTA_AL_EMPEZAR =
+  /^[«"(]*(?:(?:la\s+respuesta|porque|depende|nadie|nada)(?![\p{L}\p{N}])|(?:sí|no)(?=[.,;:!]))/iu;
 
 /** Cada pregunta del bloque con la frase que la sigue. */
 function preguntasConSiguiente(
@@ -479,13 +482,13 @@ function preguntasConSiguiente(
     .map(([pregunta, siguiente]) => ({ pregunta, siguiente }));
 }
 
-export const preguntaRetoricaBreve = reglaPorBloque(
+export const remateConPregunta = reglaPorBloque(
   {
-    id: 'pregunta-retorica-breve',
+    id: 'remate-con-pregunta',
     gravedad: 'error',
     familia: 'construcciones',
     detecta:
-      'Una pregunta de dos o tres palabras que se contesta en la frase siguiente: «¿El resultado? Un desastre.».',
+      'El remate con pregunta: una pregunta de dos o tres palabras que se contesta en la frase siguiente, como un anuncio: «¿El resultado? Un desastre.».',
     porQue: 'Es un truco de anuncio para crear una intriga que no existe. Repetido, el lector lo ve venir.',
     arreglo: 'Dilo de una vez: «El resultado fue un programa que fallaba en producción».',
   },
@@ -502,18 +505,39 @@ export const preguntaRetoricaBreve = reglaPorBloque(
   CON_FRASES,
 );
 
-export const preguntaYRespuesta = reglaPorBloque(
-  {
-    id: 'pregunta-y-respuesta',
-    gravedad: 'aviso',
-    familia: 'construcciones',
-    detecta:
-      'Una pregunta que el propio texto contesta en la frase siguiente: «¿Para qué complicarlo? Porque…».',
-    porQue:
-      'Una pregunta de verdad ayuda a pensar; la que se contesta sola solo retrasa la respuesta. Si se repite, se nota el molde.',
-    arreglo:
-      'Si la pregunta es la que se haría el lector, déjale pensarla: pon la respuesta más tarde o en una predicción. Si no, afirma directamente.',
-  },
+const descripcionDePreguntaYRespuesta = {
+  id: 'pregunta-y-respuesta',
+  gravedad: 'aviso',
+  familia: 'construcciones',
+  detecta:
+    'Una pregunta que el propio texto contesta enseguida, con una respuesta suelta («¿Cuánto dura? Todo el programa.») o al empezar el párrafo siguiente («La respuesta es…»).',
+  porQue:
+    'Una pregunta de verdad ayuda a pensar; la que se contesta sola solo retrasa la respuesta. Si se repite, se nota el molde.',
+  arreglo:
+    'Si la pregunta es la que se haría el lector, déjale pensarla: pon la respuesta más tarde o en una predicción. Si no, afirma directamente.',
+} as const;
+
+/** El párrafo que acaba en una pregunta y el siguiente, que la contesta nada más empezar. */
+function preguntaEntreParrafos(bloques: readonly BloqueLeido[]): Marca[] {
+  return pares(bloques).flatMap(([anterior, siguiente]): Marca[] => {
+    const pregunta = anterior.frases.at(-1);
+    const respuesta = siguiente.frases[0];
+    const ambosParrafos = anterior.bloque.clase === 'parrafo' && siguiente.bloque.clase === 'parrafo';
+    if (!ambosParrafos || pregunta === undefined || respuesta === undefined) return [];
+    if (!textoDe(anterior, pregunta).endsWith('?')) return [];
+    if (!RESPUESTA_AL_EMPEZAR.test(textoDe(siguiente, respuesta))) return [];
+    return [
+      {
+        bloque: anterior,
+        ...pregunta,
+        mensaje: 'El párrafo acaba en una pregunta que el siguiente contesta nada más empezar.',
+      },
+    ];
+  });
+}
+
+const preguntaYRespuestaEnElBloque = reglaPorBloque(
+  descripcionDePreguntaYRespuesta,
   (bloque) =>
     preguntasConSiguiente(bloque).flatMap(({ pregunta, siguiente }): Hallado[] => {
       const respuesta = RESPUESTA.exec(textoDe(bloque, siguiente));
@@ -523,6 +547,14 @@ export const preguntaYRespuesta = reglaPorBloque(
     }),
   CON_FRASES,
 );
+
+export const preguntaYRespuesta: Regla = {
+  ...descripcionDePreguntaYRespuesta,
+  buscar: (bloques, contexto) => [
+    ...preguntaYRespuestaEnElBloque.buscar(bloques, contexto),
+    ...preguntaEntreParrafos(bloques),
+  ],
+};
 
 const CIERRES_REDONDOS = [
   /^(?:y\s+)?(?:esa|ese|eso|esto|esta|este|ahí|aquí)\s+(?:es|está|son|reside|radica)\s+(?:la\s+clave|la\s+diferencia|el\s+truco|el\s+secreto|lo\s+importante|lo\s+que\s+importa|la\s+cuestión|el\s+problema|el\s+quid|todo)[.!]?$/iu,
@@ -601,7 +633,7 @@ export const CONSTRUCCIONES: readonly Regla[] = [
   relacionVaga,
   definirLaPalabra,
   triada,
-  preguntaRetoricaBreve,
+  remateConPregunta,
   preguntaYRespuesta,
   sentenciaFinal,
   telegramas,

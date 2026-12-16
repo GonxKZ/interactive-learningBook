@@ -13,6 +13,7 @@ export interface BloqueDePrueba {
   readonly grupo?: number;
   /** Comentario de revisión que se aplica a este bloque. */
   readonly comentario?: string;
+  readonly presenta?: boolean;
 }
 
 export const parrafo = (fuente: string, comentario?: string): BloqueDePrueba => ({
@@ -20,6 +21,8 @@ export const parrafo = (fuente: string, comentario?: string): BloqueDePrueba => 
   fuente,
   ...(comentario === undefined ? {} : { comentario }),
 });
+/** Un párrafo que va justo antes de un programa, una cita o una lista. */
+export const presenta = (fuente: string): BloqueDePrueba => ({ clase: 'parrafo', fuente, presenta: true });
 export const titulo = (nivel: number, fuente: string): BloqueDePrueba => ({ clase: 'titulo', fuente, nivel });
 export const tituloSinNivel = (fuente: string): BloqueDePrueba => ({ clase: 'titulo', fuente });
 export const elemento = (fuente: string, grupo = 1): BloqueDePrueba => ({ clase: 'elemento', fuente, grupo });
@@ -69,6 +72,7 @@ export function documento(...bloques: readonly (string | BloqueDePrueba)[]): Doc
       fin: archivo.length,
       ...(bloque.nivel === undefined ? {} : { nivel: bloque.nivel }),
       ...(bloque.grupo === undefined ? {} : { grupo: bloque.grupo }),
+      ...(bloque.presenta === undefined ? {} : { presenta: bloque.presenta }),
     };
     colocados.push(colocado);
     if (bloque.comentario !== undefined) {

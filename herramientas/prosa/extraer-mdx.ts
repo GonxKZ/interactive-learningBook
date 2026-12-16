@@ -89,8 +89,8 @@ const BLOQUES_EN_UNA_LINEA = new Set([
 /** Atributos que se ven en la página, y qué clase de bloque son. */
 const ATRIBUTOS_VISIBLES: ReadonlyMap<string, ClaseDeBloque> = new Map([
   ['titulo', 'titulo'],
-  ['pregunta', 'parrafo'],
-  ['adelanto', 'parrafo'],
+  ['pregunta', 'dato'],
+  ['adelanto', 'dato'],
 ]);
 
 const claseDeComponente = (nombre: string | null): ClaseDeBloque =>
@@ -104,6 +104,18 @@ const COMENTARIO_HTML = /^\s*<!--([^]*)-->\s*$/u;
 interface Lugar {
   readonly clase: ClaseDeBloque;
   readonly grupo?: number;
+  readonly presenta?: boolean;
+}
+
+/** Lo que puede ir entre dos bloques sin que el lector lo vea: los comentarios. */
+const INVISIBLES: ReadonlySet<string> = new Set(['mdxFlowExpression', 'html']);
+/** Lo que, puesto detrás de un párrafo, sigue siendo texto: el párrafo no lo presenta. */
+const MAS_TEXTO: ReadonlySet<string> = new Set(['paragraph', 'heading', 'thematicBreak']);
+
+/** Si lo primero que se ve después del nodo es un programa, una cita, una lista o un componente. */
+function presentaAlgo(hijos: readonly NodoDeBloque[], indice: number): boolean {
+  const siguiente = hijos.slice(indice + 1).find((hijo) => !INVISIBLES.has(hijo.type));
+  return siguiente !== undefined && !MAS_TEXTO.has(siguiente.type);
 }
 
 class Lector {
@@ -137,6 +149,7 @@ class Lector {
       fin: rango.fin,
       ...(extra.nivel === undefined ? {} : { nivel: extra.nivel }),
       ...(extra.grupo === undefined ? {} : { grupo: extra.grupo }),
+      ...(extra.presenta === true ? { presenta: true } : {}),
     });
   }
 
@@ -157,7 +170,7 @@ class Lector {
           });
           break;
         case 'paragraph':
-          this.parrafo(nodo, lugar);
+          this.parrafo(nodo, presentaAlgo(hijos, indice) ? { ...lugar, presenta: true } : lugar);
           break;
         case 'list': {
           const grupo = this.nuevoGrupo();

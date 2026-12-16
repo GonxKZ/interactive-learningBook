@@ -122,7 +122,7 @@ describe('datos escritos en TypeScript', () => {
 });
 
 describe('palabras de la ontología', () => {
-  it('reúne el nombre y las variantes de cada término, en minúsculas', () => {
+  it('reúne el nombre, el nombre en inglés y las variantes de cada término, en minúsculas', () => {
     const fuente = [
       'export const cache = definirTermino({',
       "  id: 'cache',",
@@ -133,6 +133,6 @@ describe('palabras de la ontología', () => {
       '});',
       "const otra = { nombre: 'No es un término' };",
     ].join('\n');
-    expect(terminosDe(fuente, 'cache.ts')).toEqual(['memoria caché', 'caché', 'cachés']);
+    expect(terminosDe(fuente, 'cache.ts')).toEqual(['memoria caché', 'cache', 'caché', 'cachés']);
   });
 });

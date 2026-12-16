@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { dato, titulo } from './_pruebas/documentos.ts';
+import { dato, documento, titulo } from './_pruebas/documentos.ts';
 import { hallazgosDe } from './_pruebas/revision.ts';
+import { revisar } from './revisar.ts';
 import { palabrasDeMaquina, vocabularioDeMaquina } from './vocabulario.ts';
 
 /** Las palabras de máquina que cuenta la regla en un texto, en orden. */
@@ -114,6 +115,17 @@ describe('palabras de máquina', () => {
       contadas(
         'La clave pública, la clave del diccionario, una palabra clave y los pares clave-valor. Recorre el árbol en un recorrido en anchura. Es robusto frente a fallos y robusta ante el ruido. Hace una copia profunda con aprendizaje profundo en un disco de estado sólido. Los tipos fundamentales y el teorema fundamental. La integral de la curva y los tipos integrales. Dos viajes a memoria y un viaje de ida y vuelta. El ciclo vital.',
       ),
+    ).toEqual([]);
+  });
+
+  it('no cuenta los nombres de la ontología', () => {
+    const texto = 'El ecosistema de paquetes es crucial y fundamental para el lenguaje.';
+    expect(revisar(documento(texto), { reglas: [vocabularioDeMaquina] })).toHaveLength(1);
+    expect(
+      revisar(documento(texto), {
+        reglas: [vocabularioDeMaquina],
+        terminos: new Set(['ecosistema de paquetes']),
+      }),
     ).toEqual([]);
   });
 

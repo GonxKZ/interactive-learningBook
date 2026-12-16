@@ -26,7 +26,7 @@ export function huellaDe(loQueDecide: unknown, archivos: readonly HuellaDeArchiv
   return { valor: sha256(materialDeHuella(fuentes)), fuentes };
 }
 
-const esFalta = (error: unknown): boolean =>
+export const esFalta = (error: unknown): boolean =>
   error instanceof Error && 'code' in error && (error.code === 'ENOENT' || error.code === 'ENOTDIR');
 
 /** Un JSON del disco, sin interpretar: puede faltar o no ser JSON. */

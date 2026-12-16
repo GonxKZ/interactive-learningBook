@@ -5,9 +5,22 @@
  * se ignora en silencio.
  */
 import { z } from 'zod';
-import type { IdEjemplo } from '#dominio/compartido/identificadores.ts';
-import { DETECTORES, LENGUAJES_OBSERVABLES } from '#dominio/evidencia/evidencia.ts';
-import type { ManifiestoDeEjemplo, ResultadoDeEjemplo } from '#dominio/evidencia/evidencia.ts';
+import type { IdEjemplo, IdRayosX } from '#dominio/compartido/identificadores.ts';
+import { CLASES_DE_ELEMENTO } from '#dominio/conexiones/conexiones.ts';
+import type { Elemento } from '#dominio/conexiones/conexiones.ts';
+import { CATEGORIAS_EPISTEMICAS } from '#dominio/epistemologia/categoria.ts';
+import {
+  ARQUITECTURAS,
+  CAPAS_GENERABLES,
+  DETECTORES,
+  LENGUAJES_OBSERVABLES,
+  PROFUNDIDADES_EXPLICADAS,
+} from '#dominio/evidencia/evidencia.ts';
+import type {
+  ManifiestoDeEjemplo,
+  ManifiestoDeRayosX,
+  ResultadoDeEjemplo,
+} from '#dominio/evidencia/evidencia.ts';
 
 const algo = z.string().min(1, 'no puede estar vacío');
 /** Una lista de textos con al menos uno. */
@@ -124,6 +137,65 @@ export const esquemaDeResultado = z.strictObject({
   ),
 });
 
+const idRayosX = z.custom<IdRayosX>(
+  (valor) => typeof valor === 'string' && valor.startsWith('rx-'),
+  'unos rayos X se nombran «rx-nombre»',
+);
+
+const elemento = z.custom<Elemento>(
+  (valor) =>
+    typeof valor === 'string' &&
+    CLASES_DE_ELEMENTO.some((clase) => valor.startsWith(`${clase}:`) && valor.length > clase.length + 1),
+  'un elemento se escribe «clase:nombre», como «termino:linea-de-cache»',
+);
+
+const capaGenerada = z.strictObject({
+  id: algo,
+  genera: z.enum(CAPAS_GENERABLES),
+  compilador: z.exactOptional(z.enum(['gcc', 'clang'])),
+  arquitectura: z.exactOptional(z.enum(ARQUITECTURAS)),
+  opciones: z.exactOptional(algo),
+});
+
+const lineaExplicada = z.strictObject({
+  texto: algo,
+  en: z.exactOptional(algo),
+  sigueEn: z.exactOptional(z.array(elemento)),
+});
+
+const capaExplicada = z.strictObject({
+  id: algo,
+  explica: z.enum(PROFUNDIDADES_EXPLICADAS),
+  variante: algo,
+  categoria: z.enum(CATEGORIAS_EPISTEMICAS),
+  cita: z.strictObject({ recurso: algo, lugar: algo }),
+  lineas: z
+    .array(lineaExplicada)
+    .min(1, 'una capa explicada tiene al menos una línea')
+    .pipe(z.tuple([lineaExplicada], lineaExplicada)),
+});
+
+const nota = z.strictObject({
+  capa: algo,
+  contiene: algo,
+  de: z.exactOptional(algo),
+  texto: algo,
+  sigueEn: z.exactOptional(z.array(elemento)),
+});
+
+export const esquemaDeManifiestoDeRayosX = z.strictObject({
+  id: idRayosX,
+  titulo: algo,
+  archivo: algo,
+  region: z.exactOptional(algo),
+  capas: z
+    .array(capaGenerada)
+    .min(1, 'unos rayos X generan al menos una capa')
+    .pipe(z.tuple([capaGenerada], capaGenerada)),
+  explicadas: z.exactOptional(z.array(capaExplicada)),
+  notas: z.exactOptional(z.array(nota)),
+});
+
 /** Resumen corto de por qué un dato no encaja: «pasos.0.espera.clase: …». */
 export function explicarFallo(error: z.ZodError): string {
   return error.issues
@@ -146,6 +218,13 @@ export function leerManifiesto(datos: unknown): Lectura<ManifiestoDeEjemplo> {
 
 export function leerResultado(datos: unknown): Lectura<ResultadoDeEjemplo> {
   const leido = esquemaDeResultado.safeParse(datos, enCastellano);
+  return leido.success
+    ? { bien: true, valor: leido.data }
+    : { bien: false, motivo: explicarFallo(leido.error) };
+}
+
+export function leerManifiestoDeRayosX(datos: unknown): Lectura<ManifiestoDeRayosX> {
+  const leido = esquemaDeManifiestoDeRayosX.safeParse(datos, enCastellano);
   return leido.success
     ? { bien: true, valor: leido.data }
     : { bien: false, motivo: explicarFallo(leido.error) };

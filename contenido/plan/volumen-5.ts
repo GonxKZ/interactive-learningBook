@@ -2224,7 +2224,7 @@ export const volumen5: PlanDeVolumen = {
       pregunta:
         'Si escribo una función genérica en Rust, ¿el compilador genera una copia para cada tipo como en C++, o pasa por una tabla como en Java? ¿Y puedo elegir?',
       promesa:
-        'Sabrás decidir entre genéricos y objetos rasgo midiendo lo que cuesta cada uno, leer las reglas de coherencia y compatibilidad con dyn, y usar el sistema de tipos para que un protocolo mal usado no compile.',
+        'Sabrás decidir entre genéricos y objetos rasgo midiendo lo que cuesta cada uno, leer las reglas de coherencia y compatibilidad con dyn, propagar errores con Result y ?, y usar el sistema de tipos para que un protocolo mal usado no compile.',
       bloques: ['K'],
       temas: [
         {
@@ -2278,6 +2278,16 @@ export const volumen5: PlanDeVolumen = {
             'Qué encontraron Coblenz y otros en 2020 al estudiar si la propiedad y el estado de tipo se pueden usar en la práctica.',
         },
         {
+          id: 'rasgos-de-la-biblioteca-estandar',
+          compromiso:
+            'Qué rasgos de la biblioteca estándar implementa casi cualquier tipo (Debug, PartialEq y Eq, PartialOrd y Ord, Hash, Default, From) y cuáles genera #[derive] campo a campo, junto a lo que hace lo mismo en C++ (constructor de copia, operator==, una especialización de std::hash), según el Item 10 de Effective Rust y las C++ Annotations de Brokken.',
+        },
+        {
+          id: 'errores-con-result',
+          compromiso:
+            'Cómo devuelve un error una función de Rust con Result<T, E> y qué rasgos intervienen: el operador ? convierte el error con From (sin esa implementación rustc da E0277), Box<dyn Error> guarda un error de cualquier tipo como objeto rasgo de 16 bytes y el rasgo Error exige Debug y Display. La comparación con las excepciones y con std::expected es de patrones-funcionales.',
+        },
+        {
           id: 'optimizacion-de-nicho',
           compromiso:
             'Por qué Option<&T> y Option<Box<T>> ocupan lo mismo que el puntero: Rust usa el valor imposible (nulo) para el None.',
@@ -2294,8 +2304,18 @@ export const volumen5: PlanDeVolumen = {
         },
       ],
       prerrequisitos: ['propiedad-en-rust', 'genericos-comparados', 'genericos-en-java'],
-      dialogaCon: ['conceptos', 'herencia-y-despacho', 'borrado-de-tipos', 'idiomas-de-cpp-y-rust'],
-      hitos: ['ms-2009-aldrich-typestate-ownership-usability', 'ms-2025-rust-edition-2024-std-primitives'],
+      dialogaCon: [
+        'conceptos',
+        'herencia-y-despacho',
+        'borrado-de-tipos',
+        'idiomas-de-cpp-y-rust',
+        'patrones-funcionales',
+      ],
+      hitos: [
+        'ms-2009-aldrich-typestate-ownership-usability',
+        'ms-2025-rust-edition-2024-std-primitives',
+        'ms-2026-rust-design-patterns-and-cpp-idioms',
+      ],
       hiperaristas: ['he-type-systems-generics-and-polymorphism', 'he-design-patterns-across-every-domain'],
       seccionesOrigen: [41],
       laboratorios: ['lab06'],
@@ -2320,6 +2340,7 @@ export const volumen5: PlanDeVolumen = {
         '10-2024-drysdale-effective-rust-print',
         '10-2026-rust-design-patterns-print',
         '10-2026-rust-edition-guide-print',
+        '07-book-2026-brokken-cpp-annotations',
       ],
       lecturas: [
         '10-2026-nethercote-rust-performance-book-print',

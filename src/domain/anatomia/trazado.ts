@@ -48,8 +48,12 @@ export type Camino = readonly [Punto, Punto, ...Punto[]];
 const GIRO = 16;
 /** Recorrer un tramo que ya usa otro camino cuesta este múltiplo de su longitud. */
 const RECARGO_OCUPADO = 3;
-/** Alejarse del centro del lado al salir de una pieza cuesta esta fracción de la distancia. */
-const RECARGO_DESCENTRADO = 0.25;
+/**
+ * Alejarse del centro del lado al salir de una pieza cuesta esta fracción de la distancia. Al pasar de
+ * uno, acortar el camino nunca compensa: la línea sale del centro salvo que algo tape la salida, como
+ * en un esquema dibujado a mano, y no busca la esquina para ahorrarse unos milímetros.
+ */
+const RECARGO_DESCENTRADO = 1.5;
 
 /** 0 derecha, 1 abajo, 2 izquierda, 3 arriba. */
 type Direccion = 0 | 1 | 2 | 3;

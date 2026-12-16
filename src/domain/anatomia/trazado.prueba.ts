@@ -139,6 +139,152 @@ describe('trazar un camino entre dos piezas', () => {
     expect(segundo?.[0]?.y).toBe(segundo?.[1]?.y);
   });
 
+  it('dos piezas que se tocan por cualquier lado se unen en el medio del borde común', () => {
+    expect(trazarCamino(peticion({ desde: caja(40, 10, 40, 40), hacia: caja(0, 0, 40, 40) }))).toEqual([
+      punto(40, 25),
+      punto(40, 25),
+    ]);
+    expect(trazarCamino(peticion({ desde: caja(0, 0, 40, 40), hacia: caja(10, 40, 40, 40) }))).toEqual([
+      punto(25, 40),
+      punto(25, 40),
+    ]);
+    expect(trazarCamino(peticion({ desde: caja(10, 40, 40, 40), hacia: caja(0, 0, 40, 40) }))).toEqual([
+      punto(25, 40),
+      punto(25, 40),
+    ]);
+  });
+
+  it('dos piezas que solo se tocan por una esquina no comparten borde: la línea da la vuelta', () => {
+    const camino = trazarCamino(peticion({ desde: caja(0, 0, 40, 40), hacia: caja(40, 40, 40, 40) })) ?? [];
+    expect(camino).toHaveLength(3);
+    expect(longitud(camino)).toBe(40);
+    expect([punto(20, 60), punto(60, 20)]).toContainEqual(camino[1]);
+  });
+
+  it('la pieza madre de una de las dos no la encierra aunque se pase como obstáculo', () => {
+    const madre = caja(10, 10, 60, 60);
+    expect(
+      trazarCamino(
+        peticion({ desde: caja(20, 20, 20, 20), hacia: caja(200, 20, 40, 20), obstaculos: [madre] }),
+      ),
+    ).toEqual([punto(40, 30), punto(200, 30)]);
+  });
+
+  it('si la recta del centro está tapada prueba un cuarto más arriba y luego un cuarto más abajo', () => {
+    const desde = caja(0, 0, 40, 40);
+    const hacia = caja(200, 0, 40, 40);
+    expect(trazarCamino(peticion({ desde, hacia, obstaculos: [caja(100, 16, 20, 8)] }))).toEqual([
+      punto(40, 10),
+      punto(200, 10),
+    ]);
+    expect(trazarCamino(peticion({ desde, hacia, obstaculos: [caja(100, 6, 20, 18)] }))).toEqual([
+      punto(40, 30),
+      punto(200, 30),
+    ]);
+    expect(
+      trazarCamino(peticion({ desde, hacia: caja(0, 200, 40, 40), obstaculos: [caja(16, 100, 8, 20)] })),
+    ).toEqual([punto(10, 40), punto(10, 200)]);
+  });
+
+  it('la recta va de la pieza de origen a la de destino, estén a un lado o al otro', () => {
+    expect(trazarCamino(peticion({ desde: caja(200, 0, 40, 40), hacia: caja(0, 0, 40, 40) }))).toEqual([
+      punto(200, 20),
+      punto(40, 20),
+    ]);
+    expect(trazarCamino(peticion({ desde: caja(0, 200, 40, 40), hacia: caja(0, 0, 40, 40) }))).toEqual([
+      punto(20, 200),
+      punto(20, 40),
+    ]);
+  });
+
+  it('el rótulo del contenedor que tapa el lado más cercano obliga a salir por otro', () => {
+    const contenedor = caja(0, 0, 200, 100);
+    const parte = caja(150, 40, 30, 20);
+    const rotulo = caja(184, 44, 16, 12);
+    expect(trazarCamino(peticion({ desde: parte, hacia: contenedor, obstaculos: [rotulo] }))).toEqual([
+      punto(165, 40),
+      punto(165, 0),
+    ]);
+    expect(trazarCamino(peticion({ desde: contenedor, hacia: parte, obstaculos: [rotulo] }))).toEqual([
+      punto(165, 0),
+      punto(165, 40),
+    ]);
+  });
+
+  it('hacia el contenedor sale por el lado más cercano, sea cual sea', () => {
+    const contenedor = caja(0, 0, 200, 100);
+    expect(trazarCamino(peticion({ desde: caja(10, 40, 30, 20), hacia: contenedor }))).toEqual([
+      punto(10, 50),
+      punto(0, 50),
+    ]);
+    expect(trazarCamino(peticion({ desde: caja(90, 80, 20, 15), hacia: contenedor }))).toEqual([
+      punto(100, 95),
+      punto(100, 100),
+    ]);
+  });
+
+  it('si todos los rayos hacia el contenedor están tapados, lo busca rodeando', () => {
+    const contenedor = caja(0, 0, 200, 100);
+    const parte = caja(90, 40, 20, 20);
+    const tapas = [caja(96, 15, 8, 10), caja(96, 75, 8, 10), caja(40, 46, 10, 8), caja(150, 46, 10, 8)];
+    for (const [desde, hacia] of [
+      [parte, contenedor],
+      [contenedor, parte],
+    ] as const) {
+      const camino = trazarCamino(peticion({ desde, hacia, obstaculos: tapas }));
+      expect(camino).not.toBeNull();
+      const puntos = camino ?? [];
+      expect(giros(puntos)).toBeGreaterThanOrEqual(1);
+      const borde = desde === contenedor ? puntos[0] : puntos.at(-1);
+      expect(borde?.x === 0 || borde?.x === 200 || borde?.y === 0 || borde?.y === 100).toBe(true);
+    }
+  });
+
+  it('entre dos piezas en diagonal la línea sale del centro de un lado y llega al centro de otro', () => {
+    const camino = trazarCamino(
+      peticion({
+        desde: caja(0, 100, 40, 40),
+        hacia: caja(200, 0, 40, 40),
+        obstaculos: [caja(100, 110, 20, 20)],
+      }),
+    );
+    expect(camino).toEqual([punto(20, 100), punto(20, 20), punto(200, 20)]);
+  });
+
+  it('rodea por el lado más corto y con los menos codos posibles', () => {
+    const camino = trazarCamino(
+      peticion({
+        desde: caja(0, 40, 40, 20),
+        hacia: caja(160, 40, 40, 20),
+        obstaculos: [caja(80, 34, 40, 40)],
+      }),
+    );
+    expect(camino).toEqual([punto(20, 40), punto(20, 30), punto(180, 30), punto(180, 40)]);
+  });
+
+  it('sale cerca de la esquina solo si por el centro no se puede, y nunca más cerca que la holgura', () => {
+    // Algo tapa la salida por arriba salvo pegado al borde izquierdo, justo a la holgura de la esquina.
+    const pegado = trazarCamino(
+      peticion({ desde: caja(0, 100, 40, 40), hacia: caja(0, 0, 40, 40), obstaculos: [caja(8, 60, 30, 20)] }),
+    );
+    expect(pegado).toEqual([punto(4, 100), punto(4, 40)]);
+    // Si el hueco queda a menos de la holgura de la esquina, no se usa: rodea por la derecha.
+    const rodeo = trazarCamino(
+      peticion({ desde: caja(0, 100, 40, 40), hacia: caja(0, 0, 40, 40), obstaculos: [caja(6, 60, 30, 20)] }),
+    );
+    expect(rodeo).toEqual([punto(40, 120), punto(44, 120), punto(44, 20), punto(40, 20)]);
+  });
+
+  it('entre dos rectas posibles, evita la que comparte tramo con otro camino aunque haya otros tramos ocupados', () => {
+    const desde = caja(0, 0, 20, 100);
+    const hacia = caja(200, 0, 20, 100);
+    const ocupados = [
+      { a: punto(0, 290), b: punto(10, 290) },
+      { a: punto(20, 50), b: punto(200, 50) },
+    ];
+    expect(trazarCamino(peticion({ desde, hacia, ocupados }))).toEqual([punto(20, 25), punto(200, 25)]);
+  });
+
   it('da siempre el mismo camino para la misma petición', () => {
     const dificil = peticion({
       desde: caja(0, 40, 40, 20),

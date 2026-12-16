@@ -13,16 +13,24 @@
  * 19 apartados en el capítulo modelo, 1.453 términos, 297 láminas, 330 instrumentos y 202 rayos X
  * citados en los planes, 1.753 obras publicables en el catálogo y 187 hitos en el grafo. Lo que aún no se
  * puede contar (cuántas piezas tendrá cada lámina, cuántas fórmulas y disecciones habrá) se estima por lo
- * alto, también cuántas mesas tendrá cada laboratorio: lab02 tiene dos y aquí todos tienen tres.
+ * alto. También las escenas: los planes reparten 19 a lab03, 12 a lab04 y 12 a lab12, y lab02 tiene dos
+ * mesas; aquí cada laboratorio tiene tres mesas de siete escenas, y cada instrumento, cuatro escenas.
  */
 import { crearAzar, tirarReal } from '../../src/domain/azar/azar.ts';
 import type { Azar } from '../../src/domain/azar/azar.ts';
-import { CARPETAS, LABORATORIOS, MITOS, VOLUMENES } from '../../src/domain/compartido/identificadores.ts';
+import {
+  CARPETAS,
+  LABORATORIOS,
+  MITOS,
+  VOLUMENES,
+  esIdInstrumento,
+} from '../../src/domain/compartido/identificadores.ts';
 import type { Conexion, Elemento } from '../../src/domain/conexiones/conexiones.ts';
 import type { Seccion } from '../../src/domain/conexiones/sentidos.ts';
 import type { PlanDeCapitulo } from '../../src/domain/curriculo/capitulo.ts';
 import { idsDeMesas } from '../../src/domain/laboratorios/nucleo/motor.ts';
 import type { Termino } from '../../src/domain/ontologia/termino.ts';
+import type { EscenaConTitulo, EscenasDeCadaMesa } from '../../src/application/busqueda/nombrados.ts';
 import type { Libro } from '../../src/application/libro/libro.ts';
 import {
   armarLibro,
@@ -53,7 +61,9 @@ export interface Tamano {
   readonly disecciones: number;
   readonly piezasPorDiseccion: number;
   readonly mesasPorLaboratorio: number;
+  readonly escenasPorMesa: number;
   readonly instrumentos: number;
+  readonly escenasPorInstrumento: number;
   readonly ecuaciones: number;
   readonly secuencias: number;
   readonly rayosx: number;
@@ -73,7 +83,9 @@ export const LIBRO_TERMINADO: Tamano = {
   disecciones: 120,
   piezasPorDiseccion: 12,
   mesasPorLaboratorio: 3,
+  escenasPorMesa: 7,
   instrumentos: 330,
+  escenasPorInstrumento: 4,
   ecuaciones: 160,
   secuencias: 120,
   rayosx: 200,
@@ -197,7 +209,13 @@ function sinRepetir(base: string, usados: Set<string>): string {
   return id;
 }
 
-export function libroSintetico(tamano: Tamano = LIBRO_TERMINADO, semilla = 2026): Libro {
+export interface LibroSintetico {
+  readonly libro: Libro;
+  /** Las escenas de sus mesas e instrumentos, que el contenido no trae. */
+  readonly escenas: EscenasDeCadaMesa;
+}
+
+export function libroSintetico(tamano: Tamano = LIBRO_TERMINADO, semilla = 2026): LibroSintetico {
   const dado = new Dado(semilla);
   const espanol = vocabulario(dado, SILABAS_ES, 6000);
   const ingles = vocabulario(dado, SILABAS_EN, 6000);
@@ -290,6 +308,20 @@ export function libroSintetico(tamano: Tamano = LIBRO_TERMINADO, semilla = 2026)
       return mesa(conId('ins-', titulo), titulo);
     }),
   ];
+  // La última escena de cada mesa de un laboratorio es la libre, como pide el contrato.
+  const escenas = new Map(
+    mesas.map(({ id }) => {
+      const suyas = new Set<string>();
+      const enLaboratorio = !esIdInstrumento(id);
+      const cuantas = enLaboratorio ? tamano.escenasPorMesa : tamano.escenasPorInstrumento;
+      const lista = Array.from({ length: cuantas }, (_, cual): EscenaConTitulo => {
+        if (enLaboratorio && cual === cuantas - 1) return { id: 'libre', titulo: 'Libre' };
+        const titulo = enEspanol(2, 6);
+        return { id: sinRepetir(aMano(primeras(titulo, 3)), suyas), titulo };
+      });
+      return [id, lista] as const;
+    }),
+  );
   const ecuaciones = Array.from({ length: tamano.ecuaciones }, () => {
     const titulo = enEspanol(2, 5);
     return ecuacion(conId('ec-', titulo), titulo);
@@ -320,7 +352,7 @@ export function libroSintetico(tamano: Tamano = LIBRO_TERMINADO, semilla = 2026)
     const id = unico(aMano(`${apellido} ${anio} ${primeras(titulo, 3)}`));
     return obra(id, titulo, autores, anio, { carpeta: dado.uno(CARPETAS.slice(1)) });
   });
-  return armarLibro({
+  const libro = armarLibro({
     volumenes,
     secciones,
     terminos,
@@ -345,4 +377,5 @@ export function libroSintetico(tamano: Tamano = LIBRO_TERMINADO, semilla = 2026)
     }),
     carpetas: CARPETAS.slice(1).map((id) => carpeta(id, enEspanol(3, 7))),
   });
+  return { libro, escenas };
 }

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Elemento } from '#dominio/conexiones/conexiones.ts';
+import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
+import { mesaDeCuenta, motorDeCuenta } from '#aplicacion/laboratorio/_pruebas/cuenta.ts';
+import { registrarModulos } from '#aplicacion/laboratorio/registro.ts';
 import { crearRotulador } from '#aplicacion/libro/rotulos.ts';
 import {
   armarLibro,
@@ -20,8 +23,8 @@ import {
   termino,
   volumen,
 } from './_pruebas/fabrica.ts';
-import { nombrarLibro } from './nombrados.ts';
-import type { Nombrado } from './nombrados.ts';
+import { escenasDelRegistro, nombrarLibro } from './nombrados.ts';
+import type { EscenasDeCadaMesa, Nombrado } from './nombrados.ts';
 
 const LIBRO = armarLibro({
   volumenes: [
@@ -63,8 +66,16 @@ const LIBRO = armarLibro({
   ],
   ecuaciones: [ecuacion('ec-amat', 'Tiempo medio de acceso')],
   secuencias: [secuencia('sec-fallo', 'Un fallo de página')],
-  laboratorios: [laboratorio('lab03', 'Memoria virtual', ['tlb'])],
-  mesas: [mesa('lab03/tlb', 'La TLB'), mesa('ins-reloj', 'El algoritmo del reloj')],
+  laboratorios: [
+    laboratorio('lab03', 'Memoria virtual', ['tlb', 'paginas', 'segmentos']),
+    laboratorio('lab05', 'Planificación', ['turnos']),
+  ],
+  mesas: [
+    mesa('lab03/tlb', 'La TLB'),
+    mesa('lab03/paginas', 'Tablas de páginas'),
+    mesa('lab05/turnos', 'Turnos'),
+    mesa('ins-reloj', 'El algoritmo del reloj'),
+  ],
   mitos: [mito(8, 'La memoria virtual es lo mismo que el espacio de intercambio')],
   incrustados: [
     ['rayosx:rx-mov', 'Una lectura de memoria'],
@@ -103,7 +114,20 @@ const LIBRO = armarLibro({
   ],
 });
 
-const nombrados = nombrarLibro(LIBRO);
+const ESCENAS: EscenasDeCadaMesa = new Map([
+  [
+    'lab03/tlb',
+    [
+      { id: 'acierto', titulo: 'Un acierto en la TLB' },
+      { id: 'libre', titulo: 'Libre' },
+    ],
+  ],
+  ['lab05/turnos', [{ id: 'dos-procesos', titulo: 'Dos procesos por turnos' }]],
+  ['lab03/segmentos', [{ id: 'sin-mesa', titulo: 'Una escena de una mesa que no está' }]],
+  ['ins-reloj', [{ id: 'dos-vueltas', titulo: 'Dos vueltas del reloj' }]],
+]);
+
+const nombrados = nombrarLibro(LIBRO, ESCENAS);
 const de = (elemento: Elemento): Nombrado | undefined => nombrados.find((uno) => uno.elemento === elemento);
 
 describe('qué se puede encontrar por su nombre', () => {
@@ -166,6 +190,56 @@ describe('qué se puede encontrar por su nombre', () => {
     expect(de('instrumento:ins-reloj')).toMatchObject({ contexto: 'Instrumento', alias: [] });
   });
 
+  it('cada mesa de un laboratorio lleva al punto de su página donde está', () => {
+    expect(de('laboratorio:lab03#tlb')).toEqual({
+      elemento: 'laboratorio:lab03#tlb',
+      titulo: 'La TLB',
+      contexto: 'Mesa de «Memoria virtual»',
+      alias: [],
+      datos: [],
+      explica: [],
+    });
+    expect(de('laboratorio:lab03#paginas')).toMatchObject({ titulo: 'Tablas de páginas' });
+  });
+
+  it('un laboratorio de una sola mesa es esa mesa: no sale dos veces', () => {
+    expect(de('laboratorio:lab05')).toBeDefined();
+    expect(de('laboratorio:lab05#turnos')).toBeUndefined();
+  });
+
+  it('una mesa que la portada nombra y no existe no sale, ni sus escenas', () => {
+    expect(de('laboratorio:lab03#segmentos')).toBeUndefined();
+    expect(de('laboratorio:lab03#segmentos/sin-mesa')).toBeUndefined();
+  });
+
+  it('las escenas, con el nombre con que las cita un capítulo: mesa y escena', () => {
+    expect(de('laboratorio:lab03#tlb/acierto')).toEqual({
+      elemento: 'laboratorio:lab03#tlb/acierto',
+      titulo: 'Un acierto en la TLB',
+      contexto: 'Escena de «La TLB»',
+      alias: [],
+      datos: [],
+      explica: [],
+    });
+    expect(de('laboratorio:lab05#turnos/dos-procesos')).toMatchObject({
+      contexto: 'Escena de «Turnos»',
+    });
+    expect(de('instrumento:ins-reloj#dos-vueltas')).toMatchObject({
+      titulo: 'Dos vueltas del reloj',
+      contexto: 'Escena de «El algoritmo del reloj»',
+    });
+  });
+
+  it('la escena libre no sale: la tienen todas las mesas y se llega a ella desde la suya', () => {
+    expect(de('laboratorio:lab03#tlb/libre')).toBeUndefined();
+  });
+
+  it('sin escenas, sale todo lo demás igual', () => {
+    const noEscenas = nombrados.filter(({ contexto }) => !contexto.startsWith('Escena de'));
+    expect(noEscenas.length).toBe(nombrados.length - 3);
+    expect(nombrarLibro(LIBRO)).toEqual(noEscenas);
+  });
+
   it('los mitos, por su número', () => {
     expect(de('mito:8')).toMatchObject({ contexto: 'Mito 8', alias: ['Mito 8'] });
   });
@@ -219,11 +293,41 @@ describe('qué se puede encontrar por su nombre', () => {
   });
 });
 
+describe('las escenas del registro de laboratorios', () => {
+  it('salen de cada mesa y de cada instrumento, en su orden y con su título', () => {
+    const instrumento = registrar({
+      ...mesaDeCuenta,
+      ficha: { ...mesaDeCuenta.ficha, id: 'ins-cuenta' },
+      motor: { ...motorDeCuenta, id: 'ins-cuenta' },
+    });
+    const registro = registrarModulos({
+      portadas: {
+        '/src/domain/laboratorios/lab01/laboratorio.ts': {
+          ...laboratorio('lab01', 'Contar', ['cuenta']),
+          resumen: 'Unos hilos suman uno a la misma cuenta.',
+        },
+      },
+      mesas: { '/src/domain/laboratorios/lab01/cuenta/mesa.ts': registrar(mesaDeCuenta) },
+      instrumentos: { '/src/domain/instrumentos/ins-cuenta/instrumento.ts': instrumento },
+    });
+    expect(registro.defectos).toEqual([]);
+    const titulos = mesaDeCuenta.escenarios.map(({ id, titulo }) => ({ id, titulo }));
+    expect(escenasDelRegistro(registro)).toEqual(
+      new Map([
+        ['lab01/cuenta', titulos],
+        ['ins-cuenta', titulos],
+      ]),
+    );
+  });
+});
+
 describe('coherencia con el resto del libro', () => {
   it('título y contexto son los del rotulador, que es quien nombra las cosas en todo el sitio', () => {
     const rotular = crearRotulador(LIBRO);
     for (const { elemento, titulo, contexto } of nombrados) {
-      expect({ titulo, contexto }).toEqual(rotular(elemento));
+      const rotulo = rotular(elemento);
+      // Las mesas y las escenas no las nombra todavía: se nombran como las piezas, por lo que las contiene.
+      if (rotulo !== null || !elemento.includes('#')) expect({ titulo, contexto }).toEqual(rotulo);
     }
   });
 

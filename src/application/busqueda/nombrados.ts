@@ -2,16 +2,20 @@
  * Las cosas con nombre del libro, tal como las conoce el buscador.
  *
  * Es poco y cabe entero en la memoria del navegador: capítulos, apartados, términos, láminas y sus
- * piezas, laboratorios, fórmulas, mitos, hitos y obras. Con esto se contesta mientras el lector escribe;
- * el texto completo de las páginas llega después, por otro camino.
+ * piezas, laboratorios con sus mesas y escenas, fórmulas, mitos, hitos y obras. Con esto se contesta
+ * mientras el lector escribe; el texto completo de las páginas llega después, por otro camino.
  */
 import { esIdInstrumento } from '#dominio/compartido/identificadores.ts';
-import type { IdTermino } from '#dominio/compartido/identificadores.ts';
+import type { IdMotor, IdTermino } from '#dominio/compartido/identificadores.ts';
 import { claseDe } from '#dominio/conexiones/conexiones.ts';
 import type { Elemento } from '#dominio/conexiones/conexiones.ts';
 import { capitulosDe, numerar } from '#dominio/curriculo/capitulo.ts';
+import { idsDeMesas } from '#dominio/laboratorios/nucleo/motor.ts';
+import type { MesaRegistrada } from '#dominio/laboratorios/nucleo/motor.ts';
+import type { Registro } from '../laboratorio/registro.ts';
 import type { Libro } from '../libro/libro.ts';
 import { crearRotulador } from '../libro/rotulos.ts';
+import type { Rotulo } from '../libro/rotulos.ts';
 import { palabrasDe } from './texto.ts';
 
 export interface Nombrado {
@@ -26,6 +30,31 @@ export interface Nombrado {
   /** Términos que explica. Quien busca uno de ellos encuentra también dónde se explica. */
   readonly explica: readonly Elemento[];
 }
+
+/** Una escena, con el nombre estable que la cita y el título que ve el lector. */
+export interface EscenaConTitulo {
+  readonly id: string;
+  readonly titulo: string;
+}
+
+/** Las escenas de cada mesa y de cada instrumento. El contenido no las trae: están en el registro. */
+export type EscenasDeCadaMesa = ReadonlyMap<IdMotor, readonly EscenaConTitulo[]>;
+
+export function escenasDelRegistro({ laboratorios, instrumentos }: Registro): EscenasDeCadaMesa {
+  const escenas = new Map<IdMotor, readonly EscenaConTitulo[]>();
+  const anotar = (id: IdMotor, mesa: MesaRegistrada): void => {
+    escenas.set(
+      id,
+      mesa.usar(({ escenarios }) => escenarios.map(({ id: escena, titulo }) => ({ id: escena, titulo }))),
+    );
+  };
+  for (const { mesas } of laboratorios.values()) for (const [id, mesa] of mesas) anotar(id, mesa);
+  for (const [id, instrumento] of instrumentos) anotar(id, instrumento);
+  return escenas;
+}
+
+/** La escena en la que el lector lo cambia todo. La tienen todas las mesas y se llega a ella desde la suya. */
+const ESCENA_LIBRE = 'libre';
 
 /** Quita los nombres repetidos, aunque cambien las mayúsculas, las tildes o los signos. */
 function distintos(nombres: readonly string[], salvo: string): readonly string[] {
@@ -47,24 +76,37 @@ const porId = <Cosa extends { readonly id: string }>(una: Cosa, otra: Cosa): num
 
 /**
  * Todo lo que tiene nombre y página propia, en el orden del libro: términos, capítulos y apartados,
- * láminas y sus piezas, disecciones, laboratorios, fórmulas, secuencias, rayos X, mitos, historia y
- * biblioteca.
+ * láminas y sus piezas, disecciones, laboratorios con sus mesas y escenas, instrumentos con sus escenas,
+ * fórmulas, secuencias, rayos X, mitos, historia y biblioteca.
+ *
+ * Una mesa y una escena están en la página de su laboratorio o de su instrumento, como una pieza en la
+ * de su lámina: «laboratorio:lab02#cache» y «laboratorio:lab02#cache/libre», con el nombre con que un
+ * capítulo cita la escena; «instrumento:ins-semaforo#dos-hilos».
  *
  * Se queda fuera lo que no tiene página que abrir: los capítulos sin escribir, las copias de una obra y
  * los documentos de origen. Tampoco van los programas, mediciones, predicciones y ejercicios de dentro
  * de un capítulo: son muchos, sus títulos solo se entienden en su sitio y los encuentra el texto completo.
+ * La mesa de un laboratorio que solo tiene una es el propio laboratorio, y no se repite.
  */
-export function nombrarLibro(libro: Libro): readonly Nombrado[] {
+export function nombrarLibro(libro: Libro, escenas: EscenasDeCadaMesa = new Map()): readonly Nombrado[] {
   const { biblioteca, contenido } = libro;
   const rotular = crearRotulador(libro);
   const nombrados: Nombrado[] = [];
+  /** Lo que el rotulador no nombra todavía se nombra con `siNoLoNombra`; si tampoco hay, no sale. */
   const anotar = (
     elemento: Elemento,
     resto: Partial<Omit<Nombrado, 'elemento' | 'titulo' | 'contexto'>>,
+    siNoLoNombra: Rotulo | null = null,
   ): void => {
-    const rotulo = rotular(elemento);
+    const rotulo = rotular(elemento) ?? siNoLoNombra;
     if (rotulo === null) return;
     nombrados.push({ elemento, ...rotulo, alias: [], datos: [], explica: [], ...resto });
+  };
+  const anotarEscenas = (mesa: IdMotor, titulo: string, donde: (escena: string) => Elemento): void => {
+    for (const escena of escenas.get(mesa) ?? []) {
+      if (escena.id === ESCENA_LIBRE) continue;
+      anotar(donde(escena.id), {}, { titulo: escena.titulo, contexto: `Escena de «${titulo}»` });
+    }
   };
   const terminosQueExplica = (desde: Elemento, delPlan: readonly IdTermino[] = []): readonly Elemento[] => [
     ...new Set(
@@ -106,13 +148,26 @@ export function nombrarLibro(libro: Libro): readonly Nombrado[] {
     }
   }
 
-  for (const { id } of [...contenido.laboratorios.values()].sort(porId)) {
+  for (const portada of [...contenido.laboratorios.values()].sort(porId)) {
+    const { id, titulo, mesas } = portada;
     anotar(`laboratorio:${id}`, {
       alias: [id, `Laboratorio ${Number.parseInt(id.slice('lab'.length), 10)}`],
     });
+    for (const [cual, mesa] of idsDeMesas(portada).entries()) {
+      const ficha = contenido.mesas.get(mesa);
+      const carpeta = mesas[cual] ?? '';
+      if (ficha === undefined) continue;
+      if (mesas.length > 1) {
+        anotar(`laboratorio:${id}#${carpeta}`, {}, { titulo: ficha.titulo, contexto: `Mesa de «${titulo}»` });
+      }
+      anotarEscenas(mesa, ficha.titulo, (escena) => `laboratorio:${id}#${carpeta}/${escena}`);
+    }
   }
   const instrumentos = [...contenido.mesas.values()].filter(({ id }) => esIdInstrumento(id));
-  for (const { id } of instrumentos.sort(porId)) anotar(`instrumento:${id}`, {});
+  for (const { id, titulo } of instrumentos.sort(porId)) {
+    anotar(`instrumento:${id}`, {});
+    anotarEscenas(id, titulo, (escena) => `instrumento:${id}#${escena}`);
+  }
   for (const { id } of contenido.ecuaciones.values()) anotar(`ecuacion:${id}`, {});
   for (const { id } of contenido.secuencias.values()) anotar(`secuencia:${id}`, {});
   for (const elemento of contenido.incrustados.keys())

@@ -71,8 +71,8 @@ function textosQueSeTeclean(nombrados: readonly Nombrado[]): readonly string[] {
   return textos;
 }
 
-const libro = libroSintetico(undefined, semilla);
-const [nombrados, alNombrar] = cronometrar(() => nombrarLibro(libro));
+const { libro, escenas } = libroSintetico(undefined, semilla);
+const [nombrados, alNombrar] = cronometrar(() => nombrarLibro(libro, escenas));
 const [archivo, alEscribir] = cronometrar(() => codificarNombrados(nombrados));
 const { gzip, brotli } = comprimido(archivo);
 

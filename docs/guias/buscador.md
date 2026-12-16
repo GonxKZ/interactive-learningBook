@@ -1,8 +1,9 @@
 # El buscador
 
 El buscador contesta mientras el lector escribe. Tiene dos fuentes. La primera es un índice pequeño de las
-cosas con nombre del libro: términos, capítulos, apartados, láminas y sus piezas, disecciones, laboratorios,
-instrumentos, fórmulas, secuencias, rayos X, mitos, hitos, temas, rutas, colecciones y obras. Ese índice
+cosas con nombre del libro: términos, capítulos, apartados, láminas y sus piezas, disecciones, laboratorios
+con sus mesas y escenas, instrumentos con sus escenas, fórmulas, secuencias, rayos X, mitos, hitos, temas,
+rutas, colecciones y obras. Ese índice
 cabe en la memoria del navegador y responde en el acto. La segunda es el texto completo de las páginas, que
 indexa Pagefind y llega después.
 
@@ -21,6 +22,14 @@ su contexto, tal como los da el rotulador (`crearRotulador`), y con tres listas 
 Se quedan fuera los capítulos sin escribir, las copias de una obra, los documentos de origen y lo que va
 incrustado en un capítulo (programas, mediciones, predicciones, ejercicios): sus títulos solo se entienden en
 su sitio y los encuentra el texto completo. Una colección sale solo si tiene alguna obra publicada.
+
+Las mesas y las escenas están en la página de su laboratorio o de su instrumento, como una pieza en la de su
+lámina. Una mesa es `laboratorio:lab02#cache`; una escena, `laboratorio:lab02#cache/cuatro-recorridos`, con
+el nombre con que la cita un capítulo, o `instrumento:ins-semaforo#dos-hilos`. Su contexto dice dónde están:
+«Mesa de «La CPU por dentro»», «Escena de «La caché»». El contenido no trae las escenas, así que
+`nombrarLibro` las recibe aparte; `escenasDelRegistro` las saca del registro de laboratorios. No salen la
+mesa de un laboratorio que solo tiene una, porque es el propio laboratorio, ni la escena `libre`, que tienen
+todas las mesas y se abre desde la suya.
 
 ## Cómo viaja
 

@@ -10,11 +10,13 @@ El trabajo se reparte en tres momentos, para que el navegador haga lo mínimo:
 2. **Al recibir ese JSON**, `indexar(compacto)` prepara el índice: el texto de cada obra ya plegado para buscar, un conjunto de bits por opción, otro por año acumulado y las obras colocadas en cada orden. Con el catálogo real tarda unos 9 ms y se hace una vez.
 3. **Con cada cambio del lector**, `explorar(indice, filtro)` cruza conjuntos y cuenta. No vuelve a mirar las obras una a una salvo para buscar texto.
 
-Una obra es un número: su posición en el catálogo compacto. Los conjuntos de obras son `Uint32Array` en los que el bit `p` dice si la obra `p` está (`conjunto.ts`). Las 1.755 obras caben en 55 números, así que cruzar dos filtros es un «y» de 55 palabras y contar lo que queda es sumar bits encendidos.
+Una obra es un número: su posición en el catálogo compacto. Los conjuntos de obras son `Uint32Array` en los que el bit `p` dice si la obra `p` está (`conjunto.ts`). Las 1.753 obras caben en 55 números, así que cruzar dos filtros es un «y» de 55 palabras y contar lo que queda es sumar bits encendidos.
 
 ## Cada documento sale una vez
 
-El catálogo tiene 1.840 entradas, pero 85 son el mismo documento archivado en una segunda carpeta (`copiaDe` apunta al original). En el explorador cada documento sale una vez, porque encontrar el mismo archivo dos veces en una búsqueda confunde. Por eso hay 1.755 filas.
+El catálogo tiene 1.840 entradas, pero 85 son el mismo documento archivado en una segunda carpeta (`copiaDe` apunta al original). En el explorador cada documento sale una vez, porque encontrar el mismo archivo dos veces en una búsqueda confunde. Quedan 1.755 documentos, y dos de ellos no se publican: el explorador tiene 1.753 filas.
+
+Los dos que no se publican son los documentos de origen de `00_fuentes_origen`, el material de partida del proyecto. `sePublica(recurso)` lo decide por su acceso: no salen en la lista, no cuentan en ninguna opción y su carpeta no se ofrece. Las páginas de la biblioteca siguen la misma regla.
 
 Solo se juntan las copias que el catálogo marca como tales. Hay entradas distintas con el mismo título (tres de «The C Programming Language», por ejemplo, una en cada carpeta que lo usa) y siguen saliendo por separado. Decidir si son la misma obra le corresponde al catálogo.
 
@@ -122,13 +124,13 @@ Cifras del catálogo real, 16 de diciembre de 2026, en la máquina de desarrollo
 
 | Medida | Valor | Límite |
 |---|---|---|
-| Obras | 1.755 | |
-| Índice sin comprimir | 321.283 B | |
-| Índice con gzip | 90.425 B | 120.000 B |
-| Índice con brotli | 74.729 B | |
+| Obras | 1.753 | |
+| Índice sin comprimir | 320.811 B | |
+| Índice con gzip | 90.218 B | 120.000 B |
+| Índice con brotli | 74.647 B | |
 | Preparar el índice | 9 ms | |
-| Filtrar, mediana | 0,088 ms | |
-| Filtrar, percentil 99 | 0,27 ms | |
-| Filtrar, peor combinación | 0,29 ms | 4 ms |
+| Filtrar, mediana | 0,113 ms | |
+| Filtrar, percentil 99 | 0,28 ms | |
+| Filtrar, peor combinación | 0,34 ms | 4 ms |
 
-Un móvil modesto puede ser cuatro o cinco veces más lento; la peor combinación seguiría por debajo de 1,5 ms.
+Aunque el navegador fuera diez veces más lento que esta máquina, la peor combinación seguiría por debajo de 4 ms.

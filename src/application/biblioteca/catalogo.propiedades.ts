@@ -22,10 +22,12 @@ const UNO_POR_OBRA = ['tipo', 'nivel', 'acceso', 'licencia'] as const;
 
 describe('leyes del catálogo compacto', () => {
   test.prop([bibliotecaArbitraria])(
-    'cada documento sale exactamente una vez y ninguna copia sale',
+    'cada documento publicable sale exactamente una vez, y ni las copias ni los de origen salen',
     (biblioteca) => {
       const { recursos } = biblioteca;
-      const documentos = [...recursos.keys()].filter((id) => original(recursos, id) === id);
+      const documentos = [...recursos.values()]
+        .filter(({ id, acceso }) => original(recursos, id) === id && acceso !== 'documento-de-origen')
+        .map(({ id }) => id);
       const { ids } = compactar(biblioteca).obras;
       expect(new Set(ids).size).toBe(ids.length);
       expect([...ids].sort()).toEqual(documentos.sort());

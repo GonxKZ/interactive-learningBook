@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Recurso } from '#dominio/catalogo/recurso.ts';
 import type { Hipergrafo } from '#dominio/hipergrafo/hipergrafo.ts';
 import { carpeta, hipergrafo, obra, ruta, tema } from './_pruebas/obras.ts';
-import { compactar } from './catalogo.ts';
+import { compactar, sePublica } from './catalogo.ts';
 import { NIVELES_EN_ORDEN } from './lectura.ts';
 import { TIPOS_EN_ORDEN } from './nombres.ts';
 
@@ -221,6 +221,35 @@ describe('catálogo compacto del explorador', () => {
     expect(compacto.obras.ids).toEqual([]);
     expect(compacto.anios).toEqual({ desde: 0, hasta: 0 });
     expect(compacto.opciones.tipo).toEqual([]);
+  });
+
+  it('los documentos de origen no se publican: ni salen, ni cuentan, ni dejan su carpeta', () => {
+    const compacto = compactar(
+      biblioteca(
+        [
+          obra({ id: 'a', anioOriginal: 1990 }),
+          obra({
+            id: 'origen',
+            carpeta: '00_fuentes_origen',
+            acceso: 'documento-de-origen',
+            anioOriginal: 2026,
+          }),
+          obra({ id: 'copia', carpeta: '07_c_y_cpp_estandares_y_modelo_de_objetos', copiaDe: 'origen' }),
+        ],
+        hipergrafo({ hiperaristas: [tema('he-x', { recursos: ['a', 'origen', 'copia'] })] }),
+      ),
+    );
+    expect(compacto.obras.ids).toEqual(['a']);
+    expect(compacto.opciones.carpeta.map(({ clave }) => clave)).toEqual(['01']);
+    expect(compacto.opciones.acceso.map(({ clave }) => clave)).toEqual(['obra-abierta']);
+    expect(compacto.miembros.tema).toEqual([[0]]);
+    expect(compacto.anios).toEqual({ desde: 1990, hasta: 1990 });
+  });
+
+  it('dice qué se publica y qué no', () => {
+    expect(sePublica(obra({ id: 'a' }))).toBe(true);
+    expect(sePublica(obra({ id: 'b', acceso: 'referencia-comercial' }))).toBe(true);
+    expect(sePublica(obra({ id: 'c', acceso: 'documento-de-origen' }))).toBe(false);
   });
 
   it('copia la lista de autores tal cual', () => {

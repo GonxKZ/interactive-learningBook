@@ -6,6 +6,8 @@
  * aquí la copia suma al original su carpeta, sus temas y sus rutas, y todo lo que solo admite un valor
  * (título, año, tipo, nivel, acceso, licencia) lo pone el original.
  *
+ * Los documentos de origen, el material de partida del proyecto, no se publican: no salen ni cuentan.
+ *
  * Las obras se guardan en orden de lectura: carpeta a carpeta, en el orden en que se apoyan unas en
  * otras, y dentro de cada carpeta como dice `ordenDeLectura`. Así una obra es un número, su posición.
  */
@@ -108,6 +110,11 @@ function claveDeRuta(id: string, usadas: Set<string>): string {
   return reservar(numero ?? id.replace(/^track-/u, ''), usadas);
 }
 
+/** Si una obra se enseña en el sitio. Su acceso lo dice: un documento de origen no se publica. */
+export function sePublica(recurso: Pick<Recurso, 'acceso'>): boolean {
+  return recurso.acceso !== 'documento-de-origen';
+}
+
 export function compactar(biblioteca: Pick<Biblioteca, 'recursos' | 'hipergrafo'>): CatalogoCompacto {
   const { recursos, hipergrafo } = biblioteca;
 
@@ -127,7 +134,9 @@ export function compactar(biblioteca: Pick<Biblioteca, 'recursos' | 'hipergrafo'
     return id;
   };
 
-  const documentos = [...recursos.values()].filter(({ id }) => originalDe(id) === id);
+  const documentos = [...recursos.values()].filter(
+    (recurso) => originalDe(recurso.id) === recurso.id && sePublica(recurso),
+  );
   const carpetas = [...new Set(documentos.map(({ carpeta }) => carpeta))].sort();
   const enOrden: readonly Recurso[] = carpetas.flatMap((carpeta) => {
     const suyas = documentos.filter((documento) => documento.carpeta === carpeta);

@@ -27,10 +27,15 @@ function real() {
 }
 
 describe.skipIf(raiz === null)('el explorador con el catálogo real', () => {
-  test('cada documento sale una vez', () => {
+  test('cada documento sale una vez, y los de origen no salen', () => {
     const { biblioteca, compacto } = real();
-    const copias = [...biblioteca.recursos.values()].filter(({ copiaDe }) => copiaDe !== null).length;
-    expect(compacto.obras.ids).toHaveLength(biblioteca.recursos.size - copias);
+    const recursos = [...biblioteca.recursos.values()];
+    const copias = recursos.filter(({ copiaDe }) => copiaDe !== null).length;
+    const deOrigen = recursos.filter(({ acceso }) => acceso === 'documento-de-origen');
+    expect(deOrigen.length).toBeGreaterThan(0);
+    expect(compacto.obras.ids).toHaveLength(biblioteca.recursos.size - copias - deOrigen.length);
+    expect(compacto.obras.ids.filter((id) => deOrigen.some((origen) => origen.id === id))).toEqual([]);
+    expect(compacto.opciones.carpeta.map(({ clave }) => clave)).not.toContain('00');
   });
 
   test('sabe nombrar en castellano todas las familias de licencias', () => {
@@ -39,9 +44,10 @@ describe.skipIf(raiz === null)('el explorador con el catálogo real', () => {
     expect(compacto.opciones.licencia.filter(({ clave }) => !conocidas.has(clave))).toEqual([]);
   });
 
-  test('ofrece todas las carpetas, temas y rutas del hipergrafo', () => {
+  test('ofrece todas las carpetas, temas y rutas del hipergrafo, menos la de los documentos de origen', () => {
     const { biblioteca, compacto } = real();
-    expect(compacto.opciones.carpeta).toHaveLength(biblioteca.hipergrafo.carpetas.length);
+    const publicadas = biblioteca.hipergrafo.carpetas.filter(({ id }) => id !== '00_fuentes_origen');
+    expect(compacto.opciones.carpeta).toHaveLength(publicadas.length);
     expect(compacto.opciones.tema).toHaveLength(biblioteca.hipergrafo.hiperaristas.length);
     expect(compacto.opciones.ruta).toHaveLength(biblioteca.hipergrafo.rutas.length);
     expect(

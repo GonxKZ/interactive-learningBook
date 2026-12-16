@@ -1,0 +1,1748 @@
+{
+  "que": "Expresiones de C23 compiladas con UBSan en modo trampa frente al modelo de C de lab01/enteros",
+  "orden": "nice -n 10 node pruebas/lab01/enteros/contrastar.ts",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "semilla": "20261216",
+  "muestras": 1000,
+  "casos": 3100820,
+  "diferencias": 0,
+  "grupos": [
+    {
+      "operador": "+",
+      "tipoA": "signed char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "734369690135b8a967068afac6ba240b6c3c8fd8b7570ca98c366c9511b53a32"
+    },
+    {
+      "operador": "+",
+      "tipoA": "signed char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "1220fe2f1810c73181efc4475affbbb6dfebbe2be1f546816e856b71fae3387a"
+    },
+    {
+      "operador": "+",
+      "tipoA": "unsigned char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "d5bcea11c441965c4418514d8af0699bd8e39613b1e81f4c47deabdb2db7a88c"
+    },
+    {
+      "operador": "+",
+      "tipoA": "unsigned char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "ed80544d3f3e15d39bd82ab3650925c4bc27fb27de119bb93c46694038673a96"
+    },
+    {
+      "operador": "+",
+      "tipoA": "short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "364e1aa7586c5e54a7e5054d86f017763088cfd87df26d41d6cab27762440b30"
+    },
+    {
+      "operador": "+",
+      "tipoA": "short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "c688163601b21533952dbdd407befe629b204c579893abb4d6f0750376c3a071"
+    },
+    {
+      "operador": "+",
+      "tipoA": "unsigned short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "79435c8c4dd4ea39d29724e538b2382d26f3813a3321e7dc8d2b3329c43a6f3f"
+    },
+    {
+      "operador": "+",
+      "tipoA": "unsigned short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "1d9eeb66aa97cca71c29f5df7879f54977a02adff3504b74c7727a2a7fdda040"
+    },
+    {
+      "operador": "+",
+      "tipoA": "int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "18533e25caed585fcb1394d4c71db65d33ef66fe2d26758b405d1aff1e2de6a6"
+    },
+    {
+      "operador": "+",
+      "tipoA": "int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "3032dc4ab1d0ad10711d48b453622d67dfd8553844fe1320e3165e42011f0632"
+    },
+    {
+      "operador": "+",
+      "tipoA": "unsigned int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "7c136b4e6693c73d19c5a1b32c7515818bbee4bc7c1e3dab99f811a86880708c"
+    },
+    {
+      "operador": "+",
+      "tipoA": "unsigned int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "939aef65af478d285850bb594fdd0a30f896dd3c13ac26334fe1bff04df6cfee"
+    },
+    {
+      "operador": "+",
+      "tipoA": "long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "1db0f00b961bf112097cd59eb989da0534c89b36312a0db9d30b4c118459df04"
+    },
+    {
+      "operador": "+",
+      "tipoA": "long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "8fa531abe234ba75762b1de9ea1bf811d03b0ea6d0ed56111821db895bd48be3"
+    },
+    {
+      "operador": "+",
+      "tipoA": "unsigned long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "bcf36e0c5d3382ea8dc148da48e0a4adfa3fcc6ad27120d20ebe63cc5a4d62e0"
+    },
+    {
+      "operador": "+",
+      "tipoA": "unsigned long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "7f0f9b45f326350c7872b0fa08be6098c9684ad5d04f593ccb9ca319454067e3"
+    },
+    {
+      "operador": "-",
+      "tipoA": "signed char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "4d3b24e0b8dddc02c4edc512238e9ed1f82f9d8cbec473388223c6119f6cfc19"
+    },
+    {
+      "operador": "-",
+      "tipoA": "signed char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "3aa618a71fdbecc35d470f2448a414c0f702c6364a143e1b7e8c1bc3965af79c"
+    },
+    {
+      "operador": "-",
+      "tipoA": "unsigned char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "118cabde1647119e2611d6ed39e68c9cb9b0f8ad479b483fa2865359b0ddf99a"
+    },
+    {
+      "operador": "-",
+      "tipoA": "unsigned char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "7eca03506319100025395b4bdcc9bf0aff127b72e6ecae3ddd63cbd93fa30f75"
+    },
+    {
+      "operador": "-",
+      "tipoA": "short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "cb4f2d7de4d159ba7ddf68f5e1de69719754d52ea3954588fb0b161a065afc85"
+    },
+    {
+      "operador": "-",
+      "tipoA": "short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "b0efefacb418fec20137d327559165a2382db2fa79b15d35be251d83a6518f9c"
+    },
+    {
+      "operador": "-",
+      "tipoA": "unsigned short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "148ecee66e6a4928328eb19fce7b19c31f476b53ce4315ff051b4c58e41de6ef"
+    },
+    {
+      "operador": "-",
+      "tipoA": "unsigned short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "e3694befb9ab94df23ad40d7455e0bd098558afc6c98c964928e8079aacc8a0c"
+    },
+    {
+      "operador": "-",
+      "tipoA": "int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "26af3b385f6f77137cadb28565ba6ff2057c3925a26a074d99747e52f8101969"
+    },
+    {
+      "operador": "-",
+      "tipoA": "int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "f5083464a89cdb3a4cbfff2479d7c4bdc552d20a95a5c0cb7746fbc37080687f"
+    },
+    {
+      "operador": "-",
+      "tipoA": "unsigned int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "1df6d535485a7f056fbae51011f815087ef6220d45cc755737f170d1fdc4cc5d"
+    },
+    {
+      "operador": "-",
+      "tipoA": "unsigned int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "63a549b195d547c11bbe51d922239f7343c930681a152f3173ecc327118147a4"
+    },
+    {
+      "operador": "-",
+      "tipoA": "long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "cd59d29ba9c0569ca9d835f0bd03c322798807e029f6365de022b56c7a1f0911"
+    },
+    {
+      "operador": "-",
+      "tipoA": "long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "8458804956f2efbd8b29e4e7982652a05c145772b8d8474cb4031bbd567538e8"
+    },
+    {
+      "operador": "-",
+      "tipoA": "unsigned long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "8274911518534ba03f8613d91768228b24e95dd6646fe777128b4523f0a36380"
+    },
+    {
+      "operador": "-",
+      "tipoA": "unsigned long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "65b8f5b20113e4677b3ab1516c4d85b632c180baac5f0379c7889419c822badb"
+    },
+    {
+      "operador": "*",
+      "tipoA": "signed char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "0002898b129b6c7f2ce0459a2c916fd5fe92087f5095c3421db2e698de7bff2d"
+    },
+    {
+      "operador": "*",
+      "tipoA": "signed char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "4b5726ef28a4d3aa005d8fe82eb78c8188ae57043bc8f8c1dc595209fd0356d2"
+    },
+    {
+      "operador": "*",
+      "tipoA": "unsigned char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "108f5d4d42007e4c8e99a872c715087cfc219c273bc3997452301fd016150e95"
+    },
+    {
+      "operador": "*",
+      "tipoA": "unsigned char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "e6f0ad9773eed74e31abbc40003576e88084aa6507b21e7ac27f2a7ee6542e56"
+    },
+    {
+      "operador": "*",
+      "tipoA": "short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "fd653585672acaecf716df3c79629926457ef69f76a9bb6350ed9df1aadddc0a"
+    },
+    {
+      "operador": "*",
+      "tipoA": "short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "fe06165327dc9089ac743bb8b911d42d74907a73868bb725ca89d15cb530c7f6"
+    },
+    {
+      "operador": "*",
+      "tipoA": "unsigned short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "60c2965a939f435b2677eb204fc15a6b5382084bfd904eb4beae2ddc4fed018b"
+    },
+    {
+      "operador": "*",
+      "tipoA": "unsigned short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "bc0fd9d40314e27c33e82019a45e2261d813f952b845f86de2ef2dae1fb48dec"
+    },
+    {
+      "operador": "*",
+      "tipoA": "int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "a3dee1e87d00d0a9892a558a90dd8331d16a44858ed7d57b55682e25c811f630"
+    },
+    {
+      "operador": "*",
+      "tipoA": "int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "dbb1d54655ec1ba3dab19154769d802379ff7f9cc0af8cbd6befa4fe0ae714bc"
+    },
+    {
+      "operador": "*",
+      "tipoA": "unsigned int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "0958d303335cc17afc49891f4fe766c073b51c9fe5d24f381b33acc18fd317ad"
+    },
+    {
+      "operador": "*",
+      "tipoA": "unsigned int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "d4e0c95f024019a7392cf81bf05a86951c4c1ffed4b5a810fe897cae3e5e1fcf"
+    },
+    {
+      "operador": "*",
+      "tipoA": "long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "72146ec6bec1b97546e77fed8d5b54a63a14ece9422fadb5194a546d86d6d035"
+    },
+    {
+      "operador": "*",
+      "tipoA": "long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "01fd3bf6af78472a3be6bb940dd5697542623722a64ff6111d79ee0aa8feeca1"
+    },
+    {
+      "operador": "*",
+      "tipoA": "unsigned long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "e5950e9a66b1ef6e85f7c677ca9cc889e2ea37daf22465c14789d346e1c6907b"
+    },
+    {
+      "operador": "*",
+      "tipoA": "unsigned long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "33a03e23b0e67ed4c1159c54b2619018b133bf0c82605b1665f18247c7270907"
+    },
+    {
+      "operador": "/",
+      "tipoA": "signed char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "df3228c46b89ac0f2fbf3acf628320660b0bf7df2edc07bce1b8887adea939ed"
+    },
+    {
+      "operador": "/",
+      "tipoA": "signed char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "5394d7dacd577a7e332643163e19d75deac82d6976312d415c684657d740570c"
+    },
+    {
+      "operador": "/",
+      "tipoA": "unsigned char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "a405018081e54f1bee273b0f7cada1f0cf9ce17770a84bc5edd61e0ef03f06c9"
+    },
+    {
+      "operador": "/",
+      "tipoA": "unsigned char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "fad11f98f624d8f27a187f999e62b1414034a75a382818e2cabd44284ea9e160"
+    },
+    {
+      "operador": "/",
+      "tipoA": "short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "ebe6916ac943b288c42512334543e8b4029b910d169ed7a5f350e97f78948aad"
+    },
+    {
+      "operador": "/",
+      "tipoA": "short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "d45599fa7834535aa3e1d307bbff10c2956929e807bc23c73bce3e9bc94bce4e"
+    },
+    {
+      "operador": "/",
+      "tipoA": "unsigned short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "dc43470f9ddad160eefbc8b8a099858165f7836445aa8aabb89ef8a42569b8d2"
+    },
+    {
+      "operador": "/",
+      "tipoA": "unsigned short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "cdb41cb9c2b60c19ce1fdff554869bf939f9c5a91a3605694603162002afa405"
+    },
+    {
+      "operador": "/",
+      "tipoA": "int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "d7db5522354c7cfbf725da8fb11101e6cceb24b0a0cd66453c621a6c2879a002"
+    },
+    {
+      "operador": "/",
+      "tipoA": "int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "b5f5d294bcc15df8dcd87d6ca51cae4d7d14b437785b2eb327ae4f26c31d2354"
+    },
+    {
+      "operador": "/",
+      "tipoA": "unsigned int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "2a406aba046f9a2a97861694a0e2e726177253ed2494d3e27efcec0efbf4c37c"
+    },
+    {
+      "operador": "/",
+      "tipoA": "unsigned int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "9fc970a3e987e7b5e7e61ccaa3dbd50d57babd66d87ab60bb4d486069ac8ffb3"
+    },
+    {
+      "operador": "/",
+      "tipoA": "long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "6a1151f9cbdd9f7654eaf5c31352d4915e022ca5b21e3172d4c3c26292bc9b18"
+    },
+    {
+      "operador": "/",
+      "tipoA": "long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "3bb84ad0126401faad68fce1f7b286b9698ff5f668d093174d2dc51825c1fbeb"
+    },
+    {
+      "operador": "/",
+      "tipoA": "unsigned long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "76aa9f8b054aa5029c37f7309a04b653c306c3938c06306ed0175c7aac3af58a"
+    },
+    {
+      "operador": "/",
+      "tipoA": "unsigned long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "026a26393ef562c4d9c9027439a1a225fddbdf1ddf2cc2a6204ce34afe6699c6"
+    },
+    {
+      "operador": "%",
+      "tipoA": "signed char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "409190782a355a8eb7a33387a9232a51282a68d023708d7e3cd7d5a7463afcd1"
+    },
+    {
+      "operador": "%",
+      "tipoA": "signed char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "d3e4ace390bb7f7b8794dc3ebc6b486f7424a7f463db9411859b2f3b1d5421e3"
+    },
+    {
+      "operador": "%",
+      "tipoA": "unsigned char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "727c7ae0dab6520476dd45a8a96c24592169f2b4e6a118786e59b609223041e7"
+    },
+    {
+      "operador": "%",
+      "tipoA": "unsigned char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "d72ca9da7950be3ee8fe5a413be16c5ea8344ebf09cf7ac8b58ffe6e2ba46ff8"
+    },
+    {
+      "operador": "%",
+      "tipoA": "short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "70f1fd754219cb3072e794d2246d6c847f4e24fae882f9d5825289cdd7545b10"
+    },
+    {
+      "operador": "%",
+      "tipoA": "short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "070600190363675279e837aac3e874865c11549ba034b545f14708761c927d7b"
+    },
+    {
+      "operador": "%",
+      "tipoA": "unsigned short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "d29454280ae2614e920bf6e685ff6f658a7c9740e5cc40353af11f35f9016634"
+    },
+    {
+      "operador": "%",
+      "tipoA": "unsigned short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "f044a7023680d1bc546a6d592bde213d592f1f5c6c09329e0460fb103fb2bc37"
+    },
+    {
+      "operador": "%",
+      "tipoA": "int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "c68aff83028c21762db8959ad8ad8c6bc955f47d7b2e6213f93e745201c4cfd1"
+    },
+    {
+      "operador": "%",
+      "tipoA": "int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "c71c5adfddc5f071ef2f90fe5f959716f9d67fa2665eed430794048b495b9829"
+    },
+    {
+      "operador": "%",
+      "tipoA": "unsigned int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "c34e2bdff486b8af45d0b7fdb0f21c25c13303c54316f6b0ca26dba801460f8a"
+    },
+    {
+      "operador": "%",
+      "tipoA": "unsigned int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "6ccad7c390a0575b1c4ad5e94e8c36aea83d3bf624f3a020dfa71c6a6ceb18a3"
+    },
+    {
+      "operador": "%",
+      "tipoA": "long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "fb9c612ea1bb2b94b3f7dbdeab1f0821d79c4b2f03ff3c1a6dd1c891be425867"
+    },
+    {
+      "operador": "%",
+      "tipoA": "long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "928024cee60605ae0c4a84c7bc735fa9a128c91324d54cd18a113e566077081a"
+    },
+    {
+      "operador": "%",
+      "tipoA": "unsigned long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "0af292081a212b46dcf0f9b7e0e5026bfe61e1f5a54f24f67b71a91bf3ba9fb7"
+    },
+    {
+      "operador": "%",
+      "tipoA": "unsigned long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "475192982a21f23242205c7bc7b79d70541cd402a433c1a426ba97a26a009be8"
+    },
+    {
+      "operador": "<<",
+      "tipoA": "signed char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "650e5aa8a0ae5e0281ad342912ee62d6abe1db4528d6c9bc61df77e09e75f940"
+    },
+    {
+      "operador": "<<",
+      "tipoA": "signed char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "650e5aa8a0ae5e0281ad342912ee62d6abe1db4528d6c9bc61df77e09e75f940"
+    },
+    {
+      "operador": "<<",
+      "tipoA": "unsigned char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "29a478334fd0a5dc2bfc5bef11c428ee73c6255d0fc15c9ec231502ae7a34d24"
+    },
+    {
+      "operador": "<<",
+      "tipoA": "unsigned char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "29a478334fd0a5dc2bfc5bef11c428ee73c6255d0fc15c9ec231502ae7a34d24"
+    },
+    {
+      "operador": "<<",
+      "tipoA": "short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "e77bd6144056aa2dbb041e7e695ac2cc969b951b7481627f69f5857b852e16d0"
+    },
+    {
+      "operador": "<<",
+      "tipoA": "short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "6549d55af12b2b79596f2e724ef32cc686180b871ef229031a917f8ad2c7ac7f"
+    },
+    {
+      "operador": "<<",
+      "tipoA": "unsigned short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "d54938f7dd76fb80fa52de71d8808b8a134e69279c3dc46a8aafe170944cc9ce"
+    },
+    {
+      "operador": "<<",
+      "tipoA": "unsigned short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "cb6d33c11df6c1776eaa56d652cd8c21fa6eff19eb18bec0da802fbb1a1f26ba"
+    },
+    {
+      "operador": "<<",
+      "tipoA": "int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "23b764e08e9130b11a50af2b5bf5452d84e7a52d8fb0a2d489ad86a7c3e6aff7"
+    },
+    {
+      "operador": "<<",
+      "tipoA": "int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "1cdea43a72f2fc2d5908cb65ab3c27a8e912ecb1bd36c60d3f8baac750f119d9"
+    },
+    {
+      "operador": "<<",
+      "tipoA": "unsigned int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "63d9f0379ea083874526f4ba33d76f60e96e08b8661e51202d5ecf3f4b647d05"
+    },
+    {
+      "operador": "<<",
+      "tipoA": "unsigned int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "e43078977549f570f88152395d8645c700352f796e470705238442f75a78b774"
+    },
+    {
+      "operador": "<<",
+      "tipoA": "long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "a6bf83b535790dc8a49c1d4da701c2e49a504bca088e9d52eb5d0dba43e092f9"
+    },
+    {
+      "operador": "<<",
+      "tipoA": "long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "e9947ab4d4216ba598bdad7bd9671778946a7ff388f661d78afd8a9a379b4c8e"
+    },
+    {
+      "operador": "<<",
+      "tipoA": "unsigned long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "bb223662278cafbf7479c4cbcdb02748ac3b3cae92439e4dc1ccd6e1387b8766"
+    },
+    {
+      "operador": "<<",
+      "tipoA": "unsigned long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "07844d48891350c6361e48bde8b071fe3488e18a0636574ae57fcbe3feb0f40f"
+    },
+    {
+      "operador": ">>",
+      "tipoA": "signed char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "cb967a2bef05147f77d011363a363729b0e7b9360ad2605203fc26bd1d3da253"
+    },
+    {
+      "operador": ">>",
+      "tipoA": "signed char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "cb967a2bef05147f77d011363a363729b0e7b9360ad2605203fc26bd1d3da253"
+    },
+    {
+      "operador": ">>",
+      "tipoA": "unsigned char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "ec5149270e4c2ebf20fd4069f7c7641c69568a400e016336a5e2e2938b6c2b7c"
+    },
+    {
+      "operador": ">>",
+      "tipoA": "unsigned char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "ec5149270e4c2ebf20fd4069f7c7641c69568a400e016336a5e2e2938b6c2b7c"
+    },
+    {
+      "operador": ">>",
+      "tipoA": "short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "aed98ac9a3fa7f980684a0243549ce5117dada287c3fecc874acfec616b8e2a4"
+    },
+    {
+      "operador": ">>",
+      "tipoA": "short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "7e2784042572eb58f219a5a690806e62c3b18b0890f04305c9a3b054d2f6e777"
+    },
+    {
+      "operador": ">>",
+      "tipoA": "unsigned short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "55bd1fe365ced4f965a5cf1fb319010616c90f287f88d2e14231215ffb227638"
+    },
+    {
+      "operador": ">>",
+      "tipoA": "unsigned short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "f217ae201686025ce0c398b67ab7c753fb3a61d0bb7cccb40e572ab01e5c78ab"
+    },
+    {
+      "operador": ">>",
+      "tipoA": "int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "0e432409b60761b5c74bf2303a7bccbcc074bfb89b7ad1a6163a4c02777d8154"
+    },
+    {
+      "operador": ">>",
+      "tipoA": "int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "f8225abd55e58b81061ef5f5ace074d93cdb0cce74c8516fce9a2570e2e83821"
+    },
+    {
+      "operador": ">>",
+      "tipoA": "unsigned int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "521dc857e6094603dd1d71ebf31928072c930a126810bacc24c7a17c03cdfdac"
+    },
+    {
+      "operador": ">>",
+      "tipoA": "unsigned int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "947cde62a4073eae3d81a4b58db75a3236adc97e9a48339ebe9fc6b498014ae9"
+    },
+    {
+      "operador": ">>",
+      "tipoA": "long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "7cdc0378b6aa2672e2a11956da9c4e53b7884bc7768f079c5571be1b6d0bfd1f"
+    },
+    {
+      "operador": ">>",
+      "tipoA": "long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "4d7723141338dabcbe85aa1838df02998976dc6446416f74fce7c44ee2a0357b"
+    },
+    {
+      "operador": ">>",
+      "tipoA": "unsigned long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "b03a5e83b56fb156e4ef63109fd2258df0eb345d4a77851f275ecdb881a03d38"
+    },
+    {
+      "operador": ">>",
+      "tipoA": "unsigned long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "8d0b6692e6a0d74cb47dcf93b918accbfd2e8ad8294141cada01257f3a37d7f4"
+    },
+    {
+      "operador": "&",
+      "tipoA": "signed char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "70328aafde13abbc394755615eab1f9a42779945b27ed77aaa66a5908ee34b78"
+    },
+    {
+      "operador": "&",
+      "tipoA": "signed char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "7d6a9767594e887267432e46fca8f8605050adee6f5dba3f99aedf8ddb5acc18"
+    },
+    {
+      "operador": "&",
+      "tipoA": "unsigned char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "d54fa137f241c0a6b8d65c00a7e4b675888ba10076ad64f4993231cd01898025"
+    },
+    {
+      "operador": "&",
+      "tipoA": "unsigned char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "d54fa137f241c0a6b8d65c00a7e4b675888ba10076ad64f4993231cd01898025"
+    },
+    {
+      "operador": "&",
+      "tipoA": "short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "303bff3004e8e9a0211719849414a5c73cad96301904284e452c489e04a94c57"
+    },
+    {
+      "operador": "&",
+      "tipoA": "short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "069b0bdb69516fa960a0b5e2c45d59a3d2379bdfa46b49ab02166341248e607a"
+    },
+    {
+      "operador": "&",
+      "tipoA": "unsigned short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "e4ae69209ad51f85542e13521e335443f8d83f59026b8755fcf7a98fe0a4e7e1"
+    },
+    {
+      "operador": "&",
+      "tipoA": "unsigned short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "b150cf2395845d925bd978ba21b2836f9a4c4098fb05c789c4b65f8d5440ccdc"
+    },
+    {
+      "operador": "&",
+      "tipoA": "int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "76933f30057a4341f00ea1c685e1abfc71578d319463b228d138e7dc632330b9"
+    },
+    {
+      "operador": "&",
+      "tipoA": "int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "bd0c5cd19396516e9b995ce70055dee22a23f520a8ce9a034f0e396674f9c9b5"
+    },
+    {
+      "operador": "&",
+      "tipoA": "unsigned int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "9eee02034d744f24ba197d8b9de128563c2c4ddbc9d8be00e82ee78f971dabff"
+    },
+    {
+      "operador": "&",
+      "tipoA": "unsigned int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "bb62d1952e4cd756729b82f37b48512dd02d32bfd5fc24362b425a02370f0d15"
+    },
+    {
+      "operador": "&",
+      "tipoA": "long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "ce70eb075f490ef0866975e6c8b5415474c8323b57ae630f86006e5ae6e2bab7"
+    },
+    {
+      "operador": "&",
+      "tipoA": "long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "e3f7b33342f1a4f9c28534a5147212f0e86e4ee5657d097cda2182bbbe0f313a"
+    },
+    {
+      "operador": "&",
+      "tipoA": "unsigned long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "e4545adb316a0fd3649a705e316fee6f347c760d9cb5a1d3f4c05c6959127f46"
+    },
+    {
+      "operador": "&",
+      "tipoA": "unsigned long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "d99a8cb3064961669816e8c9036afd207444ef60ae6ffd4b6397a151c23c8fe4"
+    },
+    {
+      "operador": "|",
+      "tipoA": "signed char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "b8593a976b43f505f37b74f4946001f775cd46d20a1d55cc18d30f48aefa6e59"
+    },
+    {
+      "operador": "|",
+      "tipoA": "signed char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "4e4ca1644d56ab1ba0adcaf7ce034c32711498261f415526649f6a737d5f9bdf"
+    },
+    {
+      "operador": "|",
+      "tipoA": "unsigned char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "b3dcc98f4949f0170234c3bcaf67ee53f711e90c13a66a216692aaa126b0797d"
+    },
+    {
+      "operador": "|",
+      "tipoA": "unsigned char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "258e1d9c706464993d32db22961861a2bf19b214d22d2329b5abc6c2c302477b"
+    },
+    {
+      "operador": "|",
+      "tipoA": "short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "6562cea15d1390c1956b3054c6613c8825cd8ca53a0ba6acaaa10aaadacd843f"
+    },
+    {
+      "operador": "|",
+      "tipoA": "short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "03cf9b5aad34365ee48dc51ae30e333bd7dfcb9ad8f585ffb49fa9e2e61ea02b"
+    },
+    {
+      "operador": "|",
+      "tipoA": "unsigned short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "dcc2873ea365d80b308cb4e990e7ebf8fd371ab3a2bf54c62893b9306a6e6d57"
+    },
+    {
+      "operador": "|",
+      "tipoA": "unsigned short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "30282b550f1c5f82931137c297311447eb5b787893abe88e08fcedc1c5c396bf"
+    },
+    {
+      "operador": "|",
+      "tipoA": "int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "58aa5601555aea40d0a43011ecbef61b003702c8e061b840613377430e7702f5"
+    },
+    {
+      "operador": "|",
+      "tipoA": "int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "a6908fced35ffd49ecdf5752c91cc8ae14af1771e17ee964a84a555a8a262de2"
+    },
+    {
+      "operador": "|",
+      "tipoA": "unsigned int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "be29d216e9d8b690aa88fdd93c4297f3122fd1a722e80725a67a951d1d615f6a"
+    },
+    {
+      "operador": "|",
+      "tipoA": "unsigned int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "a793eab373b71474a4c558f9a210b541fb44717085902622143e509d6386984d"
+    },
+    {
+      "operador": "|",
+      "tipoA": "long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "4caca9ff81871bdfc960bf2d56ab91a1ce9716a5e4391547b1be42489af300c8"
+    },
+    {
+      "operador": "|",
+      "tipoA": "long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "feceeaf40b0f51f1dd00093a9e1b763baad78cbe7553b01c363d40daa5c9bbf9"
+    },
+    {
+      "operador": "|",
+      "tipoA": "unsigned long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "b5773082a93c97202777f16c5c3038cc9d56ff980f17dee2f477e8f9bb8a5341"
+    },
+    {
+      "operador": "|",
+      "tipoA": "unsigned long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "369d96bfc072d6d2d782892864048d74ce84813df38a92cd5eae799766865a76"
+    },
+    {
+      "operador": "^",
+      "tipoA": "signed char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "d01ced673f3055e6aa3bc3311f04daea75a9b321b3297555872155011605ba1d"
+    },
+    {
+      "operador": "^",
+      "tipoA": "signed char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "dc857a0c4d47ce941cdee17b3b65f26e233910bbea34c914b8e54dee07a2bdbb"
+    },
+    {
+      "operador": "^",
+      "tipoA": "unsigned char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "72ba3139726a58b6c53b8829e2aa1b86e7db526b466900630f3e8a58bf535ec7"
+    },
+    {
+      "operador": "^",
+      "tipoA": "unsigned char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "b2b54e2efd81304e057315cb7a89c36ce220c71f73e1227ac1bf128944625e0a"
+    },
+    {
+      "operador": "^",
+      "tipoA": "short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "22b54d693226de3685e409af981d8a8728d17233699b2c632fb7f11e33b82cbc"
+    },
+    {
+      "operador": "^",
+      "tipoA": "short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "d17d3487ac70ce5658e3af57dc7186e69fd1fc0bb989e79cb201ac7bc7deff67"
+    },
+    {
+      "operador": "^",
+      "tipoA": "unsigned short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "f3061cb0341c78d153e9cf5f4437e6bc3ac11d904fcc08e3a762c7adcf1a7ad7"
+    },
+    {
+      "operador": "^",
+      "tipoA": "unsigned short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "ae67e52a55d622065eb681db8b24837f7bf5468340aefc1eacb5b5ace1f4cf4d"
+    },
+    {
+      "operador": "^",
+      "tipoA": "int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "06706eaba1e7f00dabdd9a9f33d003891f6e011580083bc41ac6002394f1c5ce"
+    },
+    {
+      "operador": "^",
+      "tipoA": "int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "8ec5141bf844b88a17d54db0be0c777ed82535582bd423ffed1b795f3faa5e76"
+    },
+    {
+      "operador": "^",
+      "tipoA": "unsigned int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "b7b9c0d35f0234005f3f6e6e4b436abcafd05265029d027cb31255b31e601805"
+    },
+    {
+      "operador": "^",
+      "tipoA": "unsigned int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "2866ccbb0cd55f1c9d1a864524951629a04f00773df190d085a3c0e56a644049"
+    },
+    {
+      "operador": "^",
+      "tipoA": "long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "88bb7457f9230b789f65a0111946c02590a8e426dd758d92cdcafc4534e5b4b0"
+    },
+    {
+      "operador": "^",
+      "tipoA": "long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "8e4d1a70e2fd6c44ba423338a2282f4e1a3c197094057a83bdbcaa86866c7da3"
+    },
+    {
+      "operador": "^",
+      "tipoA": "unsigned long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "2d2ce3dc327d1ff601d5f66ba0401f649bd10b2c8c369108c558987572420368"
+    },
+    {
+      "operador": "^",
+      "tipoA": "unsigned long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "f58c8d559c0f18f9ea420cf43a8593224a6a3da267f62f742a94b796d35457d9"
+    },
+    {
+      "operador": "<",
+      "tipoA": "signed char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "42b6a2aad04d3df5a83f8a80af2539d92638a0dee1e2ee4773b76fd58d86db3c"
+    },
+    {
+      "operador": "<",
+      "tipoA": "signed char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "c005c804a339e2014a40fb8e08b78c6b4ae7bd5d70b6167da4cd6d25be5ed596"
+    },
+    {
+      "operador": "<",
+      "tipoA": "unsigned char",
+      "tipoB": "signed char",
+      "casos": 65536,
+      "huella": "061bcaabfc31db29ed92c6f06eeba7cab908e1504a297bb7b36182c9aae3c085"
+    },
+    {
+      "operador": "<",
+      "tipoA": "unsigned char",
+      "tipoB": "unsigned char",
+      "casos": 65536,
+      "huella": "79abd000196165ec15ed768f4941e7343ed82601959bceb5d217cd20e4ed74f1"
+    },
+    {
+      "operador": "<",
+      "tipoA": "short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "bbca424ea8bde83934c5f379b8423e5e2538d2807763e5e01ca8dd3804d1ce4a"
+    },
+    {
+      "operador": "<",
+      "tipoA": "short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "3d8fb82b952a62f4b377f4afc2921061210a22421279e22820c47e4bde7e1d29"
+    },
+    {
+      "operador": "<",
+      "tipoA": "unsigned short",
+      "tipoB": "short",
+      "casos": 1196,
+      "huella": "9c17997186e96d760015af986a432c40fd6d64054c447ceb26a50f9ccbf71f8b"
+    },
+    {
+      "operador": "<",
+      "tipoA": "unsigned short",
+      "tipoB": "unsigned short",
+      "casos": 1196,
+      "huella": "d65c779b5a667eb4a01560cd8c49168568b214c8d20730cdae1cd19cf7f38f0d"
+    },
+    {
+      "operador": "<",
+      "tipoA": "int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "f46f3ae11578e7b248ee776ed76a38a916aa3e6cbe0ad87d280199d04517e86b"
+    },
+    {
+      "operador": "<",
+      "tipoA": "int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "550600a962f412285606f83f7b7d9bcc09e7ebd34197a1dff328a1e9726609fe"
+    },
+    {
+      "operador": "<",
+      "tipoA": "unsigned int",
+      "tipoB": "int",
+      "casos": 1196,
+      "huella": "2ff2a30854280ff94c85700dae07b128f597e97dd38596e1d28dfa5f2f609ca8"
+    },
+    {
+      "operador": "<",
+      "tipoA": "unsigned int",
+      "tipoB": "unsigned int",
+      "casos": 1196,
+      "huella": "c8cdb626342eea63a57044967b174c70cad1f35caf03bc1278173d055551d473"
+    },
+    {
+      "operador": "<",
+      "tipoA": "long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "e7d752566cce4e3f02c83f175ac946e52435ba5eda2160720f345ead93f71432"
+    },
+    {
+      "operador": "<",
+      "tipoA": "long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "1b0bc017119b469a10d4a5c3d0b4cb9f8c71be17b812a9785f658c3d1a30ece0"
+    },
+    {
+      "operador": "<",
+      "tipoA": "unsigned long",
+      "tipoB": "long",
+      "casos": 1196,
+      "huella": "732180008e8f8955e8e52e523e6bce83712dc13b52b0d8097baa7992b7e278d4"
+    },
+    {
+      "operador": "<",
+      "tipoA": "unsigned long",
+      "tipoB": "unsigned long",
+      "casos": 1196,
+      "huella": "aa35e053e082c8a5e6b4825072e3b4cddb4b80c2b0d6022bd90726b3436b4825"
+    },
+    {
+      "operador": "neg",
+      "tipoA": "signed char",
+      "tipoB": "signed char",
+      "casos": 256,
+      "huella": "c0e4348aff20387b957e77ffbc86afce43feeaf3287025f366afcb8724704523"
+    },
+    {
+      "operador": "neg",
+      "tipoA": "unsigned char",
+      "tipoB": "unsigned char",
+      "casos": 256,
+      "huella": "0ba0dcd2473a12e9b160a8db27d5c36cc29a008f25c3c1ff27a177671f40d887"
+    },
+    {
+      "operador": "neg",
+      "tipoA": "short",
+      "tipoB": "short",
+      "casos": 1014,
+      "huella": "323e6c6d3092a637b3da28cae9cf8348373f18491605c0e27eca8837a74bf38f"
+    },
+    {
+      "operador": "neg",
+      "tipoA": "unsigned short",
+      "tipoB": "unsigned short",
+      "casos": 1014,
+      "huella": "920530001e36a4ca3d26f97ff2aa4b5b1fa32d250612c65937e993b3af891cd9"
+    },
+    {
+      "operador": "neg",
+      "tipoA": "int",
+      "tipoB": "int",
+      "casos": 1014,
+      "huella": "be6b9a934711b56fb17faa6d2110c5a3736159d1dd8ad08de66566a33c2a65a3"
+    },
+    {
+      "operador": "neg",
+      "tipoA": "unsigned int",
+      "tipoB": "unsigned int",
+      "casos": 1014,
+      "huella": "28b61267f3ba69ef2c925e9e9049e99db41b3784627e0f0ee5f3df5b0d575769"
+    },
+    {
+      "operador": "neg",
+      "tipoA": "long",
+      "tipoB": "long",
+      "casos": 1014,
+      "huella": "623f98b67b2f0a0cd61b17f5f4fa64d7e3366e994a96d44cc8d3ef4789d62dc9"
+    },
+    {
+      "operador": "neg",
+      "tipoA": "unsigned long",
+      "tipoB": "unsigned long",
+      "casos": 1014,
+      "huella": "67eeec19290eeb7ef0ded770add13036afb0dc79b405a1037f7826fe7fa0f100"
+    },
+    {
+      "operador": "not",
+      "tipoA": "signed char",
+      "tipoB": "signed char",
+      "casos": 256,
+      "huella": "87b5433d5a95a86e9aefafb706055785ae93db839ac677c7473a659a657a4848"
+    },
+    {
+      "operador": "not",
+      "tipoA": "unsigned char",
+      "tipoB": "unsigned char",
+      "casos": 256,
+      "huella": "b0d43fdbed20cf5a78428beb8c156f93b80c03356caba6a415bbf7597e11cb94"
+    },
+    {
+      "operador": "not",
+      "tipoA": "short",
+      "tipoB": "short",
+      "casos": 1014,
+      "huella": "57c2c106b96003d59ce674b5037599d8eca460c31a31b63a69c23d133a0d037b"
+    },
+    {
+      "operador": "not",
+      "tipoA": "unsigned short",
+      "tipoB": "unsigned short",
+      "casos": 1014,
+      "huella": "ae4d3b2fdb2f01657a368a502b4afb810b3e1adf1c3a5f7f61812c735756c5ca"
+    },
+    {
+      "operador": "not",
+      "tipoA": "int",
+      "tipoB": "int",
+      "casos": 1014,
+      "huella": "213b40a08ea869a719cf3b8017cbace4e67ecdf93b2d14dba7eaa826f600085a"
+    },
+    {
+      "operador": "not",
+      "tipoA": "unsigned int",
+      "tipoB": "unsigned int",
+      "casos": 1014,
+      "huella": "e58ac7309d00e15e197b949e5a49c98edb72942f6a448846cda4465bd0e899fa"
+    },
+    {
+      "operador": "not",
+      "tipoA": "long",
+      "tipoB": "long",
+      "casos": 1014,
+      "huella": "d973e9d3fae60cd53b53283c89472968fa74605628f081bb607f95c2bcbdc791"
+    },
+    {
+      "operador": "not",
+      "tipoA": "unsigned long",
+      "tipoB": "unsigned long",
+      "casos": 1014,
+      "huella": "0371b58dc366f2f3dd6e067a953c48267be5e36373d1350fb6588b2e9c546ace"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "signed char",
+      "tipoB": "unsigned char",
+      "casos": 256,
+      "huella": "ea3da9b508962c25381715b63177c3d4757f9f98f5dc04e7cfed1ed174a29ad9"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "signed char",
+      "tipoB": "short",
+      "casos": 256,
+      "huella": "ffb79c1344071733cad65150e491e5e0c68342c51d6432cd05111cfd8846bd1c"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "signed char",
+      "tipoB": "unsigned short",
+      "casos": 256,
+      "huella": "7d36ac3cebdfad5127cda97cab206dc5a088d70b21628f1d356dd9369cbd4a3e"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "signed char",
+      "tipoB": "int",
+      "casos": 256,
+      "huella": "ab39f1ed41874c0e1e735d8802475fd796fb8c3f970dbace2c1d4b59ba08eac3"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "signed char",
+      "tipoB": "unsigned int",
+      "casos": 256,
+      "huella": "440673296fd729f6e93f6554bb791d0e9006cd115fbe5dc36de0c0dbfb294c59"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "signed char",
+      "tipoB": "long",
+      "casos": 256,
+      "huella": "ffb5c8ec38259eb74307538cf04128d80bee72145ca114d2a221ec26780299e9"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "signed char",
+      "tipoB": "unsigned long",
+      "casos": 256,
+      "huella": "0e7f7a56cb03231aa58c2628837ec0178983e7fe9cceb63cda40e24cb6212a6f"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned char",
+      "tipoB": "signed char",
+      "casos": 256,
+      "huella": "a8214c63f2c92dc00484fa7882c78f6abc45302dbbc6b3a53cad4d63a743d905"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned char",
+      "tipoB": "short",
+      "casos": 256,
+      "huella": "43a9af1373b76468c17c45a829999b53a45420bfce60b0aa7493122463246154"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned char",
+      "tipoB": "unsigned short",
+      "casos": 256,
+      "huella": "fcc54823c4cea212a3c800e9d90f0734f258ea7f8b555bf9eba66c3133b5f057"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned char",
+      "tipoB": "int",
+      "casos": 256,
+      "huella": "12c9fac4e0fbe023594062fd9e414ea2a64f27c119fff654b235dcf8a5fd3989"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned char",
+      "tipoB": "unsigned int",
+      "casos": 256,
+      "huella": "fe52384ed1d0a539ecfe09c9d32093f159a2b189c723d5cb9c74397c9d6304e9"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned char",
+      "tipoB": "long",
+      "casos": 256,
+      "huella": "9e91a3b2478dc528d58ec6d115d1c18820eff30d397eaa9b21f6e65d76e9e02d"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned char",
+      "tipoB": "unsigned long",
+      "casos": 256,
+      "huella": "48817a5e4c78fc4f812a1bac09ab66d265a7d30e1e86b9e690da33a198c8022a"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "short",
+      "tipoB": "signed char",
+      "casos": 1014,
+      "huella": "bec2ac49c76867e2ca64985822aa71760bcbaf4b8a1dd332575235a704ba2408"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "short",
+      "tipoB": "unsigned char",
+      "casos": 1014,
+      "huella": "f0fba89a5d8056649ff693589e539ce74327dce57d8363fa279b210fff519875"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "short",
+      "tipoB": "unsigned short",
+      "casos": 1014,
+      "huella": "1ec043bf661b22ac717c399b92ede5437b7b699e75f47cd513761f9d1c1e1ff7"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "short",
+      "tipoB": "int",
+      "casos": 1014,
+      "huella": "142e7454f0362065dd14a90d2fccbffbd50a0d97e12164951389305c8a51951e"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "short",
+      "tipoB": "unsigned int",
+      "casos": 1014,
+      "huella": "2e77a2edc1ed038c3f96c645932b63826271fb69e444514a15670cb1dd60cddc"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "short",
+      "tipoB": "long",
+      "casos": 1014,
+      "huella": "db58d57fdcdc8e6095b3f8c9755024e2fde12065b248ccbda38ce3643b160051"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "short",
+      "tipoB": "unsigned long",
+      "casos": 1014,
+      "huella": "5bbeaa0edae95ce4367d41a4d68dab48c1f6f68d8d0d6fe2e2b21eff6d0b00b1"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned short",
+      "tipoB": "signed char",
+      "casos": 1014,
+      "huella": "08b328183bf808bdcef798cc38c01d0518cea55b1a15b44cd1d5f9c68553b8be"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned short",
+      "tipoB": "unsigned char",
+      "casos": 1014,
+      "huella": "ce3eec947e8b0625dbf64d96fe975db5720e0e252305ceb05e8169bb394f99c4"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned short",
+      "tipoB": "short",
+      "casos": 1014,
+      "huella": "eafc8718f83dd247069675d65d8b5402fba787dfcf5245bacbfa8a7e3feecf03"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned short",
+      "tipoB": "int",
+      "casos": 1014,
+      "huella": "714372b8d3e9a1f167f657366b9f529112455ccf6e7149ae35ea820e3d5a53a5"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned short",
+      "tipoB": "unsigned int",
+      "casos": 1014,
+      "huella": "6eccff6fb50f82c752c365a26cfe7966f2d07024312d5564de0ce88a03ca8331"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned short",
+      "tipoB": "long",
+      "casos": 1014,
+      "huella": "b9a265515e6529e3941de6eb8dd3d89e95997b89dd11a44aa2046cd3c8b2edff"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned short",
+      "tipoB": "unsigned long",
+      "casos": 1014,
+      "huella": "38eb57706b93e4a6414953a53e634e051274a90e8c30d4ba565451215ba543d7"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "int",
+      "tipoB": "signed char",
+      "casos": 1014,
+      "huella": "9d0675b3277c5e7f4cfe4695c0ef75dddefa7b96885125c08b69b5b8b2a5c9cc"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "int",
+      "tipoB": "unsigned char",
+      "casos": 1014,
+      "huella": "1ff196c8e006c5d6e28cdd8098e788752b5aa30e8bab50dedbb13b6de69af3c2"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "int",
+      "tipoB": "short",
+      "casos": 1014,
+      "huella": "9aebd90ff2dbed8125527c15186437adae3ac59139c05280b828154f3965693d"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "int",
+      "tipoB": "unsigned short",
+      "casos": 1014,
+      "huella": "80a029e3d50db52f50733970f478f3a1b7c0ffd471aa5ab83ef6f0b01f5014a2"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "int",
+      "tipoB": "unsigned int",
+      "casos": 1014,
+      "huella": "0c9bed1fb18549a7f40f094c591287deb5c12ebef80b6e2677088a9cc50a8fd7"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "int",
+      "tipoB": "long",
+      "casos": 1014,
+      "huella": "fa9e1cd1b17d40c98c1aa06f6d52e1e246fa94f94e69e9d3eb8212b708e11e31"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "int",
+      "tipoB": "unsigned long",
+      "casos": 1014,
+      "huella": "aa579d1fa33c969910a10456b3cfd87cea90eeb3357583671e09f94ed6ed36cc"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned int",
+      "tipoB": "signed char",
+      "casos": 1014,
+      "huella": "3ccbf4d545d1003f15439795e03e327bddf9d33dfa7ac51ead0215234dc51517"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned int",
+      "tipoB": "unsigned char",
+      "casos": 1014,
+      "huella": "c41493f8db44ad34dce69ae6fa0eab50a7065a956b1cf3ecf367e6d40906c273"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned int",
+      "tipoB": "short",
+      "casos": 1014,
+      "huella": "da4ad3c1c0772aaf0ae0833ff9c030e4fffbb1e9792a10f2f31aac98569647e6"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned int",
+      "tipoB": "unsigned short",
+      "casos": 1014,
+      "huella": "b202a9ecdbfe358117338974d58ee99c6575792fc690ee54ee9ee7a9f8d4849b"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned int",
+      "tipoB": "int",
+      "casos": 1014,
+      "huella": "59887e9b7d765d75de651c32274bbdd222b9e148ab7f9960b47d18b9ebfb621d"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned int",
+      "tipoB": "long",
+      "casos": 1014,
+      "huella": "48aab5f38ff198e939e34a3dbce5809bc5d4cad9c2c3b09b1fe6a2077e80f028"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned int",
+      "tipoB": "unsigned long",
+      "casos": 1014,
+      "huella": "807f70ca1a880ec6e4cbc6ca545d4774d89303911242e8ce03842b38dc5f918f"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "long",
+      "tipoB": "signed char",
+      "casos": 1014,
+      "huella": "39ad945ccd988124fdcc48e46d3a1b61f6bffaebea8b121d98778e60a9ccb461"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "long",
+      "tipoB": "unsigned char",
+      "casos": 1014,
+      "huella": "83d35060e7bc8d38b26f1866956534baf1c6bafa414651cdf1a35c00a54cdd06"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "long",
+      "tipoB": "short",
+      "casos": 1014,
+      "huella": "2e266e24ef409882324af10f7346acbc3f109f284b236b95267eb3cbe387a12e"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "long",
+      "tipoB": "unsigned short",
+      "casos": 1014,
+      "huella": "ec850972f595840a5cae85176fa2a13d233b30c8c6a25179e19466586a19aaab"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "long",
+      "tipoB": "int",
+      "casos": 1014,
+      "huella": "5c9a00f0ccc98bc530fb56bfcb23f71a0972ceb27277e9d46c093c8d31425026"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "long",
+      "tipoB": "unsigned int",
+      "casos": 1014,
+      "huella": "0290ef9b3dfe380e49457c2d6f52780b2113eb74b81ff9b8e9354b613d51247a"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "long",
+      "tipoB": "unsigned long",
+      "casos": 1014,
+      "huella": "9cf357f9fb3282a44327ffe51fb8fd01cb957e4c856839598931a6cf950124e1"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned long",
+      "tipoB": "signed char",
+      "casos": 1014,
+      "huella": "249ffb38b27c060053f0ef6f905f8063972989eaa874377d5e17ea4f5383e98d"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned long",
+      "tipoB": "unsigned char",
+      "casos": 1014,
+      "huella": "f0dca1f3bf95ecf7ec5893228f8082c299a23df76b905af23fb47c02da483382"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned long",
+      "tipoB": "short",
+      "casos": 1014,
+      "huella": "07d3472dea7ed1f37ca020af30aa756ea2951d93de2db045c82efd736ca535b8"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned long",
+      "tipoB": "unsigned short",
+      "casos": 1014,
+      "huella": "e5b52258e0772c8c1e5abed5f083e7a3b63b73957223ecb77c41ba2c94f99b41"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned long",
+      "tipoB": "int",
+      "casos": 1014,
+      "huella": "247897458f2a3e571e2775609c4122833a433982d2c2bc68b218a8fd4c4c2d88"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned long",
+      "tipoB": "unsigned int",
+      "casos": 1014,
+      "huella": "1e15c7a22454146c8d83f9c34b3520c6a1c56771261532decf9494603be09fac"
+    },
+    {
+      "operador": "cast",
+      "tipoA": "unsigned long",
+      "tipoB": "long",
+      "casos": 1014,
+      "huella": "169ea83a8595f7c309783b1ef0b2f779ba15b58497bf9e4b4eb7a85f07929222"
+    }
+  ]
+}

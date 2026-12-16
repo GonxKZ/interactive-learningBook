@@ -1,0 +1,572 @@
+{
+  "que": "Instrucciones de enteros de x86-64 ejecutadas en la CPU frente al motor de lab01/enteros",
+  "orden": "nice -n 10 node pruebas/lab01/enteros/contrastar.ts",
+  "compilador": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "procesador": "AMD Ryzen 9 8945HS w/ Radeon 780M Graphics",
+  "semilla": "20261216",
+  "muestras": 1000,
+  "casos": 1095166,
+  "diferencias": 0,
+  "grupos": [
+    {
+      "instruccion": "add",
+      "anchura": 8,
+      "hasta": 8,
+      "casos": 65536,
+      "huella": "56b8509172ae4ea36d39245dc96b2bfe9fe1c42711978ce2a68be09aa60bfbf7"
+    },
+    {
+      "instruccion": "add",
+      "anchura": 16,
+      "hasta": 16,
+      "casos": 1196,
+      "huella": "391b9fbc184ede42c54e11c3bcf2ffa7a2527bc034980fe302c5ed1b1c4e7a86"
+    },
+    {
+      "instruccion": "add",
+      "anchura": 32,
+      "hasta": 32,
+      "casos": 1196,
+      "huella": "5d33def5da18d5d5f25507e336d310ce40b723049514d1ca1d5605ef2852bbec"
+    },
+    {
+      "instruccion": "add",
+      "anchura": 64,
+      "hasta": 64,
+      "casos": 1196,
+      "huella": "bb4f7fb428b19020dc9a4650b08250ece428c026e2d1dea8b794e81605d8401e"
+    },
+    {
+      "instruccion": "sub",
+      "anchura": 8,
+      "hasta": 8,
+      "casos": 65536,
+      "huella": "c89648b41cbf2cdb12b137ea2b6422eea0f5f51b6e1b0dd1246638f50c508c3e"
+    },
+    {
+      "instruccion": "sub",
+      "anchura": 16,
+      "hasta": 16,
+      "casos": 1196,
+      "huella": "a725170e50610acbb3cac0ab8719c40ce29f7925d101f40c780321ce137ec796"
+    },
+    {
+      "instruccion": "sub",
+      "anchura": 32,
+      "hasta": 32,
+      "casos": 1196,
+      "huella": "e0437f9e1965d5657ef174f6db6fff27337d7389ff6e8e548f5fb62785b2e070"
+    },
+    {
+      "instruccion": "sub",
+      "anchura": 64,
+      "hasta": 64,
+      "casos": 1196,
+      "huella": "63a69bf6e2c7a1b9cd37bb64b4f03702f25f6a4aa4b5e04e6a33e4c7e0c63bdf"
+    },
+    {
+      "instruccion": "cmp",
+      "anchura": 8,
+      "hasta": 8,
+      "casos": 65536,
+      "huella": "b98bcf456e9177cf3467731b5dac520f33d8a452a58c72ccc8a912c01920184b"
+    },
+    {
+      "instruccion": "cmp",
+      "anchura": 16,
+      "hasta": 16,
+      "casos": 1196,
+      "huella": "5ccdfe1b7e8bd035492bd06467d65215ce11ceb802de41cdf371c9386150939d"
+    },
+    {
+      "instruccion": "cmp",
+      "anchura": 32,
+      "hasta": 32,
+      "casos": 1196,
+      "huella": "0734b4c9e83f77b37a0bd529d1b9974b9c7875545298c2306b05cdcaebb10493"
+    },
+    {
+      "instruccion": "cmp",
+      "anchura": 64,
+      "hasta": 64,
+      "casos": 1196,
+      "huella": "cee16864d11ff05e3691dd22a582e571a61037447be16156398a4c28726d0f7a"
+    },
+    {
+      "instruccion": "neg",
+      "anchura": 8,
+      "hasta": 8,
+      "casos": 4096,
+      "huella": "9ec18b1d87b0774cfe735ab022986478bc182b8c0d68a3de519ab7dd8d2a9857"
+    },
+    {
+      "instruccion": "neg",
+      "anchura": 16,
+      "hasta": 16,
+      "casos": 1014,
+      "huella": "64bbdbddd4ffee32c6653faf28aafb23961070f48d8236087b8b9467f4e7e26e"
+    },
+    {
+      "instruccion": "neg",
+      "anchura": 32,
+      "hasta": 32,
+      "casos": 1014,
+      "huella": "1e08ab6d6b5308704170d83ab9902ae5b94323148474bd97add656ac2088eadb"
+    },
+    {
+      "instruccion": "neg",
+      "anchura": 64,
+      "hasta": 64,
+      "casos": 1014,
+      "huella": "85f35a9f3279a70bbf58a48fc2680cf49e18d29cb71342e77deeaf785c52318a"
+    },
+    {
+      "instruccion": "not",
+      "anchura": 8,
+      "hasta": 8,
+      "casos": 4096,
+      "huella": "8d20f4560f4272e9a4c193f4b93f98edb29a608d5b2e3d65f2d3cb5f86a165b2"
+    },
+    {
+      "instruccion": "not",
+      "anchura": 16,
+      "hasta": 16,
+      "casos": 1014,
+      "huella": "9a5ea871384361117ca3eb434dc646600abd5d4acc23b80b10c802a584f4f123"
+    },
+    {
+      "instruccion": "not",
+      "anchura": 32,
+      "hasta": 32,
+      "casos": 1014,
+      "huella": "7e2b6f37c0a2ccaa77aaa3b12b2737d6d2c54cb9e5114ddf9c7184876b299931"
+    },
+    {
+      "instruccion": "not",
+      "anchura": 64,
+      "hasta": 64,
+      "casos": 1014,
+      "huella": "2dc6b9e7640215ed6cbd9afe39fa698027b829beec719bae73fb2c6c7e3b045d"
+    },
+    {
+      "instruccion": "and",
+      "anchura": 8,
+      "hasta": 8,
+      "casos": 65536,
+      "huella": "e13a2f10588f7ded9803489fd1d2ae0ad6dcbf93498a48ead38191451dd47d15"
+    },
+    {
+      "instruccion": "and",
+      "anchura": 16,
+      "hasta": 16,
+      "casos": 1196,
+      "huella": "3d64d00eb28641ac1e9209998e712e9b38a66b63628a1ae2d5f4f71b8f36bbbf"
+    },
+    {
+      "instruccion": "and",
+      "anchura": 32,
+      "hasta": 32,
+      "casos": 1196,
+      "huella": "10ecb6b3cd0f420523cd5ffe3f5c83dbc23d365351d4c0b643127363b23231a7"
+    },
+    {
+      "instruccion": "and",
+      "anchura": 64,
+      "hasta": 64,
+      "casos": 1196,
+      "huella": "a9a2a25207014c40c3ba88fe17750dbe2fc53bc6d564586d5c297e8a92fb8cfd"
+    },
+    {
+      "instruccion": "or",
+      "anchura": 8,
+      "hasta": 8,
+      "casos": 65536,
+      "huella": "e400aced2e404256d343dfedb1a5bf1ff71e5ce832176c23ff7bd85d681aaee2"
+    },
+    {
+      "instruccion": "or",
+      "anchura": 16,
+      "hasta": 16,
+      "casos": 1196,
+      "huella": "c029653eba8325b16a1d56b826e5633ca1d848bf89fec3306e6a5e6d86700a7e"
+    },
+    {
+      "instruccion": "or",
+      "anchura": 32,
+      "hasta": 32,
+      "casos": 1196,
+      "huella": "61fe2dd6aadbb72adfe25eec1de941557c47bb39371a33f5e56e1ea6c82629b0"
+    },
+    {
+      "instruccion": "or",
+      "anchura": 64,
+      "hasta": 64,
+      "casos": 1196,
+      "huella": "080171e6a338e88bc3cfd10454086ca250f92e7a832a49f840c05a6f1f9d05ff"
+    },
+    {
+      "instruccion": "xor",
+      "anchura": 8,
+      "hasta": 8,
+      "casos": 65536,
+      "huella": "d8e56d9e96f0e11720bb9346610d9353e4d90dc0669f350931a90215c316b173"
+    },
+    {
+      "instruccion": "xor",
+      "anchura": 16,
+      "hasta": 16,
+      "casos": 1196,
+      "huella": "4353e15034b5bf27c83cc02a251f7ec8cc86e36910405254c48f93d6b7317a31"
+    },
+    {
+      "instruccion": "xor",
+      "anchura": 32,
+      "hasta": 32,
+      "casos": 1196,
+      "huella": "f5f39cbadbe3c2483fd6c31c7a229efff2982370080f9952fdbbf1f14b475568"
+    },
+    {
+      "instruccion": "xor",
+      "anchura": 64,
+      "hasta": 64,
+      "casos": 1196,
+      "huella": "b399148b0b0d5746c01d4b5612e15aeadcc91f763389ccd8a23a2dc3309e9e8d"
+    },
+    {
+      "instruccion": "mul",
+      "anchura": 8,
+      "hasta": 8,
+      "casos": 65536,
+      "huella": "32323ac719f19a63bf7865b6f8e2b45f444d7fa9baceb7f80d9247a7aeb01745"
+    },
+    {
+      "instruccion": "mul",
+      "anchura": 16,
+      "hasta": 16,
+      "casos": 1196,
+      "huella": "b0db188a4c5f5841aceddb636e543b7aff7f559ea1cf098cdf2d1aae9e21aecb"
+    },
+    {
+      "instruccion": "mul",
+      "anchura": 32,
+      "hasta": 32,
+      "casos": 1196,
+      "huella": "9cd9e5e923cefb1101a6243293642dc83b2d9639e06576cdb4a464fe676e0db8"
+    },
+    {
+      "instruccion": "mul",
+      "anchura": 64,
+      "hasta": 64,
+      "casos": 1196,
+      "huella": "b8accf3d1ed55f285d3feab3bbc964a7db5b03000f468e6b5fe4f94873235756"
+    },
+    {
+      "instruccion": "imul",
+      "anchura": 8,
+      "hasta": 8,
+      "casos": 65536,
+      "huella": "5d0dd4760f3b2bcf1ee7442e92e743923ffa2a269ebe30f673d5d02dbcfee44e"
+    },
+    {
+      "instruccion": "imul",
+      "anchura": 16,
+      "hasta": 16,
+      "casos": 1196,
+      "huella": "7f9744461b7ca2b04a195a59542c98af72a86a628e4ec1ad23d475a66e89a401"
+    },
+    {
+      "instruccion": "imul",
+      "anchura": 32,
+      "hasta": 32,
+      "casos": 1196,
+      "huella": "49615afaafe3de62362e03ff7d39cc8b217213485b71240aa65945d1448a423b"
+    },
+    {
+      "instruccion": "imul",
+      "anchura": 64,
+      "hasta": 64,
+      "casos": 1196,
+      "huella": "20bbbe875f44ef567d78634a06dee7d671645d567672d83929594b8e8808f540"
+    },
+    {
+      "instruccion": "div",
+      "anchura": 8,
+      "hasta": 8,
+      "casos": 65536,
+      "huella": "89093afe070a5bf6b98abe182954b4dc9e40872c55f80b326f07d1a81de79876"
+    },
+    {
+      "instruccion": "div",
+      "anchura": 16,
+      "hasta": 16,
+      "casos": 1196,
+      "huella": "72e7c92107cbf3c7b0e37cba836bc2a2f7096f10d56582a4a50fd03ec30d8d10"
+    },
+    {
+      "instruccion": "div",
+      "anchura": 32,
+      "hasta": 32,
+      "casos": 1196,
+      "huella": "904b459d58f547af2f9efc39d84a7cba25ed3a687b35ab2d2a244328c39bb4bf"
+    },
+    {
+      "instruccion": "div",
+      "anchura": 64,
+      "hasta": 64,
+      "casos": 1196,
+      "huella": "6513c4730359aeb6357aa5068abe6510880d8de658f992b2913c6a63703f26c3"
+    },
+    {
+      "instruccion": "idiv",
+      "anchura": 8,
+      "hasta": 8,
+      "casos": 65536,
+      "huella": "188e46b4ae13458bcc31d7424a9a92373623309afd3820e0d683f889de5dcee7"
+    },
+    {
+      "instruccion": "idiv",
+      "anchura": 16,
+      "hasta": 16,
+      "casos": 1196,
+      "huella": "c6ae34dc225b4b6e4d90c7389836a3456e19151a4da031576e1250814ff89b05"
+    },
+    {
+      "instruccion": "idiv",
+      "anchura": 32,
+      "hasta": 32,
+      "casos": 1196,
+      "huella": "93edc46ecdeaf2b04d3b4f5fa7a529bf87b2d4d5a73bfaae4c6cc5dc321d80b8"
+    },
+    {
+      "instruccion": "idiv",
+      "anchura": 64,
+      "hasta": 64,
+      "casos": 1196,
+      "huella": "fc3cb13be445de9ae955cf7ad62d25458793d1d016e8e422a9ef99426c9000ff"
+    },
+    {
+      "instruccion": "shl",
+      "anchura": 8,
+      "hasta": 8,
+      "casos": 65536,
+      "huella": "082e31df090ced05fbbdcaf5a561aa9a53fb003e00c25273b7351d757b2692a6"
+    },
+    {
+      "instruccion": "shl",
+      "anchura": 16,
+      "hasta": 16,
+      "casos": 1490,
+      "huella": "ea3cdb8d2b448a7c2251335f9b7ba784e17661a19e6c18eeedcf69c41e043df1"
+    },
+    {
+      "instruccion": "shl",
+      "anchura": 32,
+      "hasta": 32,
+      "casos": 1938,
+      "huella": "5d04de118fccf0f30378fd5920c2f92f92bd929cb4ae1085c95a37b950df9cce"
+    },
+    {
+      "instruccion": "shl",
+      "anchura": 64,
+      "hasta": 64,
+      "casos": 2834,
+      "huella": "b64e68a275f401fd031ed22ad214f5f0d9b2741dfd570b2325568617791e9f99"
+    },
+    {
+      "instruccion": "shr",
+      "anchura": 8,
+      "hasta": 8,
+      "casos": 65536,
+      "huella": "2b4099e737f858f7730ac1393659c6b4ef4a4209e8fc95c026bcc06a58e04d17"
+    },
+    {
+      "instruccion": "shr",
+      "anchura": 16,
+      "hasta": 16,
+      "casos": 1490,
+      "huella": "9732809e6435dfbe31a55d6fab5a1964c2aa8c25db60f47d6f3a8a67a8230bea"
+    },
+    {
+      "instruccion": "shr",
+      "anchura": 32,
+      "hasta": 32,
+      "casos": 1938,
+      "huella": "408a2186434bd4fd5835b8f2baa7d2602cf7cd210d5d73532a10007d6ba4a19b"
+    },
+    {
+      "instruccion": "shr",
+      "anchura": 64,
+      "hasta": 64,
+      "casos": 2834,
+      "huella": "38d674bda6572c041e070266a74cfe5116a13d47577417d6616ffadd1557d600"
+    },
+    {
+      "instruccion": "sar",
+      "anchura": 8,
+      "hasta": 8,
+      "casos": 65536,
+      "huella": "57aa588ba0a30a690e38acf54ebbf4b11a968a28bfb5af8a9b9d32b6396891d8"
+    },
+    {
+      "instruccion": "sar",
+      "anchura": 16,
+      "hasta": 16,
+      "casos": 1490,
+      "huella": "b1674856807c40aaa402dede56936f43749ad560e72bc48730cade5e18e01599"
+    },
+    {
+      "instruccion": "sar",
+      "anchura": 32,
+      "hasta": 32,
+      "casos": 1938,
+      "huella": "49bd56a4364ddbe8b9972c19b058c3007eec86153b254e462ba61d287da0ce3c"
+    },
+    {
+      "instruccion": "sar",
+      "anchura": 64,
+      "hasta": 64,
+      "casos": 2834,
+      "huella": "490aa393e12e1d00f87fdde662123d5a187809a192f8a2d23da1abb01e90c845"
+    },
+    {
+      "instruccion": "rol",
+      "anchura": 8,
+      "hasta": 8,
+      "casos": 65536,
+      "huella": "9b1df1f920a6fd76d22cbaa5d2d48d9d867bf8221e41b54caeed12ed1fe1199b"
+    },
+    {
+      "instruccion": "rol",
+      "anchura": 16,
+      "hasta": 16,
+      "casos": 1490,
+      "huella": "931b513a401154bac91afe95bf95b7b942324bb94f01f310f9bf124a4fbf4749"
+    },
+    {
+      "instruccion": "rol",
+      "anchura": 32,
+      "hasta": 32,
+      "casos": 1938,
+      "huella": "0274bc6f2ee1b87baba396ee21e0035901f3641b4914ed14bf9cbcb53f23cb8d"
+    },
+    {
+      "instruccion": "rol",
+      "anchura": 64,
+      "hasta": 64,
+      "casos": 2834,
+      "huella": "264c61b681e7146e566fe867f65b0724842208e689c4c91229bc12c291155ae2"
+    },
+    {
+      "instruccion": "ror",
+      "anchura": 8,
+      "hasta": 8,
+      "casos": 65536,
+      "huella": "172843021274bbe1c8568eb280fab3bade96b18a8a06e8edaf3db8a0e05b3125"
+    },
+    {
+      "instruccion": "ror",
+      "anchura": 16,
+      "hasta": 16,
+      "casos": 1490,
+      "huella": "fcb31db68c6f28b9b6a5b9de88ca43ea31aba24a20c6048e154ce5f1c779616d"
+    },
+    {
+      "instruccion": "ror",
+      "anchura": 32,
+      "hasta": 32,
+      "casos": 1938,
+      "huella": "002792be3947fa63a6e1415b2d86d48f3b2989dc848844c9c18cc5d7fd05a791"
+    },
+    {
+      "instruccion": "ror",
+      "anchura": 64,
+      "hasta": 64,
+      "casos": 2834,
+      "huella": "c75aa63b4304e96031b0b2ae765083df6827a432e92219e696a5aae1f488584b"
+    },
+    {
+      "instruccion": "movsx",
+      "anchura": 8,
+      "hasta": 16,
+      "casos": 4096,
+      "huella": "8623dcca2875b26943b2581abf7a7a4083103419b937eaed81e0a27649179be4"
+    },
+    {
+      "instruccion": "movsx",
+      "anchura": 8,
+      "hasta": 32,
+      "casos": 4096,
+      "huella": "e7f1bbccb67b000ac99bdf5c3b0b46921b8b6c78f60367249d0959dcfb71a375"
+    },
+    {
+      "instruccion": "movsx",
+      "anchura": 8,
+      "hasta": 64,
+      "casos": 4096,
+      "huella": "4f164d17d451070a5f2d7a60c1e24a7eb128079ecd1f0d0fef18aaa0aea6e613"
+    },
+    {
+      "instruccion": "movsx",
+      "anchura": 16,
+      "hasta": 32,
+      "casos": 1014,
+      "huella": "e948ee0877a3e8ae7998bed289b10ac8be31066fccd40a0063e8c2761152846f"
+    },
+    {
+      "instruccion": "movsx",
+      "anchura": 16,
+      "hasta": 64,
+      "casos": 1014,
+      "huella": "0b0ba0ef744d64190fc3e653d46f7914cf3f9b7ae5ab05af6d35418b027f087d"
+    },
+    {
+      "instruccion": "movsx",
+      "anchura": 32,
+      "hasta": 64,
+      "casos": 1014,
+      "huella": "ec8327cc7e0f8b8e7275cab57baf352c317f243ce23de46183423ce99a8502c7"
+    },
+    {
+      "instruccion": "movzx",
+      "anchura": 8,
+      "hasta": 16,
+      "casos": 4096,
+      "huella": "d157181a3e92f5c3d155a2a98c78c6c58bcb3749b26f7368f2ddc0ead10c2e11"
+    },
+    {
+      "instruccion": "movzx",
+      "anchura": 8,
+      "hasta": 32,
+      "casos": 4096,
+      "huella": "d157181a3e92f5c3d155a2a98c78c6c58bcb3749b26f7368f2ddc0ead10c2e11"
+    },
+    {
+      "instruccion": "movzx",
+      "anchura": 8,
+      "hasta": 64,
+      "casos": 4096,
+      "huella": "d157181a3e92f5c3d155a2a98c78c6c58bcb3749b26f7368f2ddc0ead10c2e11"
+    },
+    {
+      "instruccion": "movzx",
+      "anchura": 16,
+      "hasta": 32,
+      "casos": 1014,
+      "huella": "f6cd0aeaa0d949903f6ee7f195b17985ef012fb755b26c5bc9d183ddd8f20f55"
+    },
+    {
+      "instruccion": "movzx",
+      "anchura": 16,
+      "hasta": 64,
+      "casos": 1014,
+      "huella": "6ada093e15fee2db6215ef48bd97a103a34216321e349ab7c93ef194e48fe746"
+    },
+    {
+      "instruccion": "movzx",
+      "anchura": 32,
+      "hasta": 64,
+      "casos": 1014,
+      "huella": "945057a094139b2254107fdd1acf9b1f7c9110796adb5aa6bc383a59e173c7a2"
+    }
+  ]
+}

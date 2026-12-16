@@ -33,11 +33,13 @@ describe('palabras de un texto', () => {
   it('«C++» se lee «cpp» y «C#» se lee «csharp», con o sin versión detrás', () => {
     expect(formas('C++, C++20 y C#')).toEqual(['cpp', 'cpp20', 'y', 'csharp']);
     expect(formas('g++')).toEqual(['gpp']);
+    expect(formas('C#12')).toEqual(['c', '12']);
   });
 
   it('el genitivo sajón no deja una «s» suelta y el apóstrofo no parte la palabra', () => {
     expect(formas("Belady's anomaly")).toEqual(['belady', 'anomaly']);
     expect(formas('O’Hearn')).toEqual(['ohearn']);
+    expect(formas("d'souza")).toEqual(['dsouza']);
   });
 
   it('una palabra escrita junta con mayúsculas por dentro guarda también sus trozos', () => {
@@ -110,17 +112,61 @@ describe('raíz de una palabra', () => {
   it('nunca deja menos de tres letras', () => {
     expect(raizDe('tres')).toBe('tre');
     expect(raizDe('ases')).toBe('ase');
+    expect(raizDe('bases')).toBe('bas');
     expect(raizDe('casa')).toBe('cas');
   });
 });
 
 describe('palabras vacías', () => {
-  it.each(['de', 'la', 'los', 'y', 'en', 'por', 'que', 'the', 'of', 'and', 'a', 'to'])(
-    '«%s» no sirve para distinguir',
-    (palabra) => {
-      expect(esPalabraVacia(palabra)).toBe(true);
-    },
-  );
+  it.each([
+    'a',
+    'al',
+    'con',
+    'de',
+    'del',
+    'e',
+    'el',
+    'en',
+    'es',
+    'la',
+    'las',
+    'lo',
+    'los',
+    'o',
+    'para',
+    'por',
+    'que',
+    'se',
+    'su',
+    'sus',
+    'u',
+    'un',
+    'una',
+    'unas',
+    'unos',
+    'y',
+    'an',
+    'and',
+    'are',
+    'as',
+    'at',
+    'be',
+    'by',
+    'for',
+    'from',
+    'in',
+    'into',
+    'is',
+    'it',
+    'of',
+    'on',
+    'or',
+    'the',
+    'to',
+    'with',
+  ])('«%s» no sirve para distinguir', (palabra) => {
+    expect(esPalabraVacia(palabra)).toBe(true);
+  });
 
   it.each(['c', 'cpp', 'no', 'go', 'rust', 'mmu', 'sin', 'r'])('«%s» sí', (palabra) => {
     expect(esPalabraVacia(palabra)).toBe(false);

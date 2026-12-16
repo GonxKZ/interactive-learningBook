@@ -10,11 +10,11 @@ El trabajo se reparte en tres momentos, para que el navegador haga lo mínimo:
 2. **Al recibir ese JSON**, `indexar(compacto)` prepara el índice: el texto de cada obra ya plegado para buscar, un conjunto de bits por opción, otro por año acumulado y las obras colocadas en cada orden. Con el catálogo real tarda unos 9 ms y se hace una vez.
 3. **Con cada cambio del lector**, `explorar(indice, filtro)` cruza conjuntos y cuenta. No vuelve a mirar las obras una a una salvo para buscar texto.
 
-Una obra es un número: su posición en el catálogo compacto. Los conjuntos de obras son `Uint32Array` en los que el bit `p` dice si la obra `p` está (`conjunto.ts`). Las 1.753 obras caben en 55 números, así que cruzar dos filtros es un «y» de 55 palabras y contar lo que queda es sumar bits encendidos.
+Una obra es un número: su posición en el catálogo compacto. Los conjuntos de obras son `Uint32Array` en los que el bit `p` dice si la obra `p` está (`conjunto.ts`). Las 1753 obras caben en 55 números, así que cruzar dos filtros es un «y» de 55 palabras y contar lo que queda es sumar bits encendidos.
 
 ## Cada documento sale una vez
 
-El catálogo tiene 1.840 entradas, pero 85 son el mismo documento archivado en una segunda carpeta (`copiaDe` apunta al original). En el explorador cada documento sale una vez, porque encontrar el mismo archivo dos veces en una búsqueda confunde. Quedan 1.755 documentos, y dos de ellos no se publican: el explorador tiene 1.753 filas.
+El catálogo tiene 1840 entradas, pero 85 son el mismo documento archivado en una segunda carpeta (`copiaDe` apunta al original). En el explorador cada documento sale una vez, porque encontrar el mismo archivo dos veces en una búsqueda confunde. Quedan 1755 documentos, y dos de ellos no se publican: el explorador tiene 1753 filas.
 
 Los dos que no se publican son los documentos de origen de `00_fuentes_origen`, el material de partida del proyecto. `sePublica(recurso)` lo decide por su acceso: no salen en la lista, no cuentan en ninguna opción y su carpeta no se ofrece. Las páginas de la biblioteca siguen la misma regla.
 
@@ -112,7 +112,7 @@ Las del encargo están en `pruebas/explorador/medidas.prueba.ts`, que se ejecuta
 - **El índice pesa menos de 120 KB comprimido con gzip.**
 - **Cualquier combinación de filtros se resuelve en menos de 4 ms.** Se prueban 416 combinaciones: 400 al azar con semilla y 16 de las peores (todas las facetas a la vez, texto que coincide con casi todo, nueve palabras, la misma palabra cien veces, ninguna coincidencia). Cada una se repite siete veces y cuenta la mediana.
 
-Se miden siempre con un catálogo inventado de 1.840 entradas (`catalogo-inventado.ts`) y, si la biblioteca está en la máquina, también con el real, que `catalogo-real.ts` lee sin copiar nada en la rama. Bajo mutación no se ejecutan.
+Se miden siempre con un catálogo inventado de 1840 entradas (`catalogo-inventado.ts`) y, si la biblioteca está en la máquina, también con el real, que `catalogo-real.ts` lee sin copiar nada en la rama. Bajo mutación no se ejecutan.
 
 Para medir sin que otros procesos estorben y guardar las cifras:
 
@@ -124,10 +124,10 @@ Cifras del catálogo real, 16 de diciembre de 2026, en la máquina de desarrollo
 
 | Medida | Valor | Límite |
 |---|---|---|
-| Obras | 1.753 | |
-| Índice sin comprimir | 320.811 B | |
-| Índice con gzip | 90.218 B | 120.000 B |
-| Índice con brotli | 74.647 B | |
+| Obras | 1753 | |
+| Índice sin comprimir | 320 811 B | |
+| Índice con gzip | 90 218 B | 120 000 B |
+| Índice con brotli | 74 647 B | |
 | Preparar el índice | 9 ms | |
 | Filtrar, mediana | 0,113 ms | |
 | Filtrar, percentil 99 | 0,28 ms | |

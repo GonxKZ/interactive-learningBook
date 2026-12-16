@@ -1,6 +1,6 @@
 /**
  * Un catálogo inventado del tamaño del real, para medir donde la biblioteca no está, como en la
- * integración continua: 1.840 entradas, 85 de ellas copias de otra carpeta, con un reparto de tipos,
+ * integración continua: 1840 entradas, 85 de ellas copias de otra carpeta, con un reparto de tipos,
  * niveles, accesos, licencias y años parecido al de verdad. Los títulos y los autores son palabras
  * sueltas; lo que importa aquí es cuánto pesan y cuánto cuesta filtrarlos.
  */

@@ -95,7 +95,7 @@ function combinaciones(indice: Indice): readonly Filtro[] {
 }
 
 const catalogos: readonly (readonly [string, () => Pick<Biblioteca, 'recursos' | 'hipergrafo'>])[] = [
-  ['un catálogo inventado de 1.840 entradas', () => bibliotecaInventada()],
+  ['un catálogo inventado de 1840 entradas', () => bibliotecaInventada()],
   ...(raiz === null ? [] : [['el catálogo real', () => leerBibliotecaReal(raiz)] as const]),
 ];
 

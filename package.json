@@ -38,6 +38,7 @@
     "rendimiento": "node herramientas/auditoria/rendimiento.ts",
     "instantanea": "node herramientas/instantanea/generar.ts",
     "contenido:comprobar": "node herramientas/contenido/comprobar.ts",
+    "ortografia": "node herramientas/ortografia/comprobar.ts",
     "ejemplos": "node herramientas/evidencia/ejemplos.ts",
     "ejecuciones": "node herramientas/evidencia/ejecuciones.ts",
     "rayosx": "node herramientas/evidencia/rayosx.ts",

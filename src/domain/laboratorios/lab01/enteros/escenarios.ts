@@ -69,15 +69,15 @@ export const unoMasQueElMaximo: EscenarioDeEnteros = {
     segun: 'las-dos-historias',
     correcta: ([primera, segunda]) => {
       const p = primera.estado.banderas;
-      const s = segunda?.estado.banderas;
-      return p.of === 1 && p.cf === 0 && s?.cf === 1 && s.of === 0 ? 0 : 1;
+      const s = segunda.estado.banderas;
+      return p.of === 1 && p.cf === 0 && s.cf === 1 && s.of === 0 ? 0 : 1;
     },
     explicacion: ([primera, segunda]) => {
       const p = primera.estado;
-      const s = segunda?.estado;
+      const s = segunda.estado;
       const res1 = p.resultado ?? 0n;
-      const res2 = s?.resultado ?? 0n;
-      return `En 127 + 1 el patrón pasa a \`${hexadecimal(res1, 8)}\` (${decimal(res1)} sin signo, ${decimal(leerConSigno(res1, 8))} con signo): cruza la costura con signo (OF=${String(p.banderas.of)}) sin sacar acarreo (CF=${String(p.banderas.cf)}). En 255 + 1 pasa a \`${hexadecimal(res2, 8)}\`: saca acarreo (CF=${String(s?.banderas.cf ?? 0)}) y en complemento a dos hace −1 + 1 = 0, así que OF vale ${String(s?.banderas.of ?? 0)}.`;
+      const res2 = s.resultado ?? 0n;
+      return `En 127 + 1 el patrón pasa a \`${hexadecimal(res1, 8)}\` (${decimal(res1)} sin signo, ${decimal(leerConSigno(res1, 8))} con signo): cruza la costura con signo (OF=${String(p.banderas.of)}) sin sacar acarreo (CF=${String(p.banderas.cf)}). En 255 + 1 pasa a \`${hexadecimal(res2, 8)}\`: saca acarreo (CF=${String(s.banderas.cf)}) y en complemento a dos hace −1 + 1 = 0, así que OF vale ${String(s.banderas.of)}.`;
     },
   },
 };
@@ -117,9 +117,9 @@ export const menosUnoFrenteACero: EscenarioDeEnteros = {
     ],
     segun: 'las-dos-historias',
     correcta: ([mezcla, dosInt]) =>
-      mezcla.estado.veredictoC.valor === 0n && dosInt?.estado.veredictoC.valor === 1n ? 0 : 1,
+      mezcla.estado.veredictoC.valor === 0n && dosInt.estado.veredictoC.valor === 1n ? 0 : 1,
     explicacion: ([mezcla, dosInt]) =>
-      `La máquina resta los mismos patrones y deja SF=${String(mezcla.estado.banderas.sf)}, OF=${String(mezcla.estado.banderas.of)} y CF=${String(mezcla.estado.banderas.cf)}. En C23, mezclar int y unsigned int convierte −1 en 4.294.967.295, así que −1 < 0u vale ${decimal(mezcla.estado.veredictoC.valor ?? 0n)}, mientras que con dos int vale ${decimal(dosInt?.estado.veredictoC.valor ?? 0n)}.`,
+      `La máquina resta los mismos patrones y deja SF=${String(mezcla.estado.banderas.sf)}, OF=${String(mezcla.estado.banderas.of)} y CF=${String(mezcla.estado.banderas.cf)}. En C23, mezclar int y unsigned int convierte −1 en 4.294.967.295, así que −1 < 0u vale ${decimal(mezcla.estado.veredictoC.valor ?? 0n)}, mientras que con dos int vale ${decimal(dosInt.estado.veredictoC.valor ?? 0n)}.`,
   },
 };
 
@@ -194,10 +194,10 @@ export const alEnsanchar: EscenarioDeEnteros = {
     ],
     segun: 'las-dos-historias',
     correcta: ([conSigno, sinSigno]) =>
-      conSigno.estado.resultado === 0xffff_fffbn && sinSigno?.estado.resultado === 0xfbn ? 0 : 1,
+      conSigno.estado.resultado === 0xffff_fffbn && sinSigno.estado.resultado === 0xfbn ? 0 : 1,
     explicacion: ([conSigno, sinSigno]) => {
       const r1 = conSigno.estado.resultado ?? 0n;
-      const r2 = sinSigno?.estado.resultado ?? 0n;
+      const r2 = sinSigno.estado.resultado ?? 0n;
       return `MOVSX copia el bit de signo (1) en los 24 bits nuevos y produce \`${hexadecimal(r1, 32)}\` (${decimal(leerConSigno(r1, 32))}), mientras que MOVZX rellena con ceros y da \`${hexadecimal(r2, 32)}\` (${decimal(r2)}).`;
     },
   },
@@ -239,15 +239,15 @@ export const multiplicarSinSitio: EscenarioDeEnteros = {
     segun: 'las-dos-historias',
     correcta: ([sinSigno, conSigno]) => {
       const s = sinSigno.estado;
-      const c = conSigno?.estado;
-      return s.resultado === c?.resultado && s.alto !== c.alto && s.banderas.cf === 1 && c.banderas.cf === 0
+      const c = conSigno.estado;
+      return s.resultado === c.resultado && s.alto !== c.alto && s.banderas.cf === 1 && c.banderas.cf === 0
         ? 0
         : 1;
     },
     explicacion: ([sinSigno, conSigno]) => {
       const s = sinSigno.estado;
-      const c = conSigno?.estado;
-      return `En los dos casos los 8 bits bajos son \`${hexadecimal(s.resultado ?? 0n, 8)}\`, pero la mitad alta vale \`${hexadecimal(s.alto ?? 0n, 8)}\` en MUL (480 no cabe en 8 bits, CF=OF=${String(s.banderas.cf)}) y \`${hexadecimal(c?.alto ?? 0n, 8)}\` en IMUL (−32 sí cabe en 8 bits con signo, CF=OF=${String(c?.banderas.cf ?? 0)}).`;
+      const c = conSigno.estado;
+      return `En los dos casos los 8 bits bajos son \`${hexadecimal(s.resultado ?? 0n, 8)}\`, pero la mitad alta vale \`${hexadecimal(s.alto ?? 0n, 8)}\` en MUL (480 no cabe en 8 bits, CF=OF=${String(s.banderas.cf)}) y \`${hexadecimal(c.alto ?? 0n, 8)}\` en IMUL (−32 sí cabe en 8 bits con signo, CF=OF=${String(c.banderas.cf)}).`;
     },
   },
 };
@@ -288,19 +288,19 @@ export const menosElMinimo: EscenarioDeEnteros = {
     segun: 'las-dos-historias',
     correcta: ([int32, char8]) => {
       const e32 = int32.estado;
-      const e8 = char8?.estado;
+      const e8 = char8.estado;
       return e32.resultado === e32.a &&
         e32.banderas.of === 1 &&
         e32.veredictoC.veredicto === 'indefinida' &&
-        e8?.veredictoC.veredicto === 'definida' &&
+        e8.veredictoC.veredicto === 'definida' &&
         e8.veredictoC.valor === 128n
         ? 0
         : 1;
     },
     explicacion: ([int32, char8]) => {
       const e32 = int32.estado;
-      const e8 = char8?.estado;
-      return `En x86-64, negar \`${hexadecimal(e32.a, 32)}\` vuelve a dar \`${hexadecimal(e32.resultado ?? 0n, 32)}\` con OF=${String(e32.banderas.of)}, y en C23 negar un int con valor INT_MIN es conducta indefinida. En cambio, un signed char con valor −128 se promueve primero a int, donde −(−128) vale ${decimal(e8?.veredictoC.valor ?? 0n)} sin desbordar.`;
+      const e8 = char8.estado;
+      return `En x86-64, negar \`${hexadecimal(e32.a, 32)}\` vuelve a dar \`${hexadecimal(e32.resultado ?? 0n, 32)}\` con OF=${String(e32.banderas.of)}, y en C23 negar un int con valor INT_MIN es conducta indefinida. En cambio, un signed char con valor −128 se promueve primero a int, donde −(−128) vale ${decimal(e8.veredictoC.valor ?? 0n)} sin desbordar.`;
     },
   },
 };

@@ -22,6 +22,7 @@ import {
   patronDe,
   type Signo,
 } from '../comun/bits.ts';
+import { piezasCambiadas } from '../comun/piezas.ts';
 import {
   convertir,
   evaluarBinaria,
@@ -109,7 +110,7 @@ export type AccionDeEnteros =
     }
   | { readonly tipo: 'cambiar-signo'; readonly operando: 'a' | 'b'; readonly signo: Signo };
 
-export type SucesoDeEnteros =
+export type SucesoDeEnteros = (
   | {
       readonly tipo: 'invertir-complemento';
       readonly operando: 'a' | 'b';
@@ -172,7 +173,8 @@ export type SucesoDeEnteros =
       readonly tipoNuevo: NombreDeTipo;
     }
   | { readonly tipo: 'reiniciado'; readonly operacion: OperacionDeEnteros }
-  | { readonly tipo: 'accion-no-procede'; readonly motivo: string };
+  | { readonly tipo: 'accion-no-procede'; readonly motivo: string }
+) & { readonly piezas?: readonly IdPieza[] };
 
 const BANDERAS_INICIALES: Banderas = { cf: 0, of: 0, sf: 0, zf: 0 };
 
@@ -721,7 +723,31 @@ function avanzarPaso(estado: EstadoDeEnteros): Transicion<EstadoDeEnteros, Suces
   return { estado: fin.estado, sucesos: [fin.suceso] };
 }
 
-function reducir(
+const PIEZAS_RAIZ: readonly IdPieza[] = [
+  'operando-a',
+  'operando-b',
+  'unidad-aritmetica',
+  'resultado',
+  'rueda',
+  'banderas',
+  'veredicto-c',
+];
+
+function adjuntarPiezas(
+  antes: EstadoDeEnteros,
+  transicion: Transicion<EstadoDeEnteros, SucesoDeEnteros>,
+): Transicion<EstadoDeEnteros, SucesoDeEnteros> {
+  if (antes === transicion.estado) return transicion;
+  const piezas = piezasCambiadas(antes, transicion.estado, () => PIEZAS_RAIZ, examinar);
+  if (piezas.length === 0) return transicion;
+  const ultimo = transicion.sucesos.length - 1;
+  return {
+    estado: transicion.estado,
+    sucesos: transicion.sucesos.map((suceso, indice) => (indice === ultimo ? { ...suceso, piezas } : suceso)),
+  };
+}
+
+function reducirInterno(
   estado: EstadoDeEnteros,
   accion: AccionDeEnteros,
 ): Transicion<EstadoDeEnteros, SucesoDeEnteros> {
@@ -893,6 +919,13 @@ function reducir(
   }
 }
 
+function reducir(
+  estado: EstadoDeEnteros,
+  accion: AccionDeEnteros,
+): Transicion<EstadoDeEnteros, SucesoDeEnteros> {
+  return adjuntarPiezas(estado, reducirInterno(estado, accion));
+}
+
 function describir(accion: AccionDeEnteros, estado: EstadoDeEnteros): string {
   switch (accion.tipo) {
     case 'paso': {
@@ -927,82 +960,50 @@ function describir(accion: AccionDeEnteros, estado: EstadoDeEnteros): string {
   }
 }
 
-function narrar(suceso: SucesoDeEnteros): { readonly texto: string; readonly piezas?: readonly IdPieza[] } {
+function textoDeSuceso(suceso: SucesoDeEnteros): string {
   switch (suceso.tipo) {
     case 'invertir-complemento': {
       const cual = suceso.operando === 'a' ? 'A' : 'B';
-      return {
-        texto: `Para restar sumando el complemento a dos, se invierten los bits de ${cual} (\`${hexadecimal(suceso.original, suceso.anchura)}\` pasa a \`${hexadecimal(suceso.invertido, suceso.anchura)}\`) y el acarreo inicial arranca en 1.`,
-        piezas: [`operando-${suceso.operando}`, 'unidad-aritmetica', 'unidad-aritmetica/acarreo'],
-      };
+      return `Para restar sumando el complemento a dos, se invierten los bits de ${cual} (\`${hexadecimal(suceso.original, suceso.anchura)}\` pasa a \`${hexadecimal(suceso.invertido, suceso.anchura)}\`) y el acarreo inicial arranca en 1.`;
     }
     case 'sumar-bit': {
       const fin = suceso.finalizado ? ' Con este último bit queda cerrada la suma.' : '';
-      return {
-        texto: `En el bit ${suceso.posicion} se suma ${suceso.bitX} + ${suceso.bitY} + acarreo ${suceso.acarreoEntra}: sale el bit ${suceso.bitResultado} y sube un acarreo de ${suceso.acarreoSale}.${fin}`,
-        piezas: ['unidad-aritmetica', 'unidad-aritmetica/acarreo', `resultado/bit-${suceso.posicion}`],
-      };
+      return `En el bit ${suceso.posicion} se suma ${suceso.bitX} + ${suceso.bitY} + acarreo ${suceso.acarreoEntra}: sale el bit ${suceso.bitResultado} y sube un acarreo de ${suceso.acarreoSale}.${fin}`;
     }
     case 'desplazar-paso':
-      return {
-        texto: `Paso ${suceso.paso} de ${suceso.total} de ${NOMBRES_OPERACION[suceso.operacion]}: sale el bit ${suceso.bitSalido} hacia CF y el patrón queda en \`${hexadecimal(suceso.valor, suceso.anchura)}\`.`,
-        piezas: ['unidad-aritmetica', 'resultado', 'banderas/cf'],
-      };
+      return `Paso ${suceso.paso} de ${suceso.total} de ${NOMBRES_OPERACION[suceso.operacion]}: sale el bit ${suceso.bitSalido} hacia CF y el patrón queda en \`${hexadecimal(suceso.valor, suceso.anchura)}\`.`;
     case 'operacion-terminada': {
       const banderas = `CF=${textoBandera(suceso.banderas.cf)}, OF=${textoBandera(suceso.banderas.of)}, SF=${textoBandera(suceso.banderas.sf)}, ZF=${textoBandera(suceso.banderas.zf)}`;
       if (suceso.excepcion) {
-        return {
-          texto: `${NOMBRES_OPERACION[suceso.operacion]} dispara la excepción del procesador #DE (error de división) y deja registros y banderas sin tocar.`,
-          piezas: ['unidad-aritmetica', 'resultado', 'banderas'],
-        };
+        return `${NOMBRES_OPERACION[suceso.operacion]} dispara la excepción del procesador #DE (error de división) y deja registros y banderas sin tocar.`;
       }
       if (suceso.resultado === null) {
-        return {
-          texto: `${NOMBRES_OPERACION[suceso.operacion]} no guarda resultado y deja las banderas en ${banderas} (menor con signo: ${textoBandera(menorConSigno(suceso.banderas))}, menor sin signo: ${textoBandera(menorSinSigno(suceso.banderas))}).`,
-          piezas: ['unidad-aritmetica', 'banderas', 'veredicto-c'],
-        };
+        return `${NOMBRES_OPERACION[suceso.operacion]} no guarda resultado y deja las banderas en ${banderas} (menor con signo: ${textoBandera(menorConSigno(suceso.banderas))}, menor sin signo: ${textoBandera(menorSinSigno(suceso.banderas))}).`;
       }
       const parteAlta =
         suceso.alto !== null
           ? ` y la parte alta queda en \`${hexadecimal(suceso.alto, suceso.anchura)}\``
           : '';
-      return {
-        texto: `${NOMBRES_OPERACION[suceso.operacion]} termina en \`${hexadecimal(suceso.resultado, suceso.anchuraResultado)}\` (${decimal(suceso.resultado)} sin signo, ${decimal(leerConSigno(suceso.resultado, suceso.anchuraResultado))} con signo)${parteAlta}; banderas: ${banderas}.`,
-        piezas: ['resultado', 'rueda', 'banderas', 'veredicto-c'],
-      };
+      return `${NOMBRES_OPERACION[suceso.operacion]} termina en \`${hexadecimal(suceso.resultado, suceso.anchuraResultado)}\` (${decimal(suceso.resultado)} sin signo, ${decimal(leerConSigno(suceso.resultado, suceso.anchuraResultado))} con signo)${parteAlta}; banderas: ${banderas}.`;
     }
     case 'bit-alternado':
-      return {
-        texto: `El bit ${suceso.posicion} del operando ${suceso.operando.toUpperCase()} cambia a ${suceso.nuevoBit}: el patrón pasa a \`${hexadecimal(suceso.patron, suceso.anchura)}\` (${decimal(suceso.patron)} sin signo, ${decimal(leerConSigno(suceso.patron, suceso.anchura))} con signo).`,
-        piezas: [
-          `operando-${suceso.operando}`,
-          `operando-${suceso.operando}/bit-${suceso.posicion}`,
-          'veredicto-c',
-        ],
-      };
+      return `El bit ${suceso.posicion} del operando ${suceso.operando.toUpperCase()} cambia a ${suceso.nuevoBit}: el patrón pasa a \`${hexadecimal(suceso.patron, suceso.anchura)}\` (${decimal(suceso.patron)} sin signo, ${decimal(leerConSigno(suceso.patron, suceso.anchura))} con signo).`;
     case 'operando-escrito':
-      return {
-        texto: `El operando ${suceso.operando.toUpperCase()} toma el patrón \`${hexadecimal(suceso.patron, suceso.anchura)}\` (${decimal(suceso.patron)} sin signo, ${decimal(leerConSigno(suceso.patron, suceso.anchura))} con signo).`,
-        piezas: [`operando-${suceso.operando}`, 'veredicto-c'],
-      };
+      return `El operando ${suceso.operando.toUpperCase()} toma el patrón \`${hexadecimal(suceso.patron, suceso.anchura)}\` (${decimal(suceso.patron)} sin signo, ${decimal(leerConSigno(suceso.patron, suceso.anchura))} con signo).`;
     case 'operacion-cambiada':
-      return {
-        texto: `La mesa cambia a ${NOMBRES_OPERACION[suceso.operacion]} (${suceso.anchura} a ${suceso.anchuraResultado} bits) y prepara el primer paso.`,
-        piezas: ['unidad-aritmetica', 'veredicto-c'],
-      };
+      return `La mesa cambia a ${NOMBRES_OPERACION[suceso.operacion]} (${suceso.anchura} a ${suceso.anchuraResultado} bits) y prepara el primer paso.`;
     case 'signo-cambiado':
-      return {
-        texto: `En C23 el operando ${suceso.operando.toUpperCase()} pasa a tener tipo ${suceso.tipoNuevo}, sin tocar ni un bit de la máquina.`,
-        piezas: [`operando-${suceso.operando}`, 'veredicto-c'],
-      };
+      return `En C23 el operando ${suceso.operando.toUpperCase()} pasa a tener tipo ${suceso.tipoNuevo}, sin tocar ni un bit de la máquina.`;
     case 'reiniciado':
-      return {
-        texto: `Se reinicia ${NOMBRES_OPERACION[suceso.operacion]} con los operandos actuales.`,
-        piezas: ['unidad-aritmetica', 'resultado', 'banderas'],
-      };
+      return `Se reinicia ${NOMBRES_OPERACION[suceso.operacion]} con los operandos actuales.`;
     case 'accion-no-procede':
-      return { texto: suceso.motivo };
+      return suceso.motivo;
   }
+}
+
+function narrar(suceso: SucesoDeEnteros): { readonly texto: string; readonly piezas?: readonly IdPieza[] } {
+  const texto = textoDeSuceso(suceso);
+  return suceso.piezas === undefined ? { texto } : { texto, piezas: suceso.piezas };
 }
 
 function idsDeBits(prefijo: string, anchura: number): readonly IdPieza[] {
@@ -1341,15 +1342,7 @@ export const motorDeEnteros: Motor<
   siguiente: (estado) => (estado.fase === 'terminado' ? null : { tipo: 'paso' }),
   describir,
   narrar,
-  piezas: () => [
-    'operando-a',
-    'operando-b',
-    'unidad-aritmetica',
-    'resultado',
-    'rueda',
-    'banderas',
-    'veredicto-c',
-  ],
+  piezas: () => PIEZAS_RAIZ,
   examinar,
   invariantes: [
     {

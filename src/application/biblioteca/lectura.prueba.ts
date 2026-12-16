@@ -95,6 +95,15 @@ describe('orden de lectura recomendado', () => {
     expect(ordenDeLectura(obras, original)).toEqual(['original', 'w']);
   });
 
+  it('con el original y su copia en el mismo grupo, pedir el original es pedir el original', () => {
+    const obras = [
+      obra({ id: 'a', nivel: 'introductorio' }),
+      obra({ id: 'b', copiaDe: 'a', nivel: 'avanzado' }),
+      obra({ id: 'w', nivel: 'intermedio', prerrequisitos: requiere('a') }),
+    ];
+    expect(ordenDeLectura(obras)).toEqual(['a', 'w', 'b']);
+  });
+
   it('sin obras no hay orden', () => {
     expect(ordenDeLectura([])).toEqual([]);
   });

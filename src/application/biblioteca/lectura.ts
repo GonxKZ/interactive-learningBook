@@ -69,10 +69,11 @@ export function ordenDeLectura(
   const nodos = [...obras]
     .sort(antesSinRequisitos)
     .map((obra): Nodo => ({ obra, pide: [], desbloquea: [], faltan: 0, colocada: false }));
-  const porId = new Map<IdRecurso, Nodo>();
+  // Primero cada obra por su identificador; después, sin pisar a nadie, por el de su original.
+  const porId = new Map<IdRecurso, Nodo>(nodos.map((nodo) => [nodo.obra.id, nodo]));
   for (const nodo of nodos) {
-    porId.set(nodo.obra.id, nodo);
-    porId.set(nodo.obra.copiaDe ?? originalDe(nodo.obra.id), nodo);
+    const original = nodo.obra.copiaDe ?? originalDe(nodo.obra.id);
+    if (!porId.has(original)) porId.set(original, nodo);
   }
 
   for (const nodo of nodos) {

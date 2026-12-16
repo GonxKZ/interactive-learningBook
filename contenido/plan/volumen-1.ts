@@ -18,7 +18,7 @@
  *   y desbordamiento tienen que existir antes de que un circuito sume.
  * - `sumar-con-puertas` (nuevo, se parte `transistores-y-puertas`): circuitos combinacionales,
  *   multiplexor, sumador, acarreo anticipado y ALU. Del transistor a la ALU en un solo capítulo, para
- *   alguien que no sabe qué es una tensión, pasaba de 9.000 palabras.
+ *   alguien que no sabe qué es una tensión, pasaba de 9000 palabras.
  * - El escalado de Dennard sale de `transistores-y-puertas` y va a `segmentacion`, que es donde se
  *   explica por qué la frecuencia dejó de subir hacia 2004.
  * - `renombrado-de-registros` (nuevo, se parte `fuera-de-orden`): dependencias verdaderas y de nombre,
@@ -210,7 +210,7 @@ const leerUnPrograma = planificar({
     {
       id: 'declarar-y-dar-valor',
       compromiso:
-        'Qué hace una declaración como `int suma = 0;`: pone un nombre, dice el tipo, reserva sitio y da el primer valor. Por qué `=` da valor y no afirma una igualdad, de modo que `x = x + 1` tiene sentido, y por qué `==` sí pregunta: `if (x = 0)` compila, GCC avisa con `-Wparentheses` y el programa nunca entra en el `if`.',
+        'Qué hace una declaración como `int suma = 0;`: pone un nombre, dice el tipo, aparta sitio y da el primer valor. Por qué `=` da valor y no afirma una igualdad, de modo que `x = x + 1` tiene sentido, y por qué `==` sí pregunta: `if (x = 0)` compila, GCC avisa con `-Wparentheses` y el programa nunca entra en el `if`.',
     },
     {
       id: 'expresiones-y-operadores',
@@ -225,7 +225,7 @@ const leerUnPrograma = planificar({
     {
       id: 'conversiones-y-sufijos',
       compromiso:
-        'Qué hace una conversión explícita: `(double)suma / n` divide con decimales y da 4,25, y `(int)media` corta hacia el cero y da 4. Qué significa la `u` de `0u` y de `31u`, y por qué mezclar `int` y `unsigned` en una misma comparación da sorpresas, que se cuentan en `enteros`.',
+        'Qué hace una conversión explícita: `(double)suma / n` divide con decimales y da 4,25, y `(int)media` corta hacia el cero y da 4. Qué significa la `u` de `0u` y de `31u`, y por qué mezclar `int` y `unsigned` en una misma comparación da sorpresas, que se cuentan en el capítulo de enteros.',
     },
     {
       id: 'if-while-y-for',
@@ -255,7 +255,7 @@ const leerUnPrograma = planificar({
     {
       id: 'textos-que-acaban-en-cero',
       compromiso:
-        'Cómo guarda C un texto: un array de `char` que acaba en un byte a cero. Por qué `fila` tiene once casillas para diez letras, qué cuenta `strlen` y qué hace `%s` si falta el cero (sigue leyendo bytes hasta dar con uno). La historia entera está en `bytes-y-texto`.',
+        'Cómo guarda C un texto: un array de `char` que acaba en un byte a cero. Por qué `fila` tiene once casillas para diez letras, qué cuenta `strlen` y qué hace `%s` si falta el cero (sigue leyendo bytes hasta dar con uno). La historia entera está en el capítulo de bytes y texto.',
     },
     {
       id: 'struct-punto-y-flecha',
@@ -270,7 +270,7 @@ const leerUnPrograma = planificar({
     {
       id: 'const-static-y-volatile',
       compromiso:
-        'Qué añaden a una declaración tres palabras que salen en muchos experimentos. `const` promete que nadie cambiará ese valor a través de ese nombre. `static` hace que una variable dure todo el programa o que una función solo se vea en su archivo. `volatile` pide al compilador que haga todas las lecturas y escrituras de esa variable, sin quitar ni juntar ninguna, y para qué se inventó se cuenta en `registros-del-hardware`.',
+        'Qué añaden a una declaración tres palabras que salen en muchos experimentos. `const` promete que nadie cambiará ese valor a través de ese nombre. `static` hace que una variable dure todo el programa o que una función solo se vea en su archivo. `volatile` pide al compilador que haga todas las lecturas y escrituras de esa variable, sin quitar ni juntar ninguna, y para qué se inventó se cuenta en el capítulo de registros del hardware.',
     },
     {
       id: 'leer-un-diagnostico',
@@ -295,7 +295,7 @@ const leerUnPrograma = planificar({
     {
       id: 'tabla-de-construcciones',
       compromiso:
-        'La tabla con cada construcción del capítulo y el capítulo que la desmonta de verdad: los enteros y `unsigned` en `enteros`, el `double` en `coma-flotante`, los textos en `bytes-y-texto`, los bucles y el `switch` en `leer-ensamblador`, las funciones en `llamadas-y-pila`, `volatile` en `registros-del-hardware`, y las variables, los punteros, los arrays y los `struct` en el volumen 2.',
+        'La tabla con cada construcción del capítulo y el capítulo que la desmonta de verdad: los enteros y `unsigned` en el capítulo de enteros, el `double` en el de coma flotante, los textos en el de bytes y texto, los bucles y el `switch` en el de ensamblador, las funciones en el de llamadas y pila, `volatile` en el de registros del hardware, y las variables, los punteros, los arrays y los `struct` en el volumen 2.',
     },
   ],
   prerrequisitos: ['que-es-calcular'],
@@ -832,7 +832,7 @@ const sumarConPuertas = planificar({
     {
       id: 'restar-con-el-sumador',
       compromiso:
-        'Cómo resta el mismo sumador invirtiendo b con puertas XOR y metiendo un 1 como acarreo de entrada, y por qué el desbordamiento con signo es el XOR de los dos últimos acarreos, comprobado en las 65.536 parejas de ocho bits.',
+        'Cómo resta el mismo sumador invirtiendo b con puertas XOR y metiendo un 1 como acarreo de entrada, y por qué el desbordamiento con signo es el XOR de los dos últimos acarreos, comprobado en las 65 536 parejas de ocho bits.',
     },
     {
       id: 'anticipar-el-acarreo',
@@ -1189,7 +1189,7 @@ const errorNumerico = planificar({
     {
       id: 'errores-que-se-acumulan',
       compromiso:
-        'Por qué cada operación redondea una vez y cómo crece el error al encadenar operaciones, con diez millones de sumas de 0,1 en `float` que dan 1.087.937 en lugar de un millón.',
+        'Por qué cada operación redondea una vez y cómo crece el error al encadenar operaciones, con diez millones de sumas de 0,1 en `float` que dan 1 087 937 en lugar de un millón.',
     },
     {
       id: 'la-suma-no-es-asociativa',
@@ -1429,7 +1429,7 @@ const isaYMicroarquitectura = planificar({
     {
       id: 'una-funcion-tres-isa',
       compromiso:
-        'Cómo queda la misma función de C compilada para x86-64, AArch64 y RISC-V, byte a byte, y cuánto miden las instrucciones de un programa real: las 251.204 de bash 5.3.9 van de 1 a 12 bytes y la longitud más común es 3.',
+        'Cómo queda la misma función de C compilada para x86-64, AArch64 y RISC-V, byte a byte, y cuánto miden las instrucciones de un programa real: las 251 204 de bash 5.3.9 van de 1 a 12 bytes y la longitud más común es 3.',
     },
     {
       id: 'registros-de-cada-isa',
@@ -1439,7 +1439,7 @@ const isaYMicroarquitectura = planificar({
     {
       id: 'risc-frente-a-cisc',
       compromiso:
-        'Qué discutían Patterson y Ditzel en 1980 (memorias de control que pasaron de 256 palabras en el PDP-11/40 a 5.120 en el VAX-11/780, errores de microcódigo y años de diseño) y qué queda hoy de aquella discusión.',
+        'Qué discutían Patterson y Ditzel en 1980 (memorias de control que pasaron de 256 palabras en el PDP-11/40 a 5120 en el VAX-11/780, errores de microcódigo y años de diseño) y qué queda hoy de aquella discusión.',
     },
     {
       id: 'microoperaciones',
@@ -1560,7 +1560,7 @@ const leerEnsamblador = planificar({
     {
       id: 'bucles',
       compromiso:
-        'Qué forma toman `while`, `do-while` y `for` en ensamblador, con la comprobación al final y el salto hacia atrás, y cómo se sigue un bucle de RISC-V vuelta a vuelta en el laboratorio de microarquitectura mirando solo los registros y la memoria (la cadena de etapas que se dibuja encima llega en `segmentacion`).',
+        'Qué forma toman `while`, `do-while` y `for` en ensamblador, con la comprobación al final y el salto hacia atrás, y cómo se sigue un bucle de RISC-V vuelta a vuelta en el laboratorio de microarquitectura mirando solo los registros y la memoria (la cadena de etapas que se dibuja encima llega en el capítulo de segmentación).',
     },
     {
       id: 'switch',
@@ -1647,7 +1647,7 @@ const llamadasYPila = planificar({
     {
       id: 'recursion-en-la-pila',
       compromiso:
-        'Cómo se ve la recursión en la pila, un marco por llamada, y qué pasa al agotar los 8 MiB que da Linux: en el anfitrión, una función con marcos de 96 bytes muere con SIGSEGV pasadas las 80.000 llamadas, cerca de las 87.000 que salen de la cuenta.',
+        'Cómo se ve la recursión en la pila, un marco de llamada cada vez, y qué pasa al agotar los 8 MiB que da Linux: en el anfitrión, una función con marcos de llamada de 96 bytes muere con SIGSEGV pasadas las 80 000 llamadas, cerca de las 87 000 que salen de la cuenta.',
     },
     {
       id: 'convencion-de-llamada',
@@ -1687,7 +1687,7 @@ const llamadasYPila = planificar({
     {
       id: 'gusano-de-1988',
       compromiso:
-        'Cómo un desbordamiento de búfer en la pila con `gets()` permite reescribir la dirección de vuelta, y cómo el gusano de Morris lo aprovechó en 1988 para entrar en unos 6.000 ordenadores en horas, el 10 % de Internet según las transparencias de CMU.',
+        'Cómo un desbordamiento de búfer en la pila con `gets()` permite reescribir la dirección de vuelta, y cómo el gusano de Morris lo aprovechó en 1988 para entrar en unos 6000 ordenadores en horas, el 10 % de Internet según las transparencias de CMU.',
     },
     {
       id: 'defensas-de-la-pila',
@@ -2265,7 +2265,7 @@ const cache = planificar({
   id: 'cache',
   titulo: 'El muro de memoria',
   pregunta:
-    '¿Por qué el mismo bucle tarda siete veces más cuando los datos que toca están separados justo 4.096 bytes?',
+    '¿Por qué el mismo bucle tarda siete veces más cuando los datos que toca están separados justo 4096 bytes?',
   promesa:
     'Sabrás partir una dirección en etiqueta, índice y desplazamiento, explicar por qué una caché trae líneas enteras, por qué falla y cómo se clasifican sus fallos, qué gana con más vías y qué hace con las escrituras.',
   bloques: ['F'],
@@ -2283,7 +2283,7 @@ const cache = planificar({
     {
       id: 'una-memoria-pequena-delante',
       compromiso:
-        'Por qué poner una memoria pequeña y rápida, hecha con las celdas SRAM de `circuitos-con-memoria`, delante de una grande y lenta funciona casi siempre.',
+        'Por qué poner una memoria pequeña y rápida, hecha con las celdas SRAM del capítulo de circuitos con memoria, delante de una grande y lenta funciona casi siempre.',
     },
     {
       id: 'linea-de-cache',
@@ -2343,7 +2343,7 @@ const cache = planificar({
     {
       id: 'nueve-que-se-estorban',
       compromiso:
-        'Por qué en el anfitrión ocho direcciones separadas 4.096 bytes se leen a 1,0 ns y nueve a 7,4 ns, mientras que con 4.160 bytes de separación siempre se leen a 1,0 ns, explicado con índices y vías.',
+        'Por qué en el anfitrión ocho direcciones separadas 4096 bytes se leen a 1,0 ns y nueve a 7,4 ns, mientras que con 4160 bytes de separación siempre se leen a 1,0 ns, explicado con índices y vías.',
     },
   ],
   prerrequisitos: ['programa-almacenado', 'enteros'],
@@ -2429,7 +2429,7 @@ const jerarquiaDeCaches = planificar({
     {
       id: 'alcance-del-tlb',
       compromiso:
-        'Qué otras cachés hay que no guardan datos (la de microoperaciones, el BTB y el TLB) y por qué el TLB de datos de Zen 4, con 72 entradas en el primer nivel y 3.072 en el segundo, solo cubre 288 KiB y 12 MiB con páginas de 4 KiB: otro escalón en la curva, que el volumen 2 explica.',
+        'Qué otras cachés hay que no guardan datos (la de microoperaciones, el BTB y la TLB) y por qué la TLB de datos de Zen 4, con 72 entradas en el primer nivel y 3072 en el segundo, solo cubre 288 KiB y 12 MiB con páginas de 4 KiB: otro escalón en la curva, que el volumen 2 explica.',
     },
     {
       id: 'latencia-y-ancho-de-banda-por-nivel',
@@ -2454,7 +2454,7 @@ const jerarquiaDeCaches = planificar({
     {
       id: 'contar-bloques',
       compromiso:
-        'Cómo el modelo de memoria externa de `coste-y-complejidad`, que cuenta bloques transferidos y no operaciones, sirve para predecir lo que cuesta cada nivel de la jerarquía.',
+        'Cómo el modelo de memoria externa del capítulo de coste y complejidad, que cuenta bloques transferidos y no operaciones, sirve para predecir lo que cuesta cada nivel de la jerarquía.',
     },
     {
       id: 'datos-para-la-cache',
@@ -2606,7 +2606,7 @@ const ordenDeLaMemoria = planificar({
     {
       id: 'los-dos-leen-cero',
       compromiso:
-        'Por qué en el anfitrión, en 407.805 de 2.000.000 de rondas de la prueba SB los dos hilos leyeron 0, y por qué con una barrera entre la escritura y la lectura no pasó ninguna vez. El programa usa variables `atomic_int` con `memory_order_relaxed`: cada acceso es atómico y no se pide ningún orden entre ellos.',
+        'Por qué en el anfitrión, en 407 805 de 2 000 000 de rondas de la prueba SB los dos hilos leyeron 0, y por qué con una barrera entre la escritura y la lectura no pasó ninguna vez. El programa usa variables `atomic_int` con `memory_order_relaxed`: cada acceso es atómico y no se pide ningún orden entre ellos.',
     },
     {
       id: 'modelo-de-consistencia',
@@ -2710,7 +2710,7 @@ const dram = planificar({
     {
       id: 'leer-que-escribe',
       compromiso:
-        'Qué publicaron Kim, Mutlu y su equipo en 2014: leer muchas veces la misma dirección de memoria cambia bits de otras direcciones, con solo 139.000 lecturas y en 110 de 129 módulos.',
+        'Qué publicaron Kim, Mutlu y su equipo en 2014: leer muchas veces la misma dirección de memoria cambia bits de otras direcciones, con solo 139 000 lecturas y en 110 de 129 módulos.',
     },
     {
       id: 'celda-dram',
@@ -2929,7 +2929,7 @@ const sinSistemaOperativo = planificar({
     {
       id: 'flash-y-sram',
       compromiso:
-        'Dónde vive el código (flash), dónde las variables (SRAM) y qué sobrevive a un corte de corriente, enlazando con las memorias volátiles y no volátiles de `circuitos-con-memoria`.',
+        'Dónde vive el código (flash), dónde las variables (SRAM) y qué sobrevive a un corte de corriente, enlazando con las memorias volátiles y no volátiles del capítulo de circuitos con memoria.',
     },
     {
       id: 'bit-banding',
@@ -3205,7 +3205,7 @@ const interrupciones = planificar({
     {
       id: 'sumas-que-desaparecen',
       compromiso:
-        'Por qué en el anfitrión, con una señal de Linux haciendo de interrupción, de 3.028 sumas que hizo el manejador sobre una variable compartida solo sobrevivió una, y por qué basta con que el aviso llegue entre la lectura y la escritura del programa principal.',
+        'Por qué en el anfitrión, con una señal de Linux haciendo de interrupción, de 3028 sumas que hizo el manejador sobre una variable compartida solo sobrevivió una, y por qué basta con que el aviso llegue entre la lectura y la escritura del programa principal.',
     },
     {
       id: 'sondeo-o-aviso',
@@ -3265,7 +3265,7 @@ const interrupciones = planificar({
     {
       id: 'plic-de-risc-v',
       compromiso:
-        'Cómo funciona el controlador PLIC de RISC-V, para hasta 1.023 interrupciones (la 0 está reservada) y 15.872 contextos, con sus pasarelas, prioridades y el ciclo de reclamar y completar.',
+        'Cómo funciona el controlador PLIC de RISC-V, para hasta 1023 interrupciones (la 0 está reservada) y 15 872 contextos, con sus pasarelas, prioridades y el ciclo de reclamar y completar.',
     },
     {
       id: 'superbucle',
@@ -3324,7 +3324,7 @@ const rtosPorDentro = planificar({
     {
       id: 'cuando-el-superbucle-no-basta',
       compromiso:
-        'Por qué el superbucle de `interrupciones` deja de dar abasto cuando hay varias actividades con urgencias distintas, y qué trae a cambio un RTOS.',
+        'Por qué el superbucle del capítulo de interrupciones deja de dar abasto cuando hay varias actividades con urgencias distintas, y qué trae a cambio un RTOS.',
     },
     {
       id: 'tarea-de-un-rtos',
@@ -3369,7 +3369,7 @@ const rtosPorDentro = planificar({
     {
       id: 'memoria-de-un-rtos',
       compromiso:
-        'Por qué un RTOS prefiere reservar sitio para sus objetos en memoria estática, qué dan los esquemas de memoria dinámica de FreeRTOS (de heap_1, «always deterministic», a heap_5) y qué es la fragmentación.',
+        'Por qué un RTOS prefiere apartar sitio para sus objetos en memoria estática, qué dan los esquemas de memoria dinámica de FreeRTOS (de heap_1, «always deterministic», a heap_5) y qué es la fragmentación.',
     },
     {
       id: 'pila-desbordada',
@@ -3474,7 +3474,7 @@ const tiempoReal = planificar({
     {
       id: 'linux-no-acota',
       compromiso:
-        'Por qué un sistema operativo de propósito general no acota sus retrasos: en el anfitrión, un programa que pide despertar cada milisegundo llega con 58 µs de retraso en la mediana y con 4,8 ms en el peor de 10.000 intentos.',
+        'Por qué un sistema operativo de propósito general no acota sus retrasos: en el anfitrión, un programa que pide despertar cada milisegundo llega con 58 µs de retraso en la mediana y con 4,8 ms en el peor de 10 000 intentos.',
     },
   ],
   prerrequisitos: ['rtos-por-dentro'],
@@ -3527,7 +3527,7 @@ const patronesEmpotrados = planificar({
     {
       id: 'maquina-de-estados-como-programa',
       compromiso:
-        'Cómo se programa con la máquina de estados de `que-es-calcular`: estado, evento, transición y acción, y por qué así cada decisión queda en un solo lugar.',
+        'Cómo se programa con la máquina de estados del primer capítulo: estado, evento, transición y acción, y por qué así cada decisión queda en un solo lugar.',
     },
     {
       id: 'tabla-de-estados',
@@ -3552,7 +3552,7 @@ const patronesEmpotrados = planificar({
     {
       id: 'principio-de-hollywood',
       compromiso:
-        "Qué es la programación dirigida por eventos y el «principio de Hollywood» que cita Samek («Don't call us, we'll call you»): el marco llama al programa y no al revés.",
+        "Qué es la programación dirigida por eventos y el «principio de Hollywood» que cita Samek («Don't call us, we'll call you»): el marco de trabajo llama al programa y no al revés.",
     },
     {
       id: 'objetos-activos',
@@ -3567,7 +3567,7 @@ const patronesEmpotrados = planificar({
     {
       id: 'eventos-desde-interrupciones',
       compromiso:
-        'Por qué un manejador de interrupción solo debe publicar un evento y dejar el trabajo largo para fuera, enlazando con `interrupciones` y `rtos-por-dentro`.',
+        'Por qué un manejador de interrupción solo debe publicar un evento y dejar el trabajo largo para fuera, enlazando con los capítulos de interrupciones y de RTOS.',
     },
     {
       id: 'tiempo-como-evento',

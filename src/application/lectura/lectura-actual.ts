@@ -69,6 +69,8 @@ export function seguirLectura(lectura: LecturaActual, suceso: SucesoDeLectura): 
       return dejarAbiertas(lectura, -1);
     case 'cerrar':
       return dejarAbiertas(lectura, 0);
+    default:
+      throw new TypeError(`Suceso de lectura desconocido: ${JSON.stringify(suceso satisfies never)}`);
   }
 }
 

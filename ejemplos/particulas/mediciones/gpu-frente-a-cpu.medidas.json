@@ -1,0 +1,56 @@
+{
+  "id": "particulas/gpu-cuda",
+  "huella": "medida-directa-gpu-frente-a-cpu-2026-12-16",
+  "pregunta": "¿Cuánto cuesta un paso de «P» en la RTX 4070 Laptop frente a la CPU (P1, P6 y P9), con los mismos bits SHA-256?",
+  "magnitud": "Tiempo por partícula y paso",
+  "unidad": "ns / (partícula · paso)",
+  "variable": "Partículas (N)",
+  "entorno": {
+    "procesador": "NVIDIA GeForce RTX 4070 Laptop GPU (sm_89, driver 595.112.07) frente a AMD Ryzen 9 8945HS",
+    "sistema": "Linux 7.0.0-48-generic · CUDA 13.4",
+    "compilador": "nvcc 13.4.92 y GCC 15.2.0",
+    "opciones": "GPU: -std=c++20 -O3 -arch=sm_89 --fmad=false -Xcompiler \"-O2 -ffp-contract=off\"; CPU P9: -O3 -march=znver4 -ffp-contract=off -pthread",
+    "aislamiento": "flock /tmp/estratos-gpu.lock para GPU; flock /tmp/estratos-cpu.lock para CPU",
+    "cargaInicial": 8.88,
+    "fecha": "2026-12-16"
+  },
+  "series": [
+    {
+      "nombre": "GPU CUDA (--fmad=false, en dispositivo)",
+      "puntos": [
+        { "x": 16384, "repeticiones": [3.505, 3.5, 3.498, 3.504, 3.522] },
+        { "x": 131072, "repeticiones": [0.804, 0.808, 0.969, 0.807, 0.806] },
+        { "x": 1048576, "repeticiones": [0.715, 0.71, 0.708, 0.707, 0.704] }
+      ]
+    },
+    {
+      "nombre": "CPU P9 (8 núcleos + AVX-512)",
+      "puntos": [
+        { "x": 16384, "repeticiones": [30.004, 17.378, 56.933, 63.254, 27.04] },
+        { "x": 131072, "repeticiones": [46.573, 62.512, 43.998, 37.562, 39.554] },
+        { "x": 1048576, "repeticiones": [20.826, 20.685, 19.706] }
+      ]
+    },
+    {
+      "nombre": "CPU P6 (1 hilo + AVX-512)",
+      "puntos": [
+        { "x": 16384, "repeticiones": [94.097, 94.043, 93.649, 93.193, 93.518] },
+        { "x": 131072, "repeticiones": [94.464, 95.172, 97.043, 96.73, 99.066] },
+        { "x": 1048576, "repeticiones": [106.509, 107.553, 97.898] }
+      ]
+    },
+    {
+      "nombre": "CPU P1 (1 hilo, rejilla AoS)",
+      "puntos": [
+        { "x": 16384, "repeticiones": [214.665, 212.517, 214.829, 210.741, 211.278] },
+        { "x": 131072, "repeticiones": [224.042, 236.049, 228.152, 229.384, 228.049] },
+        { "x": 1048576, "repeticiones": [232.2, 238.438, 239.402] }
+      ]
+    }
+  ],
+  "amenazas": [
+    "Los tiempos «en dispositivo» de GPU no incluyen copiar x e y a la CPU en cada paso; al bajarlos cada paso el tiempo sube de 0,742 ms a 1,636 ms en N = 1.048.576.",
+    "La GPU no tiene relojes fijados (exige privilegios de administrador), así que su frecuencia varía con la temperatura y la potencia.",
+    "Con --fmad=true (valor por defecto de nvcc), 11.918 de 16.384 partículas ya difieren tras 1 paso y las 16.384 tras 100 pasos."
+  ]
+}

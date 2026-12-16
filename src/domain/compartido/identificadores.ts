@@ -13,6 +13,11 @@ export type IdRuta = `track-${string}`;
 export type IdArista = `e-${string}`;
 export type IdRayosX = `rx-${string}`;
 export type IdLamina = `lam-${string}`;
+export type IdDiseccion = `dis-${string}`;
+export type IdSecuencia = `sec-${string}`;
+export type IdEcuacion = `ec-${string}`;
+/** Simulación pequeña, propia de un capítulo, con el mismo contrato que un laboratorio. */
+export type IdInstrumento = `ins-${string}`;
 /** Término de la ontología, en minúsculas y con guiones: «linea-de-cache». */
 export type IdTermino = string;
 /** Ejemplo ejecutable: «v2-c06/copia-en-escritura» es la carpeta `ejemplos/v2-c06/copia-en-escritura`. */
@@ -44,6 +49,7 @@ export const LABORATORIOS = [
   'lab12',
 ] as const;
 export type IdLaboratorio = (typeof LABORATORIOS)[number];
+export type IdMotor = IdLaboratorio | IdInstrumento;
 
 export const MITOS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] as const;
 export type IdMito = (typeof MITOS)[number];

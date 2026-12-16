@@ -58,8 +58,10 @@ describe('borrador de capítulo', () => {
   it('lo que no se declara queda vacío, y lo declarado se respeta', () => {
     const { laminas, hitos, ...resto } = capitulo('v1-c01', { hitos: ['ms-1'] });
     expect([laminas, hitos]).toEqual([['lam-v1-c01'], ['ms-1']]);
-    const { dialogaCon, seccionesOrigen, mitos, laboratorios, rayosx, lecturas, hilos } = resto;
-    expect([dialogaCon, seccionesOrigen, mitos, laboratorios, rayosx, lecturas, hilos].flat()).toEqual([]);
+    const { dialogaCon, seccionesOrigen, mitos, laboratorios, instrumentos, rayosx, lecturas, hilos } = resto;
+    expect(
+      [dialogaCon, seccionesOrigen, mitos, laboratorios, instrumentos, rayosx, lecturas, hilos].flat(),
+    ).toEqual([]);
   });
 });
 
@@ -84,8 +86,14 @@ describe('cobertura del plan', () => {
     expect(huecos).toHaveLength(1 + 49 + 21 + 12 + 1 + 1 + 17);
   });
 
-  it('un mito, un término, una lámina o una radiografía tienen un solo responsable', () => {
-    const doble = { mitos: [3], terminos: ['t'], laminas: ['lam-x'], rayosx: ['rx-x'] } as const;
+  it('un mito, un término, una lámina, unos rayos X o un instrumento tienen un solo responsable', () => {
+    const doble = {
+      mitos: [3],
+      terminos: ['t'],
+      laminas: ['lam-x'],
+      rayosx: ['rx-x'],
+      instrumentos: ['ins-x'],
+    } as const;
     const huecos = huecosDelPlan(
       [volumen(1, capitulo('v1-c01', doble), capitulo('v1-c02', doble))],
       exigencias,
@@ -94,7 +102,8 @@ describe('cobertura del plan', () => {
       'El mito 3 tiene más de un capítulo responsable',
       'El término t tiene más de un capítulo responsable',
       'La lámina lam-x tiene más de un capítulo responsable',
-      'La radiografía rx-x tiene más de un capítulo responsable',
+      'La vista de rayos X rx-x tiene más de un capítulo responsable',
+      'El instrumento ins-x tiene más de un capítulo responsable',
     ]);
   });
 });
@@ -122,19 +131,20 @@ describe('coherencia del plan', () => {
       'v1-c01 exige v8-c09, que no existe',
       'v1-c01 dialoga con v7-c07, que no existe',
       'v1-c03 compromete dos veces el tema «a»',
-      'v1-c03 no tiene nada que tocar: ni lámina, ni radiografía, ni laboratorio',
+      'v1-c03 no tiene nada que tocar: ni lámina, ni rayos X, ni laboratorio, ni instrumento',
     ]);
     expect(incoherenciasDelPlan([volumen(1, capitulo('v1-c01'), capitulo('v1-c01'))])).toContain(
       'El capítulo v1-c01 está repetido',
     );
   });
 
-  it('basta una lámina, una radiografía o un laboratorio para que haya algo que tocar', () => {
+  it('basta una lámina, unos rayos X, un laboratorio o un instrumento para que haya algo que tocar', () => {
     const solo = (extra: Partial<BorradorDeCapitulo>) =>
       incoherenciasDelPlan([volumen(1, capitulo('v1-c01', { laminas: [], ...extra }))]);
     expect(solo({ rayosx: ['rx-a'] })).toEqual([]);
     expect(solo({ laboratorios: ['lab01'] })).toEqual([]);
     expect(solo({ laminas: ['lam-a'] })).toEqual([]);
+    expect(solo({ instrumentos: ['ins-a'] })).toEqual([]);
     expect(solo({ rayosx: ['rx-a'], laboratorios: ['lab01'] })).toEqual([]);
     expect(solo({})).toHaveLength(1);
   });

@@ -1,11 +1,12 @@
 /**
- * Contrato común de los doce laboratorios. Ver docs/adr/0006-contrato-de-laboratorio.md
+ * Contrato común de los doce laboratorios y de los instrumentos, sus hermanos pequeños, que ponen en
+ * marcha un solo mecanismo dentro de un capítulo. Ver docs/adr/0006-contrato-de-laboratorio.md
  *
  * Un motor es una función de reducción pura. No conoce la pantalla, el reloj ni el azar global:
  * todo lo que necesita está en la configuración o en el estado.
  */
 import type { IdPieza, TipoDeRelacion } from '../../anatomia/relacion.ts';
-import type { Cita, IdLaboratorio, IdTermino } from '../../compartido/identificadores.ts';
+import type { Cita, IdMotor, IdTermino } from '../../compartido/identificadores.ts';
 import type { CategoriaEpistemica } from '../../epistemologia/categoria.ts';
 
 /** Resultado de aplicar una acción: el estado siguiente y lo que ha ocurrido al aplicarla. */
@@ -57,7 +58,7 @@ export interface Examen {
 }
 
 export interface Motor<Configuracion, Estado, Accion, Suceso> {
-  readonly id: IdLaboratorio;
+  readonly id: IdMotor;
   readonly iniciar: (configuracion: Configuracion) => Estado;
   /**
    * Total, pura y determinista: acepta cualquier acción en cualquier estado.
@@ -103,7 +104,7 @@ export interface Escenario<Configuracion, Estado, Accion> {
 
 /** Presentación del laboratorio y, sobre todo, declaración honesta de sus límites. */
 export interface FichaDeLaboratorio {
-  readonly id: IdLaboratorio;
+  readonly id: IdMotor;
   readonly titulo: string;
   readonly resumen: string;
   /** Aspectos del sistema real que el modelo reproduce con fidelidad. */

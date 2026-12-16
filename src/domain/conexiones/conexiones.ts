@@ -13,6 +13,8 @@ export const CLASES_DE_ELEMENTO = [
   'lamina',
   'pieza',
   'laboratorio',
+  'instrumento',
+  'diseccion',
   'mito',
   'rayosx',
   'ejemplo',

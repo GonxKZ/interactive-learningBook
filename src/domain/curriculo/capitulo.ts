@@ -6,6 +6,7 @@ import type {
   IdCapitulo,
   IdCarpeta,
   IdHito,
+  IdInstrumento,
   IdLaboratorio,
   IdLamina,
   IdMito,
@@ -46,6 +47,7 @@ export interface PlanDeCapitulo {
   readonly mitos: readonly IdMito[];
   readonly laboratorios: readonly IdLaboratorio[];
   readonly laminas: readonly IdLamina[];
+  readonly instrumentos: readonly IdInstrumento[];
   readonly rayosx: readonly IdRayosX[];
   /** Términos que este capítulo construye y define. Cada término tiene un único capítulo responsable. */
   readonly terminos: readonly IdTermino[];
@@ -74,6 +76,7 @@ type Opcionales =
   | 'mitos'
   | 'laboratorios'
   | 'laminas'
+  | 'instrumentos'
   | 'rayosx'
   | 'lecturas'
   | 'hilos';
@@ -88,6 +91,7 @@ export function planificar(borrador: BorradorDeCapitulo): PlanDeCapitulo {
     mitos: [],
     laboratorios: [],
     laminas: [],
+    instrumentos: [],
     rayosx: [],
     lecturas: [],
     hilos: [],

@@ -62,7 +62,8 @@ export function huecosDelPlan(plan: readonly PlanDeVolumen[], exigencias: Exigen
     ...sobran('El mito', (c) => c.mitos),
     ...sobran('El término', (c) => c.terminos),
     ...sobran('La lámina', (c) => c.laminas),
-    ...sobran('La radiografía', (c) => c.rayosx),
+    ...sobran('La vista de rayos X', (c) => c.rayosx),
+    ...sobran('El instrumento', (c) => c.instrumentos),
   ];
 }
 
@@ -94,8 +95,11 @@ export function incoherenciasDelPlan(plan: readonly PlanDeVolumen[]): readonly s
     for (const tema of repetidos(capitulo.temas.map((t) => t.id))) {
       defectos.push(`${capitulo.id} compromete dos veces el tema «${tema}»`);
     }
-    if (capitulo.laminas.length + capitulo.rayosx.length + capitulo.laboratorios.length === 0) {
-      defectos.push(`${capitulo.id} no tiene nada que tocar: ni lámina, ni radiografía, ni laboratorio`);
+    const { laminas, rayosx, laboratorios, instrumentos } = capitulo;
+    if ([...laminas, ...rayosx, ...laboratorios, ...instrumentos].length === 0) {
+      defectos.push(
+        `${capitulo.id} no tiene nada que tocar: ni lámina, ni rayos X, ni laboratorio, ni instrumento`,
+      );
     }
   });
   return defectos;

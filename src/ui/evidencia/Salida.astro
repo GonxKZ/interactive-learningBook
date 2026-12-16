@@ -1,9 +1,47 @@
 ---
+/**
+ * Lo que de verdad escribió un paso de un ejemplo. Ver docs/guias/componentes/evidencia.md
+ *
+ *   <Salida ejemplo="ambito-y-vida/generador" paso="olvida" />
+ */
+import { anclaDe } from '#aplicacion/direcciones.ts';
+import type { Evidencia } from '#aplicacion/libro/libro.ts';
+import { evidenciaEntregada } from './almacen.ts';
+import { idDeEjemplo } from './codigo/preparar.ts';
+import { codigoQueMuestra, identificador, reclamarAncla } from './pagina.ts';
+import { prepararSalida } from './salida/preparar.ts';
+import VistaDeSalida from './salida/VistaDeSalida.astro';
+
 interface Props {
   ejemplo: string;
+  /** Por omisión, el último paso del ejemplo. */
   paso?: string;
+  /** Solo para la galería: evidencia de prueba en lugar de la del libro. */
+  evidencia?: Evidencia;
 }
-const { ejemplo, paso } = Astro.props;
+
+const { evidencia, ...peticion } = Astro.props;
+const pagina = Astro.locals;
+const ejemplo = idDeEjemplo(peticion.ejemplo);
+const ancla = anclaDe(`ejemplo:${ejemplo}`) ?? '';
+const conAncla = reclamarAncla(pagina, ancla);
+const nombre = ejemplo.slice(ejemplo.indexOf('/') + 1);
+const base = identificador(pagina, `salida-${nombre}-${peticion.paso ?? ''}`);
+const salida = await prepararSalida(evidencia ?? evidenciaEntregada(), peticion);
+
+const ventanas = new Map<string, string>();
+const enLaPagina = new Map<string, string>();
+for (const [clave, { archivo, linea }] of salida.lugares) {
+  ventanas.set(clave, identificador(pagina, `${base}-${archivo}-${linea}`));
+  const codigo = await codigoQueMuestra(pagina, ejemplo, archivo, linea);
+  if (codigo !== null) enLaPagina.set(clave, `${codigo}-l${linea}`);
+}
 ---
 
-<figure data-ejemplo={ejemplo} data-paso={paso}></figure>
+<VistaDeSalida
+  salida={salida}
+  ancla={conAncla ? ancla : undefined}
+  base={base}
+  ventanas={ventanas}
+  enLaPagina={enLaPagina}
+/>

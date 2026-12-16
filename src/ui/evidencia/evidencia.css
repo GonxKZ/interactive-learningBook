@@ -1,0 +1,713 @@
+/*
+ * Visores de evidencia: código y salidas.
+ *
+ * Todo color, tamaño y duración sale de los tokens. El código va a dos tintas: lo que estructura el
+ * programa (palabras clave y constantes) en el acento del volumen; cadenas y comentarios en la tinta
+ * secundaria, los comentarios en cursiva; el resto en la tinta. Los contrastes están medidos en los ocho
+ * volúmenes y los dos temas (guía de componentes de evidencia).
+ */
+@layer componentes {
+  /* — Lo común a código y salidas —————————————————————————————————— */
+
+  .codigo,
+  .salida {
+    --margen-codigo: var(--e3);
+    margin: var(--e5) 0;
+    border: var(--trazo) solid var(--linea);
+    border-radius: var(--radio-panel);
+    font-family: var(--letra-interfaz);
+    font-size: var(--cuerpo-interfaz);
+    line-height: var(--interlinea-interfaz);
+    color: var(--tinta);
+    /* Nunca más ancho que su columna: lo largo se desplaza dentro. */
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  /*
+   * La cabecera (el figcaption) y el botón de copiar comparten la primera fila; todo lo demás ocupa el
+   * ancho entero. El figcaption tiene que ser el primer hijo de la figura, y el botón no puede ir dentro:
+   * su texto acabaría en el nombre de la figura.
+   */
+  .codigo,
+  .salida {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .codigo > *,
+  .salida > * {
+    grid-column: 1 / -1;
+  }
+
+  .codigo > figcaption,
+  .salida > figcaption {
+    grid-column: 1;
+  }
+
+  .codigo > .boton-copiar,
+  .salida > .boton-copiar {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    margin: var(--e2) var(--margen-codigo) 0 0;
+  }
+
+  .codigo {
+    --fondo: var(--papel-hundido);
+    background: var(--fondo);
+  }
+
+  .salida {
+    --fondo: var(--papel-elevado);
+    background: var(--fondo);
+  }
+
+  .solo-lector {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+    user-select: none;
+  }
+
+  /* Cabecera: archivo u orden a la izquierda, copiar a la derecha. Envuelve en pantallas estrechas. */
+  .codigo-cabecera,
+  .salida-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--e1) var(--e3);
+    padding: var(--e2) var(--margen-codigo);
+    color: var(--tinta-secundaria);
+  }
+
+  .codigo-archivo {
+    font-family: var(--letra-codigo);
+    color: var(--tinta);
+    overflow-wrap: anywhere;
+  }
+
+  .codigo-donde {
+    color: var(--tinta-secundaria);
+  }
+
+  .boton-copiar {
+    display: none;
+    /* Cabe «Copiado» sin que el botón cambie de tamaño. */
+    min-inline-size: 9ch;
+    padding: 0 var(--e2);
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: var(--radio);
+    background: var(--papel);
+    color: var(--tinta);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color var(--cambio);
+  }
+
+  /* Sin JavaScript no puede copiar: no se enseña. */
+  @media (scripting: enabled) {
+    .boton-copiar {
+      display: inline-block;
+    }
+  }
+
+  .boton-copiar:hover {
+    background: var(--acento-tenue);
+  }
+
+  .boton-copiar:focus-visible,
+  .sl-lugar:focus-visible,
+  .lugar-emergente :focus-visible {
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: var(--trazo-firme);
+  }
+
+  /* Lo que ocupa todo el ancho lleva el anillo por dentro, o lo cortaría el borde de la figura. */
+  .codigo-marco:focus-visible,
+  .salida-marco:focus-visible,
+  .salida-bloque > summary:focus-visible,
+  .salida-resto > summary:focus-visible {
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: calc(-1 * var(--trazo-firme));
+  }
+
+  /* — El texto del código ———————————————————————————————————————————— */
+
+  [data-digitos='1'] {
+    --digitos: 1;
+  }
+  [data-digitos='2'] {
+    --digitos: 2;
+  }
+  [data-digitos='3'] {
+    --digitos: 3;
+  }
+  [data-digitos='4'] {
+    --digitos: 4;
+  }
+  [data-digitos='5'] {
+    --digitos: 5;
+  }
+
+  /* Comparación de dos versiones: el margen lleva además el signo de cada línea. */
+  .codigo[data-compara] {
+    --signo: 2ch;
+  }
+
+  /*
+   * Lo que ocupa el margen: barra, aire, número (y signo), aire. Se declara en la figura, donde ya se
+   * saben las cifras; el ch se resuelve en cada sitio que lo usa, todos con la letra del código.
+   */
+  .codigo,
+  .lugar-emergente {
+    --ancho-del-margen: calc(
+      var(--trazo-firme) + var(--margen-codigo) + var(--digitos, 2) * 1ch + var(--signo, 0ch) + var(--e3)
+    );
+    --ancho-de-llamada: 3ch;
+  }
+
+  .codigo-texto {
+    margin: 0;
+    padding-block: var(--e2);
+    font-family: var(--letra-codigo);
+    font-size: var(--cuerpo-nota);
+    line-height: var(--interlinea-interfaz);
+    /* Una flecha o un «distinto de» se enseñan como se escriben. */
+    font-variant-ligatures: none;
+    font-feature-settings: 'calt' 0;
+    tab-size: 4;
+    white-space: pre;
+    color: var(--tinta);
+  }
+
+  /* Todas las líneas miden lo que la más larga: así el resaltado llega de borde a borde. */
+  .codigo-texto > code {
+    display: grid;
+    min-inline-size: max-content;
+    font: inherit;
+  }
+
+  /*
+   * Cada línea pinta encima del fondo una capa traslúcida (transparente si no se señala), y no un color
+   * opaco: así se siguen viendo las sombras que avisan de que el código sigue a la derecha. El margen,
+   * que tapa el código al desplazarse, pinta lo mismo pero opaco.
+   */
+  .linea {
+    --capa: transparent;
+    --color-del-numero: var(--tinta-tenue);
+    --barra: transparent;
+    display: flex;
+    min-block-size: 1lh;
+    background: var(--capa);
+    color: inherit;
+    /* Al llegar desde un enlace, que la barra de arriba no la tape. */
+    scroll-margin-block: calc(var(--alto-barra) + var(--e6));
+  }
+
+  /* El número no es texto: ni se copia ni se lee. Se queda quieto al desplazar en horizontal. */
+  .linea::before {
+    content: attr(data-n);
+    content: attr(data-n) / '';
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    flex: none;
+    box-sizing: content-box;
+    inline-size: calc(var(--digitos, 2) * 1ch + var(--signo, 0ch));
+    padding-inline: var(--margen-codigo) var(--e3);
+    border-inline-start: var(--trazo-firme) solid var(--barra);
+    background: linear-gradient(var(--capa) 0 0), var(--fondo);
+    color: var(--color-del-numero);
+    text-align: end;
+    user-select: none;
+  }
+
+  .linea-codigo {
+    flex: 1 0 auto;
+    padding-inline-end: var(--margen-codigo);
+  }
+
+  mark.linea {
+    --capa: color-mix(in srgb, var(--acento) 8%, transparent);
+    --color-del-numero: var(--tinta-secundaria);
+    --barra: var(--acento);
+  }
+
+  /* La columna de las llamadas, quieta junto al número. */
+  .linea-llamada {
+    position: sticky;
+    inset-inline-start: var(--ancho-del-margen);
+    z-index: 1;
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: var(--ancho-de-llamada);
+    background: linear-gradient(var(--capa) 0 0), var(--fondo);
+    user-select: none;
+  }
+
+  .linea-llamada > span,
+  .codigo-llamadas li::before {
+    display: grid;
+    place-items: center;
+    inline-size: 1.2em;
+    block-size: 1.2em;
+    border-radius: 50%;
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font-family: var(--letra-interfaz);
+    font-size: var(--cuerpo-nota);
+    line-height: 1;
+  }
+
+  .codigo[data-compara] .linea::before {
+    content: '  ' attr(data-n);
+    content: '  ' attr(data-n) / '';
+  }
+
+  .linea[data-cambio='anadida'] {
+    --capa: color-mix(in srgb, var(--acento) 8%, transparent);
+    --color-del-numero: var(--acento);
+    --barra: var(--acento);
+  }
+
+  .codigo[data-compara] .linea[data-cambio='anadida']::before {
+    content: '+ ' attr(data-n);
+    content: '+ ' attr(data-n) / '';
+  }
+
+  .linea[data-cambio='quitada'] {
+    --color-del-numero: var(--tinta-secundaria);
+    --barra: var(--linea-firme);
+  }
+
+  .codigo[data-compara] .linea[data-cambio='quitada']::before {
+    content: '− ' attr(data-n);
+    content: '− ' attr(data-n) / '';
+  }
+
+  /* Lo quitado se retira a la tinta secundaria; lo que cambia en ello, tachado. */
+  .linea[data-cambio='quitada'] .linea-codigo,
+  .linea[data-cambio='quitada'] .linea-codigo * {
+    color: var(--tinta-secundaria);
+  }
+
+  .codigo-palabra {
+    border-radius: var(--radio);
+    background: var(--acento-suave);
+    color: inherit;
+  }
+
+  /* Sobre el acento suave la tinta tenue no alcanza el contraste: los comentarios marcados suben. */
+  .codigo-palabra .tk-comentario {
+    color: var(--tinta-secundaria);
+  }
+
+  .linea[data-cambio='quitada'] .codigo-palabra,
+  .linea[data-cambio='quitada'] .codigo-palabra * {
+    background: var(--linea);
+    color: var(--tinta);
+    text-decoration: line-through;
+  }
+
+  /* Destino de un enlace desde una salida: la línea se señala más, sin que nada se mueva. */
+  .linea:target {
+    --capa: color-mix(in srgb, var(--acento) 14%, transparent);
+    --color-del-numero: var(--tinta-secundaria);
+    --barra: var(--acento);
+  }
+
+  /* — Colores de cada clase de trozo ———————————————————————————————— */
+
+  .tk-clave,
+  .tk-constante,
+  .tk-enlace,
+  .tk-insertado,
+  .tk-cambiado {
+    color: var(--acento);
+  }
+
+  .tk-cadena,
+  .tk-borrado {
+    color: var(--tinta-secundaria);
+  }
+
+  .tk-comentario {
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  /* — El marco que se desplaza —————————————————————————————————————— */
+
+  /*
+   * Lo largo se desplaza dentro, nunca la página. Las sombras de los bordes avisan de que hay más: las
+   * que van pegadas al contenido tapan a las fijas cuando se llega al final. La de la izquierda nace
+   * donde acaba el margen de los números.
+   */
+  .codigo-marco,
+  .salida-marco {
+    --sombra: color-mix(in oklch, var(--tinta) 22%, transparent);
+    --inicio: 0px;
+    border-block-start: var(--trazo) solid var(--linea);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    background:
+      linear-gradient(to right, var(--fondo) 40%, transparent) var(--inicio) 0 / var(--e6) 100% no-repeat
+        local,
+      linear-gradient(to left, var(--fondo) 40%, transparent) right / var(--e6) 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, var(--sombra), transparent) var(--inicio) 0 / var(--e3) 100%
+        no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, var(--sombra), transparent) right / var(--e3) 100% no-repeat
+        scroll,
+      var(--fondo);
+  }
+
+  .codigo-marco {
+    /* El ch del margen es el de la letra del código. */
+    --inicio: var(--ancho-del-margen);
+    font-family: var(--letra-codigo);
+    font-size: var(--cuerpo-nota);
+  }
+
+  .codigo-llamadas {
+    padding: var(--e2) var(--margen-codigo) var(--e2);
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .codigo-llamadas ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: llamada;
+  }
+
+  .codigo-llamadas li {
+    position: relative;
+    padding-inline-start: calc(1.2 * var(--cuerpo-nota) + var(--e2));
+    counter-increment: llamada;
+  }
+
+  .codigo-llamadas li + li {
+    margin-block-start: var(--e1);
+  }
+
+  .codigo-llamadas li::before {
+    content: counter(llamada);
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: calc(
+      (var(--interlinea-interfaz) * var(--cuerpo-interfaz) - 1.2 * var(--cuerpo-nota)) / 2
+    );
+  }
+
+  /* — Pie: cómo se comprobó ——————————————————————————————————————— */
+
+  .evidencia-pie {
+    padding: var(--e2) var(--margen-codigo);
+    border-block-start: var(--trazo) solid var(--linea);
+    font-size: var(--cuerpo-nota);
+    color: var(--tinta-secundaria);
+  }
+
+  .evidencia-pie ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .evidencia-pie li + li,
+  .evidencia-pie p {
+    margin-block-start: var(--e1);
+  }
+
+  .evidencia-pie p {
+    margin-block-end: 0;
+  }
+
+  /* Una orden se parte entre argumentos, nunca dentro de uno, salvo que no quepa entero. */
+  .argumento {
+    display: inline-block;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .evidencia-pie code,
+  .salida-orden {
+    font-family: var(--letra-codigo);
+    font-size: var(--cuerpo-nota);
+    color: var(--tinta);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* — Salidas ———————————————————————————————————————————————————— */
+
+  .salida-cabecera {
+    row-gap: var(--e1);
+  }
+
+  .salida-titulo {
+    color: var(--tinta);
+  }
+
+  .salida-orden {
+    flex-basis: 100%;
+    order: 3;
+  }
+
+  .salida-orden::before {
+    content: '$ ';
+    color: var(--tinta-tenue);
+    user-select: none;
+  }
+
+  .salida-datos {
+    order: 4;
+    flex-basis: 100%;
+    font-size: var(--cuerpo-nota);
+  }
+
+  .salida-nada {
+    margin: 0;
+    padding: var(--e3) var(--margen-codigo);
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  .salida-flujo + .salida-flujo {
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .salida-flujo-nombre {
+    margin: 0;
+    padding: var(--e2) var(--margen-codigo) 0;
+    font-size: var(--cuerpo-nota);
+    color: var(--tinta-secundaria);
+  }
+
+  .salida-texto {
+    margin: 0;
+    padding: var(--e2) var(--margen-codigo);
+    font-family: var(--letra-codigo);
+    font-size: var(--cuerpo-nota);
+    line-height: var(--interlinea-interfaz);
+    font-variant-ligatures: none;
+    font-feature-settings: 'calt' 0;
+    tab-size: 4;
+    color: var(--tinta);
+  }
+
+  /*
+   * Lo que es prosa (titulares, notas, contexto) se parte al ancho de la columna, con sangría francesa.
+   * El código citado y las marcas de debajo no se parten nunca: perderían la columna a la que señalan.
+   */
+  .sl {
+    display: block;
+    min-block-size: 1lh;
+    padding-inline-start: 2ch;
+    text-indent: -2ch;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .sl[data-clase='extracto'],
+  .sl[data-clase='marca'] {
+    inline-size: max-content;
+    white-space: pre;
+    overflow-wrap: normal;
+  }
+
+  .sl[data-clase='marca'] {
+    color: var(--acento);
+  }
+
+  .sl[data-ajena] {
+    color: var(--tinta-secundaria);
+  }
+
+  .sl[data-clase='resumen'] {
+    color: var(--tinta-secundaria);
+  }
+
+  .sl-gravedad {
+    font-weight: bold;
+    color: var(--acento);
+  }
+
+  .sl-lugar {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--acento);
+    font: inherit;
+    text-indent: 0;
+    text-decoration: underline;
+    text-decoration-thickness: var(--trazo);
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .sl-lugar:hover {
+    text-decoration-thickness: var(--trazo-firme);
+  }
+
+  .salida-bloques {
+    padding-block: var(--e1);
+  }
+
+  .salida-bloque {
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .salida-bloque:first-child {
+    border-block-start: 0;
+  }
+
+  .salida-bloque > summary {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 var(--e2);
+    padding: var(--e2) var(--margen-codigo);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .salida-bloque > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .salida-bloque > summary::before {
+    content: '▸';
+    grid-row: span 2;
+    color: var(--tinta-secundaria);
+    transition: rotate var(--cambio);
+  }
+
+  .salida-bloque[open] > summary::before {
+    rotate: 90deg;
+  }
+
+  .resumen-gravedad {
+    font-weight: bold;
+    color: var(--acento);
+  }
+
+  .resumen-lugar {
+    font-family: var(--letra-codigo);
+    font-size: var(--cuerpo-nota);
+    color: var(--tinta-secundaria);
+  }
+
+  .resumen-mensaje {
+    grid-column: 2;
+    font-family: var(--letra-codigo);
+    font-size: var(--cuerpo-nota);
+    color: var(--tinta);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  .salida-bloque[open] > summary .resumen-mensaje {
+    display: none;
+  }
+
+  /* — Las líneas de alrededor de un lugar, encima de todo ————————————— */
+
+  .lugar-emergente {
+    inline-size: min(64ch, calc(100vw - 2 * var(--e4)));
+    max-block-size: calc(100dvh - 2 * var(--e4));
+    padding: 0;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: var(--radio-panel);
+    background: var(--papel-hundido);
+    color: var(--tinta);
+    box-shadow: var(--sombra-panel);
+    font-family: var(--letra-interfaz);
+    font-size: var(--cuerpo-interfaz);
+    line-height: var(--interlinea-interfaz);
+    overflow: auto;
+  }
+
+  .lugar-emergente::backdrop {
+    background: color-mix(in oklch, var(--tinta) 12%, transparent);
+  }
+
+  .lugar-emergente .codigo-marco {
+    --fondo: var(--papel-hundido);
+  }
+
+  .lugar-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--e1) var(--e3);
+    padding: var(--e2) var(--e3);
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+
+  .lugar-cerrar {
+    margin-inline-start: auto;
+    padding: 0 var(--e2);
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: var(--radio);
+    background: var(--papel);
+    color: var(--tinta);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .lugar-ir {
+    display: block;
+    padding: var(--e2) var(--e3);
+    border-block-start: var(--trazo) solid var(--linea);
+    color: var(--acento);
+  }
+
+  /* — Al imprimir no hay desplazamiento: las líneas largas se parten. ———— */
+  @media print {
+    .codigo,
+    .salida {
+      break-inside: avoid-page;
+      border-color: var(--linea-firme);
+    }
+
+    .codigo-marco,
+    .salida-marco {
+      overflow: visible;
+      background: none;
+    }
+
+    .codigo-texto > code {
+      min-inline-size: 0;
+    }
+
+    .linea-codigo {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .sl[data-clase='extracto'],
+    .sl[data-clase='marca'] {
+      inline-size: auto;
+      white-space: pre-wrap;
+    }
+
+    .boton-copiar,
+    .lugar-emergente {
+      display: none;
+    }
+  }
+}

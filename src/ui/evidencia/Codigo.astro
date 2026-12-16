@@ -1,11 +1,57 @@
 ---
+/**
+ * Un fragmento de un ejemplo comprobado. Ver docs/guias/componentes/evidencia.md
+ *
+ *   <Codigo ejemplo="ambito-y-vida/generador" archivo="olvida.c" region="azar" resalta="2" />
+ */
+import { anclaDe } from '#aplicacion/direcciones.ts';
+import type { Evidencia } from '#aplicacion/libro/libro.ts';
+import { evidenciaEntregada } from './almacen.ts';
+import { idDeEjemplo, prepararCodigo } from './codigo/preparar.ts';
+import VistaDeCodigo from './codigo/VistaDeCodigo.astro';
+import { identificador, reclamarAncla, registrarCodigo } from './pagina.ts';
+
 interface Props {
   ejemplo: string;
   archivo: string;
   region?: string;
+  /** Líneas del trozo que se resaltan, contando desde su primera línea: «2», «1-3, 5». */
   resalta?: string;
+  /** Una llamada numerada por línea: su número en el trozo o un texto que solo aparece en ella. */
+  llamadas?: readonly (number | string)[];
+  /** Otro archivo del mismo ejemplo: se enseña lo que cambia de ese a este. */
+  compara?: string;
+  /** Solo para la galería: evidencia de prueba en lugar de la del libro. */
+  evidencia?: Evidencia;
 }
-const { ejemplo, archivo, region, resalta } = Astro.props;
+
+const { evidencia, ...peticion } = Astro.props;
+const pagina = Astro.locals;
+// Los identificadores se reparten antes de esperar a nada: así los decide el orden de la página.
+const ejemplo = idDeEjemplo(peticion.ejemplo);
+const ancla = anclaDe(`ejemplo:${ejemplo}`) ?? '';
+const conAncla = reclamarAncla(pagina, ancla);
+const nombre = ejemplo.slice(ejemplo.indexOf('/') + 1);
+const base = identificador(pagina, `codigo-${nombre}-${peticion.archivo}-${peticion.region ?? ''}`);
+const preparado = prepararCodigo(evidencia ?? evidenciaEntregada(), peticion);
+registrarCodigo(pagina, {
+  ejemplo,
+  archivo: peticion.archivo,
+  base,
+  lineas: preparado.then(
+    ({ lineas }) => new Set(lineas.filter(({ cambio }) => cambio !== 'quitada').map(({ numero }) => numero)),
+  ),
+});
+const codigo = await preparado;
+
+const leyenda = Astro.slots.has('default') ? await Astro.slots.render('default') : null;
+const explicadas = leyenda === null ? 0 : (leyenda.match(/<li[\s>]/gu) ?? []).length;
+const llamadas = peticion.llamadas?.length ?? 0;
+if (llamadas !== explicadas && (llamadas > 0 || explicadas > 0)) {
+  throw new Error(
+    `El código de ${peticion.archivo} en ${ejemplo} tiene ${llamadas} llamadas y su lista explica ${explicadas}`,
+  );
+}
 ---
 
-<figure data-ejemplo={ejemplo} data-archivo={archivo} data-region={region} data-resalta={resalta}></figure>
+<VistaDeCodigo codigo={codigo} ancla={conAncla ? ancla : undefined} base={base} leyenda={leyenda} />

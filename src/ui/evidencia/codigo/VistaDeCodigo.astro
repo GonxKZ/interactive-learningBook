@@ -1,0 +1,91 @@
+---
+/**
+ * Un fragmento de código ya preparado: cabecera con el archivo, el código coloreado que se desplaza
+ * dentro de su marco, las llamadas del autor y cómo se comprobó.
+ */
+import '../evidencia.css';
+import { escapar, lineaHtml, marcadoHtml, ordenHtml } from './html.ts';
+import type { CodigoPreparado } from './preparar.ts';
+
+interface Props {
+  codigo: CodigoPreparado;
+  /** El ancla del ejemplo, si este bloque es el primero de la página que lo enseña. */
+  ancla?: string | undefined;
+  /** Raíz de los identificadores de este bloque. */
+  base: string;
+  /** La explicación de las llamadas, ya pintada. */
+  leyenda?: string | null | undefined;
+}
+
+const { codigo, ancla, base, leyenda } = Astro.props;
+const visibles = codigo.lineas.filter(({ cambio }) => cambio !== 'quitada');
+const primera = visibles[0]?.numero ?? 1;
+const ultima = visibles.at(-1)?.numero ?? primera;
+const donde =
+  codigo.compara !== null
+    ? `cambios respecto a ${codigo.compara}`
+    : codigo.region !== null
+      ? `líneas ${primera} a ${ultima}`
+      : null;
+const resaltadas = codigo.lineas.filter(({ resaltada }) => resaltada).map(({ numero }) => numero);
+const lista = (numeros: readonly number[]): string =>
+  numeros.length === 1 ? String(numeros[0]) : `${numeros.slice(0, -1).join(', ')} y ${numeros.at(-1)}`;
+const conLlamadas = codigo.lineas.some(({ llamada }) => llamada !== null);
+const html = codigo.lineas
+  .map((linea) =>
+    lineaHtml(
+      { ...linea, id: linea.cambio === 'quitada' ? null : `${base}-l${linea.numero}` },
+      { conLlamadas },
+    ),
+  )
+  .join('');
+const nombre = `Código de ${codigo.archivo}${donde === null ? '' : `, ${donde}`}`;
+const comprobaciones = codigo.pasos.map(({ titulo, orden, herramientas, espera }) => {
+  const detalle = [
+    herramientas.length > 0 ? ` (${herramientas.join(', ')})` : '',
+    espera === 'funciona' ? '' : `; ${espera}`,
+  ].join('');
+  return `${marcadoHtml(titulo)}: <code>${ordenHtml(orden)}</code>${escapar(detalle)}.`;
+});
+---
+
+<figure
+  class="codigo"
+  id={ancla}
+  data-elemento={`ejemplo:${codigo.ejemplo}`}
+  data-ejemplo={codigo.ejemplo}
+  data-archivo={codigo.archivo}
+  data-compara={codigo.compara ?? undefined}
+  data-digitos={codigo.digitos}
+>
+  <figcaption class="codigo-cabecera">
+    <span class="codigo-archivo">{codigo.archivo}</span>
+    {donde !== null && <span class="codigo-donde">{donde}</span>}
+    {resaltadas.length > 0 && <span class="solo-lector">Se resaltan las líneas {lista(resaltadas)}.</span>}
+  </figcaption>
+  <button
+    type="button"
+    class="boton-copiar"
+    data-copiar={`${base}-texto`}
+    aria-label={`Copiar ${codigo.archivo}`}
+  >
+    Copiar
+  </button>
+  <div class="codigo-marco" tabindex="0" role="group" aria-label={nombre}>
+    <pre class="codigo-texto"><code set:html={html} /></pre>
+  </div>
+  {leyenda != null && <div class="codigo-llamadas" set:html={leyenda} />}
+  <footer class="evidencia-pie">
+    <ul>
+      {comprobaciones.map((texto) => (
+        <li set:html={texto} />
+      ))}
+    </ul>
+    <p>Comprobado el {codigo.fecha}.</p>
+  </footer>
+  <template id={`${base}-texto`}>{codigo.texto}</template>
+</figure>
+
+<script>
+  import '../copiar.ts';
+</script>

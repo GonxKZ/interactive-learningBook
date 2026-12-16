@@ -22,6 +22,7 @@ interface CodigoEnLaPagina {
 interface Pagina {
   readonly usados: Set<string>;
   readonly codigos: CodigoEnLaPagina[];
+  hojaIncluida: boolean;
 }
 
 const paginas = new WeakMap<object, Pagina>();
@@ -29,7 +30,7 @@ const paginas = new WeakMap<object, Pagina>();
 function paginaDe(clave: object): Pagina {
   let pagina = paginas.get(clave);
   if (pagina === undefined) {
-    pagina = { usados: new Set(), codigos: [] };
+    pagina = { usados: new Set(), codigos: [], hojaIncluida: false };
     paginas.set(clave, pagina);
   }
   return pagina;
@@ -53,6 +54,14 @@ export function identificador(clave: object, deseado: string): string {
   for (let numero = 2; usados.has(candidato); numero++) candidato = `${base}-${numero}`;
   usados.add(candidato);
   return candidato;
+}
+
+/** Verdadero para el primer visor de la página, para cargar la hoja de estilos una sola vez. */
+export function reclamarHoja(clave: object): boolean {
+  const pagina = paginaDe(clave);
+  if (pagina.hojaIncluida) return false;
+  pagina.hojaIncluida = true;
+  return true;
 }
 
 /** Verdadero para el primero que la pide; los demás no la ponen. */

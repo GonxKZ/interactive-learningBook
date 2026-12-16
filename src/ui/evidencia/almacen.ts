@@ -13,6 +13,11 @@ export function entregarEvidencia(evidencia: Evidencia): void {
   entregada = evidencia;
 }
 
+/** La evidencia entregada si la raíz de composición ya la conectó; `null` mientras no lo haga. */
+export function evidenciaSiEntregada(): Evidencia | null {
+  return entregada;
+}
+
 export function evidenciaEntregada(): Evidencia {
   if (entregada === null) {
     throw new Error(

@@ -79,7 +79,9 @@ export function lineaDeSalidaHtml(
     `class="sl" data-clase="${clase}"`,
     ...(ubicacion === null ? [] : [propia ? 'data-propia' : 'data-ajena']),
     ...(columnas ? ['data-columnas'] : []),
-    ...(raya ? ['data-raya'] : []),
+    ...(raya
+      ? ['data-raya data-auditoria="permite-recorte: raya decorativa cortada al ancho de la columna"']
+      : []),
     ...(seParte && sangria(texto) > 0 ? [`style="--sangria:${sangria(texto)}"`] : []),
   ].join(' ');
   const pintar = !seParte ? escapar : clase === 'titular' ? conGravedad : prosa;

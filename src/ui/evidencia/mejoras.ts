@@ -12,7 +12,7 @@ const DURACION_DEL_AVISO = 2000;
  * Un lector de pantalla no siempre lee que el botón ha cambiado de nombre: el resultado se anuncia
  * aquí, y se borra después sin decir nada.
  */
-const anuncio = document.createElement('p');
+const anuncio = document.createElement('div');
 anuncio.className = 'solo-lector';
 anuncio.setAttribute('role', 'status');
 document.body.append(anuncio);

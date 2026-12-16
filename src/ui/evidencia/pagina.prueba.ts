@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { codigoQueMuestra, identificador, reclamarAncla, registrarCodigo } from './pagina.ts';
+import { codigoQueMuestra, identificador, reclamarAncla, reclamarHoja, registrarCodigo } from './pagina.ts';
 
 describe('los identificadores de una página', () => {
+  it('la hoja de estilos de los visores se incluye una sola vez por página', () => {
+    const pagina = {};
+    expect(reclamarHoja(pagina)).toBe(true);
+    expect(reclamarHoja(pagina)).toBe(false);
+    expect(reclamarHoja({})).toBe(true);
+  });
+
   it('se repiten con un número detrás, y cada página lleva su cuenta', () => {
     const pagina = {};
     expect(identificador(pagina, 'codigo-lista-lista-c')).toBe('codigo-lista-lista-c');

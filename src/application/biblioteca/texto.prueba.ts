@@ -29,6 +29,26 @@ describe('plegar el texto para buscar', () => {
     expect(plegar('\uFEFFTime, \u2060Clocks')).toBe('time, clocks');
   });
 
+  it('aplica cada equivalencia, también en mayúsculas', () => {
+    const equivalencias: readonly (readonly [string, string])[] = [
+      ['Łł', 'll'],
+      ['Đđ', 'dd'],
+      ['Øø', 'oo'],
+      ['Ææ', 'aeae'],
+      ['Œœ', 'oeoe'],
+      ['ẞß', 'ssss'],
+      ['ı', 'i'],
+      ['Þþ', 'thth'],
+      ['Ðð', 'dd'],
+      ['Ħħ', 'hh'],
+      ['ΚΟΣΜΟΣ κόσμος', 'κοσμοσ κοσμοσ'],
+      ['a–b—c‐d‑e‒f―g−h', 'a-b-c-d-e-f-g-h'],
+      ['’‘‚‹›', "'''''"],
+      ['“”„«»', '"'.repeat(5)],
+    ];
+    for (const [entrada, salida] of equivalencias) expect(plegar(entrada)).toBe(salida);
+  });
+
   it('separa las palabras con un solo espacio y sin bordes', () => {
     expect(plegar('  dos\t\tespacios \n y salto  ')).toBe('dos espacios y salto');
   });

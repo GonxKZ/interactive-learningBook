@@ -37,13 +37,14 @@ describe('lectura sin huecos', () => {
 
   it('dar algo por sabido antes de construirlo es un hueco, también dentro del mismo capítulo', () => {
     const textos = [
-      texto(bit, [usa('bit'), define('bit'), usa('byte'), usa('qubit')]),
+      texto(bit, [usa('bit'), define('bit'), usa('byte'), usa('qubit'), adelanta('cúbit')]),
       texto(byte, [define('byte')]),
     ];
     expect(comprobarLectura(plan, textos).huecos).toEqual([
       'el-bit da por sabido «bit» antes de construirlo (el-bit)',
       'el-bit da por sabido «byte» antes de construirlo (el-byte)',
-      'el-bit nombra «qubit», que ningún capítulo construye',
+      'el-bit da por sabido «qubit», que ningún capítulo construye',
+      'el-bit adelanta «cúbit», que ningún capítulo construye',
     ]);
   });
 
@@ -122,7 +123,7 @@ describe('lectura sin huecos', () => {
       texto(byte, [define('byte')]),
     ];
     expect(comprobarLectura(plan, textos).huecos).toEqual([
-      'el-bit nombra «qubit», que ningún capítulo construye',
+      'el-bit enlaza «qubit», que ningún capítulo construye',
     ]);
   });
 
@@ -135,7 +136,19 @@ describe('lectura sin huecos', () => {
       'el-bit define «bit», que ya estaba definido',
       'el-bit define «byte», que corresponde a el-byte',
       'el-bit define «nada», que corresponde a ningún capítulo',
-      'el-byte define «byte», que ya estaba definido',
+    ]);
+  });
+
+  it('definir lo que toca a otro no acusa al otro ni da el concepto por construido', () => {
+    const tres = [volumen(1, bit, capitulo('medio'), byte)];
+    const textos = [
+      texto(bit, [define('bit'), define('byte')]),
+      texto(capitulo('medio'), [usa('byte')]),
+      texto(byte, [define('byte')]),
+    ];
+    expect(comprobarLectura(tres, textos).huecos).toEqual([
+      'el-bit define «byte», que corresponde a el-byte',
+      'medio da por sabido «byte» antes de construirlo (el-byte)',
     ]);
   });
 
@@ -217,6 +230,21 @@ describe('dependencias entre capítulos', () => {
       { capitulo: 'el-byte', necesita: 'el-bit', terminos: ['bit'] },
       { capitulo: 'cache', necesita: 'el-byte', terminos: ['byte'] },
       { capitulo: 'cache', necesita: 'el-bit', terminos: ['bit'] },
+    ]);
+  });
+
+  it('una palabra sin enlazar también da el concepto por sabido', () => {
+    const textos = [
+      texto(bit, [define('bit')]),
+      texto(byte, [
+        { clase: 'nombra', termino: 'bit', palabra: 'bits' },
+        { clase: 'nombra', termino: null, palabra: 'MESI' },
+        define('byte'),
+        { clase: 'nombra', termino: 'byte', palabra: 'bytes' },
+      ]),
+    ];
+    expect(dependencias(plan, textos)).toEqual([
+      { capitulo: 'el-byte', necesita: 'el-bit', terminos: ['bit'] },
     ]);
   });
 });

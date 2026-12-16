@@ -121,7 +121,7 @@ describe('¿y si no existiera?', () => {
     expect([...indexarAnatomia(circular).sin('a')]).toEqual(['b']);
   });
 
-  it('un líder de Raft sobrevive a un seguidor caído de cuatro, pero no a tres', () => {
+  describe('un líder de Raft que necesita tres de cinco réplicas', () => {
     const votantes = ['n1', 'n2', 'n3', 'n4', 'n5'];
     const mayoria = { grupo: 'mayoria', minimo: 3 };
     const raft: Anatomia = {
@@ -133,12 +133,39 @@ describe('¿y si no existiera?', () => {
       relaciones: votantes.map((id) => relacion('lider', 'necesita', id, { quorum: mayoria })),
       recorridos: [],
     };
-    const indice = indexarAnatomia(raft);
-    expect(defectosDeAnatomia({ ...raft, recorridos: memoria.recorridos })).not.toContainEqual(
-      expect.stringContaining('mayoria'),
-    );
-    for (const nodo of votantes) expect([...indice.sin(nodo)]).toEqual([]);
-    expect([...indice.sin('armario')].sort()).toEqual(['lider', 'n3', 'n4', 'n5']);
+
+    it('sobrevive a una caída o a dos, pero no a tres', () => {
+      const indice = indexarAnatomia(raft);
+      expect(defectosDeAnatomia({ ...raft, recorridos: memoria.recorridos })).not.toContainEqual(
+        expect.stringContaining('mayoria'),
+      );
+      for (const nodo of votantes) expect([...indice.sin(nodo)]).toEqual([]);
+      expect([...indice.sin('n1', 'n4')]).toEqual([]);
+      expect([...indice.sin('n1', 'n2', 'n4')]).toEqual(['lider']);
+      expect([...indice.sin('armario')].sort()).toEqual(['lider', 'n3', 'n4', 'n5']);
+    });
+
+    it('las réplicas dibujadas en otra lámina siguen en pie y cuentan', () => {
+      const enOtroCentro = new Set(['n4', 'n5']);
+      const repartida: Anatomia = {
+        piezas: raft.piezas.filter(({ id }) => !enOtroCentro.has(id)),
+        relaciones: raft.relaciones.map((una) =>
+          enOtroCentro.has(una.hacia) ? { ...una, enLamina: 'lam-otro-centro' } : una,
+        ),
+        recorridos: memoria.recorridos,
+      };
+      expect(defectosDeAnatomia(repartida)).not.toContainEqual(expect.stringContaining('mayoria'));
+      const indice = indexarAnatomia(repartida);
+      expect([...indice.sin('n1')]).toEqual([]);
+      expect([...indice.sin('n1', 'n2')]).toEqual([]);
+      expect([...indice.sin('n1', 'n2', 'n3')]).toEqual(['lider']);
+    });
+  });
+
+  it('quitar varias a la vez no es sumar lo que cae al quitar cada una', () => {
+    const indice = indexarAnatomia(memoria);
+    expect([...indice.sin()]).toEqual([]);
+    expect([...indice.sin('l1d', 'dram')].sort()).toEqual(['l2', 'linea']);
   });
 
   it('con los justos todavía se sostiene; con uno menos, ya no', () => {

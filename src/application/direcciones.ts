@@ -2,6 +2,7 @@
  * Dónde vive cada cosa en el sitio. Todo enlace del libro sale de aquí: si una página cambia de lugar,
  * se cambia una línea. Las direcciones no llevan números de capítulo, porque pueden cambiar.
  */
+import { esIdLaboratorio } from '#dominio/compartido/identificadores.ts';
 import { claseDe } from '#dominio/conexiones/conexiones.ts';
 import type { ClaseDeElemento, Elemento } from '#dominio/conexiones/conexiones.ts';
 
@@ -46,9 +47,24 @@ export function anclaDe(elemento: Elemento): string | null {
   return almohadilla === -1 ? null : nombre.slice(almohadilla + 1);
 }
 
+/**
+ * ¿Puede llamarse así un apartado? «ejemplo-saltos» no, porque en la página sería el mismo punto que el
+ * ejemplo «saltos», y un enlace llevaría a uno de los dos al azar.
+ */
+export function esNombreDeApartado(nombre: string): boolean {
+  return !INCRUSTADOS.some((clase) => nombre.startsWith(`${clase}-`));
+}
+
+/** Una pieza está en la página de lo que la contiene: una lámina, una disección, un laboratorio. */
+function carpetaDe(elemento: Elemento, pagina: string): string {
+  const clase = claseDe(elemento);
+  const enMarcha = clase === 'pieza' && (esIdLaboratorio(pagina) || pagina.startsWith('ins-'));
+  return CARPETA_DE[enMarcha ? 'laboratorio' : clase];
+}
+
 /** Dirección de un elemento dentro del sitio. `raiz` es la carpeta en la que se publica. */
 export function direccionDe(elemento: Elemento, raiz = '/'): string {
   const [pagina = ''] = nombreDe(elemento).split(/[#/]/u);
   const ancla = anclaDe(elemento);
-  return `${raiz}${CARPETA_DE[claseDe(elemento)]}/${pagina}/${ancla === null ? '' : `#${ancla}`}`;
+  return `${raiz}${carpetaDe(elemento, pagina)}/${pagina}/${ancla === null ? '' : `#${ancla}`}`;
 }

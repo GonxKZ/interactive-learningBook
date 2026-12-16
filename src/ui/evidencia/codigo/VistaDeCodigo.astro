@@ -3,7 +3,8 @@
  * Un fragmento de código ya preparado: cabecera con el archivo, el código coloreado que se desplaza
  * dentro de su marco, las llamadas del autor y cómo se comprobó.
  */
-import '../evidencia.css';
+import hojaDeEvidencia from '../evidencia.css?inline';
+import { reclamarHoja } from '../pagina.ts';
 import { Marcado } from '#ui/texto/Marcado.tsx';
 import { enumeracionHtml, lineaHtml, ordenHtml } from './html.ts';
 import type { CodigoPreparado } from './preparar.ts';
@@ -19,6 +20,7 @@ interface Props {
 }
 
 const { codigo, ancla, base, leyenda } = Astro.props;
+const conHoja = reclamarHoja(Astro.locals);
 const visibles = codigo.lineas.filter(({ cambio }) => cambio !== 'quitada');
 const primera = visibles[0]?.numero ?? 1;
 const ultima = visibles.at(-1)?.numero ?? primera;
@@ -47,6 +49,7 @@ const datosDe = ({ herramientas, espera }: (typeof codigo.pasos)[number]): strin
 };
 ---
 
+{conHoja && <style is:inline set:html={hojaDeEvidencia} />}
 <figure
   class="codigo"
   id={ancla}

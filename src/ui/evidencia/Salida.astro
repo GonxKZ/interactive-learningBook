@@ -6,10 +6,11 @@
  */
 import { anclaDe } from '#aplicacion/direcciones.ts';
 import type { Evidencia } from '#aplicacion/libro/libro.ts';
-import { evidenciaEntregada } from './almacen.ts';
+import { evidenciaSiEntregada } from './almacen.ts';
 import { idDeEjemplo } from './codigo/preparar.ts';
 import { codigoQueMuestra, identificador, reclamarAncla } from './pagina.ts';
 import { prepararSalida } from './salida/preparar.ts';
+import type { SalidaPreparada } from './salida/preparar.ts';
 import VistaDeSalida from './salida/VistaDeSalida.astro';
 
 interface Props {
@@ -21,27 +22,39 @@ interface Props {
 }
 
 const { evidencia, ...peticion } = Astro.props;
-const pagina = Astro.locals;
-const ejemplo = idDeEjemplo(peticion.ejemplo);
-const ancla = anclaDe(`ejemplo:${ejemplo}`) ?? '';
-const conAncla = reclamarAncla(pagina, ancla);
-const nombre = ejemplo.slice(ejemplo.indexOf('/') + 1);
-const base = identificador(pagina, `salida-${nombre}-${peticion.paso ?? ''}`);
-const salida = await prepararSalida(evidencia ?? evidenciaEntregada(), peticion);
-
+const fuente = evidencia ?? evidenciaSiEntregada();
+let salida: SalidaPreparada | null = null;
+let conAncla = false;
+let ancla = '';
+let base = '';
 const ventanas = new Map<string, string>();
 const enLaPagina = new Map<string, string>();
-for (const [clave, { archivo, linea }] of salida.lugares) {
-  ventanas.set(clave, identificador(pagina, `${base}-${archivo}-${linea}`));
-  const codigo = await codigoQueMuestra(pagina, ejemplo, archivo, linea);
-  if (codigo !== null) enLaPagina.set(clave, `${codigo}-l${linea}`);
+
+if (fuente !== null) {
+  const pagina = Astro.locals;
+  const ejemplo = idDeEjemplo(peticion.ejemplo);
+  ancla = anclaDe(`ejemplo:${ejemplo}`) ?? '';
+  conAncla = reclamarAncla(pagina, ancla);
+  const nombre = ejemplo.slice(ejemplo.indexOf('/') + 1);
+  base = identificador(pagina, `salida-${nombre}-${peticion.paso ?? ''}`);
+  salida = await prepararSalida(fuente, peticion);
+
+  for (const [clave, { archivo, linea }] of salida.lugares) {
+    ventanas.set(clave, identificador(pagina, `${base}-${archivo}-${linea}`));
+    const codigo = await codigoQueMuestra(pagina, ejemplo, archivo, linea);
+    if (codigo !== null) enLaPagina.set(clave, `${codigo}-l${linea}`);
+  }
 }
 ---
 
-<VistaDeSalida
-  salida={salida}
-  ancla={conAncla ? ancla : undefined}
-  base={base}
-  ventanas={ventanas}
-  enLaPagina={enLaPagina}
-/>
+{salida === null ? (
+  <figure data-salida={peticion.ejemplo} data-paso={peticion.paso} />
+) : (
+  <VistaDeSalida
+    salida={salida}
+    ancla={conAncla ? ancla : undefined}
+    base={base}
+    ventanas={ventanas}
+    enLaPagina={enLaPagina}
+  />
+)}

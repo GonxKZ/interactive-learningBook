@@ -3,7 +3,8 @@
  * Lo que escribió un paso: cabecera con la orden, cómo terminó y las versiones; cada salida en su marco;
  * los errores largos plegados por partes; y, al pulsar un lugar de nuestro código, sus líneas encima.
  */
-import '../evidencia.css';
+import hojaDeEvidencia from '../evidencia.css?inline';
+import { reclamarHoja } from '../pagina.ts';
 import { Marcado } from '#ui/texto/Marcado.tsx';
 import { enumeracionHtml, lineaHtml, ordenHtml } from '../codigo/html.ts';
 import type { Diagnostico, LineaDeDiagnostico } from './diagnosticos.ts';
@@ -21,6 +22,7 @@ interface Props {
 }
 
 const { salida, ancla, base, ventanas, enLaPagina } = Astro.props;
+const conHoja = reclamarHoja(Astro.locals);
 const { paso } = salida;
 
 /** Una salida larga sin errores enseña esto y pliega el resto. */
@@ -52,6 +54,7 @@ const primerDiagnostico = salida.flujos
   .find(({ clase }) => clase === 'diagnostico');
 ---
 
+{conHoja && <style is:inline set:html={hojaDeEvidencia} />}
 <figure
   class="salida"
   id={ancla}
@@ -103,7 +106,10 @@ const primerDiagnostico = salida.flujos
                       <span class="resumen-lineas">{bloque.lineas.length} líneas</span>
                     </span>
                   )}
-                  <span class="resumen-mensaje">
+                  <span
+                    class="resumen-mensaje"
+                    data-auditoria="permite-elipsis: el mensaje completo aparece al abrir el pliegue"
+                  >
                     {bloque.mensaje ?? bloque.lineas.find(({ texto }) => texto.trim() !== '')?.texto}
                   </span>
                 </summary>

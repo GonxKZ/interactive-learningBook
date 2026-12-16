@@ -304,7 +304,7 @@ const cFrenteACpp = planificar({
     {
       id: 'cabeceras-compartidas',
       compromiso:
-        'Cómo se escribe una cabecera que sirve a los dos lenguajes: extern "C", qué hace con los nombres decorados y qué subconjunto común compilan ambos.',
+        'Cómo se escribe una cabecera que sirve a los dos lenguajes: `extern "C"`, qué hace con los nombres decorados y qué subconjunto común compilan ambos.',
     },
     {
       id: 'auto-en-c23-y-cpp',
@@ -622,7 +622,7 @@ const declaradores = planificar({
   id: 'declaradores',
   titulo: 'Base más declarador',
   pregunta:
-    '¿Por qué int* a, b; declara un puntero y un int, y cómo se lee sin equivocarse una línea como void (*signal(int, void (*)(int)))(int);?',
+    '¿Por qué `int* a, b;` declara un puntero y un `int`, y cómo se lee sin equivocarse una línea como `void (*signal(int, void (*)(int)))(int);`?',
   promesa:
     'Sabrás partir cualquier declaración de C o C++ en especificadores y declaradores, leerla y escribirla con la gramática recursiva en los dos sentidos (de código a español y de español a código) y enseñar con contraejemplos dónde fallan la regla de la espiral y la de derecha a izquierda.',
   bloques: ['C', 'G'],
@@ -815,7 +815,7 @@ const referencias = planificar({
     {
       id: 'ligar-y-asignar',
       compromiso:
-        'Inicializar una referencia la liga para siempre; r = x; después escribe en el objeto referido, comprobado imprimiendo las direcciones.',
+        'Inicializar una referencia la liga para siempre, y después `r = x;` escribe en el objeto referido, comprobado imprimiendo las direcciones.',
     },
     {
       id: 'cuatro-cosas-distintas',
@@ -1131,7 +1131,7 @@ const inicializacion = planificar({
     {
       id: 'analisis-mas-irritante',
       compromiso:
-        'Objeto x(); y Objeto y(Otro()); son declaraciones de función: por qué la norma lo resuelve así, qué avisos dan GCC 15.2 y Clang 21 y cómo lo evitan las llaves.',
+        '`Objeto x();` y `Objeto y(Otro());` son declaraciones de función: por qué la norma lo resuelve así, qué avisos dan GCC 15.2 y Clang 21 y cómo lo evitan las llaves.',
     },
     {
       id: 'inicializacion-de-lista',
@@ -1846,7 +1846,7 @@ const operadores = planificar({
     {
       id: 'incremento',
       compromiso:
-        '++ y -- en sus formas prefija y sufija: el parámetro int que solo sirve para distinguirlas y la copia que devuelve la sufija.',
+        '`++` y `--` en sus formas prefija y sufija: el parámetro `int` que solo sirve para distinguirlas y la copia que devuelve la sufija.',
     },
     {
       id: 'comparaciones-de-cpp20',
@@ -1875,7 +1875,8 @@ const operadores = planificar({
     },
     {
       id: 'literales-de-usuario',
-      compromiso: 'Literales definidos por el usuario (operator""_km) y los de la biblioteca (s, ms, sv).',
+      compromiso:
+        'Literales definidos por el usuario (`operator""_km`) y los de la biblioteca (`s`, `ms`, `sv`).',
     },
     {
       id: 'funciones-de-conversion',
@@ -2415,7 +2416,7 @@ const deduccionConAuto = planificar({
   id: 'deduccion-con-auto',
   titulo: 'Lo que deducen auto y decltype',
   pregunta:
-    'Con int datos[3], auto a = datos; da un int* y auto& b = datos; da un int(&)[3]. ¿Qué reglas sigue auto, y por qué decltype(x) y decltype((x)) no dan lo mismo?',
+    'Con `int datos[3]`, `auto a = datos;` da un `int*` y `auto& b = datos;` da un `int(&)[3]`. ¿Qué reglas sigue `auto`, y por qué `decltype(x)` y `decltype((x))` no dan lo mismo?',
   promesa:
     'Sabrás predecir el tipo que deducen auto, auto&, auto&&, decltype, decltype(auto) y las ligaduras estructuradas, refutar que auto vuelva dinámico el tipado y comprobar cada deducción con static_assert.',
   bloques: ['J'],
@@ -2900,7 +2901,7 @@ const instanciacion = planificar({
     {
       id: 'tamano-del-codigo',
       compromiso:
-        'El crecimiento del ejecutable por las instancias, medido con size, y las técnicas para reducirlo (un núcleo no genérico, borrar el tipo por dentro).',
+        'El crecimiento del ejecutable por las instancias, medido con size, y las técnicas para reducirlo (una base no genérica, borrar el tipo por dentro).',
     },
     {
       id: 'tiempo-de-compilacion',
@@ -3168,7 +3169,7 @@ const nombresDependientes = planificar({
     {
       id: 'adl-sorpresas',
       compromiso:
-        'Llamadas que encuentran por ADL una función que nadie esperaba, y el patrón using std::swap; swap(a, b); para elegir a propósito.',
+        'Llamadas que encuentran por ADL una función que nadie esperaba, y el patrón `using std::swap; swap(a, b);` para elegir a propósito.',
     },
     {
       id: 'objetos-de-personalizacion',
@@ -3406,7 +3407,7 @@ const conceptos = planificar({
     {
       id: 'sumable',
       compromiso:
-        'template<class T> concept Sumable = requires(T a, T b) { { a + b } -> std::same_as<T>; }; desmontado, y por qué Sumable<short> es falso (short + short da int).',
+        '`template<class T> concept Sumable = requires(T a, T b) { { a + b } -> std::same_as<T>; };` desmontado, y por qué `Sumable<short>` es falso (`short + short` da `int`).',
     },
     {
       id: 'clausula-y-expresion',
@@ -3534,7 +3535,7 @@ const subsuncionDeRestricciones = planificar({
     {
       id: 'nombrar-conceptos',
       compromiso:
-        'requires std::is_integral_v<T> en una sobrecarga y requires (std::is_integral_v<T> && std::is_signed_v<T>) en otra dan una llamada ambigua en GCC 15.2 y Clang 21, porque los dos is_integral_v son átomos distintos. Con conceptos con nombre gana la segunda.',
+        '`requires std::is_integral_v<T>` en una sobrecarga y `requires (std::is_integral_v<T> && std::is_signed_v<T>)` en otra dan una llamada ambigua en GCC 15.2 y Clang 21, porque los dos `is_integral_v` son átomos distintos. Con conceptos con nombre gana la segunda.',
     },
     {
       id: 'negacion',
@@ -3788,7 +3789,7 @@ const contenedoresIteradoresYAlgoritmos = planificar({
     {
       id: 'conceptos-de-iteradores',
       compromiso:
-        'Los conceptos de iteradores de C++20 (std::input_iterator, std::random_access_iterator, std::contiguous_iterator) y por qué sustituyen a las etiquetas.',
+        'Los conceptos de iteradores de C++20 (`std::input_iterator`, `std::random_access_iterator`, `std::contiguous_iterator`) y por qué sustituyen a las etiquetas.',
     },
     {
       id: 'requisitos-de-cada-algoritmo',
@@ -4094,7 +4095,7 @@ const borradoDeTipos = planificar({
     {
       id: 'indirect-y-polymorphic',
       compromiso:
-        'std::indirect y std::polymorphic (P3019, C++26) y su antecedente polymorphic_value (P0201): objetos en memoria dinámica que se copian como valores. libstdc++ 15 aún no los ofrece.',
+        'std::indirect y std::polymorphic (P3019, C++26) y su antecedente polymorphic_value (P0201): objetos en memoria dinámica que se copian como valores. libstdc++ 15 aún no los incluye.',
     },
     {
       id: 'lo-que-cuesta',
@@ -4351,7 +4352,7 @@ const contratos = planificar({
     {
       id: 'semanticas-de-evaluacion',
       compromiso:
-        'Las cuatro semánticas de evaluación (ignore, observe, enforce y quick-enforce), qué hace cada una cuando el predicado es falso y quién elige la que se usa (la implementación, no el código fuente).',
+        'Las cuatro semánticas de evaluación (`ignore`, `observe`, `enforce` y `quick-enforce`), qué hace cada una cuando el predicado es falso y que la elige la implementación al compilar.',
     },
     {
       id: 'manejador-de-violaciones',

@@ -297,7 +297,10 @@ export const PROFUNDIDADES = [
 ] as const;
 export type Profundidad = (typeof PROFUNDIDADES)[number];
 
-/** Trozo del código fuente, con líneas y columnas desde 1. El final no se incluye. */
+/**
+ * Trozo del código fuente, con líneas y columnas desde 1. El final no se incluye. Las columnas son
+ * posiciones de JavaScript, como las de `slice`: una letra con tilde cuenta una y un emoji, dos.
+ */
 export interface Tramo {
   readonly linea: number;
   readonly columna: number;
@@ -342,6 +345,109 @@ export interface RayosX {
   readonly generado: string;
   readonly herramientas: Readonly<Record<string, string>>;
   readonly capas: readonly CapaDeRayosX[];
+}
+
+// — Rayos X: lo que pide el autor ————————————————————————————————————————————
+
+/** Lo que sabe generar `pnpm rayosx`. Cada línea guarda el tramo de código del que procede. */
+export const CAPAS_GENERABLES = [
+  'arbol-clang',
+  'llvm-ir',
+  'mir',
+  'bytecode-jvm',
+  'bytecode-cpython',
+  'ptx',
+  'ensamblador',
+  'sass',
+  'codigo-maquina',
+  'disposicion',
+] as const;
+export type CapaGenerable = (typeof CAPAS_GENERABLES)[number];
+
+/** A qué profundidad mira cada capa que se genera. */
+export const PROFUNDIDAD_DE_CAPA: Readonly<Record<CapaGenerable, Profundidad>> = {
+  /** El árbol de Clang, con los tipos ya resueltos. */
+  'arbol-clang': 'arbol',
+  /** LLVM IR, de Clang o de rustc. */
+  'llvm-ir': 'intermedia',
+  mir: 'intermedia',
+  'bytecode-jvm': 'intermedia',
+  'bytecode-cpython': 'intermedia',
+  ptx: 'intermedia',
+  /** De GCC, de Clang o de rustc. */
+  ensamblador: 'ensamblador',
+  sass: 'ensamblador',
+  /** El objeto ya ensamblado, desensamblado: cada instrucción con sus bytes. */
+  'codigo-maquina': 'bytes',
+  /** Dónde cae cada campo de cada tipo: desplazamiento, tamaño y relleno. */
+  disposicion: 'bytes',
+};
+
+export const ARQUITECTURAS = ['x86-64', 'aarch64', 'riscv64'] as const;
+export type Arquitectura = (typeof ARQUITECTURAS)[number];
+
+/** Una capa que escribe una herramienta. La orden exacta la compone `pnpm rayosx` y se guarda con ella. */
+export interface CapaGeneradaPedida {
+  /** Nombre estable dentro de estos rayos X: «ensamblador-o2». Las notas lo usan para señalarla. */
+  readonly id: string;
+  readonly genera: CapaGenerable;
+  /** En C y C++, quién compila. Por omisión, GCC; el árbol, el LLVM IR y la disposición solo los da Clang. */
+  readonly compilador?: 'gcc' | 'clang';
+  /** Por omisión, x86-64. Solo cuenta en el LLVM IR, el ensamblador, el código máquina y la disposición. */
+  readonly arquitectura?: Arquitectura;
+  /** Lo que se añade a la orden: «-O2», «-std=c++23 -O2 -march=x86-64-v3». La depuración la pide la herramienta. */
+  readonly opciones?: string;
+}
+
+/** Las profundidades que no escribe ninguna herramienta: las explica alguien que ha leído el documento. */
+export const PROFUNDIDADES_EXPLICADAS = ['gramatica', 'semantica', 'maquina'] as const;
+export type ProfundidadExplicada = (typeof PROFUNDIDADES_EXPLICADAS)[number];
+
+export interface LineaExplicada {
+  readonly texto: string;
+  /** Trozo del código del que habla, copiado tal cual. Tiene que aparecer una sola vez en el archivo. */
+  readonly en?: string;
+  readonly sigueEn?: readonly Elemento[];
+}
+
+export interface CapaExplicadaPedida {
+  readonly id: string;
+  readonly explica: ProfundidadExplicada;
+  /** Qué documento y qué parte: «C23 · 6.2.1». */
+  readonly variante: string;
+  readonly categoria: CategoriaEpistemica;
+  readonly cita: Cita;
+  readonly lineas: readonly [LineaExplicada, ...LineaExplicada[]];
+}
+
+/**
+ * Explicación del autor para una línea de una capa generada. La capa cambia con cada versión del
+ * compilador, así que la nota no guarda un número de línea, sino cómo encontrarla: entre las líneas
+ * que proceden de `de`, la única que contiene `contiene`. Si no encuentra ninguna, o encuentra dos,
+ * es un defecto.
+ */
+export interface NotaDeRayosX {
+  /** El `id` de una capa generada, o «fuente». */
+  readonly capa: string;
+  readonly contiene: string;
+  /** Trozo del código, copiado tal cual y presente una sola vez. Sin él, cuenta toda la capa. */
+  readonly de?: string;
+  readonly texto: string;
+  readonly sigueEn?: readonly Elemento[];
+}
+
+/** `rayosx/<id>/manifiesto.json`. Lo generado va a `capas.json`; los textos se leen de aquí. */
+export interface ManifiestoDeRayosX {
+  /** Igual que el nombre de la carpeta: «rx-suma» vive en `rayosx/rx-suma/`. */
+  readonly id: IdRayosX;
+  readonly titulo: string;
+  /** La construcción, en un solo archivo de la misma carpeta. Su extensión dice el lenguaje. */
+  readonly archivo: string;
+  /** Si solo interesa un trozo del archivo: se muestra ese trozo y, de cada capa, lo que procede de él. */
+  readonly region?: string;
+  readonly capas: readonly [CapaGeneradaPedida, ...CapaGeneradaPedida[]];
+  readonly explicadas?: readonly CapaExplicadaPedida[];
+  readonly notas?: readonly NotaDeRayosX[];
 }
 
 // — Mediciones ———————————————————————————————————————————————————————————————

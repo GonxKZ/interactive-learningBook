@@ -5916,6 +5916,178 @@ const c47 = planificar({
   hiperaristas: ['he-distributed-systems-and-system-design'],
 });
 
+const c48 = planificar({
+  id: 'resiliencia-entre-servicios',
+  titulo: 'Que un servicio caído no tumbe a los demás',
+  pregunta:
+    'Mi servicio llama a otros cinco y uno de ellos empieza a tardar: ¿por qué acaban cayendo todos, cuántas veces conviene reintentar una llamada y cuándo es mejor dejar de llamar y devolver un error en el acto?',
+  promesa:
+    'Sabrás explicar cómo se forma un fallo en cascada, elegir y propagar plazos, reintentar con espera exponencial, azar y presupuesto, montar un disyuntor y decir qué guarda en memoria, aislar recursos con mamparos y particiones barajadas, descartar peticiones por su criticidad y calcular cuánto multiplican la carga los reintentos de cada capa.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'fallos-en-cascada',
+      compromiso:
+        'Qué es un fallo en cascada según el libro de SRE de Google, un fallo que crece por realimentación positiva, y el ejemplo de una réplica que cae por sobrecarga y deja su carga a las demás hasta tumbarlas todas.',
+    },
+    {
+      id: 'agotar-recursos',
+      compromiso:
+        'Los recursos que se agotan antes de la caída (CPU, memoria, hilos y descriptores de archivo) y la cadena del frontal en Java cuyo recolector de basura se come la CPU, deja menos memoria para la caché y manda más peticiones al servidor de detrás.',
+    },
+    {
+      id: 'colas-delante-de-los-hilos',
+      compromiso:
+        'Por qué una cola delante de un grupo de hilos guarda memoria y suma espera, con la cuenta del libro de SRE (una cola diez veces mayor que los hilos y 100 ms por petición dan 1,1 s) y la preferencia de Google por colas cortas que rechacen pronto.',
+    },
+    {
+      id: 'plazos-y-su-propagacion',
+      compromiso:
+        'Cómo se elige el plazo de una llamada, por qué un servidor no debe trabajar en una petición cuyo plazo ya venció y cómo se propaga el plazo absoluto por todo el árbol de llamadas, con la cancelación de lo que ya no sirve.',
+    },
+    {
+      id: 'latencia-bimodal',
+      compromiso:
+        'La cuenta del libro de SRE en la que un 5 % de peticiones que nunca terminan, con un plazo de 100 s, ocupan 5.000 hilos y dejan al frontal atendiendo solo el 19,6 % de las peticiones.',
+    },
+    {
+      id: 'elegir-el-tiempo-de-espera',
+      compromiso:
+        'Cómo elige Amazon el tiempo de espera de una llamada a partir de una tasa aceptable de esperas agotadas en falso, como el 0,1 %, y del percentil de latencia que le corresponde en el servicio llamado, y en qué casos falla ese método.',
+    },
+    {
+      id: 'reintentos-que-se-multiplican',
+      compromiso:
+        'Por qué tres intentos en cada una de cinco capas multiplican por 243 la carga que llega a la base de datos del fondo, y en qué capa conviene reintentar para no tirar el trabajo ya hecho.',
+    },
+    {
+      id: 'espera-exponencial-con-azar',
+      compromiso:
+        'La espera entre reintentos que crece de forma exponencial hasta un tope y el azar que se le suma para que los clientes que fallaron a la vez no vuelvan todos en el mismo instante.',
+    },
+    {
+      id: 'presupuestos-de-reintentos',
+      compromiso:
+        'Los límites que pone Google a los reintentos (tres intentos por petición y un 10 % de reintentos por cliente), la cubeta de fichas con que Amazon los limita y la respuesta «sobrecargado, no reintentes» que corta la cadena.',
+    },
+    {
+      id: 'que-se-puede-reintentar',
+      compromiso:
+        'Qué fallos merece la pena reintentar según la guía de Microsoft (los pasajeros, no los definitivos), por qué la operación tiene que ser idempotente y qué pasa con una transacción que se quedó a medias.',
+    },
+    {
+      id: 'disyuntor',
+      compromiso:
+        'El disyuntor tal como lo cuenta Fowler: envuelve una llamada, cuenta los fallos y, pasado un umbral, falla en el acto sin llamar. Pasado un tiempo, el estado medio abierto deja pasar una llamada de prueba que lo cierra o lo vuelve a abrir.',
+    },
+    {
+      id: 'disyuntor-en-memoria',
+      compromiso:
+        'Qué guarda un disyuntor. En el código de Fowler, un contador de fallos, un umbral, la hora del último fallo y dos plazos, y el estado se calcula en cada llamada. En la guía de Microsoft, un contador de fallos por ventana de tiempo y otro de éxitos. Y qué cambia cuando muchos hilos comparten el mismo disyuntor.',
+    },
+    {
+      id: 'mamparos',
+      compromiso:
+        'El patrón del mamparo, con el nombre de los compartimentos estancos de un barco: repartir instancias o grupos de conexiones por consumidor o por servicio llamado para que el que falla no se lleve los recursos de los demás.',
+    },
+    {
+      id: 'particiones-barajadas',
+      compromiso:
+        'Las particiones barajadas de Amazon: con ocho trabajadores y cada cliente en una pareja hay 28 parejas posibles y un cliente problemático afecta a muy pocos, y Route 53 reparte cada dominio entre cuatro de 2.048 servidores de nombres virtuales.',
+    },
+    {
+      id: 'limitar-por-cliente',
+      compromiso:
+        'Los límites por cliente de Google y la limitación como bucle de control de Microsoft: medir la saturación, rechazar a quien pasa de su cuota, apagar funciones secundarias, nivelar la carga con una cola y aplazar lo menos prioritario.',
+    },
+    {
+      id: 'limitacion-adaptativa',
+      compromiso:
+        'La limitación adaptativa de Google: cada cliente cuenta sus peticiones y las aceptadas en los dos últimos minutos y empieza a rechazar él mismo cuando las peticiones pasan de K veces las aceptadas, con la probabilidad de rechazo que resulta.',
+    },
+    {
+      id: 'criticidad',
+      compromiso:
+        'Las cuatro criticidades que Google pone a cada petición (CRITICAL_PLUS, CRITICAL, SHEDDABLE_PLUS y SHEDDABLE), cómo viajan con la petición a las llamadas que provoca y en qué orden se descartan.',
+    },
+    {
+      id: 'descartar-y-degradar',
+      compromiso:
+        'Cómo descarta peticiones un servidor antes de llegar a su límite según la prioridad y el coste de cada una, cómo sirve respuestas peores pero más baratas y cuándo un componente debe fallar de forma segura o de forma abierta.',
+    },
+    {
+      id: 'evitar-planes-de-reserva',
+      compromiso:
+        'Por qué Amazon casi nunca usa planes de reserva, empezando por la comprobación de malloc en un solo programa: el código de reserva se ejecuta poco, se prueba poco y falla cuando más se necesita. Y las alternativas que propone, como convertir la reserva en conmutación a otra réplica.',
+    },
+    {
+      id: 'arranque-en-frio',
+      compromiso:
+        'Por qué un servidor recién arrancado o con la caché vacía puede caer con la carga de siempre, y la regla de llamar solo hacia abajo en la pila para que los servidores de una misma capa no se bloqueen entre sí.',
+    },
+    {
+      id: 'radio-de-explosion',
+      compromiso:
+        'Cómo se limita el alcance de un fallo o de un ataque separando funciones, lugares y momentos, como propone el libro de Google sobre sistemas seguros y fiables.',
+    },
+    {
+      id: 'denegacion-de-servicio',
+      compromiso:
+        'Las defensas por capas contra una denegación de servicio (enrutadores de borde, balanceadores de red y de aplicación), el reparto del ataque con anycast y los ataques que uno se hace solo, como los clientes que reintentan sin esperar: unas 30 veces el tráfico normal contra servidores DNS caídos.',
+    },
+    {
+      id: 'probar-hasta-romper',
+      compromiso:
+        'Cómo se buscan los fallos en cascada antes de que lleguen, según el libro de SRE: cargar un servicio hasta romperlo y más allá, probar a sus clientes más usados y comprobar que las dependencias que no son críticas de verdad no lo son.',
+    },
+    {
+      id: 'durante-una-cascada',
+      compromiso:
+        'Qué se hace cuando la cascada ya ha empezado: añadir recursos, dejar de matar procesos por comprobaciones de salud, reiniciar, tirar tráfico, pasar a un modo degradado y quitar la carga por lotes y el tráfico malo.',
+    },
+  ],
+  prerrequisitos: ['llamadas-remotas', 'colas-y-contrapresion'],
+  dialogaCon: [
+    'patrones-de-la-nube',
+    'repartir-datos',
+    'fiabilidad',
+    'repartir-carga-y-maquinas',
+    'recolectar-basura',
+  ],
+  hitos: ['ms-2016-google-sre-cloud-reliability'],
+  laboratorios: ['lab11'],
+  laminas: ['lam-estados-del-disyuntor'],
+  instrumentos: ['ins-reintentos-en-capas', 'ins-particiones-barajadas'],
+  rayosx: ['rx-estado-de-un-disyuntor'],
+  terminos: [
+    'fallo-en-cascada',
+    'propagacion-de-plazos',
+    'espera-exponencial',
+    'presupuesto-de-reintentos',
+    'disyuntor',
+    'mamparo',
+    'particion-barajada',
+    'limitacion-adaptativa',
+    'degradacion-controlada',
+    'radio-de-explosion',
+  ],
+  fuentes: [
+    '16_lib_2016_google_sre_22_addressing_cascading_failures',
+    '16_lib_2016_google_sre_21_handling_overload',
+    '16_gui_2019_aws_builders_library_timeouts_retries_backoff_jitter',
+    '16_gui_2019_aws_builders_library_shuffle_sharding_workload_isolation',
+    '16_gui_2019_aws_builders_library_avoiding_fallback_distributed_systems',
+    '16_gui_2014_fowler_circuit_breaker',
+    '16_gui_2026_microsoft_cloud_pattern_circuit_breaker',
+    '16_gui_2026_microsoft_cloud_pattern_bulkhead',
+    '16_gui_2026_microsoft_cloud_pattern_retry',
+    '16_gui_2026_microsoft_cloud_pattern_throttling',
+    '16_lib_2020_google_bsrs_08_design_resilience',
+    '16_lib_2020_google_bsrs_10_mitigating_dos_attacks',
+  ],
+  hiperaristas: ['he-distributed-systems-and-system-design'],
+});
+
 export const volumen7: PlanDeVolumen = {
   numero: 7,
   nombre: 'Sistemas',
@@ -5971,6 +6143,7 @@ export const volumen7: PlanDeVolumen = {
     c45,
     c46,
     c47,
+    c48,
   ],
 };
 

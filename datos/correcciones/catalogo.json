@@ -1,1 +1,602 @@
-[]
+[
+  {
+    "id": "03-paper-2019-amit-abis-2019",
+    "campo": "title",
+    "dice": "Optimizing the TLB Shootdown Algorithm with Page Access Tracking (USENIX ATC 2019)",
+    "debeDecir": "JumpSwitches: Restoring the Performance of Indirect Branches In the Era of Spectre (USENIX ATC 2019)",
+    "motivo": "El archivo y la dirección de USENIX son los de JumpSwitches, un artículo sobre lo que cuestan las defensas contra Spectre en los saltos indirectos. El título que tenía es el de otro artículo.",
+    "prueba": "Página 1 del PDF local, la portada de USENIX, que remite a https://www.usenix.org/conference/atc19/presentation/amit: «JumpSwitches: Restoring the Performance of Indirect Branches In the Era of Spectre · Nadav Amit, VMware Research; Fred Jacobs, VMware; Michael Wei, VMware Research»."
+  },
+  {
+    "id": "03-paper-2019-amit-abis-2019",
+    "campo": "authors",
+    "dice": ["Nadav Amit", "Amy Tai", "Michael Wei"],
+    "debeDecir": ["Nadav Amit", "Fred Jacobs", "Michael Wei"],
+    "motivo": "JumpSwitches lo firman Nadav Amit, Fred Jacobs y Michael Wei.",
+    "prueba": "Página 1 del PDF local: «Nadav Amit, VMware Research; Fred Jacobs, VMware; Michael Wei, VMware Research»."
+  },
+  {
+    "id": "03-paper-2019-panwar-hawkeye-2019",
+    "campo": "license",
+    "dice": "arXiv open-access preprint (ASPLOS 2019)",
+    "debeDecir": "Copyright de la ACM (ASPLOS 2019)",
+    "motivo": "No hay preimpresión en arXiv. La edición que existe es la de la ACM, que conserva los derechos.",
+    "prueba": "Crossref, 10.1145/3297858.3304064: la licencia de la versión publicada es la política de copyright de la ACM (https://www.acm.org/publications/policies/copyright_policy). arXiv no tiene ningún artículo con ese título (consulta del 16 de diciembre de 2026)."
+  },
+  {
+    "id": "03-paper-2019-panwar-hawkeye-2019",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "Sin preimpresión, la obra queda con los derechos de la ACM.",
+    "prueba": "Crossref, 10.1145/3297858.3304064: política de copyright de la ACM."
+  },
+  {
+    "id": "03-paper-2019-panwar-hawkeye-2019",
+    "campo": "canonical_url",
+    "dice": "https://arxiv.org/pdf/1901.07257",
+    "debeDecir": "https://doi.org/10.1145/3297858.3304064",
+    "motivo": "La dirección de arXiv lleva a ese mismo artículo de matemáticas. Esta es la de la obra en la ACM.",
+    "prueba": "Crossref, 10.1145/3297858.3304064: «HawkEye: Efficient Fine-grained OS Support for Huge Pages», de Panwar, Bansal y Gopinath, en las actas de ASPLOS 2019. arXiv no tiene ningún artículo con ese título (consulta del 16 de diciembre de 2026)."
+  },
+  {
+    "id": "03-paper-2019-panwar-hawkeye-2019",
+    "campo": "local_path",
+    "dice": "03_sistema_operativo_y_memoria_virtual/papers/2019_panwar_hawkeye_huge_pages_asplos19.pdf",
+    "debeDecir": null,
+    "motivo": "El archivo guardado con esta obra es otro artículo, sin relación con ella: «Shape derivative of the Dirichlet energy for a transmission problem», de Philippe Laurençot y Christoph Walker, sobre ecuaciones en derivadas parciales.",
+    "prueba": "Página 1 del PDF local: «Shape derivative of the Dirichlet energy for a transmission problem · Philippe Laurençot and Christoph Walker · arXiv:1901.07257v2 [math.AP] 15 May 2020»."
+  },
+  {
+    "id": "03-paper-2022-didona-iouring-2022",
+    "campo": "license",
+    "dice": "arXiv open-access preprint (SYSTOR 2022)",
+    "debeDecir": "Copyright de la ACM (SYSTOR 2022)",
+    "motivo": "No hay preimpresión en arXiv. La edición que existe es la de la ACM, que conserva los derechos.",
+    "prueba": "Crossref, 10.1145/3534056.3534945: la licencia de la versión publicada es la política de copyright de la ACM (https://www.acm.org/publications/policies/copyright_policy). arXiv no tiene ningún artículo con ese título (consulta del 16 de diciembre de 2026)."
+  },
+  {
+    "id": "03-paper-2022-didona-iouring-2022",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "Sin preimpresión, la obra queda con los derechos de la ACM.",
+    "prueba": "Crossref, 10.1145/3534056.3534945: política de copyright de la ACM."
+  },
+  {
+    "id": "03-paper-2022-didona-iouring-2022",
+    "campo": "canonical_url",
+    "dice": "https://arxiv.org/pdf/2205.05288",
+    "debeDecir": "https://doi.org/10.1145/3534056.3534945",
+    "motivo": "La dirección de arXiv lleva a ese mismo artículo de matemáticas. Esta es la de la obra en la ACM.",
+    "prueba": "Crossref, 10.1145/3534056.3534945: «Understanding modern storage APIs», de Didona, Pfefferle, Ioannou, Metzler y Trivedi, en las actas de SYSTOR 2022. arXiv no tiene ningún artículo con ese título (consulta del 16 de diciembre de 2026)."
+  },
+  {
+    "id": "03-paper-2022-didona-iouring-2022",
+    "campo": "local_path",
+    "dice": "03_sistema_operativo_y_memoria_virtual/papers/2022_didona_iouring_modern_storage_apis_systor22.pdf",
+    "debeDecir": null,
+    "motivo": "El archivo guardado con esta obra es otro artículo, sin relación con ella: «Anticanonical volumes of Fano 4-folds», de Caucher Birkar, sobre geometría algebraica.",
+    "prueba": "Página 1 del PDF local: «Anticanonical volumes of Fano 4-folds · arXiv:2205.05288v2 [math.AG] 19 Sep 2022 · Caucher Birkar»."
+  },
+  {
+    "id": "03-paper-2022-weiner-tmo-2022",
+    "campo": "license",
+    "dice": "arXiv open-access preprint (ASPLOS 2022)",
+    "debeDecir": "Copyright de la ACM (ASPLOS 2022)",
+    "motivo": "No hay preimpresión en arXiv. La edición que existe es la de la ACM, que conserva los derechos.",
+    "prueba": "Crossref, 10.1145/3503222.3507731: la licencia de la versión publicada es la política de copyright de la ACM (https://www.acm.org/publications/policies/copyright_policy). arXiv no tiene ningún artículo con ese título (consulta del 16 de diciembre de 2026)."
+  },
+  {
+    "id": "03-paper-2022-weiner-tmo-2022",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "Sin preimpresión, la obra queda con los derechos de la ACM.",
+    "prueba": "Crossref, 10.1145/3503222.3507731: política de copyright de la ACM."
+  },
+  {
+    "id": "03-paper-2022-weiner-tmo-2022",
+    "campo": "canonical_url",
+    "dice": "https://arxiv.org/pdf/2202.07067",
+    "debeDecir": "https://doi.org/10.1145/3503222.3507731",
+    "motivo": "La dirección de arXiv lleva a ese mismo artículo de matemáticas. Esta es la de la obra en la ACM.",
+    "prueba": "Crossref, 10.1145/3503222.3507731: «TMO: transparent memory offloading in datacenters», de Weiner, Agarwal, Schatzberg, Yang, Wang, Sanouillet, Sharma, Heo, Jain, Tang y Skarlatos, en las actas de ASPLOS 2022. arXiv no tiene ningún artículo con ese título (consulta del 16 de diciembre de 2026)."
+  },
+  {
+    "id": "03-paper-2022-weiner-tmo-2022",
+    "campo": "local_path",
+    "dice": "03_sistema_operativo_y_memoria_virtual/papers/2022_weiner_tmo_transparent_memory_offloading_asplos22.pdf",
+    "debeDecir": null,
+    "motivo": "El archivo guardado con esta obra es otro artículo, sin relación con ella: «Torsion theories of simplicial groups with truncated Moore complex», de Guillermo Andrés López Cafaggi, sobre teoría de categorías.",
+    "prueba": "Página 1 del PDF local: «Torsion theories of simplicial groups with truncated Moore complex · arXiv:2202.07067v1 [math.CT] 14 Feb 2022 · Guillermo Andrés López Cafaggi»."
+  },
+  {
+    "id": "04-especificacion-2026-wg14-defer-n3928",
+    "campo": "authors",
+    "dice": ["ISO/IEC JTC1/SC22/WG14 (JeanHeyd Meneide", "Jens Gustedt et al.)"],
+    "debeDecir": ["ISO/IEC JTC1/SC22/WG14", "JeanHeyd Meneide"],
+    "motivo": "El borrador solo nombra a su editor, JeanHeyd Meneide. Jens Gustedt no aparece en él.",
+    "prueba": "Es el mismo archivo que 07-spec-2026-wg14-ts25755-defer. Página 1: «TS 25755 : Working Draft N3928 · Project Editor: JeanHeyd Meneide». «Gustedt» no aparece en ninguna de sus páginas."
+  },
+  {
+    "id": "06-1995-click-global-code-motion-global-value-numbering",
+    "campo": "license_family",
+    "dice": "GNU GPL / GFDL",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "El artículo no tiene licencia GPL. Lleva el aviso de la ACM, que deja copiarlo sin ánimo de lucro y citando la fuente, pero eso no lo hace una obra abierta.",
+    "prueba": "Página 1: «Permission to copy without fee all or part of this material is granted provided that the copies are not made or distributed for direct commercial advantage, the ACM copyright notice and the title of the publication and its date appear». Ni «GPL» ni «GFDL» aparecen en el texto."
+  },
+  {
+    "id": "06-1995-click-paleczny-simple-graph-based-ir",
+    "campo": "license",
+    "dice": "Publicación abierta (Oracle / ACM SIGPLAN IR '95)",
+    "debeDecir": "Copyright de la ACM, con permiso para copiarlo sin ánimo de lucro (ACM SIGPLAN IR '95); copia en la web de Oracle",
+    "motivo": "No es una publicación abierta: lleva el aviso de copyright de la ACM, que deja copiarla sin ánimo de lucro y citando la fuente.",
+    "prueba": "Página 1: «Permission to copy without fee all or part of this material is granted provided that the copies are not made or distributed for direct commercial advantage, the ACM copyright notice and the title of the publication and its date appear». La dirección del catálogo está en www.oracle.com."
+  },
+  {
+    "id": "06-1995-click-paleczny-simple-graph-based-ir",
+    "campo": "license_family",
+    "dice": "GNU GPL / GFDL",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "El artículo no tiene licencia GPL. Lleva el aviso de la ACM, que deja copiarlo sin ánimo de lucro y citando la fuente, pero eso no lo hace una obra abierta.",
+    "prueba": "Página 1: «Permission to copy without fee all or part of this material is granted provided that the copies are not made or distributed for direct commercial advantage, the ACM copyright notice and the title of the publication and its date appear». Ni «GPL» ni «GFDL» aparecen en el texto."
+  },
+  {
+    "id": "07-course-2014-mit-6s096-lec03a",
+    "campo": "title",
+    "dice": "MIT OCW 6.S096 Effective Programming in C and C++ — Lecture 3A: Secure Programming in C",
+    "debeDecir": "MIT OCW 6.S096 Effective Programming in C and C++ — Assembly",
+    "motivo": "El archivo es la charla sobre ensamblador de x86 que se dio ese día, no la de programación segura en C, que no está en la biblioteca.",
+    "prueba": "Página 1 del PDF local: «6.S096: Assembly · Daniel Kang · Massachusetts Institute of Technology». La página 16 de la clase 2 (2014_mit_6s096_lec02_subtleties_of_c.pdf) anuncia para la clase siguiente «Daniel Kang presenting x86 Assembly» y «Lef Ioannidis presenting Secure C»."
+  },
+  {
+    "id": "07-course-2014-mit-6s096-lec03a",
+    "campo": "authors",
+    "dice": ["MIT OpenCourseWare (Andre Kessler)"],
+    "debeDecir": ["MIT OpenCourseWare (Daniel Kang)"],
+    "motivo": "La charla es de Daniel Kang.",
+    "prueba": "Página 1 del PDF local: «6.S096: Assembly · Daniel Kang»."
+  },
+  {
+    "id": "07-guide-2026-stroustrup-faq",
+    "campo": "year",
+    "dice": 2026,
+    "debeDecir": 2022,
+    "motivo": "La página se modificó por última vez en febrero de 2022.",
+    "prueba": "Pie de la página: «Modified February 26, 2022»."
+  },
+  {
+    "id": "07-guide-2026-stroustrup-glossary",
+    "campo": "year",
+    "dice": 2026,
+    "debeDecir": 2012,
+    "motivo": "La página se modificó por última vez en octubre de 2012.",
+    "prueba": "Pie de la página: «Modified October 3, 2012»."
+  },
+  {
+    "id": "07-paper-1989-koenig-stroustrup-exceptions",
+    "campo": "title",
+    "dice": "Exception Handling for C++ (USENIX C++ Conference)",
+    "debeDecir": "Exception Handling for C++",
+    "motivo": "Este texto no es el de la conferencia de USENIX: la cita como una versión anterior.",
+    "prueba": "Página 1: «Previous versions of these mechanisms were presented at the C++ at Work conference in November 1989[8] and the Usenix C++ Conference in San Francisco in April 1990[9].»"
+  },
+  {
+    "id": "07-paper-1989-koenig-stroustrup-exceptions",
+    "campo": "year",
+    "dice": 1989,
+    "debeDecir": 1990,
+    "motivo": "El texto es de 1990: cita como anterior la conferencia de abril de ese año. La primera versión, de 1989, es la de la conferencia C++ at Work.",
+    "prueba": "Página 1: «Previous versions of these mechanisms were presented at the C++ at Work conference in November 1989[8] and the Usenix C++ Conference in San Francisco in April 1990[9].» Su referencia más reciente es de 1990. La lista de publicaciones de Stroustrup (https://www.stroustrup.com/papers.html) da la versión revisada también en «Journal of Object Oriented Programming, V3 no2, July/Aug 1990, pp 16-33»."
+  },
+  {
+    "id": "07-paper-2022-coe-p0201r6-polymorphic-value",
+    "campo": "authors",
+    "dice": ["Jonathan B. Coe", "Sean Parent"],
+    "debeDecir": ["Jonathan B. Coe", "Antony Peacock", "Sean Parent"],
+    "motivo": "Faltaba Antony Peacock, que firma la propuesta con los otros dos.",
+    "prueba": "Cabecera: «Published Proposal, 2022-10-15 … Authors: Jonathan B. Coe Antony Peacock Sean Parent»."
+  },
+  {
+    "id": "07-paper-2022-koppe-p2590r2-start-lifetime",
+    "campo": "authors",
+    "dice": ["Robert Leahy", "Timur Doumler"],
+    "debeDecir": ["Timur Doumler", "Richard Smith"],
+    "motivo": "La propuesta la firman Timur Doumler y Richard Smith.",
+    "prueba": "Cabecera de la página 1: «Explicit lifetime management · Timur Doumler · Richard Smith · Document #: P2590R2 · Date: 2022-07-15» (sin las direcciones de correo)."
+  },
+  {
+    "id": "07-paper-2025-p1839r7-object-representations",
+    "campo": "authors",
+    "dice": ["Jan Schultke", "Krystian Stasiowski", "Timur Doumler"],
+    "debeDecir": ["Timur Doumler", "Krystian Stasiowski", "Brian Bi"],
+    "motivo": "La propuesta la firman Timur Doumler, Krystian Stasiowski y Brian Bi.",
+    "prueba": "Cabecera: «Document #: P1839R7 · Date: 2025-01-11 · Reply-to: Timur Doumler, Krystian Stasiowski, Brian Bi» (sin las direcciones de correo)."
+  },
+  {
+    "id": "07-ref-1988-kr-c-programming-language",
+    "campo": "canonical_url",
+    "dice": "https://www.pearson.com/en-us/subject-catalog/p/c-programming-language/P200000009480",
+    "debeDecir": "https://www.pearson.com/en-us/subject-catalog/p/c-programming-language/P200000000368",
+    "motivo": "La dirección de la editorial llevaba a la ficha de otro libro, Design Patterns.",
+    "prueba": "Abiertas el 16 de diciembre de 2026: la dirección anterior es «Design Patterns: Elements of Reusable Object-Oriented Software, 1st edition», de Gamma, Helm, Johnson y Vlissides; la nueva es «C Programming Language, 2nd edition», de Dennis Ritchie y Brian W. Kernighan."
+  },
+  {
+    "id": "07-ref-1996-lippman-inside-cpp-object-model",
+    "campo": "canonical_url",
+    "dice": "https://www.pearson.com/en-us/subject-catalog/p/inside-the-c-object-model/P200000009096",
+    "debeDecir": "https://www.informit.com/store/inside-the-c-plus-plus-object-model-9780201834543",
+    "motivo": "La dirección de la editorial no llevaba a la ficha del libro, sino a una búsqueda. La ficha está en InformIT, la tienda de la misma editorial, y dice que el libro ya no se imprime.",
+    "prueba": "Abiertas el 16 de diciembre de 2026: la dirección anterior da «Search results: inside the c object model | Pearson US»; la nueva es «Inside the C++ Object Model», de Stanley B. Lippman (Addison-Wesley Professional, 1996, ISBN 978-0-201-83454-3), con el aviso «Sorry, this book is no longer in print»."
+  },
+  {
+    "id": "07-spec-2014-wg21-cpp14-n4296",
+    "campo": "title",
+    "dice": "ISO/IEC 14882:2014 (C++14) — Final Public Working Draft N4296",
+    "debeDecir": "Working Draft, Standard for Programming Language C++ (N4296, 2014-11-19)",
+    "motivo": "No es el texto de C++14, sino el borrador de trabajo que vino después: su anexo C ya compara el lenguaje con C++ 2014.",
+    "prueba": "Portada: «Document Number: N4296 · Date: 2014-11-19 · Revises: N4140 · Working Draft, Standard for Programming Language C++». Anexo C.4: «C++ and ISO C++ 2014 [diff.cpp14]»."
+  },
+  {
+    "id": "07-spec-2018-wg14-c17-n2310",
+    "campo": "title",
+    "dice": "ISO/IEC 9899:2018 (C17/C18) — Public Draft N2310",
+    "debeDecir": "ISO/IEC 9899:202x (C2x) — Draft N2310 (2018-11-06)",
+    "motivo": "No es el texto de C17, sino el primer borrador de la versión siguiente de C, con los cambios marcados.",
+    "prueba": "Portada: «N2310 diff marks — November 6, 2018 … ISO/IEC 9899:20172x», con el «17» tachado. El prólogo habla de una quinta edición que sustituye a la cuarta."
+  },
+  {
+    "id": "07-spec-2020-wg21-cpp20-n4861",
+    "campo": "title",
+    "dice": "ISO/IEC 14882:2020 (C++20) — Draft International Standard N4861",
+    "debeDecir": "ISO/IEC 14882:2020 (C++20) — Working Draft N4861 (2020-04-01)",
+    "motivo": "La portada lo presenta como borrador de trabajo del comité, no como borrador de norma internacional.",
+    "prueba": "Portada: «Document Number: N4861 · Date: 2020-04-01 · Revises: N4849 · Working Draft, Standard for Programming Language C++»."
+  },
+  {
+    "id": "07-spec-2026-wg14-ts25755-defer",
+    "campo": "authors",
+    "dice": ["ISO/IEC JTC1/SC22/WG14", "Jens Gustedt", "Robert C. Seacord"],
+    "debeDecir": ["ISO/IEC JTC1/SC22/WG14", "JeanHeyd Meneide"],
+    "motivo": "El borrador solo nombra a su editor, JeanHeyd Meneide. Jens Gustedt y Robert C. Seacord no aparecen en él.",
+    "prueba": "Página 1: «TS 25755 : Working Draft N3928 · Project Editor: JeanHeyd Meneide». «Gustedt» y «Seacord» no aparecen en ninguna de sus páginas."
+  },
+  {
+    "id": "amd-2023-sog-zen4-57647",
+    "campo": "canonical_url",
+    "dice": "https://raw.githubusercontent.com/bitRAKE/amd_zen_sogs/main/57647/57647_1.01.pdf",
+    "debeDecir": "",
+    "motivo": "La dirección llevaba a una copia que un tercero tiene en GitHub, y el aviso legal del manual prohíbe distribuirlo sin permiso. No hay una dirección de AMD comprobada que poner en su lugar.",
+    "prueba": "Aviso legal del PDF: «Any unauthorized copying, alteration, distribution, transmission, performance, display or other use of this material is prohibited». La dirección del catálogo es raw.githubusercontent.com/bitRAKE/amd_zen_sogs."
+  },
+  {
+    "id": "amd-2024-sog-zen5-58455",
+    "campo": "canonical_url",
+    "dice": "https://raw.githubusercontent.com/bitRAKE/amd_zen_sogs/main/58455/58455_1.00.pdf",
+    "debeDecir": "",
+    "motivo": "La dirección llevaba a una copia que un tercero tiene en GitHub, y el aviso legal del manual prohíbe distribuirlo sin permiso. No hay una dirección de AMD comprobada que poner en su lugar.",
+    "prueba": "Aviso legal del PDF: «Any unauthorized copying, alteration, distribution, transmission, performance, display or other use of this material is prohibited». La dirección del catálogo es raw.githubusercontent.com/bitRAKE/amd_zen_sogs."
+  },
+  {
+    "id": "arm-2026-aaelf64",
+    "campo": "license",
+    "dice": "Documentación oficial abierta (ARM-software/abi-aa)",
+    "debeDecir": "CC BY-SA 4.0 (Arm, ARM-software/abi-aa)",
+    "motivo": "La documentación tiene licencia Creative Commons Atribución-CompartirIgual 4.0.",
+    "prueba": "Aviso de licencia al principio del PDF: «This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License», seguido de una concesión de licencia de patentes."
+  },
+  {
+    "id": "arm-2026-aaelf64",
+    "campo": "license_family",
+    "dice": "Official Standards / Vendor Docs",
+    "debeDecir": "Creative Commons BY-SA",
+    "motivo": "Con esa licencia es una obra abierta, como las especificaciones de RISC-V.",
+    "prueba": "Aviso de licencia al principio del PDF: «This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License», seguido de una concesión de licencia de patentes."
+  },
+  {
+    "id": "arm-2026-aapcs64",
+    "campo": "license",
+    "dice": "Documentación oficial abierta (ARM-software/abi-aa)",
+    "debeDecir": "CC BY-SA 4.0 (Arm, ARM-software/abi-aa)",
+    "motivo": "La documentación tiene licencia Creative Commons Atribución-CompartirIgual 4.0.",
+    "prueba": "Aviso de licencia al principio del PDF: «This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License», seguido de una concesión de licencia de patentes."
+  },
+  {
+    "id": "arm-2026-aapcs64",
+    "campo": "license_family",
+    "dice": "Official Standards / Vendor Docs",
+    "debeDecir": "Creative Commons BY-SA",
+    "motivo": "Con esa licencia es una obra abierta, como las especificaciones de RISC-V.",
+    "prueba": "Aviso de licencia al principio del PDF: «This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License», seguido de una concesión de licencia de patentes."
+  },
+  {
+    "id": "arm-2026-atomicsabi64",
+    "campo": "first_year",
+    "dice": 2022,
+    "debeDecir": 2024,
+    "motivo": "La primera versión de este documento es de septiembre de 2024.",
+    "prueba": "Apartado 2.2, «Change History»: la primera fila es «00alp0 · 5 September 2024 · Alpha Release». El pie dice «Copyright © 2024-2026, Arm Limited and its affiliates»."
+  },
+  {
+    "id": "arm-2026-atomicsabi64",
+    "campo": "license",
+    "dice": "Documentación oficial abierta (ARM-software/abi-aa)",
+    "debeDecir": "CC BY-SA 4.0 (Arm, ARM-software/abi-aa)",
+    "motivo": "La documentación tiene licencia Creative Commons Atribución-CompartirIgual 4.0.",
+    "prueba": "Aviso de licencia al principio del PDF: «This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License», seguido de una concesión de licencia de patentes."
+  },
+  {
+    "id": "arm-2026-atomicsabi64",
+    "campo": "license_family",
+    "dice": "Official Standards / Vendor Docs",
+    "debeDecir": "Creative Commons BY-SA",
+    "motivo": "Con esa licencia es una obra abierta, como las especificaciones de RISC-V.",
+    "prueba": "Aviso de licencia al principio del PDF: «This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License», seguido de una concesión de licencia de patentes."
+  },
+  {
+    "id": "arm-2026-sysvabi64",
+    "campo": "license",
+    "dice": "Documentación oficial abierta (ARM-software/abi-aa)",
+    "debeDecir": "CC BY-SA 4.0 (Arm, ARM-software/abi-aa)",
+    "motivo": "La documentación tiene licencia Creative Commons Atribución-CompartirIgual 4.0.",
+    "prueba": "Aviso de licencia al principio del PDF: «This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License», seguido de una concesión de licencia de patentes."
+  },
+  {
+    "id": "arm-2026-sysvabi64",
+    "campo": "license_family",
+    "dice": "Official Standards / Vendor Docs",
+    "debeDecir": "Creative Commons BY-SA",
+    "motivo": "Con esa licencia es una obra abierta, como las especificaciones de RISC-V.",
+    "prueba": "Aviso de licencia al principio del PDF: «This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License», seguido de una concesión de licencia de patentes."
+  },
+  {
+    "id": "com-1988-kernighan-ritchie-c-2ed",
+    "campo": "canonical_url",
+    "dice": "https://www.pearson.com/en-us/subject-catalog/p/c-programming-language/P200000009096",
+    "debeDecir": "https://www.pearson.com/en-us/subject-catalog/p/c-programming-language/P200000000368",
+    "motivo": "La dirección de la editorial no llevaba a la ficha del libro, sino a una búsqueda.",
+    "prueba": "Abiertas el 16 de diciembre de 2026: la dirección anterior da «Search results: c programming language | Pearson US», sin ningún libro; la nueva es «C Programming Language, 2nd edition», de Dennis Ritchie y Brian W. Kernighan."
+  },
+  {
+    "id": "com-2006-aho-lam-sethi-ullman-dragon-book",
+    "campo": "canonical_url",
+    "dice": "https://www.pearson.com/en-us/subject-catalog/p/compilers-principles-techniques-and-tools/P200000003344",
+    "debeDecir": "https://www.pearson.com/en-us/subject-catalog/p/compilers-principles-techniques-and-tools/P200000003472",
+    "motivo": "La dirección de la editorial llevaba a la ficha de otro libro, UNIX Unbounded.",
+    "prueba": "Abiertas el 16 de diciembre de 2026: la dirección anterior es «UNIX Unbounded: A Beginning Approach, 5th edition», de Amir Afzal; la nueva es «Compilers: Principles, Techniques, and Tools, 2nd edition», de Aho, Lam, Sethi y Ullman."
+  },
+  {
+    "id": "dive-into-systems-2020-c4-byte-order",
+    "campo": "license",
+    "dice": "Edición web gratuita oficial (diveintosystems.org)",
+    "debeDecir": "CC BY-NC-ND 4.0 (diveintosystems.org)",
+    "motivo": "El libro tiene licencia Creative Commons: se puede compartir sin fines comerciales y sin modificarlo.",
+    "prueba": "Pie de la página: «Copyright (C) 2020 Dive into Systems, LLC. Dive into Systems, is licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)»."
+  },
+  {
+    "id": "dive-into-systems-2020-c4-byte-order",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "Es una licencia Creative Commons no comercial. El catálogo pone en esta familia todas las que además prohíben modificar la obra.",
+    "prueba": "Pie de la página, como en la licencia. Las 85 licencias «ND» del catálogo están en la familia «Creative Commons BY-NC»."
+  },
+  {
+    "id": "dive-into-systems-2020-c4-floating-point",
+    "campo": "license",
+    "dice": "Edición web gratuita oficial (diveintosystems.org)",
+    "debeDecir": "CC BY-NC-ND 4.0 (diveintosystems.org)",
+    "motivo": "El libro tiene licencia Creative Commons: se puede compartir sin fines comerciales y sin modificarlo.",
+    "prueba": "Pie de la página: «Copyright (C) 2020 Dive into Systems, LLC. Dive into Systems, is licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)»."
+  },
+  {
+    "id": "dive-into-systems-2020-c4-floating-point",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "Es una licencia Creative Commons no comercial. El catálogo pone en esta familia todas las que además prohíben modificar la obra.",
+    "prueba": "Pie de la página, como en la licencia. Las 85 licencias «ND» del catálogo están en la familia «Creative Commons BY-NC»."
+  },
+  {
+    "id": "dive-into-systems-2020-c4-signed",
+    "campo": "license",
+    "dice": "Edición web gratuita oficial (diveintosystems.org)",
+    "debeDecir": "CC BY-NC-ND 4.0 (diveintosystems.org)",
+    "motivo": "El libro tiene licencia Creative Commons: se puede compartir sin fines comerciales y sin modificarlo.",
+    "prueba": "Pie de la página: «Copyright (C) 2020 Dive into Systems, LLC. Dive into Systems, is licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)»."
+  },
+  {
+    "id": "dive-into-systems-2020-c4-signed",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "Es una licencia Creative Commons no comercial. El catálogo pone en esta familia todas las que además prohíben modificar la obra.",
+    "prueba": "Pie de la página, como en la licencia. Las 85 licencias «ND» del catálogo están en la familia «Creative Commons BY-NC»."
+  },
+  {
+    "id": "dive-into-systems-2020-c5-cpu",
+    "campo": "title",
+    "dice": "Dive Into Systems — Section 5.5: Building a Processor (Datapath, Control & Execution Cycle)",
+    "debeDecir": "Dive Into Systems — Section 5.5: Building a Processor: Putting It All Together",
+    "motivo": "Es el título de la sección. Cómo ejecuta el procesador las instrucciones se cuenta en la siguiente.",
+    "prueba": "Encabezado de la página: «5.5. Building a Processor: Putting It All Together». Primer párrafo: «In the next section, we discuss how the CPU executes program instructions and how the clock is used to drive the execution of program instructions»."
+  },
+  {
+    "id": "dive-into-systems-2020-c5-cpu",
+    "campo": "license",
+    "dice": "Edición web gratuita oficial (diveintosystems.org)",
+    "debeDecir": "CC BY-NC-ND 4.0 (diveintosystems.org)",
+    "motivo": "El libro tiene licencia Creative Commons: se puede compartir sin fines comerciales y sin modificarlo.",
+    "prueba": "Pie de la página: «Copyright (C) 2020 Dive into Systems, LLC. Dive into Systems, is licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)»."
+  },
+  {
+    "id": "dive-into-systems-2020-c5-cpu",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "Es una licencia Creative Commons no comercial. El catálogo pone en esta familia todas las que además prohíben modificar la obra.",
+    "prueba": "Pie de la página, como en la licencia. Las 85 licencias «ND» del catálogo están en la familia «Creative Commons BY-NC»."
+  },
+  {
+    "id": "dive-into-systems-2020-c5-gates",
+    "campo": "license",
+    "dice": "Edición web gratuita oficial (diveintosystems.org)",
+    "debeDecir": "CC BY-NC-ND 4.0 (diveintosystems.org)",
+    "motivo": "El libro tiene licencia Creative Commons: se puede compartir sin fines comerciales y sin modificarlo.",
+    "prueba": "Pie de la página: «Copyright (C) 2020 Dive into Systems, LLC. Dive into Systems, is licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)»."
+  },
+  {
+    "id": "dive-into-systems-2020-c5-gates",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "Es una licencia Creative Commons no comercial. El catálogo pone en esta familia todas las que además prohíben modificar la obra.",
+    "prueba": "Pie de la página, como en la licencia. Las 85 licencias «ND» del catálogo están en la familia «Creative Commons BY-NC»."
+  },
+  {
+    "id": "dive-into-systems-2020-c5-pipelining",
+    "campo": "license",
+    "dice": "Edición web gratuita oficial (diveintosystems.org)",
+    "debeDecir": "CC BY-NC-ND 4.0 (diveintosystems.org)",
+    "motivo": "El libro tiene licencia Creative Commons: se puede compartir sin fines comerciales y sin modificarlo.",
+    "prueba": "Pie de la página: «Copyright (C) 2020 Dive into Systems, LLC. Dive into Systems, is licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)»."
+  },
+  {
+    "id": "dive-into-systems-2020-c5-pipelining",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "Es una licencia Creative Commons no comercial. El catálogo pone en esta familia todas las que además prohíben modificar la obra.",
+    "prueba": "Pie de la página, como en la licencia. Las 85 licencias «ND» del catálogo están en la familia «Creative Commons BY-NC»."
+  },
+  {
+    "id": "dive-into-systems-2020-c7-x86-64-basics",
+    "campo": "title",
+    "dice": "Dive Into Systems — Section 7.2: x86-64 Assembly Basics (Registers & Instructions)",
+    "debeDecir": "Dive Into Systems — Section 7.1: Diving into Assembly: Basics (64-bit x86)",
+    "motivo": "Es la sección 7.1 del capítulo de ensamblador de x86 de 64 bits. La 7.2 es otra, «Common Instructions».",
+    "prueba": "Encabezado de la página: «7.1. Diving into Assembly: Basics»; el índice da «7.2. Common Instructions» y el capítulo, «7. 64-bit x86 Assembly»."
+  },
+  {
+    "id": "dive-into-systems-2020-c7-x86-64-basics",
+    "campo": "license",
+    "dice": "Edición web gratuita oficial (diveintosystems.org)",
+    "debeDecir": "CC BY-NC-ND 4.0 (diveintosystems.org)",
+    "motivo": "El libro tiene licencia Creative Commons: se puede compartir sin fines comerciales y sin modificarlo.",
+    "prueba": "Pie de la página: «Copyright (C) 2020 Dive into Systems, LLC. Dive into Systems, is licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)»."
+  },
+  {
+    "id": "dive-into-systems-2020-c7-x86-64-basics",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "Es una licencia Creative Commons no comercial. El catálogo pone en esta familia todas las que además prohíben modificar la obra.",
+    "prueba": "Pie de la página, como en la licencia. Las 85 licencias «ND» del catálogo están en la familia «Creative Commons BY-NC»."
+  },
+  {
+    "id": "dive-into-systems-2020-c7-x86-64-functions",
+    "campo": "license",
+    "dice": "Edición web gratuita oficial (diveintosystems.org)",
+    "debeDecir": "CC BY-NC-ND 4.0 (diveintosystems.org)",
+    "motivo": "El libro tiene licencia Creative Commons: se puede compartir sin fines comerciales y sin modificarlo.",
+    "prueba": "Pie de la página: «Copyright (C) 2020 Dive into Systems, LLC. Dive into Systems, is licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)»."
+  },
+  {
+    "id": "dive-into-systems-2020-c7-x86-64-functions",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "Es una licencia Creative Commons no comercial. El catálogo pone en esta familia todas las que además prohíben modificar la obra.",
+    "prueba": "Pie de la página, como en la licencia. Las 85 licencias «ND» del catálogo están en la familia «Creative Commons BY-NC»."
+  },
+  {
+    "id": "dive-into-systems-2020-c9-arm64-basics",
+    "campo": "title",
+    "dice": "Dive Into Systems — Section 9.2: 64-bit ARM (AArch64) Assembly Basics",
+    "debeDecir": "Dive Into Systems — Section 9.1: Diving into Assembly: Basics (ARMv8)",
+    "motivo": "Es la sección 9.1 del capítulo de ensamblador de ARMv8.",
+    "prueba": "Encabezado de la página: «9.1. Diving into Assembly: Basics»; el capítulo es «9. ARMv8 Assembly»."
+  },
+  {
+    "id": "dive-into-systems-2020-c9-arm64-basics",
+    "campo": "license",
+    "dice": "Edición web gratuita oficial (diveintosystems.org)",
+    "debeDecir": "CC BY-NC-ND 4.0 (diveintosystems.org)",
+    "motivo": "El libro tiene licencia Creative Commons: se puede compartir sin fines comerciales y sin modificarlo.",
+    "prueba": "Pie de la página: «Copyright (C) 2020 Dive into Systems, LLC. Dive into Systems, is licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)»."
+  },
+  {
+    "id": "dive-into-systems-2020-c9-arm64-basics",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "Es una licencia Creative Commons no comercial. El catálogo pone en esta familia todas las que además prohíben modificar la obra.",
+    "prueba": "Pie de la página, como en la licencia. Las 85 licencias «ND» del catálogo están en la familia «Creative Commons BY-NC»."
+  },
+  {
+    "id": "dive-into-systems-2020-c9-arm64-functions",
+    "campo": "license",
+    "dice": "Edición web gratuita oficial (diveintosystems.org)",
+    "debeDecir": "CC BY-NC-ND 4.0 (diveintosystems.org)",
+    "motivo": "El libro tiene licencia Creative Commons: se puede compartir sin fines comerciales y sin modificarlo.",
+    "prueba": "Pie de la página: «Copyright (C) 2020 Dive into Systems, LLC. Dive into Systems, is licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)»."
+  },
+  {
+    "id": "dive-into-systems-2020-c9-arm64-functions",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "Es una licencia Creative Commons no comercial. El catálogo pone en esta familia todas las que además prohíben modificar la obra.",
+    "prueba": "Pie de la página, como en la licencia. Las 85 licencias «ND» del catálogo están en la familia «Creative Commons BY-NC»."
+  },
+  {
+    "id": "erickson-2018-turing-machines",
+    "campo": "license",
+    "dice": "CC BY 4.0 (Jeff Erickson, UIUC)",
+    "debeDecir": "CC BY-NC-SA 4.0 (Jeff Erickson, UIUC)",
+    "motivo": "La licencia de estas notas prohíbe el uso comercial y pide compartir las obras derivadas con la misma licencia.",
+    "prueba": "Pie de la página 1: «This work is licensed under a Creative Commons License (http://creativecommons.org/licenses/by-nc-sa/4.0/). Free distribution is strongly encouraged; commercial distribution is expressly forbidden.»"
+  },
+  {
+    "id": "erickson-2018-turing-machines",
+    "campo": "license_family",
+    "dice": "Creative Commons BY",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "Es una licencia Creative Commons no comercial.",
+    "prueba": "Pie de la página 1: «This work is licensed under a Creative Commons License (http://creativecommons.org/licenses/by-nc-sa/4.0/). Free distribution is strongly encouraged; commercial distribution is expressly forbidden.»"
+  },
+  {
+    "id": "erickson-2018-undecidable",
+    "campo": "license",
+    "dice": "CC BY 4.0 (Jeff Erickson, UIUC)",
+    "debeDecir": "CC BY-NC-SA 4.0 (Jeff Erickson, UIUC)",
+    "motivo": "La licencia de estas notas prohíbe el uso comercial y pide compartir las obras derivadas con la misma licencia.",
+    "prueba": "Pie de la página 1: «This work is licensed under a Creative Commons License (http://creativecommons.org/licenses/by-nc-sa/4.0/). Free distribution is strongly encouraged; commercial distribution is expressly forbidden.»"
+  },
+  {
+    "id": "erickson-2018-undecidable",
+    "campo": "license_family",
+    "dice": "Creative Commons BY",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "Es una licencia Creative Commons no comercial.",
+    "prueba": "Pie de la página 1: «This work is licensed under a Creative Commons License (http://creativecommons.org/licenses/by-nc-sa/4.0/). Free distribution is strongly encouraged; commercial distribution is expressly forbidden.»"
+  },
+  {
+    "id": "mutlu-kim-2020-rowhammer-retrospective",
+    "campo": "license",
+    "dice": "Versión oficial Open Access alojada por el autor (IEEE TCAD 2020)",
+    "debeDecir": "© 2019 IEEE, uso personal permitido; copia alojada por el autor (IEEE TCAD 2020)",
+    "motivo": "El artículo se puede leer gratis en la web del autor, pero los derechos son del IEEE: republicarlo o redistribuirlo requiere su permiso.",
+    "prueba": "Pie de la página 1: «© 2019 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission»."
+  },
+  {
+    "id": "nagarajan-sorin-hill-wood-2020-primer-2ed",
+    "campo": "license",
+    "dice": "Open Access (Synthesis Lectures on Computer Architecture / Morgan & Claypool; copia oficial de autor)",
+    "debeDecir": "Copyright © 2020 Morgan & Claypool, todos los derechos reservados; copia gratuita en la web de Mark D. Hill, coautor",
+    "motivo": "El libro se puede leer gratis en la web de uno de sus autores, pero no tiene licencia abierta: la editorial se reserva todos los derechos.",
+    "prueba": "Página 10 del PDF, la de créditos: «Copyright © 2020 by Morgan & Claypool. All rights reserved. No part of this publication may be reproduced, stored in a retrieval system, or transmitted in any form». La dirección del catálogo está en pages.cs.wisc.edu/~markhill."
+  }
+]

@@ -7,6 +7,7 @@ import {
   aportaDiseccion,
   aportaEcuacion,
   aportaFicha,
+  aportaLaboratorio,
   aportaHipergrafo,
   aportaLamina,
   aportaMito,
@@ -200,10 +201,13 @@ describe('aportaSecuencia', () => {
 });
 
 describe('aportaFicha', () => {
-  test('un laboratorio numerado es un laboratorio', () => {
-    const { elementos, conexiones } = aportaFicha(ficha());
-    expect(elementos).toEqual(['laboratorio:lab01']);
-    expect(ordenadas(conexiones)).toEqual(['laboratorio:lab01 cita recurso:r-cache']);
+  test('una mesa habla por su laboratorio, que es lo que nombran el plan y los capítulos', () => {
+    const { elementos, conexiones } = aportaFicha(ficha({ resumen: 'Una [[cache]] pequeña.' }));
+    expect(elementos).toEqual([]);
+    expect(ordenadas(conexiones)).toEqual([
+      'laboratorio:lab01 cita recurso:r-cache',
+      'laboratorio:lab01 menciona termino:cache',
+    ]);
   });
 
   test('lo que empieza por ins- es un instrumento', () => {
@@ -215,6 +219,19 @@ describe('aportaFicha', () => {
       'instrumento:ins-texto-y-tiempo cita recurso:r-cache',
       'instrumento:ins-texto-y-tiempo menciona termino:nombre',
     ]);
+  });
+});
+
+describe('aportaLaboratorio', () => {
+  test('la portada crea el laboratorio', () => {
+    const { elementos, conexiones } = aportaLaboratorio({
+      id: 'lab02',
+      titulo: 'La caché',
+      resumen: 'Una [[cache]] pequeña.',
+      mesas: ['cache'],
+    });
+    expect(elementos).toEqual(['laboratorio:lab02']);
+    expect(ordenadas(conexiones)).toEqual(['laboratorio:lab02 menciona termino:cache']);
   });
 });
 

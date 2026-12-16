@@ -9,16 +9,18 @@
  *   contenido/disecciones/<id>.ts          una disección
  *   contenido/laminas/<id>/lamina.ts       una lámina; la carpeta puede tener más archivos suyos
  *   contenido/vN/<id>.mdx                  el texto de un capítulo; ningún otro .mdx puede estar en contenido/
- *   src/domain/laboratorios/<labNN>/registro.ts   un laboratorio
- *   src/domain/instrumentos/<ins-…>/registro.ts   un instrumento
+ *   src/domain/laboratorios/<labNN>/laboratorio.ts   la portada de un laboratorio
+ *   src/domain/laboratorios/<labNN>/<mesa>/mesa.ts   una de sus mesas
+ *   src/domain/instrumentos/<ins-…>/instrumento.ts   un instrumento
  *   ejemplos/<capítulo>/<nombre>/manifiesto.json  un programa; con medidas.json, también una medición
  *   rayosx/<id>/manifiesto.json            unos rayos X
  *
  * Los archivos que empiezan por «_» son ayudas de quien escribe y no se cargan; tampoco las pruebas.
+ * Los laboratorios se buscan igual que en `src/ui/laboratorio/registro.ts`, en toda carpeta que no
+ * empiece por «.», y el registro de la aplicación dice lo que no encaja.
  */
 import { access, readdir } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
-import { esIdLaboratorio } from '#dominio/compartido/identificadores.ts';
 import type { Defecto } from './modulos.ts';
 
 export interface Archivo {
@@ -47,7 +49,11 @@ export interface Archivos {
   readonly secuencias: readonly Archivo[];
   readonly disecciones: readonly Archivo[];
   readonly laminas: readonly Archivo[];
-  readonly laboratorios: readonly Archivo[];
+  /** `nombre` es la carpeta del laboratorio. */
+  readonly portadas: readonly Archivo[];
+  /** `nombre` es «labNN/mesa». */
+  readonly mesas: readonly Archivo[];
+  readonly instrumentos: readonly Archivo[];
   readonly capitulos: readonly Capitulo[];
   readonly ejemplos: readonly Ejemplo[];
   readonly rayosx: readonly Archivo[];
@@ -83,9 +89,6 @@ async function existe(ruta: string): Promise<boolean> {
  */
 export const CAPITULO = /^v[1-8]\/([a-z][a-z0-9]*(?:-[a-z0-9]+)*)\.mdx$/u;
 
-/** El archivo con el que un laboratorio o un instrumento se registra: `export default registrar(…)`. */
-export const REGISTRO = 'registro.ts';
-
 const esAyuda = (nombre: string): boolean =>
   nombre.startsWith('_') || nombre.startsWith('.') || /\.(prueba|propiedades)\.ts$/u.test(nombre);
 
@@ -104,20 +107,34 @@ export async function descubrir(raiz: string): Promise<Archivos> {
    * Las carpetas que tienen dentro su archivo principal. Una carpeta sin él está a medias y no se avisa:
    * si un capítulo la usa, el aviso sale en la línea del capítulo, que es donde falta.
    */
-  const carpetasCon = async (
-    carpeta: string,
-    dentro: string,
-    admite: (nombre: string) => boolean,
-  ): Promise<Archivo[]> => {
+  const carpetasCon = async (carpeta: string, dentro: string): Promise<Archivo[]> => {
     const encontrados: Archivo[] = [];
     for (const { nombre, esCarpeta } of await entradas(join(raiz, carpeta))) {
       const ruta = join(raiz, carpeta, nombre, dentro);
-      if (esCarpeta && !esAyuda(nombre) && admite(nombre) && (await existe(ruta))) {
+      if (esCarpeta && !esAyuda(nombre) && (await existe(ruta))) {
         encontrados.push(archivo(ruta, nombre));
       }
     }
     return encontrados;
   };
+
+  /** Lo que encuentra `import.meta.glob` con un comodín en lugar de la subcarpeta: todas menos las ocultas. */
+  const comoElRegistro = async (carpeta: string, dentro: string): Promise<Archivo[]> => {
+    const encontrados: Archivo[] = [];
+    for (const { nombre, esCarpeta } of await entradas(join(raiz, carpeta))) {
+      const ruta = join(raiz, carpeta, nombre, dentro);
+      if (esCarpeta && !nombre.startsWith('.') && (await existe(ruta)))
+        encontrados.push(archivo(ruta, nombre));
+    }
+    return encontrados;
+  };
+  const mesas: Archivo[] = [];
+  for (const { nombre, esCarpeta } of await entradas(join(raiz, 'src/domain/laboratorios'))) {
+    if (!esCarpeta || nombre.startsWith('.')) continue;
+    for (const mesa of await comoElRegistro(join('src/domain/laboratorios', nombre), 'mesa.ts')) {
+      mesas.push({ ...mesa, nombre: `${nombre}/${mesa.nombre}` });
+    }
+  }
 
   const planes: Capitulo[] = [];
   for (const { ruta, archivo: relativo, nombre } of await modulosDe('contenido/plan')) {
@@ -173,7 +190,7 @@ export async function descubrir(raiz: string): Promise<Archivos> {
   const ejemplos: Ejemplo[] = [];
   for (const { nombre: capitulo, esCarpeta } of await entradas(join(raiz, 'ejemplos'))) {
     if (!esCarpeta || esAyuda(capitulo)) continue;
-    for (const encontrado of await carpetasCon(join('ejemplos', capitulo), 'manifiesto.json', () => true)) {
+    for (const encontrado of await carpetasCon(join('ejemplos', capitulo), 'manifiesto.json')) {
       const conMedidas = await existe(join(raiz, 'ejemplos', capitulo, encontrado.nombre, 'medidas.json'));
       ejemplos.push({ ...encontrado, nombre: `${capitulo}/${encontrado.nombre}`, capitulo, conMedidas });
     }
@@ -186,14 +203,13 @@ export async function descubrir(raiz: string): Promise<Archivos> {
     ecuaciones: await modulosDe('contenido/ecuaciones'),
     secuencias: await modulosDe('contenido/secuencias'),
     disecciones: await modulosDe('contenido/disecciones'),
-    laminas: await carpetasCon('contenido/laminas', 'lamina.ts', () => true),
-    laboratorios: [
-      ...(await carpetasCon('src/domain/laboratorios', REGISTRO, esIdLaboratorio)),
-      ...(await carpetasCon('src/domain/instrumentos', REGISTRO, (nombre) => nombre.startsWith('ins-'))),
-    ],
+    laminas: await carpetasCon('contenido/laminas', 'lamina.ts'),
+    portadas: await comoElRegistro('src/domain/laboratorios', 'laboratorio.ts'),
+    mesas,
+    instrumentos: await comoElRegistro('src/domain/instrumentos', 'instrumento.ts'),
     capitulos,
     ejemplos,
-    rayosx: await carpetasCon('rayosx', 'manifiesto.json', () => true),
+    rayosx: await carpetasCon('rayosx', 'manifiesto.json'),
     defectos,
   };
 }

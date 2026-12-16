@@ -19,7 +19,7 @@ import { CATEGORIAS_EPISTEMICAS } from '#dominio/epistemologia/categoria.ts';
 import type { Expectativa, Tramo } from '#dominio/evidencia/evidencia.ts';
 import type { Ecuacion, Simbolo } from '#dominio/explicaciones/ecuacion.ts';
 import type { Secuencia } from '#dominio/explicaciones/secuencia.ts';
-import type { FichaDeLaboratorio, LaboratorioRegistrado } from '#dominio/laboratorios/nucleo/motor.ts';
+import type { FichaDeMesa, Laboratorio, MesaRegistrada } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Mito } from '#dominio/mitos/mito.ts';
 import { LENGUAJES_COMPARADOS, VINCULOS_ENTRE_TERMINOS } from '#dominio/ontologia/termino.ts';
 import type { Termino } from '#dominio/ontologia/termino.ts';
@@ -283,8 +283,8 @@ export const secuencia: z.ZodType<Secuencia> = z.strictObject({
   citas: z.array(cita),
 });
 
-const ficha: z.ZodType<FichaDeLaboratorio> = z.strictObject({
-  id: z.union([z.enum(LABORATORIOS), idInstrumento]),
+const ficha: z.ZodType<FichaDeMesa> = z.strictObject({
+  id: z.union([z.templateLiteral([z.enum(LABORATORIOS), '/', z.string()]), idInstrumento]),
   titulo: texto,
   resumen: texto,
   representa: z.tuple([texto], texto),
@@ -293,10 +293,16 @@ const ficha: z.ZodType<FichaDeLaboratorio> = z.strictObject({
   fuentes: z.tuple([cita], cita),
 });
 
-export const laboratorio: z.ZodType<LaboratorioRegistrado> = z.strictObject({
+/** Lo que exporta `labNN/laboratorio.ts`. Que la carpeta y las mesas encajen lo dice el registro. */
+export const portada: z.ZodType<Laboratorio> = z.strictObject({
+  id: z.enum(LABORATORIOS),
+  titulo: texto,
+  resumen: texto,
+  mesas: z.tuple([texto], texto),
+});
+
+/** Lo que exportan `labNN/<mesa>/mesa.ts` e `ins-…/instrumento.ts`: lo que devuelve `registrar`. */
+export const mesa: z.ZodType<MesaRegistrada> = z.strictObject({
   ficha,
-  usar: z.custom<LaboratorioRegistrado['usar']>(
-    (valor) => typeof valor === 'function',
-    'debería ser una función',
-  ),
+  usar: z.custom<MesaRegistrada['usar']>((valor) => typeof valor === 'function', 'debería ser una función'),
 });

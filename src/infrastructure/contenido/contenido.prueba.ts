@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { buscarEscena, buscarEscenaDeInstrumento } from '#aplicacion/laboratorio/registro.ts';
 import type { Biblioteca } from '#aplicacion/libro/libro.ts';
 import type { Recurso } from '#dominio/catalogo/recurso.ts';
 import type { Hito } from '#dominio/hipergrafo/hipergrafo.ts';
@@ -114,7 +115,8 @@ describe('un libro sin defectos', () => {
     expect([...contenido.disecciones.keys()]).toEqual(['dis-static']);
     expect([...contenido.ecuaciones.keys()]).toEqual(['ec-amdahl']);
     expect([...contenido.secuencias.keys()]).toEqual(['sec-llamada']);
-    expect([...contenido.laboratorios.keys()].sort()).toEqual(['ins-texto', 'lab01']);
+    expect([...contenido.laboratorios.keys()]).toEqual(['lab01']);
+    expect([...contenido.mesas.keys()].sort()).toEqual(['ins-texto', 'lab01/cache']);
     expect(contenido.ecuaciones.get('ec-amdahl')?.calcular({ p: 0.5 })).toBe(2);
   });
 
@@ -199,11 +201,16 @@ describe('un libro sin defectos', () => {
     ]);
   });
 
-  test('las escenas de cada laboratorio', () => {
-    expect(Object.fromEntries(lectura.escenas)).toEqual({
-      lab01: ['recorrido', 'conflicto'],
-      'ins-texto': ['solar'],
+  test('los laboratorios pasan por el registro de la aplicación, con sus escenas a mano', () => {
+    const { registro } = lectura;
+    expect(registro.defectos).toEqual([]);
+    const lab01 = registro.laboratorios.get('lab01');
+    expect(lab01 === undefined ? null : buscarEscena(lab01, 'conflicto')).toEqual({
+      mesa: 'lab01/cache',
+      escena: 'conflicto',
     });
+    const texto = registro.instrumentos.get('ins-texto');
+    expect(texto === undefined ? null : buscarEscenaDeInstrumento(texto)).toEqual({ escena: 'solar' });
   });
 });
 
@@ -319,17 +326,25 @@ describe('un libro con defectos', () => {
         '// El número no es el del archivo.\nexport default {',
       ),
     );
-    await escribir(
-      'src/domain/laboratorios/lab03/registro.ts',
+    const mesa = (id: string, fuentes = "[{ recurso: 'r-c23', lugar: 'p. 1' }]"): string =>
       [
         'export default {',
-        "  ficha: { id: 'lab03', titulo: 't', resumen: 'r', representa: ['x'], omite: ['y'], fuentes: [{ recurso: 'r-c23', lugar: 'p. 1' }] },",
-        '  usar: () => {',
-        "    throw new Error('falla');",
+        '  ficha: {',
+        `    id: '${id}', titulo: 't', resumen: 'r', representa: ['x'], omite: ['y'],`,
+        `    fuentes: ${fuentes},`,
         '  },',
+        "  usar: () => { throw new Error('falla'); },",
         '};',
-      ].join('\n'),
-    );
+      ].join('\n');
+    const portada = (id: string, mesas: string): string =>
+      `export default { id: '${id}', titulo: 'Una caché', resumen: 'Una caché pequeña.', mesas: ${mesas} };\n`;
+    await escribir('src/domain/laboratorios/lab03/laboratorio.ts', portada('lab03', "['cache', 'falta']"));
+    await escribir('src/domain/laboratorios/lab03/cache/mesa.ts', mesa('lab03/cache'));
+    await escribir('src/domain/laboratorios/lab03/sobra/mesa.ts', mesa('lab03/sobra'));
+    await escribir('src/domain/laboratorios/lab04/cache/mesa.ts', mesa('lab04/cache', '[]'));
+    await escribir('src/domain/laboratorios/lab05/cache/mesa.ts', mesa('lab05/cache'));
+    await escribir('src/domain/laboratorios/.oculto/laboratorio.ts', 'export default 1;\n');
+    await escribir('src/domain/instrumentos/ins-otro/instrumento.ts', mesa('ins-distinto'));
     await escribir('rayosx/rx-otro/manifiesto.json', '{ "id": "rx-distinto", "titulo": "Otro" }');
     await escribir(
       'contenido/ontologia/marco.ts',
@@ -420,11 +435,20 @@ describe('un libro con defectos', () => {
     );
   });
 
-  test('un laboratorio cuyas escenas no se pueden leer', () => {
-    expect(defectos()).toContain(
-      'src/domain/laboratorios/lab03/registro.ts:3 No se pueden leer sus escenas: falla',
-    );
+  test('lo que no encaja en un laboratorio lo dice el registro, en su carpeta', () => {
+    expect(
+      defectos()
+        .filter((uno) => uno.startsWith('src/domain/'))
+        .sort(),
+    ).toEqual([
+      'src/domain/instrumentos/ins-otro/instrumento.ts:- El instrumento de la carpeta «ins-otro» dice ser «ins-distinto»',
+      'src/domain/laboratorios/lab03/:- La mesa «lab03/sobra» no está en la lista de mesas de «lab03/laboratorio.ts»',
+      'src/domain/laboratorios/lab03/:- La portada de «lab03» nombra la mesa «falta», pero no existe «lab03/falta/mesa.ts»',
+      'src/domain/laboratorios/lab04/cache/mesa.ts:4 La lista «ficha.fuentes» necesita al menos 1 elemento',
+      'src/domain/laboratorios/lab05/:- Hay mesas en «lab05», pero falta su portada, «lab05/laboratorio.ts»',
+    ]);
     expect(lectura.contenido.laboratorios.has('lab03')).toBe(true);
+    expect([...lectura.contenido.mesas.keys()]).toContain('lab03/cache');
   });
 
   test('una conexión rota dentro de un archivo de datos, con su línea', () => {

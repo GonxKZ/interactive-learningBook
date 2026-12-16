@@ -4,7 +4,7 @@ import type { Lamina } from '../../anatomia/lamina.ts';
 import type { Pieza } from '../../anatomia/anatomia.ts';
 import type { Ecuacion } from '../../explicaciones/ecuacion.ts';
 import type { Secuencia } from '../../explicaciones/secuencia.ts';
-import type { FichaDeLaboratorio } from '../../laboratorios/nucleo/motor.ts';
+import type { FichaDeMesa } from '../../laboratorios/nucleo/motor.ts';
 import type { Mito } from '../../mitos/mito.ts';
 import type { Termino } from '../../ontologia/termino.ts';
 
@@ -140,9 +140,9 @@ export function secuencia(extra: Partial<Secuencia> = {}): Secuencia {
   };
 }
 
-export function ficha(extra: Partial<FichaDeLaboratorio> = {}): FichaDeLaboratorio {
+export function ficha(extra: Partial<FichaDeMesa> = {}): FichaDeMesa {
   return {
-    id: 'lab01',
+    id: 'lab01/cache',
     titulo: 'La caché',
     resumen: 'Una caché pequeña.',
     representa: ['Los aciertos y los fallos.'],

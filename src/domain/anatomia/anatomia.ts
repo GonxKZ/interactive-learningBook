@@ -103,10 +103,11 @@ export interface IndiceDeAnatomia {
   readonly ancestros: (id: IdPieza) => readonly Pieza[];
   readonly vinculos: (id: IdPieza) => readonly Vinculo[];
   /**
-   * Qué deja de funcionar si se quita esta pieza: sus partes, lo que no puede prescindir de ella y, en
-   * cadena, lo que no puede prescindir de esto último. Es la respuesta a «¿y si no existiera?».
+   * Qué deja de funcionar si se quitan estas piezas: sus partes, lo que no puede prescindir de ellas y, en
+   * cadena, lo que no puede prescindir de esto último. Es la respuesta a «¿y si no existiera?». Varias a
+   * la vez no es lo mismo que una tras otra: un grupo de cinco réplicas aguanta cualquier caída, pero no tres.
    */
-  readonly sin: (id: IdPieza) => ReadonlySet<IdPieza>;
+  readonly sin: (...quitadas: readonly IdPieza[]) => ReadonlySet<IdPieza>;
 }
 
 /** Piezas de las que otra depende juntas: cae cuando quedan en pie menos de `minimo`. */
@@ -127,12 +128,14 @@ function apoyosPorPieza(relaciones: readonly Relacion[]): ReadonlyMap<IdPieza, r
   const compartidos = new Map<string, Apoyo>();
   const apoyos = new Map<IdPieza, Apoyo[]>();
   for (const { tipo, desde, hacia, enLamina, quorum } of relaciones) {
-    if (tipo !== 'necesita' || enLamina !== undefined) continue;
+    const fuera = enLamina !== undefined;
+    if (tipo !== 'necesita' || (fuera && quorum === undefined)) continue;
     const clave = JSON.stringify(quorum === undefined ? [desde, null, hacia] : [desde, quorum.grupo]);
     const apoyo = compartidos.get(clave) ?? { dependiente: desde, minimo: quorum?.minimo ?? 1, miembros: 0 };
     apoyo.miembros += 1;
     compartidos.set(clave, apoyo);
-    anotar(apoyos, hacia, apoyo);
+    // Lo que está en otra lámina no se puede quitar desde esta: siempre sigue en pie.
+    if (!fuera) anotar(apoyos, hacia, apoyo);
   }
   return apoyos;
 }
@@ -164,8 +167,8 @@ export function indexarAnatomia(anatomia: Anatomia): IndiceDeAnatomia {
       }
       return [...camino];
     },
-    sin: (quitada) => {
-      const caidas = new Set<IdPieza>([quitada]);
+    sin: (...quitadas) => {
+      const caidas = new Set<IdPieza>(quitadas);
       const perdidos = new Map<Apoyo, number>();
       // Un conjunto que crece mientras se recorre: cada pieza caída se visita una sola vez.
       for (const caida of caidas) {
@@ -176,7 +179,7 @@ export function indexarAnatomia(anatomia: Anatomia): IndiceDeAnatomia {
           if (apoyo.miembros - faltan < apoyo.minimo) caidas.add(apoyo.dependiente);
         }
       }
-      caidas.delete(quitada);
+      for (const quitada of quitadas) caidas.delete(quitada);
       return caidas;
     },
   };

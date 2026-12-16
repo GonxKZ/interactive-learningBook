@@ -2,7 +2,7 @@
  * Lo que el dispositivo recuerda de la lectura: por dónde ibas, qué apostaste, qué apuntaste. Se guarda
  * en el navegador del lector y no sale de él.
  */
-import type { IdSeccion } from '#dominio/compartido/identificadores.ts';
+import type { IdCapitulo, IdSeccion } from '#dominio/compartido/identificadores.ts';
 import type { Elemento } from '#dominio/conexiones/conexiones.ts';
 
 /** Instante en milisegundos, como los da el reloj del navegador. */
@@ -14,15 +14,17 @@ export type Marca =
   /** Último punto de lectura de un capítulo, para poder seguir otro día. */
   | {
       readonly clase: 'posicion';
-      readonly elemento: `capitulo:${string}`;
-      readonly seccion: IdSeccion;
+      readonly elemento: `capitulo:${IdCapitulo}`;
+      /** Lo que va detrás de la almohadilla en el identificador de su sección. */
+      readonly apartado: string;
       readonly cuando: Instante;
     }
   /** Lo que el lector apostó antes de ver la respuesta. */
   | {
       readonly clase: 'apuesta';
       readonly elemento: `prediccion:${string}` | `mito:${number}`;
-      readonly opcion: number;
+      /** El texto que eligió, tal como lo leyó: las opciones pueden cambiar de orden o de redacción. */
+      readonly opcion: string;
       readonly acierto: boolean;
       readonly cuando: Instante;
     }
@@ -70,5 +72,5 @@ export function dondeSeguir(marcas: readonly Marca[]): IdSeccion | null {
   for (const marca of marcas) {
     if (marca.clase === 'posicion' && (ultima === null || marca.cuando > ultima.cuando)) ultima = marca;
   }
-  return ultima?.seccion ?? null;
+  return ultima === null ? null : `${ultima.elemento.slice('capitulo:'.length)}#${ultima.apartado}`;
 }

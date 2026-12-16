@@ -1,16 +1,19 @@
 /**
  * Elemento que se mueve con un resorte y puede cambiar de destino en cualquier momento.
  *
- * El movimiento se calcula entero al empezar y se entrega al navegador como fotogramas de `translate`,
- * `scale` y `opacity`, que se reproducen sin ocupar el hilo principal. Al cambiar de destino se
- * pregunta al resorte la posición y la velocidad exactas de ese instante y se sigue desde ahí: no hay
- * saltos ni frenazos.
+ * El movimiento se calcula entero al empezar y se entrega al navegador como fotogramas, que se reproducen
+ * sin ocupar el hilo principal. Al cambiar de destino sigue desde el punto que se está viendo y con la
+ * velocidad exacta que lleva en ese instante: no salta ni frena en seco.
  */
 import { duracion, evaluar, RESORTES } from '#dominio/fisica/resorte.ts';
 import type { EstadoDeResorte, Resorte } from '#dominio/fisica/resorte.ts';
 
+/**
+ * Cuánto se aparta un elemento de su sitio. Con los valores de `EN_SU_SITIO` manda la hoja de estilos, así
+ * que en un elemento que se mueve no hay que fijar ahí `translate`, `scale` ni `opacity`.
+ */
 export interface Postura {
-  /** Desplazamiento en píxeles respecto a su sitio. */
+  /** Desplazamiento en píxeles. */
   readonly x: number;
   readonly y: number;
   readonly escala: number;
@@ -23,124 +26,151 @@ type Canal = keyof Postura;
 const CANALES = ['x', 'y', 'escala', 'opacidad'] as const satisfies readonly Canal[];
 /** Distancia que ya no se aprecia en cada canal. */
 const UMBRALES: Readonly<Record<Canal, number>> = { x: 0.25, y: 0.25, escala: 0.001, opacidad: 0.004 };
-const MUESTRAS_POR_SEGUNDO = 60;
-const FUNDIDO_SIN_MOVIMIENTO = 120;
-
-const sinVelocidad: Postura = { x: 0, y: 0, escala: 0, opacidad: 0 };
+const MUESTRAS_POR_SEGUNDO = 120;
+/** Segundos que dura el cambio de opacidad cuando el lector prefiere que nada se mueva. */
+const FUNDIDO = 0.12;
+const QUIETO: Postura = { x: 0, y: 0, escala: 0, opacidad: 0 };
 
 function porCanal(calcular: (canal: Canal) => number): Postura {
   return { x: calcular('x'), y: calcular('y'), escala: calcular('escala'), opacidad: calcular('opacidad') };
 }
 
-function fotograma({ x, y, escala, opacidad }: Postura): Keyframe {
-  return { translate: `${x}px ${y}px`, scale: String(escala), opacity: Math.min(1, Math.max(0, opacidad)) };
+interface Recorrido {
+  readonly segundos: number;
+  /** Lo que se ve en instantes equidistantes, el primero y el último incluidos. */
+  readonly muestras: readonly Postura[];
+  readonly velocidadEn: (segundos: number) => Postura;
 }
 
+function conResorte(resorte: Resorte, salida: Postura, llegada: Postura, impulso: Postura): Recorrido {
+  const partida = (canal: Canal): EstadoDeResorte => ({
+    distancia: salida[canal] - llegada[canal],
+    velocidad: Number.isFinite(impulso[canal]) ? impulso[canal] : 0,
+  });
+  const segundos = Math.max(...CANALES.map((canal) => duracion(resorte, partida(canal), UMBRALES[canal])));
+  const tramos = Math.ceil(segundos * MUESTRAS_POR_SEGUNDO);
+  const muestras = Array.from({ length: tramos }, (_, indice) => {
+    const t = (indice / tramos) * segundos;
+    const { x, y, escala, opacidad } = porCanal(
+      (canal) => llegada[canal] + evaluar(resorte, partida(canal), t).distancia,
+    );
+    // El resorte puede pasarse. Una escala negativa daría la vuelta al elemento.
+    return { x, y, escala: Math.max(0, escala), opacidad: Math.min(1, Math.max(0, opacidad)) };
+  });
+  return {
+    segundos,
+    muestras: [...muestras, llegada],
+    velocidadEn: (t) => porCanal((canal) => evaluar(resorte, partida(canal), t).velocidad),
+  };
+}
+
+function sinDesplazarse(salida: Postura, llegada: Postura): Recorrido {
+  const muestras = [{ ...llegada, opacidad: salida.opacidad }, llegada];
+  return { segundos: FUNDIDO, muestras, velocidadEn: () => QUIETO };
+}
+
+/** Los fotogramas de las propiedades que cambian, o `null` si no cambia ninguna. */
+function fotogramas(muestras: readonly Postura[], llegada: Postura): PropertyIndexedKeyframes | null {
+  const cambia = (canal: Canal): boolean => muestras.some((muestra) => muestra[canal] !== llegada[canal]);
+  const propiedades: PropertyIndexedKeyframes = {
+    ...((cambia('x') || cambia('y')) && { translate: muestras.map(({ x, y }) => `${x}px ${y}px`) }),
+    ...(cambia('escala') && { scale: muestras.map(({ escala }) => String(escala)) }),
+    ...(cambia('opacidad') && { opacity: muestras.map(({ opacidad }) => String(opacidad)) }),
+  };
+  return Object.keys(propiedades).length === 0 ? null : propiedades;
+}
+
+const enMarcha = new Set<Animation>();
+let preferencia: MediaQueryList | null = null;
+
+/** Si el lector lo pide con algo en movimiento, ese movimiento termina en el acto. */
 export function prefiereMenosMovimiento(): boolean {
-  return matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (preferencia === null) {
+    preferencia = matchMedia('(prefers-reduced-motion: reduce)');
+    preferencia.addEventListener('change', ({ matches }) => {
+      if (matches) for (const animacion of enMarcha) animacion.finish();
+    });
+  }
+  return preferencia.matches;
 }
 
-interface Vuelo {
+interface Vuelo extends Recorrido {
   readonly animacion: Animation;
-  readonly destino: Postura;
-  readonly partida: Readonly<Record<Canal, EstadoDeResorte>>;
-  readonly resorte: Resorte;
+}
+
+function transcurrido({ animacion: { currentTime }, segundos }: Vuelo): number {
+  return typeof currentTime === 'number' ? Math.min(segundos, currentTime / 1000) : 0;
 }
 
 export class Movil {
   readonly #elemento: HTMLElement | SVGElement;
-  #reposo: Postura;
+  /** Donde está o, si se mueve, adonde va. */
+  #destino: Postura = EN_SU_SITIO;
   #vuelo: Vuelo | null = null;
 
   constructor(elemento: HTMLElement | SVGElement, inicial: Partial<Postura> = {}) {
     this.#elemento = elemento;
-    this.#reposo = { ...EN_SU_SITIO, ...inicial };
-    this.#aplicar(this.#reposo);
+    this.#colocar({ ...EN_SU_SITIO, ...inicial });
   }
 
-  /** Dónde está en este instante. */
+  /** Cómo se ve en este instante. */
   get postura(): Postura {
     const vuelo = this.#vuelo;
-    if (vuelo === null) return this.#reposo;
-    return porCanal((canal) => vuelo.destino[canal] + this.#estado(vuelo, canal).distancia);
+    if (vuelo === null) return this.#destino;
+    const { muestras, segundos } = vuelo;
+    // Entre dos fotogramas el navegador no sigue la curva: dibuja una recta.
+    const lugar = (transcurrido(vuelo) / segundos) * (muestras.length - 1);
+    const antes = muestras[Math.floor(lugar)] ?? this.#destino;
+    const despues = muestras[Math.ceil(lugar)] ?? this.#destino;
+    return porCanal((canal) => antes[canal] + (despues[canal] - antes[canal]) * (lugar % 1));
   }
 
   /** A qué velocidad va, en unidades por segundo. */
   get velocidad(): Postura {
     const vuelo = this.#vuelo;
-    return vuelo === null ? sinVelocidad : porCanal((canal) => this.#estado(vuelo, canal).velocidad);
+    return vuelo === null ? QUIETO : vuelo.velocidadEn(transcurrido(vuelo));
   }
 
   /** Lo coloca sin animar: mientras un dedo lo arrastra, manda el dedo. */
   fijar(postura: Partial<Postura>): void {
-    const actual = this.postura;
-    this.#detener();
-    this.#reposo = { ...actual, ...postura };
-    this.#aplicar(this.#reposo);
+    this.#colocar({ ...this.postura, ...postura });
   }
 
   /**
-   * Lo lleva a otra postura. Si ya se movía, continúa desde donde está y con la velocidad que lleva,
-   * salvo que se indique otra, como la de un dedo al soltar. Se resuelve al llegar o al interrumpirse.
+   * Lo lleva a otra postura. Si ya se movía, continúa con la velocidad que lleva, salvo que se indique
+   * otra, como la de un dedo al soltar. La promesa se cumple al llegar o en cuanto algo lo interrumpe.
    */
   async hacia(
     destino: Partial<Postura>,
     opciones: { readonly resorte?: Resorte; readonly velocidad?: Partial<Postura> } = {},
   ): Promise<void> {
-    const resorte = opciones.resorte ?? RESORTES.desplazamiento;
-    const desde = this.postura;
-    const velocidad = { ...this.velocidad, ...opciones.velocidad };
-    const final: Postura = { ...(this.#vuelo?.destino ?? this.#reposo), ...destino };
-    this.#detener();
-    this.#reposo = final;
-    this.#aplicar(final);
+    const salida = this.postura;
+    const impulso = { ...this.velocidad, ...opciones.velocidad };
+    const llegada = { ...this.#destino, ...destino };
+    this.#colocar(llegada);
 
-    if (prefiereMenosMovimiento()) {
-      if (desde.opacidad === final.opacidad) return;
-      const fundido = this.#elemento.animate(
-        { opacity: [desde.opacidad, final.opacidad] },
-        { duration: FUNDIDO_SIN_MOVIMIENTO },
-      );
-      await fundido.finished.catch(() => undefined);
-      return;
-    }
+    const recorrido = prefiereMenosMovimiento()
+      ? sinDesplazarse(salida, llegada)
+      : conResorte(opciones.resorte ?? RESORTES.desplazamiento, salida, llegada, impulso);
+    const propiedades = fotogramas(recorrido.muestras, llegada);
+    if (propiedades === null) return;
 
-    const partida = {
-      x: { distancia: desde.x - final.x, velocidad: velocidad.x },
-      y: { distancia: desde.y - final.y, velocidad: velocidad.y },
-      escala: { distancia: desde.escala - final.escala, velocidad: velocidad.escala },
-      opacidad: { distancia: desde.opacidad - final.opacidad, velocidad: velocidad.opacidad },
-    };
-    const total = Math.max(...CANALES.map((canal) => duracion(resorte, partida[canal], UMBRALES[canal])));
-    if (total === 0) return;
-
-    const tramos = Math.max(2, Math.ceil(total * MUESTRAS_POR_SEGUNDO));
-    const fotogramas = Array.from({ length: tramos }, (_, indice) => {
-      const t = (indice / tramos) * total;
-      return fotograma(porCanal((canal) => final[canal] + evaluar(resorte, partida[canal], t).distancia));
-    });
-    const animacion = this.#elemento.animate([...fotogramas, fotograma(final)], { duration: total * 1000 });
-    const vuelo: Vuelo = { animacion, destino: final, partida, resorte };
+    const animacion = this.#elemento.animate(propiedades, { duration: recorrido.segundos * 1000 });
+    const vuelo: Vuelo = { ...recorrido, animacion };
     this.#vuelo = vuelo;
+    enMarcha.add(animacion);
     await animacion.finished.catch(() => undefined);
+    enMarcha.delete(animacion);
     if (this.#vuelo === vuelo) this.#vuelo = null;
   }
 
-  #estado(vuelo: Vuelo, canal: Canal): EstadoDeResorte {
-    const { currentTime } = vuelo.animacion;
-    return evaluar(
-      vuelo.resorte,
-      vuelo.partida[canal],
-      typeof currentTime === 'number' ? currentTime / 1000 : 0,
-    );
-  }
-
-  #detener(): void {
+  #colocar(postura: Postura): void {
+    const roto = CANALES.find((canal) => !Number.isFinite(postura[canal]));
+    if (roto !== undefined) throw new RangeError(`Postura no válida: ${roto} vale ${postura[roto]}`);
     this.#vuelo?.animacion.cancel();
     this.#vuelo = null;
-  }
-
-  #aplicar({ x, y, escala, opacidad }: Postura): void {
+    this.#destino = postura;
+    const { x, y, escala, opacidad } = postura;
     const { style } = this.#elemento;
     style.translate = x === 0 && y === 0 ? '' : `${x}px ${y}px`;
     style.scale = escala === 1 ? '' : String(escala);

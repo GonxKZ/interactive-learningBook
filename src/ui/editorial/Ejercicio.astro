@@ -1,4 +1,6 @@
 ---
+import { anclaDe } from '#aplicacion/direcciones.ts';
+
 interface Props {
   id: string;
   titulo: string;
@@ -7,7 +9,7 @@ interface Props {
 const { id, titulo, tipo } = Astro.props;
 ---
 
-<section id={`ejercicio-${id}`} data-tipo={tipo}>
+<section id={anclaDe(`ejercicio:/${id}`)} data-tipo={tipo}>
   <h3>{titulo}</h3>
   <slot />
 </section>

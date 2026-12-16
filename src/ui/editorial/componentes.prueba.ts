@@ -110,7 +110,7 @@ describe('en línea', () => {
         slots: { default: 'El primer argumento va en rdi.' },
       }),
     ).toBe(
-      '<span class="ed-epi" data-epi="abi"><span class="ed-epi-texto ed-epi-abi">El primer argumento va en </span><span class="ed-junto"><span class="ed-epi-texto ed-epi-abi">rdi.</span><button type="button" class="ed-epi-marca" data-abre="categoria:abi" disabled><span class="ed-oculto">Clase de afirmación: </span>ABI</button></span></span>',
+      '<span class="ed-epi" data-epi="abi"><span class="ed-epi-texto ed-epi-abi">El primer argumento va en </span><span class="ed-junto"><span class="ed-epi-texto ed-epi-abi">rdi.</span><button type="button" class="ed-epi-marca" data-abre="categoria:abi" data-auditoria="permite-blanco-pequeno: etiqueta dentro de una frase limitada por la interlínea" disabled><span class="ed-oculto">Clase de afirmación: </span>ABI</button></span></span>',
     );
     expect([...alcance.categorias]).toEqual(['abi']);
   });

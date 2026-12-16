@@ -43,8 +43,11 @@ export function tirarEntero(azar: Azar, minimo: number, maximo: number): Tirada<
 
 /** Un elemento cualquiera de una lista no vacía. */
 export function elegir<T>(azar: Azar, opciones: readonly [T, ...T[]]): Tirada<T> {
-  const { valor: indice, azar: siguiente } = tirarEntero(azar, 0, opciones.length - 1);
-  return { valor: opciones[indice] ?? opciones[0], azar: siguiente };
+  const { valor: elegida, azar: siguiente } = tirarEntero(azar, 0, opciones.length - 1);
+  return {
+    valor: opciones.reduce((previa, opcion, indice) => (indice === elegida ? opcion : previa)),
+    azar: siguiente,
+  };
 }
 
 /** Permutación de Fisher-Yates; no modifica la lista recibida. */

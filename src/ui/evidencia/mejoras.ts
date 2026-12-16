@@ -8,26 +8,41 @@
  */
 const DURACION_DEL_AVISO = 2000;
 
-function avisar(boton: HTMLButtonElement, texto: string): void {
+/**
+ * Un lector de pantalla no siempre lee que el botón ha cambiado de nombre: el resultado se anuncia
+ * aquí, y se borra después sin decir nada.
+ */
+const anuncio = document.createElement('p');
+anuncio.className = 'solo-lector';
+anuncio.setAttribute('role', 'status');
+document.body.append(anuncio);
+
+function avisar(boton: HTMLButtonElement, texto: string, dicho: string): void {
   const original = boton.dataset['etiqueta'] ?? boton.textContent;
   boton.dataset['etiqueta'] = original;
   boton.textContent = texto;
+  anuncio.textContent = dicho;
   window.setTimeout(() => {
     boton.textContent = original;
+    anuncio.textContent = '';
   }, DURACION_DEL_AVISO);
 }
 
 function copiar(boton: HTMLButtonElement): void {
   const plantilla = document.getElementById(boton.dataset['copiar'] ?? '');
   const texto = plantilla instanceof HTMLTemplateElement ? plantilla.content.textContent : '';
-  navigator.clipboard.writeText(texto).then(
-    () => {
-      avisar(boton, 'Copiado');
-    },
-    () => {
-      avisar(boton, 'No se pudo');
-    },
-  );
+  // Sin https el navegador no tiene portapapeles y `navigator.clipboard` no existe: el error se
+  // convierte en un «No se pudo» como cualquier otro.
+  Promise.resolve()
+    .then(() => navigator.clipboard.writeText(texto))
+    .then(
+      () => {
+        avisar(boton, 'Copiado', 'Copiado');
+      },
+      () => {
+        avisar(boton, 'No se pudo', 'No se pudo copiar');
+      },
+    );
 }
 
 document.addEventListener('click', (evento) => {

@@ -296,12 +296,14 @@ export function aportaCapitulo(
 ): TextoAportado {
   const capitulo: Elemento = `capitulo:${id}`;
   const hitosPropios = new Set<string>(plan?.hitos ?? []);
-  const elementos: Elemento[] = secciones.map(({ id: seccion }) => `seccion:${seccion}` as const);
-  const conexiones: Conexion[] = elementos.map((seccion) => ({
+  const apartados = secciones.map(({ id: seccion }): Elemento => `seccion:${seccion}`);
+  const conexiones: Conexion[] = apartados.map((seccion) => ({
     desde: capitulo,
     hacia: seccion,
     motivo: 'contiene',
   }));
+  // Un capítulo escrito tiene su página aunque el plan aún no lo recoja; si falta en el plan, se avisa aparte.
+  const elementos: Elemento[] = [capitulo, ...apartados];
   const incrustados: (readonly [Elemento, string])[] = [];
   const defectos: DefectoDeTexto[] = [];
   const vistos = new Map<string, number>();

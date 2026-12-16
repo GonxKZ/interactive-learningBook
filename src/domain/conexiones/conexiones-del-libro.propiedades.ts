@@ -97,7 +97,7 @@ describe('aportaCapitulo', () => {
       const html = apariciones.map((una): Aparicion => ({ ...una, componente: 'nota' }));
       const { conexiones, defectos, elementos } = aportaCapitulo('cap', null, secciones, html);
       expect(defectos).toEqual([]);
-      expect(elementos).toHaveLength(secciones.length);
+      expect(elementos).toEqual(['capitulo:cap', ...secciones.map(({ id }) => `seccion:${id}`)]);
       expect(conexiones).toHaveLength(secciones.length);
     },
   );

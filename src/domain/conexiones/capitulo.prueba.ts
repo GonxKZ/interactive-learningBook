@@ -38,9 +38,9 @@ function conexionesDe(
 }
 
 describe('aportaCapitulo', () => {
-  test('cada apartado es un elemento que el capítulo contiene', () => {
+  test('el capítulo escrito existe aunque el plan aún no lo tenga, y contiene cada apartado', () => {
     const { elementos, conexiones } = aportaCapitulo('ambito', null, secciones, []);
-    expect(elementos).toEqual(['seccion:ambito#el-nombre', 'seccion:ambito#la-vida']);
+    expect(elementos).toEqual(['capitulo:ambito', 'seccion:ambito#el-nombre', 'seccion:ambito#la-vida']);
     expect(ordenadas(conexiones)).toEqual([
       'capitulo:ambito contiene seccion:ambito#el-nombre',
       'capitulo:ambito contiene seccion:ambito#la-vida',

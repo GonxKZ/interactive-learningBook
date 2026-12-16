@@ -1,0 +1,140 @@
+---
+import { cuantasObras } from '#aplicacion/biblioteca/nombres.ts';
+import { carpetasPublicables, prepararCarpeta } from '#aplicacion/biblioteca/paginas.ts';
+import type { PaginaDeCarpeta } from '#aplicacion/biblioteca/paginas.ts';
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
+import FilaDeObra from '#ui/biblioteca/FilaDeObra.astro';
+import '#ui/biblioteca/biblioteca.css';
+import '#ui/estilo/tokens.css';
+
+export async function getStaticPaths() {
+  const biblioteca = await abrirBiblioteca();
+  return carpetasPublicables(biblioteca).flatMap((carpeta) => {
+    const pagina = prepararCarpeta(biblioteca, carpeta.id);
+    return pagina === null ? [] : [{ params: { carpeta: carpeta.id }, props: { pagina } }];
+  });
+}
+
+interface Props {
+  readonly pagina: PaginaDeCarpeta;
+}
+
+const { pagina } = Astro.props;
+const { carpeta } = pagina;
+const base = import.meta.env.BASE_URL;
+const resumenDePago =
+  pagina.dePago === 0
+    ? null
+    : pagina.dePago === 1
+      ? '1 referencia de pago'
+      : `${String(pagina.dePago)} referencias de pago`;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{carpeta.titulo} · Biblioteca · Estratos</title>
+  </head>
+  <body class="biblioteca">
+    <main class="biblioteca__pagina" data-elemento={`carpeta:${carpeta.id}`}>
+      <nav class="biblioteca__miga" aria-label="Ruta de páginas">
+        <a href={base}>Estratos</a>
+        <span aria-hidden="true">/</span>
+        <a href={`${base}biblioteca/`}>Biblioteca</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{carpeta.titulo}</span>
+      </nav>
+
+      <header class="biblioteca__cabecera">
+        <h1 class="biblioteca__titulo">{carpeta.titulo}</h1>
+        {carpeta.descripcion.trim() !== '' && <p class="biblioteca__subtitulo">{carpeta.descripcion}</p>}
+        <div class="ficha__metadatos">
+          <span>{cuantasObras(pagina.total)} en orden de lectura</span>
+          {resumenDePago !== null && <span>{resumenDePago}</span>}
+        </div>
+      </header>
+
+      {pagina.entradas.length > 0 && (
+        <section class="ficha__seccion">
+          <h2>Por dónde empezar</h2>
+          <ul class="ficha__lista">
+            {pagina.entradas.map((entrada) => (
+              <li>
+                <a href={direccionDe(`recurso:${entrada.id}`, base)}>{entrada.titulo}</a>{' '}
+                <span class="ficha__lista-anios">({entrada.anio})</span>
+                {entrada.dePago && (
+                  <>
+                    {' '}
+                    <span class="ficha__etiqueta-pago">De pago</span>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {(pagina.prerrequisitos.length > 0 || pagina.continuaEn.length > 0 || pagina.temas.length > 0) && (
+        <section class="ficha__seccion">
+          <h2>Cómo encaja con el resto</h2>
+          <dl class="ficha__datos">
+            {pagina.prerrequisitos.length > 0 && (
+              <>
+                <dt>Conviene leer antes</dt>
+                <dd>
+                  <ul class="ficha__lista">
+                    {pagina.prerrequisitos.map((otra) => (
+                      <li>
+                        <a href={direccionDe(`carpeta:${otra.id}`, base)}>{otra.titulo}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </>
+            )}
+            {pagina.continuaEn.length > 0 && (
+              <>
+                <dt>Continúa en</dt>
+                <dd>
+                  <ul class="ficha__lista">
+                    {pagina.continuaEn.map((otra) => (
+                      <li>
+                        <a href={direccionDe(`carpeta:${otra.id}`, base)}>{otra.titulo}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </>
+            )}
+            {pagina.temas.length > 0 && (
+              <>
+                <dt>Temas</dt>
+                <dd>
+                  <ul class="ficha__lista">
+                    {pagina.temas.map((tema) => (
+                      <li>
+                        <a href={direccionDe(`hiperarista:${tema.id}`, base)}>{tema.titulo}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </>
+            )}
+          </dl>
+        </section>
+      )}
+
+      <section class="ficha__seccion">
+        <h2>Obras de la carpeta</h2>
+        <ol class="explorador__lista" aria-label={`Obras de ${carpeta.titulo}`}>
+          {pagina.filas.map((fila, lugar) => (
+            <FilaDeObra fila={fila} lugar={lugar} total={pagina.total} />
+          ))}
+        </ol>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,55 @@
+---
+import { compactar } from '#aplicacion/biblioteca/catalogo.ts';
+import { explorar } from '#aplicacion/biblioteca/explorar.ts';
+import { FILTRO_INICIAL } from '#aplicacion/biblioteca/filtro.ts';
+import { indexar } from '#aplicacion/biblioteca/indice.ts';
+import { cuantasObras } from '#aplicacion/biblioteca/nombres.ts';
+import { carpetasPublicables } from '#aplicacion/biblioteca/paginas.ts';
+import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
+import Explorador from '#ui/biblioteca/Explorador.astro';
+import '#ui/biblioteca/biblioteca.css';
+import '#ui/estilo/tokens.css';
+
+const biblioteca = await abrirBiblioteca();
+const catalogo = compactar(biblioteca);
+const indice = indexar(catalogo);
+const inicial = explorar(indice, FILTRO_INICIAL);
+const carpetas = carpetasPublicables(biblioteca);
+const base = import.meta.env.BASE_URL;
+const urlCatalogo = `${base}biblioteca/catalogo.json`;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Biblioteca · Estratos</title>
+  </head>
+  <body class="biblioteca">
+    <main class="biblioteca__pagina">
+      <nav class="biblioteca__miga" aria-label="Ruta de páginas">
+        <a href={base}>Estratos</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Biblioteca</span>
+      </nav>
+
+      <header class="biblioteca__cabecera">
+        <h1 class="biblioteca__titulo">Biblioteca</h1>
+        <p class="biblioteca__subtitulo">
+          {cuantasObras(inicial.obras.length)} de {catalogo.anios.desde} a {catalogo.anios.hasta}, repartidas
+          en {carpetas.length} carpetas. Cada documento aparece una sola vez; las referencias de pago llevan
+          su marca desde la lista.
+        </p>
+      </header>
+
+      <Explorador
+        catalogo={catalogo}
+        indice={indice}
+        inicial={inicial}
+        carpetas={carpetas}
+        urlCatalogo={urlCatalogo}
+      />
+    </main>
+  </body>
+</html>

@@ -2957,5 +2957,744 @@ export const volumen6: PlanDeVolumen = {
       ],
       lecturas: ['michael-2004-hazard-pointers-ref'],
     }),
+    planificar({
+      id: 'medir',
+      titulo: 'Medir de verdad',
+      pregunta:
+        'Si el mismo programa tarda un 5 % más o menos según la ejecución, ¿cómo sé que mi cambio lo ha hecho más rápido?',
+      promesa:
+        'Sabrás elegir qué medir y con qué reloj, escribir un banco de pruebas que el compilador no pueda vaciar, separar el ruido de la mejora con repeticiones e intervalos de confianza, buscar el sesgo que introduce la disposición en memoria y medir latencias sin caer en la omisión coordinada.',
+      bloques: ['O'],
+      temas: [
+        {
+          id: 'que-se-quiere-saber',
+          compromiso:
+            'Formula la pregunta de una medición: latencia o productividad, con qué carga, en qué percentil y comparada con qué línea base.',
+        },
+        {
+          id: 'relojes',
+          compromiso:
+            'Mide el coste y la resolución real de clock_gettime, rdtsc, rdtscp y APERF, y explica por qué dos rdtsc seguidos pueden diferir en un solo tic.',
+        },
+        {
+          id: 'el-compilador-vacia-el-banco',
+          compromiso:
+            'Reconoce en el desensamblado un bucle de prueba que el compilador ha eliminado y lo impide con una barrera.',
+        },
+        {
+          id: 'calentar-y-repetir',
+          compromiso:
+            'Separa la primera pasada de las demás, cuenta los fallos de página y decide cuántas repeticiones hacen falta.',
+        },
+        {
+          id: 'el-ruido-de-la-maquina',
+          compromiso:
+            'Enumera las fuentes de ruido de esta máquina (frecuencia, turbo, SMT, otros procesos) y cómo se controla o se registra cada una.',
+        },
+        {
+          id: 'minimo-mediana-y-media',
+          compromiso:
+            'Elige entre mínimo, mediana, media y percentiles según sea un programa determinista o una distribución de latencias.',
+        },
+        {
+          id: 'intervalos-de-confianza',
+          compromiso:
+            'Calcula un intervalo de confianza con la t de Student y decide si dos versiones se distinguen.',
+        },
+        {
+          id: 'prueba-a-a',
+          compromiso:
+            'Mide el mismo código como si fueran dos versiones y usa el resultado para saber qué diferencias son ruido.',
+        },
+        {
+          id: 'sesgo-por-disposicion',
+          compromiso:
+            'Explica cómo el tamaño del entorno y el orden de enlace cambian la disposición en memoria y cómo buscar ese sesgo en un programa.',
+        },
+        {
+          id: 'aleatorizar-la-disposicion',
+          compromiso:
+            'Explica cómo Stabilizer convierte el sesgo por disposición en ruido aleatorio y qué permite eso en el análisis estadístico.',
+        },
+        {
+          id: 'latencias-y-percentiles',
+          compromiso:
+            'Describe una distribución de latencias con percentiles y explica por qué la cola manda cuando una petición toca muchos servidores.',
+        },
+        {
+          id: 'omision-coordinada',
+          compromiso:
+            'Provoca la omisión coordinada con un cliente de bucle cerrado y corrige la medición contando desde la hora prevista de cada petición.',
+        },
+        {
+          id: 'carga-abierta-y-cerrada',
+          compromiso:
+            'Distingue un generador de carga de ritmo fijo de uno de bucle cerrado y di qué pregunta responde cada uno.',
+        },
+        {
+          id: 'un-informe-que-se-pueda-repetir',
+          compromiso:
+            'Escribe un informe de medición con máquina, compilador, opciones, carga, frecuencia y todas las repeticiones.',
+        },
+        {
+          id: 'lo-que-no-demuestra-una-medicion',
+          compromiso:
+            'Explica por qué una medición o una salida del compilador no demuestran una garantía universal.',
+        },
+      ],
+      prerrequisitos: ['medir-la-memoria'],
+      dialogaCon: ['perfilar', 'leyes-del-rendimiento', 'particulas-en-cpu'],
+      hitos: ['ms-2009-rigorous-benchmarking-coz'],
+      hiperaristas: ['he-performance-microarch-simd-and-roofline'],
+      mitos: [19],
+      laminas: ['lam-distribucion-de-tiempos'],
+      instrumentos: ['ins-omision-coordinada'],
+      rayosx: ['rx-banco-que-se-borra'],
+      terminos: [
+        'sesgo-de-medida',
+        'intervalo-de-confianza',
+        'percentil',
+        'omision-coordinada',
+        'prueba-a-a',
+        'carga-de-ritmo-fijo',
+      ],
+      fuentes: [
+        'mytkowicz-2009-wrong-data',
+        'georges-2007-statistical-eval',
+        'curtsinger-berger-2013-stabilizer',
+        'mit-6172-2018-lec10',
+        'slotin-2022-alg13-benchmark_noise',
+        'llvm-2026-benchmarking-tips',
+        'google-2026-benchmark-guide',
+        '16_pap_2013_dean_barroso_the_tail_at_scale_cacm',
+      ],
+    }),
+    planificar({
+      id: 'perfilar',
+      titulo: 'Mirar por dentro',
+      pregunta: '¿En qué parte de mi programa se va el tiempo, y es esa la parte que conviene acelerar?',
+      promesa:
+        'Sabrás construir un perfilador por muestreo, leer un gráfico de llamas, saber qué se pierde con gprof, callgrind o un perfil sin pilas, explicar el análisis de arriba abajo con contadores del procesador y comprobar con un perfil causal qué aceleración cambia de verdad el tiempo total.',
+      bloques: ['O'],
+      temas: [
+        {
+          id: 'tres-formas-de-perfilar',
+          compromiso:
+            'Distingue instrumentar, muestrear y simular, y di qué precisión y qué coste tiene cada una.',
+        },
+        {
+          id: 'un-perfilador-por-muestreo',
+          compromiso:
+            'Construye un perfilador con una señal periódica de tiempo de CPU y la pila del hilo interrumpido, y comprueba su reparto en un programa conocido.',
+        },
+        {
+          id: 'pilas-que-se-pierden',
+          compromiso:
+            'Explica cómo las llamadas de cola, el inlining y la falta de puntero de marco rompen las pilas del perfil, y cómo se evita.',
+        },
+        {
+          id: 'gprof-y-sus-supuestos',
+          compromiso:
+            'Explica por qué gprof reparte el tiempo de una función entre sus llamadoras según el número de llamadas y cuándo eso engaña.',
+        },
+        {
+          id: 'contar-instrucciones',
+          compromiso:
+            'Usa callgrind para contar instrucciones por función con sus llamadas y di por qué no sirve para hablar de ciclos.',
+        },
+        {
+          id: 'graficos-de-llamas',
+          compromiso:
+            'Pliega pilas y lee un gráfico de llamas: anchura, altura, tiempo propio y tiempo incluido.',
+        },
+        {
+          id: 'perf-y-sus-permisos',
+          compromiso:
+            'Explica qué hacen perf stat y perf record y qué permite cada nivel de perf_event_paranoid, con salidas tomadas de la documentación.',
+        },
+        {
+          id: 'contadores-del-procesador',
+          compromiso:
+            'Explica cómo cuentan los contadores del procesador ciclos, instrucciones, fallos y saltos mal predichos, y qué es una muestra precisa.',
+        },
+        {
+          id: 'de-arriba-abajo',
+          compromiso:
+            'Clasifica el tiempo de un programa en las cuatro categorías del análisis de arriba abajo y baja un nivel en una de ellas.',
+        },
+        {
+          id: 'el-metodo-use',
+          compromiso:
+            'Aplica el método USE a la CPU, la memoria y el disco de una máquina para encontrar el recurso que limita.',
+        },
+        {
+          id: 'perfil-causal',
+          compromiso:
+            'Explica cómo Coz estima el efecto de acelerar una línea frenando a las demás y compruébalo con una aceleración real.',
+        },
+        {
+          id: 'fuera-de-la-cpu',
+          compromiso:
+            'Distingue el tiempo en CPU del tiempo esperando y explica qué herramientas, como eBPF, miden las esperas.',
+        },
+        {
+          id: 'un-perfil-con-la-pregunta-correcta',
+          compromiso: 'Encadena medir, perfilar, formular una hipótesis, cambiar una cosa y volver a medir.',
+        },
+      ],
+      prerrequisitos: ['medir'],
+      dialogaCon: ['lo-que-hace-el-compilador', 'llamadas-y-pila', 'fuera-de-orden'],
+      laminas: ['lam-grafico-de-llamas'],
+      instrumentos: ['ins-perfil-causal'],
+      rayosx: ['rx-llamada-de-cola'],
+      terminos: [
+        'perfil-por-muestreo',
+        'grafico-de-llamas',
+        'pila-plegada',
+        'contador-del-procesador',
+        'analisis-de-arriba-abajo',
+        'perfil-causal',
+        'metodo-use',
+      ],
+      fuentes: [
+        'slotin-2022-alg13-profiling',
+        'curtsinger-berger-2015-coz',
+        'gregg-2026-flamegraphs',
+        'gregg-2026-cpu-flamegraphs',
+        'gregg-2026-use-method',
+        'gregg-2026-linux-perf',
+        'perfwiki-2026-tutorial',
+        '02-bakhvalov-2024-perf-book-2ed',
+      ],
+      lecturas: ['gregg-2020-systems-perf-ref'],
+    }),
+    planificar({
+      id: 'leyes-del-rendimiento',
+      titulo: 'Leyes y techos',
+      pregunta:
+        'Antes de optimizar, ¿cuánto puedo ganar como mucho con más núcleos, con SIMD o con mejor memoria?',
+      promesa:
+        'Sabrás acotar una aceleración con Amdahl y con Gustafson, ajustar la ley universal de escalabilidad a medidas propias y prever cuántos hilos son demasiados, usar la ley de Little, medir los techos de cálculo y de memoria de esta máquina y colocar cualquier núcleo de cálculo en su modelo roofline, con la energía como tercera medida.',
+      bloques: ['O'],
+      temas: [
+        {
+          id: 'ley-de-amdahl',
+          compromiso:
+            'Calcula la aceleración máxima con una fracción en serie y compárala con una medida propia de 1 a 16 hilos.',
+        },
+        {
+          id: 'ley-de-gustafson',
+          compromiso:
+            'Calcula la aceleración escalada cuando el problema crece con la máquina y explica en qué cambia la pregunta respecto a Amdahl.',
+        },
+        {
+          id: 'amdahl-en-el-chip',
+          compromiso:
+            'Aplica el modelo de Hill y Marty a chips simétricos y asimétricos con un presupuesto de recursos y la hipótesis de rendimiento √r.',
+        },
+        {
+          id: 'ley-universal-de-escalabilidad',
+          compromiso:
+            'Explica los términos de contención y de coherencia de la ley de Gunther y por qué el segundo hace que el rendimiento baje.',
+        },
+        {
+          id: 'ajustar-la-ley-universal',
+          compromiso:
+            'Ajusta σ y κ por mínimos cuadrados a medidas de capacidad relativa y predice el número de hilos del máximo.',
+        },
+        {
+          id: 'ley-de-little',
+          compromiso:
+            'Relaciona latencia, productividad y concurrencia con la ley de Little y aplícala a las cargas de memoria en vuelo.',
+        },
+        {
+          id: 'techo-de-calculo',
+          compromiso:
+            'Mide los FLOP por ciclo de esta máquina en escalar, AVX2 y AVX-512 y explica por qué AVX-512 no duplica el pico en Zen 4.',
+        },
+        {
+          id: 'techo-de-memoria',
+          compromiso:
+            'Mide el ancho de banda con la tríada de STREAM y explica cómo cuenta los bytes y qué se le escapa.',
+        },
+        {
+          id: 'intensidad-aritmetica',
+          compromiso:
+            'Calcula la intensidad aritmética de un bucle de cálculo contando el tráfico entre la caché y la memoria.',
+        },
+        {
+          id: 'el-modelo-roofline',
+          compromiso:
+            'Dibuja el roofline de esta máquina, coloca varios bucles de cálculo y decide si cada uno está limitado por la memoria o por el cálculo.',
+        },
+        {
+          id: 'techos-intermedios',
+          compromiso:
+            'Añade al roofline techos sin SIMD, sin FMA y de cada nivel de caché, y explica qué optimización levanta cada uno.',
+        },
+        {
+          id: 'energia',
+          compromiso:
+            'Mide la potencia del encapsulado durante una carga y compara la energía por operación en escalar y con SIMD.',
+        },
+        {
+          id: 'mas-no-es-menos-tiempo',
+          compromiso:
+            'Explica con medidas por qué más hilos, más núcleos o más frecuencia no garantizan menos tiempo.',
+        },
+      ],
+      prerrequisitos: ['medir'],
+      dialogaCon: [
+        'robo-de-trabajo',
+        'patologias-concurrentes',
+        'bloques-y-teselas',
+        'ocupacion-y-techos',
+        'mover-datos',
+      ],
+      hitos: ['ms-1988-amdahl-gustafson-usl', 'ms-2008-williams-roofline-gotoblas'],
+      hiperaristas: ['he-performance-microarch-simd-and-roofline'],
+      mitos: [16],
+      laminas: ['lam-techo-de-esta-maquina'],
+      instrumentos: ['ins-escalabilidad'],
+      rayosx: ['rx-fma-partida'],
+      terminos: [
+        'ley-de-amdahl',
+        'ley-de-gustafson',
+        'ley-universal-de-escalabilidad',
+        'ley-de-little',
+        'intensidad-aritmetica',
+        'modelo-roofline',
+      ],
+      fuentes: [
+        'gustafson-1988-amdahl',
+        'hill-marty-2008-amdahl-multicore',
+        'gunther-2008-usl',
+        'williams-waterman-patterson-2008-roofline',
+        'mccalpin-2007-stream',
+        '09-2023-jep-444-virtual-threads',
+        'amd-2023-sog-zen4-57647',
+      ],
+      lecturas: ['amdahl-1967-ref'],
+    }),
+    planificar({
+      id: 'lo-que-hace-el-compilador',
+      titulo: 'Lo que el compilador hace por ti',
+      pregunta:
+        '¿Qué optimiza el compilador sin que se lo pidas, qué no puede optimizar aunque quiera y qué cambia si le das el programa entero o un perfil de ejecución?',
+      promesa:
+        'Sabrás leer qué ha hecho el compilador con tu código, reconocer las barreras que le impiden optimizar (otra unidad de traducción, alias, llamadas virtuales, la convención de llamada) y medir lo que ganan LTO, ThinLTO y la optimización guiada por perfil, con lo que prometen AutoFDO y BOLT.',
+      bloques: ['O'],
+      temas: [
+        {
+          id: 'lo-que-puede-demostrar',
+          compromiso:
+            'Explica que el compilador solo aplica una optimización cuando puede demostrar que no cambia lo observable, y repasa las más comunes.',
+        },
+        {
+          id: 'reglas-de-bentley',
+          compromiso:
+            'Aplica las reglas de Bentley para reducir trabajo y explica por qué menos trabajo no siempre es menos tiempo.',
+        },
+        {
+          id: 'insertar-funciones',
+          compromiso:
+            'Mide el coste de una llamada que no se puede insertar y explica qué gana y qué pierde el inlining.',
+        },
+        {
+          id: 'el-precio-de-la-convencion-de-llamada',
+          compromiso:
+            'Explica con la convención de Linux de 64 bits por qué un bucle con una llamada guarda y recupera sus registros vectoriales en cada vuelta.',
+        },
+        {
+          id: 'alias',
+          compromiso:
+            'Reconoce un bucle que el compilador no vectoriza porque dos punteros pueden coincidir y arréglalo con restrict o reestructurando los datos.',
+        },
+        {
+          id: 'desvirtualizar',
+          compromiso:
+            'Mide una llamada virtual y explica cuándo el compilador la convierte en directa, con final, con el programa entero o especulando.',
+        },
+        {
+          id: 'optimizar-con-el-programa-entero',
+          compromiso:
+            'Compila con LTO y explica qué optimizaciones nuevas permite ver todas las unidades de traducción a la vez.',
+        },
+        {
+          id: 'thinlto',
+          compromiso:
+            'Explica cómo ThinLTO decide qué importar con resúmenes para que el enlace escale en memoria y en tiempo.',
+        },
+        {
+          id: 'optimizacion-guiada-por-perfil',
+          compromiso:
+            'Compila con un perfil instrumentado en GCC y en Clang y explica qué cambia: orden de bloques, partes frías y promoción de llamadas indirectas.',
+        },
+        {
+          id: 'perfiles-de-produccion',
+          compromiso:
+            'Explica cómo AutoFDO obtiene el perfil por muestreo en producción y qué problemas trae un perfil viejo.',
+        },
+        {
+          id: 'optimizar-el-binario-enlazado',
+          compromiso:
+            'Explica qué reordena BOLT en un binario ya enlazado y por qué mejora la caché de instrucciones.',
+        },
+        {
+          id: 'trucos-que-ya-sabe',
+          compromiso:
+            'Reconoce en el desensamblado divisiones entre constantes convertidas en multiplicaciones, reducción de fuerza y otras transformaciones que no hace falta escribir a mano.',
+        },
+        {
+          id: 'preguntar-al-compilador',
+          compromiso:
+            'Usa los informes de optimización de GCC y Clang para saber qué se insertó, qué se vectorizó y por qué no.',
+        },
+      ],
+      prerrequisitos: ['medir'],
+      dialogaCon: ['enlazador', 'perfilar', 'simd', 'ocurre-antes'],
+      hitos: ['ms-2019-thinlto-autofdo-bolt'],
+      hiperaristas: ['he-compilation-lowering-linking-and-abi', 'he-performance-microarch-simd-and-roofline'],
+      laminas: ['lam-capas-de-optimizacion'],
+      instrumentos: ['ins-disposicion-por-perfil'],
+      rayosx: ['rx-llamada-virtual-promovida'],
+      terminos: [
+        'insercion-de-funciones',
+        'optimizacion-en-el-enlace',
+        'optimizacion-guiada-por-perfil',
+        'promocion-de-llamada-indirecta',
+        'optimizador-de-binarios',
+      ],
+      fuentes: [
+        'mit-6172-2018-lec09',
+        'mit-6172-2018-lec02',
+        'agner-2023-calling-conventions',
+        'agner-2026-optimizing-cpp',
+        'chen-2016-autofdo',
+        'johnson-2017-thinlto',
+        'clang-2026-thinlto',
+        'llvm-2026-lto',
+        'panchenko-2019-bolt',
+        'llvm-2026-bolt-readme',
+        '07-spec-2026-wg21-cpp26-n5050',
+      ],
+    }),
+    planificar({
+      id: 'simd',
+      titulo: 'Una instrucción, muchos datos',
+      pregunta:
+        'Si una sola instrucción puede sumar dieciséis números a la vez, ¿por qué el compilador tantas veces no la usa, y qué hay que darle para que lo haga?',
+      promesa:
+        'Sabrás qué es un registro vectorial y sus carriles en SSE, AVX2, AVX-512, NEON, SVE y RVV, medirás lo que gana una suma al vectorizarse en esta máquina, leerás los informes del vectorizador y reconocerás lo que lo frena: alias, reducciones en coma flotante, el modelo de coste, la cola del bucle, las condiciones y las lecturas indirectas.',
+      bloques: ['O'],
+      temas: [
+        {
+          id: 'carriles',
+          compromiso:
+            'Explica qué es un registro vectorial, cómo se reparte en carriles según el tipo y cuántos caben en cada familia de instrucciones.',
+        },
+        {
+          id: 'de-sse-a-avx-512',
+          compromiso:
+            'Repasa SSE, AVX, AVX2 y AVX-512 con los niveles x86-64-v2, v3 y v4, y explica cómo ejecuta Zen 4 las operaciones de 512 bits.',
+        },
+        {
+          id: 'medir-el-ancho',
+          compromiso:
+            'Mide la misma suma en escalar, con AVX2, con AVX-512 y con varios acumuladores, y explica cada cifra con la latencia y el ancho.',
+        },
+        {
+          id: 'lo-que-necesita-el-vectorizador',
+          compromiso:
+            'Enumera las condiciones para vectorizar un bucle: número de vueltas calculable, sin dependencias entre vueltas salvo reducciones y accesos que se puedan agrupar.',
+        },
+        {
+          id: 'distancia-de-dependencia',
+          compromiso:
+            'Calcula la distancia de una dependencia entre vueltas y deduce qué anchos de vector son legales.',
+        },
+        {
+          id: 'alias-y-versiones',
+          compromiso:
+            'Explica las comprobaciones de solapamiento en tiempo de ejecución que añade el compilador y cuándo las evita restrict.',
+        },
+        {
+          id: 'reducciones-y-orden',
+          compromiso:
+            'Muestra con bits por qué una suma de coma flotante reordenada da otro resultado y qué permiten -fassociative-math y -ffast-math.',
+        },
+        {
+          id: 'el-modelo-de-coste',
+          compromiso:
+            'Lee un informe del vectorizador que descarta un bucle por coste y explica por qué la decisión cambia con el nivel de instrucciones.',
+        },
+        {
+          id: 'la-cola-del-bucle',
+          compromiso:
+            'Mide lo que cuesta la cola escalar de un bucle vectorizado con arrays cortos y compárala con una cola resuelta con máscaras.',
+        },
+        {
+          id: 'condiciones-como-mascaras',
+          compromiso:
+            'Explica cómo una condición dentro del bucle se convierte en una máscara o en una mezcla y mide lo que gana.',
+        },
+        {
+          id: 'recoger-y-dispersar',
+          compromiso:
+            'Explica las instrucciones gather y scatter y mide en esta máquina una lectura indirecta con y sin ellas.',
+        },
+        {
+          id: 'neon',
+          compromiso:
+            'Lee el mismo bucle compilado para NEON y reconoce sus registros de 128 bits y su cola escalar.',
+        },
+        {
+          id: 'vectores-sin-ancho-fijo',
+          compromiso:
+            'Explica cómo SVE y RVV escriben un bucle que no conoce el ancho del vector, con predicados o con vsetvli, y calcula VLMAX.',
+        },
+        {
+          id: 'vectores-en-el-lenguaje',
+          compromiso:
+            'Usa los tipos vectoriales de GCC y Clang como punto medio entre esperar al vectorizador y escribir intrínsecos.',
+        },
+        {
+          id: 'spmd-sobre-simd',
+          compromiso:
+            'Explica el modelo de ISPC, con un programa por carril y valores uniformes o variables, y por qué el flujo de control coherente es más rápido.',
+        },
+      ],
+      prerrequisitos: ['lo-que-hace-el-compilador', 'leyes-del-rendimiento'],
+      dialogaCon: ['datos-y-cache', 'fuera-de-orden', 'ocupacion-y-techos'],
+      hiperaristas: ['he-performance-microarch-simd-and-roofline'],
+      laminas: ['lam-carriles-y-mascaras'],
+      instrumentos: ['ins-vectorizador'],
+      rayosx: ['rx-suma-en-orden'],
+      terminos: [
+        'simd',
+        'carril',
+        'autovectorizacion',
+        'mascara-vectorial',
+        'recogida-y-dispersion',
+        'vector-de-ancho-variable',
+      ],
+      fuentes: [
+        'slotin-2022-alg13-simd_overview',
+        'slotin-2022-alg13-simd_auto_vectorization',
+        'llvm-2026-vectorizers',
+        'gcc-2026-vector-extensions',
+        'riscv-2021-rvv-spec',
+        'intel-2026-ispc-perfguide',
+        'amd-2023-sog-zen4-57647',
+      ],
+    }),
+    planificar({
+      id: 'simd-a-mano',
+      titulo: 'SIMD a mano',
+      pregunta:
+        'Cuando el compilador no vectoriza lo que necesitas, ¿cómo se escribe SIMD a mano sin atarse a un procesador, y cómo se consigue que un analizador de JSON o un contador de bits vaya a gigabytes por segundo?',
+      promesa:
+        'Sabrás escribir el mismo bucle con intrínsecos, con Highway, con la biblioteca de Agner Fog y con std::simd, elegir la versión al arrancar según el procesador, usar los trucos de bits y SWAR, contar bits con Harley y Seal, clasificar bytes con tablas en un registro como simdjson y escribir el micronúcleo de una multiplicación de matrices que se acerque al pico medido de esta máquina, comprobando siempre cada versión contra la escalar.',
+      bloques: ['O'],
+      temas: [
+        {
+          id: 'intrinsecos',
+          compromiso:
+            'Escribe un bucle con intrínsecos de AVX-512, explica cómo cada uno corresponde a una instrucción y qué cabeceras y atributos hacen falta.',
+        },
+        {
+          id: 'elegir-al-arrancar',
+          compromiso:
+            'Compila varias versiones de una función y elige la buena al arrancar según lo que anuncia el procesador, con target_clones o a mano.',
+        },
+        {
+          id: 'highway',
+          compromiso:
+            'Reescribe el bucle con Highway y explica sus etiquetas de ancho, el despacho dinámico y cómo trata los vectores de ancho variable.',
+        },
+        {
+          id: 'la-biblioteca-de-agner',
+          compromiso:
+            'Reescribe el bucle con la biblioteca de clases vectoriales de Agner Fog y compara su modelo con el de Highway.',
+        },
+        {
+          id: 'std-simd',
+          compromiso:
+            'Reescribe el bucle con std::simd de C++26, con máscaras y where, y explica por qué el resultado ya no depende de -ffast-math.',
+        },
+        {
+          id: 'trucos-de-bits',
+          compromiso:
+            'Explica y prueba trucos de bits clásicos (quitar el bit más bajo, aislarlo, redondear a potencia de dos, mínimo sin saltos) y cuándo el compilador ya los conoce.',
+        },
+        {
+          id: 'swar',
+          compromiso:
+            'Usa un registro de 64 bits como ocho carriles de un byte para encontrar un byte nulo o un carácter, y explica por qué la fórmula no da falsos positivos.',
+        },
+        {
+          id: 'contar-bits',
+          compromiso:
+            'Mide la cuenta de bits de un array con POPCNT, con VPOPCNTQ y con el método de Harley y Seal, y explica cada cifra.',
+        },
+        {
+          id: 'sin-saltos-con-mascaras',
+          compromiso:
+            'Convierte un filtro con saltos en uno con máscaras y compresión de carriles, y mide cuándo gana según lo predecibles que sean los datos.',
+        },
+        {
+          id: 'clasificar-bytes-con-tablas',
+          compromiso:
+            'Clasifica bytes con dos búsquedas de medio byte en un registro, como hace simdjson con los caracteres estructurales, y compruébalo contra la versión escalar.',
+        },
+        {
+          id: 'simdjson',
+          compromiso:
+            'Explica las dos fases de simdjson, con el índice de caracteres estructurales hecho con máscaras de bits y el recorrido posterior, y por qué casi no salta.',
+        },
+        {
+          id: 'comprimir-enteros',
+          compromiso:
+            'Explica el empaquetado de enteros con un número fijo de bits por bloque y cómo se descomprime con SIMD a miles de millones de enteros por segundo.',
+        },
+        {
+          id: 'micronucleo-con-intrinsecos',
+          compromiso:
+            'Escribe el micronúcleo de GEMM con FMA de AVX-512, calcula cuántos acumuladores pide la latencia y mide qué fracción del pico alcanza.',
+        },
+        {
+          id: 'probar-cada-version',
+          compromiso:
+            'Comprueba cada versión vectorial contra la escalar con entradas aleatorias y con los bordes (longitudes que no son múltiplo del ancho, alineaciones distintas).',
+        },
+        {
+          id: 'lo-que-cuesta-el-simd-a-mano',
+          compromiso:
+            'Cuenta lo que se paga por cada versión a mano: tamaño del código, rutas que probar, portabilidad y quién podrá mantenerlo.',
+        },
+      ],
+      prerrequisitos: ['simd'],
+      dialogaCon: ['algoritmos-de-cadenas', 'bloques-y-teselas', 'ordenar', 'swisstables'],
+      hitos: ['ms-2019-simd-vectorization-simdjson-rvv'],
+      hiperaristas: ['he-performance-microarch-simd-and-roofline'],
+      laminas: ['lam-indice-estructural'],
+      instrumentos: ['ins-truco-de-bits'],
+      rayosx: ['rx-cuenta-de-harley-seal'],
+      terminos: [
+        'intrinseco',
+        'despacho-por-procesador',
+        'cuenta-de-bits',
+        'indice-estructural',
+        'empaquetado-de-bits',
+      ],
+      fuentes: [
+        'langdale-lemire-2019-simdjson',
+        'lemire-boytsov-2015-simd-int',
+        'mula-lemire-2018-avx2-popcnt',
+        'google-2026-highway-readme',
+        'google-2026-highway-quickref',
+        'agner-2022-vcl-manual',
+        'wg21-2024-p1928r15-simd',
+        '07-spec-2026-wg21-cpp26-n5050',
+        'seander-2005-bithacks',
+        'mit-6172-2018-lec03',
+      ],
+      lecturas: ['warren-2012-hackers-delight-ref'],
+    }),
+    planificar({
+      id: 'particulas-en-cpu',
+      titulo: 'Partículas a toda velocidad',
+      pregunta:
+        '¿Cuánto más rápido puede ir la simulación de partículas en este procesador si se le aplica todo lo del volumen, y cómo se sabe que cada versión sigue calculando lo mismo?',
+      promesa:
+        'Sabrás llevar la simulación de partículas de la versión ingenua a una paralela y vectorizada pasando por diez versiones intermedias, medir lo que aporta cada paso en ciclos, en escalado y en energía, y demostrar que nueve de ellas dan exactamente los mismos bits y que las otras dos se quedan dentro de una cota de error calculada.',
+      bloques: ['O'],
+      temas: [
+        {
+          id: 'el-modelo-y-el-oraculo',
+          compromiso:
+            'Fija el modelo (caja, fuerza de corto alcance, Euler semiimplícito, float) y la versión ingenua de todos los pares que hace de referencia.',
+        },
+        {
+          id: 'la-rejilla',
+          compromiso:
+            'Construye la rejilla de celdas con un histograma, una suma de prefijos y un reparto estable, y busca vecinos solo en las nueve celdas de alrededor.',
+        },
+        {
+          id: 'mismos-bits',
+          compromiso:
+            'Define el volcado canónico y su resumen SHA-256, y explica qué cambios conservan los bits y cuáles no (orden de las sumas, contracción en FMA, reparto inestable).',
+        },
+        {
+          id: 'una-tolerancia-calculada',
+          compromiso:
+            'Aplica la cota del error de una suma de n términos para comparar la versión ingenua con la rejilla y explica por qué en una simulación larga se comparan invariantes.',
+        },
+        {
+          id: 'memoria-de-las-particulas',
+          compromiso:
+            'Mide con N de 2¹⁰ a 2²⁰ las versiones con punteros, con campos fríos aparte y en SoA, y explica dónde cambia la pendiente.',
+        },
+        {
+          id: 'quitar-los-saltos',
+          compromiso:
+            'Quita los saltos de la prueba de corte y de las paredes seleccionando el acumulador, y muestra por qué multiplicar por la máscara cambia los bits.',
+        },
+        {
+          id: 'lo-que-vectoriza-el-compilador',
+          compromiso:
+            'Da forma vectorizable al bucle de vecinos, lee el informe del vectorizador y mide lo que gana.',
+        },
+        {
+          id: 'mascaras-en-las-particulas',
+          compromiso:
+            'Escribe el bucle de fuerzas con intrínsecos de AVX-512 y con std::simd, con la cola de cada celda resuelta con máscaras.',
+        },
+        {
+          id: 'bloques-de-dieciseis',
+          compromiso:
+            'Reorganiza las partículas en bloques de dieciséis (AoSoA), un registro por campo, y compara con SoA.',
+        },
+        {
+          id: 'ocho-hilos-deterministas',
+          compromiso:
+            'Reparte la simulación en ocho hilos con histogramas por hilo y un reparto estable que no dependa del planificador, sin líneas de caché compartidas entre franjas.',
+        },
+        {
+          id: 'todo-junto',
+          compromiso:
+            'Combina hilos y SIMD, mide el escalado de 1 a 16 hilos y compáralo con la ley de Amdahl usando la fracción en serie medida.',
+        },
+        {
+          id: 'la-tercera-ley',
+          compromiso:
+            'Calcula cada par una sola vez sumando la fuerza a las dos partículas, mide si compensa y explica por qué rompe la igualdad de bits y complica el paralelismo.',
+        },
+        {
+          id: 'energia-por-paso',
+          compromiso:
+            'Mide los julios por paso de la versión de un hilo y de la versión final con el sensor de potencia del encapsulado.',
+        },
+        {
+          id: 'que-version-te-quedas',
+          compromiso:
+            'Compara las versiones por velocidad, tamaño del código, opciones de compilación y facilidad de cambio, y decide cuál mantendrías.',
+        },
+      ],
+      prerrequisitos: ['datos-y-cache', 'patologias-concurrentes', 'simd-a-mano'],
+      dialogaCon: ['medir', 'leyes-del-rendimiento', 'particulas-en-gpu'],
+      hiperaristas: ['he-performance-microarch-simd-and-roofline'],
+      laboratorios: ['lab08'],
+      laminas: ['lam-diez-versiones'],
+      instrumentos: ['ins-particulas-versiones'],
+      rayosx: ['rx-fuerza-con-mascara'],
+      terminos: ['volcado-canonico', 'rejilla-de-celdas', 'equivalencia-bit-a-bit'],
+      fuentes: [
+        '17-2007-nyland-harris-prins-nbody-cuda',
+        '04-especificacion-2025-gcc-optimize-strict-aliasing',
+        'dive-into-systems-2020-c4-floating-point',
+      ],
+      hilos: ['particulas'],
+    }),
   ],
 };

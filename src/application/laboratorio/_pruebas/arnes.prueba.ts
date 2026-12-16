@@ -34,6 +34,18 @@ describe('el arnés al azar', () => {
     expect(buscarDefectosAlAzar(fragil, { semilla: 7 })).toEqual([]);
   });
 
+  it('llega hasta pasos lejanos de la partida, no solo a los primeros', () => {
+    const tardia: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      motor: {
+        ...motorDeCuenta,
+        invariantes: [{ nombre: 'la cuenta nunca llega a cinco', seCumple: ({ cuenta }) => cuenta < 5 }],
+      },
+    };
+    const defectos = buscarDefectosAlAzar(tardia, { semilla: 5 });
+    expect(defectos.map(({ regla }) => regla)).toEqual(['invariante']);
+  });
+
   it.each(['determinismo', 'inmutabilidad', 'invariante', 'narracion'] as const)(
     'encuentra al azar un defecto de %s',
     (regla) => {

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
+import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { conVentaja, dosHilos, libre, masHilos, mesaDeCuenta, motorDeCuenta } from './_pruebas/cuenta.ts';
-import type { MesaDeCuenta } from './_pruebas/cuenta.ts';
+import type { EstadoDeCuenta, MesaDeCuenta } from './_pruebas/cuenta.ts';
 import { DEFECTUOSAS } from './_pruebas/defectuosos.ts';
 import { revisarMesa, revisarRecorrido } from './revision.ts';
 import type { Defecto, Regla } from './revision.ts';
@@ -193,6 +194,43 @@ describe('revisar una mesa', () => {
       },
     });
     expect(primero).toMatchObject({ regla: 'descripcion', donde: 'escena «con-ventaja», preparación 2' });
+  });
+
+  it('una narración puede citar la pieza que aparece en ese paso y la que desaparece', () => {
+    const quedan = ({ hilos, vueltas }: EstadoDeCuenta): boolean =>
+      hilos.some(({ hechas }) => hechas < vueltas);
+    const sencilla = (id: string, nombre: string): PiezaViva => ({
+      id,
+      padre: null,
+      nombre,
+      valor: 'Sí',
+      explicacion: 'Existe solo durante una parte de la historia.',
+      partes: [],
+      relaciones: [],
+    });
+    const defectos = revisarMesa({
+      ...mesaDeCuenta,
+      motor: {
+        ...motorDeCuenta,
+        piezas: (estado) => [
+          ...motorDeCuenta.piezas(estado),
+          ...(estado.cuenta > 0 ? ['ultima-suma'] : []),
+          ...(quedan(estado) ? ['pendientes'] : []),
+        ],
+        examinar: (estado, id) => {
+          if (id === 'ultima-suma') return estado.cuenta > 0 ? sencilla(id, 'Última suma') : null;
+          if (id === 'pendientes') return quedan(estado) ? sencilla(id, 'Vueltas pendientes') : null;
+          return motorDeCuenta.examinar(estado, id);
+        },
+        narrar: (suceso) => {
+          const narracion = motorDeCuenta.narrar(suceso);
+          return suceso.tipo === 'suma'
+            ? { ...narracion, piezas: [...(narracion.piezas ?? []), 'ultima-suma', 'pendientes'] }
+            : narracion;
+        },
+      },
+    });
+    expect(mensajesDe(defectos, 'narracion')).toBe('');
   });
 });
 

@@ -211,7 +211,7 @@ const c02 = planificar({
     {
       id: 'rellenar-profundidad',
       compromiso:
-        'Por qué Quake escribe la profundidad del mundo sin compararla y solo la comprueba al dibujar entidades, y cuánto cuesta en memoria (128 KiB a 320×200) y en tiempo.',
+        'Por qué Quake escribe la profundidad del mundo sin compararla y solo la comprueba al dibujar entidades, y cuánto cuesta en memoria (128.000 bytes a 320×200, dos por píxel) y en tiempo.',
     },
     {
       id: 'textura-con-perspectiva',

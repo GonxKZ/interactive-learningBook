@@ -117,7 +117,9 @@ const desplazar = (tramos: readonly TramoDeTexto[], n: number): readonly TramoDe
     .map(({ desde, hasta }) => ({ desde: Math.max(0, desde - n), hasta: Math.max(0, hasta - n) }))
     .filter(({ desde, hasta }) => hasta > desde);
 
-const columnasDe = (texto: string): number => [...texto.replaceAll('\t', '    ')].length;
+const letras = new Intl.Segmenter('es', { granularity: 'grapheme' });
+/** Lo que ocupa una línea en una letra de ancho fijo: un carácter con su tilde ocupa uno; un tabulador, cuatro. */
+const columnasDe = (texto: string): number => [...letras.segment(texto.replaceAll('\t', '    '))].length;
 
 export async function prepararCodigo(
   evidencia: Evidencia,

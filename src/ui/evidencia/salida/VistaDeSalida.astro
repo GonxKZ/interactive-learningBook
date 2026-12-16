@@ -1,10 +1,11 @@
 ---
 /**
- * Lo que escribió un paso: cabecera con la orden, las versiones y cómo terminó; cada salida en su marco;
+ * Lo que escribió un paso: cabecera con la orden, cómo terminó y las versiones; cada salida en su marco;
  * los errores largos plegados por partes; y, al pulsar un lugar de nuestro código, sus líneas encima.
  */
 import '../evidencia.css';
-import { lineaHtml, marcadoHtml, ordenHtml } from '../codigo/html.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
+import { lineaHtml, ordenHtml } from '../codigo/html.ts';
 import type { Diagnostico, LineaDeDiagnostico } from './diagnosticos.ts';
 import { lineaDeSalidaHtml } from './html.ts';
 import type { SalidaPreparada } from './preparar.ts';
@@ -22,25 +23,18 @@ interface Props {
 const { salida, ancla, base, ventanas, enLaPagina } = Astro.props;
 const { paso } = salida;
 
-/** Las líneas que no se parten (código citado y sus marcas) pueden no caber en un teléfono. */
-const COLUMNAS_EN_UN_TELEFONO = 30;
-/** Una salida larga de un solo bloque enseña esto y pliega el resto. */
+/** Una salida larga sin errores enseña esto y pliega el resto. */
 const LINEAS_A_LA_VISTA = 24;
 
 const destino = (archivo: string, linea: number): string | null =>
   ventanas.get(`${archivo}:${linea}`) ?? null;
 const pintar = (lineas: readonly LineaDeDiagnostico[]): string =>
   lineas.map((linea) => lineaDeSalidaHtml(linea, destino)).join('');
-const puedeDesbordar = (lineas: readonly LineaDeDiagnostico[]): boolean =>
-  lineas.some(
-    ({ clase, texto }) =>
-      (clase === 'extracto' || clase === 'marca') && [...texto].length > COLUMNAS_EN_UN_TELEFONO,
-  );
-const conMayuscula = (texto: string): string => texto.charAt(0).toUpperCase() + texto.slice(1);
 const nombreDelFlujo = { salida: 'Salida estándar', errores: 'Salida de errores' } as const;
-const basename = (ruta: string): string => ruta.slice(ruta.lastIndexOf('/') + 1);
+const nombreDeArchivo = (ruta: string): string => ruta.slice(ruta.lastIndexOf('/') + 1);
 
-function lugarDelResumen(bloque: Diagnostico): string | null {
+/** Dónde señala un bloque: nuestro código si lo nombra; si no, el archivo de la biblioteca. */
+function lugarDelBloque(bloque: Diagnostico): string | null {
   if (bloque.causa !== null) {
     return bloque.causa.linea === null
       ? bloque.causa.archivo
@@ -49,21 +43,13 @@ function lugarDelResumen(bloque: Diagnostico): string | null {
   const ajeno = bloque.lineas.find(
     ({ clase, ubicacion }) => clase === 'titular' && ubicacion !== null,
   )?.ubicacion;
-  return ajeno == null
-    ? null
-    : `${basename(ajeno.archivo)}${ajeno.linea === null ? '' : `:${ajeno.linea}`}, en la biblioteca`;
+  if (ajeno === undefined || ajeno === null) return null;
+  return `${nombreDeArchivo(ajeno.archivo)}${ajeno.linea === null ? '' : `:${ajeno.linea}`}, en la biblioteca`;
 }
 
 const primerDiagnostico = salida.flujos
   .flatMap(({ bloques }) => bloques)
   .find(({ clase }) => clase === 'diagnostico');
-const datos = [
-  ...(paso.herramientas.length > 0 ? [paso.herramientas.join(', ')] : []),
-  conMayuscula(salida.termino),
-  ...(salida.cuenta === null ? [] : [conMayuscula(salida.cuenta)]),
-]
-  .map((parte) => `${parte}.`)
-  .join(' ');
 ---
 
 <figure
@@ -74,9 +60,22 @@ const datos = [
   data-paso={paso.id}
 >
   <figcaption class="salida-cabecera">
-    <span class="salida-titulo" set:html={marcadoHtml(paso.titulo)} />
+    <span class="salida-titulo">
+      <Marcado texto={paso.titulo} />
+    </span>
     <code class="salida-orden" set:html={ordenHtml(paso.orden)} />
-    <span class="salida-datos">{datos}</span>
+    <span class="salida-datos">
+      {salida.resumen.map((parte, indice) =>
+        indice === 0 ? (
+          <span>{parte}</span>
+        ) : (
+          <Fragment>
+            {' '}
+            · <span>{parte}</span>
+          </Fragment>
+        ),
+      )}
+    </span>
   </figcaption>
   {salida.flujos.length > 0 && (
     <button type="button" class="boton-copiar" data-copiar={`${base}-texto`} aria-label="Copiar la salida">
@@ -87,76 +86,63 @@ const datos = [
   {salida.flujos.map((flujo) => {
     const nombre = nombreDelFlujo[flujo.nombre];
     const lineas = flujo.bloques.flatMap((bloque) => bloque.lineas);
-    const unBloque = flujo.bloques.length === 1;
-    const vista = unBloque && salida.plegar ? lineas.slice(0, LINEAS_A_LA_VISTA) : lineas;
-    const resto = unBloque && salida.plegar ? lineas.slice(LINEAS_A_LA_VISTA) : [];
+    const porBloques = salida.plegar && flujo.bloques.length > 1;
+    const recortar = salida.plegar && !porBloques;
+    const vista = recortar ? lineas.slice(0, LINEAS_A_LA_VISTA) : lineas;
+    const resto = recortar ? lineas.slice(LINEAS_A_LA_VISTA) : [];
     return (
-      <div class="salida-flujo" data-flujo={flujo.nombre}>
+      <section class="salida-flujo" data-flujo={flujo.nombre} aria-label={nombre}>
         {salida.flujos.length > 1 && <p class="salida-flujo-nombre">{nombre}</p>}
-        {salida.plegar && !unBloque ? (
-          <div class="salida-bloques">
-            {flujo.bloques.map((bloque) =>
-              bloque.clase === 'resumen' ? (
-                <div class="salida-marco">
+        {porBloques ? (
+          flujo.bloques.map((bloque) =>
+            bloque.clase === 'resumen' ? (
+              <div class="salida-marco" tabindex="0" role="group" aria-label={nombre}>
+                <pre class="salida-texto" set:html={pintar(bloque.lineas)} />
+              </div>
+            ) : (
+              <details class="salida-bloque" open={bloque === primerDiagnostico}>
+                <summary>
+                  {bloque.clase === 'diagnostico' ? (
+                    <span class="resumen-cabeza">
+                      <span class="resumen-gravedad">{bloque.gravedad === 'aviso' ? 'Aviso' : 'Error'}</span>
+                      {lugarDelBloque(bloque) !== null && (
+                        <span class="resumen-lugar">{lugarDelBloque(bloque)}</span>
+                      )}
+                    </span>
+                  ) : (
+                    <span class="resumen-cabeza">
+                      <span class="resumen-lineas">{bloque.lineas.length} líneas</span>
+                    </span>
+                  )}
+                  <span class="resumen-mensaje">
+                    {bloque.mensaje ?? bloque.lineas.find(({ texto }) => texto.trim() !== '')?.texto}
+                  </span>
+                </summary>
+                <div
+                  class="salida-marco"
+                  tabindex="0"
+                  role="group"
+                  aria-label={`${nombre}, ${bloque.mensaje ?? 'texto'}`}
+                >
                   <pre class="salida-texto" set:html={pintar(bloque.lineas)} />
                 </div>
-              ) : (
-                <details class="salida-bloque" open={bloque === primerDiagnostico}>
-                  <summary>
-                    {bloque.clase === 'diagnostico' ? (
-                      <>
-                        <span>
-                          <span class="resumen-gravedad">
-                            {bloque.gravedad === 'aviso' ? 'Aviso' : 'Error'}
-                          </span>
-                          {lugarDelResumen(bloque) !== null && (
-                            <span class="resumen-lugar"> {lugarDelResumen(bloque)}</span>
-                          )}
-                        </span>
-                        <span class="resumen-mensaje">{bloque.mensaje}</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>
-                          <span class="resumen-lugar">{bloque.lineas.length} líneas</span>
-                        </span>
-                        <span class="resumen-mensaje">
-                          {bloque.lineas.find(({ texto }) => texto.trim() !== '')?.texto}
-                        </span>
-                      </>
-                    )}
-                  </summary>
-                  <div
-                    class="salida-marco"
-                    tabindex={puedeDesbordar(bloque.lineas) ? 0 : undefined}
-                    role={puedeDesbordar(bloque.lineas) ? 'region' : undefined}
-                    aria-label={
-                      puedeDesbordar(bloque.lineas) ? `${nombre}, ${bloque.mensaje ?? 'texto'}` : undefined
-                    }
-                  >
-                    <pre class="salida-texto" set:html={pintar(bloque.lineas)} />
-                  </div>
-                </details>
-              ),
-            )}
-          </div>
-        ) : (
-          <div
-            class="salida-marco"
-            tabindex={puedeDesbordar(lineas) ? 0 : undefined}
-            role={puedeDesbordar(lineas) ? 'region' : undefined}
-            aria-label={puedeDesbordar(lineas) ? nombre : undefined}
-          >
-            <pre class="salida-texto" set:html={pintar(vista)} />
-            {resto.length > 0 && (
-              <details class="salida-resto">
-                <summary>Ver las {resto.length} líneas que faltan</summary>
-                <pre class="salida-texto" set:html={pintar(resto)} />
               </details>
-            )}
+            ),
+          )
+        ) : (
+          <div class="salida-marco" tabindex="0" role="group" aria-label={nombre}>
+            <pre class="salida-texto" set:html={pintar(vista)} />
           </div>
         )}
-      </div>
+        {resto.length > 0 && (
+          <details class="salida-resto">
+            <summary>Ver las {resto.length} líneas que faltan</summary>
+            <div class="salida-marco" tabindex="0" role="group" aria-label={`${nombre}, el resto`}>
+              <pre class="salida-texto" set:html={pintar(resto)} />
+            </div>
+          </details>
+        )}
+      </section>
     );
   })}
   {[...salida.lugares.entries()].map(([clave, lugar]) => {
@@ -182,21 +168,23 @@ const datos = [
             Cerrar
           </button>
         </div>
-        <div class="codigo-marco">
+        <div class="codigo-marco" tabindex="0" role="group" aria-label={`Código de ${lugar.archivo}`}>
           <pre class="codigo-texto"><code set:html={html} /></pre>
         </div>
         {enlace !== undefined && (
           <a class="lugar-ir" href={`#${enlace}`}>
-            Ir a la línea {lugar.linea} en el código de arriba
+            Ir a la línea {lugar.linea} en el código
           </a>
         )}
       </div>
     );
   })}
-  <footer class="evidencia-pie">Comprobado el {salida.fecha}.</footer>
+  <footer class="evidencia-pie">
+    <p>Comprobado el {salida.fecha}.</p>
+  </footer>
   <template id={`${base}-texto`}>{salida.texto}</template>
 </figure>
 
 <script>
-  import '../copiar.ts';
+  import '../mejoras.ts';
 </script>

@@ -4,7 +4,8 @@
  * dentro de su marco, las llamadas del autor y cómo se comprobó.
  */
 import '../evidencia.css';
-import { escapar, lineaHtml, marcadoHtml, ordenHtml } from './html.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
+import { lineaHtml, ordenHtml } from './html.ts';
 import type { CodigoPreparado } from './preparar.ts';
 
 interface Props {
@@ -40,13 +41,10 @@ const html = codigo.lineas
   )
   .join('');
 const nombre = `Código de ${codigo.archivo}${donde === null ? '' : `, ${donde}`}`;
-const comprobaciones = codigo.pasos.map(({ titulo, orden, herramientas, espera }) => {
-  const detalle = [
-    herramientas.length > 0 ? ` (${herramientas.join(', ')})` : '',
-    espera === 'funciona' ? '' : `; ${espera}`,
-  ].join('');
-  return `${marcadoHtml(titulo)}: <code>${ordenHtml(orden)}</code>${escapar(detalle)}.`;
-});
+const datosDe = ({ herramientas, espera }: (typeof codigo.pasos)[number]): string | null => {
+  const partes = [...herramientas, ...(espera === 'funciona' ? [] : [espera])];
+  return partes.length === 0 ? null : `(${partes.join('; ')})`;
+};
 ---
 
 <figure
@@ -57,6 +55,7 @@ const comprobaciones = codigo.pasos.map(({ titulo, orden, herramientas, espera }
   data-archivo={codigo.archivo}
   data-compara={codigo.compara ?? undefined}
   data-digitos={codigo.digitos}
+  data-llamadas={conLlamadas ? '' : undefined}
 >
   <figcaption class="codigo-cabecera">
     <span class="codigo-archivo">{codigo.archivo}</span>
@@ -74,11 +73,17 @@ const comprobaciones = codigo.pasos.map(({ titulo, orden, herramientas, espera }
   <div class="codigo-marco" tabindex="0" role="group" aria-label={nombre}>
     <pre class="codigo-texto"><code set:html={html} /></pre>
   </div>
-  {leyenda != null && <div class="codigo-llamadas" set:html={leyenda} />}
+  {typeof leyenda === 'string' && <div class="codigo-llamadas" set:html={leyenda} />}
   <footer class="evidencia-pie">
     <ul>
-      {comprobaciones.map((texto) => (
-        <li set:html={texto} />
+      {codigo.pasos.map((paso) => (
+        <li>
+          <span class="paso-titulo">
+            <Marcado texto={paso.titulo} />
+          </span>
+          <code set:html={ordenHtml(paso.orden)} />
+          {datosDe(paso) !== null && <span class="paso-datos">{datosDe(paso)}</span>}
+        </li>
       ))}
     </ul>
     <p>Comprobado el {codigo.fecha}.</p>
@@ -87,5 +92,5 @@ const comprobaciones = codigo.pasos.map(({ titulo, orden, herramientas, espera }
 </figure>
 
 <script>
-  import '../copiar.ts';
+  import '../mejoras.ts';
 </script>

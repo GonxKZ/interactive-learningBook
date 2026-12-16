@@ -1,10 +1,11 @@
 /*
  * Visores de evidencia: código y salidas.
  *
- * Todo color, tamaño y duración sale de los tokens. El código va a dos tintas: lo que estructura el
- * programa (palabras clave y constantes) en el acento del volumen; cadenas y comentarios en la tinta
- * secundaria, los comentarios en cursiva; el resto en la tinta. Los contrastes están medidos en los ocho
- * volúmenes y los dos temas (guía de componentes de evidencia).
+ * Todo color, tamaño y duración sale de los tokens. Los colores del código son los mismos que los de los
+ * bloques de código del texto: los define la hoja de la página con los nombres que usa Shiki
+ * (`--astro-code-token-keyword`…), y aquí solo se leen. Lo que este archivo añade (resaltados, cambios,
+ * marcas) está medido sobre el fondo del código en los ocho volúmenes y los dos temas (guía de
+ * componentes de evidencia).
  */
 @layer componentes {
   /* — Lo común a código y salidas —————————————————————————————————— */
@@ -54,7 +55,8 @@
   }
 
   .codigo {
-    --fondo: var(--papel-hundido);
+    /* El margen de los números tapa el código al desplazarse: necesita un fondo aunque falte el del tema. */
+    --fondo: var(--astro-code-background, var(--papel-hundido));
     background: var(--fondo);
   }
 
@@ -184,7 +186,7 @@
     font-feature-settings: 'calt' 0;
     tab-size: 4;
     white-space: pre;
-    color: var(--tinta);
+    color: var(--astro-code-foreground);
   }
 
   /* Todas las líneas miden lo que la más larga: así el resaltado llega de borde a borde. */
@@ -198,6 +200,10 @@
    * Cada línea pinta encima del fondo una capa traslúcida (transparente si no se señala), y no un color
    * opaco: así se siguen viendo las sombras que avisan de que el código sigue a la derecha. El margen,
    * que tapa el código al desplazarse, pinta lo mismo pero opaco.
+   *
+   * La capa de una línea señalada mezcla el acento tenue con el papel elevado: en el tema claro aclara el
+   * fondo y en el oscuro lo aclara menos que el acento tenue, así que ninguna tinta pierde contraste, sea
+   * cual sea la que el tema dé a cada clase de trozo.
    */
   .linea {
     --capa: transparent;
@@ -234,9 +240,14 @@
     padding-inline-end: var(--margen-codigo);
   }
 
-  mark.linea {
-    --capa: color-mix(in srgb, var(--acento) 8%, transparent);
-    --color-del-numero: var(--tinta-secundaria);
+  mark.linea,
+  .linea[data-cambio='anadida'] {
+    --capa: color-mix(
+      in srgb,
+      color-mix(in oklch, var(--acento-tenue) 35%, var(--papel-elevado)) 85%,
+      transparent
+    );
+    --color-del-numero: var(--acento);
     --barra: var(--acento);
   }
 
@@ -272,12 +283,6 @@
     content: '  ' attr(data-n) / '';
   }
 
-  .linea[data-cambio='anadida'] {
-    --capa: color-mix(in srgb, var(--acento) 8%, transparent);
-    --color-del-numero: var(--acento);
-    --barra: var(--acento);
-  }
-
   .codigo[data-compara] .linea[data-cambio='anadida']::before {
     content: '+ ' attr(data-n);
     content: '+ ' attr(data-n) / '';
@@ -299,49 +304,64 @@
     color: var(--tinta-secundaria);
   }
 
+  /* Lo que cambia dentro de una línea se subraya; lo quitado, se tacha. Sin fondo: vale para cualquier tinta. */
   .codigo-palabra {
-    border-radius: var(--radio);
-    background: var(--acento-suave);
+    background: none;
     color: inherit;
+    text-decoration: underline var(--trazo-firme) var(--acento);
+    text-decoration-skip-ink: none;
+    text-underline-offset: 0.25em;
   }
 
-  /* Sobre el acento suave la tinta tenue no alcanza el contraste: los comentarios marcados suben. */
-  .codigo-palabra .tk-comentario {
-    color: var(--tinta-secundaria);
+  .linea[data-cambio='quitada'] .codigo-palabra {
+    text-decoration: line-through var(--trazo-firme) var(--tinta-secundaria);
   }
 
-  .linea[data-cambio='quitada'] .codigo-palabra,
-  .linea[data-cambio='quitada'] .codigo-palabra * {
-    background: var(--linea);
-    color: var(--tinta);
-    text-decoration: line-through;
-  }
-
-  /* Destino de un enlace desde una salida: la línea se señala más, sin que nada se mueva. */
+  /* Destino de un enlace desde una salida: la línea se recuadra, sin que nada se mueva. */
   .linea:target {
-    --capa: color-mix(in srgb, var(--acento) 14%, transparent);
-    --color-del-numero: var(--tinta-secundaria);
+    --color-del-numero: var(--acento);
     --barra: var(--acento);
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: calc(-1 * var(--trazo-firme));
   }
 
-  /* — Colores de cada clase de trozo ———————————————————————————————— */
+  /* — Colores de cada clase de trozo, los de Shiki —————————————————————— */
 
-  .tk-clave,
-  .tk-constante,
-  .tk-enlace,
-  .tk-insertado,
-  .tk-cambiado {
-    color: var(--acento);
+  .tk-clave {
+    color: var(--astro-code-token-keyword);
   }
-
-  .tk-cadena,
-  .tk-borrado {
-    color: var(--tinta-secundaria);
+  .tk-constante {
+    color: var(--astro-code-token-constant);
   }
-
+  .tk-cadena {
+    color: var(--astro-code-token-string);
+  }
+  .tk-expresion {
+    color: var(--astro-code-token-string-expression);
+  }
   .tk-comentario {
-    color: var(--tinta-secundaria);
-    font-style: italic;
+    color: var(--astro-code-token-comment);
+  }
+  .tk-funcion {
+    color: var(--astro-code-token-function);
+  }
+  .tk-parametro {
+    color: var(--astro-code-token-parameter);
+  }
+  .tk-puntuacion {
+    color: var(--astro-code-token-punctuation);
+  }
+  .tk-enlace {
+    color: var(--astro-code-token-link);
+  }
+  .tk-insertado {
+    color: var(--astro-code-token-inserted);
+  }
+  .tk-borrado {
+    color: var(--astro-code-token-deleted);
+  }
+  .tk-cambiado {
+    color: var(--astro-code-token-changed);
   }
 
   /* — El marco que se desplaza —————————————————————————————————————— */
@@ -369,9 +389,14 @@
       var(--fondo);
   }
 
+  .codigo[data-llamadas] .codigo-marco {
+    --inicio: calc(var(--ancho-del-margen) + var(--ancho-de-llamada));
+  }
+
   .codigo-marco {
     /* El ch del margen es el de la letra del código. */
     --inicio: var(--ancho-del-margen);
+    line-height: var(--interlinea-interfaz);
     font-family: var(--letra-codigo);
     font-size: var(--cuerpo-nota);
   }
@@ -416,19 +441,27 @@
     color: var(--tinta-secundaria);
   }
 
-  .evidencia-pie ul {
+  .evidencia-pie ul,
+  .evidencia-pie p {
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   .evidencia-pie li + li,
-  .evidencia-pie p {
+  .evidencia-pie ul + p {
     margin-block-start: var(--e1);
   }
 
-  .evidencia-pie p {
-    margin-block-end: 0;
+  .paso-titulo::after {
+    content: ':';
+  }
+
+  /* «gcc 15.2.0» no se parte entre el nombre y la versión, salvo que no quepa en la línea. */
+  .paso-datos,
+  .salida-datos > span {
+    display: inline-block;
+    max-inline-size: 100%;
   }
 
   /* Una orden se parte entre argumentos, nunca dentro de uno, salvo que no quepa entero. */
@@ -436,6 +469,7 @@
     display: inline-block;
     max-inline-size: 100%;
     overflow-wrap: anywhere;
+    text-indent: 0;
   }
 
   .evidencia-pie code,
@@ -444,7 +478,6 @@
     font-size: var(--cuerpo-nota);
     color: var(--tinta);
     white-space: pre-wrap;
-    overflow-wrap: anywhere;
   }
 
   /* — Salidas ———————————————————————————————————————————————————— */
@@ -459,7 +492,6 @@
 
   .salida-orden {
     flex-basis: 100%;
-    order: 3;
   }
 
   .salida-orden::before {
@@ -469,7 +501,6 @@
   }
 
   .salida-datos {
-    order: 4;
     flex-basis: 100%;
     font-size: var(--cuerpo-nota);
   }
@@ -477,11 +508,11 @@
   .salida-nada {
     margin: 0;
     padding: var(--e3) var(--margen-codigo);
+    border-block-start: var(--trazo) solid var(--linea);
     color: var(--tinta-secundaria);
-    font-style: italic;
   }
 
-  .salida-flujo + .salida-flujo {
+  .salida-flujo {
     border-block-start: var(--trazo) solid var(--linea);
   }
 
@@ -492,6 +523,15 @@
     color: var(--tinta-secundaria);
   }
 
+  .salida-flujo-nombre + .salida-marco {
+    border-block-start: 0;
+  }
+
+  .salida-flujo > .salida-marco:first-child,
+  .salida-flujo > .salida-bloque:first-child > .salida-marco {
+    border-block-start: 0;
+  }
+
   .salida-texto {
     margin: 0;
     padding: var(--e2) var(--margen-codigo);
@@ -500,38 +540,49 @@
     line-height: var(--interlinea-interfaz);
     font-variant-ligatures: none;
     font-feature-settings: 'calt' 0;
-    tab-size: 4;
+    /* Como en un terminal. */
+    tab-size: 8;
     color: var(--tinta);
   }
 
   /*
-   * Lo que es prosa (titulares, notas, contexto) se parte al ancho de la columna, con sangría francesa.
-   * El código citado y las marcas de debajo no se parten nunca: perderían la columna a la que señalan.
+   * Lo que es prosa (titulares, notas, contexto) se parte al ancho de la columna, y lo que pasa a la
+   * línea de abajo queda dos columnas más adentro que el texto de la primera, sea cual sea su sangría.
+   * El código citado, sus marcas y lo que va en columnas no se parten nunca: perderían la columna a la
+   * que señalan. Las rayas de adorno se cortan.
    */
   .sl {
+    --sangria: 0;
     display: block;
     min-block-size: 1lh;
-    padding-inline-start: 2ch;
-    text-indent: -2ch;
+    padding-inline-start: calc((var(--sangria) + 2) * 1ch);
+    text-indent: calc((var(--sangria) + 2) * -1ch);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 
   .sl[data-clase='extracto'],
-  .sl[data-clase='marca'] {
+  .sl[data-clase='marca'],
+  .sl[data-columnas] {
     inline-size: max-content;
+    padding-inline-start: 0;
+    text-indent: 0;
     white-space: pre;
     overflow-wrap: normal;
+  }
+
+  .sl[data-raya] {
+    padding-inline-start: 0;
+    text-indent: 0;
+    white-space: pre;
+    overflow: hidden;
   }
 
   .sl[data-clase='marca'] {
     color: var(--acento);
   }
 
-  .sl[data-ajena] {
-    color: var(--tinta-secundaria);
-  }
-
+  .sl[data-ajena],
   .sl[data-clase='resumen'] {
     color: var(--tinta-secundaria);
   }
@@ -558,40 +609,56 @@
     text-decoration-thickness: var(--trazo-firme);
   }
 
-  .salida-bloques {
-    padding-block: var(--e1);
-  }
+  /* — Errores largos, plegados por partes ——————————————————————————— */
 
-  .salida-bloque {
+  .salida-bloque + .salida-bloque,
+  .salida-bloque + .salida-marco,
+  .salida-marco + .salida-bloque {
     border-block-start: var(--trazo) solid var(--linea);
   }
 
-  .salida-bloque:first-child {
-    border-block-start: 0;
-  }
-
-  .salida-bloque > summary {
+  .salida-bloque > summary,
+  .salida-resto > summary {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: 1em minmax(0, 1fr);
     gap: 0 var(--e2);
     padding: var(--e2) var(--margen-codigo);
     cursor: pointer;
     list-style: none;
   }
 
-  .salida-bloque > summary::-webkit-details-marker {
+  .salida-bloque > summary::-webkit-details-marker,
+  .salida-resto > summary::-webkit-details-marker {
     display: none;
   }
 
-  .salida-bloque > summary::before {
+  .salida-bloque > summary::before,
+  .salida-resto > summary::before {
     content: '▸';
+    content: '▸' / '';
     grid-row: span 2;
     color: var(--tinta-secundaria);
     transition: rotate var(--cambio);
   }
 
-  .salida-bloque[open] > summary::before {
+  .salida-bloque[open] > summary::before,
+  .salida-resto[open] > summary::before {
     rotate: 90deg;
+  }
+
+  .salida-resto {
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .salida-resto > summary {
+    color: var(--acento);
+  }
+
+  .resumen-cabeza {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--e2);
   }
 
   .resumen-gravedad {
@@ -602,6 +669,11 @@
   .resumen-lugar {
     font-family: var(--letra-codigo);
     font-size: var(--cuerpo-nota);
+    color: var(--tinta-secundaria);
+    overflow-wrap: anywhere;
+  }
+
+  .resumen-lineas {
     color: var(--tinta-secundaria);
   }
 
@@ -625,12 +697,14 @@
   /* — Las líneas de alrededor de un lugar, encima de todo ————————————— */
 
   .lugar-emergente {
+    --margen-codigo: var(--e3);
+    --fondo: var(--astro-code-background, var(--papel-hundido));
     inline-size: min(64ch, calc(100vw - 2 * var(--e4)));
     max-block-size: calc(100dvh - 2 * var(--e4));
     padding: 0;
     border: var(--trazo) solid var(--linea-firme);
     border-radius: var(--radio-panel);
-    background: var(--papel-hundido);
+    background: var(--fondo);
     color: var(--tinta);
     box-shadow: var(--sombra-panel);
     font-family: var(--letra-interfaz);
@@ -643,17 +717,12 @@
     background: color-mix(in oklch, var(--tinta) 12%, transparent);
   }
 
-  .lugar-emergente .codigo-marco {
-    --fondo: var(--papel-hundido);
-  }
-
   .lugar-cabecera {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--e1) var(--e3);
     padding: var(--e2) var(--e3);
-    border-block-end: var(--trazo) solid var(--linea);
   }
 
   .lugar-cerrar {
@@ -667,6 +736,10 @@
     cursor: pointer;
   }
 
+  .lugar-cerrar:hover {
+    background: var(--acento-tenue);
+  }
+
   .lugar-ir {
     display: block;
     padding: var(--e2) var(--e3);
@@ -674,11 +747,10 @@
     color: var(--acento);
   }
 
-  /* — Al imprimir no hay desplazamiento: las líneas largas se parten. ———— */
+  /* — Al imprimir no hay desplazamiento: lo largo se parte, y lo plegado se abre. ———— */
   @media print {
     .codigo,
     .salida {
-      break-inside: avoid-page;
       border-color: var(--linea-firme);
     }
 
@@ -700,9 +772,21 @@
     }
 
     .sl[data-clase='extracto'],
-    .sl[data-clase='marca'] {
+    .sl[data-clase='marca'],
+    .sl[data-columnas] {
       inline-size: auto;
       white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .salida-bloque::details-content,
+    .salida-resto::details-content {
+      content-visibility: visible;
+      display: block;
+    }
+
+    .salida-bloque > summary .resumen-mensaje {
+      display: none;
     }
 
     .boton-copiar,

@@ -51,7 +51,7 @@ describe('leyes del marcado', () => {
         .filter(({ desde, hasta }) => hasta > desde);
       const resultado = marcar(original, tramos);
       const porCaracter = (lista: readonly TrozoColoreado[]) =>
-        lista.flatMap((t) => [...t.texto].map(() => t.clase));
+        lista.flatMap((t) => Array.from({ length: t.texto.length }, () => t.clase));
       expect(resultado.map((t) => t.texto).join('')).toBe(original.map((t) => t.texto).join(''));
       expect(porCaracter(resultado)).toEqual(porCaracter(original));
       let posicion = 0;

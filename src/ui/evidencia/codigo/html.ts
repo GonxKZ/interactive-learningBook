@@ -6,7 +6,6 @@
  * código ni lo lee un lector de pantalla línea a línea. Cada línea acaba en un salto, dentro de su texto,
  * para que el código se lea bien incluso sin estilos.
  */
-import { analizarMarcado } from '#dominio/texto/marcado.ts';
 import type { TrozoColoreado } from './colorear.ts';
 import type { TrozoMarcado } from './marcar.ts';
 
@@ -57,7 +56,7 @@ export function lineaHtml(linea: LineaParaPintar, { conLlamadas = false }: ComoP
   const atributos = [
     'class="linea"',
     `data-n="${linea.numero}"`,
-    ...(linea.id == null ? [] : [`id="${escapar(linea.id)}"`]),
+    ...(typeof linea.id === 'string' ? [`id="${escapar(linea.id)}"`] : []),
     ...(cambio === null ? [] : [`data-cambio="${cambio}"`]),
   ].join(' ');
   const paraElLector = `${cambio === null ? '' : AVISO_DE_CAMBIO[cambio]}${llamada === null ? '' : `Llamada ${llamada}. `}`;
@@ -68,25 +67,6 @@ export function lineaHtml(linea: LineaParaPintar, { conLlamadas = false }: ComoP
     `<span class="linea-codigo">${trozosHtml(linea.trozos)}\n</span>`,
     `</${etiqueta}>`,
   ].join('');
-}
-
-const ETIQUETAS = { codigo: 'code', enfasis: 'em', fuerza: 'strong' } as const;
-
-/**
- * Un texto de los datos (el título de un paso, por ejemplo) con el marcado mínimo del libro. Los
- * términos se escriben con su texto: aquí no hay glosario al que enlazar.
- */
-export function marcadoHtml(fuente: string): string {
-  const { fragmentos, errores } = analizarMarcado(fuente);
-  if (errores.length > 0) throw new Error(`El marcado de «${fuente}» está mal: ${errores.join('; ')}`);
-  return fragmentos
-    .map((fragmento) => {
-      if (fragmento.clase === 'termino') return escapar(fragmento.texto ?? fragmento.id);
-      if (fragmento.clase === 'texto') return escapar(fragmento.texto);
-      const etiqueta = ETIQUETAS[fragmento.clase];
-      return `<${etiqueta}>${escapar(fragmento.texto)}</${etiqueta}>`;
-    })
-    .join('');
 }
 
 /**

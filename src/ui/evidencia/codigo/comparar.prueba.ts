@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { comparar, compararVersiones, trocear } from './comparar.ts';
 
-const letras = (texto: string): readonly string[] => [...texto];
+const letras = (texto: string): readonly string[] => Array.from(texto);
 
 /** Escribe el resultado como una cadena: «=a» igual, «-b» quitada, «+c» añadida. */
 const resumir = (antes: string, despues: string): string =>
@@ -60,7 +60,8 @@ describe('dos versiones de un trozo', () => {
     expect(renglones[2]).toEqual({
       tipo: 'anadida',
       linea: linea(5, '    static int contador = 0;'),
-      cambios: [{ desde: 4, hasta: 11 }],
+      // El espacio que acompaña a la palabra nueva no se subraya.
+      cambios: [{ desde: 4, hasta: 10 }],
     });
     expect(renglones[1]).toEqual({ tipo: 'quitada', linea: linea(5, '    int contador = 0;'), cambios: [] });
   });

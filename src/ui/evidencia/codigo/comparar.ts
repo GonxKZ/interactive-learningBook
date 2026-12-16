@@ -99,7 +99,16 @@ function tramosCambiados(trozos: readonly string[], cambiados: ReadonlySet<numbe
     if (ultimo?.hasta === desde) tramos[tramos.length - 1] = { desde: ultimo.desde, hasta: posicion };
     else tramos.push({ desde, hasta: posicion });
   });
-  return tramos;
+  // El blanco de los bordes no se señala: un subrayado bajo un espacio parece un guion bajo.
+  const texto = trozos.join('');
+  const blanco = (indice: number): boolean => /\s/u.test(texto.charAt(indice));
+  return tramos.flatMap(({ desde, hasta }) => {
+    let inicio = desde;
+    let fin = hasta;
+    while (inicio < fin && blanco(inicio)) inicio += 1;
+    while (fin > inicio && blanco(fin - 1)) fin -= 1;
+    return fin > inicio ? [{ desde: inicio, hasta: fin }] : [];
+  });
 }
 
 /** Las palabras que cambian entre dos líneas emparejadas, o nada si apenas se parecen. */

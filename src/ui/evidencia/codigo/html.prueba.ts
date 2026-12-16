@@ -1,6 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
-import { escapar, lineaHtml, marcadoHtml, ordenHtml, trozosHtml } from './html.ts';
+import { escapar, lineaHtml, ordenHtml, trozosHtml } from './html.ts';
 
 describe('el HTML de las líneas de código', () => {
   it('escapa lo que el navegador leería como marcado', () => {
@@ -82,25 +82,6 @@ describe('leyes del HTML de código', () => {
     expect(texto).toBe(trozos.map((trozo) => trozo.texto).join(''));
     // Ningún texto puede abrir una etiqueta.
     expect(html.replace(/<\/?(?:span|mark)(?: [^>]*)?>/gu, '')).not.toMatch(/[<>]/u);
-  });
-});
-
-describe('los títulos que vienen de los datos', () => {
-  it('admiten el marcado mínimo del libro', () => {
-    expect(marcadoHtml('Con `static` dentro de la *función*')).toBe(
-      'Con <code>static</code> dentro de la <em>función</em>',
-    );
-    expect(marcadoHtml('Compilar con **GCC** & <Clang>')).toBe(
-      'Compilar con <strong>GCC</strong> &amp; &lt;Clang&gt;',
-    );
-  });
-
-  it('un término se escribe con su texto o, si no lo tiene, con su nombre', () => {
-    expect(marcadoHtml('La [[pila|pila de llamadas]] y la [[pila]]')).toBe('La pila de llamadas y la pila');
-  });
-
-  it('una marca mal escrita detiene la construcción', () => {
-    expect(() => marcadoHtml('Un `acento sin cerrar')).toThrow(/marcado/u);
   });
 });
 

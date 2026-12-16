@@ -41,7 +41,8 @@ describe('el coloreado al construir', () => {
     expect(claseDe(lineas[0], 'int')).toBe('clave');
     expect(claseDe(lineas[0], '42')).toBe('constante');
     expect(lineas[0]?.find((trozo) => trozo.texto.includes('la respuesta'))?.clase).toBe('comentario');
-    expect(lineas[1]?.find((trozo) => trozo.texto.includes('hola'))?.clase).toBe('cadena');
+    // Cada clase es una variable del tema de Shiki: las cadenas entre comillas tienen la suya.
+    expect(lineas[1]?.find((trozo) => trozo.texto.includes('hola'))?.clase).toBe('expresion');
   });
 
   it('entiende las palabras propias de CUDA también dentro de una función', async () => {
@@ -56,23 +57,19 @@ describe('el coloreado al construir', () => {
     expect(claseDe(lineas[4], '<<<')).toBe('clave');
   });
 
-  it('a dos tintas: los operadores y los objetos van en tinta; las palabras reservadas, no', async () => {
+  it('cada trozo lleva la clase que le da el tema de Shiki, igual que en los bloques de código del texto', async () => {
     const lineas = await colorear(
-      'nuevo->valor = valor;\nif (nuevo == NULL) return sizeof(*nuevo);\nstd::cout << registro.size();\n',
+      'nuevo->valor = valor;\nif (nuevo == NULL) return sizeof(*nuevo);\n',
       'cpp',
     );
     const de = (linea: LineaColoreada | undefined, buscado: string) =>
-      (linea ?? []).find(
-        (trozo) => trozo.texto.trim() === buscado || trozo.texto.split(/\s+/u).includes(buscado),
-      )?.clase;
-    expect(de(lineas[0], 'nuevo')).toBeNull();
-    expect(de(lineas[0], '=')).toBeNull();
-    expect(de(lineas[1], '==')).toBeNull();
+      (linea ?? []).find((trozo) => trozo.texto.trim().split(/\s+/u).includes(buscado))?.clase;
+    // El tema pinta los operadores como palabras clave y el objeto delante de -> como una constante.
+    expect(de(lineas[0], 'nuevo')).toBe('constante');
+    expect(de(lineas[0], '=')).toBe('clave');
+    expect(de(lineas[1], '==')).toBe('clave');
     expect(de(lineas[1], 'NULL')).toBe('constante');
     expect(de(lineas[1], 'sizeof')).toBe('clave');
-    expect(de(lineas[1], 'if')).toBe('clave');
-    expect(de(lineas[2], '<<')).toBeNull();
-    expect(de(lineas[2], 'registro')).toBeNull();
     expect(texto(lineas[1])).toBe('if (nuevo == NULL) return sizeof(*nuevo);');
   });
 

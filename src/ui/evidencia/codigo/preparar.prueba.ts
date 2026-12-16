@@ -21,7 +21,7 @@ describe('un fragmento de código listo para pintar', () => {
       '}',
       'printf("\\n");',
     ]);
-    expect(codigo.texto).toBe(codigo.lineas.map(textoDe).join('\n') + '\n');
+    expect(codigo.texto).toBe(`${codigo.lineas.map(textoDe).join('\n')}\n`);
     expect(codigo).toMatchObject({
       titulo: 'Una lista enlazada que crece por delante',
       archivo: 'lista.c',
@@ -76,7 +76,7 @@ describe('un fragmento de código listo para pintar', () => {
     ]);
     const anadida = codigo.lineas[2];
     const marcado = anadida?.trozos.filter(({ marcado }) => marcado);
-    expect(marcado?.map(({ texto }) => texto).join('')).toBe('static ');
+    expect(marcado?.map(({ texto }) => texto).join('')).toBe('static');
     expect(marcado?.[0]?.clase).toBe('clave');
     expect(textoDe(anadida)).toBe('    static int contador = 0;');
     expect(codigo.compara).toBe('olvida.c');

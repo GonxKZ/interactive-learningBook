@@ -3,8 +3,9 @@
  *
  * Shiki reconoce cada trozo con las gramáticas de VS Code y, con el tema `css-variables`, dice qué es cada
  * uno (palabra clave, cadena, comentario…) sin decidir su color. Aquí esa clase se traduce a un nombre
- * nuestro, y la hoja de estilos le da el color de los tokens del libro: el mismo HTML sirve para el tema
- * claro y el oscuro, y para la tinta de cada volumen.
+ * nuestro, uno por cada variable del tema, y la hoja de estilos le da el color de esa variable, el mismo
+ * que tienen los bloques de código del texto: el mismo HTML sirve para el tema claro y el oscuro, y para
+ * la tinta de cada volumen.
  */
 import { createShikiHighlighter } from '@astrojs/markdown-remark/shiki';
 import type { ShikiHighlighter } from '@astrojs/markdown-remark/shiki';
@@ -14,6 +15,7 @@ export type ClaseDeTrozo =
   | 'clave'
   | 'funcion'
   | 'cadena'
+  | 'expresion'
   | 'comentario'
   | 'constante'
   | 'parametro'
@@ -31,24 +33,22 @@ export interface TrozoColoreado {
 
 export type LineaColoreada = readonly TrozoColoreado[];
 
-const LENGUAJES = [
-  'c',
-  'cpp',
-  'cuda',
-  'rust',
-  'java',
-  'python',
-  'typescript',
-  'javascript',
-  'asm',
-  'riscv',
-  'llvm',
-  'shellscript',
-  'json',
-  'make',
-  'texto',
-] as const;
-export type Lenguaje = (typeof LENGUAJES)[number];
+export type Lenguaje =
+  | 'c'
+  | 'cpp'
+  | 'cuda'
+  | 'rust'
+  | 'java'
+  | 'python'
+  | 'typescript'
+  | 'javascript'
+  | 'asm'
+  | 'riscv'
+  | 'llvm'
+  | 'shellscript'
+  | 'json'
+  | 'make'
+  | 'texto';
 
 const POR_EXTENSION: Readonly<Record<string, Lenguaje>> = {
   c: 'c',
@@ -87,10 +87,9 @@ export function lenguajeDe(archivo: string): Lenguaje {
 const CLASE_DE_TOKEN: Readonly<Record<string, ClaseDeTrozo>> = {
   keyword: 'clave',
   function: 'funcion',
-  // El tema separa las cadenas de los lenguajes de marcas de las cadenas entre comillas del código.
-  // Aquí las dos son cadenas.
   string: 'cadena',
-  'string-expression': 'cadena',
+  // Las cadenas entre comillas, las expresiones regulares y las etiquetas: el tema les da su variable.
+  'string-expression': 'expresion',
   comment: 'comentario',
   constant: 'constante',
   parameter: 'parametro',
@@ -110,39 +109,9 @@ function claseDelTema(color: string | undefined): ClaseDeTrozo | null {
   return token === undefined ? null : (CLASE_DE_TOKEN[token] ?? null);
 }
 
-/**
- * El tema junta en una clase cosas que a dos tintas conviene separar. Los operadores escritos con
- * signos (`=`, `==`, `*`, `&`) van con las palabras clave, y los objetos delante de `->` o de `.`, con
- * las constantes: aquí los dos vuelven a la tinta. Las palabras reservadas que hacen de operador
- * (`sizeof`, `new`, `in`) siguen siendo palabras clave.
- */
-function corregir(
-  clase: ClaseDeTrozo | null,
-  ambitos: readonly string[],
-  texto: string,
-): ClaseDeTrozo | null {
-  const interior = ambitos.at(-1) ?? '';
-  if (clase === 'clave' && interior.startsWith('keyword.operator.') && !/\p{L}/u.test(texto)) return null;
-  if (clase === 'constante' && /^(?:variable\.other\.|meta\.property-)/u.test(interior)) return null;
-  return clase;
-}
-
 function trozosDe(fichas: Fichas): readonly LineaColoreada[] {
   return fichas.map((linea) =>
-    juntar(
-      linea.flatMap((ficha) => {
-        const clase = claseDelTema(ficha.color);
-        const partes = ficha.explanation ?? [{ content: ficha.content, scopes: [] }];
-        return partes.map((parte) => ({
-          texto: parte.content,
-          clase: corregir(
-            clase,
-            parte.scopes.map(({ scopeName }) => scopeName),
-            parte.content,
-          ),
-        }));
-      }),
-    ),
+    juntar(linea.map((ficha) => ({ texto: ficha.content, clase: claseDelTema(ficha.color) }))),
   );
 }
 
@@ -188,24 +157,20 @@ function preparar(): Promise<ShikiHighlighter> {
 /** Devuelve el archivo línea a línea, cada línea partida en trozos con su clase. */
 export async function colorear(fuente: string, lenguaje: Lenguaje): Promise<readonly LineaColoreada[]> {
   if (lenguaje === 'texto') return sinColor(fuente);
-  let fichas: Fichas | null = null;
+  const recogidas: Fichas[] = [];
   await (
     await preparar()
   ).codeToHast(fuente.replaceAll('\r\n', '\n'), lenguaje, {
     transformers: [
       {
-        // Astro no deja pedir los ámbitos de cada trozo; se piden aquí, antes de partir el código.
-        preprocess(_codigo, opciones) {
-          opciones.includeExplanation = 'scopeName';
-          opciones.mergeWhitespaces = false;
-        },
         tokens(recibidas) {
-          fichas = recibidas;
+          recogidas.push(recibidas);
         },
       },
     ],
   });
-  if (fichas === null) throw new Error(`Shiki no ha devuelto código para el lenguaje ${lenguaje}`);
+  const [fichas] = recogidas;
+  if (fichas === undefined) throw new Error(`Shiki no ha devuelto código para el lenguaje ${lenguaje}`);
   const lineas = [...trozosDe(fichas)];
   // Shiki quita el último salto de línea; el número de líneas tiene que coincidir con el del archivo.
   const esperadas = lineasDe(fuente).length;

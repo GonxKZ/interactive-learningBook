@@ -27,7 +27,7 @@ La orden termina con código 1 si hay algún error y con 0 si solo hay avisos. U
 
 En un capítulo lee los párrafos, los titulares, los puntos de las listas, las celdas de las tablas y el texto de los componentes que lo tienen (`Nota`, `Comparativa`, `Ejercicio`, `Predice` con sus `Opcion`, `Respuesta`, `Pista` y `Solucion`). También lee los atributos que se ven en la página: `titulo`, `pregunta` y `adelanto`. No lee los bloques de código, las fórmulas, los componentes sin prosa (`F`, `Lamina`, `Diseccion`, `Codigo`, `Salida` y los demás de la lista de componentes), las citas en bloque ni los comentarios.
 
-En un `.ts` recorre el árbol sintáctico y lee los campos que el lector ve en las fichas y en los datos (`titulo`, `nombre`, `queEs`, `porQue`, `explicacion`, `detalle`, `seLee`, `pregunta` y otros cuarenta), con su marcado: lo que va entre acentos graves es código.
+En un `.ts` recorre el árbol sintáctico y lee los campos que el lector ve en las fichas y en los datos (`titulo`, `nombre`, `queEs`, `porQue`, `explicacion`, `detalle`, `seLee`, `pregunta`, lo que una lámina `omite` y otros cuarenta), con su marcado: lo que va entre acentos graves es código.
 
 El código, las fórmulas y las direcciones web no se revisan nunca. Lo que va entre comillas se revisa como tipografía, porque unas comillas rectas siguen siéndolo dentro de una cita, pero no como voz del autor: «cabe destacar» entre comillas es una mención y no una fórmula. Las palabras en cursiva y los términos de la ontología (el `nombre` y las `variantes` de cada término de `contenido/ontologia/`) no cuentan como anglicismos.
 

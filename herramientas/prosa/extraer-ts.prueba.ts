@@ -74,6 +74,24 @@ describe('datos escritos en TypeScript', () => {
     comprobarPosiciones(fuente, leido);
   });
 
+  it('lee lo que una lámina o un laboratorio dice que deja fuera y lo que reproduce', () => {
+    const fuente = [
+      'export const lamina = {',
+      "  titulo: 'La línea de caché',",
+      "  omite: ['No dibuja el TLB.', 'Dibuja una sola vía.'],",
+      "  representa: ['El orden de las fases.'],",
+      '};',
+    ].join('\n');
+    const leido = leer(fuente);
+    expect(resumen(leido)).toEqual([
+      'titulo | La línea de caché',
+      'dato | No dibuja el TLB.',
+      'dato | Dibuja una sola vía.',
+      'dato | El orden de las fases.',
+    ]);
+    comprobarPosiciones(fuente, leido);
+  });
+
   it('se salta las plantillas con huecos y las cadenas que no son de un campo', () => {
     expect(
       resumen(leer("const n = 3;\nconst x = { resumen: `Hay ${n} zonas.` };\nconst y = 'Suelta.';")),

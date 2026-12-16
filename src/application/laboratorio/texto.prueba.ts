@@ -72,16 +72,55 @@ describe('faltas evidentes de un texto', () => {
       expect(faltasDeTexto(correcta, 'frase')).toEqual([]);
     }
     for (const mal of [
+      'Ademas sigue.',
+      'Ahi esta.',
+      'Alli sigue.',
+      'Aqui sigue.',
+      'El arbol crece.',
       'Asi pasa.',
+      'Vuelve atras.',
+      'El codigo corre.',
+      'Los codigos corren.',
       'Pasa despues.',
-      'Segun la norma.',
-      'La version 2.',
+      'Va detras.',
+      'Es dificil.',
+      'Es facil.',
+      'Memoria fisica.',
+      'Bloque fisico.',
+      'No ocurre jamas.',
+      'Una linea entera.',
+      'Dos lineas enteras.',
+      'Puerta logica.',
+      'Bloque logico.',
+      'Un metodo limpio.',
+      'Dos metodos limpios.',
       'El nucleo 0.',
+      'Dos nucleos.',
+      'Quiza vuelva.',
+      'Quizas vuelva.',
+      'Cache rapida.',
+      'Acceso rapido.',
+      'El semaforo espera.',
+      'Dos semaforos.',
+      'Segun la norma.',
+      'Tambien espera.',
+      'A traves del bus.',
+      'Una unica copia.',
+      'Un unico escritor.',
+      'Es util.',
+      'La version 2.',
       'Una accion.',
       'La conexion.',
     ]) {
       expect(faltasDeTexto(mal, 'frase')).toHaveLength(1);
     }
+  });
+
+  it('cubre bordes de forma, repeticiones con dos espacios y preguntas sin cierre', () => {
+    expect(faltasDeTexto('libre', 'valor')).toEqual([]);
+    expect(faltasDeTexto('El hilo espera la  la señal.', 'frase')).toContain('repite «la  la»');
+    expect(faltasDeTexto('¿Cuántas veces entrará', 'pregunta')).toContain('no va entre «¿» y «?»');
+    expect(faltasDeTexto('El hilo espera. ', 'frase')).toEqual(['empieza o acaba con espacios']);
   });
 
   it('señala huecos de plantilla como undefined, NaN, Infinity y [object Object] fuera del código', () => {

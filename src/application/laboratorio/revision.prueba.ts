@@ -577,6 +577,351 @@ describe('revisar una mesa', () => {
     expect(mensajesDe(defectos, 'anatomia')).toContain('«cifra-falsa», que no existe en el catálogo');
     expect(mensajesDe(defectos, 'anatomia')).toContain('«relacion-falsa», que no existe en el catálogo');
   });
+
+  it('valida matices declarados con su verbo, textos de la ficha y bordes de escenarios y fotogramas', () => {
+    const matizValido = {
+      id: 'suma-a',
+      verbo: 'alimenta' as const,
+      directa: 'suma a',
+      inversa: 'recibe de',
+      queSignifica: 'Le suma uno en cada vuelta.',
+    };
+    const conMatiz: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      ficha: { ...mesaDeCuenta.ficha, matices: [matizValido] },
+      escenarios: [{ ...dosHilos, horizonte: 1, fotogramas: [0, 1] }, libre],
+      motor: {
+        ...motorDeCuenta,
+        examinar: (estado, id) => {
+          const pieza = motorDeCuenta.examinar(estado, id);
+          if (pieza === null || id !== 'hilo-1') return pieza;
+          return {
+            ...pieza,
+            relaciones: [
+              ...pieza.relaciones.map((r) => ({ ...r, matiz: 'suma-a' })),
+              {
+                tipo: 'apunta',
+                hacia: 'externa',
+                enLamina: 'lam-cpu',
+                explicacion: 'Enlaza con otra lámina.',
+              },
+            ],
+          };
+        },
+      },
+    };
+    expect(revisarMesa(conMatiz)).toEqual([]);
+
+    const verboDistinto: MesaDeCuenta = {
+      ...conMatiz,
+      ficha: {
+        ...conMatiz.ficha,
+        matices: [
+          { ...matizValido, verbo: 'controla', directa: 'mal.', inversa: 'peor.', queSignifica: 'sin punto' },
+        ],
+      },
+    };
+    const defectosMatiz = revisarMesa(verboDistinto);
+    expect(mensajesDe(defectosMatiz, 'anatomia')).toContain('no declara para «alimenta»');
+    expect(mensajesDe(defectosMatiz, 'ficha')).toContain('La lectura directa del matiz «suma-a»');
+    expect(mensajesDe(defectosMatiz, 'ficha')).toContain('La lectura inversa del matiz «suma-a»');
+    expect(mensajesDe(defectosMatiz, 'ficha')).toContain('Lo que significa el matiz «suma-a»');
+
+    const textosMalos: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      ficha: {
+        ...mesaDeCuenta.ficha,
+        titulo: 'En minúscula.',
+        representa: ['Sin punto'],
+        omite: ['Tampoco acaba'],
+      },
+      motor: {
+        ...motorDeCuenta,
+        invariantes: [
+          {
+            nombre: 'acaba en punto.',
+            seCumple: ({ cuenta, hilos }) => cuenta === hilos.reduce((suma, { hechas }) => suma + hechas, 0),
+          },
+        ],
+      },
+      escenarios: [
+        {
+          ...masHilos,
+          titulo: 'Título mal.',
+          fotogramas: [-1, 1.5, 1.5],
+          comparar: {
+            rotulos: ['En minúscula', 'Bien'],
+            configuracion: { hilos: 3, vueltas: 2 },
+          },
+          prediccion: {
+            pregunta: '¿Sin cierre',
+            opciones: ['Opción mala.', 'Bien', 'Otra'],
+            segun: 'las-dos-historias',
+            correcta: ([dos, tres]) => (dos.estado.cuenta > tres.estado.cuenta ? 0 : 1),
+            explicacion: ([dos, tres]) => `Acaban en ${dos.estado.cuenta} y ${tres.estado.cuenta}.`,
+          },
+        },
+        libre,
+      ],
+    };
+    const defectosTextos = revisarMesa(textosMalos);
+    expect(
+      defectosTextos.some((d) => d.donde === 'ficha' && d.mensaje.includes('El título de la ficha')),
+    ).toBe(true);
+    expect(
+      defectosTextos.some(
+        (d) => d.donde === 'ficha' && d.mensaje.includes('Lo que representa, en el punto 1,'),
+      ),
+    ).toBe(true);
+    expect(
+      defectosTextos.some((d) => d.donde === 'ficha' && d.mensaje.includes('Lo que omite, en el punto 1,')),
+    ).toBe(true);
+    expect(
+      defectosTextos.some((d) => d.donde === 'ficha' && d.mensaje.includes('El nombre del invariante 1')),
+    ).toBe(true);
+    expect(
+      defectosTextos.some(
+        (d) => d.donde === 'escena «mas-hilos»' && d.mensaje.includes('El título de «mas-hilos»'),
+      ),
+    ).toBe(true);
+    expect(mensajesDe(defectosTextos, 'escenario')).toContain('El fotograma -1');
+    expect(mensajesDe(defectosTextos, 'escenario')).toContain('El fotograma 1.5');
+    expect(
+      mensajesDe(
+        revisarMesa({ ...mesaDeCuenta, escenarios: [{ ...dosHilos, fotogramas: [0, 0] }, libre] }),
+        'escenario',
+      ),
+    ).toContain('no van de menor a mayor');
+    expect(mensajesDe(defectosTextos, 'prediccion')).toContain('La pregunta de «mas-hilos»');
+    expect(mensajesDe(defectosTextos, 'prediccion')).toContain('La opción 1 de «mas-hilos»');
+
+    const fuenteConEspacios: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      ficha: { ...mesaDeCuenta.ficha, fuentes: [{ recurso: '  ', lugar: '  ' }] },
+    };
+    const defectosFuente = revisarMesa(fuenteConEspacios);
+    expect(mensajesDe(defectosFuente, 'ficha')).toContain('La fuente 1 no dice qué obra cita');
+    expect(mensajesDe(defectosFuente, 'ficha')).toContain('La fuente 1 no dice en qué lugar de la obra');
+
+    const rotuloPrimeroMal: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [
+        {
+          ...masHilos,
+          comparar: { rotulos: ['en minúscula', 'Tres hilos'], configuracion: { hilos: 3, vueltas: 2 } },
+        },
+        libre,
+      ],
+    };
+    expect(mensajesDe(revisarMesa(rotuloPrimeroMal), 'escenario')).toContain(
+      'El rótulo de la primera historia de «mas-hilos»',
+    );
+  });
+
+  it('comprueba identificadores compuestos de piezas, piezas duplicadas como parte e identidad sin falsos positivos', () => {
+    const compuestaValida: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [dosHilos, libre],
+      motor: {
+        ...motorDeCuenta,
+        examinar: (estado, id) => {
+          if (id === 'hilo-1/reg-01') {
+            return {
+              id,
+              padre: 'hilo-1',
+              nombre: 'Registro 1',
+              valor: String(estado.cuenta),
+              explicacion: 'Guarda la suma temporal.',
+              partes: [],
+              relaciones: [],
+            };
+          }
+          const base = motorDeCuenta.examinar(estado, id);
+          return id === 'hilo-1' && base !== null ? { ...base, partes: ['hilo-1/reg-01'] } : base;
+        },
+      },
+    };
+    expect(revisarMesa(compuestaValida)).toEqual([]);
+
+    for (const malo of ['hilo-1/Bad', 'hilo-1/', 'hilo-1/a--b', 'hilo-1/a!']) {
+      const conMalo: MesaDeCuenta = {
+        ...mesaDeCuenta,
+        escenarios: [dosHilos, libre],
+        motor: {
+          ...motorDeCuenta,
+          examinar: (estado, id) => {
+            if (id === malo) {
+              return {
+                id,
+                padre: 'hilo-1',
+                nombre: 'Raro',
+                valor: '0',
+                explicacion: 'Pieza con identificador inválido.',
+                partes: [],
+                relaciones: [],
+              };
+            }
+            const base = motorDeCuenta.examinar(estado, id);
+            return id === 'hilo-1' && base !== null ? { ...base, partes: [malo] } : base;
+          },
+        },
+      };
+      expect(mensajesDe(revisarMesa(conMalo), 'anatomia')).toContain(`«${malo}» no es un identificador`);
+    }
+
+    const parteDuplicada: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [dosHilos, libre],
+      motor: {
+        ...motorDeCuenta,
+        examinar: (estado, id) => {
+          const base = motorDeCuenta.examinar(estado, id);
+          return id === 'hilos' && base !== null ? { ...base, partes: [...base.partes, 'cuenta'] } : base;
+        },
+      },
+    };
+    expect(mensajesDe(revisarMesa(parteDuplicada), 'anatomia')).toContain('como parte de «hilos»');
+
+    const distintasAlCambiar: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [dosHilos, libre],
+      motor: {
+        ...motorDeCuenta,
+        piezas: (estado) => [...motorDeCuenta.piezas(estado), `paso-${estado.cuenta}`],
+        examinar: (estado, id) => {
+          if (id === `paso-${estado.cuenta}`) {
+            return {
+              id,
+              padre: null,
+              nombre: `Marca ${estado.cuenta}`,
+              valor: String(estado.cuenta),
+              explicacion: 'Marca única de este paso.',
+              partes: [],
+              relaciones: [],
+            };
+          }
+          return motorDeCuenta.examinar(estado, id);
+        },
+      },
+    };
+    expect(revisarMesa(distintasAlCambiar)).toEqual([]);
+  });
+
+  it('prueba acciones conocidas por turnos, alternativas no planas, mutación de acción y motores sin alternativas', () => {
+    const cincoAcciones: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [
+        {
+          ...conVentaja,
+          configuracion: { hilos: 5, vueltas: 2 },
+          preparacion: [{ hilo: 1 }, { hilo: 2 }, { hilo: 3 }, { hilo: 4 }, { hilo: 5 }],
+          horizonte: 6,
+          fotogramas: [0],
+        },
+        libre,
+      ],
+      motor: {
+        ...motorDeCuenta,
+        reducir: (estado, accion) => {
+          if (estado.hilos.length === 3 && accion.hilo === 5) throw new Error('hilo 5 fuera de sitio');
+          return motorDeCuenta.reducir(estado, accion);
+        },
+      },
+    };
+    expect(mensajesDe(revisarMesa(cincoAcciones), 'totalidad')).toContain('hilo 5 fuera de sitio');
+
+    const accionMutada: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [dosHilos, libre],
+      motor: {
+        ...motorDeCuenta,
+        reducir: (estado, accion) => {
+          Reflect.set(accion, 'hilo', 99);
+          return motorDeCuenta.reducir(estado, { hilo: 1 });
+        },
+      },
+    };
+    expect(mensajesDe(revisarMesa(accionMutada), 'inmutabilidad')).toContain('ha cambiado el estado');
+
+    let veces = 0;
+    const fallaSegunda: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [dosHilos, libre],
+      motor: {
+        ...motorDeCuenta,
+        siguiente: (estado) => {
+          veces += 1;
+          if (veces % 2 === 0) throw new Error('falla a la segunda');
+          return motorDeCuenta.siguiente(estado);
+        },
+      },
+    };
+    expect(mensajesDe(revisarMesa(fallaSegunda), 'determinismo')).toContain('siguiente da dos respuestas');
+
+    const { alternativas: _sin, ...motorSinAlt } = motorDeCuenta;
+    const sinAltConFalloTardio: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [dosHilos, libre],
+      motor: {
+        ...motorSinAlt,
+        invariantes: [{ nombre: 'la cuenta no llega a cuatro', seCumple: ({ cuenta }) => cuenta < 4 }],
+      },
+    };
+    expect(mensajesDe(revisarMesa(sinAltConFalloTardio, { estados: 1 }), 'invariante')).toContain(
+      'la cuenta no llega a cuatro',
+    );
+
+    const comparadaMasCorta: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [
+        {
+          ...dosHilos,
+          id: 'corta-segunda',
+          comparar: { rotulos: ['Larga', 'Corta'], configuracion: { hilos: 1, vueltas: 2 } },
+          fotogramas: [0, 4],
+        },
+        libre,
+      ],
+    };
+    expect(revisarMesa(comparadaMasCorta)).toEqual([]);
+    const primeraCorta = revisarMesa({
+      ...comparadaMasCorta,
+      escenarios: [{ ...comparadaMasCorta.escenarios[0], fotogramas: [0, 5] }, libre],
+    });
+    expect(primeraCorta[0]).toMatchObject({
+      regla: 'escenario',
+      donde: 'escena «corta-segunda», historia «Larga»',
+    });
+
+    const alternativaNoPlana = {
+      ...mesaDeCuenta,
+      escenarios: [dosHilos, libre] as const,
+      motor: {
+        ...motorDeCuenta,
+        alternativas: () => [{ hilo: 1, fecha: new Date(0) }],
+      },
+    };
+    expect(mensajesDe(revisarMesa(alternativaNoPlana), 'dato-plano')).toContain(
+      'Alguna de las alternativas no es un dato plano',
+    );
+
+    const compararNoPlano = {
+      ...mesaDeCuenta,
+      escenarios: [
+        {
+          ...dosHilos,
+          comparar: {
+            rotulos: ['A', 'B'] as const,
+            configuracion: { hilos: 2, vueltas: 2, fecha: new Date(0) },
+          },
+        },
+        libre,
+      ] as const,
+    };
+    expect(mensajesDe(revisarMesa(compararNoPlano), 'dato-plano')).toContain(
+      '«comparar.configuracion.fecha» es un Date',
+    );
+  });
 });
 
 describe('revisar un recorrido', () => {
@@ -636,5 +981,67 @@ describe('revisar un recorrido', () => {
     expect(registrar(mesaDeCuenta).usar((mesa) => revisarRecorrido(mesa, 0, [{ tipo: 'piloto' }]))).toEqual(
       [],
     );
+  });
+
+  it('respeta el horizonte, selecciona alternativas y conocidas por índice y se detiene al primer fallo', () => {
+    const fallaPasadoHorizonte: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [{ ...dosHilos, horizonte: 2, fotogramas: [0] }, libre],
+      motor: {
+        ...motorDeCuenta,
+        invariantes: [{ nombre: 'la cuenta no llega a tres', seCumple: ({ cuenta }) => cuenta < 3 }],
+      },
+    };
+    expect(
+      revisarRecorrido(fallaPasadoHorizonte, 0, [{ tipo: 'piloto' }, { tipo: 'piloto' }, { tipo: 'piloto' }]),
+    ).toEqual([]);
+
+    const fallaEnSegundoHilo: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      motor: {
+        ...motorDeCuenta,
+        reducir: (estado, accion) => {
+          if (accion.hilo === 2) throw new Error('falló el segundo');
+          return motorDeCuenta.reducir(estado, accion);
+        },
+      },
+    };
+    expect(
+      mensajesDe(revisarRecorrido(fallaEnSegundoHilo, 0, [{ tipo: 'alternativa', indice: 1 }]), 'totalidad'),
+    ).toContain('falló el segundo');
+
+    const fallaEnConocida: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [{ ...dosHilos, preparacion: [{ hilo: 1 }, { hilo: 2 }] }, libre],
+      motor: {
+        ...motorDeCuenta,
+        reducir: (estado, accion) => {
+          if (estado.cuenta >= 2 && accion.hilo === 2) throw new Error('conocida 2 falló');
+          return motorDeCuenta.reducir(estado, accion);
+        },
+      },
+    };
+    expect(
+      mensajesDe(revisarRecorrido(fallaEnConocida, 0, [{ tipo: 'conocida', indice: 1 }]), 'totalidad'),
+    ).toContain('conocida 2 falló');
+
+    const fallaEnPreparacion: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [{ ...conVentaja, preparacion: [{ hilo: 3 }] }, libre],
+    };
+    expect(revisarRecorrido(fallaEnPreparacion, 0, [{ tipo: 'piloto' }]).map(({ donde }) => donde)).toEqual([
+      'escena «con-ventaja», preparación 1',
+    ]);
+
+    const fallaEnPosibles: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      motor: {
+        ...motorDeCuenta,
+        siguiente: () => null,
+      },
+    };
+    expect(
+      revisarRecorrido(fallaEnPosibles, 0, [{ tipo: 'alternativa', indice: 0 }]).map(({ donde }) => donde),
+    ).toEqual(['escena «dos-hilos», paso 0']);
   });
 });

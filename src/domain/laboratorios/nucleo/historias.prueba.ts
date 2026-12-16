@@ -43,6 +43,7 @@ describe('la historia que ocurre si nadie interviene', () => {
       terminada: false,
       camino: { length: 5 },
     });
+    expect(historiaPropia(motor, escenario(8), 0)).toBeNull();
   });
 });
 
@@ -273,6 +274,8 @@ describe('la respuesta de una predicción', () => {
         'El horizonte de «sb» tiene que ser un número entero de pasos',
       );
     }
+    const enCero = escenario(0, { prediccion: pregunta({ segun: 'esta-historia', hastaElHorizonte: true }) });
+    expect(responder(motor, enCero, limites)).toMatchObject({ clase: 'respondida' });
   });
 
   it('un máximo que no es un número entero mayor que cero tampoco', () => {
@@ -489,6 +492,49 @@ describe('la búsqueda no se deja engañar', () => {
     ).toMatchObject({
       clase: 'respondida',
       opcion: 0,
+    });
+
+    // Dos estados terminados distintos alcanzados en pasos distintos con la misma clave.
+    const escalonado: Motor<
+      null,
+      { readonly paso: number; readonly fin: boolean },
+      'parar' | 'seguir',
+      string
+    > = {
+      id: 'ins-escalonado',
+      iniciar: () => ({ paso: 0, fin: false }),
+      reducir: ({ paso }, accion) =>
+        accion === 'parar'
+          ? { estado: { paso, fin: true }, sucesos: ['para'] }
+          : { estado: { paso: paso + 1, fin: false }, sucesos: ['sigue'] },
+      siguiente: ({ fin }) => (fin ? null : 'parar'),
+      alternativas: ({ paso, fin }) => (fin ? [] : paso === 0 ? ['parar', 'seguir'] : ['parar']),
+      describir: (accion) => (accion === 'parar' ? 'Para' : 'Sigue'),
+      narrar: (texto) => ({ texto }),
+      piezas: () => [],
+      examinar: () => null,
+      invariantes: [],
+    };
+    const escenaEscalonada: Escenario<
+      null,
+      { readonly paso: number; readonly fin: boolean },
+      'parar' | 'seguir'
+    > = {
+      id: 'escalonado',
+      titulo: 'Escalonado',
+      invitacion: 'Mira.',
+      configuracion: null,
+      horizonte: 3,
+      fotogramas: [0],
+    };
+    expect(
+      historiasPosibles(escalonado, escenaEscalonada, {
+        claveDe: ({ fin }) => (fin ? 'FIN' : 'VIVO'),
+        maximo: 100,
+      }),
+    ).toEqual({
+      clase: 'incompleta',
+      motivo: 'tiene dos estados distintos con la misma clave, «FIN»: la búsqueda los tomaría por uno',
     });
   });
 });

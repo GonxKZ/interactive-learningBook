@@ -815,7 +815,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'grafos-como-modelo',
           compromiso:
-            'Traduce problemas reales (dependencias de compilación, enlaces, calles) a grafos dirigidos o no dirigidos, con o sin pesos.',
+            'Traduce problemas reales (dependencias de compilación, enlaces entre páginas web, calles) a grafos dirigidos o no dirigidos, con o sin pesos.',
         },
         {
           id: 'representar-un-grafo',
@@ -2532,7 +2532,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'memoria-de-las-gpu',
           compromiso:
-            'Explica la sincronización por ámbitos de las GPU y qué tiene de distinto el modelo de PTX.',
+            'Explica la sincronización por ámbitos de las GPU y en qué se aparta el modelo de PTX de los de CPU (desarrollado a fondo en modelo-de-memoria-de-gpu).',
         },
         {
           id: 'atomicos-de-rust-en-el-silicio',
@@ -2540,7 +2540,7 @@ export const volumen6: PlanDeVolumen = {
         },
       ],
       prerrequisitos: ['acquire-y-release'],
-      dialogaCon: ['orden-de-la-memoria', 'coherencia', 'sin-cerrojos'],
+      dialogaCon: ['orden-de-la-memoria', 'coherencia', 'sin-cerrojos', 'modelo-de-memoria-de-gpu'],
       hitos: ['ms-2023-rust-atomics-and-locks-concurrency'],
       hiperaristas: ['he-concurrency-and-memory-models'],
       laboratorios: ['lab09', 'lab02'],
@@ -2841,7 +2841,7 @@ export const volumen6: PlanDeVolumen = {
         'sin-obstruccion',
         'linealizabilidad',
         'numero-de-consenso',
-        'puntero-con-etiqueta',
+        'puntero-con-contador',
       ],
       fuentes: [
         'herlihy-1991-wait-free',
@@ -3009,7 +3009,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'sesgo-por-disposicion',
           compromiso:
-            'Explica cómo el tamaño del entorno y el orden de enlace cambian la disposición en memoria y cómo buscar ese sesgo en un programa.',
+            'Explica cómo el tamaño del entorno y el orden de enlazado cambian la disposición en memoria y cómo buscar ese sesgo en un programa.',
         },
         {
           id: 'aleatorizar-la-disposicion',
@@ -3090,7 +3090,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'pilas-que-se-pierden',
           compromiso:
-            'Explica cómo las llamadas de cola, el inlining y la falta de puntero de marco rompen las pilas del perfil, y cómo se evita.',
+            'Explica cómo las llamadas de cola, el inlining y la falta de puntero de marco de llamada rompen las pilas del perfil, y cómo se evita.',
         },
         {
           id: 'gprof-y-sus-supuestos',
@@ -3323,7 +3323,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'thinlto',
           compromiso:
-            'Explica cómo ThinLTO decide qué importar con resúmenes para que el enlace escale en memoria y en tiempo.',
+            'Explica cómo ThinLTO decide qué importar con resúmenes para que el enlazado no dispare la memoria ni el tiempo en programas grandes.',
         },
         {
           id: 'optimizacion-guiada-por-perfil',
@@ -3352,15 +3352,14 @@ export const volumen6: PlanDeVolumen = {
         },
       ],
       prerrequisitos: ['medir'],
-      dialogaCon: ['enlazador', 'perfilar', 'simd', 'ocurre-antes'],
+      dialogaCon: ['optimizacion', 'enlazador', 'perfilar', 'simd', 'ocurre-antes'],
       hitos: ['ms-2019-thinlto-autofdo-bolt'],
       hiperaristas: ['he-compilation-lowering-linking-and-abi', 'he-performance-microarch-simd-and-roofline'],
       laminas: ['lam-capas-de-optimizacion'],
       instrumentos: ['ins-disposicion-por-perfil'],
       rayosx: ['rx-llamada-virtual-promovida'],
       terminos: [
-        'insercion-de-funciones',
-        'optimizacion-en-el-enlace',
+        'thinlto',
         'optimizacion-guiada-por-perfil',
         'promocion-de-llamada-indirecta',
         'optimizador-de-binarios',
@@ -3605,7 +3604,7 @@ export const volumen6: PlanDeVolumen = {
       id: 'particulas-en-cpu',
       titulo: 'Partículas a toda velocidad',
       pregunta:
-        '¿Cuánto más rápido puede ir la simulación de partículas en este procesador si se le aplica todo lo del volumen, y cómo se sabe que cada versión sigue calculando lo mismo?',
+        '¿Cuánto más rápido puede ir la simulación de partículas en este procesador si se le aplican la disposición en memoria, los hilos y el SIMD, y cómo se sabe que cada versión sigue calculando lo mismo?',
       promesa:
         'Sabrás llevar la simulación de partículas de la versión ingenua a una paralela y vectorizada pasando por las versiones intermedias del hilo, medir lo que aporta cada paso en ciclos, en escalado y en energía, y demostrar que todas las versiones desde la rejilla dan exactamente los mismos bits, salvo la que usa la tercera ley de Newton, que, como la ingenua, se queda dentro de una cota de error calculada.',
       bloques: ['O'],

@@ -29,4 +29,4 @@ const texto = Astro.slots.has('default') ? await Astro.slots.render('default') :
 const partes = partirFinal(texto) ?? { cuerpo: texto, final: '' };
 const trazo = `ed-epi-texto ed-epi-${c}`;
 ---
-<span class="ed-epi" data-epi={c}>{partes.cuerpo !== '' && <span class={trazo} set:html={partes.cuerpo} />}<span class="ed-junto">{partes.final !== '' && <span class={trazo} set:html={partes.final} />}<button type="button" class="ed-epi-marca" data-abre={`categoria:${c}`} disabled><span class="ed-oculto">Clase de afirmación: </span>{categoria === null ? c : ETIQUETAS[categoria]}</button></span></span>
+<span class="ed-epi" data-epi={c}>{partes.cuerpo !== '' && <span class={trazo} set:html={partes.cuerpo} />}<span class="ed-junto">{partes.final !== '' && <span class={trazo} set:html={partes.final} />}<button type="button" class="ed-epi-marca" data-abre={`categoria:${c}`} data-auditoria="permite-blanco-pequeno: etiqueta dentro de una frase limitada por la interlínea" disabled><span class="ed-oculto">Clase de afirmación: </span>{categoria === null ? c : ETIQUETAS[categoria]}</button></span></span>

@@ -152,6 +152,7 @@ function montar(anfitrion: HTMLElement): (() => void) | null {
   const ocultar = () => {
     const teniaFoco = panel.contains(document.activeElement);
     if (abierta()) panel.hidePopover();
+    panel.removeAttribute('aria-labelledby');
     cuerpo.replaceChildren();
     mostrada = null;
     marcarOrigen(false);
@@ -223,7 +224,12 @@ function montar(anfitrion: HTMLElement): (() => void) | null {
       for (const aviso of ficha.querySelectorAll<HTMLElement>('[data-citado-aqui]')) aviso.hidden = false;
     }
     const titulo = ficha.querySelector<HTMLElement>('[data-ficha-titulo]');
-    if (titulo !== null) titulo.id = 'ed-visor-titulo';
+    if (titulo !== null) {
+      titulo.id = 'ed-visor-titulo';
+      panel.setAttribute('aria-labelledby', titulo.id);
+    } else {
+      panel.removeAttribute('aria-labelledby');
+    }
 
     observador.disconnect();
     cuerpo.replaceChildren(ficha);

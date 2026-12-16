@@ -1,0 +1,32 @@
+---
+import { getCollection, render } from 'astro:content';
+import '#ui/estilo/tokens.css';
+import { componentes } from '#ui/composicion/componentes.ts';
+
+export async function getStaticPaths() {
+  const capitulos = await getCollection('capitulos');
+  return capitulos.map((entrada) => ({
+    params: { capitulo: entrada.id },
+    props: { entrada },
+  }));
+}
+
+const { entrada } = Astro.props;
+const { Content } = await render(entrada);
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{entrada.id}</title>
+  </head>
+  <body>
+    <main>
+      <article>
+        <Content components={componentes} />
+      </article>
+    </main>
+  </body>
+</html>

@@ -50,7 +50,9 @@ El lector lee una idea y, unas líneas más abajo, la ve funcionar.
 - **Primero predecir, después mirar.** Cuando apuestas y fallas, te acuerdas.
 - **Todo lo dibujado se puede abrir.** Cada componente de una lámina tiene ficha, partes y relaciones ([ADR 0012](../adr/0012-laminas-hechas-de-piezas.md)). Ocho rectángulos con rótulo son un boceto.
 
-Como mínimo, cada capítulo lleva una pieza principal (una lámina, un laboratorio o unos rayos X), otros tres elementos interactivos de al menos dos clases, un programa real ejecutado, una predicción que sorprenda y cuatro ejercicios con la solución razonada.
+Si un mecanismo se puede poner en marcha, se pone en marcha. Cuando ningún laboratorio lo cubre, el capítulo construye su propio instrumento: un motor pequeño con el mismo contrato, que ya trae la reproducción, el retroceso, la comparación y la ficha de cada pieza.
+
+Como mínimo, cada capítulo lleva una pieza principal (una lámina, un laboratorio, un instrumento o unos rayos X), otros tres elementos interactivos de al menos dos clases, un programa real ejecutado, una predicción que sorprenda y cuatro ejercicios con la solución razonada.
 
 ## Extensión
 
@@ -112,7 +114,7 @@ Todo lo que el libro muestra como resultado sale de haberlo ejecutado ([ADR 0008
 
 ## Los elementos del capítulo
 
-La referencia completa, con todas las propiedades y ejemplos, llega con la aplicación, en `docs/guias/componentes/`.
+La referencia completa, con todas las propiedades y ejemplos, está en [`componentes/`](componentes/README.md).
 
 | Para… | Usa |
 |---|---|

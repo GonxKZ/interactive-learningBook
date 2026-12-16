@@ -1,0 +1,10 @@
+---
+interface Props {
+  id: string;
+  pieza?: string;
+  recorrido?: string;
+}
+const { id, pieza, recorrido } = Astro.props;
+---
+
+<figure data-lamina={id} data-pieza-inicial={pieza} data-recorrido={recorrido}></figure>

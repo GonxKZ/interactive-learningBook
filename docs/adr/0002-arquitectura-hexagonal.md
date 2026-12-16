@@ -29,6 +29,18 @@ El dominio tampoco lee el reloj ni genera azar: los recibe. Por eso una simulaci
 
 Los nombres de las capas van en inglés, que es como se conocen; el vocabulario del problema va en español (`Hito`, `Laboratorio`, `Capitulo`), porque es el que usan el libro y quien lo lee.
 
+### Tres almacenes
+
+Las páginas se construyen con tres puertos, definidos en `src/application/libro/libro.ts`. La **biblioteca** da las obras y la historia. El **contenido** da lo que hemos escrito: plan, términos, mitos, láminas, fórmulas y el índice de conexiones. La **evidencia** da los resultados guardados de cada programa. Cada uno lo implementa un adaptador en `src/infrastructure/`, se abre una vez por construcción y se comprueba al abrirlo, así que una página nunca recibe una referencia rota.
+
+| Puerto | Adaptador | Se abre con |
+|---|---|---|
+| `Biblioteca` | `src/infrastructure/biblioteca/biblioteca.ts` | `abrirBiblioteca()` |
+| `Contenido` | `src/infrastructure/contenido/contenido.ts` | `abrirContenido()` |
+| `Evidencia` | `src/infrastructure/evidencia/evidencia.ts` | `abrirEvidencia()` |
+
+Para nombrar y enlazar un elemento cualquiera hay dos funciones: `crearRotulador`, que da su título y dónde está, y `direccionDe`, que da su dirección.
+
 ### Estados en reductores tipados, sin XState
 
 Las máquinas de estados son reductores sobre uniones discriminadas, con comprobación de exhaustividad en compilación. XState aporta actores, estados paralelos e inspector visual; nuestras máquinas son pequeñas y lo que más necesitamos es poder probarlas con propiedades, algo inmediato en una función pura.

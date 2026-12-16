@@ -1,0 +1,11 @@
+---
+interface Props {
+  titulo?: string;
+}
+const { titulo } = Astro.props;
+---
+
+<aside>
+  {titulo !== undefined && <strong>{titulo}</strong>}
+  <slot />
+</aside>

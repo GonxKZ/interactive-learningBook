@@ -1,0 +1,9 @@
+---
+interface Props {
+  id: string;
+  capas?: readonly string[];
+}
+const { id, capas } = Astro.props;
+---
+
+<figure data-rayosx={id} data-capas={capas?.join(' ')}></figure>

@@ -1,0 +1,11 @@
+---
+interface Props {
+  ejemplo: string;
+  archivo: string;
+  region?: string;
+  resalta?: string;
+}
+const { ejemplo, archivo, region, resalta } = Astro.props;
+---
+
+<figure data-ejemplo={ejemplo} data-archivo={archivo} data-region={region} data-resalta={resalta}></figure>

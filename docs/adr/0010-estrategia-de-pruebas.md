@@ -15,6 +15,7 @@ Un simulador incorrecto es peor que ninguno: enseña un error con aspecto de dem
 | Contraste | Vitest + `ejemplos/` | ¿Coincide el simulador con la máquina real? | 100 % en verde |
 | Mutación | Stryker | Si rompo el código, ¿alguna prueba lo nota? | 75 % por módulo; objetivo 90 % |
 | Cobertura | V8 | ¿Queda código sin ejecutar? | Dominio 95 %, aplicación 90 % (ramas: 90 % y 85 %) |
+| Construcción | Vitest + Astro | ¿Sale bien un libro de verdad, y se detiene uno con errores? | 100 % en verde |
 | Contenido | Vitest + Zod | ¿Está todo lo prometido y bien enlazado? | 0 defectos |
 | Estilo | `pnpm prosa` | ¿Suena a una persona? | 0 errores; los avisos se miran |
 | Navegador | Playwright | ¿Funciona para una persona? | 100 % en verde |
@@ -29,6 +30,8 @@ Un simulador incorrecto es peor que ninguno: enseña un error con aspecto de dem
 **Sin modo incremental.** Stryker puede reutilizar resultados entre ejecuciones, pero no detecta que una prueba nueva cubre un mutante estático, y la cifra deja de ser cierta en los dos sentidos. Preferimos esperar más y creérnosla.
 
 **El umbral es por archivo.** Con uno global, un módulo bien probado tapa a otro que no lo está. `herramientas/calidad/mutacion.ts` lee el informe de Stryker y falla si algún archivo baja del 75 %. Los mutantes que un comentario manda ignorar cuentan como vivos: de otro modo, `// Stryker disable all` aprobaría un archivo sin una sola prueba.
+
+**Construir de verdad.** Que el programa compile no dice cómo sale la página. `pnpm pruebas:construccion` construye libros de uno o dos capítulos y mira el HTML: que cada fórmula se vea una vez, que un `--` siga siendo un `--`, que los ejemplos de la guía de componentes se puedan copiar, y que un capítulo repetido o fuera de su carpeta detenga la construcción.
 
 **Por construir.** La comprobación del contenido, `pnpm prosa`, las pruebas en el navegador, la auditoría visual, axe y los presupuestos se están haciendo cada una en su rama, y bloquearán desde que entren en `main`.
 

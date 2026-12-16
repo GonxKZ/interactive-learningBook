@@ -1,0 +1,11 @@
+---
+interface Props {
+  titulo: string;
+}
+const { titulo } = Astro.props;
+---
+
+<figure>
+  <figcaption>{titulo}</figcaption>
+  <slot />
+</figure>

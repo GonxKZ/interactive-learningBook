@@ -1,0 +1,9 @@
+---
+interface Props {
+  id: string;
+  escena?: string;
+}
+const { id, escena } = Astro.props;
+---
+
+<figure data-instrumento={id} data-escena={escena}></figure>

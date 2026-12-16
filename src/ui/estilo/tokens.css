@@ -1,0 +1,139 @@
+/*
+ * Tokens del sistema visual. Ver docs/adr/0009-sistema-visual-a-dos-tintas.md
+ *
+ * Los nombres son un contrato: cualquier componente puede usarlos y ninguno debe escribir un color,
+ * un tamaño de letra o una duración que no salga de aquí.
+ */
+@layer base, armazon, componentes, utilidades;
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+
+    /* — Papel y tinta ————————————————————————————————————————————— */
+    --papel: light-dark(oklch(0.977 0.005 95), oklch(0.205 0.008 265));
+    --papel-hundido: light-dark(oklch(0.952 0.007 95), oklch(0.175 0.008 265));
+    --papel-elevado: light-dark(oklch(0.995 0.003 95), oklch(0.245 0.01 265));
+    --tinta: light-dark(oklch(0.26 0.015 265), oklch(0.9 0.008 90));
+    --tinta-secundaria: light-dark(oklch(0.43 0.014 265), oklch(0.745 0.01 90));
+    /* Solo sobre papel; sobre --acento-suave no alcanza 4,5:1. */
+    --tinta-tenue: light-dark(oklch(0.52 0.012 265), oklch(0.66 0.01 90));
+    --linea: light-dark(oklch(0.86 0.008 95), oklch(0.335 0.01 265));
+    --linea-firme: light-dark(oklch(0.62 0.012 265), oklch(0.56 0.012 265));
+
+    /* — La segunda tinta: una por volumen, todas con el mismo peso visual ——— */
+    --tono-v1: 155;
+    --tono-v2: 255;
+    --tono-v3: 75;
+    --tono-v4: 30;
+    --tono-v5: 315;
+    --tono-v6: 205;
+    --tono-v7: 5;
+    --tono-v8: 120;
+    --tono: 265;
+    /* Intensidad máxima que cada tono admite sin salirse de sRGB. */
+    --croma: 0.04;
+
+    /* — Letra ——————————————————————————————————————————————————————— */
+    --letra-prosa: 'Estratos Texto', Charter, 'Bitstream Charter', Georgia, serif;
+    --letra-interfaz: 'Estratos Interfaz', 'Helvetica Neue', Arial, sans-serif;
+    --letra-codigo: 'Estratos Código', ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas, monospace;
+
+    --cuerpo-nota: 0.8125rem;
+    --cuerpo-interfaz: 0.875rem;
+    --cuerpo-prosa: 1.1875rem;
+    --cuerpo-entradilla: 1.375rem;
+    --titulo-3: 1.375rem;
+    --titulo-2: 1.75rem;
+    --titulo-1: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+    --interlinea-prosa: 1.62;
+    --interlinea-interfaz: 1.4;
+
+    /* — Espacio: múltiplos de 4 px ——————————————————————————————————— */
+    --e1: 0.25rem;
+    --e2: 0.5rem;
+    --e3: 0.75rem;
+    --e4: 1rem;
+    --e5: 1.5rem;
+    --e6: 2rem;
+    --e7: 3rem;
+    --e8: 4.5rem;
+    --e9: 7rem;
+
+    /* — Página de lectura ————————————————————————————————————————————— */
+    --ancho-prosa: 68ch;
+    --ancho-margen: 17.5rem;
+    --ancho-indice: 12.5rem;
+    --ancho-testigo: 2.75rem;
+    --alto-barra: 3.25rem;
+
+    /* — Forma ——————————————————————————————————————————————————————— */
+    --radio: 0.25rem;
+    --radio-panel: 0.625rem;
+    --trazo: 1px;
+    --trazo-firme: 2px;
+    --sombra-panel: 0 1px 2px oklch(0 0 0 / 0.06), 0 12px 32px -12px oklch(0 0 0 / 0.22);
+
+    /* — Cambios de color. Lo que se desplaza usa resortes, no estas duraciones — */
+    --cambio: 120ms;
+
+    /* — Profundidad ——————————————————————————————————————————————————— */
+    --z-barra: 10;
+    --z-flotante: 20;
+    --z-cajon: 30;
+    --z-paleta: 40;
+  }
+
+  /* El volumen se fija una vez, en cualquier contenedor, y todo lo de dentro toma su tinta. */
+  [data-volumen='1'] {
+    --tono: var(--tono-v1);
+    --croma: 0.105;
+  }
+  [data-volumen='2'] {
+    --tono: var(--tono-v2);
+    --croma: 0.115;
+  }
+  [data-volumen='3'] {
+    --tono: var(--tono-v3);
+    --croma: 0.095;
+  }
+  [data-volumen='4'] {
+    --tono: var(--tono-v4);
+    --croma: 0.12;
+  }
+  [data-volumen='5'] {
+    --tono: var(--tono-v5);
+    --croma: 0.12;
+  }
+  [data-volumen='6'] {
+    --tono: var(--tono-v6);
+    --croma: 0.078;
+  }
+  [data-volumen='7'] {
+    --tono: var(--tono-v7);
+    --croma: 0.12;
+  }
+  [data-volumen='8'] {
+    --tono: var(--tono-v8);
+    --croma: 0.1;
+  }
+
+  :root,
+  [data-volumen] {
+    /* Para texto, líneas y marcas sobre papel. */
+    --acento: light-dark(oklch(0.47 var(--croma) var(--tono)), oklch(0.8 0.1 var(--tono)));
+    /* Para rellenos grandes: selección, piezas activas. */
+    --acento-suave: light-dark(oklch(0.92 0.035 var(--tono)), oklch(0.315 0.045 var(--tono)));
+    /* Para rellenos de piezas en reposo. */
+    --acento-tenue: light-dark(oklch(0.955 0.018 var(--tono)), oklch(0.255 0.025 var(--tono)));
+    /* Texto sobre un relleno de acento pleno. */
+    --sobre-acento: light-dark(oklch(0.985 0.005 95), oklch(0.19 0.02 var(--tono)));
+  }
+
+  :root[data-tema='claro'] {
+    color-scheme: light;
+  }
+  :root[data-tema='oscuro'] {
+    color-scheme: dark;
+  }
+}

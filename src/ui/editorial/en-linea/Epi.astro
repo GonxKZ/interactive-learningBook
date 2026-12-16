@@ -1,0 +1,7 @@
+---
+interface Props {
+  c: string;
+}
+const { c } = Astro.props;
+---
+<span data-epi={c}><slot /></span>

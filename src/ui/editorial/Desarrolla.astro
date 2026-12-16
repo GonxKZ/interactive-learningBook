@@ -1,0 +1,8 @@
+---
+interface Props {
+  tema: string;
+}
+const { tema } = Astro.props;
+---
+
+<span hidden data-tema={tema}></span>

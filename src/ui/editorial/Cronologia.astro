@@ -1,0 +1,8 @@
+---
+interface Props {
+  hitos: readonly string[];
+}
+const { hitos } = Astro.props;
+---
+
+<figure data-hitos={hitos.join(' ')}></figure>

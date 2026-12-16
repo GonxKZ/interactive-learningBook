@@ -50,6 +50,11 @@ export interface SalidaPreparada {
   readonly plegar: boolean;
   /** «15 errores», «1 error y 2 avisos»; `null` si no hubo ninguno. */
   readonly cuenta: string | null;
+  /**
+   * Lo que se dice bajo la orden: cómo terminó, lo que se esperaba si no lo dice ya el final, las
+   * versiones y, si hubo más de uno, cuántos errores y avisos.
+   */
+  readonly resumen: readonly string[];
   /** Por `archivo:linea`. */
   readonly lugares: ReadonlyMap<string, LugarSenalado>;
   readonly texto: string;
@@ -72,6 +77,15 @@ function contar(bloques: readonly Diagnostico[]): string | null {
   ];
   return partes.length === 0 ? null : partes.join(' y ');
 }
+
+/** Lo esperado que ya dice cómo terminó el programa. */
+const SE_VE_AL_TERMINAR: ReadonlySet<PasoComprobado['tipoDeEspera']> = new Set([
+  'exito',
+  'termina-con',
+  'muere-por',
+]);
+
+const conMayuscula = (texto: string): string => texto.charAt(0).toUpperCase() + texto.slice(1);
 
 const lineasDe = (texto: string): number => (texto === '' ? 0 : texto.replace(/\n$/u, '').split('\n').length);
 
@@ -102,7 +116,7 @@ export async function prepararSalida(
   const lugares = new Map<string, LugarSenalado>();
   const coloreados = new Map<string, readonly LineaColoreada[]>();
   for (const { ubicacion, propia } of bloques.flatMap(({ lineas }) => lineas)) {
-    if (!propia || ubicacion?.linea == null) continue;
+    if (!propia || typeof ubicacion?.linea !== 'number') continue;
     const archivo = manifiesto.archivos.find(
       (propio) => ubicacion.archivo === propio || ubicacion.archivo.endsWith(`/${propio}`),
     );
@@ -125,13 +139,22 @@ export async function prepararSalida(
     lugares.set(clave, { archivo, linea, extracto });
   }
 
+  const termino = comoTermino(obtenido);
+  const cuenta = contar(bloques);
+  const diagnosticos = bloques.filter(({ clase }) => clase === 'diagnostico').length;
   return {
     ejemplo,
     paso,
-    termino: comoTermino(obtenido),
+    termino,
     flujos,
     plegar: flujos.some(({ lineas }) => lineas > LINEAS_SIN_PLEGAR),
-    cuenta: contar(bloques),
+    cuenta,
+    resumen: [
+      conMayuscula(termino),
+      ...(SE_VE_AL_TERMINAR.has(paso.tipoDeEspera) ? [] : [conMayuscula(paso.espera)]),
+      ...paso.herramientas,
+      ...(cuenta !== null && diagnosticos > 1 ? [cuenta] : []),
+    ],
     lugares,
     texto: obtenido.salida + obtenido.errores,
     fecha: fechaDe(resultado.ejecutado),

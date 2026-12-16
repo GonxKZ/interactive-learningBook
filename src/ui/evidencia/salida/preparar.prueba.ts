@@ -5,6 +5,32 @@ import { prepararSalida } from './preparar.ts';
 const evidencia = evidenciaDePrueba();
 
 describe('lo que imprimió un paso, listo para pintar', () => {
+  const resumen = async (ejemplo: string, paso: string) =>
+    (await prepararSalida(evidencia, { ejemplo: `muestras/${ejemplo}`, paso })).resumen;
+
+  it('el resumen dice cómo terminó, si era a propósito, con qué versiones y, si son varios, cuántos errores', async () => {
+    expect(await resumen('violacion', 'ejecutar')).toEqual(['Murió por la señal SIGSEGV']);
+    // Lo esperado no se repite cuando ya lo dice cómo terminó.
+    expect(await resumen('traza', 'ejecutar')).toEqual(['Terminó con el código 1', 'python3 3.14.4']);
+    expect(await resumen('plantillas', 'gcc-candidatos')).toEqual([
+      'Terminó con el código 1',
+      'No compila, a propósito',
+      'g++ 15.2.0',
+      '15 errores',
+    ]);
+    expect(await resumen('uso-tras-liberar', 'asan')).toEqual([
+      'Terminó con el código 1',
+      'AddressSanitizer encuentra el fallo',
+      'gcc 15.2.0',
+    ]);
+    expect(await resumen('rust-aviso', 'compilar')).toEqual([
+      'Terminó con el código 0',
+      'Funciona, con un aviso',
+      'rustc 1.98.1',
+      '2 avisos',
+    ]);
+  });
+
   it('sin paso, el último del ejemplo; con la orden, la versión y cómo terminó', async () => {
     const salida = await prepararSalida(evidencia, { ejemplo: 'muestras/lista' });
     expect(salida.paso).toEqual({
@@ -12,8 +38,10 @@ describe('lo que imprimió un paso, listo para pintar', () => {
       titulo: 'Recorrer la lista',
       orden: './lista',
       espera: 'funciona',
+      tipoDeEspera: 'exito',
       herramientas: [],
     });
+    expect(salida.resumen).toEqual(['Terminó con el código 0']);
     expect(salida.termino).toBe('terminó con el código 0');
     expect(salida.flujos.map(({ nombre, lineas }) => [nombre, lineas])).toEqual([['salida', 1]]);
     expect(salida.plegar).toBe(false);

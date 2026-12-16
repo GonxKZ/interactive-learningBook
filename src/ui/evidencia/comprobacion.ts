@@ -3,6 +3,7 @@
  * herramienta, qué se esperaba y cómo terminó. Es la letra pequeña que hace creíble lo que enseña el libro.
  */
 import type {
+  Detector,
   Expectativa,
   ManifiestoDeEjemplo,
   PasoDeEjemplo,
@@ -10,16 +11,15 @@ import type {
   ResultadoDePaso,
 } from '#dominio/evidencia/evidencia.ts';
 
-const DETECTORES: Readonly<Record<Extract<Expectativa, { clase: 'detectado-por' }>['herramienta'], string>> =
-  {
-    address: 'AddressSanitizer',
-    undefined: 'UndefinedBehaviorSanitizer',
-    thread: 'ThreadSanitizer',
-    memory: 'MemorySanitizer',
-    leak: 'LeakSanitizer',
-    valgrind: 'Valgrind',
-    miri: 'Miri',
-  };
+const DETECTORES: Readonly<Record<Detector, string>> = {
+  address: 'AddressSanitizer',
+  undefined: 'UndefinedBehaviorSanitizer',
+  thread: 'ThreadSanitizer',
+  memory: 'MemorySanitizer',
+  leak: 'LeakSanitizer',
+  valgrind: 'Valgrind',
+  miri: 'Miri',
+};
 
 export function queSeEspera(espera: Expectativa): string {
   switch (espera.clase) {
@@ -82,7 +82,9 @@ export interface PasoComprobado {
   readonly id: string;
   readonly titulo: string;
   readonly orden: string;
+  /** Lo que se esperaba, dicho para el lector. */
   readonly espera: string;
+  readonly tipoDeEspera: Expectativa['clase'];
   readonly herramientas: readonly string[];
 }
 
@@ -98,6 +100,7 @@ export function describirPaso(paso: PasoDeEjemplo, resultado: ResultadoDeEjemplo
     titulo: paso.titulo,
     orden: paso.orden,
     espera: queSeEspera(paso.espera),
+    tipoDeEspera: paso.espera.clase,
     herramientas: Object.entries(resultado.herramientas)
       .filter(([herramienta]) => aparece(herramienta, paso.orden))
       .map(([herramienta, version]) => versionCorta(herramienta, version)),

@@ -62,6 +62,7 @@ describe('los pasos que comprueban un archivo', () => {
         titulo: 'Con una variable local corriente',
         orden: 'gcc -std=c23 -Wall olvida.c -o olvida && ./olvida',
         espera: 'funciona',
+        tipoDeEspera: 'exito',
         herramientas: ['gcc 15.2.0'],
       },
     ]);
@@ -76,6 +77,7 @@ describe('los pasos que comprueban un archivo', () => {
     ]);
     expect(pasosQueComprueban(manifiesto, resultado, 'puntos.cpp')[2]).toMatchObject({
       espera: 'no compila, a propósito',
+      tipoDeEspera: 'no-compila',
       herramientas: ['clang++ 21.1.8'],
     });
   });

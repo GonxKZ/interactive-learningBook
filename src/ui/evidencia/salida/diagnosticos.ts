@@ -319,8 +319,8 @@ function reconocerCodigoCitado(lineas: readonly LineaLeida[]): readonly LineaLei
 function causaDe(lineas: readonly LineaLeida[]): Ubicacion | null {
   const propias = lineas.filter(({ propia }) => propia);
   const titular = propias.find(({ clase }) => clase === 'titular' || clase === 'lugar');
-  if (titular?.ubicacion != null) return titular.ubicacion;
-  const conLinea = propias.filter(({ ubicacion }) => ubicacion?.linea != null);
+  if (titular?.ubicacion) return titular.ubicacion;
+  const conLinea = propias.filter(({ ubicacion }) => typeof ubicacion?.linea === 'number');
   const pila = conLinea.filter(({ clase }) => clase === 'pila');
   const masReciente = pila.some(({ regla }) => regla?.recienteAlFinal === true) ? pila.at(-1) : pila[0];
   const contexto = conLinea.find(({ clase, regla }) => clase === 'contexto' && regla?.inclusion !== true);

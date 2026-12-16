@@ -105,7 +105,7 @@ describe('los diagnósticos de GCC', () => {
   it('las notas no abren bloques: van con el error al que acompañan', () => {
     const bloques = leer('plantillas', 'gcc-candidatos');
     expect(bloques).toHaveLength(15);
-    const notas = bloques.flatMap(({ lineas }) => lineas).filter(({ texto }) => /: note: /u.test(texto));
+    const notas = bloques.flatMap(({ lineas }) => lineas).filter(({ texto }) => texto.includes(': note: '));
     expect(notas).toHaveLength(136);
     expect(notas.every(({ clase }) => clase === 'nota')).toBe(true);
   });

@@ -221,7 +221,7 @@ const diseccion: Diseccion = {
       directa: 'dura lo mismo que',
       inversa: 'dura lo mismo que',
       queSignifica:
-        'Los dos tienen la misma duración de almacenamiento, aunque se vean desde sitios distintos.',
+        'Los dos tienen la misma duración de almacenamiento, aunque se vean desde lugares distintos.',
     },
   ],
   relaciones: [

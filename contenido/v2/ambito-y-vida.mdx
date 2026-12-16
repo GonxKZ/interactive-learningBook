@@ -280,7 +280,7 @@ En el ejecutable terminado queda esto:
 
 <Salida ejemplo="ambito-y-vida/dos-archivos" paso="duplicado" />
 
-¿Y si quitas `extern` de `cajero.c` y dejas `int saldo;`? En C eso es una *definición provisional*. Como la norma exige exactamente una definición externa de cada objeto usado <F id="07-spec-2024-wg14-c23-n3220" en="§6.9, párr. 5" />, <Epi c="observacion">GCC 15 por omisión rechaza las dos definiciones de `saldo`</Epi>:
+¿Y si quitas `extern` de `cajero.c` y dejas `int saldo;`? En C eso es una *definición provisional*. Como la norma exige exactamente una definición externa de cada objeto usado <F id="07-spec-2024-wg14-c23-n3220" en="§6.9.1, párr. 5" />, <Epi c="observacion">GCC 15 por omisión rechaza las dos definiciones de `saldo`</Epi>:
 
 <Salida ejemplo="ambito-y-vida/dos-archivos" paso="provisional-error" />
 
@@ -297,7 +297,7 @@ Esta tabla resume la segunda pregunta para cualquier variable o función. Los de
 | Fuera de toda función, variable o función sin más | Externo | Externo |
 | Fuera de toda función, con `static` | Interno | Interno |
 | Fuera de toda función, `const int tope = 7;` | Externo | Interno (salvo `extern`, `inline`, `volatile`, módulo o declaración previa externa) |
-| Fuera de toda función, `constexpr` (C23 / C++) | Interno | Interno |
+| Fuera de toda función, variable `constexpr` (C23 / C++) | Interno | Interno (mismas excepciones que `const`) |
 | Fuera de toda función, con `extern` | El de la declaración anterior visible si tiene; si no, externo | Externo, salvo que una declaración anterior la hiciera interna |
 | Dentro de un `namespace` sin nombre (bloque privado del archivo en C++) | No existe | Interno |
 | Dentro de una función, variable sin más | Ninguno | Ninguno |
@@ -395,7 +395,7 @@ En el punto más hondo hay cuatro objetos vivos llamados `marca`, cada uno con s
 
 <Salida ejemplo="ambito-y-vida/recursion" paso="ejecutar" />
 
-<Epi c="observacion">Hay 64 bytes entre cada `marca` y la siguiente con GCC 15.2 a `-O0` en esta máquina (32 bytes con Clang 21 a `-O0` y 48 con GCC a `-O2`).</Epi> Ahí caben el marco completo de la llamada: dirección de vuelta, `rbp` guardado, variables locales, un valor de control contra desbordamientos y relleno para alinear la pila a 16 bytes.
+<Epi c="observacion">Hay 64 bytes entre cada `marca` y la siguiente con GCC 15.2 a `-O0` en esta máquina (32 bytes con Clang 21 a `-O0` y 48 con GCC a `-O2`).</Epi> Ahí cabe el marco completo de la llamada: dirección de vuelta, `rbp` guardado, variables locales, un valor de control contra desbordamientos y relleno para alinear la pila a 16 bytes.
 
 Con esto se cierra la otra duda de `own`. Una variable `static` dentro de una función recursiva es una sola para todas las llamadas, y si quieres una por llamada, basta con quitar `static`.
 
@@ -611,7 +611,7 @@ Ante una declaración que no entiendas, hazle las cuatro preguntas en orden. Cad
 
 1. Para el ámbito, mira las llaves. Dentro de un bloque, el nombre llega desde el final de su declarador hasta la llave que cierra (en C23, las definiciones subespecificadas como `constexpr` empiezan al acabar la definición). Fuera de las funciones, llega hasta el final del archivo.
 2. Para el enlace, mira si está fuera de las funciones y si es una variable o una función. Dentro de una función, una variable no tiene enlace salvo que ponga `extern`, mientras que una función tiene enlace externo (o el de su declaración previa visible). Fuera de las funciones, es externo salvo con `static`, `constexpr` en C23, o `const` en C++ sin `extern`, `inline`, `volatile`, módulo ni declaración previa externa.
-3. Para la duración, pregunta primero por `thread_local`, que da duración de hilo aunque lleve también `static`. Sin `thread_local`, fuera de las funciones o con `static` es estática, y sin nada de eso es automática. Una declaración nunca crea un objeto dinámico, porque `malloc` y `new` crean objetos sin nombre y la variable que guarda su dirección tiene su propia duración, casi siempre automática.
+3. Para la duración, pregunta primero por `thread_local`, que da duración de hilo aunque lleve también `static`. Sin `thread_local`, fuera de las funciones, con `static` o con `extern` es estática, y sin nada de eso es automática. Una declaración nunca crea un objeto dinámico, porque `malloc` y `new` crean objetos sin nombre y la variable que guarda su dirección tiene su propia duración, casi siempre automática.
 4. Para la vida útil, mira el lenguaje y el tipo. En C coincide con la duración. En C++, empieza al terminar la inicialización (en una clase, cuando acaba el constructor) y acaba al destruirse (en una clase, al empezar el destructor) o cuando su sitio se suelta o se reutiliza.
 
 Pruébalo primero con este fragmento, que compila sin avisos y esconde un problema.
@@ -647,7 +647,7 @@ Hay una sola `copia` y los dos punteros llevan a ella, así que la segunda llama
 
 ## La memoria dinámica necesita que alguien la suelte
 
-Con las cuatro preguntas puedes describir los datos de cualquier programa de este libro, pero todavía falta elegir bien la duración porque ninguna de las cuatro sirve para todo. Ya en 1993 Dennis Ritchie resumía que C solo incluye en el propio lenguaje las duraciones automática y estática, mientras que la memoria fuera de la pila llega por una función de biblioteca y «la carga de gestionarla recae sobre quien programa» <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 13" />.
+Con las cuatro preguntas puedes describir los datos de cualquier programa de este libro, pero todavía falta elegir bien la duración porque ninguna de las cuatro sirve para todo. Ya en 1993 Dennis Ritchie resumía que C solo incluía en el propio lenguaje las duraciones automática y estática, mientras que la memoria fuera de la pila llegaba por una función de biblioteca y «la carga de gestionarla recae sobre quien programa» <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 13" />.
 
 La automática es casi gratis, pero está encadenada a un bloque. La estática dura todo el programa y hay una sola copia, así que la comparten todos (salvo con `thread_local`, que deja una por hilo). La dinámica dura exactamente lo que necesitas, con una condición exigente: alguien tiene que liberarla una sola vez y no hacerlo mientras alguien la siga usando. En la fuga de antes, nadie la liberó.
 
@@ -725,7 +725,7 @@ Estos dos archivos compilan sin avisos, se enlazan sin errores y el resultado im
 
 <Pista>
 
-¿Qué sabe el compilador de `banco.c` cuando traduce `cajero.c`? Para el cero, escribe `100,0` tal como lo guarda un `double` de 64 bits y mira qué cuatro bytes están primero en memoria.
+¿Qué sabe el compilador de `banco.c` cuando traduce `cajero.c`? Para el cero, escribe 100,0 tal como lo guarda un `double` de 64 bits y mira qué cuatro bytes están primero en memoria.
 
 </Pista>
 

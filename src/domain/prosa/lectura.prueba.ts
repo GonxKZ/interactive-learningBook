@@ -38,6 +38,15 @@ describe('lectura de un bloque', () => {
   it('tapa también las direcciones escritas dentro de la prosa', () => {
     const lectura = leer(parrafo('Está en https://es.wikipedia.org/wiki/Puntero y en www.rae.es; mira ahí.'));
     expect(lectura.texto).toBe(`Está en ${' '.repeat(37)} y en ${' '.repeat(10)}; mira ahí.`);
+    expect(lectura.direcciones.map(({ inicio, fin }) => lectura.original.slice(inicio, fin))).toEqual([
+      'https://es.wikipedia.org/wiki/Puntero',
+      'www.rae.es',
+    ]);
+  });
+
+  it('las direcciones que van como código no cuentan como direcciones del texto', () => {
+    const lectura = leer(parrafo('Lee ', { clase: 'codigo', texto: 'https://x.org' }, ' y sigue.'));
+    expect(lectura.direcciones).toEqual([]);
   });
 
   it('en la voz del autor tapa además lo que va entre comillas, con sus comillas', () => {

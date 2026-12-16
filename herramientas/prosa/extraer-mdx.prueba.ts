@@ -37,6 +37,36 @@ describe('párrafos y titulares', () => {
     comprobarPosiciones(fuente, leido);
   });
 
+  it('sabe qué párrafos presentan algo que no es un párrafo: un programa, una cita, una lista o un componente', () => {
+    const fuente = [
+      'Lo compila con',
+      '```sh\ngcc a.c\n```',
+      'Y lo cita así,',
+      '{/* la cita es de 1978 */}',
+      '> Una cita.',
+      'Un párrafo normal.',
+      'Otro párrafo normal.',
+      'Los pasos son',
+      '- uno\n- dos',
+      'Y el componente',
+      '<Codigo ejemplo="a/b" archivo="c.c" />',
+      'El último.',
+    ].join('\n\n');
+    expect(
+      mdx(fuente)
+        .bloques.filter((bloque) => bloque.clase === 'parrafo')
+        .map((bloque) => [textoDe(bloque), bloque.presenta === true]),
+    ).toEqual([
+      ['Lo compila con', true],
+      ['Y lo cita así,', true],
+      ['Un párrafo normal.', false],
+      ['Otro párrafo normal.', false],
+      ['Los pasos son', true],
+      ['Y el componente', true],
+      ['El último.', false],
+    ]);
+  });
+
   it('marca la negrita, la cursiva, el código y las fórmulas', () => {
     const [parrafo] = mdx('Con **fuerte *y* más**, `x = 1` y $a^2$.').bloques;
     expect(

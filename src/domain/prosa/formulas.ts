@@ -2,9 +2,10 @@
  * Fórmulas sin uso legítimo en el libro. Cada una se reconoce en cualquier tiempo verbal, número y
  * género, y la construcción se detiene si aparece.
  */
-import { citar, coincidencias, reglaDeFrases } from './buscar.ts';
+import { citar, coincidencias, reglaDeFrases, reglaPorBloque } from './buscar.ts';
+import type { Hallado } from './buscar.ts';
 import { formas } from './expresiones.ts';
-import type { Regla } from './regla.ts';
+import type { BloqueLeido, Regla } from './regla.ts';
 
 export const cubrirse = reglaDeFrases(
   {
@@ -255,28 +256,66 @@ export const atribucionVaga = reglaDeFrases(
   },
 );
 
-const RELLENO = [
+/** Huecos sin rellenar y marcas que dejan las herramientas al copiar o citar. */
+const RESTOS = [
   /(?<![\p{L}\p{N}])(?:TODO|FIXME|XXX|TBD)(?![\p{L}\p{N}])/gu,
-  /\[(?:insertar|insert|completar|añadir|nombre|fecha|cita|referencia|enlace|autor|año)(?![\p{L}\p{N}])[^\]]*\]/giu,
+  /(?<![\p{L}\p{N}])(?:1\d|20)\d{2}-(?:XX-(?:XX|\d{2})|\d{2}-XX)(?![\p{L}\p{N}])/gu,
+  /\[(?:insertar|insert|completar|añadir|describe|describir|escribe|nombre|fecha|cita|referencia|enlace|autor|año)(?![\p{L}\p{N}])[^\]]*\]/giu,
+  /(?<![\p{L}\p{N}])INSERT_[A-Z_]+/gu,
   /lorem\s+ipsum/giu,
+  /(?:contentReference)?\[oaicite:\d+\](?:\{index=\d+\})?/gu,
+  /(?<![\p{L}\p{N}])turn\d+(?:search|news|view|fetch|image)\d+/gu,
+  /【\d+(?::\d+)?†[^】]*】/gu,
+  /\[cite(?:_start|_end|:\s*[\d,\s]+)\]/gu,
+  /\[(?:sin referencias|¿cuándo\?|¿quién\?|citation needed)\]/giu,
 ];
+/** El parámetro con el que un asistente marca los enlaces que da. */
+const ENLACE_DE_ASISTENTE = /utm_source=(?:chatgpt\.com|openai|copilot\.com|perplexity)/giu;
+/** Palabras con las que no puede acabar una frase: si un párrafo acaba en una, se cortó. */
+const SIN_TERMINAR =
+  /(?:^|[\s(])(?:que|de|del|el|la|los|las|un|una|y|e|o|u|ni|en|con|por|para|a|al|se|su|sus|como|cuando|si|pero|porque|mientras|donde|cuyo|cuya|sin|sobre|entre|hasta|desde|hacia|según|tras)\s*,?$|,$/iu;
 
-export const marcadorDeRelleno: Regla = {
-  id: 'marcador-de-relleno',
-  gravedad: 'error',
-  familia: 'formulas',
-  detecta: 'Huecos que se quedaron sin rellenar: TODO, FIXME, [fecha], [insertar …], lorem ipsum.',
-  porQue: 'Llegarían tal cual al lector.',
-  arreglo: 'Escribe lo que falta o quita la frase.',
-  buscar: (bloques) =>
-    bloques.flatMap((bloque) =>
-      RELLENO.flatMap((patron) => coincidencias(patron, bloque.voz)).map((tramo) => ({
-        bloque,
-        ...tramo,
-        mensaje: `«${citar(bloque, tramo)}» es un hueco sin rellenar.`,
-      })),
+/** Los restos que van en el texto, las marcas de los enlaces y la frase que se corta al final. */
+function restosDe(bloque: BloqueLeido): Hallado[] {
+  const marcas = RESTOS.flatMap((patron) => coincidencias(patron, bloque.voz)).map((tramo) => ({
+    ...tramo,
+    mensaje: `«${citar(bloque, tramo)}» es un resto que no debía llegar al lector.`,
+  }));
+  const enlaces = bloque.direcciones.flatMap((direccion) =>
+    coincidencias(ENLACE_DE_ASISTENTE, bloque.original.slice(direccion.inicio, direccion.fin)).map(
+      (tramo) => ({
+        inicio: direccion.inicio + tramo.inicio,
+        fin: direccion.inicio + tramo.fin,
+        mensaje: 'El enlace lo dio un asistente y nadie lo abrió: lleva su marca.',
+      }),
     ),
-};
+  );
+  return [...marcas, ...enlaces, ...fraseCortada(bloque)];
+}
+
+/** La última frase de un párrafo que acaba en una palabra o un signo con los que no se termina. */
+function fraseCortada(bloque: BloqueLeido): Hallado[] {
+  const ultima = bloque.frases.at(-1);
+  if (bloque.bloque.clase !== 'parrafo' || bloque.bloque.presenta === true || ultima === undefined) return [];
+  const final = bloque.voz.trimEnd();
+  if (final.length !== bloque.original.trimEnd().length || !SIN_TERMINAR.test(final)) return [];
+  return [
+    { inicio: ultima.inicio, fin: final.length, mensaje: 'El párrafo se corta sin terminar la frase.' },
+  ];
+}
+
+export const restos: Regla = reglaPorBloque(
+  {
+    id: 'restos',
+    gravedad: 'error',
+    familia: 'formulas',
+    detecta:
+      'Lo que se quedó por escribir o lo dejó una herramienta: `TODO`, «2025-XX-XX», «[describe aquí…]», `INSERT_SOURCE_URL`, «[oaicite:1]», «turn0search0», «[cita requerida]», un enlace con `utm_source=chatgpt.com` o un párrafo que se corta a mitad de frase.',
+    porQue: 'Llegarían tal cual al lector, y delatan un texto que nadie ha releído.',
+    arreglo: 'Escribe lo que falta o quita la frase. Si era una cita, comprueba la fuente antes de dejarla.',
+  },
+  restosDe,
+);
 
 export const FORMULAS: readonly Regla[] = [
   cubrirse,
@@ -286,6 +325,6 @@ export const FORMULAS: readonly Regla[] = [
   anunciarElCapitulo,
   fraseDeAsistente,
   atribucionVaga,
-  marcadorDeRelleno,
   excusarseEnLasFuentes,
+  restos,
 ];

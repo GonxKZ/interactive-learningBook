@@ -21,6 +21,8 @@ export interface Lectura {
   readonly texto: string;
   /** Lo mismo con las citas también tapadas. Ahí se revisa cómo escribe el autor. */
   readonly voz: string;
+  /** Las direcciones que se ven en el texto, como `https://…`. */
+  readonly direcciones: readonly Tramo[];
   readonly negritas: readonly Tramo[];
   readonly cursivas: readonly Tramo[];
   /** Posición en el archivo del carácter que ocupa `indice` en el texto. */
@@ -120,7 +122,8 @@ export function leer(bloque: Bloque): Lectura {
     original,
     conMarca((pieza) => pieza.clase !== 'texto'),
   );
-  const texto = tapar(sinProsa, direcciones(sinProsa));
+  const enlaces = direcciones(sinProsa);
+  const texto = tapar(sinProsa, enlaces);
 
   const enArchivo = (indice: number): number => {
     let elegida: (typeof colocadas)[number] | undefined;
@@ -132,6 +135,7 @@ export function leer(bloque: Bloque): Lectura {
     original,
     texto,
     voz: tapar(texto, citas(texto)),
+    direcciones: enlaces,
     negritas: conMarca((pieza) => pieza.negrita),
     cursivas: conMarca((pieza) => pieza.cursiva),
     enArchivo,

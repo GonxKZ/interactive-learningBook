@@ -24,6 +24,9 @@ const EQUIVALENCIAS: Readonly<Record<string, string>> = {
   '—': '-',
   '‐': '-',
   '‑': '-',
+  '‒': '-',
+  '―': '-',
+  '−': '-',
   '’': "'",
   '‘': "'",
   '‚': "'",
@@ -37,11 +40,15 @@ const EQUIVALENCIAS: Readonly<Record<string, string>> = {
 };
 const QUE_SUSTITUIR = new RegExp(`[${Object.keys(EQUIVALENCIAS).join('')}]`, 'gu');
 
-/** Minúsculas, sin tildes ni marcas y con un solo espacio entre palabras. */
+/**
+ * Minúsculas, sin tildes ni marcas y con un solo espacio entre palabras. Se quitan también los
+ * caracteres invisibles (el guion de corte, el espacio de anchura cero) que trae un texto copiado de un
+ * PDF o de una web: «lam\u00ADport» es «lamport».
+ */
 export function plegar(texto: string): string {
   return texto
     .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
+    .replace(/[\p{M}\p{Cf}]/gu, '')
     .toLowerCase()
     .replace(QUE_SUSTITUIR, (caracter) => EQUIVALENCIAS[caracter] ?? caracter)
     .replace(/\s+/gu, ' ')

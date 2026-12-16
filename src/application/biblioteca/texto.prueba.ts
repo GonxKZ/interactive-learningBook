@@ -19,6 +19,13 @@ describe('plegar el texto para buscar', () => {
     expect(plegar('C++: 1979–1991')).toBe('c++: 1979-1991');
     expect(plegar('Pieces — Ch. 13')).toBe('pieces - ch. 13');
     expect(plegar('Stroustrup’s FAQ')).toBe("stroustrup's faq");
+    expect(plegar('x86‒64, 1979―1991, Martin−Löf')).toBe('x86-64, 1979-1991, martin-lof');
+  });
+
+  it('quita los caracteres invisibles que trae un texto copiado', () => {
+    expect(plegar('Lam\u00ADport')).toBe('lamport');
+    expect(plegar('Lam\u200Bport\u200D')).toBe('lamport');
+    expect(plegar('\uFEFFTime, \u2060Clocks')).toBe('time, clocks');
   });
 
   it('separa las palabras con un solo espacio y sin bordes', () => {

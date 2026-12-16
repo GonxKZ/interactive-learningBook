@@ -115,7 +115,9 @@ describe('las rayas de adorno', () => {
     const raya = '='.repeat(65);
     expect(
       lineaDeSalidaHtml({ texto: raya, clase: 'texto', ubicacion: null, propia: false }, sinDestino),
-    ).toBe(`<span class="sl" data-clase="texto" data-raya>${raya}\n</span>`);
+    ).toBe(
+      `<span class="sl" data-clase="texto" data-raya data-auditoria="permite-recorte: raya decorativa cortada al ancho de la columna">${raya}\n</span>`,
+    );
     expect(
       lineaDeSalidaHtml({ texto: 'a == b', clase: 'texto', ubicacion: null, propia: false }, sinDestino),
     ).not.toContain('data-raya');

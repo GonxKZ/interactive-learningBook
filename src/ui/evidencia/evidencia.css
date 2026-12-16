@@ -34,6 +34,7 @@
   .salida {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
+    container-type: inline-size;
   }
 
   .codigo > *,
@@ -44,6 +45,7 @@
   .codigo > figcaption,
   .salida > figcaption {
     grid-column: 1;
+    min-inline-size: 0;
   }
 
   .codigo > .boton-copiar,
@@ -52,6 +54,22 @@
     grid-row: 1;
     align-self: start;
     margin: var(--e2) var(--margen-codigo) 0 0;
+  }
+
+  /* Con letra al 200 % en una pantalla estrecha, el botón baja bajo el título para no pisarlo. */
+  @container (inline-size < 16rem) {
+    .codigo > figcaption,
+    .salida > figcaption {
+      grid-column: 1 / -1;
+    }
+
+    .codigo > .boton-copiar,
+    .salida > .boton-copiar {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-self: end;
+      margin: 0 var(--margen-codigo) var(--e2);
+    }
   }
 
   .codigo {
@@ -97,9 +115,11 @@
 
   .codigo-donde {
     color: var(--tinta-secundaria);
+    overflow-wrap: anywhere;
   }
 
   .boton-copiar {
+    position: relative;
     display: none;
     /* Cabe «Copiado» sin que el botón cambie de tamaño. */
     min-inline-size: 9ch;
@@ -111,6 +131,18 @@
     font: inherit;
     cursor: pointer;
     transition: background-color var(--cambio);
+  }
+
+  /* Zona táctil de al menos 44 × 44 px sin engordar visualmente el botón. */
+  .boton-copiar::before,
+  .lugar-cerrar::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    transform: translate(-50%, -50%);
+    inline-size: max(100%, 48px);
+    block-size: max(100%, 48px);
   }
 
   /* Sin JavaScript no puede copiar: no se enseña. */
@@ -409,6 +441,7 @@
   .codigo-llamadas ol {
     margin: 0;
     padding: 0;
+    max-inline-size: var(--ancho-prosa);
     list-style: none;
     counter-reset: llamada;
   }
@@ -445,6 +478,7 @@
   .evidencia-pie p {
     margin: 0;
     padding: 0;
+    max-inline-size: var(--ancho-prosa);
     list-style: none;
   }
 
@@ -477,10 +511,12 @@
 
   .salida-titulo {
     color: var(--tinta);
+    overflow-wrap: anywhere;
   }
 
   .salida-orden {
     flex-basis: 100%;
+    min-inline-size: 0;
   }
 
   .salida-orden::before {
@@ -491,7 +527,13 @@
 
   .salida-datos {
     flex-basis: 100%;
+    min-inline-size: 0;
     font-size: var(--cuerpo-nota);
+    overflow-wrap: anywhere;
+  }
+
+  .salida-marco {
+    min-block-size: 2.75rem;
   }
 
   .salida-nada {
@@ -583,6 +625,10 @@
     color: var(--acento);
   }
 
+  .sl:has(.sl-lugar) {
+    line-height: max(var(--interlinea-interfaz), 1.9);
+  }
+
   .sl-lugar {
     padding: 0;
     border: 0;
@@ -612,7 +658,9 @@
   .salida-resto > summary {
     display: grid;
     grid-template-columns: 1em minmax(0, 1fr);
+    align-content: center;
     gap: 0 var(--e2);
+    min-block-size: 2.75rem;
     padding: var(--e2) var(--margen-codigo);
     cursor: pointer;
     list-style: none;
@@ -717,6 +765,7 @@
   }
 
   .lugar-cerrar {
+    position: relative;
     margin-inline-start: auto;
     padding: 0 var(--e2);
     border: var(--trazo) solid var(--linea-firme);

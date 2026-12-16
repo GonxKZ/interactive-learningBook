@@ -35,6 +35,15 @@ describe('«No es X, es Y»', () => {
     ]);
   });
 
+  it('es un aviso, porque negar una confusión que el lector tiene de verdad es contenido', () => {
+    expect(
+      hallazgosDe(
+        noEsXEsY,
+        '`volatile` no sirve para comunicar hilos: sirve para hablar con el hardware.',
+      ).map((hallazgo) => hallazgo.gravedad),
+    ).toEqual(['aviso']);
+  });
+
   it('no confunde dos capacidades ni un sujeto escrito como código', () => {
     calla(noEsXEsY, [
       'Si bien no puede prevenir los bloqueos, puede detectarlos.',

@@ -96,14 +96,14 @@ function hayAlgoEnMedio(bloque: BloqueLeido, inicio: number, fin: number): boole
 export const noEsXEsY = reglaPorBloque(
   {
     id: 'no-es-x-es-y',
-    gravedad: 'error',
+    gravedad: 'aviso',
     familia: 'construcciones',
     detecta:
       'Negar algo para afirmar lo contrario con el mismo verbo: «no es una dirección: es una promesa».',
     porQue:
-      'Es el giro más repetido de los textos automáticos. Corrige una idea que el lector no tenía y le hace leer dos veces lo que cabe en una.',
+      'Es el giro más repetido de los textos automáticos: corrige una idea que el lector no tenía. Solo hace falta si deshace una confusión que la gente tiene de verdad.',
     arreglo:
-      'Di solo lo que es: «un puntero guarda una promesa». Si la confusión existe de verdad, cuéntala.',
+      'Di solo lo que es: «un puntero guarda una promesa». Si la confusión es real y frecuente, déjala y cuenta de dónde sale.',
   },
   (bloque) =>
     [...bloque.voz.matchAll(NEGACION_REPETIDA)].flatMap((encontrada): Hallado[] => {

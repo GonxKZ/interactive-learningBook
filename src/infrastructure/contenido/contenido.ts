@@ -9,8 +9,10 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { z } from 'zod';
+import { fichasDelRegistro, registrarModulos } from '#aplicacion/laboratorio/registro.ts';
+import type { Registro } from '#aplicacion/laboratorio/registro.ts';
 import type { Biblioteca, Contenido } from '#aplicacion/libro/libro.ts';
-import type { IdCapitulo, IdMotor } from '#dominio/compartido/identificadores.ts';
+import type { IdCapitulo } from '#dominio/compartido/identificadores.ts';
 import { aportaCapitulo } from '#dominio/conexiones/capitulo.ts';
 import type { TextoAportado } from '#dominio/conexiones/capitulo.ts';
 import type { Conexion, Elemento } from '#dominio/conexiones/conexiones.ts';
@@ -19,6 +21,7 @@ import {
   aportaEcuacion,
   aportaFicha,
   aportaHipergrafo,
+  aportaLaboratorio,
   aportaLamina,
   aportaMito,
   aportaPlan,
@@ -30,7 +33,6 @@ import type { Aportacion } from '#dominio/conexiones/datos.ts';
 import { reunir } from '#dominio/conexiones/reunir.ts';
 import type { Seccion } from '#dominio/conexiones/sentidos.ts';
 import type { PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
-import type { FichaDeLaboratorio } from '#dominio/laboratorios/nucleo/motor.ts';
 import { descubrir } from './archivos.ts';
 import type { Archivo, Capitulo } from './archivos.ts';
 import * as esquemas from './esquemas.ts';
@@ -71,8 +73,8 @@ export interface Lectura {
   readonly capitulos: readonly CapituloLeido[];
   /** Texto de cada archivo del plan, por número de volumen, para situar sus capítulos. */
   readonly planes: ReadonlyMap<number, { readonly archivo: string; readonly fuente: string }>;
-  /** Las escenas de cada laboratorio e instrumento. */
-  readonly escenas: ReadonlyMap<IdMotor, readonly string[]>;
+  /** Los laboratorios y los instrumentos, como los ve la interfaz: con sus escenas a mano. */
+  readonly registro: Registro;
   readonly defectos: readonly Defecto[];
   readonly rotas: readonly ConexionRota[];
 }
@@ -131,6 +133,12 @@ interface Origen {
   readonly linea: (conexion: Conexion) => number | null;
 }
 
+/** Dónde se explica cómo se organiza un laboratorio. */
+const CONVENCION_DE_LABORATORIOS = 'Sigue la convención de docs/guias/componentes/laboratorios.md';
+
+/** La carpeta de un laboratorio o de un instrumento: lo que va antes de la primera barra de su nombre. */
+const carpetaDe = ({ nombre }: Archivo): string => nombre.split('/')[0] ?? nombre;
+
 interface Cargado<T> {
   readonly origen: Archivo;
   readonly carga: Carga<T>;
@@ -155,17 +163,29 @@ export async function leerContenido(
       lista.map(async (origen) => ({ origen, carga: await cargar(origen.ruta, origen.archivo, esquema) })),
     );
 
-  const [planes, terminos, mitos, ecuaciones, secuencias, disecciones, laminas, laboratorios] =
-    await Promise.all([
-      cargados(archivos.planes, esquemas.volumen),
-      cargados(archivos.terminos, esquemas.termino),
-      cargados(archivos.mitos, esquemas.mito),
-      cargados(archivos.ecuaciones, esquemas.ecuacion),
-      cargados(archivos.secuencias, esquemas.secuencia),
-      cargados(archivos.disecciones, esquemas.diseccion),
-      cargados(archivos.laminas, esquemas.lamina),
-      cargados(archivos.laboratorios, esquemas.laboratorio),
-    ]);
+  const [
+    planes,
+    terminos,
+    mitos,
+    ecuaciones,
+    secuencias,
+    disecciones,
+    laminas,
+    portadas,
+    mesas,
+    instrumentos,
+  ] = await Promise.all([
+    cargados(archivos.planes, esquemas.volumen),
+    cargados(archivos.terminos, esquemas.termino),
+    cargados(archivos.mitos, esquemas.mito),
+    cargados(archivos.ecuaciones, esquemas.ecuacion),
+    cargados(archivos.secuencias, esquemas.secuencia),
+    cargados(archivos.disecciones, esquemas.diseccion),
+    cargados(archivos.laminas, esquemas.lamina),
+    cargados(archivos.portadas, esquemas.portada),
+    cargados(archivos.mesas, esquemas.mesa),
+    cargados(archivos.instrumentos, esquemas.mesa),
+  ]);
 
   const plan: PlanDeVolumen[] = [];
   const fuentesDelPlan = new Map<number, { readonly archivo: string; readonly fuente: string }>();
@@ -252,27 +272,57 @@ export async function leerContenido(
   const porDiseccion = porId(disecciones, ({ id }) => id, aportaDiseccion);
   const porLamina = porId(laminas, ({ id }) => id, aportaLamina);
 
-  const fichas = new Map<IdMotor, FichaDeLaboratorio>();
-  const escenas = new Map<IdMotor, readonly string[]>();
-  for (const { id, dato, origen, fuente } of validos(laboratorios, ({ ficha }) => ficha.id, [
-    'ficha',
-    'id',
-  ])) {
-    fichas.set(id, dato.ficha);
-    origenes.push({ aportacion: aportaFicha(dato.ficha), archivo: origen.archivo, linea: nombrando(fuente) });
-    try {
-      escenas.set(
-        id,
-        dato.usar((laboratorio) => laboratorio.escenarios.map((escenario) => escenario.id)),
-      );
-    } catch (error) {
-      defectos.push({
-        archivo: origen.archivo,
-        linea: crearLocalizador(fuente)(['usar']),
-        que: `No se pueden leer sus escenas: ${motivoDe(error)}`,
-        arreglo: 'Corrige el error en su registro o en sus escenarios',
-      });
+  // Los laboratorios los casa el registro de la aplicación, el mismo que usa la interfaz: que no haya dos.
+  const conDefectos = new Set<string>();
+  const cargadosBien = <T>(lista: readonly Cargado<T>[]) =>
+    lista.flatMap(({ origen, carga }) => {
+      if (carga.defectos === undefined) return [{ origen, dato: carga.valor, fuente: carga.fuente }];
+      defectos.push(...carga.defectos);
+      conDefectos.add(carpetaDe(origen));
+      return [];
+    });
+  const bienPortadas = cargadosBien(portadas);
+  const bienMesas = cargadosBien(mesas);
+  const bienInstrumentos = cargadosBien(instrumentos);
+  const modulos = <T>(lista: readonly { readonly origen: Archivo; readonly dato: T }[]) =>
+    Object.fromEntries(lista.map(({ origen, dato }) => [`/${origen.archivo}`, dato]));
+  const registro = registrarModulos({
+    portadas: modulos(bienPortadas),
+    mesas: modulos(bienMesas),
+    instrumentos: modulos(bienInstrumentos),
+  });
+  // Se le pregunta carpeta a carpeta para decir dónde está cada cosa que no encaja. Si un archivo ya no
+  // se pudo cargar, lo que diría el registro de su carpeta sería una consecuencia, y se calla.
+  const anotarDelRegistro = (archivo: string, suyo: Registro): void => {
+    for (const que of suyo.defectos) {
+      defectos.push({ archivo, linea: null, que, arreglo: CONVENCION_DE_LABORATORIOS });
     }
+  };
+  for (const carpeta of new Set([...portadas, ...mesas].map(({ origen }) => carpetaDe(origen)))) {
+    if (conDefectos.has(carpeta)) continue;
+    const deAqui = <T>(lista: readonly { readonly origen: Archivo; readonly dato: T }[]) =>
+      modulos(lista.filter(({ origen }) => carpetaDe(origen) === carpeta));
+    anotarDelRegistro(
+      `src/domain/laboratorios/${carpeta}/`,
+      registrarModulos({ portadas: deAqui(bienPortadas), mesas: deAqui(bienMesas), instrumentos: {} }),
+    );
+  }
+  for (const instrumento of bienInstrumentos) {
+    anotarDelRegistro(
+      instrumento.origen.archivo,
+      registrarModulos({ portadas: {}, mesas: {}, instrumentos: modulos([instrumento]) }),
+    );
+  }
+  const fichas = fichasDelRegistro(registro);
+  const conPortada = new Set<string>(fichas.laboratorios.keys());
+  const conFicha = new Set<string>(fichas.mesas.keys());
+  for (const { origen, dato, fuente } of bienPortadas) {
+    if (!conPortada.has(origen.nombre)) continue;
+    origenes.push({ aportacion: aportaLaboratorio(dato), archivo: origen.archivo, linea: nombrando(fuente) });
+  }
+  for (const { origen, dato, fuente } of [...bienMesas, ...bienInstrumentos]) {
+    if (!conFicha.has(origen.nombre)) continue;
+    origenes.push({ aportacion: aportaFicha(dato.ficha), archivo: origen.archivo, linea: nombrando(fuente) });
   }
 
   const capitulos: CapituloLeido[] = [];
@@ -371,13 +421,14 @@ export async function leerContenido(
       disecciones: porDiseccion,
       ecuaciones: porEcuacion,
       secuencias: porSecuencia,
-      laboratorios: fichas,
+      laboratorios: fichas.laboratorios,
+      mesas: fichas.mesas,
       incrustados,
       conexiones: indice,
     },
     capitulos,
     planes: fuentesDelPlan,
-    escenas,
+    registro,
     defectos,
     rotas: situadas,
   };

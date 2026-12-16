@@ -8,12 +8,13 @@
 import type { Anatomia } from '../anatomia/anatomia.ts';
 import type { Diseccion } from '../anatomia/diseccion.ts';
 import type { Lamina } from '../anatomia/lamina.ts';
+import { esIdInstrumento } from '../compartido/identificadores.ts';
 import type { Cita, IdRecurso } from '../compartido/identificadores.ts';
 import type { PlanDeVolumen } from '../curriculo/capitulo.ts';
 import type { Ecuacion } from '../explicaciones/ecuacion.ts';
 import type { Secuencia } from '../explicaciones/secuencia.ts';
 import type { Hipergrafo } from '../hipergrafo/hipergrafo.ts';
-import type { FichaDeLaboratorio } from '../laboratorios/nucleo/motor.ts';
+import type { FichaDeMesa, Laboratorio } from '../laboratorios/nucleo/motor.ts';
 import type { Mito } from '../mitos/mito.ts';
 import type { Termino } from '../ontologia/termino.ts';
 import { terminosMencionados } from '../texto/marcado.ts';
@@ -165,9 +166,24 @@ export function aportaSecuencia(secuencia: Secuencia): Aportacion {
   );
 }
 
-export function aportaFicha(ficha: FichaDeLaboratorio): Aportacion {
-  const aqui: Elemento = ficha.id.startsWith('ins-') ? `instrumento:${ficha.id}` : `laboratorio:${ficha.id}`;
-  return aportacion([aqui], [...citas(aqui, ficha.fuentes), ...mencionesEn(aqui, ficha)]);
+/**
+ * La ficha de una mesa o de un instrumento. El plan y los capítulos nombran el laboratorio, nunca la mesa:
+ * lo que cita una mesa lo cita su laboratorio, que existe por su portada.
+ */
+export function aportaFicha(ficha: FichaDeMesa): Aportacion {
+  const { id } = ficha;
+  if (esIdInstrumento(id)) {
+    const aqui: Elemento = `instrumento:${id}`;
+    return aportacion([aqui], [...citas(aqui, ficha.fuentes), ...mencionesEn(aqui, ficha)]);
+  }
+  const aqui: Elemento = `laboratorio:${id.slice(0, id.indexOf('/'))}`;
+  return aportacion([], [...citas(aqui, ficha.fuentes), ...mencionesEn(aqui, ficha)]);
+}
+
+/** La portada de un laboratorio, que es lo que le da existencia. */
+export function aportaLaboratorio(portada: Laboratorio): Aportacion {
+  const aqui: Elemento = `laboratorio:${portada.id}`;
+  return aportacion([aqui], mencionesEn(aqui, portada));
 }
 
 export function aportaPlan(plan: readonly PlanDeVolumen[]): Aportacion {

@@ -7,7 +7,6 @@ export default {
     omite: ['La optimización.'],
     fuentes: [{ recurso: 'r-cpp23', lugar: '§6.4' }],
   },
-  usar: <Resultado>(
-    con: (laboratorio: { readonly escenarios: readonly { readonly id: string }[] }) => Resultado,
-  ) => con({ escenarios: [{ id: 'solar' }] }),
+  usar: <Resultado>(con: (mesa: { readonly escenarios: readonly { readonly id: string }[] }) => Resultado) =>
+    con({ escenarios: [{ id: 'solar' }] }),
 };

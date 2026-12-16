@@ -108,7 +108,12 @@ const nucleoYPrivilegios = planificar({
     {
       id: 'nucleo-verificado',
       compromiso:
-        'Decir qué demostró seL4 en 2009 sobre unas 8 700 líneas de C, qué quiere decir «probado correcto» en ese trabajo y qué quedó fuera de la prueba.',
+        'Decir qué demostró seL4 en 2009 sobre unas 8700 líneas de C, qué quiere decir «probado correcto» en ese trabajo y qué quedó fuera de la prueba.',
+    },
+    {
+      id: 'escalar-un-nucleo-monolitico',
+      compromiso:
+        'Resumir lo que encontraron Boyd-Wickizer y otros en 2010 con siete aplicaciones en Linux sobre 48 núcleos: los atascos del núcleo del sistema operativo se quitaron con técnicas conocidas, casi siempre repartiendo los datos para no compartir lo que no hace falta.',
     },
     {
       id: 'xv6-como-mapa',
@@ -123,7 +128,7 @@ const nucleoYPrivilegios = planificar({
   laminas: ['lam-modos-del-procesador-y-puertas-de-entrada', 'lam-donde-vive-cada-servicio'],
   instrumentos: ['ins-ejecucion-directa-limitada'],
   rayosx: ['rx-instruccion-privilegiada-en-usuario'],
-  terminos: ['sistema-operativo', 'nucleo', 'modo-privilegiado'],
+  terminos: ['sistema-operativo', 'nucleo-del-sistema-operativo', 'modo-privilegiado'],
   fuentes: [
     '03-libro-2023-ostep-02-intro',
     '03-libro-2023-ostep-06-cpu-mechanisms',
@@ -134,6 +139,7 @@ const nucleoYPrivilegios = planificar({
     '03-guia_curso-2024-mit-61810-l-org',
     '03-paper-1995-engler-exokernel-1995',
     '03-paper-2009-klein-sel4-2009',
+    '03-paper-2010-boyd-wickizer-linux-2010',
   ],
   lecturas: [
     '03-ref-1995-liedtke-ukernel-construction',
@@ -249,7 +255,7 @@ const hilos = planificar({
   id: 'hilos',
   titulo: 'Hilos y cambios de contexto',
   pregunta:
-    'Si dos hilos suman uno a la misma variable diez millones de veces cada uno, ¿por qué no llego a veinte millones?',
+    'Mi programa tiene un solo PID y top dice que usa el 300 % de CPU. ¿Cuántos programas hay ahí dentro?',
   promesa:
     'Sabrás decir qué comparte un hilo con los demás de su proceso y qué es solo suyo, qué ocurre exactamente cuando el núcleo cambia de un hilo a otro y cuánto cuesta ese cambio.',
   bloques: ['E'],
@@ -277,7 +283,7 @@ const hilos = planificar({
     {
       id: 'carrera-en-un-contador',
       compromiso:
-        'Explicar con las tres instrucciones de `contador++` (cargar, sumar, guardar) por qué dos hilos pierden sumas, y reproducirlo en una máquina real.',
+        'Anunciar el primer riesgo de compartir memoria: con dos hilos que incrementan una variable sin coordinarse, el entrelazado de cargar, sumar y guardar pierde cuentas con `-O0`, mientras `-O2` puede reducir el bucle a `addl $10000000` y esconder la carrera, que se estudia entera en el volumen de concurrencia.',
     },
     {
       id: 'que-hay-que-guardar',
@@ -331,7 +337,7 @@ const hilos = planificar({
   hiperaristas: ['he-concurrency-and-memory-models'],
   laminas: ['lam-un-proceso-con-tres-hilos'],
   instrumentos: ['ins-cambio-de-contexto-paso-a-paso', 'ins-contador-compartido'],
-  rayosx: ['rx-dos-hilos-pierden-sumas'],
+  rayosx: ['rx-el-optimizador-esconde-la-carrera'],
   terminos: ['hilo', 'cambio-de-contexto'],
   fuentes: [
     '03-libro-2023-ostep-26-threads-intro',
@@ -600,7 +606,7 @@ const memoriaVirtual = planificar({
     {
       id: 'de-donde-viene-la-paginacion',
       compromiso:
-        'Contar de dónde viene la paginación, el Atlas de Manchester en 1962, y qué parte de aquella idea sigue igual en un procesador de hoy.',
+        'Contar de dónde viene la paginación, el Atlas de Mánchester en 1962, y qué parte de aquella idea sigue igual en un procesador de hoy.',
     },
     {
       id: 'mapa-de-un-espacio',
@@ -615,7 +621,7 @@ const memoriaVirtual = planificar({
     {
       id: 'la-mmu',
       compromiso:
-        'Decir qué hace la MMU en cada acceso, con qué datos trabaja y qué ocurre cuando no encuentra la traducción o el permiso no alcanza, y que los dispositivos que escriben en memoria pasan por otra unidad parecida, la IOMMU de `mover-datos`.',
+        'Decir qué hace la MMU en cada acceso, con qué datos trabaja y qué ocurre cuando no encuentra la traducción o el permiso no alcanza, y que los dispositivos que escriben en memoria pasan por otra unidad parecida, la IOMMU presentada en el volumen 1.',
     },
     {
       id: 'aislar',
@@ -822,12 +828,12 @@ const tlb = planificar({
     {
       id: 'quien-rellena-la-tlb',
       compromiso:
-        'Comparar la TLB que rellena el hardware recorriendo las tablas (x86-64, AArch64) con la que rellena el sistema operativo cuando falla (MIPS), y qué deja libre cada diseño.',
+        'Comparar la TLB que rellena el hardware recorriendo las tablas (x86-64, AArch64) con la que rellena el sistema operativo cuando falla (MIPS), qué deja libre cada diseño y qué política de reemplazo elige qué entrada expulsar cuando la TLB se llena.',
     },
     {
       id: 'alcance',
       compromiso:
-        'Calcular el alcance de una TLB (número de entradas por tamaño de página) y compararlo con la memoria que toca un programa real.',
+        'Calcular el alcance de una TLB (número de entradas por tamaño de página) con las cifras de Zen 4, 72 entradas en el primer nivel de datos y 3072 en el segundo (288 KiB y 12 MiB con páginas de 4 KiB), y compararlo con la memoria que toca un programa real.',
     },
     {
       id: 'varias-tlb',
@@ -882,6 +888,7 @@ const tlb = planificar({
     '03-libro-2023-ostep-19-vm-tlbs',
     'drepper-2007-memory',
     'intel-2026-sdm-vol3a',
+    'amd-2023-sog-zen4-57647',
     '03-especificacion-2019-arm-mmu-guide-2020',
     '03-paper-2010-barr-pwc-2010',
     '03-paper-2013-clements-radixvm-2013',
@@ -943,7 +950,7 @@ const fallosDePagina = planificar({
     {
       id: 'reservar-comprometer-residir',
       compromiso:
-        'Separar tres cantidades que se suelen confundir (espacio de direcciones reservado, memoria comprometida y memoria residente) y medir las tres en un mismo programa.',
+        'Separar tres cantidades que se suelen confundir (direcciones reservadas, memoria comprometida y memoria residente) y medir las tres en un mismo programa.',
     },
     {
       id: 'paginas-de-guarda',
@@ -1174,7 +1181,7 @@ const reemplazoDePaginas = planificar({
     {
       id: 'recolector-contra-paginacion',
       compromiso:
-        'Explicar por qué un recolector de basura que recorre un montón medio expulsado al disco convierte cada recolección en hiperpaginación, y qué propuso CRAMM en 2006.',
+        'Explicar por qué un recolector de basura, que recorre todo lo que el programa puede alcanzar para saber qué sigue vivo, convierte cada recolección en hiperpaginación si el montón está medio expulsado al disco, y qué propuso CRAMM en 2006.',
     },
   ],
   prerrequisitos: ['fallos-de-pagina'],
@@ -1209,8 +1216,9 @@ const reemplazoDePaginas = planificar({
 
 const paginasEnormes = planificar({
   id: 'paginas-enormes',
-  titulo: 'Páginas de dos megas',
-  pregunta: '¿Por qué una base de datos pide páginas de 2 MiB, y por qué otras aconsejan desactivarlas?',
+  titulo: 'Páginas enormes',
+  pregunta:
+    '¿Por qué mi programa recorre la misma memoria casi el doble de rápido con páginas de 2 MiB, y por qué a veces gasta más memoria con ellas?',
   promesa:
     'Sabrás calcular cuánto cubre una entrada de TLB con páginas de 4 KiB, 2 MiB y 1 GiB, pedirle páginas enormes a Linux de las dos maneras que admite y explicar lo que cuestan.',
   bloques: ['E'],
@@ -1309,7 +1317,7 @@ const medirLaMemoria = planificar({
   id: 'medir-la-memoria',
   titulo: 'Cuánta memoria usa esto',
   pregunta:
-    'top dice que mi programa usa 104 MB y el monitor del sistema dice 25. ¿Cuál de los dos se equivoca?',
+    'Cuatro copias de mi programa marcan cien megas cada una en top, pero al abrirlas la memoria libre solo baja cien. ¿Cuánto ocupa de verdad cada una?',
   promesa:
     'Sabrás leer la memoria residente, la proporcional y la única de un proceso, estimar cuánta necesita de verdad, ponerle un límite con un grupo de control y reconocer cuándo importa en qué nodo NUMA está.',
   bloques: ['E', 'D'],
@@ -1327,7 +1335,7 @@ const medirLaMemoria = planificar({
     {
       id: 'memoria-proporcional',
       compromiso:
-        'Calcular la memoria proporcional (PSS) repartiendo cada página compartida entre quienes la comparten, y comprobar la cuenta con cuatro procesos que comparten 100 MiB.',
+        'Calcular la memoria proporcional (PSS) repartiendo cada página compartida entre quienes la comparten, y comprobar el cálculo con cuatro procesos que comparten 100 MiB.',
     },
     {
       id: 'memoria-unica',
@@ -1366,7 +1374,7 @@ const medirLaMemoria = planificar({
     {
       id: 'acceso-no-uniforme',
       compromiso:
-        'Medir el acceso no uniforme a la memoria (NUMA), que presentó `mover-datos`: nodos, distancias y por qué la misma lectura tarda distinto según el núcleo que la haga.',
+        'Medir el acceso no uniforme a la memoria (NUMA), presentado en el volumen 1: nodos, distancias y por qué la misma lectura tarda distinto según el núcleo que la haga.',
     },
     {
       id: 'politicas-numa',
@@ -1584,7 +1592,7 @@ const virtualizacionYContenedores = planificar({
     {
       id: 'limites-de-un-contenedor',
       compromiso:
-        'Explicar cómo usa un contenedor los grupos de control para limitar memoria y procesador, con lo aprendido en `medir-la-memoria`.',
+        'Explicar cómo usa un contenedor los grupos de control para limitar memoria y procesador, con lo aprendido al medir la memoria de un grupo.',
     },
     {
       id: 'seccomp',
@@ -1637,7 +1645,7 @@ const leerOtrosLenguajes = planificar({
     {
       id: 'programa-de-partida',
       compromiso:
-        'Leer una versión corta del programa de las partículas de `leer-un-programa`, con una sola partícula que avanza tres pasos de 3 en 3, y nombrar sus piezas (el tipo `struct particula`, la función `mover`, que recibe la dirección `&p`, la variable `p`, el bucle `for`, la impresión con `printf` y las llaves) para buscarlas después en los otros seis lenguajes.',
+        'Leer una versión corta del primer programa de las partículas en C, con una sola partícula que avanza tres pasos de 3 en 3, y nombrar sus piezas (el tipo `struct particula`, la función `mover`, que recibe la dirección `&p`, la variable `p`, el bucle `for`, la impresión con `printf` y las llaves) para buscarlas después en los otros seis lenguajes.',
     },
     {
       id: 'preguntas-para-un-lenguaje-nuevo',
@@ -2028,7 +2036,7 @@ const delArchivoAlProceso = planificar({
     {
       id: 'la-pila-inicial',
       compromiso:
-        'Dibujar la pila inicial de un proceso según el ABI de System V (`argc`, `argv`, el entorno y el vector auxiliar) y leer el vector auxiliar de un proceso real.',
+        'Dibujar la pila inicial de un proceso según la ABI de System V (`argc`, `argv`, el entorno y el vector auxiliar) y leer el vector auxiliar de un proceso real.',
     },
     {
       id: 'enlazador-dinamico',
@@ -2117,7 +2125,7 @@ const structsPorDentro = planificar({
     {
       id: 'lo-que-dice-la-norma',
       compromiso:
-        'Separar lo que fija la norma de C sobre una `struct` (el orden de los miembros, el relleno que puede haber entre ellos y al final pero nunca al principio, el puntero que apunta a la vez a la `struct` y a su primer miembro) de lo que deja en manos del ABI.',
+        'Separar lo que fija la norma de C sobre una `struct` (el orden de los miembros, el relleno que puede haber entre ellos y al final pero nunca al principio, el puntero que apunta a la vez a la `struct` y a su primer miembro) de lo que deja en manos de la ABI.',
     },
     {
       id: 'alineacion',
@@ -2127,7 +2135,7 @@ const structsPorDentro = planificar({
     {
       id: 'calcular-una-struct',
       compromiso:
-        'Calcular a mano el desplazamiento de cada miembro, el tamaño y la alineación de una `struct` con la regla del ABI de System V, y comprobarlo con `offsetof` y `sizeof`.',
+        'Calcular a mano el desplazamiento de cada miembro, el tamaño y la alineación de una `struct` con la regla de la ABI de System V, y comprobarlo con `offsetof` y `sizeof`.',
     },
     {
       id: 'de-donde-sale-el-relleno',
@@ -2152,7 +2160,7 @@ const structsPorDentro = planificar({
     {
       id: 'campos-de-bits',
       compromiso:
-        'Explicar los campos de bits, por qué el orden de los bits dentro de la palabra lo fija el ABI y no la norma, y leer los bytes de uno en x86-64.',
+        'Explicar los campos de bits, por qué el orden de los bits dentro de la palabra lo fija la ABI y no la norma, y leer los bytes de uno en x86-64.',
     },
     {
       id: 'uniones',
@@ -2400,14 +2408,9 @@ const pedirYDevolverMemoria = planificar({
         'Explicar qué propone la especificación técnica de `defer` para C, todavía en borrador, y qué errores de los caminos de salida evitaría.',
     },
     {
-      id: 'a-mano-o-con-recolector',
-      compromiso:
-        'Explicar el resultado de Hertz y Berger en 2005 (un recolector de basura necesitó cinco veces más memoria para igualar el tiempo de la gestión explícita, y con tres veces iba un 17 % más lento) y qué dice eso sobre elegir.',
-    },
-    {
       id: 'dos-preguntas-distintas',
       compromiso:
-        'Distinguir cómo se reparte la memoria (el trabajo del asignador) de cómo se decide cuándo liberarla (a mano, por propiedad, contando referencias o recolectando), y ver que se combinan de muchas formas.',
+        'Distinguir cómo se reparte la memoria (el trabajo del asignador) de cómo se decide cuándo liberarla (a mano, por propiedad, con conteo de referencias o con un recolector de basura), y ver que se combinan de muchas formas.',
     },
   ],
   prerrequisitos: ['punteros-y-arrays', 'ambito-y-vida'],
@@ -2436,7 +2439,6 @@ const pedirYDevolverMemoria = planificar({
     '04-libro-2024-modern-c',
     '04-guia_curso-2019-gingerbill-1',
     '04-especificacion-2026-wg14-defer-n3928',
-    '04-paper-2005-hertz-gcvsmalloc-2005',
     '04-libro-2026-beej-c',
     '04-libro-2026-beej-clr',
     '03-libro-2023-ostep-14-vm-api',
@@ -2602,12 +2604,12 @@ const asignadorPorDentro = planificar({
     {
       id: 'de-donde-sale-la-fragmentacion',
       compromiso:
-        'Explicar la observación de Wilson de que la fragmentación nace cuando objetos vecinos mueren en momentos distintos, y lo que midieron Johnstone y Wilson en 1998 en programas reales.',
+        'Explicar la observación de Wilson de que la fragmentación nace cuando objetos vecinos mueren en momentos distintos, el resultado de Robson que él recoge (en el peor caso ningún asignador la evita) y lo que midieron Johnstone y Wilson en 1998 en programas reales, donde casi no aparece.',
     },
     {
       id: 'dlmalloc-y-glibc',
       compromiso:
-        'Recorrer las piezas del asignador de glibc, que deriva de ptmalloc y este de dlmalloc: contenedores por tamaño, el trozo superior y varias arenas para los hilos.',
+        'Recorrer las piezas del asignador de glibc, que deriva de ptmalloc y este de dlmalloc: contenedores por tamaño, el trozo superior, varias arenas para los hilos y las listas que no fusionan al liberar (los fastbins de `mallopt` y la caché por hilo que nombra el mensaje «double free detected in tcache 2»), por las que un bloque liberado puede seguir ocupando memoria.',
     },
     {
       id: 'brk-o-mmap',
@@ -2669,7 +2671,7 @@ const arenasPoolsYSlabs = planificar({
   pregunta:
     'Si sé que todos mis objetos mueren a la vez al final de cada fotograma, ¿por qué tengo que liberarlos uno a uno?',
   promesa:
-    'Sabrás elegir entre una arena, un asignador de pila, un pool, un slab y un sistema buddy según lo que sepas de tus objetos (cuánto viven, cuánto miden, cuánto cuesta construirlos) y medir lo que ganas frente a malloc.',
+    'Sabrás elegir entre una arena, un asignador en pila, un pool, un slab y un sistema buddy según lo que sepas de tus objetos (cuánto viven, cuánto miden, cuánto cuesta construirlos) y medir lo que ganas frente a malloc.',
   bloques: ['H'],
   temas: [
     {
@@ -2685,12 +2687,12 @@ const arenasPoolsYSlabs = planificar({
     {
       id: 'escribir-una-arena',
       compromiso:
-        'Escribir una arena en C que respete la alineación, encadene bloques nuevos cuando se llena y permita volver a un punto anterior.',
+        'Escribir una arena en C que respete la alineación, que crezca de una de dos formas (encadenando bloques nuevos, o reservando direcciones de golpe y comprometiendo páginas según avanza, como propone Fleury) y que permita volver a un punto anterior.',
     },
     {
-      id: 'asignador-de-pila',
+      id: 'asignador-en-pila',
       compromiso:
-        'Explicar el asignador de pila, en el que lo último pedido es lo primero que se libera, y en qué programas encaja.',
+        'Explicar el asignador en pila, en el que lo último pedido es lo primero que se libera, y en qué programas encaja.',
     },
     {
       id: 'pool',
@@ -2725,7 +2727,7 @@ const arenasPoolsYSlabs = planificar({
     {
       id: 'buddy-en-linux',
       compromiso:
-        'Leer `/proc/buddyinfo` y explicar cómo reparte Linux sus páginas físicas con un sistema buddy.',
+        'Leer `/proc/buddyinfo`, explicar cómo reparte Linux sus páginas físicas con un sistema buddy y situar el asignador de arranque del núcleo y `vmalloc` cuando hacen falta direcciones contiguas sin marcos contiguos.',
     },
     {
       id: 'regiones',
@@ -2764,7 +2766,7 @@ const arenasPoolsYSlabs = planificar({
   hiperaristas: ['he-full-stack-memory-and-ownership'],
   laboratorios: ['lab04'],
   laminas: ['lam-cinco-asignadores-una-secuencia', 'lam-slab-con-colores'],
-  instrumentos: ['ins-sistema-buddy'],
+  instrumentos: ['ins-sistema-buddy', 'ins-arena-que-reserva-direcciones'],
   rayosx: ['rx-arena-frente-a-malloc'],
   terminos: ['arena', 'pool', 'slab', 'sistema-buddy'],
   fuentes: [
@@ -2828,12 +2830,12 @@ const asignadoresMultinucleo = planificar({
     {
       id: 'jemalloc',
       compromiso:
-        'Explicar el diseño de jemalloc, que Evans escribió en 2006 para FreeBSD: varias arenas repartidas entre los hilos y clases de tamaño.',
+        'Explicar el diseño de jemalloc, que Evans escribió en 2006 para FreeBSD: varias arenas repartidas entre los hilos, clases de tamaño y la entrega al sistema operativo, con un retraso que se ajusta (`decay`), de las páginas que se quedan libres.',
     },
     {
       id: 'tcmalloc',
       compromiso:
-        'Explicar las tres partes de TCMalloc (una caché delante, listas centrales en medio y el montón de páginas detrás) y por qué añadió cachés por CPU: con una por hilo, la memoria crecía con el número de hilos.',
+        'Explicar las tres partes de TCMalloc (una caché delante, listas centrales en medio y el montón de páginas detrás), por qué añadió cachés por CPU (con una por hilo, la memoria crecía con el número de hilos) y cómo las toca sin cerrojos gracias a las secuencias reiniciables (`rseq`) de Linux.',
     },
     {
       id: 'mimalloc',
@@ -2856,14 +2858,9 @@ const asignadoresMultinucleo = planificar({
         'Explicar cómo Mesh (2019) junta dos páginas medio vacías en una sola cuando sus objetos no se pisan, y así compacta la memoria de un programa en C sin mover ningún puntero.',
     },
     {
-      id: 'repartir-por-nucleo',
-      compromiso:
-        'Resumir lo que encontraron Boyd-Wickizer y otros en 2010 con siete aplicaciones en Linux sobre 48 núcleos: los atascos de Linux se quitaron con técnicas conocidas, casi siempre repartiendo los datos para no compartir lo que no hace falta.',
-    },
-    {
       id: 'probar-otro-asignador',
       compromiso:
-        'Cambiar el asignador de un programa sin recompilarlo y medir a la vez tiempo y memoria para decidir si compensa.',
+        'Cambiar el asignador de un programa sin recompilarlo poniendo una variable de entorno delante de la orden (`LD_PRELOAD=… programa`), y medir a la vez tiempo y memoria para decidir si compensa.',
     },
   ],
   prerrequisitos: ['arenas-pools-y-slabs', 'hilos', 'coherencia'],
@@ -2886,7 +2883,6 @@ const asignadoresMultinucleo = planificar({
     '04-paper-2019-powers-mesh-2019',
     '04-paper-2005-feng-vam-2005',
     '04-paper-2002-berger-phd-2002',
-    '03-paper-2010-boyd-wickizer-linux-2010',
     '04-especificacion-2026-gnu-glibc-memory-manual',
   ],
 });
@@ -3075,7 +3071,7 @@ const procedenciaDePunteros = planificar({
     {
       id: 'procedencia-en-llvm',
       compromiso:
-        'Explicar qué propusieron Lee y otros en 2018 para que las optimizaciones de alto nivel de LLVM no se contradigan con el código de bajo nivel que convierte punteros en enteros.',
+        'Explicar qué propusieron Lee y otros en 2018 para que las optimizaciones de LLVM, la parte de clang que transforma el programa antes de generar código, no se contradigan con el código que convierte punteros en enteros.',
     },
     {
       id: 'rust-tiene-procedencia',
@@ -3137,7 +3133,7 @@ const erroresDeMemoria = planificar({
     {
       id: 'errores-con-malloc',
       compromiso:
-        'Recorrer la lista de errores comunes con `malloc` de OSTEP (no pedir memoria, pedir de menos, no inicializar, no liberar, liberar antes de tiempo, liberar dos veces, pasar a `free` lo que no toca) con un ejemplo de cada uno.',
+        'Recorrer la lista de errores comunes con `malloc` de OSTEP (olvidar pedir memoria, pedir de menos, no inicializar, no liberar, liberar antes de tiempo, liberar dos veces, pasar a `free` lo que no toca) con un ejemplo de cada uno.',
     },
     {
       id: 'espaciales-y-temporales',
@@ -3177,12 +3173,12 @@ const erroresDeMemoria = planificar({
     {
       id: 'fugas-y-ciclos',
       compromiso:
-        'Distinguir una fuga por olvido de un ciclo de objetos que se apuntan entre sí y que el recuento de referencias nunca libera.',
+        'Distinguir una fuga por olvido de un ciclo de objetos que se apuntan entre sí y que el conteo de referencias nunca libera.',
     },
     {
       id: 'problema-aba',
       compromiso:
-        'Explicar el problema ABA en una pila sin cerrojos (un nodo se libera y se reutiliza mientras otro hilo compara su dirección) y cómo lo evita un contador de generación.',
+        'Explicar el problema ABA con una dirección reutilizada: se guarda un puntero, el objeto se libera, `malloc` entrega la misma dirección a otro y comparar direcciones da por bueno un objeto que ya es otro; y cómo lo evita un contador de generación. La versión con hilos, en una pila sin cerrojos, se cuenta en el volumen de concurrencia.',
     },
     {
       id: 'seguridad-de-tipos',
@@ -3192,7 +3188,7 @@ const erroresDeMemoria = planificar({
     {
       id: 'la-pregunta-que-falla',
       compromiso:
-        'Ordenar los errores según la pregunta de `ambito-y-vida` que falla en cada uno (dónde se ve, cuánto dura, cuándo está vivo) y usar esa clasificación para depurar.',
+        'Ordenar los errores según la pregunta sobre un nombre que falla en cada uno (dónde se ve, cuánto dura, cuándo está vivo) y usar esa clasificación para depurar.',
     },
     {
       id: 'mas-que-un-valor-raro',
@@ -3226,7 +3222,7 @@ const erroresDeMemoria = planificar({
   ],
   hiperaristas: ['he-provenance-aliasing-and-memory-safety'],
   laboratorios: ['lab04'],
-  laminas: ['lam-mapa-de-errores-de-memoria', 'lam-aba-en-una-pila-sin-cerrojos'],
+  laminas: ['lam-mapa-de-errores-de-memoria', 'lam-la-misma-direccion-otro-objeto'],
   instrumentos: ['ins-errores-paso-a-paso'],
   rayosx: ['rx-uso-tras-liberar-lee-otro-dueno', 'rx-desbordamiento-con-mensaje-enganoso'],
   terminos: [
@@ -3444,7 +3440,7 @@ const defensasDeMemoria = planificar({
     {
       id: 'punteros-etiquetados',
       compromiso:
-        'Volver a los punteros etiquetados de `detectores-de-memoria` para ver qué hace el hardware con los bits que la dirección no necesita (el byte alto que AArch64 permite ignorar) y por qué rompen la idea de que un puntero es un entero con una dirección.',
+        'Volver a los punteros etiquetados del capítulo anterior para ver qué hace el hardware con los bits que la dirección no necesita (el byte alto que AArch64 permite ignorar) y por qué rompen la idea de que un puntero es un entero con una dirección.',
     },
     {
       id: 'capacidades',

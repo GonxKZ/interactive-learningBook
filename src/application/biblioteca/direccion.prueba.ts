@@ -73,6 +73,8 @@ describe('el filtro en la dirección de la página', () => {
   it('con un solo extremo de años, el otro es el del catálogo', () => {
     expect(leerDireccion('?desde=2000', universo).anios).toEqual({ desde: 2000, hasta: 2026 });
     expect(leerDireccion('?hasta=1950', universo).anios).toEqual({ desde: 1936, hasta: 1950 });
+    expect(leerDireccion('?desde=2100', universo).anios).toEqual({ desde: 2100, hasta: 2100 });
+    expect(leerDireccion('?hasta=1900', universo).anios).toEqual({ desde: 1900, hasta: 1900 });
     expect(leerDireccion('?desde=dosmil', universo).anios).toBeNull();
     expect(leerDireccion('?desde=1e3', universo).anios).toBeNull();
   });

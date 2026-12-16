@@ -58,11 +58,17 @@ export function normalizarTexto(texto: string): string {
   return caracteres.slice(0, LARGO_MAXIMO_DEL_TEXTO).join('').trimEnd();
 }
 
+/**
+ * Recorta los años al catálogo, que deja las mismas obras. Un intervalo que cae entero fuera no se
+ * recorta: no deja ninguna, y recortarlo lo convertiría en el primer o el último año, que sí tienen.
+ */
 function normalizarAnios(anios: Intervalo | null, catalogo: Intervalo): Intervalo | null {
   if (anios === null || !Number.isInteger(anios.desde) || !Number.isInteger(anios.hasta)) return null;
-  const dentro = (anio: number): number => Math.min(catalogo.hasta, Math.max(catalogo.desde, anio));
-  const desde = dentro(Math.min(anios.desde, anios.hasta));
-  const hasta = dentro(Math.max(anios.desde, anios.hasta));
+  const menor = Math.min(anios.desde, anios.hasta);
+  const mayor = Math.max(anios.desde, anios.hasta);
+  if (mayor < catalogo.desde || menor > catalogo.hasta) return { desde: menor, hasta: mayor };
+  const desde = Math.max(menor, catalogo.desde);
+  const hasta = Math.min(mayor, catalogo.hasta);
   return desde === catalogo.desde && hasta === catalogo.hasta ? null : { desde, hasta };
 }
 

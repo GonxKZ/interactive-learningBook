@@ -61,10 +61,14 @@ export function leerDireccion(busqueda: string, universo: Universo): Filtro {
   const ultimo = (nombre: string): string | undefined => valores.get(nombre)?.at(-1);
   const desde = anio(ultimo('desde'));
   const hasta = anio(ultimo('hasta'));
+  // Con un solo extremo, el otro es el del catálogo; salvo que se pase de largo, y entonces no hay nada.
   const anios: Intervalo | null =
     desde === null && hasta === null
       ? null
-      : { desde: desde ?? universo.anios.desde, hasta: hasta ?? universo.anios.hasta };
+      : {
+          desde: desde ?? Math.min(universo.anios.desde, hasta ?? universo.anios.desde),
+          hasta: hasta ?? Math.max(universo.anios.hasta, desde ?? universo.anios.hasta),
+        };
   return normalizar(
     {
       texto: ultimo('q') ?? '',

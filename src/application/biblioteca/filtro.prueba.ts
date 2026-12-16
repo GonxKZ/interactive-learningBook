@@ -48,6 +48,17 @@ describe('forma normal de un filtro', () => {
     });
   });
 
+  it('un intervalo que cae entero fuera del catálogo se queda como está, porque no deja ninguna obra', () => {
+    expect(normalizar(con({ anios: { desde: 2040, hasta: 2030 } }), universo).anios).toEqual({
+      desde: 2030,
+      hasta: 2040,
+    });
+    expect(normalizar(con({ anios: { desde: 1800, hasta: 1935 } }), universo).anios).toEqual({
+      desde: 1800,
+      hasta: 1935,
+    });
+  });
+
   it('un intervalo que abarca todo el catálogo es no filtrar por años', () => {
     expect(normalizar(con({ anios: { desde: 1900, hasta: 2100 } }), universo).anios).toBeNull();
     expect(normalizar(con({ anios: { desde: 1936, hasta: 2026 } }), universo).anios).toBeNull();

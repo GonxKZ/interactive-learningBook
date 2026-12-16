@@ -1,0 +1,33 @@
+{
+  "id": "ambito-y-vida/tipos-distintos",
+  "huella": "ff7ef152416938d0749e990d544b6f32bf76e786b2543e8e31f95dd0b501a8d7",
+  "huellas": {
+    "manifiesto": "7301f24d6b482590da15a6683f11682a4c93086ca435d2a15a087b729648aaf1",
+    "archivos": [
+      {
+        "nombre": "banco.c",
+        "huella": "ceae39140db300d8acd7d5a8b05289e0d8c6cebad937d57b46ac327a691d88aa"
+      },
+      {
+        "nombre": "cajero.c",
+        "huella": "089cd8c4249a2861d0a762ef7e507c538b1830c89efe675e39f84a5baa4c6bd0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:24:42.468Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra banco.c cajero.c -o cajero && ./cajero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n",
+      "errores": ""
+    }
+  ]
+}

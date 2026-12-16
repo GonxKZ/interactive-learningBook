@@ -1,0 +1,29 @@
+{
+  "id": "ambito-y-vida/por-hilo",
+  "huella": "2118817ac945550409b829b9f499e3201634b07216148efb1939f8cde7ed990a",
+  "huellas": {
+    "manifiesto": "a2e5e7a82a34923e0e6e7ffd9e51b2f46818c702b531ce5e4f7ae5a6acd41f1c",
+    "archivos": [
+      {
+        "nombre": "hilos.c",
+        "huella": "d150202c9a62b7b655e20d7d8ad741a6513f8a433d9be4073b34447463030ad7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:24:41.931Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra hilos.c -o hilos && ./hilos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hilo A: cuenta = 1000\nhilo B: cuenta = 1000\nhilo principal: cuenta = 0\n",
+      "errores": ""
+    }
+  ]
+}

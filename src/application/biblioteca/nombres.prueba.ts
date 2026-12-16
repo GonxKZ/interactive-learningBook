@@ -3,18 +3,26 @@ import {
   cifra,
   cuantasObras,
   FAMILIAS_DE_LICENCIA,
+  NOMBRE_DE_FACETA,
   NOMBRE_DE_NIVEL,
+  NOMBRE_DE_ORDEN,
   NOMBRE_DE_TIPO,
   nombreDeRuta,
   TIPOS_EN_ORDEN,
 } from './nombres.ts';
+import { FACETAS, ORDENES } from './filtro.ts';
 
 const distintos = (valores: readonly string[]): boolean => new Set(valores).size === valores.length;
 
 describe('nombres de las opciones', () => {
   it('cada tipo y cada nivel tiene un nombre propio', () => {
     expect(TIPOS_EN_ORDEN).toEqual(['libro', 'articulo', 'especificacion', 'curso', 'comercial']);
-    for (const nombres of [Object.values(NOMBRE_DE_TIPO), Object.values(NOMBRE_DE_NIVEL)]) {
+    for (const nombres of [
+      Object.values(NOMBRE_DE_TIPO),
+      Object.values(NOMBRE_DE_NIVEL),
+      FACETAS.map((faceta) => NOMBRE_DE_FACETA[faceta]),
+      ORDENES.map((orden) => NOMBRE_DE_ORDEN[orden]),
+    ]) {
       expect(nombres.every((nombre) => nombre.trim() !== '')).toBe(true);
       expect(distintos(nombres)).toBe(true);
     }

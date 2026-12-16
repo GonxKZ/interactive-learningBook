@@ -6,6 +6,7 @@
  * que prohíben el uso comercial y, al final, las que dependen del permiso de alguien.
  */
 import type { Nivel, TipoDeRecurso } from '#dominio/catalogo/recurso.ts';
+import type { Faceta, Orden } from './filtro.ts';
 
 export const NOMBRE_DE_TIPO: Readonly<Record<TipoDeRecurso, string>> = {
   libro: 'Libro',
@@ -82,3 +83,21 @@ export function cuantasObras(cuantas: number): string {
   if (cuantas === 0) return 'Ninguna obra';
   return `${cifra(cuantas)} ${cuantas === 1 ? 'obra' : 'obras'}`;
 }
+
+/** Cómo se llama cada faceta en la página. */
+export const NOMBRE_DE_FACETA: Readonly<Record<Faceta, string>> = {
+  carpeta: 'Carpeta',
+  tipo: 'Tipo',
+  nivel: 'Nivel',
+  acceso: 'Acceso',
+  licencia: 'Licencia',
+  tema: 'Tema',
+  ruta: 'Ruta de lectura',
+};
+
+export const NOMBRE_DE_ORDEN: Readonly<Record<Orden, string>> = {
+  anio: 'Por año, de lo antiguo a lo reciente',
+  'anio-desc': 'Por año, de lo reciente a lo antiguo',
+  titulo: 'Por título',
+  lectura: 'En el orden en que conviene leerlas',
+};

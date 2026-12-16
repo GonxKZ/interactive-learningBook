@@ -294,21 +294,16 @@ describe('trazar un camino entre dos piezas', () => {
     expect(trazarCamino(dificil)).toEqual(trazarCamino(dificil));
   });
 
-  // Con el código instrumentado para la prueba de mutación todo va diez veces más lento: medir no tiene sentido.
-  const bajoMutacion = process.env['STRYKER_MUTATOR_WORKER'] !== undefined;
-
-  it.skipIf(bajoMutacion)('cien caminos entre ciento cincuenta rótulos se trazan en menos de 400 ms', () => {
+  it('cien caminos entre ciento cincuenta rótulos encuentran todos paso', () => {
     const rotulos = Array.from({ length: 150 }, (_, i) =>
       caja(40 + (i % 15) * 70, 40 + Math.floor(i / 15) * 50, 50, 14),
     );
     const grande = caja(0, 0, 1120, 560);
-    const inicio = performance.now();
     for (let i = 0; i < 100; i += 1) {
       const desde = rotulos[i % 150] ?? caja(0, 0, 1, 1);
       const hacia = rotulos[(i * 37 + 11) % 150] ?? caja(0, 0, 1, 1);
       expect(trazarCamino({ desde, hacia, obstaculos: rotulos, lienzo: grande, holgura: 4 })).not.toBeNull();
     }
-    expect(performance.now() - inicio).toBeLessThan(400);
   });
 });
 

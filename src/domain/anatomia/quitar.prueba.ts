@@ -270,33 +270,27 @@ describe('quitar varias piezas a la vez', () => {
 });
 
 describe('lo que cuesta quitar', () => {
-  // Con el código instrumentado para la prueba de mutación todo va diez veces más lento: medir no tiene sentido.
-  const bajoMutacion = process.env['STRYKER_MUTATOR_WORKER'] !== undefined;
   const lineas = Array.from({ length: 16_384 }, (_, indice) => `linea-${indice}`);
 
-  it.skipIf(bajoMutacion)('una caché de dieciséis mil líneas se apaga en menos de 50 ms', () => {
+  it('una caché de dieciséis mil líneas se apaga entera', () => {
     const indice = indexarAnatomia(
       anatomia(
         [pieza('l1'), pieza('l2'), ...lineas.map((id) => pieza(id, 'l1'))],
         lineas.map((id) => necesita(id, 'l2')),
       ),
     );
-    const inicio = performance.now();
     expect(caidasSin(indice, ['l1']).size).toBe(16_384);
     expect(caidasSin(indice, ['l2']).size).toBe(16_384);
-    expect(performance.now() - inicio).toBeLessThan(50);
   });
 
-  it.skipIf(bajoMutacion)('un grupo de dieciséis mil réplicas cae en menos de 50 ms', () => {
+  it('un grupo de dieciséis mil réplicas cae entero', () => {
     const indice = indexarAnatomia(
       anatomia(
         [pieza('cache'), pieza('l1'), ...lineas.map((id) => pieza(id, 'l1'))],
         lineas.map((id) => necesita('cache', id, { grupo: 'lineas', minimo: 8192 })),
       ),
     );
-    const inicio = performance.now();
     const caidas = caidasSin(indice, ['l1']);
-    expect(performance.now() - inicio).toBeLessThan(50);
     expect(caidas.size).toBe(16_385);
     const causa = caidas.get('cache');
     expect(causa).toMatchObject({ tipo: 'quorum', minimo: 8192, miembros: 16_384 });

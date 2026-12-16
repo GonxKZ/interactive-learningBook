@@ -19,11 +19,6 @@ describe('datos/ortografia/grafo.es.json', () => {
     expect(revision.defectosDelSello).toEqual([]);
   });
 
-  it('no añade signos de apertura: ningún texto del grafo es una pregunta ni una exclamación', () => {
-    const textos = [...entrada.correcciones.values()].flatMap((campos) => [...campos.values()]);
-    expect(textos.filter((texto) => /[¿¡]/u.test(texto))).toEqual([]);
-  });
-
   it.skipIf(biblioteca === null)('lleva el sello que sale del grafo original que hay en disco', () => {
     expect(revision.selloNuevo).toEqual(entrada.sello);
   });

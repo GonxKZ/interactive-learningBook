@@ -3,7 +3,7 @@
  *
  * La integración continua no tiene la biblioteca, así que no puede comparar cada corrección con su
  * texto original. Lo que sí puede es recalcular, desde las correcciones, la huella de sus esqueletos
- * (el texto sin tildes ni signos de apertura) y compararla con la que se tomó de los textos originales
+ * (el texto sin las marcas que la regla deja poner) y compararla con la que se tomó de los textos originales
  * al sellar con la biblioteca en disco. Si alguien cambia una letra después, la huella ya no coincide.
  */
 import { createHash } from 'node:crypto';

@@ -61,7 +61,7 @@ if (fallos > 0) {
 } else {
   console.log(
     `✓ ${String(contar(correcciones))} textos corregidos de los ${String(contar(original.grafo.textos))} del grafo, ` +
-      `en ${String(correcciones.size)} elementos. Todos respetan el original: solo cambian tildes y signos de apertura.`,
+      `en ${String(correcciones.size)} elementos. Todos respetan el original: solo ponen tildes, eñes y diéresis.`,
   );
 }
 

@@ -45,7 +45,7 @@ export function defectosDeForma(correcciones: Correcciones): readonly string[] {
   return defectos;
 }
 
-/** Lo que se comprueba contra el grafo original: que exista, que respete el invariante y que haga falta. */
+/** Lo que se comprueba contra el grafo original: que exista, que respete la regla y que haga falta. */
 export function defectosContraElGrafo(grafo: GrafoLeido, correcciones: Correcciones): readonly string[] {
   const defectos: string[] = [];
   for (const [id, campos] of correcciones) {
@@ -63,7 +63,7 @@ export function defectosContraElGrafo(grafo: GrafoLeido, correcciones: Correccio
       const diferencia = dondeDifieren(original, corregido);
       if (diferencia !== null) {
         defectos.push(
-          `${id} · ${campo}: cambia algo más que tildes y signos de apertura ` +
+          `${id} · ${campo}: ${diferencia.motivo} ` +
             `(«${diferencia.original}» en el original, «${diferencia.corregido}» en la corrección).`,
         );
       } else if (corregido === original) {

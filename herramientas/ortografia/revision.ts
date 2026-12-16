@@ -1,6 +1,6 @@
 /**
- * Junta todas las comprobaciones de la ortografía del grafo. La usan la orden `comprobar.ts` y la
- * prueba de los datos, así que las dos dicen siempre lo mismo.
+ * Junta todas las comprobaciones de la ortografía del grafo. La orden `comprobar.ts` y la prueba de los
+ * datos no añaden reglas propias: las dos se fían de lo que devuelve `revisar`.
  */
 import { avisosDeOrtografia } from './avisos.ts';
 import { aplicar, type Correcciones, defectosContraElGrafo, defectosDeForma } from './correcciones.ts';

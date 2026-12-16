@@ -87,11 +87,20 @@ describe('defectosContraElGrafo', () => {
     expect(defectos[0]).toMatch(new RegExp(`01_fundamentos · ${campo}`, 'u'));
   });
 
-  it('señala una corrección que cambia letras y muestra dónde', () => {
+  it('señala una corrección que cambia letras, dice qué hace y muestra dónde', () => {
     const corregido = { '01_fundamentos': { title: 'Fundamentos del cálculo' } };
-    const defectos = defectosContraElGrafo(grafo, leerCorrecciones(corregido));
-    expect(defectos).toHaveLength(1);
-    expect(defectos[0]).toMatch(/01_fundamentos · title.*«amentos de calculo».*«amentos del calculo»/u);
+    expect(defectosContraElGrafo(grafo, leerCorrecciones(corregido))).toEqual([
+      '01_fundamentos · title: cambia, quita o añade un carácter ' +
+        '(«amentos de calculo» en el original, «amentos del cálculo» en la corrección).',
+    ]);
+  });
+
+  it('señala una corrección que pone una marca que la regla no admite', () => {
+    const negado = { '01_fundamentos': { description: 'Computabilidad y lógica booleana\u0338.' } };
+    expect(defectosContraElGrafo(grafo, leerCorrecciones(negado))).toEqual([
+      '01_fundamentos · description: pone una marca que la regla no admite ' +
+        '(«ca booleana.» en el original, «ca booleana\u0338.» en la corrección).',
+    ]);
   });
 
   it('señala una corrección idéntica al original, que sobra', () => {

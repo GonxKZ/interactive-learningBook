@@ -1119,6 +1119,532 @@ export const volumen5: PlanDeVolumen = {
       lecturas: ['09-2021-pep-0659-specializing-adaptive-interpreter'],
       hilos: ['particulas'],
     }),
+    planificar({
+      id: 'recolectar-basura',
+      titulo: 'Saber qué memoria sigue viva',
+      pregunta:
+        'Si en mi programa nadie llama a free, ¿cómo sabe el recolector qué memoria puede reutilizar sin romper nada?',
+      promesa:
+        'Sabrás seguir a mano un conteo de referencias y un marcado con tres colores sobre el mismo grafo, decir qué deja cada uno sin liberar y por qué todo recolector real mezcla los dos.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'lisp-1960',
+          compromiso:
+            'Cómo recuperaba memoria el Lisp de McCarthy en 1960: lista libre, registros base, marcado cambiando el signo y un ciclo de recuperación que tardaba varios segundos.',
+        },
+        {
+          id: 'raices',
+          compromiso:
+            'Qué son las raíces (variables locales, registros, globales, referencias desde código nativo) y cuáles tiene la JVM y cuáles el intérprete del mini-lenguaje.',
+        },
+        {
+          id: 'alcanzable-frente-a-vivo',
+          compromiso:
+            'Por qué el recolector considera vivo todo lo alcanzable desde las raíces aunque el programa no lo vaya a usar más, y qué memoria se queda por eso.',
+        },
+        {
+          id: 'mutador-y-recolector',
+          compromiso:
+            'Qué llaman mutador los artículos de recolección (el programa, que cambia punteros) y qué tiene que saber el recolector de cada cambio.',
+        },
+        {
+          id: 'conteo-de-referencias',
+          compromiso:
+            'Cómo libera memoria el conteo de referencias en cuanto un contador llega a cero, cuánto cuesta cada escritura de puntero (Ungar midió un 15 % de CPU en Smalltalk) y por qué los ciclos nunca llegan a cero.',
+        },
+        {
+          id: 'conteo-diferido',
+          compromiso:
+            'Cómo el conteo diferido deja de contar las referencias desde la pila para abaratar las escrituras, y qué tiene que hacer después para no liberar nada vivo.',
+        },
+        {
+          id: 'marcado-y-barrido',
+          compromiso:
+            'Cómo marca un recolector de trazado todo lo alcanzable y luego barre lo demás, paso a paso sobre un grafo pequeño.',
+        },
+        {
+          id: 'tres-colores',
+          compromiso:
+            'El marcado con tres colores de Dijkstra: blanco sin visitar, gris pendiente y negro terminado, y la lista de grises como trabajo pendiente.',
+        },
+        {
+          id: 'parar-el-mundo',
+          compromiso:
+            'Por qué el recolector más sencillo detiene todos los hilos del programa mientras marca, y cómo se ve esa pausa en el registro de la JVM.',
+        },
+        {
+          id: 'dualidad-de-bacon',
+          compromiso:
+            'La teoría de Bacon, Cheng y Rajan: trazar recorre la materia viva y contar la muerta, y cada recolector real es una mezcla de los dos.',
+        },
+        {
+          id: 'ciclos-en-la-practica',
+          compromiso:
+            'Qué pasa con un ciclo en CPython, en Rust con Rc y en C++ con shared_ptr, medido con gc.collect, valgrind y LeakSanitizer.',
+        },
+        {
+          id: 'cuando-recolectar',
+          compromiso:
+            'Cuándo decide un recolector ponerse a trabajar (al agotarse la memoria, por umbral, por crecimiento) con el montón autoajustable del capítulo 26 de Nystrom como ejemplo.',
+        },
+        {
+          id: 'escenas-del-laboratorio-7',
+          compromiso:
+            'Las tres primeras escenas del laboratorio 7: raíces y alcanzables, conteo frente a ciclo y marcado tricolor sobre el mismo grafo de objetos.',
+        },
+      ],
+      prerrequisitos: ['pedir-y-devolver-memoria', 'objetos-y-valores', 'jvm'],
+      dialogaCon: [
+        'lisp',
+        'punteros-inteligentes',
+        'limites-del-recolector',
+        'pyobject',
+        'errores-de-memoria',
+      ],
+      hitos: ['ms-2004-bacon-unified-theory-gc'],
+      hiperaristas: ['he-full-stack-memory-and-ownership'],
+      laboratorios: ['lab07'],
+      laminas: ['lam-raices-de-la-jvm', 'lam-conteo-y-trazado'],
+      terminos: [
+        'recoleccion-de-basura',
+        'conjunto-raiz',
+        'alcanzabilidad',
+        'mutador',
+        'conteo-de-referencias',
+        'marcado-y-barrido',
+        'marcado-tricolor',
+        'parar-el-mundo',
+        'ciclo-de-referencias',
+      ],
+      fuentes: [
+        '05-1960-mccarthy-recursive-functions-symbolic-expressions',
+        '09-1992-wilson-uniprocessor-garbage-collection-techniques',
+        '09-2004-bacon-cheng-rajan-unified-theory-of-gc',
+        '09-1975-dijkstra-et-al-ewd520-on-the-fly-gc',
+        '06-2021-nystrom-crafting-interpreters-26-garbage-collection',
+        '09-1984-ungar-generation-scavenging',
+      ],
+      lecturas: [
+        '09-ref-2023-the-garbage-collection-handbook-the-art-of-automatic-memory-',
+        '09-ref-2001-concurrent-cycle-collection-in-reference-counted-systems-eco',
+      ],
+      hilos: ['mini-lenguaje'],
+    }),
+    planificar({
+      id: 'mover-lo-vivo',
+      titulo: 'Recolectores que mueven los objetos',
+      pregunta:
+        'Si el recolector mueve mis objetos de sitio, ¿cómo se entera el resto del programa de su nueva dirección, y por qué recorrer el mismo array puede ir diez veces más rápido después de una recolección?',
+      promesa:
+        'Sabrás ejecutar a mano una copia de Cheney, decir cuándo conviene barrer y cuándo copiar o compactar, y explicar por qué un recolector conservador no puede mover nada.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'barrer-y-dejar-huecos',
+          compromiso:
+            'Qué hace un recolector que no mueve: barre lo muerto a listas libres por tamaños, y la fragmentación que eso deja, como la de malloc.',
+        },
+        {
+          id: 'reserva-por-incremento',
+          compromiso:
+            'Por qué reservar en un bloque libre contiguo es sumar a un puntero, casi como en la pila, y cómo lo reparten los TLAB de HotSpot entre hilos.',
+        },
+        {
+          id: 'compactacion',
+          compromiso:
+            'Cómo una compactación desliza los objetos vivos hacia un extremo conservando su orden, en tres pasadas: calcular destinos, corregir punteros y mover.',
+        },
+        {
+          id: 'semiespacios',
+          compromiso:
+            'Cómo copia un recolector de semiespacios todo lo vivo de un espacio al otro, y por qué necesita el doble de memoria.',
+        },
+        {
+          id: 'algoritmo-de-cheney',
+          compromiso:
+            'El algoritmo de Cheney de 1970: el espacio de destino hace de cola de un recorrido en anchura, sin pila ni recursión, ejecutado a mano.',
+        },
+        {
+          id: 'punteros-de-reenvio',
+          compromiso:
+            'Para qué deja un recolector que copia un puntero de reenvío en cada objeto que ya ha movido, y qué pasaría sin él con un objeto alcanzable por dos caminos.',
+        },
+        {
+          id: 'coste-proporcional-a-lo-vivo',
+          compromiso:
+            'Por qué el trabajo de una copia depende de lo vivo y no de lo muerto, y qué significa eso para un programa que crea mucha basura de vida corta.',
+        },
+        {
+          id: 'orden-tras-mover',
+          compromiso:
+            'Cómo la copia cambia el orden de los objetos al del recorrido y la compactación lo conserva, con el array barajado de Shipilev medido en esta máquina.',
+        },
+        {
+          id: 'localidad-frente-a-espacio',
+          compromiso:
+            'Qué midieron Blackburn, Cheng y McKinley en 2004: con poco montón gana el marcado y barrido, con mucho gana copiar por los fallos de caché que se ahorra.',
+        },
+        {
+          id: 'saber-que-es-un-puntero',
+          compromiso:
+            'Por qué un recolector que mueve necesita saber con exactitud qué palabras son punteros, y de dónde lo saca la JVM (mapas de punteros de cada marco y cada clase).',
+        },
+        {
+          id: 'recolector-conservador',
+          compromiso:
+            'Cómo recolecta Boehm en C tratando como puntero toda palabra que lo parezca, por qué entonces no puede mover nada, y el entero que mantiene vivo un bloque en esta máquina.',
+        },
+        {
+          id: 'cinta-de-baker',
+          compromiso:
+            'La cinta de Baker de 1992: un recolector incremental que no copia, pensado para cuando hay punteros que no se pueden trazar.',
+        },
+        {
+          id: 'mover-y-direcciones',
+          compromiso:
+            'Qué ve un programa Java de un objeto que se mueve (nada: la dirección cambia y el hash de identidad no) y por qué el código nativo tiene que fijar los objetos antes de tocarlos.',
+        },
+      ],
+      prerrequisitos: ['recolectar-basura', 'asignador-por-dentro'],
+      dialogaCon: [
+        'objetos-en-java',
+        'datos-y-cache',
+        'recoleccion-generacional',
+        'cuatro-regimenes-de-memoria',
+      ],
+      hitos: ['ms-1988-boehm-conservative-gc'],
+      laboratorios: ['lab07'],
+      instrumentos: ['ins-localidad-tras-copiar'],
+      laminas: ['lam-semiespacios'],
+      terminos: [
+        'compactacion',
+        'recoleccion-por-copia',
+        'reserva-por-incremento',
+        'puntero-de-reenvio',
+        'recolector-conservador',
+        'recolector-exacto',
+      ],
+      fuentes: [
+        '09-1992-wilson-uniprocessor-garbage-collection-techniques',
+        '09-1988-boehm-weiser-gc-uncooperative-environment',
+        '09-2004-blackburn-cheng-mckinley-myths-and-realities-gc-performance',
+        '09-2019-shipilev-quark-11-moving-gc-locality',
+        '09-2019-shipilev-quark-04-tlab-allocation',
+        '09-1992-baker-the-treadmill-real-time-gc',
+        '09-1995-wilson-et-al-dynamic-storage-allocation-survey',
+      ],
+      lecturas: ['09-ref-1970-a-nonrecursive-list-compacting-algorithm-cacm-13-11-677-678'],
+    }),
+    planificar({
+      id: 'recoleccion-generacional',
+      titulo: 'Casi todos los objetos mueren jóvenes',
+      pregunta:
+        'Mi programa crea millones de objetos por segundo y el recolector apenas se nota. ¿Cómo lo consigue, y qué paga en cada escritura de puntero a cambio?',
+      promesa:
+        'Sabrás leer el registro de una recolección joven y su tabla de edades, explicar para qué sirven la barrera de escritura y la tabla de tarjetas, y encontrar el bucle que retrasa un punto seguro.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'hipotesis-generacional',
+          compromiso:
+            'Qué dice la hipótesis generacional débil, con qué datos se apoya (Ungar, la guía de HotSpot) y en qué programas deja de cumplirse.',
+        },
+        {
+          id: 'generation-scavenging',
+          compromiso:
+            'El recolector de Ungar de 1984 para Smalltalk: copiar a menudo solo los objetos nuevos y promocionar los que sobreviven, con menos del 2 % de CPU.',
+        },
+        {
+          id: 'eden-y-supervivientes',
+          compromiso:
+            'Cómo se organiza la generación joven de HotSpot (eden y dos espacios supervivientes) y qué pasa en una recolección menor, leída en el registro real.',
+        },
+        {
+          id: 'edad-y-promocion',
+          compromiso:
+            'Cómo cuenta HotSpot la edad de cada objeto, cuándo lo promociona a la generación vieja y por qué el umbral cambia, con la tabla de edades medida.',
+        },
+        {
+          id: 'punteros-entre-generaciones',
+          compromiso:
+            'Por qué recolectar solo la generación joven exige conocer todos los punteros de la vieja a la joven, y qué se perdería sin ellos.',
+        },
+        {
+          id: 'conjunto-recordado',
+          compromiso:
+            'Qué guarda un conjunto recordado (en Ungar, objetos viejos que apuntan a nuevos; en G1, zonas que apuntan a la región que se va a recoger).',
+        },
+        {
+          id: 'barrera-de-escritura',
+          compromiso:
+            'Qué es una barrera de escritura (código que se ejecuta en cada escritura de puntero) y por qué no hace falta en las variables locales.',
+        },
+        {
+          id: 'tabla-de-tarjetas',
+          compromiso:
+            'Cómo dejó Hölzle la barrera en dos instrucciones marcando tarjetas de 2^k palabras, y qué tiene que recorrer después el recolector.',
+        },
+        {
+          id: 'coste-de-las-barreras',
+          compromiso:
+            'Cuánto cuesta escribir una referencia con Epsilon, Serial, Parallel, G1, ZGC y Shenandoah, medido en esta máquina, y por qué G1 paga más.',
+        },
+        {
+          id: 'puntos-seguros',
+          compromiso:
+            'Qué es un punto seguro: un lugar del código donde el hilo puede pararse y la JVM sabe dónde está cada puntero, y cómo se sondea con una página protegida.',
+        },
+        {
+          id: 'bucles-sin-sondeo',
+          compromiso:
+            'Por qué un bucle contado sin sondeos retrasa a todos los hilos que esperan una recolección, con los 140 ms frente a 0,1 ms medidos con y sin sondeos.',
+        },
+        {
+          id: 'g1-por-regiones',
+          compromiso:
+            'Cómo organiza G1 el montón en regiones del mismo tamaño con generaciones lógicas, elige qué regiones recoger según un objetivo de pausa y por qué pasó a ser el recolector por defecto (JEP 248).',
+        },
+      ],
+      prerrequisitos: ['mover-lo-vivo'],
+      dialogaCon: ['compilacion-jit', 'recoleccion-concurrente', 'objetos-en-java'],
+      hitos: ['ms-1984-dijkstra-baker-ungar-gc-evolution'],
+      laboratorios: ['lab07'],
+      instrumentos: ['ins-tabla-de-edades'],
+      laminas: ['lam-monton-generacional'],
+      rayosx: ['rx-barrera-de-escritura'],
+      terminos: [
+        'hipotesis-generacional',
+        'promocion',
+        'conjunto-recordado',
+        'barrera-de-escritura',
+        'tabla-de-tarjetas',
+        'punto-seguro',
+      ],
+      fuentes: [
+        '09-1984-ungar-generation-scavenging',
+        '09-1993-holzle-fast-write-barrier-generational-gc',
+        '09-2026-hotspot-gc-tuning-guide-se25',
+        '09-2016-oracle-obe-java-gc-basics',
+        '09-2019-shipilev-quark-13-intergenerational-barriers',
+        '09-2019-shipilev-quark-22-safepoint-polls',
+        '09-2017-jep-248-g1-default-gc',
+      ],
+      lecturas: ['09-ref-2004-garbage-first-garbage-collection-ismm-2004'],
+    }),
+    planificar({
+      id: 'recoleccion-concurrente',
+      titulo: 'Recolectar sin parar el programa',
+      pregunta:
+        'Si el recolector trabaja mientras mi programa sigue cambiando punteros, ¿cómo evita liberar un objeto que acabo de guardar en un sitio que ya había revisado?',
+      promesa:
+        'Sabrás construir a mano la carrera que pierde un objeto vivo durante un marcado concurrente, explicar cómo la impide cada barrera y leer las pausas de G1, ZGC y Shenandoah en el registro de la JVM.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'pausas-y-tamano-del-monton',
+          compromiso:
+            'Por qué una pausa que para el programa crece con lo vivo y con el montón, y qué objetivos de pausa se ponen G1, ZGC y Shenandoah.',
+        },
+        {
+          id: 'incremental-concurrente-paralelo',
+          compromiso:
+            'Qué significan incremental (a ratos), concurrente (a la vez que el programa) y paralelo (con varios hilos del recolector), con un recolector real de cada tipo.',
+        },
+        {
+          id: 'el-objeto-perdido',
+          compromiso:
+            'La carrera que pierde un objeto vivo cuando se marca a la vez que el programa: un negro que pasa a apuntar a un blanco y el camino gris que desaparece.',
+        },
+        {
+          id: 'invariante-de-dijkstra',
+          compromiso:
+            'El invariante de Dijkstra y Lamport de 1975 (ninguna arista de negro a blanco) y la regla de sombrear el destino al crear una arista, con la historia de las trampas en que cayeron.',
+        },
+        {
+          id: 'actualizacion-incremental',
+          compromiso:
+            'Cómo funciona una barrera de actualización incremental, que vigila el puntero nuevo, y qué tiene que repasar el recolector al final.',
+        },
+        {
+          id: 'instantanea-al-inicio',
+          compromiso:
+            'Cómo funciona la instantánea al inicio, que guarda el puntero viejo antes de pisarlo, por qué conserva basura nacida durante el marcado y quién la usa (G1, Shenandoah).',
+        },
+        {
+          id: 'barrera-de-lectura-de-baker',
+          compromiso:
+            'La barrera de lectura de Baker de 1978: el programa nunca ve un puntero al espacio de origen porque cada lectura lo copia o lo corrige antes.',
+        },
+        {
+          id: 'pauseless-y-c4',
+          compromiso:
+            'Cómo llevaron Click, Tene y Wolf la barrera de lectura a una instrucción de procesador en 2005, y cómo C4 la llevó a x86 con generaciones en 2011.',
+        },
+        {
+          id: 'punteros-coloreados',
+          compromiso:
+            'Qué guarda ZGC en los bits de una referencia y cómo cambian de una recolección a otra, leídos en crudo con Unsafe en esta máquina.',
+        },
+        {
+          id: 'barreras-de-carga',
+          compromiso:
+            'Qué comprueba una barrera de carga de ZGC al leer una referencia del montón y qué hace cuando el color no es el esperado.',
+        },
+        {
+          id: 'reubicacion-concurrente',
+          compromiso:
+            'Cómo mueven ZGC y Shenandoah objetos mientras el programa los usa, y por qué hace falta una tabla de reenvío fuera del objeto o un puntero dentro.',
+        },
+        {
+          id: 'generaciones-en-zgc',
+          compromiso:
+            'Por qué ZGC añadió generaciones en JDK 21 (JEP 439), pasó a usarlas por defecto (JEP 474) y quitó el modo sin generaciones (JEP 490), y qué hace Shenandoah (JEP 404).',
+        },
+        {
+          id: 'lo-que-cuesta-la-baja-latencia',
+          compromiso:
+            'Qué se paga por pausas de microsegundos: barreras en cada acceso, CPU de los hilos del recolector y más memoria, con las cifras de JEP 333 y las medidas aquí.',
+        },
+      ],
+      prerrequisitos: ['recoleccion-generacional', 'hilos'],
+      dialogaCon: [
+        'ocurre-antes',
+        'sin-cerrojos',
+        'reciclar-memoria-compartida',
+        'cuatro-regimenes-de-memoria',
+      ],
+      hitos: ['ms-2005-click-tene-pauseless-c4-gc', 'ms-2023-zgc-valhalla-modern-jvm'],
+      laboratorios: ['lab07'],
+      laminas: ['lam-invariante-tricolor'],
+      rayosx: ['rx-puntero-coloreado'],
+      terminos: [
+        'recoleccion-concurrente',
+        'barrera-de-lectura',
+        'actualizacion-incremental',
+        'instantanea-al-inicio',
+        'puntero-coloreado',
+      ],
+      fuentes: [
+        '09-1975-dijkstra-et-al-ewd520-on-the-fly-gc',
+        '09-1978-baker-list-processing-in-real-time',
+        '09-2005-click-tene-wolf-the-pauseless-gc-algorithm',
+        '09-2011-tene-iyengar-wolf-c4-continuously-concurrent-compacting-collecto',
+        '09-2018-jep-333-zgc-experimental',
+        '09-2023-jep-439-generational-zgc',
+        '09-2019-jep-189-shenandoah-experimental',
+      ],
+      lecturas: [
+        '09-2020-jep-377-zgc-production',
+        '09-2020-jep-379-shenandoah-production',
+        '09-2024-jep-474-zgc-generational-default',
+        '09-2025-jep-490-zgc-remove-nongenerational',
+        '09-2025-jep-404-generational-shenandoah',
+        '09-2024-yang-temperature-aware-gc-thesis-with-zgc',
+        '09-ref-2016-shenandoah-an-open-source-concurrent-compacting-garbage-coll',
+        '09-ref-2022-deep-dive-into-zgc-a-modern-garbage-collector-in-openjdk-acm',
+      ],
+    }),
+    planificar({
+      id: 'limites-del-recolector',
+      titulo: 'Lo que el recolector no hace',
+      pregunta:
+        'Tengo recolector de basura y aun así mi programa se queda sin memoria o sin descriptores de archivo. ¿Qué está pasando?',
+      promesa:
+        'Sabrás encontrar fugas lógicas, decir cuándo cierra el recolector un recurso (casi nunca a tiempo), elegir entre referencias blandas, débiles y fantasma, y escribir un recolector de marcado y barrido para el mini-lenguaje.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'alcanzable-pero-inutil',
+          compromiso:
+            'Qué es una fuga lógica: memoria alcanzable que el programa ya no va a usar, con la caché que nunca suelta y el OutOfMemoryError medido.',
+        },
+        {
+          id: 'recursos-que-no-son-memoria',
+          compromiso:
+            'Por qué el recolector no sirve para cerrar archivos, sockets o cerrojos: se activa por falta de memoria y no por falta de descriptores, con el programa que falla en la apertura 253.',
+        },
+        {
+          id: 'conteo-y-recursos',
+          compromiso:
+            'Por qué el mismo programa no falla en CPython (el conteo cierra cada archivo al soltarlo) y qué avisa -X dev con ResourceWarning.',
+        },
+        {
+          id: 'cerrar-con-bloques',
+          compromiso:
+            'Cómo dan vida delimitada a un recurso try-with-resources, with y RAII, y por qué el Arena de JEP 454 lo aplica a la memoria fuera del montón.',
+        },
+        {
+          id: 'finalizacion',
+          compromiso:
+            'Qué es un finalizador, cuándo se ejecuta, cómo puede resucitar su objeto y por qué Java lo declaró obsoleto en JEP 421.',
+        },
+        {
+          id: 'cleaner',
+          compromiso:
+            'Qué cambia Cleaner respecto a finalize (registro explícito, sin acceso al objeto) y qué sigue sin garantizar.',
+        },
+        {
+          id: 'destructores-frente-a-finalizadores',
+          compromiso:
+            'La comparación de Boehm de 2003: un destructor de C++ se ejecuta en un punto concreto del programa y un finalizador cuando quiere el recolector, en otro hilo.',
+        },
+        {
+          id: 'fuerza-de-las-referencias',
+          compromiso:
+            'Qué es alcanzable fuerte, blando, débil y fantasma según java.lang.ref, y qué hace el recolector con cada referencia.',
+        },
+        {
+          id: 'caches-con-referencias-debiles',
+          compromiso:
+            'Cuándo sirve un WeakHashMap o un WeakValueDictionary, y por qué un valor que apunta a su clave impide soltar la entrada, medido.',
+        },
+        {
+          id: 'alcanzabilidad-hasta-el-ultimo-uso',
+          compromiso:
+            'Por qué en Java una variable local deja de mantener vivo su objeto tras su último uso y no al final del bloque, según el quark 8 de Shipilev.',
+        },
+        {
+          id: 'finalizar-ciclos-en-python',
+          compromiso:
+            'Cómo finaliza CPython objetos que forman ciclos desde PEP 442 y qué hace el recolector de ciclos con ellos.',
+        },
+        {
+          id: 'mini-recolector',
+          compromiso:
+            'Un recolector de marcado y barrido para el mini-lenguaje: raíces, lista de grises, barrido y tabla débil de cadenas internadas, siguiendo a Nystrom.',
+        },
+        {
+          id: 'probar-un-recolector',
+          compromiso:
+            'Cómo se buscan los errores de un recolector: recolectar en cada reserva para que un puntero olvidado falle enseguida, como en el modo de estrés de Nystrom.',
+        },
+      ],
+      prerrequisitos: ['recolectar-basura', 'raii'],
+      dialogaCon: ['punteros-inteligentes', 'pyobject', 'clausuras', 'interprete'],
+      mitos: [9],
+      laboratorios: ['lab07'],
+      instrumentos: ['ins-mini-recolector'],
+      laminas: ['lam-fuerza-de-las-referencias'],
+      terminos: [
+        'fuga-logica',
+        'finalizador',
+        'resurreccion-de-objeto',
+        'referencia-debil',
+        'referencia-blanda',
+        'referencia-fantasma',
+      ],
+      fuentes: [
+        '09-2026-java-lang-ref-package-javadoc',
+        '09-2022-jep-421-deprecate-finalization',
+        '09-2003-boehm-destructors-finalizers-and-synchronization-slides',
+        '09-2020-shipilev-quark-08-local-var-reachability',
+        '09-2024-jep-454-foreign-function-memory-api',
+        '06-2021-nystrom-crafting-interpreters-26-garbage-collection',
+      ],
+      lecturas: ['09-2013-pep-0442-safe-object-finalization', '09-2026-python-library-weakref'],
+      hilos: ['mini-lenguaje'],
+    }),
   ],
 };
 

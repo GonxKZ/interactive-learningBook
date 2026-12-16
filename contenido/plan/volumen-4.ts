@@ -2133,7 +2133,7 @@ const punterosInteligentes = planificar({
     {
       id: 'bloque-de-control',
       compromiso:
-        'El bloque de control en libstdc++: contador de propietarios, contador de observadores, eliminador y asignador, con su disposición medida con make_shared y sin él.',
+        'El bloque de control en libstdc++: contador de propietarios, contador de observadores, eliminador y asignador de memoria, con su disposición medida con make_shared y sin él.',
     },
     {
       id: 'contador-atomico',
@@ -2829,7 +2829,7 @@ const plantillasDeClase = planificar({
     {
       id: 'argumentos-por-defecto',
       compromiso:
-        'Argumentos de plantilla por defecto, como el asignador de vector, y cómo aparecen escritos enteros en los mensajes de error.',
+        'Argumentos de plantilla por defecto, como el asignador de memoria de vector, y cómo aparecen escritos enteros en los mensajes de error.',
     },
   ],
   prerrequisitos: ['parametrizar', 'teoria-de-tipos'],
@@ -3446,7 +3446,7 @@ const conceptos = planificar({
     {
       id: 'historia',
       compromiso:
-        'La historia: el diseño de 2005 (N1758), ConceptGCC (Gregor y Järvi, 2006), los conceptos de C++0x abandonados en 2009, la reunión de Palo Alto de 2011, Concepts Lite, la especificación técnica y la entrada en C++20.',
+        'La historia: el diseño de 2005 (N1758), ConceptGCC (Gregor, Järvi, Siek, Stroustrup, Dos Reis y Lumsdaine, 2006), los conceptos de C++0x retirados en 2009, la reunión de Palo Alto de 2011, Concepts Lite, la especificación técnica y la entrada en C++20.',
     },
     {
       id: 'conceptos-y-clases-de-tipos',
@@ -3491,6 +3491,8 @@ const conceptos = planificar({
     '08-paper-2018-sutter-p1141r2-constrained-declarations',
     '08-book-2009-stepanov-elements-of-programming',
     '08-paper-2025-stroustrup-concept-based-gp',
+    '07-spec-2023-wg21-cpp23-n4950',
+    '05-2020-stroustrup-hopl4-thriving-cpp-2006-2020',
   ],
   lecturas: ['08-paper-2006-gregor-jarvi-oopsla06', '08-ref-2014-stepanov-rose-fm2gp'],
 });
@@ -3576,7 +3578,11 @@ const subsuncionDeRestricciones = planificar({
     '08-paper-2017-sutton-p0734r0-concepts',
     '08-paper-2025-jabot-p2841r7-concept-template-params',
     '07-spec-2026-wg21-cpp26-n5050',
+    '07-spec-2023-wg21-cpp23-n4950',
+    '07-spec-2026-gcc-cxx-status',
+    '07-spec-2026-clang-cxx-status',
   ],
+  lecturas: ['05-2020-stroustrup-hopl4-thriving-cpp-2006-2020'],
 });
 
 const paquetesYLambdas = planificar({
@@ -3761,7 +3767,7 @@ const contenedoresIteradoresYAlgoritmos = planificar({
   pregunta:
     '¿Cómo consiguió la STL que el mismo std::sort ordene un array de C, un vector y un deque sin herencia ni punteros a función, y por qué no ordena una std::list?',
   promesa:
-    'Sabrás explicar el diseño de Stepanov (contenedores, iteradores y algoritmos), las categorías de iteradores y sus conceptos de C++20, qué garantiza cada algoritmo en complejidad, cómo funcionan los asignadores (también los polimórficos) y por qué conviene no escribir bucles a mano.',
+    'Sabrás explicar el diseño de Stepanov (contenedores, iteradores y algoritmos), las categorías de iteradores y sus conceptos de C++20, qué garantiza cada algoritmo en complejidad, cómo funcionan los asignadores de memoria (también los polimórficos) y por qué conviene no escribir bucles a mano.',
   bloques: ['J'],
   temas: [
     {
@@ -3792,7 +3798,7 @@ const contenedoresIteradoresYAlgoritmos = planificar({
     {
       id: 'complejidad',
       compromiso:
-        'La norma garantiza la complejidad de cada algoritmo y no su implementación: «O(N log N) comparaciones» en sort, y el introsort que usan libstdc++ y libc++.',
+        'La norma garantiza la complejidad de cada algoritmo y no su implementación: «O(N log N) comparaciones» en sort, y el introsort de libstdc++ leído en su código.',
     },
     {
       id: 'sin-bucles-crudos',
@@ -3807,7 +3813,7 @@ const contenedoresIteradoresYAlgoritmos = planificar({
     {
       id: 'asignadores',
       compromiso:
-        'std::allocator y allocator_traits, por qué el asignador forma parte del tipo del contenedor, y los asignadores polimórficos de std::pmr, que no cambian el tipo.',
+        'std::allocator y allocator_traits, por qué el asignador de memoria forma parte del tipo del contenedor, y los asignadores de memoria polimórficos de std::pmr, que no cambian el tipo.',
     },
     {
       id: 'adaptadores-de-iteradores',
@@ -3836,7 +3842,7 @@ const contenedoresIteradoresYAlgoritmos = planificar({
     'categoria-de-iterador',
     'rango-semiabierto',
     'algoritmo-generico',
-    'asignador-polimorfico',
+    'asignador-de-memoria-polimorfico',
   ],
   fuentes: [
     '08-paper-1988-musser-stepanov-generic-programming',
@@ -3916,7 +3922,8 @@ const iteradoresYRangos = planificar({
     },
     {
       id: 'historia-de-los-rangos',
-      compromiso: 'De Boost.Range y range-v3 a la propuesta de Niebler, P0896, que entró en C++20.',
+      compromiso:
+        'De range-v3 y la especificación técnica de rangos (ISO/IEC TS 21425:2017) a P0896, de Niebler, Carter y Di Bella, que entró en C++20.',
     },
   ],
   prerrequisitos: ['contenedores-iteradores-y-algoritmos', 'paquetes-y-lambdas'],
@@ -3930,6 +3937,7 @@ const iteradoresYRangos = planificar({
     '08-paper-2018-niebler-p0896r4-ranges',
     '08-spec-2026-eel-range-adaptors',
     '07-spec-2023-wg21-cpp23-n4950',
+    '05-2020-stroustrup-hopl4-thriving-cpp-2006-2020',
   ],
 });
 

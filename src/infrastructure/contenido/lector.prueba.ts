@@ -63,6 +63,19 @@ describe('identificadores de los titulares', () => {
     expect(leerCapitulo('titulares', titulares).titulares.map((titular) => titular.id)).toEqual(DE_ASTRO);
   });
 
+  test('una nota definida antes de su primera llamada no gasta número', () => {
+    // Comprobado construyendo este mismo texto: Astro escribió <h2 id="titular-con1-llamada">.
+    const fuente = [
+      '[^a]: Nota definida antes, con espacios.',
+      '## Titular con[^b] llamada',
+      '[^b]: Otra nota.',
+      'Y aquí se llama a la primera[^a].',
+    ].join('\n\n');
+    expect(leerCapitulo('cap', fuente).titulares.map((titular) => titular.id)).toEqual([
+      'titular-con1-llamada',
+    ]);
+  });
+
   test('solo los ## y ### que no están dentro de nada son apartados', () => {
     const { secciones } = leerCapitulo('titulares', titulares);
     expect(secciones.map(({ id, nivel }) => `${nivel} ${id}`)).toEqual(

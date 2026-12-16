@@ -72,7 +72,7 @@ Cierres que repiten lo que se acaba de leer: «en resumen», «en definitiva», 
 
 > En resumen, la trayectoria formativa de los investigadores en enfermería suele implicar una progresión desde el máster hasta el doctorado, seguida de formación posdoctoral.
 
-Mejor: quitar el párrafo. Quien acaba de leer lo anterior no lo necesita, y el apartado termina mejor en su último dato.
+Mejor: quitar el párrafo. Quien acaba de leer lo anterior no lo necesita, y el apartado termina mejor en su último dato. «Para terminar» o «para cerrar» solo saltan como bisagra, con su coma detrás: «Para cerrar el descriptor, llama a `close`» es una instrucción y no salta.
 
 #### `inflar-importancia`
 

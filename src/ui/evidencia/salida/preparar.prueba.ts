@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import type { Evidencia } from '#aplicacion/libro/libro.ts';
 import { evidenciaDePrueba } from '../../../../pruebas/visores/evidencia.ts';
+import { comoSeGuarda } from '../../../../pruebas/visores/guardado.ts';
 import { prepararSalida } from './preparar.ts';
 
 const evidencia = evidenciaDePrueba();
@@ -29,6 +31,24 @@ describe('lo que imprimió un paso, listo para pintar', () => {
       'rustc 1.98.1',
       '2 avisos',
     ]);
+  });
+
+  it('avisa de que lo que va entre ‹ y › se ha sustituido, solo si lo hay', async () => {
+    const guardada: Evidencia = {
+      ...evidencia,
+      ejemplo: async (id) => {
+        const comprobado = await evidencia.ejemplo(id);
+        const pasos = comprobado.resultado.pasos.map((paso) => ({
+          ...paso,
+          salida: comoSeGuarda(paso.salida),
+          errores: comoSeGuarda(paso.errores),
+        }));
+        return { ...comprobado, resultado: { ...comprobado.resultado, pasos } };
+      },
+    };
+    const peticion = { ejemplo: 'muestras/uso-tras-liberar' as const, paso: 'asan' };
+    expect((await prepararSalida(guardada, peticion)).sustituciones).toBe(true);
+    expect((await prepararSalida(evidencia, peticion)).sustituciones).toBe(false);
   });
 
   it('sin paso, el último del ejemplo; con la orden, la versión y cómo terminó', async () => {

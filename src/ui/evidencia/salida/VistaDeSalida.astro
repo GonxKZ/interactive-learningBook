@@ -180,6 +180,12 @@ const primerDiagnostico = salida.flujos
     );
   })}
   <footer class="evidencia-pie">
+    {salida.sustituciones && (
+      <p>
+        Entre ‹ y › va lo que cambia de una ejecución a otra, como las direcciones de memoria, o lo que es
+        propio de la máquina en que se ejecutó.
+      </p>
+    )}
     <p>Comprobado el {salida.fecha}.</p>
   </footer>
   <template id={`${base}-texto`}>{salida.texto}</template>

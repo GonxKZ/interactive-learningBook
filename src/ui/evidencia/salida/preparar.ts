@@ -55,6 +55,8 @@ export interface SalidaPreparada {
    * versiones y, si hubo más de uno, cuántos errores y avisos.
    */
   readonly resumen: readonly string[];
+  /** Al guardarla se cambió algo por una marca entre ‹ y ›: una dirección, un número de proceso, una ruta. */
+  readonly sustituciones: boolean;
   /** Por `archivo:linea`. */
   readonly lugares: ReadonlyMap<string, LugarSenalado>;
   readonly texto: string;
@@ -86,6 +88,9 @@ const SE_VE_AL_TERMINAR: ReadonlySet<PasoComprobado['tipoDeEspera']> = new Set([
 ]);
 
 const conMayuscula = (texto: string): string => texto.charAt(0).toUpperCase() + texto.slice(1);
+
+/** La marca que deja `evidencia` donde quitó algo que cambia en cada ejecución o que es de la máquina. */
+const SUSTITUCION = /‹[^›\n]+›/u;
 
 const lineasDe = (texto: string): number => (texto === '' ? 0 : texto.replace(/\n$/u, '').split('\n').length);
 
@@ -155,6 +160,7 @@ export async function prepararSalida(
       ...paso.herramientas,
       ...(cuenta !== null && diagnosticos > 1 ? [cuenta] : []),
     ],
+    sustituciones: SUSTITUCION.test(obtenido.salida) || SUSTITUCION.test(obtenido.errores),
     lugares,
     texto: obtenido.salida + obtenido.errores,
     fecha: fechaDe(resultado.ejecutado),

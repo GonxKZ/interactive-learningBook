@@ -12,7 +12,18 @@
 import type { Nivel, Recurso } from '#dominio/catalogo/recurso.ts';
 import type { IdRecurso } from '#dominio/compartido/identificadores.ts';
 
-export const NIVELES_EN_ORDEN: readonly Nivel[] = ['introductorio', 'intermedio', 'avanzado', 'consulta'];
+/** El puesto de cada nivel, de lo más fácil a lo que se consulta. Si el dominio añade uno, aquí falta. */
+const PUESTO_DEL_NIVEL: Readonly<Record<Nivel, number>> = {
+  introductorio: 0,
+  intermedio: 1,
+  avanzado: 2,
+  consulta: 3,
+};
+const esNivel = (valor: string): valor is Nivel => Object.hasOwn(PUESTO_DEL_NIVEL, valor);
+
+export const NIVELES_EN_ORDEN: readonly Nivel[] = Object.keys(PUESTO_DEL_NIVEL)
+  .filter(esNivel)
+  .sort((a, b) => PUESTO_DEL_NIVEL[a] - PUESTO_DEL_NIVEL[b]);
 
 export type ObraQueOrdenar = Pick<
   Recurso,
@@ -24,7 +35,7 @@ const colacion = new Intl.Collator('es', { sensitivity: 'base', numeric: true })
 
 function antesSinRequisitos(a: ObraQueOrdenar, b: ObraQueOrdenar): number {
   return (
-    NIVELES_EN_ORDEN.indexOf(a.nivel) - NIVELES_EN_ORDEN.indexOf(b.nivel) ||
+    PUESTO_DEL_NIVEL[a.nivel] - PUESTO_DEL_NIVEL[b.nivel] ||
     a.anioOriginal - b.anioOriginal ||
     a.anio - b.anio ||
     colacion.compare(a.titulo, b.titulo) ||

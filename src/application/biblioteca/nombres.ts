@@ -7,14 +7,6 @@
  */
 import type { Nivel, TipoDeRecurso } from '#dominio/catalogo/recurso.ts';
 
-export const TIPOS_EN_ORDEN: readonly TipoDeRecurso[] = [
-  'libro',
-  'articulo',
-  'especificacion',
-  'curso',
-  'comercial',
-];
-
 export const NOMBRE_DE_TIPO: Readonly<Record<TipoDeRecurso, string>> = {
   libro: 'Libro',
   articulo: 'Artículo',
@@ -22,6 +14,11 @@ export const NOMBRE_DE_TIPO: Readonly<Record<TipoDeRecurso, string>> = {
   curso: 'Curso o guía',
   comercial: 'De pago',
 };
+
+const esTipo = (valor: string): valor is TipoDeRecurso => Object.hasOwn(NOMBRE_DE_TIPO, valor);
+
+/** En el orden de `NOMBRE_DE_TIPO`, que tiene que nombrarlos todos: así no se puede olvidar ninguno. */
+export const TIPOS_EN_ORDEN: readonly TipoDeRecurso[] = Object.keys(NOMBRE_DE_TIPO).filter(esTipo);
 
 export const NOMBRE_DE_NIVEL: Readonly<Record<Nivel, string>> = {
   introductorio: 'Introductorio',

@@ -3,6 +3,8 @@ import type { Recurso } from '#dominio/catalogo/recurso.ts';
 import type { Hipergrafo } from '#dominio/hipergrafo/hipergrafo.ts';
 import { carpeta, hipergrafo, obra, ruta, tema } from './_pruebas/obras.ts';
 import { compactar } from './catalogo.ts';
+import { NIVELES_EN_ORDEN } from './lectura.ts';
+import { TIPOS_EN_ORDEN } from './nombres.ts';
 
 const UNO = '01_fundamentos_calculo_y_maquina';
 const DOCE = '12_concurrencia_paralelismo_y_modelos_de_memoria';
@@ -100,6 +102,11 @@ describe('catálogo compacto del explorador', () => {
       { clave: 'documentacion-oficial', etiqueta: 'Documentación oficial' },
       { clave: 'referencia-comercial', etiqueta: 'Referencia comercial' },
     ]);
+  });
+
+  it('los tipos y los niveles van siempre en el mismo orden, todos', () => {
+    expect(TIPOS_EN_ORDEN).toEqual(['libro', 'articulo', 'especificacion', 'curso', 'comercial']);
+    expect(NIVELES_EN_ORDEN).toEqual(['introductorio', 'intermedio', 'avanzado', 'consulta']);
   });
 
   it('nombra en castellano las familias de licencias y las ordena de la más libre a la más cerrada', () => {

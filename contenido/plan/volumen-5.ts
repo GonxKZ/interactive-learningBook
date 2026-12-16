@@ -1645,6 +1645,303 @@ export const volumen5: PlanDeVolumen = {
       lecturas: ['09-2013-pep-0442-safe-object-finalization', '09-2026-python-library-weakref'],
       hilos: ['mini-lenguaje'],
     }),
+    planificar({
+      id: 'nombres-en-python',
+      titulo: 'En Python las variables son nombres',
+      pregunta:
+        'Hago b = a, cambio b y también cambia a. Pero si hago lo mismo con un número, no. ¿Qué es entonces una variable en Python?',
+      promesa:
+        'Sabrás dibujar los nombres y objetos de cualquier fragmento de Python, predecir cuándo un cambio se ve desde otro nombre y separar lo que promete el lenguaje de lo que hace CPython.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'nombres-que-se-ligan',
+          compromiso:
+            'Qué hace una asignación en Python (ligar un nombre a un objeto) y qué otras construcciones ligan nombres: parámetros, def, class, for, import, with.',
+        },
+        {
+          id: 'identidad-tipo-valor',
+          compromiso:
+            'Las tres cosas que tiene todo objeto según la referencia de Python (identidad, tipo y valor), y qué comparan is e ==.',
+        },
+        {
+          id: 'mutables-e-inmutables',
+          compromiso:
+            'Qué objetos pueden cambiar y cuáles no, y por qué x += 1 con un entero liga el nombre a otro objeto mientras que con una lista cambia la misma.',
+        },
+        {
+          id: 'alias',
+          compromiso:
+            'Qué es un alias (dos nombres para el mismo objeto), cómo se detecta con is e id, y cuándo es lo que se quería.',
+        },
+        {
+          id: 'llamar-a-una-funcion',
+          compromiso:
+            'Qué pasa con los argumentos al llamar: cada parámetro es un nombre nuevo ligado al mismo objeto, así que la función puede cambiar el objeto pero no el nombre de quien llama.',
+        },
+        {
+          id: 'argumentos-por-defecto',
+          compromiso:
+            'Por qué un argumento por defecto mutable se comparte entre llamadas: se evalúa una vez, al ejecutar el def.',
+        },
+        {
+          id: 'contenedores-y-referencias',
+          compromiso:
+            'Qué guarda de verdad una lista, una tupla o un diccionario (referencias), y por qué [[]] * 3 da tres veces la misma lista.',
+        },
+        {
+          id: 'copias',
+          compromiso:
+            'La diferencia entre copiar el contenedor y copiar también lo de dentro (copy y deepcopy), y cuándo hace falta cada una.',
+        },
+        {
+          id: 'hashable',
+          compromiso:
+            'Qué exige Python a una clave de diccionario (un hash que no cambia y que encaje con ==) y por qué una tupla con una lista dentro no vale.',
+        },
+        {
+          id: 'protocolo-de-iteracion',
+          compromiso:
+            'Cómo funciona un for por dentro (iter, next y StopIteration) y por qué un iterador solo se puede recorrer una vez.',
+        },
+        {
+          id: 'lenguaje-frente-a-cpython',
+          compromiso:
+            'Qué es del lenguaje y qué de CPython: que id sea una dirección, que los enteros pequeños se compartan y que la memoria se libere al momento.',
+        },
+        {
+          id: 'variables-en-c-java-y-python',
+          compromiso:
+            'La misma asignación en C (copiar bytes), en Java (copiar un valor o una referencia) y en Python (ligar un nombre), con un dibujo de cada una.',
+        },
+      ],
+      prerrequisitos: ['objetos-y-valores', 'objetos-en-java'],
+      dialogaCon: ['pyobject', 'inmutabilidad', 'clausuras', 'referencias'],
+      seccionesOrigen: [41],
+      instrumentos: ['ins-nombres-y-objetos'],
+      laminas: ['lam-tres-modelos-de-variable'],
+      rayosx: ['rx-ligadura-con-dis'],
+      terminos: ['ligadura-de-nombre', 'objeto-hashable', 'protocolo-de-iteracion'],
+      fuentes: [
+        '09-2026-python-executionmodel',
+        '08-guide-2026-python-datamodel',
+        '09-2026-python-glossary',
+        '09-2026-python-library-stdtypes',
+        '09-2015-downey-think-python-2nd-edition',
+      ],
+      lecturas: ['09-ref-2022-fluent-python-2nd-edition'],
+    }),
+    planificar({
+      id: 'pyobject',
+      titulo: 'En CPython todo es un PyObject',
+      pregunta:
+        '¿Cuánto ocupa de verdad un entero en Python, qué pasa en memoria cuando escribo x = y, y quién libera un objeto que ya no uso?',
+      promesa:
+        'Sabrás leer la cabecera de un objeto de CPython con ctypes, seguir su contador de referencias, aplicar a mano el algoritmo que encuentra ciclos y explicar por qué hay objetos inmortales.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'cabecera-comun',
+          compromiso:
+            'Qué tienen en común todos los objetos de CPython, la estructura PyObject (ob_refcnt y ob_type, 16 bytes), y cómo se leen en la máquina con ctypes a partir de id.',
+        },
+        {
+          id: 'tipos-como-objetos',
+          compromiso:
+            'Por qué el tipo de un objeto es otro objeto (un PyTypeObject con punteros a las funciones de cada operación) y cómo decide qué hace len o + con él.',
+        },
+        {
+          id: 'tamanos-reales',
+          compromiso:
+            'Cuánto ocupan un entero, un float, una cadena, una tupla, una lista y un diccionario según getsizeof, y qué cuenta y qué no cuenta esa cifra.',
+        },
+        {
+          id: 'contar-referencias',
+          compromiso:
+            'Cuándo sube y baja ob_refcnt (asignar, pasar, guardar en un contenedor, salir de una función) y qué hace CPython cuando llega a cero.',
+        },
+        {
+          id: 'referencias-propias-y-prestadas',
+          compromiso:
+            'Qué distingue la C API entre una referencia propia y una prestada, y el error que se comete al olvidar un Py_INCREF o un Py_DECREF.',
+        },
+        {
+          id: 'objetos-inmortales',
+          compromiso:
+            'Por qué contar referencias escribe en objetos que no cambian (PEP 683) y cómo los hace inmortales CPython con un contador fijo de 3 << 30.',
+        },
+        {
+          id: 'enteros-y-cadenas-compartidos',
+          compromiso:
+            'Qué objetos comparte CPython de antemano (enteros pequeños, cadenas de un carácter, cadenas internadas) y por qué is da True con ellos por casualidad.',
+        },
+        {
+          id: 'quien-entra-en-el-recolector',
+          compromiso:
+            'Qué objetos sigue el recolector de ciclos (los contenedores con tp_traverse) y cuáles no, comprobado con gc.is_tracked.',
+        },
+        {
+          id: 'cabecera-del-recolector',
+          compromiso:
+            'Dónde guarda CPython los datos del recolector: una PyGC_Head de dos punteros colocada delante del objeto.',
+        },
+        {
+          id: 'encontrar-ciclos',
+          compromiso:
+            'El algoritmo de CPython para encontrar ciclos: copiar cada contador, restarle las referencias internas y separar lo que queda a cero, aplicado a mano.',
+        },
+        {
+          id: 'cuando-recolecta-cpython',
+          compromiso:
+            'Cuándo se pone en marcha el recolector de ciclos (umbrales de gc) y qué se observa en 3.14 con gc.callbacks.',
+        },
+        {
+          id: 'pymalloc',
+          compromiso:
+            'Cómo reserva CPython los objetos de hasta 512 bytes con pymalloc, en arenas de 1 MiB, y por qué la memoria no siempre vuelve al sistema al liberar.',
+        },
+        {
+          id: 'cabecera-sin-gil',
+          compromiso:
+            'Cómo cambia la cabecera en la compilación sin GIL (hilo dueño, contador local y compartido) y qué es el conteo sesgado de referencias.',
+        },
+        {
+          id: 'recuperacion-por-estado-quiescente',
+          compromiso:
+            'Por qué la versión sin GIL no puede liberar al momento memoria que otro hilo podría estar leyendo, y cómo espera con QSBR a que todos pasen por un estado quiescente.',
+        },
+      ],
+      prerrequisitos: ['nombres-en-python', 'recolectar-basura'],
+      dialogaCon: [
+        'punteros-inteligentes',
+        'cpython-en-marcha',
+        'limites-del-recolector',
+        'reciclar-memoria-compartida',
+      ],
+      hitos: ['ms-2023-cpython-refcount-qsbr-nogil'],
+      instrumentos: ['ins-conteo-y-ciclos'],
+      laminas: ['lam-cabecera-pyobject'],
+      rayosx: ['rx-pyobject-con-ctypes'],
+      terminos: ['objeto-inmortal', 'recolector-de-ciclos', 'conteo-sesgado'],
+      fuentes: [
+        '09-2026-cpython-include-object',
+        '09-2026-cpython-include-refcount',
+        '09-2022-pep-0683-immortal-objects',
+        '09-2026-cpython-garbage-collector',
+        '09-2026-python-library-gc',
+        '09-2026-python-capi-memory',
+        '09-2026-python-capi-refcounting',
+        '09-2010-pep-0393-flexible-string-repr',
+        '09-2026-cpython-string-interning',
+        '09-2026-cpython-objects-object',
+      ],
+      lecturas: [
+        '09-2026-python-capi-gcsupport',
+        '09-2026-python-capi-structures',
+        '09-2026-cpython-python-gc',
+        '09-2013-pep-0442-safe-object-finalization',
+        '09-2026-cpython-qsbr',
+      ],
+    }),
+    planificar({
+      id: 'cpython-en-marcha',
+      titulo: 'Cómo ejecuta CPython tu programa',
+      pregunta:
+        '¿Qué hace CPython con mi archivo .py antes de ejecutarlo, por qué el mismo bucle va más rápido después de unas vueltas, y por qué cuatro hilos no suman más que uno?',
+      promesa:
+        'Sabrás leer el bytecode de una función con dis, ver cómo se especializa mientras se ejecuta, explicar dónde viven los marcos y qué hace el GIL, y qué cambia en la versión sin GIL.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'de-texto-a-bytecode',
+          compromiso:
+            'Las etapas del compilador de CPython (árbol sintáctico, secuencia de instrucciones, grafo de control y bytecode) con lo que produce cada una para una función pequeña.',
+        },
+        {
+          id: 'objetos-de-codigo',
+          compromiso:
+            'Qué guarda un objeto de código (bytecode, constantes, nombres, variables locales y libres) y por qué su bytecode ya no es un bytes que no cambia.',
+        },
+        {
+          id: 'bucle-del-interprete',
+          compromiso:
+            'Cómo ejecuta el intérprete una instrucción tras otra con una pila de evaluación, siguiendo a mano una función de cinco instrucciones.',
+        },
+        {
+          id: 'especializacion-adaptativa',
+          compromiso:
+            'Cómo se especializa una instrucción según los tipos que ve (PEP 659), con BINARY_OP pasando a BINARY_OP_ADD_INT y luego a BINARY_OP_ADD_FLOAT en esta máquina.',
+        },
+        {
+          id: 'caches-en-linea',
+          compromiso:
+            'Dónde guarda CPython lo que aprende de cada instrucción: entradas de caché dentro del propio array de bytecode.',
+        },
+        {
+          id: 'marcos-de-cpython',
+          compromiso:
+            'Dónde viven los marcos de CPython (seguidos en una pila por hilo, fuera de la pila de C) y por qué los de generadores van dentro de su objeto.',
+        },
+        {
+          id: 'referencias-etiquetadas',
+          compromiso:
+            'Qué es un _PyStackRef: un valor etiquetado de la pila de evaluación que puede ser prestado o un entero pequeño sin reserva, y qué hace LOAD_FAST_BORROW.',
+        },
+        {
+          id: 'el-gil',
+          compromiso:
+            'Qué protege el GIL y qué no: el mismo cálculo tarda lo mismo con uno que con cuatro hilos, y aun así un saldo comprobado y restado en dos pasos se queda negativo.',
+        },
+        {
+          id: 'hilos-para-esperar',
+          compromiso:
+            'Por qué los hilos de Python sí sirven para esperar a la red o al disco: el GIL se suelta al bloquear.',
+        },
+        {
+          id: 'python-sin-gil',
+          compromiso:
+            'Qué cambia en la compilación sin GIL de PEP 703 (cabecera, conteo sesgado, mimalloc, cerrojos por objeto) y lo que cuesta en un hilo según la documentación.',
+        },
+        {
+          id: 'fases-de-pep-779',
+          compromiso:
+            'En qué fase está la versión sin GIL según PEP 779 y qué condiciones se pusieron para que deje de ser experimental.',
+        },
+        {
+          id: 'jit-de-cpython',
+          compromiso:
+            'Qué es el JIT experimental de CPython 3.14, cómo se activa con PYTHON_JIT y por qué hay que medirlo antes de esperar nada.',
+        },
+        {
+          id: 'cpython-frente-a-la-jvm',
+          compromiso:
+            'La misma idea de especializar con lo observado en CPython (sin generar código máquina) y en HotSpot (generándolo), y lo que gana y paga cada una.',
+        },
+      ],
+      prerrequisitos: ['pyobject', 'interprete', 'compilacion-jit'],
+      dialogaCon: ['jvm', 'corutinas', 'hilos-en-rust', 'maquina-virtual'],
+      hitos: ['ms-2026-python-314-capi-internals-transparency'],
+      instrumentos: ['ins-bytecode-que-se-especializa'],
+      laminas: ['lam-de-texto-a-bytecode', 'lam-marcos-en-la-pila-por-hilo'],
+      rayosx: ['rx-dis-adaptativo'],
+      terminos: ['objeto-de-codigo', 'especializacion-adaptativa', 'cache-en-linea', 'gil'],
+      fuentes: [
+        '09-2026-cpython-compiler',
+        '09-2026-cpython-code-objects',
+        '09-2026-cpython-interpreter',
+        '09-2026-cpython-frames',
+        '09-2026-cpython-stackrefs',
+        '09-2021-pep-0659-specializing-adaptive-interpreter',
+        '09-2023-pep-0703-making-gil-optional',
+        '09-2025-pep-0779-free-threaded-supported',
+        '09-2026-python-howto-free-threading',
+      ],
+      lecturas: [
+        '09-2026-cpython-qsbr',
+        '09-2026-cpython-generators',
+        '09-2009-bolz-et-al-tracing-meta-level-pypy-jit',
+      ],
+    }),
   ],
 };
 

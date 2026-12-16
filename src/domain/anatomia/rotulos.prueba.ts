@@ -46,6 +46,16 @@ describe('problemas de los rótulos de un dibujo', () => {
     expect(problemasDeRotulos(juntos, lienzo)).toEqual([]);
     expect(problemasDeRotulos(juntos, lienzo, 3)).toEqual([{ tipo: 'se-pisan', a: 'a', b: 'b' }]);
   });
+
+  it('el aire es la distancia mínima entre dos rótulos, no la que deja cada uno', () => {
+    const separados = (hueco: number) => [
+      { id: 'a', caja: caja(10, 10, 50, 12) },
+      { id: 'b', caja: caja(60 + hueco, 10, 50, 12) },
+    ];
+    expect(problemasDeRotulos(separados(5), lienzo, 4)).toEqual([]);
+    expect(problemasDeRotulos(separados(4), lienzo, 4)).toEqual([]);
+    expect(problemasDeRotulos(separados(3), lienzo, 4)).toEqual([{ tipo: 'se-pisan', a: 'a', b: 'b' }]);
+  });
 });
 
 describe('colocar una llamada fuera de su pieza', () => {

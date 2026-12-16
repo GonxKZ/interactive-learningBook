@@ -26,16 +26,13 @@ export function problemasDeRotulos(
   const fuera = rotulos
     .filter(({ caja }) => !contiene(lienzo, caja))
     .map(({ id }): ProblemaDeRotulo => ({ tipo: 'se-sale', id }));
-  const holgadas = rotulos.map(({ caja }) => ampliar(caja, aire / 2));
-  const pisadas: ProblemaDeRotulo[] = [];
-  holgadas.forEach((caja, i) => {
-    for (let j = i + 1; j < holgadas.length; j += 1) {
-      const otra = holgadas[j];
-      if (otra !== undefined && seSolapan(caja, otra)) {
-        pisadas.push({ tipo: 'se-pisan', a: rotulos[i]?.id ?? '', b: rotulos[j]?.id ?? '' });
-      }
-    }
-  });
+  const holgadas = rotulos.map(({ id, caja }) => ({ id, caja: ampliar(caja, aire / 2) }));
+  const pisadas = holgadas.flatMap((a, i) =>
+    holgadas
+      .slice(i + 1)
+      .filter((b) => seSolapan(a.caja, b.caja))
+      .map((b): ProblemaDeRotulo => ({ tipo: 'se-pisan', a: a.id, b: b.id })),
+  );
   return [...fuera, ...pisadas];
 }
 

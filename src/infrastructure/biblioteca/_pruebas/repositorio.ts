@@ -11,7 +11,7 @@ export const MAESTROS: HuellasDeLosMaestros = {
   'GRAFO_RELACIONAL_Y_CRONOLOGIA.json': huella(new TextEncoder().encode('grafo')),
 };
 
-/** Las tablas de `CORRECCIONES` (`hipergrafo/_pruebas/datos.ts`) tal como se escriben en disco. */
+/** Las tablas de `CORRECCIONES` (`hipergrafo/_pruebas/correcciones.ts`) tal como se escriben en disco. */
 export const TABLAS: Readonly<Record<string, string>> = {
   'datos/correcciones/accesos.json': JSON.stringify({
     'norma-c': { acceso: 'borrador-de-norma', motivo: 'Es el borrador N1570.' },

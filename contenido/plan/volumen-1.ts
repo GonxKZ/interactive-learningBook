@@ -27,7 +27,7 @@
  *   microcontrolador, mapa de memoria del Cortex-M4, flash y SRAM, bit-banding y MPU. Lo de flash,
  *   SRAM y MPU sale de `arranque-sin-sistema`, que se queda con la tabla de vectores y el enlazado.
  * - `rtos-por-dentro` (nuevo, entre `interrupciones` y `tiempo-real`): tareas, tic, cambio de tarea,
- *   servicios del núcleo y memoria de un RTOS. `tiempo-real` se queda con la teoría de planificación,
+ *   servicios y memoria del núcleo de un RTOS. `tiempo-real` se queda con la teoría de planificación,
  *   el peor caso y la inversión de prioridades.
  *
  * Escenas de los laboratorios, por capítulo (los nombres son los de los encargos de lab01, lab02a y
@@ -60,12 +60,13 @@
  * - `orden-de-la-memoria`: mesa `orden` (`los-dos-ven-cero`, `con-una-barrera`,
  *   `avisar-con-una-bandera`, `cuatro-que-no-se-ponen-de-acuerdo`, `coherente-y-aun-asi`, `libre`).
  * - `mover-datos`: vuelve a `escribir-sin-prisa` (mesa `cache`) y a `dos-contadores-una-linea` (mesa
- *   `coherencia`) para ver qué cuesta llevar una línea de un sitio a otro.
+ *   `coherencia`) para ver qué cuesta llevar una línea de un lugar a otro.
  *
- * Hitos de las carpetas 01, 02 y 14 que cuenta otro volumen: `ms-2008-memory-models-jmm-cpp11-arm-lkmm`
- * (volumen 6, `ocurre-antes`), `ms-2008-williams-roofline-gotoblas` (propuesto al volumen 6, donde
- * está el modelo de la línea de techo) y `ms-2025-mit-stanford-cmu-parallel-systems-courses` (propuesto
- * al volumen 3, `rutas-y-especialidades`). Todos los demás tienen aquí su capítulo.
+ * Hitos de las carpetas 01, 02 y 14 que cuenta otro volumen, según el reparto de quien coordina:
+ * `ms-2008-memory-models-jmm-cpp11-arm-lkmm` (volumen 6, `ocurre-antes`),
+ * `ms-2008-williams-roofline-gotoblas` (volumen 6, `leyes-del-rendimiento`) y
+ * `ms-2025-mit-stanford-cmu-parallel-systems-courses` (volumen 3, `rutas-y-especialidades`). Todos los
+ * demás tienen aquí su capítulo.
  */
 import { planificar, type PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
 import type { IdCapitulo, IdDiseccion } from '#dominio/compartido/identificadores.ts';
@@ -132,7 +133,7 @@ const queEsCalcular = planificar({
     {
       id: 'funcion-frente-a-asignacion',
       compromiso:
-        'Por qué un procedimiento sin asignaciones calcula una función matemática que se puede razonar sustituyendo igual por igual, y por qué la asignación rompe esa forma de razonar, como observó Hoare en 1969.',
+        'Por qué un procedimiento que nunca cambia el valor de sus variables calcula una función matemática, que se puede razonar sustituyendo igual por igual, por qué dar un valor nuevo a una variable rompe esa forma de razonar, como explican Abelson y Sussman, y por qué Hoare veía en ello, en 1969, lo más característico de programar un ordenador.',
     },
     {
       id: 'particulas-en-papel',
@@ -616,9 +617,14 @@ const enteros = planificar({
         'Qué hacen los desplazamientos lógico y aritmético, por qué desplazar k posiciones multiplica por 2ᵏ y por qué `x >> 1` no es `x / 2` cuando x es negativo, visto en el ensamblador de tres ISA.',
     },
     {
+      id: 'operadores-de-bits',
+      compromiso:
+        'Qué hacen `&`, `|`, `^` y `~` bit a bit, cómo se lee, se enciende, se apaga o se cambia un bit con una máscara (`x & (1u << k)`, `x |= 1u << k`, `x &= ~(1u << k)`, `x ^= 1u << k`), y por qué ese `&` de dos operandos no tiene nada que ver con `&&` ni con el `&` que da la dirección de un objeto.',
+    },
+    {
       id: 'dividir-enteros',
       compromiso:
-        'Cómo dividen las máquinas enteros (truncando hacia cero, con el signo del resto) y qué pasa con el único cociente que no cabe, `INT_MIN / -1`: x86 lanza una excepción y RISC-V devuelve el dividendo.',
+        'Cómo dividen las máquinas enteros (truncando hacia cero, con el signo del resto) y qué pasa con el único cociente que no cabe, `INT_MIN / -1`: x86 lanza una excepción del procesador y en RISC-V el resultado es el propio dividendo.',
     },
     {
       id: 'tipos-enteros-de-c',
@@ -664,6 +670,7 @@ const enteros = planificar({
     'desbordamiento-aritmetico',
     'extension-de-signo',
     'desplazamiento-de-bits',
+    'mascara-de-bits',
   ],
   fuentes: [
     'cmu-15213-2015-02-bits-ints',
@@ -705,7 +712,7 @@ const transistoresYPuertas = planificar({
     {
       id: 'dos-niveles',
       compromiso:
-        'Por qué los circuitos digitales usan dos niveles de tensión y no diez: los márgenes de ruido y la zona prohibida, con las cifras de un microcontrolador TM4C123 a 3,3 V, y cómo cada puerta devuelve la señal a un nivel limpio.',
+        'Por qué los circuitos digitales usan dos niveles de tensión y no diez: los márgenes de ruido y la zona prohibida, con las cifras de un microcontrolador TM4C123 a 3,3 V, y cómo cada puerta deja otra vez la señal en un nivel limpio.',
     },
     {
       id: 'el-bit-en-el-cable',
@@ -1222,7 +1229,7 @@ const errorNumerico = planificar({
     {
       id: 'reproducibilidad',
       compromiso:
-        'Por qué el mismo programa da bits distintos según el orden de las sumas, el número de hilos, el uso de FMA o la precisión extendida del x87, y qué cambia en una GPU de NVIDIA, donde cada instrucción lleva su modo de redondeo y no hay banderas de excepción.',
+        'Por qué el mismo programa da bits distintos según el orden de las sumas, el número de hilos, el uso de FMA o la precisión extendida del x87, y qué cambia en una GPU de NVIDIA, donde cada instrucción lleva su modo de redondeo y no hay banderas de excepción de IEEE 754.',
     },
     {
       id: 'formatos-pequenos',
@@ -1397,7 +1404,7 @@ const isaYMicroarquitectura = planificar({
     {
       id: 'que-promete-una-isa',
       compromiso:
-        'Qué promete una ISA (instrucciones, registros visibles, modos de direccionamiento, tipos de datos, memoria y excepciones) y qué no promete: cuántos ciclos tarda cada cosa.',
+        'Qué promete una ISA (instrucciones, registros visibles, modos de direccionamiento, tipos de datos, memoria y excepciones del procesador) y qué no promete: cuántos ciclos tarda cada cosa.',
     },
     {
       id: 'microarquitectura',
@@ -1417,7 +1424,7 @@ const isaYMicroarquitectura = planificar({
     {
       id: 'codificacion-fija',
       compromiso:
-        'Cómo codifican AArch64 (siempre 4 bytes) y RISC-V (4 bytes, o 2 con la extensión comprimida), y por qué RISC-V deja los campos de sus formatos R, I, S y U siempre en el mismo sitio.',
+        'Cómo codifican AArch64 (siempre 4 bytes) y RISC-V (4 bytes, o 2 con la extensión comprimida), y por qué RISC-V deja los campos de sus formatos R, I, S y U siempre en el mismo lugar.',
     },
     {
       id: 'una-funcion-tres-isa',
@@ -1665,7 +1672,7 @@ const llamadasYPila = planificar({
     {
       id: 'zona-roja',
       compromiso:
-        'Qué es la zona roja de System V, 128 bytes bajo `%rsp` que una función hoja puede usar sin mover el puntero de pila, y por qué el código del núcleo no puede contar con ella.',
+        'Qué es la zona roja de System V, 128 bytes bajo `%rsp` que una función hoja puede usar sin mover el puntero de pila, y por qué el código del núcleo del sistema operativo no puede contar con ella.',
     },
     {
       id: 'argumentos-variables',
@@ -1725,7 +1732,7 @@ const segmentacion = planificar({
   titulo: 'La cadena de montaje',
   pregunta: '¿Por qué las mismas multiplicaciones tardan tres veces menos cuando no dependen unas de otras?',
   promesa:
-    'Sabrás explicar cómo una cadena de etapas termina una instrucción por ciclo, qué la detiene (riesgos de datos, de control y de estructura), qué son latencia y caudal, CPI e IPC, y por qué hacia 2004 subir los GHz dejó de ser la salida.',
+    'Sabrás explicar cómo la segmentación del cauce, una cadena de etapas, termina una instrucción por ciclo, qué la detiene (riesgos de datos, de control y de estructura), qué son latencia y caudal, CPI e IPC, y por qué hacia 2004 subir los GHz dejó de ser la salida.',
   bloques: ['F'],
   temas: [
     {
@@ -2093,7 +2100,7 @@ const fueraDeOrden = planificar({
     {
       id: 'excepciones-precisas',
       compromiso:
-        'Qué es una excepción precisa (si una instrucción falla, todas las anteriores han terminado y ninguna posterior ha dejado rastro visible) y cómo la consigue el retiro en orden.',
+        'Qué quiere decir que las excepciones del procesador sean precisas (si una instrucción falla, todas las anteriores han terminado y ninguna posterior ha dejado rastro visible) y cómo lo consigue el retiro en orden.',
     },
     {
       id: 'cargas-y-almacenamientos',
@@ -2218,7 +2225,7 @@ const especulacionYSpectre = planificar({
     {
       id: 'mitigaciones',
       compromiso:
-        'Qué hacen las defensas (tablas de páginas separadas para el núcleo, barreras de especulación, IBRS, IBPB y STIBP, y sanear los índices) y por qué cada una cuesta tiempo.',
+        'Qué hacen las defensas (tablas de páginas separadas para el núcleo del sistema operativo, barreras de especulación, IBRS, IBPB y STIBP, y sanear los índices) y por qué cada una cuesta tiempo.',
     },
     {
       id: 'lo-que-dice-el-anfitrion',
@@ -2296,7 +2303,7 @@ const cache = planificar({
     {
       id: 'correspondencia-directa',
       compromiso:
-        'Cómo funciona una caché de correspondencia directa, con un único sitio posible para cada línea, y qué son los conflictos.',
+        'Cómo funciona una caché de correspondencia directa, con un único lugar posible para cada línea, y qué son los conflictos.',
     },
     {
       id: 'asociativa-por-conjuntos',
@@ -2326,7 +2333,7 @@ const cache = planificar({
     {
       id: 'escrituras',
       compromiso:
-        'Qué hace una caché con las escrituras: escritura directa o diferida con bit de sucio (la L1 de Zen 4 es de escritura diferida), y reservar o no la línea cuando se escribe en una que no está.',
+        'Qué hace una caché con las escrituras: escritura directa o diferida con bit de sucio (la L1 de Zen 4 es de escritura diferida), y si se trae o no la línea a la caché cuando se escribe en una que no está.',
     },
     {
       id: 'cache-de-victimas',
@@ -2499,7 +2506,7 @@ const coherencia = planificar({
     {
       id: 'dos-contadores',
       compromiso:
-        'Por qué dos hilos que incrementan cada uno su propio contador tardan entre 0,22 y 0,30 s si los contadores están en la misma línea de 64 bytes y entre 0,07 y 0,11 s si están en líneas distintas, en el anfitrión.',
+        'Por qué dos hilos que incrementan cada uno su propio contador tardan entre 0,22 y 0,30 s si los contadores están en la misma línea de 64 bytes y entre 0,07 y 0,11 s si están en líneas distintas, en el anfitrión, y cómo se lee ese programa: `pthread_create` pone una función a correr en otro hilo y `pthread_join` espera a que termine.',
     },
     {
       id: 'copias-que-envejecen',
@@ -2554,7 +2561,7 @@ const coherencia = planificar({
     {
       id: 'coste-de-un-atomico',
       compromiso:
-        'Cuánto cuesta una operación atómica con y sin competencia entre núcleos, según la escalera de costes de Travis Downs, que va del nivel 0 («Vanilla») al 5 («Catastrophe»).',
+        'Qué es una operación atómica como `atomic_fetch_add`, que lee, suma y escribe sin que otro núcleo pueda meterse en medio, y cuánto cuesta con y sin competencia entre núcleos, según la escalera de costes de Travis Downs, que va del nivel 0 («Vanilla») al 5 («Catastrophe»).',
     },
     {
       id: 'lo-que-no-promete',
@@ -2599,12 +2606,12 @@ const ordenDeLaMemoria = planificar({
     {
       id: 'los-dos-leen-cero',
       compromiso:
-        'Por qué en el anfitrión, en 407.805 de 2.000.000 de rondas de la prueba SB los dos hilos leyeron 0, y por qué con una barrera entre la escritura y la lectura no pasó ninguna vez.',
+        'Por qué en el anfitrión, en 407.805 de 2.000.000 de rondas de la prueba SB los dos hilos leyeron 0, y por qué con una barrera entre la escritura y la lectura no pasó ninguna vez. El programa usa variables `atomic_int` con `memory_order_relaxed`: cada acceso es atómico y no se pide ningún orden entre ellos.',
     },
     {
       id: 'modelo-de-consistencia',
       compromiso:
-        'Qué es un modelo de consistencia: la lista de valores que puede devolver cada lectura en un programa con varios hilos.',
+        'Qué es un modelo de consistencia: la lista de valores que puede dar cada lectura en un programa con varios hilos.',
     },
     {
       id: 'consistencia-secuencial',
@@ -2798,9 +2805,9 @@ const moverDatos = planificar({
   id: 'mover-datos',
   titulo: 'Mover datos',
   pregunta:
-    '¿Qué cuesta llevar datos de un sitio a otro: de un núcleo a otro, de la memoria a un dispositivo o de la CPU a la GPU?',
+    '¿Qué cuesta llevar datos de un lugar a otro: de un núcleo a otro, de la memoria a un dispositivo o de la CPU a la GPU?',
   promesa:
-    'Sabrás distinguir transferir, copiar, mover y migrar, estimar cuánto tarda cada camino, explicar qué es NUMA, cómo escribe un dispositivo en memoria sin el procesador con DMA, qué traduce un IOMMU y qué da de sí un enlace PCIe.',
+    'Sabrás distinguir transferir, copiar, mover y migrar, estimar cuánto tarda cada camino, explicar qué es NUMA, cómo escribe un dispositivo en memoria sin el procesador con DMA, qué traduce un IOMMU y qué da de sí una conexión PCIe.',
   bloques: ['F'],
   temas: [
     {
@@ -2826,7 +2833,7 @@ const moverDatos = planificar({
     {
       id: 'interconexiones',
       compromiso:
-        'Cómo se conectan entre sí los núcleos y los chips (anillos, mallas y enlaces punto a punto) y qué viaja por esos caminos.',
+        'Cómo se conectan entre sí los núcleos y los chips (anillos, mallas y conexiones punto a punto) y qué viaja por esos caminos.',
     },
     {
       id: 'dma',
@@ -2841,7 +2848,7 @@ const moverDatos = planificar({
     {
       id: 'dma-y-caches',
       compromiso:
-        'Qué diferencia hay en Linux entre una asignación DMA coherente y una de flujo, que la documentación compara con algo «outside the coherency domain», y quién vacía qué caché y cuándo.',
+        'Qué diferencia hay en Linux entre una correspondencia DMA coherente, que se prepara al arrancar el controlador, y una de flujo, que se prepara para cada transferencia y que la documentación pide imaginar como algo «outside the coherency domain», y quién vacía qué caché y cuándo.',
     },
     {
       id: 'pcie',
@@ -3002,7 +3009,7 @@ const arranqueSinSistema = planificar({
     {
       id: 'tabla-de-vectores',
       compromiso:
-        'Qué contiene la tabla de vectores, que según Arm guarda el valor inicial del puntero de pila y la dirección de cada manejador de excepción, y por qué el bit más bajo de cada dirección marca código Thumb.',
+        'Qué contiene la tabla de vectores, que según Arm guarda el valor inicial del puntero de pila y la dirección de cada manejador de excepciones del procesador, y por qué el bit más bajo de cada dirección marca código Thumb.',
     },
     {
       id: 'mover-la-tabla',
@@ -3213,7 +3220,7 @@ const interrupciones = planificar({
     {
       id: 'apilado-automatico',
       compromiso:
-        'Qué ocho palabras apila el Cortex-M4 al entrar en una excepción, qué es el valor `EXC_RETURN` y por qué gracias a eso un manejador puede ser una función normal de C.',
+        'Qué ocho palabras apila el Cortex-M4 al entrar en una excepción del procesador, qué es el valor `EXC_RETURN` y por qué gracias a eso un manejador puede ser una función normal de C.',
     },
     {
       id: 'tres-permisos',
@@ -3268,7 +3275,7 @@ const interrupciones = planificar({
     {
       id: 'interrupciones-con-sistema-operativo',
       compromiso:
-        'Qué cambia cuando hay un sistema operativo de por medio: el núcleo atiende las interrupciones y los programas solo reciben avisos como las señales de Unix, que es lo que imitaba el experimento.',
+        'Qué cambia cuando hay un sistema operativo de por medio: el núcleo del sistema operativo atiende las interrupciones y los programas solo reciben avisos como las señales de Unix, que es lo que imitaba el experimento.',
     },
   ],
   prerrequisitos: ['registros-del-hardware', 'llamadas-y-pila'],
@@ -3342,7 +3349,7 @@ const rtosPorDentro = planificar({
     {
       id: 'cambio-de-tarea-en-cortex-m',
       compromiso:
-        'Qué pasa en un cambio de tarea en Cortex-M: las excepciones SVCall, PendSV y SysTick, las ocho palabras que el procesador apila solo, los registros R4 a R11 que guarda el núcleo a mano y las dos pilas, MSP y PSP.',
+        'Qué pasa en un cambio de tarea en Cortex-M: las excepciones del procesador SVCall, PendSV y SysTick, las ocho palabras que el procesador apila solo, los registros R4 a R11 que el RTOS guarda a mano y las dos pilas, MSP y PSP.',
     },
     {
       id: 'que-hay-que-guardar',
@@ -3362,7 +3369,7 @@ const rtosPorDentro = planificar({
     {
       id: 'memoria-de-un-rtos',
       compromiso:
-        'Por qué un RTOS prefiere reservar la memoria de forma estática, qué dan los esquemas de memoria dinámica de FreeRTOS (de heap_1, «always deterministic», a heap_5) y qué es la fragmentación.',
+        'Por qué un RTOS prefiere reservar sitio para sus objetos en memoria estática, qué dan los esquemas de memoria dinámica de FreeRTOS (de heap_1, «always deterministic», a heap_5) y qué es la fragmentación.',
     },
     {
       id: 'pila-desbordada',
@@ -3442,7 +3449,7 @@ const tiempoReal = planificar({
     {
       id: 'wcet',
       compromiso:
-        'Qué es el tiempo de ejecución en el peor caso (WCET), por qué medir no basta para conocerlo y por qué las cachés, la segmentación y la predicción de saltos lo complican, según el repaso de Wilhelm y otros (2008).',
+        'Qué es el tiempo de ejecución en el peor caso (WCET), por qué medir no basta para conocerlo y por qué las cachés, la segmentación del cauce y la predicción de saltos lo complican, según el repaso de Wilhelm y otros (2008).',
     },
     {
       id: 'inversion-de-prioridades',
@@ -3462,7 +3469,7 @@ const tiempoReal = planificar({
     {
       id: 'asignacion-acotada',
       compromiso:
-        'Qué es la asignación acotada (memoria estática o bloques de tamaño fijo) y por qué en tiempo real hay que saber cuánto puede tardar, como máximo, pedir memoria.',
+        'Qué es la asignación de memoria acotada (memoria estática o bloques de tamaño fijo) y por qué en tiempo real hay que saber cuánto puede tardar, como máximo, pedir memoria.',
     },
     {
       id: 'linux-no-acota',
@@ -3520,7 +3527,7 @@ const patronesEmpotrados = planificar({
     {
       id: 'maquina-de-estados-como-programa',
       compromiso:
-        'Cómo se programa con la máquina de estados de `que-es-calcular`: estado, evento, transición y acción, y por qué así cada decisión queda en un sitio.',
+        'Cómo se programa con la máquina de estados de `que-es-calcular`: estado, evento, transición y acción, y por qué así cada decisión queda en un solo lugar.',
     },
     {
       id: 'tabla-de-estados',

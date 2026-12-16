@@ -2,7 +2,7 @@
 import type { ClaseDeBloque } from './documento.ts';
 import { alEmpezar, expresion } from './expresiones.ts';
 import type { Tramo } from './lectura.ts';
-import type { BloqueLeido, Descripcion, Marca, Regla } from './regla.ts';
+import type { BloqueLeido, Contexto, Descripcion, Marca, Regla } from './regla.ts';
 
 /** Los bloques que forman frases seguidas, donde tiene sentido mirar cómo empieza o acaba una. */
 export const TEXTO_CORRIDO: readonly ClaseDeBloque[] = ['parrafo', 'dato'];
@@ -50,15 +50,15 @@ export interface Hallado extends Tramo {
 /** Una regla que mira cada bloque por separado; si se dan clases, solo los bloques de esas clases. */
 export function reglaPorBloque(
   descripcion: Descripcion,
-  buscar: (bloque: BloqueLeido) => readonly Hallado[],
+  buscar: (bloque: BloqueLeido, contexto: Contexto) => readonly Hallado[],
   clases?: readonly ClaseDeBloque[],
 ): Regla {
   return {
     ...descripcion,
-    buscar: (bloques) =>
+    buscar: (bloques, contexto) =>
       bloques
         .filter((bloque) => clases === undefined || clases.includes(bloque.bloque.clase))
-        .flatMap((bloque): Marca[] => buscar(bloque).map((hallado) => ({ bloque, ...hallado }))),
+        .flatMap((bloque): Marca[] => buscar(bloque, contexto).map((hallado) => ({ bloque, ...hallado }))),
   };
 }
 

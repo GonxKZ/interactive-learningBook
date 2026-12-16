@@ -145,11 +145,13 @@ export function terminosDe(fuente: string, ruta: string): string[] {
           .map((propiedad) => [nombreDe(propiedad.name), propiedad.initializer] as const),
       );
       const nombre = campos.get('nombre');
+      const ingles = campos.get('ingles');
       const variantes = campos.get('variantes');
       if (campos.has('definicion') && nombre !== undefined) {
         terminos.push(
           ...[
             ...literales(nombre, false),
+            ...(ingles === undefined ? [] : literales(ingles, false)),
             ...(variantes === undefined ? [] : literales(variantes, true)),
           ].map((literal) => literal.text.toLowerCase()),
         );

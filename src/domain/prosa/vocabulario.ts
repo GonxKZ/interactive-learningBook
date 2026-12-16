@@ -7,6 +7,7 @@ import { alEmpezar, expresion, flexiones, formas } from './expresiones.ts';
 import { frases, palabras } from './frases.ts';
 import type { Tramo } from './lectura.ts';
 import type { Regla } from './regla.ts';
+import { dentroDeTermino, tramosDeTerminos } from './terminos.ts';
 
 const ADJETIVOS = [
   'crucial',
@@ -141,13 +142,16 @@ export const vocabularioDeMaquina: Regla = reglaPorBloque(
     arreglo:
       'Cambia cada una por lo que significa en esa frase: en vez de «un paso crucial», di qué falla si te lo saltas. Los usos técnicos («clave pública», «tipos fundamentales») no cuentan.',
   },
-  (bloque) => {
+  (bloque, contexto) => {
     const comienzos = palabras(bloque.voz).map((palabra) => palabra.inicio);
+    const terminos = tramosDeTerminos(bloque.voz, contexto.terminos);
     const grupo = racimo(
-      palabrasDeMaquina(bloque.voz).map((encontrada) => ({
-        ...encontrada,
-        posicion: comienzos.filter((comienzo) => comienzo < encontrada.inicio).length,
-      })),
+      palabrasDeMaquina(bloque.voz)
+        .filter((encontrada) => !dentroDeTermino(encontrada, terminos))
+        .map((encontrada) => ({
+          ...encontrada,
+          posicion: comienzos.filter((comienzo) => comienzo < encontrada.inicio).length,
+        })),
     );
     if (grupo.length === 0) return [];
     const lista = grupo.map(({ palabra }) => palabra).join(', ');

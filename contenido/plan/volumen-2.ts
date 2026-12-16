@@ -11,7 +11,8 @@
  * de aliasing y procedencia, y los errores de memoria con sus detectores y sus defensas. Aloja dos
  * laboratorios: lab03 (memoria virtual y traducción) y lab04 (mapa de memoria y asignadores).
  *
- * Cambios respecto al esqueleto (no se ha quitado nada ni cambiado el orden):
+ * Cambios respecto al esqueleto, que tenía 28 capítulos y ahora tiene 30 (no se ha quitado nada ni
+ * cambiado el orden):
  * - `tlb` (nuevo, se parte `traducir-direcciones`): la TLB, su alcance, PCID e invalidación entre
  *   núcleos. `traducir-direcciones` se queda con las tablas, las entradas y los recorridos a mano,
  *   que solos ya llenan un capítulo.
@@ -2744,6 +2745,617 @@ const asignadoresMultinucleo = planificar({
   ],
 });
 
+const tipoEfectivoYAliasing = planificar({
+  id: 'tipo-efectivo-y-aliasing',
+  titulo: 'Qué puede apuntar a qué',
+  pregunta: 'Mi función devuelve 0 compilada sin optimizar y 1 con -O2. ¿Es un error del compilador?',
+  promesa:
+    'Sabrás decir qué tipo efectivo tiene cada objeto y con qué tipos se le puede acceder, por qué el compilador da por hecho que un int y un float no comparten memoria y cómo leer los bytes de un tipo como si fueran de otro sin caer en comportamiento indefinido.',
+  bloques: ['H'],
+  temas: [
+    {
+      id: 'el-programa-que-cambia',
+      compromiso:
+        'Reproducir una función que devuelve 0 sin optimizar y 1 con `-O2`, y leer en el ensamblador que el compilador ni siquiera vuelve a leer la memoria.',
+    },
+    {
+      id: 'tipo-efectivo',
+      compromiso:
+        'Explicar qué es el tipo efectivo de un objeto (el declarado o, en la memoria dinámica, el que dejó la última escritura) y cómo cambia al copiar con `memcpy`.',
+    },
+    {
+      id: 'accesos-permitidos',
+      compromiso:
+        'Aplicar a ejemplos concretos la lista de tipos con los que la norma de C deja acceder a un objeto: el compatible, sus versiones con o sin signo o calificadas, un agregado que lo contenga y el tipo carácter.',
+    },
+    {
+      id: 'aliasing-estricto',
+      compromiso:
+        'Explicar la regla de aliasing estricto como lo que permite al compilador dar por hecho que dos punteros de tipos distintos no llegan al mismo objeto, y qué optimizaciones saca de ahí.',
+    },
+    {
+      id: 'el-memset-de-lattner',
+      compromiso:
+        'Explicar el ejemplo de Lattner en el que un bucle que pone ceros se convierte en una llamada a `memset` solo porque la regla lo permite.',
+    },
+    {
+      id: 'por-que-existe-la-regla',
+      compromiso:
+        'Contar por qué la norma de C restringió los tipos con los que se accede a un objeto, según la justificación de C99: para que el optimizador no tenga que suponer siempre lo peor.',
+    },
+    {
+      id: 'memcpy',
+      compromiso:
+        'Leer los bytes de un `float` como un `uint32_t` con `memcpy` y comprobar que el compilador lo convierte en una sola instrucción.',
+    },
+    {
+      id: 'uniones-para-reinterpretar',
+      compromiso:
+        'Explicar por qué leer otro miembro de una unión está permitido en C, que lo llama *type punning*, y es comportamiento indefinido en C++, aunque GCC lo admita como extensión.',
+    },
+    {
+      id: 'bit-cast',
+      compromiso:
+        'Usar `std::bit_cast` de C++20 para reinterpretar bytes, incluso al compilar, y decir qué condiciones pone a los dos tipos.',
+    },
+    {
+      id: 'el-tipo-caracter',
+      compromiso:
+        'Explicar por qué `unsigned char` puede leer los bytes de cualquier objeto y qué le cuesta esa excepción al optimizador.',
+    },
+    {
+      id: 'opciones-y-atributos',
+      compromiso:
+        'Explicar qué cambian `-fno-strict-aliasing` y el atributo `may_alias`, y comprobar que `-Wstrict-aliasing` en su nivel por defecto no avisa del programa del principio del capítulo.',
+    },
+    {
+      id: 'la-regla-en-cpp',
+      compromiso:
+        'Comparar la regla de C++ ([basic.lval]) con la de C y decir en qué se diferencian para las clases y las uniones.',
+    },
+    {
+      id: 'tres-reglas-distintas',
+      compromiso:
+        'Separar el tipo efectivo, el aliasing estricto y la procedencia de los punteros como tres reglas distintas que a menudo se confunden en una.',
+    },
+    {
+      id: 'aliasing-en-rust',
+      compromiso:
+        'Explicar cómo convierte Rust el aliasing en una regla del sistema de tipos (muchas lecturas o una escritura) y qué intenta precisar Stacked Borrows para el código `unsafe`.',
+    },
+    {
+      id: 'comprobaciones-que-desaparecen',
+      compromiso:
+        'Explicar, con STACK (2013) y los textos de Regehr y Lattner, por qué el compilador puede borrar comprobaciones que dependen de comportamiento indefinido y cómo escribirlas para que no pase.',
+    },
+  ],
+  prerrequisitos: ['punteros-y-arrays', 'pedir-y-devolver-memoria'],
+  dialogaCon: [
+    'comportamiento-indefinido',
+    'optimizacion',
+    'que-es-un-tipo',
+    'prestamos',
+    'unsafe-rust',
+    'lo-que-hace-el-compilador',
+  ],
+  hiperaristas: ['he-provenance-aliasing-and-memory-safety'],
+  laminas: ['lam-quien-puede-leer-este-objeto'],
+  instrumentos: ['ins-el-compilador-supone'],
+  rayosx: ['rx-el-compilador-supone-que-no'],
+  terminos: ['tipo-efectivo', 'aliasing-estricto'],
+  fuentes: [
+    '04-especificacion-2024-wg14-c23-n3220',
+    '07-spec-2023-wg21-cpp23-n4950',
+    '04-especificacion-2025-gcc-optimize-strict-aliasing',
+    '04-especificacion-2025-gcc-type-attrs',
+    '04-guia_curso-2019-shafik-strict-aliasing',
+    '04-guia_curso-2011-lattner-ub',
+    '04-guia_curso-2010-regehr-ub',
+    '04-paper-2013-wang-stack-2013',
+    '04-paper-2020-jung-stacked-borrows-2020',
+    '04-especificacion-2003-wg14-c99-rationale',
+  ],
+  lecturas: [
+    '04-paper-2016-memarian-pldi-2016',
+    '04-paper-2018-lee-llvm-mem-2018',
+    '04-especificacion-2023-c23-n3096',
+  ],
+});
+
+const procedenciaDePunteros = planificar({
+  id: 'procedencia-de-punteros',
+  titulo: 'De dónde viene un puntero',
+  pregunta:
+    'Tengo dos punteros con los mismos bytes, escribo por uno y leo por el otro, y el valor no ha cambiado. ¿Cómo puede ser?',
+  promesa:
+    'Sabrás explicar qué es la procedencia de un puntero, por qué los compiladores la usaban antes de que la norma la definiera, qué dice el modelo PNVI-ae-udi de la especificación técnica TS 6010 y qué le pasa a un puntero que se convierte en entero y vuelve.',
+  bloques: ['H'],
+  temas: [
+    {
+      id: 'mismos-bytes-distinto-puntero',
+      compromiso:
+        'Reproducir el programa en el que `&x + 1` y `&y` tienen los mismos bytes y escribir por uno no cambia lo que se lee por el otro, y explicar por qué el compilador está en su derecho.',
+    },
+    {
+      id: 'que-es-la-procedencia',
+      compromiso:
+        'Definir la procedencia como la memoria de la que viene un puntero y a la que tiene permiso de acceder, algo que el puntero lleva junto a su dirección.',
+    },
+    {
+      id: 'reconocida-sin-definir',
+      compromiso:
+        'Contar cómo WG14 reconoció la procedencia en 2004, al discutir el informe de defecto DR260, sin llegar a definirla, y por qué los compiladores ya la usaban para analizar el aliasing.',
+    },
+    {
+      id: 'bloques-y-desplazamientos',
+      compromiso:
+        'Explicar el modelo de memoria de CompCert (bloques separados, y punteros que son un bloque más un desplazamiento) y qué prohíbe que un modelo de direcciones planas permitiría.',
+    },
+    {
+      id: 'punteros-y-enteros',
+      compromiso:
+        'Explicar qué problema plantean las conversiones entre punteros y enteros a cualquier modelo con procedencia, con la propuesta de Kang y otros en 2015.',
+    },
+    {
+      id: 'lo-que-cree-cada-uno',
+      compromiso:
+        'Resumir lo que encontraron Memarian y otros en 2016 al comparar lo que dice la norma, lo que hacen los compiladores y lo que creen los programadores de C, y dónde no coinciden.',
+    },
+    {
+      id: 'dos-familias-de-modelos',
+      compromiso:
+        'Distinguir con un mismo programa las dos familias de modelos que estudiaron Memarian, Sewell y otros: la procedencia viaja por los enteros o no viaja.',
+    },
+    {
+      id: 'pnvi-ae-udi',
+      compromiso:
+        'Explicar el modelo elegido, PNVI-ae-udi: los enteros no llevan procedencia, convertir un puntero en entero expone su memoria y, al volver, el puntero toma la procedencia de una de las memorias expuestas.',
+    },
+    {
+      id: 'uno-mas-alla-y-el-vecino',
+      compromiso:
+        'Explicar por qué un puntero uno más allá del final de un objeto puede coincidir con el principio del siguiente y cómo deja PNVI-ae-udi que sea el programa el que decida a cuál se refería.',
+    },
+    {
+      id: 'la-ts-6010',
+      compromiso:
+        'Leer las definiciones de la TS 6010 (procedencia, instancia de almacenamiento, exposición) y decir qué cambia respecto a C23 y qué deja fuera, como los subobjetos.',
+    },
+    {
+      id: 'optimizaciones-que-chocan',
+      compromiso:
+        'Seguir el ejemplo de Ralf Jung en el que tres optimizaciones correctas por separado producen juntas un programa que imprime lo que el original no podía imprimir.',
+    },
+    {
+      id: 'procedencia-en-llvm',
+      compromiso:
+        'Explicar qué propusieron Lee y otros en 2018 para que las optimizaciones de alto nivel de LLVM no se contradigan con el código de bajo nivel que convierte punteros en enteros.',
+    },
+    {
+      id: 'rust-tiene-procedencia',
+      compromiso:
+        'Explicar qué dejó escrito la RFC 3559 («Rust has provenance»), qué es la procedencia estricta y por qué convertir un puntero en entero no es una operación inocente.',
+    },
+    {
+      id: 'procedencia-en-el-hardware',
+      compromiso:
+        'Explicar cómo lleva CHERI la procedencia dentro del propio puntero y qué tiene que cuidar un asignador, como snmalloc, para respetarla.',
+    },
+    {
+      id: 'trucos-con-punteros',
+      compromiso:
+        'Decir qué pasa bajo cada modelo con trucos como guardar el XOR de dos punteros en una lista doblemente enlazada, y cuándo un programa deja de estar definido por hacerlo.',
+    },
+  ],
+  prerrequisitos: ['punteros-y-arrays', 'tipo-efectivo-y-aliasing'],
+  dialogaCon: [
+    'objetos-y-valores',
+    'comportamiento-indefinido',
+    'optimizacion',
+    'unsafe-rust',
+    'defensas-de-memoria',
+  ],
+  hitos: ['ms-2024-c-pointer-provenance-ts6010'],
+  hiperaristas: ['he-provenance-aliasing-and-memory-safety'],
+  laminas: ['lam-direccion-y-procedencia'],
+  instrumentos: ['ins-cuatro-modelos-de-procedencia'],
+  rayosx: ['rx-mismos-bytes-distinto-puntero'],
+  terminos: ['procedencia'],
+  fuentes: [
+    '04-especificacion-2024-wg14-ts6010-n3231',
+    '04-paper-2021-wg14-n2676',
+    '04-paper-2022-wg14-n3005',
+    '04-paper-2019-memarian-popl-2019',
+    '04-paper-2016-memarian-pldi-2016',
+    '04-paper-2008-leroy-compcert-2008',
+    '04-paper-2015-kang-intptrcast-2015',
+    '04-paper-2018-lee-llvm-mem-2018',
+    '04-guia_curso-2018-ralfj-ptr1',
+    '04-guia_curso-2020-ralfj-ptr2',
+    '04-guia_curso-2022-ralfj-ptr3',
+    '10-2023-rfc-3559-rust-has-provenance',
+    '04-especificacion-2025-snmalloc-strict-provenance',
+  ],
+  lecturas: ['04-paper-2019-cheriabi-asplos-2019'],
+});
+
+const erroresDeMemoria = planificar({
+  id: 'errores-de-memoria',
+  titulo: 'Catálogo de errores de memoria',
+  pregunta:
+    '¿Por qué mi programa funciona durante meses y un día se cae en una línea que no tiene nada de raro?',
+  promesa:
+    'Sabrás reconocer cada error de memoria (desbordamiento, uso tras liberar, doble liberación, lectura sin inicializar, fuga, ciclo, ABA), decir qué pregunta sobre un nombre falla en cada uno y qué hace glibc cuando ocurre, y leer casos reales desde el lado de quien defiende.',
+  bloques: ['H'],
+  temas: [
+    {
+      id: 'errores-con-malloc',
+      compromiso:
+        'Recorrer la lista de errores comunes con `malloc` de OSTEP (no reservar, reservar de menos, no inicializar, no liberar, liberar antes de tiempo, liberar dos veces, pasar a `free` lo que no toca) con un ejemplo de cada uno.',
+    },
+    {
+      id: 'espaciales-y-temporales',
+      compromiso:
+        'Clasificar los errores de memoria en espaciales (el puntero sale de su objeto) y temporales (el objeto ya no existe), como hicieron Szekeres y otros en 2013.',
+    },
+    {
+      id: 'desbordamiento-de-bufer',
+      compromiso:
+        'Explicar el desbordamiento de búfer en la pila y en el montón, qué machaca en cada caso y por qué el mensaje con el que glibc aborta puede hablar de otra cosa.',
+    },
+    {
+      id: 'leer-fuera-de-limites',
+      compromiso:
+        'Explicar por qué leer fuera de los límites, sin escribir nada, también es un error grave: puede sacar a la luz datos de otros objetos.',
+    },
+    {
+      id: 'puntero-colgante',
+      compromiso:
+        'Explicar el puntero colgante, que apunta a un objeto que ya terminó, en sus tres formas: memoria liberada, variable local de una función que ya volvió y bloque movido por `realloc`.',
+    },
+    {
+      id: 'uso-tras-liberar',
+      compromiso:
+        'Explicar paso a paso un uso tras liberar: se libera un bloque, el asignador se lo entrega a otro dueño y el puntero viejo lee o escribe datos ajenos.',
+    },
+    {
+      id: 'doble-liberacion',
+      compromiso:
+        'Explicar qué le pasa a un asignador cuando se libera dos veces el mismo bloque y en qué casos lo detecta glibc.',
+    },
+    {
+      id: 'sin-inicializar',
+      compromiso:
+        'Explicar por qué leer una variable sin inicializar es comportamiento indefinido y por qué lo que se lee cambia con el compilador y con las opciones.',
+    },
+    {
+      id: 'fugas-y-ciclos',
+      compromiso:
+        'Distinguir una fuga por olvido de un ciclo de objetos que se apuntan entre sí y que el recuento de referencias nunca libera.',
+    },
+    {
+      id: 'problema-aba',
+      compromiso:
+        'Explicar el problema ABA en una pila sin cerrojos (un nodo se libera y se reutiliza mientras otro hilo compara su dirección) y cómo lo evita un contador de generación.',
+    },
+    {
+      id: 'seguridad-de-tipos',
+      compromiso:
+        'Explicar la seguridad de tipos como la tercera, junto a la espacial y la temporal, y reconocer una confusión de tipos (usar un objeto como si fuera de otro tipo) como la forma de romperla.',
+    },
+    {
+      id: 'la-pregunta-que-falla',
+      compromiso:
+        'Ordenar los errores según la pregunta de `ambito-y-vida` que falla en cada uno (dónde se ve, cuánto dura, cuándo está vivo) y usar esa clasificación para depurar.',
+    },
+    {
+      id: 'mas-que-un-valor-raro',
+      compromiso:
+        'Explicar por qué un error de memoria es comportamiento indefinido y puede hacer algo peor que dar un valor raro: el compilador puede haber transformado el programa dando por hecho que no ocurría.',
+    },
+    {
+      id: 'del-error-al-ataque',
+      compromiso:
+        'Seguir el modelo de ataque de Szekeres (un error de memoria, un puntero corrompido, un salto desviado) sin recetas, para entender qué paso corta cada defensa.',
+    },
+    {
+      id: 'treinta-y-cinco-anos',
+      compromiso:
+        'Leer los casos que cita el informe de la Casa Blanca de 2024 (el gusano Morris en 1988, Slammer en 2003, Heartbleed en 2014 y BLASTPASS en 2023) como una sola historia del mismo tipo de error.',
+    },
+    {
+      id: 'cuanto-pesan',
+      compromiso:
+        'Leer las cifras de Chromium (un 70 % de sus fallos graves de seguridad son de memoria y la mitad de ellos usos tras liberar) y las del informe de 2024 sabiendo de qué muestra sale cada una.',
+    },
+  ],
+  prerrequisitos: ['pedir-y-devolver-memoria', 'asignador-por-dentro'],
+  dialogaCon: [
+    'ambito-y-vida',
+    'hilos',
+    'comportamiento-indefinido',
+    'sin-cerrojos',
+    'reciclar-memoria-compartida',
+    'recolectar-basura',
+  ],
+  hiperaristas: ['he-provenance-aliasing-and-memory-safety'],
+  laboratorios: ['lab04'],
+  laminas: ['lam-mapa-de-errores-de-memoria', 'lam-aba-en-una-pila-sin-cerrojos'],
+  instrumentos: ['ins-errores-paso-a-paso'],
+  rayosx: ['rx-uso-tras-liberar-lee-otro-dueno', 'rx-desbordamiento-con-mensaje-enganoso'],
+  terminos: [
+    'error-espacial',
+    'error-temporal',
+    'puntero-colgante',
+    'uso-tras-liberar',
+    'doble-liberacion',
+    'desbordamiento-de-bufer',
+    'problema-aba',
+  ],
+  fuentes: [
+    '04-paper-2013-szekeres-sok-2013',
+    '04-guia_curso-2024-chromium-memsafety',
+    '04-paper-2024-whitehouse-oncd-2024',
+    '03-libro-2023-ostep-14-vm-api',
+    'drepper-2007-memory',
+    '04-especificacion-2025-valgrind-mc-manual',
+    '04-paper-2009-nagarakatte-softbound-2009',
+    '04-paper-2010-nagarakatte-cets-2010',
+    '04-guia_curso-2010-regehr-ub',
+  ],
+  lecturas: [
+    '04-ref-1989-koenig-c-traps-and-pitfalls',
+    '04-ref-2025-seacord-effective-c-2e',
+    '03-guia_curso-2024-mit-61810-l-rcu',
+  ],
+});
+
+const detectoresDeMemoria = planificar({
+  id: 'detectores-de-memoria',
+  titulo: 'Detectarlos',
+  pregunta:
+    'Mi programa pasa todas las pruebas con AddressSanitizer. ¿Puedo dar por hecho que no tiene errores de memoria?',
+  promesa:
+    'Sabrás explicar cómo vigilan la memoria Valgrind y los sanitizadores, calcular a mano qué byte de memoria sombra mira AddressSanitizer en cada acceso, elegir el detector para cada clase de error y decir qué no ve ninguno.',
+  bloques: ['H'],
+  temas: [
+    {
+      id: 'vigilar-cada-acceso',
+      compromiso:
+        'Explicar que para ver un error de memoria hay que vigilar cada acceso, y las dos maneras de hacerlo: traducir el binario mientras se ejecuta o añadir comprobaciones al compilar.',
+    },
+    {
+      id: 'valores-sombra',
+      compromiso:
+        'Explicar la idea de valor sombra de Valgrind: guardar junto a cada byte y cada registro otro valor que lo describe.',
+    },
+    {
+      id: 'memcheck',
+      compromiso:
+        'Explicar cómo sigue Memcheck, bit a bit, qué partes de un valor están definidas, por qué solo lo comprueba en tres sitios (al formar una dirección, al decidir un salto y al pasar a una llamada al sistema) y leer sus mensajes.',
+    },
+    {
+      id: 'clases-de-fuga',
+      compromiso:
+        'Distinguir las clases de fuga que informa Memcheck (perdida con seguridad, perdida a través de otra, posiblemente perdida, todavía alcanzable) y decidir cuáles hay que arreglar.',
+    },
+    {
+      id: 'memoria-sombra',
+      compromiso:
+        'Calcular a mano la dirección sombra de un acceso con `(Addr >> 3) + Offset` y leer qué significa cada valor del byte sombra: cero, de uno a siete o negativo.',
+    },
+    {
+      id: 'zonas-rojas',
+      compromiso:
+        'Explicar las zonas rojas envenenadas que ASan pone alrededor de cada bloque, de cada variable de la pila y de cada global, y qué desbordamientos atrapan.',
+    },
+    {
+      id: 'cuarentena',
+      compromiso:
+        'Explicar la cuarentena de ASan (los bloques liberados esperan antes de volver a entregarse) y por qué se escapa un uso tras liberar si entre medias se asigna mucha memoria.',
+    },
+    {
+      id: 'lo-que-asan-no-ve',
+      compromiso:
+        'Enumerar los falsos negativos que reconocen los autores de ASan (el acceso que salta a otro bloque válido, el acceso desalineado que solo se sale en parte, la cuarentena ya vaciada) y reproducir el primero.',
+    },
+    {
+      id: 'msan',
+      compromiso:
+        'Explicar cómo sigue MemorySanitizer la inicialización de cada bit con memoria sombra y por qué necesita que todo el programa esté compilado con él.',
+    },
+    {
+      id: 'ubsan',
+      compromiso:
+        'Recorrer las comprobaciones de UndefinedBehaviorSanitizer (alineación, límites conocidos, división por cero, desbordamiento con signo, conversiones) y decir qué comportamientos indefinidos quedan fuera.',
+    },
+    {
+      id: 'tsan',
+      compromiso:
+        'Explicar qué detecta ThreadSanitizer (dos accesos a la misma memoria desde hilos distintos, al menos uno de escritura, sin orden entre ellos) con el contador del capítulo de hilos.',
+    },
+    {
+      id: 'hwasan-y-kasan',
+      compromiso:
+        'Explicar cómo usa HWASan el byte alto del puntero como etiqueta y cómo lleva KASAN estas técnicas al núcleo en sus tres modos.',
+    },
+    {
+      id: 'el-optimizador-borra-el-error',
+      compromiso:
+        'Explicar por qué un error que ASan detecta con `-O0` puede desaparecer con `-O1`: el compilador quita el código que lo provocaba antes de que el detector llegue a verlo.',
+    },
+    {
+      id: 'lo-que-cuesta-vigilar',
+      compromiso:
+        'Medir lo que cuesta cada detector con un mismo programa y explicar por qué las cifras publicadas, como el 73 % de media de ASan, no valen para cualquier programa.',
+    },
+    {
+      id: 'en-verde-no-es-correcto',
+      compromiso:
+        'Refutar el mito 20: pasar los sanitizadores dice que en esas ejecuciones no apareció nada de lo que miran, y un programa que rompe el aliasing estricto pasa en verde.',
+    },
+    {
+      id: 'combinar-detectores',
+      compromiso:
+        'Decidir qué detectores se pueden juntar en un mismo binario y cómo organizar las pruebas para pasar por todos.',
+    },
+  ],
+  prerrequisitos: ['errores-de-memoria'],
+  dialogaCon: [
+    'hilos',
+    'tipo-efectivo-y-aliasing',
+    'comportamiento-indefinido',
+    'pruebas-que-buscan',
+    'perfilar',
+  ],
+  hitos: ['ms-2012-asan-dynamic-memory-detection'],
+  hiperaristas: ['he-provenance-aliasing-and-memory-safety'],
+  mitos: [20],
+  laminas: ['lam-memoria-sombra-de-asan', 'lam-que-ve-cada-detector'],
+  instrumentos: ['ins-calcular-la-sombra'],
+  rayosx: ['rx-asan-nombra-el-error', 'rx-el-optimizador-borra-el-error', 'rx-sanitizadores-en-verde'],
+  terminos: ['memoria-sombra', 'zona-roja', 'sanitizador'],
+  fuentes: [
+    '04-paper-2012-serebryany-asan-2012',
+    '04-especificacion-2025-clang-asan',
+    '04-paper-2015-stepanov-msan-2015',
+    '04-especificacion-2025-clang-msan',
+    '04-especificacion-2025-clang-ubsan',
+    '06-2026-clang-thread-sanitizer',
+    '04-especificacion-2025-clang-hwasan',
+    '04-especificacion-2025-kdoc-kasan',
+    '04-paper-2007-nethercote-valgrind-2007',
+    '04-paper-2005-seward-memcheck-2005',
+    '04-especificacion-2025-valgrind-mc-manual',
+  ],
+  lecturas: ['04-paper-2009-akritidis-baggy-2009'],
+});
+
+const defensasDeMemoria = planificar({
+  id: 'defensas-de-memoria',
+  titulo: 'Del canario al hardware',
+  pregunta:
+    'Si C deja escribir fuera de un array, ¿por qué no entra un atacante en cada programa que tiene un fallo así?',
+  promesa:
+    'Sabrás distinguir las defensas que solo dificultan aprovechar un error de las que quitan clases enteras de errores, explicar cómo funcionan el canario, W⊕X, ASLR, CFI, los handles con generación, MTE y CHERI, y decir qué deja pasar cada una.',
+  bloques: ['H'],
+  temas: [
+    {
+      id: 'dificultar-o-impedir',
+      compromiso:
+        'Distinguir una defensa que dificulta aprovechar un error de una que lo impide, y explicar por qué con la primera el programa sigue teniendo el error.',
+    },
+    {
+      id: 'canario',
+      compromiso:
+        'Explicar el canario de pila (un valor que se comprueba antes de volver de la función) y qué escrituras fuera de sitio ve y cuáles no.',
+    },
+    {
+      id: 'tres-finales',
+      compromiso:
+        'Compilar el mismo desbordamiento sin protección, con canario y con `_FORTIFY_SOURCE`, y explicar por qué cada versión termina de una forma distinta.',
+    },
+    {
+      id: 'escribir-o-ejecutar',
+      compromiso:
+        'Explicar la regla de que ninguna página sea a la vez escribible y ejecutable (W⊕X), y por qué la reutilización de código, ROP, la esquiva.',
+    },
+    {
+      id: 'aslr-como-defensa',
+      compromiso:
+        'Explicar qué gana la aleatorización de direcciones como defensa y por qué deja de servir en cuanto el atacante consigue leer una sola dirección.',
+    },
+    {
+      id: 'flujo-de-control',
+      compromiso:
+        'Explicar la integridad del flujo de control (comprobar adónde salta una llamada indirecta o un retorno) y la pila sombra, que guarda aparte las direcciones de retorno.',
+    },
+    {
+      id: 'lo-que-se-despliega',
+      compromiso:
+        'Explicar el argumento de Szekeres y otros: solo se despliegan las defensas que cuestan poco, y por eso todas las que estaban desplegadas en 2013 se podían esquivar.',
+    },
+    {
+      id: 'bibliotecas-con-limites',
+      compromiso:
+        'Explicar qué ganan las bibliotecas de C++ que comprueban los límites, una de las vías que prueba Chromium, y por qué no protegen de los errores temporales.',
+    },
+    {
+      id: 'handles-con-generacion',
+      compromiso:
+        'Explicar cómo un handle con contador de generación detecta el uso de un objeto que se borró y cuyo hueco se reutilizó, y escribir una tabla que lo haga.',
+    },
+    {
+      id: 'etiquetas-de-memoria',
+      compromiso:
+        'Explicar el etiquetado de memoria como una cerradura y una llave: cuatro bits por cada 16 bytes de memoria y los mismos cuatro bits en el puntero, y qué pasa si no coinciden.',
+    },
+    {
+      id: 'mte-por-probabilidad',
+      compromiso:
+        'Calcular la probabilidad de que MTE detecte un error con etiquetas elegidas al azar (15 de cada 16) y explicar los modos síncrono, asíncrono y asimétrico que usa Android.',
+    },
+    {
+      id: 'punteros-etiquetados',
+      compromiso:
+        'Explicar los punteros etiquetados, que usan bits del puntero que la dirección no necesita (como el byte alto que AArch64 permite ignorar), y por qué rompen la idea de que un puntero es un entero con una dirección.',
+    },
+    {
+      id: 'capacidades',
+      compromiso:
+        'Explicar qué es una capacidad de CHERI: un puntero de 128 bits con límites, permisos y una etiqueta de validez que el hardware guarda aparte y que no se puede falsificar.',
+    },
+    {
+      id: 'solo-se-puede-estrechar',
+      compromiso:
+        'Explicar por qué de una capacidad solo se pueden sacar otras con menos permisos o límites más estrechos, y qué pasa con su etiqueta si se sobrescribe con datos.',
+    },
+    {
+      id: 'cheri-y-el-tiempo',
+      compromiso:
+        'Explicar cómo añade Cornucopia la seguridad temporal a CHERI, revocando las capacidades que apuntan a memoria liberada, y lo que costó en su prototipo.',
+    },
+    {
+      id: 'lenguajes-con-seguridad-de-memoria',
+      compromiso:
+        'Explicar lo que recomienda el informe de la Casa Blanca de 2024 (lenguajes con seguridad de memoria desde el principio, y el hardware como vía complementaria que no se debe tomar por una solución completa) y las vías que prueba Chromium, de Rust a prohibir los punteros crudos.',
+    },
+  ],
+  prerrequisitos: ['errores-de-memoria', 'del-archivo-al-proceso'],
+  dialogaCon: [
+    'especulacion-y-spectre',
+    'procedencia-de-punteros',
+    'detectores-de-memoria',
+    'punteros-inteligentes',
+    'propiedad-en-rust',
+    'datos-y-cache',
+    'cinco-arquitecturas',
+  ],
+  hitos: ['ms-2014-cheri-mte-hardware-safety', 'ms-2024-oncd-memory-safety-mandate'],
+  hiperaristas: ['he-provenance-aliasing-and-memory-safety', 'he-c-and-cpp-evolution-1972-2026'],
+  laboratorios: ['lab04'],
+  laminas: ['lam-defensas-sobre-un-marco-de-pila', 'lam-una-capacidad-cheri'],
+  instrumentos: ['ins-etiquetas-de-memoria'],
+  rayosx: ['rx-tres-finales-para-un-desbordamiento', 'rx-handle-caducado'],
+  terminos: ['canario', 'etiquetado-de-memoria', 'capacidad'],
+  fuentes: [
+    '04-paper-2013-szekeres-sok-2013',
+    '04-paper-2018-serebryany-mte-2018',
+    '04-especificacion-2019-arm-mte-wp',
+    '04-guia_curso-2024-arm-mte-guide',
+    '04-especificacion-2025-clang-hwasan',
+    '04-paper-2014-woodruff-cheri-2014',
+    '04-paper-2019-watson-cheri-intro-2019',
+    '04-paper-2019-cheriabi-asplos-2019',
+    '04-paper-2020-watson-cheri-c-2020',
+    '04-paper-2020-filardo-cornucopia-2020',
+    '04-paper-2024-whitehouse-oncd-2024',
+    '04-guia_curso-2024-chromium-memsafety',
+    '04-guia_curso-2018-floooh-handles',
+  ],
+  lecturas: ['04-paper-2014-woodruff-cheri-tr850-2014', '04-paper-2015-chisnall-cheri-tr876-2015'],
+});
+
 /** Una escena de un laboratorio y el capítulo que la usa. */
 interface EscenaDeLaboratorio {
   readonly capitulo: IdCapitulo;
@@ -2921,6 +3533,31 @@ export const escenasDelVolumen2: readonly EscenaDeLaboratorio[] = [
     queEnsena:
       'La misma secuencia de peticiones sobre una arena, un pool, un slab, un buddy y unas listas segregadas, con su fragmentación interna y externa.',
   },
+  {
+    capitulo: 'errores-de-memoria',
+    laboratorio: 'lab04',
+    escena: 'uso-tras-liberar',
+    queEnsena: 'Un puntero viejo que lee los datos del nuevo dueño de un bloque.',
+  },
+  {
+    capitulo: 'errores-de-memoria',
+    laboratorio: 'lab04',
+    escena: 'doble-liberacion',
+    queEnsena: 'Lo que le pasa a la lista libre cuando el mismo bloque se libera dos veces.',
+  },
+  {
+    capitulo: 'errores-de-memoria',
+    laboratorio: 'lab04',
+    escena: 'desbordamiento',
+    queEnsena: 'Una escritura que se sale de su bloque y estropea el siguiente.',
+  },
+  {
+    capitulo: 'defensas-de-memoria',
+    laboratorio: 'lab04',
+    escena: 'handles-generacionales',
+    queEnsena:
+      'Una tabla de cuatro huecos en la que el handle viejo deja de valer cuando su hueco se reutiliza.',
+  },
 ];
 
 /** Disecciones del volumen: cada una desmonta una sola línea de código. */
@@ -2945,6 +3582,7 @@ export const hitosQueSoloMencionaElVolumen2: Readonly<Partial<Record<IdCapitulo,
   ],
   'pedir-y-devolver-memoria': ['ms-2024-c99-c11-c23-evolution'],
   'asignador-por-dentro': ['ms-2006-wilson-okasaki-boehm-memory-reclamation-bridge'],
+  'procedencia-de-punteros': ['ms-2018-rustbelt-stacked-tree-borrows'],
 };
 
 export const volumen2: PlanDeVolumen = {
@@ -2980,6 +3618,11 @@ export const volumen2: PlanDeVolumen = {
     asignadorPorDentro,
     arenasPoolsYSlabs,
     asignadoresMultinucleo,
+    tipoEfectivoYAliasing,
+    procedenciaDePunteros,
+    erroresDeMemoria,
+    detectoresDeMemoria,
+    defensasDeMemoria,
   ],
 };
 

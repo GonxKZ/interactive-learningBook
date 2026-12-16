@@ -32,8 +32,9 @@
     "pruebas": "vitest run",
     "pruebas:vigilar": "vitest",
     "pruebas:cobertura": "vitest run --coverage",
+    "pruebas:construccion": "vitest run --config vitest.construccion.config.ts",
     "mutacion": "node herramientas/calidad/mutacion.ts",
-    "navegador": "playwright test",
+    "navegador": "NODE_OPTIONS=--disable-warning=ExperimentalWarning playwright test",
     "visual": "node herramientas/auditoria/visual.ts",
     "rendimiento": "node herramientas/auditoria/rendimiento.ts",
     "instantanea": "node herramientas/instantanea/generar.ts",
@@ -46,7 +47,7 @@
     "fuentes": "node herramientas/fuentes/preparar.ts",
     "guardia": "node herramientas/repo/guardia-publicacion.ts",
     "mensajes": "node herramientas/repo/verificar-mensajes.ts",
-    "verificar": "pnpm guardia && pnpm formato:comprobar && pnpm tipos && pnpm lint && pnpm pruebas:cobertura",
+    "verificar": "pnpm guardia && pnpm formato:comprobar && pnpm tipos && pnpm lint && pnpm pruebas:cobertura && pnpm pruebas:construccion && pnpm navegador",
     "postinstall": "git config core.hooksPath .githooks 2>/dev/null || true"
   },
   "dependencies": {
@@ -58,7 +59,6 @@
     "katex": "0.19.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "rehype-katex": "7.0.1",
     "remark-math": "6.0.0",
     "zod": "4.6.7"
   },
@@ -74,6 +74,7 @@
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/typescript-checker": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
+    "@types/hast": "3.0.5",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
@@ -85,6 +86,7 @@
     "eslint-plugin-boundaries": "7.4.5",
     "eslint-plugin-react-hooks": "7.1.1",
     "fast-check": "4.11.0",
+    "hast-util-from-html-isomorphic": "2.0.0",
     "lighthouse": "13.8.0",
     "mdast-util-to-string": "4.0.0",
     "pagefind": "1.6.0",

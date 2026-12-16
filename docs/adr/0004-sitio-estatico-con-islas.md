@@ -15,7 +15,7 @@ Un capítulo es, sobre todo, texto. Debe aparecer al instante, funcionar sin Jav
 
 El encargo original mencionaba Astro 5 y TypeScript 5. Al empezar (diciembre de 2026) las versiones estables son Astro 7 y TypeScript 7. Adoptamos **Astro 7.5.1**, y **TypeScript 6.0.3** porque TypeScript 7 todavía no ofrece la API que necesitan `typescript-eslint` y `@astrojs/check`. Todas las opciones de rigor pedidas existen en ambas.
 
-Astro 7 usa por defecto el procesador Sätteri; nosotros activamos `unified()` de `@astrojs/markdown-remark`, que es donde funcionan `remark-math` y `rehype-katex`.
+Astro 7 usa por defecto el procesador Sätteri; nosotros activamos `unified()` de `@astrojs/markdown-remark`, que es donde funcionan `remark-math` y nuestro complemento de fórmulas, `integraciones/formulas.ts`. No usamos `rehype-katex`: trae su propia versión de KaTeX, distinta de la que dibuja las ecuaciones interactivas, y publica en rojo las fórmulas mal escritas en lugar de detener la construcción.
 
 ## Alternativas descartadas
 

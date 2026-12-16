@@ -1,6 +1,7 @@
 /**
- * Vigila el contenido del libro en desarrollo: si cambia un archivo del que sale, se vuelve a leer.
- * La comprobación que detiene la construcción se describe en docs/adr/0013-lectura-sin-huecos.md.
+ * En desarrollo, vuelve a leer el contenido cuando cambia un archivo del que sale. Todavía no busca
+ * huecos al construir: eso llega con la rama `feat/comprobadores-de-lectura`. Ver
+ * docs/adr/0013-lectura-sin-huecos.md
  */
 import type { AstroIntegration } from 'astro';
 import { olvidarContenido } from '#infra/contenido/generacion.ts';

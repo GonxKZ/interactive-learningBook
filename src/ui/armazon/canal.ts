@@ -4,4 +4,6 @@
  */
 import { crearCanal } from '#aplicacion/lectura/canal.ts';
 
-export const canal = crearCanal();
+export const canal = crearCanal((error) => {
+  reportError(error);
+});

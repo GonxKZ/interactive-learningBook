@@ -2,7 +2,7 @@
  * Tokens del sistema visual. Ver docs/adr/0009-sistema-visual-a-dos-tintas.md
  *
  * Los nombres son un contrato: cualquier componente puede usarlos y ninguno debe escribir un color,
- * un tamaño de letra o una duración que no salga de aquí. Las pruebas comprueban los contrastes.
+ * un tamaño de letra o una duración que no salga de aquí.
  */
 @layer base, armazon, componentes, utilidades;
 

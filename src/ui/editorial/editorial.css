@@ -1,0 +1,598 @@
+/*
+ * Componentes editoriales: lo que va dentro de una frase, las fichas y el visor en el que se abren.
+ *
+ * Van dentro del texto cientos de veces por capítulo, así que en reposo casi no se ven: un subrayado de
+ * puntos, un número volado, una etiqueta pequeña. Todo color, letra y espacio sale de los tokens.
+ */
+@layer componentes {
+  .ed-oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* — Términos e hitos: abren su ficha —————————————————————————————————— */
+  .ed-t,
+  .ed-hito {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+    text-decoration-thickness: max(1.5px, 0.09em);
+    text-decoration-color: var(--acento);
+    text-underline-offset: 0.22em;
+    border-radius: 2px;
+    transition: background-color var(--cambio);
+  }
+  .ed-hito {
+    text-decoration-style: dashed;
+  }
+  :is(.ed-t, .ed-hito):hover {
+    background-color: var(--acento-tenue);
+    text-decoration-style: solid;
+  }
+
+  .ed-define {
+    font-style: normal;
+    font-weight: 650;
+  }
+
+  /* — Llamadas a las fuentes ———————————————————————————————————————————— */
+  .ed-f {
+    position: relative;
+    padding-inline: 0.06em;
+    color: var(--acento);
+    font-family: var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    border-radius: 2px;
+  }
+  /* La llamada es pequeña; la zona que se puede pulsar, no. */
+  .ed-f::after {
+    content: '';
+    position: absolute;
+    inset: -0.55em -0.3em -0.2em;
+  }
+  .ed-f sup,
+  .ed-f-coma {
+    font-size: 0.68em;
+    line-height: 0;
+    vertical-align: super;
+  }
+  .ed-f-coma {
+    color: var(--acento);
+    font-family: var(--letra-interfaz);
+  }
+  .ed-f:hover {
+    background-color: var(--acento-tenue);
+  }
+  .ed-f-impresa {
+    display: none;
+  }
+
+  /* — Enlaces a otros capítulos —————————————————————————————————————————— */
+  .ed-c {
+    color: var(--acento);
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--trazo);
+    text-underline-offset: 0.18em;
+  }
+  .ed-c-pendiente {
+    color: inherit;
+    text-decoration: none;
+  }
+  /* En línea y sin espacio delante: así no se separa de la última palabra del enlace. */
+  .ed-c-numero {
+    margin-inline-start: 0.3em;
+    padding: 0 0.32em;
+    color: var(--tinta-secundaria);
+    font: 500 var(--cuerpo-nota) / 1.35 var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    vertical-align: 0.08em;
+    border: var(--trazo) solid var(--linea);
+    border-radius: var(--radio);
+  }
+
+  /* — Clases de afirmación: cada una con su trazo, legible también en blanco y negro ——— */
+  .ed-junto {
+    white-space: nowrap;
+  }
+  .ed-epi-texto {
+    --trazo-epi: var(--linea-firme);
+    padding-block-end: 0.14em;
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .ed-epi-norma {
+    background-image: linear-gradient(var(--trazo-epi), var(--trazo-epi));
+    background-size: 100% 2px;
+  }
+  .ed-epi-implementacion {
+    background-image: linear-gradient(var(--trazo-epi), var(--trazo-epi));
+    background-size: 100% 1px;
+  }
+  .ed-epi-abi {
+    background-image: linear-gradient(
+      90deg,
+      var(--trazo-epi) 0 7px,
+      transparent 7px 9px,
+      var(--trazo-epi) 9px 10px,
+      transparent 10px 12px
+    );
+    background-size: 12px 1.5px;
+  }
+  .ed-epi-observacion {
+    background-image:
+      linear-gradient(var(--trazo-epi), var(--trazo-epi)),
+      linear-gradient(90deg, var(--trazo-epi) 0 1px, transparent 1px);
+    background-size:
+      100% 1px,
+      6px 5px;
+  }
+  .ed-epi-ilustracion {
+    background-image: linear-gradient(90deg, var(--trazo-epi) 0 4px, transparent 4px 7px);
+    background-size: 7px 1.5px;
+  }
+  .ed-epi-marca {
+    margin-inline-start: 0.35em;
+    padding: 0 0.32em;
+    color: var(--tinta-secundaria);
+    font: 600 var(--cuerpo-nota) / 1.35 var(--letra-interfaz);
+    white-space: nowrap;
+    vertical-align: 0.08em;
+    background: var(--papel-hundido);
+    border: var(--trazo) solid var(--linea);
+    border-radius: var(--radio);
+    cursor: pointer;
+  }
+  .ed-epi-marca:disabled {
+    cursor: default;
+  }
+  .ed-epi-marca:not(:disabled):hover {
+    color: var(--tinta);
+    border-color: var(--linea-firme);
+  }
+
+  /* — Lo que comparten todos los que se pueden señalar o enfocar ————————————— */
+  :is(
+    .ed-t,
+    .ed-hito,
+    .ed-f,
+    .ed-c,
+    .ed-epi-marca,
+    .ed-lugar,
+    .ed-ficha-fuente,
+    .ed-boton,
+    .ed-visor-boton
+  ):focus-visible {
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: 2px;
+  }
+  [data-senalable].ed-senalado {
+    background-color: var(--acento-tenue);
+    box-shadow: 0 0 0 2px var(--acento-tenue);
+  }
+  [data-senalable].ed-abierto {
+    background-color: var(--acento-suave);
+    box-shadow: 0 0 0 2px var(--acento-suave);
+  }
+
+  /* — Notas ———————————————————————————————————————————————————————————— */
+  .ed-nota {
+    margin-block: var(--e5);
+    padding: var(--e3) var(--e4);
+    font-size: 0.94em;
+    background: var(--papel-hundido);
+    border-inline-start: var(--trazo-firme) solid var(--linea-firme);
+    border-radius: 0 var(--radio) var(--radio) 0;
+  }
+  .ed-nota > :first-child {
+    margin-block-start: 0;
+  }
+  .ed-nota > :last-child {
+    margin-block-end: 0;
+  }
+  .ed-nota-titulo {
+    margin: 0 0 var(--e2);
+    color: var(--tinta-secundaria);
+    font: 600 var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
+  }
+
+  /* — El visor ——————————————————————————————————————————————————————————— */
+  .ed-visor {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    width: min(26rem, calc(100vw - 1rem));
+    max-height: calc(100dvh - 1rem);
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    color: var(--tinta);
+    font: var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
+    background: var(--papel-elevado);
+    border: var(--trazo) solid var(--linea);
+    border-radius: var(--radio-panel);
+    box-shadow: var(--sombra-panel);
+    opacity: 0;
+    transition:
+      opacity var(--cambio),
+      display var(--cambio) allow-discrete,
+      overlay var(--cambio) allow-discrete;
+  }
+  .ed-visor:popover-open {
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+  }
+  @starting-style {
+    .ed-visor:popover-open {
+      opacity: 0;
+    }
+  }
+  .ed-visor-barra {
+    display: flex;
+    flex: none;
+    gap: var(--e2);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--e1) var(--e1) 0 var(--e2);
+  }
+  .ed-visor-boton {
+    display: inline-flex;
+    gap: var(--e1);
+    align-items: center;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    padding: 0 var(--e2);
+    color: var(--tinta-secundaria);
+    font: 500 var(--cuerpo-interfaz) / 1 var(--letra-interfaz);
+    background: none;
+    border: 0;
+    border-radius: var(--radio);
+    cursor: pointer;
+  }
+  .ed-visor-boton[hidden] {
+    display: none;
+  }
+  .ed-visor-boton:hover {
+    color: var(--tinta);
+    background: var(--papel-hundido);
+  }
+  .ed-visor-cerrar {
+    justify-content: center;
+    margin-inline-start: auto;
+    padding: 0;
+  }
+  .ed-visor-cuerpo {
+    min-height: 0;
+    padding: 0 var(--e4) var(--e4);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* — Fichas ——————————————————————————————————————————————————————————— */
+  .ed-ficha {
+    overflow-wrap: anywhere;
+  }
+  .ed-ficha p,
+  .ed-ficha ul,
+  .ed-ficha dl {
+    margin-block: 0 var(--e3);
+  }
+  .ed-ficha-cabecera {
+    margin-block-end: var(--e3);
+  }
+  .ed-ficha-clase,
+  .ed-ficha-ingles {
+    margin: 0;
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-nota);
+  }
+  .ed-ficha .ed-ficha-clase,
+  .ed-ficha .ed-ficha-ingles {
+    margin: 0;
+  }
+  .ed-ficha-titulo {
+    margin: 0.1em 0 0.15em;
+    font: 650 var(--titulo-3) / 1.2 var(--letra-interfaz);
+    overflow-wrap: break-word;
+  }
+  .ed-ficha-titulo:focus {
+    outline: none;
+  }
+  .ed-ficha-titulo:focus-visible {
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: 2px;
+  }
+  .ed-ficha-subtitulo {
+    margin: var(--e4) 0 var(--e1);
+    font: 600 var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
+  }
+  .ed-ficha-definicion,
+  .ed-ficha-pasos dd {
+    font: 1.0625rem / 1.5 var(--letra-prosa);
+  }
+  .ed-ficha code {
+    padding: 0 0.2em;
+    font: 0.9em / 1 var(--letra-codigo);
+    background: var(--papel-hundido);
+    border-radius: var(--radio);
+  }
+  .ed-ficha pre {
+    margin: 0 0 var(--e3);
+    padding: var(--e2) var(--e3);
+    overflow-x: auto;
+    font: var(--cuerpo-nota) / 1.45 var(--letra-codigo);
+    background: var(--papel-hundido);
+    border-radius: var(--radio);
+  }
+  .ed-ficha pre code {
+    padding: 0;
+    font: inherit;
+    background: none;
+  }
+  .ed-ficha-pliegue {
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+  .ed-ficha-pliegue > summary {
+    display: flex;
+    gap: var(--e2);
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.5rem;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+  .ed-ficha-pliegue > summary::-webkit-details-marker {
+    display: none;
+  }
+  .ed-ficha-pliegue > summary::after {
+    content: '+';
+    color: var(--tinta-secundaria);
+    font-weight: 400;
+    font-size: 1.25em;
+  }
+  .ed-ficha-pliegue[open] > summary::after {
+    content: '−';
+  }
+  .ed-ficha-pliegue > summary:focus-visible {
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: -2px;
+  }
+  .ed-ficha-lista > div,
+  .ed-ficha-pasos > div {
+    margin-block-end: var(--e3);
+  }
+  .ed-ficha-lista dt,
+  .ed-ficha-pasos dt {
+    font-weight: 600;
+  }
+  .ed-ficha-lista dd,
+  .ed-ficha-pasos dd {
+    margin: 0;
+  }
+  .ed-ficha-vecinos,
+  .ed-ficha-lugares,
+  .ed-ficha-fechas {
+    padding: 0;
+    list-style: none;
+  }
+  .ed-ficha-vecinos > li,
+  .ed-ficha-fechas > li {
+    margin-block-end: var(--e3);
+  }
+  .ed-ficha-vecinos p,
+  .ed-ficha-fechas p {
+    margin: 0;
+  }
+  .ed-ficha-vinculo {
+    font-weight: 600;
+  }
+  .ed-ficha-lugares > li {
+    display: flex;
+    flex-direction: column;
+    margin-block-end: var(--e2);
+  }
+  .ed-lugar {
+    color: var(--acento);
+  }
+  span.ed-lugar {
+    color: inherit;
+  }
+  .ed-lugar-contexto {
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-nota);
+  }
+  .ed-ficha-pie {
+    margin-block-start: var(--e3);
+    padding-block-start: var(--e3);
+    color: var(--tinta-secundaria);
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+  .ed-ficha-pie a,
+  .ed-ficha-fuente {
+    color: var(--acento);
+  }
+  .ed-ficha-muestra {
+    font: 1.0625rem / 1.5 var(--letra-prosa);
+  }
+
+  /* Seis lenguajes: botones de opción con aspecto de pestañas; sin :has(), se ven todos. */
+  .ed-lenguajes {
+    min-width: 0;
+    margin: 0 0 var(--e3);
+    padding: 0;
+    border: 0;
+  }
+  .ed-lenguajes-pestanas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e1);
+    margin-block-end: var(--e3);
+  }
+  .ed-lenguajes label {
+    position: relative;
+    padding: 0.2em 0.65em;
+    font-size: var(--cuerpo-nota);
+    border: var(--trazo) solid var(--linea);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .ed-lenguajes input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .ed-lenguajes label:has(input:checked) {
+    font-weight: 600;
+    background: var(--acento-suave);
+    border-color: var(--acento);
+  }
+  .ed-lenguajes label:has(input:focus-visible) {
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: 2px;
+  }
+  @supports selector(:has(a)) {
+    .ed-lenguaje {
+      display: none;
+    }
+    .ed-lenguajes:has(input[value='c']:checked) [data-lenguaje='c'],
+    .ed-lenguajes:has(input[value='cpp']:checked) [data-lenguaje='cpp'],
+    .ed-lenguajes:has(input[value='java']:checked) [data-lenguaje='java'],
+    .ed-lenguajes:has(input[value='python']:checked) [data-lenguaje='python'],
+    .ed-lenguajes:has(input[value='rust']:checked) [data-lenguaje='rust'],
+    .ed-lenguajes:has(input[value='cuda']:checked) [data-lenguaje='cuda'] {
+      display: block;
+    }
+  }
+
+  /* Lo imprescindible de un término que se construye más adelante. */
+  .ed-adelanto {
+    margin-block-end: var(--e3);
+    padding: var(--e2) var(--e3);
+    background: var(--acento-tenue);
+    border-radius: var(--radio);
+  }
+  .ed-adelanto p {
+    margin: 0 0 var(--e1);
+  }
+  .ed-adelanto p:last-child {
+    margin: 0;
+  }
+  .ed-adelanto-titulo {
+    color: var(--tinta-secundaria);
+    font-weight: 600;
+    font-size: var(--cuerpo-nota);
+  }
+
+  /* — El cajón de fuentes ——————————————————————————————————————————————— */
+  .ed-cajon-lugar {
+    padding: var(--e2) var(--e3);
+    background: var(--acento-tenue);
+    border-radius: var(--radio);
+  }
+  .ed-cajon-acceso {
+    margin-block-end: var(--e3);
+    padding: var(--e2) var(--e3);
+    border: var(--trazo) solid var(--linea);
+    border-radius: var(--radio);
+  }
+  .ed-cajon-acceso p {
+    margin: 0 0 var(--e1);
+  }
+  .ed-cajon-acceso-etiqueta {
+    font-weight: 650;
+  }
+  .ed-cajon-licencia {
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-nota);
+  }
+  .ed-cajon-enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2);
+  }
+  .ed-cajon-detalle {
+    color: var(--tinta-secundaria);
+    font-weight: 400;
+  }
+  .ed-cajon-cita {
+    padding: var(--e3);
+    background: var(--papel-hundido);
+    border-radius: var(--radio);
+  }
+  .ed-cajon-cita-texto {
+    font: var(--cuerpo-interfaz) / 1.5 var(--letra-prosa);
+    user-select: all;
+  }
+  .ed-boton {
+    display: inline-flex;
+    gap: 0.35em;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0.3em 0.8em;
+    color: var(--tinta);
+    font: 600 var(--cuerpo-interfaz) / 1.2 var(--letra-interfaz);
+    text-decoration: none;
+    background: var(--papel-elevado);
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: var(--radio);
+    cursor: pointer;
+  }
+  .ed-boton:hover {
+    background: var(--papel-hundido);
+  }
+
+  /* — Lo que solo existe al imprimir ————————————————————————————————————— */
+  .ed-obras-citadas {
+    display: none;
+  }
+
+  @media print {
+    .ed-visor,
+    .ed-fichero {
+      display: none !important;
+    }
+    .ed-f sup,
+    .ed-f-coma {
+      display: none;
+    }
+    .ed-f {
+      color: inherit;
+    }
+    .ed-f-impresa {
+      display: inline;
+      font-size: 0.85em;
+    }
+    .ed-t,
+    .ed-hito {
+      text-decoration: none;
+    }
+    .ed-obras-citadas {
+      display: block;
+      break-before: page;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ed-visor,
+    .ed-t,
+    .ed-hito {
+      transition: none;
+    }
+  }
+}

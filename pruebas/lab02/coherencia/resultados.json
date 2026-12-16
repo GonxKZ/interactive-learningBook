@@ -1,0 +1,38 @@
+{
+  "compilador": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "cpu": "AMD Ryzen 9 8945HS w/ Radeon 780M Graphics",
+  "nucleosFijados": [0, 2],
+  "iteracionesPorHilo": 50000000,
+  "rondas": [
+    {
+      "juntosMs": 101.489,
+      "separadosMs": 14.043
+    },
+    {
+      "juntosMs": 100.354,
+      "separadosMs": 15.9
+    },
+    {
+      "juntosMs": 104.284,
+      "separadosMs": 13.111
+    }
+  ],
+  "medianaJuntosMs": 101.489,
+  "medianaSeparadosMs": 14.043,
+  "factorReal": 7.23,
+  "modelo": {
+    "escena": "falso-compartir-mesi",
+    "mismaLinea": {
+      "transferencias": 12,
+      "invalidaciones": 11,
+      "ciclos": 540
+    },
+    "lineasDistintas": {
+      "transferencias": 2,
+      "invalidaciones": 0,
+      "ciclos": 240
+    },
+    "proporcionTransferencias": 6,
+    "proporcionCiclos": 2.25
+  }
+}

@@ -47,6 +47,7 @@
     "fuentes": "node herramientas/fuentes/preparar.ts",
     "guardia": "node herramientas/repo/guardia-publicacion.ts",
     "mensajes": "node herramientas/repo/verificar-mensajes.ts",
+    "prosa": "node herramientas/prosa/revisar.ts",
     "verificar": "pnpm guardia && pnpm formato:comprobar && pnpm tipos && pnpm lint && pnpm pruebas:cobertura && pnpm pruebas:construccion && pnpm navegador",
     "postinstall": "git config core.hooksPath .githooks 2>/dev/null || true"
   },

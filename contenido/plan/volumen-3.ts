@@ -1316,7 +1316,7 @@ const gramaticas = planificar({
     {
       id: 'gramatica-de-l',
       compromiso:
-        'Cómo es la gramática de L en EBNF y por qué en la condición de un `si` un registro literal tiene que ir entre paréntesis, igual que en Rust.',
+        'Cómo es la gramática de L en EBNF y por qué en la condición de un `si` una estructura literal tiene que ir entre paréntesis, igual que en Rust.',
     },
   ],
   prerrequisitos: ['algol-y-bloques', 'lenguaje-e-implementacion'],
@@ -1444,7 +1444,7 @@ const analisisSintactico = planificar({
     {
       id: 'buenos-mensajes-de-error',
       compromiso:
-        'Qué hace útil un mensaje de error de sintaxis, con el ejemplo de L que pide paréntesis cuando un registro aparece en la condición de un `si`.',
+        'Qué hace útil un mensaje de error de sintaxis, con el ejemplo de L que pide paréntesis cuando una estructura aparece en la condición de un `si`.',
     },
     {
       id: 'analizador-de-l',
@@ -1617,7 +1617,7 @@ const analisisSemantico = planificar({
     {
       id: 'comprobador-de-tipos-de-l',
       compromiso:
-        'Las reglas de tipos de L una a una (aritmética sin conversiones implícitas, comparaciones, registros, funciones, `var` solo con datos) y su comprobador, que anota el tipo de cada nodo.',
+        'Las reglas de tipos de L una a una (aritmética sin conversiones implícitas, comparaciones, estructuras, funciones, `var` solo con datos) y su comprobador, que anota el tipo de cada nodo.',
     },
     {
       id: 'todos-los-caminos-devuelven',
@@ -1925,9 +1925,9 @@ const maquinaVirtual = planificar({
         'Cómo implementa la máquina las clausuras de L con los upvalues de Lua: apuntan a la pila mientras la función externa vive y se cierran copiando el valor cuando vuelve.',
     },
     {
-      id: 'registros-en-el-monton',
+      id: 'estructuras-en-el-monton',
       compromiso:
-        'Cómo representa la máquina los registros de L (`NUEVO`, `CAMPO`, `COPIA` y `FIJA` para `con`) y por qué que sean inmutables simplifica compartirlos.',
+        'Cómo representa la máquina las estructuras de L (`NUEVO`, `CAMPO`, `COPIA` y `FIJA` para `con`) y por qué que sean inmutables simplifica compartirlas.',
     },
     {
       id: 'el-bucle-de-despacho',
@@ -2027,7 +2027,7 @@ const bajarALlvm = planificar({
     {
       id: 'tipos-de-l-en-llvm',
       compromiso:
-        'Cómo se representan en LLVM los tipos de L: `i64`, `double` e `i1`, registros como estructuras por puntero y funciones como un par de código y entorno.',
+        'Cómo se representan en LLVM los tipos de L: `i64`, `double` e `i1`, estructuras de L como `struct` de LLVM por puntero y funciones como un par de código y entorno.',
     },
     {
       id: 'variables-con-alloca',
@@ -2052,7 +2052,7 @@ const bajarALlvm = planificar({
     {
       id: 'direcciones-con-getelementptr',
       compromiso:
-        'Cómo se calculan con `getelementptr` las direcciones de los campos de un registro de L, y por qué esa instrucción no lee la memoria.',
+        'Cómo se calculan con `getelementptr` las direcciones de los campos de una estructura de L, y por qué esa instrucción no lee la memoria.',
     },
     {
       id: 'compilar-en-caliente-con-lli',
@@ -2482,7 +2482,7 @@ const optimizacion = planificar({
     {
       id: 'optimizar-l',
       compromiso:
-        'Qué se puede optimizar en L, donde no hay punteros, los registros son inmutables y el desbordamiento está definido, y por qué toda optimización tiene que conservar el error y su línea.',
+        'Qué se puede optimizar en L, donde no hay punteros, las estructuras son inmutables y el desbordamiento está definido, y por qué toda optimización tiene que conservar el error y su línea.',
     },
   ],
   prerrequisitos: ['analisis-de-flujo-de-datos'],

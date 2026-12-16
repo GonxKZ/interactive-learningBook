@@ -9,7 +9,7 @@
 import { esIdInstrumento, esIdMesa, esNombreEstable } from '#dominio/compartido/identificadores.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { escenaComparada } from '#dominio/laboratorios/nucleo/historias.ts';
-import type { Escenario, Mesa, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import type { Escenario, Finales, Mesa, PiezaViva, Prediccion } from '#dominio/laboratorios/nucleo/motor.ts';
 import { claveDe, congelar, copiar, defectosDeDatoPlano } from './datos.ts';
 import { MAXIMO_DE_ESTADOS } from './limites.ts';
 import { responderEscena } from './respuestas.ts';
@@ -122,6 +122,24 @@ const esEscrituraProhibida = (error: unknown): boolean =>
   error instanceof TypeError && /read.only|not extensible|Cannot delete|Cannot assign/iu.test(error.message);
 
 const esPlano = (dato: unknown): boolean => defectosDeDatoPlano(dato, 'dato').length === 0;
+
+/** Envuelve un objeto o una lista para detectar si una función llega a leer algo de él. */
+function vigilarLectura<Objetivo extends object>(objetivo: Objetivo, alLeer: () => void): Objetivo {
+  return new Proxy(objetivo, {
+    get(blanco, propiedad, receptor): unknown {
+      alLeer();
+      return Reflect.get(blanco, propiedad, receptor);
+    },
+    has(blanco, propiedad): boolean {
+      alLeer();
+      return Reflect.has(blanco, propiedad);
+    },
+    ownKeys(blanco): (string | symbol)[] {
+      alLeer();
+      return Reflect.ownKeys(blanco);
+    },
+  });
+}
 
 /** Si volver a preguntar da lo mismo. Lo que no es un dato plano ya tiene su propio defecto. */
 function mismaRespuesta(primera: unknown, otraVez: () => unknown): boolean {
@@ -596,15 +614,70 @@ function revisarEscenarioQuieto<Configuracion, Estado, Accion, Suceso>(
   });
 }
 
+function vigilarPrediccion<Estado>(prediccion: Prediccion<Estado>): {
+  readonly prediccion: Prediccion<Estado>;
+  readonly leyoCorrecta: () => boolean;
+  readonly leyoExplicacion: () => boolean;
+  readonly llamoCorrecta: () => boolean;
+  readonly llamoExplicacion: () => boolean;
+} {
+  let llamoCorrecta = false;
+  let llamoExplicacion = false;
+  let leyoCorrecta = false;
+  let leyoExplicacion = false;
+  const envolver = <Recibidos extends Finales<Estado>>(base: {
+    readonly correcta: (finales: Recibidos) => number;
+    readonly explicacion: (finales: Recibidos) => string;
+  }) => ({
+    correcta: (finales: Recibidos): number => {
+      llamoCorrecta = true;
+      return base.correcta(
+        vigilarLectura(finales, () => {
+          leyoCorrecta = true;
+        }),
+      );
+    },
+    explicacion: (finales: Recibidos): string => {
+      llamoExplicacion = true;
+      return base.explicacion(
+        vigilarLectura(finales, () => {
+          leyoExplicacion = true;
+        }),
+      );
+    },
+  });
+  let vigilada: Prediccion<Estado>;
+  switch (prediccion.segun) {
+    case 'esta-historia':
+      vigilada = { ...prediccion, ...envolver(prediccion) };
+      break;
+    case 'todas-las-historias':
+      vigilada = { ...prediccion, ...envolver(prediccion) };
+      break;
+    case 'las-dos-historias':
+      vigilada = { ...prediccion, ...envolver(prediccion) };
+      break;
+  }
+  return {
+    prediccion: vigilada,
+    llamoCorrecta: () => llamoCorrecta,
+    llamoExplicacion: () => llamoExplicacion,
+    leyoCorrecta: () => leyoCorrecta,
+    leyoExplicacion: () => leyoExplicacion,
+  };
+}
+
 /** La respuesta de la predicción, calculada como la calcula el sitio. */
 function revisarPrediccion<Configuracion, Estado, Accion, Suceso>(
   { motor }: Mesa<Configuracion, Estado, Accion, Suceso>,
   escenario: Escenario<Configuracion, Estado, Accion>,
   { anotar, revisarTexto }: Revisor<Configuracion, Estado, Accion, Suceso>,
 ): void {
-  const { id } = escenario;
+  const { id, prediccion } = escenario;
+  if (prediccion === undefined) return;
   const donde = `escena «${id}»`;
-  const intento = intentar(() => responderEscena(motor, escenario));
+  const vigilancia = vigilarPrediccion(prediccion);
+  const intento = intentar(() => responderEscena(motor, { ...escenario, prediccion: vigilancia.prediccion }));
   if (!intento.ok) {
     anotar(
       'totalidad',
@@ -615,8 +688,14 @@ function revisarPrediccion<Configuracion, Estado, Accion, Suceso>(
   }
   const respuesta = intento.valor;
   if (respuesta === null) return;
+  if (vigilancia.llamoCorrecta() && !vigilancia.leyoCorrecta()) {
+    anotar('prediccion', donde, `La respuesta de «${id}» no mira los finales: está escrita a mano`);
+  }
   if (respuesta.clase === 'sin-respuesta') anotar('prediccion', donde, respuesta.motivo);
   else {
+    if (vigilancia.llamoExplicacion() && !vigilancia.leyoExplicacion()) {
+      anotar('prediccion', donde, `La explicación de «${id}» no mira los finales: está escrita a mano`);
+    }
     const sujeto = `La explicación de la respuesta de «${id}»`;
     revisarTexto('prediccion', donde, sujeto, respuesta.explicacion, 'frase');
   }

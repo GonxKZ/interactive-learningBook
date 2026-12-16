@@ -653,6 +653,18 @@ export const DEFECTUOSAS: readonly Defectuosa[] = [
     'dos resultados distintos',
   ),
   caso(
+    'una respuesta escrita a mano sin mirar los finales',
+    conPrediccion({ correcta: () => 1 }),
+    'prediccion',
+    'La respuesta de «dos-hilos» no mira los finales: está escrita a mano',
+  ),
+  caso(
+    'una explicación escrita a mano sin mirar los finales',
+    conPrediccion({ explicacion: () => 'Cada hilo suma dos veces.' }),
+    'prediccion',
+    'La explicación de «dos-hilos» no mira los finales: está escrita a mano',
+  ),
+  caso(
     'un fotograma justo después del último paso',
     { ...mesaDeCuenta, escenarios: [{ ...dosHilos, fotogramas: [0, 5] }] },
     'escenario',

@@ -321,6 +321,60 @@ describe('revisar una mesa', () => {
     expect(mensajesDe(incompleta, 'invariante')).toContain('más de 624 estados alcanzables');
     expect(revisarMesa(grande, { limite: 300 })).toEqual([]);
   });
+
+  it('detecta una respuesta o explicación escrita a mano en las tres formas de predicción y admite leer solo finales.length', () => {
+    const aMano: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [
+        {
+          ...masHilos,
+          prediccion: {
+            pregunta: '¿En qué historia acaba más alta la cuenta?',
+            opciones: ['En la de dos hilos', 'En la de tres hilos', 'Acaban igual'],
+            segun: 'las-dos-historias',
+            correcta: () => 1,
+            explicacion: () => 'Con tres hilos la cuenta llega más alto.',
+          },
+        },
+        libre,
+      ],
+    };
+    const defectos = revisarMesa(aMano);
+    expect(mensajesDe(defectos, 'prediccion')).toContain(
+      'La respuesta de «mas-hilos» no mira los finales: está escrita a mano',
+    );
+    expect(mensajesDe(defectos, 'prediccion')).toContain(
+      'La explicación de «mas-hilos» no mira los finales: está escrita a mano',
+    );
+
+    const porLongitud: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [
+        {
+          ...dosHilos,
+          prediccion: {
+            pregunta: '¿Cuántos finales distintos pueden salir?',
+            opciones: ['Uno', 'Dos'],
+            segun: 'todas-las-historias',
+            correcta: (finales) => (finales.length === 1 ? 0 : 1),
+            explicacion: (finales) => `Solo hay ${Object.keys(finales).length} final posible.`,
+          },
+        },
+        {
+          ...conVentaja,
+          prediccion: {
+            pregunta: '¿Hay algún final en esta historia?',
+            opciones: ['Sí', 'No'],
+            segun: 'esta-historia',
+            correcta: (finales) => (0 in finales ? 0 : 1),
+            explicacion: ([final]) => `La cuenta termina en ${final.estado.cuenta}.`,
+          },
+        },
+        libre,
+      ],
+    };
+    expect(revisarMesa(porLongitud)).toEqual([]);
+  });
 });
 
 describe('revisar un recorrido', () => {

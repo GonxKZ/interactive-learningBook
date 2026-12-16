@@ -28,9 +28,8 @@ export function crearRotulador({ biblioteca, contenido }: Libro): (elemento: Ele
   const numeracion = numerar(contenido.plan);
   const titulos = new Map(capitulosDe(contenido.plan).map(({ id, titulo }) => [id, titulo]));
   const hitos = new Map<string, Hito>(hipergrafo.hitos.map((hito) => [hito.id, hito]));
-  const historia = new Map<string, Titulado>(
-    [...hipergrafo.carpetas, ...hipergrafo.hiperaristas, ...hipergrafo.rutas].map((una) => [una.id, una]),
-  );
+  const porId = (cosas: readonly (Titulado & { readonly id: string })[]): ReadonlyMap<string, Titulado> =>
+    new Map(cosas.map((cosa) => [cosa.id, cosa]));
   // Quien pregunta trae un identificador sin comprobar, así que se busca con texto corriente.
   const laminas: ReadonlyMap<string, AnatomiaTitulada> = contenido.laminas;
   const disecciones: ReadonlyMap<string, AnatomiaTitulada> = contenido.disecciones;
@@ -90,7 +89,8 @@ export function crearRotulador({ biblioteca, contenido }: Libro): (elemento: Ele
     secuencia: titulado(contenido.secuencias, 'Paso a paso'),
     mito: (id) => {
       const numero = Number(id);
-      if (!esIdMito(numero)) return null;
+      // `Number` también entiende «012» o «0xC», y esas direcciones no existen.
+      if (!esIdMito(numero) || String(numero) !== id) return null;
       return si(contenido.mitos.get(numero), ({ creencia }) => ({
         titulo: creencia,
         contexto: `Mito ${id}`,
@@ -108,9 +108,9 @@ export function crearRotulador({ biblioteca, contenido }: Libro): (elemento: Ele
         titulo,
         contexto: [...autores, anio].join(', '),
       })),
-    carpeta: titulado(historia, 'Colección de la biblioteca'),
-    hiperarista: titulado(historia, 'Tema que atraviesa el libro'),
-    ruta: titulado(historia, 'Ruta de lectura'),
+    carpeta: titulado(porId(hipergrafo.carpetas), 'Colección de la biblioteca'),
+    hiperarista: titulado(porId(hipergrafo.hiperaristas), 'Tema que atraviesa el libro'),
+    ruta: titulado(porId(hipergrafo.rutas), 'Ruta de lectura'),
   };
 
   return (elemento) => {

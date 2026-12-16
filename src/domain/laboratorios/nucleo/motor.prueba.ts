@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { idsDeMesas, registrar } from './motor.ts';
-import type { FichaDeMesa, Mesa } from './motor.ts';
+import { haCambiado, idsDeMesas, registrar } from './motor.ts';
+import type { FichaDeMesa, Mesa, PiezaViva } from './motor.ts';
 
 const ficha = (id: FichaDeMesa['id']): FichaDeMesa => ({
   id,
@@ -67,5 +67,47 @@ describe('registro de mesas', () => {
   it('un laboratorio nombra sus mesas por la carpeta en la que viven', () => {
     const laboratorio = { id: 'lab02', titulo: 'T', resumen: 'R', mesas: ['cache', 'coherencia'] } as const;
     expect(idsDeMesas(laboratorio)).toEqual(['lab02/cache', 'lab02/coherencia']);
+  });
+});
+
+describe('¿ha cambiado una pieza?', () => {
+  const objeto: PiezaViva = {
+    id: 'obj-7',
+    padre: 'joven',
+    nombre: 'Objeto 7',
+    valor: 'negro',
+    cifras: [{ nombre: 'edad', valor: '2', categoria: 'ilustracion' }],
+    explicacion: 'Se ha marcado y nadie ha escrito en él.',
+    partes: ['obj-7/marca'],
+    relaciones: [{ tipo: 'apunta', hacia: 'obj-9', explicacion: 'Su primer campo.' }],
+  };
+  const con = (cambios: Partial<PiezaViva>) => haCambiado(objeto, { ...objeto, ...cambios });
+
+  it('cambiar de sitio es cambiar, aunque valga lo mismo', () => {
+    expect(con({ padre: 'vieja' })).toBe(true);
+  });
+
+  it('también cambia si varían su nombre, su valor, sus cifras, sus partes o aquello con lo que se relaciona', () => {
+    expect(con({ nombre: 'Objeto reubicado' })).toBe(true);
+    expect(con({ valor: 'gris' })).toBe(true);
+    expect(con({ cifras: [{ nombre: 'edad', valor: '3', categoria: 'ilustracion' }] })).toBe(true);
+    expect(con({ cifras: [{ nombre: 'copias', valor: '2', categoria: 'ilustracion' }] })).toBe(true);
+    expect(con({ partes: [] })).toBe(true);
+    const relacion = { tipo: 'apunta', hacia: 'obj-9', explicacion: 'Su primer campo.' } as const;
+    expect(con({ relaciones: [{ ...relacion, hacia: 'obj-3' }] })).toBe(true);
+    expect(con({ relaciones: [{ ...relacion, tipo: 'posee' }] })).toBe(true);
+    expect(con({ relaciones: [{ ...relacion, matiz: 'debil' }] })).toBe(true);
+    expect(con({ relaciones: [{ ...relacion, enLamina: 'lam-monton' }] })).toBe(true);
+  });
+
+  it('que se explique con otras palabras no es un cambio', () => {
+    const relaciones = [{ tipo: 'apunta', hacia: 'obj-9', explicacion: 'Sigue apuntando.' }] as const;
+    expect(con({ explicacion: 'Lleva tres pasos así.', relaciones })).toBe(false);
+  });
+
+  it('aparecer y desaparecer son cambios; seguir sin existir, no', () => {
+    expect(haCambiado(null, objeto)).toBe(true);
+    expect(haCambiado(objeto, null)).toBe(true);
+    expect(haCambiado(null, null)).toBe(false);
   });
 });

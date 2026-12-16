@@ -1,0 +1,90 @@
+---
+/**
+ * El código coloreado a dos tintas: Shiki con el tema `css-variables`, como el de los capítulos, y los
+ * colores de tokens.css. Un bloque por volumen y por tema.
+ */
+import { Code } from 'astro:components';
+import { VOLUMENES } from '#dominio/compartido/identificadores.ts';
+import './tokens.css';
+import './letra.css';
+
+const C = `#include <stdio.h>
+
+/* Devuelve la dirección de una variable que ya no existe. */
+static int *dame_un_puntero(void) {
+    int local = 42;
+    return &local; // el marco desaparece al volver
+}
+
+int main(int argc, char **argv) {
+    printf("%d argumentos, 0x%x\\n", argc, 0x7ffd);
+    return 0;
+}`;
+
+const TEMAS = [
+  { esquema: 'light', nombre: 'Claro' },
+  { esquema: 'dark', nombre: 'Oscuro' },
+] as const;
+---
+
+<section class="muestra-codigo" aria-labelledby="muestra-codigo-titulo">
+  <h2 id="muestra-codigo-titulo" class="rotulo">
+    Código a dos tintas
+  </h2>
+  {TEMAS.map(({ esquema, nombre }) => (
+    <div class="tema" style={`color-scheme: ${esquema}`}>
+      <p class="rotulo">{nombre}</p>
+      <div class="rejilla">
+        {VOLUMENES.map((volumen) => (
+          <figure class="bloque" data-volumen={volumen}>
+            <figcaption class="rotulo">Volumen {volumen}</figcaption>
+            <Code code={C} lang="c" theme="css-variables" />
+          </figure>
+        ))}
+      </div>
+    </div>
+  ))}
+</section>
+
+<style>
+  .muestra-codigo {
+    font: var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
+    color: var(--tinta);
+    background: var(--papel);
+    print-color-adjust: exact;
+  }
+  .rotulo {
+    font-size: var(--cuerpo-rotulo);
+    font-weight: var(--peso-fuerte);
+    letter-spacing: var(--espaciado-rotulo);
+    text-transform: uppercase;
+    color: var(--tinta-secundaria);
+    margin: 0 0 var(--e3);
+  }
+  .muestra-codigo > .rotulo {
+    padding: var(--e5) var(--e5) 0;
+  }
+  .tema {
+    background: var(--papel);
+    color: var(--tinta);
+    padding: var(--e5);
+  }
+  .rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+    gap: var(--e5);
+  }
+  .bloque {
+    margin: 0;
+    min-inline-size: 0;
+  }
+  .bloque :global(pre) {
+    margin: 0;
+    padding: var(--e3) var(--e4);
+    border-radius: var(--radio);
+    font: 0.875rem / 1.5 var(--letra-codigo);
+  }
+  .bloque :global(code) {
+    font-family: var(--letra-codigo);
+  }
+</style>

@@ -5532,7 +5532,7 @@ const c45 = planificar({
     {
       id: 'tareas-de-respaldo',
       compromiso:
-        'Los rezagados que retrasan un trabajo entero, como una máquina con un disco que falla, y las tareas de respaldo que lanzan copias al final, que en la ordenación del artículo ahorran un 44 % de tiempo.',
+        'Los rezagados que retrasan un trabajo entero, como una máquina con un disco que falla, y las tareas de respaldo que lanzan copias al final: en la ordenación del artículo, sin ellas el trabajo tarda un 44 % más (1.283 s frente a 891 s).',
     },
     {
       id: 'refinamientos-de-map-reduce',

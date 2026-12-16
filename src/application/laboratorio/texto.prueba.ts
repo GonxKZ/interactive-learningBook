@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest';
+import { faltasDeTexto } from './texto.ts';
+
+describe('faltas evidentes de un texto', () => {
+  it.each([
+    ['frase', 'El hilo 1 entra en la sección crítica.'],
+    ['frase', '`malloc` devuelve un bloque de 32 bytes.'],
+    ['frase', '¿Quién llega antes? Nadie lo sabe.'],
+    ['frase', 'Lee «x» y obtiene 0, como dice la norma (§6.7.3).'],
+    ['frase', 'Lo invalida: ahora solo la tiene el núcleo 1:'],
+    ['frase', 'El contador vale 0,1 tras la suma; el [[semaforo|semáforo]] sigue a 1.'],
+    ['frase', 'Ejecuta `if (a != b) x = a ? 1 : 2;` sin esperar.'],
+    ['frase', '*Nadie* espera… y el hilo 2 pasa.'],
+    ['rotulo', 'El hilo 1 ejecuta `x = 1`'],
+    ['rotulo', '¿Quién gana?'],
+    ['rotulo', '3 accesos seguidos'],
+    ['pregunta', '¿Cuántas veces entrará el hilo 2?'],
+    ['pregunta', '¿Pueden leer cero los dos «hilos»?'],
+    ['nombre', 'un solo escritor o muchos lectores'],
+    ['nombre', 'ciclo 40'],
+    ['valor', 'M'],
+    ['valor', '0x7fff_ffff'],
+    ['valor', 'I I'],
+  ] as const)('una %s bien escrita no tiene faltas: %s', (forma, texto) => {
+    expect(faltasDeTexto(texto, forma)).toEqual([]);
+  });
+
+  it.each([
+    ['frase', '', 'está vacío'],
+    ['valor', '   ', 'está vacío'],
+    ['frase', ' El hilo espera.', 'empieza o acaba con espacios'],
+    ['valor', 'M ', 'empieza o acaba con espacios'],
+    ['frase', 'El hilo  espera.', 'tiene dos espacios seguidos'],
+    ['frase', 'El hilo espera — y nada más.', 'usa la raya (—), que el libro no usa'],
+    ['frase', 'El hilo usa `x.', 'Falta un acento grave para cerrar el código'],
+    ['frase', 'El hilo «espera.', 'abre «, pero no lo cierra'],
+    ['frase', 'El hilo espera».', 'cierra », pero no lo abre'],
+    ['frase', 'El hilo (el 2 espera.', 'abre (, pero no lo cierra'],
+    ['frase', 'Quién llega antes?', 'cierra ?, pero no lo abre'],
+    ['frase', '¡El hilo espera.', 'abre ¡, pero no lo cierra'],
+    ['frase', 'El hilo espera , y el otro no.', 'tiene un espacio antes de «,»'],
+    ['frase', 'El hilo espera,y el otro no.', 'falta un espacio después de «,»'],
+    ['frase', 'El hilo espera la la señal.', 'repite «la la»'],
+    ['frase', 'La transicion acaba bien.', 'a «transicion» le falta la tilde'],
+    ['frase', 'Tambien espera el hilo 2.', 'a «Tambien» le falta la tilde'],
+    ['frase', 'el hilo espera.', 'empieza en minúscula'],
+    ['frase', 'El hilo espera', 'no acaba en punto'],
+    ['frase', 'El hilo ejecuta `x = 1`', 'no acaba en punto'],
+    ['rotulo', 'el hilo 1 avanza', 'empieza en minúscula'],
+    ['rotulo', 'El hilo 1 avanza.', 'un rótulo no acaba en punto'],
+    ['nombre', 'un solo escritor.', 'un nombre no acaba en punto'],
+    ['pregunta', 'Cuántas veces entrará?', 'una pregunta empieza por «¿» y acaba en «?»'],
+    ['pregunta', '¿cuántas veces entrará?', 'empieza en minúscula'],
+  ] as const)('una %s «%s» tiene la falta «%s»', (forma, texto, falta) => {
+    expect(faltasDeTexto(texto, forma)).toContain(falta);
+  });
+
+  it('no busca faltas dentro del código ni en los nombres de los términos', () => {
+    expect(faltasDeTexto('Llama a `transicion  la la ,x` y sigue.', 'frase')).toEqual([]);
+    expect(faltasDeTexto('Mira el [[linea-de-cache]] de al lado.', 'frase')).toEqual([]);
+  });
+
+  it('las tildes se exigen en palabras que nunca se escriben sin ella', () => {
+    for (const correcta of [
+      'La posición cambia.',
+      'Las posiciones cambian.',
+      'Así pasa.',
+      'Mas no llega.',
+      'Un ion de sodio.',
+      'La sesión de `session` acaba.',
+    ]) {
+      expect(faltasDeTexto(correcta, 'frase')).toEqual([]);
+    }
+    for (const mal of [
+      'Asi pasa.',
+      'Pasa despues.',
+      'Segun la norma.',
+      'La version 2.',
+      'El nucleo 0.',
+      'Una accion.',
+      'La conexion.',
+    ]) {
+      expect(faltasDeTexto(mal, 'frase')).toHaveLength(1);
+    }
+  });
+});

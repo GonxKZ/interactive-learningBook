@@ -1,0 +1,51 @@
+{
+  "semilla": 20260202,
+  "casosAlAzar": {
+    "total": 500,
+    "instruccionesRetiradas": 54409,
+    "ciclosSimulados": 84672,
+    "diferencias": 0
+  },
+  "cuadrosDeFuentes": [
+    {
+      "nombre": "Tres instrucciones independientes (cauce de 5 etapas)",
+      "fuente": "dive-into-systems-2020-c5-pipelining §5.7",
+      "ciclos": 7,
+      "retiradas": 3,
+      "burbujas": 0,
+      "coincideCicloACiclo": true
+    },
+    {
+      "nombre": "Dependencia RAW sin adelantamiento (add → sub)",
+      "fuente": "ref-patterson-hennessy-2020-cod-riscv §4.7",
+      "ciclos": 8,
+      "retiradas": 2,
+      "burbujas": 2,
+      "coincideCicloACiclo": true
+    },
+    {
+      "nombre": "Riesgo de carga y uso con adelantamiento (lw → sub)",
+      "fuente": "ref-patterson-hennessy-2020-cod-riscv §4.7",
+      "ciclos": 7,
+      "retiradas": 2,
+      "burbujas": 1,
+      "coincideCicloACiclo": true
+    },
+    {
+      "nombre": "Salto tomado resuelto en EX (2 burbujas) frente a ID (1 burbuja)",
+      "fuente": "ref-patterson-hennessy-2020-cod-riscv §4.8",
+      "ciclos": 8,
+      "retiradas": 2,
+      "burbujas": 2,
+      "coincideCicloACiclo": true
+    },
+    {
+      "nombre": "Riesgo estructural con puerto único de memoria (IF frente a MEM)",
+      "fuente": "ref-patterson-hennessy-2020-cod-riscv §4.6",
+      "ciclos": 9,
+      "retiradas": 4,
+      "burbujas": 1,
+      "coincideCicloACiclo": true
+    }
+  ]
+}

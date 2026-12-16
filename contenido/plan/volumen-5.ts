@@ -1808,7 +1808,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'recuperacion-por-estado-quiescente',
           compromiso:
-            'Por qué la versión sin GIL no puede liberar al momento memoria que otro hilo podría estar leyendo, y cómo espera con QSBR a que todos pasen por un estado quiescente.',
+            'Por qué la versión sin GIL no puede liberar al momento memoria que otro hilo podría estar leyendo, y cómo espera con QSBR a que todos los hilos pasen por un estado de reposo. Las técnicas generales (épocas, RCU, punteros de peligro) son de reciclar-memoria-compartida.',
         },
       ],
       prerrequisitos: ['nombres-en-python', 'recolectar-basura'],

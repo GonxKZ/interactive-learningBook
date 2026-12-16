@@ -17,9 +17,9 @@ La biblioteca se busca subiendo carpetas desde el repositorio hasta encontrar `C
 
 ## La instantánea
 
-Es una copia fiel de los maestros con dos diferencias: no lleva `root_directory`, que es una ruta personal, y los dos documentos de `00_fuentes_origen` van sin autores ni dirección. Cada archivo es JSON compacto, una línea por elemento, en el orden de los identificadores, así que un cambio en el catálogo se ve como un cambio en sus líneas.
+Guarda las seis colecciones de los maestros tal cual, salvo los dos documentos de `00_fuentes_origen`, que van sin autores ni dirección. Lo demás no entra: `root_directory`, que es una ruta personal; las cabeceras (título, fecha y versión de cada maestro); los resúmenes, índices y cifras, que se recalculan desde las colecciones salvo una, cuántos PDF hay dentro de los zip (9); y `prompt_blocks_coverage`, los títulos de los bloques del encargo (A a T) y sus carpetas, que el libro no usa y que solo estaban ahí. Cada archivo es JSON compacto, una línea por elemento, en el orden de los identificadores, así que un cambio en el catálogo se ve como un cambio en sus líneas.
 
-`sello.json` guarda la huella SHA-256 de los dos maestros y la de cada archivo con su número de líneas. Si alguien edita un archivo a mano, la biblioteca no abre y dice cuál.
+`sello.json` guarda la huella SHA-256 de los dos maestros y la de cada archivo con su número de líneas. Si alguien edita un archivo a mano y no rehace el sello, la biblioteca no abre y dice cuál. El sello no es una firma: quien también lo recalcule a mano lo engaña, y eso solo lo descubre `pnpm instantanea --comprobar` en una máquina con la biblioteca.
 
 ```bash
 pnpm instantanea               # la regenera desde los maestros

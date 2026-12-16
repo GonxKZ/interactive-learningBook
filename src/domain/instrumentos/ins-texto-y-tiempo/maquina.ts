@@ -402,10 +402,14 @@ class Borrador {
     const valor = valorActual(objeto);
     if (valor !== null) return valor;
     if (this.lenguaje === 'cpp') throw indefinido('lectura-sin-valor', objeto.id);
+    // C23 §6.3.2.1 p2: es indefinido si la automática pudo declararse register (nunca se toma su
+    // dirección) y no tiene inicializador ni asignación previa. Si no, se lee una representación
+    // indeterminada, que en un int sin bits de relleno es un valor que no se sabe.
+    const declaracion = objeto.declaracion === null ? null : this.declaracion(objeto.declaracion);
     const registro =
       objeto.duracion === 'automatica' &&
-      objeto.declaracion !== null &&
-      !this.declaracion(objeto.declaracion).direccionTomada;
+      declaracion?.direccionTomada === false &&
+      declaracion.inicializacion === 'sin-inicializador';
     throw registro
       ? indefinido('lectura-sin-valor', objeto.id)
       : new Parada({ clase: 'indeterminado', objeto: objeto.id });

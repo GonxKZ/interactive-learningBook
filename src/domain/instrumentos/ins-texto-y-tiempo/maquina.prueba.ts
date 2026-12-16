@@ -241,14 +241,22 @@ describe('la máquina, paso a paso', () => {
   });
 
   it('int x = x: en C lee un objeto vivo sin valor; en C++, uno cuya vida aún no ha empezado', () => {
-    expect(correr(soloMain('c', declarar('x', 'int', nombre('x')))).final).toMatchObject({
-      clase: 'indefinido',
-      motivo: 'lectura-sin-valor',
-      paso: 2,
-    });
+    // En C no es indefinido: x se declara con inicializador (C23 §6.3.2.1 p2), y un int sin bits
+    // de relleno no tiene representaciones que no sean valores. Lo que se lee no se sabe.
+    const enC = correr(soloMain('c', declarar('x', 'int', nombre('x'))));
+    expect(enC.final).toMatchObject({ clase: 'indeterminado', paso: 2 });
+    expect(delNombre(enC, 'main/0')[0]?.vida).toEqual({ desde: 1, hasta: null });
     const enCpp = correr(soloMain('cpp', declarar('x', 'int', nombre('x'))));
     expect(enCpp.final).toMatchObject({ clase: 'indefinido', motivo: 'lectura-fuera-de-vida', paso: 2 });
     expect(delNombre(enCpp, 'main/0')[0]?.vida).toBeNull();
+  });
+
+  it('en C solo es indefinido leer una automática sin inicializador cuya dirección nunca se toma', () => {
+    expect(correr(soloMain('c', declarar('x', 'int'), imprimir(nombre('x')))).final).toMatchObject({
+      clase: 'indefinido',
+      motivo: 'lectura-sin-valor',
+      paso: 3,
+    });
   });
 
   it('leer sin valor algo cuya dirección se ha tomado no es indefinido en C, pero su valor no se sabe', () => {

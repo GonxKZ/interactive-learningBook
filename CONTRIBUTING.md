@@ -40,9 +40,15 @@ La autoría es única: no se admiten tráileres `Co-Authored-By` ni firmas de he
 | Tipos | `pnpm tipos` | Modo estricto; el dominio compila sin DOM ni Node |
 | Arquitectura | `pnpm lint` | Las dependencias entre capas apuntan hacia dentro |
 | Pruebas | `pnpm pruebas` | Ejemplos concretos y propiedades generales |
+| Construcción | `pnpm pruebas:construccion` | Un libro pequeño se publica bien y uno con errores no se publica |
+| Navegador | `pnpm navegador` | Lo que depende de Chrome, probado en Chrome |
 | Mutación | `pnpm mutacion --desde origin/main` | Las pruebas detectan al menos el 75 % de los errores que se introducen a propósito en cada archivo |
 
-`pnpm verificar` ejecuta todo lo que bloquea una fusión.
+`pnpm verificar` ejecuta todo eso menos la mutación, que tarda más y se pasa aparte. Las pruebas de navegador usan el Chrome instalado en la máquina.
+
+### Órdenes que todavía no funcionan
+
+Varias partes del proyecto se escriben a la vez en ramas distintas. Para que no choquen al tocar `package.json`, sus órdenes y sus dependencias se declararon al principio. Hasta que se fusione la rama de cada una, estas terminan con un error porque su archivo no existe: `servir`, `visual`, `rendimiento`, `instantanea`, `contenido:comprobar`, `ejemplos`, `ejecuciones`, `rayosx`, `mediciones`, `evidencia:comprobar` y `fuentes`.
 
 ### Dos clases de prueba
 

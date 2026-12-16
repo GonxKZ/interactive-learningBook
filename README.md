@@ -1,13 +1,13 @@
 # Estratos
 
-**Un libro vivo de sistemas de computación, del silicio a la GPU.**
+Un libro de teoría sobre sistemas de computación, del transistor a la GPU y a los sistemas distribuidos. Se lee en el navegador y casi todo lo que explica se puede tocar.
 
-Cada abstracción que usas a diario descansa sobre otra más antigua, y esa sobre otra, hasta llegar a unos interruptores. *Estratos* recorre esas capas en los dos sentidos: hacia arriba, siguiendo los problemas reales que obligaron a inventar cada mecanismo entre 1936 y 2026; y hacia abajo, abriendo una construcción moderna —una plantilla con conceptos, un `shared_ptr`, un *kernel* CUDA— hasta ver sus bytes, sus instrucciones y sus líneas de caché.
+Cada cosa que usas al programar se apoya en otra más antigua, y esa en otra, hasta llegar a unos interruptores. El libro recorre esas capas en los dos sentidos. Hacia arriba sigue los problemas que obligaron a inventar cada mecanismo, desde 1936 hasta 2026. Hacia abajo abre una construcción moderna (una plantilla con conceptos, un `shared_ptr`, un *kernel* de CUDA) hasta ver sus instrucciones, sus bytes y sus líneas de caché.
 
-- **Ocho volúmenes** con C++ como lengua conductora, y ensamblador, C, Java, Python, Rust, TypeScript y CUDA cuando revelan una decisión de diseño.
-- **Doce laboratorios** deterministas en los que se puede pausar, retroceder, comparar y predecir antes de ver el resultado.
-- **Código comprobado**: los ejemplos se compilan y ejecutan; el libro muestra la salida real, el compilador y las opciones.
-- **Fuentes primarias**: cada afirmación importante remite a una entrada verificada de un catálogo de 1.840 obras, y distingue norma, implementación, ABI, observación medida e ilustración.
+- Son ocho volúmenes. El lenguaje principal es C++, y aparecen ensamblador, C, Java, Python, Rust, TypeScript y CUDA cuando una comparación explica algo.
+- Hay doce laboratorios en los que se avanza y se retrocede paso a paso, se comparan dos configuraciones y se apuesta antes de ver el resultado.
+- Los ejemplos se compilan y se ejecutan. El libro enseña la salida que dieron, con el compilador y las opciones.
+- Cada afirmación importante lleva su cita a una biblioteca de 1.840 obras, y se dice si es norma, implementación, ABI, observación medida o una simplificación.
 
 ## Arrancarlo
 

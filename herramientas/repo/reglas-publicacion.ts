@@ -21,11 +21,15 @@ const DOMINIOS_DE_CORREO_PERMITIDOS =
   /@(?:users\.noreply\.github\.com|noreply\.github\.com|example\.(?:com|org|net))$/iu;
 const CORREO = /\b[\w.+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/giu;
 
+/**
+ * Dirección de un servidor ajeno, hasta donde empiezan sus parámetros. «/home/…» dentro de ella es una
+ * carpeta de ese servidor. Las del servidor de desarrollo no cuentan: «localhost/@fs/home/…» sí descubre
+ * una ruta nuestra.
+ */
+const DIRECCION_WEB_AJENA = /https?:\/\/(?!localhost\b|127\.|\[::1\])[^\s"'`<>\\(),;|?#]+/iu;
+const RUTA_PERSONAL = /\/(?:home|Users)\/(?!runner\b|usuario\b)[a-z]/u;
+
 const PATRONES_PROHIBIDOS: readonly { readonly patron: RegExp; readonly motivo: string }[] = [
-  {
-    patron: /\/(?:home|Users)\/(?!runner\b|usuario\b)[a-z][\w.-]*/u,
-    motivo: 'ruta absoluta de un equipo personal',
-  },
   { patron: /data-theme-(?:account|user)-id/u, motivo: 'identificador de cuenta de terceros' },
   { patron: /\bgh[pousr]_[A-Za-z0-9]{30,}\b/u, motivo: 'credencial de GitHub' },
   { patron: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/u, motivo: 'clave privada' },
@@ -49,6 +53,9 @@ export function defectosDePublicacion(archivo: ArchivoInspeccionable): readonly 
     defectos.push(`pesa ${(archivo.bytes / MEBIBYTE).toFixed(1)} MiB (máximo ${TAMANO_MAXIMO / MEBIBYTE})`);
   }
   if (archivo.texto !== null && !EXENTOS_DE_PATRONES.has(archivo.ruta)) {
+    if (archivo.texto.split(DIRECCION_WEB_AJENA).some((trozo) => RUTA_PERSONAL.test(trozo))) {
+      defectos.push('contiene ruta absoluta de un equipo personal');
+    }
     for (const { patron, motivo } of PATRONES_PROHIBIDOS) {
       if (patron.test(archivo.texto)) defectos.push(`contiene ${motivo}`);
     }

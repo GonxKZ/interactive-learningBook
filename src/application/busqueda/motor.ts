@@ -101,6 +101,12 @@ const MAS_INICIALES = 3;
 const LARGO_CON_ERRATA = 4;
 /** Desde este largo se admiten dos erratas. */
 const LARGO_CON_DOS_ERRATAS = 8;
+/**
+ * Con menos letras, lo que se está escribiendo solo busca nombres que empiezan así (y la palabra exacta,
+ * esté donde esté). Una o dos letras empiezan miles de palabras: buscarlas dentro de todo es lento y casi
+ * nunca es lo que se quiere.
+ */
+const LETRAS_PARA_BUSCAR_DENTRO = 3;
 
 /** Un texto analizado: sus palabras como números del vocabulario. */
 interface Campo {
@@ -108,6 +114,8 @@ interface Campo {
   readonly palabras: readonly number[];
   /** Trozos de las palabras escritas juntas con mayúsculas por dentro: posición y trozo. */
   readonly partes: readonly (readonly [number, number])[];
+  /** Posiciones de las palabras con significado; todas si no hay ninguna («de», «the»). */
+  readonly cuentan: readonly number[];
 }
 
 /** Un campo puesto al servicio de una cosa con nombre. Los términos prestan sus nombres a quien los explica. */
@@ -121,6 +129,8 @@ interface Uso {
 interface Buscada {
   /** Si no lo es, puede faltar: «de», «la», «the». */
   readonly requerida: boolean;
+  /** Está a medio escribir y tiene tan pocas letras que solo busca nombres que empiezan así. */
+  readonly corta: boolean;
   readonly candidatas: ReadonlyMap<number, number>;
   /** La palabra puede ser dos del libro seguidas: «lockfree» → «lock», «free». */
   readonly partidas: readonly (readonly [number, number])[];
@@ -143,8 +153,10 @@ interface Encaje {
   readonly parecidos: readonly number[];
   /** Dónde empieza esa coincidencia en el campo; -1 si no está. */
   readonly posiciones: readonly number[];
-  /** Posiciones del campo cubiertas por la consulta. */
-  readonly cubiertas: ReadonlySet<number>;
+  /** Dónde acaba. */
+  readonly hastas: readonly number[];
+  /** Alguna palabra de la consulta, requerida o no, está en el campo. */
+  readonly alguna: boolean;
   /** La consulta lo cubre entero: no queda en el campo ninguna palabra con significado sin coincidir. */
   readonly entero: boolean;
   /** Parte de las palabras con significado del campo que cubre la consulta. */
@@ -160,13 +172,20 @@ interface Puntuacion {
   /** 1 si las palabras aparecen en el mismo orden que en la consulta. */
   readonly orden: number;
   readonly uso: Uso;
-  readonly cubiertas: ReadonlySet<number>;
+  readonly encaje: Encaje;
 }
 
 const posicionesDe = (desde: number, hasta: number): readonly number[] =>
   Array.from({ length: hasta - desde + 1 }, (_, salto) => desde + salto);
 
 const ordenAlfabetico = (una: string, otra: string): number => (una < otra ? -1 : una > otra ? 1 : 0);
+
+/** Las posiciones del campo que cubre la consulta, para resaltarlas. */
+function cubiertasDe({ posiciones, hastas }: Encaje): ReadonlySet<number> {
+  return new Set(
+    posiciones.flatMap((desde, cual) => (desde < 0 ? [] : posicionesDe(desde, hastas[cual] ?? desde))),
+  );
+}
 
 /** Parte un texto en trozos que coinciden y trozos que no, para resaltarlo. */
 function fragmentar(texto: string, cubiertas: ReadonlySet<number>): readonly Fragmento[] {
@@ -196,12 +215,16 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
 
   const analizar = (texto: string): Campo => {
     const palabras = palabrasDe(texto);
+    const conSignificado = palabras.flatMap(({ forma }, posicion) =>
+      esPalabraVacia(forma) ? [] : [posicion],
+    );
     return {
       texto,
       palabras: palabras.map(({ forma }) => numeroDe(forma)),
       partes: palabras.flatMap(({ partes }, posicion) =>
         partes.map((parte) => [posicion, numeroDe(parte)] as const),
       ),
+      cuentan: conSignificado.length > 0 ? conSignificado : posicionesDe(0, palabras.length - 1),
     };
   };
 
@@ -229,6 +252,13 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
     for (const numero of new Set([...campo.palabras, ...campo.partes.map(([, parte]) => parte)])) {
       apariciones[numero]?.push(uso);
     }
+  });
+  /** Qué nombres empiezan por cada palabra, contando o no la palabra vacía del principio («La TLB…»). */
+  const inicios: number[][] = formas.map(() => []);
+  usos.forEach(({ tipo, campo }, uso) => {
+    if (!ES_NOMBRE[tipo]) return;
+    const primeras = new Set([campo.palabras[0], campo.palabras[campo.cuentan[0] ?? 0]]);
+    for (const numero of primeras) if (numero !== undefined) inicios[numero]?.push(uso);
   });
   const raices = new Map<string, number[]>();
   const porLargo: number[][] = [];
@@ -330,16 +360,20 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
             .filter(({ resto }) => resto.size > 0);
       return {
         requerida: todasVacias || !esPalabraVacia(forma),
+        corta: abierta && forma.length < LETRAS_PARA_BUSCAR_DENTRO,
         candidatas: candidatasDe(forma, abierta),
         partidas,
         abreviaturas,
       };
     });
-    const juntas = palabras.slice(1).map(({ forma }, posicion): Junta => ({
-      primera: posicion,
-      candidatas: sinErratas(`${palabras[posicion]?.forma ?? ''}${forma}`, posicion + 1 === abiertaEn),
-    }));
-    return { buscadas, juntas: juntas.filter(({ candidatas }) => candidatas.size > 0) };
+    // Dos palabras se juntan si las dos tienen significado: «swiss table», no «de c».
+    const juntas = palabras.slice(1).flatMap(({ forma }, posicion): Junta[] => {
+      const anterior = palabras[posicion]?.forma ?? '';
+      if (esPalabraVacia(anterior) || esPalabraVacia(forma)) return [];
+      const candidatas = sinErratas(`${anterior}${forma}`, posicion + 1 === abiertaEn);
+      return candidatas.size > 0 ? [{ primera: posicion, candidatas }] : [];
+    });
+    return { buscadas, juntas };
   }
 
   /** Si las palabras desde `desde` empiezan, una a una, por las letras de `iniciales`: «virtual» y «v». */
@@ -353,17 +387,17 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
   function encajar(campo: Campo, buscadas: readonly Buscada[], juntas: readonly Junta[]): Encaje {
     const parecidos = buscadas.map(() => 0);
     const posiciones = buscadas.map(() => -1);
-    const cubre: (readonly number[])[] = buscadas.map(() => []);
+    const hastas = buscadas.map(() => -1);
     const mejorar = (cual: number, parecido: number, desde: number, hasta: number): void => {
       if (parecido <= (parecidos[cual] ?? 0)) return;
       parecidos[cual] = parecido;
       posiciones[cual] = desde;
-      cubre[cual] = posicionesDe(desde, hasta);
+      hastas[cual] = hasta;
     };
-    const { palabras } = campo;
-    palabras.forEach((palabra, posicion) => {
+    const { palabras, partes, cuentan } = campo;
+    for (const [posicion, palabra] of palabras.entries()) {
       const siguiente = palabras[posicion + 1];
-      buscadas.forEach(({ candidatas, partidas, abreviaturas }, cual) => {
+      for (const [cual, { candidatas, partidas, abreviaturas }] of buscadas.entries()) {
         const parecido = candidatas.get(palabra);
         if (parecido !== undefined) mejorar(cual, parecido, posicion, posicion);
         for (const [primera, segunda] of partidas) {
@@ -376,30 +410,31 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
             mejorar(cual, PARECIDO.abreviada, desde, posicion);
           }
         }
-      });
+      }
       for (const { primera, candidatas } of juntas) {
         const parecido = candidatas.get(palabra);
         if (parecido === undefined) continue;
         mejorar(primera, Math.min(parecido, PARECIDO.junta), posicion, posicion);
         mejorar(primera + 1, Math.min(parecido, PARECIDO.junta), posicion, posicion);
       }
-    });
-    for (const [posicion, parte] of campo.partes) {
-      buscadas.forEach(({ candidatas }, cual) => {
+    }
+    for (const [posicion, parte] of partes) {
+      for (const [cual, { candidatas }] of buscadas.entries()) {
         const parecido = candidatas.get(parte);
         if (parecido !== undefined) mejorar(cual, Math.min(parecido, PARECIDO.parte), posicion, posicion);
-      });
+      }
     }
-    const cubiertas = new Set(cubre.filter((_, cual) => buscadas[cual]?.requerida === true).flat());
-    const conSignificado = palabras.flatMap((palabra, posicion) =>
-      esPalabraVacia(formaDe(palabra)) ? [] : [posicion],
-    );
-    const cuentan = conSignificado.length > 0 ? conSignificado : posicionesDe(0, palabras.length - 1);
-    const cubiertasQueCuentan = cuentan.filter((posicion) => cubiertas.has(posicion)).length;
+    const cubierta = (posicion: number): boolean =>
+      buscadas.some(
+        ({ requerida }, cual) =>
+          requerida && (posiciones[cual] ?? -1) <= posicion && posicion <= (hastas[cual] ?? -1),
+      );
+    const cubiertasQueCuentan = cuentan.filter(cubierta).length;
     return {
       parecidos,
       posiciones,
-      cubiertas: new Set(cubre.flat()),
+      hastas,
+      alguna: parecidos.some((parecido) => parecido > 0),
       entero: cubiertasQueCuentan === cuentan.length,
       cobertura: cuentan.length === 0 ? 0 : cubiertasQueCuentan / cuentan.length,
     };
@@ -454,7 +489,7 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
       cobertura: elegido.encaje.cobertura,
       orden: enOrden ? 1 : 0,
       uso: elegido.uso,
-      cubiertas: elegido.encaje.cubiertas,
+      encaje: elegido.encaje,
     };
   }
 
@@ -479,15 +514,29 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
       if (buscadas.length === 0 || maximo <= 0) return [];
       const admitidas = new Set(clases);
       const tocados = new Set<number>();
-      const tocar = (numero: number): void => {
-        for (const uso of apariciones[numero] ?? []) tocados.add(uso);
+      const tocar = (donde: readonly (readonly number[] | undefined)[], numero: number): void => {
+        for (const uso of donde[numero] ?? []) tocados.add(uso);
       };
-      for (const { candidatas, partidas, abreviaturas } of buscadas) {
-        for (const numero of candidatas.keys()) tocar(numero);
-        for (const [primera] of partidas) tocar(primera);
-        for (const { resto } of abreviaturas) for (const numero of resto.keys()) tocar(numero);
+      // Los candidatos salen de las palabras con significado y letras bastantes; con solo letras sueltas,
+      // de los nombres que empiezan así y de la palabra exacta allí donde esté.
+      const generadoras = buscadas.filter(({ requerida, corta }) => requerida && !corta);
+      for (const { candidatas, partidas, abreviaturas } of generadoras) {
+        for (const numero of candidatas.keys()) tocar(apariciones, numero);
+        for (const [primera] of partidas) tocar(apariciones, primera);
+        for (const { resto } of abreviaturas) for (const numero of resto.keys()) tocar(apariciones, numero);
       }
-      for (const { candidatas } of juntas) for (const numero of candidatas.keys()) tocar(numero);
+      if (generadoras.length > 0) {
+        for (const { candidatas } of juntas)
+          for (const numero of candidatas.keys()) tocar(apariciones, numero);
+      } else {
+        for (const { requerida, candidatas } of buscadas) {
+          if (!requerida) continue;
+          for (const [numero, parecido] of candidatas) {
+            const exacta = parecido >= COMO_IGUAL && !esPalabraVacia(formaDe(numero));
+            tocar(exacta ? apariciones : inicios, numero);
+          }
+        }
+      }
 
       const porNombrado = new Map<number, (readonly [Uso, Encaje])[]>();
       for (const indice of tocados) {
@@ -496,8 +545,10 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
         if (uso === undefined || nombrado === undefined) continue;
         if (admitidas.size > 0 && !admitidas.has(claseDe(nombrado.elemento))) continue;
         const encaje = encajar(uso.campo, buscadas, juntas);
-        if (encaje.cubiertas.size === 0) continue;
-        porNombrado.set(uso.nombrado, [...(porNombrado.get(uso.nombrado) ?? []), [uso, encaje]]);
+        if (!encaje.alguna) continue;
+        const suyos = porNombrado.get(uso.nombrado);
+        if (suyos === undefined) porNombrado.set(uso.nombrado, [[uso, encaje]]);
+        else suyos.push([uso, encaje]);
       }
       const puntuaciones = [...porNombrado].map(([nombrado, encajes]) =>
         puntuar(nombrado, encajes, buscadas),
@@ -507,7 +558,7 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
         .filter(({ nivel }) => nivel > 0 || !hayCompletos)
         .sort(comparar)
         .slice(0, maximo)
-        .flatMap(({ nombrado, uso, cubiertas }) => {
+        .flatMap(({ nombrado, uso, encaje }) => {
           const encontrado = nombrados[nombrado];
           if (encontrado === undefined) return [];
           return [
@@ -516,7 +567,7 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
               titulo: encontrado.titulo,
               contexto: encontrado.contexto,
               coincidencia: uso.tipo,
-              extracto: fragmentar(uso.campo.texto, cubiertas),
+              extracto: fragmentar(uso.campo.texto, cubiertasDe(encaje)),
             },
           ];
         });

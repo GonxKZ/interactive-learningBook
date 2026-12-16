@@ -103,6 +103,34 @@ describe('mientras se escribe', () => {
   it('la última palabra, a medias, ya encuentra', () => {
     expect(primero('memoria vir')).toBe('termino:memoria-virtual');
     expect(primero('compartición fal')).toBe('termino:comparticion-falsa');
+    expect(primero('linea de c')).toBe('termino:linea-de-cache');
+  });
+
+  it('con una o dos letras busca los nombres que empiezan así', () => {
+    const encontrados = buscar('me');
+    expect(encontrados).toEqual(
+      expect.arrayContaining(['termino:memoria-virtual', 'capitulo:medir-la-memoria', 'mito:8']),
+    );
+    expect(encontrados).not.toContain('recurso:drepper-2007-memory');
+    expect(encontrados).not.toContain('capitulo:cache');
+  });
+
+  it('con una letra sola encuentra también la palabra exacta allí donde esté', () => {
+    const encontrados = buscar('c');
+    expect(encontrados).toEqual(
+      expect.arrayContaining(['seccion:punteros#punteros-en-c', 'termino:linea-de-cache', 'capitulo:tlb']),
+    );
+    expect(encontrados).not.toContain('capitulo:virtualizacion');
+  });
+
+  it('una palabra vacía sola busca los nombres que empiezan por ella, no todo lo que la lleva', () => {
+    const encontrados = buscar('la');
+    expect(encontrados).toEqual(expect.arrayContaining(['lamina:lam-tlb', 'mito:8']));
+    expect(encontrados).not.toContain('capitulo:medir-la-memoria');
+  });
+
+  it('una palabra que no está en el libro deja sin respuesta aunque la acompañe una letra', () => {
+    expect(buscar('xilófono c')).toEqual([]);
   });
 
   it('una vez arriba, lo que se busca no se mueve al seguir escribiendo', () => {

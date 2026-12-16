@@ -374,7 +374,8 @@ export const puntoYComa: Regla = {
   id: 'punto-y-coma',
   gravedad: 'aviso',
   familia: 'tipografia',
-  detecta: 'Un punto y coma a menos de trescientas palabras (una página) del anterior.',
+  detecta:
+    'Un punto y coma a menos de trescientas palabras (una página) del anterior. En los datos, dentro del mismo campo.',
   porQue:
     'Uno por página ya es bastante. En serie, el punto y coma da a la prosa un tono de informe y suele esconder dos frases que piden un punto o un «porque».',
   arreglo:
@@ -385,6 +386,10 @@ export const puntoYComa: Regla = {
     let anterior: number | null = null;
     for (const bloque of bloques) {
       if (!TEXTO_CORRIDO.includes(bloque.bloque.clase)) continue;
+      // Cada campo de un archivo de datos se lee en su sitio (una ficha, un paso, una nota), no detrás
+      // del campo anterior del archivo: la página empieza y acaba con él.
+      const campoSuelto = bloque.bloque.clase === 'dato';
+      if (campoSuelto) anterior = null;
       const comienzos = palabras(bloque.voz).map(({ inicio }) => inicio);
       for (const { inicio } of coincidencias(/;/gu, bloque.voz)) {
         const posicion = palabrasAntes + comienzos.filter((comienzo) => comienzo < inicio).length;
@@ -399,6 +404,7 @@ export const puntoYComa: Regla = {
         anterior = posicion;
       }
       palabrasAntes += comienzos.length;
+      if (campoSuelto) anterior = null;
     }
     return marcas;
   },

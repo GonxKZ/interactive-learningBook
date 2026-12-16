@@ -311,6 +311,16 @@ describe('punto y coma', () => {
       ),
     ).toEqual([]);
   });
+
+  it('en los datos cuenta cada campo por separado', () => {
+    expect(
+      hallazgosDe(puntoYComa, 'Uno; dos.', dato('Tres; cuatro.'), dato('Cinco; seis.'), 'Siete; ocho.'),
+    ).toEqual([]);
+    const dentro = hallazgosDe(puntoYComa, dato('Uno; dos; tres.'));
+    expect(dentro.map(({ mensaje }) => mensaje)).toEqual([
+      'Otro punto y coma: el anterior está 1 palabras más arriba.',
+    ]);
+  });
 });
 
 describe('líneas de separación', () => {

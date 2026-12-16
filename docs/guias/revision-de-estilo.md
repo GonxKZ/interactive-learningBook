@@ -258,7 +258,7 @@ Un punto y coma a menos de trescientas palabras, una página, del anterior.
 
 > He tachado tal cual pensamiento empalagosamente lírico o notoriamente inoportuno; he limado el estilo harto frondoso e incorrecto en varios pasajes; y, en fin, he desarrollado algunos capítulos…
 
-En Cajal es estilo. En este libro, uno por página ya es bastante, y casi siempre se cambia por un punto o por un «porque».
+En Cajal es estilo. En este libro, uno por página ya es bastante, y casi siempre se cambia por un punto o por un «porque». En un archivo de datos cuenta cada campo por separado, porque cada uno se lee en su sitio: la `frontera` de un término no comparte página con su `necesidad`.
 
 #### `linea-de-separacion`
 

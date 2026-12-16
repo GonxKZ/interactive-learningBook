@@ -1320,7 +1320,7 @@ const c12 = planificar({
     {
       id: 'coste-esperado',
       compromiso:
-        'Cómo la heurística de área superficial estima el coste de partir un nodo con la probabilidad de que un rayo atraviese cada hijo, y qué da por hecho sobre los rayos.',
+        'Cómo la heurística de área superficial, que en las colisiones elegía dónde insertar una hoja nueva, decide al construir de arriba abajo dónde partir un nodo según la probabilidad de que un rayo atraviese cada hijo, y qué da por hecho sobre los rayos.',
     },
     {
       id: 'cubetas',

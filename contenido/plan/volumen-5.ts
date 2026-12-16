@@ -2174,7 +2174,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'phantom-data',
           compromiso:
-            'Para qué sirve PhantomData: declarar la varianza y la propiedad de un tipo que guarda un puntero crudo en vez del dato (RFC 738).',
+            'Para qué sirve PhantomData: declarar la varianza y la propiedad de un tipo que solo guarda un puntero crudo al dato (RFC 738).',
         },
         {
           id: 'represtamos',

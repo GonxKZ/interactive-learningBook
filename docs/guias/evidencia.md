@@ -281,3 +281,6 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 | `se cortó porque tardó más de…` | Sube `limites.segundos` solo si el ejemplo de verdad lo necesita. |
 | `está en la carpeta, pero el manifiesto no lo nombra` | Suele ser un ejecutable que compilaste a mano. Bórralo. |
 | `guardaría una ruta de esta máquina` | El programa escribe una ruta que la limpieza no conoce. Haz que escriba rutas relativas. |
+| `alárgalo hasta que solo aparezca una` | Un trozo de código de una nota o de un comentario sale en varios sitios. Copia un poco más de la línea. |
+
+Un aviso que no es de esta herramienta, pero que vas a ver al pasar `pnpm verificar` antes de subir los ejemplos: si las pruebas de navegador fallan todas a la vez con `Socket path too long`, tu `TMPDIR` es demasiado largo. Chrome crea un socket dentro de esa carpeta y Linux no admite rutas de socket de más de 107 caracteres. Pásalo con el temporal por omisión: `env -u TMPDIR pnpm verificar`.

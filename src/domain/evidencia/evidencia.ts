@@ -32,11 +32,65 @@ export type Expectativa =
       readonly aviso: string;
     };
 
+/**
+ * Lo que se le deja gastar a un paso. Un programa que se cuelga, se come la memoria o lanza procesos
+ * sin fin se corta ahí y el paso falla. Lo que no se diga queda en su valor por omisión.
+ */
+export interface LimitesDePaso {
+  /** Segundos de reloj. Por omisión, 120. */
+  readonly segundos?: number;
+  /** MiB de memoria, contando la de los archivos temporales. Por omisión, 2.048. */
+  readonly memoriaMiB?: number;
+}
+
 export interface PasoDeEjemplo {
   readonly id: string;
   readonly titulo: string;
+  /** Se ejecuta con `bash -c` en la carpeta del ejemplo, después de los pasos anteriores. */
   readonly orden: string;
   readonly espera: Expectativa;
+  readonly limites?: LimitesDePaso;
+}
+
+/** Lenguajes cuyos programas se pueden seguir línea a línea con un depurador. */
+export const LENGUAJES_OBSERVABLES = ['c', 'cpp', 'rust', 'python', 'java'] as const;
+export type LenguajeObservable = (typeof LENGUAJES_OBSERVABLES)[number];
+
+/** Explicación del autor para los instantes en que el programa está en una línea concreta. */
+export interface ComentarioDeEjecucion {
+  /** Un trozo del texto de esa línea, que no puede aparecer en ninguna otra. Así sobrevive a los cambios. */
+  readonly en: string;
+  /** Si el ejemplo tiene varios archivos, en cuál está la línea. */
+  readonly archivo?: string;
+  readonly texto: string;
+}
+
+/** Cómo seguir con un depurador el programa de un ejemplo. */
+export interface ConfiguracionDeEjecucion {
+  readonly lenguaje: LenguajeObservable;
+  /** Orden que prepara el programa con información de depuración: «gcc -g -O0 lista.c -o lista». */
+  readonly preparar?: string;
+  /** Lo que se observa: «./lista» en C, C++ y Rust; «nombres.py» en Python; la clase principal en Java. */
+  readonly programa: string;
+  /** Solo se para en estas funciones. Por omisión, en todas las de los archivos del ejemplo. */
+  readonly funciones?: readonly string[];
+  /** Solo se para en las líneas de esta región del código. */
+  readonly region?: string;
+  /** Cuántos instantes se guardan como mucho. Por omisión, 500. */
+  readonly instantes?: number;
+  readonly comentarios?: readonly ComentarioDeEjecucion[];
+}
+
+/** Un ejemplo cuyo programa mide. Las palabras se leen del manifiesto; los números, de `medidas.json`. */
+export interface ConfiguracionDeMedicion {
+  /** El paso cuyo programa mide. Los anteriores lo preparan. */
+  readonly paso: string;
+  readonly pregunta: string;
+  readonly magnitud: string;
+  readonly unidad: string;
+  readonly variable: string;
+  /** Qué podría estar falseando el resultado y qué no permite concluir. */
+  readonly amenazas: readonly [string, ...string[]];
 }
 
 export interface ManifiestoDeEjemplo {
@@ -46,6 +100,22 @@ export interface ManifiestoDeEjemplo {
   readonly pasos: readonly [PasoDeEjemplo, ...PasoDeEjemplo[]];
   /** Falso si la salida cambia en cada ejecución: direcciones, tiempos, orden entre hilos. */
   readonly determinista: boolean;
+  readonly ejecucion?: ConfiguracionDeEjecucion;
+  readonly medicion?: ConfiguracionDeMedicion;
+}
+
+export interface HuellaDeArchivo {
+  readonly nombre: string;
+  /** SHA-256 de sus bytes, en hexadecimal. */
+  readonly huella: string;
+}
+
+/** De qué está hecha una huella. Se guarda para poder decir qué archivo ha cambiado, no solo que algo cambió. */
+export interface HuellasDeFuentes {
+  /** SHA-256 de la parte del manifiesto que decide lo que ocurre; los textos del autor no cuentan. */
+  readonly manifiesto: string;
+  /** En el orden en que los declara el manifiesto. */
+  readonly archivos: readonly HuellaDeArchivo[];
 }
 
 export interface ResultadoDePaso {
@@ -62,6 +132,7 @@ export interface ResultadoDeEjemplo {
   readonly id: IdEjemplo;
   /** SHA-256 del manifiesto y de todas las fuentes, en orden. Si no coincide, el resultado es viejo. */
   readonly huella: string;
+  readonly huellas?: HuellasDeFuentes;
   readonly ejecutado: string;
   readonly herramientas: Readonly<Record<string, string>>;
   readonly pasos: readonly ResultadoDePaso[];
@@ -163,6 +234,7 @@ export interface InstanteDeEjecucion {
 export interface Ejecucion {
   readonly id: IdEjemplo;
   readonly huella: string;
+  readonly huellas?: HuellasDeFuentes;
   readonly generado: string;
   readonly herramientas: Readonly<Record<string, string>>;
   readonly instantes: readonly [InstanteDeEjecucion, ...InstanteDeEjecucion[]];
@@ -230,6 +302,7 @@ export interface CapaDeRayosX {
 export interface RayosX {
   readonly id: IdRayosX;
   readonly huella: string;
+  readonly huellas?: HuellasDeFuentes;
   readonly generado: string;
   readonly herramientas: Readonly<Record<string, string>>;
   readonly capas: readonly CapaDeRayosX[];
@@ -263,6 +336,7 @@ export interface Medicion {
   /** El ejemplo cuyo programa mide: «cache/salto-de-linea». El resultado vive en su misma carpeta. */
   readonly id: IdEjemplo;
   readonly huella: string;
+  readonly huellas?: HuellasDeFuentes;
   readonly pregunta: string;
   readonly magnitud: string;
   readonly unidad: string;

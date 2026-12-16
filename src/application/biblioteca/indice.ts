@@ -26,7 +26,6 @@ export interface Indice {
   /** Título, autores y años de cada obra, plegados para buscar. */
   readonly textos: readonly string[];
   readonly facetas: Readonly<Record<Faceta, FacetaIndexada>>;
-  readonly todas: Conjunto;
   /** `hastaElAnio[k]`: las obras publicadas por primera vez, como muy tarde, `k` años después del primero. */
   readonly hastaElAnio: readonly Conjunto[];
   /** Cada orden, como la lista de todas las posiciones en ese orden. */
@@ -84,10 +83,6 @@ export function indexar(catalogo: CatalogoCompacto): Indice {
       textoDeBusqueda([titulo, ...(obras.autores[p] ?? []), String(anioDe(p)), String(obras.anios[p] ?? '')]),
     ),
     facetas,
-    todas: conjuntoCon(
-      tamano,
-      obras.ids.map((_, p) => p),
-    ),
     hastaElAnio,
     ordenes: {
       anio: permutacion(tamano, (a, b) => anioDe(a) - anioDe(b) || porTitulo(a, b)),

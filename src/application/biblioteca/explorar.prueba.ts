@@ -94,6 +94,17 @@ describe('explorar el catálogo', () => {
     expect(porAnio.reduce((a, b) => a + b, 0)).toBe(1);
   });
 
+  it('un año fuera del intervalo del catálogo no se dibuja ni rompe la gráfica', () => {
+    const raro = indexar({
+      ...SEIS_OBRAS,
+      obras: { ...SEIS_OBRAS.obras, aniosOriginales: [1900, 1978, 1991, 2020, 1994, 2100] },
+    });
+    const { porAnio, obras: todas } = explorar(raro, FILTRO_INICIAL);
+    expect(porAnio).toHaveLength(2020 - 1936 + 1);
+    expect(porAnio.reduce((a, b) => a + b, 0)).toBe(4);
+    expect(todas).toHaveLength(6);
+  });
+
   it('cuando no queda nada, dice cuántas quedarían quitando cada condición', () => {
     const resultado = explorar(indice, {
       ...eligiendo({ tipo: ['libro'] }),

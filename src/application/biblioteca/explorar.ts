@@ -1,10 +1,9 @@
 /**
  * Resolver un filtro: qué obras quedan, en qué orden, y cuántas quedarían con cada cambio posible.
  *
- * Para contar lo que daría pulsar una opción hay que saber qué cumple todo lo demás. Si se ha elegido
- * «artículo», la opción «libro» no cuenta los artículos que son libros (no los hay), sino los libros
- * que cumplen el resto del filtro: al pulsarla, el lector verá artículos y libros. Por eso cada faceta
- * se cuenta con su propia selección fuera.
+ * Para contar lo que daría pulsar una opción hay que saber qué cumple todo lo demás. Con «artículo»
+ * elegido, junto a «libro» se cuentan los libros que cumplen el resto del filtro, porque al pulsarlo el
+ * lector verá artículos y libros. Por eso cada faceta se cuenta con su propia selección fuera.
  */
 import {
   conjuntoCon,
@@ -126,7 +125,7 @@ export function explorar(indice: Indice, filtroCualquiera: Filtro): Resultado {
   const aniosOriginales = indice.catalogo.obras.aniosOriginales;
   for (const p of posicionesDe(sinAnios)) {
     const lugar = (aniosOriginales[p] ?? 0) - universo.anios.desde;
-    porAnio[lugar] = (porAnio[lugar] ?? 0) + 1;
+    if (lugar >= 0 && lugar < porAnio.length) porAnio[lugar] = (porAnio[lugar] ?? 0) + 1;
   }
 
   const quitando = (condicion: Condicion): number => {

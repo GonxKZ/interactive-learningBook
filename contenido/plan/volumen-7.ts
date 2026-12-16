@@ -5,13 +5,16 @@
  * fotograma en 16 ms, patrones que se juzgan por los bytes y las indirecciones que cuestan, y
  * máquinas que deben ponerse de acuerdo sin compartir memoria ni reloj.
  *
- * Respecto al esqueleto (38 capítulos) se han añadido capítulos para que ninguno pase de unas
- * 9.000 palabras y para cubrir huecos del encargo y de la biblioteca: fisica-de-cuerpos-rigidos,
+ * Respecto al esqueleto (38 capítulos) se han añadido 13 para que ninguno pase de unas 9.000
+ * palabras y para cubrir huecos del encargo y de la biblioteca: fisica-de-cuerpos-rigidos,
  * deteccion-de-colisiones, dibujar-menos, trazado-de-caminos, diseno-orientado-a-datos,
  * patrones-de-recorrido-y-creacion, patrones-paralelos, pila-de-red, protocolos-de-la-web,
- * llamadas-remotas y registro-y-recuperacion. Kafka se cuenta en colas-y-contrapresion y en
- * gfs-mapreduce-y-bigtable, no en almacenes-de-hiperescala; la idempotencia, en llamadas-remotas, y
- * la inyección de dependencias, en arquitecturas-de-software. No se ha quitado nada.
+ * llamadas-remotas, registro-y-recuperacion, resiliencia-entre-servicios y
+ * repartir-carga-y-maquinas. Kafka se cuenta en colas-y-contrapresion y en gfs-mapreduce-y-bigtable,
+ * no en almacenes-de-hiperescala; la idempotencia, en llamadas-remotas; la inyección de
+ * dependencias, en arquitecturas-de-software; el disyuntor, los mamparos y las particiones
+ * barajadas, en resiliencia-entre-servicios, y Maglev y Borg, en repartir-carga-y-maquinas. No se ha
+ * quitado nada.
  */
 import { planificar, type PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
 

@@ -21,6 +21,7 @@ const motorDe = (mapa: Mapa): Motor<null, number, number, string> => {
     reducir: (_, destino) => ({ estado: destino, sucesos: [] }),
     siguiente: (estado) => alternativas(estado)[0] ?? null,
     alternativas,
+    describir: (destino) => `Va al estado ${destino}`,
     narrar: (texto) => ({ texto }),
     piezas: () => [],
     examinar: () => null,

@@ -1,0 +1,199 @@
+{
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "opt": "Ubuntu LLVM version 21.1.8",
+    "llc": "Ubuntu LLVM version 21.1.8",
+    "lli": "Ubuntu LLVM version 21.1.8"
+  },
+  "programas": [
+    {
+      "nombre": "hola",
+      "optVerify": true,
+      "mem2regCreaPhi": true,
+      "llcX86": true,
+      "salida": [
+        "suma de cuadrados: 385",
+        "raíz de 2: 1.4142135623730951",
+        "7 / -2 = -3, 7 % -2 = 1",
+        "0.1 + 0.2 = 0.30000000000000004",
+        "1.0 / 0.0 = inf",
+        "cierto"
+      ],
+      "error": null,
+      "presupuestoGastado": 21,
+      "coincidenLasTres": true
+    },
+    {
+      "nombre": "contador",
+      "optVerify": true,
+      "mem2regCreaPhi": false,
+      "llcX86": true,
+      "salida": [
+        "a: 3, b: 1"
+      ],
+      "error": null,
+      "presupuestoGastado": 7,
+      "coincidenLasTres": true
+    },
+    {
+      "nombre": "muestra",
+      "optVerify": true,
+      "mem2regCreaPhi": false,
+      "llcX86": true,
+      "salida": [
+        "global",
+        "global",
+        "bloque"
+      ],
+      "error": null,
+      "presupuestoGastado": 3,
+      "coincidenLasTres": true
+    },
+    {
+      "nombre": "desborda",
+      "optVerify": true,
+      "mem2regCreaPhi": false,
+      "llcX86": true,
+      "salida": [
+        "9223372036854775807"
+      ],
+      "error": {
+        "clase": "desbordamiento",
+        "linea": 4,
+        "columna": 11
+      },
+      "presupuestoGastado": 1,
+      "coincidenLasTres": true
+    },
+    {
+      "nombre": "presupuesto_limite",
+      "optVerify": true,
+      "mem2regCreaPhi": true,
+      "llcX86": true,
+      "salida": [
+        "998000"
+      ],
+      "error": null,
+      "presupuestoGastado": 999001,
+      "coincidenLasTres": true
+    },
+    {
+      "nombre": "presupuesto_agotado",
+      "optVerify": true,
+      "mem2regCreaPhi": true,
+      "llcX86": true,
+      "salida": [],
+      "error": {
+        "clase": "presupuesto-agotado",
+        "linea": 4,
+        "columna": 9
+      },
+      "presupuestoGastado": 1000000,
+      "coincidenLasTres": true
+    },
+    {
+      "nombre": "clausuras_y_bordes",
+      "optVerify": true,
+      "mem2regCreaPhi": true,
+      "llcX86": true,
+      "salida": [
+        "15,20",
+        "0",
+        "-9223372036854775808",
+        "-inf,inf",
+        "nan,falso,cierto",
+        "3,-2",
+        "1e+21,5e-324,1.7976931348623157e+308"
+      ],
+      "error": null,
+      "presupuestoGastado": 7,
+      "coincidenLasTres": true
+    },
+    {
+      "nombre": "division_cero",
+      "optVerify": true,
+      "mem2regCreaPhi": false,
+      "llcX86": true,
+      "salida": [],
+      "error": {
+        "clase": "division-por-cero",
+        "linea": 1,
+        "columna": 28
+      },
+      "presupuestoGastado": 1,
+      "coincidenLasTres": true
+    },
+    {
+      "nombre": "min_entre_menos1",
+      "optVerify": true,
+      "mem2regCreaPhi": false,
+      "llcX86": true,
+      "salida": [],
+      "error": {
+        "clase": "desbordamiento",
+        "linea": 1,
+        "columna": 62
+      },
+      "presupuestoGastado": 1,
+      "coincidenLasTres": true
+    },
+    {
+      "nombre": "conversion_nan",
+      "optVerify": true,
+      "mem2regCreaPhi": false,
+      "llcX86": true,
+      "salida": [],
+      "error": {
+        "clase": "conversion-invalida",
+        "linea": 1,
+        "columna": 26
+      },
+      "presupuestoGastado": 1,
+      "coincidenLasTres": true
+    },
+    {
+      "nombre": "abs_min",
+      "optVerify": true,
+      "mem2regCreaPhi": false,
+      "llcX86": true,
+      "salida": [],
+      "error": {
+        "clase": "desbordamiento",
+        "linea": 1,
+        "columna": 60
+      },
+      "presupuestoGastado": 1,
+      "coincidenLasTres": true
+    }
+  ],
+  "reglas": {
+    "paso1": {
+      "id": "7",
+      "x": 10.199999809265137,
+      "y": 1.1019999980926514,
+      "vx": 2,
+      "vy": -3.9800000190734863,
+      "edad": "1"
+    },
+    "paso2": {
+      "id": "7",
+      "x": 10.399999618530273,
+      "y": 1,
+      "vx": 2,
+      "vy": 4.464000225067139,
+      "edad": "2"
+    },
+    "coincidenLasTres": true
+  },
+  "lliHola": {
+    "salida": [
+      "suma de cuadrados: 385",
+      "raíz de 2: 1.4142135623730951",
+      "7 / -2 = -3, 7 % -2 = 1",
+      "0.1 + 0.2 = 0.30000000000000004",
+      "1.0 / 0.0 = inf",
+      "cierto"
+    ],
+    "coincideConInterprete": true
+  }
+}

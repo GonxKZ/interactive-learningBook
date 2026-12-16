@@ -1,14 +1,14 @@
 /**
  * Reglas del mensaje de commit. Puras: reciben texto, devuelven defectos.
  *
- * Seguimos Conventional Commits en español y un commit por cambio lógico.
+ * Seguimos Conventional Commits, con sus tipos habituales y el resumen en español llano, y hacemos un
+ * commit por cambio lógico.
  * Los commits y los PR llevan una única autoría: la de la persona titular del repositorio.
  */
 
 export const TIPOS_DE_COMMIT = [
   'feat',
   'fix',
-  'contenido',
   'docs',
   'test',
   'refactor',

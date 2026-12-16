@@ -5,7 +5,7 @@ describe('defectosDeMensaje', () => {
   it.each([
     'feat: añade el simulador de TLB',
     'fix(lab03): corrige el índice del PDPT',
-    'contenido(v4-c13): redacta categorías de valor',
+    'feat(v4-c13): añade el capítulo sobre categorías de valor',
     'refactor(dominio)!: renombra Hito.anio',
     'docs(adr): explica la biblioteca externa\n\nEl motivo es legal: no tenemos permiso de redistribución.',
     "Merge branch 'main' into feat/lab03",

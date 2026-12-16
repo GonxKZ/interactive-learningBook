@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node herramientas/repo/verificar-rama.ts

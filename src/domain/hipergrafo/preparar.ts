@@ -8,6 +8,8 @@
  */
 import type { DecisionDeAcceso } from '../catalogo/acceso.ts';
 import { defectosDeLasObras } from '../catalogo/coherencia.ts';
+import { corregirObras } from '../catalogo/correcciones.ts';
+import type { CorreccionDeObra } from '../catalogo/correcciones.ts';
 import type { Prerrequisito, Recurso } from '../catalogo/recurso.ts';
 import { traducirCatalogo } from '../catalogo/traducir.ts';
 import type { FichaEscrita } from '../catalogo/traducir.ts';
@@ -27,12 +29,14 @@ export interface Correcciones {
   readonly grafo: readonly CorreccionDeContenido[];
   readonly ortografia: TextosDelGrafo;
   readonly fichas: readonly FichaEscrita[];
+  /** Lo que el catálogo dice mal de una obra, comprobado en su archivo. */
+  readonly catalogo: readonly CorreccionDeObra[];
 }
 
 export interface BibliotecaPreparada {
   readonly recursos: ReadonlyMap<IdRecurso, Recurso>;
   readonly hipergrafo: Hipergrafo;
-  /** Lo que se ha corregido en cada elemento del grafo, para que su página pueda decirlo. */
+  /** Lo que se ha corregido en cada obra y en cada elemento del grafo, para que su página pueda decirlo. */
   readonly correcciones: ReadonlyMap<string, readonly CorreccionAplicada[]>;
   /** Obras que todavía usan el texto del catálogo porque nadie ha escrito su ficha. */
   readonly sinFicha: readonly IdRecurso[];
@@ -44,12 +48,14 @@ export type Preparacion =
 
 export function prepararBiblioteca(datos: DatosOriginales, correcciones: Correcciones): Preparacion {
   const textos = corregirTextos(datos, correcciones.ortografia, correcciones.grafo);
-  const grafo = traducirGrafo(textos.datos);
-  const catalogo = traducirCatalogo(datos.obras, correcciones);
+  const obras = corregirObras(datos.obras, correcciones.catalogo);
+  const grafo = traducirGrafo({ ...textos.datos, obras: obras.obras });
+  const catalogo = traducirCatalogo(obras.obras, correcciones);
   const problemas = [
     ...defectosDeLasObras(datos.obras),
     ...defectosDeIntegridad(datos),
     ...textos.problemas,
+    ...obras.problemas,
     ...grafo.problemas,
     ...catalogo.problemas,
     ...identificadoresALaVista(catalogo.recursos, grafo.hipergrafo),
@@ -60,7 +66,7 @@ export function prepararBiblioteca(datos: DatosOriginales, correcciones: Correcc
     valor: {
       recursos: catalogo.recursos,
       hipergrafo: grafo.hipergrafo,
-      correcciones: textos.correcciones,
+      correcciones: new Map([...textos.correcciones, ...obras.anotaciones]),
       sinFicha: catalogo.sinFicha,
     },
   };

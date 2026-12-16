@@ -102,10 +102,10 @@ describe('abrir la biblioteca de verdad', () => {
   it('reparte las obras en las ocho clases de acceso, con las copias como su original', () => {
     expect(contar(recursos(), (recurso) => recurso.acceso)).toEqual({
       'borrador-de-norma': 62,
-      'copia-autorizada': 908,
+      'copia-autorizada': 895,
       'documentacion-oficial': 183,
       'documento-de-origen': 2,
-      'obra-abierta': 450,
+      'obra-abierta': 463,
       'parcialmente-gratuita': 49,
       propuesta: 67,
       'referencia-comercial': 119,
@@ -140,8 +140,27 @@ describe('abrir la biblioteca de verdad', () => {
     expect(arista('e-239')?.porQue).not.toContain('LLVM');
     expect(arista('e-143')?.porQue).toContain('retrorreferencias');
     expect(biblioteca.correcciones.get('e-123')?.map((c) => c.clase)).toEqual(['contenido']);
-    expect(biblioteca.correcciones.size).toBe(20);
-    expect([...biblioteca.correcciones.values()].flat()).toHaveLength(21);
+    expect(biblioteca.correcciones.size).toBe(62);
+    expect([...biblioteca.correcciones.values()].flat()).toHaveLength(96);
+  });
+
+  it('no enlaza como suyo el archivo que es de otra obra y dice por qué', () => {
+    for (const id of [
+      '03-paper-2022-didona-iouring-2022',
+      '03-paper-2022-weiner-tmo-2022',
+      '03-paper-2019-panwar-hawkeye-2019',
+    ]) {
+      const obra = biblioteca.recursos.get(id);
+      expect(obra?.archivo).toBeNull();
+      expect(obra?.url).toMatch(/^https:\/\/doi\.org\/10\.1145\//u);
+      const archivo = biblioteca.correcciones.get(id)?.find((c) => c.campo === 'archivo');
+      expect(archivo?.motivo).toMatch(/otro artículo/u);
+      expect(archivo?.decia).toMatch(/\.pdf$/u);
+    }
+    expect(biblioteca.recursos.get('03-paper-2019-amit-abis-2019')?.titulo).toMatch(/^JumpSwitches/u);
+    expect(biblioteca.recursos.get('07-course-2014-mit-6s096-lec03a')?.autores).toEqual([
+      'MIT OpenCourseWare (Daniel Kang)',
+    ]);
   });
 });
 

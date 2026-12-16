@@ -6,6 +6,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { z } from 'zod';
 import type { DecisionDeAcceso } from '#dominio/catalogo/acceso.ts';
+import type { CorreccionDeObra } from '#dominio/catalogo/correcciones.ts';
 import type { Prerrequisito } from '#dominio/catalogo/recurso.ts';
 import type { FichaEscrita } from '#dominio/catalogo/traducir.ts';
 import type { IdRecurso } from '#dominio/compartido/identificadores.ts';
@@ -13,6 +14,7 @@ import type { CorreccionDeContenido, TextosDelGrafo } from '#dominio/hipergrafo/
 import {
   esquemaDeAccesos,
   esquemaDeCorrecciones,
+  esquemaDeCorreccionesDelCatalogo,
   esquemaDeFicha,
   esquemaDeOrtografia,
   esquemaDePrerrequisitos,
@@ -64,11 +66,13 @@ export interface CorreccionesLeidas {
   readonly grafo: readonly CorreccionDeContenido[];
   readonly ortografia: TextosDelGrafo;
   readonly fichas: readonly FichaEscrita[];
+  readonly catalogo: readonly CorreccionDeObra[];
 }
 
 export const ARCHIVO_DE_ACCESOS = 'datos/correcciones/accesos.json';
 export const ARCHIVO_DE_PRERREQUISITOS = 'datos/correcciones/prerrequisitos.json';
 export const ARCHIVO_DE_CORRECCIONES = 'datos/correcciones/grafo.json';
+export const ARCHIVO_DEL_CATALOGO = 'datos/correcciones/catalogo.json';
 export const ARCHIVO_DE_ORTOGRAFIA = 'datos/ortografia/grafo.es.json';
 export const CARPETA_DE_FICHAS = 'datos/textos/obras';
 const NOMBRE_DE_FICHAS = /^(\d{2})\.jsonl$/u;
@@ -134,10 +138,11 @@ async function leerFichas(repositorio: string): Promise<Leido<readonly FichaEscr
 export async function leerCorrecciones(
   repositorio: string,
 ): Promise<{ readonly correcciones: CorreccionesLeidas; readonly problemas: readonly string[] }> {
-  const [accesos, prerrequisitos, grafo, ortografia, fichas] = await Promise.all([
+  const [accesos, prerrequisitos, grafo, catalogo, ortografia, fichas] = await Promise.all([
     leerJson(repositorio, ARCHIVO_DE_ACCESOS, esquemaDeAccesos, null),
     leerJson(repositorio, ARCHIVO_DE_PRERREQUISITOS, esquemaDePrerrequisitos, null),
     leerJson(repositorio, ARCHIVO_DE_CORRECCIONES, esquemaDeCorrecciones, null),
+    leerJson(repositorio, ARCHIVO_DEL_CATALOGO, esquemaDeCorreccionesDelCatalogo, null),
     leerJson(repositorio, ARCHIVO_DE_ORTOGRAFIA, esquemaDeOrtografia, {}),
     leerFichas(repositorio),
   ]);
@@ -150,7 +155,10 @@ export async function leerCorrecciones(
         Object.entries(ortografia.valor ?? {}).map(([id, campos]) => [id, new Map(Object.entries(campos))]),
       ),
       fichas: fichas.valor,
+      catalogo: catalogo.valor ?? [],
     },
-    problemas: [accesos, prerrequisitos, grafo, ortografia, fichas].flatMap((leido) => leido.problemas),
+    problemas: [accesos, prerrequisitos, grafo, catalogo, ortografia, fichas].flatMap(
+      (leido) => leido.problemas,
+    ),
   };
 }

@@ -21,6 +21,7 @@ export const TABLAS: Readonly<Record<string, string>> = {
     'libro-abierto-c': { obra: 'norma-c' },
   }),
   'datos/correcciones/grafo.json': '[]',
+  'datos/correcciones/catalogo.json': '[]',
 };
 
 export interface RepositorioDePrueba {

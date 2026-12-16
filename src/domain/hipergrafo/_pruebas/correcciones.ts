@@ -11,4 +11,5 @@ export const CORRECCIONES: Correcciones = {
   grafo: [],
   ortografia: new Map(),
   fichas: [],
+  catalogo: [],
 };

@@ -45,6 +45,38 @@ describe('preparar la biblioteca', () => {
     expect(correcciones.get('ms-1990-abierto')?.[0]?.decia).toBe(HITO_ABIERTO.title);
   });
 
+  it('corrige el catálogo antes de traducirlo y anota lo corregido con lo del grafo', () => {
+    const comun = { motivo: 'Lo dice el documento.', prueba: 'Página 1.' } as const;
+    const { recursos, correcciones } = preparada(DATOS, {
+      ...CORRECCIONES,
+      catalogo: [
+        { ...comun, id: 'libro-abierto', campo: 'title', dice: 'Un libro abierto', debeDecir: 'Otro título' },
+        {
+          ...comun,
+          id: 'libro-abierto',
+          campo: 'license_family',
+          dice: 'Creative Commons BY',
+          debeDecir: 'Proprietary / Copyrighted (Official Free or Reference)',
+        },
+        {
+          ...comun,
+          id: 'norma-c',
+          campo: 'local_path',
+          dice: '07_c_y_cpp_estandares_y_modelo_de_objetos/normas/n1570.pdf',
+          debeDecir: null,
+        },
+      ],
+    });
+    expect(recursos.get('libro-abierto')?.titulo).toBe('Otro título');
+    expect(recursos.get('libro-abierto')?.acceso).toBe('copia-autorizada');
+    expect(recursos.get('libro-abierto-copia')?.familiaDeLicencia).toBe(
+      'Proprietary / Copyrighted (Official Free or Reference)',
+    );
+    expect(recursos.get('norma-c')?.archivo).toBeNull();
+    expect(correcciones.get('libro-abierto')?.map((c) => c.campo)).toEqual(['titulo', 'familiaDeLicencia']);
+    expect(correcciones.get('norma-c')?.map((c) => c.campo)).toEqual(['archivo']);
+  });
+
   it('usa la ficha escrita de una obra y deja de contarla como pendiente', () => {
     const { recursos, sinFicha } = preparada(DATOS, {
       ...CORRECCIONES,
@@ -54,7 +86,7 @@ describe('preparar la biblioteca', () => {
     expect(sinFicha).not.toContain('parcial-y');
   });
 
-  it('reúne los problemas de cada paso, en este orden: obras, integridad, textos, grafo, catálogo y vista', () => {
+  it('reúne los problemas de cada paso, en este orden: obras, integridad, textos, fichas del catálogo, grafo, catálogo y vista', () => {
     const rotos = {
       ...conObra('parcial-y', { verified: false, web_ready_summary: 'Lo cuenta norma-c.' }),
       hitos: conHito('ms-1990-abierto', { resource_ids: ['libro-abierto', 'no-existe'] }).hitos,
@@ -64,11 +96,15 @@ describe('preparar la biblioteca', () => {
       ...CORRECCIONES,
       accesos: new Map([...CORRECCIONES.accesos, ['no-existe', { acceso: 'propuesta', motivo: 'No.' }]]),
       ortografia: new Map([['ms-0000-nada', new Map([['era', 'Época']])]]),
+      catalogo: [
+        { id: 'comercial-x', campo: 'year', dice: 1999, debeDecir: 2000, motivo: 'No.', prueba: 'Nada.' },
+      ],
     };
     expect(problemas(rotos, tablas)).toEqual([
       '«parcial-y»: el catálogo no la da por verificada.',
       '«ms-1990-abierto»: resource_ids nombra «no-existe», que no existe.',
       'La ortografía corrige «ms-0000-nada», que no está en el grafo.',
+      'La corrección de «comercial-x».year ya no corresponde: el catálogo dice «2020».',
       '«01_fundamentos_calculo_y_maquina»: prompt_blocks nombra «Z», que no es un bloque del encargo.',
       'La tabla de accesos nombra «no-existe», que no está en el catálogo.',
       '«parcial-y».resumen enseña al lector el identificador «norma-c».',

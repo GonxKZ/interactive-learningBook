@@ -1637,6 +1637,7 @@ const c14 = planificar({
     'transformacion-de-datos',
     'procesamiento-existencial',
     'acceso-fantasma',
+    'calculo-de-servilleta',
   ],
   fuentes: [
     '15_pap_2014_acton_data_oriented_design_cppcon',
@@ -6378,6 +6379,170 @@ const c50 = planificar({
   hiperaristas: ['he-distributed-systems-and-system-design'],
 });
 
+const c51 = planificar({
+  id: 'disenar-un-sistema',
+  titulo: 'Diseñar un sistema entero',
+  pregunta:
+    'Me piden un servicio donde millones de personas suban y vean fotos: ¿por dónde empiezo, qué cuentas hago antes de dibujar una sola caja, qué piezas de este volumen pongo y dónde, y cómo sé que el diseño seguirá siendo seguro, fiable y comprensible cuando crezca?',
+  promesa:
+    'Sabrás llevar un diseño por cuatro pasos (requisitos, piezas grandes, componentes principales y crecimiento), hacer las cuentas de servilleta de peticiones, datos, ancho de banda y disponibilidad, montar de principio a fin un servicio de imágenes con las piezas del volumen y revisarlo con mínimo privilegio, invariantes y principios que tiran en direcciones opuestas.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'funciones-y-propiedades-emergentes',
+      compromiso:
+        'La diferencia que hace el libro de Google sobre sistemas seguros y fiables entre los requisitos de funciones, que se escriben, se programan y se prueban caso a caso, y las propiedades emergentes como la seguridad o la fiabilidad, que solo aparecen en el sistema entero.',
+    },
+    {
+      id: 'el-documento-de-diseno',
+      compromiso:
+        'Qué pide la plantilla de documento de diseño de Google en sus secciones de fiabilidad y seguridad (escalabilidad, redundancia, dependencias, integridad de los datos, acuerdos de servicio, seguridad y privacidad) y por qué se revisa antes de programar.',
+    },
+    {
+      id: 'cuatro-pasos',
+      compromiso:
+        'El método en cuatro pasos del System Design Primer: aclarar casos de uso, restricciones y supuestos, dibujar el diseño de alto nivel, entrar en los componentes principales y escalar buscando cuellos de botella, con lo que se decide en cada paso.',
+    },
+    {
+      id: 'preguntas-de-partida',
+      compromiso:
+        'Las preguntas con las que empieza un diseño (quién lo usa y cómo, cuántos usuarios, qué entra y qué sale, cuántos datos, cuántas peticiones por segundo y qué proporción de lecturas y escrituras) y cómo cada respuesta cambia las piezas.',
+    },
+    {
+      id: 'cuentas-antes-de-dibujar',
+      compromiso:
+        'Las cuentas que Lampson pide antes de diseñar: cuánta latencia, ancho de banda y almacenamiento consume una idea con supuestos optimistas, y descartarla si ni así cabe. Con un ejemplo de peticiones medias y de pico, datos por año y número de máquinas.',
+    },
+    {
+      id: 'potencias-y-latencias',
+      compromiso:
+        'La tabla de potencias de dos y la de latencias que todo programador debería conocer, de la referencia a la caché L1 al paquete que cruza el océano, de qué conferencia vienen y qué filas cambian al medirlas en una máquina de hoy.',
+    },
+    {
+      id: 'disponibilidad-compuesta',
+      compromiso:
+        'Cómo se combina la disponibilidad de varias piezas: en serie se multiplican (dos piezas al 99,9 % dan un 99,8 %) y en paralelo se multiplica lo que falla (dan un 99,9999 %), con la caída por año que deja cada cifra.',
+    },
+    {
+      id: 'principios-de-un-sistema-web',
+      compromiso:
+        'Los seis principios con los que Kate Matsudaira mide un sistema web (disponibilidad, rendimiento, fiabilidad, escalabilidad, facilidad de gestión y coste) y por qué mejorar uno suele empeorar otro.',
+    },
+    {
+      id: 'el-caso-de-las-imagenes',
+      compromiso:
+        'El caso que se lleva de principio a fin: un servicio donde se suben imágenes y se piden por un enlace, con número de imágenes sin límite, descargas rápidas, imágenes que nunca se pierden y un sistema fácil de mantener, y las cuentas de partida con supuestos dichos en voz alta.',
+    },
+    {
+      id: 'separar-lecturas-y-escrituras',
+      compromiso:
+        'Por qué Matsudaira separa el servicio de lectura del de escritura: un servidor web atiende unas 500 conexiones a la vez si no se cambia la configuración, las escrituras lentas las acaparan y las lecturas rápidas se quedan esperando.',
+    },
+    {
+      id: 'redundancia-sin-compartir',
+      compromiso:
+        'La redundancia de servicios y de datos sin nada compartido entre nodos, para que no haya un punto único de fallo y cualquier nodo pueda caer sin llevarse a los demás.',
+    },
+    {
+      id: 'particiones-del-caso',
+      compromiso:
+        'Cómo se parten las imágenes y sus datos entre máquinas, por usuario como hacía Flickr o por otra clave. Qué gana cada forma y qué cuesta después buscar o actualizar en todas las particiones.',
+    },
+    {
+      id: 'caches-del-sistema',
+      compromiso:
+        'Las cachés de un sistema web (en el cliente, en una CDN, en el servidor web, en la base de datos y en la aplicación, global o repartida entre nodos) y las cuatro formas de mantenerlas al día: la aplicación la rellena al fallar, escritura directa, escritura diferida y refresco adelantado.',
+    },
+    {
+      id: 'proxies-que-juntan-peticiones',
+      compromiso:
+        'Qué hace un proxy que junta peticiones iguales en una sola lectura del origen, y cómo puede juntar también las que piden datos vecinos en disco, con lo que se parece y en lo que se diferencia de una caché.',
+    },
+    {
+      id: 'indices-del-caso',
+      compromiso:
+        'Por qué el servicio de imágenes necesita un índice que diga dónde está cada imagen sin recorrer el almacén, qué cuesta en espacio y en escrituras, y cómo se conecta con el índice en memoria del almacén de fotos de Facebook.',
+    },
+    {
+      id: 'colas-del-caso',
+      compromiso:
+        'Por qué una subida que tarda no debe bloquear al cliente ni a otras peticiones, cómo una cola convierte la escritura en asíncrona y qué le devuelve el servicio al cliente mientras tanto.',
+    },
+    {
+      id: 'dns-cdn-y-proxy-inverso',
+      compromiso:
+        'Las piezas que tocan una lectura antes de llegar al servicio: el DNS, la CDN que guarda las imágenes cerca del usuario (empujando el contenido o tirando de él) y el proxy inverso delante de los servidores web, con lo que cuesta cada una.',
+    },
+    {
+      id: 'sql-o-nosql',
+      compromiso:
+        'Lo que da una base de datos relacional para crecer (réplicas de lectura, réplicas que aceptan escrituras, federación por funciones, particiones y desnormalización) frente a los almacenes de clave-valor, de documentos, de columnas anchas y de grafos, y las razones del Primer para elegir.',
+    },
+    {
+      id: 'tensiones-entre-requisitos',
+      compromiso:
+        'Cómo se reparten requisitos que chocan con el ejemplo del libro de Google: una tienda que decide pasar los pagos a un tercero y qué gana en seguridad y arriesga en fiabilidad. Y por qué dejar la seguridad para más adelante da velocidad al principio y la quita después.',
+    },
+    {
+      id: 'minimo-privilegio',
+      compromiso:
+        'El mínimo privilegio aplicado a un sistema: que estar en la red de la empresa no dé acceso, interfaces pequeñas que solo permiten lo necesario, un acceso de emergencia que se salta la autorización y queda registrado, y registros de auditoría que alguien revisa.',
+    },
+    {
+      id: 'distribuir-una-configuracion',
+      compromiso:
+        'El ejemplo resuelto de repartir un archivo de configuración a los servidores web, con las cinco formas del libro de Google (OpenSSH con acceso completo, la API de actualización de software, una orden forzada de OpenSSH, un receptor HTTP aparte o dentro del servidor) y lo que deja hacer cada una a quien la robe.',
+    },
+    {
+      id: 'sistemas-que-se-entienden',
+      compromiso:
+        'Lo que hace comprensible un sistema según el libro de Google: invariantes que se cumplen aunque el entorno falle, modelos mentales por capas, interfaces estrechas que dejan poco a la interpretación, operaciones idempotentes y una base de confianza pequeña.',
+    },
+    {
+      id: 'principios-con-tensiones',
+      compromiso:
+        'Por qué los principios de diseño son reglas con tensiones entre sí y no mandatos: las oposiciones de Lampson en 2020 (sencillo o rico, perfecto o suficiente, perezoso o adelantado), los casos reales de AOSA que el volumen ha recorrido (LLVM, nginx, FreeRTOS, Riak) y el libro de Google sobre sistemas seguros y fiables.',
+    },
+  ],
+  prerrequisitos: ['repartir-datos', 'repartir-carga-y-maquinas'],
+  dialogaCon: [
+    'dividir-un-sistema',
+    'arquitecturas-de-software',
+    'patrones-de-concurrencia',
+    'almacenes-de-hiperescala',
+    'resiliencia-entre-servicios',
+    'fiabilidad',
+    'colas-y-contrapresion',
+    'jerarquia-de-caches',
+  ],
+  hitos: ['ms-2020-lampson-hints-bsrs-aosa'],
+  laminas: ['lam-servicio-de-imagenes'],
+  instrumentos: ['ins-cuentas-de-un-servicio', 'ins-disponibilidad-compuesta'],
+  terminos: [
+    'propiedad-emergente',
+    'documento-de-diseno',
+    'red-de-distribucion-de-contenidos',
+    'proxy-inverso',
+    'cache-aside',
+    'desnormalizacion',
+    'arquitectura-sin-compartir',
+    'reenvio-agrupado',
+    'minimo-privilegio',
+    'red-de-confianza-cero',
+    'acceso-de-emergencia',
+    'base-de-computo-de-confianza',
+  ],
+  fuentes: [
+    '16_gui_2026_donnemartin_system_design_primer',
+    '16_pap_2020_lampson_hints_and_principles_computer_system_design',
+    '16_lib_2012_aosa_v2_distsys',
+    '16_lib_2020_google_bsrs_04_design_tradeoffs',
+    '16_lib_2020_google_bsrs_05_design_least_privilege',
+    '16_lib_2020_google_bsrs_06_design_understandability',
+  ],
+  hiperaristas: ['he-distributed-systems-and-system-design', 'he-design-patterns-across-every-domain'],
+});
+
 export const volumen7: PlanDeVolumen = {
   numero: 7,
   nombre: 'Sistemas',
@@ -6436,6 +6601,7 @@ export const volumen7: PlanDeVolumen = {
     c48,
     c49,
     c50,
+    c51,
   ],
 };
 

@@ -11,6 +11,7 @@ import {
   hito,
   laboratorio,
   lamina,
+  mesa,
   mito,
   obra,
   pieza,
@@ -62,7 +63,8 @@ const LIBRO = armarLibro({
   ],
   ecuaciones: [ecuacion('ec-amat', 'Tiempo medio de acceso')],
   secuencias: [secuencia('sec-fallo', 'Un fallo de página')],
-  laboratorios: [laboratorio('lab03', 'Memoria virtual'), laboratorio('ins-reloj', 'El algoritmo del reloj')],
+  laboratorios: [laboratorio('lab03', 'Memoria virtual', ['tlb'])],
+  mesas: [mesa('lab03/tlb', 'La TLB'), mesa('ins-reloj', 'El algoritmo del reloj')],
   mitos: [mito(8, 'La memoria virtual es lo mismo que el espacio de intercambio')],
   incrustados: [
     ['rayosx:rx-mov', 'Una lectura de memoria'],

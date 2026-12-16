@@ -5,7 +5,7 @@
  * piezas, laboratorios, fórmulas, mitos, hitos y obras. Con esto se contesta mientras el lector escribe;
  * el texto completo de las páginas llega después, por otro camino.
  */
-import { esIdLaboratorio } from '#dominio/compartido/identificadores.ts';
+import { esIdInstrumento } from '#dominio/compartido/identificadores.ts';
 import type { IdTermino } from '#dominio/compartido/identificadores.ts';
 import { claseDe } from '#dominio/conexiones/conexiones.ts';
 import type { Elemento } from '#dominio/conexiones/conexiones.ts';
@@ -106,13 +106,13 @@ export function nombrarLibro(libro: Libro): readonly Nombrado[] {
     }
   }
 
-  for (const { id } of contenido.laboratorios.values()) {
-    if (esIdLaboratorio(id)) {
-      anotar(`laboratorio:${id}`, {
-        alias: [id, `Laboratorio ${Number.parseInt(id.slice('lab'.length), 10)}`],
-      });
-    } else anotar(`instrumento:${id}`, {});
+  for (const { id } of [...contenido.laboratorios.values()].sort(porId)) {
+    anotar(`laboratorio:${id}`, {
+      alias: [id, `Laboratorio ${Number.parseInt(id.slice('lab'.length), 10)}`],
+    });
   }
+  const instrumentos = [...contenido.mesas.values()].filter(({ id }) => esIdInstrumento(id));
+  for (const { id } of instrumentos.sort(porId)) anotar(`instrumento:${id}`, {});
   for (const { id } of contenido.ecuaciones.values()) anotar(`ecuacion:${id}`, {});
   for (const { id } of contenido.secuencias.values()) anotar(`secuencia:${id}`, {});
   for (const elemento of contenido.incrustados.keys())

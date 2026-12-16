@@ -16,6 +16,7 @@ import type {
   IdEcuacion,
   IdHiperarista,
   IdHito,
+  IdLaboratorio,
   IdLamina,
   IdMito,
   IdMotor,
@@ -33,7 +34,7 @@ import type { BorradorDeCapitulo, PlanDeCapitulo, PlanDeVolumen } from '#dominio
 import type { Ecuacion } from '#dominio/explicaciones/ecuacion.ts';
 import type { Secuencia } from '#dominio/explicaciones/secuencia.ts';
 import type { Carpeta, Hiperarista, Hito, Ruta } from '#dominio/hipergrafo/hipergrafo.ts';
-import type { FichaDeLaboratorio } from '#dominio/laboratorios/nucleo/motor.ts';
+import type { FichaDeMesa, Laboratorio } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Mito } from '#dominio/mitos/mito.ts';
 import type { Termino } from '#dominio/ontologia/termino.ts';
 import type { Libro } from '#aplicacion/libro/libro.ts';
@@ -211,7 +212,17 @@ export function secuencia(id: IdSecuencia, titulo: string): Secuencia {
   };
 }
 
-export function laboratorio(id: IdMotor, titulo: string): FichaDeLaboratorio {
+/** La portada de un laboratorio, con las carpetas de sus mesas en el orden en que se presentan. */
+export function laboratorio(
+  id: IdLaboratorio,
+  titulo: string,
+  mesas: Laboratorio['mesas'] = ['mesa'],
+): Laboratorio {
+  return { id, titulo, resumen: '', mesas };
+}
+
+/** La ficha de una mesa de laboratorio («lab03/tlb») o de un instrumento («ins-reloj»). */
+export function mesa(id: IdMotor, titulo: string): FichaDeMesa {
   return { id, titulo, resumen: '', representa: [''], omite: [''], fuentes: [CITA] };
 }
 
@@ -271,7 +282,9 @@ export interface PartesDelLibro {
   readonly disecciones: readonly Diseccion[];
   readonly ecuaciones: readonly Ecuacion[];
   readonly secuencias: readonly Secuencia[];
-  readonly laboratorios: readonly FichaDeLaboratorio[];
+  readonly laboratorios: readonly Laboratorio[];
+  /** Las mesas de los laboratorios y los instrumentos. */
+  readonly mesas: readonly FichaDeMesa[];
   readonly incrustados: readonly (readonly [Elemento, string])[];
   readonly conexiones: readonly Conexion[];
   readonly recursos: readonly Recurso[];
@@ -291,6 +304,7 @@ const NADA: PartesDelLibro = {
   ecuaciones: [],
   secuencias: [],
   laboratorios: [],
+  mesas: [],
   incrustados: [],
   conexiones: [],
   recursos: [],
@@ -325,6 +339,7 @@ export function armarLibro(partes: Partial<PartesDelLibro>): Libro {
       ecuaciones: new Map(todo.ecuaciones.map((una) => [una.id, una])),
       secuencias: new Map(todo.secuencias.map((una) => [una.id, una])),
       laboratorios: new Map(todo.laboratorios.map((uno) => [uno.id, uno])),
+      mesas: new Map(todo.mesas.map((una) => [una.id, una])),
       incrustados: new Map(todo.incrustados),
       conexiones: indexarConexiones(extremos, todo.conexiones),
     },

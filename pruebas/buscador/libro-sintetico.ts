@@ -13,7 +13,7 @@
  * 19 apartados en el capítulo modelo, 1.453 términos, 297 láminas, 330 instrumentos y 202 rayos X
  * citados en los planes, 1.753 obras publicables en el catálogo y 187 hitos en el grafo. Lo que aún no se
  * puede contar (cuántas piezas tendrá cada lámina, cuántas fórmulas y disecciones habrá) se estima por lo
- * alto.
+ * alto, también cuántas mesas tendrá cada laboratorio: lab02 tiene dos y aquí todos tienen tres.
  */
 import { crearAzar, tirarReal } from '../../src/domain/azar/azar.ts';
 import type { Azar } from '../../src/domain/azar/azar.ts';
@@ -21,6 +21,7 @@ import { CARPETAS, LABORATORIOS, MITOS, VOLUMENES } from '../../src/domain/compa
 import type { Conexion, Elemento } from '../../src/domain/conexiones/conexiones.ts';
 import type { Seccion } from '../../src/domain/conexiones/sentidos.ts';
 import type { PlanDeCapitulo } from '../../src/domain/curriculo/capitulo.ts';
+import { idsDeMesas } from '../../src/domain/laboratorios/nucleo/motor.ts';
 import type { Termino } from '../../src/domain/ontologia/termino.ts';
 import type { Libro } from '../../src/application/libro/libro.ts';
 import {
@@ -33,6 +34,7 @@ import {
   hito,
   laboratorio,
   lamina,
+  mesa,
   mito,
   obra,
   pieza,
@@ -50,6 +52,7 @@ export interface Tamano {
   readonly piezasPorLamina: number;
   readonly disecciones: number;
   readonly piezasPorDiseccion: number;
+  readonly mesasPorLaboratorio: number;
   readonly instrumentos: number;
   readonly ecuaciones: number;
   readonly secuencias: number;
@@ -69,6 +72,7 @@ export const LIBRO_TERMINADO: Tamano = {
   piezasPorLamina: 24,
   disecciones: 120,
   piezasPorDiseccion: 12,
+  mesasPorLaboratorio: 3,
   instrumentos: 330,
   ecuaciones: 160,
   secuencias: 120,
@@ -272,11 +276,18 @@ export function libroSintetico(tamano: Tamano = LIBRO_TERMINADO, semilla = 2026)
     const titulo = enEspanol(3, 6);
     return diseccion(conId('dis-', titulo), titulo, piezas(tamano.piezasPorDiseccion));
   });
-  const laboratorios = [
-    ...LABORATORIOS.map((id) => laboratorio(id, enEspanol(2, 5))),
+  const laboratorios = LABORATORIOS.map((id) => {
+    const suyas = new Set<string>();
+    const [primera = 'mesa', ...resto] = Array.from({ length: tamano.mesasPorLaboratorio }, () =>
+      sinRepetir(aMano(enEspanol(1, 1)), suyas),
+    );
+    return laboratorio(id, enEspanol(2, 5), [primera, ...resto]);
+  });
+  const mesas = [
+    ...laboratorios.flatMap((portada) => idsDeMesas(portada).map((id) => mesa(id, enEspanol(2, 5)))),
     ...Array.from({ length: tamano.instrumentos }, () => {
       const titulo = enEspanol(2, 5);
-      return laboratorio(conId('ins-', titulo), titulo);
+      return mesa(conId('ins-', titulo), titulo);
     }),
   ];
   const ecuaciones = Array.from({ length: tamano.ecuaciones }, () => {
@@ -317,6 +328,7 @@ export function libroSintetico(tamano: Tamano = LIBRO_TERMINADO, semilla = 2026)
     laminas,
     disecciones,
     laboratorios,
+    mesas,
     ecuaciones,
     secuencias,
     incrustados: rayosx,

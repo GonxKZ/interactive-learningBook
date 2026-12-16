@@ -4428,11 +4428,6 @@ const c37 = planificar({
       compromiso:
         'Cómo se construye cada orden de difusión: números de secuencia para el FIFO, relojes vectoriales para el causal y un líder o marcas de Lamport para el total.',
     },
-    {
-      id: 'intervalos-de-incertidumbre',
-      compromiso:
-        'Por qué TrueTime devuelve un intervalo en vez de una hora y cómo esperar a que pase la incertidumbre permite usar relojes físicos para ordenar transacciones.',
-    },
   ],
   prerrequisitos: ['ocurre-antes', 'llamadas-remotas'],
   dialogaCon: ['orden-de-la-memoria', 'transacciones', 'raft', 'crdt', 'transacciones-distribuidas'],

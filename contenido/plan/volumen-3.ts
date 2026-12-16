@@ -12,7 +12,7 @@
  *
  * Cambios respecto al esqueleto (27 capítulos, ahora 31; no se ha quitado nada):
  * - `criterios-de-diseno-de-lenguajes` (nuevo, tras `mapa-de-lenguajes`): Hoare, Wirth, Landin,
- *   Strachey, Kernighan, Gabriel y Steele, que el mapa no puede tratar sin pasar de 9.000 palabras.
+ *   Strachey, Kernighan, Gabriel y Steele, que el mapa no puede tratar sin pasar de 9000 palabras.
  * - `analisis-ascendente` (nuevo, se parte `analisis-sintactico`): LR, LALR, generadores y
  *   conflictos. `analisis-sintactico` conserva el descenso recursivo, LL, Pratt, PEG y la diferencia
  *   entre precedencia, asociatividad y orden de evaluación.
@@ -183,7 +183,7 @@ const lisp = planificar({
     {
       id: 'lista-libre-y-recuperacion',
       compromiso:
-        'Cómo funcionaban la lista libre y el ciclo de recuperación de 1960 (marcar lo accesible desde los registros base, devolver lo demás) y por qué cada ciclo debe liberar miles de celdas.',
+        'Cómo funcionaban la lista libre y el ciclo de recuperación de 1960 (marcar lo accesible desde los registros base y recuperar el resto) y por qué cada ciclo debe liberar miles de celdas.',
     },
     {
       id: 'contar-referencias-o-recorrer',
@@ -417,7 +417,7 @@ const deCplAC = planificar({
     {
       id: 'de-nb-a-c',
       compromiso:
-        'Qué pasó entre 1971 y 1973 (un tipo carácter en B, NB, las estructuras, un intento fallido en 1972) hasta que el núcleo de UNIX se reescribió en C en verano de 1973.',
+        'Qué pasó entre 1971 y 1973 (un tipo carácter en B, NB, las estructuras, un intento fallido en 1972) hasta que el núcleo del sistema operativo UNIX se reescribió en C en verano de 1973.',
     },
     {
       id: 'arrays-que-se-vuelven-punteros',
@@ -851,7 +851,7 @@ const criteriosDeDisenoDeLenguajes = planificar({
     {
       id: 'setecientos-lenguajes-de-landin',
       compromiso:
-        'Qué propuso Landin en 1966 frente a los 1.700 lenguajes especiales de su época: una familia, ISWIM, con una parte común y distintas capas de notación.',
+        'Qué propuso Landin en 1966 frente a los 1700 lenguajes especiales de su época: una familia, ISWIM, con una parte común y distintas capas de notación.',
     },
     {
       id: 'regla-del-fuera-de-juego',
@@ -891,7 +891,7 @@ const criteriosDeDisenoDeLenguajes = planificar({
     {
       id: 'tamano-de-un-lenguaje',
       compromiso:
-        'Qué criticaban Dijkstra de PL/I (el avión de 7.000 botones) y Backus de los lenguajes que crecían «enormous, but not stronger», y cómo se mide el tamaño de un lenguaje con su especificación.',
+        'Qué criticaban Dijkstra de PL/I (el avión de 7000 botones) y Backus de los lenguajes que crecían «enormous, but not stronger», y cómo se mide el tamaño de un lenguaje con su especificación.',
     },
     {
       id: 'cuello-de-botella-de-backus',
@@ -1886,7 +1886,7 @@ const maquinaVirtual = planificar({
   pregunta:
     'Si el intérprete de árbol ya funciona, ¿por qué casi todos los lenguajes de guion compilan antes a otra cosa, y dónde se va el tiempo cuando se ejecuta ese código?',
   promesa:
-    'Sabrás compilar L a un bytecode de pila con instrucciones tipadas, ejecutarlo en una máquina virtual con marcos, upvalues y presupuesto, comparar el despacho con switch y con goto calculado midiéndolos, y leer un bucle traducido a WebAssembly.',
+    'Sabrás compilar L a un bytecode de pila con instrucciones tipadas, ejecutarlo en una máquina virtual con marcos de llamada, upvalues y presupuesto, comparar el despacho con switch y con goto calculado midiéndolos, y leer un bucle traducido a WebAssembly.',
   bloques: ['C', 'L'],
   temas: [
     {
@@ -2137,7 +2137,7 @@ const compilarUnProgramaEnC = planificar({
     {
       id: 'el-texto-que-ve-el-compilador',
       compromiso:
-        'Cómo pasa `fisica.c` de 20 a 1.192 líneas tras el preprocesador, de dónde salen las cabeceras del sistema y en qué se convierte `GRAVEDAD * dt`.',
+        'Cómo pasa `fisica.c` de 20 a 1192 líneas tras el preprocesador, de dónde salen las cabeceras del sistema y en qué se convierte `GRAVEDAD * dt`.',
     },
     {
       id: 'tres-representaciones',
@@ -2584,7 +2584,7 @@ const comportamientoIndefinido = planificar({
     {
       id: 'l-sin-nada-indefinido',
       compromiso:
-        'Qué pasaría si la bajada de L usara `add nsw` (LLVM borra su comprobación de desbordamiento) y por qué L usa los intrínsecos, con lo que cuesta eso.',
+        'Qué pasaría si la bajada de L usara `add nsw` (LLVM borra su comprobación de desbordamiento) y por qué L usa las funciones intrínsecas, con lo que cuesta eso.',
     },
     {
       id: 'dialectos-de-c',
@@ -2720,7 +2720,7 @@ const generarCodigo = planificar({
     {
       id: 'asignadores-de-llvm',
       compromiso:
-        'Qué diferencia hay entre los asignadores fast, basic, greedy y pbqp de LLVM y cuántos derrames produce cada uno en el mismo programa.',
+        'Qué diferencia hay entre los asignadores de registros fast, basic, greedy y pbqp de LLVM y cuántos derrames produce cada uno en el mismo programa.',
     },
     {
       id: 'l-hasta-x86',
@@ -3116,7 +3116,7 @@ const abiYFfi = planificar({
     {
       id: 'excepciones-en-dos-fases',
       compromiso:
-        'Cómo se propaga una excepción de C++ según la ABI de Itanium: la fase de búsqueda con la rutina de personalidad y la fase de limpieza que deshace los marcos.',
+        'Cómo se propaga una excepción de C++ según la ABI de Itanium: la fase de búsqueda con la rutina de personalidad y la fase de limpieza que deshace los marcos de llamada.',
     },
     {
       id: 'mantener-una-abi-estable',
@@ -3146,7 +3146,7 @@ const abiYFfi = planificar({
     {
       id: 'quien-es-dueno-de-la-memoria',
       compromiso:
-        'Quién reserva y quién libera la memoria que cruza la frontera entre lenguajes, y por qué un recolector de basura y `free` no pueden compartir objetos sin reglas.',
+        'Quién pide y quién libera la memoria que cruza la frontera entre lenguajes, y por qué un recolector de basura y `free` no pueden compartir objetos sin reglas.',
     },
   ],
   prerrequisitos: ['enlazador'],

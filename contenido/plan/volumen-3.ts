@@ -67,7 +67,7 @@ const antesDeLosLenguajes = planificar({
     {
       id: 'programacion-automatica',
       compromiso:
-        'Qué se llamaba «programación automática» en 1954 (mnemónicos, o subrutinas de biblioteca con las direcciones de los operandos rellenadas) y por qué la palabra «compilador» nació con el sentido de reunir rutinas de una biblioteca.',
+        'Qué se llamaba «programación automática» en 1954 (mnemónicos, o subrutinas de biblioteca con las direcciones de los operandos rellenadas), qué era el compilador A‑2 de Remington Rand, cuyo manual de 1953 se escribió bajo la dirección de Grace Hopper, y por qué la palabra «compilador» nació con el sentido de reunir rutinas de una biblioteca.',
     },
     {
       id: 'sistemas-interpretativos',

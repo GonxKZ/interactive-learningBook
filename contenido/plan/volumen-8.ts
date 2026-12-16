@@ -272,7 +272,7 @@ const c03 = planificar({
     {
       id: 'reservar-copiar-liberar',
       compromiso:
-        'Cómo se reserva memoria del dispositivo, se copian datos de ida y vuelta y se libera, y por qué un puntero del dispositivo no se puede desreferenciar en el anfitrión.',
+        'Cómo se pide memoria del dispositivo, se copian datos de ida y vuelta y se libera, y por qué un puntero del dispositivo no se puede desreferenciar en el anfitrión.',
     },
     {
       id: 'lanzar-no-espera',
@@ -373,7 +373,7 @@ const c04 = planificar({
     {
       id: 'que-cuenta-como-nucleo',
       compromiso:
-        'Qué es un núcleo de CPU, un SM, un núcleo CUDA, un warp, un hilo CUDA y un hilo del sistema operativo, con las cifras de este portátil para cada uno.',
+        'Qué es un núcleo de CPU, un SM, un «núcleo CUDA», un warp, un hilo CUDA y un hilo del sistema operativo, con las cifras de este portátil para cada uno.',
     },
     {
       id: 'el-planificador-de-warps',
@@ -559,7 +559,7 @@ const c06 = planificar({
     {
       id: 'un-almacen-para-el-bloque',
       compromiso:
-        'Qué es la memoria compartida: una parte de la L1 de cada SM que el programa reserva y llena a mano, que ven todos los hilos de un bloque y que desaparece cuando el bloque termina.',
+        'Qué es la memoria compartida: una parte de la L1 de cada SM que el programa asigna y llena a mano, que ven todos los hilos de un bloque y que desaparece cuando el bloque termina.',
     },
     {
       id: 'cuanta-hay',
@@ -647,7 +647,7 @@ const c07 = planificar({
     {
       id: 'que-es-la-memoria-global',
       compromiso:
-        'Qué es la memoria global (la GDDR6 de la tarjeta), quién la ve, cuánto vive lo que se reserva y cómo la alinea el controlador.',
+        'Qué es la memoria global (la GDDR6 de la tarjeta), quién la ve, cuánto vive la memoria asignada y cómo la alinea el controlador.',
     },
     {
       id: 'sectores-de-32-bytes',
@@ -687,7 +687,7 @@ const c07 = planificar({
     {
       id: 'reservar-l2',
       compromiso:
-        'Cómo se reserva parte de la L2 para los datos que se reutilizan (ventana de política de acceso y persistencia) y qué límites tiene en esta GPU.',
+        'Cómo se aparta parte de la L2 para los datos que se reutilizan (ventana de política de acceso y persistencia) y qué límites tiene en esta GPU.',
     },
     {
       id: 'cargas-a-traves-de-la-l1',
@@ -697,7 +697,7 @@ const c07 = planificar({
     {
       id: 'medir-caudal-sin-enganarse',
       compromiso:
-        'Cómo se mide el caudal de la memoria global sin que te engañen el calentamiento, el coste del lanzamiento o datos que siguen en la caché sin que lo sepas, con un error real cometido al preparar este capítulo.',
+        'Cómo se mide el caudal de la memoria global sin que te engañen el calentamiento, el coste del lanzamiento o datos que siguen en la caché sin que lo sepas, con un error real cometido al medir en esta máquina.',
     },
   ],
   prerrequisitos: ['memoria-compartida-de-gpu', 'datos-y-cache', 'jerarquia-de-caches'],
@@ -738,7 +738,7 @@ const c08 = planificar({
     {
       id: 'dos-memorias-y-un-bus',
       compromiso:
-        'Por qué en una GPU discreta los datos viven en dos memorias unidas por PCIe, y qué da el enlace de este portátil (Gen4 x8, unos 13 GB/s medidos, Gen1 en reposo).',
+        'Por qué en una GPU discreta los datos viven en dos memorias unidas por PCIe, y qué da el enlace PCIe de este portátil (Gen4 x8, unos 13 GB/s medidos, Gen1 en reposo).',
     },
     {
       id: 'el-coste-fijo-de-una-copia',
@@ -870,7 +870,7 @@ const c09 = planificar({
     {
       id: 'hmm',
       compromiso:
-        'Qué es HMM: un kernel lee memoria de `malloc` sin que CUDA la haya reservado, con un primer recorrido que aquí cuesta 247 ms, y cómo se sabe si una máquina lo tiene.',
+        'Qué es HMM: un kernel lee memoria de `malloc` sin que CUDA la haya asignado, con un primer recorrido que aquí cuesta 247 ms, y cómo se sabe si una máquina lo tiene.',
     },
     {
       id: 'cuatro-clases-de-memoria-unificada',
@@ -931,7 +931,7 @@ const c10 = planificar({
   pregunta:
     'Si mi kernel tarda 2,6 ms y las copias 40, ¿puedo copiar el siguiente trozo mientras calculo este?',
   promesa:
-    'Sabrás repartir el trabajo en streams para que suban, calculen y bajen trozos a la vez, medir en el reloj de la GPU con eventos, quitar el coste de lanzar miles de kernels con un grafo y reservar memoria sin parar el dispositivo.',
+    'Sabrás repartir el trabajo en streams para que suban, calculen y bajen trozos a la vez, medir en el reloj de la GPU con eventos, quitar el coste de lanzar miles de kernels con un grafo y pedir memoria sin parar el dispositivo.',
   bloques: ['Q'],
   temas: [
     {
@@ -982,7 +982,7 @@ const c10 = planificar({
     {
       id: 'reservar-en-orden',
       compromiso:
-        'Por qué `cudaFree` sincroniza el dispositivo y cómo `cudaMallocAsync` y `cudaFreeAsync` reservan en el orden del stream con un pool (89,3 µs frente a 7,8 µs por pareja).',
+        'Por qué `cudaFree` sincroniza el dispositivo y cómo `cudaMallocAsync` y `cudaFreeAsync` piden memoria en el orden del stream con un pool (89,3 µs frente a 7,8 µs por pareja).',
     },
     {
       id: 'sincronizaciones-escondidas',
@@ -1369,7 +1369,7 @@ const c14 = planificar({
     {
       id: 'lo-que-no-existe-en-la-gpu',
       compromiso:
-        'Por qué no hay excepciones, `typeid`, `dynamic_cast`, corrutinas ni `thread_local` en el código de dispositivo, y qué dice el compilador cuando se intentan.',
+        'Por qué no hay excepciones, `typeid`, `dynamic_cast`, corutinas ni `thread_local` en el código de dispositivo, y qué dice el compilador cuando se intentan.',
     },
     {
       id: 'constexpr-en-los-dos-lados',
@@ -1394,12 +1394,12 @@ const c14 = planificar({
     {
       id: 'new-y-malloc-en-un-kernel',
       compromiso:
-        'Cómo reservan memoria `malloc` y `new` dentro de un kernel, de dónde sale el montón de 8 MiB, qué devuelven cuando se acaba y cómo se agranda con `cudaLimitMallocHeapSize`.',
+        'Cómo asignan memoria `malloc` y `new` dentro de un kernel, de dónde sale el montón de 8 MiB, qué devuelven cuando se acaba y cómo se agranda con `cudaLimitMallocHeapSize`.',
     },
     {
       id: 'recursion-y-pila',
       compromiso:
-        'Cuánta pila tiene cada hilo (1024 bytes por defecto aquí), cómo saber con `ptxas -v` cuánto ocupa cada marco y qué pasa cuando la recursión se pasa (acceso ilegal en la profundidad 10).',
+        'Cuánta pila tiene cada hilo (1024 bytes por defecto aquí), cómo saber con `ptxas -v` cuánto ocupa cada marco de llamada y qué pasa cuando la recursión se pasa (acceso ilegal en la profundidad 10).',
     },
     {
       id: 'la-biblioteca-estandar-en-la-gpu',
@@ -1419,7 +1419,7 @@ const c14 = planificar({
     {
       id: 'cuda-no-es-una-norma',
       compromiso:
-        'Por qué CUDA C++ no es una norma ISO sino un dialecto que define NVIDIA con su compilador y su guía, qué compiladores lo aceptan además de nvcc y qué consecuencias tiene para llevar el código a otra GPU.',
+        'Cómo define NVIDIA el dialecto CUDA C++ a través de su compilador y su guía al margen del comité ISO, qué otros compiladores lo aceptan además de nvcc y qué consecuencias tiene para llevar el código a otra GPU.',
     },
   ],
   prerrequisitos: ['de-cuda-a-sass'],
@@ -1945,7 +1945,7 @@ const c19 = planificar({
     {
       id: 'la-cache-de-claves-y-valores',
       compromiso:
-        'Qué guarda la caché de claves y valores al generar texto, cuánto crece por cada posición y por qué reservarla de una vez para cada petición desperdicia memoria.',
+        'Qué guarda la caché de claves y valores al generar texto, cuánto crece por cada posición y por qué asignarla entera de una vez para cada petición desperdicia memoria.',
     },
     {
       id: 'pagedattention',
@@ -2025,7 +2025,7 @@ const c20 = planificar({
     {
       id: 'mas-ocupacion-no-es-mas-velocidad',
       compromiso:
-        'Por qué la GEMM más rápida del volumen corre con un 33 % de ocupación y las que tienen el 67 % van más lentas, con el argumento de Volkov de 2010 y la frase de la guía de Nsight Compute que lo contradice.',
+        'Por qué la GEMM más rápida medida aquí corre con un 33 % de ocupación y las que tienen el 67 % van más lentas, con el argumento de Volkov de 2010 y la frase de la guía de Nsight Compute que lo contradice.',
     },
     {
       id: 'la-cuspide-de-volkov',
@@ -2040,7 +2040,7 @@ const c20 = planificar({
     {
       id: 'cada-kernel-en-su-sitio',
       compromiso:
-        'Dónde caen en ese gráfico la reducción, la suma de prefijos, el histograma, las seis GEMM y la atención del volumen, qué techo limita a cada uno y cuánto les falta.',
+        'Dónde caen en ese gráfico la reducción, la suma de prefijos, el histograma, las seis GEMM y la atención medidas aquí, qué techo limita a cada uno y cuánto les falta.',
     },
     {
       id: 'techos-por-niveles',
@@ -2218,7 +2218,7 @@ const c21 = planificar({
 
 const c22 = planificar({
   id: 'programar-por-teselas',
-  titulo: 'Programar por teselas: Triton, CuTe y ThunderKittens',
+  titulo: 'Escribir kernels por teselas sin bajar a cada hilo',
   pregunta:
     'Mi multiplicación de matrices en CUDA tiene trescientas líneas y la de Triton cuarenta: ¿qué hace por mí el compilador de Triton, y qué sigo teniendo que decidir yo?',
   promesa:
@@ -2238,7 +2238,7 @@ const c22 = planificar({
     {
       id: 'lo-que-decide-el-compilador-de-triton',
       compromiso:
-        'Qué hace el compilador de Triton que en CUDA hace el programador: teselado jerárquico, agrupación de accesos, reserva de memoria compartida, barreras y copias asíncronas por etapas.',
+        'Qué hace el compilador de Triton que en CUDA hace el programador: teselado jerárquico, agrupación de accesos, asignación de memoria compartida, barreras y copias asíncronas por etapas.',
     },
     {
       id: 'la-multiplicacion-en-triton',
@@ -2316,7 +2316,7 @@ const c23 = planificar({
   pregunta:
     'Mi modelo no cabe en los 8 GB de mi GPU y entrenarlo en una sola tardaría semanas: ¿cómo se reparte entre varias, qué se mandan entre ellas y cuánto cuesta mandarlo?',
   promesa:
-    'Sabrás repartir un entrenamiento por datos, por tensores o por etapas, decir qué operación colectiva pide cada reparto, calcular cuánto tarda un AllReduce según el enlace, explicar qué hacen P2P, NVLink, GPUDirect RDMA, NCCL y MIG, y repartir un trabajo real entre la CPU y la GPU de esta máquina midiendo dónde está el equilibrio.',
+    'Sabrás repartir un entrenamiento por datos, por tensores o por etapas, decir qué operación colectiva pide cada reparto, calcular cuánto tarda un AllReduce según el enlace entre GPU, explicar qué hacen P2P, NVLink, GPUDirect RDMA, NCCL y MIG, y repartir un trabajo real entre la CPU y la GPU de esta máquina midiendo dónde está el equilibrio.',
   bloques: ['Q', 'N', 'F'],
   temas: [
     {
@@ -2332,7 +2332,7 @@ const c23 = planificar({
     {
       id: 'nvlink-y-nvswitch',
       compromiso:
-        'Qué caudal da NVLink según la guía de Hopper (18 enlaces, 900 GB/s sumando los dos sentidos), qué añade un conmutador NVSwitch y cómo se compara con el PCIe medido aquí.',
+        'Qué caudal da NVLink según la guía de Hopper (18 enlaces NVLink, 900 GB/s sumando los dos sentidos), qué añade un conmutador NVSwitch y cómo se compara con el PCIe medido aquí.',
     },
     {
       id: 'gpudirect-rdma',
@@ -2462,7 +2462,7 @@ const c24 = planificar({
     {
       id: 'gpu-de-amd-por-dentro',
       compromiso:
-        'Cómo es una GPU CDNA 3 de AMD según su ISA: «wavefronts» de 64, unidades de cálculo, memoria local de grupo e instrucciones de matrices MFMA, y qué cambia al llevar allí los kernels del volumen.',
+        'Cómo es una GPU CDNA 3 de AMD según su ISA: «wavefronts» de 64, unidades de cálculo, memoria local de grupo e instrucciones de matrices MFMA, y qué cambia al llevar allí los kernels de CUDA.',
     },
     {
       id: 'opencl',
@@ -2551,7 +2551,7 @@ const c25 = planificar({
   pregunta:
     'Mi simulación de partículas ya va con 16 hilos y SIMD en la CPU: si la paso a la GPU, ¿cuánto gano de verdad contando las copias, y cómo compruebo que calcula exactamente lo mismo?',
   promesa:
-    'Sabrás llevar la versión con rejilla del proyecto de partículas a la GPU con piezas del volumen (ordenar por celdas, reunir, buscar inicios, un hilo por partícula), medir el tiempo de cada paso y el total con copias, y conseguir los mismos bits que la CPU, sabiendo qué opción del compilador los rompe.',
+    'Sabrás llevar la versión con rejilla del proyecto de partículas a la GPU (ordenar por celdas, reunir, buscar inicios, un hilo por partícula), medir el tiempo de cada paso y el total con copias, y conseguir los mismos bits que la CPU, sabiendo qué opción del compilador los rompe.',
   bloques: ['Q', 'P', 'O', 'T'],
   temas: [
     {
@@ -2881,7 +2881,7 @@ export const escenasDelVolumen8: readonly EscenaDeLaboratorio[] = [
     laboratorio: 'lab12',
     escena: 'roofline',
     queEnsena:
-      'El lector coloca los kernels del volumen en el gráfico de techos de esta GPU, medido con un kernel de intensidad variable, y ve qué techo limita a cada uno y cuánto le falta.',
+      'El lector coloca los kernels medidos en el gráfico de techos de esta GPU, medido con un kernel de intensidad variable, y ve qué techo limita a cada uno y cuánto le falta.',
   },
   {
     capitulo: 'ocupacion-y-techos',

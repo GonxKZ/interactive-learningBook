@@ -6,7 +6,7 @@
  */
 import { z } from 'zod';
 import type { IdEjemplo } from '#dominio/compartido/identificadores.ts';
-import { LENGUAJES_OBSERVABLES } from '#dominio/evidencia/evidencia.ts';
+import { DETECTORES, LENGUAJES_OBSERVABLES } from '#dominio/evidencia/evidencia.ts';
 import type { ManifiestoDeEjemplo, ResultadoDeEjemplo } from '#dominio/evidencia/evidencia.ts';
 
 const algo = z.string().min(1, 'no puede estar vacío');
@@ -52,7 +52,7 @@ const expectativa = z.discriminatedUnion('clase', [
   }),
   z.strictObject({
     clase: z.literal('detectado-por'),
-    herramienta: z.enum(['address', 'undefined', 'thread', 'memory', 'leak', 'valgrind', 'miri']),
+    herramienta: z.enum(DETECTORES),
     aviso: algo,
   }),
 ]);

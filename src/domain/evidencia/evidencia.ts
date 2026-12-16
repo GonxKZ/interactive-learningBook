@@ -15,7 +15,8 @@ import type { CategoriaEpistemica } from '../epistemologia/categoria.ts';
 export type SalidaEsperada = { readonly contiene: string } | { readonly patron: string };
 
 /** Programas que vigilan a otro mientras se ejecuta y avisan de lo que hace mal. */
-export type Detector = 'address' | 'undefined' | 'thread' | 'memory' | 'leak' | 'valgrind' | 'miri';
+export const DETECTORES = ['address', 'undefined', 'thread', 'memory', 'leak', 'valgrind', 'miri'] as const;
+export type Detector = (typeof DETECTORES)[number];
 
 /**
  * Qué debe ocurrir al ejecutar un paso. Un programa deliberadamente incorrecto declara cómo falla:
@@ -175,7 +176,8 @@ const INFORME_DE: Readonly<Record<Detector, RegExp>> = {
   thread: /WARNING: ThreadSanitizer: /u,
   memory: /WARNING: MemorySanitizer: /u,
   leak: /ERROR: LeakSanitizer: /u,
-  valgrind: /^==\d+== /mu,
+  /** Al guardarse, el número de proceso pasa a ser ‹pid›: cambia de una ejecución a otra. */
+  valgrind: /^==(?:\d+|‹pid›)== /mu,
   miri: /^error: Undefined Behavior: /mu,
 };
 

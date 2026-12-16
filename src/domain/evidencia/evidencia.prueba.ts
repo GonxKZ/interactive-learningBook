@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { cumple } from './evidencia.ts';
-import type { Expectativa, ResultadoDePaso } from './evidencia.ts';
+import { cumple, DETECTORES } from './evidencia.ts';
+import type { Detector, Expectativa, ResultadoDePaso } from './evidencia.ts';
 
 const paso = (cambios: Partial<ResultadoDePaso> = {}): ResultadoDePaso => ({
   id: 'p',
@@ -146,6 +146,48 @@ describe('¿ha ocurrido lo que el autor esperaba?', () => {
       for (const [otra] of informes.filter(([nombre]) => nombre !== herramienta)) {
         expect(cumple({ ...detectado, herramienta: otra }, paso({ errores: informe }))).toBe(false);
       }
+    });
+  });
+
+  describe('y lo reconoce tal como queda guardado, ya limpio', () => {
+    // Salidas reales de cada herramienta, pasadas por la misma limpieza que «pnpm ejemplos»: ya no
+    // llevan el número de proceso ni las direcciones. Miri no estaba instalado al capturarlas.
+    const guardados: Readonly<Record<Detector, readonly [informe: string, aviso: string]>> = {
+      address: [
+        '=================================================================\n' +
+          '==‹pid›==ERROR: AddressSanitizer: heap-use-after-free on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\n' +
+          'READ of size 4 at ‹A› thread T0\n' +
+          '    #0 ‹B-0x1› in main asan.c:5',
+        'heap-use-after-free',
+      ],
+      undefined: [
+        "ubsan.c:6:3: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'",
+        'signed integer overflow',
+      ],
+      thread: [
+        '==================\nWARNING: ThreadSanitizer: data race (pid=‹pid›)\n  Read of size 4 at ‹A› by thread T2:',
+        'data race',
+      ],
+      memory: [
+        '==‹pid›==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 ‹A› in main msan.c:6:7',
+        'use-of-uninitialized-value',
+      ],
+      leak: [
+        '\n=================================================================\n==‹pid›==ERROR: LeakSanitizer: detected memory leaks',
+        'detected memory leaks',
+      ],
+      valgrind: [
+        '==‹pid›== Invalid read of size 4\n' +
+          '==‹pid›==    at ‹A›: main (valgrind.c:4)\n' +
+          "==‹pid›==  Address ‹B› is 0 bytes after a block of size 16 alloc'd",
+        'Invalid read of size 4',
+      ],
+      miri: ['error: Undefined Behavior: using uninitialized data', 'uninitialized data'],
+    };
+
+    it.each(DETECTORES)('%s', (herramienta) => {
+      const [informe, aviso] = guardados[herramienta];
+      expect(cumple({ clase: 'detectado-por', herramienta, aviso }, paso({ errores: informe }))).toBe(true);
     });
   });
 });

@@ -13,8 +13,9 @@ import { createRequire } from 'node:module';
 import { leerMetricas } from './metricas.ts';
 import type { Ejes, Metricas } from './metricas.ts';
 import { abrirTipografia } from './sfnt.ts';
+import type { Letra } from '../escena.ts';
 
-export type Letra = 'interfaz' | 'texto' | 'codigo';
+export type { Letra } from '../escena.ts';
 
 export interface Estilo {
   readonly letra: Letra;

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { correr } from '#dominio/instrumentos/ins-texto-y-tiempo/maquina.ts';
 import {
   binaria,
+  contenido,
   declarar,
   devolver,
   direccion,
@@ -119,6 +120,29 @@ describe('el acuerdo entre el motor y los compiladores', () => {
     const guardada = main('cpp', declarar('x', 'int'), declarar('y', 'int', nombre('x')));
     expect(guardada).toMatchObject({ motivo: 'lectura-sin-valor', directa: false });
     expect(comparar(guardada, todas('')).acuerdan).toBe(true);
+  });
+
+  it('acepta que Clang señale un puntero sin valor por la basura que trae', () => {
+    // UBSan mira si el puntero es nulo o está mal alineado antes de que MemorySanitizer mire si tiene valor,
+    // así que con basura dentro salta antes una de esas comprobaciones.
+    const sigue = main('cpp', declarar('q', 'int*'), imprimir(contenido(nombre('q'))));
+    expect(sigue).toMatchObject({ motivo: 'lectura-sin-valor', linea: 5, sigue: true });
+    for (const informe of ['uninit', 'null', 'otro'] as const) {
+      expect(comparar(sigue, todas('', { 'clang-msan': { informe, linea: 5 } })).acuerdan).toBe(true);
+    }
+    expect(comparar(sigue, todas('', { 'clang-msan': { informe: 'null', linea: 4 } })).acuerdan).toBe(false);
+    const directa = main('cpp', declarar('x', 'int'), imprimir(nombre('x')));
+    expect(directa).toMatchObject({ sigue: false });
+    expect(comparar(directa, todas('', { 'clang-msan': { informe: 'null', linea: 5 } })).acuerdan).toBe(
+      false,
+    );
+    const apuntado = main(
+      'c',
+      declarar('x', 'int'),
+      declarar('p', 'int*', direccion('x')),
+      imprimir(contenido(nombre('p'))),
+    );
+    expect(apuntado).toMatchObject({ final: 'indeterminado', directa: true, sigue: false });
   });
 
   it('sabe dónde vivía el objeto del error', () => {

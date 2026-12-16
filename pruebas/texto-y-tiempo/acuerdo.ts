@@ -14,7 +14,8 @@
  *   cuando pliega una multiplicación que desborda) cuenta como detección.
  * - MemorySanitizer solo protesta cuando un valor sin inicializar se usa: se imprime, se pasa a una
  *   función o se devuelve. Se le exige cuando la lectura que para el motor se imprime o se devuelve
- *   tal cual.
+ *   tal cual. Si lo que no tiene valor es un puntero y se sigue, UBSan mira antes si es nulo o está mal
+ *   alineado, y con basura dentro puede saltar una de esas comprobaciones en la misma línea.
  * - Las construcciones optimizadas solo cuentan si el programa no tiene comportamiento indefinido:
  *   con él, el compilador puede cambiar también lo que pasa antes.
  */
@@ -36,6 +37,8 @@ export interface Resumen {
   readonly objetivo: 'automatico' | 'monton' | 'otro' | null;
   /** La sentencia que para al motor imprime o devuelve tal cual el valor que lee. */
   readonly directa: boolean;
+  /** Y ese valor es el de un puntero sin valor que la sentencia sigue con `*`. */
+  readonly sigue: boolean;
 }
 
 export function resumir(maquina: Maquina): Resumen {
@@ -52,13 +55,23 @@ export function resumir(maquina: Maquina): Resumen {
       fugas: sinFugas,
       objetivo: null,
       directa: false,
+      sigue: false,
     };
   }
   if (final.clase === 'terminado') {
     const bloques = final.fugas.map((id) => maquina.objetos[id - 1]);
     const bytes = bloques.reduce((suma, objeto) => suma + (objeto?.bytes ?? 0), 0);
     const fugas = { bytes, bloques: bloques.length };
-    return { final: 'terminado', motivo: null, salida, linea, fugas, objetivo: null, directa: false };
+    return {
+      final: 'terminado',
+      motivo: null,
+      salida,
+      linea,
+      fugas,
+      objetivo: null,
+      directa: false,
+      sigue: false,
+    };
   }
   const objeto = final.objeto === null ? undefined : maquina.objetos[final.objeto - 1];
   const objetivo =
@@ -84,6 +97,7 @@ export function resumir(maquina: Maquina): Resumen {
     fugas: sinFugas,
     objetivo,
     directa: valor?.clase === 'nombre' || valor?.clase === 'contenido',
+    sigue: valor?.clase === 'contenido' && objeto?.tipo.endsWith('*') === true,
   };
 }
 
@@ -116,7 +130,7 @@ interface Esperado {
 /** Qué informes valen para cada motivo, y a qué construcciones se les exige. */
 function esperado(resumen: Resumen): Esperado | null {
   const sinValor: Esperado = {
-    validos: ['uninit'],
+    validos: resumen.sigue ? ['uninit', 'null', 'otro'] : ['uninit'],
     avisos: [],
     obligatorio: resumen.directa ? ['clang-msan'] : [],
   };

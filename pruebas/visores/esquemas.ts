@@ -50,6 +50,22 @@ const expectativa = z.discriminatedUnion('clase', [
   }),
 ]);
 
+/**
+ * Cómo seguir un ejemplo con el depurador. Es el formato de `ConfiguracionDeEjecucion`, que fija la rama
+ * de evidencia; aquí se repite mientras no llega a esta.
+ */
+export const esquemaDeConfiguracionDeEjecucion = z.strictObject({
+  lenguaje: z.enum(['c', 'cpp', 'rust', 'python', 'java']),
+  preparar: noVacio.optional(),
+  programa: noVacio,
+  funciones: z.array(noVacio).optional(),
+  region: noVacio.optional(),
+  instantes: z.int().min(1).max(5000).optional(),
+  comentarios: z
+    .array(z.strictObject({ en: noVacio, archivo: noVacio.optional(), texto: noVacio }))
+    .optional(),
+});
+
 export const esquemaDeManifiesto = z.strictObject({
   id: idEjemplo,
   titulo: noVacio,
@@ -59,6 +75,7 @@ export const esquemaDeManifiesto = z.strictObject({
     z.strictObject({ id: noVacio, titulo: noVacio, orden: noVacio, espera: expectativa }),
   ),
   determinista: z.boolean(),
+  ejecucion: esquemaDeConfiguracionDeEjecucion.optional(),
 });
 
 export const esquemaDeResultado = z.strictObject({

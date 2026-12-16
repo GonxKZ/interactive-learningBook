@@ -162,7 +162,7 @@ const procesos = planificar({
     {
       id: 'lo-que-guarda-el-nucleo',
       compromiso:
-        'Recorrer lo que el núcleo guarda de cada proceso, con la `struct proc` de xv6 delante, y decir para qué sirve cada campo.',
+        'Recorrer lo que el núcleo guarda de cada proceso, con la `struct proc` de xv6 delante, leyendo de paso lo que trae ese código (`p->state` para llegar a un campo a través de un puntero, un `enum` con los estados, un `#define` que pone nombre a un número), y decir para qué sirve cada campo.',
     },
     {
       id: 'estados-de-un-proceso',
@@ -177,7 +177,7 @@ const procesos = planificar({
     {
       id: 'exec',
       compromiso:
-        'Explicar qué conserva un proceso al hacer `exec` (el PID, los descriptores abiertos, las credenciales) y qué pierde (todo su espacio de direcciones).',
+        'Explicar qué conserva un proceso al hacer `exec` (el PID, los descriptores abiertos, las credenciales) y qué pierde (todo su espacio de direcciones), leyendo en la llamada a `execvp` lo imprescindible de `char *argv[]`: una lista de direcciones de textos que termina en `NULL` (los arrays y las cadenas se cuentan enteros con los punteros).',
     },
     {
       id: 'wait-y-zombis',
@@ -202,7 +202,7 @@ const procesos = planificar({
     {
       id: 'senales',
       compromiso:
-        'Explicar qué es una señal, quién la envía, qué puede hacer el proceso que la recibe y por qué `SIGKILL` no se puede atrapar.',
+        'Explicar qué es una señal, quién la envía, qué puede hacer el proceso que la recibe y por qué `SIGKILL` no se puede atrapar, leyendo cómo se instala un manejador: se pasa el nombre de una función para que el núcleo la llame cuando llegue la señal (los punteros a función se cuentan enteros más adelante).',
     },
     {
       id: 'dueno-y-limites',
@@ -272,7 +272,7 @@ const hilos = planificar({
     {
       id: 'crear-y-esperar',
       compromiso:
-        'Crear, esperar y terminar hilos con `pthread_create` y `pthread_join`, y decir qué pide `clone` al núcleo por debajo con sus banderas.',
+        'Crear, esperar y terminar hilos con `pthread_create` y `pthread_join`, leyendo lo imprescindible de esas dos líneas (el nombre de la función que ejecutará el hilo, pasado como argumento; `void *` como la dirección de algo cuyo tipo no se dice; `NULL` como la dirección que no apunta a nada), y decir qué pide `clone` al núcleo por debajo con sus banderas.',
     },
     {
       id: 'carrera-en-un-contador',
@@ -383,7 +383,7 @@ const llamadasAlSistema = planificar({
     {
       id: 'registros-de-una-llamada',
       compromiso:
-        'Leer en qué registros van el número de la llamada, los argumentos y el resultado en x86-64, AArch64 y RISC-V, y qué registros puede estropear el núcleo.',
+        'Leer en qué registros van el número de la llamada, los argumentos y el resultado en x86-64, AArch64 y RISC-V, empezando por `write(1, "hola\\n", 5)`, donde el texto entre comillas llega como la dirección de su primer byte, y qué registros puede estropear el núcleo.',
     },
     {
       id: 'errores-de-una-llamada',
@@ -738,7 +738,7 @@ const traducirDirecciones = planificar({
     {
       id: 'sv39-a-mano',
       compromiso:
-        'Recorrer a mano una traducción Sv39 de RISC-V con las tablas de xv6 y comparar su formato de entrada con el de x86-64.',
+        'Recorrer a mano una traducción Sv39 de RISC-V con las tablas de xv6, leyendo en su función `walk` los `#define` que sacan los nueve bits de cada nivel, y comparar su formato de entrada con el de x86-64.',
     },
     {
       id: 'aarch64',
@@ -842,7 +842,7 @@ const tlb = planificar({
     {
       id: 'orden-de-recorrido',
       compromiso:
-        'Explicar por qué recorrer una matriz grande por filas o por columnas cambia los fallos de TLB, y medir la diferencia.',
+        'Explicar por qué recorrer una matriz grande por filas o por columnas cambia los fallos de TLB, con lo imprescindible de `a[i][j]` en C (las filas van una detrás de otra en la memoria), y medir la diferencia.',
     },
     {
       id: 'al-cambiar-de-proceso',
@@ -918,7 +918,7 @@ const fallosDePagina = planificar({
     {
       id: 'paginacion-por-demanda',
       compromiso:
-        'Explicar la paginación por demanda (el marco llega la primera vez que se toca la página) y medir cuántos fallos da recorrer una región recién pedida.',
+        'Explicar la paginación por demanda (el marco llega la primera vez que se toca la página) y medir cuántos fallos da recorrer una región recién pedida con `mmap`, leyendo lo imprescindible del programa: `mmap` devuelve la dirección de la región como `void *`, se guarda en un `char *` y `p[i * 4096]` es el byte que está `i * 4096` posiciones más allá.',
     },
     {
       id: 'pagina-de-ceros',
@@ -928,7 +928,7 @@ const fallosDePagina = planificar({
     {
       id: 'copia-en-escritura',
       compromiso:
-        'Explicar la copia en escritura: tras `fork`, padre e hijo comparten los marcos marcados como de solo lectura, y el primero que escribe provoca un fallo que copia la página.',
+        'Explicar la copia en escritura: tras `fork`, padre e hijo comparten los marcos de página marcados como de solo lectura; el primero que escribe provoca un fallo que copia la página, y si ya nadie más la usa, porque el hijo ha muerto, el fallo se resuelve con solo volver a permitir la escritura, sin copiar.',
     },
     {
       id: 'fork-barato',
@@ -958,7 +958,7 @@ const fallosDePagina = planificar({
     {
       id: 'sobrecompromiso',
       compromiso:
-        'Explicar el sobrecompromiso de Linux, los tres modos de `overcommit_memory` y por qué `malloc` casi nunca devuelve NULL aunque la memoria no alcance.',
+        'Explicar el sobrecompromiso de Linux, los tres modos de `overcommit_memory` y por qué una petición de memoria casi nunca falla aunque la memoria no alcance, ni con `mmap` ni con `malloc` (la función de C que pide memoria y da su dirección o `NULL`, que se cuenta entera más adelante).',
     },
     {
       id: 'otros-nucleos',
@@ -1012,7 +1012,7 @@ const archivosEnMemoria = planificar({
     {
       id: 'read-copia-dos-veces',
       compromiso:
-        'Seguir `read` desde el disco hasta el búfer del programa y explicar por qué los datos pasan antes por la caché de páginas.',
+        'Seguir `read` desde el disco hasta el búfer del programa, leyendo `char buf[4096]` como 4096 bytes seguidos y `sizeof buf` como su tamaño, y explicar por qué los datos pasan antes por la caché de páginas.',
     },
     {
       id: 'cache-de-paginas',
@@ -1027,7 +1027,7 @@ const archivosEnMemoria = planificar({
     {
       id: 'proyectar-un-archivo',
       compromiso:
-        'Explicar qué hace `mmap` con un archivo: las páginas virtuales del proceso apuntan a los marcos de la caché y los datos no se copian.',
+        'Explicar qué hace `mmap` con un archivo (las páginas virtuales del proceso apuntan a los marcos de la caché y los datos no se copian), leyendo sus banderas unidas por `|`, cada una un bit distinto, y la comprobación del resultado con `MAP_FAILED`.',
     },
     {
       id: 'compartida-o-privada',
@@ -1775,12 +1775,12 @@ const objetosYValores = planificar({
     {
       id: 'ver-los-bytes',
       compromiso:
-        'Leer los bytes de cualquier objeto a través de `unsigned char` y decir qué garantiza la norma de C cuando se hace.',
+        'Leer los bytes de cualquier objeto a través de `unsigned char` y compararlos con `memcmp`, que mira dos trozos de memoria byte a byte, y decir qué garantiza la norma de C cuando se hace.',
     },
     {
       id: 'tipo',
       compromiso:
-        'Definir el tipo en general, lo que dice qué significan unos bytes y qué se puede hacer con ellos, con la regla de la norma de C de que el significado de un valor guardado en un objeto lo decide el tipo de la expresión con que se lee, y dejar a `que-es-un-tipo` los tipos propios de C++.',
+        'Definir el tipo como lo que dice qué significan unos bytes y qué se puede hacer con ellos, y comprobar con los mismos cuatro bytes leídos como `int`, como `float` y como cuatro `unsigned char` que los bytes no guardan su tipo: lo pone la expresión que los lee, y la norma de C limita qué expresiones pueden hacerlo, como se verá con el tipo efectivo.',
     },
     {
       id: 'almacenamiento',
@@ -2549,7 +2549,7 @@ const asignadorPorDentro = planificar({
   id: 'asignador-por-dentro',
   titulo: 'Un asignador por dentro',
   pregunta:
-    'Libero cien megas con free y top sigue diciendo que el proceso ocupa cien megas. ¿Dónde se han quedado?',
+    'Libero cien megas con free y unas veces top baja al momento y otras no se mueve. ¿De qué depende?',
   promesa:
     'Sabrás seguir un malloc desde la llamada hasta el núcleo del sistema operativo, explicar con qué estructuras guarda un asignador sus huecos libres, medir la fragmentación y decir cuándo vuelve de verdad la memoria al sistema.',
   bloques: ['H', 'E'],
@@ -2612,22 +2612,22 @@ const asignadorPorDentro = planificar({
     {
       id: 'brk-o-mmap',
       compromiso:
-        'Explicar cuándo pide memoria glibc con `brk` y cuándo con `mmap` (a partir de 128 KiB, con un umbral que se ajusta solo) y qué consecuencias tiene eso al liberar.',
+        'Explicar cuándo pide memoria glibc con `brk` y cuándo con `mmap` (a partir de 128 KiB, con un umbral que se ajusta solo) y los dos umbrales que deciden qué pasa al liberar, `M_MMAP_THRESHOLD` y `M_TRIM_THRESHOLD`, los dos de 128 KiB por defecto.',
     },
     {
       id: 'viaje-de-un-malloc',
       compromiso:
-        'Seguir un `malloc` entero, desde la llamada hasta el marco que pone el núcleo en el primer acceso, y comprobar con `strace` que un millón de llamadas a `malloc` pueden entrar al núcleo una sola vez.',
+        'Seguir un `malloc` entero, desde la llamada hasta el marco que pone el núcleo del sistema operativo en el primer acceso, y comprobar con `strace` y `getrusage` que un millón de `malloc` y `free` le cuestan dos llamadas al sistema (una para preguntar dónde acaba el montón y otra para ampliarlo) y unas decenas de fallos de página.',
     },
     {
       id: 'free-y-el-sistema',
       compromiso:
-        'Refutar el mito 7: un `free` pequeño deja el bloque en la lista libre sin dárselo al sistema operativo, el de un bloque grande llama a `munmap` y los huecos del montón solo se entregan al sistema con `malloc_trim`.',
+        'Refutar el mito 7 con sus tres casos: un bloque servido con `mmap` vuelve al sistema operativo en el acto con `munmap`; uno pequeño se queda en las listas del asignador, y solo cuando el hueco libre de la cima del montón pasa de `M_TRIM_THRESHOLD` lo recorta el propio `free` con `brk`; y un solo bloque vivo en la cima, como el de un `fopen`, retiene todo lo de debajo, que únicamente sale con `malloc_trim`.',
     },
     {
-      id: 'soltar-tambien-cuesta',
+      id: 'soltar-paginas-tambien-cuesta',
       compromiso:
-        'Explicar por qué un asignador puede preferir quedarse la memoria en vez de entregarla al sistema operativo (lo que cuestan `munmap` y los derribos de TLB que provoca), con el caso que cuenta RadixVM.',
+        'Explicar por qué un asignador puede preferir quedarse la memoria libre (lo que cuestan `munmap` y los derribos de TLB que provoca, con el caso que cuenta RadixVM) y la vía intermedia de soltar solo las páginas con `madvise`, sin deshacer la proyección, que es lo que hace `malloc_trim`.',
     },
   ],
   prerrequisitos: ['pedir-y-devolver-memoria', 'fallos-de-pagina'],
@@ -2643,8 +2643,8 @@ const asignadorPorDentro = planificar({
   mitos: [7],
   laboratorios: ['lab04'],
   laminas: ['lam-un-malloc-de-principio-a-fin'],
-  instrumentos: ['ins-asignador-de-lista-libre'],
-  rayosx: ['rx-free-no-suelta-paginas'],
+  instrumentos: ['ins-asignador-de-lista-libre', 'ins-quien-fija-la-cima'],
+  rayosx: ['rx-que-fija-la-cima-del-monton'],
   terminos: ['asignador', 'fragmentacion'],
   fuentes: [
     '04-paper-1995-wilson-alloc-1995',

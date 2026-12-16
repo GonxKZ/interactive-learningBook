@@ -2789,7 +2789,7 @@ const c25 = planificar({
   pregunta:
     'Tengo un programa secuencial y ocho núcleos: ¿por dónde lo parto, qué datos tienen que verse los trozos entre sí y cómo sé si lo que me frena será el cálculo, el ancho de banda o la latencia de la memoria?',
   promesa:
-    'Sabrás recorrer los cuatro espacios de diseño de PLPP para paralelizar un programa, situar un cálculo entre los trece enanos de Berkeley y prever qué lo limita, y escribir un escaneo paralelo que no haga más sumas que el secuencial.',
+    'Sabrás recorrer los cuatro espacios de diseño de PLPP para paralelizar un programa, situar un cálculo entre los trece enanos de Berkeley y prever qué lo limita, y elegir entre mapa, reducción, escaneo, plantilla y tubería según las dependencias entre datos y el coste de sincronizar.',
   bloques: ['S'],
   temas: [
     {
@@ -2833,19 +2833,19 @@ const c25 = planificar({
         'La tabla del informe de Berkeley que clasifica cada enano por lo que lo limita (cálculo, ancho de banda o latencia de memoria), y su conclusión: el problema mayor era la latencia, por delante del ancho de banda.',
     },
     {
-      id: 'escaneo-eficiente',
+      id: 'mapa-reduccion-y-escaneo',
       compromiso:
-        'El escaneo como patrón: la suma acumulada secuencial hace n sumas, la paralela ingenua hace del orden de n log n, y la de Blelloch sube y baja por un árbol haciendo del orden de n.',
+        'Qué comparten mapa, reducción y escaneo como patrones de datos en paralelo (elementos independientes, operación asociativa y prefijos que rompen una dependencia en cadena), para qué sirven al compactar flujos o construir tablas de áreas sumadas y por qué el algoritmo de Blelloch y su versión en GPU se desarrollan en scan-e-histograma.',
     },
     {
-      id: 'escanear-en-la-gpu',
+      id: 'plantillas-y-tuberias',
       compromiso:
-        'Lo que añade el capítulo de GPU Gems 3 para escanear en una GPU: evitar conflictos de bancos con relleno, escanear arrays de cualquier tamaño por bloques y procesar ocho elementos por hilo.',
+        'Los patrones de plantilla (cada celda lee sus vecinas a través de zonas halo) y de tubería paralela, cuánta comunicación piden en sus fronteras y dónde aparece la espera entre etapas.',
     },
     {
-      id: 'para-que-sirve-escanear',
+      id: 'elegir-el-patron-de-paralelismo',
       compromiso:
-        'Tres usos del escaneo que cuenta GPU Gems 3: compactar un flujo quitando elementos, construir tablas de áreas sumadas para filtrar imágenes y ordenar por base.',
+        'Cómo recorrer los cuatro espacios de PLPP sobre un problema concreto, desde detectar la concurrencia hasta elegir estructura de apoyo y mecanismo, para evitar añadir más sincronización que trabajo útil.',
     },
     {
       id: 'de-sombreadores-a-calculo',
@@ -2870,14 +2870,14 @@ const c25 = planificar({
   ],
   hitos: ['ms-2006-plpp-berkeley-parallel-patterns'],
   laminas: ['lam-espacios-de-plpp'],
-  instrumentos: ['ins-escaneo-paso-a-paso', 'ins-enanos-y-limites'],
+  instrumentos: ['ins-patron-y-dependencias', 'ins-enanos-y-limites'],
   terminos: ['enano-de-berkeley', 'descomposicion-geometrica', 'maestro-y-trabajadores'],
   fuentes: [
     '16_pap_2005_massingill_mattson_sanders_parallel_pattern_language_plpp',
     '16_pap_2006_asanovic_keutzer_patterson_view_from_berkeley_parallel_patterns',
-    '15_lib_2007_nvidia_gpugems3_ch39_parallel_prefix_sum_scan_cuda',
     '15_lib_2007_nvidia_gpugems3_foreword_index',
   ],
+  lecturas: ['15_lib_2007_nvidia_gpugems3_ch39_parallel_prefix_sum_scan_cuda'],
   hilos: ['particulas'],
   hiperaristas: ['he-gpu-cuda-simt-and-ai-kernels'],
 });

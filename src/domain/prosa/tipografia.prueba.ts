@@ -318,7 +318,13 @@ describe('punto y coma', () => {
     ).toEqual([]);
     const dentro = hallazgosDe(puntoYComa, dato('Uno; dos; tres.'));
     expect(dentro.map(({ mensaje }) => mensaje)).toEqual([
-      'Otro punto y coma: el anterior está 1 palabras más arriba.',
+      'Otro punto y coma: el anterior está una palabra más arriba.',
+    ]);
+  });
+
+  it('dice la distancia como se diría', () => {
+    expect(hallazgosDe(puntoYComa, 'Uno;; dos.').map(({ mensaje }) => mensaje)).toEqual([
+      'Otro punto y coma pegado al anterior, sin ninguna palabra en medio.',
     ]);
   });
 });

@@ -367,8 +367,15 @@ export const saltoDeNivel: Regla = {
   },
 };
 
-/** Una página de libro: el norma pide un punto y coma por página como mucho. */
+/** Una página de libro: la norma pide un punto y coma por página como mucho. */
 const PALABRAS_POR_PAGINA = 300;
+
+/** Cuánto hay desde el punto y coma anterior, dicho como se diría: «una palabra», no «1 palabras». */
+function distanciaAlAnterior(palabras: number): string {
+  if (palabras === 0) return 'Otro punto y coma pegado al anterior, sin ninguna palabra en medio.';
+  const cuantas = palabras === 1 ? 'una palabra' : `${palabras} palabras`;
+  return `Otro punto y coma: el anterior está ${cuantas} más arriba.`;
+}
 
 export const puntoYComa: Regla = {
   id: 'punto-y-coma',
@@ -398,7 +405,7 @@ export const puntoYComa: Regla = {
             bloque,
             inicio,
             fin: inicio + 1,
-            mensaje: `Otro punto y coma: el anterior está ${posicion - anterior} palabras más arriba.`,
+            mensaje: distanciaAlAnterior(posicion - anterior),
           });
         }
         anterior = posicion;

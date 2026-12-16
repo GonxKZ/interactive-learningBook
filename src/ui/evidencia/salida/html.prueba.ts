@@ -109,3 +109,42 @@ describe('cómo se parte una línea larga', () => {
     );
   });
 });
+
+describe('las rayas de adorno', () => {
+  it('se cortan al ancho de la columna en lugar de partirse en dos líneas', () => {
+    const raya = '='.repeat(65);
+    expect(
+      lineaDeSalidaHtml({ texto: raya, clase: 'texto', ubicacion: null, propia: false }, sinDestino),
+    ).toBe(`<span class="sl" data-clase="texto" data-raya>${raya}\n</span>`);
+    expect(
+      lineaDeSalidaHtml({ texto: 'a == b', clase: 'texto', ubicacion: null, propia: false }, sinDestino),
+    ).not.toContain('data-raya');
+  });
+});
+
+describe('los tabuladores', () => {
+  it('en lo que se parte se convierten en espacios, porque la sangría francesa movería sus paradas', () => {
+    const marco: LineaDeDiagnostico = {
+      texto: '\tat Reparto.dividir(Reparto.java:3)',
+      clase: 'pila',
+      ubicacion: { archivo: 'Reparto.java', linea: 3, columna: null, desde: 20, hasta: 34 },
+      propia: true,
+    };
+    expect(lineaDeSalidaHtml(marco, () => 'v')).toBe(
+      '<span class="sl" data-clase="pila" data-propia style="--sangria:8">        at Reparto.dividir(' +
+        '<button type="button" class="sl-lugar" popovertarget="v">Reparto.java:3</button>)\n</span>',
+    );
+  });
+
+  it('en lo que va en columnas se quedan, y el navegador los alinea solo', () => {
+    expect(
+      lineaDeSalidaHtml(
+        { texto: '\tsub    $0x8,%rsp', clase: 'texto', ubicacion: null, propia: false },
+        sinDestino,
+      ),
+    ).toBe('<span class="sl" data-clase="texto" data-columnas>\tsub    $0x8,%rsp\n</span>');
+    expect(
+      lineaDeSalidaHtml({ texto: '\tendbr64', clase: 'texto', ubicacion: null, propia: false }, sinDestino),
+    ).toBe('<span class="sl" data-clase="texto" data-columnas>\tendbr64\n</span>');
+  });
+});

@@ -41,8 +41,29 @@ function sangria(texto: string): number {
   return columna;
 }
 
+/**
+ * Cambia los tabuladores por los espacios que ocuparían en un terminal. Hace falta en lo que se parte:
+ * la sangría francesa mueve las paradas de tabulación del navegador. Va por trozos, contando columnas.
+ */
+function sinTabuladores(trozos: readonly string[]): string[] {
+  let columna = 0;
+  return trozos.map((trozo) =>
+    trozo.replace(/\t|[^\t]+/gu, (pieza) => {
+      if (pieza !== '\t') {
+        columna += Array.from(pieza).length;
+        return pieza;
+      }
+      const espacios = TABULADOR - (columna % TABULADOR);
+      columna += espacios;
+      return ' '.repeat(espacios);
+    }),
+  );
+}
+
 /** Lo que el programa escribe alineado en columnas (un desensamblado, una tabla) no se parte. */
 const EN_COLUMNAS = /\S(?: {2,}|\t)\S/u;
+/** Una raya de adorno, como la que abre los informes de los sanitizadores. */
+const RAYA = /^\s*([=\-~*#_])\1{7,}\s*$/u;
 
 /** `destino` da el identificador de lo que se abre al pulsar un lugar, o `null` si no hay nada que abrir. */
 export function lineaDeSalidaHtml(
@@ -51,21 +72,31 @@ export function lineaDeSalidaHtml(
 ): string {
   const { texto, clase, ubicacion, propia } = linea;
   const literal = clase === 'extracto' || clase === 'marca';
-  const columnas = clase === 'texto' && EN_COLUMNAS.test(texto);
-  const seParte = !literal && !columnas;
+  const raya = RAYA.test(texto);
+  const columnas = clase === 'texto' && !raya && (texto.includes('\t') || EN_COLUMNAS.test(texto));
+  const seParte = !literal && !columnas && !raya;
   const atributos = [
     `class="sl" data-clase="${clase}"`,
     ...(ubicacion === null ? [] : [propia ? 'data-propia' : 'data-ajena']),
     ...(columnas ? ['data-columnas'] : []),
+    ...(raya ? ['data-raya'] : []),
     ...(seParte && sangria(texto) > 0 ? [`style="--sangria:${sangria(texto)}"`] : []),
   ].join(' ');
   const pintar = !seParte ? escapar : clase === 'titular' ? conGravedad : prosa;
-  const abre = propia && ubicacion?.linea != null ? destino(ubicacion.archivo, ubicacion.linea) : null;
-  const contenido =
+  const abre =
+    propia && typeof ubicacion?.linea === 'number' ? destino(ubicacion.archivo, ubicacion.linea) : null;
+  const partes =
     ubicacion === null || abre === null
-      ? pintar(texto)
-      : `${pintar(texto.slice(0, ubicacion.desde))}<button type="button" class="sl-lugar" popovertarget="${escapar(abre)}">${escapar(
+      ? [texto]
+      : [
+          texto.slice(0, ubicacion.desde),
           texto.slice(ubicacion.desde, ubicacion.hasta),
-        )}</button>${pintar(texto.slice(ubicacion.hasta))}`;
+          texto.slice(ubicacion.hasta),
+        ];
+  const [antes = '', lugar = '', despues = ''] = seParte ? sinTabuladores(partes) : partes;
+  const contenido =
+    abre === null || partes.length === 1
+      ? pintar(antes)
+      : `${pintar(antes)}<button type="button" class="sl-lugar" popovertarget="${escapar(abre)}">${escapar(lugar)}</button>${pintar(despues)}`;
   return `<span ${atributos}>${contenido}\n</span>`;
 }

@@ -3579,7 +3579,7 @@ export const volumen6: PlanDeVolumen = {
       hiperaristas: ['he-performance-microarch-simd-and-roofline'],
       laminas: ['lam-indice-estructural'],
       instrumentos: ['ins-truco-de-bits'],
-      rayosx: ['rx-cuenta-de-harley-seal'],
+      rayosx: ['rx-cuenta-de-bits-vectorizada'],
       terminos: [
         'intrinseco',
         'despacho-por-procesador',

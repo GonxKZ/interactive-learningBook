@@ -1,0 +1,42 @@
+.portada {
+  margin: 0;
+  font-family: var(--letra-interfaz);
+  color: var(--tinta);
+  background: var(--papel);
+}
+
+.portada main {
+  max-inline-size: 120rem;
+  padding: var(--e5) var(--e3) var(--e7);
+  margin-inline: auto;
+}
+
+.portada__cabecera {
+  max-inline-size: 40rem;
+  margin-block-end: var(--e5);
+}
+
+.portada__titulo {
+  margin: 0 0 var(--e2);
+  font-size: var(--titulo-1);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.portada__entrada {
+  margin: 0;
+  font-family: var(--letra-prosa);
+  font-size: var(--cuerpo-entradilla);
+  line-height: 1.4;
+  color: var(--tinta-secundaria);
+}
+
+.portada__empezar {
+  margin: var(--e4) 0 0;
+  font-size: var(--cuerpo-interfaz);
+}
+
+.portada__empezar a {
+  color: var(--tinta);
+  text-underline-offset: 0.2em;
+}

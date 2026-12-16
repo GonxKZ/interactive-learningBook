@@ -1,0 +1,141 @@
+---
+/**
+ * El corte de la portada: los ocho estratos de abajo arriba, cada hito en su año y en su fila, los
+ * hilos entre los que resolvieron el problema de otro y los rótulos que caben. Todo llega colocado
+ * desde el modelo; aquí solo se escribe, y las consultas de contenedor eligen la disposición y los
+ * rótulos que se ven sin una línea de JavaScript.
+ */
+import type { IdHito } from '#dominio/compartido/identificadores.ts';
+import type { Cadena } from '#aplicacion/historia/cadenas.ts';
+import type { ModeloDelCorte } from '#aplicacion/historia/portada.ts';
+import { cifra, claseDeUmbral, FILA, MEDIDAS, reglasDelCorte } from './medidas.ts';
+import './corte.css';
+
+interface Props {
+  readonly modelo: ModeloDelCorte;
+  /** La página de cada hito. */
+  readonly enlaces: ReadonlyMap<IdHito, string>;
+  readonly cadenas: ReadonlyMap<IdHito, Cadena>;
+}
+
+const { modelo, enlaces, cadenas } = Astro.props;
+const posicion = new Map(modelo.hitos.map(({ id }, indice) => [id, indice]));
+const posiciones = (ids: readonly IdHito[] = []): string =>
+  ids
+    .flatMap((id) => {
+      const indice = posicion.get(id);
+      return indice === undefined ? [] : [String(indice)];
+    })
+    .join(' ');
+const deArribaAbajo = [...modelo.estratos].reverse();
+
+const estilo = (valores: Readonly<Record<string, string | number>>): string =>
+  Object.entries(valores)
+    .map(([nombre, valor]) => `${nombre}:${typeof valor === 'number' ? cifra(valor) : valor}`)
+    .join(';');
+const porDisposicion = (prefijo: string, valores: readonly number[], unidad = ''): Record<string, string> =>
+  Object.fromEntries(valores.map((valor, indice) => [`--${prefijo}${indice}`, `${cifra(valor)}${unidad}`]));
+const umbrales = (desde: readonly (number | null)[]): string =>
+  desde.flatMap((valor, indice) => (valor === null ? [] : [claseDeUmbral(indice, valor)])).join(' ');
+
+const delMarco = estilo({
+  '--margen': `${MEDIDAS.margen}rem`,
+  '--radio-marca': `${MEDIDAS.radio}rem`,
+  '--relleno-rotulo': `${MEDIDAS.relleno}em`,
+  '--paso-fila': `${FILA.paso}rem`,
+  '--relleno-fila': `${FILA.relleno}rem`,
+  '--centro-fila': `${FILA.centro}rem`,
+  '--alto-rotulo': `${FILA.rotulo}rem`,
+  '--plano-minimo': `${cifra(modelo.planoMinimo)}rem`,
+});
+---
+
+<style is:inline set:html={reglasDelCorte(modelo)} />
+<estratos-corte>
+  <figure class="corte" style={delMarco} aria-describedby="corte-pie">
+    <div class="corte__marco">
+      <div class="corte__rejilla">
+        <ol class="corte__nombres" aria-hidden="true">
+          {deArribaAbajo.map((estrato) => (
+            <li
+              class="nombre"
+              data-volumen={estrato.volumen}
+              style={estilo(porDisposicion('n', estrato.filas))}
+            >
+              <span class="nombre__romano">{estrato.romano}</span>{' '}
+              <span class="nombre__palabra">{estrato.nombre}</span>
+            </li>
+          ))}
+        </ol>
+        <div class="corte__plano">
+          {deArribaAbajo.map((estrato) => (
+            <div
+              class="estrato"
+              role="group"
+              aria-label={`${estrato.romano}. ${estrato.nombre}`}
+              data-volumen={estrato.volumen}
+              style={estilo(porDisposicion('n', estrato.filas))}
+            >
+              <div class="estrato__trama" data-trama aria-hidden="true" />
+              {modelo.vetas
+                .filter((veta) => veta.estrato === estrato.volumen)
+                .map((veta) => (
+                  <span
+                    class="veta"
+                    aria-hidden="true"
+                    data-disposicion={veta.disposicion}
+                    style={estilo({
+                      '--a': veta.inicio,
+                      '--b': veta.fin,
+                      [`--f${veta.disposicion}`]: veta.fila,
+                    })}
+                  />
+                ))}
+              {modelo.hitos
+                .filter((hito) => hito.estrato === estrato.volumen)
+                .map((hito) => (
+                  <a
+                    class="hito"
+                    href={enlaces.get(hito.id)}
+                    data-indice={posicion.get(hito.id)}
+                    data-anio={hito.anio}
+                    data-antes={posiciones(cadenas.get(hito.id)?.antes)}
+                    data-despues={posiciones(cadenas.get(hito.id)?.despues)}
+                    aria-label={`${hito.rotulo.texto}, ${hito.anio}`}
+                    style={estilo({
+                      '--x': hito.x,
+                      '--w': `${cifra(hito.rotulo.ancho)}rem`,
+                      ...porDisposicion('f', hito.filas),
+                      ...porDisposicion('d', hito.rotulo.desplazamientos, 'rem'),
+                    })}
+                  >
+                    <span class="marca" />
+                    <span class={`rotulo ${umbrales(hito.rotulo.desde)}`} aria-hidden="true">
+                      {hito.rotulo.texto}
+                    </span>
+                  </a>
+                ))}
+            </div>
+          ))}
+          <svg class="corte__arcos" aria-hidden="true" />
+          <div class="corte__ficha" id="corte-ficha" hidden />
+          <div class="corte__eje" aria-hidden="true">
+            {modelo.eje.map((anio) => (
+              <span class="decada" style={estilo({ '--x': anio.x })}>
+                <span class={`anio ${umbrales(anio.desde)}`}>{anio.anio}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption id="corte-pie" class="corte__pie">
+      Cada punto es una idea, en el año en que apareció y en la capa de la máquina de la que trata. Una línea
+      une dos ideas seguidas de una fila cuando la segunda resolvió el problema que dejó la primera.
+    </figcaption>
+  </figure>
+</estratos-corte>
+
+<script>
+  import './corte-vivo.ts';
+</script>

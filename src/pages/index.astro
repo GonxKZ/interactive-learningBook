@@ -1,5 +1,30 @@
 ---
+/**
+ * La portada: qué cuenta el libro, el corte de toda la historia y por dónde empezar a leer.
+ */
 import '#ui/estilo/tokens.css';
+import '#ui/historia/portada.css';
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import { cadenasDelCorte } from '#aplicacion/historia/cadenas.ts';
+import { modeloDelCorte } from '#aplicacion/historia/portada.ts';
+import { VOLUMENES_DEL_LIBRO } from '#aplicacion/historia/volumenes.ts';
+import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
+import { abrirContenido } from '#infra/contenido/contenido.ts';
+import Corte from '#ui/historia/Corte.astro';
+import { MEDIDAS, medir } from '#ui/historia/medidas.ts';
+import { ROTULOS } from '#ui/historia/rotulos.ts';
+
+const biblioteca = await abrirBiblioteca();
+const contenido = await abrirContenido(biblioteca);
+const modelo = modeloDelCorte(
+  { hipergrafo: biblioteca.hipergrafo, volumenes: VOLUMENES_DEL_LIBRO, plan: contenido.plan },
+  ROTULOS,
+  medir,
+  MEDIDAS,
+);
+const enlaces = new Map(modelo.hitos.map(({ id }) => [id, direccionDe(`hito:${id}`)]));
+const primero = contenido.plan[0]?.capitulos[0];
+const { desde, hasta } = modelo.anios;
 ---
 
 <!doctype html>
@@ -8,10 +33,26 @@ import '#ui/estilo/tokens.css';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <title>Estratos: un libro vivo de sistemas, del silicio a la GPU</title>
+    <meta
+      name="description"
+      content={`Un libro sobre cómo funciona un ordenador, del silicio a la GPU, y la historia de ${modelo.hitos.length} ideas de ${desde} a ${hasta}.`}
+    />
   </head>
-  <body>
+  <body class="portada">
     <main>
-      <h1>Estratos</h1>
+      <header class="portada__cabecera">
+        <h1 class="portada__titulo">Estratos</h1>
+        <p class="portada__entrada">
+          La informática de {desde} a {hasta} en {modelo.hitos.length} ideas. Cada punto resolvió un problema
+          y dejó otro. Abajo está el silicio y arriba la GPU.
+        </p>
+        {primero !== undefined && (
+          <p class="portada__empezar">
+            <a href={direccionDe(`capitulo:${primero.id}`)}>Empieza por el principio: {primero.titulo}</a>
+          </p>
+        )}
+      </header>
+      <Corte modelo={modelo} enlaces={enlaces} cadenas={cadenasDelCorte(biblioteca.hipergrafo)} />
     </main>
   </body>
 </html>

@@ -1,0 +1,308 @@
+/*
+ * El corte de la portada. Las medidas llegan como propiedades desde medidas.ts y las reglas de cada
+ * disposición y de cada rótulo, generadas desde el modelo, cambian --f (la fila), --d (dónde empieza
+ * el rótulo), --n (las filas del estrato) y --nombres (el ancho de la columna de los estratos).
+ */
+.corte {
+  margin: 0;
+}
+
+.corte__marco {
+  container: corte / inline-size;
+  overflow-x: auto;
+}
+
+.corte__rejilla {
+  display: grid;
+  grid-template-columns: var(--nombres) minmax(var(--plano-minimo), 1fr);
+}
+
+.corte__nombres {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nombre,
+.estrato {
+  box-sizing: border-box;
+  block-size: calc(var(--n) * var(--paso-fila) + 2 * var(--relleno-fila));
+  border-block-start: var(--trazo) solid var(--linea);
+}
+
+.nombre {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  overflow: hidden;
+  font-family: var(--letra-interfaz);
+  font-size: var(--cuerpo-interfaz);
+  white-space: nowrap;
+  color: var(--tinta-secundaria);
+}
+
+.nombre__romano {
+  min-inline-size: 1.9em;
+  font-weight: 600;
+  color: var(--acento);
+}
+
+.corte__plano {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+.estrato {
+  position: relative;
+}
+
+.estrato__trama {
+  position: absolute;
+  inset: 0;
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+.hito {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Centro de la marca: el margen y su parte del plano. --x va de 0, el primer año, a 1, el último. */
+.marca,
+.rotulo,
+.veta,
+.decada {
+  position: absolute;
+  --en-x: calc(var(--margen) + var(--x) * (100% - 2 * var(--margen)));
+  --en-fila: calc(var(--relleno-fila) + (var(--n) - 1 - var(--f)) * var(--paso-fila));
+}
+
+.marca {
+  inline-size: calc(2 * var(--radio-marca));
+  block-size: calc(2 * var(--radio-marca));
+  border-radius: 50%;
+  background: var(--acento);
+  box-shadow: 0 0 0 1.5px var(--papel);
+  inset-inline-start: calc(var(--en-x) - var(--radio-marca));
+  inset-block-start: calc(var(--en-fila) + var(--centro-fila) - var(--radio-marca));
+}
+
+/* Para el dedo y el ratón, la marca es más grande de lo que se ve. */
+.marca::before {
+  position: absolute;
+  inset: -0.4rem;
+  content: '';
+}
+
+.hito:focus-visible {
+  outline: none;
+}
+
+.hito:focus-visible .marca {
+  outline: var(--trazo-firme) solid var(--tinta);
+  outline-offset: 2px;
+}
+
+.rotulo {
+  box-sizing: border-box;
+  visibility: hidden;
+  inline-size: var(--w);
+  padding-inline: var(--relleno-rotulo);
+  overflow: hidden;
+  font-family: var(--letra-interfaz);
+  font-size: var(--cuerpo-nota);
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tinta);
+  background: color-mix(in oklch, var(--papel) 82%, transparent);
+  border-radius: 2px;
+  inset-inline-start: calc(var(--en-x) + var(--d));
+  inset-block-start: calc(var(--en-fila) + var(--alto-rotulo));
+}
+
+.veta {
+  display: none;
+  block-size: 2px;
+  background: var(--acento);
+  border-radius: 1px;
+  opacity: 0.55;
+  inset-inline-start: calc(var(--margen) + var(--a) * (100% - 2 * var(--margen)));
+  inline-size: calc((var(--b) - var(--a)) * (100% - 2 * var(--margen)));
+  inset-block-start: calc(var(--en-fila) + var(--centro-fila) - 1px);
+}
+
+.corte__eje {
+  position: relative;
+  block-size: 1.75rem;
+  border-block-start: var(--trazo) solid var(--linea-firme);
+}
+
+.decada {
+  inset-block-start: 0;
+  inset-inline-start: var(--en-x);
+  block-size: 0.35rem;
+  border-inline-start: var(--trazo) solid var(--linea-firme);
+}
+
+.anio {
+  position: absolute;
+  inset-block-start: 0.45rem;
+  inset-inline-start: 0;
+  visibility: hidden;
+  font-family: var(--letra-interfaz);
+  font-size: var(--cuerpo-nota);
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--tinta-secundaria);
+  transform: translateX(-50%);
+}
+
+.corte__pie {
+  max-inline-size: 40rem;
+  margin-block-start: var(--e3);
+  font-family: var(--letra-interfaz);
+  font-size: var(--cuerpo-nota);
+  line-height: var(--interlinea-interfaz);
+  color: var(--tinta-secundaria);
+}
+
+/* Lo que añade el corte vivo (corte-vivo.ts). */
+estratos-corte {
+  display: block;
+}
+
+.marca,
+.rotulo {
+  z-index: 2;
+}
+
+.corte__arcos {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--tinta-secundaria);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+estratos-corte[data-activo] .hito .marca {
+  opacity: 0.3;
+}
+
+estratos-corte[data-activo] .hito:is(.es-activo, .es-antes, .es-despues) .marca {
+  opacity: 1;
+}
+
+.hito.es-activo .marca {
+  box-shadow:
+    0 0 0 1.5px var(--papel),
+    0 0 0 3.5px var(--tinta);
+}
+
+.hito:is(.es-antes, .es-despues) .marca {
+  box-shadow:
+    0 0 0 1.5px var(--papel),
+    0 0 0 3px var(--acento);
+}
+
+.corte__ficha {
+  position: absolute;
+  z-index: 3;
+  box-sizing: border-box;
+  inline-size: min(17rem, 100% - 1rem);
+  padding: var(--e2) var(--e3);
+  font-size: var(--cuerpo-nota);
+  line-height: var(--interlinea-interfaz);
+  color: var(--tinta);
+  background: var(--papel);
+  border: var(--trazo) solid var(--linea-firme);
+  border-radius: var(--radio-panel);
+  box-shadow: var(--sombra-panel);
+}
+
+.corte__ficha[hidden] {
+  display: none;
+}
+
+.ficha__titulo {
+  margin: 0;
+  font-size: var(--cuerpo-interfaz);
+  font-weight: 600;
+}
+
+.ficha__anio {
+  font-weight: 400;
+  color: var(--tinta-secundaria);
+}
+
+.ficha__estrato {
+  margin: 0;
+  color: var(--tinta-secundaria);
+}
+
+.ficha__cadena {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e1);
+  align-items: baseline;
+  margin: var(--e2) 0 0;
+}
+
+.ficha__rotulo {
+  margin-inline-end: var(--e1);
+  color: var(--tinta-secundaria);
+}
+
+.ficha__paso {
+  min-block-size: 1.5rem;
+  padding: 0 var(--e2);
+  font: inherit;
+  color: var(--tinta);
+  cursor: pointer;
+  background: none;
+  border: var(--trazo) solid var(--linea-firme);
+  border-radius: var(--radio);
+}
+
+.ficha__paso:hover,
+.ficha__paso:focus-visible {
+  background: color-mix(in oklch, var(--tinta) 8%, transparent);
+}
+
+@media (forced-colors: active) {
+  .marca,
+  .veta {
+    forced-color-adjust: none;
+    background: LinkText;
+  }
+
+  .hito.es-activo .marca {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+@media print {
+  .corte__marco {
+    overflow: visible;
+  }
+
+  .corte__ficha,
+  .corte__arcos {
+    display: none;
+  }
+
+  .marca,
+  .veta {
+    print-color-adjust: exact;
+  }
+}

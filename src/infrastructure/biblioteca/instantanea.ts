@@ -4,9 +4,10 @@
  * Es una proyección fiel de los maestros, con dos diferencias: cada colección va en su archivo, una
  * entrada por línea y ordenada por identificador, para que un cambio se lea en un diff; y los dos
  * documentos de origen pierden sus autores y su dirección, que identifican a una persona. Fuera de las
- * seis colecciones no entra nada: ni `root_directory`, que es una ruta personal, ni los resúmenes, índices
- * y cifras, que se recalculan desde las colecciones, ni `prompt_blocks_coverage`, los títulos de los
- * bloques del encargo (A a T) y sus carpetas, que el libro no usa y que solo estaban ahí.
+ * seis colecciones no entra nada: ni `root_directory`, que es una ruta personal, ni las cabeceras (título,
+ * fecha, versión), ni los resúmenes, índices y cifras, que se recalculan desde las colecciones salvo una
+ * (cuántos PDF hay dentro de los zip), ni `prompt_blocks_coverage`, los títulos de los bloques del
+ * encargo (A a T) y sus carpetas, que el libro no usa y que solo estaban ahí.
  *
  * `sello.json` guarda la huella de los maestros de los que sale y la de cada archivo. Así, sin la
  * biblioteca, se sabe si alguien ha tocado un archivo sin rehacer el sello; y con ella, si la instantánea

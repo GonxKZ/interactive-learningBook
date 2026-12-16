@@ -25,9 +25,10 @@ export interface FichaEpistemica {
 
 export const FICHAS_EPISTEMICAS: Readonly<Record<CategoriaEpistemica, FichaEpistemica>> = {
   norma: {
-    etiqueta: 'Norma',
-    nombreCompleto: 'Norma ISO o especificación',
-    significa: 'Lo exige el documento citado. Toda implementación conforme debe cumplirlo.',
+    etiqueta: 'Norma ISO / Especificación',
+    nombreCompleto: 'Norma ISO o especificación oficial',
+    significa:
+      'Lo exige el documento citado, en la versión citada. Quien diga cumplirla tiene que hacerlo así.',
     noSignifica: 'Que todos los compiladores lo hayan implementado ya, ni que sea gratis.',
   },
   implementacion: {
@@ -46,11 +47,11 @@ export const FICHAS_EPISTEMICAS: Readonly<Record<CategoriaEpistemica, FichaEpist
     etiqueta: 'Observación medida',
     nombreCompleto: 'Observación medida',
     significa: 'Ocurrió al ejecutarlo en la máquina, con las versiones y las opciones que se detallan.',
-    noSignifica: 'Que vaya a repetirse en otra máquina. Es un dato, no una garantía.',
+    noSignifica: 'Que vaya a repetirse en otra máquina, ni en esta misma con otra versión del compilador.',
   },
   ilustracion: {
-    etiqueta: 'Ilustración',
-    nombreCompleto: 'Ilustración simplificada',
+    etiqueta: 'Ilustración simplificada',
+    nombreCompleto: 'Modelo simplificado para entender',
     significa: 'Es un modelo reducido para entender una idea. Se indica qué deja fuera.',
     noSignifica: 'Que el sistema real funcione exactamente así.',
   },

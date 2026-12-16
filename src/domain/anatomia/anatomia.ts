@@ -5,12 +5,19 @@
  * quitar para ver qué se rompe. El dibujo es libre —un corte de un procesador, una declaración de
  * C++, un volcado de memoria—; la anatomía que lo explica es siempre la misma.
  */
-import type { Cita, IdCapitulo, IdHito, IdLamina, IdTermino } from '../compartido/identificadores.ts';
+import type {
+  Cita,
+  IdCapitulo,
+  IdHito,
+  IdLamina,
+  IdPieza,
+  IdTermino,
+} from '../compartido/identificadores.ts';
 import type { CategoriaEpistemica } from '../epistemologia/categoria.ts';
-import type { IdPieza, Relacion } from './relacion.ts';
+import type { Matiz, Relacion } from './relacion.ts';
 
 /** Un número con significado: qué mide, cuánto vale y qué clase de verdad es. */
-export interface Dato {
+export interface Cifra {
   readonly nombre: string;
   readonly valor: string;
   readonly categoria: CategoriaEpistemica;
@@ -19,26 +26,44 @@ export interface Dato {
   readonly cita?: Cita;
 }
 
-export interface Pieza {
+/** Lo que puede saberse de cualquier pieza, esté dibujada en una lámina o viva en una simulación. */
+export interface FichaDePieza {
   readonly id: IdPieza;
+  /** La pieza que la contiene ahora mismo; `null` si es de primer nivel. */
+  readonly padre: IdPieza | null;
   readonly nombre: string;
   readonly ingles?: string;
-  /** Qué es, en una frase que entienda quien nunca ha oído el nombre. */
-  readonly queEs: string;
-  /** Qué problema obligó a inventarla. */
-  readonly porQue: string;
-  /** Qué deja de funcionar, o cuánto empeora, si desaparece. */
-  readonly sinElla?: string;
-  /** Todo lo demás que merece la pena saber, párrafo a párrafo. */
-  readonly detalle?: readonly string[];
-  readonly datos?: readonly Dato[];
+  /** Qué clase de verdad es que esta pieza exista y sea así. */
+  readonly categoria?: CategoriaEpistemica;
+  readonly cifras?: readonly Cifra[];
   readonly termino?: IdTermino;
   /** Dónde se explica a fondo. */
   readonly capitulo?: IdCapitulo;
   /** Cuándo apareció. */
   readonly hito?: IdHito;
-  /** Esta pieza tiene su propia lámina: acercarse a ella continúa allí. */
+  /** Tiene su propia lámina: acercarse a ella continúa allí. */
   readonly abre?: IdLamina;
+  readonly cita?: Cita;
+}
+
+/** Muchas piezas iguales que comparten ficha: los 64 conjuntos de una caché, los 32 hilos de un grupo. */
+export interface Familia {
+  readonly cuantas: number;
+  /** Qué distingue a cada una de sus hermanas: «los bits 6 a 11 de la dirección». */
+  readonly seDistinguenPor: string;
+}
+
+export interface Pieza extends FichaDePieza {
+  readonly categoria: CategoriaEpistemica;
+  /** Qué es, en una frase que entienda quien nunca ha oído el nombre. */
+  readonly queEs: string;
+  /** Qué problema obligó a inventarla. */
+  readonly porQue: string;
+  /** Qué deja de funcionar, o cuánto empeora, si desaparece. Obligatorio si otra pieza la necesita. */
+  readonly sinElla?: string;
+  /** Todo lo demás que merece la pena saber, párrafo a párrafo. */
+  readonly detalle?: readonly string[];
+  readonly familia?: Familia;
 }
 
 export interface PasoDeRecorrido {
@@ -57,99 +82,102 @@ export interface Anatomia {
   readonly piezas: readonly Pieza[];
   readonly relaciones: readonly Relacion[];
   readonly recorridos: readonly Recorrido[];
-}
-
-export interface Lamina extends Anatomia {
-  readonly id: IdLamina;
-  readonly titulo: string;
-  /** La pregunta que la lámina responde. */
-  readonly pregunta: string;
-  /** Tamaño real, en metros, de lo que abarca el dibujo. Se omite si lo dibujado no ocupa un lugar. */
-  readonly metros?: number;
-  /** Qué simplifica u omite el dibujo, y por qué importa saberlo. */
-  readonly omite: readonly [string, ...string[]];
-  readonly fuentes: readonly [Cita, ...Cita[]];
-}
-
-/** Camino de la pieza que contiene a otra; `null` si es de primer nivel. */
-export function padreDe(id: IdPieza): IdPieza | null {
-  const corte = id.lastIndexOf('/');
-  return corte === -1 ? null : id.slice(0, corte);
-}
-
-/** Todas las piezas que contienen a esta, de la más cercana a la más externa. */
-export function ancestrosDe(id: IdPieza): readonly IdPieza[] {
-  const padre = padreDe(id);
-  return padre === null ? [] : [padre, ...ancestrosDe(padre)];
-}
-
-export function partesDe(anatomia: Anatomia, id: IdPieza | null): readonly Pieza[] {
-  return anatomia.piezas.filter((pieza) => padreDe(pieza.id) === id);
+  readonly matices?: readonly Matiz[];
 }
 
 /** Un vínculo visto desde una de sus piezas. */
 export interface Vinculo {
   readonly relacion: Relacion;
   readonly otra: IdPieza;
+  /** Lámina de la otra pieza; `null` si es esta misma. */
+  readonly lamina: IdLamina | null;
   readonly sentido: 'sale' | 'llega';
 }
 
-export function vinculosDe(anatomia: Anatomia, id: IdPieza): readonly Vinculo[] {
-  return anatomia.relaciones.flatMap((relacion): readonly Vinculo[] => {
-    if (relacion.desde === id) return [{ relacion, otra: relacion.hacia, sentido: 'sale' }];
-    if (relacion.hacia === id) return [{ relacion, otra: relacion.desde, sentido: 'llega' }];
-    return [];
-  });
+/** Una anatomía preparada para responder al instante, por grande que sea. */
+export interface IndiceDeAnatomia {
+  readonly pieza: (id: IdPieza) => Pieza | null;
+  /** Partes directas de una pieza; con `null`, las de primer nivel. */
+  readonly partes: (id: IdPieza | null) => readonly Pieza[];
+  /** Piezas que la contienen, de la más cercana a la más externa. */
+  readonly ancestros: (id: IdPieza) => readonly Pieza[];
+  readonly vinculos: (id: IdPieza) => readonly Vinculo[];
+  /**
+   * Qué deja de funcionar si se quita esta pieza: sus partes, lo que no puede prescindir de ella y, en
+   * cadena, lo que no puede prescindir de esto último. Es la respuesta a «¿y si no existiera?».
+   */
+  readonly sin: (id: IdPieza) => ReadonlySet<IdPieza>;
 }
 
-/**
- * Qué deja de funcionar si se quita una pieza: sus partes, lo que la necesita y, en cadena, lo que
- * necesita a esto último. Es la respuesta a «¿y si no existiera?».
- */
-export function afectadasSinEstaPieza(anatomia: Anatomia, quitada: IdPieza): ReadonlySet<IdPieza> {
-  const caidas = new Set<IdPieza>();
-  const pendientes: IdPieza[] = [quitada];
-  for (let actual = pendientes.pop(); actual !== undefined; actual = pendientes.pop()) {
-    const sinApoyo = anatomia.relaciones
-      .filter((relacion) => relacion.tipo === 'necesita' && relacion.hacia === actual)
-      .map((relacion) => relacion.desde);
-    for (const id of [...partesDe(anatomia, actual).map((parte) => parte.id), ...sinApoyo]) {
-      if (id === quitada || caidas.has(id)) continue;
-      caidas.add(id);
-      pendientes.push(id);
+/** Piezas de las que otra depende juntas: cae cuando quedan en pie menos de `minimo`. */
+interface Apoyo {
+  readonly dependiente: IdPieza;
+  readonly minimo: number;
+  miembros: number;
+}
+
+function anotar<C, V>(mapa: Map<C, V[]>, clave: C, valor: V): void {
+  const lista = mapa.get(clave);
+  if (lista === undefined) mapa.set(clave, [valor]);
+  else lista.push(valor);
+}
+
+/** Para cada pieza, los apoyos en los que participa. */
+function apoyosPorPieza(relaciones: readonly Relacion[]): ReadonlyMap<IdPieza, readonly Apoyo[]> {
+  const compartidos = new Map<string, Apoyo>();
+  const apoyos = new Map<IdPieza, Apoyo[]>();
+  for (const { tipo, desde, hacia, enLamina, quorum } of relaciones) {
+    if (tipo !== 'necesita' || enLamina !== undefined) continue;
+    const clave = JSON.stringify(quorum === undefined ? [desde, null, hacia] : [desde, quorum.grupo]);
+    const apoyo = compartidos.get(clave) ?? { dependiente: desde, minimo: quorum?.minimo ?? 1, miembros: 0 };
+    apoyo.miembros += 1;
+    compartidos.set(clave, apoyo);
+    anotar(apoyos, hacia, apoyo);
+  }
+  return apoyos;
+}
+
+export function indexarAnatomia(anatomia: Anatomia): IndiceDeAnatomia {
+  const piezas = new Map(anatomia.piezas.map((pieza) => [pieza.id, pieza]));
+  const hijas = new Map<IdPieza | null, Pieza[]>();
+  for (const pieza of anatomia.piezas) anotar(hijas, pieza.padre, pieza);
+  const vinculos = new Map<IdPieza, Vinculo[]>();
+  for (const relacion of anatomia.relaciones) {
+    const { desde, hacia, enLamina } = relacion;
+    anotar(vinculos, desde, { relacion, otra: hacia, lamina: enLamina ?? null, sentido: 'sale' });
+    if (enLamina === undefined) {
+      anotar(vinculos, hacia, { relacion, otra: desde, lamina: null, sentido: 'llega' });
     }
   }
-  return caidas;
-}
+  const apoyos = apoyosPorPieza(anatomia.relaciones);
 
-/** Defectos que harían que una lámina prometiese algo que no enseña. Vacío si está completa. */
-export function defectosDeAnatomia(anatomia: Anatomia): readonly string[] {
-  const defectos: string[] = [];
-  const existentes = new Set<IdPieza>();
-  for (const { id } of anatomia.piezas) {
-    if (existentes.has(id)) defectos.push(`La pieza «${id}» está declarada dos veces`);
-    existentes.add(id);
-  }
-  const exigir = (id: IdPieza, quien: string): void => {
-    if (!existentes.has(id)) defectos.push(`${quien} menciona la pieza inexistente «${id}»`);
+  return {
+    pieza: (id) => piezas.get(id) ?? null,
+    partes: (id) => hijas.get(id) ?? [],
+    vinculos: (id) => vinculos.get(id) ?? [],
+    ancestros: (id) => {
+      const camino = new Set<Pieza>();
+      let actual = piezas.get(piezas.get(id)?.padre ?? '');
+      while (actual !== undefined && !camino.has(actual)) {
+        camino.add(actual);
+        actual = piezas.get(actual.padre ?? '');
+      }
+      return [...camino];
+    },
+    sin: (quitada) => {
+      const caidas = new Set<IdPieza>([quitada]);
+      const perdidos = new Map<Apoyo, number>();
+      // Un conjunto que crece mientras se recorre: cada pieza caída se visita una sola vez.
+      for (const caida of caidas) {
+        for (const parte of hijas.get(caida) ?? []) caidas.add(parte.id);
+        for (const apoyo of apoyos.get(caida) ?? []) {
+          const faltan = (perdidos.get(apoyo) ?? 0) + 1;
+          perdidos.set(apoyo, faltan);
+          if (apoyo.miembros - faltan < apoyo.minimo) caidas.add(apoyo.dependiente);
+        }
+      }
+      caidas.delete(quitada);
+      return caidas;
+    },
   };
-  for (const { id } of anatomia.piezas) {
-    const padre = padreDe(id);
-    if (padre !== null && !existentes.has(padre))
-      defectos.push(`«${id}» cuelga de «${padre}», que no existe`);
-  }
-  const vistas = new Set<string>();
-  for (const { tipo, desde, hacia } of anatomia.relaciones) {
-    const lectura = `La relación ${desde} —${tipo}→ ${hacia}`;
-    exigir(desde, lectura);
-    exigir(hacia, lectura);
-    if (desde === hacia) defectos.push(`${lectura} une una pieza consigo misma`);
-    const clave = `${tipo} ${desde} ${hacia}`;
-    if (vistas.has(clave)) defectos.push(`${lectura} está repetida`);
-    vistas.add(clave);
-  }
-  for (const recorrido of anatomia.recorridos) {
-    for (const { pieza } of recorrido.pasos) exigir(pieza, `El recorrido «${recorrido.id}»`);
-  }
-  return defectos;
 }

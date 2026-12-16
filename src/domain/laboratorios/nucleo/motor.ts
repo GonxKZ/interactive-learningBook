@@ -3,10 +3,12 @@
  * marcha un solo mecanismo dentro de un capítulo. Ver docs/adr/0006-contrato-de-laboratorio.md
  *
  * Un motor es una función de reducción pura. No conoce la pantalla, el reloj ni el azar global:
- * todo lo que necesita está en la configuración o en el estado.
+ * todo lo que necesita está en la configuración o en el estado. El estado es un dato plano e inmutable,
+ * sin clases ni funciones: se puede comparar, guardar, imprimir y enviar a otro hilo.
  */
-import type { IdPieza, TipoDeRelacion } from '../../anatomia/relacion.ts';
-import type { Cita, IdMotor, IdTermino } from '../../compartido/identificadores.ts';
+import type { FichaDePieza } from '../../anatomia/anatomia.ts';
+import type { Matiz, Relacion } from '../../anatomia/relacion.ts';
+import type { Cita, IdMotor, IdPieza } from '../../compartido/identificadores.ts';
 import type { CategoriaEpistemica } from '../../epistemologia/categoria.ts';
 
 /** Resultado de aplicar una acción: el estado siguiente y lo que ha ocurrido al aplicarla. */
@@ -29,20 +31,17 @@ export interface Invariante<Estado> {
 }
 
 /** Un vínculo de la pieza examinada con otra, tal como es en este instante. */
-export interface RelacionViva {
-  readonly tipo: TipoDeRelacion;
-  readonly hacia: IdPieza;
-  readonly explicacion: string;
-}
+export type RelacionViva = Omit<Relacion, 'desde' | 'quorum'>;
 
 /**
- * Radiografía de una pieza de la simulación en un instante: una línea de caché, una entrada de la
- * TLB, un hilo, un mensaje en vuelo. Nada de lo que se ve en pantalla es decorado: todo lo que el
- * lector puede señalar responde qué es, cuánto vale, de qué se compone y con qué se relaciona.
+ * Una pieza de la simulación tal como está en un instante: una línea de caché, una entrada de la TLB,
+ * un hilo, un mensaje en vuelo. Nada de lo que se ve en pantalla es decorado: todo lo que el lector
+ * puede señalar responde qué es, cuánto vale, de qué se compone y con qué se relaciona.
+ *
+ * Su identificador la acompaña toda la vida. Si cambia de sitio, cambia su `padre`, nunca su `id`: de
+ * otro modo no se podría preguntar qué paso la dejó como está, ni verla moverse.
  */
-export interface Examen {
-  readonly id: IdPieza;
-  readonly nombre: string;
+export interface PiezaViva extends FichaDePieza {
   /**
    * Valor actual, legible. Dos instantes con el mismo valor significan que la pieza no ha cambiado:
    * comparándolos se averigua qué paso la dejó como está.
@@ -50,11 +49,9 @@ export interface Examen {
   readonly valor: string;
   /** Qué es y qué significa que valga eso ahora. */
   readonly explicacion: string;
-  /** Piezas de las que se compone; su identificador empieza por el de esta. */
+  /** Las piezas que contiene ahora. Cada una, al examinarla, dice que esta es su `padre`. */
   readonly partes: readonly IdPieza[];
   readonly relaciones: readonly RelacionViva[];
-  readonly termino?: IdTermino;
-  readonly categoria?: CategoriaEpistemica;
 }
 
 export interface Motor<Configuracion, Estado, Accion, Suceso> {
@@ -67,25 +64,40 @@ export interface Motor<Configuracion, Estado, Accion, Suceso> {
   readonly reducir: (estado: Estado, accion: Accion) => Transicion<Estado, Suceso>;
   /** Acción que elegiría la simulación si nadie interviene; `null` cuando ha terminado. */
   readonly siguiente: (estado: Estado) => Accion | null;
+  /**
+   * Todo lo que podría ocurrir ahora cuando el orden no está decidido: qué hilo avanza, qué mensaje
+   * llega primero. Permite al lector elegir, y al libro recorrer todas las historias posibles.
+   */
+  readonly alternativas?: (estado: Estado) => readonly Accion[];
+  /**
+   * Momento de la historia en la unidad del modelo: ciclo, milisegundo, instrucción. Dos historias se
+   * comparan en el mismo momento; si el motor no lo define, en el mismo número de paso.
+   */
+  readonly momento?: (estado: Estado) => number;
   readonly narrar: (suceso: Suceso) => Narracion;
   /** Piezas de primer nivel que existen en este estado. */
   readonly piezas: (estado: Estado) => readonly IdPieza[];
-  /** Radiografía de una pieza; `null` si en este estado no existe. */
-  readonly examinar: (estado: Estado, id: IdPieza) => Examen | null;
+  /** Cómo está una pieza; `null` si en este estado no existe. */
+  readonly examinar: (estado: Estado, id: IdPieza) => PiezaViva | null;
   readonly invariantes: readonly Invariante<Estado>[];
 }
 
 /**
  * Pregunta que se plantea antes de revelar el resultado.
- * La respuesta la calcula el motor a partir del estado final: nunca se escribe a mano.
+ * La respuesta la calcula el motor a partir de los finales: nunca se escribe a mano.
  */
 export interface Prediccion<Estado> {
   readonly pregunta: string;
   readonly opciones: readonly [string, string, ...string[]];
-  /** Índice de la opción correcta, deducido del estado final. */
-  readonly correcta: (final: Estado) => number;
+  /**
+   * De qué finales se deduce la respuesta. «¿Cuántos fallos habrá?» mira cómo acaba esta historia;
+   * «¿puede salir cero en los dos hilos?» solo se contesta mirando cómo acaban todas.
+   */
+  readonly segun: 'esta-historia' | 'todas-las-historias';
+  /** Índice de la opción correcta. */
+  readonly correcta: (finales: readonly [Estado, ...Estado[]]) => number;
   /** Por qué ha salido así y por qué la intuición suele fallar. */
-  readonly explicacion: (final: Estado) => string;
+  readonly explicacion: (finales: readonly [Estado, ...Estado[]]) => string;
 }
 
 /** Situación de partida preparada para enseñar una cosa concreta. */
@@ -97,19 +109,58 @@ export interface Escenario<Configuracion, Estado, Accion> {
   readonly configuracion: Configuracion;
   /** Acciones que se aplican antes de ceder el control, si las hay. */
   readonly preparacion?: readonly Accion[];
+  /**
+   * Pasos que dura la historia como mucho. Acaba antes si la simulación termina; un consenso o un bucle
+   * de juego no terminan nunca, y en este paso se da la predicción por resuelta.
+   */
+  readonly horizonte: number;
   readonly prediccion?: Prediccion<Estado>;
   /** Pasos cuyo estado se imprime en papel y se muestra sin JavaScript. */
   readonly fotogramas: readonly number[];
 }
 
-/** Presentación del laboratorio y, sobre todo, declaración honesta de sus límites. */
+/** Presentación del laboratorio: qué reproduce del sistema real y qué deja fuera. */
 export interface FichaDeLaboratorio {
   readonly id: IdMotor;
   readonly titulo: string;
   readonly resumen: string;
   /** Aspectos del sistema real que el modelo reproduce con fidelidad. */
-  readonly representa: readonly string[];
+  readonly representa: readonly [string, ...string[]];
   /** Aspectos que omite o simplifica, y por qué importan. */
-  readonly omite: readonly string[];
+  readonly omite: readonly [string, ...string[]];
+  /** Nombres propios de las relaciones en esta disciplina, si los verbos comunes se quedan cortos. */
+  readonly matices?: readonly Matiz[];
   readonly fuentes: readonly [Cita, ...Cita[]];
+}
+
+/** Un laboratorio completo: qué es, cómo funciona y por dónde empezar. */
+export interface Laboratorio<Configuracion, Estado, Accion, Suceso> {
+  readonly ficha: FichaDeLaboratorio;
+  readonly motor: Motor<Configuracion, Estado, Accion, Suceso>;
+  readonly escenarios: readonly [
+    Escenario<Configuracion, Estado, Accion>,
+    ...Escenario<Configuracion, Estado, Accion>[],
+  ];
+}
+
+/**
+ * Un laboratorio cuyos tipos internos no hace falta conocer.
+ *
+ * Doce motores con doce estados distintos no caben en una misma lista sin perder los tipos. Quien
+ * recorre la lista entrega a `usar` una función que sirva para cualquiera, y dentro de ella los tipos
+ * vuelven a encajar entre sí.
+ */
+export interface LaboratorioRegistrado {
+  readonly ficha: FichaDeLaboratorio;
+  readonly usar: <Resultado>(
+    con: <Configuracion, Estado, Accion, Suceso>(
+      laboratorio: Laboratorio<Configuracion, Estado, Accion, Suceso>,
+    ) => Resultado,
+  ) => Resultado;
+}
+
+export function registrar<Configuracion, Estado, Accion, Suceso>(
+  laboratorio: Laboratorio<Configuracion, Estado, Accion, Suceso>,
+): LaboratorioRegistrado {
+  return { ficha: laboratorio.ficha, usar: (con) => con(laboratorio) };
 }

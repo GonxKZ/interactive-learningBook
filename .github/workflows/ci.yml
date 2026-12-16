@@ -62,3 +62,25 @@ jobs:
           name: cobertura
           path: coverage
           retention-days: 7
+
+  mutacion:
+    name: Mutación de lo que cambia
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/preparar
+      - name: Al menos un 75 % en cada archivo modificado
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: node herramientas/calidad/mutacion.ts --desde "$BASE" --concurrencia 4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mutacion
+          path: reports/mutacion
+          if-no-files-found: ignore
+          retention-days: 7

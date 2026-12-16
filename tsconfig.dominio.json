@@ -5,11 +5,6 @@
     "lib": ["ES2024", "ESNext.Iterator"],
     "types": []
   },
-  "include": ["src/domain"],
-  "exclude": [
-    "node_modules",
-    "src/domain/**/*.prueba.ts",
-    "src/domain/**/*.propiedades.ts",
-    "src/domain/**/_pruebas"
-  ]
+  "include": ["src/domain", "src/application"],
+  "exclude": ["node_modules", "src/**/*.prueba.ts", "src/**/*.propiedades.ts", "src/**/_pruebas"]
 }

@@ -2,48 +2,61 @@
 import type { IdCarpeta, IdHiperarista, IdHito, IdRecurso, IdRuta } from '../compartido/identificadores.ts';
 
 /** Qué clase de documento es y qué permite su licencia. La interfaz lo muestra siempre junto a la cita. */
-export const ESTATUTOS = [
-  'libro-abierto',
-  'especificacion-publica',
-  'borrador-iso',
-  'obra-de-autor',
+export const ACCESOS = [
+  'obra-abierta',
+  'documentacion-oficial',
+  'borrador-de-norma',
+  'propuesta',
+  'copia-autorizada',
+  'parcialmente-gratuita',
   'referencia-comercial',
-  'fuente-propia',
+  'documento-de-origen',
 ] as const;
-export type Estatuto = (typeof ESTATUTOS)[number];
+export type Acceso = (typeof ACCESOS)[number];
 
-export interface FichaDeEstatuto {
+export interface FichaDeAcceso {
   readonly etiqueta: string;
   readonly explicacion: string;
 }
 
-export const FICHAS_DE_ESTATUTO: Readonly<Record<Estatuto, FichaDeEstatuto>> = {
-  'libro-abierto': {
+export const FICHAS_DE_ACCESO: Readonly<Record<Acceso, FichaDeAcceso>> = {
+  'obra-abierta': {
     etiqueta: 'Obra abierta',
-    explicacion: 'Su licencia permite leerla y compartirla en las condiciones que indica.',
-  },
-  'especificacion-publica': {
-    etiqueta: 'Especificación pública',
     explicacion:
-      'Documento oficial de acceso público: manda sobre cualquier explicación, incluida la nuestra.',
+      'Su licencia, que se indica aquí, permite leerla y compartirla con las condiciones que fija.',
   },
-  'borrador-iso': {
-    etiqueta: 'Borrador ISO público',
+  'documentacion-oficial': {
+    etiqueta: 'Documentación oficial',
     explicacion:
-      'Borrador de trabajo o propuesta del comité. Casi idéntico a la norma publicada, pero el texto que obliga es el que vende ISO.',
+      'La publica quien define o fabrica aquello de lo que habla. Es de lectura libre y manda sobre cualquier explicación, incluida la nuestra.',
   },
-  'obra-de-autor': {
+  'borrador-de-norma': {
+    etiqueta: 'Borrador de norma',
+    explicacion:
+      'Texto de trabajo del comité que prepara una norma. Puede diferir de la publicada, que es la que obliga y se compra a ISO.',
+  },
+  propuesta: {
+    etiqueta: 'Propuesta al comité',
+    explicacion:
+      'Alguien pidió este cambio al comité de normalización. Explica por qué se quería; que se aprobase, y en qué versión, es otra cosa.',
+  },
+  'copia-autorizada': {
     etiqueta: 'Copia autorizada',
     explicacion:
-      'Su autor o su institución la ofrecen gratis para leerla. No implica permiso para redistribuirla.',
+      'Su autor, su editorial o su institución la ofrecen gratis para leerla. Eso no da permiso para redistribuirla.',
+  },
+  'parcialmente-gratuita': {
+    etiqueta: 'Gratuita en parte',
+    explicacion:
+      'Solo algunos capítulos, muestras o materiales son de lectura libre. El resto de la obra está a la venta.',
   },
   'referencia-comercial': {
     etiqueta: 'Referencia comercial',
     explicacion: 'Obra a la venta. Aquí solo hay su ficha y un enlace a la edición oficial, nunca una copia.',
   },
-  'fuente-propia': {
+  'documento-de-origen': {
     etiqueta: 'Documento de origen',
-    explicacion: 'Material de partida de este proyecto.',
+    explicacion: 'Material de partida de este proyecto. No se publica.',
   },
 };
 
@@ -59,13 +72,22 @@ export interface ArchivoLocal {
   readonly paginas: number | null;
 }
 
+/**
+ * Lo que conviene saber antes. El catálogo mezcla obras, carpetas enteras y saberes descritos con
+ * palabras («C++ básico»); solo las obras y las carpetas son enlaces.
+ */
+export type Prerrequisito =
+  | { readonly clase: 'obra'; readonly id: IdRecurso }
+  | { readonly clase: 'carpeta'; readonly id: IdCarpeta }
+  | { readonly clase: 'saber'; readonly texto: string };
+
 export interface Recurso {
   readonly id: IdRecurso;
   readonly titulo: string;
   readonly autores: readonly string[];
   /** Año de la edición catalogada. */
   readonly anio: number;
-  /** Año de la primera publicación, si es anterior. */
+  /** Año en que se publicó por primera vez. Coincide con `anio` si esta es la primera edición. */
   readonly anioOriginal: number;
   readonly tipo: TipoDeRecurso;
   readonly carpeta: IdCarpeta;
@@ -75,12 +97,14 @@ export interface Recurso {
   readonly url: string;
   /** `null` en las referencias comerciales. */
   readonly archivo: ArchivoLocal | null;
-  readonly estatuto: Estatuto;
+  /** La misma obra, archivada también en otra carpeta: esta ficha es una copia de aquella. */
+  readonly copiaDe: IdRecurso | null;
+  readonly acceso: Acceso;
   readonly licencia: string;
   readonly familiaDeLicencia: string;
   readonly porQueEsencial: string;
   readonly resumen: string;
-  readonly prerrequisitos: readonly IdRecurso[];
+  readonly prerrequisitos: readonly Prerrequisito[];
   readonly relacionados: readonly IdRecurso[];
   readonly hiperaristas: readonly IdHiperarista[];
   readonly hitos: readonly IdHito[];

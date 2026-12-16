@@ -15,17 +15,23 @@ export const CLASES_DE_ELEMENTO = [
   'laboratorio',
   'instrumento',
   'diseccion',
+  'ecuacion',
+  'secuencia',
   'mito',
   'rayosx',
   'ejemplo',
+  'medicion',
+  'prediccion',
+  'ejercicio',
   'hito',
   'recurso',
+  'carpeta',
   'hiperarista',
   'ruta',
 ] as const;
 export type ClaseDeElemento = (typeof CLASES_DE_ELEMENTO)[number];
 
-/** «termino:linea-de-cache», «pieza:lam-cpu#nucleo/l1d», «seccion:v1-c12#tres-fallos». */
+/** «termino:linea-de-cache», «pieza:lam-cpu#l1d», «seccion:jerarquia-de-memoria#tres-fallos». */
 export type Elemento = `${ClaseDeElemento}:${string}`;
 
 /** Por qué dos elementos están unidos. Se lee de `desde` a `hacia`. */
@@ -81,7 +87,10 @@ export function indexarConexiones(
   conexiones: readonly Conexion[],
 ): IndiceDeConexiones {
   const unicas = new Map(
-    conexiones.map((conexion) => [`${conexion.desde} ${conexion.motivo} ${conexion.hacia}`, conexion]),
+    conexiones.map((conexion) => [
+      JSON.stringify([conexion.desde, conexion.motivo, conexion.hacia]),
+      conexion,
+    ]),
   );
   const salidas = agrupar([...unicas.values()], 'desde');
   const llegadas = agrupar([...unicas.values()], 'hacia');
@@ -102,24 +111,45 @@ export function conexionesRotas(
   );
 }
 
-/** Elementos que nombran los mismos términos o citan las mismas obras, de más a menos coincidencias. */
-export function relacionados(
+/** Todo lo que está unido a un elemento, lo haya declarado él o el otro. */
+export function vecinosDe(indice: IndiceDeConexiones, elemento: Elemento): ReadonlySet<Elemento> {
+  return new Set([
+    ...indice.salen(elemento).map((conexion) => conexion.hacia),
+    ...indice.llegan(elemento).map((conexion) => conexion.desde),
+  ]);
+}
+
+export interface Afinidad {
+  readonly elemento: Elemento;
+  /** Con cuántos de los puentes está unido. */
+  readonly comparten: number;
+}
+
+/**
+ * Elementos unidos a alguno de los puentes, de más a menos puentes en común. A igual número, orden
+ * alfabético: el mismo libro da siempre la misma página.
+ */
+export function unidosPor(
   indice: IndiceDeConexiones,
-  elemento: Elemento,
-): readonly { readonly elemento: Elemento; readonly comparten: number }[] {
-  const puentes = new Set(
-    indice
-      .salen(elemento)
-      .map((conexion) => conexion.hacia)
-      .filter((destino) => claseDe(destino) === 'termino' || claseDe(destino) === 'recurso'),
-  );
+  puentes: Iterable<Elemento>,
+  salvo: Elemento,
+): readonly Afinidad[] {
   const cuentas = new Map<Elemento, number>();
-  for (const puente of puentes) {
-    for (const origen of new Set(indice.llegan(puente).map((conexion) => conexion.desde))) {
-      if (origen !== elemento) cuentas.set(origen, (cuentas.get(origen) ?? 0) + 1);
+  for (const puente of new Set(puentes)) {
+    for (const vecino of vecinosDe(indice, puente)) {
+      if (vecino !== salvo) cuentas.set(vecino, (cuentas.get(vecino) ?? 0) + 1);
     }
   }
   return [...cuentas]
-    .map(([otro, comparten]) => ({ elemento: otro, comparten }))
-    .sort((a, b) => b.comparten - a.comparten || a.elemento.localeCompare(b.elemento));
+    .map(([elemento, comparten]) => ({ elemento, comparten }))
+    .sort((a, b) => b.comparten - a.comparten || (a.elemento < b.elemento ? -1 : 1));
+}
+
+/** Elementos que comparten con este los términos que nombra o las obras que cita. */
+export function relacionados(indice: IndiceDeConexiones, elemento: Elemento): readonly Afinidad[] {
+  const puentes = indice
+    .salen(elemento)
+    .map((conexion) => conexion.hacia)
+    .filter((destino) => claseDe(destino) === 'termino' || claseDe(destino) === 'recurso');
+  return unidosPor(indice, puentes, elemento);
 }

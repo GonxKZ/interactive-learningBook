@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Correcta: rótulos sobre líneas, con halo o con placa</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --texto: #1a1a1a;
+        --fondo: #ffffff;
+        --suave: #595959;
+        --enlace: #0b57d0;
+        --borde: #6b6b6b;
+        --panel: #eef2f6;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --texto: #e8e8e8;
+          --fondo: #121212;
+          --suave: #b0b0b0;
+          --enlace: #8ab4ff;
+          --borde: #9a9a9a;
+          --panel: #1e2329;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        font: 16px/1.5 sans-serif;
+        color: var(--texto);
+        background: var(--fondo);
+        overflow-wrap: break-word;
+      }
+      main {
+        max-width: 60ch;
+        margin: 0 auto;
+      }
+      a {
+        color: var(--enlace);
+      }
+      .solo-lectores {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .dibujo {
+        display: block;
+        width: 100%;
+        max-width: 600px;
+        height: auto;
+      }
+      .caja {
+        fill: var(--panel);
+        stroke: var(--borde);
+        stroke-width: 1.5;
+      }
+      .linea {
+        stroke: var(--borde);
+        stroke-width: 2;
+      }
+      .punta {
+        fill: var(--borde);
+      }
+      .placa {
+        fill: var(--fondo);
+      }
+      .rotulo {
+        font-size: 14px;
+        fill: currentColor;
+      }
+      .halo {
+        paint-order: stroke;
+        stroke: var(--fondo);
+        stroke-width: 6px;
+        stroke-linejoin: round;
+      }
+    </style>
+  </head>
+  <body id="principio">
+    <main id="contenido">
+      <h1>Rótulos que se leen sobre las líneas</h1>
+      <svg viewBox="0 0 340 220" class="dibujo" role="img" aria-label="Un procesador unido a la memoria">
+        <defs>
+          <marker
+            id="punta"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="8"
+            markerHeight="8"
+            orient="auto-start-reverse"
+          >
+            <path d="M0,0 L10,5 L0,10 z" class="punta" />
+          </marker>
+        </defs>
+        <rect x="10" y="70" width="100" height="60" rx="6" class="caja" />
+        <text x="60" y="105" text-anchor="middle" class="rotulo">CPU</text>
+        <rect x="230" y="70" width="100" height="60" rx="6" class="caja" />
+        <text x="280" y="105" text-anchor="middle" class="rotulo">Memoria</text>
+        <line x1="110" y1="100" x2="226" y2="100" class="linea" marker-end="url(#punta)" />
+        <text x="170" y="105" text-anchor="middle" class="rotulo halo">bus</text>
+        <line x1="170" y1="130" x2="170" y2="210" class="linea" />
+        <rect x="140" y="160" width="60" height="22" class="placa" />
+        <text x="170" y="176" text-anchor="middle" class="rotulo">datos</text>
+        <line x1="20" y1="40" x2="320" y2="40" class="linea" />
+        <text x="170" y="30" text-anchor="middle" class="rotulo">por encima, sin tocarla</text>
+      </svg>
+    </main>
+  </body>
+</html>

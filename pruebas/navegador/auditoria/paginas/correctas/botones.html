@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Correcta: botones de icono y barras de controles</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --texto: #1a1a1a;
+        --fondo: #ffffff;
+        --suave: #595959;
+        --enlace: #0b57d0;
+        --borde: #6b6b6b;
+        --panel: #eef2f6;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --texto: #e8e8e8;
+          --fondo: #121212;
+          --suave: #b0b0b0;
+          --enlace: #8ab4ff;
+          --borde: #9a9a9a;
+          --panel: #1e2329;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        font: 16px/1.5 sans-serif;
+        color: var(--texto);
+        background: var(--fondo);
+        overflow-wrap: break-word;
+      }
+      main {
+        max-width: 60ch;
+        margin: 0 auto;
+      }
+      a {
+        color: var(--enlace);
+      }
+      .solo-lectores {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .icono {
+        position: relative;
+        width: 28px;
+        height: 28px;
+        padding: 4px;
+        color: inherit;
+        vertical-align: middle;
+        background: none;
+        border: 0;
+      }
+      .icono::before {
+        position: absolute;
+        inset: -8px;
+        content: '';
+      }
+      .barra {
+        display: flex;
+        flex-wrap: wrap;
+      }
+      .barra button {
+        min-height: 44px;
+        padding: 0 16px;
+        font: inherit;
+      }
+      .mini {
+        width: 20px;
+        height: 20px;
+        padding: 0;
+      }
+      .piezas {
+        display: block;
+        width: 100%;
+        max-width: 200px;
+      }
+      .pieza {
+        fill: var(--panel);
+        stroke: var(--borde);
+      }
+    </style>
+  </head>
+  <body id="principio">
+    <main id="contenido">
+      <h1>Botones e iconos</h1>
+      <p>
+        Copiar el código:
+        <button type="button" class="icono" aria-label="Copiar el código">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <rect x="8" y="8" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" />
+            <rect x="4" y="4" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" />
+          </svg>
+        </button>
+      </p>
+      <div class="barra" role="toolbar" aria-label="Controles de la lámina">
+        <button type="button">Anterior</button>
+        <button type="button">Siguiente</button>
+        <button type="button">Reiniciar</button>
+      </div>
+      <p>
+        <button type="button" class="mini" disabled aria-label="Cerrar">
+          <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+            <path d="M2,2 L10,10 M10,2 L2,10" stroke="currentColor" stroke-width="2" />
+          </svg>
+        </button>
+        Un botón deshabilitado no se mide.
+      </p>
+      <svg viewBox="0 0 200 60" class="piezas" role="group" aria-label="Piezas de una lámina">
+        <rect data-pieza="registro" tabindex="0" x="10" y="15" width="30" height="30" class="pieza" />
+        <rect data-pieza="alu" tabindex="0" x="80" y="15" width="30" height="30" class="pieza" />
+      </svg>
+    </main>
+  </body>
+</html>

@@ -6070,6 +6070,7 @@ const c48 = planificar({
     'limitacion-adaptativa',
     'degradacion-controlada',
     'radio-de-explosion',
+    'anycast',
   ],
   fuentes: [
     '16_lib_2016_google_sre_22_addressing_cascading_failures',
@@ -6232,6 +6233,151 @@ const c49 = planificar({
   hiperaristas: ['he-distributed-systems-and-system-design'],
 });
 
+const c50 = planificar({
+  id: 'repartir-carga-y-maquinas',
+  titulo: 'Repartir la carga y las máquinas',
+  pregunta:
+    'Millones de peticiones llegan a la misma dirección IP: ¿cómo decide Google qué máquina atiende cada paquete sin que un solo equipo sea el cuello de botella, cómo reparte después cada servidor sus llamadas entre cientos de réplicas y quién decide en qué máquina corre cada programa?',
+  promesa:
+    'Sabrás seguir una petición desde el DNS hasta la réplica que la atiende, llenar a mano la tabla de hashing consistente de Maglev y explicar su tabla de conexiones, elegir subconjuntos y políticas de reparto dentro de un centro de datos, y describir cómo Borg coloca tareas en una celda de unas 10.000 máquinas y da a otras tareas lo que se reserva y no se usa.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'no-basta-una-maquina-mas-grande',
+      compromiso:
+        'Por qué, según el libro de SRE, ni una máquina enorme con una red que nunca falle bastaría para servir a Google: la velocidad de la luz y la capacidad de los enlaces obligan a repartir entre centros de datos y máquinas.',
+    },
+    {
+      id: 'repartir-con-el-dns',
+      compromiso:
+        'El primer reparto, en el DNS: devolver varias direcciones y dejar que el cliente elija, el poco control que da eso, el problema de que el cliente no sabe qué dirección tiene más cerca y cómo ayuda responder desde servidores de nombres con anycast.',
+    },
+    {
+      id: 'direcciones-ip-virtuales',
+      compromiso:
+        'Qué es una dirección IP virtual, que no pertenece a ninguna interfaz, y qué hace el balanceador de red que reparte sus paquetes entre las máquinas de detrás: por qué elegir la menos cargada rompe las conexiones con estado, por qué repartir con el resto de dividir entre N las rompe cuando cae una máquina y qué cuesta el encapsulado GRE: 24 bytes más por paquete y el riesgo de pasar del tamaño máximo de la red.',
+    },
+    {
+      id: 'maglev-en-el-camino',
+      compromiso:
+        'El camino de un paquete por Maglev, el balanceador de red en software que Google usa desde 2008: el enrutador elige una máquina Maglev con ECMP, Maglev encapsula el paquete hacia un servidor y el servidor responde directamente al usuario.',
+    },
+    {
+      id: 'reenviar-sin-el-nucleo',
+      compromiso:
+        'Cómo reenvía Maglev paquetes sin pasar por el núcleo del sistema operativo: un módulo que reparte por el hash de la 5-tupla entre hilos de paquetes, anillos y un depósito de paquetes compartido con la tarjeta de red, para llegar a 813.000 paquetes de 1.500 bytes por segundo.',
+    },
+    {
+      id: 'tabla-de-conexiones',
+      compromiso:
+        'La tabla de conexiones de cada hilo de Maglev, que recuerda a qué servidor fue cada 5-tupla, y por qué no basta cuando el enrutador cambia de máquina Maglev o la tabla se llena.',
+    },
+    {
+      id: 'hashing-de-maglev',
+      compromiso:
+        'El hashing consistente de Maglev: una tabla de búsqueda de tamaño primo, una permutación por servidor sacada de un desplazamiento y un salto, y el llenado por turnos que da casi las mismas casillas a cada servidor a cambio de mover algunas más cuando uno cae.',
+    },
+    {
+      id: 'una-tabla-de-siete-casillas',
+      compromiso:
+        'El ejemplo del artículo de Maglev con una tabla de siete casillas y tres servidores, llenado paso a paso, y qué casillas cambian de dueño cuando se quita uno.',
+    },
+    {
+      id: 'maglev-frente-al-anillo',
+      compromiso:
+        'En qué se diferencia el hashing de Maglev del anillo de Karger: el anillo prima mover pocas claves y necesita tablas enormes para repartir parejo, Maglev prima el reparto parejo y acepta mover algo más.',
+    },
+    {
+      id: 'control-de-flujo-por-servidor',
+      compromiso:
+        'La forma más simple de no saturar un servidor dentro del centro de datos: un límite de peticiones activas por conexión, por qué el libro de SRE propone 100 y por qué protege poco.',
+    },
+    {
+      id: 'pato-cojo',
+      compromiso:
+        'El estado de pato cojo: un servidor que se va a apagar avisa a sus clientes, termina lo que tiene y deja de recibir peticiones nuevas, y cómo se entera un cliente que no tenía conexiones activas.',
+    },
+    {
+      id: 'subconjuntos',
+      compromiso:
+        'Por qué cada cliente habla solo con un subconjunto de servidores (cada conexión cuesta memoria y comprobaciones de salud en los dos extremos) y por qué al azar sale mal: con 300 clientes, 300 servidores y un 30 %, el menos cargado recibe el 63 % de la media y el más cargado el 121 %.',
+    },
+    {
+      id: 'subconjuntos-deterministas',
+      compromiso:
+        'El algoritmo de subconjuntos deterministas de Google: agrupar clientes en rondas, barajar la lista de servidores con la misma semilla en cada ronda y repartir trozos, para que cada servidor tenga casi los mismos clientes.',
+    },
+    {
+      id: 'politicas-de-reparto',
+      compromiso:
+        'Por qué el turno rotatorio simple reparte mal (subconjuntos pequeños, peticiones de coste distinto, máquinas distintas y rendimiento imprevisible) y qué mejoran el turno rotatorio entre los menos cargados y el turno rotatorio con pesos.',
+    },
+    {
+      id: 'celdas-y-trabajos',
+      compromiso:
+        'Lo que gestiona Borg: celdas de unas 10.000 máquinas de mediana, trabajos hechos de tareas, allocs que reservan recursos, prioridades de producción y de lotes, cuotas y nombres para encontrar cada tarea.',
+    },
+    {
+      id: 'el-borgmaster',
+      compromiso:
+        'El Borgmaster, un proceso lógico replicado cinco veces que guarda el estado de la celda con Paxos, sus puntos de control y Fauxmaster, un simulador fiel que reproduce la celda para depurar y probar cambios.',
+    },
+    {
+      id: 'colocar-una-tarea',
+      compromiso:
+        'Cómo coloca Borg una tarea: primero comprueba qué máquinas cumplen sus restricciones y tienen sitio, luego las puntúa, y la diferencia entre repartir la carga (peor ajuste) y apretarla (mejor ajuste), con la expulsión de tareas de menor prioridad.',
+    },
+    {
+      id: 'planificar-deprisa',
+      compromiso:
+        'Los tres trucos que hacen que el planificador de Borg aguante celdas grandes: guardar en caché las puntuaciones, tratar igual a las tareas equivalentes y mirar solo máquinas al azar hasta tener bastantes candidatas.',
+    },
+    {
+      id: 'el-borglet-y-el-aislamiento',
+      compromiso:
+        'El Borglet, el agente de cada máquina que arranca y para tareas, y el aislamiento con chroot y contenedores de cgroups, con la diferencia entre recursos comprimibles como la CPU, que se pueden quitar sin matar la tarea, y los que no.',
+    },
+    {
+      id: 'recuperar-lo-reservado',
+      compromiso:
+        'Por qué Borg separa el límite que pide una tarea de lo que reserva para ella según su uso real, y cómo eso deja que un 20 % de la carga de una celda mediana corra en recursos recuperados. Y la compactación de celdas como forma de medir una política.',
+    },
+    {
+      id: 'lecciones-de-borg',
+      compromiso:
+        'Las lecciones que cuentan los autores de Borg (los trabajos como única forma de agrupar, una dirección IP por máquina, las allocs, y que gestionar una celda también es dar nombre a los servicios y repartir su carga) y lo que Kubernetes cambió por ellas.',
+    },
+  ],
+  prerrequisitos: ['pila-de-red', 'repartir-datos'],
+  dialogaCon: [
+    'resiliencia-entre-servicios',
+    'fiabilidad',
+    'paxos',
+    'salir-del-proceso',
+    'colas-y-contrapresion',
+  ],
+  laminas: ['lam-camino-de-un-paquete-por-maglev'],
+  instrumentos: ['ins-tabla-de-maglev', 'ins-subconjuntos'],
+  rayosx: ['rx-tabla-de-conexiones'],
+  terminos: [
+    'direccion-ip-virtual',
+    'retorno-directo-del-servidor',
+    'hashing-de-maglev',
+    'pato-cojo',
+    'subconjunto-de-servidores',
+    'turno-rotatorio-ponderado',
+    'celda-de-borg',
+    'recuperacion-de-recursos',
+  ],
+  fuentes: [
+    '16_lib_2016_google_sre_19_load_balancing_frontend',
+    '16_lib_2016_google_sre_20_load_balancing_datacenter',
+    '16_pap_2016_eisenbud_maglev_software_load_balancer_nsdi',
+    '16_pap_2015_verma_borg_cluster_management_google_eurosys',
+  ],
+  hiperaristas: ['he-distributed-systems-and-system-design'],
+});
+
 export const volumen7: PlanDeVolumen = {
   numero: 7,
   nombre: 'Sistemas',
@@ -6289,6 +6435,7 @@ export const volumen7: PlanDeVolumen = {
     c47,
     c48,
     c49,
+    c50,
   ],
 };
 

@@ -9,6 +9,7 @@
 import { z } from 'zod';
 import { ACCESOS } from '#dominio/catalogo/recurso.ts';
 import type { Prerrequisito } from '#dominio/catalogo/recurso.ts';
+import type { CorreccionDeObra } from '#dominio/catalogo/correcciones.ts';
 import {
   CATEGORIAS,
   FAMILIAS_DE_LICENCIA,
@@ -321,6 +322,44 @@ export const esquemaDeCorrecciones = z.array(
     motivo: texto,
     fuentes: z.array(idObra),
   }) satisfies z.ZodType<CorreccionDeContenido>,
+);
+
+/** Una fila de `datos/correcciones/catalogo.json`: un campo del catálogo, lo que dice y lo que debe decir. */
+const filaDelCatalogo = <
+  const C extends readonly [string, ...string[]],
+  D extends z.ZodType,
+  N extends z.ZodType,
+>(
+  campos: C,
+  dice: D,
+  debeDecir: N,
+) =>
+  z.strictObject({
+    id: idObra,
+    campo: z.enum(campos),
+    dice,
+    debeDecir,
+    motivo: texto,
+    prueba: texto,
+  });
+
+const direccionOVacio = z
+  .string()
+  .refine(
+    (valor) => valor === '' || /^https?:\/\/\S+$/u.test(valor),
+    'tiene que ser una dirección web o estar vacío',
+  );
+
+/** `datos/correcciones/catalogo.json`: lo que el catálogo dice mal de una obra, comprobado en su archivo. */
+export const esquemaDeCorreccionesDelCatalogo = z.array(
+  z.discriminatedUnion('campo', [
+    filaDelCatalogo(['title', 'license'], texto, texto),
+    filaDelCatalogo(['canonical_url'], z.string(), direccionOVacio),
+    filaDelCatalogo(['authors'], z.array(texto), z.array(texto).min(1)),
+    filaDelCatalogo(['year', 'first_year'], anio, anio),
+    filaDelCatalogo(['license_family'], z.enum(FAMILIAS_DE_LICENCIA), z.enum(FAMILIAS_DE_LICENCIA)),
+    filaDelCatalogo(['local_path'], texto, z.null()),
+  ]) satisfies z.ZodType<CorreccionDeObra>,
 );
 
 /** `datos/ortografia/grafo.es.json`: elemento → campo original → texto con tildes. */

@@ -99,7 +99,9 @@ function explicar(problema: z.core.$ZodIssue, valor: unknown): string {
         ? `${crudo(valor)} es mayor que ${problema.maximum}`
         : `${crudo(valor)} tiene que ser menor que ${problema.maximum}`;
     case 'invalid_union':
-      return 'no encaja con ninguna de las formas admitidas';
+      return typeof valor === 'string' || typeof valor === 'number'
+        ? `«${crudo(valor)}» no encaja con ninguna de las formas admitidas`
+        : 'no encaja con ninguna de las formas admitidas';
     case 'invalid_key':
       return `la clave «${String(problema.path.at(-1))}» no es válida`;
     case 'invalid_element':

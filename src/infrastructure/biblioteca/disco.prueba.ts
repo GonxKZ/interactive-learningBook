@@ -23,6 +23,7 @@ const TABLAS_VACIAS = async (): Promise<void> => {
   await escribir('datos/correcciones/accesos.json', '{}');
   await escribir('datos/correcciones/prerrequisitos.json', '{}');
   await escribir('datos/correcciones/grafo.json', '[]');
+  await escribir('datos/correcciones/catalogo.json', '[]');
 };
 
 describe('leer del disco', () => {
@@ -45,12 +46,13 @@ describe('leer del disco', () => {
 });
 
 describe('las correcciones', () => {
-  it('exigen las tres tablas escritas a mano', async () => {
+  it('exigen las cuatro tablas escritas a mano', async () => {
     const { problemas } = await leerCorrecciones(repositorio);
     expect(problemas).toEqual([
       'Falta datos/correcciones/accesos.json.',
       'Falta datos/correcciones/prerrequisitos.json.',
       'Falta datos/correcciones/grafo.json.',
+      'Falta datos/correcciones/catalogo.json.',
     ]);
   });
 
@@ -58,11 +60,40 @@ describe('las correcciones', () => {
     await escribir('datos/correcciones/accesos.json', '{"norma-c": {"acceso": "regalo", "motivo": "Sí"}}');
     await escribir('datos/correcciones/prerrequisitos.json', '{');
     await escribir('datos/correcciones/grafo.json', '{}');
+    await escribir(
+      'datos/correcciones/catalogo.json',
+      JSON.stringify([
+        { id: 'norma-c', campo: 'year', dice: '2011', debeDecir: 2012, motivo: 'Sí.', prueba: 'Portada.' },
+        {
+          id: 'norma-c',
+          campo: 'local_path',
+          dice: 'a.pdf',
+          debeDecir: 'b.pdf',
+          motivo: 'Sí.',
+          prueba: 'Portada.',
+        },
+        {
+          id: 'norma-c',
+          campo: 'canonical_url',
+          dice: '',
+          debeDecir: 'ftp://x',
+          motivo: 'Sí.',
+          prueba: 'Portada.',
+        },
+        { id: 'norma-c', campo: 'title', dice: 'A', debeDecir: 'B', motivo: 'Sí.', prueba: '' },
+        { id: 'norma-c', campo: 'decade', dice: 'A', debeDecir: 'B', motivo: 'Sí.', prueba: 'Portada.' },
+      ]),
+    );
     const { problemas } = await leerCorrecciones(repositorio);
     expect(problemas).toEqual([
       'datos/correcciones/accesos.json › norma-c › acceso: «regalo» no es ninguno de los valores admitidos (obra-abierta, documentacion-oficial, borrador-de-norma, propuesta, copia-autorizada, parcialmente-gratuita).',
       'datos/correcciones/prerrequisitos.json: no es JSON.',
       'datos/correcciones/grafo.json: se esperaba una lista y hay un objeto.',
+      'datos/correcciones/catalogo.json › [0] («norma-c») › dice: se esperaba un número y hay el texto «2011».',
+      'datos/correcciones/catalogo.json › [1] («norma-c») › debeDecir: se esperaba null y hay el texto «b.pdf».',
+      'datos/correcciones/catalogo.json › [2] («norma-c») › debeDecir: tiene que ser una dirección web o estar vacío.',
+      'datos/correcciones/catalogo.json › [3] («norma-c») › prueba: no puede estar vacío.',
+      'datos/correcciones/catalogo.json › [4] («norma-c») › campo: «decade» no encaja con ninguna de las formas admitidas.',
     ]);
   });
 
@@ -97,6 +128,15 @@ describe('las correcciones', () => {
         },
       ]),
     );
+    const fila = {
+      id: 'norma-c',
+      campo: 'year',
+      dice: 2011,
+      debeDecir: 2012,
+      motivo: 'La portada dice 2012.',
+      prueba: 'Página 1.',
+    };
+    await escribir('datos/correcciones/catalogo.json', JSON.stringify([fila]));
     await escribir('datos/ortografia/grafo.es.json', '{"ms-1990-abierto": {"era": "Época"}}');
     const { correcciones, problemas } = await leerCorrecciones(repositorio);
     expect(problemas).toEqual([]);
@@ -110,6 +150,7 @@ describe('las correcciones', () => {
       ]),
     );
     expect(correcciones.grafo).toHaveLength(1);
+    expect(correcciones.catalogo).toEqual([fila]);
     expect(correcciones.ortografia).toEqual(new Map([['ms-1990-abierto', new Map([['era', 'Época']])]]));
   });
 

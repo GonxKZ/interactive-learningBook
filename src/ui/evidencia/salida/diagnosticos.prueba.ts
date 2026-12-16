@@ -1,7 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import { comoSeGuarda } from '../../../../pruebas/visores/guardado.ts';
 import { leerDiagnosticos } from './diagnosticos.ts';
 import type { Diagnostico, Ubicacion } from './diagnosticos.ts';
 
@@ -350,6 +351,51 @@ describe('los detectores de memoria y de carreras', () => {
     ]);
     expect(bloques.map(({ lineas }) => lineas.length)).toEqual([6, 4, 5, 9]);
     expect(tipos(bloques)).toEqual(['texto', 'resumen', 'diagnostico', 'resumen']);
+  });
+});
+
+describe('lo que se guarda', () => {
+  const casos = readdirSync(CARPETA).flatMap((ejemplo) => {
+    const { pasos } = esquemaDeResultado.parse(
+      JSON.parse(readFileSync(join(CARPETA, ejemplo, 'resultados.json'), 'utf8')),
+    );
+    return pasos.flatMap(({ id, salida, errores }) =>
+      [salida, errores]
+        .filter((texto) => texto !== comoSeGuarda(texto))
+        .map((texto) => ({ ejemplo, id, texto })),
+    );
+  });
+
+  it('hay salidas con procesos y direcciones con las que probarlo', () => {
+    expect(casos.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it.each(casos)('$ejemplo, $id: sin procesos ni direcciones se lee igual', ({ ejemplo, texto }) => {
+    const { archivos } = esquemaDeManifiesto.parse(
+      JSON.parse(readFileSync(join(CARPETA, ejemplo, 'manifiesto.json'), 'utf8')),
+    );
+    const esencia = (bloques: readonly Diagnostico[]) =>
+      bloques.map(({ clase, gravedad, causa, lineas }) => ({
+        clase,
+        gravedad,
+        causa: lugar(causa),
+        lineas: lineas.map((linea) => [linea.clase, linea.propia, lugar(linea.ubicacion)]),
+      }));
+    expect(esencia(leerDiagnosticos(comoSeGuarda(texto), archivos))).toEqual(
+      esencia(leerDiagnosticos(texto, archivos)),
+    );
+  });
+
+  it('ThreadSanitizer, tal como lo guarda evidencia en uno de sus ejemplos modelo', () => {
+    const guardado = [
+      '==================',
+      'WARNING: ThreadSanitizer: data race (pid=‹pid›)',
+      '  Read of size 4 at ‹A› by thread T2:',
+      '    #0 sumar() carrera.cpp:8 (carrera+0x13aa) (BuildId: 57b65ccb99fe0c6dccda6f19c86304ed80dc10f0)',
+    ].join('\n');
+    expect(resumir(leerDiagnosticos(guardado, ['carrera.cpp']))).toEqual([
+      { gravedad: 'aviso', mensaje: 'ThreadSanitizer: data race (pid=‹pid›)', causa: 'carrera.cpp:8' },
+    ]);
   });
 });
 

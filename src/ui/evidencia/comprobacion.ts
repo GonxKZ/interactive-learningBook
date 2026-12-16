@@ -11,7 +11,7 @@ import type {
   ResultadoDePaso,
 } from '#dominio/evidencia/evidencia.ts';
 
-const DETECTORES: Readonly<Record<Detector, string>> = {
+const NOMBRE_DEL_DETECTOR: Readonly<Record<Detector, string>> = {
   address: 'AddressSanitizer',
   undefined: 'UndefinedBehaviorSanitizer',
   thread: 'ThreadSanitizer',
@@ -36,7 +36,7 @@ export function queSeEspera(espera: Expectativa): string {
     case 'muere-por':
       return `muere por la señal ${espera.senal}`;
     case 'detectado-por':
-      return `${DETECTORES[espera.herramienta]} encuentra el fallo`;
+      return `${NOMBRE_DEL_DETECTOR[espera.herramienta]} encuentra el fallo`;
   }
 }
 

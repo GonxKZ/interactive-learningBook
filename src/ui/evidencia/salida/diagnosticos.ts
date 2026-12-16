@@ -71,6 +71,12 @@ interface Regla {
 // Trozos de expresión regular que se repiten. `lugar` es lo que se enlaza.
 const ARCHIVO = String.raw`(?<archivo>[^\s:][^:]*?)`;
 const POSICION = String.raw`(?<linea>\d+)(?::(?<columna>\d+))?`;
+/**
+ * Al guardar una salida, el número de proceso de los detectores pasa a ser ‹pid› y cada dirección de
+ * memoria, una letra: ‹A›, ‹A+0x10›. Las reglas leen igual las dos formas.
+ */
+const PROCESO = String.raw`==(?:\d+|‹pid›)==`;
+const DIRECCION = String.raw`(?:0x[0-9A-Fa-f]+|‹[^›\s]+›)`;
 const regla = (patron: string, clase: ClaseDeLinea, extra: Omit<Regla, 'patron' | 'clase'> = {}): Regla => ({
   patron: new RegExp(patron, 'du'),
   clase,
@@ -88,7 +94,7 @@ const REGLAS: readonly Regla[] = [
   regla(String.raw`^For more information about (?:this|an) error, try `, 'resumen'),
   regla(String.raw`^Some errors have detailed explanations: `, 'resumen'),
   regla(String.raw`^SUMMARY: \w+: `, 'resumen'),
-  regla(String.raw`^==\d+==ABORTING$`, 'resumen'),
+  regla(String.raw`^${PROCESO}ABORTING$`, 'resumen'),
   regla(String.raw`^ThreadSanitizer: reported \d+ warnings?$`, 'resumen'),
   regla(String.raw`^collect2: error: ld returned \d+ exit status$`, 'resumen'),
   regla(String.raw`^\S+: error: linker command failed`, 'resumen'),
@@ -153,13 +159,13 @@ const REGLAS: readonly Regla[] = [
     },
   ),
   regla(
-    String.raw`^thread '[^']*'(?: \(\d+\))? panicked at (?<lugar>(?<archivo>[^\s:]+):(?<linea>\d+):(?<columna>\d+)):$`,
+    String.raw`^thread '[^']*'(?: \((?:\d+|‹tid›)\))? panicked at (?<lugar>(?<archivo>[^\s:]+):(?<linea>\d+):(?<columna>\d+)):$`,
     'titular',
     { gravedad: 'error', mensajeEnLaSiguiente: true },
   ),
 
   // Titulares sin lugar.
-  regla(String.raw`^==\d+==ERROR: (?<mensaje>\w+Sanitizer: .*)$`, 'titular', { gravedad: 'error' }),
+  regla(String.raw`^${PROCESO}ERROR: (?<mensaje>\w+Sanitizer: .*)$`, 'titular', { gravedad: 'error' }),
   regla(String.raw`^WARNING: (?<mensaje>\w+Sanitizer: .*)$`, 'titular', { gravedad: 'aviso' }),
   regla(String.raw`^(?<gravedad>error|warning)(?:\[E\d+\])?: (?<mensaje>.*)$`, 'titular'),
   regla(String.raw`^(?<gravedad>fatal error): (?<mensaje>.*)$`, 'titular'),
@@ -200,8 +206,8 @@ const REGLAS: readonly Regla[] = [
   // Notas.
   regla(String.raw`^\s*= (?:note|help): `, 'nota'),
   regla(String.raw`^(?:note|help): `, 'nota'),
-  regla(String.raw`^(?:READ|WRITE) of size \d+ at 0x[0-9a-f]+ thread `, 'nota'),
-  regla(String.raw`^0x[0-9a-f]+ is located `, 'nota'),
+  regla(String.raw`^(?:READ|WRITE) of size \d+ at ${DIRECCION} thread `, 'nota'),
+  regla(String.raw`^${DIRECCION} is located `, 'nota'),
   regla(String.raw`^(?:freed|previously allocated) by thread .* here:$`, 'nota'),
   regla(String.raw`^(?:Direct|Indirect) leak of `, 'nota'),
   regla(
@@ -212,13 +218,13 @@ const REGLAS: readonly Regla[] = [
   regla(String.raw`^\s+(?:Thread T\d+|Mutex M\d+) .*:$`, 'nota'),
   regla(String.raw`^\s+what\(\):\s`, 'nota'),
   regla(
-    String.raw`^\s+(?:Address 0x[0-9A-Fa-f]+ is |Block was alloc'd at$|Uninitialised value was created by )`,
+    String.raw`^\s+(?:Address ${DIRECCION} is |Block was alloc'd at$|Uninitialised value was created by )`,
     'nota',
   ),
   regla(String.raw`^ptxas info\s*: `, 'nota'),
 
   // Pilas.
-  regla(String.raw`^\s+#\d+ 0x[0-9a-f]+ in .+? (?<lugar>(?<archivo>[^\s()]+):${POSICION})$`, 'pila'),
+  regla(String.raw`^\s+#\d+ ${DIRECCION} in .+? (?<lugar>(?<archivo>[^\s()]+):${POSICION})$`, 'pila'),
   regla(String.raw`^\s+#\d+ \S+ (?<lugar>(?<archivo>[^\s()]+):${POSICION}) \(`, 'pila'),
   regla(String.raw`^\s+#\d+ `, 'pila'),
   regla(String.raw`^\s+File "(?<lugar>(?<archivo>[^"]+)", line (?<linea>\d+))(?:, in .+)?$`, 'pila', {
@@ -227,11 +233,8 @@ const REGLAS: readonly Regla[] = [
   regla(String.raw`^\s+at [\w$.<>/]+\((?<lugar>(?<archivo>[^:()]+):(?<linea>\d+))\)$`, 'pila'),
   regla(String.raw`^\s+at .+$`, 'pila'),
   regla(String.raw`^\s+\.\.\. \d+ more$`, 'pila'),
-  regla(
-    String.raw`^\s+(?:at|by) 0x[0-9A-Fa-f]+: .+? \((?<lugar>(?<archivo>[^():]+):(?<linea>\d+))\)$`,
-    'pila',
-  ),
-  regla(String.raw`^\s+(?:at|by) 0x[0-9A-Fa-f]+: `, 'pila'),
+  regla(String.raw`^\s+(?:at|by) ${DIRECCION}: .+? \((?<lugar>(?<archivo>[^():]+):(?<linea>\d+))\)$`, 'pila'),
+  regla(String.raw`^\s+(?:at|by) ${DIRECCION}: `, 'pila'),
 
   // Código citado y lo que se dibuja debajo.
   regla(String.raw`^\s*\d+\s+\|`, 'extracto'),
@@ -240,8 +243,8 @@ const REGLAS: readonly Regla[] = [
   regla(String.raw`^\s*[\^~][\^~\s]*$`, 'marca'),
 ];
 
-/** Valgrind pone `==pid== ` delante de cada línea. */
-const PREFIJO_DE_VALGRIND = /^==\d+== /u;
+/** Valgrind pone `==pid== ` delante de cada línea; al guardarse, `==‹pid›== `. */
+const PREFIJO_DE_VALGRIND = new RegExp(String.raw`^${PROCESO} `, 'u');
 
 interface LineaLeida extends LineaDeDiagnostico {
   readonly regla: Regla | null;

@@ -168,7 +168,7 @@ export const fraseDeAsistente = reglaDeFrases(
     gravedad: 'error',
     familia: 'formulas',
     detecta:
-      'Frases de quien atiende una consulta: «¡Claro!», «aquí tienes», «espero que te sirva», «según la información disponible».',
+      'Frases de quien atiende una consulta: «¡Claro!», «aquí tienes un resumen», «espero que te sirva», «según la información disponible».',
     porQue:
       'Delatan un texto pegado de una conversación con un asistente. Un libro no contesta a nadie ni avisa de lo que sabe.',
     arreglo: 'Quítala. Si hacía de transición, la frase siguiente suele bastar sola.',
@@ -177,7 +177,7 @@ export const fraseDeAsistente = reglaDeFrases(
     enCualquierSitio: [
       '¡(claro|por supuesto)',
       '(espero|ojalá) que (esto |este [^.]{0,30})?(te|le|os|les) (sirva|resulte útil|resulte de ayuda|haya servido|ayude|haya ayudado)',
-      'aquí (tienes|tiene|tenéis)',
+      'aquí (tienes|tiene|tenéis) (un|una) (breve |pequeño |pequeña |rápido |rápida )?(resumen|explicación|lista|versión|guía|desglose)',
       'si (tienes|tiene|tenéis) (más|alguna|cualquier|otra) (pregunta|duda|consulta)',
       'no (dudes|dude|dudéis) en',
       '¿(quieres|te gustaría|deseas|desea|prefieres) que (te )?(añada|amplíe|explique|profundice|incluya|prepare|muestre|escriba|haga)',

@@ -204,7 +204,7 @@ describe('frases de asistente', () => {
       ['¡Por supuesto! Aquí va.', '¡Por supuesto'],
       ['Espero que te sirva.', 'Espero que te sirva'],
       ['Ojalá que esto te resulte útil.', 'Ojalá que esto te resulte útil'],
-      ['Aquí tienes los dos archivos.', 'Aquí tienes'],
+      ['Aquí tienes un resumen de lo visto.', 'Aquí tienes un resumen'],
       ['Si tienes alguna pregunta, escribe.', 'Si tienes alguna pregunta'],
       ['No dudes en probarlo.', 'No dudes en'],
       ['¿Quieres que añada otro ejemplo?', '¿Quieres que añada'],
@@ -230,6 +230,7 @@ describe('frases de asistente', () => {
     calla(fraseDeAsistente, [
       'Está claro que no cabe.',
       'Aquí está el problema.',
+      'Aquí tienes los dos archivos.',
       'Si tienes un puntero, tienes una dirección.',
       'El nombre indica el tipo.',
     ]);

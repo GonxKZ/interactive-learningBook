@@ -13,7 +13,9 @@ export interface Rotulo {
   readonly contexto: string;
 }
 
-interface Titulado { readonly titulo: string }
+interface Titulado {
+  readonly titulo: string;
+}
 type AnatomiaTitulada = Titulado & Pick<Anatomia, 'piezas'>;
 
 function si<Cosa>(cosa: Cosa | undefined, rotulo: (cosa: Cosa) => Rotulo | null): Rotulo | null {

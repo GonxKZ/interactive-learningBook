@@ -1882,6 +1882,1148 @@ const c16 = planificar({
   hiperaristas: ['he-dsa-and-cache-conscious-layouts', 'he-game-engines-graphics-and-dod-ecs'],
 });
 
+const c17 = planificar({
+  id: 'dividir-un-sistema',
+  titulo: 'Dividir para entender',
+  pregunta:
+    'Mi programa ya tiene veinte archivos y cada cambio toca diez: ¿con qué criterio se parte un sistema en piezas para que los cambios toquen pocas, y qué cuesta cada frontera?',
+  promesa:
+    'Sabrás partir un sistema según las decisiones que pueden cambiar, ordenar las piezas por quién usa a quién, distinguir la complejidad que trae el problema de la que añade la solución y decir qué es un patrón de diseño y cuándo sobra.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'sistema-no-es-algoritmo',
+      compromiso:
+        'Por qué diseñar un sistema se parece poco a diseñar un algoritmo según Lampson: requisitos que cambian, muchas interfaces internas y ninguna medida clara del éxito.',
+    },
+    {
+      id: 'niveles-de-the',
+      compromiso:
+        'Cómo Dijkstra ordenó el sistema THE en seis niveles estrictos, qué recurso esconde cada uno a los de arriba (procesador, tambor, consola, periféricos) y por qué el operador quedó en el nivel 5.',
+    },
+    {
+      id: 'probar-de-abajo-arriba',
+      compromiso:
+        'Cómo los niveles permitieron probar THE de abajo arriba con procesos de prueba, y por qué sin ellos el número de estados que había que provocar habría hecho imposible la prueba exhaustiva.',
+    },
+    {
+      id: 'goto-y-estructura',
+      compromiso:
+        'Qué argumentaba Dijkstra contra el goto (acercar el texto del programa al proceso que ejecuta) y por qué esa idea lleva a construir programas con piezas de entrada y salida únicas.',
+    },
+    {
+      id: 'dos-divisiones-de-kwic',
+      compromiso:
+        'Las dos formas de dividir el índice KWIC de Parnas, por pasos del diagrama de flujo o por decisiones escondidas, y qué módulos cambian en cada una ante los cambios probables que él enumera.',
+    },
+    {
+      id: 'esconder-una-decision',
+      compromiso:
+        'Cómo se elige qué esconde cada módulo empezando por la lista de decisiones difíciles o probables de cambiar, y por qué entonces los módulos dejan de coincidir con los pasos del proceso.',
+    },
+    {
+      id: 'quien-usa-a-quien',
+      compromiso:
+        'La relación «usa» de Parnas (A usa B si A solo funciona bien cuando B está bien implementado), por qué conviene que no tenga ciclos y cómo permite entregar subconjuntos del sistema.',
+    },
+    {
+      id: 'acoplamiento-y-cohesion',
+      compromiso:
+        'Qué significan acoplamiento y cohesión contados en cambios: cuántos módulos hay que tocar para cada cambio probable y cuántas cosas distintas cambian dentro de un módulo.',
+    },
+    {
+      id: 'precio-de-una-frontera',
+      compromiso:
+        'Qué cuesta cada frontera entre piezas en una máquina real (llamadas indirectas, copias, conversiones de formato) y cuándo una capa de más se nota en el tiempo de ejecución.',
+    },
+    {
+      id: 'esencial-y-accidental',
+      compromiso:
+        'La distinción de Brooks entre la dificultad esencial y la accidental del software, y su cuenta de que, si lo accidental no pasa de 9/10 del esfuerzo, quitarlo no da un orden de magnitud.',
+    },
+    {
+      id: 'complejidad-del-estado',
+      compromiso:
+        'Por qué Moseley y Marks señalan el estado y el orden de ejecución como las fuentes principales de complejidad, y cómo separan el estado esencial del que solo existe para ir más deprisa.',
+    },
+    {
+      id: 'pistas-de-lampson',
+      compromiso:
+        'Algunas pistas de Lampson con su ejemplo (hacer una cosa y hacerla bien, separar el caso normal del peor caso, reutilizar una buena idea en vez de generalizarla) y por qué él mismo dice que no son reglas.',
+    },
+    {
+      id: 'objetivos-y-tecnicas',
+      compromiso:
+        'Los objetivos que Lampson propone en 2020 para un sistema (simple, a tiempo, eficiente, adaptable, fiable y agradable) y sus tres técnicas: aproximar, avanzar por pasos y dividir.',
+    },
+    {
+      id: 'que-es-un-patron',
+      compromiso:
+        'Qué es un patrón de diseño según Gamma y otros en 1993 (un tema de diseño que se repite, con nombre, intención y consecuencias) y cómo se juzga en este libro: por lo que ocupa, las indirecciones que añade y el cambio que absorbe.',
+    },
+    {
+      id: 'cuando-sobra-un-patron',
+      compromiso:
+        'Cómo se reconoce que un patrón sobra: cuando el cambio que absorbe no va a llegar, cuando el lenguaje ya lo resuelve o cuando su coste en memoria e indirecciones es mayor que lo que ahorra.',
+    },
+  ],
+  prerrequisitos: ['objetos-y-abstraccion', 'procesos'],
+  dialogaCon: [
+    'interprete',
+    'herencia-y-despacho',
+    'paradigmas',
+    'arquitecturas-de-software',
+    'disenar-un-sistema',
+  ],
+  hitos: ['ms-1968-dijkstra-structured-programming', 'ms-1968-dijkstra-the-layered-os'],
+  laminas: ['lam-niveles-de-the'],
+  instrumentos: ['ins-dos-divisiones-de-kwic', 'ins-grafo-de-usos'],
+  terminos: [
+    'ocultacion-de-informacion',
+    'relacion-usa',
+    'acoplamiento',
+    'cohesion',
+    'complejidad-esencial',
+    'complejidad-accidental',
+    'patron-de-diseno',
+  ],
+  fuentes: [
+    '16_pap_1968_dijkstra_the_multiprogramming_system_ewd196',
+    '05-1968-dijkstra-ewd215-go-to-considered-harmful',
+    '05-1972-parnas-criteria-decomposing-systems-into-modules',
+    '16_pap_1979_parnas_designing_software_extension_contraction',
+    '16_pap_1986_brooks_no_silver_bullet_unc_tr86_020',
+    '16_pap_2006_moseley_marks_out_of_the_tar_pit',
+    '16_pap_1983_lampson_hints_for_computer_system_design',
+    '16_pap_2020_lampson_hints_and_principles_computer_system_design',
+    '16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop',
+  ],
+  hiperaristas: ['he-design-patterns-across-every-domain'],
+});
+
+const c18 = planificar({
+  id: 'patrones-clasicos-de-comportamiento',
+  titulo: 'Patrones clásicos I: comportamiento',
+  pregunta:
+    'Si escribo Strategy con una clase base y un unique_ptr, ¿cuántas peticiones de memoria y cuántos saltos de puntero pago en cada llamada, y qué me daría una lambda o un switch en su lugar?',
+  promesa:
+    'Sabrás dibujar en memoria Strategy, State, Observer, Command y los demás patrones de comportamiento de los GoF, contar lo que cuesta cada llamada, escribir la alternativa con funciones, variantes o plantillas y decidir cuándo el patrón sobra.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'de-donde-salen',
+      compromiso:
+        'Cómo nació el catálogo de los GoF (el artículo de ECOOP 1993 y el libro de 1994) y qué añadió POSA2 para concurrencia y red, sin repetir las fichas del libro.',
+    },
+    {
+      id: 'strategy-en-memoria',
+      compromiso:
+        'Strategy como objeto con funciones virtuales: la petición de memoria, el puntero a la tabla virtual y los dos saltos de cada llamada, dibujados byte a byte.',
+    },
+    {
+      id: 'strategy-sin-objetos',
+      compromiso:
+        'Las alternativas a Strategy (puntero a función, lambda como parámetro de plantilla, std::function con su búfer pequeño) y lo que cuesta cada una en bytes, saltos y código generado.',
+    },
+    {
+      id: 'estado-con-switch',
+      compromiso:
+        'Cómo se escribe una máquina de estados con un enum y un switch, y en qué momento empieza a doler: estados con datos propios y transiciones repartidas por todo el código.',
+    },
+    {
+      id: 'objetos-estado',
+      compromiso:
+        'El patrón State con objetos estado estáticos o creados en cada transición, sus acciones de entrada y salida y la memoria que usa cada opción.',
+    },
+    {
+      id: 'maquinas-de-estados-compuestas',
+      compromiso:
+        'Máquinas de estados concurrentes, jerárquicas y con pila (como la de Nystrom para un personaje que dispara mientras salta), y qué problema resuelve cada una.',
+    },
+    {
+      id: 'estados-como-funciones',
+      compromiso:
+        'Las máquinas de estados jerárquicas de Samek en C: cada estado es una función con la misma firma, la máquina guarda solo un puntero a la del estado actual y un evento que un estado no trata sube a su estado padre.',
+    },
+    {
+      id: 'observer-por-dentro',
+      compromiso:
+        'Observer como una lista de punteros y una llamada síncrona por observador, por qué no es lento por sí mismo y qué lo vuelve lento cuando se confunde con un sistema de mensajes.',
+    },
+    {
+      id: 'observar-sin-pedir-memoria',
+      compromiso:
+        'Cómo se registran observadores sin pedir memoria cada vez, con una lista enlazada dentro de los propios observadores o un pool de nodos.',
+    },
+    {
+      id: 'observadores-olvidados',
+      compromiso:
+        'Qué pasa cuando se destruye un sujeto o un observador sin darse de baja, y por qué el problema sigue con recolector de basura (el oyente olvidado).',
+    },
+    {
+      id: 'ordenes-como-datos',
+      compromiso:
+        'Command como una llamada convertida en objeto: asignar controles a acciones, dar órdenes a cualquier actor y por qué en lenguajes con clausuras basta una clausura.',
+    },
+    {
+      id: 'deshacer-y-rehacer',
+      compromiso:
+        'Cómo se implementa deshacer y rehacer con un historial de órdenes que saben revertirse, y cuánta memoria ocupa ese historial.',
+    },
+    {
+      id: 'plantilla-y-cadena',
+      compromiso:
+        'Template Method y Chain of Responsibility vistos en memoria: un gancho virtual frente a una función pasada, y una cadena de manejadores como lista enlazada que se recorre hasta que uno responde.',
+    },
+    {
+      id: 'mediador-y-recuerdo',
+      compromiso:
+        'Mediator como un objeto central que conoce a todos y Memento como una copia del estado guardada aparte, con lo que cuesta copiar ese estado.',
+    },
+    {
+      id: 'patrones-que-desaparecen',
+      compromiso:
+        'Por qué según Norvig 16 de los 23 patrones de los GoF desaparecen o se simplifican con tipos y funciones de primera clase, macros, métodos múltiples o módulos, y cuáles quedan en C++ y en Rust.',
+    },
+    {
+      id: 'sustituir-sin-sorpresas',
+      compromiso:
+        'El requisito de subtipo de Liskov y Wing (lo que se puede probar de un tipo debe cumplirse en sus subtipos) y su ejemplo de una pila y una cola con las mismas firmas que no se pueden intercambiar.',
+    },
+  ],
+  prerrequisitos: ['dividir-un-sistema', 'herencia-y-despacho'],
+  dialogaCon: [
+    'clausuras',
+    'envoltorio-de-invocacion',
+    'genericos-o-virtuales',
+    'patrones-empotrados',
+    'patrones-de-juegos',
+  ],
+  hitos: ['ms-1995-gof-posa2-design-patterns'],
+  laboratorios: ['lab11'],
+  laminas: ['lam-strategy-en-cinco-formas'],
+  instrumentos: ['ins-maquina-de-estados', 'ins-historial-de-ordenes'],
+  terminos: ['strategy', 'state', 'observer', 'command', 'requisito-de-subtipo', 'oyente-olvidado'],
+  fuentes: [
+    '16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop',
+    '16_pap_1996_norvig_design_patterns_in_dynamic_programming',
+    '15_lib_2014_nystrom_gpp_command',
+    '15_lib_2014_nystrom_gpp_observer',
+    '15_lib_2014_nystrom_gpp_state',
+    '05-1994-liskov-wing-behavioral-notion-of-subtyping',
+    'samek-2009-uml-statecharts-cpp-2ed',
+  ],
+  lecturas: ['16_com_1994_gamma_helm_johnson_vlissides_design_patterns_gof'],
+  hiperaristas: ['he-design-patterns-across-every-domain'],
+});
+
+const c19 = planificar({
+  id: 'patrones-clasicos-de-estructura',
+  titulo: 'Patrones clásicos II: estructura',
+  pregunta:
+    'Cada vez que envuelvo un objeto en otro para adaptarlo, decorarlo o protegerlo añado un salto de puntero: ¿cuántas capas aguanta un bucle caliente y cuándo merece la pena pagarlas?',
+  promesa:
+    'Sabrás dibujar en memoria Adapter, Bridge, Composite, Decorator, Facade, Flyweight y Proxy, contar las indirecciones que añade cada uno y escribir la versión que resuelve lo mismo al compilar cuando el cambio que absorben no ocurre en ejecución.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'componer-objetos',
+      compromiso:
+        'Qué tienen en común los patrones estructurales (componer objetos o clases en estructuras mayores) y cómo los clasificaba el artículo de 1993 por clase, objeto o compuesto.',
+    },
+    {
+      id: 'adaptar-una-interfaz',
+      compromiso:
+        'Adapter de clase con herencia privada y Adapter de objeto con un puntero y reenvío: qué cuesta cada uno por llamada y cómo se escribe lo mismo en Rust con un tipo nuevo que implementa un rasgo.',
+    },
+    {
+      id: 'separar-abstraccion-e-implementacion',
+      compromiso:
+        'Bridge como un puntero de la abstracción a su implementación, por qué permite cambiar la implementación sin recompilar a los clientes y qué cuesta ese puntero.',
+    },
+    {
+      id: 'arboles-de-objetos',
+      compromiso:
+        'Composite como árbol de nodos con operaciones virtuales, cómo queda repartido por el montón y cómo se guarda el mismo árbol en un array plano con índices al padre.',
+    },
+    {
+      id: 'decorar-por-capas',
+      compromiso:
+        'Decorator como cadena de envoltorios con una petición de memoria y una llamada indirecta por capa, y cómo las plantillas resuelven la cadena al compilar cuando las capas se conocen de antemano.',
+    },
+    {
+      id: 'fachada-y-modulos',
+      compromiso:
+        'Facade como interfaz simple sobre un subsistema y por qué, según Norvig, con un sistema de módulos basta con exportar los nombres adecuados.',
+    },
+    {
+      id: 'compartir-estado-intrinseco',
+      compromiso:
+        'Flyweight como separación entre el estado que se comparte y el que depende del contexto, con el ejemplo del terreno de Nystrom y cuánta memoria ahorra.',
+    },
+    {
+      id: 'tres-proxies',
+      compromiso:
+        'Los tres usos de Proxy que describe el artículo de 1993 (representante remoto, carga bajo demanda y control de acceso) y por qué un puntero inteligente es un proxy.',
+    },
+    {
+      id: 'proxy-remoto-que-engana',
+      compromiso:
+        'Por qué un proxy remoto que se presenta como un objeto local esconde la latencia y los fallos parciales, y qué tiene que decir de eso la nota de Waldo y otros.',
+    },
+    {
+      id: 'envolver-sin-cambiar-el-contrato',
+      compromiso:
+        'Qué debe cumplir un envoltorio para sustituir a lo que envuelve según el requisito de subtipo de Liskov y Wing, con un decorador que rompe una propiedad de historia.',
+    },
+    {
+      id: 'capas-en-un-bucle-caliente',
+      compromiso:
+        'Cuántas capas de envoltorio virtual se notan en un bucle que se ejecuta millones de veces, medido con el ensamblador de la llamada y no con intuiciones.',
+    },
+    {
+      id: 'catalogo-que-cambio',
+      compromiso:
+        'Qué nombres traía la tabla del artículo de 1993 (Solitaire, Glue, Wrapper, Walker) y por qué un catálogo de patrones es un vocabulario que se ajusta con el uso.',
+    },
+  ],
+  prerrequisitos: ['patrones-clasicos-de-comportamiento'],
+  dialogaCon: [
+    'punteros-inteligentes',
+    'rasgos-en-rust',
+    'idiomas-de-cpp-y-rust',
+    'dibujar-menos',
+    'llamadas-remotas',
+  ],
+  laminas: ['lam-composite-en-memoria'],
+  instrumentos: ['ins-cadena-de-decoradores', 'ins-tipos-de-proxy'],
+  terminos: ['adapter', 'bridge', 'composite', 'decorator', 'facade', 'flyweight', 'proxy'],
+  fuentes: [
+    '16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop',
+    '16_pap_1996_norvig_design_patterns_in_dynamic_programming',
+    '15_lib_2014_nystrom_gpp_flyweight',
+    '05-1994-liskov-wing-behavioral-notion-of-subtyping',
+  ],
+  hiperaristas: ['he-design-patterns-across-every-domain'],
+});
+
+const c20 = planificar({
+  id: 'patrones-de-recorrido-y-creacion',
+  titulo: 'Patrones clásicos III: recorrer, interpretar y crear',
+  pregunta:
+    'Mi mini-lenguaje guarda cada expresión como un árbol de objetos con un eval virtual: ¿cuánta memoria gasta ese árbol, por qué es lento y qué cambia si lo recorro con Visitor, con std::variant o desde un array?',
+  promesa:
+    'Sabrás escribir el árbol de un mini-lenguaje de tres formas que dan el mismo resultado, recorrerlo con iteradores y visitantes, medir lo que cuesta cada representación y crear objetos con fábricas, constructores por pasos y prototipos sin caer en un Singleton que no hace falta.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'iteradores-externos-e-internos',
+      compromiso:
+        'La diferencia entre un iterador externo, que el cliente avanza, y uno interno, que llama a una función por elemento, y qué estado guarda cada uno en C++ y en Rust.',
+    },
+    {
+      id: 'doble-despacho',
+      compromiso:
+        'Cómo Visitor elige la operación según dos tipos a la vez con dos llamadas virtuales por nodo, y por qué añadir un tipo de nodo obliga a tocar todos los visitantes.',
+    },
+    {
+      id: 'visitar-con-variant',
+      compromiso:
+        'Cómo std::variant con std::visit, o un enum con match en Rust, hacen el trabajo de Visitor con un conjunto cerrado de tipos y qué se gana y se pierde con ello.',
+    },
+    {
+      id: 'interpretar-un-arbol-de-objetos',
+      compromiso:
+        'El patrón Interpreter aplicado al mini-lenguaje «L»: cada nodo es un objeto con eval, cuánta memoria ocupa una expresión pequeña y por qué Nystrom dice que casi ningún lenguaje usado se ejecuta así.',
+    },
+    {
+      id: 'arbol-en-un-array',
+      compromiso:
+        'Cómo se guarda el mismo árbol en un array de nodos que se refieren por índice, y cuánto cambian la memoria y los saltos de puntero al evaluarlo.',
+    },
+    {
+      id: 'del-arbol-al-bytecode',
+      compromiso:
+        'Por qué el siguiente paso es compilar el árbol a instrucciones para una máquina de pila, y qué se gana en memoria y en tiempo respecto a recorrer el árbol.',
+    },
+    {
+      id: 'tres-evaluadores-un-resultado',
+      compromiso:
+        'Cómo se comprueba que los evaluadores de «L» basados en objetos, en variant y en array dan el mismo valor para miles de programas generados al azar.',
+    },
+    {
+      id: 'constructor-virtual',
+      compromiso:
+        'Factory Method como un constructor que deciden las subclases, Abstract Factory como una familia de fábricas, y su versión con una tabla de funciones de creación indexada por tipo.',
+    },
+    {
+      id: 'construir-por-pasos',
+      compromiso:
+        'Builder para objetos con muchos parámetros opcionales, y cuándo bastan en C++ los inicializadores designados o en Rust un constructor con valores por defecto.',
+    },
+    {
+      id: 'clonar-un-prototipo',
+      compromiso:
+        'Prototype como creación por copia de una instancia ya configurada, las funciones de generación de Nystrom y los prototipos para describir datos de juego que heredan unos de otros.',
+    },
+    {
+      id: 'lenguajes-de-prototipos',
+      compromiso:
+        'Cómo Self y JavaScript construyen objetos a partir de prototipos y no de clases, y qué cuenta Nystrom de su experiencia al intentar programar así.',
+    },
+    {
+      id: 'singleton-y-su-precio',
+      compromiso:
+        'Por qué Singleton junta dos problemas distintos (una sola instancia y acceso global), qué cuesta tener estado global y cuándo se inicializa una variable estática en C++.',
+    },
+    {
+      id: 'en-lugar-de-un-singleton',
+      compromiso:
+        'Qué hacer en vez de un Singleton: comprobar si la clase hace falta, pasar la instancia como parámetro, colgarla de una clase base o de otro objeto que ya es único.',
+    },
+    {
+      id: 'crear-con-funciones-y-tipos',
+      compromiso:
+        'Por qué Norvig ve más simples las fábricas con tipos de primera clase y el Builder con métodos múltiples, y qué queda de ellos en C++ y Rust.',
+    },
+  ],
+  prerrequisitos: ['patrones-clasicos-de-comportamiento', 'interprete'],
+  dialogaCon: [
+    'maquina-virtual',
+    'iteradores-y-rangos',
+    'construir-y-destruir',
+    'patrones-funcionales',
+    'patrones-de-juegos',
+  ],
+  laminas: ['lam-tres-arboles-de-l'],
+  instrumentos: ['ins-evaluador-de-l', 'ins-doble-despacho'],
+  terminos: [
+    'visitor',
+    'doble-despacho',
+    'interpreter',
+    'factory-method',
+    'abstract-factory',
+    'builder',
+    'prototype',
+    'singleton',
+  ],
+  fuentes: [
+    '15_lib_2014_nystrom_gpp_bytecode',
+    '15_lib_2014_nystrom_gpp_prototype',
+    '15_lib_2014_nystrom_gpp_singleton',
+    '16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop',
+    '16_pap_1996_norvig_design_patterns_in_dynamic_programming',
+  ],
+  hilos: ['mini-lenguaje'],
+  hiperaristas: ['he-design-patterns-across-every-domain'],
+});
+
+const c21 = planificar({
+  id: 'idiomas-de-cpp-y-rust',
+  titulo: 'Idiomas de C++ y de Rust',
+  pregunta:
+    'Si escondo los datos de una clase detrás de un puntero para no recompilar medio proyecto, ¿qué pago en cada acceso, y qué otros trucos de C++ y de Rust cambian memoria por comodidad o al revés?',
+  promesa:
+    'Sabrás dibujar en memoria CRTP, PImpl, NVI, ScopeGuard, el borrado de tipo y las plantillas de expresión de C++, y el tipo nuevo, el estado en el tipo y las guardias RAII de Rust, medir lo que cuesta cada uno y decir cuándo sobra.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'polimorfismo-sin-tabla-virtual',
+      compromiso:
+        'Cómo funciona CRTP: la clase base recibe la derivada como argumento de plantilla y la llama con static_cast, sin puntero a tabla virtual, y qué cuesta en tamaño de código tener una base distinta por cada derivada.',
+    },
+    {
+      id: 'crtp-sin-recurrencia',
+      compromiso:
+        'Cómo el parámetro de objeto explícito de C++23 hace lo mismo que CRTP con herencia corriente, y en qué casos de P0847R7, como un constructor por pasos con especializaciones, la diferencia se nota.',
+    },
+    {
+      id: 'cortafuegos-de-compilacion',
+      compromiso:
+        'Qué hace PImpl en memoria (el objeto visible es un puntero y el resto vive en el montón), por qué evita recompilar a los clientes cuando cambian los miembros privados y qué ganancias de tiempo de construcción cuenta Sutter.',
+    },
+    {
+      id: 'precio-del-pimpl',
+      compromiso:
+        'Lo que cuesta PImpl en cada objeto y en cada acceso: una petición de memoria, un salto de puntero, llamadas que ya no se expanden en línea y un puntero de vuelta cuando la implementación necesita a la clase visible.',
+    },
+    {
+      id: 'pimpl-rapido',
+      compromiso:
+        'Por qué Sutter rechaza guardar la implementación en un búfer de bytes dentro del objeto (alineación y mantenimiento) y propone un operator new propio con un asignador de tamaño fijo.',
+    },
+    {
+      id: 'pimpl-con-valor',
+      compromiso:
+        'PImpl con unique_ptr: el destructor fuera de línea porque el tipo está incompleto, la copia que hay que escribir a mano, y cómo std::indirect de C++26 da semántica de valor a un objeto en el montón.',
+    },
+    {
+      id: 'interfaz-publica-no-virtual',
+      compromiso:
+        'El idioma NVI (una función pública no virtual que llama a una virtual privada), por qué no añade ningún salto respecto a la virtual pública y las cuatro reglas de Sutter, incluida la del destructor.',
+    },
+    {
+      id: 'deshacer-al-salir',
+      compromiso:
+        'Cómo ScopeGuard deshace lo que quedó a medias cuando salta una excepción, desde el problema de Alexandrescu y Marginean en 2000 hasta scope_exit, scope_fail y scope_success de P0052R10, y qué ocupa una guardia.',
+    },
+    {
+      id: 'valor-por-fuera-herencia-por-dentro',
+      compromiso:
+        'El borrado de tipo de Sean Parent: un objeto con semántica de valor que guarda un puntero a un concepto con funciones virtuales, implementado por un modelo para cada tipo, y su memoria comparada con una jerarquía de clases.',
+    },
+    {
+      id: 'herencia-y-memoria-dinamica',
+      compromiso:
+        'Por qué una jerarquía de clases usada a través de la base obliga a pedir memoria en el montón para cada objeto (tamaños distintos), y cómo afecta eso a la vida de los objetos y a las estructuras que se forman sin querer.',
+    },
+    {
+      id: 'historial-que-comparte',
+      compromiso:
+        'Cómo el documento con deshacer de Parent guarda versiones que comparten los objetos que no cambiaron, y cuánta memoria cuesta cada versión.',
+    },
+    {
+      id: 'expresiones-sin-temporales',
+      compromiso:
+        'Cómo las plantillas de expresión de Veldhuizen convierten y = (a+b)/(c-d) en un solo bucle sin vectores temporales, cuánto ganaban en 1995 y por qué guardar la expresión en auto deja referencias a objetos muertos.',
+    },
+    {
+      id: 'tipo-nuevo',
+      compromiso:
+        'El tipo nuevo de Rust (una estructura de un solo campo) para distinguir millas de kilómetros o esconder una contraseña, por qué no ocupa ni un byte más, qué código de paso obliga a escribir y cómo se hace lo mismo en C++.',
+    },
+    {
+      id: 'estados-que-no-existen',
+      compromiso:
+        'Por qué en el libro de Rust para sistemas empotrados los estados de un pin (activado, entrada, salida) son estructuras sin campos que no ocupan ni un byte, y cambiar de estado se reduce a una escritura en un registro: el patrón State de los capítulos anteriores llevado al compilador.',
+    },
+    {
+      id: 'guardias-en-rust',
+      compromiso:
+        'Las guardias RAII de Rust, como la de un Mutex: por qué el comprobador de préstamos impide que una referencia obtenida a través de la guardia la sobreviva y qué tiene que ver Drop con ello.',
+    },
+    {
+      id: 'medir-un-idioma',
+      compromiso:
+        'Cómo se mide lo que cuesta un idioma (sizeof y pahole, ensamblador de la llamada, peticiones de memoria contadas y tiempo de compilación) para decidir si sobra en un programa concreto.',
+    },
+  ],
+  prerrequisitos: ['patrones-clasicos-de-estructura', 'raii', 'propiedad-en-rust'],
+  dialogaCon: [
+    'genericos-o-virtuales',
+    'envoltorio-de-invocacion',
+    'punteros-inteligentes',
+    'rasgos-en-rust',
+    'unidades-de-traduccion',
+    'abi-y-ffi',
+    'patrones-empotrados',
+  ],
+  laminas: ['lam-idiomas-en-memoria'],
+  instrumentos: ['ins-cortafuegos-de-compilacion', 'ins-arbol-de-una-expresion'],
+  rayosx: ['rx-tipos-de-tamano-cero'],
+  terminos: ['guardia-de-ambito', 'tipo-nuevo', 'guardia-raii'],
+  fuentes: [
+    '07-book-2016-wikibooks-more-cpp-idioms',
+    '07-paper-2021-azman-revzin-p0847r7-deducing-this',
+    '07-guide-2011-sutter-gotw100',
+    '07-guide-1998-sutter-gotw028',
+    '07-paper-2001-sutter-virtuality-nvi',
+    '07-paper-2000-alexandrescu-marginean-scopeguard',
+    '07-paper-2019-sommerlad-p0052r10-scope-guard',
+    '07-paper-2017-sean-parent-runtime-polymorphism',
+    '07-paper-2025-coe-parent-p3019r14',
+    '08-paper-1995-veldhuizen-expression-templates',
+    '10-2026-rust-design-patterns-print',
+    'rust-2026-embedded-book',
+  ],
+  lecturas: [
+    '08-ref-1995-coplien-crtp',
+    '10-ref-1986-typestate-a-programming-language-concept-for-enhancing-softw',
+    '07-guide-1997-sutter-gotw024',
+    '07-paper-1998-sutter-compilation-firewalls-pimpl',
+    '07-guide-2011-sutter-gotw101',
+    '07-paper-2022-coe-p0201r6-polymorphic-value',
+    '10-2024-drysdale-effective-rust-print',
+  ],
+  hiperaristas: ['he-design-patterns-across-every-domain'],
+});
+
+const c22 = planificar({
+  id: 'patrones-funcionales',
+  titulo: 'Patrones funcionales en memoria',
+  pregunta:
+    'Cuando encadeno and_then sobre un Option o un std::expected, ¿qué hay en memoria en cada paso y qué instrucciones salen, comparado con el if y el return temprano de toda la vida?',
+  promesa:
+    'Sabrás usar funtores, mónadas, aplicativos y recorridos desde C++ y Rust, dibujar cuánto ocupan un opcional o un resultado con error, y comprobar en el ensamblador cuándo una cadena de funciones cuesta lo mismo que el bucle escrito a mano.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'clausuras-como-patron',
+      compromiso:
+        'La clausura usada como patrón: por qué Norvig la describe como un comportamiento con datos pegados, qué patrones de objetos se reducen a pasar una y qué cambia entre pasarla como parámetro de plantilla, que se expande en línea, y guardarla en std::function, que añade un salto y puede pedir memoria.',
+    },
+    {
+      id: 'pegamento-entre-modulos',
+      compromiso:
+        'El argumento de Hughes en 1989: las funciones de orden superior y la evaluación perezosa son dos formas nuevas de pegar módulos, con sus ejemplos de listas y de búsqueda en árboles de juego.',
+    },
+    {
+      id: 'aplicar-dentro',
+      compromiso:
+        'Qué es un funtor visto desde el código: aplicar una función a lo que hay dentro de una lista, un opcional o un resultado sin sacarlo, con Option::map en Rust y transform en C++23.',
+    },
+    {
+      id: 'monadas-en-un-interprete',
+      compromiso:
+        'Cómo Wadler cambia un intérprete pequeño para que tenga errores, estado, salida o elección no determinista tocando solo la mónada, y qué hacen las dos operaciones que la definen.',
+    },
+    {
+      id: 'opcional-en-memoria',
+      compromiso:
+        'Cuánto ocupa un std::optional de C++ (el valor más un discriminante, con su relleno) comparado con un Option de Rust, que con una referencia mide lo mismo que la referencia por la optimización de nicho, y qué operaciones de C++23 permiten encadenarlo sin desenvolverlo.',
+    },
+    {
+      id: 'errores-como-valores',
+      compromiso:
+        'std::expected de C++23 frente a las excepciones y los códigos de error, con los argumentos de P0323R12: guarda el valor o el error en el mismo sitio, qué cuesta el camino sin errores y qué el camino con error, y en qué se parece al Result de Rust.',
+    },
+    {
+      id: 'registro-que-se-arrastra',
+      compromiso:
+        'El Writer de Milewski, que devuelve un par con el valor y el registro, y lo que cuesta concatenar cadenas en cada paso comparado con escribir en un registro pasado por referencia.',
+    },
+    {
+      id: 'efectos-independientes',
+      compromiso:
+        'Qué son los funtores aplicativos de McBride y Paterson, por qué son más débiles que las mónadas y qué permite esa debilidad: validar un formulario y devolver todos los errores, o evaluar partes en paralelo.',
+    },
+    {
+      id: 'recorrer-y-acumular',
+      compromiso:
+        'Cómo traverse, según Gibbons y Oliveira, recorre una estructura transformando y acumulando a la vez, y cómo componen los tres recuentos del programa wc de Kernighan y Ritchie.',
+    },
+    {
+      id: 'iteradores-perezosos',
+      compromiso:
+        'Por qué una cadena de adaptadores de iterador en Rust o de vistas de rangos en C++20 se convierte en un solo bucle sin vectores intermedios, cuándo se ahorra comprobaciones de límites y cómo se mide.',
+    },
+    {
+      id: 'clases-de-tipos',
+      compromiso:
+        'Los genéricos de Rust como clases de tipos: cada instancia es un tipo distinto con su propio código (monomorfización), y qué cuesta eso en tamaño del binario frente a un objeto de rasgo.',
+    },
+    {
+      id: 'opticas-en-serde',
+      compromiso:
+        'Qué son las ópticas (iso, iso polimórfica y prisma) a través de cómo Serde separa los formatos de los datos, sin construir un árbol intermedio.',
+    },
+    {
+      id: 'precio-de-encadenar',
+      compromiso:
+        'Qué ensamblador sale de una cadena de and_then sobre opcionales comparado con if y retorno temprano, y en qué casos la versión funcional pide memoria o deja de expandirse en línea.',
+    },
+  ],
+  prerrequisitos: ['clausuras', 'patrones-clasicos-de-comportamiento'],
+  dialogaCon: [
+    'paradigmas',
+    'rasgos-en-rust',
+    'evaluacion-perezosa',
+    'inmutabilidad',
+    'iteradores-y-rangos',
+    'errores-y-excepciones',
+    'genericos-comparados',
+    'serializacion',
+  ],
+  laminas: ['lam-opcionales-en-memoria'],
+  instrumentos: ['ins-validar-de-dos-maneras', 'ins-contar-palabras-por-partes'],
+  rayosx: ['rx-cadena-de-opcionales'],
+  terminos: ['funtor', 'funtor-aplicativo', 'traverse', 'optica'],
+  fuentes: [
+    '16_pap_1996_norvig_design_patterns_in_dynamic_programming',
+    '09-1989-hughes-why-functional-programming-matters',
+    '09-1992-wadler-essence-of-functional-programming',
+    '09-1995-wadler-monads-for-functional-programming',
+    '09-2008-mcbride-paterson-applicative-programming-with-effects',
+    '09-2009-gibbons-oliveira-essence-of-the-iterator-pattern',
+    '08-book-2019-milewski-ctfp',
+    '10-2026-unsafe-code-guidelines-print',
+    '08-paper-2022-botet-p0323r12-std-expected',
+    '10-2024-drysdale-effective-rust-print',
+    '08-paper-2018-niebler-p0896r4-ranges',
+    '10-2026-rust-design-patterns-print',
+  ],
+  hiperaristas: ['he-design-patterns-across-every-domain'],
+});
+
+const c23 = planificar({
+  id: 'patrones-de-juegos',
+  titulo: 'Patrones que nacieron en los juegos',
+  pregunta:
+    'Si cada disparo crea y destruye cientos de partículas y cada explosión pide un sonido, ¿cómo evito que el montón se fragmente y que el audio se cuelgue esperando, sin llenar el código de variables globales?',
+  promesa:
+    'Sabrás implementar una cola de eventos con un anillo, un pool de objetos con la lista libre dentro de los objetos muertos, una bandera sucia en un grafo de escena, un localizador de servicios y un objeto tipo, y medir lo que cuesta cada forma de desacoplar.',
+  bloques: ['P', 'S'],
+  temas: [
+    {
+      id: 'lenguaje-de-patrones',
+      compromiso:
+        'De dónde viene la idea de un lenguaje de patrones (Alexander, en arquitectura de edificios), cómo la llevaron los GoF al software y qué hace Nystrom con ella: revisar seis patrones clásicos para juegos y añadir los suyos.',
+    },
+    {
+      id: 'separar-envio-y-proceso',
+      compromiso:
+        'Qué resuelve una cola de eventos (separar cuándo se envía un mensaje de cuándo se procesa) y los tres riesgos que señala Nystrom: es estado global, el mundo cambia entre el envío y el proceso, y aparecen bucles de realimentación.',
+    },
+    {
+      id: 'anillo',
+      compromiso:
+        'Cómo se implementa la cola con un array cuya cabeza y cola dan la vuelta, cómo se distingue lleno de vacío y cómo se funden peticiones repetidas antes de procesarlas.',
+    },
+    {
+      id: 'vida-de-un-evento',
+      compromiso:
+        'Qué se guarda en la cola (el evento copiado o un puntero), quién es su dueño mientras espera y qué cambia si leen o escriben varios sistemas o varios hilos.',
+    },
+    {
+      id: 'recalcular-solo-lo-pedido',
+      compromiso:
+        'La bandera sucia en un grafo de escena: mover un nodo marca a sus hijos y la transformación del mundo se recalcula solo cuando alguien la pide, con el número de multiplicaciones que se ahorran.',
+    },
+    {
+      id: 'precio-de-aplazar',
+      compromiso:
+        'Lo que cuesta la bandera sucia: el trabajo aplazado llega de golpe cuando por fin se necesita, hay que marcar en cada cambio sin olvidar ninguno y el dato viejo sigue ocupando memoria.',
+    },
+    {
+      id: 'pool-de-particulas',
+      compromiso:
+        'Por qué crear y destruir objetos pequeños sin parar fragmenta el montón, y cómo un pool de tamaño fijo lo evita a cambio de un máximo de objetos, un tamaño fijo y objetos que hay que limpiar a mano.',
+    },
+    {
+      id: 'lista-libre-en-los-muertos',
+      compromiso:
+        'Cómo cada partícula sin usar guarda en su propia memoria, con una unión, el enlace a la siguiente libre, de modo que crear y destruir cuestan un paso sin gastar ni un byte más.',
+    },
+    {
+      id: 'localizar-un-servicio',
+      compromiso:
+        'El localizador de servicios: un punto de acceso global al audio o al registro sin conocer la clase que lo implementa, el servicio nulo que evita el acoplamiento temporal y el decorador que registra cada llamada.',
+    },
+    {
+      id: 'operaciones-prestadas',
+      compromiso:
+        'La caja de arena de subclase: la clase base da un conjunto de operaciones protegidas y cada superpoder del juego se escribe solo con ellas, y qué acoplamiento crea eso con la base.',
+    },
+    {
+      id: 'tipos-hechos-de-datos',
+      compromiso:
+        'El objeto tipo: la raza de un monstruo es un objeto con sus atributos al que apuntan todas sus instancias, las razas heredan unas de otras copiando o delegando y se definen en un archivo sin recompilar.',
+    },
+    {
+      id: 'precio-de-desacoplar',
+      compromiso:
+        'Qué cuesta cada forma de desacoplar en el laboratorio de partículas: el retraso de la cola, el salto del localizador, el puntero a la raza, y cuándo pasar el objeto como parámetro resuelve lo mismo sin nada de eso.',
+    },
+  ],
+  prerrequisitos: ['bucle-del-juego', 'patrones-clasicos-de-comportamiento'],
+  dialogaCon: ['arenas-pools-y-slabs', 'ecs', 'patrones-de-recorrido-y-creacion', 'colas-y-contrapresion'],
+  laminas: ['lam-anillo-de-eventos'],
+  instrumentos: ['ins-grafo-con-bandera-sucia', 'ins-pool-de-particulas'],
+  terminos: [
+    'cola-de-eventos',
+    'bandera-sucia',
+    'localizador-de-servicios',
+    'caja-de-arena-de-subclase',
+    'objeto-tipo',
+  ],
+  fuentes: [
+    '15_lib_2014_nystrom_gpp_introduction',
+    '15_lib_2014_nystrom_gpp_event_queue',
+    '15_lib_2014_nystrom_gpp_dirty_flag',
+    '15_lib_2014_nystrom_gpp_object_pool',
+    '15_lib_2014_nystrom_gpp_service_locator',
+    '15_lib_2014_nystrom_gpp_subclass_sandbox',
+    '15_lib_2014_nystrom_gpp_type_object',
+  ],
+  lecturas: ['15_lib_2014_nystrom_gpp_license'],
+  hilos: ['particulas'],
+  hiperaristas: ['he-design-patterns-across-every-domain', 'he-game-engines-graphics-and-dod-ecs'],
+});
+
+const c24 = planificar({
+  id: 'patrones-de-concurrencia',
+  titulo: 'Servidores que atienden a miles a la vez',
+  pregunta:
+    'Si mi servidor abre un hilo por cada conexión y con diez mil clientes se queda sin memoria, ¿qué hacen nginx o un bucle de eventos para atenderlos con unos pocos hilos, y qué precio pagan?',
+  promesa:
+    'Sabrás dibujar Reactor, Proactor, líder y seguidores, medio síncrono medio asíncrono, objeto monitor, objeto activo y actores con sus hilos, colas, búferes y copias, y elegir uno midiendo memoria, cambios de contexto y llamadas al sistema por petición.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'un-hilo-por-conexion',
+      compromiso:
+        'Lo que cuesta atender cada conexión con su propio hilo: memoria de pila, límites del sistema y cambios de contexto, con las cifras de hilos y corrutinas de Python que mide el rastreador web de 500 Lines or Less.',
+    },
+    {
+      id: 'reactor',
+      compromiso:
+        'Cómo un Reactor espera con select o epoll a que alguna conexión esté lista y llama a su manejador desde un solo hilo, qué estructuras guarda y por qué un manejador lento detiene a todos los demás.',
+    },
+    {
+      id: 'proactor',
+      compromiso:
+        'Cómo un Proactor lanza operaciones asíncronas y reacciona cuando terminan, por qué el búfer pertenece al sistema operativo mientras dura la operación y qué cambia eso en la vida de la memoria.',
+    },
+    {
+      id: 'reactor-o-proactor',
+      compromiso:
+        'El mismo servidor de eco escrito con Reactor y con Proactor, con los búferes, las copias y las llamadas al sistema de cada petición contados en el laboratorio.',
+    },
+    {
+      id: 'aceptar-y-conectar',
+      compromiso:
+        'El patrón aceptor y conector: separar el establecimiento de una conexión del servicio que se da sobre ella, para que añadir un servicio nuevo no toque el código de red.',
+    },
+    {
+      id: 'capas-sincrona-y-asincrona',
+      compromiso:
+        'Medio síncrono, medio asíncrono: una capa que responde a interrupciones y E/S sin bloquear, otra de hilos que bloquean, y la cola entre las dos con lo que cuesta pasar cada petición por ella.',
+    },
+    {
+      id: 'turnos-de-lider',
+      compromiso:
+        'Líder y seguidores: los hilos de un grupo se turnan para esperar eventos, de modo que nadie tiene que pasar la petición a otro hilo, y qué petición de memoria, sincronizaciones y cambio de contexto se ahorran así.',
+    },
+    {
+      id: 'objeto-monitor',
+      compromiso:
+        'El objeto monitor: un solo método del objeto se ejecuta a la vez y los demás esperan en variables de condición, y en qué se diferencia de proteger cada dato con su propio cerrojo.',
+    },
+    {
+      id: 'llamadas-que-se-encolan',
+      compromiso:
+        'El objeto activo de Lavender y Schmidt: cada llamada se convierte en una petición que entra en una cola, otro hilo la ejecuta y el que llamó recibe un futuro, con una petición de memoria por cada llamada si nadie lo evita.',
+    },
+    {
+      id: 'objetos-activos-de-samek',
+      compromiso:
+        'Los objetos activos de Samek: una máquina de estados jerárquica con su cola de eventos y su hilo, que procesa cada evento hasta el final antes de mirar el siguiente y vive en memoria estática.',
+    },
+    {
+      id: 'datos-propios-de-cada-hilo',
+      compromiso:
+        'El almacenamiento específico de hilo: un punto de acceso global que devuelve datos distintos en cada hilo sin cerrojos, y cómo se escribe hoy con thread_local.',
+    },
+    {
+      id: 'actores-como-objetos',
+      compromiso:
+        'Los actores tal como los escribe Agha en 1990 para la programación concurrente con objetos: cada uno con su buzón, que es una cola de mensajes, capaz de crear actores y de cambiar de comportamiento, y qué hay en memoria por cada actor y por cada mensaje comparado con un objeto activo.',
+    },
+    {
+      id: 'colas-de-un-sistema-de-tiempo-real',
+      compromiso:
+        'Por qué las colas de FreeRTOS copian cada elemento dentro de la cola, qué pasa cuando lo que se encola son punteros y quién responde entonces de la vida del dato.',
+    },
+    {
+      id: 'nginx-por-dentro',
+      compromiso:
+        'Cómo nginx atiende miles de conexiones con unos pocos procesos trabajadores, cada uno con un bucle de eventos que no bloquea, y en qué caso según sus autores todavía puede bloquearse.',
+    },
+    {
+      id: 'corrutinas-frente-a-callbacks',
+      compromiso:
+        'Cómo el rastreador de 500 Lines or Less pasa de funciones de retorno a generadores y de ahí a corrutinas sobre un bucle de eventos, y qué guarda cada corrutina mientras espera.',
+    },
+  ],
+  prerrequisitos: ['esperar-y-avisar', 'patrones-clasicos-de-comportamiento'],
+  dialogaCon: [
+    'hilos',
+    'llamadas-al-sistema',
+    'corutinas',
+    'corutinas-en-cpp',
+    'futuros-y-pin',
+    'patrones-empotrados',
+    'salir-del-proceso',
+    'colas-y-contrapresion',
+    'logica-flujos-y-actores',
+  ],
+  laboratorios: ['lab11'],
+  laminas: ['lam-cinco-servidores'],
+  instrumentos: ['ins-turnos-de-lider'],
+  terminos: [
+    'reactor',
+    'proactor',
+    'aceptor-conector',
+    'medio-sincrono-medio-asincrono',
+    'lider-y-seguidores',
+    'objeto-monitor',
+  ],
+  fuentes: [
+    '16_pap_1995_schmidt_reactor_event_demultiplexing_pattern',
+    '16_pap_1997_pyarali_harrison_schmidt_proactor_pattern',
+    '16_pap_1996_schmidt_acceptor_connector_pattern',
+    '16_pap_1995_schmidt_cranor_half_sync_half_async_pattern',
+    '16_pap_2000_schmidt_pyarali_leader_followers_pattern',
+    '16_pap_1999_schmidt_monitor_object_pattern',
+    '16_pap_1996_lavender_schmidt_active_object_pattern',
+    '16_pap_1997_harrison_schmidt_thread_specific_storage_pattern',
+    'samek-2009-uml-statecharts-cpp-2ed',
+    '16_pap_1973_hewitt_bishop_steiger_actor_formalism',
+    '16_pap_1990_agha_concurrent_object_oriented_programming_actors',
+    '16_lib_2012_aosa_v2_freertos',
+    '16_lib_2012_aosa_v2_nginx',
+    '16_lib_2016_aosa_500l_web_crawler_asyncio_coroutines',
+  ],
+  hiperaristas: ['he-concurrency-and-memory-models', 'he-design-patterns-across-every-domain'],
+});
+
+const c25 = planificar({
+  id: 'patrones-paralelos',
+  titulo: 'Patrones para repartir un cálculo',
+  pregunta:
+    'Tengo un programa secuencial y ocho núcleos: ¿por dónde lo parto, qué datos tienen que verse los trozos entre sí y cómo sé si lo que me frena será el cálculo, el ancho de banda o la latencia de la memoria?',
+  promesa:
+    'Sabrás recorrer los cuatro espacios de diseño de PLPP para paralelizar un programa, situar un cálculo entre los trece enanos de Berkeley y prever qué lo limita, y escribir un escaneo paralelo que no haga más sumas que el secuencial.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'muro-de-la-potencia',
+      compromiso:
+        'Por qué a mediados de la década de 2000 la frecuencia dejó de subir y repartir el trabajo pasó a ser cosa de cada programa, con la lista de ideas viejas y nuevas del informe de Berkeley.',
+    },
+    {
+      id: 'cuatro-espacios-de-diseno',
+      compromiso:
+        'Cómo organiza PLPP el diseño de un programa paralelo en cuatro espacios (encontrar la concurrencia, estructurar el algoritmo, estructuras de apoyo y mecanismos) y qué decisión se toma en cada uno.',
+    },
+    {
+      id: 'descomponer-tareas-y-datos',
+      compromiso:
+        'Cómo se parte un problema por tareas o por datos, cómo se agrupan y ordenan las tareas, y qué datos tienen que compartir después los trozos.',
+    },
+    {
+      id: 'estructuras-de-algoritmo',
+      compromiso:
+        'Las estructuras de algoritmo de PLPP (tareas independientes, divide y vencerás, descomposición geométrica, datos recursivos, tubería y coordinación por eventos) y qué forma de los datos lleva a cada una.',
+    },
+    {
+      id: 'estructuras-de-apoyo',
+      compromiso:
+        'SPMD, maestro y trabajadores, paralelismo de bucles, fork y join, datos compartidos, cola compartida y array distribuido, con dónde queda cada dato en memoria y quién lo toca.',
+    },
+    {
+      id: 'paralelizar-lo-que-ya-existe',
+      compromiso:
+        'Cómo propone el artículo de Massingill, Mattson y Sanders entrar en PLPP desde un programa secuencial que ya funciona: medir para encontrar los puntos calientes y avanzar con transformaciones que conservan el resultado, probando después de cada una.',
+    },
+    {
+      id: 'trece-enanos',
+      compromiso:
+        'Qué es un enano para el informe de Berkeley (un método de cálculo con su forma de comunicarse), cuáles son los trece y por qué propusieron usarlos para evaluar arquitecturas en vez de los bancos de pruebas habituales.',
+    },
+    {
+      id: 'que-limita-a-cada-enano',
+      compromiso:
+        'La tabla del informe de Berkeley que clasifica cada enano por lo que lo limita (cálculo, ancho de banda o latencia de memoria), y su conclusión: el problema mayor era la latencia, por delante del ancho de banda.',
+    },
+    {
+      id: 'escaneo-eficiente',
+      compromiso:
+        'El escaneo como patrón: la suma acumulada secuencial hace n sumas, la paralela ingenua hace del orden de n log n, y la de Blelloch sube y baja por un árbol haciendo del orden de n.',
+    },
+    {
+      id: 'escanear-en-la-gpu',
+      compromiso:
+        'Lo que añade el capítulo de GPU Gems 3 para escanear en una GPU: evitar conflictos de bancos con relleno, escanear arrays de cualquier tamaño por bloques y procesar ocho elementos por hilo.',
+    },
+    {
+      id: 'para-que-sirve-escanear',
+      compromiso:
+        'Tres usos del escaneo que cuenta GPU Gems 3: compactar un flujo quitando elementos, construir tablas de áreas sumadas para filtrar imágenes y ordenar por base.',
+    },
+    {
+      id: 'de-sombreadores-a-calculo',
+      compromiso:
+        'Cómo cuenta Kurt Akeley, en el prólogo de GPU Gems 3, el paso de una tarjeta gráfica de función fija a una con instrucciones programables que se usa para cualquier cálculo con datos en paralelo.',
+    },
+    {
+      id: 'particulas-en-patrones',
+      compromiso:
+        'El laboratorio de partículas descrito con estos patrones: actualizar es un mapa, la energía total una reducción, quitar las muertas un escaneo y buscar vecinos una descomposición geométrica.',
+    },
+  ],
+  prerrequisitos: ['concurrencia-y-paralelismo', 'leyes-del-rendimiento'],
+  dialogaCon: [
+    'robo-de-trabajo',
+    'reduccion',
+    'scan-e-histograma',
+    'simt',
+    'particulas-en-cpu',
+    'particulas-en-gpu',
+    'trabajos-del-fotograma',
+  ],
+  hitos: ['ms-2006-plpp-berkeley-parallel-patterns'],
+  laminas: ['lam-espacios-de-plpp'],
+  instrumentos: ['ins-escaneo-paso-a-paso', 'ins-enanos-y-limites'],
+  terminos: ['enano-de-berkeley', 'descomposicion-geometrica', 'maestro-y-trabajadores'],
+  fuentes: [
+    '16_pap_2005_massingill_mattson_sanders_parallel_pattern_language_plpp',
+    '16_pap_2006_asanovic_keutzer_patterson_view_from_berkeley_parallel_patterns',
+    '15_lib_2007_nvidia_gpugems3_ch39_parallel_prefix_sum_scan_cuda',
+    '15_lib_2007_nvidia_gpugems3_foreword_index',
+  ],
+  hilos: ['particulas'],
+  hiperaristas: ['he-gpu-cuda-simt-and-ai-kernels'],
+});
+
+const c26 = planificar({
+  id: 'arquitecturas-de-software',
+  titulo: 'Arquitectura de código, de ejecución y de despliegue',
+  pregunta:
+    'En el diagrama de mi sistema hay cajas y flechas, pero ¿cada caja es un módulo, un proceso o una máquina, y qué viaja de verdad por cada flecha: una llamada, una copia o un mensaje que hay que serializar?',
+  promesa:
+    'Sabrás separar la arquitectura del código, la de ejecución y la de despliegue, reconocer capas, tuberías y filtros, eventos, complementos, puertos y adaptadores, monolitos modulares y microservicios, y decir para cada frontera qué se copia, qué se serializa y qué puede fallar.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'cuatro-vistas-y-escenarios',
+      compromiso:
+        'Las vistas de Kruchten (lógica, de procesos, física y de desarrollo, más los escenarios) y por qué un solo diagrama mezcla módulos, procesos y máquinas sin decir cuál es cuál.',
+    },
+    {
+      id: 'componentes-y-conectores',
+      compromiso:
+        'Cómo definen Garlan y Shaw un estilo de arquitectura con componentes, conectores y restricciones, y qué preguntas hacen a cada estilo antes de elegirlo.',
+    },
+    {
+      id: 'tuberias-y-filtros',
+      compromiso:
+        'Filtros que no comparten estado ni conocen a sus vecinos, unidos por tuberías: qué permiten, cuánto cuesta un formato común que obliga a cada filtro a analizar y volver a escribir los datos, y cómo es la versión dentro de un proceso con las pasadas de LLVM.',
+    },
+    {
+      id: 'anunciar-sin-saber-quien-escucha',
+      compromiso:
+        'La invocación implícita de Garlan y Shaw: un componente anuncia eventos sin saber quién responde ni en qué orden, cómo se pasan los datos con el evento o por un almacén compartido, y por qué cuesta razonar sobre el resultado.',
+    },
+    {
+      id: 'capas',
+      compromiso:
+        'Sistemas en capas en los que cada una habla solo con sus vecinas, por qué un cambio toca como mucho dos capas más y cuándo el rendimiento obliga a saltarse alguna.',
+    },
+    {
+      id: 'tres-fases-de-un-compilador',
+      compromiso:
+        'El diseño en tres fases de LLVM: con una representación intermedia común, N lenguajes y M máquinas necesitan N más M piezas y no N por M compiladores, y qué fija esa representación como frontera.',
+    },
+    {
+      id: 'programa-o-biblioteca',
+      compromiso:
+        'LLVM como colección de bibliotecas, GHC enlazado como biblioteca con su propia API, y Git, que al llamar a die() no se puede enlazar y obliga a lanzar un proceso por cada operación.',
+    },
+    {
+      id: 'complementos-en-el-proceso',
+      compromiso:
+        'Cómo GHC carga un archivo objeto en tiempo de ejecución y lo llama dentro de su tubería, y cómo GDB reparte su trabajo en vectores de destino, estructuras con decenas de punteros a función que se apilan.',
+    },
+    {
+      id: 'abi-de-un-complemento',
+      compromiso:
+        'Lo que no puede cambiar en una biblioteca compartida para que un complemento compilado antes siga funcionando: símbolos que no desaparecen, variables que no cambian de tamaño, y cuándo basta con versionar un símbolo y cuándo hace falta un SONAME nuevo.',
+    },
+    {
+      id: 'inyectar-dependencias',
+      compromiso:
+        'Inversión de control e inyección de dependencias según Fowler: un ensamblador rellena un campo con la implementación por el constructor o por un método, frente a un localizador al que se le pide, y qué queda en memoria en cada caso.',
+    },
+    {
+      id: 'puertos-y-adaptadores',
+      compromiso:
+        'La arquitectura hexagonal de Cockburn: la aplicación habla por puertos y cada tecnología tiene su adaptador, de modo que una persona, otro programa o una prueba la manejan igual.',
+    },
+    {
+      id: 'ley-de-conway',
+      compromiso:
+        'La tesis de Conway de 1968: quien diseña un sistema produce una copia de su propia estructura de comunicación, y su consejo de organizar el trabajo según quién necesita hablar con quién.',
+    },
+    {
+      id: 'servicios-fuera-del-proceso',
+      compromiso:
+        'Los microservicios según Lewis y Fowler: un componente que se sustituye por separado y vive en otro proceso, por qué pasar llamadas en memoria a llamadas remotas sin más da comunicaciones charlatanas y cómo las llamadas síncronas encadenadas multiplican las caídas.',
+    },
+    {
+      id: 'monolito-modular',
+      compromiso:
+        'Un solo proceso dividido en módulos por capacidades, con fronteras que vigilan el compilador y las pruebas: qué gana frente a separar servicios y qué disciplina piden esas fronteras según Lewis y Fowler.',
+    },
+    {
+      id: 'sidecar',
+      compromiso:
+        'El patrón sidecar: un proceso o contenedor al lado de la aplicación que nace y muere con ella, qué tareas se le dan, cómo se comunica con la aplicación y cuándo es mejor una biblioteca.',
+    },
+    {
+      id: 'integracion-continua-en-tres-procesos',
+      compromiso:
+        'El sistema de integración continua de 500 Lines or Less: observador, despachador y ejecutores de pruebas en procesos distintos que hablan por sockets, y qué hace cada uno cuando otro muere.',
+    },
+    {
+      id: 'generador-y-ejecutor',
+      compromiso:
+        'Por qué Ninja deja casi todo el trabajo al programa que genera sus archivos, cuánto gana así al arrancar y por qué su autor descartó convertirlo en un servidor residente.',
+    },
+    {
+      id: 'estilos-de-los-dos-mil',
+      compromiso:
+        'Los estilos que aparecen entre 2000 y 2011 (REST, etapas con colas, puertos y adaptadores, inyección de dependencias, CQRS y almacenar eventos) y qué problema de acoplamiento atacaba cada uno.',
+    },
+  ],
+  prerrequisitos: ['dividir-un-sistema'],
+  dialogaCon: [
+    'patrones-clasicos-de-comportamiento',
+    'patrones-de-juegos',
+    'abi-y-ffi',
+    'enlazador',
+    'representacion-intermedia',
+    'procesos',
+    'llamadas-remotas',
+    'colas-y-contrapresion',
+    'patrones-de-la-nube',
+  ],
+  hitos: ['ms-1968-conway-law', 'ms-2005-rest-hexagonal-fowler-cloud-patterns'],
+  laminas: ['lam-tres-vistas-de-p'],
+  instrumentos: ['ins-cruces-de-frontera', 'ins-pila-de-objetivos'],
+  terminos: [
+    'estilo-arquitectonico',
+    'tuberias-y-filtros',
+    'invocacion-implicita',
+    'arquitectura-en-capas',
+    'inyeccion-de-dependencias',
+    'puertos-y-adaptadores',
+    'ley-de-conway',
+    'microservicio',
+    'monolito-modular',
+    'sidecar',
+  ],
+  fuentes: [
+    '16_pap_1995_kruchten_4_plus_1_view_model_software_architecture',
+    '16_pap_1994_garlan_shaw_introduction_to_software_architecture',
+    '16_gui_1968_conway_how_do_committees_invent',
+    '16_gui_2004_fowler_inversion_of_control_dependency_injection',
+    '16_gui_2005_cockburn_hexagonal_architecture',
+    '16_gui_2014_lewis_fowler_microservices',
+    '16_lib_2011_aosa_v1_llvm',
+    '16_lib_2012_aosa_v2_ghc',
+    '16_lib_2012_aosa_v2_gdb',
+    '16_lib_2012_aosa_v2_git',
+    '03-especificacion-2011-drepper-dsohowto',
+    '06-2020-maskray-all-about-symbol-versioning',
+    '16_lib_2016_aosa_500l_continuous_integration',
+    '16_gui_2026_microsoft_cloud_pattern_sidecar',
+    '16_lib_2013_posa_ninja',
+  ],
+  lecturas: ['16_com_2003_evans_domain_driven_design'],
+  hiperaristas: ['he-design-patterns-across-every-domain'],
+});
+
 export const volumen7: PlanDeVolumen = {
   numero: 7,
   nombre: 'Sistemas',
@@ -1889,7 +3031,34 @@ export const volumen7: PlanDeVolumen = {
   resumen:
     'Motores de videojuegos que tienen 16 ms para cada imagen, patrones de diseño medidos por lo que ocupan en memoria y por las indirecciones que añaden, y programas repartidos entre máquinas que fallan y no comparten memoria ni reloj.',
   carpetas: ['15_videojuegos_motores_dod_y_ecs', '16_patrones_diseno_y_arquitectura_sistemas'],
-  capitulos: [c01, c02, c03, c04, c05, c06, c07, c08, c09, c10, c11, c12, c13, c14, c15, c16],
+  capitulos: [
+    c01,
+    c02,
+    c03,
+    c04,
+    c05,
+    c06,
+    c07,
+    c08,
+    c09,
+    c10,
+    c11,
+    c12,
+    c13,
+    c14,
+    c15,
+    c16,
+    c17,
+    c18,
+    c19,
+    c20,
+    c21,
+    c22,
+    c23,
+    c24,
+    c25,
+    c26,
+  ],
 };
 
 export default volumen7;

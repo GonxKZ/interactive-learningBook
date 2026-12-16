@@ -2824,6 +2824,122 @@ export const volumen5: PlanDeVolumen = {
       ],
       lecturas: ['10-2020-jung-phd-thesis-understanding-evolving-rust'],
     }),
+    planificar({
+      id: 'cuatro-regimenes-de-memoria',
+      titulo: 'El mismo programa con cuatro formas de liberar memoria',
+      pregunta:
+        'Si escribo el mismo programa liberando a mano, con dueños, contando referencias y con un recolector, ¿cuál va más rápido, cuál gasta menos memoria y qué me cuesta cada uno?',
+      promesa:
+        'Sabrás medir con honradez un mismo programa en C, Rust, Java y Python, leer qué paga cada forma de liberar memoria (tiempo, espacio, pausas, trabajo de quien programa) y no sacar de una sola medida más de lo que dice.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'el-programa-de-prueba',
+          compromiso:
+            'El programa comparado: un árbol longevo y millones de árboles que viven poco, escrito igual en C, Rust, Java y Python y con el mismo resultado, y qué tipo de programa favorece.',
+        },
+        {
+          id: 'como-medir-sin-enganarse',
+          compromiso:
+            'Cómo se midió: varias ejecuciones con cerrojo de CPU, tiempo real y de CPU, memoria residente máxima, y lo que la memoria de la JVM incluye aunque no sea del programa.',
+        },
+        {
+          id: 'liberar-a-mano',
+          compromiso:
+            'Lo que cuesta malloc y free en este programa, incluidas las 10.787 llamadas a brk de glibc al devolver memoria y el cambio con un umbral de recorte alto.',
+        },
+        {
+          id: 'arenas-y-regiones',
+          compromiso:
+            'Por qué la arena en C es la más rápida de todas las variantes: reservar avanzando un puntero y liberar el árbol entero de una vez, y por qué Berger concluyó que solo las regiones ganan a un buen asignador general.',
+        },
+        {
+          id: 'duenos-que-liberan',
+          compromiso:
+            'Lo que paga Rust con Box: el mismo trabajo de malloc y free que C, puesto por el compilador, y lo que no deja escribir (la arena con referencias sin índices).',
+        },
+        {
+          id: 'contar-referencias-medido',
+          compromiso:
+            'Lo que añaden los contadores de Rc (un 25 % de tiempo y 16 MiB en este programa) y lo que cuestan en CPython, separando el precio del intérprete del de liberar.',
+        },
+        {
+          id: 'recorrer-lo-vivo-medido',
+          compromiso:
+            'El recolector de Java con distintos tamaños de montón: rápido con holgura, hundido con poca, y la comparación con lo que midieron Hertz y Berger en 2005.',
+        },
+        {
+          id: 'no-recolectar',
+          compromiso:
+            'Por qué Epsilon, que no recolecta, tarda más que Serial: estrenar memoria cuesta fallos de página, y para qué sirve un recolector que no hace nada.',
+        },
+        {
+          id: 'pausas-y-latencia',
+          compromiso:
+            'Lo que la tabla de tiempos totales no enseña: las pausas de cada recolector y cuándo importa más una pausa corta que el tiempo total.',
+        },
+        {
+          id: 'asignar-y-recuperar-por-separado',
+          compromiso:
+            'La idea que une a Wilson y Berger: cómo se reserva y cómo se recupera son decisiones separables, con ejemplos medidos (arena, generación joven, mimalloc en CPython).',
+        },
+        {
+          id: 'lo-que-no-resuelve-ninguno',
+          compromiso:
+            'Los ciclos con contadores (2096 bytes fugados por dos shared_ptr), los recursos que no son memoria y el trabajo de quien programa, que no sale en ninguna medida.',
+        },
+        {
+          id: 'escenas-de-cuatro-regimenes',
+          compromiso:
+            'Las escenas del laboratorio 7 sobre el ciclo de shared_ptr y sobre los cuatro regímenes con el mismo programa pequeño.',
+        },
+        {
+          id: 'particulas-en-cuatro-regimenes',
+          compromiso:
+            'El simulador de partículas con las partículas creadas y destruidas en cada paso, medido con arena, Box, Rc y en Java, para comprobar si la tabla del árbol se repite.',
+        },
+      ],
+      prerrequisitos: ['recoleccion-concurrente', 'mutabilidad-interior', 'pyobject'],
+      dialogaCon: [
+        'asignador-por-dentro',
+        'raii',
+        'punteros-inteligentes',
+        'recolectar-basura',
+        'verificar-rust',
+      ],
+      hitos: [
+        'ms-2005-hertz-berger-gc-vs-explicit',
+        'ms-2006-wilson-okasaki-boehm-memory-reclamation-bridge',
+      ],
+      hiperaristas: ['he-causal-evolutionary-spine-1936-2026', 'he-full-stack-memory-and-ownership'],
+      laboratorios: ['lab07'],
+      instrumentos: ['ins-trabajo-de-cada-regimen'],
+      laminas: ['lam-cuatro-regimenes-medidos'],
+      rayosx: ['rx-brk-de-malloc'],
+      terminos: [
+        'regimen-de-memoria',
+        'politica-de-recuperacion',
+        'holgura-del-monton',
+        'oraculo-de-liberacion',
+      ],
+      fuentes: [
+        '04-paper-2005-hertz-gcvsmalloc-2005',
+        '09-2004-blackburn-cheng-mckinley-myths-and-realities-gc-performance',
+        '04-paper-2002-berger-phd-2002',
+        '04-paper-1995-wilson-alloc-1995',
+        '09-1995-wilson-et-al-dynamic-storage-allocation-survey',
+        '09-1992-wilson-uniprocessor-garbage-collection-techniques',
+        '09-2018-jep-318-epsilon-noop-gc',
+        '09-2019-shipilev-quark-03-gc-design-and-pauses',
+        '09-2019-shipilev-quark-11-moving-gc-locality',
+        '09-2004-bacon-cheng-rajan-unified-theory-of-gc',
+      ],
+      lecturas: [
+        '09-ref-2023-the-garbage-collection-handbook-the-art-of-automatic-memory-',
+        '10-2026-nethercote-rust-performance-book-print',
+      ],
+      hilos: ['particulas'],
+    }),
   ],
 };
 

@@ -196,7 +196,9 @@ describe('antecedentes y consecuentes', () => {
 
   it('de un hito que no existe no hay nada que contar', () => {
     expect(antecedentesDe(historia, 'ms-2000-nadie')).toEqual([]);
+    expect(consecuentesDe(historia, 'ms-2000-nadie')).toEqual([]);
     expect(ascendencia(historia, 'ms-2000-nadie')).toEqual([]);
+    expect(descendencia(historia, 'ms-2000-nadie')).toEqual([]);
   });
 });
 

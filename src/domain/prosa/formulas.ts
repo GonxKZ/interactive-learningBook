@@ -198,7 +198,7 @@ export const fraseDeAsistente = reglaDeFrases(
 );
 
 /** Lo que va justo después de un grupo de gente: si da nombres, la atribución deja de ser vaga. */
-const DA_NOMBRES = /^(?:\s*,?\s*(?:como|entre ellos|entre otros)\s|\s*\(|\s+del?\s+\p{Lu})/u;
+const DA_NOMBRES = /^(?:\s*,?\s*(?:como|entre\s+ellos|entre\s+otros)\s|\s*\(|\s+del?\s+\p{Lu})/u;
 
 export const atribucionVaga = reglaDeFrases(
   {
@@ -234,7 +234,7 @@ export const atribucionVaga = reglaDeFrases(
 const RELLENO = [
   /(?<![\p{L}\p{N}])(?:TODO|FIXME|XXX|TBD)(?![\p{L}\p{N}])/gu,
   /\[(?:insertar|insert|completar|añadir|nombre|fecha|cita|referencia|enlace|autor|año)(?![\p{L}\p{N}])[^\]]*\]/giu,
-  /lorem ipsum/giu,
+  /lorem\s+ipsum/giu,
 ];
 
 export const marcadorDeRelleno: Regla = {

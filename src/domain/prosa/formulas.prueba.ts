@@ -310,3 +310,10 @@ describe('las fórmulas se buscan en todo lo que se lee', () => {
     expect(hallazgosDe(cubrirse, 'Cabe   destacar que no.')[0]?.mensaje).toContain('«Cabe destacar»');
   });
 });
+
+describe('fórmulas partidas en varias líneas', () => {
+  it('se reconocen aunque el archivo corte la línea', () => {
+    expect(fragmentosDe(marcadorDeRelleno, 'Aquí va lorem\nipsum.')).toEqual(['lorem ipsum']);
+    expect(hallazgosDe(atribucionVaga, 'Algunos expertos, entre\nellos Knuth, lo prefieren.')).toEqual([]);
+  });
+});

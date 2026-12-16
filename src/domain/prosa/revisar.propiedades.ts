@@ -1,0 +1,89 @@
+import { fc, test } from '@fast-check/vitest';
+import { describe, expect } from 'vitest';
+import { documento } from './_pruebas/documentos.ts';
+import type { Hallazgo } from './documento.ts';
+import { revisar } from './revisar.ts';
+
+/** Frases que disparan reglas de todas las familias, mezcladas con frases que no disparan ninguna. */
+const FRASES = [
+  'Cabe destacar que la caché es crucial.',
+  'No es lenta, es rápida.',
+  'Además, el panorama es fundamental y aborda todo.',
+  '¿El resultado? Un desastre.',
+  'Sin copias. Sin esperas. Sin sorpresas.',
+  'La pila crece; el montón no.',
+  'Hay un trade-off entre memoria y tiempo.',
+  'Bajo el capó hay un bucle.',
+  'El proceso —que ya ha terminado— deja su memoria.',
+  'Se llama "pila" porque se apila.',
+  'Es rápido, seguro y fiable.',
+  'Y ahí está la clave.',
+  'En resumen, la memoria se reparte en páginas.',
+  'Algunos expertos, entre ellos nadie, creen que es mejor.',
+  'Listo 🚀 para lorem ipsum.',
+  'El núcleo copia cuatro kilobytes en cada fallo de página.',
+  'Un puntero guarda una dirección.',
+  'Ritchie escribió el compilador en 1972.',
+  'El montón crece hacia arriba y la pila hacia abajo.',
+];
+
+const parrafos = fc.array(fc.array(fc.constantFrom(...FRASES), { minLength: 1, maxLength: 5 }), {
+  minLength: 1,
+  maxLength: 3,
+});
+
+/** Contenido que no puede cerrar antes de tiempo lo que lo rodea ni parece marcado. */
+const contenido = (letras: readonly string[]): fc.Arbitrary<string> =>
+  fc.string({ unit: fc.constantFrom(...letras), minLength: 1, maxLength: 12 });
+
+/** Un fragmento que no es prosa: código, una cita entre comillas o una dirección. */
+const opacos = fc.oneof(
+  contenido(['a', 'b', 'z', ' ', 'X', 'Y', ';', '.', ',', '—', '"', '«', '?', '¿', 'é', '0']).map(
+    (dentro) => `\`${dentro}\``,
+  ),
+  contenido(['a', 'b', 'z', ' ', 'X', 'Y', ';', '.', ',', '—', '?', '¿', 'é', '0', '🚀']).map(
+    (dentro) => `«${dentro}»`,
+  ),
+  fc
+    .string({ unit: fc.constantFrom('a', 'b', 'z', '0', '9', '/', '-'), maxLength: 10 })
+    .map((ruta) => `https://ejemplo.org/${ruta}`),
+);
+
+/** Lo que importa de un hallazgo para saber si señala lo mismo en el mismo sitio. */
+const lugar = ({ regla, gravedad, inicio, fin }: Hallazgo): string => `${regla} ${gravedad} ${inicio}-${fin}`;
+
+describe('leyes de la revisión', () => {
+  test.prop([parrafos, fc.nat(), fc.nat(), opacos])(
+    'meter código, una cita o una dirección entre dos palabras no cambia lo que se señala alrededor',
+    (frasesPorParrafo, cualParrafo, cualEspacio, opaco) => {
+      const textos = frasesPorParrafo.map((frases) => frases.join(' '));
+      const indice = cualParrafo % textos.length;
+      const elegido = textos[indice] ?? '';
+      const espacios = [...elegido.matchAll(/ /gu)].map(({ index }) => index);
+      fc.pre(espacios.length > 0);
+      const espacio = espacios[cualEspacio % espacios.length] ?? 0;
+      const conOpaco = textos.with(indice, `${elegido.slice(0, espacio)} ${opaco}${elegido.slice(espacio)}`);
+
+      const antes = documento(...textos);
+      const despues = documento(...conOpaco);
+      const corte = (antes.bloques[indice]?.inicio ?? 0) + espacio + 1;
+      const desplazamiento = despues.archivo.length - antes.archivo.length;
+      const mover = (posicion: number): number => (posicion >= corte ? posicion + desplazamiento : posicion);
+
+      const esperados = revisar(antes).map((hallazgo) =>
+        lugar({ ...hallazgo, inicio: mover(hallazgo.inicio), fin: mover(hallazgo.fin) }),
+      );
+      expect(revisar(despues).map(lugar).sort()).toEqual(esperados.sort());
+    },
+  );
+
+  test.prop([parrafos])(
+    'cada hallazgo cita exactamente lo que hay en su sitio del archivo',
+    (frasesPorParrafo) => {
+      const escrito = documento(...frasesPorParrafo.map((frases) => frases.join(' ')));
+      for (const { inicio, fin, fragmento } of revisar(escrito)) {
+        expect(fragmento).toBe(escrito.archivo.slice(inicio, fin));
+      }
+    },
+  );
+});

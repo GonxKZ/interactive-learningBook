@@ -358,7 +358,7 @@ const CUALIDADES: ReadonlySet<string> = new Set(
 
 const PIEZA_DE_LISTA = String.raw`(?:(?:el|la|los|las|su|sus|más|muy|tan)\s+)?(\p{L}+)`;
 const TRES_EN_FILA = new RegExp(
-  String.raw`(?<![\p{L}\p{N}],\s{0,3})(?<![\p{L}\p{N}])${PIEZA_DE_LISTA},\s+${PIEZA_DE_LISTA},?\s+(?:y|e)\s+${PIEZA_DE_LISTA}(?![\p{L}\p{N}])(?!,?\s+(?:y|e)\s)`,
+  String.raw`(?<![\p{L}\p{N}],\s*)(?<![\p{L}\p{N}])${PIEZA_DE_LISTA},\s+${PIEZA_DE_LISTA},?\s+(?:y|e)\s+${PIEZA_DE_LISTA}(?![\p{L}\p{N}])(?!,?\s+(?:y|e)\s)`,
   'giu',
 );
 
@@ -384,7 +384,7 @@ export const triada = reglaPorBloque(
 
 const PREGUNTA_DE_TITULAR = /^¿(?:y\s+)?(?:el|la|los|las|lo|su|sus|un|una)\s+\p{L}+(?:\s+\p{L}+)?\?$/iu;
 const RESPUESTA =
-  /^[«"(]*(?:porque|sí|no|pues|entonces|la respuesta|respuesta|simple|sencillo|fácil|depende)(?![\p{L}\p{N}])/iu;
+  /^[«"(]*(?:porque|sí|no|pues|entonces|la\s+respuesta|respuesta|simple|sencillo|fácil|depende)(?![\p{L}\p{N}])/iu;
 
 /** Cada pregunta del bloque con la frase que la sigue. */
 function preguntasConSiguiente(
@@ -441,10 +441,10 @@ export const preguntaYRespuesta = reglaPorBloque(
 );
 
 const CIERRES_REDONDOS = [
-  /^(?:y\s+)?(?:esa|ese|eso|esto|esta|este|ahí|aquí)\s+(?:es|está|son|reside|radica)\s+(?:la clave|la diferencia|el truco|el secreto|lo importante|lo que importa|la cuestión|el problema|el quid|todo)[.!]?$/iu,
+  /^(?:y\s+)?(?:esa|ese|eso|esto|esta|este|ahí|aquí)\s+(?:es|está|son|reside|radica)\s+(?:la\s+clave|la\s+diferencia|el\s+truco|el\s+secreto|lo\s+importante|lo\s+que\s+importa|la\s+cuestión|el\s+problema|el\s+quid|todo)[.!]?$/iu,
   /^(?:y\s+)?eso\s+(?:lo\s+)?cambia\s+todo[.!]?$/iu,
   /^así\s+de\s+(?:simple|sencillo|fácil)[.!]?$/iu,
-  /^(?:ni más ni menos|nada más y nada menos|y punto)[.!]?$/iu,
+  /^(?:ni\s+más\s+ni\s+menos|nada\s+más\s+y\s+nada\s+menos|y\s+punto)[.!]?$/iu,
   /;\s+(?:el|la|los|las|lo)\s+\p{L}+,\s+no[.!]?$/iu,
 ];
 

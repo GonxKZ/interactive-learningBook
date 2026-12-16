@@ -284,3 +284,18 @@ describe('dónde se aplican', () => {
     ]);
   });
 });
+
+describe('frases partidas en varias líneas', () => {
+  it('se reconocen aunque el archivo corte la línea o deje varios blancos entre palabras', () => {
+    expect(fragmentosDe(sentenciaFinal, 'Mide la página.\nY ahí está la\nclave.')).toEqual([
+      'Y ahí está la clave.',
+    ]);
+    expect(hallazgosDe(preguntaYRespuesta, '¿Y si falla el disco? La\nrespuesta es esperar.')).toHaveLength(
+      1,
+    );
+  });
+
+  it('una lista de cuatro no es una tríada aunque haya muchos blancos tras una coma', () => {
+    expect(hallazgosDe(triada, 'Es lento,      rápido, seguro y fiable.')).toEqual([]);
+  });
+});

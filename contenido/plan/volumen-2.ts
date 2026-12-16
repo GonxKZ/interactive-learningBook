@@ -12,7 +12,7 @@
  * de aliasing y procedencia, y los errores de memoria con sus detectores y sus defensas. Aloja dos
  * laboratorios: lab03 (memoria virtual y traducción) y lab04 (mapa de memoria y asignadores).
  *
- * Cambios respecto al esqueleto, que tenía 28 capítulos y ahora tiene 31 (no se ha quitado nada ni
+ * Cambios respecto al esqueleto, que tenía 28 capítulos y ahora tiene 35 (no se ha quitado nada ni
  * cambiado el orden):
  * - `tlb` (nuevo, se parte `traducir-direcciones`): la TLB, su alcance, PCID e invalidación entre
  *   núcleos. `traducir-direcciones` se queda con las tablas, las entradas y los recorridos a mano,
@@ -20,16 +20,28 @@
  * - `paginas-enormes` (nuevo, se parte `medir-la-memoria`): páginas de 2 MiB y 1 GiB, THP,
  *   hugetlbfs, compactación e hinchazón. `medir-la-memoria` se queda con RSS, PSS, conjunto de
  *   trabajo, grupos de control y NUMA.
+ * - `sobrevivir-a-un-apagon` (nuevo, se parte `sistemas-de-archivos`): corte de corriente, `rename`,
+ *   `fsync`, `fsck`, registro por diario, LFS y argumento de extremo a extremo. `sistemas-de-archivos`
+ *   se queda con discos, flash, interfaz, nombres, inodos, FFS y VFS.
+ * - `virtualizacion` y `contenedores` (se parte `virtualizacion-y-contenedores`): hipervisores,
+ *   traducción anidada y gestión de memoria de invitados en el primero; espacios de nombres, grupos de
+ *   control y seccomp en el segundo.
  * - `leer-otros-lenguajes` (nuevo, lo pide quien coordina, justo antes de `objetos-y-valores`): el
  *   programa de la partícula que el lector ya sabe leer en C, ahora en C++, Java, Python, Rust,
  *   TypeScript y Bash, para que los capítulos que siguen puedan enseñar código en esos lenguajes.
+ * - `formas-de-llegar-a-un-objeto` (nuevo, se parte `objetos-y-valores`): dirección, puntero,
+ *   referencia, handle e índice, identidad e igualdad, otros lenguajes y el mito 3.
+ * - `dificultar-el-ataque` (nuevo, delante de `defensas-de-memoria`): mitigaciones clásicas (canario,
+ *   `_FORTIFY_SOURCE`, W⊕X, ASLR y flujo de control). `defensas-de-memoria` se queda con bibliotecas
+ *   con límites, handles con generación, MTE y CHERI.
  * - `pedir-y-devolver-memoria` conserva su identificador y se titula «Pedir y liberar memoria».
  * - `seccionesOrigen` queda vacío en todo el volumen: las 49 secciones de la conversación de origen
  *   tratan de C++ y las desarrolla el volumen 4.
  * - Términos, según el reparto de quien coordina: `alineacion`, `representacion-de-valor`, `estado`,
- *   `direccion` y `numa` los construye el volumen 1, que se lee antes, y aquí se usan sin definirlos
- *   otra vez. `objetos-y-valores` construye `tipo`, `detectores-de-memoria` construye
- *   `puntero-etiquetado`, y `defensas-de-memoria`, `handle-con-generacion` y `capacidad-de-cheri`.
+ *   `direccion`, `numa` y `comparticion-falsa` los construye el volumen 1, que se lee antes, y aquí se
+ *   usan sin definirlos otra vez. `nucleo-y-privilegios` construye `nucleo-del-sistema-operativo`,
+ *   `objetos-y-valores` construye `tipo`, `detectores-de-memoria` construye `puntero-etiquetado`, y
+ *   `defensas-de-memoria`, `handle-con-generacion` y `capacidad-de-cheri`.
  * - Al final del archivo hay tres listas que el contrato todavía no recoge: las escenas de lab03 y
  *   lab04 repartidas por capítulo, las disecciones y los hitos que el volumen menciona sin contar.
  */
@@ -122,7 +134,7 @@ const nucleoYPrivilegios = planificar({
     },
   ],
   prerrequisitos: ['isa-y-microarquitectura', 'interrupciones'],
-  dialogaCon: ['arranque-sin-sistema', 'llamadas-al-sistema', 'virtualizacion-y-contenedores'],
+  dialogaCon: ['arranque-sin-sistema', 'llamadas-al-sistema', 'virtualizacion', 'contenedores'],
   hitos: ['ms-1995-engler-exokernel-uvm', 'ms-2009-sel4-verified-kernel', 'ms-2023-ostep-xv6-pedagogy'],
   hiperaristas: ['he-os-virtual-memory-and-isolation', 'he-causal-evolutionary-spine-1936-2026'],
   laminas: ['lam-modos-del-procesador-y-puertas-de-entrada', 'lam-donde-vive-cada-servicio'],
@@ -227,7 +239,7 @@ const procesos = planificar({
     },
   ],
   prerrequisitos: ['nucleo-y-privilegios'],
-  dialogaCon: ['hilos', 'fallos-de-pagina', 'virtualizacion-y-contenedores', 'salir-del-proceso'],
+  dialogaCon: ['hilos', 'fallos-de-pagina', 'contenedores', 'salir-del-proceso'],
   hitos: ['ms-1974-ritchie-thompson-unix'],
   hiperaristas: ['he-os-virtual-memory-and-isolation'],
   laminas: ['lam-anatomia-de-un-proceso'],
@@ -278,7 +290,7 @@ const hilos = planificar({
     {
       id: 'crear-y-esperar',
       compromiso:
-        'Crear, esperar y terminar hilos con `pthread_create` y `pthread_join`, leyendo lo imprescindible de esas dos líneas (el nombre de la función que ejecutará el hilo, pasado como argumento; `void *` como la dirección de algo cuyo tipo no se dice; `NULL` como la dirección que no apunta a nada), y decir qué pide `clone` al núcleo por debajo con sus banderas.',
+        'Crear, esperar y terminar hilos con `pthread_create` y `pthread_join`, leyendo lo imprescindible de esas dos líneas (el nombre de la función que ejecutará el hilo como argumento, `void *` como la dirección de algo cuyo tipo no se dice y `NULL` como la dirección que no apunta a nada), y decir qué pide `clone` al núcleo por debajo con sus banderas.',
     },
     {
       id: 'carrera-en-un-contador',
@@ -654,7 +666,8 @@ const memoriaVirtual = planificar({
     'cache',
     'mover-datos',
     'reemplazo-de-paginas',
-    'virtualizacion-y-contenedores',
+    'virtualizacion',
+    'contenedores',
     'memoria-unificada',
   ],
   hiperaristas: ['he-os-virtual-memory-and-isolation', 'he-causal-evolutionary-spine-1936-2026'],
@@ -773,7 +786,7 @@ const traducirDirecciones = planificar({
     },
   ],
   prerrequisitos: ['memoria-virtual'],
-  dialogaCon: ['tlb', 'paginas-enormes', 'virtualizacion-y-contenedores', 'arranque-sin-sistema'],
+  dialogaCon: ['tlb', 'paginas-enormes', 'virtualizacion', 'arranque-sin-sistema'],
   hiperaristas: ['he-os-virtual-memory-and-isolation'],
   laboratorios: ['lab03'],
   laminas: ['lam-arbol-de-tablas-de-paginas', 'lam-entrada-de-tabla-de-paginas'],
@@ -1388,13 +1401,7 @@ const medirLaMemoria = planificar({
     },
   ],
   prerrequisitos: ['fallos-de-pagina'],
-  dialogaCon: [
-    'archivos-en-memoria',
-    'reemplazo-de-paginas',
-    'virtualizacion-y-contenedores',
-    'mover-datos',
-    'medir',
-  ],
+  dialogaCon: ['archivos-en-memoria', 'reemplazo-de-paginas', 'contenedores', 'mover-datos', 'medir'],
   laboratorios: ['lab03'],
   laminas: ['lam-cuatro-procesos-cien-megas'],
   instrumentos: ['ins-que-numero-mirar'],
@@ -1419,18 +1426,13 @@ const medirLaMemoria = planificar({
 
 const sistemasDeArchivos = planificar({
   id: 'sistemas-de-archivos',
-  titulo: 'Guardar sin perder',
+  titulo: 'Del nombre al byte en el disco',
   pregunta:
-    'Si se va la luz justo cuando guardo un archivo, ¿qué encuentro al encender: el viejo, el nuevo o basura?',
+    'Si un archivo es una lista de bloques repartidos por el disco, ¿cómo llega el sistema desde su nombre hasta el primer byte?',
   promesa:
-    'Sabrás explicar cómo guarda un sistema de archivos sus datos en un disco o en un SSD, qué puede quedar a medias si se va la luz y cómo lo evitan el diario, la escritura sin sobrescribir y `fsync`.',
+    'Sabrás explicar cómo funciona un disco duro y un SSD por dentro, qué hace la interfaz de archivos y directorios, cómo organiza un sistema de archivos sus bloques e inodos y cómo la capa VFS permite que el mismo read sirva para cualquier sistema de archivos.',
   bloques: ['E'],
   temas: [
-    {
-      id: 'el-apagon',
-      compromiso:
-        'Explicar por qué añadir un bloque a un archivo exige tres escrituras (el mapa de libres, el inodo y los datos) y qué contradicción queda en el disco si solo llegan una o dos.',
-    },
     {
       id: 'disco-que-gira',
       compromiso:
@@ -1452,16 +1454,6 @@ const sistemasDeArchivos = planificar({
         'Explicar qué es un directorio, qué son un enlace duro y uno simbólico, y por qué borrar un archivo es quitarle un nombre.',
     },
     {
-      id: 'guardar-renombrando',
-      compromiso:
-        'Explicar por qué los programas guardan escribiendo un archivo temporal y renombrándolo después, y qué garantiza `rename`.',
-    },
-    {
-      id: 'fsync',
-      compromiso:
-        'Explicar qué asegura `fsync` y qué no, y por qué después de un `rename` también hay que sincronizar el directorio.',
-    },
-    {
       id: 'forma-en-disco',
       compromiso:
         'Dibujar la forma en disco de un sistema de archivos sencillo (superbloque, mapas de bits, tabla de inodos y datos) y calcular en qué sector está un inodo dado.',
@@ -1475,6 +1467,56 @@ const sistemasDeArchivos = planificar({
       id: 'ffs',
       compromiso:
         'Explicar qué cambió el Fast File System (grupos de cilindros, cada archivo cerca de su directorio) y por qué el primer sistema de archivos de UNIX aprovechaba solo un 2 % del ancho de banda del disco.',
+    },
+    {
+      id: 'una-interfaz-muchos-sistemas',
+      compromiso:
+        'Explicar cómo la capa VFS de Linux consigue que el mismo `read` funcione sobre ext4, XFS o un sistema de archivos en red.',
+    },
+  ],
+  prerrequisitos: ['llamadas-al-sistema', 'archivos-en-memoria'],
+  dialogaCon: ['procesos', 'sobrevivir-a-un-apagon', 'motor-de-almacenamiento'],
+  hiperaristas: ['he-distributed-systems-and-system-design'],
+  laminas: ['lam-capas-de-un-sistema-de-archivos'],
+  instrumentos: ['ins-inodo-y-sus-punteros'],
+  rayosx: ['rx-archivo-borrado-pero-abierto'],
+  terminos: ['sistema-de-archivos', 'inodo'],
+  fuentes: [
+    '03-libro-2023-ostep-37-file-disks',
+    '03-libro-2023-ostep-39-file-intro',
+    '03-libro-2023-ostep-40-file-implementation',
+    '03-libro-2023-ostep-41-file-ffs',
+    '03-libro-2023-ostep-44-file-ssd',
+    '03-libro-2025-xv6-riscv-rev5',
+    '03-libro-2010-tlpi-04',
+    '03-especificacion-2025-kdoc-vfs',
+  ],
+  lecturas: ['03-ref-2014-mckusick-freebsd-design-2e'],
+});
+
+const sobrevivirAUnApagon = planificar({
+  id: 'sobrevivir-a-un-apagon',
+  titulo: 'Sobrevivir a un apagón',
+  pregunta:
+    'Si se va la luz justo cuando guardo un archivo, ¿qué encuentro al encender: el viejo, el nuevo o basura?',
+  promesa:
+    'Sabrás explicar qué queda a medias en un disco si se corta la corriente durante una escritura y cómo protegen la coherencia fsck, el registro por diario, la escritura sin sobrescribir y fsync.',
+  bloques: ['E'],
+  temas: [
+    {
+      id: 'el-apagon',
+      compromiso:
+        'Explicar por qué añadir un bloque a un archivo exige tres escrituras (el mapa de libres, el inodo y los datos) y qué contradicción queda en el disco si solo llegan una o dos.',
+    },
+    {
+      id: 'guardar-renombrando',
+      compromiso:
+        'Explicar por qué los programas guardan escribiendo un archivo temporal y renombrándolo después, y qué garantiza `rename`.',
+    },
+    {
+      id: 'fsync',
+      compromiso:
+        'Explicar qué asegura `fsync` y qué no, y por qué después de un `rename` también hay que sincronizar el directorio.',
     },
     {
       id: 'fsck',
@@ -1497,46 +1539,34 @@ const sistemasDeArchivos = planificar({
         'Explicar el sistema de archivos por registro (LFS): escribir siempre al final, el mapa de inodos y la limpieza, y por qué un SSD hace lo mismo por dentro.',
     },
     {
-      id: 'una-interfaz-muchos-sistemas',
-      compromiso:
-        'Explicar cómo la capa VFS de Linux consigue que el mismo `read` funcione sobre ext4, XFS o un sistema de archivos en red.',
-    },
-    {
       id: 'de-extremo-a-extremo',
       compromiso:
         'Aplicar el argumento de Saltzer, Reed y Clark (1984) a guardar archivos: la única comprobación que asegura que los datos llegaron bien es la que hace la aplicación.',
     },
   ],
-  prerrequisitos: ['llamadas-al-sistema', 'archivos-en-memoria'],
-  dialogaCon: ['procesos', 'motor-de-almacenamiento', 'arboles-lsm', 'transacciones'],
+  prerrequisitos: ['sistemas-de-archivos'],
+  dialogaCon: ['archivos-en-memoria', 'motor-de-almacenamiento', 'arboles-lsm', 'transacciones'],
   hiperaristas: ['he-distributed-systems-and-system-design'],
-  laminas: ['lam-capas-de-un-sistema-de-archivos'],
-  instrumentos: ['ins-corte-de-luz-en-el-diario', 'ins-inodo-y-sus-punteros'],
-  rayosx: ['rx-guardar-sin-fsync', 'rx-archivo-borrado-pero-abierto'],
-  terminos: ['sistema-de-archivos', 'inodo', 'registro-por-diario'],
+  instrumentos: ['ins-corte-de-luz-en-el-diario'],
+  rayosx: ['rx-guardar-sin-fsync'],
+  terminos: ['registro-por-diario'],
   fuentes: [
-    '03-libro-2023-ostep-37-file-disks',
     '03-libro-2023-ostep-39-file-intro',
-    '03-libro-2023-ostep-40-file-implementation',
-    '03-libro-2023-ostep-41-file-ffs',
     '03-libro-2023-ostep-42-file-journaling',
     '03-libro-2023-ostep-43-file-lfs',
     '03-libro-2023-ostep-44-file-ssd',
     '03-libro-2025-xv6-riscv-rev5',
-    '03-libro-2010-tlpi-04',
-    '03-especificacion-2025-kdoc-vfs',
     '03-paper-1984-saltzer-end2end-1984',
   ],
-  lecturas: ['03-ref-2014-mckusick-freebsd-design-2e'],
 });
 
-const virtualizacionYContenedores = planificar({
-  id: 'virtualizacion-y-contenedores',
-  titulo: 'Máquinas virtuales y contenedores',
+const virtualizacion = planificar({
+  id: 'virtualizacion',
+  titulo: 'Máquinas virtuales',
   pregunta:
-    '¿Qué diferencia hay de verdad entre correr mi servicio en una máquina virtual y en un contenedor, si los dos parecen un ordenador aparte?',
+    '¿Cómo puede correr un sistema operativo entero dentro de otro creyendo que controla el procesador y la memoria física?',
   promesa:
-    'Sabrás explicar cómo un hipervisor atrapa y emula a un sistema operativo invitado, cómo se traducen sus direcciones dos veces y cómo le quita memoria sin que se entere, y qué ve, qué comparte y qué puede romper un contenedor.',
+    'Sabrás explicar cómo un hipervisor atrapa y emula a un sistema operativo invitado, cómo se traducen sus direcciones dos veces y cómo le recupera memoria sin que se entere.',
   bloques: ['E'],
   temas: [
     {
@@ -1579,6 +1609,32 @@ const virtualizacionYContenedores = planificar({
       compromiso:
         'Explicar cómo se comparten páginas idénticas entre invitados buscándolas por su contenido (ESX en 2002, KSM en Linux) y qué cuesta buscarlas.',
     },
+  ],
+  prerrequisitos: ['traducir-direcciones', 'tlb'],
+  dialogaCon: ['nucleo-y-privilegios', 'memoria-virtual', 'contenedores', 'maquina-virtual'],
+  hitos: ['ms-2002-waldspurger-virtualization-memory'],
+  hiperaristas: ['he-os-virtual-memory-and-isolation'],
+  laminas: ['lam-globo-de-memoria'],
+  instrumentos: ['ins-recorrido-bidimensional'],
+  terminos: ['hipervisor', 'maquina-virtual-de-sistema', 'traduccion-anidada'],
+  fuentes: [
+    '03-libro-2023-ostep-b-vmm-intro',
+    '03-paper-2002-waldspurger-esx-2002',
+    '03-especificacion-2017-intel-5level-wp',
+    '03-paper-2010-barr-pwc-2010',
+    '03-especificacion-2025-kdoc-ksm',
+  ],
+});
+
+const contenedores = planificar({
+  id: 'contenedores',
+  titulo: 'Contenedores',
+  pregunta:
+    '¿Qué diferencia hay de verdad entre correr mi servicio en una máquina virtual y en un contenedor, si los dos parecen un ordenador aparte?',
+  promesa:
+    'Sabrás explicar cómo un contenedor aísla procesos corrientes sobre el mismo núcleo del sistema operativo con espacios de nombres, grupos de control y filtros seccomp, y comparar qué comparte y qué puede romper frente a un proceso y a una máquina virtual.',
+  bloques: ['E'],
+  temas: [
     {
       id: 'un-contenedor-por-dentro',
       compromiso:
@@ -1602,35 +1658,29 @@ const virtualizacionYContenedores = planificar({
     {
       id: 'espacios-sin-privilegio',
       compromiso:
-        'Explicar por qué algunas distribuciones impiden que un usuario corriente cree espacios de nombres de usuario y qué se ve al intentarlo.',
+        'Explicar por qué algunas distribuciones impiden que un usuario corriente cree espacios de nombres de usuario y qué se ve al intentarlo con `unshare` y `sysctl`.',
+    },
+    {
+      id: 'montar-un-contenedor-a-mano',
+      compromiso:
+        'Construir a mano un contenedor mínimo con `unshare` y sus opciones sobre un directorio temporal sin privilegios, ver qué cambia en los PID y en los montajes, y comprobar qué permite y qué bloquea la política del sistema.',
     },
     {
       id: 'que-comparte-cada-forma',
       compromiso:
-        'Comparar procesos, contenedores y máquinas virtuales por lo que comparten (núcleo, hardware, memoria física) y por lo que deja pasar un fallo de aislamiento en cada caso.',
+        'Comparar procesos, contenedores y máquinas virtuales por lo que comparten (núcleo del sistema operativo, hardware, memoria física) y por lo que deja pasar un fallo de aislamiento en cada caso.',
     },
   ],
-  prerrequisitos: ['traducir-direcciones', 'tlb', 'medir-la-memoria'],
-  dialogaCon: ['nucleo-y-privilegios', 'memoria-virtual', 'procesos', 'maquina-virtual'],
-  hitos: ['ms-2002-waldspurger-virtualization-memory'],
+  prerrequisitos: ['procesos', 'medir-la-memoria', 'virtualizacion'],
+  dialogaCon: ['nucleo-y-privilegios', 'memoria-virtual', 'llamadas-al-sistema'],
   hiperaristas: ['he-os-virtual-memory-and-isolation'],
-  laminas: ['lam-tres-formas-de-aislar', 'lam-globo-de-memoria'],
-  instrumentos: ['ins-recorrido-bidimensional'],
+  laminas: ['lam-tres-formas-de-aislar'],
   rayosx: ['rx-filtros-seccomp-en-marcha', 'rx-espacio-de-nombres-denegado'],
-  terminos: [
-    'hipervisor',
-    'maquina-virtual-de-sistema',
-    'traduccion-anidada',
-    'espacio-de-nombres-de-linux',
-    'contenedor-de-linux',
-  ],
+  terminos: ['espacio-de-nombres-de-linux', 'contenedor-de-linux'],
   fuentes: [
-    '03-libro-2023-ostep-b-vmm-intro',
-    '03-paper-2002-waldspurger-esx-2002',
-    '03-especificacion-2017-intel-5level-wp',
-    '03-paper-2010-barr-pwc-2010',
-    '03-especificacion-2025-kdoc-ksm',
     '03-especificacion-2025-man-man2_clone',
+    '03-especificacion-2025-man-man5_proc_pid_status',
+    '03-especificacion-2025-kdoc-psi',
   ],
 });
 
@@ -1645,12 +1695,7 @@ const leerOtrosLenguajes = planificar({
     {
       id: 'programa-de-partida',
       compromiso:
-        'Leer una versión corta del primer programa de las partículas en C, con una sola partícula que avanza tres pasos de 3 en 3, y nombrar sus piezas (el tipo `struct particula`, la función `mover`, que recibe la dirección `&p`, la variable `p`, el bucle `for`, la impresión con `printf` y las llaves) para buscarlas después en los otros seis lenguajes.',
-    },
-    {
-      id: 'preguntas-para-un-lenguaje-nuevo',
-      compromiso:
-        'Hacer a un lenguaje desconocido siempre las mismas preguntas (cómo se declara una variable y una función, qué marca dónde empieza y acaba un bloque, cómo se imprime, por dónde empieza a ejecutarse) y anotar de cada pieza si se escribe igual que en C, si cambia de sitio o si desaparece porque el lenguaje la hace solo.',
+        'Leer una versión corta del primer programa de las partículas en C, con una sola partícula que avanza tres pasos de 3 en 3, nombrar sus piezas (`struct particula`, `mover`, `&p`, `for`, `printf` y llaves) y fijar las cinco preguntas que se le harán a cada lenguaje nuevo: cómo se declara una variable y una función, qué marca un bloque, cómo se imprime y por dónde empieza a ejecutarse.',
     },
     {
       id: 'cpp-funciones-dentro-del-tipo',
@@ -1767,7 +1812,7 @@ const objetosYValores = planificar({
   titulo: 'Qué hay en la memoria',
   pregunta: 'Si 0.0 y -0.0 son iguales, ¿por qué memcmp dice que sus bytes son distintos?',
   promesa:
-    'Sabrás distinguir valor, representación, almacenamiento, objeto, variable e instancia, decir de cuántas maneras se puede llegar a un objeto y qué guarda cada una, y explicar qué quiere decir «objeto» en C, C++, Java, Python y Rust.',
+    'Sabrás distinguir valor, representación de objeto, tipo, almacenamiento, objeto, subobjeto, instancia y variable, y explicar la distinción de Strachey entre el sitio y lo que contiene.',
   bloques: ['D'],
   temas: [
     {
@@ -1820,6 +1865,40 @@ const objetosYValores = planificar({
       compromiso:
         'Explicar la distinción de Strachey de 1967 entre el sitio (L-value) y lo que hay dentro (R-value), y reconocerla en los dos lados de `x = x + 1`.',
     },
+  ],
+  prerrequisitos: ['bytes-y-texto', 'coma-flotante', 'memoria-virtual', 'leer-otros-lenguajes'],
+  dialogaCon: ['formas-de-llegar-a-un-objeto', 'que-es-un-tipo', 'categorias-de-valor'],
+  hiperaristas: ['he-full-stack-memory-and-ownership'],
+  laminas: ['lam-objeto-valor-y-representacion'],
+  instrumentos: ['ins-bytes-de-un-valor'],
+  rayosx: ['rx-mismo-valor-distintos-bytes'],
+  terminos: [
+    'objeto',
+    'instancia',
+    'variable',
+    'valor',
+    'representacion-de-objeto',
+    'tipo',
+    'almacenamiento',
+  ],
+  fuentes: [
+    '04-especificacion-2024-wg14-c23-n3220',
+    '07-spec-2023-wg21-cpp23-n4950',
+    '05-1967-strachey-fundamental-concepts-in-programming-languages',
+    '04-libro-2024-modern-c',
+  ],
+  hilos: ['particulas'],
+});
+
+const formasDeLlegarAUnObjeto = planificar({
+  id: 'formas-de-llegar-a-un-objeto',
+  titulo: 'Cómo se llega a un objeto',
+  pregunta:
+    'Guardo la dirección de un elemento, el array crece y la dirección deja de servir. ¿Qué podía haber guardado en su lugar?',
+  promesa:
+    'Sabrás comparar dirección, puntero, referencia, handle e índice por lo que guardan y por lo que sobrevive al mover un objeto, distinguir identidad de igualdad y explicar qué significa «objeto» en C, C++, Java, Python y Rust.',
+  bloques: ['D'],
+  temas: [
     {
       id: 'direccion-y-puntero',
       compromiso:
@@ -1856,39 +1935,17 @@ const objetosYValores = planificar({
         'Refutar el mito 3 («todo objeto es una instancia de una clase en el montón») con un `int` local de C, un objeto de C++ con duración automática y un valor de Rust que nunca pasa por el montón.',
     },
   ],
-  prerrequisitos: ['bytes-y-texto', 'coma-flotante', 'memoria-virtual'],
-  dialogaCon: [
-    'que-es-un-tipo',
-    'referencias',
-    'categorias-de-valor',
-    'objetos-en-java',
-    'pyobject',
-    'propiedad-en-rust',
-    'procedencia-de-punteros',
-  ],
+  prerrequisitos: ['objetos-y-valores'],
+  dialogaCon: ['referencias', 'objetos-en-java', 'pyobject', 'propiedad-en-rust', 'procedencia-de-punteros'],
   hiperaristas: ['he-full-stack-memory-and-ownership'],
   mitos: [3],
   laboratorios: ['lab04'],
-  laminas: ['lam-objeto-valor-y-representacion', 'lam-cinco-formas-de-llegar'],
-  instrumentos: ['ins-bytes-de-un-valor'],
-  rayosx: ['rx-mismo-valor-distintos-bytes', 'rx-identidad-o-igualdad'],
-  terminos: [
-    'objeto',
-    'instancia',
-    'variable',
-    'valor',
-    'representacion-de-objeto',
-    'tipo',
-    'almacenamiento',
-    'puntero',
-    'handle',
-    'indice',
-  ],
+  laminas: ['lam-cinco-formas-de-llegar'],
+  rayosx: ['rx-identidad-o-igualdad'],
+  terminos: ['puntero', 'handle', 'indice'],
   fuentes: [
     '04-especificacion-2024-wg14-c23-n3220',
     '07-spec-2023-wg21-cpp23-n4950',
-    '05-1967-strachey-fundamental-concepts-in-programming-languages',
-    '04-libro-2024-modern-c',
     '09-2026-jls27',
     '08-guide-2026-python-datamodel',
     '10-2026-the-rust-reference-print',
@@ -2291,7 +2348,7 @@ const punterosYArrays = planificar({
         'Explicar qué es un puntero nulo, qué añade `nullptr` en C23 y por qué desreferenciarlo es comportamiento indefinido aunque en Linux suela terminar en una violación de segmento.',
     },
   ],
-  prerrequisitos: ['objetos-y-valores'],
+  prerrequisitos: ['objetos-y-valores', 'formas-de-llegar-a-un-objeto'],
   dialogaCon: [
     'de-cpl-a-c',
     'comportamiento-indefinido',
@@ -2350,22 +2407,12 @@ const pedirYDevolverMemoria = planificar({
     {
       id: 'calloc',
       compromiso:
-        'Explicar lo que añade `calloc` a `malloc`: la memoria a cero y la comprobación de que `n * tamaño` no se desborda.',
-    },
-    {
-      id: 'tamanos-que-desbordan',
-      compromiso:
-        'Explicar por qué `malloc(n * sizeof *p)` puede pedir muy poca memoria cuando `n` es grande, y cómo lo evitan `calloc` y `reallocarray`.',
+        'Explicar lo que añade `calloc` a `malloc` (la memoria a cero y la comprobación de que `n * tamaño` no se desborda) y por qué `malloc(n * sizeof *p)` puede pedir muy poca memoria cuando `n` es grande, cosa que evitan `calloc` y `reallocarray`.',
     },
     {
       id: 'realloc',
       compromiso:
-        'Explicar qué hace `realloc` (crecer en el sitio o mover y copiar) y por qué la dirección vieja deja de valer después de llamarla.',
-    },
-    {
-      id: 'realloc-sin-perder-nada',
-      compromiso:
-        'Escribir el camino seguro de `realloc`, con el resultado en otra variable para no perder el bloque si falla, y explicar por qué `realloc(p, 0)` es comportamiento indefinido en C23.',
+        'Explicar qué hace `realloc` (crecer en el sitio o mover y copiar), por qué la dirección vieja deja de valer, escribir su camino seguro con el resultado en otra variable para no perder el bloque si falla, y por qué `realloc(p, 0)` es comportamiento indefinido en C23.',
     },
     {
       id: 'crecer-duplicando',
@@ -2624,7 +2671,7 @@ const asignadorPorDentro = planificar({
     {
       id: 'free-y-el-sistema',
       compromiso:
-        'Refutar el mito 7 con sus tres casos: un bloque servido con `mmap` vuelve al sistema operativo en el acto con `munmap`; uno pequeño se queda en las listas del asignador, y solo cuando el hueco libre de la cima del montón pasa de `M_TRIM_THRESHOLD` lo recorta el propio `free` con `brk`; y un solo bloque vivo en la cima, como el de un `fopen`, retiene todo lo de debajo, que únicamente sale con `malloc_trim`.',
+        'Refutar el mito 7 con sus tres casos: un bloque servido con `mmap` vuelve al sistema operativo en el acto con `munmap`. Uno pequeño se queda en las listas del asignador, y solo cuando el hueco libre de la cima del montón pasa de `M_TRIM_THRESHOLD` lo recorta el propio `free` con `brk`. Y un solo bloque vivo en la cima, como el de un `fopen`, retiene todo lo de debajo, que únicamente sale con `malloc_trim`.',
     },
     {
       id: 'soltar-paginas-tambien-cuesta',
@@ -3143,12 +3190,7 @@ const erroresDeMemoria = planificar({
     {
       id: 'desbordamiento-de-bufer',
       compromiso:
-        'Explicar el desbordamiento de búfer en la pila y en el montón, qué machaca en cada caso y por qué el mensaje con el que glibc aborta puede hablar de otra cosa.',
-    },
-    {
-      id: 'leer-fuera-de-limites',
-      compromiso:
-        'Explicar por qué leer fuera de los límites, sin escribir nada, también es un error grave: puede sacar a la luz datos de otros objetos.',
+        'Explicar el desbordamiento de búfer en la pila y en el montón (qué machaca y por qué el mensaje con el que glibc aborta puede hablar de otra cosa) y por qué leer fuera de los límites, sin escribir nada, también es un error grave que puede exponer datos ajenos.',
     },
     {
       id: 'puntero-colgante',
@@ -3168,7 +3210,7 @@ const erroresDeMemoria = planificar({
     {
       id: 'sin-inicializar',
       compromiso:
-        'Explicar por qué leer una variable sin inicializar es comportamiento indefinido y por qué lo que se lee cambia con el compilador y con las opciones.',
+        'Explicar por qué leer una variable sin inicializar y cualquier error de memoria son comportamiento indefinido: lo que ocurre cambia con el compilador y las opciones, y el compilador puede transformar el programa dando por hecho que nunca pasa.',
     },
     {
       id: 'fugas-y-ciclos',
@@ -3191,11 +3233,6 @@ const erroresDeMemoria = planificar({
         'Ordenar los errores según la pregunta sobre un nombre que falla en cada uno (dónde se ve, cuánto dura, cuándo está vivo) y usar esa clasificación para depurar.',
     },
     {
-      id: 'mas-que-un-valor-raro',
-      compromiso:
-        'Explicar por qué un error de memoria es comportamiento indefinido y puede hacer algo peor que dar un valor raro: el compilador puede haber transformado el programa dando por hecho que no ocurría.',
-    },
-    {
       id: 'del-error-al-ataque',
       compromiso:
         'Seguir el modelo de ataque de Szekeres (un error de memoria, un puntero corrompido, un salto desviado) sin recetas, para entender qué paso corta cada defensa.',
@@ -3203,12 +3240,7 @@ const erroresDeMemoria = planificar({
     {
       id: 'treinta-y-cinco-anos',
       compromiso:
-        'Leer los casos que cita el informe de la Casa Blanca de 2024 (el gusano Morris en 1988, Slammer en 2003, Heartbleed en 2014 y BLASTPASS en 2023) como una sola historia del mismo tipo de error.',
-    },
-    {
-      id: 'cuanto-pesan',
-      compromiso:
-        'Leer las cifras de Chromium (un 70 % de sus fallos graves de seguridad son de memoria y la mitad de ellos usos tras liberar) y las del informe de 2024 sabiendo de qué muestra sale cada una.',
+        'Leer los casos que cita el informe de la Casa Blanca de 2024 (Morris en 1988, Slammer en 2003, Heartbleed en 2014 y BLASTPASS en 2023) y las cifras de Chromium (un 70 % de sus fallos graves de seguridad son de memoria y la mitad de ellos usos tras liberar), sabiendo de qué muestra sale cada cifra.',
     },
   ],
   prerrequisitos: ['pedir-y-devolver-memoria', 'asignador-por-dentro'],
@@ -3267,14 +3299,9 @@ const detectoresDeMemoria = planificar({
         'Explicar que para ver un error de memoria hay que vigilar cada acceso, y las dos maneras de hacerlo: traducir el binario mientras se ejecuta o añadir comprobaciones al compilar.',
     },
     {
-      id: 'valores-sombra',
-      compromiso:
-        'Explicar la idea de valor sombra de Valgrind: guardar junto a cada byte y cada registro otro valor que lo describe.',
-    },
-    {
       id: 'memcheck',
       compromiso:
-        'Explicar cómo sigue Memcheck, bit a bit, qué partes de un valor están definidas, por qué solo lo comprueba en tres sitios (al formar una dirección, al decidir un salto y al pasar a una llamada al sistema) y leer sus mensajes.',
+        'Explicar la idea de valor sombra de Valgrind (guardar junto a cada byte y cada registro otro valor que lo describe), cómo sigue Memcheck bit a bit qué partes están definidas, por qué solo lo comprueba en tres sitios (al formar una dirección, al decidir un salto y al pasar a una llamada al sistema) y leer sus mensajes.',
     },
     {
       id: 'clases-de-fuga',
@@ -3284,12 +3311,7 @@ const detectoresDeMemoria = planificar({
     {
       id: 'memoria-sombra',
       compromiso:
-        'Calcular a mano la dirección sombra de un acceso con `(Addr >> 3) + Offset` y leer qué significa cada valor del byte sombra: cero, de uno a siete o negativo.',
-    },
-    {
-      id: 'zonas-rojas',
-      compromiso:
-        'Explicar las zonas rojas envenenadas que ASan pone alrededor de cada bloque, de cada variable de la pila y de cada global, y qué desbordamientos atrapan.',
+        'Calcular a mano la dirección sombra de un acceso con `(Addr >> 3) + Offset`, leer cada valor del byte sombra (cero, de uno a siete o negativo) y explicar las zonas rojas envenenadas que ASan pone alrededor de cada bloque, de cada variable de la pila y de cada global.',
     },
     {
       id: 'cuarentena',
@@ -3329,17 +3351,12 @@ const detectoresDeMemoria = planificar({
     {
       id: 'lo-que-cuesta-vigilar',
       compromiso:
-        'Medir lo que cuesta cada detector con un mismo programa y explicar por qué las cifras publicadas, como el 73 % de media de ASan, no valen para cualquier programa.',
+        'Medir lo que cuesta cada detector con un mismo programa, explicar por qué las cifras publicadas, como el 73 % de media de ASan, no valen para cualquier programa, y decidir qué detectores se pueden juntar en un mismo binario y cómo organizar las pruebas para pasar por todos.',
     },
     {
       id: 'en-verde-no-es-correcto',
       compromiso:
         'Refutar el mito 20: pasar los sanitizadores dice que en esas ejecuciones no apareció nada de lo que miran, y un programa que rompe el aliasing estricto pasa en verde.',
-    },
-    {
-      id: 'combinar-detectores',
-      compromiso:
-        'Decidir qué detectores se pueden juntar en un mismo binario y cómo organizar las pruebas para pasar por todos.',
     },
   ],
   prerrequisitos: ['errores-de-memoria'],
@@ -3373,13 +3390,13 @@ const detectoresDeMemoria = planificar({
   lecturas: ['04-paper-2009-akritidis-baggy-2009'],
 });
 
-const defensasDeMemoria = planificar({
-  id: 'defensas-de-memoria',
-  titulo: 'Del canario al hardware',
+const dificultarElAtaque = planificar({
+  id: 'dificultar-el-ataque',
+  titulo: 'Ponérselo difícil al atacante',
   pregunta:
     'Si C deja escribir fuera de un array, ¿por qué no entra un atacante en cada programa que tiene un fallo así?',
   promesa:
-    'Sabrás distinguir las defensas que solo dificultan aprovechar un error de las que quitan clases enteras de errores, explicar cómo funcionan el canario, W⊕X, ASLR, CFI, los handles con generación, MTE y CHERI, y decir qué deja pasar cada una.',
+    'Sabrás distinguir las defensas que solo dificultan aprovechar un error de las que lo impiden, explicar cómo funcionan el canario, _FORTIFY_SOURCE, W⊕X, ASLR y la integridad del flujo de control, y decir qué ataque esquiva cada una.',
   bloques: ['H'],
   temas: [
     {
@@ -3417,6 +3434,25 @@ const defensasDeMemoria = planificar({
       compromiso:
         'Explicar el argumento de Szekeres y otros: solo se despliegan las defensas que cuestan poco, y por eso todas las que estaban desplegadas en 2013 se podían esquivar.',
     },
+  ],
+  prerrequisitos: ['errores-de-memoria', 'del-archivo-al-proceso'],
+  dialogaCon: ['especulacion-y-spectre', 'detectores-de-memoria', 'defensas-de-memoria'],
+  hiperaristas: ['he-provenance-aliasing-and-memory-safety'],
+  laminas: ['lam-defensas-sobre-un-marco-de-llamada'],
+  rayosx: ['rx-tres-finales-para-un-desbordamiento'],
+  terminos: ['canario'],
+  fuentes: ['04-paper-2013-szekeres-sok-2013', '04-paper-2024-whitehouse-oncd-2024'],
+});
+
+const defensasDeMemoria = planificar({
+  id: 'defensas-de-memoria',
+  titulo: 'Que el hardware compruebe cada puntero',
+  pregunta:
+    '¿Se puede conseguir que un puntero que ya no vale falle siempre, en vez de leer lo que haya en esa dirección?',
+  promesa:
+    'Sabrás explicar cómo quitan clases enteras de errores las bibliotecas con límites, los handles con generación, el etiquetado de memoria (MTE) y las capacidades de CHERI, y qué limita a cada enfoque frente a los lenguajes con seguridad de memoria.',
+  bloques: ['H'],
+  temas: [
     {
       id: 'bibliotecas-con-limites',
       compromiso:
@@ -3463,11 +3499,9 @@ const defensasDeMemoria = planificar({
         'Explicar lo que recomienda el informe de la Casa Blanca de 2024 (lenguajes con seguridad de memoria desde el principio, y el hardware como vía complementaria que no se debe tomar por una solución completa) y las vías que prueba Chromium, de Rust a prohibir los punteros crudos.',
     },
   ],
-  prerrequisitos: ['errores-de-memoria', 'del-archivo-al-proceso'],
+  prerrequisitos: ['dificultar-el-ataque', 'detectores-de-memoria'],
   dialogaCon: [
-    'especulacion-y-spectre',
     'procedencia-de-punteros',
-    'detectores-de-memoria',
     'punteros-inteligentes',
     'propiedad-en-rust',
     'datos-y-cache',
@@ -3476,12 +3510,11 @@ const defensasDeMemoria = planificar({
   hitos: ['ms-2014-cheri-mte-hardware-safety', 'ms-2024-oncd-memory-safety-mandate'],
   hiperaristas: ['he-provenance-aliasing-and-memory-safety', 'he-c-and-cpp-evolution-1972-2026'],
   laboratorios: ['lab04'],
-  laminas: ['lam-defensas-sobre-un-marco-de-llamada', 'lam-una-capacidad-cheri'],
+  laminas: ['lam-una-capacidad-cheri'],
   instrumentos: ['ins-etiquetas-de-memoria'],
-  rayosx: ['rx-tres-finales-para-un-desbordamiento', 'rx-handle-caducado'],
-  terminos: ['canario', 'etiquetado-de-memoria', 'handle-con-generacion', 'capacidad-de-cheri'],
+  rayosx: ['rx-handle-caducado'],
+  terminos: ['etiquetado-de-memoria', 'handle-con-generacion', 'capacidad-de-cheri'],
   fuentes: [
-    '04-paper-2013-szekeres-sok-2013',
     '04-paper-2018-serebryany-mte-2018',
     '04-especificacion-2019-arm-mte-wp',
     '04-guia_curso-2024-arm-mte-guide',
@@ -3626,7 +3659,7 @@ export const escenasDelVolumen2: readonly EscenaDeLaboratorio[] = [
     queEnsena: 'Cuatro procesos que comparten memoria y cómo cambian RSS y PSS cuando mueren.',
   },
   {
-    capitulo: 'objetos-y-valores',
+    capitulo: 'formas-de-llegar-a-un-objeto',
     laboratorio: 'lab04',
     escena: 'punteros-handles-e-indices',
     queEnsena: 'Un array que se mueve y qué sigue valiendo: el puntero, el handle o el índice.',
@@ -3763,9 +3796,12 @@ export const volumen2: PlanDeVolumen = {
     paginasEnormes,
     medirLaMemoria,
     sistemasDeArchivos,
-    virtualizacionYContenedores,
+    sobrevivirAUnApagon,
+    virtualizacion,
+    contenedores,
     leerOtrosLenguajes,
     objetosYValores,
+    formasDeLlegarAUnObjeto,
     ambitoYVida,
     delArchivoAlProceso,
     structsPorDentro,
@@ -3779,6 +3815,7 @@ export const volumen2: PlanDeVolumen = {
     procedenciaDePunteros,
     erroresDeMemoria,
     detectoresDeMemoria,
+    dificultarElAtaque,
     defensasDeMemoria,
   ],
 };

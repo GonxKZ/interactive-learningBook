@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { analizar } from '#dominio/instrumentos/ins-texto-y-tiempo/analisis.ts';
-import { escribir, textoPlano } from '#dominio/instrumentos/ins-texto-y-tiempo/texto.ts';
+import { analizar } from '../analisis.ts';
+import { escribir, textoPlano } from '../texto.ts';
 import { generarPrograma } from './generador.ts';
 
 describe('el generador de programas al azar', () => {

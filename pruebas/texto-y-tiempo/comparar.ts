@@ -17,7 +17,7 @@ import { correr } from '#dominio/instrumentos/ins-texto-y-tiempo/maquina.ts';
 import { escribir, textoPlano } from '#dominio/instrumentos/ins-texto-y-tiempo/texto.ts';
 import type { Programa } from '#dominio/instrumentos/ins-texto-y-tiempo/programa.ts';
 import { comparar, resumir, type Resumen } from './acuerdo.ts';
-import { generarPrograma } from './generador.ts';
+import { generarPrograma } from '#dominio/instrumentos/ins-texto-y-tiempo/_pruebas/generador.ts';
 import {
   CONSTRUCCIONES,
   observar,

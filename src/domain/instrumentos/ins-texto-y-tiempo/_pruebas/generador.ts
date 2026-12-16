@@ -6,8 +6,8 @@
  * sin valor, siguen punteros a objetos muertos, liberan dos veces y desbordan enteros con la
  * frecuencia justa para que cada clase de accidente aparezca cientos de veces en unos miles.
  */
-import { crearAzar, tirarEntero, type Azar } from '#dominio/azar/azar.ts';
-import { analizar } from '#dominio/instrumentos/ins-texto-y-tiempo/analisis.ts';
+import { crearAzar, tirarEntero, type Azar } from '../../../azar/azar.ts';
+import { analizar } from '../analisis.ts';
 import {
   almacen,
   asignar,
@@ -44,7 +44,7 @@ import {
   type Sentencia,
   type TipoDeVariable,
   type TipoDevuelto,
-} from '#dominio/instrumentos/ins-texto-y-tiempo/programa.ts';
+} from '../programa.ts';
 
 const NOMBRES = ['a', 'b', 'c', 'x', 'y'] as const;
 const PUNTEROS = ['p', 'q', 'r'] as const;

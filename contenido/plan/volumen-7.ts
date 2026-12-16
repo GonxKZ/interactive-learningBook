@@ -1769,7 +1769,7 @@ const c16 = planificar({
   id: 'ecs',
   titulo: 'ECS por dentro',
   pregunta:
-    'Cuando añado un componente Velocidad a una entidad, ¿qué bytes se mueven en EnTT y cuáles en Flecs, y por eso una recorre más deprisa y la otra cambia más deprisa?',
+    'Cuando añado un componente Velocidad a una entidad, ¿qué bytes se mueven en EnTT y cuáles en Flecs, y por qué uno de los dos recorre más deprisa y el otro cambia más deprisa?',
   promesa:
     'Sabrás cómo guardan sus datos un ECS de arquetipos y uno de conjuntos dispersos, cuánto cuesta en cada uno recorrer, añadir y quitar componentes, cómo se identifican entidades y tipos, y cómo se modifican y planifican los sistemas sin romper lo que se está recorriendo.',
   bloques: ['P'],

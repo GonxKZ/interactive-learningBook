@@ -1,0 +1,182 @@
+import { describe, expect, it } from 'vitest';
+import type { ClaseDeElemento, Elemento } from '#dominio/conexiones/conexiones.ts';
+import { LIBRO } from './_pruebas/libro-pequeno.ts';
+import { prepararMotor } from './motor.ts';
+
+const motor = prepararMotor(LIBRO);
+const buscar = (texto: string, clases: readonly ClaseDeElemento[] = [], maximo = 50): readonly Elemento[] =>
+  motor.buscar({ texto, clases, maximo }).map((hallazgo) => hallazgo.elemento);
+const primero = (texto: string): Elemento | undefined => buscar(texto)[0];
+
+describe('lo que se llama así gana a lo que lo menciona', () => {
+  it('el término TLB va antes que la lámina que lo lleva en el título', () => {
+    const encontrados = buscar('tlb');
+    expect(encontrados[0]).toBe('termino:tlb');
+    expect(encontrados.indexOf('termino:tlb')).toBeLessThan(encontrados.indexOf('lamina:lam-tlb'));
+  });
+
+  it('un título que es la consulta entera va antes que uno que además dice otras cosas', () => {
+    const encontrados = buscar('memoria virtual');
+    expect(encontrados[0]).toBe('termino:memoria-virtual');
+    expect(encontrados.indexOf('termino:memoria-virtual')).toBeLessThan(encontrados.indexOf('mito:8'));
+  });
+
+  it('lo que lleva el nombre en el título va antes que la obra que lo lleva como autor', () => {
+    expect(buscar('tomasulo')).toEqual([
+      'hito:ms-1967-tomasulo-ooo',
+      'recurso:tomasulo-1967-multiple-arithmetic-units',
+    ]);
+  });
+});
+
+describe('el capítulo que explica un término gana a los que lo usan', () => {
+  it('tras el término viene el capítulo que lo explica, aunque su título no lo diga', () => {
+    const encontrados = buscar('tlb');
+    expect(encontrados.slice(0, 2)).toEqual(['termino:tlb', 'capitulo:tlb']);
+    expect(encontrados.indexOf('capitulo:tlb')).toBeLessThan(
+      encontrados.indexOf('capitulo:medir-la-memoria'),
+    );
+  });
+
+  it('también por el nombre inglés del término', () => {
+    expect(buscar('virtual memory').slice(0, 2)).toEqual([
+      'termino:memoria-virtual',
+      'capitulo:memoria-virtual',
+    ]);
+  });
+});
+
+describe('cualquier forma de escribirlo', () => {
+  it.each([
+    'línea de caché',
+    'linea de cache',
+    'LINEA DE CACHE',
+    'cache line',
+    'líneas de caché',
+    'cache lines',
+  ])('«%s» lleva a la línea de caché', (texto) => {
+    expect(primero(texto)).toBe('termino:linea-de-cache');
+  });
+
+  it('«vtable» encuentra «tabla virtual» aunque nadie lo haya escrito así', () => {
+    expect(primero('vtable')).toBe('termino:tabla-virtual');
+  });
+
+  it('«sharing falso» encuentra «false sharing»', () => {
+    expect(primero('sharing falso')).toBe('termino:comparticion-falsa');
+  });
+
+  it('el orden de las palabras no importa', () => {
+    expect(primero('virtual tabla')).toBe('termino:tabla-virtual');
+  });
+
+  it.each([
+    ['tbl', 'termino:tlb'],
+    ['memroia virtual', 'termino:memoria-virtual'],
+    ['compartcion falsa', 'termino:comparticion-falsa'],
+    ['lamprot', 'recurso:lamport-1978-time-clocks'],
+  ] as const)('una errata, «%s», no deja sin respuesta', (texto, esperado) => {
+    expect(primero(texto)).toBe(esperado);
+  });
+
+  it('una palabra más lejos que el número de erratas admitido no sale, aunque tenga el mismo largo', () => {
+    expect(buscar('lamprot')).toEqual(['recurso:lamport-1978-time-clocks']);
+  });
+
+  it('las cifras no admiten erratas: 1978 no es 1968', () => {
+    expect(buscar('1978')).toEqual(['recurso:lamport-1978-time-clocks']);
+  });
+
+  it('se encuentra por el número del capítulo y del mito', () => {
+    expect(primero('2·8')).toBe('capitulo:tlb');
+    expect(primero('2.8')).toBe('capitulo:tlb');
+    expect(primero('mito 8')).toBe('mito:8');
+  });
+
+  it('se encuentra por el autor y el año de una obra', () => {
+    expect(primero('lamport 1978')).toBe('recurso:lamport-1978-time-clocks');
+    expect(primero('drepper')).toBe('recurso:drepper-2007-memory');
+  });
+});
+
+describe('mientras se escribe', () => {
+  it('la última palabra, a medias, ya encuentra', () => {
+    expect(primero('memoria vir')).toBe('termino:memoria-virtual');
+    expect(primero('compartición fal')).toBe('termino:comparticion-falsa');
+  });
+
+  it('una vez arriba, lo que se busca no se mueve al seguir escribiendo', () => {
+    const consulta = 'memoria virtual';
+    let llegado = false;
+    for (let largo = 1; largo <= consulta.length; largo += 1) {
+      const arriba = primero(consulta.slice(0, largo)) === 'termino:memoria-virtual';
+      if (llegado) expect(arriba).toBe(true);
+      llegado ||= arriba;
+    }
+    expect(llegado).toBe(true);
+  });
+
+  it('una palabra vacía a medias no estropea lo que ya se había encontrado', () => {
+    expect(primero('la tlb por dentro')).toBe('lamina:lam-tlb');
+    expect(primero('tabla de')).toBe('termino:tabla-virtual');
+  });
+});
+
+describe('lo que devuelve', () => {
+  it('sin nada que buscar no hay resultados', () => {
+    expect(buscar('')).toEqual([]);
+    expect(buscar('   ')).toEqual([]);
+    expect(buscar('¿?')).toEqual([]);
+  });
+
+  it('lo que no está en el libro no sale', () => {
+    expect(buscar('xilófono')).toEqual([]);
+  });
+
+  it('solo las clases pedidas', () => {
+    expect(buscar('tlb', ['lamina'])).toEqual(['lamina:lam-tlb']);
+    expect(buscar('tlb', ['termino', 'capitulo']).every((uno) => /^(termino|capitulo):/u.test(uno))).toBe(
+      true,
+    );
+  });
+
+  it('como mucho los pedidos', () => {
+    expect(buscar('tlb', [], 2)).toHaveLength(2);
+    expect(buscar('tlb', [], 0)).toEqual([]);
+  });
+
+  it('cada resultado lleva su título y su contexto, y resalta lo que coincide en el título', () => {
+    const [lamina] = motor.buscar({ texto: 'tlb', clases: ['lamina'], maximo: 1 });
+    expect(lamina).toEqual({
+      elemento: 'lamina:lam-tlb',
+      titulo: 'La TLB por dentro',
+      contexto: 'Lámina',
+      coincidencia: 'titulo',
+      extracto: [
+        { texto: 'La ', coincide: false },
+        { texto: 'TLB', coincide: true },
+        { texto: ' por dentro', coincide: false },
+      ],
+    });
+  });
+
+  it('dice por qué ha salido cada resultado y enseña lo que coincidió', () => {
+    const por = (texto: string, elemento: Elemento) =>
+      motor.buscar({ texto, clases: [], maximo: 50 }).find((hallazgo) => hallazgo.elemento === elemento);
+    expect(por('vptr', 'pieza:lam-objeto#vptr')).toMatchObject({
+      coincidencia: 'otro-nombre',
+      extracto: [{ texto: 'vptr', coincide: true }],
+    });
+    expect(por('tlb', 'capitulo:tlb')).toMatchObject({
+      coincidencia: 'explica',
+      extracto: [{ texto: 'TLB', coincide: true }],
+    });
+    expect(por('drepper', 'recurso:drepper-2007-memory')).toMatchObject({
+      coincidencia: 'datos',
+      extracto: [
+        { texto: 'Ulrich ', coincide: false },
+        { texto: 'Drepper', coincide: true },
+      ],
+    });
+  });
+});

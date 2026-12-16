@@ -1,0 +1,525 @@
+/**
+ * El buscador de nombres: lo que contesta mientras el lector escribe.
+ *
+ * Cada cosa con nombre tiene varios campos: su título, sus otros nombres, los nombres de los términos que
+ * explica y sus datos. La consulta se parte en palabras, y cada una busca en el vocabulario del libro las
+ * que pueden ser ella: igual, con otra terminación, empezada, con una errata, abreviada, o partida en dos
+ * («lockfree» por «lock-free»). Los resultados se ordenan con tres reglas, en este orden:
+ *
+ *   1. Lo que se llama así gana a lo que lo menciona. Un campo que la consulta cubre entero («TLB» para
+ *      «tlb») va antes que uno que además dice otras cosas («La TLB por dentro»).
+ *   2. Entre lo que se llama así, primero lo que enseña: el término, después el capítulo y el apartado que
+ *      lo explican, después las láminas y lo demás. Así el capítulo que explica un término va antes que
+ *      los que solo lo usan.
+ *   3. En lo demás gana quien coincide mejor (igual antes que empezado o con errata, el título antes que
+ *      los datos) y, a igualdad, quien tiene el nombre más corto.
+ *
+ * Si todo empata decide el orden alfabético del elemento: el mismo libro da siempre la misma lista.
+ */
+import { claseDe } from '#dominio/conexiones/conexiones.ts';
+import type { ClaseDeElemento } from '#dominio/conexiones/conexiones.ts';
+import type { Coincidencia, Consulta, Fragmento, Hallazgo } from './buscador.ts';
+import { distanciaAlPrincipio, distanciaHasta } from './distancia.ts';
+import type { Nombrado } from './nombrados.ts';
+import { esPalabraVacia, palabrasDe, raizDe } from './texto.ts';
+
+export interface Motor {
+  /** De mejor a peor. Contesta en el acto: todo está ya en memoria. */
+  readonly buscar: (consulta: Consulta) => readonly Hallazgo[];
+}
+
+type TipoDeCampo = Exclude<Coincidencia, 'texto'>;
+
+/** Cuánto vale coincidir en cada campo. */
+const PESO: Readonly<Record<TipoDeCampo, number>> = {
+  titulo: 1,
+  'otro-nombre': 0.95,
+  explica: 0.9,
+  datos: 0.7,
+};
+
+/** Campos que son un nombre: solo ellos permiten decir que algo «se llama así». */
+const ES_NOMBRE: Readonly<Record<TipoDeCampo, boolean>> = {
+  titulo: true,
+  'otro-nombre': true,
+  explica: true,
+  datos: false,
+};
+
+/** Cuánto se parece una palabra del libro a una de la consulta. 1 es la misma. */
+const PARECIDO = {
+  igual: 1,
+  /** «swiss table» y «SwissTable», «lockfree» y «lock-free». */
+  junta: 0.95,
+  /** «líneas» y «línea», «falso» y «false». */
+  raiz: 0.9,
+  /** «table» dentro de «SwissTable». */
+  parte: 0.8,
+  /** «virt» camino de «virtual»: de aquí a 0.9, según lo que falte por escribir. */
+  empezada: 0.7,
+  /** «vtable» por «virtual table». */
+  abreviada: 0.6,
+  /** «lamprot» por «lamport». */
+  errata: 0.6,
+  /** Solo en palabras largas: «compartcion» por «comparticion». */
+  dosErratas: 0.45,
+  /** Una errata en lo que todavía se está escribiendo: «virtaul» camino de «virtualización». */
+  errataEmpezada: 0.5,
+} as const;
+
+/** Desde aquí, la palabra cuenta como el mismo nombre: igual, junta o con otra terminación. */
+const COMO_IGUAL = PARECIDO.raiz;
+
+/** Entre cosas que se llaman igual, primero lo que enseña y al final lo que se cita. */
+const ORDEN_DE_CLASES: Readonly<Record<ClaseDeElemento, number>> = {
+  termino: 0,
+  capitulo: 1,
+  seccion: 2,
+  lamina: 3,
+  laboratorio: 4,
+  instrumento: 5,
+  diseccion: 6,
+  ecuacion: 7,
+  secuencia: 8,
+  pieza: 9,
+  rayosx: 10,
+  ejemplo: 11,
+  medicion: 12,
+  prediccion: 13,
+  ejercicio: 14,
+  mito: 15,
+  hito: 16,
+  hiperarista: 17,
+  ruta: 18,
+  carpeta: 19,
+  recurso: 20,
+};
+
+/** Hasta cuántas letras iniciales se reconocen en una abreviatura: «vtable», «rbtree». */
+const MAS_INICIALES = 3;
+/** Por debajo de este largo, una palabra no admite erratas salvo que no exista tal cual. */
+const LARGO_CON_ERRATA = 4;
+/** Desde este largo se admiten dos erratas. */
+const LARGO_CON_DOS_ERRATAS = 8;
+
+/** Un texto analizado: sus palabras como números del vocabulario. */
+interface Campo {
+  readonly texto: string;
+  readonly palabras: readonly number[];
+  /** Trozos de las palabras escritas juntas con mayúsculas por dentro: posición y trozo. */
+  readonly partes: readonly (readonly [number, number])[];
+}
+
+/** Un campo puesto al servicio de una cosa con nombre. Los términos prestan sus nombres a quien los explica. */
+interface Uso {
+  readonly nombrado: number;
+  readonly tipo: TipoDeCampo;
+  readonly campo: Campo;
+}
+
+/** Una palabra de la consulta y las del libro que pueden ser ella. */
+interface Buscada {
+  /** Si no lo es, puede faltar: «de», «la», «the». */
+  readonly requerida: boolean;
+  readonly candidatas: ReadonlyMap<number, number>;
+  /** La palabra puede ser dos del libro seguidas: «lockfree» → «lock», «free». */
+  readonly partidas: readonly (readonly [number, number])[];
+  /** La palabra puede ser unas iniciales y la palabra que las sigue: «vtable» → «v», «table». */
+  readonly abreviaturas: readonly {
+    readonly iniciales: string;
+    readonly resto: ReadonlyMap<number, number>;
+  }[];
+}
+
+/** Dos palabras seguidas de la consulta que en el libro van juntas: «swiss table» → «swisstable». */
+interface Junta {
+  readonly primera: number;
+  readonly candidatas: ReadonlyMap<number, number>;
+}
+
+/** Cómo encaja la consulta en un campo. */
+interface Encaje {
+  /** Parecido de la mejor coincidencia de cada palabra buscada; 0 si no está. */
+  readonly parecidos: readonly number[];
+  /** Dónde empieza esa coincidencia en el campo; -1 si no está. */
+  readonly posiciones: readonly number[];
+  /** Posiciones del campo cubiertas por la consulta. */
+  readonly cubiertas: ReadonlySet<number>;
+  /** La consulta lo cubre entero: no queda en el campo ninguna palabra con significado sin coincidir. */
+  readonly entero: boolean;
+  /** Parte de las palabras con significado del campo que cubre la consulta. */
+  readonly cobertura: number;
+}
+
+interface Puntuacion {
+  readonly nombrado: number;
+  /** 3, se llama así; 2, se llama así pero está a medio escribir o con erratas; 1, contiene todo lo buscado; 0, parte. */
+  readonly nivel: number;
+  readonly calidad: number;
+  readonly cobertura: number;
+  /** 1 si las palabras aparecen en el mismo orden que en la consulta. */
+  readonly orden: number;
+  readonly uso: Uso;
+  readonly cubiertas: ReadonlySet<number>;
+}
+
+const posicionesDe = (desde: number, hasta: number): readonly number[] =>
+  Array.from({ length: hasta - desde + 1 }, (_, salto) => desde + salto);
+
+const ordenAlfabetico = (una: string, otra: string): number => (una < otra ? -1 : una > otra ? 1 : 0);
+
+/** Parte un texto en trozos que coinciden y trozos que no, para resaltarlo. */
+function fragmentar(texto: string, cubiertas: ReadonlySet<number>): readonly Fragmento[] {
+  const fragmentos: Fragmento[] = [];
+  let desde = 0;
+  palabrasDe(texto).forEach(({ inicio, fin }, posicion) => {
+    if (!cubiertas.has(posicion)) return;
+    if (inicio > desde) fragmentos.push({ texto: texto.slice(desde, inicio), coincide: false });
+    fragmentos.push({ texto: texto.slice(inicio, fin), coincide: true });
+    desde = fin;
+  });
+  if (desde < texto.length) fragmentos.push({ texto: texto.slice(desde), coincide: false });
+  return fragmentos;
+}
+
+export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
+  const numeros = new Map<string, number>();
+  const formas: string[] = [];
+  const numeroDe = (forma: string): number => {
+    const conocido = numeros.get(forma);
+    if (conocido !== undefined) return conocido;
+    formas.push(forma);
+    numeros.set(forma, formas.length - 1);
+    return formas.length - 1;
+  };
+  const formaDe = (numero: number): string => formas[numero] ?? '';
+
+  const analizar = (texto: string): Campo => {
+    const palabras = palabrasDe(texto);
+    return {
+      texto,
+      palabras: palabras.map(({ forma }) => numeroDe(forma)),
+      partes: palabras.flatMap(({ partes }, posicion) =>
+        partes.map((parte) => [posicion, numeroDe(parte)] as const),
+      ),
+    };
+  };
+
+  const usos: Uso[] = [];
+  const nombresPropios = nombrados.map((nombrado, indice) => {
+    const nombres = [analizar(nombrado.titulo), ...nombrado.alias.map(analizar)];
+    nombres.forEach((campo, cual) => {
+      usos.push({ nombrado: indice, tipo: cual === 0 ? 'titulo' : 'otro-nombre', campo });
+    });
+    for (const dato of nombrado.datos) usos.push({ nombrado: indice, tipo: 'datos', campo: analizar(dato) });
+    return nombres;
+  });
+  const indiceDe = new Map(nombrados.map(({ elemento }, indice) => [elemento, indice]));
+  nombrados.forEach(({ explica }, indice) => {
+    for (const termino of explica) {
+      const suyo = indiceDe.get(termino);
+      const nombres = suyo === undefined ? [] : (nombresPropios[suyo] ?? []);
+      for (const campo of nombres) usos.push({ nombrado: indice, tipo: 'explica', campo });
+    }
+  });
+
+  /** En qué usos aparece cada palabra del vocabulario. */
+  const apariciones: number[][] = formas.map(() => []);
+  usos.forEach(({ campo }, uso) => {
+    for (const numero of new Set([...campo.palabras, ...campo.partes.map(([, parte]) => parte)])) {
+      apariciones[numero]?.push(uso);
+    }
+  });
+  const raices = new Map<string, number[]>();
+  const porLargo: number[][] = [];
+  const porInicial = new Map<string, number[]>();
+  formas.forEach((forma, numero) => {
+    const raiz = raizDe(forma);
+    raices.set(raiz, [...(raices.get(raiz) ?? []), numero]);
+    (porLargo[forma.length] ??= []).push(numero);
+    const inicial = forma.charAt(0);
+    porInicial.set(inicial, [...(porInicial.get(inicial) ?? []), numero]);
+  });
+  const ordenadas = formas.map((_, numero) => numero).sort((a, b) => ordenAlfabetico(formaDe(a), formaDe(b)));
+
+  /** Palabras del vocabulario que empiezan por lo escrito, buscadas por bisección. */
+  function empiezanPor(escrito: string): readonly number[] {
+    let bajo = 0;
+    let alto = ordenadas.length;
+    while (bajo < alto) {
+      const medio = (bajo + alto) >> 1;
+      if (formaDe(ordenadas[medio] ?? 0) < escrito) bajo = medio + 1;
+      else alto = medio;
+    }
+    const encontradas: number[] = [];
+    for (let i = bajo; i < ordenadas.length; i += 1) {
+      const numero = ordenadas[i] ?? 0;
+      if (!formaDe(numero).startsWith(escrito)) break;
+      encontradas.push(numero);
+    }
+    return encontradas;
+  }
+
+  /** Lo que puede ser una forma escrita sin contar erratas: igual, otra terminación o empezada. */
+  function sinErratas(forma: string, abierta: boolean): Map<number, number> {
+    const candidatas = new Map<number, number>();
+    const anotar = (numero: number, parecido: number): void => {
+      if (parecido > (candidatas.get(numero) ?? 0)) candidatas.set(numero, parecido);
+    };
+    const igual = numeros.get(forma);
+    if (igual !== undefined) anotar(igual, PARECIDO.igual);
+    for (const numero of raices.get(raizDe(forma)) ?? []) anotar(numero, PARECIDO.raiz);
+    if (abierta) {
+      for (const numero of empiezanPor(forma)) {
+        anotar(numero, PARECIDO.empezada + (0.2 * forma.length) / formaDe(numero).length);
+      }
+    }
+    return candidatas;
+  }
+
+  function candidatasDe(forma: string, abierta: boolean): Map<number, number> {
+    const candidatas = sinErratas(forma, abierta);
+    const existe = numeros.has(forma);
+    if (/\p{N}/u.test(forma) || forma.length < 3 || (forma.length < LARGO_CON_ERRATA && existe)) {
+      return candidatas;
+    }
+    const tope = forma.length >= LARGO_CON_DOS_ERRATAS ? 2 : 1;
+    const anotar = (numero: number, parecido: number): void => {
+      if (parecido > (candidatas.get(numero) ?? 0)) candidatas.set(numero, parecido);
+    };
+    for (let largo = forma.length - tope; largo <= forma.length + tope; largo += 1) {
+      for (const numero of porLargo[largo] ?? []) {
+        // Pasado el tope, la distancia solo dice «más de `tope`»: un 2 con tope 1 no son dos erratas.
+        const erratas = distanciaHasta(forma, formaDe(numero), tope);
+        if (erratas > tope) continue;
+        if (erratas === 1) anotar(numero, PARECIDO.errata);
+        else if (erratas === 2) anotar(numero, PARECIDO.dosErratas);
+      }
+    }
+    if (abierta && forma.length >= LARGO_CON_ERRATA) {
+      for (const numero of porInicial.get(forma.charAt(0)) ?? []) {
+        if (formaDe(numero).length > forma.length && distanciaAlPrincipio(forma, formaDe(numero), 1) === 1) {
+          anotar(numero, PARECIDO.errataEmpezada);
+        }
+      }
+    }
+    return candidatas;
+  }
+
+  function interpretar(texto: string): { buscadas: readonly Buscada[]; juntas: readonly Junta[] } {
+    const palabras = palabrasDe(texto);
+    // La última palabra sigue abierta si no hay nada escrito detrás: quien escribe «memoria vir» no ha terminado.
+    const abiertaEn = palabras.at(-1)?.fin === texto.length ? palabras.length - 1 : -1;
+    const todasVacias = palabras.every(({ forma }) => esPalabraVacia(forma));
+    const buscadas = palabras.map(({ forma }, posicion): Buscada => {
+      const abierta = posicion === abiertaEn;
+      const partidas: (readonly [number, number])[] = [];
+      for (let corte = 2; corte <= forma.length - 2; corte += 1) {
+        const primera = numeros.get(forma.slice(0, corte));
+        const segunda = numeros.get(forma.slice(corte));
+        if (primera !== undefined && segunda !== undefined) partidas.push([primera, segunda]);
+      }
+      const abreviaturas = /\p{N}/u.test(forma)
+        ? []
+        : posicionesDe(1, MAS_INICIALES)
+            .filter((iniciales) => forma.length - iniciales >= 3)
+            .map((iniciales) => ({
+              iniciales: forma.slice(0, iniciales),
+              resto: sinErratas(forma.slice(iniciales), abierta),
+            }))
+            .filter(({ resto }) => resto.size > 0);
+      return {
+        requerida: todasVacias || !esPalabraVacia(forma),
+        candidatas: candidatasDe(forma, abierta),
+        partidas,
+        abreviaturas,
+      };
+    });
+    const juntas = palabras.slice(1).map(({ forma }, posicion): Junta => ({
+      primera: posicion,
+      candidatas: sinErratas(`${palabras[posicion]?.forma ?? ''}${forma}`, posicion + 1 === abiertaEn),
+    }));
+    return { buscadas, juntas: juntas.filter(({ candidatas }) => candidatas.size > 0) };
+  }
+
+  /** Si las palabras desde `desde` empiezan, una a una, por las letras de `iniciales`: «virtual» y «v». */
+  function empiezanComo(palabras: readonly number[], desde: number, iniciales: string): boolean {
+    for (let salto = 0; salto < iniciales.length; salto += 1) {
+      if (!formaDe(palabras[desde + salto] ?? -1).startsWith(iniciales.charAt(salto))) return false;
+    }
+    return true;
+  }
+
+  function encajar(campo: Campo, buscadas: readonly Buscada[], juntas: readonly Junta[]): Encaje {
+    const parecidos = buscadas.map(() => 0);
+    const posiciones = buscadas.map(() => -1);
+    const cubre: (readonly number[])[] = buscadas.map(() => []);
+    const mejorar = (cual: number, parecido: number, desde: number, hasta: number): void => {
+      if (parecido <= (parecidos[cual] ?? 0)) return;
+      parecidos[cual] = parecido;
+      posiciones[cual] = desde;
+      cubre[cual] = posicionesDe(desde, hasta);
+    };
+    const { palabras } = campo;
+    palabras.forEach((palabra, posicion) => {
+      const siguiente = palabras[posicion + 1];
+      buscadas.forEach(({ candidatas, partidas, abreviaturas }, cual) => {
+        const parecido = candidatas.get(palabra);
+        if (parecido !== undefined) mejorar(cual, parecido, posicion, posicion);
+        for (const [primera, segunda] of partidas) {
+          if (palabra === primera && siguiente === segunda)
+            mejorar(cual, PARECIDO.junta, posicion, posicion + 1);
+        }
+        for (const { iniciales, resto } of abreviaturas) {
+          const desde = posicion - iniciales.length;
+          if (resto.has(palabra) && desde >= 0 && empiezanComo(palabras, desde, iniciales)) {
+            mejorar(cual, PARECIDO.abreviada, desde, posicion);
+          }
+        }
+      });
+      for (const { primera, candidatas } of juntas) {
+        const parecido = candidatas.get(palabra);
+        if (parecido === undefined) continue;
+        mejorar(primera, Math.min(parecido, PARECIDO.junta), posicion, posicion);
+        mejorar(primera + 1, Math.min(parecido, PARECIDO.junta), posicion, posicion);
+      }
+    });
+    for (const [posicion, parte] of campo.partes) {
+      buscadas.forEach(({ candidatas }, cual) => {
+        const parecido = candidatas.get(parte);
+        if (parecido !== undefined) mejorar(cual, Math.min(parecido, PARECIDO.parte), posicion, posicion);
+      });
+    }
+    const cubiertas = new Set(cubre.filter((_, cual) => buscadas[cual]?.requerida === true).flat());
+    const conSignificado = palabras.flatMap((palabra, posicion) =>
+      esPalabraVacia(formaDe(palabra)) ? [] : [posicion],
+    );
+    const cuentan = conSignificado.length > 0 ? conSignificado : posicionesDe(0, palabras.length - 1);
+    const cubiertasQueCuentan = cuentan.filter((posicion) => cubiertas.has(posicion)).length;
+    return {
+      parecidos,
+      posiciones,
+      cubiertas: new Set(cubre.flat()),
+      entero: cubiertasQueCuentan === cuentan.length,
+      cobertura: cuentan.length === 0 ? 0 : cubiertasQueCuentan / cuentan.length,
+    };
+  }
+
+  /** Rasgos fijos de cada cosa con nombre que deciden los empates. */
+  const claseDeCada = nombrados.map(({ elemento }) => ORDEN_DE_CLASES[claseDe(elemento)]);
+
+  function puntuar(
+    nombrado: number,
+    encajes: readonly (readonly [Uso, Encaje])[],
+    buscadas: readonly Buscada[],
+  ): Puntuacion {
+    const requeridas = buscadas.flatMap(({ requerida }, cual) => (requerida ? [cual] : []));
+    /** Lo mejor que encuentra cada palabra buscada en cualquiera de los campos. */
+    const mejores = requeridas.map((cual) =>
+      Math.max(0, ...encajes.map(([uso, encaje]) => PESO[uso.tipo] * (encaje.parecidos[cual] ?? 0))),
+    );
+    const completo = mejores.every((mejor) => mejor > 0);
+    const valorados = encajes.map(([uso, encaje]) => {
+      const parecidos = requeridas.map((cual) => encaje.parecidos[cual] ?? 0);
+      const estanTodas = parecidos.every((parecido) => parecido > 0);
+      const comoIgual = parecidos.every((parecido) => parecido >= COMO_IGUAL);
+      const nivel =
+        ES_NOMBRE[uso.tipo] && estanTodas && encaje.entero
+          ? comoIgual
+            ? 3
+            : 2
+          : estanTodas || completo
+            ? 1
+            : 0;
+      const valor =
+        (PESO[uso.tipo] * parecidos.reduce((suma, parecido) => suma + parecido, 0)) / parecidos.length;
+      return { uso, encaje, nivel, valor };
+    });
+    const elegido = valorados.reduce((mejor, otro) =>
+      otro.nivel > mejor.nivel ||
+      (otro.nivel === mejor.nivel &&
+        (otro.valor > mejor.valor ||
+          (otro.valor === mejor.valor && otro.encaje.cobertura > mejor.encaje.cobertura)))
+        ? otro
+        : mejor,
+    );
+    const posiciones = requeridas
+      .map((cual) => elegido.encaje.posiciones[cual] ?? -1)
+      .filter((donde) => donde >= 0);
+    const enOrden = posiciones.every((donde, cual) => cual === 0 || donde >= (posiciones[cual - 1] ?? 0));
+    return {
+      nombrado,
+      nivel: elegido.nivel,
+      calidad: mejores.reduce((suma, mejor) => suma + mejor, 0) / mejores.length,
+      cobertura: elegido.encaje.cobertura,
+      orden: enOrden ? 1 : 0,
+      uso: elegido.uso,
+      cubiertas: elegido.encaje.cubiertas,
+    };
+  }
+
+  function comparar(una: Puntuacion, otra: Puntuacion): number {
+    const claseDeUna = claseDeCada[una.nombrado] ?? 0;
+    const claseDeOtra = claseDeCada[otra.nombrado] ?? 0;
+    return (
+      otra.nivel - una.nivel ||
+      (una.nivel === 3 ? claseDeUna - claseDeOtra : 0) ||
+      otra.calidad - una.calidad ||
+      otra.cobertura - una.cobertura ||
+      otra.orden - una.orden ||
+      claseDeUna - claseDeOtra ||
+      (nombrados[una.nombrado]?.titulo.length ?? 0) - (nombrados[otra.nombrado]?.titulo.length ?? 0) ||
+      ordenAlfabetico(nombrados[una.nombrado]?.elemento ?? '', nombrados[otra.nombrado]?.elemento ?? '')
+    );
+  }
+
+  return {
+    buscar({ texto, clases, maximo }) {
+      const { buscadas, juntas } = interpretar(texto);
+      if (buscadas.length === 0 || maximo <= 0) return [];
+      const admitidas = new Set(clases);
+      const tocados = new Set<number>();
+      const tocar = (numero: number): void => {
+        for (const uso of apariciones[numero] ?? []) tocados.add(uso);
+      };
+      for (const { candidatas, partidas, abreviaturas } of buscadas) {
+        for (const numero of candidatas.keys()) tocar(numero);
+        for (const [primera] of partidas) tocar(primera);
+        for (const { resto } of abreviaturas) for (const numero of resto.keys()) tocar(numero);
+      }
+      for (const { candidatas } of juntas) for (const numero of candidatas.keys()) tocar(numero);
+
+      const porNombrado = new Map<number, (readonly [Uso, Encaje])[]>();
+      for (const indice of tocados) {
+        const uso = usos[indice];
+        const nombrado = uso === undefined ? undefined : nombrados[uso.nombrado];
+        if (uso === undefined || nombrado === undefined) continue;
+        if (admitidas.size > 0 && !admitidas.has(claseDe(nombrado.elemento))) continue;
+        const encaje = encajar(uso.campo, buscadas, juntas);
+        if (encaje.cubiertas.size === 0) continue;
+        porNombrado.set(uso.nombrado, [...(porNombrado.get(uso.nombrado) ?? []), [uso, encaje]]);
+      }
+      const puntuaciones = [...porNombrado].map(([nombrado, encajes]) =>
+        puntuar(nombrado, encajes, buscadas),
+      );
+      const hayCompletos = puntuaciones.some(({ nivel }) => nivel > 0);
+      return puntuaciones
+        .filter(({ nivel }) => nivel > 0 || !hayCompletos)
+        .sort(comparar)
+        .slice(0, maximo)
+        .flatMap(({ nombrado, uso, cubiertas }) => {
+          const encontrado = nombrados[nombrado];
+          if (encontrado === undefined) return [];
+          return [
+            {
+              elemento: encontrado.elemento,
+              titulo: encontrado.titulo,
+              contexto: encontrado.contexto,
+              coincidencia: uso.tipo,
+              extracto: fragmentar(uso.campo.texto, cubiertas),
+            },
+          ];
+        });
+    },
+  };
+}

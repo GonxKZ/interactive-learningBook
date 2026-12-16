@@ -39,7 +39,10 @@ export function escribirDireccion(filtro: Filtro): string {
   return pares.length === 0 ? '' : `?${pares.join('&')}`;
 }
 
-/** Cada nombre con todos los valores que trae, en el orden en que llegan. */
+/**
+ * Cada nombre con todos los valores que trae, en el orden en que llegan. Se añaden sin copiar la lista
+ * cada vez: una dirección manipulada con el mismo parámetro cien mil veces se lee en milisegundos.
+ */
 function parametros(busqueda: string): ReadonlyMap<string, readonly string[]> {
   const valores = new Map<string, string[]>();
   for (const par of busqueda.replace(/^\?/u, '').split('&')) {
@@ -47,7 +50,9 @@ function parametros(busqueda: string): ReadonlyMap<string, readonly string[]> {
     const nombre = decodificar(igual === -1 ? par : par.slice(0, igual));
     const valor = decodificar(igual === -1 ? '' : par.slice(igual + 1));
     if (nombre === null || valor === null) continue;
-    valores.set(nombre, [...(valores.get(nombre) ?? []), valor]);
+    const suyos = valores.get(nombre);
+    if (suyos === undefined) valores.set(nombre, [valor]);
+    else suyos.push(valor);
   }
   return valores;
 }

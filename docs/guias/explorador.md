@@ -10,11 +10,11 @@ El trabajo se reparte en tres momentos, para que el navegador haga lo mínimo:
 2. **Al recibir ese JSON**, `indexar(compacto)` prepara el índice: el texto de cada obra ya plegado para buscar, un conjunto de bits por opción, otro por año acumulado y las obras colocadas en cada orden. Con el catálogo real tarda unos 9 ms y se hace una vez.
 3. **Con cada cambio del lector**, `explorar(indice, filtro)` cruza conjuntos y cuenta. No vuelve a mirar las obras una a una salvo para buscar texto.
 
-Una obra es un número: su posición en el catálogo compacto. Los conjuntos de obras son `Uint32Array` en los que el bit `p` dice si la obra `p` está (`conjunto.ts`). Las 1.753 obras caben en 55 números, así que cruzar dos filtros es un «y» de 55 palabras y contar lo que queda es sumar bits encendidos.
+Una obra es un número: su posición en el catálogo compacto. Los conjuntos de obras son `Uint32Array` en los que el bit `p` dice si la obra `p` está (`conjunto.ts`). Las 1753 obras caben en 55 números, así que cruzar dos filtros es un «y» de 55 palabras y contar lo que queda es sumar bits encendidos.
 
 ## Cada documento sale una vez
 
-El catálogo tiene 1.840 entradas, pero 85 son el mismo documento archivado en una segunda carpeta (`copiaDe` apunta al original). En el explorador cada documento sale una vez, porque encontrar el mismo archivo dos veces en una búsqueda confunde. Quedan 1.755 documentos, y dos de ellos no se publican: el explorador tiene 1.753 filas.
+El catálogo tiene 1840 entradas, pero 85 son el mismo documento archivado en una segunda carpeta (`copiaDe` apunta al original). En el explorador cada documento sale una vez, porque encontrar el mismo archivo dos veces en una búsqueda confunde. Quedan 1755 documentos, y dos de ellos no se publican: el explorador tiene 1753 filas.
 
 Los dos que no se publican son los documentos de origen de `00_fuentes_origen`, el material de partida del proyecto. `sePublica(recurso)` lo decide por su acceso: no salen en la lista, no cuentan en ninguna opción y su carpeta no se ofrece. Las páginas de la biblioteca siguen la misma regla.
 
@@ -65,7 +65,7 @@ La gráfica dibuja `porAnio`: lo que cumple todo **menos los años**. Así, mien
 
 ## Búsqueda
 
-Se busca en el título, los autores, el año de primera publicación y el de la edición. Texto y búsqueda se pliegan igual (`texto.ts`): sin tildes ni mayúsculas, `ł` como `l`, `ß` como `ss`, las rayas como guiones y los apóstrofos curvos como rectos. Cada palabra buscada tiene que aparecer, en cualquier orden y aunque sea a medias: «lamp 78» encuentra a Lamport en 1978. Cada campo va en su línea, para que una palabra no empiece en el título y acabe en un autor.
+Se busca en el título, los autores, el año de primera publicación y el de la edición. Texto y búsqueda se pliegan igual (`texto.ts`): sin tildes ni mayúsculas, `ł` como `l`, `ß` como `ss`, las rayas y el signo menos como guiones, los apóstrofos curvos como rectos y sin los caracteres invisibles que trae un texto copiado de un PDF, como el guion de corte. Las comillas que rodean una palabra no cuentan, así que «"time clocks"» encuentra lo mismo que «time clocks». Cada palabra buscada tiene que aparecer, en cualquier orden y aunque sea a medias: «lamp 78» encuentra a Lamport en 1978. Cada campo va en su línea, para que una palabra no empiece en el título y acabe en un autor.
 
 ## Órdenes
 
@@ -110,9 +110,9 @@ El filtro entero vive en la dirección, para poder guardarlo, compartirlo y volv
 Las del encargo están en `pruebas/explorador/medidas.prueba.ts`, que se ejecuta con el resto de pruebas:
 
 - **El índice pesa menos de 120 KB comprimido con gzip.**
-- **Cualquier combinación de filtros se resuelve en menos de 4 ms.** Se prueban 415 combinaciones: 400 al azar con semilla y 15 de las peores (todas las facetas a la vez, texto que coincide con casi todo, nueve palabras, ninguna coincidencia). Cada una se repite siete veces y cuenta la mediana.
+- **Cualquier combinación de filtros se resuelve en menos de 4 ms.** Se prueban 416 combinaciones: 400 al azar con semilla y 16 de las peores (todas las facetas a la vez, texto que coincide con casi todo, nueve palabras, la misma palabra cien veces, ninguna coincidencia). Cada una se repite siete veces y cuenta la mediana.
 
-Se miden siempre con un catálogo inventado de 1.840 entradas (`catalogo-inventado.ts`) y, si la biblioteca está en la máquina, también con el real, que `catalogo-real.ts` lee sin copiar nada en la rama. Bajo mutación no se ejecutan.
+Se miden siempre con un catálogo inventado de 1840 entradas (`catalogo-inventado.ts`) y, si la biblioteca está en la máquina, también con el real, que `catalogo-real.ts` lee sin copiar nada en la rama. Bajo mutación no se ejecutan.
 
 Para medir sin que otros procesos estorben y guardar las cifras:
 
@@ -124,13 +124,13 @@ Cifras del catálogo real, 16 de diciembre de 2026, en la máquina de desarrollo
 
 | Medida | Valor | Límite |
 |---|---|---|
-| Obras | 1.753 | |
-| Índice sin comprimir | 320.811 B | |
-| Índice con gzip | 90.218 B | 120.000 B |
-| Índice con brotli | 74.647 B | |
+| Obras | 1753 | |
+| Índice sin comprimir | 320 811 B | |
+| Índice con gzip | 90 218 B | 120 000 B |
+| Índice con brotli | 74 647 B | |
 | Preparar el índice | 9 ms | |
 | Filtrar, mediana | 0,113 ms | |
 | Filtrar, percentil 99 | 0,28 ms | |
 | Filtrar, peor combinación | 0,34 ms | 4 ms |
 
-Aunque el navegador fuera diez veces más lento que esta máquina, la peor combinación seguiría por debajo de 4 ms.
+La búsqueda más cara que se ha encontrado a propósito, 78 palabras distintas de una y dos letras, las más frecuentes del catálogo, tarda 0,6 ms. Un navegador seis veces más lento que esta máquina seguiría por debajo de 4 ms.

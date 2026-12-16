@@ -84,6 +84,7 @@ function combinaciones(indice: Indice): readonly Filtro[] {
     { texto: 'a e', selecciones: casiTodo, anios: { desde: desde + 1, hasta: hasta - 1 }, orden: 'lectura' },
     { ...FILTRO_INICIAL, texto: 'a', selecciones: { ...casiTodo, ruta: indice.universo.opciones.ruta } },
     { ...FILTRO_INICIAL, texto: 'the of and to in a on for with' },
+    { ...FILTRO_INICIAL, texto: Array.from({ length: 100 }, () => 'a').join(' ') },
     { ...FILTRO_INICIAL, texto: 'zzzzzz' },
     ...FACETAS.map((faceta) => ({
       ...FILTRO_INICIAL,
@@ -94,7 +95,7 @@ function combinaciones(indice: Indice): readonly Filtro[] {
 }
 
 const catalogos: readonly (readonly [string, () => Pick<Biblioteca, 'recursos' | 'hipergrafo'>])[] = [
-  ['un catálogo inventado de 1.840 entradas', () => bibliotecaInventada()],
+  ['un catálogo inventado de 1840 entradas', () => bibliotecaInventada()],
   ...(raiz === null ? [] : [['el catálogo real', () => leerBibliotecaReal(raiz)] as const]),
 ];
 

@@ -13,12 +13,40 @@ describe('plegar el texto para buscar', () => {
     expect(plegar('Søren Ærøskøbing')).toBe('soren aeroskobing');
     expect(plegar('Straße')).toBe('strasse');
     expect(plegar('Œuvre')).toBe('oeuvre');
+    expect(plegar('Col·lecció, ŀ, Ŀ')).toBe('colleccio, l, l');
   });
 
   it('iguala las rayas, los guiones y los apóstrofos tipográficos', () => {
     expect(plegar('C++: 1979–1991')).toBe('c++: 1979-1991');
     expect(plegar('Pieces — Ch. 13')).toBe('pieces - ch. 13');
     expect(plegar('Stroustrup’s FAQ')).toBe("stroustrup's faq");
+    expect(plegar('x86‒64, 1979―1991, Martin−Löf')).toBe('x86-64, 1979-1991, martin-lof');
+  });
+
+  it('quita los caracteres invisibles que trae un texto copiado', () => {
+    expect(plegar('Lam\u00ADport')).toBe('lamport');
+    expect(plegar('Lam\u200Bport\u200D')).toBe('lamport');
+    expect(plegar('\uFEFFTime, \u2060Clocks')).toBe('time, clocks');
+  });
+
+  it('aplica cada equivalencia, también en mayúsculas', () => {
+    const equivalencias: readonly (readonly [string, string])[] = [
+      ['Łł', 'll'],
+      ['Đđ', 'dd'],
+      ['Øø', 'oo'],
+      ['Ææ', 'aeae'],
+      ['Œœ', 'oeoe'],
+      ['ẞß', 'ssss'],
+      ['ı', 'i'],
+      ['Þþ', 'thth'],
+      ['Ðð', 'dd'],
+      ['Ħħ', 'hh'],
+      ['ΚΟΣΜΟΣ κόσμος', 'κοσμοσ κοσμοσ'],
+      ['a–b—c‐d‑e‒f―g−h', 'a-b-c-d-e-f-g-h'],
+      ['’‘‚‹›', "'''''"],
+      ['“”„«»', '"'.repeat(5)],
+    ];
+    for (const [entrada, salida] of equivalencias) expect(plegar(entrada)).toBe(salida);
   });
 
   it('separa las palabras con un solo espacio y sin bordes', () => {
@@ -36,6 +64,18 @@ describe('palabras de una búsqueda', () => {
     expect(palabrasDe('  Lamport   1978 ')).toEqual(['lamport', '1978']);
     expect(palabrasDe('')).toEqual([]);
     expect(palabrasDe('   ')).toEqual([]);
+  });
+
+  it('no cuenta las comillas que rodean las palabras, sean las que sean', () => {
+    expect(palabrasDe('"time clocks"')).toEqual(['time', 'clocks']);
+    expect(palabrasDe('«Time, Clocks»')).toEqual(['time,', 'clocks']);
+    expect(palabrasDe('„Zeit“ ‚Uhr‘ ‹fin›')).toEqual(['zeit', 'uhr', 'fin']);
+    expect(palabrasDe("'Go To' Beej's")).toEqual(['go', 'to', "beej's"]);
+    expect(palabrasDe('" \' «»')).toEqual([]);
+  });
+
+  it('no repite una palabra', () => {
+    expect(palabrasDe('a A á "a" b a')).toEqual(['a', 'b']);
   });
 });
 

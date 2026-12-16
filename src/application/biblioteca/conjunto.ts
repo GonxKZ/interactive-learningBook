@@ -1,7 +1,7 @@
 /**
  * Conjuntos de posiciones guardados como bits.
  *
- * Cada obra del catálogo tiene una posición, y un conjunto dice qué obras están dentro: 1.755 obras caben
+ * Cada obra del catálogo tiene una posición, y un conjunto dice qué obras están dentro: 1755 obras caben
  * en 55 números de 32 bits. Cruzar dos filtros es hacer un «y» palabra a palabra, y contar cuántas
  * quedan es sumar los bits encendidos. Por eso filtrar el catálogo entero cuesta microsegundos.
  *

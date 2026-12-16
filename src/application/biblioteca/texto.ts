@@ -18,34 +18,58 @@ const EQUIVALENCIAS: Readonly<Record<string, string>> = {
   þ: 'th',
   ð: 'd',
   ħ: 'h',
-  ŀ: 'l',
+  // La ele geminada (ŀ) se descompone en ele y punto volado: sin el punto, «col·lecció» es «colleccio».
+  '·': '',
   ς: 'σ',
   '–': '-',
   '—': '-',
   '‐': '-',
   '‑': '-',
+  '‒': '-',
+  '―': '-',
+  '−': '-',
   '’': "'",
   '‘': "'",
+  '‚': "'",
+  '‹': "'",
+  '›': "'",
   '“': '"',
   '”': '"',
+  '„': '"',
+  '«': '"',
+  '»': '"',
 };
 const QUE_SUSTITUIR = new RegExp(`[${Object.keys(EQUIVALENCIAS).join('')}]`, 'gu');
 
-/** Minúsculas, sin tildes ni marcas y con un solo espacio entre palabras. */
+/**
+ * Minúsculas, sin tildes ni marcas y con un solo espacio entre palabras. Se quitan también los
+ * caracteres invisibles (el guion de corte, el espacio de anchura cero) que trae un texto copiado de un
+ * PDF o de una web: «lam\u00ADport» es «lamport».
+ */
 export function plegar(texto: string): string {
   return texto
     .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
+    .replace(/[\p{M}\p{Cf}]/gu, '')
     .toLowerCase()
     .replace(QUE_SUSTITUIR, (caracter) => EQUIVALENCIAS[caracter] ?? caracter)
     .replace(/\s+/gu, ' ')
     .trim();
 }
 
-/** Las palabras de lo que escribe el lector, plegadas. */
+/** Comillas pegadas al principio o al final de una palabra, ya plegadas. */
+const COMILLAS_EN_LOS_BORDES = /^["']+|["']+$/gu;
+
+/**
+ * Las palabras de lo que escribe el lector, plegadas y sin repetir. Las comillas que las rodean no
+ * cuentan: quien escribe "time clocks" o «Time», por costumbre, busca esas palabras y no las comillas.
+ * Una palabra repetida no restringe nada más y cuesta lo mismo: cien veces «a» es una sola.
+ */
 export function palabrasDe(busqueda: string): readonly string[] {
-  const plegada = plegar(busqueda);
-  return plegada === '' ? [] : plegada.split(' ');
+  const palabras = plegar(busqueda)
+    .split(' ')
+    .map((palabra) => palabra.replace(COMILLAS_EN_LOS_BORDES, ''))
+    .filter((palabra) => palabra !== '');
+  return [...new Set(palabras)];
 }
 
 /**

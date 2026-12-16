@@ -1964,7 +1964,7 @@ const c17 = planificar({
     {
       id: 'que-es-un-patron',
       compromiso:
-        'Qué es un patrón de diseño según Gamma y otros en 1993 (un tema de diseño que se repite, con nombre, intención y consecuencias) y cómo se juzga en este libro: por lo que ocupa, las indirecciones que añade y el cambio que absorbe.',
+        'Qué es un patrón de diseño según Gamma y otros en 1993 (un tema de diseño que se repite, con nombre, intención y consecuencias) y qué se mira de cada uno: lo que ocupa, las indirecciones que añade y el cambio que absorbe.',
     },
     {
       id: 'cuando-sobra-un-patron',

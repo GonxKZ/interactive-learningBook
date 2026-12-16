@@ -24,6 +24,8 @@ export interface CaraWeb {
   /** Valor de `unicode-range`. */
   readonly rango: string;
   readonly metricas: MetricasVerticales;
+  /** Rasgos OpenType que la cara lleva encendidos siempre, como `NWID` en código. */
+  readonly rasgosActivos?: readonly string[];
 }
 
 export interface CaraDeRespaldo {
@@ -54,6 +56,10 @@ const metricasCss = ({ ascendente, descendente, separacion }: MetricasVerticales
  * base caiga igual en todos los sistemas, lean estos la tabla que lean.
  */
 export function reglaDeCara(cara: CaraWeb): string {
+  const rasgos =
+    cara.rasgosActivos !== undefined && cara.rasgosActivos.length > 0
+      ? [`  font-feature-settings: ${cara.rasgosActivos.map(citar).join(', ')};`]
+      : [];
   return [
     '@font-face {',
     `  font-family: ${citar(cara.familia)};`,
@@ -62,6 +68,7 @@ export function reglaDeCara(cara: CaraWeb): string {
     `  font-style: ${cara.estilo};`,
     '  font-display: optional;',
     `  unicode-range: ${cara.rango};`,
+    ...rasgos,
     ...metricasCss(cara.metricas),
     '}',
   ].join('\n');

@@ -122,3 +122,30 @@ for (const { familia, peso, estilo } of CARAS) {
     expect(sistema.base).toBeCloseTo(web.base, 2);
   });
 }
+
+test('Estratos Código: flechas y rayas ocupan una sola columna, igual que las letras', async ({ page }) => {
+  const muestras = ['A', '0', ' ', '→', '←', '↑', '↓', '…', '—'] as const;
+  const anchos = await page.evaluate(
+    async (caracteres) => {
+      const pre = document.createElement('pre');
+      pre.style.cssText = "position:absolute;font:400 16px/1.5 'Estratos Código'";
+      const nodos = caracteres.map((caracter) => {
+        const span = document.createElement('span');
+        span.textContent = caracter.repeat(10);
+        pre.append(span, '\n');
+        return span;
+      });
+      document.body.append(pre);
+      await document.fonts.ready;
+      const medidas = nodos.map((nodo) => nodo.getBoundingClientRect().width);
+      pre.remove();
+      return medidas;
+    },
+    [...muestras],
+  );
+  const referencia = anchos[0] ?? 0;
+  expect(referencia).toBeGreaterThan(0);
+  for (const [i, ancho] of anchos.entries()) {
+    expect(Math.abs(ancho - referencia), `carácter «${muestras[i] ?? ''}»`).toBeLessThan(0.5);
+  }
+});

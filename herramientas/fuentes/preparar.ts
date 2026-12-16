@@ -49,6 +49,8 @@ interface Familia {
   readonly archivo: string;
   readonly paquete: string;
   readonly rasgos: readonly string[];
+  /** Rasgos OpenType encendidos por defecto en el `@font-face` de esta familia. */
+  readonly rasgosActivos?: readonly string[];
   /** Partes que no se recortan de esta familia: esos caracteres salen del respaldo. */
   readonly sinPartes?: readonly Parte[];
   readonly ejes?: Readonly<Record<string, number | { readonly min: number; readonly max: number }>>;
@@ -106,7 +108,9 @@ const FAMILIAS: readonly Familia[] = [
     archivo: 'estratos-codigo',
     paquete: '@fontsource/iosevka',
     // Sin `calt`, `liga` ni `dlig`: en el código cada carácter se ve tal cual se escribe.
-    rasgos: MARCAS,
+    // `NWID` deja las flechas, los puntos suspensivos y las rayas en una sola columna, como las letras.
+    rasgos: [...MARCAS, 'NWID'],
+    rasgosActivos: ['NWID'],
     caras: [
       {
         peso: 400,
@@ -304,6 +308,7 @@ async function preparar(): Promise<void> {
           estilo: cara.estilo,
           archivo: generado.ruta,
           rango: rangoUnicode(caracteres(generado.fuente)),
+          ...(familia.rasgosActivos === undefined ? {} : { rasgosActivos: familia.rasgosActivos }),
           metricas: {
             ascendente: medidas.ascendente / medidas.unidadesPorEm,
             descendente: medidas.descendente / medidas.unidadesPorEm,

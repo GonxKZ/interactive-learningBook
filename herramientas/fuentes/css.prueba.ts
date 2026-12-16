@@ -52,6 +52,20 @@ describe('regla @font-face de una cara propia', () => {
       }),
     ).toContain('  font-weight: 400 700;\n');
   });
+
+  it('activa rasgos OpenType cuando la cara los pide', () => {
+    expect(
+      reglaDeCara({
+        familia: 'Estratos Código',
+        peso: 400,
+        estilo: 'normal',
+        archivo: '/fuentes/x.woff2',
+        rango: 'U+20-7E',
+        metricas: { ascendente: 0.965, descendente: 0.285, separacion: 0 },
+        rasgosActivos: ['NWID'],
+      }),
+    ).toContain("  font-feature-settings: 'NWID';\n");
+  });
 });
 
 describe('regla @font-face de un respaldo', () => {

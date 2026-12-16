@@ -6088,6 +6088,150 @@ const c48 = planificar({
   hiperaristas: ['he-distributed-systems-and-system-design'],
 });
 
+const c49 = planificar({
+  id: 'fiabilidad',
+  titulo: 'Fiabilidad en producción',
+  pregunta:
+    'Mi servicio responde en 10 ms casi siempre, pero una petición que consulta a cien servidores tarda más de un segundo con frecuencia: ¿de dónde sale esa cola, cómo veo por dónde pasó una petición lenta y qué tengo que tener preparado el día que algo borre los datos?',
+  promesa:
+    'Sabrás fijar un objetivo de servicio y calcular cuánta caída permite, explicar cómo crece la cola de latencias con el número de servidores consultados, reducirla con peticiones cubiertas y atadas, seguir una petición por todas sus llamadas con un árbol de tramos como el de Dapper, programar tareas periódicas sin lanzarlas dos veces y defender los datos por capas.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'objetivos-de-servicio',
+      compromiso:
+        'Qué es un objetivo de servicio (el porcentaje de peticiones que deben recibir una respuesta correcta a tiempo, medido por un cliente en un periodo) y qué añade un acuerdo de servicio, con la cuenta de que un 99,99 % deja 52,6 minutos de caída al año.',
+    },
+    {
+      id: 'integridad-y-disponibilidad-de-los-datos',
+      compromiso:
+        'Por qué el libro de SRE dice que la integridad de los datos es el medio y su disponibilidad el fin, y por qué un 99,99 % de bytes buenos en un archivo de 2 GB son 200 KB estropeados.',
+    },
+    {
+      id: 'de-donde-sale-la-variabilidad',
+      compromiso:
+        'Las causas de que una misma petición tarde unas veces 10 ms y otras un segundo según Dean y Barroso: recursos compartidos, demonios, mantenimiento como la compactación o la recolección de basura, colas, límites de potencia y ahorro de energía.',
+    },
+    {
+      id: 'el-abanico-amplifica-la-cola',
+      compromiso:
+        'Por qué, si un servidor tarda más de un segundo en una de cada cien respuestas, una petición que espera a cien servidores tarda más de un segundo el 63 % de las veces, y qué dice la tabla de Google con 10, 70 y 140 ms.',
+    },
+    {
+      id: 'menos-variabilidad-en-cada-componente',
+      compromiso:
+        'Lo que se hace dentro de cada servidor para que varíe menos: clases de servicio con colas separadas, trocear las peticiones largas para que no bloqueen a las cortas y hacer el mantenimiento a la vez en todas las máquinas.',
+    },
+    {
+      id: 'peticiones-cubiertas',
+      compromiso:
+        'Las peticiones cubiertas: mandar la misma petición a una segunda réplica si la primera no ha respondido en un tiempo, con el resultado de Google en el que 10 ms de espera bajan el percentil 99,9 de 1.800 a 74 ms a cambio de un 2 % más de peticiones.',
+    },
+    {
+      id: 'peticiones-atadas',
+      compromiso:
+        'Las peticiones atadas: encolar la misma petición en dos servidores que se avisan para cancelar la copia en cuanto uno empieza, y por qué en el sistema de archivos de Google bajan la mediana un 16 % y el percentil 99,9 casi un 40 %.',
+    },
+    {
+      id: 'adaptarse-a-la-larga',
+      compromiso:
+        'Las adaptaciones que se mantienen durante muchas peticiones: muchas más particiones que máquinas para repartir mejor, más réplicas de los datos más pedidos y apartar durante un tiempo a la máquina que responde lenta.',
+    },
+    {
+      id: 'resultados-suficientes',
+      compromiso:
+        'Por qué un buscador puede responder con resultados incompletos pero suficientes cuando faltan unos pocos servidores, y para qué sirve mandar antes una petición canario a unos pocos.',
+    },
+    {
+      id: 'por-que-trazar',
+      compromiso:
+        'Por qué en un servicio que toca cientos de máquinas para una sola búsqueda nadie sabe qué parte la frena, y qué diferencia hay entre deducir el recorrido desde fuera y anotarlo desde dentro.',
+    },
+    {
+      id: 'arbol-de-tramos',
+      compromiso:
+        'Cómo es una traza de Dapper: un árbol de tramos, uno por llamada, con un identificador de traza, uno de tramo y el del padre, enteros de 64 bits únicos con mucha probabilidad, y anotaciones con su hora.',
+    },
+    {
+      id: 'instrumentar-sin-tocar-la-aplicacion',
+      compromiso:
+        'Cómo Dapper sigue una petición sin cambiar el código de las aplicaciones: el contexto de la traza en el almacenamiento propio de cada hilo, las retrollamadas que lo heredan y la biblioteca de llamadas remotas que lo manda con cada petición.',
+    },
+    {
+      id: 'recoger-las-trazas',
+      compromiso:
+        'El camino de un tramo hasta el almacén: se escribe en un archivo local, un demonio lo recoge y acaba en una fila de Bigtable por traza con una columna por tramo, en menos de 15 segundos la mitad de las veces.',
+    },
+    {
+      id: 'cuanto-cuesta-trazar',
+      compromiso:
+        'Lo que cuesta una traza en tiempo y en bytes según el artículo: 204 ns por tramo raíz, 176 ns por tramo hijo, 426 bytes de media por tramo, y por qué hace falta muestrear una petición de cada 1.024 y ajustar el muestreo a la carga.',
+    },
+    {
+      id: 'lo-que-ensenan-las-trazas',
+      compromiso:
+        'Lo que Google sacó de las trazas: el mapa de qué servicio depende de cuál, qué servicio estira la cola de latencias de una búsqueda y quién carga un almacenamiento compartido.',
+    },
+    {
+      id: 'tareas-periodicas',
+      compromiso:
+        'Por qué una tarea periódica de cron puede ser idempotente, como una recolección de basura, o no serlo, como un boletín por correo, y por qué Google prefiere saltarse un lanzamiento antes que lanzarla dos veces.',
+    },
+    {
+      id: 'cron-repartido',
+      compromiso:
+        'Cómo está hecho el cron repartido de Google: varias réplicas que guardan su estado con Paxos, un líder que es el único que lanza tareas, seguidores que vigilan, y qué se hace con una tarea a medio lanzar cuando el líder cae.',
+    },
+    {
+      id: 'defensa-por-capas-de-los-datos',
+      compromiso:
+        'Las 24 combinaciones de fallos que pueden perder datos según el libro de SRE y las capas que las cubren: borrado suave, copias de seguridad, réplicas y validación temprana de los datos.',
+    },
+    {
+      id: 'recuperar-no-solo-copiar',
+      compromiso:
+        'Por qué lo que importa es poder restaurar y no hacer copias, y los dos casos de Google que lo muestran: la restauración de Gmail desde cinta en febrero de 2011 y el borrado desbocado de Google Music en marzo de 2012.',
+    },
+    {
+      id: 'disenar-para-recuperarse',
+      compromiso:
+        'Qué propone el libro de Google sobre sistemas seguros y fiables para recuperarse: distinguir errores aleatorios, accidentales, de software y maliciosos, decidir cuándo se puede volver a una versión anterior sin reabrir un fallo de seguridad y conocer el estado deseado hasta el último byte.',
+    },
+  ],
+  prerrequisitos: ['llamadas-remotas', 'paxos'],
+  dialogaCon: [
+    'resiliencia-entre-servicios',
+    'gfs-mapreduce-y-bigtable',
+    'almacenes-de-hiperescala',
+    'arboles-lsm',
+    'recolectar-basura',
+    'repartir-carga-y-maquinas',
+  ],
+  laminas: ['lam-arbol-de-tramos'],
+  instrumentos: ['ins-abanico-y-cola', 'ins-objetivo-de-servicio'],
+  rayosx: ['rx-tramo-de-dapper'],
+  terminos: [
+    'objetivo-de-servicio',
+    'acuerdo-de-servicio',
+    'cola-de-latencia',
+    'peticion-cubierta',
+    'peticion-atada',
+    'traza-distribuida',
+    'tramo-de-traza',
+    'borrado-suave',
+  ],
+  fuentes: [
+    '16_lib_2021_kleppmann_distributed_systems_cambridge_notes',
+    '16_lib_2016_google_sre_26_data_integrity',
+    '16_pap_2013_dean_barroso_the_tail_at_scale_cacm',
+    '16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google',
+    '16_lib_2016_google_sre_24_distributed_periodic_scheduling',
+    '16_lib_2020_google_bsrs_09_design_recovery',
+  ],
+  lecturas: ['16_com_2020_gregg_systems_performance_2ed'],
+  hiperaristas: ['he-distributed-systems-and-system-design'],
+});
+
 export const volumen7: PlanDeVolumen = {
   numero: 7,
   nombre: 'Sistemas',
@@ -6144,6 +6288,7 @@ export const volumen7: PlanDeVolumen = {
     c46,
     c47,
     c48,
+    c49,
   ],
 };
 

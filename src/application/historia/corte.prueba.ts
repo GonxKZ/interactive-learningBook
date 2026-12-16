@@ -83,24 +83,44 @@ describe('las eras', () => {
     expect(avisos).toEqual([]);
   });
 
-  it('avisan de un hito cuyo año queda fuera de su era', () => {
-    const { avisos } = erasDe([enEra('ms-2014-consenso', 2014, '2015-2026: Rust y GPU')]);
-    expect(avisos).toEqual(['El hito ms-2014-consenso es de 2014 y su era va de 2015 a 2026']);
+  it('avisa de un hito cuyo año queda fuera de su era, antes o después, y acepta los extremos', () => {
+    const { avisos: antes } = erasDe([enEra('ms-2014-consenso', 2014, '2015-2026: Rust y GPU')]);
+    expect(antes).toEqual(['El hito ms-2014-consenso es de 2014 y su era va de 2015 a 2026']);
+    const { avisos: despues } = erasDe([enEra('ms-1957-fortran', 1957, '1936-1956: Cimientos')]);
+    expect(despues).toEqual(['El hito ms-1957-fortran es de 1957 y su era va de 1936 a 1956']);
+    const { eras: deUnAnio, avisos: sinAvisos } = erasDe([
+      enEra('ms-1936-a', 1936, '1936-1956: Cimientos'),
+      enEra('ms-1956-b', 1956, '1936-1956: Cimientos'),
+      enEra('ms-1960-c', 1960, '1960-1960: Un año'),
+    ]);
+    expect(sinAvisos).toEqual([]);
+    expect(deUnAnio).toHaveLength(2);
   });
 
   it('se niegan a leer una era mal escrita', () => {
     expect(() => erasDe([enEra('ms-1940-a', 1940, 'Cimientos teóricos')])).toThrow(
       new RangeError('La era «Cimientos teóricos» de ms-1940-a no tiene la forma «1936-1956: Nombre»'),
     );
+    expect(() => erasDe([enEra('ms-1940-a', 1940, 'Era 1936-1956: Cimientos')])).toThrow(
+      new RangeError('La era «Era 1936-1956: Cimientos» de ms-1940-a no tiene la forma «1936-1956: Nombre»'),
+    );
+    expect(() => erasDe([enEra('ms-1940-a', 1940, '1936-1956: Cimientos\notra línea')])).toThrow(
+      new RangeError(
+        'La era «1936-1956: Cimientos\notra línea» de ms-1940-a no tiene la forma «1936-1956: Nombre»',
+      ),
+    );
     expect(() => erasDe([enEra('ms-1940-a', 1940, '1956-1936: Al revés')])).toThrow(
       new RangeError('La era «1956-1936: Al revés» de ms-1940-a acaba antes de empezar'),
     );
   });
 
-  it('se niegan a aceptar dos eras que se pisan', () => {
+  it('se niegan a aceptar dos eras que se pisan, aunque solo compartan el año límite', () => {
     expect(() =>
       erasDe([enEra('ms-1940-a', 1940, '1936-1960: Una'), enEra('ms-1958-b', 1958, '1955-1970: Otra')]),
     ).toThrow(new RangeError('Las eras «Una» (1936-1960) y «Otra» (1955-1970) se pisan'));
+    expect(() =>
+      erasDe([enEra('ms-1940-a', 1940, '1936-1960: Una'), enEra('ms-1965-b', 1965, '1960-1970: Otra')]),
+    ).toThrow(new RangeError('Las eras «Una» (1936-1960) y «Otra» (1960-1970) se pisan'));
   });
 });
 
@@ -138,6 +158,18 @@ describe('la vista del corte', () => {
       'Volumen VI',
       'Volumen VII',
       'Volumen VIII',
+    ]);
+    const soloTercero = prepararCorte(
+      {
+        hipergrafo: grafo([enEra('ms-1950-x', 1950, '1936-1956: Cimientos', [SILICIO])], []),
+        plan: [volumen(3, 'Lenguajes', [SILICIO])],
+      },
+      { separacion: 1 },
+    );
+    expect(soloTercero.estratos.slice(0, 3).map(({ nombre }) => nombre)).toEqual([
+      'Volumen I',
+      'Volumen II',
+      'Lenguajes',
     ]);
   });
 
@@ -286,5 +318,59 @@ describe('los rótulos del corte', () => {
     expect(() => rotularCorte(vista, new Map([['ms-1945-a', 9]]), ['ms-2000-nadie'], medidas)).toThrow(
       new RangeError('ms-2000-nadie no es un hito del corte'),
     );
+  });
+
+  it('no hacen chocar rótulos de distintos estratos ni de distintas filas', () => {
+    const doble = prepararCorte(
+      {
+        hipergrafo: grafo(
+          [
+            enEra('ms-1945-a', 1945, '1936-1956: Cimientos', [SILICIO]),
+            enEra('ms-1945-b', 1945, '1936-1956: Cimientos', [SILICIO]),
+            enEra('ms-1945-c', 1945, '1936-1956: Cimientos', [SISTEMA]),
+          ],
+          [],
+        ),
+        plan: [volumen(1, 'Silicio', [SILICIO]), volumen(2, 'Sistema', [SISTEMA])],
+      },
+      { separacion: 1 },
+    );
+    const anchos = new Map([
+      ['ms-1945-a', 20],
+      ['ms-1945-b', 20],
+      ['ms-1945-c', 20],
+    ]);
+    const rotulos = rotularCorte(doble, anchos, ['ms-1945-a', 'ms-1945-b', 'ms-1945-c'], medidas);
+    expect(rotulos.get('ms-1945-a')).toEqual({ id: 'ms-1945-a', lado: 'derecha', desde: 0 });
+    expect(rotulos.get('ms-1945-b')).toEqual({ id: 'ms-1945-b', lado: 'derecha', desde: 0 });
+    expect(rotulos.get('ms-1945-c')).toEqual({ id: 'ms-1945-c', lado: 'derecha', desde: 0 });
+  });
+
+  it('sitúan a la izquierda el rótulo que se sale por la derecha, respetando su marca y el margen izquierdo', () => {
+    const anchos = new Map([
+      ['ms-1945-a', 5],
+      ['ms-1947-b', 5],
+    ]);
+    // Sin margen derecho, b no cabe a la derecha de 1947; a la izquierda ocupa [2k − 7, 2k − 2].
+    // Con marca de radio 1 y holgura 0.5, su borde derecho (2k − 2) no toca su propia marca (2k − 1),
+    // y el izquierdo (2k − 7) supera el margen izquierdo (−10) ya desde k = 0, pero espera a librar la marca de a (+1 + 0.5): 2k − 7 ≥ 1.5 -> k ≥ 4.25.
+    const rotulos = rotularCorte(vista, anchos, ['ms-1947-b'], {
+      separacion: 2,
+      holgura: 0.5,
+      margenIzquierdo: 10,
+      margenDerecho: 0,
+      radioDeMarca: 1,
+    });
+    expect(rotulos.get('ms-1947-b')).toEqual({ id: 'ms-1947-b', lado: 'izquierda', desde: 4.25 });
+
+    // El primer hito también cabe a la izquierda desde k = 0 si el margen izquierdo alcanza su borde (−7 ≥ −10).
+    const primeroAIzquierda = rotularCorte(vista, anchos, ['ms-1945-a'], {
+      separacion: 2,
+      holgura: 0.5,
+      margenIzquierdo: 10,
+      margenDerecho: 0,
+      radioDeMarca: 1,
+    });
+    expect(primeroAIzquierda.get('ms-1945-a')).toEqual({ id: 'ms-1945-a', lado: 'izquierda', desde: 0 });
   });
 });

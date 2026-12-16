@@ -145,6 +145,7 @@ describe('la respuesta de una predicción', () => {
           ? { estado: { fase: 'corto', pasos }, sucesos: ['para'] }
           : { estado: { fase: pasos === 3 ? 'largo' : 'salida', pasos: pasos + 1 }, sucesos: ['sigue'] },
       siguiente: ({ fase }) => (fase === 'salida' ? 'seguir' : null),
+      describir: (accion) => (accion === 'parar' ? 'Para' : 'Sigue'),
       alternativas: ({ fase, pasos }) => {
         if (fase !== 'salida') return [];
         return pasos === 0 ? ['parar', 'seguir'] : ['seguir'];

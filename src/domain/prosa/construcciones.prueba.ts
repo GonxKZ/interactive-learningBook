@@ -31,8 +31,24 @@ describe('«No es X, es Y»', () => {
       ['Un puntero no es una dirección: es una promesa.', 'no es una dirección: es'],
       ['La pila no crece hacia arriba, crece hacia abajo.', 'no crece hacia arriba, crece'],
       ['Esa caché no guarda datos; guarda traducciones.', 'no guarda datos; guarda'],
-      ['No se discuten, se aprovechan.', 'No se discuten, se'],
-      ['El núcleo no lo copia, lo comparte.', 'no lo copia, lo'],
+      ['El núcleo no lo copia en disco, lo copia en memoria.', 'no lo copia en disco, lo copia'],
+    ]);
+  });
+
+  it('no confunde dos capacidades ni un sujeto escrito como código', () => {
+    calla(noEsXEsY, [
+      'Si bien no puede prevenir los bloqueos, puede detectarlos.',
+      'Dado que un archivo no puede pertenecer a más de un grupo, puede hacer falta crear otros.',
+      'Ya no tiene que comprobar nada (se simplifica), `intermediario()` tiene más trabajo.',
+      'No debe hacerlo así, debe pedir permiso.',
+      'Como no es primo, es compuesto.',
+    ]);
+  });
+
+  it('con un pronombre delante, el verbo que se repite es el de después', () => {
+    calla(noEsXEsY, [
+      'El programa no lo usa al ejecutarse; lo lee el depurador.',
+      'No la eliges escribiendo un número: la decide la forma en que creas el objeto.',
     ]);
   });
 
@@ -63,6 +79,8 @@ describe('corregir al lector', () => {
         'No mide cuánto vive un objeto. Es',
       ],
       ['No es un espejo, sino un portal.', 'No es un espejo, sino'],
+      ['El núcleo no lo copia, lo comparte.', 'no lo copia, lo comparte'],
+      ['No se discuten, se aprovechan.', 'No se discuten, se aprovechan'],
     ]);
   });
 
@@ -75,6 +93,8 @@ describe('corregir al lector', () => {
       'Si no hay hueco, no la escribe.',
       'No funciona. Hay que reiniciar.',
       'No solo eso.',
+      'Los hilos comparten direcciones y los procesos, al ser independientes, no lo hacen.',
+      'Dado que no se puede modificar el agente, se implementan tres hilos.',
     ]);
   });
 });
@@ -195,6 +215,7 @@ describe('tríadas', () => {
       'Usa `malloc`, `calloc` y `realloc`.',
       'Es rápido, barato, seguro y eficiente.',
       'Es rápido y seguro.',
+      'Funciona como siempre, simple y elegante.',
     ]);
   });
 });

@@ -15,9 +15,13 @@ const CON_FRASES: readonly ClaseDeBloque[] = ['parrafo', 'elemento', 'dato'];
 
 const textoDe = (bloque: BloqueLeido, tramo: Tramo): string => bloque.voz.slice(tramo.inicio, tramo.fin);
 
-/** «No es X, es Y» con el mismo verbo a los dos lados. Las preposiciones repetidas no cuentan. */
+/**
+ * «No es X, es Y» con el mismo verbo a los dos lados. Las preposiciones repetidas no cuentan, y si
+ * delante va un pronombre («no lo copia en disco, lo copia en memoria»), lo que se repite es el verbo.
+ * Una negación dentro de una subordinada («como no es primo, es compuesto») da una razón, no corrige.
+ */
 const NEGACION_REPETIDA =
-  /(?<![\p{L}\p{N}])no\s+(\p{L}+)\s+([^,.;:¿?¡!]{1,80}?)[,;:]\s+\1(?![\p{L}\p{N}])/giu;
+  /(?<![\p{L}\p{N}])(?<!(?:que|si|cuando|como|aunque|porque|mientras|donde)\s+)no\s+(?:(lo|la|los|las|le|les|se|me|te|nos|os)\s+)?(?!(?:lo|la|los|las|le|les|se|me|te|nos|os)\s)(\p{L}+)\s+([^,.;:¿?¡!]{1,80}?)[,;:]\s+(?:\1\s+)?\2(?![\p{L}\p{N}])/giu;
 const NO_SON_VERBOS: ReadonlySet<string> = new Set([
   'a',
   'al',
@@ -47,6 +51,48 @@ const NO_SON_VERBOS: ReadonlySet<string> = new Set([
   'ya',
 ]);
 
+/** Verbos que solo dicen qué se puede o se debe hacer: «no puede evitarlo, puede detectarlo» no corrige a nadie. */
+const AUXILIARES: ReadonlySet<string> = new Set([
+  'puede',
+  'pueden',
+  'podía',
+  'podían',
+  'podrá',
+  'podrán',
+  'podría',
+  'podrían',
+  'pudo',
+  'pudieron',
+  'debe',
+  'deben',
+  'debía',
+  'debían',
+  'deberá',
+  'deberán',
+  'debería',
+  'deberían',
+  'suele',
+  'suelen',
+  'solía',
+  'solían',
+]);
+
+/**
+ * Si entre el signo y el verbo repetido hay algo tapado (código, una cita), ese algo es el sujeto de la
+ * segunda frase: «…, `intermediario()` tiene más trabajo» no repite el verbo para corregir.
+ */
+function hayAlgoEnMedio(bloque: BloqueLeido, inicio: number, fin: number): boolean {
+  const encontrado = bloque.voz.slice(inicio, fin);
+  const signo = Math.max(
+    encontrado.lastIndexOf(','),
+    encontrado.lastIndexOf(';'),
+    encontrado.lastIndexOf(':'),
+  );
+  return (
+    bloque.original.slice(inicio + signo + 1, fin).trim() !== bloque.voz.slice(inicio + signo + 1, fin).trim()
+  );
+}
+
 export const noEsXEsY = reglaPorBloque(
   {
     id: 'no-es-x-es-y',
@@ -61,10 +107,13 @@ export const noEsXEsY = reglaPorBloque(
   },
   (bloque) =>
     [...bloque.voz.matchAll(NEGACION_REPETIDA)].flatMap((encontrada): Hallado[] => {
-      const [entera, verbo = '', medio = ''] = encontrada;
+      const [entera, , verbo = '', medio = ''] = encontrada;
       const fin = encontrada.index + entera.length;
       const esDecir = verbo.toLowerCase() === 'es' && /^\s+decir(?![\p{L}])/u.test(bloque.voz.slice(fin));
-      if (NO_SON_VERBOS.has(verbo.toLowerCase()) || !/\p{L}/u.test(medio) || esDecir) return [];
+      const sinPalabras = NO_SON_VERBOS.has(verbo.toLowerCase()) || AUXILIARES.has(verbo.toLowerCase());
+      if (sinPalabras || !/\p{L}/u.test(medio) || esDecir || hayAlgoEnMedio(bloque, encontrada.index, fin)) {
+        return [];
+      }
       const tramo = { inicio: encontrada.index, fin };
       return [{ ...tramo, mensaje: `«${citar(bloque, tramo)}» niega algo para afirmarlo justo después.` }];
     }),
@@ -94,15 +143,30 @@ const contrastes = reglaDeFrases(descripcionDeCorregir, {
   mensaje: (cita) => `«${cita}» corrige una idea que nadie ha defendido.`,
 });
 
+/**
+ * «No lo copia, lo comparte»: el mismo pronombre a los dos lados con verbos distintos. Con el mismo
+ * verbo ya es un error de «no es X, es Y».
+ */
+const PRONOMBRE_REPETIDO =
+  /(?<![\p{L}\p{N}])(?<!(?:que|si|cuando|como|aunque|porque|mientras|donde)\s+)no\s+(lo|la|los|las|le|les|se|me|te|nos|os)\s+(\p{L}+)[^,.;:¿?¡!]{0,80}?[,;:]\s+\1\s+(\p{L}+)/giu;
+
+function pronombreRepetido(bloque: BloqueLeido): Hallado[] {
+  return [...bloque.voz.matchAll(PRONOMBRE_REPETIDO)].flatMap((encontrada): Hallado[] => {
+    const [entera, , antes = '', despues = ''] = encontrada;
+    if (antes.toLowerCase() === despues.toLowerCase()) return [];
+    const tramo = { inicio: encontrada.index, fin: encontrada.index + entera.length };
+    return [{ ...tramo, mensaje: `«${citar(bloque, tramo)}» corrige una idea que nadie ha defendido.` }];
+  });
+}
+
 /** «…la seguridad, no la comodidad.»: el contraste cierra la frase con una pieza paralela a la anterior. */
 const CONTRASTE_FINAL =
-  /,\s+no\s+(?:el|la|los|las|lo|un|una|unos|unas|de|del|en|por|con|para|a|al|sobre|desde|hasta|entre|sin)\s+[^,;:¿?¡!]{1,40}?[.!]?$/iu;
+  /,\s+no\s+(?:el|la|los|las|un|una|unos|unas|de|del|en|por|con|para|a|al|sobre|desde|hasta|entre|sin)\s+[^,;:¿?¡!]{1,40}?[.!]?$/iu;
 const CLASE_DE: Readonly<Record<string, string>> = {
   el: 'definido',
   la: 'definido',
   los: 'definido',
   las: 'definido',
-  lo: 'definido',
   un: 'indefinido',
   una: 'indefinido',
   unos: 'indefinido',
@@ -151,10 +215,12 @@ export const corregirAlLector: Regla = {
   buscar: (bloques, contexto) => [
     ...contrastes.buscar(bloques, contexto),
     ...bloques.flatMap((bloque) =>
-      [...contrastesFinales(bloque), ...negacionYAfirmacion(bloque)].map((hallado) => ({
-        bloque,
-        ...hallado,
-      })),
+      [...contrastesFinales(bloque), ...negacionYAfirmacion(bloque), ...pronombreRepetido(bloque)].map(
+        (hallado) => ({
+          bloque,
+          ...hallado,
+        }),
+      ),
     ),
   ],
 };
@@ -356,6 +422,23 @@ const CUALIDADES: ReadonlySet<string> = new Set(
   ].flatMap((lema) => flexiones(lema)),
 );
 
+/** Adverbios que pueden ir delante de una lista sin ser parte de ella: «como siempre, simple y elegante». */
+const ADVERBIOS: ReadonlySet<string> = new Set([
+  'siempre',
+  'nunca',
+  'también',
+  'tampoco',
+  'ahora',
+  'antes',
+  'después',
+  'así',
+  'bien',
+  'mal',
+  'aún',
+  'todavía',
+  'casi',
+]);
+
 const PIEZA_DE_LISTA = String.raw`(?:(?:el|la|los|las|su|sus|más|muy|tan)\s+)?(\p{L}+)`;
 const TRES_EN_FILA = new RegExp(
   String.raw`(?<![\p{L}\p{N}],\s*)(?<![\p{L}\p{N}])${PIEZA_DE_LISTA},\s+${PIEZA_DE_LISTA},?\s+(?:y|e)\s+${PIEZA_DE_LISTA}(?![\p{L}\p{N}])(?!,?\s+(?:y|e)\s)`,
@@ -375,8 +458,9 @@ export const triada = reglaPorBloque(
   },
   (bloque) =>
     [...bloque.voz.matchAll(TRES_EN_FILA)].flatMap((encontrada): Hallado[] => {
-      const cualidades = encontrada.slice(1).filter((pieza) => CUALIDADES.has(pieza.toLowerCase()));
-      if (cualidades.length < 2) return [];
+      const piezas = encontrada.slice(1).map((pieza) => pieza.toLowerCase());
+      const cualidades = piezas.filter((pieza) => CUALIDADES.has(pieza));
+      if (cualidades.length < 2 || piezas.some((pieza) => ADVERBIOS.has(pieza))) return [];
       const tramo = { inicio: encontrada.index, fin: encontrada.index + encontrada[0].length };
       return [{ ...tramo, mensaje: `«${citar(bloque, tramo)}» son tres cualidades en fila.` }];
     }),

@@ -54,7 +54,7 @@ const lugar = ({ regla, gravedad, inicio, fin }: Hallazgo): string => `${regla} 
 
 describe('leyes de la revisión', () => {
   test.prop([parrafos, fc.nat(), fc.nat(), opacos])(
-    'meter código, una cita o una dirección entre dos palabras no cambia lo que se señala alrededor',
+    'meter código, una cita o una dirección entre dos palabras no cambia lo que se señala en el resto del texto',
     (frasesPorParrafo, cualParrafo, cualEspacio, opaco) => {
       const textos = frasesPorParrafo.map((frases) => frases.join(' '));
       const indice = cualParrafo % textos.length;
@@ -70,10 +70,16 @@ describe('leyes de la revisión', () => {
       const desplazamiento = despues.archivo.length - antes.archivo.length;
       const mover = (posicion: number): number => (posicion >= corte ? posicion + desplazamiento : posicion);
 
-      const esperados = revisar(antes).map((hallazgo) =>
-        lugar({ ...hallazgo, inicio: mover(hallazgo.inicio), fin: mover(hallazgo.fin) }),
-      );
-      expect(revisar(despues).map(lugar).sort()).toEqual(esperados.sort());
+      // Lo que abarca el sitio donde se mete el fragmento puede cambiar: el código puede ser el sujeto de
+      // una frase. Lo demás tiene que quedar exactamente igual.
+      const fin = corte + desplazamiento;
+      const lejos = ({ inicio, fin: final }: Hallazgo, desde: number, hasta: number): boolean =>
+        final <= desde || inicio >= hasta;
+      const esperados = revisar(antes)
+        .filter((hallazgo) => lejos(hallazgo, corte - 1, corte))
+        .map((hallazgo) => lugar({ ...hallazgo, inicio: mover(hallazgo.inicio), fin: mover(hallazgo.fin) }));
+      const obtenidos = revisar(despues).filter((hallazgo) => lejos(hallazgo, corte - 1, fin));
+      expect(obtenidos.map(lugar).sort()).toEqual(esperados.sort());
     },
   );
 

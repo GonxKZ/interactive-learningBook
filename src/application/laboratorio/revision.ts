@@ -3,7 +3,8 @@
  * ficha y recorriendo sus escenas. `_pruebas/arnes.ts` lo completa con historias al azar.
  *
  * Cada defecto dice qué regla del contrato se incumple, dónde ha aparecido y qué pasa, con las palabras
- * que el lector vería. Un mismo defecto se cuenta una vez, en el primer sitio en que aparece.
+ * que el lector vería. Un mismo defecto se cuenta una vez, en el primer sitio en que aparece, y de cada
+ * regla se cuentan tres como mucho.
  */
 import { esIdInstrumento, esIdMesa, esNombreEstable } from '#dominio/compartido/identificadores.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';

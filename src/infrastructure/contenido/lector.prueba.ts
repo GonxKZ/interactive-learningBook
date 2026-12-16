@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { leerCapitulo } from './lector.ts';
 
 /**
- * Identificadores que Astro 7.5.1 puso a cada titular al construir `pruebas/contenido/titulares/titulares.mdx.txt`
+ * Identificadores que Astro 7.5.1, sin SmartyPants, puso a cada titular al construir `pruebas/contenido/titulares/titulares.mdx.txt`
  * como capítulo de verdad (copiado a `contenido/v1/titulares.mdx`), sacados del HTML generado. El de «¿?»
  * salió vacío: Astro escribió `<h2 id>`. El archivo acaba en `.txt` para que Prettier no lo toque: al dar
  * formato a un MDX junta los espacios dobles y cambia los asteriscos, y eso cambia los identificadores.
@@ -13,9 +13,9 @@ const DE_ASTRO = [
   'un-dibujo-con-dos-ejes',
   'qué-pasa-si',
   'qué-pasa-si-1',
-  'cuatro-preguntas--dos-respuestas',
+  'cuatro-preguntas----dos-respuestas',
   'tres-----guiones',
-  'pegadossin-espacio',
+  'pegados--sin-espacio',
   'el-tlb-por-dentro',
   'una-línea-con-código-y-énfasis-y-fuerza',
   'comillas-españolas-y-rectas-y-simples',
@@ -75,9 +75,9 @@ describe('identificadores de los titulares', () => {
   test('el título de un apartado es su texto visible, sin las expresiones', () => {
     const { secciones } = leerCapitulo('titulares', titulares);
     expect(secciones.map((seccion) => seccion.titulo).slice(4, 10)).toEqual([
-      'Cuatro preguntas — dos respuestas',
+      'Cuatro preguntas -- dos respuestas',
       'Tres --- guiones',
-      'Pegados—sin espacio',
+      'Pegados--sin espacio',
       'El TLB por dentro',
       'Una línea con código y énfasis y fuerza',
       'Comillas «españolas» y "rectas" y \'simples\'',

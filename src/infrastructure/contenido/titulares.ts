@@ -2,10 +2,10 @@
  * Los identificadores que Astro pone a los titulares de un capítulo.
  *
  * Astro los calcula con `rehypeHeadingIds` sobre el árbol HTML ya transformado. Aquí se construye ese
- * mismo árbol para los titulares, y solo para ellos, con las dos transformaciones previas que cambian el
- * resultado: SmartyPants convierte cada «--» suelto en una raya, que luego desaparece, y GFM numera las
- * llamadas a notas al pie. Después se le pasa a la misma función de Astro, de modo que las reglas de
- * GitHub para los guiones, las mayúsculas y los repetidos son las suyas y no una copia.
+ * mismo árbol para los titulares, y solo para ellos, con la única transformación previa que cambia el
+ * resultado: GFM numera las llamadas a notas al pie. Después se le pasa a la misma función de Astro, de
+ * modo que las reglas de GitHub para los guiones, las mayúsculas y los repetidos son las suyas y no una
+ * copia. Astro no toca la puntuación (SmartyPants está apagado), así que `--` llega tal cual.
  *
  * La prueba de este módulo compara el resultado con el HTML que generó Astro para un capítulo hecho de
  * casos difíciles.
@@ -20,11 +20,6 @@ type ArbolHtml = Parameters<typeof procesador.runSync>[0];
 type NodoHtml = ArbolHtml['children'][number];
 export type ElementoHtml = Extract<NodoHtml, { type: 'element' }>;
 type HijoHtml = ElementoHtml['children'][number];
-
-/** SmartyPants trata cada texto por separado y solo convierte dos guiones exactos. */
-function conRayas(texto: string): string {
-  return texto.replace(/(?<!-)--(?!-)/gu, '—');
-}
 
 /** Llamada a nota al pie, tal como la deja `marcarLlamadasANotas`. */
 export function esNotaAlPie(nodo: Frase): boolean {
@@ -117,7 +112,7 @@ function aHtml(nodos: readonly Frase[], notas: NotasAlPie): HijoHtml[] {
   return nodos.flatMap((nodo): HijoHtml[] => {
     switch (nodo.type) {
       case 'text':
-        return [{ type: 'text', value: conRayas(nodo.value) }];
+        return [{ type: 'text', value: nodo.value }];
       case 'inlineCode':
         return [elemento('code', [{ type: 'text', value: nodo.value }])];
       case 'inlineMath':

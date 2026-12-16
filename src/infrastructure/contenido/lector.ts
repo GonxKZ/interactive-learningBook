@@ -88,7 +88,7 @@ function textoVisible(frases: readonly Frase[]): string {
       .map((nodo) => {
         switch (nodo.type) {
           case 'text':
-            return nodo.value.replace(/(?<!-)--(?!-)/gu, '—');
+            return nodo.value;
           case 'inlineCode':
           case 'inlineMath':
             return nodo.value;

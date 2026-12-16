@@ -35,6 +35,19 @@ export function partidaDe<Configuracion, Estado, Accion, Suceso>(
   );
 }
 
+/**
+ * La otra historia de una comparación: la misma escena con la configuración y la preparación de
+ * `comparar`. `null` si la escena no compara nada.
+ */
+export function escenaComparada<Configuracion, Estado, Accion>({
+  comparar,
+  ...escenario
+}: Escenario<Configuracion, Estado, Accion>): Escenario<Configuracion, Estado, Accion> | null {
+  if (comparar === undefined) return null;
+  const { configuracion, preparacion = escenario.preparacion } = comparar;
+  return { ...escenario, configuracion, ...(preparacion === undefined ? {} : { preparacion }) };
+}
+
 /** Lo que ocurre si nadie interviene. */
 export function historiaPropia<Configuracion, Estado, Accion, Suceso>(
   motor: Motor<Configuracion, Estado, Accion, Suceso>,
@@ -144,10 +157,17 @@ export function responder<Configuracion, Estado, Accion, Suceso>(
   if (segun === 'todas-las-historias' && motor.alternativas === undefined) {
     return sinRespuesta(`«${id}» pregunta por todas las historias, y su motor solo conoce una`);
   }
+  const comparada = escenaComparada(escenario);
+  if (segun === 'las-dos-historias' && comparada === null) {
+    return sinRespuesta(`«${id}» pregunta por las dos historias de una comparación, pero no tiene ninguna`);
+  }
   const historias: Historias<Estado, Accion> | null =
-    segun === 'esta-historia'
-      ? [historiaPropia(motor, escenario)]
-      : historiasPosibles(motor, escenario, limites);
+    segun === 'todas-las-historias'
+      ? historiasPosibles(motor, escenario, limites)
+      : [
+          historiaPropia(motor, escenario),
+          ...(segun === 'las-dos-historias' && comparada !== null ? [historiaPropia(motor, comparada)] : []),
+        ];
   if (historias === null) {
     return sinRespuesta(
       `«${id}» pasa por más de ${limites.maximo} estados: acórtalo para poder mirarlos todos`,

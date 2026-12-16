@@ -242,3 +242,43 @@ describe('defectos de forma', () => {
     ]);
   });
 });
+
+describe('lo que ocupa cada tema', () => {
+  test('cuenta las palabras de la prosa desde <Desarrolla> hasta el siguiente apartado', () => {
+    const fuente = [
+      '## Uno',
+      '',
+      '<Desarrolla tema="medir" />',
+      '',
+      'Medir el `tiempo` cuesta: <T id="ciclo">ciclos</T> y más.',
+      '',
+      '```c',
+      'int x = 1;',
+      '```',
+      '',
+      '$$',
+      'a + b',
+      '$$',
+      '',
+      '#### Un detalle sin apartado',
+      '',
+      '- Dos palabras $x$.',
+      '',
+      '## Dos',
+      '',
+      '<Desarrolla tema="contar" />',
+      '',
+      '> Una dos-tres <Nota>cuatro</Nota>.',
+      '',
+      '<Desarrolla tema={variable} />',
+    ].join('\n');
+    expect(leerCapitulo('cap', fuente).desarrollos).toEqual([
+      { tema: 'medir', palabras: 9, linea: 3 },
+      { tema: 'contar', palabras: 3, linea: 21 },
+    ]);
+  });
+
+  test('un capítulo que no se puede leer no desarrolla nada', () => {
+    expect(leerCapitulo('cap', '<Desarrolla tema="x"').desarrollos).toEqual([]);
+  });
+});

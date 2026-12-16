@@ -51,6 +51,26 @@ export function responsables(plan: readonly PlanDeVolumen[]): ReadonlyMap<IdTerm
   return new Map(capitulosDe(plan).flatMap((c) => c.terminos.map((termino) => [termino, c.id] as const)));
 }
 
+/** Dónde salta un hueco: en un uso del texto, en un tema que el texto reclama o en el capítulo entero. */
+export type Donde =
+  | { readonly en: 'uso'; readonly indice: number }
+  | { readonly en: 'tema'; readonly tema: string }
+  | { readonly en: 'capitulo' };
+
+/** Un hueco, con su sitio y con lo que hay que hacer para cerrarlo. */
+export interface Hueco {
+  readonly capitulo: IdCapitulo;
+  /** Lo que pasa, dicho desde el capítulo: «da por sabido «pila» antes de construirlo (llamadas)». */
+  readonly que: string;
+  readonly arreglo: string;
+  readonly donde: Donde;
+}
+
+export interface LecturaRevisada {
+  readonly huecos: readonly Hueco[];
+  readonly pendientes: readonly IdCapitulo[];
+}
+
 /** Lo que sabe de un término quien ha llegado leyendo hasta aquí. */
 interface Conocimiento {
   /** Quién lo explica, según el plan. */
@@ -59,35 +79,100 @@ interface Conocimiento {
   readonly construido: boolean;
   /** No la ha leído, pero este capítulo le ha dado ya lo imprescindible para seguir. */
   readonly adelantado: boolean;
+  /** Este mismo capítulo lo define más abajo. */
+  readonly definidoDespues: boolean;
 }
 
 const QUE_HACE = { usa: 'da por sabido', adelanta: 'adelanta', consulta: 'enlaza' } as const;
 
-function huecoDe(uso: Uso, aqui: IdCapitulo, conocimiento: Conocimiento): string | null {
-  const { responsable, construido, adelantado } = conocimiento;
+const COMPRUEBA_EL_IDENTIFICADOR =
+  'Comprueba el identificador. Si es un término nuevo, añádelo a «terminos» en el plan del capítulo que lo construye';
+
+/** Qué hacer con un término que el lector necesita aquí y todavía no ha leído. */
+function paraAdelantar(
+  termino: IdTermino,
+  responsable: IdCapitulo,
+  aqui: IdCapitulo,
+  despues: boolean,
+): string {
+  const adelanto = `<T id="${termino}" adelanto="…">`;
+  if (responsable !== aqui) {
+    return `Lo construye ${responsable}, y aquí el lector aún no lo ha leído: adelanta lo imprescindible con ${adelanto}`;
+  }
+  return despues
+    ? `Se define más abajo en este mismo capítulo: lleva la definición antes o adelanta aquí lo imprescindible con ${adelanto}`
+    : `Este capítulo es el que lo construye: defínelo con <Define id="${termino}"> antes de usarlo`;
+}
+
+type Diagnostico = Pick<Hueco, 'que' | 'arreglo'>;
+
+function huecoDe(uso: Uso, aqui: IdCapitulo, conocimiento: Conocimiento): Diagnostico | null {
+  const { responsable, construido, adelantado, definidoDespues } = conocimiento;
   switch (uso.clase) {
-    case 'define':
-      if (responsable !== aqui) {
-        return `${aqui} define «${uso.termino}», que corresponde a ${responsable ?? 'ningún capítulo'}`;
+    case 'define': {
+      const { termino } = uso;
+      if (responsable === undefined) {
+        return {
+          que: `define «${termino}», que corresponde a ningún capítulo`,
+          arreglo: 'Si este capítulo es el que lo construye, añádelo a «terminos» en su plan',
+        };
       }
-      return construido ? `${aqui} define «${uso.termino}», que ya estaba definido` : null;
-    case 'nombra':
-      if (uso.termino === null) return `${aqui} escribe «${uso.palabra}», que nadie explica`;
-      return construido || adelantado
-        ? null
-        : `${aqui} escribe «${uso.palabra}» sin enlazarlo, y el lector aún no sabe qué es`;
+      if (responsable !== aqui) {
+        return {
+          que: `define «${termino}», que corresponde a ${responsable}`,
+          arreglo: construido
+            ? `Ya lo construye ${responsable}: aquí basta con <T id="${termino}">`
+            : paraAdelantar(termino, responsable, aqui, false),
+        };
+      }
+      return construido
+        ? {
+            que: `define «${termino}», que ya estaba definido`,
+            arreglo: `Defínelo una sola vez y usa <T id="${termino}"> en las demás`,
+          }
+        : null;
+    }
+    case 'nombra': {
+      const { termino, palabra } = uso;
+      if (termino === null) {
+        return {
+          que: `escribe «${palabra}», que nadie explica`,
+          arreglo:
+            'Si es un término del libro, añádelo a «terminos» en el plan del capítulo que lo construye',
+        };
+      }
+      if (construido || adelantado) return null;
+      return {
+        que: `escribe «${palabra}» sin enlazarlo, y el lector aún no sabe qué es`,
+        arreglo:
+          responsable === undefined
+            ? `Ningún capítulo construye «${termino}»: añádelo a «terminos» en el plan del que deba hacerlo`
+            : paraAdelantar(termino, responsable, aqui, definidoDespues),
+      };
+    }
     case 'usa':
     case 'adelanta':
-    case 'consulta':
+    case 'consulta': {
+      const { termino } = uso;
       if (responsable === undefined) {
-        return `${aqui} ${QUE_HACE[uso.clase]} «${uso.termino}», que ningún capítulo construye`;
+        return {
+          que: `${QUE_HACE[uso.clase]} «${termino}», que ningún capítulo construye`,
+          arreglo: COMPRUEBA_EL_IDENTIFICADOR,
+        };
       }
       if (uso.clase === 'usa' && !construido && !adelantado) {
-        return `${aqui} da por sabido «${uso.termino}» antes de construirlo (${responsable})`;
+        return {
+          que: `da por sabido «${termino}» antes de construirlo (${responsable})`,
+          arreglo: paraAdelantar(termino, responsable, aqui, definidoDespues),
+        };
       }
       return uso.clase === 'adelanta' && construido
-        ? `${aqui} adelanta «${uso.termino}», que el lector ya conoce de ${responsable}`
+        ? {
+            que: `adelanta «${termino}», que el lector ya conoce de ${responsable}`,
+            arreglo: `Quita «adelanto»: basta con <T id="${termino}">`,
+          }
         : null;
+    }
   }
 }
 
@@ -103,38 +188,69 @@ function huecosDelTexto(
   dueno: ReadonlyMap<IdTermino, IdCapitulo>,
   pendientes: ReadonlySet<IdCapitulo>,
   construidos: Set<IdTermino>,
-): readonly string[] {
+): readonly Hueco[] {
   const adelantados = new Set<IdTermino>();
-  return texto.usos.flatMap((uso) => {
+  const ultimaDefinicion = new Map<IdTermino, number>();
+  texto.usos.forEach((uso, indice) => {
+    if (uso.clase === 'define') ultimaDefinicion.set(uso.termino, indice);
+  });
+  return texto.usos.flatMap((uso, indice): Hueco[] => {
     const termino = uso.termino ?? '';
     const responsable = dueno.get(termino);
-    const hueco = huecoDe(uso, texto.capitulo, {
+    const diagnostico = huecoDe(uso, texto.capitulo, {
       responsable,
       construido: construidos.has(termino) || (responsable !== undefined && pendientes.has(responsable)),
       adelantado: adelantados.has(termino),
+      definidoDespues: (ultimaDefinicion.get(termino) ?? -1) > indice,
     });
     if (uso.clase === 'define' && responsable === texto.capitulo) construidos.add(termino);
     if (uso.clase === 'adelanta') adelantados.add(termino);
-    return hueco === null ? [] : [hueco];
+    return diagnostico === null
+      ? []
+      : [{ capitulo: texto.capitulo, ...diagnostico, donde: { en: 'uso', indice } }];
   });
+}
+
+/** Cada elemento que el plan promete enseñar en un capítulo, y cómo se pone en su texto. */
+function promesas(capitulo: PlanDeCapitulo): readonly (readonly [Elemento, string])[] {
+  const { laminas, rayosx, laboratorios, instrumentos, mitos, hitos, fuentes } = capitulo;
+  const promesa = (elemento: Elemento, arreglo: string) => [elemento, arreglo] as const;
+  return [
+    ...laminas.map((id) => promesa(`lamina:${id}`, `Incrústala con <Lamina id="${id}" /> donde toque`)),
+    ...rayosx.map((id) => promesa(`rayosx:${id}`, `Incrústalo con <RayosX id="${id}" /> donde toque`)),
+    ...laboratorios.map((id) =>
+      promesa(`laboratorio:${id}`, `Ábrelo con <Laboratorio id="${id}" /> donde toque`),
+    ),
+    ...instrumentos.map((id) =>
+      promesa(`instrumento:${id}`, `Ábrelo con <Instrumento id="${id}" /> donde toque`),
+    ),
+    ...mitos.map((id) => promesa(`mito:${id}`, `Cuéntalo con <Mito n={${id}} /> donde toque`)),
+    ...hitos.map((id) => promesa(`hito:${id}`, `Cuenta su historia con <Hito id="${id}">…</Hito>`)),
+    ...fuentes.map((id) =>
+      promesa(`recurso:${id}`, `Cítala con <F id="${id}" en="…" /> en la frase que se apoya en ella`),
+    ),
+  ];
 }
 
 /** Elementos que el plan promete enseñar en un capítulo. */
 export function prometidos(capitulo: PlanDeCapitulo): readonly Elemento[] {
-  const { laminas, rayosx, laboratorios, instrumentos, mitos, hitos, fuentes } = capitulo;
-  return [
-    ...laminas.map((id): Elemento => `lamina:${id}`),
-    ...rayosx.map((id): Elemento => `rayosx:${id}`),
-    ...laboratorios.map((id): Elemento => `laboratorio:${id}`),
-    ...instrumentos.map((id): Elemento => `instrumento:${id}`),
-    ...mitos.map((id): Elemento => `mito:${id}`),
-    ...hitos.map((id): Elemento => `hito:${id}`),
-    ...fuentes.map((id): Elemento => `recurso:${id}`),
-  ];
+  return promesas(capitulo).map(([elemento]) => elemento);
 }
 
-function promesasRotas(previsto: PlanDeCapitulo, texto: TextoDeCapitulo): readonly string[] {
+/** «a», «a y b», «a, b y c». */
+function enumerar(nombres: readonly string[]): string {
+  const ultimo = nombres.at(-1) ?? '';
+  return nombres.length < 2 ? ultimo : `${nombres.slice(0, -1).join(', ')} y ${ultimo}`;
+}
+
+function promesasRotas(previsto: PlanDeCapitulo, texto: TextoDeCapitulo): readonly Hueco[] {
   const { id, temas, terminos } = previsto;
+  const hueco = (que: string, arreglo: string, donde: Donde = { en: 'capitulo' }): Hueco => ({
+    capitulo: id,
+    que,
+    arreglo,
+    donde,
+  });
   const definidos = new Set(texto.usos.flatMap((uso) => (uso.clase === 'define' ? [uso.termino] : [])));
   const palabras = new Map<string, number>();
   for (const { tema, palabras: cuantas } of texto.desarrolla) {
@@ -144,41 +260,82 @@ function promesasRotas(previsto: PlanDeCapitulo, texto: TextoDeCapitulo): readon
   return [
     ...terminos
       .filter((termino) => !definidos.has(termino))
-      .map((termino) => `${id} no construye «${termino}», como prometía`),
-    ...temas.flatMap((tema) => {
-      const cuantas = palabras.get(tema.id);
-      if (cuantas === undefined) return [`${id} no desarrolla el tema «${tema.id}»`];
+      .map((termino) =>
+        hueco(
+          `no construye «${termino}», como prometía`,
+          `Defínelo con <Define id="${termino}"> en el punto en que se entiende por primera vez`,
+        ),
+      ),
+    ...temas.flatMap(({ id: tema }) => {
+      const cuantas = palabras.get(tema);
+      if (cuantas === undefined) {
+        return [
+          hueco(
+            `no desarrolla el tema «${tema}»`,
+            `Escribe <Desarrolla tema="${tema}" /> justo después del titular del apartado que lo cuenta`,
+          ),
+        ];
+      }
       return cuantas < PALABRAS_MINIMAS_POR_TEMA
-        ? [`${id} despacha el tema «${tema.id}» en ${cuantas} palabras`]
+        ? [
+            hueco(
+              `despacha el tema «${tema}» en ${cuantas} palabras`,
+              `Hacen falta al menos ${PALABRAS_MINIMAS_POR_TEMA} palabras desde <Desarrolla> hasta el siguiente titular`,
+              { en: 'tema', tema },
+            ),
+          ]
         : [];
     }),
     ...[...palabras.keys()]
       .filter((tema) => !previstos.has(tema))
-      .map((tema) => `${id} dice desarrollar «${tema}», que no está en su plan`),
-    ...prometidos(previsto)
-      .filter((elemento) => !texto.presentes.has(elemento))
-      .map((elemento) => `${id} promete ${elemento} y no aparece en su texto`),
+      .map((tema) =>
+        hueco(
+          `dice desarrollar «${tema}», que no está en su plan`,
+          `Usa uno de los temas de su plan: ${enumerar([...previstos])}`,
+          { en: 'tema', tema },
+        ),
+      ),
+    ...promesas(previsto)
+      .filter(([elemento]) => !texto.presentes.has(elemento))
+      .map(([elemento, arreglo]) => hueco(`promete ${elemento} y no aparece en su texto`, arreglo)),
   ];
 }
 
-/** Lee el libro en orden, desde la primera página, y anota todo lo que echaría en falta el lector. */
-export function comprobarLectura(
+/**
+ * Lee el libro en orden, desde la primera página, y anota todo lo que echaría en falta el lector: cada
+ * hueco con el sitio en el que salta y con lo que hay que hacer para cerrarlo.
+ */
+export function revisarLectura(
   plan: readonly PlanDeVolumen[],
   textos: readonly TextoDeCapitulo[],
-): EstadoDeLaLectura {
+): LecturaRevisada {
   const capitulos = capitulosDe(plan);
   const porCapitulo = new Map(textos.map((texto) => [texto.capitulo, texto] as const));
   const dueno = responsables(plan);
   const construidos = new Set<IdTermino>();
   const pendientes = new Set<IdCapitulo>();
   const previstos = new Set(capitulos.map((capitulo) => capitulo.id));
-  const huecos: string[] = [
+  const entero = (capitulo: IdCapitulo, que: string, arreglo: string): Hueco => ({
+    capitulo,
+    que,
+    arreglo,
+    donde: { en: 'capitulo' },
+  });
+  const huecos: Hueco[] = [
     ...textos
       .filter((texto) => !previstos.has(texto.capitulo))
-      .map((texto) => `${texto.capitulo} tiene texto pero no figura en el plan`),
+      .map((texto) =>
+        entero(
+          texto.capitulo,
+          'tiene texto pero no figura en el plan',
+          'Comprueba que el nombre del archivo es el identificador de su capítulo en el plan',
+        ),
+      ),
     ...textos
       .filter((texto) => porCapitulo.get(texto.capitulo) !== texto)
-      .map((texto) => `${texto.capitulo} tiene más de un texto`),
+      .map((texto) =>
+        entero(texto.capitulo, 'tiene más de un texto', 'Deja un solo texto para ese capítulo'),
+      ),
   ];
 
   for (const capitulo of capitulos) {
@@ -192,6 +349,15 @@ export function comprobarLectura(
     }
   }
   return { huecos, pendientes: [...pendientes] };
+}
+
+/** Lo mismo que `revisarLectura`, con cada hueco en una frase que empieza por su capítulo. */
+export function comprobarLectura(
+  plan: readonly PlanDeVolumen[],
+  textos: readonly TextoDeCapitulo[],
+): EstadoDeLaLectura {
+  const { huecos, pendientes } = revisarLectura(plan, textos);
+  return { huecos: huecos.map(({ capitulo, que }) => `${capitulo} ${que}`), pendientes };
 }
 
 /** Un capítulo necesita otro porque usa términos que allí se construyen. */

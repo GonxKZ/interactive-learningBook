@@ -21,11 +21,11 @@ void dibujar(int lados[static 3]);
 const diseccion: Diseccion = {
   id: 'dis-static',
   titulo: 'Cuatro veces la misma palabra',
-  pregunta: '¿Qué está diciendo `static` en cada uno de estos cuatro sitios?',
+  pregunta: '¿Qué dice `static` en cada una de estas cuatro posiciones?',
   gramatica: 'cpp',
   texto,
   seLee:
-    'Una variable del archivo que los demás archivos no pueden nombrar. Una variable de la función que conserva su valor entre llamadas. Un dato que hay una sola vez para todos los faros. Y un parámetro que promete llegar con tres elementos como mínimo.',
+    'Una variable del archivo que los demás archivos no pueden nombrar. Una variable de la función que conserva su valor entre llamadas. Un dato que hay una sola vez para todos los faros. Y un parámetro que apunta a tres elementos como mínimo.',
   tramos: {
     'fuera-de-las-funciones': [{ linea: 1, columna: 1, lineaFinal: 1, columnaFinal: 25 }],
     'fuera-de-las-funciones/static': [{ linea: 1, columna: 1, lineaFinal: 1, columnaFinal: 7 }],
@@ -62,11 +62,13 @@ const diseccion: Diseccion = {
       padre: 'fuera-de-las-funciones',
       nombre: '`static`, en una variable del archivo',
       categoria: 'norma',
-      queEs: 'Le da al nombre [[enlace|enlace interno]]: el enlazador no se lo ofrece a los demás archivos.',
+      queEs:
+        'Le da al nombre [[enlace|enlace interno]], así que el enlazador no se lo ofrece a los demás archivos.',
       porQue:
-        'Sin ella, dos archivos con una variable `intentos` cada uno no se pueden unir: el enlazador encuentra dos definiciones del mismo nombre.',
+        'Sin ella, dos archivos con una variable `intentos` cada uno no se pueden unir porque el enlazador encuentra dos definiciones del mismo nombre.',
       detalle: [
-        'No cambia cuánto dura la variable. Todo lo que se declara fuera de las funciones dura ya lo que el programa, con la palabra y sin ella.',
+        'No cambia cuánto dura la variable. Lo declarado fuera de las funciones dura ya lo que el programa, con la palabra y sin ella, salvo lo que lleve `thread_local`.',
+        'Delante de una función hace el mismo trabajo y le da enlace interno, así que solo se puede llamar desde este archivo.',
         'En C++ se consigue lo mismo metiéndola en un `namespace` sin nombre, que además sirve para los tipos.',
       ],
       termino: 'enlace',
@@ -78,7 +80,11 @@ const diseccion: Diseccion = {
       nombre: '`intentos`',
       categoria: 'norma',
       queEs: 'Un entero que existe desde antes de `main` hasta el final y que solo se puede nombrar aquí.',
-      porQue: 'En la lista de `nm` sale con una `d` minúscula: datos con valor inicial, sin ofrecer a nadie.',
+      porQue:
+        'El banco tiene que contar los intentos que quedan, y ningún otro archivo debe poder cambiar esa cuenta.',
+      detalle: [
+        'En la lista de `nm` sale con una `d` minúscula, que marca datos con valor inicial sin ofrecer a nadie.',
+      ],
       termino: 'duracion-de-almacenamiento',
       cita: { recurso: C23, lugar: '§6.2.4, párr. 3' },
     },
@@ -97,7 +103,7 @@ const diseccion: Diseccion = {
       nombre: '`static`, en una variable local',
       categoria: 'norma',
       queEs:
-        'Le da a la variable [[duracion-de-almacenamiento|duración estática]]: tiene un solo sitio para todas las llamadas.',
+        'Le da a la variable [[duracion-de-almacenamiento|duración estática]], así que tiene un solo sitio para todas las llamadas.',
       porQue: 'Una variable local corriente nace en cada llamada y no recuerda nada de la anterior.',
       detalle: [
         'El nombre sigue valiendo solo entre las llaves de `azar`. Cuando la función vuelve, el valor se queda ahí sin que nadie pueda escribir `x` para verlo.',
@@ -122,18 +128,19 @@ const diseccion: Diseccion = {
       categoria: 'norma',
       queEs: 'Lo que vale `x` la primera vez que se llama a la función. Solo se usa esa vez.',
       porQue:
-        'Parece que `= 1` se ejecute en cada llamada, porque está escrito dentro. Se hace una sola vez, antes de que empiece el programa.',
+        'Parece que `= 1` se ejecuta en cada llamada, porque está escrito dentro. En realidad se pone una sola vez, antes de que empiece el programa.',
       detalle: [
-        'En C el valor inicial de una variable estática tiene que ser una constante, porque se calcula antes de arrancar. C++ admite una expresión cualquiera y entonces la evalúa la primera vez que la ejecución pasa por ahí.',
+        'En C el valor inicial de una variable estática tiene que ser una constante, porque se calcula antes de arrancar (C23 §6.7.11, párr. 5).',
+        'En C++, si el valor inicial es constante se pone también antes de arrancar (C++23 §6.9.3.2). Si no lo es, se evalúa la primera vez que la ejecución pasa por la declaración, y si llegan dos hilos a la vez uno espera al otro (C++23 §8.8, párr. 3).',
       ],
-      cita: { recurso: C23, lugar: '§6.2.4, párr. 3' },
+      cita: { recurso: C23, lugar: '§6.2.4, párr. 3 y §6.7.11, párr. 5' },
     },
     {
       id: 'dentro-de-una-clase',
       padre: null,
       nombre: 'Dentro de una clase',
       categoria: 'norma',
-      queEs: 'Un tipo de C++, `Faro`, que además de sus datos tiene uno común a todos los faros.',
+      queEs: 'Un tipo de C++, `Faro`, con un dato común a todos los faros.',
       porQue:
         'Saber cuántos faros hay encendidos no es asunto de ningún faro en concreto. Solo existe en C++.',
     },
@@ -142,10 +149,10 @@ const diseccion: Diseccion = {
       padre: 'dentro-de-una-clase',
       nombre: '`static`, en un miembro',
       categoria: 'norma',
-      queEs: 'Hace que el miembro sea uno solo y que no esté dentro de ningún objeto de la clase.',
+      queEs: 'Hace que el miembro sea uno solo con duración estática, fuera de cualquier objeto de la clase.',
       porQue: 'Sin ella, cada `Faro` llevaría su propio `encendidos` y todos dirían algo distinto.',
       detalle: [
-        'Si creas mil faros, `sizeof(Faro)` no cuenta `encendidos`, porque no forma parte de ellos.',
+        'Aunque crees mil faros, `encendidos` existe una sola vez (salvo que lleve además `thread_local`, en cuyo caso hay uno por hilo), y `sizeof(Faro)` no lo cuenta porque no forma parte de ninguno.',
         'Delante de una función miembro quiere decir que se puede llamar sin tener ningún objeto y que, por tanto, dentro no hay `this`.',
       ],
       cita: { recurso: CPP23, lugar: '§11.4.9.3, párr. 1' },
@@ -157,7 +164,7 @@ const diseccion: Diseccion = {
       categoria: 'norma',
       queEs: 'La cuenta de faros encendidos. Se escribe `Faro::encendidos`, sin nombrar ningún faro.',
       porQue:
-        'Esta línea solo la anuncia. Hace falta definirla en un único archivo con `int Faro::encendidos = 0;`, o ponerle `inline` aquí.',
+        'Esta línea solo la declara. Si el programa necesita su sitio en ejecución, hace falta definirla en un único archivo con `int Faro::encendidos = 0;`, o marcarla como `inline` para definirla aquí mismo.',
       cita: { recurso: CPP23, lugar: '§11.4.9.3, párr. 3' },
     },
     {
@@ -177,12 +184,12 @@ const diseccion: Diseccion = {
       nombre: '`static`, entre los corchetes',
       categoria: 'norma',
       queEs:
-        'Una promesa de quien llama: el array que pasa tiene al menos tantos elementos como dice el número.',
+        'Una garantía de quien llama, según la cual el array que pasa tiene al menos tantos elementos como dice el número.',
       porQue:
-        'Con la promesa, el compilador puede leer los tres primeros sin preguntarse si existen, y avisar a quien pase un puntero nulo.',
+        'Con esa garantía, el compilador puede leer los tres primeros sin preguntarse si existen, y avisar a quien pase un puntero nulo.',
       detalle: [
-        'Con los otros tres usos comparte la palabra y nada más: no cambia el enlace de `lados` ni cuánto dura.',
-        'Incumplir la promesa es comportamiento indefinido.',
+        'Con los otros tres usos solo comparte la palabra, porque no cambia el enlace de `lados` ni cuánto dura.',
+        'Pasar un puntero nulo o un array con menos elementos es comportamiento indefinido.',
       ],
       cita: { recurso: C23, lugar: '§6.7.7.4, párr. 6' },
     },
@@ -193,7 +200,8 @@ const diseccion: Diseccion = {
       categoria: 'norma',
       queEs:
         'Un puntero al primero de los lados. Dentro de la función, `sizeof(lados)` da lo que mide un puntero.',
-      porQue: 'Un array no se copia al pasarlo a una función: viaja la dirección de su primer elemento.',
+      porQue:
+        'Un array no se copia al pasarlo a una función, sino que viaja la dirección de su primer elemento.',
       capitulo: 'punteros-y-arrays',
     },
     {
@@ -221,13 +229,13 @@ const diseccion: Diseccion = {
       tipo: 'controla',
       desde: 'fuera-de-las-funciones/static',
       hacia: 'fuera-de-las-funciones/intentos',
-      explicacion: 'Decide quién puede nombrarla: solo este archivo. Contesta a la pregunta del enlace.',
+      explicacion: 'Decide que solo este archivo puede nombrarla, que es la pregunta del enlace.',
     },
     {
       tipo: 'controla',
       desde: 'dentro-de-una-funcion/static',
       hacia: 'dentro-de-una-funcion/x',
-      explicacion: 'Decide cuánto dura: todo el programa. Contesta a la pregunta de la duración.',
+      explicacion: 'Alarga el sitio a todo el programa, que es la pregunta de la duración.',
     },
     {
       tipo: 'controla',
@@ -246,13 +254,13 @@ const diseccion: Diseccion = {
       tipo: 'controla',
       desde: 'dentro-de-una-clase/static',
       hacia: 'dentro-de-una-clase/encendidos',
-      explicacion: 'Lo saca de los objetos y deja uno para toda la clase.',
+      explicacion: 'Lo saca de los objetos y deja uno con duración estática para toda la clase.',
     },
     {
       tipo: 'necesita',
       desde: 'en-un-parametro/static',
       hacia: 'en-un-parametro/tres',
-      explicacion: 'La promesa es un número: sin él no hay nada que prometer.',
+      explicacion: 'Sin un número detrás no hay mínimo que exigir.',
     },
     {
       tipo: 'describe',
@@ -284,27 +292,29 @@ const diseccion: Diseccion = {
         {
           pieza: 'fuera-de-las-funciones/static',
           texto:
-            '¿Quién más puede nombrarla? Nadie fuera de este archivo. Es la segunda pregunta, la del enlace.',
+            'Fuera de las funciones, `static` contesta a la segunda pregunta, la del enlace. Nadie fuera de este archivo puede nombrar la variable.',
         },
         {
           pieza: 'dentro-de-una-funcion/static',
-          texto: '¿Cuánto dura el sitio? Todo el programa. Es la tercera pregunta, la de la duración.',
+          texto:
+            'Dentro de `azar`, `static` contesta a la tercera pregunta, la de la duración, y hace que el sitio dure todo el programa.',
         },
         {
           pieza: 'dentro-de-una-clase/static',
-          texto: '¿Cuántos hay? Uno para todos los faros, en vez de uno en cada faro.',
+          texto:
+            'En la clase, `static` contesta también a la tercera pregunta y deja un solo `encendidos` para todos los faros, en vez de uno dentro de cada objeto.',
         },
         {
           pieza: 'en-un-parametro/static',
           texto:
-            '¿Qué puede dar por hecho la función? Que al otro lado de la dirección hay tres enteros como mínimo.',
+            'Entre los corchetes, `static` no contesta a ninguna de las cuatro preguntas, porque solo indica a la función que al otro lado de la dirección hay al menos tres enteros.',
         },
       ],
     },
   ],
   fuentes: [
-    { recurso: C23, lugar: '§6.2.2, §6.2.4 y §6.7.7.4' },
-    { recurso: CPP23, lugar: '§11.4.9' },
+    { recurso: C23, lugar: '§6.2.2, §6.2.4, §6.7.7.4 y §6.7.11' },
+    { recurso: CPP23, lugar: '§6.9.3.2, §8.8 y §11.4.9' },
   ],
 };
 

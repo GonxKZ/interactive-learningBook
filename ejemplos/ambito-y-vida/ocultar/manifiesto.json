@@ -26,5 +26,24 @@
       }
     }
   ],
-  "determinista": true
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -g -O0 ocultar.c -o ocultar",
+    "programa": "./ocultar",
+    "comentarios": [
+      {
+        "en": "int x = 2;",
+        "texto": "Nace otra `x`. La de fuera sigue viva en la pila, pero en este bloque el nombre `x` nombra a la nueva."
+      },
+      {
+        "en": "*exterior += 100;",
+        "texto": "El puntero sigue apuntando a la `x` de fuera y le suma cien, aunque su nombre esté oculto."
+      },
+      {
+        "en": "printf(\"fuera:  x = %d\\n\", x);",
+        "texto": "Al cerrarse el bloque interior, `x` vuelve a nombrar el objeto de fuera, que ya vale 101."
+      }
+    ]
+  }
 }

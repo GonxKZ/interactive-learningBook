@@ -17,5 +17,20 @@
       }
     }
   ],
-  "determinista": true
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -g -O0 bajar.c -o bajar",
+    "programa": "./bajar",
+    "comentarios": [
+      {
+        "en": "char marca = 'a' + nivel;",
+        "texto": "Cada llamada abre su propio marco y crea un nuevo objeto `marca` con la letra que le corresponde."
+      },
+      {
+        "en": "if (nivel < 3) bajar(nivel + 1);",
+        "texto": "Antes de terminar esta llamada se abre la siguiente, así que las `marca` anteriores siguen vivas en la pila."
+      }
+    ]
+  }
 }

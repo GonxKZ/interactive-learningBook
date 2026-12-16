@@ -109,13 +109,23 @@ describe('negrita en exceso', () => {
     expect(resto).toEqual([]);
     expect(hallazgo?.gravedad).toBe('aviso');
     expect(hallazgo?.fragmento).toBe('pila, el montón y los datos');
-    expect(hallazgo?.mensaje).toBe('Hay 3 negritas en el mismo bloque: así ya no destaca ninguna.');
+    expect(hallazgo?.mensaje).toBe('Hay 3 negritas en el mismo párrafo: así ya no destaca ninguna.');
   });
 
   it('avisa con una frase entera en negrita', () => {
     expect(fragmentosDe(negritaEnExceso, '**Nunca liberes dos veces el mismo puntero.** Falla.')).toEqual([
       'Nunca liberes dos veces el mismo puntero.',
     ]);
+  });
+
+  it('deja las negritas de las tablas y de los rótulos, que hacen de cabecera', () => {
+    expect(
+      hallazgosDe(
+        negritaEnExceso,
+        celda('**El nombre no se ve del todo**'),
+        rotulo('**Una opción con cinco palabras**'),
+      ),
+    ).toEqual([]);
   });
 
   it('deja dos términos que se definen y un aviso corto', () => {

@@ -103,7 +103,7 @@ export const negritaEnExceso: Regla = reglaPorBloque(
     id: 'negrita-en-exceso',
     gravedad: 'aviso',
     familia: 'tipografia',
-    detecta: 'Tres o más negritas en un mismo bloque, o una frase entera en negrita.',
+    detecta: 'Tres o más negritas en un mismo párrafo, o una frase entera en negrita. Las tablas no cuentan.',
     porQue:
       'La negrita sirve para el término que se está definiendo o para una advertencia de verdad. Si hay muchas, el ojo salta de una a otra y no lee el párrafo.',
     arreglo:
@@ -125,11 +125,11 @@ export const negritaEnExceso: Regla = reglaPorBloque(
       {
         inicio: primera.inicio,
         fin: ultima.fin,
-        mensaje: `Hay ${bloque.negritas.length} negritas en el mismo bloque: así ya no destaca ninguna.`,
+        mensaje: `Hay ${bloque.negritas.length} negritas en el mismo párrafo: así ya no destaca ninguna.`,
       },
     ];
   },
-  ['parrafo', 'elemento', 'celda', 'dato', 'rotulo'],
+  ['parrafo', 'elemento', 'dato'],
 );
 
 const FUNCIONALES = new Set(

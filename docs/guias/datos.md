@@ -18,9 +18,9 @@ La biblioteca se busca subiendo carpetas desde el repositorio hasta encontrar `C
 
 ## La instantánea
 
-Es una copia fiel de los maestros con dos diferencias: no lleva `root_directory`, que es una ruta personal, y los dos documentos de `00_fuentes_origen` van sin autores ni dirección. Cada archivo es JSON compacto, una línea por elemento, en el orden de los identificadores, así que un cambio en el catálogo se ve como un cambio en sus líneas.
+Guarda las seis colecciones de los maestros tal cual, salvo los dos documentos de `00_fuentes_origen`, que van sin autores ni dirección. Lo demás no entra: `root_directory`, que es una ruta personal; las cabeceras (título, fecha y versión de cada maestro); los resúmenes, índices y cifras, que se recalculan desde las colecciones salvo una, cuántos PDF hay dentro de los zip (9); y `prompt_blocks_coverage`, los títulos de los bloques del encargo (A a T) y sus carpetas, que el libro no usa y que solo estaban ahí. Cada archivo es JSON compacto, una línea por elemento, en el orden de los identificadores, así que un cambio en el catálogo se ve como un cambio en sus líneas.
 
-`sello.json` guarda la huella SHA-256 de los dos maestros y la de cada archivo con su número de líneas. Si alguien edita un archivo a mano, la biblioteca no abre y dice cuál.
+`sello.json` guarda la huella SHA-256 de los dos maestros y la de cada archivo con su número de líneas. Si alguien edita un archivo a mano y no rehace el sello, la biblioteca no abre y dice cuál. El sello no es una firma: quien también lo recalcule a mano lo engaña, y eso solo lo descubre `pnpm instantanea --comprobar` en una máquina con la biblioteca.
 
 ```bash
 pnpm instantanea               # la regenera desde los maestros
@@ -102,7 +102,7 @@ También vale `{ "carpeta": "<id>" }`. Una obra siempre se nombra por su origina
 - `dice` es el texto original entero, letra por letra. Si no coincide, la fila es un error.
 - Una `errata` cambia letras. Una corrección de `contenido` cambia lo que se afirma y cita en `fuentes` las obras del catálogo que lo demuestran, después de haberlas abierto.
 - `debeDecir` sustituye el campo entero y manda sobre la ortografía, así que lleva sus tildes.
-- Si la corrección solo añade tildes, va en la ortografía.
+- Si la corrección solo pone tildes, eñes o diéresis, va en la ortografía, que no admite otras marcas (`src/domain/hipergrafo/ortografia.ts`).
 - 158 aristas se escribieron juntando el arco y el límite del hito de origen con el mecanismo del de destino. No se corrigen aparte: se recomponen con los textos ya corregidos, y una fila sobre ellas es un error.
 
 Cada corrección de contenido queda anotada en su elemento, y en las aristas que repiten su texto, para que la página pueda decir qué se ha corregido y por qué. La tabla está abierta: quien encuentre otro error añade su fila.

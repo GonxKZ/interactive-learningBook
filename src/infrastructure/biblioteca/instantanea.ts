@@ -3,11 +3,15 @@
  *
  * Es una proyección fiel de los maestros, con dos diferencias: cada colección va en su archivo, una
  * entrada por línea y ordenada por identificador, para que un cambio se lea en un diff; y los dos
- * documentos de origen pierden sus autores y su dirección, que identifican a una persona. Lo que solo
- * sirve para comprobar los maestros (resúmenes, índices, la ruta personal de `root_directory`) no entra.
+ * documentos de origen pierden sus autores y su dirección, que identifican a una persona. Fuera de las
+ * seis colecciones no entra nada: ni `root_directory`, que es una ruta personal, ni las cabeceras (título,
+ * fecha, versión), ni los resúmenes, índices y cifras, que se recalculan desde las colecciones salvo una
+ * (cuántos PDF hay dentro de los zip), ni `prompt_blocks_coverage`, los títulos de los bloques del
+ * encargo (A a T) y sus carpetas, que el libro no usa y que solo estaban ahí.
  *
  * `sello.json` guarda la huella de los maestros de los que sale y la de cada archivo. Así, sin la
- * biblioteca, se sabe si alguien ha tocado la instantánea a mano; y con ella, si está al día.
+ * biblioteca, se sabe si alguien ha tocado un archivo sin rehacer el sello; y con ella, si la instantánea
+ * entera, sello incluido, está al día. El sello no es una firma: quien lo recalcule a mano lo engaña.
  */
 import { createHash } from 'node:crypto';
 import type { z } from 'zod';
@@ -40,6 +44,17 @@ export const MAESTRO_DEL_GRAFO = 'GRAFO_RELACIONAL_Y_CRONOLOGIA.json';
 
 /** Nombre de archivo → contenido. */
 export type Archivos = ReadonlyMap<string, string>;
+
+/** Los archivos de la instantánea, además del sello. Ni uno más ni uno menos. */
+const COLECCIONES = [
+  'aristas.jsonl',
+  'carpetas.jsonl',
+  'hiperaristas.jsonl',
+  'hitos.jsonl',
+  'obras.jsonl',
+  'rutas.jsonl',
+] as const;
+
 export type Huella = Sello['maestros'][typeof MAESTRO_DEL_CATALOGO];
 export type HuellasDeLosMaestros = Sello['maestros'];
 
@@ -118,31 +133,36 @@ function leerColeccion<T extends { readonly id: string }>(
 ): readonly T[] {
   const contenido = archivos.get(nombre) ?? '';
   const elementos: T[] = [];
-  contenido
-    .split('\n')
-    .slice(0, -1)
-    .forEach((linea, i) => {
-      const donde = `${CARPETA_DE_LA_INSTANTANEA}/${nombre}, línea ${i + 1}`;
-      let dato: unknown;
-      try {
-        dato = JSON.parse(linea);
-      } catch {
-        problemas.push(`${donde}: no es JSON.`);
-        return;
-      }
-      const resultado = validar(esquema, dato, donde);
-      if (!resultado.ok) {
-        problemas.push(...resultado.problemas);
-        return;
-      }
-      const anterior = elementos.at(-1);
-      if (anterior !== undefined && anterior.id >= resultado.valor.id) {
-        problemas.push(
-          `${donde}: «${resultado.valor.id}» va detrás de «${anterior.id}»; las líneas se ordenan por identificador, sin repetir.`,
-        );
-      }
-      elementos.push(resultado.valor);
-    });
+  const lineas = contenido.split('\n');
+  /** Lo que queda detrás del último salto no es una línea entera: no se tira sin avisar. */
+  const resto = lineas.pop() ?? '';
+  if (resto !== '') {
+    problemas.push(
+      `${CARPETA_DE_LA_INSTANTANEA}/${nombre}, línea ${lineas.length + 1}: no acaba en salto de línea.`,
+    );
+  }
+  lineas.forEach((linea, i) => {
+    const donde = `${CARPETA_DE_LA_INSTANTANEA}/${nombre}, línea ${i + 1}`;
+    let dato: unknown;
+    try {
+      dato = JSON.parse(linea);
+    } catch {
+      problemas.push(`${donde}: no es JSON.`);
+      return;
+    }
+    const resultado = validar(esquema, dato, donde);
+    if (!resultado.ok) {
+      problemas.push(...resultado.problemas);
+      return;
+    }
+    const anterior = elementos.at(-1);
+    if (anterior !== undefined && anterior.id >= resultado.valor.id) {
+      problemas.push(
+        `${donde}: «${resultado.valor.id}» va detrás de «${anterior.id}»; las líneas se ordenan por identificador, sin repetir.`,
+      );
+    }
+    elementos.push(resultado.valor);
+  });
   return elementos;
 }
 
@@ -166,14 +186,19 @@ export function leerInstantanea(archivos: Archivos): Validacion<InstantaneaLeida
   if (!sello.ok) return sello;
 
   const problemas: string[] = [];
-  const nombres = new Set([...Object.keys(sello.valor.archivos), ...archivos.keys()]);
+  const nombres = new Set([...COLECCIONES, ...Object.keys(sello.valor.archivos), ...archivos.keys()]);
   nombres.delete(SELLO);
   for (const nombre of [...nombres].sort()) {
     const contenido = archivos.get(nombre);
     const sellado = sello.valor.archivos[nombre];
     const archivo = `${CARPETA_DE_LA_INSTANTANEA}/${nombre}`;
-    if (contenido === undefined) problemas.push(`Falta ${archivo}, que figura en el sello.`);
-    else if (sellado === undefined) problemas.push(`${archivo} no figura en el sello.`);
+    if (sellado !== undefined && !COLECCIONES.some((coleccion) => coleccion === nombre)) {
+      problemas.push(`${archivo} figura en el sello y no es ninguna de las seis colecciones.`);
+    } else if (contenido === undefined) {
+      problemas.push(
+        sellado === undefined ? `Falta ${archivo}.` : `Falta ${archivo}, que figura en el sello.`,
+      );
+    } else if (sellado === undefined) problemas.push(`${archivo} no figura en el sello.`);
     else if (sha256(contenido) !== sellado.sha256 || contar(contenido) !== sellado.lineas) {
       problemas.push(
         `${archivo} no coincide con su sello: se ha cambiado a mano. Se regenera con «pnpm instantanea», que lee los maestros.`,

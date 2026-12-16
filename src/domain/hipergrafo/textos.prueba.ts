@@ -71,10 +71,16 @@ describe('la ortografía del grafo', () => {
     expect(datos.carpetas[2]?.description).toBe('Normas y modelo de objétos');
   });
 
-  it('no deja cambiar más que tildes y signos de apertura', () => {
-    const capas = ortografia({ 'ms-1990-abierto': { what_it_solved: 'Cualquiera puede leerla' } });
+  it('no deja cambiar más que tildes, eñes y diéresis, y dice dónde falla', () => {
+    const capas = ortografia({
+      'ms-1990-abierto': {
+        what_it_solved: 'Cualquiera puede leerla',
+        new_limit_or_cost: '¿Hay que citar al autor',
+      },
+    });
     expect(corregirTextos(DATOS, capas, []).problemas).toEqual([
-      'La ortografía de «ms-1990-abierto».what_it_solved cambia algo más que tildes y signos de apertura: el original dice «Cualquiera puede leerlo».',
+      'La ortografía de «ms-1990-abierto».what_it_solved cambia, quita o añade un carácter: «uede leerlo» pasa a «uede leerla».',
+      'La ortografía de «ms-1990-abierto».new_limit_or_cost cambia, quita o añade un carácter: «Hay que ci» pasa a «¿Hay que c».',
     ]);
   });
 
@@ -162,7 +168,7 @@ describe('las correcciones de contenido', () => {
   it('no sirven para poner tildes, que es cosa de la ortografía', () => {
     const fila = { ...LIMITE, debeDecir: 'Hay qué citar al autor' };
     expect(corregirTextos(DATOS, NADA, [fila]).problemas).toEqual([
-      'La corrección de «ms-1990-abierto».new_limit_or_cost solo cambia tildes o signos de apertura: va en la ortografía.',
+      'La corrección de «ms-1990-abierto».new_limit_or_cost solo pone tildes, eñes o diéresis: va en la ortografía.',
     ]);
   });
 

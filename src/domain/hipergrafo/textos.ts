@@ -14,7 +14,7 @@
  * las aristas que repiten su texto, para que su página pueda decir qué se ha corregido y por qué.
  */
 import type { IdRecurso } from '../compartido/identificadores.ts';
-import { respetaElOriginal } from './ortografia.ts';
+import { dondeDifieren, respetaElOriginal } from './ortografia.ts';
 import type { AristaOriginal, DatosOriginales, HitoOriginal } from './original.ts';
 
 /** Elemento → campo original en inglés → texto corregido. */
@@ -140,11 +140,14 @@ export function corregirTextos(
       const texto = textos.get(campo);
       if (texto === undefined) {
         problemas.push(`La ortografía corrige «${id}».${campo}, que no es un texto para el lector.`);
-      } else if (respetaElOriginal(texto.original, corregido)) fijar(id, campo, corregido);
-      else {
-        problemas.push(
-          `La ortografía de «${id}».${campo} cambia algo más que tildes y signos de apertura: el original dice «${texto.original}».`,
-        );
+      } else {
+        const diferencia = dondeDifieren(texto.original, corregido);
+        if (diferencia === null) fijar(id, campo, corregido);
+        else {
+          problemas.push(
+            `La ortografía de «${id}».${campo} ${diferencia.motivo}: «${diferencia.original}» pasa a «${diferencia.corregido}».`,
+          );
+        }
       }
     }
   }
@@ -176,7 +179,7 @@ export function corregirTextos(
     } else if (texto.original !== fila.dice) {
       problemas.push(`${donde} ya no corresponde: el grafo dice «${texto.original}».`);
     } else if (respetaElOriginal(fila.dice, fila.debeDecir)) {
-      problemas.push(`${donde} solo cambia tildes o signos de apertura: va en la ortografía.`);
+      problemas.push(`${donde} solo pone tildes, eñes o diéresis: va en la ortografía.`);
     } else if (fila.clase === 'contenido' && fila.fuentes.length === 0) {
       problemas.push(`${donde} es de contenido y no cita la obra que lo demuestra.`);
     } else if (rotas.length > 0) {

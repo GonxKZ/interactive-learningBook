@@ -2168,6 +2168,582 @@ const punterosYArrays = planificar({
   lecturas: ['04-ref-1988-kernighan-ritchie-c-2e', '04-ref-1994-van-der-linden-deep-c-secrets'],
 });
 
+const pedirYDevolverMemoria = planificar({
+  id: 'pedir-y-devolver-memoria',
+  titulo: 'Pedir y devolver memoria',
+  pregunta:
+    'Si malloc casi nunca falla, ¿por qué todo el mundo insiste en comprobar si devuelve NULL, y quién tiene que llamar a free?',
+  promesa:
+    'Sabrás usar malloc, calloc, realloc y free con lo que dice la norma y lo que hace glibc, escribir los caminos de error sin perder memoria y decidir de cada bloque quién es su dueño y cuándo se libera.',
+  bloques: ['G', 'H'],
+  temas: [
+    {
+      id: 'por-que-hace-falta',
+      compromiso:
+        'Explicar qué datos no caben ni en el almacenamiento estático ni en el automático (los que tienen un tamaño o una vida que no se conocen al compilar) y por qué necesitan memoria dinámica.',
+    },
+    {
+      id: 'malloc',
+      compromiso:
+        'Explicar qué promete `malloc` según la norma (sitio para un objeto del tamaño pedido, alineado para cualquier tipo con alineación fundamental, o un puntero nulo) y qué no promete (ni el contenido inicial ni dónde estará el bloque).',
+    },
+    {
+      id: 'lo-que-da-glibc',
+      compromiso:
+        'Medir lo que da de verdad glibc (24 bytes útiles para `malloc(1)`, alineación a 16) con `malloc_usable_size`, y explicar por qué un programa no debe contar con ello.',
+    },
+    {
+      id: 'calloc',
+      compromiso:
+        'Explicar lo que añade `calloc` a `malloc`: la memoria a cero y la comprobación de que `n * tamaño` no se desborda.',
+    },
+    {
+      id: 'tamanos-que-desbordan',
+      compromiso:
+        'Explicar por qué `malloc(n * sizeof *p)` puede pedir muy poca memoria cuando `n` es grande, y cómo lo evitan `calloc` y `reallocarray`.',
+    },
+    {
+      id: 'realloc',
+      compromiso:
+        'Explicar qué hace `realloc` (crecer en el sitio o mover y copiar) y por qué la dirección vieja deja de valer después de llamarla.',
+    },
+    {
+      id: 'realloc-sin-perder-nada',
+      compromiso:
+        'Escribir el camino seguro de `realloc`, con el resultado en otra variable para no perder el bloque si falla, y explicar por qué `realloc(p, 0)` es comportamiento indefinido en C23.',
+    },
+    {
+      id: 'crecer-duplicando',
+      compromiso:
+        'Explicar por qué un array dinámico crece multiplicando su capacidad y no sumándole una cantidad fija, y contar cuántas veces se mueve hasta llegar a 16 MiB.',
+    },
+    {
+      id: 'free',
+      compromiso:
+        'Explicar qué hace `free` con un bloque, qué le pasa al puntero después (sigue guardando lo mismo y ya no se puede usar) y qué añaden `free_sized` y `free_aligned_sized` en C23.',
+    },
+    {
+      id: 'alineacion-a-medida',
+      compromiso:
+        'Pedir memoria con una alineación concreta con `aligned_alloc` o `posix_memalign`, y decir qué condiciones pone cada una al tamaño y a la alineación.',
+    },
+    {
+      id: 'alloca',
+      compromiso:
+        'Explicar qué hace `alloca` (pedir memoria en la pila de la función que la llama) y por qué es peligrosa con tamaños que no se controlan.',
+    },
+    {
+      id: 'vida-de-un-bloque',
+      compromiso:
+        'Separar los pasos de la vida de un bloque (reservar, inicializar, usar, destruir, liberar y devolver al sistema) y decir cuáles hace `malloc`, cuáles el programa y cuáles no hace nadie.',
+    },
+    {
+      id: 'propiedad',
+      compromiso:
+        'Explicar la propiedad como una convención que C no comprueba (cada bloque tiene un dueño, que lo libera o lo cede) y dejarla escrita en la interfaz de una función.',
+    },
+    {
+      id: 'fugas',
+      compromiso:
+        'Explicar qué es una fuga de memoria, qué pasa con la memoria de un proceso cuando termina y por qué una fuga hace mucho más daño en un programa que no termina nunca.',
+    },
+    {
+      id: 'defer',
+      compromiso:
+        'Explicar qué propone la especificación técnica de `defer` para C, todavía en borrador, y qué errores de los caminos de salida evitaría.',
+    },
+    {
+      id: 'a-mano-o-con-recolector',
+      compromiso:
+        'Explicar el resultado de Hertz y Berger en 2005 (un recolector de basura necesitó cinco veces más memoria para igualar el tiempo de la gestión explícita, y con tres veces iba un 17 % más lento) y qué dice eso sobre elegir.',
+    },
+    {
+      id: 'dos-preguntas-distintas',
+      compromiso:
+        'Distinguir cómo se reparte la memoria (el trabajo del asignador) de cómo se decide cuándo devolverla (a mano, por propiedad, contando referencias o recolectando), y ver que se combinan de muchas formas.',
+    },
+  ],
+  prerrequisitos: ['punteros-y-arrays', 'ambito-y-vida'],
+  dialogaCon: [
+    'asignador-por-dentro',
+    'errores-de-memoria',
+    'raii',
+    'recolectar-basura',
+    'propiedad-en-rust',
+    'cuatro-regimenes-de-memoria',
+  ],
+  hiperaristas: ['he-full-stack-memory-and-ownership', 'he-c-and-cpp-evolution-1972-2026'],
+  laboratorios: ['lab04'],
+  laminas: ['lam-vida-de-un-bloque'],
+  instrumentos: ['ins-quien-libera'],
+  rayosx: ['rx-multiplicar-antes-de-pedir', 'rx-realloc-mueve-el-bloque'],
+  terminos: ['memoria-dinamica', 'propiedad', 'fuga-de-memoria'],
+  fuentes: [
+    '04-especificacion-2024-wg14-c23-n3220',
+    '04-especificacion-2011-wg14-c11-n1570',
+    '04-especificacion-2025-man3-malloc',
+    '04-especificacion-2025-man3-malloc_usable_size',
+    '04-especificacion-2025-man3-posix_memalign',
+    '04-especificacion-2025-man3-alloca',
+    '04-especificacion-2026-gnu-glibc-memory-manual',
+    '04-libro-2024-modern-c',
+    '04-guia_curso-2019-gingerbill-1',
+    '04-especificacion-2026-wg14-defer-n3928',
+    '04-paper-2005-hertz-gcvsmalloc-2005',
+    '04-libro-2026-beej-c',
+    '04-libro-2026-beej-clr',
+    '03-libro-2023-ostep-14-vm-api',
+  ],
+  hilos: ['particulas'],
+});
+
+const datosYOperaciones = planificar({
+  id: 'datos-y-operaciones',
+  titulo: 'Datos y operaciones',
+  pregunta:
+    '¿Cómo consigue Linux que el mismo read sirva para un archivo, un socket o una tubería, si está escrito en C y C no tiene clases?',
+  promesa:
+    'Sabrás esconder la representación de un tipo detrás de un puntero opaco o de un handle, construir una tabla de operaciones con punteros a función y despachar con ella a mano, y distinguir el estado guardado en los datos del estado guardado en el control.',
+  bloques: ['G'],
+  temas: [
+    {
+      id: 'tipo-opaco',
+      compromiso:
+        'Declarar una `struct` sin cuerpo en la cabecera y explicar por qué así quien la usa solo puede manejarla por puntero y quien la escribe puede cambiarla sin obligar a recompilar a sus usuarios.',
+    },
+    {
+      id: 'un-modulo-en-c',
+      compromiso:
+        'Organizar un módulo de C en cabecera y fuente, con funciones públicas, funciones `static` y un estado privado, y decir qué parte es la interfaz.',
+    },
+    {
+      id: 'handle-o-puntero-opaco',
+      compromiso:
+        'Esconder un objeto detrás de un handle en vez de un puntero opaco y comparar las dos formas por quién controla la memoria, qué pasa si el objeto muere y cuánto cuesta cada acceso.',
+    },
+    {
+      id: 'puntero-a-funcion',
+      compromiso:
+        'Declarar, asignar y llamar un puntero a función, y leer su tipo sin perderse en la sintaxis de los declaradores de C.',
+    },
+    {
+      id: 'funciones-que-reciben-funciones',
+      compromiso:
+        'Explicar el patrón de `qsort`, una función que recibe la función con la que comparar, y lo que se pierde cuando la comparación no se puede escribir en línea.',
+    },
+    {
+      id: 'tabla-de-operaciones',
+      compromiso:
+        'Construir una tabla de operaciones (una `struct` de punteros a función) y explicar cómo convierte una llamada en una elección que se hace al ejecutar.',
+    },
+    {
+      id: 'file-operations',
+      compromiso:
+        'Leer la `struct file_operations` de Linux y explicar cómo decide el sistema de archivos que abrió un archivo qué funciones hay detrás de su `read` y su `write`.',
+    },
+    {
+      id: 'despacho-sin-clases',
+      compromiso:
+        'Escribir un ejemplo mínimo de datos más tabla de operaciones (figuras que saben calcular su área y su perímetro) que elige la función sin usar clases.',
+    },
+    {
+      id: 'lo-que-cuesta-despachar',
+      compromiso:
+        'Medir lo que cuesta una llamada indirecta (casi nada si el destino es siempre el mismo, varios nanosegundos si cambia al azar) y explicar qué papel tiene el predictor de saltos.',
+    },
+    {
+      id: 'cambiar-un-puntero-a-funcion',
+      compromiso:
+        'Explicar que cambiar un puntero a función solo cambia un dato que decidirá llamadas futuras, y por qué eso por sí solo no hace orientado a objetos a un programa.',
+    },
+    {
+      id: 'estado-en-datos-y-en-control',
+      compromiso:
+        'Separar el estado que un programa guarda como datos (un campo `estado` y un `switch`) del que guarda en el control (por dónde va el programa y qué hay en su pila).',
+    },
+    {
+      id: 'maquina-de-estados-o-hilo',
+      compromiso:
+        'Escribir el mismo protocolo como máquina de estados y como hilo que se bloquea, y comparar lo que cuesta cada versión en memoria y en cambios de contexto.',
+    },
+    {
+      id: 'lo-que-viene-despues',
+      compromiso:
+        'Comparar lo construido a mano con lo que hará C++ con `virtual` y con las corrutinas, que guardan el estado de control como datos.',
+    },
+  ],
+  prerrequisitos: ['punteros-y-arrays', 'structs-por-dentro'],
+  dialogaCon: [
+    'que-es-calcular',
+    'hilos',
+    'llamadas-al-sistema',
+    'prediccion-de-saltos',
+    'objetos-y-abstraccion',
+    'herencia-y-despacho',
+    'corutinas',
+  ],
+  laminas: ['lam-tabla-de-operaciones'],
+  instrumentos: ['ins-maquina-de-estados-o-hilo'],
+  rayosx: ['rx-llamada-indirecta-impredecible'],
+  terminos: ['tipo-opaco', 'puntero-a-funcion', 'tabla-de-operaciones'],
+  fuentes: [
+    '03-especificacion-2025-kdoc-vfs',
+    '04-especificacion-2024-wg14-c23-n3220',
+    '04-libro-2024-modern-c',
+    '04-guia_curso-2018-floooh-handles',
+    '03-guia_curso-2024-mit-61810-l-threads',
+    '03-paper-2019-amit-abis-2019',
+  ],
+  lecturas: ['04-ref-1996-hanson-c-interfaces-implementations'],
+  hilos: ['particulas'],
+});
+
+const asignadorPorDentro = planificar({
+  id: 'asignador-por-dentro',
+  titulo: 'Un asignador por dentro',
+  pregunta:
+    'Libero cien megas con free y top sigue diciendo que el proceso ocupa cien megas. ¿Dónde se han quedado?',
+  promesa:
+    'Sabrás seguir un malloc desde la llamada hasta el núcleo, explicar con qué estructuras guarda un asignador sus huecos libres, medir la fragmentación y decir cuándo vuelve de verdad la memoria al sistema.',
+  bloques: ['H', 'E'],
+  temas: [
+    {
+      id: 'lo-dificil-de-asignar',
+      compromiso:
+        'Explicar qué hace difícil asignar memoria: tamaños variados, un orden de peticiones que no se controla y la prohibición de mover lo que ya se entregó.',
+    },
+    {
+      id: 'estrategia-politica-mecanismo',
+      compromiso:
+        'Separar estrategia, política y mecanismo como hicieron Wilson y sus coautores en 1995, y explicar por qué defendían que la política importa más que el mecanismo.',
+    },
+    {
+      id: 'cabecera-del-bloque',
+      compromiso:
+        'Explicar qué guarda la cabecera que va delante de cada bloque (el tamaño y alguna marca) y por qué a `free` no hace falta decirle el tamaño.',
+    },
+    {
+      id: 'lista-libre',
+      compromiso:
+        'Explicar cómo se guarda la lista de huecos libres dentro de los propios huecos, sin gastar memoria aparte.',
+    },
+    {
+      id: 'partir-y-fusionar',
+      compromiso:
+        'Partir un hueco al servir una petición y fusionar vecinos al liberar, siguiendo a mano la secuencia de figuras de OSTEP.',
+    },
+    {
+      id: 'etiquetas-de-frontera',
+      compromiso:
+        'Explicar las etiquetas de frontera de Knuth, que permiten encontrar al vecino de atrás de un bloque para fusionarlo sin recorrer la lista.',
+    },
+    {
+      id: 'politicas-de-ajuste',
+      compromiso:
+        'Comparar el primer ajuste, el siguiente, el mejor y el peor con la misma secuencia de peticiones, y ver qué gana y qué pierde cada uno en tiempo de búsqueda y en huecos que ya no sirven.',
+    },
+    {
+      id: 'listas-por-tamano',
+      compromiso:
+        'Explicar las listas segregadas, una por clase de tamaño, con los 128 contenedores de dlmalloc como ejemplo.',
+    },
+    {
+      id: 'fragmentacion',
+      compromiso:
+        'Distinguir la fragmentación interna (dentro de un bloque) de la externa (entre bloques) y medir las dos en un ejemplo.',
+    },
+    {
+      id: 'de-donde-sale-la-fragmentacion',
+      compromiso:
+        'Explicar la observación de Wilson de que la fragmentación nace cuando objetos vecinos mueren en momentos distintos, y lo que midieron Johnstone y Wilson en 1998 en programas reales.',
+    },
+    {
+      id: 'dlmalloc-y-glibc',
+      compromiso:
+        'Recorrer las piezas del asignador de glibc, que deriva de ptmalloc y este de dlmalloc: contenedores por tamaño, el trozo superior y varias arenas para los hilos.',
+    },
+    {
+      id: 'brk-o-mmap',
+      compromiso:
+        'Explicar cuándo pide memoria glibc con `brk` y cuándo con `mmap` (a partir de 128 KiB, con un umbral que se ajusta solo) y qué consecuencias tiene eso al liberar.',
+    },
+    {
+      id: 'viaje-de-un-malloc',
+      compromiso:
+        'Seguir un `malloc` entero, desde la llamada hasta el marco que pone el núcleo en el primer acceso, y comprobar con `strace` que un millón de llamadas a `malloc` pueden entrar al núcleo una sola vez.',
+    },
+    {
+      id: 'free-y-el-sistema',
+      compromiso:
+        'Refutar el mito 7: un `free` pequeño devuelve el bloque a la lista libre y no al sistema, un bloque grande vuelve con `munmap` y los huecos del montón solo se devuelven con `malloc_trim`.',
+    },
+    {
+      id: 'devolver-tambien-cuesta',
+      compromiso:
+        'Explicar por qué un asignador puede preferir no devolver memoria (lo que cuestan `munmap` y los derribos de TLB que provoca) con el caso que cuenta RadixVM.',
+    },
+  ],
+  prerrequisitos: ['pedir-y-devolver-memoria', 'fallos-de-pagina'],
+  dialogaCon: [
+    'tlb',
+    'arenas-pools-y-slabs',
+    'asignadores-multinucleo',
+    'recolectar-basura',
+    'cuatro-regimenes-de-memoria',
+  ],
+  hitos: ['ms-1995-wilson-dynamic-allocation'],
+  hiperaristas: ['he-full-stack-memory-and-ownership'],
+  mitos: [7],
+  laboratorios: ['lab04'],
+  laminas: ['lam-un-malloc-de-principio-a-fin'],
+  instrumentos: ['ins-asignador-de-lista-libre'],
+  rayosx: ['rx-free-no-devuelve-paginas'],
+  terminos: ['asignador', 'fragmentacion'],
+  fuentes: [
+    '04-paper-1995-wilson-alloc-1995',
+    '04-paper-1998-johnstone-frag-1998',
+    '03-libro-2023-ostep-17-vm-freespace',
+    '03-guia_curso-2023-ostep-hw-vm-freespace',
+    '04-especificacion-2000-dlmalloc-lea',
+    '04-especificacion-2026-gnu-glibc-memory-manual',
+    '04-especificacion-2025-man3-mallopt',
+    '04-especificacion-2025-man3-malloc_trim',
+    '03-especificacion-2025-man-man2_brk',
+    '04-guia_curso-2021-gingerbill-5',
+    '04-guia_curso-2021-gingerbill-6',
+    '03-paper-2013-clements-radixvm-2013',
+  ],
+  lecturas: ['04-ref-2023-jones-hosking-moss-gc-handbook-2e'],
+});
+
+const arenasPoolsYSlabs = planificar({
+  id: 'arenas-pools-y-slabs',
+  titulo: 'Asignadores con un propósito',
+  pregunta:
+    'Si sé que todos mis objetos mueren a la vez al final de cada fotograma, ¿por qué tengo que liberarlos uno a uno?',
+  promesa:
+    'Sabrás elegir entre una arena, una pila de asignación, un pool, un slab y un sistema buddy según lo que sepas de tus objetos (cuánto viven, cuánto miden, cuánto cuesta construirlos) y medir lo que ganas frente a malloc.',
+  bloques: ['H'],
+  temas: [
+    {
+      id: 'lo-que-malloc-no-sabe',
+      compromiso:
+        'Explicar qué no sabe `malloc` de los bloques que entrega (cuánto vivirán, si miden lo mismo) y qué parte de eso usa cada asignador especializado.',
+    },
+    {
+      id: 'arena',
+      compromiso:
+        'Explicar la arena de Hanson (1988): pedir avanzando un puntero y liberarlo todo de golpe, y por qué la usó en `lcc` para las tablas y los árboles de cada función.',
+    },
+    {
+      id: 'escribir-una-arena',
+      compromiso:
+        'Escribir una arena en C que respete la alineación, encadene bloques nuevos cuando se llena y permita volver a un punto anterior.',
+    },
+    {
+      id: 'pila-de-asignacion',
+      compromiso:
+        'Explicar la pila de asignación, en la que lo último pedido es lo primero que se libera, y en qué programas encaja.',
+    },
+    {
+      id: 'pool',
+      compromiso:
+        'Explicar el pool de bloques iguales: una lista de huecos sin cabeceras en la que pedir y devolver es quitar o poner el primero.',
+    },
+    {
+      id: 'medir-frente-a-malloc',
+      compromiso:
+        'Medir la misma secuencia de peticiones con `malloc`, con una arena y con un pool, y explicar de dónde sale cada diferencia.',
+    },
+    {
+      id: 'slab',
+      compromiso:
+        'Explicar el slab de Bonwick (SunOS 5.4, 1994): cachés de objetos ya construidos, repartidos en slabs, y por qué así se ahorra inicializarlos cada vez.',
+    },
+    {
+      id: 'colorear-slabs',
+      compromiso:
+        'Explicar por qué Bonwick colorea los slabs, desplazando el primer objeto de cada uno, para que no caigan todos en las mismas líneas de caché.',
+    },
+    {
+      id: 'magazines-y-vmem',
+      compromiso:
+        'Explicar lo que añadió Bonwick en 2001: una capa por procesador (los magazines) y un asignador de rangos de direcciones (vmem).',
+    },
+    {
+      id: 'buddy',
+      compromiso:
+        'Explicar el sistema buddy (bloques de potencias de dos que se parten y se vuelven a juntar con su pareja) y calcular la pareja de un bloque con una operación de bits.',
+    },
+    {
+      id: 'buddy-en-linux',
+      compromiso:
+        'Leer `/proc/buddyinfo` y explicar cómo reparte Linux sus páginas físicas con un sistema buddy.',
+    },
+    {
+      id: 'regiones',
+      compromiso:
+        'Explicar las regiones, que el programa crea y borra cuando quiere, lo que costó en el sistema de Gay y Aiken (2001) comprobar que borrar una es seguro y por qué consumen más memoria cuando un objeto no se puede liberar suelto.',
+    },
+    {
+      id: 'asignadores-por-capas',
+      compromiso:
+        'Explicar la idea de Heap Layers: construir un asignador apilando capas pequeñas (una lista por tamaño, un umbral, una caché) como si fueran piezas.',
+    },
+    {
+      id: 'la-advertencia-de-berger',
+      compromiso:
+        'Explicar lo que encontraron Berger y otros en 2002: en seis de ocho programas con asignador propio, el de Lea era igual o mejor, y solo las regiones ganaban.',
+    },
+    {
+      id: 'cinco-asignadores-una-secuencia',
+      compromiso:
+        'Comparar una arena, un pool, un slab, un buddy y unas listas segregadas sobre la misma secuencia de peticiones, por fragmentación interna, fragmentación externa y tiempo.',
+    },
+  ],
+  prerrequisitos: ['asignador-por-dentro'],
+  dialogaCon: [
+    'paginas-enormes',
+    'medir-la-memoria',
+    'datos-y-cache',
+    'bucle-del-juego',
+    'patrones-de-juegos',
+  ],
+  hitos: [
+    'ms-1988-hanson-arenas',
+    'ms-1994-bonwick-slab-allocator',
+    'ms-2001-berger-heap-layers-custom-allocators',
+  ],
+  hiperaristas: ['he-full-stack-memory-and-ownership'],
+  laboratorios: ['lab04'],
+  laminas: ['lam-cinco-asignadores-una-secuencia', 'lam-slab-con-colores'],
+  instrumentos: ['ins-sistema-buddy'],
+  rayosx: ['rx-arena-frente-a-malloc'],
+  terminos: ['arena', 'pool', 'slab', 'sistema-buddy'],
+  fuentes: [
+    '04-paper-1988-hanson-arena-1990',
+    '04-paper-1994-bonwick-slab-1994',
+    '04-paper-2001-bonwick-vmem-2001',
+    '04-paper-2001-berger-heaplayers-2001',
+    '04-paper-2002-berger-custom-2002',
+    '04-paper-2001-gay-aiken-regions-2001',
+    '03-libro-2023-ostep-17-vm-freespace',
+    '04-guia_curso-2019-gingerbill-2',
+    '04-guia_curso-2019-gingerbill-3',
+    '04-guia_curso-2019-gingerbill-4',
+    '04-guia_curso-2022-fleury-arena',
+    '03-especificacion-2025-linux-proc',
+    '03-especificacion-2025-kdoc-mm_physical_memory',
+  ],
+  lecturas: ['03-especificacion-2025-kdoc-mm-slab', '03-especificacion-2025-kdoc-mm-api'],
+  hilos: ['particulas'],
+});
+
+const asignadoresMultinucleo = planificar({
+  id: 'asignadores-multinucleo',
+  titulo: 'Asignadores para muchos núcleos',
+  pregunta:
+    'Mi servidor va bien con un hilo y se atasca con dieciséis, y el perfilador señala a malloc. ¿Qué le pasa?',
+  promesa:
+    'Sabrás explicar por qué un asignador con un solo cerrojo se atasca con muchos hilos, qué arreglan los montones por procesador y las cachés por hilo y por CPU, y cómo lo resuelven glibc, jemalloc, TCMalloc, mimalloc y snmalloc.',
+  bloques: ['H'],
+  temas: [
+    {
+      id: 'un-cerrojo-para-todos',
+      compromiso:
+        'Explicar por qué un asignador con un solo cerrojo deja de ir más rápido al añadir hilos, y medir que el `malloc` de glibc sí sigue ganando hasta 16 hilos en una prueba sencilla.',
+    },
+    {
+      id: 'falso-compartir-en-el-asignador',
+      compromiso:
+        'Explicar cómo un asignador provoca falso compartir al dar a dos hilos objetos de la misma línea de caché, y cómo lo evita.',
+    },
+    {
+      id: 'productor-consumidor',
+      compromiso:
+        'Explicar el patrón productor y consumidor (un hilo pide, otro libera) y por qué hacía crecer sin límite la memoria de los asignadores con un montón por hilo.',
+    },
+    {
+      id: 'hoard',
+      compromiso:
+        'Explicar la solución de Hoard en 2000: un montón por procesador más uno global, y superbloques que vuelven al global cuando un montón se vacía.',
+    },
+    {
+      id: 'arenas-de-glibc',
+      compromiso:
+        'Explicar cómo reparte glibc los hilos entre arenas, con un límite de ocho por núcleo en los sistemas de 64 bits, y medir cuántas arenas crea un programa con ocho hilos.',
+    },
+    {
+      id: 'cache-por-hilo',
+      compromiso:
+        'Explicar la caché por hilo con el diseño original de TCMalloc: los objetos pequeños salen sin cerrojo de una lista del propio hilo, y pasan entre esa lista y las centrales en lotes.',
+    },
+    {
+      id: 'jemalloc',
+      compromiso:
+        'Explicar el diseño de jemalloc, que Evans escribió en 2006 para FreeBSD: varias arenas repartidas entre los hilos y clases de tamaño.',
+    },
+    {
+      id: 'tcmalloc',
+      compromiso:
+        'Explicar las tres partes de TCMalloc (una caché delante, listas centrales en medio y el montón de páginas detrás) y por qué añadió cachés por CPU: con una por hilo, la memoria crecía con el número de hilos.',
+    },
+    {
+      id: 'mimalloc',
+      compromiso:
+        'Explicar cómo mimalloc reparte la lista libre de cada página en tres y por qué así el camino rápido de `malloc` no necesita ni cerrojos ni operaciones atómicas.',
+    },
+    {
+      id: 'snmalloc',
+      compromiso:
+        'Explicar cómo snmalloc convierte liberar un objeto de otro hilo en mandarle un mensaje a ese hilo, y qué gana con ello.',
+    },
+    {
+      id: 'diehard',
+      compromiso:
+        'Explicar DieHard (2006): colocar los objetos al azar en un montón al menos el doble de grande para que muchos errores de memoria no lleguen a hacer daño.',
+    },
+    {
+      id: 'mesh',
+      compromiso:
+        'Explicar cómo Mesh (2019) junta dos páginas medio vacías en una sola cuando sus objetos no se pisan, y así compacta la memoria de un programa en C sin mover ningún puntero.',
+    },
+    {
+      id: 'repartir-por-nucleo',
+      compromiso:
+        'Resumir lo que encontraron Boyd-Wickizer y otros en 2010 con siete aplicaciones en Linux sobre 48 núcleos: los atascos del núcleo se quitaron con técnicas conocidas, casi siempre repartiendo los datos para no compartir lo que no hace falta.',
+    },
+    {
+      id: 'probar-otro-asignador',
+      compromiso:
+        'Cambiar el asignador de un programa sin recompilarlo y medir a la vez tiempo y memoria para decidir si compensa.',
+    },
+  ],
+  prerrequisitos: ['arenas-pools-y-slabs', 'hilos', 'coherencia'],
+  dialogaCon: ['paginas-enormes', 'datos-y-cache', 'sin-cerrojos', 'reciclar-memoria-compartida'],
+  hitos: ['ms-2000-scalable-multicore-allocators', 'ms-2019-berger-diehard-mesh-compaction'],
+  hiperaristas: ['he-concurrency-and-memory-models', 'he-full-stack-memory-and-ownership'],
+  laminas: ['lam-tres-capas-de-un-asignador-moderno', 'lam-mesh-dos-paginas-en-una'],
+  instrumentos: ['ins-productor-consumidor'],
+  rayosx: ['rx-arenas-de-glibc'],
+  terminos: ['cache-por-hilo'],
+  fuentes: [
+    '04-paper-2000-berger-hoard-2000',
+    '04-paper-2006-evans-jemalloc-2006',
+    '04-especificacion-2024-jemalloc-man',
+    '04-especificacion-2007-tcmalloc-original-2007',
+    '04-especificacion-2024-tcmalloc-design',
+    '04-paper-2019-leijen-mimalloc-2019',
+    '04-especificacion-2025-snmalloc-address-space',
+    '04-paper-2006-berger-diehard-2006',
+    '04-paper-2019-powers-mesh-2019',
+    '04-paper-2005-feng-vam-2005',
+    '04-paper-2002-berger-phd-2002',
+    '03-paper-2010-boyd-wickizer-linux-2010',
+    '04-especificacion-2026-gnu-glibc-memory-manual',
+  ],
+});
+
 /** Una escena de un laboratorio y el capítulo que la usa. */
 interface EscenaDeLaboratorio {
   readonly capitulo: IdCapitulo;
@@ -2320,6 +2896,31 @@ export const escenasDelVolumen2: readonly EscenaDeLaboratorio[] = [
     escena: 'reordenar-campos',
     queEnsena: 'Mover los campos de una struct y ver al momento cuánto relleno se ahorra.',
   },
+  {
+    capitulo: 'pedir-y-devolver-memoria',
+    laboratorio: 'lab04',
+    escena: 'realloc-mueve-el-bloque',
+    queEnsena: 'Un array que crece con realloc y las veces que el bloque cambia de sitio.',
+  },
+  {
+    capitulo: 'asignador-por-dentro',
+    laboratorio: 'lab04',
+    escena: 'lista-libre-primer-ajuste-y-fusion',
+    queEnsena: 'Peticiones y liberaciones sobre una lista libre, con huecos que se parten y se fusionan.',
+  },
+  {
+    capitulo: 'asignador-por-dentro',
+    laboratorio: 'lab04',
+    escena: 'brk-frente-a-mmap',
+    queEnsena: 'Qué bloques salen del montón y cuáles de mmap, y cuáles vuelven al sistema al liberarlos.',
+  },
+  {
+    capitulo: 'arenas-pools-y-slabs',
+    laboratorio: 'lab04',
+    escena: 'misma-secuencia-cinco-asignadores',
+    queEnsena:
+      'La misma secuencia de peticiones sobre una arena, un pool, un slab, un buddy y unas listas segregadas, con su fragmentación interna y externa.',
+  },
 ];
 
 /** Disecciones del volumen: cada una desmonta una sola línea de código. */
@@ -2342,6 +2943,8 @@ export const hitosQueSoloMencionaElVolumen2: Readonly<Partial<Record<IdCapitulo,
     'ms-1967-bcpl-systems-portability',
     'ms-1960-mccarthy-lisp-gc',
   ],
+  'pedir-y-devolver-memoria': ['ms-2024-c99-c11-c23-evolution'],
+  'asignador-por-dentro': ['ms-2006-wilson-okasaki-boehm-memory-reclamation-bridge'],
 };
 
 export const volumen2: PlanDeVolumen = {
@@ -2372,6 +2975,11 @@ export const volumen2: PlanDeVolumen = {
     delArchivoAlProceso,
     structsPorDentro,
     punterosYArrays,
+    pedirYDevolverMemoria,
+    datosYOperaciones,
+    asignadorPorDentro,
+    arenasPoolsYSlabs,
+    asignadoresMultinucleo,
   ],
 };
 

@@ -5,6 +5,7 @@
  * Los atributos se leen tal como están escritos; una expresión que solo se sabría ejecutando el capítulo
  * se entrega como `null` para que quien compruebe pueda decirlo.
  */
+import { esNombreDeApartado } from '#aplicacion/direcciones.ts';
 import type { IdCapitulo, IdSeccion } from '#dominio/compartido/identificadores.ts';
 import type { Aparicion, DefectoDeTexto, ValorDeAtributo } from '#dominio/conexiones/capitulo.ts';
 import type { Seccion } from '#dominio/conexiones/sentidos.ts';
@@ -119,6 +120,14 @@ function contiene(frases: readonly Frase[], cumple: (nodo: Frase) => boolean): b
 }
 
 const lineaDe = (nodo: Nodo): number => nodo.position?.start.line ?? 0;
+
+/** De quién son las direcciones que empiezan por cada clase de lo que va incrustado. */
+const DE_QUIEN: Readonly<Record<string, string>> = {
+  ejemplo: 'los ejemplos',
+  medicion: 'las mediciones',
+  prediccion: 'las predicciones',
+  ejercicio: 'los ejercicios',
+};
 
 /** Dónde está algo: en la raíz del capítulo, dentro de un componente, de una cita o de una lista. */
 type Lugar =
@@ -251,6 +260,16 @@ export function leerCapitulo(id: IdCapitulo, fuente: string): CapituloLeido {
     id: ids[indice] ?? '',
     linea,
   }));
+  // En la página, «ejemplo-…», «medicion-…», «prediccion-…» y «ejercicio-…» son de lo que va incrustado.
+  for (const { id: ancla, texto, linea } of titulares) {
+    if (esNombreDeApartado(ancla)) continue;
+    const prefijo = ancla.slice(0, ancla.indexOf('-'));
+    defectos.push({
+      linea,
+      que: `La dirección del titular «${texto}» sería «${ancla}», y las que empiezan por «${prefijo}-» son de ${DE_QUIEN[prefijo] ?? 'lo que va incrustado'}`,
+      arreglo: 'Empieza el titular con otra palabra',
+    });
+  }
   const seccionDe = (indice: number | null): IdSeccion | null =>
     indice === null ? null : `${id}#${titulares[indice]?.id ?? ''}`;
   return {

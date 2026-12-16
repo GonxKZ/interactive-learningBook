@@ -208,6 +208,15 @@ describe('defectos de forma', () => {
     ]);
   });
 
+  test('un titular cuya dirección sería la de algo incrustado en la página', () => {
+    const fuente =
+      '## Ejemplo de saltos\n\n#### Medicion sin tilde\n\n## Medición con tilde\n\n## Ejercicios\n';
+    expect(defectosDe(fuente)).toEqual([
+      '1: La dirección del titular «Ejemplo de saltos» sería «ejemplo-de-saltos», y las que empiezan por «ejemplo-» son de los ejemplos · Empieza el titular con otra palabra',
+      '3: La dirección del titular «Medicion sin tilde» sería «medicion-sin-tilde», y las que empiezan por «medicion-» son de las mediciones · Empieza el titular con otra palabra',
+    ]);
+  });
+
   test('un titular escrito como etiqueta HTML', () => {
     expect(defectosDe('<h2>Suelto</h2>\n')).toEqual([
       '1: El titular está escrito como <h2> y no tendrá dirección · Escríbelo con ##',

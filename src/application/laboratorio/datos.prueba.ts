@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { claveDe, congelar, defectosDeDatoPlano } from './datos.ts';
+import { claveDe, congelar, copiar, defectosDeDatoPlano } from './datos.ts';
 
 class Punto {
   readonly x: number;
@@ -143,5 +143,18 @@ describe('congelar', () => {
   it('deja como están los valores que no son objetos', () => {
     expect(congelar(3)).toBe(3);
     expect(congelar(null)).toBeNull();
+  });
+});
+
+describe('copiar', () => {
+  it('da un dato igual que no comparte nada con el original', () => {
+    const original = { a: [{ b: 1 }, null], c: { d: 'x', e: undefined, f: 2n, g: -0 } };
+    const copia = copiar(original);
+    expect(claveDe(copia)).toBe(claveDe(original));
+    expect(copia).not.toBe(original);
+    expect(copia.a).not.toBe(original.a);
+    expect(copia.a[0]).not.toBe(original.a[0]);
+    expect(copia.c).not.toBe(original.c);
+    expect(Object.isFrozen(copiar(congelar({ h: [1] })).h)).toBe(false);
   });
 });

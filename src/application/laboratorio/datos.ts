@@ -179,3 +179,13 @@ export function congelar<Dato>(dato: Dato): Dato {
   helar(dato);
   return dato;
 }
+
+/** Copia de un dato plano que no comparte nada con él ni está congelada. */
+export function copiar<Dato>(dato: Dato): Dato;
+export function copiar(dato: unknown): unknown {
+  if (Array.isArray(dato)) return dato.map((hijo: unknown) => copiar(hijo));
+  if (typeof dato !== 'object' || dato === null) return dato;
+  return Object.fromEntries(
+    Object.entries(dato).map(([clave, hijo]: [string, unknown]) => [clave, copiar(hijo)]),
+  );
+}

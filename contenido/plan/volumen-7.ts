@@ -3743,6 +3743,699 @@ const c32 = planificar({
   hiperaristas: ['he-concurrency-and-memory-models', 'he-distributed-systems-and-system-design'],
 });
 
+const c33 = planificar({
+  id: 'motor-de-almacenamiento',
+  titulo: 'Páginas, buffer pool y B+-Tree en disco',
+  pregunta:
+    'Mi tabla tiene cien millones de filas y no cabe en memoria: ¿cómo encuentra la base de datos una fila leyendo tres o cuatro páginas, qué guarda en memoria mientras tanto y qué pasa si dos hilos tocan el mismo índice a la vez?',
+  promesa:
+    'Sabrás dibujar una página con ranuras byte a byte, explicar qué hace un buffer pool con sus marcos, fijaciones y bits de sucia, elegir política de reemplazo ante un recorrido secuencial y seguir un B+-Tree en disco con sus divisiones, sus optimizaciones y sus pestillos en cangrejo.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'memoria-y-disco',
+      compromiso:
+        'Las diferencias entre memoria volátil direccionable por bytes y almacenamiento persistente que se lee por bloques, con la escala de tiempos de una lectura en caché, en SSD y en disco duro.',
+    },
+    {
+      id: 'paginas-de-la-base-de-datos',
+      compromiso:
+        'Por qué una base de datos organiza sus archivos en páginas de tamaño fijo con un identificador propio, qué indirección traduce ese identificador a archivo y desplazamiento, y en qué se diferencian las páginas del hardware, del sistema y de la base de datos.',
+    },
+    {
+      id: 'escrituras-a-medias',
+      compromiso:
+        'Qué garantiza el dispositivo al escribir su propia página y qué riesgo corre una página de la base de datos más grande que esa unidad si la máquina se cae a mitad de escritura.',
+    },
+    {
+      id: 'archivo-sin-orden-y-directorio',
+      compromiso:
+        'Cómo un archivo sin orden (heap file en los libros de bases de datos) guarda tuplas en páginas y cómo el directorio de páginas sabe dónde está cada una y cuánto hueco libre le queda.',
+    },
+    {
+      id: 'pagina-con-ranuras',
+      compromiso:
+        'La página con ranuras, con su cabecera, su array de ranuras que crece desde el principio y sus tuplas que crecen desde el final, y por qué el identificador de registro es página más ranura.',
+    },
+    {
+      id: 'una-tupla-por-dentro',
+      compromiso:
+        'Qué guarda la cabecera de una tupla (visibilidad para el control de concurrencia y mapa de nulos), en qué orden van los atributos y qué pasa con valores que no caben en una página.',
+    },
+    {
+      id: 'por-que-no-mmap',
+      compromiso:
+        'Los cuatro problemas de dejar que el sistema operativo gestione las páginas con mmap (escrituras de páginas sucias fuera de control, bloqueos en fallos de página, errores como SIGBUS y contención en la TLB) y la doble copia en la caché del sistema.',
+    },
+    {
+      id: 'marcos-del-buffer-pool',
+      compromiso:
+        'Cómo está hecho un buffer pool: un array de marcos, cada uno del tamaño de una página, una tabla hash de página a marco, un bit de sucia y un contador de fijaciones por página, y en qué se diferencia de un directorio de páginas.',
+    },
+    {
+      id: 'cerrojos-y-pestillos',
+      compromiso:
+        'La diferencia entre un cerrojo, que protege datos de otras transacciones y se puede deshacer, y un pestillo, que protege una estructura interna durante una operación, con los tipos de pestillo y lo que cuesta cada uno.',
+    },
+    {
+      id: 'politicas-de-reemplazo',
+      compromiso:
+        'Cómo eligen víctima LRU y CLOCK, por qué un recorrido secuencial inunda la memoria con páginas que no se volverán a usar y cómo lo evitan LRU-K, las dos listas, aislar cada consulta y las pistas de prioridad.',
+    },
+    {
+      id: 'paginas-sucias',
+      compromiso:
+        'Qué cambia al desalojar una página sucia frente a una limpia y por qué un gestor escribe páginas en segundo plano antes de necesitar el marco.',
+    },
+    {
+      id: 'el-b-tree-de-comer',
+      compromiso:
+        'Lo que contó Comer en 1979 sobre el B-Tree como estándar de hecho para organizar archivos, el coste logarítmico de sus operaciones, el origen de su nombre que nadie explicó y la variante B+-Tree con todas las claves en las hojas.',
+    },
+    {
+      id: 'dividir-y-fusionar-paginas',
+      compromiso:
+        'Cómo se inserta en un B+-Tree de páginas copiando la clave central al dividir una hoja y empujándola al dividir un nodo interno, y cómo se borra redistribuyendo con un hermano o fusionando.',
+    },
+    {
+      id: 'buscar-dentro-de-un-nodo',
+      compromiso:
+        'Las tres formas de buscar una clave dentro de un nodo (lineal con instrucciones vectoriales, binaria y por interpolación) y por qué el tamaño de nodo depende de si el árbol vive en disco o en memoria.',
+    },
+    {
+      id: 'claves-compuestas-y-duplicadas',
+      compromiso:
+        'Cómo un índice compuesto responde a búsquedas por un prefijo de la clave, dos formas de admitir claves duplicadas, qué es un índice agrupado y por qué conviene ordenar por página los registros antes de leerlos.',
+    },
+    {
+      id: 'encoger-el-arbol',
+      compromiso:
+        'Las optimizaciones de un B+-Tree en disco: comprimir prefijos, no repetir claves duplicadas, truncar sufijos en los nodos internos, sustituir identificadores de página por punteros y construir el árbol desde abajo.',
+    },
+    {
+      id: 'pestillos-en-cangrejo',
+      compromiso:
+        'El protocolo que baja por el árbol tomando el pestillo del hijo y soltando el del padre cuando el hijo es seguro, su versión optimista y por qué los recorridos por hojas deben rendirse en vez de esperar.',
+    },
+    {
+      id: 'berkeley-db-por-dentro',
+      compromiso:
+        'Cómo Berkeley DB guarda en memoria las páginas con el mismo formato que en disco, por qué sus nodos se enlazan por número de página y qué cuesta fijar cada página aunque el índice quepa entero en memoria.',
+    },
+    {
+      id: 'arbol-que-no-se-sobrescribe',
+      compromiso:
+        'Cómo DBDB guarda un árbol inmutable copiando el camino de cada cambio, confirma escribiendo la dirección de la nueva raíz en el primer sector del archivo y deja leer sin cerrojos, y por qué su archivo no deja de crecer.',
+    },
+    {
+      id: 'adyacencia-sin-indice',
+      compromiso:
+        'Por qué en una base de datos de grafos como Dagoba recorrer una arista es seguir un puntero y no consultar un índice, y cómo su intérprete evalúa las consultas con pereza para no recorrer de más.',
+    },
+    {
+      id: 'mapa-de-un-gestor',
+      compromiso:
+        'Las piezas de un gestor de bases de datos según Hellerstein, Stonebraker y Hamilton (gestión de procesos, procesador de consultas, métodos de acceso, almacenamiento y transacciones) y dónde encaja cada tema de este capítulo.',
+    },
+  ],
+  prerrequisitos: ['arboles-para-la-cache', 'salir-del-proceso'],
+  dialogaCon: [
+    'archivos-en-memoria',
+    'reemplazo-de-paginas',
+    'sistemas-de-archivos',
+    'exclusion-mutua',
+    'serializacion',
+    'patrones-funcionales',
+  ],
+  laboratorios: ['lab11'],
+  laminas: ['lam-de-la-consulta-al-byte'],
+  instrumentos: ['ins-reemplazo-de-paginas', 'ins-pestillos-en-cangrejo'],
+  rayosx: ['rx-pagina-con-ranuras'],
+  terminos: [
+    'pagina-con-ranuras',
+    'identificador-de-registro',
+    'buffer-pool',
+    'pagina-fijada',
+    'pagina-sucia',
+    'pestillo',
+    'inundacion-secuencial',
+    'pestillos-en-cangrejo',
+    'adyacencia-sin-indice',
+  ],
+  fuentes: [
+    '16_gui_2024_cmu_15445_03_database_storage_notes',
+    '16_gui_2024_cmu_15445_06_bufferpool',
+    '16_gui_2024_cmu_15445_08_indexes1',
+    '16_gui_2024_cmu_15445_10_indexconcurrency',
+    '16_pap_1979_comer_the_ubiquitous_b_tree',
+    '16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system',
+    '16_lib_2011_aosa_v1_bdb',
+    '16_lib_2016_aosa_500l_dbdb_dog_bed_database',
+    '16_lib_2016_aosa_500l_dagoba_graph_database',
+  ],
+  lecturas: ['16_com_2019_petrov_database_internals'],
+  hiperaristas: ['he-dsa-and-cache-conscious-layouts'],
+});
+
+const c34 = planificar({
+  id: 'arboles-lsm',
+  titulo: 'Escribir en orden, ordenar después',
+  pregunta:
+    'Mi base de datos recibe miles de inserciones por segundo con claves al azar y el B+-Tree convierte cada una en una lectura y una escritura en cualquier punto del disco: ¿cómo se puede escribir siempre en orden y por bloques grandes sin dejar de encontrar cada clave?',
+  promesa:
+    'Sabrás explicar el árbol LSM de O’Neil con sus componentes y su mezcla rodante, seguir una escritura por la memtable, el registro y las SSTables de Bigtable, medir lo que cuesta leer de varios sitios y reescribir al compactar, y decidir con números cuándo conviene frente a un B+-Tree.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'regla-de-los-cinco-minutos',
+      compromiso:
+        'La regla que compara el precio de la memoria con el de un brazo de disco para decidir qué páginas conviene tener en memoria, y por qué O’Neil la cifra en unos 60 segundos en 1995 cuando en 1987 eran cinco minutos.',
+    },
+    {
+      id: 'un-indice-que-dobla-los-discos',
+      compromiso:
+        'El ejemplo de O’Neil con la prueba TPC-A a mil transacciones por segundo, en el que un índice B-Tree sobre la tabla de historia obliga a comprar cincuenta brazos de disco más.',
+    },
+    {
+      id: 'componentes-c0-y-c1',
+      compromiso:
+        'Cómo divide el árbol LSM sus entradas entre un componente C0 en memoria, con la estructura que se quiera, y un componente C1 en disco parecido a un B-Tree con hojas llenas y bloques de varias páginas.',
+    },
+    {
+      id: 'mezcla-rodante',
+      compromiso:
+        'La mezcla rodante paso a paso: el bloque que se vacía, el bloque que se llena, las hojas nuevas escritas en otra posición y el cursor que recorre todas las claves y vuelve a empezar.',
+    },
+    {
+      id: 'no-sobrescribir-nunca',
+      compromiso:
+        'Por qué el árbol LSM escribe cada bloque nuevo en una posición nueva, cómo eso ayuda a recuperar tras una caída y qué toma del sistema de archivos con estructura de registro de Rosenblum y Ousterhout.',
+    },
+    {
+      id: 'varios-componentes',
+      compromiso:
+        'El árbol LSM de varios componentes de tamaño creciente con mezclas entre cada par, por qué una búsqueda tiene que mirar en todos y en qué casos puede parar antes.',
+    },
+    {
+      id: 'borrados-que-viajan',
+      compromiso:
+        'Cómo se borra en un árbol LSM con una entrada de borrado que viaja con las mezclas hasta anular la entrada antigua, y qué deben hacer mientras tanto las búsquedas.',
+    },
+    {
+      id: 'memtable-y-sstable',
+      compromiso:
+        'El camino de una escritura en Bigtable: registro de confirmación, memtable ordenada, memtable congelada que se vuelca como SSTable (compactación menor), compactaciones de mezcla y compactación mayor.',
+    },
+    {
+      id: 'una-sstable-por-dentro',
+      compromiso:
+        'Cómo está hecha una SSTable: un mapa ordenado e inmutable dividido en bloques de 64 KB con un índice de bloques al final que se carga en memoria, de modo que cada lectura cuesta una sola búsqueda en disco.',
+    },
+    {
+      id: 'leer-de-varios-sitios',
+      compromiso:
+        'Cómo se lee una clave combinando la memtable con varias SSTables ordenadas, qué versión gana y cuántas lecturas cuesta una clave que no existe.',
+    },
+    {
+      id: 'filtros-por-sstable',
+      compromiso:
+        'Cómo un filtro de Bloom por SSTable evita leer archivos que no contienen la clave buscada, qué se paga en memoria y qué falsos positivos quedan.',
+    },
+    {
+      id: 'memtable-con-lista-de-saltos',
+      compromiso:
+        'Por qué una lista de saltos sirve de memtable sin reequilibrar y por qué se inserta de abajo arriba para que un lector concurrente nunca encuentre un nodo a medias.',
+    },
+    {
+      id: 'escribir-leer-y-ocupar-de-mas',
+      compromiso:
+        'Cómo medir cuántos bytes se escriben en disco por cada byte del usuario, cuántas lecturas cuesta una consulta y cuánto espacio sobra, con la misma carga en un B+-Tree y en un árbol LSM.',
+    },
+    {
+      id: 'archivos-que-no-cambian',
+      compromiso:
+        'Lo que Bigtable simplifica gracias a que sus SSTables no cambian nunca: leer sin sincronizar, borrar de verdad recogiendo SSTables obsoletas y partir una tableta compartiendo archivos.',
+    },
+    {
+      id: 'tries-y-arboles-radix',
+      compromiso:
+        'Por qué un B+-Tree tiene que bajar hasta una hoja para saber que una clave no está y cómo un trie, con sus compresiones horizontal y vertical, puede saberlo antes.',
+    },
+    {
+      id: 'indices-invertidos',
+      compromiso:
+        'El índice invertido de los buscadores de texto con sus listas de apariciones inmutables, el transductor de estados finitos de Lucene y la lista pendiente de PostgreSQL, que aplaza y agrupa como un árbol LSM.',
+    },
+    {
+      id: 'indices-de-vectores',
+      compromiso:
+        'Cómo un índice de vectores busca los vecinos más cercanos agrupando por cercanía o saltando por un grafo de vecinos, y por qué en estas consultas no hay una única respuesta correcta.',
+    },
+    {
+      id: 'cuando-conviene-un-lsm',
+      compromiso:
+        'Las cargas en las que un árbol LSM sale más barato que un B+-Tree y las que no, con el criterio de O’Neil de más inserciones que búsquedas con respuesta inmediata.',
+    },
+  ],
+  prerrequisitos: ['motor-de-almacenamiento'],
+  dialogaCon: [
+    'estructuras-aproximadas',
+    'arboles-equilibrados',
+    'sistemas-de-archivos',
+    'gfs-mapreduce-y-bigtable',
+  ],
+  hitos: ['ms-1996-lsm-tree-write-optimized-storage'],
+  laboratorios: ['lab11'],
+  laminas: ['lam-mezcla-rodante'],
+  instrumentos: ['ins-borrado-que-viaja'],
+  rayosx: ['rx-sstable-del-laboratorio'],
+  terminos: [
+    'arbol-lsm',
+    'memtable',
+    'sstable',
+    'mezcla-rodante',
+    'compactacion-de-sstables',
+    'entrada-de-borrado',
+    'amplificacion-de-escritura',
+    'indice-invertido',
+  ],
+  fuentes: [
+    '16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree',
+    '16_pap_2006_chang_dean_ghemawat_bigtable_osdi',
+    '16_gui_2024_cmu_15445_09_indexes2',
+  ],
+  lecturas: [
+    '16_com_2019_petrov_database_internals',
+    '16_com_2017_kleppmann_designing_data_intensive_applications',
+  ],
+  hiperaristas: ['he-dsa-and-cache-conscious-layouts'],
+});
+
+const c35 = planificar({
+  id: 'transacciones',
+  titulo: 'Hacer como si nadie más estuviera',
+  pregunta:
+    'Dos médicos piden librar la misma noche, cada uno comprueba que queda otro de guardia y los dos confirman: al final no queda nadie. ¿Qué promete exactamente una transacción, qué permite cada nivel de aislamiento y cuánto cuesta prohibir de verdad estas carreras?',
+  promesa:
+    'Sabrás decir qué garantiza cada letra de ACID y qué no, comprobar si una intercalación es serializable con su grafo de dependencias, explicar el bloqueo en dos fases, las marcas de tiempo, el control optimista y las instantáneas, reconocer el sesgo de escritura y explicar cómo lo detecta la serialización sobre instantáneas de PostgreSQL.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'contrato-de-gray',
+      compromiso:
+        'Por qué Gray explica en 1981 la transacción con el derecho de contratos, las tres propiedades que da (consistencia, atomicidad y durabilidad) y de dónde sale el acrónimo ACID.',
+    },
+    {
+      id: 'las-cuatro-letras',
+      compromiso:
+        'Qué significa cada letra de ACID según los apuntes de CMU y según Hellerstein, Stonebraker y Hamilton, y por qué son definiciones informales que no se combinan como axiomas.',
+    },
+    {
+      id: 'lo-que-no-se-deshace',
+      compromiso:
+        'Por qué una transacción solo puede deshacer lo que pasa dentro de la base de datos, qué hacer con acciones reales como enviar un correo y cómo las trata Gray.',
+    },
+    {
+      id: 'registro-o-paginas-sombra',
+      compromiso:
+        'Las dos formas de conseguir atomicidad y durabilidad, escribir un registro o copiar las páginas modificadas, y por qué casi todos los sistemas usan el registro.',
+    },
+    {
+      id: 'planificaciones',
+      compromiso:
+        'Qué es una planificación de operaciones de varias transacciones y cuándo es en serie, equivalente a otra o serializable.',
+    },
+    {
+      id: 'tres-conflictos',
+      compromiso:
+        'Los tres tipos de conflicto entre operaciones de transacciones distintas sobre el mismo objeto (lectura-escritura, escritura-lectura y escritura-escritura) y la anomalía que produce cada uno.',
+    },
+    {
+      id: 'grafo-de-dependencias',
+      compromiso:
+        'Cómo se construye el grafo de dependencias de una planificación, por qué es serializable por conflictos si y solo si no tiene ciclos y qué añade la serializabilidad por vistas con las escrituras ciegas.',
+    },
+    {
+      id: 'bloqueo-en-dos-fases',
+      compromiso:
+        'El bloqueo en dos fases con su fase de crecer y su fase de soltar, la versión estricta que suelta al confirmar, el gestor de cerrojos y el detector de interbloqueos que busca ciclos en el grafo de esperas.',
+    },
+    {
+      id: 'fantasmas',
+      compromiso:
+        'Por qué bloquear solo las filas que existen deja pasar filas nuevas que cambian una búsqueda, y las tres soluciones: repetir las búsquedas al confirmar, cerrojos por predicado y cerrojos sobre el índice.',
+    },
+    {
+      id: 'marcas-de-tiempo',
+      compromiso:
+        'Cómo ordena las transacciones el control por marcas de tiempo y qué problemas tienen el reloj del sistema y un contador lógico como fuente de marcas.',
+    },
+    {
+      id: 'control-optimista',
+      compromiso:
+        'Las tres fases del control optimista (leer en un espacio privado, validar y escribir), las validaciones hacia delante y hacia atrás y cuándo sale caro abortar tan tarde.',
+    },
+    {
+      id: 'niveles-de-ansi',
+      compromiso:
+        'Cómo define SQL-92 los niveles de aislamiento por los fenómenos que prohíbe y qué anomalías permite cada nivel según la tabla de CMU.',
+    },
+    {
+      id: 'critica-de-1995',
+      compromiso:
+        'La crítica de Berenson, Bernstein, Gray, Melton y los O’Neil a ANSI: fenómenos ambiguos, interpretaciones estricta y amplia, la escritura sucia (P0), la actualización perdida (P4) y la estabilidad de cursor.',
+    },
+    {
+      id: 'instantaneas',
+      compromiso:
+        'El aislamiento por instantánea: cada transacción lee lo confirmado en su marca de inicio, no se bloquea al leer y solo confirma si nadie escribió lo mismo antes, la regla de que gana el primero que confirma.',
+    },
+    {
+      id: 'varias-versiones',
+      compromiso:
+        'Cómo un control de concurrencia con varias versiones por dato deja que los lectores no bloqueen a los escritores y cómo lo anticipaba el direccionamiento en el tiempo de Reed que describe Gray.',
+    },
+    {
+      id: 'sesgo-de-escritura',
+      compromiso:
+        'El sesgo de escritura (A5B) y el de lectura (A5A) con historias concretas, el ejemplo de los médicos de guardia y por qué el aislamiento por instantánea no es serializable.',
+    },
+    {
+      id: 'serializar-sobre-instantaneas',
+      compromiso:
+        'Cómo la serialización sobre instantáneas busca dos antidependencias lectura-escritura seguidas en vez de ciclos, usa cerrojos SIREAD que no bloquean y acepta algunos abortos innecesarios.',
+    },
+    {
+      id: 'transacciones-de-solo-lectura',
+      compromiso:
+        'Las instantáneas seguras y las transacciones diferibles de PostgreSQL 9.1, que dejan a ciertas transacciones de solo lectura sin el coste de la detección.',
+    },
+    {
+      id: 'lo-que-cuesta-serializar',
+      compromiso:
+        'Cuánto cuesta la serialización sobre instantáneas frente al aislamiento por instantánea y al bloqueo en dos fases en las pruebas de Ports y Grittner, y qué cargas usaron.',
+    },
+    {
+      id: 'aislamiento-debil-en-la-practica',
+      compromiso:
+        'Por qué casi ninguna base de datos ofrecía serializable por defecto en la encuesta de Bailis, qué llama Oracle serializable y qué riesgos corre una aplicación que no lo sabe.',
+    },
+    {
+      id: 'transacciones-largas-y-anidadas',
+      compromiso:
+        'Los límites del concepto que señalaba Gray en 1981 (transacciones anidadas y transacciones que duran días) y la transacción de compensación como salida.',
+    },
+  ],
+  prerrequisitos: ['motor-de-almacenamiento'],
+  dialogaCon: [
+    'exclusion-mutua',
+    'patologias-concurrentes',
+    'relojes-logicos',
+    'transacciones-distribuidas',
+    'patrones-de-la-nube',
+  ],
+  hitos: ['ms-1995-berenson-ansi-sql-isolation'],
+  laminas: ['lam-cuatro-historias'],
+  instrumentos: ['ins-grafo-de-dependencias', 'ins-medicos-de-guardia'],
+  terminos: [
+    'transaccion',
+    'acid',
+    'planificacion-serializable',
+    'grafo-de-dependencias',
+    'bloqueo-en-dos-fases',
+    'lectura-fantasma',
+    'control-optimista',
+    'aislamiento-por-instantanea',
+    'sesgo-de-escritura',
+    'serializacion-sobre-instantaneas',
+  ],
+  fuentes: [
+    '16_pap_1981_gray_transaction_concept_virtues_limitations',
+    '16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system',
+    '16_gui_2024_cmu_15445_16_concurrencycontrol',
+    '16_gui_2024_cmu_15445_18_timestampordering',
+    '16_pap_1995_berenson_bernstein_gray_critique_ansi_sql_isolation',
+    '16_pap_2012_ports_grittner_serializable_snapshot_isolation_postgresql_vldb',
+    '16_lib_2015_bailis_hellerstein_stonebraker_readings_in_database_systems_5ed',
+  ],
+  lecturas: ['16_com_2017_kleppmann_designing_data_intensive_applications'],
+  hiperaristas: ['he-concurrency-and-memory-models'],
+});
+
+const c36 = planificar({
+  id: 'registro-y-recuperacion',
+  titulo: 'Volver a un estado correcto tras una caída',
+  pregunta:
+    'Se va la luz con transacciones a medias: en el disco hay páginas con cambios que nadie confirmó y faltan cambios que sí se confirmaron. ¿Cómo sabe la base de datos, al arrancar, qué tiene que deshacer y qué tiene que rehacer, y por qué no puede perder nada de lo que dijo que estaba guardado?',
+  promesa:
+    'Sabrás explicar las políticas de robar y forzar, comparar páginas sombra, diario y registro de escritura anticipada, aplicar las tres reglas del WAL, seguir con LSN y puntos de control las tres pasadas de ARIES y reconocer todo eso en el código de Berkeley DB.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'deshacer-y-rehacer',
+      compromiso:
+        'Las dos operaciones de toda recuperación, deshacer lo que no se confirmó y rehacer lo que sí, y el protocolo DO-UNDO-REDO con el que Gray las explica en 1981 a partir de Ariadna, Teseo, Hansel y Gretel.',
+    },
+    {
+      id: 'robar-y-forzar',
+      compromiso:
+        'Las dos decisiones del buffer pool que condicionan la recuperación: si una página con cambios sin confirmar puede ir al disco y si hay que escribir todas las páginas de una transacción antes de confirmarla.',
+    },
+    {
+      id: 'sin-robar-y-forzando',
+      compromiso:
+        'Por qué no robar y forzar es la combinación más fácil de recuperar, por qué exige que todo lo que escribe una transacción quepa en memoria y qué cuesta en escrituras.',
+    },
+    {
+      id: 'paginas-sombra',
+      compromiso:
+        'Cómo funcionan las páginas sombra con una tabla maestra, una tabla sombra y el cambio atómico de la raíz al confirmar, y sus costes: copias, fragmentación, recogida de basura y un solo escritor a la vez.',
+    },
+    {
+      id: 'el-diario',
+      compromiso:
+        'El diario que copia cada página original antes de sobrescribirla y la restaura tras una caída, y en qué se diferencia de un registro de escritura anticipada.',
+    },
+    {
+      id: 'tres-reglas-del-wal',
+      compromiso:
+        'Las tres reglas del registro de escritura anticipada según Hellerstein (el registro de un cambio antes que su página, los registros en orden y el registro de confirmación antes de responder) y qué garantiza cada una.',
+    },
+    {
+      id: 'un-registro-por-dentro',
+      compromiso:
+        'Qué campos lleva un registro de cambio (transacción, objeto, valor anterior y valor posterior), los registros de inicio y de confirmación, y los campos que proponía Gray en 1981.',
+    },
+    {
+      id: 'confirmar-en-grupo',
+      compromiso:
+        'Por qué el registro suele limitar el rendimiento de toda la base de datos y cómo la confirmación en grupo junta varias escrituras del registro en una a cambio de algo de latencia.',
+    },
+    {
+      id: 'fisico-logico-fisiologico',
+      compromiso:
+        'Las tres formas de apuntar un cambio en el registro (bytes de una posición, operación de alto nivel o cambio dentro de una página identificada) y por qué casi todos los sistemas usan la tercera.',
+    },
+    {
+      id: 'numeros-de-secuencia',
+      compromiso:
+        'El número de secuencia de cada registro, el que guarda cada página con su último cambio y la comprobación que hace el buffer pool antes de escribir una página al disco.',
+    },
+    {
+      id: 'puntos-de-control',
+      compromiso:
+        'Para qué sirve un punto de control, cómo funcionan el que detiene todas las transacciones y el difuso que no las detiene, y cómo elegir cada cuánto hacerlo.',
+    },
+    {
+      id: 'aries-en-tres-pasadas',
+      compromiso:
+        'Las pasadas de análisis, rehacer y deshacer con las que ARIES recupera tras una caída, qué lee cada una del registro y en qué orden lo recorre.',
+    },
+    {
+      id: 'repetir-la-historia',
+      compromiso:
+        'Por qué ARIES rehace todos los cambios que faltan, también los de transacciones que luego va a deshacer, antes de empezar a deshacer.',
+    },
+    {
+      id: 'registros-de-compensacion',
+      compromiso:
+        'Cómo ARIES apunta también lo que deshace con registros de compensación que solo se rehacen, y por qué así la recuperación acaba aunque el sistema vuelva a caer mientras se recupera.',
+    },
+    {
+      id: 'tabla-de-paginas-sucias',
+      compromiso:
+        'La tabla de transacciones activas y la tabla de páginas sucias con el primer número de secuencia que ensució cada página, y cómo deciden desde dónde empieza la pasada de rehacer.',
+    },
+    {
+      id: 'por-que-aries-parece-dificil',
+      compromiso:
+        'Por qué ARIES es más complicado en el artículo que en los libros de texto: el camino rápido de las transacciones que confirman, los abortos parciales, los cerrojos finos y las optimizaciones que cuenta Hellerstein.',
+    },
+    {
+      id: 'recuperacion-en-berkeley-db',
+      compromiso:
+        'Cómo Berkeley DB pone un número de secuencia en cada página con un desplazamiento configurable, guarda el registro en archivos numerados, hace puntos de control difusos y reparte cada registro a su rutina de recuperación por tipo.',
+    },
+    {
+      id: 'el-registro-como-fuente',
+      compromiso:
+        'Cómo el registro de escritura anticipada sirve también para copiar los cambios a otros sistemas y por qué esa idea está detrás de la captura de cambios y de la bandeja de salida.',
+    },
+  ],
+  prerrequisitos: ['transacciones'],
+  dialogaCon: ['sistemas-de-archivos', 'arboles-lsm', 'transacciones-distribuidas', 'patrones-de-la-nube'],
+  hitos: ['ms-1981-gray-transactions-aries'],
+  laminas: ['lam-registro-y-paginas'],
+  instrumentos: ['ins-caer-y-recuperar'],
+  rayosx: ['rx-registro-del-wal'],
+  terminos: [
+    'deshacer-y-rehacer',
+    'robar-y-forzar',
+    'paginas-sombra',
+    'registro-de-escritura-anticipada',
+    'numero-de-secuencia-del-registro',
+    'confirmacion-en-grupo',
+    'punto-de-control-difuso',
+    'repetir-la-historia',
+    'registro-de-compensacion',
+  ],
+  fuentes: [
+    '16_pap_1981_gray_transaction_concept_virtues_limitations',
+    '16_pap_1992_mohan_aries_wal_transaction_recovery',
+    '16_gui_2024_cmu_15445_20_database_logging_recovery_notes',
+    '16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system',
+    '16_lib_2015_bailis_hellerstein_stonebraker_readings_in_database_systems_5ed',
+    '16_lib_2011_aosa_v1_bdb',
+  ],
+  lecturas: ['16_com_2019_petrov_database_internals'],
+  hiperaristas: ['he-distributed-systems-and-system-design'],
+});
+
+const c37 = planificar({
+  id: 'relojes-logicos',
+  titulo: 'Ordenar sucesos sin un reloj común',
+  pregunta:
+    'Dos servidores apuntan la hora de cada cambio y, al juntar sus registros, una respuesta aparece antes que la pregunta: ¿por qué no basta con mirar el reloj, y cómo se ordenan los sucesos de varias máquinas sin un reloj común?',
+  promesa:
+    'Sabrás por qué derivan y saltan los relojes físicos, poner marcas de Lamport y vectores a un diagrama de espacio-tiempo, decir qué pares de sucesos son concurrentes, tomar una instantánea consistente con el algoritmo de Chandy y Lamport y distinguir las difusiones FIFO, causal y total.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'relojes-de-cuarzo',
+      compromiso:
+        'Por qué un reloj de cuarzo se adelanta o se atrasa, cómo se mide su deriva en partes por millón y cuánto puede separarse de otro reloj en un día.',
+    },
+    {
+      id: 'segundos-intercalares',
+      compromiso:
+        'La diferencia entre UTC y TAI, por qué existen los segundos intercalares y qué puede fallar en un programa cuando un minuto tiene 61 segundos.',
+    },
+    {
+      id: 'sincronizar-con-ntp',
+      compromiso:
+        'Cómo NTP organiza sus servidores en estratos, cómo estima el desfase con el tiempo de ida y vuelta y por qué siempre queda una incertidumbre de algunos milisegundos.',
+    },
+    {
+      id: 'reloj-de-pared-y-monotono',
+      compromiso:
+        'La diferencia entre el reloj de pared, que NTP puede mover hacia atrás, y el reloj monótono, y por qué las duraciones se miden siempre con el segundo.',
+    },
+    {
+      id: 'no-hay-un-ahora-comun',
+      compromiso:
+        'Por qué en un sistema distribuido a veces no se puede decir cuál de dos sucesos ocurrió primero, como lo plantea Lamport en 1978.',
+    },
+    {
+      id: 'ocurre-antes-entre-procesos',
+      compromiso:
+        'La relación de ocurrir antes entre procesos que se envían mensajes (orden dentro de un proceso, envío antes que recepción y transitividad) y qué significa que dos sucesos sean concurrentes.',
+    },
+    {
+      id: 'relojes-de-lamport',
+      compromiso:
+        'Las dos reglas de los relojes de Lamport, incrementar entre sucesos y adelantar el reloj al recibir, y por qué garantizan la condición del reloj.',
+    },
+    {
+      id: 'orden-total-con-desempate',
+      compromiso:
+        'Cómo se completa el orden parcial a un orden total desempatando por proceso y cómo lo usa el algoritmo de exclusión mutua del mismo artículo.',
+    },
+    {
+      id: 'comportamiento-anomalo',
+      compromiso:
+        'El comportamiento anómalo que aparece cuando un suceso viaja por fuera del sistema, como una llamada de teléfono, y la condición fuerte del reloj que exige relojes físicos sincronizados.',
+    },
+    {
+      id: 'lo-que-no-dice-un-reloj-escalar',
+      compromiso:
+        'Por qué una marca de Lamport menor no implica que un suceso ocurriera antes que otro y qué información se pierde al reducir la causalidad a un número.',
+    },
+    {
+      id: 'relojes-vectoriales',
+      compromiso:
+        'El tiempo vectorial de Mattern, con un contador por proceso y vectores ordenados parcialmente que forman un retículo y reproducen la causalidad sin perder información.',
+    },
+    {
+      id: 'comparar-vectores',
+      compromiso:
+        'Cómo se comparan dos vectores (menor o igual, menor y concurrente), cómo se actualizan al enviar y recibir, y cuánto ocupan con muchos procesos.',
+    },
+    {
+      id: 'cortes-consistentes',
+      compromiso:
+        'Qué es un corte en un diagrama de espacio-tiempo, cuándo es consistente y por qué un estado global solo tiene sentido si sale de un corte consistente.',
+    },
+    {
+      id: 'instantanea-de-chandy-lamport',
+      compromiso:
+        'El algoritmo de Chandy y Lamport con canales FIFO: la regla de enviar marcadores, la regla de recibirlos y cómo se graba el estado de cada canal sin parar el sistema.',
+    },
+    {
+      id: 'propiedades-estables',
+      compromiso:
+        'Qué es una propiedad estable, como el interbloqueo o la terminación, y por qué una instantánea basta para detectarla aunque no muestre un estado que existiera de verdad.',
+    },
+    {
+      id: 'ordenes-de-difusion',
+      compromiso:
+        'Las garantías de las difusiones FIFO, causal y de orden total, con ejemplos de mensajes que cada una entrega y cada una prohíbe.',
+    },
+    {
+      id: 'algoritmos-de-difusion',
+      compromiso:
+        'Cómo se construye cada orden de difusión: números de secuencia para el FIFO, relojes vectoriales para el causal y un líder o marcas de Lamport para el total.',
+    },
+    {
+      id: 'intervalos-de-incertidumbre',
+      compromiso:
+        'Por qué TrueTime devuelve un intervalo en vez de una hora y cómo esperar a que pase la incertidumbre permite usar relojes físicos para ordenar transacciones.',
+    },
+  ],
+  prerrequisitos: ['ocurre-antes', 'llamadas-remotas'],
+  dialogaCon: ['orden-de-la-memoria', 'transacciones', 'raft', 'crdt', 'transacciones-distribuidas'],
+  laminas: ['lam-diagrama-espacio-tiempo'],
+  instrumentos: ['ins-marcadores-de-chandy-lamport', 'ins-relojes-que-derivan'],
+  terminos: [
+    'deriva-del-reloj',
+    'reloj-monotono',
+    'reloj-de-lamport',
+    'reloj-vectorial',
+    'corte-consistente',
+    'instantanea-distribuida',
+    'propiedad-estable',
+    'difusion-causal',
+    'difusion-de-orden-total',
+  ],
+  fuentes: [
+    'lamport-1978-time-clocks',
+    '16_pap_1989_mattern_virtual_time_global_states_vector_clocks',
+    '16_pap_1985_chandy_lamport_distributed_snapshots',
+    '16_lib_2021_kleppmann_distributed_systems_cambridge_notes',
+  ],
+  lecturas: ['16_com_2017_kleppmann_designing_data_intensive_applications'],
+  hiperaristas: ['he-distributed-systems-and-system-design', 'he-concurrency-and-memory-models'],
+});
+
 export const volumen7: PlanDeVolumen = {
   numero: 7,
   nombre: 'Sistemas',
@@ -3783,6 +4476,11 @@ export const volumen7: PlanDeVolumen = {
     c30,
     c31,
     c32,
+    c33,
+    c34,
+    c35,
+    c36,
+    c37,
   ],
 };
 

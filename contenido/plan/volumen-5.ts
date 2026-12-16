@@ -5,14 +5,15 @@
  * Lo que se afirma del comportamiento real se comprueba con OpenJDK 21, CPython 3.14 y rustc 1.98, y el
  * expediente de cada capítulo dice con qué experimento.
  *
- * Respecto al esqueleto (25 capítulos) hay seis capítulos nuevos, para que ninguno pase de unas 9.000
+ * Respecto al esqueleto (25 capítulos) hay seis capítulos nuevos, para que ninguno pase de unas 9000
  * palabras y para dar sitio a obras de la biblioteca que no cabían: los estilos que no dan órdenes
  * paso a paso (logica-flujos-y-actores, partido de paradigmas), la espera sin bloquear
  * (asincronia, partido de corutinas), los recolectores que mueven objetos (mover-lo-vivo, partido de
  * recolectar-basura), el modelo de nombres de Python (nombres-en-python, partido de pyobject), Send,
  * Sync y los cerrojos de Rust (hilos-en-rust, que reúne lo que estaba repartido entre rasgos-en-rust y
  * mutabilidad-interior) y la verificación formal de Rust (verificar-rust, partido de unsafe-rust). No se
- * ha quitado nada y el orden de los capítulos del esqueleto se conserva.
+ * ha quitado nada; evaluacion-perezosa pasa delante de inmutabilidad para construir la pereza antes de
+ * aplicarla a las estructuras persistentes de Okasaki.
  */
 import { planificar, type PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
 
@@ -218,7 +219,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'clausura-codigo-mas-entorno',
           compromiso:
-            'Qué es una clausura (código más las variables que usa de fuera) y por qué esas variables no pueden quedarse en la pila de la función que ya volvió.',
+            'A partir de la clausura y la variable libre ya construidas en Lisp, por qué las variables capturadas no pueden quedarse en el marco de pila de la función que ya volvió y qué exige eso en memoria.',
         },
         {
           id: 'c-sin-clausuras',
@@ -228,22 +229,22 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'lambdas-de-java',
           compromiso:
-            'Qué hace javac con una lambda (un método privado y una llamada invokedynamic), por qué solo captura variables que no cambian y cuándo crea un objeto en cada evaluación.',
+            'Qué hace javac con una lambda (un método privado y una llamada invokedynamic, presentada aquí en lo imprescindible y desarrollada en la JVM), por qué solo captura variables que no cambian y cuándo crea un objeto en cada evaluación.',
         },
         {
           id: 'celdas-de-cpython',
           compromiso:
-            'Cómo guarda CPython lo capturado en celdas (MAKE_CELL, LOAD_DEREF, COPY_FREE_VARS) y por qué dos clausuras pueden compartir la misma variable.',
+            'Cómo guarda CPython lo capturado en celdas (MAKE_CELL, LOAD_DEREF y COPY_FREE_VARS, explicadas aquí lo justo y vistas por dentro en CPython en marcha) y por qué dos clausuras pueden compartir la misma variable.',
         },
         {
           id: 'clausuras-de-rust',
           compromiso:
-            'Por qué una clausura de Rust es un tipo anónimo cuyos campos son lo capturado, cómo se elige capturar por referencia o por movimiento, y qué dicen Fn, FnMut y FnOnce.',
+            'Por qué una clausura de Rust es un tipo anónimo cuyos campos son lo capturado, cómo se elige capturar por referencia o por movimiento y qué distinguen Fn, FnMut y FnOnce (adelantados aquí y desarrollados en rasgos-en-rust).',
         },
         {
           id: 'upvalues',
           compromiso:
-            'Cómo implementa el mini-lenguaje sus clausuras con upvalues, la técnica de Lua: apuntan a la pila mientras la función vive y se copian fuera cuando vuelve.',
+            'Contraste en memoria entre los upvalues abiertos y cerrados ya construidos en la máquina virtual del mini-lenguaje y las celdas de CPython, las lambdas de Java y los tipos anónimos de Rust.',
         },
         {
           id: 'captura-tardia',
@@ -267,12 +268,22 @@ export const volumen5: PlanDeVolumen = {
         },
       ],
       prerrequisitos: ['paradigmas', 'paquetes-y-lambdas', 'ambito-y-vida'],
-      dialogaCon: ['evaluacion-perezosa', 'limites-del-recolector', 'rasgos-en-rust', 'interprete'],
+      dialogaCon: [
+        'lisp',
+        'interprete',
+        'maquina-virtual',
+        'evaluacion-perezosa',
+        'jvm',
+        'limites-del-recolector',
+        'cpython-en-marcha',
+        'propiedad-en-rust',
+        'rasgos-en-rust',
+      ],
       seccionesOrigen: [37],
       instrumentos: ['ins-captura-de-entorno'],
       laminas: ['lam-clausura-en-cinco-lenguajes'],
       rayosx: ['rx-lambda-java-invokedynamic', 'rx-clausura-python', 'rx-clausura-rust'],
-      terminos: ['funcion-de-orden-superior', 'clausura', 'variable-libre', 'currificacion'],
+      terminos: ['funcion-de-orden-superior', 'currificacion'],
       fuentes: [
         '06-2021-nystrom-crafting-interpreters-25-closures',
         '09-2013-goetz-translation-of-lambda-expressions',
@@ -280,6 +291,108 @@ export const volumen5: PlanDeVolumen = {
         '10-2026-the-rust-programming-language-print',
       ],
       hilos: ['mini-lenguaje'],
+    }),
+    planificar({
+      id: 'evaluacion-perezosa',
+      titulo: 'Calcular solo cuando hace falta',
+      pregunta:
+        'Si un argumento no se calcula hasta que alguien lo usa, ¿cuánto trabajo se ahorra, cuánta memoria se queda esperando y en qué orden ocurren entonces las lecturas y escrituras?',
+      promesa:
+        'Sabrás qué evalúa cada estrategia en una expresión concreta, encontrar fugas de espacio causadas por cálculos pendientes y usar generadores, iteradores y streams para tener pereza controlada en Python y en Java.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'estrategias-de-evaluacion',
+          compromiso:
+            'Qué evalúa la misma expresión por valor, por nombre y por necesidad, hecho a mano paso a paso.',
+        },
+        {
+          id: 'thunks',
+          compromiso:
+            'Cómo pasa el thunk del paso por nombre de ALGOL 60 (reevaluado cada vez) al thunk memoizado de la evaluación por necesidad (se calcula una vez y se sustituye por su resultado) y qué memoria retiene hasta entonces.',
+        },
+        {
+          id: 'pereza-y-modularidad',
+          compromiso:
+            'El ejemplo de Hughes: un productor de una secuencia sin fin y un consumidor que decide cuánto tomar, escritos por separado.',
+        },
+        {
+          id: 'reduccion-de-grafos',
+          compromiso:
+            'Cómo se evalúa por necesidad reescribiendo un grafo y actualizando cada nodo con su valor para no calcularlo dos veces.',
+        },
+        {
+          id: 'maquina-stg',
+          compromiso:
+            'Cómo ejecuta la máquina STG de Peyton Jones código perezoso en un procesador corriente: clausuras, actualizaciones y llamadas.',
+        },
+        {
+          id: 'fugas-de-espacio',
+          compromiso:
+            'Cómo una suma perezosa acumula millones de cálculos pendientes en memoria y cómo se arregla forzando cada paso.',
+        },
+        {
+          id: 'iteradores-como-pereza',
+          compromiso:
+            'Por qué un iterador es una secuencia perezosa en un lenguaje estricto y cuántos objetos crea al recorrerlo.',
+        },
+        {
+          id: 'generadores',
+          compromiso:
+            'Qué es un generador de Python (PEP 255): un marco que se suspende en cada yield y se reanuda en el siguiente next, visto en su bytecode (desarrollado a fondo en CPython en marcha).',
+        },
+        {
+          id: 'pereza-en-java',
+          compromiso:
+            'Cómo se comporta un pipeline de java.util.stream (desarrollado en dos-streams): no hace nada al construirse y findFirst para en cuanto encuentra un resultado, con la traza real.',
+        },
+        {
+          id: 'pereza-y-efectos',
+          compromiso:
+            'Por qué la pereza se lleva mal con leer y escribir, si no se sabe cuándo se va a ejecutar cada cosa.',
+        },
+        {
+          id: 'monadas',
+          compromiso:
+            'Qué es una mónada (unit, bind y sus tres leyes, según Wadler 1995) y qué le debe a la pereza: la salida que se muestra a medida que se calcula y el estado que viaja hacia atrás de Wadler 1992. El intérprete de Wadler se desarrolla en patrones-funcionales.',
+        },
+        {
+          id: 'aplicativos-e-iteradores',
+          compromiso:
+            'Qué es un funtor aplicativo, por qué McBride y Paterson lo presentan como más débil y más frecuente que la mónada, y cómo leen Gibbons y Oliveira el patrón iterador con él.',
+        },
+      ],
+      prerrequisitos: ['clausuras'],
+      dialogaCon: [
+        'algol-y-bloques',
+        'inmutabilidad',
+        'dos-streams',
+        'corutinas',
+        'cpython-en-marcha',
+        'patrones-funcionales',
+        'iteradores-y-rangos',
+      ],
+      hitos: ['ms-1987-peyton-jones-fp-implementation', 'ms-1992-wadler-monads-functional-patterns'],
+      hiperaristas: ['he-design-patterns-across-every-domain'],
+      instrumentos: ['ins-thunks-y-pereza'],
+      laminas: ['lam-reduccion-de-grafos'],
+      rayosx: ['rx-generador-python'],
+      terminos: ['evaluacion-estricta', 'evaluacion-perezosa', 'fuga-de-espacio', 'generador', 'monada'],
+      fuentes: [
+        '09-1989-hughes-why-functional-programming-matters',
+        '09-1987-peyton-jones-implementation-of-functional-programming-languages',
+        '09-1992-peyton-jones-spineless-tagless-g-machine',
+        '09-1992-wadler-essence-of-functional-programming',
+        '09-1995-wadler-monads-for-functional-programming',
+        '09-2001-pep-0255-simple-generators',
+      ],
+      lecturas: [
+        '09-1992-peyton-jones-lester-implementing-functional-languages-book',
+        '09-1992-peyton-jones-lester-implementing-functional-languages-tutors-gui',
+        '09-2008-mcbride-paterson-applicative-programming-with-effects',
+        '09-2009-gibbons-oliveira-essence-of-the-iterator-pattern',
+        '09-2026-cpython-generators',
+      ],
     }),
     planificar({
       id: 'inmutabilidad',
@@ -328,12 +441,12 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'pereza-y-amortizacion',
           compromiso:
-            'Por qué el análisis amortizado clásico deja de valer cuando se reutilizan versiones viejas, y cómo Okasaki lo recupera con evaluación perezosa.',
+            'Por qué el análisis amortizado clásico deja de valer cuando se reutilizan versiones viejas, y cómo Okasaki lo recupera con la evaluación perezosa.',
         },
         {
           id: 'copiar-al-escribir',
           compromiso:
-            'Cómo se comparte un dato mientras nadie lo cambia y se copia en el momento de cambiarlo, con Rc de Rust y List.copyOf de Java.',
+            'Cómo se comparte un dato mientras nadie lo cambia y se copia en el momento de cambiarlo, con List.copyOf de Java y un adelanto de Rc en Rust (desarrollado en mutabilidad-interior).',
         },
         {
           id: 'inmutables-entre-hilos',
@@ -343,11 +456,18 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'inmutabilidad-y-memoria',
           compromiso:
-            'Cuándo una versión vieja deja de estar alcanzable y quién la libera, y cuánto trabajo da al recolector una estructura que comparte mucho.',
+            'Cuándo una versión vieja deja de estar alcanzable y quién la libera, y cuánto trabajo da al recolector de basura (desarrollado en recolectar-basura) una estructura que comparte mucho.',
         },
       ],
-      prerrequisitos: ['paradigmas', 'type-id-y-const'],
-      dialogaCon: ['evaluacion-perezosa', 'cadenas-en-java', 'arboles-equilibrados', 'crdt'],
+      prerrequisitos: ['paradigmas', 'type-id-y-const', 'evaluacion-perezosa'],
+      dialogaCon: [
+        'objetos-en-java',
+        'cadenas-en-java',
+        'recolectar-basura',
+        'mutabilidad-interior',
+        'arboles-equilibrados',
+        'crdt',
+      ],
       hitos: ['ms-1996-okasaki-persistent-structures'],
       seccionesOrigen: [9],
       instrumentos: ['ins-arbol-persistente'],
@@ -361,113 +481,6 @@ export const volumen5: PlanDeVolumen = {
       lecturas: ['09-ref-2018-effective-java-3rd-edition'],
     }),
     planificar({
-      id: 'evaluacion-perezosa',
-      titulo: 'Calcular solo cuando hace falta',
-      pregunta:
-        'Si un argumento no se calcula hasta que alguien lo usa, ¿cuánto trabajo se ahorra, cuánta memoria se queda esperando y en qué orden ocurren entonces las lecturas y escrituras?',
-      promesa:
-        'Sabrás qué evalúa cada estrategia en una expresión concreta, encontrar fugas de espacio causadas por cálculos pendientes y usar generadores, iteradores y streams para tener pereza controlada en Python y en Java.',
-      bloques: ['K'],
-      temas: [
-        {
-          id: 'estrategias-de-evaluacion',
-          compromiso:
-            'Qué evalúa la misma expresión por valor, por nombre y por necesidad, hecho a mano paso a paso.',
-        },
-        {
-          id: 'thunks',
-          compromiso:
-            'Qué es un thunk (una clausura que se calcula una vez y se sustituye por su resultado) y qué memoria retiene hasta entonces.',
-        },
-        {
-          id: 'pereza-y-modularidad',
-          compromiso:
-            'El ejemplo de Hughes: un productor de una secuencia sin fin y un consumidor que decide cuánto tomar, escritos por separado.',
-        },
-        {
-          id: 'reduccion-de-grafos',
-          compromiso:
-            'Cómo se evalúa por necesidad reescribiendo un grafo y actualizando cada nodo con su valor para no calcularlo dos veces.',
-        },
-        {
-          id: 'maquina-stg',
-          compromiso:
-            'Cómo ejecuta la máquina STG de Peyton Jones código perezoso en un procesador corriente: clausuras, actualizaciones y llamadas.',
-        },
-        {
-          id: 'fugas-de-espacio',
-          compromiso:
-            'Cómo una suma perezosa acumula millones de cálculos pendientes en memoria y cómo se arregla forzando cada paso.',
-        },
-        {
-          id: 'iteradores-como-pereza',
-          compromiso:
-            'Por qué un iterador es una secuencia perezosa en un lenguaje estricto y cuántos objetos crea al recorrerlo.',
-        },
-        {
-          id: 'generadores',
-          compromiso:
-            'Qué es un generador de Python (PEP 255): un marco que se suspende en cada yield y se reanuda en el siguiente next, visto con dis.',
-        },
-        {
-          id: 'pereza-en-java',
-          compromiso:
-            'Cómo se comporta un pipeline de java.util.stream: no hace nada al construirse y findFirst para en cuanto encuentra un resultado, con la traza real.',
-        },
-        {
-          id: 'pereza-y-efectos',
-          compromiso:
-            'Por qué la pereza se lleva mal con leer y escribir, si no se sabe cuándo se va a ejecutar cada cosa.',
-        },
-        {
-          id: 'monadas',
-          compromiso:
-            'Qué es una mónada (unit, bind y sus tres leyes, según Wadler 1995) y qué le debe a la pereza: la salida que se muestra a medida que se calcula y el estado que viaja hacia atrás de Wadler 1992. El intérprete de Wadler se desarrolla en patrones-funcionales.',
-        },
-        {
-          id: 'aplicativos-e-iteradores',
-          compromiso:
-            'Qué es un funtor aplicativo, por qué McBride y Paterson lo presentan como más débil y más frecuente que la mónada, y cómo leen Gibbons y Oliveira el patrón iterador con él.',
-        },
-      ],
-      prerrequisitos: ['clausuras'],
-      dialogaCon: [
-        'dos-streams',
-        'corutinas',
-        'patrones-funcionales',
-        'iteradores-y-rangos',
-        'inmutabilidad',
-      ],
-      hitos: ['ms-1987-peyton-jones-fp-implementation', 'ms-1992-wadler-monads-functional-patterns'],
-      hiperaristas: ['he-design-patterns-across-every-domain'],
-      instrumentos: ['ins-thunks-y-pereza'],
-      laminas: ['lam-reduccion-de-grafos'],
-      rayosx: ['rx-generador-python'],
-      terminos: [
-        'evaluacion-estricta',
-        'evaluacion-perezosa',
-        'thunk',
-        'fuga-de-espacio',
-        'generador',
-        'monada',
-      ],
-      fuentes: [
-        '09-1989-hughes-why-functional-programming-matters',
-        '09-1987-peyton-jones-implementation-of-functional-programming-languages',
-        '09-1992-peyton-jones-spineless-tagless-g-machine',
-        '09-1992-wadler-essence-of-functional-programming',
-        '09-1995-wadler-monads-for-functional-programming',
-        '09-2001-pep-0255-simple-generators',
-      ],
-      lecturas: [
-        '09-1992-peyton-jones-lester-implementing-functional-languages-book',
-        '09-1992-peyton-jones-lester-implementing-functional-languages-tutors-gui',
-        '09-2008-mcbride-paterson-applicative-programming-with-effects',
-        '09-2009-gibbons-oliveira-essence-of-the-iterator-pattern',
-        '09-2026-cpython-generators',
-      ],
-    }),
-    planificar({
       id: 'corutinas',
       titulo: 'Funciones que se detienen y siguen después',
       pregunta:
@@ -479,7 +492,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'subrutina-frente-a-corutina',
           compromiso:
-            'En qué se diferencia una corutina de una función normal: a quién devuelve el control y qué sigue vivo cuando se para.',
+            'A partir de las corutinas ya vistas en C++, qué distingue en general a una corutina de una subrutina: a quién cede el control y qué estado sigue vivo cuando se detiene.',
         },
         {
           id: 'continuaciones',
@@ -519,7 +532,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'continuaciones-en-la-jvm',
           compromiso:
-            'La continuación interna de la JVM, que se para desde tres llamadas de profundidad y sobre la que están hechos los hilos virtuales, en un programa que se ejecuta.',
+            'La continuación interna de la JVM, que se para desde tres llamadas de profundidad y sirve de base para los hilos virtuales (desarrollados en asincronia), en un programa que se ejecuta.',
         },
         {
           id: 'fibras-frente-a-corutinas',
@@ -538,7 +551,7 @@ export const volumen5: PlanDeVolumen = {
       instrumentos: ['ins-corutina-con-y-sin-pila'],
       laminas: ['lam-que-guarda-cada-corutina'],
       rayosx: ['rx-continuacion-jvm'],
-      terminos: ['continuacion', 'corutina', 'corutina-con-pila', 'corutina-sin-pila'],
+      terminos: ['continuacion', 'corutina-con-pila', 'corutina-sin-pila'],
       fuentes: [
         '09-2004-moura-ierusalimschy-revisiting-coroutines-mcc15-04',
         '09-2014-wg21-n4024-kowalke-goodspeed-distinguishing-coroutines-and-fiber',
@@ -1084,7 +1097,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'trazas-de-pypy',
           compromiso:
-            'La idea de PyPy: escribir solo el intérprete y obtener el compilador trazando su bucle, con las cifras reales de su tabla de 2009.',
+            'Cómo lleva PyPy la compilación por metatrazas presentada en lenguaje-e-implementacion a bucles reales (guardas, salidas de traza y comparación con un JIT por métodos como C2), con las cifras reales de su tabla de 2009.',
         },
         {
           id: 'calentamiento',
@@ -1097,7 +1110,7 @@ export const volumen5: PlanDeVolumen = {
             'El bucle de actualización de las partículas compilado por C2, con el objeto Vec2 temporal que desaparece o no según el análisis de escape.',
         },
       ],
-      prerrequisitos: ['jvm', 'optimizacion'],
+      prerrequisitos: ['jvm', 'lenguaje-e-implementacion', 'optimizacion'],
       dialogaCon: ['cpython-en-marcha', 'clausuras', 'herencia-y-despacho', 'lo-que-hace-el-compilador'],
       hitos: ['ms-2001-hotspot-c2-server-compiler', 'ms-2009-pypy-metatracing-jit'],
       instrumentos: ['ins-escalones-de-compilacion'],
@@ -1607,7 +1620,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'finalizar-ciclos-en-python',
           compromiso:
-            'Cómo finaliza CPython objetos que forman ciclos desde PEP 442 y qué hace el recolector de ciclos con ellos.',
+            'Cómo finaliza CPython objetos que forman ciclos desde PEP 442 y qué papel tiene el recolector de ciclos (desarrollado en pyobject).',
         },
         {
           id: 'mini-recolector',
@@ -2174,7 +2187,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'phantom-data',
           compromiso:
-            'Para qué sirve PhantomData: declarar la varianza y la propiedad de un tipo que solo guarda un puntero crudo al dato (RFC 738).',
+            'Para qué sirve PhantomData: declarar la varianza y la propiedad de un tipo que solo guarda un puntero crudo al dato (presentado aquí en lo imprescindible y desarrollado en unsafe-rust, RFC 738).',
         },
         {
           id: 'represtamos',
@@ -2610,11 +2623,11 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'pinned-de-cuda',
           compromiso:
-            'El falso amigo: la memoria fijada de CUDA es memoria del sistema bloqueada en RAM para que la GPU copie sin búfer intermedio, más de dos veces más rápida según NVIDIA, y no tiene nada que ver con Pin.',
+            'El falso amigo: la memoria fijada de CUDA es memoria del sistema bloqueada en RAM para que la GPU copie sin búfer intermedio (NVIDIA publicó en 2012 más del doble de velocidad, aunque en hardware actual depende del tamaño del bloque, medido en cruzar-el-bus), y no tiene nada que ver con Pin.',
         },
       ],
       prerrequisitos: ['asincronia', 'lifetimes', 'corutinas'],
-      dialogaCon: ['corutinas-en-cpp', 'hilos-en-rust', 'unsafe-rust', 'memoria-unificada'],
+      dialogaCon: ['corutinas-en-cpp', 'hilos-en-rust', 'unsafe-rust', 'cruzar-el-bus', 'memoria-unificada'],
       hitos: ['ms-2018-rust-pin-async-vs-cuda-pinned'],
       hiperaristas: ['he-full-stack-memory-and-ownership'],
       instrumentos: ['ins-poll-y-despertar'],

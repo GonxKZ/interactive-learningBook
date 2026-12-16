@@ -1,0 +1,28 @@
+# 0005. Física de resortes propia sobre el compositor
+
+**Estado:** aceptada · **Fecha:** 2026-12-16
+
+## Contexto
+
+Toda transición debe poder interrumpirse a mitad de camino y continuar con la velocidad que llevaba. Una curva de Bézier con duración fija no puede: al interrumpirla, el elemento salta o frena en seco. Un resorte sí, porque su estado es posición **y** velocidad.
+
+Además, las animaciones no deben depender del hilo principal: si un laboratorio está calculando, un panel tiene que seguir moviéndose con suavidad.
+
+## Decisión
+
+1. **La física es dominio.** `src/domain/fisica/resorte.ts` resuelve de forma exacta la ecuación del oscilador amortiguado, `m·x″ + c·x′ + k·x = 0`, en sus tres regímenes (subamortiguado, crítico y sobreamortiguado). Dados masa, rigidez, amortiguamiento, posición y velocidad, devuelve posición y velocidad en cualquier instante. No integra paso a paso: no acumula error ni depende de los fotogramas por segundo.
+2. **El movimiento corre en el compositor.** El adaptador convierte esa solución en una función `linear()` de CSS y la entrega a la Web Animations API sobre `transform`, `opacity` o `clip-path`. Nunca se animan propiedades que obliguen a recalcular la disposición.
+3. **Interrumpir es volver a resolver.** Al cambiar de objetivo se evalúan analíticamente la posición y la velocidad actuales y se lanza un resorte nuevo desde ahí.
+4. **Los gestos entregan su velocidad** al resorte al soltar.
+5. **`prefers-reduced-motion`** sustituye los desplazamientos por un cambio inmediato o un fundido breve. La lógica no cambia: es el mismo objetivo sin trayecto.
+6. **En lienzo** (grafo, partículas) se usa la misma solución evaluada por fotograma.
+
+## Alternativas descartadas
+
+- **Motion.** Excelente biblioteca, y usa la misma idea de `linear()`. Pero el armazón de lectura no lleva React, el presupuesto inicial es de 60 KB y necesitamos la misma física en DOM y en lienzo, probada con propiedades. Nuestra versión son unos cientos de líneas.
+- **Transiciones CSS con Bézier.** Aceptables para un cambio de color; no para nada que se mueva.
+- **Integración numérica por fotograma en el DOM.** Ocupa el hilo principal justo cuando más ocupado está.
+
+## Consecuencias
+
+Mantenemos el código nosotros. A cambio tiene leyes comprobables: un resorte siempre llega a su objetivo, la energía nunca crece, interrumpir y no cambiar de objetivo no altera la trayectoria.

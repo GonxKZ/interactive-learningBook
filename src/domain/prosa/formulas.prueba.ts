@@ -5,6 +5,7 @@ import {
   anunciarElCapitulo,
   atribucionVaga,
   cubrirse,
+  excusarseEnLasFuentes,
   fraseDeAsistente,
   inflarImportancia,
   marcadorDeRelleno,
@@ -213,15 +214,9 @@ describe('frases de asistente', () => {
       ['¡Manos a la obra!', '¡Manos a la obra'],
       ['Como su nombre indica, apunta.', 'Como su nombre indica'],
       ['¿Te has preguntado alguna vez por qué?', '¿Te has preguntado'],
-      ['Según la información disponible, no.', 'Según la información disponible'],
       ['Hasta mi última actualización, no.', 'Hasta mi última actualización'],
       ['No dispongo de información sobre eso.', 'No dispongo de información'],
       ['No aparece en los resultados de búsqueda.', 'en los resultados de búsqueda'],
-      [
-        'La información disponible sobre su diseño es limitada.',
-        'La información disponible sobre su diseño es limitada',
-      ],
-      ['Sus detalles no están ampliamente documentados.', 'no están ampliamente documentados'],
       ['Veamos un ejemplo.', 'Veamos'],
     ]);
   });
@@ -233,6 +228,35 @@ describe('frases de asistente', () => {
       'Aquí tienes los dos archivos.',
       'Si tienes un puntero, tienes una dirección.',
       'El nombre indica el tipo.',
+    ]);
+  });
+});
+
+describe('excusarse en las fuentes', () => {
+  it('detecta las excusas de quien no ha buscado', () => {
+    detecta(excusarseEnLasFuentes, [
+      ['La información disponible no permite establecer la fecha.', 'La información disponible no permite'],
+      [
+        'La información disponible sobre su diseño es limitada.',
+        'La información disponible sobre su diseño es limitada',
+      ],
+      ['Sus detalles no están ampliamente documentados.', 'no están ampliamente documentados'],
+      ['Los detalles son escasos.', 'Los detalles son escasos'],
+      ['Hay pocos datos sobre su origen.', 'Hay pocos datos sobre'],
+      ['Se sabe poco sobre el primer prototipo.', 'Se sabe poco sobre'],
+      ['Según la información disponible, no.', 'Según la información disponible'],
+      ['No se ha podido determinar quién lo escribió.', 'No se ha podido determinar'],
+    ]);
+  });
+
+  it('no confunde lo que una norma no documenta ni los datos de un programa', () => {
+    calla(excusarseEnLasFuentes, [
+      'Este comportamiento no está documentado en la norma.',
+      'Los detalles están en el apéndice.',
+      'Hay pocos datos en la caché.',
+      'La memoria disponible no permite cargarlo.',
+      'El autor buscó la fecha en sus notas y no la encontró.',
+      'Si no se ha podido determinar el tipo, el compilador avisa.',
     ]);
   });
 });

@@ -168,7 +168,7 @@ export const fraseDeAsistente = reglaDeFrases(
     gravedad: 'error',
     familia: 'formulas',
     detecta:
-      'Frases de quien atiende una consulta: «¡Claro!», «aquí tienes un resumen», «espero que te sirva», «según la información disponible».',
+      'Frases de quien atiende una consulta: «¡Claro!», «aquí tienes un resumen», «espero que te sirva», «no tengo acceso a…».',
     porQue:
       'Delatan un texto pegado de una conversación con un asistente. Un libro no contesta a nadie ni avisa de lo que sabe.',
     arreglo: 'Quítala. Si hacía de transición, la frase siguiente suele bastar sola.',
@@ -185,15 +185,39 @@ export const fraseDeAsistente = reglaDeFrases(
       '¡(empecemos|comencemos|manos a la obra|vamos allá)',
       'como (bien )?(su|el) (propio )?nombre (indica|sugiere|da a entender)',
       '¿(te has|alguna vez te has|nunca te has) preguntado',
-      'según la información (disponible|de la que dispongo)',
       '(hasta|a fecha de|en) mi (última )?(actualización|fecha de corte)',
       'no (dispongo|tengo) (de )?(información|acceso|datos)',
       '(en|según) los resultados de (la )?búsqueda',
-      'la información (pública |específica |concreta )?(disponible |existente )?(sobre [^.;:]{1,50} )?es (limitada|escasa)',
-      'no (está|están) (ampliamente|bien) documentad[oa]s?',
       'veamos',
     ],
     mensaje: (cita) => `«${cita}» es una frase de asistente, no de libro.`,
+  },
+);
+
+export const excusarseEnLasFuentes = reglaDeFrases(
+  {
+    id: 'excusarse-en-las-fuentes',
+    gravedad: 'error',
+    familia: 'formulas',
+    detecta:
+      'Excusas de quien no ha buscado: «la información disponible no permite establecer», «no está ampliamente documentado», «los detalles son escasos».',
+    porQue:
+      'No dicen nada del tema, solo que el texto no sabe. El lector no puede comprobar dónde se buscó ni qué faltaba.',
+    arreglo:
+      'Busca el dato. Si de verdad no consta, di qué fuente has mirado y qué es lo que no dice, o quita la frase.',
+  },
+  {
+    enCualquierSitio: [
+      'según la información (disponible|de la que dispongo)',
+      'la información (disponible|existente) no permite',
+      'la información (pública |específica |concreta )?(disponible |existente )?(sobre [^.;:]{1,50} )?es (limitada|escasa|insuficiente)',
+      'no (está|están|ha sido|han sido) (ampliamente|bien) documentad[oa]s?',
+      '(los|sus) detalles (son|eran|siguen siendo) (escasos|pocos)',
+      'hay (muy )?(pocos|escasos) datos (sobre|acerca de)',
+      'se sabe (muy )?poco (sobre|acerca de|de)',
+    ],
+    alEmpezar: ['no se ha podido (determinar|establecer|confirmar|precisar)'],
+    mensaje: (cita) => `«${cita}» se excusa en las fuentes en vez de contar lo que se sabe.`,
   },
 );
 
@@ -263,4 +287,5 @@ export const FORMULAS: readonly Regla[] = [
   fraseDeAsistente,
   atribucionVaga,
   marcadorDeRelleno,
+  excusarseEnLasFuentes,
 ];

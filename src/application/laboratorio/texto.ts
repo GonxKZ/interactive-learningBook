@@ -101,13 +101,13 @@ function faltasDeEscritura(texto: string): string[] {
   const antes = / ([,.;:!?)»])/u.exec(texto);
   if (antes !== null) faltas.push(`tiene un espacio antes de «${antes[1] ?? ''}»`);
   const pegado = /([,;])\p{L}/u.exec(texto);
-  if (pegado !== null) faltas.push(`falta un espacio después de «${pegado[1] ?? ''}»`);
+  if (pegado !== null) faltas.push(`no deja espacio después de «${pegado[1] ?? ''}»`);
   const repetida = /(?<![\p{L}\p{N}])(\p{L}+)\s+\1(?![\p{L}\p{N}])/iu.exec(texto);
   if (repetida !== null) faltas.push(`repite «${repetida[0]}»`);
   for (const [palabra] of texto.matchAll(/\p{L}+/gu)) {
     const minuscula = palabra.toLowerCase();
     if (CON_TILDE.has(minuscula) || /..(?:c|[^s]s|x)ion$/u.test(minuscula)) {
-      faltas.push(`a «${palabra}» le falta la tilde`);
+      faltas.push(`escribe «${palabra}» sin tilde`);
     }
   }
   return faltas;
@@ -137,23 +137,28 @@ function faltasDeForma(texto: string, forma: FormaDeTexto): string[] {
       if (!/[.?!…:]/u.test(final)) faltas.push('no acaba en punto');
       break;
     case 'rotulo':
-      if (final === '.') faltas.push('un rótulo no acaba en punto');
+      if (final === '.') faltas.push('acaba en punto, y un rótulo no lo lleva');
       break;
     case 'nombre':
-      if (final === '.') faltas.push('un nombre no acaba en punto');
+      if (final === '.') faltas.push('acaba en punto, y un nombre no lo lleva');
       break;
     case 'pregunta':
-      if (!texto.startsWith('¿') || final !== '?') faltas.push('una pregunta empieza por «¿» y acaba en «?»');
+      if (!texto.startsWith('¿') || final !== '?') faltas.push('no va entre «¿» y «?»');
       break;
   }
   return faltas;
 }
 
-/** Faltas evidentes de `texto`, cada una en pocas palabras. Vacío si no tiene ninguna. */
+/**
+ * Faltas evidentes de `texto`, cada una en pocas palabras y de forma que se pueda poner detrás de lo
+ * que tiene la falta: «La narración del paso 3 no tiene texto». Vacío si no tiene ninguna.
+ */
 export function faltasDeTexto(texto: string, forma: FormaDeTexto): string[] {
-  if (texto.trim() === '') return ['está vacío'];
+  if (texto.trim() === '') return ['no tiene texto'];
   const { legible, errores } = prosa(texto);
-  const faltas: string[] = [...errores];
+  const faltas: string[] = errores.map(
+    (error) => `tiene mal el marcado: ${error.charAt(0).toLowerCase()}${error.slice(1)}`,
+  );
   if (texto !== texto.trim()) faltas.push('empieza o acaba con espacios');
   if (/\s{2}/u.test(legible)) faltas.push('tiene dos espacios seguidos');
   if (texto.includes('—')) faltas.push('usa la raya (—), que el libro no usa');

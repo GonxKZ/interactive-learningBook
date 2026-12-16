@@ -31,7 +31,7 @@ export const volumen5: PlanDeVolumen = {
       pregunta:
         'Si un bucle en C, un método en Java y un map en Python acaban en instrucciones parecidas, ¿qué cambia de verdad al escribir el mismo cálculo de una forma o de otra?',
       promesa:
-        'Sabrás clasificar un fragmento de código por seis preguntas (qué problema resuelve, qué se compone, dónde está el estado, quién decide el orden, qué comprueban los tipos y cómo se ejecuta) y predecir dónde aparecen asignaciones y memoria temporal en cada estilo.',
+        'Sabrás clasificar un fragmento de código por seis preguntas (qué problema resuelve, qué se compone, dónde está el estado, quién decide el orden, qué comprueban los tipos y cómo se ejecuta) y predecir dónde aparecen asignaciones de memoria y memoria temporal en cada estilo.',
       bloques: ['K'],
       temas: [
         {
@@ -42,7 +42,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'seis-preguntas',
           compromiso:
-            'Las seis preguntas con las que este volumen compara estilos y lenguajes: problema que resolvía, unidad que se compone, estado, control, tipos y ejecución.',
+            'Las seis preguntas con las que se comparan estilos y lenguajes: problema que resolvía, unidad que se compone, estado, control, tipos y ejecución.',
         },
         {
           id: 'procedural',
@@ -72,7 +72,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'cuello-de-botella-de-backus',
           compromiso:
-            'El argumento de Backus en su conferencia del premio Turing de 1977: la asignación obliga a pensar palabra a palabra, con su producto escalar como ejemplo.',
+            'El argumento de Backus en su conferencia del premio Turing de 1977: asignar valores con una sentencia obliga a pensar palabra a palabra, con su producto escalar como ejemplo.',
         },
         {
           id: 'pegamento-de-hughes',
@@ -92,12 +92,12 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'un-calculo-cinco-estilos',
           compromiso:
-            'El mismo cálculo sobre las partículas escrito en cinco estilos, ejecutado, con la memoria temporal y las asignaciones que hace cada versión.',
+            'El mismo cálculo sobre las partículas escrito en cinco estilos, ejecutado, con la memoria temporal y las asignaciones de memoria que hace cada versión.',
         },
         {
           id: 'mapa-del-volumen',
           compromiso:
-            'Qué conceptos de estos estilos aparecen en Java, en CPython y en Rust, y qué cuesta cada uno al ejecutarse, como mapa del resto del volumen.',
+            'Qué conceptos de estos estilos aparecen en Java, en CPython y en Rust, y qué cuesta cada uno al ejecutarse.',
         },
       ],
       prerrequisitos: ['mapa-de-lenguajes'],
@@ -201,7 +201,7 @@ export const volumen5: PlanDeVolumen = {
       id: 'clausuras',
       titulo: 'Funciones que recuerdan',
       pregunta:
-        'Una función crea otra que usa una de sus variables y luego vuelve. Su marco de pila ya no existe. ¿Dónde está ahora esa variable?',
+        'Una función crea otra que usa una de sus variables y luego vuelve. Su marco de llamada ya no existe. ¿Dónde está ahora esa variable?',
       promesa:
         'Sabrás dónde guardan C, C++, Java, CPython y Rust lo que captura una función, cuándo eso cuesta una asignación de memoria y cómo evitar el error de capturar la variable de un bucle.',
       bloques: ['K'],
@@ -666,7 +666,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'archivo-class',
           compromiso:
-            'Cómo está hecho un archivo class (reserva de constantes, campos, métodos y atributos), leído con javap -v sobre un ejemplo real.',
+            'Cómo está hecho un archivo class (tabla de constantes, campos, métodos y atributos), leído con javap -v sobre un ejemplo real.',
         },
         {
           id: 'bytecode-de-pila',
@@ -676,7 +676,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'marcos-de-la-jvm',
           compromiso:
-            'Qué guarda cada marco de la JVM (variables locales, pila de operandos, enlace a la reserva de constantes) y qué pasa al volver de forma normal o con una excepción.',
+            'Qué guarda cada marco de la JVM (variables locales, pila de operandos, referencia a la tabla de constantes) y qué pasa al volver de forma normal o con una excepción.',
         },
         {
           id: 'cargadores-de-clases',
@@ -816,7 +816,7 @@ export const volumen5: PlanDeVolumen = {
       id: 'cadenas-en-java',
       titulo: 'Las cadenas de Java',
       pregunta:
-        '¿Por qué "😀".length() devuelve 2 en Java, cuántos bytes ocupa de verdad una String y por qué a veces dos cadenas iguales no son ==?',
+        '¿Por qué una cadena de Java con la clave de sol (U+1D11E) devuelve 2 en length(), cuántos bytes ocupa de verdad una String y por qué a veces dos cadenas iguales no son ==?',
       promesa:
         'Sabrás predecir cuántos bytes ocupa una cadena en Java, en CPython y en Rust, cuándo dos cadenas iguales son el mismo objeto y qué genera javac al concatenar.',
       bloques: ['K'],
@@ -1261,7 +1261,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'reserva-por-incremento',
           compromiso:
-            'Por qué reservar en un bloque libre contiguo es sumar a un puntero, casi como en la pila, y cómo lo reparten los TLAB de HotSpot entre hilos.',
+            'Por qué pedir memoria en un trozo libre contiguo es sumar a un puntero, casi como en la pila, y cómo lo reparten los TLAB de HotSpot entre hilos.',
         },
         {
           id: 'compactacion',
@@ -1630,7 +1630,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'probar-un-recolector',
           compromiso:
-            'Cómo se buscan los errores de un recolector: recolectar en cada reserva para que un puntero olvidado falle enseguida, como en el modo de estrés de Nystrom.',
+            'Cómo se buscan los errores de un recolector: recolectar en cada asignación de memoria para que un puntero olvidado falle enseguida, como en el modo de estrés de Nystrom.',
         },
       ],
       prerrequisitos: ['recolectar-basura', 'raii'],
@@ -1670,7 +1670,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'nombres-que-se-ligan',
           compromiso:
-            'Qué hace una asignación en Python (ligar un nombre a un objeto) y qué otras construcciones ligan nombres: parámetros, def, class, for, import, with.',
+            'Qué hace asignar un valor en Python (ligar un nombre a un objeto) y qué otras construcciones ligan nombres: parámetros, def, class, for, import, with.',
         },
         {
           id: 'identidad-tipo-valor',
@@ -1725,7 +1725,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'variables-en-c-java-y-python',
           compromiso:
-            'La misma asignación en C (copiar bytes), en Java (copiar un valor o una referencia) y en Python (ligar un nombre), con un dibujo de cada una.',
+            'El mismo operador = en C (copiar bytes), en Java (copiar un valor o una referencia) y en Python (ligar un nombre), con un dibujo de cada uno.',
         },
       ],
       prerrequisitos: ['objetos-y-valores', 'objetos-en-java'],
@@ -1811,7 +1811,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'pymalloc',
           compromiso:
-            'Cómo reserva CPython los objetos de hasta 512 bytes con pymalloc, en arenas de 1 MiB, y por qué la memoria no siempre vuelve al sistema al liberar.',
+            'Cómo asigna memoria CPython para los objetos de hasta 512 bytes con pymalloc, en arenas de 1 MiB, y por qué la memoria no siempre vuelve al sistema al liberar.',
         },
         {
           id: 'cabecera-sin-gil',
@@ -1898,7 +1898,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'referencias-etiquetadas',
           compromiso:
-            'Qué es un _PyStackRef: un valor etiquetado de la pila de evaluación que puede ser prestado o un entero pequeño sin reserva, y qué hace LOAD_FAST_BORROW.',
+            'Qué es un _PyStackRef: un valor etiquetado de la pila de evaluación que puede ser prestado o un entero pequeño sin asignación de memoria en el montón, y qué hace LOAD_FAST_BORROW.',
         },
         {
           id: 'el-gil',
@@ -2313,7 +2313,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'edicion-2024',
           compromiso:
-            'Qué es una edición de Rust, cómo se elige en Cargo.toml y qué cambios de la edición 2024 afectan a los capítulos de este volumen.',
+            'Qué es una edición de Rust, cómo se elige en Cargo.toml y qué cambios trae la edición 2024 en tiempos de vida, genéricos y atributos inseguros.',
         },
       ],
       prerrequisitos: ['propiedad-en-rust', 'genericos-comparados', 'genericos-en-java'],
@@ -2397,12 +2397,12 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'ciclos-de-rc',
           compromiso:
-            'Por qué un ciclo de Rc no se libera nunca, con la fuga que mide valgrind, y por qué el libro dice que evitar fugas no es una garantía de Rust.',
+            'Por qué un ciclo de Rc no se libera nunca, con la fuga que mide valgrind, y por qué el libro oficial de Rust dice que evitar fugas no es una garantía del lenguaje.',
         },
         {
           id: 'weak',
           compromiso:
-            'Cómo rompe Weak un ciclo: no mantiene vivo el valor, upgrade devuelve None cuando ya se destruyó y la reserva vive mientras quede algún Weak.',
+            'Cómo rompe Weak un ciclo: no mantiene vivo el valor, upgrade devuelve None cuando ya se destruyó y el bloque de memoria vive mientras quede algún Weak.',
         },
         {
           id: 'listas-enlazadas',
@@ -2588,7 +2588,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'futuros-sin-reserva',
           compromiso:
-            'Por qué un futuro de Rust puede vivir en la pila sin reservar memoria, al contrario que una corutina de C++20 o de Python, y cuándo hace falta Box::pin.',
+            'Por qué un futuro de Rust puede vivir en la pila sin pedir memoria en el montón, al contrario que una corutina de C++20 o de Python, y cuándo hace falta Box::pin.',
         },
         {
           id: 'valores-que-se-apuntan',
@@ -2874,12 +2874,12 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'liberar-a-mano',
           compromiso:
-            'Lo que cuesta malloc y free en este programa, incluidas las 10.787 llamadas a brk de glibc al devolver memoria y el cambio con un umbral de recorte alto.',
+            'Lo que cuesta malloc y free en este programa, incluidas las 10 787 llamadas a brk de glibc al liberar memoria y el cambio con un umbral de recorte alto.',
         },
         {
           id: 'arenas-y-regiones',
           compromiso:
-            'Por qué la arena en C es la más rápida de todas las variantes: reservar avanzando un puntero y liberar el árbol entero de una vez, y por qué Berger concluyó que solo las regiones ganan a un buen asignador general.',
+            'Por qué la arena en C es la más rápida de todas las variantes: pedir memoria avanzando un puntero y liberar el árbol entero de una vez, y por qué Berger concluyó que solo las regiones ganan a un buen asignador general.',
         },
         {
           id: 'duenos-que-liberan',
@@ -2909,7 +2909,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'asignar-y-recuperar-por-separado',
           compromiso:
-            'La idea que une a Wilson y Berger: cómo se reserva y cómo se recupera son decisiones separables, con ejemplos medidos (arena, generación joven, mimalloc en CPython).',
+            'La idea que une a Wilson y Berger: cómo se asigna memoria y cómo se recupera son decisiones separables, con ejemplos medidos (arena, generación joven, mimalloc en CPython).',
         },
         {
           id: 'lo-que-no-resuelve-ninguno',

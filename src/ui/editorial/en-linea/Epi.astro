@@ -1,7 +1,32 @@
 ---
+/**
+ * Dice de qué clase es una afirmación: lo exige una norma, lo hace una implementación, lo acuerda una ABI,
+ * se midió o es un modelo simplificado. Subraya la frase con el trazo de su clase y le pone una etiqueta
+ * que explica qué se puede concluir de ella y qué no.
+ */
+import { esCategoriaEpistemica } from '#dominio/epistemologia/categoria.ts';
+import type { CategoriaEpistemica } from '#dominio/epistemologia/categoria.ts';
+import { alcanceDe } from '../alcance.ts';
+import { clasificar } from '../comprobaciones.ts';
+import { partirFinal } from '../rematar.ts';
+
 interface Props {
+  /** norma, implementacion, abi, observacion o ilustracion. */
   c: string;
 }
 const { c } = Astro.props;
+const alcance = alcanceDe(Astro.locals);
+const categoria = alcance === null ? (esCategoriaEpistemica(c) ? c : null) : clasificar(alcance, c);
+const ETIQUETAS: Readonly<Record<CategoriaEpistemica, string>> = {
+  norma: 'norma',
+  implementacion: 'implementación',
+  abi: 'ABI',
+  observacion: 'observación',
+  ilustracion: 'ilustración',
+};
+const texto = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
+// La etiqueta va pegada a la última palabra, para que no empiece ella sola una línea.
+const partes = partirFinal(texto) ?? { cuerpo: texto, final: '' };
+const trazo = `ed-epi-texto ed-epi-${c}`;
 ---
-<span data-epi={c}><slot /></span>
+<span class="ed-epi" data-epi={c}>{partes.cuerpo !== '' && <span class={trazo} set:html={partes.cuerpo} />}<span class="ed-junto">{partes.final !== '' && <span class={trazo} set:html={partes.final} />}<button type="button" class="ed-epi-marca" data-abre={`categoria:${c}`} disabled><span class="ed-oculto">Clase de afirmación: </span>{categoria === null ? c : ETIQUETAS[categoria]}</button></span></span>

@@ -1,7 +1,19 @@
 ---
+/**
+ * Construye un término: el punto exacto en el que se entiende por primera vez. Una sola vez por término y
+ * en el capítulo que el plan hace responsable de él.
+ */
+import type { Elemento } from '#dominio/conexiones/conexiones.ts';
+import { alcanceDe } from '../alcance.ts';
+import { construirTermino } from '../comprobaciones.ts';
+
 interface Props {
   id: string;
 }
 const { id } = Astro.props;
+const alcance = alcanceDe(Astro.locals);
+if (alcance !== null) construirTermino(alcance, id);
+const elemento: Elemento = `termino:${id}`;
+const nombre = alcance?.libro.contenido.terminos.get(id)?.nombre ?? id;
 ---
-<dfn id={`def-${id}`}><slot>{id}</slot></dfn>
+<dfn class="ed-define" id={`def-${id}`} data-elemento={elemento} data-senalable><slot>{nombre}</slot></dfn>

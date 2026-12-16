@@ -32,7 +32,7 @@
     "pruebas": "vitest run",
     "pruebas:vigilar": "vitest",
     "pruebas:cobertura": "vitest run --coverage",
-    "mutacion": "stryker run",
+    "mutacion": "node herramientas/calidad/mutacion.ts",
     "navegador": "playwright test",
     "visual": "node herramientas/auditoria/visual.ts",
     "rendimiento": "node herramientas/auditoria/rendimiento.ts",

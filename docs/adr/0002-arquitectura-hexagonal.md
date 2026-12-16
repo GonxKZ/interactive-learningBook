@@ -20,14 +20,26 @@ src/
   pages/           rutas; solo componen                          → todo
 ```
 
-La regla no es una convención, la comprueban dos herramientas independientes:
+Dos herramientas independientes comprueban la regla:
 
-- **El compilador.** `tsconfig.dominio.json` compila `src/domain` sin biblioteca DOM ni tipos de Node. `window` o `process` en el dominio son un error de tipos.
+- **El compilador.** `tsconfig.dominio.json` compila `src/domain` y `src/application` sin biblioteca DOM ni tipos de Node. Escribir `window` o `process` en esas capas es un error de tipos.
 - **El linter.** `eslint-plugin-boundaries` rechaza cualquier importación que apunte hacia fuera, y cualquier paquete de npm desde el dominio o la aplicación.
 
 El dominio tampoco lee el reloj ni genera azar: los recibe. Por eso una simulación puede retroceder, repetirse y compararse.
 
 Los nombres de las capas van en inglés, que es como se conocen; el vocabulario del problema va en español (`Hito`, `Laboratorio`, `Capitulo`), porque es el que usan el libro y quien lo lee.
+
+### Tres almacenes
+
+Las páginas se construyen con tres puertos, definidos en `src/application/libro/libro.ts`. La **biblioteca** da las obras y la historia. El **contenido** da lo que hemos escrito: plan, términos, mitos, láminas, fórmulas y el índice de conexiones. La **evidencia** da los resultados guardados de cada programa. Cada uno lo implementa un adaptador en `src/infrastructure/`, se abre una vez por construcción y se comprueba al abrirlo, así que una página nunca recibe una referencia rota.
+
+| Puerto | Adaptador | Se abre con |
+|---|---|---|
+| `Biblioteca` | `src/infrastructure/biblioteca/biblioteca.ts` | `abrirBiblioteca()` |
+| `Contenido` | `src/infrastructure/contenido/contenido.ts` | `abrirContenido()` |
+| `Evidencia` | `src/infrastructure/evidencia/evidencia.ts` | `abrirEvidencia()` |
+
+Para nombrar y enlazar un elemento cualquiera hay dos funciones: `crearRotulador`, que da su título y dónde está, y `direccionDe`, que da su dirección.
 
 ### Estados en reductores tipados, sin XState
 

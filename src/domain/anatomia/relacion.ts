@@ -5,7 +5,7 @@
  * significa «necesita a» en un procesador lo entiende igual en un consenso distribuido. Cada una se
  * lee desde los dos extremos.
  */
-import type { Cita } from '../compartido/identificadores.ts';
+import type { Cita, IdLamina, IdPieza } from '../compartido/identificadores.ts';
 import type { CategoriaEpistemica } from '../epistemologia/categoria.ts';
 
 export const TIPOS_DE_RELACION = [
@@ -56,15 +56,39 @@ export const LECTURAS: Readonly<Record<TipoDeRelacion, LecturaDeRelacion>> = {
   equivale: { directa: 'equivale a', inversa: 'equivale a', simetrica: true },
 };
 
-/** Camino desde la raíz del dibujo: «nucleo/l1d/conjunto-3/via-1». La jerarquía está en el nombre. */
-export type IdPieza = string;
+/**
+ * Nombre propio de un vínculo en su disciplina. En un modelo de memoria no basta «ocurre antes que»:
+ * hay que distinguir «está antes en el programa», «lee de» y «se sincroniza con». Cada matiz es un caso
+ * particular de un verbo común, así que quien no lo conozca entiende lo esencial.
+ */
+export interface Matiz {
+  readonly id: string;
+  readonly verbo: TipoDeRelacion;
+  readonly directa: string;
+  readonly inversa: string;
+  /** «synchronizes-with». */
+  readonly ingles?: string;
+  readonly queSignifica: string;
+}
+
+/** De las piezas de un grupo, cuántas tienen que seguir en pie: tres de cinco réplicas, uno de dos caminos. */
+export interface Quorum {
+  readonly grupo: string;
+  readonly minimo: number;
+}
 
 export interface Relacion {
   readonly tipo: TipoDeRelacion;
   readonly desde: IdPieza;
   readonly hacia: IdPieza;
+  /** Lámina en la que está la pieza de destino, si no es esta. */
+  readonly enLamina?: IdLamina;
   /** Qué viaja por este vínculo o por qué existe. Nunca una repetición del verbo. */
   readonly explicacion: string;
+  /** Identificador de uno de los matices que declara la lámina o el laboratorio. */
+  readonly matiz?: string;
+  /** Solo con `necesita`. Sin él, la pieza de destino es imprescindible. */
+  readonly quorum?: Quorum;
   readonly categoria?: CategoriaEpistemica;
   readonly cita?: Cita;
 }

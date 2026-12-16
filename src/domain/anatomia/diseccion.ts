@@ -5,10 +5,9 @@
  * Cada pieza ocupa uno o varios tramos del texto y se relaciona con las demás igual que en una lámina:
  * «este `*` necesita estos paréntesis», «esta `T` se deduce de aquel argumento».
  */
-import type { Cita, IdDiseccion } from '../compartido/identificadores.ts';
+import type { Cita, IdDiseccion, IdPieza } from '../compartido/identificadores.ts';
 import type { Tramo } from '../evidencia/evidencia.ts';
 import type { Anatomia } from './anatomia.ts';
-import type { IdPieza } from './relacion.ts';
 
 export interface Diseccion extends Anatomia {
   readonly id: IdDiseccion;

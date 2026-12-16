@@ -6,7 +6,7 @@ import { componentes } from '#ui/composicion/componentes.ts';
 export async function getStaticPaths() {
   const capitulos = await getCollection('capitulos');
   return capitulos.map((entrada) => ({
-    params: { volumen: entrada.id.slice(0, 2), capitulo: entrada.id.slice(3) },
+    params: { capitulo: entrada.id },
     props: { entrada },
   }));
 }

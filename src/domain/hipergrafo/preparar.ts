@@ -1,0 +1,67 @@
+/**
+ * De los datos originales a la biblioteca que leen las páginas: se comprueban, se corrigen sus textos
+ * y se traducen al dominio. Es lo mismo con la biblioteca delante que solo con la instantánea, porque la
+ * instantánea es una proyección fiel de los maestros.
+ *
+ * No se detiene en el primer problema: los reúne todos, en el orden en que aparecen, para que quien
+ * construye el libro los arregle de una vez.
+ */
+import type { DecisionDeAcceso } from '../catalogo/acceso.ts';
+import { defectosDeLasObras } from '../catalogo/coherencia.ts';
+import type { Prerrequisito, Recurso } from '../catalogo/recurso.ts';
+import { traducirCatalogo } from '../catalogo/traducir.ts';
+import type { FichaEscrita } from '../catalogo/traducir.ts';
+import type { IdRecurso } from '../compartido/identificadores.ts';
+import type { Hipergrafo } from './hipergrafo.ts';
+import { defectosDeIntegridad } from './integridad.ts';
+import type { DatosOriginales } from './original.ts';
+import { corregirTextos } from './textos.ts';
+import type { CorreccionAplicada, CorreccionDeContenido, TextosDelGrafo } from './textos.ts';
+import { traducirGrafo } from './traducir.ts';
+import { identificadoresALaVista } from './visibles.ts';
+
+/** Lo que se escribe a mano en `datos/`: tablas de decisiones, correcciones y fichas. */
+export interface Correcciones {
+  readonly accesos: ReadonlyMap<IdRecurso, DecisionDeAcceso>;
+  readonly prerrequisitos: ReadonlyMap<string, Prerrequisito>;
+  readonly grafo: readonly CorreccionDeContenido[];
+  readonly ortografia: TextosDelGrafo;
+  readonly fichas: readonly FichaEscrita[];
+}
+
+export interface BibliotecaPreparada {
+  readonly recursos: ReadonlyMap<IdRecurso, Recurso>;
+  readonly hipergrafo: Hipergrafo;
+  /** Lo que se ha corregido en cada elemento del grafo, para que su página pueda decirlo. */
+  readonly correcciones: ReadonlyMap<string, readonly CorreccionAplicada[]>;
+  /** Obras que todavía usan el texto del catálogo porque nadie ha escrito su ficha. */
+  readonly sinFicha: readonly IdRecurso[];
+}
+
+export type Preparacion =
+  | { readonly ok: true; readonly valor: BibliotecaPreparada }
+  | { readonly ok: false; readonly problemas: readonly string[] };
+
+export function prepararBiblioteca(datos: DatosOriginales, correcciones: Correcciones): Preparacion {
+  const textos = corregirTextos(datos, correcciones.ortografia, correcciones.grafo);
+  const grafo = traducirGrafo(textos.datos);
+  const catalogo = traducirCatalogo(datos.obras, correcciones);
+  const problemas = [
+    ...defectosDeLasObras(datos.obras),
+    ...defectosDeIntegridad(datos),
+    ...textos.problemas,
+    ...grafo.problemas,
+    ...catalogo.problemas,
+    ...identificadoresALaVista(catalogo.recursos, grafo.hipergrafo),
+  ];
+  if (problemas.length > 0) return { ok: false, problemas };
+  return {
+    ok: true,
+    valor: {
+      recursos: catalogo.recursos,
+      hipergrafo: grafo.hipergrafo,
+      correcciones: textos.correcciones,
+      sinFicha: catalogo.sinFicha,
+    },
+  };
+}

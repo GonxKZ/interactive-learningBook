@@ -453,10 +453,6 @@
     margin-block-start: var(--e1);
   }
 
-  .paso-titulo::after {
-    content: ':';
-  }
-
   /* Una orden se parte entre argumentos, nunca dentro de uno, salvo que no quepa entero. */
   .argumento {
     display: inline-block;

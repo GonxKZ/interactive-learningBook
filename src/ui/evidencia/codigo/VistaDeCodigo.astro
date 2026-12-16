@@ -79,7 +79,7 @@ const datosDe = ({ herramientas, espera }: (typeof codigo.pasos)[number]): strin
       {codigo.pasos.map((paso) => (
         <li>
           <span class="paso-titulo">
-            <Marcado texto={paso.titulo} />
+            <Marcado texto={`${paso.titulo}:`} />
           </span>
           <code set:html={ordenHtml(paso.orden)} />
           {datosDe(paso) !== null && <span class="paso-datos" set:html={datosDe(paso)} />}

@@ -28,7 +28,7 @@
     "pruebas": "vitest run",
     "pruebas:vigilar": "vitest",
     "pruebas:cobertura": "vitest run --coverage",
-    "mutacion": "stryker run",
+    "mutacion": "node herramientas/calidad/mutacion.ts",
     "guardia": "node herramientas/repo/guardia-publicacion.ts",
     "mensajes": "node herramientas/repo/verificar-mensajes.ts",
     "verificar": "pnpm guardia && pnpm formato:comprobar && pnpm tipos && pnpm lint && pnpm pruebas:cobertura",

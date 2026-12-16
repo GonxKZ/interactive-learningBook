@@ -1,0 +1,266 @@
+/**
+ * Lee un capítulo MDX sin ejecutarlo: sus titulares, sus apartados y los componentes que usa.
+ *
+ * Los identificadores de los apartados son los mismos que Astro pone en el HTML (ver `titulares.ts`).
+ * Los atributos se leen tal como están escritos; una expresión que solo se sabría ejecutando el capítulo
+ * se entrega como `null` para que quien compruebe pueda decirlo.
+ */
+import type { IdCapitulo, IdSeccion } from '#dominio/compartido/identificadores.ts';
+import type { Aparicion, DefectoDeTexto, ValorDeAtributo } from '#dominio/conexiones/capitulo.ts';
+import type { Seccion } from '#dominio/conexiones/sentidos.ts';
+import { analizador } from './mdast.ts';
+import type { AtributoJsx, Frase, Nodo, Raiz, Titular as TitularMd } from './mdast.ts';
+import {
+  esNotaAlPie,
+  identificadores,
+  marcarLlamadasANotas,
+  NotasAlPie,
+  prepararTitular,
+} from './titulares.ts';
+import type { ElementoHtml } from './titulares.ts';
+
+export interface Titular {
+  readonly nivel: number;
+  /** Texto visible, sin expresiones ni llamadas a notas. */
+  readonly texto: string;
+  /** El que Astro pone en el HTML. Vacío si no tiene ni letras ni cifras. */
+  readonly id: string;
+  readonly linea: number;
+}
+
+export interface CapituloLeido {
+  readonly titulares: readonly Titular[];
+  /** Los `##` y `###` que no están dentro de nada, en orden de lectura. */
+  readonly secciones: readonly Seccion[];
+  readonly apariciones: readonly Aparicion[];
+  readonly defectos: readonly DefectoDeTexto[];
+}
+
+type Programa = NonNullable<
+  NonNullable<Extract<AtributoJsx, { type: 'mdxJsxExpressionAttribute' }>['data']>['estree']
+>;
+type Expresion = Extract<Programa['body'][number], { type: 'ExpressionStatement' }>['expression'];
+
+/** Valor de una expresión que no necesita ejecutar nada: un literal, una lista de textos, un negativo. */
+function literal(expresion: Expresion): ValorDeAtributo {
+  if (expresion.type === 'Literal') {
+    const { value } = expresion;
+    return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
+      ? value
+      : null;
+  }
+  if (expresion.type === 'TemplateLiteral') {
+    return expresion.expressions.length === 0 ? (expresion.quasis[0]?.value.cooked ?? null) : null;
+  }
+  if (expresion.type === 'UnaryExpression' && expresion.operator === '-') {
+    const valor = literal(expresion.argument);
+    return typeof valor === 'number' ? -valor : null;
+  }
+  if (expresion.type === 'ArrayExpression') {
+    const textos = expresion.elements.map((elemento) =>
+      elemento !== null && elemento.type !== 'SpreadElement' ? literal(elemento) : null,
+    );
+    return textos.every((texto) => typeof texto === 'string') ? textos : null;
+  }
+  return null;
+}
+
+function valorDe(atributo: Extract<AtributoJsx, { type: 'mdxJsxAttribute' }>): ValorDeAtributo {
+  const { value } = atributo;
+  if (value === null || value === undefined) return true;
+  if (typeof value === 'string') return value;
+  const [sentencia] = value.data?.estree?.body ?? [];
+  return sentencia?.type === 'ExpressionStatement' ? literal(sentencia.expression) : null;
+}
+
+function atributosDe(atributos: readonly AtributoJsx[]): Readonly<Record<string, ValorDeAtributo>> {
+  return Object.fromEntries(
+    atributos.map((atributo) =>
+      atributo.type === 'mdxJsxAttribute' ? [atributo.name, valorDe(atributo)] : ['{…}', null],
+    ),
+  );
+}
+
+/** Lo que ve el lector en un titular: sin expresiones, sin llamadas a notas, con los espacios juntos. */
+function textoVisible(frases: readonly Frase[]): string {
+  const partes = (nodos: readonly Frase[]): string =>
+    nodos
+      .map((nodo) => {
+        switch (nodo.type) {
+          case 'text':
+            return nodo.value.replace(/(?<!-)--(?!-)/gu, '—');
+          case 'inlineCode':
+          case 'inlineMath':
+            return nodo.value;
+          case 'break':
+            return ' ';
+          case 'linkReference':
+            return esNotaAlPie(nodo) ? '' : partes(nodo.children);
+          case 'emphasis':
+          case 'strong':
+          case 'delete':
+          case 'link':
+          case 'mdxJsxTextElement':
+            return partes(nodo.children);
+          case 'footnoteReference':
+          case 'html':
+          case 'image':
+          case 'imageReference':
+          case 'mdxTextExpression':
+            return '';
+        }
+      })
+      .join('');
+  return partes(frases).replace(/\s+/gu, ' ').trim();
+}
+
+function contiene(frases: readonly Frase[], cumple: (nodo: Frase) => boolean): boolean {
+  return frases.some((nodo) => cumple(nodo) || ('children' in nodo && contiene(nodo.children, cumple)));
+}
+
+const lineaDe = (nodo: Nodo): number => nodo.position?.start.line ?? 0;
+
+/** Dónde está algo: en la raíz del capítulo, dentro de un componente, de una cita o de una lista. */
+type Lugar =
+  | { readonly en: 'raiz' }
+  | { readonly en: 'componente'; readonly nombre: string }
+  | { readonly en: 'cita' | 'lista' };
+
+const DESCRIPCION_DEL_LUGAR = {
+  cita: 'una cita',
+  lista: 'una lista',
+} as const;
+
+interface Pendiente {
+  readonly titular: TitularMd;
+  readonly preparado: ElementoHtml;
+  readonly texto: string;
+  readonly linea: number;
+  readonly abreApartado: boolean;
+}
+
+interface AparicionPendiente extends Omit<Aparicion, 'seccion'> {
+  /** Orden del apartado en el que está, entre los titulares del capítulo; `null` antes del primero. */
+  readonly titular: number | null;
+}
+
+export function leerCapitulo(id: IdCapitulo, fuente: string): CapituloLeido {
+  let arbol: Raiz;
+  try {
+    arbol = analizador.parse(fuente);
+  } catch (error) {
+    const linea =
+      typeof error === 'object' && error !== null && 'line' in error && typeof error.line === 'number'
+        ? error.line
+        : 0;
+    const motivo = error instanceof Error ? error.message : String(error);
+    return {
+      titulares: [],
+      secciones: [],
+      apariciones: [],
+      defectos: [
+        { linea, que: `El MDX no se puede leer: ${motivo}`, arreglo: 'Corrige la sintaxis en esa línea' },
+      ],
+    };
+  }
+  marcarLlamadasANotas(arbol);
+
+  const notas = new NotasAlPie();
+  const pendientes: Pendiente[] = [];
+  const apariciones: AparicionPendiente[] = [];
+  const defectos: DefectoDeTexto[] = [];
+  let apartado: number | null = null;
+
+  const visitarTitular = (nodo: TitularMd, lugar: Lugar): void => {
+    const texto = textoVisible(nodo.children);
+    const linea = lineaDe(nodo);
+    const abreApartado = lugar.en === 'raiz' && (nodo.depth === 2 || nodo.depth === 3);
+    pendientes.push({ titular: nodo, preparado: prepararTitular(nodo, notas), texto, linea, abreApartado });
+    if (abreApartado) apartado = pendientes.length - 1;
+    if (nodo.depth === 1) {
+      defectos.push({
+        linea,
+        que: 'El capítulo tiene un titular de nivel 1',
+        arreglo: 'El título lo pone la página: empieza los apartados con ##',
+      });
+    } else if (lugar.en !== 'raiz') {
+      const donde = lugar.en === 'componente' ? `<${lugar.nombre}>` : DESCRIPCION_DEL_LUGAR[lugar.en];
+      defectos.push({
+        linea,
+        que: `El titular «${texto}» está dentro de ${donde} y no abre apartado`,
+        arreglo: 'Sácalo fuera o escríbelo en negrita',
+      });
+    }
+    if (contiene(nodo.children, (frase) => frase.type === 'inlineMath')) {
+      defectos.push({
+        linea,
+        que: `El titular «${texto}» lleva una fórmula, y su dirección saldría ilegible`,
+        arreglo: 'Saca la fórmula al texto del apartado',
+      });
+    }
+    if (contiene(nodo.children, esNotaAlPie)) {
+      defectos.push({
+        linea,
+        que: `El titular «${texto}» lleva una llamada a nota al pie`,
+        arreglo: 'Quítala y explica lo que haga falta con <Nota> en el texto',
+      });
+    }
+    if (!/[\p{L}\p{N}]/u.test(texto)) {
+      defectos.push({
+        linea,
+        que: `El titular «${texto}» no tiene letras ni cifras y se queda sin dirección`,
+        arreglo: 'Escríbelo con palabras',
+      });
+    }
+  };
+
+  const visitar = (nodo: Nodo, lugar: Lugar, dentro: readonly string[]): void => {
+    if (nodo.type === 'heading') visitarTitular(nodo, lugar);
+    if ((nodo.type === 'mdxJsxFlowElement' || nodo.type === 'mdxJsxTextElement') && nodo.name !== null) {
+      const { name: nombre } = nodo;
+      const linea = lineaDe(nodo);
+      apariciones.push({
+        componente: nombre,
+        atributos: atributosDe(nodo.attributes),
+        titular: apartado,
+        linea,
+        dentro,
+      });
+      if (/^h[1-6]$/u.test(nombre)) {
+        defectos.push({
+          linea,
+          que: `El titular está escrito como <${nombre}> y no tendrá dirección`,
+          arreglo: 'Escríbelo con ##',
+        });
+      }
+      for (const hijo of nodo.children) visitar(hijo, { en: 'componente', nombre }, [...dentro, nombre]);
+      return;
+    }
+    if (nodo.type === 'linkReference' && esNotaAlPie(nodo)) notas.numero(nodo.identifier);
+    if (!('children' in nodo)) return;
+    const interior: Lugar =
+      nodo.type === 'blockquote' ? { en: 'cita' } : nodo.type === 'list' ? { en: 'lista' } : lugar;
+    for (const hijo of nodo.children) visitar(hijo, interior, dentro);
+  };
+  for (const nodo of arbol.children) visitar(nodo, { en: 'raiz' }, []);
+
+  const ids = identificadores(pendientes.map((pendiente) => pendiente.preparado));
+  const titulares = pendientes.map(({ titular, texto, linea }, indice): Titular => ({
+    nivel: titular.depth,
+    texto,
+    id: ids[indice] ?? '',
+    linea,
+  }));
+  const seccionDe = (indice: number | null): IdSeccion | null =>
+    indice === null ? null : `${id}#${titulares[indice]?.id ?? ''}`;
+  return {
+    titulares,
+    secciones: pendientes.flatMap(({ titular, texto, abreApartado }, indice): Seccion[] =>
+      abreApartado && (titular.depth === 2 || titular.depth === 3)
+        ? [{ id: `${id}#${ids[indice] ?? ''}`, titulo: texto, nivel: titular.depth }]
+        : [],
+    ),
+    apariciones: apariciones.map(({ titular, ...resto }) => ({ ...resto, seccion: seccionDe(titular) })),
+    defectos,
+  };
+}

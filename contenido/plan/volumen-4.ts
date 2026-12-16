@@ -4096,7 +4096,7 @@ const borradoDeTipos = planificar({
     {
       id: 'dos-borrados',
       compromiso:
-        'El borrado de tipos de C++ y el borrado de genéricos de Java comparten nombre en inglés y hacen cosas opuestas: aquí se borra al ejecutar con un envoltorio, allí al compilar quitando los argumentos de tipo.',
+        'El borrado de tipos de C++ y el borrado de los genéricos de Java comparten nombre en inglés y no son lo mismo: aquí un envoltorio esconde el tipo concreto detrás de una tabla de funciones que se consulta al ejecutar, y allí el compilador quita los argumentos de tipo del código que genera y pone moldes en su lugar.',
     },
   ],
   prerrequisitos: ['genericos-o-virtuales', 'semantica-de-valor', 'punteros-inteligentes'],

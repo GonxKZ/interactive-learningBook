@@ -2,7 +2,8 @@
  * Tokens del sistema visual. Ver docs/adr/0009-sistema-visual-a-dos-tintas.md
  *
  * Los nombres son un contrato: cualquier componente puede usarlos y ninguno debe escribir un color,
- * un tamaño de letra o una duración que no salga de aquí.
+ * un tamaño de letra o una duración que no salga de aquí. Las pruebas comprueban los contrastes: qué
+ * tinta puede ir sobre qué papel está en tokens.prueba.ts, en los dos temas y con los ocho volúmenes.
  */
 @layer base, armazon, componentes, utilidades;
 
@@ -15,9 +16,10 @@
     --papel-hundido: light-dark(oklch(0.952 0.007 95), oklch(0.175 0.008 265));
     --papel-elevado: light-dark(oklch(0.995 0.003 95), oklch(0.245 0.01 265));
     --tinta: light-dark(oklch(0.26 0.015 265), oklch(0.9 0.008 90));
-    --tinta-secundaria: light-dark(oklch(0.43 0.014 265), oklch(0.745 0.01 90));
-    /* Solo sobre papel; sobre --acento-suave no alcanza 4,5:1. */
-    --tinta-tenue: light-dark(oklch(0.52 0.012 265), oklch(0.66 0.01 90));
+    /* Rótulos, pies, comentarios. Sobre papel y sobre los rellenos de acento. */
+    --tinta-secundaria: light-dark(oklch(0.43 0.014 265), oklch(0.84 0.01 90));
+    /* Lo accesorio: años, números de página. Sobre papel y sobre --acento-tenue, no sobre --acento-suave. */
+    --tinta-tenue: light-dark(oklch(0.52 0.012 265), oklch(0.78 0.01 90));
     --linea: light-dark(oklch(0.86 0.008 95), oklch(0.335 0.01 265));
     --linea-firme: light-dark(oklch(0.62 0.012 265), oklch(0.56 0.012 265));
 
@@ -30,24 +32,56 @@
     --tono-v6: 205;
     --tono-v7: 5;
     --tono-v8: 120;
+    /*
+     * La misma intensidad para los ocho, la mayor que admite el más apagado (el 205, un verde azulado)
+     * sin salirse de sRGB. En el tema oscuro, todos llevan 0,1.
+     */
+    --croma-volumen: 0.078;
     --tono: 265;
-    /* Intensidad máxima que cada tono admite sin salirse de sRGB. */
     --croma: 0.04;
 
-    /* — Letra ——————————————————————————————————————————————————————— */
-    --letra-prosa: 'Estratos Texto', Charter, 'Bitstream Charter', Georgia, serif;
-    --letra-interfaz: 'Estratos Interfaz', 'Helvetica Neue', Arial, sans-serif;
-    --letra-codigo: 'Estratos Código', ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas, monospace;
+    /*
+     * La tinta de cada volumen con nombre propio, para dibujar varios volúmenes juntos (el testigo,
+     * la portada, los patrones SVG). Dentro de un [data-volumen] basta con --acento.
+     */
+    --acento-v1: light-dark(oklch(0.47 var(--croma-volumen) var(--tono-v1)), oklch(0.8 0.1 var(--tono-v1)));
+    --acento-v2: light-dark(oklch(0.47 var(--croma-volumen) var(--tono-v2)), oklch(0.8 0.1 var(--tono-v2)));
+    --acento-v3: light-dark(oklch(0.47 var(--croma-volumen) var(--tono-v3)), oklch(0.8 0.1 var(--tono-v3)));
+    --acento-v4: light-dark(oklch(0.47 var(--croma-volumen) var(--tono-v4)), oklch(0.8 0.1 var(--tono-v4)));
+    --acento-v5: light-dark(oklch(0.47 var(--croma-volumen) var(--tono-v5)), oklch(0.8 0.1 var(--tono-v5)));
+    --acento-v6: light-dark(oklch(0.47 var(--croma-volumen) var(--tono-v6)), oklch(0.8 0.1 var(--tono-v6)));
+    --acento-v7: light-dark(oklch(0.47 var(--croma-volumen) var(--tono-v7)), oklch(0.8 0.1 var(--tono-v7)));
+    --acento-v8: light-dark(oklch(0.47 var(--croma-volumen) var(--tono-v8)), oklch(0.8 0.1 var(--tono-v8)));
 
+    /*
+     * — Letra ———————————————————————————————————————————————————————
+     * Cada familia lleva detrás su respaldo del sistema, ajustado para ocupar lo mismo (letra.css).
+     */
+    --letra-prosa: 'Estratos Texto', 'Estratos Texto respaldo', Charter, 'Bitstream Charter', Georgia, serif;
+    --letra-interfaz: 'Estratos Interfaz', 'Estratos Interfaz respaldo', 'Helvetica Neue', Arial, sans-serif;
+    --letra-codigo:
+      'Estratos Código', 'Estratos Código respaldo', ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas,
+      monospace;
+
+    --cuerpo-rotulo: 0.75rem;
     --cuerpo-nota: 0.8125rem;
     --cuerpo-interfaz: 0.875rem;
-    --cuerpo-prosa: 1.1875rem;
+    /* 17 px en un teléfono, 19 px desde una tableta apaisada. */
+    --cuerpo-prosa: clamp(1.0625rem, 0.98rem + 0.4vw, 1.1875rem);
     --cuerpo-entradilla: 1.375rem;
     --titulo-3: 1.375rem;
     --titulo-2: 1.75rem;
     --titulo-1: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
     --interlinea-prosa: 1.62;
     --interlinea-interfaz: 1.4;
+    --interlinea-titulo: 1.15;
+
+    --peso-normal: 400;
+    --peso-fuerte: 600;
+    /* Rótulos de interfaz en mayúsculas: un poco de aire entre letras para que no se apelmacen. */
+    --espaciado-rotulo: 0.08em;
+    /* Siglas en versalitas dentro de la prosa. */
+    --espaciado-versalitas: 0.04em;
 
     /* — Espacio: múltiplos de 4 px ——————————————————————————————————— */
     --e1: 0.25rem;
@@ -60,12 +94,19 @@
     --e8: 4.5rem;
     --e9: 7rem;
 
-    /* — Página de lectura ————————————————————————————————————————————— */
-    --ancho-prosa: 68ch;
+    /*
+     * — Página de lectura —————————————————————————————————————————————
+     * 68 caracteres por línea de media. Con Charis, un carácter de prosa en español ocupa 0,44 em
+     * (medido en Chrome sobre texto corrido, espacios incluidos): 68 × 0,44 ≈ 30 em. La unidad `ch`
+     * mide el cero, que es más ancho, y daría casi 87 caracteres.
+     */
+    --ancho-prosa: calc(30 * var(--cuerpo-prosa));
     --ancho-margen: 17.5rem;
     --ancho-indice: 12.5rem;
     --ancho-testigo: 2.75rem;
     --alto-barra: 3.25rem;
+    /* Entre la columna de texto y la del margen. */
+    --separacion-margen: var(--e6);
 
     /* — Forma ——————————————————————————————————————————————————————— */
     --radio: 0.25rem;
@@ -74,48 +115,60 @@
     --trazo-firme: 2px;
     --sombra-panel: 0 1px 2px oklch(0 0 0 / 0.06), 0 12px 32px -12px oklch(0 0 0 / 0.22);
 
+    /*
+     * — Tipos de línea: uno por clase de verdad (ADR 0009) ————————————————
+     * Grosores en px y discontinuidades en unidades de SVG, para `stroke-dasharray`.
+     * lineas.css los convierte en subrayados para el texto.
+     */
+    --trazo-norma: 2px;
+    --trazo-implementacion: 1px;
+    --trazo-abi: 1.5px;
+    --trazos-abi: 10 3 2 3;
+    --trazo-observacion: 1px;
+    --marcas-observacion: 1 5;
+    --alto-marcas-observacion: 5px;
+    --trazo-ilustracion: 1.25px;
+    --trazos-ilustracion: 6 4;
+
+    /* — Tramas: lado de la tesela que se repite (tramas.css) ——————————— */
+    --trama-paso: 8px;
+
     /* — Cambios de color. Lo que se desplaza usa resortes, no estas duraciones — */
     --cambio: 120ms;
-
-    /* — Profundidad ——————————————————————————————————————————————————— */
-    --z-barra: 10;
-    --z-flotante: 20;
-    --z-cajon: 30;
-    --z-paleta: 40;
   }
 
   /* El volumen se fija una vez, en cualquier contenedor, y todo lo de dentro toma su tinta. */
   [data-volumen='1'] {
     --tono: var(--tono-v1);
-    --croma: 0.105;
+    --croma: var(--croma-volumen);
   }
   [data-volumen='2'] {
     --tono: var(--tono-v2);
-    --croma: 0.115;
+    --croma: var(--croma-volumen);
   }
   [data-volumen='3'] {
     --tono: var(--tono-v3);
-    --croma: 0.095;
+    --croma: var(--croma-volumen);
   }
   [data-volumen='4'] {
     --tono: var(--tono-v4);
-    --croma: 0.12;
+    --croma: var(--croma-volumen);
   }
   [data-volumen='5'] {
     --tono: var(--tono-v5);
-    --croma: 0.12;
+    --croma: var(--croma-volumen);
   }
   [data-volumen='6'] {
     --tono: var(--tono-v6);
-    --croma: 0.078;
+    --croma: var(--croma-volumen);
   }
   [data-volumen='7'] {
     --tono: var(--tono-v7);
-    --croma: 0.12;
+    --croma: var(--croma-volumen);
   }
   [data-volumen='8'] {
     --tono: var(--tono-v8);
-    --croma: 0.1;
+    --croma: var(--croma-volumen);
   }
 
   :root,
@@ -123,11 +176,51 @@
     /* Para texto, líneas y marcas sobre papel. */
     --acento: light-dark(oklch(0.47 var(--croma) var(--tono)), oklch(0.8 0.1 var(--tono)));
     /* Para rellenos grandes: selección, piezas activas. */
-    --acento-suave: light-dark(oklch(0.92 0.035 var(--tono)), oklch(0.315 0.045 var(--tono)));
+    --acento-suave: light-dark(oklch(0.92 0.035 var(--tono)), oklch(0.3 0.045 var(--tono)));
     /* Para rellenos de piezas en reposo. */
     --acento-tenue: light-dark(oklch(0.955 0.018 var(--tono)), oklch(0.255 0.025 var(--tono)));
     /* Texto sobre un relleno de acento pleno. */
     --sobre-acento: light-dark(oklch(0.985 0.005 95), oklch(0.19 0.02 var(--tono)));
+    /* Anillo de foco: la tinta del volumen, que destaca sobre cualquier papel y relleno. */
+    --foco: var(--acento);
+
+    /*
+     * — Código —————————————————————————————————————————————————————————
+     * Los colores que pide el tema `css-variables` de Shiki (astro.config.ts), con sus nombres. A dos
+     * tintas: lo que estructura el programa, en el acento; cadenas y comentarios, en la tinta secundaria;
+     * lo demás, en la tinta. Van en este bloque para que el acento sea el del volumen del código.
+     */
+    --astro-code-foreground: var(--tinta);
+    --astro-code-background: var(--papel-hundido);
+    --astro-code-token-keyword: var(--acento);
+    --astro-code-token-constant: var(--acento);
+    --astro-code-token-link: var(--acento);
+    --astro-code-token-inserted: var(--acento);
+    --astro-code-token-changed: var(--acento);
+    --astro-code-token-string: var(--tinta-secundaria);
+    --astro-code-token-string-expression: var(--tinta-secundaria);
+    --astro-code-token-comment: var(--tinta-secundaria);
+    --astro-code-token-deleted: var(--tinta-secundaria);
+    --astro-code-token-function: var(--tinta);
+    --astro-code-token-parameter: var(--tinta);
+    --astro-code-token-punctuation: var(--tinta);
+    /* Salidas de terminal: los colores van a la segunda tinta; el blanco, el negro y el gris, a la primera. */
+    --astro-code-ansi-black: var(--tinta);
+    --astro-code-ansi-bright-black: var(--tinta-tenue);
+    --astro-code-ansi-white: var(--tinta-secundaria);
+    --astro-code-ansi-bright-white: var(--tinta);
+    --astro-code-ansi-red: var(--acento);
+    --astro-code-ansi-bright-red: var(--acento);
+    --astro-code-ansi-green: var(--acento);
+    --astro-code-ansi-bright-green: var(--acento);
+    --astro-code-ansi-yellow: var(--acento);
+    --astro-code-ansi-bright-yellow: var(--acento);
+    --astro-code-ansi-blue: var(--acento);
+    --astro-code-ansi-bright-blue: var(--acento);
+    --astro-code-ansi-magenta: var(--acento);
+    --astro-code-ansi-bright-magenta: var(--acento);
+    --astro-code-ansi-cyan: var(--acento);
+    --astro-code-ansi-bright-cyan: var(--acento);
   }
 
   :root[data-tema='claro'] {
@@ -135,5 +228,13 @@
   }
   :root[data-tema='oscuro'] {
     color-scheme: dark;
+  }
+
+  /* En papel, siempre el tema claro: tinta oscura sobre blanco, elija el lector lo que elija en pantalla. */
+  @media print {
+    :root,
+    :root[data-tema] {
+      color-scheme: light;
+    }
   }
 }

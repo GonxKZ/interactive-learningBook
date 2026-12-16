@@ -40,7 +40,7 @@ const historiaDeC = planificar({
     {
       id: 'c95-y-c99',
       compromiso:
-        'Qué añadieron la enmienda de 1995 y C99 (inline, long long, bool, restrict, arrays de longitud variable, inicializadores designados, literales compuestos, comentarios con //, enteros de anchura exacta) y qué retiró C99: el int implícito y la declaración implícita de funciones.',
+        'Qué añadieron la enmienda de 1995 y C99 (inline, long long, _Bool con la cabecera <stdbool.h>, restrict, arrays de longitud variable, inicializadores designados, literales compuestos, comentarios con //, enteros de anchura exacta) y qué retiró C99: el int implícito y la declaración implícita de funciones.',
     },
     {
       id: 'c11-y-c17',

@@ -2,11 +2,11 @@ import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
 import { CARPETAS } from '#dominio/compartido/identificadores.ts';
 import type { IdCarpeta, NumeroDeVolumen } from '#dominio/compartido/identificadores.ts';
-import type { PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
 import { historias } from '#dominio/hipergrafo/_pruebas/generadores.ts';
 import type { Hipergrafo } from '#dominio/hipergrafo/hipergrafo.ts';
 import { ordenDeRotulos, prepararCorte, rotularCorte } from './corte.ts';
 import type { MedidasDeRotulos } from './corte.ts';
+import type { Volumen } from './volumenes.ts';
 
 const CON_VOLUMEN = CARPETAS.filter((carpeta) => carpeta !== '00_fuentes_origen');
 
@@ -22,13 +22,10 @@ const escenarios = fc
     separacion: fc.integer({ min: 1, max: 4 }),
   })
   .map(({ grafo, volumenDe, carpetaDe, separacion }) => {
-    const plan: PlanDeVolumen[] = ([1, 2, 3, 4, 5, 6, 7, 8] as const).map((numero: NumeroDeVolumen) => ({
+    const volumenes: Volumen[] = ([1, 2, 3, 4, 5, 6, 7, 8] as const).map((numero: NumeroDeVolumen) => ({
       numero,
       nombre: `V${numero}`,
-      titulo: `Volumen ${numero}`,
-      resumen: '',
       carpetas: CON_VOLUMEN.filter((_, indice) => volumenDe[indice] === numero),
-      capitulos: [],
     }));
     const hipergrafo: Hipergrafo = {
       ...grafo,
@@ -37,7 +34,7 @@ const escenarios = fc
         return { ...hito, carpetas: [carpeta], era: '1950-1990: Única' };
       }),
     };
-    return { vista: prepararCorte({ hipergrafo, plan }, { separacion }), separacion };
+    return { vista: prepararCorte({ hipergrafo, volumenes, plan: [] }, { separacion }), separacion };
   });
 
 /** Con marcas como obstáculo, el rótulo arranca pasada su propia marca y su holgura. */

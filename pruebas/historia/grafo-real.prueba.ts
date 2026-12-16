@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ordenDeRotulos, prepararCorte, rotularCorte } from '#aplicacion/historia/corte.ts';
 import type { VistaDelCorte } from '#aplicacion/historia/corte.ts';
+import { VOLUMENES_DEL_LIBRO } from '#aplicacion/historia/volumenes.ts';
 import {
   caminoMasCorto,
   ciclos,
@@ -11,20 +12,14 @@ import {
   vinculosHaciaAtras,
 } from '#dominio/hipergrafo/consultas.ts';
 import type { HistoriaIndexada } from '#dominio/hipergrafo/consultas.ts';
-import type { Hipergrafo } from '#dominio/hipergrafo/hipergrafo.ts';
-import { grafoReal, planPorCarpetas } from './grafo-real.ts';
-
-function elGrafo(): Hipergrafo {
-  if (grafoReal === null) throw new Error('En esta máquina no está la biblioteca');
-  return grafoReal;
-}
+import { grafoReal } from './grafo-real.ts';
 
 let indexada: HistoriaIndexada | undefined;
-const historia = (): HistoriaIndexada => (indexada ??= indexarHistoria(elGrafo()));
+const historia = (): HistoriaIndexada => (indexada ??= indexarHistoria(grafoReal));
 
 const ids = (lista: readonly { readonly id: string }[]): readonly string[] => lista.map(({ id }) => id);
 
-describe.runIf(grafoReal !== null)('las consultas con el grafo de verdad', () => {
+describe('las consultas con el grafo de verdad', () => {
   it('ordenan 187 hitos de 1936 a 2026, unidos por 224 vínculos', () => {
     expect(historia().hitos).toHaveLength(187);
     expect(historia().hitos[0]?.id).toBe('ms-1936-turing-computability');
@@ -70,9 +65,12 @@ describe.runIf(grafoReal !== null)('las consultas con el grafo de verdad', () =>
 
 let vista: VistaDelCorte | undefined;
 const elCorte = (): VistaDelCorte =>
-  (vista ??= prepararCorte({ hipergrafo: elGrafo(), plan: planPorCarpetas }, { separacion: 1 }));
+  (vista ??= prepararCorte(
+    { hipergrafo: grafoReal, volumenes: VOLUMENES_DEL_LIBRO, plan: [] },
+    { separacion: 1 },
+  ));
 
-describe.runIf(grafoReal !== null)('el corte con el grafo de verdad', () => {
+describe('el corte con el grafo de verdad', () => {
   it('pone cada hito en su estrato con el mínimo de filas: tantas como hitos del mismo año', () => {
     expect(elCorte().hitos).toHaveLength(187);
     expect(elCorte().estratos.map(({ filas }) => filas)).toEqual([2, 3, 3, 3, 3, 3, 3, 2]);

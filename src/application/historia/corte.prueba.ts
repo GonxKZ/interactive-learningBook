@@ -5,6 +5,7 @@ import type { PlanDeCapitulo, PlanDeVolumen } from '#dominio/curriculo/capitulo.
 import { arista, grafo, hito } from '#dominio/hipergrafo/_pruebas/historia.ts';
 import type { Hito } from '#dominio/hipergrafo/hipergrafo.ts';
 import { erasDe, estratoDeHito, ordenDeRotulos, prepararCorte, rotularCorte } from './corte.ts';
+import type { Volumen } from './volumenes.ts';
 
 const SILICIO: IdCarpeta = '01_fundamentos_calculo_y_maquina';
 const CACHES: IdCarpeta = '02_cpu_caches_y_transferencia';
@@ -17,6 +18,11 @@ const volumen = (
   carpetas: readonly IdCarpeta[],
   capitulos: readonly PlanDeCapitulo[] = [],
 ): PlanDeVolumen => ({ numero, nombre, titulo: `El volumen de ${nombre}`, resumen: '', carpetas, capitulos });
+
+const VOLUMENES: readonly Volumen[] = [
+  { numero: 1, nombre: 'Silicio', carpetas: [SILICIO, CACHES] },
+  { numero: 2, nombre: 'Sistema', carpetas: [SISTEMA] },
+];
 
 /** Un hito de una era concreta, en unas carpetas concretas. */
 const enEra = (
@@ -31,22 +37,27 @@ const enEra = (
 
 describe('el estrato de un hito', () => {
   const plan = [
-    volumen(1, 'Silicio', [SILICIO, CACHES]),
     volumen(2, 'Sistema', [SISTEMA], [capitulo('memoria-virtual', { hitos: ['ms-1962-atlas'] })]),
   ];
-  const estratoDe = estratoDeHito(plan);
+  const estratoDe = estratoDeHito(VOLUMENES, plan);
 
   it('es el volumen del capítulo que lo cuenta, aunque sus carpetas digan otra cosa', () => {
     expect(estratoDe(hito('ms-1962-atlas', 1962, 'hilo', [SILICIO]))).toBe(2);
   });
 
-  it('sin capítulo, es el volumen de su primera carpeta que tenga volumen', () => {
+  it('sin capítulo, es el volumen de su primera carpeta que tenga volumen, haya plan o no', () => {
     expect(estratoDe(hito('ms-1945-edvac', 1945, 'hilo', [ORIGEN, CACHES, SISTEMA]))).toBe(1);
     expect(estratoDe(hito('ms-1970-unix', 1970, 'hilo', [SISTEMA, SILICIO]))).toBe(2);
   });
 
   it('si dos volúmenes dicen tener la misma carpeta, la carpeta es del primero', () => {
-    const doble = estratoDeHito([volumen(1, 'Silicio', [CACHES]), volumen(2, 'Sistema', [SISTEMA, CACHES])]);
+    const doble = estratoDeHito(
+      [
+        { numero: 1, nombre: 'Silicio', carpetas: [CACHES] },
+        { numero: 2, nombre: 'Sistema', carpetas: [SISTEMA, CACHES] },
+      ],
+      [],
+    );
     expect(doble(hito('ms-1980-cache', 1980, 'hilo', [CACHES]))).toBe(1);
   });
 
@@ -55,7 +66,7 @@ describe('el estrato de un hito', () => {
       ...plan,
       volumen(3, 'Lenguajes', [], [capitulo('paginacion', { hitos: ['ms-1962-atlas'] })]),
     ];
-    expect(() => estratoDeHito(repetido)).toThrow(
+    expect(() => estratoDeHito(VOLUMENES, repetido)).toThrow(
       new RangeError('El hito ms-1962-atlas lo cuentan dos capítulos: memoria-virtual y paginacion'),
     );
   });
@@ -65,6 +76,30 @@ describe('el estrato de un hito', () => {
       new RangeError(
         'El hito ms-2026-suelto no lo cuenta ningún capítulo y ninguna de sus carpetas es de un volumen',
       ),
+    );
+  });
+});
+
+describe('el plan y los volúmenes', () => {
+  const hipergrafo = grafo([enEra('ms-1945-edvac', 1945, '1936-1956: Cimientos', [SILICIO])], []);
+  const dibujar = (plan: readonly PlanDeVolumen[]) => () =>
+    prepararCorte({ hipergrafo, volumenes: VOLUMENES, plan }, { separacion: 1 });
+
+  it('acepta un plan que cubre las carpetas de su volumen, en cualquier orden', () => {
+    expect(dibujar([volumen(1, 'Silicio', [CACHES, SILICIO])])).not.toThrow();
+  });
+
+  it('se niega a dibujar con un plan que contradice a su volumen', () => {
+    expect(dibujar([volumen(1, 'Hardware', [SILICIO, CACHES])])).toThrow(
+      new RangeError('El plan del volumen 1 lo llama «Hardware» y el libro, «Silicio»'),
+    );
+    expect(dibujar([volumen(1, 'Silicio', [SILICIO])])).toThrow(
+      new RangeError(
+        'El plan del volumen 1 cubre 01_fundamentos_calculo_y_maquina y el libro le da 01_fundamentos_calculo_y_maquina, 02_cpu_caches_y_transferencia',
+      ),
+    );
+    expect(dibujar([volumen(3, 'Lenguajes', [])])).toThrow(
+      new RangeError('El plan del volumen 3 no es de ninguno de los volúmenes del libro'),
     );
   });
 });
@@ -117,20 +152,19 @@ describe('la vista del corte', () => {
     ],
   );
   const plan = [
-    volumen(1, 'Silicio', [SILICIO, CACHES]),
     volumen(2, 'Sistema', [SISTEMA], [capitulo('memoria-virtual', { hitos: ['ms-1962-atlas'] })]),
   ];
-  const vista = prepararCorte({ hipergrafo, plan }, { separacion: 2 });
+  const vista = prepararCorte({ hipergrafo, volumenes: VOLUMENES, plan }, { separacion: 2 });
 
   it('abarca del primer al último año de la historia', () => {
     expect(vista.anios).toEqual({ desde: 1945, hasta: 1962 });
   });
 
-  it('nombra los estratos con el plan y deja los que faltan con su número', () => {
+  it('nombra los estratos con sus volúmenes, toma el título del plan y deja con su número los que faltan', () => {
     expect(vista.estratos.slice(0, 3)).toEqual([
-      { volumen: 1, nombre: 'Silicio', titulo: 'El volumen de Silicio', filas: 1 },
+      { volumen: 1, nombre: 'Silicio', titulo: null, filas: 1 },
       { volumen: 2, nombre: 'Sistema', titulo: 'El volumen de Sistema', filas: 1 },
-      { volumen: 3, nombre: 'Volumen III', titulo: 'Volumen III', filas: 1 },
+      { volumen: 3, nombre: 'Volumen III', titulo: null, filas: 1 },
     ]);
     expect(vista.estratos.map(({ nombre }) => nombre).slice(3)).toEqual([
       'Volumen IV',
@@ -184,9 +218,9 @@ describe('la vista del corte', () => {
   });
 
   it('sin hitos no hay años que abarcar', () => {
-    expect(() => prepararCorte({ hipergrafo: grafo([], []), plan }, { separacion: 2 })).toThrow(
-      new RangeError('No hay hitos con los que hacer el corte'),
-    );
+    expect(() =>
+      prepararCorte({ hipergrafo: grafo([], []), volumenes: VOLUMENES, plan }, { separacion: 2 }),
+    ).toThrow(new RangeError('No hay hitos con los que hacer el corte'));
   });
 });
 
@@ -200,7 +234,7 @@ describe('el orden de los rótulos', () => {
     ],
     [arista('e-001', 'ms-1950-b', 'ms-1955-c'), arista('e-002', 'ms-1955-c', 'ms-1956-d')],
   );
-  const vista = prepararCorte({ hipergrafo, plan: [volumen(1, 'Silicio', [SILICIO])] }, { separacion: 1 });
+  const vista = prepararCorte({ hipergrafo, volumenes: VOLUMENES, plan: [] }, { separacion: 1 });
 
   it('pone primero los destacados, después los más unidos y, a igualdad, los más antiguos', () => {
     expect(ordenDeRotulos(vista, new Set(['ms-1956-d']))).toEqual([
@@ -218,7 +252,7 @@ describe('los rótulos del corte', () => {
     [enEra('ms-1945-a', 1945, '1936-1956: Cimientos'), enEra('ms-1947-b', 1947, '1936-1956: Cimientos')],
     [],
   );
-  const vista = prepararCorte({ hipergrafo, plan: [volumen(1, 'Silicio', [SILICIO])] }, { separacion: 1 });
+  const vista = prepararCorte({ hipergrafo, volumenes: VOLUMENES, plan: [] }, { separacion: 1 });
   const medidas = { separacion: 1, holgura: 0, margenIzquierdo: 0, margenDerecho: 100, radioDeMarca: null };
 
   it('dan a cada hito el acercamiento desde el que se ve su rótulo, sin pisarse en la misma fila', () => {

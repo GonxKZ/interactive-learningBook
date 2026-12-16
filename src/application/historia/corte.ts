@@ -16,9 +16,13 @@ import { cortar } from '#dominio/hipergrafo/corte.ts';
 import type { Hipergrafo, Hito, Intervalo } from '#dominio/hipergrafo/hipergrafo.ts';
 import { colocarRotulos } from '#dominio/hipergrafo/rotulos.ts';
 import type { Caja, Obstaculo, Rotulo, RotuloColocado } from '#dominio/hipergrafo/rotulos.ts';
+import type { Volumen } from './volumenes.ts';
 
 export interface EntradaDelCorte {
   readonly hipergrafo: Hipergrafo;
+  /** Los volúmenes del libro con sus carpetas: VOLUMENES_DEL_LIBRO. */
+  readonly volumenes: readonly Volumen[];
+  /** Los planes que ya existen. Pueden faltar volúmenes. */
   readonly plan: readonly PlanDeVolumen[];
 }
 
@@ -26,7 +30,8 @@ export interface EstratoDeLaVista {
   readonly volumen: NumeroDeVolumen;
   /** Una palabra: la capa de la máquina de la que trata el volumen. */
   readonly nombre: string;
-  readonly titulo: string;
+  /** El título largo que le da su plan, si el plan ya está. */
+  readonly titulo: string | null;
   readonly filas: number;
 }
 
@@ -107,10 +112,13 @@ function narradores(plan: readonly PlanDeVolumen[]): ReadonlyMap<string, Narrado
  * El estrato de un hito es el volumen del capítulo que lo cuenta. Mientras el plan no lo asigne a
  * ninguno, el de su primera carpeta que pertenezca a un volumen.
  */
-export function estratoDeHito(plan: readonly PlanDeVolumen[]): (hito: Hito) => NumeroDeVolumen {
+export function estratoDeHito(
+  volumenes: readonly Volumen[],
+  plan: readonly PlanDeVolumen[],
+): (hito: Hito) => NumeroDeVolumen {
   const narrador = narradores(plan);
   const porCarpeta = new Map<IdCarpeta, NumeroDeVolumen>();
-  for (const { numero, carpetas } of plan) {
+  for (const { numero, carpetas } of volumenes) {
     for (const carpeta of carpetas) if (!porCarpeta.has(carpeta)) porCarpeta.set(carpeta, numero);
   }
   return (hito) => {
@@ -124,6 +132,30 @@ export function estratoDeHito(plan: readonly PlanDeVolumen[]): (hito: Hito) => N
       `El hito ${hito.id} no lo cuenta ningún capítulo y ninguna de sus carpetas es de un volumen`,
     );
   };
+}
+
+/** Cada plan tiene que llamar a su volumen como el libro y cubrir las mismas carpetas. */
+function comprobarPlan(volumenes: readonly Volumen[], plan: readonly PlanDeVolumen[]): void {
+  const porNumero = new Map(volumenes.map((volumen) => [volumen.numero, volumen]));
+  for (const { numero, nombre, carpetas } of plan) {
+    const volumen = porNumero.get(numero);
+    if (volumen === undefined) {
+      throw new RangeError(`El plan del volumen ${numero} no es de ninguno de los volúmenes del libro`);
+    }
+    if (nombre !== volumen.nombre) {
+      throw new RangeError(
+        `El plan del volumen ${numero} lo llama «${nombre}» y el libro, «${volumen.nombre}»`,
+      );
+    }
+    const iguales =
+      carpetas.length === volumen.carpetas.length &&
+      carpetas.every((carpeta) => volumen.carpetas.includes(carpeta));
+    if (!iguales) {
+      throw new RangeError(
+        `El plan del volumen ${numero} cubre ${carpetas.join(', ')} y el libro le da ${volumen.carpetas.join(', ')}`,
+      );
+    }
+  }
 }
 
 /** «1936-1956: Cimientos teóricos y máquina almacenada». */
@@ -161,7 +193,7 @@ export function erasDe(hitos: readonly Hito[]): {
 }
 
 export function prepararCorte(
-  { hipergrafo, plan }: EntradaDelCorte,
+  { hipergrafo, volumenes, plan }: EntradaDelCorte,
   opciones: { readonly separacion: number },
 ): VistaDelCorte {
   const historia = indexarHistoria(hipergrafo);
@@ -170,17 +202,18 @@ export function prepararCorte(
   if (primero === undefined || ultimo === undefined)
     throw new RangeError('No hay hitos con los que hacer el corte');
 
-  const corte = cortar(historia, estratoDeHito(plan), { separacion: opciones.separacion });
+  comprobarPlan(volumenes, plan);
+  const corte = cortar(historia, estratoDeHito(volumenes, plan), { separacion: opciones.separacion });
   const narrador = narradores(plan);
-  const volumenes = new Map(plan.map((volumen) => [volumen.numero, volumen]));
+  const nombres = new Map(volumenes.map(({ numero, nombre }) => [numero, nombre]));
+  const titulos = new Map(plan.map(({ numero, titulo }) => [numero, titulo]));
   const { eras, avisos } = erasDe(historia.hitos);
 
   return {
     anios: { desde: primero.anio, hasta: ultimo.anio },
     estratos: corte.estratos.map(({ volumen, filas }) => {
-      const delPlan = volumenes.get(volumen);
-      const generico = `Volumen ${ROMANOS[volumen]}`;
-      return { volumen, nombre: delPlan?.nombre ?? generico, titulo: delPlan?.titulo ?? generico, filas };
+      const nombre = nombres.get(volumen) ?? `Volumen ${ROMANOS[volumen]}`;
+      return { volumen, nombre, titulo: titulos.get(volumen) ?? null, filas };
     }),
     hitos: corte.ubicaciones.map(({ hito, estrato, fila }) => ({
       id: hito.id,

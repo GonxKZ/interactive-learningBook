@@ -98,12 +98,21 @@ describe('conjuntos de posiciones', () => {
   });
 
   it('rechaza posiciones fuera del tamaño y conjuntos de tamaños distintos', () => {
-    expect(() => conjuntoCon(10, [10])).toThrow(RangeError);
+    expect(() => conjuntoCon(10, [10])).toThrow('La posición 10 no cabe en un conjunto de 10');
     expect(() => conjuntoCon(10, [-1])).toThrow(RangeError);
     expect(() => conjuntoCon(10, [2.5])).toThrow(RangeError);
-    expect(() => interseccion(vacio(10), vacio(40))).toThrow(RangeError);
+    expect(() => interseccion(vacio(10), vacio(40))).toThrow(
+      'No se pueden combinar conjuntos de 1 y 2 palabras',
+    );
     expect(() => union(vacio(40), vacio(70))).toThrow(RangeError);
     expect(() => sin(vacio(70), vacio(10))).toThrow(RangeError);
-    expect(() => vacio(-1)).toThrow(RangeError);
+    expect(() => vacio(-1)).toThrow('Tamaño de conjunto no válido: -1');
+  });
+
+  it('tampoco cuenta ni cruza conjuntos de tamaños distintos', () => {
+    expect(() => cuantosEnComun(vacio(10), vacio(40))).toThrow(RangeError);
+    expect(() => cuantosEnComunSin(vacio(10), vacio(10), vacio(40))).toThrow(RangeError);
+    expect(() => cruzar([vacio(10), vacio(40)], 10)).toThrow(RangeError);
+    expect(() => cubiertas([vacio(10)], 40)).toThrow(RangeError);
   });
 });

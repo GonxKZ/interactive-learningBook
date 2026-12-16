@@ -457,13 +457,6 @@
     content: ':';
   }
 
-  /* «gcc 15.2.0» no se parte entre el nombre y la versión, salvo que no quepa en la línea. */
-  .paso-datos,
-  .salida-datos > span {
-    display: inline-block;
-    max-inline-size: 100%;
-  }
-
   /* Una orden se parte entre argumentos, nunca dentro de uno, salvo que no quepa entero. */
   .argumento {
     display: inline-block;
@@ -571,7 +564,9 @@
     overflow-wrap: normal;
   }
 
+  /* Se corta en un carácter entero: medio «=» en el borde parecería un fallo. */
   .sl[data-raya] {
+    max-inline-size: round(down, 100%, 1ch);
     padding-inline-start: 0;
     text-indent: 0;
     white-space: pre;

@@ -5,7 +5,7 @@
  */
 import '../evidencia.css';
 import { Marcado } from '#ui/texto/Marcado.tsx';
-import { lineaHtml, ordenHtml } from './html.ts';
+import { enumeracionHtml, lineaHtml, ordenHtml } from './html.ts';
 import type { CodigoPreparado } from './preparar.ts';
 
 interface Props {
@@ -43,7 +43,7 @@ const html = codigo.lineas
 const nombre = `Código de ${codigo.archivo}${donde === null ? '' : `, ${donde}`}`;
 const datosDe = ({ herramientas, espera }: (typeof codigo.pasos)[number]): string | null => {
   const partes = [...herramientas, ...(espera === 'funciona' ? [] : [espera])];
-  return partes.length === 0 ? null : `(${partes.join('; ')})`;
+  return partes.length === 0 ? null : `(${enumeracionHtml(partes, '; ')})`;
 };
 ---
 
@@ -82,7 +82,7 @@ const datosDe = ({ herramientas, espera }: (typeof codigo.pasos)[number]): strin
             <Marcado texto={paso.titulo} />
           </span>
           <code set:html={ordenHtml(paso.orden)} />
-          {datosDe(paso) !== null && <span class="paso-datos">{datosDe(paso)}</span>}
+          {datosDe(paso) !== null && <span class="paso-datos" set:html={datosDe(paso)} />}
         </li>
       ))}
     </ul>

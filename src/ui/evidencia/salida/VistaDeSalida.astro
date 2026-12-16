@@ -5,7 +5,7 @@
  */
 import '../evidencia.css';
 import { Marcado } from '#ui/texto/Marcado.tsx';
-import { lineaHtml, ordenHtml } from '../codigo/html.ts';
+import { enumeracionHtml, lineaHtml, ordenHtml } from '../codigo/html.ts';
 import type { Diagnostico, LineaDeDiagnostico } from './diagnosticos.ts';
 import { lineaDeSalidaHtml } from './html.ts';
 import type { SalidaPreparada } from './preparar.ts';
@@ -64,18 +64,7 @@ const primerDiagnostico = salida.flujos
       <Marcado texto={paso.titulo} />
     </span>
     <code class="salida-orden" set:html={ordenHtml(paso.orden)} />
-    <span class="salida-datos">
-      {salida.resumen.map((parte, indice) =>
-        indice === 0 ? (
-          <span>{parte}</span>
-        ) : (
-          <Fragment>
-            {' '}
-            · <span>{parte}</span>
-          </Fragment>
-        ),
-      )}
-    </span>
+    <span class="salida-datos" set:html={enumeracionHtml(salida.resumen, '\u00a0· ')} />
   </figcaption>
   {salida.flujos.length > 0 && (
     <button type="button" class="boton-copiar" data-copiar={`${base}-texto`} aria-label="Copiar la salida">

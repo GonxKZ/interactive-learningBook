@@ -69,6 +69,18 @@ export function lineaHtml(linea: LineaParaPintar, { conLlamadas = false }: ComoP
   ].join('');
 }
 
+/** Un espacio por el que no se parte la línea. */
+const SIN_CORTE = '\u00a0';
+
+/**
+ * Datos seguidos: «Terminó con el código 1 · gcc 15.2.0». El separador va pegado a lo anterior, para que
+ * ninguna línea empiece por él, y la última palabra de cada parte va pegada a la penúltima: «código 1»,
+ * «gcc 15.2.0» o «15 errores» no se separan.
+ */
+export function enumeracionHtml(partes: readonly string[], separador: string): string {
+  return partes.map((parte) => escapar(parte.replace(/ (\S+)$/u, `${SIN_CORTE}$1`))).join(separador);
+}
+
 /**
  * Una orden de terminal que puede partirse en varias líneas, pero solo entre argumentos: el navegador
  * partiría también detrás de cada guion, y «-Wall» acabaría en dos líneas.

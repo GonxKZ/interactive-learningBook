@@ -1,6 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
-import { escapar, lineaHtml, ordenHtml, trozosHtml } from './html.ts';
+import { enumeracionHtml, escapar, lineaHtml, ordenHtml, trozosHtml } from './html.ts';
 
 describe('el HTML de las líneas de código', () => {
   it('escapa lo que el navegador leería como marcado', () => {
@@ -98,5 +98,23 @@ describe('las órdenes', () => {
     expect(ordenHtml('  a  b ')).toBe(
       '  <span class="argumento">a</span>  <span class="argumento">b</span> ',
     );
+  });
+});
+
+describe('las enumeraciones de datos', () => {
+  const PUNTO = '\u00a0· ';
+
+  it('el separador va pegado a lo anterior y la última palabra de cada parte, a la penúltima', () => {
+    expect(enumeracionHtml(['Terminó con el código 1', 'gcc 15.2.0', '15 errores'], PUNTO)).toBe(
+      'Terminó con el código\u00a01\u00a0· gcc\u00a015.2.0\u00a0· 15\u00a0errores',
+    );
+    expect(enumeracionHtml(['clang++ 21.1.8', 'No compila, a propósito'], '; ')).toBe(
+      'clang++\u00a021.1.8; No compila, a\u00a0propósito',
+    );
+  });
+
+  it('una parte de una sola palabra queda como está, y el texto se escapa', () => {
+    expect(enumeracionHtml(['valgrind', '<1 & 2>'], PUNTO)).toBe('valgrind\u00a0· &lt;1 &amp;\u00a02&gt;');
+    expect(enumeracionHtml([], PUNTO)).toBe('');
   });
 });

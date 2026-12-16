@@ -3024,6 +3024,725 @@ const c26 = planificar({
   hiperaristas: ['he-design-patterns-across-every-domain'],
 });
 
+const c27 = planificar({
+  id: 'salir-del-proceso',
+  titulo: 'Salir del proceso: avisos, copias y anillos compartidos',
+  pregunta:
+    'Cada vez que mi servidor lee de un socket o escribe en un archivo pasa por el núcleo del sistema operativo: ¿cuántas llamadas al sistema y cuántas copias cuesta cada petición, y cómo consigue io_uring hablar con el núcleo casi sin llamarlo?',
+  promesa:
+    'Sabrás contar llamadas al sistema, copias y cambios de contexto por petición, distinguir avisos de disponibilidad y de terminación, por nivel y por flanco, y seguir una entrada de io_uring byte a byte desde que la escribe el programa hasta que el núcleo devuelve su resultado.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'diez-mil-clientes',
+      compromiso:
+        'El problema C10K tal como lo plantea Kegel en 1999: la cuenta de memoria, ancho de banda y ciclos por cliente de una máquina de la época, y por qué el límite pasó a estar en el software.',
+    },
+    {
+      id: 'repartir-clientes-entre-hilos',
+      compromiso:
+        'Las formas de repartir clientes que enumera Kegel (un proceso por cliente, un hilo por cliente, un hilo para muchos con máquinas de estados o hilos de usuario) y las cinco combinaciones que él ve en uso.',
+    },
+    {
+      id: 'aviso-de-listo-o-de-terminado',
+      compromiso:
+        'La diferencia entre que el núcleo avise de que un descriptor está listo, como hacen poll y epoll, y que avise de que una operación ha terminado, como hace la E/S asíncrona, y su relación con Reactor y Proactor.',
+    },
+    {
+      id: 'por-nivel-o-por-flanco',
+      compromiso:
+        'Avisos por nivel, que se repiten mientras el descriptor siga listo, y por flanco, que llegan una sola vez por cambio, con el fallo típico de perder un evento y dejar una conexión parada.',
+    },
+    {
+      id: 'limites-del-sistema',
+      compromiso:
+        'Los límites que encuentra un servidor con muchas conexiones (descriptores abiertos, tamaño de la pila de cada hilo, número máximo de hilos) y cómo se consultan y se cambian, con la fecha de cada cifra.',
+    },
+    {
+      id: 'copias-por-el-camino',
+      compromiso:
+        'Cuántas veces se copia un dato entre el disco, la caché de páginas, el programa y el socket con read y write, qué copias quita sendfile y por qué copia cero casi nunca significa ninguna copia.',
+    },
+    {
+      id: 'lo-que-fallaba-de-aio',
+      compromiso:
+        'Los problemas que Axboe enumera de la E/S asíncrona nativa de Linux: solo asíncrona sin caché, envíos que a veces bloquean, 104 bytes copiados por operación y al menos dos llamadas al sistema.',
+    },
+    {
+      id: 'dos-anillos-compartidos',
+      compromiso:
+        'Los anillos de envío y de terminación de io_uring en memoria compartida entre programa y núcleo, con un productor y un consumidor en cada uno, y por qué así no hacen falta cerrojos.',
+    },
+    {
+      id: 'contadores-que-dan-la-vuelta',
+      compromiso:
+        'Cabeza y cola como enteros de 32 bits que se desbordan solos, por qué el tamaño del anillo es potencia de dos y cómo una máscara convierte el contador en posición sin bandera de anillo lleno.',
+    },
+    {
+      id: 'entradas-de-envio-y-terminacion',
+      compromiso:
+        'Los 64 bytes de una entrada de envío (operación, descriptor, desplazamiento, dirección, longitud) y los 16 de una de terminación, y el campo user_data que el núcleo devuelve sin tocar.',
+    },
+    {
+      id: 'array-de-indices',
+      compromiso:
+        'Por qué el anillo de envío guarda índices a un array de entradas y no las entradas mismas, y qué permite eso a un programa que ya tenía sus peticiones dentro de otras estructuras.',
+    },
+    {
+      id: 'barreras-con-el-nucleo',
+      compromiso:
+        'Dónde hacen falta barreras de lectura y de escritura al llenar una entrada y mover la cola, y qué vería el núcleo si el procesador reordenara esas escrituras.',
+    },
+    {
+      id: 'vida-de-una-entrada',
+      compromiso:
+        'Cuándo puede el programa reutilizar una entrada de envío, por qué el anillo de terminación es el doble de grande por defecto y qué pasa si se desborda.',
+    },
+    {
+      id: 'registrar-de-antemano',
+      compromiso:
+        'Archivos y búferes registrados en io_uring: qué trabajo se ahorra el núcleo en cada operación al no tomar una referencia atómica al archivo ni mapear y desmapear páginas.',
+    },
+    {
+      id: 'sondear-sin-interrupciones',
+      compromiso:
+        'La E/S sondeada, que pregunta al dispositivo en vez de esperar una interrupción, y el hilo del núcleo que recoge envíos sin que el programa haga ninguna llamada al sistema, con sus costes.',
+    },
+    {
+      id: 'cifras-de-axboe',
+      compromiso:
+        'Las medidas que da Axboe para io_uring frente a aio, con y sin sondeo, y su propio aviso de que solo sirven para comparar en su máquina, con E/S que ya estaba en la caché de páginas como caso aparte.',
+    },
+  ],
+  prerrequisitos: ['llamadas-al-sistema', 'patrones-de-concurrencia'],
+  dialogaCon: ['procesos', 'archivos-en-memoria', 'sin-cerrojos', 'acquire-y-release', 'pila-de-red'],
+  laminas: ['lam-anillos-de-io-uring'],
+  instrumentos: ['ins-anillo-compartido'],
+  rayosx: ['rx-entrada-de-envio'],
+  terminos: [
+    'problema-c10k',
+    'aviso-de-disponibilidad',
+    'aviso-de-terminacion',
+    'aviso-por-nivel',
+    'aviso-por-flanco',
+    'copia-cero',
+  ],
+  fuentes: ['16_gui_1999_kegel_the_c10k_problem', '16_pap_2019_axboe_efficient_io_with_io_uring'],
+  hiperaristas: ['he-os-virtual-memory-and-isolation'],
+});
+
+const c28 = planificar({
+  id: 'pila-de-red',
+  titulo: 'Latencia, TCP, UDP y TLS',
+  pregunta:
+    'Mi servidor responde en un milisegundo, pero el cliente de Londres tarda doscientos en ver la respuesta: ¿dónde se va ese tiempo entre la fibra, los apretones de manos de TCP y TLS y una ventana de congestión que empieza pequeña?',
+  promesa:
+    'Sabrás descomponer la latencia de una petición en sus retardos, calcular cuántas idas y vueltas cuesta abrir una conexión TCP con TLS, qué ventana hace falta para llenar un enlace y qué bytes añade cada capa a cada paquete.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'cuatro-retardos',
+      compromiso:
+        'Retardo de propagación, de transmisión, de procesamiento y de cola, qué depende de la distancia y qué del tamaño del paquete, y la confusión habitual entre megabits y megabytes.',
+    },
+    {
+      id: 'luz-en-la-fibra',
+      compromiso:
+        'Cuánto tarda la luz en la fibra con un índice de refracción de alrededor de 1,5, la tabla de Grigorik con los tiempos mínimos entre ciudades y por qué una ida y vuelta de Nueva York a Londres no baja de 56 ms.',
+    },
+    {
+      id: 'ultima-milla-y-colas',
+      compromiso:
+        'Por qué buena parte de la latencia está en el tramo hasta el proveedor, cómo se ve con traceroute, y cómo los búferes demasiado grandes de los routers rompen el control de congestión.',
+    },
+    {
+      id: 'apreton-de-manos-tcp',
+      compromiso:
+        'SYN, SYN-ACK y ACK con sus números de secuencia, por qué el primer dato útil espera una ida y vuelta entera y qué propone TCP Fast Open para enviar datos en el primer paquete.',
+    },
+    {
+      id: 'ventana-de-recepcion',
+      compromiso:
+        'El control de flujo de TCP con la ventana que anuncia el receptor, el límite de 65 535 bytes que imponían sus 16 bits y la opción de escala que la lleva hasta 1 GB.',
+    },
+    {
+      id: 'arranque-lento',
+      compromiso:
+        'Cómo crece la ventana de congestión desde unos pocos segmentos con cada confirmación, cómo ha cambiado su valor inicial y por qué una conexión nueva no llega a usar todo el ancho de banda disponible.',
+    },
+    {
+      id: 'ancho-de-banda-por-retardo',
+      compromiso:
+        'El producto del ancho de banda por el retardo como cantidad máxima de datos en vuelo, el cálculo de Grigorik con 16 KB y 100 ms que no pasa de 1,31 Mbps y la misma cuenta en una red local rápida.',
+    },
+    {
+      id: 'cabeza-de-linea',
+      compromiso:
+        'Por qué en TCP la pérdida de un paquete detiene la entrega de todos los que vienen detrás aunque ya hayan llegado, y qué variación de latencia produce eso.',
+    },
+    {
+      id: 'perder-paquetes-a-proposito',
+      compromiso:
+        'Por qué el audio o el estado de un juego prefieren saltarse un paquete perdido antes que esperarlo, y cómo la pérdida sirve a TCP de señal para frenar.',
+    },
+    {
+      id: 'udp-por-dentro',
+      compromiso:
+        'La cabecera de 8 bytes de UDP con sus cuatro campos, y todo lo que no hace (ni entrega garantizada, ni orden, ni estado, ni control de congestión) y por eso tiene que hacer quien lo usa.',
+    },
+    {
+      id: 'udp-y-nat',
+      compromiso:
+        'Por qué un traductor de direcciones necesita guardar estado para datagramas que no lo tienen, cuándo lo tira y qué pautas da RFC 5405 a quien monta su propio protocolo sobre UDP.',
+    },
+    {
+      id: 'apreton-de-manos-tls',
+      compromiso:
+        'Las idas y vueltas del apretón de manos completo de TLS descrito en 2013, cómo la reanudación de sesión y False Start las reducen a una, y qué se proponía TLS 1.3.',
+    },
+    {
+      id: 'registro-tls',
+      compromiso:
+        'El registro de TLS con su cabecera de 5 bytes, su código de autenticación y su relleno, el máximo de 16 KB y por qué no se puede descifrar hasta que llega entero.',
+    },
+    {
+      id: 'tamano-del-registro',
+      compromiso:
+        'Cómo elegir el tamaño del registro de TLS: unos 1 400 bytes para que quepa en un segmento al abrir la conexión o tras una pausa, y registros más grandes cuando la ventana ya ha crecido.',
+    },
+    {
+      id: 'ajustar-el-servidor',
+      compromiso:
+        'Los ajustes de servidor que recomienda Grigorik (un núcleo del sistema operativo reciente, ventana inicial mayor, no volver al arranque lento tras una pausa, escala de ventana) y cómo mirar el estado de cada socket con ss.',
+    },
+    {
+      id: 'reutilizar-conexiones',
+      compromiso:
+        'Por qué una conexión que ya está abierta ha pagado su apretón de manos y su arranque lento, y por qué enviar menos bytes y acercar el servidor gana a cualquier ajuste del protocolo.',
+    },
+  ],
+  prerrequisitos: ['salir-del-proceso'],
+  dialogaCon: ['bucle-del-juego', 'protocolos-de-la-web', 'llamadas-remotas', 'colas-y-contrapresion'],
+  hitos: ['ms-2013-hpbn-modern-networking-stack'],
+  laminas: ['lam-una-peticion-de-nueva-york-a-londres'],
+  instrumentos: ['ins-arranque-lento'],
+  rayosx: ['rx-paquete-por-capas'],
+  terminos: [
+    'latencia-de-propagacion',
+    'tiempo-de-ida-y-vuelta',
+    'ventana-de-congestion',
+    'arranque-lento',
+    'producto-ancho-de-banda-retardo',
+    'bloqueo-en-cabeza-de-linea',
+    'datagrama',
+    'registro-tls',
+  ],
+  fuentes: [
+    '16_lib_2013_grigorik_hpbn_01_latency_and_bandwidth',
+    '16_lib_2013_grigorik_hpbn_02_building_blocks_of_tcp',
+    '16_lib_2013_grigorik_hpbn_03_building_blocks_of_udp',
+    '16_lib_2013_grigorik_hpbn_04_transport_layer_security_tls',
+  ],
+  hiperaristas: ['he-distributed-systems-and-system-design'],
+});
+
+const c29 = planificar({
+  id: 'protocolos-de-la-web',
+  titulo: 'HTTP, WebSocket y WebRTC byte a byte',
+  pregunta:
+    'Mi página pide noventa recursos y mi juego envía su estado veinte veces por segundo: ¿qué bytes pone cada protocolo alrededor de cada mensaje, cuántas conexiones abre y qué pasa con los demás mensajes cuando uno se retrasa?',
+  promesa:
+    'Sabrás leer a mano una petición HTTP/1.1, una trama de HTTP/2 y una de WebSocket, calcular cuánto pesa cada mensaje con sus cabeceras, explicar dónde queda el bloqueo en cabeza de línea en cada protocolo y elegir el canal de WebRTC que pide el estado de un juego.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'peticion-http-por-dentro',
+      compromiso:
+        'Las partes de una petición y de una respuesta HTTP/1.1 en texto (línea de petición, cabeceras repetibles, línea en blanco, Content-Length y cuerpo) y cómo las cookies guardan el estado que el protocolo no guarda.',
+    },
+    {
+      id: 'servidor-web-minimo',
+      compromiso:
+        'El servidor web de 500 Lines or Less: un socket en un puerto, una lista de casos que decide qué hacer con cada ruta y CGI, que lanza un proceso por petición, con lo que eso cuesta y arriesga.',
+    },
+    {
+      id: 'peso-de-las-cabeceras',
+      compromiso:
+        'Por qué cada petición HTTP/1.x lleva de 500 a 800 bytes de cabeceras en texto, cómo se mide con curl y qué fracción del tráfico son cuando los mensajes son pequeños.',
+    },
+    {
+      id: 'conexiones-persistentes',
+      compromiso:
+        'Cómo mantener abierta la conexión TCP entre peticiones ahorra un apretón de manos y un arranque lento, y por qué el ahorro en N peticiones es de N menos una idas y vueltas.',
+    },
+    {
+      id: 'peticiones-en-tuberia',
+      compromiso:
+        'Enviar varias peticiones sin esperar respuesta en HTTP/1.1, y por qué la obligación de responder en orden hace que una respuesta lenta retenga a todas las demás.',
+    },
+    {
+      id: 'seis-conexiones-por-servidor',
+      compromiso:
+        'Por qué los navegadores abren hasta seis conexiones por servidor, cuánto cuestan en memoria y CPU en los dos extremos, y los apaños de HTTP/1.x como repartir dominios, concatenar archivos e incrustar recursos.',
+    },
+    {
+      id: 'trama-de-http2',
+      compromiso:
+        'La cabecera común de 9 bytes de una trama de HTTP/2 (longitud de 24 bits, tipo, banderas, bit reservado e identificador de flujo de 31 bits) y los diez tipos de trama del estándar.',
+    },
+    {
+      id: 'flujos-mensajes-y-tramas',
+      compromiso:
+        'Cómo HTTP/2 parte cada mensaje en tramas, intercala las de varios flujos en una sola conexión y las vuelve a juntar por el identificador de flujo al otro lado.',
+    },
+    {
+      id: 'comprimir-cabeceras',
+      compromiso:
+        'HPACK con su tabla estática, su tabla dinámica compartida por la conexión y su código de Huffman, y por qué comprimir cabeceras obliga a guardar el mismo estado en los dos extremos.',
+    },
+    {
+      id: 'una-conexion-por-origen',
+      compromiso:
+        'Lo que gana y lo que pierde HTTP/2 al usar una sola conexión: el bloqueo en cabeza de línea desaparece de HTTP pero sigue en TCP, y una pérdida reduce la ventana de todos los flujos a la vez.',
+    },
+    {
+      id: 'trama-de-websocket',
+      compromiso:
+        'Los campos de una trama de WebSocket (FIN, código de operación, máscara, longitud de 7, 16 o 64 bits y clave de máscara) y por qué las tramas del cliente van enmascaradas.',
+    },
+    {
+      id: 'websocket-sin-flujos',
+      compromiso:
+        'Por qué en WebSocket un mensaje grande bloquea a los siguientes aunque se parta en tramas, y qué proponía el borrador de multiplexado de 2013 para compartir una conexión.',
+    },
+    {
+      id: 'cuanto-pesa-un-mensaje',
+      compromiso:
+        'Los bytes que añaden por mensaje WebSocket, los eventos enviados por el servidor, HTTP/1.x y HTTP/2, más los que ponen IP, TCP y TLS debajo, sumados para mensajes de distintos tamaños.',
+    },
+    {
+      id: 'pila-de-webrtc',
+      compromiso:
+        'La pila de WebRTC sobre UDP: ICE, STUN y TURN para atravesar traductores de direcciones, DTLS para cifrar, SCTP y SRTP para datos y medios, y SDP intercambiado por otro canal.',
+    },
+    {
+      id: 'canales-de-datos',
+      compromiso:
+        'Los canales de datos de WebRTC con entrega ordenada o desordenada y fiable o con reintentos limitados, y cuál conviene para enviar el estado de un juego cada pocos milisegundos.',
+    },
+    {
+      id: 'red-de-chrome',
+      compromiso:
+        'Cómo organiza Chrome la red: procesos de renderizado aislados que piden cada recurso por IPC a un único despachador del proceso principal, con límites de sockets por perfil, proxy y servidor.',
+    },
+    {
+      id: 'vida-de-una-peticion',
+      compromiso:
+        'La cuenta de Grigorik para una petición sin caché (DNS, TCP, TLS, ida, proceso en el servidor y vuelta) en la que el servidor pone 100 de 470 milisegundos.',
+    },
+  ],
+  prerrequisitos: ['pila-de-red'],
+  dialogaCon: [
+    'procesos',
+    'bucle-del-juego',
+    'serializacion',
+    'llamadas-remotas',
+    'arquitecturas-de-software',
+  ],
+  laminas: ['lam-tres-formas-de-enmarcar'],
+  instrumentos: ['ins-intercalar-flujos'],
+  rayosx: ['rx-cabecera-de-trama'],
+  terminos: [
+    'conexion-persistente',
+    'peticiones-en-tuberia',
+    'trama-http2',
+    'flujo-http2',
+    'hpack',
+    'trama-websocket',
+    'canal-de-datos-webrtc',
+  ],
+  fuentes: [
+    '16_lib_2016_aosa_500l_simple_web_server',
+    '16_lib_2013_grigorik_hpbn_11_http1x',
+    '16_lib_2013_grigorik_hpbn_12_http2',
+    '16_lib_2013_grigorik_hpbn_17_websocket',
+    '16_lib_2013_grigorik_hpbn_18_webrtc',
+    '16_lib_2013_posa_high_perf_networking_chrome',
+  ],
+  hiperaristas: ['he-distributed-systems-and-system-design'],
+});
+
+const c30 = planificar({
+  id: 'llamadas-remotas',
+  titulo: 'Llamar a otra máquina',
+  pregunta:
+    'Si llamo a una función de otra máquina y no contesta, ¿se ha ejecutado o no, puedo repetir la llamada sin hacer el trabajo dos veces, y qué cosas que doy por hechas en una llamada local dejan de valer al otro lado del cable?',
+  promesa:
+    'Sabrás seguir una llamada remota paquete a paquete con sus cabos, identificadores y reintentos, explicar por qué la latencia, la memoria y el fallo parcial impiden que parezca local, aplicar el argumento de extremo a extremo y diseñar una petición que se pueda repetir sin duplicar efectos.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'cinco-piezas-de-una-llamada',
+      compromiso:
+        'Las cinco piezas de Birrell y Nelson (usuario, cabo del cliente, RPCRuntime, cabo del servidor y servidor), qué hace cada una y por qué los cabos se generan a partir de la interfaz.',
+    },
+    {
+      id: 'enlazar-por-nombre',
+      compromiso:
+        'Cómo encuentra el cliente al servidor por tipo e instancia en Grapevine, la tabla de exportaciones con su identificador único y su índice, y qué datos guarda el cabo del cliente para las llamadas siguientes.',
+    },
+    {
+      id: 'dos-paquetes-por-llamada',
+      compromiso:
+        'Por qué una llamada corta seguida de otra cuesta exactamente dos paquetes: el resultado confirma la llamada y la llamada siguiente confirma el resultado, y cuándo hacen falta retransmisiones y confirmaciones explícitas.',
+    },
+    {
+      id: 'descartar-duplicados',
+      compromiso:
+        'El identificador de llamada con máquina, proceso y número de secuencia, la tabla del último número por actividad en el servidor y el identificador de conversación que distingue un cliente reiniciado.',
+    },
+    {
+      id: 'conexiones-implicitas',
+      compromiso:
+        'Una conexión que nace con la primera llamada y es solo estado compartido, sin apretón de manos ni cierre, que el servidor puede olvidar tras unos minutos sin hablar con el cliente.',
+    },
+    {
+      id: 'llamadas-largas-y-sondeos',
+      compromiso:
+        'Cómo distinguen Birrell y Nelson una llamada que tarda de un servidor caído: sondeos que empiezan tras una ida y vuelta y se espacian hasta uno cada cinco minutos.',
+    },
+    {
+      id: 'procesos-en-reserva',
+      compromiso:
+        'Por qué crear un proceso por llamada era demasiado caro, la reserva de procesos servidores ociosos y los cuatro cambios de proceso que quedan en una llamada típica frente al mínimo de dos.',
+    },
+    {
+      id: 'punteros-que-no-cruzan',
+      compromiso:
+        'Por qué Birrell y Nelson descartaron emular un espacio de direcciones compartido, y por qué para Waldo un puntero no significa nada en otra máquina salvo que la ilusión sea completa.',
+    },
+    {
+      id: 'local-no-es-remoto',
+      compromiso:
+        'La tesis de Waldo y sus coautores: entre una llamada local y una remota hay latencia, memoria, fallo parcial y concurrencia distintos, y esconderlos lleva a diseños que hablan demasiado por la red.',
+    },
+    {
+      id: 'fallo-parcial',
+      compromiso:
+        'Por qué en un sistema distribuido una parte puede fallar mientras las demás siguen, y por qué la caída de un enlace no se distingue de la caída de la máquina del otro lado.',
+    },
+    {
+      id: 'extremo-a-extremo',
+      compromiso:
+        'El argumento de Saltzer, Reed y Clark con la transferencia cuidadosa de un archivo y el caso de la pasarela que intercambiaba bytes: qué comprobación solo puede hacer quien está en cada extremo.',
+    },
+    {
+      id: 'fiabilidad-por-rendimiento',
+      compromiso:
+        'Por qué, aun así, conviene algo de fiabilidad en las capas bajas: con pérdidas, comprobar solo al final hace crecer el tiempo esperado de forma exponencial con el tamaño del archivo.',
+    },
+    {
+      id: 'rest-sin-estado',
+      compromiso:
+        'La restricción de Fielding de que cada petición lleve todo lo necesario para entenderla, qué gana el servidor en visibilidad y escala y qué paga en datos repetidos en cada petición.',
+    },
+    {
+      id: 'interfaz-uniforme',
+      compromiso:
+        'Las cuatro restricciones de interfaz uniforme de REST, la caché y el sistema en capas, y por qué juntas dejan poner intermediarios entre cliente y servidor sin que ninguno lo note.',
+    },
+    {
+      id: 'reintentar-sin-duplicar',
+      compromiso:
+        'Cómo hace AWS que reintentar sea seguro: un identificador de petición del cliente que se guarda en la misma operación atómica que los cambios, una respuesta equivalente al repetir y un error si cambian los parámetros.',
+    },
+    {
+      id: 'peticiones-tardias',
+      compromiso:
+        'Qué hacer con un reintento que llega después de que otro cliente haya borrado el recurso, cuánto tiempo hay que recordar cada identificador y qué devuelve EC2 en ese caso.',
+    },
+  ],
+  prerrequisitos: ['pila-de-red', 'arquitecturas-de-software'],
+  dialogaCon: [
+    'protocolos-de-la-web',
+    'serializacion',
+    'limites-de-lo-distribuido',
+    'resiliencia-entre-servicios',
+    'transacciones',
+  ],
+  laminas: ['lam-una-llamada-remota'],
+  instrumentos: ['ins-perder-paquetes-en-una-llamada', 'ins-reintentar-con-identificador'],
+  terminos: [
+    'llamada-a-procedimiento-remoto',
+    'cabo-de-rpc',
+    'fallo-parcial',
+    'argumento-extremo-a-extremo',
+    'rest',
+    'operacion-idempotente',
+  ],
+  fuentes: [
+    '16_pap_1984_birrell_nelson_implementing_remote_procedure_calls',
+    '16_pap_1994_waldo_wyant_wollrath_kendall_note_distributed_computing',
+    '16_pap_1984_saltzer_reed_clark_end_to_end_arguments_system_design',
+    '16_pap_2000_fielding_architectural_styles_network_software_rest_thesis',
+    '16_gui_2020_aws_builders_library_making_retries_safe_idempotent_apis',
+  ],
+  hiperaristas: ['he-distributed-systems-and-system-design'],
+});
+
+const c31 = planificar({
+  id: 'serializacion',
+  titulo: 'Del objeto a los bytes y vuelta',
+  pregunta:
+    'Para enviar un millón de partículas a otro proceso tengo que convertirlas en bytes: ¿cuántas copias y peticiones de memoria cuesta hacerlo con Protobuf, y qué cambia con formatos como FlatBuffers, Cap’n Proto o Arrow que se leen sin analizarlos?',
+  promesa:
+    'Sabrás codificar y descodificar a mano varints, etiquetas y ZigZag, seguir los desplazamientos de una FlatBuffer o un mensaje de Cap’n Proto hasta un campo, leer los búferes de un lote de Arrow y elegir formato sabiendo qué se paga en bytes, en copias y en seguridad.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'por-que-cuesta-serializar',
+      compromiso:
+        'Por qué serializar suele gastar memoria en objetos temporales, peticiones de memoria pequeñas, copias y mala localidad, tal como lo plantea el libro blanco de FlatBuffers pensando en móviles y juegos.',
+    },
+    {
+      id: 'tres-bytes-de-protobuf',
+      compromiso:
+        'El mensaje de Protobuf más pequeño posible, los bytes 08 96 01 que codifican el campo 1 con valor 150, leído byte a byte con la notación de Protoscope.',
+    },
+    {
+      id: 'varints',
+      compromiso:
+        'Cómo un varint guarda 7 bits de dato y uno de continuación por byte, por qué ocupa de 1 a 10 bytes y cómo se codifica y descodifica a mano.',
+    },
+    {
+      id: 'etiqueta-y-tipo-de-cable',
+      compromiso:
+        'La etiqueta de cada registro de Protobuf, formada por el número de campo desplazado tres bits y el tipo de cable, los seis tipos de cable y cómo permiten a un analizador viejo saltarse campos que no conoce.',
+    },
+    {
+      id: 'negativos-y-zigzag',
+      compromiso:
+        'Por qué un entero negativo de tipo int32 ocupa diez bytes en Protobuf y cómo la codificación ZigZag de sint32 intercala positivos y negativos para que los números pequeños sigan siendo cortos.',
+    },
+    {
+      id: 'repetidos-y-ultimo-que-gana',
+      compromiso:
+        'Los campos repetidos empaquetados en un solo registro, los registros intercalados, la regla de que gana el último valor y por qué concatenar dos mensajes equivale a fusionarlos.',
+    },
+    {
+      id: 'bytes-que-no-son-estables',
+      compromiso:
+        'Por qué Protobuf no garantiza el orden de los campos ni una serialización determinista, qué falla al comparar o calcular hashes de mensajes serializados y el límite de 2 GiB por mensaje.',
+    },
+    {
+      id: 'desplazamientos-de-flatbuffers',
+      compromiso:
+        'Cómo se organiza una FlatBuffer con desplazamientos de 32 bits sin signo, escalares alineados a su tamaño y siempre little-endian, estructuras en línea y un desplazamiento inicial a la tabla raíz.',
+    },
+    {
+      id: 'tablas-y-vtables',
+      compromiso:
+        'Las tablas de FlatBuffers con su desplazamiento a una vtable de entradas de 16 bits, cómo se lee un campo o su valor por defecto, por qué se comparten vtables y por qué el búfer se construye de atrás adelante.',
+    },
+    {
+      id: 'palabras-de-capn-proto',
+      compromiso:
+        'Los mensajes de Cap’n Proto en palabras de 8 bytes y segmentos, por qué los objetos forman un árbol y no un grafo, y los cuatro campos de un puntero a estructura.',
+    },
+    {
+      id: 'ceros-por-defecto',
+      compromiso:
+        'Por qué Cap’n Proto guarda cada campo con XOR contra su valor por defecto y cómo su empaquetado reduce cada palabra a un byte de etiqueta seguido solo de los bytes que no son cero.',
+    },
+    {
+      id: 'leer-sin-fiarse',
+      compromiso:
+        'Los ataques que debe resistir un lector de Cap’n Proto (punteros fuera de su segmento, punteros que se solapan para multiplicar el recorrido, objetos anidados a muchos niveles) y los límites que aplica la implementación en C++.',
+    },
+    {
+      id: 'columnas-de-arrow',
+      compromiso:
+        'La disposición física de Arrow con búferes alineados a 8 o 64 bytes, un mapa de validez de un bit por valor y desplazamientos para datos de longitud variable, como versión estándar de la disposición por columnas.',
+    },
+    {
+      id: 'mensajes-de-arrow',
+      compromiso:
+        'El formato de mensaje de Arrow para comunicar procesos: marca de continuación, longitud de metadatos, metadatos en FlatBuffers, relleno y cuerpo múltiplo de 8, y cómo un lote se lee sin copiar sus columnas.',
+    },
+    {
+      id: 'analizar-en-el-sitio',
+      compromiso:
+        'Cómo pugixml analiza XML dejando nombres y textos dentro del búfer de entrada, por qué ninguna transformación puede alargar el texto y qué gana al combinarlo con un archivo proyectado en copia en escritura.',
+    },
+    {
+      id: 'arbol-de-pugixml',
+      compromiso:
+        'Por qué pugixml guarda hijos y atributos en listas enlazadas y no en arrays, y cómo pedir los nodos en orden a un asignador por bloques conserva la localidad.',
+    },
+    {
+      id: 'elegir-formato',
+      compromiso:
+        'Cómo comparar formatos por bytes en la red, coste de leer un campo, posibilidad de modificar en el sitio, evolución del esquema y validación, y por qué no copiar suele significar mensajes más grandes.',
+    },
+  ],
+  prerrequisitos: ['salir-del-proceso', 'diseno-orientado-a-datos'],
+  dialogaCon: [
+    'structs-por-dentro',
+    'bytes-y-texto',
+    'archivos-en-memoria',
+    'llamadas-remotas',
+    'patrones-funcionales',
+  ],
+  hitos: ['ms-2026-zero-copy-wire-formats'],
+  laminas: ['lam-una-particula-en-cuatro-formatos'],
+  instrumentos: ['ins-codificar-varint', 'ins-seguir-desplazamientos'],
+  terminos: [
+    'serializar',
+    'varint',
+    'zigzag',
+    'tipo-de-cable',
+    'vtable-de-flatbuffers',
+    'formato-columnar',
+    'mapa-de-validez',
+    'analisis-en-el-sitio',
+  ],
+  fuentes: [
+    '16_esp_2026_protobuf_binary_wire_encoding',
+    '16_esp_2026_flatbuffers_white_paper',
+    '16_esp_2026_flatbuffers_internals',
+    '16_esp_2026_capnproto_encoding_spec',
+    '16_esp_2026_apache_arrow_columnar_memory_ipc_format',
+    '16_lib_2013_posa_parsing_xml_speed_of_light',
+  ],
+  hilos: ['particulas'],
+  hiperaristas: ['he-dsa-and-cache-conscious-layouts'],
+});
+
+const c32 = planificar({
+  id: 'colas-y-contrapresion',
+  titulo: 'Colas, lotes y contrapresión',
+  pregunta:
+    'Entre mi servidor y la base de datos pongo una cola para absorber los picos, pero cuando el productor va más rápido que el consumidor la cola crece, la latencia se dispara y al final se acaba la memoria: ¿cuánto cuesta cada mensaje que pasa por una cola y qué hago cuando se llena?',
+  promesa:
+    'Sabrás medir lo que cuesta un mensaje en una cola con cerrojos, con atómicas o con el anillo del Disruptor, aplicar contrapresión, descarte o servicio degradado cuando la cola se llena, y leer cómo Kafka, SEDA y ZeroMQ deciden dónde copiar, dónde agrupar y qué garantizar.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'dos-ritmos',
+      compromiso:
+        'Para qué sirve una cola entre un productor y un consumidor que van a ritmos distintos, y por qué en la práctica casi siempre está casi llena o casi vacía.',
+    },
+    {
+      id: 'colas-sin-limite',
+      compromiso:
+        'Qué le pasa a una cola sin límite cuando el productor es más rápido: primero crece la latencia de cada mensaje con la longitud de la cola y después se agota la memoria.',
+    },
+    {
+      id: 'cabeza-cola-y-tamano',
+      compromiso:
+        'Las variables de cabeza, cola y tamaño que escriben productores y consumidores, por qué suelen compartir línea de caché y cuánta coherencia de caché cuesta eso por mensaje.',
+    },
+    {
+      id: 'precio-de-un-cerrojo',
+      compromiso:
+        'La tabla de Thompson con quinientos millones de incrementos de un contador: un hilo solo, con cerrojo sin competencia, con dos hilos compitiendo, con CAS y con escritura volátil.',
+    },
+    {
+      id: 'anillo-del-disruptor',
+      compromiso:
+        'El anillo del Disruptor con todas sus entradas creadas al arrancar, tamaño potencia de dos con máscara, un solo hilo que escribe cada dato y barreras separadas para productores y consumidores.',
+    },
+    {
+      id: 'lotes-que-alcanzan',
+      compromiso:
+        'Por qué un consumidor que encuentra varias entradas nuevas puede procesarlas todas sin volver a sincronizarse, y cómo eso mantiene la latencia casi constante hasta saturar la memoria.',
+    },
+    {
+      id: 'un-anillo-para-un-grafo',
+      compromiso:
+        'Cómo encadenar etapas que dependen unas de otras sobre un único anillo sin poner una cola entre cada par, y por qué hay que separar en líneas distintas lo que escribe cada consumidor.',
+    },
+    {
+      id: 'cifras-del-disruptor',
+      compromiso:
+        'Las latencias por salto que mide Thompson para el Disruptor y para la cola bloqueante de Java, con media, percentiles y máximo, y la máquina y la versión de Java en que se midieron.',
+    },
+    {
+      id: 'etapas-de-seda',
+      compromiso:
+        'La arquitectura SEDA de etapas con cola de eventos, manejador y grupo de hilos propios, y qué significa que un servicio esté bien condicionado y se degrade poco a poco al pasar de su capacidad.',
+    },
+    {
+      id: 'contrapresion-o-descarte',
+      compromiso:
+        'Qué hacer cuando una cola finita rechaza un evento: bloquear al productor, tirar el evento o responder con un servicio peor, y adónde va la carga en cada caso.',
+    },
+    {
+      id: 'controladores-de-seda',
+      compromiso:
+        'Los controladores de SEDA que añaden o quitan hilos según la longitud de la cola y ajustan cuántos eventos procesa cada pasada según el ritmo de salida, con los umbrales del servidor Haboob.',
+    },
+    {
+      id: 'registro-de-kafka',
+      compromiso:
+        'Cómo guarda Kafka cada partición como un registro de segmentos al que solo se añade, por qué el identificador de un mensaje es su desplazamiento y qué índice mínimo guarda en memoria.',
+    },
+    {
+      id: 'consumidores-que-piden',
+      compromiso:
+        'Por qué en Kafka cada consumidor pide los datos y recuerda por dónde va, cómo eso le permite volver atrás y por qué los mensajes se borran por antigüedad y no al consumirse.',
+    },
+    {
+      id: 'del-disco-a-la-red',
+      compromiso:
+        'Por qué Kafka no guarda los mensajes en su propia memoria y deja el trabajo a la caché de páginas, y cuántas copias y llamadas al sistema quita sendfile al enviarlos.',
+    },
+    {
+      id: 'al-menos-una-vez',
+      compromiso:
+        'Qué garantiza Kafka en su artículo de 2011, por qué un mensaje puede llegar dos veces tras un fallo y qué haría falta para entregarlo exactamente una vez.',
+    },
+    {
+      id: 'mensajes-pequenos-y-grandes',
+      compromiso:
+        'Cómo ZeroMQ copia los mensajes pequeños dentro de su asa y pide memoria una sola vez para los grandes, con un contador de referencias, y por qué no hay una única estrategia mejor.',
+    },
+    {
+      id: 'lotes-solo-con-atasco',
+      compromiso:
+        'Por qué ZeroMQ agrupa mensajes solo en la capa más alta y solo cuando se acumulan, qué tiene que ver con el algoritmo de Nagle y cómo publica un lote entero con una sola operación atómica.',
+    },
+  ],
+  prerrequisitos: ['sin-cerrojos', 'patrones-de-concurrencia'],
+  dialogaCon: [
+    'leyes-del-rendimiento',
+    'datos-y-cache',
+    'salir-del-proceso',
+    'patrones-de-juegos',
+    'gfs-mapreduce-y-bigtable',
+    'resiliencia-entre-servicios',
+  ],
+  laboratorios: ['lab11'],
+  laminas: ['lam-anillo-del-disruptor'],
+  instrumentos: ['ins-lotes-que-alcanzan'],
+  terminos: [
+    'cola-acotada',
+    'contrapresion',
+    'descarte-de-carga',
+    'servicio-bien-condicionado',
+    'desplazamiento-en-un-registro',
+    'entrega-al-menos-una-vez',
+  ],
+  fuentes: [
+    '16_gui_2011_thompson_lmax_disruptor_whitepaper',
+    '16_pap_2001_welsh_culler_brewer_seda_sosp',
+    '16_pap_2011_kreps_narkhede_rao_kafka_distributed_log',
+    '16_lib_2012_aosa_v2_zeromq',
+  ],
+  lecturas: ['16_com_2003_hohpe_woolf_enterprise_integration_patterns'],
+  hiperaristas: ['he-concurrency-and-memory-models', 'he-distributed-systems-and-system-design'],
+});
+
 export const volumen7: PlanDeVolumen = {
   numero: 7,
   nombre: 'Sistemas',
@@ -3058,6 +3777,12 @@ export const volumen7: PlanDeVolumen = {
     c24,
     c25,
     c26,
+    c27,
+    c28,
+    c29,
+    c30,
+    c31,
+    c32,
   ],
 };
 

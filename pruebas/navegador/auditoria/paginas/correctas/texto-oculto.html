@@ -75,6 +75,9 @@
         height: 0;
         overflow: hidden;
       }
+      .contenido-oculto {
+        content-visibility: hidden;
+      }
       .pista {
         position: relative;
       }
@@ -105,6 +108,7 @@
       <button type="button" class="boton" popovertarget="ficha">Abrir la ficha</button>
       <dialog id="dialogo"><p>Un diálogo cerrado.</p></dialog>
       <div class="cajon"><p>El contenido de un cajón cerrado, con altura cero.</p></div>
+      <div class="contenido-oculto"><p>Un panel oculto con content-visibility.</p></div>
       <p class="pista">
         Una pista que aparece al pasar el ratón<span class="globo">El texto del globo</span>
       </p>

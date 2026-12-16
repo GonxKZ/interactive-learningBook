@@ -26,12 +26,14 @@ import {
   desplazarA,
   islasPendientes,
   letrasCargadas,
+  marcarAutoPintado,
   marcarParaCapturas,
   medidasParaRecorrer,
   observarSaltos,
   quitarFondosDeImpresion,
   saltosAnotados,
 } from './en-pagina.ts';
+import type { Salto } from './en-pagina.ts';
 import { medir } from './medidor.ts';
 
 export interface DefectoConRecorte extends Defecto {
@@ -70,8 +72,8 @@ text, tspan, textPath { fill: transparent !important; }
 [data-auditoria-texto-recortado] { background-image: none !important; background-color: transparent !important; }
 `;
 const SIN_FONDOS_DE_IMPRESION = `[data-auditoria-sin-fondo] { background: none !important; }`;
-/** Lo que se salta el navegador fuera de la ventana se pinta entero, para poder medirlo. */
-const TODO_PINTADO = `* { content-visibility: visible !important; }`;
+/** Lo que se salta el navegador fuera de la ventana (`content-visibility: auto`) se pinta entero. */
+const TODO_PINTADO = `[data-auditoria-pintar] { content-visibility: visible !important; }`;
 
 const ALTO_DE_FRANJA = 2048;
 const MARGEN_DE_RECORTE = 24;
@@ -181,7 +183,7 @@ async function abrir(
   url: string,
   condicion: Condicion,
   calma: () => Promise<void>,
-): Promise<void> {
+): Promise<readonly Salto[]> {
   if (condicion.texto200) {
     const cdp = await pagina.context().newCDPSession(pagina);
     await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
@@ -209,6 +211,11 @@ async function abrir(
   for (let intento = 0; intento < 100 && !(await pagina.evaluate(letrasCargadas)); intento += 1) {
     await pagina.waitForTimeout(FOTOGRAMAS);
   }
+  // Los saltos se leen aquí, una vez cargada e hidratada la página, antes de que la propia auditoría
+  // inyecte estilos, detenga animaciones o cancele y reanude animaciones infinitas al capturar.
+  await pagina.waitForTimeout(FOTOGRAMAS);
+  const saltos = condicion.impresion ? [] : await pagina.evaluate(saltosAnotados);
+  await pagina.evaluate(marcarAutoPintado);
   await pagina.evaluate(anadirEstilo, TODO_PINTADO);
   if (condicion.impresion) {
     await pagina.evaluate(quitarFondosDeImpresion);
@@ -216,6 +223,7 @@ async function abrir(
   }
   await pagina.evaluate(aquietar);
   await pagina.waitForTimeout(FOTOGRAMAS);
+  return saltos;
 }
 
 /** Franjas de como mucho 2048 px de alto que no parten ningún texto. */
@@ -346,7 +354,7 @@ export async function auditarCondicion(
     const pestana = await contexto.newPage();
     const vigia = vigilar(pestana, opciones.origen);
     await vigia.cortarAjenas();
-    await abrir(pestana, `${opciones.origen}${pagina}`, condicion, () => vigia.calma());
+    const saltos = await abrir(pestana, `${opciones.origen}${pagina}`, condicion, () => vigia.calma());
 
     const instantanea = await pestana.evaluate(medir, {
       excepciones: opciones.excepciones.flatMap(({ indice, excepcion }) =>
@@ -358,7 +366,7 @@ export async function auditarCondicion(
     const deContraste = condicion.contraste
       ? contrastes(instantanea, await medirContrastes(pestana, instantanea), yaTapados)
       : [];
-    const salto = condicion.impresion ? null : defectoDeSaltos(await pestana.evaluate(saltosAnotados));
+    const salto = condicion.impresion ? null : defectoDeSaltos(saltos);
 
     // Las excepciones del archivo se buscan por su número en la lista completa.
     const archivo: ExcepcionDeArchivo[] = [];

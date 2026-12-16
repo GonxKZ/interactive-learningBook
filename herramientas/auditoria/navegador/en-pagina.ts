@@ -106,8 +106,21 @@ export function letrasCargadas(): boolean {
 }
 
 /**
- * Deja la página quieta para medirla: animaciones terminadas (o detenidas, si no acaban nunca), vídeos
- * en pausa y sin foco, que haría parpadear el cursor.
+ * Marca lo que el navegador se salta fuera de la ventana (`content-visibility: auto`) para pintarlo
+ * antes de medir, sin destapar lo que se escondió a propósito con `content-visibility: hidden`.
+ */
+export function marcarAutoPintado(): void {
+  for (const el of document.querySelectorAll('*')) {
+    if (getComputedStyle(el).contentVisibility === 'auto') {
+      el.setAttribute('data-auditoria-pintar', '');
+    }
+  }
+}
+
+/**
+ * Deja la página quieta para medirla: animaciones terminadas (o detenidas en su inicio, si no acaban
+ * nunca, igual que hace Playwright al capturar), vídeos en pausa y sin foco, que haría parpadear el
+ * cursor.
  */
 export function aquietar(): void {
   for (const animacion of document.getAnimations()) {
@@ -115,6 +128,11 @@ export function aquietar(): void {
       animacion.finish();
     } catch {
       animacion.pause();
+      try {
+        animacion.currentTime = 0;
+      } catch {
+        // Animaciones cuya línea de tiempo no admite 0 se quedan pausadas donde estaban.
+      }
     }
   }
   for (const video of document.querySelectorAll('video')) video.pause();

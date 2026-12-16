@@ -18,10 +18,13 @@ const en = (fila: Fila, posicion: number, siNoHay: number): number => fila[posic
  */
 function ultimaFila(escrito: string, palabra: string, tope: number): Fila | null {
   const pasado = tope + 1;
-  let antepenultima: Fila = [];
-  let anterior: Fila = Array.from({ length: palabra.length + 1 }, (_, j) => Math.min(j, pasado));
+  const ancho = palabra.length + 1;
+  // Tres filas que se van turnando: crear una por letra era lo que más tiempo se llevaba.
+  let antepenultima = new Array<number>(ancho).fill(pasado);
+  let anterior = Array.from({ length: ancho }, (_, j) => Math.min(j, pasado));
+  let fila = new Array<number>(ancho);
   for (let i = 1; i <= escrito.length; i += 1) {
-    const fila = Array.from({ length: palabra.length + 1 }, () => pasado);
+    fila.fill(pasado);
     fila[0] = Math.min(i, pasado);
     let menor = fila[0];
     for (let j = Math.max(1, i - tope); j <= Math.min(palabra.length, i + tope); j += 1) {
@@ -38,8 +41,7 @@ function ultimaFila(escrito: string, palabra: string, tope: number): Fila | null
       menor = Math.min(menor, valor);
     }
     if (menor > tope) return null;
-    antepenultima = anterior;
-    anterior = fila;
+    [antepenultima, anterior, fila] = [anterior, fila, antepenultima];
   }
   return anterior;
 }

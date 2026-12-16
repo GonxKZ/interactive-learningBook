@@ -1942,6 +1942,476 @@ export const volumen5: PlanDeVolumen = {
         '09-2009-bolz-et-al-tracing-meta-level-pypy-jit',
       ],
     }),
+    planificar({
+      id: 'propiedad-en-rust',
+      titulo: 'En Rust cada valor tiene un dueño',
+      pregunta:
+        'Rust no tiene recolector y yo no escribo free. Entonces, ¿quién libera la memoria de mi programa, y en qué momento exacto?',
+      promesa:
+        'Sabrás decir en cada línea de un programa Rust quién es dueño de cada valor y cuándo se destruye, explicar qué cambia respecto a mover en C++ y por qué no ejecutar un destructor es seguro en Rust.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'tres-reglas',
+          compromiso:
+            'Las tres reglas de la propiedad (un dueño por valor, solo uno a la vez, se destruye al salir de ámbito) aplicadas a un String y a un Vec.',
+        },
+        {
+          id: 'de-wadler-a-cyclone',
+          compromiso:
+            'De dónde viene la idea: los tipos lineales de Wadler en 1990, las variables de un solo uso de Baker en 1995 y las regiones de Cyclone en 2002.',
+        },
+        {
+          id: 'lineal-frente-a-afin',
+          compromiso:
+            'Por qué Rust usa tipos afines (como mucho un uso) y no lineales (exactamente uno), y qué permite y qué deja sin garantizar esa elección.',
+        },
+        {
+          id: 'movimiento-destructivo',
+          compromiso:
+            'Qué hace let b = a con un valor que no es Copy: copia sus bytes, inutiliza a y no destruye nada, con el error E0382 al usar a.',
+        },
+        {
+          id: 'mover-en-cpp-y-en-rust',
+          compromiso:
+            'La diferencia con std::move de C++, donde el objeto movido sigue vivo y su destructor se ejecuta: dos destructores frente a un drop, medido.',
+        },
+        {
+          id: 'copy-y-clone',
+          compromiso:
+            'Qué tipos se copian solos (Copy), cuáles hay que clonar a mano (Clone) y por qué un tipo no puede ser Copy y tener Drop a la vez.',
+        },
+        {
+          id: 'orden-de-destruccion',
+          compromiso:
+            'En qué orden destruye Rust las variables de un bloque y los campos de un struct, comprobado imprimiendo desde Drop.',
+        },
+        {
+          id: 'banderas-de-drop',
+          compromiso:
+            'Cómo sabe el compilador si destruir un valor que se movió solo en una rama: una bandera booleana que se ve en el MIR.',
+        },
+        {
+          id: 'box-y-memoria-dinamica',
+          compromiso:
+            'Qué es Box<T> (un dueño de memoria dinámica que ocupa un puntero) y por qué Option<Box<T>> ocupa lo mismo.',
+        },
+        {
+          id: 'propiedad-al-llamar',
+          compromiso:
+            'Qué pasa con la propiedad al pasar un valor a una función y al devolverlo, y por qué eso lleva a querer prestar.',
+        },
+        {
+          id: 'olvidar-es-seguro',
+          compromiso:
+            'Por qué mem::forget y Box::leak son seguros desde RFC 1066, la historia de thread::scoped que lo provocó y la fuga que mide valgrind.',
+        },
+        {
+          id: 'propiedad-y-raii',
+          compromiso:
+            'Qué comparte la propiedad de Rust con RAII de C++ (destruir al salir de ámbito) y qué añade (no poder usar lo movido, comprobado al compilar).',
+        },
+      ],
+      prerrequisitos: ['raii', 'mover', 'recolectar-basura'],
+      dialogaCon: ['teoria-de-tipos', 'prestamos', 'cuatro-regimenes-de-memoria', 'punteros-inteligentes'],
+      hitos: ['ms-2002-linear-affine-types-cyclone'],
+      hiperaristas: ['he-full-stack-memory-and-ownership'],
+      instrumentos: ['ins-dueno-y-movimientos'],
+      laminas: ['lam-mover-en-cpp-y-en-rust'],
+      rayosx: ['rx-banderas-de-drop'],
+      terminos: ['propietario', 'movimiento-destructivo', 'bandera-de-drop'],
+      fuentes: [
+        '10-2026-the-rust-programming-language-print',
+        '10-1990-wadler-linear-types-can-change-the-world',
+        '10-1995-baker-use-once-variables-and-linear-objects',
+        '10-2002-grossman-et-al-region-based-memory-management-in-cyclone',
+        '10-2026-rustonomicon-print',
+        '10-2026-rust-std-mem-forget',
+        '10-2015-rfc-1066-safe-mem-forget',
+        '10-2026-rust-std-drop',
+      ],
+      lecturas: [
+        '10-2026-rust-std-boxed',
+        '10-2026-rust-by-example-print',
+        '10-ref-1998-ownership-types-for-flexible-alias-protection-oopsla-1998',
+        '10-ref-2014-the-rust-language-acm-sigada-hilt-14-pp',
+        '10-ref-2021-programming-rust-fast-safe-systems-development-2nd-edition',
+      ],
+    }),
+    planificar({
+      id: 'prestamos',
+      titulo: 'Prestar un valor sin entregarlo',
+      pregunta:
+        '¿Por qué Rust no me deja hacer push en un vector mientras tengo una referencia a uno de sus elementos, si en C++ compila sin quejarse?',
+      promesa:
+        'Sabrás leer los errores del comprobador de préstamos, decir dónde empieza y dónde acaba cada préstamo, y explicar qué cambiaron NLL, los préstamos en dos fases y Polonius.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'prestar-en-vez-de-mover',
+          compromiso: 'Por qué existen las referencias & y &mut: usar un valor sin quitárselo a su dueño.',
+        },
+        {
+          id: 'reglas-de-los-prestamos',
+          compromiso:
+            'Las dos reglas: varios préstamos compartidos o uno mutable, y ninguna referencia que viva más que su valor, con el error que da romper cada una.',
+        },
+        {
+          id: 'aliasing-xor-mutabilidad',
+          compromiso:
+            'Qué problemas quita la primera regla: iteradores invalidados, referencias a un buffer que se ha movido y carreras de datos, con el ejemplo de C++ que compila y falla.',
+        },
+        {
+          id: 'referencias-colgantes',
+          compromiso:
+            'Cómo impide la segunda regla devolver una referencia a una variable local (E0597, E0106).',
+        },
+        {
+          id: 'leer-errores-del-comprobador',
+          compromiso:
+            'Cómo leer un mensaje de error de préstamos: dónde se crea el préstamo, dónde se usa y dónde choca, con E0502, E0499 y E0505.',
+        },
+        {
+          id: 'prestamos-sobre-el-mir',
+          compromiso:
+            'Por qué el comprobador trabaja sobre el MIR y no sobre el código fuente, y qué comprueba según la guía de rustc.',
+        },
+        {
+          id: 'tiempos-de-vida-no-lexicos',
+          compromiso:
+            'Qué cambió RFC 2094 en 2018: un préstamo dura hasta su último uso en el grafo de control y no hasta el final del bloque.',
+        },
+        {
+          id: 'prestamos-en-dos-fases',
+          compromiso:
+            'Por qué compila vec.push(vec.len()): el préstamo mutable se reserva primero y se activa después (RFC 2025), y por qué no vale con una referencia explícita.',
+        },
+        {
+          id: 'lo-que-nll-rechaza',
+          compromiso:
+            'El caso que NLL rechaza aunque es correcto (devolver una referencia desde una rama, el «problem case #3») y cómo se rodea en Rust estable.',
+        },
+        {
+          id: 'polonius',
+          compromiso:
+            'La formulación de Matsakis de 2018, donde una región es un conjunto de préstamos, y Polonius aceptando en esta máquina el caso que NLL rechaza.',
+        },
+        {
+          id: 'prestamos-y-rendimiento',
+          compromiso:
+            'Por qué las reglas de préstamo dejan al compilador suponer que dos &mut no se solapan, y qué optimizaciones permite eso.',
+        },
+        {
+          id: 'escenas-de-prestamos',
+          compromiso:
+            'Las tres escenas del laboratorio 7 sobre préstamos: el préstamo colgante, aliasing o mutación y el préstamo que acaba en su último uso.',
+        },
+      ],
+      prerrequisitos: ['propiedad-en-rust', 'referencias'],
+      dialogaCon: ['errores-de-memoria', 'lifetimes', 'mutabilidad-interior', 'tipo-efectivo-y-aliasing'],
+      hitos: ['ms-2015-rust-ownership-borrow-checker'],
+      seccionesOrigen: [10],
+      laboratorios: ['lab07'],
+      instrumentos: ['ins-vida-de-un-prestamo'],
+      laminas: ['lam-reglas-de-los-prestamos'],
+      terminos: [
+        'prestamo',
+        'comprobador-de-prestamos',
+        'aliasing-xor-mutabilidad',
+        'tiempo-de-vida-no-lexico',
+        'prestamo-en-dos-fases',
+        'mir',
+      ],
+      fuentes: [
+        '10-2026-the-rust-programming-language-print',
+        '10-2017-rfc-2094-nll',
+        '10-2017-rfc-2025-nested-method-calls',
+        '10-2018-matsakis-alias-based-formulation-borrow-checker',
+        '10-2026-polonius-book-print',
+        '10-2026-rustc-dev-guide-print',
+      ],
+      lecturas: ['10-ref-2022-rust-for-rustaceans-idiomatic-programming-for-experienced-de'],
+    }),
+    planificar({
+      id: 'lifetimes',
+      titulo: 'Cuánto dura un préstamo',
+      pregunta:
+        "¿Qué significa de verdad el 'a de una firma de Rust, por qué casi nunca hay que escribirlo y por qué cuando lo escribo el error a veces empeora?",
+      promesa:
+        'Sabrás leer cualquier firma con tiempos de vida, aplicar a mano las reglas de elisión, decir qué relación entre regiones exige un programa y por qué un tipo es covariante o invariante.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'que-es-un-tiempo-de-vida',
+          compromiso:
+            'Qué es un tiempo de vida: el nombre de una parte del programa durante la que una referencia debe ser válida, que no cambia cuándo se libera nada.',
+        },
+        {
+          id: 'tiempos-de-vida-en-firmas',
+          compromiso:
+            'Para qué hacen falta en las firmas: decir de qué argumento sale la referencia que se devuelve, con el E0106 de una función que recibe dos &str.',
+        },
+        {
+          id: 'reglas-de-elision',
+          compromiso:
+            'Las reglas de elisión de RFC 141 y por qué evitan escribir tiempos de vida en la mayoría de las firmas (un 87 % según su repaso de la biblioteca estándar).',
+        },
+        {
+          id: 'static',
+          compromiso:
+            "Qué significan &'static y T: 'static, y por qué un String propio cumple T: 'static aunque se destruya enseguida.",
+        },
+        {
+          id: 'relaciones-entre-regiones',
+          compromiso:
+            "Cómo se leen 'a: 'b y T: 'a, y qué relaciones tiene que deducir el compilador en una función con dos referencias.",
+        },
+        {
+          id: 'subtipado-y-varianza',
+          compromiso:
+            "Por qué &'static str sirve donde se pide &'a str, qué es covariante, contravariante e invariante, y por qué &mut T es invariante en T.",
+        },
+        {
+          id: 'phantom-data',
+          compromiso:
+            'Para qué sirve PhantomData: declarar la varianza y la propiedad de un tipo que guarda un puntero crudo en vez del dato (RFC 738).',
+        },
+        {
+          id: 'represtamos',
+          compromiso:
+            'Qué es un represtamo implícito (&mut *r) y por qué se puede pasar la misma &mut a dos llamadas pero no moverla y seguir usándola.',
+        },
+        {
+          id: 'limites-de-orden-superior',
+          compromiso: "Qué es un límite for<'a> y por qué aparece con las clausuras que reciben referencias.",
+        },
+        {
+          id: 'comprobacion-de-drop',
+          compromiso:
+            'Por qué un destructor genérico puede leer datos ya destruidos, cómo lo impide la comprobación de drop (RFC 769 y 1238) y la historia del atributo «largo y feo».',
+        },
+        {
+          id: 'regiones-del-ml-kit',
+          compromiso:
+            'Las regiones de Tofte y Talpin en el ML Kit (una pila de regiones que el compilador asigna y libera enteras) comparadas con los tiempos de vida, que no deciden dónde se guarda nada.',
+        },
+      ],
+      prerrequisitos: ['prestamos', 'teoria-de-tipos'],
+      dialogaCon: ['ambito-y-vida', 'rasgos-en-rust', 'unsafe-rust', 'arenas-pools-y-slabs'],
+      instrumentos: ['ins-regiones-de-vida'],
+      laminas: ['lam-varianza', 'lam-pila-de-regiones'],
+      terminos: [
+        'tiempo-de-vida',
+        'elision-de-tiempos-de-vida',
+        'represtamo',
+        'comprobacion-de-drop',
+        'limite-de-orden-superior',
+      ],
+      fuentes: [
+        '10-2014-rfc-0141-lifetime-elision',
+        '10-2014-rfc-0738-variance',
+        '10-2013-rfc-0769-sound-generic-drop',
+        '10-2015-rfc-1238-nonparametric-dropck',
+        '10-2026-rustonomicon-print',
+        '10-2026-the-rust-reference-print',
+        '10-2025-tofte-birkedal-elsman-hallenberg-programming-with-regions-mlkit',
+      ],
+      lecturas: ['10-ref-1997-region-based-memory-management-information-and-computation-1'],
+    }),
+    planificar({
+      id: 'rasgos-en-rust',
+      titulo: 'Rasgos y genéricos en Rust',
+      pregunta:
+        'Si escribo una función genérica en Rust, ¿el compilador genera una copia para cada tipo como en C++, o pasa por una tabla como en Java? ¿Y puedo elegir?',
+      promesa:
+        'Sabrás decidir entre genéricos y objetos rasgo midiendo lo que cuesta cada uno, leer las reglas de coherencia y compatibilidad con dyn, y usar el sistema de tipos para que un protocolo mal usado no compile.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'rasgos',
+          compromiso:
+            'Qué es un rasgo (un conjunto de métodos y tipos asociados que un tipo implementa) y en qué se parece y se diferencia de una interfaz de Java o un concepto de C++.',
+        },
+        {
+          id: 'genericos-con-limites',
+          compromiso:
+            'Cómo se escribe una función genérica con límites de rasgo (T: Forma, where) y qué comprueba el compilador antes de generar código.',
+        },
+        {
+          id: 'una-copia-por-tipo',
+          compromiso:
+            'Cómo genera rustc una copia de cada función genérica por tipo, vista con nm en esta máquina, y lo que cuesta en tamaño de binario y tiempo de compilación.',
+        },
+        {
+          id: 'objetos-rasgo',
+          compromiso:
+            'Qué es un &dyn Rasgo: un puntero al dato y otro a una tabla de funciones, 16 bytes, y qué cuesta llamar a través de él.',
+        },
+        {
+          id: 'compatibilidad-con-dyn',
+          compromiso:
+            'Qué rasgos pueden usarse como objeto según la Reference y por qué uno con métodos genéricos o que devuelven Self no puede (E0038).',
+        },
+        {
+          id: 'regla-del-huerfano',
+          compromiso:
+            'Por qué no se puede implementar un rasgo ajeno para un tipo ajeno (E0117) y qué evita: dos bibliotecas con implementaciones que chocan.',
+        },
+        {
+          id: 'tipos-asociados',
+          compromiso:
+            'Para qué sirven los tipos asociados (Iterator::Item) frente a un parámetro de tipo, y qué añaden los tipos asociados genéricos de RFC 1598.',
+        },
+        {
+          id: 'genericos-sobre-constantes',
+          compromiso:
+            'Qué permiten los genéricos sobre constantes de RFC 2000: código que vale para arrays de cualquier tamaño sin perder el tamaño en el tipo.',
+        },
+        {
+          id: 'estado-de-tipo',
+          compromiso:
+            'Cómo se guarda el estado de un protocolo en el tipo (Archivo<Cerrado>, Archivo<Abierto>) para que llamar en mal momento no compile, con la idea de Aldrich de 2009.',
+        },
+        {
+          id: 'tipos-avanzados-y-personas',
+          compromiso:
+            'Qué encontraron Coblenz y otros en 2020 al estudiar si la propiedad y el estado de tipo se pueden usar en la práctica.',
+        },
+        {
+          id: 'nuevo-tipo',
+          compromiso:
+            'El patrón newtype: envolver un tipo para darle otro significado o implementar rasgos ajenos, sin coste en memoria.',
+        },
+        {
+          id: 'optimizacion-de-nicho',
+          compromiso:
+            'Por qué Option<&T> y Option<Box<T>> ocupan lo mismo que el puntero: Rust usa el valor imposible (nulo) para el None.',
+        },
+        {
+          id: 'rust-en-el-comparador',
+          compromiso:
+            'La escena de Rust del laboratorio 6: la misma función genérica monomorfizada y con dyn, comparada con el borrado de Java y las plantillas de C++.',
+        },
+        {
+          id: 'edicion-2024',
+          compromiso:
+            'Qué es una edición de Rust, cómo se elige en Cargo.toml y qué cambios de la edición 2024 afectan a los capítulos de este volumen.',
+        },
+      ],
+      prerrequisitos: ['propiedad-en-rust', 'genericos-comparados', 'genericos-en-java'],
+      dialogaCon: ['conceptos', 'herencia-y-despacho', 'borrado-de-tipos', 'idiomas-de-cpp-y-rust'],
+      hitos: ['ms-2009-aldrich-typestate-ownership-usability', 'ms-2025-rust-edition-2024-std-primitives'],
+      hiperaristas: ['he-type-systems-generics-and-polymorphism', 'he-design-patterns-across-every-domain'],
+      seccionesOrigen: [41],
+      laboratorios: ['lab06'],
+      instrumentos: ['ins-estado-de-tipo'],
+      laminas: ['lam-puntero-ancho'],
+      rayosx: ['rx-monomorfizacion'],
+      terminos: [
+        'rasgo',
+        'objeto-rasgo',
+        'puntero-ancho',
+        'coherencia-de-rasgos',
+        'tipo-asociado',
+        'estado-de-tipo',
+        'optimizacion-de-nicho',
+        'nuevo-tipo',
+      ],
+      fuentes: [
+        '10-2026-the-rust-reference-print',
+        '10-2016-rfc-1598-generic-associated-types',
+        '10-2017-rfc-2000-const-generics',
+        '10-2009-aldrich-et-al-typestate-oriented-programming-oopsla09',
+        '10-2020-coblenz-aldrich-myers-sunshine-ownership-and-typestate-obsidian',
+        '10-2024-drysdale-effective-rust-print',
+        '10-2026-rust-design-patterns-print',
+        '10-2026-rust-edition-guide-print',
+      ],
+      lecturas: [
+        '10-2026-nethercote-rust-performance-book-print',
+        '10-ref-1986-typestate-a-programming-language-concept-for-enhancing-softw',
+      ],
+    }),
+    planificar({
+      id: 'mutabilidad-interior',
+      titulo: 'Cambiar algo a través de una referencia compartida',
+      pregunta:
+        'Necesito un grafo cuyos nodos se apunten entre sí y puedan cambiar. Si Rust solo deja un &mut a la vez, ¿cómo se hace sin unsafe, y qué cuesta?',
+      promesa:
+        'Sabrás elegir entre Cell, RefCell, Rc, Weak y sus versiones para hilos, decir qué comprueba cada uno y cuándo, y encontrar y romper un ciclo de Rc que pierde memoria.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'cuando-la-regla-no-basta',
+          compromiso:
+            'Qué programas no caben en la regla de varios lectores o un escritor: grafos con punteros cruzados, cachés que se rellenan al leer, contadores compartidos.',
+        },
+        {
+          id: 'cell',
+          compromiso:
+            'Cómo deja Cell cambiar un valor a través de & sin peligro: copia dentro y fuera y nunca presta el interior.',
+        },
+        {
+          id: 'refcell',
+          compromiso:
+            'Cómo lleva RefCell la cuenta de préstamos en ejecución, qué devuelve try_borrow_mut y el pánico «RefCell already borrowed» al romper la regla.',
+        },
+        {
+          id: 'unsafecell',
+          compromiso:
+            'Por qué todas las celdas se apoyan en UnsafeCell: sin él, cambiar datos detrás de un &T es comportamiento indefinido porque el compilador da por hecho que no cambian.',
+        },
+        {
+          id: 'rc-compartir-sin-hilos',
+          compromiso:
+            'Qué es Rc<T>: varios dueños de un mismo valor con un contador no atómico, y por qué Rc<RefCell<T>> es la combinación habitual.',
+        },
+        {
+          id: 'ciclos-de-rc',
+          compromiso:
+            'Por qué un ciclo de Rc no se libera nunca, con la fuga que mide valgrind, y por qué el libro dice que evitar fugas no es una garantía de Rust.',
+        },
+        {
+          id: 'weak',
+          compromiso:
+            'Cómo rompe Weak un ciclo: no mantiene vivo el valor, upgrade devuelve None cuando ya se destruyó y la reserva vive mientras quede algún Weak.',
+        },
+        {
+          id: 'listas-enlazadas',
+          compromiso:
+            'Lo que enseña «Too Many Linked Lists»: una pila persistente con Rc, una cola doble con Rc<RefCell> y por qué la buena acaba en unsafe.',
+        },
+        {
+          id: 'versiones-para-hilos',
+          compromiso:
+            'Qué cambian Arc, Mutex, RwLock, OnceLock y los atómicos respecto a Rc, RefCell y Cell, y por qué Arc cuesta una instrucción lock por clonación.',
+        },
+        {
+          id: 'ghostcell',
+          compromiso:
+            'La idea de GhostCell (2021): separar el permiso para cambiar de los datos, para tener estructuras con punteros cruzados sin comprobaciones en ejecución.',
+        },
+        {
+          id: 'escena-del-ciclo',
+          compromiso:
+            'La escena del laboratorio 7 sobre Rc: el ciclo que pierde memoria, el mismo grafo con Weak, y el ciclo equivalente con shared_ptr de C++.',
+        },
+      ],
+      prerrequisitos: ['prestamos', 'punteros-inteligentes'],
+      dialogaCon: ['recolectar-basura', 'pyobject', 'hilos-en-rust', 'unsafe-rust'],
+      laboratorios: ['lab07'],
+      instrumentos: ['ins-contadores-de-rc'],
+      laminas: ['lam-familia-de-celdas'],
+      terminos: ['mutabilidad-interior'],
+      fuentes: [
+        '10-2026-rust-std-cell',
+        '10-2026-rust-std-unsafecell',
+        '10-2026-rust-std-rc',
+        '10-2026-the-rust-programming-language-print',
+        '10-2026-too-many-linked-lists-print',
+      ],
+      lecturas: ['10-2021-yanovski-dang-jung-dreyer-ghostcell-icfp21'],
+    }),
   ],
 };
 

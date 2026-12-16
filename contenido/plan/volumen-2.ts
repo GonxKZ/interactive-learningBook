@@ -20,6 +20,9 @@
  *   trabajo, grupos de control y NUMA.
  * - `seccionesOrigen` queda vacío en todo el volumen: las 49 secciones de la conversación de origen
  *   tratan de C++ y las desarrolla el volumen 4.
+ * - `alineacion`, `representacion-de-valor` y `estado` no son términos de este volumen: los construye
+ *   el volumen 1 (`bytes-y-texto` y `que-es-calcular`), que se lee antes, y aquí se usan sin definirlos
+ *   otra vez.
  * - Al final del archivo hay tres listas que el contrato todavía no recoge: las escenas de lab03 y
  *   lab04 repartidas por capítulo, las disecciones y los hitos que el volumen menciona sin contar.
  */
@@ -1610,6 +1613,242 @@ const virtualizacionYContenedores = planificar({
   ],
 });
 
+const objetosYValores = planificar({
+  id: 'objetos-y-valores',
+  titulo: 'Qué hay en la memoria',
+  pregunta: 'Si 0.0 y -0.0 son iguales, ¿por qué memcmp dice que sus bytes son distintos?',
+  promesa:
+    'Sabrás distinguir valor, representación, almacenamiento, objeto, variable e instancia, decir de cuántas maneras se puede llegar a un objeto y qué guarda cada una, y explicar qué quiere decir «objeto» en C, C++, Java, Python y Rust.',
+  bloques: ['D'],
+  temas: [
+    {
+      id: 'valor-y-representacion',
+      compromiso:
+        'Distinguir el valor (lo que significa) de la representación de objeto (los bytes que lo guardan) con `0.0` y `-0.0`, y explicar por qué dos valores iguales pueden tener bytes distintos.',
+    },
+    {
+      id: 'representacion-de-valor',
+      compromiso:
+        'Separar la representación de valor (los bits que cuentan) de los bytes de relleno, y explicar por qué dos `struct` iguales miembro a miembro pueden dar distinto en `memcmp`.',
+    },
+    {
+      id: 'ver-los-bytes',
+      compromiso:
+        'Leer los bytes de cualquier objeto a través de `unsigned char` y decir qué garantiza la norma de C cuando se hace.',
+    },
+    {
+      id: 'almacenamiento',
+      compromiso:
+        'Definir el almacenamiento como bytes con dirección, y explicar con la norma de C por qué un objeto es una región de almacenamiento cuyo contenido puede representar valores.',
+    },
+    {
+      id: 'objeto-en-c-y-en-cpp',
+      compromiso:
+        'Comparar la definición de objeto de C (una región de almacenamiento) con la de C++ (algo que se crea, con tipo, tamaño y vida) y decir qué cambia en la práctica.',
+    },
+    {
+      id: 'subobjetos',
+      compromiso:
+        'Explicar qué es un subobjeto (un miembro, un elemento de un array, la base de una clase) y cómo se relaciona su vida con la del objeto que lo contiene.',
+    },
+    {
+      id: 'instancia',
+      compromiso:
+        'Explicar qué se añade al llamar «instancia» a un objeto (verlo como ejemplar de un tipo) y por qué en C un `int` es tan objeto como cualquier instancia de una clase.',
+    },
+    {
+      id: 'variable',
+      compromiso:
+        'Definir una variable como un objeto, o una referencia, que tiene nombre, y señalar lo que guarda valores sin ser una variable: temporales, objetos dinámicos, elementos de un array.',
+    },
+    {
+      id: 'el-sitio-y-lo-que-contiene',
+      compromiso:
+        'Explicar la distinción de Strachey de 1967 entre el sitio (L-value) y lo que hay dentro (R-value), y reconocerla en los dos lados de `x = x + 1`.',
+    },
+    {
+      id: 'direccion-y-puntero',
+      compromiso:
+        'Distinguir una dirección (un número) de un puntero (un valor con tipo que guarda una dirección y, como se verá más adelante, de dónde viene), y explicar por qué no son intercambiables.',
+    },
+    {
+      id: 'handle-e-indice',
+      compromiso:
+        'Explicar qué es un handle (un número que solo entiende quien lo emitió) y qué es un índice (una posición en una colección), y qué ganan frente a un puntero cuando el array se mueve.',
+    },
+    {
+      id: 'cinco-formas-de-llegar',
+      compromiso:
+        'Comparar las cinco maneras de llegar a un objeto (dirección, puntero, referencia, handle e índice) por lo que guardan, lo que se puede hacer con ellas y lo que sigue valiendo cuando el objeto cambia de sitio.',
+    },
+    {
+      id: 'objetos-sin-sitio',
+      compromiso:
+        'Explicar por qué un objeto del programa puede no ocupar memoria al ejecutarse (vive en un registro o el compilador lo elimina) y por qué eso no cambia lo que el programa significa, con la máquina abstracta de la norma de C.',
+    },
+    {
+      id: 'identidad-e-igualdad',
+      compromiso:
+        'Distinguir identidad de igualdad, y explicar por qué en CPython dos enteros iguales calculados por separado son el mismo objeto si valen 256 y dos objetos distintos si valen 257, un detalle de CPython que el lenguaje no promete.',
+    },
+    {
+      id: 'objeto-en-otros-lenguajes',
+      compromiso:
+        'Explicar qué es un objeto en Java (una instancia de una clase o un array, y las referencias son punteros a ellos), en Python (algo con identidad, tipo y valor) y en Rust (que habla de lugares y valores), y qué cambia respecto a C.',
+    },
+    {
+      id: 'mito-del-objeto-en-el-monton',
+      compromiso:
+        'Refutar el mito 3 («todo objeto es una instancia de una clase en el montón») con un `int` local de C, un objeto de C++ con duración automática y un valor de Rust que nunca pasa por el montón.',
+    },
+  ],
+  prerrequisitos: ['bytes-y-texto', 'coma-flotante', 'memoria-virtual'],
+  dialogaCon: [
+    'que-es-un-tipo',
+    'referencias',
+    'categorias-de-valor',
+    'objetos-en-java',
+    'pyobject',
+    'propiedad-en-rust',
+    'procedencia-de-punteros',
+  ],
+  hiperaristas: ['he-full-stack-memory-and-ownership'],
+  mitos: [3],
+  laboratorios: ['lab04'],
+  laminas: ['lam-objeto-valor-y-representacion', 'lam-cinco-formas-de-llegar'],
+  instrumentos: ['ins-bytes-de-un-valor'],
+  rayosx: ['rx-mismo-valor-distintos-bytes', 'rx-identidad-o-igualdad'],
+  terminos: [
+    'objeto',
+    'instancia',
+    'variable',
+    'valor',
+    'representacion-de-objeto',
+    'almacenamiento',
+    'puntero',
+    'handle',
+    'indice',
+  ],
+  fuentes: [
+    '04-especificacion-2024-wg14-c23-n3220',
+    '07-spec-2023-wg21-cpp23-n4950',
+    '05-1967-strachey-fundamental-concepts-in-programming-languages',
+    '04-libro-2024-modern-c',
+    '09-2026-jls27',
+    '08-guide-2026-python-datamodel',
+    '10-2026-the-rust-reference-print',
+    '04-guia_curso-2018-floooh-handles',
+    '04-guia_curso-2018-ralfj-ptr1',
+    '04-paper-2008-leroy-compcert-2008',
+  ],
+  hilos: ['particulas'],
+});
+
+const ambitoYVida = planificar({
+  id: 'ambito-y-vida',
+  titulo: 'Cuatro preguntas sobre un nombre',
+  pregunta: 'Si un nombre deja de verse, ¿deja de existir lo que nombraba?',
+  promesa:
+    'Sabrás decir de cualquier declaración dónde se ve, quién más puede referirse a lo mismo, cuánto dura su sitio y cuándo hay algo vivo en él.',
+  bloques: ['D'],
+  temas: [
+    {
+      id: 'nombre-y-entidad',
+      compromiso:
+        'Distinguir un identificador, un nombre y lo que nombra, y decir qué queda de cada uno en el ejecutable.',
+    },
+    {
+      id: 'ambito-es-texto',
+      compromiso:
+        'Señalar la región exacta del texto en la que un nombre se puede usar, dónde empieza y dónde acaba.',
+    },
+    {
+      id: 'ocultacion',
+      compromiso: 'Explicar qué le ocurre a una variable cuando otra, más adentro, usa su nombre.',
+    },
+    {
+      id: 'ambito-dinamico',
+      compromiso: 'Distinguir el ámbito léxico del dinámico y reconocer el segundo en un programa real.',
+    },
+    {
+      id: 'enlace',
+      compromiso: 'Decidir si dos declaraciones en sitios distintos hablan de la misma entidad.',
+    },
+    {
+      id: 'duraciones',
+      compromiso:
+        'Nombrar las cuatro duraciones de almacenamiento y decir qué las decide, cuándo empiezan y cuándo acaban.',
+    },
+    {
+      id: 'anidamiento-y-pila',
+      compromiso: 'Explicar por qué las variables automáticas caben en una pila y la memoria dinámica no.',
+    },
+    {
+      id: 'un-nombre-muchos-objetos',
+      compromiso:
+        'Explicar cómo un solo nombre designa varios objetos a la vez en la recursión y entre hilos.',
+    },
+    {
+      id: 'vida-util',
+      compromiso: 'Separar el almacenamiento del objeto vivo y contar en qué difieren C y C++.',
+    },
+    {
+      id: 'desajustes',
+      compromiso:
+        'Clasificar un puntero colgante, una fuga, una variable oculta y un sitio sin objeto según la pregunta que falla.',
+    },
+    {
+      id: 'static-segun-donde',
+      compromiso: 'Decir a qué pregunta contesta `static` en cada posición.',
+    },
+    {
+      id: 'otros-lenguajes',
+      compromiso:
+        'Responder a las cuatro preguntas en Java, Python y Rust, y no confundir el lifetime de Rust con la vida útil.',
+    },
+    {
+      id: 'interrogar-una-declaracion',
+      compromiso: 'Aplicar el procedimiento completo a una declaración desconocida.',
+    },
+  ],
+  prerrequisitos: ['objetos-y-valores', 'llamadas-y-pila'],
+  dialogaCon: [
+    'algol-y-bloques',
+    'de-cpl-a-c',
+    'unidades-de-traduccion',
+    'clausuras',
+    'categorias-de-valor',
+    'construir-y-destruir',
+    'raii',
+    'lifetimes',
+    'recolectar-basura',
+  ],
+  mitos: [6],
+  instrumentos: ['ins-texto-y-tiempo'],
+  rayosx: ['rx-nombre-desaparece'],
+  terminos: [
+    'identificador',
+    'nombre',
+    'ambito',
+    'ocultacion',
+    'enlace',
+    'duracion-de-almacenamiento',
+    'vida-util',
+  ],
+  fuentes: [
+    '05-1960-naur-backus-report-algol60',
+    '05-1967-richards-bcpl-reference-manual-mac-m-352',
+    '05-1967-strachey-fundamental-concepts-in-programming-languages',
+    '05-2005-wirth-good-ideas-through-the-looking-glass',
+    '05-1993-ritchie-hopl2-development-of-c-language-pdf',
+    '04-especificacion-2024-wg14-c23-n3220',
+    '07-spec-2023-wg21-cpp23-n4950',
+    '09-2026-python-executionmodel',
+    '10-2017-rfc-2094-nll',
+    '05-1979-mccarthy-hopl1-history-of-lisp',
+  ],
+});
+
 /** Una escena de un laboratorio y el capítulo que la usa. */
 interface EscenaDeLaboratorio {
   readonly capitulo: IdCapitulo;
@@ -1737,10 +1976,18 @@ export const escenasDelVolumen2: readonly EscenaDeLaboratorio[] = [
     escena: 'rss-frente-a-pss',
     queEnsena: 'Cuatro procesos que comparten memoria y cómo cambian RSS y PSS cuando mueren.',
   },
+  {
+    capitulo: 'objetos-y-valores',
+    laboratorio: 'lab04',
+    escena: 'punteros-handles-e-indices',
+    queEnsena: 'Un array que se mueve y qué sigue valiendo: el puntero, el handle o el índice.',
+  },
 ];
 
 /** Disecciones del volumen: cada una desmonta una sola línea de código. */
-export const diseccionesDelVolumen2: Readonly<Partial<Record<IdCapitulo, readonly IdDiseccion[]>>> = {};
+export const diseccionesDelVolumen2: Readonly<Partial<Record<IdCapitulo, readonly IdDiseccion[]>>> = {
+  'ambito-y-vida': ['dis-static'],
+};
 
 /**
  * Hitos que el volumen menciona sin contar su historia. Los declara un capítulo de otro volumen. El de
@@ -1752,6 +1999,11 @@ export const hitosQueSoloMencionaElVolumen2: Readonly<Partial<Record<IdCapitulo,
   'llamadas-al-sistema': ['ms-2018-meltdown-spectre'],
   tlb: ['ms-2007-drepper-memory'],
   'medir-la-memoria': ['ms-2007-drepper-memory'],
+  'ambito-y-vida': [
+    'ms-1960-algol60-bnf-blocks',
+    'ms-1967-bcpl-systems-portability',
+    'ms-1960-mccarthy-lisp-gc',
+  ],
 };
 
 export const volumen2: PlanDeVolumen = {
@@ -1777,6 +2029,8 @@ export const volumen2: PlanDeVolumen = {
     medirLaMemoria,
     sistemasDeArchivos,
     virtualizacionYContenedores,
+    objetosYValores,
+    ambitoYVida,
   ],
 };
 

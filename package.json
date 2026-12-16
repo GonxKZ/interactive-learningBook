@@ -31,7 +31,7 @@
     "mutacion": "stryker run",
     "guardia": "node herramientas/repo/guardia-publicacion.ts",
     "mensajes": "node herramientas/repo/verificar-mensajes.ts",
-    "verificar": "pnpm guardia && pnpm formato:comprobar && pnpm tipos && pnpm lint && pnpm pruebas",
+    "verificar": "pnpm guardia && pnpm formato:comprobar && pnpm tipos && pnpm lint && pnpm pruebas:cobertura",
     "postinstall": "git config core.hooksPath .githooks 2>/dev/null || true"
   },
   "dependencies": {

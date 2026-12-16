@@ -62,11 +62,13 @@ export interface Motor<Configuracion, Estado, Accion, Suceso> {
    * Una acción que no procede devuelve el mismo estado y un suceso que explica por qué.
    */
   readonly reducir: (estado: Estado, accion: Accion) => Transicion<Estado, Suceso>;
-  /** Acción que elegiría la simulación si nadie interviene; `null` cuando ha terminado. */
+  /** Acción que elegiría la simulación si nadie interviene; `null` cuando ya no queda nada por ocurrir. */
   readonly siguiente: (estado: Estado) => Accion | null;
   /**
    * Todo lo que podría ocurrir ahora cuando el orden no está decidido: qué hilo avanza, qué mensaje
    * llega primero. Permite al lector elegir, y al libro recorrer todas las historias posibles.
+   *
+   * Si el motor lo define, `siguiente` es siempre una de ellas, y es `null` solo cuando no hay ninguna.
    */
   readonly alternativas?: (estado: Estado) => readonly Accion[];
   /**
@@ -82,9 +84,19 @@ export interface Motor<Configuracion, Estado, Accion, Suceso> {
   readonly invariantes: readonly Invariante<Estado>[];
 }
 
+/** Cómo acaba una historia. */
+export interface Final<Estado> {
+  readonly estado: Estado;
+  /** Falso si el horizonte la cortó cuando todavía podía ocurrir algo: lo que no ha pasado aún podría pasar. */
+  readonly terminada: boolean;
+}
+
+/** Los finales que hay que mirar para contestar una pregunta: uno, o los de todas las historias posibles. */
+export type Finales<Estado> = readonly [Final<Estado>, ...Final<Estado>[]];
+
 /**
  * Pregunta que se plantea antes de revelar el resultado.
- * La respuesta la calcula el motor a partir de los finales: nunca se escribe a mano.
+ * La respuesta la calcula el motor a partir de los finales (ver `historias.ts`): nunca se escribe a mano.
  */
 export interface Prediccion<Estado> {
   readonly pregunta: string;
@@ -94,10 +106,16 @@ export interface Prediccion<Estado> {
    * «¿puede salir cero en los dos hilos?» solo se contesta mirando cómo acaban todas.
    */
   readonly segun: 'esta-historia' | 'todas-las-historias';
+  /**
+   * La pregunta se refiere solo a los pasos que caben en el horizonte, porque la simulación no termina sola
+   * o tiene demasiadas historias. El libro lo dice al lado: «en los primeros doce pasos». Si alguna historia
+   * queda cortada y esto no se declara, la pregunta no tiene respuesta y la construcción se detiene.
+   */
+  readonly hastaElHorizonte?: true;
   /** Índice de la opción correcta. */
-  readonly correcta: (finales: readonly [Estado, ...Estado[]]) => number;
+  readonly correcta: (finales: Finales<Estado>) => number;
   /** Por qué ha salido así y por qué la intuición suele fallar. */
-  readonly explicacion: (finales: readonly [Estado, ...Estado[]]) => string;
+  readonly explicacion: (finales: Finales<Estado>) => string;
 }
 
 /** Situación de partida preparada para enseñar una cosa concreta. */
@@ -107,11 +125,11 @@ export interface Escenario<Configuracion, Estado, Accion> {
   /** Qué mirar, en una o dos frases. */
   readonly invitacion: string;
   readonly configuracion: Configuracion;
-  /** Acciones que se aplican antes de ceder el control, si las hay. */
+  /** Acciones que se aplican antes de ceder el control, si las hay. El paso 0 es el que viene después. */
   readonly preparacion?: readonly Accion[];
   /**
-   * Pasos que dura la historia como mucho. Acaba antes si la simulación termina; un consenso o un bucle
-   * de juego no terminan nunca, y en este paso se da la predicción por resuelta.
+   * Pasos que dura la historia como mucho, contados desde que el lector toma el control. Acaba antes si la
+   * simulación termina; un consenso o un bucle de juego no terminan nunca, y se cortan aquí.
    */
   readonly horizonte: number;
   readonly prediccion?: Prediccion<Estado>;

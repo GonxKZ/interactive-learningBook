@@ -4535,12 +4535,12 @@ const c38 = planificar({
     {
       id: 'linealizable',
       compromiso:
-        'La definición de linealizabilidad con historias de operaciones que tienen inicio y fin, los puntos de linealización y por qué es lo que suele llamarse consistencia fuerte.',
+        'La linealizabilidad del volumen 6 llevada a un dato replicado: qué significa que varios clientes vean las réplicas como una sola copia, con historias de operaciones que tienen inicio y fin, y por qué es lo que suele llamarse consistencia fuerte.',
     },
     {
       id: 'comprobar-una-historia',
       compromiso:
-        'Cómo comprobar a mano y con un programa si una historia de lecturas y escrituras concurrentes es linealizable, y por qué el problema se vuelve caro con muchas operaciones.',
+        'Cómo se comprueba con un programa si una historia de lecturas y escrituras de varios clientes sobre un almacén replicado es linealizable, a partir de la comprobación a mano del volumen 6, y por qué el problema se vuelve caro con muchas operaciones.',
     },
     {
       id: 'secuencial-y-causal',
@@ -4564,7 +4564,15 @@ const c38 = planificar({
     },
   ],
   prerrequisitos: ['relojes-logicos'],
-  dialogaCon: ['llamadas-remotas', 'fallos-bizantinos', 'paxos', 'raft', 'crdt', 'transacciones'],
+  dialogaCon: [
+    'sin-cerrojos',
+    'llamadas-remotas',
+    'fallos-bizantinos',
+    'paxos',
+    'raft',
+    'crdt',
+    'transacciones',
+  ],
   hitos: ['ms-1985-byzantine-flp-end2end-rpc'],
   laminas: ['lam-particion-en-dos-grupos'],
   instrumentos: ['ins-historias-linealizables', 'ins-configuraciones-bivalentes'],
@@ -4575,7 +4583,6 @@ const c38 = planificar({
     'imposibilidad-flp',
     'teorema-cap',
     'pacelc',
-    'linealizabilidad',
     'consistencia-causal',
     'lecturas-monotonas',
     'consistencia-eventual',

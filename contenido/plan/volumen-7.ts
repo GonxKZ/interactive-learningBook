@@ -333,7 +333,7 @@ const c03 = planificar({
     {
       id: 'de-la-funcion-fija-a-los-sombreadores',
       compromiso:
-        'Cómo se pasó de un cauce de función fija a etapas programables, y por qué un sombreador es un programa pequeño que se ejecuta por vértice o por fragmento sin ver a sus vecinos.',
+        'Cómo se pasó de un cauce de función fija a etapas programables, por qué un sombreador es un programa pequeño que se ejecuta por vértice o por fragmento sin ver a sus vecinos y cómo la G80 de 2006 sustituyó los cauces separados de vértices y píxeles por un único procesador unificado.',
     },
     {
       id: 'ramificar-en-la-gpu',
@@ -391,6 +391,7 @@ const c03 = planificar({
     '15_lib_2005_nvidia_gpugems2_ch34_gpu_flow_control_idioms',
     '15_esp_2021_khronos_gltf_2_0_specification',
     '15_lib_1997_abrash_graphics_programming_black_book_complete',
+    '17-2009-nvidia-fermi-gf100-whitepaper',
   ],
   lecturas: [
     '15_lib_2004_nvidia_gpugems1_foreword_index',

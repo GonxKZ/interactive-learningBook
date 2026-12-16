@@ -10,6 +10,7 @@ export default defineConfig({
     include: ['{src,herramientas,servidor,pruebas}/**/*.{prueba,propiedades}.{ts,tsx}'],
     exclude: ['**/node_modules/**', '.worktrees/**', '.stryker-tmp/**', 'dist/**', 'pruebas/e2e/**'],
     environment: 'node',
+    setupFiles: ['pruebas/configuracion/propiedades.ts'],
     globals: false,
     clearMocks: true,
     restoreMocks: true,

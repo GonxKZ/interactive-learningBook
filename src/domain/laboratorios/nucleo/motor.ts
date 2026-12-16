@@ -36,8 +36,15 @@ export interface Narracion {
 
 /** Algo que debe ser cierto en todo estado alcanzable. */
 export interface Invariante<Estado> {
+  /** Lo que dice la teoría, como se lee en una frase: «un solo escritor o muchos lectores». */
   readonly nombre: string;
   readonly seCumple: (estado: Estado) => boolean;
+  /**
+   * Si se exige en este estado; por omisión, siempre. Una escena que quita una protección para enseñar
+   * qué pasa sin ella deja de exigirlo: entonces puede romperse, y la mesa lo enseña roto. Las pruebas
+   * exigen que, en cada escena en la que deja de exigirse, se rompa de verdad en algún estado.
+   */
+  readonly exigible?: (estado: Estado) => boolean;
 }
 
 /** Un vínculo de la pieza examinada con otra, tal como es en este instante. */
@@ -109,9 +116,6 @@ export interface Motor<Configuracion, Estado, Accion, Suceso> {
   readonly invariantes: readonly Invariante<Estado>[];
 }
 
-/** Estados distintos que se recorren como mucho para contestar una predicción según todas las historias. */
-export const LIMITE_DE_ESTADOS = 10_000;
-
 /**
  * Pregunta que se plantea antes de revelar el resultado.
  * La respuesta la calcula el motor a partir de los finales: nunca se escribe a mano.
@@ -122,17 +126,8 @@ export interface Prediccion<Estado> {
   /**
    * De qué finales se deduce la respuesta. «¿Cuántos fallos habrá?» mira cómo acaba esta historia;
    * «¿puede salir cero en los dos hilos?» solo se contesta mirando cómo acaban todas.
-   *
-   * Todas las historias se recorren con `alternativas` hasta el horizonte, sin pasar dos veces por el
-   * mismo estado. Son finales los estados sin alternativas y los que están en el horizonte. Para
-   * preguntar si algo ocurre alguna vez, guarda en el estado una marca que, una vez puesta, no se quite.
    */
   readonly segun: 'esta-historia' | 'todas-las-historias';
-  /**
-   * Estados distintos que se recorren como mucho; por omisión, `LIMITE_DE_ESTADOS`. Si no bastan, la
-   * pregunta no tiene respuesta y las pruebas fallan: acorta el horizonte o sube el límite.
-   */
-  readonly limite?: number;
   /** Índice de la opción correcta. */
   readonly correcta: (finales: readonly [Estado, ...Estado[]]) => number;
   /** Por qué ha salido así y por qué la intuición suele fallar. */
@@ -142,30 +137,24 @@ export interface Prediccion<Estado> {
 /** Situación de partida preparada para enseñar una cosa concreta. */
 export interface Escenario<Configuracion, Estado, Accion> {
   /**
-   * Nombre estable, único dentro de todo el laboratorio: un capítulo escribe
-   * `<Laboratorio id="lab02" escena="…">` y de la escena se deduce la mesa.
+   * Nombre estable, único dentro de la mesa. Un capítulo la cita con su mesa,
+   * `<Laboratorio id="lab02" escena="cache/libre">`, o solo con su nombre si ninguna otra mesa del
+   * laboratorio tiene una escena que se llame igual.
    */
   readonly id: string;
   readonly titulo: string;
   /** Qué mirar, en una o dos frases. */
   readonly invitacion: string;
   readonly configuracion: Configuracion;
-  /**
-   * Acciones que se aplican antes de ceder el control, si las hay. Quedan en la historia como sus
-   * primeros pasos, y el lector puede volver a ellos.
-   */
+  /** Acciones que se aplican antes de ceder el control, si las hay. */
   readonly preparacion?: readonly Accion[];
   /**
-   * Pasos que dura la historia como mucho, contando la preparación. Acaba antes si la simulación
-   * termina; un consenso o un bucle de juego no terminan nunca, y en este paso se da la predicción por
-   * resuelta.
+   * Pasos que dura la historia como mucho. Acaba antes si la simulación termina; un consenso o un bucle
+   * de juego no terminan nunca, y en este paso se da la predicción por resuelta.
    */
   readonly horizonte: number;
   readonly prediccion?: Prediccion<Estado>;
-  /**
-   * Pasos cuyo estado se imprime en papel y se muestra sin JavaScript, siguiendo el piloto automático.
-   * El 0 es el estado inicial.
-   */
+  /** Pasos cuyo estado se imprime en papel y se muestra sin JavaScript. */
   readonly fotogramas: readonly number[];
 }
 

@@ -1,30 +1,49 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
-import { CLASES_DE_ELEMENTO } from '#dominio/conexiones/conexiones.ts';
 import type { Elemento } from '#dominio/conexiones/conexiones.ts';
 import { codificarNombrados, decodificarNombrados } from './formato.ts';
 import type { Nombrado } from './nombrados.ts';
 
-/** Textos con todo lo que puede romper un formato: comillas, barras, saltos de línea, tildes, «». */
-const texto = fc.string({ unit: fc.constantFrom(...Array.from('aáB "\\\n\t«»·#:/,ñ€0')), maxLength: 12 });
+/** Textos con todo lo que puede romper un formato: comillas, barras, saltos de línea, tildes, «», comas. */
+const texto = fc.string({ unit: fc.constantFrom(...Array.from('aáB "\\\n\t«»·#:/,ñ€0- ')), maxLength: 10 });
+
+/**
+ * Entradas que tientan a cada atajo del formato: identificadores que salen del título o casi, padres
+ * compartidos, contextos que se repiten y datos que coinciden con el contexto o se le parecen.
+ */
+const entrada = fc
+  .record({
+    clase: fc.constantFrom('termino', 'seccion', 'pieza'),
+    padre: fc.constantFrom('', 'cap#', 'lam-x#', 'a#b#'),
+    forma: fc.constantFrom('libre', 'titular', 'identificador'),
+    libre: texto,
+    titulo: texto,
+    contexto: fc.oneof(texto, fc.constantFrom('Lámina', 'Ana, Luis, 1999', '')),
+    alias: fc.array(texto, { maxLength: 2 }),
+    datos: fc.option(fc.array(texto, { maxLength: 3 })),
+  })
+  .map(({ clase, padre, forma, libre, titulo, contexto, alias, datos }) => {
+    const local = {
+      libre,
+      titular: titulo.toLowerCase().replaceAll(' ', '-'),
+      identificador: titulo
+        .normalize('NFKD')
+        .replace(/\p{M}/gu, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/gu, '-'),
+    }[forma];
+    const elemento: Elemento = `${clase}:${padre}${local}`;
+    return { elemento, titulo, contexto, alias, datos: datos ?? contexto.split(', ') };
+  });
 
 const listaDeNombrados = fc
-  .uniqueArray(fc.tuple(fc.constantFrom(...CLASES_DE_ELEMENTO), fc.string({ minLength: 1, maxLength: 8 })), {
-    selector: ([clase, id]) => `${clase}:${id}`,
-    maxLength: 12,
-  })
-  .chain((claves) =>
+  .array(entrada, { maxLength: 14 })
+  .chain((entradas) =>
     fc.tuple(
-      ...claves.map(([clase, id]) =>
+      ...entradas.map((una) =>
         fc
-          .record({
-            titulo: texto,
-            contexto: texto,
-            alias: fc.array(texto, { maxLength: 3 }),
-            datos: fc.array(texto, { maxLength: 3 }),
-            explica: fc.subarray(claves.map(([suya, suyo]): Elemento => `${suya}:${suyo}`)),
-          })
-          .map((resto): Nombrado => ({ elemento: `${clase}:${id}`, ...resto })),
+          .subarray(entradas.map(({ elemento }) => elemento))
+          .map((explica): Nombrado => ({ ...una, explica })),
       ),
     ),
   );

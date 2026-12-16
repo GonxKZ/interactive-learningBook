@@ -14,19 +14,22 @@ Un simulador incorrecto es peor que ninguno: enseña un error con aspecto de dem
 | Propiedades | fast-check | ¿Qué es cierto siempre? | 100 % en verde |
 | Contraste | Vitest + `ejemplos/` | ¿Coincide el simulador con la máquina real? | 100 % en verde |
 | Mutación | Stryker | Si rompo el código, ¿alguna prueba lo nota? | 75 % por módulo; objetivo 90 % |
-| Cobertura | V8 | ¿Queda código sin ejecutar? | Dominio 95 %, aplicación 90 % |
+| Cobertura | V8 | ¿Queda código sin ejecutar? | Dominio 95 %, aplicación 90 % (ramas: 90 % y 85 %) |
 | Contenido | Vitest + Zod | ¿Está todo lo prometido y bien enlazado? | 0 defectos |
+| Estilo | `pnpm prosa` | ¿Suena a una persona? | 0 errores; los avisos se miran |
 | Navegador | Playwright | ¿Funciona para una persona? | 100 % en verde |
 | Auditoría visual | Geometría en Chrome | ¿Algo se solapa, se corta, desborda o no se lee? | 0 defectos ([ADR 0014](0014-auditoria-visual.md)) |
 | Accesibilidad | axe-core | ¿Funciona para cualquier persona? | 0 violaciones serias o críticas |
 | Rendimiento | Lighthouse y presupuestos | ¿Sigue siendo rápido? | LCP < 1 s, INP < 50 ms, CLS 0, JS inicial < 60 KB |
 
-**Contraste** merece explicación. Siempre que se pueda, un motor se compara con la realidad: la disposición de un `struct` con la que da Clang, la representación de un `double` con la del propio procesador, la traducción de una dirección con un modelo escrito de otra forma. Así no comprobamos que el simulador es coherente consigo mismo, sino que es correcto.
+**Contraste.** Un motor puede ser coherente consigo mismo y estar equivocado. Siempre que se puede se compara con algo de fuera: la disposición de un `struct` con la que da Clang, la representación de un `double` con la del propio procesador, la traducción de una dirección con un modelo escrito de otra forma.
 
 **Semillas.** En uso normal cada ejecución explora casos nuevos. Bajo mutación la semilla se fija, porque `@fast-check/vitest` la escribe en el nombre de la prueba y Stryker selecciona pruebas por nombre; sin eso, las propiedades no se ejecutarían nunca contra los mutantes y la puntuación sería falsa.
 
-**Sin modo incremental.** Stryker puede reutilizar resultados entre ejecuciones, pero no detecta que una prueba nueva cubre un mutante estático: daba 93 % donde había 99,75 %. Preferimos esperar más y creernos la cifra.
+**Sin modo incremental.** Stryker puede reutilizar resultados entre ejecuciones, pero no detecta que una prueba nueva cubre un mutante estático, y la cifra deja de ser cierta en los dos sentidos. Preferimos esperar más y creérnosla.
+
+**El umbral es por archivo.** Con uno global, un módulo bien probado tapa a otro que no lo está. `herramientas/calidad/mutacion.ts` lee el informe de Stryker y falla si algún archivo baja del 75 %.
 
 ## Consecuencias
 
-La mutación es lenta: en cada PR se aplica a los módulos modificados y, una vez por semana, al conjunto.
+La mutación es lenta: en cada PR se aplica a los archivos de dominio y aplicación que han cambiado, y una vez por semana al conjunto.

@@ -1,10 +1,10 @@
-# 0014. Los defectos visuales se miden, no se buscan a ojo
+# 0014. Los defectos visuales se miden
 
 **Estado:** aceptada · **Fecha:** 2026-12-16
 
 ## Contexto
 
-No puede haber defectos visuales. Son unas ciento setenta páginas, con cientos de dibujos hechos a mano, en varios anchos, dos temas, texto ampliado e impresión: decenas de miles de combinaciones. Nadie puede mirarlas todas, y menos después de cada cambio.
+No puede haber defectos visuales. Son cientos de páginas, con cientos de dibujos hechos a mano, en varios anchos, dos temas, texto ampliado e impresión: decenas de miles de combinaciones. Nadie puede mirarlas todas, y menos después de cada cambio.
 
 Pero casi todos los defectos visuales son geométricos, y la geometría se puede calcular.
 
@@ -45,7 +45,7 @@ Además, los componentes comunes se exhiben en una página de pruebas en todos s
 ## Alternativas descartadas
 
 - **Solo comparar capturas.** Detecta que algo ha cambiado, no que esté mal; y en páginas nuevas no hay con qué comparar.
-- **Solo revisar a ojo.** Imprescindible para lo que no se puede medir —si algo es feo, confuso o torpe—, pero insuficiente.
+- **Solo revisar a ojo.** Hace falta para lo que no se puede medir, como que algo sea feo, confuso o torpe. Pero a ojo no se revisan decenas de miles de combinaciones.
 
 ## Consecuencias
 

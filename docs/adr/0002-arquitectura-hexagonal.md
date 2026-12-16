@@ -20,9 +20,9 @@ src/
   pages/           rutas; solo componen                          → todo
 ```
 
-La regla no es una convención, la comprueban dos herramientas independientes:
+Dos herramientas independientes comprueban la regla:
 
-- **El compilador.** `tsconfig.dominio.json` compila `src/domain` sin biblioteca DOM ni tipos de Node. `window` o `process` en el dominio son un error de tipos.
+- **El compilador.** `tsconfig.dominio.json` compila `src/domain` y `src/application` sin biblioteca DOM ni tipos de Node. Escribir `window` o `process` en esas capas es un error de tipos.
 - **El linter.** `eslint-plugin-boundaries` rechaza cualquier importación que apunte hacia fuera, y cualquier paquete de npm desde el dominio o la aplicación.
 
 El dominio tampoco lee el reloj ni genera azar: los recibe. Por eso una simulación puede retroceder, repetirse y compararse.

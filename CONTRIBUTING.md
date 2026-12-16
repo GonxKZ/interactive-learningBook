@@ -40,7 +40,7 @@ La autoría es única: no se admiten tráileres `Co-Authored-By` ni firmas de he
 | Tipos | `pnpm tipos` | Modo estricto; el dominio compila sin DOM ni Node |
 | Arquitectura | `pnpm lint` | Las dependencias entre capas apuntan hacia dentro |
 | Pruebas | `pnpm pruebas` | Ejemplos concretos y propiedades generales |
-| Mutación | `pnpm mutacion` | Las pruebas detectan errores de verdad, no solo ejecutan líneas |
+| Mutación | `pnpm mutacion --desde origin/main` | Las pruebas detectan al menos el 75 % de los errores que se introducen a propósito en cada archivo |
 
 `pnpm verificar` ejecuta todo lo que bloquea una fusión.
 
@@ -49,10 +49,14 @@ La autoría es única: no se admiten tráileres `Co-Authored-By` ni firmas de he
 - `*.prueba.ts` fija **ejemplos**: para esta entrada, esta salida.
 - `*.propiedades.ts` fija **leyes** que deben cumplirse para cualquier entrada que genere fast-check: «liberar todo lo reservado deja el montículo como estaba», «dos traducciones de la misma página dan el mismo marco».
 
-Un motor de simulación sin propiedades está a medio probar: los ejemplos comprueban lo que se nos ocurrió; las propiedades, lo que no.
+Un motor de simulación sin propiedades está a medio probar. Los ejemplos comprueban lo que se nos ocurrió y las propiedades encuentran lo que no.
 
 ## Rigor del contenido
 
 - Cada afirmación normativa, histórica o cuantitativa cita una entrada real del catálogo. Los identificadores se validan al construir.
-- Los resultados de compiladores y mediciones se **generan ejecutando**, nunca se escriben a mano.
+- Los resultados de compiladores y mediciones se **generan ejecutando**.
 - Si algo es una simplificación, lo dice y marca dónde deja de ser cierta.
+
+## Cómo suena el libro
+
+Todo lo que lee el lector está escrito en español natural, sin jerga y sin los rasgos que delatan un texto generado por una máquina. Vale también para los botones, los mensajes de error y las fichas de las piezas. Las reglas, con ejemplos, están en [escribir con naturalidad](docs/guias/escribir-con-naturalidad.md).

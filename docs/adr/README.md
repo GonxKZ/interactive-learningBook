@@ -11,10 +11,11 @@ Cada documento recoge **una** decisión: el problema que había, lo que se eligi
 | [0005](0005-fisica-de-resortes-propia.md) | Física de resortes propia sobre el compositor | Aceptada |
 | [0006](0006-contrato-de-laboratorio.md) | Un laboratorio es un reductor puro con historial | Aceptada |
 | [0007](0007-contenido-y-plan-como-codigo.md) | Contenido en MDX validado y plan curricular como código | Aceptada |
-| [0008](0008-evidencia-generada.md) | La evidencia se genera ejecutando, no se escribe | Aceptada |
+| [0008](0008-evidencia-generada.md) | La evidencia sale de ejecutar los programas | Aceptada |
 | [0009](0009-sistema-visual-a-dos-tintas.md) | Un sistema visual a dos tintas | Aceptada |
 | [0010](0010-estrategia-de-pruebas.md) | Estrategia de pruebas | Aceptada |
 | [0011](0011-ramas-y-fusiones.md) | Ramas cortas, PR siempre y *merge commits* | Aceptada |
-| [0012](0012-laminas-hechas-de-piezas.md) | Las ilustraciones están hechas de piezas, no de trazos | Aceptada |
+| [0012](0012-laminas-hechas-de-piezas.md) | Cada ilustración está hecha de piezas | Aceptada |
 | [0013](0013-lectura-sin-huecos.md) | La lectura se comprueba como un programa | Aceptada |
-| [0014](0014-auditoria-visual.md) | Los defectos visuales se miden, no se buscan a ojo | Aceptada |
+| [0014](0014-auditoria-visual.md) | Los defectos visuales se miden | Aceptada |
+| [0015](0015-dos-sentidos-de-lectura.md) | Dos sentidos de lectura y un solo lugar donde estás | Aceptada |

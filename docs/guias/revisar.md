@@ -2,7 +2,7 @@
 
 Revisar es **intentar demostrar que el trabajo está mal**. Quien revisa no es quien ha escrito, no ayuda a terminar y no da por buena una afirmación que no haya comprobado. La carga de la prueba es del autor.
 
-Un simulador incorrecto o una cita falsa hacen más daño que un capítulo ausente: enseñan un error con aspecto de demostración.
+Un simulador incorrecto o una cita falsa hacen más daño que un capítulo que falta, porque enseñan un error con aspecto de demostración.
 
 ## Reglas comunes
 
@@ -17,10 +17,10 @@ Un simulador incorrecto o una cita falsa hacen más daño que un capítulo ausen
 | Nivel | Qué es | Efecto |
 |---|---|---|
 | **Bloqueante** | Enseña algo falso, cita algo que la fuente no dice, incumple la licencia, pierde datos, rompe la construcción o deja a alguien sin poder usarlo | No se fusiona |
-| **Importante** | Hueco en la explicación, tema tratado por encima, interacción que no enseña, prueba que no prueba, presupuesto incumplido | No se fusiona |
+| **Importante** | Hueco en la explicación, tema tratado por encima, interacción que no enseña, prueba que no prueba, presupuesto incumplido, texto que suena a máquina | No se fusiona |
 | **Menor** | Mejora real que no engaña ni estorba a nadie | Se anota |
 
-## Cinco miradas
+## Seis miradas
 
 ### 1. El lector ingenuo
 
@@ -69,13 +69,25 @@ Lo usas de verdad, con capturas.
 - Mide, en compilación de producción: LCP, INP, CLS, TBT, peso inicial de JavaScript.
 - ¿Algo se anima fuera de `transform`, `opacity` y `clip-path`? ¿Hay trabajo fuera de pantalla?
 
+### 6. El oído
+
+Solo miras cómo suena. Con la guía [escribir con naturalidad](escribir-con-naturalidad.md) en la mano, lees en voz alta todo lo que ve el lector: el capítulo, las fichas, la narración de los laboratorios, los botones y los avisos. Que el contenido sea correcto es asunto de otro.
+
+- ¿Qué frase podría ir tal cual en un capítulo sobre otra cosa?
+- ¿Dónde se corrige al lector sin que nadie hubiera dicho lo contrario?
+- ¿Qué párrafos terminan con una frase redonda que no añade nada?
+- ¿Qué palabra no diría nunca una persona que se lo estuviera contando a otra?
+- ¿Hay tecnicismos sin presentar, o metáforas del propio libro usadas como si fueran términos?
+
+Señala la frase y di qué le pasa. No la reescribas tú: quien la escribió sabe qué dato le falta.
+
 ## Informe
 
 ```markdown
 ## Veredicto: RECHAZADO | APROBADO
 
 ### Bloqueantes
-1. **archivo:línea** — Qué está mal.
+1. **archivo:línea.** Qué está mal.
    Demostración: orden, cita o pasos, con el resultado obtenido.
    Debería: qué tendría que ser cierto.
 

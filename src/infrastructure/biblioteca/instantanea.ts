@@ -3,11 +3,14 @@
  *
  * Es una proyección fiel de los maestros, con dos diferencias: cada colección va en su archivo, una
  * entrada por línea y ordenada por identificador, para que un cambio se lea en un diff; y los dos
- * documentos de origen pierden sus autores y su dirección, que identifican a una persona. Lo que solo
- * sirve para comprobar los maestros (resúmenes, índices, la ruta personal de `root_directory`) no entra.
+ * documentos de origen pierden sus autores y su dirección, que identifican a una persona. Fuera de las
+ * seis colecciones no entra nada: ni `root_directory`, que es una ruta personal, ni los resúmenes, índices
+ * y cifras, que se recalculan desde las colecciones, ni `prompt_blocks_coverage`, los títulos de los
+ * bloques del encargo (A a T) y sus carpetas, que el libro no usa y que solo estaban ahí.
  *
  * `sello.json` guarda la huella de los maestros de los que sale y la de cada archivo. Así, sin la
- * biblioteca, se sabe si alguien ha tocado la instantánea a mano; y con ella, si está al día.
+ * biblioteca, se sabe si alguien ha tocado un archivo sin rehacer el sello; y con ella, si la instantánea
+ * entera, sello incluido, está al día. El sello no es una firma: quien lo recalcule a mano lo engaña.
  */
 import { createHash } from 'node:crypto';
 import type { z } from 'zod';

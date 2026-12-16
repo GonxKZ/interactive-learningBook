@@ -45,7 +45,13 @@ describe('máquina virtual de pila y compilador de bytecode de L', () => {
     compararConInterprete(PROGRAMA_CONTADOR);
     compararConInterprete(PROGRAMA_MUESTRA);
     compararConInterprete(PROGRAMA_DESBORDA);
+  });
+
+  it('coincide con el intérprete en el límite exacto de presupuesto y al agotarlo', () => {
     compararConInterprete(PROGRAMA_PRESUPUESTO_LIMITE);
+  });
+
+  it('coincide con el intérprete al agotar el presupuesto en la unidad 1 000 001', () => {
     compararConInterprete(PROGRAMA_PRESUPUESTO_AGOTADO);
   });
 
@@ -71,6 +77,43 @@ describe('máquina virtual de pila y compilador de bytecode de L', () => {
     expect(aplicarReglasVm(compilarABytecode(conError), [p0], 0.1)).toEqual(
       aplicarReglasInterprete(conError, [p0], 0.1),
     );
+
+    const fallaRegla = analizarPrograma(`
+      regla explota(p: Particula, dt: Num) -> Particula {
+        sea z = 1 / 0;
+        devuelve p con { edad: z };
+      }
+    `);
+    expect(aplicarReglasVm(compilarABytecode(fallaRegla), [p0], 0.1)).toEqual(
+      aplicarReglasInterprete(fallaRegla, [p0], 0.1),
+    );
+
+    const fallaInit = analizarPrograma('sea x = 1 / 0; fn principal() {}');
+    expect(ejecutarVm(compilarABytecode(fallaInit))).toEqual(ejecutarInterprete(fallaInit));
+    expect(aplicarReglasVm(compilarABytecode(fallaInit), [p0], 0.1)).toEqual(
+      aplicarReglasInterprete(fallaInit, [p0], 0.1),
+    );
+
+    const sinPrincipal = analizarPrograma('sea x = 42;');
+    expect(ejecutarVm(compilarABytecode(sinPrincipal))).toEqual(ejecutarInterprete(sinPrincipal));
+
+    // Desensamblado cubre saltos, cortocircuitos y clausuras con capturas
+    const modCompleto = compilarABytecode(
+      analizarPrograma(`
+        fn f() -> fn() -> Bool {
+          var x = 1;
+          devuelve fn() -> Bool {
+            x = x + 1;
+            si x > 1 { devuelve cierto y falso o cierto; } sino { devuelve falso; }
+          };
+        }
+      `),
+    );
+    const asmCompleto = desensamblarModulo(modCompleto);
+    expect(asmCompleto).toContain('CLAUSURA');
+    expect(asmCompleto).toContain('SALTA_SI_FALSO_QUEDA');
+    expect(asmCompleto).toContain('SALTA_SI_CIERTO_QUEDA');
+    expect(asmCompleto).toContain('SALTA ');
   });
 
   it('cierra upvalues al salir de bloques, en clausuras anidadas y en bucles `para`', () => {
@@ -102,6 +145,39 @@ describe('máquina virtual de pila y compilador de bytecode de L', () => {
         escribe(texto(c1()) ++ "," ++ texto(c1()) ++ "," ++ texto(c2()));
         sea p = desde_para();
         escribe(texto(p()) ++ "," ++ texto(p()));
+      }
+    `);
+
+    // Dos clausuras hermanas comparten el mismo upvalue y una variable de bloque interior se cierra sin cerrar la exterior.
+    compararConInterprete(`
+      estructura Par { sube: fn() -> Ent, lee: fn() -> Ent }
+      fn par_compartido() -> Par {
+        var n = 0;
+        si cierto {
+          var interno = 10;
+          sea lee_int = fn() -> Ent { interno = interno + 1; devuelve interno + n; };
+          escribe(texto(lee_int()));
+        }
+        sea sube = fn() -> Ent { n = n + 1; devuelve n; };
+        sea lee = fn() -> Ent { devuelve n; };
+        n = n + 5;
+        devuelve Par { sube: sube, lee: lee };
+      }
+      fn con_retorno_temprano(x: Ent) {
+        si x < 0 {
+          devuelve;
+        } sino si x == 0 {
+          escribe("cero");
+        } sino {
+          escribe("pos");
+        }
+      }
+      fn principal() {
+        sea p = par_compartido();
+        escribe(texto(p.lee()) ++ "," ++ texto(p.sube()) ++ "," ++ texto(p.lee()));
+        con_retorno_temprano(-1);
+        con_retorno_temprano(0);
+        con_retorno_temprano(2);
       }
     `);
   });

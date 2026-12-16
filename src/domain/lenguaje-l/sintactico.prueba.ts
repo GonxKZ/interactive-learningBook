@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { historiaPropia } from '../laboratorios/nucleo/historias.ts';
-import { imprimirPrograma } from './impresor.ts';
+import { describirFicha } from './fichas.ts';
+import { imprimirExpresion, imprimirPrograma } from './impresor.ts';
+import { tokenizar } from './lexico.ts';
 import { TABLA_PRATT_DE_L, analizarCodigo, compararAstSinTramos, motorSintactico } from './sintactico.ts';
 
 describe('analizador sintáctico de L', () => {
@@ -131,6 +133,33 @@ describe('analizador sintáctico de L', () => {
 
     const profundo = analizarCodigo(`sea x = ${'('.repeat(250)}1${')'.repeat(250)};`);
     expect(profundo.errores.some((e) => e.codigo === 'anidamiento-excesivo')).toBe(true);
+
+    // Recuperación en declaraciones incompletas y utilidades de impresión/descripción
+    expect(analizarCodigo('estructura {}').errores.length).toBeGreaterThan(0);
+    expect(analizarCodigo('estructura E ;').errores.length).toBeGreaterThan(0);
+    expect(analizarCodigo('estructura E { 123: Ent }').errores.length).toBeGreaterThan(0);
+    expect(analizarCodigo('estructura E { x Ent }').errores.length).toBeGreaterThan(0);
+    expect(analizarCodigo('fn () {}').errores.length).toBeGreaterThan(0);
+    expect(analizarCodigo('fn f(123: Ent) {}').errores.length).toBeGreaterThan(0);
+    expect(analizarCodigo('fn f(x Ent) {}').errores.length).toBeGreaterThan(0);
+    expect(analizarCodigo('sea x = P { 123: 1 };').errores.length).toBeGreaterThan(0);
+    expect(analizarCodigo('sea x = P { a 1 };').errores.length).toBeGreaterThan(0);
+    expect(analizarCodigo('fn f() { sea a = 1; sea b = 2; }').programa.declaraciones).toHaveLength(1);
+
+    const a = analizarCodigo('sea x = 1 + 2;').programa;
+    const b = analizarCodigo('fn f() {}').programa;
+    expect(compararAstSinTramos(a, b)).toBe(false);
+    const decl = a.declaraciones[0];
+    if (decl?.clase === 'ligadura') {
+      expect(imprimirExpresion(decl.valor)).toBe('1 + 2');
+    }
+    const { fichas } = tokenizar('"hola"');
+    expect(describirFicha(fichas[0] ?? { tipo: 'fin', lexema: '', tramo: a.tramo, regla: 'fin' })).toContain(
+      '"hola"',
+    );
+    expect(describirFicha(fichas[1] ?? { tipo: 'fin', lexema: '', tramo: a.tramo, regla: 'fin' })).toContain(
+      'final',
+    );
   });
 
   it('permite cambiar la tabla de Pratt para experimentar con la precedencia de `no`', () => {

@@ -11,6 +11,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import fc from 'fast-check';
+import { arbProgramaBienTipado } from '../../src/domain/lenguaje-l/_pruebas/generador.ts';
 import { compilarABytecode } from '../../src/domain/lenguaje-l/compilador-vm.ts';
 import { emitirLlvm } from '../../src/domain/lenguaje-l/emisor-llvm.ts';
 import {
@@ -330,6 +332,46 @@ function main(): void {
       throw new Error(`Divergencia en lli: ${JSON.stringify(lliOut)}`);
     }
 
+    // Pruebas diferenciales con 30 programas bien tipados generados por fast-check
+    const semillaDiferencial = 20_261_216;
+    const generados = fc.sample(arbProgramaBienTipado, { seed: semillaDiferencial, numRuns: 30 });
+    let conErrorEsperado = 0;
+    for (let i = 0; i < generados.length; i += 1) {
+      const fuente = generados[i];
+      if (fuente === undefined) continue;
+      const analisis = analizarPrograma(fuente);
+      if (analisis.errores.length > 0) {
+        throw new Error(`El generador produjo un programa con error estático (#${i})`);
+      }
+      const resInt = ejecutarInterprete(analisis);
+      const resVm = ejecutarVm(compilarABytecode(analisis));
+      const { ir } = emitirLlvm(analisis);
+      const resLlvm = correrBinario(dirTemp, `gen_${i}`, ir, rtObj, ['--json']);
+      const estadoC = leerEstadoJsonC(resLlvm.stderr);
+      const errInt = resInt.error
+        ? { clase: resInt.error.clase, linea: resInt.error.linea, columna: resInt.error.columna }
+        : null;
+      const errVm = resVm.error
+        ? { clase: resVm.error.clase, linea: resVm.error.linea, columna: resVm.error.columna }
+        : null;
+      if (errInt !== null) conErrorEsperado += 1;
+      const igual =
+        JSON.stringify(resInt.salida) === JSON.stringify(resVm.salida) &&
+        JSON.stringify(resInt.salida) === JSON.stringify(resLlvm.salida) &&
+        JSON.stringify(errInt) === JSON.stringify(errVm) &&
+        JSON.stringify(errInt) === JSON.stringify(estadoC.error) &&
+        resInt.presupuestoGastado === resVm.presupuestoGastado &&
+        resInt.presupuestoGastado === estadoC.presupuestoGastado;
+      if (!igual) {
+        throw new Error(
+          `Divergencia diferencial en caso generado #${i}:\n${fuente}\n` +
+            `  Int:  ${JSON.stringify({ salida: resInt.salida, err: errInt, pres: resInt.presupuestoGastado })}\n` +
+            `  VM:   ${JSON.stringify({ salida: resVm.salida, err: errVm, pres: resVm.presupuestoGastado })}\n` +
+            `  LLVM: ${JSON.stringify({ salida: resLlvm.salida, err: estadoC.error, pres: estadoC.presupuestoGastado })}`,
+        );
+      }
+    }
+
     const evidencia = {
       herramientas: {
         clang: primeraLinea('clang', ['--version']),
@@ -347,10 +389,18 @@ function main(): void {
         salida: lliOut,
         coincideConInterprete: true,
       },
+      diferencialGenerado: {
+        semilla: semillaDiferencial,
+        casos: generados.length,
+        conErrorDeEjecucion: conErrorEsperado,
+        divergencias: 0,
+      },
     };
 
     writeFileSync(join(CARPETA, 'evidencia-llvm.json'), `${JSON.stringify(evidencia, null, 2)}\n`, 'utf8');
-    console.log(`✓ ${resultados.length} programas + reglas.l (2 pasos) + lli verificados con 0 divergencias.`);
+    console.log(
+      `✓ ${resultados.length} programas + reglas.l (2 pasos) + lli + ${generados.length} generados verificados con 0 divergencias.`,
+    );
   } finally {
     rmSync(dirTemp, { recursive: true, force: true });
   }

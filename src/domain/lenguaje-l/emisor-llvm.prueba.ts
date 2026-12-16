@@ -65,6 +65,81 @@ describe('emisor de LLVM IR de L', () => {
     expect(emitir(PROGRAMA_PRESUPUESTO_AGOTADO).ir).toContain('call void @l_error(i32 4, i32 4, i32 9)');
   });
 
+  it('cubre estructuras vacías, UTF-8 multibyte, sino si, funciones globales como valor, principal con retorno y programa sin principal', () => {
+    const completo = emitir(`
+      estructura Vacia {}
+      estructura Bandera { ok: Bool, nombre: Texto }
+      sea SALUDO = "café € 😀";
+      fn suma(a: Ent, b: Ent) -> Ent {
+        si a < 0 {
+          devuelve -a + b;
+        } sino si a == 0 {
+          devuelve abs(b) + min(a, b) + max(a, b);
+        } sino {
+          devuelve a - b;
+        }
+      }
+      fn aplica_bin(f: fn(Ent, Ent) -> Ent, x: Ent, y: Ent) -> Ent {
+        devuelve f(x, y);
+      }
+      fn aplica_num(f: fn(Num) -> Num, x: Num) -> Num {
+        devuelve f(x);
+      }
+      fn principal() -> Ent {
+        sea v = Vacia {};
+        sea v2 = v con {};
+        sea b = Bandera { ok: SALUDO == "x" o SALUDO != "y", nombre: "" };
+        sea b2 = b con { ok: no b.ok };
+        sea r = aplica_bin(suma, 3, 4) + ent(aplica_num(suelo, 2.7)) + ent(abs(-1.5) + min(1.0, 2.0) + max(1.0, 2.0) + num(1));
+        sea f_ok = 1.0 <= 2.0 y 2.0 >= 1.0 y 2.0 > 1.0 y 1 <= 2 y 2 >= 1 y 1 != 2;
+        escribe(texto(b2.ok) ++ texto(f_ok) ++ b2.nombre ++ texto(2.5 % 1.0) ++ texto(1.0 + 2.0) ++ texto(-1.5));
+        devuelve r;
+      }
+    `);
+    expect(completo.tienePrincipal).toBe(true);
+    expect(completo.ir).toContain('%r.Vacia');
+    expect(completo.ir).toContain('call void @l_error');
+    expect(completo.ir).toContain('@l_texto_igual');
+    expect(completo.ir).toContain('frem double');
+    expect(completo.ir).toContain('fneg double');
+    expect(completo.ir).toContain('@l.cl.');
+
+    const sinPrincipal = emitir('sea k = 42;');
+    expect(sinPrincipal.tienePrincipal).toBe(false);
+    expect(sinPrincipal.nombresReglas).toEqual([]);
+    expect(sinPrincipal.ir).toContain('ret i32 0');
+
+    // Captura de Bool y función, lectura/escritura desde la función dueña, y código tras `devuelve;`
+    const capturasEspeciales = emitir(`
+      fn captura_bool_y_fn(f: fn(Ent) -> Ent) -> fn() -> Ent {
+        var activo = cierto;
+        sea usa = fn() -> Ent {
+          activo = no activo;
+          si activo { devuelve f(1); } sino { devuelve f(2); }
+        };
+        activo = falso;
+        devuelve usa;
+        escribe("muerto");
+      }
+      fn nada_temprano(ok: Bool) {
+        si ok { devuelve; }
+        sino { escribe("sigue"); }
+        para i en 0..3 {
+          devuelve;
+        }
+      }
+      fn llama_void(f: fn(Bool)) {
+        f(cierto);
+      }
+      fn usa_global_void() {
+        llama_void(nada_temprano);
+        escribe(texto("ya-texto") ++ texto(cierto == falso) ++ texto(LADO));
+      }
+    `);
+    expect(capturasEspeciales.ir).toContain('alloca ptr');
+    expect(capturasEspeciales.ir).toContain('ret void');
+  });
+
   it('recorre la bajada paso a paso con el contrato Motor', () => {
     const historia = historiaPropia(motorEmisorLlvm, {
       id: 'emisor-hola',

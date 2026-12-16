@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { historiaPropia } from '../laboratorios/nucleo/historias.ts';
 import { comprobarPrograma, motorTipos } from './comprobador.ts';
-import { motorResolutor, resolverPrograma } from './resolutor.ts';
+import { motorResolutor, esNombreNativaSimple, resolverPrograma } from './resolutor.ts';
 import { analizarCodigo } from './sintactico.ts';
 import { formatearTipo } from './tipos.ts';
 
@@ -261,5 +261,7 @@ describe('resolutor de nombres y comprobador de tipos de L', () => {
     expect(comprobar('sea x = max(cierto, falso);').errores[0]?.codigo).toBe('sobrecarga-sin-coincidencia');
     expect(comprobar('fn f(x: fn(Nada) -> Ent) {}').errores[0]?.codigo).toBe('tipo-nada-prohibido');
     expect(comprobar('fn g() {} fn g() {}').errores[0]?.codigo).toBe('nombre-duplicado');
+    expect(esNombreNativaSimple('raiz')).toBe(true);
+    expect(esNombreNativaSimple('texto')).toBe(false);
   });
 });

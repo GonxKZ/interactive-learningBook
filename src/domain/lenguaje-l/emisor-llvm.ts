@@ -189,6 +189,14 @@ class EmisorLlvm {
     this.analisis = analisis;
   }
 
+  private tipoDeSimbolo(simboloId: number): TipoDeL {
+    return this.analisis.tipos.tiposPorSimbolo.get(simboloId) ?? TIPO_ENT;
+  }
+
+  private tipoDeNodo(nodoId: number): TipoDeL {
+    return this.analisis.tipos.tiposPorNodo.get(nodoId) ?? TIPO_ENT;
+  }
+
   private registrarPaso(
     filaTabla: string,
     origen: string,
@@ -369,11 +377,8 @@ class EmisorLlvm {
       case 'ligadura': {
         const valor = this.compilarExpresion(ctx, sent.valor);
         const simId = this.analisis.resolucion.simbolosPorDeclaracion.get(sent.id);
-        const tipo =
-          (simId !== undefined ? this.analisis.tipos.tiposPorSimbolo.get(simId) : undefined) ??
-          this.analisis.tipos.tiposPorNodo.get(sent.id) ??
-          TIPO_ENT;
         if (simId !== undefined) {
+          const tipo = this.tipoDeSimbolo(simId);
           this.inicializarVariableLocal(ctx, simId, valor, tipo);
           this.registrarPaso('alloca', `${sent.mutable ? 'var' : 'sea'} ${sent.nombre}`, sent.tramo.inicio, [
             `%v.${sanearNombre(sent.nombre)}.${simId} = alloca ${tipoLlvmMemoria(tipo)}`,
@@ -385,7 +390,7 @@ class EmisorLlvm {
         const valor = this.compilarExpresion(ctx, sent.valor);
         const uso = this.analisis.resolucion.usos.get(sent.id);
         if (uso?.clase !== 'simbolo') return;
-        const tipo = this.analisis.tipos.tiposPorSimbolo.get(uso.simboloId) ?? TIPO_ENT;
+        const tipo = this.tipoDeSimbolo(uso.simboloId);
         if (uso.indiceCaptura !== null) {
           const gep = this.nuevoTemp(ctx, 'cptr');
           const celda = this.nuevoTemp(ctx, 'cel');
@@ -512,7 +517,7 @@ class EmisorLlvm {
         const uso = this.analisis.resolucion.usos.get(expr.id);
         if (uso?.clase !== 'simbolo') return '0';
         const sim = this.analisis.resolucion.simbolos.get(uso.simboloId);
-        const tipo = this.analisis.tipos.tiposPorSimbolo.get(uso.simboloId) ?? TIPO_ENT;
+        const tipo = this.tipoDeSimbolo(uso.simboloId);
         if (uso.indiceCaptura !== null) {
           const gep = this.nuevoTemp(ctx, 'cptr');
           const celda = this.nuevoTemp(ctx, 'cel');
@@ -564,7 +569,7 @@ class EmisorLlvm {
           this.emitir(ctx, `${r} = xor i1 ${val}, true`);
           return r;
         }
-        const tipoOp = this.analisis.tipos.tiposPorNodo.get(expr.operando.id) ?? TIPO_ENT;
+        const tipoOp = this.tipoDeNodo(expr.operando.id);
         if (esTipoPrimitivo(tipoOp, 'Num')) {
           const r = this.nuevoTemp(ctx, 'fneg');
           this.emitir(ctx, `${r} = fneg double ${val}`);
@@ -768,7 +773,7 @@ class EmisorLlvm {
 
     const izq = this.compilarExpresion(ctx, expr.izquierdo);
     const der = this.compilarExpresion(ctx, expr.derecho);
-    const tIzq = this.analisis.tipos.tiposPorNodo.get(expr.izquierdo.id) ?? TIPO_ENT;
+    const tIzq = this.tipoDeNodo(expr.izquierdo.id);
 
     if (op === '++') {
       const r = this.nuevoTemp(ctx, 'une');
@@ -1117,7 +1122,7 @@ class EmisorLlvm {
       const p = parametros[i];
       const simId = idsParams[i];
       if (p === undefined || simId === undefined) continue;
-      const tipo = this.analisis.tipos.tiposPorSimbolo.get(simId) ?? TIPO_ENT;
+      const tipo = this.tipoDeSimbolo(simId);
       const nombreArg = `%arg.${i}`;
       paramsFirma.push(`${tipoLlvmValor(tipo)} ${nombreArg}`);
       paramsInfo.push({ simId, nombreArg, tipo });
@@ -1215,7 +1220,7 @@ class EmisorLlvm {
       const simId = this.analisis.resolucion.simbolosPorDeclaracion.get(decl.id);
       if (simId === undefined) continue;
       if (decl.clase === 'ligadura') {
-        const tipo = this.analisis.tipos.tiposPorSimbolo.get(simId) ?? TIPO_ENT;
+        const tipo = this.tipoDeSimbolo(simId);
         const nombreG = `@l.g.${simId}.${sanearNombre(decl.nombre)}`;
         this.nombresGlobales.set(simId, nombreG);
         this.declaracionesGlobales.push(

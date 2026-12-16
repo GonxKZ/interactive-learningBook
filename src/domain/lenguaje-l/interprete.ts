@@ -133,18 +133,31 @@ function particulaAValor(p: Particula): ValorEstructura {
   };
 }
 
+function entDe(v: Valor | undefined): bigint {
+  return v?.clase === 'ent' ? v.valor : 0n;
+}
+
+function numDe(v: Valor | undefined): number {
+  return v?.clase === 'num' ? v.valor : 0;
+}
+
+function boolDe(v: Valor | undefined): boolean {
+  return v?.clase === 'bool' ? v.valor : false;
+}
+
+function textoDe(v: Valor | undefined): string {
+  return v?.clase === 'texto' ? v.valor : '';
+}
+
 function valorAParticula(v: Valor): Particula {
-  if (v.clase !== 'estructura') {
-    return { id: 0n, x: 0, y: 0, vx: 0, vy: 0, edad: 0n };
-  }
-  const [cId, cX, cY, cVx, cVy, cEdad] = v.campos;
+  const campos = v.clase === 'estructura' ? v.campos : [];
   return {
-    id: cId?.clase === 'ent' ? cId.valor : 0n,
-    x: cX?.clase === 'num' ? cX.valor : 0,
-    y: cY?.clase === 'num' ? cY.valor : 0,
-    vx: cVx?.clase === 'num' ? cVx.valor : 0,
-    vy: cVy?.clase === 'num' ? cVy.valor : 0,
-    edad: cEdad?.clase === 'ent' ? cEdad.valor : 0n,
+    id: entDe(campos[0]),
+    x: numDe(campos[1]),
+    y: numDe(campos[2]),
+    vx: numDe(campos[3]),
+    vy: numDe(campos[4]),
+    edad: entDe(campos[5]),
   };
 }
 
@@ -223,14 +236,37 @@ class Interprete {
     });
   }
 
+  private ranuraDeDeclaracion(nodoId: number): number {
+    const simId = this.analisis.resolucion.simbolosPorDeclaracion.get(nodoId);
+    const sim = simId !== undefined ? this.analisis.resolucion.simbolos.get(simId) : undefined;
+    return sim?.ranura ?? -1;
+  }
+
+  private atrapar<T>(
+    fn: () => T,
+  ): { readonly ok: true; readonly valor: T } | { readonly ok: false; readonly error: ErrorDeEjecucion } {
+    try {
+      return { ok: true, valor: fn() };
+    } catch (err) {
+      if (err instanceof FalloEjecucion) {
+        this.anotar(
+          'error',
+          err.detalle.mensaje,
+          { linea: err.detalle.linea, columna: err.detalle.columna, desplazamiento: 0 },
+          err.detalle.clase,
+        );
+        return { ok: false, error: err.detalle };
+      }
+      throw err;
+    }
+  }
+
   inicializarGlobales(): ErrorDeEjecucion | null {
     for (const decl of this.analisis.programa.declaraciones) {
       if (decl.clase === 'estructura') continue;
-      const simId = this.analisis.resolucion.simbolosPorDeclaracion.get(decl.id);
-      const sim = simId !== undefined ? this.analisis.resolucion.simbolos.get(simId) : undefined;
-      if (sim === undefined) continue;
+      const ranura = this.ranuraDeDeclaracion(decl.id);
       if (decl.clase === 'funcion' || decl.clase === 'regla') {
-        this.globales[sim.ranura] = {
+        this.globales[ranura] = {
           clase: 'clausura',
           nodoId: decl.id,
           nombre: decl.nombre,
@@ -239,35 +275,21 @@ class Interprete {
         };
       } else {
         this.reiniciarPresupuesto();
-        try {
-          this.globales[sim.ranura] = this.evaluar(decl.valor);
-        } catch (err) {
-          if (err instanceof FalloEjecucion) {
-            this.anotar(
-              'error',
-              err.detalle.mensaje,
-              {
-                linea: err.detalle.linea,
-                columna: err.detalle.columna,
-                desplazamiento: 0,
-              },
-              err.detalle.clase,
-            );
-            return err.detalle;
-          }
-          throw err;
-        }
+        const r = this.atrapar(() => this.evaluar(decl.valor));
+        if (!r.ok) return r.error;
+        this.globales[ranura] = r.valor;
       }
     }
     return null;
   }
 
   ejecutarPrincipal(): { readonly resultado: ResultadoEjecucion; readonly traza: readonly PasoInterprete[] } {
+    const traza = this.traza ?? [];
     const errInit = this.inicializarGlobales();
     if (errInit !== null) {
       return {
         resultado: { salida: this.salida, error: errInit, presupuestoGastado: this.presupuestoGastado },
-        traza: this.traza ?? [],
+        traza,
       };
     }
     const principal = this.analisis.programa.declaraciones.find(
@@ -276,39 +298,22 @@ class Interprete {
     if (principal === undefined) {
       return {
         resultado: { salida: this.salida, error: null, presupuestoGastado: this.presupuestoGastado },
-        traza: this.traza ?? [],
+        traza,
       };
     }
     this.reiniciarPresupuesto();
-    const simId = this.analisis.resolucion.simbolosPorDeclaracion.get(principal.id);
-    const sim = simId !== undefined ? this.analisis.resolucion.simbolos.get(simId) : undefined;
-    const clausura = sim !== undefined ? this.globales[sim.ranura] : undefined;
-    if (clausura?.clase !== 'clausura') {
-      return {
-        resultado: { salida: this.salida, error: null, presupuestoGastado: 0 },
-        traza: this.traza ?? [],
-      };
-    }
-    try {
-      this.llamarClausura(clausura, [], principal.tramo.inicio);
-      return {
-        resultado: { salida: this.salida, error: null, presupuestoGastado: this.presupuestoGastado },
-        traza: this.traza ?? [],
-      };
-    } catch (err) {
-      if (err instanceof FalloEjecucion) {
-        this.anotar('error', err.detalle.mensaje, {
-          linea: err.detalle.linea,
-          columna: err.detalle.columna,
-          desplazamiento: 0,
-        });
-        return {
-          resultado: { salida: this.salida, error: err.detalle, presupuestoGastado: this.presupuestoGastado },
-          traza: this.traza ?? [],
-        };
-      }
-      throw err;
-    }
+    const clausura = this.globales[this.ranuraDeDeclaracion(principal.id)];
+    const r = this.atrapar(() => {
+      if (clausura?.clase === 'clausura') this.llamarClausura(clausura, [], principal.tramo.inicio);
+    });
+    return {
+      resultado: {
+        salida: this.salida,
+        error: r.ok ? null : r.error,
+        presupuestoGastado: this.presupuestoGastado,
+      },
+      traza,
+    };
   }
 
   aplicarReglas(particulas: readonly Particula[], dt: number): ResultadoPasoParticulas {
@@ -331,41 +336,36 @@ class Interprete {
     for (const p0 of particulas) {
       let actual = redondearParticula(p0);
       for (const regla of reglas) {
-        const simId = this.analisis.resolucion.simbolosPorDeclaracion.get(regla.id);
-        const sim = simId !== undefined ? this.analisis.resolucion.simbolos.get(simId) : undefined;
-        const clausura = sim !== undefined ? this.globales[sim.ranura] : undefined;
+        const clausura = this.globales[this.ranuraDeDeclaracion(regla.id)];
         if (clausura?.clase !== 'clausura') continue;
         this.reiniciarPresupuesto();
-        try {
-          const devuelto = this.llamarClausura(
+        const r = this.atrapar(() =>
+          this.llamarClausura(
             clausura,
             [particulaAValor(actual), { clase: 'num', valor: dt }],
             regla.tramo.inicio,
-          );
-          presupuestos.push(this.presupuestoGastado);
-          const siguiente = valorAParticula(devuelto);
-          if (siguiente.id !== actual.id) {
-            errores.push({
-              regla: regla.nombre,
-              particulaId: actual.id,
-              error: {
-                clase: 'id-cambiado',
-                mensaje: `la regla «${regla.nombre}» cambió el id de la partícula ${actual.id.toString()}`,
-                linea: regla.tramo.inicio.linea,
-                columna: regla.tramo.inicio.columna,
-              },
-            });
-            break;
-          }
-          actual = redondearParticula(siguiente);
-        } catch (err) {
-          if (err instanceof FalloEjecucion) {
-            presupuestos.push(this.presupuestoGastado);
-            errores.push({ regla: regla.nombre, particulaId: actual.id, error: err.detalle });
-            break;
-          }
-          throw err;
+          ),
+        );
+        presupuestos.push(this.presupuestoGastado);
+        if (!r.ok) {
+          errores.push({ regla: regla.nombre, particulaId: actual.id, error: r.error });
+          break;
         }
+        const siguiente = valorAParticula(r.valor);
+        if (siguiente.id !== actual.id) {
+          errores.push({
+            regla: regla.nombre,
+            particulaId: actual.id,
+            error: {
+              clase: 'id-cambiado',
+              mensaje: `la regla «${regla.nombre}» cambió el id de la partícula ${actual.id.toString()}`,
+              linea: regla.tramo.inicio.linea,
+              columna: regla.tramo.inicio.columna,
+            },
+          });
+          break;
+        }
+        actual = redondearParticula(siguiente);
       }
       resultado.push(actual);
     }
@@ -501,15 +501,14 @@ class Interprete {
       case 'unaria': {
         const v = this.evaluar(expr.operando);
         if (expr.operador === 'no') {
-          return { clase: 'bool', valor: v.clase === 'bool' ? !v.valor : false };
+          return { clase: 'bool', valor: !boolDe(v) };
         }
         if (v.clase === 'ent') {
           const r = negarEnt(v.valor);
           if (!r.ok) throw new FalloEjecucion(r.clase, r.mensaje, expr.tramoOperador.inicio);
           return { clase: 'ent', valor: r.valor };
         }
-        if (v.clase === 'num') return { clase: 'num', valor: -v.valor };
-        return VALOR_NADA;
+        return { clase: 'num', valor: -numDe(v) };
       }
       case 'binaria':
         return this.evaluarBinaria(expr);
@@ -524,10 +523,7 @@ class Interprete {
         if (fnVal.clase === 'nativa') {
           return this.llamarNativa(fnVal.id, args, expr.tramo.inicio);
         }
-        if (fnVal.clase === 'clausura') {
-          return this.llamarClausura(fnVal, args, expr.tramo.inicio);
-        }
-        return VALOR_NADA;
+        return fnVal.clase === 'clausura' ? this.llamarClausura(fnVal, args, expr.tramo.inicio) : VALOR_NADA;
       }
       case 'campo': {
         const obj = this.evaluar(expr.objeto);
@@ -586,155 +582,143 @@ class Interprete {
     const op = expr.operador;
     if (op === 'y') {
       const izq = this.evaluar(expr.izquierdo);
-      if (izq.clase === 'bool' && !izq.valor) return { clase: 'bool', valor: false };
-      return this.evaluar(expr.derecho);
+      return boolDe(izq) ? this.evaluar(expr.derecho) : { clase: 'bool', valor: false };
     }
     if (op === 'o') {
       const izq = this.evaluar(expr.izquierdo);
-      if (izq.clase === 'bool' && izq.valor) return { clase: 'bool', valor: true };
-      return this.evaluar(expr.derecho);
+      return boolDe(izq) ? { clase: 'bool', valor: true } : this.evaluar(expr.derecho);
     }
 
     const izq = this.evaluar(expr.izquierdo);
     const der = this.evaluar(expr.derecho);
     const pos = expr.tramoOperador.inicio;
 
-    if (op === '++' && izq.clase === 'texto' && der.clase === 'texto') {
-      return { clase: 'texto', valor: `${izq.valor}${der.valor}` };
+    if (op === '++') {
+      return { clase: 'texto', valor: `${textoDe(izq)}${textoDe(der)}` };
     }
     if (op === '==' || op === '!=') {
-      let iguales = false;
-      if (izq.clase === 'ent' && der.clase === 'ent') iguales = izq.valor === der.valor;
-      else if (izq.clase === 'num' && der.clase === 'num') iguales = izq.valor === der.valor;
-      else if (izq.clase === 'bool' && der.clase === 'bool') iguales = izq.valor === der.valor;
-      else if (izq.clase === 'texto' && der.clase === 'texto') iguales = izq.valor === der.valor;
+      const iguales =
+        izq.clase === 'ent'
+          ? izq.valor === entDe(der)
+          : izq.clase === 'num'
+            ? izq.valor === numDe(der)
+            : izq.clase === 'bool'
+              ? izq.valor === boolDe(der)
+              : textoDe(izq) === textoDe(der);
       return { clase: 'bool', valor: op === '==' ? iguales : !iguales };
     }
-    if (izq.clase === 'ent' && der.clase === 'ent') {
+    if (izq.clase === 'ent') {
+      const a = izq.valor;
+      const b = entDe(der);
       switch (op) {
         case '+': {
-          const r = sumarEnt(izq.valor, der.valor);
+          const r = sumarEnt(a, b);
           if (!r.ok) throw new FalloEjecucion(r.clase, r.mensaje, pos);
           return { clase: 'ent', valor: r.valor };
         }
         case '-': {
-          const r = restarEnt(izq.valor, der.valor);
+          const r = restarEnt(a, b);
           if (!r.ok) throw new FalloEjecucion(r.clase, r.mensaje, pos);
           return { clase: 'ent', valor: r.valor };
         }
         case '*': {
-          const r = multiplicarEnt(izq.valor, der.valor);
+          const r = multiplicarEnt(a, b);
           if (!r.ok) throw new FalloEjecucion(r.clase, r.mensaje, pos);
           return { clase: 'ent', valor: r.valor };
         }
         case '/': {
-          const r = dividirEnt(izq.valor, der.valor);
+          const r = dividirEnt(a, b);
           if (!r.ok) throw new FalloEjecucion(r.clase, r.mensaje, pos);
           return { clase: 'ent', valor: r.valor };
         }
         case '%': {
-          const r = moduloEnt(izq.valor, der.valor);
+          const r = moduloEnt(a, b);
           if (!r.ok) throw new FalloEjecucion(r.clase, r.mensaje, pos);
           return { clase: 'ent', valor: r.valor };
         }
         case '<':
-          return { clase: 'bool', valor: izq.valor < der.valor };
+          return { clase: 'bool', valor: a < b };
         case '<=':
-          return { clase: 'bool', valor: izq.valor <= der.valor };
+          return { clase: 'bool', valor: a <= b };
         case '>':
-          return { clase: 'bool', valor: izq.valor > der.valor };
+          return { clase: 'bool', valor: a > b };
         case '>=':
-          return { clase: 'bool', valor: izq.valor >= der.valor };
-        case '++':
-          return VALOR_NADA;
+          return { clase: 'bool', valor: a >= b };
       }
     }
-    if (izq.clase === 'num' && der.clase === 'num') {
-      switch (op) {
-        case '+':
-          return { clase: 'num', valor: izq.valor + der.valor };
-        case '-':
-          return { clase: 'num', valor: izq.valor - der.valor };
-        case '*':
-          return { clase: 'num', valor: izq.valor * der.valor };
-        case '/':
-          return { clase: 'num', valor: izq.valor / der.valor };
-        case '%':
-          return { clase: 'num', valor: izq.valor % der.valor };
-        case '<':
-          return { clase: 'bool', valor: izq.valor < der.valor };
-        case '<=':
-          return { clase: 'bool', valor: izq.valor <= der.valor };
-        case '>':
-          return { clase: 'bool', valor: izq.valor > der.valor };
-        case '>=':
-          return { clase: 'bool', valor: izq.valor >= der.valor };
-        case '++':
-          return VALOR_NADA;
-      }
+    const a = numDe(izq);
+    const b = numDe(der);
+    switch (op) {
+      case '+':
+        return { clase: 'num', valor: a + b };
+      case '-':
+        return { clase: 'num', valor: a - b };
+      case '*':
+        return { clase: 'num', valor: a * b };
+      case '/':
+        return { clase: 'num', valor: a / b };
+      case '%':
+        return { clase: 'num', valor: a % b };
+      case '<':
+        return { clase: 'bool', valor: a < b };
+      case '<=':
+        return { clase: 'bool', valor: a <= b };
+      case '>':
+        return { clase: 'bool', valor: a > b };
+      case '>=':
+        return { clase: 'bool', valor: a >= b };
     }
-    return VALOR_NADA;
   }
 
   private llamarNativa(id: IdNativaResuelta, args: readonly Valor[], pos: Posicion): Valor {
     const [a0, a1] = args;
     switch (id) {
-      case 'escribe':
-        if (a0?.clase === 'texto') {
-          this.salida.push(a0.valor);
-          this.anotar('escribe', `escribe ${JSON.stringify(a0.valor)}`, pos);
-        }
+      case 'escribe': {
+        const linea = textoDe(a0);
+        this.salida.push(linea);
+        this.anotar('escribe', `escribe ${JSON.stringify(linea)}`, pos);
         return VALOR_NADA;
+      }
       case 'texto_e':
-        return { clase: 'texto', valor: a0?.clase === 'ent' ? a0.valor.toString() : '' };
+        return { clase: 'texto', valor: entDe(a0).toString() };
       case 'texto_n':
-        return { clase: 'texto', valor: a0?.clase === 'num' ? formatearNum(a0.valor) : '' };
+        return { clase: 'texto', valor: formatearNum(numDe(a0)) };
       case 'texto_b':
-        return { clase: 'texto', valor: a0?.clase === 'bool' ? (a0.valor ? 'cierto' : 'falso') : '' };
+        return { clase: 'texto', valor: boolDe(a0) ? 'cierto' : 'falso' };
       case 'texto_t':
-        return { clase: 'texto', valor: a0?.clase === 'texto' ? a0.valor : '' };
+        return { clase: 'texto', valor: textoDe(a0) };
       case 'raiz':
-        return { clase: 'num', valor: a0?.clase === 'num' ? Math.sqrt(a0.valor) : Number.NaN };
+        return { clase: 'num', valor: Math.sqrt(numDe(a0)) };
       case 'suelo':
-        return { clase: 'num', valor: a0?.clase === 'num' ? Math.floor(a0.valor) : Number.NaN };
+        return { clase: 'num', valor: Math.floor(numDe(a0)) };
       case 'num':
-        return { clase: 'num', valor: a0?.clase === 'ent' ? Number(a0.valor) : 0 };
+        return { clase: 'num', valor: Number(entDe(a0)) };
       case 'ent': {
-        if (a0?.clase !== 'num') return { clase: 'ent', valor: 0n };
-        const r = convertirNumAEnt(a0.valor);
+        const r = convertirNumAEnt(numDe(a0));
         if (!r.ok) throw new FalloEjecucion(r.clase, r.mensaje, pos);
         return { clase: 'ent', valor: r.valor };
       }
       case 'abs_e': {
-        if (a0?.clase !== 'ent') return { clase: 'ent', valor: 0n };
-        const r = absEnt(a0.valor);
+        const r = absEnt(entDe(a0));
         if (!r.ok) throw new FalloEjecucion(r.clase, r.mensaje, pos);
         return { clase: 'ent', valor: r.valor };
       }
       case 'abs_n':
-        return { clase: 'num', valor: a0?.clase === 'num' ? Math.abs(a0.valor) : Number.NaN };
-      case 'min_e':
-        return {
-          clase: 'ent',
-          valor:
-            a0?.clase === 'ent' && a1?.clase === 'ent' ? (a0.valor < a1.valor ? a0.valor : a1.valor) : 0n,
-        };
+        return { clase: 'num', valor: Math.abs(numDe(a0)) };
+      case 'min_e': {
+        const x = entDe(a0);
+        const y = entDe(a1);
+        return { clase: 'ent', valor: x < y ? x : y };
+      }
       case 'min_n':
-        return {
-          clase: 'num',
-          valor: a0?.clase === 'num' && a1?.clase === 'num' ? minNum(a0.valor, a1.valor) : Number.NaN,
-        };
-      case 'max_e':
-        return {
-          clase: 'ent',
-          valor:
-            a0?.clase === 'ent' && a1?.clase === 'ent' ? (a0.valor > a1.valor ? a0.valor : a1.valor) : 0n,
-        };
+        return { clase: 'num', valor: minNum(numDe(a0), numDe(a1)) };
+      case 'max_e': {
+        const x = entDe(a0);
+        const y = entDe(a1);
+        return { clase: 'ent', valor: x > y ? x : y };
+      }
       case 'max_n':
-        return {
-          clase: 'num',
-          valor: a0?.clase === 'num' && a1?.clase === 'num' ? maxNum(a0.valor, a1.valor) : Number.NaN,
-        };
+        return { clase: 'num', valor: maxNum(numDe(a0), numDe(a1)) };
     }
   }
 }

@@ -7,6 +7,7 @@
 import type { Motor, PiezaViva } from '../laboratorios/nucleo/motor.ts';
 import {
   OP,
+  byteEn,
   desensamblarInstruccion,
   desensamblarModulo,
   leerU16,
@@ -24,6 +25,8 @@ import {
   type NombreNativaSimple,
 } from './tipos.ts';
 import {
+  ENT_MAX,
+  ENT_MIN,
   NATIVA_POR_INDICE,
   PRESUPUESTO_MAXIMO,
   absEnt,
@@ -37,7 +40,6 @@ import {
   negarEnt,
   redondearParticula,
   restarEnt,
-  sumarEnt,
   type ClaseErrorEjecucion,
   type ErrorDeEjecucion,
   type ErrorDeRegla,
@@ -143,18 +145,31 @@ function particulaAValorVm(p: Particula): EstructuraVm {
   };
 }
 
+function entVm(v: ValorVm | undefined): bigint {
+  return v?.clase === 'ent' ? v.valor : 0n;
+}
+
+function numVm(v: ValorVm | undefined): number {
+  return v?.clase === 'num' ? v.valor : 0;
+}
+
+function boolVm(v: ValorVm | undefined): boolean {
+  return v?.clase === 'bool' ? v.valor : false;
+}
+
+function textoVm(v: ValorVm | undefined): string {
+  return v?.clase === 'texto' ? v.valor : '';
+}
+
 function valorVmAParticula(v: ValorVm): Particula {
-  if (v.clase !== 'estructura') {
-    return { id: 0n, x: 0, y: 0, vx: 0, vy: 0, edad: 0n };
-  }
-  const [cId, cX, cY, cVx, cVy, cEdad] = v.campos;
+  const campos = v.clase === 'estructura' ? v.campos : [];
   return {
-    id: cId?.clase === 'ent' ? cId.valor : 0n,
-    x: cX?.clase === 'num' ? cX.valor : 0,
-    y: cY?.clase === 'num' ? cY.valor : 0,
-    vx: cVx?.clase === 'num' ? cVx.valor : 0,
-    vy: cVy?.clase === 'num' ? cVy.valor : 0,
-    edad: cEdad?.clase === 'ent' ? cEdad.valor : 0n,
+    id: entVm(campos[0]),
+    x: numVm(campos[1]),
+    y: numVm(campos[2]),
+    vx: numVm(campos[3]),
+    vy: numVm(campos[4]),
+    edad: entVm(campos[5]),
   };
 }
 
@@ -223,12 +238,16 @@ class MaquinaVirtual {
     this.upvaluesAbiertos = restantes;
   }
 
+  private valorEn(lista: readonly ValorVm[], indice: number): ValorVm {
+    return lista[indice] ?? NADA_VM;
+  }
+
   private pop(): ValorVm {
     return this.pila.pop() ?? NADA_VM;
   }
 
   private peek(distancia = 0): ValorVm {
-    return this.pila[this.pila.length - 1 - distancia] ?? NADA_VM;
+    return this.valorEn(this.pila, this.pila.length - 1 - distancia);
   }
 
   private registrarPaso(marco: MarcoVm, ipAntes: number, error: ErrorDeEjecucion | null): void {
@@ -319,7 +338,7 @@ class MaquinaVirtual {
       case OP.LOCAL_CARGA: {
         const i = leerU16(fn.codigo, marco.ip);
         marco.ip += 2;
-        this.pila.push(this.pila[marco.base + i] ?? NADA_VM);
+        this.pila.push(this.valorEn(this.pila, marco.base + i));
         return;
       }
       case OP.LOCAL_GUARDA: {
@@ -331,21 +350,16 @@ class MaquinaVirtual {
       case OP.GLOBAL_CARGA: {
         const k = leerU16(fn.codigo, marco.ip);
         marco.ip += 2;
-        this.pila.push(this.globales[k] ?? NADA_VM);
-        return;
-      }
-      case OP.GLOBAL_GUARDA: {
-        const k = leerU16(fn.codigo, marco.ip);
-        marco.ip += 2;
-        this.globales[k] = this.pop();
+        this.pila.push(this.valorEn(this.globales, k));
         return;
       }
       case OP.CAPTURA_CARGA: {
         const i = leerU16(fn.codigo, marco.ip);
         marco.ip += 2;
         const uv = marco.clausura.capturas[i];
-        if (uv === undefined) this.pila.push(NADA_VM);
-        else this.pila.push(uv.abierto ? (this.pila[uv.ubicacion] ?? NADA_VM) : uv.cerrado);
+        this.pila.push(
+          uv === undefined ? NADA_VM : uv.abierto ? this.valorEn(this.pila, uv.ubicacion) : uv.cerrado,
+        );
         return;
       }
       case OP.CAPTURA_GUARDA: {
@@ -363,32 +377,36 @@ class MaquinaVirtual {
         this.cerrarUpvaluesDesde(this.pila.length - 1);
         this.pila.pop();
         return;
-      case OP.SUMA_E:
+      case OP.SUMA_E: {
+        const der = entVm(this.pop());
+        const izq = entVm(this.pop());
+        const suma = izq + der;
+        if (suma < ENT_MIN || suma > ENT_MAX) {
+          throw new FalloVm('desbordamiento', 'desbordamiento al sumar dos `Ent`', this.posDe(fn, ipAntes));
+        }
+        this.pila.push({ clase: 'ent', valor: suma });
+        return;
+      }
       case OP.RESTA_E:
       case OP.MUL_E:
       case OP.DIV_E:
       case OP.MOD_E: {
-        const der = this.pop();
-        const izq = this.pop();
-        if (izq.clase !== 'ent' || der.clase !== 'ent') return;
+        const der = entVm(this.pop());
+        const izq = entVm(this.pop());
         const r =
-          op === OP.SUMA_E
-            ? sumarEnt(izq.valor, der.valor)
-            : op === OP.RESTA_E
-              ? restarEnt(izq.valor, der.valor)
-              : op === OP.MUL_E
-                ? multiplicarEnt(izq.valor, der.valor)
-                : op === OP.DIV_E
-                  ? dividirEnt(izq.valor, der.valor)
-                  : moduloEnt(izq.valor, der.valor);
+          op === OP.RESTA_E
+            ? restarEnt(izq, der)
+            : op === OP.MUL_E
+              ? multiplicarEnt(izq, der)
+              : op === OP.DIV_E
+                ? dividirEnt(izq, der)
+                : moduloEnt(izq, der);
         if (!r.ok) throw new FalloVm(r.clase, r.mensaje, this.posDe(fn, ipAntes));
         this.pila.push({ clase: 'ent', valor: r.valor });
         return;
       }
       case OP.NEG_E: {
-        const a = this.pop();
-        if (a.clase !== 'ent') return;
-        const r = negarEnt(a.valor);
+        const r = negarEnt(entVm(this.pop()));
         if (!r.ok) throw new FalloVm(r.clase, r.mensaje, this.posDe(fn, ipAntes));
         this.pila.push({ clase: 'ent', valor: r.valor });
         return;
@@ -398,33 +416,28 @@ class MaquinaVirtual {
       case OP.MUL_N:
       case OP.DIV_N:
       case OP.MOD_N: {
-        const der = this.pop();
-        const izq = this.pop();
-        if (izq.clase !== 'num' || der.clase !== 'num') return;
+        const der = numVm(this.pop());
+        const izq = numVm(this.pop());
         const valor =
           op === OP.SUMA_N
-            ? izq.valor + der.valor
+            ? izq + der
             : op === OP.RESTA_N
-              ? izq.valor - der.valor
+              ? izq - der
               : op === OP.MUL_N
-                ? izq.valor * der.valor
+                ? izq * der
                 : op === OP.DIV_N
-                  ? izq.valor / der.valor
-                  : izq.valor % der.valor;
+                  ? izq / der
+                  : izq % der;
         this.pila.push({ clase: 'num', valor });
         return;
       }
-      case OP.NEG_N: {
-        const a = this.pop();
-        if (a.clase === 'num') this.pila.push({ clase: 'num', valor: -a.valor });
+      case OP.NEG_N:
+        this.pila.push({ clase: 'num', valor: -numVm(this.pop()) });
         return;
-      }
       case OP.UNE: {
-        const der = this.pop();
-        const izq = this.pop();
-        if (izq.clase === 'texto' && der.clase === 'texto') {
-          this.pila.push({ clase: 'texto', valor: `${izq.valor}${der.valor}` });
-        }
+        const der = textoVm(this.pop());
+        const izq = textoVm(this.pop());
+        this.pila.push({ clase: 'texto', valor: `${izq}${der}` });
         return;
       }
       case OP.IGUAL_E:
@@ -432,19 +445,18 @@ class MaquinaVirtual {
       case OP.MENOR_IG_E:
       case OP.MAYOR_E:
       case OP.MAYOR_IG_E: {
-        const der = this.pop();
-        const izq = this.pop();
-        if (izq.clase !== 'ent' || der.clase !== 'ent') return;
+        const der = entVm(this.pop());
+        const izq = entVm(this.pop());
         const valor =
           op === OP.IGUAL_E
-            ? izq.valor === der.valor
+            ? izq === der
             : op === OP.MENOR_E
-              ? izq.valor < der.valor
+              ? izq < der
               : op === OP.MENOR_IG_E
-                ? izq.valor <= der.valor
+                ? izq <= der
                 : op === OP.MAYOR_E
-                  ? izq.valor > der.valor
-                  : izq.valor >= der.valor;
+                  ? izq > der
+                  : izq >= der;
         this.pila.push({ clase: 'bool', valor });
         return;
       }
@@ -453,45 +465,36 @@ class MaquinaVirtual {
       case OP.MENOR_IG_N:
       case OP.MAYOR_N:
       case OP.MAYOR_IG_N: {
-        const der = this.pop();
-        const izq = this.pop();
-        if (izq.clase !== 'num' || der.clase !== 'num') return;
+        const der = numVm(this.pop());
+        const izq = numVm(this.pop());
         const valor =
           op === OP.IGUAL_N
-            ? izq.valor === der.valor
+            ? izq === der
             : op === OP.MENOR_N
-              ? izq.valor < der.valor
+              ? izq < der
               : op === OP.MENOR_IG_N
-                ? izq.valor <= der.valor
+                ? izq <= der
                 : op === OP.MAYOR_N
-                  ? izq.valor > der.valor
-                  : izq.valor >= der.valor;
+                  ? izq > der
+                  : izq >= der;
         this.pila.push({ clase: 'bool', valor });
         return;
       }
       case OP.IGUAL_B: {
-        const der = this.pop();
-        const izq = this.pop();
-        this.pila.push({
-          clase: 'bool',
-          valor: izq.clase === 'bool' && der.clase === 'bool' && izq.valor === der.valor,
-        });
+        const der = boolVm(this.pop());
+        const izq = boolVm(this.pop());
+        this.pila.push({ clase: 'bool', valor: izq === der });
         return;
       }
       case OP.IGUAL_T: {
-        const der = this.pop();
-        const izq = this.pop();
-        this.pila.push({
-          clase: 'bool',
-          valor: izq.clase === 'texto' && der.clase === 'texto' && izq.valor === der.valor,
-        });
+        const der = textoVm(this.pop());
+        const izq = textoVm(this.pop());
+        this.pila.push({ clase: 'bool', valor: izq === der });
         return;
       }
-      case OP.NO: {
-        const a = this.pop();
-        this.pila.push({ clase: 'bool', valor: a.clase === 'bool' ? !a.valor : false });
+      case OP.NO:
+        this.pila.push({ clase: 'bool', valor: !boolVm(this.pop()) });
         return;
-      }
       case OP.SALTA: {
         const d = leerU16(fn.codigo, marco.ip);
         marco.ip += 2 + d;
@@ -500,22 +503,19 @@ class MaquinaVirtual {
       case OP.SALTA_SI_FALSO: {
         const d = leerU16(fn.codigo, marco.ip);
         marco.ip += 2;
-        const cond = this.pop();
-        if (cond.clase === 'bool' && !cond.valor) marco.ip += d;
+        if (!boolVm(this.pop())) marco.ip += d;
         return;
       }
       case OP.SALTA_SI_FALSO_QUEDA: {
         const d = leerU16(fn.codigo, marco.ip);
         marco.ip += 2;
-        const cond = this.peek();
-        if (cond.clase === 'bool' && !cond.valor) marco.ip += d;
+        if (!boolVm(this.peek())) marco.ip += d;
         return;
       }
       case OP.SALTA_SI_CIERTO_QUEDA: {
         const d = leerU16(fn.codigo, marco.ip);
         marco.ip += 2;
-        const cond = this.peek();
-        if (cond.clase === 'bool' && cond.valor) marco.ip += d;
+        if (boolVm(this.peek())) marco.ip += d;
         return;
       }
       case OP.VUELTA: {
@@ -572,7 +572,7 @@ class MaquinaVirtual {
         if (c?.clase !== 'funcion') return;
         const capturas: Upvalue[] = [];
         for (let i = 0; i < c.funcion.numCapturas; i += 1) {
-          const esLocal = (fn.codigo[marco.ip] ?? 0) === 1;
+          const esLocal = byteEn(fn.codigo, marco.ip) === 1;
           const idx = leerU16(fn.codigo, marco.ip + 1);
           marco.ip += 3;
           if (esLocal) {
@@ -586,7 +586,7 @@ class MaquinaVirtual {
         return;
       }
       case OP.LLAMA: {
-        const n = fn.codigo[marco.ip] ?? 0;
+        const n = byteEn(fn.codigo, marco.ip);
         marco.ip += 1;
         const callee = this.peek(n);
         if (callee.clase === 'nativa') {
@@ -602,8 +602,8 @@ class MaquinaVirtual {
         return;
       }
       case OP.NATIVA: {
-        const k = fn.codigo[marco.ip] ?? 0;
-        const n = fn.codigo[marco.ip + 1] ?? 0;
+        const k = byteEn(fn.codigo, marco.ip);
+        const n = byteEn(fn.codigo, marco.ip + 1);
         marco.ip += 2;
         const args = this.pila.splice(this.pila.length - n, n);
         const nativa = NATIVA_POR_INDICE[k];
@@ -632,58 +632,59 @@ class MaquinaVirtual {
     const [a0, a1] = args;
     switch (id) {
       case 'escribe':
-        if (a0?.clase === 'texto') this.salida.push(a0.valor);
+        this.salida.push(textoVm(a0));
         return NADA_VM;
       case 'texto_e':
-        return { clase: 'texto', valor: a0?.clase === 'ent' ? a0.valor.toString() : '' };
+        return { clase: 'texto', valor: entVm(a0).toString() };
       case 'texto_n':
-        return { clase: 'texto', valor: a0?.clase === 'num' ? formatearNum(a0.valor) : '' };
+        return { clase: 'texto', valor: formatearNum(numVm(a0)) };
       case 'texto_b':
-        return { clase: 'texto', valor: a0?.clase === 'bool' ? (a0.valor ? 'cierto' : 'falso') : '' };
+        return { clase: 'texto', valor: boolVm(a0) ? 'cierto' : 'falso' };
       case 'texto_t':
-        return { clase: 'texto', valor: a0?.clase === 'texto' ? a0.valor : '' };
+        return { clase: 'texto', valor: textoVm(a0) };
       case 'raiz':
-        return { clase: 'num', valor: a0?.clase === 'num' ? Math.sqrt(a0.valor) : Number.NaN };
+        return { clase: 'num', valor: Math.sqrt(numVm(a0)) };
       case 'suelo':
-        return { clase: 'num', valor: a0?.clase === 'num' ? Math.floor(a0.valor) : Number.NaN };
+        return { clase: 'num', valor: Math.floor(numVm(a0)) };
       case 'num':
-        return { clase: 'num', valor: a0?.clase === 'ent' ? Number(a0.valor) : 0 };
+        return { clase: 'num', valor: Number(entVm(a0)) };
       case 'ent': {
-        if (a0?.clase !== 'num') return { clase: 'ent', valor: 0n };
-        const r = convertirNumAEnt(a0.valor);
+        const r = convertirNumAEnt(numVm(a0));
         if (!r.ok) throw new FalloVm(r.clase, r.mensaje, pos);
         return { clase: 'ent', valor: r.valor };
       }
       case 'abs_e': {
-        if (a0?.clase !== 'ent') return { clase: 'ent', valor: 0n };
-        const r = absEnt(a0.valor);
+        const r = absEnt(entVm(a0));
         if (!r.ok) throw new FalloVm(r.clase, r.mensaje, pos);
         return { clase: 'ent', valor: r.valor };
       }
       case 'abs_n':
-        return { clase: 'num', valor: a0?.clase === 'num' ? Math.abs(a0.valor) : Number.NaN };
-      case 'min_e':
-        return {
-          clase: 'ent',
-          valor:
-            a0?.clase === 'ent' && a1?.clase === 'ent' ? (a0.valor < a1.valor ? a0.valor : a1.valor) : 0n,
-        };
+        return { clase: 'num', valor: Math.abs(numVm(a0)) };
+      case 'min_e': {
+        const x = entVm(a0);
+        const y = entVm(a1);
+        return { clase: 'ent', valor: x < y ? x : y };
+      }
       case 'min_n':
-        return {
-          clase: 'num',
-          valor: a0?.clase === 'num' && a1?.clase === 'num' ? minNum(a0.valor, a1.valor) : Number.NaN,
-        };
-      case 'max_e':
-        return {
-          clase: 'ent',
-          valor:
-            a0?.clase === 'ent' && a1?.clase === 'ent' ? (a0.valor > a1.valor ? a0.valor : a1.valor) : 0n,
-        };
+        return { clase: 'num', valor: minNum(numVm(a0), numVm(a1)) };
+      case 'max_e': {
+        const x = entVm(a0);
+        const y = entVm(a1);
+        return { clase: 'ent', valor: x > y ? x : y };
+      }
       case 'max_n':
-        return {
-          clase: 'num',
-          valor: a0?.clase === 'num' && a1?.clase === 'num' ? maxNum(a0.valor, a1.valor) : Number.NaN,
-        };
+        return { clase: 'num', valor: maxNum(numVm(a0), numVm(a1)) };
+    }
+  }
+
+  private atrapar<T>(
+    fn: () => T,
+  ): { readonly ok: true; readonly valor: T } | { readonly ok: false; readonly error: ErrorDeEjecucion } {
+    try {
+      return { ok: true, valor: fn() };
+    } catch (err) {
+      if (err instanceof FalloVm) return { ok: false, error: err.detalle };
+      throw err;
     }
   }
 
@@ -697,29 +698,26 @@ class MaquinaVirtual {
         };
       } else {
         this.reiniciarPresupuesto();
-        try {
-          const valor = this.ejecutarInvocacion(
-            { clase: 'clausura', funcion: paso.funcion, capturas: [] },
-            [],
-            false,
-            { linea: 1, columna: 1 },
-          );
-          this.globales[paso.ranuraGlobal] = valor;
-        } catch (err) {
-          if (err instanceof FalloVm) return err.detalle;
-          throw err;
-        }
+        const r = this.atrapar(() =>
+          this.ejecutarInvocacion({ clase: 'clausura', funcion: paso.funcion, capturas: [] }, [], false, {
+            linea: 1,
+            columna: 1,
+          }),
+        );
+        if (!r.ok) return r.error;
+        this.globales[paso.ranuraGlobal] = r.valor;
       }
     }
     return null;
   }
 
   ejecutarPrincipal(): { readonly resultado: ResultadoEjecucion; readonly traza: readonly PasoVm[] } {
+    const traza = this.traza ?? [];
     const errInit = this.inicializarGlobales();
     if (errInit !== null) {
       return {
         resultado: { salida: this.salida, error: errInit, presupuestoGastado: this.presupuestoGastado },
-        traza: this.traza ?? [],
+        traza,
       };
     }
     const principal = this.modulo.pasosInicio.find(
@@ -729,32 +727,24 @@ class MaquinaVirtual {
     if (principal === undefined) {
       return {
         resultado: { salida: this.salida, error: null, presupuestoGastado: this.presupuestoGastado },
-        traza: this.traza ?? [],
+        traza,
       };
     }
     const clausura = this.globales[principal.ranuraGlobal];
-    if (clausura?.clase !== 'clausura') {
-      return {
-        resultado: { salida: this.salida, error: null, presupuestoGastado: 0 },
-        traza: this.traza ?? [],
-      };
-    }
     this.reiniciarPresupuesto();
-    try {
-      this.ejecutarInvocacion(clausura, [], true, { linea: principal.linea, columna: principal.columna });
-      return {
-        resultado: { salida: this.salida, error: null, presupuestoGastado: this.presupuestoGastado },
-        traza: this.traza ?? [],
-      };
-    } catch (err) {
-      if (err instanceof FalloVm) {
-        return {
-          resultado: { salida: this.salida, error: err.detalle, presupuestoGastado: this.presupuestoGastado },
-          traza: this.traza ?? [],
-        };
+    const r = this.atrapar(() => {
+      if (clausura?.clase === 'clausura') {
+        this.ejecutarInvocacion(clausura, [], true, { linea: principal.linea, columna: principal.columna });
       }
-      throw err;
-    }
+    });
+    return {
+      resultado: {
+        salida: this.salida,
+        error: r.ok ? null : r.error,
+        presupuestoGastado: this.presupuestoGastado,
+      },
+      traza,
+    };
   }
 
   aplicarReglas(particulas: readonly Particula[], dt: number): ResultadoPasoParticulas {
@@ -781,37 +771,32 @@ class MaquinaVirtual {
         const clausura = this.globales[regla.ranuraGlobal];
         if (clausura?.clase !== 'clausura') continue;
         this.reiniciarPresupuesto();
-        try {
-          const devuelto = this.ejecutarInvocacion(
-            clausura,
-            [particulaAValorVm(actual), { clase: 'num', valor: dt }],
-            true,
-            { linea: regla.linea, columna: regla.columna },
-          );
-          presupuestos.push(this.presupuestoGastado);
-          const siguiente = valorVmAParticula(devuelto);
-          if (siguiente.id !== actual.id) {
-            errores.push({
-              regla: regla.nombre,
-              particulaId: actual.id,
-              error: {
-                clase: 'id-cambiado',
-                mensaje: `la regla «${regla.nombre}» cambió el id de la partícula ${actual.id.toString()}`,
-                linea: regla.linea,
-                columna: regla.columna,
-              },
-            });
-            break;
-          }
-          actual = redondearParticula(siguiente);
-        } catch (err) {
-          if (err instanceof FalloVm) {
-            presupuestos.push(this.presupuestoGastado);
-            errores.push({ regla: regla.nombre, particulaId: actual.id, error: err.detalle });
-            break;
-          }
-          throw err;
+        const r = this.atrapar(() =>
+          this.ejecutarInvocacion(clausura, [particulaAValorVm(actual), { clase: 'num', valor: dt }], true, {
+            linea: regla.linea,
+            columna: regla.columna,
+          }),
+        );
+        presupuestos.push(this.presupuestoGastado);
+        if (!r.ok) {
+          errores.push({ regla: regla.nombre, particulaId: actual.id, error: r.error });
+          break;
         }
+        const siguiente = valorVmAParticula(r.valor);
+        if (siguiente.id !== actual.id) {
+          errores.push({
+            regla: regla.nombre,
+            particulaId: actual.id,
+            error: {
+              clase: 'id-cambiado',
+              mensaje: `la regla «${regla.nombre}» cambió el id de la partícula ${actual.id.toString()}`,
+              linea: regla.linea,
+              columna: regla.columna,
+            },
+          });
+          break;
+        }
+        actual = redondearParticula(siguiente);
       }
       resultado.push(actual);
     }

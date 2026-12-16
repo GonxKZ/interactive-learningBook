@@ -80,6 +80,26 @@ describe('intérprete de árbol de L', () => {
     expect(rId.errores[0]?.error.clase).toBe('id-cambiado');
     expect(rId.particulas[0]?.id).toBe(7n);
     expect(rId.particulas[0]?.vy).toBe(-3.9800000190734863);
+
+    // Una regla que falla con error de ejecución también preserva la partícula anterior
+    const fallaRegla = analizarPrograma(`
+      regla explota(p: Particula, dt: Num) -> Particula {
+        sea z = 1 / 0;
+        devuelve p con { edad: z };
+      }
+    `);
+    expect(fallaRegla.errores).toEqual([]);
+    const rFalla = aplicarReglasInterprete(fallaRegla, [p0], 0.1);
+    expect(rFalla.errores[0]?.error.clase).toBe('division-por-cero');
+    expect(rFalla.particulas[0]?.x).toBe(10);
+
+    // Error al inicializar una global `sea` y programa sin `principal`
+    const fallaInit = analizarPrograma('sea x = 1 / 0; fn principal() {}');
+    expect(ejecutarInterprete(fallaInit).error?.clase).toBe('division-por-cero');
+    expect(aplicarReglasInterprete(fallaInit, [p0], 0.1).errores[0]?.regla).toBe('<inicio>');
+
+    const sinPrincipal = analizarPrograma('sea x = 42;');
+    expect(ejecutarInterprete(sinPrincipal)).toEqual({ salida: [], error: null, presupuestoGastado: 0 });
   });
 
   it('respeta el presupuesto exacto de 1 000 000 unidades y conserva la salida previa a un error', () => {

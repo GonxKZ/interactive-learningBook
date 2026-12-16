@@ -199,12 +199,6 @@ class CompiladorFuncion {
         if (idxCap !== -1) {
           this.emitirByte(OP.CAPTURA_GUARDA, sent.tramoNombre.inicio);
           this.emitirU16(idxCap, sent.tramoNombre.inicio);
-          return;
-        }
-        const sim = this.analisis.resolucion.simbolos.get(uso.simboloId);
-        if (sim !== undefined) {
-          this.emitirByte(OP.GLOBAL_GUARDA, sent.tramoNombre.inicio);
-          this.emitirU16(sim.ranura, sent.tramoNombre.inicio);
         }
         return;
       }

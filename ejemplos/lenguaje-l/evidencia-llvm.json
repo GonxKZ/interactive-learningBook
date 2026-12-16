@@ -195,5 +195,11 @@
       "cierto"
     ],
     "coincideConInterprete": true
+  },
+  "diferencialGenerado": {
+    "semilla": 20261216,
+    "casos": 30,
+    "conErrorDeEjecucion": 6,
+    "divergencias": 0
   }
 }

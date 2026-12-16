@@ -15,7 +15,6 @@ export const OP = {
   LOCAL_CARGA: 0x10,
   LOCAL_GUARDA: 0x11,
   GLOBAL_CARGA: 0x12,
-  GLOBAL_GUARDA: 0x13,
   CAPTURA_CARGA: 0x14,
   CAPTURA_GUARDA: 0x15,
   CIERRA_CAPTURA: 0x16,
@@ -125,10 +124,12 @@ export interface ModuloBytecode {
   readonly pasosInicio: readonly PasoInicioVm[];
 }
 
+export function byteEn(codigo: readonly number[], i: number): number {
+  return codigo[i] ?? 0;
+}
+
 export function leerU16(codigo: readonly number[], ip: number): number {
-  const lo = codigo[ip] ?? 0;
-  const hi = codigo[ip + 1] ?? 0;
-  return lo | (hi << 8);
+  return byteEn(codigo, ip) | (byteEn(codigo, ip + 1) << 8);
 }
 
 export function describirConstante(c: ConstanteBytecode | undefined): string {
@@ -149,7 +150,7 @@ export function desensamblarInstruccion(
   fn: FuncionCompilada,
   ip: number,
 ): { readonly texto: string; readonly siguienteIp: number } {
-  const op = fn.codigo[ip] ?? 0;
+  const op = byteEn(fn.codigo, ip);
   const nombre = NOMBRE_OP.get(op) ?? `OP_${op}`;
   const pos = fn.posiciones[ip];
   const prefijo = `${String(ip).padStart(4, '0')} [L${pos?.linea ?? 0}:${pos?.columna ?? 0}] ${nombre}`;
@@ -159,7 +160,6 @@ export function desensamblarInstruccion(
     op === OP.LOCAL_CARGA ||
     op === OP.LOCAL_GUARDA ||
     op === OP.GLOBAL_CARGA ||
-    op === OP.GLOBAL_GUARDA ||
     op === OP.CAPTURA_CARGA ||
     op === OP.CAPTURA_GUARDA ||
     op === OP.NUEVO ||
@@ -184,12 +184,12 @@ export function desensamblarInstruccion(
     return { texto: `${prefijo} -${d} -> ${ip + 3 - d}`, siguienteIp: ip + 3 };
   }
   if (op === OP.LLAMA) {
-    const n = fn.codigo[ip + 1] ?? 0;
+    const n = byteEn(fn.codigo, ip + 1);
     return { texto: `${prefijo} ${n}`, siguienteIp: ip + 2 };
   }
   if (op === OP.NATIVA) {
-    const k = fn.codigo[ip + 1] ?? 0;
-    const n = fn.codigo[ip + 2] ?? 0;
+    const k = byteEn(fn.codigo, ip + 1);
+    const n = byteEn(fn.codigo, ip + 2);
     const nombreNat = NATIVA_POR_INDICE[k] ?? String(k);
     return { texto: `${prefijo} ${nombreNat} ${n}`, siguienteIp: ip + 3 };
   }
@@ -200,7 +200,7 @@ export function desensamblarInstruccion(
     const detalles: string[] = [];
     let cursor = ip + 3;
     for (let i = 0; i < numCap; i += 1) {
-      const esLocal = (fn.codigo[cursor] ?? 0) === 1;
+      const esLocal = byteEn(fn.codigo, cursor) === 1;
       const idx = leerU16(fn.codigo, cursor + 1);
       detalles.push(`${esLocal ? 'local' : 'captura'}:${idx}`);
       cursor += 3;

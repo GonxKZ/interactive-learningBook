@@ -105,6 +105,14 @@ const enlace = fila === null ? undefined : direccionDe(`recurso:${fila.id}`, imp
     gap: var(--e1) var(--e2);
     color: var(--tinta-tenue);
     font-size: var(--cuerpo-nota);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .obra__datos > span {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
   }
 
   .obra__carpeta::before,

@@ -97,7 +97,9 @@ Un programa hecho para fallar dice cómo falla. Si un día deja de fallar así, 
 
 `salida` es `{ "contiene": "texto" }` o `{ "patron": "^total: \\d+$" }`. El texto tiene que aparecer entero: «intentos 2» no está en «intentos 29» ni en «intentos 2,5». El patrón es una expresión regular de JavaScript en la que `^` y `$` marcan principio y fin de línea.
 
-`diagnostico` se busca en la salida y en los errores, porque cada compilador escribe por donde quiere. `aviso` solo cuenta si está en los errores y si en ellos aparece también la cabecera del informe del detector: `ERROR: AddressSanitizer:`, `WARNING: ThreadSanitizer:`, `: runtime error:`, `==‹pid›==` en Valgrind… Que el programa escriba «heap-use-after-free» por su cuenta no quiere decir que nadie lo haya detectado.
+`diagnostico` se busca en la salida y en los errores, porque cada compilador escribe por donde quiere. `aviso` solo cuenta si está en los errores y si en ellos aparece también lo que el detector escribe únicamente cuando encuentra algo: `ERROR: AddressSanitizer:`, `WARNING: ThreadSanitizer:`, `: runtime error:`… Que el programa escriba «heap-use-after-free» por su cuenta no quiere decir que nadie lo haya detectado.
+
+Valgrind escribe un resumen también cuando no encuentra nada, así que de él cuenta que el resumen final diga al menos un error («ERROR SUMMARY: 1 errors…»). Por eso nunca lleva `-q`, que quita ese resumen, y lleva `--leak-check=full` si lo que buscas es una fuga: sin esa opción, una fuga no cuenta como error.
 
 Los mensajes salen en inglés: los pasos se ejecutan con `LANG=C.UTF-8`, que es lo que verá la mayoría de los lectores y lo que encontrarán si lo buscan. GCC escribe algunos nombres entre comillas tipográficas, ‘así’. Elige un trozo del mensaje sin comillas, o cópialo de `resultados.json`.
 

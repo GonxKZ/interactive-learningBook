@@ -3698,3 +3698,5 @@ export const volumen6: PlanDeVolumen = {
     }),
   ],
 };
+
+export default volumen6;

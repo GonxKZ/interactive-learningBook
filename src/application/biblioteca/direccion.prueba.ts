@@ -59,6 +59,14 @@ describe('el filtro en la dirección de la página', () => {
     ]);
   });
 
+  it('lee sin atascarse una dirección con el mismo parámetro cien mil veces', () => {
+    const repetida = `?${Array.from({ length: 100_000 }, (_, i) => `carpeta=${i % 2 === 0 ? '16' : '01'}`).join('&')}`;
+    const inicio = performance.now();
+    const leido = leerDireccion(repetida, universo);
+    expect(performance.now() - inicio).toBeLessThan(1000);
+    expect(leido.selecciones.carpeta).toEqual(['01', '16']);
+  });
+
   it('descarta lo que no entiende sin perder lo demás', () => {
     const leido = leerDireccion(
       '?tipo=novela,libro&color=rojo&orden=azar&q=%E0%A4%A&nivel=avanzado',

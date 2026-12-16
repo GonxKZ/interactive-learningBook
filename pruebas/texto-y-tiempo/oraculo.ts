@@ -58,15 +58,25 @@ export interface Observacion {
   readonly fuga: Fuga | null;
 }
 
-const ARNES = `#include <stdio.h>
+// Sin búfer, para ver lo impreso justo antes de un fallo. En las construcciones optimizadas, un fallo
+// del programa acaba con el código 128 + señal y sin volcado de memoria, que el sistema tardaría en recoger.
+const ARNES = `#include <signal.h>
+#include <stdio.h>
+#include <unistd.h>
 __attribute__((constructor)) static void sin_bufer(void) { setvbuf(stdout, NULL, _IONBF, 0); }
+#ifdef SIN_VOLCADOS
+static void salir(int senal) { _exit(128 + senal); }
+__attribute__((constructor)) static void sin_volcados(void) {
+  const int senales[] = {SIGSEGV, SIGBUS, SIGFPE, SIGILL, SIGABRT, SIGTRAP};
+  for (unsigned i = 0; i < sizeof senales / sizeof senales[0]; i++) signal(senales[i], salir);
+}
+#endif
 `;
 
 const ENTORNO = {
   ...process.env,
   ASAN_OPTIONS: 'detect_stack_use_after_return=1:detect_leaks=1',
   LSAN_OPTIONS: 'use_stacks=0:use_registers=0',
-  UBSAN_OPTIONS: 'print_stacktrace=1',
 };
 
 function ordenes(construccion: Construccion, lenguaje: 'c' | 'cpp'): readonly [string, readonly string[]] {
@@ -83,9 +93,9 @@ function ordenes(construccion: Construccion, lenguaje: 'c' | 'cpp'): readonly [s
     case 'clang-msan':
       return [clang, [...comun, ...detectores, '-fsanitize=memory,undefined']];
     case 'gcc-o2':
-      return [gcc, [...comun, '-O2']];
+      return [gcc, [...comun, '-O2', '-DSIN_VOLCADOS']];
     case 'clang-o2':
-      return [clang, [...comun, '-O2']];
+      return [clang, [...comun, '-O2', '-DSIN_VOLCADOS']];
   }
 }
 

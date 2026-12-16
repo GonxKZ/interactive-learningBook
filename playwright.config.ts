@@ -5,6 +5,7 @@ export default defineConfig({
   testDir: 'pruebas/navegador',
   testMatch: '**/*.navegador.ts',
   fullyParallel: true,
+  workers: 4,
   forbidOnly: process.env['CI'] !== undefined,
   reporter: 'list',
   use: { channel: 'chrome', locale: 'es-ES' },

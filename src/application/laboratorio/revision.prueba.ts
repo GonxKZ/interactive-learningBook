@@ -444,6 +444,139 @@ describe('revisar una mesa', () => {
     const defectos = revisarRecorrido(atascado, 0, [{ tipo: 'piloto' }]);
     expect(mensajesDe(defectos, 'alternativas')).toContain('no cambia nada');
   });
+
+  it('no da falsos positivos cuando dos alternativas llegan al mismo estado con sucesos distintos', () => {
+    const mismosEstados: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [dosHilos, libre],
+      motor: {
+        ...motorDeCuenta,
+        reducir: (estado, accion) => {
+          const base = motorDeCuenta.reducir(estado, { hilo: 1 });
+          if (estado.hilos[0]?.hechas === 0 && estado.hilos[1]?.hechas === 0) {
+            return {
+              estado: base.estado,
+              sucesos: [{ tipo: 'suma', hilo: accion.hilo, cuenta: base.estado.cuenta }],
+            };
+          }
+          return motorDeCuenta.reducir(estado, accion);
+        },
+      },
+    };
+    expect(mensajesDe(revisarMesa(mismosEstados), 'alternativas')).toBe('');
+  });
+
+  it('no da falsos positivos en invariantes sobre textos o booleanos que sí notan un estado estropeado', () => {
+    interface EstadoCerrojo {
+      readonly hilos: readonly ('fuera' | 'dentro')[];
+      readonly ocupado: boolean;
+    }
+    const mesaCerrojo = {
+      ficha: { ...mesaDeCuenta.ficha, id: 'ins-cerrojo' as const },
+      motor: {
+        id: 'ins-cerrojo' as const,
+        iniciar: (): EstadoCerrojo => ({ hilos: ['fuera', 'fuera'], ocupado: false }),
+        reducir: (estado: EstadoCerrojo, hilo: 0 | 1) => {
+          const actual = estado.hilos[hilo];
+          if (actual === 'dentro') {
+            const hilos = estado.hilos.map((fase, i) => (i === hilo ? ('fuera' as const) : fase));
+            return { estado: { hilos, ocupado: false }, sucesos: [`Sale el hilo ${hilo + 1}.`] };
+          }
+          if (estado.ocupado) return { estado, sucesos: [`El hilo ${hilo + 1} espera.`] };
+          const hilos = estado.hilos.map((fase, i) => (i === hilo ? ('dentro' as const) : fase));
+          return { estado: { hilos, ocupado: true }, sucesos: [`Entra el hilo ${hilo + 1}.`] };
+        },
+        siguiente: (estado: EstadoCerrojo): 0 | 1 | null => (estado.hilos[1] === 'dentro' ? 1 : 0),
+        alternativas: (estado: EstadoCerrojo): readonly (0 | 1)[] => {
+          if (estado.hilos[0] === 'dentro') return [0];
+          if (estado.hilos[1] === 'dentro') return [1];
+          return [0, 1];
+        },
+        describir: (hilo: 0 | 1) => `Actúa el hilo ${hilo + 1}`,
+        narrar: (texto: string) => ({ texto }),
+        piezas: () => ['cerrojo'],
+        examinar: (estado: EstadoCerrojo, id: string): PiezaViva | null =>
+          id === 'cerrojo'
+            ? {
+                id,
+                padre: null,
+                nombre: 'El cerrojo',
+                valor: estado.ocupado ? 'Ocupado' : 'Libre',
+                explicacion: 'Solo deja entrar a un hilo cada vez.',
+                partes: [],
+                relaciones: [],
+              }
+            : null,
+        invariantes: [
+          {
+            nombre: 'nunca hay dos hilos dentro a la vez',
+            seCumple: ({ hilos }: EstadoCerrojo) => hilos.filter((fase) => fase === 'dentro').length <= 1,
+          },
+        ],
+      },
+      escenarios: [
+        {
+          id: 'turno',
+          titulo: 'Por turnos',
+          invitacion: 'Comprueba que nunca entran dos hilos a la vez.',
+          configuracion: null,
+          horizonte: 4,
+          fotogramas: [0, 2],
+        },
+      ] as const,
+    };
+    expect(revisarMesa(mesaCerrojo)).toEqual([]);
+  });
+
+  it('comprueba las citas de la ficha y de las piezas contra el catálogo cuando se entrega', () => {
+    const catalogo = new Set(['ostep']);
+    expect(revisarMesa(mesaDeCuenta, { recursos: catalogo })).toEqual([]);
+
+    const fichaInventada: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      ficha: {
+        ...mesaDeCuenta.ficha,
+        fuentes: [{ recurso: 'libro-que-no-existe', lugar: 'p. 9999' }],
+      },
+    };
+    expect(mensajesDe(revisarMesa(fichaInventada, { recursos: catalogo }), 'ficha')).toContain(
+      'La fuente 1 cita «libro-que-no-existe», que no existe en el catálogo',
+    );
+
+    const piezaInventada: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      motor: {
+        ...motorDeCuenta,
+        examinar: (estado, id) => {
+          const pieza = motorDeCuenta.examinar(estado, id);
+          if (pieza === null) return null;
+          if (id === 'cuenta') return { ...pieza, cita: { recurso: 'fuente-falsa', lugar: '§1' } };
+          if (id === 'hilo-1') {
+            return {
+              ...pieza,
+              cifras: [
+                {
+                  nombre: 'latencia',
+                  valor: '10 ns',
+                  categoria: 'observacion',
+                  cita: { recurso: 'cifra-falsa', lugar: 'p. 2' },
+                },
+              ],
+              relaciones: pieza.relaciones.map((relacion) => ({
+                ...relacion,
+                cita: { recurso: 'relacion-falsa', lugar: 'p. 3' },
+              })),
+            };
+          }
+          return pieza;
+        },
+      },
+    };
+    const defectos = revisarMesa(piezaInventada, { recursos: catalogo });
+    expect(mensajesDe(defectos, 'anatomia')).toContain('«fuente-falsa», que no existe en el catálogo');
+    expect(mensajesDe(defectos, 'anatomia')).toContain('«cifra-falsa», que no existe en el catálogo');
+    expect(mensajesDe(defectos, 'anatomia')).toContain('«relacion-falsa», que no existe en el catálogo');
+  });
 });
 
 describe('revisar un recorrido', () => {

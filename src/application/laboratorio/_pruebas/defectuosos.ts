@@ -797,6 +797,47 @@ export const DEFECTUOSAS: readonly Defectuosa[] = [
     'Las alternativas «{"hilo":1}» y «{"hilo":2}» se describen igual («Un hilo suma uno»): el lector no sabría cuál elige',
   ),
   caso(
+    'un motor que ignora la acción y da el mismo resultado para dos alternativas',
+    conMotor({ reducir: (estado) => motorDeCuenta.reducir(estado, { hilo: 1 }) }),
+    'alternativas',
+    'llevan al mismo estado y producen los mismos sucesos',
+  ),
+  caso(
+    'una narración que cita una pieza sin cambios y calla la que sí cambió',
+    conMotor({
+      narrar: (suceso) => {
+        const original = motorDeCuenta.narrar(suceso);
+        if (suceso.tipo !== 'suma') return original;
+        const otro = suceso.hilo === 1 ? 2 : 1;
+        return { ...original, piezas: ['cuenta', `hilo-${otro}`] };
+      },
+    }),
+    'narracion',
+    'cambia «hilo-1» sin que la cite ningún suceso, mientras se cita «hilo-2», que no ha cambiado',
+  ),
+  caso(
+    'un motor sin ningún invariante',
+    conMotor({ invariantes: [] }),
+    'invariante',
+    'El motor no declara ningún invariante',
+  ),
+  caso(
+    'un invariante que no mira el estado y siempre dice que se cumple',
+    conMotor({
+      invariantes: [{ nombre: 'siempre se cumple', seCumple: () => true }],
+    }),
+    'invariante',
+    'El invariante «siempre se cumple» no mira el estado: siempre dice que se cumple',
+  ),
+  caso(
+    'un invariante vacío que lee el estado pero no nota ningún cambio',
+    conMotor({
+      invariantes: [{ nombre: 'tautología', seCumple: ({ cuenta }) => cuenta === cuenta }],
+    }),
+    'invariante',
+    'Ningún invariante nota un estado estropeado',
+  ),
+  caso(
     'un fotograma justo después del último paso',
     { ...mesaDeCuenta, escenarios: [{ ...dosHilos, fotogramas: [0, 5] }] },
     'escenario',

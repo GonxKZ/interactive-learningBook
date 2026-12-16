@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { ambosLeenCero, escenario, limites, motor, pregunta } from './_pruebas/buferes.ts';
 import type { Accion, Estado } from './_pruebas/buferes.ts';
-import { buscarHistorias, historiaPropia, historiasPosibles, partidaDe, responder } from './historias.ts';
+import {
+  buscarHistorias,
+  escenaComparada,
+  historiaPropia,
+  historiasPosibles,
+  partidaDe,
+  responder,
+} from './historias.ts';
 import type { Escenario, Motor } from './motor.ts';
 
 describe('la partida de un escenario', () => {
@@ -64,6 +71,7 @@ describe('todas las historias', () => {
       reducir: (color) => ({ estado: color === 'rojo' ? 'verde' : 'rojo', sucesos: [] }),
       siguiente: () => 'cambiar',
       alternativas: () => ['cambiar'],
+      describir: () => 'Cambia de color',
       narrar: (texto) => ({ texto }),
       piezas: () => [],
       examinar: () => null,
@@ -123,6 +131,51 @@ describe('la respuesta de una predicción', () => {
     );
   });
 
+  it('tampoco si unas terminan y otras se quedan a medias', () => {
+    // Desde «salida» se puede parar enseguida o seguir cuatro pasos más hasta «largo».
+    interface Viaje {
+      readonly fase: 'salida' | 'corto' | 'largo';
+      readonly pasos: number;
+    }
+    const viaje: Motor<null, Viaje, 'parar' | 'seguir', string> = {
+      id: 'ins-viaje',
+      iniciar: () => ({ fase: 'salida', pasos: 0 }),
+      reducir: ({ pasos }, accion) =>
+        accion === 'parar'
+          ? { estado: { fase: 'corto', pasos }, sucesos: ['para'] }
+          : { estado: { fase: pasos === 3 ? 'largo' : 'salida', pasos: pasos + 1 }, sucesos: ['sigue'] },
+      siguiente: ({ fase }) => (fase === 'salida' ? 'seguir' : null),
+      describir: (accion) => (accion === 'parar' ? 'Para' : 'Sigue'),
+      alternativas: ({ fase, pasos }) => {
+        if (fase !== 'salida') return [];
+        return pasos === 0 ? ['parar', 'seguir'] : ['seguir'];
+      },
+      narrar: (texto) => ({ texto }),
+      piezas: () => [],
+      examinar: () => null,
+      invariantes: [],
+    };
+    const hastaElPaso = (horizonte: number): Escenario<null, Viaje, 'parar' | 'seguir'> => ({
+      id: 'viaje',
+      titulo: 'Un viaje',
+      invitacion: 'Elige si paras.',
+      configuracion: null,
+      horizonte,
+      fotogramas: [0],
+      prediccion: {
+        pregunta: '¿Se puede llegar a «largo»?',
+        opciones: ['Sí', 'No'],
+        segun: 'todas-las-historias',
+        correcta: (finales) => (finales.some(({ estado }) => estado.fase === 'largo') ? 0 : 1),
+        explicacion: () => 'Siguiendo cuatro veces.',
+      },
+    });
+    const contestar = (horizonte: number) =>
+      responder(viaje, hastaElPaso(horizonte), { claveDe: JSON.stringify, maximo: 100 });
+    expect(contestar(2)).toMatchObject({ clase: 'sin-respuesta' });
+    expect(contestar(4)).toMatchObject({ clase: 'respondida', opcion: 0 });
+  });
+
   it('si la pregunta se limita al horizonte, se contesta hasta ahí', () => {
     const limitada = escenario(3, { prediccion: pregunta({ hastaElHorizonte: true }) });
     expect(responder(motor, limitada, limites)).toMatchObject({ clase: 'respondida', opcion: 1 });
@@ -161,5 +214,73 @@ describe('la respuesta de una predicción', () => {
   it('un escenario que no pregunta nada no tiene respuesta que dar', () => {
     const { prediccion: _, ...mudo } = escenario(8);
     expect(responder(motor, mudo, limites)).toBeNull();
+  });
+});
+
+describe('las dos historias de una comparación', () => {
+  const yaEscrita = [
+    { tipo: 'ejecutar', hilo: 1 },
+    { tipo: 'vaciar', hilo: 1 },
+  ] as const;
+  const leeLoMismo = pregunta({
+    pregunta: '¿Lee lo mismo el primer hilo en las dos historias?',
+    segun: 'las-dos-historias',
+    correcta: ([a, b]) => (a.estado.hilos[0].leido === b?.estado.hilos[0].leido ? 0 : 1),
+    explicacion: (finales) => `Hay ${finales.length} finales.`,
+  });
+  const comparacion = (horizonte: number, cambios: Partial<Escenario<null, Estado, Accion>> = {}) =>
+    escenario(horizonte, {
+      prediccion: leeLoMismo,
+      comparar: {
+        rotulos: ['Las dos a la vez', 'Con «y» ya escrita'],
+        configuracion: null,
+        preparacion: yaEscrita,
+      },
+      ...cambios,
+    });
+
+  it('la otra es la misma escena con la configuración y la preparación de la comparación', () => {
+    const otra = escenaComparada(comparacion(8));
+    expect(otra?.preparacion).toEqual(yaEscrita);
+    expect(otra === null ? null : partidaDe(motor, otra).memoria).toEqual({ x: 0, y: 1 });
+    expect(otra?.comparar).toBeUndefined();
+    expect(escenaComparada(escenario(8))).toBeNull();
+  });
+
+  it('sin preparación propia, la otra se prepara igual que la escena', () => {
+    const otra = escenaComparada(
+      escenario(8, { preparacion: yaEscrita, comparar: { rotulos: ['A', 'B'], configuracion: null } }),
+    );
+    expect(otra?.preparacion).toEqual(yaEscrita);
+    const sinNinguna = escenaComparada(
+      escenario(8, { comparar: { rotulos: ['A', 'B'], configuracion: null } }),
+    );
+    expect(sinNinguna).not.toHaveProperty('preparacion');
+  });
+
+  it('la respuesta sale de cómo acaba cada una si nadie interviene, primero la de la escena', () => {
+    const respuesta = responder(motor, comparacion(8), limites);
+    expect(respuesta).toMatchObject({ clase: 'respondida', opcion: 1, explicacion: 'Hay 2 finales.' });
+    const historias = respuesta?.clase === 'respondida' ? respuesta.historias : [];
+    expect(historias.map(({ camino }) => camino.length)).toEqual([6, 4]);
+    expect(historias.map(({ estado }) => estado.hilos[0].leido)).toEqual([0, 1]);
+  });
+
+  it('si una de las dos queda a medias, solo se contesta limitando la pregunta al horizonte', () => {
+    const motivo = responder(motor, comparacion(5), limites);
+    expect(motivo).toEqual({
+      clase: 'sin-respuesta',
+      motivo:
+        '«sb» no termina siempre en 5 pasos: alarga su horizonte o limita la pregunta con «hastaElHorizonte»',
+    });
+    const limitada = comparacion(5, { prediccion: { ...leeLoMismo, hastaElHorizonte: true } });
+    expect(responder(motor, limitada, limites)).toMatchObject({ clase: 'respondida' });
+  });
+
+  it('sin una comparación no hay dos historias que mirar', () => {
+    expect(responder(motor, escenario(8, { prediccion: leeLoMismo }), limites)).toEqual({
+      clase: 'sin-respuesta',
+      motivo: '«sb» pregunta por las dos historias de una comparación, pero no tiene ninguna',
+    });
   });
 });

@@ -497,7 +497,7 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
             : 0;
       const valor =
         (PESO[uso.tipo] * parecidos.reduce((suma, parecido) => suma + parecido, 0)) / parecidos.length;
-      return { uso, encaje, nivel, valor };
+      return { uso, encaje, nivel, valor, estanTodas };
     });
     const elegido = valorados.reduce((mejor, otro) =>
       otro.nivel > mejor.nivel ||
@@ -514,7 +514,9 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
     return {
       nombrado,
       nivel: elegido.nivel,
-      calidad: mejores.reduce((suma, mejor) => suma + mejor, 0) / mejores.length,
+      calidad: elegido.estanTodas
+        ? elegido.valor
+        : mejores.reduce((suma, mejor) => suma + mejor, 0) / mejores.length,
       cobertura: elegido.encaje.cobertura,
       orden: enOrden ? 1 : 0,
       uso: elegido.uso,

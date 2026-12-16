@@ -884,7 +884,7 @@ const c08 = planificar({
     {
       id: 'reserva-de-hilos',
       compromiso:
-        'Por qué crear un hilo por tarea es caro y peligroso, y cómo una reserva fija de hilos, uno por núcleo, convierte repartir trabajo en una operación ligera.',
+        'Por qué crear un hilo por tarea es caro y peligroso, y cómo un grupo fijo de hilos, uno por núcleo, convierte repartir trabajo en una operación ligera.',
     },
     {
       id: 'trabajos-y-colas',
@@ -1084,7 +1084,7 @@ const c10 = planificar({
     {
       id: 'recursos-virtuales',
       compromiso:
-        'Por qué los recursos del grafo son asas (índices en un array) sin memoria hasta su primer uso, y qué permite eso al declarar, por ejemplo, un búfer de profundidad que otro pase podría escribir.',
+        'Por qué los recursos del grafo son handles (índices en un array) sin memoria hasta su primer uso, y qué permite eso al declarar, por ejemplo, un búfer de profundidad que otro pase podría escribir.',
     },
     {
       id: 'compilar-el-grafo',
@@ -1783,7 +1783,7 @@ const c16 = planificar({
     {
       id: 'reciclar-identificadores',
       compromiso:
-        'Por qué hay que reutilizar los índices de entidades borradas y cómo una versión guardada en los bits altos del identificador detecta las asas que apuntan a una entidad ya muerta.',
+        'Por qué hay que reutilizar los índices de entidades borradas y cómo una versión guardada en los bits altos del identificador detecta los handles que apuntan a una entidad ya muerta.',
     },
     {
       id: 'tablas-por-arquetipo',
@@ -2608,7 +2608,7 @@ const c23 = planificar({
     {
       id: 'lista-libre-en-los-muertos',
       compromiso:
-        'Cómo cada partícula sin usar guarda en su propia memoria, con una unión, el enlace a la siguiente libre, de modo que crear y destruir cuestan un paso sin gastar ni un byte más.',
+        'Cómo cada partícula sin usar guarda en su propia memoria, con una unión, el puntero a la siguiente libre, de modo que crear y destruir cuestan un paso sin gastar ni un byte más.',
     },
     {
       id: 'localizar-un-servicio',
@@ -3161,7 +3161,7 @@ const c28 = planificar({
   pregunta:
     'Mi servidor responde en un milisegundo, pero el cliente de Londres tarda doscientos en ver la respuesta: ¿dónde se va ese tiempo entre la fibra, los apretones de manos de TCP y TLS y una ventana de congestión que empieza pequeña?',
   promesa:
-    'Sabrás descomponer la latencia de una petición en sus retardos, calcular cuántas idas y vueltas cuesta abrir una conexión TCP con TLS, qué ventana hace falta para llenar un enlace y qué bytes añade cada capa a cada paquete.',
+    'Sabrás descomponer la latencia de una petición en sus retardos, calcular cuántas idas y vueltas cuesta abrir una conexión TCP con TLS, qué ventana hace falta para llenar un enlace de red y qué bytes añade cada capa a cada paquete.',
   bloques: ['S'],
   temas: [
     {
@@ -3438,7 +3438,7 @@ const c30 = planificar({
     {
       id: 'procesos-en-reserva',
       compromiso:
-        'Por qué crear un proceso por llamada era demasiado caro, la reserva de procesos servidores ociosos y los cuatro cambios de proceso que quedan en una llamada típica frente al mínimo de dos.',
+        'Por qué crear un proceso por llamada era demasiado caro, el grupo de procesos servidores ociosos y los cuatro cambios de proceso que quedan en una llamada típica frente al mínimo de dos.',
     },
     {
       id: 'punteros-que-no-cruzan',
@@ -3453,7 +3453,7 @@ const c30 = planificar({
     {
       id: 'fallo-parcial',
       compromiso:
-        'Por qué en un sistema distribuido una parte puede fallar mientras las demás siguen, y por qué la caída de un enlace no se distingue de la caída de la máquina del otro lado.',
+        'Por qué en un sistema distribuido una parte puede fallar mientras las demás siguen, y por qué la caída de un enlace de red no se distingue de la caída de la máquina del otro lado.',
     },
     {
       id: 'extremo-a-extremo',
@@ -3729,7 +3729,7 @@ const c32 = planificar({
     {
       id: 'mensajes-pequenos-y-grandes',
       compromiso:
-        'Cómo ZeroMQ copia los mensajes pequeños dentro de su asa y pide memoria una sola vez para los grandes, con un contador de referencias, y por qué no hay una única estrategia mejor.',
+        'Cómo ZeroMQ copia los mensajes pequeños dentro de su handle y pide memoria una sola vez para los grandes, con un contador de referencias, y por qué no hay una única estrategia mejor.',
     },
     {
       id: 'lotes-solo-con-atasco',
@@ -4461,7 +4461,7 @@ const c38 = planificar({
   pregunta:
     'Quiero que mi base de datos replicada responda siempre, aunque se corte la red entre dos centros, y que todos lean siempre el último valor: ¿por qué no puedo tener las dos cosas, qué es exactamente lo imposible y qué garantías sí se pueden ofrecer?',
   promesa:
-    'Sabrás describir un sistema por sus modelos de enlace, de nodo y de tiempo, explicar qué demuestran FLP y CAP y qué no, decidir con PACELC qué cede un sistema con y sin partición, comprobar si una historia es linealizable y nombrar la garantía exacta que da cada modelo de consistencia.',
+    'Sabrás describir un sistema por sus modelos de red, de nodo y de tiempo, explicar qué demuestran FLP y CAP y qué no, decidir con PACELC qué cede un sistema con y sin partición, comprobar si una historia es linealizable y nombrar la garantía exacta que da cada modelo de consistencia.',
   bloques: ['S'],
   temas: [
     {
@@ -4470,9 +4470,9 @@ const c38 = planificar({
         'El problema de los dos generales y por qué, con mensajeros que se pueden perder, ningún número de confirmaciones da a los dos la certeza de atacar juntos, con el ejemplo de una tienda en línea.',
     },
     {
-      id: 'modelos-de-enlace',
+      id: 'modelos-de-red',
       compromiso:
-        'Los enlaces fiables, con pérdidas justas y arbitrarios, y cómo reintentar y descartar duplicados convierte un enlace con pérdidas justas en uno fiable.',
+        'Los enlaces de red fiables, con pérdidas justas y arbitrarios, y cómo reintentar y descartar duplicados convierte un enlace de red con pérdidas justas en uno fiable.',
     },
     {
       id: 'modelos-de-nodo',
@@ -5486,7 +5486,7 @@ const c45 = planificar({
     {
       id: 'arrendamientos-y-orden',
       compromiso:
-        'Cómo el maestro da un arrendamiento a una réplica primaria que decide el orden de las escrituras y cómo los datos viajan en cadena de servidor en servidor para usar todo el ancho de banda de cada enlace.',
+        'Cómo el maestro da un arrendamiento a una réplica primaria que decide el orden de las escrituras y cómo los datos viajan en cadena de servidor en servidor para usar todo el ancho de banda de cada enlace de red.',
     },
     {
       id: 'anadir-registros',
@@ -5516,7 +5516,7 @@ const c45 = planificar({
     {
       id: 'modelo-map-reduce',
       compromiso:
-        'El modelo de programación MapReduce con una función map que emite pares clave-valor y una función reduce que los combina por clave, sus tipos y ejemplos como contar palabras o invertir enlaces.',
+        'El modelo de programación MapReduce con una función map que emite pares clave-valor y una función reduce que los combina por clave, sus tipos y ejemplos como contar palabras o invertir el grafo de enlaces entre páginas web.',
     },
     {
       id: 'ejecutar-un-map-reduce',
@@ -6024,9 +6024,9 @@ const c48 = planificar({
         'Cómo descarta peticiones un servidor antes de llegar a su límite según la prioridad y el coste de cada una, cómo sirve respuestas peores pero más baratas y cuándo un componente debe fallar de forma segura o de forma abierta.',
     },
     {
-      id: 'evitar-planes-de-reserva',
+      id: 'evitar-planes-alternativos',
       compromiso:
-        'Por qué Amazon casi nunca usa planes de reserva, empezando por la comprobación de malloc en un solo programa: el código de reserva se ejecuta poco, se prueba poco y falla cuando más se necesita. Y las alternativas que propone, como convertir la reserva en conmutación a otra réplica.',
+        'Por qué Amazon casi nunca usa planes alternativos, empezando por la comprobación de malloc en un solo programa: el código alternativo se ejecuta poco, se prueba poco y falla cuando más se necesita. Y lo que propone a cambio, como convertir el plan alternativo en conmutación a otra réplica.',
     },
     {
       id: 'arranque-en-frio',
@@ -6164,7 +6164,7 @@ const c49 = planificar({
     {
       id: 'instrumentar-sin-tocar-la-aplicacion',
       compromiso:
-        'Cómo Dapper sigue una petición sin cambiar el código de las aplicaciones: el contexto de la traza en el almacenamiento propio de cada hilo, las retrollamadas que lo heredan y la biblioteca de llamadas remotas que lo manda con cada petición.',
+        'Cómo Dapper sigue una petición sin cambiar el código de las aplicaciones: el contexto de la traza en el almacenamiento local de hilo, las retrollamadas que lo heredan y la biblioteca de llamadas remotas que lo manda con cada petición.',
     },
     {
       id: 'recoger-las-trazas',
@@ -6253,7 +6253,7 @@ const c50 = planificar({
     {
       id: 'no-basta-una-maquina-mas-grande',
       compromiso:
-        'Por qué, según el libro de SRE, ni una máquina enorme con una red que nunca falle bastaría para servir a Google: la velocidad de la luz y la capacidad de los enlaces obligan a repartir entre centros de datos y máquinas.',
+        'Por qué, según el libro de SRE, ni una máquina enorme con una red que nunca falle bastaría para servir a Google: la velocidad de la luz y la capacidad de los enlaces de red obligan a repartir entre centros de datos y máquinas.',
     },
     {
       id: 'repartir-con-el-dns',
@@ -6438,7 +6438,7 @@ const c51 = planificar({
     {
       id: 'el-caso-de-las-imagenes',
       compromiso:
-        'El caso que se lleva de principio a fin: un servicio donde se suben imágenes y se piden por un enlace, con número de imágenes sin límite, descargas rápidas, imágenes que nunca se pierden y un sistema fácil de mantener, y las cuentas de partida con supuestos dichos en voz alta.',
+        'El caso que se lleva de principio a fin: un servicio donde se suben imágenes y se piden por su dirección web, con número de imágenes sin límite, descargas rápidas, imágenes que nunca se pierden y un sistema fácil de mantener, y las cuentas de partida con supuestos dichos en voz alta.',
     },
     {
       id: 'separar-lecturas-y-escrituras',

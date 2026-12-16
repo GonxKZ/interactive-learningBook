@@ -19,6 +19,7 @@
  * - `paginas-enormes` (nuevo, se parte `medir-la-memoria`): páginas de 2 MiB y 1 GiB, THP,
  *   hugetlbfs, compactación e hinchazón. `medir-la-memoria` se queda con RSS, PSS, conjunto de
  *   trabajo, grupos de control y NUMA.
+ * - `pedir-y-devolver-memoria` conserva su identificador y se titula «Pedir y liberar memoria».
  * - `seccionesOrigen` queda vacío en todo el volumen: las 49 secciones de la conversación de origen
  *   tratan de C++ y las desarrolla el volumen 4.
  * - Términos, según el reparto de quien coordina: `alineacion`, `representacion-de-valor`, `estado`,
@@ -53,7 +54,7 @@ const nucleoYPrivilegios = planificar({
     {
       id: 'nucleo-y-resto-del-sistema',
       compromiso:
-        'Separar el núcleo del resto del sistema operativo (la biblioteca de C, el intérprete de órdenes, los servicios) y decir qué parte se ejecuta con privilegio.',
+        'Separar el núcleo del sistema operativo del resto del sistema (la biblioteca de C, el intérprete de órdenes, los servicios) y del núcleo del procesador, que se llama igual y es otra cosa, y decir qué parte se ejecuta con privilegio.',
     },
     {
       id: 'dos-modos',
@@ -352,7 +353,7 @@ const llamadasAlSistema = planificar({
   pregunta:
     '¿Qué pasa entre que mi programa llama a write y los bytes salen por la terminal, y por qué esa llamada cuesta cien veces más que llamar a una función?',
   promesa:
-    'Sabrás seguir una llamada al sistema desde la instrucción que la pide hasta el valor que devuelve, distinguirla de una excepción y de una interrupción, y explicar los trucos que existen para cruzar menos veces.',
+    'Sabrás seguir una llamada al sistema desde la instrucción que la pide hasta el valor que devuelve, distinguirla de una excepción del procesador y de una interrupción, y explicar los trucos que existen para cruzar menos veces.',
   bloques: ['E'],
   temas: [
     {
@@ -363,7 +364,7 @@ const llamadasAlSistema = planificar({
     {
       id: 'tres-formas-de-entrar',
       compromiso:
-        'Clasificar las entradas al núcleo por quién las provoca: la llamada al sistema (el programa), la excepción (una instrucción que falla) y la interrupción (un dispositivo), y decir cuáles llegan en un momento previsible.',
+        'Clasificar las entradas al núcleo por quién las provoca: la llamada al sistema (el programa), la excepción del procesador (una instrucción que falla) y la interrupción (un dispositivo), y decir cuáles llegan en un momento previsible.',
     },
     {
       id: 'la-trampa',
@@ -585,12 +586,12 @@ const memoriaVirtual = planificar({
     {
       id: 'segmentos',
       compromiso:
-        'Explicar la segmentación (código, montón y pila, cada uno con su base y su límite) y por qué deja huecos inservibles entre segmentos, la fragmentación externa.',
+        'Explicar la segmentación de memoria (código, montón y pila, cada uno con su base y su límite) y por qué deja huecos inservibles entre segmentos, la fragmentación externa.',
     },
     {
       id: 'paginas-y-marcos',
       compromiso:
-        'Explicar la paginación: el espacio virtual y la memoria física partidos en trozos del mismo tamaño, páginas y marcos, de modo que cualquier página puede ir en cualquier marco.',
+        'Explicar la paginación: el espacio virtual y la memoria física partidos en trozos del mismo tamaño, páginas y marcos de página, de modo que cualquier página puede ir en cualquier marco.',
     },
     {
       id: 'de-donde-viene-la-paginacion',
@@ -600,7 +601,7 @@ const memoriaVirtual = planificar({
     {
       id: 'mapa-de-un-espacio',
       compromiso:
-        'Describir el espacio de direcciones de un proceso de Linux en x86-64 (código, datos, montón, proyecciones, pila y la mitad reservada al núcleo) y explicar el enorme hueco que queda en medio.',
+        'Describir el espacio de direcciones de un proceso de Linux en x86-64 (código, datos, montón, proyecciones, pila y la mitad que usa el núcleo) y explicar el enorme hueco que queda en medio.',
     },
     {
       id: 'una-direccion-impresa',
@@ -610,7 +611,7 @@ const memoriaVirtual = planificar({
     {
       id: 'la-mmu',
       compromiso:
-        'Decir qué hace la MMU en cada acceso, con qué datos trabaja y qué ocurre cuando no encuentra la traducción o el permiso no alcanza.',
+        'Decir qué hace la MMU en cada acceso, con qué datos trabaja y qué ocurre cuando no encuentra la traducción o el permiso no alcanza, y que los dispositivos que escriben en memoria pasan por otra unidad parecida, la IOMMU de `mover-datos`.',
     },
     {
       id: 'aislar',
@@ -639,7 +640,13 @@ const memoriaVirtual = planificar({
     },
   ],
   prerrequisitos: ['procesos'],
-  dialogaCon: ['cache', 'reemplazo-de-paginas', 'virtualizacion-y-contenedores', 'memoria-unificada'],
+  dialogaCon: [
+    'cache',
+    'mover-datos',
+    'reemplazo-de-paginas',
+    'virtualizacion-y-contenedores',
+    'memoria-unificada',
+  ],
   hiperaristas: ['he-os-virtual-memory-and-isolation', 'he-causal-evolutionary-spine-1936-2026'],
   mitos: [8],
   laboratorios: ['lab03'],
@@ -712,7 +719,7 @@ const traducirDirecciones = planificar({
     {
       id: 'permiso-que-no-basta',
       compromiso:
-        'Seguir un recorrido que termina en un permiso que no basta, decir qué excepción se produce y qué información recibe el núcleo para decidir qué hacer.',
+        'Seguir un recorrido que termina en un permiso que no basta, decir qué excepción del procesador se produce y qué información recibe el núcleo para decidir qué hacer.',
     },
     {
       id: 'direcciones-canonicas',
@@ -811,7 +818,7 @@ const tlb = planificar({
     {
       id: 'quien-rellena-la-tlb',
       compromiso:
-        'Comparar la TLB que rellena el hardware recorriendo las tablas (x86-64, AArch64) con la que rellena el núcleo cuando falla (MIPS), y qué deja libre cada diseño.',
+        'Comparar la TLB que rellena el hardware recorriendo las tablas (x86-64, AArch64) con la que rellena el sistema operativo cuando falla (MIPS), y qué deja libre cada diseño.',
     },
     {
       id: 'alcance',
@@ -841,7 +848,7 @@ const tlb = planificar({
     {
       id: 'paginas-globales',
       compromiso:
-        'Explicar para qué sirve marcar como globales las páginas del núcleo y qué cambió en eso la separación de tablas contra Meltdown.',
+        'Explicar para qué sirve marcar como globales las páginas del núcleo del sistema operativo y qué cambió en eso la separación de tablas contra Meltdown.',
     },
     {
       id: 'invalidar-una-entrada',
@@ -856,7 +863,7 @@ const tlb = planificar({
     {
       id: 'evitar-derribos',
       compromiso:
-        'Explicar dos maneras de ahorrarse trabajo con la TLB: llevar la cuenta de qué núcleos tienen cada traducción para avisar solo a esos (RadixVM) y no cambiar de tabla cuando el núcleo ejecuta un hilo suyo que no la necesita (la TLB perezosa de Linux).',
+        'Explicar dos maneras de ahorrarse trabajo con la TLB: llevar la cuenta de qué núcleos tienen cada traducción para avisar solo a esos (RadixVM) y no cambiar de tabla cuando el sistema operativo ejecuta un hilo suyo que no la necesita (la TLB perezosa de Linux).',
     },
   ],
   prerrequisitos: ['traducir-direcciones', 'cache'],
@@ -886,7 +893,7 @@ const fallosDePagina = planificar({
   titulo: 'Fallos que no son errores',
   pregunta: 'Si pido un gigabyte con mmap y el sistema me lo da al instante, ¿dónde está ese gigabyte?',
   promesa:
-    'Sabrás seguir un fallo de página desde la MMU hasta el núcleo, distinguir un fallo menor de uno mayor, explicar la copia en escritura y separar la memoria reservada, la comprometida y la residente.',
+    'Sabrás seguir un fallo de página desde la MMU hasta el núcleo, distinguir un fallo menor de uno mayor, explicar la copia en escritura y separar las direcciones reservadas, la memoria comprometida y la residente.',
   bloques: ['E', 'D'],
   temas: [
     {
@@ -1217,12 +1224,12 @@ const paginasEnormes = planificar({
     {
       id: 'el-problema-en-2002',
       compromiso:
-        'Resumir el problema que plantearon Navarro y otros en 2002 (un alcance de TLB de un megabyte o menos frente a memorias mucho mayores) y su propuesta de reservar marcos seguidos y promover después.',
+        'Resumir el problema que plantearon Navarro y otros en 2002 (un alcance de TLB de un megabyte o menos frente a memorias mucho mayores) y su propuesta de apartar marcos de página seguidos y promover después.',
     },
     {
       id: 'hugetlbfs',
       compromiso:
-        'Pedir páginas enormes de forma explícita con hugetlbfs y `MAP_HUGETLB`, y explicar por qué hay que reservarlas antes de usarlas.',
+        'Pedir páginas enormes de forma explícita con hugetlbfs y `MAP_HUGETLB`, y explicar por qué hay que apartarlas antes de usarlas.',
     },
     {
       id: 'thp',
@@ -2076,7 +2083,7 @@ const punterosYArrays = planificar({
     {
       id: 'conversion-de-array-a-puntero',
       compromiso:
-        'Aplicar la regla de conversión de array a puntero con sus excepciones (`sizeof`, `typeof`, `&` y el literal de cadena que inicializa un array) y predecir el tipo de cada expresión.',
+        'Aplicar la regla de conversión de array a puntero y los casos en que no se aplica (`sizeof`, `typeof`, `&` y el literal de cadena que inicializa un array) y predecir el tipo de cada expresión.',
     },
     {
       id: 'parametros-array',
@@ -2178,7 +2185,7 @@ const punterosYArrays = planificar({
 
 const pedirYDevolverMemoria = planificar({
   id: 'pedir-y-devolver-memoria',
-  titulo: 'Pedir y devolver memoria',
+  titulo: 'Pedir y liberar memoria',
   pregunta:
     'Si malloc casi nunca falla, ¿por qué todo el mundo insiste en comprobar si devuelve NULL, y quién tiene que llamar a free?',
   promesa:
@@ -2243,7 +2250,7 @@ const pedirYDevolverMemoria = planificar({
     {
       id: 'vida-de-un-bloque',
       compromiso:
-        'Separar los pasos de la vida de un bloque (reservar, inicializar, usar, destruir, liberar y devolver al sistema) y decir cuáles hace `malloc`, cuáles el programa y cuáles no hace nadie.',
+        'Separar los pasos de la vida de un bloque (reservar sitio, inicializar, usar, destruir, liberar y, a veces, entregar sus páginas al sistema operativo) y decir cuáles hace `malloc`, cuáles el programa y cuáles no hace nadie.',
     },
     {
       id: 'propiedad',
@@ -2268,7 +2275,7 @@ const pedirYDevolverMemoria = planificar({
     {
       id: 'dos-preguntas-distintas',
       compromiso:
-        'Distinguir cómo se reparte la memoria (el trabajo del asignador) de cómo se decide cuándo devolverla (a mano, por propiedad, contando referencias o recolectando), y ver que se combinan de muchas formas.',
+        'Distinguir cómo se reparte la memoria (el trabajo del asignador) de cómo se decide cuándo liberarla (a mano, por propiedad, contando referencias o recolectando), y ver que se combinan de muchas formas.',
     },
   ],
   prerrequisitos: ['punteros-y-arrays', 'ambito-y-vida'],
@@ -2412,7 +2419,7 @@ const asignadorPorDentro = planificar({
   pregunta:
     'Libero cien megas con free y top sigue diciendo que el proceso ocupa cien megas. ¿Dónde se han quedado?',
   promesa:
-    'Sabrás seguir un malloc desde la llamada hasta el núcleo, explicar con qué estructuras guarda un asignador sus huecos libres, medir la fragmentación y decir cuándo vuelve de verdad la memoria al sistema.',
+    'Sabrás seguir un malloc desde la llamada hasta el núcleo del sistema operativo, explicar con qué estructuras guarda un asignador sus huecos libres, medir la fragmentación y decir cuándo vuelve de verdad la memoria al sistema.',
   bloques: ['H', 'E'],
   temas: [
     {
@@ -2483,12 +2490,12 @@ const asignadorPorDentro = planificar({
     {
       id: 'free-y-el-sistema',
       compromiso:
-        'Refutar el mito 7: un `free` pequeño devuelve el bloque a la lista libre y no al sistema, un bloque grande vuelve con `munmap` y los huecos del montón solo se devuelven con `malloc_trim`.',
+        'Refutar el mito 7: un `free` pequeño deja el bloque en la lista libre sin dárselo al sistema operativo, el de un bloque grande llama a `munmap` y los huecos del montón solo se entregan al sistema con `malloc_trim`.',
     },
     {
-      id: 'devolver-tambien-cuesta',
+      id: 'soltar-tambien-cuesta',
       compromiso:
-        'Explicar por qué un asignador puede preferir no devolver memoria (lo que cuestan `munmap` y los derribos de TLB que provoca) con el caso que cuenta RadixVM.',
+        'Explicar por qué un asignador puede preferir quedarse la memoria en vez de entregarla al sistema operativo (lo que cuestan `munmap` y los derribos de TLB que provoca), con el caso que cuenta RadixVM.',
     },
   ],
   prerrequisitos: ['pedir-y-devolver-memoria', 'fallos-de-pagina'],
@@ -2505,7 +2512,7 @@ const asignadorPorDentro = planificar({
   laboratorios: ['lab04'],
   laminas: ['lam-un-malloc-de-principio-a-fin'],
   instrumentos: ['ins-asignador-de-lista-libre'],
-  rayosx: ['rx-free-no-devuelve-paginas'],
+  rayosx: ['rx-free-no-suelta-paginas'],
   terminos: ['asignador', 'fragmentacion'],
   fuentes: [
     '04-paper-1995-wilson-alloc-1995',
@@ -2530,7 +2537,7 @@ const arenasPoolsYSlabs = planificar({
   pregunta:
     'Si sé que todos mis objetos mueren a la vez al final de cada fotograma, ¿por qué tengo que liberarlos uno a uno?',
   promesa:
-    'Sabrás elegir entre una arena, una pila de asignación, un pool, un slab y un sistema buddy según lo que sepas de tus objetos (cuánto viven, cuánto miden, cuánto cuesta construirlos) y medir lo que ganas frente a malloc.',
+    'Sabrás elegir entre una arena, un asignador de pila, un pool, un slab y un sistema buddy según lo que sepas de tus objetos (cuánto viven, cuánto miden, cuánto cuesta construirlos) y medir lo que ganas frente a malloc.',
   bloques: ['H'],
   temas: [
     {
@@ -2549,14 +2556,14 @@ const arenasPoolsYSlabs = planificar({
         'Escribir una arena en C que respete la alineación, encadene bloques nuevos cuando se llena y permita volver a un punto anterior.',
     },
     {
-      id: 'pila-de-asignacion',
+      id: 'asignador-de-pila',
       compromiso:
-        'Explicar la pila de asignación, en la que lo último pedido es lo primero que se libera, y en qué programas encaja.',
+        'Explicar el asignador de pila, en el que lo último pedido es lo primero que se libera, y en qué programas encaja.',
     },
     {
       id: 'pool',
       compromiso:
-        'Explicar el pool de bloques iguales: una lista de huecos sin cabeceras en la que pedir y devolver es quitar o poner el primero.',
+        'Explicar el pool de bloques iguales: una lista de huecos sin cabeceras en la que pedir y liberar es quitar o poner el primero.',
     },
     {
       id: 'medir-frente-a-malloc',
@@ -2719,7 +2726,7 @@ const asignadoresMultinucleo = planificar({
     {
       id: 'repartir-por-nucleo',
       compromiso:
-        'Resumir lo que encontraron Boyd-Wickizer y otros en 2010 con siete aplicaciones en Linux sobre 48 núcleos: los atascos del núcleo se quitaron con técnicas conocidas, casi siempre repartiendo los datos para no compartir lo que no hace falta.',
+        'Resumir lo que encontraron Boyd-Wickizer y otros en 2010 con siete aplicaciones en Linux sobre 48 núcleos: los atascos de Linux se quitaron con técnicas conocidas, casi siempre repartiendo los datos para no compartir lo que no hace falta.',
     },
     {
       id: 'probar-otro-asignador',
@@ -2808,7 +2815,7 @@ const tipoEfectivoYAliasing = planificar({
     {
       id: 'el-tipo-caracter',
       compromiso:
-        'Explicar por qué `unsigned char` puede leer los bytes de cualquier objeto y qué le cuesta esa excepción al optimizador.',
+        'Explicar por qué `unsigned char` puede leer los bytes de cualquier objeto y qué le cuesta ese permiso al optimizador.',
     },
     {
       id: 'opciones-y-atributos',
@@ -2998,7 +3005,7 @@ const erroresDeMemoria = planificar({
     {
       id: 'errores-con-malloc',
       compromiso:
-        'Recorrer la lista de errores comunes con `malloc` de OSTEP (no reservar, reservar de menos, no inicializar, no liberar, liberar antes de tiempo, liberar dos veces, pasar a `free` lo que no toca) con un ejemplo de cada uno.',
+        'Recorrer la lista de errores comunes con `malloc` de OSTEP (no pedir memoria, pedir de menos, no inicializar, no liberar, liberar antes de tiempo, liberar dos veces, pasar a `free` lo que no toca) con un ejemplo de cada uno.',
     },
     {
       id: 'espaciales-y-temporales',
@@ -3341,7 +3348,7 @@ const defensasDeMemoria = planificar({
   hitos: ['ms-2014-cheri-mte-hardware-safety', 'ms-2024-oncd-memory-safety-mandate'],
   hiperaristas: ['he-provenance-aliasing-and-memory-safety', 'he-c-and-cpp-evolution-1972-2026'],
   laboratorios: ['lab04'],
-  laminas: ['lam-defensas-sobre-un-marco-de-pila', 'lam-una-capacidad-cheri'],
+  laminas: ['lam-defensas-sobre-un-marco-de-llamada', 'lam-una-capacidad-cheri'],
   instrumentos: ['ins-etiquetas-de-memoria'],
   rayosx: ['rx-tres-finales-para-un-desbordamiento', 'rx-handle-caducado'],
   terminos: ['canario', 'etiquetado-de-memoria', 'handle-con-generacion', 'capacidad-de-cheri'],
@@ -3380,19 +3387,19 @@ export const escenasDelVolumen2: readonly EscenaDeLaboratorio[] = [
     capitulo: 'memoria-virtual',
     laboratorio: 'lab03',
     escena: 'dos-procesos-misma-direccion',
-    queEnsena: 'La misma dirección virtual lleva a dos marcos distintos en dos procesos.',
+    queEnsena: 'La misma dirección virtual lleva a dos marcos de página distintos en dos procesos.',
   },
   {
     capitulo: 'memoria-virtual',
     laboratorio: 'lab03',
     escena: 'compartir-un-marco',
-    queEnsena: 'Dos páginas de dos procesos apuntan a un mismo marco de solo lectura.',
+    queEnsena: 'Dos páginas de dos procesos apuntan a un mismo marco de página de solo lectura.',
   },
   {
     capitulo: 'traducir-direcciones',
     laboratorio: 'lab03',
     escena: 'traduccion-a-mano-4-niveles',
-    queEnsena: 'Una dirección de 48 bits partida en índices y bajada nivel a nivel hasta el marco.',
+    queEnsena: 'Una dirección de 48 bits partida en índices y bajada nivel a nivel hasta el marco de página.',
   },
   {
     capitulo: 'traducir-direcciones',
@@ -3434,13 +3441,13 @@ export const escenasDelVolumen2: readonly EscenaDeLaboratorio[] = [
     capitulo: 'fallos-de-pagina',
     laboratorio: 'lab03',
     escena: 'demanda-cero',
-    queEnsena: 'La primera escritura en memoria anónima nueva trae un marco lleno de ceros.',
+    queEnsena: 'La primera escritura en memoria anónima nueva trae un marco de página lleno de ceros.',
   },
   {
     capitulo: 'fallos-de-pagina',
     laboratorio: 'lab03',
     escena: 'copia-en-escritura-tras-fork',
-    queEnsena: 'Padre e hijo comparten marcos hasta que uno escribe y la página se copia.',
+    queEnsena: 'Padre e hijo comparten marcos de página hasta que uno escribe y la página se copia.',
   },
   {
     capitulo: 'fallos-de-pagina',
@@ -3501,7 +3508,7 @@ export const escenasDelVolumen2: readonly EscenaDeLaboratorio[] = [
     laboratorio: 'lab04',
     escena: 'mapa-del-proceso',
     queEnsena:
-      'El mapa de memoria de un proceso con su código, sus datos, el TLS, la pila con sus marcos y el montón.',
+      'El mapa de memoria de un proceso con su código, sus datos, el TLS, la pila con sus marcos de llamada y el montón.',
   },
   {
     capitulo: 'structs-por-dentro',
@@ -3595,9 +3602,9 @@ export const hitosQueSoloMencionaElVolumen2: Readonly<Partial<Record<IdCapitulo,
 export const volumen2: PlanDeVolumen = {
   numero: 2,
   nombre: 'Sistema',
-  titulo: 'Sistema: el núcleo, la memoria virtual y la memoria de un programa',
+  titulo: 'Sistema: el sistema operativo, la memoria virtual y la memoria de un programa',
   resumen:
-    'Qué hace el núcleo entre un programa y la máquina y cómo se traduce cada dirección, con recorridos que se pueden hacer a mano. Después, el vocabulario exacto de la memoria (valor, objeto, almacenamiento, puntero, ámbito, vida) aplicado a C, hasta los asignadores por dentro, los errores de memoria, sus detectores y sus defensas.',
+    'Qué hace el núcleo del sistema operativo entre un programa y la máquina y cómo se traduce cada dirección, con recorridos que se pueden hacer a mano. Después, el vocabulario exacto de la memoria (valor, objeto, almacenamiento, puntero, ámbito, vida) aplicado a C, hasta los asignadores por dentro, los errores de memoria, sus detectores y sus defensas.',
   carpetas: ['03_sistema_operativo_y_memoria_virtual', '04_ontologia_y_gestion_de_memoria'],
   capitulos: [
     nucleoYPrivilegios,

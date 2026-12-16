@@ -6,7 +6,7 @@
  * que prohíben el uso comercial y, al final, las que dependen del permiso de alguien.
  */
 import type { Nivel, TipoDeRecurso } from '#dominio/catalogo/recurso.ts';
-import type { Faceta, Orden } from './filtro.ts';
+import type { Condicion, Faceta, Filtro, Orden } from './filtro.ts';
 
 export const NOMBRE_DE_TIPO: Readonly<Record<TipoDeRecurso, string>> = {
   libro: 'Libro',
@@ -101,3 +101,18 @@ export const NOMBRE_DE_ORDEN: Readonly<Record<Orden, string>> = {
   titulo: 'Por título',
   lectura: 'En el orden en que conviene leerlas',
 };
+
+/** Cómo se nombra un botón para quitar una condición activa del filtro. */
+export function etiquetaDeCondicion(condicion: Condicion, filtro: Filtro): string {
+  switch (condicion.tipo) {
+    case 'texto':
+      return `búsqueda «${filtro.texto}»`;
+    case 'anios':
+      if (filtro.anios === null) return 'años';
+      return filtro.anios.desde === filtro.anios.hasta
+        ? `año ${String(filtro.anios.desde)}`
+        : `años ${String(filtro.anios.desde)}–${String(filtro.anios.hasta)}`;
+    case 'faceta':
+      return NOMBRE_DE_FACETA[condicion.faceta];
+  }
+}

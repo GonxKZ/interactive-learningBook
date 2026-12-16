@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   cifra,
   cuantasObras,
+  etiquetaDeCondicion,
   FAMILIAS_DE_LICENCIA,
   NOMBRE_DE_FACETA,
   NOMBRE_DE_NIVEL,
@@ -10,7 +11,7 @@ import {
   nombreDeRuta,
   TIPOS_EN_ORDEN,
 } from './nombres.ts';
-import { FACETAS, ORDENES } from './filtro.ts';
+import { FACETAS, FILTRO_INICIAL, ORDENES } from './filtro.ts';
 
 const distintos = (valores: readonly string[]): boolean => new Set(valores).size === valores.length;
 
@@ -71,5 +72,19 @@ describe('cifras y recuentos para leer', () => {
     expect(cuantasObras(0)).toBe('Ninguna obra');
     expect(cuantasObras(1)).toBe('1 obra');
     expect(cuantasObras(1753)).toBe('1753 obras');
+  });
+
+  it('nombra cada condición del filtro al proponer quitarla', () => {
+    expect(etiquetaDeCondicion({ tipo: 'texto' }, { ...FILTRO_INICIAL, texto: 'lamport' })).toBe(
+      'búsqueda «lamport»',
+    );
+    expect(
+      etiquetaDeCondicion({ tipo: 'anios' }, { ...FILTRO_INICIAL, anios: { desde: 1970, hasta: 1980 } }),
+    ).toBe('años 1970–1980');
+    expect(
+      etiquetaDeCondicion({ tipo: 'anios' }, { ...FILTRO_INICIAL, anios: { desde: 1978, hasta: 1978 } }),
+    ).toBe('año 1978');
+    expect(etiquetaDeCondicion({ tipo: 'anios' }, FILTRO_INICIAL)).toBe('años');
+    expect(etiquetaDeCondicion({ tipo: 'faceta', faceta: 'carpeta' }, FILTRO_INICIAL)).toBe('Carpeta');
   });
 });

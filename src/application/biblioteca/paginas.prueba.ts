@@ -1,0 +1,211 @@
+import { describe, expect, it } from 'vitest';
+import type { Recurso } from '#dominio/catalogo/recurso.ts';
+import type { IdRecurso } from '#dominio/compartido/identificadores.ts';
+import { indexarConexiones } from '#dominio/conexiones/conexiones.ts';
+import { carpeta, hipergrafo, obra, ruta, tema } from './_pruebas/obras.ts';
+import {
+  carpetasPublicables,
+  obrasPublicables,
+  prepararCarpeta,
+  prepararObra,
+  tamanoLegible,
+} from './paginas.ts';
+
+function bibliotecaDePrueba(obras: readonly Recurso[]) {
+  return {
+    recursos: new Map<IdRecurso, Recurso>(obras.map((una) => [una.id, una])),
+    hipergrafo: hipergrafo({
+      carpetas: [
+        carpeta('00_fuentes_origen', { titulo: 'Fuentes de origen' }),
+        carpeta('01_fundamentos_calculo_y_maquina', {
+          titulo: 'Fundamentos',
+          continuaEn: ['02_cpu_caches_y_transferencia'],
+          entradas: ['turing-1936'],
+          hiperaristas: ['he-causal'],
+        }),
+        carpeta('02_cpu_caches_y_transferencia', {
+          titulo: 'CPU y cachés',
+          prerrequisitos: ['01_fundamentos_calculo_y_maquina', '00_fuentes_origen'],
+        }),
+      ],
+      hitos: [
+        {
+          id: 'ms-1936-turing',
+          anio: 1936,
+          aniosDeSusFuentes: { desde: 1936, hasta: 1936 },
+          fechas: {},
+          titulo: 'Máquina de Turing',
+          era: '1936-1956: Cimientos',
+          arco: 'Cálculo',
+          carpetas: ['01_fundamentos_calculo_y_maquina'],
+          recursos: ['turing-1936'],
+          problemaPrevio: 'Definir algoritmo',
+          mecanismo: 'Máquina abstracta',
+          queResolvio: 'Límites de lo computable',
+          nuevoLimite: 'Problemas indecidibles',
+        },
+      ],
+      hiperaristas: [tema('he-causal', { titulo: 'Columna causal' })],
+      rutas: [ruta('track-01-base', { titulo: 'Ruta 1 — Ascendente completa' })],
+    }),
+  };
+}
+
+describe('páginas de la biblioteca', () => {
+  const origen = obra({
+    id: '00-origen',
+    carpeta: '00_fuentes_origen',
+    acceso: 'documento-de-origen',
+    url: '',
+  });
+  const turing = obra({
+    id: 'turing-1936',
+    titulo: 'On Computable Numbers',
+    anio: 1936,
+    anioOriginal: 1936,
+    nivel: 'introductorio',
+    archivo: {
+      ruta: '01_fundamentos_calculo_y_maquina/papers/1936 turing.pdf',
+      sha256: 'a'.repeat(64),
+      bytes: 2 * 1024 * 1024 + 512 * 1024,
+      formato: 'pdf',
+      paginas: 36,
+    },
+    hitos: ['ms-1936-turing'],
+    hiperaristas: ['he-causal'],
+    rutas: ['track-01-base'],
+  });
+  const comercial = obra({
+    id: 'kr-1988',
+    titulo: 'The C Programming Language',
+    anio: 1988,
+    anioOriginal: 1978,
+    tipo: 'comercial',
+    acceso: 'referencia-comercial',
+    carpeta: '01_fundamentos_calculo_y_maquina',
+    nivel: 'intermedio',
+    idioma: 'en',
+    archivo: null,
+    prerrequisitos: [
+      { clase: 'obra', id: 'turing-1936' },
+      { clase: 'obra', id: '00-origen' },
+      { clase: 'carpeta', id: '02_cpu_caches_y_transferencia' },
+      { clase: 'saber', texto: 'C básico' },
+    ],
+    relacionados: ['turing-1936', '00-origen'],
+  });
+  const copia = obra({
+    id: 'turing-copia',
+    titulo: 'On Computable Numbers',
+    carpeta: '02_cpu_caches_y_transferencia',
+    copiaDe: 'turing-1936',
+    url: '',
+    idioma: 'es',
+  });
+  const biblioteca = bibliotecaDePrueba([origen, turing, comercial, copia]);
+
+  it('deja fuera los documentos de origen y su carpeta', () => {
+    expect(obrasPublicables(biblioteca).map(({ id }) => id)).toEqual([
+      'turing-1936',
+      'kr-1988',
+      'turing-copia',
+    ]);
+    expect(carpetasPublicables(biblioteca).map(({ id }) => id)).toEqual([
+      '01_fundamentos_calculo_y_maquina',
+      '02_cpu_caches_y_transferencia',
+    ]);
+    expect(prepararObra(biblioteca, '00-origen')).toBeNull();
+    expect(prepararCarpeta(biblioteca, '00_fuentes_origen')).toBeNull();
+  });
+
+  it('prepara una obra con archivo local codificado, hitos, temas, rutas y citas del libro', () => {
+    const conexiones = indexarConexiones(
+      ['recurso:turing-1936', 'seccion:fundamentos#computabilidad', 'capitulo:introduccion'],
+      [
+        { desde: 'seccion:fundamentos#computabilidad', hacia: 'recurso:turing-1936', motivo: 'cita' },
+        { desde: 'capitulo:introduccion', hacia: 'recurso:turing-1936', motivo: 'menciona' },
+      ],
+    );
+    const pagina = prepararObra(biblioteca, 'turing-1936', {
+      base: '/estratos',
+      conexiones,
+      rotular: (elemento) =>
+        elemento === 'seccion:fundamentos#computabilidad'
+          ? { titulo: 'Qué se puede calcular', contexto: '1.1 Fundamentos' }
+          : null,
+    });
+    expect(pagina).not.toBeNull();
+    expect(pagina?.dePago).toBe(false);
+    expect(pagina?.enlaceLocal).toBe(
+      '/estratos/documentos/01_fundamentos_calculo_y_maquina/papers/1936%20turing.pdf',
+    );
+    expect(pagina?.formato).toBe('PDF');
+    expect(pagina?.paginas).toBe(36);
+    expect(pagina?.tamano).toBe('2,5 MB');
+    expect(pagina?.hitos).toEqual([{ id: 'ms-1936-turing', titulo: 'Máquina de Turing', anio: 1936 }]);
+    expect(pagina?.temas).toEqual([{ id: 'he-causal', titulo: 'Columna causal' }]);
+    expect(pagina?.rutas).toEqual([{ id: 'track-01-base', titulo: 'Ascendente completa' }]);
+    expect(pagina?.citas).toEqual([
+      {
+        elemento: 'seccion:fundamentos#computabilidad',
+        titulo: 'Qué se puede calcular',
+        contexto: '1.1 Fundamentos',
+      },
+    ]);
+  });
+
+  it('nunca da enlace local a una obra comercial y oculta las referencias a documentos de origen', () => {
+    const comercialConArchivo = bibliotecaDePrueba([
+      {
+        ...comercial,
+        archivo: { ruta: 'no/debe.pdf', sha256: 'b'.repeat(64), bytes: 100, formato: 'pdf', paginas: 1 },
+      },
+      turing,
+      origen,
+    ]);
+    const pagina = prepararObra(comercialConArchivo, 'kr-1988');
+    expect(pagina?.dePago).toBe(true);
+    expect(pagina?.enlaceLocal).toBeNull();
+    expect(pagina?.formato).toBeNull();
+    expect(pagina?.paginas).toBeNull();
+    expect(pagina?.tamano).toBeNull();
+    expect(pagina?.enlaceOficial).toBe('https://ejemplo.org/kr-1988');
+    expect(pagina?.prerrequisitos).toEqual([
+      { clase: 'obra', id: 'turing-1936', titulo: 'On Computable Numbers' },
+      { clase: 'carpeta', id: '02_cpu_caches_y_transferencia', titulo: 'CPU y cachés' },
+      { clase: 'saber', texto: 'C básico' },
+    ]);
+    expect(pagina?.relacionadas).toEqual([
+      { id: 'turing-1936', titulo: 'On Computable Numbers', anio: 1936, dePago: false },
+    ]);
+    expect(pagina?.citas).toEqual([]);
+  });
+
+  it('señala el original de una copia y admite obras sin dirección externa', () => {
+    const pagina = prepararObra(biblioteca, 'turing-copia');
+    expect(pagina?.original).toEqual({ id: 'turing-1936', titulo: 'On Computable Numbers' });
+    expect(pagina?.enlaceOficial).toBeNull();
+    expect(pagina?.idioma).toBe('Español');
+  });
+
+  it('prepara una carpeta con sus obras en orden de lectura y sus conexiones publicables', () => {
+    const primera = prepararCarpeta(biblioteca, '01_fundamentos_calculo_y_maquina');
+    expect(primera?.filas.map(({ id }) => id)).toEqual(['turing-1936', 'kr-1988']);
+    expect(primera?.filas[1]?.edicion).toBe(1988);
+    expect(primera?.total).toBe(2);
+    expect(primera?.dePago).toBe(1);
+    expect(primera?.entradas.map(({ id }) => id)).toEqual(['turing-1936']);
+    expect(primera?.continuaEn).toEqual([{ id: '02_cpu_caches_y_transferencia', titulo: 'CPU y cachés' }]);
+
+    const segunda = prepararCarpeta(biblioteca, '02_cpu_caches_y_transferencia');
+    expect(segunda?.prerrequisitos).toEqual([
+      { id: '01_fundamentos_calculo_y_maquina', titulo: 'Fundamentos' },
+    ]);
+  });
+
+  it('escribe los tamaños en bytes, KB y MB', () => {
+    expect(tamanoLegible(840)).toBe('840 B');
+    expect(tamanoLegible(12_800)).toBe('12,5 KB');
+    expect(tamanoLegible(3 * 1024 * 1024)).toBe('3 MB');
+  });
+});

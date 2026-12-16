@@ -4436,6 +4436,1468 @@ const c37 = planificar({
   hiperaristas: ['he-distributed-systems-and-system-design', 'he-concurrency-and-memory-models'],
 });
 
+const c38 = planificar({
+  id: 'limites-de-lo-distribuido',
+  titulo: 'Lo que ningún protocolo puede prometer',
+  pregunta:
+    'Quiero que mi base de datos replicada responda siempre, aunque se corte la red entre dos centros, y que todos lean siempre el último valor: ¿por qué no puedo tener las dos cosas, qué es exactamente lo imposible y qué garantías sí se pueden ofrecer?',
+  promesa:
+    'Sabrás describir un sistema por sus modelos de enlace, de nodo y de tiempo, explicar qué demuestran FLP y CAP y qué no, decidir con PACELC qué cede un sistema con y sin partición, comprobar si una historia es linealizable y nombrar la garantía exacta que da cada modelo de consistencia.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'dos-generales',
+      compromiso:
+        'El problema de los dos generales y por qué, con mensajeros que se pueden perder, ningún número de confirmaciones da a los dos la certeza de atacar juntos, con el ejemplo de una tienda en línea.',
+    },
+    {
+      id: 'modelos-de-enlace',
+      compromiso:
+        'Los enlaces fiables, con pérdidas justas y arbitrarios, y cómo reintentar y descartar duplicados convierte un enlace con pérdidas justas en uno fiable.',
+    },
+    {
+      id: 'modelos-de-nodo',
+      compromiso:
+        'Los nodos que caen y no vuelven, los que caen y se recuperan con lo que tenían en disco y los bizantinos que pueden hacer cualquier cosa, y qué cambia en un algoritmo según el modelo que se elija.',
+    },
+    {
+      id: 'modelos-de-tiempo',
+      compromiso:
+        'Los modelos síncrono, parcialmente síncrono y asíncrono, y qué pausas reales (recolector de basura, red congestionada, máquina virtual detenida) rompen el modelo síncrono.',
+    },
+    {
+      id: 'detectores-de-fallos',
+      compromiso:
+        'Por qué un plazo no distingue un nodo caído de uno lento y qué prometen los detectores de fallos perfectos y los eventualmente perfectos.',
+    },
+    {
+      id: 'el-problema-del-consenso',
+      compromiso:
+        'Qué es el consenso con sus propiedades de acuerdo, validez y terminación, y por qué tantos problemas (elegir líder, confirmar transacciones, ordenar mensajes) se reducen a él.',
+    },
+    {
+      id: 'imposibilidad-flp',
+      compromiso:
+        'El resultado de Fischer, Lynch y Paterson con su modelo asíncrono, sus configuraciones bivalentes y la idea de la demostración: un adversario que retrasa mensajes mantiene la indecisión para siempre aunque solo un proceso pueda caer.',
+    },
+    {
+      id: 'lo-que-flp-deja-hacer',
+      compromiso:
+        'Las salidas que deja FLP (aleatoriedad, sincronía parcial y detectores de fallos) y por qué Paxos y Raft nunca deciden mal aunque puedan quedarse sin decidir mientras la red no se porte bien.',
+    },
+    {
+      id: 'conjetura-de-brewer',
+      compromiso:
+        'La conjetura que Brewer presentó en PODC 2000 sobre consistencia, disponibilidad y tolerancia a particiones en servicios web, y el contexto de bases de datos ACID frente a sistemas BASE.',
+    },
+    {
+      id: 'cap-demostrado',
+      compromiso:
+        'Las definiciones de Gilbert y Lynch (objeto atómico, toda petición a un nodo vivo recibe respuesta y una red que puede perder cualquier mensaje entre dos grupos) y la demostración con una escritura en un grupo y una lectura en el otro.',
+    },
+    {
+      id: 'dos-de-tres-engana',
+      compromiso:
+        'Por qué Brewer escribe en 2012 que elegir dos de tres es engañoso: las particiones son raras, la elección se hace operación a operación y las tres propiedades son graduales.',
+    },
+    {
+      id: 'gestionar-una-particion',
+      compromiso:
+        'Los pasos que propone Brewer para una partición (detectarla, limitar operaciones durante ella, recuperar el estado y compensar errores) con el ejemplo del cajero automático.',
+    },
+    {
+      id: 'pacelc',
+      compromiso:
+        'La formulación PACELC de Abadi, que añade la elección entre latencia y consistencia cuando no hay partición, y cómo clasifica sistemas como Dynamo o PNUTS.',
+    },
+    {
+      id: 'linealizable',
+      compromiso:
+        'La definición de linealizabilidad con historias de operaciones que tienen inicio y fin, los puntos de linealización y por qué es lo que suele llamarse consistencia fuerte.',
+    },
+    {
+      id: 'comprobar-una-historia',
+      compromiso:
+        'Cómo comprobar a mano y con un programa si una historia de lecturas y escrituras concurrentes es linealizable, y por qué el problema se vuelve caro con muchas operaciones.',
+    },
+    {
+      id: 'secuencial-y-causal',
+      compromiso:
+        'Los modelos de consistencia centrados en los datos, secuencial y causal, con ejemplos de historias que cada uno permite y que la linealizabilidad prohíbe.',
+    },
+    {
+      id: 'centrados-en-el-cliente',
+      compromiso:
+        'Las cuatro garantías centradas en el cliente (lecturas monótonas, escrituras monótonas, leer lo que uno escribió y escrituras que siguen a lecturas) con ejemplos de correo y calendario.',
+    },
+    {
+      id: 'consistencia-eventual',
+      compromiso:
+        'Qué garantiza la consistencia eventual, qué no garantiza y qué añade la consistencia eventual fuerte que piden los CRDT.',
+    },
+    {
+      id: 'cuatro-anos-de-limites',
+      compromiso:
+        'Lo que cambió entre 1982 y 1985 con los generales bizantinos, el argumento de extremo a extremo, las llamadas remotas, las instantáneas distribuidas y FLP: qué dejó de valer al cruzar la frontera de una máquina.',
+    },
+  ],
+  prerrequisitos: ['relojes-logicos'],
+  dialogaCon: ['llamadas-remotas', 'fallos-bizantinos', 'paxos', 'raft', 'crdt', 'transacciones'],
+  hitos: ['ms-1985-byzantine-flp-end2end-rpc'],
+  laminas: ['lam-particion-en-dos-grupos'],
+  instrumentos: ['ins-historias-linealizables', 'ins-configuraciones-bivalentes'],
+  terminos: [
+    'enlace-con-perdidas-justas',
+    'detector-de-fallos',
+    'consenso',
+    'imposibilidad-flp',
+    'teorema-cap',
+    'pacelc',
+    'linealizabilidad',
+    'consistencia-causal',
+    'lecturas-monotonas',
+    'consistencia-eventual',
+  ],
+  fuentes: [
+    '16_pap_1985_fischer_lynch_paterson_impossibility_consensus_flp',
+    '16_pap_2002_gilbert_lynch_brewers_conjecture_cap',
+    '16_pap_2012_brewer_cap_twelve_years_later',
+    '16_pap_2012_abadi_pacelc_consistency_tradeoffs_distributed_db',
+    '16_gui_2026_mit_65840_linearizability_lecture_notes',
+    '16_lib_2021_kleppmann_distributed_systems_cambridge_notes',
+    '16_lib_2013_takada_distributed_systems_for_fun_and_profit',
+    '16_gui_2023_van_steen_tanenbaum_distributed_systems_4ed_slides',
+  ],
+  lecturas: ['16_com_2017_kleppmann_designing_data_intensive_applications'],
+  hiperaristas: ['he-distributed-systems-and-system-design'],
+});
+
+const c39 = planificar({
+  id: 'paxos',
+  titulo: 'Ponerse de acuerdo con Paxos',
+  pregunta:
+    'Tengo cinco réplicas de un servicio de configuración y quiero que todas apliquen los mismos cambios en el mismo orden aunque caigan dos y se pierdan mensajes: ¿cómo deciden un valor sin que nunca se elijan dos distintos, y por qué Paxos tiene fama de difícil si su autor dice que es sencillo?',
+  promesa:
+    'Sabrás construir Paxos desde sus invariantes, recorrer a mano sus dos fases con varios proponentes, explicar por qué puede quedarse sin decidir y cómo lo evita un líder, pasar a Multi-Paxos para replicar un registro y reconocer los problemas que aparecen al implementarlo y desplegarlo.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'maquina-de-estados-replicada',
+      compromiso:
+        'Cómo se replica un servicio con réplicas deterministas que aplican la misma secuencia de órdenes y por qué eso convierte la replicación en ponerse de acuerdo sobre cada posición de la secuencia.',
+    },
+    {
+      id: 'el-parlamento-de-paxos',
+      compromiso:
+        'La historia del artículo de 1998, escrito como el hallazgo arqueológico de un parlamento con legisladores que entran y salen, con su nota del editor, y por qué Lamport lo volvió a contar en 2001.',
+    },
+    {
+      id: 'tres-papeles',
+      compromiso:
+        'Los papeles de proponente, aceptador y aprendiz, qué guarda cada uno y por qué un mismo proceso puede hacer los tres.',
+    },
+    {
+      id: 'una-mayoria-de-aceptadores',
+      compromiso:
+        'Por qué un solo aceptador no basta, por qué se usa una mayoría y por qué dos mayorías cualesquiera tienen siempre algún aceptador en común.',
+    },
+    {
+      id: 'invariantes-de-paxos',
+      compromiso:
+        'Los números de propuesta y la cadena de condiciones de Lamport, de P1 a P2c, que obliga a cada propuesta nueva a respetar lo que ya pudo elegirse.',
+    },
+    {
+      id: 'fase-de-preparar',
+      compromiso:
+        'La primera fase de Paxos: el proponente pide promesas con un número, cada aceptador promete no aceptar números menores y devuelve la propuesta de número más alto que ya aceptó.',
+    },
+    {
+      id: 'fase-de-aceptar',
+      compromiso:
+        'La segunda fase de Paxos: qué valor está obligado a proponer el proponente según las respuestas recibidas, cuándo puede elegir uno libre y cuándo queda elegido.',
+    },
+    {
+      id: 'aprender-el-valor',
+      compromiso:
+        'Cómo se enteran los aprendices del valor elegido (avisando a todos, a uno distinguido o a unos pocos) y qué se gana y se pierde en mensajes y en tolerancia a fallos.',
+    },
+    {
+      id: 'progreso-y-lider',
+      compromiso:
+        'El caso en que dos proponentes se adelantan sin fin y nadie decide, cómo lo evita un proponente distinguido y por qué elegirlo exige suposiciones de tiempo.',
+    },
+    {
+      id: 'multi-paxos',
+      compromiso:
+        'Cómo se replica un registro con una instancia de Paxos por posición, por qué un líder estable se salta la fase de preparar y cómo rellena un líder nuevo los huecos que encuentra.',
+    },
+    {
+      id: 'lo-dificil-de-implementarlo',
+      compromiso:
+        'Los problemas que Paxos deja al implementador: reintentar sin provocar una tormenta de paquetes, difundir las decisiones, ponerse al día, arrancar un grupo nuevo y cambiar de miembros.',
+    },
+    {
+      id: 'cluster-de-500-lineas',
+      compromiso:
+        'La implementación en Python de 500 Lines con sus clases de aceptador, réplica y líder (que delega cada fase en un objeto aparte), la semilla que arranca el grupo, y cómo la prueban con pruebas de unidad, de integración y con datos aleatorios.',
+    },
+    {
+      id: 'cerebro-dividido',
+      compromiso:
+        'El caso del libro de SRE en el que dos servidores se apagan uno a otro porque se pierden latidos, y por qué elegir líder con plazos no resuelve el consenso.',
+    },
+    {
+      id: 'cuantas-replicas',
+      compromiso:
+        'Por qué se usan 2f + 1 réplicas para tolerar f caídas y 3f + 1 para fallos bizantinos, por qué cinco réplicas para poder hacer mantenimiento y qué hacer si se pierde la mayoría.',
+    },
+    {
+      id: 'lo-que-cuesta-el-consenso',
+      compromiso:
+        'De dónde sale la latencia de un consenso (viajes de ida y vuelta, escrituras a disco) y cómo la bajan los líderes estables, los lotes y los arrendamientos de quórum para leer.',
+    },
+    {
+      id: 'para-que-se-usa',
+      compromiso:
+        'Los usos del consenso que recoge el libro de SRE: almacenes de configuración replicados, elección de líder, servicios de coordinación y cerrojos, y colas fiables.',
+    },
+  ],
+  prerrequisitos: ['limites-de-lo-distribuido'],
+  dialogaCon: ['raft', 'fallos-bizantinos', 'transacciones-distribuidas', 'patrones-de-concurrencia'],
+  laminas: ['lam-dos-fases-de-paxos'],
+  instrumentos: ['ins-dos-proponentes'],
+  terminos: [
+    'maquina-de-estados-replicada',
+    'paxos',
+    'proponente-distinguido',
+    'multi-paxos',
+    'cerebro-dividido',
+  ],
+  fuentes: [
+    '16_pap_2001_lamport_paxos_made_simple',
+    '16_pap_1998_lamport_the_part_time_parliament_paxos',
+    '16_lib_2016_aosa_500l_clustering_by_consensus',
+    '16_lib_2016_google_sre_23_managing_critical_state_consensus',
+  ],
+  hiperaristas: ['he-distributed-systems-and-system-design'],
+});
+
+const c40 = planificar({
+  id: 'raft',
+  titulo: 'Ponerse de acuerdo con Raft',
+  pregunta:
+    'Mi clúster de configuración tiene cinco máquinas y una se queda aislada creyendo que sigue mandando: ¿cómo eligen las otras un líder nuevo sin que haya dos a la vez, cómo se reparan los registros que no coinciden y por qué una lectura también tiene que pasar por la mayoría?',
+  promesa:
+    'Sabrás seguir Raft mensaje a mensaje, de la elección a la confirmación de una entrada, explicar por qué nunca se pierde una orden confirmada, decidir qué guarda cada servidor en disco, compactar el registro, cambiar los miembros del grupo y usar Chubby y ZooKeeper sabiendo qué prometen sus cerrojos y sus lecturas.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'primario-y-copia',
+      compromiso:
+        'La replicación con un primario y una copia, el coordinador que elige primario, el cerebro dividido y por qué una máquina no distingue un servidor caído de una red rota.',
+    },
+    {
+      id: 'comprensible-como-objetivo',
+      compromiso:
+        'Por qué Ongaro y Ousterhout diseñaron Raft para que se entendiera, cómo lo dividieron en elección, replicación y seguridad y qué mostró su estudio con 43 estudiantes.',
+    },
+    {
+      id: 'estados-y-mandatos',
+      compromiso:
+        'Los estados de seguidor, candidato y líder, los mandatos numerados que funcionan como reloj lógico y cómo un servidor descubre que su líder ya no manda.',
+    },
+    {
+      id: 'dos-llamadas',
+      compromiso:
+        'Las llamadas RequestVote y AppendEntries campo a campo, qué responde cada servidor y cómo un AppendEntries vacío hace de latido.',
+    },
+    {
+      id: 'elegir-lider',
+      compromiso:
+        'Cómo empieza una elección cuando vence el plazo de un seguidor, por qué cada servidor vota una sola vez por mandato y por qué la mayoría impide dos líderes en el mismo mandato.',
+    },
+    {
+      id: 'votos-divididos',
+      compromiso:
+        'Qué pasa cuando varios candidatos se presentan a la vez y nadie gana, y cómo los plazos aleatorios entre 150 y 300 milisegundos hacen raro que se repita.',
+    },
+    {
+      id: 'replicar-el-registro',
+      compromiso:
+        'Cómo el líder añade una orden a su registro, la envía a los seguidores con el índice y el mandato de la entrada anterior y la da por confirmada cuando la tiene una mayoría.',
+    },
+    {
+      id: 'propiedad-de-coincidencia',
+      compromiso:
+        'Por qué dos registros con una entrada del mismo índice y del mismo mandato coinciden en todo lo anterior, y cómo la comprobación de AppendEntries mantiene esa propiedad.',
+    },
+    {
+      id: 'reparar-registros',
+      compromiso:
+        'Cómo el líder hace retroceder el índice de cada seguidor hasta encontrar dónde coinciden sus registros, borra lo que sobra y cómo se acelera saltando mandatos enteros.',
+    },
+    {
+      id: 'restriccion-de-eleccion',
+      compromiso:
+        'Por qué solo puede ganar un candidato cuyo registro esté al menos tan al día como el de quien vota, cómo se comparan dos registros y por qué el más largo no sirve.',
+    },
+    {
+      id: 'entradas-de-mandatos-anteriores',
+      compromiso:
+        'El caso de la figura 8 del artículo, en el que una entrada copiada en la mayoría todavía puede perderse, y la regla de no confirmar entradas de mandatos anteriores contando réplicas.',
+    },
+    {
+      id: 'argumento-de-seguridad',
+      compromiso:
+        'El razonamiento por contradicción de que todo líder futuro contiene las entradas ya confirmadas y por qué de ahí sale que todas las réplicas aplican lo mismo en el mismo orden.',
+    },
+    {
+      id: 'caidas-y-reintentos',
+      compromiso:
+        'Qué pasa cuando cae un seguidor o un candidato, por qué las llamadas de Raft se pueden repetir sin daño y cómo vuelve a ponerse al día un servidor que estuvo fuera.',
+    },
+    {
+      id: 'tiempo-y-disponibilidad',
+      compromiso:
+        'La condición de Raft para tener un líder estable, en la que el tiempo de difusión es mucho menor que el plazo de elección y este mucho menor que el tiempo medio entre fallos, con cifras de discos y redes reales.',
+    },
+    {
+      id: 'lo-que-va-a-disco',
+      compromiso:
+        'Por qué cada servidor debe guardar en disco su mandato, su voto y su registro antes de responder, qué estado puede perder y por qué escribir en disco limita las órdenes por segundo.',
+    },
+    {
+      id: 'instantaneas-del-registro',
+      compromiso:
+        'Cómo se compacta el registro con una instantánea del estado, qué entradas no se pueden descartar y cómo el líder envía la instantánea a un seguidor que se quedó muy atrás.',
+    },
+    {
+      id: 'cambiar-de-miembros',
+      compromiso:
+        'Por qué cambiar de golpe la lista de servidores puede crear dos mayorías distintas y cómo el consenso conjunto pasa de una configuración a otra sin ese riesgo.',
+    },
+    {
+      id: 'clientes-y-lecturas',
+      compromiso:
+        'Cómo evita Raft ejecutar dos veces una orden reenviada por un cliente, por qué el líder confirma una entrada vacía al empezar su mandato y por qué consulta a una mayoría antes de responder una lectura.',
+    },
+    {
+      id: 'chubby',
+      compromiso:
+        'El servicio de cerrojos Chubby de Google: cerrojos de grano grueso y consultivos, una celda de cinco réplicas con consenso, el arrendamiento del maestro, las sesiones y por qué su uso más frecuente acabó siendo nombrar servicios.',
+    },
+    {
+      id: 'un-cerrojo-distribuido',
+      compromiso:
+        'Por qué un cerrojo entre máquinas puede caducar mientras su dueño sigue trabajando, y cómo los secuenciadores y el retraso de cerrojo de Chubby protegen frente a peticiones que llegan tarde.',
+    },
+    {
+      id: 'zookeeper',
+      compromiso:
+        'El modelo de ZooKeeper: un árbol de znodos normales, efímeros y secuenciales, avisos de cambios, operaciones que no esperan a otros clientes, orden FIFO por cliente y escrituras linealizables con el protocolo Zab.',
+    },
+    {
+      id: 'lecturas-locales-y-sync',
+      compromiso:
+        'Por qué ZooKeeper atiende las lecturas en el servidor local sin ordenarlas, qué historia puede ver un cliente por eso y cuándo hay que llamar a sync antes de leer.',
+    },
+    {
+      id: 'recetas-de-coordinacion',
+      compromiso:
+        'Las recetas de ZooKeeper para configuración, cita, pertenencia a un grupo, cerrojos sin efecto manada, cerrojos de lectura y escritura, barreras y elección de líder.',
+    },
+  ],
+  prerrequisitos: ['paxos'],
+  dialogaCon: [
+    'limites-de-lo-distribuido',
+    'relojes-logicos',
+    'registro-y-recuperacion',
+    'transacciones-distribuidas',
+    'exclusion-mutua',
+  ],
+  hitos: ['ms-2014-paxos-pbft-raft-consensus'],
+  laboratorios: ['lab11'],
+  laminas: ['lam-registros-divergentes'],
+  instrumentos: ['ins-plazos-de-eleccion'],
+  rayosx: ['rx-append-entries'],
+  terminos: [
+    'mandato',
+    'eleccion-de-lider',
+    'registro-replicado',
+    'restriccion-de-eleccion',
+    'consenso-conjunto',
+    'arrendamiento',
+    'secuenciador',
+    'znodo',
+    'efecto-manada',
+  ],
+  fuentes: [
+    '16_pap_2014_ongaro_ousterhout_raft_consensus',
+    '16_gui_2026_mit_65840_raft_lecture_notes',
+    '16_gui_2026_mit_65840_raft2_lecture_notes',
+    '16_pap_2006_burrows_chubby_lock_service_osdi',
+    '16_pap_2010_hunt_konar_junqueira_reed_zookeeper_usenix_atc',
+    '16_lib_2021_kleppmann_distributed_systems_cambridge_notes',
+  ],
+  hiperaristas: ['he-distributed-systems-and-system-design'],
+});
+
+const c41 = planificar({
+  id: 'fallos-bizantinos',
+  titulo: 'Generales traidores',
+  pregunta:
+    'Paxos y Raft suponen que una réplica o funciona o se calla: ¿qué pasa si una miente y cuenta una cosa distinta a cada una de las demás, cuántas réplicas hacen falta entonces y cuánto cuesta defenderse?',
+  promesa:
+    'Sabrás explicar por qué tres generales no bastan si uno es traidor, de dónde sale el límite de 3f + 1, ejecutar a mano los algoritmos con mensajes orales y firmados, seguir las tres fases de PBFT y su cambio de vista y decidir cuándo merece la pena tolerar fallos bizantinos.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'que-es-un-fallo-bizantino',
+      compromiso:
+        'Qué es un fallo bizantino, un componente que da información contradictoria a distintas partes del sistema, y por qué incluye tanto las averías raras como los ataques.',
+    },
+    {
+      id: 'consistencia-interactiva',
+      compromiso:
+        'El problema del comandante y sus tenientes con las condiciones IC1 e IC2: los leales obedecen la misma orden y, si el comandante es leal, obedecen la suya.',
+    },
+    {
+      id: 'tres-generales-no-bastan',
+      compromiso:
+        'Los dos escenarios que un teniente leal no puede distinguir, uno con el otro teniente traidor y otro con el comandante traidor, y por qué eso impide resolver el problema con tres generales.',
+    },
+    {
+      id: 'mas-de-dos-tercios',
+      compromiso:
+        'Cómo la reducción de los generales albaneses extiende el caso de tres a cualquier número y demuestra que con mensajes orales hacen falta al menos 3m + 1 generales para m traidores.',
+    },
+    {
+      id: 'mensajes-orales',
+      compromiso:
+        'El algoritmo recursivo OM(m), sus supuestos sobre entrega, remitente y ausencia de mensajes, un recorrido a mano con cuatro generales y cuántos mensajes cuesta cuando crece m.',
+    },
+    {
+      id: 'mensajes-firmados',
+      compromiso:
+        'El algoritmo SM(m) con firmas que no se pueden falsificar y por qué con ellas el problema tiene solución para cualquier número de traidores.',
+    },
+    {
+      id: 'caminos-que-faltan',
+      compromiso:
+        'Qué ocurre cuando no todos los generales pueden hablar con todos y qué condiciones debe cumplir el grafo de comunicación para que los algoritmos sigan funcionando.',
+    },
+    {
+      id: 'votar-no-basta',
+      compromiso:
+        'Por qué la votación por mayoría entre procesadores repetidos solo funciona si todos parten del mismo dato de entrada, y cómo un sensor averiado puede dar valores distintos a cada uno.',
+    },
+    {
+      id: 'supuestos-en-un-sistema-real',
+      compromiso:
+        'Cómo se cumplen en una máquina real los supuestos del artículo de 1982: plazos máximos para entregar un mensaje, relojes sincronizados para notar su ausencia y firmas para saber quién lo mandó.',
+    },
+    {
+      id: 'asincronia-y-un-tercio',
+      compromiso:
+        'El resultado para redes con retrasos impredecibles que recogen las notas de Kleppmann: con 3f + 1 generales se toleran como mucho f maliciosos, con ejemplos de cuatro y siete generales.',
+    },
+    {
+      id: 'modelo-de-pbft',
+      compromiso:
+        'El modelo de PBFT: red asíncrona que pierde y reordena mensajes, réplicas que fallan de forma independiente gracias a la programación N-versión, mensajes autenticados y 3f + 1 réplicas.',
+    },
+    {
+      id: 'seguro-sin-sincronia',
+      compromiso:
+        'Por qué PBFT nunca da un resultado incorrecto aunque la red sea asíncrona y solo necesita sincronía para seguir avanzando, y por qué eso no contradice FLP.',
+    },
+    {
+      id: 'cliente-de-pbft',
+      compromiso:
+        'Cómo un cliente de PBFT envía su petición al primario y por qué espera f + 1 respuestas iguales de réplicas distintas antes de fiarse del resultado.',
+    },
+    {
+      id: 'tres-fases-de-pbft',
+      compromiso:
+        'Las fases de preprepara, prepara y confirma de PBFT, qué demuestra cada certificado de 2f + 1 mensajes y por qué dos réplicas leales nunca ejecutan órdenes distintas en la misma posición.',
+    },
+    {
+      id: 'puntos-de-control-de-pbft',
+      compromiso:
+        'Cómo PBFT descarta mensajes viejos con puntos de control estables que firman 2f + 1 réplicas y cómo las marcas de agua limitan los números de secuencia que acepta una réplica.',
+    },
+    {
+      id: 'cambio-de-vista',
+      compromiso:
+        'Cómo las réplicas sustituyen a un primario que miente o no responde, qué llevan los mensajes de cambio de vista y nueva vista y cómo se conservan las peticiones ya preparadas.',
+    },
+    {
+      id: 'optimizaciones-de-pbft',
+      compromiso:
+        'Las optimizaciones de PBFT: códigos de autenticación de mensajes, unas mil veces más rápidos de calcular que las firmas digitales, respuestas resumidas, ejecución tentativa y lecturas que no pasan por el acuerdo.',
+    },
+    {
+      id: 'un-nfs-bizantino',
+      compromiso:
+        'BFS, el sistema de archivos NFS replicado con PBFT, y qué mide el banco de pruebas de Andrew cuando lo compara con un NFS normal sin replicar.',
+    },
+    {
+      id: 'cuando-compensa',
+      compromiso:
+        'Dónde se usa hoy la tolerancia bizantina, como las cadenas de bloques con permisos, cuánto cuesta frente a Raft y por qué dentro de un centro de datos suele bastar con tolerar caídas.',
+    },
+  ],
+  prerrequisitos: ['paxos'],
+  dialogaCon: ['limites-de-lo-distribuido', 'raft', 'llamadas-remotas'],
+  laminas: ['lam-dos-escenarios-indistinguibles'],
+  instrumentos: ['ins-mensajes-orales', 'ins-cuatro-replicas-pbft'],
+  terminos: [
+    'fallo-bizantino',
+    'consistencia-interactiva',
+    'mensaje-firmado',
+    'pbft',
+    'cambio-de-vista',
+    'codigo-de-autenticacion-de-mensajes',
+    'programacion-n-version',
+  ],
+  fuentes: [
+    '16_pap_1982_lamport_shostak_pease_byzantine_generals_problem',
+    '16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi',
+    '16_lib_2021_kleppmann_distributed_systems_cambridge_notes',
+    '16_gui_2023_van_steen_tanenbaum_distributed_systems_4ed_slides',
+  ],
+  hiperaristas: ['he-distributed-systems-and-system-design'],
+});
+
+const c42 = planificar({
+  id: 'repartir-datos',
+  titulo: 'Repartir los datos',
+  pregunta:
+    'Mi almacén de sesiones ya no cabe en una máquina y lo reparto con el resto de dividir el hash de cada clave entre N: ¿por qué al añadir un nodo se mueven casi todas las claves, cómo lo evita un anillo, cuántas copias guardo y dónde, y cómo se entera cada nodo de que otro ha caído?',
+  promesa:
+    'Sabrás elegir entre particionar por rango o por hash, explicar el hashing consistente y sus nodos virtuales, buscar una clave en Chord, configurar quórums de lectura y escritura como en Dynamo, reparar réplicas con árboles de Merkle y detectar caídas con SWIM sin saturar la red.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'compartir-todo-disco-o-nada',
+      compromiso:
+        'Las arquitecturas de bases de datos distribuidas que comparten memoria, disco o nada, qué cuesta añadir capacidad en cada una y por qué se busca que cada transacción toque un solo nodo.',
+    },
+    {
+      id: 'formas-de-particionar',
+      compromiso:
+        'Las formas de particionar una base de datos (una tabla por nodo, vertical y horizontal por hash, por rango o por predicado) y cómo se elige la clave de partición.',
+    },
+    {
+      id: 'hash-modulo-n',
+      compromiso:
+        'Por qué repartir con el resto de dividir el hash entre el número de nodos obliga a mover casi todas las claves cuando ese número cambia, calculado para pasar de cuatro a cinco nodos.',
+    },
+    {
+      id: 'puntos-calientes',
+      compromiso:
+        'El problema que motivó el hashing consistente en 1997: páginas web que de pronto reciben muchas más peticiones de las que aguanta un servidor y cachés que no ven todas la misma lista de máquinas.',
+    },
+    {
+      id: 'el-anillo',
+      compromiso:
+        'Cómo funciona el hashing consistente al colocar máquinas y claves en el mismo círculo y asignar cada clave a la máquina más cercana, y qué significan las propiedades de equilibrio, monotonía, dispersión y carga.',
+    },
+    {
+      id: 'nodos-virtuales',
+      compromiso:
+        'Por qué cada máquina ocupa varias posiciones del anillo, como las copias de Karger, los nodos virtuales de Chord y las fichas de Dynamo, y cómo eso reparte la carga cuando las máquinas son distintas.',
+    },
+    {
+      id: 'chord',
+      compromiso:
+        'El servicio de búsqueda Chord, que solo sabe hacer una cosa, dar el nodo sucesor de una clave, y cómo se construye un almacén de datos encima.',
+    },
+    {
+      id: 'tabla-de-dedos',
+      compromiso:
+        'La tabla de dedos de Chord con entradas a distancias que se doblan, y por qué con ella una búsqueda llega a su destino en un número de saltos que crece con el logaritmo del número de nodos.',
+    },
+    {
+      id: 'entrar-y-salir-del-anillo',
+      compromiso:
+        'Cómo entra un nodo nuevo en Chord, cómo la estabilización periódica corrige sucesores y dedos y cómo las listas de sucesores sobreviven a caídas simultáneas.',
+    },
+    {
+      id: 'rango-o-hash',
+      compromiso:
+        'Qué se gana al repartir por rangos de clave (recorrer en orden) y qué al repartir por hash (dispersar la carga), con los rangos calientes y las claves vecinas como casos que deciden.',
+    },
+    {
+      id: 'replicas-en-el-anillo',
+      compromiso:
+        'Cómo coloca Dynamo las N copias de una clave en los nodos siguientes del anillo y por qué su lista de preferencia salta los nodos virtuales de una misma máquina física.',
+    },
+    {
+      id: 'quorums',
+      compromiso:
+        'Los quórums de lectura y escritura con la condición R + W > N, la configuración (3,2,2) de Dynamo y cómo el cliente elige la respuesta más reciente con marcas de tiempo.',
+    },
+    {
+      id: 'reparar-al-leer',
+      compromiso:
+        'Cómo, cuando una lectura recibe respuestas distintas de varias réplicas, el coordinador envía el valor nuevo a las atrasadas, y qué pasa con las claves que nadie lee.',
+    },
+    {
+      id: 'quorum-relajado',
+      compromiso:
+        'El quórum relajado y la entrega diferida de Dynamo: si un nodo de la lista no responde, la escritura va a otro con una nota para devolvérsela al dueño cuando vuelva.',
+    },
+    {
+      id: 'arboles-de-merkle',
+      compromiso:
+        'Cómo dos réplicas comparan millones de claves con un árbol de resúmenes y solo intercambian las ramas que difieren, y qué cuesta mantener ese árbol cuando cambian los rangos.',
+    },
+    {
+      id: 'carga-en-dynamo',
+      compromiso:
+        'Las tres estrategias de reparto que probó Dynamo, de fichas aleatorias a particiones del mismo tamaño, y qué mejoró cada una en equilibrio de carga y en el tamaño de los metadatos.',
+    },
+    {
+      id: 'pertenencia-por-rumores',
+      compromiso:
+        'Cómo propagan Dynamo y Riak el estado del anillo con un protocolo de rumores, cuántas rondas tarda una noticia en llegar a todos y por qué no hace falta un servidor central.',
+    },
+    {
+      id: 'el-anillo-de-riak',
+      compromiso:
+        'Cómo Riak, inspirado en Dynamo, reparte claves con hashing consistente y comparte el estado del anillo por rumores, con procesos de Erlang/OTP detrás de cada nodo virtual.',
+    },
+    {
+      id: 'swim-detectar',
+      compromiso:
+        'El detector de fallos de SWIM: cada periodo un miembro sondea a otro, si no responde pide a k miembros que lo sondeen por él, y la carga por miembro no crece con el tamaño del grupo.',
+    },
+    {
+      id: 'swim-difundir-y-sospechar',
+      compromiso:
+        'Cómo SWIM propaga altas, bajas y caídas en los propios sondeos y respuestas, por qué sospecha de un miembro antes de declararlo caído y cómo la elección de objetivos por turno acota el tiempo de detección.',
+    },
+  ],
+  prerrequisitos: ['tablas-hash', 'limites-de-lo-distribuido'],
+  dialogaCon: ['crdt', 'raft', 'gfs-mapreduce-y-bigtable'],
+  hitos: ['ms-1997-karger-consistent-hashing-chord-swim'],
+  laboratorios: ['lab11'],
+  laminas: ['lam-tabla-de-dedos'],
+  instrumentos: ['ins-quorum-de-dynamo'],
+  rayosx: ['rx-sondeo-de-swim'],
+  terminos: [
+    'particion-horizontal',
+    'hashing-consistente',
+    'nodo-virtual',
+    'tabla-de-dedos',
+    'lista-de-preferencia',
+    'quorum',
+    'quorum-relajado',
+    'arbol-de-merkle',
+    'protocolo-de-rumores',
+    'sondeo-indirecto',
+  ],
+  fuentes: [
+    '16_pap_1997_karger_consistent_hashing_random_trees_stoc',
+    '16_pap_2001_stoica_morris_karger_chord_sigcomm',
+    '16_pap_2002_das_gupta_motivala_swim_group_membership_dsn',
+    '16_pap_2007_decandia_dynamo_amazon_sosp',
+    '16_gui_2024_cmu_15445_22_distributed',
+    '16_lib_2011_aosa_v1_riak',
+    '16_lib_2021_kleppmann_distributed_systems_cambridge_notes',
+  ],
+  lecturas: ['16_com_2017_kleppmann_designing_data_intensive_applications'],
+  hiperaristas: ['he-distributed-systems-and-system-design'],
+});
+
+const c43 = planificar({
+  id: 'crdt',
+  titulo: 'Escribir sin coordinarse: Dynamo y CRDT',
+  pregunta:
+    'Mi aplicación de notas tiene que dejar escribir en el móvil sin conexión y en el portátil a la vez: ¿cómo se juntan después los cambios sin perder ninguno, por qué el carrito de Amazon resucitaba artículos borrados y qué tipos de datos convergen solos?',
+  promesa:
+    'Sabrás detectar versiones concurrentes con relojes vectoriales, explicar por qué fusionar a mano falla, demostrar que un tipo converge comprobando que su fusión es conmutativa, asociativa e idempotente, elegir entre contadores, registros, conjuntos y secuencias según lo que deben conservar, medir lo que cuestan en memoria y reconocer las invariantes que exigen coordinarse.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'siempre-escribible',
+      compromiso:
+        'Por qué Dynamo se diseñó para aceptar siempre escrituras, con el carrito de Amazon como ejemplo y el percentil 99,9 de latencia como objetivo, y qué cede a cambio.',
+    },
+    {
+      id: 'versiones-con-relojes-vectoriales',
+      compromiso:
+        'Cómo Dynamo guarda con cada versión un reloj vectorial de pares nodo y contador, cómo decide si una versión sustituye a otra y cuándo devuelve varias al cliente.',
+    },
+    {
+      id: 'fusion-sintactica-y-semantica',
+      compromiso:
+        'La diferencia entre la fusión que hace el almacén cuando una versión desciende de otra y la que tiene que hacer la aplicación cuando son concurrentes.',
+    },
+    {
+      id: 'el-carrito-que-resucita',
+      compromiso:
+        'Por qué al fusionar carritos como la unión de sus artículos nunca se pierde una compra añadida pero un artículo borrado puede volver, recorrido con tres versiones y sus relojes.',
+    },
+    {
+      id: 'truncar-el-reloj',
+      compromiso:
+        'Por qué los relojes vectoriales de Dynamo pueden crecer sin límite, cómo los poda al pasar de diez pares y qué errores de orden puede provocar esa poda.',
+    },
+    {
+      id: 'cuantas-versiones-hay',
+      compromiso:
+        'Lo que midió Amazon durante 24 horas: casi todas las lecturas del carrito vieron una sola versión, y qué dice eso sobre cuánto cuesta en la práctica la fusión.',
+    },
+    {
+      id: 'gana-el-ultimo',
+      compromiso:
+        'Por qué resolver conflictos con la marca de tiempo más alta descarta escrituras concurrentes sin avisar y cuándo esa pérdida es aceptable.',
+    },
+    {
+      id: 'eventual-y-eventual-fuerte',
+      compromiso:
+        'La definición de consistencia eventual de Vogels, por qué es tan débil y qué añade la consistencia eventual fuerte: dos réplicas que han recibido las mismas actualizaciones están en el mismo estado.',
+    },
+    {
+      id: 'replicacion-optimista',
+      compromiso:
+        'La replicación optimista, en la que cada réplica ejecuta sin sincronizarse y reconcilia después, y por qué Shapiro y sus coautores consideran frágiles las reconciliaciones hechas a mano.',
+    },
+    {
+      id: 'dos-estilos-de-crdt',
+      compromiso:
+        'Los CRDT basados en estado, que envían su estado entero y lo fusionan, y los basados en operaciones, que envían operaciones que conmutan, con lo que pide cada uno a la red.',
+    },
+    {
+      id: 'semirreticulos',
+      compromiso:
+        'Por qué un estado que solo crece en un semirretículo y una fusión que calcula la mínima cota superior convergen aunque los mensajes se pierdan, se repitan o lleguen desordenados.',
+    },
+    {
+      id: 'contadores-replicados',
+      compromiso:
+        'El contador que solo crece, con un entero por réplica, y el que suma y resta con dos de esos vectores, y por qué un único entero compartido no sirve.',
+    },
+    {
+      id: 'registros-replicados',
+      compromiso:
+        'El registro en el que gana la última escritura y el que conserva todos los valores concurrentes, como hacía Dynamo, y qué ve el lector de cada uno.',
+    },
+    {
+      id: 'conjuntos-replicados',
+      compromiso:
+        'Los conjuntos que solo crecen, los de dos fases con lápidas en los que lo borrado no puede volver y el OR-Set con etiquetas únicas en el que gana la alta concurrente.',
+    },
+    {
+      id: 'grafos-y-secuencias',
+      compromiso:
+        'Cómo se replican grafos sin romper sus invariantes y secuencias para editar texto entre varios, como RGA y Treedoc, con identificadores que mantienen el orden.',
+    },
+    {
+      id: 'edicion-colaborativa',
+      compromiso:
+        'Cómo editan varias personas el mismo documento, con transformación de operaciones en servidores como los de Google Docs o con CRDT sin servidor central, y qué conflictos resuelve cada técnica.',
+    },
+    {
+      id: 'recoger-la-basura',
+      compromiso:
+        'Por qué lápidas, etiquetas y relojes crecen sin parar y por qué borrarlos exige una forma débil de sincronización que puede hacerse fuera del camino crítico.',
+    },
+    {
+      id: 'el-carrito-con-crdt',
+      compromiso:
+        'El carrito de una librería en línea rehecho con un OR-Set de operaciones, como en el ejemplo de Shapiro, y qué anomalías de Dynamo desaparecen.',
+    },
+    {
+      id: 'invariantes-que-no-caben',
+      compromiso:
+        'Por qué un CRDT solo garantiza invariantes que cada réplica puede comprobar sola, como explica Brewer, y por qué un saldo que nunca baja de cero necesita coordinarse.',
+    },
+    {
+      id: 'teorema-calm',
+      compromiso:
+        'El teorema CALM, que relaciona no necesitar coordinación con que el programa sea monótono, y su relación con MapReduce y SQL, donde no se dice en qué orden llegan los datos.',
+    },
+    {
+      id: 'coste-en-memoria-de-un-crdt',
+      compromiso:
+        'Cuántos bytes ocupa cada tipo replicado con 3, 30 y 300 réplicas y con miles de altas y bajas, y cuándo ese coste decide el diseño.',
+    },
+  ],
+  prerrequisitos: ['relojes-logicos', 'repartir-datos'],
+  dialogaCon: [
+    'limites-de-lo-distribuido',
+    'patrones-de-la-nube',
+    'gfs-mapreduce-y-bigtable',
+    'patrones-funcionales',
+  ],
+  hitos: ['ms-2007-cap-dynamo-crdts-distributed-data'],
+  laminas: ['lam-carrito-que-resucita'],
+  instrumentos: ['ins-replicas-que-convergen'],
+  rayosx: ['rx-or-set-en-memoria'],
+  terminos: [
+    'crdt',
+    'replicacion-optimista',
+    'reconciliacion-semantica',
+    'consistencia-eventual-fuerte',
+    'semirreticulo',
+    'conjunto-con-etiquetas',
+    'registro-de-varios-valores',
+    'transformacion-de-operaciones',
+    'teorema-calm',
+  ],
+  fuentes: [
+    '16_pap_2007_decandia_dynamo_amazon_sosp',
+    '16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506',
+    '16_lib_2021_kleppmann_distributed_systems_cambridge_notes',
+    '16_pap_2012_brewer_cap_twelve_years_later',
+    '16_lib_2013_takada_distributed_systems_for_fun_and_profit',
+  ],
+  lecturas: ['16_com_2017_kleppmann_designing_data_intensive_applications'],
+  hiperaristas: ['he-distributed-systems-and-system-design'],
+});
+
+const c44 = planificar({
+  id: 'transacciones-distribuidas',
+  titulo: 'Transacciones entre máquinas',
+  pregunta:
+    'Una transferencia mueve dinero entre dos cuentas que viven en servidores de continentes distintos: ¿cómo se consigue que se confirme en los dos o en ninguno, qué pasa si cae quien coordina y cómo ordenan Spanner, CockroachDB y FoundationDB millones de transacciones sin un reloj común?',
+  promesa:
+    'Sabrás seguir la confirmación en dos fases mensaje a mensaje y señalar dónde se bloquea, explicar cómo Paxos Commit la hace tolerante a fallos, calcular la espera de confirmación de Spanner, distinguir lo que garantizan Spanner y CockroachDB con sus relojes y describir cómo FoundationDB reparte el trabajo y se prueba con un simulador determinista.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'transaccion-en-varios-nodos',
+      compromiso:
+        'Qué cambia cuando una transacción toca datos de varios nodos: el coordinador, los participantes y por qué conviene repartir los datos para que la mayoría toque un solo nodo.',
+    },
+    {
+      id: 'primario-o-varios-primarios',
+      compromiso:
+        'Las configuraciones con un primario por objeto o con varios, la propagación síncrona o asíncrona de los cambios, la ejecución activa o pasiva y el umbral de K-seguridad para seguir en marcha.',
+    },
+    {
+      id: 'confirmacion-atomica',
+      compromiso:
+        'El problema de la confirmación atómica, en el que todos los gestores de recursos deben acabar confirmando o abortando la misma transacción, y las propiedades de estabilidad y consistencia de esa decisión.',
+    },
+    {
+      id: 'dos-fases',
+      compromiso:
+        'La confirmación en dos fases paso a paso, con la petición de preparar, los votos, la decisión y lo que cada nodo escribe en disco antes de responder, y cuántos mensajes cuesta.',
+    },
+    {
+      id: 'donde-se-bloquea',
+      compromiso:
+        'Por qué la confirmación en dos fases se queda bloqueada si el coordinador cae después de que todos voten que sí, con los cerrojos retenidos y sin nadie que pueda decidir.',
+    },
+    {
+      id: 'optimizaciones-de-dos-fases',
+      compromiso:
+        'Las optimizaciones de votar al preparar junto con la última consulta y de avisar al cliente antes de terminar la segunda fase, y qué riesgo añade cada una.',
+    },
+    {
+      id: 'tres-fases-y-otros-arreglos',
+      compromiso:
+        'Los intentos de evitar el bloqueo eligiendo otro coordinador, como la confirmación en tres fases, y por qué Gray y Lamport no conocían ninguno con una condición de corrección clara.',
+    },
+    {
+      id: 'paxos-commit',
+      compromiso:
+        'El algoritmo Paxos Commit, que ejecuta una instancia de Paxos por cada participante para su voto, usa 2F + 1 coordinadores y sigue avanzando con F + 1 de ellos vivos.',
+    },
+    {
+      id: 'coste-de-paxos-commit',
+      compromiso:
+        'Lo que cuesta Paxos Commit frente a la confirmación en dos fases en escrituras a disco, retardos de mensajes y número de mensajes, y por qué dos fases es el caso de F igual a cero.',
+    },
+    {
+      id: 'spanner-por-dentro',
+      compromiso:
+        'La organización de Spanner en zonas, servidores y tabletas, un grupo de Paxos por tableta y los directorios que agrupan claves para moverlas juntas entre centros de datos.',
+    },
+    {
+      id: 'dos-fases-sobre-paxos',
+      compromiso:
+        'Cómo Spanner ejecuta la confirmación en dos fases entre grupos de Paxos, de modo que el coordinador y cada participante están replicados y su caída ya no bloquea la transacción.',
+    },
+    {
+      id: 'truetime',
+      compromiso:
+        'La interfaz TrueTime, que devuelve un intervalo con el momento más temprano y el más tardío posibles, los receptores GPS y relojes atómicos que la sostienen y la incertidumbre en diente de sierra entre 1 y 7 milisegundos.',
+    },
+    {
+      id: 'espera-de-confirmacion',
+      compromiso:
+        'Por qué Spanner espera antes de hacer visible una confirmación hasta que su marca de tiempo queda en el pasado para todos y cómo eso da consistencia externa.',
+    },
+    {
+      id: 'lecturas-sin-cerrojos',
+      compromiso:
+        'Cómo Spanner sirve transacciones de solo lectura y lecturas de instantánea en una marca de tiempo sin tomar cerrojos, desde la réplica más cercana y con datos frescos.',
+    },
+    {
+      id: 'por-que-hizo-falta-spanner',
+      compromiso:
+        'La base de datos de anuncios F1, que antes estaba repartida a mano entre muchas bases de datos, y qué necesitaba: transacciones entre fragmentos, réplicas en varios centros y repartos automáticos.',
+    },
+    {
+      id: 'cockroachdb-por-capas',
+      compromiso:
+        'Las capas de CockroachDB, de SQL a un almacén clave-valor transaccional repartido en rangos que se replican con Raft y se guardan en un motor de almacenamiento local.',
+    },
+    {
+      id: 'arrendatarios-y-replicas',
+      compromiso:
+        'Cómo CockroachDB elige qué réplica de cada rango sirve las lecturas mediante arrendamientos, cómo cambia los miembros de cada grupo y dónde coloca las copias según la geografía.',
+    },
+    {
+      id: 'confirmacion-en-paralelo',
+      compromiso:
+        'Las escrituras en tubería, que responden sin esperar a la replicación, y la confirmación en paralelo con un registro de transacción en estado provisional, verificada con TLA+.',
+    },
+    {
+      id: 'relojes-hibridos',
+      compromiso:
+        'Los relojes híbridos de CockroachDB, que combinan reloj físico y contador lógico, el intervalo de incertidumbre de cada transacción, su desfase máximo de 500 milisegundos por defecto y los reinicios que provoca.',
+    },
+    {
+      id: 'lo-que-promete-cockroachdb',
+      compromiso:
+        'Qué garantiza CockroachDB, serializabilidad y linealizabilidad por clave, y por qué no garantiza la serializabilidad estricta que Spanner sí da gracias a sus relojes.',
+    },
+    {
+      id: 'foundationdb-desagregada',
+      compromiso:
+        'La arquitectura desagregada de FoundationDB con secuenciador, proxies, resolutores, servidores de registro y de almacenamiento en procesos separados que crecen cada uno por su lado.',
+    },
+    {
+      id: 'confirmar-en-foundationdb',
+      compromiso:
+        'Cómo confirma FoundationDB una transacción con una versión de lectura, la comprobación optimista de conflictos en los resolutores y el registro replicado, y cómo se recupera en menos de cinco segundos.',
+    },
+    {
+      id: 'simulacion-de-foundationdb',
+      compromiso:
+        'El simulador determinista de FoundationDB, que ejecuta todos los servidores en un proceso con red, disco, tiempo y azar simulados, inyecta fallos y fuerza comportamientos raros para que cada error se pueda repetir.',
+    },
+    {
+      id: 'elegir-protocolo',
+      compromiso:
+        'Cuándo basta la confirmación en dos fases dentro de un centro de datos, cuándo hace falta consenso entre regiones y cuántos milisegundos cuesta cada escritura en cada caso.',
+    },
+  ],
+  prerrequisitos: ['transacciones', 'raft'],
+  dialogaCon: [
+    'relojes-logicos',
+    'registro-y-recuperacion',
+    'paxos',
+    'limites-de-lo-distribuido',
+    'almacenes-de-hiperescala',
+  ],
+  hitos: ['ms-2017-spanner-aurora-cockroach-fdb-sre'],
+  laminas: ['lam-espera-de-commit'],
+  instrumentos: ['ins-coordinador-que-cae', 'ins-reinicios-por-incertidumbre'],
+  terminos: [
+    'confirmacion-en-dos-fases',
+    'confirmacion-atomica',
+    'paxos-commit',
+    'truetime',
+    'espera-de-confirmacion',
+    'consistencia-externa',
+    'reloj-hibrido-logico',
+    'intervalo-de-incertidumbre',
+    'arquitectura-desagregada',
+  ],
+  fuentes: [
+    '16_pap_2004_gray_lamport_consensus_on_transaction_commit_paxos_commit',
+    '16_gui_2024_cmu_15445_23_distributedoltp',
+    '16_pap_2012_corbett_dean_spanner_google_osdi',
+    '16_gui_2026_mit_65840_spanner_lecture_notes',
+    '16_pap_2020_taft_cockroachdb_geo_distributed_sql_sigmod',
+    '16_pap_2021_zhou_foundationdb_unbundled_kv_store_sigmod',
+  ],
+  lecturas: ['16_com_2017_kleppmann_designing_data_intensive_applications'],
+  hiperaristas: ['he-distributed-systems-and-system-design'],
+});
+
+const c45 = planificar({
+  id: 'gfs-mapreduce-y-bigtable',
+  titulo: 'Hiperescala I: GFS, MapReduce y Bigtable',
+  pregunta:
+    'Tengo que guardar y procesar varios petabytes de páginas web en miles de máquinas baratas, de las que alguna falla cada día: ¿cómo se reparte un archivo enorme, cómo se ejecuta un cálculo sin que una máquina lenta lo retrase todo y cómo se guarda una tabla de miles de millones de filas?',
+  promesa:
+    'Sabrás seguir una escritura en GFS por su camino de control y su camino de datos, explicar qué garantiza su modelo de consistencia, ejecutar un MapReduce con fallos y rezagados, diseñar la clave de fila de una tabla en Bigtable y reconocer estas ideas en HDFS, en las consultas analíticas repartidas y en las tuberías de datos.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'fallos-como-norma',
+      compromiso:
+        'Las suposiciones de diseño de GFS: miles de máquinas baratas en las que los fallos son la norma, archivos de varios gigabytes, escrituras que casi siempre añaden al final y más interés en el caudal que en la latencia.',
+    },
+    {
+      id: 'un-maestro-y-muchos-servidores',
+      compromiso:
+        'La arquitectura de GFS con un único maestro que guarda los metadatos y muchos servidores de trozos, y por qué los datos van del cliente a los servidores sin pasar por el maestro.',
+    },
+    {
+      id: 'trozos-de-64-mb',
+      compromiso:
+        'Por qué GFS divide los archivos en trozos de 64 MB, qué ahorra en consultas al maestro y en metadatos y qué problema crea con archivos pequeños muy leídos.',
+    },
+    {
+      id: 'metadatos-en-memoria',
+      compromiso:
+        'Cómo el maestro de GFS guarda todos los metadatos en memoria con menos de 64 bytes por trozo, por qué no guarda dónde está cada réplica y cómo lo protege un registro de operaciones con puntos de control.',
+    },
+    {
+      id: 'modelo-de-consistencia-de-gfs',
+      compromiso:
+        'Las regiones consistentes y definidas de GFS tras escrituras y añadidos concurrentes o fallidos, y lo que tienen que hacer las aplicaciones para vivir con ellas.',
+    },
+    {
+      id: 'arrendamientos-y-orden',
+      compromiso:
+        'Cómo el maestro da un arrendamiento a una réplica primaria que decide el orden de las escrituras y cómo los datos viajan en cadena de servidor en servidor para usar todo el ancho de banda de cada enlace.',
+    },
+    {
+      id: 'anadir-registros',
+      compromiso:
+        'La operación de añadir un registro de GFS, que lo escribe al menos una vez en un desplazamiento que elige el sistema, y cómo los lectores descartan relleno y duplicados.',
+    },
+    {
+      id: 'instantaneas-en-gfs',
+      compromiso:
+        'Cómo GFS copia un archivo o un directorio casi al instante con copia en escritura, revocando arrendamientos y duplicando trozos solo cuando alguien los modifica.',
+    },
+    {
+      id: 'colocar-y-replicar-trozos',
+      compromiso:
+        'Dónde coloca GFS las réplicas para sobrevivir a la caída de un rack, cuándo vuelve a replicar y reequilibra, por qué borra archivos con retraso y cómo detecta réplicas viejas con números de versión.',
+    },
+    {
+      id: 'integridad-de-los-trozos',
+      compromiso:
+        'Cómo cada servidor de trozos detecta datos corruptos con sumas de comprobación por bloque de 64 KB antes de devolverlos, y qué cuesta en lecturas y en añadidos.',
+    },
+    {
+      id: 'hdfs',
+      compromiso:
+        'El sistema de archivos HDFS de Hadoop, con su NameNode, sus DataNodes, la imagen y el diario del espacio de nombres, la colocación de bloques y las cifras de los clústeres de Yahoo!.',
+    },
+    {
+      id: 'modelo-map-reduce',
+      compromiso:
+        'El modelo de programación MapReduce con una función map que emite pares clave-valor y una función reduce que los combina por clave, sus tipos y ejemplos como contar palabras o invertir enlaces.',
+    },
+    {
+      id: 'ejecutar-un-map-reduce',
+      compromiso:
+        'Cómo se ejecuta un trabajo MapReduce: el maestro reparte M tareas map y R tareas reduce, los resultados intermedios se reparten con un hash y se ordenan por clave antes de reducir.',
+    },
+    {
+      id: 'tolerar-fallos-en-map-reduce',
+      compromiso:
+        'Cómo MapReduce sobrevive a la caída de máquinas volviendo a ejecutar sus tareas, por qué eso exige funciones deterministas y el caso de 80 máquinas que dejaron de responder a la vez.',
+    },
+    {
+      id: 'localidad-de-los-datos',
+      compromiso:
+        'Por qué el maestro de MapReduce intenta ejecutar cada tarea map en una máquina que ya tiene una réplica de su trozo de GFS, y cuánta red ahorra.',
+    },
+    {
+      id: 'tareas-de-respaldo',
+      compromiso:
+        'Los rezagados que retrasan un trabajo entero, como una máquina con un disco que falla, y las tareas de respaldo que lanzan copias al final, que en la ordenación del artículo ahorran un 44 % de tiempo.',
+    },
+    {
+      id: 'refinamientos-de-map-reduce',
+      compromiso:
+        'Los refinamientos de MapReduce: funciones de partición propias, el combinador que agrega antes de enviar por la red, saltar registros que provocan fallos y contadores globales.',
+    },
+    {
+      id: 'mapa-ordenado-y-disperso',
+      compromiso:
+        'El modelo de datos de Bigtable, un mapa ordenado por fila, columna y marca de tiempo, con familias de columnas, atomicidad por fila y la Webtable con URL invertidas como ejemplo.',
+    },
+    {
+      id: 'tabletas',
+      compromiso:
+        'Cómo Bigtable reparte una tabla en tabletas por rangos de filas, las localiza con una jerarquía de tres niveles parecida a un B+-Tree y usa Chubby para saber qué servidores están vivos.',
+    },
+    {
+      id: 'grupos-de-localidad',
+      compromiso:
+        'Cómo Bigtable separa en SSTables distintas las familias de columnas que no se leen juntas, y qué ganan las lecturas con la compresión y la caché de cada grupo.',
+    },
+    {
+      id: 'lecciones-de-bigtable',
+      compromiso:
+        'Las lecciones de Bigtable: fallos que no son caídas limpias, como relojes muy desfasados o particiones asimétricas, y por qué casi todas las aplicaciones solo necesitaban transacciones de una fila.',
+    },
+    {
+      id: 'consultas-analiticas-repartidas',
+      compromiso:
+        'Cómo se ejecutan consultas analíticas en varios nodos: esquemas en estrella y en copo de nieve, llevar la consulta a los datos o los datos a la consulta y los cuatro casos de unión, de la tabla replicada a redistribuir las dos.',
+    },
+    {
+      id: 'tuberias-periodicas',
+      compromiso:
+        'Los problemas de las tuberías de datos periódicas que describe el libro de SRE (trabajo mal repartido, miles de trabajadores que arrancan a la vez y cargas que se solapan en patrón de moiré) y qué hace Workflow para evitarlos.',
+    },
+    {
+      id: 'del-lote-al-flujo',
+      compromiso:
+        'Cómo un registro de mensajes como Kafka convierte el procesamiento por lotes en un flujo continuo y qué conserva de las ideas de GFS y MapReduce.',
+    },
+  ],
+  prerrequisitos: ['sistemas-de-archivos', 'repartir-datos'],
+  dialogaCon: [
+    'arboles-lsm',
+    'raft',
+    'colas-y-contrapresion',
+    'patrones-paralelos',
+    'crdt',
+    'almacenes-de-hiperescala',
+  ],
+  hitos: ['ms-2006-gfs-mapreduce-bigtable-kafka'],
+  laminas: ['lam-escritura-en-gfs'],
+  instrumentos: ['ins-map-reduce-con-rezagados'],
+  rayosx: ['rx-fila-de-bigtable'],
+  terminos: [
+    'trozo-de-gfs',
+    'registro-de-operaciones',
+    'anadido-atomico',
+    'region-definida',
+    'map-reduce',
+    'tarea-de-respaldo',
+    'combinador',
+    'tableta',
+    'grupo-de-localidad',
+    'union-por-difusion',
+    'esquema-en-estrella',
+  ],
+  fuentes: [
+    '16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp',
+    '16_pap_2004_dean_ghemawat_mapreduce_osdi',
+    '16_pap_2006_chang_dean_ghemawat_bigtable_osdi',
+    '16_lib_2011_aosa_v1_hdfs',
+    '16_gui_2024_cmu_15445_24_distributedolap',
+    '16_lib_2016_google_sre_25_data_processing_pipelines',
+    '16_pap_2011_kreps_narkhede_rao_kafka_distributed_log',
+  ],
+  hiperaristas: ['he-distributed-systems-and-system-design'],
+});
+
+const c46 = planificar({
+  id: 'almacenes-de-hiperescala',
+  titulo: 'Hiperescala II: cachés, fotos, grafos, series y registros',
+  pregunta:
+    'Una red social guarda cientos de miles de millones de fotos, responde mil millones de lecturas por segundo y vigila millones de series temporales: ¿por qué no le sirve un sistema de archivos ni una base de datos genérica, y qué se gana al diseñar cada almacén mirando los bytes de lo que guarda?',
+  promesa:
+    'Sabrás decidir dónde poner una caché y qué pasa cuando se enfría, explicar cómo Memcache evita escrituras viejas y estampidas, leer el formato de una aguja de Haystack, comprimir una serie temporal como Gorilla, describir el modelo de objetos y asociaciones de TAO y explicar por qué Aurora solo envía el registro de rehacer por la red.',
+  bloques: ['S'],
+  temas: [
+    {
+      id: 'cache-al-lado',
+      compromiso:
+        'La caché que se rellena bajo demanda y vive al lado de la base de datos: leer de la caché, ir a la base si falla y guardar el resultado, y borrar la entrada al escribir.',
+    },
+    {
+      id: 'enganchado-a-la-cache',
+      compromiso:
+        'Lo que AWS llama un servicio enganchado a su caché: dos modos de funcionar según haya acierto o fallo, y la avalancha que llega a la base de datos cuando la caché se enfría o se cae.',
+    },
+    {
+      id: 'donde-vive-la-cache',
+      compromiso:
+        'Las cachés locales en cada proceso y las externas compartidas, las que se interponen en el camino de la petición y las que consulta el propio servicio, y qué problemas trae cada una.',
+    },
+    {
+      id: 'caducar-y-expulsar',
+      compromiso:
+        'Cómo se eligen el tiempo de caducidad de cada entrada, la política de expulsión (casi siempre LRU) y el tamaño de una caché a partir del volumen y la distribución de las peticiones.',
+    },
+    {
+      id: 'memcache-en-un-cluster',
+      compromiso:
+        'Cómo Facebook usa memcached en un clúster: lecturas por UDP, escrituras por TCP a través del proxy mcrouter y una ventana deslizante para que las respuestas no saturen al cliente.',
+    },
+    {
+      id: 'arrendamientos-de-memcache',
+      compromiso:
+        'Los arrendamientos de Memcache, que impiden guardar en la caché un valor viejo después de un borrado y frenan las estampidas sobre una clave caliente, con su efecto medido en consultas por segundo.',
+    },
+    {
+      id: 'grupo-de-reserva',
+      compromiso:
+        'El grupo Gutter, alrededor del 1 % de los servidores de Memcache, que recibe las peticiones de un servidor caído con entradas de vida corta para que la base de datos no reciba la avalancha.',
+    },
+    {
+      id: 'invalidar-desde-el-registro',
+      compromiso:
+        'Cómo los procesos mcsqueal leen el registro de confirmaciones de MySQL y envían los borrados a la caché en lotes, y por qué eso es más fiable que borrar desde el servidor web.',
+    },
+    {
+      id: 'memcache-entre-regiones',
+      compromiso:
+        'Cómo Memcache funciona con réplicas de la base de datos en varias regiones, qué son los marcadores remotos que evitan leer datos viejos y cómo se calienta un clúster nuevo.',
+    },
+    {
+      id: 'objetos-y-asociaciones',
+      compromiso:
+        'El modelo de datos de TAO con objetos y asociaciones tipadas entre ellos, su interfaz de consultas y por qué una caché al lado no sirve para mantener listas de asociaciones.',
+    },
+    {
+      id: 'tao-por-niveles',
+      compromiso:
+        'La organización de TAO en niveles de cachés seguidoras y líderes delante de MySQL repartido, cómo pasan las escrituras por el líder y qué consistencia ve cada cliente.',
+    },
+    {
+      id: 'el-problema-de-los-metadatos',
+      compromiso:
+        'Por qué servir fotos desde NFS costaba varias operaciones de disco por foto, casi todas para leer directorios e inodos, y qué parte del tráfico llega de las fotos antiguas que no están en la red de distribución.',
+    },
+    {
+      id: 'agujas-de-haystack',
+      compromiso:
+        'Cómo Haystack guarda millones de fotos en un archivo enorme por volumen, el formato de cada aguja con cabecera, cookie, claves, banderas, tamaño, datos y suma de comprobación, y el índice en memoria de unos 10 bytes por foto.',
+    },
+    {
+      id: 'directorio-y-cache-de-haystack',
+      compromiso:
+        'Cómo el directorio de Haystack traduce volúmenes lógicos a máquinas físicas, cómo su caché interna absorbe las fotos recién subidas y cómo una lectura cuesta una sola operación de disco.',
+    },
+    {
+      id: 'borrar-y-compactar-volumenes',
+      compromiso:
+        'Cómo Haystack borra marcando la aguja y cómo la compactación copia solo las agujas vivas a un volumen nuevo para recuperar el espacio.',
+    },
+    {
+      id: 'gorilla',
+      compromiso:
+        'Gorilla, la base de datos de series temporales en memoria que guarda las últimas 26 horas delante de HBase para el sistema de monitorización de Facebook, y cuánto bajó la latencia de las consultas.',
+    },
+    {
+      id: 'comprimir-series',
+      compromiso:
+        'La compresión de Gorilla bit a bit: diferencias de diferencias para las marcas de tiempo y XOR con el valor anterior para los números de coma flotante, hasta 1,37 bytes por punto de media.',
+    },
+    {
+      id: 'perder-lo-viejo-antes',
+      compromiso:
+        'Las decisiones de tolerancia a fallos de Gorilla, que escribe en dos regiones y prefiere perder datos antiguos antes que dejar de tener los recientes, porque los históricos ya están en HBase.',
+    },
+    {
+      id: 'el-registro-es-la-base',
+      compromiso:
+        'Por qué una base de datos replicada a la manera clásica escribe los mismos datos muchas veces por la red y cómo Aurora envía solo los registros de rehacer y deja que el almacenamiento reconstruya las páginas.',
+    },
+    {
+      id: 'seis-copias-en-tres-zonas',
+      compromiso:
+        'El quórum de Aurora con seis copias en tres zonas, escritura con cuatro y lectura con tres, qué combinaciones de fallos aguanta y por qué los segmentos de 10 GB se reparan en segundos.',
+    },
+    {
+      id: 'el-registro-avanza',
+      compromiso:
+        'Cómo Aurora confirma sin confirmación en dos fases, siguiendo hasta dónde está completo el registro en el almacenamiento y truncando lo que sobra al recuperarse.',
+    },
+    {
+      id: 'bytes-por-objeto',
+      compromiso:
+        'Una comparación de lo que cuesta en memoria cada objeto en estos almacenes (una foto en Haystack, un punto en Gorilla, una entrada de caché, una asociación) y cómo esa cifra decidió cada diseño.',
+    },
+  ],
+  prerrequisitos: ['repartir-datos', 'registro-y-recuperacion'],
+  dialogaCon: [
+    'raft',
+    'transacciones-distribuidas',
+    'gfs-mapreduce-y-bigtable',
+    'fiabilidad',
+    'serializacion',
+  ],
+  hitos: ['ms-2010-zookeeper-dapper-haystack-memcache'],
+  laminas: ['lam-aguja-de-haystack'],
+  instrumentos: ['ins-arrendamientos-de-memcache'],
+  rayosx: ['rx-punto-de-gorilla'],
+  terminos: [
+    'cache-al-lado',
+    'caducidad-por-tiempo',
+    'aguja',
+    'grupo-de-reserva',
+    'marcador-remoto',
+    'asociacion-tipada',
+    'compresion-xor',
+    'delta-de-deltas',
+    'registro-de-rehacer',
+  ],
+  fuentes: [
+    '16_gui_2019_aws_builders_library_caching_challenges_strategies',
+    '16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi',
+    '16_pap_2013_bronson_tao_facebook_social_graph_usenix_atc',
+    '16_pap_2010_beaver_haystack_facebook_photo_storage_osdi',
+    '16_pap_2015_pelkonen_gorilla_time_series_database_vldb',
+    '16_pap_2017_verbitski_amazon_aurora_cloud_native_rdbms_sigmod',
+  ],
+  hiperaristas: ['he-distributed-systems-and-system-design'],
+});
+
+const c47 = planificar({
+  id: 'patrones-de-la-nube',
+  titulo: 'Patrones de la nube',
+  pregunta:
+    'Reservar un viaje toca el servicio de vuelos, el de hoteles y el de pagos, cada uno con su base de datos: ¿cómo deshago la reserva del vuelo si el pago falla, cómo publico un evento sin perderlo si la base de datos confirma y el mensaje no sale, y cuándo me complican la vida estos patrones más de lo que me ayudan?',
+  promesa:
+    'Sabrás partir una transacción larga en una saga con sus compensaciones, elegir entre coreografía y orquestación, señalar el pivote de una saga y sus anomalías, publicar eventos con una bandeja de salida, reconstruir un estado a partir de sus eventos, separar lectura y escritura con CQRS, sustituir un sistema viejo pieza a pieza y medir lo que cuesta cada patrón en bytes y en saltos.',
+  bloques: ['P', 'S'],
+  temas: [
+    {
+      id: 'transacciones-largas',
+      compromiso:
+        'Por qué una transacción que dura horas retiene cerrojos y bloquea a las cortas, y por qué la frecuencia de interbloqueos crece con la cuarta potencia de su tamaño según el análisis que citan Garcia-Molina y Salem.',
+    },
+    {
+      id: 'la-saga-de-1987',
+      compromiso:
+        'La saga de Garcia-Molina y Salem: una transacción larga escrita como una secuencia de transacciones cortas que se pueden intercalar con otras, cada una con una transacción que compensa sus efectos.',
+    },
+    {
+      id: 'compensar-no-es-deshacer',
+      compromiso:
+        'Por qué una compensación es una operación de negocio que anula el efecto de otra y no una vuelta atrás exacta, qué ven otras transacciones mientras tanto y por qué las compensaciones deben poder repetirse.',
+    },
+    {
+      id: 'hacia-atras-o-hacia-delante',
+      compromiso:
+        'La recuperación hacia atrás, que compensa lo ya hecho, y hacia delante, que continúa la saga desde un punto de guardado, y qué necesita el sistema para cada una.',
+    },
+    {
+      id: 'sagas-entre-servicios',
+      compromiso:
+        'Por qué cuando cada servicio tiene su propia base de datos no hay una transacción que los abarque y cómo la saga coordina los pasos con transacciones locales y mensajes.',
+    },
+    {
+      id: 'coreografia-u-orquestacion',
+      compromiso:
+        'Las dos formas de coordinar una saga, con participantes que reaccionan a los eventos de los demás o con un orquestador que dice a cada uno qué hacer, y qué se gana y se pierde en cada una.',
+    },
+    {
+      id: 'compensables-pivote-y-reintentables',
+      compromiso:
+        'Los tipos de paso de una saga: los compensables, el pivote que marca el punto de no retorno y los reintentables posteriores, que deben ser idempotentes para llegar siempre al final.',
+    },
+    {
+      id: 'anomalias-de-las-sagas',
+      compromiso:
+        'Las anomalías que aparecen porque una saga no está aislada (actualizaciones perdidas, lecturas sucias y lecturas no repetibles) y las contramedidas: cerrojos semánticos, operaciones conmutativas, reordenar pasos y volver a leer.',
+    },
+    {
+      id: 'escala-casi-infinita',
+      compromiso:
+        'El argumento de Helland de que a escala casi infinita los datos se reparten en entidades con una clave única que viven en una sola máquina, y por qué entonces no hay transacciones atómicas entre entidades.',
+    },
+    {
+      id: 'mensajes-al-menos-una-vez',
+      compromiso:
+        'Por qué las aplicaciones que describe Helland reciben mensajes al menos una vez, cómo los vuelven idempotentes y qué estado guarda cada entidad sobre cada interlocutor en sus actividades.',
+    },
+    {
+      id: 'operaciones-tentativas',
+      compromiso:
+        'Cómo dos entidades llegan a un acuerdo sin transacción común con operaciones tentativas que después se confirman o se cancelan, como una reserva que caduca.',
+    },
+    {
+      id: 'bandeja-de-salida',
+      compromiso:
+        'El patrón de la bandeja de salida: guardar el cambio y el mensaje que hay que publicar en la misma transacción local, que otro proceso lo envíe después y que el consumidor tolere duplicados.',
+    },
+    {
+      id: 'almacenar-eventos',
+      compromiso:
+        'El estado de una aplicación guardado como la secuencia de eventos que lo produjo, y lo que permite: reconstruirlo entero, consultar cómo era en cualquier momento y volver a aplicar eventos corregidos.',
+    },
+    {
+      id: 'eventos-y-mundo-exterior',
+      compromiso:
+        'Los problemas de almacenar eventos con sistemas externos que no los guardan: actualizaciones que no se deben repetir al reconstruir, consultas a datos que han cambiado, eventos inversos y cambios de código.',
+    },
+    {
+      id: 'eventos-en-produccion',
+      compromiso:
+        'Lo que piden los eventos en producción según la guía de Microsoft: versionar su formato, tomar instantáneas para no reconstruir desde el principio y mantener proyecciones para consultar.',
+    },
+    {
+      id: 'cqrs',
+      compromiso:
+        'La separación entre el modelo con que se escribe y el modelo con que se lee, en un mismo almacén o en dos, y cómo se mantienen sincronizados los dos lados.',
+    },
+    {
+      id: 'cqrs-con-eventos',
+      compromiso:
+        'Cómo se combinan CQRS y el almacenamiento de eventos, con modelos de lectura que son proyecciones del registro de eventos, y qué consistencia ve quien lee justo después de escribir.',
+    },
+    {
+      id: 'higuera-estranguladora',
+      compromiso:
+        'La sustitución de un sistema viejo pieza a pieza detrás de una fachada que reparte las peticiones entre el código viejo y el nuevo, con la metáfora de la higuera que Fowler vio en Queensland.',
+    },
+    {
+      id: 'lo-que-cuestan-los-patrones',
+      compromiso:
+        'Lo que cuesta cada patrón medido en bytes y saltos: el registro de eventos que crece, los datos copiados en cada proyección, las filas de la bandeja de salida y los viajes de red de una saga.',
+    },
+    {
+      id: 'cuando-sobran',
+      compromiso:
+        'Cuándo estos patrones añaden más complejidad que la que quitan, con las advertencias de Fowler sobre CQRS y de Microsoft sobre cuándo no usar eventos ni la higuera estranguladora.',
+    },
+  ],
+  prerrequisitos: ['transacciones', 'colas-y-contrapresion'],
+  dialogaCon: [
+    'arquitecturas-de-software',
+    'llamadas-remotas',
+    'registro-y-recuperacion',
+    'transacciones-distribuidas',
+    'crdt',
+    'resiliencia-entre-servicios',
+  ],
+  hitos: ['ms-1987-sagas-long-lived-transactions'],
+  laboratorios: ['lab11'],
+  laminas: ['lam-saga-con-pivote'],
+  instrumentos: ['ins-proyeccion-de-eventos'],
+  rayosx: ['rx-fila-de-bandeja-de-salida'],
+  terminos: [
+    'saga',
+    'transaccion-de-larga-duracion',
+    'transaccion-compensatoria',
+    'transaccion-pivote',
+    'coreografia',
+    'orquestacion',
+    'bandeja-de-salida',
+    'almacenar-eventos',
+    'cqrs',
+    'proyeccion-de-lectura',
+    'higuera-estranguladora',
+    'operacion-tentativa',
+  ],
+  fuentes: [
+    '16_pap_1987_garcia_molina_salem_sagas_sigmod',
+    '16_pap_2007_helland_life_beyond_distributed_transactions_cidr',
+    '16_gui_2026_microsoft_cloud_pattern_saga',
+    '16_gui_2026_microsoft_cloud_pattern_compensating_transaction',
+    '16_gui_2026_microsoft_cloud_pattern_cqrs',
+    '16_gui_2026_microsoft_cloud_pattern_event_sourcing',
+    '16_gui_2005_fowler_event_sourcing',
+    '16_gui_2011_fowler_cqrs',
+    '16_gui_2004_fowler_strangler_fig_application',
+    '16_gui_2026_microsoft_cloud_pattern_strangler_fig',
+  ],
+  hiperaristas: ['he-distributed-systems-and-system-design'],
+});
+
 export const volumen7: PlanDeVolumen = {
   numero: 7,
   nombre: 'Sistemas',
@@ -4481,6 +5943,16 @@ export const volumen7: PlanDeVolumen = {
     c35,
     c36,
     c37,
+    c38,
+    c39,
+    c40,
+    c41,
+    c42,
+    c43,
+    c44,
+    c45,
+    c46,
+    c47,
   ],
 };
 

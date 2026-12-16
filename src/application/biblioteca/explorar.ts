@@ -6,7 +6,17 @@
  * que cumplen el resto del filtro: al pulsarla, el lector verá artículos y libros. Por eso cada faceta
  * se cuenta con su propia selección fuera.
  */
-import { conjuntoCon, contiene, cuantos, interseccion, lleno, posicionesDe, union } from './conjunto.ts';
+import {
+  conjuntoCon,
+  contiene,
+  cruzar,
+  cuantos,
+  cuantosEnComun,
+  cuantosEnComunSin,
+  cubiertas,
+  interseccion,
+  posicionesDe,
+} from './conjunto.ts';
 import type { Conjunto } from './conjunto.ts';
 import { condicionesActivas, FACETAS, normalizar, porFaceta } from './filtro.ts';
 import type { Condicion, Faceta, Filtro } from './filtro.ts';
@@ -33,18 +43,15 @@ export interface Resultado {
   readonly sinCadaCondicion: readonly { readonly condicion: Condicion; readonly quedarian: number }[];
 }
 
-function conTexto(indice: Indice, texto: string): Conjunto {
+/** Las obras en las que aparecen todas las palabras, o `null` si no se busca nada. */
+function conTexto(indice: Indice, texto: string): Conjunto | null {
   const palabras = palabrasDe(texto);
-  if (palabras.length === 0) return lleno(indice.tamano);
+  if (palabras.length === 0) return null;
   const coinciden: number[] = [];
   indice.textos.forEach((suyo, p) => {
     if (coincide(palabras, suyo)) coinciden.push(p);
   });
   return conjuntoCon(indice.tamano, coinciden);
-}
-
-function cruzar(conjuntos: readonly Conjunto[], tamano: number): Conjunto {
-  return conjuntos.reduce(interseccion, lleno(tamano));
 }
 
 function ordenar(indice: Indice, filtro: Filtro, quedan: Conjunto, total: number): Uint32Array {
@@ -67,45 +74,53 @@ function ordenar(indice: Indice, filtro: Filtro, quedan: Conjunto, total: number
 export function explorar(indice: Indice, filtroCualquiera: Filtro): Resultado {
   const filtro = normalizar(filtroCualquiera, indice.universo);
   const { tamano, universo } = indice;
-  const opcion = (faceta: Faceta, clave: string): Conjunto =>
-    indice.facetas[faceta].conjuntos[universo.opciones[faceta].indexOf(clave)] ?? lleno(tamano);
 
   const texto = conTexto(indice, filtro.texto);
-  const anios = filtro.anios === null ? lleno(tamano) : entreAnios(indice, filtro.anios);
-  const elegidas = porFaceta((faceta) =>
+  const anios = filtro.anios === null ? null : entreAnios(indice, filtro.anios);
+  // Para cada faceta con algo elegido, lo que está en alguna de sus opciones y lo que está en dos o más.
+  const cobertura = porFaceta((faceta) =>
     filtro.selecciones[faceta].length === 0
-      ? lleno(tamano)
-      : filtro.selecciones[faceta].map((clave) => opcion(faceta, clave)).reduce(union),
+      ? null
+      : cubiertas(
+          filtro.selecciones[faceta].flatMap((clave) => {
+            const suyas = indice.facetas[faceta].conjuntos[universo.opciones[faceta].indexOf(clave)];
+            return suyas === undefined ? [] : [suyas];
+          }),
+          tamano,
+        ),
   );
-  /** Lo que cumple todas las facetas salvo `salvo`. */
-  const facetasSalvo = (salvo: Faceta | null): Conjunto =>
-    cruzar(
-      FACETAS.filter((faceta) => faceta !== salvo).map((faceta) => elegidas[faceta]),
-      tamano,
-    );
+  /** Las condiciones de todas las facetas salvo `salvo`. */
+  const facetasSalvo = (salvo: Faceta | null): readonly Conjunto[] =>
+    FACETAS.flatMap((faceta) => {
+      const suya = cobertura[faceta];
+      return faceta === salvo || suya === null ? [] : [suya.alMenosUna];
+    });
+  const ademas = (...conjuntos: readonly (Conjunto | null)[]): readonly Conjunto[] =>
+    conjuntos.flatMap((conjunto) => (conjunto === null ? [] : [conjunto]));
 
-  const todasLasFacetas = facetasSalvo(null);
-  const sinAnios = interseccion(texto, todasLasFacetas);
-  const quedan = interseccion(sinAnios, anios);
+  const sinAnios = cruzar([...ademas(texto), ...facetasSalvo(null)], tamano);
+  const quedan = anios === null ? sinAnios : interseccion(sinAnios, anios);
   const total = cuantos(quedan);
-
-  const resto = porFaceta((faceta) => cruzar([texto, anios, facetasSalvo(faceta)], tamano));
-  const recuentos = porFaceta((faceta) =>
-    indice.facetas[faceta].conjuntos.map((suyas, i): Recuento => {
-      const clave = universo.opciones[faceta][i] ?? '';
-      const elegida = filtro.selecciones[faceta].includes(clave);
-      const fuera = resto[faceta];
-      const otras = filtro.selecciones[faceta].filter((otra) => otra !== clave);
-      const tras =
-        otras.length === 0 && elegida
-          ? fuera
-          : interseccion(
-              fuera,
-              [...otras, ...(elegida ? [] : [clave])].map((c) => opcion(faceta, c)).reduce(union),
-            );
-      return { con: cuantos(interseccion(fuera, suyas)), quedarian: cuantos(tras), elegida };
-    }),
+  // Lo que cumple todo salvo la propia faceta. Si en ella no hay nada elegido, es lo que queda.
+  const fuera = porFaceta((faceta) =>
+    cobertura[faceta] === null ? quedan : cruzar([...ademas(texto, anios), ...facetasSalvo(faceta)], tamano),
   );
+
+  const recuentos = porFaceta((faceta) => {
+    const suya = cobertura[faceta];
+    const resto = fuera[faceta];
+    const elegidas = filtro.selecciones[faceta];
+    return indice.facetas[faceta].conjuntos.map((opcion, i): Recuento => {
+      const elegida = elegidas.includes(universo.opciones[faceta][i] ?? '');
+      const con = cuantosEnComun(resto, opcion);
+      if (suya === null) return { con, quedarian: con, elegida };
+      // Marcarla suma lo suyo que aún no estaba; desmarcarla quita lo que solo ella aportaba.
+      if (!elegida)
+        return { con, quedarian: total + cuantosEnComunSin(resto, opcion, suya.alMenosUna), elegida };
+      if (elegidas.length === 1) return { con, quedarian: cuantos(resto), elegida };
+      return { con, quedarian: total - cuantosEnComunSin(resto, opcion, suya.alMenosDos), elegida };
+    });
+  });
 
   const porAnio = Array.from({ length: indice.hastaElAnio.length }, () => 0);
   const aniosOriginales = indice.catalogo.obras.aniosOriginales;
@@ -117,11 +132,11 @@ export function explorar(indice: Indice, filtroCualquiera: Filtro): Resultado {
   const quitando = (condicion: Condicion): number => {
     switch (condicion.tipo) {
       case 'texto':
-        return cuantos(interseccion(todasLasFacetas, anios));
+        return cuantos(cruzar([...ademas(anios), ...facetasSalvo(null)], tamano));
       case 'anios':
         return cuantos(sinAnios);
       case 'faceta':
-        return cuantos(resto[condicion.faceta]);
+        return cuantos(fuera[condicion.faceta]);
     }
   };
 

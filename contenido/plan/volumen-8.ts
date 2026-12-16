@@ -2613,10 +2613,10 @@ const c25 = planificar({
         'Cómo encaja la simulación con el dibujo del volumen 7 sin copiar las posiciones a la CPU en cada paso, y qué parte del trabajo podría quedarse en la CPU.',
     },
   ],
-  prerrequisitos: ['scan-e-histograma', 'memoria-global-de-gpu', 'cruzar-el-bus'],
+  prerrequisitos: ['particulas-en-cpu', 'scan-e-histograma', 'cruzar-el-bus'],
   dialogaCon: [
-    'particulas-en-cpu',
     'ordenar',
+    'coma-flotante',
     'varias-gpu',
     'dibujo-dirigido-por-gpu',
     'comunicacion-entre-hilos-de-gpu',

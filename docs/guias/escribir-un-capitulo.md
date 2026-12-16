@@ -161,13 +161,15 @@ Acierta la opción cuya `salida` aparece en lo que el programa escribió. Si apa
 
 El lector puede ir hacia arriba, siguiendo los problemas que obligaron a inventar cada cosa, o hacia abajo, abriendo una construcción de hoy hasta ver sus bytes. Cambia de sentido cuando quiere, y la página le ofrece por dónde seguir desde el apartado en el que está ([ADR 0015](../adr/0015-dos-sentidos-de-lectura.md)).
 
-Esas salidas se calculan con las conexiones que declaras. Un apartado que no define términos, no cita hitos y no enlaza láminas ni rayos X deja al lector sin ningún sitio al que ir, y la comprobación lo señala.
+Esas salidas se calculan con las conexiones que declaras. Primero se ofrece lo que enlaza el propio apartado y después lo que enlaza el resto del capítulo. Un capítulo sin hitos, mitos ni obras no tiene por dónde subir, y uno sin láminas, ejemplos ni rayos X no tiene por dónde bajar. La comprobación lo señala.
 
 ## Ejercicios
 
 Van de menos a más y cubren lo importante del capítulo. Al menos uno se resuelve con lápiz, otro con el instrumento del capítulo, otro escribiendo código y otro pensando en un diseño. Cada solución explica el razonamiento y el error más probable.
 
 ## Terminado significa
+
+Las órdenes `contenido:comprobar`, `prosa` y `visual` se están construyendo, cada una en su rama. Hasta que estén en `main`, esas comprobaciones se hacen a mano.
 
 - [ ] Todos los temas del plan están desarrollados y reclamados con `<Desarrolla>`.
 - [ ] `pnpm contenido:comprobar` no encuentra huecos en el capítulo.

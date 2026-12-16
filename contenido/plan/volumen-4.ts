@@ -363,7 +363,7 @@ const queEsUnTipo = planificar({
     {
       id: 'tipado-estatico',
       compromiso:
-        'Qué significa que el tipo de cada expresión se conozca al compilar y qué hace el compilador con ese dato: elegir la instrucción de suma, reservar los bytes y rechazar lo que no encaja.',
+        'Qué significa que el tipo de cada expresión se conozca al compilar y qué hace el compilador con ese dato: elegir la instrucción de suma, reservar sitio y rechazar lo que no encaja.',
     },
     {
       id: 'auto-fija-el-tipo',
@@ -1033,7 +1033,7 @@ const evaluarAlCompilar = planificar({
     {
       id: 'memoria-al-compilar',
       compromiso:
-        'new y delete dentro de una evaluación constante (P0784, C++20), std::vector y std::string constexpr, y la regla de que nada reservado puede sobrevivir a la evaluación.',
+        'new y delete dentro de una evaluación constante (P0784, C++20), std::vector y std::string constexpr, y la regla de que la memoria pedida no puede sobrevivir a la evaluación.',
     },
     {
       id: 'tipos-literales',
@@ -1504,7 +1504,7 @@ const construirYDestruir = planificar({
   pregunta:
     '¿Qué pasa, paso a paso, entre que escribes new Particula(1, 2) y que el objeto existe, y en qué se diferencia de malloc(sizeof(Particula))?',
   promesa:
-    'Sabrás separar las cuatro fases de la vida de un objeto dinámico (reservar, construir, destruir, liberar), hacer cada una por separado, decir cuándo empieza y acaba la vida de un objeto y qué objetos nacen sin que nadie los construya.',
+    'Sabrás separar las cuatro fases de la vida de un objeto dinámico (pedir memoria, construir, destruir, liberar), hacer cada una por separado, decir cuándo empieza y acaba la vida de un objeto y qué objetos nacen sin que nadie los construya.',
   bloques: ['I', 'G'],
   temas: [
     {
@@ -1515,17 +1515,17 @@ const construirYDestruir = planificar({
     {
       id: 'expresion-new',
       compromiso:
-        'Lo que hace una expresión new: llama a una función de reserva, construye en el almacenamiento obtenido y, si el constructor lanza, lo libera antes de propagar la excepción.',
+        'Lo que hace una expresión new: llama a una función de asignación de memoria, construye en el almacenamiento obtenido y, si el constructor lanza, lo libera antes de propagar la excepción.',
     },
     {
       id: 'operator-new',
       compromiso:
-        'Las funciones operator new y operator delete: globales, de clase, con alineación (C++17) y sin excepciones (nothrow), y cómo se reemplazan para contar reservas.',
+        'Las funciones operator new y operator delete: globales, de clase, con alineación (C++17) y sin excepciones (nothrow), y cómo se reemplazan para contar las peticiones de memoria.',
     },
     {
       id: 'new-y-malloc',
       compromiso:
-        'new frente a malloc: tipo del resultado, construcción, fallo con excepción o con puntero nulo, y por qué liberar con free lo reservado con new es comportamiento indefinido.',
+        'new frente a malloc: tipo del resultado, construcción, fallo con excepción o con puntero nulo, y por qué liberar con free lo pedido con new es comportamiento indefinido.',
     },
     {
       id: 'arrays-dinamicos',
@@ -1586,7 +1586,7 @@ const construirYDestruir = planificar({
   rayosx: ['rx-cabecera-de-new-array'],
   terminos: [
     'expresion-new',
-    'funcion-de-reserva',
+    'funcion-de-asignacion-de-memoria',
     'new-de-colocacion',
     'objeto-de-vida-implicita',
     'miembro-activo',
@@ -1607,7 +1607,7 @@ const raii = planificar({
   id: 'raii',
   titulo: 'Liberar al salir del ámbito',
   pregunta:
-    'Tu función abre un archivo, toma un cerrojo y reserva memoria, y tiene cinco return y una excepción posible. ¿Cómo te aseguras de devolverlo todo sin escribir la limpieza en cada salida?',
+    'Tu función abre un archivo, toma un cerrojo y pide memoria, y tiene cinco return y una excepción posible. ¿Cómo te aseguras de liberarlo todo sin escribir la limpieza en cada salida?',
   promesa:
     'Sabrás atar la vida de cualquier recurso a la de un objeto, escribir clases RAII correctas para recursos que no son memoria, razonar con las garantías ante excepciones (básica, fuerte y sin fallo) y usar guardas de ámbito.',
   bloques: ['I'],
@@ -1788,7 +1788,7 @@ const semanticaDeValor = planificar({
   dialogaCon: ['mover', 'objetos-en-java', 'pyobject', 'borrado-de-tipos'],
   laminas: ['lam-copia-superficial-y-profunda'],
   instrumentos: ['ins-miembros-especiales-implicitos'],
-  rayosx: ['rx-cadena-corta-sin-reserva'],
+  rayosx: ['rx-cadena-corta-sin-pedir-memoria'],
   terminos: [
     'semantica-de-valor',
     'copia-superficial',
@@ -2123,7 +2123,7 @@ const punterosInteligentes = planificar({
     {
       id: 'make-unique-y-make-shared',
       compromiso:
-        'Para qué existen make_unique y make_shared (seguridad ante excepciones antes de C++17, una sola reserva en el caso de make_shared) y cuándo no conviene usarlos.',
+        'Para qué existen make_unique y make_shared (seguridad ante excepciones antes de C++17, una sola petición de memoria en el caso de make_shared) y cuándo no conviene usarlos.',
     },
     {
       id: 'shared-ptr',
@@ -4061,7 +4061,7 @@ const borradoDeTipos = planificar({
     {
       id: 'std-function',
       compromiso:
-        'std::function en libstdc++: ocupa 32 bytes, guarda los objetos pequeños dentro y reserva memoria para los grandes, medido contando llamadas a operator new.',
+        'std::function en libstdc++: ocupa 32 bytes, guarda los objetos pequeños dentro y pide memoria para los grandes, medido contando llamadas a operator new.',
     },
     {
       id: 'familia-de-function',
@@ -4071,7 +4071,7 @@ const borradoDeTipos = planificar({
     {
       id: 'bufer-interno',
       compromiso:
-        'La optimización del búfer pequeño: a partir de qué tamaño de lambda empieza a reservar memoria std::function, medido.',
+        'La optimización del búfer pequeño: a partir de qué tamaño de lambda empieza a pedir memoria std::function, medido.',
     },
     {
       id: 'tablas-a-mano',
@@ -4091,7 +4091,7 @@ const borradoDeTipos = planificar({
     {
       id: 'lo-que-cuesta',
       compromiso:
-        'Lo que cuesta borrar el tipo: una indirección por llamada y quizá una reserva por objeto, comparado con una llamada virtual.',
+        'Lo que cuesta borrar el tipo: una indirección por llamada y quizá una petición de memoria por objeto, comparado con una llamada virtual.',
     },
     {
       id: 'dos-borrados',
@@ -4104,7 +4104,7 @@ const borradoDeTipos = planificar({
   hitos: ['ms-2013-sean-parent-value-polymorphism'],
   laboratorios: ['lab06'],
   laminas: ['lam-concepto-y-modelo'],
-  instrumentos: ['ins-reservas-de-function'],
+  instrumentos: ['ins-memoria-que-pide-function'],
   rayosx: ['rx-llamada-a-traves-de-function'],
   terminos: ['borrado-de-tipos', 'optimizacion-de-bufer-pequeno', 'pimpl', 'cortafuegos-de-compilacion'],
   fuentes: [
@@ -4443,7 +4443,7 @@ const corutinasEnCpp = planificar({
     {
       id: 'marco-en-memoria',
       compromiso:
-        'Dónde se reserva el marco (operator new de la promesa), cuánto ocupa y cuándo el compilador lo coloca en la pila del que llama, medido contando reservas.',
+        'Dónde se pide la memoria del marco (operator new de la promesa), cuánto ocupa y cuándo el compilador lo coloca en la pila del que llama, medido contando las peticiones de memoria.',
     },
     {
       id: 'referencias-colgantes',

@@ -34,14 +34,14 @@ export function columnas(
 }
 
 /** Los años de la columna que hay en `x`, contando desde el borde izquierdo de una gráfica de `ancho`. */
-export function anioEn(x: number, ancho: number, grupos: readonly Columna[]): Intervalo | null {
+export function anioEn(x: number, ancho: number, grupos: readonly Intervalo[]): Intervalo | null {
   const lugar = Math.floor((x / ancho) * grupos.length);
   const columna = grupos[Math.max(0, Math.min(grupos.length - 1, lugar))];
   return columna === undefined ? null : { desde: columna.desde, hasta: columna.hasta };
 }
 
 /** Qué parte del ancho, de 0 a 1, ocupan las columnas que tocan esos años. */
-export function tramoDe(anios: Intervalo, grupos: readonly Columna[]): { inicio: number; fin: number } {
+export function tramoDe(anios: Intervalo, grupos: readonly Intervalo[]): { inicio: number; fin: number } {
   const primera = grupos.findIndex(({ hasta }) => hasta >= anios.desde);
   const ultima = grupos.findLastIndex(({ desde }) => desde <= anios.hasta);
   return {
@@ -61,7 +61,7 @@ export function marcasVerticales(maximo: number): readonly number[] {
 
 /** Los años múltiplos de `cada` que caen en la gráfica, con el lugar de su centro, de 0 a 1. */
 export function marcasDeAnios(
-  grupos: readonly Columna[],
+  grupos: readonly Intervalo[],
   cada: number,
 ): readonly { readonly anio: number; readonly lugar: number }[] {
   const primera = grupos[0];

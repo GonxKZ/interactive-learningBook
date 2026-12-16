@@ -65,3 +65,15 @@ export const FAMILIAS_DE_LICENCIA: readonly FamiliaDeLicencia[] = [
 export function nombreDeRuta(titulo: string): string {
   return titulo.replace(/^Ruta\s+\d+\s*[—–:-]\s*/u, '');
 }
+
+const MILES = new Intl.NumberFormat('es', { useGrouping: 'always', maximumFractionDigits: 0 });
+
+/** Una cifra como se escribe en el libro: con punto de miles, también en las de cuatro cifras. */
+export function cifra(numero: number): string {
+  return MILES.format(numero);
+}
+
+export function cuantasObras(cuantas: number): string {
+  if (cuantas === 0) return 'Ninguna obra';
+  return `${cifra(cuantas)} ${cuantas === 1 ? 'obra' : 'obras'}`;
+}

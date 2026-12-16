@@ -1,6 +1,14 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
-import { esIdCarpeta, esIdHito, esIdLaboratorio, esIdMito, esNombreEstable } from './identificadores.ts';
+import {
+  esIdCarpeta,
+  esIdHito,
+  esIdInstrumento,
+  esIdLaboratorio,
+  esIdMesa,
+  esIdMito,
+  esNombreEstable,
+} from './identificadores.ts';
 
 describe('identificadores', () => {
   it('un nombre estable son palabras en minúsculas y sin tildes, unidas por un guion', () => {
@@ -41,5 +49,33 @@ describe('identificadores', () => {
 
   it('un hito necesita algo después del prefijo', () => {
     expect([esIdHito('ms-1936'), esIdHito('ms-'), esIdHito('hito-1936')]).toEqual([true, false, false]);
+  });
+
+  it('una mesa es un laboratorio y un nombre estable, separados por una barra', () => {
+    expect(['lab02/cache', 'lab12/bancos-de-memoria'].map(esIdMesa)).toEqual([true, true]);
+    expect(
+      [
+        'lab02',
+        'lab02/',
+        'lab13/cache',
+        'lab021',
+        'lab02cache',
+        'lab02/Cache',
+        'lab02/a/b',
+        '/cache',
+        'x/lab02/a',
+      ].map(esIdMesa),
+    ).toEqual([false, false, false, false, false, false, false, false, false]);
+  });
+
+  it('un instrumento es un nombre estable que empieza por «ins-»', () => {
+    expect(['ins-semaforo', 'ins-reloj-de-arena'].map(esIdInstrumento)).toEqual([true, true]);
+    expect(['ins-', 'ins-Semaforo', 'semaforo', 'ins--a', 'lab02/ins-a'].map(esIdInstrumento)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
   });
 });

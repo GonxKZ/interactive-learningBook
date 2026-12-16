@@ -82,29 +82,33 @@ function analizar(texto: string, donde: string, problemas: string[]): unknown {
   }
 }
 
+/** Lo leído de un archivo y sus problemas. Cada lectura lleva los suyos: se leen a la vez y se cuentan en orden. */
+interface Leido<T> {
+  readonly valor: T;
+  readonly problemas: readonly string[];
+}
+
 async function leerJson<T>(
   repositorio: string,
   ruta: string,
   esquema: z.ZodType<T>,
-  opcional: T | null,
-  problemas: string[],
-): Promise<T | null> {
+  siFalta: T | null,
+): Promise<Leido<T | null>> {
   const texto = await leerTexto(join(repositorio, ruta));
-  if (texto === null) {
-    if (opcional === null) problemas.push(`Falta ${ruta}.`);
-    return opcional;
-  }
+  if (texto === null) return { valor: siFalta, problemas: siFalta === null ? [`Falta ${ruta}.`] : [] };
+  const problemas: string[] = [];
   const datos = analizar(texto, ruta, problemas);
-  if (datos === undefined) return null;
+  if (datos === undefined) return { valor: null, problemas };
   const resultado = validar(esquema, datos, ruta);
-  if (resultado.ok) return resultado.valor;
-  problemas.push(...resultado.problemas);
-  return null;
+  return resultado.ok
+    ? { valor: resultado.valor, problemas }
+    : { valor: null, problemas: resultado.problemas };
 }
 
-async function leerFichas(repositorio: string, problemas: string[]): Promise<readonly FichaEscrita[]> {
+async function leerFichas(repositorio: string): Promise<Leido<readonly FichaEscrita[]>> {
   const archivos = await leerCarpeta(join(repositorio, CARPETA_DE_FICHAS));
   const fichas: FichaEscrita[] = [];
+  const problemas: string[] = [];
   for (const [nombre, contenido] of [...archivos].sort(([a], [b]) => (a < b ? -1 : 1))) {
     const carpeta = NOMBRE_DE_FICHAS.exec(nombre)?.[1];
     if (carpeta === undefined) {
@@ -123,31 +127,30 @@ async function leerFichas(repositorio: string, problemas: string[]): Promise<rea
       else problemas.push(...ficha.problemas);
     });
   }
-  return fichas;
+  return { valor: fichas, problemas };
 }
 
 /** Las tablas de `datos/correcciones/`, la ortografía y las fichas, si las hay. */
 export async function leerCorrecciones(
   repositorio: string,
 ): Promise<{ readonly correcciones: CorreccionesLeidas; readonly problemas: readonly string[] }> {
-  const problemas: string[] = [];
   const [accesos, prerrequisitos, grafo, ortografia, fichas] = await Promise.all([
-    leerJson(repositorio, ARCHIVO_DE_ACCESOS, esquemaDeAccesos, null, problemas),
-    leerJson(repositorio, ARCHIVO_DE_PRERREQUISITOS, esquemaDePrerrequisitos, null, problemas),
-    leerJson(repositorio, ARCHIVO_DE_CORRECCIONES, esquemaDeCorrecciones, null, problemas),
-    leerJson(repositorio, ARCHIVO_DE_ORTOGRAFIA, esquemaDeOrtografia, {}, problemas),
-    leerFichas(repositorio, problemas),
+    leerJson(repositorio, ARCHIVO_DE_ACCESOS, esquemaDeAccesos, null),
+    leerJson(repositorio, ARCHIVO_DE_PRERREQUISITOS, esquemaDePrerrequisitos, null),
+    leerJson(repositorio, ARCHIVO_DE_CORRECCIONES, esquemaDeCorrecciones, null),
+    leerJson(repositorio, ARCHIVO_DE_ORTOGRAFIA, esquemaDeOrtografia, {}),
+    leerFichas(repositorio),
   ]);
   return {
     correcciones: {
-      accesos: new Map(Object.entries(accesos ?? {})),
-      prerrequisitos: new Map(Object.entries(prerrequisitos ?? {})),
-      grafo: grafo ?? [],
+      accesos: new Map(Object.entries(accesos.valor ?? {})),
+      prerrequisitos: new Map(Object.entries(prerrequisitos.valor ?? {})),
+      grafo: grafo.valor ?? [],
       ortografia: new Map(
-        Object.entries(ortografia ?? {}).map(([id, campos]) => [id, new Map(Object.entries(campos))]),
+        Object.entries(ortografia.valor ?? {}).map(([id, campos]) => [id, new Map(Object.entries(campos))]),
       ),
-      fichas,
+      fichas: fichas.valor,
     },
-    problemas,
+    problemas: [accesos, prerrequisitos, grafo, ortografia, fichas].flatMap((leido) => leido.problemas),
   };
 }

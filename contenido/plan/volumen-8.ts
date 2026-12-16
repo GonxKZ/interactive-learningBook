@@ -2921,3 +2921,5 @@ export const volumen8: PlanDeVolumen = {
     c26,
   ],
 };
+
+export default volumen8;

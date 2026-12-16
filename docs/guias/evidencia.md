@@ -101,6 +101,10 @@ Un programa hecho para fallar dice cómo falla. Si un día deja de fallar así, 
 
 Valgrind escribe un resumen también cuando no encuentra nada, así que de él cuenta que el resumen final diga al menos un error («ERROR SUMMARY: 1 errors…»). Por eso nunca lleva `-q`, que quita ese resumen, y lleva `--leak-check=full` si lo que buscas es una fuga: sin esa opción, una fuga no cuenta como error.
 
+`muere-por` mira cómo acaba la orden entera, así que el programa que muere tiene que ser lo último que se ejecuta. En `gcc nulo.c -o nulo && ./nulo`, bash deja su sitio a `./nulo` y la señal llega tal cual. En `./nulo; echo fin`, bash sobrevive, escribe «Segmentation fault» en los errores y termina con el código de `echo`.
+
+Lo que escribe un programa no va a una terminal, sino a una tubería, y la biblioteca de C lo guarda en un búfer hasta que se llena o el programa termina bien. Si lo mata una señal, lo que quedaba en el búfer se pierde: el `printf` de justo antes del fallo no aparece en `resultados.json`, aunque en tu terminal sí lo veas. Si el capítulo lo necesita, escríbelo en los errores con `fprintf(stderr, …)` o llama a `fflush(stdout)` antes.
+
 Los mensajes salen en inglés: los pasos se ejecutan con `LANG=C.UTF-8`, que es lo que verá la mayoría de los lectores y lo que encontrarán si lo buscan. GCC escribe algunos nombres entre comillas tipográficas, ‘así’. Elige un trozo del mensaje sin comillas, o cópialo de `resultados.json`.
 
 ## Dónde se ejecuta
@@ -116,7 +120,7 @@ Cada ejecución empieza en una copia nueva de los archivos declarados, montada e
 
 ## Dos ejecuciones, y qué se guarda
 
-`pnpm ejemplos` ejecuta cada ejemplo dos veces, cada una en su copia. Lo que espera cada paso se tiene que cumplir las dos veces; si se cumple solo una, el paso falla con «solo a veces». Si el manifiesto dice `"determinista": true`, las dos ejecuciones tienen que escribir lo mismo y, si no, te dice la primera línea que cambia. Si dice `false`, se guarda la primera.
+`pnpm ejemplos` ejecuta cada ejemplo dos veces, cada una en su copia. Lo que espera cada paso se tiene que cumplir las dos veces; si se cumple solo una, el paso falla con «solo a veces». Si el manifiesto dice `"determinista": true`, las dos ejecuciones tienen que escribir lo mismo y, si no, te dice la primera línea que cambia. Si dice `false`, se guarda la primera. Para enseñar que cada vez sale una cosa distinta, ejecuta el programa varias veces dentro del mismo paso, como en `for i in 1 2 3; do ./carrera; done`: lo guardado tendrá las tres salidas.
 
 Antes de compararlas y de guardarlas, se quita lo que solo habla de la máquina:
 
@@ -277,7 +281,7 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 |---|---|
 | `no hace lo que dice el manifiesto` | El programa no hace lo que creías. Antes de cambiar `espera`, averigua por qué: suele ser lo más interesante del capítulo. |
 | `solo a veces` | El resultado depende del azar. Haz el ejemplo más robusto o cambia lo que esperas por algo que se cumpla siempre. |
-| `dice que el ejemplo es determinista, pero…` | Si el cambio es del programa (hilos, tiempos, `rand`), pon `"determinista": false`. Si es una dirección que no se ha reconocido, imprímela con `%p`. |
+| `dice que el ejemplo es determinista, pero…` | Si el cambio es del programa (hilos, tiempos, `rand`), pon `"determinista": false`. Si es una dirección que no se ha reconocido, imprímela con `%p`. Si es el tiempo que tardó la herramienta, como «Finished … in 0.16s» de cargo o «Configuring done (0.3s)» de CMake, haz que calle (`cargo run -q`, `cmake -S . -B build > /dev/null`) y deja el ejemplo como determinista. |
 | `se cortó porque tardó más de…` | Sube `limites.segundos` solo si el ejemplo de verdad lo necesita. |
 | `está en la carpeta, pero el manifiesto no lo nombra` | Suele ser un ejecutable que compilaste a mano. Bórralo. |
 | `guardaría una ruta de esta máquina` | El programa escribe una ruta que la limpieza no conoce. Haz que escriba rutas relativas. |

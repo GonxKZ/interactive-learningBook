@@ -44,7 +44,7 @@ describe('ritmo de metrónomo', () => {
   });
 
   it('no cuenta el código ni los nombres de la ontología al medir una frase', () => {
-    const conCodigo = `Esta frase tiene siete palabras y además ${'`una llamada larga con muchos argumentos`'}.`;
+    const conCodigo = 'Esta frase tiene siete palabras y además `una llamada larga con muchos argumentos`.';
     expect(fragmentosDe(ritmoDeMetronomo, `${frasesDe(3, 10)} ${conCodigo} ${frasesDe(3, 10)}`)).toEqual([]);
     const conTermino = 'La memoria caché guarda una copia de los datos.';
     const texto = `${frasesDe(3, 10)} ${conTermino} ${frasesDe(3, 10)}`;

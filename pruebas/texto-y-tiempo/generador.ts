@@ -304,7 +304,7 @@ export class Generador {
 
   private liberacion(): Sentencia | null {
     const punteros = this.deTipo('int*');
-    if (punteros.length === 0) return this.dado.si(0.1) ? liberar(nulo()) : null;
+    if (punteros.length === 0) return this.lenguaje === 'c' && this.dado.si(0.1) ? liberar(nulo()) : null;
     return liberar(nombre(this.dado.uno(punteros).nombre));
   }
 

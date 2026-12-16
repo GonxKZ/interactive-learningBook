@@ -58,7 +58,6 @@
     "katex": "0.19.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "rehype-katex": "7.0.1",
     "remark-math": "6.0.0",
     "zod": "4.6.7"
   },
@@ -74,6 +73,7 @@
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/typescript-checker": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
+    "@types/hast": "3.0.5",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
@@ -85,6 +85,7 @@
     "eslint-plugin-boundaries": "7.4.5",
     "eslint-plugin-react-hooks": "7.1.1",
     "fast-check": "4.11.0",
+    "hast-util-from-html-isomorphic": "2.0.0",
     "lighthouse": "13.8.0",
     "mdast-util-to-string": "4.0.0",
     "pagefind": "1.6.0",

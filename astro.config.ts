@@ -2,10 +2,10 @@ import mdx from '@astrojs/mdx';
 import { unified } from '@astrojs/markdown-remark';
 import react from '@astrojs/react';
 import { defineConfig } from 'astro/config';
-import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 import { biblioteca } from './integraciones/biblioteca.ts';
 import { contenido } from './integraciones/contenido.ts';
+import { formulas } from './integraciones/formulas.ts';
 
 export default defineConfig({
   output: 'static',
@@ -13,7 +13,7 @@ export default defineConfig({
   compressHTML: true,
   integrations: [biblioteca(), contenido(), react(), mdx()],
   markdown: {
-    processor: unified({ remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] }),
+    processor: unified({ remarkPlugins: [remarkMath], rehypePlugins: [formulas] }),
     // Los colores del código son variables de nuestros tokens: un solo HTML para los dos temas.
     shikiConfig: { theme: 'css-variables' },
   },

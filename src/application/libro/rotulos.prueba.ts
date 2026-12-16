@@ -322,4 +322,26 @@ describe('rótulos', () => {
       expect(rotular(roto)).toBeNull();
     }
   });
+
+  it('lo que existe, pero es de otra clase, tampoco', () => {
+    const carpeta = '03_sistema_operativo_y_memoria_virtual';
+    for (const cambiado of [
+      'carpeta:he-memoria',
+      'carpeta:track-memoria',
+      `hiperarista:${carpeta}`,
+      'hiperarista:track-memoria',
+      `ruta:${carpeta}`,
+      'ruta:he-memoria',
+      'instrumento:lab03',
+      'laboratorio:ins-reloj',
+    ] as const) {
+      expect(rotular(cambiado), cambiado).toBeNull();
+    }
+  });
+
+  it('un mito solo se llama por su número, escrito de la única forma que tiene su dirección', () => {
+    for (const grafia of ['012', '0xC', '1.2e1', '12.0', ' 12', '+12']) {
+      expect(rotular(`mito:${grafia}`), grafia).toBeNull();
+    }
+  });
 });

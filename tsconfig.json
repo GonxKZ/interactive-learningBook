@@ -34,6 +34,15 @@
     "allowJs": false,
     "checkJs": false
   },
-  "include": [".astro/types.d.ts", "src", "herramientas", "servidor", "pruebas", "contenido", "*.config.ts"],
+  "include": [
+    ".astro/types.d.ts",
+    "src",
+    "herramientas",
+    "integraciones",
+    "servidor",
+    "pruebas",
+    "contenido",
+    "*.config.ts"
+  ],
   "exclude": ["node_modules", "dist", ".worktrees", ".stryker-tmp", "ejemplos", "rayosx"]
 }

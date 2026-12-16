@@ -61,6 +61,19 @@ describe('índice del explorador', () => {
     expect([...empatado.ordenes.titulo]).toEqual([3, 1, 2, 0, 5, 4]);
   });
 
+  it('ordena los títulos como una persona: los números en su orden y sin mirar tildes ni mayúsculas', () => {
+    const conNumeros = indexar({
+      ...SEIS_OBRAS,
+      obras: {
+        ...SEIS_OBRAS.obras,
+        titulos: ['Ch. 10', 'Ch. 9', 'Arbol', 'árbol', 'Ch. 9', 'ÁRBOL'],
+        aniosOriginales: [2000, 2000, 2000, 1990, 2010, 1980],
+      },
+    });
+    // Los tres «árbol» comparten puesto y van por año; los dos «Ch. 9», también.
+    expect([...conNumeros.ordenes.titulo]).toEqual([5, 3, 2, 1, 4, 0]);
+  });
+
   it('cuenta cuántas obras se publicaron cada año, para el fondo de la gráfica', () => {
     expect(indice.totalPorAnio).toHaveLength(2020 - 1936 + 1);
     expect(indice.totalPorAnio[0]).toBe(1);

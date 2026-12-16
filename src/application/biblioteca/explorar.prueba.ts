@@ -57,6 +57,21 @@ describe('explorar el catálogo', () => {
     expect(obras(eligiendo({ ruta: ['2', '1'] }))).toEqual([0, 1, 5, 3]);
   });
 
+  it('una obra que está en dos rutas sale una vez, en la primera, sin quitarle el sitio a ninguna', () => {
+    const compartida = indexar({
+      ...SEIS_OBRAS,
+      miembros: {
+        ...SEIS_OBRAS.miembros,
+        ruta: [
+          [0, 1],
+          [0, 3, 5],
+        ],
+      },
+    });
+    const filtro: Filtro = { ...eligiendo({ ruta: ['1', '2'] }), orden: 'lectura' };
+    expect([...explorar(compartida, filtro).obras]).toEqual([0, 1, 3, 5]);
+  });
+
   it('dice cuántas obras quedarían al marcar cada opción', () => {
     const { recuentos } = explorar(indice, eligiendo({ tipo: ['articulo'] }));
     expect(recuentos.tipo).toEqual([

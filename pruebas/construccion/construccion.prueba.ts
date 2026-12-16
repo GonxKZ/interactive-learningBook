@@ -44,7 +44,7 @@ describe('un libro correcto', () => {
     const { bien, registro, leer } = await construir('dolares', {
       'v1/dolares.mdx': [
         '## Variables',
-        'Las variables \\$HOME y \\$PATH del intérprete, o `$HOME` y `$PATH` como código. Cuesta 5 \\$.',
+        'Las variables \\$HOME y \\$PATH del intérprete, o `$HOME` y `$PATH` como código. Cuesta 5 \\$. En línea $$a+b$$.',
         [
           '| Fórmula | Orden |',
           '|---|---|',
@@ -61,7 +61,7 @@ describe('un libro correcto', () => {
     expect(html).toContain('Cuesta 5 $.');
     expect(html).toContain('<code>cut -d| -f1</code>');
     expect(html).toMatch(/<td>\s*\$PATH\s*<\/td>/u);
-    expect(html.match(/class="katex"/gu)).toHaveLength(2);
+    expect(html.match(/class="katex"/gu)).toHaveLength(3);
   });
 
   it('la guía tiene un ejemplo de cada componente, y todos se pueden copiar tal cual', async () => {
@@ -122,6 +122,8 @@ describe('un libro con un error no se publica', () => {
         'Las variables $HOME y $PATH del intérprete.',
         'Cuesta 5 $ y luego 10 $ más.',
         'En la consola: $ ls y luego $ pwd.',
+        'En Bash, $$ es el PID del proceso y $$ el mismo.',
+        'En un Makefile, $$HOME y $$PATH pasan al shell.',
       ].join('\n\n'),
     });
     expect(bien).toBe(false);
@@ -131,6 +133,8 @@ describe('un libro con un error no se publica', () => {
     expect(registro).toMatch(/terminal\.mdx:3:\d+/u);
     expect(registro).toContain('· Línea 5: «$ y luego 10 $» no es una fórmula clara');
     expect(registro).toContain('· Línea 7: «$ ls y luego $» no es una fórmula clara');
+    expect(registro).toContain('· Línea 9: «$$ es el PID del proceso y $$» no es una fórmula clara');
+    expect(registro).toContain('· Línea 11: «$$HOME y $$» no es una fórmula clara');
   });
 
   it('un enlace dentro de una fórmula', async () => {
@@ -151,6 +155,19 @@ describe('un libro con un error no se publica', () => {
       'La fórmula «$|x|$» lleva una «|», y en una tabla esa barra parte la celda en dos',
     );
     expect(registro).toMatch(/tabla\.mdx:5:\d+/u);
+  });
+
+  it.each([
+    ['| $|x|$ | B |\n|---|---|\n| 1 | 2 |', 'La fórmula «$|x|$» lleva una «|»'],
+    ['| `a|b` | B |\n|---|---|\n| 1 | 2 |', 'El código «`a|b`» lleva una «|»'],
+    ['$|x|$ | Nombre\n---|---\n1 | valor', 'La fórmula «$|x|$» lleva una «|»'],
+  ])('una barra en la cabecera de una tabla (%s)', async (tabla, aviso) => {
+    const { bien, registro } = await construir('cabecera-partida', {
+      'v1/cabecera.mdx': `## Cabecera\n\n${tabla}`,
+    });
+    expect(bien).toBe(false);
+    expect(registro).toContain(aviso);
+    expect(registro).toMatch(/cabecera\.mdx:3:\d+/u);
   });
 
   it('una fórmula en un titular', async () => {

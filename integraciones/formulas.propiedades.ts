@@ -50,19 +50,19 @@ describe('barraQueParteLaCelda', () => {
 });
 
 describe('dolaresDudosos', () => {
-  test.prop([pegado, fc.constantFrom('', ' ', '.', ',', '(', ')', '¿', '-')])(
-    'una fórmula clara entre espacios o signos de puntuación lo es siempre',
-    (dentro, alrededor) => {
-      const texto = `${alrededor}$${dentro}$${alrededor}`;
+  test.prop([pegado, fc.constantFrom('$', '$$'), fc.constantFrom('', ' ', '.', ',', '(', ')', '¿', '-')])(
+    'una fórmula clara entre espacios o signos de puntuación lo es siempre, con uno o dos dólares',
+    (dentro, marca, alrededor) => {
+      const texto = `${alrededor}${marca}${dentro}${marca}${alrededor}`;
       expect(dolaresDudosos(texto, alrededor.length, texto.length - alrededor.length)).toBeNull();
     },
   );
 
-  test.prop([pegado, fc.constantFrom('a', 'Z', 'ñ', '5', 'é')])(
+  test.prop([pegado, fc.constantFrom('$', '$$'), fc.constantFrom('a', 'Z', 'ñ', '5', 'é')])(
     'pegada por fuera a una letra o a una cifra, nunca',
-    (dentro, letra) => {
-      const delante = `${letra}$${dentro}$ `;
-      const detras = ` $${dentro}$${letra}`;
+    (dentro, marca, letra) => {
+      const delante = `${letra}${marca}${dentro}${marca} `;
+      const detras = ` ${marca}${dentro}${marca}${letra}`;
       expect(dolaresDudosos(delante, 1, delante.length - 1)).toBe(
         `el dólar que la abre va pegado a «${letra}»`,
       );
@@ -72,25 +72,17 @@ describe('dolaresDudosos', () => {
     },
   );
 
-  test.prop([pegado, fc.constantFrom(' ', '\t', '\n')])(
-    'con un espacio pegado a cualquiera de los dos dólares por dentro, tampoco',
-    (dentro, espacio) => {
-      const alAbrir = ` $${espacio}${dentro}$ `;
-      const alCerrar = ` $${dentro}${espacio}$ `;
+  test.prop([pegado, fc.constantFrom('$', '$$'), fc.constantFrom(' ', '\t', '\n')])(
+    'con un espacio pegado a los dólares por dentro, tampoco',
+    (dentro, marca, espacio) => {
+      const alAbrir = ` ${marca}${espacio}${dentro}${marca} `;
+      const alCerrar = ` ${marca}${dentro}${espacio}${marca} `;
       expect(dolaresDudosos(alAbrir, 1, alAbrir.length - 1)).toBe(
         'el dólar que la abre va seguido de un espacio',
       );
       expect(dolaresDudosos(alCerrar, 1, alCerrar.length - 1)).toBe(
         'el dólar que la cierra va detrás de un espacio',
       );
-    },
-  );
-
-  test.prop([pegado, fc.constantFrom('', ' ', 'a', '5'), fc.constantFrom('', ' ', '\n')])(
-    'con dos dólares a cada lado nunca hay duda, haya espacios o letras alrededor',
-    (dentro, fuera, hueco) => {
-      const texto = `${fuera}$$${hueco}${dentro}${hueco}$$${fuera}`;
-      expect(dolaresDudosos(texto, fuera.length, texto.length - fuera.length)).toBeNull();
     },
   );
 });

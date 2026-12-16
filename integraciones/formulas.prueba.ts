@@ -16,10 +16,10 @@ describe('dolaresDudosos', () => {
     expect(juzgar('$x$ al principio', '$x$')).toBeNull();
     expect(juzgar('El $n$-ésimo, ($k$) y ¿$y$?', '$n$')).toBeNull();
     expect(juzgar('El $n$-ésimo, ($k$) y ¿$y$?', '$k$')).toBeNull();
-    expect(juzgar('Con dos, el espacio vale: $$ x $$ en línea.', '$$ x $$')).toBeNull();
+    expect(juzgar('En línea $$a+b$$ bien.', '$$a+b$$')).toBeNull();
   });
 
-  test('los dólares de la terminal o de un precio no son una fórmula clara', () => {
+  test('los dólares de la terminal, de un precio o de Bash/Makefile no son una fórmula clara', () => {
     expect(juzgar('Las variables $HOME y $PATH del intérprete.', '$HOME y $')).toBe(
       'el dólar que la cierra va detrás de un espacio',
     );
@@ -29,12 +29,20 @@ describe('dolaresDudosos', () => {
     expect(juzgar('En la consola: $ ls y luego $ pwd.', '$ ls y luego $')).toBe(
       'el dólar que la abre va seguido de un espacio',
     );
+    expect(juzgar('En Bash, $$ es el PID del proceso y $$ el mismo.', '$$ es el PID del proceso y $$')).toBe(
+      'el dólar que la abre va seguido de un espacio',
+    );
+    expect(juzgar('En un Makefile, $$HOME y $$PATH pasan al shell.', '$$HOME y $$')).toBe(
+      'el dólar que la cierra va detrás de un espacio',
+    );
   });
 
   test('ni los que van pegados a una palabra o a una cifra por fuera', () => {
     expect(juzgar('Valen $a$5 cada uno.', '$a$')).toBe('el dólar que la cierra va pegado a «5»');
     expect(juzgar('Mira $HOME/$USER ahora.', '$HOME/$')).toBe('el dólar que la cierra va pegado a «U»');
     expect(juzgar('Son US$5 y 3US$ más.', '$5 y 3US$')).toBe('el dólar que la abre va pegado a «S»');
+    expect(juzgar('Un a$$x$$ mal pegado.', '$$x$$')).toBe('el dólar que la abre va pegado a «a»');
+    expect(juzgar('Un $$x$$5 mal pegado.', '$$x$$')).toBe('el dólar que la cierra va pegado a «5»');
   });
 });
 
@@ -161,6 +169,29 @@ describe('complemento formulas', () => {
     expect(() => aplicar(fuente, [nodo('tr', [], posicion(fuente, fuente, 4))])).toThrow(
       /El código «`a\|b`» lleva una «\|».*Escríbela como \\\|/u,
     );
+  });
+
+  test('una barra en la cabecera de una tabla que se deshizo en párrafo también detiene la construcción', () => {
+    for (const [fuente, esperado] of [
+      ['| $|x|$ | B |\n|---|---|\n| 1 | 2 |', /La fórmula «\$\|x\|\$» lleva una «\|»/u],
+      ['| `a|b` | B |\n|---|---|\n| 1 | 2 |', /El código «`a\|b`» lleva una «\|»/u],
+      ['$|x|$ | Nombre\n---|---\n1 | valor', /La fórmula «\$\|x\|\$» lleva una «\|»/u],
+      ['> | $|x|$ | B |\n> |---|---|\n> | 1 | 2 |', /La fórmula «\$\|x\|\$» lleva una «\|»/u],
+    ] as const) {
+      expect(() => aplicar(fuente, [nodo('p', [], posicion(fuente, fuente, 3))])).toThrow(esperado);
+    }
+
+    const conLineaAntes = 'Mira esto:\n| $|x|$ | B |\n|---|---|';
+    let linea = 0;
+    try {
+      aplicar(conLineaAntes, [nodo('p', [], posicion(conLineaAntes, conLineaAntes, 5))]);
+    } catch (error) {
+      if (error instanceof Error && 'line' in error && typeof error.line === 'number') linea = error.line;
+    }
+    expect(linea).toBe(6);
+
+    const sinTabla = 'Un párrafo con $|x|$ y luego\n---\npero sin barra separadora.';
+    expect(() => aplicar(sinTabla, [nodo('p', [], posicion(sinTabla, sinTabla, 1))])).not.toThrow();
   });
 
   test('reúne varios problemas del mismo capítulo y solo escribe cada arreglo una vez', () => {

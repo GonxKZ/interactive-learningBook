@@ -64,14 +64,13 @@ const ALFANUMERICO = /^[\p{L}\p{N}]$/u;
 /**
  * Por qué lo escrito entre `inicio` y `fin` (dólares incluidos) no es una fórmula clara; `null` si lo es.
  * Sigue la regla de Pandoc y la endurece: cada dólar va pegado a la fórmula por dentro y por fuera no
- * toca una letra ni una cifra. Así, ni `$HOME y $PATH` ni `US$5 y 3US$` pasan por fórmulas. Con dos
- * dólares a cada lado no hay duda posible, y los espacios valen.
+ * toca una letra ni una cifra. Así, ni `$HOME y $PATH`, ni `US$5 y 3US$`, ni `$$` de Bash o de Makefile en
+ * línea pasan por fórmulas. Las fórmulas en bloque (`$$` en su propia línea) no pasan por aquí.
  */
 export function dolaresDudosos(fuente: string, inicio: number, fin: number): string | null {
   const escrito = fuente.slice(inicio, fin);
-  if (escrito.startsWith('$$')) return null;
-  if (/^\$\s/u.test(escrito)) return 'el dólar que la abre va seguido de un espacio';
-  if (/\s\$$/u.test(escrito)) return 'el dólar que la cierra va detrás de un espacio';
+  if (/^\$+\s/u.test(escrito)) return 'el dólar que la abre va seguido de un espacio';
+  if (/\s\$+$/u.test(escrito)) return 'el dólar que la cierra va detrás de un espacio';
   const antes = fuente.charAt(inicio - 1);
   if (ALFANUMERICO.test(antes)) return `el dólar que la abre va pegado a «${antes}»`;
   const despues = fuente.charAt(fin);
@@ -228,6 +227,38 @@ function llevaFormulaClara(elemento: Element, fuente: string): boolean {
   return lleva;
 }
 
+const quitarCita = (linea: string): string => linea.replace(/^(?:\s*>\s*)+/u, '');
+
+/** Si `linea` es la fila separadora de una tabla GFM (`|---|---|`, `---|---`, `| :--- |`, …). */
+function esSeparadorDeTabla(linea: string): boolean {
+  const limpia = linea.trim();
+  if (!limpia.includes('|')) return false;
+  const interior = limpia.replace(/^\|/u, '').replace(/\|$/u, '');
+  const celdas = interior.split('|');
+  return celdas.length > 0 && celdas.every((celda) => /^\s*:?-+:?\s*$/u.test(celda));
+}
+
+function lugarEnLinea(lugar: Lugar, desplazamiento: number): Lugar {
+  if (lugar === undefined || desplazamiento === 0) return lugar;
+  const linea = lugar.start.line + desplazamiento;
+  return { start: { line: linea, column: 1 }, end: { line: linea, column: 1 } };
+}
+
+function problemaDeBarra(partida: BarraSuelta, lugar: Lugar): Problema {
+  if (partida.es === 'formula') {
+    return {
+      lugar,
+      que: `La fórmula «${partida.escrito}» lleva una «|», y en una tabla esa barra parte la celda en dos`,
+      arreglo: 'Escríbela como \\vert, o como \\mid si se lee «tal que»',
+    };
+  }
+  return {
+    lugar,
+    que: `El código «${partida.escrito}» lleva una «|», y en una tabla esa barra parte la celda en dos`,
+    arreglo: 'Escríbela como \\|',
+  };
+}
+
 /** Lo que se publicaría mal sin que ninguna fórmula falle al dibujarse, en el orden en que aparece. */
 function problemasAlrededor(arbol: Root, fuente: string): readonly Problema[] {
   const problemas: Problema[] = [];
@@ -247,18 +278,15 @@ function problemasAlrededor(arbol: Root, fuente: string): readonly Problema[] {
     }
     if (elemento.tagName === 'tr' && escrito !== null) {
       const partida = barraQueParteLaCelda(escrito);
-      if (partida?.es === 'formula') {
-        problemas.push({
-          lugar,
-          que: `La fórmula «${partida.escrito}» lleva una «|», y en una tabla esa barra parte la celda en dos`,
-          arreglo: 'Escríbela como \\vert, o como \\mid si se lee «tal que»',
-        });
-      } else if (partida?.es === 'codigo') {
-        problemas.push({
-          lugar,
-          que: `El código «${partida.escrito}» lleva una «|», y en una tabla esa barra parte la celda en dos`,
-          arreglo: 'Escríbela como \\|',
-        });
+      if (partida !== null) problemas.push(problemaDeBarra(partida, lugar));
+      return undefined;
+    }
+    if (elemento.tagName === 'p' && escrito !== null) {
+      const lineas = escrito.split(/\r?\n/u);
+      for (let i = 0; i + 1 < lineas.length; i += 1) {
+        if (!esSeparadorDeTabla(quitarCita(lineas[i + 1] ?? ''))) continue;
+        const partida = barraQueParteLaCelda(quitarCita(lineas[i] ?? ''));
+        if (partida !== null) problemas.push(problemaDeBarra(partida, lugarEnLinea(lugar, i)));
       }
       return undefined;
     }

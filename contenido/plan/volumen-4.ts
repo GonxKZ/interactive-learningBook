@@ -159,7 +159,7 @@ const historiaDeCpp = planificar({
     {
       id: 'de-cfront-al-arm',
       compromiso:
-        'Qué entró entre C++ 1.0 (1985) y el manual anotado de 1990: funciones virtuales, sobrecarga, referencias, herencia múltiple, y las plantillas y excepciones diseñadas en 1988 y 1989.',
+        'Qué añadió el paso de C con clases a C++ en 1985 (funciones virtuales, sobrecarga de funciones y operadores, referencias y const) y qué llegó hasta el manual anotado de 1990: punteros a miembro, protected, herencia múltiple en la versión 2.0 de 1989, y las plantillas y las excepciones que el manual ya define.',
     },
     {
       id: 'cpp98-y-cpp03',
@@ -194,7 +194,7 @@ const historiaDeCpp = planificar({
     {
       id: 'vida-de-una-propuesta',
       compromiso:
-        'La vida de una propuesta seguida en un caso real, P0847 (deducing this): sus siete revisiones, la redacción final, la votación, la publicación en C++23 y su llegada a GCC y Clang.',
+        'La vida de una propuesta seguida en un caso real, P0847 (deducing this): sus revisiones de R0 a R7, la redacción final, la votación, la publicación en C++23 y su llegada a GCC y Clang.',
     },
     {
       id: 'cero-sobrecoste',
@@ -988,6 +988,7 @@ const funciones = planificar({
     '07-spec-2026-eel-dcl-inline',
     '07-spec-2026-eel-except-spec',
     '07-spec-2023-wg21-cpp23-n4950',
+    '06-2026-itanium-cxx-abi',
   ],
 });
 

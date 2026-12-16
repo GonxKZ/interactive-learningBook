@@ -28,10 +28,14 @@ declare global {
   }
 }
 
+const INICIO = new Date('2026-12-16T09:00:00Z');
+
+/** El reloj de la página se para al acabar de cargar: solo avanza lo que la prueba le diga. */
 async function abrir(pagina: Page): Promise<void> {
-  await pagina.clock.install();
+  await pagina.clock.install({ time: INICIO });
   await abrirConModulos(pagina, PAGINA);
   await pagina.waitForFunction(() => document.readyState === 'complete');
+  await pagina.clock.pauseAt(new Date(INICIO.getTime() + 60_000));
 }
 
 /**

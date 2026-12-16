@@ -35,6 +35,8 @@ const fragmento: fc.Arbitrary<Fragmento> = fc.oneof(
     texto: fc.option(sinBordes),
   }),
 );
+const conEscapes = (texto: string): string => escribirMarcado([{ clase: 'texto', texto }]);
+
 /** Dos textos seguidos son uno solo, y dos realces pegados no se distinguen: entre ellos va un texto. */
 const parrafos = fc
   .array(fragmento, { maxLength: 8 })
@@ -55,6 +57,16 @@ describe('leyes del marcado', () => {
     const { fragmentos } = analizarMarcado(fuente);
     expect(analizarMarcado(escribirMarcado(fragmentos))).toEqual({ fragmentos, errores: [] });
   });
+
+  test.prop([fc.stringMatching(/^[a-z0-9áñ]{1,4}$/u), sinBordes, fc.constantFrom('*', '**')])(
+    'un realce pegado a una palabra nunca se da por bueno',
+    (palabra, realzado, marca) => {
+      const texto = conEscapes(realzado);
+      for (const fuente of [`${palabra}${marca}${texto}${marca}`, `${marca}${texto}${marca}${palabra}`]) {
+        expect(analizarMarcado(fuente).errores).not.toEqual([]);
+      }
+    },
+  );
 
   test.prop([conMarcas])('nunca produce fragmentos vacíos ni dos textos seguidos', (fuente) => {
     const { fragmentos } = analizarMarcado(fuente);

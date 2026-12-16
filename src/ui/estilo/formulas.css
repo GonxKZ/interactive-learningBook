@@ -1,0 +1,15 @@
+/*
+ * Hoja de estilos de KaTeX, de la misma versión que dibuja las fórmulas al construir. La carga sola cada
+ * capítulo que tiene fórmulas (integraciones/formulas.ts); un componente que dibuje las suyas la importa.
+ *
+ * Va en la capa «componentes» para que la tipografía del libro pueda ajustarla.
+ */
+@layer base, armazon, componentes, utilidades;
+@import 'katex/dist/katex.min.css' layer(componentes);
+
+@layer componentes {
+  /* Una fórmula más ancha que la columna se desplaza dentro de su caja, no la página entera. */
+  .katex-display {
+    overflow: auto hidden;
+  }
+}

@@ -10,12 +10,20 @@
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { cargar, CORRECCIONES, RAIZ, SELLO } from './archivos.ts';
+import { type Carga, cargar, CORRECCIONES, RAIZ, SELLO } from './archivos.ts';
 import { revisar } from './revision.ts';
 
 const { values } = parseArgs({ options: { sellar: { type: 'boolean', default: false } } });
 
-const { entrada, biblioteca } = cargar(process.env['BIBLIOTECA_RAIZ']);
+let carga: Carga;
+try {
+  carga = cargar(process.env['BIBLIOTECA_RAIZ']);
+} catch (error) {
+  // Un archivo que falta o que está mal escrito: basta con decir cuál, sin la traza.
+  console.error(`✗ ${error instanceof Error ? error.message : String(error)}`);
+  process.exit(1);
+}
+const { entrada, biblioteca } = carga;
 const { defectos, defectosDelSello, avisos, selloNuevo } = revisar(entrada);
 const { correcciones, original } = entrada;
 

@@ -1,7 +1,7 @@
 /** Lee de disco las correcciones, el sello y, si hay biblioteca, el grafo original. */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { GRAFO, localizarBiblioteca } from './biblioteca.ts';
+import { CATALOGO, GRAFO, localizarBiblioteca } from './biblioteca.ts';
 import { leerCorrecciones } from './correcciones.ts';
 import { leerGrafo } from './grafo.ts';
 import { type Entrada } from './revision.ts';
@@ -17,7 +17,7 @@ export interface Carga {
   readonly biblioteca: string | null;
 }
 
-/** `variable` es el valor de BIBLIOTECA_RAIZ. */
+/** `variable` es el valor de BIBLIOTECA_RAIZ. Si falta un archivo, el error dice cuál. */
 export function cargar(variable: string | undefined): Carga {
   const correcciones = leerCorrecciones(leerJson(path.join(RAIZ, CORRECCIONES)));
   const rutaDelSello = path.join(RAIZ, SELLO);
@@ -25,7 +25,11 @@ export function cargar(variable: string | undefined): Carga {
   const biblioteca = localizarBiblioteca(RAIZ, existsSync, variable);
   if (biblioteca === null) return { entrada: { correcciones, sello, original: null }, biblioteca };
 
-  const bytes = readFileSync(path.join(biblioteca, GRAFO));
+  const rutaDelGrafo = path.join(biblioteca, GRAFO);
+  if (!existsSync(rutaDelGrafo)) {
+    throw new Error(`En la biblioteca (${biblioteca}) está ${CATALOGO}, pero falta ${GRAFO}.`);
+  }
+  const bytes = readFileSync(rutaDelGrafo);
   const grafo = leerGrafo(JSON.parse(bytes.toString('utf8')));
   return { entrada: { correcciones, sello, original: { grafo, sha256: sha256(bytes) } }, biblioteca };
 }

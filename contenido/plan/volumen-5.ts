@@ -2412,6 +2412,418 @@ export const volumen5: PlanDeVolumen = {
       ],
       lecturas: ['10-2021-yanovski-dang-jung-dreyer-ghostcell-icfp21'],
     }),
+    planificar({
+      id: 'hilos-en-rust',
+      titulo: 'Compartir datos entre hilos en Rust',
+      pregunta:
+        'El mismo contador compartido entre cuatro hilos pierde sumas en Java, es comportamiento indefinido en C++ y en Rust ni siquiera compila. ¿Qué sabe Rust que los otros no comprueban?',
+      promesa:
+        'Sabrás decir si un tipo es Send o Sync y por qué, elegir entre Arc, Mutex, RwLock, atómicos y hilos con ámbito, y explicar qué trata cada lenguaje como carrera de datos y qué consecuencias tiene.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'una-carrera-en-tres-lenguajes',
+          compromiso:
+            'El mismo contador compartido en Java (sumas perdidas medidas), C++ (comportamiento indefinido que detecta ThreadSanitizer) y Rust (error de compilación).',
+        },
+        {
+          id: 'modelo-de-memoria-de-java',
+          compromiso:
+            'Qué garantiza el modelo de memoria de Java de 2005: consistencia secuencial sin carreras y, con carreras, nada de valores sacados de la nada, para no romper la seguridad del lenguaje.',
+        },
+        {
+          id: 'send',
+          compromiso:
+            'Qué significa que un tipo sea Send (se puede mover a otro hilo), por qué Rc no lo es y el error E0277 al intentarlo.',
+        },
+        {
+          id: 'sync',
+          compromiso:
+            'Qué significa que un tipo sea Sync (se puede compartir &T entre hilos) y la regla de RFC 458: &T es Send si y solo si T es Sync.',
+        },
+        {
+          id: 'rasgos-automaticos',
+          compromiso:
+            'Por qué Send y Sync se implementan solos según los campos de un tipo, y qué promete quien los implementa a mano con unsafe impl.',
+        },
+        {
+          id: 'capturar-en-un-hilo',
+          compromiso:
+            "Por qué thread::spawn exige move y 'static (E0373), y cómo thread::scope deja prestar variables locales porque los hilos acaban antes del ámbito.",
+        },
+        {
+          id: 'arc',
+          compromiso:
+            'Qué cambia Arc respecto a Rc (contador atómico, lock inc en cada clonación medido) y por qué compartir la propiedad no basta para cambiar los datos.',
+        },
+        {
+          id: 'mutex-y-rwlock',
+          compromiso:
+            'Cómo protege Mutex sus datos (solo se llega a ellos a través del guardián) y cuándo conviene RwLock.',
+        },
+        {
+          id: 'envenenamiento',
+          compromiso:
+            'Qué es un cerrojo envenenado: un hilo entró en pánico con él cogido, lock devuelve un error y los datos pueden estar a medias.',
+        },
+        {
+          id: 'construir-un-canal-y-un-arc',
+          compromiso:
+            'Un canal de un solo mensaje y un Arc construidos siguiendo los capítulos 5 y 6 de Bos, con los unsafe impl de Send y Sync que piden; el cerrojo giratorio y el futex se construyen en el volumen 6.',
+        },
+        {
+          id: 'particulas-en-paralelo',
+          compromiso:
+            'Las partículas actualizadas por varios hilos con thread::scope y chunks_mut, sin Arc ni Mutex, con el tiempo medido frente a un solo hilo.',
+        },
+        {
+          id: 'lo-que-rust-no-impide',
+          compromiso:
+            'Lo que sigue pudiendo pasar en Rust seguro: interbloqueos, carreras lógicas entre operaciones correctas por separado y fugas.',
+        },
+        {
+          id: 'escena-de-hilos',
+          compromiso:
+            'La escena del laboratorio 7 sobre hilos: la mutación concurrente que Rust rechaza al compilar y las dos formas de arreglarla.',
+        },
+      ],
+      prerrequisitos: ['mutabilidad-interior', 'hilos'],
+      dialogaCon: [
+        'concurrencia-y-paralelismo',
+        'exclusion-mutua',
+        'ocurre-antes',
+        'acquire-y-release',
+        'modelos-de-memoria-reales',
+        'cpython-en-marcha',
+        'patrones-de-concurrencia',
+      ],
+      hiperaristas: ['he-concurrency-and-memory-models'],
+      laboratorios: ['lab07'],
+      instrumentos: ['ins-una-carrera-en-tres-lenguajes'],
+      laminas: ['lam-send-y-sync'],
+      rayosx: ['rx-clonar-arc'],
+      terminos: ['send', 'sync', 'rasgo-automatico', 'hilo-con-ambito', 'envenenamiento-de-cerrojo'],
+      fuentes: [
+        '09-2005-manson-pugh-adve-the-java-memory-model',
+        '10-2014-rfc-0458-send-improvements',
+        '10-2026-rust-std-send',
+        '10-2026-rust-std-sync',
+        '10-2026-rust-std-arc',
+        '10-2023-bos-basics',
+        '10-2023-bos-building-channels',
+        '10-2023-bos-building-arc',
+      ],
+      lecturas: [
+        '10-2023-bos-foreword',
+        '10-2023-bos-preface',
+        '10-2023-bos-atomics',
+        '10-2023-bos-memory-ordering',
+        '10-2023-bos-hardware',
+        '10-2023-bos-os-primitives',
+        '10-2023-bos-building-spinlock',
+        '10-2023-bos-building-locks',
+        '10-2023-bos-inspiration',
+        '10-2023-bos-index',
+        '10-2026-google-comprehensive-rust-print',
+      ],
+      hilos: ['particulas'],
+    }),
+    planificar({
+      id: 'futuros-y-pin',
+      titulo: 'Futuros y Pin en Rust',
+      pregunta:
+        'Llamo a una función async de Rust y no pasa nada hasta que alguien hace await. ¿Qué devuelve entonces, dónde guarda sus variables y por qué de repente hace falta Pin?',
+      promesa:
+        'Sabrás dibujar la máquina de estados de una función async con lo que guarda cada estado, explicar cómo la hace avanzar un ejecutor y por qué un valor que se apunta a sí mismo no se puede mover.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'futuro-como-maquina-de-estados',
+          compromiso:
+            'Qué genera el compilador con una función async: un tipo con un estado por cada await y las variables que sobreviven a cada espera, con los 120 bytes medidos.',
+        },
+        {
+          id: 'poll-y-pending',
+          compromiso:
+            'Cómo avanza un futuro: alguien llama a poll, el futuro devuelve Ready o Pending, y nadie lo ejecuta si nadie lo sondea.',
+        },
+        {
+          id: 'despertadores',
+          compromiso:
+            'Para qué sirve el Waker que llega en el Context: avisar al ejecutor de que vale la pena volver a sondear, para que no tenga que preguntar en bucle.',
+        },
+        {
+          id: 'ejecutores',
+          compromiso:
+            'Qué hace un ejecutor (guardar tareas, sondearlas cuando las despiertan) con uno de juguete construido paso a paso, y por qué Rust no trae uno en la biblioteca estándar.',
+        },
+        {
+          id: 'futuros-sin-reserva',
+          compromiso:
+            'Por qué un futuro de Rust puede vivir en la pila sin reservar memoria, al contrario que una corutina de C++20 o de Python, y cuándo hace falta Box::pin.',
+        },
+        {
+          id: 'valores-que-se-apuntan',
+          compromiso:
+            'Por qué un futuro puede guardar una referencia a su propio búfer y qué pasa si se mueve: el puntero sigue en la dirección vieja, medido en esta máquina.',
+        },
+        {
+          id: 'pin',
+          compromiso:
+            'Qué es Pin: un envoltorio que impide obtener &mut T, y por tanto mover T, cuando T no es Unpin (RFC 2349).',
+        },
+        {
+          id: 'unpin',
+          compromiso:
+            'Qué tipos son Unpin (casi todos), por qué PhantomPinned quita esa marca y el E0277 que aparece al usarlo donde se pide Unpin.',
+        },
+        {
+          id: 'proyeccion-y-drop',
+          compromiso:
+            'Qué es proyectar un Pin a un campo, cuándo es seguro y qué garantía de drop exige Pin para listas intrusivas.',
+        },
+        {
+          id: 'historia-de-pin',
+          compromiso:
+            'Por qué Rust eligió Pin en 2018 y descartó los tipos que no se mueven nunca, contado por boats en 2024, y lo que eso costó en dificultad.',
+        },
+        {
+          id: 'cancelar-un-futuro',
+          compromiso:
+            'Qué pasa al soltar un futuro a medias: se ejecutan los drop de lo que guardaba y el resto nunca ocurre, y por qué eso obliga a pensar en estados intermedios.',
+        },
+        {
+          id: 'pinned-de-cuda',
+          compromiso:
+            'El falso amigo: la memoria fijada de CUDA es memoria del sistema bloqueada en RAM para que la GPU copie sin búfer intermedio, más de dos veces más rápida según NVIDIA, y no tiene nada que ver con Pin.',
+        },
+      ],
+      prerrequisitos: ['asincronia', 'lifetimes', 'corutinas'],
+      dialogaCon: ['corutinas-en-cpp', 'hilos-en-rust', 'unsafe-rust', 'memoria-unificada'],
+      hitos: ['ms-2018-rust-pin-async-vs-cuda-pinned'],
+      hiperaristas: ['he-full-stack-memory-and-ownership'],
+      instrumentos: ['ins-poll-y-despertar'],
+      laminas: ['lam-maquina-de-estados-de-un-futuro', 'lam-dos-pinned'],
+      rayosx: ['rx-tamano-de-un-futuro'],
+      terminos: ['anclaje', 'estructura-autorreferencial', 'ejecutor-asincrono', 'despertador'],
+      fuentes: [
+        '10-2018-rfc-2349-pin',
+        '10-2018-rfc-2394-async-await',
+        '10-2026-rust-std-pin',
+        '10-2024-without-boats-pin',
+        '10-2026-rust-async-book-print',
+        '10-2012-nvidia-how-to-optimize-data-transfers-cuda-pinned-memory',
+      ],
+    }),
+    planificar({
+      id: 'unsafe-rust',
+      titulo: 'Lo que permite unsafe y lo que exige a cambio',
+      pregunta:
+        'Si escribo unsafe en Rust, ¿estoy volviendo a escribir C? ¿Qué me deja hacer de más, qué tengo que garantizar yo y cómo sé si lo he hecho bien?',
+      promesa:
+        'Sabrás qué cinco cosas añade unsafe, escribir y revisar una función insegura detrás de una interfaz segura, distinguir los invariantes de validez y de seguridad, y explicar por qué un puntero es más que una dirección.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'las-cinco-operaciones',
+          compromiso:
+            'Las cinco cosas que unsafe permite (punteros crudos, funciones y rasgos unsafe, estáticos mutables, uniones) y por qué el comprobador de préstamos sigue activo dentro.',
+        },
+        {
+          id: 'comportamiento-indefinido-en-rust',
+          compromiso:
+            'Qué cuenta como comportamiento indefinido en Rust según la Reference, y por qué un uso tras liberar puede imprimir un número y acabar bien, medido con y sin AddressSanitizer.',
+        },
+        {
+          id: 'validez-y-seguridad',
+          compromiso:
+            'Los dos invariantes de Jung: el de validez, que un valor cumple siempre (un bool vale 0 o 1), y el de seguridad, que las funciones seguras pueden suponer.',
+        },
+        {
+          id: 'memoria-sin-inicializar',
+          compromiso:
+            'Por qué leer memoria sin inicializar es indefinido aunque el hardware devuelva algún byte, y cómo se trabaja con MaybeUninit.',
+        },
+        {
+          id: 'abstraccion-segura',
+          compromiso:
+            'Cómo se encierra unsafe detrás de una interfaz segura, con split_at_mut escrito a mano y la lista de condiciones que sostiene.',
+        },
+        {
+          id: 'procedencia',
+          compromiso:
+            'Qué es la procedencia de un puntero según RFC 3559 y la serie «Pointers Are Complicated», y qué cambian la procedencia estricta y la expuesta de std::ptr.',
+        },
+        {
+          id: 'modelos-de-aliasing',
+          compromiso:
+            'Qué definen Stacked Borrows y Tree Borrows: cuándo un puntero crudo puede seguir usándose después de crear un &mut, y la optimización que lo exige (escribe_dos devuelve una constante en Rust y vuelve a leer en C).',
+        },
+        {
+          id: 'unsafe-en-la-practica',
+          compromiso:
+            'Cuánto unsafe hay en los paquetes reales (el 76,4 % sin nada, según Astrauskas) y qué errores encontraron Qin y otros en 850 usos y 170 fallos.',
+        },
+        {
+          id: 'rustbelt',
+          compromiso:
+            'Qué demostró RustBelt en 2018: una biblioteca con unsafe que cumple sus condiciones no rompe la seguridad del programa que la usa.',
+        },
+        {
+          id: 'atributos-unsafe',
+          compromiso:
+            'Por qué la edición 2024 exige #[unsafe(no_mangle)] (RFC 3325): un atributo podía provocar comportamiento indefinido sin ningún bloque unsafe.',
+        },
+        {
+          id: 'sin-biblioteca-estandar',
+          compromiso:
+            'Qué cambia en un programa #![no_std]: solo core y alloc, un panic_handler propio y nada de println!, compilado en esta máquina.',
+        },
+        {
+          id: 'herramientas-para-unsafe',
+          compromiso:
+            'Qué encuentra cada herramienta en código unsafe (AddressSanitizer, Miri, valgrind) y qué no puede encontrar ninguna.',
+        },
+      ],
+      prerrequisitos: ['mutabilidad-interior', 'procedencia-de-punteros', 'comportamiento-indefinido'],
+      dialogaCon: ['errores-de-memoria', 'detectores-de-memoria', 'arranque-sin-sistema', 'futuros-y-pin'],
+      hitos: ['ms-2018-rustbelt-stacked-tree-borrows'],
+      hiperaristas: ['he-provenance-aliasing-and-memory-safety', 'he-embedded-freestanding-and-real-time'],
+      instrumentos: ['ins-frontera-segura'],
+      laminas: ['lam-dos-invariantes', 'lam-puntero-con-procedencia'],
+      rayosx: ['rx-uso-tras-liberar', 'rx-dos-mut-que-no-se-solapan'],
+      terminos: [
+        'codigo-inseguro',
+        'puntero-crudo',
+        'invariante-de-validez',
+        'invariante-de-seguridad',
+        'abstraccion-segura',
+        'modelo-de-aliasing',
+        'sin-biblioteca-estandar',
+      ],
+      fuentes: [
+        '10-2026-rustonomicon-print',
+        '10-2018-jung-two-kinds-of-invariants',
+        '10-2019-jung-what-the-hardware-does-is-not-what-your-program-does',
+        '04-guia_curso-2018-ralfj-ptr1',
+        '04-guia_curso-2020-ralfj-ptr2',
+        '04-guia_curso-2022-ralfj-ptr3',
+        '10-2023-rfc-3559-rust-has-provenance',
+        '10-2026-rust-std-ptr-provenance',
+        '04-paper-2020-jung-stacked-borrows-2020',
+        '10-2023-villani-tree-borrows-internship-report',
+        '10-2020-astrauskas-et-al-how-do-programmers-use-unsafe-rust-oopsla20',
+        '10-2020-qin-et-al-understanding-memory-thread-safety-rust-pldi20',
+        '10-2026-unsafe-code-guidelines-print',
+        '10-2022-rfc-3325-unsafe-attributes',
+        '10-2018-jung-et-al-rustbelt-popl18',
+      ],
+      lecturas: [
+        '10-ref-2025-tree-borrows-pldi-2025-pacmpl-9-article-188-distinguished-pa',
+        '10-2020-jung-phd-thesis-understanding-evolving-rust',
+        '10-2026-google-comprehensive-rust-print',
+      ],
+    }),
+    planificar({
+      id: 'verificar-rust',
+      titulo: 'Demostrar que un programa en Rust es correcto',
+      pregunta:
+        'Mi función pasa un millón de pruebas y aun así falla con un valor concreto. ¿Se puede demostrar que un programa en Rust hace lo que debe, y en qué le ayuda el sistema de tipos a quien lo demuestra?',
+      promesa:
+        'Sabrás qué diferencia hay entre probar y demostrar, leer una regla de lógica de separación, y decir qué demuestran RustBelt, Prusti, Aeneas y RefinedRust y qué dejan fuera.',
+      bloques: ['K'],
+      temas: [
+        {
+          id: 'probar-no-es-demostrar',
+          compromiso:
+            'Por qué un millón de pruebas al azar no encontraron el fallo de valor_absoluto con i32::MIN, medido en esta máquina, y qué cubre una demostración que no cubren las pruebas.',
+        },
+        {
+          id: 'logica-de-separacion',
+          compromiso:
+            'Qué es la lógica de separación: afirmaciones sobre trozos de memoria que no se solapan, el operador que los junta y la regla del marco.',
+        },
+        {
+          id: 'iris',
+          compromiso:
+            'Qué añade Iris a la lógica de separación (concurrencia, recursos fantasma) y por qué está implementada dentro de Coq.',
+        },
+        {
+          id: 'tipado-semantico',
+          compromiso:
+            'La idea de RustBelt: dar a cada tipo un significado en lógica de separación y demostrar que una biblioteca con unsafe lo respeta.',
+        },
+        {
+          id: 'rustbelt-y-memoria-relajada',
+          compromiso:
+            'Cómo al extender RustBelt a la memoria relajada apareció una carrera de datos real en Arc que se arregló en Rust en 2018.',
+        },
+        {
+          id: 'variables-de-profecia',
+          compromiso:
+            'Qué es una variable de profecía (razonar ahora con un valor que el programa decidirá después) y para qué la necesitan las demostraciones de estructuras concurrentes.',
+        },
+        {
+          id: 'prusti',
+          compromiso:
+            'Cómo demuestra Prusti que no hay pánicos ni desbordamientos, y qué trabajo le ahorra que en Rust seguro la memoria sea compartida o mutable, nunca las dos cosas.',
+        },
+        {
+          id: 'oxide',
+          compromiso:
+            'Qué formaliza Oxide del comprobador de préstamos y por qué hacía falta una semántica escrita para hablar con precisión de Rust.',
+        },
+        {
+          id: 'aeneas',
+          compromiso:
+            'Cómo Aeneas traduce Rust seguro a funciones puras sin direcciones ni memoria, y por qué no admite mutabilidad interior ni unsafe.',
+        },
+        {
+          id: 'refinedc-y-refinedrust',
+          compromiso:
+            'Qué son los tipos refinados de RefinedC y cómo RefinedRust los lleva al código unsafe, con la verificación de una variante de Vec.',
+        },
+        {
+          id: 'verificar-entre-lenguajes',
+          compromiso:
+            'El problema que ataca DimSum: demostrar programas que mezclan un lenguaje de alto nivel con ensamblador.',
+        },
+        {
+          id: 'que-queda-sin-demostrar',
+          compromiso:
+            'Lo que estas herramientas no cubren hoy: el compilador, la biblioteca estándar entera y las especificaciones mal escritas.',
+        },
+      ],
+      prerrequisitos: ['unsafe-rust', 'lifetimes'],
+      dialogaCon: ['hilos-en-rust', 'teoria-de-tipos', 'cuatro-regimenes-de-memoria'],
+      hitos: ['ms-2021-rust-polonius-tree-borrows-evolution'],
+      instrumentos: ['ins-regla-del-marco'],
+      laminas: ['lam-familia-de-verificadores'],
+      rayosx: ['rx-pruebas-frente-a-demostracion'],
+      terminos: [
+        'logica-de-separacion',
+        'regla-del-marco',
+        'tipado-semantico',
+        'variable-de-profecia',
+        'tipo-refinado',
+        'verificacion-deductiva',
+      ],
+      fuentes: [
+        '10-2018-jung-et-al-rustbelt-popl18',
+        '10-2018-jung-et-al-iris-from-the-ground-up-jfp18',
+        '10-2021-jung-jourdan-krebbers-dreyer-safe-systems-programming-in-rust-ca',
+        '10-2020-dang-jourdan-kaiser-dreyer-rustbelt-meets-relaxed-memory-popl20',
+        '10-2020-jung-et-al-future-is-ours-prophecy-variables-popl20',
+        '10-2019-astrauskas-et-al-prusti-modular-verification-rust-oopsla19',
+        '10-2022-astrauskas-et-al-prusti-project-formal-verification-rust',
+        '10-2021-weiss-et-al-oxide-essence-of-rust-v4',
+        '10-2022-ho-protzenko-aeneas-rust-verification-icfp22',
+        '10-2021-sammler-et-al-refinedc-pldi21',
+        '10-2024-gaher-et-al-refinedrust-pldi24',
+        '10-2023-sammler-et-al-dimsum-popl23',
+      ],
+      lecturas: ['10-2020-jung-phd-thesis-understanding-evolving-rust'],
+    }),
   ],
 };
 

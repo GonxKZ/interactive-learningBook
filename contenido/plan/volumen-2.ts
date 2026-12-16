@@ -15,6 +15,9 @@
  * - `tlb` (nuevo, se parte `traducir-direcciones`): la TLB, su alcance, PCID e invalidación entre
  *   núcleos. `traducir-direcciones` se queda con las tablas, las entradas y los recorridos a mano,
  *   que solos ya llenan un capítulo.
+ * - `paginas-enormes` (nuevo, se parte `medir-la-memoria`): páginas de 2 MiB y 1 GiB, THP,
+ *   hugetlbfs, compactación e hinchazón. `medir-la-memoria` se queda con RSS, PSS, conjunto de
+ *   trabajo, grupos de control y NUMA.
  * - `seccionesOrigen` queda vacío en todo el volumen: las 49 secciones de la conversación de origen
  *   tratan de C++ y las desarrolla el volumen 4.
  * - Al final del archivo hay tres listas que el contrato todavía no recoge: las escenas de lab03 y
@@ -981,6 +984,415 @@ const fallosDePagina = planificar({
   lecturas: ['03-libro-2023-ostep-23-vm-complete', '03-guia_curso-2009-duarte-kernel-mm'],
 });
 
+const archivosEnMemoria = planificar({
+  id: 'archivos-en-memoria',
+  titulo: 'Archivos en la memoria',
+  pregunta:
+    '¿Por qué la segunda vez que abro el mismo archivo grande carga en un instante, y qué gano si en vez de read uso mmap?',
+  promesa:
+    'Sabrás explicar qué es la caché de páginas, qué le pasa al archivo cuando escribes en una proyección compartida o en una privada, cuándo llegan los datos al disco y cómo darle pistas al núcleo.',
+  bloques: ['E'],
+  temas: [
+    {
+      id: 'read-copia-dos-veces',
+      compromiso:
+        'Seguir `read` desde el disco hasta el búfer del programa y explicar por qué los datos pasan antes por la caché de páginas.',
+    },
+    {
+      id: 'cache-de-paginas',
+      compromiso:
+        'Explicar la caché de páginas: trozos de archivo del tamaño de una página, compartidos por todos los procesos y expulsables cuando falta memoria.',
+    },
+    {
+      id: 'la-segunda-lectura',
+      compromiso:
+        'Explicar por qué la segunda lectura de un archivo es mucho más rápida, y comprobar qué páginas de un archivo están ya en memoria con `mincore`.',
+    },
+    {
+      id: 'proyectar-un-archivo',
+      compromiso:
+        'Explicar qué hace `mmap` con un archivo: las páginas virtuales del proceso apuntan a los marcos de la caché y los datos no se copian.',
+    },
+    {
+      id: 'compartida-o-privada',
+      compromiso:
+        'Distinguir `MAP_SHARED` de `MAP_PRIVATE` y predecir qué ven el archivo y los demás procesos después de escribir en cada una.',
+    },
+    {
+      id: 'paginas-sucias',
+      compromiso:
+        'Explicar qué es una página sucia, cuándo la escribe el núcleo en el disco y qué aseguran `msync` y `fsync`.',
+    },
+    {
+      id: 'read-o-mmap',
+      compromiso:
+        'Comparar `read` y `mmap` para leer un archivo grande por lo que cuesta cada una (copias, fallos de página, cambios en las tablas) y decir cuándo conviene cada una.',
+    },
+    {
+      id: 'memoria-anonima',
+      compromiso:
+        'Distinguir las páginas que tienen un archivo detrás de las anónimas, y explicar por qué solo las anónimas necesitan el espacio de intercambio.',
+    },
+    {
+      id: 'madvise',
+      compromiso:
+        'Usar `madvise` para avisar al núcleo de cómo se va a recorrer una región (en orden, al azar, ya no la necesito) y decir qué hace con cada aviso.',
+    },
+    {
+      id: 'mlock',
+      compromiso:
+        'Explicar qué hace `mlock`, quién lo necesita (claves criptográficas, programas de tiempo real) y qué límites le pone el sistema.',
+    },
+    {
+      id: 'mremap',
+      compromiso:
+        'Explicar cómo `mremap` agranda o mueve una proyección cambiando solo las tablas de páginas, sin copiar los datos.',
+    },
+    {
+      id: 'memoria-entre-procesos',
+      compromiso:
+        'Explicar cómo comparten memoria dos procesos (proyectando el mismo archivo o una región anónima compartida antes de `fork`) y qué les falta para usarla como canal.',
+    },
+    {
+      id: 'donde-encaja-la-cache',
+      compromiso:
+        'Situar la caché de páginas entre las llamadas al sistema y cada sistema de archivos concreto, en la capa VFS de Linux.',
+    },
+  ],
+  prerrequisitos: ['fallos-de-pagina'],
+  dialogaCon: ['sistemas-de-archivos', 'reemplazo-de-paginas', 'medir-la-memoria', 'salir-del-proceso'],
+  laboratorios: ['lab03'],
+  laminas: ['lam-read-frente-a-mmap'],
+  instrumentos: ['ins-compartida-o-privada'],
+  rayosx: ['rx-privada-no-llega-al-archivo'],
+  terminos: ['cache-de-paginas', 'proyeccion-de-memoria'],
+  fuentes: [
+    '03-guia_curso-2009-duarte-pagecache',
+    '03-especificacion-2025-linux-mm-concepts',
+    '03-especificacion-2025-kdoc-vfs',
+    '03-libro-2025-xv6-riscv-rev5',
+    '03-especificacion-2025-man-man2_mmap',
+    '03-especificacion-2025-man-man2_madvise',
+    '03-especificacion-2025-man-man2_mincore',
+    '03-especificacion-2025-man-man2_mlock',
+    '03-especificacion-2025-man-man2_mremap',
+    '03-especificacion-2025-kdoc-mm_page_cache',
+    '03-especificacion-2025-freebsd-arch-vm',
+  ],
+});
+
+const reemplazoDePaginas = planificar({
+  id: 'reemplazo-de-paginas',
+  titulo: 'Cuando no cabe todo',
+  pregunta:
+    '¿Por qué el ordenador se arrastra cuando abro una pestaña más, si el disco tiene sitio de sobra?',
+  promesa:
+    'Sabrás simular a mano las políticas de reemplazo de páginas, explicar el conjunto de trabajo de Denning y la hiperpaginación, y leer lo que hace Linux cuando le falta memoria.',
+  bloques: ['E'],
+  temas: [
+    {
+      id: 'la-memoria-como-cache',
+      compromiso:
+        'Explicar por qué la memoria física se comporta como una caché de las páginas de todos los procesos y cuánto cuesta un fallo cuando la página está en el disco.',
+    },
+    {
+      id: 'optima-de-belady',
+      compromiso:
+        'Aplicar la política óptima de Belady a una secuencia de accesos y explicar por qué no se puede usar de verdad pero sirve de vara para medir a las demás.',
+    },
+    {
+      id: 'fifo-y-su-anomalia',
+      compromiso:
+        'Simular FIFO con la secuencia 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5 y comprobar que falla 9 veces con 3 marcos y 10 con 4, aunque tenga más memoria.',
+    },
+    {
+      id: 'lru',
+      compromiso:
+        'Explicar por qué LRU se acerca a la óptima en programas con localidad, con qué patrón falla siempre (un bucle algo mayor que la memoria) y por qué nadie la implementa exacta.',
+    },
+    {
+      id: 'reloj',
+      compromiso:
+        'Simular el algoritmo del reloj con el bit de uso, explicar cómo aproxima LRU con muy poco trabajo y qué añade mirar también el bit de página modificada.',
+    },
+    {
+      id: 'conjunto-de-trabajo',
+      compromiso:
+        'Definir el conjunto de trabajo W(t, τ) como lo hizo Denning en 1968 y usarlo para decidir cuántos marcos necesita un proceso para avanzar.',
+    },
+    {
+      id: 'hiperpaginacion',
+      compromiso:
+        'Explicar la hiperpaginación (cuando la suma de los conjuntos de trabajo no cabe, el sistema se pasa el tiempo moviendo páginas) y reconocerla en una medida.',
+    },
+    {
+      id: 'espacio-de-intercambio',
+      compromiso:
+        'Explicar qué va al espacio de intercambio y qué no, y por qué Chris Down defiende tenerlo aunque sobre memoria.',
+    },
+    {
+      id: 'que-expulsa-linux',
+      compromiso:
+        'Explicar cómo decide Linux qué páginas expulsar, con listas de páginas activas e inactivas o con las generaciones de MGLRU, y qué trato distinto reciben las páginas de archivo y las anónimas.',
+    },
+    {
+      id: 'comprimir-antes-de-escribir',
+      compromiso:
+        'Explicar qué hace zswap (comprimir en memoria las páginas que iban camino del intercambio) y en qué casos compensa.',
+    },
+    {
+      id: 'leer-de-varias-en-varias',
+      compromiso:
+        'Explicar por qué al leer del intercambio se traen varias páginas seguidas (`page-cluster`) y qué se gana o se pierde con ello.',
+    },
+    {
+      id: 'presion-de-memoria',
+      compromiso:
+        'Leer la presión de memoria con PSI (qué fracción del tiempo hubo tareas esperando memoria) y explicar por qué dice más que la memoria libre.',
+    },
+    {
+      id: 'sin-memoria',
+      compromiso:
+        'Explicar qué hace Linux cuando ya no puede liberar nada: el asesino de procesos por falta de memoria, cómo elige a quién matar y cómo se le puede orientar.',
+    },
+    {
+      id: 'recolector-contra-paginacion',
+      compromiso:
+        'Explicar por qué un recolector de basura que recorre un montón medio expulsado al disco convierte cada recolección en hiperpaginación, y qué propuso CRAMM en 2006.',
+    },
+  ],
+  prerrequisitos: ['fallos-de-pagina'],
+  dialogaCon: ['archivos-en-memoria', 'medir-la-memoria', 'cache', 'recolectar-basura'],
+  hitos: ['ms-1968-denning-working-set', 'ms-2006-cramm-vm-gc-cooperation'],
+  hiperaristas: ['he-causal-evolutionary-spine-1936-2026', 'he-full-stack-memory-and-ownership'],
+  laboratorios: ['lab03'],
+  laminas: ['lam-memoria-como-cache-de-paginas'],
+  instrumentos: ['ins-politicas-de-reemplazo'],
+  rayosx: ['rx-un-proceso-que-no-cabe'],
+  terminos: ['conjunto-de-trabajo', 'hiperpaginacion', 'espacio-de-intercambio'],
+  fuentes: [
+    '03-libro-2023-ostep-21-vm-beyondphys',
+    '03-libro-2023-ostep-22-vm-beyondphys-policy',
+    '03-paper-1968-denning-ws-1968',
+    '03-guia_curso-2018-down-swap',
+    '03-especificacion-2025-linux-mm-concepts',
+    '03-especificacion-2025-kdoc-mglru',
+    '03-especificacion-2025-kdoc-zswap',
+    '03-especificacion-2025-kdoc-psi',
+    '03-especificacion-2025-kdoc-admin_sysctl_vm',
+    '03-paper-2006-yang-cramm-2006',
+    '03-guia_curso-2023-ostep-hw-vm-beyondphys-policy',
+    '03-libro-2004-gorman-understand',
+  ],
+  lecturas: [
+    '03-ref-1980-denning-working-sets-past-present',
+    '03-ref-2023-tanenbaum-bos-modern-os-5e',
+    '03-paper-2022-weiner-tmo-2022',
+  ],
+});
+
+const paginasEnormes = planificar({
+  id: 'paginas-enormes',
+  titulo: 'Páginas de dos megas',
+  pregunta: '¿Por qué una base de datos pide páginas de 2 MiB, y por qué otras aconsejan desactivarlas?',
+  promesa:
+    'Sabrás calcular cuánto cubre una entrada de TLB con páginas de 4 KiB, 2 MiB y 1 GiB, pedirle páginas enormes a Linux de las dos maneras que admite y explicar lo que cuestan.',
+  bloques: ['E'],
+  temas: [
+    {
+      id: 'tres-tamanos',
+      compromiso:
+        'Calcular cuánta memoria cubre una entrada de TLB con páginas de 4 KiB, 2 MiB y 1 GiB, y cuántas entradas hacen falta en cada caso para cubrir 1 GiB.',
+    },
+    {
+      id: 'un-nivel-menos',
+      compromiso:
+        'Explicar cómo una página de 2 MiB acorta el recorrido de la tabla en un nivel (el bit de tamaño en la entrada del directorio) y qué bits de la dirección pasan a ser desplazamiento.',
+    },
+    {
+      id: 'el-problema-en-2002',
+      compromiso:
+        'Resumir el problema que plantearon Navarro y otros en 2002 (un alcance de TLB de un megabyte o menos frente a memorias mucho mayores) y su propuesta de reservar marcos seguidos y promover después.',
+    },
+    {
+      id: 'hugetlbfs',
+      compromiso:
+        'Pedir páginas enormes de forma explícita con hugetlbfs y `MAP_HUGETLB`, y explicar por qué hay que reservarlas antes de usarlas.',
+    },
+    {
+      id: 'thp',
+      compromiso:
+        'Explicar las páginas enormes transparentes (THP), que el núcleo usa sin que el programa las pida, y sus modos `always`, `madvise` y `never`.',
+    },
+    {
+      id: 'medir-la-diferencia',
+      compromiso:
+        'Medir los fallos de página al recorrer 2 MiB con páginas normales y con una enorme (512 frente a 1) y comprobar en `smaps` cuál se usó.',
+    },
+    {
+      id: 'marcos-seguidos',
+      compromiso:
+        'Explicar por qué una página de 2 MiB necesita 512 marcos seguidos y alineados, y qué hace el núcleo cuando la memoria física está fragmentada.',
+    },
+    {
+      id: 'khugepaged',
+      compromiso:
+        'Explicar qué hace `khugepaged` (juntar en segundo plano páginas pequeñas en una enorme) y qué ajustes lo controlan.',
+    },
+    {
+      id: 'hinchazon',
+      compromiso:
+        'Explicar la hinchazón de memoria (una página enorme medio usada sigue ocupando 2 MiB) con la medida que hizo Ingens en Redis.',
+    },
+    {
+      id: 'pausas-raras',
+      compromiso:
+        'Explicar por qué juntar o partir páginas enormes en mal momento produce pausas en un servidor, y qué propone Ingens para repartirlas con justicia.',
+    },
+    {
+      id: 'en-aarch64',
+      compromiso:
+        'Comparar los tamaños de página enorme de x86-64 con los de AArch64 y su bit de entradas contiguas.',
+    },
+    {
+      id: 'segmentos-directos',
+      compromiso:
+        'Explicar la propuesta de segmentos directos de Basu y otros (2013) para servidores con mucha memoria, y a qué renuncian a cambio.',
+    },
+    {
+      id: 'asignador-que-piensa-en-paginas',
+      compromiso:
+        'Explicar cómo TEMERAIRE coloca los objetos de TCMalloc pensando en las páginas enormes y qué mejora midió Google en sus servidores.',
+    },
+  ],
+  prerrequisitos: ['tlb', 'fallos-de-pagina'],
+  dialogaCon: ['medir-la-memoria', 'arenas-pools-y-slabs', 'asignadores-multinucleo'],
+  hitos: ['ms-2002-superpages-tlb'],
+  hiperaristas: ['he-full-stack-memory-and-ownership'],
+  laboratorios: ['lab03'],
+  laminas: ['lam-una-entrada-de-tlb-tres-tamanos'],
+  instrumentos: ['ins-memoria-fisica-fragmentada'],
+  rayosx: ['rx-una-region-de-512-paginas-o-de-una'],
+  terminos: ['pagina-enorme'],
+  fuentes: [
+    '03-paper-2002-navarro-superpages-2002',
+    '03-guia_curso-2011-lwn-thp',
+    '03-especificacion-2025-kdoc-admin_mm_transhuge',
+    '03-especificacion-2025-kdoc-admin_mm_hugetlbpage',
+    '03-especificacion-2025-linux-mm-concepts',
+    'intel-2026-sdm-vol3a',
+    '03-especificacion-2019-arm-mmu-guide-2020',
+    '03-paper-2016-kwon-ingens-2016',
+    '03-paper-2013-basu-directseg-2013',
+    '03-paper-2021-hunter-tcmalloc-2021',
+  ],
+  lecturas: ['03-paper-2019-panwar-hawkeye-2019'],
+});
+
+const medirLaMemoria = planificar({
+  id: 'medir-la-memoria',
+  titulo: 'Cuánta memoria usa esto',
+  pregunta:
+    'top dice que mi programa usa 104 MB y el monitor del sistema dice 25. ¿Cuál de los dos se equivoca?',
+  promesa:
+    'Sabrás leer la memoria residente, la proporcional y la única de un proceso, estimar cuánta necesita de verdad, ponerle un límite con un grupo de control y reconocer cuándo importa en qué nodo NUMA está.',
+  bloques: ['E', 'D'],
+  temas: [
+    {
+      id: 'tres-cifras-ciertas',
+      compromiso:
+        'Explicar por qué `top`, el monitor del sistema y un contenedor dan cifras distintas para el mismo proceso, y qué mide cada uno.',
+    },
+    {
+      id: 'memoria-residente',
+      compromiso:
+        'Explicar qué cuenta la memoria residente (RSS) y por qué la suma de las de todos los procesos puede pasar de la memoria física que hay.',
+    },
+    {
+      id: 'memoria-proporcional',
+      compromiso:
+        'Calcular la memoria proporcional (PSS) repartiendo cada página compartida entre quienes la comparten, y comprobar la cuenta con cuatro procesos que comparten 100 MiB.',
+    },
+    {
+      id: 'memoria-unica',
+      compromiso:
+        'Calcular la memoria única de un proceso (la que se liberaría si muriera) y explicar por qué es la cifra que hay que mirar para decidir qué cerrar.',
+    },
+    {
+      id: 'leer-smaps',
+      compromiso:
+        'Leer `/proc/PID/smaps` región a región (Rss, Pss, Shared, Private, Anonymous, Swap) y usar `status` y `maps` para el resumen.',
+    },
+    {
+      id: 'libre-y-disponible',
+      compromiso: 'Leer `/proc/meminfo` y explicar por qué la memoria libre y la disponible no son lo mismo.',
+    },
+    {
+      id: 'cuanta-necesita',
+      compromiso:
+        'Explicar por qué la memoria residente no dice cuánta necesita un programa, y estimar su conjunto de trabajo limpiando y leyendo el bit de referencia, como propone Gregg.',
+    },
+    {
+      id: 'paginas-ociosas',
+      compromiso:
+        'Explicar el seguimiento de páginas ociosas y DAMON: cómo saber qué memoria no se ha tocado en un intervalo sin parar el programa.',
+    },
+    {
+      id: 'grupos-de-control',
+      compromiso:
+        'Explicar qué cuenta un grupo de control de memoria (incluida la caché de páginas de sus procesos), cómo se le pone un máximo y qué pasa al alcanzarlo.',
+    },
+    {
+      id: 'presion-por-grupo',
+      compromiso:
+        'Leer la presión de memoria de un grupo con PSI y usarla para actuar antes de que tenga que hacerlo el asesino de procesos.',
+    },
+    {
+      id: 'acceso-no-uniforme',
+      compromiso:
+        'Explicar el acceso no uniforme a la memoria (NUMA): nodos, distancias y por qué la misma lectura tarda distinto según el núcleo que la haga.',
+    },
+    {
+      id: 'politicas-numa',
+      compromiso:
+        'Explicar las políticas de reparto de memoria entre nodos (local, entrelazada, ligada a un nodo, preferida) y cómo se eligen con `numactl` o `mbind`.',
+    },
+    {
+      id: 'memoria-fisica-por-dentro',
+      compromiso:
+        'Explicar cómo describe Linux la memoria física (nodos, zonas y páginas) y dónde se leen sus cuentas.',
+    },
+  ],
+  prerrequisitos: ['fallos-de-pagina'],
+  dialogaCon: [
+    'archivos-en-memoria',
+    'reemplazo-de-paginas',
+    'virtualizacion-y-contenedores',
+    'mover-datos',
+    'medir',
+  ],
+  laboratorios: ['lab03'],
+  laminas: ['lam-cuatro-procesos-cien-megas'],
+  instrumentos: ['ins-que-numero-mirar'],
+  rayosx: ['rx-pss-al-morir-los-hermanos'],
+  terminos: ['memoria-proporcional', 'grupo-de-control', 'acceso-no-uniforme'],
+  fuentes: [
+    '03-especificacion-2025-man-man5_proc_pid_smaps',
+    '03-especificacion-2025-man-man5_proc_pid_status',
+    '03-especificacion-2025-man-man5_proc_pid_maps',
+    '03-especificacion-2025-man-man5_proc_meminfo',
+    '03-especificacion-2025-linux-proc',
+    '03-guia_curso-2018-gregg-wss',
+    '03-especificacion-2025-kdoc-admin_mm_idle_page_tracking',
+    '03-especificacion-2025-kdoc-damon-design',
+    '03-especificacion-2025-kdoc-psi',
+    '03-especificacion-2025-kdoc-mm_numa',
+    '03-especificacion-2025-kdoc-admin_mm_numa_policy',
+    '03-especificacion-2025-kdoc-mm_physical_memory',
+  ],
+  lecturas: ['03-ref-2020-gregg-systems-performance-2e'],
+});
+
 /** Una escena de un laboratorio y el capítulo que la usa. */
 interface EscenaDeLaboratorio {
   readonly capitulo: IdCapitulo;
@@ -1078,6 +1490,36 @@ export const escenasDelVolumen2: readonly EscenaDeLaboratorio[] = [
     escena: 'sobrecompromiso',
     queEnsena: 'Lo que pasa cuando los procesos tocan más memoria de la que el sistema prometió.',
   },
+  {
+    capitulo: 'archivos-en-memoria',
+    laboratorio: 'lab03',
+    escena: 'archivo-proyectado-compartido-y-privado',
+    queEnsena: 'Qué ve el archivo después de escribir en una proyección compartida y en una privada.',
+  },
+  {
+    capitulo: 'archivos-en-memoria',
+    laboratorio: 'lab03',
+    escena: 'fallo-menor-por-cache-de-paginas',
+    queEnsena: 'Un fallo que se resuelve con una página que ya estaba en la caché de páginas.',
+  },
+  {
+    capitulo: 'reemplazo-de-paginas',
+    laboratorio: 'lab03',
+    escena: 'presion-y-expulsion',
+    queEnsena: 'Un proceso que no cabe: qué páginas salen, cuáles vuelven y cuánto tarda.',
+  },
+  {
+    capitulo: 'paginas-enormes',
+    laboratorio: 'lab03',
+    escena: 'pagina-enorme-de-2-mib',
+    queEnsena: 'Un recorrido que termina un nivel antes y una sola entrada de TLB para 2 MiB.',
+  },
+  {
+    capitulo: 'medir-la-memoria',
+    laboratorio: 'lab03',
+    escena: 'rss-frente-a-pss',
+    queEnsena: 'Cuatro procesos que comparten memoria y cómo cambian RSS y PSS cuando mueren.',
+  },
 ];
 
 /** Disecciones del volumen: cada una desmonta una sola línea de código. */
@@ -1092,6 +1534,7 @@ export const hitosQueSoloMencionaElVolumen2: Readonly<Partial<Record<IdCapitulo,
   hilos: ['ms-2011-futexes-tricky'],
   'llamadas-al-sistema': ['ms-2018-meltdown-spectre'],
   tlb: ['ms-2007-drepper-memory'],
+  'medir-la-memoria': ['ms-2007-drepper-memory'],
 };
 
 export const volumen2: PlanDeVolumen = {
@@ -1111,6 +1554,10 @@ export const volumen2: PlanDeVolumen = {
     traducirDirecciones,
     tlb,
     fallosDePagina,
+    archivosEnMemoria,
+    reemplazoDePaginas,
+    paginasEnormes,
+    medirLaMemoria,
   ],
 };
 

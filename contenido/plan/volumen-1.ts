@@ -2,13 +2,18 @@
  * Volumen 1 · Silicio.
  *
  * Quien abre este volumen no sabe nada todavía, así que cada término técnico se construye aquí antes
- * de usarse. El camino va del interruptor a la puerta, de la puerta a la suma y a la memoria, de ahí a
+ * de usarse. Después de ver qué es calcular, el lector aprende a leer un programa en C, y desde ahí el
+ * camino va del interruptor a la puerta, de la puerta a la suma y a la memoria, de ahí a
  * la máquina de programa almacenado y a los números que guarda. Después vienen el contrato de la ISA,
  * el núcleo que ejecuta fuera de orden, las cachés, la DRAM y el coste de mover datos. Termina en el
  * microcontrolador sin sistema operativo: su arranque, sus registros, sus interrupciones, su RTOS y sus
  * plazos.
  *
- * Cambios respecto al esqueleto (28 capítulos, ahora 32; no se ha quitado nada):
+ * Cambios respecto al esqueleto (28 capítulos, ahora 33; no se ha quitado nada):
+ * - `leer-un-programa` (nuevo, lo pide quien coordina, el segundo): el cálculo de las partículas que el
+ *   lector hizo a lápiz, escrito en C, compilado y ejecutado. Enseña a leer, no a programar, y
+ *   construye `compilador` (que deja `lo-indecidible`), `funcion`, `declaracion`, `expresion` y
+ *   `sentencia`. Su disección, `dis-primer-programa`, va en `diseccionesDelVolumen1`.
  * - `enteros` pasa al cuarto lugar, delante de `transistores-y-puertas`: bit, byte, binario, acarreo
  *   y desbordamiento tienen que existir antes de que un circuito sume.
  * - `sumar-con-puertas` (nuevo, se parte `transistores-y-puertas`): circuitos combinacionales,
@@ -63,6 +68,7 @@
  * al volumen 3, `rutas-y-especialidades`). Todos los demás tienen aquí su capítulo.
  */
 import { planificar, type PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
+import type { IdCapitulo, IdDiseccion } from '#dominio/compartido/identificadores.ts';
 
 const queEsCalcular = planificar({
   id: 'que-es-calcular',
@@ -91,7 +97,7 @@ const queEsCalcular = planificar({
     {
       id: 'maquina-de-estados',
       compromiso:
-        'Cómo se describe un sistema como máquina de estados (estados, estado inicial, transiciones con guarda y acción) y cómo se pasa la misma máquina de diagrama a tabla y de tabla a código C con un `switch`.',
+        'Cómo se describe un sistema como máquina de estados (estados, estado inicial, transiciones con guarda y acción) y cómo se pasa la misma máquina de diagrama a tabla, que es la forma que tendrá en C con un `switch` en el capítulo siguiente.',
     },
     {
       id: 'moore-y-mealy',
@@ -158,6 +164,186 @@ const queEsCalcular = planificar({
     '06-1996-abelson-sussman-sicp-2ed',
   ],
   lecturas: ['dpv-2006-ch01'],
+  hilos: ['particulas'],
+});
+
+const leerUnPrograma = planificar({
+  id: 'leer-un-programa',
+  titulo: 'Leer un programa en C',
+  pregunta:
+    '¿Qué quiere decir cada símbolo de un programa en C, y cómo compruebo que la máquina hace con él lo mismo que hice yo a lápiz?',
+  promesa:
+    'Sabrás leer un programa corto en C símbolo a símbolo: qué declara cada línea, qué calcula cada expresión, qué imprime cada formato de `printf`, por dónde va la ejecución en cada momento y qué te dice el compilador cuando algo está mal. Y sabrás qué capítulo cuenta a fondo cada construcción.',
+  bloques: ['A'],
+  temas: [
+    {
+      id: 'del-papel-a-la-maquina',
+      compromiso:
+        'Por qué el cálculo de las partículas que hiciste a lápiz hay que escribirlo de otra manera para que lo haga una máquina, que no adivina nada, y cómo se compara después la salida del programa con tu hoja, fila a fila, hasta la huella `3bd5f` del estado final.',
+    },
+    {
+      id: 'fuente-compilar-ejecutar',
+      compromiso:
+        'Qué es un archivo fuente, qué hace el compilador al convertirlo en un ejecutable y qué pasa al ejecutarlo, con la orden `gcc -std=c23 -Wall -Wextra -O0 particulas.c -o particulas` leída palabra a palabra, y por qué el ejecutable funciona aunque borres el archivo fuente.',
+    },
+    {
+      id: 'main-y-codigo-de-salida',
+      compromiso:
+        'Por qué la ejecución empieza siempre en `main`, qué número devuelve `main` con `return` y cómo lo recibe la terminal: el contador del aparcamiento acaba con `return coches;` y `echo $?` escribe 2. Si `main` llega a su llave final sin `return`, la norma C23 dice que devuelve 0. Y cómo recibe `main` lo que escribes detrás del nombre del programa: `argv[1]` es el primer texto y `atoi` lo convierte en número.',
+    },
+    {
+      id: 'include-y-define',
+      compromiso:
+        'Qué hacen las líneas que empiezan por `#`, que el preprocesador trata antes que el compilador: `#include <stdio.h>` pega en ese punto las declaraciones de la biblioteca estándar y `#define ANCHO 10` cambia cada `ANCHO` por `10`. Quién ha escrito `printf` (en el anfitrión, la biblioteca de C de GNU, glibc 2.43) y qué responde GCC 15 si falta el `#include`: se niega a compilar.',
+    },
+    {
+      id: 'formatos-de-printf',
+      compromiso:
+        'Cómo se lee el formato de `printf`: `%d` y `%u` para enteros con signo y sin signo, `%x` para escribirlos en hexadecimal, `%c` para un carácter, `%s` para un texto, `%f` para un `double` (seis decimales si no se pide otro número), `%p` para una dirección y `\\n` para saltar de línea. Y por qué `printf` se fía del formato: con `%d` y un `double`, el mismo ejecutable imprimió tres números distintos en tres ejecuciones.',
+    },
+    {
+      id: 'sentencias-y-bloques',
+      compromiso:
+        'Qué es una sentencia y por qué casi todas acaban en punto y coma, qué es un bloque entre llaves, cómo se escriben los comentarios con `//` y con `/* */`, y por qué la sangría ayuda a quien lee pero al compilador le da igual.',
+    },
+    {
+      id: 'declarar-y-dar-valor',
+      compromiso:
+        'Qué hace una declaración como `int suma = 0;`: pone un nombre, dice el tipo, reserva sitio y da el primer valor. Por qué `=` da valor y no afirma una igualdad, de modo que `x = x + 1` tiene sentido, y por qué `==` sí pregunta: `if (x = 0)` compila, GCC avisa con `-Wparentheses` y el programa nunca entra en el `if`.',
+    },
+    {
+      id: 'expresiones-y-operadores',
+      compromiso:
+        'Qué es una expresión y en qué orden se calcula: `+`, `-` y `*`, la división entera `/`, que tira los decimales (17 entre 4 da 4), el resto `%` (sobra 1), la precedencia que hace multiplicar antes de sumar en `huella * 31u + x`, los paréntesis cuando hay duda y las abreviaturas `i++` y `suma += caja[i].x`.',
+    },
+    {
+      id: 'comparar-y-combinar',
+      compromiso:
+        "Por qué una comparación como `nueva < 0` vale 1 si es cierta y 0 si es falsa, por qué un `if` toma por cierto cualquier valor distinto de cero, cómo `||` y `&&` dejan de calcular en cuanto saben la respuesta (en `buscar`, `i < n && caja[i].x != x` no llega a leer `caja[4]`, que no existe) y cómo se lee `p->v > 0 ? '>' : '<'`.",
+    },
+    {
+      id: 'conversiones-y-sufijos',
+      compromiso:
+        'Qué hace una conversión explícita: `(double)suma / n` divide con decimales y da 4,25, y `(int)media` corta hacia el cero y da 4. Qué significa la `u` de `0u` y de `31u`, y por qué mezclar `int` y `unsigned` en una misma comparación da sorpresas, que se cuentan en `enteros`.',
+    },
+    {
+      id: 'if-while-y-for',
+      compromiso:
+        'Cómo se leen `if` y `else`, `while` y `for`, y cómo se desenrolla un bucle a mano en una tabla con una fila por vuelta: el `for` de `main` da diez vueltas, una por fila de tu hoja, y dentro de cada una otro `for` mueve las cuatro partículas.',
+    },
+    {
+      id: 'switch-y-enum',
+      compromiso:
+        'Cómo pasa a C el contador del aparcamiento del primer capítulo: un `enum` pone nombre a los sucesos, un `switch` elige el caso y cada caso acaba en `break`. Si falta uno, la ejecución sigue en el caso de abajo, GCC avisa con `-Wimplicit-fallthrough` y el contador no pasa de cero.',
+    },
+    {
+      id: 'funciones',
+      compromiso:
+        'Qué es una función (nombre, parámetros con su tipo, cuerpo y `return`) y qué quiere decir `void`. Por qué cada argumento llega copiado, de modo que `paso` puede mover una partícula de `main` solo porque recibe su dirección, y qué pasa con la ejecución cuando una función llama a otra y cuando la otra termina.',
+    },
+    {
+      id: 'declarar-antes-de-usar',
+      compromiso:
+        'Por qué el compilador tiene que conocer una función antes de verla usada, qué es una declaración sin cuerpo como `int paso(struct particula *p);`, por qué eso mismo es lo que trae `<stdio.h>` para `printf` y qué añade `extern` delante: que la definición está en otro archivo.',
+    },
+    {
+      id: 'arrays',
+      compromiso:
+        'Qué es un array: varios valores del mismo tipo seguidos en memoria y numerados desde 0, así que `caja[3]` es el cuarto. Qué mide `sizeof`, que según la norma da bytes, cómo se cuentan los elementos con `sizeof caja / sizeof caja[0]` y por qué C no comprueba que un índice caiga dentro y a veces ni avisa, como advierte Beej.',
+    },
+    {
+      id: 'textos-que-acaban-en-cero',
+      compromiso:
+        'Cómo guarda C un texto: un array de `char` que acaba en un byte a cero. Por qué `fila` tiene once casillas para diez letras, qué cuenta `strlen` y qué hace `%s` si falta el cero (sigue leyendo bytes hasta dar con uno). La historia entera está en `bytes-y-texto`.',
+    },
+    {
+      id: 'struct-punto-y-flecha',
+      compromiso:
+        'Qué es un `struct`, varios valores con nombre dentro de un mismo objeto, como `x` y `v` en cada partícula. Cómo se lee `caja[i].x`, por qué con un puntero se escribe `p->v`, que quiere decir `(*p).v`, y qué hace `typedef` cuando un programa le pone otro nombre a un tipo.',
+    },
+    {
+      id: 'direccion-y-asterisco',
+      compromiso:
+        'Qué es la dirección de un objeto y qué da `&caja[0].x`. Por qué `*` tiene dos papeles: en `int *px` declara un puntero y en `*px = 0` escribe en lo apuntado. Cómo se imprime una dirección con `%p`, que cambia de una ejecución a otra, y qué es `nullptr`, el puntero que no apunta a ningún objeto.',
+    },
+    {
+      id: 'const-static-y-volatile',
+      compromiso:
+        'Qué añaden a una declaración tres palabras que salen en muchos experimentos. `const` promete que nadie cambiará ese valor a través de ese nombre. `static` hace que una variable dure todo el programa o que una función solo se vea en su archivo. `volatile` pide al compilador que haga todas las lecturas y escrituras de esa variable, sin quitar ni juntar ninguna, y para qué se inventó se cuenta en `registros-del-hardware`.',
+    },
+    {
+      id: 'leer-un-diagnostico',
+      compromiso:
+        'Cómo se lee un mensaje del compilador: archivo, línea y columna, si es un error o un aviso, la línea señalada con su marca y la opción que lo activa entre corchetes. Por qué GCC señala la falta de un punto y coma al principio de la línea siguiente y Clang al final de la misma, y por qué un error no deja ejecutable y un aviso sí.',
+    },
+    {
+      id: 'opciones-de-compilacion',
+      compromiso:
+        'Qué significan `-std=c23`, `-Wall`, `-Wextra`, `-O0` y `-O2`, las opciones con que se compilan los programas de los capítulos siguientes, por qué la meta es compilar sin un solo aviso y qué cambia `-O2`: con GCC 15.2, la función `paso` baja de 35 instrucciones a 16 y deja de usar la pila, y el programa imprime lo mismo.',
+    },
+    {
+      id: 'de-donde-sale-cada-nombre',
+      compromiso:
+        'Cómo saber de dónde viene cada nombre: del lenguaje (`int`, `for`, `return`), de la biblioteca estándar (`printf`, `strlen`, `memcpy`, `assert`, los tipos `size_t` y `uint64_t`, y `malloc` y `free` para pedir y liberar memoria), de POSIX (`clock_gettime`, `pthread_create`), del compilador (`__attribute__`, `__asm__`, los `__builtin_…`) o del procesador (`_mm_clflush`). Los que empiezan por dos guiones bajos los pone el compilador.',
+    },
+    {
+      id: 'seguir-la-ejecucion',
+      compromiso:
+        'Cómo se sigue la ejecución línea a línea: qué sentencia toca, qué variables acaban de cambiar y qué función está en marcha, hasta comprobar que las diez filas que imprime el programa son las de tu hoja y que la huella final, `3bd5f`, es la que calcula el instrumento.',
+    },
+    {
+      id: 'tabla-de-construcciones',
+      compromiso:
+        'La tabla con cada construcción del capítulo y el capítulo que la desmonta de verdad: los enteros y `unsigned` en `enteros`, el `double` en `coma-flotante`, los textos en `bytes-y-texto`, los bucles y el `switch` en `leer-ensamblador`, las funciones en `llamadas-y-pila`, `volatile` en `registros-del-hardware`, y las variables, los punteros, los arrays y los `struct` en el volumen 2.',
+    },
+  ],
+  prerrequisitos: ['que-es-calcular'],
+  dialogaCon: [
+    'leer-ensamblador',
+    'llamadas-y-pila',
+    'objetos-y-valores',
+    'punteros-y-arrays',
+    'structs-por-dentro',
+    'unidades-de-traduccion',
+    'comportamiento-indefinido',
+    'funciones',
+  ],
+  laminas: ['lam-del-texto-al-programa', 'lam-mapa-de-construcciones'],
+  instrumentos: ['ins-programa-junto-al-papel'],
+  terminos: [
+    'codigo-fuente',
+    'compilador',
+    'ejecutable',
+    'codigo-de-salida',
+    'biblioteca-estandar',
+    'especificador-de-formato',
+    'sentencia',
+    'declaracion',
+    'expresion',
+    'operador',
+    'literal',
+    'conversion-explicita',
+    'bucle',
+    'enumeracion',
+    'funcion',
+    'parametro',
+    'argumento',
+    'array',
+    'struct',
+    'diagnostico',
+    'nivel-de-optimizacion',
+  ],
+  fuentes: [
+    '04-libro-2026-beej-c',
+    '04-libro-2024-modern-c',
+    '04-especificacion-2024-wg14-c23-n3220',
+    '06-2026-gcc-using-gnu-compiler-collection',
+  ],
+  lecturas: [
+    '07-book-1991-the-c-book',
+    '07-course-2014-mit-6s096-lec01',
+    '04-ref-1988-kernighan-ritchie-c-2e',
+  ],
   hilos: ['particulas'],
 });
 
@@ -231,7 +417,7 @@ const loIndecidible = planificar({
         'Qué decisión toma el lector para el mini-lenguaje «L» que controlará las partículas: admitir bucles sin cota y renunciar a garantizar que cada regla acaba, o limitar los bucles y perder expresividad.',
     },
   ],
-  prerrequisitos: ['que-es-calcular'],
+  prerrequisitos: ['que-es-calcular', 'leer-un-programa'],
   dialogaCon: ['programa-almacenado', 'optimizacion', 'pruebas-que-buscan'],
   hitos: ['ms-1936-turing-computability'],
   hiperaristas: ['he-causal-evolutionary-spine-1936-2026'],
@@ -249,7 +435,6 @@ const loIndecidible = planificar({
     'decidible',
     'reduccion',
     'teorema-de-rice',
-    'compilador',
     'analisis-estatico',
     'falso-positivo',
     'falso-negativo',
@@ -338,7 +523,7 @@ const costeYComplejidad = planificar({
         'Qué se queda fuera de la complejidad asintótica (las constantes, las entradas pequeñas y la memoria) y por qué el resto del volumen mide lo que cuesta de verdad un paso.',
     },
   ],
-  prerrequisitos: ['que-es-calcular'],
+  prerrequisitos: ['que-es-calcular', 'leer-un-programa'],
   dialogaCon: ['jerarquia-de-caches', 'datos-y-cache', 'programacion-dinamica'],
   hiperaristas: ['he-dsa-and-cache-conscious-layouts'],
   laminas: ['lam-tres-modelos-de-coste', 'lam-curvas-de-crecimiento'],
@@ -3439,6 +3624,7 @@ export const volumen1: PlanDeVolumen = {
   ],
   capitulos: [
     queEsCalcular,
+    leerUnPrograma,
     loIndecidible,
     costeYComplejidad,
     enteros,
@@ -3471,6 +3657,11 @@ export const volumen1: PlanDeVolumen = {
     tiempoReal,
     patronesEmpotrados,
   ],
+};
+
+/** Disecciones del volumen: el contrato del capítulo no tiene campo para ellas. */
+export const diseccionesDelVolumen1: Readonly<Partial<Record<IdCapitulo, readonly IdDiseccion[]>>> = {
+  'leer-un-programa': ['dis-primer-programa'],
 };
 
 export default volumen1;

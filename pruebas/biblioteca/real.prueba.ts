@@ -1,0 +1,160 @@
+/**
+ * La biblioteca de verdad: la instantánea versionada y las tablas de `datos/`. Corre siempre, también en
+ * la integración continua, que no tiene la biblioteca. Las cifras son las que dan los datos; si cambian,
+ * ha cambiado la instantánea o una tabla, y esta prueba obliga a decirlo.
+ */
+import { readdir, readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { beforeAll, describe, expect, it } from 'vitest';
+import type { Recurso } from '#dominio/catalogo/recurso.ts';
+import type { DatosOriginales } from '#dominio/hipergrafo/original.ts';
+import { cargarBiblioteca } from '#infra/biblioteca/biblioteca.ts';
+import type { BibliotecaAbierta } from '#infra/biblioteca/biblioteca.ts';
+import { leerInstantanea } from '#infra/biblioteca/instantanea.ts';
+import { localizarBiblioteca } from '#infra/biblioteca/localizar.ts';
+import { instantanea } from '#herramientas/instantanea/instantanea.ts';
+import { defectosDePublicacion } from '#herramientas/repo/reglas-publicacion.ts';
+
+const REPOSITORIO = fileURLToPath(new URL('../..', import.meta.url));
+const CARPETA = fileURLToPath(new URL('../../datos/instantanea/', import.meta.url));
+
+let biblioteca: BibliotecaAbierta;
+let datos: DatosOriginales;
+let archivos: ReadonlyMap<string, string>;
+
+beforeAll(async () => {
+  const nombres = await readdir(CARPETA);
+  archivos = new Map(
+    await Promise.all(
+      nombres.map(async (nombre) => [nombre, await readFile(`${CARPETA}${nombre}`, 'utf8')] as const),
+    ),
+  );
+  const leida = leerInstantanea(archivos);
+  if (!leida.ok) throw new Error(leida.problemas.join('\n'));
+  datos = leida.valor.datos;
+  biblioteca = await cargarBiblioteca(REPOSITORIO);
+});
+
+function contar<T>(valores: Iterable<T>, clave: (valor: T) => string): Record<string, number> {
+  const cuenta = new Map<string, number>();
+  for (const valor of valores) cuenta.set(clave(valor), (cuenta.get(clave(valor)) ?? 0) + 1);
+  return Object.fromEntries([...cuenta].sort(([a], [b]) => (a < b ? -1 : 1)));
+}
+
+const recursos = (): readonly Recurso[] => [...biblioteca.recursos.values()];
+
+describe('la instantánea versionada', () => {
+  it('guarda el catálogo y el grafo enteros', () => {
+    expect(datos.obras).toHaveLength(1840);
+    expect(datos.hitos).toHaveLength(187);
+    expect(datos.aristas).toHaveLength(310);
+    expect(datos.hiperaristas).toHaveLength(15);
+    expect(datos.rutas).toHaveLength(10);
+    expect(datos.carpetas).toHaveLength(18);
+  });
+
+  it('da las cifras del catálogo tal como son', () => {
+    expect(contar(datos.obras, (obra) => obra.access_group)).toEqual({
+      author_or_institutional_repo: 617,
+      commercial_reference: 119,
+      free_authorized_full: 46,
+      official_spec_or_docs: 428,
+      open_licensed_book_or_work: 628,
+      user_original_source: 2,
+    });
+    const conArchivo = datos.obras.filter((obra) => obra.sha256 !== null);
+    expect(conArchivo).toHaveLength(1721);
+    expect(new Set(conArchivo.map((obra) => obra.sha256)).size).toBe(1636);
+    const paginas = datos.obras.reduce((total, obra) => total + (obra.pdf_pages ?? 0), 0);
+    const enZip = datos.obras.reduce((total, obra) => total + (obra.embedded_zip_pdf_pages ?? 0), 0);
+    expect([paginas, enZip, paginas + enZip]).toEqual([96_395, 659, 97_054]);
+  });
+
+  it('no publica nada de los documentos de origen que identifique a una persona', () => {
+    const origen = datos.obras.filter((obra) => obra.access_group === 'user_original_source');
+    expect(origen.map((obra) => [obra.id, obra.authors, obra.canonical_url])).toEqual([
+      ['00-2026-chatgpt-tipado-estatico-genericos-cpp', [], ''],
+      ['00-2026-prompt-codex-atlas', [], ''],
+    ]);
+  });
+
+  it('pasa las reglas de la guardia de publicación, archivo por archivo', () => {
+    const codificador = new TextEncoder();
+    const defectos = [...archivos].flatMap(([nombre, texto]) =>
+      defectosDePublicacion({
+        ruta: `datos/instantanea/${nombre}`,
+        bytes: codificador.encode(texto).length,
+        texto,
+      }),
+    );
+    expect(defectos).toEqual([]);
+  });
+});
+
+describe('abrir la biblioteca de verdad', () => {
+  it('la abre desde la instantánea, sin la biblioteca en disco', () => {
+    expect(biblioteca.modo).toBe('instantanea');
+    expect(biblioteca.recursos.size).toBe(1840);
+    expect(biblioteca.hipergrafo.hitos).toHaveLength(187);
+    expect(biblioteca.hipergrafo.aristas).toHaveLength(310);
+  });
+
+  it('reparte las obras en las ocho clases de acceso, con las copias como su original', () => {
+    expect(contar(recursos(), (recurso) => recurso.acceso)).toEqual({
+      'borrador-de-norma': 62,
+      'copia-autorizada': 908,
+      'documentacion-oficial': 183,
+      'documento-de-origen': 2,
+      'obra-abierta': 450,
+      'parcialmente-gratuita': 49,
+      propuesta: 67,
+      'referencia-comercial': 119,
+    });
+    const copias = recursos().filter((recurso) => recurso.copiaDe !== null);
+    expect(copias).toHaveLength(85);
+    for (const copia of copias) {
+      const original = biblioteca.recursos.get(copia.copiaDe ?? copia.id);
+      expect(original?.copiaDe).toBeNull();
+      expect(copia.acceso).toBe(original?.acceso);
+    }
+  });
+
+  it('resuelve los 1.584 prerrequisitos sin perder ninguno', () => {
+    expect(
+      contar(
+        recursos().flatMap((recurso) => recurso.prerrequisitos),
+        (p) => p.clase,
+      ),
+    ).toEqual({
+      carpeta: 29,
+      obra: 499,
+      saber: 1056,
+    });
+  });
+
+  it('enseña los textos del grafo corregidos y dice qué se corrigió', () => {
+    const hito = (id: string) => biblioteca.hipergrafo.hitos.find((h) => h.id === id);
+    const arista = (id: string) => biblioteca.hipergrafo.aristas.find((a) => a.id === id);
+    expect(hito('ms-1973-hoare-hints-pl-design')?.titulo).not.toMatch(/bill[oó]n/u);
+    expect(hito('ms-1973-hoare-hints-pl-design')?.problemaPrevio).not.toContain('nulos');
+    expect(arista('e-239')?.porQue).not.toContain('LLVM');
+    expect(arista('e-143')?.porQue).toContain('retrorreferencias');
+    expect(biblioteca.correcciones.get('e-123')?.map((c) => c.clase)).toEqual(['contenido']);
+    expect(biblioteca.correcciones.size).toBe(20);
+    expect([...biblioteca.correcciones.values()].flat()).toHaveLength(21);
+  });
+});
+
+const raiz = localizarBiblioteca(process.env, REPOSITORIO);
+
+describe.skipIf(raiz === null)('con la biblioteca en disco', () => {
+  it('la instantánea coincide con los maestros', async () => {
+    const { codigo, lineas } = await instantanea({
+      repositorio: REPOSITORIO,
+      entorno: process.env,
+      comprobar: true,
+    });
+    expect(lineas.at(-1)).toBe('✓ La instantánea coincide con los maestros.');
+    expect(codigo).toBe(0);
+  });
+});

@@ -1,0 +1,8 @@
+---
+interface Props {
+  id: string;
+  a?: string;
+}
+const { id, a } = Astro.props;
+---
+<a href={`/${id.replace('-', '/')}/${a ?? ''}`}><slot>{id}</slot></a>

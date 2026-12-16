@@ -1,0 +1,13 @@
+---
+interface Props {
+  valor: string | number;
+  tipo: string;
+  orden?: 'little' | 'big';
+  editable?: boolean;
+}
+const { valor, tipo, orden, editable } = Astro.props;
+---
+
+<figure data-tipo={tipo} data-orden={orden ?? 'little'} data-editable={editable === true}>
+  {valor}
+</figure>

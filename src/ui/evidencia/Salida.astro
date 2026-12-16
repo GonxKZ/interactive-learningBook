@@ -1,0 +1,9 @@
+---
+interface Props {
+  ejemplo: string;
+  paso?: string;
+}
+const { ejemplo, paso } = Astro.props;
+---
+
+<figure data-ejemplo={ejemplo} data-paso={paso}></figure>

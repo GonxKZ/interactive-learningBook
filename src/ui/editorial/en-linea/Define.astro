@@ -1,0 +1,7 @@
+---
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+---
+<dfn id={`def-${id}`}><slot>{id}</slot></dfn>

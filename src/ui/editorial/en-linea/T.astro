@@ -1,0 +1,8 @@
+---
+interface Props {
+  id: string;
+  adelanto?: string;
+}
+const { id, adelanto } = Astro.props;
+---
+<span data-termino={id} data-adelanto={adelanto}><slot>{id}</slot></span>

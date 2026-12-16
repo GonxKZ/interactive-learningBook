@@ -1,0 +1,10 @@
+---
+interface Props {
+  correcta?: boolean;
+}
+const { correcta } = Astro.props;
+---
+
+<p data-correcta={correcta === true}>
+  <slot />
+</p>

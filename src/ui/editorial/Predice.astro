@@ -1,0 +1,11 @@
+---
+interface Props {
+  pregunta: string;
+}
+const { pregunta } = Astro.props;
+---
+
+<section>
+  <p>{pregunta}</p>
+  <slot />
+</section>

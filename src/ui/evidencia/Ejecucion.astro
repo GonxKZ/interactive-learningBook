@@ -1,0 +1,10 @@
+---
+interface Props {
+  id: string;
+  desde?: number;
+  hasta?: number;
+}
+const { id, desde, hasta } = Astro.props;
+---
+
+<figure data-ejecucion={id} data-desde={desde} data-hasta={hasta}></figure>

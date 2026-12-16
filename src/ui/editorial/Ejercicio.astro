@@ -1,0 +1,12 @@
+---
+interface Props {
+  titulo: string;
+  tipo: 'lapiz' | 'instrumento' | 'codigo' | 'diseno';
+}
+const { titulo, tipo } = Astro.props;
+---
+
+<section data-tipo={tipo}>
+  <h3>{titulo}</h3>
+  <slot />
+</section>

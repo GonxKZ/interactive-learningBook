@@ -12,3 +12,6 @@ ejemplos
 rayosx
 *.md
 LICENSE
+
+# Componentes que van dentro de una frase: un salto de línea en su plantilla se vería como un espacio de más.
+src/ui/editorial/en-linea/

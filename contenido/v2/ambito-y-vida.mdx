@@ -540,33 +540,22 @@ Ante una declaración que no entiendas, hazle las cuatro preguntas en orden. Cad
 
 Pruébalo con este fragmento, que compila sin avisos y tiene un problema:
 
-```c
-static int *ultimo;
-
-int *recordar(int v) {
-    static int copia;
-    copia = v;
-    ultimo = &copia;
-    return ultimo;
-}
-```
+<Codigo ejemplo="ambito-y-vida/recordar" archivo="recordar.c" region="recordar" />
 
 | Nombre | Ámbito | Enlace | Duración | Vida |
 |---|---|---|---|---|
-| `ultimo` | Desde la línea 1 hasta el final del archivo | Interno | Estática | Todo el programa |
-| `recordar` | Desde la línea 3 hasta el final del archivo | Externo | Ninguna, porque es una función | Ninguna |
+| `ultimo` | Desde su declaración hasta el final del archivo | Interno | Estática | Todo el programa |
+| `recordar` | Desde su declaración hasta el final del archivo | Externo | Ninguna, porque es una función | Ninguna |
 | `v` | El cuerpo de `recordar` | Ninguno | Automática | Cada llamada, la suya |
-| `copia` | Desde la línea 4 hasta la llave final | Ninguno | Estática | Todo el programa |
+| `copia` | Desde su declaración hasta la llave final | Ninguno | Estática | Todo el programa |
 
 ¿Es correcto devolver `&copia`? Sí. A diferencia de `mala`, apunta a un objeto cuya vida no acaba. ¿Es buena idea? Llámala dos veces:
 
-```c
-int *a = recordar(1);
-int *b = recordar(2);
-printf("%d %d\n", *a, *b);
-```
+<Codigo ejemplo="ambito-y-vida/recordar" archivo="recordar.c" region="dos-veces" />
 
-Imprime `2 2`. Hay una sola copia y las dos direcciones llevan a ella, así que la segunda llamada ha cambiado lo que creías tener de la primera. Es la variable que cambia sola del principio. En la biblioteca de C hay funciones con este mismo defecto, y la norma lo reconoce al avisar de que, al convertir fechas, una llamada puede machacar lo que devolvió la anterior <F id="07-spec-2024-wg14-c23-n3220" en="§7.29.3" />.
+<Salida ejemplo="ambito-y-vida/recordar" paso="ejecutar" />
+
+Hay una sola copia y las dos direcciones llevan a ella, así que la segunda llamada ha cambiado lo que creías tener de la primera. Es la variable que cambia sola del principio. En la biblioteca de C hay funciones con este mismo defecto, y la norma lo reconoce al avisar de que, al convertir fechas, una llamada puede machacar lo que devolvió la anterior <F id="07-spec-2024-wg14-c23-n3220" en="§7.29.3" />.
 
 ## Lo que sigue sin respuesta
 
@@ -584,23 +573,7 @@ Antes hay que averiguar dónde están, físicamente, esos sitios que llevamos to
 
 Dibuja el plano de texto y tiempo de este programa. ¿Cuántos objetos llamados `x` llegan a existir en toda la ejecución? ¿Cuántos, como mucho, viven a la vez? ¿Qué imprime?
 
-```c
-#include <stdio.h>
-
-int x = 10;
-
-void suma(int n) {
-    int x = n;
-    if (n > 1) suma(n - 1);
-    printf("%d ", x);
-}
-
-int main(void) {
-    suma(3);
-    suma(1);
-    printf("%d\n", x);
-}
-```
+<Codigo ejemplo="ambito-y-vida/cuenta-los-objetos" archivo="suma.c" />
 
 <Pista>Cuenta primero las llamadas a `suma`. Después pregúntate cuál no ha vuelto todavía cuando empieza cada una.</Pista>
 
@@ -609,7 +582,9 @@ Cinco objetos. Uno con duración estática, el de fuera, y cuatro automáticos: 
 
 Como mucho viven cuatro a la vez: el de fuera y los tres de `suma(3)`, `suma(2)` y `suma(1)` en el momento más hondo. El de la última `suma(1)` llega cuando esos tres ya han muerto.
 
-Imprime `1 2 3 1 10`. Las tres primeras salen del revés porque cada llamada imprime después de que haya vuelto la siguiente. El error más frecuente es contestar «dos objetos», uno por declaración. Hay dos declaraciones en el texto, pero la de dentro se ejecuta cuatro veces.
+<Salida ejemplo="ambito-y-vida/cuenta-los-objetos" paso="ejecutar" />
+
+Las tres primeras cifras salen del revés porque cada llamada imprime después de que haya vuelto la siguiente. El error más frecuente es contestar «dos objetos», uno por declaración. Hay dos declaraciones en el texto, pero la de dentro se ejecuta cuatro veces.
 </Solucion>
 
 </Ejercicio>
@@ -668,18 +643,11 @@ Escribe una función `void pulsar(void)` que lleve dos cuentas: cuántas veces l
 
 <Solucion>
 
-```c
-#include <stdatomic.h>
-#include <stdio.h>
+<Codigo ejemplo="ambito-y-vida/dos-contadores" archivo="pulsar.c" region="pulsar" />
 
-void pulsar(void) {
-    static thread_local int mias = 0;
-    static atomic_int todas = 0;
-    mias++;
-    int total = atomic_fetch_add(&todas, 1) + 1;
-    printf("este hilo: %d, en total: %d\n", mias, total);
-}
-```
+Con un hilo que la llama dos veces y, cuando acaba, una llamada más desde el principal:
+
+<Salida ejemplo="ambito-y-vida/dos-contadores" paso="ejecutar" />
 
 Las dos tienen ámbito de bloque, porque nadie más necesita nombrarlas, y ninguna tiene enlace. `mias` tiene duración de hilo: un objeto por cada uno. `todas` tiene duración estática: uno para todo el programa.
 

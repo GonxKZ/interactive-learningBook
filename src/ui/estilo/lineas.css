@@ -1,0 +1,75 @@
+/*
+ * Los cinco tipos de línea, uno por clase de verdad (ADR 0009), como subrayado de un texto o regla
+ * bajo un bloque: data-linea="norma | implementacion | abi | observacion | ilustracion".
+ *
+ * La línea toma el color del texto; --linea-color lo cambia. Las medidas salen de los tokens
+ * --trazo-* y --trazos-*; los tramos de trazo y punto van en px porque los degradados no leen
+ * las listas de --trazos-abi, pero son los mismos números.
+ *
+ * En SVG no hace falta esta hoja: stroke-width: var(--trazo-abi); stroke-dasharray: var(--trazos-abi).
+ * La línea graduada son dos trazos sobre el mismo camino: uno continuo de --trazo-observacion y,
+ * encima, las marcas: stroke-width: var(--alto-marcas-observacion); stroke-dasharray: var(--marcas-observacion).
+ */
+@layer utilidades {
+  [data-linea] {
+    --linea-color: currentColor;
+    background-repeat: no-repeat;
+    background-position: left bottom;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    print-color-adjust: exact;
+  }
+
+  [data-linea='norma'] {
+    background-image: linear-gradient(var(--linea-color) 0 0);
+    background-size: 100% var(--trazo-norma);
+  }
+
+  [data-linea='implementacion'] {
+    background-image: linear-gradient(var(--linea-color) 0 0);
+    background-size: 100% var(--trazo-implementacion);
+  }
+
+  /* Trazo y punto, la línea de eje: 10 de trazo, 3 de hueco, 2 de punto, 3 de hueco. */
+  [data-linea='abi'] {
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--linea-color) 0 10px,
+      transparent 10px 13px,
+      var(--linea-color) 13px 15px,
+      transparent 15px 18px
+    );
+    background-size: 100% var(--trazo-abi);
+  }
+
+  /* Graduada como una regla: la línea y, encima, una marca cada 6 px. */
+  [data-linea='observacion'] {
+    background-image:
+      linear-gradient(var(--linea-color) 0 0),
+      repeating-linear-gradient(90deg, var(--linea-color) 0 1px, transparent 1px 6px);
+    background-size:
+      100% var(--trazo-observacion),
+      100% var(--alto-marcas-observacion);
+  }
+
+  /* Discontinua: 6 de trazo y 4 de hueco. */
+  [data-linea='ilustracion'] {
+    background-image: repeating-linear-gradient(90deg, var(--linea-color) 0 6px, transparent 6px 10px);
+    background-size: 100% var(--trazo-ilustracion);
+  }
+
+  /* Hueco para que la línea no pise los descendentes. Las marcas de la graduada necesitan más. */
+  :is(span, a, abbr, cite, dfn, em, strong)[data-linea] {
+    padding-block-end: 0.18em;
+  }
+  :is(span, a, abbr, cite, dfn, em, strong)[data-linea='observacion'] {
+    padding-block-end: calc(0.12em + var(--alto-marcas-observacion));
+  }
+
+  @media (forced-colors: active) {
+    [data-linea] {
+      --linea-color: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}

@@ -356,6 +356,12 @@ describe('un libro con defectos', () => {
     await escribir('contenido/ontologia/notas.md', 'nada\n');
     await escribir('contenido/laminas/_borrador/notas.md', 'nada\n');
     await escribir('contenido/v9/fuera.mdx', '<Nada />\n');
+    await escribir('contenido/v1/Mayus.mdx', 'Texto.\n');
+    await escribir('contenido/v1/sub/dentro.mdx', 'Texto.\n');
+    await escribir('contenido/suelto.mdx', 'Texto.\n');
+    await escribir('contenido/laminas/lam-pila/notas.mdx', 'Texto.\n');
+    await escribir('contenido/v1/_borrador/Mal_Nombre.mdx', 'Texto.\n');
+    await escribir('contenido/_notas/otra.mdx', 'Texto.\n');
     await escribir('contenido/v1/notas.md', '<Nada />\n');
     await escribir('ejemplos/_plantilla/uno/manifiesto.json', '{');
     await escribir('src/domain/laboratorios/nucleo/registro.ts', 'export default 1;\n');
@@ -461,10 +467,24 @@ describe('un libro con defectos', () => {
     });
   });
 
-  test('las ayudas, las pruebas y lo que está fuera de su sitio no se leen', () => {
-    expect(
-      defectos().filter((uno) => /_ayuda|prueba|oculto|notas|_borrador|v9|_plantilla|nucleo/u.test(uno)),
-    ).toEqual([]);
+  test('las ayudas, las pruebas y lo que empieza por «_» no se leen', () => {
+    const ignorados = /_ayuda|prueba|oculto|ontologia\/notas|_borrador|_notas|_plantilla|nucleo|v1\/notas/u;
+    expect(defectos().filter((uno) => ignorados.test(uno))).toEqual([]);
+  });
+
+  test('un .mdx que la construcción no admite como capítulo', () => {
+    expect(defectos().filter((uno) => uno.includes('no es un capítulo'))).toEqual(
+      [
+        'contenido/laminas/lam-pila/notas.mdx',
+        'contenido/suelto.mdx',
+        'contenido/v1/Mayus.mdx',
+        'contenido/v1/sub/dentro.mdx',
+        'contenido/v9/fuera.mdx',
+      ].map((archivo) => `${archivo}:- Este .mdx no es un capítulo, y con él la construcción se detiene`),
+    );
+    expect(lectura.defectos.find(({ archivo }) => archivo === 'contenido/suelto.mdx')?.arreglo).toBe(
+      'Su sitio es contenido/v1…v8/<nombre>.mdx, con el nombre en minúsculas, cifras y guiones. Si es una nota, empieza su nombre por «_»',
+    );
   });
 
   test('lo que no se sostiene no entra, y lo demás sí', () => {

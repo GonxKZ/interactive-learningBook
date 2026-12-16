@@ -8,7 +8,7 @@
  *   contenido/secuencias/<id>.ts           un diagrama de secuencia
  *   contenido/disecciones/<id>.ts          una disección
  *   contenido/laminas/<id>/lamina.ts       una lámina; la carpeta puede tener más archivos suyos
- *   contenido/vN/<id>.mdx                  el texto de un capítulo
+ *   contenido/vN/<id>.mdx                  el texto de un capítulo; ningún otro .mdx puede estar en contenido/
  *   src/domain/laboratorios/<labNN>/registro.ts   un laboratorio
  *   src/domain/instrumentos/<ins-…>/registro.ts   un instrumento
  *   ejemplos/<capítulo>/<nombre>/manifiesto.json  un programa; con medidas.json, también una medición
@@ -77,6 +77,12 @@ async function existe(ruta: string): Promise<boolean> {
   }
 }
 
+/**
+ * Dónde puede estar un capítulo, dentro de `contenido/`: la misma regla con la que lo admite la
+ * construcción en `src/content.config.ts`. Cualquier otro .mdx la detiene.
+ */
+export const CAPITULO = /^v[1-8]\/([a-z][a-z0-9]*(?:-[a-z0-9]+)*)\.mdx$/u;
+
 /** El archivo con el que un laboratorio o un instrumento se registra: `export default registrar(…)`. */
 export const REGISTRO = 'registro.ts';
 
@@ -138,17 +144,30 @@ export async function descubrir(raiz: string): Promise<Archivos> {
     }
   }
 
-  const capitulos: Capitulo[] = [];
-  for (const { nombre: carpeta, esCarpeta } of await entradas(join(raiz, 'contenido'))) {
-    const volumen = /^v([1-8])$/u.exec(carpeta)?.[1];
-    if (!esCarpeta || volumen === undefined) continue;
-    for (const { nombre, esCarpeta: esOtra } of await entradas(join(raiz, 'contenido', carpeta))) {
-      if (esOtra || !nombre.endsWith('.mdx')) continue;
-      capitulos.push({
-        ...archivo(join(raiz, 'contenido', carpeta, nombre), nombre.slice(0, -'.mdx'.length)),
-        volumen: Number(volumen),
-      });
+  /** Los .mdx de una carpeta y de las de dentro, salvo lo que empieza por «_» o por un punto. */
+  const mdxDe = async (carpeta: string): Promise<string[]> => {
+    const encontrados: string[] = [];
+    for (const { nombre, esCarpeta } of await entradas(join(raiz, carpeta))) {
+      if (nombre.startsWith('_') || nombre.startsWith('.')) continue;
+      if (esCarpeta) encontrados.push(...(await mdxDe(`${carpeta}/${nombre}`)));
+      else if (nombre.endsWith('.mdx')) encontrados.push(`${carpeta}/${nombre}`);
     }
+    return encontrados;
+  };
+
+  const capitulos: Capitulo[] = [];
+  for (const ruta of await mdxDe('contenido')) {
+    const dentro = ruta.slice('contenido/'.length);
+    const nombre = CAPITULO.exec(dentro)?.[1];
+    if (nombre === undefined) {
+      defectos.push({
+        archivo: ruta,
+        linea: null,
+        que: 'Este .mdx no es un capítulo, y con él la construcción se detiene',
+        arreglo:
+          'Su sitio es contenido/v1…v8/<nombre>.mdx, con el nombre en minúsculas, cifras y guiones. Si es una nota, empieza su nombre por «_»',
+      });
+    } else capitulos.push({ ...archivo(join(raiz, ruta), nombre), volumen: Number(dentro.charAt(1)) });
   }
 
   const ejemplos: Ejemplo[] = [];

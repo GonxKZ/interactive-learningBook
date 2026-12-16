@@ -300,16 +300,18 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
     donde: string,
     estado: Estado,
   ): { siguiente: Accion | null; alternativas: readonly Accion[] } => {
-    const siguiente = llamar(donde, 'siguiente', () => motor.siguiente(estado)) ?? null;
-    if (!mismaRespuesta(siguiente, () => motor.siguiente(estado))) {
+    const propuesta = llamar(donde, 'siguiente', () => motor.siguiente(estado));
+    if (propuesta !== undefined && !mismaRespuesta(propuesta, () => motor.siguiente(estado))) {
       anotar('determinismo', donde, 'siguiente da dos respuestas distintas para el mismo estado');
     }
+    const siguiente = propuesta ?? null;
     const { alternativas } = motor;
     if (alternativas === undefined) return { siguiente, alternativas: siguiente === null ? [] : [siguiente] };
-    const todas = llamar(donde, 'alternativas', () => alternativas(estado)) ?? [];
-    if (!mismaRespuesta(todas, () => alternativas(estado))) {
+    const devueltas = llamar(donde, 'alternativas', () => alternativas(estado));
+    if (devueltas !== undefined && !mismaRespuesta(devueltas, () => alternativas(estado))) {
       anotar('determinismo', donde, 'alternativas da dos respuestas distintas para el mismo estado');
     }
+    const todas = devueltas ?? [];
     const planas = todas.filter((accion) => esPlano(accion));
     if (planas.length !== todas.length) {
       anotar('dato-plano', donde, 'Alguna de las alternativas no es un dato plano');
@@ -352,8 +354,9 @@ function crearRevisor<Configuracion, Estado, Accion, Suceso>(
       llamar(donde, 'El reloj', () => reloj.momento(estado)),
     );
     if (desde === undefined || hasta === undefined) return;
-    if (!Number.isFinite(desde) || !Number.isFinite(hasta)) {
-      anotar('reloj', donde, `Con «${descripcion}», el reloj da un momento que no es un número: ${hasta}`);
+    const raro = [desde, hasta].find((momento) => !Number.isFinite(momento));
+    if (raro !== undefined) {
+      anotar('reloj', donde, `Con «${descripcion}», el reloj da un momento que no es un número: ${raro}`);
       return;
     }
     const leido = llamar(donde, 'El reloj', () => reloj.describir(hasta));

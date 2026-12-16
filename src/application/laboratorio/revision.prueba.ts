@@ -141,6 +141,38 @@ describe('revisar una mesa', () => {
     ]);
   });
 
+  it('un reloj que da un momento raro dice cuál, aunque sea el del estado de partida', () => {
+    const raro: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      motor: {
+        ...motorDeCuenta,
+        reloj: { momento: ({ ns }) => (ns === 0 ? Number.NaN : ns), describir: (ns) => `${ns} ns` },
+      },
+    };
+    expect(mensajesDe(revisarMesa(raro), 'reloj')).toContain(
+      'el reloj da un momento que no es un número: NaN',
+    );
+  });
+
+  it('una función que lanza un error no cuenta además como indecisa', () => {
+    const rota: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      motor: {
+        ...motorDeCuenta,
+        siguiente: () => {
+          throw new Error('no sé seguir');
+        },
+        alternativas: () => {
+          throw new Error('no sé elegir');
+        },
+      },
+    };
+    const defectos = revisarMesa(rota);
+    expect(mensajesDe(defectos, 'totalidad')).toContain('no sé seguir');
+    expect(mensajesDe(defectos, 'totalidad')).toContain('no sé elegir');
+    expect(mensajesDe(defectos, 'determinismo')).toBe('');
+  });
+
   it('un instrumento no necesita una escena libre', () => {
     const instrumento: MesaDeCuenta = {
       ...mesaDeCuenta,

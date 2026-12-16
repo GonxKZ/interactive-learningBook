@@ -7,7 +7,7 @@ import {
   gerundioDeEfecto,
   gerundioValorativo,
   noEsXEsY,
-  preguntaRetoricaBreve,
+  remateConPregunta,
   preguntaYRespuesta,
   relacionVaga,
   sentenciaFinal,
@@ -230,13 +230,19 @@ describe('tríadas', () => {
 });
 
 describe('pregunta y respuesta', () => {
+  it('el remate con pregunta es un error con su propio nombre', () => {
+    expect(hallazgosDe(remateConPregunta, '¿El resultado? Un desastre.').map(({ regla }) => regla)).toEqual([
+      'remate-con-pregunta',
+    ]);
+  });
+
   it('es un error la pregunta de dos palabras que se contesta en la frase siguiente', () => {
-    detecta(preguntaRetoricaBreve, [
+    detecta(remateConPregunta, [
       ['¿El resultado? Un programa que falla.', '¿El resultado? Un programa que falla.'],
       ['Lo midió. ¿La causa? Una carrera.', '¿La causa? Una carrera.'],
       ['¿Y la solución? Sincronizar.', '¿Y la solución? Sincronizar.'],
     ]);
-    calla(preguntaRetoricaBreve, ['¿El resultado?', '¿Qué imprime el programa? Lo verás al ejecutarlo.']);
+    calla(remateConPregunta, ['¿El resultado?', '¿Qué imprime el programa? Lo verás al ejecutarlo.']);
   });
 
   it('es un aviso la pregunta que se contesta sola en la frase siguiente', () => {
@@ -254,6 +260,59 @@ describe('pregunta y respuesta', () => {
       '¿El resultado? Un programa que falla.',
       'Sí. No. ¿Por qué no?',
     ]);
+  });
+
+  it('reconoce las respuestas sueltas, también en los textos pequeños', () => {
+    detecta(preguntaYRespuesta, [
+      ['¿Quién más puede nombrarla? Nadie fuera de este archivo.', '¿Quién más puede nombrarla? Nadie'],
+      ['¿Cuánto dura el sitio? Todo el programa.', '¿Cuánto dura el sitio? Todo'],
+      ['¿Cuántos hay? Uno para todos los faros.', '¿Cuántos hay? Uno'],
+      [
+        '¿Qué puede dar por hecho la función? Que al otro lado hay tres enteros.',
+        '¿Qué puede dar por hecho la función? Que',
+      ],
+      ['¿Quién debe decirlo? C contesta que quien lo pidió.', '¿Quién debe decirlo? C contesta'],
+    ]);
+    expect(fragmentosDe(preguntaYRespuesta, dato('¿Cuánto dura el sitio? Todo el programa.'))).toEqual([
+      '¿Cuánto dura el sitio? Todo',
+    ]);
+  });
+
+  it('avisa del párrafo que acaba en una pregunta que el siguiente contesta nada más empezar', () => {
+    const hallazgos = hallazgosDe(
+      preguntaYRespuesta,
+      'Un objeto necesita bytes. ¿Desde cuándo y hasta cuándo?',
+      'La respuesta es su duración.',
+    );
+    expect(hallazgos.map(({ fragmento, mensaje }) => [fragmento, mensaje])).toEqual([
+      [
+        '¿Desde cuándo y hasta cuándo?',
+        'El párrafo acaba en una pregunta que el siguiente contesta nada más empezar.',
+      ],
+    ]);
+  });
+
+  it('deja la pregunta que cierra un párrafo si el siguiente razona, si hay un titular en medio o si es la de una predicción', () => {
+    expect(
+      hallazgosDe(preguntaYRespuesta, '¿Desde cuándo?', 'Para saberlo hay que mirar el código.'),
+    ).toEqual([]);
+    expect(
+      hallazgosDe(
+        preguntaYRespuesta,
+        '¿Desde cuándo?',
+        titulo(2, 'La duración'),
+        'La respuesta es su duración.',
+      ),
+    ).toEqual([]);
+    expect(hallazgosDe(preguntaYRespuesta, dato('¿Qué imprime?'), 'No, porque nunca llega.')).toEqual([]);
+    expect(
+      hallazgosDe(
+        preguntaYRespuesta,
+        '¿Quién pretende inventar algo nuevo?',
+        'No pretendemos negar que se pueda.',
+      ),
+    ).toEqual([]);
+    expect(hallazgosDe(preguntaYRespuesta, '¿Vale con eso?', 'No, porque nunca llega.')).toHaveLength(1);
   });
 });
 

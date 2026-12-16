@@ -1,0 +1,148 @@
+---
+/**
+ * Una fila de la lista de obras. Sin `fila`, sale vacía: es el molde que copia el explorador para las
+ * filas que dibuja en el navegador, así que las dos salen siempre iguales.
+ */
+import type { Fila } from '#aplicacion/biblioteca/fila.ts';
+import { direccionDe } from '#aplicacion/direcciones.ts';
+
+interface Props {
+  readonly fila: Fila | null;
+  /** Su lugar en la lista, desde 0. */
+  readonly lugar: number;
+  /** Cuántas obras hay en la lista, para el lector de pantalla. */
+  readonly total: number;
+}
+
+const { fila, lugar, total } = Astro.props;
+const enlace = fila === null ? undefined : direccionDe(`recurso:${fila.id}`, import.meta.env.BASE_URL);
+---
+
+<li
+  class="obra"
+  data-de-pago={fila?.dePago === true ? '' : undefined}
+  data-obra={fila?.posicion}
+  data-lugar={fila === null ? undefined : lugar}
+  aria-setsize={fila === null ? undefined : total}
+  aria-posinset={fila === null ? undefined : lugar + 1}
+>
+  <span class="obra__anio">{fila?.anio}</span>
+  <span class="obra__cuerpo">
+    <a class="obra__titulo" href={enlace}>
+      {fila?.titulo}
+    </a>
+    <span class="obra__autores" hidden={fila !== null && fila.autores === ''}>
+      {fila?.autores}
+    </span>
+    <span class="obra__datos">
+      <span class="obra__pago" hidden={fila === null || !fila.dePago}>
+        De pago
+      </span>
+      <span class="obra__tipo">{fila?.tipo}</span>
+      <span class="obra__carpeta">{fila?.carpeta}</span>
+      <span class="obra__edicion" hidden={fila === null || fila.edicion === null}>
+        {fila?.edicion === null || fila === null ? '' : `edición de ${String(fila.edicion)}`}
+      </span>
+    </span>
+  </span>
+</li>
+
+<style>
+  .obra {
+    display: grid;
+    grid-template-columns: 3.25em minmax(0, 1fr);
+    column-gap: var(--e3);
+    padding-block: var(--e3);
+    border-block-end: var(--trazo) solid var(--linea);
+    font-family: var(--letra-interfaz);
+    font-size: var(--cuerpo-interfaz);
+    line-height: var(--interlinea-interfaz);
+  }
+
+  .obra__anio {
+    padding-block-start: 0.15em;
+    color: var(--tinta-secundaria);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .obra__cuerpo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e1);
+    min-inline-size: 0;
+  }
+
+  .obra__titulo {
+    color: var(--tinta);
+    font-family: var(--letra-prosa);
+    font-size: var(--cuerpo-prosa);
+    line-height: 1.3;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .obra__titulo:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--trazo);
+    text-underline-offset: 0.18em;
+  }
+
+  .obra__titulo:focus-visible {
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: var(--trazo-firme);
+    border-radius: var(--radio);
+  }
+
+  .obra__autores {
+    color: var(--tinta-secundaria);
+    overflow-wrap: anywhere;
+  }
+
+  .obra__datos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--e1) var(--e2);
+    color: var(--tinta-tenue);
+    font-size: var(--cuerpo-nota);
+  }
+
+  .obra__carpeta::before,
+  .obra__edicion::before {
+    content: '·';
+    margin-inline-end: var(--e2);
+    color: var(--tinta-tenue);
+  }
+
+  .obra__datos > [hidden],
+  .obra__autores[hidden] {
+    display: none;
+  }
+
+  .obra__pago {
+    padding: 0 var(--e2);
+    border-radius: var(--radio);
+    background: var(--tinta);
+    color: var(--papel);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .obra[data-de-pago] .obra__anio {
+    color: var(--tinta-tenue);
+  }
+
+  .obra[data-de-pago] {
+    background: repeating-linear-gradient(
+      135deg,
+      transparent 0 var(--e2),
+      var(--papel-hundido) var(--e2) calc(var(--e2) * 2)
+    );
+  }
+
+  @media (forced-colors: active) {
+    .obra__pago {
+      border: var(--trazo) solid CanvasText;
+    }
+  }
+</style>

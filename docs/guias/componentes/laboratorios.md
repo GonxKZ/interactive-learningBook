@@ -60,7 +60,7 @@ export default registrar(mesaDeCache);
 6. **Los invariantes**, con el nombre que les da la teoría.
 7. **Las escenas**, con su comparación y su pregunta. La última se llama `libre` y deja cambiarlo todo.
 8. **`instrumento.ts`** con `export default registrar(mesa)`.
-9. **`pnpm pruebas pruebas/laboratorio`.** El arnés recorre las escenas y dice, regla por regla, lo que falta.
+9. **`pnpm pruebas pruebas/laboratorio`.** El arnés recorre las escenas y dice, regla por regla, lo que falta. Para pasar también las pruebas propias de la mesa, añade su carpeta: `pnpm pruebas pruebas/laboratorio src/domain/instrumentos/ins-semaforo`.
 10. **Las acciones del lector**, en `motor.propiedades.ts`, con `probarAccionesDelLector`.
 11. **El capítulo** la cita: `<Instrumento id="ins-semaforo" escena="dos-hilos" />`.
 
@@ -74,7 +74,7 @@ La configuración, el estado, las acciones y los sucesos son objetos literales, 
 
 ### `iniciar(configuracion)`
 
-Construye el estado inicial. No lee el reloj ni `Math.random`: si el modelo necesita azar, la semilla va en la configuración y el generador de `#dominio/azar` en el estado.
+Construye el estado inicial. No lee el reloj ni `Math.random`: si el modelo necesita azar, la semilla va en la configuración y el generador en el estado. Se crea con `crearAzar(semilla)`, de `#dominio/azar/azar.ts`, y cada tirada devuelve el valor y el generador siguiente, que se guarda en el estado nuevo.
 
 ### `reducir(estado, accion)` [totalidad, determinismo, inmutabilidad, sucesos]
 
@@ -139,7 +139,7 @@ Cada mesa tiene al menos una comparación A/B, con `comparar` o dentro del propi
 La pregunta va entre «¿» y «?», tiene al menos dos opciones distintas e incluye el error que comete casi todo el mundo. La respuesta nunca se escribe a mano: `correcta` la calcula a partir de los finales y `explicacion` cuenta por qué ha salido así y de dónde viene el error. Cada final es un estado y si la historia ha terminado o el horizonte la ha cortado. `segun` dice qué finales se miran:
 
 - `'esta-historia'`: el final de lo que ocurre si nadie interviene. «¿Cuántos fallos habrá?»
-- `'todas-las-historias'`: los finales de todas las historias posibles, recorriendo las `alternativas` sin pasar dos veces por el mismo estado. «¿Pueden leer cero los dos hilos?» Se miran como mucho `MAXIMO_DE_ESTADOS` (10 000) estados distintos, la misma cifra en el sitio y al construir (`src/application/laboratorio/limites.ts`).
+- `'todas-las-historias'`: los finales de todas las historias posibles, recorriendo las `alternativas` y juntando las que llegan al mismo estado en el mismo paso. «¿Pueden leer cero los dos hilos?» Se miran como mucho `MAXIMO_DE_ESTADOS` (10 000) estados, la misma cifra en el sitio y al construir (`src/application/laboratorio/limites.ts`). Un estado al que se puede llegar en pasos distintos se mira una vez por cada uno de esos pasos: dos hilos que giran esperando un cerrojo pasan por menos de diez estados distintos, y con un horizonte de 200 pasos se miran casi 1.400.
 - `'las-dos-historias'`: los finales de las dos historias de `comparar`, primero el de la escena. «¿Cuál acaba antes?»
 
 Una historia que llega al horizonte sin terminar está cortada, y no sirve para decir que algo no puede ocurrir. Si alguna lo está, la pregunta no tiene respuesta, salvo que declare `hastaElHorizonte: true`: entonces habla solo de los pasos que caben en el horizonte y el libro lo dice al lado de la pregunta («en los primeros doce pasos»). Si todas terminan, `hastaElHorizonte` sobra.

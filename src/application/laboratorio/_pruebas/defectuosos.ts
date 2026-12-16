@@ -611,4 +611,26 @@ export const DEFECTUOSAS: readonly Defectuosa[] = [
     'escenario',
     'dos escenas',
   ),
+  caso(
+    'un motor que llega siempre al mismo estado y no cuenta siempre lo mismo',
+    conMotor({
+      reducir: (estado, accion) => {
+        llamadas += 1;
+        const transicion = motorDeCuenta.reducir(estado, accion);
+        const sucesos = transicion.sucesos.map((suceso) => ({
+          ...suceso,
+          hilo: suceso.hilo + (llamadas % 2),
+        }));
+        return { estado: transicion.estado, sucesos };
+      },
+    }),
+    'determinismo',
+    'dos resultados distintos',
+  ),
+  caso(
+    'un fotograma justo después del último paso',
+    { ...mesaDeCuenta, escenarios: [{ ...dosHilos, fotogramas: [0, 5] }] },
+    'escenario',
+    'El fotograma 5 de «dos-hilos» no llega: la historia termina en el paso 4',
+  ),
 ];

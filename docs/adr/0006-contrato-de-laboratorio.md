@@ -16,6 +16,7 @@ Un laboratorio reúne una o varias **mesas**. Cada mesa es una simulación compl
 
 ```ts
 interface Motor<Configuracion, Estado, Accion, Suceso> {
+  id: IdMotor;                                    // «lab02/cache» o «ins-semaforo», como su carpeta
   iniciar(configuracion): Estado;
   reducir(estado, accion): { estado; sucesos };   // total, puro, determinista
   siguiente(estado): Accion | null;               // piloto automático; null = ha terminado

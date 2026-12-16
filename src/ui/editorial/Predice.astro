@@ -1,11 +1,16 @@
 ---
+import type { IdEjemplo } from '#dominio/compartido/identificadores.ts';
+
 interface Props {
+  id: string;
   pregunta: string;
+  ejemplo?: IdEjemplo;
+  paso?: string;
 }
-const { pregunta } = Astro.props;
+const { id, pregunta, ejemplo, paso } = Astro.props;
 ---
 
-<section>
+<section id={`prediccion-${id}`} data-ejemplo={ejemplo} data-paso={paso}>
   <p>{pregunta}</p>
   <slot />
 </section>

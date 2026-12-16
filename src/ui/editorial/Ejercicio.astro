@@ -1,12 +1,13 @@
 ---
 interface Props {
+  id: string;
   titulo: string;
   tipo: 'lapiz' | 'instrumento' | 'codigo' | 'diseno';
 }
-const { titulo, tipo } = Astro.props;
+const { id, titulo, tipo } = Astro.props;
 ---
 
-<section data-tipo={tipo}>
+<section id={`ejercicio-${id}`} data-tipo={tipo}>
   <h3>{titulo}</h3>
   <slot />
 </section>

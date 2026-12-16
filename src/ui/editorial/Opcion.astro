@@ -1,10 +1,11 @@
 ---
 interface Props {
   correcta?: boolean;
+  salida?: string;
 }
-const { correcta } = Astro.props;
+const { correcta, salida } = Astro.props;
 ---
 
-<p data-correcta={correcta === true}>
+<p data-correcta={correcta === true} data-salida={salida}>
   <slot />
 </p>

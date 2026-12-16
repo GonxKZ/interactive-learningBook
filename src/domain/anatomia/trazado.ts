@@ -13,11 +13,20 @@
 import { ampliar, bajoDe, centro, contiene, cruzaElInterior, derechaDe, seSolapan } from './geometria.ts';
 import type { Caja, Punto } from './geometria.ts';
 import type { TipoDeRelacion } from './relacion.ts';
+import {
+  lineas,
+  meter,
+  monticuloVacio,
+  posicion,
+  sacar,
+  seMontan,
+  simplificar,
+  taparRejilla,
+  unicosOrdenados,
+} from './rejilla.ts';
+import type { Segmento } from './rejilla.ts';
 
-export interface Segmento {
-  readonly a: Punto;
-  readonly b: Punto;
-}
+export type { Segmento } from './rejilla.ts';
 
 export interface PeticionDeCamino {
   readonly desde: Caja;
@@ -114,16 +123,6 @@ function solapeEn(a0: number, a1: number, b0: number, b1: number): readonly [num
 const libre = (a: Punto, b: Punto, muros: readonly Caja[]): boolean =>
   muros.every((muro) => !cruzaElInterior(a, b, muro));
 
-function seMontan({ a, b }: Segmento, p: Punto, q: Punto): boolean {
-  if (a.y === b.y && p.y === q.y && a.y === p.y) {
-    return solapeEn(Math.min(a.x, b.x), Math.max(a.x, b.x), Math.min(p.x, q.x), Math.max(p.x, q.x)) !== null;
-  }
-  if (a.x === b.x && p.x === q.x && a.x === p.x) {
-    return solapeEn(Math.min(a.y, b.y), Math.max(a.y, b.y), Math.min(p.y, q.y), Math.max(p.y, q.y)) !== null;
-  }
-  return false;
-}
-
 const ocupado = (p: Punto, q: Punto, ocupados: readonly Segmento[]): boolean =>
   ocupados.some((segmento) => seMontan(segmento, p, q));
 
@@ -197,31 +196,6 @@ const largo = (a: Punto, b: Punto): number => Math.abs(a.x - b.x) + Math.abs(a.y
 
 // — Búsqueda en la rejilla ————————————————————————————————————————————————————
 
-/** Lugar exacto de `valor` en una lista ordenada, o `null` si no está. */
-function posicion(valores: readonly number[], valor: number): number | null {
-  let bajo = 0;
-  let alto = valores.length - 1;
-  while (bajo <= alto) {
-    const medio = (bajo + alto) >> 1;
-    const visto = valores[medio] ?? 0;
-    if (visto === valor) return medio;
-    if (visto < valor) bajo = medio + 1;
-    else alto = medio - 1;
-  }
-  return null;
-}
-
-function unicosOrdenados(valores: Iterable<number>): number[] {
-  return [...new Set(valores)].sort((a, b) => a - b);
-}
-
-/** Líneas de la rejilla en un eje: las dadas y las intermedias entre cada par de vecinas. */
-function lineas(valores: Iterable<number>, minimo: number, maximo: number): number[] {
-  const base = unicosOrdenados([...valores].filter((v) => v >= minimo && v <= maximo));
-  const medias = base.slice(1).map((v, i) => ((base[i] ?? v) + v) / 2);
-  return unicosOrdenados([...base, ...medias]);
-}
-
 /** Puertos de una caja. `haciaFuera` dice si la línea se aleja de la caja o se adentra en ella (contenedor). */
 function puertosDe(
   caja: Caja,
@@ -259,50 +233,6 @@ function puertosDe(
       };
     }),
   );
-}
-
-interface Monticulo {
-  readonly costes: number[];
-  readonly estados: number[];
-}
-
-function meter(monticulo: Monticulo, coste: number, estado: number): void {
-  const { costes, estados } = monticulo;
-  costes.push(coste);
-  estados.push(estado);
-  let i = costes.length - 1;
-  while (i > 0) {
-    const padre = (i - 1) >> 1;
-    if ((costes[padre] ?? 0) <= coste) break;
-    costes[i] = costes[padre] ?? 0;
-    estados[i] = estados[padre] ?? 0;
-    i = padre;
-  }
-  costes[i] = coste;
-  estados[i] = estado;
-}
-
-function sacar(monticulo: Monticulo): number | undefined {
-  const { costes, estados } = monticulo;
-  const primero = estados[0];
-  const ultimoCoste = costes.pop();
-  const ultimoEstado = estados.pop();
-  if (costes.length === 0 || ultimoCoste === undefined || ultimoEstado === undefined) return primero;
-  let i = 0;
-  for (;;) {
-    const izquierdo = 2 * i + 1;
-    if (izquierdo >= costes.length) break;
-    const derecho = izquierdo + 1;
-    const menor =
-      derecho < costes.length && (costes[derecho] ?? 0) < (costes[izquierdo] ?? 0) ? derecho : izquierdo;
-    if ((costes[menor] ?? 0) >= ultimoCoste) break;
-    costes[i] = costes[menor] ?? 0;
-    estados[i] = estados[menor] ?? 0;
-    i = menor;
-  }
-  costes[i] = ultimoCoste;
-  estados[i] = ultimoEstado;
-  return primero;
 }
 
 function buscar(peticion: PeticionDeCamino, murosAjenos: readonly Caja[], encaje: Encaje): Camino | null {
@@ -359,7 +289,7 @@ function buscar(peticion: PeticionDeCamino, murosAjenos: readonly Caja[], encaje
   const previo = new Map<number, number>();
   const cerrado = new Set<number>();
   const primeraSalida = new Map<number, Puerto>();
-  const abiertos: Monticulo = { costes: [], estados: [] };
+  const abiertos = monticuloVacio();
   for (const puerto of salidas) {
     const n = nodoEn(puerto.salida);
     if (n === null || nodoTapado[n] === 1 || !puertoLibre(puerto, murosAjenos)) continue;
@@ -410,50 +340,6 @@ function buscar(peticion: PeticionDeCamino, murosAjenos: readonly Caja[], encaje
   return null;
 }
 
-/** Primer índice de una lista ordenada cuyo valor es mayor que `valor` (o no menor, si `igualVale`). */
-function corte(valores: readonly number[], valor: number, igualVale: boolean): number {
-  let bajo = 0;
-  let alto = valores.length;
-  while (bajo < alto) {
-    const medio = (bajo + alto) >> 1;
-    const visto = valores[medio] ?? 0;
-    if (visto > valor || (igualVale && visto === valor)) alto = medio;
-    else bajo = medio + 1;
-  }
-  return bajo;
-}
-
-/**
- * Qué nodos y qué tramos de la rejilla tapa cada muro. Los bordes de los muros son líneas de la
- * rejilla, así que un tramo entre dos líneas vecinas queda entero dentro de un muro o entero fuera:
- * basta marcarlo una vez en lugar de comprobar cada tramo contra todos los muros.
- */
-function taparRejilla(
-  xs: readonly number[],
-  ys: readonly number[],
-  muros: readonly Caja[],
-): { readonly nodoTapado: Uint8Array; readonly tramoTapado: Uint8Array } {
-  const alto = ys.length;
-  const nodoTapado = new Uint8Array(xs.length * alto);
-  const tramoTapado = new Uint8Array(xs.length * alto * 2);
-  for (const muro of muros) {
-    // Líneas estrictamente dentro del muro, en cada eje: [i0, i1) y [j0, j1).
-    const i0 = corte(xs, muro.x, false);
-    const i1 = corte(xs, derechaDe(muro), true);
-    const j0 = corte(ys, muro.y, false);
-    const j1 = corte(ys, bajoDe(muro), true);
-    for (let i = Math.max(0, i0 - 1); i < Math.min(i1, xs.length - 1); i += 1) {
-      for (let j = j0; j < j1; j += 1) tramoTapado[2 * (i * alto + j)] = 1;
-    }
-    for (let i = i0; i < i1; i += 1) {
-      for (let j = Math.max(0, j0 - 1); j < Math.min(j1, alto - 1); j += 1)
-        tramoTapado[2 * (i * alto + j) + 1] = 1;
-      for (let j = j0; j < j1; j += 1) nodoTapado[i * alto + j] = 1;
-    }
-  }
-  return { nodoTapado, tramoTapado };
-}
-
 /** El tramo entre el borde de la pieza y la salida no puede tapar nada que esté pegado a ella. */
 const puertoLibre = (puerto: Puerto, muros: readonly Caja[]): boolean =>
   libre(puerto.borde, puerto.salida, muros);
@@ -476,22 +362,6 @@ function reconstruir(
   const salida = primeraSalida.get(estado);
   if (salida === undefined) return null;
   return simplificar([salida.borde, ...nodos.reverse().map(punto), llegada.borde]);
-}
-
-/** Quita los puntos repetidos y los que no son un codo. */
-function simplificar(puntos: readonly Punto[]): Camino | null {
-  const sinRepetir = puntos.filter((p, i) => {
-    const antes = puntos[i - 1];
-    return !(antes?.x === p.x && antes.y === p.y);
-  });
-  const codos = sinRepetir.filter((p, i) => {
-    const antes = sinRepetir[i - 1];
-    const despues = sinRepetir[i + 1];
-    if (antes === undefined || despues === undefined) return true;
-    return !((antes.x === p.x && p.x === despues.x) || (antes.y === p.y && p.y === despues.y));
-  });
-  const [primero, segundo, ...resto] = codos;
-  return primero === undefined || segundo === undefined ? null : [primero, segundo, ...resto];
 }
 
 // — Puntas y verbo ———————————————————————————————————————————————————————————

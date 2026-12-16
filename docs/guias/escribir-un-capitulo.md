@@ -49,7 +49,9 @@ El lector va leyendo y, sobre la misma página, ve funcionar lo que acaba de lee
 - **Primero predecir, después mirar.** Quien apuesta, aprende; quien solo mira, asiente.
 - **Todo lo dibujado se puede abrir.** Cada componente de una lámina tiene ficha, partes y relaciones ([ADR 0012](../adr/0012-laminas-hechas-de-piezas.md)). Una lámina con ocho rectángulos rotulados no está terminada.
 
-Mínimo por capítulo: una lámina, un laboratorio o unos rayos X como pieza principal; tres elementos interactivos más, de al menos dos clases; un programa real ejecutado; una predicción cuya respuesta sorprenda; cuatro ejercicios con solución razonada.
+Si un mecanismo se puede poner en marcha, se pone en marcha. Cuando ningún laboratorio lo cubre, el capítulo construye su propio instrumento: un motor pequeño con el mismo contrato, que hereda gratis la reproducción, el retroceso, la comparación y el examen pieza a pieza.
+
+Mínimo por capítulo: una lámina, un laboratorio, un instrumento o unos rayos X como pieza principal; tres elementos interactivos más, de al menos dos clases; un programa real ejecutado; una predicción cuya respuesta sorprenda; cuatro ejercicios con solución razonada.
 
 ## Extensión
 
@@ -114,7 +116,7 @@ Nada de lo que el libro muestra como resultado está escrito a mano ([ADR 0008](
 
 ## Los elementos del capítulo
 
-La referencia completa, con todas las propiedades y ejemplos, está en [`componentes/`](componentes/).
+La referencia completa, con todas las propiedades y ejemplos, está en [`componentes/`](componentes/README.md).
 
 | Para… | Usa |
 |---|---|
@@ -129,6 +131,7 @@ La referencia completa, con todas las propiedades y ejemplos, está en [`compone
 | Ver un programa **avanzar** con su memoria | `<Ejecucion id>` |
 | **Bajar** de la fuente a la máquina | `<RayosX id>` |
 | **Experimentar** con un sistema | `<Laboratorio id escena>` |
+| Poner en marcha **un mecanismo** del capítulo | `<Instrumento id escena>` |
 | Ver y editar una **representación** | `<Bytes>` |
 | Entender y probar una **fórmula** | `<Ecuacion id>` |
 | Ver un **intercambio** en el tiempo | `<Secuencia>` |

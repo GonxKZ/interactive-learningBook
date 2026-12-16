@@ -61,7 +61,7 @@ const c01 = planificar({
     {
       id: 'hilos-residentes',
       compromiso:
-        'Qué significa que un hilo sea residente y por qué esta CPU sostiene 16 a la vez y esta GPU hasta 55 296.',
+        'Qué significa que un hilo sea residente y por qué esta CPU sostiene 16 a la vez y esta GPU hasta 55 296.',
     },
     {
       id: 'el-coste-de-llegar',
@@ -458,7 +458,7 @@ const c05 = planificar({
     {
       id: 'el-fichero-de-registros',
       compromiso:
-        'Cómo es el fichero de registros de un SM (65 536 registros de 32 bits, más grande que la L1), cómo se reparte entre los hilos y por qué leer un registro no cuesta ciclos de más salvo por dependencias y bancos.',
+        'Cómo es el fichero de registros de un SM (65 536 registros de 32 bits, más grande que la L1), cómo se reparte entre los hilos y por qué leer un registro no cuesta ciclos de más salvo por dependencias y bancos.',
     },
     {
       id: 'contar-registros',
@@ -1673,7 +1673,7 @@ const c17 = planificar({
   id: 'multiplicar-matrices',
   titulo: 'Multiplicar matrices en la GPU',
   pregunta:
-    'Mi multiplicación de matrices en CUDA va a 170 GFLOP/s y cuBLAS a 13 000, con la misma GPU y las mismas matrices: ¿qué hace cuBLAS que yo no hago?',
+    'Mi multiplicación de matrices en CUDA va a 170 GFLOP/s y cuBLAS a 13 000, con la misma GPU y las mismas matrices: ¿qué hace cuBLAS que yo no hago?',
   promesa:
     'Sabrás llevar una multiplicación de matrices desde la versión ingenua hasta el 85 % de cuBLAS en pasos medidos, explicar con la reutilización de datos por qué ayuda cada paso y reconocer la misma jerarquía de teselas en CUTLASS.',
   bloques: ['Q', 'O', 'M'],
@@ -1811,7 +1811,7 @@ const c18 = planificar({
     {
       id: 'precision-mixta',
       compromiso:
-        'Qué significa multiplicar en un formato y acumular en otro, por qué acumular en FP16 da aquí un error mil veces mayor que en FP32 y cómo desborda cuando la suma se acerca a 65 504.',
+        'Qué significa multiplicar en un formato y acumular en otro, por qué acumular en FP16 da aquí un error mil veces mayor que en FP32 y cómo desborda cuando la suma se acerca a 65 504.',
     },
     {
       id: 'la-escalera-con-tensor-cores',
@@ -1892,7 +1892,7 @@ const c19 = planificar({
   id: 'tensor-cores-y-atencion',
   titulo: 'La atención sin escribir la matriz entera',
   pregunta:
-    'Con 65 536 posiciones mi capa de atención pide 16 GiB para una matriz intermedia y la GPU tiene 8: ¿cómo la calcula FlashAttention sin guardarla?',
+    'Con 65 536 posiciones mi capa de atención pide 16 GiB para una matriz intermedia y la GPU tiene 8: ¿cómo la calcula FlashAttention sin guardarla?',
   promesa:
     'Sabrás contar cuántos bytes mueve la atención estándar y por qué es la memoria y no el cálculo lo que la frena, escribir una versión fusionada con softmax en línea que no guarda la matriz intermedia y explicar qué añadió cada versión de FlashAttention y qué toma PagedAttention de la memoria virtual.',
   bloques: ['Q', 'O', 'E'],
@@ -1900,7 +1900,7 @@ const c19 = planificar({
     {
       id: 'la-atencion-en-tres-pasos',
       compromiso:
-        'Qué calcula una capa de atención (QKᵀ, softmax por filas y producto por V), qué tamaño tiene cada matriz y cuánta memoria pide la intermedia para N = 4096, 32 768 y 65 536.',
+        'Qué calcula una capa de atención (QKᵀ, softmax por filas y producto por V), qué tamaño tiene cada matriz y cuánta memoria pide la intermedia para N = 4096, 32 768 y 65 536.',
     },
     {
       id: 'contar-bytes-y-no-operaciones',
@@ -1925,7 +1925,7 @@ const c19 = planificar({
     {
       id: 'cuando-fusionar-pierde',
       compromiso:
-        'Por qué la versión fusionada pierde con N pequeño (16 bloques para 36 SM) y gana a partir de 32 768, y qué tiene que ver con la ocupación.',
+        'Por qué la versión fusionada pierde con N pequeño (16 bloques para 36 SM) y gana a partir de 32 768, y qué tiene que ver con la ocupación.',
     },
     {
       id: 'flashattention-2',
@@ -2000,7 +2000,7 @@ const c20 = planificar({
     {
       id: 'little-en-la-gpu',
       compromiso:
-        'Cómo se aplica la ley de Little a la GPU: con la latencia de una FFMA medida aquí (4,44 ciclos) y cuatro instrucciones de warp por ciclo en cada SM salen unas 16–18 operaciones en vuelo por SM.',
+        'Cómo se aplica la ley de Little a la GPU: con la latencia de una FFMA medida aquí (4,44 ciclos) y cuatro instrucciones de warp por ciclo en cada SM salen entre 16 y 18 operaciones en vuelo por SM.',
     },
     {
       id: 'mas-warps-o-mas-cadenas',
@@ -2382,7 +2382,7 @@ const c23 = planificar({
     {
       id: 'la-cpu-y-la-gpu-a-la-vez',
       compromiso:
-        'Cómo se reparte un trabajo entre la CPU y la GPU de esta máquina con los datos en la memoria del anfitrión, y por qué el reparto a medias (14–17 ms) gana a cada procesador por separado (19–23 y 25 ms).',
+        'Cómo se reparte un trabajo entre la CPU y la GPU de esta máquina con los datos en la memoria del anfitrión, y por qué el reparto a medias (de 14 a 17 ms) gana a cada procesador por separado (de 19 a 23 y 25 ms).',
     },
     {
       id: 'repartir-sobre-la-marcha',
@@ -2577,7 +2577,7 @@ const c25 = planificar({
     {
       id: 'donde-va-el-tiempo-de-un-paso',
       compromiso:
-        'Cuánto tarda cada kernel de un paso con un millón de partículas (fuerzas 0,38–0,43 ms, reunir 0,19–0,25, ordenar 0,15) y cuál conviene mejorar primero.',
+        'Cuánto tarda cada kernel de un paso con un millón de partículas (fuerzas de 0,38 a 0,43 ms, reunir de 0,19 a 0,25, ordenar 0,15) y cuál conviene mejorar primero.',
     },
     {
       id: 'tiempos-totales-con-copias',
@@ -2597,7 +2597,7 @@ const c25 = planificar({
     {
       id: 'la-fma-que-rompe-la-igualdad',
       compromiso:
-        'Por qué la opción por defecto de nvcc, que fusiona `a*b+c` en FMA, hace que 5058 de 16 384 partículas difieran tras un solo paso, y cómo se evita con `-ffp-contract=off` en la CPU y `--fmad=false` en nvcc, o con FMA explícita en las dos máquinas.',
+        'Por qué la opción por defecto de nvcc, que fusiona `a*b+c` en FMA, hace que 5058 de 16 384 partículas difieran tras un solo paso, y cómo se evita con `-ffp-contract=off` en la CPU y `--fmad=false` en nvcc, o con FMA explícita en las dos máquinas.',
     },
     {
       id: 'caos-y-tolerancias',
@@ -2703,7 +2703,7 @@ const c26 = planificar({
     {
       id: 'los-datos-tienen-que-llegar',
       compromiso:
-        'Por qué la suma vectorizada queda limitada por la memoria (1,47 ms con un hilo y 1,25 con ocho), qué costó escribir el array la primera vez (16 386 fallos de página) y por qué 16 hilos no ayudaron.',
+        'Por qué la suma vectorizada queda limitada por la memoria (1,47 ms con un hilo y 1,25 con ocho), qué costó escribir el array la primera vez (16 386 fallos de página) y por qué 16 hilos no ayudaron.',
     },
     {
       id: 'la-suma-en-un-interprete',
@@ -2718,7 +2718,7 @@ const c26 = planificar({
     {
       id: 'la-suma-en-la-gpu',
       compromiso:
-        'Cómo suma la GPU los 64 MiB en 0,27–0,28 ms, por qué un atómico por bloque dio 7 resultados distintos en 200 ejecuciones y cómo dos pasadas de orden fijo dan siempre el mismo.',
+        'Cómo suma la GPU los 64 MiB en 0,27 o 0,28 ms, por qué un atómico por bloque dio 7 resultados distintos en 200 ejecuciones y cómo dos pasadas de orden fijo dan siempre el mismo.',
     },
     {
       id: 'cuando-la-copia-decide',

@@ -1840,5 +1840,1122 @@ export const volumen6: PlanDeVolumen = {
       ],
       lecturas: ['frigo-leiserson-prokop-1999-cache-oblivious-ref'],
     }),
+    planificar({
+      id: 'concurrencia-y-paralelismo',
+      titulo: 'Varias cosas a la vez',
+      pregunta:
+        '¿Qué diferencia hay entre hacer varias cosas a la vez y aparentar que se hacen, y por qué dos hilos que suman diez millones cada uno no llegan a veinte millones?',
+      promesa:
+        'Sabrás distinguir concurrencia, paralelismo, asincronía y no bloqueo, elegir entre procesos, hilos, tareas, fibras y corutinas sabiendo lo que cuesta cada uno en esta máquina, y reconocer cuándo dos hilos pueden pisarse el trabajo.',
+      bloques: ['N'],
+      temas: [
+        {
+          id: 'concurrencia-frente-a-paralelismo',
+          compromiso:
+            'Explica por qué la concurrencia es una propiedad del problema y el paralelismo de la solución, con ejemplos de las cuatro combinaciones.',
+        },
+        {
+          id: 'asincronia-y-no-bloqueo',
+          compromiso:
+            'Distingue una llamada asíncrona de una que no bloquea y explica qué hace el programa mientras espera en cada caso.',
+        },
+        {
+          id: 'por-que-hay-varios-nucleos',
+          compromiso:
+            'Explica con la curva de frecuencia y transistores por qué los procesadores dejaron de acelerar un solo hilo y pasaron a tener varios núcleos.',
+        },
+        {
+          id: 'hilos-hardware',
+          compromiso:
+            'Explica qué comparten dos hilos hardware del mismo núcleo en esta máquina y mide cómo afecta a la comunicación entre ellos.',
+        },
+        {
+          id: 'sumas-perdidas',
+          compromiso:
+            'Reproduce sin carrera de datos el contador que pierde sumas y explica con los entrelazados por qué se pierde casi la mitad.',
+        },
+        {
+          id: 'crear-un-hilo',
+          compromiso: 'Mide cuánto cuesta crear y esperar un hilo y explica por qué se reutilizan en grupos.',
+        },
+        {
+          id: 'thread-y-jthread',
+          compromiso:
+            'Usa std::thread y std::jthread, explica qué pasa si no se espera a un hilo y cómo pide parar un stop_token.',
+        },
+        {
+          id: 'tareas-y-futuros',
+          compromiso:
+            'Lanza tareas con std::async y recoge su resultado con futuros, y explica cuándo una tarea no es un hilo nuevo.',
+        },
+        {
+          id: 'fibras',
+          compromiso:
+            'Explica cómo un motor de videojuegos reparte su trabajo en fibras con pila propia que se ceden el turno sin pasar por el núcleo del sistema operativo.',
+        },
+        {
+          id: 'corutinas-sin-pila',
+          compromiso:
+            'Explica qué guarda una corutina de C++ al suspenderse y mide cuánto cuesta reanudarla frente a un hilo.',
+        },
+        {
+          id: 'bucle-de-eventos',
+          compromiso:
+            'Escribe un servidor con un bucle de eventos y explica qué pasa si un manejador bloquea.',
+        },
+        {
+          id: 'procesos-que-se-comunican',
+          compromiso:
+            'Explica la propuesta de Hoare de componer procesos que solo se comunican por mensajes y su herencia en los canales.',
+        },
+        {
+          id: 'plataformas-de-concurrencia',
+          compromiso:
+            'Compara pthreads, OpenMP, TBB y Cilk por cómo expresan el trabajo paralelo y quién reparte las tareas.',
+        },
+        {
+          id: 'cambiar-de-hilo',
+          compromiso:
+            'Mide una ida y vuelta entre dos hilos en el mismo núcleo, en dos núcleos y en dos hilos hardware, y explica las tres cifras.',
+        },
+      ],
+      prerrequisitos: ['hilos', 'coherencia'],
+      dialogaCon: [
+        'corutinas-en-cpp',
+        'corutinas',
+        'planificacion',
+        'robo-de-trabajo',
+        'patrones-de-concurrencia',
+      ],
+      laboratorios: ['lab09'],
+      laminas: ['lam-unidades-de-ejecucion'],
+      rayosx: ['rx-contador-sin-proteger'],
+      terminos: ['concurrencia', 'paralelismo', 'asincronia-y-no-bloqueo', 'hilo-hardware', 'tarea', 'fibra'],
+      fuentes: [
+        'acar-blelloch-2022-cmu15210',
+        '03-libro-2023-ostep-26-threads-intro',
+        '03-libro-2023-ostep-27-threads-api',
+        'ostep-2023-ch33',
+        'mit-6172-2018-lec06',
+        'hoare-1978-csp',
+        'wg21-2019-p0660r10-jthread',
+        'wg21-2018-n4775-coroutines',
+        '10-2023-bos-basics',
+        '15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers',
+      ],
+      lecturas: ['williams-2019-cpp-concurrency-ref'],
+    }),
+    planificar({
+      id: 'exclusion-mutua',
+      titulo: 'Uno cada vez',
+      pregunta:
+        '¿Cómo consiguen dos hilos no estar a la vez en la misma sección crítica si solo pueden leer y escribir variables compartidas, y por qué la solución de libro falla en este procesador?',
+      promesa:
+        'Sabrás plantear el problema de la exclusión mutua con sus tres exigencias, razonar por qué fallan los intentos sencillos, demostrar Dekker, Peterson y la panadería de Lamport, ver fallar a Peterson en esta máquina y arreglarlo, y usar las instrucciones indivisibles que de verdad sostienen los cerrojos.',
+      bloques: ['N'],
+      temas: [
+        {
+          id: 'el-problema-de-la-seccion-critica',
+          compromiso:
+            'Plantea el problema de Dijkstra con dos procesos cíclicos, variables comunes y lecturas y escrituras indivisibles.',
+        },
+        {
+          id: 'tres-exigencias',
+          compromiso:
+            'Explica exclusión, progreso y espera acotada como propiedades de seguridad y de vivacidad, y por qué un proceso parado fuera de su sección no puede bloquear al otro.',
+        },
+        {
+          id: 'turno-estricto',
+          compromiso: 'Demuestra que el turno alternado da exclusión y explica por qué Dijkstra lo rechaza.',
+        },
+        {
+          id: 'dos-banderas',
+          compromiso:
+            'Encuentra los entrelazados que meten a los dos dentro o los dejan esperando para siempre según el orden de las banderas.',
+        },
+        {
+          id: 'algoritmo-de-dekker',
+          compromiso:
+            'Explica cómo Dekker combina banderas y turno, y demuestra que cumple las tres exigencias.',
+        },
+        {
+          id: 'algoritmo-de-peterson',
+          compromiso:
+            'Demuestra Peterson con un invariante y señala qué orden de lecturas y escrituras supone la demostración.',
+        },
+        {
+          id: 'panaderia-de-lamport',
+          compromiso:
+            'Explica cómo la panadería reparte números entre N procesos y por qué sigue siendo correcta con lecturas que se solapan con escrituras.',
+        },
+        {
+          id: 'exclusion-rapida',
+          compromiso:
+            'Explica la idea del algoritmo rápido de Lamport, que entra con siete accesos a memoria cuando nadie compite.',
+        },
+        {
+          id: 'peterson-en-esta-maquina',
+          compromiso:
+            'Mide cuántas sumas se pierden con Peterson en release y acquire y comprueba que con seq_cst o una valla no se pierde ninguna.',
+        },
+        {
+          id: 'el-bufer-de-escritura',
+          compromiso:
+            'Explica cómo el búfer de escritura deja que la lectura de una bandera adelante a la escritura de la propia.',
+        },
+        {
+          id: 'una-prueba-que-pasa',
+          compromiso:
+            'Calcula cuántas iteraciones hacen falta para ver un fallo tan raro como el medido y explica por qué se comprueban los algoritmos enumerando entrelazados.',
+        },
+        {
+          id: 'lo-minimo-que-cuesta',
+          compromiso:
+            'Explica las dos cotas inferiores, espacio proporcional al número de hilos con solo cargas y almacenamientos, y una operación cara en una máquina moderna, y por qué justifican las instrucciones especiales.',
+        },
+        {
+          id: 'instrucciones-indivisibles',
+          compromiso:
+            'Describe intercambio, comparar e intercambiar, LL/SC y sumar y devolver, y lo que hace el procesador para que sean indivisibles.',
+        },
+        {
+          id: 'el-primer-cerrojo',
+          compromiso:
+            'Escribe un cerrojo giratorio con un intercambio atómico y compáralo con Peterson y la panadería en código y en coste.',
+        },
+      ],
+      prerrequisitos: ['concurrencia-y-paralelismo', 'orden-de-la-memoria'],
+      dialogaCon: ['cerrojos', 'modelos-de-memoria-reales', 'interrupciones'],
+      hitos: ['ms-1965-dijkstra-lamport-mutual-exclusion'],
+      laboratorios: ['lab09'],
+      laminas: ['lam-intentos-de-exclusion'],
+      instrumentos: ['ins-panaderia'],
+      rayosx: ['rx-peterson-xchg'],
+      terminos: [
+        'exclusion-mutua',
+        'condicion-de-carrera',
+        'espera-acotada',
+        'algoritmo-de-peterson',
+        'algoritmo-de-la-panaderia',
+        'lectura-modificacion-escritura',
+        'comparar-e-intercambiar',
+      ],
+      fuentes: [
+        'dijkstra-1965-ewd123',
+        'lamport-1977-proving',
+        'lamport-1974-bakery',
+        'lamport-1987-fast-mutex',
+        '03-libro-2023-ostep-28-threads-locks',
+        'mit-6172-2018-lec17',
+      ],
+      lecturas: ['herlihy-2020-art-multiprocessor-ref'],
+    }),
+    planificar({
+      id: 'cerrojos',
+      titulo: 'Cerrojos de verdad',
+      pregunta:
+        '¿Por qué hay tantos cerrojos distintos si todos hacen lo mismo, y cuál conviene cuando compiten dos hilos, ocho o más hilos que núcleos?',
+      promesa:
+        'Sabrás construir cerrojos giratorios de intercambio, de tiquetes y MCS, un mutex sobre futex como el de Drepper, medir lo que cuesta cada uno con y sin competencia en esta máquina, y decidir cuánto girar antes de dormir.',
+      bloques: ['N'],
+      temas: [
+        {
+          id: 'lo-que-se-pide-a-un-cerrojo',
+          compromiso:
+            'Enumera lo que se mide en un cerrojo: coste sin competencia, rendimiento con competencia, reparto entre hilos y espacio, y mide los seis cerrojos sin competencia.',
+        },
+        {
+          id: 'cerrojo-de-intercambio',
+          compromiso:
+            'Escribe el cerrojo de intercambio atómico y explica con la coherencia de caché por qué se degrada al sumar hilos.',
+        },
+        {
+          id: 'leer-antes-de-intercambiar',
+          compromiso:
+            'Explica por qué girar solo leyendo y usar pause reduce el tráfico de coherencia, y mide la mejora.',
+        },
+        {
+          id: 'esperar-con-retroceso',
+          compromiso: 'Añade espera exponencial a un cerrojo giratorio y explica qué gana y qué pierde.',
+        },
+        {
+          id: 'cerrojo-de-tiquetes',
+          compromiso:
+            'Construye un cerrojo de tiquetes con sumar y devolver, comprueba que reparte por orden de llegada y explica por qué se hunde si el sistema duerme a un hilo de la cola.',
+        },
+        {
+          id: 'cerrojo-mcs',
+          compromiso:
+            'Construye el cerrojo MCS con un nodo por hilo y explica por qué cada hilo gira sobre su propia variable.',
+        },
+        {
+          id: 'girar-o-dormir',
+          compromiso:
+            'Compara cerrojos que giran y que ceden el procesador y mide qué pasa con más hilos que núcleos.',
+        },
+        {
+          id: 'cuanto-girar',
+          compromiso:
+            'Demuestra que girar lo que cuesta un cambio de contexto y luego dormir nunca tarda más del doble de lo óptimo.',
+        },
+        {
+          id: 'futex',
+          compromiso:
+            'Explica qué hacen FUTEX_WAIT y FUTEX_WAKE y por qué la espera solo duerme si la palabra sigue teniendo el valor esperado.',
+        },
+        {
+          id: 'el-mutex-de-drepper',
+          compromiso:
+            'Sigue las tres versiones del mutex de Drepper y explica qué problema arregla el estado «ocupado con esperas».',
+        },
+        {
+          id: 'std-mutex-por-dentro',
+          compromiso:
+            'Explica qué hace std::mutex en glibc al entrar, al competir y al salir, y compáralo con el mutex de Drepper en las mediciones.',
+        },
+        {
+          id: 'justicia-frente-a-rendimiento',
+          compromiso:
+            'Mide cuánto entra el hilo que menos entra con cada cerrojo y explica por qué los más justos no son los más rápidos.',
+        },
+        {
+          id: 'cerrojos-en-rust',
+          compromiso:
+            'Construye en Rust un cerrojo giratorio que guarda el dato y lo entrega con un guardián, y explica qué garantiza el tipo.',
+        },
+        {
+          id: 'cuanto-proteger',
+          compromiso:
+            'Compara un cerrojo para toda una estructura con un cerrojo por trozo, el contador aproximado y el cerrojo de nodo en nodo, y explica cuándo partir compensa.',
+        },
+      ],
+      prerrequisitos: ['exclusion-mutua'],
+      dialogaCon: ['planificacion', 'llamadas-al-sistema', 'mutabilidad-interior'],
+      hitos: ['ms-2011-futexes-tricky'],
+      laboratorios: ['lab09'],
+      laminas: ['lam-cola-mcs'],
+      instrumentos: ['ins-estados-del-futex'],
+      rayosx: ['rx-cerrojo-de-intercambio'],
+      terminos: [
+        'cerrojo',
+        'mutex',
+        'cerrojo-giratorio',
+        'cerrojo-de-tiquetes',
+        'cerrojo-mcs',
+        'futex',
+        'cerrojo-en-dos-fases',
+      ],
+      fuentes: [
+        '03-libro-2023-ostep-28-threads-locks',
+        'mellor-crummey-scott-1991-mcs',
+        '03-paper-2011-drepper-futex-2011',
+        'linux-2026-man7-futex',
+        '10-2023-bos-building-spinlock',
+        '10-2023-bos-building-locks',
+        '10-2023-bos-os-primitives',
+        'mit-6172-2018-lec16',
+        'ostep-2023-ch29',
+      ],
+    }),
+    planificar({
+      id: 'esperar-y-avisar',
+      titulo: 'Esperar y avisar',
+      pregunta:
+        '¿Cómo espera un hilo a que otro termine algo sin gastar un núcleo dando vueltas, y por qué un aviso puede perderse?',
+      promesa:
+        'Sabrás usar variables de condición sin despertares perdidos, semáforos, monitores, barreras y esperas sobre un atómico, medir lo que cuesta despertar a un hilo en esta máquina, y elegir entre un mutex, un cerrojo de lectores y escritores y un seqlock para datos que casi solo se leen.',
+      bloques: ['N'],
+      temas: [
+        {
+          id: 'cuatro-formas-de-esperar',
+          compromiso:
+            'Mide una ida y vuelta girando, con un semáforo, con una espera sobre un atómico y con una variable de condición, y cuenta cuántas veces se duerme cada hilo.',
+        },
+        {
+          id: 'variables-de-condicion',
+          compromiso:
+            'Explica qué hace wait con el cerrojo al dormir y al despertar, y por qué la variable de condición no guarda el aviso.',
+        },
+        {
+          id: 'mientras-y-no-si',
+          compromiso:
+            'Explica la semántica de Mesa y los despertares espurios, y por qué la espera se escribe siempre en un bucle con predicado.',
+        },
+        {
+          id: 'despertar-perdido',
+          compromiso:
+            'Encuentra el entrelazado que deja a un hilo dormido para siempre cuando se avisa sin cerrojo o sin predicado.',
+        },
+        {
+          id: 'productor-y-consumidor',
+          compromiso:
+            'Construye un búfer acotado con dos variables de condición y explica por qué con una sola puede bloquearse.',
+        },
+        {
+          id: 'semaforos',
+          compromiso:
+            'Define P y V como Dijkstra, explica por qué V tiene que ser indivisible y usa un semáforo como cerrojo y como contador de huecos.',
+        },
+        {
+          id: 'patrones-con-semaforos',
+          compromiso: 'Resuelve con semáforos la cita entre dos hilos, el multiplex y el torniquete.',
+        },
+        {
+          id: 'monitores',
+          compromiso:
+            'Explica el monitor como objeto cuyos métodos se ejecutan de uno en uno y compara las semánticas de Hoare y de Mesa.',
+        },
+        {
+          id: 'barreras-y-latches',
+          compromiso:
+            'Usa latch y barrier de C++20 y construye una barrera reutilizable con un mutex y una variable de condición.',
+        },
+        {
+          id: 'esperar-sobre-un-atomico',
+          compromiso:
+            'Explica atomic::wait y notify, su relación con el futex y por qué la espera puede volver sin aviso.',
+        },
+        {
+          id: 'lectores-y-escritores',
+          compromiso:
+            'Construye un cerrojo de lectores y escritores, explica cómo puede dejar sin turno al escritor y mide cuándo pierde frente a un mutex.',
+        },
+        {
+          id: 'seqlock',
+          compromiso:
+            'Construye un seqlock correcto en C++ y mide cómo crece la lectura con el número de lectores frente a un cerrojo.',
+        },
+        {
+          id: 'lo-que-cuesta-despertar',
+          compromiso:
+            'Explica con las mediciones por qué las bibliotecas giran un rato antes de dormir y cuándo eso sale caro.',
+        },
+      ],
+      prerrequisitos: ['cerrojos'],
+      dialogaCon: ['planificacion', 'patrones-de-concurrencia', 'robo-de-trabajo'],
+      laboratorios: ['lab09'],
+      laminas: ['lam-cuatro-formas-de-esperar'],
+      instrumentos: ['ins-bufer-acotado', 'ins-seqlock'],
+      rayosx: ['rx-seqlock-lector'],
+      terminos: [
+        'variable-de-condicion',
+        'despertar-espurio',
+        'despertar-perdido',
+        'semaforo',
+        'monitor',
+        'barrera-de-hilos',
+        'cerrojo-de-lectores-y-escritores',
+        'seqlock',
+      ],
+      fuentes: [
+        '03-libro-2023-ostep-30-threads-cv',
+        '03-libro-2023-ostep-31-threads-sema',
+        'dijkstra-1965-ewd123',
+        'downey-2016-semaphores',
+        'wg21-2019-p1135r6-sync',
+        '10-2023-bos-building-locks',
+        'mckenney-2026-perfbook',
+        '16_pap_1999_schmidt_monitor_object_pattern',
+      ],
+    }),
+    planificar({
+      id: 'ocurre-antes',
+      titulo: 'El modelo de memoria I: ocurre antes',
+      pregunta:
+        '¿Qué valores puede leer un hilo de una variable que otro escribe, y por qué el compilador puede borrar un bucle que espera una bandera?',
+      promesa:
+        'Sabrás qué es la consistencia secuencial, por qué ni el compilador ni el procesador la dan gratis, construir la relación ocurre antes, reconocer una carrera de datos como la define el estándar, y usar el contrato «sin carreras, consistencia secuencial» para razonar sobre programas reales.',
+      bloques: ['N'],
+      temas: [
+        {
+          id: 'consistencia-secuencial',
+          compromiso:
+            'Define la consistencia secuencial como Lamport y razona con ella sobre el paso de mensaje y el patrón de búfer de escritura.',
+        },
+        {
+          id: 'el-compilador-reordena',
+          compromiso:
+            'Muestra con el código de GCC cómo un bucle que espera una bandera normal desaparece y explica qué regla del estándar lo permite.',
+        },
+        {
+          id: 'escrituras-inventadas',
+          compromiso:
+            'Muestra la escritura incondicional que introduce -fallow-store-data-races y explica por qué el estándar la prohíbe por defecto.',
+        },
+        {
+          id: 'hilos-como-biblioteca',
+          compromiso:
+            'Explica el argumento de Boehm de que los hilos no se pueden añadir a un lenguaje solo con una biblioteca.',
+        },
+        {
+          id: 'orden-parcial-de-lamport',
+          compromiso:
+            'Explica la relación ocurrió antes de Lamport entre eventos de procesos que se mandan mensajes y por qué es un orden parcial, que es lo que hereda el modelo de memoria.',
+        },
+        {
+          id: 'secuenciado-y-sincroniza',
+          compromiso:
+            'Construye ocurre antes a partir de secuenciado antes y sincroniza con en un programa de dos hilos.',
+        },
+        {
+          id: 'carrera-de-datos',
+          compromiso:
+            'Aplica la definición del estándar de carrera de datos a ejemplos y distingue carrera de datos de condición de carrera.',
+        },
+        {
+          id: 'posiciones-de-memoria',
+          compromiso:
+            'Explica qué es una posición de memoria en C++ y por qué dos campos de bits contiguos pueden provocar una carrera.',
+        },
+        {
+          id: 'sin-carreras-consistencia-secuencial',
+          compromiso:
+            'Explica el contrato DRF-SC desde DRF0 hasta Java y C++, y qué se compromete a dar el sistema a cambio.',
+        },
+        {
+          id: 'no-hay-carreras-benignas',
+          compromiso:
+            'Explica con los ejemplos de Boehm por qué una carrera que parece inofensiva en código fuente puede romperse al compilar.',
+        },
+        {
+          id: 'el-modelo-de-java',
+          compromiso:
+            'Explica las acciones de sincronización de Java, su orden total y qué garantiza volatile frente a C++.',
+        },
+        {
+          id: 'un-modelo-con-matematicas',
+          compromiso:
+            'Explica qué aportó formalizar el modelo de C++ y cómo una herramienta enumera las ejecuciones permitidas de un programa pequeño.',
+        },
+        {
+          id: 'detectar-carreras',
+          compromiso:
+            'Usa ThreadSanitizer para encontrar una carrera de paso de mensaje y explica qué relación comprueba y qué carreras no puede ver.',
+        },
+      ],
+      prerrequisitos: ['exclusion-mutua'],
+      dialogaCon: ['acquire-y-release', 'relojes-logicos', 'lo-que-hace-el-compilador'],
+      hitos: ['ms-1979-lamport-happens-before-sc', 'ms-2008-memory-models-jmm-cpp11-arm-lkmm'],
+      hiperaristas: ['he-concurrency-and-memory-models', 'he-causal-evolutionary-spine-1936-2026'],
+      laboratorios: ['lab09'],
+      laminas: ['lam-grafo-ocurre-antes'],
+      rayosx: ['rx-bucle-que-desaparece'],
+      terminos: ['ocurre-antes', 'sincroniza-con', 'carrera-de-datos', 'posicion-de-memoria', 'drf-sc'],
+      fuentes: [
+        'lamport-1979-sequential-consistency',
+        'lamport-1978-time-clocks',
+        'boehm-2005-slides',
+        'boehm-2008-threadsintro',
+        'adve-hill-1990-weak-ordering-drf0',
+        'boehm-adve-2008-pldi',
+        'adve-boehm-2010-cacm',
+        'adve-boehm-2010-tutorial',
+        'boehm-2011-benign-races',
+        '09-2005-manson-pugh-adve-the-java-memory-model',
+        'batty-2011-mathematizing',
+        '07-spec-2026-wg21-cpp26-n5050',
+        '04-especificacion-2025-gcc-optimize-strict-aliasing',
+        '06-2026-clang-thread-sanitizer',
+      ],
+      lecturas: ['boehm-2005-threads-library-ref'],
+    }),
+    planificar({
+      id: 'acquire-y-release',
+      titulo: 'El modelo de memoria II: acquire, release y compañía',
+      pregunta:
+        '¿Qué garantiza cada orden de memoria de un atómico, cuánto cuesta en esta máquina y cuándo basta con uno más barato que seq_cst?',
+      promesa:
+        'Sabrás qué da cada orden de memoria de C++ y Rust, construir paso de mensaje con release y acquire, explicar por qué solo seq_cst prohíbe el resultado de la prueba de búfer de escritura, usar vallas y secuencias de liberación, y medir lo que cuesta cada orden en x86.',
+      bloques: ['N'],
+      temas: [
+        {
+          id: 'operaciones-atomicas',
+          compromiso:
+            'Usa load, store, exchange, fetch_add y compare_exchange y explica qué hace indivisible cada una.',
+        },
+        {
+          id: 'orden-de-modificacion',
+          compromiso:
+            'Explica el orden de modificación de cada variable atómica y qué lecturas prohíbe aunque todo sea relaxed.',
+        },
+        {
+          id: 'cuando-basta-relaxed',
+          compromiso:
+            'Identifica los usos en los que relaxed basta, como contadores y estadísticas, y el primer caso en el que deja de bastar.',
+        },
+        {
+          id: 'release-y-acquire',
+          compromiso:
+            'Explica cómo una lectura acquire que lee de una escritura release crea la arista sincroniza con.',
+        },
+        {
+          id: 'paso-de-mensaje',
+          compromiso:
+            'Construye el paso de un dato con una bandera release y acquire y demuestra que el lector que ve la bandera ve el dato.',
+        },
+        {
+          id: 'secuencias-de-liberacion',
+          compromiso:
+            'Define una secuencia de liberación, explica por qué las operaciones de lectura, modificación y escritura la continúan y cómo cambió su definición desde C++11.',
+        },
+        {
+          id: 'consume',
+          compromiso:
+            'Explica qué prometía consume, por qué los compiladores lo tratan como acquire y en qué estado está en C++26 y en Rust.',
+        },
+        {
+          id: 'seq-cst-y-el-orden-total',
+          compromiso:
+            'Explica el orden total de las operaciones seq_cst y mide que solo él prohíbe el resultado de la prueba de búfer de escritura en esta máquina.',
+        },
+        {
+          id: 'vallas',
+          compromiso:
+            'Explica cómo sincronizan las vallas con operaciones relaxed y cuándo una valla sale más barata que marcar cada operación.',
+        },
+        {
+          id: 'valores-de-la-nada',
+          compromiso:
+            'Explica el problema de los valores que salen de la nada con relaxed y lo que dice el estándar sobre ellos.',
+        },
+        {
+          id: 'reparar-seq-cst',
+          compromiso:
+            'Explica qué fallo encontró RC11 en la definición de seq_cst y por qué afectaba a la compilación para Power.',
+        },
+        {
+          id: 'lo-que-cuesta-cada-orden',
+          compromiso:
+            'Mide en ciclos las cargas, almacenamientos y operaciones atómicas de cada orden en esta máquina y explica las cifras con las instrucciones generadas.',
+        },
+        {
+          id: 'contar-referencias-con-atomicos',
+          compromiso:
+            'Construye un contador de referencias atómico con decremento release y valla acquire solo en el último, como el Arc de Rust.',
+        },
+        {
+          id: 'elegir-un-orden',
+          compromiso:
+            'Aplica una regla práctica para elegir orden, empezando por seq_cst y bajando solo con una demostración y una medición.',
+        },
+      ],
+      prerrequisitos: ['ocurre-antes'],
+      dialogaCon: ['modelos-de-memoria-reales', 'sin-cerrojos', 'mutabilidad-interior'],
+      hiperaristas: ['he-concurrency-and-memory-models'],
+      laboratorios: ['lab09'],
+      laminas: ['lam-ordenes-de-memoria'],
+      instrumentos: ['ins-secuencia-de-liberacion'],
+      rayosx: ['rx-orden-a-instruccion'],
+      terminos: [
+        'operacion-atomica',
+        'orden-de-memoria',
+        'orden-de-modificacion',
+        'relaxed',
+        'release-y-acquire',
+        'secuencia-de-liberacion',
+        'valla-de-memoria',
+        'valor-de-la-nada',
+      ],
+      fuentes: [
+        '10-2023-bos-atomics',
+        '10-2023-bos-memory-ordering',
+        '10-2023-bos-building-arc',
+        '07-spec-2026-wg21-cpp26-n5050',
+        'batty-2011-mathematizing',
+        'lahav-2017-repairing-sc',
+        'cambridge-2016-cpp11-mappings',
+      ],
+    }),
+    planificar({
+      id: 'modelos-de-memoria-reales',
+      titulo: 'Del modelo al silicio',
+      pregunta:
+        '¿Qué reordenaciones hace de verdad este procesador, cuáles hacen ARM, POWER y RISC-V, y en qué instrucciones se convierte cada orden de memoria de C++?',
+      promesa:
+        'Sabrás describir x86-TSO como máquina abstracta, comprobar con pruebas litmus lo que esta máquina permite y lo que no, leer cómo se traduce cada orden de memoria a cuatro arquitecturas, y explicar qué cambió en ARMv8 y qué añaden el núcleo de Linux y las GPU.',
+      bloques: ['N'],
+      temas: [
+        {
+          id: 'de-la-norma-a-la-instruccion',
+          compromiso:
+            'Lee la tabla de traducción de cada operación atómica a x86 y AArch64 y explica por qué la mayoría no necesita ninguna instrucción especial en x86.',
+        },
+        {
+          id: 'x86-tso',
+          compromiso:
+            'Describe la máquina abstracta de x86-TSO con un búfer FIFO por hilo y explica con ella qué pruebas litmus permite.',
+        },
+        {
+          id: 'lo-que-x86-no-reordena',
+          compromiso:
+            'Comprueba en esta máquina que el paso de mensaje, la carga y almacenamiento cruzados e IRIW no fallan nunca, y que las pruebas no eran vacías.',
+        },
+        {
+          id: 'vaciar-el-bufer',
+          compromiso:
+            'Mide MFENCE, XCHG y una operación con LOCK sobre la pila y explica por qué los compiladores usan la tercera para la valla seq_cst.',
+        },
+        {
+          id: 'como-se-hace-una-prueba-litmus',
+          compromiso:
+            'Diseña una prueba litmus con variables nuevas por iteración, salida sincronizada y recuento de resultados parciales, y explica qué puede y qué no puede demostrar.',
+        },
+        {
+          id: 'power-y-el-arm-antiguo',
+          compromiso:
+            'Explica por qué POWER permite que dos lectores vean dos escrituras independientes en órdenes opuestos.',
+        },
+        {
+          id: 'multicopia-atomico',
+          compromiso: 'Define la atomicidad multicopia y explica por qué ARMv8 se revisó para tenerla.',
+        },
+        {
+          id: 'instrucciones-de-arm',
+          compromiso:
+            'Explica qué hacen LDAR, STLR, LDAXR, STLXR y DMB y cómo cubren los órdenes de C++ y Rust.',
+        },
+        {
+          id: 'risc-v-y-power-en-instrucciones',
+          compromiso:
+            'Lee las vallas que emite el compilador para RISC-V y POWER en cada orden y compáralas con las de ARM.',
+        },
+        {
+          id: 'dependencias',
+          compromiso:
+            'Explica qué son las dependencias de dirección, de datos y de control y por qué algunos procesadores las usan para ordenar.',
+        },
+        {
+          id: 'el-modelo-del-nucleo-de-linux',
+          compromiso:
+            'Explica READ_ONCE, WRITE_ONCE y las barreras del núcleo de Linux y en qué difieren de los atómicos de C11.',
+        },
+        {
+          id: 'memoria-de-las-gpu',
+          compromiso:
+            'Explica la sincronización por ámbitos de las GPU y qué tiene de distinto el modelo de PTX.',
+        },
+        {
+          id: 'atomicos-de-rust-en-el-silicio',
+          compromiso: 'Sigue un programa de Rust con atómicos hasta las instrucciones de x86-64 y de ARM64.',
+        },
+      ],
+      prerrequisitos: ['acquire-y-release'],
+      dialogaCon: ['orden-de-la-memoria', 'coherencia', 'sin-cerrojos'],
+      hitos: ['ms-2023-rust-atomics-and-locks-concurrency'],
+      hiperaristas: ['he-concurrency-and-memory-models'],
+      laboratorios: ['lab09', 'lab02'],
+      laminas: ['lam-maquina-x86-tso'],
+      rayosx: ['rx-una-operacion-cuatro-procesadores'],
+      terminos: ['x86-tso', 'prueba-litmus', 'atomicidad-multicopia', 'iriw', 'dependencia-de-direccion'],
+      fuentes: [
+        'sewell-2010-x86tso',
+        'sarkar-sewell-2011-power',
+        'pulte-sewell-2018-armv8',
+        'cambridge-2016-cpp11-mappings',
+        '10-2023-bos-hardware',
+        'agner-fog-2025-instruction-tables',
+        'linux-2026-lkmm-explanation',
+        '12-linux-2026-memory-barriers',
+        'wg21-2023-p0124r8',
+        '17-2015-alglave-gpu-concurrency-weak-behaviours-asplos',
+        '17-2019-lustig-formal-analysis-ptx-memory-model-asplos',
+      ],
+    }),
+    planificar({
+      id: 'patologias-concurrentes',
+      titulo: 'Patologías',
+      pregunta:
+        '¿Por qué un programa concurrente correcto puede colgarse, no avanzar nunca o ir cien veces más despacio de lo esperado, y cómo se nota cada caso?',
+      promesa:
+        'Sabrás provocar, reconocer y curar el interbloqueo, el bloqueo vivo, la inanición, los convoyes, el falso compartir y el exceso de hilos, medir cada uno en esta máquina y clasificar los errores concurrentes que no bloquean.',
+      bloques: ['N'],
+      temas: [
+        {
+          id: 'interbloqueo',
+          compromiso:
+            'Provoca un interbloqueo con dos cerrojos en órdenes opuestos y explícalo con un grafo de espera.',
+        },
+        {
+          id: 'cuatro-condiciones',
+          compromiso:
+            'Enuncia las cuatro condiciones de Coffman y cura un interbloqueo rompiendo cada una por separado.',
+        },
+        {
+          id: 'orden-de-los-cerrojos',
+          compromiso:
+            'Aplica jerarquías de cerrojos y std::scoped_lock y explica qué hace scoped_lock para no bloquearse.',
+        },
+        {
+          id: 'filosofos',
+          compromiso:
+            'Resuelve los filósofos de Dijkstra y Hoare con varias estrategias y comprueba cuáles evitan también la inanición.',
+        },
+        {
+          id: 'detectar-el-orden-invertido',
+          compromiso:
+            'Usa ThreadSanitizer para encontrar una inversión del orden de los cerrojos en una ejecución que no llegó a bloquearse.',
+        },
+        {
+          id: 'bloqueo-vivo',
+          compromiso:
+            'Provoca un bloqueo vivo con dos hilos que ceden a la vez y cúralo rompiendo la simetría.',
+        },
+        {
+          id: 'inanicion',
+          compromiso:
+            'Explica cómo un cerrojo injusto deja a un hilo sin entrar y mídelo con el reparto de entradas por hilo.',
+        },
+        {
+          id: 'convoyes',
+          compromiso:
+            'Explica cómo se forma un convoy de cerrojo con el caso del robo de trabajo de MIT-Cilk.',
+        },
+        {
+          id: 'falso-compartir-en-la-practica',
+          compromiso:
+            'Mide contadores por hilo en la misma línea y en líneas separadas y cura el problema con alignas.',
+        },
+        {
+          id: 'demasiados-hilos',
+          compromiso:
+            'Mide una barrera que gira con más hilos que CPU frente a una que duerme y explica la diferencia.',
+        },
+        {
+          id: 'violaciones-de-atomicidad-y-de-orden',
+          compromiso:
+            'Reconoce los dos tipos de error concurrente sin bloqueo del estudio de Lu y propón la cura de cada uno.',
+        },
+        {
+          id: 'numa',
+          compromiso:
+            'Explica qué cambia en una máquina con varios nodos de memoria y por qué en esta, con un solo nodo, no se puede medir.',
+        },
+        {
+          id: 'como-se-diagnostica',
+          compromiso:
+            'Arma una lista de comprobación para un programa que se cuelga o se arrastra, usando volcados de pilas, ThreadSanitizer y mediciones sin contadores de rendimiento.',
+        },
+      ],
+      prerrequisitos: ['esperar-y-avisar'],
+      dialogaCon: ['coherencia', 'tiempo-real', 'mover-datos'],
+      laboratorios: ['lab02'],
+      laminas: ['lam-grafo-de-espera'],
+      instrumentos: ['ins-filosofos'],
+      rayosx: ['rx-contadores-en-una-linea'],
+      terminos: [
+        'interbloqueo',
+        'bloqueo-vivo',
+        'inanicion',
+        'convoy-de-cerrojo',
+        'grafo-de-espera',
+        'exceso-de-hilos',
+      ],
+      fuentes: [
+        '03-libro-2023-ostep-32-threads-bugs',
+        'mit-6172-2018-lec16',
+        'mckenney-2026-perfbook',
+        '06-2026-clang-thread-sanitizer',
+      ],
+    }),
+    planificar({
+      id: 'robo-de-trabajo',
+      titulo: 'Repartir tareas',
+      pregunta:
+        '¿Cómo se reparte entre ocho núcleos un trabajo que no se sabe dividir en partes iguales, y cuánto más rápido puede ir como mucho?',
+      promesa:
+        'Sabrás medir un programa paralelo por su trabajo y su profundidad, acotar su tiempo con el teorema del planificador voraz, construir un planificador de robo de trabajo con la cola de Chase y Lev, medir sus aceleraciones y robos en esta máquina, y reconocer lo mismo en std::execution.',
+      bloques: ['N'],
+      temas: [
+        {
+          id: 'trabajo-y-profundidad',
+          compromiso:
+            'Calcula el trabajo y la profundidad de un grafo de tareas y deduce de ellos las dos leyes y el paralelismo.',
+        },
+        {
+          id: 'componer-trabajo-y-profundidad',
+          compromiso:
+            'Calcula trabajo y profundidad de composiciones en serie y en paralelo, de bucles paralelos y de algoritmos recursivos.',
+        },
+        {
+          id: 'planificador-voraz',
+          compromiso:
+            'Demuestra que un planificador voraz tarda como mucho T₁/P + T∞ y que eso nunca es más del doble del óptimo.',
+        },
+        {
+          id: 'repartir-a-mano',
+          compromiso:
+            'Reparte un trabajo desequilibrado en trozos fijos entre hilos y mide cuánto tiempo pasan esperando.',
+        },
+        {
+          id: 'colas-de-dos-extremos',
+          compromiso:
+            'Explica por qué cada trabajador usa su cola como pila por abajo y deja robar por arriba.',
+        },
+        {
+          id: 'la-cola-de-chase-y-lev',
+          compromiso:
+            'Implementa la cola de Chase y Lev en C++ con los órdenes de memoria de la versión C11 y explica la carrera por el último elemento.',
+        },
+        {
+          id: 'cuanto-roba-el-que-roba',
+          compromiso:
+            'Explica por qué el tiempo esperado es T₁/P + O(T∞) y comprueba en esta máquina que los robos son pocos.',
+        },
+        {
+          id: 'primero-el-trabajo',
+          compromiso:
+            'Aplica el principio de abaratar el camino sin robo a costa del robo y mide el coste de crear una tarea.',
+        },
+        {
+          id: 'el-tamano-de-la-tarea',
+          compromiso:
+            'Mide cómo cambia la aceleración con el umbral por debajo del cual se trabaja en serie.',
+        },
+        {
+          id: 'carreras-de-determinacion',
+          compromiso:
+            'Reconoce una carrera de determinación entre tareas hermanas y explica cómo la detecta una herramienta como Cilksan.',
+        },
+        {
+          id: 'pila-de-cactus',
+          compromiso:
+            'Explica cómo se reparten las pilas entre tareas y por qué el espacio con P trabajadores está acotado por P veces el de la ejecución en serie.',
+        },
+        {
+          id: 'std-execution',
+          compromiso:
+            'Describe los emisores y receptores de std::execution y cómo expresan el mismo reparto de tareas.',
+        },
+      ],
+      prerrequisitos: ['concurrencia-y-paralelismo', 'acquire-y-release'],
+      dialogaCon: ['grafos', 'ordenar', 'futuros-y-pin', 'corutinas-en-cpp'],
+      hitos: ['ms-2005-work-stealing-deques'],
+      laminas: ['lam-colas-de-robo'],
+      instrumentos: ['ins-planificador-voraz'],
+      rayosx: ['rx-sacar-de-la-cola'],
+      terminos: [
+        'trabajo-y-profundidad',
+        'paralelismo-de-un-programa',
+        'planificador-voraz',
+        'robo-de-trabajo',
+        'cola-de-dos-extremos',
+        'carrera-de-determinacion',
+      ],
+      fuentes: [
+        'mit-6172-2018-lec07',
+        'mit-6172-2018-lec08',
+        'mit-6172-2018-lec13',
+        'chase-lev-2005-work-stealing',
+        'le-2013-work-stealing-weak-mm',
+        'acar-blelloch-2022-cmu15210',
+        '08-paper-2024-dominiak-p2300r10-std-execution',
+      ],
+      lecturas: ['blumofe-leiserson-1999-work-stealing-ref'],
+    }),
+    planificar({
+      id: 'sin-cerrojos',
+      titulo: 'Sin cerrojos',
+      pregunta:
+        '¿Se puede compartir una estructura entre hilos sin cerrojos para que un hilo parado no pare a los demás, y es eso más rápido?',
+      promesa:
+        'Sabrás distinguir las garantías de progreso, comprobar si una estructura concurrente es linealizable, explicar por qué hace falta comparar e intercambiar, construir la pila de Treiber, la cola de Michael y Scott, la lista de Harris y una cola en anillo, provocar y curar el problema ABA, y medir cuándo una estructura sin cerrojos pierde contra un mutex.',
+      bloques: ['N'],
+      temas: [
+        {
+          id: 'garantias-de-progreso',
+          compromiso:
+            'Define con cerrojo, sin obstrucción, sin cerrojos y sin esperas, y di qué pasa en cada caso si un hilo se para.',
+        },
+        {
+          id: 'linealizabilidad',
+          compromiso: 'Decide si una historia concurrente es linealizable colocando puntos de linealización.',
+        },
+        {
+          id: 'jerarquia-de-consenso',
+          compromiso:
+            'Explica por qué lecturas y escrituras no bastan para el consenso entre dos procesos y por qué comparar e intercambiar sí basta para cualquier número.',
+        },
+        {
+          id: 'el-bucle-de-cas',
+          compromiso:
+            'Escribe el bucle de leer, calcular y comparar e intercambiar, y explica cuándo usar compare_exchange_weak y cuándo strong.',
+        },
+        {
+          id: 'pila-de-treiber',
+          compromiso:
+            'Construye la pila de Treiber, localiza sus puntos de linealización y mide sus reintentos con varios hilos.',
+        },
+        {
+          id: 'el-problema-aba',
+          compromiso:
+            'Provoca el problema ABA reutilizando nodos, explica por qué el CAS tiene éxito y cúralo con un contador junto al puntero.',
+        },
+        {
+          id: 'cola-de-michael-y-scott',
+          compromiso:
+            'Construye la cola de Michael y Scott y explica cómo un hilo ayuda a avanzar el puntero de cola que otro dejó atrás.',
+        },
+        {
+          id: 'lista-de-harris',
+          compromiso:
+            'Explica cómo la lista de Harris borra en dos pasos marcando un bit del puntero siguiente.',
+        },
+        {
+          id: 'cola-en-anillo',
+          compromiso:
+            'Construye una cola en anillo de un productor y un consumidor con índices atómicos y mide su coste por elemento.',
+        },
+        {
+          id: 'cuando-gana-el-mutex',
+          compromiso:
+            'Mide la pila de Treiber frente a una pila con mutex de 1 a 8 hilos y explica por qué el mutex gana con mucha competencia.',
+        },
+        {
+          id: 'sin-cerrojos-no-es-sin-esperas',
+          compromiso:
+            'Mide el máximo de reintentos de una operación sin cerrojos y explica qué haría falta para acotarlo.',
+        },
+        {
+          id: 'probar-una-estructura-sin-cerrojos',
+          compromiso:
+            'Combina pruebas de estrés, comprobación de linealizabilidad y exploración de entrelazados para probar una estructura sin cerrojos.',
+        },
+      ],
+      prerrequisitos: ['acquire-y-release', 'cerrojos'],
+      dialogaCon: [
+        'reciclar-memoria-compartida',
+        'robo-de-trabajo',
+        'patologias-concurrentes',
+        'errores-de-memoria',
+      ],
+      hitos: ['ms-1991-herlihy-linearizability-waitfree'],
+      hiperaristas: ['he-concurrency-and-memory-models'],
+      mitos: [17],
+      laboratorios: ['lab09'],
+      laminas: ['lam-garantias-de-progreso'],
+      instrumentos: ['ins-linealizabilidad'],
+      rayosx: ['rx-bucle-de-cas'],
+      terminos: [
+        'sin-esperas',
+        'sin-cerrojos',
+        'sin-obstruccion',
+        'linealizabilidad',
+        'numero-de-consenso',
+        'puntero-con-etiqueta',
+      ],
+      fuentes: [
+        'herlihy-1991-wait-free',
+        'herlihy-wing-1990-linearizability',
+        'herlihy-2003-obstruction-free',
+        'michael-scott-1996-queues',
+        'harris-2001-lockfree-list',
+        'mit-6172-2018-lec17',
+        '16_gui_2011_thompson_lmax_disruptor_whitepaper',
+      ],
+      lecturas: ['herlihy-2020-art-multiprocessor-ref'],
+    }),
+    planificar({
+      id: 'reciclar-memoria-compartida',
+      titulo: 'Reciclar memoria compartida',
+      pregunta:
+        'Si otro hilo puede estar leyendo un nodo que acabo de desenganchar, ¿cuándo puedo liberarlo?',
+      promesa:
+        'Sabrás por qué una estructura compartida no puede liberar un nodo en cuanto lo desengancha, y podrás elegir entre contar referencias, punteros de peligro, épocas y RCU sabiendo lo que cuesta cada uno al lector, cuánta memoria deja sin liberar y qué pasa si un hilo se para.',
+      bloques: ['N'],
+      temas: [
+        {
+          id: 'el-problema-de-liberar',
+          compromiso:
+            'Provoca un uso después de liberar en una estructura compartida y explica por qué desenganchar un nodo no basta para poder liberarlo.',
+        },
+        {
+          id: 'con-recolector-y-sin-el',
+          compromiso:
+            'Explica por qué un recolector de basura resuelve este problema y qué hace falta en C, C++ y Rust en su lugar.',
+        },
+        {
+          id: 'contar-referencias-compartidas',
+          compromiso:
+            'Mide atomic<shared_ptr> con varios lectores y explica por qué cada lectura escribe en memoria compartida.',
+        },
+        {
+          id: 'punteros-de-peligro',
+          compromiso:
+            'Implementa proteger, retirar y revisar con punteros de peligro, y explica por qué hay que volver a leer el puntero tras anunciarlo.',
+        },
+        {
+          id: 'cuanto-queda-sin-liberar',
+          compromiso:
+            'Acota cuántos objetos retirados quedan sin liberar con punteros de peligro en función del número de hilos.',
+        },
+        {
+          id: 'epocas',
+          compromiso:
+            'Implementa la reclamación por épocas de Fraser con tres listas de limbo y explica por qué basta con tres.',
+        },
+        {
+          id: 'periodo-de-gracia',
+          compromiso:
+            'Define estado de reposo y periodo de gracia, y encuentra el periodo de gracia en un diagrama de secciones de lectura.',
+        },
+        {
+          id: 'rcu',
+          compromiso:
+            'Explica las fases de eliminación y reclamación de RCU y por qué sus lectores no excluyen al escritor.',
+        },
+        {
+          id: 'rcu-en-espacio-de-usuario',
+          compromiso:
+            'Distingue las variantes de RCU en espacio de usuario, de la de estados de reposo explícitos a la que usa barreras, y lo que cada una exige a la aplicación.',
+        },
+        {
+          id: 'un-hilo-dormido',
+          compromiso:
+            'Mide cuánta memoria retirada se acumula con épocas y con punteros de peligro cuando un lector se duerme dentro de su lectura.',
+        },
+        {
+          id: 'comparar-los-metodos',
+          compromiso:
+            'Compara los cuatro métodos por coste de lectura, memoria sin liberar, contención entre lectores y bloqueo, con mediciones de esta máquina.',
+        },
+        {
+          id: 'reciclaje-en-cpp26',
+          compromiso:
+            'Usa hazard_pointer, rcu_obj_base, rcu_retire y rcu_synchronize de C++26 y explica qué garantiza la norma.',
+        },
+        {
+          id: 'reciclar-cura-aba',
+          compromiso:
+            'Explica por qué un nodo protegido no puede reutilizarse y cómo eso elimina el problema ABA sin etiquetas.',
+        },
+      ],
+      prerrequisitos: ['sin-cerrojos'],
+      dialogaCon: ['errores-de-memoria', 'esperar-y-avisar', 'mutabilidad-interior'],
+      hitos: ['ms-2012-reclamation-rcu-epochs-hazards'],
+      hiperaristas: ['he-concurrency-and-memory-models', 'he-full-stack-memory-and-ownership'],
+      laboratorios: ['lab09'],
+      laminas: ['lam-tres-formas-de-reciclar'],
+      instrumentos: ['ins-periodo-de-gracia'],
+      rayosx: ['rx-proteger-con-peligro'],
+      terminos: [
+        'puntero-de-peligro',
+        'reclamacion-por-epocas',
+        'rcu',
+        'periodo-de-gracia',
+        'estado-de-reposo',
+        'objeto-retirado',
+      ],
+      fuentes: [
+        'fraser-2004-epoch',
+        'wg21-2023-p2530r3',
+        'wg21-2021-p1121r3',
+        'desnoyers-mckenney-2012-urcu',
+        'linux-2026-whatis-rcu',
+        'wg21-2023-p2545r4',
+        '07-spec-2026-wg21-cpp26-n5050',
+        'mckenney-2026-perfbook',
+      ],
+      lecturas: ['michael-2004-hazard-pointers-ref'],
+    }),
   ],
 };

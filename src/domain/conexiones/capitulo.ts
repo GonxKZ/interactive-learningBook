@@ -69,7 +69,7 @@ const opcional = (clase: ClaseDeValor = 'texto', extra: Partial<Atributo> = {}):
 });
 
 /** Los componentes del libro y lo que admite cada uno. Es el contrato de docs/guias/componentes/README.md. */
-const COMPONENTES: Readonly<Record<string, Readonly<Record<string, Atributo>>>> = {
+export const COMPONENTES: Readonly<Record<string, Readonly<Record<string, Atributo>>>> = {
   Bytes: {
     valor: obligatorio('texto-o-numero'),
     tipo: obligatorio(),

@@ -30,6 +30,8 @@ Un simulador incorrecto es peor que ninguno: enseña un error con aspecto de dem
 
 **El umbral es por archivo.** Con uno global, un módulo bien probado tapa a otro que no lo está. `herramientas/calidad/mutacion.ts` lee el informe de Stryker y falla si algún archivo baja del 75 %. Los mutantes que un comentario manda ignorar cuentan como vivos: de otro modo, `// Stryker disable all` aprobaría un archivo sin una sola prueba.
 
+**Por construir.** La comprobación del contenido, `pnpm prosa`, las pruebas en el navegador, la auditoría visual, axe y los presupuestos se están haciendo cada una en su rama, y bloquearán desde que entren en `main`.
+
 ## Consecuencias
 
 La mutación es lenta: en cada PR se aplica a los archivos de dominio y aplicación que han cambiado, y una vez por semana al conjunto.

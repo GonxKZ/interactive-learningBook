@@ -1,6 +1,18 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
-import { conjuntoCon, cuantos, interseccion, lleno, posicionesDe, sin, union } from './conjunto.ts';
+import {
+  conjuntoCon,
+  cruzar,
+  cuantos,
+  cuantosEnComun,
+  cuantosEnComunSin,
+  cubiertas,
+  interseccion,
+  lleno,
+  posicionesDe,
+  sin,
+  union,
+} from './conjunto.ts';
 
 /** Un tamaño y dos subconjuntos suyos, como listas con repeticiones y en cualquier orden. */
 const dosSubconjuntos = fc.integer({ min: 0, max: 300 }).chain((tamano) => {
@@ -32,4 +44,35 @@ describe('leyes de los conjuntos de posiciones', () => {
       Array.from({ length: tamano }, (_, i) => i),
     );
   });
+
+  const variosSubconjuntos = fc.integer({ min: 0, max: 200 }).chain((tamano) =>
+    fc.tuple(
+      fc.constant(tamano),
+      fc.array(fc.array(fc.nat(Math.max(0, tamano - 1)), { maxLength: tamano === 0 ? 0 : 80 }), {
+        maxLength: 5,
+      }),
+    ),
+  );
+
+  test.prop([variosSubconjuntos])('contar en común es contar la intersección', ([tamano, listas]) => {
+    const de = (indice: number) => conjuntoCon(tamano, listas[indice] ?? []);
+    const [a, b, c] = [de(0), de(1), de(2)];
+    expect(cuantosEnComun(a, b)).toBe(cuantos(interseccion(a, b)));
+    expect(cuantosEnComunSin(a, b, c)).toBe(cuantos(sin(interseccion(a, b), c)));
+  });
+
+  test.prop([variosSubconjuntos])(
+    'cruzar y cubrir se comportan como sus definiciones',
+    ([tamano, listas]) => {
+      const conjuntos = listas.map((lista) => conjuntoCon(tamano, lista));
+      const veces = (p: number) => listas.filter((lista) => lista.includes(p)).length;
+      const todas = Array.from({ length: tamano }, (_, p) => p);
+      expect(posicionesDe(cruzar(conjuntos, tamano))).toEqual(
+        todas.filter((p) => veces(p) === listas.length),
+      );
+      const { alMenosUna, alMenosDos } = cubiertas(conjuntos, tamano);
+      expect(posicionesDe(alMenosUna)).toEqual(todas.filter((p) => veces(p) >= 1));
+      expect(posicionesDe(alMenosDos)).toEqual(todas.filter((p) => veces(p) >= 2));
+    },
+  );
 });

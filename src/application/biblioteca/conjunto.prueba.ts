@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   conjuntoCon,
   contiene,
+  cruzar,
   cuantos,
+  cuantosEnComun,
+  cuantosEnComunSin,
+  cubiertas,
   interseccion,
   lleno,
   posicionesDe,
@@ -63,6 +67,34 @@ describe('conjuntos de posiciones', () => {
     sin(a, b);
     expect(posicionesDe(a)).toEqual([1, 5]);
     expect(posicionesDe(b)).toEqual([5, 6]);
+  });
+
+  it('cuenta lo que tienen en común sin crear conjuntos nuevos', () => {
+    const a = conjuntoCon(70, [1, 5, 33, 39, 69]);
+    const b = conjuntoCon(70, [5, 6, 39, 69]);
+    const c = conjuntoCon(70, [39]);
+    expect(cuantosEnComun(a, b)).toBe(3);
+    expect(cuantosEnComunSin(a, b, c)).toBe(2);
+    expect(cuantosEnComun(a, vacio(70))).toBe(0);
+  });
+
+  it('cruza muchos conjuntos de una vez; sin ninguno, queda el universo', () => {
+    const a = conjuntoCon(40, [1, 5, 33, 39]);
+    const b = conjuntoCon(40, [5, 6, 33, 39]);
+    const c = conjuntoCon(40, [0, 33, 39]);
+    expect(posicionesDe(cruzar([a, b, c], 40))).toEqual([33, 39]);
+    expect(posicionesDe(cruzar([], 3))).toEqual([0, 1, 2]);
+    expect(posicionesDe(a)).toEqual([1, 5, 33, 39]);
+  });
+
+  it('dice qué está en alguna de las opciones y qué en dos o más', () => {
+    const { alMenosUna, alMenosDos } = cubiertas(
+      [conjuntoCon(40, [1, 2, 3]), conjuntoCon(40, [3, 4, 33]), conjuntoCon(40, [3, 33, 39])],
+      40,
+    );
+    expect(posicionesDe(alMenosUna)).toEqual([1, 2, 3, 4, 33, 39]);
+    expect(posicionesDe(alMenosDos)).toEqual([3, 33]);
+    expect(posicionesDe(cubiertas([], 40).alMenosUna)).toEqual([]);
   });
 
   it('rechaza posiciones fuera del tamaño y conjuntos de tamaños distintos', () => {

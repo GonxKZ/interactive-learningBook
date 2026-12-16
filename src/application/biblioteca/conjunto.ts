@@ -58,9 +58,7 @@ export function cuantos(conjunto: Conjunto): number {
 }
 
 function combinar(a: Conjunto, b: Conjunto, operar: (x: number, y: number) => number): Conjunto {
-  if (a.length !== b.length) {
-    throw new RangeError(`No se pueden combinar conjuntos de ${a.length} y ${b.length} palabras`);
-  }
+  mismoTamano(a, b);
   return a.map((palabra, indice) => operar(palabra, b[indice] ?? 0));
 }
 
@@ -75,6 +73,61 @@ export function union(a: Conjunto, b: Conjunto): Conjunto {
 /** Lo que está en `a` y no en `b`. */
 export function sin(a: Conjunto, b: Conjunto): Conjunto {
   return combinar(a, b, (x, y) => x & ~y);
+}
+
+function mismoTamano(...conjuntos: readonly Conjunto[]): void {
+  const [primero, ...resto] = conjuntos;
+  for (const otro of resto) {
+    if (otro.length !== primero?.length) {
+      throw new RangeError(`No se pueden combinar conjuntos de ${primero?.length} y ${otro.length} palabras`);
+    }
+  }
+}
+
+/**
+ * Cuántas posiciones están en `a` y en `b`, sin crear un conjunto nuevo. Contar es lo que más se hace
+ * al filtrar, y crear conjuntos que se tiran enseguida es lo que más cuesta.
+ */
+export function cuantosEnComun(a: Conjunto, b: Conjunto): number {
+  mismoTamano(a, b);
+  let total = 0;
+  for (let i = 0; i < a.length; i += 1) total += bitsEn((a[i] ?? 0) & (b[i] ?? 0));
+  return total;
+}
+
+/** Cuántas posiciones están en `a` y en `b` pero no en `fuera`. */
+export function cuantosEnComunSin(a: Conjunto, b: Conjunto, fuera: Conjunto): number {
+  mismoTamano(a, b, fuera);
+  let total = 0;
+  for (let i = 0; i < a.length; i += 1) total += bitsEn((a[i] ?? 0) & (b[i] ?? 0) & ~(fuera[i] ?? 0));
+  return total;
+}
+
+/** Lo que está en todos los conjuntos; sin ninguno, todo. */
+export function cruzar(conjuntos: readonly Conjunto[], tamano: number): Conjunto {
+  const comun = lleno(tamano);
+  mismoTamano(comun, ...conjuntos);
+  for (const conjunto of conjuntos) {
+    for (let i = 0; i < comun.length; i += 1) comun[i] = (comun[i] ?? 0) & (conjunto[i] ?? 0);
+  }
+  return comun;
+}
+
+/** Lo que está en alguno de los conjuntos, y lo que está en dos o más. */
+export function cubiertas(
+  conjuntos: readonly Conjunto[],
+  tamano: number,
+): { readonly alMenosUna: Conjunto; readonly alMenosDos: Conjunto } {
+  const alMenosUna = vacio(tamano);
+  const alMenosDos = vacio(tamano);
+  mismoTamano(alMenosUna, ...conjuntos);
+  for (const conjunto of conjuntos) {
+    for (let i = 0; i < alMenosUna.length; i += 1) {
+      alMenosDos[i] = (alMenosDos[i] ?? 0) | ((alMenosUna[i] ?? 0) & (conjunto[i] ?? 0));
+      alMenosUna[i] = (alMenosUna[i] ?? 0) | (conjunto[i] ?? 0);
+    }
+  }
+  return { alMenosUna, alMenosDos };
 }
 
 /** Las posiciones del conjunto, de menor a mayor. */

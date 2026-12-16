@@ -85,14 +85,41 @@ export interface Resultado {
   readonly codigo: number;
 }
 
-export function ejecutar(argumentos: readonly string[], raiz: string): Resultado {
-  const { values, positionals } = parseArgs({
+const USO = [
+  'Uso: pnpm prosa [--json] [archivo o carpeta…]',
+  'Sin rutas revisa todo contenido/. Con --json da el resultado en JSON.',
+].join('\n');
+
+type Argumentos =
+  { readonly json: boolean; readonly rutas: readonly string[] } | { readonly problema: string };
+
+/**
+ * Las opciones se leen sin el modo estricto de `parseArgs`, que ante una opción desconocida lanza una
+ * excepción en inglés y la orden acabaría en una traza de Node. Aquí cada problema tiene su frase.
+ */
+function leerArgumentos(argumentos: readonly string[]): Argumentos {
+  const { positionals, tokens } = parseArgs({
     args: [...argumentos],
     allowPositionals: true,
+    strict: false,
+    tokens: true,
     options: { json: { type: 'boolean', default: false } },
   });
+  let json = false;
+  for (const token of tokens) {
+    if (token.kind !== 'option') continue;
+    if (token.name !== 'json') return { problema: `pnpm prosa no tiene la opción ${token.rawName}.` };
+    if (token.value !== undefined) return { problema: `${token.rawName} va sola, sin «=» ni valor detrás.` };
+    json = true;
+  }
+  return { json, rutas: positionals };
+}
+
+export function ejecutar(argumentos: readonly string[], raiz: string): Resultado {
+  const leidos = leerArgumentos(argumentos);
+  if ('problema' in leidos) return { salida: `${leidos.problema}\n${USO}\n`, codigo: 1 };
   const pedidas =
-    positionals.length > 0 ? positionals : ['contenido'].filter((ruta) => existsSync(resolve(raiz, ruta)));
+    leidos.rutas.length > 0 ? leidos.rutas : ['contenido'].filter((ruta) => existsSync(resolve(raiz, ruta)));
   const ausentes = pedidas.filter((ruta) => !existsSync(resolve(raiz, ruta)));
   if (ausentes.length > 0) {
     return { salida: ausentes.map((ruta) => `No existe: ${ruta}\n`).join(''), codigo: 1 };
@@ -105,7 +132,7 @@ export function ejecutar(argumentos: readonly string[], raiz: string): Resultado
     hallazgos.some(({ gravedad }) => gravedad === 'error'),
   );
   return {
-    salida: values.json ? `${aJson(revisados, ARREGLOS)}\n` : aTexto(revisados, ARREGLOS),
+    salida: leidos.json ? `${aJson(revisados, ARREGLOS)}\n` : aTexto(revisados, ARREGLOS),
     codigo: hayErrores ? 1 : 0,
   };
 }

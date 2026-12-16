@@ -1241,7 +1241,7 @@ const ordenDeEvaluacion = planificar({
     {
       id: 'operadores-que-ordenan',
       compromiso:
-        '&&, || , ?: y la coma sí fijan el orden, y antes de C++17 sus versiones sobrecargadas lo perdían.',
+        '&&, ||, ?: y la coma sí fijan el orden. Antes de C++17 las versiones sobrecargadas de &&, || y la coma lo perdían; desde C++17 lo conservan, pero && y || sobrecargados siguen evaluando siempre los dos operandos.',
     },
     {
       id: 'p-mas-mas',

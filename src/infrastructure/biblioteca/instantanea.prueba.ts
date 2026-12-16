@@ -181,6 +181,13 @@ describe('la instantánea leída', () => {
     ]);
   });
 
+  it('no se salta en silencio una última línea sin salto final', () => {
+    const hitos = archivos.get('hitos.jsonl') ?? '';
+    expect(problemasAlLeer(resellada('hitos.jsonl', hitos.slice(0, -1)))).toEqual([
+      'datos/instantanea/hitos.jsonl, línea 2: no acaba en salto de línea.',
+    ]);
+  });
+
   it('exige el orden por identificador y sin repetir', () => {
     const [primera = '', segunda = ''] = (archivos.get('hitos.jsonl') ?? '').split('\n');
     expect(problemasAlLeer(resellada('hitos.jsonl', `${segunda}\n${primera}\n`))).toEqual([

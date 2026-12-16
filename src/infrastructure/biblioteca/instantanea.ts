@@ -118,31 +118,36 @@ function leerColeccion<T extends { readonly id: string }>(
 ): readonly T[] {
   const contenido = archivos.get(nombre) ?? '';
   const elementos: T[] = [];
-  contenido
-    .split('\n')
-    .slice(0, -1)
-    .forEach((linea, i) => {
-      const donde = `${CARPETA_DE_LA_INSTANTANEA}/${nombre}, línea ${i + 1}`;
-      let dato: unknown;
-      try {
-        dato = JSON.parse(linea);
-      } catch {
-        problemas.push(`${donde}: no es JSON.`);
-        return;
-      }
-      const resultado = validar(esquema, dato, donde);
-      if (!resultado.ok) {
-        problemas.push(...resultado.problemas);
-        return;
-      }
-      const anterior = elementos.at(-1);
-      if (anterior !== undefined && anterior.id >= resultado.valor.id) {
-        problemas.push(
-          `${donde}: «${resultado.valor.id}» va detrás de «${anterior.id}»; las líneas se ordenan por identificador, sin repetir.`,
-        );
-      }
-      elementos.push(resultado.valor);
-    });
+  const lineas = contenido.split('\n');
+  /** Lo que queda detrás del último salto no es una línea entera: no se tira sin avisar. */
+  const resto = lineas.pop() ?? '';
+  if (resto !== '') {
+    problemas.push(
+      `${CARPETA_DE_LA_INSTANTANEA}/${nombre}, línea ${lineas.length + 1}: no acaba en salto de línea.`,
+    );
+  }
+  lineas.forEach((linea, i) => {
+    const donde = `${CARPETA_DE_LA_INSTANTANEA}/${nombre}, línea ${i + 1}`;
+    let dato: unknown;
+    try {
+      dato = JSON.parse(linea);
+    } catch {
+      problemas.push(`${donde}: no es JSON.`);
+      return;
+    }
+    const resultado = validar(esquema, dato, donde);
+    if (!resultado.ok) {
+      problemas.push(...resultado.problemas);
+      return;
+    }
+    const anterior = elementos.at(-1);
+    if (anterior !== undefined && anterior.id >= resultado.valor.id) {
+      problemas.push(
+        `${donde}: «${resultado.valor.id}» va detrás de «${anterior.id}»; las líneas se ordenan por identificador, sin repetir.`,
+      );
+    }
+    elementos.push(resultado.valor);
+  });
   return elementos;
 }
 

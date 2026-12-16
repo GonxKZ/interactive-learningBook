@@ -1,0 +1,120 @@
+import type { Bloque, Documento } from '#dominio/prosa/documento.ts';
+import { describe, expect, it } from 'vitest';
+import { extraerTs, terminosDe } from './extraer-ts.ts';
+
+const leer = (fuente: string): Documento => extraerTs(fuente, 'datos.ts');
+const textoDe = (bloque: Bloque): string => bloque.piezas.map((pieza) => pieza.texto).join('');
+const resumen = (documento: Documento): string[] =>
+  documento.bloques.map((bloque) => `${bloque.clase} | ${textoDe(bloque)}`);
+
+function comprobarPosiciones(fuente: string, documento: Documento): void {
+  for (const bloque of documento.bloques) {
+    for (const pieza of bloque.piezas.filter(({ clase }) => clase === 'texto')) {
+      expect(fuente.slice(pieza.inicio, pieza.inicio + pieza.texto.length)).toBe(pieza.texto);
+    }
+  }
+}
+
+describe('datos escritos en TypeScript', () => {
+  it('lee los campos que se ven en la página y deja los demás', () => {
+    const fuente = [
+      'export const pieza = {',
+      "  id: 'pila-de-llamadas',",
+      "  nombre: 'Pila de llamadas',",
+      "  titulo: 'Dónde vive cada llamada',",
+      '  queEs: "La zona donde cada llamada guarda lo suyo.",',
+      '  porQue: `Sin ella no se podría volver.`,',
+      "  ruta: 'contenido/v2/pila.mdx',",
+      "  codigo: 'int x;',",
+      '};',
+    ].join('\n');
+    const leido = leer(fuente);
+    expect(resumen(leido)).toEqual([
+      'rotulo | Pila de llamadas',
+      'titulo | Dónde vive cada llamada',
+      'dato | La zona donde cada llamada guarda lo suyo.',
+      'dato | Sin ella no se podría volver.',
+    ]);
+    comprobarPosiciones(fuente, leido);
+  });
+
+  it('lee cada texto de una lista, y las opciones solo si son una lista', () => {
+    const fuente = [
+      'const a = {',
+      "  detalle: ['Primero.', 'Segundo.'] as const,",
+      "  opciones: ['Sí', 'No'],",
+      '};',
+      "const b = { opciones: '-O2 -g' };",
+    ].join('\n');
+    expect(resumen(leer(fuente))).toEqual([
+      'dato | Primero.',
+      'dato | Segundo.',
+      'rotulo | Sí',
+      'rotulo | No',
+    ]);
+  });
+
+  it('entiende el marcado de los datos y los escapes de la cadena', () => {
+    const fuente = "const x = { explicacion: 'Usa `malloc` y **nunca** *free*, dijo L\\'Hôpital.' };";
+    const leido = leer(fuente);
+    const [bloque] = leido.bloques;
+    expect(bloque === undefined ? '' : textoDe(bloque)).toBe("Usa malloc y nunca free, dijo L'Hôpital.");
+    expect(
+      bloque?.piezas.map(({ clase, negrita, cursiva }) => [clase, negrita ?? false, cursiva ?? false]),
+    ).toEqual([
+      ['texto', false, false],
+      ['codigo', false, false],
+      ['texto', false, false],
+      ['texto', true, false],
+      ['texto', false, false],
+      ['texto', false, true],
+      ['texto', false, false],
+      ['texto', false, false],
+    ]);
+    comprobarPosiciones(fuente, leido);
+  });
+
+  it('se salta las plantillas con huecos y las cadenas que no son de un campo', () => {
+    expect(
+      resumen(leer("const n = 3;\nconst x = { resumen: `Hay ${n} zonas.` };\nconst y = 'Suelta.';")),
+    ).toEqual([]);
+  });
+
+  it('un comentario delante de un campo es una excepción para ese campo', () => {
+    const fuente =
+      "const x = {\n  // prosa-permite triada: es la definición de la norma\n  queEs: 'Rápido, seguro y fiable.',\n};";
+    const { comentarios } = leer(fuente);
+    const inicio = fuente.indexOf('queEs');
+    expect(comentarios).toEqual([
+      {
+        texto: ' prosa-permite triada: es la definición de la norma',
+        inicio: fuente.indexOf('//'),
+        fin: fuente.indexOf('\n  queEs'),
+        alcance: { inicio, fin: fuente.indexOf(',\n};') },
+      },
+    ]);
+  });
+
+  it('un comentario de bloque delante de un texto de una lista vale para ese texto', () => {
+    const fuente = "const x = { detalle: [/* prosa-permite triada: cita */ 'Uno, dos y tres.', 'Otro.'] };";
+    const [comentario] = leer(fuente).comentarios;
+    expect(comentario?.texto).toBe(' prosa-permite triada: cita ');
+    expect(comentario?.alcance).toEqual({ inicio: fuente.indexOf("'Uno"), fin: fuente.indexOf(", 'Otro") });
+  });
+});
+
+describe('palabras de la ontología', () => {
+  it('reúne el nombre y las variantes de cada término, en minúsculas', () => {
+    const fuente = [
+      'export const cache = definirTermino({',
+      "  id: 'cache',",
+      "  nombre: 'Memoria caché',",
+      "  ingles: 'cache',",
+      "  variantes: ['caché', 'Cachés'],",
+      "  definicion: 'Una copia pequeña y cercana.',",
+      '});',
+      "const otra = { nombre: 'No es un término' };",
+    ].join('\n');
+    expect(terminosDe(fuente, 'cache.ts')).toEqual(['memoria caché', 'caché', 'cachés']);
+  });
+});

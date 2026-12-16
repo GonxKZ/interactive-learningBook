@@ -110,18 +110,35 @@ describe('catálogo compacto del explorador', () => {
   });
 
   it('nombra en castellano las familias de licencias y las ordena de la más libre a la más cerrada', () => {
+    const familias = [
+      'Proprietary / Copyrighted (Official Free or Reference)',
+      'Official Standards / Vendor Docs',
+      'Author-Authorized Free Distribution',
+      'Creative Commons BY-NC',
+      'GNU GPL / GFDL',
+      'Creative Commons BY-SA',
+      'MIT / Apache-2.0 Dual',
+      'Apache-2.0',
+      'BSD / ISC',
+      'MIT',
+      'Creative Commons BY',
+      'CC0 / Public Domain',
+    ];
     const compacto = compactar(
-      biblioteca([
-        obra({ id: 'a', familiaDeLicencia: 'Proprietary / Copyrighted (Official Free or Reference)' }),
-        obra({ id: 'b', familiaDeLicencia: 'MIT' }),
-        obra({ id: 'c', familiaDeLicencia: 'CC0 / Public Domain' }),
-        obra({ id: 'd', familiaDeLicencia: 'Author-Authorized Free Distribution' }),
-      ]),
+      biblioteca(familias.map((familiaDeLicencia, i) => obra({ id: `o${String(i)}`, familiaDeLicencia }))),
     );
     expect(compacto.opciones.licencia).toEqual([
       { clave: 'dominio-publico', etiqueta: 'Dominio público o CC0' },
+      { clave: 'cc-by', etiqueta: 'Creative Commons BY' },
       { clave: 'mit', etiqueta: 'MIT' },
+      { clave: 'bsd-isc', etiqueta: 'BSD o ISC' },
+      { clave: 'apache', etiqueta: 'Apache 2.0' },
+      { clave: 'mit-apache', etiqueta: 'MIT o Apache 2.0' },
+      { clave: 'cc-by-sa', etiqueta: 'Creative Commons BY-SA' },
+      { clave: 'gnu', etiqueta: 'GNU GPL o GFDL' },
+      { clave: 'cc-by-nc', etiqueta: 'Creative Commons BY-NC' },
       { clave: 'permiso-del-autor', etiqueta: 'Gratuita con permiso del autor' },
+      { clave: 'normas-y-fabricantes', etiqueta: 'Normas y documentación de fabricantes' },
       { clave: 'derechos-reservados', etiqueta: 'Con derechos reservados' },
     ]);
   });
@@ -140,6 +157,27 @@ describe('catálogo compacto del explorador', () => {
       { clave: 'otra', etiqueta: '—' },
       { clave: 'zlib-license', etiqueta: 'Zlib  License' },
       { clave: 'zlib-license-2', etiqueta: 'zlib license' },
+    ]);
+  });
+
+  it('las familias desconocidas van por orden alfabético, con los números en su orden', () => {
+    const compacto = compactar(
+      biblioteca([
+        obra({ id: 'a', familiaDeLicencia: 'zlib license' }),
+        obra({ id: 'b', familiaDeLicencia: 'Licencia 10' }),
+        obra({ id: 'c', familiaDeLicencia: 'ZLIB LICENSE' }),
+        obra({ id: 'd', familiaDeLicencia: 'Zlib License' }),
+        obra({ id: 'e', familiaDeLicencia: 'Licencia 2' }),
+        obra({ id: 'f', familiaDeLicencia: 'APACHE' }),
+      ]),
+    );
+    expect(compacto.opciones.licencia).toEqual([
+      { clave: 'apache', etiqueta: 'APACHE' },
+      { clave: 'licencia-2', etiqueta: 'Licencia 2' },
+      { clave: 'licencia-10', etiqueta: 'Licencia 10' },
+      { clave: 'zlib-license', etiqueta: 'ZLIB LICENSE' },
+      { clave: 'zlib-license-2', etiqueta: 'Zlib License' },
+      { clave: 'zlib-license-3', etiqueta: 'zlib license' },
     ]);
   });
 
@@ -169,6 +207,23 @@ describe('catálogo compacto del explorador', () => {
       { clave: 'especial', etiqueta: 'Sin número' },
     ]);
     expect(compacto.miembros.ruta).toEqual([[2, 1, 0], [0]]);
+  });
+
+  it('una ruta se pide por su número, sin ceros delante, o por su nombre si no lo tiene', () => {
+    const compacto = compactar(
+      biblioteca(
+        [obra({ id: 'x' })],
+        hipergrafo({
+          rutas: [
+            ruta('track-12-arriba', { recursos: ['x'] }),
+            ruta('track-3-abajo', { recursos: ['x'] }),
+            ruta('track-003-otra-vez', { recursos: ['x'] }),
+            ruta('track-propia-track-7', { recursos: ['x'] }),
+          ],
+        }),
+      ),
+    );
+    expect(claves(compacto.opciones.ruta)).toEqual(['12', '3', '3-2', 'propia-track-7']);
   });
 
   it('los temas se nombran por su título y se piden por su identificador sin prefijo', () => {

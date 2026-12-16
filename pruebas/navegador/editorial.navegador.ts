@@ -1,6 +1,7 @@
 /**
  * Las fichas editoriales en Chrome: se abren junto a su palabra sin taparla ni salirse de la pantalla, se
- * apilan, se cierran con Escape o pulsando fuera, y el foco vuelve siempre a donde estaba.
+ * apilan, se cierran con Escape o pulsando fuera, y el foco vuelve siempre a donde estaba. Y las
+ * predicciones y las tablas comparativas, que son lo otro del libro que se pulsa.
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
@@ -11,8 +12,14 @@ import { abrirConModulos } from './modulos.ts';
 // Dibujar la muestra levanta un servidor de Vite: una vez por archivo, y las pruebas en fila.
 test.describe.configure({ mode: 'serial' });
 let cuerpo = '';
+let practica = '';
 test.beforeAll(async () => {
+  test.setTimeout(120_000);
   cuerpo = await escaparate('/src/ui/editorial/en-linea/EnLinea.muestra.astro');
+  practica = await escaparate(
+    '/src/ui/editorial/Predice.muestra.astro',
+    '/src/ui/editorial/Comparativa.muestra.astro',
+  );
 });
 
 const ANCHOS = [320, 390, 768, 1024, 1440, 1920] as const;
@@ -21,6 +28,16 @@ async function abrirMuestra(pagina: Page, ancho = 1024): Promise<void> {
   await pagina.setViewportSize({ width: ancho, height: 800 });
   await abrirConModulos(pagina, cuerpo);
   await pagina.waitForFunction(() => customElements.get('ed-visor') !== undefined);
+}
+
+/** Las predicciones y las tablas comparativas. */
+async function abrirPractica(pagina: Page, ancho = 1024): Promise<void> {
+  await pagina.setViewportSize({ width: ancho, height: 800 });
+  await abrirConModulos(pagina, practica);
+  await pagina.waitForFunction(
+    () =>
+      customElements.get('ed-predice') !== undefined && customElements.get('ed-comparativa') !== undefined,
+  );
 }
 
 const panel = (pagina: Page) => pagina.locator('[data-ed-panel]');
@@ -168,6 +185,127 @@ test('sin fallos de accesibilidad, con y sin ficha abierta, en los dos temas', a
         await pliegue.evaluate((uno) => uno.setAttribute('open', ''));
       expect(await revisar(), selector).toEqual([]);
       await page.keyboard.press('Escape');
+    }
+  }
+});
+
+test('al apostar se marca la elegida, se dice si acierta y se abre la respuesta; la apuesta ya no cambia', async ({
+  page,
+}) => {
+  await abrirPractica(page, 390);
+  const goto = page.locator('#prediccion-etiqueta-de-goto');
+  const opciones = goto.locator('button.ed-opcion');
+  const resultado = goto.locator('[data-resultado]');
+  await expect(opciones.first()).toBeEnabled();
+  await expect(goto.locator('details')).not.toHaveAttribute('open');
+
+  await opciones.first().click();
+  await expect(opciones.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(resultado).toHaveText('No es esa: acierta «Desde cualquier punto de la función».');
+  await expect(goto.locator('details')).toHaveAttribute('open', '');
+  for (const opcion of await opciones.all()) await expect(opcion).toHaveAttribute('aria-disabled', 'true');
+
+  // Para Playwright, un botón con aria-disabled no se puede pulsar: se pulsa igual, que es lo que se prueba.
+  await opciones.nth(1).click({ force: true });
+  await expect(opciones.nth(1)).toHaveAttribute('aria-pressed', 'false');
+  await expect(resultado).toHaveText(/^No es esa/u);
+
+  // Con el teclado; aquí la buena la decide lo que escribió el programa.
+  const eco = page.locator('#prediccion-eco button.ed-opcion').nth(1);
+  await eco.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#prediccion-eco [data-resultado]')).toHaveText('Aciertas.');
+  await expect(eco).toBeFocused();
+});
+
+test('al imprimir, la respuesta sale abierta y con su rótulo', async ({ page }) => {
+  await abrirPractica(page, 768);
+  await page.emulateMedia({ media: 'print' });
+  const respuesta = page.locator('#prediccion-etiqueta-de-goto details');
+  await expect(respuesta.locator('p').last()).toBeVisible();
+  expect(await respuesta.locator('summary').innerText()).toBe('Respuesta');
+  await page.emulateMedia({ media: 'screen' });
+  await expect(respuesta.locator('p').last()).toBeHidden();
+});
+
+test('una tabla se ordena por cualquier columna y vuelve al orden en que se escribió', async ({ page }) => {
+  await abrirPractica(page);
+  const tabla = page.locator('ed-comparativa').first();
+  const cabecera = tabla.locator('thead th').nth(1);
+  const filas = tabla.locator('tbody th');
+  await expect(filas).toHaveText(['C', 'C++', 'Java']);
+  await cabecera.getByRole('button', { name: 'Quién lo decide' }).click();
+  await expect(cabecera).toHaveAttribute('aria-sort', 'ascending');
+  await expect(filas).toHaveText(['C++', 'Java', 'C']);
+  await cabecera.getByRole('button').click();
+  await expect(cabecera).toHaveAttribute('aria-sort', 'descending');
+  await expect(filas).toHaveText(['C', 'Java', 'C++']);
+  await cabecera.getByRole('button').click();
+  await expect(cabecera).not.toHaveAttribute('aria-sort');
+  await expect(filas).toHaveText(['C', 'C++', 'Java']);
+});
+
+test('«Solo las diferencias» quita las filas que dicen lo mismo en todas las columnas y las devuelve', async ({
+  page,
+}) => {
+  await abrirPractica(page);
+  const tabla = page.locator('ed-comparativa').nth(1);
+  const boton = tabla.getByRole('button', { name: 'Solo las diferencias' });
+  await expect(tabla.locator('tbody tr')).toHaveCount(5);
+  await boton.click();
+  await expect(boton).toHaveAttribute('aria-pressed', 'true');
+  await expect(tabla.locator('tbody th')).toHaveText([
+    'Declarar un entero que vale 1',
+    'El tipo de verdadero o falso',
+  ]);
+  await boton.click();
+  await expect(tabla.locator('tbody tr')).toHaveCount(5);
+  // Con una sola columna de datos no hay nada que comparar entre columnas.
+  await expect(page.locator('ed-comparativa').first().locator('button[data-diferencias]')).toBeHidden();
+});
+
+test('una tabla ancha se desplaza dentro de su marco con la primera columna quieta, y solo entonces se enfoca', async ({
+  page,
+}) => {
+  await abrirPractica(page, 320);
+  const marco = page.locator('ed-comparativa').nth(1).locator('.ed-comparativa-marco');
+  await expect(marco).toHaveAttribute('tabindex', '0');
+  await expect(marco).toHaveAttribute('role', 'region');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+  const rotulo = marco.locator('tbody th').first();
+  const antes = await rotulo.boundingBox();
+  await marco.evaluate((elemento) => {
+    elemento.scrollLeft = 200;
+  });
+  expect(await marco.evaluate((elemento) => elemento.scrollLeft)).toBeGreaterThan(0);
+  expect((await rotulo.boundingBox())?.x).toBe(antes?.x);
+
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await expect(marco).not.toHaveAttribute('tabindex');
+  await expect(marco).not.toHaveAttribute('role');
+});
+
+test('las predicciones y las tablas, sin fallos de accesibilidad antes y después de usarlas', async ({
+  page,
+}) => {
+  const revisar = async () =>
+    (await new AxeBuilder({ page }).disableRules(['html-has-lang', 'page-has-heading-one']).analyze())
+      .violations;
+  for (const tema of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: tema });
+    for (const ancho of [320, 1024]) {
+      await abrirPractica(page, ancho);
+      expect(await revisar(), `${tema}, ${ancho}, en reposo`).toEqual([]);
+      for (const prediccion of await page.locator('ed-predice').all())
+        await prediccion.locator('button.ed-opcion').first().click();
+      await page
+        .locator('ed-comparativa')
+        .nth(1)
+        .getByRole('button', { name: 'Solo las diferencias' })
+        .click();
+      await page.locator('ed-comparativa').first().getByRole('button', { name: 'Lenguaje' }).click();
+      expect(await revisar(), `${tema}, ${ancho}, usadas`).toEqual([]);
     }
   }
 });

@@ -6,6 +6,7 @@
  * Están aquí, fuera de los `.astro`, para probarlas sin construir nada.
  */
 import type { Recurso } from '#dominio/catalogo/recurso.ts';
+import type { IdEjemplo } from '#dominio/compartido/identificadores.ts';
 import type { Elemento } from '#dominio/conexiones/conexiones.ts';
 import { capitulosDe } from '#dominio/curriculo/capitulo.ts';
 import { CATEGORIAS_EPISTEMICAS, esCategoriaEpistemica } from '#dominio/epistemologia/categoria.ts';
@@ -13,6 +14,7 @@ import type { CategoriaEpistemica } from '#dominio/epistemologia/categoria.ts';
 import type { Hito } from '#dominio/hipergrafo/hipergrafo.ts';
 import { esperado } from './alcance.ts';
 import type { Alcance } from './alcance.ts';
+import type { Pieza } from './apuestas.ts';
 import { numeracionDe, posicionDe, responsableDe } from './consultas.ts';
 
 type Anotador = (atributo: string, valor: string, problema: string, que: string) => void;
@@ -261,6 +263,152 @@ export function reclamarTema(alcance: Alcance, tema: string): void {
         tema,
         capitulo.temas.map(({ id }) => id),
       ),
+    );
+  }
+}
+
+/** Lo que `<Predice>` sabe de sí misma después de dibujar su contenido. */
+export interface Prediccion {
+  readonly id: string;
+  readonly ejemplo?: string | undefined;
+  readonly paso?: string | undefined;
+  readonly piezas: readonly Pieza[];
+  /** Texto escrito fuera de las opciones y de la respuesta. */
+  readonly sobra: string;
+  /** Qué opción acierta; `null` si depende de una salida que no se tiene. */
+  readonly aciertos: readonly boolean[] | null;
+}
+
+/** `<Predice>`: un id único en la página, al menos dos opciones, una respuesta y alguna opción que acierta. */
+export function comprobarPrediccion(alcance: Alcance, prediccion: Prediccion): void {
+  const { id, ejemplo, paso, piezas, sobra, aciertos } = prediccion;
+  const anotar = (problema: string, que: string) => {
+    anotador(alcance, 'Predice')('id', id, problema, que);
+  };
+  if (!alcance.estrenar(`prediccion:${id}`)) {
+    anotar(
+      'ya hay otra predicción con ese id en la página',
+      'Se esperaba un id distinto para cada una: con él se recuerda lo que contestó el lector.',
+    );
+    return;
+  }
+  const opciones = piezas.filter((pieza) => pieza.clase === 'opcion');
+  const respuestas = piezas.length - opciones.length;
+  if (opciones.length < 2) {
+    anotar(
+      `tiene ${opciones.length} ${opciones.length === 1 ? 'opción' : 'opciones'}`,
+      'Se esperaban al menos dos <Opcion>.',
+    );
+  }
+  if (respuestas === 0) {
+    anotar('no tiene <Respuesta>', 'Se esperaba una <Respuesta> después de las opciones.');
+  } else if (respuestas > 1) {
+    anotar(`tiene ${respuestas} <Respuesta>`, 'Se esperaba una sola, después de las opciones.');
+  }
+  for (const { contenido } of opciones) {
+    if (/<(a|button|input|select|textarea|details)\b/iu.test(contenido)) {
+      const leido = contenido
+        .replace(/<[^>]*>/gu, '')
+        .replace(/\s+/gu, ' ')
+        .trim();
+      anotar(
+        `la opción «${leido}» lleva un enlace o un botón`,
+        'Se esperaba solo texto: cada opción ya es un botón.',
+      );
+    }
+  }
+  if (sobra !== '') {
+    anotar(
+      `hay texto fuera de las opciones y de la respuesta: «${sobra}»`,
+      'Se esperaba todo dentro de una <Opcion> o de la <Respuesta>.',
+    );
+  }
+  const conSalida = opciones.some((opcion) => opcion.salida !== undefined);
+  if (conSalida && ejemplo === undefined) {
+    anotar(
+      'una opción lleva salida, pero la predicción no dice de qué programa',
+      'Se esperaban ejemplo y paso en <Predice>.',
+    );
+  } else if ((ejemplo === undefined) !== (paso === undefined)) {
+    anotar(
+      ejemplo === undefined ? 'dice el paso, pero no el ejemplo' : 'dice el ejemplo, pero no el paso',
+      'Se esperaban los dos, ejemplo y paso.',
+    );
+  } else if (aciertos !== null && !aciertos.includes(true)) {
+    if (conSalida && ejemplo !== undefined && paso !== undefined) {
+      anotar(
+        `ninguna salida de las opciones aparece en lo que escribió el paso «${paso}» de «${ejemplo}»`,
+        'Se esperaba la salida de la opción que acierta, copiada de lo que escribe el programa.',
+      );
+    } else {
+      anotar('ninguna opción lleva correcta', 'Se esperaba correcta en la opción que acierta.');
+    }
+  }
+}
+
+/**
+ * Lo que escribió un paso de un ejemplo, según los resultados guardados. Sin resultados en la página,
+ * `null`: no se sabe, y no es un error. Un ejemplo o un paso que no existen, sí.
+ */
+export async function salidaDelPaso(
+  alcance: Alcance,
+  ejemplo: IdEjemplo,
+  paso: string,
+): Promise<string | null> {
+  if (alcance.evidencia === null) return null;
+  const comprobado = await alcance.evidencia.ejemplo(ejemplo).catch(() => null);
+  if (comprobado === null) {
+    anotador(alcance, 'Predice')(
+      'ejemplo',
+      ejemplo,
+      'no hay resultados guardados de este ejemplo',
+      'Se esperaba un ejemplo de ejemplos/ que se haya ejecutado con pnpm ejemplos.',
+    );
+    return null;
+  }
+  const { pasos } = comprobado.resultado;
+  const resultado = pasos.find(({ id }) => id === paso);
+  if (resultado === undefined) {
+    anotador(alcance, 'Predice')(
+      'paso',
+      paso,
+      `el ejemplo «${ejemplo}» no tiene ningún paso «${paso}»`,
+      esperado(
+        'uno de sus pasos',
+        paso,
+        pasos.map(({ id }) => id),
+      ),
+    );
+    return null;
+  }
+  return resultado.salida;
+}
+
+/** `<Comparativa>`: rodea una tabla, solo una y nada más. */
+export function comprobarComparativa(alcance: Alcance, titulo: string, html: string): void {
+  const anotar = anotador(alcance, 'Comparativa');
+  const tablas = html.match(/<table\b/giu)?.length ?? 0;
+  if (tablas === 0) {
+    anotar(
+      'titulo',
+      titulo,
+      'no tiene ninguna tabla',
+      'Se esperaba una tabla de Markdown, con una línea en blanco antes y otra después.',
+    );
+    return;
+  }
+  if (tablas > 1) anotar('titulo', titulo, `tiene ${tablas} tablas`, 'Se esperaba una sola.');
+  const fuera = html
+    .replace(/<table\b[\s\S]*?<\/table>/giu, ' ')
+    .replace(/<[^>]*>/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (fuera !== '') {
+    anotar(
+      'titulo',
+      titulo,
+      `hay texto fuera de la tabla: «${fuera}»`,
+      'Se esperaba solo la tabla: lo demás va antes o después de <Comparativa>.',
     );
   }
 }

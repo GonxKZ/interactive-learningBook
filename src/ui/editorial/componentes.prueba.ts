@@ -5,6 +5,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { abrirBanco } from '../../../pruebas/editorial/banco.ts';
 import type { Banco, Dibujo } from '../../../pruebas/editorial/banco.ts';
+import { evidenciaDePrueba } from '../../../pruebas/editorial/evidencia.ts';
 import { crearLibroDePrueba, libroDePrueba } from '../../../pruebas/editorial/libro.ts';
 import type { DatosDeEditorial } from './alcance.ts';
 
@@ -151,6 +152,135 @@ describe('de estructura', () => {
     expect(html).toBe(
       '<aside class="ed-nota" aria-label="Nota: Un detalle"> <p class="ed-nota-titulo">Un detalle</p> <p>Texto.</p> </aside>',
     );
+  });
+});
+
+describe('<Predice>', () => {
+  /** Lo que haría MDX: cada `<Opcion>` y la `<Respuesta>` se dibujan dentro de la predicción. */
+  async function predecir(locals: object, props: Record<string, unknown>, piezas: readonly Pieza[]) {
+    const marcas = [];
+    for (const { componente, props: suyas = {}, texto } of piezas) {
+      marcas.push(await dibujar(componente, { locals, props: suyas, slots: { default: texto } }));
+    }
+    return dibujar('Predice', { locals, props, slots: { default: `\n${marcas.join('\n')}\n` } });
+  }
+  interface Pieza {
+    componente: 'Opcion' | 'Respuesta';
+    props?: Record<string, unknown>;
+    texto: string;
+  }
+  const goto: readonly Pieza[] = [
+    { componente: 'Opcion', texto: 'Desde su línea' },
+    { componente: 'Opcion', props: { correcta: true }, texto: '<p>Desde toda la <code>función</code></p>' },
+    { componente: 'Respuesta', texto: 'Las etiquetas tienen ámbito de función.' },
+  ];
+
+  it('dibuja un botón por opción y una respuesta que se abre a mano, con la buena dicha', async () => {
+    const { locals, alcance } = await pagina({ capitulo: 'ambito-y-vida' });
+    const dibujado = await predecir(
+      locals,
+      { id: 'goto', pregunta: '¿Hasta dónde llega un [[ambito]]?' },
+      goto,
+    );
+    const html = dibujado.replace(/>\s+</gu, '><');
+    expect(html).toContain(
+      '<div class="ed-predice" role="group" id="prediccion-goto" data-elemento="prediccion:ambito-y-vida/goto" aria-labelledby="prediccion-goto-pregunta">',
+    );
+    expect(html).toContain('href="/glosario/ambito/"');
+    expect(html).toContain(
+      '<button type="button" class="ed-opcion" data-acierta="false" disabled><span class="ed-opcion-texto">Desde su línea</span></button>',
+    );
+    // MDX mete en un párrafo la opción escrita en varias líneas: dentro de un botón no puede ir.
+    expect(html).toContain(
+      '<button type="button" class="ed-opcion" data-acierta="true" disabled><span class="ed-opcion-texto">Desde toda la <code>función</code></span></button>',
+    );
+    expect(html).toContain(
+      '<summary><span class="ed-predice-ver">Ver la respuesta</span><span class="ed-predice-impresa">Respuesta</span></summary><p class="ed-predice-buena">Acierta «Desde toda la <code>función</code>».</p>',
+    );
+    expect(html).toContain('<p>Las etiquetas tienen ámbito de función.</p>');
+    expect(html).not.toContain('\u2063');
+    expect(alcance.informe()).toBeNull();
+  });
+
+  it('con resultados guardados, acierta la opción cuya salida aparece entera en lo que escribió el paso', async () => {
+    const { locals, alcance } = await pagina({ capitulo: 'ambito-y-vida', evidencia: evidenciaDePrueba });
+    const html = await banco.dibujar('/pruebas/editorial/PrediccionDeEco.astro', { locals });
+    expect([...html.matchAll(/data-acierta="(\w+)"/gu)].map(([, valor]) => valor)).toEqual(['false', 'true']);
+    expect(html).toContain('Acierta «intentos 98».');
+    expect(alcance.informe()).toBeNull();
+  });
+
+  it('sin resultados no marca ninguna, y sin <Editorial> saca el capítulo de la dirección', async () => {
+    const html = await banco.dibujar('/pruebas/editorial/PrediccionDeEco.astro', {
+      url: 'https://libro.prueba/libro/procesos/',
+    });
+    expect(html).toContain('data-elemento="prediccion:procesos/eco"');
+    expect(html).not.toContain('data-acierta');
+    expect(html).not.toContain('ed-predice-buena');
+    expect(html).toContain('<p>La segunda línea dice 98.</p>');
+  });
+
+  it('lo que falta llega al informe de la página', async () => {
+    const { locals, alcance } = await pagina({ capitulo: 'ambito-y-vida' });
+    await predecir(locals, { id: 'sola', pregunta: '¿Y?' }, goto.slice(0, 2));
+    expect(alcance.informe()).toContain('<Predice id="sola">: no tiene <Respuesta>.');
+  });
+});
+
+describe('<Comparativa>', () => {
+  const tabla = (columnas: readonly string[]) =>
+    `<table><thead><tr>${columnas.map((nombre) => `<th>${nombre}</th>`).join('')}</tr></thead><tbody><tr>${columnas.map(() => '<td>x</td>').join('')}</tr></tbody></table>`;
+
+  it('pone la tabla en un marco que se desplaza solo, con nombre para quien no la ve', async () => {
+    const html = await dibujar('Comparativa', {
+      props: { titulo: 'Quién decide' },
+      slots: { default: tabla(['Lenguaje', 'Quién']) },
+    });
+    expect(html).toContain('<figcaption class="ed-comparativa-titulo">Quién decide</figcaption>');
+    expect(html).toContain(
+      '<div class="ed-comparativa-marco" role="region" aria-label="Quién decide" tabindex="0"><table>',
+    );
+    expect(html).not.toContain('data-diferencias');
+  });
+
+  it('con dos columnas de datos o más ofrece quitar las filas iguales, oculto hasta que haya JavaScript', async () => {
+    const html = await dibujar('Comparativa', {
+      props: { titulo: 'Cuatro lenguajes' },
+      slots: { default: tabla(['', 'C', 'Java']) },
+    });
+    expect(html).toMatch(
+      /<button type="button" class="ed-comparativa-diferencias" aria-pressed="false" data-diferencias hidden>\s*Solo las diferencias\s*<\/button>/u,
+    );
+  });
+
+  it('la primera celda de cada fila pasa a ser su cabecera, que en Markdown no se puede escribir', async () => {
+    const html = await dibujar('Comparativa', {
+      props: { titulo: 'Quién decide' },
+      slots: {
+        default:
+          '<table><thead><tr><th>Lenguaje</th><th align="right">Año</th></tr></thead><tbody><tr><td>C</td><td align="right">1972</td></tr><tr>\n<td align="left">Java</td><td align="right">1995</td></tr></tbody></table>',
+      },
+    });
+    expect(html).toContain('<tbody><tr><th scope="row">C</th><td align="right">1972</td></tr>');
+    expect(html).toContain('<tr>\n<th scope="row" align="left">Java</th>');
+    expect(html).toContain('<thead><tr><th>Lenguaje</th><th align="right">Año</th></tr></thead>');
+
+    // La esquina vacía no es la cabecera de nada.
+    const conEsquina = await dibujar('Comparativa', {
+      props: { titulo: 'Tipos' },
+      slots: { default: tabla(['', 'C', 'Java']) },
+    });
+    expect(conEsquina).toContain('<thead><tr><td></td><th>C</th><th>Java</th></tr></thead>');
+  });
+
+  it('una tabla mal escrita llega al informe de la página', async () => {
+    const { locals, alcance } = await pagina();
+    await dibujar('Comparativa', {
+      locals,
+      props: { titulo: 'Rota' },
+      slots: { default: '<p>| a | b |</p>' },
+    });
+    expect(alcance.informe()).toContain('<Comparativa titulo="Rota">: no tiene ninguna tabla.');
   });
 });
 

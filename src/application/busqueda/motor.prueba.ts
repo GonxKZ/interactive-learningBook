@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { ClaseDeElemento, Elemento } from '#dominio/conexiones/conexiones.ts';
-import { LIBRO } from './_pruebas/libro-pequeno.ts';
+import { LIBRO, nombrado } from './_pruebas/libro-pequeno.ts';
 import { prepararMotor } from './motor.ts';
+import type { Nombrado } from './nombrados.ts';
 
 const motor = prepararMotor(LIBRO);
 const buscar = (texto: string, clases: readonly ClaseDeElemento[] = [], maximo = 50): readonly Elemento[] =>
   motor.buscar({ texto, clases, maximo }).map((hallazgo) => hallazgo.elemento);
 const primero = (texto: string): Elemento | undefined => buscar(texto)[0];
+/** El primer resultado en un libro hecho a propósito para una prueba. */
+const primeroEn = (libro: readonly Nombrado[], texto: string): Elemento | undefined =>
+  prepararMotor(libro).buscar({ texto, clases: [], maximo: 1 })[0]?.elemento;
 
 describe('lo que se llama así gana a lo que lo menciona', () => {
   it('el término TLB va antes que la lámina que lo lleva en el título', () => {
@@ -19,6 +23,15 @@ describe('lo que se llama así gana a lo que lo menciona', () => {
     const encontrados = buscar('memoria virtual');
     expect(encontrados[0]).toBe('termino:memoria-virtual');
     expect(encontrados.indexOf('termino:memoria-virtual')).toBeLessThan(encontrados.indexOf('mito:8'));
+  });
+
+  it('quien escribe un título entero, con sus palabras pequeñas, va a lo que se titula así', () => {
+    const libro = [
+      nombrado('termino:muro-de-memoria', 'muro de memoria'),
+      nombrado('capitulo:cache', 'El muro de memoria'),
+    ];
+    expect(primeroEn(libro, 'el muro de memoria')).toBe('capitulo:cache');
+    expect(primeroEn(libro, 'muro de memoria')).toBe('termino:muro-de-memoria');
   });
 
   it('lo que lleva el nombre en el título va antes que la obra que lo lleva como autor', () => {
@@ -94,6 +107,17 @@ describe('cualquier forma de escribirlo', () => {
     expect(primero(texto)).toBe(esperado);
   });
 
+  it('el inglés británico encuentra el americano, aunque las dos formas estén en el libro', () => {
+    const libro = [
+      nombrado('termino:comportamiento-indefinido', 'comportamiento indefinido', {
+        alias: ['undefined behavior'],
+      }),
+      nombrado('recurso:p2795', 'Erroneous behaviour for uninitialized reads'),
+      nombrado('recurso:taming-ub', 'Taming Undefined Behavior in LLVM'),
+    ];
+    expect(primeroEn(libro, 'undefined behaviour')).toBe('termino:comportamiento-indefinido');
+  });
+
   it('una palabra bien escrita no trae a las que se le parecen: «pila» no es «fila»', () => {
     expect(buscar('pila')).toEqual(['termino:pila']);
     expect(buscar('pila ')).toEqual(['termino:pila']);
@@ -167,7 +191,37 @@ describe('mientras se escribe', () => {
 
   it('una palabra vacía a medias no estropea lo que ya se había encontrado', () => {
     expect(primero('la tlb por dentro')).toBe('lamina:lam-tlb');
-    expect(primero('tabla de')).toBe('termino:tabla-virtual');
+  });
+
+  it('una palabra vacía a medias puede ser el principio de otra: «to» camino de «Tomasulo»', () => {
+    const libro = [
+      nombrado('termino:algoritmo', 'algoritmo'),
+      nombrado(
+        'hito:ms-1967-tomasulo-ooo',
+        'Algoritmo de Tomasulo: renombrado de registros y ejecución fuera de orden',
+      ),
+    ];
+    expect(primeroEn(libro, 'algoritmo de t')).toBe('hito:ms-1967-tomasulo-ooo');
+    expect(primeroEn(libro, 'algoritmo de to')).toBe('hito:ms-1967-tomasulo-ooo');
+  });
+
+  it('una palabra vacía al final hace falta aunque esté acabada: «asignación de » sigue', () => {
+    const libro = [
+      nombrado('termino:asignacion', 'asignación'),
+      nombrado('termino:asignacion-de-registros', 'asignación de registros'),
+    ];
+    expect(primeroEn(libro, 'asignación')).toBe('termino:asignacion');
+    expect(primeroEn(libro, 'asignación de ')).toBe('termino:asignacion-de-registros');
+    expect(primeroEn(libro, 'asignación de r')).toBe('termino:asignacion-de-registros');
+  });
+
+  it('a igual parecido, primero lo que lleva también las palabras pequeñas que se han escrito', () => {
+    const libro = [
+      nombrado('termino:cache-en-linea', 'caché en línea'),
+      nombrado('termino:linea-de-cache', 'línea de caché'),
+    ];
+    expect(primeroEn(libro, 'línea de ')).toBe('termino:linea-de-cache');
+    expect(primeroEn(libro, 'línea en ')).toBe('termino:cache-en-linea');
   });
 });
 

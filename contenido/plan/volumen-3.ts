@@ -1281,7 +1281,7 @@ const gramaticas = planificar({
     {
       id: 'ambiguedad',
       compromiso:
-        'Qué es una gramática ambigua, con los dos árboles de `10 – 2 * 5`, y por qué decidir si una gramática cualquiera es ambigua es indecidible.',
+        'Qué es una gramática ambigua, con los dos árboles de `10 - 2 * 5`, y por qué decidir si una gramática cualquiera es ambigua es indecidible.',
     },
     {
       id: 'quitar-la-ambiguedad',

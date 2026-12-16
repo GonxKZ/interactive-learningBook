@@ -1,19 +1,23 @@
 /**
- * Contrato común de los doce laboratorios y de los instrumentos, sus hermanos pequeños, que ponen en
- * marcha un solo mecanismo dentro de un capítulo. Ver docs/adr/0006-contrato-de-laboratorio.md
+ * Contrato de las simulaciones del libro. Ver docs/adr/0006-contrato-de-laboratorio.md
  *
- * Un motor es una función de reducción pura. No conoce la pantalla, el reloj ni el azar global:
- * todo lo que necesita está en la configuración o en el estado. El estado es un dato plano e inmutable,
- * sin clases ni funciones: se puede comparar, guardar, imprimir y enviar a otro hilo.
+ * Un laboratorio reúne varias **mesas**, y cada mesa es una simulación completa: su motor, sus escenas,
+ * su ficha y su vista. Un **instrumento**, el hermano pequeño que vive dentro de un capítulo, es una sola
+ * mesa con el mismo contrato.
+ *
+ * Un motor es una función de reducción pura. No conoce la pantalla, el reloj ni el azar global: todo lo
+ * que necesita está en la configuración o en el estado. La configuración, el estado y las acciones son
+ * datos planos, sin clases ni funciones: se pueden comparar, guardar, imprimir y enviar a otro hilo.
  */
 import type { FichaDePieza } from '../../anatomia/anatomia.ts';
 import type { Matiz, Relacion } from '../../anatomia/relacion.ts';
-import type { Cita, IdMotor, IdPieza } from '../../compartido/identificadores.ts';
+import type { Cita, IdLaboratorio, IdMesa, IdMotor, IdPieza } from '../../compartido/identificadores.ts';
 import type { CategoriaEpistemica } from '../../epistemologia/categoria.ts';
 
 /** Resultado de aplicar una acción: el estado siguiente y lo que ha ocurrido al aplicarla. */
 export interface Transicion<Estado, Suceso> {
   readonly estado: Estado;
+  /** Lo que ha ocurrido, en orden. Nunca está vacío: una acción que no procede explica por qué. */
   readonly sucesos: readonly Suceso[];
 }
 
@@ -22,12 +26,25 @@ export interface Narracion {
   readonly texto: string;
   /** Clase de verdad de lo que se afirma, si no es evidente por el contexto. */
   readonly categoria?: CategoriaEpistemica;
+  /**
+   * Piezas a las que afecta el suceso. Cuando un paso cambia varias cosas a la vez, como una escritura
+   * que invalida la copia de otro núcleo, sirven para contar a cada pieza solo lo que le pasó a ella; al
+   * leer la narración, se iluminan en el dibujo.
+   */
+  readonly piezas?: readonly IdPieza[];
 }
 
 /** Algo que debe ser cierto en todo estado alcanzable. */
 export interface Invariante<Estado> {
+  /** Lo que dice la teoría, como se lee en una frase: «un solo escritor o muchos lectores». */
   readonly nombre: string;
   readonly seCumple: (estado: Estado) => boolean;
+  /**
+   * Si se exige en este estado; por omisión, siempre. Una escena que quita una protección para enseñar
+   * qué pasa sin ella deja de exigirlo: entonces puede romperse, y la mesa lo enseña roto. Las pruebas
+   * exigen que, en cada escena en la que deja de exigirse, se rompa de verdad en algún estado.
+   */
+  readonly exigible?: (estado: Estado) => boolean;
 }
 
 /** Un vínculo de la pieza examinada con otra, tal como es en este instante. */
@@ -73,6 +90,14 @@ export function haCambiado(antes: PiezaViva | null, ahora: PiezaViva | null): bo
   return loQueSeVe(antes) !== loQueSeVe(ahora);
 }
 
+/** Reloj de un modelo cuyo tiempo no avanza al ritmo de los pasos: ciclos, milisegundos, instrucciones. */
+export interface Reloj<Estado> {
+  /** Momento de un estado en la unidad del modelo. Nunca retrocede de un paso al siguiente. */
+  readonly momento: (estado: Estado) => number;
+  /** Cómo se lee un momento: «ciclo 40», «12 ms». */
+  readonly describir: (momento: number) => string;
+}
+
 export interface Motor<Configuracion, Estado, Accion, Suceso> {
   readonly id: IdMotor;
   readonly iniciar: (configuracion: Configuracion) => Estado;
@@ -91,10 +116,16 @@ export interface Motor<Configuracion, Estado, Accion, Suceso> {
    */
   readonly alternativas?: (estado: Estado) => readonly Accion[];
   /**
-   * Momento de la historia en la unidad del modelo: ciclo, milisegundo, instrucción. Dos historias se
-   * comparan en el mismo momento; si el motor no lo define, en el mismo número de paso.
+   * Qué hace una acción en un estado, en pocas palabras y sin punto final: «El hilo 1 ejecuta `x = 1`»,
+   * «Llega el mensaje de B a C». Se escribe antes de aplicarla, y la leen el selector de alternativas,
+   * la línea de tiempo, el lector de pantalla y el aviso de que se ha descartado un futuro.
    */
-  readonly momento?: (estado: Estado) => number;
+  readonly describir: (accion: Accion, estado: Estado) => string;
+  /**
+   * Si lo tiene, dos historias se comparan en el mismo momento: el ciclo 40 de una con el ciclo 40 de
+   * la otra, aunque una haya dado más pasos. Si no, en el mismo número de paso.
+   */
+  readonly reloj?: Reloj<Estado>;
   readonly narrar: (suceso: Suceso) => Narracion;
   /** Piezas de primer nivel que existen en este estado. */
   readonly piezas: (estado: Estado) => readonly IdPieza[];
@@ -122,9 +153,11 @@ export interface Prediccion<Estado> {
   readonly opciones: readonly [string, string, ...string[]];
   /**
    * De qué finales se deduce la respuesta. «¿Cuántos fallos habrá?» mira cómo acaba esta historia;
-   * «¿puede salir cero en los dos hilos?» solo se contesta mirando cómo acaban todas.
+   * «¿puede salir cero en los dos hilos?» solo se contesta mirando cómo acaban todas; «¿cuál termina
+   * antes?» mira cómo acaban las dos historias de la comparación, primero la de la escena y después la
+   * de `comparar`.
    */
-  readonly segun: 'esta-historia' | 'todas-las-historias';
+  readonly segun: 'esta-historia' | 'todas-las-historias' | 'las-dos-historias';
   /**
    * La pregunta se refiere solo a los pasos que caben en el horizonte, porque la simulación no termina sola
    * o tiene demasiadas historias. El libro lo dice al lado: «en los primeros doce pasos». Si alguna historia
@@ -137,8 +170,25 @@ export interface Prediccion<Estado> {
   readonly explicacion: (finales: Finales<Estado>) => string;
 }
 
+/**
+ * La otra mitad de una comparación A/B: la misma escena con una sola cosa distinta. El lector ve las dos
+ * historias a la vez, alineadas por el reloj del motor o, si no tiene, por el número de paso.
+ */
+export interface Comparacion<Configuracion, Accion> {
+  /** Cómo se llama cada historia, primero la de la escena: «Con búfer», «Sin búfer». */
+  readonly rotulos: readonly [string, string];
+  readonly configuracion: Configuracion;
+  /** Si no se da, la otra historia se prepara igual que la escena. */
+  readonly preparacion?: readonly Accion[];
+}
+
 /** Situación de partida preparada para enseñar una cosa concreta. */
 export interface Escenario<Configuracion, Estado, Accion> {
+  /**
+   * Nombre estable, único dentro de la mesa. Un capítulo la cita con su mesa,
+   * `<Laboratorio id="lab02" escena="cache/libre">`, o solo con su nombre si ninguna otra mesa del
+   * laboratorio tiene una escena que se llame igual.
+   */
   readonly id: string;
   readonly titulo: string;
   /** Qué mirar, en una o dos frases. */
@@ -152,12 +202,14 @@ export interface Escenario<Configuracion, Estado, Accion> {
    */
   readonly horizonte: number;
   readonly prediccion?: Prediccion<Estado>;
+  /** La misma escena con una sola cosa distinta, para verlas una al lado de la otra. */
+  readonly comparar?: Comparacion<Configuracion, Accion>;
   /** Pasos cuyo estado se imprime en papel y se muestra sin JavaScript. */
   readonly fotogramas: readonly number[];
 }
 
-/** Presentación del laboratorio: qué reproduce del sistema real y qué deja fuera. */
-export interface FichaDeLaboratorio {
+/** Presentación de una mesa: qué reproduce del sistema real y qué deja fuera. */
+export interface FichaDeMesa {
   readonly id: IdMotor;
   readonly titulo: string;
   readonly resumen: string;
@@ -170,9 +222,9 @@ export interface FichaDeLaboratorio {
   readonly fuentes: readonly [Cita, ...Cita[]];
 }
 
-/** Un laboratorio completo: qué es, cómo funciona y por dónde empezar. */
-export interface Laboratorio<Configuracion, Estado, Accion, Suceso> {
-  readonly ficha: FichaDeLaboratorio;
+/** Una simulación completa: qué es, cómo funciona y por dónde empezar. */
+export interface Mesa<Configuracion, Estado, Accion, Suceso> {
+  readonly ficha: FichaDeMesa;
   readonly motor: Motor<Configuracion, Estado, Accion, Suceso>;
   readonly escenarios: readonly [
     Escenario<Configuracion, Estado, Accion>,
@@ -181,23 +233,39 @@ export interface Laboratorio<Configuracion, Estado, Accion, Suceso> {
 }
 
 /**
- * Un laboratorio cuyos tipos internos no hace falta conocer.
+ * Una mesa cuyos tipos internos no hace falta conocer.
  *
- * Doce motores con doce estados distintos no caben en una misma lista sin perder los tipos. Quien
- * recorre la lista entrega a `usar` una función que sirva para cualquiera, y dentro de ella los tipos
- * vuelven a encajar entre sí.
+ * Motores con estados distintos no caben en una misma lista sin perder los tipos. Quien recorre la
+ * lista entrega a `usar` una función que sirva para cualquiera, y dentro de ella los tipos vuelven a
+ * encajar entre sí.
  */
-export interface LaboratorioRegistrado {
-  readonly ficha: FichaDeLaboratorio;
+export interface MesaRegistrada {
+  readonly ficha: FichaDeMesa;
   readonly usar: <Resultado>(
     con: <Configuracion, Estado, Accion, Suceso>(
-      laboratorio: Laboratorio<Configuracion, Estado, Accion, Suceso>,
+      mesa: Mesa<Configuracion, Estado, Accion, Suceso>,
     ) => Resultado,
   ) => Resultado;
 }
 
 export function registrar<Configuracion, Estado, Accion, Suceso>(
-  laboratorio: Laboratorio<Configuracion, Estado, Accion, Suceso>,
-): LaboratorioRegistrado {
-  return { ficha: laboratorio.ficha, usar: (con) => con(laboratorio) };
+  mesa: Mesa<Configuracion, Estado, Accion, Suceso>,
+): MesaRegistrada {
+  return { ficha: mesa.ficha, usar: (con) => con(mesa) };
+}
+
+/**
+ * Portada de un laboratorio: cómo se llama, qué enseña y en qué orden se recorren sus mesas. Vive en
+ * `src/domain/laboratorios/<id>/laboratorio.ts`; cada mesa, en una carpeta a su lado.
+ */
+export interface Laboratorio {
+  readonly id: IdLaboratorio;
+  readonly titulo: string;
+  readonly resumen: string;
+  /** Carpetas de sus mesas, en el orden en que se presentan: «cache» es la mesa `lab02/cache`. */
+  readonly mesas: readonly [string, ...string[]];
+}
+
+export function idsDeMesas({ id, mesas }: Laboratorio): readonly IdMesa[] {
+  return mesas.map((mesa): IdMesa => `${id}/${mesa}`);
 }

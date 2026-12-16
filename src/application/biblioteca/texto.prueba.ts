@@ -37,6 +37,14 @@ describe('palabras de una búsqueda', () => {
     expect(palabrasDe('')).toEqual([]);
     expect(palabrasDe('   ')).toEqual([]);
   });
+
+  it('no cuenta las comillas que rodean las palabras, sean las que sean', () => {
+    expect(palabrasDe('"time clocks"')).toEqual(['time', 'clocks']);
+    expect(palabrasDe('«Time, Clocks»')).toEqual(['time,', 'clocks']);
+    expect(palabrasDe('„Zeit“ ‚Uhr‘ ‹fin›')).toEqual(['zeit', 'uhr', 'fin']);
+    expect(palabrasDe("'Go To' Beej's")).toEqual(['go', 'to', "beej's"]);
+    expect(palabrasDe('" \' «»')).toEqual([]);
+  });
 });
 
 describe('coincidir', () => {

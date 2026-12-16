@@ -26,8 +26,14 @@ const EQUIVALENCIAS: Readonly<Record<string, string>> = {
   '‑': '-',
   '’': "'",
   '‘': "'",
+  '‚': "'",
+  '‹': "'",
+  '›': "'",
   '“': '"',
   '”': '"',
+  '„': '"',
+  '«': '"',
+  '»': '"',
 };
 const QUE_SUSTITUIR = new RegExp(`[${Object.keys(EQUIVALENCIAS).join('')}]`, 'gu');
 
@@ -42,10 +48,18 @@ export function plegar(texto: string): string {
     .trim();
 }
 
-/** Las palabras de lo que escribe el lector, plegadas. */
+/** Comillas pegadas al principio o al final de una palabra, ya plegadas. */
+const COMILLAS_EN_LOS_BORDES = /^["']+|["']+$/gu;
+
+/**
+ * Las palabras de lo que escribe el lector, plegadas. Las comillas que las rodean no cuentan: quien
+ * escribe "time clocks" o «Time», por costumbre, busca esas palabras y no las comillas.
+ */
 export function palabrasDe(busqueda: string): readonly string[] {
-  const plegada = plegar(busqueda);
-  return plegada === '' ? [] : plegada.split(' ');
+  return plegar(busqueda)
+    .split(' ')
+    .map((palabra) => palabra.replace(COMILLAS_EN_LOS_BORDES, ''))
+    .filter((palabra) => palabra !== '');
 }
 
 /**

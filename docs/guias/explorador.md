@@ -65,7 +65,7 @@ La gráfica dibuja `porAnio`: lo que cumple todo **menos los años**. Así, mien
 
 ## Búsqueda
 
-Se busca en el título, los autores, el año de primera publicación y el de la edición. Texto y búsqueda se pliegan igual (`texto.ts`): sin tildes ni mayúsculas, `ł` como `l`, `ß` como `ss`, las rayas como guiones y los apóstrofos curvos como rectos. Cada palabra buscada tiene que aparecer, en cualquier orden y aunque sea a medias: «lamp 78» encuentra a Lamport en 1978. Cada campo va en su línea, para que una palabra no empiece en el título y acabe en un autor.
+Se busca en el título, los autores, el año de primera publicación y el de la edición. Texto y búsqueda se pliegan igual (`texto.ts`): sin tildes ni mayúsculas, `ł` como `l`, `ß` como `ss`, las rayas como guiones y los apóstrofos curvos como rectos. Las comillas que rodean una palabra no cuentan, así que «"time clocks"» encuentra lo mismo que «time clocks». Cada palabra buscada tiene que aparecer, en cualquier orden y aunque sea a medias: «lamp 78» encuentra a Lamport en 1978. Cada campo va en su línea, para que una palabra no empiece en el título y acabe en un autor.
 
 ## Órdenes
 

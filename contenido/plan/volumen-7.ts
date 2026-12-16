@@ -873,7 +873,7 @@ const c08 = planificar({
   pregunta:
     '¿Cómo se reparte el trabajo de un fotograma entre ocho núcleos sin que los hilos se queden esperando, y cómo se pasa de 30 a 60 fps cuando trocearlo todo ya no basta?',
   promesa:
-    'Sabrás diseñar un sistema de trabajos con reserva de hilos, contadores y fibras, explicar qué cuesta cada pieza en memoria y en sincronización, solapar fotogramas en vuelo entre CPU y GPU y gestionar la memoria por fotograma sin cerrojos.',
+    'Sabrás diseñar un sistema de trabajos con un grupo de hilos, contadores y fibras, explicar qué cuesta cada pieza en memoria y en sincronización, solapar fotogramas en vuelo entre CPU y GPU y gestionar la memoria por fotograma sin cerrojos.',
   bloques: ['P'],
   temas: [
     {
@@ -2668,7 +2668,7 @@ const c24 = planificar({
     {
       id: 'un-hilo-por-conexion',
       compromiso:
-        'Lo que cuesta atender cada conexión con su propio hilo: memoria de pila, límites del sistema y cambios de contexto, con las cifras de hilos y corrutinas de Python que mide el rastreador web de 500 Lines or Less.',
+        'Lo que cuesta atender cada conexión con su propio hilo: memoria de pila, límites del sistema y cambios de contexto, con las cifras de hilos y corutinas de Python que mide el rastreador web de 500 Lines or Less.',
     },
     {
       id: 'reactor',
@@ -2736,9 +2736,9 @@ const c24 = planificar({
         'Cómo nginx atiende miles de conexiones con unos pocos procesos trabajadores, cada uno con un bucle de eventos que no bloquea, y en qué caso según sus autores todavía puede bloquearse.',
     },
     {
-      id: 'corrutinas-frente-a-callbacks',
+      id: 'corutinas-frente-a-callbacks',
       compromiso:
-        'Cómo el rastreador de 500 Lines or Less pasa de funciones de retorno a generadores y de ahí a corrutinas sobre un bucle de eventos, y qué guarda cada corrutina mientras espera.',
+        'Cómo el rastreador de 500 Lines or Less pasa de funciones de retorno a generadores y de ahí a corutinas sobre un bucle de eventos, y qué guarda cada corutina mientras espera.',
     },
   ],
   prerrequisitos: ['esperar-y-avisar', 'patrones-clasicos-de-comportamiento'],
@@ -3773,7 +3773,7 @@ const c33 = planificar({
   pregunta:
     'Mi tabla tiene cien millones de filas y no cabe en memoria: ¿cómo encuentra la base de datos una fila leyendo tres o cuatro páginas, qué guarda en memoria mientras tanto y qué pasa si dos hilos tocan el mismo índice a la vez?',
   promesa:
-    'Sabrás dibujar una página con ranuras byte a byte, explicar qué hace un buffer pool con sus marcos, fijaciones y bits de sucia, elegir política de reemplazo ante un recorrido secuencial y seguir un B+-Tree en disco con sus divisiones, sus optimizaciones y sus pestillos en cangrejo.',
+    'Sabrás dibujar una página con ranuras byte a byte, explicar qué hace un buffer pool con sus marcos de página, fijaciones y bits de sucia, elegir política de reemplazo ante un recorrido secuencial y seguir un B+-Tree en disco con sus divisiones, sus optimizaciones y sus pestillos en cangrejo.',
   bloques: ['S'],
   temas: [
     {
@@ -3879,7 +3879,7 @@ const c33 = planificar({
     {
       id: 'mapa-de-un-gestor',
       compromiso:
-        'Las piezas de un gestor de bases de datos según Hellerstein, Stonebraker y Hamilton (gestión de procesos, procesador de consultas, métodos de acceso, almacenamiento y transacciones) y dónde encaja cada tema de este capítulo.',
+        'Las piezas de un gestor de bases de datos según Hellerstein, Stonebraker y Hamilton (gestión de procesos, procesador de consultas, métodos de acceso, almacenamiento y transacciones) y qué papel tiene cada una en el almacenamiento en disco.',
     },
   ],
   prerrequisitos: ['arboles-para-la-cache', 'salir-del-proceso'],
@@ -6390,9 +6390,9 @@ const c51 = planificar({
   id: 'disenar-un-sistema',
   titulo: 'Diseñar un sistema entero',
   pregunta:
-    'Me piden un servicio donde millones de personas suban y vean fotos: ¿por dónde empiezo, qué cuentas hago antes de dibujar una sola caja, qué piezas de este volumen pongo y dónde, y cómo sé que el diseño seguirá siendo seguro, fiable y comprensible cuando crezca?',
+    'Me piden un servicio donde millones de personas suban y vean fotos: ¿por dónde empiezo, qué cuentas hago antes de dibujar una sola caja, qué piezas de red, almacenamiento y consenso pongo y dónde, y cómo sé que seguirá funcionando cuando se multiplique el tráfico?',
   promesa:
-    'Sabrás llevar un diseño por cuatro pasos (requisitos, piezas grandes, componentes principales y crecimiento), hacer las cuentas de servilleta de peticiones, datos, ancho de banda y disponibilidad, montar de principio a fin un servicio de imágenes con las piezas del volumen y revisarlo con mínimo privilegio, invariantes y principios que tiran en direcciones opuestas.',
+    'Sabrás llevar un diseño por cuatro pasos (requisitos, piezas grandes, componentes principales y crecimiento), hacer las cuentas de servilleta de peticiones, datos, ancho de banda y disponibilidad, montar de principio a fin un servicio de imágenes y revisarlo con mínimo privilegio, invariantes y principios que tiran en direcciones opuestas.',
   bloques: ['S'],
   temas: [
     {
@@ -6408,7 +6408,7 @@ const c51 = planificar({
     {
       id: 'cuatro-pasos',
       compromiso:
-        'El método en cuatro pasos del System Design Primer: aclarar casos de uso, restricciones y supuestos, dibujar el diseño de alto nivel, entrar en los componentes principales y escalar buscando cuellos de botella, con lo que se decide en cada paso.',
+        'El método en cuatro pasos del System Design Primer: aclarar qué operaciones atiende el servicio, sus restricciones y supuestos, dibujar el diseño de alto nivel, entrar en los componentes principales y repartir la carga buscando cuellos de botella, con lo que se decide en cada paso.',
     },
     {
       id: 'preguntas-de-partida',
@@ -6508,7 +6508,7 @@ const c51 = planificar({
     {
       id: 'principios-con-tensiones',
       compromiso:
-        'Por qué los principios de diseño son reglas con tensiones entre sí y no mandatos: las oposiciones de Lampson en 2020 (sencillo o rico, perfecto o suficiente, perezoso o adelantado), los casos reales de AOSA que el volumen ha recorrido (LLVM, nginx, FreeRTOS, Riak) y el libro de Google sobre sistemas seguros y fiables.',
+        'Por qué los principios de diseño son reglas con tensiones entre sí y no mandatos: las oposiciones de Lampson en 2020 (sencillo o rico, perfecto o suficiente, perezoso o adelantado), los casos reales de AOSA (LLVM, nginx, FreeRTOS, Riak) y el libro de Google sobre sistemas seguros y fiables.',
     },
   ],
   prerrequisitos: ['repartir-datos', 'repartir-carga-y-maquinas'],

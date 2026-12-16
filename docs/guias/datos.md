@@ -101,7 +101,7 @@ También vale `{ "carpeta": "<id>" }`. Una obra siempre se nombra por su origina
 - `dice` es el texto original entero, letra por letra. Si no coincide, la fila es un error.
 - Una `errata` cambia letras. Una corrección de `contenido` cambia lo que se afirma y cita en `fuentes` las obras del catálogo que lo demuestran, después de haberlas abierto.
 - `debeDecir` sustituye el campo entero y manda sobre la ortografía, así que lleva sus tildes.
-- Si la corrección solo añade tildes, va en la ortografía.
+- Si la corrección solo pone tildes, eñes o diéresis, va en la ortografía, que no admite otras marcas (`src/domain/hipergrafo/ortografia.ts`).
 - 158 aristas se escribieron juntando el arco y el límite del hito de origen con el mecanismo del de destino. No se corrigen aparte: se recomponen con los textos ya corregidos, y una fila sobre ellas es un error.
 
 Cada corrección de contenido queda anotada en su elemento, y en las aristas que repiten su texto, para que la página pueda decir qué se ha corregido y por qué. La tabla está abierta: quien encuentre otro error añade su fila.

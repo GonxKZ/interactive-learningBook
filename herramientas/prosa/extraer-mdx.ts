@@ -89,8 +89,8 @@ const BLOQUES_EN_UNA_LINEA = new Set([
 /** Atributos que se ven en la página, y qué clase de bloque son. */
 const ATRIBUTOS_VISIBLES: ReadonlyMap<string, ClaseDeBloque> = new Map([
   ['titulo', 'titulo'],
-  ['pregunta', 'parrafo'],
-  ['adelanto', 'parrafo'],
+  ['pregunta', 'dato'],
+  ['adelanto', 'dato'],
 ]);
 
 const claseDeComponente = (nombre: string | null): ClaseDeBloque =>

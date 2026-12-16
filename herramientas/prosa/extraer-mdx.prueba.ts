@@ -123,17 +123,17 @@ describe('componentes', () => {
       'titulo | Ojo aquí',
       'parrafo | Dentro de la nota.',
       'parrafo | Usa la TLB y pila.',
-      'parrafo | una memoria diminuta',
+      'dato | una memoria diminuta',
     ]);
     comprobarPosiciones(fuente, leido);
     expect(leido.bloques[3]?.piezas.map(({ clase }) => clase)).toEqual(['texto', 'codigo']);
   });
 
-  it('las opciones de una predicción son rótulos y su pregunta un párrafo', () => {
+  it('las opciones de una predicción son rótulos y su pregunta un dato suelto', () => {
     const fuente =
       '<Predice id="p" pregunta="¿Qué imprime `main`?">\n  <Opcion>Nada</Opcion>\n  <Opcion correcta salida={\'x\'}>Un cero</Opcion>\n  <Respuesta>Imprime un cero.</Respuesta>\n</Predice>';
     expect(resumen(mdx(fuente))).toEqual([
-      'parrafo | ¿Qué imprime main?',
+      'dato | ¿Qué imprime main?',
       'rotulo | Nada',
       'rotulo | Un cero',
       'parrafo | Imprime un cero.',

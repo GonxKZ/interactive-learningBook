@@ -6,6 +6,11 @@ import { revisar } from './revisar.ts';
 describe('catálogo de reglas', () => {
   it('cada regla tiene un identificador propio que se puede escribir en una excepción', () => {
     const identificadores = DESCRIPCIONES.map((descripcion) => descripcion.id);
+    expect(DESCRIPCIONES.length).toBeGreaterThan(REGLAS.length);
+    for (const regla of REGLAS) expect(identificadores).toContain(regla.id);
+    expect(identificadores).toContain('excepcion-sin-motivo');
+    expect(identificadores).toContain('excepcion-desconocida');
+    expect(identificadores).toContain('excepcion-innecesaria');
     expect(new Set(identificadores).size).toBe(identificadores.length);
     for (const id of identificadores) expect(id).toMatch(/^[a-z]+(?:-[a-z]+)*$/u);
   });

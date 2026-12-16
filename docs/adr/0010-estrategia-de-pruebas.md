@@ -28,7 +28,9 @@ Un simulador incorrecto es peor que ninguno: enseña un error con aspecto de dem
 
 **Sin modo incremental.** Stryker puede reutilizar resultados entre ejecuciones, pero no detecta que una prueba nueva cubre un mutante estático, y la cifra deja de ser cierta en los dos sentidos. Preferimos esperar más y creérnosla.
 
-**El umbral es por archivo.** Con uno global, un módulo bien probado tapa a otro que no lo está. `herramientas/calidad/mutacion.ts` lee el informe de Stryker y falla si algún archivo baja del 75 %.
+**El umbral es por archivo.** Con uno global, un módulo bien probado tapa a otro que no lo está. `herramientas/calidad/mutacion.ts` lee el informe de Stryker y falla si algún archivo baja del 75 %. Los mutantes que un comentario manda ignorar cuentan como vivos: de otro modo, `// Stryker disable all` aprobaría un archivo sin una sola prueba.
+
+**Por construir.** La comprobación del contenido, `pnpm prosa`, las pruebas en el navegador, la auditoría visual, axe y los presupuestos se están haciendo cada una en su rama, y bloquearán desde que entren en `main`.
 
 ## Consecuencias
 

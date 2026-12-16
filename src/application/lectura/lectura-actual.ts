@@ -46,6 +46,13 @@ function abrir(abiertos: readonly Elemento[], elemento: Elemento): readonly Elem
   return lugar === -1 ? [...abiertos, elemento] : abiertos.slice(0, lugar + 1);
 }
 
+/** Al quitar una ficha de encima, lo que se señalaba en ella ya no está delante. */
+function dejarAbiertas(lectura: LecturaActual, cuantas: number): LecturaActual {
+  return lectura.abiertos.length === 0
+    ? lectura
+    : { ...lectura, senalado: null, abiertos: lectura.abiertos.slice(0, cuantas) };
+}
+
 export function seguirLectura(lectura: LecturaActual, suceso: SucesoDeLectura): LecturaActual {
   switch (suceso.tipo) {
     case 'llegar':
@@ -59,9 +66,9 @@ export function seguirLectura(lectura: LecturaActual, suceso: SucesoDeLectura): 
     case 'abrir':
       return { ...lectura, abiertos: abrir(lectura.abiertos, suceso.elemento) };
     case 'volver':
-      return { ...lectura, abiertos: lectura.abiertos.slice(0, -1) };
+      return dejarAbiertas(lectura, -1);
     case 'cerrar':
-      return { ...lectura, abiertos: [] };
+      return dejarAbiertas(lectura, 0);
   }
 }
 

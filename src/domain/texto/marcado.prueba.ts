@@ -33,6 +33,16 @@ describe('marcado de los textos en datos', () => {
     ]);
   });
 
+  it('un realce puede ir pegado a la puntuación', () => {
+    expect(fragmentos('(*slab*), «**no**»')).toEqual([
+      { clase: 'texto', texto: '(' },
+      { clase: 'enfasis', texto: 'slab' },
+      { clase: 'texto', texto: '), «' },
+      { clase: 'fuerza', texto: 'no' },
+      { clase: 'texto', texto: '»' },
+    ]);
+  });
+
   it('una barra invertida permite escribir las marcas tal cual, también dentro de un realce', () => {
     expect(fragmentos(String.raw`a \* b, \[0\], \\ y \` suelto; C:\temp \n \ `.trimEnd())).toEqual([
       { clase: 'texto', texto: 'a * b, [0], \\ y ` suelto; C:\\temp \\n \\' },
@@ -53,6 +63,9 @@ describe('marcado de los textos en datos', () => {
       /asterisco suelto/u,
     ],
     ['un asterisco sin pareja', '2 * 3', /Falta «\*»/u],
+    ['una cuenta sin espacios no es énfasis', 'ocupa a*b*c bytes', /pegado a una palabra/u],
+    ['un realce que empieza dentro de una palabra', 'los mega*bytes* de', /pegado a una palabra/u],
+    ['un realce que acaba dentro de una palabra', 'los **thread**s de', /pegado a una palabra/u],
     ['una fuerza sin cerrar', 'es **importante', /Falta «\*\*»/u],
     ['un realce con blancos', 'es ** importante ** aquí', /empieza o acaba en blanco/u],
     ['un realce vacío', 'nada **** aquí', /empieza o acaba en blanco/u],
@@ -93,6 +106,10 @@ describe('marcado de los textos en datos', () => {
 
   it('lista los términos mencionados, en orden y con repeticiones', () => {
     expect(terminosMencionados('[[a]] `[[c]]` [[b|x]] [[a]]')).toEqual(['a', 'b', 'a']);
+  });
+
+  it('no escribe un código que luego no se podría leer', () => {
+    expect(() => escribirMarcado([{ clase: 'codigo', texto: 'a`b' }])).toThrow(/acento grave/u);
   });
 
   it('escribe cada clase de fragmento con su marca', () => {

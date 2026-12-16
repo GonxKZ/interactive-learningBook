@@ -1,6 +1,6 @@
 # El explorador de la biblioteca
 
-El explorador es la página `/biblioteca/`: todas las obras en una lista, con filtros que se combinan, búsqueda mientras se escribe y una gráfica de los noventa años en que se publicaron. Esta guía explica la parte que no se ve: cómo se prepara el catálogo, cómo se filtra y qué se guarda en la dirección de la página. El código está en `src/application/biblioteca/` y las medidas en `pruebas/explorador/`.
+El explorador es la página `/biblioteca/`: todas las obras en una lista, con filtros que se combinan, búsqueda mientras se escribe y una gráfica de los noventa años en que se publicaron. Esta guía explica tanto la parte lógica (cómo se prepara el catálogo, cómo se filtra y qué se guarda en la dirección) como las páginas construidas (`/biblioteca/`, `/biblioteca/<obra>/` y `/biblioteca/carpetas/<carpeta>/`). El código de aplicación está en `src/application/biblioteca/`, los componentes en `src/ui/biblioteca/`, las páginas en `src/pages/biblioteca/` y las medidas en `pruebas/explorador/` y `pruebas/navegador/explorador/`.
 
 ## Del catálogo a la lista
 
@@ -134,3 +134,25 @@ Cifras del catálogo real, 16 de diciembre de 2026, en la máquina de desarrollo
 | Filtrar, peor combinación | 0,34 ms | 4 ms |
 
 La búsqueda más cara que se ha encontrado a propósito, 78 palabras distintas de una y dos letras, las más frecuentes del catálogo, tarda 0,6 ms. Un navegador seis veces más lento que esta máquina seguiría por debajo de 4 ms.
+
+## Las páginas de la biblioteca
+
+El sitio construye cuatro rutas a partir de `abrirBiblioteca()`:
+
+- `/biblioteca/`: dibuja al construir las siete facetas con sus recuentos, la gráfica de noventa años, las primeras 40 obras y el índice de las 17 carpetas. En pantallas estrechas el panel de filtros empieza plegado. Sin JavaScript, los enlaces a las 17 carpetas permiten recorrer toda la biblioteca.
+- `/biblioteca/catalogo.json`: el índice compacto. El navegador no lo descarga al abrir `/biblioteca/` sin filtros; solo lo pide la primera vez que el lector busca, filtra, ordena, llega con parámetros en la dirección o se acerca al final de las 40 filas iniciales.
+- `/biblioteca/<obra>/`: la ficha de cada una de las 1838 obras publicables, con lista completa de autores, años, acceso legal y licencia, requisitos previos, obras relacionadas, momentos de la historia, temas, rutas y citas en el libro. Las obras comerciales llevan marca y aviso propio y nunca ofrecen botón de apertura local.
+- `/biblioteca/carpetas/<carpeta>/`: las 17 carpetas publicables en orden de lectura, con puntos de entrada, dependencias y listado completo.
+
+La lista virtual (`src/ui/biblioteca/lista-virtual.ts`) solo mantiene en el DOM las filas visibles y un margen de ocho por cada lado, mide sus alturas reales para ajustar el desplazamiento y conserva el foco cuando el lector se desplaza o filtra.
+
+Cifras de la construcción completa y en Chrome (16 de diciembre de 2026):
+
+| Medida | Valor | Límite |
+|---|---|---|
+| Páginas construidas (explorador, 17 carpetas, 1838 obras) | 1857 | |
+| Tiempo de construcción de Astro | 2,3 s | |
+| `/biblioteca/catalogo.json` con gzip | 91 037 B | 120 000 B |
+| JavaScript inicial de `/biblioteca/` con gzip | 8094 B | 25 000 B |
+| Peticiones a `catalogo.json` al cargar `/biblioteca/` | 0 | 0 |
+| Infracciones de accesibilidad (axe, claro y oscuro) | 0 | 0 |

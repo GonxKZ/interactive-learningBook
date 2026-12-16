@@ -48,23 +48,39 @@ export function sentidoDe(elemento: Elemento): Sentido | null {
   return SENTIDO_DE[claseDe(elemento)];
 }
 
+/** Lo que enlazan un capítulo y todos sus apartados, en el orden en que aparece. */
+function destinosDelCapitulo(indice: IndiceDeConexiones, seccion: IdSeccion): ReadonlySet<Elemento> {
+  const capitulo: Elemento = `capitulo:${seccion.slice(0, seccion.indexOf('#'))}`;
+  const suyos = indice.salen(capitulo).map((conexion) => conexion.hacia);
+  const apartados = suyos.filter((destino) => claseDe(destino) === 'seccion');
+  return new Set([
+    ...suyos,
+    ...apartados.flatMap((apartado) => indice.salen(apartado).map((conexion) => conexion.hacia)),
+  ]);
+}
+
 export interface Salidas {
   /** Lo que enlaza el propio apartado, en el orden en que lo hace. */
   readonly propias: readonly Elemento[];
-  /** Lo que trata de los mismos términos, de más a menos en común. */
+  /** Lo que enlaza el resto de su capítulo. */
+  readonly delCapitulo: readonly Elemento[];
+  /** Lo que trata de los mismos términos en el resto del libro, de más a menos en común. */
   readonly cercanas: readonly Elemento[];
 }
 
-/** Por dónde se puede seguir desde un apartado, en un sentido. */
+/** Por dónde se puede seguir desde un apartado, en un sentido. De cada cosa se habla una sola vez. */
 export function salidasDe(indice: IndiceDeConexiones, seccion: IdSeccion, sentido: Sentido): Salidas {
   const aqui: Elemento = `seccion:${seccion}`;
-  const destinos = new Set(indice.salen(aqui).map((conexion) => conexion.hacia));
-  const terminos = [...destinos].filter((destino) => claseDe(destino) === 'termino');
+  const propias = new Set(indice.salen(aqui).map((conexion) => conexion.hacia));
+  const delCapitulo = destinosDelCapitulo(indice, seccion);
+  const terminos = [...propias].filter((destino) => claseDe(destino) === 'termino');
+  const llevaAlli = (destino: Elemento): boolean => sentidoDe(destino) === sentido;
   return {
-    propias: [...destinos].filter((destino) => sentidoDe(destino) === sentido),
+    propias: [...propias].filter(llevaAlli),
+    delCapitulo: [...delCapitulo].filter((destino) => llevaAlli(destino) && !propias.has(destino)),
     cercanas: unidosPor(indice, terminos, aqui)
       .map((afin) => afin.elemento)
-      .filter((otro) => sentidoDe(otro) === sentido && !destinos.has(otro)),
+      .filter((otro) => llevaAlli(otro) && !propias.has(otro) && !delCapitulo.has(otro)),
   };
 }
 
@@ -73,15 +89,18 @@ export interface CalleSinSalida {
   readonly sentido: Sentido;
 }
 
-/** Apartados desde los que no se puede seguir en alguno de los dos sentidos. */
+/**
+ * Apartados desde los que no se puede seguir en alguno de los dos sentidos. Que algo lejano comparta una
+ * palabra no cuenta: «byte» sale en medio libro, y llevar de ahí a una lámina cualquiera no ayuda a nadie.
+ */
 export function seccionesSinSalida(
   indice: IndiceDeConexiones,
   secciones: readonly Seccion[],
 ): readonly CalleSinSalida[] {
   return secciones.flatMap(({ id }) =>
     SENTIDOS.filter((sentido) => {
-      const { propias, cercanas } = salidasDe(indice, id, sentido);
-      return propias.length === 0 && cercanas.length === 0;
+      const { propias, delCapitulo } = salidasDe(indice, id, sentido);
+      return propias.length === 0 && delCapitulo.length === 0;
     }).map((sentido) => ({ seccion: id, sentido })),
   );
 }

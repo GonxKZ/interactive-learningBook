@@ -10,9 +10,9 @@ Además hay muchas cosas en pantalla que hablan de lo mismo: el texto, la column
 
 ## Decisión
 
-**El sentido sale de las conexiones** (`src/domain/conexiones/sentidos.ts`). Cada clase de elemento lleva a un sitio: los hitos, los mitos y las obras, a la historia; las láminas, los ejemplos, los laboratorios y los rayos X, a la máquina. `salidasDe` da, para un apartado y un sentido, lo que el apartado enlaza y lo que trata de los mismos términos. Nadie escribe esas listas a mano.
+**El sentido sale de las conexiones** (`src/domain/conexiones/sentidos.ts`). Cada clase de elemento lleva a un sitio: los hitos, los mitos y las obras, a la historia; las láminas, los ejemplos, los laboratorios y los rayos X, a la máquina. `salidasDe` da, para un apartado y un sentido, lo que enlaza el propio apartado, lo que enlaza el resto de su capítulo y lo que trata de los mismos términos en otros sitios, en ese orden. Nadie escribe esas listas a mano.
 
-**Un apartado sin salida es un defecto.** `seccionesSinSalida` los encuentra. Si en un punto del texto no hay nada que ofrecer en uno de los dos sentidos, el botón estaría ahí sin hacer nada.
+**Un apartado sin salida es un defecto.** `seccionesSinSalida` los encuentra. Si ni el apartado ni su capítulo tienen nada que ofrecer en uno de los dos sentidos, el botón estaría ahí sin hacer nada. Que algo lejano comparta un término no basta: «byte» aparece en medio libro, y con eso ningún apartado quedaría nunca sin salida.
 
 **Hay un solo estado de lectura** (`src/application/lectura/lectura-actual.ts`): el apartado que el lector tiene delante, el sentido, lo que está señalando y el camino de fichas abiertas. Es una máquina de estados pura, con siete sucesos posibles. Todos los componentes lo leen y lo cambian a través de un `CanalDeLectura`, sin conocerse entre sí. Al señalar una pieza en una lámina se ilumina la frase que la nombra, y al cambiar de sentido nadie pierde el sitio.
 

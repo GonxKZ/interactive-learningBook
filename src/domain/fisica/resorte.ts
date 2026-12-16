@@ -27,10 +27,11 @@ export interface EstadoDeResorte {
  * Resorte descrito por cómo se siente, no por sus constantes.
  *
  * `respuesta` es el periodo natural en segundos: cuánto tarda en reaccionar. `rebote` va de 0, que
- * llega sin pasarse, a casi 1, que oscila mucho.
+ * llega sin pasarse, a casi 1, que oscila mucho. No admite los que tardarían más de `DURACION_MAXIMA` en
+ * cruzar la pantalla y pararse, porque habría que cortarlos a medio camino.
  */
 export function crearResorte(respuesta: number, rebote = 0): Resorte {
-  if (!(respuesta > 0) || !(rebote >= 0 && rebote < 1)) {
+  if (!(respuesta > 0) || !(rebote >= 0 && rebote < 1) || respuesta / (1 - rebote) > 4) {
     throw new RangeError(`Resorte no válido: respuesta ${respuesta}, rebote ${rebote}`);
   }
   const pulsacion = (2 * Math.PI) / respuesta;
@@ -72,9 +73,10 @@ export function evaluar(resorte: Resorte, inicial: EstadoDeResorte, t: number): 
       velocidad: decaimiento * ((b * pulsacion - freno * x0) * coseno - (x0 * pulsacion + freno * b) * seno),
     };
   }
-  const raiz = Math.sqrt(discriminante);
-  const lenta = -freno + raiz;
-  const rapida = -freno - raiz;
+  // El producto de las dos raíces es k/m. Calcular la lenta como `-freno + √…` restaría dos números casi
+  // iguales y perdería sus cifras.
+  const rapida = -freno - Math.sqrt(discriminante);
+  const lenta = rigidez / masa / rapida;
   const b = (v0 - lenta * x0) / (rapida - lenta);
   const a = x0 - b;
   const terminoLento = a * Math.exp(lenta * t);
@@ -105,43 +107,15 @@ export function duracion(resorte: Resorte, inicial: EstadoDeResorte, umbral: num
   if (energia(resorte, inicial) <= reposo) return 0;
   let enMovimiento = 0;
   let enReposo = 1 / 16;
-  while (enReposo < DURACION_MAXIMA && energia(resorte, evaluar(resorte, inicial, enReposo)) > reposo) {
+  while (energia(resorte, evaluar(resorte, inicial, enReposo)) > reposo) {
+    if (enReposo === DURACION_MAXIMA) return DURACION_MAXIMA;
     enMovimiento = enReposo;
-    enReposo *= 2;
+    enReposo = Math.min(DURACION_MAXIMA, enReposo * 2);
   }
-  if (enReposo >= DURACION_MAXIMA) return DURACION_MAXIMA;
   while (enReposo - enMovimiento > 1 / 1000) {
     const medio = (enMovimiento + enReposo) / 2;
     if (energia(resorte, evaluar(resorte, inicial, medio)) > reposo) enMovimiento = medio;
     else enReposo = medio;
   }
   return enReposo;
-}
-
-export interface Trayectoria {
-  readonly duracion: number;
-  /** Fracción recorrida en instantes equidistantes: empieza en 0, termina en 1 y puede pasarse. */
-  readonly progreso: readonly number[];
-}
-
-/**
- * Trayectoria muestreada para entregarla al navegador, que la reproduce sin ocupar el hilo principal.
- * `recorrido` es la distancia total con signo y `velocidad` la que se lleva al empezar.
- */
-export function muestrear(
-  resorte: Resorte,
-  recorrido: number,
-  velocidad: number,
-  umbral: number,
-  muestrasPorSegundo = 60,
-): Trayectoria {
-  const inicial: EstadoDeResorte = { distancia: -recorrido, velocidad };
-  const total = duracion(resorte, inicial, umbral);
-  if (recorrido === 0 || total === 0) return { duracion: 0, progreso: [0, 1] };
-  const tramos = Math.max(2, Math.ceil(total * muestrasPorSegundo));
-  const intermedias = Array.from({ length: tramos - 1 }, (_, indice) => {
-    const { distancia } = evaluar(resorte, inicial, ((indice + 1) / tramos) * total);
-    return 1 + distancia / recorrido;
-  });
-  return { duracion: total, progreso: [0, ...intermedias, 1] };
 }

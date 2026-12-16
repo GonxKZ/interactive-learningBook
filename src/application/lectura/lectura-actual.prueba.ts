@@ -48,6 +48,20 @@ describe('lectura actual', () => {
     expect(seguirLectura(camino, { tipo: 'cerrar' }).abiertos).toEqual([]);
   });
 
+  it('lo que se señala en una ficha deja de señalarse al quitarla, pero no lo que se señala en el texto', () => {
+    const enLaFicha = seguir(
+      LECTURA_INICIAL,
+      { tipo: 'abrir', elemento: 'termino:tlb' },
+      { tipo: 'abrir', elemento: 'lamina:lam-cpu' },
+      { tipo: 'senalar', elemento: 'pieza:lam-cpu#tlb' },
+    );
+    expect(seguirLectura(enLaFicha, { tipo: 'volver' }).senalado).toBeNull();
+    expect(seguirLectura(enLaFicha, { tipo: 'cerrar' }).senalado).toBeNull();
+    const enElTexto = seguirLectura(LECTURA_INICIAL, { tipo: 'senalar', elemento: 'termino:tlb' });
+    expect(seguirLectura(enElTexto, { tipo: 'cerrar' })).toEqual(enElTexto);
+    expect(seguirLectura(enElTexto, { tipo: 'volver' })).toEqual(enElTexto);
+  });
+
   it('señalar y dejar de señalar', () => {
     const senalado = seguirLectura(LECTURA_INICIAL, { tipo: 'senalar', elemento: 'termino:tlb' });
     expect(senalado.senalado).toBe('termino:tlb');

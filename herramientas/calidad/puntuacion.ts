@@ -16,7 +16,8 @@ export interface Puntuacion {
 }
 
 const DETECTADOS: ReadonlySet<string> = new Set(['Killed', 'Timeout']);
-const NO_DETECTADOS: ReadonlySet<string> = new Set(['Survived', 'NoCoverage']);
+/** Un mutante ignorado cuenta como vivo: si no, bastaría un comentario para aprobar un archivo sin pruebas. */
+const NO_DETECTADOS: ReadonlySet<string> = new Set(['Survived', 'NoCoverage', 'Ignored']);
 
 /** De peor a mejor. Los mutantes que no compilan no cuentan: no pueden llegar a ejecutarse. */
 export function puntuar(informe: InformeDeMutacion): readonly Puntuacion[] {

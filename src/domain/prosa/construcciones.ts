@@ -5,6 +5,7 @@
 import { citar, pares, reglaDeFrases, reglaPorBloque, TEXTO_CORRIDO } from './buscar.ts';
 import type { Hallado } from './buscar.ts';
 import type { ClaseDeBloque } from './documento.ts';
+import { flexiones } from './expresiones.ts';
 import { palabras } from './frases.ts';
 import type { Tramo } from './lectura.ts';
 import type { BloqueLeido, Regla } from './regla.ts';
@@ -270,15 +271,6 @@ export const definirLaPalabra = reglaDeFrases(
   },
 );
 
-/** Las formas de un adjetivo o de un nombre: «rápido» da «rápida», «rápidos» y «rápidas». */
-function formasDe(lema: string): readonly string[] {
-  if (lema.endsWith('o')) return [lema, `${lema.slice(0, -1)}a`, `${lema}s`, `${lema.slice(0, -1)}as`];
-  if (lema.endsWith('or')) return [lema, `${lema}a`, `${lema}es`, `${lema}as`];
-  if (lema.endsWith('z')) return [lema, `${lema.slice(0, -1)}ces`];
-  if (/[aeiouáéíóú]$/u.test(lema)) return [lema, `${lema}s`];
-  return [lema, `${lema}es`];
-}
-
 /** Cualidades que los textos automáticos ponen de tres en tres. */
 const CUALIDADES: ReadonlySet<string> = new Set(
   [
@@ -361,7 +353,7 @@ const CUALIDADES: ReadonlySet<string> = new Set(
     'velocidad',
     'versatilidad',
     'versátil',
-  ].flatMap(formasDe),
+  ].flatMap((lema) => flexiones(lema)),
 );
 
 const PIEZA_DE_LISTA = String.raw`(?:(?:el|la|los|las|su|sus|más|muy|tan)\s+)?(\p{L}+)`;

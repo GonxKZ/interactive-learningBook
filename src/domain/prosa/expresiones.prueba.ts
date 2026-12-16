@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alEmpezar, expresion, formas } from './expresiones.ts';
+import { alEmpezar, expresion, flexiones, formas } from './expresiones.ts';
 
 const encontradas = (patron: RegExp, texto: string): string[] => [...texto.matchAll(patron)].map((m) => m[0]);
 
@@ -133,5 +133,15 @@ describe('formas de un verbo', () => {
       'jugó',
       'jugaba',
     ]);
+  });
+});
+
+describe('flexiones de un adjetivo o un nombre', () => {
+  it('da el género y el número según cómo termina', () => {
+    expect(flexiones('rápido')).toEqual(['rápido', 'rápida', 'rápidos', 'rápidas']);
+    expect(flexiones('innovador')).toEqual(['innovador', 'innovadora', 'innovadores', 'innovadoras']);
+    expect(flexiones('eficaz')).toEqual(['eficaz', 'eficaces']);
+    expect(flexiones('potente')).toEqual(['potente', 'potentes']);
+    expect(flexiones('versátil')).toEqual(['versátil', 'versátiles']);
   });
 });

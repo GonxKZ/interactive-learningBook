@@ -92,3 +92,12 @@ export function formas(infinitivo: string, ...irregulares: readonly string[]): s
       : TERMINACIONES_IR;
   return `(?:${[...irregulares, ...terminaciones.map((terminacion) => raiz + terminacion)].join('|')})`;
 }
+
+/** Las formas de un adjetivo o de un nombre: «rápido» da «rápida», «rápidos» y «rápidas». */
+export function flexiones(lema: string): readonly string[] {
+  if (lema.endsWith('o')) return [lema, `${lema.slice(0, -1)}a`, `${lema}s`, `${lema.slice(0, -1)}as`];
+  if (lema.endsWith('or')) return [lema, `${lema}a`, `${lema}es`, `${lema}as`];
+  if (lema.endsWith('z')) return [lema, `${lema.slice(0, -1)}ces`];
+  if (/[aeiouáéíóú]$/u.test(lema)) return [lema, `${lema}s`];
+  return [lema, `${lema}es`];
+}

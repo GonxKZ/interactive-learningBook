@@ -3,7 +3,8 @@ import { CONSTRUCCIONES } from './construcciones.ts';
 import { REGLAS_DE_EXCEPCIONES } from './excepciones.ts';
 import { FORMULAS } from './formulas.ts';
 import type { Descripcion, Regla } from './regla.ts';
+import { VOCABULARIO } from './vocabulario.ts';
 
-export const REGLAS: readonly Regla[] = [...FORMULAS, ...CONSTRUCCIONES];
+export const REGLAS: readonly Regla[] = [...FORMULAS, ...CONSTRUCCIONES, ...VOCABULARIO];
 
 export const DESCRIPCIONES: readonly Descripcion[] = [...REGLAS, ...REGLAS_DE_EXCEPCIONES];

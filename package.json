@@ -34,7 +34,7 @@
     "pruebas:cobertura": "vitest run --coverage",
     "pruebas:construccion": "vitest run --config vitest.construccion.config.ts",
     "mutacion": "node herramientas/calidad/mutacion.ts",
-    "navegador": "playwright test",
+    "navegador": "NODE_OPTIONS=--disable-warning=ExperimentalWarning playwright test",
     "visual": "node herramientas/auditoria/visual.ts",
     "rendimiento": "node herramientas/auditoria/rendimiento.ts",
     "instantanea": "node herramientas/instantanea/generar.ts",

@@ -4,7 +4,7 @@
 
 `main` está siempre en estado publicable y nadie escribe en ella directamente. Todo cambio, por pequeño que sea, sigue el mismo camino:
 
-1. **Rama corta** desde `main`, con el tipo de cambio por delante: `feat/lab03-memoria-virtual`, `contenido/v4-tipos`, `fix/foco-cajon`, `docs/adr-busqueda`.
+1. **Rama corta** desde `main`, con el mismo tipo que sus commits por delante: `feat/lab03-memoria-virtual`, `feat/v4-tipos`, `fix/foco-cajon`, `docs/adr-busqueda`.
 2. **Commits atómicos.** Un commit es un cambio lógico que se entiende, se prueba y se revierte por sí solo.
 3. **Pull Request** con la plantilla rellena: qué cambia, por qué y cómo se ha comprobado, con resultados reales.
 4. **Revisión** de alguien distinto de quien lo escribió, contra el encargo y contra la calidad.
@@ -18,7 +18,7 @@ git worktree add .worktrees/lab03 -b feat/lab03-memoria-virtual origin/main
 
 ## Mensajes de commit
 
-[Conventional Commits](https://www.conventionalcommits.org/es/) en español, en presente y sin punto final:
+[Conventional Commits](https://www.conventionalcommits.org/es/) en español llano, en presente y sin punto final. Quien lea el historial dentro de un año debe entender cada línea sin conocer los nombres internos del proyecto:
 
 ```
 feat(lab03): simula fallos de página por copia en escritura
@@ -27,9 +27,9 @@ El lector podía provocar un fallo menor por demanda cero, pero no ver por qué
 `fork` es barato. Ahora la escritura en una página compartida duplica el marco.
 ```
 
-Tipos admitidos: `feat`, `fix`, `contenido`, `docs`, `test`, `refactor`, `perf`, `style`, `build`, `ci`, `chore`, `revert`.
+Tipos admitidos, los habituales y ninguno más: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `style`, `build`, `ci`, `chore`, `revert`.
 
-La autoría es única: no se admiten tráileres `Co-Authored-By` ni firmas de herramientas. Lo comprueban el gancho `commit-msg` y la CI.
+La autoría es única: no se admiten tráileres `Co-Authored-By` ni firmas de herramientas. Los mensajes los comprueban el gancho `commit-msg` y la CI; los nombres de rama, el gancho `pre-push` y la CI.
 
 ## Qué se exige a cada cambio
 

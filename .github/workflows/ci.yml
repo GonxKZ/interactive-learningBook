@@ -27,6 +27,11 @@ jobs:
       - uses: ./.github/actions/preparar
       - name: Nada que no deba publicarse
         run: pnpm guardia
+      - name: Nombre de la rama
+        if: github.event_name == 'pull_request'
+        env:
+          RAMA: ${{ github.head_ref }}
+        run: node herramientas/repo/verificar-rama.ts "$RAMA"
       - name: Mensajes de commit y autoría
         if: github.event_name == 'pull_request'
         run: node herramientas/repo/verificar-mensajes.ts --rango "origin/${{ github.base_ref }}..${{ github.event.pull_request.head.sha }}"

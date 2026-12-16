@@ -8,9 +8,11 @@
  */
 import { esIdInstrumento, esIdMesa, esNombreEstable } from '#dominio/compartido/identificadores.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
+import { escenaComparada } from '#dominio/laboratorios/nucleo/historias.ts';
 import type { Escenario, Mesa, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { claveDe, congelar, copiar, defectosDeDatoPlano } from './datos.ts';
 import { MAXIMO_DE_ESTADOS } from './limites.ts';
+import { responderEscena } from './respuestas.ts';
 import { faltasDeTexto } from './texto.ts';
 import type { FormaDeTexto } from './texto.ts';
 
@@ -62,6 +64,34 @@ const DEFECTOS_POR_REGLA = 3;
 const PATRON_DE_PIEZA = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/u;
 
 type Anatomia = ReadonlyMap<IdPieza, PiezaViva>;
+
+/** Una historia que se revisa: la de una escena o la otra de su comparación, con el nombre de su sitio. */
+interface HistoriaRevisable<Configuracion, Estado, Accion> {
+  readonly escenario: Escenario<Configuracion, Estado, Accion>;
+  /** «escena «sb»» o, si compara, «escena «sb», historia «Sin búfer»». */
+  readonly lugar: string;
+  /** Los fotogramas son pasos de la historia de la escena; la otra se enseña a su lado. */
+  readonly conFotogramas: boolean;
+}
+
+type HistoriasRevisables<Configuracion, Estado, Accion> = readonly [
+  HistoriaRevisable<Configuracion, Estado, Accion>,
+  ...HistoriaRevisable<Configuracion, Estado, Accion>[],
+];
+
+function historiasDe<Configuracion, Estado, Accion>(
+  escenario: Escenario<Configuracion, Estado, Accion>,
+): HistoriasRevisables<Configuracion, Estado, Accion> {
+  const lugar = `escena «${escenario.id}»`;
+  const { comparar } = escenario;
+  const comparada = escenaComparada(escenario);
+  if (comparar === undefined || comparada === null) return [{ escenario, lugar, conFotogramas: true }];
+  const [suya, otra] = comparar.rotulos;
+  return [
+    { escenario, lugar: `${lugar}, historia «${suya}»`, conFotogramas: true },
+    { escenario: comparada, lugar: `${lugar}, historia «${otra}»`, conFotogramas: false },
+  ];
+}
 
 type Intento<Valor> =
   { readonly ok: true; readonly valor: Valor } | { readonly ok: false; readonly error: unknown };
@@ -477,7 +507,7 @@ function revisarFicha<Configuracion, Estado, Accion, Suceso>(
 }
 
 function revisarEscenarioQuieto<Configuracion, Estado, Accion, Suceso>(
-  { motor, escenarios }: Mesa<Configuracion, Estado, Accion, Suceso>,
+  { escenarios }: Mesa<Configuracion, Estado, Accion, Suceso>,
   escenario: Escenario<Configuracion, Estado, Accion>,
   { anotar, revisarTexto }: Revisor<Configuracion, Estado, Accion, Suceso>,
 ): void {
@@ -519,6 +549,27 @@ function revisarEscenarioQuieto<Configuracion, Estado, Accion, Suceso>(
       anotar('escenario', donde, `Los fotogramas de «${id}» no van de menor a mayor ni sin repetirse`);
     }
   });
+  const { comparar } = escenario;
+  if (comparar !== undefined) {
+    const [suya, otra] = comparar.rotulos;
+    revisarTexto('escenario', donde, `El rótulo de la primera historia de «${id}»`, suya, 'rotulo');
+    revisarTexto('escenario', donde, `El rótulo de la segunda historia de «${id}»`, otra, 'rotulo');
+    if (suya === otra) anotar('escenario', donde, `Las dos historias de «${id}» se llaman «${suya}»`);
+    for (const defecto of defectosDeDatoPlano(comparar.configuracion, 'comparar.configuracion')) {
+      anotar('dato-plano', donde, defecto);
+    }
+    const [una, laOtra] = [escenario, escenaComparada(escenario)].map((cual) => [
+      cual?.configuracion,
+      cual?.preparacion ?? [],
+    ]);
+    if (esPlano(una) && esPlano(laOtra) && claveDe(una) === claveDe(laOtra)) {
+      anotar(
+        'escenario',
+        donde,
+        `Las dos historias de «${id}» son la misma: cambia la configuración o la preparación de una de ellas`,
+      );
+    }
+  }
   if (prediccion === undefined) return;
   revisarTexto('prediccion', donde, `La pregunta de «${id}»`, prediccion.pregunta, 'pregunta');
   prediccion.opciones.forEach((opcion, posicion) => {
@@ -527,25 +578,66 @@ function revisarEscenarioQuieto<Configuracion, Estado, Accion, Suceso>(
       anotar('prediccion', donde, `La pregunta de «${id}» repite la opción «${opcion}»`);
     }
   });
-  if (prediccion.segun === 'todas-las-historias' && motor.alternativas === undefined) {
+}
+
+/** La respuesta de la predicción, calculada como la calcula el sitio. */
+function revisarPrediccion<Configuracion, Estado, Accion, Suceso>(
+  { motor }: Mesa<Configuracion, Estado, Accion, Suceso>,
+  escenario: Escenario<Configuracion, Estado, Accion>,
+  { anotar, revisarTexto }: Revisor<Configuracion, Estado, Accion, Suceso>,
+): void {
+  const { id } = escenario;
+  const donde = `escena «${id}»`;
+  const intento = intentar(() => responderEscena(motor, escenario));
+  if (!intento.ok) {
     anotar(
-      'prediccion',
+      'totalidad',
       donde,
-      `La pregunta de «${id}» mira todas las historias, pero el motor no tiene alternativas`,
+      `Al contestar la pregunta de «${id}», salta un error: ${mensajeDe(intento.error)}`,
+    );
+    return;
+  }
+  const respuesta = intento.valor;
+  if (respuesta === null) return;
+  if (respuesta.clase === 'sin-respuesta') anotar('prediccion', donde, respuesta.motivo);
+  else {
+    const sujeto = `La explicación de la respuesta de «${id}»`;
+    revisarTexto('prediccion', donde, sujeto, respuesta.explicacion, 'frase');
+  }
+}
+
+/** Las acciones con que se preparan todas las escenas: así se prueban también fuera de su momento. */
+function recordarPreparaciones<Configuracion, Estado, Accion, Suceso>(
+  { escenarios }: Mesa<Configuracion, Estado, Accion, Suceso>,
+  revisor: Revisor<Configuracion, Estado, Accion, Suceso>,
+): void {
+  for (const { preparacion = [], comparar } of escenarios) {
+    for (const accion of [...preparacion, ...(comparar?.preparacion ?? [])]) revisor.recordar(accion);
+  }
+}
+
+/** La última escena de una mesa de laboratorio es `libre`; un instrumento no la necesita. */
+function revisarOrdenDeEscenas<Configuracion, Estado, Accion, Suceso>(
+  { ficha, escenarios }: Mesa<Configuracion, Estado, Accion, Suceso>,
+  { anotar }: Revisor<Configuracion, Estado, Accion, Suceso>,
+): void {
+  if (esIdMesa(ficha.id) && escenarios.at(-1)?.id !== 'libre') {
+    anotar(
+      'escenario',
+      'escenas',
+      'La última escena de una mesa de laboratorio se llama «libre» y deja cambiarlo todo',
     );
   }
 }
 
 /** Estado tras la preparación, revisando cada paso; `undefined` si no se llega. */
 function prepararEscena<Configuracion, Estado, Accion, Suceso>(
-  { motor, escenarios }: Mesa<Configuracion, Estado, Accion, Suceso>,
-  escenario: Escenario<Configuracion, Estado, Accion>,
+  { motor }: Mesa<Configuracion, Estado, Accion, Suceso>,
+  { escenario, lugar }: HistoriaRevisable<Configuracion, Estado, Accion>,
   revisor: Revisor<Configuracion, Estado, Accion, Suceso>,
   noExigidos: Set<string>,
   rotos: Set<string>,
 ): { readonly estado: Estado; readonly anatomia: Anatomia | undefined } | undefined {
-  for (const otro of escenarios) for (const accion of otro.preparacion ?? []) revisor.recordar(accion);
-  const lugar = `escena «${escenario.id}»`;
   const configuracion = congelar(copiar(escenario.configuracion));
   const inicial = revisor.llamar(`${lugar}, al iniciar`, 'iniciar', () => motor.iniciar(configuracion));
   if (inicial === undefined) return undefined;
@@ -567,13 +659,12 @@ function prepararEscena<Configuracion, Estado, Accion, Suceso>(
 
 /** Sigue el piloto automático hasta el final o el horizonte y comprueba los fotogramas. */
 function seguirAlPiloto<Configuracion, Estado, Accion, Suceso>(
-  escenario: Escenario<Configuracion, Estado, Accion>,
+  { escenario, lugar, conFotogramas }: HistoriaRevisable<Configuracion, Estado, Accion>,
   revisor: Revisor<Configuracion, Estado, Accion, Suceso>,
   partida: { readonly estado: Estado; readonly anatomia: Anatomia | undefined },
   noExigidos: Set<string>,
   rotos: Set<string>,
 ): void {
-  const lugar = `escena «${escenario.id}»`;
   let { estado, anatomia } = partida;
   let pasos = 0;
   while (pasos < escenario.horizonte) {
@@ -588,7 +679,7 @@ function seguirAlPiloto<Configuracion, Estado, Accion, Suceso>(
     if (siguiente === undefined) break;
     [estado, anatomia, pasos] = [siguiente, despues, pasos + 1];
   }
-  for (const fotograma of escenario.fotogramas) {
+  for (const fotograma of conFotogramas ? escenario.fotogramas : []) {
     if (fotograma > pasos && fotograma <= escenario.horizonte) {
       revisor.anotar(
         'escenario',
@@ -618,7 +709,7 @@ function posiblesSinRevisar<Configuracion, Estado, Accion, Suceso>(
  */
 function recorrerEscena<Configuracion, Estado, Accion, Suceso>(
   mesa: Mesa<Configuracion, Estado, Accion, Suceso>,
-  escenario: Escenario<Configuracion, Estado, Accion>,
+  { escenario, lugar: sitio }: HistoriaRevisable<Configuracion, Estado, Accion>,
   revisor: Revisor<Configuracion, Estado, Accion, Suceso>,
   partida: Estado,
   { maximo, enDetalle }: { readonly maximo: number; readonly enDetalle: boolean },
@@ -627,7 +718,7 @@ function recorrerEscena<Configuracion, Estado, Accion, Suceso>(
 ): void {
   if (!esPlano(partida)) return;
   const lugar = (profundidad: number): string =>
-    `escena «${escenario.id}», a ${profundidad} ${profundidad === 1 ? 'paso' : 'pasos'} del principio`;
+    `${sitio}, a ${profundidad} ${profundidad === 1 ? 'paso' : 'pasos'} del principio`;
   const vistos = new Set([claveDe(partida)]);
   const pendientes: [Estado, number][] = [[partida, 0]];
   let turno = 0;
@@ -684,32 +775,26 @@ export function revisarMesa<Configuracion, Estado, Accion, Suceso>(
 ): Defecto[] {
   const revisor = crearRevisor(mesa);
   revisarFicha(mesa, revisor);
+  revisarOrdenDeEscenas(mesa, revisor);
   for (const escenario of mesa.escenarios) revisarEscenarioQuieto(mesa, escenario, revisor);
+  recordarPreparaciones(mesa, revisor);
   for (const escenario of mesa.escenarios) {
     const noExigidos = new Set<string>();
     const rotos = new Set<string>();
-    const partida = prepararEscena(mesa, escenario, revisor, noExigidos, rotos);
-    if (partida === undefined) continue;
-    seguirAlPiloto(escenario, revisor, partida, noExigidos, rotos);
-    recorrerEscena(
-      mesa,
-      escenario,
-      revisor,
-      partida.estado,
-      { maximo: estados, enDetalle: true },
-      noExigidos,
-      rotos,
-    );
+    const partidas: (readonly [HistoriaRevisable<Configuracion, Estado, Accion>, Estado])[] = [];
+    for (const historia of historiasDe(escenario)) {
+      const partida = prepararEscena(mesa, historia, revisor, noExigidos, rotos);
+      if (partida === undefined) continue;
+      seguirAlPiloto(historia, revisor, partida, noExigidos, rotos);
+      const enDetalle = { maximo: estados, enDetalle: true };
+      recorrerEscena(mesa, historia, revisor, partida.estado, enDetalle, noExigidos, rotos);
+      partidas.push([historia, partida.estado]);
+    }
     if ([...noExigidos].some((nombre) => !rotos.has(nombre))) {
-      recorrerEscena(
-        mesa,
-        escenario,
-        revisor,
-        partida.estado,
-        { maximo: MAXIMO_DE_ESTADOS, enDetalle: false },
-        noExigidos,
-        rotos,
-      );
+      const deprisa = { maximo: MAXIMO_DE_ESTADOS, enDetalle: false };
+      for (const [historia, partida] of partidas) {
+        recorrerEscena(mesa, historia, revisor, partida, deprisa, noExigidos, rotos);
+      }
     }
     for (const nombre of noExigidos) {
       if (rotos.has(nombre)) continue;
@@ -720,6 +805,7 @@ export function revisarMesa<Configuracion, Estado, Accion, Suceso>(
           'la escena promete enseñar algo que no ocurre',
       );
     }
+    revisarPrediccion(mesa, escenario, revisor);
   }
   return revisor.defectos;
 }
@@ -734,21 +820,27 @@ export function revisarRecorrido<Configuracion, Estado, Accion, Suceso>(
   escena: number,
   decisiones: readonly Decision<Accion>[],
 ): Defecto[] {
-  const escenario = mesa.escenarios[escena % mesa.escenarios.length] ?? mesa.escenarios[0];
+  const [primera, ...resto] = mesa.escenarios;
+  const historias: HistoriasRevisables<Configuracion, Estado, Accion> = [
+    ...historiasDe(primera),
+    ...resto.flatMap((escenario) => historiasDe(escenario)),
+  ];
+  const historia = historias[escena % historias.length] ?? historias[0];
+  const { escenario, lugar } = historia;
   const revisor = crearRevisor(mesa);
+  recordarPreparaciones(mesa, revisor);
   const [noExigidos, rotos] = [new Set<string>(), new Set<string>()];
-  const partida = prepararEscena(mesa, escenario, revisor, noExigidos, rotos);
+  const partida = prepararEscena(mesa, historia, revisor, noExigidos, rotos);
   if (partida === undefined || revisor.defectos.length > 0) return revisor.defectos;
   let { estado, anatomia } = partida;
   let pasos = 0;
   for (const decision of decisiones) {
     if (pasos >= escenario.horizonte) break;
-    const lugar = `escena «${escenario.id}», paso ${pasos}`;
-    const { siguiente, alternativas } = revisor.posibles(lugar, estado);
+    const { siguiente, alternativas } = revisor.posibles(`${lugar}, paso ${pasos}`, estado);
     const accion = elegir(decision, siguiente, alternativas, revisor.conocidas);
     if (revisor.defectos.length > 0) break;
     if (accion === undefined) continue;
-    const donde = `escena «${escenario.id}», paso ${pasos + 1}`;
+    const donde = `${lugar}, paso ${pasos + 1}`;
     let despues: Anatomia | undefined;
     const nuevo = revisor.revisarPaso(donde, estado, accion, anatomia, (otro) => {
       despues = revisor.revisarEstado(donde, otro, noExigidos, rotos);

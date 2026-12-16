@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
-import { conVentaja, dosHilos, mesaDeCuenta, motorDeCuenta } from './_pruebas/cuenta.ts';
+import { conVentaja, dosHilos, libre, masHilos, mesaDeCuenta, motorDeCuenta } from './_pruebas/cuenta.ts';
 import type { MesaDeCuenta } from './_pruebas/cuenta.ts';
 import { DEFECTUOSAS } from './_pruebas/defectuosos.ts';
 import { revisarMesa, revisarRecorrido } from './revision.ts';
@@ -55,7 +55,7 @@ describe('revisar una mesa', () => {
   it('para ver roto un invariante que se deja romper, mira más allá de los estados revisados en detalle', () => {
     const conLimite = (limite: number): MesaDeCuenta => ({
       ...mesaDeCuenta,
-      escenarios: [dosHilos],
+      escenarios: [dosHilos, libre],
       motor: {
         ...motorDeCuenta,
         invariantes: [
@@ -77,7 +77,7 @@ describe('revisar una mesa', () => {
   it('un invariante que se exige solo a veces se exige cuando toca', () => {
     const aMedias: MesaDeCuenta = {
       ...mesaDeCuenta,
-      escenarios: [dosHilos],
+      escenarios: [dosHilos, libre],
       motor: {
         ...motorDeCuenta,
         invariantes: [
@@ -94,10 +94,67 @@ describe('revisar una mesa', () => {
     ]);
   });
 
+  it('una comparación revisa también la otra historia, con su rótulo en cada sitio', () => {
+    const conTres: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [
+        {
+          ...masHilos,
+          comparar: {
+            rotulos: ['Dos hilos', 'Tres hilos'],
+            configuracion: { hilos: 3, vueltas: 2 },
+            preparacion: [{ hilo: 3 }],
+          },
+        },
+        libre,
+      ],
+      motor: {
+        ...motorDeCuenta,
+        describir: ({ hilo }, { hilos }) =>
+          hilo === 3 && hilos.length === 3 ? 'nada' : `El hilo ${hilo} suma uno`,
+      },
+    };
+    const [primero] = revisarMesa(conTres);
+    expect(primero).toMatchObject({
+      regla: 'descripcion',
+      donde: 'escena «mas-hilos», historia «Tres hilos», preparación 1',
+    });
+  });
+
+  it('un invariante que solo se incumple en la otra historia también se ve', () => {
+    const soloDos: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [masHilos, libre],
+      motor: {
+        ...motorDeCuenta,
+        invariantes: [
+          {
+            nombre: 'hay dos hilos como mucho',
+            seCumple: ({ hilos }) => hilos.length <= 2,
+            exigible: ({ vueltas }) => vueltas < 3,
+          },
+        ],
+      },
+    };
+    expect(revisarMesa(soloDos).map(({ donde, mensaje }) => `${donde}: ${mensaje}`)).toEqual([
+      'escena «mas-hilos», historia «Tres hilos», al iniciar: Se incumple «hay dos hilos como mucho»',
+    ]);
+  });
+
+  it('un instrumento no necesita una escena libre', () => {
+    const instrumento: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      ficha: { ...mesaDeCuenta.ficha, id: 'ins-cuenta' },
+      motor: { ...motorDeCuenta, id: 'ins-cuenta' },
+      escenarios: [dosHilos],
+    };
+    expect(revisarMesa(instrumento)).toEqual([]);
+  });
+
   it('las escenas con una preparación la revisan antes del paso 0', () => {
     const [primero] = revisarMesa({
       ...mesaDeCuenta,
-      escenarios: [{ ...conVentaja, preparacion: [{ hilo: 1 }, { hilo: 3 }] }],
+      escenarios: [{ ...conVentaja, preparacion: [{ hilo: 1 }, { hilo: 3 }] }, libre],
       motor: {
         ...motorDeCuenta,
         describir: ({ hilo }) => (hilo === 3 ? 'nada' : `El hilo ${hilo} suma uno`),
@@ -144,6 +201,20 @@ describe('revisar un recorrido', () => {
     const defectos = roto?.mesa.usar((mesa) => revisarRecorrido(mesa, 0, pasos)) ?? [];
     expect(defectos.map(({ donde }) => donde)).toEqual(['escena «dos-hilos», paso 1']);
     expect(revisarRecorrido(mesaDeCuenta, 0, pasos)).toEqual([]);
+  });
+
+  it('las historias al azar recorren también la otra historia de cada comparación', () => {
+    const conTres: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      motor: {
+        ...motorDeCuenta,
+        invariantes: [{ nombre: 'hay dos hilos como mucho', seCumple: ({ hilos }) => hilos.length <= 2 }],
+      },
+    };
+    expect(revisarRecorrido(conTres, 2, [])).toEqual([]);
+    expect(revisarRecorrido(conTres, 3, []).map(({ donde }) => donde)).toEqual([
+      'escena «mas-hilos», historia «Tres hilos», al iniciar',
+    ]);
   });
 
   it('una mesa registrada se revisa igual', () => {

@@ -5,7 +5,7 @@
 import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Invariante, Mesa, MesaRegistrada, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Regla } from '../revision.ts';
-import { dosHilos, mesaDeCuenta, motorDeCuenta } from './cuenta.ts';
+import { conVentaja, dosHilos, masHilos, mesaDeCuenta, motorDeCuenta } from './cuenta.ts';
 import type {
   AccionDeCuenta,
   ConfiguracionDeCuenta,
@@ -48,6 +48,7 @@ const sinCumplir: Invariante<EstadoDeCuenta> = {
 };
 
 const { alternativas: _sinAlternativas, ...motorSinAlternativas } = motorDeCuenta;
+const comparacion = masHilos.comparar ?? { rotulos: ['A', 'B'], configuracion: masHilos.configuracion };
 
 const conPrediccion = (cambios: Partial<NonNullable<EscenarioDeCuenta['prediccion']>>): MesaDeCuenta => ({
   ...mesaDeCuenta,
@@ -461,7 +462,77 @@ export const DEFECTUOSAS: readonly Defectuosa[] = [
     'una pregunta por todas las historias sin alternativas',
     { ...conPrediccion({ segun: 'todas-las-historias' }), motor: motorSinAlternativas },
     'prediccion',
-    'el motor no tiene alternativas',
+    'su motor solo conoce una',
+  ),
+  caso(
+    'una pregunta por las dos historias de una escena que no compara nada',
+    conPrediccion({ segun: 'las-dos-historias' }),
+    'prediccion',
+    'pregunta por las dos historias de una comparación, pero no tiene ninguna',
+  ),
+  caso(
+    'una pregunta que se contesta antes de que la historia acabe',
+    {
+      ...conPrediccion({}),
+      escenarios: [{ ...conPrediccion({}).escenarios[0], horizonte: 3, fotogramas: [0] }],
+    },
+    'prediccion',
+    'no termina siempre en 3 pasos',
+  ),
+  caso(
+    'una respuesta que no es ninguna de las opciones',
+    conPrediccion({ correcta: () => 5 }),
+    'prediccion',
+    'contesta con la opción 5',
+  ),
+  caso(
+    'una explicación de la respuesta sin punto final',
+    conPrediccion({ explicacion: () => 'Cada hilo suma dos veces' }),
+    'prediccion',
+    'La explicación de la respuesta de «dos-hilos» no acaba en punto',
+  ),
+  caso(
+    'una respuesta que lanza un error',
+    conPrediccion({
+      correcta: () => {
+        throw new Error('no sé contar');
+      },
+    }),
+    'totalidad',
+    'Al contestar la pregunta de «dos-hilos», salta un error: no sé contar',
+  ),
+  caso(
+    'dos historias con el mismo rótulo',
+    {
+      ...mesaDeCuenta,
+      escenarios: [{ ...masHilos, comparar: { ...comparacion, rotulos: ['Dos hilos', 'Dos hilos'] } }],
+    },
+    'escenario',
+    'Las dos historias de «mas-hilos» se llaman «Dos hilos»',
+  ),
+  caso(
+    'una comparación sin ninguna diferencia',
+    {
+      ...mesaDeCuenta,
+      escenarios: [{ ...masHilos, comparar: { ...comparacion, configuracion: masHilos.configuracion } }],
+    },
+    'escenario',
+    'Las dos historias de «mas-hilos» son la misma',
+  ),
+  caso(
+    'un rótulo de historia que acaba en punto',
+    {
+      ...mesaDeCuenta,
+      escenarios: [{ ...masHilos, comparar: { ...comparacion, rotulos: ['Dos hilos', 'Tres hilos.'] } }],
+    },
+    'escenario',
+    'El rótulo de la segunda historia de «mas-hilos» acaba en punto',
+  ),
+  caso(
+    'una mesa de laboratorio que no acaba en una escena libre',
+    { ...mesaDeCuenta, escenarios: [dosHilos, conVentaja] },
+    'escenario',
+    'La última escena de una mesa de laboratorio se llama «libre»',
   ),
   caso(
     'una ficha con un nombre que no es de mesa',

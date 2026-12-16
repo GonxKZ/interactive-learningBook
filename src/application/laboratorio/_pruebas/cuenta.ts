@@ -151,6 +151,37 @@ export const conVentaja: EscenarioDeCuenta = {
   fotogramas: [0, 2, 5],
 };
 
+export const masHilos: EscenarioDeCuenta = {
+  id: 'mas-hilos',
+  titulo: 'Dos hilos o tres',
+  invitacion: 'En las dos historias cada hilo da dos vueltas. Mira hasta dónde sube cada cuenta.',
+  configuracion: { hilos: 2, vueltas: 2 },
+  comparar: { rotulos: ['Dos hilos', 'Tres hilos'], configuracion: { hilos: 3, vueltas: 2 } },
+  horizonte: 8,
+  fotogramas: [0, 4],
+  prediccion: {
+    pregunta: '¿En qué historia acaba más alta la cuenta?',
+    opciones: ['En la de dos hilos', 'En la de tres hilos', 'Acaban igual'],
+    segun: 'las-dos-historias',
+    correcta: ([dos, tres]) => {
+      const diferencia = dos.estado.cuenta - (tres?.estado.cuenta ?? 0);
+      if (diferencia > 0) return 0;
+      return diferencia < 0 ? 1 : 2;
+    },
+    explicacion: ([dos, tres]) =>
+      `Con dos hilos la cuenta acaba en ${dos.estado.cuenta}, y con tres, en ${tres?.estado.cuenta ?? 0}.`,
+  },
+};
+
+export const libre: EscenarioDeCuenta = {
+  id: 'libre',
+  titulo: 'Libre',
+  invitacion: 'Tres hilos de tres vueltas: decide tú el orden.',
+  configuracion: { hilos: 3, vueltas: 3 },
+  horizonte: 12,
+  fotogramas: [0],
+};
+
 export const mesaDeCuenta: MesaDeCuenta = {
   ficha: {
     id: 'lab01/cuenta',
@@ -161,5 +192,5 @@ export const mesaDeCuenta: MesaDeCuenta = {
     fuentes: [{ recurso: 'ostep', lugar: 'cap. 26' }],
   },
   motor: motorDeCuenta,
-  escenarios: [dosHilos, conVentaja],
+  escenarios: [dosHilos, conVentaja, masHilos, libre],
 };

@@ -4,7 +4,8 @@
  */
 
 /**
- * Estados distintos que se recorren como mucho para buscar todas las historias de una escena. Si no
- * bastan, la escena es demasiado grande para preguntar por todas sus historias y hay que acortarla.
+ * Límite de estados mirados en una búsqueda. En `buscarHistorias` cuenta parejas de estado y paso
+ * (un mismo estado alcanzado en dos pasos distintos cuenta dos veces); en `buscarCamino` y en la
+ * revisión de invariantes cuenta estados distintos.
  */
 export const MAXIMO_DE_ESTADOS = 10_000;

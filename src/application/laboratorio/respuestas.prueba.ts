@@ -26,7 +26,8 @@ describe('la respuesta de una escena', () => {
     };
     expect(responderEscena(motorDeCuenta, enorme)).toEqual({
       clase: 'sin-respuesta',
-      motivo: '«dos-hilos» pasa por más de 10000 estados: acórtalo para poder mirarlos todos',
+      motivo:
+        '«dos-hilos» pasa por más de 10000 estados: acorta su horizonte o quita del estado lo que crece en cada paso',
     });
   });
 

@@ -153,16 +153,24 @@ interface AparicionPendiente extends Omit<Aparicion, 'seccion'> {
   readonly titular: number | null;
 }
 
+/**
+ * Línea en la que el analizador deja de entender el MDX. Si el archivo acaba con un componente abierto,
+ * el error no la trae aparte, y la única pista es la posición de la etiqueta en el mensaje: «(3:1-3:18)».
+ */
+function lineaDelError(error: unknown, motivo: string): number {
+  if (typeof error === 'object' && error !== null && 'line' in error && typeof error.line === 'number') {
+    return error.line;
+  }
+  return Number(/\((\d+):\d+/u.exec(motivo)?.[1] ?? 0);
+}
+
 export function leerCapitulo(id: IdCapitulo, fuente: string): CapituloLeido {
   let arbol: Raiz;
   try {
     arbol = analizador.parse(fuente);
   } catch (error) {
-    const linea =
-      typeof error === 'object' && error !== null && 'line' in error && typeof error.line === 'number'
-        ? error.line
-        : 0;
     const motivo = error instanceof Error ? error.message : String(error);
+    const linea = lineaDelError(error, motivo);
     return {
       titulares: [],
       secciones: [],

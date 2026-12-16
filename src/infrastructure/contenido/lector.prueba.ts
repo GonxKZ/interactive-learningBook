@@ -180,6 +180,12 @@ describe('defectos de forma', () => {
     expect(defecto).toMatch(/^3: El MDX no se puede leer: .+ · Corrige la sintaxis en esa línea$/u);
   });
 
+  test('un componente de bloque que nadie cierra dice en qué línea se abrió', () => {
+    // El analizador no da la línea aparte cuando el archivo acaba con el componente abierto.
+    const [defecto = ''] = defectosDe('## Uno\n\n<Nota titulo="x">\n\nTexto de la nota.\n\n## Dos\n');
+    expect(defecto).toMatch(/^3: El MDX no se puede leer: .*<Nota>/u);
+  });
+
   test('un titular de nivel 1', () => {
     expect(defectosDe('# Título\n')).toEqual([
       '1: El capítulo tiene un titular de nivel 1 · El título lo pone la página: empieza los apartados con ##',

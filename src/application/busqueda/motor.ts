@@ -97,7 +97,7 @@ const ORDEN_DE_CLASES: Readonly<Record<ClaseDeElemento, number>> = {
 
 /** Hasta cuántas letras iniciales se reconocen en una abreviatura: «vtable», «rbtree». */
 const MAS_INICIALES = 3;
-/** Por debajo de este largo, una palabra no admite erratas salvo que no exista tal cual. */
+/** Desde este largo, lo que se está escribiendo se busca también, con una errata, como principio de palabra. */
 const LARGO_CON_ERRATA = 4;
 /** Desde este largo se admiten dos erratas. */
 const LARGO_CON_DOS_ERRATAS = 8;
@@ -107,6 +107,8 @@ const LARGO_CON_DOS_ERRATAS = 8;
  * nunca es lo que se quiere.
  */
 const LETRAS_PARA_BUSCAR_DENTRO = 3;
+/** Cuántas palabras leídas se guardan entre una pulsación y la siguiente. */
+const PALABRAS_EN_MEMORIA = 256;
 
 /** Un texto analizado: sus palabras como números del vocabulario. */
 interface Campo {
@@ -307,12 +309,14 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
     return candidatas;
   }
 
+  /**
+   * Las erratas solo se buscan si lo escrito no es ninguna palabra del libro, ni otra forma de una, ni el
+   * principio de ninguna: quien escribe una palabra que existe la ha escrito bien («pila» no es «fila»), y
+   * buscar las erratas de cada palabra es lo que más cuesta.
+   */
   function candidatasDe(forma: string, abierta: boolean): Map<number, number> {
     const candidatas = sinErratas(forma, abierta);
-    const existe = numeros.has(forma);
-    if (/\p{N}/u.test(forma) || forma.length < 3 || (forma.length < LARGO_CON_ERRATA && existe)) {
-      return candidatas;
-    }
+    if (candidatas.size > 0 || /\p{N}/u.test(forma) || forma.length < 3) return candidatas;
     const tope = forma.length >= LARGO_CON_DOS_ERRATAS ? 2 : 1;
     const anotar = (numero: number, parecido: number): void => {
       if (parecido > (candidatas.get(numero) ?? 0)) candidatas.set(numero, parecido);
@@ -336,36 +340,57 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
     return candidatas;
   }
 
+  /** Todo lo que una palabra escrita puede ser en el libro. No depende del resto de la consulta. */
+  function leerPalabra(forma: string, abierta: boolean): Omit<Buscada, 'requerida'> {
+    const partidas: (readonly [number, number])[] = [];
+    for (let corte = 2; corte <= forma.length - 2; corte += 1) {
+      const primera = numeros.get(forma.slice(0, corte));
+      const segunda = numeros.get(forma.slice(corte));
+      if (primera !== undefined && segunda !== undefined) partidas.push([primera, segunda]);
+    }
+    const abreviaturas = /\p{N}/u.test(forma)
+      ? []
+      : posicionesDe(1, MAS_INICIALES)
+          .filter((iniciales) => forma.length - iniciales >= 3)
+          .map((iniciales) => ({
+            iniciales: forma.slice(0, iniciales),
+            resto: sinErratas(forma.slice(iniciales), abierta),
+          }))
+          .filter(({ resto }) => resto.size > 0);
+    return {
+      corta: abierta && forma.length < LETRAS_PARA_BUSCAR_DENTRO,
+      candidatas: candidatasDe(forma, abierta),
+      partidas,
+      abreviaturas,
+    };
+  }
+
+  /**
+   * Las palabras ya leídas, de la más reciente a la más antigua. Al escribir, cada pulsación repite todas
+   * las palabras menos la última: así solo se lee de nuevo la que cambia.
+   */
+  const leidas = new Map<string, Omit<Buscada, 'requerida'>>();
+  function leerConMemoria(forma: string, abierta: boolean): Omit<Buscada, 'requerida'> {
+    const clave = `${abierta ? '…' : ''}${forma}`;
+    const leida = leidas.get(clave) ?? leerPalabra(forma, abierta);
+    leidas.delete(clave);
+    leidas.set(clave, leida);
+    for (const vieja of leidas.keys()) {
+      if (leidas.size <= PALABRAS_EN_MEMORIA) break;
+      leidas.delete(vieja);
+    }
+    return leida;
+  }
+
   function interpretar(texto: string): { buscadas: readonly Buscada[]; juntas: readonly Junta[] } {
     const palabras = palabrasDe(texto);
     // La última palabra sigue abierta si no hay nada escrito detrás: quien escribe «memoria vir» no ha terminado.
     const abiertaEn = palabras.at(-1)?.fin === texto.length ? palabras.length - 1 : -1;
     const todasVacias = palabras.every(({ forma }) => esPalabraVacia(forma));
-    const buscadas = palabras.map(({ forma }, posicion): Buscada => {
-      const abierta = posicion === abiertaEn;
-      const partidas: (readonly [number, number])[] = [];
-      for (let corte = 2; corte <= forma.length - 2; corte += 1) {
-        const primera = numeros.get(forma.slice(0, corte));
-        const segunda = numeros.get(forma.slice(corte));
-        if (primera !== undefined && segunda !== undefined) partidas.push([primera, segunda]);
-      }
-      const abreviaturas = /\p{N}/u.test(forma)
-        ? []
-        : posicionesDe(1, MAS_INICIALES)
-            .filter((iniciales) => forma.length - iniciales >= 3)
-            .map((iniciales) => ({
-              iniciales: forma.slice(0, iniciales),
-              resto: sinErratas(forma.slice(iniciales), abierta),
-            }))
-            .filter(({ resto }) => resto.size > 0);
-      return {
-        requerida: todasVacias || !esPalabraVacia(forma),
-        corta: abierta && forma.length < LETRAS_PARA_BUSCAR_DENTRO,
-        candidatas: candidatasDe(forma, abierta),
-        partidas,
-        abreviaturas,
-      };
-    });
+    const buscadas = palabras.map(({ forma }, posicion): Buscada => ({
+      requerida: todasVacias || !esPalabraVacia(forma),
+      ...leerConMemoria(forma, posicion === abiertaEn),
+    }));
     // Dos palabras se juntan si las dos tienen significado: «swiss table», no «de c».
     const juntas = palabras.slice(1).flatMap(({ forma }, posicion): Junta[] => {
       const anterior = palabras[posicion]?.forma ?? '';
@@ -508,35 +533,68 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
     );
   }
 
+  /** Los usos donde puede estar cada palabra que se usa para buscar. */
+  function usosPorPalabra(
+    buscadas: readonly Buscada[],
+    juntas: readonly Junta[],
+  ): ReadonlyMap<number, Set<number>> {
+    const porPalabra = new Map<number, Set<number>>();
+    buscadas.forEach(({ requerida, corta }, cual) => {
+      if (requerida && !corta) porPalabra.set(cual, new Set());
+    });
+    const anotar = (cual: number, numero: number): void => {
+      const suyos = porPalabra.get(cual);
+      if (suyos !== undefined) for (const uso of apariciones[numero] ?? []) suyos.add(uso);
+    };
+    buscadas.forEach(({ candidatas, partidas, abreviaturas }, cual) => {
+      for (const numero of candidatas.keys()) anotar(cual, numero);
+      for (const [primera] of partidas) anotar(cual, primera);
+      for (const { resto } of abreviaturas) for (const numero of resto.keys()) anotar(cual, numero);
+    });
+    for (const { primera, candidatas } of juntas) {
+      for (const numero of candidatas.keys()) {
+        anotar(primera, numero);
+        anotar(primera + 1, numero);
+      }
+    }
+    return porPalabra;
+  }
+
+  /**
+   * Los usos que vale la pena comparar con la consulta. Salen de las palabras con significado y letras
+   * bastantes, y solo de las cosas que tienen todas ellas; si ninguna las tiene todas, de cualquiera que
+   * tenga alguna. Con solo letras sueltas, de los nombres que empiezan así y de la palabra exacta allí
+   * donde esté.
+   */
+  function candidatosDe(buscadas: readonly Buscada[], juntas: readonly Junta[]): ReadonlySet<number> {
+    const porPalabra = [...usosPorPalabra(buscadas, juntas).values()];
+    if (porPalabra.length > 0) {
+      const todos = new Set(porPalabra.flatMap((suyos) => [...suyos]));
+      const nombradosDe = (suyos: ReadonlySet<number>): Set<number> =>
+        new Set([...suyos].map((uso) => usos[uso]?.nombrado ?? -1));
+      const comunes = porPalabra
+        .map(nombradosDe)
+        .reduce((comun, otros) => new Set([...comun].filter((nombrado) => otros.has(nombrado))));
+      if (comunes.size === 0) return todos;
+      return new Set([...todos].filter((uso) => comunes.has(usos[uso]?.nombrado ?? -1)));
+    }
+    const tocados = new Set<number>();
+    for (const { requerida, candidatas } of buscadas) {
+      if (!requerida) continue;
+      for (const [numero, parecido] of candidatas) {
+        const exacta = parecido >= COMO_IGUAL && !esPalabraVacia(formaDe(numero));
+        for (const uso of (exacta ? apariciones : inicios)[numero] ?? []) tocados.add(uso);
+      }
+    }
+    return tocados;
+  }
+
   return {
     buscar({ texto, clases, maximo }) {
       const { buscadas, juntas } = interpretar(texto);
       if (buscadas.length === 0 || maximo <= 0) return [];
       const admitidas = new Set(clases);
-      const tocados = new Set<number>();
-      const tocar = (donde: readonly (readonly number[] | undefined)[], numero: number): void => {
-        for (const uso of donde[numero] ?? []) tocados.add(uso);
-      };
-      // Los candidatos salen de las palabras con significado y letras bastantes; con solo letras sueltas,
-      // de los nombres que empiezan así y de la palabra exacta allí donde esté.
-      const generadoras = buscadas.filter(({ requerida, corta }) => requerida && !corta);
-      for (const { candidatas, partidas, abreviaturas } of generadoras) {
-        for (const numero of candidatas.keys()) tocar(apariciones, numero);
-        for (const [primera] of partidas) tocar(apariciones, primera);
-        for (const { resto } of abreviaturas) for (const numero of resto.keys()) tocar(apariciones, numero);
-      }
-      if (generadoras.length > 0) {
-        for (const { candidatas } of juntas)
-          for (const numero of candidatas.keys()) tocar(apariciones, numero);
-      } else {
-        for (const { requerida, candidatas } of buscadas) {
-          if (!requerida) continue;
-          for (const [numero, parecido] of candidatas) {
-            const exacta = parecido >= COMO_IGUAL && !esPalabraVacia(formaDe(numero));
-            tocar(exacta ? apariciones : inicios, numero);
-          }
-        }
-      }
+      const tocados = candidatosDe(buscadas, juntas);
 
       const porNombrado = new Map<number, (readonly [Uso, Encaje])[]>();
       for (const indice of tocados) {

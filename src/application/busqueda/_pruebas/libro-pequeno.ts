@@ -33,6 +33,8 @@ export const LIBRO: readonly Nombrado[] = [
   }),
   nombrado('capitulo:virtualizacion', 'Máquinas virtuales y contenedores'),
   nombrado('seccion:punteros#punteros-en-c', 'Punteros en C', { contexto: '3·4 Punteros' }),
+  nombrado('termino:pila', 'pila', { alias: ['stack'] }),
+  nombrado('termino:fila', 'fila', { alias: ['row'] }),
   nombrado(
     'recurso:lamport-1978-time-clocks',
     'Time, Clocks, and the Ordering of Events in a Distributed System',

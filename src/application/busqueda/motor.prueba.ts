@@ -79,6 +79,12 @@ describe('cualquier forma de escribirlo', () => {
     expect(primero(texto)).toBe(esperado);
   });
 
+  it('una palabra bien escrita no trae a las que se le parecen: «pila» no es «fila»', () => {
+    expect(buscar('pila')).toEqual(['termino:pila']);
+    expect(buscar('pila ')).toEqual(['termino:pila']);
+    expect(primero('pilq')).toBe('termino:pila');
+  });
+
   it('una palabra más lejos que el número de erratas admitido no sale, aunque tenga el mismo largo', () => {
     expect(buscar('lamprot')).toEqual(['recurso:lamport-1978-time-clocks']);
   });

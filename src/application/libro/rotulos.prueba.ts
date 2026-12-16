@@ -244,11 +244,14 @@ const libro: Libro = {
       ],
     ]),
     laboratorios: new Map([
+      ['lab03', { id: 'lab03', titulo: 'Memoria virtual', resumen: '', mesas: ['tlb'] }],
+    ]),
+    mesas: new Map([
       [
-        'lab03',
+        'lab03/tlb',
         {
-          id: 'lab03',
-          titulo: 'Memoria virtual',
+          id: 'lab03/tlb',
+          titulo: 'La TLB',
           resumen: '',
           representa: [''],
           omite: [''],
@@ -318,7 +321,14 @@ describe('rótulos', () => {
 
   it('lo que no existe no tiene rótulo, sea de la clase que sea', () => {
     for (const clase of CLASES_DE_ELEMENTO) expect(rotular(`${clase}:nada`)).toBeNull();
-    for (const roto of ['seccion:tlb#otra', 'seccion:nada#fallo', 'pieza:lam-tlb#otra', 'mito:13'] as const) {
+    for (const roto of [
+      'seccion:tlb#otra',
+      'seccion:nada#fallo',
+      'pieza:lam-tlb#otra',
+      'mito:13',
+      'instrumento:lab03/tlb',
+      'laboratorio:ins-reloj',
+    ] as const) {
       expect(rotular(roto)).toBeNull();
     }
   });

@@ -1,6 +1,6 @@
 /** Cómo se llama cada cosa cuando hay que nombrarla fuera de su sitio: en un enlace, una ficha o un buscador. */
 import type { Anatomia } from '#dominio/anatomia/anatomia.ts';
-import { esIdMito } from '#dominio/compartido/identificadores.ts';
+import { esIdInstrumento, esIdMito } from '#dominio/compartido/identificadores.ts';
 import { claseDe } from '#dominio/conexiones/conexiones.ts';
 import type { ClaseDeElemento, Elemento } from '#dominio/conexiones/conexiones.ts';
 import { capitulosDe, numerar } from '#dominio/curriculo/capitulo.ts';
@@ -85,7 +85,7 @@ export function crearRotulador({ biblioteca, contenido }: Libro): (elemento: Ele
       );
     },
     laboratorio: titulado(contenido.laboratorios, 'Laboratorio'),
-    instrumento: titulado(contenido.laboratorios, 'Instrumento'),
+    instrumento: (id) => (esIdInstrumento(id) ? titulado(contenido.mesas, 'Instrumento')(id) : null),
     ecuacion: titulado(contenido.ecuaciones, 'Fórmula'),
     secuencia: titulado(contenido.secuencias, 'Paso a paso'),
     mito: (id) => {

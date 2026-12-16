@@ -8,8 +8,14 @@ import type { CategoriaEpistemica } from '../epistemologia/categoria.ts';
 
 // — Ejemplos ejecutables ————————————————————————————————————————————————————
 
-/** Qué tiene que haber escrito el programa: un texto exacto en algún sitio, o una expresión regular. */
+/**
+ * Qué tiene que haber escrito el programa: un texto que aparece entero, o una expresión regular.
+ * «intentos 2» no aparece en «intentos 29», ni en «intentos 2,5».
+ */
 export type SalidaEsperada = { readonly contiene: string } | { readonly patron: string };
+
+/** Programas que vigilan a otro mientras se ejecuta y avisan de lo que hace mal. */
+export type Detector = 'address' | 'undefined' | 'thread' | 'memory' | 'leak' | 'valgrind' | 'miri';
 
 /**
  * Qué debe ocurrir al ejecutar un paso. Un programa deliberadamente incorrecto declara cómo falla:
@@ -26,11 +32,7 @@ export type Expectativa =
       readonly clase: 'muere-por';
       readonly senal: 'SIGSEGV' | 'SIGABRT' | 'SIGBUS' | 'SIGILL' | 'SIGFPE' | 'SIGTRAP';
     }
-  | {
-      readonly clase: 'detectado-por';
-      readonly herramienta: 'address' | 'undefined' | 'thread' | 'memory' | 'leak' | 'valgrind' | 'miri';
-      readonly aviso: string;
-    };
+  | { readonly clase: 'detectado-por'; readonly herramienta: Detector; readonly aviso: string };
 
 export interface PasoDeEjemplo {
   readonly id: string;
@@ -67,12 +69,46 @@ export interface ResultadoDeEjemplo {
   readonly pasos: readonly ResultadoDePaso[];
 }
 
+/** Lo que, pegado delante o detrás, convierte una palabra o un número en otro. */
+const SIGUE_ANTES = { palabra: /[\p{L}\p{N}_]$/u, numero: /(?:[\p{L}\p{N}_-]|\p{N}[.,])$/u };
+const SIGUE_DESPUES = { palabra: /^[\p{L}\p{N}_]/u, numero: /^(?:[\p{L}\p{N}_]|[.,]\p{N})/u };
+
+function apareceEntero(texto: string, salida: string): boolean {
+  const clase = (extremo: RegExpExecArray | null) =>
+    extremo === null ? null : /\p{N}/u.test(extremo[0]) ? 'numero' : 'palabra';
+  const inicio = clase(/^[\p{L}\p{N}_]/u.exec(texto));
+  const fin = clase(/[\p{L}\p{N}_]$/u.exec(texto));
+  for (let lugar = salida.indexOf(texto); lugar !== -1; lugar = salida.indexOf(texto, lugar + 1)) {
+    const cortado =
+      (inicio !== null && SIGUE_ANTES[inicio].test(salida.slice(0, lugar))) ||
+      (fin !== null && SIGUE_DESPUES[fin].test(salida.slice(lugar + texto.length)));
+    if (!cortado) return true;
+  }
+  return false;
+}
+
 function coincide(esperada: SalidaEsperada | undefined, salida: string): boolean {
   if (esperada === undefined) return true;
   return 'contiene' in esperada
-    ? salida.includes(esperada.contiene)
+    ? apareceEntero(esperada.contiene, salida)
     : new RegExp(esperada.patron, 'mu').test(salida);
 }
+
+/**
+ * Lo que cada detector escribe solo cuando ha encontrado algo. Todos hablan por la salida de errores.
+ * Que un programa escriba «heap-use-after-free» por su cuenta no significa que alguien lo haya
+ * detectado. Valgrind escribe siempre un resumen, también cuando no hay nada («definitely lost:
+ * 0 bytes»), así que de él se mira la cuenta de errores.
+ */
+const INFORME_DE: Readonly<Record<Detector, RegExp>> = {
+  address: /ERROR: AddressSanitizer: /u,
+  undefined: /: runtime error: /u,
+  thread: /WARNING: ThreadSanitizer: /u,
+  memory: /WARNING: MemorySanitizer: /u,
+  leak: /ERROR: LeakSanitizer: /u,
+  valgrind: /^==\d+== ERROR SUMMARY: [1-9]/mu,
+  miri: /^error: Undefined Behavior: /mu,
+};
 
 /** ¿Ha ocurrido lo que se esperaba? Sirve igual para un ejemplo que para la respuesta de un mito. */
 export function cumple(expectativa: Expectativa, resultado: ResultadoDePaso): boolean {
@@ -92,7 +128,7 @@ export function cumple(expectativa: Expectativa, resultado: ResultadoDePaso): bo
     case 'muere-por':
       return senal === expectativa.senal;
     case 'detectado-por':
-      return haDicho(expectativa.aviso);
+      return INFORME_DE[expectativa.herramienta].test(errores) && errores.includes(expectativa.aviso);
   }
 }
 

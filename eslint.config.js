@@ -63,7 +63,32 @@ const fronteras = {
   ],
 };
 
+/** Reglas que valen igual en un `.ts` que dentro de un `.astro`, porque no necesitan saber los tipos. */
+const rigor = {
+  // Cero `any`, cero aserciones sin guarda. `as const` sigue permitido.
+  '@typescript-eslint/no-explicit-any': 'error',
+  '@typescript-eslint/no-non-null-assertion': 'error',
+  '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
+  '@typescript-eslint/consistent-type-imports': ['error', { fixStyle: 'inline-type-imports' }],
+  '@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
+  '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+  // Si el compilador se queja, se arregla el código: no se le manda callar.
+  '@typescript-eslint/ban-ts-comment': [
+    'error',
+    { 'ts-expect-error': true, 'ts-ignore': true, 'ts-nocheck': true, 'ts-check': false },
+  ],
+  eqeqeq: ['error', 'always'],
+  'no-console': 'error',
+  'no-param-reassign': ['error', { props: false }],
+  'object-shorthand': 'error',
+  'prefer-template': 'error',
+};
+
 export default tseslint.config(
+  {
+    // Una regla no se apaga desde el archivo que la incumple. Si estorba, se discute aquí, a la vista.
+    linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'error' },
+  },
   {
     ignores: [
       'dist/**',
@@ -90,25 +115,14 @@ export default tseslint.config(
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
     rules: {
-      // Cero `any`, cero aserciones sin guarda. `as const` sigue permitido.
-      '@typescript-eslint/no-explicit-any': 'error',
-      '@typescript-eslint/no-non-null-assertion': 'error',
-      '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
-      '@typescript-eslint/consistent-type-imports': ['error', { fixStyle: 'inline-type-imports' }],
-      '@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
+      ...rigor,
       '@typescript-eslint/switch-exhaustiveness-check': [
         'error',
         { requireDefaultForNonUnion: true, considerDefaultExhaustiveForUnions: false },
       ],
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
       '@typescript-eslint/prefer-readonly': 'error',
       '@typescript-eslint/no-confusing-void-expression': ['error', { ignoreArrowShorthand: true }],
-      eqeqeq: ['error', 'always'],
-      'no-console': 'error',
-      'no-param-reassign': ['error', { props: false }],
-      'object-shorthand': 'error',
-      'prefer-template': 'error',
     },
   },
   {
@@ -118,20 +132,26 @@ export default tseslint.config(
     rules: {
       'no-restricted-properties': [
         'error',
-        { object: 'Math', property: 'random', message: 'Usa el generador con semilla de #dominio/azar.' },
-        { object: 'Date', property: 'now', message: 'El dominio no lee el reloj: recibe el instante.' },
+        { property: 'random', message: 'Usa el generador con semilla de #dominio/azar.' },
+        { property: 'now', message: 'El dominio no lee el reloj: recibe el instante.' },
       ],
       'no-restricted-syntax': [
         'error',
         {
-          selector: "NewExpression[callee.name='Date'][arguments.length=0]",
-          message: 'El dominio no lee el reloj.',
+          selector:
+            "NewExpression[callee.name='Date'][arguments.length=0], CallExpression[callee.name='Date']",
+          message: 'El dominio no lee el reloj: recibe el instante.',
+        },
+        {
+          // `format()` sin argumentos da la fecha de hoy, y el resultado depende del idioma de la máquina.
+          selector: "MemberExpression[object.name='Intl'][property.name='DateTimeFormat']",
+          message: 'El dominio no da formato a las fechas: hazlo en la interfaz.',
         },
       ],
     },
   },
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['src/**/*.{ts,tsx,astro}'],
     plugins: { boundaries },
     settings: {
       'import/resolver': { typescript: { alwaysTryTypes: true, project: './tsconfig.json' } },
@@ -158,6 +178,19 @@ export default tseslint.config(
     rules: reactHooks.configs.recommended.rules,
   },
   ...astro.configs.recommended,
+  {
+    // El código de un `<script>` llega como un archivo que no está en el disco. Con el servicio de tipos
+    // no se podría analizar, y el complemento de Astro se calla ese error.
+    files: ['**/*.astro/*.ts'],
+    ...tseslint.configs.disableTypeChecked,
+    languageOptions: { parserOptions: { projectService: false, project: null } },
+  },
+  {
+    // Los tipos de los `.astro` los comprueba `astro check`; estas reglas, todo lo demás.
+    files: ['**/*.astro', '**/*.astro/*.ts'],
+    plugins: { '@typescript-eslint': tseslint.plugin },
+    rules: { ...rigor, 'no-undef': 'off', 'no-unused-vars': 'off' },
+  },
   {
     // Las herramientas de línea de órdenes hablan por la consola.
     files: ['herramientas/**/*.ts', 'servidor/**/*.ts'],

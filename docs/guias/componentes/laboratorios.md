@@ -144,7 +144,9 @@ La pregunta va entre «¿» y «?», tiene al menos dos opciones distintas e inc
 
 Una historia que llega al horizonte sin terminar está cortada, y no sirve para decir que algo no puede ocurrir. Si alguna lo está, la pregunta no tiene respuesta, salvo que declare `hastaElHorizonte: true`: entonces habla solo de los pasos que caben en el horizonte y el libro lo dice al lado de la pregunta («en los primeros doce pasos»). Si todas terminan, `hastaElHorizonte` sobra.
 
-El arnés contesta cada pregunta igual que el sitio, con `responderEscena`. Si no tiene respuesta, el defecto dice por qué: demasiados estados, una historia cortada, una opción que no existe o una comparación que falta. Si la tiene, revisa la explicación como una frase.
+Ninguna búsqueda se fía del motor. En cada estado que mira comprueba que `siguiente` lleve a uno de los estados a los que llevan las `alternativas`, y que no proponga nada solo cuando no queda ninguna. También comprueba que dos estados con la misma clave sean de verdad iguales. Si algo de eso falla, la pregunta se queda sin respuesta y el motivo lo dice. La historia que ocurre sola tampoco pasa de `MAXIMO_DE_ESTADOS`, aunque el horizonte sea mayor.
+
+El arnés contesta cada pregunta igual que el sitio, con `responderEscena`. Si no tiene respuesta, el defecto dice por qué: demasiados estados, una historia cortada, una opción que no existe, una comparación que falta o un motor que se contradice. Si la tiene, revisa la explicación como una frase.
 
 ## Citar una escena desde un capítulo
 

@@ -191,7 +191,7 @@ const c02 = planificar({
     {
       id: 'sobredibujo',
       compromiso:
-        'Qué es el sobredibujo, cómo se mide en escrituras por píxel y por qué un pintor sobre 10.000 polígonos hace que el ritmo de fotogramas dependa de hacia dónde se mira.',
+        'Qué es el sobredibujo, cómo se mide en escrituras por píxel y por qué un pintor sobre 10 000 polígonos hace que el ritmo de fotogramas dependa de hacia dónde se mira.',
     },
     {
       id: 'conjunto-visible-precalculado',
@@ -211,7 +211,7 @@ const c02 = planificar({
     {
       id: 'rellenar-profundidad',
       compromiso:
-        'Por qué Quake escribe la profundidad del mundo sin compararla y solo la comprueba al dibujar entidades, y cuánto cuesta en memoria (128.000 bytes a 320×200, dos por píxel) y en tiempo.',
+        'Por qué Quake escribe la profundidad del mundo sin compararla y solo la comprueba al dibujar entidades, y cuánto cuesta en memoria (128 000 bytes a 320×200, dos por píxel) y en tiempo.',
     },
     {
       id: 'textura-con-perspectiva',
@@ -1180,7 +1180,7 @@ const c11 = planificar({
     {
       id: 'dibujo-indirecto',
       compromiso:
-        'Cómo funciona una llamada de dibujo indirecta cuyos argumentos escribe un sombreador de cálculo en un búfer, y por qué con ella dos llamadas pueden dibujar 250.000 objetos.',
+        'Cómo funciona una llamada de dibujo indirecta cuyos argumentos escribe un sombreador de cálculo en un búfer, y por qué con ella dos llamadas pueden dibujar 250 000 objetos.',
     },
     {
       id: 'grupos-de-triangulos',
@@ -1235,7 +1235,7 @@ const c11 = planificar({
     {
       id: 'luz-indirecta-sin-precalculo',
       compromiso:
-        'Qué problema resuelve Lumen: luz indirecta que cambia con el mundo sin el precálculo de los mapas de luz, que usaba 100.000 veces más tiempo, y los tres problemas que eso plantea.',
+        'Qué problema resuelve Lumen: luz indirecta que cambia con el mundo sin el precálculo de los mapas de luz, que usaba 100 000 veces más tiempo, y los tres problemas que eso plantea.',
     },
     {
       id: 'trazar-por-software',
@@ -1331,7 +1331,7 @@ const c12 = planificar({
     {
       id: 'reconstruir-cada-fotograma',
       compromiso:
-        'Cuándo conviene reajustar las cajas de un árbol existente y cuándo reconstruirlo desde cero, con la reconstrucción de Wald de un dragón de 252.000 triángulos en menos de 20 ms.',
+        'Cuándo conviene reajustar las cajas de un árbol existente y cuándo reconstruirlo desde cero, con la reconstrucción de Wald de un dragón de 252 000 triángulos en menos de 20 ms.',
     },
     {
       id: 'partir-triangulos',
@@ -1587,7 +1587,7 @@ const c14 = planificar({
     {
       id: 'booleanos-que-casi-no-dicen-nada',
       compromiso:
-        'Por qué un booleano que casi nunca cambia lleva muy poca información (Acton midió 0,732 bits por fotograma comprimiendo 10.000 fotogramas) y qué se hace en su lugar.',
+        'Por qué un booleano que casi nunca cambia lleva muy poca información (Acton midió 0,732 bits por fotograma comprimiendo 10 000 fotogramas) y qué se hace en su lugar.',
     },
     {
       id: 'tablas-normalizadas',
@@ -1818,7 +1818,7 @@ const c16 = planificar({
     {
       id: 'arrays-por-paginas',
       compromiso:
-        'Por qué el array disperso se parte en páginas, con el caso de 200.000 entidades y un componente que solo tiene la última.',
+        'Por qué el array disperso se parte en páginas, con el caso de 200 000 entidades y un componente que solo tiene la última.',
     },
     {
       id: 'identificar-tipos',
@@ -3187,7 +3187,7 @@ const c28 = planificar({
     {
       id: 'ventana-de-recepcion',
       compromiso:
-        'El control de flujo de TCP con la ventana que anuncia el receptor, el límite de 65 535 bytes que imponían sus 16 bits y la opción de escala que la lleva hasta 1 GB.',
+        'El control de flujo de TCP con la ventana que anuncia el receptor, el límite de 65 535 bytes que imponían sus 16 bits y la opción de escala que la lleva hasta 1 GB.',
     },
     {
       id: 'arranque-lento',
@@ -3232,7 +3232,7 @@ const c28 = planificar({
     {
       id: 'tamano-del-registro',
       compromiso:
-        'Cómo elegir el tamaño del registro de TLS: unos 1 400 bytes para que quepa en un segmento al abrir la conexión o tras una pausa, y registros más grandes cuando la ventana ya ha crecido.',
+        'Cómo elegir el tamaño del registro de TLS: unos 1400 bytes para que quepa en un segmento al abrir la conexión o tras una pausa, y registros más grandes cuando la ventana ya ha crecido.',
     },
     {
       id: 'ajustar-el-servidor',
@@ -5536,7 +5536,7 @@ const c45 = planificar({
     {
       id: 'tareas-de-respaldo',
       compromiso:
-        'Los rezagados que retrasan un trabajo entero, como una máquina con un disco que falla, y las tareas de respaldo que lanzan copias al final: en la ordenación del artículo, sin ellas el trabajo tarda un 44 % más (1.283 s frente a 891 s).',
+        'Los rezagados que retrasan un trabajo entero, como una máquina con un disco que falla, y las tareas de respaldo que lanzan copias al final: en la ordenación del artículo, sin ellas el trabajo tarda un 44 % más (1283 s frente a 891 s).',
     },
     {
       id: 'refinamientos-de-map-reduce',
@@ -5956,7 +5956,7 @@ const c48 = planificar({
     {
       id: 'latencia-bimodal',
       compromiso:
-        'La cuenta del libro de SRE en la que un 5 % de peticiones que nunca terminan, con un plazo de 100 s, ocupan 5.000 hilos y dejan al frontal atendiendo solo el 19,6 % de las peticiones.',
+        'La cuenta del libro de SRE en la que un 5 % de peticiones que nunca terminan, con un plazo de 100 s, ocupan 5000 hilos y dejan al frontal atendiendo solo el 19,6 % de las peticiones.',
     },
     {
       id: 'elegir-el-tiempo-de-espera',
@@ -6001,7 +6001,7 @@ const c48 = planificar({
     {
       id: 'particiones-barajadas',
       compromiso:
-        'Las particiones barajadas de Amazon: con ocho trabajadores y cada cliente en una pareja hay 28 parejas posibles y un cliente problemático afecta a muy pocos, y Route 53 reparte cada dominio entre cuatro de 2.048 servidores de nombres virtuales.',
+        'Las particiones barajadas de Amazon: con ocho trabajadores y cada cliente en una pareja hay 28 parejas posibles y un cliente problemático afecta a muy pocos, y Route 53 reparte cada dominio entre cuatro de 2048 servidores de nombres virtuales.',
     },
     {
       id: 'limitar-por-cliente',
@@ -6134,7 +6134,7 @@ const c49 = planificar({
     {
       id: 'peticiones-cubiertas',
       compromiso:
-        'Las peticiones cubiertas: mandar la misma petición a una segunda réplica si la primera no ha respondido en un tiempo, con el resultado de Google en el que 10 ms de espera bajan el percentil 99,9 de 1.800 a 74 ms a cambio de un 2 % más de peticiones.',
+        'Las peticiones cubiertas: mandar la misma petición a una segunda réplica si la primera no ha respondido en un tiempo, con el resultado de Google en el que 10 ms de espera bajan el percentil 99,9 de 1800 a 74 ms a cambio de un 2 % más de peticiones.',
     },
     {
       id: 'peticiones-atadas',
@@ -6174,7 +6174,7 @@ const c49 = planificar({
     {
       id: 'cuanto-cuesta-trazar',
       compromiso:
-        'Lo que cuesta una traza en tiempo y en bytes según el artículo: 204 ns por tramo raíz, 176 ns por tramo hijo, 426 bytes de media por tramo, y por qué hace falta muestrear una petición de cada 1.024 y ajustar el muestreo a la carga.',
+        'Lo que cuesta una traza en tiempo y en bytes según el artículo: 204 ns por tramo raíz, 176 ns por tramo hijo, 426 bytes de media por tramo, y por qué hace falta muestrear una petición de cada 1024 y ajustar el muestreo a la carga.',
     },
     {
       id: 'lo-que-ensenan-las-trazas',
@@ -6247,7 +6247,7 @@ const c50 = planificar({
   pregunta:
     'Millones de peticiones llegan a la misma dirección IP: ¿cómo decide Google qué máquina atiende cada paquete sin que un solo equipo sea el cuello de botella, cómo reparte después cada servidor sus llamadas entre cientos de réplicas y quién decide en qué máquina corre cada programa?',
   promesa:
-    'Sabrás seguir una petición desde el DNS hasta la réplica que la atiende, llenar a mano la tabla de hashing consistente de Maglev y explicar su tabla de conexiones, elegir subconjuntos y políticas de reparto dentro de un centro de datos, y describir cómo Borg coloca tareas en una celda de unas 10.000 máquinas y da a otras tareas lo que se reserva y no se usa.',
+    'Sabrás seguir una petición desde el DNS hasta la réplica que la atiende, llenar a mano la tabla de hashing consistente de Maglev y explicar su tabla de conexiones, elegir subconjuntos y políticas de reparto dentro de un centro de datos, y describir cómo Borg coloca tareas en una celda de unas 10 000 máquinas y da a otras tareas lo que se reserva y no se usa.',
   bloques: ['S'],
   temas: [
     {
@@ -6273,7 +6273,7 @@ const c50 = planificar({
     {
       id: 'reenviar-sin-el-nucleo',
       compromiso:
-        'Cómo reenvía Maglev paquetes sin pasar por el núcleo del sistema operativo: un módulo que reparte por el hash de la 5-tupla entre hilos de paquetes, anillos y un depósito de paquetes compartido con la tarjeta de red, para llegar a 813.000 paquetes de 1.500 bytes por segundo.',
+        'Cómo reenvía Maglev paquetes sin pasar por el núcleo del sistema operativo: un módulo que reparte por el hash de la 5-tupla entre hilos de paquetes, anillos y un depósito de paquetes compartido con la tarjeta de red, para llegar a 813 000 paquetes de 1500 bytes por segundo.',
     },
     {
       id: 'tabla-de-conexiones',
@@ -6323,7 +6323,7 @@ const c50 = planificar({
     {
       id: 'celdas-y-trabajos',
       compromiso:
-        'Lo que gestiona Borg: celdas de unas 10.000 máquinas de mediana, trabajos hechos de tareas, allocs que reservan recursos, prioridades de producción y de lotes, cuotas y nombres para encontrar cada tarea.',
+        'Lo que gestiona Borg: celdas de unas 10 000 máquinas de mediana, trabajos hechos de tareas, allocs que reservan recursos, prioridades de producción y de lotes, cuotas y nombres para encontrar cada tarea.',
     },
     {
       id: 'el-borgmaster',

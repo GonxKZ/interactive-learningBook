@@ -14,21 +14,39 @@ describe('defectosDePublicacion', () => {
     expect(defectosDePublicacion(archivo({}))).toEqual([]);
   });
 
-  it.each(['docs/paper.pdf', 'x/LIBRO.EPUB', 'a/b.tar', 'fuentes.zip'])(
-    'rechaza el formato de %s',
-    (ruta) => {
-      expect(defectosDePublicacion(archivo({ ruta, texto: null }))).toHaveLength(1);
-    },
-  );
+  it.each([
+    'docs/paper.pdf',
+    'x/LIBRO.EPUB',
+    'a/b.tar',
+    'fuentes.zip',
+    'clase.ppt',
+    'clase.pptx',
+    'nota.doc',
+    'nota.docx',
+  ])('rechaza el formato de %s', (ruta) => {
+    expect(defectosDePublicacion(archivo({ ruta, texto: null }))).toEqual([
+      'formato propio de la biblioteca primaria, que no se redistribuye',
+    ]);
+  });
 
-  it('rechaza rutas que replican carpetas de la biblioteca', () => {
-    const ruta = 'copia/03_sistema_operativo_y_memoria_virtual/indice.html';
+  it('mira la última extensión, no las de en medio', () => {
+    expect(defectosDePublicacion(archivo({ ruta: 'src/leer.pdf.ts' }))).toEqual([]);
+  });
+
+  it.each([
+    'copia/03_sistema_operativo_y_memoria_virtual/indice.html',
+    '00_fuentes_origen/indice.html',
+    '10_rust_ownership_y_seguridad_de_memoria/a.md',
+    '17_gpu_cuda_y_computacion_heterogenea/a.md',
+  ])('rechaza «%s», que replica una carpeta de la biblioteca', (ruta) => {
     expect(defectosDePublicacion(archivo({ ruta })).join()).toMatch(/biblioteca primaria/);
   });
 
   it('no confunde un prefijo numérico propio con una carpeta de biblioteca', () => {
     expect(defectosDePublicacion(archivo({ ruta: 'docs/adr/0003-biblioteca-externa.md' }))).toEqual([]);
     expect(defectosDePublicacion(archivo({ ruta: 'contenido/v2/05-traducir.mdx' }))).toEqual([]);
+    expect(defectosDePublicacion(archivo({ ruta: 'datos/18_otros/a.md' }))).toEqual([]);
+    expect(defectosDePublicacion(archivo({ ruta: 'datos/v10_resumen/a.md' }))).toEqual([]);
   });
 
   it.each([
@@ -40,9 +58,55 @@ describe('defectosDePublicacion', () => {
     expect(defectosDePublicacion(archivo({ texto })).join()).toMatch(motivo);
   });
 
+  it('no se deja engañar por un dominio que empieza como uno permitido', () => {
+    const texto = 'a@example.com.real.es';
+    expect(defectosDePublicacion(archivo({ texto })).join()).toMatch(/1 correo/);
+  });
+
+  it.each([
+    '{"url":"https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy.pdf"}',
+    'http://ejemplo.org/home/textos/a.html',
+  ])('no confunde una carpeta de un servidor web con una ruta personal: %s', (texto) => {
+    expect(defectosDePublicacion(archivo({ texto }))).toEqual([]);
+  });
+
+  it('deja nombrar los patrones a quien los define y a sus pruebas', () => {
+    const texto = '/home/persona';
+    for (const ruta of [
+      'herramientas/repo/reglas-publicacion.ts',
+      'herramientas/repo/reglas-publicacion.prueba.ts',
+    ]) {
+      expect(defectosDePublicacion(archivo({ ruta, texto }))).toEqual([]);
+    }
+  });
+
+  it.each([
+    'file:///home/persona/apuntes.html',
+    'http://localhost:4321/@fs/home/persona/proyecto/a.ts',
+    'http://127.0.0.1:4321/@fs/home/persona/proyecto/a.ts',
+    'http://[::1]:4321/@fs/home/persona/proyecto/a.ts',
+    'https://ejemplo.org/a,/home/persona/b',
+    'https://ejemplo.org/abrir?archivo=/home/persona/b',
+    '[obra](https://ejemplo.org/a)(/home/persona/b)',
+    'PATH=/usr/bin:/home/persona/bin',
+    '/mnt/home/persona/copia',
+  ])('detecta la ruta personal de «%s»', (texto) => {
+    expect(defectosDePublicacion(archivo({ texto })).join()).toMatch(/ruta absoluta/);
+  });
+
+  it('busca credenciales también dentro de las direcciones web', () => {
+    const texto = `https://ejemplo.org/ghp_${'a1'.repeat(18)}`;
+    expect(defectosDePublicacion(archivo({ texto })).join()).toMatch(/credencial/);
+  });
+
   it('admite correos de ejemplo y de noreply', () => {
     const texto = 'a@example.com y 1+x@users.noreply.github.com';
     expect(defectosDePublicacion(archivo({ texto }))).toEqual([]);
+  });
+
+  it('admite justo el máximo y dice cuánto sobra por encima', () => {
+    expect(defectosDePublicacion(archivo({ bytes: 4 * 1024 * 1024 }))).toEqual([]);
+    expect(defectosDePublicacion(archivo({ bytes: 5 * 1024 * 1024 }))).toEqual(['pesa 5.0 MiB (máximo 4)']);
   });
 
   test.prop([fc.integer({ min: 4 * 1024 * 1024 + 1, max: 2 ** 40 })])(

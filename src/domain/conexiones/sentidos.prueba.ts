@@ -56,11 +56,43 @@ describe('sentidos de lectura', () => {
     );
     expect(salidasDe(indice, AQUI, 'ascendente')).toEqual({
       propias: ['hito:ms-1962'],
+      delCapitulo: [],
       cercanas: ['hito:ms-1959'],
     });
     expect(salidasDe(indice, AQUI, 'descendente')).toEqual({
       propias: ['lamina:lam-tlb'],
+      delCapitulo: [],
       cercanas: ['pieza:lam-cpu#tlb', 'rayosx:rx-mmap'],
+    });
+  });
+
+  it('lo que enlaza el resto del capítulo va antes que lo de otros, y nada se repite', () => {
+    const hermana = 'seccion:tlb#quien-la-invento';
+    const indice = indexarConexiones(
+      [],
+      [
+        desdeAqui('termino:tlb'),
+        desdeAqui('lamina:lam-tlb', 'muestra'),
+        { desde: 'capitulo:tlb', hacia: `seccion:${AQUI}`, motivo: 'contiene' },
+        { desde: 'capitulo:tlb', hacia: hermana, motivo: 'contiene' },
+        { desde: 'capitulo:tlb', hacia: 'mito:8', motivo: 'refuta' },
+        { desde: 'capitulo:cache', hacia: 'seccion:cache#vias', motivo: 'contiene' },
+        { desde: hermana, hacia: 'hito:ms-1962', motivo: 'narra' },
+        { desde: hermana, hacia: 'lamina:lam-tlb', motivo: 'muestra' },
+        { desde: 'seccion:cache#vias', hacia: 'hito:ms-1968', motivo: 'narra' },
+        { desde: 'hito:ms-1962', hacia: 'termino:tlb', motivo: 'menciona' },
+        { desde: 'hito:ms-1968', hacia: 'termino:tlb', motivo: 'menciona' },
+      ],
+    );
+    expect(salidasDe(indice, AQUI, 'ascendente')).toEqual({
+      propias: [],
+      delCapitulo: ['mito:8', 'hito:ms-1962'],
+      cercanas: ['hito:ms-1968'],
+    });
+    expect(salidasDe(indice, AQUI, 'descendente')).toEqual({
+      propias: ['lamina:lam-tlb'],
+      delCapitulo: [],
+      cercanas: [],
     });
   });
 
@@ -72,7 +104,7 @@ describe('sentidos de lectura', () => {
         { desde: 'lamina:lam-planificador', hacia: 'recurso:ostep', motivo: 'cita' },
       ],
     );
-    expect(salidasDe(indice, AQUI, 'descendente')).toEqual({ propias: [], cercanas: [] });
+    expect(salidasDe(indice, AQUI, 'descendente')).toEqual({ propias: [], delCapitulo: [], cercanas: [] });
   });
 
   it('avisa de cada apartado que no lleva a ninguna parte, y en qué sentido', () => {
@@ -95,13 +127,30 @@ describe('sentidos de lectura', () => {
     ]);
   });
 
-  it('un término compartido basta para poder seguir', () => {
+  it('compartir una palabra corriente no basta para poder seguir', () => {
     const indice = indexarConexiones(
       [],
       [
-        desdeAqui('termino:tlb'),
-        { desde: 'mito:8', hacia: 'termino:tlb', motivo: 'menciona' },
-        { desde: 'ejemplo:tlb/saltos', hacia: 'termino:tlb', motivo: 'muestra' },
+        desdeAqui('termino:byte'),
+        { desde: 'mito:8', hacia: 'termino:byte', motivo: 'menciona' },
+        { desde: 'ejemplo:gpu/saltos', hacia: 'termino:byte', motivo: 'muestra' },
+      ],
+    );
+    expect(salidasDe(indice, AQUI, 'ascendente').cercanas).toEqual(['mito:8']);
+    expect(seccionesSinSalida(indice, [{ id: AQUI, titulo: 'T', nivel: 2 }])).toEqual([
+      { seccion: AQUI, sentido: 'ascendente' },
+      { seccion: AQUI, sentido: 'descendente' },
+    ]);
+  });
+
+  it('un apartado sin enlaces propios sigue por los de su capítulo', () => {
+    const indice = indexarConexiones(
+      [],
+      [
+        { desde: 'capitulo:tlb', hacia: `seccion:${AQUI}`, motivo: 'contiene' },
+        { desde: 'capitulo:tlb', hacia: 'seccion:tlb#otra', motivo: 'contiene' },
+        { desde: 'seccion:tlb#otra', hacia: 'hito:ms-1962', motivo: 'narra' },
+        { desde: 'seccion:tlb#otra', hacia: 'lamina:lam-tlb', motivo: 'muestra' },
       ],
     );
     expect(seccionesSinSalida(indice, [{ id: AQUI, titulo: 'T', nivel: 2 }])).toEqual([]);

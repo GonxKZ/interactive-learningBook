@@ -1,0 +1,25 @@
+{
+  "id": "ejecuciones/lista",
+  "titulo": "Una lista enlazada que crece por delante y se vacía nodo a nodo",
+  "archivos": ["lista.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O0 lista.c -o lista && ./lista",
+      "espera": { "clase": "exito", "salida": { "contiene": "30 20 10" } }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -Wall -Wextra -g -O0 lista.c -o lista",
+    "programa": "./lista",
+    "comentarios": [
+      { "en": "malloc(sizeof *nuevo)", "texto": "Pide memoria para un nodo. El bloque aparece en la memoria dinámica, todavía sin nada que apunte a él." },
+      { "en": "nuevo->siguiente = cabeza;", "texto": "El nodo nuevo apunta a la cabeza de antes: la lista crece por delante." },
+      { "en": "free(cabeza);", "texto": "El bloque vuelve al sistema, pero cabeza sigue guardando su dirección hasta la vuelta siguiente." },
+      { "en": "lista = NULL;", "texto": "Los bloques ya no son del programa. Hasta esta línea, lista apuntaba a uno liberado." }
+    ]
+  }
+}

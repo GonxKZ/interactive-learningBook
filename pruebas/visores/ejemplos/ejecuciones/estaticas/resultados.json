@@ -1,0 +1,18 @@
+{
+  "id": "ejecuciones/estaticas",
+  "huella": "baac4e49e52f9f84b998d1ba7e2322c596a2ade4dc07c6420d8094e21d3e1c99",
+  "ejecutado": "2026-12-16T04:07:59.413Z",
+  "herramientas": {
+    "gcc": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O0 contador.c -o contador && ./contador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vuelta 1\nvuelta 2\nvuelta 3\n",
+      "errores": ""
+    }
+  ]
+}

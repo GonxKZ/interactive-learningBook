@@ -1,0 +1,37 @@
+{
+  "id": "ejecuciones/recursion",
+  "titulo": "Treinta y una llamadas abiertas a la vez",
+  "archivos": [
+    "suma.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O0 suma.c -o suma && ./suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "465"
+        }
+      }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -Wall -Wextra -g -O0 suma.c -o suma",
+    "programa": "./suma",
+    "comentarios": [
+      {
+        "en": "if (n == 0) return 0;",
+        "texto": "Con n a cero ya no hace falta otra llamada: esta es la primera que devuelve."
+      },
+      {
+        "en": "return n + sumar_hasta(n - 1);",
+        "texto": "Este marco espera aquí a que vuelva la llamada de dentro para sumarle su n."
+      }
+    ],
+    "instantes": 72
+  }
+}

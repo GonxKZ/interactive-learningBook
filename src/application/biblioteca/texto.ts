@@ -59,14 +59,16 @@ export function plegar(texto: string): string {
 const COMILLAS_EN_LOS_BORDES = /^["']+|["']+$/gu;
 
 /**
- * Las palabras de lo que escribe el lector, plegadas. Las comillas que las rodean no cuentan: quien
- * escribe "time clocks" o «Time», por costumbre, busca esas palabras y no las comillas.
+ * Las palabras de lo que escribe el lector, plegadas y sin repetir. Las comillas que las rodean no
+ * cuentan: quien escribe "time clocks" o «Time», por costumbre, busca esas palabras y no las comillas.
+ * Una palabra repetida no restringe nada más y cuesta lo mismo: cien veces «a» es una sola.
  */
 export function palabrasDe(busqueda: string): readonly string[] {
-  return plegar(busqueda)
+  const palabras = plegar(busqueda)
     .split(' ')
     .map((palabra) => palabra.replace(COMILLAS_EN_LOS_BORDES, ''))
     .filter((palabra) => palabra !== '');
+  return [...new Set(palabras)];
 }
 
 /**

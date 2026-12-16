@@ -110,7 +110,7 @@ El filtro entero vive en la dirección, para poder guardarlo, compartirlo y volv
 Las del encargo están en `pruebas/explorador/medidas.prueba.ts`, que se ejecuta con el resto de pruebas:
 
 - **El índice pesa menos de 120 KB comprimido con gzip.**
-- **Cualquier combinación de filtros se resuelve en menos de 4 ms.** Se prueban 415 combinaciones: 400 al azar con semilla y 15 de las peores (todas las facetas a la vez, texto que coincide con casi todo, nueve palabras, ninguna coincidencia). Cada una se repite siete veces y cuenta la mediana.
+- **Cualquier combinación de filtros se resuelve en menos de 4 ms.** Se prueban 416 combinaciones: 400 al azar con semilla y 16 de las peores (todas las facetas a la vez, texto que coincide con casi todo, nueve palabras, la misma palabra cien veces, ninguna coincidencia). Cada una se repite siete veces y cuenta la mediana.
 
 Se miden siempre con un catálogo inventado de 1.840 entradas (`catalogo-inventado.ts`) y, si la biblioteca está en la máquina, también con el real, que `catalogo-real.ts` lee sin copiar nada en la rama. Bajo mutación no se ejecutan.
 
@@ -133,4 +133,4 @@ Cifras del catálogo real, 16 de diciembre de 2026, en la máquina de desarrollo
 | Filtrar, percentil 99 | 0,28 ms | |
 | Filtrar, peor combinación | 0,34 ms | 4 ms |
 
-Aunque el navegador fuera diez veces más lento que esta máquina, la peor combinación seguiría por debajo de 4 ms.
+La búsqueda más cara que se ha encontrado a propósito, 78 palabras distintas de una y dos letras, las más frecuentes del catálogo, tarda 0,6 ms. Un navegador seis veces más lento que esta máquina seguiría por debajo de 4 ms.

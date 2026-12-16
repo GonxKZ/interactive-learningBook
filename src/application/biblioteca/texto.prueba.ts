@@ -52,6 +52,10 @@ describe('palabras de una búsqueda', () => {
     expect(palabrasDe("'Go To' Beej's")).toEqual(['go', 'to', "beej's"]);
     expect(palabrasDe('" \' «»')).toEqual([]);
   });
+
+  it('no repite una palabra', () => {
+    expect(palabrasDe('a A á "a" b a')).toEqual(['a', 'b']);
+  });
 });
 
 describe('coincidir', () => {

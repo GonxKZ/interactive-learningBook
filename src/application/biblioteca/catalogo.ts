@@ -46,6 +46,8 @@ export interface CatalogoCompacto {
   readonly miembros: Readonly<Record<Faceta, readonly (readonly number[])[]>>;
   readonly obras: {
     readonly ids: readonly IdRecurso[];
+    /** La carpeta del original de cada obra, como su lugar en `opciones.carpeta`. */
+    readonly carpetas: readonly number[];
     readonly titulos: readonly string[];
     readonly autores: readonly (readonly string[])[];
     /** Año de la edición que guarda la biblioteca. */
@@ -209,6 +211,7 @@ export function compactar(biblioteca: Pick<Biblioteca, 'recursos' | 'hipergrafo'
   };
 
   const aniosOriginales = enOrden.map(({ anioOriginal }) => anioOriginal);
+  const lugarDeCarpeta = new Map(grupos.carpeta.map(({ opcion }, lugar) => [opcion.clave, lugar]));
   return {
     anios:
       cuantas === 0
@@ -218,6 +221,7 @@ export function compactar(biblioteca: Pick<Biblioteca, 'recursos' | 'hipergrafo'
     miembros: porFaceta((faceta) => grupos[faceta].map(({ posiciones }) => posiciones)),
     obras: {
       ids: enOrden.map(({ id }) => id),
+      carpetas: enOrden.map(({ carpeta }) => lugarDeCarpeta.get(carpeta.slice(0, 2)) ?? 0),
       titulos: enOrden.map(({ titulo }) => titulo),
       autores: enOrden.map(({ autores }) => [...autores]),
       anios: enOrden.map(({ anio }) => anio),

@@ -32,6 +32,17 @@ export interface Indice {
   readonly ordenes: Readonly<Record<Orden, Uint32Array>>;
   /** Cuántas obras de toda la biblioteca se publicaron por primera vez cada año. */
   readonly totalPorAnio: readonly number[];
+  /** La opción de cada obra, como su lugar en `catalogo.opciones`: su tipo, su acceso y la carpeta de su original. */
+  readonly opcionDe: { readonly tipo: Int16Array; readonly acceso: Int16Array; readonly carpeta: Int16Array };
+}
+
+/** Para una faceta en la que cada obra tiene una sola opción, la de cada obra. */
+function opcionDeCadaObra(tamano: number, miembros: readonly (readonly number[])[]): Int16Array {
+  const suya = new Int16Array(tamano).fill(-1);
+  miembros.forEach((posiciones, lugar) => {
+    for (const posicion of posiciones) suya[posicion] = lugar;
+  });
+  return suya;
 }
 
 const colacion = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
@@ -91,6 +102,11 @@ export function indexar(catalogo: CatalogoCompacto): Indice {
       lectura: permutacion(tamano, () => 0),
     },
     totalPorAnio: deCadaAnio.map((suyas) => suyas.length),
+    opcionDe: {
+      tipo: opcionDeCadaObra(tamano, catalogo.miembros.tipo),
+      acceso: opcionDeCadaObra(tamano, catalogo.miembros.acceso),
+      carpeta: Int16Array.from(obras.carpetas),
+    },
   };
 }
 

@@ -1121,7 +1121,7 @@ const inicializacion = planificar({
     {
       id: 'por-defecto',
       compromiso:
-        'Un int local sin inicializar tiene un valor indeterminado (y su lectura es comportamiento erróneo desde C++26), uno estático vale cero y una clase llama a su constructor por defecto.',
+        'Un int local sin inicializador tiene hasta C++23 un valor indeterminado, y leerlo es comportamiento indefinido. Desde C++26 tiene un valor erróneo y leerlo es comportamiento erróneo, salvo que la variable lleve [[indeterminate]]. Uno estático vale cero y una clase llama a su constructor por defecto.',
     },
     {
       id: 'directa-y-por-copia',

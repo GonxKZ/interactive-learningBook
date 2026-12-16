@@ -123,6 +123,50 @@ describe('la respuesta de una predicción', () => {
     );
   });
 
+  it('tampoco si unas terminan y otras se quedan a medias', () => {
+    // Desde «salida» se puede parar enseguida o seguir cuatro pasos más hasta «largo».
+    interface Viaje {
+      readonly fase: 'salida' | 'corto' | 'largo';
+      readonly pasos: number;
+    }
+    const viaje: Motor<null, Viaje, 'parar' | 'seguir', string> = {
+      id: 'ins-viaje',
+      iniciar: () => ({ fase: 'salida', pasos: 0 }),
+      reducir: ({ pasos }, accion) =>
+        accion === 'parar'
+          ? { estado: { fase: 'corto', pasos }, sucesos: ['para'] }
+          : { estado: { fase: pasos === 3 ? 'largo' : 'salida', pasos: pasos + 1 }, sucesos: ['sigue'] },
+      siguiente: ({ fase }) => (fase === 'salida' ? 'seguir' : null),
+      alternativas: ({ fase, pasos }) => {
+        if (fase !== 'salida') return [];
+        return pasos === 0 ? ['parar', 'seguir'] : ['seguir'];
+      },
+      narrar: (texto) => ({ texto }),
+      piezas: () => [],
+      examinar: () => null,
+      invariantes: [],
+    };
+    const hastaElPaso = (horizonte: number): Escenario<null, Viaje, 'parar' | 'seguir'> => ({
+      id: 'viaje',
+      titulo: 'Un viaje',
+      invitacion: 'Elige si paras.',
+      configuracion: null,
+      horizonte,
+      fotogramas: [0],
+      prediccion: {
+        pregunta: '¿Se puede llegar a «largo»?',
+        opciones: ['Sí', 'No'],
+        segun: 'todas-las-historias',
+        correcta: (finales) => (finales.some(({ estado }) => estado.fase === 'largo') ? 0 : 1),
+        explicacion: () => 'Siguiendo cuatro veces.',
+      },
+    });
+    const contestar = (horizonte: number) =>
+      responder(viaje, hastaElPaso(horizonte), { claveDe: JSON.stringify, maximo: 100 });
+    expect(contestar(2)).toMatchObject({ clase: 'sin-respuesta' });
+    expect(contestar(4)).toMatchObject({ clase: 'respondida', opcion: 0 });
+  });
+
   it('si la pregunta se limita al horizonte, se contesta hasta ahí', () => {
     const limitada = escenario(3, { prediccion: pregunta({ hastaElHorizonte: true }) });
     expect(responder(motor, limitada, limites)).toMatchObject({ clase: 'respondida', opcion: 1 });

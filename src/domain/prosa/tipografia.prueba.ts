@@ -35,12 +35,24 @@ describe('guion largo', () => {
     expect(hallazgosDe(guionLargo, 'Uno — dos.')[0]?.gravedad).toBe('error');
   });
 
-  it('señala el guion corto con espacios y los guiones dobles que el libro convierte en raya', () => {
+  it('señala el guion corto con espacios y los guiones dobles que hacen de raya', () => {
     expect(fragmentosDe(guionLargo, 'El núcleo – el de Linux – arranca.')).toEqual(['–', '–']);
     expect(fragmentosDe(guionLargo, 'El proceso -- que ya ha terminado --- deja su memoria.')).toEqual([
       '--',
       '---',
     ]);
+  });
+
+  it('avisa de que los guiones dobles se publican tal cual', () => {
+    expect(hallazgosDe(guionLargo, 'Y luego -- sin avisar -- se para.')[0]?.mensaje).toBe(
+      '«--» se publica tal cual, dos guiones. Si hace de raya, usa comas, paréntesis o dos frases; si es código, ponlo entre acentos graves.',
+    );
+    expect(hallazgosDe(guionLargo, 'Y luego --- sin avisar.')[0]?.mensaje).toContain(
+      '«---» se publica tal cual, tres guiones.',
+    );
+    expect(hallazgosDe(guionLargo, 'El núcleo – el de Linux – arranca.')[0]?.mensaje).toBe(
+      '«–»: en el libro no hay rayas. Usa comas, paréntesis o dos frases.',
+    );
   });
 
   it('deja los intervalos, los guiones de palabra, el código, las citas y la celda que solo dice que no hay nada', () => {

@@ -20,7 +20,7 @@ export const guionLargo: Regla = reglaPorBloque(
     gravedad: 'error',
     familia: 'tipografia',
     detecta:
-      'Rayas (—), guiones cortos rodeados de espacios y guiones dobles, que al publicar se vuelven rayas.',
+      'Rayas (—) y lo que hace sus veces: un guion corto entre espacios o dos o tres guiones seguidos, que se publican tal cual.',
     porQue:
       'En este libro no se usan: los textos automáticos las ponen en cada párrafo para meter incisos, y el lector ya las asocia a eso.',
     arreglo:
@@ -30,10 +30,15 @@ export const guionLargo: Regla = reglaPorBloque(
     if (bloque.bloque.clase === 'celda' && SOLO_UNA_RAYA.test(bloque.voz)) return [];
     return [GUION_CORTO_SUELTO, RAYA, GUIONES_DOBLES]
       .flatMap((patron) => coincidencias(patron, bloque.voz))
-      .map((tramo) => ({
-        ...tramo,
-        mensaje: `«${citar(bloque, tramo)}»: en el libro no hay rayas. Usa comas, paréntesis o dos frases.`,
-      }));
+      .map((tramo) => {
+        const cita = citar(bloque, tramo);
+        return {
+          ...tramo,
+          mensaje: cita.startsWith('-')
+            ? `«${cita}» se publica tal cual, ${cita.length === 2 ? 'dos' : 'tres'} guiones. Si hace de raya, usa comas, paréntesis o dos frases; si es código, ponlo entre acentos graves.`
+            : `«${cita}»: en el libro no hay rayas. Usa comas, paréntesis o dos frases.`,
+        };
+      });
   },
 );
 

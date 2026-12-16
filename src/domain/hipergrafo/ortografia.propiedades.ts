@@ -1,6 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
-import { dondeDifieren, esqueleto, respetaElOriginal } from './invariante.ts';
+import { dondeDifieren, esqueleto, respetaElOriginal } from './ortografia.ts';
 
 /** Texto en letras latinas sin adornos: su esqueleto es él mismo. */
 const CARACTERES_LLANOS = Array.from('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -.,()');

@@ -7,7 +7,7 @@
 import { z } from 'zod';
 import { leerConEsquema } from './esquema.ts';
 import { componer, type GrafoLeido, type Textos } from './grafo.ts';
-import { dondeDifieren } from './invariante.ts';
+import { dondeDifieren } from '../../src/domain/hipergrafo/ortografia.ts';
 
 /** Identificador del elemento → campo original en inglés → texto corregido, en el orden del archivo. */
 export type Correcciones = ReadonlyMap<string, ReadonlyMap<string, string>>;

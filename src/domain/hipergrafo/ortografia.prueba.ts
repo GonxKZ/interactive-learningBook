@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dondeDifieren, esqueleto, respetaElOriginal } from './invariante.ts';
+import { dondeDifieren, esqueleto, respetaElOriginal } from './ortografia.ts';
 
 describe('esqueleto', () => {
   it('quita tildes, eñes, diéresis y signos de apertura, y deja todo lo demás', () => {

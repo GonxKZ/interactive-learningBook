@@ -11,7 +11,7 @@ import { z } from 'zod';
 import { type Correcciones } from './correcciones.ts';
 import { leerConEsquema } from './esquema.ts';
 import { type GrafoLeido } from './grafo.ts';
-import { esqueleto } from './invariante.ts';
+import { esqueleto } from '../../src/domain/hipergrafo/ortografia.ts';
 
 export interface Sello {
   /** SHA-256 del archivo GRAFO_RELACIONAL_Y_CRONOLOGIA.json con el que se comprobó todo. */

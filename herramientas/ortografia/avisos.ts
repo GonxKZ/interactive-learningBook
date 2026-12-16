@@ -12,7 +12,7 @@
  * - «por que», que casi siempre es «por qué» o «porque».
  */
 import { type Textos } from './grafo.ts';
-import { esqueleto } from './invariante.ts';
+import { esqueleto } from '../../src/domain/hipergrafo/ortografia.ts';
 
 /** Palabras (sin tildes) que se escriben de las dos maneras según el sentido o el idioma. */
 const PAREJAS_LEGITIMAS = new Set([

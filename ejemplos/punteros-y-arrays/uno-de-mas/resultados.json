@@ -1,0 +1,62 @@
+{
+  "id": "punteros-y-arrays/uno-de-mas",
+  "huella": "616abfc589575124425fe9f53d99740ba42fff0fc0b336d8df3e8962ec574967",
+  "huellas": {
+    "manifiesto": "1ef81dcfab5c316bd01528fa35b0943f1814e78eb8f2e87429a978c1dd869a3b",
+    "archivos": [
+      {
+        "nombre": "uno-de-mas.c",
+        "huella": "1560361b725c01a7813147ab3cebcfbccc6774862670b0fe0c3d3bf340f21374"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:56.075Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 uno-de-mas.c -o uno-de-mas && ./uno-de-mas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "casilla 4: ocupada\ncasilla 5: vacia\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 uno-de-mas.c -o uno-de-mas && ./uno-de-mas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "casilla 4: ocupada\ncasilla 5: ocupada\n",
+      "errores": ""
+    },
+    {
+      "id": "ensamblador",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -c uno-de-mas.c && objdump -d -M intel --no-show-raw-insn --disassemble=hay_alguien uno-de-mas.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nuno-de-mas.o:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n0000000000000000 <hay_alguien>:\n   0:\tendbr64\n   4:\tmov    eax,0x1\n   9:\tret\n\nDisassembly of section .text.startup:\n",
+      "errores": ""
+    },
+    {
+      "id": "a-medias",
+      "orden": "gcc -std=c23 -Wall -Wextra -O1 uno-de-mas.c -o uno-de-mas && ./uno-de-mas",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "detectar",
+      "orden": "gcc -std=c23 -g -fsanitize=undefined uno-de-mas.c -o uno-de-mas && ./uno-de-mas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "casilla 4: ocupada\ncasilla 5: vacia\n",
+      "errores": "uno-de-mas.c:9:17: runtime error: index 5 out of bounds for type 'int [5]'\nuno-de-mas.c:9:17: runtime error: load of address ‹A› with insufficient space for an object of type 'int'\n‹A›: note: pointer points here\n  09 00 00 00 00 00 0b 00  27 69 6e 74 27 00 00 00  0b 00 27 69 6e 74 20 5b  35 5d 27 00 ff ff 00 00\n              ^ \n"
+    }
+  ]
+}

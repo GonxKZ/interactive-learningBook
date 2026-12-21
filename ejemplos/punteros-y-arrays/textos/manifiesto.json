@@ -1,0 +1,14 @@
+{
+  "id": "punteros-y-arrays/textos",
+  "titulo": "sizeof mide el array y strlen busca el cero",
+  "archivos": ["textos.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra textos.c -o textos && ./textos",
+      "espera": { "clase": "exito", "salida": { "contiene": "sizeof 10, strlen 4" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,14 @@
+{
+  "id": "punteros-y-arrays/directorio",
+  "titulo": "El array va dentro de la struct, sin ningún puntero que lo acompañe",
+  "archivos": ["directorio.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra directorio.c -o directorio && ./directorio",
+      "espera": { "clase": "exito", "salida": { "contiene": "cada entrada: 16 bytes; los nombres: 14" } }
+    }
+  ],
+  "determinista": true
+}

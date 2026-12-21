@@ -1,0 +1,54 @@
+{
+  "id": "punteros-y-arrays/textos-en-lista",
+  "huella": "33c39d274e005578ed05e31cb810036ac7ff96063e5b53fdecf4bf05e34d1bfd",
+  "huellas": {
+    "manifiesto": "07d1f638678d440b230531f8c8be3c586dd9d26db47cc441d8a2dbf331aeda68",
+    "archivos": [
+      {
+        "nombre": "lista.c",
+        "huella": "35b8c2e7735e3be802b8d820b19c05cedff4246378de081cf715cc1b42f814fd"
+      },
+      {
+        "nombre": "argumentos.c",
+        "huella": "d59cd5a3a94b1a84ab8806608d710cb2f215b14c7bc6853bf6b5558b6332fda7"
+      },
+      {
+        "nombre": "elegir.c",
+        "huella": "8bf66c90a696c09edd2cb7bd922243d34cccb6b270621e954121c427a5283b55"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:54.820Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra lista.c -o lista && ./lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tabla: 30 bytes, 10 por fila\nlista: 24 bytes, 8 por puntero\nmiercoles miercoles\n",
+      "errores": ""
+    },
+    {
+      "id": "argumentos",
+      "orden": "gcc -std=c23 -Wall -Wextra argumentos.c -o mira && ./mira la caja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "argv[0], guardado en ‹A›, apunta a ‹B›: ./mira\nargv[1], guardado en ‹A+0x8›, apunta a ‹B+0x7›: la\nargv[2], guardado en ‹A+0x10›, apunta a ‹B+0xa›: caja\nargv[3] == nullptr: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "ensamblador",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -c elegir.c && objdump -d -M intel --no-show-raw-insn --no-addresses elegir.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nelegir.o:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n<de_matriz>:\n\tshl    rsi,0x4\n\tadd    rdi,rsi\n\tmov    eax,DWORD PTR [rdi+rdx*4]\n\tret\n\tnop    DWORD PTR [rax+rax*1+0x0]\n\n<de_lista>:\n\tmov    rax,QWORD PTR [rdi+rsi*8]\n\tmov    eax,DWORD PTR [rax+rdx*4]\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

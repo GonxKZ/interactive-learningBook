@@ -1,0 +1,29 @@
+{
+  "id": "punteros-y-arrays/misma-caja",
+  "huella": "24c4298e23a0c0780424a95793c2e380086ffd097a17a8bc91b2b388dced2f66",
+  "huellas": {
+    "manifiesto": "7358e106a2a555385c16f914666af3faf819454d0d0cfdba94090094d1fb58f2",
+    "archivos": [
+      {
+        "nombre": "misma-caja.c",
+        "huella": "e5a53599218dc395cd6724bbf5bb3a1ca5bc33f5c5cb77931491f56cfbab7cff"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:49.968Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 misma-caja.c -o misma-caja 2> avisos.txt; ./misma-caja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en main:  empieza en ‹A›, sizeof caja = 40\nen medir: empieza en ‹A›, sizeof caja = 8\n",
+      "errores": ""
+    }
+  ]
+}

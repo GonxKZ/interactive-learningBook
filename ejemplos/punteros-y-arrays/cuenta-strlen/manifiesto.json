@@ -1,0 +1,14 @@
+{
+  "id": "punteros-y-arrays/cuenta-strlen",
+  "titulo": "Llamar a strlen en cada vuelta recorre el texto en cada vuelta",
+  "archivos": ["cuenta.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra cuenta.c -o cuenta && ./cuenta",
+      "espera": { "clase": "exito", "salida": { "contiene": "llamando en cada vuelta: 1002001 bytes mirados" } }
+    }
+  ],
+  "determinista": true
+}

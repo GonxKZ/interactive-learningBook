@@ -1,0 +1,29 @@
+{
+  "id": "punteros-y-arrays/corchetes",
+  "huella": "6e594dbc49c6b729441c12d3d67009b8e2e997cf54876793e6eb5793359e6912",
+  "huellas": {
+    "manifiesto": "036d00281cad6afe3c60c899a85402462c7e39879953d4b78072b27b51f91a36",
+    "archivos": [
+      {
+        "nombre": "corchetes.c",
+        "huella": "75ea4baece2e768f222954404a3f6a50fcfc8ac380cf2167639ef76074ef707f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:47.622Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra corchetes.c -o corchetes && ./corchetes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "13 13 13 13\n13\n",
+      "errores": ""
+    }
+  ]
+}

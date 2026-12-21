@@ -1,0 +1,26 @@
+{
+  "id": "punteros-y-arrays/restrict",
+  "titulo": "Lo que pasa cuando se promete con restrict algo que no es verdad",
+  "archivos": ["mentir.c", "sumar.c"],
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "titulo": "GCC sin optimizar",
+      "orden": "gcc -std=c23 -O0 mentir.c sumar.c -o mentir && ./mentir",
+      "espera": { "clase": "exito", "salida": { "contiene": "sumar_aparte: 2 12 22 32" } }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "GCC con -O2",
+      "orden": "gcc -std=c23 -O2 mentir.c sumar.c -o mentir && ./mentir",
+      "espera": { "clase": "exito", "salida": { "contiene": "sumar_aparte: 2 11 21 31" } }
+    },
+    {
+      "id": "silencio",
+      "titulo": "Ni GCC ni Clang avisan de la promesa falsa",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -c mentir.c && clang -std=c23 -Wall -Wextra -O2 -c mentir.c && echo 'compila sin un aviso'",
+      "espera": { "clase": "exito", "salida": { "contiene": "compila sin un aviso" } }
+    }
+  ],
+  "determinista": true
+}

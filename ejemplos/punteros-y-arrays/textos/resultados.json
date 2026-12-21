@@ -1,0 +1,29 @@
+{
+  "id": "punteros-y-arrays/textos",
+  "huella": "af437595e2ed006190c15e70999d5c75e42f97effb45a5242b28bd04683cdd3f",
+  "huellas": {
+    "manifiesto": "d8cb5e3c9dd8744ab239fd912b0d97504fcd6033c5d6916b16d7a0923d310e0f",
+    "archivos": [
+      {
+        "nombre": "textos.c",
+        "huella": "e7a74e233da147d1c2066516a4c4b2a7349949fb8c0dc1b16acf80810008c0ba"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:54.017Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra textos.c -o textos && ./textos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "justo:   sizeof 5, strlen 4\nholgado: sizeof 10, strlen 4\njusto[2] = 0: sizeof 5, strlen 2, ho\n",
+      "errores": ""
+    }
+  ]
+}

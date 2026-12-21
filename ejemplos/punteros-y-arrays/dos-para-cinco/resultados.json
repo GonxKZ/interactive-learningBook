@@ -1,0 +1,50 @@
+{
+  "id": "punteros-y-arrays/dos-para-cinco",
+  "huella": "572f72fcfd52aa3b94748e883c3d439f1048f6532aca44314706cfad9712134f",
+  "huellas": {
+    "manifiesto": "4c141615430d8cb44e68207d8b92f3e5cb7f67a931c5e4157883b274ff39fc9a",
+    "archivos": [
+      {
+        "nombre": "con-numero.c",
+        "huella": "d1b4664306ca2c06a6ee465787cad79393f42b0fe8251aea14d51ec9dcb6c9a3"
+      },
+      {
+        "nombre": "con-static.c",
+        "huella": "2d63a10fda455b10056d3e2cb9fe072defe796eeeadb6676c10cdef04dddad35"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:48.480Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "con-numero",
+      "orden": "clang -std=c23 -Wall -Wextra -c con-numero.c && echo 'compila sin un aviso'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila sin un aviso\n",
+      "errores": ""
+    },
+    {
+      "id": "con-static",
+      "orden": "clang -std=c23 -Wall -Wextra -c con-static.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "con-static.c:14:18: warning: array argument is too small; contains 2 elements, callee requires at least 5 [-Warray-bounds]\n   14 |   printf(\"%d\\n\", suma(dos));\n      |                  ^    ~~~\ncon-static.c:4:14: note: callee declares array parameter as static here\n    4 | int suma(int v[static 5]) {\n      |              ^~~~~~~~~~~\n1 warning generated.\n"
+    },
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -c con-numero.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "con-numero.c: In function ‘main’:\ncon-numero.c:14:3: warning: ‘suma’ accessing 20 bytes in a region of size 8 [-Wstringop-overflow=]\n   14 |   printf(\"%d\\n\", suma(dos));\n      |   ^~~~~~~~~~~~~~~~~~~~~~~~~\ncon-numero.c:14:3: note: referencing argument 1 of type ‘int[5]’\ncon-numero.c:4:5: note: in a call to function ‘suma’\n    4 | int suma(int v[5]) {\n      |     ^~~~\n"
+    }
+  ]
+}

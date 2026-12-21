@@ -1,0 +1,29 @@
+{
+  "id": "punteros-y-arrays/directorio",
+  "huella": "0bb086c804b3a9aecf14df50c6d35099c58b35b1918397c1844b64b53c671608",
+  "huellas": {
+    "manifiesto": "0d87ad4ab89cdec415738842d83b7fbadc3100d7a880995f25b822c63eb813f3",
+    "archivos": [
+      {
+        "nombre": "directorio.c",
+        "huella": "f21ae6a89da6d77362aeaf86064a637d14f259ceda317fdf470494e1d28de8a8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:47.887Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra directorio.c -o directorio && ./directorio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cada entrada: 16 bytes; los nombres: 14\n41 caja.c\n57 notas\n",
+      "errores": ""
+    }
+  ]
+}

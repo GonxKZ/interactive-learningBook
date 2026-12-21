@@ -1,0 +1,61 @@
+{
+  "id": "punteros-y-arrays/matriz",
+  "huella": "da71e1810ceb43c480c2f0d1c8369da0e41c9a41994ec4ffcf850220ad9be5f1",
+  "huellas": {
+    "manifiesto": "b8cde52e9fff52ce7ca752530ae2578e3bbc60a46b2e0f369dfa5c8dd0327f52",
+    "archivos": [
+      {
+        "nombre": "matriz.c",
+        "huella": "cc6ef393b3d1b2570418fddb3909143d034766cbe434e4cc24943db739d31811"
+      },
+      {
+        "nombre": "doble-puntero.c",
+        "huella": "ffcbc0e10c87858511398233dc3cf2349566e21ab9c5dff83c3548a6a16c95bd"
+      },
+      {
+        "nombre": "quinta.c",
+        "huella": "2d5c9cfc47042c77f8c2834ad07b499332480a5482bb0bd69fc8bac48d27d3ac"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:49.627Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra matriz.c -o matriz && ./matriz",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sizeof: m 48, m[0] 16, m[0][0] 4\nm + 1     en el byte 16\nm[1]      en el byte 16\nm[1] + 1  en el byte 20\n&m[2][3]  en el byte 44\n",
+      "errores": ""
+    },
+    {
+      "id": "doble-puntero",
+      "orden": "gcc -std=c23 -c doble-puntero.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "doble-puntero.c: In function ‘main’:\ndoble-puntero.c:8:18: error: passing argument 1 of ‘esquina’ from incompatible pointer type [-Wincompatible-pointer-types]\n    8 |   return esquina(m);\n      |                  ^\n      |                  |\n      |                  int (*)[4]\ndoble-puntero.c:2:19: note: expected ‘int **’ but argument is of type ‘int (*)[4]’\n    2 | int esquina(int **m) {\n      |             ~~~~~~^\n"
+    },
+    {
+      "id": "quinta",
+      "orden": "gcc -std=c23 -Wall -Wextra quinta.c -o quinta && ./quinta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "11\n",
+      "errores": ""
+    },
+    {
+      "id": "quinta-detectada",
+      "orden": "gcc -std=c23 -g -fsanitize=undefined quinta.c -o quinta && ./quinta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "11\n",
+      "errores": "quinta.c:6:22: runtime error: index 5 out of bounds for type 'int [4]'\n"
+    }
+  ]
+}

@@ -552,12 +552,12 @@ describe('revisar una mesa', () => {
   it('permite exigir que el recorrido mire el espacio entero de estados alcanzables', () => {
     const grande: MesaDeCuenta = {
       ...mesaDeCuenta,
-      escenarios: [{ ...libre, configuracion: { hilos: 4, vueltas: 4 }, horizonte: 16 }],
+      escenarios: [libre],
     };
-    expect(revisarMesa(grande, { limite: 625, espacioCompleto: true })).toEqual([]);
-    const incompleta = revisarMesa(grande, { limite: 624, espacioCompleto: true });
-    expect(mensajesDe(incompleta, 'invariante')).toContain('más de 624 estados alcanzables');
-    expect(revisarMesa(grande, { limite: 300 })).toEqual([]);
+    expect(revisarMesa(grande, { limite: 64, espacioCompleto: true })).toEqual([]);
+    const incompleta = revisarMesa(grande, { limite: 63, espacioCompleto: true });
+    expect(mensajesDe(incompleta, 'invariante')).toContain('más de 63 estados alcanzables');
+    expect(revisarMesa(grande, { limite: 30 })).toEqual([]);
   });
 
   it('detecta una respuesta o explicación escrita a mano en las tres formas de predicción y admite leer solo finales.length', () => {

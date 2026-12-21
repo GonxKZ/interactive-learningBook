@@ -245,7 +245,7 @@ const verReenvio = (estado: Estado, { id, dir, tamano, hacia }: Reenvio): PiezaV
   nombre: `Reenvío de ${codigo(id)}`,
   ingles: 'forwarding pointer',
   valor: `Celda ${hacia}`,
-  explicacion: `Aquí estaba ${codigo(id)}. Quien llegue con la dirección vieja encuentra la nueva. Las ${enCeldas(tamano)} se recuperan al vaciar este espacio.`,
+  explicacion: `Aquí estaba ${codigo(id)}. Quien llegue con la dirección vieja encuentra la nueva. Su sitio, de ${enCeldas(tamano)}, se recupera al vaciar este espacio.`,
   partes: [],
   relaciones: [{ tipo: 'apunta', hacia: `objeto-${id}`, explicacion: 'Guarda la dirección de la copia.' }],
 });

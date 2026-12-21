@@ -97,7 +97,7 @@ function describirRecolector({ recolector, objetos, raices, ajustes, tarjetas }:
         : `El recolector escanea la copia de ${codigo(gris)}`;
     case 'joven-escaneo':
       return gris === undefined
-        ? 'El recolector vacía el edén y el espacio del que ha copiado'
+        ? 'El recolector vacía el edén y el espacio de supervivientes del que ha copiado'
         : `El recolector escanea la copia de ${codigo(gris)}`;
   }
 }
@@ -164,6 +164,8 @@ export function explicarMotivo(motivo: Motivo): string {
       return 'El programa está parado mientras el recolector trabaja. Deja que termine.';
     case 'programa-esperando':
       return 'El programa espera a que el recolector le encuentre sitio. Deja que termine.';
+    case 'recolector-quieto':
+      return 'El recolector está quieto: nadie le ha pedido nada. Escribe `recolectar()` si quieres que pase.';
     case 'en-plena-recoleccion':
       return 'El recolector está a medias y cambiarle las reglas ahora estropearía lo que lleva hecho. Espera a que acabe el ciclo.';
     case 'sin-cambios':
@@ -232,11 +234,13 @@ function narrarCopia({ objeto, desde, hacia, destino, edad }: Extract<Suceso, { 
 }
 
 function narrarVaciado({ joven, liberados, enUso, celdas }: Extract<Suceso, { tipo: 'vacia' }>): Narracion {
-  const que = joven ? 'el edén y el espacio del que ha copiado' : 'la mitad de la que ha copiado';
+  const que = joven
+    ? 'el edén y el espacio de supervivientes del que ha copiado'
+    : 'la mitad de la que ha copiado';
   const texto =
     liberados.length === 0
       ? `El recolector vacía ${que}. No quedaba nada dentro.`
-      : `El recolector vacía ${que} de una vez, sin mirar lo que queda. Desaparecen ${enumerar(liberados)}: ${enCeldas(celdas)}.`;
+      : `El recolector vacía de una vez ${que}, sin mirar lo que queda. ${liberados.length === 1 ? 'Desaparece' : 'Desaparecen'} ${enumerar(liberados)}: ${enCeldas(celdas)}.`;
   const error = enUso.length === 0 ? '' : ` El programa todavía llegaba a ${enumerar(enUso)}.`;
   return solo(`${texto}${error}`, liberados.map(deObjeto));
 }

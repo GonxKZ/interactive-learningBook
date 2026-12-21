@@ -2,7 +2,7 @@
  * El montón como lo ve quien lo mira desde fuera: qué hay en cada celda, dónde queda sitio, a qué objeto
  * lleva cada puntero y a cuáles puede llegar el programa.
  */
-import type { Configuracion, Estado, Objeto, Reenvio } from './tipos.ts';
+import type { Ajustes, Estado, Objeto, Reenvio } from './tipos.ts';
 
 export type NombreDeZona =
   'monton' | 'mitad-baja' | 'mitad-alta' | 'eden' | 'superviviente-1' | 'superviviente-2' | 'vieja';
@@ -24,7 +24,7 @@ export const estaEn = ({ desde, hasta }: Tramo, celda: number): boolean => celda
 type Reparto = readonly [Zona, ...Zona[]];
 
 /** Cómo se reparte el montón según el recolector. */
-export function zonasDe({ celdas, algoritmo, generaciones }: Configuracion): Reparto {
+export function zonasDe({ celdas, algoritmo, generaciones }: Ajustes): Reparto {
   if (algoritmo === 'copiar') {
     const mitad = Math.floor(celdas / 2);
     return [
@@ -46,12 +46,12 @@ export function zonasDe({ celdas, algoritmo, generaciones }: Configuracion): Rep
 }
 
 /** La zona que se llama así, o la primera si este montón no la tiene. */
-export function zona(ajustes: Configuracion, nombre: NombreDeZona): Zona {
+export function zona(ajustes: Ajustes, nombre: NombreDeZona): Zona {
   const zonas = zonasDe(ajustes);
   return zonas.find((una) => una.nombre === nombre) ?? zonas[0];
 }
 
-export function zonaDe(ajustes: Configuracion, celda: number): Zona {
+export function zonaDe(ajustes: Ajustes, celda: number): Zona {
   const zonas = zonasDe(ajustes);
   return zonas.find((una) => estaEn(una, celda)) ?? zonas[0];
 }
@@ -172,7 +172,7 @@ export function alcanzables(estado: Estado): ReadonlySet<string> {
 }
 
 /** Si el recolector marca mientras el programa sigue. */
-export const esConcurrente = ({ modo, algoritmo }: Configuracion): boolean =>
+export const esConcurrente = ({ modo, algoritmo }: Ajustes): boolean =>
   modo === 'concurrente' && (algoritmo === 'marcar-y-barrer' || algoritmo === 'marcar-y-compactar');
 
 /**

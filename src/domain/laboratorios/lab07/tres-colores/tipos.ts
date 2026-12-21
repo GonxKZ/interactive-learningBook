@@ -103,6 +103,9 @@ export interface Configuracion {
   readonly turnos?: readonly Quien[];
 }
 
+/** Lo que hay que recordar de la configuración con la máquina en marcha: todo menos cómo estaba el montón. */
+export type Ajustes = Omit<Configuracion, 'objetos' | 'raices'>;
+
 export interface Objeto {
   readonly id: string;
   /** Celda de la cabecera. */
@@ -176,8 +179,6 @@ export interface Recolector {
   readonly libre: number;
   /** Recolecciones terminadas. */
   readonly ciclos: number;
-  /** Instrucción por la que iba el programa cuando empezó el último ciclo; -1 si no ha empezado ninguno. */
-  readonly inicioEn: number;
   /** Alguien ha pedido una recolección y todavía no ha empezado. */
   readonly pedida: boolean;
 }
@@ -195,6 +196,8 @@ export type Motivo =
   | { readonly tipo: 'programa-detenido' }
   | { readonly tipo: 'programa-parado' }
   | { readonly tipo: 'programa-esperando' }
+  /** Nadie le ha pedido nada y no puede empezar por su cuenta. */
+  | { readonly tipo: 'recolector-quieto' }
   | { readonly tipo: 'en-plena-recoleccion' }
   | { readonly tipo: 'sin-cambios' }
   | { readonly tipo: 'sin-generaciones' }
@@ -233,8 +236,8 @@ export interface Trabajo {
 }
 
 export interface Estado {
-  /** La configuración con la que se juega ahora: el lector puede cambiar la barrera y el modo. */
-  readonly ajustes: Configuracion;
+  /** Las reglas de ahora: el lector puede cambiar la barrera y el modo entre recolección y recolección. */
+  readonly ajustes: Ajustes;
   /** Ordenados por dirección. */
   readonly objetos: readonly Objeto[];
   readonly reenvios: readonly Reenvio[];

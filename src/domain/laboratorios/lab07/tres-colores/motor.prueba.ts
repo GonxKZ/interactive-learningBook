@@ -168,7 +168,10 @@ describe('marcar y barrer con el programa parado', () => {
 
   it('mientras recolecta, el programa no puede dar un paso', () => {
     const programa = [{ tipo: 'apuntar', raiz: 'x', hacia: null }] as const;
-    const recolectando = aplicar(motor.iniciar({ ...conCiclo, programa }), [RECOLECTOR]);
+    const recolectando = aplicar(motor.iniciar({ ...conCiclo, programa }), [
+      { tipo: 'instruccion', instruccion: { tipo: 'recolectar' } },
+      RECOLECTOR,
+    ]);
     expect(motor.alternativas?.(recolectando)).toEqual([RECOLECTOR]);
     const { estado, sucesos } = motor.reducir(recolectando, {
       tipo: 'instruccion',

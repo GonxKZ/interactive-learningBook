@@ -68,12 +68,8 @@ const nombrados = (instruccion: Instruccion): readonly string[] => {
   }
 };
 
-const seLlamaron = ({ objetos, liberados, ajustes }: Estado): ReadonlySet<string> =>
-  new Set([
-    ...objetos.map(({ id }) => id),
-    ...liberados.map(({ id }) => id),
-    ...ajustes.objetos.map(({ id }) => id),
-  ]);
+const seLlamaron = ({ objetos, liberados }: Estado): ReadonlySet<string> =>
+  new Set([...objetos, ...liberados].map(({ id }) => id));
 
 /** Nombres que el programa pondrá más adelante: si el lector usara uno, el programa ya no podría. */
 const reservados = ({ programa, ajustes }: Estado): readonly string[] =>

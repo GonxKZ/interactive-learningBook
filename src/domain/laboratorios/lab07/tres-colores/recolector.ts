@@ -514,7 +514,7 @@ function empezar(quieto: Estado): Paso {
   const estado = pausar(
     con(quieto, {
       pedida: false,
-      inicioEn: quieto.programa.siguiente,
+
       grises: [],
       escondidos: [],
       cursor: 0,

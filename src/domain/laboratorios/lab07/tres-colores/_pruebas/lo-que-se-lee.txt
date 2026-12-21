@@ -1,0 +1,1184 @@
+# Tres colores para no perderse
+
+## marcado-tricolor
+1. El recolector empieza a marcar [3 celdas tocadas]
+   El programa se para y el recolector empieza a marcar. {recolector}
+   Pinta de gris lo que está a un paso de las raíces: `a` y `c`. {objeto-a objeto-c}
+2. El recolector escanea `a` [6 celdas tocadas]
+   El recolector mira los punteros de `a` y lo pinta de negro. Pinta de gris `b`, que aún no había visto. {objeto-a objeto-b}
+3. El recolector escanea `c` [9 celdas tocadas]
+   El recolector mira los punteros de `c` y no encuentra nada nuevo. Lo pinta de negro. {objeto-c}
+4. El recolector escanea `b` [12 celdas tocadas]
+   El recolector mira los punteros de `b` y lo pinta de negro. Pinta de gris `d`, que aún no había visto. {objeto-b objeto-d}
+5. El recolector escanea `d` [15 celdas tocadas]
+   El recolector mira los punteros de `d` y no encuentra nada nuevo. Lo pinta de negro. {objeto-d}
+   No quedan grises. Lo que sigue blanco (`e`, `g` y `f`) es basura para el recolector.
+6. El recolector llega a `a` al barrer [16 celdas tocadas]
+   `a` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-a}
+7. El recolector llega a `e` al barrer [17 celdas tocadas]
+   El recolector libera `e`: 3 celdas desde la 3. {objeto-e}
+8. El recolector llega a `b` al barrer [18 celdas tocadas]
+   `b` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-b}
+9. El recolector llega a `g` al barrer [19 celdas tocadas]
+   El recolector libera `g`: 3 celdas desde la 9. {objeto-g}
+10. El recolector llega a `c` al barrer [20 celdas tocadas]
+   `c` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-c}
+11. El recolector llega a `f` al barrer [21 celdas tocadas]
+   El recolector libera `f`: 3 celdas desde la 15. {objeto-f}
+12. El recolector llega a `d` al barrer [22 celdas tocadas]
+   `d` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-d}
+   Acaba la recolección 1. Ha recuperado 9 celdas de 3 objetos. {recolector}
+
+2. Desaparecen `e`, `f` y `g`. A `e` y a `f` les apunta alguien, sí: se apuntan el uno al otro. Para el recolector eso no cuenta, porque sale de las raíces y ningún camino lleva hasta ellos.
+
+# Un puntero cambia de sitio mientras se marca
+
+## marcado-concurrente-sin-barrera
+1. El recolector empieza a marcar [2 celdas tocadas]
+   El programa se para un momento para que el recolector lea las raíces, y sigue mientras se marca. {recolector}
+   Pinta de gris lo que está a un paso de las raíces: `b` y `a`. {objeto-b objeto-a}
+2. El recolector escanea `b` [5 celdas tocadas]
+   El recolector mira los punteros de `b` y no encuentra nada nuevo. Lo pinta de negro. {objeto-b}
+3. El programa ejecuta `b.izq = c` [6 celdas tocadas]
+   El programa guarda en `b.izq` un puntero a `c`. {objeto-b/izq}
+   Nadie avisa al recolector. Ya terminó con `b` y no volverá a mirarlo, así que no sabe que ahora lleva a `c`, que sigue blanco.
+4. El programa ejecuta `a.izq = null` [7 celdas tocadas]
+   El programa borra `a.izq`, que apuntaba a `c`. {objeto-a/izq}
+   Ningún objeto gris lleva ya a `c`. El programa todavía llega, pero el recolector no lo va a encontrar. {objeto-c}
+5. El recolector escanea `a` [10 celdas tocadas]
+   El recolector mira los punteros de `a` y no encuentra nada nuevo. Lo pinta de negro. {objeto-a}
+6. El recolector para el programa y repasa las raíces [12 celdas tocadas]
+   El programa se para y el recolector lee otra vez las raíces. No hay nada nuevo.
+   No quedan grises. Lo que sigue blanco (`c`) es basura para el recolector. Se equivoca con `c`: el programa todavía llega.
+7. El recolector llega a `b` al barrer [13 celdas tocadas]
+   `b` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-b}
+8. El recolector llega a `a` al barrer [14 celdas tocadas]
+   `a` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-a}
+9. El recolector llega a `c` al barrer [15 celdas tocadas]
+   El recolector libera `c`: 3 celdas desde la 6. El programa todavía lo tenía a mano. {objeto-c}
+   Acaba la recolección 1. Ha recuperado 3 celdas de 1 objeto. {recolector}
+10. El programa ejecuta `leer(c)` [15 celdas tocadas]
+   El programa va a leer `c` y ahí ya no hay nada suyo: el recolector lo liberó mientras lo estaba usando. El programa se detiene.
+
+2. Según quién avance en cada paso hay 15 finales distintos, y en 2 el recolector libera `c`. Siempre hay un puntero que lleva hasta él, pero el recolector mira cada objeto una sola vez: cuando mira `b` todavía no está, y cuando mira `a` ya no está.
+
+# Esconde un objeto
+
+## esconder-un-objeto
+1. El recolector escanea `a` [5 celdas tocadas]
+   El recolector mira los punteros de `a` y lo pinta de negro. Pinta de gris `b` y `c`, que aún no había visto. {objeto-a objeto-b objeto-c}
+2. El recolector escanea `b` [8 celdas tocadas]
+   El recolector mira los punteros de `b` y no encuentra nada nuevo. Lo pinta de negro. {objeto-b}
+3. El recolector escanea `c` [11 celdas tocadas]
+   El recolector mira los punteros de `c` y lo pinta de negro. Pinta de gris `d`, que aún no había visto. {objeto-c objeto-d}
+4. El recolector escanea `d` [14 celdas tocadas]
+   El recolector mira los punteros de `d` y lo pinta de negro. Pinta de gris `e`, que aún no había visto. {objeto-d objeto-e}
+5. El recolector escanea `e` [17 celdas tocadas]
+   El recolector mira los punteros de `e` y no encuentra nada nuevo. Lo pinta de negro. {objeto-e}
+6. El recolector para el programa y repasa las raíces [19 celdas tocadas]
+   El programa se para y el recolector lee otra vez las raíces. No hay nada nuevo.
+   No quedan grises, y tampoco blancos: no hay basura.
+7. El recolector llega a `a` al barrer [20 celdas tocadas]
+   `a` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-a}
+8. El recolector llega a `b` al barrer [21 celdas tocadas]
+   `b` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-b}
+9. El recolector llega a `c` al barrer [22 celdas tocadas]
+   `c` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-c}
+10. El recolector llega a `d` al barrer [23 celdas tocadas]
+   `d` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-d}
+11. El recolector llega a `e` al barrer [24 celdas tocadas]
+   `e` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-e}
+   Acaba la recolección 1 sin haber liberado nada. {recolector}
+
+# El programa avisa antes de borrar
+
+## Con barrera de borrado
+1. El recolector empieza a marcar [2 celdas tocadas]
+   El programa se para un momento para que el recolector lea las raíces, y sigue mientras se marca. {recolector}
+   Pinta de gris lo que está a un paso de las raíces: `b` y `a`. {objeto-b objeto-a}
+2. El recolector escanea `b` [5 celdas tocadas]
+   El recolector mira los punteros de `b` y no encuentra nada nuevo. Lo pinta de negro. {objeto-b}
+3. El programa ejecuta `b.izq = c` [7 celdas tocadas]
+   El programa guarda en `b.izq` un puntero a `c`. {objeto-b/izq}
+4. El programa ejecuta `a.izq = null` [10 celdas tocadas]
+   El programa borra `a.izq`, que apuntaba a `c`. {objeto-a/izq}
+   La barrera pinta de gris `c`, porque se borra un puntero que apuntaba a él. {objeto-c}
+5. El recolector escanea `a` [13 celdas tocadas]
+   El recolector mira los punteros de `a` y no encuentra nada nuevo. Lo pinta de negro. {objeto-a}
+6. El recolector escanea `c` [16 celdas tocadas]
+   El recolector mira los punteros de `c` y no encuentra nada nuevo. Lo pinta de negro. {objeto-c}
+7. El recolector para el programa y mira si queda algo en la cola [17 celdas tocadas]
+   El programa se para y el recolector comprueba que la cola de grises está vacía.
+   No quedan grises, y tampoco blancos: no hay basura.
+8. El recolector llega a `b` al barrer [18 celdas tocadas]
+   `b` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-b}
+9. El recolector llega a `a` al barrer [19 celdas tocadas]
+   `a` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-a}
+10. El recolector llega a `c` al barrer [20 celdas tocadas]
+   `c` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-c}
+   Acaba la recolección 1 sin haber liberado nada. {recolector}
+11. El programa ejecuta `leer(c)` [21 celdas tocadas]
+   El programa lee `c`, que sigue en su sitio.
+   Era la última instrucción del programa.
+
+## Sin barrera
+1. El recolector empieza a marcar [2 celdas tocadas]
+   El programa se para un momento para que el recolector lea las raíces, y sigue mientras se marca. {recolector}
+   Pinta de gris lo que está a un paso de las raíces: `b` y `a`. {objeto-b objeto-a}
+2. El recolector escanea `b` [5 celdas tocadas]
+   El recolector mira los punteros de `b` y no encuentra nada nuevo. Lo pinta de negro. {objeto-b}
+3. El programa ejecuta `b.izq = c` [6 celdas tocadas]
+   El programa guarda en `b.izq` un puntero a `c`. {objeto-b/izq}
+   Nadie avisa al recolector. Ya terminó con `b` y no volverá a mirarlo, así que no sabe que ahora lleva a `c`, que sigue blanco.
+4. El programa ejecuta `a.izq = null` [7 celdas tocadas]
+   El programa borra `a.izq`, que apuntaba a `c`. {objeto-a/izq}
+   Ningún objeto gris lleva ya a `c`. El programa todavía llega, pero el recolector no lo va a encontrar. {objeto-c}
+5. El recolector escanea `a` [10 celdas tocadas]
+   El recolector mira los punteros de `a` y no encuentra nada nuevo. Lo pinta de negro. {objeto-a}
+6. El recolector para el programa y repasa las raíces [12 celdas tocadas]
+   El programa se para y el recolector lee otra vez las raíces. No hay nada nuevo.
+   No quedan grises. Lo que sigue blanco (`c`) es basura para el recolector. Se equivoca con `c`: el programa todavía llega.
+7. El recolector llega a `b` al barrer [13 celdas tocadas]
+   `b` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-b}
+8. El recolector llega a `a` al barrer [14 celdas tocadas]
+   `a` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-a}
+9. El recolector llega a `c` al barrer [15 celdas tocadas]
+   El recolector libera `c`: 3 celdas desde la 6. El programa todavía lo tenía a mano. {objeto-c}
+   Acaba la recolección 1. Ha recuperado 3 celdas de 1 objeto. {recolector}
+10. El programa ejecuta `leer(c)` [15 celdas tocadas]
+   El programa va a leer `c` y ahí ya no hay nada suyo: el recolector lo liberó mientras lo estaba usando. El programa se detiene.
+
+2. Con la barrera hay 17 finales posibles y se pierde un objeto en uso en 0. Para esconder `c` hay que borrar el puntero por el que el recolector iba a llegar, y en ese momento la barrera lo pinta de gris.
+
+# Lo que muere mientras se marca
+
+## Barrera de borrado
+1. El recolector empieza a marcar [1 celda tocada]
+   El programa se para un momento para que el recolector lea las raíces, y sigue mientras se marca. {recolector}
+   Pinta de gris lo que está a un paso de las raíces: `a`. {objeto-a}
+2. El programa ejecuta `a.izq = null` [4 celdas tocadas]
+   El programa borra `a.izq`, que apuntaba a `c`. {objeto-a/izq}
+   La barrera pinta de gris `c`, porque se borra un puntero que apuntaba a él. {objeto-c}
+3. El recolector escanea `a` [7 celdas tocadas]
+   El recolector mira los punteros de `a` y lo pinta de negro. Pinta de gris `b`, que aún no había visto. {objeto-a objeto-b}
+4. El recolector escanea `c` [10 celdas tocadas]
+   El recolector mira los punteros de `c` y lo pinta de negro. Pinta de gris `d`, que aún no había visto. {objeto-c objeto-d}
+5. El recolector escanea `b` [13 celdas tocadas]
+   El recolector mira los punteros de `b` y no encuentra nada nuevo. Lo pinta de negro. {objeto-b}
+6. El recolector escanea `d` [16 celdas tocadas]
+   El recolector mira los punteros de `d` y no encuentra nada nuevo. Lo pinta de negro. {objeto-d}
+7. El recolector para el programa y mira si queda algo en la cola [17 celdas tocadas]
+   El programa se para y el recolector comprueba que la cola de grises está vacía.
+   No quedan grises, y tampoco blancos: no hay basura.
+8. El recolector llega a `a` al barrer [18 celdas tocadas]
+   `a` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-a}
+9. El recolector llega a `b` al barrer [19 celdas tocadas]
+   `b` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-b}
+10. El recolector llega a `c` al barrer [20 celdas tocadas]
+   `c` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-c}
+11. El recolector llega a `d` al barrer [21 celdas tocadas]
+   `d` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-d}
+   Acaba la recolección 1 sin haber liberado nada. {recolector}
+12. El programa ejecuta `leer(b)` [22 celdas tocadas]
+   El programa lee `b`, que sigue en su sitio.
+   Era la última instrucción del programa.
+
+## Barrera de inserción
+1. El recolector empieza a marcar [1 celda tocada]
+   El programa se para un momento para que el recolector lea las raíces, y sigue mientras se marca. {recolector}
+   Pinta de gris lo que está a un paso de las raíces: `a`. {objeto-a}
+2. El programa ejecuta `a.izq = null` [3 celdas tocadas]
+   El programa borra `a.izq`, que apuntaba a `c`. {objeto-a/izq}
+3. El recolector escanea `a` [6 celdas tocadas]
+   El recolector mira los punteros de `a` y lo pinta de negro. Pinta de gris `b`, que aún no había visto. {objeto-a objeto-b}
+4. El recolector escanea `b` [9 celdas tocadas]
+   El recolector mira los punteros de `b` y no encuentra nada nuevo. Lo pinta de negro. {objeto-b}
+5. El recolector para el programa y repasa las raíces [10 celdas tocadas]
+   El programa se para y el recolector lee otra vez las raíces. No hay nada nuevo.
+   No quedan grises. Lo que sigue blanco (`c` y `d`) es basura para el recolector.
+6. El recolector llega a `a` al barrer [11 celdas tocadas]
+   `a` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-a}
+7. El recolector llega a `b` al barrer [12 celdas tocadas]
+   `b` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-b}
+8. El recolector llega a `c` al barrer [13 celdas tocadas]
+   El recolector libera `c`: 3 celdas desde la 6. {objeto-c}
+9. El recolector llega a `d` al barrer [14 celdas tocadas]
+   El recolector libera `d`: 3 celdas desde la 9. {objeto-d}
+   Acaba la recolección 1. Ha recuperado 6 celdas de 2 objetos. {recolector}
+10. El programa ejecuta `leer(b)` [15 celdas tocadas]
+   El programa lee `b`, que sigue en su sitio.
+   Era la última instrucción del programa.
+
+1. Con la de borrado quedan 2 objetos de basura (`c` y `d`) y con la de inserción, 0. La de borrado conserva todo lo que era alcanzable al empezar, aunque muera después. No es un error: se irá en la recolección siguiente.
+
+# Sobra memoria y no cabe
+
+## Barrer
+1. El programa ejecuta `y = nuevo(12)` [0 celdas tocadas]
+   El programa pide 12 celdas seguidas y no caben. Solo quedan 2 celdas libres.
+   Pide una recolección para volver a intentarlo cuando acabe.
+2. El recolector empieza a marcar [2 celdas tocadas]
+   El programa se para y el recolector empieza a marcar. {recolector}
+   Pinta de gris lo que está a un paso de las raíces: `a`. {objeto-a}
+3. El recolector escanea `a` [4 celdas tocadas]
+   El recolector mira los punteros de `a` y lo pinta de negro. Pinta de gris `b`, que aún no había visto. {objeto-a objeto-b}
+4. El recolector escanea `b` [6 celdas tocadas]
+   El recolector mira los punteros de `b` y lo pinta de negro. Pinta de gris `c`, que aún no había visto. {objeto-b objeto-c}
+5. El recolector escanea `c` [8 celdas tocadas]
+   El recolector mira los punteros de `c` y lo pinta de negro. Pinta de gris `d`, que aún no había visto. {objeto-c objeto-d}
+6. El recolector escanea `d` [10 celdas tocadas]
+   El recolector mira los punteros de `d` y lo pinta de negro. Pinta de gris `e`, que aún no había visto. {objeto-d objeto-e}
+7. El recolector escanea `e` [12 celdas tocadas]
+   El recolector mira los punteros de `e` y no encuentra nada nuevo. Lo pinta de negro. {objeto-e}
+   No quedan grises. Lo que sigue blanco (`m`, `n`, `o` y `p`) es basura para el recolector.
+8. El recolector llega a `a` al barrer [13 celdas tocadas]
+   `a` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-a}
+9. El recolector llega a `m` al barrer [14 celdas tocadas]
+   El recolector libera `m`: 8 celdas desde la 6. {objeto-m}
+10. El recolector llega a `b` al barrer [15 celdas tocadas]
+   `b` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-b}
+11. El recolector llega a `n` al barrer [16 celdas tocadas]
+   El recolector libera `n`: 6 celdas desde la 22. {objeto-n}
+12. El recolector llega a `c` al barrer [17 celdas tocadas]
+   `c` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-c}
+13. El recolector llega a `o` al barrer [18 celdas tocadas]
+   El recolector libera `o`: 8 celdas desde la 34. {objeto-o}
+14. El recolector llega a `d` al barrer [19 celdas tocadas]
+   `d` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-d}
+15. El recolector llega a `p` al barrer [20 celdas tocadas]
+   El recolector libera `p`: 7 celdas desde la 50. {objeto-p}
+16. El recolector llega a `e` al barrer [21 celdas tocadas]
+   `e` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-e}
+   Acaba la recolección 1. Ha recuperado 29 celdas de 4 objetos. {recolector}
+17. El programa intenta otra vez `y = nuevo(12)` [21 celdas tocadas]
+   El programa pide 12 celdas seguidas y no caben. Hay 31 celdas libres, pero el hueco más grande es de 8.
+   El recolector ya ha pasado y 12 celdas siguen sin caber. El programa se detiene: se ha quedado sin memoria.
+
+## Barrer y juntar
+1. El programa ejecuta `y = nuevo(12)` [0 celdas tocadas]
+   El programa pide 12 celdas seguidas y no caben. Solo quedan 2 celdas libres.
+   Pide una recolección para volver a intentarlo cuando acabe.
+2. El recolector empieza a marcar [2 celdas tocadas]
+   El programa se para y el recolector empieza a marcar. {recolector}
+   Pinta de gris lo que está a un paso de las raíces: `a`. {objeto-a}
+3. El recolector escanea `a` [4 celdas tocadas]
+   El recolector mira los punteros de `a` y lo pinta de negro. Pinta de gris `b`, que aún no había visto. {objeto-a objeto-b}
+4. El recolector escanea `b` [6 celdas tocadas]
+   El recolector mira los punteros de `b` y lo pinta de negro. Pinta de gris `c`, que aún no había visto. {objeto-b objeto-c}
+5. El recolector escanea `c` [8 celdas tocadas]
+   El recolector mira los punteros de `c` y lo pinta de negro. Pinta de gris `d`, que aún no había visto. {objeto-c objeto-d}
+6. El recolector escanea `d` [10 celdas tocadas]
+   El recolector mira los punteros de `d` y lo pinta de negro. Pinta de gris `e`, que aún no había visto. {objeto-d objeto-e}
+7. El recolector escanea `e` [12 celdas tocadas]
+   El recolector mira los punteros de `e` y no encuentra nada nuevo. Lo pinta de negro. {objeto-e}
+   No quedan grises. Lo que sigue blanco (`m`, `n`, `o` y `p`) es basura para el recolector.
+8. El recolector decide a dónde irá `a` [13 celdas tocadas]
+   `a` ya está en su sitio, la celda 0. {objeto-a}
+9. El recolector decide a dónde irá `m` [14 celdas tocadas]
+   El recolector libera `m`: 8 celdas desde la 6. {objeto-m}
+10. El recolector decide a dónde irá `b` [15 celdas tocadas]
+   `b` irá de la celda 14 a la 6. Todavía no se mueve. {objeto-b}
+11. El recolector decide a dónde irá `n` [16 celdas tocadas]
+   El recolector libera `n`: 6 celdas desde la 22. {objeto-n}
+12. El recolector decide a dónde irá `c` [17 celdas tocadas]
+   `c` irá de la celda 28 a la 14. Todavía no se mueve. {objeto-c}
+13. El recolector decide a dónde irá `o` [18 celdas tocadas]
+   El recolector libera `o`: 8 celdas desde la 34. {objeto-o}
+14. El recolector decide a dónde irá `d` [19 celdas tocadas]
+   `d` irá de la celda 42 a la 20. Todavía no se mueve. {objeto-d}
+15. El recolector decide a dónde irá `p` [20 celdas tocadas]
+   El recolector libera `p`: 7 celdas desde la 50. {objeto-p}
+16. El recolector decide a dónde irá `e` [21 celdas tocadas]
+   `e` irá de la celda 57 a la 28. Todavía no se mueve. {objeto-e}
+17. El recolector corrige las raíces [23 celdas tocadas]
+   Las raíces apuntan a objetos que no se van a mover.
+18. El recolector corrige los punteros de `a` [25 celdas tocadas]
+   El recolector corrige `a.izq` para que lleve al sitio nuevo. {objeto-a/izq}
+19. El recolector corrige los punteros de `b` [27 celdas tocadas]
+   El recolector corrige `b.izq` para que lleve al sitio nuevo. {objeto-b/izq}
+20. El recolector corrige los punteros de `c` [29 celdas tocadas]
+   El recolector corrige `c.izq` para que lleve al sitio nuevo. {objeto-c/izq}
+21. El recolector corrige los punteros de `d` [31 celdas tocadas]
+   El recolector corrige `d.izq` para que lleve al sitio nuevo. {objeto-d/izq}
+22. El recolector lleva `a` a su sitio [32 celdas tocadas]
+   `a` no se mueve de la celda 0. {objeto-a}
+23. El recolector lleva `b` a su sitio [40 celdas tocadas]
+   `b` se muda de la celda 14 a la 6. Los punteros ya lo esperaban ahí. {objeto-b}
+24. El recolector lleva `c` a su sitio [46 celdas tocadas]
+   `c` se muda de la celda 28 a la 14. Los punteros ya lo esperaban ahí. {objeto-c}
+25. El recolector lleva `d` a su sitio [54 celdas tocadas]
+   `d` se muda de la celda 42 a la 20. Los punteros ya lo esperaban ahí. {objeto-d}
+26. El recolector lleva `e` a su sitio [59 celdas tocadas]
+   `e` se muda de la celda 57 a la 28. Los punteros ya lo esperaban ahí. {objeto-e}
+   Acaba la recolección 1. Ha recuperado 29 celdas de 4 objetos. {recolector}
+27. El programa intenta otra vez `y = nuevo(12)` [72 celdas tocadas]
+   El programa reserva 12 celdas para `z`, desde la celda 33, y guarda su dirección en `y`. {objeto-z raiz-y}
+   Era la última instrucción del programa.
+
+2. Quedan 31 celdas libres en 5 huecos, y el más grande es de 8. Un objeto necesita sus celdas seguidas, así que el programa se queda sin memoria con casi media memoria libre. Si el recolector junta lo vivo, cabe.
+
+# Copiar lo vivo y olvidar el resto
+
+## copia-de-cheney
+1. El recolector empieza a copiar [0 celdas tocadas]
+   El programa se para y el recolector empieza a copiar lo vivo a la otra mitad. {recolector}
+2. El recolector sigue la raíz `x` [4 celdas tocadas]
+   El recolector copia `a` a la otra mitad, de la celda 9 a la 24, y deja en el sitio viejo la dirección nueva. {objeto-a}
+3. El recolector escanea la copia de `a` [13 celdas tocadas]
+   El recolector copia `b` a la otra mitad, de la celda 6 a la 27, y deja en el sitio viejo la dirección nueva. {objeto-b}
+   El recolector copia `c` a la otra mitad, de la celda 18 a la 30, y deja en el sitio viejo la dirección nueva. {objeto-c}
+   El recolector termina con `a`: sus punteros ya llevan a los sitios nuevos. {objeto-a}
+4. El recolector escanea la copia de `b` [22 celdas tocadas]
+   El recolector copia `d` a la otra mitad, de la celda 0 a la 33, y deja en el sitio viejo la dirección nueva. {objeto-d}
+   El recolector copia `e` a la otra mitad, de la celda 15 a la 36, y deja en el sitio viejo la dirección nueva. {objeto-e}
+   El recolector termina con `b`: sus punteros ya llevan a los sitios nuevos. {objeto-b}
+5. El recolector escanea la copia de `c` [25 celdas tocadas]
+   `e` ya se había copiado: donde estaba, el recolector lee la dirección nueva, la celda 36, y corrige el puntero.
+   El recolector termina con `c`: sus punteros ya llevan a los sitios nuevos. {objeto-c}
+6. El recolector escanea la copia de `d` [28 celdas tocadas]
+   El recolector termina con `d`: sus punteros ya llevan a los sitios nuevos. {objeto-d}
+7. El recolector escanea la copia de `e` [31 celdas tocadas]
+   `a` ya se había copiado: donde estaba, el recolector lee la dirección nueva, la celda 24, y corrige el puntero.
+   El recolector termina con `e`: sus punteros ya llevan a los sitios nuevos. {objeto-e}
+8. El recolector vacía la mitad de la que ha copiado [32 celdas tocadas]
+   El recolector vacía de una vez la mitad de la que ha copiado, sin mirar lo que queda. Desaparecen `g` y `h`: 6 celdas. {objeto-g objeto-h}
+   Acaba la recolección 1. Ha recuperado 6 celdas de 2 objetos. {recolector}
+
+2. Quedan así: `a`, `b`, `c`, `d` y `e`. Las copias esperan su turno una detrás de otra, en el mismo sitio en que van a vivir, y eso es una cola. Por eso se copia por niveles, sin apuntar nada aparte.
+
+# Cuando casi todo es basura
+
+## Copiar
+1. El recolector empieza a copiar [0 celdas tocadas]
+   El programa se para y el recolector empieza a copiar lo vivo a la otra mitad. {recolector}
+2. El recolector sigue la raíz `x` [4 celdas tocadas]
+   El recolector copia `a` a la otra mitad, de la celda 15 a la 36, y deja en el sitio viejo la dirección nueva. {objeto-a}
+3. El recolector escanea la copia de `a` [10 celdas tocadas]
+   El recolector copia `b` a la otra mitad, de la celda 27 a la 39, y deja en el sitio viejo la dirección nueva. {objeto-b}
+   El recolector termina con `a`: sus punteros ya llevan a los sitios nuevos. {objeto-a}
+4. El recolector escanea la copia de `b` [13 celdas tocadas]
+   El recolector termina con `b`: sus punteros ya llevan a los sitios nuevos. {objeto-b}
+5. El recolector vacía la mitad de la que ha copiado [14 celdas tocadas]
+   El recolector vacía de una vez la mitad de la que ha copiado, sin mirar lo que queda. Desaparecen `c`, `d`, `e`, `f`, `g`, `h`, `i`, `j`, `k` y `l`: 30 celdas. {objeto-c objeto-d objeto-e objeto-f objeto-g objeto-h objeto-i objeto-j objeto-k objeto-l}
+   Acaba la recolección 1. Ha recuperado 30 celdas de 10 objetos. {recolector}
+
+## Marcar y barrer
+1. El recolector empieza a marcar [1 celda tocada]
+   El programa se para y el recolector empieza a marcar. {recolector}
+   Pinta de gris lo que está a un paso de las raíces: `a`. {objeto-a}
+2. El recolector escanea `a` [4 celdas tocadas]
+   El recolector mira los punteros de `a` y lo pinta de negro. Pinta de gris `b`, que aún no había visto. {objeto-a objeto-b}
+3. El recolector escanea `b` [7 celdas tocadas]
+   El recolector mira los punteros de `b` y no encuentra nada nuevo. Lo pinta de negro. {objeto-b}
+   No quedan grises. Lo que sigue blanco (`c`, `d`, `e`, `f`, `g`, `h`, `i`, `j`, `k` y `l`) es basura para el recolector.
+4. El recolector llega a `c` al barrer [8 celdas tocadas]
+   El recolector libera `c`: 3 celdas desde la 0. {objeto-c}
+5. El recolector llega a `d` al barrer [9 celdas tocadas]
+   El recolector libera `d`: 3 celdas desde la 3. {objeto-d}
+6. El recolector llega a `e` al barrer [10 celdas tocadas]
+   El recolector libera `e`: 3 celdas desde la 6. {objeto-e}
+7. El recolector llega a `f` al barrer [11 celdas tocadas]
+   El recolector libera `f`: 3 celdas desde la 9. {objeto-f}
+8. El recolector llega a `g` al barrer [12 celdas tocadas]
+   El recolector libera `g`: 3 celdas desde la 12. {objeto-g}
+9. El recolector llega a `a` al barrer [13 celdas tocadas]
+   `a` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-a}
+10. El recolector llega a `h` al barrer [14 celdas tocadas]
+   El recolector libera `h`: 3 celdas desde la 18. {objeto-h}
+11. El recolector llega a `i` al barrer [15 celdas tocadas]
+   El recolector libera `i`: 3 celdas desde la 21. {objeto-i}
+12. El recolector llega a `j` al barrer [16 celdas tocadas]
+   El recolector libera `j`: 3 celdas desde la 24. {objeto-j}
+13. El recolector llega a `b` al barrer [17 celdas tocadas]
+   `b` se queda donde está. Vuelve a blanco para el ciclo siguiente. {objeto-b}
+14. El recolector llega a `k` al barrer [18 celdas tocadas]
+   El recolector libera `k`: 3 celdas desde la 30. {objeto-k}
+15. El recolector llega a `l` al barrer [19 celdas tocadas]
+   El recolector libera `l`: 3 celdas desde la 33. {objeto-l}
+   Acaba la recolección 1. Ha recuperado 30 celdas de 10 objetos. {recolector}
+
+1. Copiar toca 14 celdas y barrer, 19. Quien barre tiene que pasar por los 12 objetos; quien copia solo toca los 2 vivos y abandona lo demás sin mirarlo. A cambio, la mitad del montón está siempre vacía.
+
+# Juntar sin ordenar, u ordenar al juntar
+
+## Copiar
+1. El recolector empieza a copiar [0 celdas tocadas]
+   El programa se para y el recolector empieza a copiar lo vivo a la otra mitad. {recolector}
+2. El recolector sigue la raíz `x` [4 celdas tocadas]
+   El recolector copia `a` a la otra mitad, de la celda 15 a la 32, y deja en el sitio viejo la dirección nueva. {objeto-a}
+3. El recolector escanea la copia de `a` [10 celdas tocadas]
+   El recolector copia `b` a la otra mitad, de la celda 6 a la 35, y deja en el sitio viejo la dirección nueva. {objeto-b}
+   El recolector termina con `a`: sus punteros ya llevan a los sitios nuevos. {objeto-a}
+4. El recolector escanea la copia de `b` [16 celdas tocadas]
+   El recolector copia `c` a la otra mitad, de la celda 21 a la 38, y deja en el sitio viejo la dirección nueva. {objeto-c}
+   El recolector termina con `b`: sus punteros ya llevan a los sitios nuevos. {objeto-b}
+5. El recolector escanea la copia de `c` [22 celdas tocadas]
+   El recolector copia `d` a la otra mitad, de la celda 0 a la 41, y deja en el sitio viejo la dirección nueva. {objeto-d}
+   El recolector termina con `c`: sus punteros ya llevan a los sitios nuevos. {objeto-c}
+6. El recolector escanea la copia de `d` [28 celdas tocadas]
+   El recolector copia `e` a la otra mitad, de la celda 9 a la 44, y deja en el sitio viejo la dirección nueva. {objeto-e}
+   El recolector termina con `d`: sus punteros ya llevan a los sitios nuevos. {objeto-d}
+7. El recolector escanea la copia de `e` [31 celdas tocadas]
+   El recolector termina con `e`: sus punteros ya llevan a los sitios nuevos. {objeto-e}
+8. El recolector vacía la mitad de la que ha copiado [32 celdas tocadas]
+   El recolector vacía de una vez la mitad de la que ha copiado, sin mirar lo que queda. Desaparecen `m`, `n` y `o`: 9 celdas. {objeto-m objeto-n objeto-o}
+   Acaba la recolección 1. Ha recuperado 9 celdas de 3 objetos. {recolector}
+
+## Compactar
+1. El recolector empieza a marcar [1 celda tocada]
+   El programa se para y el recolector empieza a marcar. {recolector}
+   Pinta de gris lo que está a un paso de las raíces: `a`. {objeto-a}
+2. El recolector escanea `a` [4 celdas tocadas]
+   El recolector mira los punteros de `a` y lo pinta de negro. Pinta de gris `b`, que aún no había visto. {objeto-a objeto-b}
+3. El recolector escanea `b` [7 celdas tocadas]
+   El recolector mira los punteros de `b` y lo pinta de negro. Pinta de gris `c`, que aún no había visto. {objeto-b objeto-c}
+4. El recolector escanea `c` [10 celdas tocadas]
+   El recolector mira los punteros de `c` y lo pinta de negro. Pinta de gris `d`, que aún no había visto. {objeto-c objeto-d}
+5. El recolector escanea `d` [13 celdas tocadas]
+   El recolector mira los punteros de `d` y lo pinta de negro. Pinta de gris `e`, que aún no había visto. {objeto-d objeto-e}
+6. El recolector escanea `e` [16 celdas tocadas]
+   El recolector mira los punteros de `e` y no encuentra nada nuevo. Lo pinta de negro. {objeto-e}
+   No quedan grises. Lo que sigue blanco (`m`, `n` y `o`) es basura para el recolector.
+7. El recolector decide a dónde irá `d` [17 celdas tocadas]
+   `d` ya está en su sitio, la celda 0. {objeto-d}
+8. El recolector decide a dónde irá `m` [18 celdas tocadas]
+   El recolector libera `m`: 3 celdas desde la 3. {objeto-m}
+9. El recolector decide a dónde irá `b` [19 celdas tocadas]
+   `b` irá de la celda 6 a la 3. Todavía no se mueve. {objeto-b}
+10. El recolector decide a dónde irá `e` [20 celdas tocadas]
+   `e` irá de la celda 9 a la 6. Todavía no se mueve. {objeto-e}
+11. El recolector decide a dónde irá `n` [21 celdas tocadas]
+   El recolector libera `n`: 3 celdas desde la 12. {objeto-n}
+12. El recolector decide a dónde irá `a` [22 celdas tocadas]
+   `a` irá de la celda 15 a la 9. Todavía no se mueve. {objeto-a}
+13. El recolector decide a dónde irá `o` [23 celdas tocadas]
+   El recolector libera `o`: 3 celdas desde la 18. {objeto-o}
+14. El recolector decide a dónde irá `c` [24 celdas tocadas]
+   `c` irá de la celda 21 a la 12. Todavía no se mueve. {objeto-c}
+15. El recolector corrige las raíces [25 celdas tocadas]
+   El recolector cambia `x` para que lleve a donde va a estar cada objeto. {raiz-x}
+16. El recolector corrige los punteros de `d` [28 celdas tocadas]
+   El recolector corrige `d.izq` para que lleve al sitio nuevo. {objeto-d/izq}
+17. El recolector corrige los punteros de `b` [31 celdas tocadas]
+   El recolector corrige `b.izq` para que lleve al sitio nuevo. {objeto-b/izq}
+18. El recolector corrige los punteros de `a` [34 celdas tocadas]
+   El recolector corrige `a.izq` para que lleve al sitio nuevo. {objeto-a/izq}
+19. El recolector corrige los punteros de `c` [37 celdas tocadas]
+   Los punteros de `c` llevan a objetos que no se van a mover.
+20. El recolector lleva `d` a su sitio [38 celdas tocadas]
+   `d` no se mueve de la celda 0. {objeto-d}
+21. El recolector lleva `b` a su sitio [41 celdas tocadas]
+   `b` se muda de la celda 6 a la 3. Los punteros ya lo esperaban ahí. {objeto-b}
+22. El recolector lleva `e` a su sitio [44 celdas tocadas]
+   `e` se muda de la celda 9 a la 6. Los punteros ya lo esperaban ahí. {objeto-e}
+23. El recolector lleva `a` a su sitio [47 celdas tocadas]
+   `a` se muda de la celda 15 a la 9. Los punteros ya lo esperaban ahí. {objeto-a}
+24. El recolector lleva `c` a su sitio [50 celdas tocadas]
+   `c` se muda de la celda 21 a la 12. Los punteros ya lo esperaban ahí. {objeto-c}
+   Acaba la recolección 1. Ha recuperado 9 celdas de 3 objetos. {recolector}
+
+1. Recorrer la lista después de copiar avanza 12 celdas en total; después de compactar hay que ir y venir 33. Copiar coloca los nodos en el orden en que los encuentra. Compactar los empuja hacia un lado y respeta el orden que tenían, bueno o malo.
+
+# Casi todo muere joven
+
+## Por generaciones
+1. El programa ejecuta `t = nuevo(3)` [4 celdas tocadas]
+   El programa reserva 3 celdas para `e`, desde la celda 0, y guarda su dirección en `t`. {objeto-e raiz-t}
+2. El programa ejecuta `t = nuevo(3)` [8 celdas tocadas]
+   El programa reserva 3 celdas para `f`, desde la celda 3, y guarda su dirección en `t`. {objeto-f raiz-t}
+3. El programa ejecuta `t = nuevo(3)` [12 celdas tocadas]
+   El programa reserva 3 celdas para `g`, desde la celda 6, y guarda su dirección en `t`. {objeto-g raiz-t}
+4. El programa ejecuta `t = nuevo(3)` [16 celdas tocadas]
+   El programa reserva 3 celdas para `h`, desde la celda 9, y guarda su dirección en `t`. {objeto-h raiz-t}
+5. El programa ejecuta `t = nuevo(3)` [16 celdas tocadas]
+   El programa pide 3 celdas seguidas y no caben. Solo quedan 0 celdas libres.
+   Pide una recolección para volver a intentarlo cuando acabe.
+6. El recolector empieza por la generación joven [16 celdas tocadas]
+   El programa se para y empieza una recolección joven. A los objetos viejos los da por vivos sin mirarlos. {recolector}
+7. El recolector sigue la raíz `s` [17 celdas tocadas]
+   La raíz `s` lleva a `a`, que es viejo: aquí no hay nada que copiar.
+8. El recolector sigue la raíz `t` [21 celdas tocadas]
+   El recolector copia `h` al espacio de supervivientes vacío, de la celda 9 a la 16, y deja en el sitio viejo la dirección nueva. Ya ha sobrevivido a 1 recolección. {objeto-h}
+9. El recolector escanea la copia de `h` [23 celdas tocadas]
+   El recolector termina con `h`: sus punteros ya llevan a los sitios nuevos. {objeto-h}
+10. El recolector vacía el edén y el espacio de supervivientes del que ha copiado [24 celdas tocadas]
+   El recolector vacía de una vez el edén y el espacio de supervivientes del que ha copiado, sin mirar lo que queda. Desaparecen `e`, `f` y `g`: 9 celdas. {objeto-e objeto-f objeto-g}
+   Acaba la recolección 1. Ha recuperado 9 celdas de 3 objetos. {recolector}
+11. El programa intenta otra vez `t = nuevo(3)` [28 celdas tocadas]
+   El programa reserva 3 celdas para `i`, desde la celda 0, y guarda su dirección en `t`. {objeto-i raiz-t}
+12. El programa ejecuta `t = nuevo(3)` [32 celdas tocadas]
+   El programa reserva 3 celdas para `j`, desde la celda 3, y guarda su dirección en `t`. {objeto-j raiz-t}
+13. El programa ejecuta `t = nuevo(3)` [36 celdas tocadas]
+   El programa reserva 3 celdas para `k`, desde la celda 6, y guarda su dirección en `t`. {objeto-k raiz-t}
+14. El programa ejecuta `t = nuevo(3)` [40 celdas tocadas]
+   El programa reserva 3 celdas para `l`, desde la celda 9, y guarda su dirección en `t`. {objeto-l raiz-t}
+15. El programa ejecuta `t = nuevo(3)` [40 celdas tocadas]
+   El programa pide 3 celdas seguidas y no caben. Solo quedan 0 celdas libres.
+   Pide una recolección para volver a intentarlo cuando acabe.
+16. El recolector empieza por la generación joven [40 celdas tocadas]
+   El programa se para y empieza una recolección joven. A los objetos viejos los da por vivos sin mirarlos. {recolector}
+17. El recolector sigue la raíz `s` [41 celdas tocadas]
+   La raíz `s` lleva a `a`, que es viejo: aquí no hay nada que copiar.
+18. El recolector sigue la raíz `t` [45 celdas tocadas]
+   El recolector copia `l` al espacio de supervivientes vacío, de la celda 9 a la 12, y deja en el sitio viejo la dirección nueva. Ya ha sobrevivido a 1 recolección. {objeto-l}
+19. El recolector escanea la copia de `l` [47 celdas tocadas]
+   El recolector termina con `l`: sus punteros ya llevan a los sitios nuevos. {objeto-l}
+20. El recolector vacía el edén y el espacio de supervivientes del que ha copiado [48 celdas tocadas]
+   El recolector vacía de una vez el edén y el espacio de supervivientes del que ha copiado, sin mirar lo que queda. Desaparecen `i`, `j`, `k` y `h`: 12 celdas. {objeto-i objeto-j objeto-k objeto-h}
+   Acaba la recolección 2. Ha recuperado 12 celdas de 4 objetos. {recolector}
+21. El programa intenta otra vez `t = nuevo(3)` [52 celdas tocadas]
+   El programa reserva 3 celdas para `m`, desde la celda 0, y guarda su dirección en `t`. {objeto-m raiz-t}
+22. El programa ejecuta `t = nuevo(3)` [56 celdas tocadas]
+   El programa reserva 3 celdas para `n`, desde la celda 3, y guarda su dirección en `t`. {objeto-n raiz-t}
+23. El programa ejecuta `t = nuevo(3)` [60 celdas tocadas]
+   El programa reserva 3 celdas para `o`, desde la celda 6, y guarda su dirección en `t`. {objeto-o raiz-t}
+24. El programa ejecuta `t = nuevo(3)` [64 celdas tocadas]
+   El programa reserva 3 celdas para `p`, desde la celda 9, y guarda su dirección en `t`. {objeto-p raiz-t}
+25. El programa ejecuta `t = nuevo(3)` [64 celdas tocadas]
+   El programa pide 3 celdas seguidas y no caben. Solo quedan 0 celdas libres.
+   Pide una recolección para volver a intentarlo cuando acabe.
+26. El recolector empieza por la generación joven [64 celdas tocadas]
+   El programa se para y empieza una recolección joven. A los objetos viejos los da por vivos sin mirarlos. {recolector}
+27. El recolector sigue la raíz `s` [65 celdas tocadas]
+   La raíz `s` lleva a `a`, que es viejo: aquí no hay nada que copiar.
+28. El recolector sigue la raíz `t` [69 celdas tocadas]
+   El recolector copia `p` al espacio de supervivientes vacío, de la celda 9 a la 16, y deja en el sitio viejo la dirección nueva. Ya ha sobrevivido a 1 recolección. {objeto-p}
+29. El recolector escanea la copia de `p` [71 celdas tocadas]
+   El recolector termina con `p`: sus punteros ya llevan a los sitios nuevos. {objeto-p}
+30. El recolector vacía el edén y el espacio de supervivientes del que ha copiado [72 celdas tocadas]
+   El recolector vacía de una vez el edén y el espacio de supervivientes del que ha copiado, sin mirar lo que queda. Desaparecen `m`, `n`, `o` y `l`: 12 celdas. {objeto-m objeto-n objeto-o objeto-l}
+   Acaba la recolección 3. Ha recuperado 12 celdas de 4 objetos. {recolector}
+31. El programa intenta otra vez `t = nuevo(3)` [76 celdas tocadas]
+   El programa reserva 3 celdas para `q`, desde la celda 0, y guarda su dirección en `t`. {objeto-q raiz-t}
+32. El programa ejecuta `t = nuevo(3)` [80 celdas tocadas]
+   El programa reserva 3 celdas para `r`, desde la celda 3, y guarda su dirección en `t`. {objeto-r raiz-t}
+33. El programa ejecuta `t = nuevo(3)` [84 celdas tocadas]
+   El programa reserva 3 celdas para `s`, desde la celda 6, y guarda su dirección en `t`. {objeto-s raiz-t}
+34. El programa ejecuta `t = nuevo(3)` [88 celdas tocadas]
+   El programa reserva 3 celdas para `t`, desde la celda 9, y guarda su dirección en `t`. {objeto-t raiz-t}
+   Era la última instrucción del programa.
+
+## Copiándolo todo
+1. El programa ejecuta `t = nuevo(3)` [4 celdas tocadas]
+   El programa reserva 3 celdas para `e`, desde la celda 12, y guarda su dirección en `t`. {objeto-e raiz-t}
+2. El programa ejecuta `t = nuevo(3)` [8 celdas tocadas]
+   El programa reserva 3 celdas para `f`, desde la celda 15, y guarda su dirección en `t`. {objeto-f raiz-t}
+3. El programa ejecuta `t = nuevo(3)` [12 celdas tocadas]
+   El programa reserva 3 celdas para `g`, desde la celda 18, y guarda su dirección en `t`. {objeto-g raiz-t}
+4. El programa ejecuta `t = nuevo(3)` [16 celdas tocadas]
+   El programa reserva 3 celdas para `h`, desde la celda 21, y guarda su dirección en `t`. {objeto-h raiz-t}
+5. El programa ejecuta `t = nuevo(3)` [16 celdas tocadas]
+   El programa pide 3 celdas seguidas y no caben. Solo quedan 0 celdas libres.
+   Pide una recolección para volver a intentarlo cuando acabe.
+6. El recolector empieza a copiar [16 celdas tocadas]
+   El programa se para y el recolector empieza a copiar lo vivo a la otra mitad. {recolector}
+7. El recolector sigue la raíz `s` [20 celdas tocadas]
+   El recolector copia `a` a la otra mitad, de la celda 0 a la 24, y deja en el sitio viejo la dirección nueva. {objeto-a}
+8. El recolector sigue la raíz `t` [24 celdas tocadas]
+   El recolector copia `h` a la otra mitad, de la celda 21 a la 27, y deja en el sitio viejo la dirección nueva. {objeto-h}
+9. El recolector escanea la copia de `a` [33 celdas tocadas]
+   El recolector copia `b` a la otra mitad, de la celda 3 a la 30, y deja en el sitio viejo la dirección nueva. {objeto-b}
+   El recolector copia `c` a la otra mitad, de la celda 6 a la 33, y deja en el sitio viejo la dirección nueva. {objeto-c}
+   El recolector termina con `a`: sus punteros ya llevan a los sitios nuevos. {objeto-a}
+10. El recolector escanea la copia de `h` [35 celdas tocadas]
+   El recolector termina con `h`: sus punteros ya llevan a los sitios nuevos. {objeto-h}
+11. El recolector escanea la copia de `b` [41 celdas tocadas]
+   El recolector copia `d` a la otra mitad, de la celda 9 a la 36, y deja en el sitio viejo la dirección nueva. {objeto-d}
+   El recolector termina con `b`: sus punteros ya llevan a los sitios nuevos. {objeto-b}
+12. El recolector escanea la copia de `c` [44 celdas tocadas]
+   El recolector termina con `c`: sus punteros ya llevan a los sitios nuevos. {objeto-c}
+13. El recolector escanea la copia de `d` [47 celdas tocadas]
+   El recolector termina con `d`: sus punteros ya llevan a los sitios nuevos. {objeto-d}
+14. El recolector vacía la mitad de la que ha copiado [48 celdas tocadas]
+   El recolector vacía de una vez la mitad de la que ha copiado, sin mirar lo que queda. Desaparecen `e`, `f` y `g`: 9 celdas. {objeto-e objeto-f objeto-g}
+   Acaba la recolección 1. Ha recuperado 9 celdas de 3 objetos. {recolector}
+15. El programa intenta otra vez `t = nuevo(3)` [52 celdas tocadas]
+   El programa reserva 3 celdas para `i`, desde la celda 39, y guarda su dirección en `t`. {objeto-i raiz-t}
+16. El programa ejecuta `t = nuevo(3)` [56 celdas tocadas]
+   El programa reserva 3 celdas para `j`, desde la celda 42, y guarda su dirección en `t`. {objeto-j raiz-t}
+17. El programa ejecuta `t = nuevo(3)` [60 celdas tocadas]
+   El programa reserva 3 celdas para `k`, desde la celda 45, y guarda su dirección en `t`. {objeto-k raiz-t}
+18. El programa ejecuta `t = nuevo(3)` [60 celdas tocadas]
+   El programa pide 3 celdas seguidas y no caben. Solo quedan 0 celdas libres.
+   Pide una recolección para volver a intentarlo cuando acabe.
+19. El recolector empieza a copiar [60 celdas tocadas]
+   El programa se para y el recolector empieza a copiar lo vivo a la otra mitad. {recolector}
+20. El recolector sigue la raíz `s` [64 celdas tocadas]
+   El recolector copia `a` a la otra mitad, de la celda 24 a la 0, y deja en el sitio viejo la dirección nueva. {objeto-a}
+21. El recolector sigue la raíz `t` [68 celdas tocadas]
+   El recolector copia `k` a la otra mitad, de la celda 45 a la 3, y deja en el sitio viejo la dirección nueva. {objeto-k}
+22. El recolector escanea la copia de `a` [77 celdas tocadas]
+   El recolector copia `b` a la otra mitad, de la celda 30 a la 6, y deja en el sitio viejo la dirección nueva. {objeto-b}
+   El recolector copia `c` a la otra mitad, de la celda 33 a la 9, y deja en el sitio viejo la dirección nueva. {objeto-c}
+   El recolector termina con `a`: sus punteros ya llevan a los sitios nuevos. {objeto-a}
+23. El recolector escanea la copia de `k` [79 celdas tocadas]
+   El recolector termina con `k`: sus punteros ya llevan a los sitios nuevos. {objeto-k}
+24. El recolector escanea la copia de `b` [85 celdas tocadas]
+   El recolector copia `d` a la otra mitad, de la celda 36 a la 12, y deja en el sitio viejo la dirección nueva. {objeto-d}
+   El recolector termina con `b`: sus punteros ya llevan a los sitios nuevos. {objeto-b}
+25. El recolector escanea la copia de `c` [88 celdas tocadas]
+   El recolector termina con `c`: sus punteros ya llevan a los sitios nuevos. {objeto-c}
+26. El recolector escanea la copia de `d` [91 celdas tocadas]
+   El recolector termina con `d`: sus punteros ya llevan a los sitios nuevos. {objeto-d}
+27. El recolector vacía la mitad de la que ha copiado [92 celdas tocadas]
+   El recolector vacía de una vez la mitad de la que ha copiado, sin mirar lo que queda. Desaparecen `h`, `i` y `j`: 9 celdas. {objeto-h objeto-i objeto-j}
+   Acaba la recolección 2. Ha recuperado 9 celdas de 3 objetos. {recolector}
+28. El programa intenta otra vez `t = nuevo(3)` [96 celdas tocadas]
+   El programa reserva 3 celdas para `l`, desde la celda 15, y guarda su dirección en `t`. {objeto-l raiz-t}
+29. El programa ejecuta `t = nuevo(3)` [100 celdas tocadas]
+   El programa reserva 3 celdas para `m`, desde la celda 18, y guarda su dirección en `t`. {objeto-m raiz-t}
+30. El programa ejecuta `t = nuevo(3)` [104 celdas tocadas]
+   El programa reserva 3 celdas para `n`, desde la celda 21, y guarda su dirección en `t`. {objeto-n raiz-t}
+31. El programa ejecuta `t = nuevo(3)` [104 celdas tocadas]
+   El programa pide 3 celdas seguidas y no caben. Solo quedan 0 celdas libres.
+   Pide una recolección para volver a intentarlo cuando acabe.
+32. El recolector empieza a copiar [104 celdas tocadas]
+   El programa se para y el recolector empieza a copiar lo vivo a la otra mitad. {recolector}
+33. El recolector sigue la raíz `s` [108 celdas tocadas]
+   El recolector copia `a` a la otra mitad, de la celda 0 a la 24, y deja en el sitio viejo la dirección nueva. {objeto-a}
+34. El recolector sigue la raíz `t` [112 celdas tocadas]
+   El recolector copia `n` a la otra mitad, de la celda 21 a la 27, y deja en el sitio viejo la dirección nueva. {objeto-n}
+35. El recolector escanea la copia de `a` [121 celdas tocadas]
+   El recolector copia `b` a la otra mitad, de la celda 6 a la 30, y deja en el sitio viejo la dirección nueva. {objeto-b}
+   El recolector copia `c` a la otra mitad, de la celda 9 a la 33, y deja en el sitio viejo la dirección nueva. {objeto-c}
+   El recolector termina con `a`: sus punteros ya llevan a los sitios nuevos. {objeto-a}
+36. El recolector escanea la copia de `n` [123 celdas tocadas]
+   El recolector termina con `n`: sus punteros ya llevan a los sitios nuevos. {objeto-n}
+37. El recolector escanea la copia de `b` [129 celdas tocadas]
+   El recolector copia `d` a la otra mitad, de la celda 12 a la 36, y deja en el sitio viejo la dirección nueva. {objeto-d}
+   El recolector termina con `b`: sus punteros ya llevan a los sitios nuevos. {objeto-b}
+38. El recolector escanea la copia de `c` [132 celdas tocadas]
+   El recolector termina con `c`: sus punteros ya llevan a los sitios nuevos. {objeto-c}
+39. El recolector escanea la copia de `d` [135 celdas tocadas]
+   El recolector termina con `d`: sus punteros ya llevan a los sitios nuevos. {objeto-d}
+40. El recolector vacía la mitad de la que ha copiado [136 celdas tocadas]
+   El recolector vacía de una vez la mitad de la que ha copiado, sin mirar lo que queda. Desaparecen `k`, `l` y `m`: 9 celdas. {objeto-k objeto-l objeto-m}
+   Acaba la recolección 3. Ha recuperado 9 celdas de 3 objetos. {recolector}
+41. El programa intenta otra vez `t = nuevo(3)` [140 celdas tocadas]
+   El programa reserva 3 celdas para `o`, desde la celda 39, y guarda su dirección en `t`. {objeto-o raiz-t}
+42. El programa ejecuta `t = nuevo(3)` [144 celdas tocadas]
+   El programa reserva 3 celdas para `p`, desde la celda 42, y guarda su dirección en `t`. {objeto-p raiz-t}
+43. El programa ejecuta `t = nuevo(3)` [148 celdas tocadas]
+   El programa reserva 3 celdas para `q`, desde la celda 45, y guarda su dirección en `t`. {objeto-q raiz-t}
+44. El programa ejecuta `t = nuevo(3)` [148 celdas tocadas]
+   El programa pide 3 celdas seguidas y no caben. Solo quedan 0 celdas libres.
+   Pide una recolección para volver a intentarlo cuando acabe.
+45. El recolector empieza a copiar [148 celdas tocadas]
+   El programa se para y el recolector empieza a copiar lo vivo a la otra mitad. {recolector}
+46. El recolector sigue la raíz `s` [152 celdas tocadas]
+   El recolector copia `a` a la otra mitad, de la celda 24 a la 0, y deja en el sitio viejo la dirección nueva. {objeto-a}
+47. El recolector sigue la raíz `t` [156 celdas tocadas]
+   El recolector copia `q` a la otra mitad, de la celda 45 a la 3, y deja en el sitio viejo la dirección nueva. {objeto-q}
+48. El recolector escanea la copia de `a` [165 celdas tocadas]
+   El recolector copia `b` a la otra mitad, de la celda 30 a la 6, y deja en el sitio viejo la dirección nueva. {objeto-b}
+   El recolector copia `c` a la otra mitad, de la celda 33 a la 9, y deja en el sitio viejo la dirección nueva. {objeto-c}
+   El recolector termina con `a`: sus punteros ya llevan a los sitios nuevos. {objeto-a}
+49. El recolector escanea la copia de `q` [167 celdas tocadas]
+   El recolector termina con `q`: sus punteros ya llevan a los sitios nuevos. {objeto-q}
+50. El recolector escanea la copia de `b` [173 celdas tocadas]
+   El recolector copia `d` a la otra mitad, de la celda 36 a la 12, y deja en el sitio viejo la dirección nueva. {objeto-d}
+   El recolector termina con `b`: sus punteros ya llevan a los sitios nuevos. {objeto-b}
+51. El recolector escanea la copia de `c` [176 celdas tocadas]
+   El recolector termina con `c`: sus punteros ya llevan a los sitios nuevos. {objeto-c}
+52. El recolector escanea la copia de `d` [179 celdas tocadas]
+   El recolector termina con `d`: sus punteros ya llevan a los sitios nuevos. {objeto-d}
+53. El recolector vacía la mitad de la que ha copiado [180 celdas tocadas]
+   El recolector vacía de una vez la mitad de la que ha copiado, sin mirar lo que queda. Desaparecen `n`, `o` y `p`: 9 celdas. {objeto-n objeto-o objeto-p}
+   Acaba la recolección 4. Ha recuperado 9 celdas de 3 objetos. {recolector}
+54. El programa intenta otra vez `t = nuevo(3)` [184 celdas tocadas]
+   El programa reserva 3 celdas para `r`, desde la celda 15, y guarda su dirección en `t`. {objeto-r raiz-t}
+55. El programa ejecuta `t = nuevo(3)` [188 celdas tocadas]
+   El programa reserva 3 celdas para `s`, desde la celda 18, y guarda su dirección en `t`. {objeto-s raiz-t}
+56. El programa ejecuta `t = nuevo(3)` [192 celdas tocadas]
+   El programa reserva 3 celdas para `t`, desde la celda 21, y guarda su dirección en `t`. {objeto-t raiz-t}
+   Era la última instrucción del programa.
+
+1. El de las generaciones recolecta 3 veces y toca 24 celdas; el otro recolecta 4 y toca 128. Los cuatro objetos que viven siempre están en la generación vieja y la recolección joven no los toca. Quien lo copia todo se los lleva de una mitad a otra cada vez.
+
+# Un objeto viejo sujeta a uno joven
+
+## Con tarjetas
+1. El programa ejecuta `t = nuevo(2)` [3 celdas tocadas]
+   El programa reserva 2 celdas para `y`, desde la celda 0, y guarda su dirección en `t`. {objeto-y raiz-t}
+2. El programa ejecuta `v.izq = y` [5 celdas tocadas]
+   El programa guarda en `v.izq` un puntero a `y`. {objeto-v/izq}
+   La barrera ensucia la tarjeta 1: ahí, en `v`, se ha escrito un puntero. {tarjeta-1}
+3. El programa ejecuta `t = nuevo(2)` [8 celdas tocadas]
+   El programa reserva 2 celdas para `z`, desde la celda 2, y guarda su dirección en `t`. {objeto-z raiz-t}
+4. El programa ejecuta `recolectar()` [8 celdas tocadas]
+   El programa pide una recolección.
+5. El recolector empieza por la generación joven [8 celdas tocadas]
+   El programa se para y empieza una recolección joven. A los objetos viejos los da por vivos sin mirarlos. {recolector}
+6. El recolector sigue la raíz `s` [9 celdas tocadas]
+   La raíz `s` lleva a `v`, que es viejo: aquí no hay nada que copiar.
+7. El recolector sigue la raíz `u` [10 celdas tocadas]
+   La raíz `u` lleva a `w`, que es viejo: aquí no hay nada que copiar.
+8. El recolector sigue la raíz `t` [13 celdas tocadas]
+   El recolector copia `z` al espacio de supervivientes vacío, de la celda 2 a la 16, y deja en el sitio viejo la dirección nueva. Ya ha sobrevivido a 1 recolección. {objeto-z}
+9. El recolector mira la tarjeta 1 [18 celdas tocadas]
+   El recolector copia `y` al espacio de supervivientes vacío, de la celda 0 a la 18, y deja en el sitio viejo la dirección nueva. Ya ha sobrevivido a 1 recolección. {objeto-y}
+   La tarjeta 1 sigue sucia: lo que cuelga de ella todavía es joven.
+10. El recolector escanea la copia de `z` [20 celdas tocadas]
+   El recolector termina con `z`: sus punteros ya llevan a los sitios nuevos. {objeto-z}
+11. El recolector escanea la copia de `y` [22 celdas tocadas]
+   El recolector termina con `y`: sus punteros ya llevan a los sitios nuevos. {objeto-y}
+12. El recolector vacía el edén y el espacio de supervivientes del que ha copiado [23 celdas tocadas]
+   El recolector vacía el edén y el espacio de supervivientes del que ha copiado. No quedaba nada dentro.
+   Acaba la recolección 1 sin haber liberado nada. {recolector}
+13. El programa ejecuta `leer(y)` [24 celdas tocadas]
+   El programa lee `y`, que sigue en su sitio.
+14. El programa ejecuta `recolectar()` [24 celdas tocadas]
+   El programa pide una recolección.
+15. El recolector empieza por la generación joven [24 celdas tocadas]
+   El programa se para y empieza una recolección joven. A los objetos viejos los da por vivos sin mirarlos. {recolector}
+16. El recolector sigue la raíz `s` [25 celdas tocadas]
+   La raíz `s` lleva a `v`, que es viejo: aquí no hay nada que copiar.
+17. El recolector sigue la raíz `u` [26 celdas tocadas]
+   La raíz `u` lleva a `w`, que es viejo: aquí no hay nada que copiar.
+18. El recolector sigue la raíz `t` [29 celdas tocadas]
+   El recolector copia `z` a la generación vieja, de la celda 16 a la 26, y deja en el sitio viejo la dirección nueva. Ha sobrevivido a 2 recolecciones y deja de ser joven. {objeto-z}
+19. El recolector mira la tarjeta 1 [34 celdas tocadas]
+   El recolector copia `y` a la generación vieja, de la celda 18 a la 28, y deja en el sitio viejo la dirección nueva. Ha sobrevivido a 2 recolecciones y deja de ser joven. {objeto-y}
+   La tarjeta 1 queda limpia: ya no lleva a ningún objeto joven. {tarjeta-1}
+20. El recolector escanea la copia de `z` [36 celdas tocadas]
+   El recolector termina con `z`: sus punteros ya llevan a los sitios nuevos. {objeto-z}
+21. El recolector escanea la copia de `y` [38 celdas tocadas]
+   El recolector termina con `y`: sus punteros ya llevan a los sitios nuevos. {objeto-y}
+22. El recolector vacía el edén y el espacio de supervivientes del que ha copiado [39 celdas tocadas]
+   El recolector vacía el edén y el espacio de supervivientes del que ha copiado. No quedaba nada dentro.
+   Acaba la recolección 2 sin haber liberado nada. {recolector}
+23. El programa ejecuta `leer(y)` [40 celdas tocadas]
+   El programa lee `y`, que sigue en su sitio.
+   Era la última instrucción del programa.
+
+## Sin tarjetas
+1. El programa ejecuta `t = nuevo(2)` [3 celdas tocadas]
+   El programa reserva 2 celdas para `y`, desde la celda 0, y guarda su dirección en `t`. {objeto-y raiz-t}
+2. El programa ejecuta `v.izq = y` [4 celdas tocadas]
+   El programa guarda en `v.izq` un puntero a `y`. {objeto-v/izq}
+   Nadie apunta que un objeto viejo, `v`, lleva ahora a uno joven, `y`.
+3. El programa ejecuta `t = nuevo(2)` [7 celdas tocadas]
+   El programa reserva 2 celdas para `z`, desde la celda 2, y guarda su dirección en `t`. {objeto-z raiz-t}
+4. El programa ejecuta `recolectar()` [7 celdas tocadas]
+   El programa pide una recolección.
+5. El recolector empieza por la generación joven [7 celdas tocadas]
+   El programa se para y empieza una recolección joven. A los objetos viejos los da por vivos sin mirarlos. {recolector}
+6. El recolector sigue la raíz `s` [8 celdas tocadas]
+   La raíz `s` lleva a `v`, que es viejo: aquí no hay nada que copiar.
+7. El recolector sigue la raíz `u` [9 celdas tocadas]
+   La raíz `u` lleva a `w`, que es viejo: aquí no hay nada que copiar.
+8. El recolector sigue la raíz `t` [12 celdas tocadas]
+   El recolector copia `z` al espacio de supervivientes vacío, de la celda 2 a la 16, y deja en el sitio viejo la dirección nueva. Ya ha sobrevivido a 1 recolección. {objeto-z}
+9. El recolector escanea la copia de `z` [14 celdas tocadas]
+   El recolector termina con `z`: sus punteros ya llevan a los sitios nuevos. {objeto-z}
+10. El recolector vacía el edén y el espacio de supervivientes del que ha copiado [15 celdas tocadas]
+   El recolector vacía de una vez el edén y el espacio de supervivientes del que ha copiado, sin mirar lo que queda. Desaparece `y`: 2 celdas. El programa todavía llegaba a `y`. {objeto-y}
+   Acaba la recolección 1. Ha recuperado 2 celdas de 1 objeto. {recolector}
+11. El programa ejecuta `leer(y)` [15 celdas tocadas]
+   El programa va a leer `y` y ahí ya no hay nada suyo: el recolector lo liberó mientras lo estaba usando. El programa se detiene.
+
+2. Con tarjetas, `y` sobrevive; sin ellas, desaparece. El recolector no recorre los objetos viejos: mira solo las tarjetas sucias. Si nadie marcó la de `v`, el único puntero que llevaba a `y` no existe para él.
+
+# Libre
+
+## libre
+1. El programa ejecuta `b.izq = e` [1 celda tocada]
+   El programa guarda en `b.izq` un puntero a `e`. {objeto-b/izq}
+2. El programa ejecuta `c.izq = null` [2 celdas tocadas]
+   El programa borra `c.izq`, que apuntaba a `e`. {objeto-c/izq}
+3. El programa ejecuta `leer(e)` [3 celdas tocadas]
+   El programa lee `e`, que sigue en su sitio.
+   Era la última instrucción del programa.
+
+## El lector se equivoca de todas las maneras
+1. El recolector empieza a marcar [2 celdas tocadas]
+   El programa se para un momento para que el recolector lea las raíces, y sigue mientras se marca. {recolector}
+   Pinta de gris lo que está a un paso de las raíces: `a`. {objeto-a}
+2. Escribes `leer(q)` [2 celdas tocadas]
+   No hay ningún objeto que se llame `q`.
+3. Escribes `leer(b)` [3 celdas tocadas]
+   El programa lee `b`, que sigue en su sitio.
+4. Escribes `nada = a` [3 celdas tocadas]
+   El programa no tiene ninguna variable que se llame `nada`.
+5. Escribes `nada = nuevo(2)` [3 celdas tocadas]
+   El programa no tiene ninguna variable que se llame `nada`.
+6. Escribes `b.der = null` [3 celdas tocadas]
+   El objeto `b` no tiene ningún campo `der`.
+7. Escribes `b.campo4 = null` [3 celdas tocadas]
+   El objeto `b` no tiene ningún campo `campo4`.
+8. Escribes `r = nuevo(1)` [3 celdas tocadas]
+   Un objeto con 1 campo no puede ocupar 1 celda: hacen falta una para la cabecera y otra por campo, y tiene que caber en el montón.
+9. Escribes `r = nuevo(13)` [3 celdas tocadas]
+   Un objeto con 2 campos no puede ocupar 13 celdas: hacen falta una para la cabecera y otra por campo, y tiene que caber en el montón.
+10. Escribes `r = nuevo(2)` [3 celdas tocadas]
+   El nombre `a` ya es de otro objeto o lo va a usar el programa.
+11. Escribes `r = nuevo(2)` [3 celdas tocadas]
+   No se puede llamar `Mal` a un objeto: tiene que empezar por una letra minúscula y llevar solo minúsculas y cifras.
+12. Haces que el programa espere mientras se marca [3 celdas tocadas]
+   El recolector está a medias y cambiarle las reglas ahora estropearía lo que lleva hecho. Espera a que acabe el ciclo.
+13. Pones la barrera de tarjetas [3 celdas tocadas]
+   Este montón no tiene generaciones, así que tampoco tiene tarjetas.
+14. Escribes `recolectar()` [3 celdas tocadas]
+   Ya hay una recolección en marcha.
+15. Escribes `r = nuevo(2)` [6 celdas tocadas]
+   El programa reserva 2 celdas para `c`, desde la celda 5, y guarda su dirección en `r`. Nace negro: este ciclo lo da por vivo aunque muera enseguida. {objeto-c raiz-r}
+16. Escribes `r = nuevo(9)` [6 celdas tocadas]
+   El programa pide 9 celdas seguidas y no caben. Solo quedan 5 celdas libres.
+   Ya hay una recolección en marcha.
+17. El recolector termina el ciclo de un golpe [15 celdas tocadas]
+   No quedan grises, y tampoco blancos: no hay basura.
+   Acaba la recolección 1 sin haber liberado nada. {recolector}
+18. El recolector empieza a marcar [15 celdas tocadas]
+   El recolector está quieto: nadie le ha pedido nada. Escribe `recolectar()` si quieres que pase.
+19. Escribes `a.izq = null` [16 celdas tocadas]
+   El programa borra `a.izq`, que apuntaba a `b`. {objeto-a/izq}
+20. Escribes `leer(b)` [16 celdas tocadas]
+   El programa ya no tiene ningún camino hasta `b`: no puede ni nombrarlo.
+21. Pones la barrera de borrado [16 celdas tocadas]
+   Ya estaba así.
+22. Pones la barrera de inserción [16 celdas tocadas]
+   Desde ahora, mientras se marque, guardar un puntero pintará de gris el objeto al que apunta. {recolector/barrera}
+23. Quitas la barrera del marcado [16 celdas tocadas]
+   Desde ahora el programa cambia punteros sin avisar a nadie. {recolector/barrera}
+24. Pones la barrera de borrado [16 celdas tocadas]
+   Desde ahora, mientras se marque, borrar un puntero pintará de gris el objeto al que apuntaba. {recolector/barrera}
+25. Haces que el programa espere mientras se marca [16 celdas tocadas]
+   Desde ahora el programa espera quieto a que acabe cada recolección. {recolector}
+26. Dejas que el programa siga mientras se marca [16 celdas tocadas]
+   Desde ahora el programa sigue trabajando mientras el recolector marca. {recolector}
+27. Haces que el recolector junte lo que sobrevive [16 celdas tocadas]
+   Desde ahora el recolector juntará en un extremo lo que sobreviva. {recolector}
+28. Haces que el recolector deje cada objeto en su sitio [16 celdas tocadas]
+   Desde ahora el recolector dejará cada objeto en su sitio y apuntará los huecos. {recolector}
+29. Escribes `r = nuevo(9)` [16 celdas tocadas]
+   El programa pide 9 celdas seguidas y no caben. Solo quedan 5 celdas libres.
+   Pide una recolección para volver a intentarlo cuando acabe.
+30. Escribes `leer(a)` [16 celdas tocadas]
+   El programa está parado mientras el recolector trabaja. Deja que termine.
+31. El recolector hace un ciclo entero de un golpe [27 celdas tocadas]
+   El programa se para un momento para que el recolector lea las raíces, y sigue mientras se marca. {recolector}
+   No quedan grises. Lo que sigue blanco (`b`) es basura para el recolector.
+   El recolector libera `b`: 2 celdas desde la 3. {objeto-b}
+   Acaba la recolección 2. Ha recuperado 2 celdas de 1 objeto. {recolector}
+32. El programa ejecuta `leer(b)` [27 celdas tocadas]
+   El programa no puede ejecutar `leer(b)` y se detiene. El programa ya no tiene ningún camino hasta `b`: no puede ni nombrarlo.
+33. El programa ejecuta `leer(b)` [27 celdas tocadas]
+   El programa se detuvo por un error y ya no puede pasar nada más. Vuelve atrás para probar otra cosa.
+34. El recolector empieza a marcar [27 celdas tocadas]
+   El programa se detuvo por un error y ya no puede pasar nada más. Vuelve atrás para probar otra cosa.
+
+## El programa se queda sin sitio mientras se marca
+1. El recolector empieza a marcar [2 celdas tocadas]
+   El programa se para un momento para que el recolector lea las raíces, y sigue mientras se marca. {recolector}
+   Pinta de gris lo que está a un paso de las raíces: `a`. {objeto-a}
+2. El programa ejecuta `x = null` [3 celdas tocadas]
+   El programa pone `x` a `null`.
+3. El programa ejecuta `r = nuevo(9)` [3 celdas tocadas]
+   El programa pide 9 celdas seguidas y no caben. Solo quedan 7 celdas libres.
+   Se queda parado hasta que acabe el ciclo que hay en marcha.
+4. El programa intenta otra vez `r = nuevo(9)` [3 celdas tocadas]
+   El programa espera a que el recolector le encuentre sitio. Deja que termine.
+5. El recolector termina el ciclo de un golpe [11 celdas tocadas]
+   No quedan grises, y tampoco blancos: no hay basura.
+   Acaba la recolección 1 sin haber liberado nada. {recolector}
+6. El programa intenta otra vez `r = nuevo(9)` [11 celdas tocadas]
+   El programa pide 9 celdas seguidas y no caben. Solo quedan 7 celdas libres.
+   Pide una recolección para volver a intentarlo cuando acabe.
+7. El recolector hace un ciclo entero de un golpe [16 celdas tocadas]
+   El programa se para y el recolector empieza a marcar. {recolector}
+   No quedan grises. Lo que sigue blanco (`a` y `b`) es basura para el recolector.
+   El recolector libera `a`: 3 celdas desde la 0. {objeto-a}
+   El recolector libera `b`: 2 celdas desde la 3. {objeto-b}
+   Acaba la recolección 2. Ha recuperado 5 celdas de 2 objetos. {recolector}
+8. El programa intenta otra vez `r = nuevo(9)` [26 celdas tocadas]
+   El programa reserva 9 celdas para `c`, desde la celda 0, y guarda su dirección en `r`. {objeto-c raiz-r}
+   Era la última instrucción del programa.
+
+## Un objeto que no cabe ni recolectando
+1. El programa ejecuta `r = nuevo(9)` [0 celdas tocadas]
+   El programa pide 9 celdas seguidas y no caben. Solo quedan 7 celdas libres.
+   Pide una recolección para volver a intentarlo cuando acabe.
+2. El programa intenta otra vez `r = nuevo(9)` [0 celdas tocadas]
+   El programa espera a que el recolector le encuentre sitio. Deja que termine.
+3. El recolector hace un ciclo entero de un golpe [9 celdas tocadas]
+   El programa se para y el recolector empieza a marcar. {recolector}
+   No quedan grises, y tampoco blancos: no hay basura.
+   Acaba la recolección 1 sin haber liberado nada. {recolector}
+4. El programa intenta otra vez `r = nuevo(9)` [9 celdas tocadas]
+   El programa pide 9 celdas seguidas y no caben. Solo quedan 7 celdas libres.
+   El recolector ya ha pasado y 9 celdas siguen sin caber. El programa se detiene: se ha quedado sin memoria.
+5. El programa intenta otra vez `r = nuevo(9)` [9 celdas tocadas]
+   El programa se detuvo por un error y ya no puede pasar nada más. Vuelve atrás para probar otra cosa.
+6. El recolector empieza a marcar [9 celdas tocadas]
+   El programa se detuvo por un error y ya no puede pasar nada más. Vuelve atrás para probar otra cosa.
+7. El recolector hace un ciclo entero de un golpe [9 celdas tocadas]
+   El programa se detuvo por un error y ya no puede pasar nada más. Vuelve atrás para probar otra cosa.
+
+## La generación vieja se llena
+1. Pones la barrera de borrado [0 celdas tocadas]
+   Este recolector trabaja por generaciones con el programa parado, así que ese ajuste no cambiaría nada.
+2. Pones la barrera de tarjetas [0 celdas tocadas]
+   Ya estaba así.
+3. Quitas la barrera de tarjetas [0 celdas tocadas]
+   Desde ahora nadie apunta qué objetos viejos se escriben. {recolector/barrera}
+4. Pones la barrera de tarjetas [0 celdas tocadas]
+   Desde ahora, escribir en un objeto viejo ensucia su tarjeta. {recolector/barrera}
+5. Escribes `v.der = y` [2 celdas tocadas]
+   El programa guarda en `v.der` un puntero a `y`. {objeto-v/der}
+   La barrera marca la tarjeta 1, que ya estaba sucia.
+6. El recolector hace un ciclo entero de un golpe [11 celdas tocadas]
+   El programa se para y empieza una recolección joven. A los objetos viejos los da por vivos sin mirarlos. {recolector}
+   El recolector copia `y` al espacio de supervivientes vacío, de la celda 0 a la 8, y deja en el sitio viejo la dirección nueva. Ya ha sobrevivido a 1 recolección. {objeto-y}
+   El recolector vacía el edén y el espacio de supervivientes del que ha copiado. No quedaba nada dentro.
+   Acaba la recolección 1 sin haber liberado nada. {recolector}
+7. Escribes `y.izq = v` [13 celdas tocadas]
+   El programa guarda en `y.izq` un puntero a `v`. {objeto-y/izq}
+8. El recolector hace un ciclo entero de un golpe [22 celdas tocadas]
+   El programa se para y empieza una recolección joven. A los objetos viejos los da por vivos sin mirarlos. {recolector}
+   El recolector copia `y` a la generación vieja, de la celda 8 a la 13, y deja en el sitio viejo la dirección nueva. Ha sobrevivido a 2 recolecciones y deja de ser joven. {objeto-y}
+   El recolector vacía el edén y el espacio de supervivientes del que ha copiado. No quedaba nada dentro.
+   Acaba la recolección 2 sin haber liberado nada. {recolector}
+9. Escribes `x = nuevo(4)` [27 celdas tocadas]
+   El programa reserva 4 celdas para `a`, desde la celda 0, y guarda su dirección en `x`. {objeto-a raiz-x}
+10. El recolector hace un ciclo entero de un golpe [27 celdas tocadas]
+   Si todo lo joven sobreviviera harían falta 4 celdas en la generación vieja, y solo quedan 1. El programa se detiene: se ha quedado sin memoria.
+11. Quitas la barrera de tarjetas [27 celdas tocadas]
+   El programa se detuvo por un error y ya no puede pasar nada más. Vuelve atrás para probar otra cosa.
+
+## El lector deja al programa sin su objeto
+1. Escribes `a.izq = null` [1 celda tocada]
+   El programa borra `a.izq`, que apuntaba a `b`. {objeto-a/izq}
+2. El programa ejecuta `leer(b)` [1 celda tocada]
+   El programa no puede ejecutar `leer(b)` y se detiene. El programa ya no tiene ningún camino hasta `b`: no puede ni nombrarlo.
+3. El programa ejecuta `leer(b)` [1 celda tocada]
+   El programa se detuvo por un error y ya no puede pasar nada más. Vuelve atrás para probar otra cosa.
+
+## Quien copia no usa la barrera del marcado
+1. Quitas la barrera del marcado [0 celdas tocadas]
+   Este recolector copia con el programa parado, así que ese ajuste no cambiaría nada.
+2. Haces que el recolector junte lo que sobrevive [0 celdas tocadas]
+   Este recolector copia con el programa parado, así que ese ajuste no cambiaría nada.
+3. El recolector hace un ciclo entero de un golpe [13 celdas tocadas]
+   El programa se para y el recolector empieza a copiar lo vivo a la otra mitad. {recolector}
+   El recolector copia `a` a la otra mitad, de la celda 0 a la 12, y deja en el sitio viejo la dirección nueva. {objeto-a}
+   El recolector copia `b` a la otra mitad, de la celda 3 a la 15, y deja en el sitio viejo la dirección nueva. {objeto-b}
+   El recolector vacía la mitad de la que ha copiado. No quedaba nada dentro.
+   Acaba la recolección 1 sin haber liberado nada. {recolector}
+4. El recolector hace un ciclo entero de un golpe [26 celdas tocadas]
+   El programa se para y el recolector empieza a copiar lo vivo a la otra mitad. {recolector}
+   El recolector copia `a` a la otra mitad, de la celda 12 a la 0, y deja en el sitio viejo la dirección nueva. {objeto-a}
+   El recolector copia `b` a la otra mitad, de la celda 15 a la 3, y deja en el sitio viejo la dirección nueva. {objeto-b}
+   El recolector vacía la mitad de la que ha copiado. No quedaba nada dentro.
+   Acaba la recolección 2 sin haber liberado nada. {recolector}
+
+# Piezas
+
+Programa (mutator): Ha terminado. Crea objetos y cambia punteros. Para el recolector es quien le mueve las flechas mientras trabaja. [programa, en la mesa]
+programa se compone de programa/1
+programa controla raices: Solo puede nombrar los objetos a los que llega desde ellas.
+Instrucción 1: `recolectar()`: Hecha. Pide al recolector que pase ahora. [programa/1, en programa]
+Raíces (roots): 2 de 3 con un puntero. Las variables del programa. Desde aquí se llega a todo lo que aún puede usar. [raices, en la mesa]
+raices se compone de raiz-x, raiz-s, raiz-r
+Raíz `x`, variable local: Celda 0, `a`. Vive en la pila mientras su función no devuelva. El recolector empieza a buscar por aquí. [raiz-x, en raices]
+raiz-x apunta objeto-a: Guarda la dirección de `a`.
+Raíz `s`, variable global: Celda 12, `c`. Vive tanto como el programa. El recolector empieza a buscar por aquí. [raiz-s, en raices]
+Raíz `r`, registro: `null`. Está en el procesador, no en la memoria. El recolector tiene que leerlo también. [raiz-r, en raices]
+Montón (heap): 11 celdas libres de 32. Las celdas donde viven los objetos. Cada una guarda una palabra: una cabecera, un puntero o un dato. [monton, en la mesa]
+monton se compone de objeto-a, objeto-e, objeto-b, objeto-g, objeto-c, objeto-f, objeto-d, hueco-21
+monton, Celdas: De la 0 a la 31 (ilustracion)
+monton, Hueco más grande: 11 celdas (ilustracion)
+Objeto `a`: Blanco, en la celda 0. Ahora mismo nadie está marcando. [objeto-a, en monton]
+objeto-a se compone de objeto-a/cabecera, objeto-a/izq, objeto-a/der
+objeto-a, Tamaño: 3 celdas (ilustracion)
+Cabecera de `a` (header): Blanco. Está en la celda 0. Dice cuánto ocupa el objeto y cuáles de sus celdas son punteros, y guarda su color. [objeto-a/cabecera, en objeto-a]
+Campo `a.izq`: Celda 6, `b`. Un puntero, en la celda 1. El recolector lo sigue cuando escanea `a`. [objeto-a/izq, en objeto-a]
+objeto-a/izq apunta objeto-b: Guarda la dirección de `b`.
+Campo `a.der`: Celda 12, `c`. Un puntero, en la celda 2. El recolector lo sigue cuando escanea `a`. [objeto-a/der, en objeto-a]
+objeto-a/der apunta objeto-c: Guarda la dirección de `c`.
+Campo `e.der`: `null`. Un puntero, en la celda 5. El recolector lo sigue cuando escanea `e`. [objeto-e/der, en objeto-e]
+Hueco de la celda 21: 11 celdas libres. Celdas seguidas en las que puede nacer un objeto que no sea más grande. [hueco-21, en monton]
+Recolector (collector): Quieto. Busca desde las raíces lo que el programa todavía puede alcanzar y recupera el resto. [recolector, en la mesa]
+recolector se compone de recolector/cola, recolector/barrera
+recolector, Recolecciones terminadas: 0 (ilustracion)
+recolector necesita raices: Todo lo que no se alcance desde ellas es basura.
+Cola de grises: Vacía. Los objetos que se sabe que están vivos y cuyos punteros faltan por mirar, en el orden en que se mirarán. [recolector/cola, en recolector]
+Barrera de escritura (write barrier): Ninguna. El programa cambia punteros sin avisar a nadie, ni siquiera mientras se marca. [recolector/barrera, en recolector]
+Línea de tiempo: 0 celdas tocadas. El tiempo se mide en trabajo: cada celda que se lee o se escribe cuenta uno. [tiempo, en la mesa]
+tiempo, Trabajo del programa: 0 celdas (ilustracion)
+tiempo, Trabajo del recolector: 0 celdas (ilustracion)
+tiempo, Pausa más larga: 0 celdas (ilustracion)
+Lo que se ha liberado: 0 objetos, 0 celdas. Los objetos que han desaparecido. Sus celdas ya se pueden volver a usar. [liberados, en la mesa]
+Objeto `a`: Gris, en la celda 0. El recolector sabe que está vivo y todavía no ha mirado a dónde apunta. [objeto-a, en monton]
+Cabecera de `a` (header): Gris. Está en la celda 0. Dice cuánto ocupa el objeto y cuáles de sus celdas son punteros, y guarda su color. [objeto-a/cabecera, en objeto-a]
+Objeto `e`: Blanco, en la celda 3. El recolector no ha llegado hasta él. Si sigue blanco al acabar, lo liberará. [objeto-e, en monton]
+Recolector (collector): Marcando. Busca desde las raíces lo que el programa todavía puede alcanzar y recupera el resto. [recolector, en la mesa]
+Cola de grises: `a`, `c`. Los objetos que se sabe que están vivos y cuyos punteros faltan por mirar, en el orden en que se mirarán. [recolector/cola, en recolector]
+recolector/cola espera objeto-a: Falta mirar a dónde apunta `a`.
+Línea de tiempo: 3 celdas tocadas, con el programa parado. El tiempo se mide en trabajo: cada celda que se lee o se escribe cuenta uno. [tiempo, en la mesa]
+Objeto `a`: Negro, en la celda 0. El recolector sabe que está vivo y ya ha terminado con él. [objeto-a, en monton]
+Cabecera de `a` (header): Negro. Está en la celda 0. Dice cuánto ocupa el objeto y cuáles de sus celdas son punteros, y guarda su color. [objeto-a/cabecera, en objeto-a]
+Cola de grises: `b`. Los objetos que se sabe que están vivos y cuyos punteros faltan por mirar, en el orden en que se mirarán. [recolector/cola, en recolector]
+Recolector (collector): Barriendo. Busca desde las raíces lo que el programa todavía puede alcanzar y recupera el resto. [recolector, en la mesa]
+monton se compone de objeto-a, hueco-3, objeto-b, hueco-9, objeto-c, hueco-15, objeto-d, hueco-21
+tiempo se compone de pausa-1
+Pausa 1: 22 celdas. El programa estuvo parado mientras el recolector tocaba 22 celdas. [pausa-1, en tiempo]
+pausa-1, Empezó en el momento: 0 (ilustracion)
+liberados se compone de objeto-e, objeto-g, objeto-f
+Objeto `e`: Liberado en la recolección 1. Ocupaba 3 celdas desde la 3. El programa ya no tenía ningún camino hasta él. [objeto-e, en liberados]
+Programa (mutator): Va por la instrucción 1 de 3. Crea objetos y cambia punteros. Para el recolector es quien le mueve las flechas mientras trabaja. [programa, en la mesa]
+programa se compone de programa/1, programa/2, programa/3
+Instrucción 1: `b.izq = c`: La siguiente. Escribe un puntero dentro de un objeto. Es la escritura que vigilan las barreras. [programa/1, en programa]
+Instrucción 2: `a.izq = null`: Pendiente. Escribe un puntero dentro de un objeto. Es la escritura que vigilan las barreras. [programa/2, en programa]
+Instrucción 3: `leer(c)`: Pendiente. Lee un objeto. Si el recolector se lo ha llevado, aquí se nota. [programa/3, en programa]
+raices se compone de raiz-x, raiz-y
+monton se compone de objeto-b, objeto-a, objeto-c, hueco-9
+Campo `b.izq`: `null`. Un puntero, en la celda 1. El recolector lo sigue cuando escanea `b`. [objeto-b/izq, en objeto-b]
+Instrucción 1: `b.izq = c`: Hecha. Escribe un puntero dentro de un objeto. Es la escritura que vigilan las barreras. [programa/1, en programa]
+Instrucción 3: `leer(c)`: La siguiente. Lee un objeto. Si el recolector se lo ha llevado, aquí se nota. [programa/3, en programa]
+Objeto `c`: Blanco y escondido, en la celda 6. El programa todavía llega hasta él, pero el recolector ya no lo va a encontrar. [objeto-c, en monton]
+Raíz `y`, variable local: `null`. Vive en la pila mientras su función no devuelva. El recolector empieza a buscar por aquí. [raiz-y, en raices]
+monton se compone de objeto-a, objeto-b, objeto-c, objeto-d, objeto-e, hueco-15
+Barrera de escritura (write barrier): De borrado (Yuasa). Mientras se marca, pisar un puntero pinta de gris el objeto al que apuntaba. [recolector/barrera, en recolector]
+programa se compone de programa/1, programa/2
+raices se compone de raiz-x
+monton se compone de objeto-a, objeto-b, objeto-c, objeto-d, hueco-12
+tiempo, Trabajo del recolector: 1 celda (ilustracion)
+tiempo, Pausa más larga: 1 celda (ilustracion)
+Pausa 1: 1 celda. El programa estuvo parado mientras el recolector tocaba 1 celda. [pausa-1, en tiempo]
+Instrucción 1: `y = nuevo(12)`: La siguiente. Reserva un objeto y guarda su dirección en una raíz. [programa/1, en programa]
+monton se compone de objeto-a, objeto-m, objeto-b, objeto-n, objeto-c, objeto-o, objeto-d, objeto-p, objeto-e, hueco-62
+objeto-a se compone de objeto-a/cabecera, objeto-a/izq, objeto-a/datos
+Datos de `a`: 4 celdas. Aquí no hay punteros, así que el recolector no lo mira. [objeto-a/datos, en objeto-a]
+objeto-a/datos, Celdas: De la 2 a la 5 (ilustracion)
+objeto-m se compone de objeto-m/cabecera, objeto-m/datos
+Programa (mutator): Esperando sitio. Crea objetos y cambia punteros. Para el recolector es quien le mueve las flechas mientras trabaja. [programa, en la mesa]
+monton se compone de objeto-a, hueco-6, objeto-b, hueco-22, objeto-c, objeto-o, objeto-d, objeto-p, objeto-e, hueco-62
+liberados se compone de objeto-m, objeto-n
+monton se compone de objeto-a, hueco-6, objeto-b, hueco-22, objeto-c, hueco-34, objeto-d, hueco-50, objeto-e, hueco-62
+liberados se compone de objeto-m, objeto-n, objeto-o, objeto-p
+Mitad baja (semispace): 3 celdas libres de 24. Aquí viven los objetos. Cuando haya que recolectar, lo vivo se copiará a la otra mitad. [mitad-baja, en la mesa]
+mitad-baja se compone de objeto-d, objeto-g, objeto-b, objeto-a, objeto-h, objeto-e, objeto-c, hueco-21
+mitad-baja, Celdas: De la 0 a la 23 (ilustracion)
+mitad-baja, Hueco más grande: 3 celdas (ilustracion)
+Objeto `d`: Blanco, en la celda 0. Ahora mismo nadie está marcando. [objeto-d, en mitad-baja]
+Hueco de la celda 21: 3 celdas libres. Celdas seguidas en las que puede nacer un objeto que no sea más grande. [hueco-21, en mitad-baja]
+Mitad alta (semispace): 24 celdas libres de 24. Está vacía a propósito: es el sitio al que irán las copias. [mitad-alta, en la mesa]
+mitad-alta se compone de hueco-24
+mitad-alta, Celdas: De la 24 a la 47 (ilustracion)
+mitad-alta, Hueco más grande: 24 celdas (ilustracion)
+Hueco de la celda 24: 24 celdas libres. Celdas seguidas en las que puede nacer un objeto que no sea más grande. [hueco-24, en mitad-alta]
+mitad-baja se compone de objeto-d, objeto-g, objeto-b, reenvio-a, objeto-h, objeto-e, objeto-c, hueco-21
+Objeto `d`: Blanco, en la celda 0. El recolector no ha llegado hasta él. Si sigue blanco al acabar, lo liberará. [objeto-d, en mitad-baja]
+Reenvío de `a` (forwarding pointer): Celda 24. Aquí estaba `a`. Quien llegue con la dirección vieja encuentra la nueva. Su sitio, de 3 celdas, se recupera al vaciar este espacio. [reenvio-a, en mitad-baja]
+reenvio-a apunta objeto-a: Guarda la dirección de la copia.
+mitad-alta se compone de objeto-a, hueco-27
+Objeto `a`: Gris, en la celda 24. El recolector sabe que está vivo y todavía no ha mirado a dónde apunta. [objeto-a, en mitad-alta]
+Recolector (collector): Escaneando las copias. Busca desde las raíces lo que el programa todavía puede alcanzar y recupera el resto. [recolector, en la mesa]
+recolector se compone de recolector/cola, recolector/barrera, recolector/escaneo, recolector/libre
+Marca de escaneo (scan): Celda 24. Las copias que quedan por debajo ya están escaneadas. Las que hay entre esta marca y la de sitio libre están pendientes. [recolector/escaneo, en recolector]
+recolector/escaneo precede recolector/libre: Cuando la alcanza, no queda nada por copiar.
+Marca de sitio libre (free): Celda 27. Aquí irá la próxima copia. [recolector/libre, en recolector]
+mitad-baja se compone de objeto-d, objeto-g, reenvio-b, reenvio-a, objeto-h, objeto-e, reenvio-c, hueco-21
+mitad-alta se compone de objeto-a, objeto-b, objeto-c, hueco-33
+Objeto `a`: Negro, en la celda 24. El recolector sabe que está vivo y ya ha terminado con él. [objeto-a, en mitad-alta]
+mitad-baja se compone de reenvio-d, objeto-g, reenvio-b, reenvio-a, objeto-h, reenvio-e, reenvio-c, hueco-21
+mitad-alta se compone de objeto-a, objeto-b, objeto-c, objeto-d, objeto-e, hueco-39
+Mitad baja (semispace): 24 celdas libres de 24. Está vacía a propósito: es el sitio al que irán las copias. [mitad-baja, en la mesa]
+mitad-baja se compone de hueco-0
+Mitad alta (semispace): 9 celdas libres de 24. Aquí viven los objetos. Cuando haya que recolectar, lo vivo se copiará a la otra mitad. [mitad-alta, en la mesa]
+Objeto `a`: Blanco, en la celda 24. Ahora mismo nadie está marcando. [objeto-a, en mitad-alta]
+mitad-baja se compone de objeto-c, objeto-d, objeto-e, objeto-f, objeto-g, objeto-a, objeto-h, objeto-i, objeto-j, objeto-b, objeto-k, objeto-l
+mitad-baja se compone de objeto-c, objeto-d, objeto-e, objeto-f, objeto-g, reenvio-a, objeto-h, objeto-i, objeto-j, objeto-b, objeto-k, objeto-l
+mitad-baja se compone de objeto-c, objeto-d, objeto-e, objeto-f, objeto-g, reenvio-a, objeto-h, objeto-i, objeto-j, reenvio-b, objeto-k, objeto-l
+mitad-alta se compone de objeto-a, objeto-b, hueco-42
+liberados se compone de objeto-c, objeto-d, objeto-e, objeto-f, objeto-g, objeto-h, objeto-i, objeto-j, objeto-k, objeto-l
+mitad-baja se compone de objeto-d, objeto-m, objeto-b, objeto-e, objeto-n, objeto-a, objeto-o, objeto-c, hueco-24
+mitad-baja se compone de objeto-d, objeto-m, objeto-b, objeto-e, objeto-n, reenvio-a, objeto-o, objeto-c, hueco-24
+mitad-baja se compone de reenvio-d, objeto-m, reenvio-b, objeto-e, objeto-n, reenvio-a, objeto-o, reenvio-c, hueco-24
+mitad-alta se compone de objeto-a, objeto-b, objeto-c, objeto-d, hueco-44
+programa se compone de programa/1, programa/2, programa/3, programa/4, programa/5, programa/6, programa/7, programa/8, programa/9, programa/10, programa/11, programa/12, programa/13, programa/14, programa/15, programa/16
+Instrucción 2: `t = nuevo(3)`: Pendiente. Reserva un objeto y guarda su dirección en una raíz. [programa/2, en programa]
+Edén (eden): 12 celdas libres de 12. Aquí nacen los objetos, uno detrás de otro. Se vacía entero en cada recolección joven. [eden, en la mesa]
+eden se compone de hueco-0
+eden, Celdas: De la 0 a la 11 (ilustracion)
+eden, Hueco más grande: 12 celdas (ilustracion)
+Hueco de la celda 0: 12 celdas libres. Celdas seguidas en las que puede nacer un objeto que no sea más grande. [hueco-0, en eden]
+Primer espacio de supervivientes (survivor space): 4 celdas libres de 4. Guarda lo que ha sobrevivido a alguna recolección y todavía es joven. [superviviente-1, en la mesa]
+superviviente-1 se compone de hueco-12
+superviviente-1, Celdas: De la 12 a la 15 (ilustracion)
+superviviente-1, Hueco más grande: 4 celdas (ilustracion)
+Hueco de la celda 12: 4 celdas libres. Celdas seguidas en las que puede nacer un objeto que no sea más grande. [hueco-12, en superviviente-1]
+Segundo espacio de supervivientes (survivor space): 4 celdas libres de 4. Está vacío a propósito: la próxima recolección joven copiará aquí a los supervivientes. [superviviente-2, en la mesa]
+Generación vieja (old generation): 16 celdas libres de 28. Aquí acaban los objetos que han sobrevivido a varias recolecciones. Una recolección joven no la recorre. [vieja, en la mesa]
+vieja se compone de objeto-a, objeto-b, objeto-c, objeto-d, hueco-32
+vieja, Celdas: De la 20 a la 47 (ilustracion)
+vieja, Hueco más grande: 16 celdas (ilustracion)
+Objeto `a`: Blanco, en la celda 20. Ahora mismo nadie está marcando. [objeto-a, en vieja]
+objeto-a, Recolecciones sobrevividas: 0 (ilustracion)
+Hueco de la celda 32: 16 celdas libres. Celdas seguidas en las que puede nacer un objeto que no sea más grande. [hueco-32, en vieja]
+Tabla de tarjetas (card table): 0 sucias de 7. Un bit por cada trozo de la generación vieja. Evita recorrerla entera para buscar punteros a objetos jóvenes. [tarjetas, en la mesa]
+tarjetas se compone de tarjeta-1, tarjeta-2, tarjeta-3, tarjeta-4, tarjeta-5, tarjeta-6, tarjeta-7
+Tarjeta 1: Limpia. La próxima recolección joven no la mirará. [tarjeta-1, en tarjetas]
+tarjeta-1, Cubre: De la 20 a la 23 (ilustracion)
+tarjeta-1 describe vieja: Resume en un bit lo que se ha escrito en esas celdas.
+Barrera de escritura (write barrier): De tarjetas (Hölzle). Escribir un puntero en un objeto viejo ensucia la tarjeta de la celda escrita. [recolector/barrera, en recolector]
+Instrucción 1: `t = nuevo(3)`: Hecha. Reserva un objeto y guarda su dirección en una raíz. [programa/1, en programa]
+eden se compone de objeto-e, objeto-f, objeto-g, objeto-h
+Objeto `e`: Blanco, en la celda 0. Ahora mismo nadie está marcando. [objeto-e, en eden]
+Datos de `e`: 1 celda. Aquí no hay punteros, así que el recolector no lo mira. [objeto-e/datos, en objeto-e]
+objeto-e/datos, Celdas: La 2 (ilustracion)
+eden se compone de objeto-e, objeto-f, objeto-g, reenvio-h
+Objeto `e`: Blanco, en la celda 0. El recolector no ha llegado hasta él. Si sigue blanco al acabar, lo liberará. [objeto-e, en eden]
+Reenvío de `h` (forwarding pointer): Celda 16. Aquí estaba `h`. Quien llegue con la dirección vieja encuentra la nueva. Su sitio, de 3 celdas, se recupera al vaciar este espacio. [reenvio-h, en eden]
+Segundo espacio de supervivientes (survivor space): 1 celda libres de 4. Está vacío a propósito: la próxima recolección joven copiará aquí a los supervivientes. [superviviente-2, en la mesa]
+superviviente-2 se compone de objeto-h, hueco-19
+superviviente-2, Hueco más grande: 1 celda (ilustracion)
+Objeto `h`: Negro, en la celda 16. El recolector sabe que está vivo y ya ha terminado con él. [objeto-h, en superviviente-2]
+Hueco de la celda 19: 1 celda libres. Celdas seguidas en las que puede nacer un objeto que no sea más grande. [hueco-19, en superviviente-2]
+Objeto `a`: Negro, en la celda 20. El recolector sabe que está vivo y ya ha terminado con él. [objeto-a, en vieja]
+Primer espacio de supervivientes (survivor space): 4 celdas libres de 4. Está vacío a propósito: la próxima recolección joven copiará aquí a los supervivientes. [superviviente-1, en la mesa]
+Segundo espacio de supervivientes (survivor space): 1 celda libres de 4. Guarda lo que ha sobrevivido a alguna recolección y todavía es joven. [superviviente-2, en la mesa]
+Objeto `h`: Blanco, en la celda 16. Ahora mismo nadie está marcando. [objeto-h, en superviviente-2]
+tiempo se compone de pausa-1, pausa-2, pausa-3
+liberados se compone de objeto-e, objeto-f, objeto-g, objeto-i, objeto-j, objeto-k, objeto-h, objeto-m, objeto-n, objeto-o, objeto-l
+programa se compone de programa/1, programa/2, programa/3, programa/4, programa/5, programa/6, programa/7
+Instrucción 4: `recolectar()`: Pendiente. Pide al recolector que pase ahora. [programa/4, en programa]
+vieja se compone de objeto-v, objeto-w, hueco-26
+tarjetas se compone de tarjeta-1, tarjeta-2, tarjeta-3, tarjeta-4
+eden se compone de objeto-y, hueco-2
+objeto-y se compone de objeto-y/cabecera, objeto-y/izq
+Tarjeta 1: Sucia. En alguna de sus celdas puede haber un puntero a un objeto joven. La próxima recolección joven la mirará. [tarjeta-1, en tarjetas]
+eden se compone de objeto-y, objeto-z, hueco-4
+eden se compone de objeto-y, reenvio-z, hueco-4
+Objeto `z`: Gris, en la celda 16. El recolector sabe que está vivo y todavía no ha mirado a dónde apunta. [objeto-z, en superviviente-2]
+Recolector (collector): Mirando las tarjetas sucias. Busca desde las raíces lo que el programa todavía puede alcanzar y recupera el resto. [recolector, en la mesa]
+eden se compone de reenvio-y, reenvio-z, hueco-4
+superviviente-2 se compone de objeto-z, objeto-y
+Raíz `s`, variable global: `null`. Vive tanto como el programa. El recolector empieza a buscar por aquí. [raiz-s, en raices]
+Instrucción 3: `leer(e)`: Hecha. Lee un objeto. Si el recolector se lo ha llevado, aquí se nota. [programa/3, en programa]
+monton se compone de objeto-a, objeto-b, hueco-5
+tiempo, Trabajo del programa: 1 celda (ilustracion)
+Raíz `r`, registro: Celda 5, `c`. Está en el procesador, no en la memoria. El recolector tiene que leerlo también. [raiz-r, en raices]
+tiempo se compone de pausa-1, pausa-2
+Barrera de escritura (write barrier): De inserción (Dijkstra). Mientras se marca, guardar un puntero pinta de gris el objeto al que apunta. [recolector/barrera, en recolector]
+monton se compone de objeto-a, hueco-3, objeto-c, hueco-7
+tiempo se compone de pausa-1, pausa-2, pausa-3, pausa-4
+Lo que se ha liberado: 1 objeto, 2 celdas. Los objetos que han desaparecido. Sus celdas ya se pueden volver a usar. [liberados, en la mesa]
+liberados se compone de objeto-b
+Programa (mutator): Detenido en la instrucción 1. El programa ya no tiene ningún camino hasta `b`: no puede ni nombrarlo. [programa, en la mesa]
+Instrucción 1: `x = null`: La siguiente. Cambia una raíz. Las barreras no miran las raíces. [programa/1, en programa]
+Instrucción 1: `x = null`: Hecha. Cambia una raíz. Las barreras no miran las raíces. [programa/1, en programa]
+monton se compone de hueco-0
+monton se compone de objeto-c, hueco-9
+Programa (mutator): Detenido: sin memoria. Crea objetos y cambia punteros. Para el recolector es quien le mueve las flechas mientras trabaja. [programa, en la mesa]
+Programa (mutator): Lo escribes tú. Crea objetos y cambia punteros. Para el recolector es quien le mueve las flechas mientras trabaja. [programa, en la mesa]
+vieja se compone de objeto-v, hueco-13
+tarjetas se compone de tarjeta-1, tarjeta-2
+Barrera de escritura (write barrier): Ninguna. Nadie apunta qué objetos viejos se escriben. [recolector/barrera, en recolector]
+Segundo espacio de supervivientes (survivor space): 0 celdas libres de 2. Guarda lo que ha sobrevivido a alguna recolección y todavía es joven. [superviviente-2, en la mesa]
+superviviente-2 se compone de objeto-y
+Generación vieja (old generation): 1 celda libres de 6. Aquí acaban los objetos que han sobrevivido a varias recolecciones. Una recolección joven no la recorre. [vieja, en la mesa]
+vieja, Hueco más grande: 1 celda (ilustracion)
+Hueco de la celda 15: 1 celda libres. Celdas seguidas en las que puede nacer un objeto que no sea más grande. [hueco-15, en vieja]
+Línea de tiempo: 1 celda tocadas. El tiempo se mide en trabajo: cada celda que se lee o se escribe cuenta uno. [tiempo, en la mesa]
+mitad-baja se compone de objeto-a, objeto-b, hueco-5

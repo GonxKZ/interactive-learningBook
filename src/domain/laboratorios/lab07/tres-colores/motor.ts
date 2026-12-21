@@ -19,6 +19,7 @@ import { avanzarRecolector, momento } from './recolector.ts';
 import { describir, narrar } from './textos.ts';
 import type {
   Accion,
+  Ajustes,
   Algoritmo,
   Configuracion,
   Estado,
@@ -36,7 +37,7 @@ const noProcede = (estado: Estado, motivo: Motivo): Paso => ({
   sucesos: [{ tipo: 'no-procede', motivo }],
 });
 
-function iniciar(ajustes: Configuracion): Estado {
+function iniciar({ objetos: iniciales, raices: suyas, ...ajustes }: Configuracion): Estado {
   const generacional = ajustes.algoritmo === 'generacional';
   const inicios = { joven: 0, vieja: generacional ? zona(ajustes, 'vieja').desde : 0 };
   const direcciones = new Map<string, number>();
@@ -47,7 +48,7 @@ function iniciar(ajustes: Configuracion): Estado {
     direcciones.set(id, dir);
     return dir;
   };
-  const colocados = ajustes.objetos.map((objeto) => ({ objeto, dir: colocar(objeto) }));
+  const colocados = iniciales.map((objeto) => ({ objeto, dir: colocar(objeto) }));
   const direccionDe = (id: string | null): number | null =>
     id === null ? null : (direcciones.get(id) ?? null);
   const objetos = colocados
@@ -61,7 +62,7 @@ function iniciar(ajustes: Configuracion): Estado {
       destino: null,
     }))
     .sort((uno, otro) => uno.dir - otro.dir);
-  const raices = ajustes.raices.map(({ nombre, tipo, objeto }) => ({
+  const raices = suyas.map(({ nombre, tipo, objeto }) => ({
     nombre,
     tipo,
     dir: direccionDe(objeto),
@@ -85,7 +86,6 @@ function iniciar(ajustes: Configuracion): Estado {
       escaneo: 0,
       libre: 0,
       ciclos: 0,
-      inicioEn: -1,
       pedida: false,
     },
     programa: { siguiente: 0, espera: null, fallo: null },
@@ -119,16 +119,14 @@ const RECOLECTOR: Accion = { tipo: 'avanzar', quien: 'recolector' };
 
 const puedeElPrograma = (estado: Estado): boolean => !haTerminado(estado) && impedimento(estado) === null;
 
-/** El recolector avanza si tiene un ciclo a medias o se lo han pedido. Si es concurrente, empieza cuando quiere. */
+/** El recolector avanza si tiene un ciclo a medias o se lo han pedido. El concurrente empieza
+ * también por su cuenta, una vez y cuando quiere; para que vuelva a pasar hay que pedírselo. */
 function puedeElRecolector(estado: Estado): boolean {
   const { recolector, programa, ajustes } = estado;
   if (programa.fallo !== null) return false;
   if (recolector.fase !== 'reposo' || recolector.pedida) return true;
   return (
-    esConcurrente(ajustes) &&
-    programa.espera === null &&
-    !haTerminado(estado) &&
-    programa.siguiente > recolector.inicioEn
+    esConcurrente(ajustes) && programa.espera === null && !haTerminado(estado) && recolector.ciclos === 0
   );
 }
 
@@ -153,9 +151,10 @@ function avanzar(estado: Estado, quien: Quien): Paso {
   const contado =
     habiaEleccion && estado.elecciones < turnos ? { ...estado, elecciones: estado.elecciones + 1 } : estado;
   if (quien === 'programa') return avanzarPrograma(contado);
-  return estado.programa.fallo === null
+  if (estado.programa.fallo !== null) return noProcede(estado, { tipo: 'programa-detenido' });
+  return puedeElRecolector(estado)
     ? avanzarRecolector(contado)
-    : noProcede(estado, { tipo: 'programa-detenido' });
+    : noProcede(estado, { tipo: 'recolector-quieto' });
 }
 
 /** De un ciclo contado de un golpe se dice en qué acaba cada cosa, y se calla lo que pasa por el camino. */
@@ -183,7 +182,7 @@ function completar(estado: Estado): Paso {
 }
 
 /** Cambia un ajuste entre recolección y recolección: a mitad de un ciclo no se puede cambiar de reglas. */
-function ajustar(estado: Estado, ajustes: Configuracion | Motivo, suceso: Suceso): Paso {
+function ajustar(estado: Estado, ajustes: Ajustes | Motivo, suceso: Suceso): Paso {
   if ('tipo' in ajustes) return noProcede(estado, ajustes);
   if (estado.programa.fallo !== null) return noProcede(estado, { tipo: 'programa-detenido' });
   if (estado.recolector.fase !== 'reposo') return noProcede(estado, { tipo: 'en-plena-recoleccion' });

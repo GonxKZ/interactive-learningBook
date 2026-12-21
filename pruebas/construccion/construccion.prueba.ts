@@ -33,9 +33,10 @@ describe('un libro correcto', () => {
     expect(muestra).toContain('--astro-code-token-keyword');
 
     // La hoja de KaTeX es la que esconde la versión para lectores de pantalla: sin ella se ven las dos.
-    const [hoja = ''] = hojasDe(muestra);
-    expect(await leer(hoja)).toMatch(/\.katex \.katex-mathml\{[^}]*clip/u);
-    expect(hojasDe(await leer('libro/sin-formulas/index.html'))).toEqual([]);
+    // La página que no tiene fórmulas no la pide.
+    const estilosDe = async (html: string) => (await Promise.all(hojasDe(html).map(leer))).join('\n');
+    expect(await estilosDe(muestra)).toMatch(/\.katex \.katex-mathml\{[^}]*clip/u);
+    expect(await estilosDe(await leer('libro/sin-formulas/index.html'))).not.toContain('.katex');
     await expect(leer('libro/notas/index.html')).rejects.toThrow(/ENOENT/u);
   });
 

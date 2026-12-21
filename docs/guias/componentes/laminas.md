@@ -1,65 +1,155 @@
 # Cómo se hace una lámina
 
-Una lámina es un plano del libro hecho de piezas con nombre propio. Quien la mira puede señalar cada pieza para ver con qué se relaciona, abrir su ficha con las cifras y las fuentes, acercarse a sus partes, seguir un recorrido paso a paso o quitarla para ver qué deja de funcionar. Sin JavaScript y en papel se lee entera: el dibujo lleva números en sus piezas y debajo aparece la leyenda completa.
+Una lámina es una ilustración hecha de piezas con nombre. El lector señala una pieza para ver con qué se relaciona, abre su ficha, entra en sus partes, sigue un proceso paso a paso o la quita para ver qué deja de funcionar. Sin JavaScript y en papel se lee entera: el dibujo lleva números y debajo está la leyenda completa.
 
-Las decisiones de diseño están en el [ADR 0012](../../adr/0012-laminas-hechas-de-piezas.md). Esta guía explica cómo concebir, escribir, dibujar y comprobar una lámina nueva.
+Tú escribes los **datos**: qué piezas hay, qué es cada una y cómo se relacionan. El dibujo va aparte y puede llegar después, porque los datos no dependen de él. Por qué está hecho así lo cuenta el [ADR 0012](../../adr/0012-laminas-hechas-de-piezas.md).
 
-## Dónde va cada archivo
-
-Cada lámina vive en su propia carpeta, con el mismo nombre que su identificador (`lam-…`):
+## Dónde va
 
 ```text
 contenido/laminas/lam-linea-de-cache/
-  lamina.ts     datos: piezas, relaciones, recorridos, fuentes y qué deja fuera
-  dibujo.tsx    el dibujo compuesto con el juego de primitivas
+  lamina.ts     los datos
+  dibujo.tsx    el dibujo; puede faltar
 ```
 
-El registro (`src/ui/anatomia/registro.ts`) recoge todas las carpetas por convención: no hace falta dar de alta la lámina en ningún índice. Dentro de un capítulo se incrusta así:
+La carpeta se llama como la lámina y no hay que darla de alta en ningún sitio. En un capítulo se pone así:
 
 ```mdx
 <Lamina id="lam-linea-de-cache" pieza="indice" />
 ```
 
-Los atributos `pieza` y `recorrido` son opcionales. Si el identificador de la lámina, de la pieza o del recorrido no existe, la construcción se detiene con el motivo. En su propia página (`/laminas/<id>/`), cada pieza tiene ancla directa (`/laminas/lam-linea-de-cache/#indice`).
+`pieza` la abre con esa ficha; `recorrido`, contando ese proceso. Sin `dibujo.tsx`, el capítulo enseña la leyenda con un aviso y la lámina no sale en el atlas. Cada pieza tiene su dirección: `/laminas/lam-linea-de-cache/#indice`.
 
-## Cómo se concibe
+## Antes de escribir
 
-Antes de colocar una sola caja, fija cuatro cosas en `lamina.ts`:
+Contesta a esto en un papel. Si algo no sale, falta leer.
 
-1. **La pregunta que responde.** Una pregunta concreta que el lector pueda contestar tras explorar el dibujo («¿Cómo encuentra un núcleo Zen 4 los bytes que pide una carga dentro de su caché L1 de datos?»).
-2. **La jerarquía de piezas.** Cada pieza lleva un `id` plano y un `padre` (`null` si está arriba del todo). Si una pieza se mueve a otro contenedor, su `id` no cambia y los enlaces desde los capítulos no se rompen. Cuando una estructura se repite (64 conjuntos, 8 vías), se dibuja una muestra y se declara `familia` con cuántas hay y en qué se distinguen.
-3. **Las relaciones con los dieciséis verbos.** Cada vínculo explica en una frase qué viaja o qué depende de qué. Si una disciplina tiene un nombre más preciso, se declara en `matices`. Las relaciones `necesita` gobiernan «¿Y si no estuviera?»; cuando un elemento soporta bajas hasta un mínimo, se declara `quorum: { grupo, minimo }`.
-4. **Los recorridos y lo que queda fuera.** Cada lámina lleva al menos un recorrido paso a paso (mínimo dos pasos) y una lista honesta (`omite`) de lo que el dibujo deja fuera para no mentir por omisión. Toda cifra lleva su clase de verdad (`categoria`) y su cita verificada en el catálogo.
+1. ¿Qué pregunta responde? Una sola y concreta: «¿Cómo encuentra un núcleo Zen 4 los bytes que pide una carga?». Va en `pregunta`.
+2. ¿Qué piezas hay y cuál está dentro de cuál?
+3. ¿Qué viaja de una a otra?
+4. ¿Qué proceso contarías con el dedo sobre el dibujo?
+5. ¿Qué dejas fuera? Va en `omite`, y no puede estar vacío: el lector tiene que saber qué no está viendo.
 
-## Cómo se dibuja
+## Una pieza
 
-El dibujo se escribe en `dibujo.tsx` con las primitivas de `#ui/dibujo/primitivas.tsx`:
+```ts
+{
+  id: 'indice',
+  padre: 'direccion',
+  nombre: 'Índice',
+  ingles: 'index',
+  categoria: 'implementacion',
+  queEs: 'Los bits 11 a 6 de la dirección lineal: un número del 0 al 63 que elige conjunto.',
+  porQue: 'Si una línea pudiera estar en cualquier sitio de la L1, habría que mirar los 32 KiB enteros.',
+  sinElla: 'La L1 tendría que comparar la dirección con sus 512 líneas en cada carga.',
+  cita: guia('§2.6.2.3, p. 19'),
+}
+```
 
-- `<Lienzo ancho alto titulo descripcion>`: fija el sistema de coordenadas y los textos accesibles del SVG.
-- `<Bloque pieza? x y ancho alto rotulo? detalle? trama? linea?>`: una caja; los bloques hijos se colocan en coordenadas relativas a su padre. Todo lo que lleva `pieza` se empareja con su ficha de `lamina.ts`.
-- `<Celdas>`, `<Bus>`, `<Flecha>`, `<Cota>`, `<Rotulo>`, `<Capa>`: rejillas de bytes o campos, buses con anchura, trazos con puntas según verbo, cotas y anotaciones.
+| Campo | Qué escribir |
+|---|---|
+| `id` | Corto y sin la madre delante: `indice`, y no `direccion-indice`. No cambies el de una pieza publicada, porque los capítulos la enlazan |
+| `padre` | La pieza que la contiene, o `null` si es de primer nivel |
+| `nombre` | Lo que se lee en el dibujo. Hasta tres palabras |
+| `categoria` | Qué clase de verdad es: lo dice un estándar, lo hace una implementación concreta, es un dibujo para entenderse… Las opciones están en `src/domain/epistemologia/categoria.ts` |
+| `queEs` | Una frase que entienda quien no ha oído nunca el nombre |
+| `porQue` | Qué problema obligó a inventarla |
+| `sinElla` | Qué deja de funcionar, o cuánto empeora. Obligatorio si otra pieza la necesita |
+| `detalle` | Lo demás que merece la pena, un párrafo por entrada |
+| `cifras` | Cada número con su clase de verdad, su matiz («en Zen 4», «con páginas de 4 KiB») y su cita |
+| `termino`, `capitulo`, `hito` | Dónde se define, dónde se explica a fondo y cuándo apareció |
+| `abre` | La lámina que la enseña por dentro. Las dos dicen cuánto miden en `metros`, y la de dentro no puede ser mayor |
 
-No escribas colores ni tamaños en píxeles fuera de las primitivas: el color, el tema claro/oscuro, las tramas y los cinco tipos de línea salen de los tokens (`#ui/estilo/tokens.css`). Al construir, `componer` mide cada rótulo con las métricas reales de las letras del libro (`Estratos Interfaz`, `Estratos Código`, `Estratos Texto`) y coloca llamadas cuando un texto no cabe dentro de su bloque.
+### Cantidades
 
-Los vínculos entre piezas no se dibujan a mano: `trazarVinculos` los calcula al construir para cada vista (el dibujo entero y cada pieza que tiene partes), esquivando piezas y rótulos y colocando el verbo donde cabe.
+El dibujo cuenta las cosas de verdad. Si una cola tiene 64 entradas, se dibujan 64 cuando el lector se acerca lo bastante. Para eso hay tres campos, y no son lo mismo:
 
-## Qué se comprueba al construir y en el navegador
+```ts
+// Hay ocho piezas iguales a esta. Se explica una vez y vale para todas.
+familia: { cuantas: 8, seDistinguenPor: 'su posición en el conjunto' },
 
-`componerLamina` rechaza cualquier lámina con alguno de estos defectos:
+// Dentro de esta caben 64 conjuntos de 8 vías de 64 bytes.
+cabida: [
+  { cuantos: 64, de: 'conjuntos' },
+  { cuantos: 8, de: 'vías' },
+  { cuantos: 64, de: 'bytes' },
+],
 
-- Una pieza declarada en `lamina.ts` que no aparece con `pieza="…"` en `dibujo.tsx`, o al revés.
-- Una pieza dibujada dentro de un contenedor que no coincide con su `padre` en `lamina.ts`.
-- Una pieza sin explicación (`queEs` o `porQue`), una pieza aislada sin relaciones o una lámina sin recorridos.
-- Un rótulo que se sale del lienzo, pisa otro rótulo o no cabe ni con llamada.
-- Un vínculo entre dos piezas que no encuentra pasillo para rodear los obstáculos.
-- Un encadenamiento a otra lámina (`abre`) que no existe, es más grande que la actual (`metros`) o forma un ciclo.
+// Ocupa los bits 6 a 11 de algo que se mide en bits. Los dos extremos cuentan.
+ocupa: { regla: 'bits de la dirección', desde: 6, hasta: 11 },
+```
 
-Además, `pruebas/navegador/anatomia.navegador.ts` abre la lámina en Chrome en los seis anchos (320, 390, 768, 1.024, 1.440 y 1.920 px) y los dos temas, recorre piezas con ratón y teclado, prueba «¿Y si no estuviera?» y los recorridos, y comprueba que el mismo controlador `<anatomia-viva>` funciona igual sobre un SVG, sobre código coloreado y sobre una tabla HTML con atributos `data-pieza`.
+Las direcciones de memoria van en hexadecimal y entre comillas: `desde: '0x7ffff7fc1000'`. Un número así de grande perdería cifras si se escribiera sin ellas.
+
+## Las relaciones
+
+```ts
+{
+  tipo: 'alimenta',
+  desde: 'l2',
+  hacia: 'l1d',
+  explicacion: 'Cuando la línea no está en la L1, la L2 la envía por un camino de 32 bytes.',
+}
+```
+
+Hay dieciséis verbos y están en `src/domain/anatomia/relacion.ts`. Cada uno se lee desde los dos lados: «entrega datos a» y «recibe datos de». La `explicacion` dice qué viaja o qué se rompe; repetir el verbo no explica nada. Si en tu materia hay un nombre más preciso, como *synchronizes-with*, va en `matices`.
+
+`necesita` tiene efectos. Cuando el lector quita una pieza, cae todo lo que la necesita, y lo que necesitaba a eso. Una caché que falta no estropea nada: el programa va más lento. Eso se cuenta en `sinElla`, sin `necesita`. Si algo aguanta mientras queden dos de tres, díselo con `quorum: { grupo: 'réplicas', minimo: 2 }` en cada una de las tres relaciones.
+
+Una relación puede acabar en una pieza de otra lámina con `enLamina`. El vínculo se ve también desde allí, sin escribirlo dos veces.
+
+## Los recorridos
+
+Un recorrido cuenta un proceso, pieza a pieza. Hace falta uno por lo menos, de dos pasos o más.
+
+```ts
+{
+  id: 'acierto',
+  titulo: 'Una carga que encuentra su línea',
+  pasos: [
+    { pieza: 'direccion', texto: 'La instrucción pide 8 bytes que empiezan en una dirección.' },
+    { pieza: 'indice', texto: 'Seis bits de esa dirección dicen en qué conjunto mirar.' },
+  ],
+}
+```
+
+Cada paso se lee solo, con su pieza delante. Entre un paso y el siguiente viaja algo por el dibujo, así que conviene que haya una relación que una las dos piezas. Los recorridos que sirven suelen contrastar: uno en el que todo va bien y otro en el que falla.
+
+## Cómo se comprueba
+
+```sh
+pnpm vitest run src/ui/anatomia     # los datos y, si lo hay, el dibujo
+pnpm prosa contenido/laminas/<id>/lamina.ts
+pnpm dev                            # y se mira en /laminas/<id>/
+```
+
+La construcción se para, y dice por qué, si:
+
+- hay una pieza sin `queEs` o `porQue`, o una sin partes que no se relaciona con nada;
+- falta `sinElla` en una pieza que otra necesita;
+- una cabida no es un número entero o no dice de qué;
+- un trozo se sale del de su madre, o pisa el de una hermana en la misma regla;
+- no hay recorridos, o alguno pasa por una pieza que no existe;
+- `abre` lleva a una lámina que no existe, que es mayor o que acaba volviendo a esta.
+
+Con dibujo se comprueba además que estén todas las piezas, que cada una esté dentro de su madre y que ningún rótulo pise a otro. Luego `pruebas/navegador/laminas.navegador.ts` abre la lámina en Chrome, elige cada pieza, entra en cada una y da cada paso, en seis anchos y en los dos temas.
 
 ## Errores típicos
 
-- **Pegar dos bloques sin pasillo.** Si dos piezas conectadas no dejan espacio entre cajas vecinas, `trazarVinculos` no podrá sacar la línea y avisará en la construcción. Deja al menos 20 unidades entre grupos que intercambian vínculos.
-- **Poner texto demasiado largo en un bloque estrecho.** Si un rótulo no cabe ni partiendo líneas ni sacando llamada, dale más anchura al bloque o acorta el rótulo del dibujo y deja el detalle en la ficha.
-- **Olvidar el tamaño real (`metros`) al enlazar láminas.** Si una pieza abre otra lámina con `abre`, ambas deben declarar `metros` y la hija tiene que ser menor o igual que la madre.
-- **Usar `necesita` cuando la pieza solo acelera.** «¿Y si no estuviera?» apaga en cadena lo que declara `necesita`. Si sin una pieza la máquina sigue funcionando más lenta (por ejemplo, una microetiqueta o una caché), explícalo en `sinElla` y no pongas `necesita`.
-- **Escribir el género equivocado o muletillas.** Consulta `.equipo/REPARTO.md` (la TLB, la MMU, la ABI) y `.equipo/NATURALIDAD.md` antes de dar los textos por buenos.
+El más grave es una cifra sin fuente. Si no está en la biblioteca, no se pone, y `omite` dice que no se sabe. Le sigue la cita que no dice eso: quien vaya a ese apartado y a esa página tiene que encontrar allí el número.
+
+Mezclar modelos también engaña. «Un núcleo moderno» no tiene 320 entradas de nada; las tiene el de Zen 4. Escoge uno y nómbralo.
+
+Si una pieza no sale en ningún recorrido ni en ninguna relación, sobra o falta contar para qué está. Y si `queEs` suena a índice de manual, léelo en voz alta e imagina que se lo cuentas a alguien que no sabe del tema.
+
+## El dibujo
+
+El que se imprime y se ve sin JavaScript está en `dibujo.tsx` y se compone con `src/ui/dibujo/primitivas.tsx`:
+
+- `<Lienzo ancho alto titulo descripcion>` fija las medidas y lo que oye quien no ve el dibujo.
+- `<Bloque pieza x y ancho alto rotulo detalle>` es una caja. Lo que va dentro se coloca respecto a ella, y con `pieza` se une a su ficha.
+- `<Celdas>`, `<Bus>`, `<Flecha>`, `<Cota>`, `<Rotulo>` y `<Capa>` son las rejillas, los caminos con su anchura, los trazos, las medidas y las notas.
+
+Los vínculos los traza el programa al construir, y rodea con ellos las piezas y los rótulos. Deja 20 unidades libres entre las que se unen. Los colores y los tamaños de letra salen de los tokens. Si un rótulo no cabe, ensancha su bloque o lleva el detalle a la ficha.
+
+Quien dibuje de otra manera, por ejemplo en un lienzo, tiene en `src/ui/anatomia/dibujante.ts` lo que el controlador le va a pedir, y en `src/ui/anatomia/_pruebas/lienzo.ts` el ejemplo más corto que lo cumple.

@@ -143,9 +143,7 @@ const instante = z.strictObject({
       contenido: z.array(esquemaDeDato),
     }),
   ),
-  devuelto: z.exactOptional(
-    z.strictObject({ marco: noVacio, valor: texto, apuntaA: noVacio.nullable() }),
-  ),
+  devuelto: z.exactOptional(z.strictObject({ marco: noVacio, valor: texto, apuntaA: noVacio.nullable() })),
   salida: texto,
   comentario: texto.nullable(),
 });

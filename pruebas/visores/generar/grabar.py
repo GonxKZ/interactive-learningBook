@@ -514,7 +514,7 @@ def a_json(pieza, destinos):
         "valor": valor,
         "representacion": pieza.representacion,
         "partes": [a_json(parte, destinos) for parte in pieza.partes],
-        "apuntaA": destinos(pieza.apunta) if pieza.apunta else None,
+        "apuntaA": destinos(pieza.apunta, pieza.apuntado.sizeof) if pieza.apunta else None,
         "estado": pieza.estado,
     }
 
@@ -551,7 +551,8 @@ def grabar_instante(rangos, globales, devuelto):
     if constantes:
         por_seccion.setdefault(".rodata", []).extend(constantes)
 
-    # Cada puntero, a la pieza más grande que empieza donde apunta o, si no, a la más pequeña que lo contiene.
+    # Cada puntero, a la pieza de su tipo que empieza donde apunta (si no la hay, a la más grande) o, si no
+    # empieza ninguna, a la más pequeña que lo contiene.
     intervalos = []
     textos = {}
     for dato in todas + constantes:
@@ -568,9 +569,12 @@ def grabar_instante(rangos, globales, devuelto):
                     intervalos.append((parte.direccion, parte.direccion + parte.bytes, parte.id, profundidad, vivo_))
                     textos.update({parte.id: parte.direccion} if es_texto(parte.tipo_real) else {})
 
-    def destinos(direccion):
+    def destinos(direccion, tamano=None):
         exactos = [i for i in intervalos if i[0] == direccion]
         if exactos:
+            de_su_tipo = [i for i in exactos if i[4] == 1 and i[1] - i[0] == tamano and i[3] >= 0]
+            if de_su_tipo:
+                return min(de_su_tipo, key=lambda i: i[3])[2]
             return max(exactos, key=lambda i: (i[4], i[1] - i[0], -i[3]))[2]
         dentro = [i for i in intervalos if i[0] < direccion < i[1]]
         if dentro:

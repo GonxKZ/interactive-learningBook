@@ -28,8 +28,7 @@ static void vaciar(struct nodo *cabeza) {
 int main(void) {
     struct nodo *lista = NULL;
     for (int i = 1; i <= 3; i++) lista = anadir(lista, i * 10);
-    for (struct nodo *p = lista; p != NULL; p = p->siguiente) printf("%d ", p->valor);
-    printf("\n");
+    for (struct nodo *p = lista; p != NULL; p = p->siguiente) printf("%d\n", p->valor);
     vaciar(lista);
     lista = NULL;
     return 0;

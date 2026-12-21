@@ -257,15 +257,13 @@
     outline-offset: 2px;
   }
 
-  /* En papel no se pulsa: las pistas y la solución van abiertas, y la respuesta se escribe donde se quiera. */
+  /* En papel, la solución no se lee debajo de la pregunta: solo sale lo que el lector tiene abierto. */
   @media print {
-    .ed-paso::details-content {
-      content-visibility: visible;
-      block-size: auto;
-    }
     .ed-paso > summary {
       color: var(--tinta);
+      break-after: avoid;
     }
+    .ed-paso:not([open]),
     .ed-paso > summary::after,
     .ed-respuesta,
     .ed-veredicto,

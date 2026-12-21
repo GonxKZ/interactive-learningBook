@@ -12,7 +12,8 @@ export interface Fila {
   readonly anio: number;
   /** El de la edición que guarda la biblioteca, si es otro. */
   readonly edicion: number | null;
-  readonly tipo: string;
+  /** Qué clase de documento es. De una obra a la venta solo se sabe eso, y ya lo dice `dePago`. */
+  readonly tipo: string | null;
   /** La carpeta del original. */
   readonly carpeta: string;
   /** Una obra a la venta: no hay copia que abrir. */
@@ -56,7 +57,7 @@ export function filaDe(indice: Indice, posicion: number): Fila | null {
     autores: autoresBreves(autores),
     anio,
     edicion: guardada === anio ? null : guardada,
-    tipo: tipo.etiqueta,
+    tipo: tipo.clave === 'comercial' ? null : tipo.etiqueta,
     carpeta: carpeta.etiqueta,
     dePago: tipo.clave === 'comercial' || acceso.clave === 'referencia-comercial',
   };

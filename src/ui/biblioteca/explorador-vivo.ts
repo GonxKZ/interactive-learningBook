@@ -189,8 +189,11 @@ class ExploradorDeObras extends HTMLElement {
         }
         const pago = elemento.querySelector<HTMLElement>('.obra__pago');
         if (pago !== null) pago.hidden = !fila.dePago;
-        const tipo = elemento.querySelector('.obra__tipo');
-        if (tipo !== null) tipo.textContent = fila.tipo;
+        const tipo = elemento.querySelector<HTMLElement>('.obra__tipo');
+        if (tipo !== null) {
+          tipo.textContent = fila.tipo;
+          tipo.hidden = fila.tipo === null;
+        }
         const carpeta = elemento.querySelector('.obra__carpeta');
         if (carpeta !== null) carpeta.textContent = fila.carpeta;
         const edicion = elemento.querySelector<HTMLElement>('.obra__edicion');

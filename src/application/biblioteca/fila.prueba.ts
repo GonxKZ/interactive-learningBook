@@ -49,7 +49,7 @@ describe('lo que enseña cada fila de la lista', () => {
       opciones: { ...opciones, tipo: [...opciones.tipo, { clave: 'comercial', etiqueta: 'De pago' }] },
       miembros: { ...miembros, tipo: [[0, 4], [1, 2], [], [3], [5]] },
     });
-    expect(filaDe(conComercial, 5)).toMatchObject({ tipo: 'De pago', dePago: true });
+    expect(filaDe(conComercial, 5)).toMatchObject({ tipo: null, dePago: true });
   });
 
   it('una posición que no existe no da fila', () => {

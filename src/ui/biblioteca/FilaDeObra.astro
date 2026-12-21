@@ -12,9 +12,11 @@ interface Props {
   readonly lugar: number;
   /** Cuántas obras hay en la lista, para el lector de pantalla. */
   readonly total: number;
+  /** En la página de una carpeta sobra decir la carpeta en cada fila. */
+  readonly sinCarpeta?: boolean;
 }
 
-const { fila, lugar, total } = Astro.props;
+const { fila, lugar, total, sinCarpeta = false } = Astro.props;
 const enlace = fila === null ? undefined : direccionDe(`recurso:${fila.id}`, import.meta.env.BASE_URL);
 ---
 
@@ -38,8 +40,10 @@ const enlace = fila === null ? undefined : direccionDe(`recurso:${fila.id}`, imp
       <span class="obra__pago" hidden={fila === null || !fila.dePago}>
         De pago
       </span>
-      <span class="obra__tipo">{fila?.tipo}</span>
-      <span class="obra__carpeta">{fila?.carpeta}</span>
+      <span class="obra__tipo" hidden={fila !== null && fila.tipo === null}>
+        {fila?.tipo}
+      </span>
+      {!sinCarpeta && <span class="obra__carpeta">{fila?.carpeta}</span>}
       <span class="obra__edicion" hidden={fila === null || fila.edicion === null}>
         {fila?.edicion === null || fila === null ? '' : `edición de ${String(fila.edicion)}`}
       </span>
@@ -98,11 +102,18 @@ const enlace = fila === null ? undefined : direccionDe(`recurso:${fila.id}`, imp
     overflow-wrap: anywhere;
   }
 
+  /*
+   * Cada dato lleva su punto delante, en un hueco a su izquierda. El primero de cada línea lo tiene fuera
+   * de la caja, que lo recorta: al partirse la línea no queda ningún punto suelto.
+   */
   .obra__datos {
+    --hueco: 1.25em;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--e1) var(--e2);
+    row-gap: var(--e1);
+    margin-inline-start: calc(-1 * var(--hueco));
+    clip-path: inset(0 0 0 var(--hueco));
     color: var(--tinta-tenue);
     font-size: var(--cuerpo-nota);
     min-inline-size: 0;
@@ -110,16 +121,21 @@ const enlace = fila === null ? undefined : direccionDe(`recurso:${fila.id}`, imp
   }
 
   .obra__datos > span {
+    position: relative;
+    margin-inline-start: var(--hueco);
     min-inline-size: 0;
-    max-inline-size: 100%;
+    max-inline-size: calc(100% - var(--hueco));
     overflow-wrap: anywhere;
   }
 
-  .obra__carpeta::before,
-  .obra__edicion::before {
-    content: '·';
-    margin-inline-end: var(--e2);
+  .obra__datos > span::before {
+    content: '·' / '';
+    position: absolute;
+    inset-inline-start: calc(-1 * var(--hueco));
+    inline-size: var(--hueco);
     color: var(--tinta-tenue);
+    font-weight: var(--peso-normal);
+    text-align: center;
   }
 
   .obra__datos > [hidden],

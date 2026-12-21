@@ -69,9 +69,7 @@ const hasta = seleccion?.hasta ?? anios.hasta;
         >
           <div class="serie__dibujo">
             {lineas.map((valor) => (
-              <span class="serie__linea" style={`--altura: ${valor / maximo}`}>
-                <span class="serie__valor">{cifra(valor)}</span>
-              </span>
+              <span class="serie__linea" style={`--altura: ${valor / maximo}`} />
             ))}
             <div class="serie__columnas">
               {suyas.map((columna) => (
@@ -87,6 +85,11 @@ const hasta = seleccion?.hasta ?? anios.hasta;
             </div>
             <span class="serie__fuera serie__fuera--antes" />
             <span class="serie__fuera serie__fuera--despues" />
+            {lineas.map((valor) => (
+              <span class="serie__valor" style={`--altura: ${valor / maximo}`}>
+                {cifra(valor)}
+              </span>
+            ))}
             <span class="serie__asa serie__asa--desde" />
             <span class="serie__asa serie__asa--hasta" />
           </div>
@@ -236,10 +239,11 @@ const hasta = seleccion?.hasta ?? anios.hasta;
     border-block-start: var(--trazo) solid var(--linea);
   }
 
+  /* Encima de su línea; la más alta, justo debajo si no hay sitio. */
   .serie__valor {
     position: absolute;
     inset-inline-start: 0;
-    inset-block-end: 0;
+    inset-block-end: min(var(--altura) * 100%, 100% - 1.2em);
     color: var(--tinta-tenue);
     font-family: var(--letra-interfaz);
     font-size: var(--cuerpo-nota);

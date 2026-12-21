@@ -1,0 +1,21 @@
+{
+  "id": "cache/echar-a-quien",
+  "titulo": "Tres maneras de elegir a quién se echa de un conjunto lleno",
+  "archivos": [
+    "echar.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dar cien mil vueltas con cada regla",
+      "orden": "gcc -Wall -Wextra -O2 echar.c -o echar && ./echar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +9 +0\\.0 +0\\.0 +\\d+\\.\\d$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

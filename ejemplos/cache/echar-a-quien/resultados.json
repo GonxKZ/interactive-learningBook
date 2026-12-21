@@ -1,0 +1,29 @@
+{
+  "id": "cache/echar-a-quien",
+  "huella": "9dab4c8ba0846c84c979e605b6b6726d3d4d882485f82b6b621a519243c50f3f",
+  "huellas": {
+    "manifiesto": "e1741b60e91873903a9e9892b2a6997dc935ae22b2cd991d31ca2064572dc6b4",
+    "archivos": [
+      {
+        "nombre": "echar.c",
+        "huella": "ea2a5fd9a3587e48c717cb2aaba593d695a6b4ee523770ec4f8d9917278235a5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:17:38.456Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -Wall -Wextra -O2 echar.c -o echar && ./echar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vecinos   LRU   árbol   azar   (% de aciertos)\n      8 100.0   100.0  100.0\n      9   0.0     0.0   77.8\n     10   0.0     0.0   61.6\n     11   0.0     0.0   49.5\n     12   0.0     0.0   40.2\n     13   0.0     0.0   33.0\n     14   0.0     0.0   27.3\n     15   0.0     0.0   22.7\n     16   0.0     0.0   19.1\n",
+      "errores": ""
+    }
+  ]
+}

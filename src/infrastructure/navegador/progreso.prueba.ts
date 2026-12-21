@@ -1,24 +1,36 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import { modelo, operacionArbitraria, ordenar } from '#aplicacion/progreso/_pruebas/marcas.ts';
-import type { ClaseDeMarca, Marca } from '#aplicacion/progreso/progreso.ts';
+import type { Operacion } from '#aplicacion/progreso/_pruebas/marcas.ts';
+import type { AlmacenDeProgreso, ClaseDeMarca, Marca } from '#aplicacion/progreso/progreso.ts';
 import type { Elemento } from '#dominio/conexiones/conexiones.ts';
 import { abrirIndexedDB, almacenDeProgreso, crearAlmacenDelNavegador } from './progreso.ts';
 import type { BaseDeMarcas } from './progreso.ts';
 
 type Fallo = 'leer' | 'poner' | 'borrar' | 'vaciar';
 
-/** Una base en memoria a la que se le puede pedir que falle en una operación. */
-function baseDePrueba(iniciales: readonly unknown[] = []) {
+/** Deja pasar unos turnos, como el tiempo que tarda el disco. */
+async function esperar(turnos: number): Promise<void> {
+  for (let i = 0; i < turnos; i++) await Promise.resolve();
+}
+
+/**
+ * Una base en memoria a la que se le puede pedir que falle en una operación. `demoras` dice cuántos
+ * turnos tarda cada operación en hacerse o en fallar, por orden de llegada.
+ */
+function baseDePrueba(iniciales: readonly unknown[] = [], demoras: readonly number[] = []) {
   const filas = new Map<string, unknown>(iniciales.map((fila, i) => [`inicial-${i}`, fila]));
   const fallos = new Set<Fallo>();
+  let lecturas = 0;
+  let llegadas = 0;
   const clave = (clase: ClaseDeMarca, elemento: Elemento): string => JSON.stringify([clase, elemento]);
-  const intentar = (operacion: Fallo): Promise<void> =>
-    fallos.has(operacion)
-      ? Promise.reject(new DOMException('No queda sitio', 'QuotaExceededError'))
-      : Promise.resolve();
+  const intentar = async (operacion: Fallo): Promise<void> => {
+    await esperar(demoras[llegadas++] ?? 0);
+    if (fallos.has(operacion)) throw new DOMException('No queda sitio', 'QuotaExceededError');
+  };
   const base: BaseDeMarcas = {
     leer: async () => {
+      lecturas++;
       await intentar('leer');
       return [...filas.values()];
     },
@@ -35,10 +47,16 @@ function baseDePrueba(iniciales: readonly unknown[] = []) {
       filas.clear();
     },
   };
-  return { base, fallos, filas };
+  return { base, fallos, filas, lecturas: () => lecturas };
 }
 
 const marca = (n: number): Marca => ({ clase: 'leido', elemento: `seccion:pila#s${n}`, cuando: n });
+
+function aplicar(almacen: AlmacenDeProgreso, operacion: Operacion): Promise<void> {
+  if (operacion.tipo === 'vaciar') return almacen.vaciar();
+  if (operacion.tipo === 'guardar') return almacen.guardar(operacion.marca);
+  return almacen.quitar(operacion.marca.clase, operacion.marca.elemento);
+}
 
 describe('almacén del navegador', () => {
   it('guarda en la base y lee de ella', async () => {
@@ -109,16 +127,54 @@ describe('almacén del navegador', () => {
     expect(await almacen.todas()).toEqual([marca(2)]);
   });
 
+  describe('si la base falla con varias operaciones en marcha', () => {
+    const nota = (texto: string, cuando: number): Marca => ({
+      clase: 'nota',
+      elemento: 'termino:pila',
+      texto,
+      cuando,
+    });
+
+    it('rescata lo que había una sola vez y no vuelve a la nota de antes', async () => {
+      const { base, fallos, lecturas } = baseDePrueba([nota('vieja', 1)], [5, 0, 30]);
+      const almacen = crearAlmacenDelNavegador(() => Promise.resolve(base));
+      fallos.add('poner');
+      await Promise.all([almacen.guardar(nota('nueva', 2)), almacen.guardar(marca(1))]);
+      expect(lecturas()).toBe(1);
+      expect(ordenar(await almacen.todas())).toEqual(ordenar([nota('nueva', 2), marca(1)]));
+    });
+
+    it('no devuelve lo que se había quitado', async () => {
+      const { base, fallos } = baseDePrueba([marca(1)], [5, 0, 30]);
+      const almacen = crearAlmacenDelNavegador(() => Promise.resolve(base));
+      fallos.add('borrar').add('poner');
+      await Promise.all([almacen.quitar('leido', 'seccion:pila#s1'), almacen.guardar(marca(2))]);
+      expect(await almacen.todas()).toEqual([marca(2)]);
+    });
+
+    it('no devuelve lo que se había vaciado', async () => {
+      const { base, fallos } = baseDePrueba([marca(1)], [5, 0, 30]);
+      const almacen = crearAlmacenDelNavegador(() => Promise.resolve(base));
+      fallos.add('vaciar').add('poner');
+      await Promise.all([almacen.vaciar(), almacen.guardar(marca(2))]);
+      expect(await almacen.todas()).toEqual([marca(2)]);
+    });
+
+    it('conserva lo que la base llegó a guardar después de que fallara otra cosa', async () => {
+      const { base, fallos } = baseDePrueba([marca(1)], [5, 30]);
+      const almacen = crearAlmacenDelNavegador(() => Promise.resolve(base));
+      fallos.add('borrar');
+      await Promise.all([almacen.quitar('leido', 'seccion:pila#s1'), almacen.guardar(marca(2))]);
+      expect(await almacen.todas()).toEqual([marca(2)]);
+    });
+  });
+
   test.prop([fc.array(operacionArbitraria, { maxLength: 30 })])(
     'con una base que funciona, cualquier serie de operaciones deja lo mismo que el modelo',
     async (operaciones) => {
       const { base } = baseDePrueba();
       const almacen = crearAlmacenDelNavegador(() => Promise.resolve(base));
-      for (const operacion of operaciones) {
-        if (operacion.tipo === 'vaciar') await almacen.vaciar();
-        else if (operacion.tipo === 'guardar') await almacen.guardar(operacion.marca);
-        else await almacen.quitar(operacion.marca.clase, operacion.marca.elemento);
-      }
+      for (const operacion of operaciones) await aplicar(almacen, operacion);
       expect(ordenar(await almacen.todas())).toEqual(modelo(operaciones));
     },
   );
@@ -134,10 +190,28 @@ describe('almacén del navegador', () => {
       const almacen = crearAlmacenDelNavegador(() => Promise.resolve(base));
       for (const [i, operacion] of operaciones.entries()) {
         if (i === desde) fallos.add(operacionQueFalla);
-        if (operacion.tipo === 'vaciar') await almacen.vaciar();
-        else if (operacion.tipo === 'guardar') await almacen.guardar(operacion.marca);
-        else await almacen.quitar(operacion.marca.clase, operacion.marca.elemento);
+        await aplicar(almacen, operacion);
       }
+      expect(ordenar(await almacen.todas())).toEqual(modelo(operaciones));
+    },
+  );
+
+  test.prop([
+    fc.array(operacionArbitraria, { maxLength: 12 }),
+    fc.array(fc.nat({ max: 12 }), { maxLength: 24 }),
+    fc.subarray<Fallo>(['poner', 'borrar', 'vaciar']),
+    fc.nat({ max: 80 }),
+  ])(
+    'pedidas todas a la vez, tarde lo que tarde cada una y falle cuando falle, valen en el orden en que se pidieron',
+    async (operaciones, demoras, queFalla, cuando) => {
+      const { base, fallos } = baseDePrueba([], demoras);
+      const almacen = crearAlmacenDelNavegador(() => Promise.resolve(base));
+      const pedidas = operaciones.map((operacion) => aplicar(almacen, operacion));
+      const leidas = almacen.todas();
+      await esperar(cuando);
+      for (const operacion of queFalla) fallos.add(operacion);
+      await Promise.all(pedidas);
+      expect(ordenar(await leidas)).toEqual(modelo(operaciones));
       expect(ordenar(await almacen.todas())).toEqual(modelo(operaciones));
     },
   );

@@ -94,6 +94,50 @@ test('si el navegador no deja abrir la base, la página sigue guardando en memor
   expect(resultado).toEqual({ marcas: [LEIDA], persistente: false });
 });
 
+test('si la base es de una versión posterior del libro, la página guarda en memoria', async ({ page }) => {
+  await abrir(page);
+  // Chrome rechaza la apertura más tarde, con un error en la petición y no con una excepción.
+  const resultado = await page.evaluate(async (leida) => {
+    await new Promise<void>((resolver, rechazar) => {
+      const peticion = indexedDB.open('estratos', 99);
+      peticion.onsuccess = () => {
+        peticion.result.close();
+        resolver();
+      };
+      peticion.onerror = () => {
+        rechazar(new Error('No se pudo preparar la base'));
+      };
+    });
+    await window.almacen.guardar(leida);
+    return { marcas: await window.almacen.todas(), persistente: await window.almacen.persistente() };
+  }, LEIDA);
+  expect(resultado).toEqual({ marcas: [LEIDA], persistente: false });
+});
+
+test('si la base falla con dos cambios en marcha, valen los dos', async ({ page }) => {
+  await abrir(page);
+  const marcas = await page.evaluate(
+    async ([leida, nota, marcador]) => {
+      await window.almacen.guardar(leida);
+      await window.almacen.guardar(nota);
+      IDBObjectStore.prototype.put = () => {
+        throw new DOMException('No queda sitio', 'QuotaExceededError');
+      };
+      await Promise.all([
+        window.almacen.guardar({ ...nota, texto: 'Ya lo entiendo.', cuando: 9 }),
+        window.almacen.quitar(leida.clase, leida.elemento),
+        window.almacen.guardar(marcador),
+      ]);
+      return window.almacen.todas();
+    },
+    [LEIDA, NOTA, MARCADOR] as const,
+  );
+  expect(marcas).toHaveLength(2);
+  expect(marcas).toEqual(
+    expect.arrayContaining([{ ...NOTA, texto: 'Ya lo entiendo.', cuando: 9 }, MARCADOR]),
+  );
+});
+
 test('si la base deja de dejar guardar a mitad de la visita, no se pierde nada', async ({ page }) => {
   await abrir(page);
   const resultado = await page.evaluate(

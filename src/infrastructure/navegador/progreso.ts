@@ -26,42 +26,43 @@ export interface AlmacenDelNavegador extends AlmacenDeProgreso {
   readonly persistente: () => Promise<boolean>;
 }
 
+/**
+ * Las operaciones pasan de una en una, en el orden en que se piden. Si la base falla con varias en
+ * marcha, la que falla rescata a memoria lo que había y las siguientes ya trabajan allí. Sin esa cola,
+ * una lectura tardía de la base devolvía a la memoria lo que el lector acababa de borrar o de cambiar.
+ */
 export function crearAlmacenDelNavegador(abrir: () => Promise<BaseDeMarcas>): AlmacenDelNavegador {
   const memoria = crearAlmacenEnMemoria();
   /** La base, o null cuando se trabaja en memoria. Se abre con la primera operación. */
   let base: Promise<BaseDeMarcas | null> | null = null;
-  const obtener = (): Promise<BaseDeMarcas | null> =>
-    (base ??= abrir().then(
-      (abierta) => abierta,
-      () => null,
-    ));
+  let ultima: Promise<unknown> = Promise.resolve();
+  const obtener = (): Promise<BaseDeMarcas | null> => (base ??= abrir().catch(() => null));
 
-  /** Pasa a memoria con lo que se pueda rescatar de la base. Las operaciones siguientes esperan al rescate. */
-  const degradar = (perdida: BaseDeMarcas): Promise<null> => {
-    const rescate = perdida
-      .leer()
-      .then(async (filas) => {
-        for (const marca of filas.filter(esMarca)) await memoria.guardar(marca);
-      })
-      .catch(() => undefined)
-      .then(() => null);
-    base = rescate;
-    return rescate;
-  };
-
-  async function usar<T>(
-    enBase: (abierta: BaseDeMarcas) => Promise<T>,
-    enMemoria: () => Promise<T>,
-  ): Promise<T> {
-    const abierta = await obtener();
-    if (abierta === null) return enMemoria();
-    try {
-      return await enBase(abierta);
-    } catch {
-      await degradar(abierta);
-      return enMemoria();
-    }
+  /** Copia a memoria lo que se pueda leer todavía de la base. */
+  async function rescatar(perdida: BaseDeMarcas): Promise<void> {
+    const filas: readonly unknown[] = await perdida.leer().catch(() => []);
+    for (const marca of filas.filter(esMarca)) await memoria.guardar(marca);
   }
+
+  /** Espera su turno, haya ido bien o mal lo anterior. */
+  function enCola<T>(operacion: () => Promise<T>): Promise<T> {
+    const turno = ultima.then(operacion, operacion);
+    ultima = turno;
+    return turno;
+  }
+
+  const usar = <T>(enBase: (abierta: BaseDeMarcas) => Promise<T>, enMemoria: () => Promise<T>): Promise<T> =>
+    enCola(async () => {
+      const abierta = await obtener();
+      if (abierta === null) return enMemoria();
+      try {
+        return await enBase(abierta);
+      } catch {
+        await rescatar(abierta);
+        base = Promise.resolve(null);
+        return enMemoria();
+      }
+    });
 
   return {
     todas: () =>
@@ -84,7 +85,7 @@ export function crearAlmacenDelNavegador(abrir: () => Promise<BaseDeMarcas>): Al
         (abierta) => abierta.vaciar(),
         () => memoria.vaciar(),
       ),
-    persistente: async () => (await obtener()) !== null,
+    persistente: () => enCola(async () => (await obtener()) !== null),
   };
 }
 
@@ -105,7 +106,9 @@ export async function abrirIndexedDB(): Promise<BaseDeMarcas> {
   const abrir = (): Promise<IDBPDatabase<Esquema>> =>
     (conexion ??= openDB<Esquema>(NOMBRE_DE_LA_BASE, VERSION_DE_LA_BASE, {
       upgrade(base) {
-        base.createObjectStore('marcas', { keyPath: ['clase', 'elemento'] });
+        if (!base.objectStoreNames.contains('marcas')) {
+          base.createObjectStore('marcas', { keyPath: ['clase', 'elemento'] });
+        }
       },
       blocking() {
         void conexion?.then((abierta) => {

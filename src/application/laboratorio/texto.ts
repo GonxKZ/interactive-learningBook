@@ -96,6 +96,16 @@ function faltasDeParejas(texto: string): string[] {
   });
 }
 
+/** Restos de una plantilla que ha recibido un dato sin definir, no numérico o sin convertir a texto. */
+const RESTO_DE_PLANTILLA =
+  /\[object [^\]]+\]|(?<![\p{L}\p{N}_])(?:undefined|NaN|Infinity)(?![\p{L}\p{N}_])/gu;
+
+function faltasDePlantilla(texto: string): string[] {
+  const encontrados = new Set<string>();
+  for (const [resto] of texto.matchAll(RESTO_DE_PLANTILLA)) encontrados.add(resto);
+  return [...encontrados].map((resto) => `deja «${resto}» a la vista`);
+}
+
 function faltasDeEscritura(texto: string): string[] {
   const faltas: string[] = [];
   const antes = / ([,.;:!?)»])/u.exec(texto);
@@ -162,6 +172,7 @@ export function faltasDeTexto(texto: string, forma: FormaDeTexto): string[] {
   if (texto !== texto.trim()) faltas.push('empieza o acaba con espacios');
   if (/\s{2}/u.test(legible)) faltas.push('tiene dos espacios seguidos');
   if (texto.includes('—')) faltas.push('usa la raya (—), que el libro no usa');
+  faltas.push(...faltasDePlantilla(legible));
   if (forma !== 'valor') faltas.push(...faltasDeParejas(legible), ...faltasDeEscritura(legible));
   faltas.push(...faltasDeForma(legible.trim(), forma));
   return faltas;

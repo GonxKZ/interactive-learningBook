@@ -26,8 +26,26 @@ describe('clave canónica de un dato plano', () => {
     ['una clave con comillas y dos claves', { 'a":1,"b': 2 }, { a: 1, b: 2 }],
     ['infinito y su texto', Number.POSITIVE_INFINITY, 'Infinity'],
     ['una lista con un hueco y una más corta', [1, undefined], [1]],
+    ['dos booleanos distintos', true, false],
+    ['un booleano falso y el texto vacío', false, ''],
+    ['un booleano verdadero y el texto vacío', true, ''],
+    ['dos enteros grandes distintos', 1n, 2n],
+    ['un entero grande y el texto vacío', 1n, ''],
+    ['nulo y texto vacío', null, ''],
+    ['indefinido y texto vacío', undefined, ''],
+    ['NaN y texto vacío', Number.NaN, ''],
+    ['menos cero y texto vacío', -0, ''],
+    ['dos números separados en una lista y uno pegado', [1, 2], [12]],
+    ['dos propiedades en un objeto y una sola', { a: 1, b: 2 }, { a: 12 }],
   ])('distingue %s', (_, uno, otro) => {
     expect(claveDe(uno)).not.toBe(claveDe(otro));
+  });
+
+  it('distingue NaN de otros números y admite subobjetos compartidos sin ciclo', () => {
+    expect(claveDe(Number.NaN)).not.toBe(claveDe(0));
+    expect(claveDe(Number.NaN)).not.toBe(claveDe('NaN'));
+    const compartido = { x: 1 };
+    expect(claveDe([compartido, compartido])).toBe(claveDe([{ x: 1 }, { x: 1 }]));
   });
 
   it('NaN es igual a sí mismo, como en structuredClone', () => {
@@ -116,6 +134,28 @@ describe('defectos de un dato plano', () => {
     expect(defectosDeDatoPlano(new Punto(2), 'accion')).toEqual([
       '«accion» es un objeto de la clase Punto: usa un objeto literal',
     ]);
+    const anonima = class {
+      readonly x = 1;
+    };
+    Reflect.defineProperty(anonima, 'name', { value: '' });
+    expect(defectosDeDatoPlano(new anonima(), 'accion')).toEqual([
+      '«accion» es un objeto de la clase desconocida: usa un objeto literal',
+    ]);
+  });
+
+  it('detecta setters y propiedades numéricas que no son índices válidos de una lista', () => {
+    const conSetter = Object.defineProperty({}, 'campo', { set: () => undefined, enumerable: true });
+    expect(defectosDeDatoPlano(conSetter, 'estado')).toEqual([
+      '«estado.campo» se calcula al leerlo: guarda el valor',
+    ]);
+    for (const rara of ['-1', '01', '1.5']) {
+      const lista = [10, 20];
+      Reflect.set(lista, rara, 99);
+      expect(defectosDeDatoPlano(lista, 'lista')).toEqual([
+        '«lista» es una lista con propiedades que no son posiciones',
+      ]);
+    }
+    expect(defectosDeDatoPlano([10, 20], 'lista')).toEqual([]);
   });
 });
 
@@ -143,6 +183,10 @@ describe('congelar', () => {
   it('deja como están los valores que no son objetos', () => {
     expect(congelar(3)).toBe(3);
     expect(congelar(null)).toBeNull();
+    const fn = Object.assign(() => 1, { dato: { x: 1 } });
+    congelar(fn);
+    expect(Object.isFrozen(fn)).toBe(true);
+    expect(Object.isFrozen(fn.dato)).toBe(true);
   });
 });
 

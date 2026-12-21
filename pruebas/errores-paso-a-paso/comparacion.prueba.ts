@@ -4,8 +4,7 @@ import { ejecutar } from '#dominio/instrumentos/ins-errores-paso-a-paso/maquina.
 import type { Estado } from '#dominio/instrumentos/ins-errores-paso-a-paso/maquina.ts';
 import { programaAlAzar } from '#dominio/instrumentos/ins-errores-paso-a-paso/_pruebas/generador.ts';
 import type { Programa } from '#dominio/instrumentos/ins-errores-paso-a-paso/programa.ts';
-import { huella } from './observado.ts';
-import type { Grabacion } from './observado.ts';
+import { esquemaDeGrabacion, huella } from './observado.ts';
 
 const LETRA = { pedir: 'p', liberar: 'f', copiar: 'c', imprimir: 'i', apuntar: '=' } as const;
 
@@ -30,7 +29,9 @@ function segunElModelo(programa: Programa, estados: readonly Estado[]): readonly
   return estados.at(-1)?.fin === null ? [...lineas, 'fin'] : lineas;
 }
 
-const grabacion = JSON.parse(await readFile(new URL('grabacion.json', import.meta.url), 'utf8')) as Grabacion;
+const grabacion = esquemaDeGrabacion.parse(
+  JSON.parse(await readFile(new URL('grabacion.json', import.meta.url), 'utf8')),
+);
 
 describe('el modelo y la glibc de verdad', () => {
   it.each(grabacion.tandas.map((tanda, i) => [i + 1, tanda] as const))(

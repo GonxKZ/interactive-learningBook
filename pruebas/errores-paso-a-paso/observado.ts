@@ -1,4 +1,5 @@
 /** Lo que hizo la glibc de verdad con unos cuantos programas, y cómo se le escriben y se le leen. */
+import { z } from 'zod';
 import { octetosDe } from '#dominio/instrumentos/ins-errores-paso-a-paso/glibc.ts';
 import type { Monton } from '#dominio/instrumentos/ins-errores-paso-a-paso/glibc.ts';
 import type { Instruccion, Programa } from '#dominio/instrumentos/ins-errores-paso-a-paso/programa.ts';
@@ -6,25 +7,29 @@ import type { Instruccion, Programa } from '#dominio/instrumentos/ins-errores-pa
 /** Los bytes del montón que se comparan después de cada instrucción. Lo mismo que en interprete.c. */
 const BYTES_MIRADOS = 0x2000;
 
-export interface Observacion {
-  readonly semilla: number;
+const esquemaDeObservacion = z.strictObject({
+  semilla: z.int(),
   /** Una línea por instrucción ejecutada y, al final, «fin» o cómo murió. */
-  readonly lineas: readonly string[];
-}
+  lineas: z.array(z.string()),
+});
 
 /** Un proceso con el montón en una dirección y una clave. Dentro, muchos programas. */
-export interface Tanda {
-  readonly base: string;
-  readonly clave: string;
-  readonly observaciones: readonly Observacion[];
-}
+const esquemaDeTanda = z.strictObject({
+  base: z.string(),
+  clave: z.string(),
+  observaciones: z.array(esquemaDeObservacion),
+});
 
-export interface Grabacion {
-  readonly glibc: string;
-  readonly compilador: string;
-  readonly fecha: string;
-  readonly tandas: readonly Tanda[];
-}
+export const esquemaDeGrabacion = z.strictObject({
+  glibc: z.string(),
+  compilador: z.string(),
+  fecha: z.iso.date(),
+  tandas: z.array(esquemaDeTanda),
+});
+
+export type Observacion = z.infer<typeof esquemaDeObservacion>;
+export type Tanda = z.infer<typeof esquemaDeTanda>;
+export type Grabacion = z.infer<typeof esquemaDeGrabacion>;
 
 const PUNTEROS = ['a', 'b', 'c', 'd'];
 const hexadecimal = (octetos: readonly number[]): string =>

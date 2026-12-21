@@ -14,11 +14,67 @@ const DINAMICA = /\bimport\s*\(\s*(['"`])([^'"`\n]+)\1\s*[,)]/gu;
 /** `/// <reference path="…" />` */
 const REFERENCIA = /\/\/\/\s*<reference\s+path\s*=\s*(['"])([^'"\n]+)\1/gu;
 
+/**
+ * Sustituye comentarios `//…` y `/*…*\/` por espacios (mismo largo y mismos saltos de línea) sin tocar
+ * las cadenas, para que un comentario con comillas o `;` dentro de un `import { … } from` no oculte la
+ * importación y los índices sigan coincidiendo con el texto original.
+ */
+function sinComentarios(texto: string): string {
+  const salida: string[] = [];
+  let i = 0;
+  while (i < texto.length) {
+    const c = texto.charAt(i);
+    const siguiente = texto.charAt(i + 1);
+    if (c === "'" || c === '"' || c === '`') {
+      const multilinea = c === '`';
+      salida.push(c);
+      i += 1;
+      while (i < texto.length) {
+        const d = texto.charAt(i);
+        salida.push(d);
+        i += 1;
+        if (d === '\\' && i < texto.length) {
+          salida.push(texto.charAt(i));
+          i += 1;
+        } else if (d === c || (!multilinea && d === '\n')) {
+          break;
+        }
+      }
+    } else if (c === '/' && siguiente === '/') {
+      while (i < texto.length && texto.charAt(i) !== '\n') {
+        salida.push(' ');
+        i += 1;
+      }
+    } else if (c === '/' && siguiente === '*') {
+      salida.push(' ', ' ');
+      i += 2;
+      while (i < texto.length) {
+        const d = texto.charAt(i);
+        if (d === '*' && texto.charAt(i + 1) === '/') {
+          salida.push(' ', ' ');
+          i += 2;
+          break;
+        }
+        salida.push(d === '\n' ? '\n' : ' ');
+        i += 1;
+      }
+    } else {
+      salida.push(c);
+      i += 1;
+    }
+  }
+  return salida.join('');
+}
+
 /** Lo que importa un archivo de código, un `.astro` o un capítulo, en el orden en que aparece. */
 export function especificadoresDe(texto: string): readonly string[] {
-  const encontrados = [DESDE, SOLO_EFECTOS, DINAMICA, REFERENCIA].flatMap((patron) =>
-    [...texto.matchAll(patron)].map(({ index, 2: especificador = '' }) => ({ index, especificador })),
-  );
+  const limpio = sinComentarios(texto);
+  const encontrados = [
+    ...[DESDE, SOLO_EFECTOS, DINAMICA].flatMap((patron) =>
+      [...limpio.matchAll(patron)].map(({ index, 2: especificador = '' }) => ({ index, especificador })),
+    ),
+    ...[...texto.matchAll(REFERENCIA)].map(({ index, 2: especificador = '' }) => ({ index, especificador })),
+  ];
   encontrados.sort((a, b) => a.index - b.index);
   return [...new Set(encontrados.map(({ especificador }) => especificador))];
 }

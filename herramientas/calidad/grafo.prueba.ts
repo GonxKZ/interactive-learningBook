@@ -37,9 +37,34 @@ describe('qué importa un archivo', () => {
     ]);
   });
 
-  it('una importación partida en varias líneas', () => {
+  it('una importación partida en varias líneas, aunque lleve comentarios con comillas o punto y coma', () => {
     const texto = "import {\n  a,\n  type B,\n  c as d,\n} from './varias.ts';";
     expect(especificadoresDe(texto)).toEqual(['./varias.ts']);
+
+    const conComentarioDeLinea = "import {\n  // nota; ver 'ADR' y \"guía\"\n  b,\n} from './b.ts';";
+    expect(especificadoresDe(conComentarioDeLinea)).toEqual(['./b.ts']);
+
+    const conComentarioDeBloque = "import {\n  /* nota; 'cita' y \"otra\" */\n  c,\n} from './c.ts';";
+    expect(especificadoresDe(conComentarioDeBloque)).toEqual(['./c.ts']);
+
+    const astroConApostrofe = [
+      "<p>Don't break</p>",
+      '<script>',
+      '  import {',
+      '    // nota;',
+      '    d,',
+      "  } from './d.ts';",
+      '</script>',
+    ].join('\n');
+    expect(especificadoresDe(astroConApostrofe)).toEqual(['./d.ts']);
+
+    const conUrlYReferencia = [
+      '/// <reference path="./tipos.d.ts" />',
+      "// import { falso } from './falso.ts';",
+      "const url = 'https://ejemplo.org';",
+      "import { e } from './e.ts';",
+    ].join('\n');
+    expect(especificadoresDe(conUrlYReferencia)).toEqual(['./tipos.d.ts', './e.ts']);
   });
 
   it('en la cabecera y en los guiones de un .astro, y en un capítulo', () => {

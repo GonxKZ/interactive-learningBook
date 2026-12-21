@@ -1,0 +1,14 @@
+{
+  "id": "muestras/cuenta-java",
+  "titulo": "Un saldo que no cabe en un int",
+  "archivos": ["Cuenta.java"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar",
+      "orden": "javac Cuenta.java",
+      "espera": { "clase": "no-compila", "diagnostico": "possible lossy conversion from long to int" }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,14 @@
+{
+  "id": "_modelos/precision-en-typescript",
+  "titulo": "Dónde se acaban los enteros exactos de number",
+  "archivos": ["precision.ts"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar con Node",
+      "orden": "node precision.ts",
+      "espera": { "clase": "exito", "salida": { "contiene": "9007199254740992 9007199254740992 true" } }
+    }
+  ],
+  "determinista": true
+}

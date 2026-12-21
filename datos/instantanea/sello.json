@@ -1,0 +1,39 @@
+{
+  "formato": 1,
+  "maestros": {
+    "CATALOGO_MAESTRO.json": {
+      "sha256": "d1db5f0aa78c760809f0aea0a2ceb1cdea612323ec0f72495e52e944fa745ff4",
+      "bytes": 5096767
+    },
+    "GRAFO_RELACIONAL_Y_CRONOLOGIA.json": {
+      "sha256": "0d680c13e80459ccb27348bca90ba66474e1b5d9dc2c91b2b68547f579043f61",
+      "bytes": 591261
+    }
+  },
+  "archivos": {
+    "aristas.jsonl": {
+      "sha256": "b937c226fa0998ffe4e15e5a26067c9483dd1ee064cbcabc5f37f76b65b6ec11",
+      "lineas": 310
+    },
+    "carpetas.jsonl": {
+      "sha256": "f63790bb9f82fcceff78027f9911752deffac0c10ebfc5ca3c8b9ab80f3bd7f4",
+      "lineas": 18
+    },
+    "hiperaristas.jsonl": {
+      "sha256": "dde84bb37641b186c12eb86d116e993f5cc530c15e7545ca27a03089ed45d370",
+      "lineas": 15
+    },
+    "hitos.jsonl": {
+      "sha256": "09a027ff2856f7974cdc40187d3cd62111af12e5b23e5bf6e0cd937f9777e5ad",
+      "lineas": 187
+    },
+    "obras.jsonl": {
+      "sha256": "52596c400887e5e826f6b1c86a11f68624be2dd6cddf86d51ffff156356fcb3a",
+      "lineas": 1840
+    },
+    "rutas.jsonl": {
+      "sha256": "625f0072ba16853e946e43e30f7b342ee1e54859180325c0275e0712561fb874",
+      "lineas": 10
+    }
+  }
+}

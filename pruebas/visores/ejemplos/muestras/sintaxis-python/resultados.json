@@ -1,0 +1,18 @@
+{
+  "id": "muestras/sintaxis-python",
+  "huella": "8db643bc1d1f77f11298a5c61ef8321890e17c45234a2353885592380f15e75c",
+  "ejecutado": "2026-12-16T02:42:30.068Z",
+  "herramientas": {
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 notas.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "  File \"notas.py\", line 3\n    for nombre, nota in notas.items()\n                                     ^\nSyntaxError: expected ':'\n"
+    }
+  ]
+}

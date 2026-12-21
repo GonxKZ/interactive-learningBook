@@ -1,40 +1,29 @@
 /**
- * `<anatomia-viva>`: convierte una lámina pintada al construir en un instrumento.
+ * `<anatomia-viva>`: convierte una lámina en un instrumento.
  *
- * No trae datos propios: lee la anatomía de la leyenda que ya está en el HTML (fichas, vínculos y
- * recorridos) y las piezas del dibujo por su `data-pieza`, así que sirve igual sobre un SVG, sobre
- * código coloreado o sobre una tabla. Todo lo que decide está en `#dominio/anatomia/exploracion.ts`;
- * aquí solo se traducen gestos a ese estado y el estado a atributos que la hoja de estilos dibuja.
+ * Lleva los gestos del lector, la ficha, los recorridos, «¿y si no estuviera?» y el teclado. No sabe con
+ * qué está hecho el dibujo: se lo pregunta a un `Dibujante` (`dibujante.ts`), que al empezar trabaja
+ * sobre los elementos de la página y se puede relevar por un lienzo. Todo lo que decide está en
+ * `#dominio/anatomia/exploracion.ts`; aquí los gestos se traducen a ese estado, y el estado, a un aspecto.
  */
 import { indexarAnatomia } from '#dominio/anatomia/anatomia.ts';
-import type {
-  Anatomia,
-  IndiceDeAnatomia,
-  PasoDeRecorrido,
-  Pieza,
-  Recorrido,
-} from '#dominio/anatomia/anatomia.ts';
-import { EXPLORACION_INICIAL, explorar, legibles, vinculosALaVista } from '#dominio/anatomia/exploracion.ts';
+import { aspectoDe } from '#dominio/anatomia/aspecto.ts';
+import type { Aspecto } from '#dominio/anatomia/aspecto.ts';
+import { EXPLORACION_INICIAL, explorar } from '#dominio/anatomia/exploracion.ts';
 import type { Exploracion, Gesto } from '#dominio/anatomia/exploracion.ts';
-import type { Caja } from '#dominio/anatomia/geometria.ts';
+import type { Punto } from '#dominio/anatomia/geometria.ts';
 import { vecinaEn } from '#dominio/anatomia/navegacion.ts';
 import type { Rumbo } from '#dominio/anatomia/navegacion.ts';
-import { caidasSin } from '#dominio/anatomia/quitar.ts';
-import type { CausaDeCaida } from '#dominio/anatomia/quitar.ts';
-import { LECTURAS, TIPOS_DE_RELACION } from '#dominio/anatomia/relacion.ts';
-import type { Relacion, TipoDeRelacion } from '#dominio/anatomia/relacion.ts';
-import { CATEGORIAS_EPISTEMICAS } from '#dominio/epistemologia/categoria.ts';
-import type { CategoriaEpistemica } from '#dominio/epistemologia/categoria.ts';
-import type { IdLamina } from '#dominio/compartido/identificadores.ts';
+import type { LoQueSeVe } from '#dominio/anatomia/visto.ts';
+import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { canal } from '../armazon/canal.ts';
-import { Movil, prefiereMenosMovimiento } from '../movimiento/movil.ts';
-
-/** Ningún rótulo se enseña si en pantalla mediría menos. */
-const LETRA_MINIMA = 11;
-/** Aire alrededor de una pieza abierta, en fracciones de su tamaño. */
-const MARGEN_DE_CAMARA = 0.06;
-/** Píxeles que se dejan a la izquierda de una pieza abierta más ancha que la pantalla. */
-const AIRE_AL_DESLIZAR = 8;
+import { CapaDeToque } from './capa-de-toque.ts';
+import { decirConsecuencias, decirEstado } from './decir.ts';
+import type { ContextoDeDibujo, CrearDibujante, Dibujante } from './dibujante.ts';
+import { dibujarEnElDocumento } from './dibujo-del-documento.ts';
+import { arrastrarHoja, asomar, tapasDe } from './hoja.ts';
+import { esTipo, leerAnatomia } from './leer-anatomia.ts';
+import { marcasDePieza, marcasDeRelacion, ponerAtributos } from './marcas.ts';
 
 const RUMBOS: Readonly<Record<string, Rumbo>> = {
   ArrowUp: 'arriba',
@@ -43,280 +32,364 @@ const RUMBOS: Readonly<Record<string, Rumbo>> = {
   ArrowRight: 'derecha',
 };
 
-const esTipo = (texto: string | undefined): texto is TipoDeRelacion =>
-  TIPOS_DE_RELACION.some((tipo) => tipo === texto);
-const esIdLamina = (texto: string | undefined): texto is IdLamina => texto?.startsWith('lam-') === true;
-const esCategoria = (texto: string | undefined): texto is CategoriaEpistemica =>
-  CATEGORIAS_EPISTEMICAS.some((categoria) => categoria === texto);
-const textoDe = (raiz: Element, selector: string): string =>
-  raiz.querySelector(selector)?.textContent.trim() ?? '';
+const SIN_BOTON = {
+  role: undefined,
+  tabindex: undefined,
+  'aria-label': undefined,
+  'aria-pressed': undefined,
+};
 
-/** La anatomía, tal como la escribió la leyenda. */
-function leerAnatomia(raiz: Element): Anatomia {
-  const piezas = [...raiz.querySelectorAll<HTMLElement>('.ficha[data-pieza]')].flatMap((ficha): Pieza[] => {
-    const { pieza: id, padre = '' } = ficha.dataset;
-    const categoria = ficha.querySelector<HTMLElement>('.ficha__clase')?.dataset['categoria'];
-    if (id === undefined || !esCategoria(categoria)) return [];
-    return [
-      {
-        id,
-        padre: padre === '' ? null : padre,
-        nombre: textoDe(ficha, '.ficha__nombre'),
-        categoria,
-        queEs: textoDe(ficha, '.ficha__que-es'),
-        porQue: textoDe(ficha, '.ficha__por-que'),
-      },
-    ];
-  });
-  const relaciones = new Map<string, Relacion>();
-  for (const elemento of raiz.querySelectorAll<HTMLElement>('.vinculo-en-ficha[data-relacion]')) {
-    const { relacion: numero = '', tipo, desde, hacia, enLamina, matiz, grupo, minimo } = elemento.dataset;
-    if (relaciones.has(numero) || !esTipo(tipo) || desde === undefined || hacia === undefined) continue;
-    relaciones.set(numero, {
-      tipo,
-      desde,
-      hacia,
-      explicacion: textoDe(elemento, '.vinculo-en-ficha__explicacion'),
-      ...(esIdLamina(enLamina) ? { enLamina } : {}),
-      ...(matiz === undefined ? {} : { matiz }),
-      ...(grupo === undefined ? {} : { quorum: { grupo, minimo: Number(minimo) } }),
-    });
-  }
-  const recorridos = [...raiz.querySelectorAll<HTMLElement>('.recorrido[data-recorrido]')].flatMap(
-    (recorrido): Recorrido[] => {
-      const pasos = [...recorrido.querySelectorAll<HTMLElement>('li[data-pieza]')].map(
-        (paso): PasoDeRecorrido => ({ pieza: paso.dataset['pieza'] ?? '', texto: paso.textContent.trim() }),
-      );
-      const [primero, segundo, ...resto] = pasos;
-      const id = recorrido.dataset['recorrido'];
-      if (id === undefined || primero === undefined || segundo === undefined) return [];
-      return [{ id, titulo: textoDe(recorrido, '.recorrido__titulo'), pasos: [primero, segundo, ...resto] }];
-    },
-  );
-  const ordenadas = [...relaciones.entries()].sort(([a], [b]) => Number(a) - Number(b)).map(([, r]) => r);
-  return { piezas, relaciones: ordenadas, recorridos };
-}
-
-const cajaDeRect = ({ x, y, width, height }: DOMRect): Caja => ({ x, y, ancho: width, alto: height });
-
-function cajaDeDatos(elemento: Element | undefined): Caja | null {
-  const [x = NaN, y = NaN, ancho = NaN, alto = NaN] = (elemento?.getAttribute('data-caja') ?? '')
-    .split(' ')
-    .map(Number);
-  return [x, y, ancho, alto].every(Number.isFinite) ? { x, y, ancho, alto } : null;
-}
-
-function alternar(elemento: Element, atributo: string, presente: boolean, valor = ''): void {
-  if (presente) elemento.setAttribute(atributo, valor);
-  else elemento.removeAttribute(atributo);
+/** La lámina ya leída y su dibujo. Existe desde que el elemento se conecta. */
+interface Montaje {
+  readonly figura: HTMLElement;
+  readonly sitio: HTMLElement;
+  readonly contexto: Omit<ContextoDeDibujo, 'movido' | 'entrar'>;
+  readonly fichas: ReadonlyMap<IdPieza, HTMLElement>;
+  readonly capa: CapaDeToque;
+  dibujante: Dibujante;
+  /** Cuál de los que se han creado es el que dibuja ahora. */
+  turno: number;
 }
 
 export class AnatomiaViva extends HTMLElement {
-  #anatomia: Anatomia = { piezas: [], relaciones: [], recorridos: [] };
-  #indice: IndiceDeAnatomia = indexarAnatomia(this.#anatomia);
+  #montaje: Montaje | null = null;
   #estado: Exploracion = EXPLORACION_INICIAL;
-  #lamina = '';
-  #dibujo: HTMLElement | null = null;
-  #figura: HTMLElement | null = null;
-  #svg: SVGSVGElement | null = null;
-  #camara: Movil | null = null;
-  /** Vista que enseña la cámara; `undefined` hasta colocarla por primera vez. */
-  #vistaDeLaCamara: string | null | undefined = undefined;
-  readonly #piezas = new Map<string, Element[]>();
-  readonly #fichas = new Map<string, HTMLElement>();
   #enviado: string | null = null;
-  #moviendo = 0;
-  #iniciada = false;
+  /** Piezas que ahora mismo son botones, para retirarles lo que se les puso. */
+  #botones = new Set<Element>();
+  /** Cuántos dibujantes se han creado. */
+  #turnos = 0;
 
   connectedCallback(): void {
-    if (this.#iniciada) return;
-    this.#iniciada = true;
     const figura = this.querySelector<HTMLElement>('.lamina');
-    const dibujo = this.querySelector<HTMLElement>('.lamina__dibujo');
-    if (figura === null || dibujo === null) return;
-    this.#figura = figura;
-    this.#dibujo = dibujo;
-    this.#lamina = this.dataset['lamina'] ?? '';
-    this.#anatomia = leerAnatomia(figura);
-    this.#indice = indexarAnatomia(this.#anatomia);
-    for (const elemento of dibujo.querySelectorAll('[data-pieza]')) {
-      const id = elemento.getAttribute('data-pieza') ?? '';
-      this.#piezas.set(id, [...(this.#piezas.get(id) ?? []), elemento]);
-    }
-    for (const ficha of figura.querySelectorAll<HTMLElement>('.ficha[data-pieza]')) {
-      this.#fichas.set(ficha.dataset['pieza'] ?? '', ficha);
-    }
-    this.#svg = dibujo.querySelector<SVGSVGElement>('svg.dibujo');
-    const camara = this.#svg?.querySelector<SVGGElement>('.dibujo__camara');
-    if (camara !== null && camara !== undefined) this.#camara = new Movil(camara);
-    this.#svg?.setAttribute('role', 'group');
+    const sitio = this.querySelector<HTMLElement>('.lamina__dibujo');
+    if (this.#montaje !== null || figura === null || sitio === null) return;
+    const anatomia = leerAnatomia(figura);
+    const contexto = { sitio, anatomia, indice: indexarAnatomia(anatomia) };
+    const fichas = new Map(
+      [...figura.querySelectorAll<HTMLElement>('.ficha[data-pieza]')].map((ficha) => [
+        ficha.dataset['pieza'] ?? '',
+        ficha,
+      ]),
+    );
+    const turno = this.#turnos;
+    const dibujante = dibujarEnElDocumento(this.#contextoPara(turno, contexto));
+    this.#montaje = { figura, sitio, contexto, fichas, capa: new CapaDeToque(sitio), dibujante, turno };
     figura.setAttribute('data-viva', '');
-    this.#escuchar(figura, dibujo);
+    this.#escuchar(figura, sitio);
 
-    const inicial = this.#piezaDelAncla() ?? this.dataset['piezaInicial'];
-    if (inicial !== undefined && this.#indice.pieza(inicial) !== null)
-      this.#hacer({ tipo: 'elegir', pieza: inicial });
+    const pieza = this.#piezaDelAncla() ?? this.dataset['piezaInicial'];
+    if (pieza !== undefined) this.#explorar({ tipo: 'elegir', pieza });
     const recorrido = this.dataset['recorridoInicial'];
-    if (recorrido !== undefined) this.#hacer({ tipo: 'recorrer', recorrido });
+    if (recorrido !== undefined) this.#explorar({ tipo: 'recorrer', recorrido });
     this.#pintar();
-    new ResizeObserver(() => {
-      this.#legibilidad(this.#camara?.postura.escala ?? 1);
-    }).observe(dibujo);
+    void dibujante.mirar(this.#estado.vista, 'de-golpe').then(() => {
+      // Quien llega con la dirección de una pieza la ve, y no solo su ficha.
+      if (this.#piezaDelAncla() !== undefined) this.#presentarElegida();
+    });
+  }
+
+  /**
+   * Cambia quién dibuja. El nuevo recibe lo que el lector tiene delante y, cuando ya lo enseña, se retira
+   * el anterior. Si falla al nacer, la lámina sigue con el que tenía.
+   */
+  async usar(crear: CrearDibujante): Promise<void> {
+    const montaje = this.#montaje;
+    if (montaje === null) return;
+    const turno = ++this.#turnos;
+    try {
+      const nuevo = await crear(this.#contextoPara(turno, montaje.contexto));
+      nuevo.mostrar(this.#aspecto(montaje));
+      await nuevo.mirar(this.#estado.vista, 'de-golpe');
+      if (turno !== this.#turnos) {
+        nuevo.retirar();
+        return;
+      }
+      montaje.dibujante.retirar();
+      montaje.dibujante = nuevo;
+      montaje.turno = turno;
+      montaje.figura.setAttribute('data-relevada', '');
+      this.#pintar();
+    } catch (error) {
+      reportError(error);
+    }
+  }
+
+  /** Lo que se ve ahora mismo, para comprobar que nada se pisa, se corta ni se tapa. */
+  get visto(): LoQueSeVe | null {
+    const montaje = this.#montaje;
+    if (montaje === null) return null;
+    const { sitio, figura, contexto, dibujante } = montaje;
+    const { left, top } = sitio.getBoundingClientRect();
+    return {
+      marco: {
+        x: left + sitio.clientLeft - sitio.scrollLeft,
+        y: top + sitio.clientTop - sitio.scrollTop,
+        ancho: sitio.scrollWidth,
+        alto: sitio.scrollHeight,
+      },
+      piezas: contexto.anatomia.piezas.flatMap(({ id }) => {
+        const caja = dibujante.seLee(id) ? dibujante.cajaDe(id) : null;
+        return caja === null ? [] : [{ id, caja }];
+      }),
+      rotulos: dibujante.rotulos(),
+      elegida: this.#estado.elegida,
+      tapas: tapasDe(figura),
+    };
+  }
+
+  /** La pieza que tocaría el lector en ese punto de la ventana. */
+  tocaria(punto: Punto): IdPieza | null {
+    return this.#elegible(this.#montaje?.dibujante.piezasEn(punto) ?? []);
+  }
+
+  /** Lo que recibe un dibujante al nacer. Lo que avise uno que ya no dibuja no cuenta. */
+  #contextoPara(turno: number, contexto: Montaje['contexto']): ContextoDeDibujo {
+    const vigente = (): boolean => this.#montaje?.turno === turno;
+    let avisado = false;
+    return {
+      ...contexto,
+      movido: () => {
+        if (avisado) return;
+        avisado = true;
+        requestAnimationFrame(() => {
+          avisado = false;
+          if (vigente()) this.#ponerBotones();
+        });
+      },
+      entrar: (pieza) => {
+        if (vigente()) this.#hacer({ tipo: 'entrar', pieza });
+      },
+    };
+  }
+
+  #aspecto({ contexto: { anatomia, indice } }: Montaje): Aspecto {
+    return aspectoDe(this.#estado, anatomia, indice);
   }
 
   // — Gestos ———————————————————————————————————————————————————————————————————————————
 
-  #hacer(gesto: Gesto): void {
+  /** Cambia el estado, sin dibujarlo. Dice si algo ha cambiado. */
+  #explorar(gesto: Gesto): boolean {
+    if (this.#montaje === null) return false;
+    const { anatomia, indice } = this.#montaje.contexto;
     const antes = this.#estado;
-    const focoEnDibujo = this.#dibujo?.contains(document.activeElement) === true;
-    this.#estado = explorar(antes, gesto, this.#anatomia, this.#indice);
-    if (this.#estado === antes) return;
-    this.#pintar();
-    if (this.#estado.vista !== antes.vista && focoEnDibujo) {
-      const primera = legibles(this.#estado, this.#indice)[0];
-      if (primera !== undefined) this.#enfocarPieza(primera);
-    }
-    const { senalada, elegida } = this.#estado;
-    if (senalada !== antes.senalada) this.#enviar('senalar', senalada);
-    if (elegida !== antes.elegida && elegida !== null) this.#enviar('abrir', elegida);
-    if (elegida !== antes.elegida) {
-      this.#anclar(elegida);
-      this.#figura?.querySelector('.lamina__leyenda')?.scrollTo({ top: 0 });
-      requestAnimationFrame(() => {
-        this.#descubrirElegida();
-      });
-    }
+    this.#estado = explorar(antes, gesto, anatomia, indice);
+    return this.#estado !== antes;
   }
 
-  #enviar(tipo: 'senalar' | 'abrir', pieza: string | null): void {
-    const elemento = pieza === null ? null : (`pieza:${this.#lamina}#${pieza}` as const);
+  #hacer(gesto: Gesto): void {
+    const montaje = this.#montaje;
+    const antes = this.#estado;
+    const conFoco = montaje?.sitio.contains(document.activeElement) === true;
+    if (!this.#explorar(gesto) || montaje === null) return;
+    const { vista, senalada, elegida } = this.#estado;
+    this.#pintar();
+    if (vista !== antes.vista) {
+      if (gesto.tipo !== 'entrar') this.#viajar(montaje, vista);
+      if (conFoco) this.#enfocar(this.#porDondeSeguir(montaje));
+    }
+    if (senalada !== antes.senalada) this.#enviar('senalar', senalada);
+    if (elegida === antes.elegida) return;
+    if (elegida !== null) this.#enviar('abrir', elegida);
+    this.#anclar(elegida);
+    this.#presentarElegida();
+  }
+
+  /** La ficha empieza por su principio y no tapa la pieza de la que habla. */
+  #presentarElegida(): void {
+    requestAnimationFrame(() => {
+      this.#montaje?.figura.querySelector('.lamina__leyenda')?.scrollTo({ top: 0 });
+      this.#descubrirElegida();
+    });
+  }
+
+  #viajar({ dibujante }: Montaje, vista: IdPieza | null): void {
+    void dibujante.mirar(vista, 'viajando').then(() => {
+      if (vista !== this.#estado.vista) return;
+      this.#ponerBotones();
+      this.#descubrirElegida();
+    });
+  }
+
+  /** Al salir de una pieza, el foco se queda en ella; al entrar, va a su primera parte. */
+  #porDondeSeguir(montaje: Montaje): IdPieza | undefined {
+    const { tocables, elegida } = this.#aspecto(montaje);
+    return tocables.find((id) => id === elegida) ?? tocables[0];
+  }
+
+  #enviar(tipo: 'senalar' | 'abrir', pieza: IdPieza | null): void {
+    const elemento = pieza === null ? null : (`pieza:${this.dataset['lamina'] ?? ''}#${pieza}` as const);
     this.#enviado = elemento;
     if (tipo === 'senalar') canal.enviar({ tipo, elemento });
     else if (elemento !== null) canal.enviar({ tipo, elemento });
   }
 
-  /** La pieza que lleva al principio de una línea de lámina de otro sitio; o esta, de su propio sitio. */
-  #piezaDeElemento(elemento: string | null): string | null {
-    const prefijo = `pieza:${this.#lamina}#`;
+  /** La pieza de esta lámina a la que se refiere un elemento del libro, si lo es. */
+  #piezaDeElemento(elemento: string | null): IdPieza | null {
+    const prefijo = `pieza:${this.dataset['lamina'] ?? ''}#`;
     return elemento?.startsWith(prefijo) === true ? elemento.slice(prefijo.length) : null;
   }
 
-  #piezaDelAncla(): string | undefined {
-    if (this.dataset['modo'] !== 'pagina') return undefined;
-    const ancla = decodeURIComponent(location.hash.slice(1));
-    return ancla === '' ? undefined : ancla;
+  #piezaDelAncla(): IdPieza | undefined {
+    if (this.dataset['modo'] !== 'pagina' || location.hash.length < 2) return undefined;
+    return decodeURIComponent(location.hash.slice(1));
   }
 
-  #anclar(pieza: string | null): void {
+  #anclar(pieza: IdPieza | null): void {
     if (this.dataset['modo'] !== 'pagina') return;
-    const destino = pieza === null ? location.pathname + location.search : `#${pieza}`;
-    history.replaceState(history.state, '', destino);
+    history.replaceState(
+      history.state,
+      '',
+      pieza === null ? location.pathname + location.search : `#${pieza}`,
+    );
   }
 
   /**
-   * La pieza más honda bajo el puntero que el lector puede leer: una de las que forman la vista, o una
-   * de dentro de ellas cuyo nombre ya se lee en pantalla. Así, lo que se ve con su nombre se toca.
+   * La pieza que el lector toca: la más honda de las que hay ahí que forma la vista, o que está dentro de
+   * ella y ya se lee con su nombre. Lo que se lee, se toca.
    */
-  #piezaBajo(objetivo: EventTarget | null): string | null {
-    const vistas = new Set(legibles(this.#estado, this.#indice));
-    let actual = objetivo instanceof Element ? objetivo.closest('[data-pieza]') : null;
-    while (actual !== null && this.#dibujo?.contains(actual) === true) {
-      const id = actual.getAttribute('data-pieza') ?? '';
-      if (vistas.has(id) || (this.#dentroDeLaVista(id) && this.#nombreLegible(id))) return id;
-      actual = actual.parentElement?.closest('[data-pieza]') ?? null;
-    }
-    return null;
-  }
-
-  #dentroDeLaVista(id: string): boolean {
+  #elegible(candidatas: readonly IdPieza[]): IdPieza | null {
+    const montaje = this.#montaje;
+    if (montaje === null) return null;
+    const { indice } = montaje.contexto;
     const { vista } = this.#estado;
-    return vista === null || this.#indice.ancestros(id).some((ancestro) => ancestro.id === vista);
+    const deLaVista = new Set(indice.partes(vista).map(({ id }) => id));
+    const dentro = (id: IdPieza): boolean =>
+      vista === null || indice.ancestros(id).some((ancestro) => ancestro.id === vista);
+    return candidatas.find((id) => deLaVista.has(id) || (dentro(id) && montaje.dibujante.seLee(id))) ?? null;
   }
 
-  #rotuloDe(id: string): Element | null {
-    return this.#svg?.querySelector(`.rotulo--nombre[data-para="${CSS.escape(id)}"]`) ?? null;
+  /** La pieza de un suceso sin puntero: el foco, una tecla o el clic que da un lector de pantalla. */
+  #piezaEnfocada({ target }: Event): IdPieza | null {
+    const candidatas: IdPieza[] = [];
+    let actual = target instanceof Element ? target.closest<HTMLElement>('[data-toca], [data-pieza]') : null;
+    while (actual !== null && this.#montaje?.sitio.contains(actual) === true) {
+      candidatas.push(actual.dataset['toca'] ?? actual.dataset['pieza'] ?? '');
+      actual = actual.parentElement?.closest<HTMLElement>('[data-pieza]') ?? null;
+    }
+    return this.#elegible(candidatas);
   }
 
-  #nombreLegible(id: string): boolean {
-    const rotulo = this.#rotuloDe(id);
-    return rotulo !== null && !rotulo.hasAttribute('data-ilegible');
+  /** Señala lo que hay bajo el puntero. Encima de un vínculo, la pieza de la que sale sigue señalada. */
+  #apuntar(punto: Punto): void {
+    const dibujante = this.#montaje?.dibujante;
+    if (dibujante === undefined) return;
+    const relacion = dibujante.relacionEn(punto);
+    this.#hacer({ tipo: 'tocar-relacion', relacion });
+    if (relacion === null) this.#hacer({ tipo: 'senalar', pieza: this.#elegible(dibujante.piezasEn(punto)) });
   }
 
-  #activar(pieza: string): void {
-    const { elegida } = this.#estado;
-    if (pieza === elegida) this.#abrir(pieza);
+  /** Tocar por primera vez elige; tocar lo que ya se miraba, entra en ello. */
+  #activar(pieza: IdPieza | null): void {
+    if (pieza !== null && pieza === this.#estado.elegida) this.#abrir(pieza);
     else this.#hacer({ tipo: 'elegir', pieza });
   }
 
-  #abrir(pieza: string): void {
-    if (this.#indice.partes(pieza).length > 0) {
+  /** El primer toque en un vínculo cuenta qué une; el segundo lleva a la pieza del otro lado. */
+  #seguirRelacion(numero: number): void {
+    const { elegida, senalada, relacion } = this.#estado;
+    if (relacion !== numero) {
+      this.#hacer({ tipo: 'tocar-relacion', relacion: numero });
+      return;
+    }
+    const una = this.#montaje?.contexto.anatomia.relaciones[numero];
+    if (una !== undefined) this.#irA(una.desde === (elegida ?? senalada) ? una.hacia : una.desde);
+  }
+
+  #irA(pieza: IdPieza): void {
+    this.#hacer({ tipo: 'elegir', pieza });
+    this.#enfocar(pieza);
+  }
+
+  #abrir(pieza: IdPieza): void {
+    const montaje = this.#montaje;
+    if (montaje === null) return;
+    if (montaje.contexto.indice.partes(pieza).length > 0) {
       this.#hacer({ tipo: 'abrir', pieza });
       return;
     }
-    const otra = this.#fichas.get(pieza)?.dataset['abre'];
-    if (otra !== undefined) location.assign(otra);
+    const otra = montaje.fichas.get(pieza)?.dataset['abre'];
+    if (otra === undefined) return;
+    void montaje.dibujante.mirar(pieza, 'viajando').then(() => {
+      location.assign(otra);
+    });
   }
 
-  #escuchar(figura: HTMLElement, dibujo: HTMLElement): void {
-    dibujo.addEventListener('pointerover', (evento) => {
-      if (evento.pointerType === 'mouse')
-        this.#hacer({ tipo: 'senalar', pieza: this.#piezaBajo(evento.target) });
+  #escuchar(figura: HTMLElement, sitio: HTMLElement): void {
+    let punto: Punto | null = null;
+    sitio.addEventListener('pointermove', ({ pointerType, buttons, clientX, clientY }) => {
+      // Con un botón apretado se está arrastrando el dibujo, no señalando nada.
+      if (pointerType !== 'mouse' || buttons !== 0) return;
+      if (punto === null) {
+        requestAnimationFrame(() => {
+          if (punto !== null) this.#apuntar(punto);
+          punto = null;
+        });
+      }
+      punto = { x: clientX, y: clientY };
     });
-    dibujo.addEventListener('pointerleave', () => {
-      if (!dibujo.contains(document.activeElement)) this.#hacer({ tipo: 'senalar', pieza: null });
+    sitio.addEventListener('pointerleave', () => {
+      punto = null;
+      this.#hacer({ tipo: 'tocar-relacion', relacion: null });
+      if (!sitio.contains(document.activeElement)) this.#hacer({ tipo: 'senalar', pieza: null });
     });
-    dibujo.addEventListener('focusin', (evento) => {
-      this.#hacer({ tipo: 'senalar', pieza: this.#piezaBajo(evento.target) });
+    sitio.addEventListener('focusin', (evento) => {
+      this.#hacer({ tipo: 'senalar', pieza: this.#piezaEnfocada(evento) });
     });
-    dibujo.addEventListener('click', (evento) => {
-      const pieza = this.#piezaBajo(evento.target);
-      if (pieza !== null) this.#activar(pieza);
-      else if (this.#estado.elegida !== null) this.#hacer({ tipo: 'elegir', pieza: null });
+    sitio.addEventListener('click', (evento) => {
+      if (evento.detail === 0) {
+        this.#activar(this.#piezaEnfocada(evento));
+        return;
+      }
+      const aqui = { x: evento.clientX, y: evento.clientY };
+      const relacion = this.#montaje?.dibujante.relacionEn(aqui) ?? null;
+      if (relacion !== null) this.#seguirRelacion(relacion);
+      else this.#activar(this.#elegible(this.#montaje?.dibujante.piezasEn(aqui) ?? []));
     });
-    dibujo.addEventListener('keydown', (evento) => {
-      const pieza = this.#piezaBajo(evento.target);
+    sitio.addEventListener('keydown', (evento) => {
+      const pieza = this.#piezaEnfocada(evento);
       const rumbo = RUMBOS[evento.key];
-      if (rumbo !== undefined && pieza !== null) {
-        evento.preventDefault();
-        this.#moverFoco(pieza, rumbo);
-      } else if ((evento.key === 'Enter' || evento.key === ' ') && pieza !== null) {
-        evento.preventDefault();
-        this.#activar(pieza);
-      } else if (evento.key === 'Escape') this.#escapar(evento);
+      if (pieza === null || evento.ctrlKey || evento.altKey || evento.metaKey) return;
+      if (rumbo !== undefined) this.#moverFoco(pieza, rumbo);
+      else if (evento.key === 'Enter' || evento.key === ' ') this.#activar(pieza);
+      else return;
+      evento.preventDefault();
     });
     figura.addEventListener('keydown', (evento) => {
-      if (evento.key === 'Escape' && !dibujo.contains(evento.target instanceof Node ? evento.target : null)) {
-        this.#escapar(evento);
-      }
+      if (evento.key !== 'Escape') return;
+      if (this.#estado.elegida !== null) this.#hacer({ tipo: 'elegir', pieza: null });
+      else if (this.#estado.vista !== null) this.#hacer({ tipo: 'salir' });
+      else return;
+      evento.preventDefault();
+    });
+    figura.addEventListener('click', ({ target }) => {
+      const objetivo = target instanceof Element ? target : null;
+      const mando = objetivo?.closest<HTMLElement>('[data-mando]') ?? null;
+      const ficha = objetivo?.closest('.ficha__titulo')?.closest<HTMLElement>('.ficha') ?? null;
+      if (mando !== null) this.#mandar(mando);
+      else if (ficha !== null) this.#hacer({ tipo: 'elegir', pieza: ficha.dataset['pieza'] ?? '' });
     });
     figura.addEventListener('click', (evento) => {
-      const objetivo = evento.target instanceof Element ? evento.target : null;
-      const enlace = objetivo?.closest<HTMLElement>('[data-ir]');
-      const ir = enlace?.dataset['ir'];
-      if (ir !== undefined) {
-        evento.preventDefault();
-        this.#hacer({ tipo: 'elegir', pieza: ir });
-        this.#enfocarPieza(ir);
-        return;
-      }
-      const mando = objetivo?.closest<HTMLElement>('[data-mando]');
-      if (mando !== null && mando !== undefined) {
-        this.#mandar(mando);
-        return;
-      }
-      const titulo = objetivo?.closest<HTMLElement>('.ficha__titulo');
-      const ficha = titulo?.closest<HTMLElement>('.ficha');
-      if (ficha !== null && ficha !== undefined && !figura.hasAttribute('data-con-ficha')) {
-        this.#hacer({ tipo: 'elegir', pieza: ficha.dataset['pieza'] ?? '' });
-      }
+      const enlace =
+        evento.target instanceof Element ? evento.target.closest<HTMLElement>('[data-ir]') : null;
+      const pieza = enlace?.dataset['ir'];
+      if (pieza === undefined) return;
+      evento.preventDefault();
+      this.#irA(pieza);
     });
-    figura.addEventListener('change', (evento) => {
-      const casilla = evento.target instanceof HTMLInputElement ? evento.target : null;
+    figura.addEventListener('pointerover', ({ target, pointerType }) => {
+      if (pointerType !== 'mouse' || !(target instanceof Element) || sitio.contains(target)) return;
+      const numero = target.closest<HTMLElement>('.vinculo-en-ficha')?.dataset['relacion'];
+      this.#hacer({ tipo: 'tocar-relacion', relacion: numero === undefined ? null : Number(numero) });
+    });
+    figura.addEventListener('change', ({ target }) => {
+      const casilla = target instanceof HTMLInputElement ? target : null;
       const verbo = casilla?.dataset['verbo'];
       if (casilla !== null && esTipo(verbo))
         this.#hacer({ tipo: 'mostrar', verbo, visible: casilla.checked });
     });
-    window.addEventListener('hashchange', () => {
+    addEventListener('hashchange', () => {
       const pieza = this.#piezaDelAncla();
       if (pieza !== undefined) this.#hacer({ tipo: 'elegir', pieza });
     });
@@ -327,20 +400,16 @@ export class AnatomiaViva extends HTMLElement {
       if (suceso.tipo === 'senalar') this.#hacer({ tipo: 'senalar', pieza });
       else if (pieza !== null) this.#hacer({ tipo: 'elegir', pieza });
     });
-    this.#arrastrarHoja(figura);
-  }
-
-  #escapar(evento: KeyboardEvent): void {
-    if (this.#estado.elegida !== null) this.#hacer({ tipo: 'elegir', pieza: null });
-    else if (this.#estado.vista !== null) this.#hacer({ tipo: 'salir' });
-    else return;
-    evento.preventDefault();
+    arrastrarHoja(figura, (cerrar) => {
+      if (cerrar) this.#hacer({ tipo: 'elegir', pieza: null });
+      else this.#descubrirElegida();
+    });
   }
 
   #mandar(mando: HTMLElement): void {
-    const pieza = mando.dataset['piezaDelMando'];
     const { recorrido, quitadas } = this.#estado;
-    switch (mando.dataset['mando'] ?? '') {
+    const { mando: orden = '', piezaDelMando: pieza = '', recorrido: id = null } = mando.dataset;
+    switch (orden) {
       case 'salir':
         this.#hacer({ tipo: 'salir' });
         break;
@@ -348,29 +417,20 @@ export class AnatomiaViva extends HTMLElement {
         this.#hacer({ tipo: 'elegir', pieza: null });
         break;
       case 'abrir':
-        if (pieza !== undefined) this.#abrir(pieza);
+        this.#abrir(pieza);
         break;
       case 'quitar':
-        if (pieza !== undefined) {
-          this.#hacer(quitadas.includes(pieza) ? { tipo: 'reponer', pieza } : { tipo: 'quitar', pieza });
-        }
+        this.#hacer({ tipo: quitadas.includes(pieza) ? 'reponer' : 'quitar', pieza });
         break;
       case 'reponer':
         this.#hacer({ tipo: 'reponer', pieza: null });
         break;
-      case 'recorrer': {
-        const id = mando.dataset['recorrido'] ?? null;
+      case 'recorrer':
         this.#hacer({ tipo: 'recorrer', recorrido: recorrido?.id === id ? null : id });
         break;
-      }
       case 'anterior':
       case 'siguiente':
-        if (recorrido !== null) {
-          this.#hacer({
-            tipo: 'paso',
-            paso: recorrido.paso + (mando.dataset['mando'] === 'anterior' ? -1 : 1),
-          });
-        }
+        this.#hacer({ tipo: 'paso', paso: (recorrido?.paso ?? 0) + (orden === 'anterior' ? -1 : 1) });
         break;
       case 'terminar':
         this.#hacer({ tipo: 'recorrer', recorrido: null });
@@ -380,351 +440,143 @@ export class AnatomiaViva extends HTMLElement {
     }
   }
 
-  #moverFoco(desde: string, rumbo: Rumbo): void {
-    const caja = (id: string): Caja | null => {
-      const elemento = this.#piezas.get(id)?.[0];
-      return elemento === undefined ? null : cajaDeRect(elemento.getBoundingClientRect());
-    };
-    const origen = caja(desde);
-    if (origen === null) return;
-    const candidatas = legibles(this.#estado, this.#indice).flatMap((id) => {
-      const suya = id === desde ? null : caja(id);
-      return suya === null ? [] : [{ id, caja: suya }];
+  // — Teclado ——————————————————————————————————————————————————————————————————————————
+
+  #moverFoco(desde: IdPieza, rumbo: Rumbo): void {
+    const montaje = this.#montaje;
+    const origen = montaje?.dibujante.cajaDe(desde) ?? null;
+    if (montaje === null || origen === null) return;
+    const candidatas = this.#aspecto(montaje).tocables.flatMap((id) => {
+      const caja = id === desde ? null : montaje.dibujante.cajaDe(id);
+      return caja === null ? [] : [{ id, caja }];
     });
-    const destino = vecinaEn(rumbo, origen, candidatas);
-    if (destino !== null) this.#enfocarPieza(destino);
+    this.#enfocar(vecinaEn(rumbo, origen, candidatas) ?? undefined);
   }
 
-  #enfocarPieza(id: string): void {
-    const elemento = this.#piezas.get(id)?.[0];
-    if (elemento instanceof HTMLElement || elemento instanceof SVGElement)
-      elemento.focus({ preventScroll: true });
+  /** El navegador no sabe por dónde anda la cámara: la página se desplaza aquí, y solo lo que haga falta. */
+  #enfocar(id: IdPieza | undefined): void {
+    if (id === undefined || this.#montaje === null) return;
+    this.#enfocableDe(id)?.focus({ preventScroll: true });
+    const caja = this.#montaje.dibujante.cajaDe(id);
+    const [tapa] = tapasDe(this.#montaje.figura);
+    if (caja !== null) asomar(caja, tapa?.y ?? innerHeight);
   }
 
-  // — Dibujo del estado ———————————————————————————————————————————————————————————————
-
-  #nombre(id: string): string {
-    return this.#indice.pieza(id)?.nombre ?? id;
+  #enfocableDe(id: IdPieza): HTMLElement | SVGElement | null {
+    return this.#montaje?.dibujante.elementosDe(id)[0] ?? this.#montaje?.capa.elementoDe(id) ?? null;
   }
+
+  /** Hace un botón de cada pieza de la vista. Solo una entra en el orden del tabulador; las flechas llevan al resto. */
+  #ponerBotones(): void {
+    const montaje = this.#montaje;
+    if (montaje === null) return;
+    const { dibujante, capa, contexto, fichas } = montaje;
+    const { tocables, foco, elegida } = this.#aspecto(montaje);
+    capa.colocar(
+      tocables.flatMap((id) => {
+        const caja = dibujante.elementosDe(id).length > 0 ? null : dibujante.cajaDe(id);
+        return caja === null ? [] : [{ id, caja }];
+      }),
+    );
+    const principal = tocables.find((id) => id === foco) ?? tocables[0];
+    const puestos = new Set<Element>();
+    for (const id of tocables) {
+      const boton = this.#enfocableDe(id);
+      if (boton === null) continue;
+      puestos.add(boton);
+      ponerAtributos(boton, {
+        role: 'button',
+        tabindex: id === principal ? '0' : '-1',
+        'aria-label': `${fichas.get(id)?.dataset['numero'] ?? ''}. ${contexto.indice.pieza(id)?.nombre ?? id}`,
+        'aria-pressed': String(id === elegida),
+      });
+    }
+    for (const antiguo of this.#botones) if (!puestos.has(antiguo)) ponerAtributos(antiguo, SIN_BOTON);
+    this.#botones = puestos;
+  }
+
+  // — Lo que rodea al dibujo ———————————————————————————————————————————————————————————
 
   #pintar(): void {
-    const figura = this.#figura;
-    if (figura === null) return;
-    const { estado, indice } = { estado: this.#estado, indice: this.#indice };
-    const visibles = new Set(legibles(estado, indice));
-    const foco = estado.elegida ?? estado.senalada;
-    // Una pieza honda se señala desde la vista de su contenedor: sus vínculos se trazaron para esa vista.
-    const vistaDelFoco =
-      foco === null || foco === estado.vista || visibles.has(foco)
-        ? estado.vista
-        : (indice.pieza(foco)?.padre ?? null);
-    const aLaVista = vinculosALaVista({ ...estado, vista: vistaDelFoco }, indice);
-    const relacionadas = new Set(
-      aLaVista.flatMap(({ extremo }) =>
-        extremo.tipo === 'pieza' || extremo.tipo === 'dentro' ? [extremo.id] : [],
-      ),
-    );
-    const caidas = caidasSin(indice, estado.quitadas);
-    const enfocable = foco !== null && visibles.has(foco) ? foco : ([...visibles][0] ?? null);
-
-    for (const [id, elementos] of this.#piezas) {
-      const visible = visibles.has(id);
-      const marca = id === foco ? 'foco' : relacionadas.has(id) ? 'relacionada' : null;
-      for (const elemento of elementos) {
-        alternar(elemento, 'data-estado', marca !== null, marca ?? '');
-        alternar(elemento, 'data-abierta', id === estado.vista);
-        alternar(elemento, 'data-quitada', estado.quitadas.includes(id));
-        alternar(elemento, 'data-caida', caidas.has(id));
-        alternar(elemento, 'tabindex', visible, id === enfocable ? '0' : '-1');
-        alternar(elemento, 'role', visible, 'button');
-        const numero = this.#fichas.get(id)?.dataset['numero'] ?? '';
-        alternar(elemento, 'aria-label', visible, `${numero}. ${this.#nombre(id)}`);
-        alternar(elemento, 'aria-pressed', visible, String(id === estado.elegida));
-      }
-    }
-    for (const [id, ficha] of this.#fichas) {
-      alternar(ficha, 'data-elegida', id === estado.elegida);
-      alternar(ficha, 'data-estado', id === foco, 'foco');
-      alternar(ficha, 'data-quitada', estado.quitadas.includes(id));
-      alternar(ficha, 'data-caida', caidas.has(id));
-      ficha
-        .querySelector('[data-mando="quitar"]')
-        ?.setAttribute('aria-pressed', String(estado.quitadas.includes(id)));
-      const abrir = ficha.querySelector<HTMLButtonElement>('[data-mando="abrir"]');
-      if (abrir !== null) abrir.disabled = id === estado.vista;
-    }
-    alternar(figura, 'data-con-ficha', estado.elegida !== null);
-    alternar(figura, 'data-en-recorrido', estado.recorrido !== null);
-    if (this.#svg !== null) {
-      alternar(this.#svg, 'data-foco', foco !== null);
-      alternar(this.#svg, 'data-vista-abierta', estado.vista !== null);
-      for (const vinculo of this.#svg.querySelectorAll<SVGGElement>('.vinculo')) {
-        const { vista = '', focos = '', tipo } = vinculo.dataset;
-        const ver =
-          foco !== null &&
-          vista === (vistaDelFoco ?? '') &&
-          focos.split(' ').includes(foco) &&
-          esTipo(tipo) &&
-          !estado.ocultos.includes(tipo);
-        alternar(vinculo, 'data-visible', ver);
-      }
-    }
-    this.#pintarMandos(figura);
-    this.#contar(figura, foco, caidas);
-    this.#moverCamara();
+    const montaje = this.#montaje;
+    if (montaje === null) return;
+    const { figura, fichas, contexto, dibujante } = montaje;
+    const aspecto = this.#aspecto(montaje);
+    dibujante.mostrar(aspecto);
+    this.#ponerBotones();
+    figura.toggleAttribute('data-con-ficha', aspecto.elegida !== null);
+    figura.toggleAttribute('data-en-recorrido', aspecto.paso !== null);
+    for (const [id, ficha] of fichas) this.#pintarFicha(id, ficha, aspecto, contexto);
+    this.#pintarMandos(figura, aspecto, contexto);
+    const estado = figura.querySelector('.lamina__estado');
+    if (estado !== null) estado.textContent = decirEstado(aspecto, contexto.anatomia, contexto.indice);
   }
 
-  #pintarMandos(figura: HTMLElement): void {
-    const { vista, quitadas, recorrido } = this.#estado;
-    const salir = figura.querySelector<HTMLButtonElement>('[data-mando="salir"]');
-    if (salir !== null) {
-      salir.hidden = vista === null;
-      const padre = vista === null ? null : (this.#indice.pieza(vista)?.padre ?? null);
-      salir.textContent = padre === null ? 'Volver al dibujo entero' : `Volver a «${this.#nombre(padre)}»`;
+  #pintarFicha(id: IdPieza, ficha: HTMLElement, aspecto: Aspecto, { indice }: Montaje['contexto']): void {
+    const quitada = aspecto.quitadas.has(id);
+    ponerAtributos(ficha, marcasDePieza(aspecto, id));
+    ficha.querySelector('[data-mando="quitar"]')?.setAttribute('aria-pressed', String(quitada));
+    const abrir = ficha.querySelector<HTMLButtonElement>('[data-mando="abrir"]');
+    if (abrir !== null) abrir.disabled = id === aspecto.vista;
+    for (const vinculo of ficha.querySelectorAll<HTMLElement>('.vinculo-en-ficha[data-relacion]')) {
+      ponerAtributos(vinculo, marcasDeRelacion(aspecto, Number(vinculo.dataset['relacion'])));
     }
-    const reponer = figura.querySelector<HTMLButtonElement>('[data-mando="reponer"]');
-    if (reponer !== null) reponer.hidden = quitadas.length === 0;
-    for (const boton of figura.querySelectorAll<HTMLButtonElement>('[data-mando="recorrer"]')) {
-      boton.setAttribute('aria-pressed', String(boton.dataset['recorrido'] === recorrido?.id));
+    // Quien acaba de preguntar «¿y si no estuviera?» mira la ficha: la respuesta se escribe también allí.
+    const consecuencia = ficha.querySelector<HTMLElement>('.ficha__consecuencia');
+    if (consecuencia === null) return;
+    consecuencia.hidden = !quitada;
+    if (quitada) consecuencia.textContent = decirConsecuencias(aspecto, indice);
+  }
+
+  #pintarMandos(figura: HTMLElement, aspecto: Aspecto, { indice }: Montaje['contexto']): void {
+    const { vista, quitadas, paso } = aspecto;
+    const mando = (orden: string): HTMLButtonElement | null =>
+      figura.querySelector<HTMLButtonElement>(`[data-mando="${orden}"]`);
+    const salir = mando('salir');
+    if (salir !== null) {
+      const madre = vista === null ? null : (indice.ancestros(vista)[0] ?? null);
+      salir.hidden = vista === null;
+      salir.textContent = madre === null ? 'Volver al dibujo entero' : `Volver a «${madre.nombre}»`;
+    }
+    const reponer = mando('reponer');
+    if (reponer !== null) reponer.hidden = quitadas.size === 0;
+    for (const boton of figura.querySelectorAll<HTMLElement>('[data-mando="recorrer"]')) {
+      boton.setAttribute('aria-pressed', String(boton.dataset['recorrido'] === paso?.recorrido));
     }
     const panel = figura.querySelector<HTMLElement>('.lamina__paso');
     if (panel === null) return;
-    panel.hidden = recorrido === null;
-    if (recorrido === null) return;
+    panel.hidden = paso === null;
+    if (paso === null) return;
     const pasos = figura.querySelectorAll(
-      `.recorrido[data-recorrido="${CSS.escape(recorrido.id)}"] li[data-pieza]`,
+      `.recorrido[data-recorrido="${CSS.escape(paso.recorrido)}"] li[data-pieza]`,
     );
     const texto = panel.querySelector('.lamina__paso-texto');
-    if (texto !== null) texto.innerHTML = pasos[recorrido.paso]?.innerHTML ?? '';
+    const escrito = pasos[paso.numero]?.innerHTML ?? '';
+    // El lector de pantalla lo lee al cambiar: volver a escribir lo mismo lo haría repetirse.
+    if (texto !== null && texto.innerHTML !== escrito) texto.innerHTML = escrito;
     const numero = panel.querySelector('.lamina__paso-numero');
-    if (numero !== null) numero.textContent = `Paso ${String(recorrido.paso + 1)} de ${String(pasos.length)}`;
-    const [anterior, siguiente] = ['anterior', 'siguiente'].map((cual) =>
-      panel.querySelector<HTMLButtonElement>(`[data-mando="${cual}"]`),
-    );
-    if (anterior !== null && anterior !== undefined) anterior.disabled = recorrido.paso === 0;
-    if (siguiente !== null && siguiente !== undefined)
-      siguiente.disabled = recorrido.paso >= pasos.length - 1;
-  }
-
-  /** Lo que el lector tiene delante, dicho con palabras: lo lee también quien no ve el dibujo. */
-  #contar(figura: HTMLElement, foco: string | null, caidas: ReadonlyMap<string, CausaDeCaida>): void {
-    const estado = figura.querySelector('.lamina__estado');
-    if (estado === null) return;
-    const frases: string[] = [];
-    if (foco !== null) {
-      const vinculos = this.#indice
-        .vinculos(foco)
-        .filter(({ lamina }) => lamina === null)
-        .map(({ relacion, otra, sentido }) => {
-          const lectura = LECTURAS[relacion.tipo];
-          return `${sentido === 'sale' ? lectura.directa : lectura.inversa} «${this.#nombre(otra)}»`;
-        });
-      frases.push(
-        vinculos.length === 0
-          ? `«${this.#nombre(foco)}» no se relaciona con nada más en esta lámina.`
-          : `«${this.#nombre(foco)}» ${vinculos.join('; ')}.`,
-      );
+    if (numero !== null) {
+      numero.textContent = `Paso ${String(paso.numero + 1)} de ${String(pasos.length)}`;
     }
-    if (this.#estado.quitadas.length > 0) frases.push(this.#consecuencias(caidas));
-    estado.textContent = frases.join(' ');
-    // Quien acaba de pulsar «¿Y si no estuviera?» mira la ficha: la respuesta se escribe también allí.
-    for (const [id, ficha] of this.#fichas) {
-      const consecuencia = ficha.querySelector<HTMLElement>('.ficha__consecuencia');
-      if (consecuencia === null) continue;
-      const quitada = this.#estado.quitadas.includes(id);
-      consecuencia.hidden = !quitada;
-      if (quitada) consecuencia.textContent = this.#consecuencias(caidas);
-    }
-  }
-
-  #consecuencias(caidas: ReadonlyMap<string, CausaDeCaida>): string {
-    const quitadas = this.#estado.quitadas.map((id) => `«${this.#nombre(id)}»`).join(', ');
-    const motivos = [...caidas].map(([id, causa]) => `«${this.#nombre(id)}» ${this.#porQueCae(causa)}`);
-    return motivos.length === 0
-      ? `Sin ${quitadas} no cae nada más.`
-      : `Sin ${quitadas} cae también: ${motivos.join('; ')}.`;
-  }
-
-  #porQueCae(causa: CausaDeCaida): string {
-    switch (causa.tipo) {
-      case 'parte':
-        return `(es parte de «${this.#nombre(causa.de)}»)`;
-      case 'necesita':
-        return `(necesita a «${this.#nombre(causa.de)}»)`;
-      case 'quorum':
-        return `(de su grupo «${causa.grupo}» quedan ${String(causa.miembros - causa.perdidos.length)} de ${String(causa.miembros)}, y necesita ${String(causa.minimo)})`;
-    }
-  }
-
-  // — Cámara —————————————————————————————————————————————————————————————————————————
-
-  #moverCamara(): void {
-    const { vista } = this.#estado;
-    const svg = this.#svg;
-    const camara = this.#camara;
-    const dibujo = this.#dibujo;
-    if (svg === null || camara === null || dibujo === null || vista === this.#vistaDeLaCamara) return;
-    const ancho = Number(svg.dataset['ancho']);
-    const alto = Number(svg.dataset['alto']);
-    const caja = vista === null ? null : cajaDeDatos(this.#piezas.get(vista)?.[0]);
-    // Abrir una pieza nunca aleja el dibujo: si ya cabe entera, solo se centra.
-    const escala =
-      caja === null
-        ? 1
-        : Math.max(
-            1,
-            Math.min(
-              ancho / (caja.ancho * (1 + 2 * MARGEN_DE_CAMARA)),
-              alto / (caja.alto * (1 + 2 * MARGEN_DE_CAMARA)),
-            ),
-          );
-    // La pieza va al centro, pero el dibujo nunca deja ver lo que hay más allá de sus bordes.
-    const encajar = (centrado: number, lado: number): number =>
-      Math.min(0, Math.max(lado - escala * lado, centrado));
-    const destino =
-      caja === null
-        ? { x: 0, y: 0, escala: 1 }
-        : {
-            x: encajar(ancho / 2 - escala * (caja.x + caja.ancho / 2), ancho),
-            y: encajar(alto / 2 - escala * (caja.y + caja.alto / 2), alto),
-            escala,
-          };
-    const primera = this.#vistaDeLaCamara === undefined;
-    this.#vistaDeLaCamara = vista;
-    this.#ensanchar(vista, escala, primera ? null : (caja?.ancho ?? ancho));
-    if (primera) {
-      // Al llegar, la cámara ya está donde debe: nada viaja.
-      camara.fijar(destino);
-      svg.style.setProperty('--zoom', String(escala));
-      this.#legibilidad(escala);
-      return;
-    }
-    this.#legibilidad(Math.min(camara.postura.escala, escala));
-    const turno = ++this.#moviendo;
-    const seguir = (): void => {
-      if (turno !== this.#moviendo) return;
-      svg.style.setProperty('--zoom', String(camara.postura.escala));
-      requestAnimationFrame(seguir);
-    };
-    requestAnimationFrame(seguir);
-    void camara.hacia(destino).then(() => {
-      if (turno !== this.#moviendo) return;
-      this.#moviendo += 1;
-      svg.style.setProperty('--zoom', String(escala));
-      this.#legibilidad(escala);
-      this.#descubrirElegida();
-    });
-  }
-
-  /**
-   * En una pantalla estrecha, la pieza abierta se acerca ensanchando el dibujo, que se desliza de lado:
-   * sus partes tienen que poder leerse. El cambio de anchura no se nota de golpe, porque la cámara lo
-   * compensa al instante y luego viaja hasta su sitio.
-   */
-  #ensanchar(vista: string | null, escala: number, anchoDeLaPieza: number | null): void {
-    const svg = this.#svg;
-    const camara = this.#camara;
-    const dibujo = this.#dibujo;
-    if (svg === null || camara === null || dibujo === null) return;
-    const ancho = Number(svg.dataset['ancho']);
-    const antes = svg.getBoundingClientRect().width;
-    const desplazado = dibujo.scrollLeft;
-    dibujo.style.setProperty('--ancho-minimo', `${String(this.#anchoParaLeer(vista, escala))}px`);
-    const despues = svg.getBoundingClientRect().width;
-    if (antes > 0 && despues > 0 && Math.abs(despues - antes) > 0.5) {
-      const factor = antes / despues;
-      const { x, y, escala: actual } = camara.postura;
-      camara.fijar({
-        x: x * factor + (ancho / despues) * (dibujo.scrollLeft - desplazado),
-        y: y * factor,
-        escala: actual * factor,
-      });
-      svg.style.setProperty('--zoom', String(actual * factor));
-    }
-    if (anchoDeLaPieza === null) return;
-    // La cámara deja la pieza en medio del dibujo. Si cabe, se centra; si no, se ve su comienzo, que es
-    // donde está su nombre.
-    const pieza = (despues / ancho) * escala * anchoDeLaPieza;
-    const visible = dibujo.clientWidth;
-    const izquierda =
-      pieza + 2 * AIRE_AL_DESLIZAR <= visible
-        ? (despues - visible) / 2
-        : (despues - pieza) / 2 - AIRE_AL_DESLIZAR;
-    dibujo.scrollTo({
-      left: Math.max(0, izquierda),
-      behavior: prefiereMenosMovimiento() ? 'auto' : 'smooth',
-    });
-  }
-
-  /**
-   * Anchura a la que se leen, con la cámara a `escala`, los nombres de las piezas que forman la vista y
-   * los verbos de sus vínculos.
-   */
-  #anchoParaLeer(vista: string | null, escala: number): number {
-    const svg = this.#svg;
-    if (svg === null) return 0;
-    const ancho = Number(svg.dataset['ancho']);
-    const rotulos = [
-      ...this.#indice.partes(vista).flatMap(({ id }) => this.#rotuloDe(id) ?? []),
-      ...svg.querySelectorAll(`.vinculo[data-vista="${CSS.escape(vista ?? '')}"] .rotulo`),
-    ];
-    const cuerpos = rotulos.flatMap((rotulo) => {
-      const cuerpo = Number(rotulo.getAttribute('data-cuerpo'));
-      return cuerpo > 0 ? [cuerpo] : [];
-    });
-    if (cuerpos.length === 0 || !(ancho > 0)) return 0;
-    return Math.ceil((LETRA_MINIMA * ancho) / (Math.min(...cuerpos) * escala));
-  }
-
-  /** Esconde los rótulos que con este acercamiento medirían menos de `LETRA_MINIMA` píxeles. */
-  #legibilidad(escala: number): void {
-    const svg = this.#svg;
-    if (svg === null) return;
-    const porUnidad = (svg.getBoundingClientRect().width / Number(svg.dataset['ancho'])) * escala;
-    for (const rotulo of svg.querySelectorAll('[data-cuerpo]')) {
-      alternar(
-        rotulo,
-        'data-ilegible',
-        Number(rotulo.getAttribute('data-cuerpo')) * porUnidad < LETRA_MINIMA - 0.005,
-      );
-    }
-  }
-
-  // — Hoja de las fichas en pantallas estrechas ————————————————————————————————————————
-
-  #arrastrarHoja(figura: HTMLElement): void {
-    const asa = figura.querySelector<HTMLElement>('[data-asa]');
-    if (asa === null) return;
-    asa.addEventListener('pointerdown', (inicio) => {
-      if (inicio.target instanceof Element && inicio.target.closest('button') !== null) return;
-      asa.setPointerCapture(inicio.pointerId);
-      const mover = (evento: PointerEvent): void => {
-        const alto = Math.min(0.85, Math.max(0.2, 1 - evento.clientY / innerHeight));
-        figura.style.setProperty('--alto-hoja', `${String(Math.round(alto * 100))}dvh`);
-      };
-      const soltar = (evento: PointerEvent): void => {
-        asa.removeEventListener('pointermove', mover);
-        asa.removeEventListener('pointerup', soltar);
-        if (1 - evento.clientY / innerHeight < 0.15) this.#hacer({ tipo: 'elegir', pieza: null });
-        this.#descubrirElegida();
-      };
-      asa.addEventListener('pointermove', mover);
-      asa.addEventListener('pointerup', soltar);
-    });
+    const [anterior, siguiente] = [mando('anterior'), mando('siguiente')];
+    if (anterior !== null) anterior.disabled = paso.numero === 0;
+    if (siguiente !== null) siguiente.disabled = paso.numero >= pasos.length - 1;
   }
 
   /** Lo que sube desde abajo (la ficha o el paso de un recorrido) nunca tapa la pieza elegida. */
   #descubrirElegida(): void {
     const { elegida } = this.#estado;
-    const pieza = elegida === null ? undefined : this.#piezas.get(elegida)?.[0];
-    const tapas = [...(this.#figura?.querySelectorAll<HTMLElement>('.lamina__leyenda, .lamina__paso') ?? [])];
-    const tapa = tapas.find((una) => !una.hidden && getComputedStyle(una).position === 'fixed');
-    if (pieza === undefined || tapa === undefined) return;
-    const libre = tapa.getBoundingClientRect().top;
-    const { top, bottom } = pieza.getBoundingClientRect();
-    const subir = bottom > libre - 8 ? Math.min(bottom - libre + 8, top - 8) : 0;
-    if (subir > 0) window.scrollBy({ top: subir, behavior: prefiereMenosMovimiento() ? 'auto' : 'smooth' });
+    if (this.#montaje === null || elegida === null) return;
+    const pieza = this.#montaje.dibujante.cajaDe(elegida);
+    const [tapa] = tapasDe(this.#montaje.figura);
+    if (pieza !== null && tapa !== undefined) asomar(pieza, tapa.y);
   }
 }
 
 if (customElements.get('anatomia-viva') === undefined) customElements.define('anatomia-viva', AnatomiaViva);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'anatomia-viva': AnatomiaViva;
+  }
+}

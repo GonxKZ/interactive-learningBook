@@ -44,6 +44,7 @@
 
   /* El dibujo nunca baja de la anchura a la que se leen sus nombres principales: si no cabe, se desliza. */
   .lamina__dibujo {
+    position: relative;
     container-type: inline-size;
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -54,6 +55,40 @@
 
   .lamina__dibujo > .dibujo {
     min-inline-size: var(--ancho-minimo, 0);
+  }
+
+  /* Cuando un lienzo releva a la estampa, ella le guarda el sitio y vuelve al imprimir. */
+  .lamina[data-relevada] .lamina__dibujo > .dibujo {
+    visibility: hidden;
+  }
+
+  /* Los botones de las piezas de un lienzo. El puntero los atraviesa; el teclado y el lector de pantalla, no. */
+  .lamina__toque {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .lamina__toque button {
+    position: absolute;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: var(--radio);
+  }
+
+  .lamina__toque button:focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+
+  .lamina__sin-dibujo {
+    margin: 0;
+    color: var(--tinta-secundaria);
+  }
+
+  .lamina__plegada summary {
+    cursor: pointer;
   }
 
   .lamina__dibujo:focus-visible {
@@ -325,19 +360,17 @@
     outline-offset: 2px;
   }
 
-  .lamina__filtro {
+  .lamina__filtro summary {
+    padding: var(--e1) var(--e2);
+    color: var(--tinta-secundaria);
+    cursor: pointer;
+  }
+
+  .lamina__filtro [role='group'] {
     display: flex;
     flex-wrap: wrap;
     gap: var(--e1) var(--e3);
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .lamina__filtro legend {
-    float: inline-start;
-    margin-inline-end: var(--e2);
-    color: var(--tinta-secundaria);
+    padding-inline: var(--e2);
   }
 
   .lamina__filtro label {
@@ -358,13 +391,12 @@
     outline: none;
   }
 
-  .lamina__dibujo :not(svg *)[data-pieza][data-estado] {
+  .lamina__dibujo :not(svg *)[data-pieza]:is([data-elegida], [data-senalada], [data-vecina]) {
     background: var(--acento-tenue);
     box-shadow: inset 0 -2px var(--acento);
   }
 
-  .lamina__dibujo :not(svg *)[data-pieza][data-estado='foco'],
-  .lamina__dibujo :not(svg *)[data-pieza]:focus-visible {
+  .lamina__dibujo :not(svg *)[data-pieza]:is([data-elegida], :focus-visible) {
     background: var(--acento-suave);
   }
 
@@ -381,8 +413,13 @@
     cursor: pointer;
   }
 
-  .lamina[data-viva] .ficha[data-estado] {
+  .lamina[data-viva] .ficha:is([data-elegida], [data-senalada]) {
     border-color: var(--acento);
+  }
+
+  .vinculo-en-ficha[data-tocada] {
+    background: var(--acento-tenue);
+    border-radius: var(--radio);
   }
 
   .ficha__consecuencia {
@@ -537,6 +574,14 @@
     .lamina__dibujo {
       overflow: visible;
       border: 0;
+    }
+
+    .lamina[data-relevada] .lamina__dibujo > .dibujo {
+      visibility: visible;
+    }
+
+    .lamina[data-relevada] .lamina__dibujo > :not(.dibujo) {
+      display: none;
     }
 
     .lamina__dibujo > .dibujo {

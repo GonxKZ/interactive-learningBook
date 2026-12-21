@@ -96,6 +96,19 @@ describe('los defectos de la ontología', () => {
     ).toHaveLength(1);
   });
 
+  it('deja enlazar con un término previsto y sigue avisando de los demás', () => {
+    const otro = termino(
+      'otro',
+      [{ termino: 'futuro', vinculo: 'presupone', explicacion: 'X.' }],
+      'Se apoya en [[futuro]] y en [[fantasma]].',
+    );
+    const defectos = defectosDeTerminos([...todos, otro], existe, ['futuro']);
+    expect(defectos).toContain(
+      'El término «otro» enlaza en su necesidad con «fantasma», que no es ningún término.',
+    );
+    expect(defectos.filter((defecto) => defecto.includes('futuro'))).toEqual([]);
+  });
+
   it('avisa de una cita a una obra que no está en la biblioteca y de un lugar vacío', () => {
     const citado = definirTermino({ ...nombre, id: 'citado', citas: [{ recurso: 'perdida', lugar: ' ' }] });
     expect(defectosDeTerminos([...todos, citado], existe)).toEqual([

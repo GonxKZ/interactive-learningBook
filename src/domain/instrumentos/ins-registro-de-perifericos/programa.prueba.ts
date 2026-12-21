@@ -137,8 +137,37 @@ describe('compilar sin volatile', () => {
     ]);
   });
 
+  it('quita la espera si sabe que el bit ya está a 1', () => {
+    expect(sin('LUCES = 3;\nwhile ((LUCES & 1) == 0) {}\nLUCES = 0;')).toEqual([
+      { hace: 'escribir', registro: 'LUCES', de: 'una-constante', valor: 0, quiere: 255, sentencia: 2 },
+    ]);
+    expect(sin('LUCES |= 1;\nwhile ((LUCES & 3) == 0) {}').map(({ hace }) => hace)).toEqual([
+      'leer',
+      'escribir',
+    ]);
+  });
+
   it('quita la lectura que nadie usa', () => {
     expect(sin('DATO;')).toEqual([]);
+    expect(accesos(sin('LUCES |= 1;\nLUCES = 4;'))).toEqual(['escribe LUCES']);
+  });
+
+  it('conserva la lectura que solo sirve para una espera o para x', () => {
+    expect(accesos(sin('LUCES |= 1;\nx = LUCES;\nLUCES = 4;'))).toEqual(['lee LUCES', 'escribe LUCES']);
+    expect(accesos(sin('while ((LUCES & 1) == 0) {}\nLUCES = 4;'))).toEqual(['lee LUCES', 'escribe LUCES']);
+  });
+
+  it('no escribe lo que ya estaba', () => {
+    expect(accesos(sin('LUCES |= 0;'))).toEqual([]);
+    expect(accesos(sin('LUCES = 1;\nwhile ((ESTADO & 1) == 0) {}\nLUCES |= 1;'))).toEqual([
+      'escribe LUCES',
+      'lee ESTADO',
+    ]);
+  });
+
+  it('no lee si va a cambiar los ocho bits', () => {
+    expect(accesos(sin('LUCES |= 255;'))).toEqual(['escribe LUCES']);
+    expect(accesos(sin('LUCES &= ~0xf0;\nLUCES |= 0x0f;'))).toEqual(['escribe LUCES']);
   });
 });
 

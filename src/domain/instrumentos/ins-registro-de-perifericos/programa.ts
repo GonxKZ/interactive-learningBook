@@ -121,11 +121,21 @@ function cambiar(valor: Valor, sentencia: { tipo: 'poner-bits' | 'quitar-bits'; 
   if (valor.de === 'una-constante') {
     return { de: 'una-constante', valor: pone ? valor.valor | bits : valor.valor & ~bits };
   }
-  const { poner, quitar } = valor;
-  return pone
-    ? { de: 'la-copia', poner: poner | bits, quitar: quitar & ~bits }
-    : { de: 'la-copia', poner: poner & ~bits, quitar: quitar | bits };
+  const poner = pone ? valor.poner | bits : valor.poner & ~bits;
+  const quitar = pone ? valor.quitar & ~bits : valor.quitar | bits;
+  return { de: 'la-copia', poner, quitar };
 }
+
+/** Si se cambian los ocho bits, lo que hubiera antes da igual y el resultado se sabe sin leer. */
+const simplificar = (valor: Valor): Valor =>
+  valor.de === 'la-copia' && (valor.poner | valor.quitar) === MAYOR
+    ? { de: 'una-constante', valor: valor.poner }
+    : valor;
+
+const esElMismo = (uno: Valor, otro: Valor): boolean =>
+  uno.de === 'una-constante'
+    ? otro.de === 'una-constante' && uno.valor === otro.valor
+    : otro.de === 'la-copia' && uno.poner === otro.poner && uno.quitar === otro.quitar;
 
 /** Una escritura con `=` quiere decidir la palabra entera, salvo en AVISOS, donde un 0 no toca nada. */
 const loQueQuiere = (registro: Registro, valor: number): number => (registro === 'AVISOS' ? valor : MAYOR);
@@ -162,10 +172,17 @@ const escribirConstante = (registro: Registro, valor: number, sentencia: number)
   sentencia,
 });
 
+/** Si alguno de los bits que se esperan está a 1 sin necesidad de mirar, el bucle sobra. */
+const seSabeQueSale = (valor: Valor, bits: number): boolean =>
+  ((valor.de === 'una-constante' ? valor.valor : valor.poner) & bits) !== 0;
+
+/** Mientras compila, además de las órdenes hay que recordar quién usa cada valor leído: «x = LUCES;». */
+type Paso = Orden | (EnUnaSentencia & { readonly hace: 'usar' } & Valor);
+
 /** Lo que hace un compilador que cree que los registros son variables: no vuelve a leer lo que ya sabe. */
-function sinRepetirLecturas(programa: readonly Sentencia[]): readonly Orden[] {
+function sinRepetirAccesos(programa: readonly Sentencia[]): readonly Paso[] {
   const sabido = new Map<Registro, Valor>();
-  const ordenes: Orden[] = [];
+  const ordenes: Paso[] = [];
   const averiguar = (registro: Registro, sentencia: number): Valor => {
     const valor = sabido.get(registro);
     if (valor !== undefined) return valor;
@@ -179,24 +196,24 @@ function sinRepetirLecturas(programa: readonly Sentencia[]): readonly Orden[] {
       case 'tirar':
         break;
       case 'leer':
-        averiguar(registro, sentencia);
+        ordenes.push({ hace: 'usar', registro, ...averiguar(registro, sentencia), sentencia });
         break;
-      case 'esperar':
-        ordenes.push({
-          hace: 'decidir',
-          registro,
-          bits: escrita.bits,
-          ...averiguar(registro, sentencia),
-          sentencia,
-        });
+      case 'esperar': {
+        const valor = averiguar(registro, sentencia);
+        if (seSabeQueSale(valor, escrita.bits)) break;
+        ordenes.push({ hace: 'decidir', registro, bits: escrita.bits, ...valor, sentencia });
         break;
+      }
       case 'escribir':
+        if (esElMismo(sabido.get(registro) ?? TAL_CUAL, { de: 'una-constante', valor: escrita.valor })) break;
         ordenes.push(escribirConstante(registro, escrita.valor, sentencia));
         sabido.set(registro, { de: 'una-constante', valor: escrita.valor });
         break;
       case 'poner-bits':
       case 'quitar-bits': {
-        const valor = cambiar(averiguar(registro, sentencia), escrita);
+        const antes = averiguar(registro, sentencia);
+        const valor = simplificar(cambiar(antes, escrita));
+        if (esElMismo(antes, valor)) break;
         ordenes.push({ hace: 'escribir', registro, ...valor, quiere: escrita.bits, sentencia });
         sabido.set(registro, valor);
         break;
@@ -207,9 +224,9 @@ function sinRepetirLecturas(programa: readonly Sentencia[]): readonly Orden[] {
 }
 
 /** Quita cada escritura que otra tapa más adelante, si en medio no hay una espera de la que quizá no se salga. */
-function sinEscriturasTapadas(ordenes: readonly Orden[]): readonly Orden[] {
+function sinEscriturasTapadas(ordenes: readonly Paso[]): readonly Paso[] {
   const pendientes = new Map<Registro, number>();
-  const quedan: Orden[] = [];
+  const quedan: Paso[] = [];
   for (const orden of ordenes.toReversed()) {
     if (orden.hace === 'decidir') pendientes.clear();
     if (orden.hace !== 'escribir') {
@@ -228,8 +245,21 @@ function sinEscriturasTapadas(ordenes: readonly Orden[]): readonly Orden[] {
   return quedan.toReversed();
 }
 
+/** Quita las lecturas de las que ya no depende nada, y las marcas de quién usaba cada valor. */
+function sinLecturasInutiles(ordenes: readonly Paso[]): readonly Orden[] {
+  const hacenFalta = new Set(
+    ordenes.flatMap((paso) => ('de' in paso && paso.de === 'la-copia' ? [paso.registro] : [])),
+  );
+  return ordenes.flatMap((paso) => {
+    if (paso.hace === 'usar') return [];
+    return paso.hace === 'leer' && !hacenFalta.has(paso.registro) ? [] : [paso];
+  });
+}
+
 export const compilar = (programa: readonly Sentencia[], conVolatile: boolean): readonly Orden[] =>
-  conVolatile ? alPieDeLaLetra(programa) : sinEscriturasTapadas(sinRepetirLecturas(programa));
+  conVolatile
+    ? alPieDeLaLetra(programa)
+    : sinLecturasInutiles(sinEscriturasTapadas(sinRepetirAccesos(programa)));
 
 /** El número que se obtiene, sabiendo lo que se leyó del registro. */
 export const calcular = (valor: Valor, copia: number): number =>

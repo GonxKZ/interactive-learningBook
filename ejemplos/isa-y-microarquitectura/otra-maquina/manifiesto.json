@@ -1,0 +1,44 @@
+{
+  "id": "isa-y-microarquitectura/otra-maquina",
+  "titulo": "Un programa de AArch64 en un procesador x86-64",
+  "archivos": ["salir.s"],
+  "pasos": [
+    {
+      "id": "construir",
+      "titulo": "Ensamblar y enlazar para AArch64",
+      "orden": "clang --target=aarch64-linux-gnu -c salir.s && ld.lld salir.o -o salir && readelf -h salir | grep Machine",
+      "espera": { "clase": "exito", "salida": { "contiene": "AArch64" } }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutarlo en este ordenador",
+      "orden": "./salir",
+      "espera": { "clase": "termina-con", "codigo": 126 }
+    },
+    {
+      "id": "etiqueta",
+      "titulo": "Los bytes 18 y 19 del archivo, antes y después de cambiarlos",
+      "orden": "cp salir falso && printf '\\x3e' | dd of=falso bs=1 seek=18 conv=notrunc status=none && xxd -g 1 -s 16 -l 4 salir && xxd -g 1 -s 16 -l 4 falso && readelf -h falso | grep Machine",
+      "espera": { "clase": "exito", "salida": { "contiene": "X86-64" } }
+    },
+    {
+      "id": "mentir",
+      "titulo": "Ejecutar el archivo con la etiqueta cambiada",
+      "orden": "./falso",
+      "espera": { "clase": "muere-por", "senal": "SIGSEGV" }
+    },
+    {
+      "id": "como-arm",
+      "titulo": "Los doce bytes, leídos como AArch64",
+      "orden": "llvm-objdump -d salir",
+      "espera": { "clase": "exito", "salida": { "contiene": "svc" } }
+    },
+    {
+      "id": "como-x86",
+      "titulo": "Los mismos doce bytes, leídos como x86-64",
+      "orden": "llvm-objdump -d --triple=x86_64 falso",
+      "espera": { "clase": "exito" }
+    }
+  ],
+  "determinista": true
+}

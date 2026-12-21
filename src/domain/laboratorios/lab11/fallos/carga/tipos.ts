@@ -188,7 +188,7 @@ export type AccionDeCarga =
   /** El lector estropea o arregla un servicio. */
   | { readonly tipo: 'cambia'; readonly destino: Destino; readonly salud: Salud };
 
-export type MotivoDeFallo = 'plazo' | 'cola-llena' | 'plomos' | 'apagado';
+export type MotivoDeFallo = 'plazo' | 'cola-llena' | 'plomos';
 
 interface DePeticion {
   readonly numero: number;
@@ -202,10 +202,17 @@ export type SucesoDeCarga =
       readonly tipo: 'llama';
       readonly destino: Destino;
       readonly intento: number;
-      /** Encargos que se encuentra esperando delante; `null` si el servicio está apagado y no hay cola. */
-      readonly delante: number | null;
+      /** Qué se encuentra al llegar: un puesto libre, sitio en la cola, la cola llena o nadie. */
+      readonly encuentra: 'puesto' | 'cola' | 'cola-llena' | 'nadie';
+      /** Encargos que tiene delante en la cola. */
+      readonly delante: number;
     })
-  | (DePeticion & { readonly tipo: 'empieza'; readonly destino: Destino; readonly puesto: number })
+  | (DePeticion & {
+      readonly tipo: 'empieza';
+      readonly destino: Destino;
+      readonly intento: number;
+      readonly puesto: number;
+    })
   | (DePeticion & {
       readonly tipo: 'servida';
       readonly destino: Destino;
@@ -225,6 +232,8 @@ export type SucesoDeCarga =
       readonly destino: Destino;
       readonly intento: number;
       readonly motivo: MotivoDeFallo;
+      /** El servicio lo tiene todavía entre manos: no se entera de que han dejado de esperarlo. */
+      readonly sigueAlli: boolean;
     })
   | (DePeticion & { readonly tipo: 'volvera'; readonly intento: number; readonly espera: number })
   | (DePeticion & { readonly tipo: 'se-rinde'; readonly tardo: number })

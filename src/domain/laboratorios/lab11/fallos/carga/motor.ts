@@ -245,7 +245,7 @@ function empezar(marcha: EnMarcha, destino: Destino, encargo: Encargo, puesto: n
     con(marcha, (actual) =>
       citar(ponerEncargos(actual, destino, encargos), { tipo: 'acaba', destino, numero, intento, en: acaba }),
     ),
-    { tipo: 'empieza', numero, clase, destino, puesto },
+    { tipo: 'empieza', numero, clase, destino, intento, puesto },
   );
 }
 
@@ -335,11 +335,14 @@ function apuntarFallo(marcha: EnMarcha, numero: number): EnMarcha {
 function fallar(marcha: EnMarcha, peticion: Peticion, motivo: MotivoDeFallo): EnMarcha {
   const { numero, clase, intento, llego } = peticion;
   const destino = DESTINO_DE[clase];
+  const sigueAlli = marcha.estado.destinos[destino].encargos.some(
+    (encargo) => encargo.numero === numero && encargo.intento === intento,
+  );
   const avisado = contar(
     con(marcha, (estado) =>
       sinCita(estado, (cita) => cita.tipo === 'vence' && cita.numero === numero && cita.intento === intento),
     ),
-    { tipo: 'falla-el-intento', numero, clase, destino, intento, motivo },
+    { tipo: 'falla-el-intento', numero, clase, destino, intento, motivo, sigueAlli },
   );
   const apuntado = destino === 'pagos' && motivo !== 'plomos' ? apuntarFallo(avisado, numero) : avisado;
   if (motivo !== 'plomos' && intento <= marcha.estado.configuracion.reintentos.maximo) {
@@ -392,6 +395,9 @@ function llamar(marcha: EnMarcha, anterior: Peticion): EnMarcha {
   const { salud, encargos } = actual.estado.destinos[destino];
   const apagado = salud === 'apagado';
   const esperando = encargos.filter(({ puesto }) => puesto === null).length;
+  const hayPuesto = encargos.length - esperando < puestos;
+  const cabe = cola === null || esperando < cola;
+  const encuentra = apagado ? 'nadie' : hayPuesto ? 'puesto' : cabe ? 'cola' : 'cola-llena';
   actual = contar(
     con(actual, (estado) => {
       const llamado = dibujar(
@@ -402,13 +408,11 @@ function llamar(marcha: EnMarcha, anterior: Peticion): EnMarcha {
         ? llamado
         : citar(llamado, { tipo: 'vence', numero, intento, en: estado.ahora + enMicros(plazoMs) });
     }),
-    { tipo: 'llama', numero, clase, destino, intento, delante: apagado ? null : esperando },
+    { tipo: 'llama', numero, clase, destino, intento, encuentra, delante: esperando },
   );
   // A un servicio apagado se le llama igual: la tienda no sabe que nadie va a contestar.
-  if (apagado) return actual;
-
-  const hayPuesto = encargos.length - esperando < puestos;
-  if (!hayPuesto && cola !== null && esperando >= cola) {
+  if (encuentra === 'nadie') return actual;
+  if (encuentra === 'cola-llena') {
     return fallar(
       con(actual, (estado) =>
         enTrabajos(estado, destino, { rechazadas: estado.trabajos[destino].rechazadas + 1 }),
@@ -601,6 +605,9 @@ export function avanzarCarga(estado: EstadoDeCarga, accion: AccionDeCarga): Tran
       return adelantar(estado, accion.ms);
     case 'cambia': {
       const { destino, salud } = accion;
+      if (!destinosEnUso(estado.configuracion).includes(destino)) {
+        return nada(estado, 'Aquí nadie llama a ese servicio.');
+      }
       return estado.destinos[destino].salud === salud
         ? nada(estado, 'Ese servicio ya está así.')
         : cambiarSalud({ estado, sucesos: [] }, destino, salud);

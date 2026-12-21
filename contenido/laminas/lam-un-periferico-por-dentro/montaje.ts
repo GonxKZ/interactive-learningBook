@@ -1,0 +1,534 @@
+/**
+ * El camino de una escritura, de la instrucción a la luz, en sólidos.
+ *
+ * Lo que se puede tocar en una placa (la resina, las patas, el silicio, la pista, la luz) va en su material. Los
+ * bloques y los registros son un esquema y no un plano, así que son de papel y están apoyados en el silicio. Dentro
+ * del puerto C hay siete tiras de 32 casillas, una por bit. Las medidas de la placa y del encapsulado y el sitio de
+ * cada bloque son ilustración: ninguna fuente nuestra las da.
+ */
+import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+
+export interface EstadoDelPuerto {
+  /** El bit 4 de RCC_APB2ENR: si el puerto C tiene reloj. */
+  readonly conReloj: boolean;
+  readonly crl: number;
+  readonly crh: number;
+  readonly odr: number;
+  /** Lo último que se ha escrito en BSRR y en BRR. Solo existe mientras dura la escritura. */
+  readonly bsrr: number;
+  readonly brr: number;
+  /** El acceso que va por el bus ahora mismo. */
+  readonly acceso: { readonly direccion: number; readonly dato: number } | null;
+}
+
+/** Lo que vale todo al arrancar: patas de entrada, sin reloj y sin nada en el bus. */
+export const AL_ARRANCAR: EstadoDelPuerto = {
+  conReloj: false,
+  crl: 0x4444_4444,
+  crh: 0x4444_4444,
+  odr: 0,
+  bsrr: 0,
+  brr: 0,
+  acceso: null,
+};
+
+const RCC_APB2ENR = 0x4002_1018;
+export const GPIOC = 0x4001_1000;
+const PATA = 8;
+
+/** Los cuatro bits de una pata en CRL o CRH. Los dos de abajo, si no son 0, la hacen salida. */
+export function esSalida({ crl, crh }: EstadoDelPuerto, pata: number): boolean {
+  const palabra = pata < 8 ? crl : crh;
+  return ((palabra >>> ((pata % 8) * 4)) & 0b11) !== 0;
+}
+
+/** Si por la pata 8 sale corriente hacia la luz. */
+export const luce = (estado: EstadoDelPuerto): boolean => esSalida(estado, PATA) && conBit(estado.odr, PATA);
+
+const conBit = (palabra: number, bit: number): boolean => ((palabra >>> bit) & 1) === 1;
+
+/** Lo que haría el puerto con una escritura. Sin reloj, nada. */
+export function escribir(estado: EstadoDelPuerto, direccion: number, dato: number): EstadoDelPuerto {
+  const despues = { ...estado, bsrr: 0, brr: 0, acceso: { direccion, dato } };
+  if (direccion === RCC_APB2ENR) return { ...despues, conReloj: conBit(dato, 4) };
+  if (!estado.conReloj) return despues;
+  switch (direccion - GPIOC) {
+    case 0x00:
+      return { ...despues, crl: dato };
+    case 0x04:
+      return { ...despues, crh: dato };
+    case 0x0c:
+      return { ...despues, odr: dato & 0xffff };
+    case 0x10:
+      return { ...despues, bsrr: dato, odr: ((estado.odr & ~(dato >>> 16)) | dato) & 0xffff };
+    case 0x14:
+      return { ...despues, brr: dato, odr: estado.odr & ~dato & 0xffff };
+    default:
+      return despues;
+  }
+}
+
+/** Los accesos de `led.c`, uno por paso, y la luz al final. */
+export const ENCENDER: readonly EstadoDelPuerto[] = (
+  [
+    [RCC_APB2ENR, 1 << 4],
+    [GPIOC + 0x04, 0x4444_4411],
+    [GPIOC + 0x10, 1 << PATA],
+  ] as const
+).reduce<readonly EstadoDelPuerto[]>(
+  (pasos, [direccion, dato]) => [...pasos, escribir(pasos.at(-1) ?? AL_ARRANCAR, direccion, dato)],
+  [AL_ARRANCAR],
+);
+
+/* ---- La placa. Una unidad, un milímetro ---- */
+
+const CARA = 1.6;
+const CHIP: V3 = [-8, CARA, 0];
+const RESINA = { lado: 10, alto: 0.65 } as const;
+const SILICIO_Y = CARA + 0.1 + RESINA.alto;
+const TARJETAS_Y = SILICIO_Y + 0.3;
+const LUZ_X = 11;
+/** Séptima pata del lado derecho, contando desde quien mira. */
+const PATA_Z = 3.75 - 6 * 0.5;
+
+const TURNOS = { capsula: 0, etapas: 0.25, tarjetas: 0.5, silicio: 0.75, pata: 1 } as const;
+
+const FIJOS: readonly Solido[] = [
+  { id: 'placa', forma: 'caja', en: [0, 0, 0], mide: [36, CARA, 18], material: 'laca' },
+  {
+    id: 'resina-de-abajo',
+    forma: 'caja',
+    en: [CHIP[0], CARA + 0.1, 0],
+    mide: [RESINA.lado, RESINA.alto, RESINA.lado],
+    material: 'resina',
+  },
+  {
+    id: 'capsula',
+    forma: 'caja',
+    en: [CHIP[0], SILICIO_Y, 0],
+    mide: [RESINA.lado, RESINA.alto, RESINA.lado],
+    material: 'resina',
+    tono: 0.15,
+    aparte: [0, 17, 0],
+    turno: TURNOS.capsula,
+    impresos: [{ texto: 'STM32F100', en: [0, 0], cuerpo: 1.1, tinta: 'claro', letra: 'codigo' }],
+  },
+  {
+    id: 'silicio',
+    forma: 'caja',
+    en: [CHIP[0], SILICIO_Y, 0],
+    mide: [7, 0.3, 7],
+    material: 'silicio',
+    aparte: [0, 3, 0],
+    turno: TURNOS.silicio,
+  },
+  // Las 64 patas, 16 por lado. La PC8 se dibuja aparte y su hueco se deja libre.
+  ...([-1, 1] as const).flatMap((lado): Solido[] => [
+    {
+      id: `patas-x-${lado}`,
+      forma: 'caja',
+      en: [CHIP[0] + lado * 5.6, CARA, -3.75],
+      mide: [1.2, 0.15, 0.22],
+      material: 'estaño',
+      copias: {
+        cuantas: [1, 1, 16],
+        paso: [1, 1, 0.5],
+        ...(lado === 1 && { menos: [0, 0, 9] as const }),
+      },
+    },
+    {
+      id: `patas-z-${lado}`,
+      forma: 'caja',
+      en: [CHIP[0] - 3.75, CARA, lado * 5.6],
+      mide: [0.22, 0.15, 1.2],
+      material: 'estaño',
+      copias: { cuantas: [16, 1, 1], paso: [0.5, 1, 1] },
+    },
+  ]),
+  {
+    id: 'resistencia',
+    pieza: 'luz',
+    forma: 'caja',
+    en: [5.5, CARA, PATA_Z],
+    mide: [2, 0.55, 1.25],
+    material: 'ceramica',
+  },
+];
+
+interface Tarjeta {
+  readonly pieza: string;
+  readonly rotulo: string;
+  readonly en: readonly [x: number, z: number];
+  readonly mide: readonly [ancho: number, fondo: number];
+  /** Cuánto sube al despiezar. Las de atrás suben más, para que se vean todas. */
+  readonly sube: number;
+}
+
+const TARJETAS: readonly Tarjeta[] = [
+  { pieza: 'procesador', rotulo: 'Procesador', en: [-2.1, -2.1], mide: [2.4, 2.4], sube: 11 },
+  { pieza: 'decodificador', rotulo: 'Decodificador', en: [0.7, -2.4], mide: [2.4, 1.4], sube: 11 },
+  { pieza: 'rcc', rotulo: 'RCC', en: [-2.1, 2.1], mide: [2.4, 2.2], sube: 7.5 },
+  { pieza: 'puerto-c', rotulo: 'Puerto C', en: [0.9, 1.3], mide: [2.7, 3.6], sube: 7.5 },
+];
+
+const tarjetas: readonly Solido[] = TARJETAS.map(
+  ({ pieza, rotulo, en: [x, z], mide: [ancho, fondo], sube }) => ({
+    id: `tarjeta-${pieza}`,
+    pieza,
+    forma: 'caja',
+    en: [CHIP[0] + x, TARJETAS_Y + 0.06, z],
+    mide: [ancho, 0.05, fondo],
+    material: 'carton',
+    aparte: [0, sube, 0],
+    turno: TURNOS.tarjetas,
+    impresos: [{ texto: rotulo, en: [0, -fondo / 2 + 0.3], cuerpo: 0.3 }],
+  }),
+);
+
+const bits = (palabra: number, cuantos: number): Uint8Array =>
+  Uint8Array.from({ length: cuantos }, (_, i) => (conBit(palabra, cuantos - 1 - i) ? 255 : 0));
+
+/** Una tira de casillas, con el bit más alto a la izquierda. */
+function casillas(
+  id: string,
+  pieza: string,
+  palabra: number,
+  cuantas: number,
+  { en: [x, y, z], paso, mide }: { readonly en: V3; readonly paso: number; readonly mide: V3 },
+): Solido {
+  return {
+    id,
+    pieza,
+    forma: 'caja',
+    en: [x - (paso * (cuantas - 1)) / 2, y, z],
+    mide,
+    material: 'papel',
+    // El motor vuelve a leer las luces cuando cambia la edición: la palabra misma sirve de edición.
+    copias: { cuantas: [cuantas, 1, 1], paso: [paso, 1, 1], luces: bits(palabra, cuantas), edicion: palabra },
+  };
+}
+
+function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
+  const luz = luce(estado) ? 1 : 0;
+  const { direccion, dato } = estado.acceso ?? { direccion: 0, dato: 0 };
+  const alto = TARJETAS_Y + 0.02;
+  const delBus = { aparte: [0, 9.2, 0], turno: TURNOS.tarjetas } as const;
+  return [
+    ...FIJOS,
+    ...tarjetas,
+    {
+      id: 'bus',
+      pieza: 'bus',
+      forma: 'caja',
+      en: [CHIP[0], alto, -0.75],
+      mide: [6.6, 0.03, 0.9],
+      material: 'papel',
+      ...delBus,
+    },
+    {
+      ...casillas('direccion', 'linea-de-direccion', direccion, 32, {
+        en: [CHIP[0], alto + 0.03, -0.95],
+        paso: 0.2,
+        mide: [0.17, 0.04, 0.3],
+      }),
+      ...delBus,
+    },
+    {
+      ...casillas('dato', 'linea-de-dato', dato, 32, {
+        en: [CHIP[0], alto + 0.03, -0.55],
+        paso: 0.2,
+        mide: [0.17, 0.04, 0.3],
+      }),
+      ...delBus,
+    },
+    {
+      ...casillas('apb2enr', 'apb2enr', estado.conReloj ? 1 << 4 : 0, 32, {
+        en: [CHIP[0] - 2.1, TARJETAS_Y + 0.11, 2.1],
+        paso: 0.07,
+        mide: [0.058, 0.04, 0.34],
+      }),
+      aparte: [0, 7.5, 0],
+      turno: TURNOS.tarjetas,
+    },
+    {
+      id: 'reloj-del-puerto',
+      pieza: 'reloj-del-puerto',
+      forma: 'hilo',
+      en: [CHIP[0] - 1, TARJETAS_Y + 0.13, 2.6],
+      hasta: [CHIP[0] - 0.4, TARJETAS_Y + 0.13, 2.6],
+      radio: 0.05,
+      arco: 0.25,
+      material: 'papel',
+      luz: estado.conReloj ? 1 : 0,
+      aparte: [0, 7.5, 0],
+      turno: TURNOS.tarjetas,
+    },
+    {
+      id: 'salida-en-el-silicio',
+      pieza: 'etapa-de-salida',
+      forma: 'caja',
+      en: [CHIP[0] + 2.95, TARJETAS_Y, PATA_Z - 0.3],
+      mide: [0.5, 0.08, 0.5],
+      material: 'electrodo',
+      luz,
+      aparte: [2.6, 5.2, 0],
+      turno: TURNOS.etapas,
+    },
+    {
+      id: 'entrada-en-el-silicio',
+      pieza: 'etapa-de-entrada',
+      forma: 'caja',
+      en: [CHIP[0] + 2.95, TARJETAS_Y, PATA_Z + 0.35],
+      mide: [0.5, 0.08, 0.35],
+      material: 'electrodo',
+      tono: -0.3,
+      aparte: [2.6, 5.2, 1.2],
+      turno: TURNOS.etapas,
+    },
+    {
+      id: 'hilo-de-oro',
+      pieza: 'pata',
+      forma: 'hilo',
+      en: [CHIP[0] + 3.3, TARJETAS_Y, PATA_Z],
+      hasta: [CHIP[0] + 5, CARA + 0.45, PATA_Z],
+      radio: 0.04,
+      arco: 0.4,
+      material: 'oro',
+      luz,
+    },
+    {
+      id: 'pata-pc8',
+      pieza: 'pata',
+      forma: 'caja',
+      en: [CHIP[0] + 5.6, CARA, PATA_Z],
+      mide: [1.2, 0.15, 0.22],
+      material: 'estaño',
+      luz,
+      aparte: [1.4, 0, 0],
+      turno: TURNOS.pata,
+    },
+    ...(
+      [
+        ['pista-a', (CHIP[0] + 6.2 + 4.5) / 2, 4.5 - (CHIP[0] + 6.2)],
+        ['pista-b', (6.5 + LUZ_X - 1) / 2, LUZ_X - 1 - 6.5],
+      ] as const
+    ).map(([id, x, largo]): Solido => ({
+      id,
+      pieza: 'luz',
+      forma: 'caja',
+      en: [x, CARA, PATA_Z],
+      mide: [largo, 0.04, 0.4],
+      material: 'cobre',
+      luz,
+    })),
+    {
+      id: 'luz-base',
+      pieza: 'luz',
+      forma: 'caja',
+      en: [LUZ_X, CARA, PATA_Z],
+      mide: [2, 0.4, 1.25],
+      material: 'ceramica',
+    },
+    {
+      id: 'luz',
+      pieza: 'luz',
+      forma: 'caja',
+      en: [LUZ_X, CARA + 0.4, PATA_Z],
+      mide: [1.5, 0.45, 1.1],
+      material: 'vidrio',
+      luz,
+      aparte: [0, 3, 0],
+      turno: TURNOS.pata,
+    },
+  ];
+}
+
+/* ---- Dentro del puerto C. Papel: siete tiras de casillas, una casilla por bit ---- */
+
+const CASILLA = 2.2;
+const FILA = 11;
+
+interface Tira {
+  readonly pieza: string;
+  readonly rotulo: string;
+  readonly desplazamiento: number;
+  /** 32 en los de configuración y en BSRR; 16 en los que tienen un bit por pata; 17 en el cerrojo. */
+  readonly cuantas: number;
+}
+
+/** En el orden de sus direcciones. */
+const TIRAS: readonly Tira[] = [
+  { pieza: 'configuracion', rotulo: 'CRL', desplazamiento: 0x00, cuantas: 32 },
+  { pieza: 'configuracion', rotulo: 'CRH', desplazamiento: 0x04, cuantas: 32 },
+  { pieza: 'idr', rotulo: 'IDR', desplazamiento: 0x08, cuantas: 16 },
+  { pieza: 'odr', rotulo: 'ODR', desplazamiento: 0x0c, cuantas: 16 },
+  { pieza: 'bsrr', rotulo: 'BSRR', desplazamiento: 0x10, cuantas: 32 },
+  { pieza: 'brr', rotulo: 'BRR', desplazamiento: 0x14, cuantas: 16 },
+  { pieza: 'lckr', rotulo: 'LCKR', desplazamiento: 0x18, cuantas: 17 },
+];
+
+/** En qué orden se levantan: lo que se escribe primero, lo que guarda, lo que lo cambia y lo que mira. */
+const ORDEN = ['CRL', 'CRH', 'ODR', 'BSRR', 'BRR', 'IDR', 'LCKR'] as const;
+
+const xDelBit = (bit: number): number => (15.5 - bit) * CASILLA;
+const zDeLaFila = (fila: number): number => (fila - 3) * FILA;
+const aparteDe = (rotulo: string, fila: number) => ({
+  aparte: [0, 4 + (6 - fila) * 6, 0] as const,
+  turno: ORDEN.findIndex((nombre) => nombre === rotulo) / (ORDEN.length + 1),
+});
+
+const enHexadecimal = (numero: number): string => `+0x${numero.toString(16).padStart(2, '0')}`;
+
+function valorDe(estado: EstadoDelPuerto, rotulo: string): number {
+  switch (rotulo) {
+    case 'CRL':
+      return estado.crl;
+    case 'CRH':
+      return estado.crh;
+    case 'IDR':
+      // Una pata que nadie maneja no se sabe cómo está. Se enseñan las que pone el puerto.
+      return Array.from({ length: 16 }, (_, pata) => pata)
+        .filter((pata) => esSalida(estado, pata) && conBit(estado.odr, pata))
+        .reduce((palabra, pata) => palabra | (1 << pata), 0);
+    case 'ODR':
+      return estado.odr;
+    case 'BSRR':
+      return estado.bsrr;
+    case 'BRR':
+      return estado.brr;
+    default:
+      return 0;
+  }
+}
+
+const BASES: readonly Solido[] = TIRAS.map(({ pieza, rotulo, desplazamiento }, fila) => ({
+  id: `tira-${rotulo}`,
+  pieza,
+  forma: 'caja',
+  en: [-6, 1, zDeLaFila(fila)],
+  mide: [86, 0.8, 8],
+  material: 'carton',
+  ...aparteDe(rotulo, fila),
+  impresos: [
+    { texto: rotulo, en: [-37.5, -1.2], cuerpo: 3, letra: 'codigo' },
+    { texto: enHexadecimal(desplazamiento), en: [-37.5, 2.2], cuerpo: 2, letra: 'codigo' },
+  ],
+}));
+
+/** Un hilo del bit 8 de una tira al bit 8 de otra. */
+function hiloEntre(id: string, pieza: string, deFila: number, aFila: number, luz: number): Solido {
+  return {
+    id,
+    pieza,
+    forma: 'hilo',
+    en: [xDelBit(PATA), 2.6, zDeLaFila(deFila) - 3],
+    hasta: [xDelBit(PATA), 2.6, zDeLaFila(aFila) + 3],
+    radio: 0.25,
+    arco: 3,
+    material: 'papel',
+    luz,
+  };
+}
+
+const ETAPA_X = 58;
+
+function dentroDelPuerto(estado: EstadoDelPuerto): Montaje {
+  const salida = esSalida(estado, PATA);
+  const alta = conBit(estado.odr, PATA);
+  const ultimo = { turno: ORDEN.length / (ORDEN.length + 1) } as const;
+  /** Los dos transistores: arriba, el que une la pata a 3,3 V; abajo, el que la une a masa. */
+  const transistor = (id: string, z: number, conduce: boolean): readonly Solido[] => [
+    {
+      id: `${id}-canal`,
+      pieza: 'etapa-de-salida',
+      forma: 'caja',
+      en: [ETAPA_X, 1, z],
+      mide: [6, 1.2, 8],
+      material: 'silicio',
+      luz: conduce ? 1 : 0,
+      aparte: [10, 6, 0],
+      ...ultimo,
+    },
+    {
+      id: `${id}-puerta`,
+      pieza: 'etapa-de-salida',
+      forma: 'caja',
+      en: [ETAPA_X, 2.4, z],
+      mide: [7, 0.9, 2.4],
+      material: 'electrodo',
+      aparte: [10, 12, 0],
+      ...ultimo,
+    },
+  ];
+  return {
+    metros: 2e-5,
+    pose: { mira: [6, 0, 0], distancia: 190, grados: -20, altura: 52 },
+    solidos: [
+      {
+        id: 'cuaderno',
+        pieza: 'puerto-c',
+        forma: 'caja',
+        en: [0, 0, 0],
+        mide: [104, 1, 84],
+        material: 'papel',
+      },
+      ...BASES,
+      ...TIRAS.map(({ pieza, rotulo, cuantas }, fila) => ({
+        ...casillas(`bits-${rotulo}`, pieza, valorDe(estado, rotulo), cuantas, {
+          en: [(xDelBit(0) + xDelBit(cuantas - 1)) / 2, 1.8, zDeLaFila(fila)],
+          paso: CASILLA,
+          mide: [CASILLA * 0.84, 0.7, 5.2],
+        }),
+        ...aparteDe(rotulo, fila),
+      })),
+      hiloEntre('hilo-de-bsrr', 'bsrr', 4, 3, conBit(estado.bsrr, PATA) ? 1 : 0),
+      hiloEntre('hilo-de-brr', 'brr', 5, 3, conBit(estado.brr, PATA) ? 1 : 0),
+      ...transistor('arriba', -16, salida && alta),
+      ...transistor('abajo', 16, salida && !alta),
+      {
+        id: 'linea-de-la-pata',
+        pieza: 'etapa-de-salida',
+        forma: 'caja',
+        en: [ETAPA_X + 8, 1, 0],
+        mide: [1.2, 0.8, 40],
+        material: 'cobre',
+        luz: salida && alta ? 1 : 0,
+        aparte: [16, 6, 0],
+        ...ultimo,
+      },
+      {
+        id: 'comparador',
+        pieza: 'etapa-de-entrada',
+        forma: 'caja',
+        en: [ETAPA_X, 1, zDeLaFila(2) + FILA],
+        mide: [5, 1.4, 5],
+        material: 'silicio',
+        tono: 0.2,
+        aparte: [10, 3, 0],
+        ...ultimo,
+      },
+      {
+        id: 'hilo-a-la-salida',
+        pieza: 'odr',
+        forma: 'hilo',
+        en: [xDelBit(PATA), 2.6, zDeLaFila(3)],
+        hasta: [ETAPA_X - 3.5, 2.8, -16],
+        radio: 0.25,
+        arco: 6,
+        material: 'papel',
+        luz: alta ? 1 : 0,
+      },
+    ],
+  };
+}
+
+export const montaje = (estado: EstadoDelPuerto): Montaje => ({
+  metros: 1e-3,
+  pose: { mira: [0, 1, 0], distancia: 52, grados: -24, altura: 38 },
+  solidos: enLaPlaca(estado),
+  dentro: {
+    pieza: 'puerto-c',
+    en: [CHIP[0] + 0.9, TARJETAS_Y + 0.11, 1.3],
+    montaje: dentroDelPuerto(estado),
+  },
+});

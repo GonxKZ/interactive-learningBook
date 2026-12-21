@@ -1,0 +1,803 @@
+En <C id="leer-un-programa">Leer un programa en C</C>, la caja de las partículas nunca viajaba sola. `main` contaba cuántas había con `sizeof caja / sizeof caja[0]`, guardaba la cuenta en `n` y se la pasaba a `dibujar` junto con la caja, `dibujar(caja, n, fila)`. Ese `n` parece de sobra. Si `main` sabe contar, `dibujar` también sabrá.
+
+Prueba a quitarlo. Esta función recibe solo la caja, cuenta las partículas ella misma y adelanta cada una según su velocidad:
+
+<Codigo ejemplo="punteros-y-arrays/solo-una" archivo="solo-una.c" region="avanzar" resalta="2" />
+
+En `main` hay ahora cinco partículas, en las casillas 0, 3, 5, 6 y 8, y todas van hacia la derecha a una casilla por paso:
+
+<Codigo ejemplo="punteros-y-arrays/solo-una" archivo="solo-una.c" region="main" />
+
+<Predice
+  id="cuantas-avanzan"
+  pregunta="El programa compila y termina bien. ¿Qué escribe?"
+  ejemplo="punteros-y-arrays/solo-una"
+  paso="ejecutar"
+>
+  <Opcion salida="1 4 6 7 9">`1 4 6 7 9`, porque todas avanzan una casilla</Opcion>
+  <Opcion salida="0 3 5 6 8">`0 3 5 6 8`, porque la función trabaja con una copia de la caja</Opcion>
+  <Opcion salida="1 3 5 6 8">`1 3 5 6 8`, porque solo avanza la primera</Opcion>
+  <Respuesta>
+  Avanza la primera y las otras cuatro se quedan donde estaban. Dentro de `avanzar`, la cuenta ha dado `1`.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="punteros-y-arrays/solo-una" paso="ejecutar" />
+
+El compilador lo había visto venir. Este es su aviso, que habíamos apartado para no estropearte la apuesta:
+
+<Salida ejemplo="punteros-y-arrays/solo-una" paso="aviso" />
+
+Dice que `sizeof`, aplicado a ese parámetro, va a dar el tamaño de un `struct particula *`, un <T id="puntero">puntero</T>. Conviene medirlo desde los dos lados de la llamada. (`%zu` es el formato de `printf` para un `size_t`, el entero sin signo en el que C da los tamaños.)
+
+<Codigo ejemplo="punteros-y-arrays/misma-caja" archivo="misma-caja.c" resalta="10,15" />
+
+<Salida ejemplo="punteros-y-arrays/misma-caja" paso="ejecutar" />
+
+Es la misma caja, porque empieza en la misma dirección. En `main` mide 40 bytes, que son cinco partículas de ocho. En `medir`, 8, que es lo que ocupa una dirección en x86-64. Ocho entre ocho da uno, y de ahí la única partícula que se mueve. Con partículas de doce bytes la cuenta habría dado cero y no se habría movido ninguna.
+
+En esa llamada nadie ha escrito un puntero, y sin embargo a la función le ha llegado uno. Para entender de dónde sale hay que ir a los dos lenguajes de los que viene C.
+
+## Hubo un tiempo en que el nombre de un array guardaba una dirección
+
+<Desarrolla tema="de-bcpl-a-c" />
+
+BCPL y B no tenían tipos. Para los dos, la memoria era una fila de celdas numeradas, todas del tamaño de una palabra de la máquina, y lo que significara el contenido de cada una dependía de lo que se hiciera con ella <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 4" />. Un array se pedía así en B:
+
+```txt
+auto V[10];
+```
+
+El compilador apartaba diez celdas seguidas y una más, llamada `V`, en la que dejaba escrito el número de la primera de las diez <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 4" />. `V` era una variable como las demás y guardaba una dirección. Para llegar al elemento `i` bastaba con sumar y seguir la dirección, `*(V+i)`, que también se podía escribir `V[i]`. Hasta se le podía dar otro valor a `V` para que el array empezara en otra parte <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 7" />.
+
+En 1971, Dennis Ritchie empezó a añadirle tipos a B, entre otras razones porque el PDP-11 numeraba los bytes uno a uno y B solo sabía de palabras. A ese lenguaje intermedio lo llamó NB, de *new B*. Tenía `int` y `char`, y sus arrays eran como los de B, con una celda aparte que apuntaba al primer elemento <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 6" />.
+
+El invento tropezó cuando quiso añadir estructuras. Una entrada de un directorio de los primeros Unix se podía describir así <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 7" />:
+
+```c
+struct {
+    int  inumber;
+    char name[14];
+};
+```
+
+En el PDP-11 un `int` ocupaba dos bytes, así que en el disco cada entrada eran dieciséis, dos de número y catorce de nombre. Ritchie quería que la estructura fuese justo eso, para poder leer los dieciséis bytes del disco y tenerla hecha. Pero, con las reglas de B, `name` era una celda con la dirección de las catorce letras. En el disco esa celda no está. Si el compilador la mete en la estructura, deja de coincidir con lo que hay en el disco, y si la guarda en otra parte, alguien tiene que darle valor cada vez que se crea una estructura, también cuando dentro hay arrays de estructuras que a su vez contienen arrays.
+
+La solución fue quitar la celda. Un array pasó a ser solo sus elementos, uno detrás de otro, y la dirección del primero se fabrica en el momento en que el nombre del array aparece en una expresión. Ritchie lo llamó «el salto crucial en la cadena evolutiva entre el BCPL sin tipos y el C con tipos» <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 7" />. Casi todo lo escrito en B siguió funcionando, porque `V[i]` se escribía igual y daba lo mismo.
+
+Aquí tienes su directorio, en C de hoy. `disco` son 32 bytes puestos a mano, los de dos entradas, y `memcpy` los copia tal cual encima de un array de estructuras. (`unsigned short` es el entero de dos bytes sin signo, y `41, 0` es 41 con el byte bajo delante.)
+
+<Codigo ejemplo="punteros-y-arrays/directorio" archivo="directorio.c" region="main" />
+
+<Salida ejemplo="punteros-y-arrays/directorio" paso="ejecutar" />
+
+Dos bytes más catorce, dieciséis. Entre ellos no hay ninguna dirección, y el array `directorio` son dos entradas pegadas sin nada que las acompañe. Cuando el programa escribe `directorio[i].nombre`, el compilador sabe a cuántos bytes del principio está y calcula la dirección ahí mismo.
+
+## Un array se convierte en puntero casi siempre que lo nombras
+
+<Desarrolla tema="conversion-de-array-a-puntero" />
+
+La regla de Ritchie sigue en la norma. Cuando en una expresión aparece un array, se convierte en un puntero a su primer elemento <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.1, párr. 3" />. Es la <Define id="conversion-de-array-a-puntero">conversión de array a puntero</Define>, y en inglés oirás decir que el array *decays*, que decae. Hay cuatro casos en los que no ocurre:
+
+- En `sizeof a`, que mide el array entero.
+- En `typeof (a)`, que desde C23 escribe el tipo de lo que lleve entre paréntesis. `typeof (a) b;` declara otro array igual que `a`.
+- En `&a`, que da la dirección del array completo.
+- Cuando un literal de texto da valor a un array, como en `char s[] = "hola";`. El literal también es un array, y aquí se copian sus letras.
+
+En todo lo demás, escribir `a` es como escribir `&a[0]`.
+
+La palabra que decide es *operando*. `sizeof` tiene que llevar el array justo detrás, y si lo que lleva detrás es una cuenta, mide lo que salga de la cuenta.
+
+<Predice
+  id="sizeof-a-mas-cero"
+  pregunta="Con `int a[10];`, `sizeof a` vale 40. ¿Cuánto vale `sizeof (a + 0)`?"
+  ejemplo="punteros-y-arrays/pregunta-el-tipo"
+  paso="suma-cero"
+>
+  <Opcion salida="sizeof (a + 0): 40">40, porque sumar cero no cambia nada</Opcion>
+  <Opcion salida="sizeof (a + 0): 8">8, porque para sumar hace falta un puntero</Opcion>
+  <Opcion salida="sizeof (a + 0): 4">4, lo que mide un `int`</Opcion>
+  <Respuesta>
+  Aquí el operando de `sizeof` es la suma. Dentro de la suma, `a` ya no está en ninguno de los cuatro casos, así que se convierte, y el resultado es un puntero de 8 bytes.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="punteros-y-arrays/pregunta-el-tipo" paso="suma-cero" />
+
+El compilador sabe el tipo de cada expresión, y hay un truco para que lo diga. Este programa intenta guardar cinco expresiones en variables `char *`, donde ninguna cabe:
+
+<Codigo ejemplo="punteros-y-arrays/pregunta-el-tipo" archivo="tipos.c" />
+
+<Salida ejemplo="punteros-y-arrays/pregunta-el-tipo" paso="compilar" />
+
+Las tres primeras son `int *`, un puntero a un entero. Las dos últimas son `int (*)[10]`, que se lee «puntero a un array de diez enteros». Es otro tipo, y más abajo verás qué cambia. La opción `-fno-diagnostics-show-caret` solo deja los mensajes en una línea.
+
+<Lamina id="lam-array-y-puntero-al-primero" />
+
+Los diez enteros ocupan cuarenta bytes y son lo único que está en la memoria. Toca cada una de las expresiones de arriba y mira a qué byte apunta y cuánto abarca lo que señala. Las que nacen de una conversión no tienen casilla propia, porque el compilador las calcula cuando hacen falta y después desaparecen.
+
+De la conversión sale otra regla que choca a quien viene de otros lenguajes. Un array no se puede copiar con `=`:
+
+<Codigo ejemplo="punteros-y-arrays/no-se-asigna" archivo="asigna.c" />
+
+<Salida ejemplo="punteros-y-arrays/no-se-asigna" paso="compilar" />
+
+A la derecha del `=`, `a` se ha convertido en una dirección, y a la izquierda `b` son veinte bytes que no pueden recibirla. La norma no deja dar valor a algo de tipo array <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.1, párr. 1" />. Tampoco `a++` tiene sentido, porque no hay ninguna celda `a` que se pueda mover, como la había en B. Jens Gustedt lo resume diciendo que en C hay objetos array, pero no hay valores array <F id="04-libro-2024-modern-c" en="§6.1.2" />.
+
+Una estructura sí tiene valor, aunque lo que lleve dentro sea un array, y por eso se copia entera:
+
+<Codigo ejemplo="punteros-y-arrays/no-se-asigna" archivo="con-struct.c" resalta="16,17" />
+
+<Salida ejemplo="punteros-y-arrays/no-se-asigna" paso="con-struct" />
+
+`borrar` ha puesto a cero su propia copia, y dentro de ella `sizeof` vuelve a dar 20, porque `copia.dentro` es un array de verdad y no un parámetro.
+
+### Un parámetro con corchetes es un puntero
+
+<Desarrolla tema="parametros-array" />
+
+Con la conversión ya se entiende qué le pasa `main` a `avanzar`. Como `caja` es un argumento, se convierte, y lo que viaja es la dirección de la primera partícula. Falta saber por qué `avanzar`, que declara su parámetro con corchetes, tiene ahí un puntero.
+
+Eso lo dice otra regla, que afecta a la declaración. Un parámetro escrito como «array de T» se ajusta a «puntero a T» <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.7.4, párr. 6" />. En NB, `int ipointer[];` era la manera de declarar un puntero. C cambió esa sintaxis por la del asterisco y dejó la antigua en los parámetros, en parte para no romper programas y en parte porque avisa a quien lee de que allí va a llegar un array. Ritchie la llamó «un fósil viviente» y reconoció que confunde a quien aprende tanto como ayuda a quien lee <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 12" />.
+
+Estas tres líneas declaran la misma función:
+
+```c
+void avanzar(struct particula *caja);
+void avanzar(struct particula caja[]);
+void avanzar(struct particula caja[5]);
+```
+
+<RayosX id="rx-sizeof-de-un-parametro-array" />
+
+En la capa del árbol verás la conversión con su nombre, `ArrayToPointerDecay`, encima del `caja` que se pasa a la función, y verás que el parámetro declarado con `[5]` ya figura como `struct particula *`. En el ensamblador, el 8 y el 40 están escritos dentro de las instrucciones, porque `sizeof` se resuelve al compilar mirando el tipo. (La excepción son los arrays cuyo tamaño se calcula durante la ejecución.)
+
+El 5 de la tercera declaración no obliga a nadie. Esta función suma cinco elementos y `main` le da un array de dos:
+
+<Codigo ejemplo="punteros-y-arrays/dos-para-cinco" archivo="con-numero.c" resalta="4,14" />
+
+<Salida ejemplo="punteros-y-arrays/dos-para-cinco" paso="con-numero" />
+
+Clang calla, y para la norma no hay nada que decir de esa declaración. (GCC sí avisa en este caso, porque además mira lo que hace la función por dentro.) Si quieres que el 5 cuente, hay que escribir `static` delante, `int v[static 5]`. Entonces es un compromiso de quien llama, que garantiza que hay por lo menos cinco elementos <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.7.4, párr. 6" />, y Clang lo comprueba cuando a la vista está que no se cumple:
+
+<Salida ejemplo="punteros-y-arrays/dos-para-cinco" paso="con-static" />
+
+Esa comprobación tiene poco alcance. Si a `suma` le llega un puntero que viene de otra función, el compilador no sabe cuántos elementos tiene detrás y no dice nada. Lo que se pierde en la llamada es el número de elementos, y por eso `dibujar` pedía `n`:
+
+<Codigo ejemplo="punteros-y-arrays/solo-una" archivo="con-n.c" region="avanzar" />
+
+<Salida ejemplo="punteros-y-arrays/solo-una" paso="con-n" />
+
+Quien tiene el array cuenta, y se lo dice a quien recibe el puntero. Casi todas las funciones de la biblioteca de C que trabajan con arrays funcionan así, y las de textos usan otro sistema que verás dentro de un rato.
+
+## Sumar 1 a un puntero es pasar al elemento siguiente
+
+<Desarrolla tema="aritmetica-de-punteros" />
+
+Con la dirección de la primera partícula hay que llegar a la segunda, que empieza ocho bytes más adelante. En un array de `char`, el segundo elemento está a un byte del primero. En B, donde todo medía una palabra, sumar 1 a la dirección servía siempre. Al aparecer tipos de varios tamaños, el compilador tuvo que empezar a multiplicar por lo que mide cada cosa <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 7" />.
+
+Esa cuenta es la <Define id="aritmetica-de-punteros">aritmética de punteros</Define>. Al sumar un entero `n` a un puntero, el resultado apunta `n` elementos más allá, midan lo que midan <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.7, párr. 9" />. Para verlo en bytes, este programa convierte las dos direcciones a `char *`, cuyos elementos miden un byte, y las resta. (`%td` es el formato de las distancias entre punteros.)
+
+<Codigo ejemplo="punteros-y-arrays/pasos" archivo="pasos.c" />
+
+<Salida ejemplo="punteros-y-arrays/pasos" paso="pasos" />
+
+El mismo `+ 1` avanza uno, cuatro u ocho bytes. El tipo del puntero es lo que decide, y por eso C se empeña tanto en no mezclarlos.
+
+<Ecuacion id="ec-direccion-de-un-elemento" />
+
+En x86-64 esa multiplicación suele salir gratis. Los modos de direccionamiento que conociste en <C id="leer-ensamblador">Leer ensamblador</C>, como `[rdi+rsi*4]`, multiplican por 1, 2, 4 u 8 dentro de la propia lectura.
+
+Prueba a mover los cuatro punteros de este instrumento a la vez. Los cuatro reciben la misma orden, y cada uno da un salto distinto.
+
+<Instrumento id="ins-aritmetica-de-punteros" escena="mismo-paso-distinto-tamano" />
+
+Restar dos punteros del mismo array es la operación contraria y dice cuántos elementos hay de uno a otro:
+
+<Codigo ejemplo="punteros-y-arrays/pasos" archivo="restar.c" resalta="9" />
+
+<Salida ejemplo="punteros-y-arrays/pasos" paso="restar" />
+
+Entre las dos direcciones hay `0x28` bytes, que son 40, y la resta da 5, porque un `double` mide ocho. El resultado es de tipo `ptrdiff_t`, un entero con signo definido en `<stddef.h>`, y puede salir negativo. Los dos punteros tienen que ser del mismo array. Si no lo son, el resultado es <T id="comportamiento-indefinido" adelanto="lo que la norma deja sin definir, de modo que el compilador puede suponer que nunca ocurre y el programa puede hacer cualquier cosa">comportamiento indefinido</T> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.7, párr. 10" />.
+
+### Los corchetes son una suma
+
+<Desarrolla tema="corchetes" />
+
+La norma define `E1[E2]` como `(*((E1)+(E2)))` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.3.2, párr. 2" />. No hay otra regla. `a[3]` convierte `a` en un puntero al primero, le suma 3 y sigue la dirección. De ahí que los índices empiecen en cero, porque el primer elemento está a cero elementos del principio. El manual de BCPL de 1967 ya lo escribía igual, `E1*[E2] = rv (E1+E2)` <F id="05-1967-richards-bcpl-reference-manual-mac-m-352" en="§4.7" />.
+
+Con esa definición delante, mira una expresión que parece una errata.
+
+<Predice
+  id="tres-de-a"
+  pregunta="`a` guarda `{10, 11, 12, 13, 14}`. ¿Qué pasa al escribir `3[a]`?"
+  ejemplo="punteros-y-arrays/corchetes"
+  paso="ejecutar"
+>
+  <Opcion>No compila, porque 3 no es un array</Opcion>
+  <Opcion salida="13 13 13 13">Vale 13, lo mismo que `a[3]`</Opcion>
+  <Opcion salida="13 13 13 10">Vale 10, porque el índice que cuenta es el de `a`</Opcion>
+  <Respuesta>
+  `3[a]` es `*(3 + a)`, y sumar en el otro orden da lo mismo. Compila sin un aviso.
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="punteros-y-arrays/corchetes" archivo="corchetes.c" resalta="6,8" />
+
+<Salida ejemplo="punteros-y-arrays/corchetes" paso="ejecutar" />
+
+Ken Thompson ya lo advertía en el manual de B, en enero de 1972, al decir que la base y el desplazamiento pueden cambiar de lugar porque la suma es conmutativa <F id="05-1972-thompson-users-reference-to-b" en="§4.1, punto 7" />. En un programa de verdad no lo escribas nunca.
+
+La última línea sí la verás en programas de verdad. `p` apunta al quinto elemento, y `p[-1]` es el de antes. Un índice negativo es correcto mientras el resultado caiga dentro del array.
+
+## Una casilla más allá del final se puede calcular, pero no leer
+
+<Desarrolla tema="uno-mas-alla-del-final" />
+
+Para recorrer un array con un puntero hay que saber dónde parar. La forma habitual guarda en `fin` la dirección que sigue al último elemento y avanza hasta llegar a ella:
+
+<Codigo ejemplo="punteros-y-arrays/recorrer" archivo="recorrer.c" resalta="6,8" />
+
+<Ejecucion id="punteros-y-arrays/recorrer" />
+
+`fin` apunta a donde estaría el sexto elemento, que no existe. La norma lo permite expresamente. Un puntero puede llegar a la posición que está <Define id="uno-mas-alla-del-final">uno más allá del final</Define> de su array, y con él se puede comparar y restar, pero no se puede leer lo que hay ahí <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.7, párr. 9" />. El comité de C lo justificó con un bucle como el de arriba. Le bastaba con exigir que detrás de cada objeto hubiera un byte con dirección, aunque fuera ya el primero de otro objeto <F id="04-especificacion-2003-wg14-c99-rationale" en="§6.5.6" />.
+
+Por delante no hay nada parecido. Para que `a - 1` tuviera una dirección válida habría que dejar libre un elemento entero antes de cada array, y eso el comité no quiso pedirlo. Un bucle que baja con `p--` hasta pasarse del primero ya ha cometido el error, aunque funcione en todas las máquinas en las que lo pruebes.
+
+Leer esa casilla de más es un error que cometerás algún día, porque basta con escribir `<=` donde iba `<`. Esta función mira si hay alguien en la casilla `x`. Las partículas están en la 1, la 4, la 6, la 7 y la 9.
+
+<Codigo ejemplo="punteros-y-arrays/uno-de-mas" archivo="uno-de-mas.c" region="hay-alguien" resalta="2" />
+
+Sin optimizar parece que funciona:
+
+<Salida ejemplo="punteros-y-arrays/uno-de-mas" paso="sin-optimizar" />
+
+<Predice
+  id="uno-de-mas-optimizado"
+  pregunta="Se compila otra vez con `-O2`. ¿Qué dice ahora de la casilla 5, que está vacía?"
+  ejemplo="punteros-y-arrays/uno-de-mas"
+  paso="optimizado"
+>
+  <Opcion salida="casilla 5: vacia">`vacia`, igual que antes</Opcion>
+  <Opcion salida="casilla 5: ocupada">`ocupada`</Opcion>
+  <Opcion>Nada, porque el programa muere al leer fuera del array</Opcion>
+  <Respuesta>
+  Dice `ocupada`, y lo diría de cualquier casilla que le preguntaras.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="punteros-y-arrays/uno-de-mas" paso="optimizado" />
+
+Esto es todo lo que ha quedado de la función:
+
+<Salida ejemplo="punteros-y-arrays/uno-de-mas" paso="ensamblador" />
+
+No recorre nada, pone un 1 y vuelve. (`endbr64` es una marca de seguridad y no calcula nada.) GCC ha razonado así. En la sexta vuelta se leería `casillas[5]`, que es comportamiento indefinido, de modo que puede suponer que la sexta vuelta nunca llega. Si nunca llega, la función ha vuelto antes, y antes solo se vuelve por el `return 1`. Así que la respuesta es siempre 1, y no hace falta mirar el array para darla.
+
+<Epi c="observacion">Con `-O1` el mismo GCC 15.2 se queda a mitad de camino.</Epi> Quita la comparación que ponía fin al bucle, porque también da por hecho que no hace falta, y conserva la búsqueda. Si la casilla no está, el programa sigue leyendo memoria más allá del array hasta que se topa con una página que no es suya. No llega a verse ni la línea de la casilla 4, que estaba esperando en el búfer de `printf`:
+
+<Salida ejemplo="punteros-y-arrays/uno-de-mas" paso="a-medias" />
+
+En ninguna de las tres compilaciones ha habido un aviso, y eso que llevaban `-Wall -Wextra`. Lo encuentra un detector que se activa con `-fsanitize=undefined` y que coloca una comprobación delante de cada operación sospechosa. Se llama UndefinedBehaviorSanitizer y lo conocerás en <C id="detectores-de-memoria">Detectarlos</C>. En su informe, la primera línea es la que importa, con el archivo, la línea y la columna, y el índice 5 en un array de cinco:
+
+<Salida ejemplo="punteros-y-arrays/uno-de-mas" paso="detectar" />
+
+### Más lejos ni siquiera se puede calcular
+
+En `hay_alguien`, el problema era leer. Mira ahora dos funciones que no leen nada. Las dos quieren saber si a partir de `p` caben `n` bytes. La primera comprueba si al sumar la dirección se pasa de la última posible y vuelve a empezar desde cero, como hace un entero sin signo. La segunda compara `n` con lo que queda hasta el final.
+
+<Codigo ejemplo="punteros-y-arrays/solo-calcular" archivo="da-la-vuelta.c" region="preguntas" />
+
+Con un array de 64 bytes y un `n` enorme (`SIZE_MAX` es el mayor `size_t` que existe), Clang da una respuesta sin optimizar y la contraria optimizando:
+
+<Salida ejemplo="punteros-y-arrays/solo-calcular" paso="sin-optimizar" />
+
+<Salida ejemplo="punteros-y-arrays/solo-calcular" paso="optimizado" />
+
+Un puntero solo puede moverse dentro de su array o quedarse uno más allá del final. <Epi c="norma">Si la suma se sale, ya hay comportamiento indefinido, se use o no el resultado</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.7, párr. 9" />. Clang supone que eso no ocurre, concluye que `p + n` nunca queda por debajo de `p` y convierte la pregunta en un cero. La comprobación que tenía que proteger el programa ha desaparecido, y solo queda el aviso que habíamos apartado:
+
+<Salida ejemplo="punteros-y-arrays/solo-calcular" paso="aviso" />
+
+`cabe` acierta las dos veces porque no sale nunca del array. `fin - p` es la distancia entre dos punteros correctos y lo demás es comparar enteros. El detector también señala la primera función, aunque nadie haya leído un solo byte:
+
+<Salida ejemplo="punteros-y-arrays/solo-calcular" paso="detectar" />
+
+En esta escena tienes un array de cinco y un puntero. Avánzalo, léelo, y busca los dos sitios en los que el instrumento se detiene, el de leer y el de calcular.
+
+<Instrumento id="ins-aritmetica-de-punteros" escena="hasta-el-final-y-uno-mas" />
+
+## Qué se puede preguntar de dos punteros
+
+<Desarrolla tema="comparar-punteros" />
+
+Con `==` puedes comparar dos punteros cualesquiera del mismo tipo, siempre que los dos sean válidos. Son iguales si apuntan al mismo objeto, si los dos son nulos o si los dos están uno más allá del final del mismo array <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.10, párr. 7" />. Lo que se compara es dónde están. Con dos arrays eso da sorpresas:
+
+<Codigo ejemplo="punteros-y-arrays/comparar" archivo="arrays.c" resalta="8,9" />
+
+<Salida ejemplo="punteros-y-arrays/comparar" paso="arrays" />
+
+En `a == b` los dos arrays se convierten, y se comparan dos direcciones que no pueden coincidir. Para comparar lo que guardan hay que recorrerlos o usar `memcmp`, que da cero cuando los bytes son los mismos, con las trampas que ya viste en <C id="objetos-y-valores">Qué hay en la memoria</C>. GCC avisa de este despiste con `-Wall`:
+
+<Salida ejemplo="punteros-y-arrays/comparar" paso="aviso" />
+
+Con `<`, en cambio, los dos punteros tienen que apuntar dentro del mismo objeto, por ejemplo a dos elementos del mismo array o a dos miembros de la misma estructura. El de índice mayor es el mayor, y uno más allá del final es mayor que todos. En cualquier otro caso el comportamiento es indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.9, párr. 6" />. Parece una manía, porque al fin y al cabo dos direcciones son dos números. Pregunta qué variable va antes:
+
+<Codigo ejemplo="punteros-y-arrays/comparar" archivo="sueltas.c" resalta="7" />
+
+Con GCC:
+
+<Salida ejemplo="punteros-y-arrays/comparar" paso="sueltas-gcc" />
+
+Con Clang:
+
+<Salida ejemplo="punteros-y-arrays/comparar" paso="sueltas-clang" />
+
+Cada compilador coloca las dos variables en la pila como le parece, y la norma no le dice en qué orden. Hay máquinas en las que una dirección son dos números, un segmento y un desplazamiento dentro de él, y comparar los desplazamientos de dos objetos que están en segmentos distintos no dice nada. Si un programa necesita ordenar punteros de objetos distintos, por ejemplo para meterlos en un árbol, tiene que convertirlos antes a `uintptr_t`, un entero donde cabe una dirección, y comparar los enteros. Cómo se hace esa conversión lo decide cada implementación <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.3, párr. 6" />.
+
+Queda un caso raro. Si un array empieza justo donde acaba otro, el puntero que está uno más allá del final del primero y el que apunta al principio del segundo comparan iguales, y la norma lo cuenta entre las igualdades posibles <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.10, párr. 7" />. Aun así no son intercambiables, porque con uno se puede leer y con el otro no.
+
+<Instrumento id="ins-aritmetica-de-punteros" escena="el-vecino" />
+
+Dos punteros con los mismos bytes, y solo uno sirve para leer. Un puntero lleva consigo algo más que una dirección, y de eso trata <C id="procedencia-de-punteros">De dónde viene un puntero</C>.
+
+## El puntero al array entero no olvida cuántos hay
+
+<Desarrolla tema="puntero-al-array-entero" />
+
+Antes ha salido un tipo distinto, `int (*)[10]`, al preguntar por `&a`. La dirección es la misma que la de `a[0]`, porque el array empieza donde empieza su primer elemento. Lo que cambia es a qué apunta, y se nota al sumar.
+
+<Predice
+  id="salto-de-et-a"
+  pregunta="`a` es un `int a[10]` y empieza en el byte 0. ¿En qué byte cae `&a + 1`?"
+  ejemplo="punteros-y-arrays/caja-entera"
+  paso="ejecutar"
+>
+  <Opcion salida="&a + 1  en el byte 1">En el 1</Opcion>
+  <Opcion salida="&a + 1  en el byte 4">En el 4, como `a + 1`</Opcion>
+  <Opcion salida="&a + 1  en el byte 40">En el 40</Opcion>
+  <Respuesta>
+  `&a` apunta a un array de diez enteros, y el elemento siguiente empieza donde ese array acaba.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="punteros-y-arrays/caja-entera" paso="ejecutar" />
+
+En la declaración de un puntero así los paréntesis importan. Ritchie explicaba las declaraciones de C con esta línea, que tiene dentro las dos posibilidades <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 7" />:
+
+<Diseccion id="dis-array-de-punteros-y-puntero-a-array" />
+
+La idea de C es que un nombre se declara como se usa. `*api[10]` se lee empezando por los corchetes, que atan más fuerte que el asterisco, así que `api` es un array y sus elementos son punteros. En `(*pai)[10]` los paréntesis obligan a empezar por el asterisco, y `pai` es un puntero a un array.
+
+Con esto se puede arreglar de otra manera la función del principio. Si recibe un puntero al array entero, el número de elementos va en el tipo y `sizeof` vuelve a contar bien:
+
+<Codigo ejemplo="punteros-y-arrays/caja-entera" archivo="cinco-justas.c" region="avanzar" />
+
+<Salida ejemplo="punteros-y-arrays/caja-entera" paso="cinco-justas" />
+
+Se llama con `avanzar(&caja)`, y si alguien le pasa una caja de cuatro no compila:
+
+<Salida ejemplo="punteros-y-arrays/caja-entera" paso="con-cuatro" />
+
+Es la forma más segura y también la menos flexible, porque esa función solo sirve para cajas de cinco. Cuando el tamaño cambia de una llamada a otra, hay que volver a pasar `n`.
+
+## Una matriz es un array cuyos elementos son arrays
+
+<Desarrolla tema="varias-dimensiones" />
+
+C no tiene matrices como cosa aparte. `int m[3][4]` es un array de tres elementos, y cada elemento es un array de cuatro enteros. Los doce enteros están seguidos en la memoria, primero los cuatro de la fila 0, después los de la 1 y después los de la 2. Todo lo demás sale de las reglas que ya tienes.
+
+<Lamina id="lam-matriz-de-tres-por-cuatro" />
+
+`m` se convierte en un puntero a su primer elemento, que es la fila 0. Por eso `m + 1` salta una fila entera, dieciséis bytes. `m[1]` es la fila 1, y como es un array se vuelve a convertir, ahora en un puntero a su primer entero. Por eso `m[1] + 1` solo avanza cuatro.
+
+<Codigo ejemplo="punteros-y-arrays/matriz" archivo="matriz.c" resalta="8,9,10" />
+
+<Salida ejemplo="punteros-y-arrays/matriz" paso="ejecutar" />
+
+Para llegar a `m[i][j]` hay que saltar `i` filas enteras y después `j` elementos:
+
+<Ecuacion id="ec-direccion-en-una-matriz" />
+
+En la fórmula aparece cuántas columnas hay, pero no cuántas filas. El manual de C de 1975 ya señalaba que la primera dimensión sirve para saber cuánta memoria hace falta y no interviene en ningún otro cálculo <F id="05-1975-ritchie-c-reference-manual" en="§14.3" />. Al pasar la matriz a una función se pierde justo esa. Un parámetro `int m[3][4]` se ajusta a `int (*m)[4]`, puntero a una fila de cuatro, y la función sabe el ancho pero no el alto. La conversión se hace una sola vez, así que el error más común al pasar una matriz es este:
+
+<Codigo ejemplo="punteros-y-arrays/matriz" archivo="doble-puntero.c" resalta="2,8" />
+
+<Salida ejemplo="punteros-y-arrays/matriz" paso="doble-puntero" />
+
+Un `int **` espera que en la memoria haya direcciones, y en la matriz solo hay enteros. Si el compilador lo dejara pasar, la función leería dos enteros de la matriz y los tomaría por una dirección.
+
+El orden de las filas tiene consecuencias al recorrerla. Con el bucle de `j` por dentro se pasa por los doce enteros seguidos, y con el de `i` por dentro se va saltando de fila en fila. En una matriz grande, el segundo recorrido toca una línea de caché distinta en casi cada paso, como mediste en <C id="jerarquia-de-caches">Cachés de verdad</C>.
+
+<Nota titulo="Pedir la columna 5 de una fila de cuatro">
+
+Los enteros están seguidos, así que parece que `m[0][5]` tendría que ser `m[1][1]`. En esta máquina lo es:
+
+<Salida ejemplo="punteros-y-arrays/matriz" paso="quinta" />
+
+La norma lo pone como ejemplo de comportamiento indefinido, con un `a[1][7]` en una matriz de cinco columnas, aunque el objeto parezca accesible <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo J.2, punto 46" />. `m[0]` es un array de cuatro, y su quinto índice se sale de él. El detector lo señala:
+
+<Salida ejemplo="punteros-y-arrays/matriz" paso="quinta-detectada" />
+
+</Nota>
+
+### Un array de punteros se escribe igual y se lee distinto
+
+<Desarrolla tema="array-de-punteros" />
+
+Tres textos se pueden guardar en una tabla de tres filas de diez letras o en una lista de tres punteros:
+
+<Codigo ejemplo="punteros-y-arrays/textos-en-lista" archivo="lista.c" resalta="5,6" />
+
+<Salida ejemplo="punteros-y-arrays/textos-en-lista" paso="ejecutar" />
+
+En la tabla cada fila ocupa diez bytes, haga falta o no, y `sol` deja seis sin usar. En la lista hay tres direcciones de ocho bytes, y los textos están en otra parte, cada uno con su largo. `tabla[1]` y `lista[1]` se escriben igual y dan el mismo texto, pero para llegar a una letra la máquina hace cosas distintas. Estas dos funciones devuelven `m[i][j]` de una matriz y `filas[i][j]` de una lista de filas:
+
+<Salida ejemplo="punteros-y-arrays/textos-en-lista" paso="ensamblador" />
+
+La primera calcula la dirección (`shl rsi,0x4` multiplica `i` por los dieciséis bytes de una fila) y lee la memoria una vez. La segunda la lee dos veces, una para saber dónde está la fila y otra para el elemento, y no puede empezar la segunda hasta que acaba la primera. Es la <T id="persecucion-de-punteros">persecución de punteros</T>, que sale cara cuando la fila no está en la caché. (El `nop` que hay entre las dos funciones es relleno para que la segunda empiece en una dirección redonda.)
+
+A cambio, en la lista cada fila puede tener un largo distinto, y para cambiar dos de orden basta con cambiar dos direcciones. La has usado sin saberlo cada vez que un programa leía sus argumentos, porque `argv` es una lista así:
+
+<Codigo ejemplo="punteros-y-arrays/textos-en-lista" archivo="argumentos.c" />
+
+<Salida ejemplo="punteros-y-arrays/textos-en-lista" paso="argumentos" />
+
+Los punteros están cada ocho bytes y los textos, en otra zona, pegados uno a otro. `char *argv[]`, como todo parámetro con corchetes, es en realidad un puntero, `char **argv`. La lista acaba en un puntero nulo, y con eso el programa podría saber dónde parar aunque no le dieran `argc`. Quién coloca todo eso ahí antes de que empiece `main` lo viste en <C id="del-archivo-al-proceso">De un archivo a un proceso</C>.
+
+## Un texto es un array que acaba en un cero
+
+<Desarrolla tema="cadenas" />
+
+C no tiene un tipo para los textos. Tiene un acuerdo, que consiste en poner las letras seguidas en un array de `char` y marcar el final con un byte a cero. A eso se le llama <Define id="cadena">cadena</Define>, y el cero forma parte de ella <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.1.1, párr. 1" />. Es el otro sistema para no perder el tamaño por el camino. En vez de decir cuántos elementos hay, se marca dónde acaban.
+
+<Bytes valor="hola" tipo="utf8" editable />
+
+En BCPL se hacía de la otra manera, con el número de letras guardado en el primer byte. Al pasar a B lo cambiaron por una marca al final, en parte porque en un byte no cabía el largo de un texto largo y en parte porque llevar la cuenta les parecía más incómodo que poner una marca <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 4" />.
+
+`sizeof` mide el array y `strlen` cuenta letras hasta dar con el cero, sin incluirlo:
+
+<Codigo ejemplo="punteros-y-arrays/textos" archivo="textos.c" resalta="7,10" />
+
+<Salida ejemplo="punteros-y-arrays/textos" paso="ejecutar" />
+
+En la última línea nadie ha borrado la `l` ni la `a`. Hay un cero en medio, y para `strlen` y para `printf` el texto se ha acabado ahí.
+
+Vuelve ahora al directorio de Ritchie. El nombre tiene catorce bytes, y si el archivo se llama `particulas.out`, que tiene catorce letras, el cero no cabe. C lo admite. Al dar valor a un array de `char` con un literal, el cero del final se copia solo si hay sitio <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.11, párr. 15" />.
+
+<Codigo ejemplo="punteros-y-arrays/nombre-sin-cero" archivo="catorce.c" resalta="11,15" />
+
+<Predice
+  id="nombre-de-catorce"
+  pregunta="El número de la segunda entrada es 16961. ¿Qué escribe la línea 15, la de `[%s]`?"
+  ejemplo="punteros-y-arrays/nombre-sin-cero"
+  paso="ejecutar"
+>
+  <Opcion salida="[particulas.out]
+[particulas.out]">`[particulas.out]`, igual que la línea siguiente</Opcion>
+  <Opcion salida="[particulas.ou]">`[particulas.ou]`, porque pierde una letra para que quepa el cero</Opcion>
+  <Opcion salida="[particulas.outABcaja.c]">`[particulas.outABcaja.c]`</Opcion>
+  <Respuesta>
+  `printf` escribe las catorce letras, no encuentra ningún cero y sigue. Detrás está el número de la entrada siguiente. 16961 es `0x4241`, y sus dos bytes son `0x41` y `0x42`, los códigos de `A` y `B`. Después viene `caja.c`, que sí acaba en cero.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="punteros-y-arrays/nombre-sin-cero" paso="ejecutar" />
+
+Leer más allá del nombre es comportamiento indefinido, y esta vez el accidente se ha podido leer. La segunda línea sale bien porque `%.14s` pone un tope de catorce letras y así no hace falta el cero. <Epi c="observacion">GCC 15 avisa de estos literales a los que no les cabe el cero, con `-Wextra`</Epi>:
+
+<Salida ejemplo="punteros-y-arrays/nombre-sin-cero" paso="aviso" />
+
+### Para saber el largo hay que recorrer el texto entero
+
+El acuerdo del cero tiene un precio que el propio Ritchie anotó. De vez en cuando alguien tiene que ir a buscar el final <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 13" />. `strlen` no puede saber el largo sin pasar por todas las letras, y si se llama en cada vuelta de un bucle, pasa por todas las letras en cada vuelta. Esta versión hecha a mano lleva la cuenta de los bytes que mira:
+
+<Codigo ejemplo="punteros-y-arrays/cuenta-strlen" archivo="cuenta.c" region="largo" />
+
+Con un texto de mil letras, el mismo trabajo hecho de dos maneras:
+
+<Codigo ejemplo="punteros-y-arrays/cuenta-strlen" archivo="cuenta.c" region="dos-bucles" />
+
+<Salida ejemplo="punteros-y-arrays/cuenta-strlen" paso="ejecutar" />
+
+Son 1001 llamadas de 1001 bytes cada una frente a una sola. En 2021, un programador ajeno a la empresa descubrió que el juego *GTA Online* tardaba tanto en arrancar por algo así. Leía un texto enorme llamando una y otra vez a `sscanf` para sacar unas pocas letras cada vez, y `sscanf` empezaba siempre por medir con `strlen` todo lo que quedaba. Al arreglarlo, la carga bajó un 70 % <F id="04-libro-2026-beej-clr" en="§23.11.0.3" />.
+
+## Lo que va entre comillas no se puede cambiar
+
+<Desarrolla tema="literales-de-cadena" />
+
+Un literal como `"hola"` es un array de cinco `char` que existe desde que el programa empieza hasta que acaba <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4.5, párr. 6" />. Se usa de dos maneras que en el código casi no se distinguen:
+
+<Codigo ejemplo="punteros-y-arrays/literal" archivo="literal.c" resalta="5,9" />
+
+En la línea 5, el literal da valor a un array. Es uno de los cuatro casos sin conversión, y `copia` recibe sus propios cinco bytes, que se pueden cambiar. En la línea 9, el literal se convierte en un puntero, y `directo` guarda la dirección del original. (`fprintf(stderr, …)` escribe como `printf`, pero en la salida de errores, que no se queda esperando en un búfer si el programa muere.)
+
+<Predice id="escribir-en-un-literal" pregunta="Se compila con GCC y con Clang, los dos con `-O2`. ¿Qué pasa al ejecutar las dos últimas líneas, `directo[0] = 'H'` y el `fprintf`?">
+  <Opcion>Las dos versiones escriben `Hola`</Opcion>
+  <Opcion>Las dos mueren</Opcion>
+  <Opcion correcta>Una muere y la otra escribe `hola`, sin la mayúscula</Opcion>
+  <Respuesta>
+  La de GCC muere al intentar escribir la `H`. La de Clang ni lo intenta y sigue hasta el final.
+  </Respuesta>
+</Predice>
+
+Con GCC:
+
+<Salida ejemplo="punteros-y-arrays/literal" paso="gcc-optimizado" />
+
+Con Clang:
+
+<Salida ejemplo="punteros-y-arrays/literal" paso="clang-optimizado" />
+
+Modificar un literal es comportamiento indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4.5, párr. 7" />, y cada compilador ha hecho una cosa. GCC deja la escritura, que cae en una página de solo lectura y le cuesta la vida al programa. Clang la quita, porque no puede ocurrir en un programa correcto, y lo que imprime es el texto intacto. Los literales están en `.rodata`, la sección de datos que no se modifican:
+
+<Salida ejemplo="punteros-y-arrays/literal" paso="donde" />
+
+<RayosX id="rx-escribir-en-un-literal" />
+
+Compara en el ensamblador las dos mitades de `main`. En la primera, las letras se escriben en la pila como un número (`1634496360` es `hola` leído como un entero de cuatro bytes). En la segunda solo hay una instrucción `lea`, que calcula la dirección del literal, y la escritura siguiente va directa a ella.
+
+El tipo de `"hola"` es `char[5]`, sin `const`, y por eso el compilador no se queja. El comité lo dejó así para no estropear los programas que ya pasaban literales a funciones con parámetros `char *` <F id="04-especificacion-2003-wg14-c99-rationale" en="§6.4.5" />. La protección hay que pedirla. Con `-Wwrite-strings`, GCC trata los literales como constantes:
+
+<Salida ejemplo="punteros-y-arrays/literal" paso="aviso" />
+
+Y si declaras `const char *directo = "hola";`, el intento de escribir no compila. Escríbelo siempre así.
+
+## Cuando dos punteros llegan al mismo sitio
+
+<Desarrolla tema="aliasing-y-restrict" />
+
+Esta función suma a cada elemento de `v` el entero al que apunta `n`:
+
+```c
+void sumar(int *v, int *n, int cuantos) {
+  for (int i = 0; i < cuantos; i++) {
+    v[i] += *n;
+  }
+}
+```
+
+Parece que se podría leer `*n` una vez, guardarlo en un registro y no volver a la memoria. El compilador no se atreve, porque nadie le ha dicho que `n` no apunte a uno de los elementos de `v`. Si alguien llama a `sumar(v, &v[0], 4)`, la primera vuelta cambia `v[0]`, que es también `*n`, y las siguientes tienen que sumar el valor nuevo.
+
+Que dos expresiones distintas lleguen al mismo objeto se llama <Define id="aliasing">aliasing</Define>, y cada una es un *alias* de la otra. No es ningún error, y casi todos los programas tienen alguno. Lo que cuesta es la duda, porque el compilador tiene que generar código que sirva también para el caso en que ocurra. Ritchie lo contaba entre los defectos de C. Una función que recibe dos punteros sacados de arrays es difícil de compilar bien para una máquina vectorial, porque pocas veces se puede saber si se pisan <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 13" />.
+
+En C99 el comité añadió una palabra para despejar la duda, <Define id="restrict">restrict</Define> <F id="04-especificacion-2003-wg14-c99-rationale" en="§6.7.3.1" />. Se escribe pegada al asterisco, `int *restrict v`, y es una promesa. Dice que, mientras dure el bloque de ese puntero, si un objeto al que se llega a través de él se modifica, a ese objeto no se llega por ningún otro camino <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.4.2, párr. 4" />.
+
+<RayosX id="rx-restrict-en-ensamblador" />
+
+Compara los dos bucles en la capa de GCC. Sin la promesa, `mov eax, DWORD PTR [rsi]` está dentro del bucle, y `*n` se vuelve a leer en cada vuelta para sumar un solo entero. Con ella, `*n` se lee una vez, se repite cuatro veces en un registro de dieciséis bytes y `paddd` suma cuatro enteros por vuelta. En la capa de Clang verás una salida intermedia. Sin `restrict`, comprueba primero si las dos zonas se pisan y según lo que salga usa un bucle u otro, de modo que la promesa ahorra la pregunta y la mitad del código.
+
+Una promesa se puede romper. `sumar_aparte` es la misma función con `restrict` en los dos punteros, y `main` le pasa el primer elemento del propio array:
+
+<Codigo ejemplo="punteros-y-arrays/restrict" archivo="mentir.c" resalta="11" />
+
+Sin optimizar, las dos dan lo mismo:
+
+<Salida ejemplo="punteros-y-arrays/restrict" paso="sin-optimizar" />
+
+Con `-O2`, no:
+
+<Salida ejemplo="punteros-y-arrays/restrict" paso="optimizado" />
+
+`sumar_aparte` ha sumado siempre el 1 del principio, que es lo que se había guardado. Romper la promesa es comportamiento indefinido, y nadie la vigila. Este programa compila con GCC y con Clang sin un solo aviso:
+
+<Salida ejemplo="punteros-y-arrays/restrict" paso="silencio" />
+
+En la biblioteca de C hay una pareja que se distingue justo en esto. `memcpy` lleva `restrict` en sus dos punteros y no admite que las zonas se pisen. `memmove` hace el mismo trabajo sin él y funciona aunque se solapen <F id="04-especificacion-2003-wg14-c99-rationale" en="§6.7.3.1" />.
+
+El tipo de los punteros también ayuda al compilador a decidir si pueden ser alias, y a veces lo lleva a conclusiones que nadie esperaba. Es el tema de <C id="tipo-efectivo-y-aliasing">Qué puede apuntar a qué</C>.
+
+## El puntero que no apunta a nada
+
+<Desarrolla tema="puntero-nulo" />
+
+`buscar`, en el programa de las partículas, devolvía `nullptr` cuando no había nadie en la casilla. Un puntero nulo es un valor que se garantiza distinto de la dirección de cualquier objeto o función <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.3, párr. 3" />, y por eso sirve para decir «no hay ninguno».
+
+Hasta C23 se escribía `NULL`, una macro que según la implementación era un `0` o un `((void *)0)`. Con un simple `0`, el compilador no distinguía un puntero nulo de un entero, y al pasarlo a una función con argumentos variables, como `printf`, podía ir un entero de cuatro bytes donde se esperaban ocho. `nullptr` es una palabra del lenguaje con su propio tipo, `nullptr_t`, y no se confunde con un número <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4.4.6 y §7.21.2" />. En código escrito antes de 2023 encontrarás siempre `NULL`.
+
+Seguir un puntero nulo es comportamiento indefinido. En Linux se suele contar que el programa muere en el acto, y muchas veces es verdad:
+
+<Codigo ejemplo="punteros-y-arrays/nulo" archivo="nulo.c" resalta="12" />
+
+<Salida ejemplo="punteros-y-arrays/nulo" paso="sin-optimizar" />
+
+`p->v` está cuatro bytes más allá de la dirección 0. Como ese trozo del espacio de direcciones no tiene ninguna página detrás, el procesador avisa al sistema operativo, que mata el programa con `SIGSEGV`. Compílalo ahora con `-O2`:
+
+<Salida ejemplo="punteros-y-arrays/nulo" paso="optimizado" />
+
+La variable `velocidad` no se usaba, así que GCC ha quitado la lectura y el programa ha pasado de largo. Que muera depende de que la lectura llegue a hacerse, y además de que caiga en una zona sin páginas. Con un array nulo y un índice enorme podría caer en la memoria de otro objeto.
+
+Hay una consecuencia más incómoda. En esta función, la comprobación está, pero llega tarde:
+
+<Codigo ejemplo="punteros-y-arrays/nulo" archivo="tarde.c" resalta="8,9" />
+
+<Salida ejemplo="punteros-y-arrays/nulo" paso="tarde" />
+
+El `if` ha desaparecido. Si `p` fuera nulo, la línea 8 ya habría sido comportamiento indefinido, de modo que GCC da por hecho que en la línea 9 no lo es. La comprobación tiene que ir antes de la primera lectura.
+
+## `void *` guarda una dirección y olvida lo que había en ella
+
+<Desarrolla tema="puntero-a-void" />
+
+`memcpy` copia partículas, enteros o entradas de un directorio, y no se ha escrito una para cada tipo. Sus parámetros son `void *`, el puntero a algo de tipo desconocido. Cualquier puntero a un objeto se convierte a `void *` y vuelve a ser el que era, sin escribir ninguna conversión <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.3, párr. 1" />. Esta función hace el mismo trabajo:
+
+<Codigo ejemplo="punteros-y-arrays/sin-tipo" archivo="sin-tipo.c" region="copiar" />
+
+<Salida ejemplo="punteros-y-arrays/sin-tipo" paso="ejecutar" />
+
+Dentro, lo primero que hace es recuperar un tipo. Con un `void *` no se puede leer, porque no se sabe cuántos bytes hay que leer ni qué significan. Tampoco se puede sumar, porque la suma avanza elementos y aquí no se sabe lo que mide uno. La norma exige un puntero a un tipo completo <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.7, párr. 2" />, y `void` no lo es:
+
+<Salida ejemplo="punteros-y-arrays/sin-tipo" paso="avanzar" />
+
+Ese error sale con `-pedantic-errors`. <Epi c="implementacion">Sin esa opción, GCC y Clang aceptan la suma como si cada elemento midiera un byte</Epi>, una extensión tan corriente que verás código que cuenta con ella:
+
+<Salida ejemplo="punteros-y-arrays/sin-tipo" paso="extension" />
+
+`copiar` sabe cuántos bytes hay porque se lo dicen en el tercer parámetro. Es lo mismo que le pasaba a `avanzar` con las partículas. Un puntero de C lleva una dirección y, como mucho, el tipo de lo que hay en ella. No lleva cuántos elementos hay detrás, ni si siguen vivos, ni quién tiene que encargarse de ellos.
+
+Todos los arrays de este capítulo tenían su tamaño escrito en el programa. En cuanto no se sabe cuántas partículas va a haber, hay que pedir la memoria mientras el programa corre, y la función que la da devuelve un `void *` que puede ser nulo. Con él llega la pregunta que un puntero no contesta, la de quién la libera, y de ella se ocupa <C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C>.
+
+## Ejercicios
+
+<Ejercicio id="seis-expresiones" titulo="Seis expresiones con la misma matriz" tipo="lapiz">
+
+Con `int m[3][4]`, di el tipo de cada expresión después de la conversión, si la hay, y a cuántos bytes del principio de `m` apunta: `m`, `*m`, `m[2]`, `&m[2]`, `m + 2` y `*(m + 2) + 3`.
+
+<Pista>
+
+Convierte de fuera hacia dentro y una sola vez cada array. `*m` es lo mismo que `m[0]`, que es una fila. ¿Y qué le pasa a una fila cuando aparece en una expresión?
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="punteros-y-arrays/expresiones-de-matriz" paso="ejecutar" />
+
+`m`, `&m[2]` y `m + 2` son `int (*)[4]`, punteros a una fila. `*m` y `m[2]` son filas, arrays de cuatro enteros, que se convierten en `int *`. `*(m + 2) + 3` es un `int *`, porque `*(m + 2)` es la fila 2, se convierte en un puntero a su primer entero y avanza tres.
+
+`m[2]` y `&m[2]` dan la misma dirección con tipos distintos, y se nota al sumarles 1. El primero avanza 4 bytes y el segundo, 16. El error más frecuente es creer que `*m` lee un entero. Sigue la dirección de la fila 0, y lo que encuentra es la fila entera, que vuelve a convertirse.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="compila-y-no-vale" titulo="Compila y no vale" tipo="instrumento">
+
+En la escena libre del instrumento hay dos arrays y dos punteros. Consigue estas tres cosas, cada una por separado:
+
+1. Una operación que calcule una dirección sin leer nada y que ya sea comportamiento indefinido.
+2. Dos punteros que comparen iguales con `==` y de los que solo se pueda leer uno.
+3. Una comparación con `<` que en tu máquina daría siempre lo mismo y que la norma no define.
+
+<Instrumento id="ins-aritmetica-de-punteros" escena="libre" />
+
+<Pista>
+
+Para la primera, no hace falta ir hacia delante. Para la segunda, mira dónde acaba el primer array y dónde empieza el segundo.
+
+</Pista>
+
+<Solucion>
+
+1. Avanzar un puntero más de uno por detrás del último elemento, o retrocederlo por delante del primero. Con `a` de cinco, `a + 6` y `a - 1` son los más cercanos.
+2. Un puntero uno más allá del final del primer array y otro al primer elemento del segundo, cuando los dos arrays están pegados. Tienen la misma dirección, y leer por el primero es comportamiento indefinido.
+3. Comparar con `<` un puntero al primer array y otro al segundo. Los dos números existen y uno es menor, pero la norma solo define el orden dentro de un mismo objeto, y el compilador puede suponer que nunca se lo preguntas.
+
+En las tres, el compilador real suele hacer lo que esperas. Por eso son peligrosas, y por eso el instrumento se detiene en lugar de seguir calculando.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="copiar-encima" titulo="Copiar encima de lo que se está copiando" tipo="codigo">
+
+Escribe `void copiar(char *restrict destino, const char *restrict origen, size_t n)`, que copie `n` bytes de uno en uno. Llámala para copiar un texto en otro array y llámala después con `copiar(texto + 1, texto, 20)`. Compila con `-O0` y con `-O2`. ¿Por qué no sale lo mismo, y cuál de los dos resultados es el bueno?
+
+<Pista>
+
+Haz a mano las tres primeras vueltas con `texto` igual a `abcd…`. ¿Qué hay en `origen[1]` cuando le toca copiarse?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="punteros-y-arrays/solapadas" archivo="copiar.c" />
+
+Sin optimizar:
+
+<Salida ejemplo="punteros-y-arrays/solapadas" paso="sin-optimizar" />
+
+La primera vuelta escribe la `a` en `texto[1]`, que es también `origen[1]`. La segunda copia esa `a` en `texto[2]`, y así hasta el final.
+
+Con `-O2`:
+
+<Salida ejemplo="punteros-y-arrays/solapadas" paso="optimizado" />
+
+Ahora sale lo que uno querría, por pura suerte. Mira en qué se ha convertido la función:
+
+<Salida ejemplo="punteros-y-arrays/solapadas" paso="ensamblador" />
+
+GCC ha visto que el bucle copia bytes y, como la promesa dice que las zonas no se pisan, lo ha cambiado por un salto a `memcpy`. Por lo que se ve, la de esta biblioteca ha leído los veinte bytes antes de escribir ninguno. Con otro tamaño, otra versión de la biblioteca u otro compilador puede salir otra cosa.
+
+Ninguno de los dos resultados es el bueno, porque la llamada rompe la promesa y el programa no tiene un significado que cumplir. Si las zonas se pueden pisar, hay que quitar `restrict` y copiar empezando por el extremo que no se va a pisar, que es lo que hace `memmove`. El error más común es ver el resultado de `-O2` y dar el programa por bueno.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="minusculas" titulo="Un bucle que mide el texto en cada vuelta" tipo="codigo">
+
+Esta función pasa a minúsculas un texto, y con uno de un millón de letras tarda una eternidad. (`tolower`, de `<ctype.h>`, devuelve la minúscula de una letra.) ¿Cuántos bytes mira `strlen` en total? Reescríbela de dos maneras, una que llame a `strlen` una sola vez y otra que no la llame.
+
+```c
+void a_minusculas(char *s) {
+  for (size_t i = 0; i < strlen(s); i++) {
+    s[i] = tolower((unsigned char)s[i]);
+  }
+}
+```
+
+<Pista>
+
+La condición de un `for` se calcula antes de cada vuelta y una vez más al final. Para no llamar a `strlen`, piensa qué busca ella y si tu bucle va a pasar por allí de todos modos.
+
+</Pista>
+
+<Solucion>
+
+La condición se comprueba 1 000 001 veces y cada una mira 1 000 001 bytes, contando el cero. Son un billón de bytes largos para cambiar un millón de letras.
+
+```c
+void con_una_llamada(char *s) {
+  size_t n = strlen(s);
+  for (size_t i = 0; i < n; i++) {
+    s[i] = tolower((unsigned char)s[i]);
+  }
+}
+
+void sin_llamadas(char *s) {
+  for (char *p = s; *p != '\0'; p++) {
+    *p = tolower((unsigned char)*p);
+  }
+}
+```
+
+La segunda recorre el texto una vez y se para en el cero, que es lo que iba a buscar `strlen`. La primera lo recorre dos veces, que sigue siendo un millón de veces menos que al principio.
+
+Mucha gente confía en que el compilador saque la llamada del bucle. A veces puede, cuando el bucle no escribe en memoria. Aquí escribe en `s`, y para sacarla tendría que demostrar que nunca pone un cero en medio. La conversión a `unsigned char` hace falta porque un `char` puede ser negativo y `tolower` no admite negativos, salvo uno especial.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-firma-para-las-particulas" titulo="Cómo recibe una función un grupo de partículas" tipo="diseno">
+
+Vas a escribir una función que mueva un grupo de partículas y tienes que decidir qué recibe. Compara estas cuatro formas:
+
+1. `void avanzar(struct particula *caja, int n);`
+2. `void avanzar(struct particula *primera, struct particula *fin);`
+3. `void avanzar(struct particula (*caja)[5]);`
+4. `void avanzar(struct grupo g);`, con `struct grupo { struct particula *datos; int cuantas; };`
+
+Di, para cada una, qué pasa si quien llama se equivoca con el tamaño, si sirve para un trozo de la caja (las partículas de la 2 a la 4) y qué ocurre si dentro hay que llamar a otra función que necesita lo mismo.
+
+<Pista>
+
+¿En cuál de las cuatro el tamaño y la dirección pueden separarse por el camino?
+
+</Pista>
+
+<Solucion>
+
+Con la primera, el tamaño es un número suelto. Si quien llama pone uno de más, nadie lo nota hasta que se lee fuera. Sirve para un trozo, `avanzar(caja + 2, 3)`, y es la forma de casi toda la biblioteca de C.
+
+La segunda da lo mismo en elementos y en bytes, y evita equivocarse de unidades. También sirve para un trozo, `avanzar(caja + 2, caja + 5)`. El peligro es cruzar los dos argumentos o pasar dos punteros de arrays distintos, porque los dos tienen el mismo tipo y el compilador no puede ayudarte. Es la forma que eligió la biblioteca de C++ para sus algoritmos.
+
+La tercera es la única en la que el compilador comprueba el tamaño, y a cambio solo admite cajas de cinco y no sirve para un trozo de otra longitud.
+
+En la cuarta, dirección y tamaño viajan juntos. Hay que construir bien el grupo una vez, y a partir de ahí se copia y se pasa entero sin que nadie pueda perder la mitad. Es lo que hacen los *slices* de Rust y de Go y `std::span` en C++. En C cuesta dos líneas, pero hay que escribirlas, porque la biblioteca estándar no trae nada parecido.
+
+Ninguna de las cuatro dice si la función puede guardarse el puntero para después, ni quién libera la memoria. Eso hay que escribirlo en un comentario o decidirlo por convenio.
+
+</Solucion>
+
+</Ejercicio>

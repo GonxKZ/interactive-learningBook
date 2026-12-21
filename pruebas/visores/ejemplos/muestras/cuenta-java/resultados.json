@@ -1,0 +1,18 @@
+{
+  "id": "muestras/cuenta-java",
+  "huella": "8ef50fb8ee3faae77c42e74ea6b1f7c0b351080e02380c2a2ddd2550b241a181",
+  "ejecutado": "2026-12-16T02:29:38.868Z",
+  "herramientas": {
+    "javac": "javac 21.0.13.1"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "javac Cuenta.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Cuenta.java:17: error: incompatible types: possible lossy conversion from long to int\n        return total;\n               ^\n1 error\n"
+    }
+  ]
+}

@@ -1,11 +1,20 @@
 ---
+/**
+ * Una opción de `<Predice>`. No dibuja nada por su cuenta: deja una marca que la predicción sustituye por
+ * un botón. `correcta` la da por buena; `salida` la da por buena si el programa de la predicción escribió
+ * ese texto entero.
+ */
+import { dejarPieza } from './apuestas.ts';
+
 interface Props {
   correcta?: boolean;
   salida?: string;
 }
 const { correcta, salida } = Astro.props;
+const dibujado = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
+// Escrita en varias líneas, MDX la mete en un párrafo, y un párrafo no puede ir dentro de un botón.
+const contenido = dibujado.trim().replace(/^<p>((?:(?!<\/?p[\s>])[\s\S])*)<\/p>$/u, '$1');
+const marca = dejarPieza(Astro.locals, { clase: 'opcion', contenido, correcta, salida });
 ---
 
-<p data-correcta={correcta === true} data-salida={salida}>
-  <slot />
-</p>
+{marca}

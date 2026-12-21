@@ -1,0 +1,34 @@
+---
+/**
+ * La ventana en la que se abren las fichas de términos, hitos, clases de afirmación y obras. Hay una por
+ * página, y la pone el primer `<Editorial>`. Sin JavaScript no aparece: los enlaces llevan a sus páginas.
+ */
+---
+
+<ed-visor>
+  <div class="ed-visor" popover="manual" role="dialog" aria-label="Ficha" data-ed-panel>
+    <div class="ed-visor-barra">
+      <button type="button" class="ed-visor-boton" data-ed-volver hidden>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6"></path>
+        </svg>
+        <span data-ed-volver-texto>Volver</span>
+      </button>
+      <button
+        type="button"
+        class="ed-visor-boton ed-visor-cerrar"
+        data-ed-cerrar
+        aria-label="Cerrar la ficha"
+      >
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" stroke-width="1.6"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="ed-visor-cuerpo" data-ed-cuerpo></div>
+  </div>
+</ed-visor>
+
+<script>
+  import './cliente/visor.ts';
+</script>

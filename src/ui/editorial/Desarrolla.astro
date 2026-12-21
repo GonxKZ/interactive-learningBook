@@ -1,8 +1,17 @@
 ---
+/**
+ * Reclama un tema del plan del capítulo, justo debajo de un titular. No se ve. Lo que ocupa y que cada
+ * tema se reclame lo comprueba la lectura del libro entero (`comprobarLectura`).
+ */
+import { alcanceDe } from './alcance.ts';
+import { reclamarTema } from './comprobaciones.ts';
+
 interface Props {
   tema: string;
 }
 const { tema } = Astro.props;
+const alcance = alcanceDe(Astro.locals);
+if (alcance !== null) reclamarTema(alcance, tema);
 ---
 
 <span hidden data-tema={tema}></span>

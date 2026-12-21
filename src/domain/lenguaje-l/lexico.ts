@@ -1,706 +1,352 @@
 /**
- * Analizador léxico de L y su motor paso a paso (`ins-lexer-de-l`).
+ * Analizador léxico de L: parte el texto en fichas.
  *
- * Normaliza la entrada a NFC, ignora espacios y comentarios `#`, aplica coincidencia más larga en
- * símbolos y produce errores didácticos con motivo y sugerencia en español corriente.
+ * En cada posición prueba todas las reglas. Gana la que cubre más texto y, si dos cubren lo mismo, la que
+ * está antes en la lista. Con eso `sino` es una palabra reservada, `sinónimo` un nombre y `..` un símbolo.
  */
-import type { Motor, PiezaViva } from '../laboratorios/nucleo/motor.ts';
 import {
-  CONJUNTO_BLANDAS,
-  MAPA_RESERVADAS,
-  aplanarFicha,
+  caracterDesconocido,
+  ceroDelante,
+  comentarioDeC,
+  comillaSimple,
+  corchete,
+  enteroDemasiadoGrande,
+  escapeDesconocido,
+  espacioRaro,
+  exponenteSinCifras,
+  guionBajoSuelto,
+  simboloDeImprenta,
+  simboloDeOtroLenguaje,
+  textoSinCerrar,
+  unicodeInexistente,
+  unicodeMalEscrito,
+} from './errores-de-lexico.ts';
+import type { ErrorDeL } from './errores.ts';
+import {
+  PALABRAS_BLANDAS,
+  PALABRAS_RESERVADAS,
+  REGLAS_LEXICAS,
+  SIMBOLOS,
+  esBlanda,
+  esReservada,
+  type ClaseDeFicha,
   type Ficha,
-  type FichaPlana,
-  type TipoDeFicha,
+  type ReglaLexica,
 } from './fichas.ts';
-import {
-  bytesUtf8DeEscalar,
-  formatearPosicion,
-  type ErrorDeL,
-  type Posicion,
-  type Tramo,
-} from './posicion.ts';
+import { PRINCIPIO, bytesDeEscalar, tramoVacio, type Posicion, type Tramo } from './posicion.ts';
 
-export const ENTERO_MAXIMO = 9_223_372_036_854_775_807n;
+const MAYOR_ENT = 9_223_372_036_854_775_807n;
+
+const LETRA = 'A-Za-zÁÉÍÓÚÜÑáéíóúüñ_';
+const NOMBRE = new RegExp(`[${LETRA}][${LETRA}0-9]*`, 'uy');
+const CIFRAS = String.raw`[0-9][0-9_]*`;
+const ENTERO = new RegExp(CIFRAS, 'uy');
+/** El exponente admite que falten sus cifras: `2.5e` es un número mal escrito, y no un número y un nombre. */
+const REAL = new RegExp(String.raw`${CIFRAS}\.${CIFRAS}(?:[eE][+-]?[0-9]+|[eE][+-]?(?![${LETRA}]))?`, 'uy');
+const TEXTO = /"(?:\\[^\n\r]|[^"\\\n\r])*(?:"|\\?)/uy;
+const SEPARACION = /(?:[ \t\n\r]+|#[^\n\r]*)+/uy;
+const ESPACIO_RARO = /[^\S \t\n\r]+/uy;
+/** Lo que ninguna regla acepta, junto, para que un trozo pegado de otro sitio sea un solo error. */
+const RESTO = new RegExp(
+  String.raw`(?:(?![${LETRA}0-9"'#&|!\[\]\s])[^-.=!<>+*/%(){},:;−–—×÷≤≥≠→“”«»…])+`,
+  'uy',
+);
+
+function longitud(patron: RegExp, texto: string, en: number): number {
+  patron.lastIndex = en;
+  return patron.exec(texto)?.[0].length ?? 0;
+}
+
+const masLarga = (palabras: readonly string[], texto: string, en: number): number =>
+  palabras.reduce((mejor, p) => (p.length > mejor && texto.startsWith(p, en) ? p.length : mejor), 0);
+
+const MEDIDAS: Readonly<Record<ReglaLexica, (texto: string, en: number) => number>> = {
+  'palabra-reservada': (texto, en) => masLarga(PALABRAS_RESERVADAS, texto, en),
+  'palabra-blanda': (texto, en) => masLarga(PALABRAS_BLANDAS, texto, en),
+  nombre: (texto, en) => longitud(NOMBRE, texto, en),
+  real: (texto, en) => longitud(REAL, texto, en),
+  entero: (texto, en) => longitud(ENTERO, texto, en),
+  texto: (texto, en) => longitud(TEXTO, texto, en),
+  simbolo: (texto, en) => masLarga(SIMBOLOS, texto, en),
+};
+
+/** Una regla que encaja en una posición, con lo que cubre. */
+export interface Candidata {
+  readonly regla: ReglaLexica;
+  readonly lexema: string;
+}
+
+/** Todas las reglas que encajan en una posición, de la ganadora a la peor. */
+export function candidatas(texto: string, en: number): readonly Candidata[] {
+  return REGLAS_LEXICAS.map((regla) => ({ regla, lexema: texto.slice(en, en + MEDIDAS[regla](texto, en)) }))
+    .filter(({ lexema }) => lexema !== '')
+    .sort((a, b) => b.lexema.length - a.lexema.length);
+}
+
+/** La posición que queda detrás de leer un trozo. Un `\r\n` es un solo salto de línea. */
+export function avanzar(desde: Posicion, trozo: string): Posicion {
+  let { linea, columna, desplazamiento, indice } = desde;
+  let anterior = '';
+  for (const escalar of trozo) {
+    desplazamiento += bytesDeEscalar(escalar.codePointAt(0) ?? 0);
+    indice += escalar.length;
+    if (escalar === '\r' || (escalar === '\n' && anterior !== '\r')) {
+      linea += 1;
+      columna = 1;
+    } else if (escalar !== '\n') columna += 1;
+    anterior = escalar;
+  }
+  return { linea, columna, desplazamiento, indice };
+}
+
+/** Lo que sale de leer una posición: una ficha, un error o las dos cosas. */
+interface Lectura {
+  readonly ficha: Ficha | null;
+  readonly errores: readonly ErrorDeL[];
+  readonly fin: Posicion;
+}
+
+const sinGuiones = (cifras: string): string => cifras.replaceAll('_', '');
+/** Los guiones bajos que no tienen una cifra a cada lado. */
+const GUION_SUELTO = /_(?![0-9])|(?<![0-9])_/gu;
+
+function leerNumero(lexema: string, tramo: Tramo): readonly [string, readonly ErrorDeL[]] {
+  const limpio = lexema.replace(GUION_SUELTO, '');
+  if (limpio !== lexema) return [sinGuiones(limpio), [guionBajoSuelto(lexema, limpio, tramo)]];
+  return [sinGuiones(lexema), []];
+}
+
+function fichaEntera(lexema: string, tramo: Tramo): readonly [string, readonly ErrorDeL[]] {
+  const [cifras, errores] = leerNumero(lexema, tramo);
+  const sinCeros = cifras.replace(/^0+(?=[0-9])/u, '');
+  if (errores.length > 0) return [sinCeros, errores];
+  if (sinCeros !== cifras) return [sinCeros, [ceroDelante(lexema, sinCeros, tramo)]];
+  return BigInt(cifras) > MAYOR_ENT ? ['0', [enteroDemasiadoGrande(lexema, tramo)]] : [cifras, []];
+}
+
+function fichaReal(lexema: string, tramo: Tramo): readonly [number, readonly ErrorDeL[]] {
+  if (/[eE][+-]?$/u.test(lexema)) {
+    return [Number.parseFloat(sinGuiones(lexema)), [exponenteSinCifras(lexema, tramo)]];
+  }
+  const [cifras, errores] = leerNumero(lexema, tramo);
+  return [Number(cifras), errores];
+}
+
+const ESCAPES: ReadonlyMap<string, string> = new Map([
+  ['"', '"'],
+  ['\\', '\\'],
+  ['n', '\n'],
+  ['t', '\t'],
+]);
+/** Un trozo corriente, un `\u{…}` bien o mal escrito, u otro escape. */
+const TROZO_DE_TEXTO = /[^\\]+|\\u(?:\{[^}"\\]*\}?)?|\\./gsu;
+
+function leerEscape(escape: string, tramo: Tramo): string | ErrorDeL {
+  if (!escape.startsWith('\\u')) return ESCAPES.get(escape.slice(1)) ?? escapeDesconocido(escape, tramo);
+  const cifras = /^\\u\{([0-9A-Fa-f]{1,6})\}$/u.exec(escape)?.[1];
+  if (cifras === undefined) return unicodeMalEscrito(tramo);
+  const numero = Number.parseInt(cifras, 16);
+  const existe = numero <= 0x10_ffff && !(numero >= 0xd800 && numero <= 0xdfff);
+  return existe ? String.fromCodePoint(numero) : unicodeInexistente(cifras, tramo);
+}
+
+const estaCerrado = (lexema: string): boolean =>
+  lexema.length > 1 && lexema.endsWith('"') && !/(?<!\\)(?:\\\\)*\\"$/u.test(lexema);
+
+function fichaDeTexto(lexema: string, tramo: Tramo): readonly [string, readonly ErrorDeL[]] {
+  if (!estaCerrado(lexema)) return [lexema.slice(1), [textoSinCerrar(tramo)]];
+  let valor = '';
+  let posicion = avanzar(tramo.inicio, '"');
+  const errores: ErrorDeL[] = [];
+  for (const [trozo] of lexema.slice(1, -1).matchAll(TROZO_DE_TEXTO)) {
+    const fin = avanzar(posicion, trozo);
+    const leido = trozo.startsWith('\\') ? leerEscape(trozo, { inicio: posicion, fin }) : trozo;
+    if (typeof leido === 'string') valor += leido;
+    else errores.push(leido);
+    posicion = fin;
+  }
+  return [valor, errores];
+}
+
+/**
+ * A un texto sin cerrar no se le deja tragarse el `);` del final de su línea. Casi siempre lo que falta es la
+ * comilla de justo antes, y así el resto del programa se lee como si estuviera.
+ */
+function recortar(lexema: string): string {
+  const cola = /(?!^)\)*;[\s)}]*$/u.exec(lexema)?.index ?? lexema.length;
+  return estaCerrado(lexema) ? lexema : lexema.slice(0, cola);
+}
+
+function claseDe(regla: ReglaLexica, lexema: string): ClaseDeFicha {
+  if (regla === 'palabra-reservada' && esReservada(lexema)) return lexema;
+  if (regla === 'simbolo') return SIMBOLOS.find((simbolo) => simbolo === lexema) ?? 'nombre';
+  return regla === 'real' || regla === 'entero' || regla === 'texto' ? regla : 'nombre';
+}
+
+function leerFicha({ regla, lexema: entero }: Candidata, inicio: Posicion): Lectura {
+  const lexema = regla === 'texto' ? recortar(entero) : entero;
+  const fin = avanzar(inicio, lexema);
+  const tramo = { inicio, fin };
+  const [valor, errores] =
+    regla === 'entero'
+      ? fichaEntera(lexema, tramo)
+      : regla === 'real'
+        ? fichaReal(lexema, tramo)
+        : regla === 'texto'
+          ? fichaDeTexto(lexema, tramo)
+          : ([null, []] as const);
+  return { ficha: { clase: claseDe(regla, lexema), lexema, tramo, regla, valor }, errores, fin };
+}
+
+/** Los comentarios de C, enteros. En L ni `//` ni la barra con el asterisco pueden salir en un programa bueno. */
+const COMENTARIO_DE_C = /\/\/[^\n\r]*|\/\*.*?(?:\*\/|$)/suy;
+
+/** Símbolos de otros lenguajes que en L son una palabra. */
+const EN_PALABRAS = [
+  ['&&', 'y'],
+  ['||', 'o'],
+  ['!', 'no'],
+] as const;
+
+/** Un texto entre comillas de imprenta. */
+const ENTRE_COMILLAS = /[“«][^”»"\n\r]*[”»]/uy;
+
+/** Lo que ponen los procesadores de texto y las páginas web en lugar de los símbolos del teclado. */
+const DE_IMPRENTA = [
+  ['−', '-'],
+  ['–', '-'],
+  ['—', '-'],
+  ['×', '*'],
+  ['÷', '/'],
+  ['≤', '<='],
+  ['≥', '>='],
+  ['≠', '!='],
+  ['→', '->'],
+  ['…', '..'],
+  ['“', '"'],
+  ['”', '"'],
+  ['«', '"'],
+  ['»', '"'],
+] as const;
+
+/**
+ * Lo que no encaja en ninguna regla. Si se sabe qué quería decir, sale también la ficha que tocaba: así el
+ * analizador sintáctico sigue como si estuviera bien y de un fallo no salen tres errores.
+ */
+function leerLoQueNoEsDeL(texto: string, inicio: Posicion): Lectura {
+  const en = inicio.indice;
+  const hasta = (trozo: string): Tramo => ({ inicio, fin: avanzar(inicio, trozo) });
+
+  const palabra = EN_PALABRAS.find(([simbolo]) => texto.startsWith(simbolo, en));
+  if (palabra !== undefined) {
+    const [simbolo, enL] = palabra;
+    const tramo = hasta(simbolo);
+    const regla = esBlanda(enL) ? 'palabra-blanda' : 'palabra-reservada';
+    return {
+      ficha: { clase: claseDe(regla, enL), lexema: enL, tramo, regla, valor: null },
+      errores: [simboloDeOtroLenguaje(simbolo, enL, tramo)],
+      fin: tramo.fin,
+    };
+  }
+  const comillas = longitud(ENTRE_COMILLAS, texto, en);
+  if (comillas > 0) {
+    const lexema = texto.slice(en, en + comillas);
+    const tramo = hasta(lexema);
+    const valor = lexema.slice(1, -1);
+    return {
+      ficha: { clase: 'texto', lexema, tramo, regla: 'texto', valor },
+      errores: [simboloDeImprenta(lexema, `"${valor}"`, tramo)],
+      fin: tramo.fin,
+    };
+  }
+  const imprenta = DE_IMPRENTA.find(([escrito]) => texto.startsWith(escrito, en));
+  if (imprenta !== undefined) {
+    const [escrito, simbolo] = imprenta;
+    const tramo = hasta(escrito);
+    const ficha = {
+      clase: claseDe('simbolo', simbolo),
+      lexema: simbolo,
+      tramo,
+      regla: 'simbolo',
+      valor: null,
+    } as const;
+    return {
+      ficha: simbolo === '"' ? null : ficha,
+      errores: [simboloDeImprenta(escrito, simbolo, tramo)],
+      fin: tramo.fin,
+    };
+  }
+  const blancos = longitud(ESPACIO_RARO, texto, en);
+  if (blancos > 0) {
+    const tramo = hasta(texto.slice(en, en + blancos));
+    return { ficha: null, errores: [espacioRaro(blancos, tramo)], fin: tramo.fin };
+  }
+  const corchetes = longitud(/[[\]]+/uy, texto, en);
+  if (corchetes > 0) {
+    const trozo = texto.slice(en, en + corchetes);
+    const tramo = hasta(trozo);
+    return { ficha: null, errores: [corchete(trozo, tramo)], fin: tramo.fin };
+  }
+  if (texto.startsWith("'", en)) {
+    const tramo = hasta("'");
+    return { ficha: null, errores: [comillaSimple(tramo)], fin: tramo.fin };
+  }
+  const suelto = String.fromCodePoint(texto.codePointAt(en) ?? 0);
+  const trozo = texto.slice(en, en + Math.max(longitud(RESTO, texto, en), suelto.length));
+  const tramo = hasta(trozo);
+  return { ficha: null, errores: [caracterDesconocido(trozo, tramo)], fin: tramo.fin };
+}
+
+/** Un paso del analizador: salta los espacios y comentarios que haya y lee la ficha siguiente. */
+export interface PasoLexico extends Lectura {
+  /** Los espacios y comentarios que ha saltado; vacío si no había. */
+  readonly saltado: Tramo;
+  /** Las reglas que encajaban, con la ganadora la primera. */
+  readonly candidatas: readonly Candidata[];
+}
+
+export function leerPaso(texto: string, desde: Posicion): PasoLexico {
+  const blancos = longitud(SEPARACION, texto, desde.indice);
+  const inicio = avanzar(desde, texto.slice(desde.indice, desde.indice + blancos));
+  const saltado = { inicio: desde, fin: inicio };
+  if (inicio.indice >= texto.length) {
+    const ficha: Ficha = { clase: 'fin', lexema: '', tramo: tramoVacio(inicio), regla: null, valor: null };
+    return { ficha, errores: [], fin: inicio, saltado, candidatas: [] };
+  }
+  const comentario = longitud(COMENTARIO_DE_C, texto, inicio.indice);
+  if (comentario > 0) {
+    const fin = avanzar(inicio, texto.slice(inicio.indice, inicio.indice + comentario));
+    const errores = [comentarioDeC(texto.slice(inicio.indice, fin.indice), { inicio, fin })];
+    return { ficha: null, errores, fin, saltado, candidatas: [] };
+  }
+  const posibles = candidatas(texto, inicio.indice);
+  const [ganadora] = posibles;
+  const lectura = ganadora === undefined ? leerLoQueNoEsDeL(texto, inicio) : leerFicha(ganadora, inicio);
+  return { ...lectura, saltado, candidatas: posibles };
+}
 
 export interface ResultadoLexico {
-  readonly fuenteNormalizada: string;
-  readonly fichas: readonly Ficha[];
+  /** El programa normalizado a NFC. Las posiciones de todo lo demás se cuentan sobre este texto. */
+  readonly texto: string;
+  /** Terminan siempre con la ficha `fin`. */
+  readonly fichas: readonly [Ficha, ...Ficha[]];
   readonly errores: readonly ErrorDeL[];
 }
 
-const SIMBOLOS_DOBLES: ReadonlyMap<string, TipoDeFicha> = new Map([
-  ['->', 'flecha'],
-  ['..', 'punto-punto'],
-  ['==', 'igual-igual'],
-  ['!=', 'distinto'],
-  ['<=', 'menor-igual'],
-  ['>=', 'mayor-igual'],
-  ['++', 'mas-mas'],
-]);
-
-const SIMBOLOS_SIMPLES: ReadonlyMap<string, TipoDeFicha> = new Map([
-  ['+', 'mas'],
-  ['-', 'menos'],
-  ['*', 'estrella'],
-  ['/', 'barra'],
-  ['%', 'porcentaje'],
-  ['<', 'menor'],
-  ['>', 'mayor'],
-  ['=', 'igual'],
-  ['(', 'abre-paren'],
-  [')', 'cierra-paren'],
-  ['{', 'abre-llave'],
-  ['}', 'cierra-llave'],
-  [',', 'coma'],
-  [':', 'dos-puntos'],
-  [';', 'punto-coma'],
-  ['.', 'punto'],
-]);
-
-const LETRAS_EXTRA = new Set(['Á', 'É', 'Í', 'Ó', 'Ú', 'Ü', 'Ñ', 'á', 'é', 'í', 'ó', 'ú', 'ü', 'ñ']);
-
-function esDigito(ch: string | undefined): boolean {
-  return ch !== undefined && ch >= '0' && ch <= '9';
-}
-
-function esHex(ch: string | undefined): boolean {
-  if (ch === undefined) return false;
-  return (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f') || (ch >= 'A' && ch <= 'F');
-}
-
-function esInicioIdentificador(ch: string | undefined): boolean {
-  if (ch === undefined) return false;
-  return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch === '_' || LETRAS_EXTRA.has(ch);
-}
-
-function esParteIdentificador(ch: string | undefined): boolean {
-  return esInicioIdentificador(ch) || esDigito(ch);
-}
-
-interface Cursor {
-  readonly texto: string;
-  indice: number;
-  linea: number;
-  columna: number;
-  desplazamiento: number;
-}
-
-function posicionDe(c: Cursor): Posicion {
-  return { linea: c.linea, columna: c.columna, desplazamiento: c.desplazamiento };
-}
-
-function mirar(c: Cursor, adelanto = 0): string | undefined {
-  return c.texto[c.indice + adelanto];
-}
-
-function avanzarEscalar(c: Cursor): string | undefined {
-  const codigo = c.texto.codePointAt(c.indice);
-  if (codigo === undefined) return undefined;
-  const paso = codigo > 0xffff ? 2 : 1;
-  const ch = c.texto.slice(c.indice, c.indice + paso);
-  c.indice += paso;
-  c.desplazamiento += bytesUtf8DeEscalar(codigo);
-  if (ch === '\n') {
-    c.linea += 1;
-    c.columna = 1;
-  } else {
-    c.columna += 1;
-  }
-  return ch;
-}
-
-function saltarEspaciosYComentarios(c: Cursor): void {
-  for (;;) {
-    const ch = mirar(c);
-    if (ch === ' ' || ch === '\t' || ch === '\n') {
-      avanzarEscalar(c);
-    } else if (ch === '\r') {
-      avanzarEscalar(c);
-      if (mirar(c) === '\n') {
-        // Consume `\r\n` como un único salto de línea sin contar columna extra por `\r`.
-        c.columna -= 1;
-        avanzarEscalar(c);
-      } else {
-        c.linea += 1;
-        c.columna = 1;
-      }
-    } else if (ch === '#') {
-      while (mirar(c) !== undefined && mirar(c) !== '\n' && mirar(c) !== '\r') {
-        avanzarEscalar(c);
-      }
-    } else {
-      return;
-    }
-  }
-}
-
-interface PasoInterno {
-  readonly ficha?: Ficha;
-  readonly error?: ErrorDeL;
-}
-
-function errorLexico(
-  codigo: string,
-  mensaje: string,
-  motivo: string,
-  sugerencia: string,
-  tramo: Tramo,
-): ErrorDeL {
-  return { etapa: 'lexico', codigo, mensaje, motivo, sugerencia, tramo };
-}
-
-function leerIdentificador(c: Cursor, inicio: Posicion): PasoInterno {
-  const desde = c.indice;
-  while (esParteIdentificador(mirar(c))) avanzarEscalar(c);
-  const lexema = c.texto.slice(desde, c.indice);
-  const tramo: Tramo = { inicio, fin: posicionDe(c) };
-  const reservada = MAPA_RESERVADAS.get(lexema);
-  if (reservada !== undefined) {
-    return { ficha: { tipo: reservada, lexema, tramo, regla: 'palabra-reservada' } };
-  }
-  if (CONJUNTO_BLANDAS.has(lexema)) {
-    return {
-      ficha: {
-        tipo: 'identificador',
-        lexema,
-        tramo,
-        regla: 'palabra-blanda',
-        esPalabraBlanda: true,
-      },
-    };
-  }
-  return { ficha: { tipo: 'identificador', lexema, tramo, regla: 'identificador' } };
-}
-
-function leerNumero(c: Cursor, inicio: Posicion): PasoInterno {
-  const desde = c.indice;
-  let separadorMal = false;
-  let anteriorFueGuion = false;
-
-  while (esDigito(mirar(c)) || mirar(c) === '_') {
-    const ch = avanzarEscalar(c);
-    if (ch === '_') {
-      if (anteriorFueGuion) separadorMal = true;
-      anteriorFueGuion = true;
-    } else {
-      anteriorFueGuion = false;
-    }
-  }
-  if (anteriorFueGuion) separadorMal = true;
-
-  // Un punto solo inicia un real si va seguido de un dígito (así `0..10` y `1._5` quedan intactos).
-  const esReal = mirar(c) === '.' && esDigito(mirar(c, 1));
-  if (esReal) {
-    avanzarEscalar(c); // '.'
-    while (esDigito(mirar(c))) avanzarEscalar(c);
-
-    const exp = mirar(c);
-    if (exp === 'e' || exp === 'E') {
-      avanzarEscalar(c);
-      if (mirar(c) === '+' || mirar(c) === '-') avanzarEscalar(c);
-      const inicioDigitosExp = c.indice;
-      while (esDigito(mirar(c))) avanzarEscalar(c);
-      if (c.indice === inicioDigitosExp) {
-        const lexema = c.texto.slice(desde, c.indice);
-        return {
-          error: errorLexico(
-            'exponente-incompleto',
-            `el real «${lexema}» no tiene dígitos en el exponente`,
-            'después de «e» o «E» debe aparecer al menos un dígito decimal',
-            'escribe un exponente entero completo, por ejemplo `1.0e-9` o `6.02e23`',
-            { inicio, fin: posicionDe(c) },
-          ),
-        };
-      }
-    }
-
-    const lexema = c.texto.slice(desde, c.indice);
-    const tramo: Tramo = { inicio, fin: posicionDe(c) };
-    if (separadorMal) {
-      return {
-        error: errorLexico(
-          'separador-entero-invalido',
-          `el número «${lexema}» tiene un guion bajo mal colocado`,
-          'el separador `_` solo puede ir entre dos dígitos',
-          'coloca cada `_` entre cifras, por ejemplo `1_000.5`',
-          tramo,
-        ),
-      };
-    }
-    const limpio = lexema.replaceAll('_', '');
-    return {
-      ficha: { tipo: 'real', lexema, tramo, regla: 'real', valorReal: Number(limpio) },
-    };
-  }
-
-  const lexema = c.texto.slice(desde, c.indice);
-  const tramo: Tramo = { inicio, fin: posicionDe(c) };
-  if (separadorMal) {
-    return {
-      error: errorLexico(
-        'separador-entero-invalido',
-        `el entero «${lexema}» tiene un guion bajo mal colocado`,
-        'el separador `_` solo puede ir entre dos dígitos, nunca al final ni repetido',
-        'quita los guiones sobrantes o escríbelos entre dígitos, como `1_000_000`',
-        tramo,
-      ),
-    };
-  }
-  if (lexema.length > 1 && lexema.startsWith('0')) {
-    return {
-      error: errorLexico(
-        'cero-a-la-izquierda',
-        `el entero «${lexema}» no puede empezar por cero`,
-        'en L los enteros distintos de cero empiezan por un dígito del 1 al 9',
-        `escribe \`${lexema.replace(/^0+/u, '') || '0'}\` sin ceros a la izquierda`,
-        tramo,
-      ),
-    };
-  }
-  const valor = BigInt(lexema.replaceAll('_', ''));
-  if (valor > ENTERO_MAXIMO) {
-    return {
-      error: errorLexico(
-        'entero-fuera-de-rango',
-        `el entero ${lexema} no cabe en 64 bits con signo`,
-        'el mayor literal entero permitido en L es 9223372036854775807',
-        'reduce el valor, usa un `Num` con punto decimal, o escribe `-9223372036854775807 - 1` para el mínimo',
-        tramo,
-      ),
-    };
-  }
-  return { ficha: { tipo: 'entero', lexema, tramo, regla: 'entero', valorEntero: valor } };
-}
-
-function leerEscapeUnicode(
-  c: Cursor,
-  inicioEscape: Posicion,
-): { readonly valor?: string; readonly error?: ErrorDeL } {
-  if (mirar(c) !== '{') {
-    return {
-      error: errorLexico(
-        'unicode-invalido',
-        'al escape `\\u` le faltan las llaves `{...}`',
-        'en L los escapes Unicode llevan de 1 a 6 cifras hexadecimales entre llaves',
-        'escribe `\\u{E1}` o `\\u{1F600}`',
-        { inicio: inicioEscape, fin: posicionDe(c) },
-      ),
-    };
-  }
-  avanzarEscalar(c); // '{'
-  const desdeHex = c.indice;
-  while (esHex(mirar(c))) avanzarEscalar(c);
-  const hex = c.texto.slice(desdeHex, c.indice);
-  if (mirar(c) !== '}') {
-    return {
-      error: errorLexico(
-        'unicode-invalido',
-        'falta cerrar `}` en el escape Unicode',
-        'el código Unicode solo admite cifras hexadecimales hasta `}`',
-        'cierra el escape con `}`, por ejemplo `\\u{E1}`',
-        { inicio: inicioEscape, fin: posicionDe(c) },
-      ),
-    };
-  }
-  avanzarEscalar(c); // '}'
-  const tramo: Tramo = { inicio: inicioEscape, fin: posicionDe(c) };
-  if (hex.length < 1 || hex.length > 6) {
-    return {
-      error: errorLexico(
-        'unicode-invalido',
-        `el escape \`\\u{${hex}}\` debe tener entre 1 y 6 cifras hexadecimales`,
-        'un escalar Unicode va de 0 a 10FFFF',
-        'escribe entre 1 y 6 dígitos hexadecimales, por ejemplo `\\u{41}`',
-        tramo,
-      ),
-    };
-  }
-  const codigo = Number.parseInt(hex, 16);
-  if (codigo > 0x10ffff || (codigo >= 0xd800 && codigo <= 0xdfff)) {
-    return {
-      error: errorLexico(
-        'unicode-invalido',
-        `\\u{${hex}} no es un escalar Unicode válido`,
-        'los valores mayores que 10FFFF y los sustitutos D800..DFFF no existen como caracteres Unicode',
-        'usa un código entre 0 y 10FFFF fuera del rango D800..DFFF',
-        tramo,
-      ),
-    };
-  }
-  return { valor: String.fromCodePoint(codigo) };
-}
-
-function leerTexto(c: Cursor, inicio: Posicion): PasoInterno {
-  const desde = c.indice;
-  avanzarEscalar(c); // '"'
-  let valor = '';
-  let primerError: ErrorDeL | undefined;
-
-  for (;;) {
-    const ch = mirar(c);
-    if (ch === undefined || ch === '\n' || ch === '\r') {
-      return {
-        error:
-          primerError ??
-          errorLexico(
-            'texto-sin-cerrar',
-            'el texto termina sin comillas de cierre',
-            'en L un literal de texto debe abrirse y cerrarse en la misma línea',
-            'añade `"` al final del texto o usa `\\n` para incluir un salto de línea',
-            { inicio, fin: posicionDe(c) },
-          ),
-      };
-    }
-    if (ch === '"') {
-      avanzarEscalar(c);
-      if (primerError !== undefined) return { error: primerError };
-      const lexema = c.texto.slice(desde, c.indice);
-      return {
-        ficha: {
-          tipo: 'texto',
-          lexema,
-          tramo: { inicio, fin: posicionDe(c) },
-          regla: 'texto',
-          valorTexto: valor,
-        },
-      };
-    }
-    if (ch === '\\') {
-      const inicioEscape = posicionDe(c);
-      avanzarEscalar(c);
-      const siguiente = avanzarEscalar(c);
-      if (siguiente === undefined || siguiente === '\n' || siguiente === '\r') {
-        return {
-          error: errorLexico(
-            'texto-sin-cerrar',
-            'el texto se corta justo después de la barra invertida',
-            'un literal de texto debe cerrarse con `"` en la misma línea',
-            'completa el escape y cierra con `"`',
-            { inicio, fin: posicionDe(c) },
-          ),
-        };
-      }
-      if (siguiente === '"') valor += '"';
-      else if (siguiente === '\\') valor += '\\';
-      else if (siguiente === 'n') valor += '\n';
-      else if (siguiente === 't') valor += '\t';
-      else if (siguiente === 'u') {
-        const res = leerEscapeUnicode(c, inicioEscape);
-        if (res.error !== undefined) primerError ??= res.error;
-        else if (res.valor !== undefined) valor += res.valor;
-      } else {
-        primerError ??= errorLexico(
-          'escape-invalido',
-          `el escape \`\\${siguiente}\` no existe en L`,
-          'los escapes admitidos son `\\"`, `\\\\`, `\\n`, `\\t` y `\\u{...}`',
-          'sustituye el escape por uno de los permitidos o duplica la barra `\\\\`',
-          { inicio: inicioEscape, fin: posicionDe(c) },
-        );
-      }
-    } else {
-      const escalar = avanzarEscalar(c);
-      if (escalar !== undefined) valor += escalar;
-    }
-  }
-}
-
-function leerSimboloOError(c: Cursor, inicio: Posicion): PasoInterno {
-  const primero = mirar(c);
-  const segundo = mirar(c, 1);
-  if (primero !== undefined && segundo !== undefined) {
-    const par = `${primero}${segundo}`;
-    const tipoDoble = SIMBOLOS_DOBLES.get(par);
-    if (tipoDoble !== undefined) {
-      avanzarEscalar(c);
-      avanzarEscalar(c);
-      return {
-        ficha: {
-          tipo: tipoDoble,
-          lexema: par,
-          tramo: { inicio, fin: posicionDe(c) },
-          regla: 'simbolo-doble',
-        },
-      };
-    }
-    if (par === '&&') {
-      avanzarEscalar(c);
-      avanzarEscalar(c);
-      return {
-        error: errorLexico(
-          'caracter-no-admitido',
-          'el símbolo `&&` no forma parte de L',
-          'la conjunción lógica en L se escribe como palabra',
-          'escribe `y` en lugar de `&&`',
-          { inicio, fin: posicionDe(c) },
-        ),
-      };
-    }
-    if (par === '||') {
-      avanzarEscalar(c);
-      avanzarEscalar(c);
-      return {
-        error: errorLexico(
-          'caracter-no-admitido',
-          'el símbolo `||` no forma parte de L',
-          'la disyunción lógica en L se escribe como palabra',
-          'escribe `o` en lugar de `||`',
-          { inicio, fin: posicionDe(c) },
-        ),
-      };
-    }
-  }
-
-  const ch = avanzarEscalar(c) ?? '';
-  const tipoSimple = SIMBOLOS_SIMPLES.get(ch);
-  if (tipoSimple !== undefined) {
-    return {
-      ficha: {
-        tipo: tipoSimple,
-        lexema: ch,
-        tramo: { inicio, fin: posicionDe(c) },
-        regla: 'simbolo',
-      },
-    };
-  }
-
-  const tramo: Tramo = { inicio, fin: posicionDe(c) };
-  if (ch === '!') {
-    return {
-      error: errorLexico(
-        'caracter-no-admitido',
-        'el carácter `!` suelto no existe en L',
-        'solo se usa en `!=`; la negación lógica es una palabra reservada',
-        'escribe `no` para negar o `!=` para comprobar desigualdad',
-        tramo,
-      ),
-    };
-  }
-  if (ch === "'") {
-    return {
-      error: errorLexico(
-        'caracter-no-admitido',
-        "en L no hay comillas simples `'`",
-        'todos los textos se escriben entre comillas dobles',
-        'usa comillas dobles `"..."`',
-        tramo,
-      ),
-    };
-  }
-  return {
-    error: errorLexico(
-      'caracter-no-admitido',
-      `el carácter «${ch}» no pertenece al léxico de L`,
-      'no coincide con ninguna letra, dígito, texto ni operador del lenguaje',
-      'elimina ese carácter o cámbialo por un símbolo válido de L',
-      tramo,
-    ),
-  };
-}
-
-function leerSiguientePaso(c: Cursor): PasoInterno {
-  saltarEspaciosYComentarios(c);
-  const inicio = posicionDe(c);
-  const ch = mirar(c);
-  if (ch === undefined) {
-    return { ficha: { tipo: 'fin', lexema: '', tramo: { inicio, fin: inicio }, regla: 'fin' } };
-  }
-  if (esInicioIdentificador(ch)) return leerIdentificador(c, inicio);
-  if (esDigito(ch)) return leerNumero(c, inicio);
-  if (ch === '"') return leerTexto(c, inicio);
-  return leerSimboloOError(c, inicio);
-}
-
-/** Convierte una fuente de L en su lista de fichas (terminada en `fin`) y los errores hallados. */
-export function tokenizar(fuente: string): ResultadoLexico {
-  const fuenteNormalizada = fuente.normalize('NFC');
-  const cursor: Cursor = { texto: fuenteNormalizada, indice: 0, linea: 1, columna: 1, desplazamiento: 0 };
+export function partirEnFichas(fuente: string): ResultadoLexico {
+  const texto = fuente.normalize('NFC');
   const fichas: Ficha[] = [];
   const errores: ErrorDeL[] = [];
-
-  for (;;) {
-    const paso = leerSiguientePaso(cursor);
-    if (paso.error !== undefined) {
-      errores.push(paso.error);
-      continue;
-    }
-    if (paso.ficha !== undefined) {
-      fichas.push(paso.ficha);
-      if (paso.ficha.tipo === 'fin') break;
-    }
+  let paso = leerPaso(texto, PRINCIPIO);
+  while (paso.ficha?.clase !== 'fin') {
+    if (paso.ficha !== null) fichas.push(paso.ficha);
+    errores.push(...paso.errores);
+    paso = leerPaso(texto, paso.fin);
   }
-  return { fuenteNormalizada, fichas, errores };
+  const [primera, ...resto] = fichas;
+  return {
+    texto,
+    fichas: primera === undefined ? [paso.ficha] : [primera, ...resto, paso.ficha],
+    errores,
+  };
 }
-
-/* -------------------------------------------------------------------------- */
-/* Motor paso a paso (`ins-lexer-de-l`)                                       */
-/* -------------------------------------------------------------------------- */
-
-export interface ConfiguracionLexica {
-  readonly fuente: string;
-}
-
-export interface EstadoLexico {
-  readonly fuenteNormalizada: string;
-  readonly indice: number;
-  readonly posicion: Posicion;
-  readonly fichas: readonly FichaPlana[];
-  readonly errores: readonly ErrorDeL[];
-  readonly terminado: boolean;
-}
-
-export type AccionLexica = 'avanzar';
-
-export type SucesoLexico =
-  | { readonly tipo: 'ficha'; readonly ficha: FichaPlana }
-  | { readonly tipo: 'error'; readonly error: ErrorDeL }
-  | { readonly tipo: 'sin-efecto'; readonly motivo: string };
-
-export const motorLexico: Motor<ConfiguracionLexica, EstadoLexico, AccionLexica, SucesoLexico> = {
-  id: 'ins-lexer-de-l',
-
-  iniciar: ({ fuente }) => ({
-    fuenteNormalizada: fuente.normalize('NFC'),
-    indice: 0,
-    posicion: { linea: 1, columna: 1, desplazamiento: 0 },
-    fichas: [],
-    errores: [],
-    terminado: false,
-  }),
-
-  reducir: (estado, _accion) => {
-    if (estado.terminado) {
-      return {
-        estado,
-        sucesos: [{ tipo: 'sin-efecto', motivo: 'El analizador léxico ya llegó al final del texto.' }],
-      };
-    }
-    const cursor: Cursor = {
-      texto: estado.fuenteNormalizada,
-      indice: estado.indice,
-      linea: estado.posicion.linea,
-      columna: estado.posicion.columna,
-      desplazamiento: estado.posicion.desplazamiento,
-    };
-    const paso = leerSiguientePaso(cursor);
-    const nuevaPos = posicionDe(cursor);
-    if (paso.error !== undefined) {
-      return {
-        estado: {
-          ...estado,
-          indice: cursor.indice,
-          posicion: nuevaPos,
-          errores: [...estado.errores, paso.error],
-        },
-        sucesos: [{ tipo: 'error', error: paso.error }],
-      };
-    }
-    const ficha = paso.ficha;
-    if (ficha === undefined) return { estado, sucesos: [] };
-    const plana = aplanarFicha(ficha);
-    return {
-      estado: {
-        ...estado,
-        indice: cursor.indice,
-        posicion: nuevaPos,
-        fichas: [...estado.fichas, plana],
-        terminado: ficha.tipo === 'fin',
-      },
-      sucesos: [{ tipo: 'ficha', ficha: plana }],
-    };
-  },
-
-  siguiente: (estado) => (estado.terminado ? null : 'avanzar'),
-
-  momento: (estado) => estado.fichas.length + estado.errores.length,
-
-  narrar: (suceso) => {
-    switch (suceso.tipo) {
-      case 'ficha': {
-        const { ficha } = suceso;
-        if (ficha.tipo === 'fin') {
-          return { texto: `Fin del texto en ${formatearPosicion(ficha.tramo.inicio)}.` };
-        }
-        return {
-          texto: `Ficha ${ficha.tipo} «${ficha.lexema}» (${ficha.regla}) en ${formatearPosicion(ficha.tramo.inicio)}.`,
-        };
-      }
-      case 'error':
-        return {
-          texto: `Error léxico en ${formatearPosicion(suceso.error.tramo.inicio)}: ${suceso.error.mensaje}.`,
-        };
-      case 'sin-efecto':
-        return { texto: suceso.motivo };
-    }
-  },
-
-  piezas: (estado) => [
-    'cursor',
-    ...estado.fichas.map((_, i) => `ficha-${i}`),
-    ...estado.errores.map((_, i) => `error-${i}`),
-  ],
-
-  examinar: (estado, id): PiezaViva | null => {
-    if (id === 'cursor') {
-      return {
-        id,
-        padre: null,
-        nombre: 'Cursor léxico',
-        valor: `${estado.posicion.linea}:${estado.posicion.columna} (byte ${estado.posicion.desplazamiento})`,
-        explicacion: estado.terminado
-          ? 'Ha recorrido toda la fuente normalizada.'
-          : 'Apunta al siguiente carácter sin clasificar.',
-        partes: [],
-        relaciones: [],
-      };
-    }
-    if (id.startsWith('ficha-')) {
-      const idx = Number.parseInt(id.slice('ficha-'.length), 10);
-      const ficha = estado.fichas[idx];
-      if (ficha === undefined) return null;
-      return {
-        id,
-        padre: null,
-        nombre: `Ficha ${idx}: ${ficha.tipo}`,
-        valor: ficha.lexema || '(fin)',
-        explicacion: `Reconocida por la regla «${ficha.regla}» en ${formatearPosicion(ficha.tramo.inicio)}.`,
-        partes: [],
-        relaciones: [],
-      };
-    }
-    if (id.startsWith('error-')) {
-      const idx = Number.parseInt(id.slice('error-'.length), 10);
-      const error = estado.errores[idx];
-      if (error === undefined) return null;
-      return {
-        id,
-        padre: null,
-        nombre: `Error léxico ${idx}`,
-        valor: error.codigo,
-        explicacion: `${error.mensaje}. ${error.sugerencia}.`,
-        partes: [],
-        relaciones: [],
-      };
-    }
-    return null;
-  },
-
-  invariantes: [
-    {
-      nombre: 'el cursor nunca retrocede ni supera la longitud del texto',
-      seCumple: (e) => e.indice >= 0 && e.indice <= e.fuenteNormalizada.length,
-    },
-    {
-      nombre: 'las fichas tienen desplazamientos crecientes',
-      seCumple: (e) =>
-        e.fichas.every((f, i) => {
-          const anterior = e.fichas[i - 1];
-          return anterior === undefined || f.tramo.inicio.desplazamiento >= anterior.tramo.fin.desplazamiento;
-        }),
-    },
-    {
-      nombre: 'un recorrido terminado cierra siempre con la ficha fin',
-      seCumple: (e) => !e.terminado || e.fichas[e.fichas.length - 1]?.tipo === 'fin',
-    },
-  ],
-};

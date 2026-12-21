@@ -1,223 +1,156 @@
 /**
- * Impresor canónico del AST de L.
- *
- * Escribir un programa con `imprimirPrograma` y volver a analizarlo devuelve un árbol equivalente,
- * respetando la precedencia, la no asociatividad de comparaciones y la restricción sin estructuras
- * en `si` y `para`.
+ * Escribe un árbol como texto de L. Al volver a leer lo que escribe sale el mismo árbol, así que pone los
+ * paréntesis que hacen falta y ninguno más.
  */
+import { escribirReal, escribirTexto } from './arbol.ts';
 import type {
   Bloque,
-  CampoInicializado,
   Declaracion,
   Expresion,
-  OperadorBinario,
-  Parametro,
+  FuncionConCuerpo,
+  Inicializador,
+  NombreConTipo,
   Programa,
   Sentencia,
   SentenciaSi,
   TipoSintactico,
 } from './ast.ts';
+import { FUERZAS_DE_L, minimoADerecha } from './pratt.ts';
 
-function precedenciaBinaria(op: OperadorBinario): number {
-  switch (op) {
-    case 'o':
-      return 1;
-    case 'y':
-      return 2;
-    case '==':
-    case '!=':
-      return 4;
-    case '<':
-    case '<=':
-    case '>':
-    case '>=':
-      return 5;
-    case '+':
-    case '-':
-    case '++':
-      return 6;
-    case '*':
-    case '/':
-    case '%':
-      return 7;
-  }
+/** Dónde se escribe una expresión: la fuerza mínima que admite el sitio y si una `{` abriría un bloque. */
+interface Sitio {
+  readonly minimo: number;
+  readonly conLlaves: boolean;
 }
 
-function esNoAsociativo(op: OperadorBinario): boolean {
-  return op === '==' || op === '!=' || op === '<' || op === '<=' || op === '>' || op === '>=';
+const LIBRE: Sitio = { minimo: 0, conLlaves: true };
+/** La condición de un `si` y los límites de un `para`. */
+const ANTES_DE_BLOQUE: Sitio = { minimo: 0, conLlaves: false };
+/** Más que cualquier operador: lo que va delante de `(`, de `.` o de `con`. */
+const PEGADO = Infinity;
+
+const sangrar = (texto: string): string => texto.replace(/^(?=.)/gmu, '  ');
+
+export function escribirTipo(tipo: TipoSintactico): string {
+  if (tipo.clase === 'tipo-con-nombre') return tipo.nombre;
+  return `fn(${tipo.parametros.map(escribirTipo).join(', ')})${escribirRetorno(tipo.retorno)}`;
 }
 
-export function imprimirTipoSintactico(tipo: TipoSintactico): string {
-  if (tipo.clase === 'nombre') return tipo.nombre;
-  const params = tipo.parametros.map(imprimirTipoSintactico).join(', ');
-  const ret = tipo.retorno !== null ? ` -> ${imprimirTipoSintactico(tipo.retorno)}` : '';
-  return `fn(${params})${ret}`;
-}
+const escribirRetorno = (retorno: TipoSintactico | null): string =>
+  retorno === null ? '' : ` -> ${escribirTipo(retorno)}`;
 
-function imprimirParametros(parametros: readonly Parametro[]): string {
-  return parametros.map((p) => `${p.nombre}: ${imprimirTipoSintactico(p.tipo)}`).join(', ');
-}
+const conSuTipo = ({ nombre, tipo }: NombreConTipo): string => `${nombre}: ${escribirTipo(tipo)}`;
 
-function imprimirFirma(parametros: readonly Parametro[], retorno: TipoSintactico | null): string {
-  const ret = retorno !== null ? ` -> ${imprimirTipoSintactico(retorno)}` : '';
-  return `(${imprimirParametros(parametros)})${ret}`;
-}
+const firmaYCuerpo = ({ parametros, retorno, cuerpo }: FuncionConCuerpo): string =>
+  `(${parametros.map(conSuTipo).join(', ')})${escribirRetorno(retorno)} ${escribirBloque(cuerpo)}`;
 
-export function escaparTexto(valor: string): string {
-  let salida = '"';
-  for (let i = 0; i < valor.length;) {
-    const codigo = valor.codePointAt(i);
-    if (codigo === undefined) break;
-    const paso = codigo > 0xffff ? 2 : 1;
-    if (codigo === 0x22) salida += '\\"';
-    else if (codigo === 0x5c) salida += '\\\\';
-    else if (codigo === 0x0a) salida += '\\n';
-    else if (codigo === 0x09) salida += '\\t';
-    else if (codigo < 0x20 || codigo === 0x7f) salida += `\\u{${codigo.toString(16).toUpperCase()}}`;
-    else salida += valor.slice(i, i + paso);
-    i += paso;
-  }
-  return `${salida}"`;
-}
-
-export function imprimirRealLiteral(valor: number): string {
-  if (!Number.isFinite(valor)) return '1.0e400';
-  const texto = String(valor);
-  const idxExp = texto.indexOf('e');
-  if (idxExp !== -1) {
-    const mantisa = texto.slice(0, idxExp);
-    const exp = texto.slice(idxExp);
-    return mantisa.includes('.') ? texto : `${mantisa}.0${exp}`;
-  }
-  return texto.includes('.') ? texto : `${texto}.0`;
-}
-
-function imprimirInicializadores(campos: readonly CampoInicializado[], sangria: string): string {
+function escribirCampos(campos: readonly Inicializador[]): string {
   if (campos.length === 0) return '{}';
-  const partes = campos.map((c) => `${c.nombre}: ${imprimirExpr(c.valor, 0, false, true, sangria)}`);
-  return `{ ${partes.join(', ')} }`;
+  return `{ ${campos.map(({ nombre, valor }) => `${nombre}: ${escribir(valor, LIBRE)}`).join(', ')} }`;
 }
 
-function imprimirExpr(
-  expr: Expresion,
-  precPadre: number,
-  enDerecha: boolean,
-  permiteEstructuras: boolean,
-  sangria: string,
-): string {
-  switch (expr.clase) {
+/** Lo que hay entre paréntesis empieza de cero: dentro, una `{` ya no abre ningún bloque. */
+const entreParentesis = (expresion: Expresion): string => `(${escribir(expresion, LIBRE)})`;
+
+function escribir(expresion: Expresion, sitio: Sitio): string {
+  const { minimo, conLlaves } = sitio;
+  switch (expresion.clase) {
     case 'entero':
-      return expr.valor.toString();
+      return expresion.valor.toString();
     case 'real':
-      return imprimirRealLiteral(expr.valor);
+      return escribirReal(expresion.valor);
     case 'texto':
-      return escaparTexto(expr.valor);
+      return escribirTexto(expresion.valor);
     case 'bool':
-      return expr.valor ? 'cierto' : 'falso';
+      return expresion.valor ? 'cierto' : 'falso';
     case 'identificador':
-      return expr.nombre;
+      return expresion.nombre;
     case 'unaria': {
-      const prec = expr.operador === 'no' ? 3 : 8;
-      // Si el operando de `no` es una comparación, los paréntesis hacen evidente el agrupamiento.
-      const precHijo = expr.operador === 'no' ? (expr.operando.clase === 'binaria' ? 8 : 3) : 8;
-      const op = expr.operador === 'no' ? 'no ' : '-';
-      const texto = `${op}${imprimirExpr(expr.operando, precHijo, false, permiteEstructuras, sangria)}`;
-      return prec < precPadre ? `(${texto})` : texto;
+      const { operador, operando } = expresion;
+      const fuerza = FUERZAS_DE_L.prefijos[operador];
+      if (fuerza < minimo) return entreParentesis(expresion);
+      const separacion = operador === 'no' ? ' ' : '';
+      return `${operador}${separacion}${escribir(operando, { minimo: fuerza, conLlaves })}`;
     }
     case 'binaria': {
-      const prec = precedenciaBinaria(expr.operador);
-      const necesitaParen =
-        prec < precPadre || (prec === precPadre && (enDerecha || esNoAsociativo(expr.operador)));
-      const permHijos = necesitaParen ? true : permiteEstructuras;
-      const izq = imprimirExpr(expr.izquierdo, prec, false, permHijos, sangria);
-      const der = imprimirExpr(expr.derecho, prec, true, permHijos, sangria);
-      const texto = `${izq} ${expr.operador} ${der}`;
-      return necesitaParen ? `(${texto})` : texto;
+      const { operador, izquierdo, derecho } = expresion;
+      const infijo = FUERZAS_DE_L.infijos[operador];
+      if (infijo.fuerza < minimo) return entreParentesis(expresion);
+      const aIzquierda = infijo.asociatividad === 'ninguna' ? infijo.fuerza + 1 : infijo.fuerza;
+      const antes = escribir(izquierdo, { minimo: aIzquierda, conLlaves });
+      const despues = escribir(derecho, { minimo: minimoADerecha(infijo), conLlaves });
+      return `${antes} ${operador} ${despues}`;
     }
     case 'llamada': {
-      const fn = imprimirExpr(expr.funcion, 9, false, permiteEstructuras, sangria);
-      const args = expr.argumentos.map((a) => imprimirExpr(a, 0, false, true, sangria)).join(', ');
-      return `${fn}(${args})`;
+      const argumentos = expresion.argumentos.map((argumento) => escribir(argumento, LIBRE));
+      return `${escribir(expresion.funcion, { minimo: PEGADO, conLlaves })}(${argumentos.join(', ')})`;
     }
-    case 'campo': {
-      const obj = imprimirExpr(expr.objeto, 9, false, permiteEstructuras, sangria);
-      return `${obj}.${expr.campo}`;
-    }
-    case 'literal-estructura': {
-      const texto = `${expr.nombre} ${imprimirInicializadores(expr.campos, sangria)}`;
-      return permiteEstructuras ? texto : `(${texto})`;
-    }
+    case 'campo':
+      return `${escribir(expresion.objeto, { minimo: PEGADO, conLlaves })}.${expresion.campo}`;
+    case 'literal-estructura':
+      return conLlaves
+        ? `${expresion.nombre} ${escribirCampos(expresion.campos)}`
+        : entreParentesis(expresion);
     case 'con': {
-      const base = imprimirExpr(expr.base, 9, false, true, sangria);
-      const texto = `${base} con ${imprimirInicializadores(expr.campos, sangria)}`;
-      return permiteEstructuras ? texto : `(${texto})`;
+      if (!conLlaves) return entreParentesis(expresion);
+      const base = escribir(expresion.base, { minimo: PEGADO, conLlaves });
+      return `${base} con ${escribirCampos(expresion.campos)}`;
     }
-    case 'funcion-anonima': {
-      const texto = `fn${imprimirFirma(expr.parametros, expr.retorno)} ${imprimirBloque(expr.cuerpo, sangria)}`;
-      return precPadre >= 9 ? `(${texto})` : texto;
-    }
+    case 'funcion-anonima':
+      return `fn${firmaYCuerpo(expresion)}`;
   }
 }
 
-export function imprimirExpresion(expr: Expresion): string {
-  return imprimirExpr(expr, 0, false, true, '');
+export const escribirExpresion = (expresion: Expresion): string => escribir(expresion, LIBRE);
+
+function escribirBloque({ sentencias }: Bloque): string {
+  if (sentencias.length === 0) return '{}';
+  return `{\n${sentencias.map((sentencia) => sangrar(escribirSentencia(sentencia))).join('\n')}\n}`;
 }
 
-function imprimirSi(s: SentenciaSi, sangria: string): string {
-  const cond = imprimirExpr(s.condicion, 0, false, false, sangria);
-  const entonces = imprimirBloque(s.entonces, sangria);
-  if (s.sino === null) return `si ${cond} ${entonces}`;
-  if (s.sino.clase === 'si') return `si ${cond} ${entonces} sino ${imprimirSi(s.sino, sangria)}`;
-  return `si ${cond} ${entonces} sino ${imprimirBloque(s.sino, sangria)}`;
+function escribirSi({ condicion, entonces, sino }: SentenciaSi): string {
+  const principio = `si ${escribir(condicion, ANTES_DE_BLOQUE)} ${escribirBloque(entonces)}`;
+  if (sino === null) return principio;
+  return `${principio} sino ${sino.clase === 'si' ? escribirSi(sino) : escribirBloque(sino)}`;
 }
 
-function imprimirSentencia(s: Sentencia, sangria: string): string {
-  switch (s.clase) {
+export function escribirSentencia(sentencia: Sentencia): string {
+  switch (sentencia.clase) {
     case 'ligadura': {
-      const prefijo = s.mutable ? 'var' : 'sea';
-      const tipo = s.tipo !== null ? `: ${imprimirTipoSintactico(s.tipo)}` : '';
-      return `${prefijo} ${s.nombre}${tipo} = ${imprimirExpr(s.valor, 0, false, true, sangria)};`;
+      const tipo = sentencia.tipo === null ? '' : `: ${escribirTipo(sentencia.tipo)}`;
+      const palabra = sentencia.mutable ? 'var' : 'sea';
+      return `${palabra} ${sentencia.nombre}${tipo} = ${escribirExpresion(sentencia.valor)};`;
     }
     case 'asignacion':
-      return `${s.nombre} = ${imprimirExpr(s.valor, 0, false, true, sangria)};`;
+      return `${sentencia.nombre} = ${escribirExpresion(sentencia.valor)};`;
     case 'si':
-      return imprimirSi(s, sangria);
+      return escribirSi(sentencia);
     case 'para': {
-      const desde = imprimirExpr(s.desde, 0, false, false, sangria);
-      const hasta = imprimirExpr(s.hasta, 0, false, false, sangria);
-      return `para ${s.variable} en ${desde}..${hasta} ${imprimirBloque(s.cuerpo, sangria)}`;
+      const desde = escribir(sentencia.desde, ANTES_DE_BLOQUE);
+      const hasta = escribir(sentencia.hasta, ANTES_DE_BLOQUE);
+      return `para ${sentencia.variable} en ${desde}..${hasta} ${escribirBloque(sentencia.cuerpo)}`;
     }
     case 'devuelve':
-      if (s.valor === null) return 'devuelve;';
-      return `devuelve ${imprimirExpr(s.valor, 0, false, true, sangria)};`;
+      return sentencia.valor === null ? 'devuelve;' : `devuelve ${escribirExpresion(sentencia.valor)};`;
     case 'expresion':
-      return `${imprimirExpr(s.expresion, 0, false, true, sangria)};`;
+      return `${escribirExpresion(sentencia.expresion)};`;
   }
 }
 
-function imprimirBloque(bloque: Bloque, sangria: string): string {
-  if (bloque.sentencias.length === 0) return '{}';
-  const interior = `${sangria}  `;
-  const lineas = bloque.sentencias.map((s) => `${interior}${imprimirSentencia(s, interior)}`);
-  return `{\n${lineas.join('\n')}\n${sangria}}`;
-}
-
-function imprimirDeclaracion(decl: Declaracion): string {
-  switch (decl.clase) {
+function escribirDeclaracion(declaracion: Declaracion): string {
+  switch (declaracion.clase) {
     case 'estructura': {
-      if (decl.campos.length === 0) return `estructura ${decl.nombre} {}`;
-      const campos = decl.campos.map((c) => `${c.nombre}: ${imprimirTipoSintactico(c.tipo)}`).join(', ');
-      return `estructura ${decl.nombre} { ${campos} }`;
+      const campos = declaracion.campos.map(conSuTipo).join(', ');
+      return `estructura ${declaracion.nombre} ${campos === '' ? '{}' : `{ ${campos} }`}`;
     }
     case 'funcion':
-      return `fn ${decl.nombre}${imprimirFirma(decl.parametros, decl.retorno)} ${imprimirBloque(decl.cuerpo, '')}`;
+      return `fn ${declaracion.nombre}${firmaYCuerpo(declaracion)}`;
     case 'regla':
-      return `regla ${decl.nombre}${imprimirFirma(decl.parametros, decl.retorno)} ${imprimirBloque(decl.cuerpo, '')}`;
+      return `regla ${declaracion.nombre}${firmaYCuerpo(declaracion)}`;
     case 'ligadura':
-      return imprimirSentencia(decl, '');
+      return escribirSentencia(declaracion);
   }
 }
 
-export function imprimirPrograma(programa: Programa): string {
-  return programa.declaraciones.map(imprimirDeclaracion).join('\n');
-}
+export const escribirPrograma = ({ declaraciones }: Programa): string =>
+  declaraciones.map((declaracion) => `${escribirDeclaracion(declaracion)}\n`).join('\n');

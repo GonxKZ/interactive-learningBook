@@ -1,724 +1,487 @@
 /**
- * Resolutor de nombres y ámbitos léxicos de L, más su motor paso a paso (`ins-resolutor-de-nombres-de-l`).
+ * Resolutor de nombres de L: a qué declaración se refiere cada nombre.
  *
- * Recorre el AST manteniendo una pila de bloques, asigna ranuras a cada variable, marca las
- * variables capturadas por clausuras y garantiza que ninguna función se vea a sí misma.
+ * Recorre el árbol con una pila de ámbitos. Da una ranura a cada variable y apunta cuáles usa una función de
+ * dentro, porque esas tienen que seguir vivas cuando la de fuera ya ha vuelto.
  */
-import type { Motor, PiezaViva } from '../laboratorios/nucleo/motor.ts';
 import type {
   Bloque,
   Declaracion,
   Expresion,
-  Parametro,
+  FuncionConCuerpo,
+  NombreConTipo,
   Programa,
   Sentencia,
-  SentenciaLigadura,
+  SentenciaPara,
 } from './ast.ts';
-import { TRAMO_CERO, formatearPosicion, type ErrorDeL, type Tramo } from './posicion.ts';
-import { analizarCodigo } from './sintactico.ts';
 import {
-  NATIVAS_SIMPLES,
-  NATIVAS_SOBRECARGADAS,
-  type NombreNativaSimple,
-  type NombreNativaSobrecargada,
+  declaradoDespues,
+  dentroDeSiMisma,
+  estructuraComoValor,
+  fueraDeSuBloque,
+  noCambia,
+  nombreDeOtroLenguaje,
+  nombreRepetido,
+  sinDeclarar,
+  type Fijo,
+} from './errores-de-nombres.ts';
+import type { ErrorDeL } from './errores.ts';
+import { enL, masParecido } from './parecidos.ts';
+import type { Tramo } from './posicion.ts';
+import {
+  CONSTANTES_DEL_ANFITRION,
+  NATIVAS,
+  PARTICULA,
+  SOBRECARGADAS,
+  comoSobrecargada,
+  type Sobrecargada,
 } from './tipos.ts';
-
-export type OrigenSimbolo = 'anfitrion' | 'nativa' | 'global' | 'parametro' | 'local' | 'para';
 
 export interface Simbolo {
   readonly id: number;
   readonly nombre: string;
-  readonly origen: OrigenSimbolo;
+  readonly origen: Fijo;
+  /** Si se declaró con `var`. */
   readonly mutable: boolean;
+  /** Su sitio: en la tabla de globales, o en el marco de la función a la que pertenece. */
   readonly ranura: number;
+  /** Si la usa alguna función de dentro de la suya. */
   readonly capturada: boolean;
-  /** Nodo id de la función que posee esta variable, o `null` si es global/anfitrión/nativa. */
-  readonly funcionDuenaId: number | null;
-  readonly tramo: Tramo;
+  /** El nodo de la función a la que pertenece; `null` si es global. */
+  readonly funcion: number | null;
+  /** Dónde está escrito su nombre al declararlo; `null` si ya venía con L. */
+  readonly tramo: Tramo | null;
 }
 
-export interface CapturaDeFuncion {
+/** Una variable de fuera que una función se lleva consigo. */
+export interface Captura {
+  readonly simbolo: number;
+  readonly nombre: string;
+  /** Si es una variable de la función que la rodea. Si no, esa función también la había capturado. */
   readonly esLocal: boolean;
+  /** La ranura de la variable, o el lugar que ocupa entre las capturas de la función que la rodea. */
   readonly indice: number;
-  readonly nombre: string;
-  readonly simboloId: number;
 }
 
-export interface DescriptorFuncion {
-  readonly nodoId: number;
+export interface FuncionResuelta {
+  readonly nodo: number;
   readonly nombre: string;
-  readonly totalRanurasLocales: number;
-  readonly capturas: readonly CapturaDeFuncion[];
+  /** Ranuras que necesita su marco. */
+  readonly ranuras: number;
+  readonly capturas: readonly Captura[];
 }
 
-export type ResolucionDeUso =
+export type Uso =
   | {
       readonly clase: 'simbolo';
-      readonly simboloId: number;
-      readonly indiceCaptura: number | null;
+      readonly simbolo: number;
+      /** Su lugar entre las capturas de la función que la usa; `null` si es suya o global. */
+      readonly captura: number | null;
     }
-  | {
-      readonly clase: 'sobrecargada';
-      readonly nombre: NombreNativaSobrecargada;
-    };
+  | { readonly clase: 'sobrecargada'; readonly nombre: Sobrecargada };
 
-export interface PasoResolucion {
-  readonly clase: 'abre-ambito' | 'cierra-ambito' | 'declara' | 'resuelve' | 'captura' | 'error';
-  readonly detalle: string;
-  readonly tramo: Tramo;
-}
-
-export interface ResultadoResolucion {
-  readonly simbolos: ReadonlyMap<number, Simbolo>;
-  /** Identificador de símbolo asignado a cada declaración (ligadura, función, regla o `para`). */
-  readonly simbolosPorDeclaracion: ReadonlyMap<number, number>;
-  /** Identificadores de símbolo de los parámetros de cada función/regla/clausura. */
-  readonly simbolosDeParametros: ReadonlyMap<number, readonly number[]>;
-  /** Resolución de cada identificador o asignación (por `nodo.id`). */
-  readonly usos: ReadonlyMap<number, ResolucionDeUso>;
-  /** Metadatos de ranuras y capturas por cada función (por `nodo.id`). */
-  readonly funciones: ReadonlyMap<number, DescriptorFuncion>;
-  /** Ranura global de las constantes y nativas simples predeclaradas. */
-  readonly simbolosPredefinidos: ReadonlyMap<string, number>;
-  readonly totalGlobales: number;
-  readonly errores: readonly ErrorDeL[];
-  readonly traza: readonly PasoResolucion[];
-}
-
-export const RANURA_RADIO = 0;
-export const RANURA_LADO = 1;
-
-interface SimboloInterno {
+export interface Ambito {
   readonly id: number;
+  readonly clase: 'inicial' | 'programa' | 'funcion' | 'bloque' | 'para';
+  /** Cómo se llama en el dibujo: «el programa», «la función `cuadrado`». */
   readonly nombre: string;
-  readonly origen: OrigenSimbolo;
-  readonly mutable: boolean;
-  readonly ranura: number;
+  readonly nodo: number | null;
+}
+
+/** Dónde ha encontrado lo que buscaba. */
+export type Hallazgo = 'ranura' | 'captura' | 'global' | 'sobrecargada' | 'nada';
+
+export type SucesoDeNombres =
+  | { readonly tipo: 'abre'; readonly ambito: Ambito }
+  | { readonly tipo: 'cierra'; readonly ambito: Ambito }
+  | { readonly tipo: 'declara'; readonly simbolo: Simbolo; readonly ambito: number }
+  | {
+      readonly tipo: 'busca';
+      readonly nombre: string;
+      readonly nodo: number;
+      readonly tramo: Tramo;
+      /** Los ámbitos que ha mirado, del más interior al último. */
+      readonly recorrido: readonly number[];
+      readonly hallazgo: Hallazgo;
+      readonly simbolo: number | null;
+    }
+  | { readonly tipo: 'captura'; readonly funcion: string; readonly captura: Captura; readonly lugar: number }
+  | { readonly tipo: 'error'; readonly error: ErrorDeL };
+
+export interface NombresResueltos {
+  readonly simbolos: ReadonlyMap<number, Simbolo>;
+  /** El símbolo que declara cada nodo: una ligadura, una función, una regla, un parámetro o un `para`. */
+  readonly declarados: ReadonlyMap<number, number>;
+  /** A qué se refiere cada nodo que usa un nombre: un identificador o una asignación. */
+  readonly usos: ReadonlyMap<number, Uso>;
+  /** Por el nodo de cada función. */
+  readonly funciones: ReadonlyMap<number, FuncionResuelta>;
+  /** Los símbolos que ya vienen puestos, por su nombre. */
+  readonly iniciales: ReadonlyMap<string, number>;
+  readonly globales: number;
+  readonly errores: readonly ErrorDeL[];
+}
+
+interface SimboloAbierto extends Simbolo {
   capturada: boolean;
-  readonly funcionDuenaId: number | null;
+}
+
+/** Lo que hay que saber para declarar un nombre. */
+interface PorDeclarar extends Pick<Simbolo, 'nombre' | 'origen' | 'mutable' | 'tramo'> {
+  readonly nodo: number;
   readonly tramo: Tramo;
 }
 
-interface ContextoFuncion {
-  readonly nodoId: number;
-  readonly nombre: string;
-  readonly ambitos: Map<string, SimboloInterno>[];
-  readonly capturas: CapturaDeFuncion[];
-  ranurasActivas: number;
-  maxRanuras: number;
+interface AmbitoAbierto {
+  readonly datos: Ambito;
+  readonly nombres: Map<string, SimboloAbierto>;
 }
 
-const CONJUNTO_SOBRECARGADAS: ReadonlyMap<string, NombreNativaSobrecargada> = new Map(
-  NATIVAS_SOBRECARGADAS.map((n) => [n, n]),
-);
+interface FuncionAbierta {
+  readonly nodo: number;
+  readonly nombre: string;
+  readonly capturas: Captura[];
+  ocupadas: number;
+  maximo: number;
+}
+
+/** Un `para` guarda en ranuras propias por dónde va y dónde acaba, aparte de la variable que ve el programa. */
+export const RANURAS_OCULTAS_DE_PARA = 2;
 
 class Resolutor {
-  private readonly simbolos = new Map<number, SimboloInterno>();
-  private readonly simbolosPorDeclaracion = new Map<number, number>();
-  private readonly simbolosDeParametros = new Map<number, readonly number[]>();
-  private readonly usos = new Map<number, ResolucionDeUso>();
-  private readonly funciones = new Map<number, DescriptorFuncion>();
-  private readonly simbolosPredefinidos = new Map<string, number>();
-  private readonly preludio = new Map<string, SimboloInterno>();
-  private readonly globales = new Map<string, SimboloInterno>();
-  private readonly pilaFunciones: ContextoFuncion[] = [];
+  private readonly simbolos = new Map<number, SimboloAbierto>();
+  private readonly declarados = new Map<number, number>();
+  private readonly usos = new Map<number, Uso>();
+  private readonly funciones = new Map<number, FuncionResuelta>();
+  private readonly iniciales = new Map<string, number>();
   private readonly errores: ErrorDeL[] = [];
-  private readonly traza: PasoResolucion[] = [];
-  private siguienteSimboloId = 1;
-  private siguienteRanuraGlobal = 0;
+  private readonly ambitos: AmbitoAbierto[] = [];
+  private readonly abiertas: FuncionAbierta[] = [];
+  /** Lo que se está declarando en este momento, de fuera adentro. */
+  private readonly enCurso: { readonly nombre: string; readonly tramo: Tramo }[] = [];
+  /** Lo que se declara en el nivel superior, se haya llegado ya o no. */
+  private readonly delPrograma: ReadonlyMap<string, Tramo>;
+  private readonly estructuras: ReadonlyMap<string, readonly string[]>;
+  private readonly cerrados = new Map<string, Tramo>();
+  /** El `sea` de cada variable local, para poder ofrecer que se cambie por `var`. */
+  private readonly palabras = new Map<number, Tramo>();
+  private readonly alSuceder: (suceso: SucesoDeNombres) => void;
+  private globales = 0;
+  private ambitosAbiertos = 0;
 
-  constructor() {
-    this.registrarPredefinido('RADIO', 'anfitrion');
-    this.registrarPredefinido('LADO', 'anfitrion');
-    for (const nativa of NATIVAS_SIMPLES) {
-      this.registrarPredefinido(nativa, 'nativa');
-    }
+  constructor({ declaraciones }: Programa, alSuceder: (suceso: SucesoDeNombres) => void) {
+    this.alSuceder = alSuceder;
+    const conNombre = declaraciones.filter((declaracion) => declaracion.clase !== 'estructura');
+    // Si un nombre se repite cuenta el primero, que es el que se podría haber usado.
+    this.delPrograma = new Map(conNombre.map((d) => [d.nombre, d.tramoNombre] as const).reverse());
+    this.estructuras = new Map([
+      [PARTICULA.nombre, PARTICULA.campos.map(({ nombre }) => nombre)],
+      ...declaraciones
+        .filter((declaracion) => declaracion.clase === 'estructura')
+        .map(({ nombre, campos }) => [nombre, campos.map((campo) => campo.nombre)] as const),
+    ]);
   }
 
-  private registrarPredefinido(nombre: string, origen: 'anfitrion' | 'nativa'): void {
-    const id = this.siguienteSimboloId;
-    this.siguienteSimboloId += 1;
-    const ranura = this.siguienteRanuraGlobal;
-    this.siguienteRanuraGlobal += 1;
-    const sim: SimboloInterno = {
-      id,
-      nombre,
-      origen,
-      mutable: false,
-      ranura,
-      capturada: false,
-      funcionDuenaId: null,
-      tramo: TRAMO_CERO,
-    };
-    this.simbolos.set(id, sim);
-    this.preludio.set(nombre, sim);
-    this.simbolosPredefinidos.set(nombre, id);
-  }
-
-  private error(codigo: string, mensaje: string, motivo: string, sugerencia: string, tramo: Tramo): void {
-    this.errores.push({ etapa: 'resolutor', codigo, mensaje, motivo, sugerencia, tramo });
-    this.traza.push({ clase: 'error', detalle: mensaje, tramo });
-  }
-
-  private declararGlobal(nombre: string, tramo: Tramo, nodoId: number): number {
-    if (this.globales.has(nombre)) {
-      this.error(
-        'nombre-duplicado',
-        `«${nombre}» ya está declarado en este bloque`,
-        'en el mismo ámbito no puede haber dos declaraciones con el mismo nombre',
-        'cambia el nombre de una de las dos declaraciones',
-        tramo,
-      );
-      return this.globales.get(nombre)?.id ?? 0;
-    }
-    const id = this.siguienteSimboloId;
-    this.siguienteSimboloId += 1;
-    const ranura = this.siguienteRanuraGlobal;
-    this.siguienteRanuraGlobal += 1;
-    const sim: SimboloInterno = {
-      id,
-      nombre,
-      origen: 'global',
-      mutable: false,
-      ranura,
-      capturada: false,
-      funcionDuenaId: null,
-      tramo,
-    };
-    this.simbolos.set(id, sim);
-    this.globales.set(nombre, sim);
-    this.simbolosPorDeclaracion.set(nodoId, id);
-    this.traza.push({ clase: 'declara', detalle: `global ${nombre} -> ranura ${ranura}`, tramo });
-    return id;
-  }
-
-  private declararLocal(
-    ctx: ContextoFuncion,
-    nombre: string,
-    origen: 'parametro' | 'local' | 'para',
-    mutable: boolean,
-    tramo: Tramo,
-    nodoId: number | null,
-  ): number {
-    const ambitoActual = ctx.ambitos[ctx.ambitos.length - 1];
-    if (ambitoActual === undefined) return 0;
-    if (ambitoActual.has(nombre)) {
-      this.error(
-        'nombre-duplicado',
-        `«${nombre}» ya está declarado en este bloque`,
-        'dentro del mismo bloque cada variable debe tener un nombre distinto',
-        'renombra la variable o declárala en un bloque interior si quieres ocultar la anterior',
-        tramo,
-      );
-      return ambitoActual.get(nombre)?.id ?? 0;
-    }
-    const id = this.siguienteSimboloId;
-    this.siguienteSimboloId += 1;
-    const ranura = ctx.ranurasActivas;
-    ctx.ranurasActivas += 1;
-    if (ctx.ranurasActivas > ctx.maxRanuras) ctx.maxRanuras = ctx.ranurasActivas;
-    const sim: SimboloInterno = {
-      id,
-      nombre,
-      origen,
-      mutable,
-      ranura,
-      capturada: false,
-      funcionDuenaId: ctx.nodoId,
-      tramo,
-    };
-    this.simbolos.set(id, sim);
-    ambitoActual.set(nombre, sim);
-    if (nodoId !== null) this.simbolosPorDeclaracion.set(nodoId, id);
-    this.traza.push({
-      clase: 'declara',
-      detalle: `${origen} ${nombre} -> ranura ${ranura} (en ${ctx.nombre})`,
-      tramo,
+  resolver(programa: Programa): NombresResueltos {
+    this.enAmbito('inicial', 'lo que ya viene con L', null, () => {
+      for (const nombre of CONSTANTES_DEL_ANFITRION) this.iniciar(nombre, 'anfitrion');
+      for (const nombre of NATIVAS) this.iniciar(nombre, 'nativa');
+      this.enAmbito('programa', 'el programa', programa.id, () => {
+        for (const declaracion of programa.declaraciones) this.declaracion(declaracion);
+      });
     });
-    return id;
-  }
-
-  private buscarEnLocales(ctx: ContextoFuncion, nombre: string): SimboloInterno | null {
-    for (let i = ctx.ambitos.length - 1; i >= 0; i -= 1) {
-      const sim = ctx.ambitos[i]?.get(nombre);
-      if (sim !== undefined) return sim;
-    }
-    return null;
-  }
-
-  private anadirCaptura(ctx: ContextoFuncion, captura: CapturaDeFuncion, tramo: Tramo): number {
-    const existente = ctx.capturas.findIndex((c) => c.simboloId === captura.simboloId);
-    if (existente !== -1) return existente;
-    const idx = ctx.capturas.length;
-    ctx.capturas.push(captura);
-    this.traza.push({
-      clase: 'captura',
-      detalle: `${ctx.nombre} captura «${captura.nombre}» (${captura.esLocal ? 'local' : 'captura'} ${captura.indice}) -> captura ${idx}`,
-      tramo,
-    });
-    return idx;
-  }
-
-  private resolverEnPila(
-    idxFn: number,
-    nombre: string,
-    tramo: Tramo,
-  ): { readonly simbolo: SimboloInterno; readonly indiceCaptura: number | null } | null {
-    const ctx = this.pilaFunciones[idxFn];
-    if (ctx === undefined) return null;
-    const local = this.buscarEnLocales(ctx, nombre);
-    if (local !== null) return { simbolo: local, indiceCaptura: null };
-    if (idxFn === 0) return null;
-
-    const enExterior = this.resolverEnPila(idxFn - 1, nombre, tramo);
-    if (enExterior === null) return null;
-
-    if (enExterior.indiceCaptura === null) {
-      enExterior.simbolo.capturada = true;
-      const idxCap = this.anadirCaptura(
-        ctx,
-        {
-          esLocal: true,
-          indice: enExterior.simbolo.ranura,
-          nombre,
-          simboloId: enExterior.simbolo.id,
-        },
-        tramo,
-      );
-      return { simbolo: enExterior.simbolo, indiceCaptura: idxCap };
-    }
-
-    const idxCap = this.anadirCaptura(
-      ctx,
-      {
-        esLocal: false,
-        indice: enExterior.indiceCaptura,
-        nombre,
-        simboloId: enExterior.simbolo.id,
-      },
-      tramo,
-    );
-    return { simbolo: enExterior.simbolo, indiceCaptura: idxCap };
-  }
-
-  private resolverNombre(nombre: string, tramo: Tramo): ResolucionDeUso | null {
-    if (this.pilaFunciones.length > 0) {
-      const hallado = this.resolverEnPila(this.pilaFunciones.length - 1, nombre, tramo);
-      if (hallado !== null) {
-        this.traza.push({
-          clase: 'resuelve',
-          detalle:
-            hallado.indiceCaptura === null
-              ? `«${nombre}» -> local ranura ${hallado.simbolo.ranura}`
-              : `«${nombre}» -> captura ${hallado.indiceCaptura}`,
-          tramo,
-        });
-        return {
-          clase: 'simbolo',
-          simboloId: hallado.simbolo.id,
-          indiceCaptura: hallado.indiceCaptura,
-        };
-      }
-    }
-
-    const global = this.globales.get(nombre);
-    if (global !== undefined) {
-      this.traza.push({ clase: 'resuelve', detalle: `«${nombre}» -> global ${global.ranura}`, tramo });
-      return { clase: 'simbolo', simboloId: global.id, indiceCaptura: null };
-    }
-
-    const pre = this.preludio.get(nombre);
-    if (pre !== undefined) {
-      this.traza.push({ clase: 'resuelve', detalle: `«${nombre}» -> ${pre.origen} ${pre.ranura}`, tramo });
-      return { clase: 'simbolo', simboloId: pre.id, indiceCaptura: null };
-    }
-
-    const sobrecargada = CONJUNTO_SOBRECARGADAS.get(nombre);
-    if (sobrecargada !== undefined) {
-      this.traza.push({ clase: 'resuelve', detalle: `«${nombre}» -> nativa sobrecargada`, tramo });
-      return { clase: 'sobrecargada', nombre: sobrecargada };
-    }
-
-    return null;
-  }
-
-  resolverPrograma(programa: Programa): ResultadoResolucion {
-    this.traza.push({ clase: 'abre-ambito', detalle: 'nivel superior', tramo: programa.tramo });
-    for (const decl of programa.declaraciones) {
-      this.resolverDeclaracion(decl);
-    }
-    this.traza.push({ clase: 'cierra-ambito', detalle: 'nivel superior', tramo: programa.tramo });
-
-    const simbolosFinales = new Map<number, Simbolo>();
-    for (const [id, s] of this.simbolos) {
-      simbolosFinales.set(id, { ...s });
-    }
     return {
-      simbolos: simbolosFinales,
-      simbolosPorDeclaracion: this.simbolosPorDeclaracion,
-      simbolosDeParametros: this.simbolosDeParametros,
+      simbolos: this.simbolos,
+      declarados: this.declarados,
       usos: this.usos,
       funciones: this.funciones,
-      simbolosPredefinidos: this.simbolosPredefinidos,
-      totalGlobales: this.siguienteRanuraGlobal,
+      iniciales: this.iniciales,
+      globales: this.globales,
       errores: this.errores,
-      traza: this.traza,
     };
   }
 
-  private resolverDeclaracion(decl: Declaracion): void {
-    switch (decl.clase) {
-      case 'estructura':
-        return;
-      case 'ligadura':
-        this.resolverExpresion(decl.valor);
-        this.declararGlobal(decl.nombre, decl.tramoNombre, decl.id);
-        return;
-      case 'funcion':
-      case 'regla': {
-        // Resuelve el cuerpo ANTES de declarar el nombre: ninguna función puede verse a sí misma.
-        this.resolverCuerpoFuncion(decl.id, decl.nombre, decl.parametros, decl.cuerpo, decl.tramo);
-        this.declararGlobal(decl.nombre, decl.tramo, decl.id);
-      }
+  private error(error: ErrorDeL): void {
+    this.errores.push(error);
+    this.alSuceder({ tipo: 'error', error });
+  }
+
+  // Los ámbitos
+
+  private enAmbito(clase: Ambito['clase'], nombre: string, nodo: number | null, recorrer: () => void): void {
+    this.ambitosAbiertos += 1;
+    const datos: Ambito = { id: this.ambitosAbiertos, clase, nombre, nodo };
+    const ambito: AmbitoAbierto = { datos, nombres: new Map() };
+    const funcion = this.abiertas.at(-1);
+    const ocupadas = funcion?.ocupadas ?? 0;
+    this.ambitos.push(ambito);
+    this.alSuceder({ tipo: 'abre', ambito: datos });
+    recorrer();
+    this.ambitos.pop();
+    this.alSuceder({ tipo: 'cierra', ambito: datos });
+    // Al cerrar un bloque sus ranuras quedan libres, y el siguiente las vuelve a usar.
+    if (funcion !== undefined) funcion.ocupadas = ocupadas;
+    for (const { nombre: cerrado, tramo } of ambito.nombres.values()) {
+      if (tramo !== null) this.cerrados.set(cerrado, tramo);
     }
   }
 
-  private resolverCuerpoFuncion(
-    nodoId: number,
-    nombre: string,
-    parametros: readonly Parametro[],
-    cuerpo: Bloque,
-    tramo: Tramo,
-  ): void {
-    const ctx: ContextoFuncion = {
-      nodoId,
+  private iniciar(nombre: string, origen: 'anfitrion' | 'nativa'): void {
+    const simbolo = this.crear({ nombre, origen, mutable: false, tramo: null });
+    this.iniciales.set(nombre, simbolo.id);
+  }
+
+  private reservar(cuantas: number): number {
+    const funcion = this.abiertas.at(-1);
+    if (funcion === undefined) {
+      this.globales += cuantas;
+      return this.globales - cuantas;
+    }
+    funcion.ocupadas += cuantas;
+    funcion.maximo = Math.max(funcion.maximo, funcion.ocupadas);
+    return funcion.ocupadas - cuantas;
+  }
+
+  private crear(datos: Pick<Simbolo, 'nombre' | 'origen' | 'mutable' | 'tramo'>): SimboloAbierto {
+    const simbolo: SimboloAbierto = {
+      ...datos,
+      id: this.simbolos.size + 1,
+      ranura: this.reservar(1),
+      capturada: false,
+      funcion: this.abiertas.at(-1)?.nodo ?? null,
+    };
+    this.simbolos.set(simbolo.id, simbolo);
+    const ambito = this.ambitos.at(-1);
+    ambito?.nombres.set(simbolo.nombre, simbolo);
+    this.alSuceder({ tipo: 'declara', simbolo: { ...simbolo }, ambito: ambito?.datos.id ?? 0 });
+    return simbolo;
+  }
+
+  private declarar({ nodo, ...datos }: PorDeclarar): SimboloAbierto {
+    const { nombre, tramo } = datos;
+    const primera = this.ambitos.at(-1)?.nombres.get(nombre)?.tramo ?? null;
+    if (primera !== null) this.error(nombreRepetido(nombre, primera, tramo));
+    const simbolo = this.crear(datos);
+    this.declarados.set(nodo, simbolo.id);
+    return simbolo;
+  }
+
+  // La búsqueda
+
+  /** Mira los ámbitos de dentro afuera hasta que uno tenga ese nombre. */
+  private buscar(nombre: string): {
+    readonly simbolo: SimboloAbierto | null;
+    readonly recorrido: readonly number[];
+  } {
+    const recorrido: number[] = [];
+    for (const { datos, nombres } of this.ambitos.toReversed()) {
+      recorrido.push(datos.id);
+      const simbolo = nombres.get(nombre);
+      if (simbolo !== undefined) return { simbolo, recorrido };
+    }
+    return { simbolo: null, recorrido };
+  }
+
+  /**
+   * El lugar que ocupa una variable entre las capturas de una función, o `null` si es de esa misma función. Si
+   * hay funciones por medio, también la capturan ellas: se la van pasando de fuera adentro.
+   */
+  private capturar(simbolo: SimboloAbierto, nivel: number): number | null {
+    const funcion = this.abiertas[nivel];
+    if (funcion === undefined || simbolo.funcion === funcion.nodo) return null;
+    const existente = funcion.capturas.findIndex((captura) => captura.simbolo === simbolo.id);
+    if (existente !== -1) return existente;
+    simbolo.capturada = true;
+    const enLaDeFuera = this.capturar(simbolo, nivel - 1);
+    const captura: Captura = {
+      simbolo: simbolo.id,
+      nombre: simbolo.nombre,
+      esLocal: enLaDeFuera === null,
+      indice: enLaDeFuera ?? simbolo.ranura,
+    };
+    const lugar = funcion.capturas.push(captura) - 1;
+    this.alSuceder({ tipo: 'captura', funcion: funcion.nombre, captura, lugar });
+    return lugar;
+  }
+
+  private usar(nodo: number, nombre: string, tramo: Tramo): SimboloAbierto | null {
+    const { simbolo, recorrido } = this.buscar(nombre);
+    const suceso = { tipo: 'busca', nombre, nodo, tramo, recorrido } as const;
+    if (simbolo === null) {
+      const sobrecargada = comoSobrecargada(nombre);
+      const hallazgo = sobrecargada === null ? 'nada' : 'sobrecargada';
+      this.alSuceder({ ...suceso, hallazgo, simbolo: null });
+      if (sobrecargada === null) this.error(this.porQueNoEsta(nombre, tramo));
+      else this.usos.set(nodo, { clase: 'sobrecargada', nombre: sobrecargada });
+      return null;
+    }
+    const captura = simbolo.funcion === null ? null : this.capturar(simbolo, this.abiertas.length - 1);
+    const hallazgo = simbolo.funcion === null ? 'global' : captura === null ? 'ranura' : 'captura';
+    this.alSuceder({ ...suceso, hallazgo, simbolo: simbolo.id });
+    this.usos.set(nodo, { clase: 'simbolo', simbolo: simbolo.id, captura });
+    return simbolo;
+  }
+
+  private porQueNoEsta(nombre: string, tramo: Tramo): ErrorDeL {
+    const declarandose = this.enCurso.findLast((declaracion) => declaracion.nombre === nombre);
+    if (declarandose !== undefined) return dentroDeSiMisma(nombre, declarandose.tramo, tramo);
+    const despues = this.delPrograma.get(nombre);
+    if (despues !== undefined) return declaradoDespues(nombre, despues, tramo);
+    const campos = this.estructuras.get(nombre);
+    if (campos !== undefined) {
+      const ejemplo = `${nombre} { ${campos.map((campo) => `${campo}: …`).join(', ')} }`;
+      return estructuraComoValor(nombre, ejemplo, tramo);
+    }
+    const cerrado = this.cerrados.get(nombre);
+    if (cerrado !== undefined) return fueraDeSuBloque(nombre, cerrado, tramo);
+    const traducido = enL(nombre);
+    if (traducido !== null) return nombreDeOtroLenguaje(nombre, traducido, tramo);
+    const visibles = this.ambitos.toReversed().flatMap(({ nombres }) => Array.from(nombres.keys()));
+    return sinDeclarar(nombre, masParecido(nombre, [...visibles, ...SOBRECARGADAS]), tramo);
+  }
+
+  // El árbol
+
+  private declaracion(declaracion: Declaracion): void {
+    if (declaracion.clase === 'estructura') return;
+    const { id, nombre, tramoNombre } = declaracion;
+    this.declarando(nombre, tramoNombre, () => {
+      if (declaracion.clase === 'ligadura') this.expresion(declaracion.valor);
+      else this.funcion(declaracion, nombre);
+    });
+    this.declarar({ nodo: id, nombre, origen: 'global', mutable: false, tramo: tramoNombre });
+  }
+
+  /** Recorre una declaración antes de que su nombre exista. */
+  private declarando(nombre: string, tramo: Tramo, recorrer: () => void): void {
+    this.enCurso.push({ nombre, tramo });
+    recorrer();
+    this.enCurso.pop();
+  }
+
+  private funcion(funcion: FuncionConCuerpo, nombre: string): void {
+    const { id, parametros, cuerpo } = funcion;
+    const abierta: FuncionAbierta = {
+      nodo: id,
       nombre,
-      ambitos: [new Map<string, SimboloInterno>()],
       capturas: [],
-      ranurasActivas: 0,
-      maxRanuras: 0,
+      ocupadas: 0,
+      maximo: 0,
     };
-    this.pilaFunciones.push(ctx);
-    this.traza.push({ clase: 'abre-ambito', detalle: `función ${nombre}`, tramo });
-    const idsParams: number[] = [];
-    for (const p of parametros) {
-      idsParams.push(this.declararLocal(ctx, p.nombre, 'parametro', false, p.tramo, null));
-    }
-    this.simbolosDeParametros.set(nodoId, idsParams);
-    for (const sent of cuerpo.sentencias) {
-      this.resolverSentencia(ctx, sent);
-    }
-    this.traza.push({ clase: 'cierra-ambito', detalle: `función ${nombre}`, tramo: cuerpo.tramo });
-    this.pilaFunciones.pop();
-    this.funciones.set(nodoId, {
-      nodoId,
-      nombre,
-      totalRanurasLocales: ctx.maxRanuras,
-      capturas: ctx.capturas,
+    this.abiertas.push(abierta);
+    this.enAmbito(
+      'funcion',
+      nombre === '' ? 'una función sin nombre' : `la función \`${nombre}\``,
+      id,
+      () => {
+        for (const parametro of parametros) this.parametro(parametro);
+        for (const sentencia of cuerpo.sentencias) this.sentencia(sentencia);
+      },
+    );
+    this.abiertas.pop();
+    this.funciones.set(id, { nodo: id, nombre, ranuras: abierta.maximo, capturas: abierta.capturas });
+  }
+
+  private parametro({ id, nombre, tramoNombre }: NombreConTipo): void {
+    this.declarar({ nodo: id, nombre, origen: 'parametro', mutable: false, tramo: tramoNombre });
+  }
+
+  private bloque({ id, sentencias }: Bloque): void {
+    this.enAmbito('bloque', 'un bloque', id, () => {
+      for (const sentencia of sentencias) this.sentencia(sentencia);
     });
   }
 
-  private resolverBloque(ctx: ContextoFuncion, bloque: Bloque): void {
-    const ranurasAntes = ctx.ranurasActivas;
-    ctx.ambitos.push(new Map());
-    this.traza.push({ clase: 'abre-ambito', detalle: 'bloque', tramo: bloque.tramo });
-    for (const sent of bloque.sentencias) {
-      this.resolverSentencia(ctx, sent);
-    }
-    ctx.ambitos.pop();
-    ctx.ranurasActivas = ranurasAntes;
-    this.traza.push({ clase: 'cierra-ambito', detalle: 'bloque', tramo: bloque.tramo });
-  }
-
-  private resolverSentencia(ctx: ContextoFuncion, sent: Sentencia): void {
-    switch (sent.clase) {
-      case 'ligadura':
-        this.resolverLigaduraLocal(ctx, sent);
-        return;
-      case 'asignacion': {
-        this.resolverExpresion(sent.valor);
-        const res = this.resolverNombre(sent.nombre, sent.tramoNombre);
-        if (res === null) {
-          this.error(
-            'nombre-no-declarado',
-            `${sent.nombre} no está declarado aquí`,
-            'toda variable debe declararse antes de asignarle un valor',
-            `declara \`var ${sent.nombre} = ...;\` antes de esta línea`,
-            sent.tramoNombre,
-          );
-          return;
-        }
-        this.usos.set(sent.id, res);
-        if (res.clase === 'sobrecargada') {
-          this.error(
-            'asignacion-inmutable',
-            `no se puede asignar a la función nativa «${res.nombre}»`,
-            'las funciones de la biblioteca estándar no son variables mutables',
-            'elige otro nombre para tu variable `var`',
-            sent.tramoNombre,
-          );
-          return;
-        }
-        const sim = this.simbolos.get(res.simboloId);
-        if (sim !== undefined && !sim.mutable) {
-          this.error(
-            'asignacion-inmutable',
-            `no se puede asignar a «${sent.nombre}» porque no es \`var\``,
-            `«${sent.nombre}» es ${motivoInmutable(sim.origen)} y su valor no cambia`,
-            'si necesitas modificar esta variable, declárala con `var` dentro de una función',
-            sent.tramoNombre,
-          );
-        }
+  private sentencia(sentencia: Sentencia): void {
+    switch (sentencia.clase) {
+      case 'ligadura': {
+        const { id, nombre, tramoNombre: tramo, tramoPalabra, mutable, valor } = sentencia;
+        this.declarando(nombre, tramo, () => this.expresion(valor));
+        const { id: simbolo } = this.declarar({ nodo: id, nombre, origen: 'local', mutable, tramo });
+        this.palabras.set(simbolo, tramoPalabra);
         return;
       }
+      case 'asignacion':
+        this.expresion(sentencia.valor);
+        this.asignar(sentencia.id, sentencia.nombre, sentencia.tramoNombre);
+        return;
       case 'si':
-        this.resolverExpresion(sent.condicion);
-        this.resolverBloque(ctx, sent.entonces);
-        if (sent.sino !== null) {
-          if (sent.sino.clase === 'bloque') this.resolverBloque(ctx, sent.sino);
-          else this.resolverSentencia(ctx, sent.sino);
-        }
+        this.expresion(sentencia.condicion);
+        this.bloque(sentencia.entonces);
+        if (sentencia.sino?.clase === 'bloque') this.bloque(sentencia.sino);
+        else if (sentencia.sino !== null) this.sentencia(sentencia.sino);
         return;
-      case 'para': {
-        this.resolverExpresion(sent.desde);
-        this.resolverExpresion(sent.hasta);
-        const ranurasAntes = ctx.ranurasActivas;
-        ctx.ambitos.push(new Map());
-        this.traza.push({ clase: 'abre-ambito', detalle: `para ${sent.variable}`, tramo: sent.tramo });
-        this.declararLocal(ctx, sent.variable, 'para', false, sent.tramoVariable, sent.id);
-        for (const s of sent.cuerpo.sentencias) this.resolverSentencia(ctx, s);
-        ctx.ambitos.pop();
-        ctx.ranurasActivas = ranurasAntes;
-        this.traza.push({
-          clase: 'cierra-ambito',
-          detalle: `para ${sent.variable}`,
-          tramo: sent.cuerpo.tramo,
-        });
+      case 'para':
+        this.para(sentencia);
         return;
-      }
       case 'devuelve':
-        if (sent.valor !== null) this.resolverExpresion(sent.valor);
+        if (sentencia.valor !== null) this.expresion(sentencia.valor);
         return;
       case 'expresion':
-        this.resolverExpresion(sent.expresion);
+        this.expresion(sentencia.expresion);
     }
   }
 
-  private resolverLigaduraLocal(ctx: ContextoFuncion, sent: SentenciaLigadura): void {
-    this.resolverExpresion(sent.valor);
-    this.declararLocal(ctx, sent.nombre, 'local', sent.mutable, sent.tramoNombre, sent.id);
+  private para({ id, desde, hasta, variable, tramoVariable, cuerpo }: SentenciaPara): void {
+    this.expresion(desde);
+    this.expresion(hasta);
+    this.enAmbito('para', `las vueltas de \`${variable}\``, id, () => {
+      this.reservar(RANURAS_OCULTAS_DE_PARA);
+      const datos = { nombre: variable, mutable: false, tramo: tramoVariable };
+      this.declarar({ nodo: id, origen: 'para', ...datos });
+      for (const sentencia of cuerpo.sentencias) this.sentencia(sentencia);
+    });
   }
 
-  private resolverExpresion(expr: Expresion): void {
-    switch (expr.clase) {
+  private asignar(nodo: number, nombre: string, tramo: Tramo): void {
+    const simbolo = this.usar(nodo, nombre, tramo);
+    const uso = this.usos.get(nodo);
+    if (uso?.clase === 'sobrecargada') {
+      this.error(noCambia(nombre, 'nativa', { declaracion: null, palabra: null }, tramo));
+    }
+    if (simbolo === null || simbolo.mutable) return;
+    const palabra = this.palabras.get(simbolo.id) ?? null;
+    this.error(noCambia(nombre, simbolo.origen, { declaracion: simbolo.tramo, palabra }, tramo));
+  }
+
+  private expresion(expresion: Expresion): void {
+    switch (expresion.clase) {
       case 'entero':
       case 'real':
       case 'texto':
       case 'bool':
         return;
-      case 'identificador': {
-        const res = this.resolverNombre(expr.nombre, expr.tramo);
-        if (res === null) {
-          this.error(
-            'nombre-no-declarado',
-            `${expr.nombre} no está declarado aquí`,
-            'en L un nombre solo es visible desde su declaración hasta el final de su bloque, y una función no se ve a sí misma',
-            'declara el nombre antes de usarlo o revisa si hay una errata',
-            expr.tramo,
-          );
-          return;
-        }
-        this.usos.set(expr.id, res);
+      case 'identificador':
+        this.usar(expresion.id, expresion.nombre, expresion.tramo);
         return;
-      }
       case 'unaria':
-        this.resolverExpresion(expr.operando);
+        this.expresion(expresion.operando);
         return;
       case 'binaria':
-        this.resolverExpresion(expr.izquierdo);
-        this.resolverExpresion(expr.derecho);
+        this.expresion(expresion.izquierdo);
+        this.expresion(expresion.derecho);
         return;
       case 'llamada':
-        this.resolverExpresion(expr.funcion);
-        for (const arg of expr.argumentos) this.resolverExpresion(arg);
+        this.expresion(expresion.funcion);
+        for (const argumento of expresion.argumentos) this.expresion(argumento);
         return;
       case 'campo':
-        this.resolverExpresion(expr.objeto);
-        return;
-      case 'literal-estructura':
-        for (const c of expr.campos) this.resolverExpresion(c.valor);
+        this.expresion(expresion.objeto);
         return;
       case 'con':
-        this.resolverExpresion(expr.base);
-        for (const c of expr.campos) this.resolverExpresion(c.valor);
+        this.expresion(expresion.base);
+        for (const { valor } of expresion.campos) this.expresion(valor);
+        return;
+      case 'literal-estructura':
+        for (const { valor } of expresion.campos) this.expresion(valor);
         return;
       case 'funcion-anonima':
-        this.resolverCuerpoFuncion(expr.id, `clausura#${expr.id}`, expr.parametros, expr.cuerpo, expr.tramo);
+        this.funcion(expresion, '');
     }
   }
 }
 
-function motivoInmutable(origen: OrigenSimbolo): string {
-  switch (origen) {
-    case 'anfitrion':
-      return 'una constante del anfitrión';
-    case 'nativa':
-      return 'una función de la biblioteca estándar';
-    case 'global':
-      return 'una declaración inmutable del nivel superior';
-    case 'parametro':
-      return 'un parámetro de función';
-    case 'para':
-      return 'la variable de un bucle `para`';
-    case 'local':
-      return 'una variable inmutable declarada con `sea`';
-  }
-}
-
-export function resolverPrograma(programa: Programa): ResultadoResolucion {
-  return new Resolutor().resolverPrograma(programa);
-}
-
-export function esNombreNativaSimple(nombre: string): nombre is NombreNativaSimple {
-  return NATIVAS_SIMPLES.some((n) => n === nombre);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Motor paso a paso (`ins-resolutor-de-nombres-de-l`)                        */
-/* -------------------------------------------------------------------------- */
-
-export interface ConfiguracionResolutor {
-  readonly fuente: string;
-}
-
-export interface EstadoResolutor {
-  readonly traza: readonly PasoResolucion[];
-  readonly paso: number;
-  readonly ambitos: readonly string[];
-  readonly errores: readonly ErrorDeL[];
-  readonly terminado: boolean;
-}
-
-export type AccionResolutor = 'avanzar';
-
-export type SucesoResolutor =
-  | { readonly tipo: 'paso'; readonly paso: PasoResolucion }
-  | { readonly tipo: 'sin-efecto'; readonly motivo: string };
-
-export const motorResolutor: Motor<
-  ConfiguracionResolutor,
-  EstadoResolutor,
-  AccionResolutor,
-  SucesoResolutor
-> = {
-  id: 'ins-resolutor-de-nombres-de-l',
-
-  iniciar: ({ fuente }) => {
-    const sint = analizarCodigo(fuente);
-    const res = resolverPrograma(sint.programa);
-    return {
-      traza: res.traza,
-      paso: 0,
-      ambitos: [],
-      errores: [...sint.errores, ...res.errores],
-      terminado: res.traza.length === 0,
-    };
-  },
-
-  reducir: (estado, _accion) => {
-    if (estado.terminado) {
-      return {
-        estado,
-        sucesos: [{ tipo: 'sin-efecto', motivo: 'El resolutor ya recorrió todo el programa.' }],
-      };
-    }
-    const evento = estado.traza[estado.paso];
-    if (evento === undefined) return { estado: { ...estado, terminado: true }, sucesos: [] };
-    const ambitos =
-      evento.clase === 'abre-ambito'
-        ? [...estado.ambitos, evento.detalle]
-        : evento.clase === 'cierra-ambito'
-          ? estado.ambitos.slice(0, -1)
-          : estado.ambitos;
-    const siguientePaso = estado.paso + 1;
-    return {
-      estado: {
-        ...estado,
-        paso: siguientePaso,
-        ambitos,
-        terminado: siguientePaso >= estado.traza.length,
-      },
-      sucesos: [{ tipo: 'paso', paso: evento }],
-    };
-  },
-
-  siguiente: (estado) => (estado.terminado ? null : 'avanzar'),
-
-  momento: (estado) => estado.paso,
-
-  narrar: (suceso) => {
-    if (suceso.tipo === 'sin-efecto') return { texto: suceso.motivo };
-    const { paso } = suceso;
-    return { texto: `[${paso.clase}] ${paso.detalle} (${formatearPosicion(paso.tramo.inicio)}).` };
-  },
-
-  piezas: (estado) => [
-    'pila-ambitos',
-    ...estado.ambitos.map((_, i) => `ambito-${i}`),
-    ...estado.errores.map((_, i) => `error-${i}`),
-  ],
-
-  examinar: (estado, id): PiezaViva | null => {
-    if (id === 'pila-ambitos') {
-      return {
-        id,
-        padre: null,
-        nombre: 'Pila de ámbitos',
-        valor: `${estado.ambitos.length} abierto(s)`,
-        explicacion: 'Ámbitos léxicos activos en este instante del recorrido.',
-        partes: estado.ambitos.map((_, i) => `ambito-${i}`),
-        relaciones: [],
-      };
-    }
-    if (id.startsWith('ambito-')) {
-      const idx = Number.parseInt(id.slice('ambito-'.length), 10);
-      const nombre = estado.ambitos[idx];
-      if (nombre === undefined) return null;
-      return {
-        id,
-        padre: 'pila-ambitos',
-        nombre: `Ámbito ${idx}`,
-        valor: nombre,
-        explicacion: `Bloque léxico abierto en profundidad ${idx}.`,
-        partes: [],
-        relaciones: [],
-      };
-    }
-    if (id.startsWith('error-')) {
-      const idx = Number.parseInt(id.slice('error-'.length), 10);
-      const err = estado.errores[idx];
-      if (err === undefined) return null;
-      return {
-        id,
-        padre: null,
-        nombre: `Error de nombres ${idx}`,
-        valor: err.codigo,
-        explicacion: `${err.mensaje}. ${err.sugerencia}.`,
-        partes: [],
-        relaciones: [],
-      };
-    }
-    return null;
-  },
-
-  invariantes: [
-    {
-      nombre: 'el paso no supera la longitud de la traza',
-      seCumple: (e) => e.paso >= 0 && e.paso <= e.traza.length,
-    },
-    {
-      nombre: 'al terminar todos los ámbitos están cerrados',
-      seCumple: (e) => !e.terminado || e.ambitos.length === 0,
-    },
-  ],
-};
+export const resolverNombres = (
+  programa: Programa,
+  alSuceder: (suceso: SucesoDeNombres) => void = () => undefined,
+): NombresResueltos => new Resolutor(programa, alSuceder).resolver(programa);

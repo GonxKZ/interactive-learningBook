@@ -1,139 +1,115 @@
 /**
- * Árbol de sintaxis abstracta (AST) del lenguaje L.
+ * El árbol de sintaxis abstracta de L.
  *
- * Cada nodo lleva un `id` numérico único dentro del programa para que las fases posteriores
- * (resolutor, comprobador de tipos, compilador de bytecode y emisor LLVM) asocien datos sin mutar el árbol.
+ * Cada nodo tiene un `id` único en el programa. Las etapas siguientes no tocan el árbol: apuntan lo que
+ * averiguan de cada nodo en tablas que se consultan por ese número.
  */
-import type { Tramo } from './posicion.ts';
+import type { Posicion, Tramo } from './posicion.ts';
 
-export type TipoSintactico =
-  | { readonly clase: 'nombre'; readonly nombre: string; readonly tramo: Tramo }
-  | {
-      readonly clase: 'funcion';
-      readonly parametros: readonly TipoSintactico[];
-      readonly retorno: TipoSintactico | null;
-      readonly tramo: Tramo;
-    };
-
-export interface CampoDeclarado {
-  readonly nombre: string;
-  readonly tipo: TipoSintactico;
+interface DatosDeNodo {
+  readonly id: number;
   readonly tramo: Tramo;
 }
 
-export interface Parametro {
+export interface TipoConNombre extends DatosDeNodo {
+  readonly clase: 'tipo-con-nombre';
   readonly nombre: string;
+}
+export interface TipoFuncion extends DatosDeNodo {
+  readonly clase: 'tipo-funcion';
+  readonly parametros: readonly TipoSintactico[];
+  /** `null` si no devuelve nada. */
+  readonly retorno: TipoSintactico | null;
+}
+export type TipoSintactico = TipoConNombre | TipoFuncion;
+
+/** Un nombre con su tipo: un parámetro, o un campo en la declaración de una estructura. */
+export interface NombreConTipo extends DatosDeNodo {
+  readonly clase: 'parametro' | 'campo-declarado';
+  readonly nombre: string;
+  readonly tramoNombre: Tramo;
   readonly tipo: TipoSintactico;
-  readonly tramo: Tramo;
 }
 
-export interface CampoInicializado {
+/** `x: 1.0` dentro de `P { x: 1.0 }` o de `p con { x: 1.0 }`. */
+export interface Inicializador extends DatosDeNodo {
+  readonly clase: 'inicializador';
   readonly nombre: string;
+  readonly tramoNombre: Tramo;
   readonly valor: Expresion;
-  readonly tramo: Tramo;
 }
 
+export type OperadorAritmetico = '+' | '-' | '*' | '/' | '%';
+export type OperadorDeOrden = '<' | '<=' | '>' | '>=';
+export type OperadorDeIgualdad = '==' | '!=';
+export type OperadorLogico = 'y' | 'o';
 export type OperadorBinario =
-  'o' | 'y' | '==' | '!=' | '<' | '<=' | '>' | '>=' | '+' | '-' | '++' | '*' | '/' | '%';
-
+  OperadorAritmetico | OperadorDeOrden | OperadorDeIgualdad | OperadorLogico | '++';
 export type OperadorUnario = '-' | 'no';
 
-export interface ExpresionEntero {
+export interface ExpresionEntero extends DatosDeNodo {
   readonly clase: 'entero';
-  readonly id: number;
   readonly valor: bigint;
-  readonly tramo: Tramo;
 }
-
-export interface ExpresionReal {
+export interface ExpresionReal extends DatosDeNodo {
   readonly clase: 'real';
-  readonly id: number;
   readonly valor: number;
-  readonly tramo: Tramo;
 }
-
-export interface ExpresionTexto {
+export interface ExpresionTexto extends DatosDeNodo {
   readonly clase: 'texto';
-  readonly id: number;
   readonly valor: string;
-  readonly tramo: Tramo;
 }
-
-export interface ExpresionBool {
+export interface ExpresionBool extends DatosDeNodo {
   readonly clase: 'bool';
-  readonly id: number;
   readonly valor: boolean;
-  readonly tramo: Tramo;
 }
-
-export interface ExpresionIdentificador {
+export interface ExpresionIdentificador extends DatosDeNodo {
   readonly clase: 'identificador';
-  readonly id: number;
   readonly nombre: string;
-  readonly tramo: Tramo;
 }
-
-export interface ExpresionUnaria {
+export interface ExpresionUnaria extends DatosDeNodo {
   readonly clase: 'unaria';
-  readonly id: number;
   readonly operador: OperadorUnario;
   readonly tramoOperador: Tramo;
   readonly operando: Expresion;
-  readonly tramo: Tramo;
 }
-
-export interface ExpresionBinaria {
+export interface ExpresionBinaria extends DatosDeNodo {
   readonly clase: 'binaria';
-  readonly id: number;
   readonly operador: OperadorBinario;
   readonly tramoOperador: Tramo;
   readonly izquierdo: Expresion;
   readonly derecho: Expresion;
-  readonly tramo: Tramo;
 }
-
-export interface ExpresionLlamada {
+export interface ExpresionLlamada extends DatosDeNodo {
   readonly clase: 'llamada';
-  readonly id: number;
   readonly funcion: Expresion;
   readonly argumentos: readonly Expresion[];
-  readonly tramo: Tramo;
+  /** El sitio que se da si la llamada falla. Los paréntesis que la rodean no lo mueven. */
+  readonly sitio: Posicion;
 }
-
-export interface ExpresionCampo {
+export interface ExpresionCampo extends DatosDeNodo {
   readonly clase: 'campo';
-  readonly id: number;
   readonly objeto: Expresion;
   readonly campo: string;
   readonly tramoCampo: Tramo;
-  readonly tramo: Tramo;
 }
-
-export interface ExpresionEstructura {
+export interface ExpresionEstructura extends DatosDeNodo {
   readonly clase: 'literal-estructura';
-  readonly id: number;
   readonly nombre: string;
-  readonly campos: readonly CampoInicializado[];
-  readonly tramo: Tramo;
+  readonly tramoNombre: Tramo;
+  readonly campos: readonly Inicializador[];
 }
-
-export interface ExpresionCon {
+export interface ExpresionCon extends DatosDeNodo {
   readonly clase: 'con';
-  readonly id: number;
   readonly base: Expresion;
-  readonly campos: readonly CampoInicializado[];
-  readonly tramo: Tramo;
+  readonly campos: readonly Inicializador[];
 }
-
-export interface ExpresionFuncion {
+export interface ExpresionFuncion extends DatosDeNodo {
   readonly clase: 'funcion-anonima';
-  readonly id: number;
-  readonly parametros: readonly Parametro[];
+  readonly parametros: readonly NombreConTipo[];
   readonly retorno: TipoSintactico | null;
   readonly cuerpo: Bloque;
-  readonly tramo: Tramo;
 }
-
 export type Expresion =
   | ExpresionEntero
   | ExpresionReal
@@ -148,60 +124,44 @@ export type Expresion =
   | ExpresionCon
   | ExpresionFuncion;
 
-export interface SentenciaLigadura {
+export interface SentenciaLigadura extends DatosDeNodo {
   readonly clase: 'ligadura';
-  readonly id: number;
+  /** `var` si es cierto; `sea` si no. */
   readonly mutable: boolean;
+  readonly tramoPalabra: Tramo;
   readonly nombre: string;
   readonly tramoNombre: Tramo;
   readonly tipo: TipoSintactico | null;
   readonly valor: Expresion;
-  readonly tramo: Tramo;
 }
-
-export interface SentenciaAsignacion {
+export interface SentenciaAsignacion extends DatosDeNodo {
   readonly clase: 'asignacion';
-  readonly id: number;
   readonly nombre: string;
   readonly tramoNombre: Tramo;
   readonly valor: Expresion;
-  readonly tramo: Tramo;
 }
-
-export interface SentenciaSi {
+export interface SentenciaSi extends DatosDeNodo {
   readonly clase: 'si';
-  readonly id: number;
   readonly condicion: Expresion;
   readonly entonces: Bloque;
   readonly sino: SentenciaSi | Bloque | null;
-  readonly tramo: Tramo;
 }
-
-export interface SentenciaPara {
+export interface SentenciaPara extends DatosDeNodo {
   readonly clase: 'para';
-  readonly id: number;
   readonly variable: string;
   readonly tramoVariable: Tramo;
   readonly desde: Expresion;
   readonly hasta: Expresion;
   readonly cuerpo: Bloque;
-  readonly tramo: Tramo;
 }
-
-export interface SentenciaDevuelve {
+export interface SentenciaDevuelve extends DatosDeNodo {
   readonly clase: 'devuelve';
-  readonly id: number;
   readonly valor: Expresion | null;
-  readonly tramo: Tramo;
 }
-
-export interface SentenciaExpresion {
+export interface SentenciaExpresion extends DatosDeNodo {
   readonly clase: 'expresion';
-  readonly id: number;
   readonly expresion: Expresion;
-  readonly tramo: Tramo;
 }
-
 export type Sentencia =
   | SentenciaLigadura
   | SentenciaAsignacion
@@ -210,44 +170,112 @@ export type Sentencia =
   | SentenciaDevuelve
   | SentenciaExpresion;
 
-export interface Bloque {
+export interface Bloque extends DatosDeNodo {
   readonly clase: 'bloque';
-  readonly id: number;
   readonly sentencias: readonly Sentencia[];
-  readonly tramo: Tramo;
 }
 
-export interface DeclaracionEstructura {
+export interface DeclaracionEstructura extends DatosDeNodo {
   readonly clase: 'estructura';
-  readonly id: number;
   readonly nombre: string;
-  readonly campos: readonly CampoDeclarado[];
-  readonly tramo: Tramo;
+  readonly tramoNombre: Tramo;
+  readonly campos: readonly NombreConTipo[];
 }
-
-export interface DeclaracionFuncion {
+interface DatosDeFuncion extends DatosDeNodo {
+  readonly nombre: string;
+  readonly tramoNombre: Tramo;
+  readonly parametros: readonly NombreConTipo[];
+  readonly retorno: TipoSintactico | null;
+  readonly cuerpo: Bloque;
+}
+export interface DeclaracionFuncion extends DatosDeFuncion {
   readonly clase: 'funcion';
-  readonly id: number;
-  readonly nombre: string;
-  readonly parametros: readonly Parametro[];
-  readonly retorno: TipoSintactico | null;
-  readonly cuerpo: Bloque;
-  readonly tramo: Tramo;
 }
-
-export interface DeclaracionRegla {
+export interface DeclaracionRegla extends DatosDeFuncion {
   readonly clase: 'regla';
-  readonly id: number;
-  readonly nombre: string;
-  readonly parametros: readonly Parametro[];
-  readonly retorno: TipoSintactico | null;
-  readonly cuerpo: Bloque;
-  readonly tramo: Tramo;
 }
-
+/** Todo lo que tiene parámetros y cuerpo. */
+export type FuncionConCuerpo = DeclaracionFuncion | DeclaracionRegla | ExpresionFuncion;
 export type Declaracion = DeclaracionEstructura | DeclaracionFuncion | DeclaracionRegla | SentenciaLigadura;
 
-export interface Programa {
+export interface Programa extends DatosDeNodo {
+  readonly clase: 'programa';
   readonly declaraciones: readonly Declaracion[];
-  readonly tramo: Tramo;
+}
+
+export type Nodo =
+  Programa | Declaracion | Sentencia | Bloque | Expresion | TipoSintactico | NombreConTipo | Inicializador;
+export type ClaseDeNodo = Nodo['clase'];
+
+/** El papel que hace un nodo dentro del que lo contiene: «izquierdo», «condición», «cuerpo». */
+export interface Hijo {
+  readonly papel: string;
+  readonly nodo: Nodo;
+}
+
+const hijo = (papel: string, nodo: Nodo): Hijo => ({ papel, nodo });
+const quiza = (papel: string, nodo: Nodo | null): readonly Hijo[] =>
+  nodo === null ? [] : [hijo(papel, nodo)];
+const varios = (papel: string, nodos: readonly Nodo[]): readonly Hijo[] =>
+  nodos.map((nodo, lugar) => hijo(nodos.length === 1 ? papel : `${papel} ${lugar + 1}`, nodo));
+
+/** Lo que cuelga de un nodo, en el orden en que está escrito. */
+export function hijosDe(nodo: Nodo): readonly Hijo[] {
+  switch (nodo.clase) {
+    case 'programa':
+      return varios('declaración', nodo.declaraciones);
+    case 'estructura':
+      return varios('campo', nodo.campos);
+    case 'funcion':
+    case 'regla':
+    case 'funcion-anonima':
+      return [
+        ...varios('parámetro', nodo.parametros),
+        ...quiza('resultado', nodo.retorno),
+        hijo('cuerpo', nodo.cuerpo),
+      ];
+    case 'bloque':
+      return varios('sentencia', nodo.sentencias);
+    case 'ligadura':
+      return [...quiza('tipo', nodo.tipo), hijo('valor', nodo.valor)];
+    case 'asignacion':
+    case 'inicializador':
+      return [hijo('valor', nodo.valor)];
+    case 'si':
+      return [
+        hijo('condición', nodo.condicion),
+        hijo('si se cumple', nodo.entonces),
+        ...quiza('si no', nodo.sino),
+      ];
+    case 'para':
+      return [hijo('desde', nodo.desde), hijo('hasta', nodo.hasta), hijo('cuerpo', nodo.cuerpo)];
+    case 'devuelve':
+      return quiza('valor', nodo.valor);
+    case 'expresion':
+      return [hijo('expresión', nodo.expresion)];
+    case 'unaria':
+      return [hijo('operando', nodo.operando)];
+    case 'binaria':
+      return [hijo('izquierdo', nodo.izquierdo), hijo('derecho', nodo.derecho)];
+    case 'llamada':
+      return [hijo('función', nodo.funcion), ...varios('argumento', nodo.argumentos)];
+    case 'campo':
+      return [hijo('estructura', nodo.objeto)];
+    case 'literal-estructura':
+      return varios('campo', nodo.campos);
+    case 'con':
+      return [hijo('original', nodo.base), ...varios('cambio', nodo.campos)];
+    case 'parametro':
+    case 'campo-declarado':
+      return [hijo('tipo', nodo.tipo)];
+    case 'tipo-funcion':
+      return [...varios('parámetro', nodo.parametros), ...quiza('resultado', nodo.retorno)];
+    case 'entero':
+    case 'real':
+    case 'texto':
+    case 'bool':
+    case 'identificador':
+    case 'tipo-con-nombre':
+      return [];
+  }
 }

@@ -1,1107 +1,837 @@
 /**
- * Comprobador de tipos estático de L y su motor paso a paso (`ins-comprobador-de-tipos-de-l`).
+ * Comprobador de tipos de L: qué tipo tiene cada expresión y si encaja donde está.
  *
- * Comprueba todas las reglas de la sección 4: sin conversiones implícitas, `var` solo datos,
- * nominalidad de estructuras sin recursión, resolución de sobrecargas en compilación, firma de
- * `regla` y retorno en todos los caminos.
+ * Va de las hojas hacia arriba aplicando las reglas de `reglas-de-tipo.ts`. Lo que ya se ha señalado como
+ * error pasa a tener un tipo que encaja con todo, y así un fallo da un solo mensaje.
  */
-import type { Motor, PiezaViva } from '../laboratorios/nucleo/motor.ts';
 import type {
   Bloque,
   Declaracion,
   DeclaracionEstructura,
+  DeclaracionFuncion,
+  DeclaracionRegla,
   Expresion,
+  ExpresionBinaria,
+  ExpresionCampo,
+  ExpresionCon,
+  ExpresionEstructura,
+  ExpresionIdentificador,
   ExpresionLlamada,
-  Parametro,
+  ExpresionUnaria,
+  FuncionConCuerpo,
+  Inicializador,
+  NombreConTipo,
+  Nodo,
   Programa,
   Sentencia,
+  SentenciaAsignacion,
+  SentenciaDevuelve,
+  SentenciaLigadura,
+  SentenciaPara,
+  SentenciaSi,
+  TipoConNombre,
+  TipoFuncion,
   TipoSintactico,
 } from './ast.ts';
-import { formatearPosicion, type ErrorDeL, type Tramo } from './posicion.ts';
-import { resolverPrograma, type ResultadoResolucion } from './resolutor.ts';
-import { analizarCodigo } from './sintactico.ts';
 import {
-  ID_ESTRUCTURA_PARTICULA,
-  NATIVAS_SIMPLES,
-  TIPO_BOOL,
-  TIPO_ENT,
-  TIPO_ERROR,
-  TIPO_NADA,
-  TIPO_NUM,
-  TIPO_PARTICULA,
-  TIPO_TEXTO,
-  TIPOS_DE_NATIVAS_SIMPLES,
+  campoDesconocido,
+  campoRepetido,
+  devuelveDeMas,
+  devuelveNada,
+  devuelveVacio,
+  estructuraSinDeclarar,
+  faltaDevuelve,
+  faltanCampos,
+  firmaDePrincipal,
+  firmaDeRegla,
+  nadaNoEsUnTipoDeDato,
+  noCoincide,
+  noEsFuncion,
+  noSeCompara,
+  noTieneCampos,
+  numeroDeArgumentos,
+  operandoDe,
+  operandosDeNumero,
+  signoDe,
+  sinValor,
+  sinVersion,
+  sobrecargadaSuelta,
+  tipoDentroDeSi,
+  tipoDespues,
+  tipoRepetido,
+  tipoSinDeclarar,
+  varConFuncion,
+  type Lados,
+  type Sitio,
+} from './errores-de-tipos.ts';
+import { codigo, enumerar, type ErrorDeL } from './errores.ts';
+import { enL, masParecido } from './parecidos.ts';
+import { trozoDe, unirTramos, type Tramo } from './posicion.ts';
+import type { NombreDeRegla } from './reglas-de-tipo.ts';
+import type { NombresResueltos } from './resolutor.ts';
+import {
+  BOOL,
+  CONSTANTES_DEL_ANFITRION,
+  ENT,
+  ERRONEO,
+  NADA,
+  NATIVAS,
+  NUM,
+  PARTICULA,
+  TEXTO,
+  TIPO_DE_NATIVA,
   TIPOS_PRIMITIVOS,
-  contieneFuncion,
-  esTipoComparable,
-  esTipoNumerico,
-  esTipoPrimitivo,
-  formatearTipo,
-  tiposCompatibles,
-  tiposDeLIguales,
+  VERSIONES,
+  comoNativa,
+  encaja,
+  esComparable,
+  esNumerico,
+  esPrimitivo,
+  escribirTipoDeL,
+  estructura,
+  guardaFunciones,
   type CampoDeTipo,
-  type IdNativaResuelta,
-  type NombreNativaSimple,
-  type NombreNativaSobrecargada,
+  type NativaElegida,
+  type Sobrecargada,
   type TipoDeEstructura,
+  type TipoDeFuncion,
   type TipoDeL,
 } from './tipos.ts';
 
-export interface JuicioDeTipo {
-  readonly regla: string;
-  readonly tipo: string;
-  readonly premisas: string;
+/** Algo que hay que comprobar para poder aplicar una regla. */
+export interface Premisa {
+  readonly texto: string;
+  /** El nodo del que habla, si habla de uno. */
+  readonly nodo: number | null;
+  readonly seCumple: boolean;
+}
+
+/** Una regla aplicada a un nodo. */
+export interface Juicio {
+  readonly regla: NombreDeRegla;
+  readonly nodo: number;
   readonly tramo: Tramo;
-  readonly esError: boolean;
+  readonly premisas: readonly Premisa[];
+  /** El tipo que sale; `null` si lo que se comprueba no vale nada, como una sentencia. */
+  readonly tipo: TipoDeL | null;
 }
 
-export interface ResultadoTipos {
-  readonly tiposPorNodo: ReadonlyMap<number, TipoDeL>;
-  readonly tiposPorSimbolo: ReadonlyMap<number, TipoDeL>;
+export const seSostiene = ({ premisas }: Juicio): boolean => premisas.every(({ seCumple }) => seCumple);
+
+export type SucesoDeTipos =
+  | { readonly tipo: 'entra'; readonly nodo: number; readonly tramo: Tramo }
+  /** Una variable queda apuntada en Γ con su tipo. */
+  | { readonly tipo: 'apunta'; readonly simbolo: number; readonly nombre: string; readonly deTipo: TipoDeL }
+  | { readonly tipo: 'juicio'; readonly juicio: Juicio }
+  | { readonly tipo: 'error'; readonly error: ErrorDeL };
+
+export interface TiposComprobados {
+  /** El tipo de cada expresión y de cada tipo escrito, por el nodo. */
+  readonly tipos: ReadonlyMap<number, TipoDeL>;
+  readonly tiposDeSimbolos: ReadonlyMap<number, TipoDeL>;
+  /** Por su nombre, incluida `Particula`. */
   readonly estructuras: ReadonlyMap<string, TipoDeEstructura>;
-  readonly estructurasPorId: ReadonlyMap<number, TipoDeEstructura>;
-  readonly nativasPorLlamada: ReadonlyMap<number, IdNativaResuelta>;
+  /** Qué nativa se ejecuta en cada llamada a una nativa, por el nodo de la llamada. */
+  readonly nativas: ReadonlyMap<number, NativaElegida>;
   readonly errores: readonly ErrorDeL[];
-  readonly juicios: readonly JuicioDeTipo[];
 }
 
-const NATIVA_SIMPLE_POR_NOMBRE: ReadonlyMap<string, NombreNativaSimple> = new Map(
-  NATIVAS_SIMPLES.map((n) => [n, n]),
-);
+/** La llave que cierra un bloque. Es un carácter de un byte, así que está justo antes del final. */
+function llaveFinal({ tramo: { fin } }: Bloque): Tramo {
+  const { linea, columna, desplazamiento, indice } = fin;
+  return {
+    inicio: { linea, columna: columna - 1, desplazamiento: desplazamiento - 1, indice: indice - 1 },
+    fin,
+  };
+}
 
-function sentenciaDevuelveSiempre(sent: Sentencia): boolean {
-  switch (sent.clase) {
-    case 'devuelve':
-      return true;
-    case 'si':
-      if (sent.sino === null) return false;
-      if (!bloqueDevuelveSiempre(sent.entonces)) return false;
-      return sent.sino.clase === 'bloque'
-        ? bloqueDevuelveSiempre(sent.sino)
-        : sentenciaDevuelveSiempre(sent.sino);
-    case 'ligadura':
-    case 'asignacion':
-    case 'para':
-    case 'expresion':
-      return false;
+function salidaDeSi({ entonces, sino }: SentenciaSi, despues: Tramo): Tramo | null {
+  if (sino === null) return despues;
+  return salidaDe(entonces) ?? (sino.clase === 'si' ? salidaDeSi(sino, despues) : salidaDe(sino));
+}
+
+/** La llave por la que se puede salir de un bloque sin haber devuelto nada; `null` si no hay ninguna. */
+export function salidaDe(bloque: Bloque): Tramo | null {
+  const alFinal = llaveFinal(bloque);
+  let salida = alFinal;
+  for (const sentencia of bloque.sentencias) {
+    if (sentencia.clase === 'devuelve') return null;
+    const porElSi = sentencia.clase === 'si' ? salidaDeSi(sentencia, alFinal) : alFinal;
+    if (porElSi === null) return null;
+    salida = porElSi;
   }
+  return salida;
 }
 
-export function bloqueDevuelveSiempre(bloque: Bloque): boolean {
-  return bloque.sentencias.some(sentenciaDevuelveSiempre);
+const LARGO_DE_CITA = 32;
+const esErroneo = (tipo: TipoDeL): boolean => tipo.clase === 'erroneo';
+const decir = (tipo: TipoDeL): string => codigo(escribirTipoDeL(tipo));
+
+const DE_ANOTACION = 'Lo dice el tipo que lleva escrito detrás de los dos puntos.';
+const DE_CAMPO = 'Cada campo tiene el tipo con el que se declaró.';
+const DE_RANGO = 'Un `para` cuenta de uno en uno, y para eso hacen falta enteros.';
+
+/** La función en la que se está: qué promete devolver y dónde empieza su cuerpo. */
+interface FuncionAbierta {
+  readonly retorno: TipoDeL;
+  readonly cuerpo: Tramo;
 }
 
 class Comprobador {
-  private readonly res: ResultadoResolucion;
-  private readonly tiposPorNodo = new Map<number, TipoDeL>();
-  private readonly tiposPorSimbolo = new Map<number, TipoDeL>();
-  private readonly estructuras = new Map<string, TipoDeEstructura>();
-  private readonly estructurasPorId = new Map<number, TipoDeEstructura>();
-  private readonly nativasPorLlamada = new Map<number, IdNativaResuelta>();
+  private readonly texto: string;
+  private readonly nombres: NombresResueltos;
+  private readonly alSuceder: (suceso: SucesoDeTipos) => void;
+  private readonly tipos = new Map<number, TipoDeL>();
+  private readonly tiposDeSimbolos = new Map<number, TipoDeL>();
+  private readonly estructuras = new Map<string, TipoDeEstructura>([[PARTICULA.nombre, PARTICULA]]);
+  private readonly nativas = new Map<number, NativaElegida>();
   private readonly errores: ErrorDeL[] = [];
-  private readonly juicios: JuicioDeTipo[] = [];
-  private siguienteIdEstructura = 1;
+  private readonly abiertas: FuncionAbierta[] = [];
+  /** Dónde se declara cada estructura del programa, se haya llegado ya o no. */
+  private readonly declaradas: ReadonlyMap<string, Tramo>;
+  private declarando = '';
 
-  constructor(res: ResultadoResolucion) {
-    this.res = res;
-    this.estructuras.set(TIPO_PARTICULA.nombre, TIPO_PARTICULA);
-    this.estructurasPorId.set(TIPO_PARTICULA.idEstructura, TIPO_PARTICULA);
-
-    const idRadio = res.simbolosPredefinidos.get('RADIO');
-    if (idRadio !== undefined) this.tiposPorSimbolo.set(idRadio, TIPO_NUM);
-    const idLado = res.simbolosPredefinidos.get('LADO');
-    if (idLado !== undefined) this.tiposPorSimbolo.set(idLado, TIPO_NUM);
-    for (const nativa of NATIVAS_SIMPLES) {
-      const id = res.simbolosPredefinidos.get(nativa);
-      if (id !== undefined) this.tiposPorSimbolo.set(id, TIPOS_DE_NATIVAS_SIMPLES[nativa]);
+  constructor({ texto, programa, nombres }: PorComprobar, alSuceder: (suceso: SucesoDeTipos) => void) {
+    this.texto = texto;
+    this.nombres = nombres;
+    this.alSuceder = alSuceder;
+    this.declaradas = new Map(
+      programa.declaraciones
+        .filter((declaracion) => declaracion.clase === 'estructura')
+        .map(({ nombre, tramoNombre }) => [nombre, tramoNombre] as const)
+        .reverse(),
+    );
+    for (const nombre of CONSTANTES_DEL_ANFITRION) this.apuntar(nombres.iniciales.get(nombre), nombre, NUM);
+    for (const nombre of NATIVAS) {
+      this.apuntar(nombres.iniciales.get(nombre), nombre, TIPO_DE_NATIVA[nombre]);
     }
   }
 
-  private error(codigo: string, mensaje: string, motivo: string, sugerencia: string, tramo: Tramo): void {
-    this.errores.push({ etapa: 'tipos', codigo, mensaje, motivo, sugerencia, tramo });
-    this.juicios.push({
-      regla: codigo,
-      tipo: '<error>',
-      premisas: mensaje,
-      tramo,
-      esError: true,
-    });
+  comprobar({ declaraciones }: Programa): TiposComprobados {
+    for (const declaracion of declaraciones) this.declaracion(declaracion);
+    const { tipos, tiposDeSimbolos, estructuras, nativas, errores } = this;
+    return { tipos, tiposDeSimbolos, estructuras, nativas, errores };
   }
 
-  private anotar(nodoId: number, regla: string, tipo: TipoDeL, premisas: string, tramo: Tramo): TipoDeL {
-    this.tiposPorNodo.set(nodoId, tipo);
-    if (tipo.clase !== 'error') {
-      this.juicios.push({ regla, tipo: formatearTipo(tipo), premisas, tramo, esError: false });
-    }
+  private error(error: ErrorDeL): void {
+    this.errores.push(error);
+    this.alSuceder({ tipo: 'error', error });
+  }
+
+  private apuntar(simbolo: number | undefined, nombre: string, deTipo: TipoDeL): void {
+    if (simbolo === undefined) return;
+    this.tiposDeSimbolos.set(simbolo, deTipo);
+    this.alSuceder({ tipo: 'apunta', simbolo, nombre, deTipo });
+  }
+
+  // Los juicios
+
+  private entrar({ id: nodo, tramo }: Nodo): void {
+    this.alSuceder({ tipo: 'entra', nodo, tramo });
+  }
+
+  /** Aplica una regla a una expresión y apunta el tipo que sale. */
+  private juzgar(regla: NombreDeRegla, nodo: Nodo, premisas: readonly Premisa[], tipo: TipoDeL): TipoDeL {
+    this.tipos.set(nodo.id, tipo);
+    this.asentar(regla, nodo, premisas, tipo);
     return tipo;
   }
 
-  private resolverTipoSintactico(ts: TipoSintactico): TipoDeL {
-    if (ts.clase === 'nombre') {
-      const prim = TIPOS_PRIMITIVOS.get(ts.nombre);
-      if (prim !== undefined) return prim;
-      const est = this.estructuras.get(ts.nombre);
-      if (est !== undefined) return est;
-      this.error(
-        'tipo-no-declarado',
-        `el tipo «${ts.nombre}» no está declarado aquí`,
-        'solo se pueden usar tipos primitivos o estructuras declaradas antes de este punto (no hay tipos recursivos)',
-        'declara la estructura antes de usarla o revisa el nombre del tipo',
-        ts.tramo,
-      );
-      return TIPO_ERROR;
-    }
-    const parametros: TipoDeL[] = [];
-    for (const p of ts.parametros) {
-      const tp = this.resolverTipoSintactico(p);
-      if (esTipoPrimitivo(tp, 'Nada')) {
-        this.error(
-          'tipo-nada-prohibido',
-          'un parámetro de función no puede tener tipo `Nada`',
-          '`Nada` solo describe que una función no devuelve valor',
-          'elimina el parámetro o dale un tipo con valor',
-          p.tramo,
-        );
-      }
-      parametros.push(tp);
-    }
-    const retorno = ts.retorno === null ? TIPO_NADA : this.resolverTipoSintactico(ts.retorno);
-    return { clase: 'funcion', parametros, retorno };
+  /** Aplica una regla a algo que no vale nada, como una sentencia. */
+  private asentar(
+    regla: NombreDeRegla,
+    { id: nodo, tramo }: Nodo,
+    premisas: readonly Premisa[],
+    tipo: TipoDeL | null = null,
+  ): void {
+    this.alSuceder({ tipo: 'juicio', juicio: { regla, nodo, tramo, premisas, tipo } });
   }
 
-  comprobarPrograma(programa: Programa): ResultadoTipos {
-    for (const decl of programa.declaraciones) {
-      this.comprobarDeclaracion(decl);
-    }
+  /** Un trozo del programa para citarlo en una frase, en una línea y sin pasarse de largo. */
+  private cita({ tramo }: Nodo): string {
+    const enLinea = trozoDe(this.texto, tramo).replace(/\s+/gu, ' ');
+    const letras = Array.from(enLinea);
+    return codigo(
+      letras.length > LARGO_DE_CITA ? `${letras.slice(0, LARGO_DE_CITA - 1).join('')}…` : enLinea,
+    );
+  }
+
+  private premisa(expresion: Expresion, recibido: TipoDeL, vale: boolean): Premisa {
+    const texto = esErroneo(recibido)
+      ? `${this.cita(expresion)} ya tiene un error`
+      : `${this.cita(expresion)} es ${decir(recibido)}`;
+    return { texto, nodo: expresion.id, seCumple: vale && !esErroneo(recibido) };
+  }
+
+  // Los tipos escritos
+
+  private tipo(escrito: TipoSintactico): TipoDeL {
+    const tipo =
+      escrito.clase === 'tipo-con-nombre' ? this.tipoConNombre(escrito) : this.tipoFuncion(escrito);
+    this.tipos.set(escrito.id, tipo);
+    return tipo;
+  }
+
+  private tipoFuncion({ parametros, retorno }: TipoFuncion): TipoDeL {
     return {
-      tiposPorNodo: this.tiposPorNodo,
-      tiposPorSimbolo: this.tiposPorSimbolo,
-      estructuras: this.estructuras,
-      estructurasPorId: this.estructurasPorId,
-      nativasPorLlamada: this.nativasPorLlamada,
-      errores: this.errores,
-      juicios: this.juicios,
+      clase: 'funcion',
+      parametros: parametros.map((parametro) => this.tipoDeDato(parametro, 'Un parámetro')),
+      retorno: retorno === null ? NADA : this.tipo(retorno),
     };
   }
 
-  private comprobarDeclaracion(decl: Declaracion): void {
-    switch (decl.clase) {
+  /** El tipo de algo que guarda un valor. Todos valen menos `Nada`. */
+  private tipoDeDato(escrito: TipoSintactico, que: string): TipoDeL {
+    const tipo = this.tipo(escrito);
+    if (!esPrimitivo(tipo, 'Nada')) return tipo;
+    this.error(nadaNoEsUnTipoDeDato(que, escrito.tramo));
+    return ERRONEO;
+  }
+
+  private tipoConNombre({ nombre, tramo }: TipoConNombre): TipoDeL {
+    const conocido = TIPOS_PRIMITIVOS.get(nombre) ?? this.estructuras.get(nombre);
+    if (conocido !== undefined) return conocido;
+    const despues = this.declaradas.get(nombre);
+    if (nombre === this.declarando) this.error(tipoDentroDeSi(nombre, tramo));
+    else if (despues !== undefined) this.error(tipoDespues(nombre, despues, tramo));
+    else this.error(tipoSinDeclarar(nombre, this.otroTipo(nombre), tramo));
+    return ERRONEO;
+  }
+
+  private otroTipo(nombre: string): string | null {
+    const traducido = enL(nombre);
+    if (traducido !== null && TIPOS_PRIMITIVOS.has(traducido)) return traducido;
+    return masParecido(nombre, [...TIPOS_PRIMITIVOS.keys(), ...this.estructuras.keys()]);
+  }
+
+  // Las declaraciones
+
+  private declaracion(declaracion: Declaracion): void {
+    switch (declaracion.clase) {
       case 'estructura':
-        this.comprobarEstructura(decl);
+        this.estructura(declaracion);
         return;
       case 'ligadura':
-        this.comprobarLigadura(decl);
+        this.ligadura(declaracion);
         return;
       case 'funcion':
-        this.comprobarFuncionORegla(
-          decl.id,
-          decl.nombre,
-          false,
-          decl.parametros,
-          decl.retorno,
-          decl.cuerpo,
-          decl.tramo,
-        );
-        return;
       case 'regla':
-        this.comprobarFuncionORegla(
-          decl.id,
-          decl.nombre,
-          true,
-          decl.parametros,
-          decl.retorno,
-          decl.cuerpo,
-          decl.tramo,
-        );
+        this.funcionConNombre(declaracion);
     }
   }
 
-  private comprobarEstructura(decl: DeclaracionEstructura): void {
-    if (TIPOS_PRIMITIVOS.has(decl.nombre) || this.estructuras.has(decl.nombre)) {
-      this.error(
-        'estructura-duplicada',
-        `ya existe un tipo llamado «${decl.nombre}»`,
-        'cada estructura tiene un nombre propio único en el programa',
-        'elige otro nombre para esta estructura',
-        decl.tramo,
-      );
+  private estructura(declaracion: DeclaracionEstructura): void {
+    const { nombre, tramoNombre } = declaracion;
+    this.entrar(declaracion);
+    this.declarando = nombre;
+    const campos: CampoDeTipo[] = [];
+    const vistos = new Map<string, Tramo>();
+    for (const campo of declaracion.campos) {
+      const tipo = this.tipoDeDato(campo.tipo, `El campo ${codigo(campo.nombre)}`);
+      const primero = vistos.get(campo.nombre);
+      if (primero === undefined) campos.push({ nombre: campo.nombre, tipo });
+      else this.error(campoRepetido(campo.nombre, primero, campo.tramoNombre));
+      vistos.set(campo.nombre, primero ?? campo.tramoNombre);
+    }
+    this.declarando = '';
+    const repetida = TIPOS_PRIMITIVOS.has(nombre) || this.estructuras.has(nombre);
+    if (repetida) {
+      const primera = this.declaradas.get(nombre);
+      const otra = primera === undefined || primera === tramoNombre ? null : primera;
+      this.error(tipoRepetido(nombre, otra, tramoNombre));
+    } else {
+      this.estructuras.set(nombre, estructura(this.estructuras.size, nombre, campos));
+    }
+    const premisas = [
+      ...campos.map(({ nombre: campo, tipo }) => ({
+        texto: `${codigo(campo)} es ${decir(tipo)}`,
+        nodo: null,
+        seCumple: !esErroneo(tipo),
+      })),
+      { texto: 'ningún campo se repite', nodo: null, seCumple: campos.length === declaracion.campos.length },
+      { texto: `no había otro tipo ${codigo(nombre)}`, nodo: null, seCumple: !repetida },
+    ];
+    this.asentar('registro', declaracion, premisas);
+  }
+
+  private funcionConNombre(declaracion: DeclaracionFuncion | DeclaracionRegla): void {
+    const { id, nombre, tramoNombre } = declaracion;
+    const tipo = this.funcion(declaracion, codigo(nombre), tramoNombre);
+    this.apuntar(this.nombres.declarados.get(id), nombre, tipo);
+    if (declaracion.clase === 'regla' && !esDeRegla(tipo)) this.error(firmaDeRegla(nombre, tramoNombre));
+    const tieneAlgo = tipo.parametros.length > 0 || !esPrimitivo(tipo.retorno, 'Nada');
+    if (declaracion.clase === 'funcion' && nombre === 'principal' && tieneAlgo) {
+      this.error(firmaDePrincipal(tramoNombre));
+    }
+  }
+
+  private funcion(funcion: FuncionConCuerpo, que: string, cabecera: Tramo): TipoDeFuncion {
+    this.entrar(funcion);
+    const parametros = funcion.parametros.map((parametro) => this.parametro(parametro));
+    const retorno = funcion.retorno === null ? NADA : this.tipo(funcion.retorno);
+    const tipo: TipoDeFuncion = { clase: 'funcion', parametros, retorno };
+    this.abiertas.push({ retorno, cuerpo: funcion.cuerpo.tramo });
+    this.bloque(funcion.cuerpo);
+    this.abiertas.pop();
+    const devuelve = !esPrimitivo(retorno, 'Nada');
+    const salida = devuelve ? salidaDe(funcion.cuerpo) : null;
+    if (salida !== null && !esErroneo(retorno)) {
+      this.error(faltaDevuelve(que, retorno, { tramo: cabecera, salida }));
+    }
+    const texto = devuelve ? `todos los caminos devuelven ${decir(retorno)}` : 'no promete devolver nada';
+    this.juzgar('funcion', funcion, [{ texto, nodo: funcion.cuerpo.id, seCumple: salida === null }], tipo);
+    return tipo;
+  }
+
+  private parametro({ id, nombre, tipo: escrito }: NombreConTipo): TipoDeL {
+    const tipo = this.tipoDeDato(escrito, `El parámetro ${codigo(nombre)}`);
+    this.apuntar(this.nombres.declarados.get(id), nombre, tipo);
+    return tipo;
+  }
+
+  // Las sentencias
+
+  private bloque({ sentencias }: Bloque): void {
+    for (const sentencia of sentencias) this.sentencia(sentencia);
+  }
+
+  private sentencia(sentencia: Sentencia): void {
+    switch (sentencia.clase) {
+      case 'ligadura':
+        this.ligadura(sentencia);
+        return;
+      case 'asignacion':
+        this.asignacion(sentencia);
+        return;
+      case 'si':
+        this.si(sentencia);
+        return;
+      case 'para':
+        this.para(sentencia);
+        return;
+      case 'devuelve':
+        this.devuelve(sentencia);
+        return;
+      case 'expresion':
+        this.expresion(sentencia.expresion);
+    }
+  }
+
+  private ligadura(ligadura: SentenciaLigadura): void {
+    const { id, nombre, valor, mutable, tramoPalabra, tipo: escrito } = ligadura;
+    this.entrar(ligadura);
+    const delValor = this.valor(valor);
+    const anotado = escrito === null ? null : this.tipoDeDato(escrito, codigo(nombre));
+    const premisas = [
+      anotado === null
+        ? this.premisa(valor, delValor, true)
+        : this.ajustar({ que: codigo(nombre), motivo: DE_ANOTACION }, anotado, valor, delValor),
+    ];
+    const tipo = anotado ?? delValor;
+    if (mutable) {
+      const soloDatos = !guardaFunciones(tipo);
+      if (!soloDatos) this.error(varConFuncion(nombre, tipo, tramoPalabra));
+      premisas.push({ texto: `${decir(tipo)} no guarda funciones`, nodo: null, seCumple: soloDatos });
+    }
+    this.apuntar(this.nombres.declarados.get(id), nombre, tipo);
+    this.asentar(mutable ? 'variable' : 'ligadura', ligadura, premisas);
+  }
+
+  private asignacion(asignacion: SentenciaAsignacion): void {
+    const { id, nombre, valor } = asignacion;
+    this.entrar(asignacion);
+    const delValor = this.valor(valor);
+    const uso = this.nombres.usos.get(id);
+    const esperado = uso?.clase === 'simbolo' ? this.tiposDeSimbolos.get(uso.simbolo) : undefined;
+    const sitio = { que: codigo(nombre), motivo: 'Una variable conserva el tipo con el que se declaró.' };
+    const deVariable = {
+      texto:
+        esperado === undefined ? `${codigo(nombre)} no se conoce` : `${codigo(nombre)} es ${decir(esperado)}`,
+      nodo: id,
+      seCumple: esperado !== undefined,
+    };
+    const premisas = [deVariable, this.ajustar(sitio, esperado ?? ERRONEO, valor, delValor)];
+    this.asentar('asignacion', asignacion, premisas);
+  }
+
+  private si(si: SentenciaSi): void {
+    this.entrar(si);
+    const sitio = {
+      que: 'La condición de un `si`',
+      motivo: 'L no toma los números por verdades, así que la comparación se escribe.',
+    };
+    const premisa = this.exigir(sitio, BOOL, si.condicion);
+    this.bloque(si.entonces);
+    if (si.sino?.clase === 'bloque') this.bloque(si.sino);
+    else if (si.sino !== null) this.si(si.sino);
+    this.asentar('condicion', si, [premisa]);
+  }
+
+  private para(para: SentenciaPara): void {
+    const { id, variable, desde, hasta, cuerpo } = para;
+    this.entrar(para);
+    const premisas = [
+      this.exigir({ que: 'El principio de un rango', motivo: DE_RANGO }, ENT, desde),
+      this.exigir({ que: 'El final de un rango', motivo: DE_RANGO }, ENT, hasta),
+    ];
+    this.apuntar(this.nombres.declarados.get(id), variable, ENT);
+    this.bloque(cuerpo);
+    this.asentar('bucle', para, premisas);
+  }
+
+  private devuelve(devuelve: SentenciaDevuelve): void {
+    const { valor, tramo } = devuelve;
+    this.entrar(devuelve);
+    const { retorno = ERRONEO, cuerpo = tramo } = this.abiertas.at(-1) ?? {};
+    const noPromete = esPrimitivo(retorno, 'Nada');
+    const promesa = {
+      texto: noPromete ? 'la función no devuelve nada' : `la función devuelve ${decir(retorno)}`,
+      nodo: null,
+      seCumple: noPromete === (valor === null),
+    };
+    if (valor === null) {
+      if (!noPromete && !esErroneo(retorno)) this.error(devuelveVacio(retorno, tramo));
+      this.asentar('devolucion', devuelve, [promesa]);
       return;
     }
-    const vistos = new Set<string>();
-    const campos: CampoDeTipo[] = [];
-    for (const campo of decl.campos) {
-      if (vistos.has(campo.nombre)) {
-        this.error(
-          'campo-duplicado',
-          `el campo «${campo.nombre}» está repetido en «${decl.nombre}»`,
-          'cada campo de una estructura debe tener un nombre único',
-          'quita el campo repetido o renómbralo',
-          campo.tramo,
-        );
-        continue;
-      }
-      vistos.add(campo.nombre);
-      const tipo = this.resolverTipoSintactico(campo.tipo);
-      if (esTipoPrimitivo(tipo, 'Nada')) {
-        this.error(
-          'tipo-nada-prohibido',
-          `el campo «${campo.nombre}» no puede ser de tipo \`Nada\``,
-          '`Nada` no tiene valores que guardar en una estructura',
-          'usa `Ent`, `Num`, `Bool`, `Texto`, otra estructura o un tipo función',
-          campo.tipo.tramo,
-        );
-      }
-      campos.push({ nombre: campo.nombre, tipo });
-    }
-    const idEstructura = this.siguienteIdEstructura;
-    this.siguienteIdEstructura += 1;
-    const est: TipoDeEstructura = { clase: 'estructura', idEstructura, nombre: decl.nombre, campos };
-    this.estructuras.set(decl.nombre, est);
-    this.estructurasPorId.set(idEstructura, est);
-    this.anotar(decl.id, 'estructura', est, `${campos.length} campo(s)`, decl.tramo);
-  }
-
-  private comprobarLigadura(sent: Extract<Sentencia, { readonly clase: 'ligadura' }>): void {
-    const tipoValor = this.comprobarExpresion(sent.valor);
-    let tipoFinal = tipoValor;
-
-    if (esTipoPrimitivo(tipoValor, 'Nada')) {
+    const recibido = this.expresion(valor);
+    if (esPrimitivo(recibido, 'Nada')) {
       this.error(
-        'tipo-nada-prohibido',
-        `no se puede ligar «${sent.nombre}» a una expresión de tipo \`Nada\``,
-        '`Nada` indica ausencia de valor y no se puede guardar en una variable',
-        'llama a la función como sentencia suelta sin asignarla a una variable',
-        sent.valor.tramo,
+        noPromete ? devuelveNada(this.queNoDevuelve(valor), tramo, valor.tramo) : this.sinValor(valor),
       );
-      tipoFinal = TIPO_ERROR;
+    } else if (noPromete && !esErroneo(recibido)) {
+      this.error(devuelveDeMas(recibido, valor.tramo, cuerpo));
+    } else if (!noPromete) {
+      const sitio = { que: 'Lo que devuelve esta función', motivo: 'Lo dice su cabecera, detrás de `->`.' };
+      this.ajustar(sitio, retorno, valor, recibido);
     }
-
-    if (sent.tipo !== null) {
-      const anotado = this.resolverTipoSintactico(sent.tipo);
-      if (esTipoPrimitivo(anotado, 'Nada')) {
-        this.error(
-          'tipo-nada-prohibido',
-          `«${sent.nombre}» no puede anotarse como \`Nada\``,
-          '`Nada` solo puede ir tras `->` en una función',
-          'quita la anotación o usa un tipo con valor',
-          sent.tipo.tramo,
-        );
-      } else if (!tiposCompatibles(anotado, tipoValor)) {
-        this.error(
-          'tipo-incompatible',
-          `«${sent.nombre}» espera ${formatearTipo(anotado)}, pero el valor es ${formatearTipo(tipoValor)}`,
-          'en L no hay conversiones implícitas entre tipos',
-          sugerenciaConversion(anotado, tipoValor),
-          sent.valor.tramo,
-        );
-      }
-      tipoFinal = anotado;
-    }
-
-    if (sent.mutable && tipoFinal.clase !== 'error' && contieneFuncion(tipoFinal)) {
-      this.error(
-        'var-con-funcion',
-        `una var solo guarda datos: «${sent.nombre}» tiene tipo ${formatearTipo(tipoFinal)}`,
-        'si una variable mutable pudiera guardar funciones, una función podría llamarse a sí misma y no terminar',
-        'declara la variable con `sea` en lugar de `var`',
-        sent.tramo,
-      );
-    }
-
-    const simId = this.res.simbolosPorDeclaracion.get(sent.id);
-    if (simId !== undefined) this.tiposPorSimbolo.set(simId, tipoFinal);
-    this.anotar(
-      sent.id,
-      sent.mutable ? 'var' : 'sea',
-      tipoFinal,
-      `${sent.nombre}: ${formatearTipo(tipoFinal)}`,
-      sent.tramo,
-    );
+    const encajan = !noPromete && encaja(retorno, recibido);
+    this.asentar('devolucion', devuelve, [promesa, this.premisa(valor, recibido, encajan)]);
   }
 
-  private comprobarFuncionORegla(
-    nodoId: number,
-    nombre: string,
-    esRegla: boolean,
-    parametros: readonly Parametro[],
-    retornoSint: TipoSintactico | null,
-    cuerpo: Bloque,
-    tramo: Tramo,
-  ): TipoDeL {
-    const tiposParams: TipoDeL[] = [];
-    const idsParams = this.res.simbolosDeParametros.get(nodoId) ?? [];
-    for (let i = 0; i < parametros.length; i += 1) {
-      const p = parametros[i];
-      if (p === undefined) continue;
-      const tp = this.resolverTipoSintactico(p.tipo);
-      if (esTipoPrimitivo(tp, 'Nada')) {
-        this.error(
-          'tipo-nada-prohibido',
-          `el parámetro «${p.nombre}» no puede ser de tipo \`Nada\``,
-          '`Nada` no representa un valor que se pueda pasar',
-          'cambia el tipo del parámetro o elimínalo',
-          p.tipo.tramo,
-        );
-      }
-      tiposParams.push(tp);
-      const simId = idsParams[i];
-      if (simId !== undefined) this.tiposPorSimbolo.set(simId, tp);
-    }
-    const retorno = retornoSint === null ? TIPO_NADA : this.resolverTipoSintactico(retornoSint);
+  // Las expresiones
 
-    if (esRegla) {
-      const p0 = tiposParams[0];
-      const p1 = tiposParams[1];
-      const firmaOk =
-        tiposParams.length === 2 &&
-        p0?.clase === 'estructura' &&
-        p0.idEstructura === ID_ESTRUCTURA_PARTICULA &&
-        p1 !== undefined &&
-        esTipoPrimitivo(p1, 'Num') &&
-        retorno.clase === 'estructura' &&
-        retorno.idEstructura === ID_ESTRUCTURA_PARTICULA;
-      if (!firmaOk) {
-        this.error(
-          'firma-de-regla-invalida',
-          `la regla «${nombre}» debe tener la firma \`(p: Particula, dt: Num) -> Particula\``,
-          'el anfitrión de partículas llama a cada regla con una `Particula` y el paso de tiempo `dt: Num`, y espera otra `Particula`',
-          `escribe \`regla ${nombre}(p: Particula, dt: Num) -> Particula { ... }\``,
-          tramo,
-        );
-      }
-    }
-
-    const tipoFn: TipoDeL = { clase: 'funcion', parametros: tiposParams, retorno };
-    this.comprobarBloque(cuerpo, retorno);
-
-    if (retorno.clase !== 'error' && !esTipoPrimitivo(retorno, 'Nada') && !bloqueDevuelveSiempre(cuerpo)) {
-      this.error(
-        'falta-devuelve',
-        `la función «${nombre}» promete devolver ${formatearTipo(retorno)}, pero no todos los caminos acaban en \`devuelve\``,
-        'sin `devuelve` en todas las ramas podría llegarse al final del bloque sin valor',
-        'añade `devuelve ...;` al final o completa la rama `sino` que falta',
-        tramo,
-      );
-    }
-
-    const simId = this.res.simbolosPorDeclaracion.get(nodoId);
-    if (simId !== undefined) this.tiposPorSimbolo.set(simId, tipoFn);
-    return this.anotar(nodoId, esRegla ? 'regla' : 'funcion', tipoFn, formatearTipo(tipoFn), tramo);
+  private queNoDevuelve(expresion: Expresion): string {
+    return this.cita(expresion.clase === 'llamada' ? expresion.funcion : expresion);
   }
 
-  private comprobarBloque(bloque: Bloque, retornoEsperado: TipoDeL): void {
-    for (const sent of bloque.sentencias) {
-      this.comprobarSentencia(sent, retornoEsperado);
-    }
+  private sinValor(expresion: Expresion): ErrorDeL {
+    return sinValor(this.queNoDevuelve(expresion), expresion.tramo);
   }
 
-  private comprobarSentencia(sent: Sentencia, retornoEsperado: TipoDeL): void {
-    switch (sent.clase) {
-      case 'ligadura':
-        this.comprobarLigadura(sent);
-        return;
-      case 'asignacion': {
-        const tipoValor = this.comprobarExpresion(sent.valor);
-        const uso = this.res.usos.get(sent.id);
-        if (uso?.clase !== 'simbolo') return;
-        const tipoVar = this.tiposPorSimbolo.get(uso.simboloId);
-        if (tipoVar !== undefined && !tiposCompatibles(tipoVar, tipoValor)) {
-          this.error(
-            'tipo-incompatible',
-            `«${sent.nombre}» es ${formatearTipo(tipoVar)}, no se le puede asignar ${formatearTipo(tipoValor)}`,
-            'una variable conserva su tipo durante todo su ámbito',
-            sugerenciaConversion(tipoVar, tipoValor),
-            sent.valor.tramo,
-          );
-        }
-        return;
-      }
-      case 'si': {
-        const tipoCond = this.comprobarExpresion(sent.condicion);
-        if (!tiposCompatibles(TIPO_BOOL, tipoCond)) {
-          this.error(
-            'tipo-incompatible',
-            `la condición de \`si\` debe ser \`Bool\`, no ${formatearTipo(tipoCond)}`,
-            'L no convierte números ni textos en verdad o falsedad',
-            'escribe una comparación explícita como `x != 0` o `x > 0.0`',
-            sent.condicion.tramo,
-          );
-        }
-        this.comprobarBloque(sent.entonces, retornoEsperado);
-        if (sent.sino !== null) {
-          if (sent.sino.clase === 'bloque') this.comprobarBloque(sent.sino, retornoEsperado);
-          else this.comprobarSentencia(sent.sino, retornoEsperado);
-        }
-        return;
-      }
-      case 'para': {
-        const tDesde = this.comprobarExpresion(sent.desde);
-        const tHasta = this.comprobarExpresion(sent.hasta);
-        if (!tiposCompatibles(TIPO_ENT, tDesde)) {
-          this.error(
-            'tipo-incompatible',
-            `el inicio del rango de \`para\` debe ser \`Ent\`, no ${formatearTipo(tDesde)}`,
-            'los rangos `a..b` solo recorren enteros `Ent`',
-            'usa un entero o convierte con `ent(...)`',
-            sent.desde.tramo,
-          );
-        }
-        if (!tiposCompatibles(TIPO_ENT, tHasta)) {
-          this.error(
-            'tipo-incompatible',
-            `el fin del rango de \`para\` debe ser \`Ent\`, no ${formatearTipo(tHasta)}`,
-            'los rangos `a..b` solo recorren enteros `Ent`',
-            'usa un entero o convierte con `ent(...)`',
-            sent.hasta.tramo,
-          );
-        }
-        const simId = this.res.simbolosPorDeclaracion.get(sent.id);
-        if (simId !== undefined) this.tiposPorSimbolo.set(simId, TIPO_ENT);
-        this.comprobarBloque(sent.cuerpo, retornoEsperado);
-        return;
-      }
-      case 'devuelve': {
-        if (sent.valor === null) {
-          if (retornoEsperado.clase !== 'error' && !esTipoPrimitivo(retornoEsperado, 'Nada')) {
-            this.error(
-              'tipo-incompatible',
-              `\`devuelve;\` sin valor no sirve aquí: la función debe devolver ${formatearTipo(retornoEsperado)}`,
-              'solo las funciones sin tipo de retorno (`Nada`) admiten `devuelve;` vacío',
-              `añade una expresión de tipo ${formatearTipo(retornoEsperado)} tras \`devuelve\``,
-              sent.tramo,
-            );
-          }
-          return;
-        }
-        const tipoValor = this.comprobarExpresion(sent.valor);
-        if (esTipoPrimitivo(retornoEsperado, 'Nada')) {
-          this.error(
-            'tipo-incompatible',
-            `esta función no devuelve valor (\`Nada\`), pero \`devuelve\` entrega ${formatearTipo(tipoValor)}`,
-            'la firma de la función no declaró `-> Tipo`',
-            `añade \`-> ${formatearTipo(tipoValor)}\` a la función o deja \`devuelve;\` sin expresión`,
-            sent.tramo,
-          );
-        } else if (!tiposCompatibles(retornoEsperado, tipoValor)) {
-          this.error(
-            'tipo-incompatible',
-            `\`devuelve\` entrega ${formatearTipo(tipoValor)}, pero la función espera ${formatearTipo(retornoEsperado)}`,
-            'el tipo devuelto debe coincidir exactamente con el de la firma',
-            sugerenciaConversion(retornoEsperado, tipoValor),
-            sent.valor.tramo,
-          );
-        }
-        return;
-      }
-      case 'expresion':
-        this.comprobarExpresion(sent.expresion);
-    }
+  /** El tipo de una expresión que tiene que valer algo. */
+  private valor(expresion: Expresion): TipoDeL {
+    const tipo = this.expresion(expresion);
+    if (!esPrimitivo(tipo, 'Nada')) return tipo;
+    this.error(this.sinValor(expresion));
+    return ERRONEO;
   }
 
-  private comprobarExpresion(expr: Expresion): TipoDeL {
-    switch (expr.clase) {
+  private ajustar(sitio: Sitio, esperado: TipoDeL, expresion: Expresion, recibido: TipoDeL): Premisa {
+    const vale = encaja(esperado, recibido);
+    if (!vale) this.error(noCoincide(sitio, { esperado, recibido }, expresion));
+    return this.premisa(expresion, recibido, vale);
+  }
+
+  private exigir(sitio: Sitio, esperado: TipoDeL, expresion: Expresion): Premisa {
+    return this.ajustar(sitio, esperado, expresion, this.valor(expresion));
+  }
+
+  private expresion(expresion: Expresion): TipoDeL {
+    if (expresion.clase === 'funcion-anonima') {
+      const { tramo, cuerpo, retorno } = expresion;
+      const cabecera = unirTramos(tramo, retorno?.tramo ?? cuerpo.tramo);
+      return this.funcion(expresion, 'Esta función', cabecera);
+    }
+    this.entrar(expresion);
+    switch (expresion.clase) {
       case 'entero':
-        return this.anotar(expr.id, 'literal-ent', TIPO_ENT, expr.valor.toString(), expr.tramo);
+        return this.juzgar('entero', expresion, [], ENT);
       case 'real':
-        return this.anotar(expr.id, 'literal-num', TIPO_NUM, String(expr.valor), expr.tramo);
+        return this.juzgar('real', expresion, [], NUM);
       case 'texto':
-        return this.anotar(expr.id, 'literal-texto', TIPO_TEXTO, 'texto', expr.tramo);
+        return this.juzgar('texto', expresion, [], TEXTO);
       case 'bool':
-        return this.anotar(expr.id, 'literal-bool', TIPO_BOOL, expr.valor ? 'cierto' : 'falso', expr.tramo);
-      case 'identificador': {
-        const uso = this.res.usos.get(expr.id);
-        if (uso === undefined) return this.anotar(expr.id, 'variable', TIPO_ERROR, expr.nombre, expr.tramo);
-        if (uso.clase === 'sobrecargada') {
-          this.error(
-            'sobrecargada-como-valor',
-            `«${uso.nombre}» está sobrecargada y solo se puede llamar directamente`,
-            'el tipo del argumento decide qué versión elegir al compilar, así que sin argumentos no tiene un único tipo',
-            `llama a \`${uso.nombre}(...)\` o envuélvela en una función como \`fn(x: Ent) -> Texto { devuelve ${uso.nombre}(x); }\``,
-            expr.tramo,
-          );
-          return this.anotar(expr.id, 'variable', TIPO_ERROR, expr.nombre, expr.tramo);
-        }
-        const tipo = this.tiposPorSimbolo.get(uso.simboloId) ?? TIPO_ERROR;
-        return this.anotar(expr.id, 'variable', tipo, `${expr.nombre}: ${formatearTipo(tipo)}`, expr.tramo);
-      }
-      case 'unaria': {
-        const t = this.comprobarExpresion(expr.operando);
-        if (t.clase === 'error') return this.anotar(expr.id, 'unaria', TIPO_ERROR, expr.operador, expr.tramo);
-        if (expr.operador === 'no') {
-          if (!esTipoPrimitivo(t, 'Bool')) {
-            this.error(
-              'tipos-incompatibles-operador',
-              `\`no\` espera \`Bool\`, pero recibió ${formatearTipo(t)}`,
-              'la negación lógica solo opera sobre booleanos',
-              'compara el valor primero o usa `-` si quieres cambiar el signo de un número',
-              expr.tramo,
-            );
-            return this.anotar(expr.id, 'unaria', TIPO_ERROR, 'no', expr.tramo);
-          }
-          return this.anotar(expr.id, 'unaria-no', TIPO_BOOL, 'no Bool -> Bool', expr.tramo);
-        }
-        if (!esTipoNumerico(t)) {
-          this.error(
-            'tipos-incompatibles-operador',
-            `\`-\` prefijo espera \`Ent\` o \`Num\`, pero recibió ${formatearTipo(t)}`,
-            'solo se puede negar el signo de un número',
-            'usa `no` para negar un `Bool`',
-            expr.tramo,
-          );
-          return this.anotar(expr.id, 'unaria', TIPO_ERROR, '-', expr.tramo);
-        }
-        return this.anotar(expr.id, 'unaria-menos', t, `- ${formatearTipo(t)}`, expr.tramo);
-      }
+        return this.juzgar('bool', expresion, [], BOOL);
+      case 'identificador':
+        return this.identificador(expresion);
+      case 'unaria':
+        return this.unaria(expresion);
       case 'binaria':
-        return this.comprobarBinaria(expr);
+        return this.binaria(expresion);
       case 'llamada':
-        return this.comprobarLlamada(expr);
-      case 'campo': {
-        const tObj = this.comprobarExpresion(expr.objeto);
-        if (tObj.clase === 'error') return this.anotar(expr.id, 'campo', TIPO_ERROR, expr.campo, expr.tramo);
-        if (tObj.clase !== 'estructura') {
-          this.error(
-            'acceso-no-estructura',
-            `no se puede leer el campo «${expr.campo}» de un valor de tipo ${formatearTipo(tObj)}`,
-            'solo las estructuras tienen campos accesibles con `.`',
-            'asegúrate de que la expresión a la izquierda del punto sea una estructura',
-            expr.tramo,
-          );
-          return this.anotar(expr.id, 'campo', TIPO_ERROR, expr.campo, expr.tramo);
-        }
-        const campo = tObj.campos.find((c) => c.nombre === expr.campo);
-        if (campo === undefined) {
-          this.error(
-            'campo-desconocido',
-            `la estructura «${tObj.nombre}» no tiene ningún campo llamado «${expr.campo}»`,
-            `los campos de «${tObj.nombre}» son: ${tObj.campos.map((c) => c.nombre).join(', ') || '(ninguno)'}`,
-            'revisa el nombre del campo en la declaración de la estructura',
-            expr.tramoCampo,
-          );
-          return this.anotar(expr.id, 'campo', TIPO_ERROR, expr.campo, expr.tramo);
-        }
-        return this.anotar(
-          expr.id,
-          'campo',
-          campo.tipo,
-          `${tObj.nombre}.${campo.nombre}: ${formatearTipo(campo.tipo)}`,
-          expr.tramo,
-        );
-      }
-      case 'literal-estructura': {
-        const est = this.estructuras.get(expr.nombre);
-        if (est === undefined) {
-          for (const c of expr.campos) this.comprobarExpresion(c.valor);
-          this.error(
-            'estructura-no-declarada',
-            `no existe ninguna estructura llamada «${expr.nombre}»`,
-            'una estructura debe declararse antes de construir valores de ella',
-            `declara \`estructura ${expr.nombre} { ... }\` antes de usarla`,
-            expr.tramo,
-          );
-          return this.anotar(expr.id, 'literal-estructura', TIPO_ERROR, expr.nombre, expr.tramo);
-        }
-        const presentes = new Set<string>();
-        for (const init of expr.campos) {
-          const tVal = this.comprobarExpresion(init.valor);
-          if (presentes.has(init.nombre)) {
-            this.error(
-              'campo-duplicado',
-              `el campo «${init.nombre}» aparece más de una vez en ${est.nombre}`,
-              'cada campo debe inicializarse exactamente una vez',
-              'deja solo una entrada para ese campo',
-              init.tramo,
-            );
-            continue;
-          }
-          presentes.add(init.nombre);
-          const decl = est.campos.find((c) => c.nombre === init.nombre);
-          if (decl === undefined) {
-            this.error(
-              'campo-desconocido',
-              `«${est.nombre}» no tiene ningún campo «${init.nombre}»`,
-              `campos válidos: ${est.campos.map((c) => c.nombre).join(', ') || '(ninguno)'}`,
-              'quita ese campo o corrige su nombre',
-              init.tramo,
-            );
-          } else if (!tiposCompatibles(decl.tipo, tVal)) {
-            this.error(
-              'tipo-incompatible',
-              `el campo «${init.nombre}» de ${est.nombre} espera ${formatearTipo(decl.tipo)}, no ${formatearTipo(tVal)}`,
-              'cada campo debe recibir un valor de su tipo exacto',
-              sugerenciaConversion(decl.tipo, tVal),
-              init.valor.tramo,
-            );
-          }
-        }
-        for (const decl of est.campos) {
-          if (!presentes.has(decl.nombre)) {
-            this.error(
-              'campo-faltante',
-              `falta el campo «${decl.nombre}» al construir ${est.nombre}`,
-              'en L todos los campos de una estructura deben inicializarse explícitamente',
-              `añade \`${decl.nombre}: ...\` dentro de las llaves`,
-              expr.tramo,
-            );
-          }
-        }
-        return this.anotar(expr.id, 'literal-estructura', est, est.nombre, expr.tramo);
-      }
-      case 'con': {
-        const tBase = this.comprobarExpresion(expr.base);
-        if (tBase.clase === 'error') {
-          for (const c of expr.campos) this.comprobarExpresion(c.valor);
-          return this.anotar(expr.id, 'con', TIPO_ERROR, 'con', expr.tramo);
-        }
-        if (tBase.clase !== 'estructura') {
-          for (const c of expr.campos) this.comprobarExpresion(c.valor);
-          this.error(
-            'acceso-no-estructura',
-            `\`con\` solo se aplica a estructuras, no a ${formatearTipo(tBase)}`,
-            '`e con { ... }` crea una copia de una estructura con algunos campos cambiados',
-            'usa una expresión cuyo tipo sea una estructura a la izquierda de `con`',
-            expr.base.tramo,
-          );
-          return this.anotar(expr.id, 'con', TIPO_ERROR, 'con', expr.tramo);
-        }
-        const vistos = new Set<string>();
-        for (const init of expr.campos) {
-          const tVal = this.comprobarExpresion(init.valor);
-          if (vistos.has(init.nombre)) {
-            this.error(
-              'campo-duplicado',
-              `el campo «${init.nombre}» aparece repetido en \`con\``,
-              'cada campo a sustituir se indica una sola vez',
-              'elimina el campo duplicado',
-              init.tramo,
-            );
-            continue;
-          }
-          vistos.add(init.nombre);
-          const decl = tBase.campos.find((c) => c.nombre === init.nombre);
-          if (decl === undefined) {
-            this.error(
-              'campo-desconocido',
-              `«${tBase.nombre}» no tiene ningún campo «${init.nombre}»`,
-              `campos válidos: ${tBase.campos.map((c) => c.nombre).join(', ') || '(ninguno)'}`,
-              'revisa el nombre del campo',
-              init.tramo,
-            );
-          } else if (!tiposCompatibles(decl.tipo, tVal)) {
-            this.error(
-              'tipo-incompatible',
-              `el campo «${init.nombre}» espera ${formatearTipo(decl.tipo)}, no ${formatearTipo(tVal)}`,
-              'el nuevo valor debe tener el mismo tipo que el campo original',
-              sugerenciaConversion(decl.tipo, tVal),
-              init.valor.tramo,
-            );
-          }
-        }
-        return this.anotar(expr.id, 'con', tBase, `${tBase.nombre} con {…}`, expr.tramo);
-      }
-      case 'funcion-anonima':
-        return this.comprobarFuncionORegla(
-          expr.id,
-          `clausura#${expr.id}`,
-          false,
-          expr.parametros,
-          expr.retorno,
-          expr.cuerpo,
-          expr.tramo,
-        );
+        return this.llamada(expresion);
+      case 'campo':
+        return this.campo(expresion);
+      case 'literal-estructura':
+        return this.estructuraNueva(expresion);
+      case 'con':
+        return this.copia(expresion);
     }
   }
 
-  private comprobarBinaria(expr: Extract<Expresion, { readonly clase: 'binaria' }>): TipoDeL {
-    const izq = this.comprobarExpresion(expr.izquierdo);
-    const der = this.comprobarExpresion(expr.derecho);
-    if (izq.clase === 'error' || der.clase === 'error') {
-      return this.anotar(expr.id, 'binaria', TIPO_ERROR, expr.operador, expr.tramo);
+  private identificador(expresion: ExpresionIdentificador): TipoDeL {
+    const { id, nombre, tramo } = expresion;
+    const uso = this.nombres.usos.get(id);
+    if (uso?.clase === 'sobrecargada') this.error(sobrecargadaSuelta(uso.nombre, tramo));
+    const tipo = uso?.clase === 'simbolo' ? (this.tiposDeSimbolos.get(uso.simbolo) ?? ERRONEO) : ERRONEO;
+    const texto = esErroneo(tipo)
+      ? `${codigo(nombre)} no tiene tipo`
+      : `${codigo(nombre)} se declaró ${decir(tipo)}`;
+    return this.juzgar('nombre', expresion, [{ texto, nodo: null, seCumple: !esErroneo(tipo) }], tipo);
+  }
+
+  private unaria(expresion: ExpresionUnaria): TipoDeL {
+    const { operador, operando } = expresion;
+    const recibido = this.valor(operando);
+    if (operador === 'no') {
+      const vale = encaja(BOOL, recibido);
+      if (!vale) this.error(operandoDe('no', BOOL, recibido, operando));
+      return this.juzgar('negacion', expresion, [this.premisa(operando, recibido, vale)], BOOL);
     }
-    const op = expr.operador;
-    if (op === 'y' || op === 'o') {
-      if (!esTipoPrimitivo(izq, 'Bool') || !esTipoPrimitivo(der, 'Bool')) {
-        this.error(
-          'tipos-incompatibles-operador',
-          `\`${op}\` espera dos \`Bool\`, pero recibió ${formatearTipo(izq)} y ${formatearTipo(der)}`,
-          'los operadores lógicos de L solo aceptan valores booleanos',
-          'convierte cada operando en una comparación explícita',
-          expr.tramoOperador,
-        );
-        return this.anotar(expr.id, 'logico', TIPO_ERROR, op, expr.tramo);
-      }
-      return this.anotar(expr.id, 'logico', TIPO_BOOL, `Bool ${op} Bool -> Bool`, expr.tramo);
-    }
-    if (op === '++') {
-      if (!esTipoPrimitivo(izq, 'Texto') || !esTipoPrimitivo(der, 'Texto')) {
-        this.error(
-          'tipos-incompatibles-operador',
-          `\`++\` solo une dos \`Texto\`, pero recibió ${formatearTipo(izq)} y ${formatearTipo(der)}`,
-          'L no convierte números ni booleanos a texto de forma automática',
-          'envuelve el operando que no sea texto con `texto(...)`',
-          expr.tramoOperador,
-        );
-        return this.anotar(expr.id, 'concatena', TIPO_ERROR, '++', expr.tramo);
-      }
-      return this.anotar(expr.id, 'concatena', TIPO_TEXTO, 'Texto ++ Texto -> Texto', expr.tramo);
-    }
-    if (op === '==' || op === '!=') {
-      if (!esTipoComparable(izq) || !esTipoComparable(der)) {
-        this.error(
-          'tipo-no-comparable',
-          `no se puede comparar con \`${op}\` valores de tipo ${formatearTipo(izq)} y ${formatearTipo(der)}`,
-          'en L solo se comparan con `==` y `!=` los tipos `Ent`, `Num`, `Bool` y `Texto`, nunca estructuras ni funciones',
-          'compara los campos de la estructura uno a uno',
-          expr.tramoOperador,
-        );
-        return this.anotar(expr.id, 'igualdad', TIPO_ERROR, op, expr.tramo);
-      }
-      if (!tiposDeLIguales(izq, der)) {
-        this.error(
-          'tipos-incompatibles-operador',
-          `no se puede comparar ${formatearTipo(izq)} con ${formatearTipo(der)} usando \`${op}\``,
-          'los dos lados de una comparación deben tener el mismo tipo',
-          sugerenciaConversion(izq, der),
-          expr.tramoOperador,
-        );
-        return this.anotar(expr.id, 'igualdad', TIPO_ERROR, op, expr.tramo);
-      }
-      return this.anotar(
-        expr.id,
-        'igualdad',
-        TIPO_BOOL,
-        `${formatearTipo(izq)} ${op} ${formatearTipo(der)} -> Bool`,
-        expr.tramo,
-      );
-    }
-    if (op === '<' || op === '<=' || op === '>' || op === '>=') {
-      if (!esTipoNumerico(izq) || !esTipoNumerico(der) || !tiposDeLIguales(izq, der)) {
-        this.error(
-          'tipos-incompatibles-operador',
-          `\`${op}\` espera dos \`Ent\` o dos \`Num\`, pero recibió ${formatearTipo(izq)} y ${formatearTipo(der)}`,
-          'no hay conversiones implícitas entre `Ent` y `Num`',
-          sugerenciaConversion(izq, der),
-          expr.tramoOperador,
-        );
-        return this.anotar(expr.id, 'orden', TIPO_ERROR, op, expr.tramo);
-      }
-      return this.anotar(
-        expr.id,
-        'orden',
-        TIPO_BOOL,
-        `${formatearTipo(izq)} ${op} ${formatearTipo(der)} -> Bool`,
-        expr.tramo,
-      );
-    }
-    // +, -, *, /, %
-    if (!esTipoNumerico(izq) || !esTipoNumerico(der) || !tiposDeLIguales(izq, der)) {
-      this.error(
-        'tipos-incompatibles-operador',
-        `\`${op}\` espera dos \`Ent\` o dos \`Num\`, pero recibió ${formatearTipo(izq)} y ${formatearTipo(der)}`,
-        'en L no hay conversiones implícitas entre tipos numéricos',
-        sugerenciaConversion(izq, der),
-        expr.tramoOperador,
-      );
-      return this.anotar(expr.id, 'aritmetica', TIPO_ERROR, op, expr.tramo);
-    }
-    return this.anotar(
-      expr.id,
-      'aritmetica',
-      izq,
-      `${formatearTipo(izq)} ${op} ${formatearTipo(der)} -> ${formatearTipo(izq)}`,
-      expr.tramo,
+    const vale = esNumerico(recibido);
+    if (!vale && !esErroneo(recibido)) this.error(signoDe(recibido, operando.tramo));
+    return this.juzgar(
+      'signo',
+      expresion,
+      [this.premisa(operando, recibido, vale)],
+      vale ? recibido : ERRONEO,
     );
   }
 
-  private comprobarLlamada(expr: ExpresionLlamada): TipoDeL {
-    if (expr.funcion.clase === 'identificador') {
-      const uso = this.res.usos.get(expr.funcion.id);
-      if (uso?.clase === 'sobrecargada') {
-        return this.comprobarSobrecarga(expr, uso.nombre);
-      }
-      if (uso?.clase === 'simbolo') {
-        const sim = this.res.simbolos.get(uso.simboloId);
-        if (sim?.origen === 'nativa') {
-          const nativaSimple = NATIVA_SIMPLE_POR_NOMBRE.get(sim.nombre);
-          if (nativaSimple !== undefined) this.nativasPorLlamada.set(expr.id, nativaSimple);
-        }
-      }
-    }
-
-    const tipoFn = this.comprobarExpresion(expr.funcion);
-    const tiposArgs = expr.argumentos.map((a) => this.comprobarExpresion(a));
-    if (tipoFn.clase === 'error') {
-      return this.anotar(expr.id, 'llamada', TIPO_ERROR, 'llamada', expr.tramo);
-    }
-    if (tipoFn.clase !== 'funcion') {
-      this.error(
-        'no-es-funcion',
-        `no se puede llamar a un valor de tipo ${formatearTipo(tipoFn)}`,
-        'solo los valores con tipo `fn(...)` se pueden invocar con paréntesis',
-        'revisa si querías leer una variable en lugar de llamarla',
-        expr.funcion.tramo,
-      );
-      return this.anotar(expr.id, 'llamada', TIPO_ERROR, 'llamada', expr.tramo);
-    }
-    if (tipoFn.parametros.length !== tiposArgs.length) {
-      this.error(
-        'aridad-incorrecta',
-        `la función espera ${tipoFn.parametros.length} argumento(s), pero recibió ${tiposArgs.length}`,
-        'el número de argumentos debe coincidir exactamente con la firma',
-        `pasa ${tipoFn.parametros.length} argumento(s) del tipo (${tipoFn.parametros.map(formatearTipo).join(', ')})`,
-        expr.tramo,
-      );
-      return this.anotar(expr.id, 'llamada', tipoFn.retorno, 'llamada', expr.tramo);
-    }
-    for (let i = 0; i < tiposArgs.length; i += 1) {
-      const esperado = tipoFn.parametros[i];
-      const recibido = tiposArgs[i];
-      const argNodo = expr.argumentos[i];
-      if (
-        esperado !== undefined &&
-        recibido !== undefined &&
-        argNodo !== undefined &&
-        !tiposCompatibles(esperado, recibido)
-      ) {
-        this.error(
-          'tipo-incompatible',
-          `el argumento ${i + 1} espera ${formatearTipo(esperado)}, pero recibió ${formatearTipo(recibido)}`,
-          'cada argumento debe coincidir con el tipo del parámetro correspondiente',
-          sugerenciaConversion(esperado, recibido),
-          argNodo.tramo,
+  private binaria(expresion: ExpresionBinaria): TipoDeL {
+    const { operador, tramoOperador, izquierdo, derecho } = expresion;
+    const deIzquierdo = this.valor(izquierdo);
+    const deDerecho = this.valor(derecho);
+    const lados = { operador, tramoOperador, izquierdo, derecho, deIzquierdo, deDerecho };
+    switch (operador) {
+      case 'y':
+      case 'o':
+        return this.juzgar('logica', expresion, this.losDosDe(BOOL, lados), BOOL);
+      case '++':
+        return this.juzgar('union', expresion, this.losDosDe(TEXTO, lados), TEXTO);
+      case '==':
+      case '!=':
+        return this.juzgar('igualdad', expresion, this.losDosIguales(lados, esComparable, noSeCompara), BOOL);
+      case '<':
+      case '<=':
+      case '>':
+      case '>=':
+        return this.juzgar(
+          'orden',
+          expresion,
+          this.losDosIguales(lados, esNumerico, operandosDeNumero),
+          BOOL,
         );
+      case '+':
+      case '-':
+      case '*':
+      case '/':
+      case '%': {
+        const premisas = this.losDosIguales(lados, esNumerico, operandosDeNumero);
+        const sale = premisas.every(({ seCumple }) => seCumple) ? deIzquierdo : ERRONEO;
+        return this.juzgar('aritmetica', expresion, premisas, sale);
       }
     }
-    return this.anotar(expr.id, 'llamada', tipoFn.retorno, `-> ${formatearTipo(tipoFn.retorno)}`, expr.tramo);
   }
 
-  private comprobarSobrecarga(expr: ExpresionLlamada, nombre: NombreNativaSobrecargada): TipoDeL {
-    const args = expr.argumentos.map((a) => this.comprobarExpresion(a));
-    if (args.some((t) => t.clase === 'error')) {
-      return this.anotar(expr.id, 'sobrecarga', TIPO_ERROR, nombre, expr.tramo);
-    }
+  private losDosDe(esperado: TipoDeL, lados: Lados): readonly Premisa[] {
+    const { operador, izquierdo, derecho, deIzquierdo, deDerecho } = lados;
+    return [
+      { expresion: izquierdo, recibido: deIzquierdo },
+      { expresion: derecho, recibido: deDerecho },
+    ].map(({ expresion, recibido }) => {
+      const vale = encaja(esperado, recibido);
+      if (!vale) this.error(operandoDe(operador, esperado, recibido, expresion));
+      return this.premisa(expresion, recibido, vale);
+    });
+  }
 
-    if (nombre === 'texto') {
-      if (args.length !== 1 || args[0] === undefined) {
-        this.error(
-          'aridad-incorrecta',
-          `\`texto\` espera 1 argumento, pero recibió ${args.length}`,
-          'convierte un único valor primitivo a `Texto`',
-          'escribe `texto(valor)`',
-          expr.tramo,
-        );
-        return this.anotar(expr.id, 'sobrecarga', TIPO_TEXTO, nombre, expr.tramo);
-      }
-      const a0 = args[0];
-      if (esTipoPrimitivo(a0, 'Ent')) {
-        this.nativasPorLlamada.set(expr.id, 'texto_e');
-        return this.anotar(expr.id, 'sobrecarga', TIPO_TEXTO, 'texto(Ent) -> Texto', expr.tramo);
-      }
-      if (esTipoPrimitivo(a0, 'Num')) {
-        this.nativasPorLlamada.set(expr.id, 'texto_n');
-        return this.anotar(expr.id, 'sobrecarga', TIPO_TEXTO, 'texto(Num) -> Texto', expr.tramo);
-      }
-      if (esTipoPrimitivo(a0, 'Bool')) {
-        this.nativasPorLlamada.set(expr.id, 'texto_b');
-        return this.anotar(expr.id, 'sobrecarga', TIPO_TEXTO, 'texto(Bool) -> Texto', expr.tramo);
-      }
-      if (esTipoPrimitivo(a0, 'Texto')) {
-        this.nativasPorLlamada.set(expr.id, 'texto_t');
-        return this.anotar(expr.id, 'sobrecarga', TIPO_TEXTO, 'texto(Texto) -> Texto', expr.tramo);
-      }
-      this.error(
-        'sobrecarga-sin-coincidencia',
-        `\`texto\` no admite valores de tipo ${formatearTipo(a0)}`,
-        'solo convierte `Ent`, `Num`, `Bool` o `Texto`',
-        'formatea cada campo primitivo por separado y únelos con `++`',
-        expr.tramo,
-      );
-      return this.anotar(expr.id, 'sobrecarga', TIPO_ERROR, nombre, expr.tramo);
-    }
+  private losDosIguales(
+    lados: Lados,
+    admite: (tipo: TipoDeL) => boolean,
+    queja: (lados: Lados) => ErrorDeL,
+  ): readonly Premisa[] {
+    const { izquierdo, derecho, deIzquierdo, deDerecho } = lados;
+    const conocidos = !esErroneo(deIzquierdo) && !esErroneo(deDerecho);
+    const iguales = encaja(deIzquierdo, deDerecho);
+    if (conocidos && !(iguales && admite(deIzquierdo) && admite(deDerecho))) this.error(queja(lados));
+    return [
+      this.premisa(izquierdo, deIzquierdo, admite(deIzquierdo)),
+      this.premisa(derecho, deDerecho, admite(deDerecho)),
+      { texto: 'los dos lados son del mismo tipo', nodo: null, seCumple: conocidos && iguales },
+    ];
+  }
 
-    if (nombre === 'abs') {
-      if (args.length !== 1 || args[0] === undefined) {
-        this.error(
-          'aridad-incorrecta',
-          `\`abs\` espera 1 argumento, pero recibió ${args.length}`,
-          'calcula el valor absoluto de un `Ent` o un `Num`',
-          'escribe `abs(x)`',
-          expr.tramo,
-        );
-        return this.anotar(expr.id, 'sobrecarga', TIPO_ERROR, nombre, expr.tramo);
-      }
-      const a0 = args[0];
-      if (esTipoPrimitivo(a0, 'Ent')) {
-        this.nativasPorLlamada.set(expr.id, 'abs_e');
-        return this.anotar(expr.id, 'sobrecarga', TIPO_ENT, 'abs(Ent) -> Ent', expr.tramo);
-      }
-      if (esTipoPrimitivo(a0, 'Num')) {
-        this.nativasPorLlamada.set(expr.id, 'abs_n');
-        return this.anotar(expr.id, 'sobrecarga', TIPO_NUM, 'abs(Num) -> Num', expr.tramo);
-      }
-      this.error(
-        'sobrecarga-sin-coincidencia',
-        `\`abs\` espera \`Ent\` o \`Num\`, pero recibió ${formatearTipo(a0)}`,
-        'el valor absoluto solo se define sobre tipos numéricos',
-        'pasa un valor de tipo `Ent` o `Num`',
-        expr.tramo,
-      );
-      return this.anotar(expr.id, 'sobrecarga', TIPO_ERROR, nombre, expr.tramo);
+  private llamada(expresion: ExpresionLlamada): TipoDeL {
+    const { id, funcion, argumentos, tramo } = expresion;
+    const uso = funcion.clase === 'identificador' ? this.nombres.usos.get(funcion.id) : undefined;
+    if (uso?.clase === 'sobrecargada') return this.sobrecarga(expresion, uso.nombre);
+    const simbolo = uso === undefined ? undefined : this.nombres.simbolos.get(uso.simbolo);
+    const nativa = simbolo?.origen === 'nativa' ? comoNativa(simbolo.nombre) : null;
+    if (nativa !== null) this.nativas.set(id, nativa);
+    const deFuncion = this.valor(funcion);
+    const nombre = this.cita(funcion);
+    if (deFuncion.clase !== 'funcion') {
+      if (!esErroneo(deFuncion)) this.error(noEsFuncion(deFuncion, funcion));
+      const premisas = [
+        this.premisa(funcion, deFuncion, false),
+        ...argumentos.map((argumento) => this.premisa(argumento, this.valor(argumento), true)),
+      ];
+      return this.juzgar('llamada', expresion, premisas, ERRONEO);
     }
+    const { parametros, retorno } = deFuncion;
+    const tantos = parametros.length === argumentos.length;
+    const premisas = argumentos.map((argumento, lugar) => {
+      const sitio = {
+        que: `El argumento ${lugar + 1} de ${nombre}`,
+        motivo: 'Cada argumento tiene que ser del tipo de su parámetro.',
+      };
+      // Si sobran o faltan argumentos no se sabe cuál va con cuál, y basta con decir eso.
+      return this.exigir(sitio, tantos ? (parametros[lugar] ?? ERRONEO) : ERRONEO, argumento);
+    });
+    if (!tantos) {
+      const cuantos = { esperados: parametros.length, recibidos: argumentos.length };
+      const sugerencia =
+        parametros.length === 0
+          ? 'Deja los paréntesis vacíos.'
+          : `Dale ${enumerar(parametros.map((parametro) => `un ${decir(parametro)}`))}.`;
+      this.error(
+        numeroDeArgumentos(nombre, cuantos, sugerencia, { inicio: funcion.tramo.fin, fin: tramo.fin }),
+      );
+    }
+    const deLlamada = this.premisa(funcion, deFuncion, true);
+    const enNumero = { texto: 'hay un argumento por parámetro', nodo: null, seCumple: tantos };
+    return this.juzgar('llamada', expresion, [deLlamada, ...premisas, enNumero], retorno);
+  }
 
-    // `min` o `max`
-    if (args.length !== 2 || args[0] === undefined || args[1] === undefined) {
-      this.error(
-        'aridad-incorrecta',
-        `\`${nombre}\` espera 2 argumentos, pero recibió ${args.length}`,
-        `\`${nombre}\` compara dos \`Ent\` o dos \`Num\``,
-        `escribe \`${nombre}(a, b)\``,
-        expr.tramo,
-      );
-      return this.anotar(expr.id, 'sobrecarga', TIPO_ERROR, nombre, expr.tramo);
+  private sobrecarga(expresion: ExpresionLlamada, nombre: Sobrecargada): TipoDeL {
+    const { id, funcion, argumentos, tramo } = expresion;
+    const { argumentos: esperados, versiones } = VERSIONES[nombre];
+    const recibidos = argumentos.map((argumento) => ({ expresion: argumento, tipo: this.valor(argumento) }));
+    const conocidos = recibidos.every(({ tipo }) => !esErroneo(tipo));
+    const enNumero = recibidos.length === esperados;
+    const elegida = versiones.find(({ parametro }) => recibidos.every(({ tipo }) => encaja(parametro, tipo)));
+    const vale = enNumero && conocidos && elegida !== undefined;
+    if (vale) this.nativas.set(id, elegida.nombre);
+    if (!enNumero) {
+      const forma = codigo(esperados === 1 ? `${nombre}(x)` : `${nombre}(a, b)`);
+      const cuantos = { esperados, recibidos: recibidos.length };
+      const parentesis = { inicio: funcion.tramo.fin, fin: tramo.fin };
+      this.error(numeroDeArgumentos(codigo(nombre), cuantos, `Escribe ${forma}.`, parentesis));
+    } else if (conocidos && elegida === undefined) {
+      this.error(sinVersion(nombre, recibidos, tramo));
     }
-    const [a0, a1] = args;
-    if (esTipoPrimitivo(a0, 'Ent') && esTipoPrimitivo(a1, 'Ent')) {
-      this.nativasPorLlamada.set(expr.id, nombre === 'min' ? 'min_e' : 'max_e');
-      return this.anotar(expr.id, 'sobrecarga', TIPO_ENT, `${nombre}(Ent, Ent) -> Ent`, expr.tramo);
-    }
-    if (esTipoPrimitivo(a0, 'Num') && esTipoPrimitivo(a1, 'Num')) {
-      this.nativasPorLlamada.set(expr.id, nombre === 'min' ? 'min_n' : 'max_n');
-      return this.anotar(expr.id, 'sobrecarga', TIPO_NUM, `${nombre}(Num, Num) -> Num`, expr.tramo);
-    }
-    this.error(
-      'sobrecarga-sin-coincidencia',
-      `\`${nombre}\` espera dos \`Ent\` o dos \`Num\`, pero recibió ${formatearTipo(a0)} y ${formatearTipo(a1)}`,
-      'los dos argumentos deben tener el mismo tipo numérico',
-      sugerenciaConversion(a0, a1),
-      expr.tramo,
-    );
-    return this.anotar(expr.id, 'sobrecarga', TIPO_ERROR, nombre, expr.tramo);
+    const premisas = [
+      ...recibidos.map(({ expresion: argumento, tipo }) => this.premisa(argumento, tipo, true)),
+      {
+        texto: vale
+          ? `la versión para ${decir(elegida.parametro)} es ${codigo(elegida.nombre)}`
+          : `ninguna versión de ${codigo(nombre)} admite eso`,
+        nodo: null,
+        seCumple: vale,
+      },
+    ];
+    const retorno = nombre === 'texto' ? TEXTO : vale ? elegida.retorno : ERRONEO;
+    return this.juzgar('sobrecarga', expresion, premisas, retorno);
+  }
+
+  private campo(expresion: ExpresionCampo): TipoDeL {
+    const { objeto, campo, tramoCampo } = expresion;
+    const deObjeto = this.valor(objeto);
+    const esEstructura = deObjeto.clase === 'estructura';
+    const encontrado = esEstructura ? deObjeto.campos.find(({ nombre }) => nombre === campo) : undefined;
+    if (esEstructura && encontrado === undefined) this.error(this.noTiene(deObjeto, campo, tramoCampo));
+    if (!esEstructura && !esErroneo(deObjeto)) this.error(noTieneCampos('El punto', deObjeto, objeto.tramo));
+    const tipo = encontrado?.tipo ?? ERRONEO;
+    const texto =
+      encontrado === undefined
+        ? `no hay un campo ${codigo(campo)}`
+        : `su campo ${codigo(campo)} es ${decir(tipo)}`;
+    const premisas = [
+      this.premisa(objeto, deObjeto, esEstructura),
+      { texto, nodo: null, seCumple: encontrado !== undefined },
+    ];
+    return this.juzgar('campo', expresion, premisas, tipo);
+  }
+
+  private noTiene(deTipo: TipoDeEstructura, campo: string, tramo: Tramo): ErrorDeL {
+    const nombres = deTipo.campos.map(({ nombre }) => nombre);
+    return campoDesconocido(deTipo, campo, masParecido(campo, nombres), tramo);
+  }
+
+  /** Los valores que se dan a los campos de una estructura, sea nueva o copiada. */
+  private inicializadores(
+    deTipo: TipoDeEstructura | null,
+    campos: readonly Inicializador[],
+  ): readonly Premisa[] {
+    const vistos = new Map<string, Tramo>();
+    return campos.map(({ nombre, tramoNombre, valor }) => {
+      const recibido = this.valor(valor);
+      const primero = vistos.get(nombre);
+      if (primero !== undefined) this.error(campoRepetido(nombre, primero, tramoNombre));
+      vistos.set(nombre, primero ?? tramoNombre);
+      const declarado = deTipo?.campos.find((campo) => campo.nombre === nombre);
+      if (deTipo === null) return this.premisa(valor, recibido, true);
+      if (declarado === undefined) {
+        this.error(this.noTiene(deTipo, nombre, tramoNombre));
+        return { texto: `no hay un campo ${codigo(nombre)}`, nodo: valor.id, seCumple: false };
+      }
+      const sitio = { que: `El campo ${codigo(nombre)} de ${codigo(deTipo.nombre)}`, motivo: DE_CAMPO };
+      return this.ajustar(sitio, declarado.tipo, valor, recibido);
+    });
+  }
+
+  private estructuraNueva(expresion: ExpresionEstructura): TipoDeL {
+    const { nombre, tramoNombre, campos } = expresion;
+    const deTipo = this.estructuras.get(nombre) ?? null;
+    if (deTipo === null) this.error(this.estructuraQueNoEsta(nombre, tramoNombre));
+    const premisas = this.inicializadores(deTipo, campos);
+    const dados = new Set(campos.map((campo) => campo.nombre));
+    const faltan = deTipo?.campos.filter((campo) => !dados.has(campo.nombre)) ?? [];
+    if (faltan.length > 0) this.error(faltanCampos(nombre, faltan, tramoNombre));
+    const completa = {
+      texto: 'están todos los campos',
+      nodo: null,
+      seCumple: deTipo !== null && faltan.length === 0,
+    };
+    return this.juzgar('estructura', expresion, [...premisas, completa], deTipo ?? ERRONEO);
+  }
+
+  private estructuraQueNoEsta(nombre: string, tramo: Tramo): ErrorDeL {
+    const despues = this.declaradas.get(nombre);
+    if (despues !== undefined) return tipoDespues(nombre, despues, tramo);
+    return estructuraSinDeclarar(nombre, masParecido(nombre, this.estructuras.keys()), tramo);
+  }
+
+  private copia(expresion: ExpresionCon): TipoDeL {
+    const { base, campos } = expresion;
+    const deBase = this.valor(base);
+    const deTipo = deBase.clase === 'estructura' ? deBase : null;
+    if (deTipo === null && !esErroneo(deBase)) this.error(noTieneCampos('`con`', deBase, base.tramo));
+    const premisas = [this.premisa(base, deBase, deTipo !== null), ...this.inicializadores(deTipo, campos)];
+    return this.juzgar('copia', expresion, premisas, deTipo ?? ERRONEO);
   }
 }
 
-function sugerenciaConversion(a: TipoDeL, b: TipoDeL): string {
-  if (
-    (esTipoPrimitivo(a, 'Ent') && esTipoPrimitivo(b, 'Num')) ||
-    (esTipoPrimitivo(a, 'Num') && esTipoPrimitivo(b, 'Ent'))
-  ) {
-    return 'convierte explícitamente con `num(...)` para operar en `Num` o con `ent(...)` para pasar a `Ent`';
-  }
-  return 'asegúrate de que ambos lados tengan el mismo tipo';
+/** Si una función se puede usar como regla. Lo que ya tiene un error no cuenta. */
+function esDeRegla({ parametros, retorno }: TipoDeFuncion): boolean {
+  const [particula = NADA, tiempo = NADA] = parametros;
+  return (
+    parametros.length === 2 &&
+    encaja(PARTICULA, particula) &&
+    encaja(NUM, tiempo) &&
+    encaja(PARTICULA, retorno)
+  );
 }
 
-export function comprobarPrograma(programa: Programa, resolucion: ResultadoResolucion): ResultadoTipos {
-  return new Comprobador(resolucion).comprobarPrograma(programa);
+export interface PorComprobar {
+  readonly texto: string;
+  readonly programa: Programa;
+  readonly nombres: NombresResueltos;
 }
 
-/* -------------------------------------------------------------------------- */
-/* Motor paso a paso (`ins-comprobador-de-tipos-de-l`)                        */
-/* -------------------------------------------------------------------------- */
-
-export interface ConfiguracionTipos {
-  readonly fuente: string;
-}
-
-export interface EstadoTipos {
-  readonly juicios: readonly JuicioDeTipo[];
-  readonly paso: number;
-  readonly errores: readonly ErrorDeL[];
-  readonly terminado: boolean;
-}
-
-export type AccionTipos = 'avanzar';
-
-export type SucesoTipos =
-  | { readonly tipo: 'juicio'; readonly juicio: JuicioDeTipo }
-  | { readonly tipo: 'sin-efecto'; readonly motivo: string };
-
-export const motorTipos: Motor<ConfiguracionTipos, EstadoTipos, AccionTipos, SucesoTipos> = {
-  id: 'ins-comprobador-de-tipos-de-l',
-
-  iniciar: ({ fuente }) => {
-    const sint = analizarCodigo(fuente);
-    const res = resolverPrograma(sint.programa);
-    const tipos = comprobarPrograma(sint.programa, res);
-    return {
-      juicios: tipos.juicios,
-      paso: 0,
-      errores: [...sint.errores, ...res.errores, ...tipos.errores],
-      terminado: tipos.juicios.length === 0,
-    };
-  },
-
-  reducir: (estado, _accion) => {
-    if (estado.terminado) {
-      return {
-        estado,
-        sucesos: [{ tipo: 'sin-efecto', motivo: 'El comprobador ya revisó todos los nodos.' }],
-      };
-    }
-    const juicio = estado.juicios[estado.paso];
-    if (juicio === undefined) return { estado: { ...estado, terminado: true }, sucesos: [] };
-    const siguientePaso = estado.paso + 1;
-    return {
-      estado: { ...estado, paso: siguientePaso, terminado: siguientePaso >= estado.juicios.length },
-      sucesos: [{ tipo: 'juicio', juicio }],
-    };
-  },
-
-  siguiente: (estado) => (estado.terminado ? null : 'avanzar'),
-
-  momento: (estado) => estado.paso,
-
-  narrar: (suceso) => {
-    if (suceso.tipo === 'sin-efecto') return { texto: suceso.motivo };
-    const { juicio } = suceso;
-    if (juicio.esError) {
-      return {
-        texto: `Falla la regla «${juicio.regla}» en ${formatearPosicion(juicio.tramo.inicio)}: ${juicio.premisas}.`,
-      };
-    }
-    return {
-      texto: `Regla «${juicio.regla}» deduce ${juicio.tipo} (${juicio.premisas}) en ${formatearPosicion(juicio.tramo.inicio)}.`,
-    };
-  },
-
-  piezas: (estado) => ['juicio-actual', ...estado.errores.map((_, i) => `error-${i}`)],
-
-  examinar: (estado, id): PiezaViva | null => {
-    if (id === 'juicio-actual') {
-      const actual = estado.juicios[Math.max(0, estado.paso - 1)];
-      return {
-        id,
-        padre: null,
-        nombre: 'Último juicio de tipos',
-        valor: actual !== undefined ? `${actual.regla} -> ${actual.tipo}` : 'pendiente',
-        explicacion:
-          actual !== undefined
-            ? `${actual.premisas} (${formatearPosicion(actual.tramo.inicio)}).`
-            : 'Aún no se ha evaluado ningún nodo.',
-        partes: [],
-        relaciones: [],
-      };
-    }
-    if (id.startsWith('error-')) {
-      const idx = Number.parseInt(id.slice('error-'.length), 10);
-      const err = estado.errores[idx];
-      if (err === undefined) return null;
-      return {
-        id,
-        padre: null,
-        nombre: `Error de tipos ${idx}`,
-        valor: err.codigo,
-        explicacion: `${err.mensaje}. ${err.sugerencia}.`,
-        partes: [],
-        relaciones: [],
-      };
-    }
-    return null;
-  },
-
-  invariantes: [
-    {
-      nombre: 'el paso no supera el número de juicios',
-      seCumple: (e) => e.paso >= 0 && e.paso <= e.juicios.length,
-    },
-  ],
-};
+export const comprobarTipos = (
+  porComprobar: PorComprobar,
+  alSuceder: (suceso: SucesoDeTipos) => void = () => undefined,
+): TiposComprobados => new Comprobador(porComprobar, alSuceder).comprobar(porComprobar.programa);

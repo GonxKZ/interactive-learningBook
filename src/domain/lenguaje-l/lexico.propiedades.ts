@@ -1,55 +1,102 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
-import { aplanarFicha } from './fichas.ts';
-import { motorLexico, tokenizar } from './lexico.ts';
-import { longitudUtf8 } from './posicion.ts';
+import { fraseDe } from './_pruebas/frases.ts';
+import { avanzar, partirEnFichas } from './lexico.ts';
+import { PRINCIPIO, trozoDe } from './posicion.ts';
 
-describe('propiedades del analizador léxico de L', () => {
-  test.prop([fc.string({ unit: 'grapheme', maxLength: 120 })], { numRuns: 200 })(
-    'cualquier texto termina en fichas o errores sin lanzar excepciones y con posiciones crecientes',
+/** Texto con muchos trozos de L y muchos que no lo son. */
+const casiL = fc
+  .array(
+    fc.oneof(
+      fc.constantFrom(
+        'si',
+        'sino',
+        'y',
+        '_',
+        '1',
+        '0',
+        '.',
+        '..',
+        '"',
+        '\\',
+        '\\u{41}',
+        '#',
+        '//',
+        '/*',
+        '*/',
+      ),
+      fc.constantFrom(
+        '\n',
+        '\r\n',
+        '\r',
+        '\t',
+        ' ',
+        '\u00A0',
+        '−',
+        '“',
+        '”',
+        '&&',
+        '!',
+        '[',
+        "'",
+        'e+',
+        '🚀',
+        'n\u0303',
+      ),
+      fc.string({ unit: 'grapheme', maxLength: 5 }),
+    ),
+    { maxLength: 40 },
+  )
+  .map((trozos) => trozos.join(''));
+
+describe('partir en fichas cualquier texto', () => {
+  test.prop([casiL], { numRuns: 500 })(
+    'cubre el texto en orden, sin pisarse y sin perder el sitio',
     (fuente) => {
-      const resultado = tokenizar(fuente);
-      expect(resultado.fichas.length).toBeGreaterThanOrEqual(1);
-      const ultima = resultado.fichas[resultado.fichas.length - 1];
-      expect(ultima?.tipo).toBe('fin');
-      const maxBytes = longitudUtf8(resultado.fuenteNormalizada);
-      for (let i = 0; i < resultado.fichas.length; i += 1) {
-        const ficha = resultado.fichas[i];
-        expect(ficha).toBeDefined();
-        if (ficha === undefined) continue;
-        expect(ficha.tramo.inicio.linea).toBeGreaterThanOrEqual(1);
-        expect(ficha.tramo.inicio.columna).toBeGreaterThanOrEqual(1);
-        expect(ficha.tramo.inicio.desplazamiento).toBeLessThanOrEqual(ficha.tramo.fin.desplazamiento);
-        expect(ficha.tramo.fin.desplazamiento).toBeLessThanOrEqual(maxBytes);
-        const previa = resultado.fichas[i - 1];
-        if (previa !== undefined) {
-          expect(ficha.tramo.inicio.desplazamiento).toBeGreaterThanOrEqual(previa.tramo.fin.desplazamiento);
+      const { texto, fichas, errores } = partirEnFichas(fuente);
+      let anterior = PRINCIPIO;
+      for (const { tramo } of fichas) {
+        expect(tramo.inicio.indice).toBeGreaterThanOrEqual(anterior.indice);
+        // La posición guardada es la que sale de contar otra vez desde el principio.
+        expect(tramo.inicio).toEqual(avanzar(PRINCIPIO, texto.slice(0, tramo.inicio.indice)));
+        expect(tramo.fin).toEqual(avanzar(tramo.inicio, trozoDe(texto, tramo)));
+        anterior = tramo.fin;
+      }
+      expect(fichas.at(-1)?.clase).toBe('fin');
+      expect(fichas.filter(({ clase }) => clase === 'fin')).toHaveLength(1);
+      expect(fichas.at(-1)?.tramo.fin.indice).toBe(texto.length);
+      for (const { tramo } of errores) expect(trozoDe(texto, tramo)).not.toBe('');
+    },
+  );
+
+  test.prop([casiL], { numRuns: 300 })(
+    'lo que queda entre las fichas son espacios, comentarios o algo señalado como error',
+    (fuente) => {
+      const { texto, fichas, errores } = partirEnFichas(fuente);
+      const senalado = (indice: number): boolean =>
+        errores.some(({ tramo }) => tramo.inicio.indice <= indice && indice < tramo.fin.indice);
+      let desde = 0;
+      for (const { tramo } of fichas) {
+        const hueco = texto
+          .slice(desde, tramo.inicio.indice)
+          .replace(/#[^\n\r]*/gu, (nota) => ' '.repeat(nota.length));
+        for (const [lugar, letra] of hueco.split('').entries()) {
+          expect(/[ \t\n\r]/u.test(letra) || senalado(desde + lugar)).toBe(true);
         }
+        desde = tramo.fin.indice;
       }
     },
   );
 
-  test.prop([fc.string({ maxLength: 80 })], { numRuns: 100 })(
-    'el motor paso a paso coincide con tokenizar y cumple sus invariantes en cada paso',
-    (fuente) => {
-      const directo = tokenizar(fuente);
-      let estado = motorLexico.iniciar({ fuente });
-      for (const inv of motorLexico.invariantes) expect(inv.seCumple(estado)).toBe(true);
-      let pasos = 0;
-      for (
-        let accion = motorLexico.siguiente(estado);
-        accion !== null;
-        accion = motorLexico.siguiente(estado)
-      ) {
-        const trans = motorLexico.reducir(estado, accion);
-        estado = trans.estado;
-        pasos += 1;
-        expect(pasos).toBeLessThanOrEqual(fuente.length + 5);
-        for (const s of trans.sucesos) expect(motorLexico.narrar(s).texto.length).toBeGreaterThan(0);
-        for (const inv of motorLexico.invariantes) expect(inv.seCumple(estado)).toBe(true);
-      }
-      expect(estado.fichas).toEqual(directo.fichas.map(aplanarFicha));
-      expect(estado.errores).toEqual(directo.errores);
+  test.prop([fraseDe('programa')], { numRuns: 200 })(
+    'da las mismas fichas si se escriben separadas por espacios, saltos o comentarios',
+    (lexemas) => {
+      const leidas = (separacion: string): readonly string[] =>
+        partirEnFichas(lexemas.join(separacion)).fichas.map(({ clase, lexema }) => `${clase} ${lexema}`);
+      const conEspacios = leidas(' ');
+      expect(conEspacios.slice(0, -1).map((ficha) => ficha.split(' ').slice(1).join(' '))).toEqual(lexemas);
+      expect(leidas('\n')).toEqual(conEspacios);
+      expect(leidas(' # sino "\r\n')).toEqual(conEspacios);
     },
   );
 });

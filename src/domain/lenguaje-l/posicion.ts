@@ -1,59 +1,52 @@
 /**
- * Posiciones en el texto fuente y errores didácticos del lenguaje L.
+ * Dónde está cada cosa en el texto de un programa de L.
  *
- * Las columnas cuentan escalares Unicode desde 1 y el desplazamiento cuenta bytes UTF-8 desde 0,
- * siempre sobre la fuente normalizada a NFC.
+ * Todo se mide sobre el texto normalizado a NFC. Hay tres medidas porque cada una sirve a alguien: la línea
+ * y la columna, a quien lee; los bytes de UTF-8, a quien mira el archivo en el disco; las unidades UTF-16, a
+ * JavaScript, que corta las cadenas por ahí.
  */
 
 export interface Posicion {
+  /** Desde 1. */
   readonly linea: number;
+  /** Escalares Unicode desde el principio de la línea, contando desde 1. */
   readonly columna: number;
+  /** Bytes de UTF-8 desde el principio del texto. */
   readonly desplazamiento: number;
+  /** Unidades UTF-16 desde el principio: `texto.slice(inicio.indice, fin.indice)`. */
+  readonly indice: number;
 }
 
+/** Desde `inicio`, incluido, hasta `fin`, sin incluir. */
 export interface Tramo {
   readonly inicio: Posicion;
   readonly fin: Posicion;
 }
 
-export type EtapaDeL = 'lexico' | 'sintactico' | 'resolutor' | 'tipos' | 'ejecucion';
+export const PRINCIPIO: Posicion = { linea: 1, columna: 1, desplazamiento: 0, indice: 0 };
 
-export interface ErrorDeL {
-  readonly etapa: EtapaDeL;
-  readonly codigo: string;
-  readonly mensaje: string;
-  readonly motivo: string;
-  readonly sugerencia: string;
-  readonly tramo: Tramo;
+export const tramoVacio = (en: Posicion): Tramo => ({ inicio: en, fin: en });
+
+export const unirTramos = (desde: Tramo, hasta: Tramo): Tramo => ({ inicio: desde.inicio, fin: hasta.fin });
+
+export const trozoDe = (texto: string, { inicio, fin }: Tramo): string =>
+  texto.slice(inicio.indice, fin.indice);
+
+export const contiene = (fuera: Tramo, dentro: Tramo): boolean =>
+  fuera.inicio.indice <= dentro.inicio.indice && dentro.fin.indice <= fuera.fin.indice;
+
+/** Bytes que ocupa un escalar Unicode escrito en UTF-8. */
+export function bytesDeEscalar(codigo: number): number {
+  if (codigo < 0x80) return 1;
+  if (codigo < 0x800) return 2;
+  return codigo < 0x1_0000 ? 3 : 4;
 }
 
-export const POSICION_CERO: Posicion = { linea: 1, columna: 1, desplazamiento: 0 };
-export const TRAMO_CERO: Tramo = { inicio: POSICION_CERO, fin: POSICION_CERO };
-
-export function unirTramos(desde: Tramo, hasta: Tramo): Tramo {
-  return { inicio: desde.inicio, fin: hasta.fin };
-}
-
-/** Bytes que ocupa un escalar Unicode al codificarse en UTF-8. */
-export function bytesUtf8DeEscalar(codigo: number): number {
-  if (codigo <= 0x7f) return 1;
-  if (codigo <= 0x7ff) return 2;
-  if (codigo <= 0xffff) return 3;
-  return 4;
-}
-
-/** Longitud en bytes UTF-8 de una cadena ya normalizada. */
-export function longitudUtf8(texto: string): number {
+export function bytesDeTexto(texto: string): number {
   let bytes = 0;
-  for (let i = 0; i < texto.length;) {
-    const codigo = texto.codePointAt(i);
-    if (codigo === undefined) break;
-    bytes += bytesUtf8DeEscalar(codigo);
-    i += codigo > 0xffff ? 2 : 1;
-  }
+  for (const escalar of texto) bytes += bytesDeEscalar(escalar.codePointAt(0) ?? 0);
   return bytes;
 }
 
-export function formatearPosicion(pos: Posicion): string {
-  return `línea ${pos.linea}, columna ${pos.columna}`;
-}
+export const decirPosicion = ({ linea, columna }: Pick<Posicion, 'linea' | 'columna'>): string =>
+  `línea ${linea}, columna ${columna}`;

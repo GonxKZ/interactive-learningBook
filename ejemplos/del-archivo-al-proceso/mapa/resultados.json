@@ -1,0 +1,79 @@
+{
+  "id": "del-archivo-al-proceso/mapa",
+  "huella": "23d66af0e2cbfd6b70d5446587cbd7bea2d4bb22501649a316aca214003b245d",
+  "huellas": {
+    "manifiesto": "dc218a417669687a1bd2bfa7f6804ed5206e5fc139875863e68a4f52d48c976f",
+    "archivos": [
+      {
+        "nombre": "mapa.c",
+        "huella": "c2f8fe16618aa500f35b6b743135431df231d2f9b495782464c5b7cebb4f8059"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:29.338Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 mapa.c -o mapa && stat -c '%s bytes en el disco' mapa && setarch -R ./mapa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16184 bytes en el disco\n555555554000-555555555000 r--p 00000000 00:26 167741                     mapa\n555555555000-555555556000 r-xp 00001000 00:26 167741                     mapa\n555555556000-555555557000 r--p 00002000 00:26 167741                     mapa\n555555557000-555555558000 r--p 00002000 00:26 167741                     mapa\n555555558000-555555559000 rw-p 00003000 00:26 167741                     mapa\n555555559000-55555557a000 rw-p 00000000 00:00 0                          [heap]\n7ffff7c00000-7ffff7c28000 r--p 00000000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffff7c28000-7ffff7dc0000 r-xp 00028000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffff7dc0000-7ffff7e0e000 r--p 001c0000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffff7e0e000-7ffff7e12000 r--p 0020e000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffff7e12000-7ffff7e14000 rw-p 00212000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffff7e14000-7ffff7e21000 rw-p 00000000 00:00 0 \n7ffff7f9a000-7ffff7f9d000 rw-p 00000000 00:00 0 \n7ffff7fb6000-7ffff7fb8000 rw-p 00000000 00:00 0 \n7ffff7fb8000-7ffff7fbc000 r--p 00000000 00:00 0                          [vvar]\n7ffff7fbc000-7ffff7fbe000 r--p 00000000 00:00 0                          [vvar_vclock]\n7ffff7fbe000-7ffff7fc0000 r-xp 00000000 00:00 0                          [vdso]\n7ffff7fc0000-7ffff7fc1000 r--p 00000000 103:04 28319764                  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\n7ffff7fc1000-7ffff7ff0000 r-xp 00001000 103:04 28319764                  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\n7ffff7ff0000-7ffff7ffb000 r--p 00030000 103:04 28319764                  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\n7ffff7ffb000-7ffff7ffd000 r--p 0003b000 103:04 28319764                  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\n7ffff7ffd000-7ffff7ffe000 rw-p 0003d000 103:04 28319764                  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\n7ffff7ffe000-7ffff7fff000 rw-p 00000000 00:00 0 \n7ffffffde000-7ffffffff000 rw-p 00000000 00:00 0                          [stack]\nffffffffff600000-ffffffffff601000 --xp 00000000 00:00 0                  [vsyscall]\n25 regiones, 2772 KiB de direcciones\n",
+      "errores": ""
+    },
+    {
+      "id": "secciones",
+      "orden": "readelf -SW mapa | grep -E 'Name|\\.(text|rodata|init_array|dynamic|got|data|bss|comment|symtab)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al\n  [12] .plt.got          PROGBITS        0000000000001090 001090 000010 10  AX  0   0 16\n  [14] .text             PROGBITS        0000000000001100 001100 00021c 00  AX  0   0 16\n  [16] .rodata           PROGBITS        0000000000002000 002000 00004d 00   A  0   0  8\n  [21] .init_array       INIT_ARRAY      0000000000003d90 002d90 000008 08  WA  0   0  8\n  [23] .dynamic          DYNAMIC         0000000000003da0 002da0 0001f0 10  WA  5   0  8\n  [24] .got              PROGBITS        0000000000003f90 002f90 000070 08  WA  0   0  8\n  [25] .data             PROGBITS        0000000000004000 003000 000010 00  WA  0   0  8\n  [26] .bss              NOBITS          0000000000004010 003010 000008 00  WA  0   0  1\n  [27] .comment          PROGBITS        0000000000000000 003010 000026 01  MS  0   0  1\n  [28] .symtab           SYMTAB          0000000000000000 003038 0003d8 18     29  18  8\n",
+      "errores": ""
+    },
+    {
+      "id": "segmentos",
+      "orden": "readelf -lW mapa | grep -E 'Type|LOAD|requesting|INTERP|GNU_(STACK|RELRO)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align\n  INTERP         0x000374 0x0000000000000374 0x0000000000000374 0x00001c 0x00001c R   0x1\n  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x000768 0x000768 R   0x1000\n  LOAD           0x001000 0x0000000000001000 0x0000000000001000 0x000329 0x000329 R E 0x1000\n  LOAD           0x002000 0x0000000000002000 0x0000000000002000 0x000188 0x000188 R   0x1000\n  LOAD           0x002d90 0x0000000000003d90 0x0000000000003d90 0x000280 0x000288 RW  0x1000\n  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x10\n  GNU_RELRO      0x002d90 0x0000000000003d90 0x0000000000003d90 0x000270 0x000270 R   0x1\n",
+      "errores": ""
+    },
+    {
+      "id": "reparto",
+      "orden": "readelf -lW mapa | sed -n '/Section to/,$p' | grep -E '^ +0[2-5]'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   02     .note.gnu.build-id .interp .gnu.hash .dynsym .dynstr .gnu.version .gnu.version_r .rela.dyn .rela.plt \n   03     .init .plt .plt.got .plt.sec .text .fini \n   04     .rodata .eh_frame_hdr .eh_frame .note.gnu.property .note.ABI-tag \n   05     .init_array .fini_array .dynamic .got .data .bss \n",
+      "errores": ""
+    },
+    {
+      "id": "primera-instruccion",
+      "orden": "gdb -q -batch -ex starti -ex 'info proc mappings' -ex 'x/i $pc' mapa 2>&1 | sed -n '/^Start/,$p' | sed 's/0x//g'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Start Addr         End Addr           Size               Offset             Perms File \n0000555555554000 0000555555555000 1000             0                r--p  mapa \n0000555555555000 0000555555556000 1000             1000             r-xp  mapa \n0000555555556000 0000555555557000 1000             2000             r--p  mapa \n0000555555557000 0000555555559000 2000             2000             rw-p  mapa \n00007ffff7fb8000 00007ffff7fbc000 4000             0                r--p  [vvar] \n00007ffff7fbc000 00007ffff7fbe000 2000             0                r--p  [vvar_vclock] \n00007ffff7fbe000 00007ffff7fc0000 2000             0                r-xp  [vdso] \n00007ffff7fc0000 00007ffff7fc1000 1000             0                r--p  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 \n00007ffff7fc1000 00007ffff7ff0000 2f000            1000             r-xp  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 \n00007ffff7ff0000 00007ffff7ffb000 b000             30000            r--p  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 \n00007ffff7ffb000 00007ffff7ffe000 3000             3b000            rw-p  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 \n00007ffff7ffe000 00007ffff7fff000 1000             0                rw-p   \n00007ffffffde000 00007ffffffff000 21000            0                rw-p  [stack] \nffffffffff600000 ffffffffff601000 1000             0                --xp  [vsyscall] \n=> 7ffff7fe32c0 <_start>:\tmov    %rsp,%rdi\n",
+      "errores": ""
+    },
+    {
+      "id": "antes-de-main",
+      "orden": "setarch -R strace -o traza ./mapa > /dev/null; sed '/proc.self.maps/,$d; s/0x//g' traza | grep -E '^(execve|brk|mmap|openat|mprotect|munmap|arch_prctl)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "execve(\"./mapa\", [\"./mapa\"], 7fffffffec50 /* 11 vars */) = 0\nbrk(NULL)                               = 555555559000\nmmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 7ffff7fb6000\nopenat(AT_FDCWD, \"/etc/ld.so.cache\", O_RDONLY|O_CLOEXEC) = 3\nmmap(NULL, 101643, PROT_READ, MAP_PRIVATE, 3, 0) = 7ffff7f9d000\nopenat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libc.so.6\", O_RDONLY|O_CLOEXEC) = 3\nmmap(NULL, 2231696, PROT_READ, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 7ffff7c00000\nmmap(7ffff7c28000, 1671168, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 28000) = 7ffff7c28000\nmmap(7ffff7dc0000, 319488, PROT_READ, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 1c0000) = 7ffff7dc0000\nmmap(7ffff7e0e000, 24576, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 20e000) = 7ffff7e0e000\nmmap(7ffff7e14000, 52624, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 7ffff7e14000\nmmap(NULL, 12288, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 7ffff7f9a000\narch_prctl(ARCH_SET_FS, 7ffff7f9a740) = 0\nmprotect(7ffff7e0e000, 16384, PROT_READ) = 0\nmprotect(555555557000, 4096, PROT_READ) = 0\nmprotect(7ffff7ffb000, 8192, PROT_READ) = 0\nmunmap(7ffff7f9d000, 101643)          = 0\nbrk(NULL)                               = 555555559000\nbrk(55555557a000)                     = 55555557a000\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-relro",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -Wl,-z,norelro mapa.c -o mapa && setarch -R ./mapa | grep 'mapa$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "555555554000-555555555000 r--p 00000000 00:26 167746                     mapa\n555555555000-555555556000 r-xp 00001000 00:26 167746                     mapa\n555555556000-555555557000 r--p 00002000 00:26 167746                     mapa\n555555557000-555555558000 rw-p 00002000 00:26 167746                     mapa\n",
+      "errores": ""
+    }
+  ]
+}

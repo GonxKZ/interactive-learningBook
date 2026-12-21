@@ -1,0 +1,33 @@
+{
+  "id": "del-archivo-al-proceso/umbral",
+  "huella": "eab93c3e3e2e505eb37f0bd861f1aa07c6045409057c3ac47aa3e0836c6dd7b8",
+  "huellas": {
+    "manifiesto": "63d37572762efac7df2b8751f6e73d33d9c826232b6c12d7ca1c77b160f53c46",
+    "archivos": [
+      {
+        "nombre": "umbral.c",
+        "huella": "f5f639bb720429b941dd3243b37877c56bfa34931d15fe72295842e7264e1626"
+      },
+      {
+        "nombre": "donde.h",
+        "huella": "1353fc89054db24b50258574ef638011f48b3afc8756e63618991e081d2aeecf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:59:03.959Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 umbral.c -o umbral && setarch -R ./umbral",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vuelta 1\n1 MiB    7ffff7e99000-7ffff7f9d000 rw-p 00000000 00:00 0 \nvuelta 2\n1 MiB    555555559000-55555567b000 rw-p 00000000 00:00 0                          [heap]\nvuelta 3\n1 MiB    555555559000-55555567b000 rw-p 00000000 00:00 0                          [heap]\n",
+      "errores": ""
+    }
+  ]
+}

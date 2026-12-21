@@ -1,0 +1,33 @@
+{
+  "id": "del-archivo-al-proceso/montones",
+  "huella": "f61ddb6bb8ce95d397a4bc56926c07e38c99fb0cc81ed28c3e08241747306cd9",
+  "huellas": {
+    "manifiesto": "5270f7bf82e12daab423ef6d46d6f2738ed215b9884b848b18532d606b4fb166",
+    "archivos": [
+      {
+        "nombre": "montones.c",
+        "huella": "8ed25c4d879f0ef8cf046fda58dc347f046d772796915a7da4fd48201668c055"
+      },
+      {
+        "nombre": "donde.h",
+        "huella": "1353fc89054db24b50258574ef638011f48b3afc8756e63618991e081d2aeecf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:59:05.240Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 montones.c -o montones && setarch -R ./montones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 MiB    7ffff7e99000-7ffff7f9d000 rw-p 00000000 00:00 0 \n16 bytes 555555559000-55555557a000 rw-p 00000000 00:00 0                          [heap]\nen otro  7ffff0000000-7ffff0021000 rw-p 00000000 00:00 0 \n",
+      "errores": ""
+    }
+  ]
+}

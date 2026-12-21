@@ -1,0 +1,32 @@
+{
+  "id": "del-archivo-al-proceso/relevo",
+  "titulo": "El mismo proceso, con otra memoria",
+  "archivos": [
+    "relevo.c"
+  ],
+  "pasos": [
+    {
+      "id": "terminal",
+      "titulo": "Escribiendo en una terminal",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 relevo.c -o relevo && script -qec './relevo ./relevo' /dev/null",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el segundo: proceso"
+        }
+      }
+    },
+    {
+      "id": "archivo",
+      "titulo": "Escribiendo en un archivo",
+      "orden": "./relevo ./relevo > salida; cat salida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el segundo: proceso"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

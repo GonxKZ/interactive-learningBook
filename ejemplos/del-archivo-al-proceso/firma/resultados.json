@@ -1,0 +1,41 @@
+{
+  "id": "del-archivo-al-proceso/firma",
+  "huella": "dbae3357a07086e66f654e9cad44ed13d0d752f07cd7042ac929c9e2b187b01e",
+  "huellas": {
+    "manifiesto": "a6b33acea5c80664008d720647aa24ec7f84f6423f298e901f9b46a74eea3b0f",
+    "archivos": [
+      {
+        "nombre": "firma.c",
+        "huella": "d52fc69c1eb1d0b50152f453928f2fd82f7ab3db5e199554ecf441ed7f2dc117"
+      },
+      {
+        "nombre": "donde.h",
+        "huella": "1353fc89054db24b50258574ef638011f48b3afc8756e63618991e081d2aeecf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:54:08.529Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "memoria",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 firma.c -o firma && setarch -R ./firma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "contador 555555558000-555555559000 rw-p 00003000 00:26 137829                     firma\nhueco    555555558000-555555559000 rw-p 00003000 00:26 137829                     firma\ncontador vale 42 y está en 555555558010\nhueco está en 555555558020 y vale 0 0 0 0 0 0 0 0 0 0 0 0\n",
+      "errores": ""
+    },
+    {
+      "id": "archivo",
+      "orden": "xxd -s 0x3010 -l 4 firma; xxd -s 0x3015 -l 12 firma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00003010: 2a00 0000                                *...\n00003015: 4343 3a20 2855 6275 6e74 7520            CC: (Ubuntu \n",
+      "errores": ""
+    }
+  ]
+}

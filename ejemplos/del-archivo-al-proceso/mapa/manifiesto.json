@@ -1,0 +1,87 @@
+{
+  "id": "del-archivo-al-proceso/mapa",
+  "titulo": "Un programa que imprime el mapa de su propia memoria",
+  "archivos": [
+    "mapa.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar, medir el archivo e imprimir el mapa",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 mapa.c -o mapa && stat -c '%s bytes en el disco' mapa && setarch -R ./mapa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^\\d+ regiones, \\d+ KiB de direcciones$"
+        }
+      }
+    },
+    {
+      "id": "secciones",
+      "titulo": "Las secciones que le importan a este capítulo",
+      "orden": "readelf -SW mapa | grep -E 'Name|\\.(text|rodata|init_array|dynamic|got|data|bss|comment|symtab)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": ".bss"
+        }
+      }
+    },
+    {
+      "id": "segmentos",
+      "titulo": "Las líneas de la tabla de segmentos que mira el cargador",
+      "orden": "readelf -lW mapa | grep -E 'Type|LOAD|requesting|INTERP|GNU_(STACK|RELRO)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "GNU_RELRO"
+        }
+      }
+    },
+    {
+      "id": "reparto",
+      "titulo": "Qué secciones van en cada segmento LOAD",
+      "orden": "readelf -lW mapa | sed -n '/Section to/,$p' | grep -E '^ +0[2-5]'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": ".bss"
+        }
+      }
+    },
+    {
+      "id": "primera-instruccion",
+      "titulo": "El mapa antes de ejecutar la primera instrucción",
+      "orden": "gdb -q -batch -ex starti -ex 'info proc mappings' -ex 'x/i $pc' mapa 2>&1 | sed -n '/^Start/,$p' | sed 's/0x//g'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "<_start>"
+        }
+      }
+    },
+    {
+      "id": "antes-de-main",
+      "titulo": "Las llamadas al sistema que cambian el mapa antes de main",
+      "orden": "setarch -R strace -o traza ./mapa > /dev/null; sed '/proc.self.maps/,$d; s/0x//g' traza | grep -E '^(execve|brk|mmap|openat|mprotect|munmap|arch_prctl)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "arch_prctl"
+        }
+      }
+    },
+    {
+      "id": "sin-relro",
+      "titulo": "El mismo programa sin RELRO",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -Wl,-z,norelro mapa.c -o mapa && setarch -R ./mapa | grep 'mapa$'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rw-p"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

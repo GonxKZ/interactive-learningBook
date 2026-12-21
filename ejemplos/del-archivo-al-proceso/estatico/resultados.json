@@ -1,0 +1,38 @@
+{
+  "id": "del-archivo-al-proceso/estatico",
+  "huella": "2f022f2b320c3a8454ee624f6bf30bd79805cdb4e25bc8091442df8a969a1744",
+  "huellas": {
+    "manifiesto": "ecfea3a6583fd4a63dd2a1154c4189fdd8458acdb78cddd9cc9c220f1c5c47cf",
+    "archivos": [
+      {
+        "nombre": "mapa.c",
+        "huella": "c2f8fe16618aa500f35b6b743135431df231d2f9b495782464c5b7cebb4f8059"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:54:26.468Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "dinamico",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 mapa.c -o mapa && stat -c '%s bytes en el disco' mapa && setarch -R ./mapa | tail -1 && strace -o traza ./mapa > /dev/null; echo \"$(sed '/proc.self.maps/,$d' traza | wc -l) llamadas al sistema antes de main\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16184 bytes en el disco\n25 regiones, 2772 KiB de direcciones\n32 llamadas al sistema antes de main\n",
+      "errores": ""
+    },
+    {
+      "id": "estatico",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -static mapa.c -o mapa && stat -c '%s bytes en el disco' mapa && setarch -R ./mapa && strace -o traza ./mapa > /dev/null; echo \"$(sed '/proc.self.maps/,$d' traza | wc -l) llamadas al sistema antes de main\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "959688 bytes en el disco\n00400000-00401000 r--p 00000000 00:26 139028                             mapa\n00401000-004a6000 r-xp 00001000 00:26 139028                             mapa\n004a6000-004ce000 r--p 000a6000 00:26 139028                             mapa\n004ce000-004d2000 r--p 000ce000 00:26 139028                             mapa\n004d2000-004d4000 rw-p 000d2000 00:26 139028                             mapa\n004d4000-004da000 rw-p 00000000 00:00 0 \n004da000-004fc000 rw-p 00000000 00:00 0                                  [heap]\n7ffff7ff7000-7ffff7ffb000 r--p 00000000 00:00 0                          [vvar]\n7ffff7ffb000-7ffff7ffd000 r--p 00000000 00:00 0                          [vvar_vclock]\n7ffff7ffd000-7ffff7fff000 r-xp 00000000 00:00 0                          [vdso]\n7ffffffde000-7ffffffff000 rw-p 00000000 00:00 0                          [stack]\nffffffffff600000-ffffffffff601000 --xp 00000000 00:00 0                  [vsyscall]\n12 regiones, 1176 KiB de direcciones\n14 llamadas al sistema antes de main\n",
+      "errores": ""
+    }
+  ]
+}

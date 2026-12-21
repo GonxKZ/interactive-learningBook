@@ -1,0 +1,37 @@
+{
+  "id": "del-archivo-al-proceso/relevo",
+  "huella": "9a68742fa25bbf53cda582e44213ed8749faa6681bee55495e983785acd69995",
+  "huellas": {
+    "manifiesto": "24a9b7fde792872b987b09c772bfe4482fe06771cefd12d11508075d81f946ff",
+    "archivos": [
+      {
+        "nombre": "relevo.c",
+        "huella": "9a4a39b93aa34b10a9d369c07f98dbc0929425a4eabf14d4c478761b67278844"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:56:28.135Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "terminal",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 relevo.c -o relevo && script -qec './relevo ./relevo' /dev/null",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "./relevo: proceso 10, contador vale 42\r\nel segundo: proceso 10, contador vale 42\r\n",
+      "errores": ""
+    },
+    {
+      "id": "archivo",
+      "orden": "./relevo ./relevo > salida; cat salida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el segundo: proceso 4, contador vale 42\n",
+      "errores": ""
+    }
+  ]
+}

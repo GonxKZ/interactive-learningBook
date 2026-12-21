@@ -1,0 +1,33 @@
+{
+  "id": "del-archivo-al-proceso/firma",
+  "titulo": "Lo que hay en el archivo detrás del último dato",
+  "archivos": [
+    "firma.c",
+    "donde.h"
+  ],
+  "pasos": [
+    {
+      "id": "memoria",
+      "titulo": "En la memoria",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 firma.c -o firma && setarch -R ./firma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "contador vale 42"
+        }
+      }
+    },
+    {
+      "id": "archivo",
+      "titulo": "En el archivo",
+      "orden": "xxd -s 0x3010 -l 4 firma; xxd -s 0x3015 -l 12 firma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ubuntu"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

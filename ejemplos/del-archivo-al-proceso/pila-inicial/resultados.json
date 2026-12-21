@@ -1,0 +1,37 @@
+{
+  "id": "del-archivo-al-proceso/pila-inicial",
+  "huella": "8dee75c1721566f2364db1dd98180f8940f3df3522851af76ff7e45c81a7bb23",
+  "huellas": {
+    "manifiesto": "9e0cd4e7a9cd8d2af10969ac6e5617eea36d8129fd855cad63ee4e77f56e0e82",
+    "archivos": [
+      {
+        "nombre": "pila.c",
+        "huella": "e0f0d15ddac6f938ceb7b28d960b80b82c3bc1b33641a8db668b9f1e1c90ce34"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:59:11.279Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 pila.c -o pila && env -i IDIOMA=es setarch -R ./pila hola mundo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "argc vale 3 y justo antes de argv hay un 3\npalabra  0  argumento  ./pila\npalabra  1  argumento  hola\npalabra  2  argumento  mundo\npalabra  3  cero\npalabra  4  entorno    IDIOMA=es\npalabra  5  cero\npalabra  6  auxiliar   tipo 33, valor 7ffff7fbe000\npalabra  8  auxiliar   tipo 51, valor d30\npalabra 10  auxiliar   tipo 16, valor 178bfbff\npalabra 12  auxiliar   tipo  6, valor 1000\npalabra 14  auxiliar   tipo 17, valor 64\npalabra 16  auxiliar   tipo  3, valor 555555554040\npalabra 18  auxiliar   tipo  4, valor 38\npalabra 20  auxiliar   tipo  5, valor e\npalabra 22  auxiliar   tipo  7, valor 7ffff7fc0000\npalabra 24  auxiliar   tipo  8, valor 0\npalabra 26  auxiliar   tipo  9, valor 555555555060\npalabra 28  auxiliar   tipo 11, valor 3e8\npalabra 30  auxiliar   tipo 12, valor 3e8\npalabra 32  auxiliar   tipo 13, valor 3e8\npalabra 34  auxiliar   tipo 14, valor 3e8\npalabra 36  auxiliar   tipo 23, valor 0\npalabra 38  auxiliar   tipo 25, valor 7fffffffefb9\npalabra 40  auxiliar   tipo 26, valor 2\npalabra 42  auxiliar   tipo 31, valor 7fffffffeff1\npalabra 44  auxiliar   tipo 15, valor 7fffffffefc9\npalabra 46  auxiliar   tipo 27, valor 21\npalabra 48  auxiliar   tipo 28, valor 40\npalabra 50  auxiliar   tipo  0, fin\n",
+      "errores": ""
+    },
+    {
+      "id": "con-nombres",
+      "orden": "env -i LD_SHOW_AUXV=1 ./pila | grep AT_",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "AT_SYSINFO_EHDR:      ‹A›\nAT_MINSIGSTKSZ:       3376\nAT_HWCAP:             0x178bfbff\nAT_PAGESZ:            4096\nAT_CLKTCK:            100\nAT_PHDR:              ‹B›\nAT_PHENT:             56\nAT_PHNUM:             14\nAT_BASE:              ‹A+0x2000›\nAT_FLAGS:             0x0\nAT_ENTRY:             ‹B+0x1020›\nAT_UID:               1000\nAT_EUID:              1000\nAT_GID:               1000\nAT_EGID:              1000\nAT_SECURE:            0\nAT_RANDOM:            ‹C›\nAT_HWCAP2:            0x2\nAT_EXECFN:            ./pila\nAT_PLATFORM:          x86_64\nAT_RSEQ_FEATURE_SIZE: 33\nAT_RSEQ_ALIGN:        64\n",
+      "errores": ""
+    }
+  ]
+}

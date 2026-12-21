@@ -1,0 +1,30 @@
+{
+  "id": "del-archivo-al-proceso/entrada",
+  "huella": "41425ecefec992b74512dbaebd080aa761e21b07562bacf6f42421e0d64fbce1",
+  "huellas": {
+    "manifiesto": "d2a37a1e416bcf999a42428ccf87a0252450d7a4d03100688ad2165178133b42",
+    "archivos": [
+      {
+        "nombre": "entrada.c",
+        "huella": "089287d62d76c103e9ce85f878e588e052cedc749cf3bffdf034dc35e35051f3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:54:27.715Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 entrada.c -o entrada && setarch -R ./entrada && readelf -hW entrada | grep Entry && readelf -lW entrada | grep PHDR",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "AT_PHDR  555555554040\nAT_ENTRY 555555555080\nbase     555555554000\nAT_BASE  7ffff7fc0000\n  Entry point address:               0x1080\n  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x000310 0x000310 R   0x8\n",
+      "errores": ""
+    }
+  ]
+}

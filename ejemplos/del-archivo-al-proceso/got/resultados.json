@@ -1,0 +1,50 @@
+{
+  "id": "del-archivo-al-proceso/got",
+  "huella": "8fd63d0ad0188d794d5f3407d20aab5e710f23f1709bc49f1470ed28aa61bec1",
+  "huellas": {
+    "manifiesto": "4437713c42c31b8fbf1ebaf5ae54ba34dd7ee180b4e4f6d39a1d87f53154e3fa",
+    "archivos": [
+      {
+        "nombre": "got.c",
+        "huella": "8ef56fb4efcb41d9786a53dad575ffd35fa023e6aa87c8c74c6d08bf2c70a74d"
+      },
+      {
+        "nombre": "donde.h",
+        "huella": "1353fc89054db24b50258574ef638011f48b3afc8756e63618991e081d2aeecf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:54:11.641Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "al-llamar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -Wl,-z,lazy got.c -o got && setarch -R ./got",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "primera llamada a puts\nantes    555555555000-555555556000 r-xp 00001000 00:26 137899                     got\nahora    7ffff7c28000-7ffff7dc0000 r-xp 00028000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6\ncasillas que han cambiado: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "al-cargar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 got.c -o got && setarch -R ./got",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "primera llamada a puts\ncasillas que han cambiado: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "plt",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -Wl,-z,lazy got.c -o got && objdump -d -M intel --no-show-raw-insn -j .plt -j .plt.sec got | sed -n '/<.plt>:/,/push *0x2/p; /<puts@plt>:/,/^$/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000001020 <.plt>:\n    1020:\tpush   QWORD PTR [rip+0x2fca]        # 3ff0 <_GLOBAL_OFFSET_TABLE_+0x8>\n    1026:\tjmp    QWORD PTR [rip+0x2fcc]        # 3ff8 <_GLOBAL_OFFSET_TABLE_+0x10>\n    102c:\tnop    DWORD PTR [rax+0x0]\n    1030:\tendbr64\n    1034:\tpush   0x0\n    1039:\tjmp    1020 <_init+0x20>\n    103e:\txchg   ax,ax\n    1040:\tendbr64\n    1044:\tpush   0x1\n    1049:\tjmp    1020 <_init+0x20>\n    104e:\txchg   ax,ax\n    1050:\tendbr64\n    1054:\tpush   0x2\n00000000000010c0 <puts@plt>:\n    10c0:\tendbr64\n    10c4:\tjmp    QWORD PTR [rip+0x2f3e]        # 4008 <puts@GLIBC_2.2.5>\n    10ca:\tnop    WORD PTR [rax+rax*1+0x0]\n\n",
+      "errores": ""
+    }
+  ]
+}

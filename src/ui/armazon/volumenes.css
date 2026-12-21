@@ -64,6 +64,10 @@
     max-inline-size: 34rem;
   }
 
+  .termino .ed-ficha-pie {
+    max-inline-size: 29em;
+  }
+
   /* — Cada entrada: el número en su columna y lo demás a su derecha ———————————— */
   .entradas {
     margin: var(--e7) 0 0;
@@ -106,6 +110,10 @@
   }
 
   .entrada h2 a {
+    display: inline-block;
+    /* 44 px de alto para el dedo, sin mover lo de alrededor. */
+    padding-block: 0.45em;
+    margin-block: -0.45em;
     color: inherit;
     text-decoration-color: var(--acento);
     text-decoration-thickness: var(--trazo-firme);
@@ -118,7 +126,7 @@
   }
 
   .entrada p {
-    max-inline-size: 31em;
+    max-inline-size: 29em;
     margin: var(--e2) 0 0;
     color: var(--tinta-secundaria);
     text-wrap: pretty;
@@ -131,6 +139,7 @@
     font-size: var(--cuerpo-prosa);
     font-style: italic;
     line-height: 1.45;
+    overflow-wrap: anywhere;
   }
 
   @media (min-width: 44rem) {

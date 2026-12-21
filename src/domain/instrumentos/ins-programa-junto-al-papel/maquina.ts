@@ -66,7 +66,8 @@ export type Hecho =
       readonly linea: number;
       readonly nombre: string;
       readonly objeto: string;
-      readonly valor: string;
+      /** Con qué valor nace; `null` si nace sin él. */
+      readonly valor: string | null;
     }
   | {
       readonly clase: 'guarda';
@@ -74,7 +75,8 @@ export type Hecho =
       readonly escrito: string;
       readonly lugar: Lugar;
       readonly nombre: string;
-      readonly antes: string;
+      /** Lo que había; `null` si no había nada. */
+      readonly antes: string | null;
       readonly ahora: string;
     }
   | {
@@ -115,7 +117,7 @@ const para = (motivo: string): never => {
 };
 
 /** Casillas que ocupa un valor de este tipo. */
-function casillasDe(tipo: Tipo): number {
+export function casillasDe(tipo: Tipo): number {
   if (tipo.clase === 'array') return tipo.cuantos * casillasDe(tipo.de);
   return tipo.clase === 'struct' ? tipo.miembros.length : 1;
 }
@@ -269,7 +271,7 @@ class Paso {
       escrito,
       lugar,
       nombre,
-      antes: mostrar(this.objetos, tipo, antes),
+      antes: antes === 'sin-valor' ? null : mostrar(this.objetos, tipo, antes),
       ahora: mostrar(this.objetos, tipo, valor),
     });
     return { tipo, valor };
@@ -531,7 +533,7 @@ function hacer(programa: Programa, maquina: Maquina, paso: Paso, orden: Orden, l
       const id = `${llamada.id}/${orden.nombre}`;
       const casillas = paso.iniciales(orden.tipo, orden.inicial);
       paso.crear(id, orden.nombre, orden.tipo, casillas);
-      const valor = casillas.map((casilla) => mostrar(paso.objetos, escalar(orden.tipo), casilla)).join(', ');
+      const valor = orden.inicial === null ? null : comoLista(paso.objetos, orden.tipo, casillas);
       paso.hechos.push({ clase: 'crea', linea, nombre: orden.nombre, objeto: id, valor });
       return seguir(llamada.orden + 1, { objetos: [...llamada.objetos, id] });
     }
@@ -557,10 +559,18 @@ function hacer(programa: Programa, maquina: Maquina, paso: Paso, orden: Orden, l
   }
 }
 
-/** El tipo de lo que hay en una casilla suelta. */
-function escalar(tipo: Tipo): Tipo {
-  if (tipo.clase === 'array') return escalar(tipo.de);
-  return tipo.clase === 'struct' ? INT : tipo;
+/** Los valores de una variable, entre llaves si son varios, como se escribirían en el programa. */
+function comoLista(objetos: Maquina['objetos'], tipo: Tipo, casillas: readonly Casilla[]): string {
+  if (tipo.clase === 'array') {
+    const paso = casillasDe(tipo.de);
+    const partes = Array.from({ length: tipo.cuantos }, (_, cual) =>
+      comoLista(objetos, tipo.de, casillas.slice(cual * paso, (cual + 1) * paso)),
+    );
+    return `{${partes.join(', ')}}`;
+  }
+  const suelto = tipo.clase === 'struct' ? INT : tipo;
+  const valores = casillas.map((casilla) => mostrar(objetos, suelto, casilla)).join(', ');
+  return tipo.clase === 'struct' ? `{${valores}}` : valores;
 }
 
 function entrar(

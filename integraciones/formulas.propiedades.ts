@@ -12,6 +12,20 @@ const pegado = fc
   .string({ unit: fc.constantFrom(...DENTRO), minLength: 1, maxLength: 12 })
   .filter((texto) => texto.trim() === texto);
 
+/** Símbolos y números unidos por operadores, como se escribe una fórmula de verdad. */
+const formulaClara = fc
+  .tuple(
+    fc.constantFrom('x', 'n', '2^k', 'a_{ij}', 'ab', '10', '\\text{si no}', '\\frac{1}{2}', "f'(x)"),
+    fc.array(
+      fc.tuple(
+        fc.constantFrom(' + ', ' - ', ' = ', ' \\le ', ' \\cdot ', ', '),
+        fc.constantFrom('y', 'o', 'jk', '16', '\\log n', '\\text{y otra}'),
+      ),
+      { maxLength: 4 },
+    ),
+  )
+  .map(([primero, resto]) => primero + resto.flat().join(''));
+
 const celdaLlana = fc.string({ unit: fc.constantFrom(...LLANO), maxLength: 16 });
 const formula = pegado.map((dentro) => `$${dentro}$`);
 const codigo = pegado.map((dentro) => `\`${dentro}\``);
@@ -49,12 +63,32 @@ describe('barraQueParteLaCelda', () => {
   );
 });
 
+/** Nombres de variables de entorno, parámetros especiales y sustituciones de una orden. */
+const variable = fc.oneof(
+  fc.constantFrom('$HOME', '$PATH', '$1', '$2', '$@', '$#', '$?', '$!', '$*', '$(pwd)', '$(whoami)'),
+  fc.stringMatching(/^\$[A-Z][A-Z_]{1,7}$/u),
+);
+
 describe('dolaresDudosos', () => {
-  test.prop([pegado, fc.constantFrom('$', '$$'), fc.constantFrom('', ' ', '.', ',', '(', ')', '¿', '-')])(
+  test.prop([variable, fc.constantFrom(' y ', ' o ', ', ', '/', ':', '" y "', ' va antes que '), variable])(
+    'dos variables de la terminal en una frase nunca forman una fórmula',
+    (una, enlace, otra) => {
+      const texto = `Pon ${una}${enlace}${otra} en la orden.`;
+      const hasta = texto.indexOf('$', 4 + una.length) + 1;
+      expect(dolaresDudosos(texto, 4, hasta)).not.toBeNull();
+    },
+  );
+
+  test.prop([
+    formulaClara,
+    fc.constantFrom('$', '$$'),
+    fc.constantFrom('', ' ', '(', '¿', '-', '«'),
+    fc.constantFrom('', ' ', '.', ',', ')', '?', '-', '»', '*'),
+  ])(
     'una fórmula clara entre espacios o signos de puntuación lo es siempre, con uno o dos dólares',
-    (dentro, marca, alrededor) => {
-      const texto = `${alrededor}${marca}${dentro}${marca}${alrededor}`;
-      expect(dolaresDudosos(texto, alrededor.length, texto.length - alrededor.length)).toBeNull();
+    (dentro, marca, antes, despues) => {
+      const texto = `${antes}${marca}${dentro}${marca}${despues}`;
+      expect(dolaresDudosos(texto, antes.length, texto.length - despues.length)).toBeNull();
     },
   );
 

@@ -151,7 +151,7 @@ Una fórmula con símbolos que se explican, se leen en voz alta y se mueven. Los
 Un bloque de 64 bytes cabe en $2^6$, así que hacen falta seis bits para elegir un byte dentro de él.
 ```
 
-Entre dólares solo va una fórmula, con cada dólar pegado a ella por dentro y sin una letra ni una cifra pegada por fuera: `$2^6$`. Los dólares de una orden o de un precio se escriben `\$HOME` o dentro del código, `` `$HOME` ``; si no, la construcción se detiene y dice en qué línea están. Las palabras con tilde o con eñe van dentro de `\text{}` (`\text{tamaño}`), y ni `¿`, ni `¡`, ni las comillas `« »` entran en una fórmula. En una tabla, la barra de una fórmula se escribe `\vert` (o `\mid`, si se lee «tal que») y la de un código, `\|`, porque una barra suelta parte la celda. Un titular no lleva fórmulas: su dirección y el índice la repetirían tres veces.
+Entre dólares solo va una fórmula, con cada dólar pegado a ella por dentro y sin una letra ni una cifra pegada por fuera: `$2^6$`. Dentro no hay palabras sueltas ni comillas; una palabra se escribe `\text{si}`. Los dólares de una orden o de un precio se escriben `\$HOME` o dentro del código, `` `$HOME` ``; si no, la construcción se detiene y dice en qué línea están. Las palabras con tilde o con eñe van dentro de `\text{}` (`\text{tamaño}`), y ni `¿`, ni `¡`, ni las comillas `« »` entran en una fórmula. En una tabla, la barra de una fórmula se escribe `\vert` (o `\mid`, si se lee «tal que») y la de un código, `\|`, porque una barra suelta parte la celda. Un titular no lleva fórmulas: su dirección y el índice la repetirían tres veces.
 
 ### `<Cronologia hitos>`
 

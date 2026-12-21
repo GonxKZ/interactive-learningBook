@@ -46,6 +46,51 @@ describe('dolaresDudosos', () => {
   });
 });
 
+describe('dolaresDudosos con lo que hay dentro', () => {
+  const juzgar = (texto: string, escrito: string): string | null => {
+    const inicio = texto.indexOf(escrito);
+    return dolaresDudosos(texto, inicio, inicio + escrito.length);
+  };
+
+  test.each([
+    ['Los argumentos "$@" y "$*" se parecen.', '$@" y "$', 'dentro hay «@», que no es de una fórmula'],
+    ['Con $x"$ se acaba.', '$x"$', 'dentro hay «"», que no es de una fórmula'],
+    ['Escribe $(pwd)/$(whoami) y mira.', '$(pwd)/$', 'el dólar que la cierra va pegado a «(»'],
+    ['Con $^/$(CC) en el Makefile.', '$^/$', 'el dólar que la cierra va pegado a «(»'],
+    ['Con $@/$< en el Makefile.', '$@/$', 'el dólar que la cierra va detrás de «/»'],
+    ['Va $HOME/$? al final.', '$HOME/$', 'el dólar que la cierra va detrás de «/»'],
+    ['Va $HOME:$* al final.', '$HOME:$', 'el dólar que la cierra va detrás de «:»'],
+    ['Va $HOME-$# al final.', '$HOME-$', 'el dólar que la cierra va pegado a «#»'],
+    ['Cuesta $5 y 10$ en la tienda.', '$5 y 10$', 'dentro hay texto corriente: «5 y 10»'],
+    ['Son $5, o 10$ más.', '$5, o 10$', 'dentro hay texto corriente: «5, o 10»'],
+    ['Con $HOME y 10$ más.', '$HOME y 10$', 'dentro hay texto corriente: «HOME y»'],
+    ['Si $HOME, el que vale 5$, cambia.', '$HOME, el que vale 5$', 'dentro hay texto corriente: «el que»'],
+    ['Con $x \\ne y$ si no $x si y$.', '$x si y$', 'dentro hay texto corriente: «si y»'],
+  ])('en «%s» no hay una fórmula', (texto, escrito, motivo) => {
+    expect(juzgar(texto, escrito)).toBe(motivo);
+  });
+
+  test.each([
+    '$i + jk + l$',
+    '$0 \\le ij < n$',
+    '$x \\cdot ab \\cdot y$',
+    '$w = abba$',
+    '$x y z$',
+    '$3 a 2^k$',
+    '$m 2^e$',
+    "$f'(x)$",
+    '$t_{acceso} = 80$',
+    '$\\text{si } x > 0 \\text{ y no } 10$',
+    '$\\operatorname{lcm}(a, b)$',
+    '$\\begin{cases} 1 & x \\\\ 0 & y \\end{cases}$',
+    '$O(n \\log n)$',
+    '$[0, 1)$',
+    '$\\alpha x$',
+  ])('%s sí es una fórmula', (escrito) => {
+    expect(juzgar(`Es ${escrito}, y ya.`, escrito)).toBeNull();
+  });
+});
+
 describe('barraQueParteLaCelda', () => {
   test('una barra sin escapar dentro de una fórmula de la fila', () => {
     expect(barraQueParteLaCelda('| $a|b$ | barra sin escapar |')).toEqual({

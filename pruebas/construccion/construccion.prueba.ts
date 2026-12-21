@@ -125,6 +125,8 @@ describe('un libro con un error no se publica', () => {
         'En la consola: $ ls y luego $ pwd.',
         'En Bash, $$ es el PID del proceso y $$ el mismo.',
         'En un Makefile, $$HOME y $$PATH pasan al shell.',
+        'Los argumentos "$@" y "$*" se parecen, y $(pwd)/$(whoami) es una ruta.',
+        'Cuesta $5 y 10$ en la tienda.',
       ].join('\n\n'),
     });
     expect(bien).toBe(false);
@@ -136,6 +138,9 @@ describe('un libro con un error no se publica', () => {
     expect(registro).toContain('· Línea 7: «$ ls y luego $» no es una fórmula clara');
     expect(registro).toContain('· Línea 9: «$$ es el PID del proceso y $$» no es una fórmula clara');
     expect(registro).toContain('· Línea 11: «$$HOME y $$» no es una fórmula clara');
+    expect(registro).toContain('· Línea 13: «$@" y "$» no es una fórmula clara');
+    expect(registro).toContain('· Línea 13: «$(pwd)/$» no es una fórmula clara');
+    expect(registro).toContain('· Línea 15: «$5 y 10$» no es una fórmula clara');
   });
 
   it('un enlace dentro de una fórmula', async () => {

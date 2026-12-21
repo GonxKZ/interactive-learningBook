@@ -61,11 +61,30 @@ function formulaDe(elemento: Element): Formula | null {
 /** Una letra o una cifra de cualquier alfabeto. */
 const ALFANUMERICO = /^[\p{L}\p{N}]$/u;
 
+/** Lo que, detrás de un dólar, empieza una variable de la terminal: `$HOME`, `$1`, `$(pwd)`, `$@`, `$#`, `$$`. */
+const EMPIEZA_VARIABLE = /^[\p{L}\p{N}(@#$]$/u;
+
+/** Una orden de TeX con lo que lleva entre llaves, como `\text{si}`: sus letras no son texto corriente. */
+const ORDEN_DE_TEX = /\\[A-Za-z]+\*?(?:\{[^{}]*\})*/gu;
+
+/** Dos palabras seguidas (`el que`), o dos números unidos por una conjunción (`5 y 10`). */
+const TEXTO_CORRIENTE = /(?<!\p{L})\p{L}{2,}\s+\p{L}+|\d+[.,;]?\s+[yeou]\s+\d+/u;
+
+/** Lo que hay entre los dólares y una fórmula no llevaría: comillas, una arroba o palabras. */
+function restoDeTexto(tex: string): string | null {
+  const signo = /["@]/u.exec(tex)?.[0];
+  if (signo !== undefined) return `dentro hay «${signo}», que no es de una fórmula`;
+  const texto = TEXTO_CORRIENTE.exec(tex.replace(ORDEN_DE_TEX, '·'))?.[0];
+  return texto === undefined ? null : `dentro hay texto corriente: «${texto}»`;
+}
+
 /**
  * Por qué lo escrito entre `inicio` y `fin` (dólares incluidos) no es una fórmula clara; `null` si lo es.
- * Sigue la regla de Pandoc y la endurece: cada dólar va pegado a la fórmula por dentro y por fuera no
- * toca una letra ni una cifra. Así, ni `$HOME y $PATH`, ni `US$5 y 3US$`, ni `$$` de Bash o de Makefile en
- * línea pasan por fórmulas. Las fórmulas en bloque (`$$` en su propia línea) no pasan por aquí.
+ * Sigue la regla de Pandoc y la endurece: cada dólar va pegado a la fórmula por dentro, por fuera no toca
+ * una letra ni una cifra, el que cierra no empieza una variable ni corta una ruta, y dentro no hay texto
+ * corriente. Así, ni `$HOME y $PATH`, ni `$(pwd)/$(whoami)`, ni `"$@" y "$*"`, ni `$5 y 10$`, ni `$$` de
+ * Bash o de Makefile en línea pasan por fórmulas. Las fórmulas en bloque (`$$` en su propia línea) no
+ * pasan por aquí.
  */
 export function dolaresDudosos(fuente: string, inicio: number, fin: number): string | null {
   const escrito = fuente.slice(inicio, fin);
@@ -74,7 +93,9 @@ export function dolaresDudosos(fuente: string, inicio: number, fin: number): str
   const antes = fuente.charAt(inicio - 1);
   if (ALFANUMERICO.test(antes)) return `el dólar que la abre va pegado a «${antes}»`;
   const despues = fuente.charAt(fin);
-  return ALFANUMERICO.test(despues) ? `el dólar que la cierra va pegado a «${despues}»` : null;
+  if (EMPIEZA_VARIABLE.test(despues)) return `el dólar que la cierra va pegado a «${despues}»`;
+  const corte = /([/:])\$+$/u.exec(escrito)?.[1];
+  return corte === undefined ? restoDeTexto(escrito) : `el dólar que la cierra va detrás de «${corte}»`;
 }
 
 /** Los signos que una barra invertida escapa fuera de una fórmula o de un código: los de puntuación. */

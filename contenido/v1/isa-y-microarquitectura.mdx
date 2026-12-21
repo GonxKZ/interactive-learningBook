@@ -115,13 +115,15 @@ En el segundo se ha metido un `mov` entre los dos:
   <Opcion correcta>El segundo tarda un tercio más</Opcion>
   <Opcion>El segundo tarda el doble</Opcion>
   <Respuesta>
-  En este Zen 4, el primer bloque sale a un ciclo de reloj y el segundo a uno y un tercio. En otro procesador saldría otra cosa, y los dos serían igual de x86-64.
-  </Respuesta>
-</Predice>
+
+En este Zen 4, el primer bloque sale a un <T id="ciclo-de-reloj">ciclo de reloj</T> y el segundo a uno y un tercio, con las mismas ocho instrucciones. En otro procesador saldría otra cosa, y los dos serían igual de x86-64.
 
 <Salida ejemplo="isa-y-microarquitectura/fusion" paso="ejecutar" />
 
-Ocho instrucciones en un <T id="ciclo-de-reloj">ciclo de reloj</T>, y las mismas ocho en 1,34 si cambias dos de sitio. Más abajo está el porqué, que hace falta desmontar antes una instrucción.
+  </Respuesta>
+</Predice>
+
+El porqué está más abajo, en «Comparar y saltar de una vez», porque para entenderlo hay que desmontar antes una instrucción.
 
 ## Desmontar una instrucción de x86-64
 
@@ -145,7 +147,7 @@ Luego viene `03`, el código de operación. En la ficha de `ADD` pone que suma a
 
 `cf`, que es `11 001 111`, es ese byte siguiente. Se llama SIB, por *scale, index, base*. La escala `11` es multiplicar por 8 (los dos bits son un exponente: 1, 2, 4 u 8). El índice `001` es `rcx` y la base `111` es `rdi` <F id="intel-2025-sdm-vol2a" en="tabla 2-3" />.
 
-Los números de los registros van en un orden que no es el del alfabeto, por razones que ya nadie defiende: `rax` 0, `rcx` 1, `rdx` 2, `rbx` 3, `rsp` 4, `rbp` 5, `rsi` 6, `rdi` 7.
+Los números de los registros van en un orden que no es el del alfabeto y que hay que mirar en la tabla: `rax` 0, `rcx` 1, `rdx` 2, `rbx` 3, `rsp` 4, `rbp` 5, `rsi` 6, `rdi` 7.
 
 <Lamina id="lam-anatomia-de-una-instruccion" pieza="modrm" />
 
@@ -176,13 +178,15 @@ Que la longitud cambie tiene una consecuencia incómoda. Para saber dónde empie
   <Opcion>Salta hasta el principio de la siguiente</Opcion>
   <Opcion correcta>Ejecuta otra instrucción distinta</Opcion>
   <Respuesta>
-  `03 04 cf` es una instrucción completa. Es la misma suma sin el prefijo que la hacía de 64 bits, así que suma solo cuatro bytes. Y si empieza en el tercer byte o en el cuarto, también encuentra instrucciones.
-  </Respuesta>
-</Predice>
+
+`03 04 cf` es una instrucción completa. Es la misma suma sin el prefijo que la hacía de 64 bits, así que suma solo cuatro bytes. Y si empieza en el tercer byte o en el cuarto, también encuentra instrucciones, todas legales. La última, `iretl`, es de las que usa un sistema operativo para volver de una interrupción.
 
 <Salida ejemplo="isa-y-microarquitectura/desde-otro-byte" paso="x86" />
 
-Cuatro puntos de partida y cuatro instrucciones, todas legales. La última, `iretl`, es de las que usa un sistema operativo para volver de una interrupción. Pruébalo tú con el código de una función entera, moviendo el punto por el que se empieza a leer. Fíjate en cuántas instrucciones tarda en volver a coincidir con la lectura buena.
+  </Respuesta>
+</Predice>
+
+Pruébalo tú con el código de una función entera, moviendo el punto por el que se empieza a leer. Fíjate en cuántas instrucciones tarda en volver a coincidir con la lectura buena.
 
 <Instrumento id="ins-decodificador" escena="empezar-tarde" />
 
@@ -234,11 +238,13 @@ Todo esto se ve de golpe en una función corta. Suma los `n` números de un arra
   <Opcion>En AArch64</Opcion>
   <Opcion correcta>En RISC-V con la extensión C</Opcion>
   <Respuesta>
-  24 bytes en RISC-V, 32 en x86-64 y 48 en AArch64. RISC-V sin la extensión C se queda en 40.
-  </Respuesta>
-</Predice>
+
+24 bytes en RISC-V, 32 en x86-64 y 48 en AArch64. RISC-V sin la extensión C se queda en 40.
 
 <Salida ejemplo="isa-y-microarquitectura/misma-suma" paso="tamanos" />
+
+  </Respuesta>
+</Predice>
 
 Señala una línea del código fuente y mira qué queda de ella en cada capa:
 
@@ -256,11 +262,13 @@ Que el código de RISC-V sea el más corto choca con lo que uno esperaría de un
   <Opcion>4 bytes</Opcion>
   <Opcion>8 bytes</Opcion>
   <Respuesta>
-  Tres bytes, en más de una de cada cinco. La media es 4,2, así que de promedio ocupan un poco más que las de AArch64.
-  </Respuesta>
-</Predice>
+
+Tres bytes, en más de una de cada cinco. La media es 4,2, así que de promedio ocupan un poco más que las de AArch64.
 
 <Salida ejemplo="isa-y-microarquitectura/medir-bash" paso="longitudes" />
+
+  </Respuesta>
+</Predice>
 
 Hay instrucciones de todas las longitudes entre 1 y 12 bytes, y la única de 12 es una rareza. El 86 % se queda en seis o menos. <Epi c="observacion">Es lo que ha salido con el Bash 5.3.9 de Ubuntu</Epi>, y otro compilador daría otros números.
 
@@ -320,11 +328,13 @@ La propuesta de Patterson y Ditzel fue podar. Dejar fuera del repertorio lo que 
   <Opcion>Tardan lo mismo, porque hacen lo mismo</Opcion>
   <Opcion correcta>La de `push` y `mov`, y tarda menos de la mitad</Opcion>
   <Respuesta>
-  Seis ciclos con las dos corrientes, casi veinte con `enter`. Los compiladores lo saben, y en todo Bash no sale ni una vez.
-  </Respuesta>
-</Predice>
+
+Seis ciclos con las dos corrientes, casi veinte con `enter`. Los compiladores lo saben, y en todo Bash no sale ni una vez.
 
 <Salida ejemplo="isa-y-microarquitectura/una-o-dos" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
 
 `enter` sigue ahí porque puede quedar algún programa antiguo que la use, y quitarla rompería la promesa.
 

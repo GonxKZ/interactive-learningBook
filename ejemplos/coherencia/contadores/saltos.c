@@ -36,7 +36,8 @@ static void cada_uno(int hilo) {
 
 int main(void) {
     double tardanza = medir(2, cada_uno);
-    printf("ha visto %d de los %d números\n", vistos, NUMEROS);
+    printf("ha visto %d de los %d números, ", vistos, NUMEROS);
+    puts(vistos * 100 < NUMEROS ? "menos de uno de cada cien" : "al menos uno de cada cien");
     printf("ha ido hacia atrás %d veces\n", retrocesos);
     for (int i = vistos / 2; i < vistos / 2 + 10; i++)
         printf("%d ", (int)((visto[i] - 1) % NUMEROS + 1));

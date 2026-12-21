@@ -1,0 +1,95 @@
+{
+  "id": "leer-otros-lenguajes/lo-que-no-se-escribe",
+  "huella": "ffaa5d86dd90e8b50e7da7bb4c9aaf4683ccceb7387afb1a990ce89027b30cd3",
+  "huellas": {
+    "manifiesto": "b9aedc355df40233868f9ffb280bdd48cb48eb7f7192e67566ea3a39dfa842b6",
+    "archivos": [
+      {
+        "nombre": "explicita.cpp",
+        "huella": "e59de99295ceb8a84dc7659432bb6b2a764a480fcf88ec944e59bb0d2eccb5b4"
+      },
+      {
+        "nombre": "Principal.java",
+        "huella": "cdef7c834abab4513e439671289b72b5d73d7e590ba551728b021cd88b8d2934"
+      },
+      {
+        "nombre": "explicita.py",
+        "huella": "8c5a6b34e03ea6e76556f15964c7e86770e96357cf3aa01c975622601298e405"
+      },
+      {
+        "nombre": "explicita.rs",
+        "huella": "7570003d783359bd11449f1989ee174def7391786140c8f9a868bc63bdac5ea9"
+      },
+      {
+        "nombre": "particula.ts",
+        "huella": "f2a3bbef91999c244ee276d13b88aa8273493311eab292ca01b26474cfb21c63"
+      },
+      {
+        "nombre": "particula.sh",
+        "huella": "a30f5dfe624c2e6f807343c6043e42bb38e0d563616c0caf063acd3eb094f77f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:53:12.086Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra explicita.cpp -o en-cpp && ./en-cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x = 3\npaso 2: x = 6\npaso 3: x = 9\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Principal.java && java Principal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x = 3\npaso 2: x = 6\npaso 3: x = 9\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 explicita.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x = 3\npaso 2: x = 6\npaso 3: x = 9\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 explicita.rs && ./explicita",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x = 3\npaso 2: x = 6\npaso 3: x = 9\n",
+      "errores": ""
+    },
+    {
+      "id": "typescript",
+      "orden": "node --no-warnings -e 'console.log(require(\"node:module\").stripTypeScriptTypes(require(\"node:fs\").readFileSync(\"particula.ts\", \"utf8\")))'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "class Particula {\n  x        ;\n  v        ;\n\n  constructor(x        , v        ) {\n    this.x = x;\n    this.v = v;\n  }\n\n  mover()       {\n    this.x = this.x + this.v;\n  }\n}\n\nconst informar = (paso        , p           )       => {\n  console.log(`paso ${paso}: x = ${p.x}`);\n};\n\nconst p = new Particula(0, 3);\nfor (let paso = 1; paso <= 3; paso++) {\n  p.mover();\n  informar(paso, p);\n}\n\n",
+      "errores": ""
+    },
+    {
+      "id": "bash",
+      "orden": "strace -f -e trace=clone,clone3 -e signal=none -qq -o procesos.txt bash particula.sh; grep -c clone procesos.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x = 3\npaso 2: x = 6\npaso 3: x = 9\n3\n",
+      "errores": ""
+    }
+  ]
+}

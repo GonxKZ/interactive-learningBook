@@ -1,0 +1,82 @@
+{
+  "id": "leer-otros-lenguajes/la-misma-asignacion",
+  "huella": "542adb878598b86c72f809fd5a74d5d4198a1cc3152887898fbecde16fed5c9a",
+  "huellas": {
+    "manifiesto": "aad8a2cdfe3b7edcf84d70cb14525ecf8f3b3e95335fb7c96acfc493afc63b38",
+    "archivos": [
+      {
+        "nombre": "copia.c",
+        "huella": "11361544fa253e27bb880a695a6363d8b81a2b007ce01979241ef1363b9edfa7"
+      },
+      {
+        "nombre": "copia.cpp",
+        "huella": "ed9902497107db1cd690d13d6be7ead0f16305d37b66c580495710357fbc31c6"
+      },
+      {
+        "nombre": "Copia.java",
+        "huella": "bf06223cc011eb771a3275900a5d471be8d7d5dda992b88ad3bee366ddbe7837"
+      },
+      {
+        "nombre": "copia.py",
+        "huella": "ba81de865b8d2c9f368cb8043703c747051d7455569a5c7c450b07ce8518eec7"
+      },
+      {
+        "nombre": "copia.rs",
+        "huella": "523929f319565ef2ae8b83f8f36df656117a1204b63b02574915a6250be9ab7d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:39.966Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "gcc -std=c23 -Wall -Wextra copia.c -o copia && ./copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p.x = 0, otra.x = 100\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra copia.cpp -o copia && ./copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p.x = 0, otra.x = 100\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Copia.java && java Copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p.x = 100, otra.x = 100\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 copia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p.x = 100, otra.x = 100\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 copia.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0382]: borrow of moved value: `p`\n  --> copia.rs:10:47\n   |\n 7 |     let p = Particula { x: 0, v: 3 };\n   |         - move occurs because `p` has type `Particula`, which does not implement the `Copy` trait\n 8 |     let mut otra = p;\n   |                    - value moved here\n 9 |     otra.x = 100;\n10 |     println!(\"p.x = {}, otra.x = {}, v = {}\", p.x, otra.x, otra.v);\n   |                                               ^^^ value borrowed here after move\n   |\nnote: if `Particula` implemented `Clone`, you could clone the value\n  --> copia.rs:1:1\n   |\n 1 | struct Particula {\n   | ^^^^^^^^^^^^^^^^ consider implementing `Clone` for this type\n...\n 8 |     let mut otra = p;\n   |                    - you could clone this value\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`.\n"
+    }
+  ]
+}

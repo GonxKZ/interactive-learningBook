@@ -1,0 +1,56 @@
+{
+  "id": "leer-otros-lenguajes/buscar",
+  "huella": "fa22d06a3c798ec20dbeeb705e1624dbbd9b1c717b241ad7b48599ecd05f98aa",
+  "huellas": {
+    "manifiesto": "aab9d8433bc998fc6f3f8a30e878f31da3e6ee19092b84501a678d6ca6d45a91",
+    "archivos": [
+      {
+        "nombre": "Buscar.java",
+        "huella": "e048090d9a0d6d185421c735252dab2b1cab95e3008091a94afcd26fad5f3736"
+      },
+      {
+        "nombre": "buscar.py",
+        "huella": "1d836197bdeca41595c0e9686bc5c9149ebe23441564a08655800f055dda8f00"
+      },
+      {
+        "nombre": "buscar.rs",
+        "huella": "d7525f2d9cfe13d3b6487c0a4306f8cb0938c722d4ca839b6199cd7efcea2e9c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:29.951Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "java",
+      "orden": "javac Buscar.java && java Buscar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en la casilla 3: v = -1\nla casilla 5 está vacía\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 buscar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en la casilla 3: v = -1\nla casilla 5 está vacía\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 buscar.rs && ./buscar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en la casilla 3: v = -1\nla casilla 5 está vacía\n",
+      "errores": ""
+    }
+  ]
+}

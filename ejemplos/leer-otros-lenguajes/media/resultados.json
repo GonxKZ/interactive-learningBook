@@ -1,0 +1,41 @@
+{
+  "id": "leer-otros-lenguajes/media",
+  "huella": "79382f852edbc24cd2e9acd91f45c3d7a98dd911bb7542513d1833581a420c46",
+  "huellas": {
+    "manifiesto": "282a587e59cdc4ce84c639d0e4e8011d728c50e8b924e14cea35c16f0414a7c2",
+    "archivos": [
+      {
+        "nombre": "media.cpp",
+        "huella": "a642f8aa7bb40a19833805a612c86cc97bc38e482828199757152ec9c1ce08bf"
+      },
+      {
+        "nombre": "media-entera.cpp",
+        "huella": "0fcf15a7b009e250895687395fecb931d2484dd30fe6536e9406ab15633188ab"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:46.894Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "con-molde",
+      "orden": "g++ -std=c++23 -Wall -Wextra media.cpp -o media && ./media",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4 posiciones, media 4.5\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-molde",
+      "orden": "g++ -std=c++23 -Wall -Wextra media-entera.cpp -o entera && ./entera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4 posiciones, media 4\n",
+      "errores": ""
+    }
+  ]
+}

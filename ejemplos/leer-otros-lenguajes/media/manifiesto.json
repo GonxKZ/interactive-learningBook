@@ -1,0 +1,20 @@
+{
+  "id": "leer-otros-lenguajes/media",
+  "titulo": "La media de cuatro posiciones, con molde y sin él",
+  "archivos": ["media.cpp", "media-entera.cpp"],
+  "pasos": [
+    {
+      "id": "con-molde",
+      "titulo": "Con static_cast",
+      "orden": "g++ -std=c++23 -Wall -Wextra media.cpp -o media && ./media",
+      "espera": {"clase": "exito", "salida": {"contiene": "media 4.5"}}
+    },
+    {
+      "id": "sin-molde",
+      "titulo": "Sin static_cast, con todos los avisos",
+      "orden": "g++ -std=c++23 -Wall -Wextra media-entera.cpp -o entera && ./entera",
+      "espera": {"clase": "exito", "salida": {"contiene": "media 4\n"}}
+    }
+  ],
+  "determinista": true
+}

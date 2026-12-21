@@ -1,0 +1,102 @@
+{
+  "id": "leer-otros-lenguajes/x-igual-a-cero",
+  "huella": "1814a628365ac2c3683a3ca14a11900e3c3b221f1c821b18eb4c1eb5064f46a2",
+  "huellas": {
+    "manifiesto": "1aee5246748ff94732a58a84a90861f59f4b06dfa9d1181f3841fd53a96fe18f",
+    "archivos": [
+      {
+        "nombre": "cero.py",
+        "huella": "aa91bb1bde5a0d2e475372b4df9f0c60f130ff2ebb737991c0b1d7d6b86023f7"
+      },
+      {
+        "nombre": "cero.sh",
+        "huella": "d148c0cc83e0713484ad0d1e0b31b836ab5a3235c92f2a10644d8292a7c028f9"
+      },
+      {
+        "nombre": "cero.rs",
+        "huella": "1f7d586ec80b0449f70566ba238a4973780e5a3a6c1ea816d25a4ebb6cdf59e7"
+      },
+      {
+        "nombre": "Cero.java",
+        "huella": "aac4807813d7b03fca85b52425a3a33f32efb5b2201cf96abbf76a33aa0642d9"
+      },
+      {
+        "nombre": "cero.ts",
+        "huella": "199236a3e486ba93c95e3d700e4a0a619f5f7a95d27c7b0488c68dfd8d15c02d"
+      },
+      {
+        "nombre": "cero.c",
+        "huella": "9cb122d48027c256f5de05a972da84389464fc0ff49bc20c50da10684206f42b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:53:14.750Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "python",
+      "orden": "python3 cero.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n",
+      "errores": ""
+    },
+    {
+      "id": "bash",
+      "orden": "bash cero.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x vale: \n",
+      "errores": "cero.sh: line 1: x: command not found\n"
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 cero.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0425]: cannot find value `x` in this scope\n --> cero.rs:2:5\n  |\n2 |     x = 0;\n  |     ^\n  |\nhelp: you might have meant to introduce a new binding\n  |\n2 |     let x = 0;\n  |     +++\n\nerror[E0425]: cannot find value `x` in this scope\n --> cero.rs:3:16\n  |\n3 |     println!(\"{x}\");\n  |                ^ not found in this scope\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0425`.\n"
+    },
+    {
+      "id": "java",
+      "orden": "javac Cero.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Cero.java:3: error: cannot find symbol\n        x = 0;\n        ^\n  symbol:   variable x\n  location: class Cero\nCero.java:4: error: cannot find symbol\n        System.out.println(x);\n                           ^\n  symbol:   variable x\n  location: class Cero\n2 errors\n"
+    },
+    {
+      "id": "typescript",
+      "orden": "node cero.ts",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n",
+      "errores": ""
+    },
+    {
+      "id": "tsc",
+      "orden": "tsc --noEmit cero.ts",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "cero.ts(1,1): error TS2304: Cannot find name 'x'.\ncero.ts(2,13): error TS2304: Cannot find name 'x'.\n",
+      "errores": ""
+    },
+    {
+      "id": "c",
+      "orden": "gcc -std=c23 cero.c -o cero",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cero.c: In function ‘main’:\ncero.c:4:5: error: ‘x’ undeclared (first use in this function)\n    4 |     x = 0;\n      |     ^\ncero.c:4:5: note: each undeclared identifier is reported only once for each function it appears in\n"
+    }
+  ]
+}

@@ -21,7 +21,7 @@
     "coverage",
     "ejemplos",
     "rayosx",
-    "contenido",
+    "contenido/**/*.mdx",
     "public"
   ],
   "reporters": ["clear-text", "progress", "html", "json"],

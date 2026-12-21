@@ -1,0 +1,26 @@
+{
+  "id": "muestras/violacion",
+  "huella": "53972c0d8b71bf3555b1d7108816bda13701c6a8bc67e587037ec90bd99653f1",
+  "ejecutado": "2026-12-16T02:29:39.716Z",
+  "herramientas": {
+    "gcc": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "gcc -std=c23 -Wall -O0 nulo.c -o nulo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "./nulo",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

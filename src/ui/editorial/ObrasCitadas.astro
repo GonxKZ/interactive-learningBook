@@ -1,0 +1,28 @@
+---
+/**
+ * La lista de obras citadas en el capítulo, con su número. Solo se ve al imprimir, donde las llamadas se
+ * convierten en «[1, §6.2.4]»; en pantalla, cada llamada abre el cajón.
+ */
+import { alcanceObligatorio } from './alcance.ts';
+import { citaDe } from './cajon/citar.ts';
+
+const alcance = alcanceObligatorio(Astro.locals, 'ObrasCitadas');
+const { recursos } = alcance.libro.biblioteca;
+const lista = [...alcance.numeros].flatMap(([id, numero]) => {
+  const obra = recursos.get(id);
+  if (obra === undefined) return [];
+  const { antes, despues } = citaDe(obra);
+  return [{ numero, texto: `${antes}${despues}` }];
+});
+---
+
+{lista.length > 0 && (
+  <section class="ed-obras-citadas" aria-labelledby="ed-obras-citadas">
+    <h2 id="ed-obras-citadas">Obras citadas</h2>
+    <ol>
+      {lista.map(({ numero, texto }) => (
+        <li value={numero}>{texto}</li>
+      ))}
+    </ol>
+  </section>
+)}

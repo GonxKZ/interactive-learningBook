@@ -1,0 +1,20 @@
+{
+  "id": "_modelos/prestamo-que-no-compila",
+  "titulo": "Un préstamo que Rust no deja pasar",
+  "archivos": ["prestamo.rs", "arreglado.rs"],
+  "pasos": [
+    {
+      "id": "original",
+      "titulo": "Compilar el original",
+      "orden": "rustc --edition 2024 prestamo.rs",
+      "espera": { "clase": "no-compila", "diagnostico": "error[E0502]" }
+    },
+    {
+      "id": "arreglado",
+      "titulo": "Compilar el arreglado y ejecutarlo",
+      "orden": "rustc --edition 2024 arreglado.rs && ./arreglado",
+      "espera": { "clase": "exito", "salida": { "contiene": "1" } }
+    }
+  ],
+  "determinista": true
+}

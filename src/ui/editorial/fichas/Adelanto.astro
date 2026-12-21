@@ -1,0 +1,28 @@
+---
+/**
+ * Lo imprescindible de un término que el capítulo nombra antes de construirlo. Encabeza su ficha
+ * mientras se lee ese capítulo.
+ */
+import type { IdTermino } from '#dominio/compartido/identificadores.ts';
+import { alcanceObligatorio } from '../alcance.ts';
+import { responsableDe } from '../consultas.ts';
+import Responsable from '../en-linea/Responsable.astro';
+
+interface Props {
+  termino: IdTermino;
+  texto: string;
+}
+const { termino, texto } = Astro.props;
+const { contenido } = alcanceObligatorio(Astro.locals, 'Adelanto').libro;
+const responsable = responsableDe(contenido.plan, 'terminos', termino);
+const nombre = contenido.terminos.get(termino)?.nombre ?? termino;
+const frase = /[.!?…]$/u.test(texto) ? texto : `${texto}.`;
+---
+
+<aside class="ed-adelanto" aria-label="Lo imprescindible por ahora">
+  <p class="ed-adelanto-titulo">Por ahora basta con esto</p>
+  <p>
+    <strong>{nombre}</strong>: {frase}
+  </p>
+  {responsable !== null && <Responsable verbo="Lo construye" capitulo={responsable} />}
+</aside>

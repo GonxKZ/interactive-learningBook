@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="auditoria-espera" content="fuera-de-ventana" />
+    <title>Rota: una frase cortada por el borde de la ventana</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        font: 16px/1.5 sans-serif;
+        color: #1a1a1a;
+        background: #fff;
+      }
+      main {
+        max-width: 60ch;
+      }
+      html {
+        overflow-x: hidden;
+      }
+      .corrida {
+        position: relative;
+        left: 220px;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="corrida">Esta frase se corta en el borde de la ventana.</p>
+    </main>
+  </body>
+</html>

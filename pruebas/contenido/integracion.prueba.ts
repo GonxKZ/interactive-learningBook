@@ -1,0 +1,31 @@
+/** Lo que la construcción y el servidor de desarrollo preguntan antes de seguir: si el libro está entero. */
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, beforeEach, expect, test } from 'vitest';
+import { comprobarElLibro } from '../../integraciones/contenido.ts';
+
+const PROYECTO = fileURLToPath(new URL('../../', import.meta.url));
+
+/** Un libro sin nada escrito, con la biblioteca de verdad. */
+let libro: string;
+beforeEach(async () => {
+  libro = await mkdtemp(join(tmpdir(), 'integracion-'));
+  await mkdir(join(libro, 'contenido/v1'), { recursive: true });
+  await symlink(join(PROYECTO, 'datos'), join(libro, 'datos'));
+});
+afterEach(() => rm(libro, { recursive: true, force: true }));
+
+test('un libro sin hilos sueltos se construye', async () => {
+  const { bien, texto } = await comprobarElLibro(PROYECTO, libro);
+  expect(texto).toContain('✓ Ningún hilo suelto');
+  expect(bien).toBe(true);
+});
+
+test('con uno solo se detiene, y dice dónde está', async () => {
+  await writeFile(join(libro, 'contenido/v1/cache.mdx'), '## Uno\n\nNo está en el plan.\n');
+  const { bien, texto } = await comprobarElLibro(PROYECTO, libro);
+  expect(bien).toBe(false);
+  expect(texto).toContain('contenido/v1/cache.mdx\n  Tiene texto pero no figura en el plan');
+});

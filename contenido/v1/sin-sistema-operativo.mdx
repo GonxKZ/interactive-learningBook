@@ -269,7 +269,7 @@ Prueba `0x08000000`, que es donde ST pone la memoria del programa en sus chips. 
 
 <Epi c="implementacion">El reparto es de Arm y vale para todos los Cortex-M4. Qué hay en cada región lo decide quien fabrica el chip.</Epi> El LM3S8962 tiene 256 KiB para el programa en una región en la que caben 512 MiB, y las direcciones que sobran están reservadas, o sea, no llevan a nada <F id="lee-seshia-2025-embedded-systems-2ed" en="§9.2.1, p. 239" />.
 
-¿Por qué separar tanto, si sobran direcciones por todas partes? Porque al procesador le basta con mirar los tres bits de más peso para saber qué clase de cosa le están pidiendo, y de ahí saca dos ventajas.
+Separar tanto las cosas parece un derroche, pero direcciones sobran. A cambio, al procesador le basta con mirar los tres bits de más peso para saber qué clase de cosa le están pidiendo, y de ahí saca dos ventajas.
 
 La primera es que puede hacer dos viajes a la vez. El Cortex-M4 tiene caminos distintos hacia la región del programa y hacia la de las variables, así que lee una instrucción mientras lee o escribe un dato. Es la <T id="arquitectura-harvard">arquitectura Harvard</T> por dentro, con un solo juego de direcciones por fuera. Por eso Arm recomienda dejar el programa en la primera región <F id="arm-2010-cortex-m4-dgug" en="§2.2.3, p. 2-14" />.
 

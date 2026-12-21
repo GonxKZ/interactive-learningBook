@@ -1,0 +1,47 @@
+{
+  "id": "segmentacion/carga-y-uso",
+  "huella": "6b147a6f3526a63578897af1523a8e98d25577ccaa61908b5af4e5df9efd85c7",
+  "huellas": {
+    "manifiesto": "96b012073e00723f0e9b3ef7b4c4d7aac4f453304f68b6df9b8acc0a695ec1bf",
+    "archivos": [
+      {
+        "nombre": "mezcla.c",
+        "huella": "12380760c4499fef5340f5737c0363ed08faedaa69c879be658ec68441f81f9e"
+      },
+      {
+        "nombre": "seguidas.s",
+        "huella": "2e24d93ac9da1a0ccd765258f9caa5e93162e908867f46c0f7873b4a479073e2"
+      },
+      {
+        "nombre": "separadas.s",
+        "huella": "184939d271219b3424c0ae53f96fc7c383bc3d71bbb786fa9d505dc160c97979"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:02:37.475Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-mca": "Ubuntu LLVM version 21.1.8",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "for nucleo in sifive-u54 sifive-u74; do echo \"$nucleo\"; clang --target=riscv64 -mcpu=$nucleo -O1 -c mezcla.c -o mezcla.o && llvm-objdump -d --no-show-raw-insn --no-leading-addr mezcla.o | sed -n '/^<mezcla>:/,/ret/p' | sed 's/^ *//'; echo; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sifive-u54\n<mezcla>:\n\tlw\ta0, 0x0(a0)\n\taddw\ta0, a0, a1\n\taddiw\ta1, a1, 0x9\n\txor\ta0, a0, a1\n\tret\n\nsifive-u74\n<mezcla>:\n\tlw\ta0, 0x0(a0)\n\taddiw\ta2, a1, 0x9\n\taddw\ta0, a0, a1\n\txor\ta0, a0, a2\n\tret\n\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "for f in seguidas separadas; do echo \"$f\"; llvm-mca -mtriple=riscv32 -mcpu=sifive-e31 -iterations=1 -timeline $f.s | sed -n '/^Total Cycles/p;/^\\[0,/p'; echo; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "seguidas\nTotal Cycles:      6\n[0,0]     DeE  .   lw\ta0, 0(a0)\n[0,1]     . DE .   add\ta0, a0, a1\n[0,2]     .  DE.   addi\ta1, a1, 9\n[0,3]     .   DE   xor\ta0, a0, a1\n\nseparadas\nTotal Cycles:      5\n[0,0]     DeE .   lw\ta0, 0(a0)\n[0,1]     .DE .   addi\ta2, a1, 9\n[0,2]     . DE.   add\ta0, a0, a1\n[0,3]     .  DE   xor\ta0, a0, a2\n\n",
+      "errores": ""
+    }
+  ]
+}

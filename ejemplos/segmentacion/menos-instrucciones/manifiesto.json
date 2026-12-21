@@ -1,0 +1,54 @@
+{
+  "id": "segmentacion/menos-instrucciones",
+  "titulo": "El programa con menos instrucciones tarda más",
+  "archivos": [
+    "cifras.c"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "El mismo archivo, compilado para ser pequeño y para ser rápido",
+      "orden": "gcc -std=c23 -Wall -Os cifras.c -o con-dividir && gcc -std=c23 -Wall -O2 cifras.c -o con-multiplicar",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "bucles",
+      "titulo": "El bucle de cada uno",
+      "orden": "for f in con-dividir con-multiplicar; do echo \"$f\"; objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=suma_de_cifras $f | sed -n '/^<suma_de_cifras>:/,/ret/p'; echo; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "div"
+        }
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Cuántas instrucciones ejecuta cada uno",
+      "orden": "for f in con-dividir con-multiplicar; do printf '%-16s' $f; valgrind --tool=callgrind --callgrind-out-file=/dev/null ./$f 2>&1 | sed -n 's/.*Collected : \\([0-9]*\\)/\\1 instrucciones/p'; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "instrucciones"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Cuánto tarda cada uno",
+      "orden": "for f in con-dividir con-multiplicar; do printf '%-16s' $f; ./$f; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ns por cifra"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

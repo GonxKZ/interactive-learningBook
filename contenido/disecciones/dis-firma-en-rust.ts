@@ -77,7 +77,7 @@ const diseccion: Diseccion = {
       queEs: 'Una fila de partículas seguidas en memoria, sin decir cuántas.',
       porQue:
         'La misma función sirve para una caja de tres y para una de mil. La longitud viaja con la referencia.',
-      detalle: ['En C, `buscar` recibía la longitud aparte, en `n`, y podía no ser la de verdad.'],
+      detalle: ['En C la longitud se pasa aparte, en un `n`, y puede no ser la de verdad.'],
       cita: { recurso: LIBRO, lugar: '§4.3' },
     },
     {
@@ -136,7 +136,7 @@ const diseccion: Diseccion = {
       nombre: '`&Particula`',
       categoria: 'norma',
       queEs: 'Una referencia a la partícula encontrada, que sigue estando en la caja.',
-      porQue: 'Devuelve dónde está sin copiarla, igual que en C devolvía `&caja[i]`.',
+      porQue: 'Dice dónde está sin copiarla, lo mismo que devolver `&caja[i]` en C.',
       detalle: [
         'El compilador entiende que esa referencia sale de `caja`, el único parámetro prestado, y no deja usarla cuando la caja ya no existe.',
       ],

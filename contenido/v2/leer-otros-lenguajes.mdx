@@ -270,7 +270,7 @@ El `mut` de `let mut p` es otro permiso, y sin él una variable de Rust conserva
 
 <Desarrolla tema="buscar-y-no-encontrar" />
 
-En C escribiste `buscar`, que recorría la caja y devolvía la dirección de la partícula que estaba en una casilla, o `nullptr` si no había ninguna. Es una función pequeña que obliga a un lenguaje a enseñar mucho, porque hay que recorrer una lista, comparar y decir «aquí no hay nadie». En Java:
+En <C id="leer-un-programa">Leer un programa en C</C> hay una función `buscar` que recorre la caja mirando qué partícula está en una casilla. Al volver tiene que decir cuál es, y en C lo natural es devolver su dirección, o `nullptr` si en esa casilla no hay nadie. Es una función pequeña que obliga a un lenguaje a enseñar mucho, porque hay que recorrer una lista, comparar y decir «aquí no hay nadie». En Java:
 
 <Codigo ejemplo="leer-otros-lenguajes/buscar" archivo="Buscar.java" region="buscar" />
 

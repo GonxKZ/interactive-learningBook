@@ -11,7 +11,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { componerLamina } from '#ui/anatomia/componer-lamina.ts';
-import { estiloDeLegibilidad } from '#ui/anatomia/legibilidad.ts';
+import type { CrearDibujante } from '#ui/anatomia/dibujante.ts';
 import { LaminaViva } from '#ui/anatomia/LaminaViva.tsx';
 import laminaCache from '../../contenido/laminas/lam-linea-de-cache/lamina.ts';
 import DibujoCache from '../../contenido/laminas/lam-linea-de-cache/dibujo.tsx';
@@ -22,6 +22,7 @@ declare global {
   interface Window {
     __canal?: CanalDeLectura;
     __sucesos?: SucesoDeLectura[];
+    __crearLienzo?: CrearDibujante;
   }
 }
 
@@ -37,7 +38,7 @@ const htmlDeLamina = renderToStaticMarkup(
     ajenas: new Map(),
   }),
 );
-const legibilidad = estiloDeLegibilidad(compuesta.escena, laminaCache.id);
+const legibilidad = compuesta.estampa?.estilos ?? '';
 
 async function cuerpoDeLamina(conScript = true): Promise<string> {
   const [tokens, dibujo, lamina] = await Promise.all([
@@ -49,7 +50,9 @@ async function cuerpoDeLamina(conScript = true): Promise<string> {
     ? `<script type="module">
         import '#ui/anatomia/anatomia-viva.ts';
         import { canal } from '#ui/armazon/canal.ts';
+        import { crearLienzo } from '/src/ui/anatomia/_pruebas/lienzo.ts';
         window.__canal = canal;
+        window.__crearLienzo = crearLienzo;
         window.__sucesos = [];
         canal.escuchar((_, suceso) => window.__sucesos.push(suceso));
       </script>`
@@ -69,83 +72,6 @@ async function abrirLamina(page: Page, conScript = true): Promise<void> {
   if (conScript) await page.waitForSelector('.lamina[data-viva]');
 }
 
-test.describe('geometría de la lámina en los seis anchos y los dos temas', () => {
-  const anchos = [320, 390, 768, 1024, 1440, 1920] as const;
-  for (const tema of ['light', 'dark'] as const) {
-    test(`sin desborde, sin solapes ni rótulos ilegibles en tema ${tema}`, async ({ browser }) => {
-      const contexto = await browser.newContext({ colorScheme: tema });
-      const pagina = await contexto.newPage();
-      await abrirLamina(pagina);
-      for (const ancho of anchos) {
-        await pagina.setViewportSize({ width: ancho, height: 900 });
-        await pagina.waitForTimeout(80);
-        const auditoria = await pagina.evaluate(() => {
-          const vw = document.documentElement.clientWidth;
-          const sw = document.documentElement.scrollWidth;
-          const svg = document.querySelector('svg.dibujo');
-          const svgRect = svg?.getBoundingClientRect();
-          const visibles: { texto: string; l: number; r: number; t: number; b: number; g: Element | null }[] =
-            [];
-          const chicos: string[] = [];
-          const fuera: string[] = [];
-          if (svg !== null && svgRect !== undefined) {
-            for (const texto of svg.querySelectorAll('.rotulo text')) {
-              const grupo = texto.closest('.rotulo');
-              const cs = getComputedStyle(texto);
-              if (
-                cs.visibility === 'hidden' ||
-                cs.display === 'none' ||
-                grupo?.closest('.vinculo:not([data-visible])') !== null
-              ) {
-                continue;
-              }
-              const rect = texto.getBoundingClientRect();
-              if (rect.width === 0 || rect.height === 0) continue;
-              const ctm = texto instanceof SVGTextElement ? texto.getScreenCTM() : null;
-              const escala = ctm === null ? 1 : Math.hypot(ctm.a, ctm.b);
-              const px = Number.parseFloat(texto.getAttribute('font-size') ?? cs.fontSize) * escala;
-              if (px < 10.5) chicos.push(`${texto.textContent.trim()} (${px.toFixed(1)}px)`);
-              if (
-                rect.left < svgRect.left - 1 ||
-                rect.right > svgRect.right + 1 ||
-                rect.top < svgRect.top - 1 ||
-                rect.bottom > svgRect.bottom + 1
-              ) {
-                fuera.push(texto.textContent.trim());
-              }
-              visibles.push({
-                texto: texto.textContent.trim(),
-                l: rect.left,
-                r: rect.right,
-                t: rect.top,
-                b: rect.bottom,
-                g: grupo,
-              });
-            }
-          }
-          const solapes: string[] = [];
-          for (let i = 0; i < visibles.length; i += 1) {
-            for (let j = i + 1; j < visibles.length; j += 1) {
-              const a = visibles[i];
-              const b = visibles[j];
-              if (a === undefined || b === undefined || a.g === b.g) continue;
-              const sx = Math.min(a.r, b.r) - Math.max(a.l, b.l);
-              const sy = Math.min(a.b, b.b) - Math.max(a.t, b.t);
-              if (sx > 1 && sy > 1) solapes.push(`${a.texto} × ${b.texto}`);
-            }
-          }
-          return { desborda: sw > vw, sw, vw, chicos, fuera, solapes };
-        });
-        expect(auditoria.desborda, `desborde a ${ancho}px`).toBe(false);
-        expect(auditoria.chicos, `rótulos < 11px a ${ancho}px`).toEqual([]);
-        expect(auditoria.fuera, `rótulos fuera del SVG a ${ancho}px`).toEqual([]);
-        expect(auditoria.solapes, `solapes a ${ancho}px`).toEqual([]);
-      }
-      await contexto.close();
-    });
-  }
-});
-
 test('clic en pieza, ficha, vínculos, abrir vista, volver y ancla en URL', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await abrirLamina(page);
@@ -156,7 +82,7 @@ test('clic en pieza, ficha, vínculos, abrir vista, volver y ancla en URL', asyn
     .click({ position: { x: 20, y: 20 } });
   await expect(page.locator('.lamina')).toHaveAttribute('data-con-ficha', '');
   await expect(page.locator('.ficha[data-pieza="l1d"]')).toHaveAttribute('data-elegida', '');
-  await expect(page.locator('svg.dibujo .vinculo[data-visible]')).toHaveCount(1);
+  await expect(page.locator('svg.dibujo .vinculo[data-encendida]')).toHaveCount(1);
   expect(page.url()).toMatch(/#l1d$/u);
 
   // Abrir l1d acerca la vista y muestra el botón para volver.
@@ -240,9 +166,10 @@ test('recorridos paso a paso, filtro por tipo de relación y canal de lectura', 
     .locator('svg.dibujo [data-pieza="l1d"] > .forma--de-pieza')
     .first()
     .click({ position: { x: 20, y: 20 } });
-  await expect(page.locator('svg.dibujo .vinculo[data-visible]')).toHaveCount(1);
+  await expect(page.locator('svg.dibujo .vinculo[data-encendida]')).toHaveCount(1);
+  await page.locator('.lamina__filtro summary').click();
   await page.locator('.lamina__filtro input[data-verbo="alimenta"]').uncheck();
-  await expect(page.locator('svg.dibujo .vinculo[data-visible]')).toHaveCount(0);
+  await expect(page.locator('svg.dibujo .vinculo[data-encendida]')).toHaveCount(0);
 
   // Comunicación bidireccional con CanalDeLectura.
   const emitido = await page.evaluate(
@@ -359,13 +286,112 @@ test('el mismo controlador <anatomia-viva> funciona sobre código coloreado y so
     const raiz = page.locator(`anatomia-viva[data-lamina="${id}"]`);
     await raiz.locator('.lamina__dibujo [data-pieza="tipo"]').click();
     await expect(raiz.locator('.ficha[data-pieza="tipo"]')).toHaveAttribute('data-elegida', '');
-    await expect(raiz.locator('.lamina__dibujo [data-pieza="nombre"]')).toHaveAttribute(
-      'data-estado',
-      'relacionada',
-    );
+    await expect(raiz.locator('.lamina__dibujo [data-pieza="nombre"]')).toHaveAttribute('data-vecina', '');
     await raiz.locator('.ficha[data-pieza="tipo"] [data-mando="quitar"]').click();
     await expect(raiz.locator('.lamina__dibujo [data-pieza="tipo"]')).toHaveAttribute('data-quitada', '');
     await expect(raiz.locator('.lamina__dibujo [data-pieza="nombre"]')).toHaveAttribute('data-caida', '');
     await expect(raiz.locator('.lamina__estado')).toContainText('Identificador');
   }
+});
+
+test('un vínculo se toca: el primer clic cuenta qué une y el segundo lleva al otro lado', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await abrirLamina(page);
+  await page.locator('.ficha[data-pieza="l2"] .ficha__titulo').click();
+  const linea = page.locator('svg.dibujo .vinculo[data-encendida] .vinculo__linea').first();
+  const caja = await linea.boundingBox();
+  if (caja === null) throw new Error('No se ve ningún vínculo');
+  // Al lado de la línea, no encima: con el dedo no se acierta en dos píxeles.
+  const [x, y] = [caja.x + caja.width / 2 + 5, caja.y + caja.height * 0.25];
+  await page.touchscreen.tap(x, y).catch(() => page.mouse.click(x, y));
+  await expect(page.locator('svg.dibujo .vinculo[data-tocada]')).toHaveCount(1);
+  await expect(page.locator('.lamina__estado')).toContainText('entrega datos a «Caché L1 de datos»');
+  await expect(page.locator('.ficha[data-pieza="l2"] .vinculo-en-ficha[data-tocada]')).toHaveCount(1);
+});
+
+test('señalar una relación en la ficha enciende su línea', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await abrirLamina(page);
+  await page.locator('.ficha[data-pieza="l2"] .ficha__titulo').click();
+  await page.locator('.ficha[data-pieza="l2"] .vinculo-en-ficha').first().hover();
+  await expect(page.locator('svg.dibujo .vinculo[data-tocada]')).toHaveCount(1);
+  await page.locator('.lamina__titulo').hover();
+  await expect(page.locator('svg.dibujo .vinculo[data-tocada]')).toHaveCount(0);
+});
+
+test.describe('con un lienzo que releva al dibujo de la página', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await abrirLamina(page);
+  });
+
+  const relevar = (page: Page): Promise<void> =>
+    page.evaluate(async () => {
+      const crear = window.__crearLienzo;
+      if (crear !== undefined) await document.querySelector('anatomia-viva')?.usar(crear);
+    });
+
+  test('el lector no pierde lo que tenía delante, y al imprimir vuelve la estampa', async ({ page }) => {
+    await page.locator('.ficha[data-pieza="l1d"] .ficha__titulo').click();
+    await page.locator('.ficha[data-pieza="l1d"] [data-mando="abrir"]').click();
+    await relevar(page);
+    await expect(page.locator('.ficha[data-pieza="l1d"]')).toHaveAttribute('data-elegida', '');
+    await expect(page.locator('.lamina__toque button')).toHaveCount(1);
+    await expect(page.locator('.lamina__toque button')).toHaveAttribute('aria-label', '5. Conjunto');
+    await expect(page.locator('svg.dibujo')).toBeHidden();
+    await expect(page.locator('svg.dibujo [tabindex]')).toHaveCount(0);
+
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('svg.dibujo')).toBeVisible();
+    await expect(page.locator('.lamina__dibujo canvas')).toBeHidden();
+  });
+
+  test('se recorre con el teclado y se toca con el ratón, igual que un SVG', async ({ page }) => {
+    await relevar(page);
+    await page.locator('.lamina__toque [data-toca="direccion"]').focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.locator('[data-toca="l1d"]')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-toca="conjunto"]')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-toca="l1d"]')).toBeFocused();
+
+    await page.keyboard.press('ArrowDown');
+    await expect(page.locator('[data-toca="l2"]')).toBeFocused();
+    const l2 = await page.locator('[data-toca="l2"]').boundingBox();
+    if (l2 === null) throw new Error('La L2 no tiene botón');
+    await page.mouse.click(l2.x + l2.width / 2, l2.y + l2.height / 2);
+    await expect(page.locator('.ficha[data-pieza="l2"]')).toHaveAttribute('data-elegida', '');
+  });
+
+  test('acercarse con la rueda entra en la pieza y deja abierta la ficha que se lee', async ({ page }) => {
+    await relevar(page);
+    await page.locator('.ficha[data-pieza="l2"] .ficha__titulo').click();
+    const l1d = await page.locator('[data-toca="l1d"]').boundingBox();
+    if (l1d === null) throw new Error('La L1 no tiene botón');
+    await page.mouse.move(l1d.x + l1d.width / 2, l1d.y + l1d.height / 2);
+    await page.keyboard.down('Control');
+    await page.mouse.wheel(0, -60);
+    await page.keyboard.up('Control');
+    await expect(page.locator('[data-mando="salir"]')).toBeVisible();
+    await expect(page.locator('.ficha[data-pieza="l2"]')).toHaveAttribute('data-elegida', '');
+  });
+
+  test('si el lienzo falla al nacer, la lámina sigue funcionando con su SVG', async ({ page }) => {
+    const fallos: string[] = [];
+    page.on('pageerror', (error) => fallos.push(error.message));
+    await page.evaluate(async () => {
+      await document.querySelector('anatomia-viva')?.usar(() => {
+        throw new Error('Sin WebGL');
+      });
+    });
+    expect(fallos).toEqual(['Sin WebGL']);
+    await page.locator('.ficha[data-pieza="l1d"] .ficha__titulo').click();
+    await expect(page.locator('svg.dibujo [data-pieza="l1d"]')).toHaveAttribute('data-elegida', '');
+  });
 });

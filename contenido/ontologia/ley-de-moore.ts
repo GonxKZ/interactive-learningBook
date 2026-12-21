@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Observación de Gordon Moore, de mediados de los sesenta, según la cual el número de transistores que caben en un chip se duplica cada cierto tiempo. Intel la cita con un plazo de dieciocho meses.',
   frontera:
-    'No es una ley de la física, y el plazo depende de los chips que se comparen: en la propia tabla de Intel, entre 1978 y 2011, salen unos veinticinco meses. Cuenta transistores y no dice nada de la velocidad de un programa.',
+    'No es una ley de la física, y el plazo depende de los chips que se comparen: en la propia tabla de Intel, entre 1978 y 2011, salen unos veintiséis meses. Cuenta transistores y no dice nada de la velocidad de un programa.',
   falsosAmigos: [
     {
       palabra: 'la velocidad se duplica',

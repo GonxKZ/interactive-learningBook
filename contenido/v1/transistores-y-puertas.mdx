@@ -1,0 +1,493 @@
+En muchas escaleras hay un interruptor abajo y otro arriba, y con cualquiera de los dos se enciende o se apaga la misma bombilla. Subes con la luz encendida, le das al de arriba y se apaga. Mañana alguien le dará primero al de arriba, y también funcionará. Ninguno de los dos sabe cómo está el otro, y aun así la bombilla acierta siempre.
+
+Aquí tienes el circuito. Acciona los interruptores antes de seguir leyendo y busca el camino por el que llega la corriente.
+
+<Instrumento id="ins-mesa-de-puertas" escena="luz-de-la-escalera" />
+
+Lo que hace esa bombilla es contestar una pregunta. Llama 0 a «sin accionar» y 1 a «accionado», y tendrás dos <T id="bit">bits</T> de entrada y uno de salida, que vale 1 cuando los de entrada son distintos. Nadie ha escrito un programa. La respuesta sale de cómo están puestos cuatro contactos y unos cables.
+
+Un procesador está hecho de circuitos que contestan preguntas de ese tamaño, con una diferencia. En la escalera los interruptores los mueve una mano. En el chip, a cada interruptor lo acciona la salida de otro circuito, que a su vez está hecho de interruptores. Para llegar ahí hace falta un interruptor que obedezca a la electricidad, y este capítulo lo construye.
+
+## Para que circule corriente, el camino tiene que estar cerrado
+
+<Desarrolla tema="lo-minimo-de-electricidad" />
+
+Con tres ideas de electricidad basta para lo que sigue.
+
+La primera es la tensión, que se mide en voltios y siempre es una diferencia entre dos puntos. Una pila mantiene una entre sus dos lados. Se elige uno, se le llama tierra y se dice que está a 0 V, y las tensiones de los demás puntos se cuentan desde él. Al otro lado se le llama aquí alimentación.
+
+La segunda es la corriente, que es carga eléctrica en movimiento. Si hay un camino que conduce desde la alimentación hasta tierra, circula. Si el camino está cortado en algún punto, no circula nada. Un circuito cerrado es el que tiene el camino completo, y uno abierto, el que lo tiene cortado, justo al contrario que las puertas de una casa. Lo que se opone al paso de la corriente es la resistencia. Al atravesarla, la corriente la calienta, y así es como luce el filamento de una bombilla.
+
+La tercera es el condensador. Son dos trozos de metal muy juntos que no se tocan. Si unes uno a la alimentación y el otro a tierra, se van cargando hasta que la tensión entre ellos es la de la pila. Si después cortas el cable, la carga se queda ahí, porque no tiene por dónde irse. Cuánta carga cabe por cada voltio es su capacidad, y se mide en faradios.
+
+En un chip no hace falta poner condensadores para tenerlos. Cualquier hilo está cerca de otros metales sin tocarlos, de modo que también se carga y se descarga, y eso lleva tiempo. Volverá dos veces en este capítulo, primero como retraso y luego como calor.
+
+## Un interruptor que acciona a otro
+
+<Desarrolla tema="reles-y-shannon" />
+
+Enrolla un cable alrededor de un trozo de hierro y haz pasar corriente. Mientras pasa, el hierro es un imán. Pon al lado una lámina de metal con un muelle, y el imán la atraerá. Si la lámina forma parte de otro circuito, al moverse lo cierra o lo abre. Eso es un **relé**, un interruptor que se acciona con corriente en lugar de con el dedo.
+
+<Lamina id="lam-rele-de-shannon" />
+
+Cada relé puede mover varios contactos a la vez. Unos están abiertos mientras no pasa nada y se cierran al accionarlo (contactos de trabajo), y otros hacen lo contrario (contactos de reposo). En la escalera de antes había dos de cada clase.
+
+Las centralitas automáticas de teléfonos y los mandos de los motores industriales estaban hechos de relés, muchos y muy enredados. Quien quería saber si un circuito se podía hacer con menos contactos lo dibujaba y probaba. En 1938, <Hito id="ms-1938-shannon-boolean-circuits">Claude Shannon</Hito> publicó un resumen de su tesis de máster del MIT en el que cada circuito se escribe como una ecuación, y se simplifica con unas reglas que, según él, son exactamente las del cálculo de proposiciones, la parte de la lógica que trata de frases verdaderas y falsas <F id="shannon-1938-relay-switching" en="p. 471" />.
+
+Todo sale de dos maneras de juntar contactos. Míralas funcionar con los mismos dos.
+
+<Instrumento id="ins-mesa-de-puertas" escena="serie-y-paralelo" />
+
+En serie, la corriente tiene que atravesar los dos, así que la bombilla luce si está accionado `x` *y* está accionado `y`. En paralelo le basta con uno, luce si está accionado `x` *o* está accionado `y`. Un contacto de reposo pone la tercera palabra, *no*, porque deja pasar cuando el relé no está accionado.
+
+Si abres el artículo te encontrarás los números al revés. Shannon le asigna a cada par de puntos una cantidad que llama *hindrance*, algo así como «lo que estorba». Vale 0 si el camino está cerrado, porque no estorba nada, y 1 si está abierto. Con esa elección, poner dos contactos en serie es sumar estorbos, y lo escribe con un `+`, mientras que en paralelo lo escribe como un producto <F id="shannon-1938-relay-switching" en="p. 472" />. La electrónica actual hace lo contrario y llama 1 a lo que conduce o a lo que está a tensión alta. Las dos versiones funcionan porque la lógica es la misma si se cambian a la vez los ceros por los unos y las «y» por las «o». A esa simetría le vamos a sacar partido enseguida.
+
+## Una tabla con todas las filas lo dice todo
+
+<Desarrolla tema="algebra-de-boole" />
+
+Las tres operaciones de Shannon ya las había puesto en forma de cálculo George Boole hacia 1850, sin pensar en circuitos <F id="csapp3e-2014-waside-boolean" en="p. 1" />. Por eso se habla de <Define id="algebra-de-boole">álgebra de Boole</Define>. Trabaja con dos valores y cada operación se define diciendo qué da en todos los casos.
+
+| `a` | `b` | `a` Y `b` | `a` O `b` | NO `a` |
+| --- | --- | --------- | --------- | ------ |
+| 0   | 0   | 0         | 0         | 1      |
+| 0   | 1   | 0         | 1         | 1      |
+| 1   | 0   | 0         | 1         | 0      |
+| 1   | 1   | 1         | 1         | 0      |
+
+La O da 1 también cuando las dos entradas son 1. En la calle, «¿café o té?» suele excluir el «los dos», y esta O no lo excluye. La que sí lo hace es la de la escalera. Se llama **O exclusiva**, o XOR, y en C es el operador `^`.
+
+Una lista así, con una fila por cada combinación de las entradas, es una <Define id="tabla-de-verdad">tabla de verdad</Define>. Si dos circuitos tienen la misma, hacen lo mismo, y da igual que uno lleve cuatro contactos y el otro cuarenta. Eso convierte en trivial algo que en otras matemáticas cuesta mucho, porque para demostrar que dos expresiones son iguales basta con probar todos los casos. Shannon llama a eso «inducción perfecta» y lo usa para dar por buenas sus reglas <F id="shannon-1938-relay-switching" en="p. 473" />.
+
+Vamos a usarlo con una igualdad que tendrás delante el resto del capítulo. Dice que negar una Y es lo mismo que hacer la O de los contrarios. En castellano, «no es verdad que llueva y haga frío» quiere decir que no llueve o que no hace frío. Este programa la comprueba. En C, `&&` es la Y, `||` es la O y `!` es el NO.
+
+<Codigo ejemplo="transistores-y-puertas/todos-los-casos" archivo="casos.c" />
+
+<Salida ejemplo="transistores-y-puertas/todos-los-casos" paso="ejecutar" />
+
+Las dos columnas coinciden en las cuatro filas, y no hay más filas que mirar. La igualdad hermana cambia las dos operaciones de sitio, de modo que negar una O es hacer la Y de los contrarios. A las dos se las conoce como **leyes de De Morgan**, y son la simetría de antes escrita como regla <F id="shannon-1938-relay-switching" en="p. 474" />.
+
+El método tiene un precio, que es el número de filas. Cada entrada nueva lo dobla, así que con `n` entradas hay $2^n$. Con cuatro son 16 y se hacen a mano. Un circuito que suma dos números de 32 bits tiene 64 entradas, y su tabla, $2^{64}$ filas. Un programa que probara mil millones por segundo tardaría 584 años.
+
+## Entre el 0 y el 1 hay una zona en la que nadie promete nada
+
+<Desarrolla tema="dos-niveles" />
+
+Una tensión puede valer 0 V, 3,3 V o cualquier cosa intermedia, y sin embargo llevamos varias páginas hablando solo de ceros y unos. Alguien ha tenido que poner la raya, y no la ha puesto en medio.
+
+El TM4C123 es un microcontrolador, un procesador pequeño con su memoria en el mismo chip, de los que se usan para manejar aparatos. Se alimenta a 3,3 V, y su fabricante promete cuatro cosas <F id="valvano-2014-ebook-c04-digital-logic" en="§4.1" />:
+
+| | Para un 0 | Para un 1 |
+| --- | --- | --- |
+| Lo que sale de una patilla | como mucho 0,4 V | como poco 2,4 V |
+| Lo que entiende una entrada | hasta 1,3 V | desde 2,0 V |
+
+Fíjate en que las dos filas no coinciden. Para escribir un 1 el chip se compromete a dar 2,4 V, y para leerlo se conforma con 2,0 V. La diferencia es lo que el ruido puede quitarle a la señal por el camino sin que se note, y se llama <Define id="margen-de-ruido">margen de ruido</Define>. Para el 1 son 0,4 V, y para el 0, de 0,4 a 1,3, son 0,9 V. Entre 1,3 V y 2,0 V está la zona prohibida. Si una tensión cae ahí, la entrada puede leer cualquiera de los dos valores y el fabricante no responde de ello.
+
+El margen por sí solo no parece gran cosa, porque 0,4 V se gastan pronto en un camino largo. Aquí hay dos cables de veinticuatro tramos, y en los dos cada tramo mueve la señal hasta 0,4 V hacia arriba o hacia abajo. La diferencia es que en uno, al final de cada tramo, hay un circuito que lee la tensión y escribe otra nueva.
+
+<Instrumento id="ins-niveles-logicos" escena="con-y-sin-puertas" />
+
+Cuando hay quien lea y vuelva a escribir, el ruido del primer tramo se queda en el primer tramo. Sin nadie que lo borre, el del segundo se suma al del primero, y así hasta el final. A veces se compensan, porque unos empujan hacia arriba y otros hacia abajo, y por eso verás alguna cifra que se estropea y luego se arregla sola. Confiar en eso sale mal: de mil cables con ruidos distintos, 926 entregaron el mensaje con algún error <Epi c="ilustracion">en este modelo</Epi>.
+
+Si con dos niveles caben dos valores por hilo, con diez cabrían diez, y para llevar un número harían falta muchos menos hilos. Pruébalo con la misma alimentación y el mismo ruido.
+
+<Instrumento id="ins-niveles-logicos" escena="dos-o-diez-niveles" />
+
+Diez niveles repartidos en 3,3 V quedan a 0,37 V uno de otro, así que la mitad de esa distancia, unos 0,18 V, es todo el margen. El ruido de un solo tramo ya lo supera. Las puertas siguen haciendo su trabajo, pero leen un 4 donde había un 3 y escriben un 4 perfecto.
+
+## El bit es lo que se lee en el cable
+
+<Desarrolla tema="el-bit-en-el-cable" />
+
+Con dos zonas bien separadas, una tensión se puede leer como un bit. Dentro de un chip no hay más que eso. Un hilo que está a 3,1 V tiene un 1, y si dentro de un rato está a 0,2 V, tiene un 0.
+
+Nada en esa idea obliga a que sea una tensión. En el artículo de 1948 en el que da nombre al bit, <T id="bit">Shannon</T> pone como ejemplo «un dispositivo con dos posiciones estables, como un relé o un circuito biestable», que puede guardar uno, y añade que con N dispositivos se guardan N bits porque hay $2^N$ estados posibles <F id="shannon-1948-mathematical-theory-communication" en="p. 1" />. Valen los dos sentidos en que se puede imantar un punto de un disco, o un condensador cargado y otro vacío. Lo que hace falta es que se puedan distinguir y que el ruido no baste para pasar de uno a otro.
+
+Un hilo suelto cumple mal lo de «estables». Mientras algo lo una a la alimentación o a tierra, su valor está sujeto. Si se corta el camino, se queda con la carga que tenía, como el condensador, y la va perdiendo. Se dice entonces que está **al aire**. Al final del capítulo, uno de estos hilos va a hacer una faena.
+
+## Un transistor es un interruptor que obedece a una tensión
+
+<Desarrolla tema="transistor-como-interruptor" />
+
+Un relé acciona a otro, pero para eso tiene que mover una lámina. Se desgasta, suena, tarda y ocupa. El <Define id="transistor">transistor</Define> hace lo mismo sin mover ninguna pieza.
+
+En el que llevan los chips importan aquí tres terminales. Dos son los extremos del camino que se abre o se cierra. El tercero decide, y está encima de ese camino, separado de él por una capa finísima de óxido, que es un aislante. <Epi c="ilustracion">Al subir su tensión, el campo eléctrico atraviesa el óxido y atrae electrones hacia la superficie del silicio, hasta que se forma un canal que une los dos extremos.</Epi> Por el tercer terminal no circula corriente (en primera aproximación, ninguna <F id="valvano-2014-ebook-c04-digital-logic" en="§4.2" />). Solo hay que cargarlo, porque metal, aislante y silicio forman un condensador.
+
+De ahí vienen las siglas. MOS es *metal-oxide-semiconductor*, las tres capas en su orden.
+
+<Nota titulo="Una palabra para dos cosas">
+
+En inglés ese tercer terminal es el *gate*, y en español, la puerta. También se llaman *gate* y puerta los circuitos lógicos que vamos a hacer con transistores. Como en este capítulo aparecen los dos en la misma frase, aquí al terminal lo llamamos **mando**. A los dos extremos los fabricantes los llaman fuente (*source*) y drenador (*drain*).
+
+</Nota>
+
+Hay dos clases, y se comportan al revés <F id="valvano-2014-ebook-c04-digital-logic" en="§4.2" />:
+
+- El **nMOS** conduce cuando su mando está a tensión alta.
+- El **pMOS** conduce cuando su mando está a tensión baja.
+
+Es el contacto de trabajo y el de reposo de un relé, otra vez. «Alta» y «baja» necesitan un número. Un nMOS empieza a conducir cuando su mando está por encima del extremo que tiene más bajo, y no le vale cualquier diferencia: tiene que pasar de un mínimo, el **umbral**. En los circuitos de este capítulo es de 0,7 V, <Epi c="ilustracion">una cifra redonda elegida para el modelo</Epi>. Al pMOS le pasa lo mismo cabeza abajo, y su mando tiene que estar al menos 0,7 V por debajo del extremo más alto.
+
+Ese umbral parece un detalle de fábrica. Dentro de dos apartados te va a estropear un circuito.
+
+## Dos transistores contrarios hacen un NO
+
+<Desarrolla tema="inversor-cmos" />
+
+El circuito más pequeño que hace algo útil tiene una entrada y una salida, y pone en la salida lo contrario de lo que le llega. Se llama **inversor**, y se hace con un transistor de cada clase, unidos por el mando.
+
+<Lamina id="lam-inversor-cmos" />
+
+Con un 1 en la entrada, el nMOS de abajo conduce y une la salida con tierra, mientras el pMOS de arriba está cortado. Con un 0 pasa lo contrario, y la salida queda unida a la alimentación. Muévelo tú, y prueba también a dejar la entrada a media tensión.
+
+<Instrumento id="ins-mesa-de-puertas" escena="inversor" />
+
+La entrada no toca la salida en ningún sitio. Decide qué transistor conduce, y la tensión que aparece al otro lado viene fresca de la alimentación o de tierra. Por eso borraban el ruido los circuitos del cable.
+
+Quizá pienses que sobra una pieza. Para bajar la salida a 0 hace falta el nMOS, pero para subirla bastaría una resistencia unida a la alimentación, que tire con poca fuerza y pierda en cuanto el nMOS conduzca. Funciona, y la tabla sale igual. Compara los dos.
+
+<Instrumento id="ins-mesa-de-puertas" escena="con-resistencia" />
+
+Con la resistencia hay corriente circulando todo el tiempo que la salida está a 0, aunque nadie toque nada. En un aparato con un puñado de puertas da igual. Un chip actual tiene miles de millones, y en cada momento muchas estarían así.
+
+La forma de construir con las dos clases de transistor a la vez se llama <Define id="cmos">CMOS</Define>, y la C es de *complementary*. Los de arriba y los de abajo están puestos de manera que, con ceros y unos en las entradas, unos conducen cuando los otros están cortados, y en reposo no queda ningún camino entre la alimentación y tierra <F id="valvano-2014-ebook-c04-digital-logic" en="§4.2" />. Con la entrada a media tensión ya has visto que sí queda. Otro motivo para que nadie quiera estar en la zona prohibida.
+
+## Un montaje que parece obvio estropea los unos
+
+<Desarrolla tema="nand-y-nor" />
+
+Ahora te toca a ti. Quieres una puerta que haga la Y de dos entradas, y sabes que el nMOS conduce con un 1 y que en serie hacen falta los dos. Lo natural es poner dos nMOS en serie entre la alimentación y la salida, para que el 1 pase cuando `a` y `b` valgan 1. En los demás casos la salida tiene que bajar a 0, y para eso pones dos pMOS en paralelo hasta tierra, que conducen con un 0. Son cuatro transistores, y la lógica es impecable.
+
+<Instrumento id="ins-mesa-de-puertas" escena="y-del-reves" />
+
+La tabla sale bien. Mira otra vez los voltios. Donde tendría que haber 3,3 V hay 2,6 V, y donde tendría que haber 0 V hay 0,7 V. Un 2,6 todavía se lee como un 1, así que podrías darlo por bueno. Pon tres seguidas.
+
+<Instrumento id="ins-mesa-de-puertas" escena="tres-del-reves" />
+
+El culpable es el umbral. Un nMOS conduce mientras su mando esté 0,7 V por encima de su extremo más bajo. Si está cargando la salida desde la alimentación, el extremo más bajo es la propia salida, que va subiendo. Con el mando a 3,3 V, al llegar a 2,6 V la diferencia ya no basta y el transistor se corta él solo. El nMOS deja pasar los ceros enteros y recorta los unos, y el pMOS, al revés. La segunda puerta recibe 2,6 V en un mando y no puede pasar de 1,9 V, que es zona prohibida.
+
+La regla que sale de aquí ordena todo lo que viene. Los pMOS van arriba, porque son los que saben subir la salida del todo, y los nMOS, abajo. Pero entonces el 1 en las entradas hace conducir a los de abajo y baja la salida. O sea que un grupo de pMOS arriba y otro de nMOS abajo solo puede hacer funciones negadas. Lo que se puede construir con cuatro transistores es la Y negada, que se llama NAND, de *not and*. Mira cómo se monta, y párala cuando quieras para seguir tú.
+
+<Instrumento id="ins-mesa-de-puertas" escena="construir-una-nand" />
+
+Los dos nMOS en serie unen la salida con tierra solo si `a` y `b` valen 1. Los dos pMOS en paralelo la unen con la alimentación en cuanto una valga 0. Que nunca conduzcan los dos grupos a la vez, ni ninguno de los dos, no es casualidad. Abajo pone «`a` y `b`», y arriba, «no `a` o no `b`», que por De Morgan es justo lo contrario. En CMOS, la mitad de arriba de una puerta es la ley de De Morgan aplicada a la mitad de abajo.
+
+Si cambias serie por paralelo en las dos mitades sale la NOR, la O negada, con otros cuatro transistores.
+
+<Instrumento id="ins-mesa-de-puertas" escena="nor" />
+
+Un circuito como estos, con sus entradas, su salida y una tabla fija, es una <Define id="puerta-logica">puerta lógica</Define>. La Y que buscabas existe, pero se hace negando una NAND con un inversor, y cuesta seis transistores en vez de cuatro <F id="valvano-2014-ebook-c04-digital-logic" en="§4.2" />. Con la O pasa lo mismo a partir de la NOR. Por eso los chips se piensan en puertas que niegan, y sobre todo en NAND <F id="dive-into-systems-2020-c5-gates" en="§5.3" />.
+
+## Una puerta terminada se mete en una caja
+
+Hasta ahora has pensado en transistores. Sigue así y una suma de dos números te obligará a tener en la cabeza varios cientos. Hay una salida, y es la que usa todo lo que queda de libro.
+
+De la NAND ya sabes lo que contesta en cada una de las cuatro filas. Para usarla no te hace falta nada más, así que puedes encerrarla en una caja con dos entradas y una salida, ponerle un nombre y olvidarte de lo que hay dentro. Aquí se hace eso, y luego se construye una puerta nueva con dos copias.
+
+<Instrumento id="ins-mesa-de-puertas" escena="meter-en-una-caja" />
+
+La segunda copia recibe el mismo bit en sus dos entradas. Una NAND con las entradas unidas da 0 si le llega un 1 y 1 si le llega un 0, así que es un NO, y negar una NAND es hacer una Y.
+
+La caja no es un dibujo que tape lo de dentro. Ábrela y verás los cuatro transistores, cada uno conduciendo o cortado según lo que esté pasando en ese momento. En el capítulo siguiente meterás cajas dentro de cajas hasta sumar, y desde el resultado podrás bajar hasta el transistor que ha puesto un 1 en una cifra.
+
+A cambio de no mirar dentro se pierde algo. La caja con dos NAND hace la Y con ocho transistores, y tú sabes hacerla con seis. Quien construye con piezas cerradas gasta de más y piensa mucho menos, y ese trueque vas a verlo en cada nivel de la máquina.
+
+## Con una sola clase de puerta se hace cualquier tabla
+
+<Desarrolla tema="universalidad" />
+
+Con NAND ya tienes el NO y la Y. La O sale por De Morgan, negando primero las dos entradas y haciendo después la NAND. Y con Y, O y NO se puede construir la tabla que quieras siguiendo una receta que no pide ninguna idea:
+
+1. Mira qué filas dan 1.
+2. Para cada una, haz la Y de todas las entradas, negando las que en esa fila valen 0. Esa Y solo da 1 en su fila.
+3. Haz la O de todas.
+
+A eso se le llama escribir la función como **suma de productos**, y Shannon lo da como un desarrollo que vale para cualquier función <F id="shannon-1938-relay-switching" en="p. 475" />. Como cada paso se puede hacer con NAND, basta una sola clase de puerta para hacer cualquier función de bits con un número fijo de entradas. A la NOR le pasa lo mismo. A la Y y a la O juntas, sin el NO, no, porque con todas las entradas a 1 ninguna combinación de las dos puede dar un 0.
+
+La receta siempre funciona y casi nunca da el circuito más pequeño. Prueba con la escalera. Da 1 en dos filas, «no `a` y `b`» y «`a` y no `b`». Son dos inversores, dos Y y una O. Si las dos Y y la O se hacen con NAND, en total salen cinco.
+
+<Predice
+  id="menos-de-cinco"
+  pregunta="¿Con cuántas NAND de dos entradas, como mínimo, se hace una O exclusiva?"
+  ejemplo="transistores-y-puertas/nand-minimo"
+  paso="ejecutar"
+>
+  <Opcion salida="con 3 NAND:  180 circuitos, 1">Con tres</Opcion>
+  <Opcion salida="con 4 NAND: 2700 circuitos, 2">Con cuatro</Opcion>
+  <Opcion>Con cinco, porque la receta ya aprovecha todo</Opcion>
+  <Respuesta>
+
+Con cuatro. Lo dice un programa que construye todos los circuitos posibles con una NAND, luego con dos, con tres y con cuatro, y mira qué tabla tiene cada uno.
+
+<Salida ejemplo="transistores-y-puertas/nand-minimo" paso="ejecutar" />
+
+Los dos de la última línea son el mismo circuito, con las dos puertas de en medio cambiadas de orden.
+
+  </Respuesta>
+</Predice>
+
+El programa es corto porque una tabla de dos entradas cabe en cuatro bits. La columna de `a`, leída de arriba abajo, es `0011`, y la de `b`, `0101`. Hacer la NAND de dos hilos es hacerla con sus dos columnas de golpe, y `& 0b1111` quita los bits que sobran, con una <T id="mascara-de-bits">máscara</T>.
+
+<Codigo ejemplo="transistores-y-puertas/nand-minimo" archivo="minimo.c" resalta="14" />
+
+`buscar` añade una puerta detrás de otra. Los dos bucles eligen a qué dos hilos se conecta la siguiente, ya sean las entradas o la salida de una puerta anterior, y la función se llama a sí misma con un hilo más hasta que no quedan puertas por poner. Es la <T id="recursion">recursión</T> que ya conoces.
+
+Este es el circuito que encuentra. La primera NAND la comparten las otras tres, y de ahí viene el ahorro.
+
+<Instrumento id="ins-mesa-de-puertas" escena="xor-con-cuatro" />
+
+Son dieciséis transistores para apagar la luz de la escalera sin que nadie toque un interruptor.
+
+### Las mismas cuatro puertas, escritas en C
+
+Las operaciones de C sobre bits hacen esto mismo con sesenta y cuatro hilos a la vez. `&` es la Y y `~` es el NO, aplicados a cada bit por separado. Así que las cuatro NAND se pueden escribir en un programa.
+
+<Codigo ejemplo="transistores-y-puertas/xor-con-nand" archivo="xor.c" />
+
+<Predice
+  id="cuatro-nand-compiladas"
+  pregunta="Compilamos con `-O2`. ¿Cuántas instrucciones quedan en `distintos` para hacer las cuatro NAND?"
+  ejemplo="transistores-y-puertas/xor-con-nand"
+  paso="clang"
+>
+  <Opcion>Ocho, una Y y un NO por cada NAND</Opcion>
+  <Opcion>Cuatro, una por NAND</Opcion>
+  <Opcion salida="xor    rax,rsi">Una</Opcion>
+  <Respuesta>
+
+Queda un solo `xor`. El `mov` copia el primer argumento al sitio donde se devuelve el resultado, y `ret` vuelve.
+
+<Salida ejemplo="transistores-y-puertas/xor-con-nand" paso="clang" />
+
+GCC llega a lo mismo, con una instrucción más al principio (`endbr64`) que no calcula nada y sirve de marca para una protección del procesador.
+
+<Salida ejemplo="transistores-y-puertas/xor-con-nand" paso="gcc" />
+
+<Epi c="observacion">Es lo que hacen GCC 15.2 y Clang 21.1.</Epi> Los dos reconocen que la expresión tiene la misma tabla que una O exclusiva y la cambian.
+
+  </Respuesta>
+</Predice>
+
+## Cada puerta tarda lo que tarda en cargar a las siguientes
+
+<Desarrolla tema="retardo-de-una-puerta" />
+
+En la mesa, cada paso duraba «una puerta». Vamos a ver de qué está hecho ese paso.
+
+La salida de una puerta es un hilo, y de él cuelgan los mandos de las puertas que la usan. Cada mando es un condensador. Para que el hilo pase de 0 a 1 hay que cargarlos todos, y la carga llega a través de un transistor que conduce, pero que tiene resistencia. Al principio, con el hilo a 0, la diferencia de tensión es grande y entra mucha corriente. Según sube, la diferencia se va quedando en nada y la corriente también, de modo que el último tramo es el más lento.
+
+<Ecuacion id="ec-carga-de-un-condensador" />
+
+El producto $R \cdot C$ es un tiempo, y marca el ritmo de la subida. Con las cifras de partida, 10 kΩ y 1 fF (un femtofaradio, la milbillonésima parte de un faradio), son 10 ps. En ese tiempo el hilo llega al 63 % de su tensión, y para llegar al 90 % necesita 23 ps <Epi c="ilustracion">(son cifras redondas para echar cuentas, y no las de ningún chip)</Epi>.
+
+De la fórmula salen dos consecuencias que condicionan cualquier circuito. Una puerta que alimenta a ocho tarda más que una que alimenta a dos, porque `C` crece con cada mando y con cada micra de cable. Y si una señal tiene que atravesar veinte puertas en fila, tarda veinte veces más, porque ninguna empieza hasta que la anterior ha llegado a un nivel que ella pueda leer. En el próximo capítulo contarás puertas en fila para saber cuánto tarda una suma, y eso acabará decidiendo a cuántos gigahercios puede ir un procesador.
+
+## Lo que se carga y se descarga acaba en calor
+
+<Desarrolla tema="energia-de-conmutar" />
+
+Un hilo que ha pasado de 0 a 1 tiene su condensador cargado, y ahí hay energía guardada. Una parte de la que ha salido de la alimentación no ha llegado, porque se ha quedado por el camino, calentando el transistor. Parece que con un transistor mejor, que tenga menos resistencia, se perdería menos.
+
+<Predice
+  id="menos-resistencia"
+  pregunta="Cargamos el mismo hilo de 1 fF a 1 V por un transistor de 1 kΩ y por otro de 100 kΩ. ¿En cuál se pierde más energía en calor?"
+>
+  <Opcion>En el de 100 kΩ, unas cien veces más</Opcion>
+  <Opcion>En el de 1 kΩ, porque circula mucha más corriente</Opcion>
+  <Opcion correcta>En los dos se pierde la misma</Opcion>
+  <Respuesta>
+
+Con más resistencia la corriente es menor pero dura más, y las dos cosas se compensan justo.
+
+<Salida ejemplo="transistores-y-puertas/condensador" paso="ejecutar" />
+
+La carga tarda cien veces más y el calor es el mismo, medio femtojulio. Y siempre es igual a lo que ha quedado guardado.
+
+  </Respuesta>
+</Predice>
+
+El programa que lo calcula no usa ninguna fórmula para el resultado. Corta el tiempo en trocitos, y en cada uno mira cuánta corriente pasa con la tensión que hay, cuánto calor suelta y cuánta carga añade.
+
+<Codigo ejemplo="transistores-y-puertas/condensador" archivo="condensador.c" />
+
+Lo que ha quedado guardado, $\frac{1}{2} C V^2$, tampoco se salva. Cuando el hilo vuelva a 0, el nMOS lo unirá con tierra y esa mitad se convertirá en calor al descargarse. En una ida y vuelta completa se gastan $C \cdot V^2$, y con un transistor mejor solo se consigue gastarlos antes.
+
+Multiplica por el número de hilos y por las veces que cambian en un segundo, y tendrás los vatios <F id="17-2025-eijkhout-intro-hpc-vol1" en="§1.7.1.1" />.
+
+<Ecuacion id="ec-potencia-de-conmutar" />
+
+Pon la actividad a 1, que es suponer que todos los hilos suben y bajan en cada ciclo. Con 28 000 millones de hilos de 1 fF, a 1 V y a 4 GHz, salen 112 000 W, lo que gastan unas cincuenta estufas de las grandes, dentro de un solo chip <Epi c="ilustracion">(otra vez con cifras redondas)</Epi>. Si no arde es porque la inmensa mayoría de los hilos no cambia en un ciclo dado. Un circuito CMOS que está quieto casi no gasta, y buena parte del diseño de un chip consiste en que lo que no se usa no se mueva.
+
+La tensión va al cuadrado, y por eso durante décadas se bajó todo lo que se pudo. Pero al acercar la alimentación al umbral, los transistores cortados ya no cortan del todo. Pasa una corriente pequeña a la que se llama **fuga**, que se gasta aunque no cambie nada, y que hacia 2010 ya impedía bajar más la tensión <F id="17-2025-eijkhout-intro-hpc-vol1" en="§1.7.1.2" />. Lo que vino después, chips con varios procesadores en lugar de uno más rápido, se cuenta en <C id="segmentacion">La cadena de montaje</C>.
+
+## Cuántos transistores caben en un chip
+
+<Desarrolla tema="ley-de-moore" />
+
+Gordon Moore, uno de los fundadores de Intel, hizo a mediados de los años sesenta la observación que lleva su nombre. El manual actual de los procesadores de Intel la recoge así: el número de transistores que caben en un trozo de silicio «se duplicaría cada 18 meses durante los próximos años» <F id="intel-2026-sdm-vol1" en="§2.3, p. 2-20" />. Es la <Define id="ley-de-moore">ley de Moore</Define>, y el mismo manual dice que se ha seguido cumpliendo.
+
+Unas páginas después, ese manual trae una tabla con los transistores de sus procesadores. El 8086, de 1978, tenía 29 000. El Core i7-2600K, de 2011, 995 millones <F id="intel-2026-sdm-vol1" en="§2.3, tablas 2-1 a 2-3" />. Con el año y el número de cada uno se puede calcular cuánto tardaron de verdad en duplicarse.
+
+<Predice
+  id="cada-cuanto"
+  pregunta="Según la tabla del propio manual, ¿cada cuánto se duplicaron los transistores entre 1978 y 2011?"
+  ejemplo="transistores-y-puertas/moore"
+  paso="ejecutar"
+>
+  <Opcion>Cada 18 meses, como dice la cita</Opcion>
+  <Opcion>Cada 12 meses, más deprisa de lo que se esperaba</Opcion>
+  <Opcion salida="2011 Core i7-2600K         se ha duplicado 15.1 veces, una cada 26 meses">Cada 26 meses</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="transistores-y-puertas/moore" paso="ejecutar" />
+
+Sale entre 25 y 29 meses según con qué procesador se compare. Ocho meses parecen poca diferencia, pero se acumulan. Duplicando cada 18, en 2011 habrían tocado 122 000 millones de transistores, más de cien veces los que había.
+
+  </Respuesta>
+</Predice>
+
+El programa hace la cuenta con logaritmos. `log2` dice cuántas veces hay que duplicar el primer número para llegar al segundo, y repartiendo los meses entre esas veces sale cuánto duró cada una.
+
+<Codigo ejemplo="transistores-y-puertas/moore" archivo="moore.c" />
+
+La cuenta no ha parado, pero va más despacio. Los chips de Apple pasaron de 16 000 millones de transistores en el M1 a 28 000 millones en el M4, en unos cuatro años <F id="02-bakhvalov-2024-perf-book-2ed" en="p. 12" />. A ese paso se tardan casi cinco años en doblar. El de la tarjeta gráfica RTX 5090, de NVIDIA, llega a 92 200 millones <F id="17-2025-nvidia-rtx-blackwell-whitepaper" en="p. 46" />. En cualquiera de los dos, cada transistor sigue siendo un interruptor como el que has puesto en la mesa.
+
+## Una puerta rota puede dar la tabla correcta
+
+Hemos dicho que una tabla con todas las filas describe por completo un circuito. Aquí tienes una NAND a la que se le ha roto un transistor, `p1`, que ya no conduce nunca. Alguien la prueba en el orden de siempre, 00, 01, 10 y 11, y otra persona prueba las mismas cuatro filas en otro orden.
+
+<Instrumento id="ins-mesa-de-puertas" escena="averia-escondida" />
+
+Con `a` = 0 y `b` = 1 la salida tendría que subir a través de `p1`. Como está roto, no la une con nada, y tampoco los nMOS la unen con tierra. Se queda al aire, con la carga que le dejó la fila anterior. Si antes había un 1, sigue leyéndose un 1 y parece que la puerta funciona. Si antes había un 0, se lee un 0.
+
+La tabla no ha mentido. Lo que ha fallado es suponer que la salida depende solo de las entradas de ahora. La puerta rota depende también de lo que pasó antes, así que ya no hay una tabla que la describa, porque la misma fila da dos resultados. Probar las cuatro combinaciones demuestra que una puerta está bien solo si se sabe de antemano que no puede recordar.
+
+Lo que aquí es una avería se puede hacer a propósito. Un circuito que recuerda es una memoria, y en <C id="circuitos-con-memoria">Circuitos que recuerdan</C> se construye uno que no pierde la carga con el tiempo. Antes, en <C id="sumar-con-puertas">De la puerta a la suma</C>, vamos a exprimir los que no recuerdan nada.
+
+## Ejercicios
+
+<Ejercicio id="ecuacion-de-shannon" titulo="Un circuito escrito por Shannon" tipo="lapiz">
+
+En la notación de Shannon, `X + Y` son dos contactos en serie, `X · Y` son dos en paralelo y `X′` es el contacto contrario de `X`. Un 0 es un camino cerrado. Dibuja el circuito $X \cdot (Y + X')$ y busca otro que haga lo mismo con dos contactos.
+
+<Pista>
+
+Prueba los cuatro casos. ¿Qué pasa con $Y + X'$ cuando $X$ vale 0? ¿Le importa a alguien?
+
+</Pista>
+
+<Solucion>
+
+Es un contacto `X` en paralelo con una rama que tiene en serie `Y` y el contrario de `X`.
+
+Si $X = 0$, el primer contacto está cerrado y la corriente ya pasa, así que da igual lo que haga la otra rama. Si $X = 1$, su contrario vale 0 y no estorba, y la rama vale lo que valga $Y$. En los dos casos el resultado es el de $X \cdot Y$, dos contactos en paralelo. El tercero sobraba.
+
+Se puede llegar también con las reglas, porque $X \cdot (Y + X') = X \cdot Y + X \cdot X'$ y $X \cdot X'$ vale siempre 0, ya que un contacto y su contrario en paralelo siempre dejan pasar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tercer-rellano" titulo="Una escalera con tres rellanos" tipo="instrumento">
+
+Entre los dos interruptores de la escalera se pone un tercero, `b`, que tiene dos posiciones. En una deja seguir rectos los dos hilos y en la otra los cruza. Recorre las ocho combinaciones y di con palabras cuándo se enciende la bombilla. ¿Qué habría que añadir para una escalera de cuatro rellanos?
+
+<Instrumento id="ins-mesa-de-puertas" escena="tres-rellanos" />
+
+<Pista>
+
+En lugar de mirar qué interruptores están accionados, cuenta cuántos lo están.
+
+</Pista>
+
+<Solucion>
+
+Se enciende cuando el número de interruptores accionados es impar, uno o los tres. Accionar uno cualquiera cambia un número par por uno impar, o al revés, y por eso la luz cambia siempre.
+
+Para cuatro rellanos basta con otro interruptor de cruce como `b`. Los de los extremos no cambian. Con cada cruce que añades, el circuito hace la O exclusiva de una entrada más. Quédate con este de tres, porque en el próximo capítulo es la cifra de una suma.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="solo-con-nor" titulo="Lo mismo, solo con NOR" tipo="codigo">
+
+Cambia `minimo.c` para que busque con puertas NOR en lugar de NAND. ¿Cuántas hacen falta para la O exclusiva? Antes de ejecutarlo, di si esperas que salga el mismo número.
+
+<Pista>
+
+Solo cambia la línea que calcula la columna de la puerta nueva. Quizá tengas que dejar que el programa pruebe con una puerta más.
+
+</Pista>
+
+<Solucion>
+
+La línea queda así:
+
+```c
+hilos[cuantos] = ~(hilos[i] | hilos[j]) & 0b1111;
+```
+
+Hacen falta cinco.
+
+<Salida ejemplo="transistores-y-puertas/nor-minimo" paso="ejecutar" />
+
+Por la simetría de De Morgan, si en un circuito de NAND se cambian todas las puertas por NOR, el resultado es la tabla de antes con los ceros y los unos cambiados en las entradas y en la salida. La Y se convierte en la O. La O exclusiva, en su contraria, la que da 1 cuando las entradas son iguales. Esa es la que sale con cuatro NOR, y para tener la O exclusiva hay que añadir una quinta que la niegue.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="voto-de-tres" titulo="Que decida la mayoría" tipo="diseno">
+
+Tres sensores miden lo mismo y uno puede estar averiado. Diseña con NAND de dos entradas un circuito con tres entradas que dé lo que diga la mayoría. Escribe primero la suma de productos, simplifícala y cuenta puertas y transistores. ¿Qué pasa si lo que se avería es tu circuito?
+
+<Pista>
+
+La receta da cuatro productos, uno por cada fila con dos o tres unos. La fila 111 ya está cubierta por las otras si quitas de cada producto la entrada que sobra: $ab + ac + bc$. Ahora saca factor común.
+
+</Pista>
+
+<Solucion>
+
+$ab + ac + bc$ es lo mismo que $ab + c \cdot (a + b)$. Con NAND:
+
+1. NAND de `a` y `b`.
+2. NO `a`, con las dos entradas unidas.
+3. NO `b`, igual.
+4. NAND de las dos últimas, que por De Morgan es `a` O `b`.
+5. NAND de esa con `c`.
+6. NAND de la primera con la quinta.
+
+Son seis puertas y 24 transistores. Con menos no se puede, y el programa del capítulo, ampliado a tres entradas, lo confirma después de probar todos los circuitos de cinco:
+
+<Salida ejemplo="transistores-y-puertas/voto-minimo" paso="ejecutar" />
+
+Lo de la avería es la parte difícil. Si falla el votante, da igual que los tres sensores estén bien. Se puede poner un votante por cada aparato que use el resultado, para que una avería afecte solo a uno, pero al final siempre queda una pieza que no vota nadie. Conviene que sea la más pequeña y la más fácil de probar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-mitad-de-tension" titulo="Bajar la tensión o bajar la frecuencia" tipo="lapiz">
+
+Un chip gasta 100 W en conmutar, a 1 V y a 4 GHz. Tienes que dejarlo en 50 W. Puedes bajar solo la frecuencia o solo la tensión. ¿Cuánto hay que bajar cada una? ¿Cuánta energía cuesta el mismo trabajo en cada caso?
+
+<Pista>
+
+Una tarea necesita un número fijo de ciclos. La energía que gasta es la potencia por el tiempo que dura.
+
+</Pista>
+
+<Solucion>
+
+La potencia es proporcional a la frecuencia, así que con la frecuencia sola hay que bajar a 2 GHz. Con la tensión sola, $V^2$ tiene que quedarse en la mitad, y $V$ en 0,71 V.
+
+Con la mitad de frecuencia la tarea dura el doble y gasta la mitad cada segundo, de modo que la energía total es la misma. No has ahorrado nada, solo has repartido el calor en más tiempo. Con la tensión, la tarea dura lo mismo y gasta la mitad.
+
+En la práctica no se pueden separar del todo, porque con menos tensión los transistores conducen peor, los hilos tardan más en cargarse y hay que bajar también la frecuencia. Y por debajo queda la fuga, que no aparece en esta fórmula y se sigue pagando mientras la tarea dure.
+
+</Solucion>
+
+</Ejercicio>

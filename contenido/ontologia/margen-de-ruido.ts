@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Diferencia entre la peor tensión que una salida garantiza para un valor y la peor que una entrada todavía lee como ese mismo valor. Hay uno para el 0 y otro para el 1.',
   frontera:
-    'Sale de las cifras que garantiza el fabricante de cada chip, y cambia de uno a otro. Protege de cada tramo por separado: el ruido que cabe en el margen se borra en la puerta siguiente, y el que no cabe se convierte en un bit equivocado que nadie nota.',
+    'Sale de las cifras que garantiza el fabricante de cada chip, y cambia de uno a otro. Protege de cada tramo por separado: el ruido que cabe en el margen se borra en la puerta siguiente, y el que no cabe puede convertirse en un bit equivocado que nadie nota.',
   falsosAmigos: [],
   lenguajes: null,
   vecinos: [

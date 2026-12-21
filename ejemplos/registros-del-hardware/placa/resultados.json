@@ -1,6 +1,6 @@
 {
   "id": "registros-del-hardware/placa",
-  "huella": "9c317ede92eb64ae4b0900771ad1ddd159c2dc4df7266fbe23beb8d9c71ddfe1",
+  "huella": "5bd8e2752bdab83d575db7bbac38d895752f94882531e70d40229ce696301b03",
   "huellas": {
     "manifiesto": "3f65d14893bfb3cc6ecb2018c4692bd832215f4e645d065138b2d7d17d3f5f4b",
     "archivos": [
@@ -18,7 +18,7 @@
       },
       {
         "nombre": "carrera.c",
-        "huella": "a205cb937b8a454cca5256a942cd539517b4f8ff427caded9905202f93d084b9"
+        "huella": "a84c26f6236d37e894fe1637fcf8c5c54770b34f94be1d960401b129c2b64993"
       },
       {
         "nombre": "borrar-un-aviso.c",
@@ -74,7 +74,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:01:53.336Z",
+  "ejecutado": "2026-12-21T23:06:46.122Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",

@@ -20,6 +20,17 @@
       }
     },
     {
+      "id": "avisar-x86",
+      "titulo": "Avisar a otro núcleo, en x86-64",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fcf-protection=none -c avisar.c -o avisar.o && objdump -d --no-show-raw-insn avisar.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movl"
+        }
+      }
+    },
+    {
       "id": "avisar-m4",
       "titulo": "Avisar, en Cortex-M4",
       "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -ffreestanding -c avisar.c -o avisar.o && llvm-objdump -d --no-show-raw-insn avisar.o",

@@ -1,6 +1,5 @@
 #include <cstdint>
 
-#define EXTI_PR (*reinterpret_cast<volatile std::uint32_t *>(0x40010414))
 #define GPIOC_ODR (*reinterpret_cast<volatile std::uint32_t *>(0x4001100c))
 
 volatile int pulsaciones;

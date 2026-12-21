@@ -1,0 +1,20 @@
+{
+  "id": "muestras/violacion",
+  "titulo": "Desreferenciar el puntero nulo",
+  "archivos": ["nulo.c"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar",
+      "orden": "gcc -std=c23 -Wall -O0 nulo.c -o nulo",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "./nulo",
+      "espera": { "clase": "muere-por", "senal": "SIGSEGV" }
+    }
+  ],
+  "determinista": true
+}

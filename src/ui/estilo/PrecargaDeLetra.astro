@@ -1,0 +1,25 @@
+---
+/**
+ * Pide la letra esencial antes de pintar. Va en el <head> de cualquier página del libro.
+ *
+ * La letra se sirve con `font-display: optional`: lo que no ha llegado cuando se pinta la página por
+ * primera vez no se usa en toda la visita, y la página se queda con el respaldo. Precargada, llega a
+ * tiempo, y Chrome espera por ella un instante antes de pintar en lugar de cambiar la letra después.
+ *
+ * `ademas` añade otros archivos de ARCHIVOS_DE_LETRA (letra.ts), si la página lleva caracteres de una
+ * parte que no es esencial.
+ */
+import { LETRA_ESENCIAL } from './letra.ts';
+import './letra.css';
+
+interface Props {
+  readonly ademas?: readonly string[];
+}
+
+const { ademas = [] } = Astro.props;
+const archivos = [...new Set([...LETRA_ESENCIAL, ...ademas])];
+---
+
+{archivos.map((ruta) => (
+  <link rel="preload" href={ruta} as="font" type="font/woff2" crossorigin />
+))}

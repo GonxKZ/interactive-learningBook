@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="auditoria-espera" content="salto" />
+    <title>Rota: un aviso que llega tarde y empuja el texto</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        font: 16px/1.5 sans-serif;
+        color: #1a1a1a;
+        background: #fff;
+      }
+      main {
+        max-width: 60ch;
+      }
+      .aviso {
+        margin: 0;
+        padding: 24px;
+        background: #fff3c4;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p>Este párrafo baja de golpe cuando aparece el aviso de arriba.</p>
+      <p>Y este también.</p>
+      <script>
+        addEventListener('load', () => {
+          setTimeout(() => {
+            const aviso = document.createElement('p');
+            aviso.textContent = 'Aviso que llega tarde y empuja todo hacia abajo.';
+            aviso.className = 'aviso';
+            document.querySelector('main').prepend(aviso);
+          }, 100);
+        });
+      </script>
+    </main>
+  </body>
+</html>

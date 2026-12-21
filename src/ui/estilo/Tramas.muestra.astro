@@ -1,0 +1,97 @@
+---
+/** Las ocho tramas: como máscara en HTML, como patrón SVG y en negro, que es como se imprimen sin color. */
+import Tramas from './Tramas.astro';
+import { TRAMAS } from './tramas.ts';
+import './tokens.css';
+import './letra.css';
+import './tramas.css';
+---
+
+<section class="muestra-tramas" aria-labelledby="muestra-tramas-titulo">
+  <Tramas />
+  <h2 id="muestra-tramas-titulo" class="rotulo">
+    Tramas de los volúmenes
+  </h2>
+  <ol class="lista">
+    {TRAMAS.map((trama) => (
+      <li class="fila" data-volumen={trama.volumen}>
+        <span class="testigo" data-trama aria-hidden="true" />
+        <svg class="svg" viewBox="0 0 96 48" aria-hidden="true">
+          <rect
+            x="0.5"
+            y="0.5"
+            width="95"
+            height="47"
+            fill={`url(#trama-v${trama.volumen})`}
+            stroke="currentColor"
+          />
+        </svg>
+        <span class="negro" data-trama aria-hidden="true" />
+        <span class="texto">
+          <strong>
+            Volumen {trama.volumen}: {trama.nombre}
+          </strong>
+          <span>{trama.evoca}</span>
+        </span>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .muestra-tramas {
+    font: var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
+    color: var(--tinta);
+    background: var(--papel);
+    padding: var(--e5);
+  }
+  .rotulo {
+    font-size: var(--cuerpo-rotulo);
+    font-weight: var(--peso-fuerte);
+    letter-spacing: var(--espaciado-rotulo);
+    text-transform: uppercase;
+    margin: 0 0 var(--e4);
+  }
+  .lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--e3);
+  }
+  /* Las tres muestras en fila y el texto al lado; si no caben, el texto baja y luego las muestras. */
+  .fila {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e3) var(--e4);
+    align-items: center;
+  }
+  .testigo {
+    inline-size: var(--ancho-testigo);
+  }
+  .negro {
+    inline-size: 3rem;
+  }
+  .testigo,
+  .negro {
+    block-size: 3rem;
+  }
+  .negro {
+    --trama-tinta: var(--tinta);
+  }
+  .svg {
+    inline-size: 6rem;
+    block-size: 3rem;
+    color: var(--linea-firme);
+  }
+  .texto {
+    display: grid;
+    flex: 1 1 14rem;
+  }
+  .texto span {
+    color: var(--tinta-secundaria);
+  }
+  strong {
+    font-weight: var(--peso-fuerte);
+  }
+</style>

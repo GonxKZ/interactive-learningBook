@@ -1,13 +1,21 @@
 /**
  * El recorrido por una lámina: en qué piezas se para, desde dónde se mira cada una y cómo se va de una a otra.
  *
- * Lo escribe el autor como una lista de paradas. Aquí se convierte en una función del avance: para cada valor dice
- * cómo está todo, así que ir, volver, arrastrar o grabar es dar valores.
+ * El autor escribe una lista de paradas, que es el orden en que se cuenta. El lector las sigue o toca cualquier pieza
+ * en cualquier momento, también a mitad de otro viaje. Por eso un viaje no va de una parada a la siguiente: va de lo
+ * que se está viendo a donde se quiera ir. Todo es función del tiempo, y grabar un vídeo es pedir instantes.
  */
 import type { IdPieza } from '../compartido/identificadores.ts';
 import type { Montaje, Pose, V3 } from '../montaje/montaje.ts';
-import { alLevantar, DURACION_AL_LEVANTAR } from './levantamiento.ts';
+import { alLevantar, alPosar, DURACION_AL_LEVANTAR, DURACION_AL_POSAR } from './levantamiento.ts';
 import type { Mandos } from './levantamiento.ts';
+
+export interface RotuloImpreso {
+  /** Dónde se escribe, en tantos por ciento del dibujo. */
+  readonly en: readonly [x: number, y: number];
+  /** El punto de la pieza al que llega su línea, con la lámina cerrada. */
+  readonly senala: V3;
+}
 
 export interface Parada {
   readonly pieza: IdPieza;
@@ -19,15 +27,17 @@ export interface Parada {
   readonly pose?: Pose;
   /** Punto de la pieza del que sale el hilo de su nombre. Si falta, el centro de lo que se mira. */
   readonly ancla?: V3;
+  /** Su nombre en la estampa. Si falta, en reposo no se rotula. */
+  readonly rotulo?: RotuloImpreso;
 }
 
+/** Todo lo que se ve de una lámina en un instante. */
 export interface Vista extends Mandos {
+  /** En qué nivel se está; entre dos enteros, bajando de uno a otro. */
   readonly hondura: number;
   /** Un número y una cámara por nivel. */
   readonly despieces: readonly number[];
   readonly poses: readonly Pose[];
-  /** Puesto de la parada de la que se habla. */
-  readonly presente: number;
 }
 
 const suave = (t: number): number => t * t * (3 - 2 * t);
@@ -55,47 +65,120 @@ export function entrePoses(a: Pose, b: Pose, t: number): Pose {
 /** Lo que se cuenta y se ve en una lámina, de la primera parada a la última. */
 export interface Guion {
   readonly paradas: readonly Parada[];
+  /** Desde dónde está grabada la estampa. Si falta, la pose del montaje. */
+  readonly reposo?: Pose;
+  /** Recorridos de la lámina que ya se cuentan con estas paradas. */
+  readonly cuenta: readonly string[];
   /** El montaje, tal como está en esa parada. Para la misma parada devuelve siempre los mismos sólidos. */
   readonly montajeEn: (parada: number) => Montaje;
 }
 
-/** Cómo está cada nivel al llegar a una parada, contando lo que han dejado hecho las anteriores. */
-function alLlegar(puesto: number, paradas: readonly Parada[], poses: readonly Pose[]): Pick<Vista, 'despieces' | 'poses'> {
+/** El mismo montaje visto desde otras cámaras, una por nivel. Los sólidos son los mismos objetos. */
+export function conPoses(montaje: Montaje, poses: readonly (Pose | undefined)[], nivel = 0): Montaje {
+  const { dentro } = montaje;
+  return {
+    ...montaje,
+    pose: poses[nivel] ?? montaje.pose,
+    ...(dentro === undefined
+      ? {}
+      : { dentro: { ...dentro, montaje: conPoses(dentro.montaje, poses, nivel + 1) } }),
+  };
+}
+
+/** Lo que se graba y se imprime. */
+export const estampaDe = ({ montajeEn, reposo }: Guion): Montaje => conPoses(montajeEn(0), [reposo]);
+
+/** La lámina en reposo: tinta en la página. */
+export const impresa = (poses: readonly Pose[]): Vista => ({
+  levanta: 0,
+  materia: 0,
+  hondura: 0,
+  despieces: poses.map(() => 0),
+  poses,
+});
+
+/** Cómo está todo al llegar a una parada, contando lo que han dejado hecho las anteriores. */
+export function vistaDe(puesto: number, paradas: readonly Parada[], poses: readonly Pose[]): Vista {
   const despieces = poses.map(() => 0);
   const miradas = [...poses];
   for (const { nivel, despiece, pose } of paradas.slice(0, puesto + 1)) {
     if (despiece !== undefined) despieces[nivel] = despiece;
-    miradas[nivel] = pose ?? poses[nivel] ?? { mira: [0, 0, 0], distancia: 1, grados: 0, altura: 45 };
+    const suya = pose ?? poses[nivel];
+    if (suya !== undefined) miradas[nivel] = suya;
   }
-  // Los niveles a los que aún no se ha bajado esperan ya con la cámara de su primera parada.
-  poses.forEach((_, nivel) => {
-    const primera = paradas.findIndex((parada) => parada.nivel === nivel);
-    const suya = paradas[primera]?.pose;
-    if (primera > puesto && suya !== undefined) miradas[nivel] = suya;
-  });
-  return { despieces, poses: miradas };
+  return { levanta: 1, materia: 1, hondura: paradas[puesto]?.nivel ?? 0, despieces, poses: miradas };
 }
 
-export function vistaEn(avance: number, paradas: readonly Parada[], poses: readonly Pose[]): Vista {
-  const { levanta, materia } = alLevantar(Math.min(1, Math.max(0, avance)) * DURACION_AL_LEVANTAR);
-  const sitio = Math.min(paradas.length - 1, Math.max(0, avance - 1));
-  const desde = Math.floor(sitio);
-  const t = sitio - desde;
-  const [a, b] = [paradas[desde], paradas[desde + 1]];
-  const aqui = alLlegar(desde, paradas, poses);
-  const comun = { levanta, materia, presente: Math.round(sitio) };
-  if (avance < 1) {
-    // Al levantarse va de la cámara de la estampa a la de la primera parada.
-    const crece = suave(Math.max(0, avance));
-    return { ...comun, ...aqui, hondura: 0, poses: aqui.poses.map((pose, k) => entrePoses(poses[k] ?? pose, pose, crece)) };
-  }
-  if (a === undefined || b === undefined || t === 0) return { ...comun, ...aqui, hondura: a?.nivel ?? 0 };
-  const alli = alLlegar(desde + 1, paradas, poses);
-  const s = suave(t);
+export interface Viaje {
+  readonly duracion: number;
+  readonly en: (ms: number) => Vista;
+}
+
+const POR_PIEZA = 900;
+/** Bajar o subir un nivel son dos o tres órdenes de magnitud: necesita más tiempo para que se entienda. */
+const POR_NIVEL = 1250;
+const COMO_MUCHO = 3300;
+/** Al salir del papel se empieza a viajar cuando ya se ha despegado. */
+const DESPEGUE = 260;
+
+/**
+ * Las cámaras a mitad de viaje. Al bajar, la de fuera se queda quieta: el viaje lo hace la hondura, que va en línea
+ * recta a lo que hay dentro. Un nivel que aún no se ve toma ya la cámara con la que se va a llegar.
+ */
+function camaras(a: Vista, b: Vista, s: number): readonly Pose[] {
+  const [alto, bajo] = [Math.floor(a.hondura), Math.ceil(a.hondura)];
+  return a.poses.map((pose, k) => {
+    const suya = b.poses[k] ?? pose;
+    const enUso = k === alto || k === bajo;
+    if (b.hondura > a.hondura && k < b.hondura) return enUso ? pose : suya;
+    if (b.hondura < a.hondura && k > b.hondura) return pose;
+    return enUso ? entrePoses(pose, suya, s) : suya;
+  });
+}
+
+export function viajar(a: Vista, b: Vista): Viaje {
+  const sube = b.levanta > a.levanta;
+  const posa = b.levanta < a.levanta;
+  const niveles = Math.abs(b.hondura - a.hondura);
+  const seMueve =
+    niveles > 0 ||
+    a.poses.some((pose, k) => pose !== b.poses[k]) ||
+    a.despieces.some((d, k) => d !== b.despieces[k]);
+  const trayecto = seMueve ? Math.min(COMO_MUCHO, POR_PIEZA + niveles * POR_NIVEL) : 0;
+  const salida = sube ? DESPEGUE : 0;
+  // Al volver, el papel espera a que la cámara casi haya llegado.
+  const alPapel = posa ? Math.max(0, trayecto - 240) : 0;
+  const duracion = Math.max(
+    salida + trayecto,
+    sube ? DURACION_AL_LEVANTAR : 0,
+    posa ? alPapel + DURACION_AL_POSAR : 0,
+  );
   return {
-    ...comun,
-    hondura: mezcla(a.nivel, b.nivel, s),
-    despieces: aqui.despieces.map((d, k) => mezcla(d, alli.despieces[k] ?? d, t)),
-    poses: aqui.poses.map((pose, k) => (a.nivel === b.nivel ? entrePoses(pose, alli.poses[k] ?? pose, s) : pose)),
+    duracion,
+    en: (ms) => {
+      if (ms >= duracion) return b;
+      const s = trayecto === 0 ? 1 : suave(Math.min(1, Math.max(0, (ms - salida) / trayecto)));
+      const { levanta, materia } = sube
+        ? alLevantar(ms)
+        : posa
+          ? alPosar(ms - alPapel)
+          : { levanta: 1, materia: 1 };
+      return {
+        // Se parte de lo que se está viendo, que puede ser un dibujo a medio levantar.
+        levanta: sube
+          ? mezcla(a.levanta, b.levanta, levanta)
+          : posa
+            ? mezcla(b.levanta, a.levanta, levanta)
+            : a.levanta,
+        materia: sube
+          ? mezcla(a.materia, b.materia, materia)
+          : posa
+            ? mezcla(b.materia, a.materia, materia)
+            : mezcla(a.materia, b.materia, s),
+        hondura: mezcla(a.hondura, b.hondura, s),
+        despieces: a.despieces.map((d, k) => mezcla(d, b.despieces[k] ?? d, s)),
+        poses: camaras(a, b, s),
+      };
+    },
   };
 }

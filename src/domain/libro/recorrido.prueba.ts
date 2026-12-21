@@ -1,65 +1,106 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { Pose } from '../montaje/montaje.ts';
-import { entrePoses, vistaEn } from './recorrido.ts';
-import type { Parada } from './recorrido.ts';
+import { entrePoses, impresa, viajar, vistaDe } from './recorrido.ts';
+import type { Parada, Vista } from './recorrido.ts';
 
 const lejos: Pose = { mira: [0, 0, 0], distancia: 200, grados: -20, altura: 40 };
 const cerca: Pose = { mira: [30, 5, -4], distancia: 12, grados: 10, altura: 30 };
 const dentro: Pose = { mira: [1, 0, 2], distancia: 21, grados: -28, altura: 38 };
+const hondo: Pose = { mira: [4, 1, 0], distancia: 90, grados: -10, altura: 30 };
+const poses = [lejos, dentro, hondo];
 const paradas: readonly Parada[] = [
   { pieza: 'modulo', nivel: 0 },
   { pieza: 'chip', nivel: 0, despiece: 0.4, pose: cerca },
   { pieza: 'banco', nivel: 0, despiece: 1, pose: cerca },
   { pieza: 'tesela', nivel: 1 },
+  { pieza: 'celda', nivel: 2 },
 ];
-const poses = [lejos, dentro];
+const vista = (k: number): Vista => (k < 0 ? impresa(poses) : vistaDe(k, paradas, poses));
 
-describe('vistaEn', () => {
-  it('empieza en la página y al llegar a cada parada está justo donde dice', () => {
-    expect(vistaEn(0, paradas, poses)).toMatchObject({ levanta: 0, materia: 0, hondura: 0, despieces: [0, 0], presente: 0 });
-    expect(vistaEn(1, paradas, poses).poses[0]).toEqual(lejos);
-    const enElChip = vistaEn(2, paradas, poses);
-    expect(enElChip.poses[0]).toEqual(cerca);
-    expect(enElChip.despieces).toEqual([0.4, 0]);
-    expect(enElChip.presente).toBe(1);
-    expect(vistaEn(4, paradas, poses)).toMatchObject({ hondura: 1, presente: 3 });
+/** Lo que se ve de un viaje: la cámara del nivel en el que se está y cuánto falta para el siguiente. */
+const salto = (a: Vista, b: Vista): number => {
+  const enUso = [Math.floor(a.hondura), Math.ceil(a.hondura)];
+  return Math.max(
+    Math.abs(a.hondura - b.hondura),
+    Math.abs(a.levanta - b.levanta),
+    Math.abs(a.materia - b.materia),
+    ...enUso.map((k) => Math.abs(Math.log((a.poses[k]?.distancia ?? 1) / (b.poses[k]?.distancia ?? 1)))),
+    ...enUso.map((k) => Math.abs((a.despieces[k] ?? 0) - (b.despieces[k] ?? 0))),
+  );
+};
+
+describe('vistaDe', () => {
+  it('una parada hereda el despiece de las anteriores, y las de otro nivel no lo tocan', () => {
+    expect(vista(1)).toMatchObject({ hondura: 0, despieces: [0.4, 0, 0] });
+    expect(vista(3)).toMatchObject({ hondura: 1, despieces: [1, 0, 0] });
+    expect(vista(3).poses[1]).toEqual(dentro);
   });
+});
 
-  it('al bajar de nivel, la cámara de fuera se queda quieta y todo el viaje lo hace la hondura', () => {
-    const bajando = vistaEn(3.5, paradas, poses);
-    expect(bajando.hondura).toBeCloseTo(0.5, 9);
-    expect(bajando.poses).toEqual([cerca, dentro]);
-    expect(bajando.despieces[0]).toBe(1);
-  });
+describe('viajar', () => {
+  const extremos = fc
+    .tuple(fc.integer({ min: -1, max: 4 }), fc.integer({ min: -1, max: 4 }))
+    .filter(([a, b]) => a !== b);
 
-  it('es continua: un paso pequeño del mando nunca da un salto en la imagen', () => {
+  it('sale de donde está y llega exactamente a donde va, desde cualquier parada a cualquier otra', () => {
     fc.assert(
-      fc.property(fc.double({ min: 0, max: 3.999, noNaN: true }), (avance) => {
-        const [a, b] = [vistaEn(avance, paradas, poses), vistaEn(avance + 0.001, paradas, poses)];
-        expect(Math.abs(a.hondura - b.hondura)).toBeLessThan(0.01);
-        a.poses.forEach((pose, k) => {
-          const otra = b.poses[k] ?? pose;
-          expect(Math.abs(Math.log(pose.distancia / otra.distancia))).toBeLessThan(0.02);
-        });
+      fc.property(extremos, ([a, b]) => {
+        const { duracion, en } = viajar(vista(a), vista(b));
+        expect(salto(vista(a), en(0))).toBeLessThan(1e-9);
+        expect(en(duracion)).toEqual(vista(b));
+        expect(en(duracion * 3)).toEqual(vista(b));
+        expect(duracion).toBeGreaterThan(300);
+        expect(duracion).toBeLessThan(4200);
       }),
     );
+  });
+
+  it('no da saltos: entre dos imágenes seguidas cambia poco', () => {
+    fc.assert(
+      fc.property(extremos, fc.double({ min: 0, max: 1, noNaN: true }), ([a, b], t) => {
+        const { duracion, en } = viajar(vista(a), vista(b));
+        expect(salto(en(t * duracion), en(t * duracion + 4))).toBeLessThan(0.06);
+      }),
+    );
+  });
+
+  it('si cambias de idea a mitad de camino, sigue desde lo que se está viendo', () => {
+    fc.assert(
+      fc.property(
+        extremos,
+        fc.integer({ min: -1, max: 4 }),
+        fc.double({ min: 0, max: 1, noNaN: true }),
+        ([a, b], c, t) => {
+          const primero = viajar(vista(a), vista(b));
+          const aMedias = primero.en(t * primero.duracion);
+          expect(salto(aMedias, viajar(aMedias, vista(c)).en(0))).toBeLessThan(1e-9);
+        },
+      ),
+    );
+  });
+
+  it('se despega antes de volverse materia, y vuelve a ser tinta antes de posarse', () => {
+    const { en: sube } = viajar(vista(-1), vista(0));
+    expect(sube(200).levanta).toBeGreaterThan(0.5);
+    expect(sube(200).materia).toBe(0);
+    const { en: baja, duracion } = viajar(vista(0), vista(-1));
+    expect(baja(duracion - 250).levanta).toBeGreaterThan(0.3);
+    expect(baja(duracion - 250).materia).toBeLessThan(0.05);
   });
 });
 
 describe('entrePoses', () => {
-  it('al acercarse, lo que está quieto en la pantalla no se mueve de su recta', () => {
+  it('al acercarse, lo que se busca cruza la pantalla en línea recta', () => {
     const mitad = entrePoses(lejos, cerca, 0.5);
     expect(mitad.distancia).toBeCloseTo(Math.sqrt(200 * 12), 6);
     const cuanto = mitad.mira[0] / 30;
     expect(mitad.mira[1] / 5).toBeCloseTo(cuanto, 9);
     expect(mitad.mira[2] / -4).toBeCloseTo(cuanto, 9);
-    // Ya casi ha llegado al sitio, porque lo que queda es acercarse.
     expect(cuanto).toBeGreaterThan(0.75);
   });
 
   it('entre dos poses a la misma distancia se desplaza sin dividir por cero', () => {
-    const { mira } = entrePoses(lejos, { ...lejos, mira: [10, 0, 0] }, 0.5);
-    expect(mira[0]).toBeCloseTo(5, 6);
+    expect(entrePoses(lejos, { ...lejos, mira: [10, 0, 0] }, 0.5).mira[0]).toBeCloseTo(5, 6);
   });
 });

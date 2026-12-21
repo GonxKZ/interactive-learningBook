@@ -1,11 +1,11 @@
 ---
-/** Una palabra del texto que enciende su pieza en la ilustración y, al pulsarla, la saca. */
+/** Una palabra del texto que enciende su pieza en la lámina y, al pulsarla, lleva a ella. */
 interface Props {
   readonly pieza: string;
 }
 const { pieza } = Astro.props;
 ---
 
-<button class="senala" type="button" data-senala={pieza}>
+<button class="palabra" type="button" data-senala={pieza}>
   <slot />
 </button>

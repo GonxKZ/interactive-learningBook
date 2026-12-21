@@ -784,7 +784,7 @@ describe('revisar una mesa', () => {
   });
 
   it('comprueba las citas de la ficha y de las piezas contra el catálogo cuando se entrega', () => {
-    const catalogo = new Set(['ostep']);
+    const catalogo = new Set(['03-libro-2023-ostep-26-threads-intro']);
     expect(revisarMesa(mesaDeCuenta, { recursos: catalogo })).toEqual([]);
 
     const fichaInventada: MesaDeCuenta = {

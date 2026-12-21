@@ -567,7 +567,13 @@ export const DEFECTUOSAS: readonly Defectuosa[] = [
   ),
   caso(
     'una fuente sin lugar',
-    { ...mesaDeCuenta, ficha: { ...mesaDeCuenta.ficha, fuentes: [{ recurso: 'ostep', lugar: '' }] } },
+    {
+      ...mesaDeCuenta,
+      ficha: {
+        ...mesaDeCuenta.ficha,
+        fuentes: [{ recurso: '03-libro-2023-ostep-26-threads-intro', lugar: '' }],
+      },
+    },
     'ficha',
     'no dice en qué lugar',
   ),

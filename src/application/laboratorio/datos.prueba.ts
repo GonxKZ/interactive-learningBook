@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { claveDe, congelar, copiar, defectosDeDatoPlano } from './datos.ts';
+import { claveDe, congelar, copiar, defectosDeDatoPlano, esDatoPlano } from './datos.ts';
 
 class Punto {
   readonly x: number;
@@ -26,8 +26,26 @@ describe('clave canónica de un dato plano', () => {
     ['una clave con comillas y dos claves', { 'a":1,"b': 2 }, { a: 1, b: 2 }],
     ['infinito y su texto', Number.POSITIVE_INFINITY, 'Infinity'],
     ['una lista con un hueco y una más corta', [1, undefined], [1]],
+    ['dos booleanos distintos', true, false],
+    ['un booleano falso y el texto vacío', false, ''],
+    ['un booleano verdadero y el texto vacío', true, ''],
+    ['dos enteros grandes distintos', 1n, 2n],
+    ['un entero grande y el texto vacío', 1n, ''],
+    ['nulo y texto vacío', null, ''],
+    ['indefinido y texto vacío', undefined, ''],
+    ['NaN y texto vacío', Number.NaN, ''],
+    ['menos cero y texto vacío', -0, ''],
+    ['dos números separados en una lista y uno pegado', [1, 2], [12]],
+    ['dos propiedades en un objeto y una sola', { a: 1, b: 2 }, { a: 12 }],
   ])('distingue %s', (_, uno, otro) => {
     expect(claveDe(uno)).not.toBe(claveDe(otro));
+  });
+
+  it('distingue NaN de otros números y admite subobjetos compartidos sin ciclo', () => {
+    expect(claveDe(Number.NaN)).not.toBe(claveDe(0));
+    expect(claveDe(Number.NaN)).not.toBe(claveDe('NaN'));
+    const compartido = { x: 1 };
+    expect(claveDe([compartido, compartido])).toBe(claveDe([{ x: 1 }, { x: 1 }]));
   });
 
   it('NaN es igual a sí mismo, como en structuredClone', () => {
@@ -49,6 +67,14 @@ describe('clave canónica de un dato plano', () => {
     const ciclo: { yo?: unknown } = {};
     ciclo.yo = ciclo;
     expect(() => claveDe(ciclo)).toThrow(/ciclo/u);
+  });
+
+  it('dice qué contiene un ciclo y desde dónde, aunque no empiece en la raíz', () => {
+    const nodo: { hijos: unknown[] } = { hijos: [] };
+    nodo.hijos.push({ 'el padre': nodo });
+    expect(() => claveDe({ arbol: [0, nodo] })).toThrow(
+      '«dato.arbol[1].hijos[0]["el padre"]» vuelve a contener «dato.arbol[1]»: un dato plano no tiene ciclos',
+    );
   });
 });
 
@@ -116,10 +142,106 @@ describe('defectos de un dato plano', () => {
     expect(defectosDeDatoPlano(new Punto(2), 'accion')).toEqual([
       '«accion» es un objeto de la clase Punto: usa un objeto literal',
     ]);
+    const anonima = class {
+      readonly x = 1;
+    };
+    Reflect.defineProperty(anonima, 'name', { value: '' });
+    expect(defectosDeDatoPlano(new anonima(), 'accion')).toEqual([
+      '«accion» es un objeto de la clase desconocida: usa un objeto literal',
+    ]);
+  });
+
+  it('detecta setters y propiedades numéricas que no son índices válidos de una lista', () => {
+    const conSetter = Object.defineProperty({}, 'campo', { set: () => undefined, enumerable: true });
+    expect(defectosDeDatoPlano(conSetter, 'estado')).toEqual([
+      '«estado.campo» se calcula al leerlo: guarda el valor',
+    ]);
+    for (const rara of ['-1', '01', '1.5']) {
+      const lista = [10, 20];
+      Reflect.set(lista, rara, 99);
+      expect(defectosDeDatoPlano(lista, 'lista')).toEqual([
+        '«lista» es una lista con propiedades que no son posiciones',
+      ]);
+    }
+    expect(defectosDeDatoPlano([10, 20], 'lista')).toEqual([]);
+  });
+});
+
+describe('saber si un dato es plano', () => {
+  const con = (clave: string, descripcion: PropertyDescriptor): object =>
+    Object.defineProperty({ a: 1 }, clave, descripcion);
+
+  it.each<[string, unknown]>([
+    ['un número', 1],
+    ['nulo', null],
+    ['indefinido', undefined],
+    ['un objeto sin prototipo', Object.create(null)],
+    ['una lista con un hueco', Object.assign([1], { length: 3 })],
+    ['dos veces el mismo objeto', [congelar({ x: 1 }), congelar({ x: 1 })]],
+  ])('%s lo es', (_, dato) => {
+    expect(esDatoPlano(dato)).toBe(true);
+  });
+
+  it.each<[string, unknown]>([
+    ['una función', () => 1],
+    ['un símbolo', Symbol('s')],
+    ['un Map dentro de una lista', [[new Map()]]],
+    ['una clave que es un símbolo', { [Symbol('s')]: 1 }],
+    ['un valor calculado', con('b', { get: () => 1, enumerable: true })],
+    ['un valor que solo se puede escribir', con('b', { set: () => undefined, enumerable: true })],
+    ['una clave oculta', con('b', { value: 1, enumerable: false })],
+    ['una lista con propiedades sueltas', Object.assign([1], { total: 1 })],
+    ['algo que no lo es, detrás de algo que sí', { a: { b: 1 }, c: { d: () => 1 } }],
+  ])('%s no lo es', (_, dato) => {
+    expect(esDatoPlano(dato)).toBe(false);
+    expect(esDatoPlano(dato)).toBe(false);
+  });
+
+  it('un ciclo no lo es, tampoco congelado', () => {
+    const ciclo: { yo?: unknown } = {};
+    ciclo.yo = [ciclo];
+    expect(esDatoPlano(ciclo)).toBe(false);
+    expect(esDatoPlano(congelar(ciclo))).toBe(false);
+  });
+
+  it('vuelve a mirar un objeto congelado si algo de dentro todavía puede cambiar', () => {
+    const dentro: { valor: unknown } = { valor: 1 };
+    const fuera = Object.freeze({ dentro });
+    expect(esDatoPlano(fuera)).toBe(true);
+    dentro.valor = new Map();
+    expect(esDatoPlano(fuera)).toBe(false);
+  });
+
+  it('vuelve a mirar un dato que no está congelado', () => {
+    const dato: { valor: unknown } = { valor: 1 };
+    expect(esDatoPlano(dato)).toBe(true);
+    dato.valor = () => 1;
+    expect(esDatoPlano(dato)).toBe(false);
   });
 });
 
 describe('congelar', () => {
+  it('deja como está una lista de bytes, que no se puede congelar', () => {
+    const dato = { bytes: new Uint8Array([1, 2]), otro: { x: 1 } };
+    expect(congelar(dato)).toBe(dato);
+    expect(Object.isFrozen(dato.otro)).toBe(true);
+    dato.bytes[0] = 9;
+    expect([...dato.bytes]).toEqual([9, 2]);
+  });
+
+  it('congela lo nuevo que rodea a algo que ya estaba congelado', () => {
+    const viejo = congelar({ a: { b: 1 } });
+    const nuevo = congelar({ viejo, otro: { c: 1 } });
+    expect(Object.isFrozen(nuevo)).toBe(true);
+    expect(Object.isFrozen(nuevo.otro)).toBe(true);
+  });
+
+  it('congela lo de dentro aunque el objeto de fuera ya estuviera congelado', () => {
+    const fuera = Object.freeze({ dentro: { x: 1 } });
+    congelar(fuera);
+    expect(Object.isFrozen(fuera.dentro)).toBe(true);
+  });
+
   it('congela en profundidad y devuelve el mismo dato', () => {
     const dato = { a: [{ b: 1 }], c: { d: [2] } };
     expect(congelar(dato)).toBe(dato);
@@ -143,6 +265,10 @@ describe('congelar', () => {
   it('deja como están los valores que no son objetos', () => {
     expect(congelar(3)).toBe(3);
     expect(congelar(null)).toBeNull();
+    const fn = Object.assign(() => 1, { dato: { x: 1 } });
+    congelar(fn);
+    expect(Object.isFrozen(fn)).toBe(true);
+    expect(Object.isFrozen(fn.dato)).toBe(true);
   });
 });
 

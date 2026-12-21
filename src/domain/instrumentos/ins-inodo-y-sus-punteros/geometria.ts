@@ -23,7 +23,7 @@ const cuantosCaben = (nivel: Nivel, bytesPorBloque: number): number =>
 
 /** El primer trozo al que se llega por ese nivel. Los trozos se cuentan desde cero. */
 export function primerTrozoDe(nivel: number, bytesPorBloque: number): number {
-  return NIVELES.filter((anterior) => anterior < nivel).reduce(
+  return NIVELES.filter((anterior) => anterior < nivel).reduce<number>(
     (suma, anterior) => suma + cuantosCaben(anterior, bytesPorBloque),
     0,
   );

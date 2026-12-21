@@ -1,0 +1,359 @@
+{
+  "que": "Aritmética IEEE 754 (_Float16, float y double) en los cuatro modos de fesetround con GCC frente al motor BigInt de lab01/coma-flotante",
+  "orden": "nice -n 10 node pruebas/lab01/coma-flotante/contrastar.ts --muestras 2000 --ampliado 625000",
+  "compilador": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "procesador": "AMD Ryzen 9 8945HS w/ Radeon 780M Graphics",
+  "semilla": "20261216",
+  "muestras": 2000,
+  "casos": 145152,
+  "diferencias": 0,
+  "ampliado": {
+    "semilla": "12162026",
+    "muestrasPorGrupo": 625000,
+    "casosPorFormato": {
+      "binary16": 10000000,
+      "binary32": 10000000,
+      "binary64": 10000000
+    },
+    "casos": 30000000,
+    "diferencias": 0
+  },
+  "grupos": [
+    {
+      "formato": "binary16",
+      "modo": "mas-cercano-par",
+      "operacion": "sumar",
+      "casos": 3024,
+      "huella": "ae28eafc166a5f4261d210004b14aa45fd26a522e0634e86fc80da3b4e95490f"
+    },
+    {
+      "formato": "binary16",
+      "modo": "mas-cercano-par",
+      "operacion": "restar",
+      "casos": 3024,
+      "huella": "d971d472fa440ac81dd557d6e4b6871bc4bf8eb89dbb0af7299521d411b3b1f0"
+    },
+    {
+      "formato": "binary16",
+      "modo": "mas-cercano-par",
+      "operacion": "multiplicar",
+      "casos": 3024,
+      "huella": "106d6b0a8879d9d50d9b3f85c457634bc856fd2a5cfba2bbba294a8c590eda9c"
+    },
+    {
+      "formato": "binary16",
+      "modo": "mas-cercano-par",
+      "operacion": "dividir",
+      "casos": 3024,
+      "huella": "f9eef55eb68a5aa88064248d3df146f160a81a39449d63813e1588545801bbde"
+    },
+    {
+      "formato": "binary16",
+      "modo": "hacia-cero",
+      "operacion": "sumar",
+      "casos": 3024,
+      "huella": "2e42bad094fda070d34adfe709605583d5e8e594d6bb1314df8e432dda8655ec"
+    },
+    {
+      "formato": "binary16",
+      "modo": "hacia-cero",
+      "operacion": "restar",
+      "casos": 3024,
+      "huella": "748d65726cd4b66d052869918c53f41d95b6198c0cad1949b10bdb64b41cd29e"
+    },
+    {
+      "formato": "binary16",
+      "modo": "hacia-cero",
+      "operacion": "multiplicar",
+      "casos": 3024,
+      "huella": "7757b360e46faf85e6e5c5779f4df72aa6a5345dd777f25417f2670be2d2abb6"
+    },
+    {
+      "formato": "binary16",
+      "modo": "hacia-cero",
+      "operacion": "dividir",
+      "casos": 3024,
+      "huella": "f916fc84fff513b50e645531c6cf2718d1c5117a1ba956ff9c8b00eeca69681e"
+    },
+    {
+      "formato": "binary16",
+      "modo": "hacia-mas-infinito",
+      "operacion": "sumar",
+      "casos": 3024,
+      "huella": "063a22dffe9d23e23049d700e3ada330e1bca4b0c034ec6cd057c5f5aa5ec618"
+    },
+    {
+      "formato": "binary16",
+      "modo": "hacia-mas-infinito",
+      "operacion": "restar",
+      "casos": 3024,
+      "huella": "a9fa39060e53aecdbffd1514e3cfe998c61f9a08b28a9ef04b5c09c5a78a4ebd"
+    },
+    {
+      "formato": "binary16",
+      "modo": "hacia-mas-infinito",
+      "operacion": "multiplicar",
+      "casos": 3024,
+      "huella": "57e42cff24eb500c3d3622c41d9c7403f355241590985ad9532293b99bf26599"
+    },
+    {
+      "formato": "binary16",
+      "modo": "hacia-mas-infinito",
+      "operacion": "dividir",
+      "casos": 3024,
+      "huella": "11fa4e0e110251bd5c98439642590a397bccb6c119d4adae03c2c8635f815b7e"
+    },
+    {
+      "formato": "binary16",
+      "modo": "hacia-menos-infinito",
+      "operacion": "sumar",
+      "casos": 3024,
+      "huella": "92e7c9d5f4815ca2bcd8ec818b80485b6be2de4759a1b6e3982e8155bd660706"
+    },
+    {
+      "formato": "binary16",
+      "modo": "hacia-menos-infinito",
+      "operacion": "restar",
+      "casos": 3024,
+      "huella": "63f86b5c7fbbfb6fe2f719d9ba29af0d83a9f612b62edcb45d528650dfc3b711"
+    },
+    {
+      "formato": "binary16",
+      "modo": "hacia-menos-infinito",
+      "operacion": "multiplicar",
+      "casos": 3024,
+      "huella": "0988bb0ec07f9abdb09f60fe4d227b1acc880ad59681dc78bf9ecfbaffdfaa57"
+    },
+    {
+      "formato": "binary16",
+      "modo": "hacia-menos-infinito",
+      "operacion": "dividir",
+      "casos": 3024,
+      "huella": "e743bd2b80a39a6328e311c8f81c67e74d5147f6f03f266eb8a88ba6c25a71aa"
+    },
+    {
+      "formato": "binary32",
+      "modo": "mas-cercano-par",
+      "operacion": "sumar",
+      "casos": 3024,
+      "huella": "8d726017923618040d75e9d7f67d37c263c569cfe28ae12322008cbe71d88c8f"
+    },
+    {
+      "formato": "binary32",
+      "modo": "mas-cercano-par",
+      "operacion": "restar",
+      "casos": 3024,
+      "huella": "e28ed134ac0089241eed4a647e37629adde8e09961765fb2a606a625ebfa2f18"
+    },
+    {
+      "formato": "binary32",
+      "modo": "mas-cercano-par",
+      "operacion": "multiplicar",
+      "casos": 3024,
+      "huella": "74df92d5349a483cbe8eb264a6d3e280cd671fbac662e7fd9eba0bcad1bc9216"
+    },
+    {
+      "formato": "binary32",
+      "modo": "mas-cercano-par",
+      "operacion": "dividir",
+      "casos": 3024,
+      "huella": "29756d3c08825ba888c8e578155afc3940661d5f0805fa5f65ea2f83890155af"
+    },
+    {
+      "formato": "binary32",
+      "modo": "hacia-cero",
+      "operacion": "sumar",
+      "casos": 3024,
+      "huella": "230e4ddcfcba5e250d6f1f5a6bc21106c506da7f728675a131a696c37b8b3250"
+    },
+    {
+      "formato": "binary32",
+      "modo": "hacia-cero",
+      "operacion": "restar",
+      "casos": 3024,
+      "huella": "888d0523ad7a62176e3423f0753fdc1c4a30f43ac90059e355bed718ace0de31"
+    },
+    {
+      "formato": "binary32",
+      "modo": "hacia-cero",
+      "operacion": "multiplicar",
+      "casos": 3024,
+      "huella": "506f80c114068f9e2467afda2bcc77794e751c870bd6b4367bd38565bb7513fa"
+    },
+    {
+      "formato": "binary32",
+      "modo": "hacia-cero",
+      "operacion": "dividir",
+      "casos": 3024,
+      "huella": "08dcb386b7f00e6346f52a5482b1305dae7d17ce4eca155d29db23c1886241f2"
+    },
+    {
+      "formato": "binary32",
+      "modo": "hacia-mas-infinito",
+      "operacion": "sumar",
+      "casos": 3024,
+      "huella": "0d3267d9ef698b80009abee559a343f8a59e0d30ac910a75308a94361ef55e88"
+    },
+    {
+      "formato": "binary32",
+      "modo": "hacia-mas-infinito",
+      "operacion": "restar",
+      "casos": 3024,
+      "huella": "6c40f34d6811a54bdf283eb59e4f039cb71290acaa60daec486405e116afa8bc"
+    },
+    {
+      "formato": "binary32",
+      "modo": "hacia-mas-infinito",
+      "operacion": "multiplicar",
+      "casos": 3024,
+      "huella": "f135ce0104d878f5df3f41abdfc5d2e3f4861ad37e86790dda5b2eef76dc8dbb"
+    },
+    {
+      "formato": "binary32",
+      "modo": "hacia-mas-infinito",
+      "operacion": "dividir",
+      "casos": 3024,
+      "huella": "9a10f7e9b183d90451261d39ad7e74781c1c530e05969560dddd6f02c5f09d26"
+    },
+    {
+      "formato": "binary32",
+      "modo": "hacia-menos-infinito",
+      "operacion": "sumar",
+      "casos": 3024,
+      "huella": "42d2b3a8948d796cdfd35624516eb845a071801ff28fd69f3f94c3a80ff48a20"
+    },
+    {
+      "formato": "binary32",
+      "modo": "hacia-menos-infinito",
+      "operacion": "restar",
+      "casos": 3024,
+      "huella": "011c71bf21393d0a4995ae2064c4be1c1931970e34ffb64aac937a699b15de02"
+    },
+    {
+      "formato": "binary32",
+      "modo": "hacia-menos-infinito",
+      "operacion": "multiplicar",
+      "casos": 3024,
+      "huella": "372f14dd80f7f56cd68c460286b760a4e6baf394250a73ebcd8bb2ceeb462f83"
+    },
+    {
+      "formato": "binary32",
+      "modo": "hacia-menos-infinito",
+      "operacion": "dividir",
+      "casos": 3024,
+      "huella": "16cc1e453d847890c164c91d4a53f4bc928b342264c2a1770dfd62ccb7277b97"
+    },
+    {
+      "formato": "binary64",
+      "modo": "mas-cercano-par",
+      "operacion": "sumar",
+      "casos": 3024,
+      "huella": "095f6496bf4ffe92b442b67120861a2b1745d4fe962cfa2587b966ebc96e7540"
+    },
+    {
+      "formato": "binary64",
+      "modo": "mas-cercano-par",
+      "operacion": "restar",
+      "casos": 3024,
+      "huella": "d960df00229243b4dd685ffa7ed720b4ca05f6bdabbaa0b55fe048d3b8965931"
+    },
+    {
+      "formato": "binary64",
+      "modo": "mas-cercano-par",
+      "operacion": "multiplicar",
+      "casos": 3024,
+      "huella": "abf71e2dc5d0f76e4664053e706c2cb1a9066b794a5ba5be7cda1e86763509d7"
+    },
+    {
+      "formato": "binary64",
+      "modo": "mas-cercano-par",
+      "operacion": "dividir",
+      "casos": 3024,
+      "huella": "b3d1a109166fcdef09a736d2e45baea005727ce3745268bc1cd38c93b020c3ca"
+    },
+    {
+      "formato": "binary64",
+      "modo": "hacia-cero",
+      "operacion": "sumar",
+      "casos": 3024,
+      "huella": "f6d17818602abb3acaa8a689b3564d69d5fddbb78a140c03560f7802ed84c0e3"
+    },
+    {
+      "formato": "binary64",
+      "modo": "hacia-cero",
+      "operacion": "restar",
+      "casos": 3024,
+      "huella": "ef68db31315f8219b0306cad0736e40fc452153cf1a0c3a145586aa620cbfbbc"
+    },
+    {
+      "formato": "binary64",
+      "modo": "hacia-cero",
+      "operacion": "multiplicar",
+      "casos": 3024,
+      "huella": "d4644ca50d881622bf50ff5374fb16b97cb4beacf6ad3016919382f9af818e72"
+    },
+    {
+      "formato": "binary64",
+      "modo": "hacia-cero",
+      "operacion": "dividir",
+      "casos": 3024,
+      "huella": "2bf422ea0b5150cec821ee8ee3521bc13a102da52a7387af81be048fda338103"
+    },
+    {
+      "formato": "binary64",
+      "modo": "hacia-mas-infinito",
+      "operacion": "sumar",
+      "casos": 3024,
+      "huella": "1e65d578af93dd2387bb3c267d824be7c78c9b0686df295b0f883350e07d095b"
+    },
+    {
+      "formato": "binary64",
+      "modo": "hacia-mas-infinito",
+      "operacion": "restar",
+      "casos": 3024,
+      "huella": "2ecd478f9cf013cac66c06b30e1c560d777405615282ce10c79e6172d3500423"
+    },
+    {
+      "formato": "binary64",
+      "modo": "hacia-mas-infinito",
+      "operacion": "multiplicar",
+      "casos": 3024,
+      "huella": "af4e2f2d9636fed98f057db64d2bd86c8e451a4aec623a9dd89183cd6e7eef88"
+    },
+    {
+      "formato": "binary64",
+      "modo": "hacia-mas-infinito",
+      "operacion": "dividir",
+      "casos": 3024,
+      "huella": "c49254f27f8df96c0fbc37653303e6cc75fbbce598e51a1645ba4c7bf5a72dde"
+    },
+    {
+      "formato": "binary64",
+      "modo": "hacia-menos-infinito",
+      "operacion": "sumar",
+      "casos": 3024,
+      "huella": "15d3c55184fd91b98227d1d2c0f7a2703085ac17f4ba5d71b60b9a132b0dd9dc"
+    },
+    {
+      "formato": "binary64",
+      "modo": "hacia-menos-infinito",
+      "operacion": "restar",
+      "casos": 3024,
+      "huella": "7c5ced99ada8f8227a14c7b3d85271d02b5907fd89025f06c8f3da1ace31c967"
+    },
+    {
+      "formato": "binary64",
+      "modo": "hacia-menos-infinito",
+      "operacion": "multiplicar",
+      "casos": 3024,
+      "huella": "0ac314ba1cf58a333135112bbad370bb1b594799e70246512fdc9b9cc1075d11"
+    },
+    {
+      "formato": "binary64",
+      "modo": "hacia-menos-infinito",
+      "operacion": "dividir",
+      "casos": 3024,
+      "huella": "88156e427659c6d692bdecfb3425387c9d0196a321d646eb61111fe57a2be081"
+    }
+  ]
+}

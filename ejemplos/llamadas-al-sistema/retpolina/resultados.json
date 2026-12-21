@@ -1,0 +1,38 @@
+{
+  "id": "llamadas-al-sistema/retpolina",
+  "huella": "9087e15022a8cf055d30b84fde62068cc8640a9bdf7de62a10a660b50cb7382a",
+  "huellas": {
+    "manifiesto": "a7eb5464c41ffde9844494ee538f600b538933e2ee21e20634df80c23bef24ff",
+    "archivos": [
+      {
+        "nombre": "llamar.c",
+        "huella": "df6d7b3a3f39681a7aed02245d4a2859520f9ab3d6fcc07cc16573d172f57d3b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:14:58.961Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "directa",
+      "orden": "gcc -O2 -fcf-protection=none -c llamar.c && objdump -d --no-show-raw-insn llamar.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <llamar>:\n   0:\tsub    $0x8,%rsp\n   4:\tmov    %rdi,%rax\n   7:\tmov    %rsi,%rdi\n   a:\tcall   *%rax\n   c:\tadd    $0x8,%rsp\n  10:\tadd    $0x1,%rax\n  14:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "retpolina",
+      "orden": "gcc -O2 -fcf-protection=none -mindirect-branch=thunk -c llamar.c && objdump -d --no-show-raw-insn llamar.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <llamar>:\n   0:\tsub    $0x8,%rsp\n   4:\tmov    %rdi,%rax\n   7:\tmov    %rsi,%rdi\n   a:\tcall   f <llamar+0xf>\n   f:\tadd    $0x8,%rsp\n  13:\tadd    $0x1,%rax\n  17:\tret\n\nDisassembly of section .text.__x86_indirect_thunk_rax:\n\n0000000000000000 <__x86_indirect_thunk_rax>:\n   0:\tcall   c <__x86_indirect_thunk_rax+0xc>\n   5:\tpause\n   7:\tlfence\n   a:\tjmp    5 <__x86_indirect_thunk_rax+0x5>\n   c:\tmov    %rax,(%rsp)\n  10:\tret\n",
+      "errores": ""
+    }
+  ]
+}

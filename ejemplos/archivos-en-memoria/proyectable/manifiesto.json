@@ -7,8 +7,8 @@
   "pasos": [
     {
       "id": "ejecutar",
-      "titulo": "Probar con tres rutas",
-      "orden": "gcc -std=gnu23 -Wall -Wextra intentar.c -o intentar && ./intentar intentar.c /dev/zero /proc/self/status 2>&1",
+      "titulo": "Probar con un archivo del disco y con uno de /proc",
+      "orden": "gcc -std=gnu23 -Wall -Wextra intentar.c -o intentar && ./intentar intentar.c /proc/self/status 2>&1",
       "espera": {
         "clase": "exito",
         "salida": {

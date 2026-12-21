@@ -1,16 +1,16 @@
 {
   "id": "archivos-en-memoria/mas-alla-del-final",
-  "huella": "fff4abcab89d5be8a48a081c3aafd0ce714f59d5d90cbe34a624bd462dc90295",
+  "huella": "d8637770135c34842c45d812f1af17ddb6163f3a76c74a5ece624397693acfcb",
   "huellas": {
     "manifiesto": "e9bdb10fa32cf9e7e8bd02b5f9b44f6e63e858c8be607fe07ece671b067ca23f",
     "archivos": [
       {
         "nombre": "final.c",
-        "huella": "0d0bfc31b14b0f4780264b2bb0918ff95b242b02b897e343e3d1c384c07e523e"
+        "huella": "17d984f4d8b841d31ac6ec8ec2a76bec74c3f53ac586e9ea8a8e072dd56fc1bc"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:10:03.311Z",
+  "ejecutado": "2026-12-21T23:21:07.689Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

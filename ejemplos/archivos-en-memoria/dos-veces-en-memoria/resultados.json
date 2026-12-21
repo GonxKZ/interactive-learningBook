@@ -1,16 +1,16 @@
 {
   "id": "archivos-en-memoria/dos-veces-en-memoria",
-  "huella": "b6f34390dd9a8401a5c8af5696fc7d3517c9fb304f85daf6031886b3862ecf38",
+  "huella": "fd768920ac84ebc6ba479b8109f0ae7e1023600947f0b52e580400c57c8ceb25",
   "huellas": {
-    "manifiesto": "9bede072dc1c8f176d42743c7723089f4b68b449f49d334978d9b8959f3e8742",
+    "manifiesto": "37b45bc4c73044f636a6b51349eed6b4bd19db1035274769761bd0b9e21a30f7",
     "archivos": [
       {
         "nombre": "residentes.c",
-        "huella": "f515b7be2849a7bc3e6bfac2e2271b9f345430c0fc427d88ba810435715a7e0d"
+        "huella": "2e1d69c3b972d61237156bb4e0f67e115e5de1f30ee0fb46e020e16f51c3942b"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:10:02.232Z",
+  "ejecutado": "2026-12-21T23:21:06.011Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -30,7 +30,7 @@
       "orden": "gcc -std=gnu23 -Wall -Wextra -O2 residentes.c -o residentes && ./residentes",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "al empezar:     0 MiB sin archivo,  1 MiB de archivos\ntras read:     64 MiB sin archivo,  1 MiB de archivos\ntras free:      0 MiB sin archivo,  1 MiB de archivos\ntras recorrer:  0 MiB sin archivo, 65 MiB de archivos\n",
+      "salida": "al empezar:     0 MiB sin archivo,  1 MiB de archivos\ntras read:     64 MiB sin archivo,  1 MiB de archivos\ntras free:      0 MiB sin archivo,  1 MiB de archivos\ntras recorrer:  0 MiB sin archivo, 65 MiB de archivos\n16384 páginas proyectadas con 79 fallos menores\n",
       "errores": ""
     }
   ]

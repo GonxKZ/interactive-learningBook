@@ -1,8 +1,8 @@
 {
   "id": "archivos-en-memoria/proyectable",
-  "huella": "f9c45a90b91a1c49e1af60fa3b26ae25bcde943dcf1d7b8a536b3d3aee12053e",
+  "huella": "20af49563e33cf3589a08a211b5d1bfdeaeac48a74fd08078bf0160b5c660fae",
   "huellas": {
-    "manifiesto": "79bf2bf2e4282a8e3aa20e7946884c929476ee197e563e51e6ba43e7a7c37ee3",
+    "manifiesto": "abb2bcd9f36f62d99ec24e5a0de154d272e9d510d656f8a9b70b41a13bb14608",
     "archivos": [
       {
         "nombre": "intentar.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:11:15.546Z",
+  "ejecutado": "2026-12-21T23:21:07.048Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -19,10 +19,10 @@
   "pasos": [
     {
       "id": "ejecutar",
-      "orden": "gcc -std=gnu23 -Wall -Wextra intentar.c -o intentar && ./intentar intentar.c /dev/zero /proc/self/status 2>&1",
+      "orden": "gcc -std=gnu23 -Wall -Wextra intentar.c -o intentar && ./intentar intentar.c /proc/self/status 2>&1",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "intentar.c: read devuelve 1; mmap funciona\n/dev/zero: read devuelve 1; mmap funciona\n/proc/self/status: read devuelve 1; mmap: No such device\n",
+      "salida": "intentar.c: read devuelve 1; mmap funciona\n/proc/self/status: read devuelve 1; mmap: No such device\n",
       "errores": ""
     }
   ]

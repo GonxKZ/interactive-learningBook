@@ -13,10 +13,12 @@ int main(void) {
     char *archivo = mmap(NULL, PAGINA, leer_y_escribir, MAP_SHARED, fd, 0);
     char *anonima = mmap(NULL, PAGINA, leer_y_escribir,
                          MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    // region: olvidar
     archivo[0] = 'b';
     anonima[0] = 'b';
 
     madvise(archivo, PAGINA, MADV_DONTNEED);
     madvise(anonima, PAGINA, MADV_DONTNEED);
     printf("archivo[0] vale %d; anonima[0] vale %d\n", archivo[0], anonima[0]);
+    // endregion
 }

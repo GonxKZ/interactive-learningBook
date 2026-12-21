@@ -1,8 +1,8 @@
 {
   "id": "archivos-en-memoria/dos-veces",
-  "huella": "7a11a0317aaab58d72f29b9a69f96ddfffe3cfc4f2aa7e0dde8492ed2f0b159e",
+  "huella": "4b4959d20231a02b142385c39dd87c1604c9cf3e2ecfc35573d395af50a32cd9",
   "huellas": {
-    "manifiesto": "d3c34c194d25156aeb4f6d1cbf43a3f3e3866fe67629154fdd521df791a971cc",
+    "manifiesto": "ac47bacbe7378662c6b8925c30b779226a39ef02a6e4aa530a72099c96cfe3ce",
     "archivos": [
       {
         "nombre": "leer.c",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:54:30.918Z",
+  "ejecutado": "2026-12-21T23:13:32.270Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -31,15 +31,23 @@
     },
     {
       "id": "en-orden",
-      "orden": "gcc -std=gnu23 -Wall -O2 leer.c -o leer && ./leer && ./leer && ./leer",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 leer.c -o leer && ./leer && ./leer && ./leer",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "134217728 bytes en 108.8 ms\n134217728 bytes en 35.6 ms\n134217728 bytes en 36.9 ms\n",
+      "salida": "134217728 bytes en 183.5 ms\n134217728 bytes en 44.0 ms\n134217728 bytes en 41.5 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "quien-lo-tiene",
+      "orden": "fincore datos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  RES PAGES  SIZE FILE\n 128M 32768  128M datos\n",
       "errores": ""
     },
     {
       "id": "olvidar",
-      "orden": "sync datos && dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "orden": "dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "   0B 0  128M datos\n",
@@ -47,10 +55,10 @@
     },
     {
       "id": "a-saltos",
-      "orden": "gcc -std=gnu23 -Wall -O2 saltos.c -o saltos && ./saltos",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 saltos.c -o saltos && ./saltos",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "vuelta 1: 86.0 microsegundos por lectura\nvuelta 2: 1.6 microsegundos por lectura\n",
+      "salida": "vuelta 1: 127.6 microsegundos por lectura\nvuelta 2: 1.6 microsegundos por lectura\n",
       "errores": ""
     }
   ]

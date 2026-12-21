@@ -12,6 +12,7 @@ int main(void) {
     int fd = open("nota", O_RDWR | O_CREAT | O_TRUNC, 0600);
     if (ftruncate(fd, 5000) != 0) return 1; // un archivo de 5000 ceros
 
+    // region: escrituras
     char *p = mmap(NULL, 3 * PAGINA, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
 
     p[4999] = 'a'; // el último byte del archivo
@@ -23,4 +24,5 @@ int main(void) {
     fprintf(stderr, "voy a escribir en la tercera página\n");
     p[2 * PAGINA] = 'c';
     fprintf(stderr, "escrito\n");
+    // endregion
 }

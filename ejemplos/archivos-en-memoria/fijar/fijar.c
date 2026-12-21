@@ -13,6 +13,7 @@ static int residentes(char *p, int paginas) {
     return cuantas;
 }
 
+// region: fijar
 static void fijar(int mib) {
     size_t bytes = (size_t)mib * MIB;
     char *p = mmap(NULL, bytes, PROT_READ | PROT_WRITE,
@@ -25,6 +26,7 @@ static void fijar(int mib) {
     }
     printf("  tras mlock: %d\n", residentes(p, bytes / PAGINA));
 }
+// endregion
 
 int main(void) {
     fijar(4);

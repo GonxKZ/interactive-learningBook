@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/mman.h>
+#include <sys/resource.h>
 #include <unistd.h>
 
 enum { PAGINA = 4096, TAMANO = 64 << 20 }; // 64 MiB
@@ -37,6 +38,8 @@ int main(void) {
     // endregion
     residentes("tras free:");
 
+    struct rusage antes, despues;
+    getrusage(RUSAGE_SELF, &antes);
     // region: proyectar
     char *p = mmap(NULL, TAMANO, PROT_READ, MAP_SHARED, fd, 0);
     long suma = 0;
@@ -45,5 +48,8 @@ int main(void) {
     }
     residentes("tras recorrer:");
     // endregion
+    getrusage(RUSAGE_SELF, &despues);
+    printf("%d páginas proyectadas con %ld fallos menores\n", TAMANO / PAGINA,
+           despues.ru_minflt - antes.ru_minflt);
     return suma == 1; // usa la suma, para que el compilador no quite el bucle
 }

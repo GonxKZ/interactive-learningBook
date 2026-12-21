@@ -1,16 +1,16 @@
 {
   "id": "archivos-en-memoria/fijar",
-  "huella": "7d055237ddaa767d294a7a6703808140194576d473ba87bdcc2139e8ea1c2439",
+  "huella": "1b1089234199fb6d53942c24718eafe6e64ad455764e3eb974a5236f6c43cdfe",
   "huellas": {
     "manifiesto": "350b664e48ffaba819da8ac5d31dda3379a3115ce21c4081cf3bb856ce833e78",
     "archivos": [
       {
         "nombre": "fijar.c",
-        "huella": "9e8fedcb7d8ac3cd3f014a79780e34933b9b502fcbe04768dcd5b4c7e5db55cf"
+        "huella": "e743002a2b18399b770263440ed1fde6550ba8975d0ededf3551a5be7eefd6dd"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:11:15.526Z",
+  "ejecutado": "2026-12-21T23:21:06.616Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

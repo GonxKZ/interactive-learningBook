@@ -12,10 +12,8 @@ import type { Paso, Resultado } from './planes.ts';
 import { piezaDeElemento } from './relato.ts';
 import type { Estado } from './tipos.ts';
 
-/** Con más casillas que estas, solo se enseñan las que tienen algo y las últimas que se han tocado. */
+/** Con más casillas que estas, solo se enseñan las que tienen algo y las que toca la operación. */
 const CASILLAS_A_LA_VISTA = 64;
-/** Las que caben en una línea: un paso no toca más. */
-const ULTIMAS_TOCADAS = 16;
 
 const REGIONES = ['denso', 'disperso', 'generaciones', 'palabras', 'casillas'] as const;
 
@@ -42,7 +40,6 @@ function visibles({ datos, medida }: Estado, region: RegionConCasillas): readonl
   const { desde } = tramoDe(datos, region, 0);
   const tocadas = medida.traza
     .filter((acceso) => acceso.direccion >= desde && acceso.direccion < desde + casillas * bytes)
-    .slice(-ULTIMAS_TOCADAS)
     .map((acceso) => (acceso.direccion - desde) / bytes);
   const vacia = region === 'casillas' ? VACIA : region === 'palabras' ? 0 : null;
   const escritas = Object.entries(datos.memoria[region]).flatMap(([indice, contenido]) =>

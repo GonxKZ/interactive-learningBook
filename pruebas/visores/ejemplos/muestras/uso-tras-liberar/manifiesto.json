@@ -1,0 +1,14 @@
+{
+  "id": "muestras/uso-tras-liberar",
+  "titulo": "Leer un bloque después de devolverlo",
+  "archivos": ["historial.c"],
+  "pasos": [
+    {
+      "id": "asan",
+      "titulo": "Compilar con AddressSanitizer y ejecutar",
+      "orden": "gcc -std=c23 -g -fsanitize=address historial.c -o historial && ./historial",
+      "espera": { "clase": "detectado-por", "herramienta": "address", "aviso": "heap-use-after-free" }
+    }
+  ],
+  "determinista": false
+}

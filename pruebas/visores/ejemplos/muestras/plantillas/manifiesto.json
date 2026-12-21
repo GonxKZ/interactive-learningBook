@@ -1,0 +1,26 @@
+{
+  "id": "muestras/plantillas",
+  "titulo": "Un punto que no sabe ordenarse",
+  "archivos": ["puntos.cpp"],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Compilar con GCC",
+      "orden": "g++ -std=c++23 -c puntos.cpp",
+      "espera": { "clase": "no-compila", "diagnostico": "no match for ‘operator<’" }
+    },
+    {
+      "id": "gcc-candidatos",
+      "titulo": "Pedir a GCC todos los candidatos",
+      "orden": "g++ -std=c++23 -fdiagnostics-all-candidates -c puntos.cpp",
+      "espera": { "clase": "no-compila", "diagnostico": "hash function must be copy constructible" }
+    },
+    {
+      "id": "clang",
+      "titulo": "Compilar con Clang",
+      "orden": "clang++ -std=c++23 -c puntos.cpp",
+      "espera": { "clase": "no-compila", "diagnostico": "invalid operands to binary expression" }
+    }
+  ],
+  "determinista": true
+}

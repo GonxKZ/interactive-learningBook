@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import {
+  FAMILIAS_DE_LICENCIA,
+  NOMBRE_DE_NIVEL,
+  NOMBRE_DE_TIPO,
+  nombreDeRuta,
+  TIPOS_EN_ORDEN,
+} from './nombres.ts';
+
+const distintos = (valores: readonly string[]): boolean => new Set(valores).size === valores.length;
+
+describe('nombres de las opciones', () => {
+  it('cada tipo y cada nivel tiene un nombre propio', () => {
+    expect(TIPOS_EN_ORDEN).toEqual(['libro', 'articulo', 'especificacion', 'curso', 'comercial']);
+    for (const nombres of [Object.values(NOMBRE_DE_TIPO), Object.values(NOMBRE_DE_NIVEL)]) {
+      expect(nombres.every((nombre) => nombre.trim() !== '')).toBe(true);
+      expect(distintos(nombres)).toBe(true);
+    }
+  });
+
+  it('cada familia de licencias tiene una clave que cabe en una dirección y un nombre, sin repetir', () => {
+    for (const { familia, clave, etiqueta } of FAMILIAS_DE_LICENCIA) {
+      expect(familia.trim()).not.toBe('');
+      expect(clave).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u);
+      expect(etiqueta.trim()).not.toBe('');
+    }
+    expect(distintos(FAMILIAS_DE_LICENCIA.map(({ familia }) => familia))).toBe(true);
+    expect(distintos(FAMILIAS_DE_LICENCIA.map(({ clave }) => clave))).toBe(true);
+    expect(distintos(FAMILIAS_DE_LICENCIA.map(({ etiqueta }) => etiqueta))).toBe(true);
+  });
+
+  it('las licencias van de la más libre a la más cerrada', () => {
+    expect(FAMILIAS_DE_LICENCIA.at(0)?.clave).toBe('dominio-publico');
+    expect(FAMILIAS_DE_LICENCIA.at(-1)?.clave).toBe('derechos-reservados');
+  });
+
+  it('una ruta se nombra sin el número que lleva delante, con cualquier raya', () => {
+    expect(nombreDeRuta('Ruta 1 — Ascendente completa')).toBe('Ascendente completa');
+    expect(nombreDeRuta('Ruta 10 — Bare-metal y tiempo real')).toBe('Bare-metal y tiempo real');
+    expect(nombreDeRuta('Ruta  7– Motores')).toBe('Motores');
+    expect(nombreDeRuta('Ruta 3:Memoria')).toBe('Memoria');
+    expect(nombreDeRuta('Ruta 4 - Historia')).toBe('Historia');
+  });
+
+  it('un título que no empieza por «Ruta n» se queda como está', () => {
+    expect(nombreDeRuta('Vuelta a la Ruta 2 — Descendente')).toBe('Vuelta a la Ruta 2 — Descendente');
+    expect(nombreDeRuta('Ruta sin número — Algo')).toBe('Ruta sin número — Algo');
+  });
+});

@@ -1,0 +1,27 @@
+{
+  "id": "muestras/arreglo-clang",
+  "huella": "d06df7a5343bd2de6a02e98df3fd6b9902bee3097cb7eabfaaf155f26074a6fb",
+  "ejecutado": "2026-12-16T02:29:40.097Z",
+  "herramientas": {
+    "gcc": "15.2.0",
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)"
+  },
+  "pasos": [
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -c medidas.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "medidas.c:9:28: error: expected ';' after return statement\n    9 |     return r.ancho * r.alto\n      |                            ^\n      |                            ;\nmedidas.c:13:48: error: field designator 'altura' does not refer to any field in type 'struct rectangulo'\n   13 |     struct rectangulo patio = {.ancho = 12.5, .altura = 8.0};\n      |                                               ~^~~~~~~~~~~~\n2 errors generated.\n"
+    },
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -c medidas.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "medidas.c: In function ‘area’:\nmedidas.c:9:28: error: expected ‘;’ before ‘}’ token\n    9 |     return r.ancho * r.alto\n      |                            ^\n      |                            ;\n   10 | }\n      | ~                           \nmedidas.c: In function ‘main’:\nmedidas.c:13:48: error: ‘struct rectangulo’ has no member named ‘altura’\n   13 |     struct rectangulo patio = {.ancho = 12.5, .altura = 8.0};\n      |                                                ^~~~~~\n"
+    }
+  ]
+}

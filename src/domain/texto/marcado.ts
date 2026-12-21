@@ -38,7 +38,13 @@ function buscarCierre(fuente: string, cierre: string, desde: number): number {
 const sinEscapes = (texto: string): string => texto.replace(/\\([\\`*[\]])/gu, '$1');
 const tieneMarcas = (texto: string): boolean => /[`*[\]]/u.test(texto.replace(/\\./gu, ''));
 
-type Lectura = { readonly fragmento: Fragmento; readonly fin: number } | { readonly error: string };
+/**
+ * Un error puede decir hasta dónde llega lo mal escrito. Así el asterisco que cerraba un realce rechazado
+ * no abre otro, y de un solo fallo no salen dos errores.
+ */
+type Lectura =
+  | { readonly fragmento: Fragmento; readonly fin: number }
+  | { readonly error: string; readonly hasta?: number };
 
 function leerTermino(fuente: string, inicio: number): Lectura {
   const fin = buscarCierre(fuente, ']]', inicio + 2);
@@ -77,17 +83,21 @@ function leerRealce(fuente: string, inicio: number): Lectura {
   const fin = buscarCierre(fuente, marca, desde);
   if (fin === -1) return { error: `Falta «${marca}» para cerrar; un asterisco suelto se escribe \\*` };
   const texto = fuente.slice(desde, fin);
+  const hasta = fin + marca.length;
   if (texto.trim() !== texto || texto === '') {
     return {
       error: `«${marca}${texto}${marca}» empieza o acaba en blanco; un asterisco suelto se escribe \\*`,
+      hasta,
     };
   }
-  if (estaPegado(fuente, inicio, fin + marca.length)) {
+  if (estaPegado(fuente, inicio, hasta)) {
     return {
       error: `«${marca}${texto}${marca}» está pegado a una palabra; un asterisco suelto se escribe \\*`,
+      hasta,
     };
   }
-  if (tieneMarcas(texto)) return { error: `«${texto}» contiene otra marca, y las marcas no se anidan` };
+  if (tieneMarcas(texto))
+    return { error: `«${texto}» contiene otra marca, y las marcas no se anidan`, hasta };
   return {
     fragmento: { clase: marca === '*' ? 'enfasis' : 'fuerza', texto: sinEscapes(texto) },
     fin: fin + marca.length,
@@ -126,6 +136,12 @@ export function analizarMarcado(fuente: string): Marcado {
       continue;
     }
     if (lectura !== null) errores.push(lectura.error);
+    const hasta = lectura?.hasta;
+    if (hasta !== undefined) {
+      texto += sinEscapes(fuente.slice(posicion, hasta));
+      posicion = hasta;
+      continue;
+    }
     texto += caracter;
     posicion += 1;
   }
@@ -140,26 +156,47 @@ function escribirCodigo(texto: string): string {
   return `\`${texto}\``;
 }
 
-/** Inversa de `analizarMarcado`: lo que escribe se lee igual. */
+function escribirRealce(marca: '*' | '**', texto: string): string {
+  if (texto === '' || texto.trim() !== texto) {
+    throw new RangeError(`Un realce no puede estar vacío ni empezar o acabar en blanco: «${texto}»`);
+  }
+  return `${marca}${conEscapes(texto)}${marca}`;
+}
+
+function escribirFragmento(fragmento: Fragmento): string {
+  switch (fragmento.clase) {
+    case 'texto':
+      return conEscapes(fragmento.texto);
+    case 'codigo':
+      return escribirCodigo(fragmento.texto);
+    case 'fuerza':
+      return escribirRealce('**', fragmento.texto);
+    case 'enfasis':
+      return escribirRealce('*', fragmento.texto);
+    case 'termino':
+      return fragmento.texto === null
+        ? `[[${fragmento.id}]]`
+        : `[[${fragmento.id}|${conEscapes(fragmento.texto)}]]`;
+  }
+}
+
+/**
+ * Inversa de `analizarMarcado`: lo que escribe se lee igual. Lo que no se podría leer igual, como un código
+ * con un acento grave o un realce pegado a una palabra, no lo escribe: lanza un `RangeError`.
+ */
 export function escribirMarcado(fragmentos: readonly Fragmento[]): string {
-  return fragmentos
-    .map((fragmento) => {
-      switch (fragmento.clase) {
-        case 'texto':
-          return conEscapes(fragmento.texto);
-        case 'codigo':
-          return escribirCodigo(fragmento.texto);
-        case 'fuerza':
-          return `**${conEscapes(fragmento.texto)}**`;
-        case 'enfasis':
-          return `*${conEscapes(fragmento.texto)}*`;
-        case 'termino':
-          return fragmento.texto === null
-            ? `[[${fragmento.id}]]`
-            : `[[${fragmento.id}|${conEscapes(fragmento.texto)}]]`;
-      }
-    })
-    .join('');
+  const piezas = fragmentos.map(escribirFragmento);
+  const escrito = piezas.join('');
+  let inicio = 0;
+  fragmentos.forEach((fragmento, indice) => {
+    const pieza = piezas[indice] ?? '';
+    const realce = fragmento.clase === 'enfasis' || fragmento.clase === 'fuerza';
+    if (realce && estaPegado(escrito, inicio, inicio + pieza.length)) {
+      throw new RangeError(`«${pieza}» quedaría pegado a una palabra, y al leerlo no sería un realce`);
+    }
+    inicio += pieza.length;
+  });
+  return escrito;
 }
 
 /** Sin marcas, para lectores de pantalla, búsqueda e índices. `nombrar` da el nombre de cada término. */

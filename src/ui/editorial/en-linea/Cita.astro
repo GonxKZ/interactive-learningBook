@@ -1,0 +1,10 @@
+---
+/** La cita de una obra para copiarla. El lugar exacto lo rellena el visor según la llamada que la abrió. */
+import type { Cita } from '../cajon/citar.ts';
+
+interface Props {
+  cita: Cita;
+}
+const { cita } = Astro.props;
+---
+<p class="ed-cajon-cita-texto" data-cita>{cita.antes}<span data-cita-lugar></span>{cita.despues}</p>

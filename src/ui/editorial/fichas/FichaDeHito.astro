@@ -1,0 +1,92 @@
+---
+/**
+ * La ficha de un momento de la historia: qué no se podía hacer, qué se inventó, qué resolvió y qué
+ * problema nuevo dejó, con las fechas que se han podido comprobar y el capítulo que lo cuenta.
+ */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import { MOMENTOS } from '#dominio/hipergrafo/hipergrafo.ts';
+import type { Momento } from '#dominio/hipergrafo/hipergrafo.ts';
+import { alcanceObligatorio } from '../alcance.ts';
+import { responsableDe } from '../consultas.ts';
+import Fuente from '../en-linea/Fuente.astro';
+import Fuentes from '../en-linea/Fuentes.astro';
+import Responsable from '../en-linea/Responsable.astro';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const { biblioteca, contenido } = alcanceObligatorio(Astro.locals, 'FichaDeHito').libro;
+const hito = biblioteca.hipergrafo.hitos.find((uno) => uno.id === id);
+if (hito === undefined) throw new Error(`No hay ningún hito «${id}» del que hacer la ficha.`);
+
+const MOMENTO: Readonly<Record<Momento, string>> = {
+  invencion: 'Invención',
+  implementacion: 'Primera implementación',
+  norma: 'Norma',
+  popularizacion: 'Llega a todo el mundo',
+};
+const fechas = MOMENTOS.flatMap((momento) => {
+  const fecha = hito.fechas[momento];
+  return fecha === undefined ? [] : [{ momento, ...fecha }];
+});
+const narra = responsableDe(contenido.plan, 'hitos', id);
+const obras = hito.recursos.map((recurso) => ({ recurso }));
+---
+
+<article class="ed-ficha ed-ficha-hito" data-ficha-de={`hito:${id}`}>
+  <header class="ed-ficha-cabecera">
+    <p class="ed-ficha-clase">Historia, {hito.anio}</p>
+    <h2 class="ed-ficha-titulo" data-ficha-titulo tabindex="-1">
+      {hito.titulo}
+    </h2>
+    <p class="ed-ficha-ingles">{hito.arco}</p>
+  </header>
+  <dl class="ed-ficha-pasos">
+    <div>
+      <dt>El problema</dt>
+      <dd>{hito.problemaPrevio}</dd>
+    </div>
+    <div>
+      <dt>La idea</dt>
+      <dd>{hito.mecanismo}</dd>
+    </div>
+    <div>
+      <dt>Qué resolvió</dt>
+      <dd>{hito.queResolvio}</dd>
+    </div>
+    <div>
+      <dt>Qué dejó por resolver</dt>
+      <dd>{hito.nuevoLimite}</dd>
+    </div>
+  </dl>
+  {fechas.length > 0 && (
+    <details class="ed-ficha-pliegue">
+      <summary>Fechas comprobadas</summary>
+      <ul class="ed-ficha-fechas">
+        {fechas.map((fecha) => (
+          <li>
+            <p>
+              <strong>
+                {MOMENTO[fecha.momento]}, {fecha.anio}.
+              </strong>{' '}
+              {fecha.que}
+            </p>
+            <p class="ed-ficha-fuentes">
+              <Fuente recurso={fecha.cita.recurso} lugar={fecha.cita.lugar} />
+            </p>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )}
+  <footer class="ed-ficha-pie">
+    {narra !== null && <Responsable verbo="Lo cuenta" capitulo={narra} />}
+    <Fuentes rotulo="Lo documentan" citas={obras} />
+    <p>
+      <a class="ed-ficha-pagina" href={direccionDe(`hito:${id}`, import.meta.env.BASE_URL)}>
+        Verlo en la línea del tiempo
+      </a>
+    </p>
+  </footer>
+</article>

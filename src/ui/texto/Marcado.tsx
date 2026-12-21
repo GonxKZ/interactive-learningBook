@@ -8,6 +8,11 @@ interface Props {
   readonly texto: string;
   /** Cómo se llama un término enlazado sin rótulo. */
   readonly nombrar?: (id: IdTermino) => string;
+  /**
+   * Cada término abre su ficha sin salir de la página, en las que tienen visor de fichas (las que usan
+   * `<Editorial>`). Sin visor, o sin JavaScript, el enlace sigue llevando al glosario.
+   */
+  readonly abre?: boolean;
 }
 
 const ETIQUETAS = { codigo: 'code', enfasis: 'em', fuerza: 'strong' } as const;
@@ -20,7 +25,7 @@ function sinNombre(id: IdTermino): never {
  * Dibuja un texto que vive en los datos: la ficha de una pieza, la pregunta de una predicción, lo que
  * cuenta un laboratorio. Sirve igual dentro de un `.astro`, donde no lleva JavaScript, que en una isla.
  */
-export function Marcado({ texto, nombrar = sinNombre }: Props) {
+export function Marcado({ texto, nombrar = sinNombre, abre = false }: Props) {
   const { fragmentos, errores } = analizarMarcado(texto);
   if (errores.length > 0) throw new Error(`${errores.join('. ')}. El texto es: ${texto}`);
   return fragmentos.map((fragmento, lugar) => {
@@ -28,7 +33,14 @@ export function Marcado({ texto, nombrar = sinNombre }: Props) {
     if (fragmento.clase === 'termino') {
       const elemento = `termino:${fragmento.id}` as const;
       return (
-        <a key={lugar} href={direccionDe(elemento, import.meta.env.BASE_URL)} data-elemento={elemento}>
+        <a
+          key={lugar}
+          href={direccionDe(elemento, import.meta.env.BASE_URL)}
+          data-elemento={elemento}
+          className={abre ? 'ed-t' : undefined}
+          data-abre={abre ? elemento : undefined}
+          data-senalable={abre ? '' : undefined}
+        >
           {fragmento.texto ?? nombrar(fragmento.id)}
         </a>
       );

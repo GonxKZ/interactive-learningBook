@@ -1,0 +1,14 @@
+{
+  "id": "muestras/guion",
+  "titulo": "Contar líneas desde la consola",
+  "archivos": ["contar.sh", "corto.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar con un límite de 10",
+      "orden": "bash contar.sh 10",
+      "espera": { "clase": "exito", "salida": { "contiene": "corto.c: 1 líneas" } }
+    }
+  ],
+  "determinista": true
+}

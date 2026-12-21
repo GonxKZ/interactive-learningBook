@@ -1,0 +1,514 @@
+{
+  "04-especificacion-2003-wg14-c99-rationale": {
+    "acceso": "documentacion-oficial",
+    "motivo": "Documento del propio comité de C (WG14) que explica las decisiones de C99. No es un borrador ni una propuesta, y tampoco es normativo: es la clase más cercana."
+  },
+  "04-especificacion-2011-wg14-c11-n1570": {
+    "acceso": "borrador-de-norma",
+    "motivo": "N1570 es un borrador del comité de C (WG14) para C11. Puede diferir de la norma publicada, que se compra a ISO."
+  },
+  "04-especificacion-2023-c23-n3096": {
+    "acceso": "borrador-de-norma",
+    "motivo": "N3096 es un borrador de trabajo del comité de C (WG14) para C23. Puede diferir de la norma publicada, que se compra a ISO."
+  },
+  "04-especificacion-2024-wg14-c23-n3220": {
+    "acceso": "borrador-de-norma",
+    "motivo": "N3220 es un borrador de trabajo del comité de C (WG14) para C23. Puede diferir de la norma publicada, que se compra a ISO."
+  },
+  "04-especificacion-2024-wg14-ts6010-n3231": {
+    "acceso": "borrador-de-norma",
+    "motivo": "N3231 es el borrador de la especificación técnica ISO/IEC TS 6010 del comité de C (WG14)."
+  },
+  "04-especificacion-2026-wg14-defer-n3928": {
+    "acceso": "borrador-de-norma",
+    "motivo": "N3928 es el borrador de la especificación técnica ISO/IEC TS 25755 del comité de C (WG14)."
+  },
+  "04-paper-2021-wg14-n2676": {
+    "acceso": "borrador-de-norma",
+    "motivo": "N2676 lleva en su portada «Draft Technical Specification»: es un borrador de la especificación técnica sobre procedencia del comité de C (WG14)."
+  },
+  "04-paper-2022-wg14-n3005": {
+    "acceso": "borrador-de-norma",
+    "motivo": "N3005 lleva en su portada «Draft Technical Specification»: es un borrador de la especificación técnica ISO/IEC TS 6010 del comité de C (WG14)."
+  },
+  "06-1996-iso-14977-ebnf-final-draft": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Borrador final de ISO/IEC 14977:1996 (EBNF), que conserva Markus Kuhn en la Universidad de Cambridge. Puede diferir de la norma publicada, que se compra a ISO."
+  },
+  "07-paper-2002-hinnant-n1377-move-semantics": {
+    "acceso": "propuesta",
+    "motivo": "N1377 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "07-paper-2003-dimov-n1450-shared-weak-ptr": {
+    "acceso": "propuesta",
+    "motivo": "N1450 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "07-paper-2005-hinnant-n1856-move-library": {
+    "acceso": "propuesta",
+    "motivo": "N1856 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "07-paper-2006-n2027-rvalue-references": {
+    "acceso": "propuesta",
+    "motivo": "N2027 es un documento enviado al comité de C++ (WG21) que presenta las referencias a rvalue, entonces una propuesta, como un tutorial breve."
+  },
+  "07-paper-2016-smith-p0135r1-copy-elision": {
+    "acceso": "propuesta",
+    "motivo": "P0135R1 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "07-paper-2016-smith-p0137r1-launder": {
+    "acceso": "propuesta",
+    "motivo": "P0137R1 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "07-paper-2016-sutter-p0145r3-eval-order": {
+    "acceso": "propuesta",
+    "motivo": "P0145R3 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "07-paper-2018-bastien-p0476r2-bit-cast": {
+    "acceso": "propuesta",
+    "motivo": "P0476R2 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "07-paper-2019-dimov-p0784r7-constexpr-new": {
+    "acceso": "propuesta",
+    "motivo": "P0784R7 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "07-paper-2019-memarian-sewell-provenance": {
+    "acceso": "propuesta",
+    "motivo": "Artículo de POPL 2019 enviado también al comité de C (WG14) como N2311, donde presenta dos propuestas de semántica para la procedencia de los punteros."
+  },
+  "07-paper-2019-sommerlad-p0052r10-scope-guard": {
+    "acceso": "propuesta",
+    "motivo": "P0052R10 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "07-paper-2020-smith-p0593r6-implicit-object-creation": {
+    "acceso": "propuesta",
+    "motivo": "P0593R6 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "07-paper-2021-azman-revzin-p0847r7-deducing-this": {
+    "acceso": "propuesta",
+    "motivo": "P0847R7 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "07-paper-2022-coe-p0201r6-polymorphic-value": {
+    "acceso": "propuesta",
+    "motivo": "P0201R6 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "07-paper-2022-koppe-p2590r2-start-lifetime": {
+    "acceso": "propuesta",
+    "motivo": "P2590R2 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "07-paper-2022-odwyer-p2266r3-simpler-implicit-move": {
+    "acceso": "propuesta",
+    "motivo": "P2266R3 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "07-paper-2024-koppe-p2795r5-erroneous-behavior": {
+    "acceso": "propuesta",
+    "motivo": "P2795R5 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "07-paper-2025-coe-parent-p3019r14": {
+    "acceso": "propuesta",
+    "motivo": "P3019R14 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "07-paper-2025-p1839r7-object-representations": {
+    "acceso": "propuesta",
+    "motivo": "P1839R7 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "07-spec-2005-wg21-cpp03-n1905": {
+    "acceso": "borrador-de-norma",
+    "motivo": "N1905 es un borrador de trabajo del comité de C++ (WG21). Puede diferir de la norma publicada, que se compra a ISO."
+  },
+  "07-spec-2006-iso-tr18015": {
+    "acceso": "documentacion-oficial",
+    "motivo": "Informe técnico ISO/IEC TR 18015:2006 sobre el rendimiento de C++, que el propio comité (WG21) publica en su web. Es informativo, no normativo."
+  },
+  "07-spec-2007-wg14-c99-n1256": {
+    "acceso": "borrador-de-norma",
+    "motivo": "N1256 es un borrador de trabajo del comité de C (WG14). Puede diferir de la norma publicada, que se compra a ISO."
+  },
+  "07-spec-2012-wg21-cpp11-n3337": {
+    "acceso": "borrador-de-norma",
+    "motivo": "N3337 es un borrador de trabajo del comité de C++ (WG21). Puede diferir de la norma publicada, que se compra a ISO."
+  },
+  "07-spec-2014-wg21-cpp14-n4296": {
+    "acceso": "borrador-de-norma",
+    "motivo": "N4296 es un borrador de trabajo del comité de C++ (WG21). Puede diferir de la norma publicada, que se compra a ISO."
+  },
+  "07-spec-2017-wg21-cpp17-n4659": {
+    "acceso": "borrador-de-norma",
+    "motivo": "N4659 es un borrador de trabajo del comité de C++ (WG21). Puede diferir de la norma publicada, que se compra a ISO."
+  },
+  "07-spec-2018-wg14-c17-n2310": {
+    "acceso": "borrador-de-norma",
+    "motivo": "N2310 es un borrador de trabajo del comité de C (WG14). Puede diferir de la norma publicada, que se compra a ISO."
+  },
+  "07-spec-2020-wg21-cpp20-n4861": {
+    "acceso": "borrador-de-norma",
+    "motivo": "N4861 es un borrador de trabajo del comité de C++ (WG21). Puede diferir de la norma publicada, que se compra a ISO."
+  },
+  "07-spec-2023-wg21-cpp23-n4950": {
+    "acceso": "borrador-de-norma",
+    "motivo": "N4950 es un borrador de trabajo del comité de C++ (WG21). Puede diferir de la norma publicada, que se compra a ISO."
+  },
+  "07-spec-2026-eel-basic-lval": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [basic.lval] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "07-spec-2026-eel-basic-types": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [basic.types] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "07-spec-2026-eel-class-virtual": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [class.virtual] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "07-spec-2026-eel-conv": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [conv] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "07-spec-2026-eel-dcl-fct": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [dcl.fct] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "07-spec-2026-eel-dcl-init-list": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [dcl.init.list] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "07-spec-2026-eel-dcl-inline": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [dcl.inline] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "07-spec-2026-eel-dcl-meaning": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [dcl.meaning] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "07-spec-2026-eel-dcl-ptr": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [dcl.ptr] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "07-spec-2026-eel-dcl-ref": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [dcl.ref] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "07-spec-2026-eel-dcl-spec": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [dcl.spec] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "07-spec-2026-eel-dcl-typedef": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [dcl.typedef] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "07-spec-2026-eel-except-spec": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [except.spec] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "07-spec-2026-eel-expr": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [expr] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "07-spec-2026-eel-forward": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [forward] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "07-spec-2026-wg14-c2y-n3998": {
+    "acceso": "borrador-de-norma",
+    "motivo": "N3998 es el borrador de trabajo del comité de C (WG14) para la próxima revisión, C2y, que aún no tiene norma publicada."
+  },
+  "07-spec-2026-wg21-cpp26-n5050": {
+    "acceso": "borrador-de-norma",
+    "motivo": "N5050 es el borrador de trabajo del comité de C++ (WG21) que sirvió de base al Draft International Standard de C++26. Puede diferir de la norma publicada, que se compra a ISO."
+  },
+  "07-spec-2026-wg21-cpp29-n5054": {
+    "acceso": "borrador-de-norma",
+    "motivo": "N5054 es el borrador de trabajo del comité de C++ (WG21) para C++29, que aún no tiene norma publicada."
+  },
+  "07-spec-2026-wg21-n5051-editors-report": {
+    "acceso": "documentacion-oficial",
+    "motivo": "N5051 es el informe de los editores de la norma de C++ (WG21) que acompaña al borrador N5050. No es un borrador ni una propuesta."
+  },
+  "07-spec-2026-wg21-n5055-editors-report": {
+    "acceso": "documentacion-oficial",
+    "motivo": "N5055 es el informe de los editores de la norma de C++ (WG21) que acompaña al borrador N5054. No es un borrador ni una propuesta."
+  },
+  "08-paper-2005-n1758-concepts-design": {
+    "acceso": "propuesta",
+    "motivo": "N1758 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2006-n1984-auto": {
+    "acceso": "propuesta",
+    "motivo": "N1984 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2007-n2242-variadic-templates": {
+    "acceso": "propuesta",
+    "motivo": "N2242 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2007-n2343-decltype": {
+    "acceso": "propuesta",
+    "motivo": "N2343 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2013-merrill-n3638-return-deduction": {
+    "acceso": "propuesta",
+    "motivo": "N3638 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2014-dennett-n3922-auto-braced-init": {
+    "acceso": "propuesta",
+    "motivo": "N3922 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2014-sutton-n4295-fold-expressions": {
+    "acceso": "propuesta",
+    "motivo": "N4295 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2016-naumann-p0088r3-variant": {
+    "acceso": "propuesta",
+    "motivo": "P0088R3 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2016-spertus-p0091r3-ctad": {
+    "acceso": "propuesta",
+    "motivo": "P0091R3 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2016-sutter-p0292r2-if-constexpr": {
+    "acceso": "propuesta",
+    "motivo": "P0292R2 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2017-dionne-p0428r2-template-lambdas": {
+    "acceso": "propuesta",
+    "motivo": "P0428R2 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2017-sutton-p0734r0-concepts": {
+    "acceso": "propuesta",
+    "motivo": "P0734R0 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2018-niebler-p0896r4-ranges": {
+    "acceso": "propuesta",
+    "motivo": "P0896R4 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2018-ranns-p0634r3-down-with-typename": {
+    "acceso": "propuesta",
+    "motivo": "P0634R3 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2018-smith-p1073r3-consteval": {
+    "acceso": "propuesta",
+    "motivo": "P1073R3 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2018-sutter-p0732r2-class-nttp": {
+    "acceso": "propuesta",
+    "motivo": "P0732R2 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2018-sutter-p1141r2-constrained-declarations": {
+    "acceso": "propuesta",
+    "motivo": "P1141R2 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2019-fiselier-p1143r2-constinit": {
+    "acceso": "propuesta",
+    "motivo": "P1143R2 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2021-revzin-p1938r3-if-consteval": {
+    "acceso": "propuesta",
+    "motivo": "P1938R3 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2022-botet-p0323r12-std-expected": {
+    "acceso": "propuesta",
+    "motivo": "P0323R12 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2023-jabot-p2169r4-placeholder": {
+    "acceso": "propuesta",
+    "motivo": "P2169R4 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2023-jabot-p2662r3-pack-indexing": {
+    "acceso": "propuesta",
+    "motivo": "P2662R3 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2023-jabot-p2741r3-static-assert-msg": {
+    "acceso": "propuesta",
+    "motivo": "P2741R3 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2024-dominiak-p2300r10-std-execution": {
+    "acceso": "propuesta",
+    "motivo": "P2300R10 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2024-katz-p3294r2-code-injection": {
+    "acceso": "propuesta",
+    "motivo": "P3294R2 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2024-revzin-p2573r2-delete-reason": {
+    "acceso": "propuesta",
+    "motivo": "P2573R2 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2025-berne-p2900r14-contracts": {
+    "acceso": "propuesta",
+    "motivo": "P2900R14 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2025-childers-p2996r13-reflection": {
+    "acceso": "propuesta",
+    "motivo": "P2996R13 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2025-childers-p3096r12-param-reflection": {
+    "acceso": "propuesta",
+    "motivo": "P3096R12 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2025-jabot-p2841r7-concept-template-params": {
+    "acceso": "propuesta",
+    "motivo": "P2841R7 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-paper-2025-katz-p1306r5-expansion-statements": {
+    "acceso": "propuesta",
+    "motivo": "P1306R5 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "08-spec-2026-eel-alg-sorting": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [alg.sorting] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-dcl-constexpr": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [dcl.constexpr] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-dcl-contract-func": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [dcl.contract.func] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-dcl-spec-auto": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [dcl.spec.auto] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-dcl-type-decltype": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [dcl.type.decltype] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-dcl-type-pack-index": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [dcl.type.pack.index] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-expr-prim-fold": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [expr.prim.fold] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-expr-prim-lambda": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [expr.prim.lambda] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-expr-prim-req": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [expr.prim.req] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-expr-reflect": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [expr.reflect] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-meta-trans-other": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [meta.trans.other] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-range-adaptors": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [range.adaptors] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-stmt-expand": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [stmt.expand] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-stmt-if": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [stmt.if] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-temp-constr": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [temp.constr] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-temp-deduct": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [temp.deduct] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-temp-deduct-call": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [temp.deduct.call] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-temp-inst": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [temp.inst] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-temp-names": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [temp.names] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-temp-param": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [temp.param] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-temp-res": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [temp.res] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-temp-spec-partial": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [temp.spec.partial] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "08-spec-2026-eel-variant": {
+    "acceso": "borrador-de-norma",
+    "motivo": "Apartado [variant] del borrador de trabajo de C++, en la versión HTML que publica eel.is a partir de las fuentes del comité (WG21). Puede diferir de la norma publicada."
+  },
+  "09-2014-wg21-n4024-kowalke-goodspeed-distinguishing-coroutines-and-fiber": {
+    "acceso": "propuesta",
+    "motivo": "N4024 es un documento enviado al comité de C++ (WG21) que distingue corrutinas y fibers para orientar las propuestas sobre ambas. No pide un cambio concreto; de las ocho clases, «propuesta» es la más cercana."
+  },
+  "09-2014-wg21-n4134-nishanov-resumable-functions-v2": {
+    "acceso": "propuesta",
+    "motivo": "N4134 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "09-2018-wg21-p0973r0-romer-dennett-coroutines-ts-use-cases": {
+    "acceso": "propuesta",
+    "motivo": "P0973R0 es un documento enviado al comité de C++ (WG21) que expone casos de uso y problemas de diseño de la especificación técnica de corrutinas. No pide un cambio concreto; de las ocho clases, «propuesta» es la más cercana."
+  },
+  "09-2018-wg21-p1364r0-nishanov-fibers-under-magnifying-glass": {
+    "acceso": "propuesta",
+    "motivo": "P1364R0 es un documento enviado al comité de C++ (WG21) que analiza los fibers y concluye que no convienen para software concurrente escalable. No pide un cambio concreto; de las ocho clases, «propuesta» es la más cercana."
+  },
+  "wg21-2018-n4775-coroutines": {
+    "acceso": "borrador-de-norma",
+    "motivo": "N4775 es el borrador de trabajo de la especificación técnica de corrutinas del comité de C++ (WG21)."
+  },
+  "wg21-2019-p0660r10-jthread": {
+    "acceso": "propuesta",
+    "motivo": "P0660R10 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "wg21-2019-p0829r4-freestanding": {
+    "acceso": "propuesta",
+    "motivo": "P0829R4 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "wg21-2019-p1135r6-sync": {
+    "acceso": "propuesta",
+    "motivo": "P1135R6 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "wg21-2019-p1152r4-deprecating-volatile": {
+    "acceso": "propuesta",
+    "motivo": "P1152R4 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "wg21-2021-p1121r3": {
+    "acceso": "propuesta",
+    "motivo": "P1121R3 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "wg21-2022-p1642r11-freestanding-easy": {
+    "acceso": "propuesta",
+    "motivo": "P1642R11 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "wg21-2023-p2338r4-freestanding-char-clib": {
+    "acceso": "propuesta",
+    "motivo": "P2338R4 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "wg21-2023-p2407r5-freestanding-partial-classes": {
+    "acceso": "propuesta",
+    "motivo": "P2407R5 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "wg21-2023-p2530r3": {
+    "acceso": "propuesta",
+    "motivo": "P2530R3 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "wg21-2023-p2545r4": {
+    "acceso": "propuesta",
+    "motivo": "P2545R4 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "wg21-2024-p1928r15-simd": {
+    "acceso": "propuesta",
+    "motivo": "P1928R15 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  },
+  "wg21-2024-p2976r1-freestanding-algorithms": {
+    "acceso": "propuesta",
+    "motivo": "P2976R1 es un documento enviado al comité de C++ (WG21) para proponer un cambio en el lenguaje o en su biblioteca."
+  }
+}

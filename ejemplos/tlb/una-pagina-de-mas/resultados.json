@@ -1,0 +1,29 @@
+{
+  "id": "tlb/una-pagina-de-mas",
+  "huella": "2b03ef2542d5ec0178eee098ea2e295cff7b9670fdb116cbfba122211bd849a4",
+  "huellas": {
+    "manifiesto": "b400322f93cd5a9e7453083bd9c0e8a48c39855a334a9be0d45aa23284dd694f",
+    "archivos": [
+      {
+        "nombre": "turnos.c",
+        "huella": "333e86f2db17f988143bf55b1741c7d89b2a84fc6068c0c85a8768cac46b073f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:17:25.644Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 turnos.c -o turnos && ./turnos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "páginas   la menos usada   al azar\n     64          99.9 %     99.8 %\n     72          99.9 %     99.5 %\n     73           0.0 %     96.8 %\n     80           0.0 %     80.6 %\n     96           0.0 %     54.4 %\n    144           0.0 %     20.0 %\n",
+      "errores": ""
+    }
+  ]
+}

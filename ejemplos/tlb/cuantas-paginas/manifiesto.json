@@ -1,0 +1,21 @@
+{
+  "id": "tlb/cuantas-paginas",
+  "titulo": "Seguir una cadena de direcciones que pasa por cada vez más páginas",
+  "archivos": [
+    "salta.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Medir con páginas de 4 KiB y de 2 MiB",
+      "orden": "gcc -std=gnu23 -Wall -O2 salta.c -o salta && taskset -c 7 ./salta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la primera vez que se toca"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

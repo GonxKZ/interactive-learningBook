@@ -1,8 +1,8 @@
 {
   "id": "sistemas-de-archivos/disco-de-64-bloques",
-  "huella": "3498aaa7325185c302a63f099c088b8e5b0186c48d6a565819f0e0f2c6940770",
+  "huella": "c05f08294d2bae7b18f2706cd345b03b0ad6d55fe0f34f3fb6404654a112a87b",
   "huellas": {
-    "manifiesto": "fd8a0a88947a487cc42ed4638c278a38130c6439e5d93b938a2dc3257b8b0a03",
+    "manifiesto": "b4406bd9ceb949e9cde2a80e1a37f4cd079e62f9d4ec482c45effddf6676d8f5",
     "archivos": [
       {
         "nombre": "fabricar.sh",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:54:40.761Z",
+  "ejecutado": "2026-12-21T23:20:21.482Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -116,6 +116,22 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "33eecb4f6a6db349ff167ba7b1b91b97dd1e5005f7ea31ad7151404147b02c1c  disco.img\n",
+      "errores": ""
+    },
+    {
+      "id": "borrar",
+      "orden": "cp disco.img borrado.img && debugfs -w -R 'rm /apuntes/nota.txt' borrado.img 2>/dev/null; od -A d -t x1z -j $((11 * 4096)) -N 64 borrado.img",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\n0045056 0c 00 00 00 0c 00 01 02 2e 00 00 00 02 00 00 00  >................<\n0045072 1c 00 02 02 2e 2e 00 00 0d 00 00 00 10 00 08 01  >................<\n0045088 6e 6f 74 61 2e 74 78 74 0e 00 00 00 d8 0f 0b 01  >nota.txt........<\n0045104 6e 75 6d 65 72 6f 73 2e 74 78 74 00 00 00 00 00  >numeros.txt.....<\n0045120\n",
+      "errores": ""
+    },
+    {
+      "id": "sigue-ahi",
+      "orden": "grep -abo -e nota.txt -e hola borrado.img",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "45088:nota.txt\n49152:hola\n",
       "errores": ""
     }
   ]

@@ -86,12 +86,20 @@ export function queHayEn(
   const { funciones, bloques, palabras } = mundo;
   const funcion = funciones.find((una) => una.direccion === direccion);
   if (funcion !== undefined) return { id: funcion.id, nombre: `\`${funcion.nombre}\`` };
-  // De dos bloques que empiezan juntos interesa el que está dentro del otro.
-  const bloque = bloques.findLast((uno) => uno.direccion === direccion);
+  const bloque = bloques.find((uno) => uno.direccion === direccion);
   if (bloque !== undefined) return { id: bloque.id, nombre: bloque.nombre };
   const palabra = palabras.find((una) => una.direccion === direccion);
   const contiene = bloques.find(({ id }) => id === palabra?.bloque);
   return palabra === undefined || contiene === undefined ? null : { id: palabra.id, nombre: contiene.nombre };
+}
+
+/** A qué apunta una palabra, con el nombre de esa parte aunque el objeto entero empiece en el mismo sitio. */
+function nombreDelDestino({ mundo }: Franja, palabra: Palabra | undefined): string | undefined {
+  const { bloques, funciones } = mundo;
+  const funcion = funciones.find(({ id }) => id === palabra?.apunta);
+  return funcion === undefined
+    ? bloques.find(({ id }) => id === palabra?.apunta)?.nombre
+    : `\`${funcion.nombre}\``;
 }
 
 const sumarVeces = (veces: Franja['veces'], ids: readonly IdPieza[]): Franja['veces'] => {
@@ -167,7 +175,7 @@ function leer(
         valor: escribirDireccion(valor),
         palabra: palabra?.nombre ?? null,
         leido: palabra === undefined ? escribirNumero(0) : leerPalabra(palabra),
-        lleva: queHayEn(franja, valor)?.nombre ?? null,
+        lleva: nombreDelDestino(franja, palabra) ?? queHayEn(franja, valor)?.nombre ?? null,
       })),
     },
   };

@@ -9,24 +9,21 @@ export interface Figura {
 }
 
 export interface FichaDeFigura {
-  /** Cómo se nombra en una frase, con su artículo. */
-  readonly conArticulo: string;
-  readonly delArticulo: string;
+  /** Con mayúscula, para poner el número detrás: «Círculo 1». */
+  readonly nombre: string;
   readonly clase: string;
   readonly campos: readonly string[];
 }
 
 export const FIGURAS: Readonly<Record<TipoDeFigura, FichaDeFigura>> = {
-  circulo: { conArticulo: 'el círculo', delArticulo: 'del círculo', clase: 'Circulo', campos: ['r'] },
+  circulo: { nombre: 'Círculo', clase: 'Circulo', campos: ['r'] },
   rectangulo: {
-    conArticulo: 'el rectángulo',
-    delArticulo: 'del rectángulo',
+    nombre: 'Rectángulo',
     clase: 'Rectangulo',
     campos: ['ancho', 'alto'],
   },
   triangulo: {
-    conArticulo: 'el triángulo',
-    delArticulo: 'del triángulo',
+    nombre: 'Triángulo',
     clase: 'Triangulo',
     campos: ['base', 'altura'],
   },

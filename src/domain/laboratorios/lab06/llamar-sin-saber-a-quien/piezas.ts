@@ -9,7 +9,7 @@ import { leerPalabra } from './leer.ts';
 import { funcionActual, ordenPendiente, queHayEn } from './maquina.ts';
 import type { Franja } from './maquina.ts';
 import { contar, de, enFrase } from './nombres.ts';
-import type { Bloque, Funcion, Palabra } from './tipos.ts';
+import type { Bloque, Funcion, Palabra, PapelDeBloque } from './tipos.ts';
 
 export const piezas = ({ franjas }: Estado): readonly IdPieza[] => franjas.map(({ id }) => id);
 
@@ -39,6 +39,18 @@ const cifra = (nombre: string, valor: string, categoria: Cifra['categoria'], mat
 const enSitio = (direccion: number): Cifra =>
   cifra('Dirección', escribirDireccion(direccion), 'ilustracion', 'cambia en cada ejecución');
 
+/** Del dato a la tabla y al código, como los recorre una llamada. */
+const ORDEN_DE_BLOQUES: readonly PapelDeBloque[] = [
+  'lista',
+  'objeto',
+  'busqueda',
+  'tabla',
+  'clase',
+  'metodo',
+  'descripcion',
+  'resto',
+];
+
 function examinarFranja(estado: Estado, franja: Franja): PiezaViva {
   const { id, nombre, mundo, terminada } = franja;
   const total = mundo.visitas.length;
@@ -52,7 +64,10 @@ function examinarFranja(estado: Estado, franja: Franja): PiezaViva {
         : `Llamada ${estado.llamada + 1} de ${total}, ${terminada ? 'acabada' : contar(franja.pasos, 'paso', 'pasos')}`,
     explicacion: explicarFranja(franja.modo),
     partes: [
-      ...mundo.bloques.filter(({ padre }) => padre === id).map((bloque) => bloque.id),
+      ...mundo.bloques
+        .filter(({ padre }) => padre === id)
+        .toSorted((uno, otro) => ORDEN_DE_BLOQUES.indexOf(uno.papel) - ORDEN_DE_BLOQUES.indexOf(otro.papel))
+        .map((bloque) => bloque.id),
       ...mundo.funciones.map((funcion) => funcion.id),
       `${id}/procesador`,
       `${id}/suma`,

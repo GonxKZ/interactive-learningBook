@@ -144,9 +144,9 @@ export class Obra {
       dentroDe,
     }: { readonly plano: Plano; readonly direccion: number; readonly dentroDe?: string },
   ): void {
-    const { conArticulo } = FIGURAS[tipo];
+    const nombre = `${FIGURAS[tipo].nombre} ${numero}`;
     this.bloque(corto, {
-      nombre: `Objeto ${numero}, ${conArticulo}`,
+      nombre,
       papel: 'objeto',
       direccion,
       tamano: plano.tamano,
@@ -155,7 +155,7 @@ export class Obra {
     });
     for (const base of plano.bases) {
       this.bloque(`${corto}/${base.corto}`, {
-        nombre: `${base.nombre} del objeto ${numero}`,
+        nombre: `${base.nombre} del ${nombre.toLowerCase()}`,
         papel: 'base',
         direccion: direccion + base.desplazamiento,
         tamano: base.tamano,

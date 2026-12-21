@@ -29,7 +29,9 @@ export function nombreDeModo(modo: Modo): string {
 }
 
 const CON_ARTICULO: readonly (readonly [RegExp, string])[] = [
-  [/^Objeto/u, 'el objeto'],
+  [/^Círculo/u, 'el círculo'],
+  [/^Rectángulo/u, 'el rectángulo'],
+  [/^Triángulo/u, 'el triángulo'],
   [/^Parte/u, 'la parte'],
   [/^Tabla/u, 'la tabla'],
   [/^Segunda/u, 'la segunda'],
@@ -44,7 +46,7 @@ export function enFrase(nombre: string): string {
   return regla === undefined ? nombre : nombre.replace(regla[0], regla[1]);
 }
 
-/** «de la tabla…», «del objeto…». */
+/** «de la tabla…», «del círculo 1». */
 export const de = (nombre: string): string => `de ${enFrase(nombre)}`.replace(/^de el /u, 'del ');
 
 /** «a, b y c», con «e» delante de una i. */

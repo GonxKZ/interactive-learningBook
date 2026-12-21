@@ -131,7 +131,7 @@ describe('cada paso', () => {
       ['java', false],
       ['rust', true],
     ]);
-    expect(sucesos.map(({ tipo }) => tipo)).toEqual(['calcula', 'calcula', 'salta', 'espera']);
+    expect(sucesos.map(({ tipo }) => tipo)).toEqual(['calcula', 'calcula', 'salta']);
     const despues = motor.reducir(estado, PASO).estado;
     expect(despues.llamada).toBe(0);
     expect(motor.reducir(despues, PASO).estado.llamada).toBe(1);

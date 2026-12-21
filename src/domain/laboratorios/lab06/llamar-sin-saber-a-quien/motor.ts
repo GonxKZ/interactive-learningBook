@@ -88,10 +88,10 @@ function mover(estado: Estado, cuales: (franja: Franja) => boolean): Transicion<
 }
 
 const ACABADO: readonly Suceso[] = [{ tipo: 'acabado' }];
-const todas = (): boolean => true;
+const pendiente = ({ terminada }: Franja): boolean => !terminada;
 
 function darUnPaso(estado: Estado): Transicion<Estado, Suceso> {
-  return haTerminado(estado) ? { estado, sucesos: ACABADO } : mover(pasarALaSiguiente(estado), todas);
+  return haTerminado(estado) ? { estado, sucesos: ACABADO } : mover(pasarALaSiguiente(estado), pendiente);
 }
 
 function hacerLaLlamada(estado: Estado): Transicion<Estado, Suceso> {
@@ -99,7 +99,7 @@ function hacerLaLlamada(estado: Estado): Transicion<Estado, Suceso> {
   let actual = pasarALaSiguiente(estado);
   const sucesos: Suceso[] = [];
   while (!todasAcabadas(actual)) {
-    const paso = mover(actual, ({ terminada }) => !terminada);
+    const paso = mover(actual, pendiente);
     actual = paso.estado;
     sucesos.push(...paso.sucesos);
   }

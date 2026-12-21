@@ -21,7 +21,7 @@ function narrarLectura({ en, idea, numero, datos }: Lee): string {
     case 'elemento-doble':
       return `En ${en}, el elemento ${numero} de la lista son dos direcciones y se leen a la vez: \`${primero.registro}\` recibe la ${de(lleva(primero))} y \`${segundo.registro}\`, la ${de(lleva(segundo))}.`;
     case 'tabla':
-      return `En ${en}, lo primero que hay en esa dirección es otra: \`${primero.registro}\` recibe \`${primero.valor}\`, que está en ${enFrase(lleva(primero))}.`;
+      return `En ${en}, en esa dirección hay otra dirección: \`${primero.registro}\` recibe \`${primero.valor}\`, que cae en ${enFrase(lleva(primero))}.`;
     case 'clase':
       return `En ${en}, la cabecera del objeto guarda su clase en cuatro bytes, \`${primero.leido}\`. Se les suma una dirección fija y \`${primero.registro}\` recibe la ${de(lleva(primero))}.`;
     case 'clase-e-interfaz':
@@ -31,7 +31,7 @@ function narrarLectura({ en, idea, numero, datos }: Lee): string {
     case 'funcion-del-objeto':
       return `En ${en}, el propio objeto guarda la dirección de la función: es ${lleva(primero)}, en \`${primero.valor}\`.`;
     case 'metodo':
-      return `En ${en}, la tabla de la clase no lleva al código, sino a la ficha de cada método. \`${primero.registro}\` recibe la ${de(lleva(primero))}.`;
+      return `En ${en}, el ${(primero.palabra ?? 'hueco').split(',')[0]?.toLowerCase() ?? ''} de la tabla de la clase lleva a la ficha ${de(lleva(primero))}, en \`${primero.valor}\`. El código está en otro sitio.`;
     case 'entrada':
       return `En ${en}, la ficha del método dice por dónde se entra a su código compilado: \`${primero.valor}\`.`;
     case 'largo':
@@ -48,13 +48,11 @@ function narrarCalculo({ en, funcion, enElBucle, campos, area, suma }: Calcula):
   if (equivocado !== undefined) {
     return `En ${en}, \`${funcion}\` busca el campo \`${equivocado.nombre}\` y encuentra otra cosa: «${equivocado.enSuLugar ?? ''}», que leído como un \`double\` vale ${escribirNumero(equivocado.valor)}. El área sale ${escribirNumero(area)}, y nadie avisa.`;
   }
-  const leidos = enumerar(
-    campos.map(({ nombre, valor }) => `\`${nombre}\`, que vale ${escribirNumero(valor)}`),
-  );
+  const leidos = enumerar(campos.map(({ nombre, valor }) => `\`${nombre}\` (${escribirNumero(valor)})`));
   const total = `La suma va por ${escribirNumero(suma)}.`;
   return enElBucle
-    ? `En ${en}, el cuerpo de \`area\` está copiado dentro de \`${funcion}\`: lee ${leidos}, y le sale un área de ${escribirNumero(area)}. ${total}`
-    : `En ${en}, \`${funcion}\` lee ${leidos}, y devuelve ${escribirNumero(area)}. ${total}`;
+    ? `En ${en}, el cuerpo de \`area\` está copiado dentro de \`${funcion}\`: lee ${leidos} y le sale un área de ${escribirNumero(area)}. ${total}`
+    : `En ${en}, \`${funcion}\` lee ${leidos} y devuelve ${escribirNumero(area)}. ${total}`;
 }
 
 function narrarNegativa({ en, tocada, registros, falta }: NoEsEsa): string {

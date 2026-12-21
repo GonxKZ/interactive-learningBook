@@ -25,7 +25,7 @@ Con cuatro filas tarda tres veces menos. ¿Tres? Con cuatro filas, lo natural se
 
 En <C id="circuitos-con-memoria" /> mediste cuánto dura en esta máquina un <T id="ciclo-de-reloj">ciclo de reloj</T>, y salían unos 0,26 ns. Pasa los tiempos a ciclos y se vuelven redondos. <Epi c="observacion">Cuando cada multiplicación tiene que esperar a la anterior, cuesta tres ciclos. Cuando ninguna espera a otra, sale una en cada ciclo</Epi>, y de ahí no se baja por muchas filas que pongas.
 
-¿Cómo va a salir una multiplicación por ciclo si cada una necesita tres? Eso lleva a la manera en que trabajan por dentro casi todos los procesadores, y también explica por qué el tuyo va a 4 o 5 GHz y no a 30.
+¿Cómo va a salir una multiplicación por ciclo si cada una necesita tres? Eso lleva a la manera en que trabajan por dentro casi todos los procesadores, y también explica por qué el tuyo va a 4 o 5 GHz y no a 400.
 
 ## Empezar la siguiente antes de acabar esta
 
@@ -54,7 +54,7 @@ En el laboratorio tienes dos procesadores con el mismo programa. Uno está segme
 
 <Laboratorio id="lab02" escena="canal/cinco-a-la-vez" />
 
-Los cuatro primeros ciclos son iguales para los dos, porque al cauce hay que llenarlo. La ventaja empieza cuando sale la primera instrucción, y con cinco instrucciones todavía se nota el arranque. Con miles deja de notarse.
+Durante los cuatro primeros ciclos no termina ninguna instrucción en ninguno de los dos, porque al cauce hay que llenarlo. La ventaja empieza cuando sale la primera, y con cinco instrucciones todavía se nota el arranque. Con miles deja de notarse.
 
 La comparación con la colada se acaba aquí. A los calcetines de la segunda tanda les da igual cómo hayan salido las camisas de la primera. Una instrucción, en cambio, puede necesitar el número que está calculando la de delante, y entonces de poco le sirve que haya una etapa libre.
 
@@ -147,7 +147,7 @@ Esta función suma las cifras de un número. El resto de dividir entre 10 es la 
 
 <Codigo ejemplo="segmentacion/menos-instrucciones" archivo="cifras.c" region="cifras" />
 
-La hemos compilado dos veces. Con `-Os` se le pide a GCC un programa pequeño, y saca el cociente y el resto con una sola instrucción, `div`. Con `-O2` se le pide uno rápido, y no divide nunca. Multiplica por un número enorme, se queda con la mitad de arriba del producto y la desplaza, y le sale lo mismo que al dividir entre 10. Por qué funciona ese truco lo cuenta <C id="optimizacion" />. Ahora solo hace falta ver que son más instrucciones:
+La hemos compilado dos veces. Con `-Os`, GCC saca el cociente y el resto con una sola instrucción, `div`. Con `-O2` no divide nunca. Multiplica por un número enorme, se queda con la mitad de arriba del producto y la desplaza, y le sale lo mismo que al dividir entre 10. Por qué funciona ese truco lo cuenta <C id="optimizacion" />. Ahora solo hace falta ver que son más instrucciones:
 
 <Salida ejemplo="segmentacion/menos-instrucciones" paso="bucles" />
 
@@ -180,7 +180,7 @@ El tiempo de un programa sale de multiplicar tres números, y para saber si algo
 
 <Ecuacion id="ec-tiempo-de-programa" />
 
-Cuántas instrucciones se ejecutan lo deciden el programa, el compilador y la <T id="isa">ISA</T>. El CPI depende sobre todo de la <T id="microarquitectura">microarquitectura</T>. El periodo lo ponen los transistores y lo cortas que sean las etapas. Los gigahercios de la caja solo hablan del tercero. Dos procesadores a 4 GHz pueden tardar tiempos muy distintos con el mismo programa, y uno de 3 GHz con un CPI de 0,5 gana a uno de 5 GHz con un CPI de 1.
+Cuántas instrucciones se ejecutan lo deciden el programa, el compilador y la <T id="isa">ISA</T>. El CPI depende de qué instrucciones sean y de la <T id="microarquitectura">microarquitectura</T> que las ejecuta. El periodo lo ponen los transistores y lo cortas que sean las etapas. Los gigahercios de la caja solo hablan del tercero. Dos procesadores a 4 GHz pueden tardar tiempos muy distintos con el mismo programa, y uno de 3 GHz con un CPI de 0,5 gana a uno de 5 GHz con un CPI de 1.
 
 Fíjate otra vez en ese CPI de 0,32. Nuestro cauce de cinco etapas termina, como mucho, una instrucción por ciclo, así que su CPI no baja de 1. El Ryzen termina tres. Hace algo que todavía no hemos dibujado, y saldrá al final del capítulo.
 
@@ -254,13 +254,13 @@ Eso lo hace el compilador, si sabe para qué procesador compila. Esta función c
 
 <Codigo ejemplo="segmentacion/carga-y-uso" archivo="mezcla.c" />
 
-La hemos compilado con Clang para dos núcleos RISC-V de SiFive, el U54 y el U74:
+La hemos compilado con Clang para dos procesadores RISC-V de SiFive, el U54 y el U74:
 
 <Salida ejemplo="segmentacion/carga-y-uso" paso="compilar" />
 
 Para el U74, Clang ha puesto la suma del 9 (`addiw`) entre la carga y la instrucción que la usa. Ha tenido que cambiar otra cosa. Esa suma ya no deja su resultado en `a1`, sino en `a2`, porque la de abajo todavía necesita el `a1` de antes. Rellenar el hueco ha costado un registro más.
 
-¿Cuánto se gana? Con LLVM viene un programa, `llvm-mca`, que lee instrucciones y calcula cuándo se ejecutaría cada una según el modelo que tiene de un procesador. <Epi c="implementacion">Le hemos dado los dos órdenes y el modelo del SiFive E31, un núcleo pequeño que ejecuta las instrucciones en el orden del programa</Epi>:
+¿Cuánto se gana? Con LLVM viene un programa, `llvm-mca`, que lee instrucciones y calcula cuándo se ejecutaría cada una según el modelo que tiene de un procesador. <Epi c="implementacion">Le hemos dado los dos órdenes y el modelo del SiFive E31, un procesador pequeño que ejecuta las instrucciones en el orden del programa</Epi>:
 
 <Salida ejemplo="segmentacion/carga-y-uso" paso="contar" />
 
@@ -282,7 +282,7 @@ Eso es un <Define id="riesgo-de-control">riesgo de control</Define>, porque lo q
 
 <Laboratorio id="lab02" escena="canal/el-salto-que-vacia-la-tuberia" />
 
-Tirar las dos instrucciones no estropea el resultado. Van por IF y por ID, y hasta MEM o WB una instrucción no cambia nada que se pueda ver desde fuera. Lo que se pierde son dos ciclos por cada salto tomado. Si uno de cada cinco instrucciones es un salto y se toman todos, el CPI pasa de 1 a 1 + 0,2 · 2 = 1,4.
+Tirar las dos instrucciones no estropea el resultado. Van por IF y por ID, y hasta MEM o WB una instrucción no cambia nada que se pueda ver desde fuera. Lo que se pierde son dos ciclos por cada salto tomado. Si una de cada cinco instrucciones es un salto y se toman todos, el CPI pasa de 1 a 1 + 0,2 · 2 = 1,4.
 
 Onur Mutlu enumera en su curso de la ETH de Zúrich qué se puede hacer cuando llega un salto <F id="mutlu-eth-2022-lec18-branch-prediction" en="p. 4" />:
 
@@ -307,7 +307,7 @@ El tercero suena raro hasta que lo ves escrito. La ISA MIPS tiene un hueco de re
   <Opcion>Lo que hubiera antes en `$2`, porque el resultado se calcula demasiado tarde</Opcion>
   <Opcion correcta>6</Opcion>
   <Respuesta>
-  En MIPS, la instrucción que hay justo debajo de un salto se ejecuta siempre, antes de llegar al destino. Ese sitio es el hueco de retardo. Quien llamó recibe el 6 en `$2`.
+  En MIPS, la instrucción que hay justo debajo de un salto se ejecuta antes de llegar al destino. Ese sitio es el hueco de retardo. Quien llamó recibe el 6 en `$2`.
   </Respuesta>
 </Predice>
 
@@ -327,7 +327,7 @@ En el cauce de cinco etapas aparece si las instrucciones y los datos están en l
 
 <Laboratorio id="lab02" escena="canal/una-memoria-para-dos" />
 
-Es el cuello de botella de von Neumann, visto ciclo a ciclo. La salida es tener dos puertas. Un procesador de hoy guarda cerca de cada núcleo dos <T id="cache" adelanto="una memoria pequeña y rápida, pegada al procesador, que guarda copias de lo que se ha usado hace poco">cachés</T>, una para instrucciones y otra para datos, y así IF y MEM no se estorban.
+Es el cuello de botella de von Neumann, visto ciclo a ciclo. La salida es tener dos puertas. Los procesadores de hoy llevan al lado del cauce dos <T id="cache" adelanto="una memoria pequeña y rápida, pegada al procesador, que guarda copias de lo que se ha usado hace poco">cachés</T>, una para instrucciones y otra para datos, y así IF y MEM no se estorban.
 
 Duplicar cuesta transistores, y a veces no compensa. En un Zen 4 hay cuatro ALU que suman, pero solo una de ellas sabe multiplicar <F id="amd-2023-sog-zen4-57647" en="§2.10.2, p. 33" />. Si dos multiplicaciones quieren empezar en el mismo ciclo, una espera. Ese es el límite que apareció al principio con ocho filas, y ya casi está explicado del todo.
 
@@ -362,13 +362,13 @@ El número de filas que hacen falta para llenar una unidad es su latencia multip
   </Respuesta>
 </Predice>
 
+La regla vale para cualquier unidad de la que sepas los dos números, y los dos vienen en las tablas. En Haswell, un Intel de diez años antes que este Ryzen, la multiplicación entera ya tenía los mismos, tres ciclos de latencia y una por ciclo <F id="cmu-15213-2015-10-optimization" en="p. 31" />, así que un programa escrito en tres filas para uno va igual de bien en el otro.
+
 Esta es la tabla prometida. Los tiempos van en nanosegundos por operación, y las columnas son el número de filas:
 
 <Salida ejemplo="segmentacion/cuantas-caben" paso="medir" />
 
 <Epi c="observacion">La multiplicación se para en 0,26 ns, un ciclo, con tres filas. La suma de `double` empieza en los mismos 0,76, porque su latencia también es 3, pero sigue bajando hasta 0,14 con seis</Epi>, algo más de medio ciclo. La guía de AMD sitúa la suma en coma flotante en dos de las unidades del procesador <F id="amd-2023-sog-zen4-57647" en="§2.11.1, tabla 2, p. 36" />, y la tabla de Agner Fog le pone tres ciclos de latencia, igual que a la multiplicación entera.
-
-Esas dos cifras de la multiplicación, tres y uno, son también las de Haswell, un Intel de diez años antes <F id="cmu-15213-2015-10-optimization" en="p. 31" />.
 
 La división se comporta de otra manera. Sola tarda 3,32 ns, trece ciclos. Por muchas filas que le des, no baja de 1,17 ns, que son cuatro ciclos y medio. El divisor no está segmentado del todo, y entre una división y la siguiente hay que dejar un rato. Las tablas de Fog dicen trece ciclos de latencia y cinco de separación <F id="agner-fog-2025-instruction-tables" en="Zen 4, p. 139" />. En Haswell era aún peor. Una división de enteros costaba entre 3 y 30 ciclos, y la siguiente no entraba hasta que acababa <F id="cmu-15213-2015-10-optimization" en="p. 31" />. Un divisor aprovecha los mismos circuitos varias veces para una sola división, y mientras los está usando la siguiente no puede entrar. Vuelve a ser un riesgo estructural, esta vez dentro de una pieza.
 
@@ -392,13 +392,13 @@ Ningún procesador hace mil millones de multiplicaciones en menos de una milési
 
 <Salida ejemplo="segmentacion/cero-segundos" paso="mirar" />
 
-De la función queda poner un cero y volver. El compilador tiene derecho, porque el resultado es el que pide el programa. Quien se equivocó al preguntar fuimos nosotros. Por eso en este libro, junto a cada tiempo que sorprende, está el ensamblador del bucle que se midió.
+De la función queda poner un cero y volver. El compilador tiene derecho, porque el resultado es el que pide el programa. Quien se equivocó al preguntar fuimos nosotros. Desde entonces miramos el ensamblador antes que el tiempo.
 
 ## Subir los hercios obliga a subir los voltios
 
 <Desarrolla tema="energia-y-frecuencia" />
 
-Hay tres números en el tiempo de un programa, y hasta principios de este siglo la industria sacó muchísimo del tercero. Los procesadores pasaron de 10 MHz a 200 MHz y de ahí a 3 GHz <F id="17-2023-cmu-15418-lec01-whyparallelism" en="p. 18" />. Las etapas se hicieron más cortas y los transistores, más pequeños y más rápidos. Si aquello hubiera seguido, hoy tendrías uno de decenas de gigahercios. Lo paró el calor.
+Hay tres números en el tiempo de un programa, y hasta principios de este siglo la industria sacó muchísimo del tercero. Los procesadores pasaron de 10 MHz a 200 MHz y de ahí a 3 GHz <F id="17-2023-cmu-15418-lec01-whyparallelism" en="p. 18" />. Las etapas se hicieron más cortas y los transistores, más pequeños y más rápidos. La frecuencia subía entre un 25 y un 30 % cada año <F id="mit-6172-2018-lec01" en="p. 11" />. Si hubiera seguido al 25 %, los 3 GHz de 2004 pasarían hoy de 400. Lo paró el calor.
 
 En <C id="transistores-y-puertas" /> viste que, cada vez que un cable cambia de nivel, hay que cargarlo o descargarlo, y que la energía de esa carga acaba en calor. Esa energía depende de la capacidad de lo que se carga, C, y del cuadrado de la tensión, V. Si eso ocurre en cada ciclo, la energía por segundo se multiplica por la frecuencia, f. La potencia de un procesador es proporcional a C · V² · f, contando en C solo los cables que cambian <F id="mit-6172-2018-lec10" en="p. 5" />. Aparte está la corriente que se escapa aunque no cambie nada.
 
@@ -424,11 +424,11 @@ Prueba con este procesador de mentira, que sigue esas cuentas. Tiene un límite 
 
 Con un solo núcleo, lo mejor que puedes hacer es subir hasta el límite y parar. Con dos a menos frecuencia sale más trabajo por el mismo calor. Victor Eijkhout hace esa cuenta en su libro. Dos procesadores a la mitad de frecuencia y a la mitad de tensión hacen el mismo trabajo que uno, y en teoría gastan la cuarta parte. En la práctica calcula que se quedan en 0,4, porque la tensión no baja tanto y hacen falta más cables <F id="17-2025-eijkhout-intro-hpc-vol1" en="§1.7.1.2, p. 55" />.
 
-## Por qué tu ordenador no va a 30 GHz
+## Por qué tu ordenador no va a 400 GHz
 
 <Desarrolla tema="el-muro-de-2004" />
 
-En 2001, en un congreso de circuitos, Pat Gelsinger, de Intel, enseñó una gráfica con los vatios por centímetro cuadrado de los procesadores de la casa. <Epi c="observacion">Del 4004 al 386 la línea se movía entre uno y diez. Con los Pentium empezaba a subir</Epi>, y si seguía igual pasaría de mil antes de 2010 <F id="17-2023-cmu-15418-lec01-whyparallelism" en="p. 19" />. Para comparar, una placa de cocina de 1800 W y 18 cm de diámetro da siete.
+En 2001, en un congreso de circuitos, Pat Gelsinger, de Intel, enseñó una gráfica con los vatios por centímetro cuadrado de los procesadores de la casa. Del 4004 al 486 la línea se movía entre uno y diez. Con los Pentium empezaba a subir, y si seguía igual pasaría de mil antes de 2010 <F id="17-2023-cmu-15418-lec01-whyparallelism" en="p. 19" />. Para comparar, una placa de cocina de 1800 W y 18 cm de diámetro da siete.
 
 El 17 de mayo de 2004, John Markoff contó en el *New York Times* que el aviso había llegado de un grupo de aficionados que se dedicaba a medir la velocidad de los chips. Habían visto que el procesador más nuevo de Intel iba «más lento y más caliente que su predecesor». Dos semanas antes del artículo, la empresa había reconocido en público que había chocado con un «muro térmico». Disolvía uno de sus equipos de diseño más avanzados y abandonaba dos procesadores en desarrollo, Tejas y Jayhawk. Su plan pasaba a ser el que ya seguían algunos de sus grandes rivales, poner varios procesadores en un solo chip en vez de forzar la velocidad de uno <F id="17-2023-cmu-15418-lec01-whyparallelism" en="p. 20" />.
 
@@ -560,7 +560,7 @@ Entre `lw t4` y `sub`, que es quien lo usa, ha quedado la suma. Son 12 ciclos en
 
 <Ejercicio id="mide-tus-cadenas" titulo="Averigua cuántas caben en tu procesador" tipo="codigo">
 
-Escribe un programa que multiplique los números de un array de `double` repartidos en 1, 2, 4, 6, 8 y 10 filas, y mide cuántos nanosegundos cuesta cada multiplicación. Deduce la latencia de tu multiplicador de coma flotante y cuántas multiplicaciones puede empezar por ciclo.
+Escribe un programa que multiplique los números de un array de `double` repartidos en 1, 2, 3, 4, 6 y 8 filas, y mide cuántos nanosegundos cuesta cada multiplicación. Deduce la latencia de tu multiplicador de coma flotante y cuántas multiplicaciones puede empezar por ciclo.
 
 <Pista>
 

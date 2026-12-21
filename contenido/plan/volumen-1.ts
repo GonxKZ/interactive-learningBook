@@ -1835,6 +1835,7 @@ const segmentacion = planificar({
     'cmu-15213-2015-10-optimization',
     'travisdowns-2019-speed-limits',
     'valvano-2014-ebook-c10-fsm',
+    'mit-6172-2018-lec01',
     'mit-6172-2018-lec10',
     '17-2025-eijkhout-intro-hpc-vol1',
     'agner-fog-2025-instruction-tables',

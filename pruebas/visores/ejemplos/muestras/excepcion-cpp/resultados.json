@@ -1,0 +1,26 @@
+{
+  "id": "muestras/excepcion-cpp",
+  "huella": "303a6eb50f56a15a67e8f52c295dbfa01a6fa1200fd57fd4ee5f4d0cf2e2e81d",
+  "ejecutado": "2026-12-16T02:43:55.226Z",
+  "herramientas": {
+    "g++": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "g++ -std=c++23 -g turnos.cpp -o turnos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "./turnos",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "terminate called after throwing an instance of 'std::out_of_range'\n  what():  vector::_M_range_check: __n (which is 3) >= this->size() (which is 3)\n"
+    }
+  ]
+}

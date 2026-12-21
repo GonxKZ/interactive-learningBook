@@ -12,7 +12,10 @@ const paginas = new WeakMap<object, EnLaPagina>();
  * El sitio de una simulación en su página: un prefijo que nadie más usa, y si es la primera de su mesa, que es
  * la que lleva la hoja de estilos.
  */
-export function situar(locales: object, mesa: string): { readonly prefijo: string; readonly primera: boolean } {
+export function situar(
+  locales: object,
+  mesa: string,
+): { readonly prefijo: string; readonly primera: boolean } {
   const pagina = paginas.get(locales) ?? { hojas: new Set<string>(), cuantas: 0 };
   paginas.set(locales, pagina);
   pagina.cuantas += 1;

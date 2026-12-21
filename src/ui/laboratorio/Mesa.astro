@@ -35,17 +35,20 @@ const pintado =
 
 {hoja !== null && <style is:inline set:html={hoja} />}
 <figure class="banco-marco" data-mesa={mesa} data-escena={escena} data-sin-dibujo={registrada === null}>
-  {
-    registrada !== null && (
-      <>
-        <estratos-banco data-mesa={mesa} data-escena={escena} data-prefijo={prefijo}>
-          <div data-isla set:html={pintado} />
-          <script is:inline type="application/json" data-datos set:html={jsonIncrustado({ escenas, respuestas })} />
-        </estratos-banco>
-        <Fotogramas registrada={registrada} escena={escena} respuesta={respuestas[escena] ?? null} />
-      </>
-    )
-  }
+  {registrada !== null && (
+    <>
+      <estratos-banco data-mesa={mesa} data-escena={escena} data-prefijo={prefijo}>
+        <div data-isla set:html={pintado} />
+        <script
+          is:inline
+          type="application/json"
+          data-datos
+          set:html={jsonIncrustado({ escenas, respuestas })}
+        />
+      </estratos-banco>
+      <Fotogramas registrada={registrada} escena={escena} respuesta={respuestas[escena] ?? null} />
+    </>
+  )}
 </figure>
 
 <script>

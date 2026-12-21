@@ -18,10 +18,8 @@ const encontrada = laboratorio === undefined ? null : buscarEscena(laboratorio, 
 if (encontrada !== null && 'error' in encontrada) throw new Error(encontrada.error);
 ---
 
-{
-  encontrada !== null && 'mesa' in encontrada ? (
-    <Mesa mesa={encontrada.mesa} escena={encontrada.escena} />
-  ) : (
-    <figure data-laboratorio={id} data-escena={escena} />
-  )
-}
+{encontrada !== null && 'mesa' in encontrada ? (
+  <Mesa mesa={encontrada.mesa} escena={encontrada.escena} />
+) : (
+  <figure data-laboratorio={id} data-escena={escena} />
+)}

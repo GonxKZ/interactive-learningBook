@@ -1,0 +1,136 @@
+/** Geometría para grabar: de sólidos del montaje a caras vistas desde la cámara de la estampa. */
+import { camaraDe, enElMontaje, proyectar as enElMarco } from '../montaje/camara.ts';
+import type { Camara as CamaraDelMontaje } from '../montaje/camara.ts';
+import type { Pose, V3 } from '../montaje/montaje.ts';
+
+export type Punto = readonly [x: number, y: number];
+
+export const mas = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+export const punto = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const cruz = (a: V3, b: V3): V3 => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
+export const largo = (a: V3): number => Math.hypot(a[0], a[1], a[2]);
+export const unidad = (a: V3): V3 => mas([0, 0, 0], a, 1 / (largo(a) || 1));
+
+const RADIANES = Math.PI / 180;
+
+/** Gira alrededor de x, de y y de z, en ese orden. */
+export function girar(p: V3, giro: V3 | undefined): V3 {
+  if (giro === undefined) return p;
+  let [x, y, z] = p;
+  const [cx, sx] = [Math.cos(giro[0] * RADIANES), Math.sin(giro[0] * RADIANES)];
+  [y, z] = [y * cx - z * sx, y * sx + z * cx];
+  const [cy, sy] = [Math.cos(giro[1] * RADIANES), Math.sin(giro[1] * RADIANES)];
+  [x, z] = [x * cy + z * sy, z * cy - x * sy];
+  const [cz, sz] = [Math.cos(giro[2] * RADIANES), Math.sin(giro[2] * RADIANES)];
+  [x, y] = [x * cz - y * sz, x * sz + y * cz];
+  return [x, y, z];
+}
+
+/** La cámara del montaje, en puntos de la estampa. */
+export interface Camara {
+  readonly delMontaje: CamaraDelMontaje;
+  readonly ojo: V3;
+  /** Hacia quien mira. */
+  readonly fuera: V3;
+  readonly ancho: number;
+  readonly alto: number;
+}
+
+export function camaraDeEstampa(pose: Pose, ancho: number, alto: number): Camara {
+  const delMontaje = camaraDe(pose, { ancho, alto });
+  return {
+    delMontaje,
+    ojo: delMontaje.ojo,
+    fuera: mas([0, 0, 0], delMontaje.ejes.adelante, -1),
+    ancho,
+    alto,
+  };
+}
+
+export function proyectar(c: Camara, p: V3): Punto {
+  const { x, y } = enElMarco(c.delMontaje, p);
+  return [x * c.ancho, y * c.alto];
+}
+
+/** La misma dirección, vista por quien mira: derecha, arriba y hacia fuera. */
+export const desdeElOjo = ({ delMontaje: { ejes }, fuera }: Camara, v: V3): V3 => [
+  punto(v, ejes.derecha),
+  punto(v, ejes.arriba),
+  punto(v, fuera),
+];
+export const haciaElMundo = ({ delMontaje }: Camara, v: V3): V3 => enElMontaje(delMontaje.ejes, v);
+
+/** Contorno convexo de un puñado de puntos. */
+export function envolvente(puntos: readonly Punto[]): readonly Punto[] {
+  const orden = [...puntos].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const media = (lista: readonly Punto[]): Punto[] => {
+    const pila: Punto[] = [];
+    for (const p of lista) {
+      for (;;) {
+        const b = pila.at(-1);
+        const a = pila.at(-2);
+        if (a === undefined || b === undefined) break;
+        if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 0) break;
+        pila.pop();
+      }
+      pila.push(p);
+    }
+    pila.pop();
+    return pila;
+  };
+  return [...media(orden), ...media(orden.reverse())];
+}
+
+/** Trozo de la recta a + t·(b − a), con t de 0 a 1, que queda dentro de un polígono convexo. */
+export function dentroDe(poligono: readonly Punto[], a: Punto, b: Punto): readonly [number, number] | null {
+  let [entra, sale] = [0, 1];
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const giro = Math.sign(area(poligono));
+  for (let i = 0; i < poligono.length; i += 1) {
+    const p = poligono[i];
+    const q = poligono[(i + 1) % poligono.length];
+    if (p === undefined || q === undefined) continue;
+    const [ex, ey] = [q[0] - p[0], q[1] - p[1]];
+    const fuera = (ex * (a[1] - p[1]) - ey * (a[0] - p[0])) * giro;
+    const avance = (ex * dy - ey * dx) * giro;
+    if (Math.abs(avance) < 1e-9) {
+      if (fuera < 0) return null;
+    } else if (avance > 0) entra = Math.max(entra, -fuera / avance);
+    else sale = Math.min(sale, -fuera / avance);
+  }
+  return entra < sale ? [entra, sale] : null;
+}
+
+export function area(poligono: readonly Punto[]): number {
+  let total = 0;
+  poligono.forEach((p, i) => {
+    const q = poligono[(i + 1) % poligono.length] ?? p;
+    total += p[0] * q[1] - q[0] * p[1];
+  });
+  return total / 2;
+}
+
+/** Lo que queda de un polígono convexo dentro de otro. */
+export function recortar(sujeto: readonly Punto[], ventana: readonly Punto[]): readonly Punto[] {
+  const giro = Math.sign(area(ventana));
+  let salida = [...sujeto];
+  ventana.forEach((p, i) => {
+    const q = ventana[(i + 1) % ventana.length] ?? p;
+    const lado = (r: Punto): number => ((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])) * giro;
+    const entrada = salida;
+    salida = [];
+    entrada.forEach((a, k) => {
+      const b = entrada[(k + 1) % entrada.length] ?? a;
+      const [la, lb] = [lado(a), lado(b)];
+      if (la >= 0) salida.push(a);
+      if (la >= 0 === lb >= 0) return;
+      const t = la / (la - lb);
+      salida.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+    });
+  });
+  return salida;
+}

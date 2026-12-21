@@ -1,10 +1,10 @@
 // Mide en la GPU de esta máquina los parámetros del modelo de la mesa `envios` (laboratorio 12).
 //
 // Cada cifra sale de aquí y de ningún otro sitio: cuánto tarda cada copia según su tamaño, su sentido y
-// la clase de memoria, cuánto tarda cada kernel, cuánto cuesta cada llamada en el procesador, cuánto se
-// tarda en pasar de una operación a la siguiente de un stream y cuánto se frena la copia de vuelta
-// cuando a la vez sube otra. `contrastar.ts` compila y ejecuta este programa con el cerrojo de la GPU y
-// guarda lo que imprime, un objeto JSON, en `parametros.json`.
+// la clase de memoria, cuánto cuesta cada llamada en el procesador, cuánto se tarda en pasar de una
+// operación a la siguiente y cuánto se frena cada copia cuando a la vez va otra en sentido contrario.
+// `contrastar.ts` compila y ejecuta este programa con el cerrojo de la GPU y convierte lo que imprime, un
+// objeto JSON, en `medidas.ts`. Lo que tardan los kernels lo saca de una traza de Nsight Systems.
 //
 // Las operaciones que se miden en la GPU se encolan detrás de una «compuerta»: un kernel que gira unos
 // milisegundos en otro stream y un evento. Así la GPU las encuentra todas en cola cuando la compuerta se
@@ -60,11 +60,9 @@ static double sumar(const float* datos, size_t n) {
   return total;
 }
 
-static double mediana(std::vector<double> v) {
-  std::sort(v.begin(), v.end());
-  size_t m = v.size() / 2;
-  return v.size() % 2 == 1 ? v[m] : (v[m - 1] + v[m]) / 2;
-}
+// La máquina se comparte, y lo que hacen los demás solo puede sumar tiempo: de cada medida se guarda la
+// menor de sus repeticiones.
+static double menor(const std::vector<double>& v) { return *std::min_element(v.begin(), v.end()); }
 
 struct Recursos {
   char* fijada;
@@ -105,7 +103,7 @@ static double en_cola(Recursos& r, int veces, Encolar encolar) {
     OK(cudaEventElapsedTime(&ms, r.antes, r.despues));
     medidas.push_back(ms * 1e6 / veces);
   }
-  return mediana(medidas);
+  return menor(medidas);
 }
 
 int main() {
@@ -124,7 +122,7 @@ int main() {
   OK(cudaEventCreate(&r.despues));
   int khz = 0;
   OK(cudaDeviceGetAttribute(&khz, cudaDevAttrClockRate, 0));
-  r.ciclos_compuerta = static_cast<long long>(khz) * 30;  // unos 30 ms al reloj base, menos si sube
+  r.ciclos_compuerta = static_cast<long long>(khz) * 3;  // unos 3 ms al reloj base, menos si sube
   const int ligero = 16, pesado = 2048;
 
   // Calentar: la primera vez el controlador prepara cosas que no se repiten.
@@ -177,7 +175,7 @@ int main() {
         seguidas.push_back(ms * 1e6 / veces);
       }
       std::printf("%s{\"sentido\": \"%s\", \"bytes\": %zu, \"ns\": %.1f}", primero ? "" : ",\n", ida ? "ida" : "vuelta", t,
-                  mediana(seguidas));
+                  menor(seguidas));
       primero = false;
     }
   }
@@ -212,64 +210,31 @@ int main() {
           dura.push_back(ms * 1e6);
         }
         std::printf("%s{\"memoria\": \"%s\", \"sentido\": \"%s\", \"bytes\": %zu, \"gpuNs\": %.1f, \"vuelveNs\": %.1f, \"enteraNs\": %.1f}",
-                    primero ? "" : ",\n", fijada ? "fijada" : "paginable", ida ? "ida" : "vuelta", t, mediana(dura),
-                    mediana(vuelve), mediana(entera));
+                    primero ? "" : ",\n", fijada ? "fijada" : "paginable", ida ? "ida" : "vuelta", t, menor(dura),
+                    menor(vuelve), menor(entera));
         primero = false;
       }
     }
   }
   std::printf("\n],\n");
 
-  // 3. Kernels: tiempo en la GPU de cada uno, encolados detrás de la compuerta para que no cuente el
-  // ritmo al que el procesador los lanza. Aquí no interviene el enlace PCIe.
-  std::printf("\"kernels\": [\n");
-  primero = true;
-  for (int vueltas : {ligero, pesado}) {
-    for (size_t t : tamanos) {
-      if (t < 4) continue;
-      int n = static_cast<int>(t / 4);
-      int veces = static_cast<int>(std::max<size_t>(4, std::min<size_t>(400, (size_t{64} << 20) / t)));
-      if (vueltas == pesado) veces = std::max(2, veces / 16);
-      double gpu = en_cola(r, veces, [&](int k) {
-        size_t o = (static_cast<size_t>(k) * t) % r.maximo;
-        lanzar(n, vueltas, r.s[0], reinterpret_cast<float*>(r.dispositivo + o));
-      });
-      std::printf("%s{\"vueltas\": %d, \"bytes\": %zu, \"ns\": %.1f}", primero ? "" : ",\n", vueltas, t, gpu);
-      primero = false;
-    }
-  }
-  std::printf("\n],\n");
-
-  // 4. Paso de una operación a la siguiente del mismo stream: ternas ida, kernel, vuelta encadenadas.
-  // Con trozos de 64 KiB o más la GPU va por detrás del procesador, así que se mide la GPU.
+  // 3. Ternas de ida, kernel y vuelta en un stream, encoladas detrás de la compuerta: lo que tardan de más
+  // que sus tres partes es lo que cuesta pasar de un motor a otro.
   std::printf("\"ternas\": [\n");
   primero = true;
-  for (size_t t : {size_t{65536}, size_t{262144}, size_t{1} << 20, size_t{4} << 20}) {
-    int n = static_cast<int>(t / 4);
-    std::vector<double> medidas;
-    const int veces = 100;
-    for (int rep = 0; rep < 5; ++rep) {
-      OK(cudaDeviceSynchronize());
-      OK(cudaMemcpyAsync(r.dispositivo, r.fijada, 1 << 20, cudaMemcpyHostToDevice, r.s[0]));
-      OK(cudaEventRecord(r.antes, r.s[0]));
-      for (int k = 0; k < veces; ++k) {
-        size_t o = (static_cast<size_t>(k) * t) % r.maximo;
-        OK(cudaMemcpyAsync(r.dispositivo + o, r.fijada + o, t, cudaMemcpyHostToDevice, r.s[0]));
-        lanzar(n, ligero, r.s[0], reinterpret_cast<float*>(r.dispositivo + o));
-        OK(cudaMemcpyAsync(r.fijada + r.maximo + o, r.dispositivo + o, t, cudaMemcpyDeviceToHost, r.s[0]));
-      }
-      OK(cudaEventRecord(r.despues, r.s[0]));
-      OK(cudaEventSynchronize(r.despues));
-      float ms;
-      OK(cudaEventElapsedTime(&ms, r.antes, r.despues));
-      medidas.push_back(ms * 1e6 / veces);
-    }
-    std::printf("%s{\"bytes\": %zu, \"ns\": %.1f}", primero ? "" : ",\n", t, mediana(medidas));
+  for (size_t t = size_t{64} << 10; t <= size_t{4} << 20; t *= 2) {
+    double terna = en_cola(r, 60, [&](int k) {
+      size_t o = (static_cast<size_t>(k) * t) % r.maximo;
+      OK(cudaMemcpyAsync(r.dispositivo + o, r.fijada + o, t, cudaMemcpyHostToDevice, r.s[0]));
+      lanzar(static_cast<int>(t / 4), ligero, r.s[0], reinterpret_cast<float*>(r.dispositivo + o));
+      OK(cudaMemcpyAsync(r.fijada + r.maximo + o, r.dispositivo + o, t, cudaMemcpyDeviceToHost, r.s[0]));
+    });
+    std::printf("%s{\"bytes\": %zu, \"ns\": %.1f}", primero ? "" : ",\n", t, terna);
     primero = false;
   }
   std::printf("\n],\n");
 
-  // 5. Subir y bajar a la vez, con el enlace despierto: las dos copias salen con unos microsegundos de
+  // 4. Subir y bajar a la vez, con el enlace despierto: las dos copias salen con unos microsegundos de
   // diferencia en dos streams y se mide cuándo acaba cada una.
   std::printf("\"aLaVez\": [\n");
   primero = true;
@@ -301,12 +266,12 @@ int main() {
       }
     }
     std::printf("%s{\"bytes\": %zu, \"idaSolaNs\": %.1f, \"vueltaSolaNs\": %.1f, \"idaJuntaNs\": %.1f, \"vueltaJuntaNs\": %.1f}",
-                primero ? "" : ",\n", t, mediana(ida_sola), mediana(vuelta_sola), mediana(ida_junta), mediana(vuelta_junta));
+                primero ? "" : ",\n", t, menor(ida_sola), menor(vuelta_sola), menor(ida_junta), menor(vuelta_junta));
     primero = false;
   }
   std::printf("\n],\n");
 
-  // 6. Lo que cuesta cada llamada en el procesador. La GPU está ocupada con un kernel largo en otro
+  // 5. Lo que cuesta cada llamada en el procesador. La GPU está ocupada con un kernel largo en otro
   // stream y se encolan pocas operaciones, para que ninguna llamada espere a que haya sitio en la cola.
   {
     const int veces = 200;
@@ -334,10 +299,10 @@ int main() {
       vacio.push_back(ns_entre(t5, t6) / veces);
     }
     std::printf("\"llamadas\": {\"copiaNs\": %.1f, \"lanzamientoNs\": %.1f, \"eventoNs\": %.1f, \"esperaEventoNs\": %.1f, \"sincronizarVacioNs\": %.1f},\n",
-                mediana(copia), mediana(lanzamiento), mediana(evento), mediana(espera), mediana(vacio));
+                menor(copia), menor(lanzamiento), menor(evento), menor(espera), menor(vacio));
   }
 
-  // 7. El procesador usa cada resultado: suma sus `float` con dieciséis acumuladores, que el compilador
+  // 6. El procesador usa cada resultado: suma sus `float` con dieciséis acumuladores, que el compilador
   // convierte en instrucciones vectoriales. Cuánto tarda según el tamaño.
   std::printf("\"usar\": [\n");
   primero = true;
@@ -350,7 +315,7 @@ int main() {
       sumidero = suma;
       dura.push_back(ns_entre(t0, t1));
     }
-    std::printf("%s{\"bytes\": %zu, \"ns\": %.1f}", primero ? "" : ",\n", t, mediana(dura));
+    std::printf("%s{\"bytes\": %zu, \"ns\": %.1f}", primero ? "" : ",\n", t, menor(dura));
     primero = false;
   }
   std::printf("\n]\n}\n");

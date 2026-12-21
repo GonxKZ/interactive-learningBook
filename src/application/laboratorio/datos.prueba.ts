@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { claveDe, congelar, copiar, defectosDeDatoPlano } from './datos.ts';
+import { claveDe, congelar, copiar, defectosDeDatoPlano, esDatoPlano } from './datos.ts';
 
 class Punto {
   readonly x: number;
@@ -67,6 +67,14 @@ describe('clave canónica de un dato plano', () => {
     const ciclo: { yo?: unknown } = {};
     ciclo.yo = ciclo;
     expect(() => claveDe(ciclo)).toThrow(/ciclo/u);
+  });
+
+  it('dice qué contiene un ciclo y desde dónde, aunque no empiece en la raíz', () => {
+    const nodo: { hijos: unknown[] } = { hijos: [] };
+    nodo.hijos.push({ 'el padre': nodo });
+    expect(() => claveDe({ arbol: [0, nodo] })).toThrow(
+      '«dato.arbol[1].hijos[0]["el padre"]» vuelve a contener «dato.arbol[1]»: un dato plano no tiene ciclos',
+    );
   });
 });
 
@@ -159,7 +167,81 @@ describe('defectos de un dato plano', () => {
   });
 });
 
+describe('saber si un dato es plano', () => {
+  const con = (clave: string, descripcion: PropertyDescriptor): object =>
+    Object.defineProperty({ a: 1 }, clave, descripcion);
+
+  it.each<[string, unknown]>([
+    ['un número', 1],
+    ['nulo', null],
+    ['indefinido', undefined],
+    ['un objeto sin prototipo', Object.create(null)],
+    ['una lista con un hueco', Object.assign([1], { length: 3 })],
+    ['dos veces el mismo objeto', [congelar({ x: 1 }), congelar({ x: 1 })]],
+  ])('%s lo es', (_, dato) => {
+    expect(esDatoPlano(dato)).toBe(true);
+  });
+
+  it.each<[string, unknown]>([
+    ['una función', () => 1],
+    ['un símbolo', Symbol('s')],
+    ['un Map dentro de una lista', [[new Map()]]],
+    ['una clave que es un símbolo', { [Symbol('s')]: 1 }],
+    ['un valor calculado', con('b', { get: () => 1, enumerable: true })],
+    ['un valor que solo se puede escribir', con('b', { set: () => undefined, enumerable: true })],
+    ['una clave oculta', con('b', { value: 1, enumerable: false })],
+    ['una lista con propiedades sueltas', Object.assign([1], { total: 1 })],
+    ['algo que no lo es, detrás de algo que sí', { a: { b: 1 }, c: { d: () => 1 } }],
+  ])('%s no lo es', (_, dato) => {
+    expect(esDatoPlano(dato)).toBe(false);
+    expect(esDatoPlano(dato)).toBe(false);
+  });
+
+  it('un ciclo no lo es, tampoco congelado', () => {
+    const ciclo: { yo?: unknown } = {};
+    ciclo.yo = [ciclo];
+    expect(esDatoPlano(ciclo)).toBe(false);
+    expect(esDatoPlano(congelar(ciclo))).toBe(false);
+  });
+
+  it('vuelve a mirar un objeto congelado si algo de dentro todavía puede cambiar', () => {
+    const dentro: { valor: unknown } = { valor: 1 };
+    const fuera = Object.freeze({ dentro });
+    expect(esDatoPlano(fuera)).toBe(true);
+    dentro.valor = new Map();
+    expect(esDatoPlano(fuera)).toBe(false);
+  });
+
+  it('vuelve a mirar un dato que no está congelado', () => {
+    const dato: { valor: unknown } = { valor: 1 };
+    expect(esDatoPlano(dato)).toBe(true);
+    dato.valor = () => 1;
+    expect(esDatoPlano(dato)).toBe(false);
+  });
+});
+
 describe('congelar', () => {
+  it('deja como está una lista de bytes, que no se puede congelar', () => {
+    const dato = { bytes: new Uint8Array([1, 2]), otro: { x: 1 } };
+    expect(congelar(dato)).toBe(dato);
+    expect(Object.isFrozen(dato.otro)).toBe(true);
+    dato.bytes[0] = 9;
+    expect([...dato.bytes]).toEqual([9, 2]);
+  });
+
+  it('congela lo nuevo que rodea a algo que ya estaba congelado', () => {
+    const viejo = congelar({ a: { b: 1 } });
+    const nuevo = congelar({ viejo, otro: { c: 1 } });
+    expect(Object.isFrozen(nuevo)).toBe(true);
+    expect(Object.isFrozen(nuevo.otro)).toBe(true);
+  });
+
+  it('congela lo de dentro aunque el objeto de fuera ya estuviera congelado', () => {
+    const fuera = Object.freeze({ dentro: { x: 1 } });
+    congelar(fuera);
+    expect(Object.isFrozen(fuera.dentro)).toBe(true);
+  });
+
   it('congela en profundidad y devuelve el mismo dato', () => {
     const dato = { a: [{ b: 1 }], c: { d: [2] } };
     expect(congelar(dato)).toBe(dato);

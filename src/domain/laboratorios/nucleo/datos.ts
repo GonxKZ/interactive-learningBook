@@ -17,7 +17,10 @@ function esObjetoPlano(dato: unknown): dato is Readonly<Record<string, unknown>>
 export function mismoDato(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true;
   if (Array.isArray(a)) {
-    return Array.isArray(b) && a.length === b.length && a.every((valor, lugar) => mismoDato(valor, b[lugar]));
+    if (!Array.isArray(b) || a.length !== b.length) return false;
+    // Con un bucle y no con `every`, que se salta los huecos de una lista y daría por igual lo que falta.
+    for (let lugar = 0; lugar < a.length; lugar += 1) if (!mismoDato(a[lugar], b[lugar])) return false;
+    return true;
   }
   if (!esObjetoPlano(a) || !esObjetoPlano(b)) return false;
   const claves = Object.keys(a);

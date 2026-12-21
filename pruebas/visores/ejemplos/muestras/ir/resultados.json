@@ -1,0 +1,26 @@
+{
+  "id": "muestras/ir",
+  "huella": "951a11472d2ca8aedf3843eef7e2d43d2ea7aa5bfd7a98320c237d2a6b067909",
+  "ejecutado": "2026-12-16T02:29:40.539Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "clang cuadrado.ll -o cuadrado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "warning: overriding the module target triple with x86_64-pc-linux-gnu [-Woverride-module]\n1 warning generated.\n"
+    },
+    {
+      "id": "ejecutar",
+      "orden": "./cuadrado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12 al cuadrado: 144\n",
+      "errores": ""
+    }
+  ]
+}

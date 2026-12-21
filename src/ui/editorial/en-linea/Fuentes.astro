@@ -1,0 +1,13 @@
+---
+/** «Fuentes: obra, lugar; obra, lugar.» Cada una abre el cajón. */
+import type { IdRecurso } from '#dominio/compartido/identificadores.ts';
+import Fuente from './Fuente.astro';
+
+interface Props {
+  citas: readonly { readonly recurso: IdRecurso; readonly lugar?: string }[];
+  /** Lo que va delante: «Fuentes», «Lo documentan». */
+  rotulo: string;
+}
+const { citas, rotulo } = Astro.props;
+---
+{citas.length > 0 && <p class="ed-ficha-fuentes">{rotulo}: {citas.map(({ recurso, lugar }, indice) => <>{indice > 0 ? '; ' : ''}{lugar === undefined ? <Fuente recurso={recurso} /> : <Fuente recurso={recurso} lugar={lugar} />}</>)}.</p>}

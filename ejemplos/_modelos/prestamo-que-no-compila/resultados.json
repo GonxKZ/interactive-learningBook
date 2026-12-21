@@ -1,0 +1,41 @@
+{
+  "id": "_modelos/prestamo-que-no-compila",
+  "huella": "e5db3d24f4c8cf9569e34569581380eae45edb48cfe6d6319e8a250a197e60db",
+  "huellas": {
+    "manifiesto": "b5518a87d7c5e2be1245356c9bb179284edcc2d24c6174316868b88dd4c773d6",
+    "archivos": [
+      {
+        "nombre": "prestamo.rs",
+        "huella": "2c25fe7c6443be0beb804fffaa953f43f00b90d9db1fb23a94267398de559ded"
+      },
+      {
+        "nombre": "arreglado.rs",
+        "huella": "5f26daf7f2c99a8e8665a3626ce44a2a2b69f0dbd37544591d13aa8b717a13d2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T03:04:12.856Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "original",
+      "orden": "rustc --edition 2024 prestamo.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0502]: cannot borrow `numeros` as mutable because it is also borrowed as immutable\n --> prestamo.rs:5:5\n  |\n3 |     let primero = &numeros[0];\n  |                    ------- immutable borrow occurs here\n4 |     // Añadir puede mover el vector entero a otro sitio de la memoria, y `primero` apuntaría al viejo.\n5 |     numeros.push(4);\n  |     ^^^^^^^^^^^^^^^ mutable borrow occurs here\n6 |     println!(\"{primero}\");\n  |                ------- immutable borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0502`.\n"
+    },
+    {
+      "id": "arreglado",
+      "orden": "rustc --edition 2024 arreglado.rs && ./arreglado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n",
+      "errores": ""
+    }
+  ]
+}

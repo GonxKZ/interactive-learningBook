@@ -12,7 +12,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "con el NaN al principio: nan"
+          "contiene": "NaN en medio: 5, NaN al principio: nan"
         }
       }
     }

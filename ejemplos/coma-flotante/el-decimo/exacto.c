@@ -10,6 +10,7 @@ void escribir(const char *nombre, double x) {
 
 int main(void) {
     escribir("0.1", 0.1);
+    escribir("0.1f", 0.1f);
     escribir("0.2", 0.2);
     escribir("0.1 + 0.2", 0.1 + 0.2);
     escribir("0.3", 0.3);

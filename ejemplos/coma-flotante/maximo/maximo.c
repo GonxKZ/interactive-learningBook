@@ -12,6 +12,5 @@ double maximo(const double *lista, int cuantos) {
 int main(void) {
     double en_medio[] = {3, NAN, 5};
     double al_principio[] = {NAN, 3, 5};
-    printf("con el NaN en medio: %g\n", maximo(en_medio, 3));
-    printf("con el NaN al principio: %g\n", maximo(al_principio, 3));
+    printf("NaN en medio: %g, NaN al principio: %g\n", maximo(en_medio, 3), maximo(al_principio, 3));
 }

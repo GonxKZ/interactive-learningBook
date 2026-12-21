@@ -1,16 +1,16 @@
 {
   "id": "coma-flotante/maximo",
-  "huella": "8146bdc5478b696e870ce2b0ec58a81c9c01cfc87c4aa704ad74038b9ac7e172",
+  "huella": "3678b8cc64a59b9ef23d59e6cc1c1c9387ebd58523f2b4a42cad5733d6b20b4f",
   "huellas": {
     "manifiesto": "99501d9fb5079b87e90e02eac1c45b8ee88efc0160d485a3b8adefd10a907fc4",
     "archivos": [
       {
         "nombre": "maximo.c",
-        "huella": "f6a5df10aae4b45640dc1d7cf158e6547055e1dec78a31fc6d4b87739e47b827"
+        "huella": "c8a2db7238b8034caf56de2c246848effc4245d4bb58acf722d364a6fc0b2e0c"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:57:13.330Z",
+  "ejecutado": "2026-12-21T23:05:59.126Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,7 +22,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra -O2 maximo.c -o maximo && ./maximo",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "con el NaN en medio: 5\ncon el NaN al principio: nan\n",
+      "salida": "NaN en medio: 5, NaN al principio: nan\n",
       "errores": ""
     }
   ]

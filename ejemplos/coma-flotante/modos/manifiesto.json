@@ -12,7 +12,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "hacia cero: 0.29999999999999999, igual a 0.3: 1"
+          "contiene": "  0.1 + 0.2 da 0.29999999999999999, igual a 0.3: 1"
         }
       }
     }

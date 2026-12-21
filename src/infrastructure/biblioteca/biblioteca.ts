@@ -39,14 +39,21 @@ export class ErrorDeBiblioteca extends Error {
   }
 }
 
-export async function cargarBiblioteca(repositorio: string): Promise<BibliotecaAbierta> {
+/**
+ * `modo` dice si quien llama ya ha comprobado los documentos en disco (`comprobarBiblioteca`). Los datos
+ * son los mismos: la instantánea es entonces la que sale de los maestros.
+ */
+export async function cargarBiblioteca(
+  repositorio: string,
+  modo: Biblioteca['modo'] = 'instantanea',
+): Promise<BibliotecaAbierta> {
   const instantanea = leerInstantanea(await leerCarpeta(join(repositorio, CARPETA_DE_LA_INSTANTANEA)));
   if (!instantanea.ok) throw new ErrorDeBiblioteca(instantanea.problemas);
   const { correcciones, problemas } = await leerCorrecciones(repositorio);
   if (problemas.length > 0) throw new ErrorDeBiblioteca(problemas);
   const preparada = prepararBiblioteca(instantanea.valor.datos, correcciones);
   if (!preparada.ok) throw new ErrorDeBiblioteca(preparada.problemas);
-  return { modo: 'instantanea', ...preparada.valor };
+  return { modo, ...preparada.valor };
 }
 
 let abierta: Promise<BibliotecaAbierta> | undefined;

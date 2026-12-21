@@ -39,6 +39,11 @@ describe('cargar la biblioteca desde la instantánea', () => {
     expect(biblioteca.correcciones.size).toBe(0);
   });
 
+  it('dice que está completa si se le indica que ya se ha comprobado', async () => {
+    const { ruta } = await preparar(DATOS);
+    expect((await cargarBiblioteca(ruta, 'completa')).modo).toBe('completa');
+  });
+
   it('aplica la ortografía, las correcciones y las fichas que encuentra', async () => {
     const { ruta, escribir } = await preparar(DATOS);
     await escribir(

@@ -1,5 +1,6 @@
 /** Lo que se puede señalar en la mesa: el círculo y sus puntos, los servidores y cada copia de cada foto. */
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import { recordarJuntoA } from '../comun/memoria.ts';
 import { cuantos, hexadecimal32, numero, porcentaje } from '../comun/texto.ts';
 import {
   buscarServidor,
@@ -312,7 +313,12 @@ export function piezasDeAnillo(estado: EstadoDeAnillo): readonly string[] {
 }
 
 const PATRON_DE_COPIA = /^foto-([1-9]\d*)(-bis|-ter|-copia-([4-9]))?$/u;
-const PATRON_DE_PUNTO = /^punto-([a-z]+)-(0|[1-9]\d*)$/u;
+
+/** En qué lugar del círculo está cada punto, por su identificador. */
+const lugares: (circulo: Circulo) => ReadonlyMap<string, number> = recordarJuntoA(
+  (circulo: Circulo) =>
+    new Map(circulo.map(({ servidor, numero: cual }, indice) => [idDePunto(servidor, cual), indice])),
+);
 
 const comoServidor = (texto: string | undefined): IdServidor | undefined =>
   SERVIDORES.find((id) => id === texto);
@@ -342,15 +348,10 @@ export function examinarPieza(estado: EstadoDeAnillo, id: string): PiezaViva | n
     const huecos = estado.guarda[foto];
     return huecos === undefined ? null : examinarCopia(estado, foto, hueco, huecos);
   }
-  const partes = PATRON_DE_PUNTO.exec(id);
-  if (partes !== null) {
-    const circulo = circuloActual(estado);
-    const indice = circulo.findIndex(
-      ({ servidor, numero: cual }) => servidor === partes[1] && cual === Number(partes[2]),
-    );
-    const punto = circulo[indice];
-    return punto === undefined ? null : examinarPunto(estado, circulo, indice, punto);
-  }
+  const circulo = circuloActual(estado);
+  const indice = lugares(circulo).get(id);
+  const punto = indice === undefined ? undefined : circulo[indice];
+  if (indice !== undefined && punto !== undefined) return examinarPunto(estado, circulo, indice, punto);
   const servidor = comoServidor(/^servidor-([a-z]+)$/u.exec(id)?.[1]);
   const suyo = servidor === undefined ? undefined : buscarServidor(estado, servidor);
   return suyo === undefined ? null : examinarServidor(estado, suyo);

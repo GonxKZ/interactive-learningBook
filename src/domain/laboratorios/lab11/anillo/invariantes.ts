@@ -6,28 +6,23 @@ import type { Invariante } from '#dominio/laboratorios/nucleo/motor.ts';
 import { dentro, estaPerdida, perdidas, posicionDeFoto } from './estado.ts';
 import type { EstadoDeAnillo } from './estado.ts';
 import { VUELTA, circuloDe } from './reparto.ts';
-import type { IdServidor } from './reparto.ts';
+import type { Circulo, IdServidor } from './reparto.ts';
 
 /** Los servidores más cercanos a una posición, midiendo hacia delante, sin repetir si así se pide. */
-function losMasCercanos(estado: EstadoDeAnillo, posicion: number): readonly IdServidor[] {
-  const puntos = circuloDe(dentro(estado)).map(({ posicion: suya, servidor }) => ({
-    distancia: (suya - posicion + VUELTA) % VUELTA,
-    servidor,
-  }));
-  if (!estado.saltarRepetidos) {
-    return puntos
-      .toSorted((uno, otro) => uno.distancia - otro.distancia)
-      .slice(0, estado.copias)
-      .map(({ servidor }) => servidor);
+function losMasCercanos(circulo: Circulo, estado: EstadoDeAnillo, posicion: number): readonly IdServidor[] {
+  const elegidos: { readonly distancia: number; readonly servidor: IdServidor }[] = [];
+  for (const { posicion: suya, servidor } of circulo) {
+    const distancia = suya >= posicion ? suya - posicion : suya - posicion + VUELTA;
+    const repetido = estado.saltarRepetidos ? elegidos.findIndex((uno) => uno.servidor === servidor) : -1;
+    if (repetido !== -1) {
+      if ((elegidos[repetido]?.distancia ?? 0) <= distancia) continue;
+      elegidos.splice(repetido, 1);
+    }
+    const orden = elegidos.findIndex((uno) => uno.distancia > distancia);
+    elegidos.splice(orden === -1 ? elegidos.length : orden, 0, { distancia, servidor });
+    if (elegidos.length > estado.copias) elegidos.pop();
   }
-  const minimas = new Map<IdServidor, number>();
-  for (const { distancia, servidor } of puntos) {
-    minimas.set(servidor, Math.min(distancia, minimas.get(servidor) ?? VUELTA));
-  }
-  return [...minimas]
-    .sort(([, una], [, otra]) => una - otra)
-    .slice(0, estado.copias)
-    .map(([servidor]) => servidor);
+  return elegidos.map(({ servidor }) => servidor);
 }
 
 function losDelResto(estado: EstadoDeAnillo, posicion: number): readonly IdServidor[] {
@@ -41,11 +36,14 @@ function losDelResto(estado: EstadoDeAnillo, posicion: number): readonly IdServi
 /** Sin una mudanza a medias, cada foto está justo en los servidores que le tocan. */
 export function cadaFotoEnSuSitio(estado: EstadoDeAnillo): boolean {
   if (estado.mudanza !== null) return true;
+  const circulo = circuloDe(dentro(estado));
   return estado.guarda.every((huecos, foto) => {
     if (estaPerdida(huecos)) return true;
     const posicion = posicionDeFoto(foto);
     const deberian =
-      estado.reparto === 'circulo' ? losMasCercanos(estado, posicion) : losDelResto(estado, posicion);
+      estado.reparto === 'circulo'
+        ? losMasCercanos(circulo, estado, posicion)
+        : losDelResto(estado, posicion);
     const estan = huecos.filter((id) => id !== null);
     return estan.toSorted().join() === deberian.toSorted().join();
   });

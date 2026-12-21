@@ -44,39 +44,37 @@ export const posicionDe: (texto: string) => number = recordar(
 );
 
 /** El texto cuyo MD5 dice dónde cae el punto número `numero` de un servidor. */
-export const nombreDePunto = (servidor: IdServidor, numero: number): string => `${servidor}-${numero}`;
+export const nombreDePunto = (servidor: string, numero: number): string => `${servidor}-${numero}`;
 
-export interface Punto {
+/** Un punto del círculo. El contraste con libmemcached usa nombres cualesquiera; la mesa, los de sus servidores. */
+export interface Punto<Id extends string = IdServidor> {
   readonly posicion: number;
-  readonly servidor: IdServidor;
+  readonly servidor: Id;
   /** Qué punto de ese servidor es, contando desde cero. */
   readonly numero: number;
 }
 
 /** Los puntos en orden, empezando por la posición 0. Dos en la misma posición van por el orden de sus servidores. */
-export type Circulo = readonly Punto[];
+export type Circulo<Id extends string = IdServidor> = readonly Punto<Id>[];
 
-export interface PuntosDeServidor {
-  readonly id: IdServidor;
+export interface PuntosDeServidor<Id extends string = IdServidor> {
+  readonly id: Id;
   /** Cuántos puntos tiene puestos en el círculo. */
   readonly colocados: number;
 }
 
-export const circuloDe: (servidores: readonly PuntosDeServidor[]) => Circulo = recordar(
-  (servidores: readonly PuntosDeServidor[]) =>
-    servidores
-      .flatMap(({ id, colocados }) =>
-        Array.from({ length: colocados }, (_, numero): Punto => {
-          return { posicion: posicionDe(nombreDePunto(id, numero)), servidor: id, numero };
-        }),
-      )
-      .sort((uno, otro) => uno.posicion - otro.posicion),
-  (servidores) => servidores.map(({ id, colocados }) => `${id}:${colocados}`).join(' '),
-  64,
-);
+export function circuloDe<Id extends string>(servidores: readonly PuntosDeServidor<Id>[]): Circulo<Id> {
+  return servidores
+    .flatMap(({ id, colocados }) =>
+      Array.from({ length: colocados }, (_, numero): Punto<Id> => {
+        return { posicion: posicionDe(nombreDePunto(id, numero)), servidor: id, numero };
+      }),
+    )
+    .sort((uno, otro) => uno.posicion - otro.posicion);
+}
 
 /** El índice del primer punto que hay en esa posición o después, dando la vuelta. −1 en un círculo vacío. */
-export function sucesor(circulo: Circulo, posicion: number): number {
+export function sucesor(circulo: Circulo<string>, posicion: number): number {
   let desde = 0;
   let hasta = circulo.length;
   while (desde < hasta) {
@@ -91,7 +89,7 @@ export function sucesor(circulo: Circulo, posicion: number): number {
  * Cuántas posiciones le tocan a un punto: desde la siguiente al punto anterior hasta la suya. Con un solo
  * punto, todas.
  */
-export function anchoDelTramo(circulo: Circulo, indice: number): number {
+export function anchoDelTramo(circulo: Circulo<string>, indice: number): number {
   const punto = circulo[indice];
   const anterior = circulo.at(indice - 1);
   if (punto === undefined || anterior === undefined) return 0;
@@ -104,14 +102,14 @@ export function anchoDelTramo(circulo: Circulo, indice: number): number {
  * salta los de un servidor que ya tiene copia, como la lista de preferencia de Dynamo; sin eso, coge los
  * que vengan. Da menos de `copias` si no hay tantos servidores distintos, o tantos puntos.
  */
-export function puntosPara(
-  circulo: Circulo,
+export function puntosPara<Id extends string>(
+  circulo: Circulo<Id>,
   posicion: number,
   copias: number,
   saltarRepetidos: boolean,
-): readonly Punto[] {
+): readonly Punto<Id>[] {
   const primero = sucesor(circulo, posicion);
-  const elegidos: Punto[] = [];
+  const elegidos: Punto<Id>[] = [];
   for (let paso = 0; paso < circulo.length && elegidos.length < copias; paso += 1) {
     const punto = circulo[(primero + paso) % circulo.length];
     if (punto === undefined) break;
@@ -122,11 +120,11 @@ export function puntosPara(
 }
 
 /** Los servidores que le tocan a una foto con el resto de la división: el suyo y los siguientes de la lista. */
-export function servidoresPorResto(
-  servidores: readonly IdServidor[],
+export function servidoresPorResto<Id extends string>(
+  servidores: readonly Id[],
   posicion: number,
   copias: number,
-): readonly IdServidor[] {
+): readonly Id[] {
   const primero = posicion % servidores.length;
   return Array.from(
     { length: Math.min(copias, servidores.length) },

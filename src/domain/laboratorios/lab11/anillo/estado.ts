@@ -2,6 +2,7 @@
  * El estado de la mesa y lo que se deduce de él: quién debería guardar cada foto, cuánto lleva cada
  * servidor y qué fotos están por mudar. El motor lo cambia; las piezas, la narración y las escenas lo leen.
  */
+import { recordar, recordarJuntoA } from '../comun/memoria.ts';
 import { VUELTA, circuloDe, posicionDe, puntosPara, servidoresPorResto, sucesor } from './reparto.ts';
 import type { Circulo, IdServidor } from './reparto.ts';
 
@@ -23,6 +24,12 @@ export type Cambio =
   | { readonly tipo: 'entrar'; readonly servidor: IdServidor; readonly puntos: number }
   | { readonly tipo: 'retirar'; readonly servidor: IdServidor }
   | { readonly tipo: 'caer'; readonly servidor: IdServidor };
+
+/** Más puntos por servidor no enseñan nada nuevo y harían lenta la mesa. */
+export const MAXIMO_DE_PUNTOS = 200;
+
+export const esNumeroDePuntos = (puntos: number): boolean =>
+  Number.isInteger(puntos) && puntos >= 1 && puntos <= MAXIMO_DE_PUNTOS;
 
 export interface ConfiguracionDeAnillo {
   readonly reparto: Reparto;
@@ -81,7 +88,11 @@ export interface EstadoDeAnillo {
 }
 
 export const nombreDeFoto = (indice: number): string => `foto-${indice + 1}`;
-export const posicionDeFoto = (indice: number): number => posicionDe(nombreDeFoto(indice));
+export const posicionDeFoto: (indice: number) => number = recordar(
+  (indice: number) => posicionDe(nombreDeFoto(indice)),
+  (indice) => indice,
+  20_000,
+);
 
 export const dentro = ({ servidores }: EstadoDeAnillo): readonly Servidor[] =>
   servidores.filter(({ situacion }) => situacion === 'dentro');
@@ -89,9 +100,16 @@ export const dentro = ({ servidores }: EstadoDeAnillo): readonly Servidor[] =>
 export const buscarServidor = ({ servidores }: EstadoDeAnillo, id: IdServidor): Servidor | undefined =>
   servidores.find((servidor) => servidor.id === id);
 
+const circuloRecordado = recordar(
+  (servidores: readonly Servidor[]) => circuloDe(servidores),
+  (servidores) => servidores.map(({ id, colocados }) => `${id}:${colocados}`).join(' '),
+  64,
+);
+
 /** El círculo con los puntos que hay puestos ahora. En el reparto por resto no hay círculo. */
-export const circuloActual = (estado: EstadoDeAnillo): Circulo =>
-  estado.reparto === 'circulo' ? circuloDe(dentro(estado)) : [];
+export const circuloActual: (estado: EstadoDeAnillo) => Circulo = recordarJuntoA((estado: EstadoDeAnillo) =>
+  estado.reparto === 'circulo' ? circuloRecordado(dentro(estado)) : [],
+);
 
 /** Los servidores que deberían guardar una foto, el primero el que contesta por ella. */
 export function lesTocaA(estado: EstadoDeAnillo, indice: number): readonly IdServidor[] {
@@ -135,9 +153,18 @@ function trasladosDe(estado: EstadoDeAnillo, foto: number, huecos: Huecos): read
 export const trasladosPendientes = (estado: EstadoDeAnillo): readonly Traslado[] =>
   estado.guarda.flatMap((huecos, foto) => trasladosDe(estado, foto, huecos));
 
+const cargas: (estado: EstadoDeAnillo) => ReadonlyMap<IdServidor, number> = recordarJuntoA(
+  ({ guarda }: EstadoDeAnillo) => {
+    const cuentas = new Map<IdServidor, number>();
+    for (const huecos of guarda) {
+      for (const id of huecos) if (id !== null) cuentas.set(id, (cuentas.get(id) ?? 0) + 1);
+    }
+    return cuentas;
+  },
+);
+
 /** Cuántas copias guarda un servidor. */
-export const cargaDe = ({ guarda }: EstadoDeAnillo, id: IdServidor): number =>
-  guarda.reduce((suma, huecos) => suma + huecos.filter((quien) => quien === id).length, 0);
+export const cargaDe = (estado: EstadoDeAnillo, id: IdServidor): number => cargas(estado).get(id) ?? 0;
 
 export const estaPerdida = (huecos: Huecos): boolean => huecos.every((id) => id === null);
 
@@ -148,7 +175,7 @@ export function cargaJusta(estado: EstadoDeAnillo, id: IdServidor): number {
   const vivos = dentro(estado);
   const servidor = vivos.find((otro) => otro.id === id);
   if (servidor === undefined) return 0;
-  const guardadas = estado.guarda.reduce((suma, huecos) => suma + huecos.filter((h) => h !== null).length, 0);
+  const guardadas = [...cargas(estado).values()].reduce((suma, carga) => suma + carga, 0);
   if (estado.reparto === 'resto') return guardadas / vivos.length;
   return (guardadas * servidor.puntos) / vivos.reduce((suma, { puntos }) => suma + puntos, 0);
 }
@@ -184,13 +211,15 @@ export function parteDelCirculo(circulo: Circulo, id: IdServidor): number {
 }
 
 /** Cuántas fotos caen en el tramo de cada punto, por el índice del punto en el círculo. */
-export function fotosPorPunto(estado: EstadoDeAnillo): readonly number[] {
-  const circulo = circuloActual(estado);
-  const cuentas = circulo.map(() => 0);
-  if (circulo.length === 0) return cuentas;
-  estado.guarda.forEach((_, foto) => {
-    const indice = sucesor(circulo, posicionDeFoto(foto));
-    cuentas[indice] = (cuentas[indice] ?? 0) + 1;
-  });
-  return cuentas;
-}
+export const fotosPorPunto: (estado: EstadoDeAnillo) => readonly number[] = recordarJuntoA(
+  (estado: EstadoDeAnillo) => {
+    const circulo = circuloActual(estado);
+    const cuentas = circulo.map(() => 0);
+    if (circulo.length === 0) return cuentas;
+    estado.guarda.forEach((_, foto) => {
+      const indice = sucesor(circulo, posicionDeFoto(foto));
+      cuentas[indice] = (cuentas[indice] ?? 0) + 1;
+    });
+    return cuentas;
+  },
+);

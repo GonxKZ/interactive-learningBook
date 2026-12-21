@@ -7,7 +7,15 @@
  * entra uno, el que suelta fotos; cuando falta uno, el que se queda con ellas. Con «golpe», un solo paso.
  */
 import type { Motor } from '#dominio/laboratorios/nucleo/motor.ts';
-import { buscarServidor, cargaDe, circuloActual, dentro, lesTocaA, trasladosPendientes } from './estado.ts';
+import {
+  buscarServidor,
+  cargaDe,
+  circuloActual,
+  dentro,
+  esNumeroDePuntos,
+  lesTocaA,
+  trasladosPendientes,
+} from './estado.ts';
 import type {
   Cambio,
   ConfiguracionDeAnillo,
@@ -54,7 +62,12 @@ export type SucesoDeAnillo =
       readonly puntos: number | null;
       readonly total: number;
     }
-  | { readonly tipo: 'se-retira'; readonly servidor: IdServidor; readonly unaPorFoto: boolean; readonly copias: number }
+  | {
+      readonly tipo: 'se-retira';
+      readonly servidor: IdServidor;
+      readonly unaPorFoto: boolean;
+      readonly copias: number;
+    }
   | {
       readonly tipo: 'se-cae';
       readonly servidor: IdServidor;
@@ -91,12 +104,6 @@ interface Transicion {
   readonly estado: EstadoDeAnillo;
   readonly sucesos: readonly SucesoDeAnillo[];
 }
-
-/** Más puntos por servidor no enseñan nada nuevo y harían lenta la mesa. */
-export const MAXIMO_DE_PUNTOS = 200;
-
-const esNumeroDePuntos = (puntos: number): boolean =>
-  Number.isInteger(puntos) && puntos >= 1 && puntos <= MAXIMO_DE_PUNTOS;
 
 const mismoCambio = (uno: Cambio, otro: Cambio): boolean =>
   uno.tipo === otro.tipo && uno.servidor === otro.servidor;
@@ -325,7 +332,9 @@ function retirar(estado: EstadoDeAnillo, id: IdServidor): Transicion {
   };
   return {
     estado: { ...sinEl, mudanza: { causa: 'retirar', servidor: id, turnos: turnosDe(sinEl, 'retirar') } },
-    sucesos: [{ tipo: 'se-retira', servidor: id, unaPorFoto: estado.copias === 1, copias: cargaDe(estado, id) }],
+    sucesos: [
+      { tipo: 'se-retira', servidor: id, unaPorFoto: estado.copias === 1, copias: cargaDe(estado, id) },
+    ],
   };
 }
 

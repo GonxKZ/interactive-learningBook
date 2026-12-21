@@ -68,12 +68,8 @@ const unoMasYSeMudanTodas: EscenaDeAnillo = {
   horizonte: 5,
   fotogramas: [0, 1, 2, 5],
   prediccion: {
-    pregunta: 'Hay 200 fotos en cuatro servidores y llega el quinto. ¿Cuántas cambian de sitio?',
-    opciones: [
-      'Unas 40, las que le tocan al nuevo',
-      'Unas 100, la mitad',
-      'Unas 160, cuatro de cada cinco',
-    ],
+    pregunta: '¿Cuántas de las 200 fotos cambian de sitio cuando llega el quinto servidor?',
+    opciones: ['Unas 40, las que le tocan al nuevo', 'Unas 100, la mitad', 'Unas 160, cuatro de cada cinco'],
     segun: 'esta-historia',
     correcta: ([{ estado }]) => masCercano(estado.copiadas, [40, 100, 160]),
     explicacion: ([{ estado }]) =>
@@ -139,7 +135,7 @@ const malRepartido: EscenaDeAnillo = {
   horizonte: 4,
   fotogramas: [0, 1, 4],
   prediccion: {
-    pregunta: 'Son cinco servidores iguales y 200 fotos. ¿Cuántas acabará guardando el más cargado?',
+    pregunta: '¿Cuántas de las 200 fotos acabará guardando el más cargado de los cinco?',
     opciones: ['Unas 40, como los demás', 'Unas 80, el doble', 'Unas 160, casi todas'],
     segun: 'esta-historia',
     correcta: ([{ estado }]) => masCercano(elMasCargado(estado)?.carga ?? 0, [40, 80, 160]),
@@ -162,7 +158,7 @@ const cienPuntosPorServidor: EscenaDeAnillo = {
   horizonte: 4,
   fotogramas: [0, 1, 4],
   prediccion: {
-    pregunta: 'Con cien puntos por servidor, ¿cuánto se pasa el más cargado de lo que le tocaría?',
+    pregunta: '¿Cuánto se pasa el más cargado de lo que le tocaría, con cien puntos por servidor?',
     opciones: [
       'Nada, el reparto sale clavado',
       'Un poco, menos de la cuarta parte',
@@ -208,7 +204,7 @@ const seVaUnoYLoPagaOtro: EscenaDeAnillo = {
   horizonte: 5,
   fotogramas: [0, 1, 2],
   prediccion: {
-    pregunta: 'Se va el servidor que más fotos guarda. ¿Quién se queda con ellas?',
+    pregunta: '¿Quién se queda con las fotos del servidor que se va?',
     opciones: [
       'Se reparten entre los cuatro que quedan, en las dos historias',
       'Con un punto, un solo vecino. Con cien, entre los cuatro',
@@ -247,13 +243,13 @@ function cuantosRecibieron(estado: EstadoDeAnillo): number {
   return new Set(nuevas).size;
 }
 
-const seCaeSoria = (copias: number): ConfiguracionDeAnillo => ({
+const seCaeUno = (servidor: IdServidor, copias: number): ConfiguracionDeAnillo => ({
   ...comun,
   copias,
   reparto: 'circulo',
   servidores: cinco(8),
   ritmo: 'servidor',
-  guion: [seCae('soria')],
+  guion: [seCae(servidor)],
 });
 
 const tresCopias: EscenaDeAnillo = {
@@ -261,12 +257,13 @@ const tresCopias: EscenaDeAnillo = {
   titulo: 'Tres copias en los tres siguientes',
   invitacion:
     'Cada foto se guarda en los tres primeros servidores distintos que encuentra al avanzar. Soria se cae sin avisar. Mira qué hacen los demás, y prueba a tirar otro antes de que terminen.',
-  configuracion: seCaeSoria(3),
-  comparar: { rotulos: ['Tres copias', 'Una copia'], configuracion: seCaeSoria(1) },
+  configuracion: seCaeUno('soria', 3),
+  comparar: { rotulos: ['Tres copias', 'Una copia'], configuracion: seCaeUno('soria', 1) },
   horizonte: 5,
   fotogramas: [0, 1, 3, 5],
   prediccion: {
-    pregunta: 'Soria se cae de golpe, sin tiempo de entregar nada. ¿En qué historia se pierden fotos?',
+    pregunta:
+      '¿En qué historia se pierden fotos, si Soria se cae de golpe y no le da tiempo a entregar nada?',
     opciones: ['En las dos', 'Solo en la que guarda una copia', 'En ninguna, el círculo las recoloca'],
     segun: 'las-dos-historias',
     correcta: ([tres, una]) => {
@@ -279,7 +276,7 @@ const tresCopias: EscenaDeAnillo = {
 };
 
 const conDosCopias = (saltarRepetidos: boolean): ConfiguracionDeAnillo => ({
-  ...seCaeSoria(2),
+  ...seCaeUno('lugo', 2),
   saltarRepetidos,
 });
 
@@ -287,7 +284,7 @@ const dosCopiasUnaMaquina: EscenaDeAnillo = {
   id: 'dos-copias-una-maquina',
   titulo: 'Dos copias en la misma máquina',
   invitacion:
-    'Se guardan dos copias en los dos puntos siguientes, sin mirar de quién son. Busca una foto con las dos copias en Soria y después deja que Soria se caiga.',
+    'Se guardan dos copias en los dos puntos siguientes, sin mirar de quién son. Busca una foto con las dos copias en Lugo y después deja que Lugo se caiga.',
   configuracion: conDosCopias(false),
   comparar: {
     rotulos: ['Los dos puntos siguientes', 'Los dos servidores siguientes'],
@@ -296,7 +293,7 @@ const dosCopiasUnaMaquina: EscenaDeAnillo = {
   horizonte: 5,
   fotogramas: [0, 1, 2],
   prediccion: {
-    pregunta: 'Hay dos copias de cada foto y se cae un solo servidor. ¿Se puede perder alguna?',
+    pregunta: '¿Se puede perder alguna foto, si hay dos copias de cada una y se cae un solo servidor?',
     opciones: [
       'No, para eso son dos copias',
       'Sí, si no se mira que los dos puntos sean de máquinas distintas',
@@ -308,7 +305,7 @@ const dosCopiasUnaMaquina: EscenaDeAnillo = {
       return perdidas(puntos.estado) > 0 ? 1 : 0;
     },
     explicacion: ([puntos, maquinas]) =>
-      `Cuando se cogen los dos puntos siguientes sin mirar, se pierden ${cuantos(perdidas(puntos.estado), 'foto')}: los dos puntos eran de Soria. Con ocho puntos por servidor es fácil que dos seguidos sean del mismo. Saltándose los repetidos se pierden ${numero(perdidas(maquinas.estado))}. Dynamo construye así su lista de preferencia.`,
+      `Cuando se cogen los dos puntos siguientes sin mirar, se pierden ${cuantos(perdidas(puntos.estado), 'foto')}: los dos puntos eran de Lugo. Con ocho puntos por servidor es fácil que dos seguidos sean del mismo. Saltándose los repetidos se pierden ${numero(perdidas(maquinas.estado))}. Dynamo construye así su lista de preferencia.`,
   },
 };
 
@@ -345,7 +342,7 @@ const seVaYVuelve: EscenaDeAnillo = {
   horizonte: 9,
   fotogramas: [0, 4, 8],
   prediccion: {
-    pregunta: 'Cuando Soria vuelve con el mismo nombre, ¿qué fotos le tocan?',
+    pregunta: '¿Qué fotos le tocan a Soria cuando vuelve con el mismo nombre?',
     opciones: [
       'Las mismas que tenía',
       'Otras tantas, pero distintas',

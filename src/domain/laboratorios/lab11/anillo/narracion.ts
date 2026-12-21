@@ -1,7 +1,7 @@
 /** Cómo se cuenta cada paso y cómo se anuncia cada acción. */
 import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
 import { cuantos, enumerar } from '../comun/texto.ts';
-import { buscarServidor } from './estado.ts';
+import { MAXIMO_DE_PUNTOS, buscarServidor, esNumeroDePuntos } from './estado.ts';
 import type { EstadoDeAnillo, Traslado } from './estado.ts';
 import type { AccionDeAnillo, Movimiento, SucesoDeAnillo } from './motor.ts';
 import { idDeCopia, idDePunto, idDeServidor } from './piezas.ts';
@@ -85,7 +85,7 @@ function contarRechazo(suceso: Extract<SucesoDeAnillo, { tipo: 'no-procede' }>):
     case 'no-hay-mudanza':
       return 'No hay ninguna mudanza a medias. Mete, retira o apaga un servidor para empezar una.';
     case 'puntos-imposibles':
-      return `${nombre} necesita entre 1 y 200 puntos en el círculo.`;
+      return `${nombre} necesita entre 1 y ${MAXIMO_DE_PUNTOS} puntos en el círculo.`;
   }
 }
 
@@ -161,6 +161,8 @@ function describirSeguir(estado: EstadoDeAnillo): string {
 export function describirAccion(accion: AccionDeAnillo, estado: EstadoDeAnillo): string {
   switch (accion.tipo) {
     case 'entrar':
+      if (!esNumeroDePuntos(accion.puntos))
+        return `Entra ${NOMBRES[accion.servidor]} con un número de puntos que no vale`;
       return estado.reparto === 'circulo'
         ? `Entra ${NOMBRES[accion.servidor]} con ${cuantos(accion.puntos, 'punto')}`
         : `Entra ${NOMBRES[accion.servidor]}`;

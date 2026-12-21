@@ -1,0 +1,29 @@
+{
+  "id": "reemplazo-de-paginas/puntuacion",
+  "huella": "1c8cce6174b7a78bf8690a44e3db946e15b515a4ca9e341149c6f3b5f7a9556c",
+  "huellas": {
+    "manifiesto": "ae0e2a1c09ef5b7d213dfc0a70dd256d2cbbaad1e1c1d2c28e5b774d7869db26",
+    "archivos": [
+      {
+        "nombre": "puntuacion.c",
+        "huella": "c9a8e9944db7b39dd40a82abf7b49ee64133415dbc14d29ca96f2f0097dd8c27"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:39:42.773Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra puntuacion.c -o puntuacion && ./puntuacion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar:  ajuste 200, nota  800\ncon 1 GiB:   ajuste 200, nota  817\najustado:    ajuste 500, nota 1017\n",
+      "errores": ""
+    }
+  ]
+}

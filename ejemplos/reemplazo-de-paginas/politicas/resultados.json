@@ -1,0 +1,29 @@
+{
+  "id": "reemplazo-de-paginas/politicas",
+  "huella": "4c96dbd970dcb07044c22b6379dcc28ca706c1ecc40711eeb9a377b8cc1cfdb3",
+  "huellas": {
+    "manifiesto": "4c7fe3a041f8e8fca3d71f4ca3a191b8f3a007c9b91b42db87eddff185b3961b",
+    "archivos": [
+      {
+        "nombre": "politicas.c",
+        "huella": "097f30464cb18f6f5d6f7ed94c5f553cd257f97bf5e9aad5e060eec017a31103"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:34:36.805Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 politicas.c -o politicas && ./politicas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "La lista del texto, 3 marcos, 11 peticiones\n  óptima      5\n  FIFO        7\n  LRU         5\n  azar        5\nLa lista del ejercicio, 3 marcos, 10 peticiones\n  óptima      6\n  FIFO        9\n  LRU         8\n  azar        8\nUn bucle de 50 páginas, con 10, 20, 30, 40, 49 y 50 marcos, 10000 peticiones\n  óptima   8170  6140  4110  2080   253    50\n  FIFO    10000 10000 10000 10000 10000    50\n  LRU     10000 10000 10000 10000 10000    50\n  azar     9951  8979  6829  3776   462    50\n80 de cada 100 a 20 páginas de 100, con 10, 20, 40, 60, 80 y 100 marcos, 10000 peticiones\n  óptima   3994  1974   890   484   237   100\n  FIFO     6988  4767  2488  1407   718   100\n  LRU      6871  4239  1584  1053   542   100\n  azar     7012  4820  2545  1403   710   100\n",
+      "errores": ""
+    }
+  ]
+}

@@ -11,14 +11,14 @@ Este programa avisa, la ejecuta y avisa otra vez. Con `__asm__("cli")` le pides 
   <Opcion correcta>Sale el primer aviso y el sistema cierra el programa con «violación de segmento»</Opcion>
   <Respuesta>
   Al compilador le da igual, y copia el byte `fa` en el ejecutable. Es el procesador el que se niega cuando llega a él. Después Linux cierra el programa con el mensaje que daría si hubieras usado una dirección de memoria equivocada, aunque esa línea no toca la memoria.
+
+  El byte está ahí, entre las instrucciones de `main`:
+
+  <Salida ejemplo="nucleo-y-privilegios/apagar" paso="bytes" />
   </Respuesta>
 </Predice>
 
-El byte está ahí, entre las instrucciones de `main`:
-
-<Salida ejemplo="nucleo-y-privilegios/apagar" paso="bytes" />
-
-`strace` es una herramienta que apunta lo que un programa le va pidiendo al sistema y los avisos que recibe de él. Con ella se ve el final con más detalle:
+`strace` es una herramienta que apunta lo que un programa le va pidiendo al sistema y los avisos que recibe de él. Se escribe delante de la orden, y con `-e trace=write` se queda solo con lo que el programa pide para escribir. Este es el mismo programa, visto con ella:
 
 <Salida ejemplo="nucleo-y-privilegios/apagar" paso="strace" />
 
@@ -64,7 +64,7 @@ Para ver la frontera basta un programa que salude:
 
 <Codigo ejemplo="nucleo-y-privilegios/hola" archivo="hola.c" />
 
-Con `-e trace=write`, `strace` se queda solo con lo que el programa pide para escribir:
+Con `strace` delante y el mismo filtro de antes:
 
 <Salida ejemplo="nucleo-y-privilegios/hola" paso="strace" />
 
@@ -140,10 +140,10 @@ Las interrupciones se apagan en realidad poniendo a cero un bit, el 9, de ese re
   <Opcion salida={'no ha protestado nadie\ny las interrupciones siguen encendidas'}>Que nadie protesta y que las interrupciones siguen encendidas</Opcion>
   <Respuesta>
   El procesador carga las demás banderas y deja ese bit como estaba, sin avisar. Que `popfq` lo cambie o no depende también del nivel y del IOPL <F id="intel-2026-sdm-vol3a" en="§2.3, pág. 2-10" />.
+
+  <Salida ejemplo="nucleo-y-privilegios/en-silencio" paso="ejecutar" />
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="nucleo-y-privilegios/en-silencio" paso="ejecutar" />
 
 Este no es peor que el de `cli`, porque quien no compruebe el resultado creerá que ha apagado las interrupciones. Para un programa corriente es una rareza. Para quien quiso ejecutar un sistema operativo entero dentro de otro, en modo usuario, fue un quebradero de cabeza que cuenta <C id="virtualizacion" />.
 
@@ -286,10 +286,10 @@ Todo esto deja rastro, y un programa corriente puede encontrarlo. Este se pasa u
   <Opcion>Alrededor de un millón</Opcion>
   <Respuesta>
   Este núcleo está configurado con `CONFIG_HZ=1000`, así que programa el reloj para que lo despierte mil veces por segundo, haga falta o no. Los huecos que pasan de mil son de otras interrupciones y de los demás programas de la máquina.
+
+  <Salida ejemplo="nucleo-y-privilegios/huecos" paso="solo" />
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="nucleo-y-privilegios/huecos" paso="solo" />
 
 Los huecos y las veces que ha perdido el procesador no coinciden. La gran mayoría de las veces el núcleo entra, hace sus cuentas en unos microsegundos y te devuelve el procesador a ti. Solo unas pocas decide dárselo a otro.
 

@@ -72,15 +72,90 @@ describe('faltas evidentes de un texto', () => {
       expect(faltasDeTexto(correcta, 'frase')).toEqual([]);
     }
     for (const mal of [
+      'Ademas sigue.',
+      'Ahi esta.',
+      'Alli sigue.',
+      'Aqui sigue.',
+      'El arbol crece.',
       'Asi pasa.',
+      'Vuelve atras.',
+      'El codigo corre.',
+      'Los codigos corren.',
       'Pasa despues.',
-      'Segun la norma.',
-      'La version 2.',
+      'Va detras.',
+      'Es dificil.',
+      'Es facil.',
+      'Memoria fisica.',
+      'Bloque fisico.',
+      'No ocurre jamas.',
+      'Una linea entera.',
+      'Dos lineas enteras.',
+      'Puerta logica.',
+      'Bloque logico.',
+      'Un metodo limpio.',
+      'Dos metodos limpios.',
       'El nucleo 0.',
+      'Dos nucleos.',
+      'Quiza vuelva.',
+      'Quizas vuelva.',
+      'Cache rapida.',
+      'Acceso rapido.',
+      'El semaforo espera.',
+      'Dos semaforos.',
+      'Segun la norma.',
+      'Tambien espera.',
+      'A traves del bus.',
+      'Una unica copia.',
+      'Un unico escritor.',
+      'Es util.',
+      'La version 2.',
       'Una accion.',
       'La conexion.',
     ]) {
       expect(faltasDeTexto(mal, 'frase')).toHaveLength(1);
+    }
+  });
+
+  it('cubre bordes de forma, repeticiones con dos espacios y preguntas sin cierre', () => {
+    expect(faltasDeTexto('libre', 'valor')).toEqual([]);
+    expect(faltasDeTexto('El hilo espera la  la señal.', 'frase')).toContain('repite «la  la»');
+    expect(faltasDeTexto('¿Cuántas veces entrará', 'pregunta')).toContain('no va entre «¿» y «?»');
+    expect(faltasDeTexto('El hilo espera. ', 'frase')).toEqual(['empieza o acaba con espacios']);
+  });
+
+  it('señala huecos de plantilla como undefined, NaN, Infinity y [object Object] fuera del código', () => {
+    expect(faltasDeTexto('El hilo undefined suma uno y la cuenta pasa a NaN.', 'frase')).toEqual([
+      'deja «undefined» a la vista',
+      'deja «NaN» a la vista',
+    ]);
+    expect(faltasDeTexto('NaN', 'valor')).toEqual(['deja «NaN» a la vista']);
+    expect(faltasDeTexto('undefined ns', 'valor')).toEqual(['deja «undefined» a la vista']);
+    expect(faltasDeTexto('Infinity ns', 'nombre')).toEqual(['deja «Infinity» a la vista']);
+    expect(faltasDeTexto('-Infinity', 'valor')).toEqual(['deja «Infinity» a la vista']);
+    expect(faltasDeTexto('El valor es \\[object Object\\].', 'frase')).toContain(
+      'deja «[object Object]» a la vista',
+    );
+    expect(faltasDeTexto('El valor es \\[object Map\\].', 'frase')).toEqual([
+      'deja «[object Map]» a la vista',
+    ]);
+    expect(faltasDeTexto('[object Object]', 'valor')).toContain('deja «[object Object]» a la vista');
+    expect(faltasDeTexto('El hilo undefined tiene valor undefined.', 'frase')).toEqual([
+      'deja «undefined» a la vista',
+    ]);
+  });
+
+  it('admite esos nombres dentro de código y no confunde palabras normales', () => {
+    for (const [forma, texto] of [
+      ['frase', '`malloc` devuelve un puntero.'],
+      ['frase', '0x7fff es la última dirección.'],
+      ['nombre', 'ciclo 40'],
+      ['frase', 'La caché L1 entrega el dato al núcleo.'],
+      ['frase', 'Si falta un valor sale `undefined`, `NaN`, `Infinity` o `[object Object]`.'],
+      ['valor', '`NaN`'],
+      ['frase', 'Tarda 10 nanosegundos.'],
+      ['frase', 'El valor NaN1, 1NaN, xundefined o undefined_dato no se confunde.'],
+    ] as const) {
+      expect(faltasDeTexto(texto, forma)).toEqual([]);
     }
   });
 });

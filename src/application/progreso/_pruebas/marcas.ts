@@ -5,10 +5,14 @@ import { esNombreDeApartado } from '#aplicacion/direcciones.ts';
 import type { Marca } from '../progreso.ts';
 
 const nombre = fc.stringMatching(/^[a-z][a-z0-9-]{0,10}$/u);
-const seccion = fc.tuple(nombre, nombre).map(([capitulo, ancla]) => `${capitulo}#${ancla}` as const);
-const elemento = fc
-  .tuple(fc.constantFrom(...CLASES_DE_ELEMENTO), nombre)
-  .map(([clase, id]) => `${clase}:${id}` as const);
+const apartadoValido = nombre.filter(esNombreDeApartado);
+const seccion = fc.tuple(nombre, apartadoValido).map(([capitulo, ancla]) => `${capitulo}#${ancla}` as const);
+const otrasClases = CLASES_DE_ELEMENTO.filter((c) => c !== 'seccion' && c !== 'mito');
+const elemento = fc.oneof(
+  fc.tuple(fc.constantFrom(...otrasClases), nombre).map(([clase, id]) => `${clase}:${id}` as const),
+  seccion.map((id) => `seccion:${id}` as const),
+  fc.integer({ min: 1, max: 21 }).map((numero) => `mito:${numero}` as const),
+);
 const cuando = fc.integer({ min: 0, max: 4_102_444_800_000 });
 
 export const marcaArbitraria: fc.Arbitrary<Marca> = fc.oneof(

@@ -11,16 +11,20 @@ Queremos meterla en un chip que no lleva sistema operativo. Su procesador es un 
   <Opcion>Que falta `main`</Opcion>
   <Opcion correcta>Que falta una función que no aparece en el programa</Opcion>
   <Opcion>Que 256 bytes son demasiados para el chip</Opcion>
-  <Respuesta>Pide `__aeabi_memcpy4`. Búscala en el código de arriba. No está, porque la ha puesto el compilador.</Respuesta>
-</Predice>
+  <Respuesta>
+
+Pide `__aeabi_memcpy4`. Búscala en el código de arriba. No está, porque la ha puesto el compilador.
 
 <Salida ejemplo="sin-sistema-operativo/copia" paso="enlazar" />
 
-## De dónde ha salido esa llamada
+  </Respuesta>
+</Predice>
+
+## Lo que ha escrito el compilador
 
 <Desarrolla tema="el-memcpy-que-nadie-pidio" />
 
-Lo cuentan las instrucciones que escribió Clang.
+El archivo que recibió el enlazador lleva dentro las instrucciones de `copia`, y se pueden leer.
 
 <Salida ejemplo="sin-sistema-operativo/copia" paso="instrucciones" />
 
@@ -205,14 +209,18 @@ Compilado con GCC sin optimizar escribe `19200 puntos encendidos`.
   <Opcion>Escribe 0, porque GCC quita un bucle que cree que no sirve</Opcion>
   <Opcion correcta>Linux lo mata antes de que escriba nada</Opcion>
   <Opcion>No enlaza, porque hay dos funciones `memset`</Opcion>
-  <Respuesta>Lo mata la señal `SIGSEGV`, la de tocar una dirección que no toca. El programa se ha quedado sin pila.</Respuesta>
-</Predice>
+  <Respuesta>
+
+Lo mata la señal `SIGSEGV`, la de tocar una dirección que no toca. El programa se ha quedado sin pila.
 
 <Salida ejemplo="sin-sistema-operativo/memset-que-se-llama" paso="instrucciones" />
 
 En la línea `11`, `memset` llama a `memset`. GCC ha visto un bucle que pone bytes al mismo valor, ha reconocido lo que hace y lo ha cambiado por una llamada a la función de la biblioteca que lo hace mejor. En cualquier otro programa es una buena idea. Aquí esa función es la que estaba compilando. Cada llamada deja 16 bytes en la pila, así que los 8 MiB que da Linux se acaban a las 524 288 llamadas, más o menos.
 
-GCC no ha incumplido nada. <Epi c="norma">En un entorno anfitrión, `memset` es un nombre reservado para la biblioteca, y escribir otra función con ese nombre deja el programa sin comportamiento definido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.1.3, párr. 1 y 2" />. Con `-ffreestanding` le decimos que no hay biblioteca detrás, GCC deja el bucle como está y salen los 19 200 puntos. Es una opción que se olvida con facilidad, porque el programa compila igual sin ella.
+  </Respuesta>
+</Predice>
+
+Salga lo que salga, GCC está en su derecho. <Epi c="norma">En un entorno anfitrión, `memset` es un nombre reservado para la biblioteca, y escribir otra función con ese nombre deja el programa sin comportamiento definido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.1.3, párr. 1 y 2" />. Con `-ffreestanding` le decimos que no hay biblioteca detrás, GCC deja el bucle como está y salen los 19 200 puntos. Es una opción que se olvida con facilidad, porque el programa compila igual sin ella.
 
 <Nota titulo="Por qué con memcpy no pasaba, y con Clang tampoco">
 
@@ -351,12 +359,16 @@ Todas las partículas tienen sentido, unas +1 y otras −1. Después de dibujar,
   <Opcion salida="quietas, en 0x20000800: 0x1">Una</Opcion>
   <Opcion salida="quietas, en 0x20000800: 0x100">Las 256</Opcion>
   <Opcion salida="fallo del procesador">El procesador da un fallo y no llega a contarlas</Opcion>
-  <Respuesta>Una, la última. Las dos cosas grandes llenan los 8192 bytes, pero `quietas` ocupa 4 y `dibujar` guarda dos registros en la pila, que son otros 8. Faltan 12 bytes, y `puntos` se mete encima de la partícula 255.</Respuesta>
-</Predice>
+  <Respuesta>
+
+Una, la última. Las dos cosas grandes llenan los 8192 bytes, pero `quietas` ocupa 4 y `dibujar` guarda dos registros en la pila, que son otros 8. Faltan 12 bytes, y `puntos` se mete encima de la partícula 255.
 
 <Salida ejemplo="sin-sistema-operativo/pantalla-en-la-pila" paso="chip" />
 
 La pila empieza en `0x20002000`, el final de la SRAM, y crece hacia abajo. Los dos registros y los 6144 bytes de `puntos` la llevan hasta `0x200007F8`. La caja va de `0x20000000` a `0x20000800`, así que los ocho primeros puntos de la pantalla y la última partícula son los mismos ocho bytes. Al poner la pantalla a cero, la partícula se queda en la casilla 0 y sin sentido. Después se dibuja la partícula 0, en la fila 0 y la columna 0, y ese punto es el primer byte de la casilla de la partícula 255. Por eso aparece en la casilla 1, a la que no ha ido nadie.
+
+  </Respuesta>
+</Predice>
 
 No ha avisado el compilador, ni el enlazador, que ve 2052 bytes de variables en un chip de 8192 y no sabe cuánta pila va a hacer falta. Tampoco el procesador, porque todas esas direcciones son de SRAM y escribir en ellas es legítimo. En Linux, la pila y las variables del programa están muy lejos una de otra y entre las dos hay direcciones que no se pueden tocar.
 
@@ -398,7 +410,13 @@ Con 8 KiB de SRAM, los 8 bytes de cada partícula duelen. La casilla va del 0 al
   <Opcion salida="huella, en 0x20000000: 0x3bd5f">`3bd5f`, como en el ordenador</Opcion>
   <Opcion salida="huella, en 0x20000000: 0x3c5e1">Otra huella</Opcion>
   <Opcion salida="huella, en 0x20000000: 0x0">Un cero, porque el programa no llega a terminar</Opcion>
-  <Respuesta>`3c5e1`. Es el mismo archivo, sin avisos del compilador y sin ningún comportamiento indefinido, y da otro resultado.</Respuesta>
+  <Respuesta>
+
+`3c5e1`. Es el mismo archivo, sin avisos del compilador y sin ningún comportamiento indefinido, y da otro resultado.
+
+<Salida ejemplo="sin-sistema-operativo/entero-pequeno" paso="chip" />
+
+  </Respuesta>
 </Predice>
 
 La norma de C deja que cada implementación decida si `char` tiene signo <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.5, párr. 20" />. <Epi c="abi">En la ABI de Linux para x86-64, `char` es un byte con signo</Epi> <F id="system-v-2025-amd64-psabi" en="fig. 3.1, p. 16" />. <Epi c="abi">En la de Arm, un byte sin signo</Epi> <F id="arm-2026-aapcs32" en="§8.1.1, p. 30" />. Al guardar un −1, los bits son los mismos en los dos sitios y cambia lo que valen al leerlos. Pruébalo con este byte.

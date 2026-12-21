@@ -3,6 +3,7 @@
  * se calculan, para que todas las simulaciones respondan igual al dedo, al teclado y al lector de pantalla.
  */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
+import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Examinador } from '#aplicacion/laboratorio/examen.ts';
 import type { Instante } from '#aplicacion/laboratorio/reproductor.ts';
 import type { AtributosDePieza, AtributosDeRelacion } from './vista.ts';
@@ -22,6 +23,10 @@ interface Repartidor {
 
 const marca = (puesta: boolean): '' | undefined => (puesta ? '' : undefined);
 
+/** Lo que hay dentro de un botón no existe para el lector de pantalla, así que una pieza con partes no lo es. */
+const papelDe = (viva: PiezaViva | null): 'button' | 'group' =>
+  viva !== null && viva.partes.length > 0 ? 'group' : 'button';
+
 /** Quita las marcas del texto de los datos: el lector de pantalla lee el nombre, no los acentos graves. */
 export const sinMarcas = (texto: string): string =>
   texto
@@ -35,8 +40,10 @@ export function repartir<Configuracion, Estado, Accion, Suceso>(
   { elegida, senalada }: Atencion,
   medio: 'pantalla' | 'papel',
 ): Repartidor {
+  const vinculos = elegida === null ? [] : examinador.vinculos(estado, elegida);
+  // Una pieza de otra lámina puede llamarse como una de aquí, y no es la misma.
   const vecinas = new Set(
-    elegida === null ? [] : examinador.vinculos(estado, elegida).map(({ otra }) => otra),
+    vinculos.filter(({ relacion }) => relacion.enLamina === undefined).map(({ otra }) => otra),
   );
   const enPantalla = medio === 'pantalla';
   return {
@@ -48,7 +55,7 @@ export function repartir<Configuracion, Estado, Accion, Suceso>(
         'data-senalada': marca(senalada === id),
         'data-cambiada': marca(anterior !== null && examinador.haCambiado(anterior, estado, id)),
         'data-vecina': marca(vecinas.has(id)),
-        role: enPantalla ? 'button' : undefined,
+        role: enPantalla ? papelDe(viva) : undefined,
         tabIndex: enPantalla ? -1 : undefined,
         'aria-label': enPantalla && viva !== null ? sinMarcas(`${viva.nombre}: ${viva.valor}`) : undefined,
       };

@@ -29,6 +29,13 @@ describe('lo que hace tocable una pieza', () => {
     expect(pieza('hilo-2')['data-cambiada']).toBeUndefined();
   });
 
+  it('la que tiene partes es un grupo: dentro de un botón, el lector de pantalla no las encontraría', () => {
+    const { pieza } = repartir(examinador, enPaso(1), SIN_ATENCION, 'pantalla');
+    expect(motorDeCuenta.examinar(enPaso(1).estado, 'hilos')?.partes).toContain('hilo-1');
+    expect(pieza('hilos')).toMatchObject({ role: 'group', tabIndex: -1 });
+    expect(pieza('hilo-1').role).toBe('button');
+  });
+
   it('en la partida no ha cambiado nada', () => {
     expect(repartir(examinador, enPaso(0), SIN_ATENCION, 'pantalla').pieza('cuenta')['data-cambiada']).toBe(
       undefined,
@@ -40,6 +47,25 @@ describe('lo que hace tocable una pieza', () => {
     expect(pieza('cuenta')).toMatchObject({ 'data-elegida': '', 'data-vecina': undefined });
     expect(pieza('hilos')).toMatchObject({ 'data-senalada': '', 'data-vecina': undefined });
     expect(pieza('hilo-1')['data-vecina']).toBe('');
+  });
+
+  it('no enciende la que se llama igual que la de otra lámina', () => {
+    const conOtraLamina = crearExaminador({
+      ...motorDeCuenta,
+      examinar: (estado, id) => {
+        const pieza = motorDeCuenta.examinar(estado, id);
+        return pieza === null || id !== 'hilo-1'
+          ? pieza
+          : {
+              ...pieza,
+              relaciones: [
+                { tipo: 'apunta', hacia: 'hilo-2', enLamina: 'lam-cpu', explicacion: 'Es otro hilo.' },
+              ],
+            };
+      },
+    });
+    const { pieza } = repartir(conOtraLamina, enPaso(1), { elegida: 'hilo-1', senalada: null }, 'pantalla');
+    expect(pieza('hilo-2')['data-vecina']).toBeUndefined();
   });
 
   it('en papel no hay botones ni nombres ocultos', () => {

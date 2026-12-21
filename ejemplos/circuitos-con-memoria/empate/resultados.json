@@ -1,0 +1,29 @@
+{
+  "id": "circuitos-con-memoria/empate",
+  "huella": "5cfa716eafe5d0cf3fa8435772899f6500a76ba3fe8059f725815b34134dfc15",
+  "huellas": {
+    "manifiesto": "8950830d86b61229cb592e923bb6a5048b74619c7ad6b7532d31961003298a35",
+    "archivos": [
+      {
+        "nombre": "empate.c",
+        "huella": "9e85a7871fa2bc2787399240c912711d29968cbb8816823473822daf7ebcc0d2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:58:51.342Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra empate.c -o empate && ./empate",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a 100000 µV del centro: 2 vueltas\na  10000 µV del centro: 3 vueltas\na   1000 µV del centro: 4 vueltas\na    100 µV del centro: 5 vueltas\na     10 µV del centro: 6 vueltas\na      1 µV del centro: 7 vueltas\nen el centro justo:       1000 vueltas\n",
+      "errores": ""
+    }
+  ]
+}

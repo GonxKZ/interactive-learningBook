@@ -1,0 +1,49 @@
+{
+  "id": "circuitos-con-memoria/sin-freno",
+  "huella": "378a1521d300d0c57cc957412f6a9358cb01f1258e8c4ed2213d649a9ed5cc6b",
+  "huellas": {
+    "manifiesto": "87c678c2cabd0da0a5e91b41b014d0fcfbe00b84526c7b80d93e6ed1c2e9ec27",
+    "archivos": [
+      {
+        "nombre": "sin-freno.c",
+        "huella": "c2ebd185e03fba9a4aebd2f7e2bc1683c0f1494a935219ab00e5df5416e3b9c3"
+      },
+      {
+        "nombre": "con-registro.c",
+        "huella": "7cddff22af112555249aaa9d3320b4f006e8daebe51b5afa1bccbad3319aec65"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:58:48.982Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-freno",
+      "orden": "gcc -std=c23 -Wall -Wextra sin-freno.c -o sin-freno && ./sin-freno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 1 0 3 2 1 4 7 6 5 0 11 10 9 12 15 \n",
+      "errores": ""
+    },
+    {
+      "id": "cuatro-pasos",
+      "orden": "gcc -std=c23 -Wall -Wextra con-registro.c -o con-registro && ./con-registro 4",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "+5 = 5\n+3 = 8\n+1 = 9\n+4 = 13\n+2 = 15\n",
+      "errores": ""
+    },
+    {
+      "id": "tres-pasos",
+      "orden": "./con-registro 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "+5 = 5\n+3 = 0\n+1 = 1\n+4 = 5\n+2 = 7\n",
+      "errores": ""
+    }
+  ]
+}

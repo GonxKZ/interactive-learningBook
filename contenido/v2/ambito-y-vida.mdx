@@ -669,14 +669,14 @@ Contesta en un papel a las cuatro preguntas para cada uno de sus cuatro nombres,
 
 `copia` está dentro de una función, así que no tiene enlace, y lleva `static`, así que dura todo el programa. `ultimo` también es estática, pero está fuera de las funciones y su enlace es interno.
 
-| Nombre | Ámbito | Enlace | Duración | Vida |
-|---|---|---|---|---|
-| `ultimo` | El resto del archivo | Interno | Estática | Todo el programa |
-| `recordar` | El resto del archivo | Externo | No tiene | No tiene |
-| `v` | El cuerpo de la función | Ninguno | Automática | Cada llamada |
-| `copia` | El resto de la función | Ninguno | Estática | Todo el programa |
+| Nombre | Ámbito | Enlace | Duración y vida |
+|---|---|---|---|
+| `ultimo` | El resto del archivo | Interno | Estática, todo el programa |
+| `recordar` | El resto del archivo | Externo | No tiene |
+| `v` | El cuerpo de la función | Ninguno | Automática, cada llamada |
+| `copia` | El resto de la función | Ninguno | Estática, todo el programa |
 
-`recordar` es una función, y solo los objetos tienen duración y vida.
+La duración y la vida van juntas porque esto es C. `recordar` no las tiene, ya que es una función, y solo los objetos ocupan un sitio durante un rato.
 
   </Respuesta>
 </Predice>

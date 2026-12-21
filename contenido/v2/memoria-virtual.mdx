@@ -1,0 +1,548 @@
+Un programa tiene una variable, `x`, que vale 1. Llama a `fork`, y desde ese momento hay dos <T id="proceso">procesos</T> con la misma `x`. El hijo la cambia a 2 y termina. El padre espera a que acabe y mira la suya. Los dos escriben, además del valor, la dirección que ocupa, que es lo que da `&x`.
+
+<Codigo ejemplo="memoria-virtual/misma-direccion" archivo="misma.c" resalta="9,14" />
+
+<Predice
+  id="misma-direccion"
+  pregunta="El hijo ya ha escrito su línea. ¿Qué escribe el padre?"
+  ejemplo="memoria-virtual/misma-direccion"
+  paso="ejecutar"
+>
+  <Opcion salida="padre: &x = ‹A›, x = 2">La misma dirección que el hijo, y `x = 2`, porque es la misma variable</Opcion>
+  <Opcion salida="padre: &x = ‹B›, x = 1">Otra dirección, y `x = 1`, porque cada uno tiene la suya</Opcion>
+  <Opcion salida="padre: &x = ‹A›, x = 1">La misma dirección que el hijo, y `x = 1`</Opcion>
+  <Respuesta>
+
+Hay dos variables, una en cada proceso, y las dos responden en la misma dirección. El hijo escribió en la suya y a la del padre no le pasó nada.
+
+<Salida ejemplo="memoria-virtual/misma-direccion" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+El libro pone `‹A›` donde el programa escribió una dirección, porque cambia cada vez que lo ejecutas. <Epi c="observacion">Una de las veces fue `0x630c5f174010`</Epi>. Lo que no cambia es que las dos líneas llevan la misma.
+
+Si una dirección fuera el número de un byte en los chips de memoria, esto no podría pasar. En un byte no caben a la vez un 1 y un 2. Así que esa dirección tiene que ser otra cosa, y para saber cuál conviene ver primero qué se rompe cuando la dirección sí es el número del chip. Durante unos años lo fue.
+
+## Cuando la memoria era para un solo programa
+
+<Desarrolla tema="un-programa-solo" />
+
+En los primeros ordenadores el sistema operativo era poco más que un puñado de rutinas colocadas al principio de la memoria, y el resto era para el único programa que corría en ese momento <F id="03-libro-2023-ostep-13-vm-intro" en="§13.1" />. Quien escribía el programa sabía dónde iba a estar cada cosa. Si el código empezaba en la dirección 65 536 y la variable del saldo iba 200 bytes después, la instrucción que la leía llevaba escrito un 65 736, y ese número llegaba tal cual a la memoria.
+
+Es un trato muy cómodo mientras haya un programa. El problema apareció cuando varias personas quisieron usar la misma máquina a la vez, cada una esperando su respuesta delante de un terminal. Se puede intentar sin cambiar nada: se guarda en el disco toda la memoria del programa que estaba corriendo, se trae la del siguiente y se le deja un rato. Algunos sistemas lo hicieron, y era lentísimo <F id="03-libro-2023-ostep-13-vm-intro" en="§13.2" />. Haz la cuenta con tu ordenador. Pon que un programa ocupa 1 GiB y que tu disco escribe 4 GiB por segundo. Cada cambio de programa costaría un cuarto de segundo para guardar uno y otro cuarto para traer el otro, y un <C id="planificacion">planificador</C> cambia de proceso muchas veces por segundo.
+
+La salida es dejarlos a todos dentro. Cada uno ocupa una parte de la memoria, y cambiar de programa consiste en guardar unos registros y cargar otros, como viste en <C id="hilos">Hilos y cambios de contexto</C>. Con eso se arregla el tiempo y se estropean dos cosas. Un programa ya no sabe en qué parte de la memoria va a caer, y un error suyo puede estropear los datos del vecino.
+
+## Un programa lleva sus direcciones escritas dentro
+
+<Desarrolla tema="reubicar" />
+
+Que un programa no sepa dónde va a caer parece un detalle, hasta que se mira lo que hay dentro. Este archivo tiene una variable y una función que la lee.
+
+<Codigo ejemplo="memoria-virtual/reubicar" archivo="lee.c" />
+
+Lo compilamos para un procesador x86 de 32 bits, que es donde mejor se ve, y sin decidir todavía en qué dirección irá. `objdump` escribe las instrucciones que han salido.
+
+<Salida ejemplo="memoria-virtual/reubicar" paso="compilar" />
+
+La función son dos instrucciones, traer a `eax` lo que hay en una dirección y volver. La dirección es un 0, y no porque `x` esté en el 0. El compilador no la sabe, así que deja el hueco y apunta al lado una nota para quien venga después, `R_386_32 x`, que quiere decir «aquí van cuatro bytes con la dirección de `x`». Ahora le pedimos al <T id="enlazador" adelanto="el programa que une los archivos compilados en un solo ejecutable">enlazador</T> que lo prepare para la dirección `1000`, en hexadecimal.
+
+<Salida ejemplo="memoria-virtual/reubicar" paso="en-4096" />
+
+Y después, para la `5000`.
+
+<Salida ejemplo="memoria-virtual/reubicar" paso="en-20480" />
+
+El `a1` es la instrucción y los cuatro bytes siguientes son la dirección, que x86 escribe empezando por el byte de menos peso. En el primer ejecutable pone `00 30 00 00`, que es `3000`. En el segundo, `00 70 00 00`, que es `7000`. Es el mismo programa, con un byte distinto, y cada versión solo funciona en su sitio. Si cargas la primera donde debería ir la segunda, leerá lo que haya en la `3000`, que ya no es su `x`.
+
+Hubo sistemas que hacían ese arreglo al cargar el programa. El cargador recorría la lista de notas y sumaba a cada dirección el sitio que le había tocado. Se llama *reubicación estática* <F id="03-libro-2023-ostep-15-vm-mechanism" en="§15.3, recuadro" />, y se queda corta por dos motivos.
+
+El primero es que no protege. Una vez en marcha, el programa puede calcular la dirección que quiera y escribir en ella.
+
+El segundo aparece cuando quieres mudarlo, por ejemplo para hacer sitio. Las direcciones que estaban en las instrucciones se podrían volver a arreglar, porque hay una lista. Pero el programa ya ha corrido, y ha ido guardando direcciones en variables, en la pila y en los registros. ¿Ese 20 520 que hay en la pila es la dirección de un dato, y hay que cambiarlo, o es el precio de un coche? En la memoria son los mismos bits, y nadie ha dejado una nota.
+
+<Nota titulo="Los programas de hoy también se cargan en cualquier parte">
+
+En x86-64 el compilador suele escribir la distancia que hay desde la propia instrucción hasta `x`, en vez de la dirección. Si se mueve todo junto, la distancia no cambia. Así el código se puede cargar en cualquier sitio casi sin retoques, y la lista de notas queda para las direcciones que el programa guarda en sus datos. Lo desmonta <C id="del-archivo-al-proceso">De un archivo a un proceso</C>.
+
+</Nota>
+
+## Que la suma la haga el procesador
+
+<Desarrolla tema="base-y-limite" />
+
+Si el problema es que las direcciones viven repartidas por todo el programa, se puede dejar de tocarlas. Cada programa se escribe como si la memoria empezara en 0 y fuera suya. El sistema operativo lo coloca donde le venga bien y apunta en un registro del procesador, la **base**, en qué dirección ha quedado. A partir de ahí el procesador suma la base a cada dirección que usa el programa, justo antes de ir a la memoria. La idea es de finales de los años cincuenta, de las primeras máquinas de tiempo compartido <F id="03-libro-2023-ostep-15-vm-mechanism" en="§15.3" />.
+
+Ahora hay dos clases de direcciones y conviene ponerles nombre. La que escribe el programa es una <Define id="direccion-virtual">dirección virtual</Define>. La que sale de la suma y llega a los chips es una <Define id="direccion-fisica">dirección física</Define>. Todas las direcciones virtuales que puede usar un programa, juntas, forman su <Define id="espacio-de-direcciones">espacio de direcciones</Define>.
+
+Con números. Tenemos una máquina con 256 KiB de RAM, el sistema operativo en los 64 primeros y dos programas, un editor y un reloj, con un espacio de 48 KiB cada uno. El editor ha quedado a partir de los 64 KiB, así que su base es 65 536. El reloj, justo detrás, con base 114 688. Los dos leen la dirección 100. La del editor acaba en 65 536 + 100 = 65 636 y la del reloj en 114 688 + 100 = 114 788. La misma dirección, dos bytes distintos.
+
+Con sumar no basta. Si el editor pide la dirección 49 252, la suma da 114 788, que es el byte 100 del reloj. Por eso hay un segundo registro, el **límite**, con la primera dirección que ya no es del programa. El procesador compara antes de sumar, y si la dirección no es menor que el límite lanza una <T id="excepcion-del-procesador">excepción del procesador</T> y le pasa el problema al sistema operativo.
+
+<Instrumento id="ins-base-y-limite" escena="una-suma-por-acceso" />
+
+Sigue los cuatro accesos y fíjate en el orden. Primero se compara, después se suma, y en el último no llega a haber suma. Si quieres ver para qué sirve la comparación, esta es la misma máquina sin ella.
+
+<Instrumento id="ins-base-y-limite" escena="sin-limite" />
+
+A la parte del procesador que hace esa cuenta se la llama <Define id="mmu">MMU</Define> (*memory management unit*, «unidad de gestión de memoria»). Aquí es un sumador y un comparador. En tu ordenador hace bastante más, pero sigue en el mismo sitio, entre las instrucciones y la memoria, y por ella pasa cada acceso.
+
+Falta una pieza para que esto proteja de verdad. Si el editor pudiera cambiar su propia base, escribiría en ella la del reloj y listo. Los dos registros solo se pueden cambiar en modo núcleo, con los <C id="nucleo-y-privilegios">privilegios</C> del sistema operativo, que los carga cada vez que le da el turno a un proceso.
+
+Y mudar un programa se ha vuelto fácil. Se para, se copian sus bytes a otra parte y se cambia la base. Las direcciones que tuviera guardadas en variables, en la pila o en los registros son virtuales, y siguen valiendo.
+
+<Instrumento id="ins-base-y-limite" escena="mudarse" />
+
+### El hueco de en medio también ocupa
+
+Dentro de su espacio, un programa pone el código al principio, detrás el montón, la zona de donde sale la memoria que va pidiendo mientras corre y que crece hacia arriba, y la pila colgada del final, que crece hacia abajo. Entre el montón y la pila se deja sitio para que ninguno tropiece con el otro. Ese sitio está dentro de la base y el límite, así que ocupa RAM aunque no haya nada escrito en él.
+
+Con programas pequeños se nota mucho. Aquí llegan cinco que entre todos usan 117 KiB, a una máquina con 192 libres.
+
+<Instrumento id="ins-base-y-limite" escena="sitio-que-nadie-usa" />
+
+El cuarto programa llena la memoria, y de los 192 KiB repartidos hay 98 que no usa nadie. El quinto se queda en la puerta. La otra mitad de la escena es la siguiente idea.
+
+## Una base y un límite para cada trozo
+
+<Desarrolla tema="segmentos" />
+
+Si lo que estorba es el hueco de en medio, se puede repartir el programa en trozos y colocar cada uno por su cuenta. El código tiene su base y su límite, el montón los suyos y la pila los suyos. A cada trozo se le llama segmento y al método, **segmentación de memoria**, para no confundirla con la <C id="segmentacion">segmentación del cauce</C>, que es la cadena de montaje de las instrucciones y no tiene nada que ver.
+
+El procesador necesita saber a qué segmento pertenece cada dirección. Una manera es mirar los bits altos <F id="03-libro-2023-ostep-16-vm-segmentation" en="§16.2" />. Nuestros programas usan direcciones de 16 bits. Los dos primeros eligen el segmento (`00` el código, `01` el montón, `10` la pila) y los otros 14 dicen a qué distancia del principio del segmento está el byte. La dirección 16 484 es `01` seguido de 100, o sea, el byte 100 del montón. Otras máquinas lo deducen de para qué es el acceso. Si es para traer una instrucción, va al segmento del código, y si la dirección ha salido del puntero de pila, al de la pila <F id="03-libro-2023-ostep-16-vm-segmentation" en="§16.2" />.
+
+La pila obliga a un arreglo, porque crece al revés. Su segmento se mide desde el final hacia abajo, y el límite dice cuánto puede bajar <F id="03-libro-2023-ostep-16-vm-segmentation" en="§16.3" />.
+
+De paso se gana algo que con una sola base no se podía tener. Como el código va en un segmento aparte, se le puede poner un cartel de solo lectura. Y si dos personas abren el mismo editor, los dos procesos pueden compartir el segmento del código, con la misma base en los dos <F id="03-libro-2023-ostep-16-vm-segmentation" en="§16.4" />.
+
+De aquí viene, por cierto, el mensaje más odiado de C. *Segmentation fault* era lo que ocurría en una máquina con segmentos al salirse de uno. Las máquinas cambiaron y el mensaje se quedó <F id="03-libro-2023-ostep-16-vm-segmentation" en="§16.1, recuadro" />. <Epi c="implementacion">En el modo de 64 bits de x86, el procesador toma como cero la base de los segmentos de código, de datos y de pila, y ya no comprueba sus límites</Epi> <F id="intel-2026-sdm-vol3a" en="§3.2.4" />.
+
+### Hay sitio de sobra y no cabe
+
+Los segmentos han quitado el hueco de dentro y han creado otro problema fuera. Un trozo de 14 KiB necesita 14 KiB seguidos. Cuando los programas van y vienen, lo que dejan libre son huecos de tamaños sueltos, y puede haber mucha memoria libre sin que haya un hueco grande.
+
+<Instrumento id="ins-base-y-limite" escena="no-cabe" />
+
+A esa memoria que está libre y no sirve, porque está en pedazos demasiado pequeños, se la llama **fragmentación externa** <F id="03-libro-2023-ostep-16-vm-segmentation" en="§16.6" />. Se puede arreglar juntándolo todo, y en la escena libre del instrumento tienes el botón. Pero juntar es copiar, y mientras se copia los programas esperan. También se puede elegir con más cuidado en qué hueco va cada cosa. Se han propuesto cientos de reglas para eso, y con ninguna desaparece el problema <F id="03-libro-2023-ostep-16-vm-segmentation" en="§16.6" />. Las verás en <C id="asignador-por-dentro">Un asignador por dentro</C>, porque `malloc` tiene este mismo problema.
+
+La otra mitad de la escena, la que sí ha metido el dibujo, no ha elegido mejor los huecos. Ha cambiado lo que se coloca.
+
+## Trozos del mismo tamaño
+
+<Desarrolla tema="paginas-y-marcos" />
+
+Los huecos sobran porque cada trozo mide una cosa distinta. Si todos midieran lo mismo, cualquier hueco le valdría a cualquiera.
+
+Se corta el espacio de direcciones de cada programa en pedazos iguales. Cada uno es una <Define id="pagina">página</Define>, y en casi todos los ordenadores de sobremesa mide 4096 bytes. La RAM se corta en pedazos del mismo tamaño, y cada uno es un <Define id="marco-de-pagina">marco de página</Define>. Una página cabe en cualquier marco, así que da igual cuáles estén libres y si están juntos o no. Lo que hay que apuntar es en qué marco ha caído cada página, y esa lista es la **tabla de páginas** del proceso. La posición en la lista es el número de página, y lo que hay apuntado, el número de marco.
+
+Traducir es ahora una división. Nuestro dibujo quiere escribir en la dirección 17 000.
+
+1. 17 000 entre 4096 da 4 y sobran 616. Es el byte 616 de la página 4.
+2. La línea 4 de su tabla dice 30. Esa página está en el marco 30.
+3. El marco 30 empieza en 30 × 4096 = 122 880. El byte que buscamos está 616 más allá, en la dirección física 123 496.
+
+El 616 no ha cambiado. La página entera va a parar al marco en el mismo orden, y por eso la posición dentro de ella, el **desplazamiento**, es la misma en los dos lados. Solo se cambia el número de página por el de marco.
+
+Mueve los valores y mira qué parte del resultado depende de cada uno.
+
+<Ecuacion id="ec-pagina-y-marco" />
+
+El tamaño es una potencia de dos a propósito. Dividir entre 4096 y quedarse con el resto es partir el número binario en dos trozos, los 12 bits de abajo por un lado y los demás por otro, y para eso no hace falta ni un sumador. Basta con llevar unos cables a un sitio y otros a otro, como al partir una dirección en etiqueta e índice en <C id="cache">la caché</C>.
+
+Así quedó la RAM de antes cuando el dibujo entró con páginas.
+
+<Instrumento id="ins-base-y-limite" escena="con-paginas" />
+
+Sus páginas 0 a 3 están en los marcos 16 a 19, y las 4 a 6, en los 30 a 32, con otro programa entero entre medias. El dibujo no tiene forma de notarlo. Para él, la dirección 16 383 y la 16 384 son bytes vecinos. En los chips están a más de 40 000 bytes de distancia.
+
+La última petición de la escena, la 30 000, falla. Le toca la página 7, y la línea 7 de la tabla está vacía, porque el dibujo no usa esas direcciones. Fíjate en lo que ha costado el hueco entre su montón y su pila. Unas líneas vacías en la tabla, y ni un marco.
+
+¿Y qué se paga? Lo que no llena su última página. El dibujo tiene un montón de 9 KiB, que son tres páginas, y en la tercera sobran 3 KiB que ya no son de nadie más. Eso es la **fragmentación interna**, y está acotada. En cada trozo del programa se pierde menos de una página, sin que importe cuántos programas entren y salgan.
+
+## La idea nació para otra cosa
+
+<Desarrolla tema="de-donde-viene-la-paginacion" />
+
+La paginación no se inventó para repartir la memoria entre varios programas. Salió de la Universidad de Mánchester hacia 1962, en un ordenador llamado Atlas, y lo que querían sus autores era que el programador dejara de pelearse con dos memorias.
+
+La memoria rápida, de núcleos de ferrita, era carísima. El primer Atlas tenía unas 16 000 palabras, y detrás, en tambores magnéticos, otras 96 000 <F id="03-ref-1962-kilburn-atlas-one-level-storage" en="§1" />. Un tambor daba una vuelta cada 12 milésimas de segundo, así que traer un bloque podía costar entre 2 y 14, cuando leer una palabra de los núcleos costaba dos millonésimas <F id="03-ref-1962-kilburn-atlas-one-level-storage" en="§3" />. En las máquinas con dos memorias, lo normal era que cada programa llevara dentro las órdenes de ir trayendo lo que iba a necesitar y de guardar lo que ya no. Tom Kilburn y sus compañeros querían que eso lo hiciera la máquina sola y que las dos memorias parecieran una. El título de su artículo es «One-Level Storage System», un sistema de almacenamiento de un solo nivel.
+
+Partieron las direcciones en bloques de 512 palabras y los núcleos en 32 *páginas* del mismo tamaño. Con cada una de esas 32 iba un registro, el *page address register*, que guardaba qué bloque la estaba ocupando. En cada acceso, los 32 registros comparaban a la vez su número con el que pedía el programa. Si uno contestaba que sí, el acceso seguía. Si ninguno contestaba, el circuito lanzaba una interrupción y una rutina traía el bloque del tambor <F id="03-ref-1962-kilburn-atlas-one-level-storage" en="§3" />.
+
+Se reconoce casi todo. El trozo de tamaño fijo, la dirección partida en dos, un circuito que traduce sin que el programa lo sepa y un aviso al sistema cuando falta algo. Hasta tenían en cada página un dígito que se ponía a 1 al usarla, para decidir después a cuál echar <F id="03-ref-1962-kilburn-atlas-one-level-storage" en="§5" />, y tu procesador pone ese mismo bit en cada línea de la tabla. Una cosa sí ha cambiado. El Atlas guardaba un registro por marco, y con 32 marcos se podían comparar todos a la vez. Un ordenador con 32 GiB tiene más de ocho millones, así que hoy la lista va al revés, ordenada por página y guardada en la propia RAM.
+
+Cuidado con una palabra que ha cambiado de sentido. En el artículo del Atlas, *page* es el sitio y *block* lo que se guarda en él. Hoy la página es lo que se guarda y el sitio es el marco.
+
+La documentación de Linux dice que el Atlas fue el primer ordenador con memoria virtual paginada, y que en 1985 la paginación llegó al Intel 80386, el procesador sobre el que se desarrolló Linux 1.0 <F id="03-especificacion-2025-linux-page-tables" en="primer párrafo" />. Entre las dos fechas, la idea que había nacido para juntar dos memorias acabó sirviendo para separar procesos.
+
+## Dos procesos y dos tablas
+
+Ya puedes explicar el programa del principio. Cada proceso tiene su propia tabla de páginas. Cuando el sistema operativo le da el turno al padre, le dice a la MMU que use la del padre, y cuando se lo da al hijo, la del hijo. Los dos escriben `x` en la misma dirección virtual, pero la línea que le toca a esa página dice un marco en una tabla y otro distinto en la otra.
+
+<Lamina id="lam-dos-espacios-una-memoria" />
+
+Abre la línea de `x` en cada tabla y sigue la flecha hasta su marco. Después busca la página del código de `main`. Esa lleva al mismo marco desde las dos tablas, y dentro de un rato verás por qué puede.
+
+<Laboratorio id="lab03" escena="traduccion/dos-procesos-la-misma-direccion" />
+
+A todo este arreglo se le llama <Define id="memoria-virtual">memoria virtual</Define>. El programa usa direcciones de un espacio que es solo suyo, y en cada acceso el procesador las traduce a direcciones físicas con una tabla que escribe el sistema operativo.
+
+Mira ahora el programa por dentro. Las instrucciones que cambian y leen `x` son las mismas en los dos procesos, byte a byte, porque es el mismo ejecutable. En ninguna hay nada que diga de quién es.
+
+<RayosX id="rx-misma-direccion-dos-valores" />
+
+La diferencia no está en ninguna de esas capas. Está en la tabla que tiene puesta la MMU cuando la instrucción se ejecuta.
+
+<Nota titulo="¿Y qué copió `fork`?">
+
+Nada, casi. Justo después de `fork`, las dos tablas llevaban a los mismos marcos. La copia de la página de `x` se hizo cuando el hijo escribió un 2 en ella. Cómo se da cuenta el sistema operativo justo en ese momento se cuenta en <C id="fallos-de-pagina">Fallos que no son errores</C>.
+
+</Nota>
+
+## Lo que hay en tu espacio y el hueco enorme de en medio
+
+<Desarrolla tema="mapa-de-un-espacio" />
+
+Un proceso de Linux puede leer su propio mapa. Está en `/proc/self/maps`, un archivo que el núcleo del sistema operativo escribe en el momento en que lo abres <F id="03-especificacion-2025-man-man5_proc_pid_maps" en="DESCRIPTION" />. Este programa imprime primero la dirección de siete cosas suyas y después copia el mapa. (`malloc` pide memoria mientras el programa corre y da la dirección del primer byte. Se cuenta entera en <C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C>.)
+
+<Codigo ejemplo="memoria-virtual/mapa" archivo="mapa.c" region="main" />
+
+Antes de ver la salida, mira solo el código y apuesta.
+
+<Predice id="orden-del-mapa" pregunta="Ordena las direcciones de menor a mayor. ¿Cuál es la más alta de las siete?">
+  <Opcion>`*pedido`, porque es lo último que se pide</Opcion>
+  <Opcion>`main`, porque el código es lo primero que se carga</Opcion>
+  <Opcion correcta>`local`, que está en la pila</Opcion>
+  <Opcion>`printf`, porque viene de una biblioteca</Opcion>
+  <Respuesta>
+
+La pila cuelga del final de la parte del espacio que puede usar el programa. Las bibliotecas van un poco más abajo, y el ejecutable y el montón, muchísimo más abajo.
+
+<Salida ejemplo="memoria-virtual/mapa" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Cada línea del mapa es una zona del espacio, un tramo de direcciones seguidas con los mismos permisos <F id="03-especificacion-2025-kdoc-mm_process_addrs" en="introducción" />: `r` leer, `w` escribir, `x` ejecutar, y la `p` del final (de *private*) dice que los cambios no los ve nadie más. Con las siete direcciones de arriba puedes ponerles nombre.
+
+- Lo que viene del ejecutable, `mapa`, son cinco zonas. `main` cae en la única que se puede ejecutar. `constante`, en una de solo lectura. `con_valor` y `sin_valor`, en la última, que se puede leer y escribir.
+- El montón, `[heap]`, empieza justo detrás, y dentro está lo que ha dado `malloc`.
+- Las bibliotecas, a partir de `7ffff7c00000`. Aquí están `printf` y toda la biblioteca de C, y más arriba el enlazador dinámico, el programa que la cargó. Todo lo que se añade al espacio con el programa ya en marcha suele ir en esta parte.
+- La pila, `[stack]`, arriba, con `local` dentro.
+
+<Nota titulo="`[vdso]`, `[vvar]` y `[vsyscall]`">
+
+Son páginas que el núcleo pone en todos los procesos para contestar algunas preguntas, como la hora, sin cruzar a modo núcleo. Las viste en <C id="llamadas-al-sistema">Cruzar al núcleo</C>. `[vsyscall]` está en la otra punta del espacio, en direcciones que empiezan por `ffff`, y es la misma para todos. La documentación del núcleo la cuenta como una excepción, porque es la única zona que no pertenece a ningún espacio en concreto <F id="03-especificacion-2025-kdoc-mm_process_addrs" en="introducción" />.
+
+</Nota>
+
+Resta las dos direcciones del medio, donde acaba el montón, `55555557a000`, y donde empiezan las bibliotecas, `7ffff7c00000`. Salen 46 912 357 556 224 bytes, casi 43 TiB. Ahí no hay nada. La máquina en la que corrió esto tiene 32 GB de RAM, más de mil veces menos, y el hueco no le ha costado ni un marco.
+
+<Epi c="implementacion">En un x86-64 con tablas de cuatro niveles, como el de esta máquina, Linux reserva para el programa las direcciones de `0` a `7fffffffefff`, unos 128 TiB</Epi>, distintas en cada proceso <F id="03-especificacion-2025-kdoc-x86_64_mm_memory_map" en="§30.2.1" />. La otra mitad del espacio, la que empieza en `ffff800000000000`, es del núcleo del sistema operativo, y la ves en el mapa solo por `[vsyscall]`. Está en la tabla de todos los procesos <F id="03-guia_curso-2009-duarte-anatomy" en="segundo y tercer párrafos" />, con un permiso que impide tocarla en modo usuario. Así, cuando un programa hace una llamada al sistema, el núcleo encuentra sus propios datos sin cambiar de tabla. En los procesadores con Meltdown hubo que quitar casi todo eso de la tabla que se usa en modo usuario, por lo que cuenta <C id="llamadas-al-sistema">Cruzar al núcleo</C>. Y el sitio que queda entre las dos mitades no lo puede usar ninguna de las dos. El porqué está en los bits, y es del capítulo siguiente.
+
+<Nota titulo="Por qué el mapa ha salido con números tan redondos">
+
+El programa se ejecutó con `setarch -R`, que pide a Linux que no sortee las direcciones. Lo normal es que la pila, las bibliotecas, el montón y el ejecutable empiecen en un sitio distinto en cada ejecución, para que quien ataque un programa no sepa dónde está nada. Quítale el `-R` y repite. Las zonas son las mismas y no coincide ninguna dirección, salvo la de `[vsyscall]`. Lo cuenta <C id="dificultar-el-ataque">Ponérselo difícil al atacante</C>.
+
+</Nota>
+
+## La dirección que imprimes no dice dónde está el dato
+
+<Desarrolla tema="una-direccion-impresa" />
+
+Con esto se puede dar una regla sin excepciones para un programa corriente. Toda dirección que veas en él es virtual, la escribas con `%p`, la mires en un depurador o la leas en un mensaje de error <F id="03-libro-2023-ostep-13-vm-intro" en="§13.4, recuadro" />. Entonces, ¿en qué marco está `x` de verdad?
+
+Linux lo sabe, porque lleva una ficha de cada marco de la máquina <F id="03-especificacion-2025-kdoc-memory-model" en="introducción" />, y tiene un archivo donde lo cuenta, `/proc/self/pagemap`. Es una lista con un número de 64 bits por cada página del espacio, en orden. Para leer el de una dirección se divide entre 4096, se multiplica por 8, que es lo que ocupa cada número, y se lee en esa posición del archivo. Esto hace `mira`, con `pread`, que lee de un archivo a partir de la posición que le digas.
+
+<Codigo ejemplo="memoria-virtual/marco" archivo="marco.c" resalta="10-19" />
+
+Los `uint64_t` son enteros sin signo de 64 bits. `ficha >> 63` baja el bit más alto hasta la última posición, y `& 1` tira los demás. La línea de `marco` hace una máscara con los 55 bits de abajo a uno y se queda con ellos. Según la documentación, el bit 63 dice que la página está en la RAM, el 56, que ningún otro proceso la tiene, y los bits 0 a 54 son el número de marco <F id="03-especificacion-2025-kdoc-admin_mm_pagemap" en="«pagemap»" />. El programa pregunta por `x`, por el código de `main`, por el de `printf` y dos veces por un array enorme, antes y después de escribir en él.
+
+<Predice
+  id="que-marco"
+  pregunta="El programa lo ejecuta un usuario corriente. ¿Qué número de marco sale para `x`?"
+  ejemplo="memoria-virtual/marco"
+  paso="ejecutar"
+>
+  <Opcion salida="x              en RAM: 1  solo mía: 1  marco: 1">Uno grande y distinto en cada ejecución</Opcion>
+  <Opcion salida="x              en RAM: 1  solo mía: 1  marco: 0">Un cero</Opcion>
+  <Opcion salida="x              en RAM: 0">Ninguno, porque `x` está en la caché y no en la RAM</Opcion>
+  <Respuesta>
+
+Un cero, y no porque esté en el marco 0. Linux dice que la página está en la RAM y no dice dónde.
+
+<Salida ejemplo="memoria-virtual/marco" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+<Epi c="implementacion">Desde la versión 4.2, si el proceso no tiene el privilegio `CAP_SYS_ADMIN`, el núcleo pone a cero esos 55 bits</Epi>. El motivo está escrito en la documentación. Saber en qué marcos están tus páginas ayuda a aprovechar Rowhammer <F id="03-especificacion-2025-kdoc-admin_mm_pagemap" en="«pagemap»" />, el defecto de los chips de memoria que permite estropear una fila leyendo sin parar las de al lado, y que viste en <C id="dram">DRAM por dentro</C>. Un programa que sepa qué páginas suyas son vecinas de las de otro en los chips tiene por dónde empezar.
+
+Las otras líneas también dicen algo. `grande` tiene un millón de bytes desde que empezó el programa, y la página de en medio no estaba en la RAM hasta que alguien escribió en ella. Y `printf` es la única cuya página no es solo mía. A las dos cosas vamos enseguida.
+
+## Lo que hace la MMU en cada acceso
+
+<Desarrolla tema="la-mmu" />
+
+La MMU de tu procesador trabaja en cada lectura, en cada escritura y al traer cada instrucción. Usa tres datos:
+
+- La dirección virtual que ha salido de la instrucción.
+- La tabla de páginas del proceso que tiene el turno. La MMU guarda en un registro dónde empieza, y el sistema operativo lo cambia al cambiar de proceso.
+- La clase de acceso: si es para leer, para escribir o para ejecutar, y si el procesador está en modo usuario o en modo núcleo.
+
+Con eso busca la línea de la página. Si hay un marco y el permiso alcanza, pone el número de marco en lugar del de página y el acceso sigue hacia la caché y la memoria. El programa no nota nada.
+
+Si la línea está vacía o el permiso no alcanza, no hay dirección física que mandar. La MMU lanza una excepción del procesador, que en x86 se llama <T id="fallo-de-pagina" adelanto="la excepción del procesador que salta cuando la traducción de una dirección falta o no permite ese acceso">fallo de página</T>. La instrucción se queda como si no hubiera empezado, y el procesador salta al núcleo del sistema operativo con dos datos apuntados, la dirección que ha fallado y qué se intentaba hacer. El núcleo decide. Puede poner la página que faltaba y repetir la instrucción, como si no hubiera pasado nada, y es lo que hizo con `grande`. O puede llegar a la conclusión de que el programa se ha equivocado y mandarle la <T id="senal">señal</T> `SIGSEGV`, que casi siempre lo mata.
+
+<Secuencia id="sec-un-acceso-y-la-mmu" />
+
+El procesador no es el único que lee y escribe en la memoria. La tarjeta de red y la gráfica también lo hacen por su cuenta, sin pasar por la MMU. Para ellas hay otra unidad parecida, el <T id="iommu">IOMMU</T>, que conociste en <C id="mover-datos">Mover datos</C>.
+
+## Lo que no se puede nombrar no se puede tocar
+
+<Desarrolla tema="aislar" />
+
+Piensa en cómo escribirías un programa que estropee la `x` de otro proceso. Necesitas una dirección. Pruebas con la misma que imprime él, y acabas en tu propia `x`. Pruebas todas las demás, de la 0 a la última. Cada una se traduce con tu tabla, y en tu tabla no hay ninguna línea con el marco del otro. No hay ningún número que puedas escribir en un puntero para llegar allí.
+
+Un candado se abre si das con la llave. Aquí no hay dónde probar llaves, porque el marco del otro no tiene nombre en tu espacio. Esa es la forma en que la traducción aísla, y funciona mientras se cumplan tres condiciones. Que la tabla la escriba el núcleo y nadie más. Que el registro que dice dónde empieza solo se pueda cambiar en modo núcleo. Y que ningún proceso pueda tocar, en modo usuario, los marcos en los que están las propias tablas, porque quien pudiera escribir en su tabla se daría permiso para todo.
+
+El sistema operativo sí puede abrir una puerta cuando le conviene. Un depurador lee y escribe la memoria de otro proceso con una llamada al sistema, `ptrace`, y el núcleo comprueba antes quién es quién. Por eso, si `x` está en otro proceso, hay que pedírselo a alguien que ve los dos.
+
+Y el aislamiento tiene grietas que no están en la tabla. Dos procesos comparten las cachés, el predictor de saltos y los chips de memoria, y por ahí se han escapado datos que ninguna tabla permitía leer, como viste en <C id="especulacion-y-spectre">La huella de lo que nunca ocurrió</C>.
+
+## Cada página lleva sus permisos
+
+<Desarrolla tema="proteger" />
+
+Además del marco, cada línea de la tabla lleva unos bits que dicen para qué se puede usar la página: si se puede escribir en ella, si se puede ejecutar lo que contiene y si se puede tocar en modo usuario. Son los `rwx` del mapa. Estos tres programas piden, cada uno, algo que su página no permite.
+
+<Codigo ejemplo="memoria-virtual/permisos" archivo="escribe.c" resalta="3" />
+
+<Codigo ejemplo="memoria-virtual/permisos" archivo="ejecuta.c" resalta="4-5" />
+
+<Codigo ejemplo="memoria-virtual/permisos" archivo="lee.c" resalta="2-3" />
+
+En el primero, `"hola"` está en una zona de solo lectura del ejecutable, y `palabra[0] = 'H'` intenta cambiar su primera letra. En el segundo, `datos` tiene un byte, `0xc3`, que es la instrucción `ret` de x86-64, así que como código sería una función correcta que vuelve enseguida. La línea 4 guarda su dirección en `funcion`, y los paréntesis de `(void (*)(void))` le dicen al compilador que la trate como la dirección de una función que no recibe ni devuelve nada. La línea 5 la llama. El tercero se inventa una dirección en mitad del hueco y la lee.
+
+Los tres compilan sin un aviso, ni con `-Wall -Wextra`, y <Epi c="observacion">los tres mueren con `SIGSEGV`</Epi>.
+
+<Salida ejemplo="memoria-virtual/permisos" paso="ejecuta" />
+
+Sin permisos por página, el primero habría cambiado en silencio una constante que quizá use otra parte del programa. Con el permiso, el error sale en la línea en la que está. El segundo es más serio. Muchos ataques consistían en colar instrucciones en un dato, como el texto de un formulario, y conseguir que el programa saltara a ellas. Que las páginas de datos no se puedan ejecutar cierra ese camino, y desde entonces hay que dar más vuelta, como verás en <C id="dificultar-el-ataque">Ponérselo difícil al atacante</C>.
+
+### Cuánto hay que pasarse para que alguien proteste
+
+Este programa pide diez bytes, numerados del 0 al 9. Escribe en el 1, que es suyo. Después en el 10, que ya no lo es. Después en el 100, en el 1000, y así, multiplicando por diez. Antes de cada escritura avisa de lo que va a hacer.
+
+<Codigo ejemplo="memoria-virtual/desborda" archivo="desborda.c" />
+
+Escribir fuera de lo que te dio `malloc` es comportamiento indefinido en C, así que la norma no promete nada. La pregunta es qué hace esta máquina.
+
+<Predice id="hasta-donde-llega" pregunta="¿Cuál es la última línea que escribe el programa antes de morir?">
+  <Opcion>`escribo en p[10]`, el primer byte que no es suyo</Opcion>
+  <Opcion>`escribo en p[10000]`, que ya se sale de la página de 4096 bytes</Opcion>
+  <Opcion correcta>`escribo en p[1000000]`</Opcion>
+  <Opcion>No muere: escribe las diez líneas</Opcion>
+  <Respuesta>
+
+Ha escrito fuera de sus diez bytes cinco veces seguidas, y nadie se ha quejado hasta la sexta.
+
+<Salida ejemplo="memoria-virtual/desborda" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Casi todos esperamos que muera mucho antes, porque pensamos en la protección como si rodeara a cada variable. La MMU no sabe qué es una variable, ni qué es `malloc`. Conoce páginas. Vuelve al mapa de hace un rato. `[heap]` va de `555555559000` a `55555557a000`, que son 135 168 bytes, 33 páginas, todas con permiso de escritura, aunque el programa solo había pedido sitio para un entero. `malloc` pide al núcleo una zona grande y la va repartiendo. <Epi c="observacion">Aquí el trozo empieza 16 bytes después del principio de la zona, así que la primera escritura que falla es la de `p[135152]`</Epi>, la que cae en la página 34.
+
+Los cinco avisos que faltaron son el problema. Esas escrituras han ido a parar a sitios que pueden ser de otro trozo o de las notas que lleva `malloc`, y el programa habría fallado más tarde y en otra parte. Para enterarse en el momento hace falta otra herramienta, que comprueba cada acceso byte a byte. Con `-fsanitize=address`, el mismo programa se para en `p[10]`.
+
+<Salida ejemplo="memoria-virtual/desborda" paso="con-detector" />
+
+La llamada `heap-buffer-overflow` y la línea `desborda.c:8` son todo lo que necesitas para arreglarlo. Cómo lo consigue se cuenta en <C id="detectores-de-memoria">Detectarlos</C>.
+
+## Un marco con dos direcciones
+
+<Desarrolla tema="compartir" />
+
+El programa del principio enseñaba una dirección que lleva a dos marcos. También se puede hacer al revés, que dos direcciones lleven al mismo marco. Basta con escribir el mismo número en dos líneas.
+
+Para pedírselo a Linux se usa `mmap`, la llamada que añade una zona al espacio de direcciones. Este programa crea con `memfd_create` un archivo que vive solo en la memoria, le da el tamaño de una página con `ftruncate` y pide dos veces que esa página aparezca en su espacio.
+
+<Codigo ejemplo="memoria-virtual/dos-direcciones" archivo="doble.c" resalta="9-11" />
+
+`mmap` recibe seis cosas y va a salir muchas veces, así que la abrimos entera. Toca cada una.
+
+<Diseccion id="dis-mmap" />
+
+La línea 11 escribe un 7 a través de `p`. A través de `q` no escribe nadie.
+
+<Salida ejemplo="memoria-virtual/dos-direcciones" paso="ejecutar" />
+
+Las dos direcciones son distintas, aquí con una página justa entre ellas, y el 7 está en las dos porque es el mismo byte de la RAM. Si las dos líneas estuvieran en las tablas de dos procesos, tendrían un trozo de memoria en común y todo lo demás separado. Es la forma más rápida que tienen dos procesos de pasarse datos, porque nadie copia nada. A cambio, les tocan los problemas de dos hilos que escriben en el mismo sitio.
+
+El caso más corriente lo has tenido delante todo el capítulo. En un ordenador encendido hay cientos de procesos, y casi todos usan la biblioteca de C. Su código mide en esta máquina 1,6 MiB, los que hay entre `7ffff7c28000` y `7ffff7dc0000` en el mapa. No hay un ejemplar en la RAM para cada proceso. Está una vez, y las tablas de todos llevan a los mismos marcos. Por eso `pagemap` decía que la página de `printf` no era solo mía, y la de `main` sí.
+
+Compartir sin peligro depende de los permisos. Esas páginas son de lectura y ejecución, así que ninguno puede cambiar lo que leen los demás. Con los datos de la biblioteca no se puede hacer lo mismo, porque cada proceso los cambia a su manera, y de esos sí tiene cada uno los suyos.
+
+## Usar el disco es otra cosa
+
+<Desarrolla tema="lo-que-no-es" />
+
+Hasta ahora el disco no ha salido más que en el Atlas. Y, sin embargo, si preguntas por ahí qué es la memoria virtual, te hablarán de él.
+
+<Mito n={8} />
+
+La confusión tiene una buena excusa. La paginación nació, como has visto, para juntar una memoria rápida y otra lenta, y el nombre se quedó pegado a ese uso. El manual de Intel todavía llama *virtual memory* precisamente a eso, a tener páginas guardadas en el disco y traerlas cuando hacen falta <F id="intel-2026-sdm-vol3a" en="§5.12" />. La documentación de Linux usa el nombre para el mecanismo entero y pone tres cosas en la lista: tener en la RAM solo lo que hace falta, proteger y compartir de forma controlada <F id="03-especificacion-2025-linux-mm-concepts" en="«Virtual Memory Primer»" />. En este libro lo usamos así.
+
+Conviene tener separadas cuatro ideas que se tocan.
+
+<Comparativa titulo="Cuatro cosas que se confunden">
+
+| | Qué hace | Qué pasa si la quitas |
+|---|---|---|
+| Memoria virtual | Traduce cada dirección con la tabla del proceso | Los programas usan direcciones físicas y hay que volver al principio del capítulo |
+| Espacio de intercambio (*swap*) | Guarda en el disco páginas que no caben en la RAM | Los procesos siguen teniendo su espacio, y cuando la RAM se llena hay menos páginas que se puedan quitar de en medio |
+| Caché | Guarda copias de lo que se ha usado hace poco, más cerca del núcleo del procesador | Todo da el mismo resultado, más despacio |
+| Máquina virtual | Hace creer a un sistema operativo entero que tiene un ordenador para él | Los procesos siguen igual, en un solo sistema operativo |
+
+</Comparativa>
+
+El intercambio aprovecha que en la tabla se puede dejar una línea sin marco y apuntar en ella en qué parte del disco está la página. Es una de las cosas que se pueden hacer con la traducción, y se cuenta en <C id="reemplazo-de-paginas">Cuando no cabe todo</C>. El programa del terabyte ha terminado sin tocarlo.
+
+El parecido con la caché es más fino. La RAM se puede ver como una caché de lo que hay en el disco, con las páginas en lugar de las líneas, y así la usaba el Atlas. Pero traducir una dirección y guardar una copia cerca son trabajos distintos, y los hacen circuitos distintos. Tu procesador hace los dos en casi todos los accesos.
+
+Y una máquina virtual lleva su propia memoria virtual dentro. Allí hay dos traducciones seguidas, una por cada sistema operativo, y se cuentan en <C id="virtualizacion">Máquinas virtuales</C>.
+
+## Traducir cada acceso parece una ruina
+
+<Desarrolla tema="el-precio-de-traducir" />
+
+Queda por ver cuánto cuesta. Hay dos cuentas que hacer, y las dos asustan.
+
+La primera es de espacio. Una dirección de 32 bits con páginas de 4096 bytes deja 20 bits para el número de página, así que la tabla tiene $2^{20}$ líneas. A 4 bytes cada una son 4 MiB, y cada proceso tiene la suya. Con cien procesos son 400 MiB de tablas <F id="03-libro-2023-ostep-18-vm-paging" en="§18.2" />, y casi todas las líneas están vacías, porque casi todo el espacio es hueco. Con las direcciones de 48 bits de un x86-64 la cuenta sale a 512 GiB por proceso.
+
+La segunda es de tiempo. La tabla no cabe en el procesador, así que está en la RAM. Para leer un entero hay que leer antes la línea de la tabla que dice dónde está. Donde había un acceso a la memoria ahora hay dos, y el programa iría a la mitad de velocidad o peor <F id="03-libro-2023-ostep-18-vm-paging" en="§18.4" />.
+
+Tu ordenador hace esto en cada instrucción y no va a la mitad de velocidad, así que las dos cuentas tienen respuesta. Contra la primera, la tabla se parte en trozos y solo se guardan los que tienen algo escrito, y queda con forma de árbol. Baja por uno, bit a bit, en <C id="traducir-direcciones">Traducir una dirección a mano</C>. El árbol arregla el espacio y empeora el tiempo, porque para llegar a una hoja hay que leer cuatro veces en lugar de una. Contra eso el procesador se guarda las últimas traducciones que ha hecho, en una caché pequeña que solo sirve para esto y que tiene su propio capítulo, <C id="tlb">Una caché para las traducciones</C>.
+
+## Para practicar
+
+<Ejercicio id="base-limite-y-pagina" titulo="La misma dirección, con dos repartos" tipo="lapiz">
+
+Un programa tiene un espacio de 48 KiB. Traduce sus direcciones 0, 12 287, 12 288 y 49 152 en estas dos máquinas:
+
+1. Con base 114 688 y límite 49 152.
+2. Con páginas de 4096 bytes y una tabla que empieza así: la página 0 está en el marco 40, la 1 en el 17, la 2 en el 18, la 3 no tiene marco.
+
+<Pista>
+
+En la segunda máquina, divide primero y mira después la tabla. No hace falta que los marcos vayan en orden.
+
+</Pista>
+
+<Solucion>
+
+En la primera se compara y se suma.
+
+| Virtual | ¿Es menor que 49 152? | Física |
+|---|---|---|
+| 0 | Sí | 114 688 |
+| 12 287 | Sí | 126 975 |
+| 12 288 | Sí | 126 976 |
+| 49 152 | No | Excepción |
+
+En la segunda, cada dirección se parte en página y desplazamiento.
+
+| Virtual | Página y resto | Marco | Física |
+|---|---|---|---|
+| 0 | 0 y 0 | 40 | 40 × 4096 = 163 840 |
+| 12 287 | 2 y 4095 | 18 | 18 × 4096 + 4095 = 77 823 |
+| 12 288 | 3 y 0 | No tiene | Excepción |
+| 49 152 | 12 y 0 | No está en la tabla | Excepción |
+
+El tropiezo habitual está en la 12 287. Es tentador mirar que se parece a 12 288 y darle la página 3. Pero 3 × 4096 son 12 288 justos, así que la 12 287 es el último byte de la página 2. Y fíjate en que dos direcciones seguidas, que en la primera máquina siguen seguidas en la RAM, en la segunda pueden acabar una en un marco y la otra en ninguna parte.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="deja-fuera-a-uno" titulo="Deja fuera a un programa que cabría" tipo="instrumento">
+
+Abre la escena libre del instrumento, con segmentos. Consigue que un programa no pueda entrar aunque haya libre más memoria de la que pide. Hazlo con las menos órdenes que puedas. Después arréglalo sin sacar a nadie.
+
+<Instrumento id="ins-base-y-limite" escena="libre" />
+
+<Pista>
+
+Los trozos se colocan en el primer hueco en el que caben. Necesitas huecos que no se toquen, así que tiene que quedar alguien entre uno y otro.
+
+</Pista>
+
+<Solucion>
+
+Hay muchas maneras. Una consiste en cargar programas hasta que quede poca memoria al final y sacar después dos que no sean vecinos. Quedan huecos separados, y ninguno es bastante grande para el segmento mayor de alguno de los que faltan, aunque la suma llegue de sobra.
+
+Se arregla juntando los huecos. Mira cuántos KiB hay que copiar, porque ese es el precio. Mientras se copian, los programas que se mueven no pueden correr, y en cuanto alguien vuelva a entrar o salir empieza otra vez.
+
+Si repites la misma historia con páginas, verás que no puedes. Con páginas un programa solo se queda fuera cuando no hay marcos bastantes, estén donde estén.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-limite-que-se-deja-enganar" titulo="Un límite que se deja engañar" tipo="codigo">
+
+Escribe en C la cuenta de la MMU de base y límite para accesos de varios bytes. La función recibe la base, el límite, la dirección virtual y cuántos bytes se van a leer, todos `uint32_t`. Si el acceso entero cabe, guarda la dirección física y devuelve 1. Si no, devuelve 0.
+
+Empieza por esta versión, que parece buena, y encuentra una dirección con la que se equivoca:
+
+```c
+if (virtual + cuantos > limite) return 0;
+```
+
+<Pista>
+
+Prueba con una dirección muy grande, de las que casi llegan al máximo de un `uint32_t`. ¿Cuánto da la suma?
+
+</Pista>
+
+<Solucion>
+
+Con `virtual` igual a 4 294 967 294 y `cuantos` igual a 4, la suma no cabe en 32 bits, da la vuelta y se queda en 2. Dos es menor que el límite, y la función deja pasar un acceso que está a cuatro mil millones de bytes del final. Como los enteros sin signo dan la vuelta sin avisar, el compilador no dice nada.
+
+Se arregla restando en vez de sumar, y asegurándose antes de que la resta no pueda dar la vuelta.
+
+<Codigo ejemplo="memoria-virtual/base-y-limite" archivo="base.c" resalta="5" />
+
+<Salida ejemplo="memoria-virtual/base-y-limite" paso="ejecutar" />
+
+El acceso a la 16 380 entra justo, porque lee los bytes 16 380 a 16 383 y el límite es 16 384. El de la 16 381 se sale por uno. Este error de sumar antes de comparar ha aparecido muchas veces en programas de verdad, y casi siempre donde se comprueba un tamaño que llega de fuera.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-visor-que-no-se-fia" titulo="Un visor de fotos que no se fía de las fotos" tipo="diseno">
+
+Los decodificadores de imágenes tienen errores, y una foto preparada con mala idea puede aprovecharlos para ejecutar lo que quiera dentro del programa que la abre. Estás escribiendo un visor. ¿Cómo repartirías el trabajo para que una foto mala no pueda leer tus documentos ni cambiar el resto del visor, sin que mostrar una foto de 48 MB obligue a copiarla?
+
+<Pista>
+
+Un proceso no puede nombrar los marcos de otro, salvo los que alguien haya puesto a propósito en las dos tablas. ¿Con qué permisos los pondrías en cada una?
+
+</Pista>
+
+<Solucion>
+
+El decodificador va en un proceso aparte, sin permiso para abrir archivos ni usar la red. Si la foto lo toma al asalto, el atacante manda en un proceso que no tiene en su espacio nada interesante.
+
+Para la imagen descomprimida, el visor crea una zona compartida como la de `doble.c` y la pone en los dos espacios. En el del decodificador, con permiso de escritura. En el del visor basta con el de lectura. El decodificador escribe los píxeles y el visor los lee de los mismos marcos, sin copiar los 48 MB. Ninguno necesita permiso de ejecución ahí, así que no se da.
+
+Hay que decidir qué pasa si el decodificador sigue escribiendo mientras el visor lee. Con píxeles, lo peor es ver una foto estropeada. Con cualquier cosa que el visor use para tomar decisiones, como el ancho y el alto, no vale mirarla dos veces, porque puede cambiar entre la comprobación y el uso. Esos números se copian una vez a memoria propia y se comprueban ahí.
+
+Y tiene un precio. Hay que crear un proceso por foto, o mantener uno y vaciarlo entre foto y foto, y el visor tiene que saber qué hacer cuando el decodificador muere a medias. Los navegadores modernos hacen algo parecido con cada página web.
+
+</Solucion>
+
+</Ejercicio>

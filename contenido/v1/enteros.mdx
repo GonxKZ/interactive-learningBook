@@ -1,0 +1,821 @@
+Este programa escribe un número, ese número más uno y si el segundo es mayor que el primero. Prueba con 41 y con `INT_MAX`, el nombre que `<limits.h>` da al mayor valor que cabe en un `int`, que en esta máquina es 2 147 483 647.
+
+<Codigo ejemplo="enteros/uno-mas" archivo="uno_mas.c" resalta="5" />
+
+<Predice
+  id="uno-mas-que-el-mayor"
+  pregunta="GCC lo compila con `-O2`, `-Wall` y `-Wextra` sin un solo aviso. ¿Qué escribe la segunda línea?"
+  ejemplo="enteros/uno-mas"
+  paso="gcc"
+>
+  <Opcion salida="2147483647 + 1 = 2147483648, ¿es mayor? sí">`2147483647 + 1 = 2147483648, ¿es mayor? sí`</Opcion>
+  <Opcion salida="2147483647 + 1 = -2147483648, ¿es mayor? no">`2147483647 + 1 = -2147483648, ¿es mayor? no`</Opcion>
+  <Opcion salida="2147483647 + 1 = -2147483648, ¿es mayor? sí">`2147483647 + 1 = -2147483648, ¿es mayor? sí`</Opcion>
+  <Respuesta>
+  La suma sale negativa y, en la misma línea, el programa asegura que ese número negativo es mayor que 2147483647.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="enteros/uno-mas" paso="gcc" />
+
+Con Clang y sin optimizar, el mismo archivo da otra respuesta:
+
+<Salida ejemplo="enteros/uno-mas" paso="clang-sin-optimizar" />
+
+Ninguno de los dos compiladores se ha equivocado, porque el error está en el programa. En 2007 alguien abrió en GCC un informe titulado «assert(int+100 > int) optimized away», ya que la comprobación que había escrito para detectar una suma que no cabe había desaparecido al optimizar, y aquello acabó en una discusión agria entre programadores de C y desarrolladores de GCC <F id="06-2013-wang-et-al-optimization-safe-systems-stack" en="§2.2 y ref. 17" />.
+
+Para saber quién llevaba razón hacen falta dos cosas que suelen contarse mezcladas. Una es cómo guarda un número una máquina que solo dispone de ceros y unos, y qué le pasa entonces a una cuenta que no cabe. La otra es qué promete C sobre esa cuenta. Promete bastante menos de lo que hace la máquina.
+
+## Cada cifra pesa según el lugar que ocupa
+
+<Desarrolla tema="notacion-posicional" />
+
+En 77 hay dos sietes que no valen lo mismo. El de la izquierda son setenta y el de la derecha, siete. En esto consiste la notación posicional, en que cada cifra se multiplica por un peso que depende de su lugar. Contando desde la derecha y empezando por el 0, el lugar 0 pesa 1, el lugar 1 pesa 10 y el lugar 2 pesa 100. Cada uno pesa diez veces lo que el de su derecha porque hay diez cifras y, cuando se acaban en el 9, toca empezar otro lugar.
+
+Con menos cifras funciona igual. En el <Define id="sistema-binario">sistema binario</Define> solo hay dos, el 0 y el 1, así que cada lugar pesa el doble que el de su derecha y los pesos son las <T id="potencia-de-dos">potencias de dos</T> que ya conoces. Así se lee 1001101:
+
+| | | | | | | | |
+|---|---|---|---|---|---|---|---|
+| Lugar | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+| Peso | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+| Cifra | 1 | 0 | 0 | 1 | 1 | 0 | 1 |
+| Aporta | 64 | 0 | 0 | 8 | 4 | 0 | 1 |
+
+En total, 64 + 8 + 4 + 1 = 77. Es el número de antes con otras cifras, igual que «setenta y siete» es ese número con letras. Cuando puede haber duda se pone la base abajo y en pequeño, $1001101_2 = 77_{10}$, y en un programa se avisa con un prefijo, `0b1001101`, que C admite desde la edición de 2023 <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4.4.2, párr. 4 y 5" />.
+
+La misma ristra de cifras vale una cosa u otra según la base. En esta fórmula, $b$ es la base y cada $a$ es una cifra, con su lugar escrito al lado, así que si dejas las cifras como están y mueves solo la base verás cambiar el número:
+
+<Ecuacion id="ec-notacion-posicional" />
+
+Falta el camino contrario, sacar las cifras binarias de un número. Fíjate en lo que hace dividir 77 entre 10, que da 7 y sobran 7. El resto es la última cifra y el cociente es el número sin ella. Con las cifras binarias y el dos ocurre lo mismo, porque todos los pesos son pares menos el del lugar 0. Lo que sobra al dividir entre dos es por fuerza la cifra de ese lugar, y el cociente se queda con las demás, corridas un puesto a la derecha.
+
+| Número | Entre dos | Sobra |
+|---|---|---|
+| 77 | 38 | 1 |
+| 38 | 19 | 0 |
+| 19 | 9 | 1 |
+| 9 | 4 | 1 |
+| 4 | 2 | 0 |
+| 2 | 1 | 0 |
+| 1 | 0 | 1 |
+
+La primera cifra que sale es la del lugar 0, la de la derecha, así que la columna se lee de abajo arriba y dice 1001101.
+
+Este programa hace esa tabla. Rellena por el final un texto de ocho ceros, y `'0' + n % 2` da el carácter `0` o el carácter `1`, porque C obliga a que los caracteres de las diez cifras tengan números seguidos <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.2.1" />. Avánzalo y compara cada vuelta del bucle con una fila.
+
+<Codigo ejemplo="enteros/a-binario" archivo="a_binario.c" resalta="8-10" />
+
+<Ejecucion id="enteros/a-binario" />
+
+## Cada bit que añades duplica los casos
+
+<Desarrolla tema="bit" />
+
+Una cifra binaria se llama <Define id="bit">bit</Define>, de *binary digit*. La palabra la puso por escrito <Hito id="ms-1948-shannon-information-theory">Claude Shannon en 1948</Hito>, que se la atribuye a J. W. Tukey. Shannon buscaba con qué medir la información, y explicaba que un aparato que puede quedarse en dos posiciones, como un relé, guarda un bit, y que $N$ aparatos iguales guardan $N$ bits porque el conjunto puede quedar de $2^N$ maneras <F id="shannon-1948-mathematical-theory-communication" en="pág. 1" />.
+
+Ese $2^N$ sale de una cuenta muy corta. Con un bit hay dos casos. Al añadir otro, cada caso que había se parte en dos, uno con el bit nuevo a 0 y otro con el bit nuevo a 1, de modo que el total se duplica:
+
+| Bits | Casos distintos |
+|---|---|
+| 1 | 2 |
+| 4 | 16 |
+| 8 | 256 |
+| 16 | 65 536 |
+| 32 | 4 294 967 296 |
+| 64 | 18 446 744 073 709 551 616 |
+
+Dale la vuelta y sabrás cuántos bits pide un problema. Para distinguir las diez cifras decimales, tres bits no llegan, porque dan ocho casos, y con cuatro sobran seis. O sea que hace falta el <T id="logaritmo">logaritmo</T> en base dos del número de casos, redondeado hacia arriba. El propio Shannon hace la cuenta sin redondear y le salen unos 3⅓ bits por cada cifra decimal <F id="shannon-1948-mathematical-theory-communication" en="pág. 2" />.
+
+Ojo, $2^n$ es cuántos casos hay. Si con $n$ bits cuentas desde 0, el último número es $2^n - 1$, una fila entera de unos.
+
+Un bit tampoco dice de qué habla. `01001101` puede ser el número 77, la letra M o siete interruptores de un panel y uno que sobra. Lo decide quien lee, y casi todo lo que viene ahora consiste en leer los mismos bits de dos maneras.
+
+## El hexadecimal abrevia el binario
+
+<Desarrolla tema="hexadecimal" />
+
+El `INT_MAX` del principio, en binario, es `01111111111111111111111111111111`. Cuenta los unos y vuelve a contarlos para estar seguro. (Son 31.)
+
+Nadie trabaja así. Cuatro bits dan dieciséis casos, de modo que con dieciséis cifras distintas se puede escribir cada grupo de cuatro bits con una sola. Es el sistema <Define id="hexadecimal">hexadecimal</Define>, en base dieciséis, que para las seis cifras que faltan toma prestadas letras:
+
+| Bits | Cifra | Vale | | Bits | Cifra | Vale |
+|---|---|---|---|---|---|---|
+| 0000 | 0 | 0 | | 1000 | 8 | 8 |
+| 0001 | 1 | 1 | | 1001 | 9 | 9 |
+| 0010 | 2 | 2 | | 1010 | a | 10 |
+| 0011 | 3 | 3 | | 1011 | b | 11 |
+| 0100 | 4 | 4 | | 1100 | c | 12 |
+| 0101 | 5 | 5 | | 1101 | d | 13 |
+| 0110 | 6 | 6 | | 1110 | e | 14 |
+| 0111 | 7 | 7 | | 1111 | f | 15 |
+
+Se pasa de una base a la otra sin hacer cuentas, cambiando cada grupo por su cifra. Se agrupa empezando por la derecha y, si al último grupo le faltan bits, se completa con ceros, así que 1001101 son los grupos 0100 y 1101, o sea, `4d`. En C lleva delante `0x`. `0x4d` es 4 · 16 + 13 = 77, e `INT_MAX` queda en `0x7fffffff`, que ya se puede leer.
+
+Funciona porque dieciséis es una potencia de dos, y cuatro lugares binarios pesan justo lo que un lugar hexadecimal. Con el decimal no hay atajo, ya que ninguna potencia de dos mayor que uno es también potencia de diez, y para pasar de binario a decimal hay que sumar todos los pesos.
+
+Tú ya has usado el hexadecimal. La huella del programa de las partículas salía con `%x` y era `3bd5f`. Cifra a cifra es 0011 1011 1101 0101 1111, y como número son 3 · 65 536 + 11 · 4096 + 13 · 256 + 5 · 16 + 15 = 245 087.
+
+Escribe ahí esa huella y mira los grupos. Después cámbiale una sola cifra hexadecimal y comprueba que solo se mueven cuatro bits:
+
+<Instrumento id="ins-cambio-de-base" escena="de-cuatro-en-cuatro" />
+
+<Nota titulo="Un cero delante cambia el número">
+
+En C, `010` vale ocho. Un cero delante dice que lo que sigue está en base ocho, con tres bits por cifra <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4.4.2, párr. 4 y 5" />. Quien alinea una columna de constantes rellenando con ceros se lleva una sorpresa. La base ocho sigue viva en los permisos de los archivos de Unix, que verás más abajo.
+
+</Nota>
+
+## Los bits van en bytes, y los bytes en palabras
+
+<Desarrolla tema="byte-y-palabra" />
+
+La memoria no deja pedir un bit suelto. Un <Define id="byte">byte</Define> es el trozo más pequeño que tiene <T id="direccion" adelanto="el número que dice en qué lugar de la memoria está algo">dirección</T> propia. Hoy son ocho bits, que caben en dos cifras hexadecimales y dan 256 casos.
+
+C no se fía de ese ocho. <Epi c="norma">Solo exige que sean al menos ocho</Epi> y deja el número exacto en la constante `CHAR_BIT` <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.2.5.3.2" />. El motivo se ve en su manual de 1975. El mismo lenguaje corría en UNIX, con caracteres de 8 bits en palabras de 16, y en un ordenador Honeywell con el sistema GCOS, donde eran de 9 bits en palabras de 36 <F id="05-1975-ritchie-c-reference-manual" en="apéndice 2, B.3" />. Cuatro nueves hacen 36. Ocho se lleva mejor con lo que ya sabes, porque es una potencia de dos. Un byte son dos cifras hexadecimales justas, y 16, 32 y 64 bits se parten en bytes sin que sobre nada.
+
+Una <Define id="palabra">palabra</Define> es el grupo de bits con el que una máquina trabaja de una vez, lo que cabe en cada uno de sus <T id="registro" adelanto="los huecos en los que un procesador tiene a mano los números con los que está trabajando">registros</T>. Es la $w$ de la <T id="palabra-ram">palabra-RAM</T>. Cada máquina ha tenido la suya. La PDP-7 en la que empezó Unix usaba palabras de 18 bits <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 2" />, y los procesadores de un portátil o de un teléfono de hoy, de 64.
+
+La misma palabra tiene otro uso que confunde a cualquiera que abra un manual. Para Intel, *word* son 16 bits en todos sus procesadores, también en los de 64 <F id="intel-2026-sdm-vol1" en="§4.1" />. Para RISC-V son 32 <F id="riscv-2026-isa-spec" en="§1.4" />. Antes de leer una tabla de instrucciones, busca qué entiende su autor por *word*.
+
+## Contar hasta que se acaban los bits
+
+<Desarrolla tema="sin-signo-y-modulo" />
+
+Para ver qué pasa al llegar al último número conviene tener pocos. C23 deja elegir cuántos bits tiene un entero, y `unsigned _BitInt(4)` es uno sin signo de cuatro bits. El `(unsigned)` del `printf` lo convierte para que `%u` sepa escribirlo.
+
+<Codigo ejemplo="enteros/cuatro-bits" archivo="vuelta.c" resalta="4,7" />
+
+<Predice
+  id="despues-del-quince"
+  pregunta="El programa escribe `x` y le suma uno, veinte veces. ¿Qué viene después del 15?"
+  ejemplo="enteros/cuatro-bits"
+  paso="gcc"
+>
+  <Opcion salida="14 15 16 17">16 17 18 19</Opcion>
+  <Opcion salida="14 15 15 15">15 15 15 15</Opcion>
+  <Opcion salida="14 15 0 1">0 1 2 3</Opcion>
+  <Respuesta>
+  15 es 1111. Al sumarle uno hace falta un quinto bit, que no existe, y los cuatro que quedan son 0000.
+  </Respuesta>
+</Predice>
+
+En binario se suma como en el papel, columna a columna, y lo único que cambia es que uno y uno son 10, así que se escribe 0 y se lleva 1:
+
+```txt
+    1111
+  +    1
+  ------
+   10000
+```
+
+El 1 de la izquierda pesa 16 y se pierde. Queda la suma menos 16, o sea, el resto de dividirla entre 16. Con $n$ bits pasa lo mismo con $2^n$, y a sumar así, quedándose con el resto, se le llama aritmética *módulo* $2^n$. 12 + 9 son 21 y, con cuatro bits, 5.
+
+Un <Define id="entero-sin-signo">entero sin signo</Define> reparte sus $2^n$ patrones entre los números de 0 a $2^n - 1$. En C son `unsigned char`, `unsigned short`, `unsigned int` (que se puede escribir `unsigned` a secas), `unsigned long` y `unsigned long long`. <Epi c="norma">Dar la vuelta es su comportamiento definido</Epi>, igual en todas las máquinas, y la norma llega a decir que una cuenta sin signo no puede desbordarse porque el resultado se reduce módulo $2^n$ <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.5, párr. 11" />.
+
+Es lo que hace un cuentakilómetros de cinco ruedas después del 99 999. Coloca los dieciséis patrones en círculo, como las horas de un reloj, y sumar es avanzar. Dale uno más al 15:
+
+<Lamina id="lam-rueda-del-complemento-a-dos" recorrido="quince-mas-uno" />
+
+El programa de las partículas contaba con ello. Su huella se calcula con `huella * 31u + …`, que con cuatro partículas no llega a llenar los 32 bits. Con cuarenta da unas cuantas vueltas y sigue saliendo la misma en cada ejecución, que es todo lo que se le pide a una huella.
+
+En una cuenta de dinero la vuelta no hace tanta gracia. Aquí dos cantidades que caben suman otra que no:
+
+<Codigo ejemplo="enteros/sin-signo" archivo="sin_signo.c" resalta="13,15" />
+
+<Salida ejemplo="enteros/sin-signo" paso="ejecutar" />
+
+Cuatro mil millones más mil millones han dado 705 millones, y el programa se entera porque compara la suma con uno de los sumandos. Si la suma ha dado la vuelta, lo que queda es $a + b - 2^n$, y como $b$ es menor que $2^n$, eso es menor que $a$. Si no la ha dado, es $a + b$, que no puede ser menor. Así que `suma < a` acierta en los dos casos. Acuérdate de ella, porque más adelante vas a querer usarla donde no vale.
+
+## Qué hacer con un resultado que no cabe
+
+<Desarrolla tema="lo-que-no-cabe" />
+
+Dar la vuelta es una decisión, y hay otras. En 1969 Tony Hoare quería demostrar con axiomas que un programa hace lo que debe, tuvo que empezar por los enteros y se encontró con que los de un ordenador no son los de las matemáticas, porque se acaban. Distinguió tres formas de tratar una operación que se sale <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§2, págs. 576 y 577" />. En una interpretación estricta, no hay resultado y el programa no sigue. Con una frontera firme, el resultado se queda en el máximo. Y con aritmética modular, da la vuelta. Con números de 0 a 3, como los que usaba él en su tabla:
+
+<Comparativa titulo="Cuatro valores y tres maneras de sumar">
+
+| Tratamiento | 2 + 1 | 3 + 1 | 3 + 3 |
+|---|---|---|---|
+| Interpretación estricta | 3 | sin resultado | sin resultado |
+| Frontera firme | 3 | 3 | 3 |
+| Aritmética modular | 3 | 0 | 2 |
+
+</Comparativa>
+
+Los procesadores eligieron la tercera para los enteros corrientes, pero muchos tienen aparte instrucciones que se quedan en el tope. Piensa en un punto de una imagen con brillo 250 al que le sumas 10 en ocho bits. La suma modular lo deja en 4, casi negro, y la otra, en 255, blanco. Intel las recomienda justo para eso, para que un color se quede en negro o en blanco puros y no se invierta <F id="intel-2026-sdm-vol1" en="§9.3" />.
+
+Python toma otro camino y pide más memoria. Sus enteros tienen los bits que hagan falta <F id="09-2026-python-library-stdtypes" en="Numeric Types" />:
+
+<Codigo ejemplo="enteros/sin-tope" archivo="sin_tope.py" />
+
+<Salida ejemplo="enteros/sin-tope" paso="ejecutar" />
+
+A cambio, sumar deja de costar una operación. Cuesta tantas como palabras ocupe el número, que es lo que te avisaba la palabra-RAM.
+
+## Los negativos ocupan la otra mitad de la rueda
+
+<Desarrolla tema="complemento-a-dos" />
+
+Con cuatro bits ya hay números del 0 al 15, y faltan los negativos. No existe un bit que valga «menos», así que hay que elegir qué patrones van a significar números negativos y cuáles no. Con una condición, que el circuito que suma no tenga que cambiar.
+
+Lo primero que se le ocurre a cualquiera es reservar un bit para el signo y usar los otros tres para el tamaño. Es lo que haces en el papel, y se llama *signo y magnitud*. 5 es `0101` y −3 es `1011`. Suma los dos patrones columna a columna y sale `0000`, con un 1 que se pierde por la izquierda. Debería dar 2, así que el circuito tendría que mirar antes los signos y decidir si suma o resta. Y hay dos ceros, `0000` y `1000` <F id="dive-into-systems-2020-c4-signed" en="§4.3.1" />.
+
+El segundo intento consiste en invertir todos los bits para cambiar de signo. Se llama *complemento a uno*, y −3 es `1100`. Ahora `0101` + `1100` da `0001` y se pierde otro 1 por la izquierda. Falta uno para llegar a 2. Se arregla recogiendo ese 1 perdido y sumándolo por la derecha, pero sigue habiendo dos ceros, `0000` y `1111`.
+
+Para el tercero, vuelve a la rueda. Sumar 3 es avanzar tres marcas y restar 3 es retroceder tres. En una rueda de dieciséis, retroceder tres te deja en el mismo sitio que avanzar trece. Entonces −3 puede usar el patrón del 13, `1101`, y basta con sumar. `0101` + `1101` da `0010`, que es 2, y el 1 que se pierde no hace falta. Esto es el <Define id="complemento-a-dos">complemento a dos</Define>.
+
+Los patrones que empiezan por 0 significan lo mismo en los tres sistemas. Los otros ocho cambian:
+
+<Comparativa titulo="Lo que vale cada patrón de cuatro bits según quién lo lea">
+
+| Patrón | Sin signo | Signo y magnitud | Complemento a uno | Complemento a dos |
+|---|---|---|---|---|
+| `0000` a `0111` | 0 a 7 | 0 a 7 | 0 a 7 | 0 a 7 |
+| `1000` | 8 | −0 | −7 | −8 |
+| `1001` | 9 | −1 | −6 | −7 |
+| `1010` | 10 | −2 | −5 | −6 |
+| `1011` | 11 | −3 | −4 | −5 |
+| `1100` | 12 | −4 | −3 | −4 |
+| `1101` | 13 | −5 | −2 | −3 |
+| `1110` | 14 | −6 | −1 | −2 |
+| `1111` | 15 | −7 | −0 | −1 |
+
+</Comparativa>
+
+Mira la última columna junto a la segunda. Cada negativo es el número sin signo menos 16, y esa es una forma de leer el complemento a dos con $n$ bits, la de restar $2^n$ si el bit de la izquierda es 1. La otra, que es la que usa la norma de C <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.2, párr. 2" />, sale de la anterior. Ese bit pesaba 8 y ahora pesa 8 − 16, que son −8, mientras los demás pesan lo de siempre. Entonces `1101` es −8 + 4 + 1 = −3. Lee el mismo byte de las dos maneras, peso a peso:
+
+<Instrumento id="ins-cambio-de-base" escena="el-mismo-byte" />
+
+Con $n$ bits, el complemento a dos va de $-2^{n-1}$ a $2^{n-1} - 1$. En ocho bits son de −128 a 127, y en 32, de −2 147 483 648 a 2 147 483 647. Hay un negativo más que positivos porque el cero ocupa uno de los patrones que empiezan por 0.
+
+La idea es tan vieja como los ordenadores que guardan su programa. John von Neumann la proponía en 1945 para el EDVAC, con números de unas treinta cifras binarias. El dígito de la izquierda haría de signo, y como sumar y restar no se enteran de un $2^n$ de más o de menos, esas dos operaciones podían hacerse sin mirarlo <F id="von-neumann-1945-edvac" en="§8.1" />. C tardó algo más en decidirse. Hasta la edición de 2018 aceptaba máquinas con cualquiera de los tres sistemas, y <Epi c="norma">C23 solo admite el complemento a dos</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.2, nota de los párr. 2 y 6, y prólogo" />.
+
+## Se resta invirtiendo los bits y sumando uno
+
+<Desarrolla tema="restar-sumando" />
+
+Queda buscar el patrón de $-x$ sin contar marcas hacia atrás. Invierte todos los bits de $x$ y suma uno. Con 3, `0011` pasa a `1100` y después a `1101`.
+
+La receta sale de sumar un número con su inverso. En cada columna hay un 0 y un 1, así que el total es una fila de unos, que en complemento a dos vale −1. Si $x$ más su inverso es −1, el inverso más uno es $-x$. En C el inverso se escribe `~x`, y por tanto `-x` y `~x + 1` tienen los mismos bits.
+
+Con eso, $a - b$ se calcula como $a$ más el inverso de $b$ más uno. No hace falta un circuito para restar. El que suma ya tiene por dónde recibir ese uno, la entrada de «me llevo una» de la primera columna, que en una suma corriente no lleva nada. Von Neumann lo conectaba exactamente así <F id="von-neumann-1945-edvac" en="§8.2" />, y tú lo harás con puertas en <C id="sumar-con-puertas">De la puerta a la suma</C>.
+
+Resta 3 − 5 con ocho bits y sigue la aguja:
+
+<Laboratorio id="lab01" escena="enteros/restar-es-girar" />
+
+La receta tiene un caso raro. Aplícasela a −8 en cuatro bits. `1000` pasa a `0111` y, al sumar uno, a `1000`. El opuesto de −8 sale −8, porque el 8 no existe en esa rueda. Ocurre en todas las anchuras con el número más negativo, y es el origen de tres problemas que vas a encontrar en lo que queda de capítulo.
+
+## El procesador avisa por separado del acarreo y del desbordamiento
+
+<Desarrolla tema="acarreo-y-desbordamiento" />
+
+El circuito hace una única suma y no sabe si los números llevaban signo, porque eso solo lo sabe quien escribió el programa. ¿Quién avisa entonces cuando el resultado no cabe?
+
+En la rueda hay dos costuras, según cómo la leas. Sin signo, el salto está entre el 15 y el 0. Con signo, entre el 7 y el −8. Cuando una suma cruza la primera deja un <Define id="acarreo">acarreo</Define>, que es el 1 que sale de la última columna y ya no tiene adónde ir. Cuando cruza la segunda hay <Define id="desbordamiento-aritmetico">desbordamiento</Define>, y el número que queda, leído con signo, no es la suma. Las dos costuras están en sitios distintos, así que una suma puede cruzar una, la otra, las dos o ninguna.
+
+<Laboratorio id="lab01" escena="enteros/uno-mas-que-el-maximo" />
+
+Con cuatro bits, los cuatro casos quedan así:
+
+| Patrones | Leídos sin signo | Leídos con signo | Qué avisa |
+|---|---|---|---|
+| `0011` + `0010` = `0101` | 3 + 2 = 5 | 3 + 2 = 5 | nada |
+| `1111` + `0001` = `0000` | 15 + 1 da 0 | −1 + 1 = 0 | acarreo |
+| `0111` + `0001` = `1000` | 7 + 1 = 8 | 7 + 1 da −8 | desbordamiento |
+| `1000` + `1000` = `0000` | 8 + 8 da 0 | −8 − 8 da 0 | los dos |
+
+El desbordamiento se descubre mirando solo los signos. Si los sumandos tienen signos distintos no puede haberlo, porque la suma queda entre los dos y los dos cabían. Si tienen el mismo y el resultado sale con el contrario, la suma se ha pasado.
+
+Un procesador x86 calcula las dos cosas en cada suma y las deja en dos <T id="bandera" adelanto="un bit que el procesador enciende o apaga tras una cuenta para contar algo del resultado">banderas</T>, CF para el acarreo y OF para el desbordamiento. A su lado pone ZF, encendida si el resultado es cero, y SF, que copia el bit de signo <F id="intel-2026-sdm-vol1" en="§3.4.3.1" />. En Arm se llaman C, V, Z y N <F id="arm-2010-cortex-m4-dgug" en="pág. 3-19" />. Son dos bits distintos porque el procesador no sabe de qué tipo eran los números, así que contesta a las dos preguntas y deja que el programa mire la respuesta que le sirve.
+
+Después de un desbordamiento queda el número que haya en esa marca de la rueda. Si el resultado exacto es $k$, hay que restarle o sumarle $2^n$ hasta que caiga entre $-2^{n-1}$ y $2^{n-1} - 1$, y eso se escribe en una línea:
+
+<Ecuacion id="ec-vuelta-con-signo" />
+
+Con $k$ = 2 147 483 648 y $n$ = 32 sale −2 147 483 648, el número del primer programa. Con esto ya está explicada la mitad de lo que hizo: el procesador sumó uno, cruzó la costura y dejó ese número.
+
+Las banderas también sirven para comparar. Para saber si $a < b$, el procesador resta $a - b$, tira el resultado y se queda con las banderas. Parece que bastaría con mirar si la resta ha salido negativa, y es lo que intenta esta función con `int8_t`, un entero con signo de ocho bits justos que viene de `<stdint.h>`:
+
+<Codigo ejemplo="enteros/el-que-compara-restando" archivo="comparar.c" resalta="5,12" />
+
+<Predice
+  id="comparar-restando"
+  pregunta="¿Qué escribe la segunda línea, la que compara mirando el signo de la resta?"
+  ejemplo="enteros/el-que-compara-restando"
+  paso="ejecutar"
+>
+  <Opcion salida="restando, -100 es menor que 100">Que −100 es menor que 100</Opcion>
+  <Opcion salida="restando, -100 es mayor que 100">Que −100 es mayor que 100</Opcion>
+  <Respuesta>
+  −100 − 100 son −200, que no cabe en ocho bits. Queda −200 + 256 = 56, y 56 no es negativo.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="enteros/el-que-compara-restando" paso="ejecutar" />
+
+Cuando la resta desborda, el signo sale al revés. Por eso la instrucción de x86 que salta si el primero es menor pide que SF y OF sean distintas, porque o el resultado es negativo de verdad o ha salido positivo por un desbordamiento <F id="intel-2025-sdm-vol2a" en="«Jcc», pág. 3-491" />. Para números sin signo hay otra que mira solo CF. El error de nuestra función tiene solera. En 1975, el compilador de C para GCOS comparaba los `int` restando, y el manual lo daba entre los fallos conocidos con un aviso, «la diferencia no debe desbordar» <F id="05-1975-ritchie-c-reference-manual" en="apéndice 2, A.2" />.
+
+<Nota titulo="No todos los procesadores avisan igual">
+
+Al restar, Intel y Arm usan la bandera del acarreo al revés. En x86 se enciende cuando el primero es menor que el segundo leídos sin signo, como en 3 − 5. En Arm se enciende en el caso contrario, porque deja tal cual el acarreo de la suma con el inverso <F id="arm-2010-cortex-m4-dgug" en="pág. 3-19" />. RISC-V no tiene banderas, así que quien quiera saber si una suma sin signo ha dado la vuelta la compara con un sumando, igual que hiciste en C con `suma < a`. Es una instrucción más, y su manual la da como receta <F id="riscv-2026-isa-spec" en="§2.1.4" />.
+
+</Nota>
+
+Multiplicar también comparte bits entre las dos lecturas, aunque no todos. El producto de dos números de ocho bits puede necesitar dieciséis:
+
+<Laboratorio id="lab01" escena="enteros/multiplicar-sin-sitio" />
+
+## Ensanchar un número sin cambiar lo que vale
+
+<Desarrolla tema="extension-de-signo" />
+
+Tienes un byte con `11111011` y lo quieres en un registro de 32 bits. Hay 24 huecos nuevos a la izquierda y algo hay que poner en ellos.
+
+<Laboratorio id="lab01" escena="enteros/al-ensanchar" />
+
+C hace lo mismo, y elige según el tipo de partida. En este programa, `%02x` y `%08x` escriben en hexadecimal con dos y con ocho cifras, poniendo ceros por la izquierda si hacen falta:
+
+<Codigo ejemplo="enteros/ensanchar" archivo="ensanchar.c" resalta="5,6,9,10" />
+
+<Salida ejemplo="enteros/ensanchar" paso="ejecutar" />
+
+Con el número sin signo no hay misterio, porque un cero a la izquierda no cambia nada. Con signo se copia el bit de la izquierda en todos los huecos, y eso es la <Define id="extension-de-signo">extensión de signo</Define>. Para ver que el valor se conserva, añade una sola copia. El bit que pesaba −128 ya no es el primero y pasa a pesar +128, y el nuevo pesa −256, de modo que entre los dos pesan −128, lo mismo que antes. Con las otras 23 copias se repite la cuenta.
+
+Al revés, de más bits a menos, no hay nada que decidir, porque se guardan los bits bajos y se tira el resto. Del 300 queda 44, que es 300 − 256. <Epi c="norma">Si el destino es sin signo, C lo garantiza como aritmética módulo $2^n$. Si es con signo y el valor no cabe, el resultado depende de la implementación</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.3" />, y GCC documenta que hace lo mismo <F id="06-2026-gcc-using-gnu-compiler-collection" en="§4.5" />.
+
+Ensanchar un `char` tiene su trampa. `char` a secas no dice si lleva signo, y la norma deja que lo decida cada plataforma. <Epi c="abi">En Linux sobre x86-64 lo lleva y en Linux sobre AArch64 no</Epi> <F id="system-v-2025-amd64-psabi" en="figura 3.1" /> <F id="arm-2026-aapcs64" en="§10.1.1" />. Si guardas el byte `0xfb` en un `char` y lo comparas con `0xfb`, en un PC estás comparando −5 con 251 y en una Raspberry Pi, 251 con 251. Para bytes que no sean letras, escribe `unsigned char` o `uint8_t`.
+
+## Desplazar a la derecha no siempre es dividir
+
+<Desarrolla tema="desplazamientos" />
+
+Si a 77 le corres las cifras un lugar a la izquierda y pones un cero, tienes 770. En base diez, correr las cifras un lugar multiplica por diez, y en base dos multiplica por dos. Eso es un <Define id="desplazamiento-de-bits">desplazamiento</Define>, y C lo escribe `x << k`, que multiplica por $2^k$ mientras no se caiga ningún bit que importe. Hacia la derecha, `x >> k` divide entre $2^k$, y los bits que se caen son el resto.
+
+Al correr a la derecha quedan huecos a la izquierda, la misma pregunta que al ensanchar, y tiene las mismas dos respuestas. El desplazamiento *lógico* pone ceros y sirve para números sin signo. El *aritmético* copia el bit de signo, para que un número negativo siga siéndolo. C usa el lógico con los tipos sin signo. <Epi c="norma">Con un número negativo deja que lo decida la implementación</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.8, párr. 5" />, y GCC y Clang usan el aritmético.
+
+Ahora compara esa división con la otra, la de `/`:
+
+<Laboratorio id="lab01" escena="enteros/dividir-no-es-desplazar" />
+
+−7 entre 2 son −3,5. Un desplazamiento tira el bit que sobra, que pesaba +1, así que el resultado queda por debajo. La división de C redondea hacia el cero. Coinciden con los positivos y con los pares, y se separan en los negativos impares:
+
+<Salida ejemplo="enteros/desplazar" paso="gcc" />
+
+Un compilador sabe que desplazar es más barato que dividir, pero no puede cambiar `x / 2` por `x >> 1` y quedarse tan ancho. Mira lo que hace en tres procesadores:
+
+<RayosX id="rx-dividir-entre-dos" />
+
+Para `x >> 1` basta un desplazamiento aritmético. Para `x / 2` hay dos operaciones más. Primero desplaza una copia 31 lugares metiendo ceros, y de ella solo queda el bit de signo, que es 1 si `x` es negativo y 0 si no lo es. Luego se lo suma a `x` y desplaza. −7 + 1 son −6, y la mitad de −6 es −3. Con un positivo suma cero y no pasa nada. No hay ninguna división ni ninguna pregunta sobre el signo. Si declaras `x` como `unsigned`, sobra el arreglo y las dos funciones son iguales.
+
+Desplazar tiene un borde peligroso. Este programa desplaza 32 lugares un número de 32 bits, dos veces. `volatile` obliga a leer `leida` de la memoria, así que en la segunda el compilador no puede saber cuánto vale:
+
+<Codigo ejemplo="enteros/desplazar-de-mas" archivo="de_mas.c" />
+
+<Salida ejemplo="enteros/desplazar-de-mas" paso="gcc" />
+
+La misma expresión vale 0 y vale 1 en el mismo programa. La primera la calculó GCC al compilar, y como si los bits se hubieran caído todos. La segunda la hizo el procesador, y las instrucciones de x86 para 32 bits se quedan con los cinco bits bajos de la cuenta. 32 es `100000`, sus cinco bits bajos son cero, y no desplaza nada. En un Cortex-M4, un Arm de 32 bits, habría salido 0 <F id="arm-2010-cortex-m4-dgug" en="pág. 3-15" />. C no toma partido. Desplazar tantos lugares como bits tiene el número, o más, o una cantidad negativa, es <T id="comportamiento-indefinido" adelanto="lo que la norma deja sin definir, de modo que un programa que lo hace no tiene ningún resultado garantizado">comportamiento indefinido</T> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.8, párr. 3" />.
+
+## Tocar un solo bit
+
+<Desarrolla tema="operadores-de-bits" />
+
+A veces los bits de un entero no forman un número. Son interruptores que van juntos porque así ocupan poco. Los permisos de un archivo en Unix son nueve, de tres en tres. Los tres primeros dicen si el dueño puede leer, escribir y ejecutar, los tres siguientes lo dicen de su grupo y los tres últimos, de los demás. `stat` los enseña con letras y en base ocho, a tres bits por cifra:
+
+<Salida ejemplo="enteros/mascaras" paso="permisos" />
+
+(El primer guion no es un permiso. Dice que es un archivo corriente.) `rw-r--r--` son los bits `110100100`, y en base ocho, 644.
+
+Para trabajar con ellos C tiene cuatro operadores que miran los bits columna a columna, sin llevarse nada de una a otra:
+
+| `a` | `b` | `a & b` | `a \| b` | `a ^ b` | `~a` |
+|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 | 1 |
+| 0 | 1 | 0 | 1 | 1 | 1 |
+| 1 | 0 | 0 | 1 | 1 | 0 |
+| 1 | 1 | 1 | 1 | 0 | 0 |
+
+`&` da 1 si los dos bits son 1, `|` si lo es alguno y `^` si son distintos. `~` da la vuelta al bit <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.4.3 y §6.5.11 a §6.5.13" />.
+
+Una <Define id="mascara-de-bits">máscara</Define> es un número que marca qué bits te interesan. La más corriente es `1u << k`, que tiene un único 1 en el lugar `k`. Según con qué operador la combines, lee, enciende, apaga o cambia ese bit y deja los otros como estaban. Con `&`, un 0 de la máscara borra y un 1 respeta, mientras que con `|` el 0 respeta y el 1 enciende, y con `^` el 0 respeta y el 1 cambia.
+
+<Codigo ejemplo="enteros/mascaras" archivo="mascaras.c" resalta="6,8,10,12" />
+
+<Salida ejemplo="enteros/mascaras" paso="ejecutar" />
+
+`p |= …` es la forma corta de `p = p | …`, y `%09b` escribe en binario con nueve cifras (es de C23). La línea que apaga el bit es la que más cuesta leer. Ábrela pieza a pieza:
+
+<Diseccion id="dis-apagar-un-bit" />
+
+El `&` ya había salido con otros dos papeles. En `&x`, con un solo operando, da la dirección de `x`. Y `&&` pregunta si dos cosas son ciertas, sin mirar los bits. La diferencia se ve con `0b110` y `0b001`. No tienen ningún 1 en la misma columna, así que `0b110 & 0b001` es 0. Los dos son distintos de cero, así que `0b110 && 0b001` es 1.
+
+Este programa quiere saber si está encendido el bit de escribir. Los permisos son `0b110` y el bit es el del centro:
+
+<Codigo ejemplo="enteros/precedencia" archivo="precedencia.c" resalta="5" />
+
+<Predice
+  id="el-igual-va-antes"
+  pregunta="¿Qué escribe la primera línea?"
+  ejemplo="enteros/precedencia"
+  paso="ejecutar"
+>
+  <Opcion salida="puedes escribir">`puedes escribir`</Opcion>
+  <Opcion salida="denegado">`denegado`</Opcion>
+  <Respuesta>
+  C calcula el `==` antes que el `&`. `0b010 == 0b010` es cierto, o sea, 1, y lo que queda es `0b110 & 1`, que es 0. Hay que escribir `(permisos & 0b010) == 0b010`.
+  </Respuesta>
+</Predice>
+
+Compilado así no avisa nadie. Con `-Wall`, GCC sugiere los paréntesis:
+
+<Salida ejemplo="enteros/precedencia" paso="avisar" />
+
+Dennis Ritchie contó de dónde viene esta rareza. B, el lenguaje anterior a C, no tenía `&&`. Usaba `&` para las dos cosas, y en `if (a==b & c)` convenía que el `==` fuera antes. Cuando C separó los dos operadores, dejó `&` donde estaba para que convertir los programas de B costara menos. Veinte años después, Ritchie reconocía que habría sido preferible moverlo <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="«Neonatal C»" />. Python sí lo hizo, y allí las comparaciones van detrás <F id="09-2026-python-library-stdtypes" en="Bitwise Operations on Integer Types" />.
+
+## Dividir enteros redondea hacia el cero, y una vez no cabe
+
+<Desarrolla tema="dividir-enteros" />
+
+Para saber si un número es impar se mira lo que sobra al dividirlo entre dos, y con esa idea este programa cuenta los impares que hay entre −3 y 3. A mano salen cuatro, −3, −1, 1 y 3.
+
+<Codigo ejemplo="enteros/impares" archivo="impares.c" resalta="6" />
+
+<Predice
+  id="cuantos-impares"
+  pregunta="¿Cuántos cuenta el programa?"
+  ejemplo="enteros/impares"
+  paso="ejecutar"
+>
+  <Opcion salida="impares entre -3 y 3: 4">4</Opcion>
+  <Opcion salida="impares entre -3 y 3: 2">2</Opcion>
+  <Opcion salida="impares entre -3 y 3: 0">0</Opcion>
+  <Respuesta>
+  Con los negativos impares el resto es −1, no 1, así que se queda sin contar −3 y −1.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="enteros/impares" paso="ejecutar" />
+
+−7 entre 2 son −3,5 y hay que elegir un entero. <Epi c="norma">C quita los decimales, lo que redondea hacia el cero</Epi>, y da −3. El resto no se elige. Tiene que cumplirse que `(a / b) * b + a % b` es `a` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.6, párr. 6 y 7" />, y −3 · 2 son −6, así que sobra −1. En C, el resto sale con el signo del número que divides o es cero. La pregunta que funciona es `x % 2 != 0`.
+
+Otros lenguajes redondean hacia abajo, y entonces el resto cambia. Python lo hace así <F id="09-2026-python-library-stdtypes" en="Numeric Types, nota 1" />, con −4 de cociente y 1 de resto:
+
+<Salida ejemplo="enteros/impares" paso="python" />
+
+La segunda sorpresa está en el número que no tiene opuesto. Al dividir enteros el resultado no crece, así que parece que siempre va a caber. Hay una excepción, dividir el más negativo entre −1. Este programa toma el divisor de lo que escribas detrás de su nombre, y avisa por la salida de errores con `fprintf(stderr, …)` antes de dividir:
+
+<Codigo ejemplo="enteros/minimo-entre-menos-uno" archivo="dividir.c" />
+
+<Salida ejemplo="enteros/minimo-entre-menos-uno" paso="entre-menos-uno" />
+
+La máquina ha matado el programa. La instrucción de dividir de x86 no usa las banderas para avisar de que el cociente no cabe. Lanza una <T id="excepcion-del-procesador" adelanto="la interrupción con la que un procesador deja lo que estaba haciendo cuando una instrucción no puede terminar">excepción del procesador</T>, la misma que al dividir entre cero <F id="intel-2025-sdm-vol2a" en="«IDIV», pág. 3-441, y tabla 3-4" />. Linux la convierte en la señal SIGFPE, *floating-point exception*, y conserva ese nombre aunque aquí no haya habido ningún número con coma. RISC-V resuelve lo mismo sin interrumpir a nadie. El cociente sale igual al dividendo y el resto, cero <F id="riscv-2026-isa-spec" en="§4.5.2, tabla 22" />.
+
+En C, dividir entre cero y dividir `INT_MIN` entre −1 son comportamiento indefinido, y `INT_MIN % -1` también, aunque ese resto debería ser cero <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.6, párr. 6 y 7" />.
+
+La base de datos PostgreSQL cayó en esto. Su división de 64 bits comprobaba si el cociente se había pasado, pero lo hacía después de dividir, y bastaba con pedirle `SELECT ((-9223372036854775808)::int8) / (-1);` para tirar el servidor. Sus autores lo habían probado en 2006 y les pareció que iba bien. Xi Wang y sus compañeros, que encontraron el error, creen que lo probó en un x86 de 32 bits, donde la división de 64 la hace una función que no protesta <F id="06-2013-wang-et-al-optimization-safe-systems-stack" en="§6.2.1" />.
+
+## Cuántos bits tiene un int depende de la máquina
+
+<Desarrolla tema="tipos-enteros-de-c" />
+
+Hasta aquí un `int` ha tenido 32 bits, porque estamos en Linux sobre x86-64. Pregúntale a Clang por otras seis plataformas. Sabe compilar para todas, y con `-E -dM` enseña los nombres que define para cada una, entre ellos los que dicen cuántos bits tiene cada tipo:
+
+<Salida ejemplo="enteros/tamanos" paso="plataformas" />
+
+`long` es el que más cambia. En Linux de 64 bits mide 64, como los punteros, y a ese reparto se le llama LP64, por *long* y *pointer*. En Windows de 64 bits los punteros miden 64 y `long` se quedó en 32. La segunda fila es el mismo procesador con otro convenio, en el que `int`, `long` y los punteros miden 32, y ese se llama ILP32 <F id="system-v-2025-amd64-psabi" en="figura 3.1" />. En la última, AVR, el procesador de los primeros Arduino, `int` tiene 16.
+
+Todas cumplen, porque <Epi c="norma">C solo fija mínimos</Epi>, 8 bits para `char`, 16 para `short` y para `int`, 32 para `long` y 64 para `long long` <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.2.5.3.2" />. De `int` dice que tiene el tamaño natural que sugiere la arquitectura <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.5, párr. 7" />. Un programa que mete 100 000 en un `int` está suponiendo más de lo que le han prometido.
+
+Cuando el número de bits importa, `<stdint.h>` tiene nombres que lo dicen. `int32_t` tiene 32 bits exactos y, si una plataforma no puede dárselos, el nombre no existe y el programa no compila. `int_least32_t` es el más pequeño que llega a 32, e `int_fast32_t`, uno que llegue a 32 y con el que se calcule rápido <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.22.1.1 a §7.22.1.3" />. El último da sorpresas. <Epi c="implementacion">En glibc sobre x86-64 ocupa ocho bytes</Epi>:
+
+<Salida ejemplo="enteros/tamanos" paso="aqui" />
+
+Falta `size_t`, el tipo de lo que da `sizeof`. No tiene signo y puede guardar el tamaño de cualquier objeto. Aquí son 64 bits y se escribe con `%zu`.
+
+Usa los de anchura exacta en lo que sale del programa, como un archivo o un mensaje de red, y en cuentas que dependan de dar la vuelta. Para contar cosas dentro del programa, `int` vale mientras quepan con holgura, y para tamaños y posiciones de un array grande, `size_t`.
+
+## Lo que hace C antes de operar
+
+<Desarrolla tema="mezclar-con-y-sin-signo" />
+
+Este programa vuelve a pasarse del máximo, ahora con `uint8_t`, el hermano sin signo de `int8_t`:
+
+<Codigo ejemplo="enteros/promociones" archivo="promociones.c" resalta="6-8" />
+
+<Predice
+  id="promocion"
+  pregunta="`a` vale 255 y es de ocho bits sin signo. ¿Qué escribe la primera línea?"
+  ejemplo="enteros/promociones"
+  paso="ejecutar"
+>
+  <Opcion salida="a + 1 = 0">`a + 1 = 0`</Opcion>
+  <Opcion salida="a + 1 = 256">`a + 1 = 256`</Opcion>
+  <Opcion salida="a + 1 = 255">`a + 1 = 255`</Opcion>
+  <Respuesta>
+  Antes de sumar, C convierte `a` en `int`, donde 256 cabe de sobra. Los ocho bits vuelven a contar cuando el resultado se guarda en `a`.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="enteros/promociones" paso="ejecutar" />
+
+<Epi c="norma">C no hace cuentas con enteros más estrechos que `int`</Epi>. Si todos los valores del tipo caben en un `int`, convierte cada operando en `int` antes de operar, y si no, en `unsigned int` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.1, párr. 2" />. Se llama *promoción entera*, y alcanza a `char`, a `short` y a `uint8_t`. (El `unsigned _BitInt(4)` de antes está exento, y por eso daba la vuelta.) También explica la tercera línea. `~b` invierte los 32 bits del `int` en que se ha convertido `b`, y los 24 de arriba salen a 1. Para quedarte con ocho, `(uint8_t)~b`.
+
+Después, si los dos operandos no son del mismo tipo, C los lleva a uno común <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.8" />:
+
+1. Si los dos llevan signo, o ninguno lo lleva, gana el más ancho.
+2. Si el que no lleva signo es igual de ancho o más, el otro se convierte y pierde el signo.
+3. Si el que lleva signo es más ancho y puede guardar todos los valores del otro, gana el que lleva signo.
+4. Si no puede, los dos pasan a la versión sin signo del que lo llevaba.
+
+(Donde pone «más ancho», la norma dice «de rango mayor», un orden que también distingue `long` de `long long` cuando miden lo mismo.) Aplica la segunda regla a una comparación que parece inocente:
+
+<Laboratorio id="lab01" escena="enteros/menos-uno-frente-a-cero" />
+
+Para comparar `-1` con `0u`, C convierte −1 en `unsigned`. Los bits no cambian, son 32 unos, y leídos sin signo valen 4 294 967 295. Con otros tipos sin signo la respuesta es la contraria:
+
+<Codigo ejemplo="enteros/con-y-sin-signo" archivo="comparar.c" resalta="7-9" />
+
+<Salida ejemplo="enteros/con-y-sin-signo" paso="ejecutar" />
+
+`unsigned short` se promociona a `int` y ya no hay mezcla. En la tercera línea manda `long`, porque con 64 bits puede guardar cualquier `unsigned int`. En Windows, donde `long` tiene 32, se aplicaría la cuarta regla y la línea acabaría en 0. GCC avisa de la primera con `-Wextra`. En C no basta con `-Wall`.
+
+Esta conversión ha abierto agujeros de seguridad. La función siguiente quiere copiar lo que le pidan con un tope de 1024 bytes, y calcula el menor de los dos números. Después guarda el resultado en un `size_t`, el tipo con el que `memcpy` recibe cuántos bytes copiar:
+
+<Codigo ejemplo="enteros/pide-menos" archivo="pide_menos.c" resalta="7,8" />
+
+<Salida ejemplo="enteros/pide-menos" paso="ejecutar" />
+
+−528 es menor que 1024, así que pasa el tope sin problemas. Al convertirse en `size_t` se vuelve un número de veinte cifras. En FreeBSD, la función `getpeername` tenía un código parecido, y quien pasaba un tamaño negativo podía llevarse una copia de la memoria del sistema operativo <F id="cmu-15213-2015-02-bits-ints" en="págs. 67 a 69" />. Aquí tampoco avisan `-Wall` ni `-Wextra`. Hay que pedir `-Wsign-conversion`.
+
+## Lo que C no promete cuando un int se pasa
+
+<Desarrolla tema="desbordar-con-signo-en-c" />
+
+Ya puedes volver al primer programa. El procesador suma uno a `0x7fffffff`, le queda `0x80000000`, y eso leído con signo es −2 147 483 648. Hasta aquí no hay nada raro. Lo raro era lo segundo, que ese número saliera mayor que 2 147 483 647.
+
+La norma de C dedica una sola frase a lo que pasa cuando el resultado de una operación no se puede representar en su tipo. <Epi c="norma">El comportamiento no está definido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 5" />. Los enteros sin signo se libran porque para ellos la vuelta es el resultado. Para un `int` no hay vuelta que valga, haga lo que haga el procesador, y cuando un programa se mete en un comportamiento indefinido la norma ya no le exige nada al compilador <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.5.3" />.
+
+Ponte en el lugar del compilador ante `x + 1 > x`, y razona por casos, como propone John Regehr con esta misma línea <F id="04-guia_curso-2010-regehr-ub" en="«Type 2 Functions»" />. Si `x` es cualquier `int` menos el mayor, la respuesta es sí. Si es el mayor, ninguna respuesta está mal, porque la norma no pide nada. Contestar que sí vale en los dos casos, y para eso no hace falta ni mirar `x`. La función `crece`, que solo contiene `return x + 1 > x;`, se queda en esto:
+
+<Salida ejemplo="enteros/uno-mas" paso="ensamblador" />
+
+Pone un 1 en el registro donde se devuelve el resultado y vuelve, sin sumar ni comparar. De ahí sale la contradicción del principio. GCC mandó hacer la suma, porque había que imprimirla, y contestó a la pregunta sin mirarla. <Epi c="observacion">GCC 15.2 lo hace incluso con `-O0`; Clang 21, solo cuando optimiza</Epi>, y por eso sin optimizar daba «no».
+
+Los compiladores aprovechan esto porque les sirve para algo. Este bucle da `n + 1` vueltas:
+
+<Codigo ejemplo="enteros/bucle" archivo="vueltas.c" resalta="3" />
+
+¿Seguro que son `n + 1`? Si `n` es `INT_MAX` y los enteros dan la vuelta, `i <= n` es cierto para cualquier `i` y el bucle no acaba nunca. Si desbordar es indefinido, ese caso no cuenta, y GCC puede tirar el bucle y devolver `n + 1`:
+
+<Salida ejemplo="enteros/bucle" paso="suponer" />
+
+Con la opción `-fwrapv` le prometes al compilador que los `int` dan la vuelta al sumar, restar y multiplicar <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.18" />. Entonces tiene que contar con ese caso, y el bucle se queda. Hacia el final verás un salto, `jge`, que vuelve hacia arriba:
+
+<Salida ejemplo="enteros/bucle" paso="fwrapv" />
+
+Chris Lattner, uno de los autores de LLVM, ponía este mismo bucle como ejemplo de lo que se gana al dejar sin definir el desbordamiento con signo <F id="04-guia_curso-2011-lattner-ub" en="«Signed integer overflow»" />.
+
+### Comprobar la suma antes de hacerla
+
+Quieres sumar 100 a un `int` y avisar si no cabe. Hace un rato has visto una comprobación que funciona, sumar y ver si el resultado es menor que un sumando:
+
+<Codigo ejemplo="enteros/comprobar" archivo="tarde.c" resalta="5,6" />
+
+<Predice
+  id="comprobar-tarde"
+  pregunta="Lo compilas con GCC y `-O2`. ¿Qué escribe `sumar_cien(INT_MAX)`?"
+  ejemplo="enteros/comprobar"
+  paso="tarde"
+>
+  <Opcion salida="2147483647 + 100 no cabe">`2147483647 + 100 no cabe`</Opcion>
+  <Opcion salida="2147483647 + 100 = -2147483549">`2147483647 + 100 = -2147483549`</Opcion>
+  <Respuesta>
+  Con enteros sin signo la comprobación era buena. Con `int`, `x + 100 < x` solo puede ser cierto si la suma ha desbordado, y ese caso no cuenta, así que GCC lo da por falso y borra el `if`.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="enteros/comprobar" paso="tarde" />
+
+Es la misma idea del informe de 2007. Quien la probara sin optimizar no vería nada raro, porque con `-O0` los dos compiladores la respetan y el programa avisa. Para cazarla está el detector de comportamiento indefinido que llevan los dos. Con `-fsanitize=undefined`, el compilador añade comprobaciones propias a estas operaciones y el programa se queja en cuanto una se pasa (de paso, GCC deja de borrar el `if`, y por eso aquí sí sale «no cabe»):
+
+<Salida ejemplo="enteros/comprobar" paso="vigilar" />
+
+La pregunta hay que hacerla antes de sumar. `INT_MAX - 100` cabe, así que `x > INT_MAX - 100` contesta lo mismo sin desbordar nada. Si los dos números son variables, C23 trae `ckd_add`, que suma, guarda el resultado y devuelve si se ha pasado <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.20.1" />:
+
+<Codigo ejemplo="enteros/comprobar" archivo="antes.c" resalta="6,15" />
+
+<Salida ejemplo="enteros/comprobar" paso="antes" />
+
+`&suma` le da a `ckd_add` la dirección en la que tiene que escribir. Existen también `ckd_sub` y `ckd_mul`, y GCC y Clang tenían ya las suyas, `__builtin_add_overflow` y compañía.
+
+### Cuándo se puede contar con el resultado
+
+Las reglas que han ido saliendo caben en una tabla. El tipo que cuenta es el de después de las promociones:
+
+<Comparativa titulo="Qué promete C23 cuando una operación entera se sale de lo normal">
+
+| Lo que hace el programa | Lo que promete C23 |
+|---|---|
+| `+`, `-` o `*` sin signo que no cabe | La vuelta, módulo $2^n$ <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.5, párr. 11" /> |
+| `+`, `-` o `*` con signo que no cabe, o cambiar de signo al más negativo | Nada, es indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 5" /> |
+| Dividir entre cero | Nada, es indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.6, párr. 6" /> |
+| El más negativo entre −1, el cociente o el resto | Nada, es indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.6, párr. 7" /> |
+| Convertir a un tipo sin signo donde no cabe | La vuelta, módulo $2^n$ <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.3, párr. 2" /> |
+| Convertir a un tipo con signo donde no cabe | Lo que decida cada implementación, que tiene que contarlo <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.3, párr. 3" /> |
+| `>>` de un número negativo | Lo que decida cada implementación <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.8, párr. 5" /> |
+| `<<` de un número negativo, o con signo que no cabe | Nada, es indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.8, párr. 4" /> |
+| Desplazar una cantidad negativa, o tantos lugares como bits o más | Nada, es indefinido, con signo y sin él <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.8, párr. 3" /> |
+
+</Comparativa>
+
+<Nota titulo="En otros lenguajes la tabla es distinta">
+
+C++ comparte casi toda la tabla y ha ido cerrando huecos. Desde 2020, convertir a un tipo con signo da la vuelta, `>>` copia el signo y `<<` está definido también con negativos, todo por norma. Sumar por encima del máximo de un `int` sigue siendo indefinido <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.2, nota 2, §7.3.9 y §7.6.7" />. Java no deja nada sin definir, sus enteros dan la vuelta sin avisar <F id="09-2026-jls27" en="§4.2.2" />. En Rust, pasarse es un error, y el programa se detiene si se compiló para depurar <F id="10-2026-the-rust-reference-print" en="«Overflow»" />.
+
+</Nota>
+
+La frase sobre las promociones no está de adorno. En esta función no hay más que tipos sin signo:
+
+<Codigo ejemplo="enteros/area" archivo="area.c" resalta="5" />
+
+<Salida ejemplo="enteros/area" paso="vigilar" />
+
+`ancho` y `alto` son `uint16_t`, así que C los convierte en `int` antes de multiplicar, y 65 535 · 65 535 no cabe en un `int` de 32 bits. El número que sale es el correcto, pero la norma no lo respalda. `(uint32_t)ancho * alto` hace la cuenta sin signo y lo arregla. A veces la promoción estropea y a veces salva. Aquí puedes ver las dos cosas:
+
+<Laboratorio id="lab01" escena="enteros/menos-el-minimo" />
+
+Y sobre quién llevaba razón en 2007, el compilador cumplía la norma y el programador había escrito una comprobación que en su máquina funcionaba. El capítulo de <C id="comportamiento-indefinido">comportamiento indefinido</C> vuelve a esa discusión con todo lo que hay en juego.
+
+## El menor int no se puede escribir tal cual
+
+<Desarrolla tema="escribir-el-minimo" />
+
+Abre `limits.h` y busca `INT_MIN`. En esta máquina pone `(-INT_MAX - 1)`. Parece un rodeo para no escribir −2147483648, y lo es, porque en C ese número no se puede escribir de un tirón.
+
+C no tiene constantes negativas. `-2147483648` son dos cosas, el operador `-` y la constante `2147483648`. El compilador elige primero el tipo de la constante, que no cabe en un `int`, así que pasa a `long` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4.4.2, párr. 6" />. Después le cambia el signo. El valor es el que querías, con otro tipo:
+
+<Salida ejemplo="enteros/escribir-el-minimo" paso="ejecutar" />
+
+`-INT_MAX - 1` se queda dentro de los `int` en cada paso. La última línea enseña la otra trampa. Las constantes hexadecimales prueban también los tipos sin signo, y `0x80000000`, que tiene los mismos bits que `INT_MIN`, es un `unsigned int` positivo.
+
+En C de 1990 el rodeo era más necesario. No existía `long long`, y con `long` de 32 bits la constante 2147483648 acababa siendo `unsigned long`. Al cambiarle el signo seguía sin tenerlo, y daba otra vez 2147483648. Es lo que cuentan Bryant y O'Hallaron, que lo llaman una interacción curiosa entre la asimetría del complemento a dos y las reglas de conversión de C <F id="csapp3e-2014-waside-tmin" en="págs. 1 y 2" />. GCC todavía sabe compilar aquel C. La línea es `int es_positivo = -2147483648 > 0;`, y el `.long 1` de la salida es el valor que ha calculado, o sea, cierto:
+
+<Salida ejemplo="enteros/escribir-el-minimo" paso="noventa" />
+
+## Los mismos bits, leídos de todas las maneras
+
+<Desarrolla tema="enteros-bit-a-bit" />
+
+En la mesa del laboratorio puedes poner los bits que quieras y ver a la vez el número con signo, el número sin signo, las banderas que deja el procesador y lo que promete C. Lleva esto pensado antes de tocar:
+
+- Pon `10000000` en los dos operandos, con ocho bits, y súmalos. Predice el resultado y las dos banderas. Luego cambia un solo bit para que se apague la del acarreo.
+- Deja quietos los bits y cambia el tipo de C de cada operando. El resultado y las banderas no se mueven. Mira qué le pasa al veredicto de C.
+- Pasa de 8 a 32 bits la misma suma. En la máquina hay desbordamiento con 8 y no con 32. En C no lo hay con ninguna de las dos anchuras. ¿Por qué?
+
+<Laboratorio id="lab01" escena="enteros/libre" />
+
+La última es la promoción. Con operandos de ocho bits, C ha sumado dos `int`, y ahí cabe de sobra. La suma de ocho bits que ves arriba solo aparece si guardas el resultado en una variable de ocho bits.
+
+## Ejercicios
+
+<Ejercicio id="menos-cinco" titulo="Menos cinco, con ocho y con dieciséis bits" tipo="lapiz">
+
+Escribe −5 en complemento a dos con ocho bits, en binario y en hexadecimal. Extiéndelo a dieciséis. Después suma −5 + 3 con ocho bits y di qué valen el acarreo, el desbordamiento, la bandera de signo y la de cero.
+
+<Pista>
+
+Parte del 5, invierte y suma uno. Para el desbordamiento mira solo los signos.
+
+</Pista>
+
+<Solucion>
+
+5 es `00000101`. Invertido, `11111010`, y al sumarle uno, `11111011`, que es `0xfb`. Con dieciséis bits se copia el signo y queda `1111111111111011`, `0xfffb`. Si pones ceros te sale 251, que es el error más corriente.
+
+`11111011` + `00000011` = `11111110`, que es −2. No sale ningún 1 de la última columna, así que no hay acarreo. Los sumandos tienen signos distintos, así que no puede haber desbordamiento. La de signo está encendida porque el bit de la izquierda es 1, y la de cero, apagada.
+
+Para comprobar la lectura del patrón, suma sus pesos: −128 + 64 + 32 + 16 + 8 + 2 + 1 = −5.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="leer-un-volcado" titulo="Un número en un volcado de memoria" tipo="lapiz">
+
+Un depurador te enseña que un `int` vale `0xfffffe0c`. ¿Qué número es? ¿Y si la variable fuera `unsigned`?
+
+<Pista>
+
+Para cambiar de signo no hace falta pasar a decimal. Invierte cada cifra hexadecimal (la cifra y su inversa suman `f`) y suma uno.
+
+</Pista>
+
+<Solucion>
+
+Empieza por `f`, así que el bit de la izquierda es 1 y el `int` es negativo. Invertido es `0x000001f3`, y al sumar uno, `0x000001f4`. Eso es 1 · 256 + 15 · 16 + 4 = 500, luego el número es −500. Leído sin signo es 2³² − 500 = 4 294 966 796.
+
+Una fila de efes al principio de un `int` es casi siempre un negativo pequeño. Con el tiempo se reconocen sin calcular, y `0xffffffff` es −1.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-costura-y-la-otra" titulo="Cruzar una costura sin tocar la otra" tipo="instrumento">
+
+En el laboratorio, con ocho bits, busca una suma que encienda el acarreo y deje apagado el desbordamiento. Luego una al revés. Escribe qué tienen que cumplir los operandos en cada caso, para poder dar otros diez ejemplos sin probar.
+
+<Pista>
+
+El desbordamiento solo es posible si los dos operandos empiezan por el mismo bit.
+
+</Pista>
+
+<Solucion>
+
+Acarreo sin desbordamiento: `0xff` + `0x01`, o cualquier pareja de signos distintos cuya suma no sea negativa. Sin signo se pasan de 255 y con signo la suma cabe. También valen dos negativos cuya suma no baje de −128, como −1 y −2.
+
+Desbordamiento sin acarreo: `0x64` + `0x64`, o sea, 100 + 100. Valen dos positivos que sumen más de 127. Sin signo no hay problema, porque 200 cabe en ocho bits.
+
+Dos positivos no pueden dar acarreo, porque lo más que suman es 127 + 127 = 254. Dos negativos lo dan sin remedio, porque sin signo son 128 o más cada uno. Para encender las dos hace falta que sean negativos y sumen menos de −128.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="preguntar-si-cabe" titulo="Saber si una suma cabe sin hacerla" tipo="codigo">
+
+Escribe en C una función `int cabe(int a, int b)` que devuelva 1 si `a + b` cabe en un `int` y 0 si no. No puede desbordar ella misma ni usar un tipo más ancho. Compruébala contra `ckd_add` con valores del límite.
+
+<Pista>
+
+Separa los casos según el signo de `b`. Si es positivo, solo puedes pasarte por arriba.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="enteros/suma-comprobada" archivo="suma.c" />
+
+Si `b` es positivo, `INT_MAX - b` cabe y la suma cabe cuando `a` no lo supera. Si `b` es cero o negativo, `INT_MIN - b` sube desde el mínimo, así que también cabe. El programa compara la función con `ckd_add` en las 81 parejas que salen de nueve valores, compilado con el detector y con orden de pararse si algo desborda:
+
+<Salida ejemplo="enteros/suma-comprobada" paso="gcc" />
+
+El fallo más probable es usar una sola de las dos restas. `INT_MAX - b` con `b` negativo desborda, y entonces la función que tenía que evitar el comportamiento indefinido lo provoca.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-media" titulo="La media de dos números" tipo="codigo">
+
+`(a + b) / 2` da bien la media de 200 y 100 aunque sean `uint8_t`, donde 300 no cabe. Con 3 000 000 000 y 2 000 000 000 en `unsigned` da 352 516 352. Explica las dos cosas y arregla la segunda sin usar un tipo más ancho.
+
+<Pista>
+
+La media está a la mitad del camino entre los dos números, y ese camino sí cabe.
+
+</Pista>
+
+<Solucion>
+
+Los `uint8_t` se promocionan a `int` antes de sumar, 300 cabe y la división da 150. `unsigned` no se promociona, la suma da la vuelta y queda 5 000 000 000 − 4 294 967 296 = 705 032 704, cuya mitad es lo que sale.
+
+Si `c` es el mayor, `d + (c - d) / 2` no se sale en ningún paso, porque `c - d` es menor que `c` y al sumar la mitad a `d` no se pasa de `c`.
+
+<Codigo ejemplo="enteros/media" archivo="media.c" resalta="11,12" />
+
+<Salida ejemplo="enteros/media" paso="ejecutar" />
+
+Hay que saber cuál de los dos es mayor. Si `d` fuera el mayor, `c - d` daría la vuelta.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-mil-millones" titulo="Contar tres mil millones de partículas" tipo="diseno">
+
+La simulación de partículas va a crecer hasta 3 · 10⁹ partículas. Hay que elegir el tipo de la variable que las cuenta y el del número que identifica a cada una, que se guarda dentro de la partícula. El programa se compila en Linux y en Windows. Compara `int`, `unsigned`, `long`, `uint32_t` e `int64_t`.
+
+<Pista>
+
+Mira qué garantiza la norma, qué da cada plataforma, cuántos bytes cuesta y qué cuentas vas a hacer con el número.
+
+</Pista>
+
+<Solucion>
+
+`int` no llega, ni con 32 bits, que se quedan en 2 147 483 647. `long` llega en Linux y no en Windows, así que queda descartado por la peor razón, que es que funciona donde lo pruebas. `unsigned` llega en las dos plataformas, aunque la norma solo le garantice 16 bits, y `uint32_t` dice lo que estás suponiendo. El tope de los dos es 4 294 967 295.
+
+Para el contador hay uno solo, y ocho bytes no se notan. `int64_t` es la elección tranquila. Admite restas negativas, se compara sin sorpresas con los `int` y no se va a llenar.
+
+Para el identificador la cuenta es otra, porque se repite en cada partícula. Con 3 · 10⁹, pasar de cuatro bytes a ocho son 12 GB más. `uint32_t` es razonable si con él solo se compara y se accede a un array. Hay que evitar las restas entre identificadores, que sin signo no salen negativas, y los bucles que cuentan hacia atrás con `i >= 0`, que con un tipo sin signo es cierto para cualquier `i` y no terminan. Y hay que decidir qué pasa al llegar a 4 294 967 295, porque el siguiente es el 0 y ya tiene dueño.
+
+</Solucion>
+
+</Ejercicio>
+
+## De qué está hecho un bit
+
+Las cuentas de este capítulo salen igual con papel, con los relés de Shannon o con piedras blancas y negras, porque en ningún paso ha importado qué es un 0 y qué es un 1. Pero cuando el primer programa sumó uno a `INT_MAX`, algo dentro del procesador recogió 64 bits, los combinó columna a columna, se llevó las que tocaban y dejó 32 en un registro.
+
+Ese algo tiene que poder quedarse en una de dos posiciones y cambiar según cómo estén otros dos. Con qué se construye, y por qué dos posiciones y no diez, se cuenta en <C id="transistores-y-puertas">Del interruptor a la puerta</C>.

@@ -1,0 +1,21 @@
+{
+  "id": "fallos-de-pagina/tres-cuentas",
+  "titulo": "Direcciones reservadas, memoria comprometida y memoria residente en un mismo programa",
+  "archivos": [
+    "cuentas.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 cuentas.c -o cuentas && ./cuentas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quitar B"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

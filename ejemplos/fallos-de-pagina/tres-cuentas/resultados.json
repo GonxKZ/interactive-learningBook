@@ -1,0 +1,29 @@
+{
+  "id": "fallos-de-pagina/tres-cuentas",
+  "huella": "c26110a23a49caa5263332986d7ae8930b5c68e0100e9803bd37be7274c5da08",
+  "huellas": {
+    "manifiesto": "59a43811cab17797a236525047f12d0981490ddff48ad297b45f512f3fbdfd11",
+    "archivos": [
+      {
+        "nombre": "cuentas.c",
+        "huella": "c023702155be3b3f83f3e506506bbf212dfabe0c40dd11da2b0084c1c79bd6ed"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:19:13.601Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 cuentas.c -o cuentas && ./cuentas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(en MiB)                             reserv compro reside\nal empezar                                2      0      1\nA: 1 GiB sin permisos                  1026      0      1\nB: 1 GiB para leer y escribir          2050   1024      1\nescribir en 100 MiB de B               2050   1024    101\ndar permisos a 512 MiB de A            2050   1536    101\ndecir que B ya no hace falta           2050   1536      1\nquitar B                               1026    512      1\n",
+      "errores": ""
+    }
+  ]
+}

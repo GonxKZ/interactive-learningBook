@@ -1,0 +1,45 @@
+{
+  "id": "fallos-de-pagina/motivo-del-fallo",
+  "huella": "01d7e45ec0f18ac59f62fb2a8f4bf41feffde63f7a4e88e7af38d5a50fcb2a27",
+  "huellas": {
+    "manifiesto": "a106f0d5a9e9cd0f526475787b5fdeed029dcaeb96a60a9437d51081d33ed718",
+    "archivos": [
+      {
+        "nombre": "motivo.c",
+        "huella": "fd998a8af33db9f7895bcd0114a80ef8c01fc9a571499e1e99620d259cecc636"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:17:37.142Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-estrenar",
+      "orden": "gcc -std=gnu23 -Wall -O2 motivo.c -o motivo && ./motivo 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p[0] = 1, sin haber leído antes\n  dirección del fallo ‹A›\n  código 6: no hay traducción, al escribir, desde modo usuario\n  señal 11, SEGV_ACCERR: la región no permite ese acceso\n",
+      "errores": ""
+    },
+    {
+      "id": "ya-leida",
+      "orden": "./motivo 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p[0] = 1, después de leer p[0]\n  dirección del fallo ‹A›\n  código 7: hay traducción y no lo permite, al escribir, desde modo usuario\n  señal 11, SEGV_ACCERR: la región no permite ese acceso\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-region",
+      "orden": "./motivo 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leer p[0] después de munmap\n  dirección del fallo ‹A›\n  código 4: no hay traducción, al leer, desde modo usuario\n  señal 11, SEGV_MAPERR: ninguna región contiene esa dirección\n",
+      "errores": ""
+    }
+  ]
+}

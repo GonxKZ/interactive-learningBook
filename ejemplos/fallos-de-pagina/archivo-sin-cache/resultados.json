@@ -1,0 +1,29 @@
+{
+  "id": "fallos-de-pagina/archivo-sin-cache",
+  "huella": "4e9d0de3a7a95662255ec2c271c0a020e33eaf6adfb16bd7d7c86def4f824fed",
+  "huellas": {
+    "manifiesto": "bc694d601d35f55be6119a524ace1602c0dd86c420fabc16f262e951d4ced432",
+    "archivos": [
+      {
+        "nombre": "leer.c",
+        "huella": "86af680cb2fa273dbd7630f9ecc60adbab938a33ce3e2a292ee8bc0eced25056"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:17:57.091Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 leer.c -o leer && ./leer /usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(para que todo esté en marcha)      85 menores    1 mayores    12.24 ms\ndel disco, sin adelantarse            0 menores 2560 mayores    57.90 ms\nya en memoria, sin adelantarse      160 menores    0 mayores     0.64 ms\ndel disco, como siempre              83 menores    1 mayores     9.06 ms\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "fallos-de-pagina/programa-vacio",
+  "huella": "99961e793f2497f1858e8743af235bfe77b842a68d150620ba6f4579a1a800cf",
+  "huellas": {
+    "manifiesto": "beddb58c18b7006252b443ae1188a49fd1d836b60c3cca235be9eef40c5fb52a",
+    "archivos": [
+      {
+        "nombre": "nada.c",
+        "huella": "b8c1309d42645c08ee359ea7b28a851dc99fe1e9b8e34e365e67d917b795652c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:17:31.955Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -O2 nada.c -o nada && /usr/bin/time -f \"%R fallos menores, %F fallos mayores\" ./nada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "74 fallos menores, 0 fallos mayores\n"
+    }
+  ]
+}

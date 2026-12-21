@@ -1,0 +1,29 @@
+{
+  "id": "fallos-de-pagina/prometer-de-mas",
+  "huella": "789bfda0921abaaa93a08b6d037da883cd1c5ba2af77b23839cda6e831043d84",
+  "huellas": {
+    "manifiesto": "6b855f7c34f0971c3a14fcf114a595d0ffcfc36c145fdba532c6c6a033872968",
+    "archivos": [
+      {
+        "nombre": "prometer.c",
+        "huella": "7e98bf4656a72a49abc24518ab7741fad6c4e1c3eeac11f0931e874c93ea1e2f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:17:47.629Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 prometer.c -o prometer && ./prometer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "40 GiB de una vez: denegados\nde 10 en 10 GiB: 200 GiB concedidos\n",
+      "errores": ""
+    }
+  ]
+}

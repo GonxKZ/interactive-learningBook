@@ -36,6 +36,13 @@ describe('dos datos planos iguales', () => {
     expect(mismoDato({ a: { b: [1] } }, { a: { b: [2] } })).toBe(false);
   });
 
+  it('un hueco de una lista vale lo mismo que indefinido, y nada más', () => {
+    const conHueco = Object.assign([1], { length: 3, 2: 3 });
+    expect(mismoDato(conHueco, [1, undefined, 3])).toBe(true);
+    expect(mismoDato(conHueco, [1, 2, 3])).toBe(false);
+    expect(mismoDato([1, 2, 3], conHueco)).toBe(false);
+  });
+
   it('lo que no es un dato plano solo es igual a sí mismo', () => {
     const mapa = new Map([[1, 2]]);
     expect(mismoDato(mapa, mapa)).toBe(true);

@@ -19,7 +19,7 @@ const problemas = (escrito: Partial<EjercicioEscrito>, veces = 1): readonly stri
         { clase: 'solucion', contenido: '<p>En el bloque.</p>' },
       ],
       sobra: '',
-      dentroDeUnParrafo: false,
+      pegada: false,
       ...escrito,
     });
   }
@@ -79,9 +79,26 @@ describe('lo que se comprueba de un ejercicio', () => {
   });
 
   it('una pieza pegada al texto y un texto entre las piezas se señalan', () => {
-    expect(problemas({ dentroDeUnParrafo: true, sobra: 'Suelto' })).toEqual([
-      '<Ejercicio id="sombra">: una <Pista> o la <Solucion> va en el mismo párrafo que el texto. Se esperaba una línea en blanco antes y otra después de cada una.',
+    expect(problemas({ pegada: true, sobra: 'Suelto' })).toEqual([
+      '<Ejercicio id="sombra">: una <Pista> o la <Solucion> se ha quedado dentro del párrafo, la lista o la cita de encima. Se esperaba una línea en blanco antes y otra después de cada una.',
       '<Ejercicio id="sombra">: hay texto detrás de la primera <Pista>: «Suelto». Se esperaba todo el enunciado antes de las pistas, y lo demás dentro de ellas o de la solución.',
+    ]);
+  });
+
+  it('una pista o una solución vacías no se quedan calladas', () => {
+    const vacia = '<Ejercicio id="sombra">: hay una <Pista> o una <Solucion> sin nada dentro. ';
+    const solucion = { clase: 'solucion', contenido: '<p>En el bloque.</p>' } as const;
+    expect(problemas({ piezas: [{ clase: 'pista', contenido: '' }, solucion] })).toEqual([
+      `${vacia}Se esperaba su texto entre las dos etiquetas.`,
+    ]);
+    expect(problemas({ piezas: [{ clase: 'solucion', contenido: '<p> </p>' }] })).toEqual([
+      `${vacia}Se esperaba su texto entre las dos etiquetas.`,
+    ]);
+  });
+
+  it('con espacios o mayúsculas en el id, el enlace y el título del ejercicio dejarían de funcionar', () => {
+    expect(problemas({ id: 'Busca la sombra' })).toEqual([
+      '<Ejercicio id="Busca la sombra">: ese id no sirve para enlazarlo. Se esperaban minúsculas sin tildes y palabras unidas por guiones, como «cuenta-los-objetos».',
     ]);
   });
 

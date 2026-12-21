@@ -42,7 +42,7 @@ describe('las piezas que recoge el componente que las rodea', () => {
         { clase: 'solucion', contenido: '<p>Cinco.</p>' },
       ],
       sobra: 'Suelto',
-      dentroDeUnParrafo: false,
+      pegada: false,
     });
   });
 
@@ -51,7 +51,7 @@ describe('las piezas que recoge el componente que las rodea', () => {
       antes: '<p>¿Cuántos hay?</p>',
       piezas: [],
       sobra: '',
-      dentroDeUnParrafo: false,
+      pegada: false,
     });
   });
 
@@ -62,7 +62,20 @@ describe('las piezas que recoge el componente que las rodea', () => {
       antes: '<p>¿Cuántos hay?</p>',
       piezas: [{ clase: 'pista', contenido: 'Cuenta.' }],
       sobra: '',
-      dentroDeUnParrafo: true,
+      pegada: true,
+    });
+  });
+
+  it('pegada a una lista o a una cita, MDX la mete dentro: se cierra lo que quedaba abierto, y se avisa', () => {
+    const pagina = {};
+    const pista = dejarPieza(pagina, { clase: 'pista', contenido: 'Cuenta.' });
+    expect(separarPiezas(pagina, `<ol><li>Uno</li><li>Dos\n${pista}</li></ol>`)).toMatchObject({
+      antes: '<ol><li>Uno</li><li>Dos</li></ol>',
+      pegada: true,
+    });
+    expect(separarPiezas(pagina, `<blockquote><p>Uno\n${pista}</p></blockquote>`)).toMatchObject({
+      antes: '<blockquote><p>Uno</p></blockquote>',
+      pegada: true,
     });
   });
 });

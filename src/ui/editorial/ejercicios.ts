@@ -1,4 +1,5 @@
 /** Lo que `<Ejercicio>` sabe de sí mismo después de dibujar su contenido, y lo que se le comprueba. */
+import { esNombreEstable } from '#dominio/compartido/identificadores.ts';
 import { esperado } from './alcance.ts';
 import type { Alcance } from './alcance.ts';
 import type { Separado } from './piezas.ts';
@@ -42,7 +43,7 @@ const diceAlgo = (html: string): boolean =>
 
 /** `<Ejercicio>`: un id único en la página, un enunciado, las pistas que haga falta y una solución. */
 export function comprobarEjercicio(alcance: Alcance, ejercicio: EjercicioEscrito): void {
-  const { id, tipo, antes, piezas, sobra, dentroDeUnParrafo } = ejercicio;
+  const { id, tipo, antes, piezas, sobra, pegada } = ejercicio;
   const anotar = (problema: string, que: string) => {
     alcance.anotar({ componente: 'Ejercicio', atributo: 'id', valor: id, problema, esperado: que });
   };
@@ -52,6 +53,12 @@ export function comprobarEjercicio(alcance: Alcance, ejercicio: EjercicioEscrito
       'Se esperaba un id distinto para cada uno: con él se recuerda lo que hizo el lector.',
     );
     return;
+  }
+  if (!esNombreEstable(id)) {
+    anotar(
+      'ese id no sirve para enlazarlo',
+      'Se esperaban minúsculas sin tildes y palabras unidas por guiones, como «cuenta-los-objetos».',
+    );
   }
   if (!esClaseDeEjercicio(tipo)) {
     alcance.anotar({
@@ -69,9 +76,9 @@ export function comprobarEjercicio(alcance: Alcance, ejercicio: EjercicioEscrito
   if (!diceAlgo(antes)) {
     anotar('no tiene enunciado', 'Se esperaba el enunciado antes de la primera <Pista>.');
   }
-  if (dentroDeUnParrafo) {
+  if (pegada) {
     anotar(
-      'una <Pista> o la <Solucion> va en el mismo párrafo que el texto',
+      'una <Pista> o la <Solucion> se ha quedado dentro del párrafo, la lista o la cita de encima',
       'Se esperaba una línea en blanco antes y otra después de cada una.',
     );
   }
@@ -79,6 +86,12 @@ export function comprobarEjercicio(alcance: Alcance, ejercicio: EjercicioEscrito
     anotar(
       `hay texto detrás de la primera <Pista>: «${sobra}»`,
       'Se esperaba todo el enunciado antes de las pistas, y lo demás dentro de ellas o de la solución.',
+    );
+  }
+  if (piezas.some(({ contenido }) => !diceAlgo(contenido))) {
+    anotar(
+      'hay una <Pista> o una <Solucion> sin nada dentro',
+      'Se esperaba su texto entre las dos etiquetas.',
     );
   }
   if (piezas.some(({ clase }) => clase === 'opcion' || clase === 'respuesta')) {

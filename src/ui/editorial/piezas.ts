@@ -56,19 +56,29 @@ export interface Separado {
   readonly piezas: readonly Pieza[];
   /** Texto suelto entre las piezas o detrás de ellas. */
   readonly sobra: string;
-  /** Una pieza va en el mismo párrafo que el texto: falta una línea en blanco en el capítulo. */
-  readonly dentroDeUnParrafo: boolean;
+  /** Una pieza ha caído dentro del párrafo, la lista o la cita de encima: falta una línea en blanco. */
+  readonly pegada: boolean;
+}
+
+/** Las etiquetas de un párrafo, una lista o una cita que quedan por cerrar, de dentro afuera. */
+function porCerrar(html: string): readonly string[] {
+  const abiertas: string[] = [];
+  for (const [, cierra, etiqueta = ''] of html.matchAll(/<(\/?)(p|ul|ol|li|blockquote)(?=[\s>])/gu)) {
+    if (cierra === '') abiertas.unshift(etiqueta);
+    else abiertas.shift();
+  }
+  return abiertas;
 }
 
 /** Como `recogerPiezas`, pero con texto propio delante de la primera, que se conserva tal cual. */
 export function separarPiezas(pagina: object, html: string): Separado {
   const corte = html.indexOf(SEPARADOR);
   const antes = (corte === -1 ? html : html.slice(0, corte)).trim();
-  const dentroDeUnParrafo = corte !== -1 && antes.lastIndexOf('<p>') > antes.lastIndexOf('</p>');
+  const abiertas = corte === -1 ? [] : porCerrar(antes);
   return {
-    antes: dentroDeUnParrafo ? `${antes}</p>` : antes,
+    antes: antes + abiertas.map((etiqueta) => `</${etiqueta}>`).join(''),
     ...recogerPiezas(pagina, corte === -1 ? '' : html.slice(corte)),
-    dentroDeUnParrafo,
+    pegada: abiertas.length > 0,
   };
 }
 

@@ -3,7 +3,8 @@
   "titulo": "Rust no pregunta por el tipo",
   "archivos": [
     "dos.rs",
-    "crudo.rs"
+    "crudo.rs",
+    "dos-tipos.rs"
   ],
   "pasos": [
     {
@@ -45,6 +46,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "noalias"
+        }
+      }
+    },
+    {
+      "id": "dos-tipos",
+      "titulo": "Un puntero crudo a i32 y otro a f32, optimizado",
+      "orden": "rustc --edition 2024 -O dos-tipos.rs && ./dos-tipos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "f devuelve 0"
         }
       }
     }

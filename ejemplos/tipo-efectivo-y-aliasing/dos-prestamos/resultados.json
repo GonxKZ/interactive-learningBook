@@ -1,8 +1,8 @@
 {
   "id": "tipo-efectivo-y-aliasing/dos-prestamos",
-  "huella": "71469a9ca14168f654d4ae4e4c6f79bcc603904ac9406231cfc9a927cbdc4b46",
+  "huella": "7cda9faf82706bc1d91dc91461d89b88645b367ce5c4ca818e2cc31665cf4946",
   "huellas": {
-    "manifiesto": "d62288424e73198871e1321e649af9a650dbb079b0aed397e3fcaef7dbed30e7",
+    "manifiesto": "73ca0805138f2b210bc169a8a6a1b9e7a26891355b78f954ed014a5925f196ac",
     "archivos": [
       {
         "nombre": "dos.rs",
@@ -11,10 +11,14 @@
       {
         "nombre": "crudo.rs",
         "huella": "bee69c69bcaf8f9d6fa7e44969ddc522cc20da54121c81c511d54d382230eeab"
+      },
+      {
+        "nombre": "dos-tipos.rs",
+        "huella": "bc93739a5455c151313efb6540d4e590dedf4937eff01d5ddc138e6422b99280"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:11:49.943Z",
+  "ejecutado": "2026-12-21T23:18:57.225Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -51,6 +55,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "noalias nofree noundef nonnull writeonly align 4 captures(none) dereferenceable(4) initializes((0, 4)) %primero\nnoalias nofree noundef nonnull writeonly align 4 captures(none) dereferenceable(4) initializes((0, 4)) %segundo\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-tipos",
+      "orden": "rustc --edition 2024 -O dos-tipos.rs && ./dos-tipos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "f devuelve 0 y x vale 0\n",
       "errores": ""
     }
   ]

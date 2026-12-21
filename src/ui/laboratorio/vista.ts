@@ -64,6 +64,16 @@ export interface PropiedadesDeVista<Configuracion, Estado, Accion, Suceso> {
   readonly irA: ((paso: number) => void) | null;
 }
 
+/** Un dato que va de una pieza a otra en un paso. */
+export interface Viaje {
+  readonly desde: IdPieza;
+  readonly hacia: IdPieza;
+  /** Lo que se ve viajar: «42», «0x7f10», «libre». */
+  readonly que: string;
+  /** Qué parte del paso ocupa, si en el mismo van varios seguidos: primero `[0, 0.5]`, después `[0.5, 1]`. */
+  readonly tramo?: readonly [number, number];
+}
+
 /** Las propiedades de la vista de una mesa, a partir de la propia mesa: `PropsDeVista<typeof mesaDelTurno>`. */
 export type PropsDeVista<M> =
   M extends Mesa<infer Configuracion, infer Estado, infer Accion, infer Suceso>
@@ -118,6 +128,15 @@ export type Ajuste<Configuracion> = {
 
 export interface Dibujo<Configuracion, Estado, Accion, Suceso> {
   readonly Vista: ComponentType<PropiedadesDeVista<Configuracion, Estado, Accion, Suceso>>;
+  /**
+   * Qué datos se mueven en un paso. El banco los lleva de una pieza a otra, por la flecha que las una si está
+   * dibujada, y el valor de la que recibe no cambia hasta que llegan. Al rebobinar vuelven por donde fueron.
+   */
+  readonly viajes?: (paso: {
+    readonly sucesos: readonly Suceso[];
+    readonly anterior: Estado;
+    readonly estado: Estado;
+  }) => readonly Viaje[];
   /** Lo que se puede cambiar antes de empezar, en las escenas que diga `ajustables`. */
   readonly ajustes?: readonly Ajuste<Configuracion>[];
   /** Escenas que enseñan los ajustes. Por omisión, solo `libre`. */

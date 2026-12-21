@@ -18,10 +18,8 @@ const encontrada = instrumento === undefined ? null : buscarEscenaDeInstrumento(
 if (encontrada !== null && 'error' in encontrada) throw new Error(encontrada.error);
 ---
 
-{
-  instrumento !== undefined && encontrada !== null && 'escena' in encontrada ? (
-    <Mesa mesa={instrumento.ficha.id} escena={encontrada.escena} />
-  ) : (
-    <figure data-instrumento={id} data-escena={escena} />
-  )
-}
+{instrumento !== undefined && encontrada !== null && 'escena' in encontrada ? (
+  <Mesa mesa={instrumento.ficha.id} escena={encontrada.escena} />
+) : (
+  <figure data-instrumento={id} data-escena={escena} />
+)}

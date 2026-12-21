@@ -1,0 +1,673 @@
+/*
+ * El banco que rodea a cada simulación. Solo hay papel, tinta y la segunda tinta del volumen: lo que importa es
+ * el dibujo, y los mandos se quedan en silencio hasta que hacen falta.
+ *
+ * Cómo se ve cada simulación está en su propia `vista.css`. Aquí, lo que es igual en todas: qué se enciende al
+ * señalar, al elegir y al cambiar una pieza, y cómo es un dato mientras viaja.
+ */
+@layer componentes {
+  .banco-marco {
+    margin: var(--e6) 0;
+    container: banco / inline-size;
+    font-family: var(--letra-interfaz);
+    font-size: var(--cuerpo-interfaz);
+    line-height: var(--interlinea-interfaz);
+    color: var(--tinta);
+  }
+
+  /* Una simulación sin dibujar todavía no ocupa sitio. */
+  .banco-marco[data-sin-dibujo='true'] {
+    display: none;
+  }
+
+  .banco-marco :is(button, input, select, textarea) {
+    box-sizing: border-box;
+  }
+
+  .banco {
+    display: grid;
+    gap: var(--e4);
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: var(--e4);
+    border-block: var(--trazo) solid var(--linea-firme);
+  }
+
+  .banco :is(p, ul, ol, dl, dd, fieldset) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .banco :is(ul, ol) {
+    list-style: none;
+  }
+
+  .banco__titulo {
+    font-weight: var(--peso-fuerte);
+    font-size: 1.125rem;
+  }
+
+  .banco__invitacion {
+    max-inline-size: 60ch;
+    color: var(--tinta-secundaria);
+  }
+
+  .banco-marco .solo-lector {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* — Botones ——————————————————————————————————————————————————————— */
+
+  .banco-boton {
+    display: inline-grid;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: var(--e1) var(--e3);
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: var(--radio);
+    background: var(--papel);
+    color: var(--tinta);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition:
+      background-color var(--cambio),
+      border-color var(--cambio);
+  }
+
+  .banco-boton:hover:not(:disabled, [aria-disabled='true']) {
+    border-color: var(--acento);
+    background: var(--acento-tenue);
+  }
+
+  .banco-boton--principal,
+  .banco-boton[aria-pressed='true'] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .banco-boton--discreto {
+    border-color: transparent;
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .banco-boton:disabled {
+    border-style: dashed;
+    border-color: var(--linea);
+    background: none;
+    color: var(--tinta-tenue);
+    cursor: default;
+  }
+
+  .banco-boton--discreto:disabled {
+    border-color: transparent;
+  }
+
+  .banco-boton[aria-disabled='true'] {
+    cursor: default;
+  }
+
+  /* Rótulos que se turnan en el mismo botón: miden los dos, se ve uno. */
+  .banco-boton__turno {
+    grid-area: 1 / 1;
+    text-align: center;
+  }
+
+  .banco-boton__turno[data-oculto] {
+    visibility: hidden;
+  }
+
+  .banco-enlace {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: underline;
+    text-decoration-color: var(--acento);
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .banco :is(button, input, select, textarea, a, summary, [tabindex]):focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+
+  .banco-escenas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2);
+    margin-block-end: var(--e4);
+  }
+
+  /* — La pregunta ———————————————————————————————————————————————————— */
+
+  .banco-apuesta {
+    display: grid;
+    gap: var(--e3);
+    justify-items: start;
+    padding-inline-start: var(--e4);
+    border-inline-start: var(--trazo-firme) solid var(--acento);
+  }
+
+  .banco-apuesta__pregunta {
+    font-family: var(--letra-prosa);
+    font-size: 1.0625rem;
+  }
+
+  .banco-apuesta__limite {
+    color: var(--tinta-secundaria);
+  }
+
+  .banco-apuesta__opciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2);
+  }
+
+  .banco-boton[data-acierta] {
+    border: var(--trazo-firme) solid var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Lo que se ajusta antes de empezar ——————————————————————————————— */
+
+  .banco-ajustes {
+    display: grid;
+    gap: var(--e4) var(--e5);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    align-items: start;
+  }
+
+  .banco-ajuste {
+    display: grid;
+    gap: var(--e1) var(--e3);
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-inline-size: 0;
+  }
+
+  .banco-ajuste > :is(input, textarea, legend, p, label:only-of-type) {
+    grid-column: 1 / -1;
+  }
+
+  .banco-ajuste--numero > label {
+    grid-column: 1;
+  }
+
+  .banco-ajuste--elegir,
+  .banco-ajuste--activar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .banco-ajuste legend,
+  .banco-ajuste--numero > label,
+  .banco-ajuste--texto > label {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .banco-ajuste :is(input[type='radio'], input[type='checkbox']) {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    margin: 0;
+  }
+
+  .banco-ajuste :is(input, select) {
+    accent-color: var(--acento);
+  }
+
+  .banco-ajuste--elegir label,
+  .banco-ajuste--activar label {
+    display: flex;
+    gap: var(--e2);
+    align-items: center;
+    min-block-size: 2.25rem;
+    cursor: pointer;
+  }
+
+  .banco-ajuste input[type='range'] {
+    inline-size: 100%;
+    min-block-size: 2rem;
+    margin: 0;
+  }
+
+  .banco-ajuste output {
+    font-family: var(--letra-codigo);
+  }
+
+  .banco-ajuste textarea {
+    padding: var(--e2);
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: var(--radio);
+    background: var(--papel-hundido);
+    color: var(--tinta);
+    font: 1rem / 1.5 var(--letra-codigo);
+    resize: vertical;
+  }
+
+  .banco-ajuste__ayuda {
+    color: var(--tinta-secundaria);
+  }
+
+  .banco-ajuste__error {
+    padding-inline-start: var(--e2);
+    border-inline-start: var(--trazo-firme) solid var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — El dibujo y lo que se cuenta a su lado ——————————————————————————— */
+
+  .banco__mesa,
+  .banco__historias,
+  .banco__historia,
+  .banco__lado {
+    display: grid;
+    gap: var(--e4);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .banco__historia {
+    gap: var(--e3);
+  }
+
+  .banco__dibujo {
+    position: relative;
+    container: vista / inline-size;
+    min-inline-size: 0;
+    border-radius: var(--radio);
+  }
+
+  .banco__rotulo {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .banco__relatos,
+  .banco__relato {
+    display: grid;
+    gap: var(--e3);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  /*
+   * Con sitio, lo que ocurre y la ficha van a la derecha: crecen sin mover los mandos, que se quedan bajo el
+   * dibujo. Con dos historias, el dibujo necesita todo el ancho y cada una lleva su relato debajo.
+   */
+  @container banco (min-width: 46rem) {
+    .banco__mesa:not([data-dos]) {
+      grid-template-columns: minmax(0, 1fr) 17rem;
+      grid-template-rows: auto 1fr;
+      column-gap: var(--e6);
+    }
+
+    .banco__mesa:not([data-dos]) > .banco__lado {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+
+    .banco__historias[data-dos],
+    .banco__mesa[data-dos] .banco__relatos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--e6);
+    }
+  }
+
+  .banco [data-pieza] {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /*
+   * Lo común a cualquier pieza, sea HTML o SVG. Un contorno no mueve nada de sitio. Cada vista puede decirlo a
+   * su manera con los mismos atributos.
+   */
+  .banco [data-pieza][data-cambiada] {
+    outline: var(--trazo) solid var(--acento);
+    outline-offset: 2px;
+  }
+
+  .banco [data-pieza][data-vecina] {
+    outline: var(--trazo) dashed var(--acento);
+    outline-offset: 2px;
+  }
+
+  .banco [data-pieza]:is([data-senalada], [data-elegida]) {
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: 2px;
+  }
+
+  .banco__encima {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Un dato en camino: lo único del libro con luz propia. Se centra en el punto al que lo lleva la película. */
+  .banco-dato {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    padding: 0.1em 0.45em;
+    border-radius: 1em;
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+  }
+
+  .banco__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2);
+  }
+
+  .banco__narracion {
+    display: grid;
+    gap: var(--e2);
+    justify-items: start;
+    align-content: start;
+    /* Sitio para lo que suele ocupar: al avanzar, lo de debajo no sube ni baja. */
+    min-block-size: 9lh;
+  }
+
+  .banco__paso {
+    color: var(--tinta-secundaria);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .banco__relatos {
+    inline-size: 100%;
+  }
+
+  .banco__relato[data-en-espera] > p {
+    color: var(--tinta-secundaria);
+  }
+
+  .banco__cierre {
+    color: var(--tinta-secundaria);
+  }
+
+  .banco__aviso {
+    padding-inline-start: var(--e2);
+    border-inline-start: var(--trazo-firme) solid var(--acento);
+  }
+
+  .banco__invariantes {
+    display: grid;
+    gap: var(--e1);
+    color: var(--tinta-secundaria);
+  }
+
+  .banco__sello {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .banco__sello::after {
+    content: ':';
+  }
+
+  .banco__invariantes [data-roto] {
+    color: var(--tinta);
+    text-decoration: underline wavy var(--acento);
+    text-underline-offset: 0.3em;
+  }
+
+  /* — La ficha ——————————————————————————————————————————————————————— */
+
+  .banco-ficha {
+    display: grid;
+    gap: var(--e2);
+    align-content: start;
+    padding-block-start: var(--e3);
+    border-block-start: var(--trazo-firme) solid var(--acento);
+    overflow-wrap: anywhere;
+  }
+
+  .banco-ficha__cabeza {
+    display: flex;
+    gap: var(--e2);
+    justify-content: space-between;
+    align-items: start;
+  }
+
+  .banco-ficha__cabeza .banco-boton {
+    margin: calc(-1 * var(--e2)) calc(-1 * var(--e3)) 0 0;
+  }
+
+  .banco-ficha__nombre,
+  .banco-ficha__rotulo {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .banco-ficha__ingles {
+    display: block;
+    color: var(--tinta-secundaria);
+    font-weight: var(--peso-normal);
+    font-style: italic;
+  }
+
+  .banco-ficha__valor {
+    font-family: var(--letra-codigo);
+  }
+
+  .banco-ficha__otra,
+  .banco-ficha__clase,
+  .banco-ficha__cifras dt {
+    color: var(--tinta-secundaria);
+  }
+
+  .banco-ficha__cifras > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--e3);
+  }
+
+  .banco-ficha__lista {
+    display: grid;
+    gap: var(--e2);
+  }
+
+  .banco-ficha__lista [data-encendida] {
+    background: var(--acento-suave);
+  }
+
+  .banco-ficha summary {
+    cursor: pointer;
+    padding-block: var(--e1);
+  }
+
+  /* — Los mandos —————————————————————————————————————————————————————— */
+
+  .banco-mandos {
+    --mando: 1.25rem;
+    display: grid;
+    gap: var(--e2);
+  }
+
+  .banco-tiempo {
+    position: relative;
+    block-size: 2.75rem;
+    /* El mando llega a los extremos sin salirse. */
+    margin-inline: calc(var(--mando) / 2);
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .banco-tiempo:active {
+    cursor: grabbing;
+  }
+
+  .banco-tiempo[data-apagada] {
+    cursor: default;
+  }
+
+  /* El raíl y, encima, la parte que ya ha pasado. */
+  .banco-tiempo::before,
+  .banco-tiempo::after {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(50% - 1px);
+    inset-inline-start: 0;
+    block-size: 2px;
+    background: var(--linea-firme);
+  }
+
+  .banco-tiempo::before {
+    inline-size: 100%;
+  }
+
+  .banco-tiempo::after {
+    inline-size: calc(100% * var(--avance, 0));
+    background: var(--acento);
+  }
+
+  .banco-tiempo[data-apagada]::before {
+    background: var(--linea);
+  }
+
+  .banco-tiempo__rayas > span {
+    position: absolute;
+    inset-block-start: calc(50% - 5px);
+    inline-size: 1px;
+    block-size: 10px;
+    margin-inline-start: -0.5px;
+    background: var(--linea-firme);
+  }
+
+  .banco-tiempo__rayas > [data-pasada] {
+    background: var(--acento);
+  }
+
+  /* Donde decidió el lector, la raya es más alta y gruesa. */
+  .banco-tiempo__rayas > [data-propia] {
+    inset-block-start: calc(50% - 10px);
+    inline-size: 3px;
+    block-size: 20px;
+    margin-inline-start: -1.5px;
+  }
+
+  /* El `input` recibe el foco y las teclas; el dedo lo atiende la línea entera. */
+  .banco-tiempo > input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .banco-tiempo__mando {
+    box-sizing: border-box;
+    position: absolute;
+    inset-block-start: calc(50% - var(--mando) / 2);
+    inset-inline-start: calc(100% * var(--avance, 0) - var(--mando) / 2);
+    inline-size: var(--mando);
+    block-size: var(--mando);
+    border: var(--trazo-firme) solid var(--acento);
+    border-radius: 50%;
+    background: var(--papel);
+  }
+
+  .banco-tiempo:hover:not([data-apagada]) > .banco-tiempo__mando {
+    background: var(--acento-suave);
+  }
+
+  .banco-tiempo > input:focus-visible + .banco-tiempo__mando {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 3px;
+  }
+
+  .banco-tiempo[data-apagada] > .banco-tiempo__mando {
+    border-color: var(--linea-firme);
+    background: var(--papel-hundido);
+  }
+
+  .banco-mandos__botones,
+  .banco-mandos__aparte {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2);
+    align-items: center;
+  }
+
+  .banco-mandos__aparte {
+    margin-inline-start: auto;
+  }
+
+  .banco-mandos__velocidad {
+    display: flex;
+    gap: var(--e2);
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: var(--tinta-secundaria);
+  }
+
+  .banco-mandos__velocidad select {
+    min-block-size: 2.25rem;
+    padding-inline: var(--e2);
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: var(--radio);
+    background: var(--papel);
+    color: var(--tinta);
+    font: inherit;
+  }
+
+  /* — En papel y sin JavaScript ————————————————————————————————————————— */
+
+  .banco-fotogramas {
+    display: none;
+  }
+
+  @media (scripting: none) {
+    .banco-marco > estratos-banco {
+      display: none;
+    }
+
+    .banco-fotogramas {
+      display: grid;
+      gap: var(--e4);
+    }
+  }
+
+  @media print {
+    .banco-marco > estratos-banco {
+      display: none;
+    }
+
+    .banco-fotogramas {
+      display: grid;
+      gap: var(--e4);
+    }
+  }
+
+  .banco-fotogramas__lista {
+    display: grid;
+    gap: var(--e5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .banco-fotograma {
+    display: grid;
+    gap: var(--e2);
+    padding-block-start: var(--e2);
+    border-block-start: var(--trazo) solid var(--linea-firme);
+    break-inside: avoid;
+  }
+
+  .banco-fotogramas p {
+    margin: 0;
+  }
+}

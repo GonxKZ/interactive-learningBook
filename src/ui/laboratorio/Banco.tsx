@@ -5,11 +5,12 @@
  * va la historia lo sabe el reproductor y el dibujo es de la vista. El banco une las tres cosas con los dedos
  * del lector.
  */
-import { useEffect, useId, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useId, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import type { KeyboardEvent, MouseEvent, PointerEvent } from 'react';
 import { crearExaminador } from '#aplicacion/laboratorio/examen.ts';
 import {
   crearReproductor,
+  duracion,
   esperaRespuesta,
   instantes,
   momentoDe,
@@ -24,10 +25,11 @@ import { Marcado } from '../texto/Marcado.tsx';
 import { Ajustes } from './Ajustes.tsx';
 import { Apuesta } from './Apuesta.tsx';
 import type { RespuestaDeEscena } from './Apuesta.tsx';
-import { repartir, sinMarcas } from './atributos.ts';
+import { sinMarcas } from './atributos.ts';
 import { Ficha } from './Ficha.tsx';
+import { Lienzos } from './Lienzos.tsx';
+import type { Arrastre } from './Lienzos.tsx';
 import { Mandos } from './Mandos.tsx';
-import { Movimiento } from './movimiento.ts';
 import { vecinaHacia } from './rumbo.ts';
 import type { Rumbo } from './rumbo.ts';
 import { avisoDeFuturo, CIERRES, rotuloDePaso, SIN_EMPEZAR } from './textos.ts';
@@ -45,8 +47,6 @@ const RUMBOS: Readonly<Record<string, Rumbo>> = {
 
 /** Lo que ya responde por su cuenta dentro de un dibujo: un clic ahí actúa, no abre una ficha. */
 const CONTROLES = 'button, a, input, select, textarea, label, [data-accion]';
-
-const useEfectoDeDibujo = typeof document === 'undefined' ? useEffect : useLayoutEffect;
 
 interface Eleccion {
   readonly pista: number;
@@ -135,20 +135,10 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
     });
   }, [calculando, pistas]);
 
-  const lienzos = useRef(new Map<number, HTMLElement>());
-  const movimientos = useRef(new Map<number, Movimiento>());
-  const ultimaVista = useRef({ marca, pistas });
-  useEfectoDeDibujo(() => {
-    const haCambiado = ultimaVista.current.marca !== marca || ultimaVista.current.pistas !== pistas;
-    ultimaVista.current = { marca, pistas };
-    for (const [cual, lienzo] of lienzos.current) {
-      const suyo = movimientos.current.get(cual) ?? new Movimiento(lienzo);
-      movimientos.current.set(cual, suyo);
-      suyo.mirar(haCambiado);
-    }
-  }, [marca, pistas, eleccion]);
+  const arrastre = useRef<Arrastre>(null);
+  const mandos = useRef<HTMLDivElement>(null);
 
-  const alTocar = (cual: number) => (evento: MouseEvent<HTMLElement>) => {
+  const alTocar = (cual: number, evento: MouseEvent<HTMLElement>): void => {
     const tocada = piezaTocada(evento.target, evento.currentTarget);
     const id = tocada?.getAttribute('data-pieza') ?? tocada?.getAttribute('data-desde') ?? null;
     if (id === null) return;
@@ -162,7 +152,7 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
     senalar(piezaTocada(evento.target, evento.currentTarget)?.getAttribute('data-pieza') ?? null);
   };
 
-  const recorrer = (cual: number) => (evento: KeyboardEvent<HTMLElement>) => {
+  const recorrer = (cual: number, evento: KeyboardEvent<HTMLElement>): void => {
     const { currentTarget: lienzo, target: objetivo, key: tecla } = evento;
     if (!(objetivo instanceof Element) || evento.ctrlKey || evento.altKey || evento.metaKey) return;
     const actual = objetivo.getAttribute('data-pieza');
@@ -213,6 +203,21 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
     dado === null || anterior === null
       ? SIN_EMPEZAR
       : sucesos.map((suceso) => motor.narrar(suceso).texto).join(' ');
+  const queHacer = ({
+    estado,
+  }: Instante<Configuracion, Estado, Accion, Suceso>): readonly {
+    readonly accion: Accion;
+    readonly texto: string;
+  }[] => {
+    const alternativas = motor.alternativas?.(estado) ?? [];
+    // Con una sola alternativa no hay nada que elegir: es lo que hace «Adelante».
+    const elegibles = alternativas.length > 1 ? alternativas : [];
+    const demas = (dibujo.acciones?.(estado) ?? []).filter(
+      (accion) => !elegibles.some((una) => mismoDato(una, accion)),
+    );
+    return [...elegibles, ...demas].map((accion) => ({ accion, texto: motor.describir(accion, estado) }));
+  };
+
   const narraciones = vistas.map((instante, cual) => {
     const haDadoUnPaso = marca === 0 || marcas[marca]?.[cual] !== marcas[marca - 1]?.[cual];
     const cierre = alFinal || instante.paso === pistas[cual]?.pasos.length ? pistas[cual]?.cierre : undefined;
@@ -221,6 +226,7 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
       texto: narracionDe(instante),
       haDadoUnPaso,
       cierre: cierre === undefined || cierre === 'calculando' || cerrada ? null : cierre,
+      posibles: cerrada ? [] : queHacer(instante),
     };
   });
   const narracion = narraciones
@@ -230,16 +236,11 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
   const ajustables = dibujo.ajustables ?? ['libre'];
   const primera = pistas[0];
   const { prediccion } = escena;
-  const { Vista } = dibujo;
 
-  const queHacer = ({ estado }: Instante<Configuracion, Estado, Accion, Suceso>): readonly Accion[] => {
-    const alternativas = motor.alternativas?.(estado) ?? [];
-    // Con una sola alternativa no hay nada que elegir: es lo que hace «Adelante».
-    const elegibles = alternativas.length > 1 ? alternativas : [];
-    const demas = (dibujo.acciones?.(estado) ?? []).filter(
-      (accion) => !elegibles.some((una) => mismoDato(una, accion)),
-    );
-    return [...elegibles, ...demas];
+  const total = duracion(reproduccion);
+  const actuar = (cual: number, accion: Accion): void => {
+    dejarAnunciar(true);
+    ordenar({ tipo: 'actuar', pista: cual, accion });
   };
 
   const elegida = eleccion === null ? null : (vistas[eleccion.pista] ?? null);
@@ -286,106 +287,83 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
           }}
         />
       )}
-      <div className="banco__mesa">
-        <div className="banco__historias" data-dos={comparada ? '' : undefined}>
-          {vistas.map((instante, cual) => {
-            const { pieza, relacion } = repartir(
-              examinador,
-              instante,
-              { elegida: eleccion?.id ?? null, senalada },
-              'pantalla',
-            );
-            const posibles = cerrada ? [] : queHacer(instante);
-            return (
-              <div key={cual} className="banco__historia">
-                {rotulos !== undefined && <p className="banco__rotulo">{rotulos[cual]}</p>}
-                <div
-                  className="banco__dibujo"
-                  role="group"
-                  tabIndex={0}
-                  aria-label={`Dibujo${rotulos === undefined ? '' : ` de «${rotulos[cual] ?? ''}»`}. Con las flechas se recorren sus piezas.`}
-                  data-cerrado={cerrada ? '' : undefined}
-                  ref={(lienzo) => {
-                    if (lienzo === null) return undefined;
-                    const suyos = lienzos.current;
-                    const susMovimientos = movimientos.current;
-                    suyos.set(cual, lienzo);
-                    return () => {
-                      suyos.delete(cual);
-                      susMovimientos.delete(cual);
-                    };
-                  }}
-                  onClick={alTocar(cual)}
-                  onPointerOver={alPasar}
-                  onPointerLeave={() => {
-                    senalar(null);
-                  }}
-                  onKeyDown={recorrer(cual)}
-                >
-                  <Vista
-                    estado={instante.estado}
-                    configuracion={instante.configuracion}
-                    sucesos={instante.sucesos}
-                    anterior={instante.anterior}
-                    escena={escena.id}
-                    paso={instante.paso}
-                    pasos={instante.pasos}
-                    medio="pantalla"
-                    pieza={pieza}
-                    relacion={relacion}
-                    actuar={
-                      cerrada
-                        ? null
-                        : (accion) => {
-                            dejarAnunciar(true);
-                            ordenar({ tipo: 'actuar', pista: cual, accion });
-                          }
-                    }
-                    irA={
-                      cerrada
-                        ? null
-                        : (paso) => {
-                            const destino = marcas.findIndex((lugares) => (lugares[cual] ?? 0) >= paso);
-                            ordenar({ tipo: 'ir', marca: destino === -1 ? marcas.length - 1 : destino });
-                          }
-                    }
-                  />
-                </div>
-                {posibles.length > 0 && (
-                  <ul className="banco__acciones" aria-label="Lo que puede ocurrir ahora">
-                    {posibles.map((accion, lugar) => (
-                      <li key={lugar}>
-                        <button
-                          type="button"
-                          className="banco-boton"
-                          onClick={() => {
-                            dejarAnunciar(true);
-                            ordenar({ tipo: 'actuar', pista: cual, accion });
-                          }}
-                        >
-                          <Marcado texto={motor.describir(accion, instante.estado)} />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            );
-          })}
-        </div>
+      <div className="banco__mesa" data-dos={comparada ? '' : undefined}>
+        <Lienzos
+          dibujo={dibujo}
+          examinador={examinador}
+          reproduccion={reproduccion}
+          cerrada={cerrada}
+          atencion={{ elegida: eleccion?.id ?? null, senalada }}
+          gestos={{
+            alTocar,
+            alPasar,
+            alSalir: () => {
+              senalar(null);
+            },
+            alTeclear: recorrer,
+          }}
+          alActuar={actuar}
+          alIr={(cual, paso) => {
+            const destino = marcas.findIndex((lugares) => (lugares[cual] ?? 0) >= paso);
+            ordenar({ tipo: 'ir', marca: destino === -1 ? marcas.length - 1 : destino });
+          }}
+          ref={arrastre}
+          alMover={(posicion) => {
+            mandos.current?.style.setProperty('--avance', String(total === 0 ? 0 : posicion / total));
+          }}
+        />
+        <Mandos
+          reproduccion={reproduccion}
+          cerrada={cerrada}
+          rotulo={rotulo}
+          narracion={sinMarcas(narracion)}
+          contenedor={mandos}
+          ordenar={(orden) => {
+            dejarAnunciar(true);
+            ordenar(orden);
+          }}
+          alArrastrar={(posicion) => {
+            arrastre.current?.mover(Math.min(posicion, marcas.length - 1));
+            ordenar({ tipo: 'ir', marca: posicion });
+          }}
+          alSoltar={() => {
+            dejarAnunciar(true);
+            arrastre.current?.soltar();
+          }}
+        />
         <div className="banco__lado">
           <div className="banco__narracion">
             <p className="banco__paso">{rotulo}</p>
-            {!cerrada &&
-              narraciones.map(({ rotulo: suyo, texto, haDadoUnPaso, cierre }, cual) => (
-                <div key={cual} data-en-espera={haDadoUnPaso ? undefined : ''}>
-                  <p>
-                    {suyo !== null && <span className="banco__rotulo">{suyo}. </span>}
-                    <Marcado texto={texto} />
-                  </p>
-                  {cierre !== null && <p className="banco__cierre">{CIERRES[cierre]}</p>}
-                </div>
-              ))}
+            {!cerrada && (
+              <div className="banco__relatos">
+                {narraciones.map(({ rotulo: suyo, texto, haDadoUnPaso, cierre, posibles }, cual) => (
+                  <div key={cual} className="banco__relato" data-en-espera={haDadoUnPaso ? undefined : ''}>
+                    <p>
+                      {suyo !== null && <span className="banco__rotulo">{suyo}. </span>}
+                      <Marcado texto={texto} />
+                    </p>
+                    {cierre !== null && <p className="banco__cierre">{CIERRES[cierre]}</p>}
+                    {posibles.length > 0 && (
+                      <ul className="banco__acciones" aria-label="Lo que puede ocurrir ahora">
+                        {posibles.map(({ accion, texto: rotuloDeAccion }) => (
+                          <li key={rotuloDeAccion}>
+                            <button
+                              type="button"
+                              className="banco-boton"
+                              onClick={() => {
+                                actuar(cual, accion);
+                              }}
+                            >
+                              <Marcado texto={rotuloDeAccion} />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
             {alFinal && !cerrada && pistas.some(({ cierre }) => cierre === 'cortada') && (
               <button
                 type="button"
@@ -436,16 +414,6 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
           )}
         </div>
       </div>
-      <Mandos
-        reproduccion={reproduccion}
-        cerrada={cerrada}
-        rotulo={rotulo}
-        narracion={sinMarcas(narracion)}
-        ordenar={(orden) => {
-          dejarAnunciar(true);
-          ordenar(orden);
-        }}
-      />
       {/* Mientras se reproduce no se lee cada paso: taparía al siguiente. Al parar, se lee dónde ha quedado. */}
       <p className="solo-lector" role="status">
         {anunciar && sentido === 0 && !cerrada ? `${rotulo}. ${sinMarcas(narracion)}` : ''}

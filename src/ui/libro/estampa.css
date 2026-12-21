@@ -34,6 +34,14 @@
     font-family: var(--letra-codigo);
   }
 
+  /* La serigrafía blanca de un chip: se lee por el hueco que deja en el rayado. */
+  .estampa .i.claro {
+    stroke: var(--papel);
+    stroke-width: 420;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+
   .estampa .i.acento {
     fill: var(--acento);
   }

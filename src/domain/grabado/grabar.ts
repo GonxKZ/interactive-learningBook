@@ -16,6 +16,7 @@ import {
   camaraDeEstampa,
   cruz,
   dentroDe,
+  estaDentro,
   desdeElOjo,
   envolvente,
   girar,
@@ -36,6 +37,7 @@ import {
   TONO_DE_CRUCE,
   TONO_MAXIMO,
 } from './rayado.ts';
+import { sinLoTapado } from './visibles.ts';
 
 export interface Estampa {
   readonly svg: string;
@@ -206,8 +208,14 @@ function rayarCilindro(
   };
 }
 
-/** Si los dos se pisan en la estampa, cuál va delante. `null` si da igual. */
+/**
+ * Cuál de los dos va delante, o `null` si da igual.
+ *
+ * Si el plano de una cara los separa, el que está del lado de quien mira no puede quedar tapado por el otro. Cuando
+ * un plano dice eso de uno y otro plano lo dice del otro, es que en la estampa no se pisan.
+ */
 function delante(c: Camara, a: Vista, b: Vista): Vista | null {
+  const libres = new Set<Vista>();
   for (const [uno, otro] of [
     [a, b],
     [b, a],
@@ -216,10 +224,15 @@ function delante(c: Camara, a: Vista, b: Vista): Vista | null {
       const d = punto(cara.normal, cara.origen);
       const holgura = 1e-4 * (1 + Math.abs(d));
       if (!otro.cuerpo.vertices.every((v) => punto(cara.normal, v) >= d - holgura)) continue;
-      // El plano de esta cara los separa: va delante el que está del lado de quien mira.
-      return punto(cara.normal, c.ojo) > d ? otro : uno;
+      // Lo que tiene entrantes puede asomar por los dos lados del plano de una de sus caras: entonces no los separa.
+      if (uno.cuerpo.hueca && !uno.cuerpo.vertices.every((v) => punto(cara.normal, v) <= d + holgura))
+        continue;
+      libres.add(punto(cara.normal, c.ojo) > d ? otro : uno);
+      if (libres.size > 1) return null;
     }
   }
+  const [libre] = libres;
+  if (libre !== undefined) return libre;
   const cerca = ({ cuerpo }: Vista): number => Math.max(...cuerpo.vertices.map((p) => punto(p, c.fuera)));
   const [da, db] = [cerca(a), cerca(b)];
   if (da === db) return null;
@@ -229,16 +242,42 @@ function delante(c: Camara, a: Vista, b: Vista): Vista | null {
 const sePisan = (a: Vista, b: Vista): boolean =>
   a.caja[0] < b.caja[2] && b.caja[0] < a.caja[2] && a.caja[1] < b.caja[3] && b.caja[1] < a.caja[3];
 
-/** Reparte los cuerpos en capas: cada uno va una por encima de la más alta de las que tapa. */
-function capas(c: Camara, vistas: readonly Vista[]): readonly (readonly Vista[])[] {
-  const detras = new Map<Vista, Vista[]>(vistas.map((v) => [v, []]));
-  vistas.forEach((a, i) => {
-    for (const b of vistas.slice(i + 1)) {
-      if (!sePisan(a, b)) continue;
+/** Lo que tapa un cuerpo: su silueta o, si tiene entrantes, la mayor de las caras que se ven. */
+function loQueTapa(c: Camara, { cuerpo, silueta }: Vista): readonly Punto[] {
+  if (cuerpo.hueca === undefined) return silueta;
+  return cuerpo.caras
+    .filter((cara) => punto(cara.normal, mas(c.ojo, cara.origen, -1)) > 0)
+    .map((cara) => cara.esquinas.map((p) => proyectar(c, p)))
+    .reduce<readonly Punto[]>(
+      (mayor, otra) => (Math.abs(area(otra)) > Math.abs(area(mayor)) ? otra : mayor),
+      [],
+    );
+}
+
+/**
+ * Reparte los cuerpos en capas: cada uno va una por encima de la más alta de las que tapa. Los que quedan tapados del
+ * todo por otro no se graban.
+ */
+function capas(c: Camara, todas: readonly Vista[]): readonly (readonly Vista[])[] {
+  const detras = new Map<Vista, Vista[]>(todas.map((v) => [v, []]));
+  const tapadas = new Set<Vista>();
+  const tapa = new Map(todas.map((v) => [v, loQueTapa(c, v)]));
+  todas.forEach((a, i) => {
+    for (let j = i + 1; j < todas.length; j += 1) {
+      const b = todas[j];
+      if (b === undefined || !sePisan(a, b) || tapadas.has(a) || tapadas.has(b)) continue;
       const primero = delante(c, a, b);
-      if (primero !== null) detras.get(primero)?.push(primero === a ? b : a);
+      if (primero === null) continue;
+      const otro = primero === a ? b : a;
+      detras.get(primero)?.push(otro);
+      if (
+        primero.cuerpo.material !== 'vidrio' &&
+        otro.silueta.every((p) => estaDentro(tapa.get(primero) ?? [], p))
+      )
+        tapadas.add(otro);
     }
   });
+  const vistas = todas.filter((v) => !tapadas.has(v));
   const nivel = new Map<Vista, number>();
   const abiertas = new Set<Vista>();
   const calcular = (v: Vista): number => {
@@ -288,7 +327,7 @@ function letrero(c: Camara, { solido }: Cuerpo, impreso: Impreso): string {
   const m = [x[0] - o[0], x[1] - o[1], z[0] - o[0], z[1] - o[1]].map((n) => Math.round(n * 1e4) / 1e4);
   if (Math.hypot(m[0] ?? 0, m[1] ?? 0) * 100 < 3) return '';
   const texto = impreso.texto.replace(/[&<>]/gu, (s) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[s] ?? s);
-  return `<text class="${impreso.tinta === 'acento' ? 'i acento' : 'i'}" transform="matrix(${m.join(' ')} ${decima(o[0])} ${decima(o[1])})" font-size="${100 * DECIMAS}" dy="${34 * DECIMAS}" text-anchor="middle">${texto}</text>`;
+  return `<text class="${impreso.tinta === undefined ? 'i' : `i ${impreso.tinta}`}" transform="matrix(${m.join(' ')} ${decima(o[0])} ${decima(o[1])})" font-size="${100 * DECIMAS}" dy="${34 * DECIMAS}" text-anchor="middle">${texto}</text>`;
 }
 
 export interface OpcionesDeEstampa {
@@ -299,7 +338,11 @@ export interface OpcionesDeEstampa {
 
 export function grabar(montaje: Montaje, { ancho, alto, titulo }: OpcionesDeEstampa): Estampa {
   const c = camaraDeEstampa(montaje.pose, ancho, alto);
-  const cuerpos = montaje.solidos.flatMap(cuerposDe);
+  const puntosPorUnidad = (en: V3): number => {
+    const [a, b] = [proyectar(c, en), proyectar(c, mas(en, c.delMontaje.ejes.derecha))];
+    return Math.hypot(b[0] - a[0], b[1] - a[1]);
+  };
+  const cuerpos = sinLoTapado(montaje.solidos, puntosPorUnidad).flatMap(cuerposDe);
   const luz = haciaElMundo(c, LUZ);
   const vistas = cuerpos.flatMap((cuerpo): Vista[] => {
     const silueta = envolvente(cuerpo.vertices.map((v) => proyectar(c, v)));
@@ -329,7 +372,9 @@ export function grabar(montaje: Montaje, { ancho, alto, titulo }: OpcionesDeEsta
       const tinta = TINTAS[cuerpo.material];
       const visibles = cuerpo.caras.filter((cara) => punto(cara.normal, mas(c.ojo, cara.origen, -1)) > 0);
       const siluetas =
-        cuerpo.hueca === undefined ? [silueta] : visibles.map((cara) => cara.esquinas.map((p) => proyectar(c, p)));
+        cuerpo.hueca === undefined
+          ? [silueta]
+          : visibles.map((cara) => cara.esquinas.map((p) => proyectar(c, p)));
       if (solido.copias === undefined) contornos.push(...siluetas.map(cerrado));
       fondos.push(...siluetas.map(cerrado));
       if (cilindro !== undefined) {

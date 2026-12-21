@@ -166,7 +166,12 @@ export function cuerposDe(solido: Solido): readonly Cuerpo[] {
         const lisa = (hoja.pliegues ?? []).length === 0 && (hoja.huecos ?? []).length === 0;
         const tapa = (panos: readonly Pano[], alto: number, sentido: 1 | -1): readonly Cara[] =>
           lisa
-            ? [poligono(hoja.contorno.map(([x, z]) => poner([x, alto, z])), girar([0, sentido, 0], giro))]
+            ? [
+                poligono(
+                  hoja.contorno.map(([x, z]) => poner([x, alto, z])),
+                  girar([0, sentido, 0], giro),
+                ),
+              ]
             : panos.map((pano) => poligono(pano.esquinas.map(poner), girar(pano.normal, giro)));
         const caras = [
           ...tapa(haz, grosor, 1),

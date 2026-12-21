@@ -86,7 +86,11 @@ export function envolvente(puntos: readonly Punto[]): readonly Punto[] {
 }
 
 /** Trozos de la recta a + t·(b − a), con t de 0 a 1, que quedan dentro de un polígono cualquiera. */
-export function dentroDe(poligono: readonly Punto[], a: Punto, b: Punto): readonly (readonly [number, number])[] {
+export function dentroDe(
+  poligono: readonly Punto[],
+  a: Punto,
+  b: Punto,
+): readonly (readonly [number, number])[] {
   const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
   const cortes: number[] = [];
   poligono.forEach((p, i) => {
@@ -105,6 +109,16 @@ export function dentroDe(poligono: readonly Punto[], a: Punto, b: Punto): readon
     if (sale - entra > 1e-6) tramos.push([entra, sale]);
   }
   return tramos;
+}
+
+/** Si un punto cae dentro de un polígono cualquiera. */
+export function estaDentro(poligono: readonly Punto[], [x, y]: Punto): boolean {
+  let dentro = false;
+  poligono.forEach((p, i) => {
+    const q = poligono[(i + 1) % poligono.length] ?? p;
+    if (p[1] > y !== q[1] > y && x < p[0] + ((q[0] - p[0]) * (y - p[1])) / (q[1] - p[1])) dentro = !dentro;
+  });
+  return dentro;
 }
 
 export function area(poligono: readonly Punto[]): number {

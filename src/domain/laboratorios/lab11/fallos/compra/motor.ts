@@ -163,7 +163,7 @@ function pedir(estado: EstadoDeCompra, clase: 'haz' | 'deshaz', paso: number): T
 
 const terminar = (estado: EstadoDeCompra, fase: 'completa' | 'anulada'): TransicionDeCompra => ({
   estado: { ...estado, fase, pedidas: 0 },
-  sucesos: [{ tipo: 'termina', fase }],
+  sucesos: [{ tipo: 'termina', fase, reparto: estado.configuracion.reparto }],
 });
 
 const seguirAdelante = (estado: EstadoDeCompra, paso: number): TransicionDeCompra =>
@@ -189,7 +189,7 @@ const cambiarServicio = (
 
 type Desenlace = 'hecho' | 'no-puedo' | 'deshecho';
 
-/** Lo que hace un servicio con una petición, y cómo contestaría. `null` si la clave ya estaba apuntada. */
+/** Lo que hace un servicio con una petición, qué contesta y si es la primera vez que la atiende. */
 function atender(
   estado: EstadoDeCompra,
   { clase, servicio }: Mensaje,
@@ -247,7 +247,7 @@ function atender(
   }
   return {
     estado: cambiarServicio(estado, servicio, { compensadas: compensadas + 1, ...recordar('anulada') }),
-    suceso: { tipo: 'compensa', servicio, vez: compensadas + 1, precio },
+    suceso: { tipo: 'compensa', servicio, vez: compensadas + 1, precio, deMas: compensadas >= hechas },
     desenlace: 'deshecho',
     esNuevo: true,
   };
@@ -311,7 +311,14 @@ function vencer(estado: EstadoDeCompra): TransicionDeCompra {
     return {
       estado: despues,
       sucesos: [
-        { tipo: 'vence-el-plazo', servicio, pedidas: 1, seRinde: false, reparto },
+        {
+          tipo: 'vence-el-plazo',
+          servicio,
+          pedidas: 1,
+          seRinde: false,
+          anulaba: clase === 'deshaz',
+          reparto,
+        },
         { tipo: 'sale', mensaje, reparto },
       ],
     };
@@ -321,7 +328,14 @@ function vencer(estado: EstadoDeCompra): TransicionDeCompra {
     : esperado;
   const servicio = servicioDelPaso(paso);
   const seRinde = fase === 'adelante' && pedidas >= intentos;
-  const aviso = { tipo: 'vence-el-plazo', servicio, pedidas, seRinde, reparto } as const;
+  const aviso = {
+    tipo: 'vence-el-plazo',
+    servicio,
+    pedidas,
+    seRinde,
+    anulaba: fase === 'atras',
+    reparto,
+  } as const;
   if (seRinde) {
     // No sabe si el servicio llegó a hacerlo, así que empieza por compensar este mismo paso.
     return encadenar([aviso, { tipo: 'da-la-vuelta', servicio }], pedir(conPrisa, 'deshaz', paso));
@@ -363,7 +377,7 @@ function conMensaje(
       const loGuardaLaCola = estado.configuracion.reparto === 'coreografia';
       return {
         estado: loGuardaLaCola ? { ...sinEl, guardados: [...sinEl.guardados, mensaje] } : sinEl,
-        sucesos: [{ tipo: 'se-pierde', mensaje }],
+        sucesos: [{ tipo: 'se-pierde', mensaje, reparto: estado.configuracion.reparto }],
       };
     }
     case 'duplica': {
@@ -384,7 +398,7 @@ export function avanzarCompra(estado: EstadoDeCompra, accion: AccionDeCompra): T
       const { estado: despues, mensaje } = mandar(estado, 'haz', 'pedidos');
       return {
         estado: { ...despues, fase: 'adelante', pedidas: 1 },
-        sucesos: [{ tipo: 'empieza', mensaje, reparto: estado.configuracion.reparto }],
+        sucesos: [{ tipo: 'compra', mensaje, reparto: estado.configuracion.reparto }],
       };
     }
     case 'entrega':

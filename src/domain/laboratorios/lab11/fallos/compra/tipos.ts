@@ -109,9 +109,16 @@ export type AccionDeCompra =
   | { readonly tipo: 'apaga'; readonly servicio: Servicio };
 
 export type SucesoDeCompra =
-  | { readonly tipo: 'empieza'; readonly mensaje: Mensaje; readonly reparto: Reparto }
+  | { readonly tipo: 'compra'; readonly mensaje: Mensaje; readonly reparto: Reparto }
   | { readonly tipo: 'hace'; readonly servicio: Servicio; readonly vez: number; readonly precio: number }
-  | { readonly tipo: 'compensa'; readonly servicio: Servicio; readonly vez: number; readonly precio: number }
+  | {
+      readonly tipo: 'compensa';
+      readonly servicio: Servicio;
+      readonly vez: number;
+      readonly precio: number;
+      /** Compensa algo que no había hecho: sin la clave, el servicio no puede saberlo. */
+      readonly deMas: boolean;
+    }
   | { readonly tipo: 'rechaza'; readonly servicio: Servicio }
   /** La clave ya estaba apuntada: no hace nada, y si alguien espera respuesta, repite la que dio. */
   | {
@@ -128,16 +135,18 @@ export type SucesoDeCompra =
   | { readonly tipo: 'se-entera'; readonly mensaje: Mensaje }
   /** Una respuesta que el coordinador ya no necesita. */
   | { readonly tipo: 'llega-tarde'; readonly mensaje: Mensaje }
-  | { readonly tipo: 'se-pierde'; readonly mensaje: Mensaje }
+  | { readonly tipo: 'se-pierde'; readonly mensaje: Mensaje; readonly reparto: Reparto }
   | { readonly tipo: 'se-duplica'; readonly mensaje: Mensaje; readonly copia: Mensaje }
   | {
       readonly tipo: 'vence-el-plazo';
       readonly servicio: Servicio;
       readonly pedidas: number;
       readonly seRinde: boolean;
+      /** Lo que no llega es la respuesta a una anulación. */
+      readonly anulaba: boolean;
       readonly reparto: Reparto;
     }
   | { readonly tipo: 'da-la-vuelta'; readonly servicio: Servicio }
-  | { readonly tipo: 'termina'; readonly fase: 'completa' | 'anulada' }
+  | { readonly tipo: 'termina'; readonly fase: 'completa' | 'anulada'; readonly reparto: Reparto }
   | { readonly tipo: 'se-enciende' | 'se-apaga'; readonly servicio: Servicio }
   | { readonly tipo: 'no-procede'; readonly porque: string };

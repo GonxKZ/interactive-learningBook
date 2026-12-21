@@ -77,6 +77,38 @@ describe('el índice de nombres de viaje', () => {
     expect(decodificarNombrados(codificado)).toEqual(lista);
   });
 
+  it('las columnas que no hacen falta no se escriben', () => {
+    const codificado = codificarNombrados([cosa('termino:tlb', 'TLB', 'Término')]);
+    for (const columna of ['antes', 'alias', 'datos', 'explica']) expect(codificado).not.toContain(columna);
+  });
+
+  it('un título con signos o cifras da el identificador que le pone Astro o el que se escribe a mano', () => {
+    const lista = [
+      cosa('seccion:c#c20-y-el-módulo-3', 'C++20 y el módulo 3', '3·1'),
+      cosa('seccion:c#c20--el-módulo', '«C20 – el módulo»', '3·1'),
+      cosa('termino:tabla-de-paginas-de-4-kib', '¿Tabla  de páginas (de 4 KiB)?', 'Término'),
+    ];
+    const codificado = codificarNombrados(lista);
+    expect(codificado).not.toContain('c20');
+    expect(codificado).not.toContain('tabla-de');
+    expect(decodificarNombrados(codificado)).toEqual(lista);
+  });
+
+  it('dos obras con parte de los autores en común guardan cada una los suyos', () => {
+    const lista = [
+      cosa('recurso:a', 'A', 'Ana Ruiz, Luis Gil, 1978', ['Ana Ruiz', 'Eva Paz', '1978']),
+      cosa('recurso:b', 'B', 'Ana Ruiz, 1980', ['Ana Ruiz', '1980', '1979']),
+    ];
+    expect(decodificarNombrados(codificarNombrados(lista))).toEqual(lista);
+  });
+
+  it('explicar algo que no está en el índice es un error de quien lo escribe', () => {
+    const suelto: Nombrado = { ...cosa('capitulo:tlb', 'TLB', '2·8'), explica: ['termino:tlb'] };
+    expect(() => codificarNombrados([suelto])).toThrow(
+      'capitulo:tlb explica termino:tlb, que no está en el índice',
+    );
+  });
+
   it('un índice de otra versión se rechaza con un mensaje que dice qué pasa', () => {
     expect(() => decodificarNombrados('{"version":2,"grupos":[]}')).toThrow(
       'El índice de nombres es de la versión 2 y este buscador lee la 1',
@@ -102,6 +134,25 @@ describe('el índice de nombres de viaje', () => {
     ],
     [grupo('').replace('["TLB"]', '[3]'), 'la columna titulos tiene entradas que no valen'],
     [grupo('').replace('["TLB"]', '["TLB","TLB"]'), 'a la columna ids le faltan entradas'],
+    ['3', 'no dice de qué versión es'],
+    ['null', 'no dice de qué versión es'],
+    ['{}', 'no dice de qué versión es'],
+    ['{"version":1,"grupos":[null]}', 'un grupo no es un objeto'],
+    ['{"version":1,"grupos":[3]}', 'un grupo no es un objeto'],
+    [grupo('').replace('["Término"]', '[]'), 'a la columna contextos le faltan entradas'],
+    [grupo('').replace('["Término"]', '[3]'), 'la columna contextos tiene entradas que no valen'],
+    [
+      '{"version":1,"grupos":[{"clase":"termino","ids":["a"],"titulos":["A"]}]}',
+      'falta la columna contextos',
+    ],
+    [
+      '{"version":1,"grupos":[{"clase":"termino","titulos":["A"],"contextos":["T"]}]}',
+      'falta la columna ids',
+    ],
+    [grupo(',"antes":[]'), 'a la columna antes le faltan entradas'],
+    [grupo(',"alias":[]'), 'a la columna alias le faltan entradas'],
+    [grupo(',"datos":[]'), 'a la columna datos le faltan entradas'],
+    [grupo(',"explica":[]'), 'a la columna explica le faltan entradas'],
     [grupo('').replace('["tlb"]', '["tlb","dtlb"]'), 'a la columna ids le sobran entradas'],
     [grupo('').replace('["tlb"]', '[2]'), 'la columna ids tiene entradas que no valen'],
     [

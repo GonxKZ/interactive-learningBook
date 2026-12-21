@@ -1,0 +1,99 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { ejecutar } from './orden.ts';
+
+let raiz = '';
+
+function escribir(ruta: string, texto: string): void {
+  const completa = join(raiz, ruta);
+  mkdirSync(dirname(completa), { recursive: true });
+  writeFileSync(completa, texto);
+}
+
+beforeEach(() => {
+  raiz = mkdtempSync(join(tmpdir(), 'prosa-'));
+});
+
+afterEach(() => {
+  rmSync(raiz, { recursive: true, force: true });
+});
+
+describe('la orden de revisión', () => {
+  it('sin rutas revisa el contenido entero y falla si hay errores', () => {
+    escribir('contenido/v1/uno.mdx', '## Algo\n\nCabe destacar que la caché ayuda.\n');
+    escribir('contenido/v1/dos.mdx', 'Nada que decir.\n');
+    const { salida, codigo } = ejecutar([], raiz);
+    expect(codigo).toBe(1);
+    expect(salida).toContain('contenido/v1/uno.mdx:3:1  error  cubrirse');
+    expect(salida).toContain('1 error y ningún aviso en 1 de 2 archivos.');
+  });
+
+  it('con solo avisos termina bien', () => {
+    escribir('contenido/v1/uno.mdx', 'Es rápido, seguro y fiable.\n');
+    const { salida, codigo } = ejecutar(['contenido/v1/uno.mdx'], raiz);
+    expect(codigo).toBe(0);
+    expect(salida).toContain('aviso  triada');
+  });
+
+  it('revisa los datos en TypeScript y se salta las pruebas', () => {
+    escribir('contenido/plan/volumen-1.ts', "export const v = { promesa: 'En resumen, aprenderás.' };\n");
+    escribir('contenido/plan/volumen-1.prueba.ts', "const x = { promesa: 'En resumen, nada.' };\n");
+    const { salida } = ejecutar(['contenido'], raiz);
+    expect(salida).toContain('contenido/plan/volumen-1.ts:1:30  error  resumen');
+    expect(salida).not.toContain('volumen-1.prueba.ts');
+  });
+
+  it('da el resultado en JSON', () => {
+    escribir('docs/guia.md', '# Guía\n\nCabe destacar algo.\n');
+    const { salida, codigo } = ejecutar(['--json', 'docs'], raiz);
+    expect(codigo).toBe(1);
+    expect(JSON.parse(salida)).toMatchObject({ archivos: 1, errores: 1, avisos: 0 });
+  });
+
+  it('no avisa de las palabras que presenta la ontología', () => {
+    escribir('contenido/v1/uno.mdx', 'El overhead de la llamada.\n');
+    expect(ejecutar(['contenido/v1'], raiz).salida).toContain('anglicismo');
+    escribir(
+      'contenido/ontologia/sobrecoste.ts',
+      "export const t = definirTermino({ nombre: 'overhead', variantes: [], definicion: 'Lo que cuesta de más.' });\n",
+    );
+    expect(ejecutar(['contenido/v1'], raiz).salida).not.toContain('anglicismo');
+  });
+
+  it('un archivo que no se puede leer es un error con su sitio', () => {
+    escribir('contenido/v1/roto.mdx', 'Texto.\n\n<Nota titulo="a">\n');
+    const { salida, codigo } = ejecutar([], raiz);
+    expect(codigo).toBe(1);
+    expect(salida).toMatch(/contenido\/v1\/roto\.mdx:\d+:\d+ {2}error {2}archivo-ilegible/u);
+  });
+
+  it('una opción que no existe se explica sin traza y con el uso', () => {
+    const uso =
+      'Uso: pnpm prosa [--json] [archivo o carpeta…]\nSin rutas revisa todo contenido/. Con --json da el resultado en JSON.\n';
+    expect(ejecutar(['--libro'], raiz)).toEqual({
+      salida: `pnpm prosa no tiene la opción --libro.\n${uso}`,
+      codigo: 1,
+    });
+    expect(ejecutar(['contenido', '-j'], raiz).salida).toBe(`pnpm prosa no tiene la opción -j.\n${uso}`);
+    expect(ejecutar(['--json=si'], raiz)).toEqual({
+      salida: `--json va sola, sin «=» ni valor detrás.\n${uso}`,
+      codigo: 1,
+    });
+  });
+
+  it('acepta --json detrás de las rutas y una ruta que empieza por guion detrás de --', () => {
+    escribir('docs/-raro.md', '# Guía\n\nCabe destacar algo.\n');
+    const { salida, codigo } = ejecutar(['docs', '--json'], raiz);
+    expect(codigo).toBe(1);
+    expect(JSON.parse(salida)).toMatchObject({ archivos: 1, errores: 1 });
+    expect(ejecutar(['--', 'docs/-raro.md'], raiz).salida).toContain('docs/-raro.md:3:1  error  cubrirse');
+  });
+
+  it('una ruta que no existe es un error', () => {
+    const { salida, codigo } = ejecutar(['no-existe.mdx'], raiz);
+    expect(codigo).toBe(1);
+    expect(salida).toContain('No existe: no-existe.mdx');
+  });
+});

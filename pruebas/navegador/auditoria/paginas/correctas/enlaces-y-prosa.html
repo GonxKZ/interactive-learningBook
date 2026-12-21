@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Correcta: prosa con enlaces, notas y código</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --texto: #1a1a1a;
+        --fondo: #ffffff;
+        --suave: #595959;
+        --enlace: #0b57d0;
+        --borde: #6b6b6b;
+        --panel: #eef2f6;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --texto: #e8e8e8;
+          --fondo: #121212;
+          --suave: #b0b0b0;
+          --enlace: #8ab4ff;
+          --borde: #9a9a9a;
+          --panel: #1e2329;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        font: 16px/1.5 sans-serif;
+        color: var(--texto);
+        background: var(--fondo);
+        overflow-wrap: break-word;
+      }
+      main {
+        max-width: 60ch;
+        margin: 0 auto;
+      }
+      a {
+        color: var(--enlace);
+      }
+      .solo-lectores {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      code {
+        padding: 0 4px;
+        background: var(--panel);
+        border-radius: 4px;
+      }
+      mark {
+        color: #1a1a1a;
+        background: #fff3a8;
+      }
+    </style>
+  </head>
+  <body id="principio">
+    <main id="contenido">
+      <h1>Prosa con enlaces, notas y código</h1>
+      <p>
+        El <a href="#procesador">procesador</a> lee instrucciones de la <a href="#memoria">memoria</a>, las
+        <a href="#decodificar">decodifica</a> y las ejecuta. Cada <a href="#instruccion">instrucción</a> pasa
+        por varias <a href="#etapa">etapas</a>, y mientras una se <a href="#etapa">ejecuta</a> la siguiente ya
+        se está <a href="#memoria">leyendo</a>.
+      </p>
+      <p>
+        Una llamada a nota<sup><a href="#n1">1</a></sup> y, unas palabras más allá, otra llamada<sup
+          ><a href="#n2">2</a></sup
+        >.
+      </p>
+      <p>
+        El registro <code>rsp</code> apunta a la cima de la pila, y
+        <mark>en x86-64 la pila crece hacia las direcciones bajas</mark>. Un índice: H<sub>2</sub>O. Una
+        potencia: 2<sup>10</sup>.
+      </p>
+      <p>
+        Un enlace largo que se parte en dos líneas,
+        <a href="#memoria">la jerarquía de memoria entera, de los registros al disco</a>, y otro corto al
+        lado: <a href="#procesador">aquí</a>.
+      </p>
+      <p>
+        <abbr title="Unidad central de procesamiento">CPU</abbr> y
+        <abbr title="Unidad de procesamiento gráfico">GPU</abbr>.
+      </p>
+      <dl>
+        <dt id="procesador">Procesador</dt>
+        <dd>Ejecuta las instrucciones.</dd>
+        <dt id="memoria">Memoria</dt>
+        <dd>Guarda datos e instrucciones.</dd>
+        <dt id="decodificar">Decodificar</dt>
+        <dd>Averiguar qué pide una instrucción.</dd>
+        <dt id="instruccion">Instrucción</dt>
+        <dd>Una orden para el procesador.</dd>
+        <dt id="etapa">Etapa</dt>
+        <dd>Un paso del recorrido de una instrucción.</dd>
+      </dl>
+      <ol class="notas">
+        <li id="n1">La primera nota.</li>
+        <li id="n2">La segunda nota.</li>
+      </ol>
+    </main>
+  </body>
+</html>

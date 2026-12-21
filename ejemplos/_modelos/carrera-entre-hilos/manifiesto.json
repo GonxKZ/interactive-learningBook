@@ -1,0 +1,20 @@
+{
+  "id": "_modelos/carrera-entre-hilos",
+  "titulo": "Dos hilos que suman sobre la misma variable",
+  "archivos": ["carrera.cpp"],
+  "pasos": [
+    {
+      "id": "sin-detector",
+      "titulo": "Compilar sin optimizar y ejecutar",
+      "orden": "g++ -std=c++23 -O0 -pthread carrera.cpp -o carrera && ./carrera",
+      "espera": { "clase": "exito", "salida": { "patron": "^total: \\d+$" } }
+    },
+    {
+      "id": "con-detector",
+      "titulo": "Con ThreadSanitizer",
+      "orden": "g++ -std=c++23 -g -O1 -fsanitize=thread -pthread carrera.cpp -o carrera && ./carrera",
+      "espera": { "clase": "detectado-por", "herramienta": "thread", "aviso": "WARNING: ThreadSanitizer: data race" }
+    }
+  ],
+  "determinista": false
+}

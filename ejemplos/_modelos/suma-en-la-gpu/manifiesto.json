@@ -1,0 +1,14 @@
+{
+  "id": "_modelos/suma-en-la-gpu",
+  "titulo": "Mil sumas en la tarjeta gráfica",
+  "archivos": ["suma.cu"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar con nvcc y ejecutar",
+      "orden": "nvcc -arch=sm_89 suma.cu -o suma && ./suma",
+      "espera": { "clase": "exito", "salida": { "contiene": "1000 sumas, 0 fallos" } }
+    }
+  ],
+  "determinista": true
+}

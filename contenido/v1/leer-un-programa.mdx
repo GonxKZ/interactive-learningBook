@@ -39,6 +39,8 @@ Cuando hiciste la cuenta a mano no escribiste casi nada de lo que sabías. Sabí
 
 La última fila tiene algo curioso. Nadie ha pensado qué hacer cuando dos partículas están en la misma casilla, y aun así sale bien, porque el programa escribe la segunda `o` encima de la primera. Otras veces lo que nadie pensó sale mal, como en el aparcamiento del capítulo anterior.
 
+El texto se reparte en cuatro trozos con nombre, `main`, `paso`, `dibujar` y `buscar`. Cada uno es una <Define id="funcion">función</Define>, un pedazo de programa que se pone en marcha cuando otro lo llama por su nombre. La primera que corre es `main`, y desde ella se llama a las demás.
+
 Comparar diez filas a ojo se puede hacer. Comparar un millón, no, y por eso el programa acaba resumiendo dónde han quedado las cuatro partículas en un solo número, la *huella* `3bd5f`. Está escrita en <T id="hexadecimal" adelanto="una manera de escribir los números con dieciséis cifras, del 0 al 9 y de la a a la f">hexadecimal</T>, y por eso lleva letras. Si dos programas terminan con las partículas en las mismas casillas, sacan la misma huella, y si una sola partícula acaba en otra casilla, la huella cambia. Al final del capítulo la calcularás a mano y verás por qué.
 
 Aquí está el programa otra vez, ahora para tocarlo. Señala cualquier palabra o cualquier signo y te dirá qué es, qué hace ahí y en qué capítulo se cuenta a fondo.
@@ -88,7 +90,7 @@ Compilar y ejecutar son dos momentos distintos, y conviene no mezclarlos, porque
 
 <Salida ejemplo="leer-un-programa/particulas" paso="sin-fuente" />
 
-La primera línea de esa salida es la lista de la carpeta, donde solo queda `particulas`. <Epi c="observacion">Ese archivo ocupa 16 104 bytes en esta máquina</Epi>, varias veces más que el texto. También pasa al revés. Si cambias una línea del código fuente y no vuelves a compilar, el ejecutable sigue haciendo lo de antes, y todo el que programa ha perdido alguna vez media hora por eso.
+La primera línea de esa salida es la lista de la carpeta, donde solo queda `particulas`. <Epi c="observacion">Ese archivo ocupa 16 104 <T id="byte" adelanto="la unidad en que se cuenta la memoria, con sitio para 256 valores distintos">bytes</T> en esta máquina</Epi>, varias veces más que el texto. También pasa al revés. Si cambias una línea del código fuente y no vuelves a compilar, el ejecutable sigue haciendo lo de antes, y todo el que programa ha perdido alguna vez media hora por eso.
 
 <Lamina id="lam-del-texto-al-programa" />
 
@@ -98,7 +100,7 @@ La primera línea de esa salida es la lista de la carpeta, donde solo queda `par
 
 Dentro de `main` hay órdenes que se cumplen una detrás de otra. Cada orden completa es una <Define id="sentencia">sentencia</Define>, y casi todas acaban en punto y coma, igual que una frase acaba en punto. El signo es obligatorio. El salto de línea que suele ir detrás, no.
 
-Las llaves `{` y `}` juntan varias sentencias en un <T id="bloque" adelanto="lo que va entre una llave que se abre y la que la cierra">bloque</T>, que por fuera cuenta como una sola. En la línea 26, el `for` repite todo lo que hay en su bloque. Detrás de la llave que cierra no hace falta punto y coma, porque la llave ya dice dónde se acaba. La línea 9, `};`, sí lo lleva, porque ahí termina la descripción de `struct particula`, que es una declaración, y las declaraciones acaban en punto y coma.
+Las llaves `{` y `}` juntan varias sentencias en un <T id="bloque" adelanto="lo que va entre una llave que se abre y la que la cierra">bloque</T>, que por fuera cuenta como una sola. En la línea 26, el `for` repite todo lo que hay en su bloque. Detrás de la llave que cierra no hace falta punto y coma, porque la llave ya dice dónde se acaba. La línea 9, `};`, sí lo lleva, porque lo que termina ahí es la descripción de cómo es una partícula, y las descripciones también se cierran con el suyo.
 
 Todo lo que va detrás de `//` hasta el final de la línea es un comentario, y lo que va entre `/*` y `*/` también, aunque ocupe varias. Los comentarios son para las personas. <Epi c="norma">Antes de analizar nada, el compilador cambia cada comentario por un espacio</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.1.2, fase 3" />.
 
@@ -154,7 +156,7 @@ En la línea 31 pone `int suma = 0;`. Es una <Define id="declaracion">declaraci�
 - Aparta un lugar en la <T id="memoria" adelanto="la parte del ordenador donde un programa guarda sus datos mientras trabaja, byte a byte y con un número para cada uno">memoria</T> donde guardarlo.
 - Pone en ese lugar el primer valor, `0`.
 
-El nombre con su lugar y su valor es una <T id="variable" adelanto="un nombre que se refiere a un lugar de la memoria, cuyo valor puede cambiar mientras el programa corre">variable</T>. En el programa hay cuatro tipos sencillos, `int`, `unsigned` para enteros que nunca son negativos, `double` para números con decimales y `char` para una letra. Cada uno ocupa una cantidad fija de memoria, que se mide en <T id="byte" adelanto="la unidad en que se cuenta la memoria, con sitio para 256 valores distintos">bytes</T>. <Epi c="observacion">En esta máquina son 4, 4, 8 y 1.</Epi>
+El nombre con su lugar y su valor es una <T id="variable" adelanto="un nombre que se refiere a un lugar de la memoria, cuyo valor puede cambiar mientras el programa corre">variable</T>. En el programa hay cuatro tipos sencillos, `int`, `unsigned` para enteros que nunca son negativos, `double` para números con decimales y `char` para una letra. Cada uno ocupa una cantidad fija de memoria, que se mide en <T id="byte">bytes</T>. <Epi c="observacion">En esta máquina son 4, 4, 8 y 1.</Epi>
 
 El signo `=` engaña a quien viene de las matemáticas. En C es una orden y se lee «toma lo que hay a mi derecha y guárdalo a la izquierda». Por eso esto, que como ecuación no tiene solución, como orden es de lo más normal:
 
@@ -200,7 +202,7 @@ Cuando hay varios operadores juntos, unos se agarran a sus vecinos con más fuer
 | Operadores | Ejemplo del programa |
 | --- | --- |
 | Lo que va detrás de un nombre: `[]`, `.`, `->`, `()`, `++` | `caja[i].x` |
-| Lo que va delante: `&`, `*`, `-`, una conversión, `sizeof` | `-p->v` |
+| Lo que va delante: `&`, `*`, `-`, `(double)`, `sizeof` | `-p->v` |
 | `*`, `/`, `%` | `suma / n` |
 | `+`, `-` | `p->x + p->v` |
 | `<`, `>`, `<=`, `>=`, y luego `==`, `!=` | `nueva >= ANCHO` |
@@ -242,7 +244,7 @@ Todo lo que el programa escribe sale por `printf`. Lo primero que recibe es un t
 | `%c` | una letra | la letra: `o` |
 | `%s` | un texto | todas sus letras: `o..o` |
 | `%f` | un `double` | con seis decimales: `4.250000` |
-| `%p` | una dirección | en hexadecimal, con `0x` delante |
+| `%p` | una <T id="direccion" adelanto="el número que dice en qué lugar de la memoria está algo">dirección</T> | en hexadecimal, con `0x` delante |
 | `%%` | nada | un `%` |
 
 Entre el `%` y la letra puede ir un detalle. `%.2f` pide dos decimales y escribe `4.25`. Los decimales salen con punto, como en el código.
@@ -470,7 +472,7 @@ Este programa borra el cero de un texto. La `struct` está para que sepamos qué
 
 <Desarrolla tema="direccion-y-asterisco" />
 
-Cada byte de la memoria tiene un número, su <T id="direccion" adelanto="el número que dice en qué lugar de la memoria está algo">dirección</T>. El operador `&`, puesto delante de una variable, da la dirección donde está. Si `caja[0].x` es la posición de A, `&caja[0].x` es el lugar donde esa posición está guardada.
+Cada byte de la memoria tiene un número, su <T id="direccion">dirección</T>. El operador `&`, puesto delante de una variable, da la dirección donde está. Si `caja[0].x` es la posición de A, `&caja[0].x` es el lugar donde esa posición está guardada.
 
 Una dirección también se puede guardar en una variable, que entonces se llama <T id="puntero" adelanto="una variable que guarda la dirección de otra cosa">puntero</T>. Lee las líneas 50 y 51:
 
@@ -495,13 +497,13 @@ Todo lo demás sobre punteros está en <C id="formas-de-llegar-a-un-objeto">Cóm
 
 <Desarrolla tema="funciones" />
 
-Una <Define id="funcion">función</Define> es un trozo de programa con nombre, que recibe unos datos, hace algo con ellos y puede devolver un valor. Esta es la primera línea de una, desmontada:
+Una función recibe unos datos, hace algo con ellos y puede devolver un valor. Todo eso se anuncia en su primera línea, y esta es la de `paso`:
 
 ```c
 int paso(struct particula *p) {
 ```
 
-El `int` de delante es el tipo del valor que devuelve. `paso` es su nombre. Entre paréntesis van sus <Define id="parametro">parámetros</Define>, los nombres con los que la función llama a lo que reciba, cada uno con su tipo. Aquí hay uno, `p`. Detrás viene el cuerpo, entre llaves. Cuando la ejecución llega a un `return`, la función acaba y el valor que haya detrás es su resultado. `paso` devuelve 1 si la partícula ha rebotado y 0 si no, y `main` suma esos unos para contar los rebotes.
+El `int` de delante es el tipo del valor que devuelve. Entre paréntesis van sus <Define id="parametro">parámetros</Define>, los nombres con los que la función llama a lo que reciba, cada uno con su tipo. Aquí hay uno, `p`. Detrás viene el cuerpo, entre llaves. Cuando la ejecución llega a un `return`, la función acaba y el valor que haya detrás es su resultado. `paso` devuelve 1 si la partícula ha rebotado y 0 si no, y `main` suma esos unos para contar los rebotes.
 
 Un `void` en el lugar del tipo dice que la función no devuelve nada, como en `dibujar`. Entre los paréntesis de `main(void)` dice que no recibe nada.
 

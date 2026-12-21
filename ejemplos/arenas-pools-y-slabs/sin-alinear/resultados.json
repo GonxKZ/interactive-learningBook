@@ -1,20 +1,20 @@
 {
   "id": "arenas-pools-y-slabs/sin-alinear",
-  "huella": "4b3e67a30b9d5435aecb75d8a458c18fe2e9021ef855c66596ce2ca48b1cbafe",
+  "huella": "5c46489361bd4f45b7fbcfe8a031b70878cc4695e384be08ff9eaa32b896dc7f",
   "huellas": {
     "manifiesto": "d6acf7c3fc2e684403c0e4ca96811604254cc96e278b4fa8d5b723b663be0634",
     "archivos": [
       {
         "nombre": "letras.c",
-        "huella": "6dbdc88a48cf8f1eec29f59466ae47b260f32d8993b5dfbe686aa34143513273"
+        "huella": "6be655d364fda94b917a3b608fb4bfc51f8534388f2e7a09c8f31217de054fff"
       },
       {
         "nombre": "color.c",
-        "huella": "7f410ea85c32fda13e9b8e90a27db0048ab1a2ed0b13ba939bbd285b22801444"
+        "huella": "9382a1bc1dc96bcccad2d5186154a6b82f4ed3d79030f28062db262170f82ce5"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:13:04.888Z",
+  "ejecutado": "2026-12-21T23:19:17.669Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -28,7 +28,7 @@
       "orden": "gcc -std=gnu23 -Wall -Wextra letras.c -o letras && ./letras",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "letras empieza en el byte 0 y peso en el byte 5\na 2.5\n",
+      "salida": "peso está en el byte 5\na 2.5\n",
       "errores": ""
     },
     {
@@ -36,8 +36,8 @@
       "orden": "gcc -std=gnu23 -Wall -Wextra -g -fsanitize=undefined letras.c -o letras && ./letras",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "letras empieza en el byte 0 y peso en el byte 5\na 2.5\n",
-      "errores": "letras.c:21:11: runtime error: store to misaligned address ‹A› for type 'double', which requires 8 byte alignment\n‹A›: note: pointer points here\n 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  00\n             ^ \nletras.c:24:5: runtime error: load of misaligned address ‹A› for type 'double', which requires 8 byte alignment\n‹A›: note: pointer points here\n 00 00 00 00 00 00 00  00 00 00 04 40 00 00 00  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  00\n             ^ \n"
+      "salida": "peso está en el byte 5\na 2.5\n",
+      "errores": "letras.c:25:11: runtime error: store to misaligned address ‹A› for type 'double', which requires 8 byte alignment\n‹A›: note: pointer points here\n 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  00\n             ^ \nletras.c:27:5: runtime error: load of misaligned address ‹A› for type 'double', which requires 8 byte alignment\n‹A›: note: pointer points here\n 00 00 00 00 00 00 00  00 00 00 04 40 00 00 00  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  00\n             ^ \n"
     },
     {
       "id": "color-o0",
@@ -68,7 +68,7 @@
       "orden": "gcc -std=gnu23 -Wall -Wextra -O2 color.c -o color && objdump -d -M intel --no-show-raw-insn --disassemble=main color | grep movaps",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "    10b8:\tmovaps xmm0,XMMWORD PTR [rip+0xf51]        # 2010 <_IO_stdin_used+0x10>\n    10cd:\tmovaps XMMWORD PTR [rcx+rax*1+0x5],xmm0\n",
+      "salida": "    1102:\tmovaps xmm0,XMMWORD PTR [rip+0xf07]        # 2010 <_IO_stdin_used+0x10>\n    1123:\tmovaps XMMWORD PTR [rdx+rax*1+0x5],xmm0\n",
       "errores": ""
     }
   ]

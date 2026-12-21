@@ -1,20 +1,20 @@
 {
   "id": "arenas-pools-y-slabs/puntero-viejo",
-  "huella": "6e891409ac8f8ac2e9038aa060c3e6fd8fa172b0bafacdccdb23ead71f47c30b",
+  "huella": "cbf22615c84cf738984e288056eb5b33b67e9f1ec70952573064884a5bdc797d",
   "huellas": {
     "manifiesto": "eee6f3ae6c513885c6f4bc9b0827232ae0fac6f3653e741911307f18cb5addfa",
     "archivos": [
       {
         "nombre": "arena.h",
-        "huella": "4ccfc74fd5afd8bdd40c06155969846aff31270e66ffaa36e3ba07ff305578c5"
+        "huella": "1e2705202ef6dbabd90fbba9005591a319de84feca2b39817205029db87313fc"
       },
       {
         "nombre": "arena.c",
-        "huella": "d36eff9e920f92754cf3d0ccc0e320bc2177d047f15fad83ade725bbf18c0742"
+        "huella": "7f880300f0c7f7ec2a84300a8f9b06b7549fc737182b887fc6bf7e39ca8d9151"
       },
       {
         "nombre": "tarde.c",
-        "huella": "7ca522d2e111e5ce93696f8a532012790b43e38f91c58f96620fd206dde8423b"
+        "huella": "3b6a2605aad7053c2258bd442055d1a9d93bc70c1fda9a408aec440c8214283e"
       },
       {
         "nombre": "malloc.c",
@@ -22,7 +22,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:13:41.614Z",
+  "ejecutado": "2026-12-21T23:19:22.117Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -59,7 +59,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: use-after-poison on address ‹A› at pc ‹A-0x2d97› bp ‹B› sp ‹B-0x10›\nREAD of size 4 at ‹A› thread T0\n    #0 ‹A-0x2d98› in main arena.c:7\n    #1 ‹C› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #2 ‹C+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #3 ‹A-0x2f9c› in _start (arena+0x1184) (BuildId: 8d0fe6a24333b458c671f6a805833de1d5c1d0fc)\n\n‹A› is located 0 bytes inside of global variable 'zona' defined in 'arena.h:10:34' (‹A›) of size 1024\nSUMMARY: AddressSanitizer: use-after-poison arena.c:7 in main\nShadow bytes around the buggy address:\n  ‹A-0x2a0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x220›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x1a0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x120›: 00 00 00 00 00 00 00 00 f9 f9 f9 f9 f9 f9 f9 f9\n  ‹A-0xa0›: f9 f9 f9 f9 f9 f9 f9 f9 f9 f9 f9 f9 f9 f9 f9 f9\n=>‹A-0x20›: 00 00 00 00[f7]f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7\n  ‹A+0x60›: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7\n  ‹A+0xe0›: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7\n  ‹A+0x160›: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7\n  ‹A+0x1e0›: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7\n  ‹A+0x260›: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n\nNOTE: the stack trace above identifies the code that *accessed* the poisoned memory.\nTo identify the code that *poisoned* the memory, try the experimental setting ASAN_OPTIONS=poison_history_size=<size>.\n==‹pid›==ABORTING\n"
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: use-after-poison on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 4 at ‹A› thread T0\n    #0 ‹B-0x1› in main arena.c:9\n    #1 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #2 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #3 ‹B-0x22c› in _start (arena+0x11a4) (BuildId: 8227d259bdc8df771c0a34b21e0a73d106a7b814)\n\n‹A› is located 0 bytes inside of 1024-byte region [‹A›,‹A+0x400›)\nallocated by thread T0 here:\n    #0 ‹E› in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67\n    #1 ‹B-0xa9› in main arena.c:4\n    #2 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #3 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #4 ‹B-0x22c› in _start (arena+0x11a4) (BuildId: 8227d259bdc8df771c0a34b21e0a73d106a7b814)\n\nSUMMARY: AddressSanitizer: use-after-poison arena.c:9 in main\nShadow bytes around the buggy address:\n  ‹A-0x280›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x200›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x180›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x100›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x80›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n=>‹A›:[f7]f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7\n  ‹A+0x80›: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7\n  ‹A+0x100›: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7\n  ‹A+0x180›: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7\n  ‹A+0x200›: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7\n  ‹A+0x280›: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n\nNOTE: the stack trace above identifies the code that *accessed* the poisoned memory.\nTo identify the code that *poisoned* the memory, try the experimental setting ASAN_OPTIONS=poison_history_size=<size>.\n==‹pid›==ABORTING\n"
     },
     {
       "id": "tarde",

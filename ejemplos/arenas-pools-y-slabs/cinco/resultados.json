@@ -1,16 +1,16 @@
 {
   "id": "arenas-pools-y-slabs/cinco",
-  "huella": "19d7de8058f75822aaf7281e13ce2461b0488ef55832bed48c5fc476fefbd860",
+  "huella": "3039eea711d2248e091558e63824799f4ebca78b5e56a7fc57e6af915575302f",
   "huellas": {
     "manifiesto": "146312531990473dba60f8b198ef02bf20f4e5dddd86dfb88edea4315ec3a416",
     "archivos": [
       {
         "nombre": "cinco.c",
-        "huella": "80a6c7a4bb55774aad01601de4cbf18ca9f0197b11f5781e1e1076f132d5086f"
+        "huella": "2d4dea038a53d4400c8b616d8d25d6adc47ac8f10d7af3991d33223fc9ebc66f"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:12:50.486Z",
+  "ejecutado": "2026-12-21T23:19:37.452Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,7 +22,7 @@
       "orden": "gcc -std=gnu23 -Wall -Wextra -O2 cinco.c -o cinco && ./cinco",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "5724 pasos\n                     vivo   dentro    fuera    ocupa    ns/paso\narena               29788     1892   297120   328800        2.1\npool de 512         29788    91044     3072   123904        2.8\nslab por tamaño    29788      244    15024    45056        4.1\nbuddy               29788     4228    31520    65536        5.0\nmalloc de glibc     29788     2372     3568    35728        5.3\n",
+      "salida": "5724 pasos\n                     vivo   dentro    fuera    ocupa    ns/paso\narena               29788     1892   297120   328800        2.2\npool de 512         29788    91044     3072   123904        2.8\nslab por tamaño    29788      244    15024    45056        4.0\nbuddy               29788     4228    31520    65536        5.2\nmalloc de glibc     29788     2372     3568    35728        4.8\n",
       "errores": ""
     }
   ]

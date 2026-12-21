@@ -1,16 +1,16 @@
 {
   "id": "arenas-pools-y-slabs/pila",
-  "huella": "228c0371c9d001826723b2765ee2c2aeb07a75f72e24210f8db92de28e4c1bae",
+  "huella": "40fc12608bb1c9f59cb96555ffda05d794c043d180ff5239e47e09f7204919ca",
   "huellas": {
     "manifiesto": "4a1891ac81731ca718b91a3bff38d36b15af556ba1ebc555ca9e87e39cc4279b",
     "archivos": [
       {
         "nombre": "pila.c",
-        "huella": "e4a72af025370ef4686820216d8f926c8e1658df071e5fd804b71aabff510f6b"
+        "huella": "c3f932a936af1e7c321e0eb6127afae2fb01f5517296891bf76c415e120070ad"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:12:59.946Z",
+  "ejecutado": "2026-12-21T23:19:25.580Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

@@ -1,16 +1,16 @@
 {
   "id": "arenas-pools-y-slabs/marcas",
-  "huella": "dd796a912de200f078c30fb68391d5292dd8b8c7c15399879cd708398d1b9a10",
+  "huella": "782d930922513cd4850a1d9b362c1c3980626b5e06c993fcd2398f6f2484eb57",
   "huellas": {
     "manifiesto": "448c268fd965b0dc3b9a9cd5ad9c180edf2eee9f390b6de36903911f11023ab3",
     "archivos": [
       {
         "nombre": "marcas.c",
-        "huella": "bc81a07ab7e14b2ffb757938efeb1c4b5f198e1736c595d1eeb93995d8005615"
+        "huella": "02d5f0e4ec89fc1cac90ac4ea21e86076a8f2bcb96acbf6d76b0965ccbe257d5"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:12:59.340Z",
+  "ejecutado": "2026-12-21T23:19:23.970Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

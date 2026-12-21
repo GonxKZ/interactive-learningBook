@@ -7,10 +7,11 @@
  *
  * El programa se graba dos veces. En la segunda, la memoria que el programa recibe sin inicializar se
  * rellena con un byte que no aparece en ningún texto UTF-8. Un dato que conserva ese relleno es un dato que
- * nadie ha escrito todavía. Los valores que se guardan son siempre los de la primera pasada, en la que no se
- * toca nada.
+ * nadie ha escrito todavía, y no se enseña lo que hubiera ahí. Los valores son siempre los de la primera
+ * pasada, en la que no se toca nada.
  */
 import { letra } from './direcciones.ts';
+import { datosDeInstante } from './ejecucion.ts';
 import type {
   BloqueDinamico,
   DatoEnMemoria,
@@ -47,21 +48,30 @@ export interface DatoObservado {
   readonly contenido: string | null;
   readonly partes: readonly DatoObservado[];
   readonly puntero: PunteroObservado | null;
+  /** Si es un array de `char`: se enseña como un texto, sin partes. */
+  readonly texto: boolean;
   readonly estado: DatoEnMemoria['estado'];
 }
 
 export interface VariableObservada extends DatoObservado {
   /** Línea en la que se declara. */
   readonly linea: number;
+  /** Si el programa ya ha llegado a esa línea. Antes, el compilador puede usar su sitio para otra cosa. */
+  readonly nacida: boolean;
 }
 
 export interface MarcoObservado {
   /** El mismo mientras dura la llamada. */
   readonly numero: number;
   readonly funcion: string;
+  readonly archivo: string;
   readonly linea: number;
-  /** Dirección desde la que se cuentan sus desplazamientos. */
-  readonly base: number;
+  /** El primer byte que ocupa en la pila. */
+  readonly inicio: number;
+  /** El que sigue al último. */
+  readonly fin: number;
+  /** Dónde ha guardado los registros que repone al volver. */
+  readonly guardados: readonly { readonly registro: string; readonly direccion: number }[];
   readonly datos: readonly VariableObservada[];
 }
 
@@ -103,13 +113,16 @@ export interface BloqueObservado {
   readonly direccion: number;
   readonly bytes: number;
   readonly estado: BloqueDinamico['estado'];
-  readonly contenido: readonly DatoObservado[];
+  /** Todo lo que hay en él, como un solo dato; `null` si nada dice de qué tipo es. */
+  readonly contenido: DatoObservado | null;
 }
 
 export interface InstanteObservado {
   readonly hilos: readonly [HiloObservado, ...HiloObservado[]];
   readonly regiones: readonly RegionObservada[];
   readonly bloques: readonly BloqueObservado[];
+  /** Lo que ha devuelto la función que acaba de volver, y el número de su marco. */
+  readonly devuelto: { readonly marco: number; readonly dato: DatoObservado } | null;
   readonly salida: string;
 }
 
@@ -117,6 +130,8 @@ export interface Observacion {
   readonly instantes: readonly InstanteObservado[];
   /** Los tramos de direcciones que el programa ha tenido en algún momento. */
   readonly zonas: readonly (readonly [inicio: number, fin: number])[];
+  /** La zona que el asignador agranda con `brk`; `null` si no la ha usado. */
+  readonly monton: readonly [inicio: number, fin: number] | null;
 }
 
 // — Lo que está sin inicializar ———————————————————————————————————————————————————————
@@ -152,6 +167,8 @@ const nombreDeParte = (padre: string, nombre: string): string =>
 
 /** Plantillas de la biblioteca estándar que GCC escribe con todos sus parámetros por omisión. */
 const CADENA = /std::(?:__cxx11::)?basic_string<char, ?std::char_traits<char>, ?std::allocator<char> ?>/gu;
+/** shared_ptr lleva escrito en su tipo cómo cuenta con varios hilos, que en Linux es siempre igual. */
+const COMO_CUENTA = /<\(__gnu_cxx::_Lock_policy\)2>|, ?\(__gnu_cxx::_Lock_policy\)2/gu;
 const POR_OMISION = /, ?std::(?:allocator|default_delete|less|equal_to|hash|char_traits)</u;
 
 /** Quita de una plantilla los argumentos que el programa no ha escrito. */
@@ -170,9 +187,31 @@ function sinArgumentosPorOmision(tipo: string): string {
 
 /** El tipo como lo escribiría quien programa: «std::vector<int>», sin el asignador que nadie ha pedido. */
 export function tipoLegible(tipo: string): string {
-  return sinArgumentosPorOmision(tipo.replace(CADENA, 'std::string'))
+  return sinArgumentosPorOmision(tipo.replace(CADENA, 'std::string').replace(COMO_CUENTA, ''))
     .replace(/std::__cxx11::/gu, 'std::')
     .replace(/ +>/gu, '>');
+}
+
+/** GCC y Clang nombran una lambda por la función en la que está: «main()::<lambda(int)>», «main::{lambda()#1}». */
+const LAMBDA =
+  /(?<donde>[\w:~]+)(?:\([^()]*\)(?: const)?)?::(?:<lambda\(.*?\)>|\{lambda\(.*?\)#\d+\})(?:::operator\(\))?/gu;
+const SIN_NOMBRE = '(anonymous namespace)';
+
+/** El nombre de una función sin sus parámetros, que el marco ya enseña con su valor. */
+export function funcionLegible(funcion: string): string {
+  const nombre = tipoLegible(funcion).replace(LAMBDA, 'lambda de $<donde>');
+  let abiertos = 0;
+  const desde = nombre.startsWith(SIN_NOMBRE) ? SIN_NOMBRE.length : 0;
+  for (let lugar = desde; lugar < nombre.length; lugar += 1) {
+    if (nombre.startsWith('operator', lugar)) {
+      const parametros = nombre.indexOf('(', nombre.startsWith('operator()', lugar) ? lugar + 10 : lugar);
+      return parametros === -1 ? nombre : nombre.slice(0, parametros);
+    }
+    if (nombre[lugar] === '<') abiertos += 1;
+    else if (nombre[lugar] === '>') abiertos -= 1;
+    else if (nombre[lugar] === '(' && abiertos === 0) return nombre.slice(0, lugar);
+  }
+  return nombre;
 }
 
 // — Componer ——————————————————————————————————————————————————————————————————————————
@@ -183,6 +222,7 @@ interface Lugar {
   readonly bytes: number;
   readonly id: string;
   readonly viva: boolean;
+  readonly texto: boolean;
 }
 
 /** Un dato ya con nombre, cuando todavía falta saber a qué apuntan los punteros. */
@@ -190,8 +230,11 @@ interface Pieza {
   readonly dato: DatoObservado;
   readonly id: string;
   readonly nombre: string;
-  readonly base: number;
+  /** Dirección desde la que se cuenta su desplazamiento. */
+  readonly origen: number;
   readonly sinInicializar: boolean;
+  /** De un texto, cuáles de sus bytes no ha escrito nadie. */
+  readonly sinEscribir: readonly boolean[];
   readonly partes: readonly Pieza[];
 }
 
@@ -217,28 +260,52 @@ function crearLetras(zonas: Observacion['zonas']): {
   return { nombrar, enTexto };
 }
 
+/** Los bytes de un dato, cada uno en dos cifras. */
+const bytesDe = (contenido: string | null): readonly string[] => contenido?.match(/../gu) ?? [];
+
 function crearPieza(
   visto: DatoObservado,
   relleno: DatoObservado | undefined,
-  id: string,
-  base: number,
+  { id, nombre, origen }: Pick<Pieza, 'id' | 'nombre' | 'origen'>,
   estaSinInicializar: SinInicializar,
 ): Pieza {
   const partes = visto.partes.map((parte, indice) =>
-    crearPieza(parte, relleno?.partes[indice], nombreDeParte(id, parte.nombre), base, estaSinInicializar),
+    crearPieza(
+      parte,
+      relleno?.partes[indice],
+      { id: nombreDeParte(id, parte.nombre), nombre: parte.nombre, origen },
+      estaSinInicializar,
+    ),
   );
   return {
     dato: visto,
     id,
-    nombre: visto.nombre,
-    base,
+    nombre,
+    origen,
     // De un conjunto se dice lo que se diga de todas sus partes.
     sinInicializar:
       partes.length === 0
         ? estaSinInicializar(visto, relleno)
         : partes.every((parte) => parte.sinInicializar),
+    sinEscribir: visto.texto
+      ? bytesDe(relleno?.contenido ?? null).map((byte) => byte === BYTE_DE_RELLENO)
+      : [],
     partes,
   };
+}
+
+/** Cómo se guarda un byte de un texto en el que no ha escrito nadie. */
+const SIN_ESCRIBIR = '__';
+
+/** Un texto se lee hasta su cero o hasta el primer byte que nadie ha escrito. */
+function leerTexto({ dato, sinEscribir }: Pieza): { readonly valor: string; readonly bytes: string } {
+  const bytes = bytesDe(dato.contenido).map((byte, cual) =>
+    sinEscribir[cual] === true ? SIN_ESCRIBIR : byte,
+  );
+  const fin = bytes.findIndex((byte) => byte === '00' || byte === SIN_ESCRIBIR);
+  const escritos = fin === -1 ? bytes : bytes.slice(0, fin);
+  const letras = new TextDecoder().decode(Uint8Array.from(escritos, (byte) => Number.parseInt(byte, 16)));
+  return { valor: JSON.stringify(letras), bytes: bytes.join('') };
 }
 
 function* todas(piezas: readonly Pieza[]): Generator<Pieza> {
@@ -248,9 +315,14 @@ function* todas(piezas: readonly Pieza[]): Generator<Pieza> {
   }
 }
 
+/** El puntero oculto a la tabla virtual. Un objeto puede medir lo mismo, y es al objeto al que se apunta. */
+const TABLA_VIRTUAL = '_vptr.';
+
 const lugaresDe = (piezas: readonly Pieza[], viva: boolean): readonly Lugar[] =>
-  [...todas(piezas)].flatMap(({ dato: { direccion, bytes }, id }) =>
-    direccion === null || bytes === 0 ? [] : [{ inicio: direccion, bytes, id, viva }],
+  [...todas(piezas)].flatMap(({ dato: { direccion, bytes, texto }, nombre, id }) =>
+    direccion === null || bytes === 0 || nombre.startsWith(TABLA_VIRTUAL)
+      ? []
+      : [{ inicio: direccion, bytes, id, viva, texto }],
   );
 
 /**
@@ -265,14 +337,15 @@ function destinoDe({ a, bytes }: PunteroObservado, lugares: readonly Lugar[]): s
   const empiezan = candidatos.filter(({ inicio }) => inicio === a);
   const delTamano = empiezan.find((lugar) => lugar.bytes === bytes);
   if (delTamano !== undefined) return delTamano.id;
-  const elegir = (lista: readonly Lugar[], mejor: (uno: Lugar, otro: Lugar) => boolean): string | null =>
-    lista.reduce<Lugar | null>(
-      (hasta, lugar) => (hasta === null || mejor(lugar, hasta) ? lugar : hasta),
-      null,
-    )?.id ?? null;
-  return empiezan.length > 0
-    ? elegir(empiezan, (uno, otro) => uno.bytes > otro.bytes)
-    : elegir(candidatos, (uno, otro) => uno.bytes < otro.bytes);
+  const [primero, ...demas] = empiezan;
+  if (primero !== undefined) {
+    return demas.reduce((mayor, lugar) => (lugar.bytes > mayor.bytes ? lugar : mayor), primero).id;
+  }
+  const [uno, ...otros] = candidatos;
+  if (uno === undefined) return null;
+  const menor = otros.reduce((hasta, lugar) => (lugar.bytes < hasta.bytes ? lugar : hasta), uno);
+  // Un texto no tiene partes: se dice a qué letra apunta.
+  return menor.texto ? nombreDeParte(menor.id, `[${String(a - menor.inicio)}]`) : menor.id;
 }
 
 function sinRepetir(ids: readonly string[]): readonly string[] {
@@ -303,6 +376,7 @@ export function componerInstantes(
     const relleno = juntas ? rellena.instantes[indice] : undefined;
     const estaSinInicializar = juntas ? segunElRelleno : segunElDepurador;
 
+    const origenes = visto.hilos.map(({ pila }) => pila[0]?.fin ?? 0);
     const pilas = visto.hilos.map((hilo, deHilo) =>
       hilo.pila.map((marco, deMarco) => {
         const suyos = relleno?.hilos[deHilo]?.pila[deMarco]?.datos;
@@ -310,7 +384,12 @@ export function componerInstantes(
           marco.datos.map(({ nombre, linea }) => `marco-${String(marco.numero)}/${nombre}:${String(linea)}`),
         );
         return marco.datos.map((dato, cual) =>
-          crearPieza(dato, suyos?.[cual], ids[cual] ?? '', marco.base, estaSinInicializar),
+          crearPieza(
+            dato,
+            suyos?.[cual],
+            { id: ids[cual] ?? '', nombre: dato.nombre, origen: origenes[deHilo] ?? 0 },
+            estaSinInicializar,
+          ),
         );
       }),
     );
@@ -319,80 +398,104 @@ export function componerInstantes(
         const suya = region.hilo === null ? 'global' : `hilo-${String(region.hilo)}`;
         const id = dato.constante
           ? `constante/${letras.nombrar(dato.direccion ?? 0)}`
-          : `${suya}/${dato.funcion === null ? '' : `${dato.funcion}.`}${dato.nombre}`;
+          : `${suya}/${dato.funcion === null ? '' : `${funcionLegible(dato.funcion)}.`}${dato.nombre}`;
         // Lo que está en las secciones del programa tiene valor desde antes de empezar.
-        return crearPieza(dato, undefined, id, region.inicio, () => false);
+        return crearPieza(dato, undefined, { id, nombre: dato.nombre, origen: region.inicio }, () => false);
       }),
     );
-    const bloques = visto.bloques.map((bloque, cual) =>
-      bloque.estado === 'liberado'
-        ? []
-        : bloque.contenido.map((dato, parte) =>
-            crearPieza(
-              dato,
-              relleno?.bloques[cual]?.contenido[parte],
-              nombreDeParte(`bloque-${String(bloque.numero)}`, dato.nombre),
-              bloque.direccion,
-              estaSinInicializar,
-            ),
-          ),
-    );
+    const bloques = visto.bloques.map(({ numero, direccion, estado, contenido }, cual) => {
+      if (estado === 'liberado' || contenido === null) return [];
+      const nombre = {
+        id: `bloque-${String(numero)}/0`,
+        nombre: `bloque ${String(numero)}`,
+        origen: direccion,
+      };
+      return [
+        crearPieza(contenido, relleno?.bloques[cual]?.contenido ?? undefined, nombre, estaSinInicializar),
+      ];
+    });
 
+    const nacidas = visto.hilos.flatMap(({ pila }, deHilo) =>
+      pila.flatMap(({ datos }, deMarco) =>
+        (pilas[deHilo]?.[deMarco] ?? []).filter((_, cual) => datos[cual]?.nacida === true),
+      ),
+    );
     const lugares: readonly Lugar[] = [
       ...visto.bloques.map(({ numero, direccion, bytes, estado }) => ({
         inicio: direccion,
         bytes: Math.max(bytes, 1),
         id: `bloque-${String(numero)}`,
         viva: estado === 'reservado',
+        texto: false,
       })),
-      ...lugaresDe(pilas.flat(2), true),
+      ...lugaresDe(nacidas, true),
       ...lugaresDe(globales.flat(), true),
       ...lugaresDe(bloques.flat(), true),
     ];
 
-    const escribirPuntero = (puntero: PunteroObservado, sinInicializar: boolean): string => {
+    const escribirPuntero = (puntero: PunteroObservado): string => {
       if (puntero.a === 0) return 'NULL';
-      if (sinInicializar) return '‹?›';
-      if (puntero.funcion !== null) return puntero.funcion;
+      if (puntero.funcion !== null) return funcionLegible(puntero.funcion);
       return puntero.dentro ? letras.nombrar(puntero.a) : `0x${puntero.a.toString(16)}`;
     };
+    const senalar = (puntero: PunteroObservado | null): string | null =>
+      puntero === null || puntero.a === 0 || puntero.funcion !== null ? null : destinoDe(puntero, lugares);
     const terminar = (pieza: Pieza): DatoEnMemoria => {
       const { dato, sinInicializar } = pieza;
       const partes = pieza.partes.map(terminar);
-      const { puntero } = dato;
-      const senala = puntero !== null && puntero.a !== 0 && puntero.funcion === null && !sinInicializar;
-      const llevaDirecciones = [...todas([pieza])].some((una) => una.dato.puntero !== null);
-      return {
+      const texto = dato.texto && dato.contenido !== null ? leerTexto(pieza) : null;
+      const comun = {
         id: pieza.id,
         nombre: pieza.nombre,
         tipo: tipoLegible(dato.tipo),
-        desplazamiento: dato.direccion === null ? 0 : dato.direccion - pieza.base,
+        desplazamiento: dato.direccion === null ? 0 : dato.direccion - pieza.origen,
         bytes: dato.bytes,
-        valor:
-          puntero === null
-            ? sinInicializar && partes.length > 0
-              ? ''
-              : dato.valor
-            : escribirPuntero(puntero, sinInicializar),
-        representacion: llevaDirecciones ? null : dato.contenido,
         partes,
-        apuntaA: senala ? destinoDe(puntero, lugares) : null,
-        estado: sinInicializar ? 'sin-inicializar' : dato.estado === 'sin-inicializar' ? 'vivo' : dato.estado,
+      };
+      if (sinInicializar) {
+        return { ...comun, valor: '', representacion: null, apuntaA: null, estado: 'sin-inicializar' };
+      }
+      return {
+        ...comun,
+        valor: dato.puntero === null ? (texto?.valor ?? dato.valor) : escribirPuntero(dato.puntero),
+        // Los de un conjunto son los de sus partes, y los de un puntero cambian en cada ejecución.
+        representacion: partes.length > 0 || dato.puntero !== null ? null : (texto?.bytes ?? dato.contenido),
+        apuntaA: senalar(dato.puntero),
+        estado: dato.estado === 'sin-inicializar' ? 'vivo' : dato.estado,
       };
     };
 
-    const componerHilo = (hilo: InstanteObservado['hilos'][number], deHilo: number): HiloDeEjecucion => ({
-      id: `hilo-${String(hilo.numero)}`,
-      nombre: hilo.nombre,
-      archivo: hilo.archivo,
-      linea: hilo.linea,
-      pila: hilo.pila.map((marco, deMarco) => ({
-        id: `marco-${String(marco.numero)}`,
-        funcion: tipoLegible(marco.funcion),
-        linea: marco.linea,
-        datos: (pilas[deHilo]?.[deMarco] ?? []).map(terminar),
-      })),
-    });
+    const componerHilo = (hilo: HiloObservado, deHilo: number): HiloDeEjecucion => {
+      const origen = origenes[deHilo] ?? 0;
+      return {
+        id: `hilo-${String(hilo.numero)}`,
+        nombre: hilo.nombre,
+        archivo: hilo.archivo,
+        linea: hilo.linea,
+        pila: hilo.pila.map((marco, deMarco) => ({
+          id: `marco-${String(marco.numero)}`,
+          funcion: funcionLegible(marco.funcion),
+          ...(marco.archivo === hilo.archivo ? {} : { archivo: marco.archivo }),
+          linea: marco.linea,
+          tramo: { desde: marco.inicio - origen, hasta: marco.fin - origen },
+          guardados: [...marco.guardados]
+            .sort((uno, otro) => uno.direccion - otro.direccion)
+            .map(({ registro, direccion }) => ({ registro, desplazamiento: direccion - origen, bytes: 8 })),
+          datos: (pilas[deHilo]?.[deMarco] ?? []).map(terminar),
+        })),
+      };
+    };
+    const devolver = (): Pick<InstanteDeEjecucion, 'devuelto'> => {
+      if (visto.devuelto === null) return {};
+      const { marco, dato } = visto.devuelto;
+      const valor = dato.puntero === null ? dato.valor : escribirPuntero(dato.puntero);
+      if (valor === '') return {};
+      return { devuelto: { marco: `marco-${String(marco)}`, valor, apuntaA: senalar(dato.puntero) } };
+    };
+    const sitioDe = (direccion: number): Pick<BloqueDinamico, 'desplazamiento'> => {
+      const [inicio, fin] = vista.monton ?? [0, 0];
+      return direccion >= inicio && direccion < fin ? { desplazamiento: direccion - inicio } : {};
+    };
     const [primero, ...demas] = visto.hilos;
     return {
       hilos: [componerHilo(primero, 0), ...demas.map((hilo, cual) => componerHilo(hilo, cual + 1))],
@@ -405,12 +508,14 @@ export function componerInstantes(
           datos: (globales[cual] ?? []).map(terminar),
         };
       }),
-      dinamica: visto.bloques.map(({ numero, bytes, estado }, cual) => ({
+      dinamica: visto.bloques.map(({ numero, direccion, bytes, estado }, cual) => ({
         id: `bloque-${String(numero)}`,
+        ...sitioDe(direccion),
         bytes,
         estado,
         contenido: (bloques[cual] ?? []).map(terminar),
       })),
+      ...devolver(),
       salida: limpiar(visto.salida),
       comentario: null,
     };
@@ -421,21 +526,8 @@ export function componerInstantes(
 
 const contarInstantes = (cuantos: number): string => `${String(cuantos)} instante${cuantos === 1 ? '' : 's'}`;
 
-function* datosDe({ hilos, regiones, dinamica }: InstanteDeEjecucion): Generator<DatoEnMemoria> {
-  const bajar = function* (datos: readonly DatoEnMemoria[]): Generator<DatoEnMemoria> {
-    for (const dato of datos) {
-      yield dato;
-      yield* bajar(dato.partes);
-    }
-  };
-  for (const { pila } of hilos) for (const { datos } of pila) yield* bajar(datos);
-  for (const { datos } of regiones) yield* bajar(datos);
-  for (const { contenido } of dinamica) yield* bajar(contenido);
-}
-
-/** Lo que hay en un dato sin inicializar no depende del programa, así que no cuenta. */
-const loQueVale = ({ estado, valor, representacion }: DatoEnMemoria): string =>
-  estado === 'sin-inicializar' ? '' : `${valor}\u0000${representacion ?? ''}`;
+const loQueVale = ({ valor, representacion }: DatoEnMemoria): string =>
+  `${valor}\u0000${representacion ?? ''}`;
 
 const armazon = (instante: InstanteDeEjecucion): string =>
   JSON.stringify(instante, (clave, valor: unknown) =>
@@ -459,8 +551,8 @@ export function compararInstantes(
     }
     const donde = `en el instante ${numero} (${archivo}, línea ${String(linea)})`;
     if (uno.salida !== otro.salida) return `${donde}, lo escrito hasta ahí no es lo mismo`;
-    const suyos = [...datosDe(otro)];
-    for (const [cual, dato] of [...datosDe(uno)].entries()) {
+    const suyos = [...datosDeInstante(otro)];
+    for (const [cual, dato] of [...datosDeInstante(uno)].entries()) {
       const par = suyos[cual];
       if (par?.id !== dato.id || par.estado !== dato.estado) break;
       if (loQueVale(dato) !== loQueVale(par)) {

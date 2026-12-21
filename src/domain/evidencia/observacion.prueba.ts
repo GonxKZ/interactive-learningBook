@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { DatoEnMemoria } from './evidencia.ts';
-import { compararInstantes, componerInstantes, tipoLegible } from './observacion.ts';
+import { compararInstantes, componerInstantes, funcionLegible, tipoLegible } from './observacion.ts';
 import type {
   BloqueObservado,
   DatoObservado,
   InstanteObservado,
+  MarcoObservado,
   Observacion,
   VariableObservada,
 } from './observacion.ts';
@@ -22,12 +23,14 @@ const dato = (cambios: Partial<DatoObservado> = {}): DatoObservado => ({
   contenido: '07000000',
   partes: [],
   puntero: null,
+  texto: false,
   estado: 'vivo',
   ...cambios,
 });
 const variable = (cambios: Partial<VariableObservada> = {}): VariableObservada => ({
   ...dato(),
   linea: 4,
+  nacida: true,
   ...cambios,
 });
 const puntero = (a: number, bytes: number, cambios: Partial<VariableObservada> = {}): VariableObservada =>
@@ -42,6 +45,17 @@ const puntero = (a: number, bytes: number, cambios: Partial<VariableObservada> =
     ...cambios,
   });
 
+const marco = (cambios: Partial<MarcoObservado> = {}): MarcoObservado => ({
+  numero: 1,
+  funcion: 'main',
+  archivo: 'uno.c',
+  linea: 5,
+  inicio: PILA - 48,
+  fin: PILA,
+  guardados: [],
+  datos: [],
+  ...cambios,
+});
 const instante = (
   datos: readonly VariableObservada[],
   resto: Partial<InstanteObservado> = {},
@@ -53,11 +67,12 @@ const instante = (
       nombre: 'principal',
       archivo: 'uno.c',
       linea: 5,
-      pila: [{ numero: 1, funcion: 'main', linea: 5, base, datos }],
+      pila: [marco({ fin: base, inicio: base - 48, datos })],
     },
   ],
   regiones: [],
   bloques: [],
+  devuelto: null,
   salida: '',
   ...resto,
 });
@@ -67,13 +82,14 @@ const observar = (...instantes: InstanteObservado[]): Observacion => ({
     [MONTON - 0x2a0, MONTON + 0x20000],
     [PILA - 0x20000, PILA + 0x1000],
   ],
+  monton: [MONTON - 0x2a0, MONTON + 0x20000],
 });
 const bloque = (cambios: Partial<BloqueObservado> = {}): BloqueObservado => ({
   numero: 1,
   direccion: MONTON,
   bytes: 16,
   estado: 'reservado',
-  contenido: [],
+  contenido: null,
   ...cambios,
 });
 
@@ -136,7 +152,17 @@ describe('cada cosa recibe un nombre que dura toda la grabación', () => {
               ],
             },
           ],
-          bloques: [bloque({ contenido: [dato({ nombre: 'valor', direccion: MONTON })] })],
+          bloques: [
+            bloque({
+              contenido: dato({
+                nombre: '',
+                tipo: 'struct nodo',
+                direccion: MONTON,
+                bytes: 16,
+                partes: [dato({ nombre: 'valor', direccion: MONTON })],
+              }),
+            }),
+          ],
         }),
       ),
     );
@@ -157,7 +183,9 @@ describe('cada cosa recibe un nombre que dura toda la grabación', () => {
       ['global/total', 4],
     ]);
     expect(primero?.dinamica[0]).toMatchObject({ id: 'bloque-1', bytes: 16, estado: 'reservado' });
-    expect(primero?.dinamica[0]?.contenido[0]).toMatchObject({ id: 'bloque-1.valor', desplazamiento: 0 });
+    const [nodo] = primero?.dinamica[0]?.contenido ?? [];
+    expect(nodo).toMatchObject({ id: 'bloque-1/0', nombre: 'bloque 1', tipo: 'struct nodo' });
+    expect(nodo?.partes[0]).toMatchObject({ id: 'bloque-1/0.valor', desplazamiento: 0 });
   });
 
   it('las variables propias de un hilo van en una región suya', () => {
@@ -184,15 +212,129 @@ describe('cada cosa recibe un nombre que dura toda la grabación', () => {
   });
 });
 
-describe('dónde está cada dato', () => {
-  it('el desplazamiento se cuenta desde la base del marco', () => {
-    const [x] = datosDeMain(observar(instante([variable({ direccion: PILA - 20 })])));
-    expect(x?.desplazamiento).toBe(-20);
+describe('dónde está cada cosa', () => {
+  it('en la pila se cuenta desde el byte que sigue al marco más antiguo, así que es negativo', () => {
+    const [primero] = componer(
+      observar({
+        ...instante([]),
+        hilos: [
+          {
+            ...instante([]).hilos[0],
+            archivo: 'dos.c',
+            pila: [
+              marco({ datos: [variable({ direccion: PILA - 20 })] }),
+              marco({
+                numero: 2,
+                funcion: 'sumar',
+                archivo: 'dos.c',
+                inicio: PILA - 96,
+                fin: PILA - 48,
+                guardados: [
+                  { registro: 'rip', direccion: PILA - 56 },
+                  { registro: 'rbp', direccion: PILA - 64 },
+                ],
+                datos: [variable({ direccion: PILA - 72 })],
+              }),
+            ],
+          },
+        ],
+      }),
+    );
+    const [main, sumar] = primero?.hilos[0].pila ?? [];
+    expect(main).toMatchObject({ archivo: 'uno.c', tramo: { desde: -48, hasta: 0 }, guardados: [] });
+    expect(main?.datos[0]?.desplazamiento).toBe(-20);
+    expect(sumar).toMatchObject({ id: 'marco-2', tramo: { desde: -96, hasta: -48 } });
+    expect(sumar).not.toHaveProperty('archivo');
+    expect(sumar?.datos[0]?.desplazamiento).toBe(-72);
+    expect(sumar?.guardados).toEqual([
+      { registro: 'rbp', desplazamiento: -64, bytes: 8 },
+      { registro: 'rip', desplazamiento: -56, bytes: 8 },
+    ]);
+  });
+
+  it('de un bloque se dice a qué distancia está del principio del montón, si está en él', () => {
+    const [primero] = componer(
+      observar(instante([], { bloques: [bloque(), bloque({ numero: 2, direccion: PILA - 0x10000 })] })),
+    );
+    expect(primero?.dinamica[0]?.desplazamiento).toBe(0x2a0);
+    expect(primero?.dinamica[1]).not.toHaveProperty('desplazamiento');
   });
 
   it('un dato que no está en memoria queda en cero', () => {
     const [x] = datosDeMain(observar(instante([variable({ direccion: null, contenido: null })])));
     expect(x).toMatchObject({ desplazamiento: 0, representacion: null, valor: '7' });
+  });
+});
+
+describe('lo que devuelve una función', () => {
+  const devolver = (cambios: Partial<DatoObservado>) =>
+    componer(
+      observar(
+        instante([], {
+          bloques: [bloque()],
+          devuelto: { marco: 3, dato: dato({ direccion: null, contenido: null, ...cambios }) },
+        }),
+      ),
+    )[0];
+
+  it('va con el marco que acaba de desaparecer', () => {
+    expect(devolver({})?.devuelto).toEqual({ marco: 'marco-3', valor: '7', apuntaA: null });
+  });
+
+  it('si es una dirección, dice de qué', () => {
+    const puntero = { a: MONTON, bytes: 16, funcion: null, dentro: true };
+    expect(devolver({ valor: '', puntero })?.devuelto).toEqual({
+      marco: 'marco-3',
+      valor: '‹A›',
+      apuntaA: 'bloque-1',
+    });
+  });
+
+  it('no aparece si no hay nada que enseñar', () => {
+    expect(devolver({ valor: '' })).not.toHaveProperty('devuelto');
+    expect(componer(observar(instante([])))[0]).not.toHaveProperty('devuelto');
+  });
+});
+
+describe('un array de char es un texto', () => {
+  const saludo = (contenido: string) =>
+    variable({ nombre: 'saludo', tipo: 'char [6]', bytes: 6, valor: '', contenido, texto: true });
+
+  it('se enseña entre comillas hasta su cero, con los bytes que nadie ha escrito marcados', () => {
+    const [texto] = datosDeMain(
+      observar(instante([saludo('c3b1610000ff')])),
+      observar(instante([saludo('c3b16100c1c1')])),
+    );
+    expect(texto).toMatchObject({
+      valor: '"ña"',
+      representacion: 'c3b16100____',
+      estado: 'vivo',
+      partes: [],
+    });
+  });
+
+  it('sin su cero, llega hasta donde se haya escrito', () => {
+    const [texto] = datosDeMain(
+      observar(instante([saludo('686f00000000')])),
+      observar(instante([saludo('686fc1c1c1c1')])),
+    );
+    expect(texto).toMatchObject({ valor: '"ho"', representacion: '686f________' });
+  });
+
+  it('está sin inicializar si nadie ha escrito ningún byte', () => {
+    const [texto] = datosDeMain(
+      observar(instante([saludo('686f6c610000')])),
+      observar(instante([saludo('c1c1c1c1c1c1')])),
+    );
+    expect(texto).toMatchObject({ valor: '', representacion: null, estado: 'sin-inicializar' });
+  });
+
+  it('un puntero a la mitad dice a qué letra', () => {
+    const p = datosDeMain(
+      observar(instante([saludo('686f6c610000'), puntero(PILA - 2, 1), puntero(PILA - 4, 1)])),
+    );
+    expect(p[1]?.apuntaA).toBe('marco-1/saludo:4[2]');
+    expect(p[2]?.apuntaA).toBe('marco-1/saludo:4');
   });
 });
 
@@ -243,6 +385,21 @@ describe('a qué apunta cada puntero', () => {
     expect(destino([liberado, nuevo])).toBe('bloque-2');
   });
 
+  it('una variable que aún no ha nacido no es el destino de nadie, aunque su sitio sea el mismo', () => {
+    const futura = variable({ nombre: 'y', linea: 9, nacida: false, estado: 'sin-inicializar' });
+    const p = datosDeMain(observar(instante([futura, variable(), puntero(PILA - 4, 4)])))[2];
+    expect(p?.apuntaA).toBe('marco-1/x:4');
+  });
+
+  it('un puntero a la clase base señala el objeto y no su tabla virtual, aunque midan lo mismo', () => {
+    const tabla = dato({ nombre: '_vptr.Animal', tipo: 'vtable *', direccion: MONTON, bytes: 8 });
+    const perro = dato({ nombre: '', tipo: 'Perro', direccion: MONTON, bytes: 16, partes: [tabla] });
+    const [p] = datosDeMain(
+      observar(instante([puntero(MONTON, 8)], { bloques: [bloque({ contenido: perro })] })),
+    );
+    expect(p?.apuntaA).toBe('bloque-1');
+  });
+
   it('un puntero a una función dice cuál es', () => {
     const [p] = datosDeMain(
       observar(
@@ -254,6 +411,17 @@ describe('a qué apunta cada puntero', () => {
       ),
     );
     expect(p).toMatchObject({ valor: 'menor', apuntaA: null });
+  });
+
+  it.each([
+    ['doble(int)', 'doble'],
+    ['vtable for Caja<int, std::allocator<int> >', 'vtable for Caja<int>'],
+  ])('un puntero a %s se lee %s', (funcion, esperado) => {
+    const a = 0x5555_5555_5149;
+    const [p] = datosDeMain(
+      observar(instante([puntero(a, 1, { puntero: { a, bytes: 1, funcion, dentro: true } })])),
+    );
+    expect(p?.valor).toBe(esperado);
   });
 
   it('un valor que no es una dirección del programa se escribe tal cual', () => {
@@ -321,7 +489,7 @@ describe('las direcciones reciben una letra', () => {
     expect(primero?.hilos[0].pila[0]?.datos[0]?.apuntaA).toBe('constante/‹A›');
   });
 
-  it('un dato que lleva dentro una dirección no enseña sus bytes', () => {
+  it('los bytes se enseñan dato a dato: ni los de un conjunto ni los de una dirección', () => {
     const [nodo] = datosDeMain(
       observar(
         instante([
@@ -342,12 +510,12 @@ describe('las direcciones reciben una letra', () => {
 describe('lo que nadie ha escrito todavía está sin inicializar', () => {
   const BASURA = 'c1c1c1c1';
 
-  it('lo es un dato que conserva el relleno en la segunda pasada, y enseña lo que había en la primera', () => {
+  it('lo es un dato que conserva el relleno en la segunda pasada, y no se enseña lo que hubiera ahí', () => {
     const [x] = datosDeMain(
       observar(instante([variable({ valor: '32767', contenido: 'ff7f0000' })])),
       observar(instante([variable({ valor: '-1044266559', contenido: BASURA })])),
     );
-    expect(x).toMatchObject({ estado: 'sin-inicializar', valor: '32767', representacion: 'ff7f0000' });
+    expect(x).toMatchObject({ estado: 'sin-inicializar', valor: '', representacion: null });
   });
 
   it('un solo byte escrito ya no es relleno', () => {
@@ -382,7 +550,7 @@ describe('lo que nadie ha escrito todavía está sin inicializar', () => {
       observar(instante([puntero(PILA - 100, 4)])),
       observar(instante([puntero(0xc1c1c1c1c1, 4, { contenido: BASURA + BASURA })])),
     );
-    expect(p).toMatchObject({ estado: 'sin-inicializar', valor: '‹?›', apuntaA: null, representacion: null });
+    expect(p).toMatchObject({ estado: 'sin-inicializar', valor: '', apuntaA: null, representacion: null });
   });
 
   it('vale lo que diga el depurador si no pudo rellenar la variable', () => {
@@ -447,6 +615,12 @@ describe('los nombres de los tipos se pueden leer', () => {
     ['std::unique_ptr<Nodo, std::default_delete<Nodo> >', 'std::unique_ptr<Nodo>'],
     ['Caja<Caja<int> >', 'Caja<Caja<int>>'],
     ['std::map<int, int, std::less<int>, std::allocator<std::pair<int const, int> > >', 'std::map<int, int>'],
+    ['std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2> *', 'std::_Sp_counted_base *'],
+    ['std::__shared_ptr<Perro, (__gnu_cxx::_Lock_policy)2>', 'std::__shared_ptr<Perro>'],
+    [
+      'std::_Sp_counted_ptr_inplace<Perro, std::allocator<void>, (__gnu_cxx::_Lock_policy)2>',
+      'std::_Sp_counted_ptr_inplace<Perro>',
+    ],
   ])('%s se escribe %s', (deGdb, esperado) => {
     expect(tipoLegible(deGdb)).toBe(esperado);
   });
@@ -504,5 +678,25 @@ describe('comparar las dos pasadas', () => {
     expect(comparar(con(16), con(24))).toBe(
       'en el instante 1 (uno.c, línea 5), la memoria no está dispuesta igual',
     );
+  });
+});
+
+describe('los nombres de las funciones se pueden leer', () => {
+  it.each([
+    ['main', 'main'],
+    ['main()', 'main'],
+    ['Pista::cuantas() const', 'Pista::cuantas'],
+    ['Pista::Pista(std::string, int)', 'Pista::Pista'],
+    ['Pista::Pista(Pista&&)', 'Pista::Pista'],
+    ['doble<int>(int)', 'doble<int>'],
+    ['Pila<std::vector<int, std::allocator<int> > >::poner(int)', 'Pila<std::vector<int>>::poner'],
+    ['Suma::operator()(int) const', 'Suma::operator()'],
+    ['operator<<(std::ostream&, Pista const&)', 'operator<<'],
+    ['main()::<lambda(int)>::operator()(int) const', 'lambda de main'],
+    ['Pista::afinar(int)::{lambda()#1}::operator()() const', 'lambda de Pista::afinar'],
+    ['(anonymous namespace)::ayuda(int)', '(anonymous namespace)::ayuda'],
+    ['aplicar<main()::<lambda(int)> >(main()::<lambda(int)>, int)', 'aplicar<lambda de main>'],
+  ])('%s se escribe %s', (deGdb, esperado) => {
+    expect(funcionLegible(deGdb)).toBe(esperado);
   });
 });

@@ -1,0 +1,124 @@
+{
+  "id": "leer-un-programa/particulas",
+  "huella": "d900bb15ef6bcd5a97ea95f5e553b30fef5048b018cbcbdf40ec2aae4d895317",
+  "huellas": {
+    "manifiesto": "a17caca8ca000c2af09a1e4f36bd5b6b171aeea9ed9eb28405db4d8b36925e1d",
+    "archivos": [
+      {
+        "nombre": "particulas.c",
+        "huella": "289653430fb2d894086b67f1799a444f6b84ccc8203c58582a6ca8e1465d401a"
+      },
+      {
+        "nombre": "apretado.c",
+        "huella": "f67e27c21d8c09c21670a12b06c79963f982aa52018f1f53a72492a60f36ea05"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:46:11.310Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 particulas.c -o particulas && ./particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "t=0 o..o...o.o\nt=1 .oo.....o.\nt=2 .oo....o.o\nt=3 o..o..o.o.\nt=4 .o..oo.o..\nt=5 ..o.ooo...\nt=6 ...o.oo...\nt=7 ..o.o..o..\nt=8 .o.o.o..o.\nt=9 o.o...o..o\n4 rebotes; huella del estado final: 3bd5f\nsuma 17: 17 entre 4 da 4 y sobran 1\nposicion media 4.250000, truncada 4\nen la casilla 1 hay una que va hacia <\ncaja[0] esta en ‹A› y su x vale ahora 0\n",
+      "errores": ""
+    },
+    {
+      "id": "tamano",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 particulas.c -o particulas && wc -c particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16104 particulas\n",
+      "errores": ""
+    },
+    {
+      "id": "apretado",
+      "orden": "wc -l particulas.c apretado.c && gcc -std=c23 -Wall -Wextra -O0 -c particulas.c -o normal.o && gcc -std=c23 -Wall -Wextra -O0 -c apretado.c -o apretado.o && objdump -d normal.o | tail -n +4 > normal.txt && objdump -d apretado.o | tail -n +4 > apretado.txt && cmp normal.txt apretado.txt && echo 'las mismas instrucciones, byte a byte'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  89 particulas.c\n   3 apretado.c\n  92 total\nlas mismas instrucciones, byte a byte\n",
+      "errores": ""
+    },
+    {
+      "id": "preprocesado",
+      "orden": "gcc -std=c23 -E particulas.c > preprocesado.c && wc -l preprocesado.c && grep -n 'extern int printf (' preprocesado.c && grep -nF 'fila[10 + 1]' preprocesado.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "654 preprocesado.c\n379:extern int printf (const char *__restrict __format, ...);\n586:  char fila[10 + 1];\n",
+      "errores": ""
+    },
+    {
+      "id": "de-quien-es-printf",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 particulas.c -o particulas && nm -D --undefined-only particulas && ldd particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 w _ITM_deregisterTMCloneTable\n                 w _ITM_registerTMCloneTable\n                 w __cxa_finalize@GLIBC_2.2.5\n                 w __gmon_start__\n                 U __libc_start_main@GLIBC_2.34\n                 U __stack_chk_fail@GLIBC_2.4\n                 U printf@GLIBC_2.2.5\n\tlinux-vdso.so.1 (‹A›)\n\tlibc.so.6 => /usr/lib/x86_64-linux-gnu/libc.so.6 (‹B›)\n\t/lib64/ld-linux-x86-64.so.2 (‹A+0x2000›)\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 particulas.c -o particulas && ./particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "t=0 o..o...o.o\nt=1 .oo.....o.\nt=2 .oo....o.o\nt=3 o..o..o.o.\nt=4 .o..oo.o..\nt=5 ..o.ooo...\nt=6 ...o.oo...\nt=7 ..o.o..o..\nt=8 .o.o.o..o.\nt=9 o.o...o..o\n4 rebotes; huella del estado final: 3bd5f\nsuma 17: 17 entre 4 da 4 y sobran 1\nposicion media 4.250000, truncada 4\nen la casilla 1 hay una que va hacia <\ncaja[0] esta en ‹A› y su x vale ahora 0\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 particulas.c -o particulas && ./particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "t=0 o..o...o.o\nt=1 .oo.....o.\nt=2 .oo....o.o\nt=3 o..o..o.o.\nt=4 .o..oo.o..\nt=5 ..o.ooo...\nt=6 ...o.oo...\nt=7 ..o.o..o..\nt=8 .o.o.o..o.\nt=9 o.o...o..o\n4 rebotes; huella del estado final: 3bd5f\nsuma 17: 17 entre 4 da 4 y sobran 1\nposicion media 4.250000, truncada 4\nen la casilla 1 hay una que va hacia <\ncaja[0] esta en ‹A› y su x vale ahora 0\n",
+      "errores": ""
+    },
+    {
+      "id": "paso-sin-optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -c particulas.c && objdump -d --no-show-raw-insn --disassemble=paso particulas.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nparticulas.o:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n0000000000000279 <paso>:\n 279:\tendbr64\n 27d:\tpush   %rbp\n 27e:\tmov    %rsp,%rbp\n 281:\tmov    %rdi,-0x18(%rbp)\n 285:\tmov    -0x18(%rbp),%rax\n 289:\tmov    (%rax),%edx\n 28b:\tmov    -0x18(%rbp),%rax\n 28f:\tmov    0x4(%rax),%eax\n 292:\tadd    %edx,%eax\n 294:\tmov    %eax,-0x4(%rbp)\n 297:\tcmpl   $0x0,-0x4(%rbp)\n 29b:\tjs     2a3 <paso+0x2a>\n 29d:\tcmpl   $0x9,-0x4(%rbp)\n 2a1:\tjle    2d1 <paso+0x58>\n 2a3:\tmov    -0x18(%rbp),%rax\n 2a7:\tmov    0x4(%rax),%eax\n 2aa:\tneg    %eax\n 2ac:\tmov    %eax,%edx\n 2ae:\tmov    -0x18(%rbp),%rax\n 2b2:\tmov    %edx,0x4(%rax)\n 2b5:\tmov    -0x18(%rbp),%rax\n 2b9:\tmov    (%rax),%edx\n 2bb:\tmov    -0x18(%rbp),%rax\n 2bf:\tmov    0x4(%rax),%eax\n 2c2:\tadd    %eax,%edx\n 2c4:\tmov    -0x18(%rbp),%rax\n 2c8:\tmov    %edx,(%rax)\n 2ca:\tmov    $0x1,%eax\n 2cf:\tjmp    2df <paso+0x66>\n 2d1:\tmov    -0x18(%rbp),%rax\n 2d5:\tmov    -0x4(%rbp),%edx\n 2d8:\tmov    %edx,(%rax)\n 2da:\tmov    $0x0,%eax\n 2df:\tpop    %rbp\n 2e0:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "paso-optimizado",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -c particulas.c && objdump -d --no-show-raw-insn --disassemble=paso particulas.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nparticulas.o:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n0000000000000000 <paso>:\n   0:\tendbr64\n   4:\tmov    (%rdi),%esi\n   6:\tmov    0x4(%rdi),%edx\n   9:\txor    %ecx,%ecx\n   b:\tlea    (%rsi,%rdx,1),%eax\n   e:\tcmp    $0x9,%eax\n  11:\tjbe    23 <paso+0x23>\n  13:\tmov    %edx,%eax\n  15:\tmov    $0x1,%ecx\n  1a:\tneg    %eax\n  1c:\tmov    %eax,0x4(%rdi)\n  1f:\tmov    %esi,%eax\n  21:\tsub    %edx,%eax\n  23:\tmov    %eax,(%rdi)\n  25:\tmov    %ecx,%eax\n  27:\tret\n\nDisassembly of section .text.startup:\n",
+      "errores": ""
+    },
+    {
+      "id": "contar-instrucciones",
+      "orden": "for o in O0 O2; do gcc -std=c23 -Wall -Wextra -$o -c particulas.c && objdump -d --no-show-raw-insn --disassemble=paso particulas.o | grep -E '^ +[0-9a-f]+:' > paso.txt && echo \"-$o: $(wc -l < paso.txt) instrucciones, $(grep -cE 'rsp|rbp' paso.txt) con rsp o rbp\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-O0: 35 instrucciones, 16 con rsp o rbp\n-O2: 16 instrucciones, 0 con rsp o rbp\n",
+      "errores": ""
+    },
+    {
+      "id": "donde-cinco",
+      "orden": "sed 's/int donde = 1;/int donde = 5;/' particulas.c > donde.c && gcc -std=c23 -Wall -Wextra -O0 donde.c -o donde && ./donde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "t=0 o..o...o.o\nt=1 .oo.....o.\nt=2 .oo....o.o\nt=3 o..o..o.o.\nt=4 .o..oo.o..\nt=5 ..o.ooo...\nt=6 ...o.oo...\nt=7 ..o.o..o..\nt=8 .o.o.o..o.\nt=9 o.o...o..o\n4 rebotes; huella del estado final: 3bd5f\nsuma 17: 17 entre 4 da 4 y sobran 1\nposicion media 4.250000, truncada 4\nla casilla 5 esta vacia\ncaja[0] esta en ‹A› y su x vale ahora 0\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-fuente",
+      "orden": "mkdir aparte && cp particulas.c aparte/ && cd aparte && gcc -std=c23 -Wall -Wextra -O0 particulas.c -o particulas && rm particulas.c && ls && ./particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "particulas\nt=0 o..o...o.o\nt=1 .oo.....o.\nt=2 .oo....o.o\nt=3 o..o..o.o.\nt=4 .o..oo.o..\nt=5 ..o.ooo...\nt=6 ...o.oo...\nt=7 ..o.o..o..\nt=8 .o.o.o..o.\nt=9 o.o...o..o\n4 rebotes; huella del estado final: 3bd5f\nsuma 17: 17 entre 4 da 4 y sobran 1\nposicion media 4.250000, truncada 4\nen la casilla 1 hay una que va hacia <\ncaja[0] esta en ‹A› y su x vale ahora 0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "leer-un-programa/copia",
+  "titulo": "Una copia de la partícula y la dirección de la partícula",
+  "archivos": ["copia.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 copia.c -o copia && ./copia",
+      "espera": { "clase": "exito", "salida": { "contiene": "despues de avanzar_copia: x = 3" } }
+    }
+  ],
+  "determinista": true
+}

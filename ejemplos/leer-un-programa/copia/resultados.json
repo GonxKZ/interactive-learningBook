@@ -1,0 +1,29 @@
+{
+  "id": "leer-un-programa/copia",
+  "huella": "a47e26def05211639d1f86ff4c8fa7176d17370fcead76664a0d864e599fa827",
+  "huellas": {
+    "manifiesto": "26bbf1b795cfaf85234adcc80b6e091ccf52342001336e5cada6c178353767e1",
+    "archivos": [
+      {
+        "nombre": "copia.c",
+        "huella": "2495cb95ffde748c1744d7003d4f8d345d15952c00d495e0ee6c376d03cbc9e8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:07:38.604Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 copia.c -o copia && ./copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "despues de avanzar_copia: x = 3\ndespues de avanzar:       x = 4\n",
+      "errores": ""
+    }
+  ]
+}

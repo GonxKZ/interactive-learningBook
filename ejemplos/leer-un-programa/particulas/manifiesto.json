@@ -1,0 +1,143 @@
+{
+  "id": "leer-un-programa/particulas",
+  "titulo": "Las partículas de la hoja de papel, calculadas por la máquina",
+  "archivos": [
+    "particulas.c",
+    "apretado.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 particulas.c -o particulas && ./particulas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "huella del estado final: 3bd5f"
+        }
+      }
+    },
+    {
+      "id": "tamano",
+      "titulo": "Cuántos bytes tiene el ejecutable",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 particulas.c -o particulas && wc -c particulas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^\\d+ particulas$"
+        }
+      }
+    },
+    {
+      "id": "apretado",
+      "titulo": "El mismo programa en tres líneas da las mismas instrucciones",
+      "orden": "wc -l particulas.c apretado.c && gcc -std=c23 -Wall -Wextra -O0 -c particulas.c -o normal.o && gcc -std=c23 -Wall -Wextra -O0 -c apretado.c -o apretado.o && objdump -d normal.o | tail -n +4 > normal.txt && objdump -d apretado.o | tail -n +4 > apretado.txt && cmp normal.txt apretado.txt && echo 'las mismas instrucciones, byte a byte'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "las mismas instrucciones, byte a byte"
+        }
+      }
+    },
+    {
+      "id": "preprocesado",
+      "titulo": "Lo que llega al compilador después del preprocesador",
+      "orden": "gcc -std=c23 -E particulas.c > preprocesado.c && wc -l preprocesado.c && grep -n 'extern int printf (' preprocesado.c && grep -nF 'fila[10 + 1]' preprocesado.c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "char fila[10 + 1];"
+        }
+      }
+    },
+    {
+      "id": "de-quien-es-printf",
+      "titulo": "Los nombres que el ejecutable espera de fuera, y de dónde los toma",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 particulas.c -o particulas && nm -D --undefined-only particulas && ldd particulas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "U printf@GLIBC_2.2.5"
+        }
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "Compilar optimizando con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 particulas.c -o particulas && ./particulas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "huella del estado final: 3bd5f"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Compilar optimizando con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 particulas.c -o particulas && ./particulas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "huella del estado final: 3bd5f"
+        }
+      }
+    },
+    {
+      "id": "paso-sin-optimizar",
+      "titulo": "Las instrucciones de paso con -O0",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -c particulas.c && objdump -d --no-show-raw-insn --disassemble=paso particulas.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "<paso>:"
+        }
+      }
+    },
+    {
+      "id": "paso-optimizado",
+      "titulo": "Las instrucciones de paso con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -c particulas.c && objdump -d --no-show-raw-insn --disassemble=paso particulas.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "<paso>:"
+        }
+      }
+    },
+    {
+      "id": "contar-instrucciones",
+      "titulo": "Contar las instrucciones de paso y las que usan la pila",
+      "orden": "for o in O0 O2; do gcc -std=c23 -Wall -Wextra -$o -c particulas.c && objdump -d --no-show-raw-insn --disassemble=paso particulas.o | grep -E '^ +[0-9a-f]+:' > paso.txt && echo \"-$o: $(wc -l < paso.txt) instrucciones, $(grep -cE 'rsp|rbp' paso.txt) con rsp o rbp\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^-O2: \\d+ instrucciones, \\d+ con rsp o rbp$"
+        }
+      }
+    },
+    {
+      "id": "donde-cinco",
+      "titulo": "Buscar en la casilla 5 en vez de en la 1",
+      "orden": "sed 's/int donde = 1;/int donde = 5;/' particulas.c > donde.c && gcc -std=c23 -Wall -Wextra -O0 donde.c -o donde && ./donde",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la casilla 5 esta vacia"
+        }
+      }
+    },
+    {
+      "id": "sin-fuente",
+      "titulo": "Borrar el archivo fuente y ejecutar otra vez",
+      "orden": "mkdir aparte && cp particulas.c aparte/ && cd aparte && gcc -std=c23 -Wall -Wextra -O0 particulas.c -o particulas && rm particulas.c && ls && ./particulas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "t=9 o.o...o..o"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

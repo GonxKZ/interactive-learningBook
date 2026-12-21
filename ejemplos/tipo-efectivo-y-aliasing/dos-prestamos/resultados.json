@@ -1,8 +1,8 @@
 {
   "id": "tipo-efectivo-y-aliasing/dos-prestamos",
-  "huella": "b5d941519da47d5a72406219b6eec99d97bd0a5d4459c92aff50671a3843a5fc",
+  "huella": "71469a9ca14168f654d4ae4e4c6f79bcc603904ac9406231cfc9a927cbdc4b46",
   "huellas": {
-    "manifiesto": "28a7c6b2edbec3c1625de35212de75e4588a7f686555df08e4410d7e6cfa74e7",
+    "manifiesto": "d62288424e73198871e1321e649af9a650dbb079b0aed397e3fcaef7dbed30e7",
     "archivos": [
       {
         "nombre": "dos.rs",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:59:50.606Z",
+  "ejecutado": "2026-12-21T23:11:49.943Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -43,6 +43,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "f devuelve 1 y x vale 0\n",
+      "errores": ""
+    },
+    {
+      "id": "noalias",
+      "orden": "rustc --edition 2024 -O --emit=llvm-ir -o crudo.ll crudo.rs && grep -oE 'noalias[^%]*%(primero|segundo)' crudo.ll",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "noalias nofree noundef nonnull writeonly align 4 captures(none) dereferenceable(4) initializes((0, 4)) %primero\nnoalias nofree noundef nonnull writeonly align 4 captures(none) dereferenceable(4) initializes((0, 4)) %segundo\n",
       "errores": ""
     }
   ]

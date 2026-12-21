@@ -1,8 +1,8 @@
 {
   "id": "tipo-efectivo-y-aliasing/supone",
-  "huella": "f1840b68326acbbed7c8be77762e0a79e52da0380f8c920665931baf25d00f63",
+  "huella": "98d57e1309eb132bd094b2ad4f6b43eee1cbdfbeecd7685c844059ccc22f4626",
   "huellas": {
-    "manifiesto": "db84e823838cc2c65898d77a829fed67eed53c4556742f15031569aaacc65ff8",
+    "manifiesto": "ed94c7dc8e67008586ad5fccf504fae70452678bb4a0428d3cc8c1c1873d864a",
     "archivos": [
       {
         "nombre": "supone.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:00:01.134Z",
+  "ejecutado": "2026-12-21T23:11:55.749Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -106,6 +106,14 @@
       "senal": null,
       "salida": "f devuelve 0 y x vale 0\n",
       "errores": "==‹pid›==ERROR: TypeSanitizer: type-aliasing-violation on address ‹A› (pc ‹B› bp ‹A-0x15c› sp ‹A-0x1cc› tid 3)\nWRITE of size 4 at ‹A› with type float accesses an existing object of type int\n    #0 ‹B-0x1› in f supone.c:5:11\n\n"
+    },
+    {
+      "id": "intermedia",
+      "orden": "clang -std=c23 -O2 -S -emit-llvm -o - supone.c | sed -n '/@f(/,/^}/p;/^!\\([5-9]\\|10\\) /p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "define dso_local noundef i32 @f(ptr noundef writeonly captures(none) initializes((0, 4)) %0, ptr noundef writeonly captures(none) initializes((0, 4)) %1) local_unnamed_addr #0 {\n  store i32 1, ptr %0, align 4, !tbaa !5\n  store float 0.000000e+00, ptr %1, align 4, !tbaa !9\n  ret i32 1\n}\n!5 = !{!6, !6, i64 0}\n!6 = !{!\"int\", !7, i64 0}\n!7 = !{!\"omnipotent char\", !8, i64 0}\n!8 = !{!\"Simple C/C++ TBAA\"}\n!9 = !{!10, !10, i64 0}\n!10 = !{!\"float\", !7, i64 0}\n",
+      "errores": ""
     }
   ]
 }

@@ -119,6 +119,17 @@
         "clase": "avisa",
         "diagnostico": "WRITE of size 4"
       }
+    },
+    {
+      "id": "intermedia",
+      "titulo": "La representación intermedia de Clang, con el tipo de cada acceso",
+      "orden": "clang -std=c23 -O2 -S -emit-llvm -o - supone.c | sed -n '/@f(/,/^}/p;/^!\\([5-9]\\|10\\) /p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "omnipotent char"
+        }
+      }
     }
   ],
   "determinista": true

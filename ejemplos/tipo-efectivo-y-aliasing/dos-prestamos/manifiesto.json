@@ -36,6 +36,17 @@
           "contiene": "f devuelve 1 y x vale 0"
         }
       }
+    },
+    {
+      "id": "noalias",
+      "titulo": "Lo que rustc le dice a LLVM de cada parámetro",
+      "orden": "rustc --edition 2024 -O --emit=llvm-ir -o crudo.ll crudo.rs && grep -oE 'noalias[^%]*%(primero|segundo)' crudo.ll",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "noalias"
+        }
+      }
     }
   ],
   "determinista": true

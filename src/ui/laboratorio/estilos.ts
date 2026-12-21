@@ -1,0 +1,18 @@
+/**
+ * La hoja de estilos de cada vista, como texto. La página la lleva dentro solo si enseña esa simulación:
+ * importada desde `Vista.tsx` acabaría en todos los capítulos, porque todos comparten los componentes.
+ */
+import type { IdMotor } from '#dominio/compartido/identificadores.ts';
+
+const HOJAS = import.meta.glob<string>(
+  ['/src/ui/instrumentos/*/vista.css', '/src/ui/laboratorios/*/*/vista.css', './_muestra/*/vista.css'],
+  { query: '?inline', import: 'default' },
+);
+
+export async function hojaDe(id: IdMotor): Promise<string | null> {
+  const cargar =
+    HOJAS[`/src/ui/instrumentos/${id}/vista.css`] ??
+    HOJAS[`/src/ui/laboratorios/${id}/vista.css`] ??
+    HOJAS[`./_muestra/${id}/vista.css`];
+  return cargar === undefined ? null : cargar();
+}

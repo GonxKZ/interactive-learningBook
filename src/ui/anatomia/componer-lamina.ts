@@ -11,15 +11,14 @@ import { defectosDeLaminas, vinculosQueLlegan } from '#dominio/anatomia/lamina.t
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { componer } from '../dibujo/componer.ts';
-import { piezasDe } from '../dibujo/escena.ts';
-import type { Escena } from '../dibujo/escena.ts';
-import type { VinculoPintado } from '../dibujo/pintar.tsx';
+import { estampar } from '../dibujo/estampar.tsx';
+import type { Estampa } from './estampa.ts';
 import { trazarVinculos } from './vinculos.ts';
 
 export interface LaminaCompuesta {
   readonly lamina: Lamina;
-  readonly escena: Escena;
-  readonly vinculos: readonly VinculoPintado[];
+  /** El dibujo hecho al construir; `null` si la lámina solo tiene sus datos. */
+  readonly estampa: Estampa | null;
   /** Número de cada pieza en la leyenda y en su globo del dibujo. */
   readonly numeros: ReadonlyMap<IdPieza, number>;
   /** Vínculos que otras láminas declaran hacia piezas de esta, leídos desde aquí. */
@@ -31,22 +30,39 @@ export interface Composicion {
   readonly problemas: readonly string[];
 }
 
-/** `todas` son las láminas del libro, esta incluida: se comprueba también cómo se unen entre ellas. */
-export function componerLamina(lamina: Lamina, dibujo: ReactNode, todas: readonly Lamina[]): Composicion {
-  const numeros = numerarPiezas(lamina.piezas);
+interface Estampado {
+  readonly estampa: Estampa | null;
+  readonly problemas: readonly string[];
+}
+
+function estamparLamina(lamina: Lamina, dibujo: ReactNode, numeros: ReadonlyMap<IdPieza, number>): Estampado {
   const { escena, problemas: delDibujo } = componer(dibujo, { numeros });
-  const dibujadas = piezasDe(escena.elementos).map(({ id, dentroDe }) => ({ id, dentroDe }));
   const { vinculos, problemas: deLosVinculos } = trazarVinculos(escena, lamina);
-  const propio = `${lamina.id} `;
-  const problemas = [
-    ...defectosDeAnatomia(lamina),
-    ...defectosDeLaminas(todas).filter((defecto) => defecto.startsWith(propio)),
-    ...delDibujo,
-    ...defectosDeDibujo(lamina.piezas, dibujadas),
-    ...deLosVinculos,
-  ];
+  const estampa = estampar(escena, lamina.id, vinculos);
   return {
-    compuesta: { lamina, escena, vinculos, numeros, entrantes: vinculosQueLlegan(todas, lamina.id) },
-    problemas,
+    estampa,
+    problemas: [...delDibujo, ...defectosDeDibujo(lamina.piezas, estampa.piezas), ...deLosVinculos],
+  };
+}
+
+/**
+ * `todas` son las láminas del libro, esta incluida: se comprueba también cómo se unen entre ellas. Sin
+ * `dibujo` se comprueban solo los datos, y la lámina se enseña con su leyenda.
+ */
+export function componerLamina(
+  lamina: Lamina,
+  dibujo: ReactNode | null,
+  todas: readonly Lamina[],
+): Composicion {
+  const numeros = numerarPiezas(lamina.piezas);
+  const { estampa, problemas } =
+    dibujo === null ? { estampa: null, problemas: [] } : estamparLamina(lamina, dibujo, numeros);
+  return {
+    compuesta: { lamina, estampa, numeros, entrantes: vinculosQueLlegan(todas, lamina.id) },
+    problemas: [
+      ...defectosDeAnatomia(lamina),
+      ...defectosDeLaminas(todas).filter((defecto) => defecto.startsWith(`${lamina.id} `)),
+      ...problemas,
+    ],
   };
 }

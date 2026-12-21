@@ -33,7 +33,7 @@ describe('trazado de vínculos por vista', () => {
     expect(vinculos).toHaveLength(1);
     const [vinculo] = vinculos;
     expect(vinculo?.vista).toBeNull();
-    expect(vinculo?.focos).toEqual(['a', 'b']);
+    expect(vinculo).toMatchObject({ desde: 'a', hacia: 'b' });
     expect(vinculo?.verbo?.renglones[0]?.texto).toBe('entrega datos a');
     expect(rotulosDeVinculos(vinculos)).toHaveLength(1);
   });

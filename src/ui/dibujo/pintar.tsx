@@ -31,8 +31,8 @@ export interface VinculoPintado {
   /** Posición de la relación en la anatomía. */
   readonly relacion: number;
   readonly tipo: TipoDeRelacion;
-  /** Piezas que, señaladas o elegidas en esa vista, enseñan este vínculo. */
-  readonly focos: readonly IdPieza[];
+  readonly desde: IdPieza;
+  readonly hacia: IdPieza;
   readonly puntos: readonly [Punto, Punto, ...Punto[]];
   readonly inicio: Punta;
   readonly fin: Punta;
@@ -353,10 +353,12 @@ function Vinculo({ vinculo, prefijo }: { readonly vinculo: VinculoPintado; reado
     <g
       className={`vinculo vinculo--${vinculo.tipo}`}
       data-vista={vinculo.vista ?? ''}
-      data-focos={vinculo.focos.join(' ')}
       data-relacion={vinculo.relacion}
       data-tipo={vinculo.tipo}
+      data-desde={vinculo.desde}
+      data-hacia={vinculo.hacia}
     >
+      <polyline className="vinculo__toque" points={puntosComoTexto(vinculo.puntos)} />
       <polyline
         className="vinculo__linea"
         points={puntosComoTexto(vinculo.puntos)}

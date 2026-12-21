@@ -8,17 +8,16 @@
  */
 import type { CSSProperties } from 'react';
 import { direccionDe } from '#aplicacion/direcciones.ts';
-import type { Pieza, Vinculo } from '#dominio/anatomia/anatomia.ts';
+import type { Cuantos, Pieza, Tramo, Vinculo } from '#dominio/anatomia/anatomia.ts';
 import { indexarAnatomia } from '#dominio/anatomia/anatomia.ts';
 import { LECTURAS, TIPOS_DE_RELACION } from '#dominio/anatomia/relacion.ts';
-import type { Relacion } from '#dominio/anatomia/relacion.ts';
+import type { Relacion, TipoDeRelacion } from '#dominio/anatomia/relacion.ts';
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
 import type { Cita } from '#dominio/compartido/identificadores.ts';
 import { FICHAS_EPISTEMICAS } from '#dominio/epistemologia/categoria.ts';
-import { rotulosDe } from '../dibujo/escena.ts';
-import type { Escena } from '../dibujo/escena.ts';
-import { Dibujo } from '../dibujo/pintar.tsx';
 import { Marcado } from '../texto/Marcado.tsx';
 import type { LaminaCompuesta } from './componer-lamina.ts';
+import type { Estampa } from './estampa.ts';
 
 export interface PropsLaminaViva {
   readonly compuesta: LaminaCompuesta;
@@ -28,19 +27,6 @@ export interface PropsLaminaViva {
   readonly raiz: string;
   /** Nombre de cada pieza de otra lámina, por «lámina#pieza». */
   readonly ajenas: ReadonlyMap<string, string>;
-}
-
-/** Ningún rótulo se enseña por debajo de este tamaño en pantalla. */
-export const LETRA_MINIMA = 11;
-
-/**
- * Anchura a la que se leen los números de la leyenda en el dibujo entero: por debajo, el dibujo se
- * desliza en lugar de encoger, porque sin sus números la leyenda no serviría de nada.
- */
-export function anchoMinimoDe(escena: Escena): number {
-  const numerados = rotulosDe(escena.elementos).filter((rotulo) => rotulo.numero !== null);
-  const mayor = Math.max(...numerados.map((rotulo) => rotulo.cuerpo));
-  return Number.isFinite(mayor) ? Math.ceil((LETRA_MINIMA * escena.ancho) / mayor) : 0;
 }
 
 const conMayuscula = (texto: string): string => `${texto.charAt(0).toUpperCase()}${texto.slice(1)}`;
@@ -89,6 +75,40 @@ function datosDeRelacion(relacion: Relacion, numero: number): Record<`data-${str
   };
 }
 
+const enNumeros = new Intl.NumberFormat('es-ES');
+
+/** «64 conjuntos × 8 vías × 64 bytes». */
+const escribirCabida = (cabida: readonly Cuantos[]): string =>
+  cabida.map(({ cuantos, de }) => `${enNumeros.format(cuantos)} ${de}`).join(' × ');
+
+/** Los datos que un dibujo necesita y que el texto de la ficha no dice de una forma que se pueda leer. */
+function datosDeMedida({ cabida, familia, ocupa }: Pieza): Record<`data-${string}`, string> {
+  return {
+    ...(familia === undefined ? {} : { 'data-cuantas': String(familia.cuantas) }),
+    ...(cabida === undefined
+      ? {}
+      : { 'data-cabida': cabida.map(({ cuantos, de }) => `${String(cuantos)} ${de}`).join('|') }),
+    ...(ocupa === undefined
+      ? {}
+      : {
+          'data-regla': ocupa.regla,
+          'data-desde': String(ocupa.desde),
+          'data-hasta': String(ocupa.hasta),
+        }),
+  };
+}
+
+function Ocupa({ tramo: { regla, desde, hasta } }: { readonly tramo: Tramo }) {
+  return (
+    <div className="cifra">
+      <dt>{conMayuscula(regla)}</dt>
+      <dd className="cifra__valor">
+        {desde === hasta ? String(desde) : `${String(desde)} a ${String(hasta)}`}
+      </dd>
+    </div>
+  );
+}
+
 interface ContextoDeFicha {
   readonly lamina: LaminaCompuesta['lamina'];
   readonly indice: ReturnType<typeof indexarAnatomia>;
@@ -106,6 +126,7 @@ function Ficha({ pieza, contexto }: { readonly pieza: Pieza; readonly contexto: 
   const propios = indice.vinculos(pieza.id);
   const ajenosQueLlegan = entrantes.get(pieza.id) ?? [];
   const clase = FICHAS_EPISTEMICAS[pieza.categoria];
+  const cifras = pieza.cifras ?? [];
   return (
     <li
       className="ficha"
@@ -113,7 +134,10 @@ function Ficha({ pieza, contexto }: { readonly pieza: Pieza; readonly contexto: 
       data-pieza={pieza.id}
       data-padre={pieza.padre ?? ''}
       data-numero={numeroDe(pieza.id)}
-      {...(pieza.abre === undefined ? {} : { 'data-abre': direccionDe(`lamina:${pieza.abre}`, raiz) })}
+      {...datosDeMedida(pieza)}
+      {...(pieza.abre === undefined
+        ? {}
+        : { 'data-abre': `${direccionDe(`lamina:${pieza.abre}`, raiz)}?desde=${lamina.id}` })}
     >
       <h3 className="ficha__titulo">
         <span className="ficha__numero">{numeroDe(pieza.id)}</span>{' '}
@@ -145,7 +169,7 @@ function Ficha({ pieza, contexto }: { readonly pieza: Pieza; readonly contexto: 
         {pieza.familia === undefined ? null : (
           <p className="ficha__familia">
             <strong className="ficha__rotulo">Hay {pieza.familia.cuantas} iguales.</strong> Se distinguen por{' '}
-            {pieza.familia.seDistinguenPor}.
+            <span className="ficha__se-distinguen">{pieza.familia.seDistinguenPor}</span>.
           </p>
         )}
         {pieza.detalle?.map((parrafo, i) => (
@@ -153,9 +177,16 @@ function Ficha({ pieza, contexto }: { readonly pieza: Pieza; readonly contexto: 
             <Marcado texto={parrafo} />
           </p>
         ))}
-        {pieza.cifras === undefined || pieza.cifras.length === 0 ? null : (
+        {pieza.cabida === undefined && pieza.ocupa === undefined && cifras.length === 0 ? null : (
           <dl className="ficha__cifras">
-            {pieza.cifras.map((cifra, i) => (
+            {pieza.ocupa === undefined ? null : <Ocupa tramo={pieza.ocupa} />}
+            {pieza.cabida === undefined ? null : (
+              <div className="cifra">
+                <dt>Dentro caben</dt>
+                <dd className="cifra__valor">{escribirCabida(pieza.cabida)}</dd>
+              </div>
+            )}
+            {cifras.map((cifra, i) => (
               <div key={i} className="cifra" data-categoria={cifra.categoria}>
                 <dt>{cifra.nombre}</dt>
                 <dd>
@@ -274,8 +305,76 @@ function Ficha({ pieza, contexto }: { readonly pieza: Pieza; readonly contexto: 
   );
 }
 
+interface PropsMesa {
+  readonly lamina: Lamina;
+  readonly estampa: Estampa;
+  readonly verbos: readonly TipoDeRelacion[];
+}
+
+/** El dibujo con sus mandos. */
+function Mesa({ lamina, estampa, verbos }: PropsMesa) {
+  const estilo: CSSProperties & Readonly<Record<'--ancho-minimo', string>> = {
+    '--ancho-minimo': `${String(estampa.anchoMinimo)}px`,
+  };
+  return (
+    <div className="lamina__mesa">
+      <div className="lamina__mandos" role="toolbar" aria-label="Mandos de la lámina">
+        <button type="button" className="lamina__boton" data-mando="salir" hidden>
+          Volver al dibujo entero
+        </button>
+        {lamina.recorridos.map((recorrido) => (
+          <button
+            key={recorrido.id}
+            type="button"
+            className="lamina__boton"
+            data-mando="recorrer"
+            data-recorrido={recorrido.id}
+            aria-pressed="false"
+          >
+            {recorrido.titulo}
+          </button>
+        ))}
+        <button type="button" className="lamina__boton" data-mando="reponer" hidden>
+          Reponer lo quitado
+        </button>
+        {verbos.length < 2 ? null : (
+          <details className="lamina__filtro">
+            <summary>Vínculos que se dibujan</summary>
+            <div role="group" aria-label="Vínculos que se dibujan">
+              {verbos.map((verbo) => (
+                <label key={verbo}>
+                  <input type="checkbox" defaultChecked data-verbo={verbo} /> {LECTURAS[verbo].directa}
+                </label>
+              ))}
+            </div>
+          </details>
+        )}
+      </div>
+      <div className="lamina__paso" hidden>
+        <p className="lamina__paso-texto" aria-live="polite" />
+        <div className="lamina__mandos-del-paso">
+          <button type="button" className="lamina__boton" data-mando="anterior">
+            Paso anterior
+          </button>
+          <span className="lamina__paso-numero" />
+          <button type="button" className="lamina__boton" data-mando="siguiente">
+            Paso siguiente
+          </button>
+          <button type="button" className="lamina__boton" data-mando="terminar">
+            Terminar el recorrido
+          </button>
+        </div>
+      </div>
+      <div className="lamina__dibujo" style={estilo} role="group" aria-label={`Dibujo: ${estampa.titulo}`}>
+        {estampa.nodo}
+      </div>
+      <p className="lamina__estado" aria-live="polite" />
+    </div>
+  );
+}
+
 export function LaminaViva({ compuesta, modo, raiz, ajenas }: PropsLaminaViva) {
-  const { lamina, escena, vinculos, numeros, entrantes } = compuesta;
+  const { lamina, estampa, numeros, entrantes } = compuesta;
   const indice = indexarAnatomia(lamina);
   const ancla = (id: string): string => (modo === 'pagina' ? id : `${lamina.id}--${id}`);
   const numeroDe = (id: string): number => numeros.get(id) ?? 0;
@@ -285,82 +384,15 @@ export function LaminaViva({ compuesta, modo, raiz, ajenas }: PropsLaminaViva) {
   const enlaceA = (id: string, enLamina: string | null): string =>
     enLamina === null ? `#${ancla(id)}` : direccionDe(`pieza:${enLamina}#${id}`, raiz);
   const titulo = `${lamina.id}-titulo`;
-  const verbos = TIPOS_DE_RELACION.filter((tipo) => vinculos.some((vinculo) => vinculo.tipo === tipo));
-  const estiloDelDibujo: CSSProperties & Readonly<Record<'--ancho-minimo', string>> = {
-    '--ancho-minimo': `${String(anchoMinimoDe(escena))}px`,
-  };
+  const verbos = TIPOS_DE_RELACION.filter((tipo) =>
+    lamina.relaciones.some((relacion) => relacion.tipo === tipo && relacion.enLamina === undefined),
+  );
   const contexto: ContextoDeFicha = { lamina, indice, entrantes, raiz, ancla, numeroDe, nombreDe, enlaceA };
 
-  return (
-    <figure className="lamina" data-lamina={lamina.id} data-modo={modo} aria-labelledby={titulo}>
-      <figcaption className="lamina__cabecera">
-        {modo === 'pagina' ? (
-          <h1 className="lamina__titulo" id={titulo}>
-            {lamina.titulo}
-          </h1>
-        ) : (
-          <span className="lamina__titulo" id={titulo}>
-            {lamina.titulo}
-          </span>
-        )}
-        <span className="lamina__pregunta">{lamina.pregunta}</span>
-      </figcaption>
-      <div className="lamina__mesa">
-        <div className="lamina__mandos" role="toolbar" aria-label="Mandos de la lámina">
-          <button type="button" className="lamina__boton" data-mando="salir" hidden>
-            Volver al dibujo entero
-          </button>
-          {lamina.recorridos.map((recorrido) => (
-            <button
-              key={recorrido.id}
-              type="button"
-              className="lamina__boton"
-              data-mando="recorrer"
-              data-recorrido={recorrido.id}
-              aria-pressed="false"
-            >
-              {recorrido.titulo}
-            </button>
-          ))}
-          <button type="button" className="lamina__boton" data-mando="reponer" hidden>
-            Reponer lo quitado
-          </button>
-          {verbos.length < 2 ? null : (
-            <fieldset className="lamina__filtro">
-              <legend>Vínculos que se dibujan</legend>
-              {verbos.map((verbo) => (
-                <label key={verbo}>
-                  <input type="checkbox" defaultChecked data-verbo={verbo} /> {LECTURAS[verbo].directa}
-                </label>
-              ))}
-            </fieldset>
-          )}
-        </div>
-        <div className="lamina__paso" hidden>
-          <p className="lamina__paso-texto" aria-live="polite" />
-          <div className="lamina__mandos-del-paso">
-            <button type="button" className="lamina__boton" data-mando="anterior">
-              Paso anterior
-            </button>
-            <span className="lamina__paso-numero" />
-            <button type="button" className="lamina__boton" data-mando="siguiente">
-              Paso siguiente
-            </button>
-            <button type="button" className="lamina__boton" data-mando="terminar">
-              Terminar el recorrido
-            </button>
-          </div>
-        </div>
-        <div
-          className="lamina__dibujo"
-          style={estiloDelDibujo}
-          role="group"
-          aria-label={`Dibujo: ${escena.titulo}`}
-        >
-          <Dibujo escena={escena} prefijo={lamina.id} vinculos={vinculos} />
-        </div>
-        <p className="lamina__estado" aria-live="polite" />
-      </div>
+  // Sin dibujo, en mitad de un capítulo, la leyenda entera ocuparía varias pantallas.
+  const plegada = estampa === null && modo === 'incrustada';
+  const leyenda = (
+    <>
       <section className="lamina__leyenda" aria-label={`Piezas de «${lamina.titulo}»`}>
         <div className="lamina__hoja-asa" data-asa="">
           <button type="button" className="lamina__boton lamina__cerrar" data-mando="cerrar">
@@ -407,6 +439,38 @@ export function LaminaViva({ compuesta, modo, raiz, ajenas }: PropsLaminaViva) {
           ))}
         </ul>
       </section>
+    </>
+  );
+
+  return (
+    <figure className="lamina" data-lamina={lamina.id} data-modo={modo} aria-labelledby={titulo}>
+      <figcaption className="lamina__cabecera">
+        {modo === 'pagina' ? (
+          <h1 className="lamina__titulo" id={titulo}>
+            {lamina.titulo}
+          </h1>
+        ) : (
+          <span className="lamina__titulo" id={titulo}>
+            {lamina.titulo}
+          </span>
+        )}
+        <span className="lamina__pregunta">{lamina.pregunta}</span>
+      </figcaption>
+      {estampa === null ? (
+        <p className="lamina__sin-dibujo">
+          Esta lámina todavía no está dibujada. Aquí están sus {lamina.piezas.length} piezas.
+        </p>
+      ) : (
+        <Mesa lamina={lamina} estampa={estampa} verbos={verbos} />
+      )}
+      {plegada ? (
+        <details className="lamina__plegada">
+          <summary>Qué es cada pieza</summary>
+          {leyenda}
+        </details>
+      ) : (
+        leyenda
+      )}
     </figure>
   );
 }

@@ -147,9 +147,9 @@ export function trazarVinculos(escena: Escena, anatomia: Anatomia): VinculosTraz
         extremoVisible(relacion.desde, vista.id, indice),
         extremoVisible(relacion.hacia, vista.id, indice),
       ];
-      const focos = [relacion.desde, relacion.hacia].filter((id) => legibles.has(id));
       // Con la pieza abierta, un vínculo con ella misma no va a ninguna parte: se lee en su ficha.
-      if (focos.length === 0 || a.tipo === 'marco' || b.tipo === 'marco') return;
+      if (a.tipo === 'marco' || b.tipo === 'marco') return;
+      if (!legibles.has(relacion.desde) && !legibles.has(relacion.hacia)) return;
       const [desde, hacia] = [cajaDe(a, relacion.desde), cajaDe(b, relacion.hacia)];
       // Dos extremos en la misma caja: el vínculo queda dentro de una pieza cerrada y se ve al abrirla.
       if (desde === null || hacia === null || desde === hacia) return;
@@ -185,7 +185,8 @@ export function trazarVinculos(escena: Escena, anatomia: Anatomia): VinculosTraz
         vista: vista.id,
         relacion: numero,
         tipo: relacion.tipo,
-        focos,
+        desde: relacion.desde,
+        hacia: relacion.hacia,
         puntos: camino,
         inicio,
         fin,

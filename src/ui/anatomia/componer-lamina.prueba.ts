@@ -72,4 +72,14 @@ describe('componer una lámina', () => {
     const { problemas } = componerLamina(lamina, dibujo, [lamina]);
     expect(problemas.some((mensaje) => mensaje.includes('b'))).toBe(true);
   });
+
+  it('sin dibujo comprueba los datos y no inventa una estampa', () => {
+    const lamina = laminaMinima('lam-sin-dibujo');
+    expect(componerLamina(lamina, null, [lamina])).toMatchObject({
+      compuesta: { estampa: null },
+      problemas: [],
+    });
+    const rota = { ...lamina, recorridos: [] };
+    expect(componerLamina(rota, null, [rota]).problemas).toEqual(['No cuenta ningún recorrido']);
+  });
 });

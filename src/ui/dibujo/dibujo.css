@@ -174,9 +174,16 @@
     font-weight: 600;
   }
 
-  /* Un rótulo que a este tamaño mediría menos de 11 píxeles no se enseña: no se leería. */
-  .dibujo [data-ilegible] {
+  /* Un rótulo que a este tamaño mediría menos de 11 píxeles, o que corta el borde, no se enseña. */
+  .dibujo .rotulo {
+    transition:
+      opacity var(--cambio),
+      visibility var(--cambio);
+  }
+
+  .dibujo .rotulo[data-ilegible] {
     visibility: hidden;
+    opacity: 0;
   }
 
   /* — Vínculos entre piezas: solo se ven los de lo que el lector tiene delante ———————— */
@@ -189,8 +196,34 @@
     display: none;
   }
 
-  .dibujo .vinculo[data-visible] {
+  .dibujo .vinculo[data-encendida] {
     display: inline;
+  }
+
+  /* Una línea es demasiado fina para un dedo: se toca una franja más ancha, que no se ve. */
+  .dibujo .vinculo__toque {
+    fill: none;
+    stroke: transparent;
+    stroke-width: calc(16 / var(--zoom));
+    stroke-linejoin: round;
+    pointer-events: stroke;
+    cursor: pointer;
+  }
+
+  .dibujo .vinculo .rotulo text {
+    fill: var(--acento);
+  }
+
+  .dibujo .vinculo[data-tocada] .vinculo__linea {
+    stroke-width: calc(3.5 / var(--zoom));
+  }
+
+  .dibujo .vinculo[data-tocada] .verbo__fondo {
+    fill: var(--acento);
+  }
+
+  .dibujo .vinculo[data-tocada] .rotulo text {
+    fill: var(--sobre-acento);
   }
 
   .dibujo .vinculo__linea {
@@ -211,10 +244,6 @@
     visibility: hidden;
   }
 
-  .dibujo .vinculo .rotulo text {
-    fill: var(--acento);
-  }
-
   /* — Lo que el lector señala, elige, abre o quita ————————————————————————————————— */
 
   .dibujo[data-vista-abierta] {
@@ -230,30 +259,33 @@
     --tenue: 0.3;
   }
 
-  .dibujo[data-foco] [data-estado] {
+  .dibujo[data-foco] :is([data-elegida], [data-senalada], [data-vecina]) {
     --tenue: 1;
   }
 
-  .dibujo [data-estado] > :is(.forma--de-pieza) {
+  .dibujo :is([data-elegida], [data-senalada], [data-vecina]) > .forma--de-pieza {
     fill: var(--acento-tenue);
     stroke: var(--acento);
   }
 
-  .dibujo [data-estado='foco'] > .forma--de-pieza {
-    fill: var(--acento-suave);
+  .dibujo :is([data-elegida], [data-senalada]) > .forma--de-pieza {
     stroke-width: calc(2 / var(--zoom));
   }
 
-  .dibujo [data-estado] > .rotulo text {
+  .dibujo [data-elegida] > .forma--de-pieza {
+    fill: var(--acento-suave);
+  }
+
+  .dibujo :is([data-elegida], [data-senalada], [data-vecina]) > .rotulo text {
     fill: var(--tinta);
   }
 
-  .dibujo [data-estado] > .rotulo .marca__globo {
+  .dibujo :is([data-elegida], [data-senalada], [data-vecina]) > .rotulo .marca__globo {
     fill: var(--acento);
     stroke: var(--acento);
   }
 
-  .dibujo [data-estado] > .rotulo .marca__numero {
+  .dibujo :is([data-elegida], [data-senalada], [data-vecina]) > .rotulo .marca__numero {
     fill: var(--sobre-acento);
   }
 

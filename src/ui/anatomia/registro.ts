@@ -1,12 +1,14 @@
 /**
  * Todas las láminas del libro, encontradas por la convención de carpetas: `contenido/laminas/<id>/`
- * guarda sus datos en `lamina.ts` y su dibujo en `dibujo.tsx`. Nada se registra a mano.
+ * guarda sus datos en `lamina.ts` y su dibujo en `dibujo.tsx`. Nada se registra a mano. Una lámina que
+ * todavía no tiene dibujo se comprueba igual y se enseña con su leyenda, pero no sale en el atlas.
  *
  * Lo importan las páginas y los componentes al construir. El navegador no lo carga nunca: cada lámina
  * llega a él ya pintada.
  */
 import { createElement } from 'react';
 import type { ReactNode } from 'react';
+import type { Pieza } from '#dominio/anatomia/anatomia.ts';
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
 import { componerLamina } from './componer-lamina.ts';
 import type { Composicion, LaminaCompuesta } from './componer-lamina.ts';
@@ -38,6 +40,19 @@ export function idsDeLaminas(): readonly string[] {
   return [...laminas.keys()].sort();
 }
 
+/** Las láminas que ya se pueden ver: las que tienen dibujo. */
+export function idsDeLaminasDibujadas(): readonly string[] {
+  const conDibujo = new Set(Object.keys(dibujos).map(carpetaDe));
+  return idsDeLaminas().filter((id) => conDibujo.has(id));
+}
+
+/** Las que se abren en esta al acercarse a una de sus piezas. */
+export function laminasQueLlevanA(id: string): readonly { readonly lamina: Lamina; readonly pieza: Pieza }[] {
+  return [...laminas.values()].flatMap((lamina) =>
+    lamina.piezas.filter((pieza) => pieza.abre === id).map((pieza) => ({ lamina, pieza })),
+  );
+}
+
 export function datosDeLamina(id: string): Lamina {
   const lamina = laminas.get(id);
   if (lamina === undefined) {
@@ -51,10 +66,7 @@ export function datosDeLamina(id: string): Lamina {
 export function componerPorId(id: string): Composicion {
   const lamina = datosDeLamina(id);
   const dibujo = Object.entries(dibujos).find(([ruta]) => carpetaDe(ruta) === id)?.[1];
-  if (dibujo === undefined) {
-    throw new Error(`La lámina «${id}» no tiene dibujo: falta contenido/laminas/${id}/dibujo.tsx`);
-  }
-  return componerLamina(lamina, createElement(dibujo), [...laminas.values()]);
+  return componerLamina(lamina, dibujo === undefined ? null : createElement(dibujo), [...laminas.values()]);
 }
 
 /** La lámina compuesta y comprobada. Si algo falla, detiene la construcción con la lista entera. */

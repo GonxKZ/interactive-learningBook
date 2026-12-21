@@ -5,7 +5,6 @@
  */
 import dibujoCss from '../dibujo/dibujo.css?inline';
 import laminaCss from './lamina.css?inline';
-import { estiloDeLegibilidad } from './legibilidad.ts';
 import { LaminaViva } from './LaminaViva.tsx';
 import { laminaCompuesta, nombresDePiezas } from './registro.ts';
 
@@ -33,9 +32,11 @@ if (recorrido !== undefined && !compuesta.lamina.recorridos.some((uno) => uno.id
 const primeraEnPagina = !conEstilos.has(Astro.request);
 if (primeraEnPagina) conEstilos.add(Astro.request);
 const estilosBase = `${dibujoCss}\n${laminaCss}`;
+const { estampa } = compuesta;
 ---
 
 {primeraEnPagina && <style is:inline set:html={estilosBase}></style>}
+{estampa !== null && estampa.estilos !== '' && <style is:inline set:html={estampa.estilos}></style>}
 <anatomia-viva
   data-lamina={id}
   data-modo={modo}
@@ -44,7 +45,6 @@ const estilosBase = `${dibujoCss}\n${laminaCss}`;
 >
   <LaminaViva compuesta={compuesta} modo={modo} raiz={import.meta.env.BASE_URL} ajenas={nombresDePiezas()} />
 </anatomia-viva>
-<style is:inline set:html={estiloDeLegibilidad(compuesta.escena, id)}></style>
 
 <script>
   import './anatomia-viva.ts';

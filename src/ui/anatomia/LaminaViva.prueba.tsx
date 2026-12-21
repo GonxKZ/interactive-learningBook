@@ -2,13 +2,13 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { componerPorId } from './registro.ts';
-import { anchoMinimoDe, LaminaViva } from './LaminaViva.tsx';
+import { LaminaViva } from './LaminaViva.tsx';
 
 describe('LaminaViva en HTML estático', () => {
   it('dibuja en modo página con <h1>, anclas directas, mandos, leyenda y recorridos', () => {
     const { compuesta, problemas } = componerPorId('lam-linea-de-cache');
     expect(problemas).toEqual([]);
-    expect(anchoMinimoDe(compuesta.escena)).toBeGreaterThan(0);
+    expect(compuesta.estampa?.anchoMinimo).toBeGreaterThan(0);
 
     const html = renderToStaticMarkup(
       createElement(LaminaViva, {
@@ -40,5 +40,53 @@ describe('LaminaViva en HTML estático', () => {
     expect(html).toContain('<span class="lamina__titulo"');
     expect(html).toContain('id="lam-linea-de-cache--indice"');
     expect(html).toContain('href="/estratos/biblioteca/amd-2023-sog-zen4-57647/"');
+  });
+
+  it('sin dibujo enseña la leyenda: entera en su página, plegada dentro de un capítulo', () => {
+    const { compuesta } = componerPorId('lam-linea-de-cache');
+    const [enPagina, incrustada] = (['pagina', 'incrustada'] as const).map((modo) =>
+      renderToStaticMarkup(
+        createElement(LaminaViva, {
+          compuesta: { ...compuesta, estampa: null },
+          modo,
+          raiz: '/',
+          ajenas: new Map(),
+        }),
+      ),
+    );
+    for (const html of [enPagina, incrustada]) {
+      expect(html).toContain('Esta lámina todavía no está dibujada.');
+      expect(html).toContain('Una carga que encuentra su línea');
+      expect(html).not.toContain('data-mando="recorrer"');
+      expect(html).not.toContain('class="lamina__dibujo"');
+    }
+    expect(enPagina).not.toContain('<details');
+    expect(incrustada).toContain('<details class="lamina__plegada"');
+  });
+
+  it('escribe lo que cabe en una pieza y lo que ocupa, para leerlo y para dibujarlo', () => {
+    const { compuesta } = componerPorId('lam-linea-de-cache');
+    const [primera, ...resto] = compuesta.lamina.piezas;
+    if (primera === undefined) throw new Error('La lámina no tiene piezas');
+    const pieza = {
+      ...primera,
+      cabida: [
+        { cuantos: 16384, de: 'líneas' },
+        { cuantos: 64, de: 'bytes' },
+      ],
+      ocupa: { regla: 'bits de la dirección', desde: 0, hasta: '0x3f' },
+    } as const;
+    const html = renderToStaticMarkup(
+      createElement(LaminaViva, {
+        compuesta: { ...compuesta, lamina: { ...compuesta.lamina, piezas: [pieza, ...resto] } },
+        modo: 'pagina',
+        raiz: '/',
+        ajenas: new Map(),
+      }),
+    );
+    expect(html).toContain('data-cabida="16384 líneas|64 bytes"');
+    expect(html).toContain('16.384 líneas × 64 bytes');
+    expect(html).toContain('data-regla="bits de la dirección" data-desde="0" data-hasta="0x3f"');
+    expect(html).toContain('<dt>Bits de la dirección</dt><dd class="cifra__valor">0 a 0x3f</dd>');
   });
 });

@@ -11,6 +11,7 @@ import {
   maximo,
   minimo,
   patronDe,
+  potenciaDeDos,
 } from './bits.ts';
 
 describe('los patrones de bits', () => {
@@ -110,5 +111,16 @@ describe('leer lo que escribe el lector', () => {
     for (const texto of ['', ' ', 'hola', '1,5', '0x', '0b2', '--1', '12a', '0xG', '.5', '5.', '1..2']) {
       expect(leerLiteral(texto), texto).toBeNull();
     }
+  });
+});
+
+describe('potenciaDeDos', () => {
+  it.each([
+    [8, '2⁸'],
+    [0, '2⁰'],
+    [-126, '2⁻¹²⁶'],
+    [1023, '2¹⁰²³'],
+  ])('escribe 2 elevado a %d como %s', (exponente, texto) => {
+    expect(potenciaDeDos(exponente)).toBe(texto);
   });
 });

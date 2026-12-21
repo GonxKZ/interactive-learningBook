@@ -1,0 +1,20 @@
+{
+  "id": "_modelos/suma-en-ensamblador",
+  "titulo": "Una función en ensamblador llamada desde C",
+  "archivos": ["principal.c", "suma.s"],
+  "pasos": [
+    {
+      "id": "enlazar",
+      "titulo": "Compilar y enlazar los dos archivos",
+      "orden": "gcc -std=c23 -Wall principal.c suma.s -o suma && ./suma",
+      "espera": { "clase": "termina-con", "codigo": 5 }
+    },
+    {
+      "id": "sin-ensamblador",
+      "titulo": "Olvidar el archivo de ensamblador",
+      "orden": "gcc -std=c23 -Wall principal.c -o suma",
+      "espera": { "clase": "no-enlaza", "diagnostico": "undefined reference to `suma'" }
+    }
+  ],
+  "determinista": true
+}

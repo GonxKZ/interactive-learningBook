@@ -1,0 +1,26 @@
+{
+  "id": "muestras/desbordamiento",
+  "huella": "a8beb04faa3bbae724cca3cc941cf1894891a3a4e4a7389e4b2f29ef1686ae88",
+  "ejecutado": "2026-12-16T02:42:28.778Z",
+  "herramientas": {
+    "gcc": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "gcc -std=c23 -g -fsanitize=undefined media.c -o media",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "./media",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-2\n",
+      "errores": "media.c:6:15: runtime error: signed integer overflow: 2147483647 + 2147483645 cannot be represented in type 'int'\n"
+    }
+  ]
+}

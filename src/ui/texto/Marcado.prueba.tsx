@@ -17,6 +17,12 @@ describe('texto con marcas', () => {
     );
   });
 
+  it('con «abre», un término abre su ficha en la página; sin JavaScript sigue llevando al glosario', () => {
+    expect(renderToStaticMarkup(<Marcado texto="la [[tlb|TLB]]" abre />)).toBe(
+      'la <a href="/glosario/tlb/" data-elemento="termino:tlb" class="ed-t" data-abre="termino:tlb" data-senalable="">TLB</a>',
+    );
+  });
+
   it('lo que parece HTML se lee como texto', () => {
     expect(renderToStaticMarkup(<Marcado texto="`vector<int>` & <b>" />)).toBe(
       '<code>vector&lt;int&gt;</code> &amp; &lt;b&gt;',

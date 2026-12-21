@@ -1,0 +1,129 @@
+---
+/**
+ * El cajón de fuentes: qué es la obra, por qué importa, qué permite su licencia, dónde la usa el libro,
+ * el documento si es legal tenerlo y está en esta máquina, y la cita lista para copiar.
+ *
+ * La misma ficha sirve para la página de la obra en la biblioteca: no depende de dónde se muestre.
+ */
+import { FICHAS_DE_ACCESO } from '#dominio/catalogo/recurso.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
+import type { Acceso, TipoDeRecurso } from '#dominio/catalogo/recurso.ts';
+import { alcanceObligatorio } from '../alcance.ts';
+import { apariciones } from '../consultas.ts';
+import Cita from '../en-linea/Cita.astro';
+import Lugar from '../en-linea/Lugar.astro';
+import LugarCitado from '../en-linea/LugarCitado.astro';
+import { citaDe, enumerar } from './citar.ts';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const alcance = alcanceObligatorio(Astro.locals, 'FichaDeObra');
+const { biblioteca } = alcance.libro;
+const obra = biblioteca.recursos.get(id);
+if (obra === undefined) throw new Error(`No hay ninguna obra «${id}» de la que hacer la ficha.`);
+
+const TIPO: Readonly<Record<TipoDeRecurso, string>> = {
+  libro: 'Libro',
+  articulo: 'Artículo',
+  especificacion: 'Especificación',
+  curso: 'Curso',
+  comercial: 'Obra a la venta',
+};
+/** Las que se pueden leer en esta máquina, si el documento está. */
+const LEGIBLES: readonly Acceso[] = [
+  'obra-abierta',
+  'documentacion-oficial',
+  'borrador-de-norma',
+  'propuesta',
+  'copia-autorizada',
+  'parcialmente-gratuita',
+];
+const MAXIMO_DE_AUTORES = 4;
+const MAXIMO_DE_LUGARES = 8;
+
+const acceso = FICHAS_DE_ACCESO[obra.acceso];
+const autores =
+  obra.autores.length > MAXIMO_DE_AUTORES
+    ? `${obra.autores.slice(0, MAXIMO_DE_AUTORES - 1).join(', ')} y ${obra.autores.length - MAXIMO_DE_AUTORES + 1} más`
+    : enumerar(obra.autores);
+const edicion =
+  obra.anioOriginal === obra.anio ? `${obra.anio}` : `${obra.anio}, primera edición de ${obra.anioOriginal}`;
+const archivo = obra.archivo;
+const documento =
+  biblioteca.modo === 'completa' && archivo !== null && LEGIBLES.includes(obra.acceso)
+    ? {
+        direccion: `${import.meta.env.BASE_URL}documentos/${archivo.ruta.split('/').map(encodeURIComponent).join('/')}`,
+        detalle: [
+          archivo.formato.toUpperCase(),
+          archivo.paginas === null ? null : `${archivo.paginas} páginas`,
+        ]
+          .filter((parte) => parte !== null)
+          .join(', '),
+      }
+    : null;
+const lugares = apariciones(alcance.libro, `recurso:${id}`);
+// Si solo sobra uno, se enseña: «y un lugar más» ocupa lo mismo que el propio lugar.
+const mostrados = lugares.length > MAXIMO_DE_LUGARES + 1 ? lugares.slice(0, MAXIMO_DE_LUGARES) : lugares;
+const resto = lugares.length - mostrados.length;
+const cita = citaDe(obra);
+---
+
+<article class="ed-ficha ed-ficha-obra" data-ficha-de={`recurso:${id}`}>
+  <header class="ed-ficha-cabecera">
+    <p class="ed-ficha-clase">
+      {TIPO[obra.tipo]}, {edicion}
+    </p>
+    <h2 class="ed-ficha-titulo" data-ficha-titulo tabindex="-1" lang={obra.idioma}>
+      {obra.titulo}
+    </h2>
+    <p class="ed-ficha-ingles">{autores}</p>
+  </header>
+  <LugarCitado />
+  <div class="ed-cajon-acceso" data-acceso={obra.acceso}>
+    <p class="ed-cajon-acceso-etiqueta">{acceso.etiqueta}</p>
+    <p>{acceso.explicacion}</p>
+    <p class="ed-cajon-licencia">Licencia: {obra.licencia}</p>
+  </div>
+  <h3 class="ed-ficha-subtitulo">Por qué importa</h3>
+  <p>
+    <Marcado texto={obra.porQueEsencial} />
+  </p>
+  <details class="ed-ficha-pliegue">
+    <summary>De qué trata</summary>
+    <p>
+      <Marcado texto={obra.resumen} />
+    </p>
+  </details>
+  {lugares.length > 0 && (
+    <details class="ed-ficha-pliegue">
+      <summary>Dónde la usa el libro</summary>
+      <ul class="ed-ficha-lugares">
+        {mostrados.map((lugar) => (
+          <li>
+            <Lugar elemento={lugar} />
+          </li>
+        ))}
+      </ul>
+      {resto > 0 && <p>Y en {resto} lugares más.</p>}
+    </details>
+  )}
+  <p class="ed-cajon-enlaces">
+    {documento !== null && (
+      <a class="ed-boton" href={documento.direccion}>
+        Abrir el documento <span class="ed-cajon-detalle">({documento.detalle})</span>
+      </a>
+    )}
+    <a class="ed-boton" href={obra.url} rel="external noopener">
+      Página oficial
+    </a>
+  </p>
+  <div class="ed-cajon-cita">
+    <Cita cita={cita} />
+    <button type="button" class="ed-boton" data-copiar>
+      Copiar la cita
+    </button>
+    <span class="ed-oculto" role="status" data-copiado></span>
+  </div>
+</article>

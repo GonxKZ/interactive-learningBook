@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Correcta: un dibujo que se adapta al ancho</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --texto: #1a1a1a;
+        --fondo: #ffffff;
+        --suave: #595959;
+        --enlace: #0b57d0;
+        --borde: #6b6b6b;
+        --panel: #eef2f6;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --texto: #e8e8e8;
+          --fondo: #121212;
+          --suave: #b0b0b0;
+          --enlace: #8ab4ff;
+          --borde: #9a9a9a;
+          --panel: #1e2329;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        font: 16px/1.5 sans-serif;
+        color: var(--texto);
+        background: var(--fondo);
+        overflow-wrap: break-word;
+      }
+      main {
+        max-width: 60ch;
+        margin: 0 auto;
+      }
+      a {
+        color: var(--enlace);
+      }
+      .solo-lectores {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      figure {
+        margin: 0;
+      }
+      .grafica {
+        display: block;
+        width: 100%;
+        max-width: 600px;
+        height: auto;
+      }
+      .eje {
+        stroke: var(--borde);
+        stroke-width: 1.5;
+      }
+      .barra {
+        fill: var(--enlace);
+      }
+      .rotulo {
+        font-size: 13px;
+        fill: currentColor;
+      }
+    </style>
+  </head>
+  <body id="principio">
+    <main id="contenido">
+      <h1>Un dibujo que se adapta al ancho</h1>
+      <figure>
+        <svg viewBox="0 0 300 160" class="grafica" role="img" aria-label="Tres barras con sus ejes">
+          <line x1="40" y1="130" x2="290" y2="130" class="eje" />
+          <line x1="40" y1="130" x2="40" y2="10" class="eje" />
+          <text x="15" y="70" transform="rotate(-90 15 70)" text-anchor="middle" class="rotulo">tiempo</text>
+          <rect x="60" y="60" width="30" height="70" class="barra" />
+          <text x="75" y="148" text-anchor="middle" class="rotulo">A</text>
+          <rect x="120" y="90" width="30" height="40" class="barra" />
+          <text x="135" y="148" text-anchor="middle" class="rotulo">B</text>
+          <rect x="180" y="40" width="30" height="90" class="barra" />
+          <text x="195" y="148" text-anchor="middle" class="rotulo">C</text>
+          <text x="220" y="30" class="rotulo">
+            <tspan x="220" dy="0">dos líneas</tspan>
+            <tspan x="220" dy="1.4em">en un rótulo</tspan>
+          </text>
+        </svg>
+        <figcaption>Una gráfica que se adapta al ancho y mantiene la letra legible.</figcaption>
+      </figure>
+    </main>
+  </body>
+</html>

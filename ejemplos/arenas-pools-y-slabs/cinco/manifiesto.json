@@ -1,0 +1,33 @@
+{
+  "id": "arenas-pools-y-slabs/cinco",
+  "titulo": "La misma lista para cinco asignadores",
+  "archivos": [
+    "cinco.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Memoria en el momento de más objetos vivos, y tiempo",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 cinco.c -o cinco && ./cinco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^malloc de glibc"
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ejecutar",
+    "pregunta": "¿Cuánta memoria y cuánto tiempo gasta cada asignador con la misma lista?",
+    "magnitud": "tiempo por paso",
+    "unidad": "ns",
+    "variable": "asignador",
+    "amenazas": [
+      "La máquina estaba compartida con otros programas. Se guarda la mejor de muchas repeticiones, que es la que menos estorbos tuvo.",
+      "La lista la ha escrito un generador con seis tamaños y vidas casi siempre cortas. Con la de otro programa, el orden puede ser otro.",
+      "La arena no se vacía nunca, así que está fuera de su terreno a propósito."
+    ]
+  }
+}

@@ -59,6 +59,10 @@ const gesto = (ids: readonly string[]): fc.Arbitrary<Gesto> => {
       verbo: fc.constantFrom(...TIPOS_DE_RELACION),
       visible: fc.boolean(),
     }),
+    fc.record({
+      tipo: fc.constant('tocar-relacion' as const),
+      relacion: fc.option(fc.integer({ min: -1, max: 16 })),
+    }),
   );
 };
 
@@ -67,6 +71,18 @@ const sesiones = anatomias.chain((anatomia) =>
 );
 
 describe('leyes de la exploración', () => {
+  test.prop([sesiones, fc.nat()])(
+    'mover la cámara a mano cambia lo que se ve y nada más',
+    ([anatomia, gestos], cual) => {
+      const indice = indexarAnatomia(anatomia);
+      const estado = gestos.reduce((actual, g) => explorar(actual, g, anatomia, indice), EXPLORACION_INICIAL);
+      const pieza = anatomia.piezas[cual % anatomia.piezas.length]?.id ?? null;
+      const despues = explorar(estado, { tipo: 'entrar', pieza }, anatomia, indice);
+      expect({ ...despues, vista: estado.vista }).toEqual(estado);
+      if (despues.vista !== null) expect(indice.partes(despues.vista).length).toBeGreaterThan(0);
+    },
+  );
+
   test.prop([sesiones])(
     'la pieza elegida siempre se ve: está entre las legibles o es la abierta',
     ([anatomia, gestos]) => {

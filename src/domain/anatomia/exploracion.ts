@@ -20,6 +20,8 @@ export interface Exploracion {
   readonly recorrido: { readonly id: string; readonly paso: number } | null;
   /** Verbos cuyos vínculos no se dibujan. */
   readonly ocultos: readonly TipoDeRelacion[];
+  /** El vínculo que se está tocando, por su posición en `anatomia.relaciones`. */
+  readonly relacion: number | null;
 }
 
 export const EXPLORACION_INICIAL: Exploracion = {
@@ -29,6 +31,7 @@ export const EXPLORACION_INICIAL: Exploracion = {
   quitadas: [],
   recorrido: null,
   ocultos: [],
+  relacion: null,
 };
 
 export type Gesto =
@@ -36,6 +39,9 @@ export type Gesto =
   | { readonly tipo: 'elegir'; readonly pieza: IdPieza | null }
   | { readonly tipo: 'abrir'; readonly pieza: IdPieza }
   | { readonly tipo: 'salir' }
+  /** El lector ha llegado hasta aquí moviendo él la cámara: cambia lo que se ve, no la ficha que lee. */
+  | { readonly tipo: 'entrar'; readonly pieza: IdPieza | null }
+  | { readonly tipo: 'tocar-relacion'; readonly relacion: number | null }
   | { readonly tipo: 'quitar'; readonly pieza: IdPieza }
   /** Con `null`, todas. */
   | { readonly tipo: 'reponer'; readonly pieza: IdPieza | null }
@@ -51,7 +57,7 @@ function vistaPara(pieza: IdPieza, vista: IdPieza | null, indice: IndiceDeAnatom
 }
 
 function elegir(estado: Exploracion, pieza: IdPieza, indice: IndiceDeAnatomia): Exploracion {
-  return { ...estado, elegida: pieza, vista: vistaPara(pieza, estado.vista, indice) };
+  return { ...estado, elegida: pieza, vista: vistaPara(pieza, estado.vista, indice), relacion: null };
 }
 
 function irAlPaso(
@@ -78,17 +84,31 @@ export function explorar(
   const existe = (pieza: IdPieza): boolean => indice.pieza(pieza) !== null;
   switch (gesto.tipo) {
     case 'senalar':
+      if (gesto.pieza === estado.senalada) return estado;
       if (gesto.pieza !== null && !existe(gesto.pieza)) return estado;
       return { ...estado, senalada: gesto.pieza };
     case 'elegir':
-      if (gesto.pieza === null) return { ...estado, elegida: null };
+      if (gesto.pieza === null) return { ...estado, elegida: null, relacion: null };
       return existe(gesto.pieza) ? elegir(estado, gesto.pieza, indice) : estado;
     case 'abrir':
       if (indice.partes(gesto.pieza).length === 0) return estado;
-      return { ...estado, vista: gesto.pieza, elegida: gesto.pieza };
+      return { ...estado, vista: gesto.pieza, elegida: gesto.pieza, relacion: null };
     case 'salir':
       if (estado.vista === null) return estado;
-      return { ...estado, elegida: estado.vista, vista: indice.pieza(estado.vista)?.padre ?? null };
+      return {
+        ...estado,
+        elegida: estado.vista,
+        vista: indice.pieza(estado.vista)?.padre ?? null,
+        relacion: null,
+      };
+    case 'entrar':
+      if (gesto.pieza === estado.vista) return estado;
+      if (gesto.pieza !== null && indice.partes(gesto.pieza).length === 0) return estado;
+      return { ...estado, vista: gesto.pieza };
+    case 'tocar-relacion':
+      if (gesto.relacion === estado.relacion) return estado;
+      if (gesto.relacion !== null && anatomia.relaciones[gesto.relacion] === undefined) return estado;
+      return { ...estado, relacion: gesto.relacion };
     case 'quitar':
       if (!existe(gesto.pieza) || estado.quitadas.includes(gesto.pieza)) return estado;
       return { ...estado, quitadas: [...estado.quitadas, gesto.pieza] };

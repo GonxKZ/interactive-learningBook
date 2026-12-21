@@ -247,3 +247,52 @@ describe('recorridos', () => {
     expect(estado).toMatchObject({ recorrido: null, elegida: 'l1d', vista: 'memoria' });
   });
 });
+
+describe('la cámara que mueve el lector', () => {
+  const entrar = (pieza: string | null): Gesto => ({ tipo: 'entrar', pieza });
+
+  it('cambia la vista y deja abierta la ficha que se está leyendo', () => {
+    const estado = tras({ tipo: 'elegir', pieza: 'l2' }, entrar('nucleo'), entrar('memoria'));
+    expect(estado).toMatchObject({ vista: 'memoria', elegida: 'l2' });
+    expect(explorar(estado, entrar(null), anatomia, indice)).toMatchObject({ vista: null, elegida: 'l2' });
+  });
+
+  it('no cambia nada si ya se estaba ahí o si la pieza no tiene partes', () => {
+    const estado = tras(entrar('memoria'));
+    for (const pieza of ['memoria', 'l1d', 'fantasma']) {
+      expect(explorar(estado, entrar(pieza), anatomia, indice)).toBe(estado);
+    }
+  });
+});
+
+describe('tocar una relación', () => {
+  const tocar = (relacion: number | null): Gesto => ({ tipo: 'tocar-relacion', relacion });
+
+  it('se recuerda hasta que se deja de tocar', () => {
+    const estado = tras(tocar(0));
+    expect(estado.relacion).toBe(0);
+    expect(explorar(estado, tocar(null), anatomia, indice).relacion).toBeNull();
+  });
+
+  it('volver a tocarla, o tocar una que no existe, no cambia nada', () => {
+    const estado = tras(tocar(1));
+    for (const relacion of [1, -1, 7])
+      expect(explorar(estado, tocar(relacion), anatomia, indice)).toBe(estado);
+  });
+
+  it.each<Gesto>([
+    { tipo: 'elegir', pieza: 'l2' },
+    { tipo: 'elegir', pieza: null },
+    { tipo: 'abrir', pieza: 'nucleo' },
+    { tipo: 'salir' },
+  ])('se olvida al $tipo otra cosa', (gesto) => {
+    expect(tras({ tipo: 'abrir', pieza: 'memoria' }, tocar(2), gesto).relacion).toBeNull();
+  });
+});
+
+describe('señalar', () => {
+  it('dos veces lo mismo no cambia nada: el puntero se mueve mucho por dentro de una pieza', () => {
+    const estado = tras({ tipo: 'senalar', pieza: 'l2' });
+    expect(explorar(estado, { tipo: 'senalar', pieza: 'l2' }, anatomia, indice)).toBe(estado);
+  });
+});

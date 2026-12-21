@@ -13,7 +13,7 @@
       "explica": "semantica",
       "variante": "C23, vida de los objetos y `free`",
       "categoria": "norma",
-      "cita": { "recurso": "04-especificacion-2024-wg14-c23-n3220", "lugar": "§6.2.4, párr. 2, y §7.24.3.3, párr. 2" },
+      "cita": { "recurso": "07-spec-2024-wg14-c23-n3220", "lugar": "§6.2.4, párr. 2, y §7.24.3.3, párr. 2" },
       "lineas": [
         {
           "texto": "`free` acaba con el objeto. Desde esta línea, el valor guardado en `nota` ya no sirve para nada, aunque `nota` siga teniéndolo.",

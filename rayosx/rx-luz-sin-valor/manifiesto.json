@@ -13,14 +13,14 @@
       "explica": "semantica",
       "variante": "C23, conversión de lvalue",
       "categoria": "norma",
-      "cita": { "recurso": "04-especificacion-2024-wg14-c23-n3220", "lugar": "§6.3.2.1, párr. 2" },
+      "cita": { "recurso": "07-spec-2024-wg14-c23-n3220", "lugar": "§6.3.2.1, párr. 2" },
       "lineas": [
         {
           "texto": "Reserva sitio para un `bool` y no escribe nada en él. Hasta aquí todo es correcto.",
           "en": "bool encendida;"
         },
         {
-          "texto": "Leer una variable automática sin inicializar cuya dirección nadie ha tomado es comportamiento indefinido. El programa entero queda sin significado desde antes de llegar al segundo `if`.",
+          "texto": "Leer una variable automática sin inicializar cuya dirección nadie ha tomado es comportamiento indefinido. La norma no reserva ningún resultado para ese caso, ni siquiera un valor cualquiera entre `true` y `false`.",
           "en": "if (encendida)"
         }
       ]

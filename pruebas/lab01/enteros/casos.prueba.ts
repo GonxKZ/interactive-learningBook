@@ -1,6 +1,6 @@
 /** Los casos del contraste: que las tandas al azar no repitan lo que ya se ha probado entero. */
 import { describe, expect, it } from 'vitest';
-import { gruposDeLenguaje, gruposDeMaquina } from './casos.ts';
+import { gruposDeLenguaje, gruposDeMaquina, type CasoDeMaquina } from './casos.ts';
 
 describe('los casos al azar', () => {
   it('dejan fuera los 8 bits y los valores frontera', () => {
@@ -19,7 +19,8 @@ describe('los casos al azar', () => {
   });
 
   it('cambian con la semilla y se repiten con la misma', () => {
-    const primeros = (semilla: bigint) => gruposDeMaquina(semilla, 3, 'al-azar').next().value;
+    const primeros = (semilla: bigint): readonly CasoDeMaquina[] =>
+      [...gruposDeMaquina(semilla, 3, 'al-azar')].flatMap(({ casos }) => casos);
     expect(primeros(1n)).toEqual(primeros(1n));
     expect(primeros(1n)).not.toEqual(primeros(2n));
   });

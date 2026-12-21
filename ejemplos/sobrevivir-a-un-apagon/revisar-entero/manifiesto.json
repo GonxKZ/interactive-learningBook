@@ -1,0 +1,14 @@
+{
+  "id": "sobrevivir-a-un-apagon/revisar-entero",
+  "titulo": "Lo que lee fsck para encontrar un solo error",
+  "archivos": ["medir.sh"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "El mismo error en discos cada vez mayores",
+      "orden": "bash medir.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "disco de 256 MiB: 1 error" } }
+    }
+  ],
+  "determinista": true
+}

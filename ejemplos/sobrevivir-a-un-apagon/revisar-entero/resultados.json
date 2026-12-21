@@ -1,0 +1,29 @@
+{
+  "id": "sobrevivir-a-un-apagon/revisar-entero",
+  "huella": "9a2ba190424301693f2926478f004d77550857ac0b26d5528690e267bec2c81e",
+  "huellas": {
+    "manifiesto": "55e51280df5e322edb80a182eddbb09f8ddd6656286ec15ea56d6df99344a733",
+    "archivos": [
+      {
+        "nombre": "medir.sh",
+        "huella": "d2601d0bac95dcc4eb123513b45b38d9d1e80ce6c0d53a3281bf4136a60da987"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:38:28.773Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "bash medir.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "disco de 32 MiB: 1 error, 2094 KiB leídos\ndisco de 64 MiB: 1 error, 4150 KiB leídos\ndisco de 128 MiB: 1 error, 8266 KiB leídos\ndisco de 256 MiB: 1 error, 16482 KiB leídos\n",
+      "errores": ""
+    }
+  ]
+}

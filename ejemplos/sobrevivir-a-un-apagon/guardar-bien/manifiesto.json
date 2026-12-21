@@ -1,0 +1,14 @@
+{
+  "id": "sobrevivir-a-un-apagon/guardar-bien",
+  "titulo": "Guardar un archivo y poder prometer que está guardado",
+  "archivos": ["guardar.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Las llamadas, en su orden",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 guardar.c -o guardar && strace -o traza.txt -e trace=openat,write,fsync,close,rename ./guardar && tail -n 9 traza.txt; cat diario.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "rename(\"guardando.tmp\", \"diario.txt\") = 0" } }
+    }
+  ],
+  "determinista": true
+}

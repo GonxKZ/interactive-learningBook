@@ -1,0 +1,38 @@
+{
+  "id": "sobrevivir-a-un-apagon/tres-escrituras",
+  "titulo": "Un disco en el que solo han llegado algunas escrituras",
+  "archivos": ["fabricar.sh", "cortes.sh"],
+  "pasos": [
+    {
+      "id": "que-cambia",
+      "titulo": "En qué bloques se distingue el disco de antes del de después",
+      "orden": "bash fabricar.sh && cmp -l antes.img despues.img | awk '{ print int(($1 - 1) / 4096) }' | sort -n | uniq -c",
+      "espera": { "clase": "exito", "salida": { "contiene": " 12" } }
+    },
+    {
+      "id": "cortes",
+      "titulo": "Las ocho maneras de quedarse a medias",
+      "orden": "bash cortes.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "mapa+inodo           limpio      antiguo,clave Ana: 4821" } }
+    },
+    {
+      "id": "quejas-del-mapa",
+      "titulo": "Lo que dice e2fsck si solo llega el mapa",
+      "orden": "cat quejas-mapa.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "Block bitmap differences:  -12" } }
+    },
+    {
+      "id": "quejas-del-inodo",
+      "titulo": "Lo que dice e2fsck si solo llega el inodo",
+      "orden": "cat quejas-inodo.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "Block bitmap differences:  +12" } }
+    },
+    {
+      "id": "reparar",
+      "titulo": "Reparar el disco al que solo le llegó el inodo",
+      "orden": "cp antes.img disco.img; dd if=despues.img of=disco.img bs=4096 skip=4 seek=4 count=1 conv=notrunc status=none; e2fsck -fy disco.img; debugfs -R 'cat /apuntes/nota.txt' disco.img 2> /dev/null | uniq",
+      "espera": { "clase": "exito", "salida": { "contiene": "clave Ana: 4821" } }
+    }
+  ],
+  "determinista": true
+}

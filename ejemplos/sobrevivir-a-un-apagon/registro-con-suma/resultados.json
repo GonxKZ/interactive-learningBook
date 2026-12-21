@@ -1,0 +1,29 @@
+{
+  "id": "sobrevivir-a-un-apagon/registro-con-suma",
+  "huella": "e72985d0f4edd9042e48b8f6cc43a385e5aab68bacd77500ff825831e26d8253",
+  "huellas": {
+    "manifiesto": "85e96d3921678d02d6795add0f6d3448b7a47d4ccb0735d2c54d2a9af88c8f6c",
+    "archivos": [
+      {
+        "nombre": "registro.c",
+        "huella": "fbe40ff1283a9286a315ef7f40e7727edf4c92e864e33dea751397bb5803b51c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:54:23.683Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 registro.c -o registro && ./registro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el registro mide 50 bytes\ndesde el corte en el byte 0: 0\ndesde el corte en el byte 17: 1\ndesde el corte en el byte 32: 2\ndesde el corte en el byte 50: 3\nde 400 bits cambiados de uno en uno, se cuelan 0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -97,6 +97,62 @@ describe('las correcciones', () => {
     ]);
   });
 
+  it('una fila que vale para varias obras las nombra a todas y cada una recibe la suya', async () => {
+    await TABLAS_VACIAS();
+    const comun = {
+      campo: 'license_family',
+      dice: 'MIT',
+      debeDecir: 'Otra licencia libre',
+      motivo: 'El documento da otra licencia.',
+      prueba: 'Página 1 de cada uno.',
+    };
+    await escribir(
+      'datos/correcciones/catalogo.json',
+      JSON.stringify([
+        { id: ['norma-c', 'libro-abierto'], ...comun },
+        { id: 'parcial-y', ...comun },
+      ]),
+    );
+    const { correcciones, problemas } = await leerCorrecciones(repositorio);
+    expect(problemas).toEqual([]);
+    expect(correcciones.catalogo).toEqual([
+      { id: 'norma-c', ...comun },
+      { id: 'libro-abierto', ...comun },
+      { id: 'parcial-y', ...comun },
+    ]);
+  });
+
+  it('una lista de obras tiene al menos dos y dice en cuál falla', async () => {
+    await TABLAS_VACIAS();
+    const comun = { campo: 'title', dice: 'A', debeDecir: 'B', motivo: 'Sí.', prueba: 'Portada.' };
+    await escribir(
+      'datos/correcciones/catalogo.json',
+      JSON.stringify([
+        { id: ['norma-c'], ...comun },
+        { id: ['norma-c', 'No Vale'], ...comun },
+      ]),
+    );
+    const { problemas } = await leerCorrecciones(repositorio);
+    expect(problemas).toHaveLength(2);
+    expect(problemas[0]).toContain('datos/correcciones/catalogo.json › [0]');
+    expect(problemas[1]).toContain('datos/correcciones/catalogo.json › [1]');
+  });
+
+  it('una familia que el catálogo no conoce solo puede ser la corregida', async () => {
+    await TABLAS_VACIAS();
+    const comun = { id: 'norma-c', campo: 'license_family', motivo: 'Sí.', prueba: 'Portada.' };
+    await escribir(
+      'datos/correcciones/catalogo.json',
+      JSON.stringify([
+        { ...comun, dice: 'Creative Commons BY-ND', debeDecir: 'MIT' },
+        { ...comun, dice: 'MIT', debeDecir: 'Creative Commons BY-ND' },
+      ]),
+    );
+    const { problemas } = await leerCorrecciones(repositorio);
+    expect(problemas).toHaveLength(1);
+    expect(problemas[0]).toContain('[0] («norma-c») › dice: «Creative Commons BY-ND» no es ninguno');
+  });
+
   it('la ortografía y las fichas son opcionales', async () => {
     await TABLAS_VACIAS();
     const { correcciones, problemas } = await leerCorrecciones(repositorio);

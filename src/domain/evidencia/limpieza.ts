@@ -114,3 +114,5 @@ export function limpiarEscrito(escrito: Escrito, maquina: MaquinaDeEjecucion): E
   const errores = limpiar(escrito.errores).replace(PROCESO_DE_LOS_DETECTORES, '==‹pid›==');
   return { salida, errores };
 }
+
+// Cambio de prueba: no se fusiona.

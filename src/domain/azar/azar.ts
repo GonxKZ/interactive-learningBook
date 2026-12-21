@@ -61,3 +61,5 @@ export function barajar<T>(azar: Azar, lista: readonly T[]): Tirada<readonly T[]
   }
   return { valor: copia, azar: actual };
 }
+
+// Cambio de prueba: no se fusiona.

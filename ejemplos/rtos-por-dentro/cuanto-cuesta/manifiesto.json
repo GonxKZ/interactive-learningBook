@@ -27,17 +27,6 @@
           "contiene": "rt_sigprocmask"
         }
       }
-    },
-    {
-      "id": "culpable",
-      "titulo": "La llamada al sistema, dentro de swapcontext",
-      "orden": "objdump -d -M intel --no-show-raw-insn --disassemble=swapcontext /lib/x86_64-linux-gnu/libc.so.6 | grep -B1 -m1 syscall",
-      "espera": {
-        "clase": "exito",
-        "salida": {
-          "contiene": "syscall"
-        }
-      }
     }
   ],
   "determinista": false

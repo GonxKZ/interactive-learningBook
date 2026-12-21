@@ -260,7 +260,7 @@ describe('avanzar', () => {
     const red = aplanar(BIBLIOTECA.y.tablero, BIBLIOTECA);
     const inicio = asentar(red, { a: 0, b: ALTO }, sinTension(red, { a: 0, b: ALTO }), 20).lecturas;
     const uno = avanzar(red, { a: ALTO, b: ALTO }, { ...inicio, a: { mv: ALTO, estado: 'alimentado' } });
-    expect(bitDe(uno['nand/s'])).toBe(0);
+    expect(bitDe(uno['puerta/s'])).toBe(0);
     expect(bitDe(uno['s'])).toBe(0);
     const dos = avanzar(red, { a: ALTO, b: ALTO }, uno);
     expect(bitDe(dos['s'])).toBe(1);

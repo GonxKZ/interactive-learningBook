@@ -6,7 +6,7 @@
 
 1. **Rama corta** desde `main`, con el mismo tipo que sus commits por delante: `feat/lab03-memoria-virtual`, `feat/v4-tipos`, `fix/foco-cajon`, `docs/adr-busqueda`.
 2. **Commits atómicos.** Un commit es un cambio lógico que se entiende, se prueba y se revierte por sí solo.
-3. **Pull Request** con la plantilla rellena: qué cambia, por qué y cómo se ha comprobado, con resultados reales.
+3. **Pull Request** con la plantilla rellena: qué cambia, por qué y cómo se ha comprobado, con resultados reales. Si tu rama sale de otra que aún no está en `main`, ábrelo contra esa otra (`gh pr create --base <rama>`): la revisión y la mutación miran entonces solo lo tuyo, y GitHub lo pasa a `main` cuando la otra se fusiona y se borra.
 4. **Revisión** de alguien distinto de quien lo escribió, contra el encargo y contra la calidad.
 5. **Fusión con *merge commit*** cuando la CI está en verde. No aplastamos (*squash*): se perderían los commits atómicos.
 

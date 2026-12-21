@@ -263,6 +263,31 @@ describe('el registro de laboratorios', () => {
         .defectos,
     ).toEqual(['El título de «lab02» empieza en minúscula', 'El resumen de «lab02» no acaba en punto']);
   });
+
+  it('ordena los instrumentos alfabéticamente y evita repetir el mismo defecto', () => {
+    const ordenado = registrarModulos({
+      portadas: {},
+      mesas: {},
+      instrumentos: {
+        [`${RAIZ}/instrumentos/ins-zeta/instrumento.ts`]: mesa('ins-zeta'),
+        [`${RAIZ}/instrumentos/ins-alfa/instrumento.ts`]: mesa('ins-alfa'),
+      },
+    });
+    expect([...ordenado.instrumentos.keys()]).toEqual(['ins-alfa', 'ins-zeta']);
+
+    const comunRepetido = registrarModulos({
+      portadas: { [`${RAIZ}/laboratorios/lab02/laboratorio.ts`]: portada(['comun', 'Cache']) },
+      mesas: {
+        [`${RAIZ}/laboratorios/lab02/comun/mesa.ts`]: mesa('lab02/comun'),
+        [`${RAIZ}/laboratorios/lab02/Cache/mesa.ts`]: mesa('lab02/Cache'),
+      },
+      instrumentos: {},
+    });
+    expect(comunRepetido.defectos).toEqual([
+      '«comun» es la carpeta de lo que comparten las mesas de un laboratorio, no una mesa',
+      '«Cache» no es un nombre estable para una mesa',
+    ]);
+  });
 });
 
 describe('buscar una escena', () => {
@@ -286,6 +311,16 @@ describe('buscar una escena', () => {
     ['cache/libre/otra', '«cache/libre/otra» no es una escena: se escribe «mesa/escena» o solo «escena»'],
   ])('«%s» no lleva a ningún sitio', (cita, error) => {
     expect(lab02 === undefined ? null : buscarEscena(lab02, cita)).toEqual({ error });
+  });
+  it('avisa si un laboratorio no tiene ninguna escena al pedir la primera', () => {
+    const vacio = registrarModulos({
+      portadas: { [`${RAIZ}/laboratorios/lab02/laboratorio.ts`]: portada(['cache']) },
+      mesas: {},
+      instrumentos: {},
+    }).laboratorios.get('lab02');
+    expect(vacio === undefined ? null : buscarEscena(vacio)).toEqual({
+      error: '«lab02» no tiene ninguna escena',
+    });
   });
 });
 

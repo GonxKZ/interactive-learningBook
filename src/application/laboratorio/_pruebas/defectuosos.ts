@@ -3,13 +3,19 @@
  * descubrir. Cada caso dice qué regla incumple y un trozo del mensaje que debe dar.
  */
 import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
-import type { Invariante, Mesa, MesaRegistrada, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import type {
+  Finales,
+  Invariante,
+  Mesa,
+  MesaRegistrada,
+  PiezaViva,
+  Prediccion,
+} from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Regla } from '../revision.ts';
-import { conVentaja, dosHilos, masHilos, mesaDeCuenta, motorDeCuenta } from './cuenta.ts';
+import { conVentaja, dosHilos, libre, masHilos, mesaDeCuenta, motorDeCuenta } from './cuenta.ts';
 import type {
   AccionDeCuenta,
   ConfiguracionDeCuenta,
-  EscenarioDeCuenta,
   EstadoDeCuenta,
   MesaDeCuenta,
   MotorDeCuenta,
@@ -23,8 +29,10 @@ export interface Defectuosa {
   readonly mensaje: string;
 }
 
+/** Con dos escenas de pocos estados basta para ver cada defecto, y las pruebas acaban antes. */
 const conMotor = (cambios: Partial<MotorDeCuenta>): MesaDeCuenta => ({
   ...mesaDeCuenta,
+  escenarios: [dosHilos, { ...libre, configuracion: { hilos: 3, vueltas: 1 } }],
   motor: { ...motorDeCuenta, ...cambios },
 });
 
@@ -50,22 +58,41 @@ const sinCumplir: Invariante<EstadoDeCuenta> = {
 const { alternativas: _sinAlternativas, ...motorSinAlternativas } = motorDeCuenta;
 const comparacion = masHilos.comparar ?? { rotulos: ['A', 'B'], configuracion: masHilos.configuracion };
 
-const conPrediccion = (cambios: Partial<NonNullable<EscenarioDeCuenta['prediccion']>>): MesaDeCuenta => ({
-  ...mesaDeCuenta,
-  escenarios: [
-    {
-      ...dosHilos,
-      prediccion: {
-        pregunta: '¿Cuánto valdrá la cuenta al final?',
-        opciones: ['Dos', 'Cuatro'],
-        segun: 'esta-historia',
-        correcta: () => 1,
-        explicacion: () => 'Cada hilo suma dos veces.',
-        ...cambios,
+interface CambiosDePrediccion {
+  readonly pregunta?: string;
+  readonly opciones?: readonly [string, string, ...string[]];
+  readonly segun?: Prediccion<EstadoDeCuenta>['segun'];
+  readonly hastaElHorizonte?: true;
+  readonly correcta?: (finales: Finales<EstadoDeCuenta>) => number;
+  readonly explicacion?: (finales: Finales<EstadoDeCuenta>) => string;
+}
+
+const conPrediccion = (cambios: CambiosDePrediccion): MesaDeCuenta => {
+  const {
+    pregunta = '¿Cuánto valdrá la cuenta al final?',
+    opciones = ['Dos', 'Cuatro'] as const,
+    segun = 'esta-historia',
+    hastaElHorizonte,
+    correcta = ([final]: Finales<EstadoDeCuenta>) => (final.estado.cuenta === 4 ? 1 : 0),
+    explicacion = ([final]: Finales<EstadoDeCuenta>) => `La cuenta acaba en ${final.estado.cuenta}.`,
+  } = cambios;
+  return {
+    ...mesaDeCuenta,
+    escenarios: [
+      {
+        ...dosHilos,
+        prediccion: {
+          pregunta,
+          opciones,
+          segun,
+          ...(hastaElHorizonte === undefined ? {} : { hastaElHorizonte }),
+          correcta,
+          explicacion,
+        },
       },
-    },
-  ],
-});
+    ],
+  };
+};
 
 let vueltas = 0;
 const alternar = (): number => {
@@ -542,7 +569,13 @@ export const DEFECTUOSAS: readonly Defectuosa[] = [
   ),
   caso(
     'una fuente sin lugar',
-    { ...mesaDeCuenta, ficha: { ...mesaDeCuenta.ficha, fuentes: [{ recurso: 'ostep', lugar: '' }] } },
+    {
+      ...mesaDeCuenta,
+      ficha: {
+        ...mesaDeCuenta.ficha,
+        fuentes: [{ recurso: '03-libro-2023-ostep-26-threads-intro', lugar: '' }],
+      },
+    },
     'ficha',
     'no dice en qué lugar',
   ),
@@ -626,6 +659,196 @@ export const DEFECTUOSAS: readonly Defectuosa[] = [
     }),
     'determinismo',
     'dos resultados distintos',
+  ),
+  caso(
+    'una respuesta escrita a mano sin mirar los finales',
+    conPrediccion({ correcta: () => 1 }),
+    'prediccion',
+    'La respuesta de «dos-hilos» no mira los finales: está escrita a mano',
+  ),
+  caso(
+    'una explicación escrita a mano sin mirar los finales',
+    conPrediccion({ explicacion: () => 'Cada hilo suma dos veces.' }),
+    'prediccion',
+    'La explicación de «dos-hilos» no mira los finales: está escrita a mano',
+  ),
+  caso(
+    'un iniciar que no da siempre lo mismo',
+    conMotor({
+      iniciar: (configuracion) => ({ ...motorDeCuenta.iniciar(configuracion), ns: alternar() }),
+    }),
+    'determinismo',
+    'iniciar da dos respuestas distintas',
+  ),
+  caso(
+    'un piezas que cambia de orden entre llamadas',
+    conMotor({
+      piezas: () => (alternar() === 0 ? ['cuenta', 'hilos'] : ['hilos', 'cuenta']),
+    }),
+    'determinismo',
+    'piezas da dos respuestas distintas',
+  ),
+  caso(
+    'un examinar que devuelve un valor distinto cada vez',
+    conMotor({
+      examinar: examinarCon((pieza) =>
+        pieza.id === 'cuenta' ? { ...pieza, valor: `${pieza.valor} (${alternar()} ns)` } : pieza,
+      ),
+    }),
+    'determinismo',
+    'examinar «cuenta» da dos respuestas distintas',
+  ),
+  caso(
+    'un describir que cambia de una vez a otra',
+    conMotor({
+      describir: ({ hilo }) => `El hilo ${hilo} suma ${alternar() === 0 ? 'uno' : '1'}`,
+    }),
+    'determinismo',
+    'describir da dos respuestas distintas',
+  ),
+  caso(
+    'un reloj cuyo momento cambia en el mismo estado',
+    conMotor({
+      reloj: { momento: ({ ns }) => ns + alternar(), describir: (ns) => `${ns} ns` },
+    }),
+    'determinismo',
+    'El reloj da dos respuestas distintas',
+  ),
+  caso(
+    'un reloj cuya lectura cambia para el mismo momento',
+    conMotor({
+      reloj: {
+        momento: ({ ns }) => ns,
+        describir: (ns) => `${ns} ${alternar() === 0 ? 'ns' : 'nanosegundos'}`,
+      },
+    }),
+    'determinismo',
+    'La lectura del reloj da dos respuestas distintas',
+  ),
+  caso(
+    'un invariante que cambia de opinión en el mismo estado',
+    conMotor({
+      invariantes: [
+        {
+          nombre: 'la cuenta es la suma de las vueltas de todos los hilos',
+          seCumple: () => alternar() === 0,
+        },
+      ],
+    }),
+    'determinismo',
+    'da dos respuestas distintas',
+  ),
+  caso(
+    'un exigible que cambia de opinión en el mismo estado',
+    conMotor({
+      invariantes: [
+        {
+          nombre: 'la cuenta es la suma de las vueltas de todos los hilos',
+          seCumple: ({ cuenta, hilos }) => cuenta === hilos.reduce((suma, { hechas }) => suma + hechas, 0),
+          exigible: () => alternar() === 0,
+        },
+      ],
+    }),
+    'determinismo',
+    'da dos respuestas distintas sobre si se exige',
+  ),
+  caso(
+    'una comparación cuya configuración no cambia las historias',
+    {
+      ...mesaDeCuenta,
+      motor: {
+        ...motorDeCuenta,
+        iniciar: () => motorDeCuenta.iniciar({ hilos: 2, vueltas: 2 }),
+      },
+      escenarios: [masHilos, libre],
+    },
+    'escenario',
+    'Las dos historias de «mas-hilos» son iguales paso a paso: la configuración de comparar no cambia nada',
+  ),
+  caso(
+    'un piloto atascado sin alternativas',
+    {
+      ...mesaDeCuenta,
+      motor: { ...motorSinAlternativas, siguiente: () => ({ hilo: 7 }) },
+      escenarios: [dosHilos, libre],
+    },
+    'alternativas',
+    'siguiente propone «El hilo 7 suma uno», que no cambia nada: el piloto la repetiría hasta el horizonte',
+  ),
+  caso(
+    'un piloto atascado con alternativas',
+    {
+      ...mesaDeCuenta,
+      motor: {
+        ...motorDeCuenta,
+        alternativas: (estado) => [...(motorDeCuenta.alternativas?.(estado) ?? []), { hilo: 9 }],
+        siguiente: () => ({ hilo: 9 }),
+      },
+      escenarios: [dosHilos, libre],
+    },
+    'alternativas',
+    'siguiente propone «El hilo 9 suma uno», que no cambia nada: el piloto la repetiría hasta el horizonte',
+  ),
+  caso(
+    'una preparación que no cambia el estado',
+    {
+      ...mesaDeCuenta,
+      escenarios: [{ ...conVentaja, preparacion: [{ hilo: 3 }] }, libre],
+    },
+    'escenario',
+    'El paso 1 de la preparación («El hilo 3 suma uno») no cambia el estado',
+  ),
+  caso(
+    'dos alternativas distintas descritas igual',
+    conMotor({ describir: () => 'Un hilo suma uno' }),
+    'descripcion',
+    'Las alternativas «{"hilo":1}» y «{"hilo":2}» se describen igual («Un hilo suma uno»): el lector no sabría cuál elige',
+  ),
+  caso(
+    'un estado que guarda una lista de bytes, que ni siquiera se puede congelar',
+    conMotor({
+      reducir: (estado, accion) => {
+        const { estado: siguiente, sucesos } = motorDeCuenta.reducir(estado, accion);
+        return { estado: { ...siguiente, bytes: new Uint8Array(2) }, sucesos };
+      },
+    }),
+    'dato-plano',
+    '«estado.bytes» es un Uint8Array: usa una lista de números',
+  ),
+  caso(
+    'una narración que cita una pieza sin cambios y calla la que sí cambió',
+    conMotor({
+      narrar: (suceso) => {
+        const original = motorDeCuenta.narrar(suceso);
+        if (suceso.tipo !== 'suma') return original;
+        const otro = suceso.hilo === 1 ? 2 : 1;
+        return { ...original, piezas: ['cuenta', `hilo-${otro}`] };
+      },
+    }),
+    'narracion',
+    'cambia «hilo-1» sin que la cite ningún suceso, mientras se cita «hilo-2», que no ha cambiado',
+  ),
+  caso(
+    'un motor sin ningún invariante',
+    conMotor({ invariantes: [] }),
+    'invariante',
+    'El motor no declara ningún invariante',
+  ),
+  caso(
+    'un invariante que no mira el estado y siempre dice que se cumple',
+    conMotor({
+      invariantes: [{ nombre: 'siempre se cumple', seCumple: () => true }],
+    }),
+    'invariante',
+    'El invariante «siempre se cumple» no mira el estado: siempre dice que se cumple',
+  ),
+  caso(
+    'un invariante vacío que lee el estado pero no nota ningún cambio',
+    conMotor({
+      invariantes: [{ nombre: 'tautología', seCumple: ({ cuenta }) => cuenta === cuenta }],
+    }),
+    'invariante',
+    'Ningún invariante nota un estado estropeado',
   ),
   caso(
     'un fotograma justo después del último paso',

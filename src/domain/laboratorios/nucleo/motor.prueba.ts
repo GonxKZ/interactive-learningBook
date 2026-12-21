@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { haCambiado, idsDeMesas, registrar } from './motor.ts';
-import type { FichaDeMesa, Mesa, PiezaViva } from './motor.ts';
+import type { FichaDeMesa, Mesa, PiezaViva, Prediccion } from './motor.ts';
 
 const ficha = (id: FichaDeMesa['id']): FichaDeMesa => ({
   id,
@@ -109,5 +109,23 @@ describe('¿ha cambiado una pieza?', () => {
     expect(haCambiado(null, objeto)).toBe(true);
     expect(haCambiado(objeto, null)).toBe(true);
     expect(haCambiado(null, null)).toBe(false);
+  });
+});
+
+describe('tipos de predicción según las historias', () => {
+  it('con «las-dos-historias» garantiza ambos finales sin comprobar si el segundo existe', () => {
+    const prediccion: Prediccion<number> = {
+      pregunta: '¿Cuál acaba más alto?',
+      opciones: ['La primera', 'La segunda'],
+      segun: 'las-dos-historias',
+      correcta: ([primera, segunda]) => (primera.estado >= segunda.estado ? 0 : 1),
+      explicacion: ([primera, segunda]) => `Acaban en ${primera.estado} y ${segunda.estado}.`,
+    };
+    const finales = [
+      { estado: 2, terminada: true },
+      { estado: 5, terminada: true },
+    ] as const;
+    expect(prediccion.correcta(finales)).toBe(1);
+    expect(prediccion.explicacion(finales)).toBe('Acaban en 2 y 5.');
   });
 });

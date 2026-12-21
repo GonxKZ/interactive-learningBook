@@ -164,12 +164,12 @@ export const masHilos: EscenarioDeCuenta = {
     opciones: ['En la de dos hilos', 'En la de tres hilos', 'Acaban igual'],
     segun: 'las-dos-historias',
     correcta: ([dos, tres]) => {
-      const diferencia = dos.estado.cuenta - (tres?.estado.cuenta ?? 0);
+      const diferencia = dos.estado.cuenta - tres.estado.cuenta;
       if (diferencia > 0) return 0;
       return diferencia < 0 ? 1 : 2;
     },
     explicacion: ([dos, tres]) =>
-      `Con dos hilos la cuenta acaba en ${dos.estado.cuenta}, y con tres, en ${tres?.estado.cuenta ?? 0}.`,
+      `Con dos hilos la cuenta acaba en ${dos.estado.cuenta}, y con tres, en ${tres.estado.cuenta}.`,
   },
 };
 
@@ -189,7 +189,7 @@ export const mesaDeCuenta: MesaDeCuenta = {
     resumen: 'Unos hilos suman uno a la misma cuenta, cada uno cuando le toca.',
     representa: ['El orden en que avanzan los hilos lo decide quien mira.'],
     omite: ['Las sumas no se interrumpen nunca, así que no hay carreras.'],
-    fuentes: [{ recurso: 'ostep', lugar: 'cap. 26' }],
+    fuentes: [{ recurso: '03-libro-2023-ostep-26-threads-intro', lugar: '§26.3 y §26.4' }],
   },
   motor: motorDeCuenta,
   escenarios: [dosHilos, conVentaja, masHilos, libre],

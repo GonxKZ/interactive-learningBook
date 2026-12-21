@@ -1,7 +1,7 @@
 {
   "id": "leer-otros-lenguajes/x-igual-a-cero",
   "titulo": "La misma línea en seis lenguajes",
-  "archivos": ["cero.py", "cero.sh", "cero.rs", "Cero.java", "cero.ts", "cero.c"],
+  "archivos": ["cero.py", "cero.sh", "cero.rs", "Cero.java", "cero.ts", "cero-con-export.ts", "cero.c"],
   "pasos": [
     {
       "id": "python",
@@ -32,6 +32,12 @@
       "titulo": "En TypeScript, ejecutado con Node",
       "orden": "node cero.ts",
       "espera": {"clase": "exito", "salida": {"contiene": "0"}}
+    },
+    {
+      "id": "typescript-estricto",
+      "titulo": "En un archivo de TypeScript con export",
+      "orden": "node cero-con-export.ts",
+      "espera": {"clase": "termina-con", "codigo": 1}
     },
     {
       "id": "tsc",

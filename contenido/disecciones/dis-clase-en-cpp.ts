@@ -33,12 +33,12 @@ const diseccion: Diseccion = {
   tramos: {
     cabecera: [{ linea: 1, columna: 1, lineaFinal: 1, columnaFinal: 16 }],
     publico: [{ linea: 2, columna: 1, lineaFinal: 2, columnaFinal: 8 }],
-    constructor: [{ linea: 3, columna: 5, lineaFinal: 5, columnaFinal: 6 }],
-    'constructor/parametros': [{ linea: 3, columna: 14, lineaFinal: 3, columnaFinal: 41 }],
-    'constructor/lista': [{ linea: 3, columna: 42, lineaFinal: 3, columnaFinal: 66 }],
-    'constructor/cuerpo': [{ linea: 3, columna: 67, lineaFinal: 5, columnaFinal: 6 }],
-    destructor: [{ linea: 7, columna: 5, lineaFinal: 9, columnaFinal: 6 }],
-    'destructor/tilde': [{ linea: 7, columna: 5, lineaFinal: 7, columnaFinal: 6 }],
+    nacer: [{ linea: 3, columna: 5, lineaFinal: 5, columnaFinal: 6 }],
+    'nacer/parametros': [{ linea: 3, columna: 14, lineaFinal: 3, columnaFinal: 41 }],
+    'nacer/lista': [{ linea: 3, columna: 42, lineaFinal: 3, columnaFinal: 66 }],
+    'nacer/cuerpo': [{ linea: 3, columna: 67, lineaFinal: 5, columnaFinal: 6 }],
+    morir: [{ linea: 7, columna: 5, lineaFinal: 9, columnaFinal: 6 }],
+    'morir/tilde': [{ linea: 7, columna: 5, lineaFinal: 7, columnaFinal: 6 }],
     mover: [{ linea: 11, columna: 5, lineaFinal: 11, columnaFinal: 35 }],
     consulta: [{ linea: 12, columna: 5, lineaFinal: 12, columnaFinal: 33 }],
     'consulta/const': [{ linea: 12, columna: 13, lineaFinal: 12, columnaFinal: 18 }],
@@ -76,7 +76,7 @@ const diseccion: Diseccion = {
       capitulo: 'clases',
     },
     {
-      id: 'constructor',
+      id: 'nacer',
       padre: null,
       nombre: 'El constructor',
       ingles: 'constructor',
@@ -91,16 +91,16 @@ const diseccion: Diseccion = {
       cita: { recurso: CPP23, lugar: '§11.4.5.1, párr. 2' },
     },
     {
-      id: 'constructor/parametros',
-      padre: 'constructor',
+      id: 'nacer/parametros',
+      padre: 'nacer',
       nombre: 'Los parámetros',
       categoria: 'norma',
       queEs: 'Lo que hay que dar al crear una partícula, un texto y un entero.',
       porQue: 'En `Particula p1{"p1", 3}`, el texto `"p1"` llega a `nombre` y el 3, a `v`.',
     },
     {
-      id: 'constructor/lista',
-      padre: 'constructor',
+      id: 'nacer/lista',
+      padre: 'nacer',
       nombre: 'La lista de inicialización',
       ingles: 'member initializer list',
       categoria: 'norma',
@@ -115,15 +115,15 @@ const diseccion: Diseccion = {
       cita: { recurso: CPP23, lugar: '§11.9.3' },
     },
     {
-      id: 'constructor/cuerpo',
-      padre: 'constructor',
+      id: 'nacer/cuerpo',
+      padre: 'nacer',
       nombre: 'El cuerpo del constructor',
       categoria: 'norma',
       queEs: 'Lo que se hace con los campos ya listos. Aquí solo escribe un aviso.',
       porQue: 'Sirve para ver en la salida en qué momento nace la partícula.',
     },
     {
-      id: 'destructor',
+      id: 'morir',
       padre: null,
       nombre: 'El destructor',
       ingles: 'destructor',
@@ -136,8 +136,8 @@ const diseccion: Diseccion = {
       cita: { recurso: CPP23, lugar: '§11.4.7' },
     },
     {
-      id: 'destructor/tilde',
-      padre: 'destructor',
+      id: 'morir/tilde',
+      padre: 'morir',
       nombre: 'La virgulilla',
       categoria: 'norma',
       queEs: 'Delante del nombre del tipo, dice que esta función es el destructor.',
@@ -229,20 +229,20 @@ const diseccion: Diseccion = {
   relaciones: [
     {
       tipo: 'alimenta',
-      desde: 'constructor/parametros',
-      hacia: 'constructor/lista',
+      desde: 'nacer/parametros',
+      hacia: 'nacer/lista',
       explicacion:
         'Los valores que se dan al crear la partícula son los que la lista reparte por los campos.',
     },
     {
       tipo: 'alimenta',
-      desde: 'constructor/lista',
+      desde: 'nacer/lista',
       hacia: 'campo-nombre',
       explicacion: '`nombre_{nombre}` le da su primer valor.',
     },
     {
       tipo: 'alimenta',
-      desde: 'constructor/lista',
+      desde: 'nacer/lista',
       hacia: 'campo-v',
       explicacion: '`v_{v}` le da su primer valor.',
     },
@@ -254,15 +254,15 @@ const diseccion: Diseccion = {
     },
     {
       tipo: 'precede',
-      desde: 'constructor/lista',
-      hacia: 'constructor/cuerpo',
+      desde: 'nacer/lista',
+      hacia: 'nacer/cuerpo',
       explicacion:
         'Los campos tienen valor antes de la primera línea del cuerpo, que por eso puede escribir el nombre.',
     },
     {
       tipo: 'precede',
-      desde: 'constructor',
-      hacia: 'destructor',
+      desde: 'nacer',
+      hacia: 'morir',
       explicacion: 'Entre los dos está toda la vida de la partícula.',
     },
     {
@@ -291,8 +291,8 @@ const diseccion: Diseccion = {
     },
     {
       tipo: 'describe',
-      desde: 'destructor/tilde',
-      hacia: 'destructor',
+      desde: 'morir/tilde',
+      hacia: 'morir',
       explicacion: 'Es lo único que lo distingue del nombre del constructor.',
     },
     {
@@ -308,22 +308,22 @@ const diseccion: Diseccion = {
       titulo: 'La vida de una partícula',
       pasos: [
         {
-          pieza: 'constructor/parametros',
+          pieza: 'nacer/parametros',
           texto: 'En `main` se escribe `Particula p1{"p1", 3}`. El texto y el 3 llegan a los parámetros.',
         },
         {
-          pieza: 'constructor/lista',
+          pieza: 'nacer/lista',
           texto: 'La lista de inicialización los pasa a los campos `nombre_` y `v_`.',
         },
         {
           pieza: 'campo-x/valor-inicial',
           texto: '`x_`, que no está en la lista, toma el 0 de su declaración.',
         },
-        { pieza: 'constructor/cuerpo', texto: 'Con los tres campos listos, el cuerpo escribe «nace p1».' },
+        { pieza: 'nacer/cuerpo', texto: 'Con los tres campos listos, el cuerpo escribe «nace p1».' },
         { pieza: 'mover', texto: '`p1.mover()` suma la velocidad a la posición.' },
         { pieza: 'consulta', texto: '`p1.x()` devuelve un 3 y no toca nada.' },
         {
-          pieza: 'destructor',
+          pieza: 'morir',
           texto: 'Al cerrar la llave del bloque se ejecuta el destructor, que escribe «muere p1».',
         },
       ],

@@ -1,8 +1,8 @@
 {
   "id": "leer-otros-lenguajes/x-igual-a-cero",
-  "huella": "1814a628365ac2c3683a3ca14a11900e3c3b221f1c821b18eb4c1eb5064f46a2",
+  "huella": "8a2f4841499d8bd181c6ca5225f8c7ac2c425725a95ab87821c0aa10f39e0cf6",
   "huellas": {
-    "manifiesto": "1aee5246748ff94732a58a84a90861f59f4b06dfa9d1181f3841fd53a96fe18f",
+    "manifiesto": "f0ca8a0508583a4bd348fce7d0269b7c51a883fb611fe208c310cf4aa9a893f8",
     "archivos": [
       {
         "nombre": "cero.py",
@@ -25,12 +25,16 @@
         "huella": "199236a3e486ba93c95e3d700e4a0a619f5f7a95d27c7b0488c68dfd8d15c02d"
       },
       {
+        "nombre": "cero-con-export.ts",
+        "huella": "f33dda0f4f057a845c9404f5032a2305b85fac0715228e92a1e1776310f2885e"
+      },
+      {
         "nombre": "cero.c",
         "huella": "9cb122d48027c256f5de05a972da84389464fc0ff49bc20c50da10684206f42b"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:53:14.750Z",
+  "ejecutado": "2026-12-21T23:10:35.912Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -81,6 +85,14 @@
       "senal": null,
       "salida": "0\n",
       "errores": ""
+    },
+    {
+      "id": "typescript-estricto",
+      "orden": "node cero-con-export.ts",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cero-con-export.ts:1\nx = 0;\n  ^\n\nReferenceError: x is not defined\n    at cero-con-export.ts:1:3\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.21.0\n"
     },
     {
       "id": "tsc",

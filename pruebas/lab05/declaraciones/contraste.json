@@ -1,0 +1,7032 @@
+{
+ "orden": "node pruebas/lab05/declaraciones/contrastar.ts 2000 5",
+ "semilla": 5,
+ "versiones": {
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0"
+ },
+ "cpp": {
+  "casos": 2000,
+  "aceptadas": 1474,
+  "rechazadas": 526,
+  "soloGcc": 10,
+  "textoComparado": 1216,
+  "reescritas": 1474,
+  "tamanos": 1093,
+  "diferencias": 0,
+  "muestra": [
+   {
+    "texto": "long long int const *const(*d0)[3][];",
+    "nombre": "d0",
+    "tipo": null
+   },
+   {
+    "texto": "extern void d1;",
+    "nombre": "d1",
+    "tipo": null
+   },
+   {
+    "texto": "auto d2(void [6], float**volatile p1, long int unsigned const &&) -> unsigned long const;",
+    "nombre": "d2",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned long long d3;",
+    "nombre": "d3",
+    "tipo": "unsigned long long"
+   },
+   {
+    "texto": "extern Ref S::*d4;",
+    "nombre": "d4",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned*d5[8];",
+    "nombre": "d5",
+    "tipo": "unsigned int *[8]"
+   },
+   {
+    "texto": "long int unsigned d6[K];",
+    "nombre": "d6",
+    "tipo": "unsigned long[4]"
+   },
+   {
+    "texto": "extern struct S*d7[K*2];",
+    "nombre": "d7",
+    "tipo": "S *[8]"
+   },
+   {
+    "texto": "using d8 = Puntero (*&)[4][1];",
+    "nombre": "d8",
+    "tipo": "int *(*&)[4][1]"
+   },
+   {
+    "texto": "extern unsigned long *const&d9;",
+    "nombre": "d9",
+    "tipo": "unsigned long *const &"
+   },
+   {
+    "texto": "extern Entero d10;",
+    "nombre": "d10",
+    "tipo": "int"
+   },
+   {
+    "texto": "extern RRef const d11[9];",
+    "nombre": "d11",
+    "tipo": null
+   },
+   {
+    "texto": "extern S d12;",
+    "nombre": "d12",
+    "tipo": "S"
+   },
+   {
+    "texto": "extern double *const(*(&d13)[1+2])(void);",
+    "nombre": "d13",
+    "tipo": "double *const (*(&)[3])()"
+   },
+   {
+    "texto": "extern S const *d14(void *p0, const unsigned*p1, unsigned long long*p2[7], ...)[5];",
+    "nombre": "d14",
+    "tipo": null
+   },
+   {
+    "texto": "extern S *d15;",
+    "nombre": "d15",
+    "tipo": "S *"
+   },
+   {
+    "texto": "unsigned volatile(*const*(&&d16)(S const))(long long int, unsigned long long **);",
+    "nombre": "d16",
+    "tipo": null
+   },
+   {
+    "texto": "typedef long int unsigned (*(*const*const volatile d17)[8])(signed char &p0, S [7][5]);",
+    "nombre": "d17",
+    "tipo": "unsigned long (*(*const *const volatile)[8])(signed char &, S (*)[5])"
+   },
+   {
+    "texto": "extern int*(*d18[0x10])(PFn&, long int unsigned &&);",
+    "nombre": "d18",
+    "tipo": "int *(*[16])(void (*&)(int), unsigned long &&)"
+   },
+   {
+    "texto": "long const *volatile(**const d19)(const void, bool*p1(long&, long long int&&, MFn const*S::*), MFn *&p2) const;",
+    "nombre": "d19",
+    "tipo": null
+   },
+   {
+    "texto": "extern Fila *const d20;",
+    "nombre": "d20",
+    "tipo": "int (*const)[3]"
+   },
+   {
+    "texto": "auto d21(Q *const p0, signed char p1, volatile void) -> Puntero S::*&[4];",
+    "nombre": "d21",
+    "tipo": null
+   },
+   {
+    "texto": "short int (*d22[7][1])(Puntero);",
+    "nombre": "d22",
+    "tipo": "short (*[7][1])(int *)"
+   },
+   {
+    "texto": "extern float (*d23(volatile Q p0) noexcept(true))[];",
+    "nombre": "d23",
+    "tipo": "float (*(Q) noexcept)[]"
+   },
+   {
+    "texto": "typedef S d24;",
+    "nombre": "d24",
+    "tipo": "S"
+   },
+   {
+    "texto": "extern double d25;",
+    "nombre": "d25",
+    "tipo": "double"
+   },
+   {
+    "texto": "extern unsigned long const (*const volatile(*d26(double *&, float(unsigned long long), ...))[K*2])[3];",
+    "nombre": "d26",
+    "tipo": "const unsigned long (*const volatile (*(double *&, float (*)(unsigned long long), ...))[8])[3]"
+   },
+   {
+    "texto": "extern unsigned long *const d27[][7];",
+    "nombre": "d27",
+    "tipo": "unsigned long *const[][7]"
+   },
+   {
+    "texto": "extern short int d28;",
+    "nombre": "d28",
+    "tipo": "short"
+   },
+   {
+    "texto": "using d29 = void;",
+    "nombre": "d29",
+    "tipo": "void"
+   },
+   {
+    "texto": "typedef unsigned d30(Puntero);",
+    "nombre": "d30",
+    "tipo": "unsigned int (int *)"
+   },
+   {
+    "texto": "auto d31(int) -> float (*const*)(const double (signed char const p0, volatile long double p1, short int), double (*)[9]);",
+    "nombre": "d31",
+    "tipo": "float (*const *(int))(const double (*)(signed char, long double, short), double (*)[9])"
+   },
+   {
+    "texto": "typedef char &d32;",
+    "nombre": "d32",
+    "tipo": "char &"
+   },
+   {
+    "texto": "extern Cadena d33;",
+    "nombre": "d33",
+    "tipo": "const char *"
+   },
+   {
+    "texto": "extern unsigned ***d34;",
+    "nombre": "d34",
+    "tipo": "unsigned int ***"
+   },
+   {
+    "texto": "struct M35 { unsigned long long d35[8]; };",
+    "nombre": "d35",
+    "tipo": "unsigned long long[8]"
+   },
+   {
+    "texto": "extern RRef *d36[2];",
+    "nombre": "d36",
+    "tipo": null
+   },
+   {
+    "texto": "extern void(*const(**d37)(long long int, volatile long [6]))[7];",
+    "nombre": "d37",
+    "tipo": null
+   },
+   {
+    "texto": "extern char S::*d38[4];",
+    "nombre": "d38",
+    "tipo": "char S::*[4]"
+   },
+   {
+    "texto": "typedef float **volatile d39[9];",
+    "nombre": "d39",
+    "tipo": "float **volatile[9]"
+   },
+   {
+    "texto": "extern long double(*d40)[2];",
+    "nombre": "d40",
+    "tipo": "long double (*)[2]"
+   },
+   {
+    "texto": "extern unsigned long d41(S, ...);",
+    "nombre": "d41",
+    "tipo": "unsigned long (S, ...)"
+   },
+   {
+    "texto": "auto d42(MFn p0(double p0, Ref p1, struct S), long double const, S) -> double;",
+    "nombre": "d42",
+    "tipo": null
+   },
+   {
+    "texto": "typedef long*volatile**S::*const d43;",
+    "nombre": "d43",
+    "tipo": "long *volatile **S::*const"
+   },
+   {
+    "texto": "extern signed char *const S::*S::*const d44(struct S &);",
+    "nombre": "d44",
+    "tipo": "signed char *const S::*S::*const (S &)"
+   },
+   {
+    "texto": "typedef long int unsigned *d45;",
+    "nombre": "d45",
+    "tipo": "unsigned long *"
+   },
+   {
+    "texto": "using d46 = char (*const volatile(&)(const long long int*, unsigned*p1[], short int))[7];",
+    "nombre": "d46",
+    "tipo": "char (*const volatile (&)(const long long *, unsigned int **, short))[7]"
+   },
+   {
+    "texto": "extern E*const&**const d47(Q, char S::**p1, long double);",
+    "nombre": "d47",
+    "tipo": null
+   },
+   {
+    "texto": "extern void (*d48)[5];",
+    "nombre": "d48",
+    "tipo": null
+   },
+   {
+    "texto": "unsigned long const d49(Fila **const);",
+    "nombre": "d49",
+    "tipo": "const unsigned long (int (**)[3])"
+   },
+   {
+    "texto": "struct M50 { short int d50; };",
+    "nombre": "d50",
+    "tipo": "short"
+   },
+   {
+    "texto": "signed char d51;",
+    "nombre": "d51",
+    "tipo": "signed char"
+   },
+   {
+    "texto": "Fn *S::*d52[1];",
+    "nombre": "d52",
+    "tipo": "int (*S::*[1])(double)"
+   },
+   {
+    "texto": "extern long long int const *const*(*const d53(struct S p0))[8];",
+    "nombre": "d53",
+    "tipo": "const long long *const *(*const (S))[8]"
+   },
+   {
+    "texto": "using d54 = int;",
+    "nombre": "d54",
+    "tipo": "int"
+   },
+   {
+    "texto": "auto d55(unsigned long **p0, Q *) -> const int(S **, long int unsigned const*volatile*);",
+    "nombre": "d55",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned d56;",
+    "nombre": "d56",
+    "tipo": "unsigned int"
+   },
+   {
+    "texto": "char(**const*const&d57)(float p0, long long int&&p1, Q *p2);",
+    "nombre": "d57",
+    "tipo": null
+   },
+   {
+    "texto": "char const(*const*(*const d58)(const RRef p0))(long*(unsigned long long, S (unsigned long long p0), signed char p2) noexcept, float, Q*const p2);",
+    "nombre": "d58",
+    "tipo": null
+   },
+   {
+    "texto": "typedef unsigned const S::*volatile*(*d59)[];",
+    "nombre": "d59",
+    "tipo": "const unsigned int S::*volatile *(*)[]"
+   },
+   {
+    "texto": "extern float *const S::*(*d60(void, unsigned long long p1[2]))(unsigned long long *const(Puntero (*)(bool p0), long long int p1), volatile int [3](unsigned, Ref p1[3], MFn**p2));",
+    "nombre": "d60",
+    "tipo": null
+   },
+   {
+    "texto": "extern signed char (*const d61[1][2])[K*2];",
+    "nombre": "d61",
+    "tipo": "signed char (*const[1][2])[8]"
+   },
+   {
+    "texto": "long int unsigned(*(&d62)[2])[5][5];",
+    "nombre": "d62",
+    "tipo": null
+   },
+   {
+    "texto": "typedef Puntero *d63;",
+    "nombre": "d63",
+    "tipo": "int **"
+   },
+   {
+    "texto": "using d64 = long long int*;",
+    "nombre": "d64",
+    "tipo": "long long *"
+   },
+   {
+    "texto": "using d65 = const long*;",
+    "nombre": "d65",
+    "tipo": "const long *"
+   },
+   {
+    "texto": "extern long d66;",
+    "nombre": "d66",
+    "tipo": "long"
+   },
+   {
+    "texto": "extern double *(S::*const d67)[1];",
+    "nombre": "d67",
+    "tipo": "double *(S::*const)[1]"
+   },
+   {
+    "texto": "extern long double **&d68;",
+    "nombre": "d68",
+    "tipo": "long double **&"
+   },
+   {
+    "texto": "extern unsigned**const d69(double p0, PFn [3], ...);",
+    "nombre": "d69",
+    "tipo": "unsigned int **const (double, void (**)(int), ...)"
+   },
+   {
+    "texto": "extern void *volatile(d70)[5];",
+    "nombre": "d70",
+    "tipo": "void *volatile[5]"
+   },
+   {
+    "texto": "extern Q*(&&d71)(struct S p0[3][7]);",
+    "nombre": "d71",
+    "tipo": "Q *(&&)(S (*)[7])"
+   },
+   {
+    "texto": "typedef long long int volatile (S::*const&d72)(Fila(&&p0)[7], double const *[9]);",
+    "nombre": "d72",
+    "tipo": "volatile long long (S::*const &)(int (&&)[7][3], const double **)"
+   },
+   {
+    "texto": "extern const short int (*const*&&d73)[8];",
+    "nombre": "d73",
+    "tipo": "const short (*const *&&)[8]"
+   },
+   {
+    "texto": "struct M74 { unsigned long d74; };",
+    "nombre": "d74",
+    "tipo": "unsigned long"
+   },
+   {
+    "texto": "extern long long int (**d75)[2];",
+    "nombre": "d75",
+    "tipo": "long long (**)[2]"
+   },
+   {
+    "texto": "extern long double (*d76)[3];",
+    "nombre": "d76",
+    "tipo": "long double (*)[3]"
+   },
+   {
+    "texto": "extern void *volatile(*d77[8])[8][3];",
+    "nombre": "d77",
+    "tipo": "void *volatile (*[8])[8][3]"
+   },
+   {
+    "texto": "extern Fn d78;",
+    "nombre": "d78",
+    "tipo": "int (double)"
+   },
+   {
+    "texto": "const long long int*(*d79())[1];",
+    "nombre": "d79",
+    "tipo": "const long long *(*())[1]"
+   },
+   {
+    "texto": "long const**d80;",
+    "nombre": "d80",
+    "tipo": "const long **"
+   },
+   {
+    "texto": "extern const double(*const(*d81)(const unsigned [9], long int unsigned *p1))[3][6];",
+    "nombre": "d81",
+    "tipo": "const double (*const (*)(const unsigned int *, unsigned long *))[3][6]"
+   },
+   {
+    "texto": "extern S const*const**const d82(float);",
+    "nombre": "d82",
+    "tipo": "const S *const **const (float)"
+   },
+   {
+    "texto": "Q&d83;",
+    "nombre": "d83",
+    "tipo": null
+   },
+   {
+    "texto": "Ref d84;",
+    "nombre": "d84",
+    "tipo": null
+   },
+   {
+    "texto": "extern void S::*const*d85(void);",
+    "nombre": "d85",
+    "tipo": null
+   },
+   {
+    "texto": "extern char d86;",
+    "nombre": "d86",
+    "tipo": "char"
+   },
+   {
+    "texto": "extern char *d87;",
+    "nombre": "d87",
+    "tipo": "char *"
+   },
+   {
+    "texto": "using d88 = long int unsigned [8];",
+    "nombre": "d88",
+    "tipo": "unsigned long[8]"
+   },
+   {
+    "texto": "extern Puntero *d89;",
+    "nombre": "d89",
+    "tipo": "int **"
+   },
+   {
+    "texto": "extern short int (*const*(*d90)[2])[4];",
+    "nombre": "d90",
+    "tipo": "short (*const *(*)[2])[4]"
+   },
+   {
+    "texto": "struct M91 { struct S const d91[5][]; };",
+    "nombre": "d91",
+    "tipo": null
+   },
+   {
+    "texto": "using d92 = float [1];",
+    "nombre": "d92",
+    "tipo": "float[1]"
+   },
+   {
+    "texto": "extern E S::*const*&d93;",
+    "nombre": "d93",
+    "tipo": "E S::*const *&"
+   },
+   {
+    "texto": "extern long int unsigned *d94(signed char *const);",
+    "nombre": "d94",
+    "tipo": "unsigned long *(signed char *)"
+   },
+   {
+    "texto": "double **d95(void const [2], void(&p1)(struct S *&p0, Fila*[3], long S::*const(void)), ...);",
+    "nombre": "d95",
+    "tipo": null
+   },
+   {
+    "texto": "extern Puntero const**d96;",
+    "nombre": "d96",
+    "tipo": "int *const **"
+   },
+   {
+    "texto": "long*const*&&d97;",
+    "nombre": "d97",
+    "tipo": null
+   },
+   {
+    "texto": "auto d98(signed char (unsigned long p0, Ref), long double *p1(Cadena p0) noexcept) const -> const float S::*;",
+    "nombre": "d98",
+    "tipo": null
+   },
+   {
+    "texto": "auto d99(...) -> const long double *(*const)[2];",
+    "nombre": "d99",
+    "tipo": "const long double *(*const (...))[2]"
+   },
+   {
+    "texto": "typedef unsigned long ***const d100[9](void p0(S, long S::*p1(signed char p0)), RRef *volatile p1[3], unsigned long long const);",
+    "nombre": "d100",
+    "tipo": null
+   },
+   {
+    "texto": "extern long int unsigned const d101;",
+    "nombre": "d101",
+    "tipo": "const unsigned long"
+   },
+   {
+    "texto": "void **(*d102[8])[3];",
+    "nombre": "d102",
+    "tipo": "void **(*[8])[3]"
+   },
+   {
+    "texto": "using d103 = bool*[8];",
+    "nombre": "d103",
+    "tipo": "bool *[8]"
+   },
+   {
+    "texto": "extern unsigned d104;",
+    "nombre": "d104",
+    "tipo": "unsigned int"
+   },
+   {
+    "texto": "signed char d105;",
+    "nombre": "d105",
+    "tipo": "signed char"
+   },
+   {
+    "texto": "extern int*S::*d106(double p0, const unsigned long, bool S::*const p2)[1];",
+    "nombre": "d106",
+    "tipo": null
+   },
+   {
+    "texto": "typedef double*const(**d107)[9];",
+    "nombre": "d107",
+    "tipo": "double *const (**)[9]"
+   },
+   {
+    "texto": "extern Entero (*(*d108(char))(Q [2]))[2];",
+    "nombre": "d108",
+    "tipo": "int (*(*(char))(Q *))[2]"
+   },
+   {
+    "texto": "extern volatile long int unsigned*const(*(*d109)(long int unsigned, short int*))(char(*p0)[7], long double volatile p1) &&;",
+    "nombre": "d109",
+    "tipo": null
+   },
+   {
+    "texto": "extern signed char *S::***d110[3];",
+    "nombre": "d110",
+    "tipo": "signed char *S::***[3]"
+   },
+   {
+    "texto": "const struct S*const&d111;",
+    "nombre": "d111",
+    "tipo": null
+   },
+   {
+    "texto": "using d112 = unsigned long long const ***const;",
+    "nombre": "d112",
+    "tipo": "const unsigned long long ***const"
+   },
+   {
+    "texto": "extern unsigned long long*d113(E&, short int const p1(unsigned long [], S (&)(PFn), short int *volatile p2)) const noexcept(false);",
+    "nombre": "d113",
+    "tipo": null
+   },
+   {
+    "texto": "volatile unsigned long long **d114[4];",
+    "nombre": "d114",
+    "tipo": "volatile unsigned long long **[4]"
+   },
+   {
+    "texto": "extern const double*d115;",
+    "nombre": "d115",
+    "tipo": "const double *"
+   },
+   {
+    "texto": "extern S *(**const d116[5])[9];",
+    "nombre": "d116",
+    "tipo": "S *(**const[5])[9]"
+   },
+   {
+    "texto": "extern const MFn d117;",
+    "nombre": "d117",
+    "tipo": null
+   },
+   {
+    "texto": "extern void d118;",
+    "nombre": "d118",
+    "tipo": null
+   },
+   {
+    "texto": "extern const long long int *(&d119)(long const*p0, const long long int S::*const p1(const Puntero, long long int S::*p1));",
+    "nombre": "d119",
+    "tipo": "const long long *(&)(const long *, const long long S::*const (*)(int *, long long S::*))"
+   },
+   {
+    "texto": "long*const(&d120)[8];",
+    "nombre": "d120",
+    "tipo": null
+   },
+   {
+    "texto": "extern int const **const*(&d121)(signed char);",
+    "nombre": "d121",
+    "tipo": "const int **const *(&)(signed char)"
+   },
+   {
+    "texto": "unsigned long long (*d122)[2][7];",
+    "nombre": "d122",
+    "tipo": "unsigned long long (*)[2][7]"
+   },
+   {
+    "texto": "extern const Puntero*(*const d123)[3];",
+    "nombre": "d123",
+    "tipo": "int *const *(*const)[3]"
+   },
+   {
+    "texto": "extern char const &&d124(E const*&) noexcept;",
+    "nombre": "d124",
+    "tipo": "const char &&(const E *&) noexcept"
+   },
+   {
+    "texto": "extern unsigned long long ****d125;",
+    "nombre": "d125",
+    "tipo": "unsigned long long ****"
+   },
+   {
+    "texto": "extern float d126;",
+    "nombre": "d126",
+    "tipo": "float"
+   },
+   {
+    "texto": "typedef const void d127;",
+    "nombre": "d127",
+    "tipo": "const void"
+   },
+   {
+    "texto": "extern RRef **const&&d128;",
+    "nombre": "d128",
+    "tipo": null
+   },
+   {
+    "texto": "extern signed char d129;",
+    "nombre": "d129",
+    "tipo": "signed char"
+   },
+   {
+    "texto": "extern Fila&*const d130;",
+    "nombre": "d130",
+    "tipo": null
+   },
+   {
+    "texto": "extern short int *d131;",
+    "nombre": "d131",
+    "tipo": "short *"
+   },
+   {
+    "texto": "extern signed char S::**d132;",
+    "nombre": "d132",
+    "tipo": "signed char S::**"
+   },
+   {
+    "texto": "extern Q ***d133[6];",
+    "nombre": "d133",
+    "tipo": "Q ***[6]"
+   },
+   {
+    "texto": "extern double *volatile d134;",
+    "nombre": "d134",
+    "tipo": "double *volatile"
+   },
+   {
+    "texto": "extern unsigned (&d135)(long*const volatile p0(Fila p0) noexcept, MFn, ...);",
+    "nombre": "d135",
+    "tipo": null
+   },
+   {
+    "texto": "extern S **const d136;",
+    "nombre": "d136",
+    "tipo": "S **const"
+   },
+   {
+    "texto": "extern char **d137;",
+    "nombre": "d137",
+    "tipo": "char **"
+   },
+   {
+    "texto": "using d138 = double(&)[9];",
+    "nombre": "d138",
+    "tipo": "double (&)[9]"
+   },
+   {
+    "texto": "using d139 = long long int (*[])(struct S*p0)[5];",
+    "nombre": "d139",
+    "tipo": null
+   },
+   {
+    "texto": "extern long int unsigned const S::*const*d140;",
+    "nombre": "d140",
+    "tipo": "const unsigned long S::*const *"
+   },
+   {
+    "texto": "extern void **const(*d141)[7];",
+    "nombre": "d141",
+    "tipo": "void **const (*)[7]"
+   },
+   {
+    "texto": "using d142 = const signed char(S::*)[2];",
+    "nombre": "d142",
+    "tipo": "const signed char (S::*)[2]"
+   },
+   {
+    "texto": "extern long const d143;",
+    "nombre": "d143",
+    "tipo": "const long"
+   },
+   {
+    "texto": "extern unsigned long *const(**const d144)(void);",
+    "nombre": "d144",
+    "tipo": "unsigned long *const (**const)()"
+   },
+   {
+    "texto": "auto d145(long const S::**const, unsigned p1(void)) -> E**const(struct S(*)(unsigned long, E p1, long int unsigned p2) noexcept(true), signed char S::**p1, bool S::*[2]);",
+    "nombre": "d145",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned long d146;",
+    "nombre": "d146",
+    "tipo": "unsigned long"
+   },
+   {
+    "texto": "extern long long int (*d147[4])[2];",
+    "nombre": "d147",
+    "tipo": "long long (*[4])[2]"
+   },
+   {
+    "texto": "extern float *d148[];",
+    "nombre": "d148",
+    "tipo": "float *[]"
+   },
+   {
+    "texto": "unsigned const d149;",
+    "nombre": "d149",
+    "tipo": null
+   },
+   {
+    "texto": "extern Entero (*const d150[9][7])(void(*const)[5], int [8], S) && noexcept(false);",
+    "nombre": "d150",
+    "tipo": null
+   },
+   {
+    "texto": "typedef float d151;",
+    "nombre": "d151",
+    "tipo": "float"
+   },
+   {
+    "texto": "extern long double const volatile (**d152)(long long int p0);",
+    "nombre": "d152",
+    "tipo": "const volatile long double (**)(long long)"
+   },
+   {
+    "texto": "typedef Ref d153;",
+    "nombre": "d153",
+    "tipo": "int &"
+   },
+   {
+    "texto": "typedef bool**(*d154())(S const*volatile p0(double *&, Q p1, S(signed char, long long int, void)) &&, S, ...);",
+    "nombre": "d154",
+    "tipo": null
+   },
+   {
+    "texto": "Puntero d155;",
+    "nombre": "d155",
+    "tipo": "int *"
+   },
+   {
+    "texto": "bool *const(*const(*d156)(MFn [6][6]) noexcept(false))[3];",
+    "nombre": "d156",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned *(**d157)(Q p0, const void *S::*const);",
+    "nombre": "d157",
+    "tipo": "unsigned int *(**)(Q, const void *S::*)"
+   },
+   {
+    "texto": "extern const PFn d158;",
+    "nombre": "d158",
+    "tipo": "void (*const)(int)"
+   },
+   {
+    "texto": "typedef short int *const(*const d159[6][3])[5];",
+    "nombre": "d159",
+    "tipo": "short *const (*const[6][3])[5]"
+   },
+   {
+    "texto": "extern float*volatile d160[5];",
+    "nombre": "d160",
+    "tipo": "float *volatile[5]"
+   },
+   {
+    "texto": "extern long int unsigned(*const(*const d161[])(long double *(p0)[6], S p1, unsigned long S::*&&p2) noexcept(false))[8];",
+    "nombre": "d161",
+    "tipo": "unsigned long (*const (*const[])(long double **, S, unsigned long S::*&&))[8]"
+   },
+   {
+    "texto": "typedef bool *const*const&d162;",
+    "nombre": "d162",
+    "tipo": "bool *const *const &"
+   },
+   {
+    "texto": "typedef unsigned long const d163(S);",
+    "nombre": "d163",
+    "tipo": "const unsigned long (S)"
+   },
+   {
+    "texto": "typedef char &&d164;",
+    "nombre": "d164",
+    "tipo": "char &&"
+   },
+   {
+    "texto": "S d165[2];",
+    "nombre": "d165",
+    "tipo": "S[2]"
+   },
+   {
+    "texto": "extern unsigned long long d166[5];",
+    "nombre": "d166",
+    "tipo": "unsigned long long[5]"
+   },
+   {
+    "texto": "using d167 = Entero *(**)[5][4];",
+    "nombre": "d167",
+    "tipo": "int *(**)[5][4]"
+   },
+   {
+    "texto": "extern long int unsigned (*const d168[9])[8];",
+    "nombre": "d168",
+    "tipo": "unsigned long (*const[9])[8]"
+   },
+   {
+    "texto": "extern float (*(&d169)(const long int unsigned *volatile p0(S [5], Ref p1(Ref p0, bool, short int), ...), float) noexcept(true))(long, float p1);",
+    "nombre": "d169",
+    "tipo": "float (*(&)(const unsigned long *volatile (*)(S *, int &(*)(int &, bool, short), ...), float) noexcept)(long, float)"
+   },
+   {
+    "texto": "extern const unsigned long d170;",
+    "nombre": "d170",
+    "tipo": "const unsigned long"
+   },
+   {
+    "texto": "extern const struct S (**d171)[K];",
+    "nombre": "d171",
+    "tipo": "const S (**)[4]"
+   },
+   {
+    "texto": "struct M172 { unsigned d172(double, float const, signed char); };",
+    "nombre": "d172",
+    "tipo": "unsigned int (double, float, signed char)"
+   },
+   {
+    "texto": "extern Ref S::*(*d173)[9];",
+    "nombre": "d173",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned *volatile(**const d174[1+2])[5];",
+    "nombre": "d174",
+    "tipo": "unsigned int *volatile (**const[3])[5]"
+   },
+   {
+    "texto": "extern volatile signed char *const(&&d175)();",
+    "nombre": "d175",
+    "tipo": "volatile signed char *const (&&)()"
+   },
+   {
+    "texto": "extern void const d176;",
+    "nombre": "d176",
+    "tipo": null
+   },
+   {
+    "texto": "extern Ref volatile *const(**d177(Fn p0))[7];",
+    "nombre": "d177",
+    "tipo": null
+   },
+   {
+    "texto": "extern void d178[8];",
+    "nombre": "d178",
+    "tipo": null
+   },
+   {
+    "texto": "struct S d179;",
+    "nombre": "d179",
+    "tipo": "S"
+   },
+   {
+    "texto": "struct M180 { const double **(**volatile d180)[5]; };",
+    "nombre": "d180",
+    "tipo": "const double **(**volatile)[5]"
+   },
+   {
+    "texto": "Entero d181;",
+    "nombre": "d181",
+    "tipo": "int"
+   },
+   {
+    "texto": "extern long int unsigned *(*const d182[8])[7];",
+    "nombre": "d182",
+    "tipo": "unsigned long *(*const[8])[7]"
+   },
+   {
+    "texto": "using d183 = long int unsigned *(*const**)[4];",
+    "nombre": "d183",
+    "tipo": "unsigned long *(*const **)[4]"
+   },
+   {
+    "texto": "extern volatile Entero **(&d184)[4];",
+    "nombre": "d184",
+    "tipo": "volatile int **(&)[4]"
+   },
+   {
+    "texto": "extern void**d185[8][K*2];",
+    "nombre": "d185",
+    "tipo": "void **[8][8]"
+   },
+   {
+    "texto": "extern unsigned long long volatile&&d186;",
+    "nombre": "d186",
+    "tipo": "volatile unsigned long long &&"
+   },
+   {
+    "texto": "unsigned long long const d187;",
+    "nombre": "d187",
+    "tipo": null
+   },
+   {
+    "texto": "struct M188 { unsigned *volatile d188(char p0, Entero *(long [1][7], void*, E*const*const p2), unsigned long long(S::*)(struct S p0(void), signed char p1, unsigned *const*)) noexcept(false); };",
+    "nombre": "d188",
+    "tipo": "unsigned int *volatile (char, int *(*)(long (*)[7], void *, E *const *), unsigned long long (S::*)(S (*)(), signed char, unsigned int *const *))"
+   },
+   {
+    "texto": "typedef volatile signed char d189;",
+    "nombre": "d189",
+    "tipo": "volatile signed char"
+   },
+   {
+    "texto": "extern unsigned *S::*d190[2];",
+    "nombre": "d190",
+    "tipo": "unsigned int *S::*[2]"
+   },
+   {
+    "texto": "void ***volatile d191[9];",
+    "nombre": "d191",
+    "tipo": "void ***volatile[9]"
+   },
+   {
+    "texto": "typedef void*volatile*d192[9];",
+    "nombre": "d192",
+    "tipo": "void *volatile *[9]"
+   },
+   {
+    "texto": "extern double(S::**d193)() noexcept(true);",
+    "nombre": "d193",
+    "tipo": "double (S::**)() noexcept"
+   },
+   {
+    "texto": "bool d194[];",
+    "nombre": "d194",
+    "tipo": null
+   },
+   {
+    "texto": "auto d195(void) -> void;",
+    "nombre": "d195",
+    "tipo": "void ()"
+   },
+   {
+    "texto": "struct M196 { Fn*const*&&d196; };",
+    "nombre": "d196",
+    "tipo": "int (*const *&&)(double)"
+   },
+   {
+    "texto": "auto d197(short int, unsigned long long, double) -> bool [K*2][7];",
+    "nombre": "d197",
+    "tipo": null
+   },
+   {
+    "texto": "using d198 = E const (*(*(long int unsigned**const, long double))(signed char const p0) const)[6];",
+    "nombre": "d198",
+    "tipo": null
+   },
+   {
+    "texto": "S d199;",
+    "nombre": "d199",
+    "tipo": "S"
+   },
+   {
+    "texto": "struct M200 { struct S (S::**const d200(unsigned long))[9]; };",
+    "nombre": "d200",
+    "tipo": "S (S::**const (unsigned long))[9]"
+   },
+   {
+    "texto": "signed char volatile **const*d201(S*p0);",
+    "nombre": "d201",
+    "tipo": "volatile signed char **const *(S *)"
+   },
+   {
+    "texto": "extern bool****d202;",
+    "nombre": "d202",
+    "tipo": "bool ****"
+   },
+   {
+    "texto": "struct M203 { int d203[4][1][]; };",
+    "nombre": "d203",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned long (*d204)[5][6][2];",
+    "nombre": "d204",
+    "tipo": "unsigned long (*)[5][6][2]"
+   },
+   {
+    "texto": "unsigned (*S::*const&d205)[4];",
+    "nombre": "d205",
+    "tipo": null
+   },
+   {
+    "texto": "extern const signed char d206(S p0);",
+    "nombre": "d206",
+    "tipo": "const signed char (S)"
+   },
+   {
+    "texto": "extern signed char **(*d207)[9][5];",
+    "nombre": "d207",
+    "tipo": "signed char **(*)[9][5]"
+   },
+   {
+    "texto": "using d208 = double [5];",
+    "nombre": "d208",
+    "tipo": "double[5]"
+   },
+   {
+    "texto": "extern Cadena **d209;",
+    "nombre": "d209",
+    "tipo": "const char ***"
+   },
+   {
+    "texto": "extern double (*d210)[4];",
+    "nombre": "d210",
+    "tipo": "double (*)[4]"
+   },
+   {
+    "texto": "typedef unsigned long long *const d211(void p0, const void (long long int const S::*&, Ref&&p1));",
+    "nombre": "d211",
+    "tipo": null
+   },
+   {
+    "texto": "typedef double**(**d212)[5];",
+    "nombre": "d212",
+    "tipo": "double **(**)[5]"
+   },
+   {
+    "texto": "extern float *const*d213[2];",
+    "nombre": "d213",
+    "tipo": "float *const *[2]"
+   },
+   {
+    "texto": "extern bool const*volatile d214[4][2];",
+    "nombre": "d214",
+    "tipo": "const bool *volatile[4][2]"
+   },
+   {
+    "texto": "extern Puntero d215[7][1+2];",
+    "nombre": "d215",
+    "tipo": "int *[7][3]"
+   },
+   {
+    "texto": "extern short int const*S::*(*const d216)[1];",
+    "nombre": "d216",
+    "tipo": "const short *S::*(*const)[1]"
+   },
+   {
+    "texto": "extern Fila S::*volatile**d217[8];",
+    "nombre": "d217",
+    "tipo": "int (S::*volatile **[8])[3]"
+   },
+   {
+    "texto": "extern E(d218)(char p0(const long long int (S::*const p0)(float p0, long double)), void const volatile);",
+    "nombre": "d218",
+    "tipo": null
+   },
+   {
+    "texto": "extern const long long int d219[][4];",
+    "nombre": "d219",
+    "tipo": "const long long[][4]"
+   },
+   {
+    "texto": "extern Q (*const d220[9][9])(Cadena [7], long*, E);",
+    "nombre": "d220",
+    "tipo": "Q (*const[9][9])(const char **, long *, E)"
+   },
+   {
+    "texto": "using d221 = long *(*)(void p0, const Cadena (long double (const bool p0, struct S p1, PFn), float volatile&&p1, const long int unsigned **), char const);",
+    "nombre": "d221",
+    "tipo": null
+   },
+   {
+    "texto": "extern int*const S::*const*d222[1];",
+    "nombre": "d222",
+    "tipo": "int *const S::*const *[1]"
+   },
+   {
+    "texto": "auto d223() -> Fila volatile*[5];",
+    "nombre": "d223",
+    "tipo": null
+   },
+   {
+    "texto": "using d224 = unsigned long long volatile *volatile;",
+    "nombre": "d224",
+    "tipo": "volatile unsigned long long *volatile"
+   },
+   {
+    "texto": "extern RRef d225[];",
+    "nombre": "d225",
+    "tipo": null
+   },
+   {
+    "texto": "extern void S::**volatile d226;",
+    "nombre": "d226",
+    "tipo": null
+   },
+   {
+    "texto": "using d227 = const Q (signed char *p0[8]);",
+    "nombre": "d227",
+    "tipo": "const Q (signed char **)"
+   },
+   {
+    "texto": "extern RRef*d228[1][2];",
+    "nombre": "d228",
+    "tipo": null
+   },
+   {
+    "texto": "extern signed char (**volatile S::*const d229)[5];",
+    "nombre": "d229",
+    "tipo": "signed char (**volatile S::*const)[5]"
+   },
+   {
+    "texto": "extern long long int **S::*d230;",
+    "nombre": "d230",
+    "tipo": "long long **S::*"
+   },
+   {
+    "texto": "extern RRef (*d231(...)[5])[6];",
+    "nombre": "d231",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned long(*(*const d232)(const short int, long double const []))(const MFn(void [3], Q*const&&, float const [7][2]) const noexcept(false), E p1(unsigned long long(void), MFn));",
+    "nombre": "d232",
+    "tipo": null
+   },
+   {
+    "texto": "extern const void (*const d233)[1][7];",
+    "nombre": "d233",
+    "tipo": null
+   },
+   {
+    "texto": "extern long double d234;",
+    "nombre": "d234",
+    "tipo": "long double"
+   },
+   {
+    "texto": "int *const&d235;",
+    "nombre": "d235",
+    "tipo": null
+   },
+   {
+    "texto": "extern const float*volatile S::*d236;",
+    "nombre": "d236",
+    "tipo": "const float *volatile S::*"
+   },
+   {
+    "texto": "extern void *(*volatile S::*d237)[8];",
+    "nombre": "d237",
+    "tipo": "void *(*volatile S::*)[8]"
+   },
+   {
+    "texto": "Fn (*const*d238)(const Puntero*, const unsigned long long*const);",
+    "nombre": "d238",
+    "tipo": null
+   },
+   {
+    "texto": "struct M239 { double **const*d239; };",
+    "nombre": "d239",
+    "tipo": "double **const *"
+   },
+   {
+    "texto": "extern long int unsigned *const volatile(*&&d240)[5][3];",
+    "nombre": "d240",
+    "tipo": "unsigned long *const volatile (*&&)[5][3]"
+   },
+   {
+    "texto": "int d241;",
+    "nombre": "d241",
+    "tipo": "int"
+   },
+   {
+    "texto": "extern const long*d242;",
+    "nombre": "d242",
+    "tipo": "const long *"
+   },
+   {
+    "texto": "extern signed char **d243[0x10][5];",
+    "nombre": "d243",
+    "tipo": "signed char **[16][5]"
+   },
+   {
+    "texto": "extern const unsigned S::**d244;",
+    "nombre": "d244",
+    "tipo": "const unsigned int S::**"
+   },
+   {
+    "texto": "float const**S::**d245(const char (&&)(long int unsigned), long*volatile S::*p1);",
+    "nombre": "d245",
+    "tipo": "const float **S::**(const char (&&)(unsigned long), long *volatile S::*)"
+   },
+   {
+    "texto": "typedef long long int*d246(unsigned const, long long int, Puntero [8][]);",
+    "nombre": "d246",
+    "tipo": null
+   },
+   {
+    "texto": "long long int **(*d247)[1];",
+    "nombre": "d247",
+    "tipo": "long long **(*)[1]"
+   },
+   {
+    "texto": "extern long double *const&&d248;",
+    "nombre": "d248",
+    "tipo": "long double *const &&"
+   },
+   {
+    "texto": "struct M249 { const long int unsigned S::*const d249; };",
+    "nombre": "d249",
+    "tipo": "const unsigned long S::*const"
+   },
+   {
+    "texto": "extern int(*volatile S::***const d250)[9];",
+    "nombre": "d250",
+    "tipo": "int (*volatile S::***const)[9]"
+   },
+   {
+    "texto": "extern long int unsigned (*const d251[8])(void);",
+    "nombre": "d251",
+    "tipo": "unsigned long (*const[8])()"
+   },
+   {
+    "texto": "typedef void const d252;",
+    "nombre": "d252",
+    "tipo": "const void"
+   },
+   {
+    "texto": "auto d253(int const *volatile p0(void p0, unsigned long long) const) const -> char const;",
+    "nombre": "d253",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned const*(&&d254)[8];",
+    "nombre": "d254",
+    "tipo": "const unsigned int *(&&)[8]"
+   },
+   {
+    "texto": "long *d255(long double**, Q p1, long*const p2);",
+    "nombre": "d255",
+    "tipo": "long *(long double **, Q, long *)"
+   },
+   {
+    "texto": "extern S *d256[1];",
+    "nombre": "d256",
+    "tipo": "S *[1]"
+   },
+   {
+    "texto": "extern void d257(long long int *(PFn const (*p0)(double), void*volatile p1(signed char, double, double p2), E const), Fn [3]);",
+    "nombre": "d257",
+    "tipo": null
+   },
+   {
+    "texto": "extern E **const(*const d258)[3][5];",
+    "nombre": "d258",
+    "tipo": "E **const (*const)[3][5]"
+   },
+   {
+    "texto": "extern Q (*const(*const d259())[7])(float p0);",
+    "nombre": "d259",
+    "tipo": "Q (*const (*const ())[7])(float)"
+   },
+   {
+    "texto": "extern float d260;",
+    "nombre": "d260",
+    "tipo": "float"
+   },
+   {
+    "texto": "extern const bool (*(*&d261)[5])(char p0) const;",
+    "nombre": "d261",
+    "tipo": null
+   },
+   {
+    "texto": "typedef double volatile **(*d262[5])(unsigned long long, const volatile void*const p1);",
+    "nombre": "d262",
+    "tipo": "volatile double **(*[5])(unsigned long long, const volatile void *)"
+   },
+   {
+    "texto": "extern float (*(*const&d263)(void))[8];",
+    "nombre": "d263",
+    "tipo": "float (*(*const &)())[8]"
+   },
+   {
+    "texto": "float (*const d264(long *const p0[5], long double p1))[](unsigned const p0)(void) noexcept(true);",
+    "nombre": "d264",
+    "tipo": null
+   },
+   {
+    "texto": "extern signed char const d265[5];",
+    "nombre": "d265",
+    "tipo": "const signed char[5]"
+   },
+   {
+    "texto": "extern long double (**d266)(Fila&p0);",
+    "nombre": "d266",
+    "tipo": "long double (**)(int (&)[3])"
+   },
+   {
+    "texto": "typedef char **d267[7];",
+    "nombre": "d267",
+    "tipo": "char **[7]"
+   },
+   {
+    "texto": "extern bool&&**const d268[4];",
+    "nombre": "d268",
+    "tipo": null
+   },
+   {
+    "texto": "using d269 = const unsigned long*&*volatile(long (*)[3], ...) const noexcept(true);",
+    "nombre": "d269",
+    "tipo": null
+   },
+   {
+    "texto": "using d270 = unsigned [][1];",
+    "nombre": "d270",
+    "tipo": "unsigned int[][1]"
+   },
+   {
+    "texto": "extern Ref d271[7];",
+    "nombre": "d271",
+    "tipo": null
+   },
+   {
+    "texto": "extern PFn(*const&d272)[5];",
+    "nombre": "d272",
+    "tipo": "void (*(*const &)[5])(int)"
+   },
+   {
+    "texto": "extern Entero d273;",
+    "nombre": "d273",
+    "tipo": "int"
+   },
+   {
+    "texto": "typedef const unsigned long long (&&d274)[3];",
+    "nombre": "d274",
+    "tipo": "const unsigned long long (&&)[3]"
+   },
+   {
+    "texto": "auto* d275() -> long int unsigned (&*)(Fn *const S::*p0, double p1[7]) noexcept(false);",
+    "nombre": "d275",
+    "tipo": null
+   },
+   {
+    "texto": "extern signed char const *(*(*volatile d276)[7])[3];",
+    "nombre": "d276",
+    "tipo": "const signed char *(*(*volatile)[7])[3]"
+   },
+   {
+    "texto": "using d277 = char S::*(struct S(*)(double const [2], char), float *p1, const Ref (short int *const[5], E p1), ...);",
+    "nombre": "d277",
+    "tipo": "char S::*(S (*)(const double *, char), float *, int &(*)(short *const *, E), ...)"
+   },
+   {
+    "texto": "extern long int unsigned const*(*d278)(void p0(unsigned long long *p0[K*2], short int p1, long long int), Ref volatile*p1);",
+    "nombre": "d278",
+    "tipo": null
+   },
+   {
+    "texto": "extern Entero*const*d279;",
+    "nombre": "d279",
+    "tipo": "int *const *"
+   },
+   {
+    "texto": "using d280 = unsigned ***[6];",
+    "nombre": "d280",
+    "tipo": "unsigned int ***[6]"
+   },
+   {
+    "texto": "extern struct S (*d281)(Cadena [5], const volatile long int unsigned, ...);",
+    "nombre": "d281",
+    "tipo": "S (*)(const char **, unsigned long, ...)"
+   },
+   {
+    "texto": "typedef Entero *d282[];",
+    "nombre": "d282",
+    "tipo": "int *[]"
+   },
+   {
+    "texto": "extern char*(*d283[5])[7];",
+    "nombre": "d283",
+    "tipo": "char *(*[5])[7]"
+   },
+   {
+    "texto": "extern struct S *&&d284;",
+    "nombre": "d284",
+    "tipo": "S *&&"
+   },
+   {
+    "texto": "extern unsigned long volatile d285;",
+    "nombre": "d285",
+    "tipo": "volatile unsigned long"
+   },
+   {
+    "texto": "extern Q const d286;",
+    "nombre": "d286",
+    "tipo": "const Q"
+   },
+   {
+    "texto": "extern unsigned long *volatile*const(*const d287)[4][9];",
+    "nombre": "d287",
+    "tipo": "unsigned long *volatile *const (*const)[4][9]"
+   },
+   {
+    "texto": "extern Entero (*(&&*const d288)(S, unsigned long long S::*volatile p1, float (&p2)(short int*p0(const bool p0, double p1), Ref const, unsigned*const*p2)))(MFn *const*const, long int unsigned*p1(S const volatile *(const void p0), float&) &, long long int(&)(unsigned long long*const&&, signed char*p1, char) noexcept(false));",
+    "nombre": "d288",
+    "tipo": null
+   },
+   {
+    "texto": "extern void volatile (*const(*d289[3])(long double S::*(void) noexcept(false), S, long int unsigned *&&))[5];",
+    "nombre": "d289",
+    "tipo": null
+   },
+   {
+    "texto": "extern void d290;",
+    "nombre": "d290",
+    "tipo": null
+   },
+   {
+    "texto": "extern long d291[9];",
+    "nombre": "d291",
+    "tipo": "long[9]"
+   },
+   {
+    "texto": "extern float*(**d292(unsigned long long *p0(unsigned long p0), double *volatile[2]))(int p0, double, long int unsigned*volatile(const long p0, E *[6]) noexcept(false));",
+    "nombre": "d292",
+    "tipo": "float *(**(unsigned long long *(*)(unsigned long), double *volatile *))(int, double, unsigned long *volatile (*)(long, E **))"
+   },
+   {
+    "texto": "extern unsigned long long*S::*S::*const S::*d293(...);",
+    "nombre": "d293",
+    "tipo": "unsigned long long *S::*S::*const S::*(...)"
+   },
+   {
+    "texto": "void(**const volatile d294)(bool [8]);",
+    "nombre": "d294",
+    "tipo": null
+   },
+   {
+    "texto": "extern long int unsigned*d295[9];",
+    "nombre": "d295",
+    "tipo": "unsigned long *[9]"
+   },
+   {
+    "texto": "extern short int*(*d296)(void p0, signed char, unsigned long long [7][4], ...);",
+    "nombre": "d296",
+    "tipo": null
+   },
+   {
+    "texto": "extern const long long int*S::*d297() noexcept;",
+    "nombre": "d297",
+    "tipo": "const long long *S::*() noexcept"
+   },
+   {
+    "texto": "extern Fn **volatile*d298;",
+    "nombre": "d298",
+    "tipo": "int (**volatile *)(double)"
+   },
+   {
+    "texto": "extern float &d299;",
+    "nombre": "d299",
+    "tipo": "float &"
+   },
+   {
+    "texto": "typedef void d300;",
+    "nombre": "d300",
+    "tipo": "void"
+   },
+   {
+    "texto": "struct M301 { Entero **S::*d301; };",
+    "nombre": "d301",
+    "tipo": "int **S::*"
+   },
+   {
+    "texto": "MFn d302;",
+    "nombre": "d302",
+    "tipo": null
+   },
+   {
+    "texto": "extern float *d303[3];",
+    "nombre": "d303",
+    "tipo": "float *[3]"
+   },
+   {
+    "texto": "extern const char d304;",
+    "nombre": "d304",
+    "tipo": "const char"
+   },
+   {
+    "texto": "extern int(*d305)[6];",
+    "nombre": "d305",
+    "tipo": "int (*)[6]"
+   },
+   {
+    "texto": "extern void d306[3];",
+    "nombre": "d306",
+    "tipo": null
+   },
+   {
+    "texto": "extern long int unsigned d307(Q*(p0)[2]) noexcept(false);",
+    "nombre": "d307",
+    "tipo": "unsigned long (Q **)"
+   },
+   {
+    "texto": "extern const long double *const*S::*d308(short int const*S::*p0, Ref (*p1)[7]);",
+    "nombre": "d308",
+    "tipo": null
+   },
+   {
+    "texto": "extern signed char*d309;",
+    "nombre": "d309",
+    "tipo": "signed char *"
+   },
+   {
+    "texto": "extern unsigned long const*const(*d310)[8];",
+    "nombre": "d310",
+    "tipo": "const unsigned long *const (*)[8]"
+   },
+   {
+    "texto": "typedef unsigned long long **(*d311(Entero))[4];",
+    "nombre": "d311",
+    "tipo": "unsigned long long **(*(int))[4]"
+   },
+   {
+    "texto": "extern double*(*d312(Cadena*(p0)(unsigned long*, int (double, void, S p2), volatile unsigned long long*const(void)), unsigned long long*))();",
+    "nombre": "d312",
+    "tipo": null
+   },
+   {
+    "texto": "extern int*(**d313(double const(*const)[K*2], long int unsigned&p1, int const volatile [5]) noexcept)(void *p0, const Fn (*p1)(Q p0, S(Q const, Fila p1)));",
+    "nombre": "d313",
+    "tipo": null
+   },
+   {
+    "texto": "const char **const(S::*d314)[1];",
+    "nombre": "d314",
+    "tipo": "const char **const (S::*)[1]"
+   },
+   {
+    "texto": "extern int***d315[4];",
+    "nombre": "d315",
+    "tipo": "int ***[4]"
+   },
+   {
+    "texto": "extern float d316;",
+    "nombre": "d316",
+    "tipo": "float"
+   },
+   {
+    "texto": "extern int*(*const*const*const d317)(Fn *(char p0, bool volatile (*p1)[6], volatile void), char const *const&, long int unsigned p2);",
+    "nombre": "d317",
+    "tipo": null
+   },
+   {
+    "texto": "unsigned long long*volatile*&d318;",
+    "nombre": "d318",
+    "tipo": null
+   },
+   {
+    "texto": "extern long int unsigned d319;",
+    "nombre": "d319",
+    "tipo": "unsigned long"
+   },
+   {
+    "texto": "extern int(**d320)[8][5];",
+    "nombre": "d320",
+    "tipo": "int (**)[8][5]"
+   },
+   {
+    "texto": "extern long double d321;",
+    "nombre": "d321",
+    "tipo": "long double"
+   },
+   {
+    "texto": "extern struct S (**const d322[5])[1];",
+    "nombre": "d322",
+    "tipo": "S (**const[5])[1]"
+   },
+   {
+    "texto": "using d323 = long long int (*const volatile(*[9])(const double *, short int p1, long int unsigned(long, bool (const Ref, Fila, Q volatile), struct S*const[8]) const))(volatile S S::*volatile*const p0);",
+    "nombre": "d323",
+    "tipo": null
+   },
+   {
+    "texto": "typedef unsigned long long S::*(*const(d324)[3])[3];",
+    "nombre": "d324",
+    "tipo": "unsigned long long S::*(*const[3])[3]"
+   },
+   {
+    "texto": "extern unsigned long*const(&d325)[9];",
+    "nombre": "d325",
+    "tipo": "unsigned long *const (&)[9]"
+   },
+   {
+    "texto": "volatile bool (*&d326)(char const, const volatile long double p1[0x10], double &p2);",
+    "nombre": "d326",
+    "tipo": null
+   },
+   {
+    "texto": "using d327 = bool(*const[])(const Entero, const float [6]);",
+    "nombre": "d327",
+    "tipo": "bool (*const[])(int, const float *)"
+   },
+   {
+    "texto": "extern PFn (***d328)[7];",
+    "nombre": "d328",
+    "tipo": "void (*(***)[7])(int)"
+   },
+   {
+    "texto": "extern unsigned *d329(Q (void) &&, long int unsigned *p1(unsigned long, long double S::*volatile, unsigned long long), long int unsigned const);",
+    "nombre": "d329",
+    "tipo": null
+   },
+   {
+    "texto": "extern S*const*const d330;",
+    "nombre": "d330",
+    "tipo": "S *const *const"
+   },
+   {
+    "texto": "extern S d331[1];",
+    "nombre": "d331",
+    "tipo": "S[1]"
+   },
+   {
+    "texto": "using d332 = short int S::*(*volatile*const volatile[5])(bool p0[7], unsigned p1);",
+    "nombre": "d332",
+    "tipo": "short S::*(*volatile *const volatile[5])(bool *, unsigned int)"
+   },
+   {
+    "texto": "extern char S::*(**&d333)(char const (), Ref p1, long double p2) const;",
+    "nombre": "d333",
+    "tipo": null
+   },
+   {
+    "texto": "extern int*const(*d334)[1][6];",
+    "nombre": "d334",
+    "tipo": "int *const (*)[1][6]"
+   },
+   {
+    "texto": "extern unsigned long *(*d335[9])(bool *p0[2], Fila [4][3]);",
+    "nombre": "d335",
+    "tipo": "unsigned long *(*[9])(bool **, int (*)[3][3])"
+   },
+   {
+    "texto": "extern bool &d336;",
+    "nombre": "d336",
+    "tipo": "bool &"
+   },
+   {
+    "texto": "extern void S::**volatile(&d337)[8];",
+    "nombre": "d337",
+    "tipo": null
+   },
+   {
+    "texto": "typedef int d338;",
+    "nombre": "d338",
+    "tipo": "int"
+   },
+   {
+    "texto": "typedef const unsigned d339;",
+    "nombre": "d339",
+    "tipo": "const unsigned int"
+   },
+   {
+    "texto": "auto d340(int(S::*volatile)(struct S, int), long long int *&&, const volatile char *volatile*) -> unsigned long long(*const)[1];",
+    "nombre": "d340",
+    "tipo": "unsigned long long (*const (int (S::*)(S, int), long long *&&, const volatile char *volatile *))[1]"
+   },
+   {
+    "texto": "extern short int const *d341;",
+    "nombre": "d341",
+    "tipo": "const short *"
+   },
+   {
+    "texto": "extern long double const (*d342[4])(char) noexcept(false);",
+    "nombre": "d342",
+    "tipo": "const long double (*[4])(char)"
+   },
+   {
+    "texto": "extern bool volatile S::**volatile d343(void &p0, short int(short int, unsigned long long *p1[2]), signed char p2[5](double *const*p0));",
+    "nombre": "d343",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned long long const*d344;",
+    "nombre": "d344",
+    "tipo": "const unsigned long long *"
+   },
+   {
+    "texto": "extern short int *volatile*d345[6];",
+    "nombre": "d345",
+    "tipo": "short *volatile *[6]"
+   },
+   {
+    "texto": "struct M346 { volatile Q *(d346)(short int volatile, long &, struct S *&&, ...) const noexcept(true); };",
+    "nombre": "d346",
+    "tipo": "volatile Q *(short, long &, S *&&, ...) const noexcept"
+   },
+   {
+    "texto": "PFn *(**d347(struct S p0, S p1, Ref const))(RRef const (&p0)[7], bool const, ...);",
+    "nombre": "d347",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned d348;",
+    "nombre": "d348",
+    "tipo": "unsigned int"
+   },
+   {
+    "texto": "const bool *const**d349(Cadena *&&p0, const long double, E const);",
+    "nombre": "d349",
+    "tipo": "const bool *const **(const char **&&, long double, E)"
+   },
+   {
+    "texto": "extern unsigned *(**d350(S *const p0[9], bool*S::*const volatile, float))[9];",
+    "nombre": "d350",
+    "tipo": "unsigned int *(**(S *const *, bool *S::*, float))[9]"
+   },
+   {
+    "texto": "extern PFn*const S::*const*d351(void)(void);",
+    "nombre": "d351",
+    "tipo": null
+   },
+   {
+    "texto": "extern double (S::**d352[8][9])(Entero const [6]);",
+    "nombre": "d352",
+    "tipo": "double (S::**[8][9])(const int *)"
+   },
+   {
+    "texto": "struct M353 { Puntero *volatile**volatile(*d353)(bool *volatile p0(double, long double *(long long int), char(*volatile p2)(const Q)) &); };",
+    "nombre": "d353",
+    "tipo": null
+   },
+   {
+    "texto": "extern struct S d354;",
+    "nombre": "d354",
+    "tipo": "S"
+   },
+   {
+    "texto": "extern char(S::****d355)[5];",
+    "nombre": "d355",
+    "tipo": "char (S::****)[5]"
+   },
+   {
+    "texto": "extern bool d356;",
+    "nombre": "d356",
+    "tipo": "bool"
+   },
+   {
+    "texto": "extern short int (*const(**d357)(S S::*[7], const long, bool*const volatile p2))[2];",
+    "nombre": "d357",
+    "tipo": "short (*const (**)(S S::**, long, bool *))[2]"
+   },
+   {
+    "texto": "extern S(*(*const d358)(const long(void), long int unsigned &&p1))[7][4];",
+    "nombre": "d358",
+    "tipo": "S (*(*const)(const long (*)(), unsigned long &&))[7][4]"
+   },
+   {
+    "texto": "short int **d359[4];",
+    "nombre": "d359",
+    "tipo": "short **[4]"
+   },
+   {
+    "texto": "unsigned*&d360;",
+    "nombre": "d360",
+    "tipo": null
+   },
+   {
+    "texto": "extern signed char**&&d361;",
+    "nombre": "d361",
+    "tipo": "signed char **&&"
+   },
+   {
+    "texto": "extern Entero *const volatile*volatile(*const d362(...))[7];",
+    "nombre": "d362",
+    "tipo": "int *const volatile *volatile (*const (...))[7]"
+   },
+   {
+    "texto": "extern const S**d363;",
+    "nombre": "d363",
+    "tipo": "const S **"
+   },
+   {
+    "texto": "long*d364(void);",
+    "nombre": "d364",
+    "tipo": "long *()"
+   },
+   {
+    "texto": "typedef bool *const S::*const volatile d365;",
+    "nombre": "d365",
+    "tipo": "bool *const S::*const volatile"
+   },
+   {
+    "texto": "struct M366 { const volatile Fila *const**volatile d366; };",
+    "nombre": "d366",
+    "tipo": "const volatile int (*const **volatile)[3]"
+   },
+   {
+    "texto": "extern Cadena ***volatile*const d367;",
+    "nombre": "d367",
+    "tipo": "const char ****volatile *const"
+   },
+   {
+    "texto": "char *const*&d368;",
+    "nombre": "d368",
+    "tipo": null
+   },
+   {
+    "texto": "extern short int **(*d369(PFn S::*const p0(const bool (float p0, struct S const p1, signed char), Ref p1), signed char (*const p1)(int S::*p0) noexcept))[9];",
+    "nombre": "d369",
+    "tipo": "short **(*(void (*S::*const (*)(const bool (*)(float, S, signed char), int &))(int), signed char (*)(int S::*) noexcept))[9]"
+   },
+   {
+    "texto": "extern Q (d370)[];",
+    "nombre": "d370",
+    "tipo": "Q[]"
+   },
+   {
+    "texto": "typedef const MFn*(*(&d371)[2])[4];",
+    "nombre": "d371",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned*(&d372)(unsigned long [6], unsigned p1[4], unsigned long long);",
+    "nombre": "d372",
+    "tipo": "unsigned int *(&)(unsigned long *, unsigned int *, unsigned long long)"
+   },
+   {
+    "texto": "extern bool(*d373[2][5])(long double *[2]);",
+    "nombre": "d373",
+    "tipo": "bool (*[2][5])(long double **)"
+   },
+   {
+    "texto": "extern int d374;",
+    "nombre": "d374",
+    "tipo": "int"
+   },
+   {
+    "texto": "long long int ****d375(const Ref*&p0, unsigned long long*p1(int const [8][5], char [5][1], long long int p2));",
+    "nombre": "d375",
+    "tipo": null
+   },
+   {
+    "texto": "using d376 = unsigned const (****)[1];",
+    "nombre": "d376",
+    "tipo": "const unsigned int (****)[1]"
+   },
+   {
+    "texto": "Fn const d377[1];",
+    "nombre": "d377",
+    "tipo": null
+   },
+   {
+    "texto": "extern volatile unsigned long *const*d378;",
+    "nombre": "d378",
+    "tipo": "volatile unsigned long *const *"
+   },
+   {
+    "texto": "struct M379 { bool *(S::**volatile d379)[1]; };",
+    "nombre": "d379",
+    "tipo": "bool *(S::**volatile)[1]"
+   },
+   {
+    "texto": "float *(*&&d380)(PFn p0, float, long int unsigned const S::*const*const);",
+    "nombre": "d380",
+    "tipo": null
+   },
+   {
+    "texto": "extern long***const d381(long (*const p0)(float [6]));",
+    "nombre": "d381",
+    "tipo": "long ***const (long (*)(float *))"
+   },
+   {
+    "texto": "unsigned const***d382(const unsigned long long *p0(const Q S::*p0, long int unsigned p1));",
+    "nombre": "d382",
+    "tipo": "const unsigned int ***(const unsigned long long *(*)(const Q S::*, unsigned long))"
+   },
+   {
+    "texto": "extern long double**(*d383)(...);",
+    "nombre": "d383",
+    "tipo": "long double **(*)(...)"
+   },
+   {
+    "texto": "extern S(&d384)(volatile unsigned long*const p0, bool);",
+    "nombre": "d384",
+    "tipo": "S (&)(volatile unsigned long *, bool)"
+   },
+   {
+    "texto": "struct M385 { S const d385; };",
+    "nombre": "d385",
+    "tipo": "const S"
+   },
+   {
+    "texto": "extern unsigned long const **const(&&d386)(PFn *[6], void&&, Fila p2);",
+    "nombre": "d386",
+    "tipo": null
+   },
+   {
+    "texto": "unsigned *d387;",
+    "nombre": "d387",
+    "tipo": "unsigned int *"
+   },
+   {
+    "texto": "extern MFn const *const(*const volatile*d388)(double [6][8], volatile long double *volatile*, double const &&p2);",
+    "nombre": "d388",
+    "tipo": null
+   },
+   {
+    "texto": "extern long long int(*d389(Ref, long int unsigned *p1))[1];",
+    "nombre": "d389",
+    "tipo": "long long (*(int &, unsigned long *))[1]"
+   },
+   {
+    "texto": "extern struct S**(*const d390)(double p0, Entero());",
+    "nombre": "d390",
+    "tipo": "S **(*const)(double, int (*)())"
+   },
+   {
+    "texto": "extern unsigned (*const(*const*const d391)())[8];",
+    "nombre": "d391",
+    "tipo": "unsigned int (*const (*const *const)())[8]"
+   },
+   {
+    "texto": "extern long int unsigned d392[9];",
+    "nombre": "d392",
+    "tipo": "unsigned long[9]"
+   },
+   {
+    "texto": "extern float d393;",
+    "nombre": "d393",
+    "tipo": "float"
+   },
+   {
+    "texto": "extern long (**d394)(bool p0[K*2][6]);",
+    "nombre": "d394",
+    "tipo": "long (**)(bool (*)[6])"
+   },
+   {
+    "texto": "struct M395 { void d395; };",
+    "nombre": "d395",
+    "tipo": null
+   },
+   {
+    "texto": "extern Q *const volatile(*const volatile&&d396)(const int(p0)[], PFn(*p1)[5], Fila [3][7]);",
+    "nombre": "d396",
+    "tipo": "Q *const volatile (*const volatile &&)(const int *, void (*(*)[5])(int), int (*)[7][3])"
+   },
+   {
+    "texto": "extern double &d397;",
+    "nombre": "d397",
+    "tipo": "double &"
+   },
+   {
+    "texto": "typedef Puntero*(**d398[3])[7];",
+    "nombre": "d398",
+    "tipo": "int **(**[3])[7]"
+   },
+   {
+    "texto": "extern signed char **const volatile d399[7];",
+    "nombre": "d399",
+    "tipo": "signed char **const volatile[7]"
+   },
+   {
+    "texto": "struct M400 { short int*d400[9][9]; };",
+    "nombre": "d400",
+    "tipo": "short *[9][9]"
+   },
+   {
+    "texto": "struct M401 { float(*S::*d401[7])[1]; };",
+    "nombre": "d401",
+    "tipo": "float (*S::*[7])[1]"
+   },
+   {
+    "texto": "extern PFn *d402(long long int p0);",
+    "nombre": "d402",
+    "tipo": "void (**(long long))(int)"
+   },
+   {
+    "texto": "extern bool **(d403)(Fila *const p0(PFn *(long double, void p1), signed char (S::*const p1)[4]));",
+    "nombre": "d403",
+    "tipo": null
+   },
+   {
+    "texto": "extern signed char *const d404[2];",
+    "nombre": "d404",
+    "tipo": "signed char *const[2]"
+   },
+   {
+    "texto": "extern float *(**const&d405)(float, ...);",
+    "nombre": "d405",
+    "tipo": "float *(**const &)(float, ...)"
+   },
+   {
+    "texto": "extern bool d406(E*const*, short int);",
+    "nombre": "d406",
+    "tipo": "bool (E *const *, short)"
+   },
+   {
+    "texto": "extern const long long int(**volatile(S::*d407)[9])(unsigned const*, char, struct S const S::*);",
+    "nombre": "d407",
+    "tipo": "const long long (**volatile (S::*)[9])(const unsigned int *, char, const S S::*)"
+   },
+   {
+    "texto": "extern E volatile *const d408;",
+    "nombre": "d408",
+    "tipo": "volatile E *const"
+   },
+   {
+    "texto": "extern bool(*(*volatile*const d409)[3])[3];",
+    "nombre": "d409",
+    "tipo": "bool (*(*volatile *const)[3])[3]"
+   },
+   {
+    "texto": "extern Q &&d410;",
+    "nombre": "d410",
+    "tipo": "Q &&"
+   },
+   {
+    "texto": "extern Fn (*(*volatile d411[6])[5])[0];",
+    "nombre": "d411",
+    "tipo": null
+   },
+   {
+    "texto": "extern char d412;",
+    "nombre": "d412",
+    "tipo": "char"
+   },
+   {
+    "texto": "extern char**(*d413[4])[1];",
+    "nombre": "d413",
+    "tipo": "char **(*[4])[1]"
+   },
+   {
+    "texto": "float d414;",
+    "nombre": "d414",
+    "tipo": "float"
+   },
+   {
+    "texto": "extern struct S d415[0];",
+    "nombre": "d415",
+    "tipo": null
+   },
+   {
+    "texto": "extern void *const(*(*const d416)[9])[9];",
+    "nombre": "d416",
+    "tipo": "void *const (*(*const)[9])[9]"
+   },
+   {
+    "texto": "auto d417(double p0[1]) -> float;",
+    "nombre": "d417",
+    "tipo": "float (double *)"
+   },
+   {
+    "texto": "Entero(**const*d418[])[];",
+    "nombre": "d418",
+    "tipo": null
+   },
+   {
+    "texto": "extern Fn**const volatile d419[4];",
+    "nombre": "d419",
+    "tipo": "int (**const volatile[4])(double)"
+   },
+   {
+    "texto": "extern bool d420;",
+    "nombre": "d420",
+    "tipo": "bool"
+   },
+   {
+    "texto": "extern char d421;",
+    "nombre": "d421",
+    "tipo": "char"
+   },
+   {
+    "texto": "struct M422 { unsigned long long const *const**(*d422)(Q const*, unsigned long()); };",
+    "nombre": "d422",
+    "tipo": "const unsigned long long *const **(*)(const Q *, unsigned long (*)())"
+   },
+   {
+    "texto": "using d423 = unsigned long [1][1];",
+    "nombre": "d423",
+    "tipo": "unsigned long[1][1]"
+   },
+   {
+    "texto": "extern long double d424;",
+    "nombre": "d424",
+    "tipo": "long double"
+   },
+   {
+    "texto": "void*volatile(*const d425[1])[K];",
+    "nombre": "d425",
+    "tipo": null
+   },
+   {
+    "texto": "extern char*d426;",
+    "nombre": "d426",
+    "tipo": "char *"
+   },
+   {
+    "texto": "extern double (*d427)[3];",
+    "nombre": "d427",
+    "tipo": "double (*)[3]"
+   },
+   {
+    "texto": "Cadena*d428(MFn**const, struct S const(*p1)(bool p0, struct S (int p0, signed char)), void*S::*);",
+    "nombre": "d428",
+    "tipo": null
+   },
+   {
+    "texto": "typedef struct S **(*const d429)(RRef(*p0)[3], long double &p1, struct S **, ...);",
+    "nombre": "d429",
+    "tipo": null
+   },
+   {
+    "texto": "extern const long int unsigned(*volatile d430(PFn(*const p0)[9], void*p1, long double const (&)[7]))(MFn, long);",
+    "nombre": "d430",
+    "tipo": null
+   },
+   {
+    "texto": "extern volatile long long int *d431[9];",
+    "nombre": "d431",
+    "tipo": "volatile long long *[9]"
+   },
+   {
+    "texto": "extern unsigned long long const d432(Fila*volatile[7], signed char p1);",
+    "nombre": "d432",
+    "tipo": "const unsigned long long (int (*volatile *)[3], signed char)"
+   },
+   {
+    "texto": "char (*&d433)[5][5];",
+    "nombre": "d433",
+    "tipo": null
+   },
+   {
+    "texto": "extern short int*const d434(void) noexcept(true);",
+    "nombre": "d434",
+    "tipo": "short *const () noexcept"
+   },
+   {
+    "texto": "extern bool****volatile d435;",
+    "nombre": "d435",
+    "tipo": "bool ****volatile"
+   },
+   {
+    "texto": "auto d436(double(E p0), Entero &&p1, bool, ...) -> void**;",
+    "nombre": "d436",
+    "tipo": "void **(double (*)(E), int &&, bool, ...)"
+   },
+   {
+    "texto": "typedef float d437;",
+    "nombre": "d437",
+    "tipo": "float"
+   },
+   {
+    "texto": "extern long S::*d438(const bool p0[6][4]);",
+    "nombre": "d438",
+    "tipo": "long S::*(const bool (*)[4])"
+   },
+   {
+    "texto": "extern void*const*d439;",
+    "nombre": "d439",
+    "tipo": "void *const *"
+   },
+   {
+    "texto": "struct M440 { short int(**d440)[2]; };",
+    "nombre": "d440",
+    "tipo": "short (**)[2]"
+   },
+   {
+    "texto": "using d441 = const double &&;",
+    "nombre": "d441",
+    "tipo": "const double &&"
+   },
+   {
+    "texto": "extern long long int d442[];",
+    "nombre": "d442",
+    "tipo": "long long[]"
+   },
+   {
+    "texto": "struct M443 { unsigned long long d443; };",
+    "nombre": "d443",
+    "tipo": "unsigned long long"
+   },
+   {
+    "texto": "using d444 = short int;",
+    "nombre": "d444",
+    "tipo": "short"
+   },
+   {
+    "texto": "extern Q *S::**d445;",
+    "nombre": "d445",
+    "tipo": "Q *S::**"
+   },
+   {
+    "texto": "extern unsigned (*(*d446)[4])[3];",
+    "nombre": "d446",
+    "tipo": "unsigned int (*(*)[4])[3]"
+   },
+   {
+    "texto": "extern long long int (&d447)(const PFn*const*, Puntero (&p1)[6]) &&;",
+    "nombre": "d447",
+    "tipo": null
+   },
+   {
+    "texto": "extern struct S d448(long int unsigned p0, long*p1);",
+    "nombre": "d448",
+    "tipo": "S (unsigned long, long *)"
+   },
+   {
+    "texto": "extern char d449;",
+    "nombre": "d449",
+    "tipo": "char"
+   },
+   {
+    "texto": "long long int (S::**d450(signed char, int *const p1, bool *const volatile*p2))(signed char p0, MFn const p1, void);",
+    "nombre": "d450",
+    "tipo": null
+   },
+   {
+    "texto": "extern Fila *const volatile d451;",
+    "nombre": "d451",
+    "tipo": "int (*const volatile)[3]"
+   },
+   {
+    "texto": "RRef d452(long int unsigned (&&)(Q *(unsigned long long p0, ...)), double (*const p1)[9], int p2);",
+    "nombre": "d452",
+    "tipo": "int &&(unsigned long (&&)(Q *(*)(unsigned long long, ...)), double (*)[9], int)"
+   },
+   {
+    "texto": "struct M453 { unsigned long long*d453; };",
+    "nombre": "d453",
+    "tipo": "unsigned long long *"
+   },
+   {
+    "texto": "extern short int *&d454;",
+    "nombre": "d454",
+    "tipo": "short *&"
+   },
+   {
+    "texto": "extern unsigned long (*const S::*d455(const unsigned long long, long double p1[4], ...))[2];",
+    "nombre": "d455",
+    "tipo": "unsigned long (*const S::*(unsigned long long, long double *, ...))[2]"
+   },
+   {
+    "texto": "Cadena *d456;",
+    "nombre": "d456",
+    "tipo": "const char **"
+   },
+   {
+    "texto": "typedef double d457;",
+    "nombre": "d457",
+    "tipo": "double"
+   },
+   {
+    "texto": "extern int d458;",
+    "nombre": "d458",
+    "tipo": "int"
+   },
+   {
+    "texto": "struct M459 { RRef*d459(...); };",
+    "nombre": "d459",
+    "tipo": null
+   },
+   {
+    "texto": "extern bool d460;",
+    "nombre": "d460",
+    "tipo": "bool"
+   },
+   {
+    "texto": "extern const volatile short int ***const(*d461)(Fila p0[1], struct S(*const)(), float);",
+    "nombre": "d461",
+    "tipo": "const volatile short ***const (*)(int (*)[3], S (*)(), float)"
+   },
+   {
+    "texto": "auto d462(E*const, int *(volatile long double, Ref)) -> Ref volatile;",
+    "nombre": "d462",
+    "tipo": "int &(E *, int *(*)(long double, int &))"
+   },
+   {
+    "texto": "extern char const *(*(*d463)(signed char*const&p0, void const p1[8][1], char S::*))(int const);",
+    "nombre": "d463",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned long S::**d464(unsigned long, double);",
+    "nombre": "d464",
+    "tipo": "unsigned long S::**(unsigned long, double)"
+   },
+   {
+    "texto": "extern long int unsigned*d465;",
+    "nombre": "d465",
+    "tipo": "unsigned long *"
+   },
+   {
+    "texto": "extern unsigned volatile*(&d466)[9][2];",
+    "nombre": "d466",
+    "tipo": "volatile unsigned int *(&)[9][2]"
+   },
+   {
+    "texto": "unsigned long d467[1+2];",
+    "nombre": "d467",
+    "tipo": "unsigned long[3]"
+   },
+   {
+    "texto": "void *d468;",
+    "nombre": "d468",
+    "tipo": "void *"
+   },
+   {
+    "texto": "extern RRef S::*d469() noexcept;",
+    "nombre": "d469",
+    "tipo": null
+   },
+   {
+    "texto": "extern short int *d470;",
+    "nombre": "d470",
+    "tipo": "short *"
+   },
+   {
+    "texto": "int*const volatile d471[6];",
+    "nombre": "d471",
+    "tipo": null
+   },
+   {
+    "texto": "extern MFn (*(&d472)[1])[8];",
+    "nombre": "d472",
+    "tipo": null
+   },
+   {
+    "texto": "long *const S::*d473;",
+    "nombre": "d473",
+    "tipo": "long *const S::*"
+   },
+   {
+    "texto": "extern long *(*const(*d474)(...) noexcept)[6];",
+    "nombre": "d474",
+    "tipo": "long *(*const (*)(...) noexcept)[6]"
+   },
+   {
+    "texto": "bool **d475;",
+    "nombre": "d475",
+    "tipo": "bool **"
+   },
+   {
+    "texto": "extern float(*d476)[9][7];",
+    "nombre": "d476",
+    "tipo": "float (*)[9][7]"
+   },
+   {
+    "texto": "long long int d477[7];",
+    "nombre": "d477",
+    "tipo": "long long[7]"
+   },
+   {
+    "texto": "using d478 = S;",
+    "nombre": "d478",
+    "tipo": "S"
+   },
+   {
+    "texto": "extern S const (&d479)[7][1][];",
+    "nombre": "d479",
+    "tipo": null
+   },
+   {
+    "texto": "typedef E const volatile*const(*volatile S::*d480[9])[7];",
+    "nombre": "d480",
+    "tipo": "const volatile E *const (*volatile S::*[9])[7]"
+   },
+   {
+    "texto": "extern bool *const*d481(unsigned p0) &;",
+    "nombre": "d481",
+    "tipo": null
+   },
+   {
+    "texto": "extern double d482[1];",
+    "nombre": "d482",
+    "tipo": "double[1]"
+   },
+   {
+    "texto": "extern Q *d483(short int (float*, long long int p1(void), ...));",
+    "nombre": "d483",
+    "tipo": "Q *(short (*)(float *, long long (*)(), ...))"
+   },
+   {
+    "texto": "using d484 = struct S (&&)[6];",
+    "nombre": "d484",
+    "tipo": "S (&&)[6]"
+   },
+   {
+    "texto": "extern signed char d485;",
+    "nombre": "d485",
+    "tipo": "signed char"
+   },
+   {
+    "texto": "extern signed char*d486[8][4];",
+    "nombre": "d486",
+    "tipo": "signed char *[8][4]"
+   },
+   {
+    "texto": "extern long long int const S::*d487(E, short int, long int unsigned *[7]);",
+    "nombre": "d487",
+    "tipo": "const long long S::*(E, short, unsigned long **)"
+   },
+   {
+    "texto": "typedef unsigned d488[6];",
+    "nombre": "d488",
+    "tipo": "unsigned int[6]"
+   },
+   {
+    "texto": "extern short int d489[5];",
+    "nombre": "d489",
+    "tipo": "short[5]"
+   },
+   {
+    "texto": "struct M490 { S const d490; };",
+    "nombre": "d490",
+    "tipo": "const S"
+   },
+   {
+    "texto": "typedef bool ****d491;",
+    "nombre": "d491",
+    "tipo": "bool ****"
+   },
+   {
+    "texto": "extern unsigned long const*d492[1];",
+    "nombre": "d492",
+    "tipo": "const unsigned long *[1]"
+   },
+   {
+    "texto": "typedef long *S::*d493;",
+    "nombre": "d493",
+    "tipo": "long *S::*"
+   },
+   {
+    "texto": "extern bool volatile *(**const d494)[2][2];",
+    "nombre": "d494",
+    "tipo": "volatile bool *(**const)[2][2]"
+   },
+   {
+    "texto": "typedef signed char const (*const volatile d495)[8];",
+    "nombre": "d495",
+    "tipo": "const signed char (*const volatile)[8]"
+   },
+   {
+    "texto": "using d496 = long long int const(int, struct S, volatile long long int, ...);",
+    "nombre": "d496",
+    "tipo": "const long long (int, S, long long, ...)"
+   },
+   {
+    "texto": "extern unsigned long ****volatile d497[1];",
+    "nombre": "d497",
+    "tipo": "unsigned long ****volatile[1]"
+   },
+   {
+    "texto": "PFn d498;",
+    "nombre": "d498",
+    "tipo": "void (*)(int)"
+   },
+   {
+    "texto": "extern short int d499;",
+    "nombre": "d499",
+    "tipo": "short"
+   },
+   {
+    "texto": "auto d500(signed char (&p0)[9], long int unsigned(Q, struct S const p1, E p2) const) -> char*&;",
+    "nombre": "d500",
+    "tipo": null
+   },
+   {
+    "texto": "extern void const d501[7];",
+    "nombre": "d501",
+    "tipo": null
+   },
+   {
+    "texto": "extern E d502(double*const, char [8][8], struct S p2[5][3]);",
+    "nombre": "d502",
+    "tipo": "E (double *, char (*)[8], S (*)[3])"
+   },
+   {
+    "texto": "S*&d503;",
+    "nombre": "d503",
+    "tipo": null
+   },
+   {
+    "texto": "extern long int unsigned **const d504[6];",
+    "nombre": "d504",
+    "tipo": "unsigned long **const[6]"
+   },
+   {
+    "texto": "extern unsigned long volatile*(*volatile d505[6])(bool const *, char);",
+    "nombre": "d505",
+    "tipo": "volatile unsigned long *(*volatile[6])(const bool *, char)"
+   },
+   {
+    "texto": "extern long long int ***d506(Q volatile*(bool [8], long *, const short int p2[3]), void(*)[2]);",
+    "nombre": "d506",
+    "tipo": null
+   },
+   {
+    "texto": "extern const signed char d507;",
+    "nombre": "d507",
+    "tipo": "const signed char"
+   },
+   {
+    "texto": "Puntero (**d508)(Fila *const&, short int p1) noexcept(false);",
+    "nombre": "d508",
+    "tipo": "int *(**)(int (*const &)[3], short)"
+   },
+   {
+    "texto": "extern unsigned d509[8];",
+    "nombre": "d509",
+    "tipo": "unsigned int[8]"
+   },
+   {
+    "texto": "typedef Fn d510;",
+    "nombre": "d510",
+    "tipo": "int (double)"
+   },
+   {
+    "texto": "long int unsigned d511;",
+    "nombre": "d511",
+    "tipo": "unsigned long"
+   },
+   {
+    "texto": "extern long*volatile***d512;",
+    "nombre": "d512",
+    "tipo": "long *volatile ***"
+   },
+   {
+    "texto": "extern const struct S *(*const d513)(short int(Cadena*p0, ...), ...);",
+    "nombre": "d513",
+    "tipo": "const S *(*const)(short (*)(const char **, ...), ...)"
+   },
+   {
+    "texto": "extern unsigned const *(*d514[1+2])(Q const);",
+    "nombre": "d514",
+    "tipo": "const unsigned int *(*[3])(Q)"
+   },
+   {
+    "texto": "Fn S::*d515;",
+    "nombre": "d515",
+    "tipo": "int (S::*)(double)"
+   },
+   {
+    "texto": "extern const short int d516(double, E *p1(const Q (struct S, Q p1, const PFn), const unsigned long long *S::*, double()), Ref p2);",
+    "nombre": "d516",
+    "tipo": "const short (double, E *(*)(const Q (*)(S, Q, void (*)(int)), const unsigned long long *S::*, double (*)()), int &)"
+   },
+   {
+    "texto": "extern short int d517;",
+    "nombre": "d517",
+    "tipo": "short"
+   },
+   {
+    "texto": "S *const(*(*d518)(unsigned**p0, const S&p1, bool p2[4]))[4];",
+    "nombre": "d518",
+    "tipo": "S *const (*(*)(unsigned int **, const S &, bool *))[4]"
+   },
+   {
+    "texto": "typedef char *d519;",
+    "nombre": "d519",
+    "tipo": "char *"
+   },
+   {
+    "texto": "struct M520 { double**(S::*const d520)(float volatile p0[6], volatile unsigned long long*, unsigned long long*[8]); };",
+    "nombre": "d520",
+    "tipo": "double **(S::*const)(volatile float *, volatile unsigned long long *, unsigned long long **)"
+   },
+   {
+    "texto": "extern RRef const *S::*d521[1];",
+    "nombre": "d521",
+    "tipo": null
+   },
+   {
+    "texto": "typedef const Entero (&*volatile d522[7])[8];",
+    "nombre": "d522",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned long long*d523;",
+    "nombre": "d523",
+    "tipo": "unsigned long long *"
+   },
+   {
+    "texto": "typedef unsigned(*d524())[8](struct S p0, unsigned const **, S *);",
+    "nombre": "d524",
+    "tipo": null
+   },
+   {
+    "texto": "void *const volatile*const d525;",
+    "nombre": "d525",
+    "tipo": null
+   },
+   {
+    "texto": "extern Cadena *(*const&&d526)[7][3];",
+    "nombre": "d526",
+    "tipo": "const char **(*const &&)[7][3]"
+   },
+   {
+    "texto": "extern short int *(*d527)(long double(*)[1]);",
+    "nombre": "d527",
+    "tipo": "short *(*)(long double (*)[1])"
+   },
+   {
+    "texto": "long d528;",
+    "nombre": "d528",
+    "tipo": "long"
+   },
+   {
+    "texto": "extern long long int d529;",
+    "nombre": "d529",
+    "tipo": "long long"
+   },
+   {
+    "texto": "extern bool *d530;",
+    "nombre": "d530",
+    "tipo": "bool *"
+   },
+   {
+    "texto": "using d531 = unsigned S::*();",
+    "nombre": "d531",
+    "tipo": "unsigned int S::*()"
+   },
+   {
+    "texto": "extern unsigned long(*d532)[4];",
+    "nombre": "d532",
+    "tipo": "unsigned long (*)[4]"
+   },
+   {
+    "texto": "char const *(**d533)(unsigned long**const);",
+    "nombre": "d533",
+    "tipo": "const char *(**)(unsigned long **)"
+   },
+   {
+    "texto": "extern void(S::**d534[0])[3][4];",
+    "nombre": "d534",
+    "tipo": null
+   },
+   {
+    "texto": "extern struct S d535;",
+    "nombre": "d535",
+    "tipo": "S"
+   },
+   {
+    "texto": "double d536;",
+    "nombre": "d536",
+    "tipo": "double"
+   },
+   {
+    "texto": "extern Q d537;",
+    "nombre": "d537",
+    "tipo": "Q"
+   },
+   {
+    "texto": "char (**S::*d538[8])(unsigned long long const*[6], const Q p1(const long double (*)(...), long int unsigned p1[3], S const), signed char *const[6], ...);",
+    "nombre": "d538",
+    "tipo": "char (**S::*[8])(const unsigned long long **, const Q (*)(const long double (*)(...), unsigned long *, S), signed char *const *, ...)"
+   },
+   {
+    "texto": "extern S d539;",
+    "nombre": "d539",
+    "tipo": "S"
+   },
+   {
+    "texto": "using d540 = const unsigned long (long int unsigned*[4], E*);",
+    "nombre": "d540",
+    "tipo": "const unsigned long (unsigned long **, E *)"
+   },
+   {
+    "texto": "extern S (**d541[8])[4];",
+    "nombre": "d541",
+    "tipo": "S (**[8])[4]"
+   },
+   {
+    "texto": "using d542 = long [9];",
+    "nombre": "d542",
+    "tipo": "long[9]"
+   },
+   {
+    "texto": "extern Cadena const*volatile(*d543)[5];",
+    "nombre": "d543",
+    "tipo": "const char *const *volatile (*)[5]"
+   },
+   {
+    "texto": "double &d544;",
+    "nombre": "d544",
+    "tipo": null
+   },
+   {
+    "texto": "extern long (*d545(PFn) &)[5];",
+    "nombre": "d545",
+    "tipo": null
+   },
+   {
+    "texto": "char **(*volatile d546)(Ref p0, struct S p1, bool*[4]);",
+    "nombre": "d546",
+    "tipo": "char **(*volatile)(int &, S, bool **)"
+   },
+   {
+    "texto": "extern float (***d547)(unsigned long long const(&p0)[8], signed char) noexcept(false);",
+    "nombre": "d547",
+    "tipo": "float (***)(const unsigned long long (&)[8], signed char)"
+   },
+   {
+    "texto": "typedef short int*(*volatile*const d548)(...)[8];",
+    "nombre": "d548",
+    "tipo": null
+   },
+   {
+    "texto": "extern S **(*(d549)())(volatile Entero p0);",
+    "nombre": "d549",
+    "tipo": "S **(*())(int)"
+   },
+   {
+    "texto": "extern signed char*d550[1][9];",
+    "nombre": "d550",
+    "tipo": "signed char *[1][9]"
+   },
+   {
+    "texto": "extern RRef*(*d551)[6];",
+    "nombre": "d551",
+    "tipo": null
+   },
+   {
+    "texto": "Cadena d552;",
+    "nombre": "d552",
+    "tipo": "const char *"
+   },
+   {
+    "texto": "extern long d553;",
+    "nombre": "d553",
+    "tipo": "long"
+   },
+   {
+    "texto": "extern bool const *const(*d554)(float const*const(p0)[8]);",
+    "nombre": "d554",
+    "tipo": "const bool *const (*)(const float *const *)"
+   },
+   {
+    "texto": "auto d555(const struct S) -> bool([8][8])[5];",
+    "nombre": "d555",
+    "tipo": null
+   },
+   {
+    "texto": "extern float *(S::*d556)[1];",
+    "nombre": "d556",
+    "tipo": "float *(S::*)[1]"
+   },
+   {
+    "texto": "extern long const*const(*d557)(...);",
+    "nombre": "d557",
+    "tipo": "const long *const (*)(...)"
+   },
+   {
+    "texto": "const Q**const d558(void);",
+    "nombre": "d558",
+    "tipo": "const Q **const ()"
+   },
+   {
+    "texto": "extern struct S *d559;",
+    "nombre": "d559",
+    "tipo": "S *"
+   },
+   {
+    "texto": "extern double d560;",
+    "nombre": "d560",
+    "tipo": "double"
+   },
+   {
+    "texto": "unsigned*(*d561[8])[][4];",
+    "nombre": "d561",
+    "tipo": "unsigned int *(*[8])[][4]"
+   },
+   {
+    "texto": "const long**(*const d562[4])[2];",
+    "nombre": "d562",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned(S::*const volatile S::*d563)(double*const*const) const;",
+    "nombre": "d563",
+    "tipo": "unsigned int (S::*const volatile S::*)(double *const *) const"
+   },
+   {
+    "texto": "char *(*d564[2])(long double *p0[3], S*, Cadena);",
+    "nombre": "d564",
+    "tipo": "char *(*[2])(long double **, S *, const char *)"
+   },
+   {
+    "texto": "extern bool volatile d565;",
+    "nombre": "d565",
+    "tipo": "volatile bool"
+   },
+   {
+    "texto": "extern char const *(S::**d566[2])();",
+    "nombre": "d566",
+    "tipo": "const char *(S::**[2])()"
+   },
+   {
+    "texto": "extern PFn const*const*d567[][8];",
+    "nombre": "d567",
+    "tipo": "void (*const *const *[][8])(int)"
+   },
+   {
+    "texto": "extern const long int unsigned(*S::*const d568)[7][3];",
+    "nombre": "d568",
+    "tipo": "const unsigned long (*S::*const)[7][3]"
+   },
+   {
+    "texto": "extern const volatile int *const d569(float &p0);",
+    "nombre": "d569",
+    "tipo": "const volatile int *const (float &)"
+   },
+   {
+    "texto": "extern double S::**d570(unsigned, unsigned long [6], struct S *)(unsigned long volatile **const p0);",
+    "nombre": "d570",
+    "tipo": null
+   },
+   {
+    "texto": "auto d571(bool) const -> Fila S::*volatile S::*const*;",
+    "nombre": "d571",
+    "tipo": null
+   },
+   {
+    "texto": "extern void const *const S::*d572(Fn (&)[2], ...) noexcept(true);",
+    "nombre": "d572",
+    "tipo": null
+   },
+   {
+    "texto": "extern Fila(S::**const d573(signed char (*)[6], signed char *p1(S (*)(char volatile, struct S, Puntero p2), unsigned, short int (unsigned long p0, char p1))))(bool p0, bool **const, double(*const p2)(unsigned long p0, const bool));",
+    "nombre": "d573",
+    "tipo": null
+   },
+   {
+    "texto": "extern long const &d574;",
+    "nombre": "d574",
+    "tipo": "const long &"
+   },
+   {
+    "texto": "void *d575(void);",
+    "nombre": "d575",
+    "tipo": "void *()"
+   },
+   {
+    "texto": "using d576 = unsigned (*)(unsigned long(*)(), double, Q);",
+    "nombre": "d576",
+    "tipo": "unsigned int (*)(unsigned long (*)(), double, Q)"
+   },
+   {
+    "texto": "extern char(*d577[3])[0x10];",
+    "nombre": "d577",
+    "tipo": "char (*[3])[16]"
+   },
+   {
+    "texto": "void*(*d578(void p0, void const *))(void);",
+    "nombre": "d578",
+    "tipo": null
+   },
+   {
+    "texto": "extern bool *const(&d579)(const void*, Puntero, long long int *const p2);",
+    "nombre": "d579",
+    "tipo": "bool *const (&)(const void *, int *, long long *)"
+   },
+   {
+    "texto": "extern long double *d580;",
+    "nombre": "d580",
+    "tipo": "long double *"
+   },
+   {
+    "texto": "auto d581(struct S const*const, long long int [5]) -> Cadena *(unsigned long *const(unsigned long, void, long double p2), long int unsigned *p1(Q, S), ...);",
+    "nombre": "d581",
+    "tipo": null
+   },
+   {
+    "texto": "extern const double(&d582)[];",
+    "nombre": "d582",
+    "tipo": "const double (&)[]"
+   },
+   {
+    "texto": "using d583 = int S::**(&)(S &p0, MFn S::*const p1, ...);",
+    "nombre": "d583",
+    "tipo": "int S::**(&)(S &, int (S::*)(char) const, ...)"
+   },
+   {
+    "texto": "void d584;",
+    "nombre": "d584",
+    "tipo": null
+   },
+   {
+    "texto": "extern signed char d585;",
+    "nombre": "d585",
+    "tipo": "signed char"
+   },
+   {
+    "texto": "extern long long int*d586;",
+    "nombre": "d586",
+    "tipo": "long long *"
+   },
+   {
+    "texto": "auto* d587(void p0[8], signed char) noexcept(false) -> E (*const)[5][6];",
+    "nombre": "d587",
+    "tipo": null
+   },
+   {
+    "texto": "short int(&d588)[8][6][8];",
+    "nombre": "d588",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned long *&&d589;",
+    "nombre": "d589",
+    "tipo": "unsigned long *&&"
+   },
+   {
+    "texto": "using d590 = Puntero (*[6])(Cadena *) noexcept(true);",
+    "nombre": "d590",
+    "tipo": "int *(*[6])(const char **) noexcept"
+   },
+   {
+    "texto": "extern struct S const volatile **d591;",
+    "nombre": "d591",
+    "tipo": "const volatile S **"
+   },
+   {
+    "texto": "extern Q d592;",
+    "nombre": "d592",
+    "tipo": "Q"
+   },
+   {
+    "texto": "using d593 = unsigned long long *const;",
+    "nombre": "d593",
+    "tipo": "unsigned long long *const"
+   },
+   {
+    "texto": "extern Entero*S::*d594;",
+    "nombre": "d594",
+    "tipo": "int *S::*"
+   },
+   {
+    "texto": "typedef int d595;",
+    "nombre": "d595",
+    "tipo": "int"
+   },
+   {
+    "texto": "auto d596(Q const **const p0, long int unsigned) noexcept(true) -> short int (&&)[7];",
+    "nombre": "d596",
+    "tipo": "short (&&(const Q **, unsigned long) noexcept)[7]"
+   },
+   {
+    "texto": "extern const unsigned d597(double const [6], unsigned long const*p1[5]);",
+    "nombre": "d597",
+    "tipo": "const unsigned int (const double *, const unsigned long **)"
+   },
+   {
+    "texto": "Ref d598;",
+    "nombre": "d598",
+    "tipo": null
+   },
+   {
+    "texto": "float *(*volatile(S::*d599)[8])[2];",
+    "nombre": "d599",
+    "tipo": "float *(*volatile (S::*)[8])[2]"
+   },
+   {
+    "texto": "extern void***const*const d600;",
+    "nombre": "d600",
+    "tipo": "void ***const *const"
+   },
+   {
+    "texto": "double d601[7];",
+    "nombre": "d601",
+    "tipo": "double[7]"
+   },
+   {
+    "texto": "signed char d602;",
+    "nombre": "d602",
+    "tipo": "signed char"
+   },
+   {
+    "texto": "typedef struct S (**d603[2])[1];",
+    "nombre": "d603",
+    "tipo": "S (**[2])[1]"
+   },
+   {
+    "texto": "extern Fn*volatile**d604(signed char&p0, Q *const[8]) noexcept(true);",
+    "nombre": "d604",
+    "tipo": "int (*volatile **(signed char &, Q *const *) noexcept)(double)"
+   },
+   {
+    "texto": "struct M605 { Cadena**d605; };",
+    "nombre": "d605",
+    "tipo": "const char ***"
+   },
+   {
+    "texto": "extern void **const*(*d606)[1];",
+    "nombre": "d606",
+    "tipo": "void **const *(*)[1]"
+   },
+   {
+    "texto": "extern long long int const***S::**const d607;",
+    "nombre": "d607",
+    "tipo": "const long long ***S::**const"
+   },
+   {
+    "texto": "extern long long int d608;",
+    "nombre": "d608",
+    "tipo": "long long"
+   },
+   {
+    "texto": "extern unsigned long long (*d609(Q &, ...))(void const S::*);",
+    "nombre": "d609",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned long *d610;",
+    "nombre": "d610",
+    "tipo": "unsigned long *"
+   },
+   {
+    "texto": "typedef unsigned(*const d611[1])[5];",
+    "nombre": "d611",
+    "tipo": "unsigned int (*const[1])[5]"
+   },
+   {
+    "texto": "extern unsigned long *(*const d612[4][8])[1];",
+    "nombre": "d612",
+    "tipo": "unsigned long *(*const[4][8])[1]"
+   },
+   {
+    "texto": "extern S (**d613)[1];",
+    "nombre": "d613",
+    "tipo": "S (**)[1]"
+   },
+   {
+    "texto": "extern int d614;",
+    "nombre": "d614",
+    "tipo": "int"
+   },
+   {
+    "texto": "auto d615(double *const*) -> int const;",
+    "nombre": "d615",
+    "tipo": "const int (double *const *)"
+   },
+   {
+    "texto": "extern unsigned d616;",
+    "nombre": "d616",
+    "tipo": "unsigned int"
+   },
+   {
+    "texto": "extern S d617;",
+    "nombre": "d617",
+    "tipo": "S"
+   },
+   {
+    "texto": "extern const S*const d618(void(void *volatile[3], Puntero *const[3]), S [5], long int unsigned p2, ...);",
+    "nombre": "d618",
+    "tipo": "const S *const (void (*)(void *volatile *, int **const *), S *, unsigned long, ...)"
+   },
+   {
+    "texto": "extern double const*(*const(*d619)(E(char *const p0(bool) const, bool [9], long double volatile*const*p2, ...)))(unsigned, char p1);",
+    "nombre": "d619",
+    "tipo": null
+   },
+   {
+    "texto": "struct M620 { double*d620[]; };",
+    "nombre": "d620",
+    "tipo": null
+   },
+   {
+    "texto": "const E *(**d621(short int p0[2]))(S *, volatile struct S p1, unsigned p2);",
+    "nombre": "d621",
+    "tipo": "const E *(**(short *))(S *, S, unsigned int)"
+   },
+   {
+    "texto": "extern double (*const**d622)[7];",
+    "nombre": "d622",
+    "tipo": "double (*const **)[7]"
+   },
+   {
+    "texto": "struct M623 { const Cadena*(S::*d623[9])(void*[], double p1, long p2); };",
+    "nombre": "d623",
+    "tipo": "const char *const *(S::*[9])(void **, double, long)"
+   },
+   {
+    "texto": "auto d624(int *const, const char) noexcept(false) -> const MFn (&)[7];",
+    "nombre": "d624",
+    "tipo": null
+   },
+   {
+    "texto": "extern signed char (**d625)(const long long int p0[4][2], PFn [9]);",
+    "nombre": "d625",
+    "tipo": "signed char (**)(const long long (*)[2], void (**)(int))"
+   },
+   {
+    "texto": "extern const float d626;",
+    "nombre": "d626",
+    "tipo": "const float"
+   },
+   {
+    "texto": "extern void d627;",
+    "nombre": "d627",
+    "tipo": null
+   },
+   {
+    "texto": "extern Q **d628(Entero p0, signed char const (&&)(...));",
+    "nombre": "d628",
+    "tipo": "Q **(int, const signed char (&&)(...))"
+   },
+   {
+    "texto": "extern void*(&&d629)()[];",
+    "nombre": "d629",
+    "tipo": null
+   },
+   {
+    "texto": "const PFn &&(**d630[1])(const long long int, Cadena*);",
+    "nombre": "d630",
+    "tipo": "void (*const &&(**[1])(long long, const char **))(int)"
+   },
+   {
+    "texto": "struct M631 { unsigned *(**d631[9])[9]; };",
+    "nombre": "d631",
+    "tipo": "unsigned int *(**[9])[9]"
+   },
+   {
+    "texto": "extern Ref d632;",
+    "nombre": "d632",
+    "tipo": "int &"
+   },
+   {
+    "texto": "auto d633(unsigned long long *[2], void [3]) -> unsigned [5];",
+    "nombre": "d633",
+    "tipo": null
+   },
+   {
+    "texto": "using d634 = S [](RRef p0[3][3], bool*p1, E *const);",
+    "nombre": "d634",
+    "tipo": null
+   },
+   {
+    "texto": "extern const unsigned long***const*d635;",
+    "nombre": "d635",
+    "tipo": "const unsigned long ***const *"
+   },
+   {
+    "texto": "extern void d636;",
+    "nombre": "d636",
+    "tipo": null
+   },
+   {
+    "texto": "extern RRef *S::*d637[4];",
+    "nombre": "d637",
+    "tipo": null
+   },
+   {
+    "texto": "extern E d638;",
+    "nombre": "d638",
+    "tipo": "E"
+   },
+   {
+    "texto": "extern int const *(&&d639)[][1];",
+    "nombre": "d639",
+    "tipo": "const int *(&&)[][1]"
+   },
+   {
+    "texto": "auto d640(void*p0[9], long double (*)(signed char, S) &&, const void [6]) const -> double volatile*;",
+    "nombre": "d640",
+    "tipo": null
+   },
+   {
+    "texto": "extern long double const d641[7];",
+    "nombre": "d641",
+    "tipo": "const long double[7]"
+   },
+   {
+    "texto": "auto d642() -> long int unsigned const *volatile;",
+    "nombre": "d642",
+    "tipo": "const unsigned long *volatile ()"
+   },
+   {
+    "texto": "extern long long int const d643;",
+    "nombre": "d643",
+    "tipo": "const long long"
+   },
+   {
+    "texto": "struct M644 { int **const S::*const d644; };",
+    "nombre": "d644",
+    "tipo": "int **const S::*const"
+   },
+   {
+    "texto": "extern signed char const*(*d645[4])(long double*p0(...), const E &);",
+    "nombre": "d645",
+    "tipo": "const signed char *(*[4])(long double *(*)(...), const E &)"
+   },
+   {
+    "texto": "using d646 = signed char *const volatile(*const(*)(void))() noexcept(true);",
+    "nombre": "d646",
+    "tipo": "signed char *const volatile (*const (*)())() noexcept"
+   },
+   {
+    "texto": "unsigned*const*d647[6];",
+    "nombre": "d647",
+    "tipo": "unsigned int *const *[6]"
+   },
+   {
+    "texto": "extern long double*const*d648(unsigned long *, const int [2]);",
+    "nombre": "d648",
+    "tipo": "long double *const *(unsigned long *, const int *)"
+   },
+   {
+    "texto": "typedef long double d649;",
+    "nombre": "d649",
+    "tipo": "long double"
+   },
+   {
+    "texto": "using d650 = unsigned long;",
+    "nombre": "d650",
+    "tipo": "unsigned long"
+   },
+   {
+    "texto": "extern RRef (*(*d651)(Q, double volatile, const volatile bool [9]) noexcept(true))[6];",
+    "nombre": "d651",
+    "tipo": null
+   },
+   {
+    "texto": "extern signed char (*d652[6][5])[7];",
+    "nombre": "d652",
+    "tipo": "signed char (*[6][5])[7]"
+   },
+   {
+    "texto": "extern void(*d653)(MFn);",
+    "nombre": "d653",
+    "tipo": null
+   },
+   {
+    "texto": "extern bool (**d654)(long *, void *p1);",
+    "nombre": "d654",
+    "tipo": "bool (**)(long *, void *)"
+   },
+   {
+    "texto": "Cadena S::*(*const d655)(E const volatile) const;",
+    "nombre": "d655",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned long long d656;",
+    "nombre": "d656",
+    "tipo": "unsigned long long"
+   },
+   {
+    "texto": "extern long int unsigned volatile (*const*(*d657)(int))[1];",
+    "nombre": "d657",
+    "tipo": "volatile unsigned long (*const *(*)(int))[1]"
+   },
+   {
+    "texto": "extern unsigned long d658[5];",
+    "nombre": "d658",
+    "tipo": "unsigned long[5]"
+   },
+   {
+    "texto": "using d659 = Q (&)[7];",
+    "nombre": "d659",
+    "tipo": "Q (&)[7]"
+   },
+   {
+    "texto": "auto d660(int) noexcept -> Fn(struct S *);",
+    "nombre": "d660",
+    "tipo": null
+   },
+   {
+    "texto": "extern struct S (*volatile d661)[8][3];",
+    "nombre": "d661",
+    "tipo": "S (*volatile)[8][3]"
+   },
+   {
+    "texto": "extern unsigned long *volatile*d662;",
+    "nombre": "d662",
+    "tipo": "unsigned long *volatile *"
+   },
+   {
+    "texto": "extern struct S d663;",
+    "nombre": "d663",
+    "tipo": "S"
+   },
+   {
+    "texto": "extern S (*(S::*d664)[9])(unsigned p0, unsigned [6]) noexcept(false);",
+    "nombre": "d664",
+    "tipo": "S (*(S::*)[9])(unsigned int, unsigned int *)"
+   },
+   {
+    "texto": "typedef long double d665[3];",
+    "nombre": "d665",
+    "tipo": "long double[3]"
+   },
+   {
+    "texto": "extern const bool d666;",
+    "nombre": "d666",
+    "tipo": "const bool"
+   },
+   {
+    "texto": "extern struct S ****d667(MFn);",
+    "nombre": "d667",
+    "tipo": null
+   },
+   {
+    "texto": "E*(*d668(struct S volatile))[2];",
+    "nombre": "d668",
+    "tipo": "E *(*(S))[2]"
+   },
+   {
+    "texto": "extern void (S::*const*(*d669)(Q const *p0(void), S [8], ...))(short int(&p0)[5], S*p1[3]);",
+    "nombre": "d669",
+    "tipo": "void (S::*const *(*)(const Q *(*)(), S *, ...))(short (&)[5], S **)"
+   },
+   {
+    "texto": "extern long long int (**S::*const d670)(const int [3], void volatile p1, const Q(p2)[7][K*2]) noexcept;",
+    "nombre": "d670",
+    "tipo": null
+   },
+   {
+    "texto": "typedef bool*d671[8];",
+    "nombre": "d671",
+    "tipo": "bool *[8]"
+   },
+   {
+    "texto": "const unsigned long long d672[];",
+    "nombre": "d672",
+    "tipo": null
+   },
+   {
+    "texto": "typedef unsigned long long const (*S::*d673)[4];",
+    "nombre": "d673",
+    "tipo": "const unsigned long long (*S::*)[4]"
+   },
+   {
+    "texto": "using d674 = const bool (*(*[4])(long long int p0, const long))[1];",
+    "nombre": "d674",
+    "tipo": "const bool (*(*[4])(long long, long))[1]"
+   },
+   {
+    "texto": "extern unsigned&&d675;",
+    "nombre": "d675",
+    "tipo": "unsigned int &&"
+   },
+   {
+    "texto": "extern const S(&d676)(char S::*, unsigned long long p1);",
+    "nombre": "d676",
+    "tipo": "const S (&)(char S::*, unsigned long long)"
+   },
+   {
+    "texto": "extern char d677;",
+    "nombre": "d677",
+    "tipo": "char"
+   },
+   {
+    "texto": "extern long d678;",
+    "nombre": "d678",
+    "tipo": "long"
+   },
+   {
+    "texto": "extern Ref volatile*d679;",
+    "nombre": "d679",
+    "tipo": null
+   },
+   {
+    "texto": "extern long double d680;",
+    "nombre": "d680",
+    "tipo": "long double"
+   },
+   {
+    "texto": "extern signed char const d681[6][4];",
+    "nombre": "d681",
+    "tipo": "const signed char[6][4]"
+   },
+   {
+    "texto": "volatile unsigned d682;",
+    "nombre": "d682",
+    "tipo": "volatile unsigned int"
+   },
+   {
+    "texto": "extern void*const(***d683)(S) noexcept(false);",
+    "nombre": "d683",
+    "tipo": "void *const (***)(S)"
+   },
+   {
+    "texto": "extern Fn **volatile d684[9];",
+    "nombre": "d684",
+    "tipo": "int (**volatile[9])(double)"
+   },
+   {
+    "texto": "void*(**const volatile d685[2])(Cadena &, long&&, struct S());",
+    "nombre": "d685",
+    "tipo": null
+   },
+   {
+    "texto": "extern void *d686;",
+    "nombre": "d686",
+    "tipo": "void *"
+   },
+   {
+    "texto": "extern bool*const*&d687;",
+    "nombre": "d687",
+    "tipo": "bool *const *&"
+   },
+   {
+    "texto": "extern struct S d688[7];",
+    "nombre": "d688",
+    "tipo": "S[7]"
+   },
+   {
+    "texto": "extern long double volatile d689;",
+    "nombre": "d689",
+    "tipo": "volatile long double"
+   },
+   {
+    "texto": "using d690 = long const(long long int**, unsigned **const);",
+    "nombre": "d690",
+    "tipo": "const long (long long **, unsigned int **)"
+   },
+   {
+    "texto": "extern struct S*(*const S::*d691[1])[9];",
+    "nombre": "d691",
+    "tipo": "S *(*const S::*[1])[9]"
+   },
+   {
+    "texto": "typedef E **d692;",
+    "nombre": "d692",
+    "tipo": "E **"
+   },
+   {
+    "texto": "extern long int unsigned*(*const volatile d693(float p0))[3];",
+    "nombre": "d693",
+    "tipo": "unsigned long *(*const volatile (float))[3]"
+   },
+   {
+    "texto": "long long int *S::**const*d694(void);",
+    "nombre": "d694",
+    "tipo": "long long *S::**const *()"
+   },
+   {
+    "texto": "typedef long int unsigned&&d695;",
+    "nombre": "d695",
+    "tipo": "unsigned long &&"
+   },
+   {
+    "texto": "const unsigned long long(*const*const d696(Q const p0, const void*p1, PFn))[7];",
+    "nombre": "d696",
+    "tipo": "const unsigned long long (*const *const (Q, const void *, void (*)(int)))[7]"
+   },
+   {
+    "texto": "struct M697 { Fn volatile d697; };",
+    "nombre": "d697",
+    "tipo": "int (double)"
+   },
+   {
+    "texto": "extern Entero const d698[1];",
+    "nombre": "d698",
+    "tipo": "const int[1]"
+   },
+   {
+    "texto": "typedef E const (S::*(*d699[9])[])[4];",
+    "nombre": "d699",
+    "tipo": "const E (S::*(*[9])[])[4]"
+   }
+  ]
+ },
+ "c": {
+  "casos": 2000,
+  "aceptadas": 1727,
+  "rechazadas": 273,
+  "soloGcc": 11,
+  "textoComparado": 1341,
+  "reescritas": 1727,
+  "tamanos": 1319,
+  "diferencias": 0,
+  "muestra": [
+   {
+    "texto": "const long long int *(*d0(long double *const p0, unsigned long long))(int *volatile p0(signed char, ...), void p1[2]);",
+    "nombre": "d0",
+    "tipo": null
+   },
+   {
+    "texto": "extern Puntero d1(void);",
+    "nombre": "d1",
+    "tipo": "int *(void)"
+   },
+   {
+    "texto": "extern long double d2;",
+    "nombre": "d2",
+    "tipo": "long double"
+   },
+   {
+    "texto": "typedef const unsigned long long d3;",
+    "nombre": "d3",
+    "tipo": "const unsigned long long"
+   },
+   {
+    "texto": "struct S d4[];",
+    "nombre": "d4",
+    "tipo": "struct S[]"
+   },
+   {
+    "texto": "double *restrict*d5(bool p0);",
+    "nombre": "d5",
+    "tipo": "double *restrict *(bool)"
+   },
+   {
+    "texto": "extern short int d6[4];",
+    "nombre": "d6",
+    "tipo": "short[4]"
+   },
+   {
+    "texto": "extern long d7;",
+    "nombre": "d7",
+    "tipo": "long"
+   },
+   {
+    "texto": "extern unsigned long d8(unsigned long*p0(double *, long int unsigned const, Entero*p2));",
+    "nombre": "d8",
+    "tipo": "unsigned long (unsigned long *(*)(double *, unsigned long, int *))"
+   },
+   {
+    "texto": "extern long long int volatile ***d9;",
+    "nombre": "d9",
+    "tipo": "volatile long long ***"
+   },
+   {
+    "texto": "extern long long int **const*const*d10;",
+    "nombre": "d10",
+    "tipo": "long long **const *const *"
+   },
+   {
+    "texto": "extern int d11[5];",
+    "nombre": "d11",
+    "tipo": "int[5]"
+   },
+   {
+    "texto": "extern short int *d12;",
+    "nombre": "d12",
+    "tipo": "short *"
+   },
+   {
+    "texto": "const long long int d13(struct S p0, struct S *const*p1, unsigned long [8], ...);",
+    "nombre": "d13",
+    "tipo": "const long long (struct S, struct S *const *, unsigned long *, ...)"
+   },
+   {
+    "texto": "typedef void*volatile restrict*const**d14;",
+    "nombre": "d14",
+    "tipo": "void *volatile restrict *const **"
+   },
+   {
+    "texto": "extern unsigned *d15(const long int unsigned *[7], unsigned long *const(struct S *, unsigned long(*p1)(signed char, Fila, long), char [2][K*2]));",
+    "nombre": "d15",
+    "tipo": "unsigned int *(const unsigned long **, unsigned long *const (*)(struct S *, unsigned long (*)(signed char, int *, long), char (*)[8]))"
+   },
+   {
+    "texto": "typedef const unsigned long long(*restrict d16(Fila))[0x10];",
+    "nombre": "d16",
+    "tipo": "const unsigned long long (*restrict (int *))[16]"
+   },
+   {
+    "texto": "long double const d17(struct S (*)[3], enum E p1);",
+    "nombre": "d17",
+    "tipo": "const long double (struct S (*)[3], enum E)"
+   },
+   {
+    "texto": "extern const struct S*d18(void)[][9];",
+    "nombre": "d18",
+    "tipo": null
+   },
+   {
+    "texto": "Puntero const*(*(*d19)(signed char p0, int const(*const p1)[2]))(struct S, bool);",
+    "nombre": "d19",
+    "tipo": "int *const *(*(*)(signed char, const int (*)[2]))(struct S, bool)"
+   },
+   {
+    "texto": "extern double d20;",
+    "nombre": "d20",
+    "tipo": "double"
+   },
+   {
+    "texto": "extern unsigned long*const d21[8][3];",
+    "nombre": "d21",
+    "tipo": "unsigned long *const[8][3]"
+   },
+   {
+    "texto": "extern char d22;",
+    "nombre": "d22",
+    "tipo": "char"
+   },
+   {
+    "texto": "extern const long *const*d23[K];",
+    "nombre": "d23",
+    "tipo": "const long *const *[4]"
+   },
+   {
+    "texto": "Fila ***const d24;",
+    "nombre": "d24",
+    "tipo": "int (***const)[3]"
+   },
+   {
+    "texto": "typedef Entero *d25(int volatile*const p0, volatile bool p1);",
+    "nombre": "d25",
+    "tipo": "int *(volatile int *, bool)"
+   },
+   {
+    "texto": "extern unsigned d26;",
+    "nombre": "d26",
+    "tipo": "unsigned int"
+   },
+   {
+    "texto": "extern char const d27;",
+    "nombre": "d27",
+    "tipo": "const char"
+   },
+   {
+    "texto": "extern const enum E*d28;",
+    "nombre": "d28",
+    "tipo": "const enum E *"
+   },
+   {
+    "texto": "unsigned long long *d29;",
+    "nombre": "d29",
+    "tipo": "unsigned long long *"
+   },
+   {
+    "texto": "extern long double const**volatile d30;",
+    "nombre": "d30",
+    "tipo": "const long double **volatile"
+   },
+   {
+    "texto": "double d31;",
+    "nombre": "d31",
+    "tipo": "double"
+   },
+   {
+    "texto": "extern void **const d32;",
+    "nombre": "d32",
+    "tipo": "void **const"
+   },
+   {
+    "texto": "const float**d33(const struct Q p0, int const *[7], unsigned);",
+    "nombre": "d33",
+    "tipo": "const float **(struct Q, const int **, unsigned int)"
+   },
+   {
+    "texto": "extern Puntero(***d34)[2];",
+    "nombre": "d34",
+    "tipo": "int *(***)[2]"
+   },
+   {
+    "texto": "extern struct Q (*d35(const unsigned long long (*)[5], PFn [2], struct S))[4];",
+    "nombre": "d35",
+    "tipo": null
+   },
+   {
+    "texto": "short int d36;",
+    "nombre": "d36",
+    "tipo": "short"
+   },
+   {
+    "texto": "long long int ***const*d37;",
+    "nombre": "d37",
+    "tipo": "long long ***const *"
+   },
+   {
+    "texto": "extern enum E*(*const d38)(unsigned long long const);",
+    "nombre": "d38",
+    "tipo": "enum E *(*const)(unsigned long long)"
+   },
+   {
+    "texto": "extern struct S volatile*const d39(void);",
+    "nombre": "d39",
+    "tipo": "volatile struct S *const (void)"
+   },
+   {
+    "texto": "long long int(*const*(d40)[2](long int unsigned, long long int [3], Puntero))[];",
+    "nombre": "d40",
+    "tipo": null
+   },
+   {
+    "texto": "char ****d41;",
+    "nombre": "d41",
+    "tipo": "char ****"
+   },
+   {
+    "texto": "extern struct S const (*d42)[5][7];",
+    "nombre": "d42",
+    "tipo": "const struct S (*)[5][7]"
+   },
+   {
+    "texto": "void *volatile d43;",
+    "nombre": "d43",
+    "tipo": "void *volatile"
+   },
+   {
+    "texto": "extern long long int d44;",
+    "nombre": "d44",
+    "tipo": "long long"
+   },
+   {
+    "texto": "long (*const(*d45)(short int, Fn *))(unsigned long long*p0);",
+    "nombre": "d45",
+    "tipo": "long (*const (*)(short, int (*)(double)))(unsigned long long *)"
+   },
+   {
+    "texto": "const int*const restrict d46(void(*)[2], unsigned*);",
+    "nombre": "d46",
+    "tipo": null
+   },
+   {
+    "texto": "extern const struct Q(**const d47[1+2])(short int, int p1);",
+    "nombre": "d47",
+    "tipo": "const struct Q (**const[3])(short, int)"
+   },
+   {
+    "texto": "long int unsigned d48(unsigned long*const p0);",
+    "nombre": "d48",
+    "tipo": "unsigned long (unsigned long *)"
+   },
+   {
+    "texto": "short int const *const volatile*d49(const struct Q*, short int p1);",
+    "nombre": "d49",
+    "tipo": "const short *const volatile *(const struct Q *, short)"
+   },
+   {
+    "texto": "struct S d50[2][8];",
+    "nombre": "d50",
+    "tipo": "struct S[2][8]"
+   },
+   {
+    "texto": "extern unsigned long***restrict d51;",
+    "nombre": "d51",
+    "tipo": "unsigned long ***restrict"
+   },
+   {
+    "texto": "extern bool const**(*d52)[1];",
+    "nombre": "d52",
+    "tipo": "const bool **(*)[1]"
+   },
+   {
+    "texto": "PFn const d53;",
+    "nombre": "d53",
+    "tipo": "void (*const)(int)"
+   },
+   {
+    "texto": "unsigned long long(*d54[5])(enum E p0(void));",
+    "nombre": "d54",
+    "tipo": "unsigned long long (*[5])(enum E (*)(void))"
+   },
+   {
+    "texto": "extern char d55;",
+    "nombre": "d55",
+    "tipo": "char"
+   },
+   {
+    "texto": "const Fila **d56[2];",
+    "nombre": "d56",
+    "tipo": "const int (**[2])[3]"
+   },
+   {
+    "texto": "extern PFn**(*d57)[8];",
+    "nombre": "d57",
+    "tipo": "void (***(*)[8])(int)"
+   },
+   {
+    "texto": "extern struct S const **(**d58)(void);",
+    "nombre": "d58",
+    "tipo": "const struct S **(**)(void)"
+   },
+   {
+    "texto": "extern enum E volatile *d59;",
+    "nombre": "d59",
+    "tipo": "volatile enum E *"
+   },
+   {
+    "texto": "extern struct S*d60(double **);",
+    "nombre": "d60",
+    "tipo": "struct S *(double **)"
+   },
+   {
+    "texto": "const long double ***d61;",
+    "nombre": "d61",
+    "tipo": "const long double ***"
+   },
+   {
+    "texto": "extern struct S const d62[4];",
+    "nombre": "d62",
+    "tipo": "const struct S[4]"
+   },
+   {
+    "texto": "extern char *d63[0x10];",
+    "nombre": "d63",
+    "tipo": "char *[16]"
+   },
+   {
+    "texto": "extern long double d64;",
+    "nombre": "d64",
+    "tipo": "long double"
+   },
+   {
+    "texto": "extern unsigned *(**d65[1])(Cadena *[3], const Cadena [9][4], ...);",
+    "nombre": "d65",
+    "tipo": "unsigned int *(**[1])(const char ***, const char *const (*)[4], ...)"
+   },
+   {
+    "texto": "int d66;",
+    "nombre": "d66",
+    "tipo": "int"
+   },
+   {
+    "texto": "unsigned long*d67;",
+    "nombre": "d67",
+    "tipo": "unsigned long *"
+   },
+   {
+    "texto": "long long int d68;",
+    "nombre": "d68",
+    "tipo": "long long"
+   },
+   {
+    "texto": "extern long*(**d69)[3];",
+    "nombre": "d69",
+    "tipo": "long *(**)[3]"
+   },
+   {
+    "texto": "extern volatile void(*d70)(Fn);",
+    "nombre": "d70",
+    "tipo": "volatile void (*)(int (*)(double))"
+   },
+   {
+    "texto": "extern signed char *(*const d71(short int p0))(void);",
+    "nombre": "d71",
+    "tipo": "signed char *(*const (short))(void)"
+   },
+   {
+    "texto": "extern void**d72(struct S p0);",
+    "nombre": "d72",
+    "tipo": "void **(struct S)"
+   },
+   {
+    "texto": "extern unsigned d73[7];",
+    "nombre": "d73",
+    "tipo": "unsigned int[7]"
+   },
+   {
+    "texto": "extern void d74;",
+    "nombre": "d74",
+    "tipo": "void"
+   },
+   {
+    "texto": "extern long(*(**d75)(int volatile*[1]))[5];",
+    "nombre": "d75",
+    "tipo": "long (*(**)(volatile int **))[5]"
+   },
+   {
+    "texto": "extern unsigned long long *const(***const restrict d76)(const Puntero*const restrict(float), const float [8], unsigned long long(long int unsigned **));",
+    "nombre": "d76",
+    "tipo": "unsigned long long *const (***const restrict)(int *const *const restrict (*)(float), const float *, unsigned long long (*)(unsigned long **))"
+   },
+   {
+    "texto": "extern const unsigned long long (*(**d77)(long int unsigned*p0[2], void))(unsigned long long);",
+    "nombre": "d77",
+    "tipo": null
+   },
+   {
+    "texto": "extern const void **d78;",
+    "nombre": "d78",
+    "tipo": "const void **"
+   },
+   {
+    "texto": "extern struct S(**d79)(void);",
+    "nombre": "d79",
+    "tipo": "struct S (**)(void)"
+   },
+   {
+    "texto": "struct Q const*(*d80[7])(Fn *volatile p0[8], ...);",
+    "nombre": "d80",
+    "tipo": "const struct Q *(*[7])(int (*volatile *)(double), ...)"
+   },
+   {
+    "texto": "long int unsigned **const d81[4];",
+    "nombre": "d81",
+    "tipo": "unsigned long **const[4]"
+   },
+   {
+    "texto": "extern void const**volatile d82[5];",
+    "nombre": "d82",
+    "tipo": "const void **volatile[5]"
+   },
+   {
+    "texto": "long int unsigned *d83;",
+    "nombre": "d83",
+    "tipo": "unsigned long *"
+   },
+   {
+    "texto": "long double(**const d84[][5])(int *const p0, char p1);",
+    "nombre": "d84",
+    "tipo": "long double (**const[][5])(int *, char)"
+   },
+   {
+    "texto": "typedef Cadena*(**d85)[2];",
+    "nombre": "d85",
+    "tipo": "const char **(**)[2]"
+   },
+   {
+    "texto": "extern struct S d86(Puntero);",
+    "nombre": "d86",
+    "tipo": "struct S (int *)"
+   },
+   {
+    "texto": "long double*const*const*d87;",
+    "nombre": "d87",
+    "tipo": "long double *const *const *"
+   },
+   {
+    "texto": "const unsigned long *d88(long int unsigned, const long double [3], Puntero *);",
+    "nombre": "d88",
+    "tipo": "const unsigned long *(unsigned long, const long double *, int **)"
+   },
+   {
+    "texto": "extern void**(**const d89)(signed char, void p1);",
+    "nombre": "d89",
+    "tipo": null
+   },
+   {
+    "texto": "bool(*d90)[1];",
+    "nombre": "d90",
+    "tipo": "bool (*)[1]"
+   },
+   {
+    "texto": "signed char**d91[2][9];",
+    "nombre": "d91",
+    "tipo": "signed char **[2][9]"
+   },
+   {
+    "texto": "void d92(enum E const, double, signed char [3]);",
+    "nombre": "d92",
+    "tipo": "void (enum E, double, signed char *)"
+   },
+   {
+    "texto": "extern void*d93(const struct S(*volatile p0)[8], const struct S p1);",
+    "nombre": "d93",
+    "tipo": "void *(const struct S (*)[8], struct S)"
+   },
+   {
+    "texto": "extern signed char const *d94[1];",
+    "nombre": "d94",
+    "tipo": "const signed char *[1]"
+   },
+   {
+    "texto": "extern long**const volatile d95;",
+    "nombre": "d95",
+    "tipo": "long **const volatile"
+   },
+   {
+    "texto": "unsigned long *d96;",
+    "nombre": "d96",
+    "tipo": "unsigned long *"
+   },
+   {
+    "texto": "long *d97[2];",
+    "nombre": "d97",
+    "tipo": "long *[2]"
+   },
+   {
+    "texto": "long double *(*const*volatile d98[6])[1];",
+    "nombre": "d98",
+    "tipo": "long double *(*const *volatile[6])[1]"
+   },
+   {
+    "texto": "typedef long d99;",
+    "nombre": "d99",
+    "tipo": "long"
+   },
+   {
+    "texto": "extern int(*const*d100[1][8])(PFn*(long int unsigned **const volatile restrict, Puntero const (*p1)(bool, signed char p1)), signed char *p1[9]);",
+    "nombre": "d100",
+    "tipo": "int (*const *[1][8])(void (**(*)(unsigned long **, int *const (*)(bool, signed char)))(int), signed char **)"
+   },
+   {
+    "texto": "extern long long int ***(*volatile d101)(int p0[5]);",
+    "nombre": "d101",
+    "tipo": "long long ***(*volatile)(int *)"
+   },
+   {
+    "texto": "const struct Q (*volatile restrict*const volatile*d102(short int const p0, unsigned long **p1))[6];",
+    "nombre": "d102",
+    "tipo": null
+   },
+   {
+    "texto": "extern long **const*d103[7];",
+    "nombre": "d103",
+    "tipo": "long **const *[7]"
+   },
+   {
+    "texto": "extern float*const d104;",
+    "nombre": "d104",
+    "tipo": "float *const"
+   },
+   {
+    "texto": "short int const(*volatile d105)(long long int p0[3], double const p1(void), struct Q [3]);",
+    "nombre": "d105",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned long d106;",
+    "nombre": "d106",
+    "tipo": "unsigned long"
+   },
+   {
+    "texto": "short int const d107;",
+    "nombre": "d107",
+    "tipo": "const short"
+   },
+   {
+    "texto": "const Entero***const d108[][2];",
+    "nombre": "d108",
+    "tipo": "const int ***const[][2]"
+   },
+   {
+    "texto": "typedef Fn (*const restrict d109)[4];",
+    "nombre": "d109",
+    "tipo": null
+   },
+   {
+    "texto": "extern void *const d110(const PFn*restrict p0);",
+    "nombre": "d110",
+    "tipo": "void *const (void (*const *)(int))"
+   },
+   {
+    "texto": "extern char***const d111[4];",
+    "nombre": "d111",
+    "tipo": "char ***const[4]"
+   },
+   {
+    "texto": "extern long double *d112(const void *, unsigned, unsigned (Fila*, unsigned long));",
+    "nombre": "d112",
+    "tipo": "long double *(const void *, unsigned int, unsigned int (*)(int (*)[3], unsigned long))"
+   },
+   {
+    "texto": "void d113;",
+    "nombre": "d113",
+    "tipo": null
+   },
+   {
+    "texto": "typedef unsigned long long*const((*const d114)[4])[6];",
+    "nombre": "d114",
+    "tipo": "unsigned long long *const (*const)[4][6]"
+   },
+   {
+    "texto": "unsigned **const d115();",
+    "nombre": "d115",
+    "tipo": "unsigned int **const (void)"
+   },
+   {
+    "texto": "extern unsigned long long const (*const(*d116)(double (*restrict p0)[3]))[];",
+    "nombre": "d116",
+    "tipo": "const unsigned long long (*const (*)(double (*)[3]))[]"
+   },
+   {
+    "texto": "extern struct S const (**restrict d117(struct Q **p0))(signed char, void*, const long long int p2);",
+    "nombre": "d117",
+    "tipo": "const struct S (**restrict (struct Q **))(signed char, void *, long long)"
+   },
+   {
+    "texto": "struct S *(*const d118(unsigned long [6][3]))(volatile long int unsigned)[7];",
+    "nombre": "d118",
+    "tipo": null
+   },
+   {
+    "texto": "typedef int**(**d119)[8];",
+    "nombre": "d119",
+    "tipo": "int **(**)[8]"
+   },
+   {
+    "texto": "extern const long int unsigned d120[3];",
+    "nombre": "d120",
+    "tipo": "const unsigned long[3]"
+   },
+   {
+    "texto": "extern bool **const*volatile d121;",
+    "nombre": "d121",
+    "tipo": "bool **const *volatile"
+   },
+   {
+    "texto": "int**const(*volatile d122)[4][];",
+    "nombre": "d122",
+    "tipo": null
+   },
+   {
+    "texto": "Fila d123;",
+    "nombre": "d123",
+    "tipo": "int[3]"
+   },
+   {
+    "texto": "float(**d124)[2];",
+    "nombre": "d124",
+    "tipo": "float (**)[2]"
+   },
+   {
+    "texto": "extern long double ***d125(void)(const char*const*, const bool, long int unsigned*p2);",
+    "nombre": "d125",
+    "tipo": null
+   },
+   {
+    "texto": "extern signed char volatile *const**d126(const struct S *(short int(*p0)(unsigned long long const), bool const*[7], long double**const p2), const int *);",
+    "nombre": "d126",
+    "tipo": "volatile signed char *const **(const struct S *(*)(short (*)(unsigned long long), const bool **, long double **), const int *)"
+   },
+   {
+    "texto": "unsigned long long *d127;",
+    "nombre": "d127",
+    "tipo": "unsigned long long *"
+   },
+   {
+    "texto": "PFn const(*d128[6])(unsigned long *, struct S, void *p2[9], ...);",
+    "nombre": "d128",
+    "tipo": "void (*const (*[6])(unsigned long *, struct S, void **, ...))(int)"
+   },
+   {
+    "texto": "extern void(**const d129(double))[3][2];",
+    "nombre": "d129",
+    "tipo": null
+   },
+   {
+    "texto": "typedef long long int *d130;",
+    "nombre": "d130",
+    "tipo": "long long *"
+   },
+   {
+    "texto": "extern struct Q d131;",
+    "nombre": "d131",
+    "tipo": "struct Q"
+   },
+   {
+    "texto": "extern unsigned(*d132)[][6][8];",
+    "nombre": "d132",
+    "tipo": "unsigned int (*)[][6][8]"
+   },
+   {
+    "texto": "extern long long int d133;",
+    "nombre": "d133",
+    "tipo": "long long"
+   },
+   {
+    "texto": "void d134(struct S**, int **, const struct S p2[8][9]);",
+    "nombre": "d134",
+    "tipo": "void (struct S **, int **, const struct S (*)[9])"
+   },
+   {
+    "texto": "typedef struct Q(**d135)[2];",
+    "nombre": "d135",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned long d136;",
+    "nombre": "d136",
+    "tipo": "unsigned long"
+   },
+   {
+    "texto": "extern signed char *(*d137)[8];",
+    "nombre": "d137",
+    "tipo": "signed char *(*)[8]"
+   },
+   {
+    "texto": "extern short int (*d138)[2];",
+    "nombre": "d138",
+    "tipo": "short (*)[2]"
+   },
+   {
+    "texto": "extern Entero *d139[6][5][3];",
+    "nombre": "d139",
+    "tipo": "int *[6][5][3]"
+   },
+   {
+    "texto": "typedef long d140;",
+    "nombre": "d140",
+    "tipo": "long"
+   },
+   {
+    "texto": "extern struct S *const volatile d141;",
+    "nombre": "d141",
+    "tipo": "struct S *const volatile"
+   },
+   {
+    "texto": "extern bool **d142[5];",
+    "nombre": "d142",
+    "tipo": "bool **[5]"
+   },
+   {
+    "texto": "extern int **(*d143[5])[6];",
+    "nombre": "d143",
+    "tipo": "int **(*[5])[6]"
+   },
+   {
+    "texto": "typedef bool (*(*d144[9])(Fn const))(struct S *const volatile p0);",
+    "nombre": "d144",
+    "tipo": null
+   },
+   {
+    "texto": "extern float *(*d145(void(void, Entero p1[], short int (*p2)[2])))(float, struct S const p1(struct S, struct S*), long int unsigned [3]);",
+    "nombre": "d145",
+    "tipo": null
+   },
+   {
+    "texto": "extern long double****const d146(signed char, double const**, unsigned long long*p2(short int [6][3], struct S const p1));",
+    "nombre": "d146",
+    "tipo": "long double ****const (signed char, const double **, unsigned long long *(*)(short (*)[3], struct S))"
+   },
+   {
+    "texto": "typedef int d147;",
+    "nombre": "d147",
+    "tipo": "int"
+   },
+   {
+    "texto": "extern void*(**volatile*d148)[3];",
+    "nombre": "d148",
+    "tipo": "void *(**volatile *)[3]"
+   },
+   {
+    "texto": "unsigned long long*d149(struct S const *const p0[8], const struct S (*const volatile)[1], long double const**);",
+    "nombre": "d149",
+    "tipo": "unsigned long long *(const struct S *const *, const struct S (*)[1], const long double **)"
+   },
+   {
+    "texto": "struct S **const d150;",
+    "nombre": "d150",
+    "tipo": "struct S **const"
+   },
+   {
+    "texto": "extern long double d151;",
+    "nombre": "d151",
+    "tipo": "long double"
+   },
+   {
+    "texto": "typedef const signed char ***volatile(*const d152)[9];",
+    "nombre": "d152",
+    "tipo": "const signed char ***volatile (*const)[9]"
+   },
+   {
+    "texto": "extern Fila (*d153[])[2];",
+    "nombre": "d153",
+    "tipo": "int (*[])[2][3]"
+   },
+   {
+    "texto": "float *d154[3];",
+    "nombre": "d154",
+    "tipo": "float *[3]"
+   },
+   {
+    "texto": "extern const signed char (**const d155[3])(short int *const, void volatile(*)[3], Fn p2);",
+    "nombre": "d155",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned *(*d156)(long long int p0[K], ...);",
+    "nombre": "d156",
+    "tipo": "unsigned int *(*)(long long *, ...)"
+   },
+   {
+    "texto": "typedef Fn const volatile (*d157(short int (*const)(Entero (*const p0)[2]), long double *p1(unsigned*p0[])))();",
+    "nombre": "d157",
+    "tipo": null
+   },
+   {
+    "texto": "extern bool d158(const float *, int);",
+    "nombre": "d158",
+    "tipo": "bool (const float *, int)"
+   },
+   {
+    "texto": "typedef int const **const*d159(Cadena p0(PFn p0, unsigned long *const p1), signed char*const*volatile restrict p1);",
+    "nombre": "d159",
+    "tipo": "const int **const *(const char *(*)(void (*)(int), unsigned long *), signed char *const *)"
+   },
+   {
+    "texto": "extern long double *const(*volatile(*const d160)(unsigned p0(signed char p0, enum E*(long), void p2[][8])))[];",
+    "nombre": "d160",
+    "tipo": null
+   },
+   {
+    "texto": "struct Q *const*d161;",
+    "nombre": "d161",
+    "tipo": "struct Q *const *"
+   },
+   {
+    "texto": "extern unsigned d162;",
+    "nombre": "d162",
+    "tipo": "unsigned int"
+   },
+   {
+    "texto": "extern volatile unsigned long long *d163;",
+    "nombre": "d163",
+    "tipo": "volatile unsigned long long *"
+   },
+   {
+    "texto": "extern long int unsigned *const d164[6];",
+    "nombre": "d164",
+    "tipo": "unsigned long *const[6]"
+   },
+   {
+    "texto": "extern void(*(*d165(Fila [1][7], void [1], enum E *const*volatile p2))(struct Q, void *, const long int unsigned ()))(unsigned long *p0, float, void volatile **volatile restrict p2);",
+    "nombre": "d165",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned long long *d166;",
+    "nombre": "d166",
+    "tipo": "unsigned long long *"
+   },
+   {
+    "texto": "void (**const d167(short int const *p0, unsigned long long **, const char(const bool*p0(), void p1)))[1];",
+    "nombre": "d167",
+    "tipo": null
+   },
+   {
+    "texto": "double*d168;",
+    "nombre": "d168",
+    "tipo": "double *"
+   },
+   {
+    "texto": "extern struct Q (**restrict*d169)(void);",
+    "nombre": "d169",
+    "tipo": "struct Q (**restrict *)(void)"
+   },
+   {
+    "texto": "extern long long int const *(*d170)[6];",
+    "nombre": "d170",
+    "tipo": "const long long *(*)[6]"
+   },
+   {
+    "texto": "extern signed char (*d171)(struct S p0, unsigned (*const)[1], int *p2(short int(int, const PFn, struct S p2), struct S p1(enum E const, signed char volatile)));",
+    "nombre": "d171",
+    "tipo": "signed char (*)(struct S, unsigned int (*)[1], int *(*)(short (*)(int, void (*)(int), struct S), struct S (*)(enum E, signed char)))"
+   },
+   {
+    "texto": "extern unsigned long long **const d172;",
+    "nombre": "d172",
+    "tipo": "unsigned long long **const"
+   },
+   {
+    "texto": "extern struct S*const d173;",
+    "nombre": "d173",
+    "tipo": "struct S *const"
+   },
+   {
+    "texto": "extern volatile enum E d174;",
+    "nombre": "d174",
+    "tipo": "volatile enum E"
+   },
+   {
+    "texto": "extern short int*(*d175)(void);",
+    "nombre": "d175",
+    "tipo": "short *(*)(void)"
+   },
+   {
+    "texto": "extern char volatile *const(*d176[5])[7];",
+    "nombre": "d176",
+    "tipo": "volatile char *const (*[5])[7]"
+   },
+   {
+    "texto": "extern long (*const volatile*const volatile d177[5])(long *p0, int p1, unsigned long long *volatile*volatile);",
+    "nombre": "d177",
+    "tipo": "long (*const volatile *const volatile[5])(long *, int, unsigned long long *volatile *)"
+   },
+   {
+    "texto": "float (*const*const(*d178)[3])(long p0[2]);",
+    "nombre": "d178",
+    "tipo": "float (*const *const (*)[3])(long *)"
+   },
+   {
+    "texto": "extern long long int**(*d179[8])(void p0, unsigned const [5][K]);",
+    "nombre": "d179",
+    "tipo": null
+   },
+   {
+    "texto": "short int d180;",
+    "nombre": "d180",
+    "tipo": "short"
+   },
+   {
+    "texto": "extern long long int d181;",
+    "nombre": "d181",
+    "tipo": "long long"
+   },
+   {
+    "texto": "extern unsigned long long *volatile d182;",
+    "nombre": "d182",
+    "tipo": "unsigned long long *volatile"
+   },
+   {
+    "texto": "extern bool (*const(**d183)(long long int, long int unsigned volatile *const*const))(struct S volatile p0);",
+    "nombre": "d183",
+    "tipo": "bool (*const (**)(long long, volatile unsigned long *const *))(struct S)"
+   },
+   {
+    "texto": "extern void(*d184)(unsigned *p0[8], float *, struct S [1]);",
+    "nombre": "d184",
+    "tipo": "void (*)(unsigned int **, float *, struct S *)"
+   },
+   {
+    "texto": "extern unsigned long d185;",
+    "nombre": "d185",
+    "tipo": "unsigned long"
+   },
+   {
+    "texto": "extern enum E d186(char p0[1], double const);",
+    "nombre": "d186",
+    "tipo": "enum E (char *, double)"
+   },
+   {
+    "texto": "extern const PFn*((*const*d187)[8])[1];",
+    "nombre": "d187",
+    "tipo": "void (*const *(*const *)[8][1])(int)"
+   },
+   {
+    "texto": "extern struct S const d188;",
+    "nombre": "d188",
+    "tipo": "const struct S"
+   },
+   {
+    "texto": "extern short int *(*d189[4])(void(*p0)[6]);",
+    "nombre": "d189",
+    "tipo": null
+   },
+   {
+    "texto": "extern struct S(*d190[8])(signed char*p0(unsigned long long, Entero *(unsigned, Fila const, short int p2)), long long int p1, ...);",
+    "nombre": "d190",
+    "tipo": "struct S (*[8])(signed char *(*)(unsigned long long, int *(*)(unsigned int, const int *, short)), long long, ...)"
+   },
+   {
+    "texto": "short int (*d191)(unsigned long p0(void), short int *, long int unsigned p2);",
+    "nombre": "d191",
+    "tipo": "short (*)(unsigned long (*)(void), short *, unsigned long)"
+   },
+   {
+    "texto": "extern int (**const*d192)[0][2];",
+    "nombre": "d192",
+    "tipo": null
+   },
+   {
+    "texto": "extern int(d193)(const struct S);",
+    "nombre": "d193",
+    "tipo": "int (struct S)"
+   },
+   {
+    "texto": "extern struct S*d194;",
+    "nombre": "d194",
+    "tipo": "struct S *"
+   },
+   {
+    "texto": "extern unsigned long*(**d195[6])[8];",
+    "nombre": "d195",
+    "tipo": "unsigned long *(**[6])[8]"
+   },
+   {
+    "texto": "typedef enum E d196;",
+    "nombre": "d196",
+    "tipo": "enum E"
+   },
+   {
+    "texto": "struct S d197[][2];",
+    "nombre": "d197",
+    "tipo": "struct S[][2]"
+   },
+   {
+    "texto": "extern struct Q (*const*const*d198)[9][6];",
+    "nombre": "d198",
+    "tipo": null
+   },
+   {
+    "texto": "bool (***const d199)(short int const (*)[6]);",
+    "nombre": "d199",
+    "tipo": "bool (***const)(const short (*)[6])"
+   },
+   {
+    "texto": "extern const void **const*d200;",
+    "nombre": "d200",
+    "tipo": "const void **const *"
+   },
+   {
+    "texto": "extern signed char const volatile *(*(*const d201)(void*p0, unsigned long long (*const)[0], const long int unsigned (*)(struct S const *const p0)))[9];",
+    "nombre": "d201",
+    "tipo": null
+   },
+   {
+    "texto": "extern void *(*d202[5])[2][2];",
+    "nombre": "d202",
+    "tipo": "void *(*[5])[2][2]"
+   },
+   {
+    "texto": "extern float(*const d203[])(const float *p0, long);",
+    "nombre": "d203",
+    "tipo": "float (*const[])(const float *, long)"
+   },
+   {
+    "texto": "extern short int *(**const*volatile d204)(unsigned long long, Fila [1+2]);",
+    "nombre": "d204",
+    "tipo": "short *(**const *volatile)(unsigned long long, int (*)[3])"
+   },
+   {
+    "texto": "extern const void *d205;",
+    "nombre": "d205",
+    "tipo": "const void *"
+   },
+   {
+    "texto": "Cadena*d206[6];",
+    "nombre": "d206",
+    "tipo": "const char **[6]"
+   },
+   {
+    "texto": "unsigned long *(*restrict d207)(long const [3], const char p1);",
+    "nombre": "d207",
+    "tipo": null
+   },
+   {
+    "texto": "extern float const d208;",
+    "nombre": "d208",
+    "tipo": "const float"
+   },
+   {
+    "texto": "extern struct S d209;",
+    "nombre": "d209",
+    "tipo": "struct S"
+   },
+   {
+    "texto": "extern struct S***const*d210;",
+    "nombre": "d210",
+    "tipo": "struct S ***const *"
+   },
+   {
+    "texto": "extern float(*d211(signed char p0, struct S p1, unsigned p2))[4];",
+    "nombre": "d211",
+    "tipo": "float (*(signed char, struct S, unsigned int))[4]"
+   },
+   {
+    "texto": "extern unsigned(*const d212)[8];",
+    "nombre": "d212",
+    "tipo": "unsigned int (*const)[8]"
+   },
+   {
+    "texto": "extern bool*volatile d213(char const *[9]);",
+    "nombre": "d213",
+    "tipo": "bool *volatile (const char **)"
+   },
+   {
+    "texto": "extern long double const **d214;",
+    "nombre": "d214",
+    "tipo": "const long double **"
+   },
+   {
+    "texto": "extern signed char *d215;",
+    "nombre": "d215",
+    "tipo": "signed char *"
+   },
+   {
+    "texto": "struct S (*const*d216)[5];",
+    "nombre": "d216",
+    "tipo": "struct S (*const *)[5]"
+   },
+   {
+    "texto": "extern unsigned **volatile d217(long long int, signed char *volatile(unsigned long long));",
+    "nombre": "d217",
+    "tipo": "unsigned int **volatile (long long, signed char *volatile (*)(unsigned long long))"
+   },
+   {
+    "texto": "double *const(**const d218(const void p0(double *p0(short int const, char const, double p2), ...), float, long**))[8];",
+    "nombre": "d218",
+    "tipo": "double *const (**const (const void (*)(double *(*)(short, char, double), ...), float, long **))[8]"
+   },
+   {
+    "texto": "typedef Puntero (*const d219)(const struct S*);",
+    "nombre": "d219",
+    "tipo": "int *(*const)(const struct S *)"
+   },
+   {
+    "texto": "extern long*const*d220;",
+    "nombre": "d220",
+    "tipo": "long *const *"
+   },
+   {
+    "texto": "extern unsigned*(*(*d221)(long long int *(const PFn *p0(unsigned long long, unsigned, long int unsigned), enum E*, long long int [2]), void [8][9]))(float p0(Fila*const), struct Q *p1(char volatile *p0, long int unsigned));",
+    "nombre": "d221",
+    "tipo": null
+   },
+   {
+    "texto": "extern volatile unsigned long (*d222)(Cadena (*p0)(enum E p0), Puntero const [2][2]);",
+    "nombre": "d222",
+    "tipo": "volatile unsigned long (*)(const char *(*)(enum E), int *const (*)[2])"
+   },
+   {
+    "texto": "short int*const restrict*const d223(const bool, double p1);",
+    "nombre": "d223",
+    "tipo": "short *const restrict *const (bool, double)"
+   },
+   {
+    "texto": "int d224[3];",
+    "nombre": "d224",
+    "tipo": "int[3]"
+   },
+   {
+    "texto": "extern long const d225(void);",
+    "nombre": "d225",
+    "tipo": "const long (void)"
+   },
+   {
+    "texto": "extern long int unsigned*const(*d226)(long double p0[9])(Entero);",
+    "nombre": "d226",
+    "tipo": null
+   },
+   {
+    "texto": "extern double *const*volatile d227;",
+    "nombre": "d227",
+    "tipo": "double *const *volatile"
+   },
+   {
+    "texto": "extern signed char const *d228;",
+    "nombre": "d228",
+    "tipo": "const signed char *"
+   },
+   {
+    "texto": "extern Fila const *const(**d229(struct Q (*p0)[7], void **, ...))[4];",
+    "nombre": "d229",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned const(*d230[2])(struct S*p0, short int p1);",
+    "nombre": "d230",
+    "tipo": "const unsigned int (*[2])(struct S *, short)"
+   },
+   {
+    "texto": "extern const struct S d231;",
+    "nombre": "d231",
+    "tipo": "const struct S"
+   },
+   {
+    "texto": "extern void d232(void);",
+    "nombre": "d232",
+    "tipo": "void (void)"
+   },
+   {
+    "texto": "typedef const volatile unsigned long *const volatile d233(Cadena p0(unsigned *const restrict[6]), const unsigned long long *const);",
+    "nombre": "d233",
+    "tipo": "const volatile unsigned long *const volatile (const char *(*)(unsigned int *const restrict *), const unsigned long long *)"
+   },
+   {
+    "texto": "extern Fn(****d234)[];",
+    "nombre": "d234",
+    "tipo": null
+   },
+   {
+    "texto": "extern const unsigned long *d235[7][][8];",
+    "nombre": "d235",
+    "tipo": null
+   },
+   {
+    "texto": "extern struct S *d236[4][3];",
+    "nombre": "d236",
+    "tipo": "struct S *[4][3]"
+   },
+   {
+    "texto": "extern unsigned long long d237[7][3];",
+    "nombre": "d237",
+    "tipo": "unsigned long long[7][3]"
+   },
+   {
+    "texto": "Fila *d238;",
+    "nombre": "d238",
+    "tipo": "int (*)[3]"
+   },
+   {
+    "texto": "bool **(*d239)[4];",
+    "nombre": "d239",
+    "tipo": "bool **(*)[4]"
+   },
+   {
+    "texto": "extern char d240[7];",
+    "nombre": "d240",
+    "tipo": "char[7]"
+   },
+   {
+    "texto": "double*(*volatile**const d241)[3];",
+    "nombre": "d241",
+    "tipo": "double *(*volatile **const)[3]"
+   },
+   {
+    "texto": "typedef void *d242(unsigned long long, struct S const p1, Cadena *const p2(signed char const volatile(*const)[4]));",
+    "nombre": "d242",
+    "tipo": "void *(unsigned long long, struct S, const char **const (*)(const volatile signed char (*)[4]))"
+   },
+   {
+    "texto": "unsigned long(*d243)(void);",
+    "nombre": "d243",
+    "tipo": "unsigned long (*)(void)"
+   },
+   {
+    "texto": "extern const struct S d244;",
+    "nombre": "d244",
+    "tipo": "const struct S"
+   },
+   {
+    "texto": "extern Fn ***d245[8];",
+    "nombre": "d245",
+    "tipo": "int (***[8])(double)"
+   },
+   {
+    "texto": "extern signed char d246[9];",
+    "nombre": "d246",
+    "tipo": "signed char[9]"
+   },
+   {
+    "texto": "typedef struct S *const d247[2];",
+    "nombre": "d247",
+    "tipo": "struct S *const[2]"
+   },
+   {
+    "texto": "typedef Entero *d248(long(*)(signed char p0[3], float), long long int *volatile(unsigned long long *));",
+    "nombre": "d248",
+    "tipo": "int *(long (*)(signed char *, float), long long *volatile (*)(unsigned long long *))"
+   },
+   {
+    "texto": "extern Cadena***const(*restrict d249)[6];",
+    "nombre": "d249",
+    "tipo": "const char ****const (*restrict)[6]"
+   },
+   {
+    "texto": "extern float d250;",
+    "nombre": "d250",
+    "tipo": "float"
+   },
+   {
+    "texto": "extern long double volatile (*const d251)[9];",
+    "nombre": "d251",
+    "tipo": "volatile long double (*const)[9]"
+   },
+   {
+    "texto": "extern short int*const***d252[4];",
+    "nombre": "d252",
+    "tipo": "short *const ***[4]"
+   },
+   {
+    "texto": "const long double *(*d253)(float*const);",
+    "nombre": "d253",
+    "tipo": "const long double *(*)(float *)"
+   },
+   {
+    "texto": "const volatile double(**const*d254)[2];",
+    "nombre": "d254",
+    "tipo": "const volatile double (**const *)[2]"
+   },
+   {
+    "texto": "typedef long int unsigned*const***d255();",
+    "nombre": "d255",
+    "tipo": "unsigned long *const ***(void)"
+   },
+   {
+    "texto": "extern signed char const(*d256[7])(const Cadena, unsigned, const struct S p2);",
+    "nombre": "d256",
+    "tipo": "const signed char (*[7])(const char *, unsigned int, struct S)"
+   },
+   {
+    "texto": "double d257;",
+    "nombre": "d257",
+    "tipo": "double"
+   },
+   {
+    "texto": "extern double(**d258(enum E const (*p0)(void *[4]), struct S const, Puntero (void *, double, double (*p2)(long int unsigned, Cadena, void p2))))[7];",
+    "nombre": "d258",
+    "tipo": null
+   },
+   {
+    "texto": "extern enum E *const(***d259)(Cadena, volatile long double p1, struct Q *);",
+    "nombre": "d259",
+    "tipo": "enum E *const (***)(const char *, long double, struct Q *)"
+   },
+   {
+    "texto": "unsigned*(*d260)[1][1];",
+    "nombre": "d260",
+    "tipo": "unsigned int *(*)[1][1]"
+   },
+   {
+    "texto": "const struct S *const*const d261(long double [2], const long**const);",
+    "nombre": "d261",
+    "tipo": "const struct S *const *const (long double *, const long **)"
+   },
+   {
+    "texto": "extern bool **const d262[6][0x10];",
+    "nombre": "d262",
+    "tipo": "bool **const[6][16]"
+   },
+   {
+    "texto": "long long int volatile (*const d263)(long double *, unsigned [2][], ...);",
+    "nombre": "d263",
+    "tipo": null
+   },
+   {
+    "texto": "extern void (*d264)[];",
+    "nombre": "d264",
+    "tipo": null
+   },
+   {
+    "texto": "extern const long*const(*const d265())(const Fn *, float, ...);",
+    "nombre": "d265",
+    "tipo": null
+   },
+   {
+    "texto": "Entero (**d266)[0];",
+    "nombre": "d266",
+    "tipo": null
+   },
+   {
+    "texto": "const unsigned *volatile**const(*d267)[3];",
+    "nombre": "d267",
+    "tipo": "const unsigned int *volatile **const (*)[3]"
+   },
+   {
+    "texto": "extern struct S(*d268)[3];",
+    "nombre": "d268",
+    "tipo": "struct S (*)[3]"
+   },
+   {
+    "texto": "extern Fila const (*const d269)[K][4];",
+    "nombre": "d269",
+    "tipo": "const int (*const)[4][4][3]"
+   },
+   {
+    "texto": "extern const volatile struct S*d270[1];",
+    "nombre": "d270",
+    "tipo": "const volatile struct S *[1]"
+   },
+   {
+    "texto": "typedef const struct S(*const*const d271)(signed char [8]);",
+    "nombre": "d271",
+    "tipo": "const struct S (*const *const)(signed char *)"
+   },
+   {
+    "texto": "extern long int unsigned d272(long*const*p0);",
+    "nombre": "d272",
+    "tipo": "unsigned long (long *const *)"
+   },
+   {
+    "texto": "extern Fila*(*d273)(void);",
+    "nombre": "d273",
+    "tipo": "int (*(*)(void))[3]"
+   },
+   {
+    "texto": "extern Entero d274;",
+    "nombre": "d274",
+    "tipo": "int"
+   },
+   {
+    "texto": "int const d275[4];",
+    "nombre": "d275",
+    "tipo": "const int[4]"
+   },
+   {
+    "texto": "extern signed char**d276;",
+    "nombre": "d276",
+    "tipo": "signed char **"
+   },
+   {
+    "texto": "typedef double*(*d277(Fn(char*const*p0, const double *(Fn, const float, const Puntero p2))))(int *p0);",
+    "nombre": "d277",
+    "tipo": null
+   },
+   {
+    "texto": "typedef float*const*(*d278)(int, short int(long int unsigned p0[1], ...), ...);",
+    "nombre": "d278",
+    "tipo": "float *const *(*)(int, short (*)(unsigned long *, ...), ...)"
+   },
+   {
+    "texto": "extern unsigned*d279[1];",
+    "nombre": "d279",
+    "tipo": "unsigned int *[1]"
+   },
+   {
+    "texto": "void d280[2];",
+    "nombre": "d280",
+    "tipo": null
+   },
+   {
+    "texto": "extern float **volatile*(*restrict d281)[7];",
+    "nombre": "d281",
+    "tipo": "float **volatile *(*restrict)[7]"
+   },
+   {
+    "texto": "extern const struct S *(**const d282)[4];",
+    "nombre": "d282",
+    "tipo": "const struct S *(**const)[4]"
+   },
+   {
+    "texto": "unsigned long const(*(**volatile d283)(long int unsigned*))[9];",
+    "nombre": "d283",
+    "tipo": "const unsigned long (*(**volatile)(unsigned long *))[9]"
+   },
+   {
+    "texto": "extern double **const*d284;",
+    "nombre": "d284",
+    "tipo": "double **const *"
+   },
+   {
+    "texto": "signed char (**const d285)(short int p0, ...);",
+    "nombre": "d285",
+    "tipo": "signed char (**const)(short, ...)"
+   },
+   {
+    "texto": "unsigned long long volatile *const(*const d286)(unsigned long long p0, int, long int unsigned p2);",
+    "nombre": "d286",
+    "tipo": "volatile unsigned long long *const (*const)(unsigned long long, int, unsigned long)"
+   },
+   {
+    "texto": "extern struct S (**volatile restrict d287(void*restrict))[7];",
+    "nombre": "d287",
+    "tipo": "struct S (**volatile restrict (void *))[7]"
+   },
+   {
+    "texto": "extern float d288;",
+    "nombre": "d288",
+    "tipo": "float"
+   },
+   {
+    "texto": "extern const unsigned long d289;",
+    "nombre": "d289",
+    "tipo": "const unsigned long"
+   },
+   {
+    "texto": "struct S*(**const d290(const volatile unsigned long [4][2], Cadena *p1[9], long double p2))[5];",
+    "nombre": "d290",
+    "tipo": "struct S *(**const (const volatile unsigned long (*)[2], const char ***, long double))[5]"
+   },
+   {
+    "texto": "long*(*const d291[4])(long*(long [9], PFn, const struct S p2), ...);",
+    "nombre": "d291",
+    "tipo": "long *(*const[4])(long *(*)(long *, void (*)(int), struct S), ...)"
+   },
+   {
+    "texto": "typedef const long (*const(*d292)(enum E*const p0(unsigned p0), struct S (*p1)[4]))[0x10];",
+    "nombre": "d292",
+    "tipo": "const long (*const (*)(enum E *const (*)(unsigned int), struct S (*)[4]))[16]"
+   },
+   {
+    "texto": "extern signed char *const(*const d293(bool const*restrict, const unsigned long long, ...))[6];",
+    "nombre": "d293",
+    "tipo": "signed char *const (*const (const bool *, unsigned long long, ...))[6]"
+   },
+   {
+    "texto": "extern Fn const d294;",
+    "nombre": "d294",
+    "tipo": null
+   },
+   {
+    "texto": "typedef unsigned d295(float const [6]);",
+    "nombre": "d295",
+    "tipo": "unsigned int (const float *)"
+   },
+   {
+    "texto": "extern float (d296)[5];",
+    "nombre": "d296",
+    "tipo": "float[5]"
+   },
+   {
+    "texto": "extern volatile unsigned long long (*d297[7][4])[7];",
+    "nombre": "d297",
+    "tipo": "volatile unsigned long long (*[7][4])[7]"
+   },
+   {
+    "texto": "extern const struct S(**d298[][8])[3];",
+    "nombre": "d298",
+    "tipo": "const struct S (**[][8])[3]"
+   },
+   {
+    "texto": "signed char const ***const**d299;",
+    "nombre": "d299",
+    "tipo": "const signed char ***const **"
+   },
+   {
+    "texto": "extern const void(*const(*d300[7])[9])[5];",
+    "nombre": "d300",
+    "tipo": null
+   },
+   {
+    "texto": "typedef int const *const(*const*const d301)(bool*restrict(struct S **const, unsigned, Puntero *, ...), volatile struct S);",
+    "nombre": "d301",
+    "tipo": "const int *const (*const *const)(bool *restrict (*)(struct S **, unsigned int, int **, ...), struct S)"
+   },
+   {
+    "texto": "unsigned long long**restrict*const*const*d302;",
+    "nombre": "d302",
+    "tipo": "unsigned long long **restrict *const *const *"
+   },
+   {
+    "texto": "extern unsigned long long(*const d303(unsigned [3][2]))[6];",
+    "nombre": "d303",
+    "tipo": "unsigned long long (*const (unsigned int (*)[2]))[6]"
+   },
+   {
+    "texto": "extern signed char *d304;",
+    "nombre": "d304",
+    "tipo": "signed char *"
+   },
+   {
+    "texto": "Fn*(*d305)[7];",
+    "nombre": "d305",
+    "tipo": "int (*(*)[7])(double)"
+   },
+   {
+    "texto": "void const *d306;",
+    "nombre": "d306",
+    "tipo": "const void *"
+   },
+   {
+    "texto": "extern long long int *d307;",
+    "nombre": "d307",
+    "tipo": "long long *"
+   },
+   {
+    "texto": "extern struct S *d308;",
+    "nombre": "d308",
+    "tipo": "struct S *"
+   },
+   {
+    "texto": "const PFn d309;",
+    "nombre": "d309",
+    "tipo": "void (*const)(int)"
+   },
+   {
+    "texto": "extern Puntero *volatile*const(*d310)(unsigned [6], const volatile char *[8]);",
+    "nombre": "d310",
+    "tipo": "int **volatile *const (*)(unsigned int *, const volatile char **)"
+   },
+   {
+    "texto": "const double d311;",
+    "nombre": "d311",
+    "tipo": "const double"
+   },
+   {
+    "texto": "extern bool ****d312[2];",
+    "nombre": "d312",
+    "tipo": "bool ****[2]"
+   },
+   {
+    "texto": "extern char*const d313[0];",
+    "nombre": "d313",
+    "tipo": null
+   },
+   {
+    "texto": "unsigned long long(**volatile restrict d314(Puntero(long double*p0(float, struct S p1), void, void)(long int unsigned [8], signed char*volatile, unsigned long), struct Q, bool p2[6]))[2];",
+    "nombre": "d314",
+    "tipo": null
+   },
+   {
+    "texto": "Fn *d315[6];",
+    "nombre": "d315",
+    "tipo": "int (*[6])(double)"
+   },
+   {
+    "texto": "extern struct S(**const(*d316)(void))[6];",
+    "nombre": "d316",
+    "tipo": "struct S (**const (*)(void))[6]"
+   },
+   {
+    "texto": "extern char ***d317[5];",
+    "nombre": "d317",
+    "tipo": "char ***[5]"
+   },
+   {
+    "texto": "typedef unsigned long long(*(d318)[4])[7][1];",
+    "nombre": "d318",
+    "tipo": "unsigned long long (*[4])[7][1]"
+   },
+   {
+    "texto": "bool d319;",
+    "nombre": "d319",
+    "tipo": "bool"
+   },
+   {
+    "texto": "volatile short int (**d320)[9];",
+    "nombre": "d320",
+    "tipo": "volatile short (**)[9]"
+   },
+   {
+    "texto": "extern unsigned(**const**d321)();",
+    "nombre": "d321",
+    "tipo": "unsigned int (**const **)(void)"
+   },
+   {
+    "texto": "extern char const d322(long int unsigned ());",
+    "nombre": "d322",
+    "tipo": "const char (unsigned long (*)(void))"
+   },
+   {
+    "texto": "typedef long long int*d323;",
+    "nombre": "d323",
+    "tipo": "long long *"
+   },
+   {
+    "texto": "extern const bool *const(*(*d324)[1])[5];",
+    "nombre": "d324",
+    "tipo": "const bool *const (*(*)[1])[5]"
+   },
+   {
+    "texto": "struct S const*const d325[2];",
+    "nombre": "d325",
+    "tipo": "const struct S *const[2]"
+   },
+   {
+    "texto": "extern PFn d326;",
+    "nombre": "d326",
+    "tipo": "void (*)(int)"
+   },
+   {
+    "texto": "extern unsigned long (*const*const*const d327)[8][9];",
+    "nombre": "d327",
+    "tipo": "unsigned long (*const *const *const)[8][9]"
+   },
+   {
+    "texto": "extern Fn (*d328)(struct S p0, unsigned long p1[5], bool p2);",
+    "nombre": "d328",
+    "tipo": null
+   },
+   {
+    "texto": "float*const(*(*const d329)(void))(long double (*)[3], double p1);",
+    "nombre": "d329",
+    "tipo": "float *const (*(*const)(void))(long double (*)[3], double)"
+   },
+   {
+    "texto": "extern long long int**const*d330(struct S p0, double, const float*p2);",
+    "nombre": "d330",
+    "tipo": "long long **const *(struct S, double, const float *)"
+   },
+   {
+    "texto": "extern long *d331;",
+    "nombre": "d331",
+    "tipo": "long *"
+   },
+   {
+    "texto": "extern void *const***const d332;",
+    "nombre": "d332",
+    "tipo": "void *const ***const"
+   },
+   {
+    "texto": "PFn*(*d333[])[5];",
+    "nombre": "d333",
+    "tipo": "void (**(*[])[5])(int)"
+   },
+   {
+    "texto": "const short int(*volatile(*d334)[0])[8][4];",
+    "nombre": "d334",
+    "tipo": null
+   },
+   {
+    "texto": "extern float d335[1][5];",
+    "nombre": "d335",
+    "tipo": "float[1][5]"
+   },
+   {
+    "texto": "extern float volatile (*const*d336[7][3])[5];",
+    "nombre": "d336",
+    "tipo": "volatile float (*const *[7][3])[5]"
+   },
+   {
+    "texto": "extern long d337[9][];",
+    "nombre": "d337",
+    "tipo": null
+   },
+   {
+    "texto": "extern const unsigned (*(*d338[5])(signed char *const p0, int p1(void), Cadena [1]))[1];",
+    "nombre": "d338",
+    "tipo": "const unsigned int (*(*[5])(signed char *, int (*)(void), const char **))[1]"
+   },
+   {
+    "texto": "extern const Fila(*d339)[8];",
+    "nombre": "d339",
+    "tipo": "const int (*)[8][3]"
+   },
+   {
+    "texto": "extern void d340;",
+    "nombre": "d340",
+    "tipo": "void"
+   },
+   {
+    "texto": "extern int const *const*volatile restrict*const d341;",
+    "nombre": "d341",
+    "tipo": "const int *const *volatile restrict *const"
+   },
+   {
+    "texto": "extern int const*restrict(*(*const d342)[2])[1];",
+    "nombre": "d342",
+    "tipo": "const int *restrict (*(*const)[2])[1]"
+   },
+   {
+    "texto": "extern struct S*const(**d343)[4];",
+    "nombre": "d343",
+    "tipo": "struct S *const (**)[4]"
+   },
+   {
+    "texto": "struct S d344;",
+    "nombre": "d344",
+    "tipo": "struct S"
+   },
+   {
+    "texto": "extern float d345;",
+    "nombre": "d345",
+    "tipo": "float"
+   },
+   {
+    "texto": "enum E *const**const d346(bool*volatile p0, long long int (const Cadena**, Puntero p1, char const));",
+    "nombre": "d346",
+    "tipo": "enum E *const **const (bool *, long long (*)(const char *const **, int *, char))"
+   },
+   {
+    "texto": "double*(*restrict d347[9])(struct Q p0, long double p1, void const);",
+    "nombre": "d347",
+    "tipo": null
+   },
+   {
+    "texto": "extern signed char const*const*const d348;",
+    "nombre": "d348",
+    "tipo": "const signed char *const *const"
+   },
+   {
+    "texto": "extern struct S (*d349)[3][4];",
+    "nombre": "d349",
+    "tipo": "struct S (*)[3][4]"
+   },
+   {
+    "texto": "extern struct S *const(**d350)(bool *p0[7], Cadena const *);",
+    "nombre": "d350",
+    "tipo": "struct S *const (**)(bool **, const char *const *)"
+   },
+   {
+    "texto": "extern unsigned *restrict*const**volatile d351;",
+    "nombre": "d351",
+    "tipo": "unsigned int *restrict *const **volatile"
+   },
+   {
+    "texto": "extern struct S d352[9][4];",
+    "nombre": "d352",
+    "tipo": "struct S[9][4]"
+   },
+   {
+    "texto": "extern long int unsigned*(*d353)(unsigned long, PFn const p1[1]);",
+    "nombre": "d353",
+    "tipo": "unsigned long *(*)(unsigned long, void (*const *)(int))"
+   },
+   {
+    "texto": "extern const signed char *const*d354;",
+    "nombre": "d354",
+    "tipo": "const signed char *const *"
+   },
+   {
+    "texto": "typedef unsigned long d355[8];",
+    "nombre": "d355",
+    "tipo": "unsigned long[8]"
+   },
+   {
+    "texto": "int d356(void const(*p0)[6]);",
+    "nombre": "d356",
+    "tipo": null
+   },
+   {
+    "texto": "Fn const d357[1];",
+    "nombre": "d357",
+    "tipo": null
+   },
+   {
+    "texto": "extern long const**d358;",
+    "nombre": "d358",
+    "tipo": "const long **"
+   },
+   {
+    "texto": "const unsigned long long (*d359)[];",
+    "nombre": "d359",
+    "tipo": "const unsigned long long (*)[]"
+   },
+   {
+    "texto": "extern PFn *d360[6];",
+    "nombre": "d360",
+    "tipo": "void (**[6])(int)"
+   },
+   {
+    "texto": "extern long double**const d361(long *p0, int p1, unsigned);",
+    "nombre": "d361",
+    "tipo": "long double **const (long *, int, unsigned int)"
+   },
+   {
+    "texto": "short int d362(float p0[8][4]);",
+    "nombre": "d362",
+    "tipo": "short (float (*)[4])"
+   },
+   {
+    "texto": "extern long long int (**const*const*const d363)[4];",
+    "nombre": "d363",
+    "tipo": "long long (**const *const *const)[4]"
+   },
+   {
+    "texto": "extern char*(*const volatile d364[6][8])(PFn**, unsigned long, void p2);",
+    "nombre": "d364",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned (*volatile d365)[4];",
+    "nombre": "d365",
+    "tipo": "unsigned int (*volatile)[4]"
+   },
+   {
+    "texto": "extern bool *d366;",
+    "nombre": "d366",
+    "tipo": "bool *"
+   },
+   {
+    "texto": "extern Entero*volatile(*const d367)[5];",
+    "nombre": "d367",
+    "tipo": "int *volatile (*const)[5]"
+   },
+   {
+    "texto": "extern struct S d368[5];",
+    "nombre": "d368",
+    "tipo": "struct S[5]"
+   },
+   {
+    "texto": "Puntero *const(*d369[4][9])[8];",
+    "nombre": "d369",
+    "tipo": "int **const (*[4][9])[8]"
+   },
+   {
+    "texto": "extern long long int (*const**const d370)(volatile unsigned **restrict, double(*)[9], int);",
+    "nombre": "d370",
+    "tipo": "long long (*const **const)(volatile unsigned int **, double (*)[9], int)"
+   },
+   {
+    "texto": "extern const short int(*d371)(long*(long int unsigned), long int unsigned *const p1, unsigned long long*[7]);",
+    "nombre": "d371",
+    "tipo": "const short (*)(long *(*)(unsigned long), unsigned long *, unsigned long long **)"
+   },
+   {
+    "texto": "extern bool*d372[4];",
+    "nombre": "d372",
+    "tipo": "bool *[4]"
+   },
+   {
+    "texto": "typedef Entero const *(*d373[2])[2];",
+    "nombre": "d373",
+    "tipo": "const int *(*[2])[2]"
+   },
+   {
+    "texto": "extern unsigned long d374;",
+    "nombre": "d374",
+    "tipo": "unsigned long"
+   },
+   {
+    "texto": "extern const long double(*(*const d375)[8][3])(long long int*p0);",
+    "nombre": "d375",
+    "tipo": "const long double (*(*const)[8][3])(long long *)"
+   },
+   {
+    "texto": "typedef void *(*const*(d376)[3])[6];",
+    "nombre": "d376",
+    "tipo": "void *(*const *[3])[6]"
+   },
+   {
+    "texto": "typedef const double*const volatile*const volatile*d377[];",
+    "nombre": "d377",
+    "tipo": "const double *const volatile *const volatile *[]"
+   },
+   {
+    "texto": "struct S *(*const d378[5][7])(struct Q*const*p0, unsigned long long *p1(long double (unsigned long p0, enum E, long p2), struct S const**p1));",
+    "nombre": "d378",
+    "tipo": "struct S *(*const[5][7])(struct Q *const *, unsigned long long *(*)(long double (*)(unsigned long, enum E, long), const struct S **))"
+   },
+   {
+    "texto": "extern Entero*d379[3];",
+    "nombre": "d379",
+    "tipo": "int *[3]"
+   },
+   {
+    "texto": "long int unsigned d380;",
+    "nombre": "d380",
+    "tipo": "unsigned long"
+   },
+   {
+    "texto": "extern struct S *(**const volatile d381)(long long int p0);",
+    "nombre": "d381",
+    "tipo": "struct S *(**const volatile)(long long)"
+   },
+   {
+    "texto": "double *(d382)(Cadena p0(struct S *, struct S(*)(signed char), double *volatile*), unsigned**p1);",
+    "nombre": "d382",
+    "tipo": "double *(const char *(*)(struct S *, struct S (*)(signed char), double *volatile *), unsigned int **)"
+   },
+   {
+    "texto": "double volatile d383;",
+    "nombre": "d383",
+    "tipo": "volatile double"
+   },
+   {
+    "texto": "extern Puntero*(*const(*d384)(Puntero **const, bool p1, long long int [6][1]))[2];",
+    "nombre": "d384",
+    "tipo": "int **(*const (*)(int ***, bool, long long (*)[1]))[2]"
+   },
+   {
+    "texto": "extern PFn d385[7];",
+    "nombre": "d385",
+    "tipo": "void (*[7])(int)"
+   },
+   {
+    "texto": "long const volatile *d386(float (long long int volatile p0));",
+    "nombre": "d386",
+    "tipo": "const volatile long *(float (*)(long long))"
+   },
+   {
+    "texto": "double *restrict d387;",
+    "nombre": "d387",
+    "tipo": "double *restrict"
+   },
+   {
+    "texto": "extern double**d388(double(p0)[9][5]);",
+    "nombre": "d388",
+    "tipo": "double **(double (*)[5])"
+   },
+   {
+    "texto": "extern struct S *(*d389[4][1])(long double(void));",
+    "nombre": "d389",
+    "tipo": "struct S *(*[4][1])(long double (*)(void))"
+   },
+   {
+    "texto": "const PFn (*restrict d390(const Cadena (struct S const *p0, struct S, long int unsigned **const p2), unsigned long (*const)(unsigned const p0, const long int unsigned *), ...))(Entero **p0, struct S*restrict, const float*);",
+    "nombre": "d390",
+    "tipo": null
+   },
+   {
+    "texto": "const unsigned long long*(**const d391)[3][5];",
+    "nombre": "d391",
+    "tipo": "const unsigned long long *(**const)[3][5]"
+   },
+   {
+    "texto": "unsigned const***d392;",
+    "nombre": "d392",
+    "tipo": "const unsigned int ***"
+   },
+   {
+    "texto": "struct Q (*const d393[K*2])(PFn (*const restrict)(Fila p0, const bool p1, void *), struct Q *p1, Puntero *(float **, float (*p1)[5], long double*[]));",
+    "nombre": "d393",
+    "tipo": null
+   },
+   {
+    "texto": "extern Cadena*const*d394;",
+    "nombre": "d394",
+    "tipo": "const char **const *"
+   },
+   {
+    "texto": "enum E (**d395)(Cadena*, volatile bool p1, unsigned*[4]);",
+    "nombre": "d395",
+    "tipo": "enum E (**)(const char **, bool, unsigned int **)"
+   },
+   {
+    "texto": "extern int *d396;",
+    "nombre": "d396",
+    "tipo": "int *"
+   },
+   {
+    "texto": "extern signed char**volatile(*d397(bool volatile *const p0[2], unsigned long *, Entero))[7];",
+    "nombre": "d397",
+    "tipo": "signed char **volatile (*(volatile bool *const *, unsigned long *, int))[7]"
+   },
+   {
+    "texto": "void (*const*const*d398[4])(unsigned *[5]);",
+    "nombre": "d398",
+    "tipo": "void (*const *const *[4])(unsigned int **)"
+   },
+   {
+    "texto": "typedef volatile unsigned long long **const**d399;",
+    "nombre": "d399",
+    "tipo": "volatile unsigned long long **const **"
+   },
+   {
+    "texto": "extern void **d400[1];",
+    "nombre": "d400",
+    "tipo": "void **[1]"
+   },
+   {
+    "texto": "extern char(**const d401(long long int const*p0[4], struct S (void *), const long double p2))[3];",
+    "nombre": "d401",
+    "tipo": "char (**const (const long long **, struct S (*)(void *), long double))[3]"
+   },
+   {
+    "texto": "extern long long int(*(*d402)[])(unsigned long long p0, short int (long long int const*, char p1[6]), const signed char p2);",
+    "nombre": "d402",
+    "tipo": "long long (*(*)[])(unsigned long long, short (*)(const long long *, char *), signed char)"
+   },
+   {
+    "texto": "struct S (*(*d403)[7])[];",
+    "nombre": "d403",
+    "tipo": "struct S (*(*)[7])[]"
+   },
+   {
+    "texto": "extern void d404;",
+    "nombre": "d404",
+    "tipo": "void"
+   },
+   {
+    "texto": "extern struct S d405;",
+    "nombre": "d405",
+    "tipo": "struct S"
+   },
+   {
+    "texto": "bool const ***d406[8];",
+    "nombre": "d406",
+    "tipo": "const bool ***[8]"
+   },
+   {
+    "texto": "unsigned (*const*d407)[8];",
+    "nombre": "d407",
+    "tipo": "unsigned int (*const *)[8]"
+   },
+   {
+    "texto": "typedef PFn d408(short int(void));",
+    "nombre": "d408",
+    "tipo": "void (*(short (*)(void)))(int)"
+   },
+   {
+    "texto": "void d409[8];",
+    "nombre": "d409",
+    "tipo": null
+   },
+   {
+    "texto": "volatile struct Q**d410(Fila*[], Puntero [6], float const p2[9]);",
+    "nombre": "d410",
+    "tipo": "volatile struct Q **(int (**)[3], int **, const float *)"
+   },
+   {
+    "texto": "extern struct S*const d411;",
+    "nombre": "d411",
+    "tipo": "struct S *const"
+   },
+   {
+    "texto": "extern unsigned long *const volatile d412;",
+    "nombre": "d412",
+    "tipo": "unsigned long *const volatile"
+   },
+   {
+    "texto": "extern enum E (d413)[7];",
+    "nombre": "d413",
+    "tipo": "enum E[7]"
+   },
+   {
+    "texto": "signed char*const(*const*d414)[7][2];",
+    "nombre": "d414",
+    "tipo": "signed char *const (*const *)[7][2]"
+   },
+   {
+    "texto": "extern const PFn d415;",
+    "nombre": "d415",
+    "tipo": "void (*const)(int)"
+   },
+   {
+    "texto": "extern void(***d416(double [7], signed char*volatile[], struct S const))[1];",
+    "nombre": "d416",
+    "tipo": null
+   },
+   {
+    "texto": "extern long double *const*d417(struct S p0);",
+    "nombre": "d417",
+    "tipo": "long double *const *(struct S)"
+   },
+   {
+    "texto": "extern unsigned long long const**d418(volatile unsigned *);",
+    "nombre": "d418",
+    "tipo": "const unsigned long long **(volatile unsigned int *)"
+   },
+   {
+    "texto": "extern const bool*const(*d419)(float);",
+    "nombre": "d419",
+    "tipo": "const bool *const (*)(float)"
+   },
+   {
+    "texto": "Fila *restrict d420;",
+    "nombre": "d420",
+    "tipo": "int (*restrict)[3]"
+   },
+   {
+    "texto": "extern const short int *volatile(*(*d421)[K])(long double);",
+    "nombre": "d421",
+    "tipo": "const short *volatile (*(*)[4])(long double)"
+   },
+   {
+    "texto": "signed char(*(*d422)[5])[2];",
+    "nombre": "d422",
+    "tipo": "signed char (*(*)[5])[2]"
+   },
+   {
+    "texto": "typedef float d423;",
+    "nombre": "d423",
+    "tipo": "float"
+   },
+   {
+    "texto": "extern bool d424[5];",
+    "nombre": "d424",
+    "tipo": "bool[5]"
+   },
+   {
+    "texto": "typedef const void**(*restrict d425)(const enum E *, bool*volatile*p1);",
+    "nombre": "d425",
+    "tipo": null
+   },
+   {
+    "texto": "extern struct S d426;",
+    "nombre": "d426",
+    "tipo": "struct S"
+   },
+   {
+    "texto": "typedef int const *const(**d427[9])[];",
+    "nombre": "d427",
+    "tipo": "const int *const (**[9])[]"
+   },
+   {
+    "texto": "extern enum E *(*volatile restrict*d428[9])(double *p0);",
+    "nombre": "d428",
+    "tipo": null
+   },
+   {
+    "texto": "extern long double (*d429[3])(Fila p0);",
+    "nombre": "d429",
+    "tipo": "long double (*[3])(int *)"
+   },
+   {
+    "texto": "extern signed char d430;",
+    "nombre": "d430",
+    "tipo": "signed char"
+   },
+   {
+    "texto": "extern long(*d431)[7][3];",
+    "nombre": "d431",
+    "tipo": "long (*)[7][3]"
+   },
+   {
+    "texto": "extern volatile unsigned long*d432[7];",
+    "nombre": "d432",
+    "tipo": "volatile unsigned long *[7]"
+   },
+   {
+    "texto": "extern unsigned long (*restrict(*d433(struct Q p0, unsigned long, unsigned long long p2))(int *p0(long long int (*const p0)[8])))[5];",
+    "nombre": "d433",
+    "tipo": "unsigned long (*restrict (*(struct Q, unsigned long, unsigned long long))(int *(*)(long long (*)[8])))[5]"
+   },
+   {
+    "texto": "extern int**const d434;",
+    "nombre": "d434",
+    "tipo": "int **const"
+   },
+   {
+    "texto": "Entero*(**d435)[1];",
+    "nombre": "d435",
+    "tipo": "int *(**)[1]"
+   },
+   {
+    "texto": "extern Fila *d436[1];",
+    "nombre": "d436",
+    "tipo": "int (*[1])[3]"
+   },
+   {
+    "texto": "extern unsigned(*const*d437[7])(void *volatile p0, void, long long int const p2);",
+    "nombre": "d437",
+    "tipo": null
+   },
+   {
+    "texto": "extern Fila const *(*const(*d438)[7])[5];",
+    "nombre": "d438",
+    "tipo": "const int (*(*const (*)[7])[5])[3]"
+   },
+   {
+    "texto": "volatile long **const*d439(bool p0, long long int (*)(unsigned long p0(double, double p1), long long int, void*));",
+    "nombre": "d439",
+    "tipo": "volatile long **const *(bool, long long (*)(unsigned long (*)(double, double), long long, void *))"
+   },
+   {
+    "texto": "typedef Fn const(**d440)[8][4];",
+    "nombre": "d440",
+    "tipo": null
+   },
+   {
+    "texto": "extern const bool d441;",
+    "nombre": "d441",
+    "tipo": "const bool"
+   },
+   {
+    "texto": "void *d442;",
+    "nombre": "d442",
+    "tipo": "void *"
+   },
+   {
+    "texto": "Puntero const (*d443(struct S (unsigned long long*p0, short int *), float [9]))(const long long int p0(const long*p0(float, signed char, int p2), const long, unsigned const p2));",
+    "nombre": "d443",
+    "tipo": "int *const (*(struct S (*)(unsigned long long *, short *), float *))(const long long (*)(const long *(*)(float, signed char, int), long, unsigned int))"
+   },
+   {
+    "texto": "extern long long int *d444;",
+    "nombre": "d444",
+    "tipo": "long long *"
+   },
+   {
+    "texto": "long d445[1][8][2][2];",
+    "nombre": "d445",
+    "tipo": "long[1][8][2][2]"
+   },
+   {
+    "texto": "unsigned const **volatile*d446;",
+    "nombre": "d446",
+    "tipo": "const unsigned int **volatile *"
+   },
+   {
+    "texto": "extern Puntero *(*const d447)(unsigned long (*)[9], ...);",
+    "nombre": "d447",
+    "tipo": "int **(*const)(unsigned long (*)[9], ...)"
+   },
+   {
+    "texto": "int*restrict d448(PFn, long int unsigned *, struct S);",
+    "nombre": "d448",
+    "tipo": "int *restrict (void (*)(int), unsigned long *, struct S)"
+   },
+   {
+    "texto": "extern signed char d449;",
+    "nombre": "d449",
+    "tipo": "signed char"
+   },
+   {
+    "texto": "extern struct S d450;",
+    "nombre": "d450",
+    "tipo": "struct S"
+   },
+   {
+    "texto": "typedef unsigned *const d451;",
+    "nombre": "d451",
+    "tipo": "unsigned int *const"
+   },
+   {
+    "texto": "extern Cadena**const d452[4][3];",
+    "nombre": "d452",
+    "tipo": "const char ***const[4][3]"
+   },
+   {
+    "texto": "typedef short int *(*d453[8])[5][3];",
+    "nombre": "d453",
+    "tipo": "short *(*[8])[5][3]"
+   },
+   {
+    "texto": "extern unsigned (*d454)[6];",
+    "nombre": "d454",
+    "tipo": "unsigned int (*)[6]"
+   },
+   {
+    "texto": "extern Fn *(*(*d455)[5])(const long int unsigned [2], struct S const *const*const p1, enum E);",
+    "nombre": "d455",
+    "tipo": "int (*(*(*)[5])(const unsigned long *, const struct S *const *, enum E))(double)"
+   },
+   {
+    "texto": "extern long long int *(*d456)[5];",
+    "nombre": "d456",
+    "tipo": "long long *(*)[5]"
+   },
+   {
+    "texto": "extern bool **d457;",
+    "nombre": "d457",
+    "tipo": "bool **"
+   },
+   {
+    "texto": "typedef struct S d458;",
+    "nombre": "d458",
+    "tipo": "struct S"
+   },
+   {
+    "texto": "extern long double **d459;",
+    "nombre": "d459",
+    "tipo": "long double **"
+   },
+   {
+    "texto": "typedef void const*(*d460)(double p0, signed char const p1);",
+    "nombre": "d460",
+    "tipo": "const void *(*)(double, signed char)"
+   },
+   {
+    "texto": "char const(*const(*d461[9])[3])(void (*p0)[9], const struct Q, void const);",
+    "nombre": "d461",
+    "tipo": null
+   },
+   {
+    "texto": "extern void(*d462)[1];",
+    "nombre": "d462",
+    "tipo": null
+   },
+   {
+    "texto": "extern volatile struct S (**const d463)[9];",
+    "nombre": "d463",
+    "tipo": "volatile struct S (**const)[9]"
+   },
+   {
+    "texto": "extern char ***(d464)(int);",
+    "nombre": "d464",
+    "tipo": "char ***(int)"
+   },
+   {
+    "texto": "extern signed char d465[7][1][5];",
+    "nombre": "d465",
+    "tipo": "signed char[7][1][5]"
+   },
+   {
+    "texto": "extern struct Q*const(*const*d466[3])(const int*restrict(struct S (long double p0), struct Q volatile *(float const p0, signed char, char)));",
+    "nombre": "d466",
+    "tipo": "struct Q *const (*const *[3])(const int *restrict (*)(struct S (*)(long double), volatile struct Q *(*)(float, signed char, char)))"
+   },
+   {
+    "texto": "short int ***d467;",
+    "nombre": "d467",
+    "tipo": "short ***"
+   },
+   {
+    "texto": "extern Puntero volatile *d468(struct S const, long double p1, void p2);",
+    "nombre": "d468",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned long const d469[6];",
+    "nombre": "d469",
+    "tipo": "const unsigned long[6]"
+   },
+   {
+    "texto": "const long int unsigned (*const d470[4])(double, double (*)(signed char const));",
+    "nombre": "d470",
+    "tipo": "const unsigned long (*const[4])(double, double (*)(signed char))"
+   },
+   {
+    "texto": "volatile unsigned long long(*d471)[6];",
+    "nombre": "d471",
+    "tipo": "volatile unsigned long long (*)[6]"
+   },
+   {
+    "texto": "extern const void (*(*const volatile d472(long long int, void volatile ()))[7])(unsigned long long *const);",
+    "nombre": "d472",
+    "tipo": "const void (*(*const volatile (long long, volatile void (*)(void)))[7])(unsigned long long *)"
+   },
+   {
+    "texto": "extern unsigned long long ****d473[1];",
+    "nombre": "d473",
+    "tipo": "unsigned long long ****[1]"
+   },
+   {
+    "texto": "extern Cadena const**const d474(struct Q, bool(*p1)[7], long double p2(const Puntero *const(unsigned long long const p0, enum E), struct S *, const short int (*)[5]));",
+    "nombre": "d474",
+    "tipo": "const char *const **const (struct Q, bool (*)[7], long double (*)(int *const *const (*)(unsigned long long, enum E), struct S *, const short (*)[5]))"
+   },
+   {
+    "texto": "extern void const*(***d475)[4];",
+    "nombre": "d475",
+    "tipo": "const void *(***)[4]"
+   },
+   {
+    "texto": "extern Cadena *const(*d476)(struct Q [8], char**p1);",
+    "nombre": "d476",
+    "tipo": null
+   },
+   {
+    "texto": "long long int *const d477;",
+    "nombre": "d477",
+    "tipo": "long long *const"
+   },
+   {
+    "texto": "extern const Puntero d478;",
+    "nombre": "d478",
+    "tipo": "int *const"
+   },
+   {
+    "texto": "enum E **d479(long double*[], unsigned long (*)(struct S const p0));",
+    "nombre": "d479",
+    "tipo": "enum E **(long double **, unsigned long (*)(struct S))"
+   },
+   {
+    "texto": "const float *const(*d480)[5];",
+    "nombre": "d480",
+    "tipo": "const float *const (*)[5]"
+   },
+   {
+    "texto": "long long int ***const d481;",
+    "nombre": "d481",
+    "tipo": "long long ***const"
+   },
+   {
+    "texto": "extern double *const***restrict d482[3];",
+    "nombre": "d482",
+    "tipo": "double *const ***restrict[3]"
+   },
+   {
+    "texto": "Fila *(*const restrict d483[8])[1][3];",
+    "nombre": "d483",
+    "tipo": "int (*(*const restrict[8])[1][3])[3]"
+   },
+   {
+    "texto": "extern unsigned long long(*(*volatile d484(signed char*p0, Fn*p1, struct S const(long long int *volatile[6], long long int [5](struct S, const volatile int, struct S p2))))())[1];",
+    "nombre": "d484",
+    "tipo": null
+   },
+   {
+    "texto": "extern double *d485;",
+    "nombre": "d485",
+    "tipo": "double *"
+   },
+   {
+    "texto": "typedef volatile long double d486(struct Q *const, unsigned long long p1, const struct S [2]);",
+    "nombre": "d486",
+    "tipo": "volatile long double (struct Q *, unsigned long long, const struct S *)"
+   },
+   {
+    "texto": "long *const****d487;",
+    "nombre": "d487",
+    "tipo": "long *const ****"
+   },
+   {
+    "texto": "extern struct S const **(*const d488)[8];",
+    "nombre": "d488",
+    "tipo": "const struct S **(*const)[8]"
+   },
+   {
+    "texto": "typedef short int **const(*d489(Entero*, Cadena*volatile restrict*))(void);",
+    "nombre": "d489",
+    "tipo": "short **const (*(int *, const char **volatile restrict *))(void)"
+   },
+   {
+    "texto": "float d490[1];",
+    "nombre": "d490",
+    "tipo": "float[1]"
+   },
+   {
+    "texto": "extern struct Q d491[7];",
+    "nombre": "d491",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned long long d492;",
+    "nombre": "d492",
+    "tipo": "unsigned long long"
+   },
+   {
+    "texto": "extern int *d493;",
+    "nombre": "d493",
+    "tipo": "int *"
+   },
+   {
+    "texto": "char **(*d494)[2];",
+    "nombre": "d494",
+    "tipo": "char **(*)[2]"
+   },
+   {
+    "texto": "extern long long int const d495;",
+    "nombre": "d495",
+    "tipo": "const long long"
+   },
+   {
+    "texto": "extern char *restrict d496;",
+    "nombre": "d496",
+    "tipo": "char *restrict"
+   },
+   {
+    "texto": "extern Fila(**(*d497)(const long int unsigned, short int **const))[5];",
+    "nombre": "d497",
+    "tipo": "int (**(*)(unsigned long, short **))[5][3]"
+   },
+   {
+    "texto": "short int*(*d498)[5];",
+    "nombre": "d498",
+    "tipo": "short *(*)[5]"
+   },
+   {
+    "texto": "unsigned long long volatile *(**volatile*d499)[7];",
+    "nombre": "d499",
+    "tipo": "volatile unsigned long long *(**volatile *)[7]"
+   },
+   {
+    "texto": "extern long long int*d500;",
+    "nombre": "d500",
+    "tipo": "long long *"
+   },
+   {
+    "texto": "extern float (*d501)(struct S, struct Q p1, long double*const, ...);",
+    "nombre": "d501",
+    "tipo": "float (*)(struct S, struct Q, long double *, ...)"
+   },
+   {
+    "texto": "extern unsigned long long *d502[5];",
+    "nombre": "d502",
+    "tipo": "unsigned long long *[5]"
+   },
+   {
+    "texto": "extern float *const**d503;",
+    "nombre": "d503",
+    "tipo": "float *const **"
+   },
+   {
+    "texto": "long long int **d504(const int *p0(char**restrict));",
+    "nombre": "d504",
+    "tipo": "long long **(const int *(*)(char **))"
+   },
+   {
+    "texto": "extern unsigned (**d505[3])[];",
+    "nombre": "d505",
+    "tipo": "unsigned int (**[3])[]"
+   },
+   {
+    "texto": "extern const long double *const**d506;",
+    "nombre": "d506",
+    "tipo": "const long double *const **"
+   },
+   {
+    "texto": "char(*d507)[2];",
+    "nombre": "d507",
+    "tipo": "char (*)[2]"
+   },
+   {
+    "texto": "extern volatile void **(*volatile d508)(double p0);",
+    "nombre": "d508",
+    "tipo": "volatile void **(*volatile)(double)"
+   },
+   {
+    "texto": "long long int d509[4];",
+    "nombre": "d509",
+    "tipo": "long long[4]"
+   },
+   {
+    "texto": "extern int const volatile *const d510(float *p0);",
+    "nombre": "d510",
+    "tipo": "const volatile int *const (float *)"
+   },
+   {
+    "texto": "extern bool d511[1+2];",
+    "nombre": "d511",
+    "tipo": "bool[3]"
+   },
+   {
+    "texto": "const Fn d512[][4];",
+    "nombre": "d512",
+    "tipo": null
+   },
+   {
+    "texto": "Fn *(*const d513)(void, unsigned long volatile(*p1)[6], long int unsigned*const(char *p0, long long int *const p1, bool (*const)(struct S, struct S volatile, int p2)));",
+    "nombre": "d513",
+    "tipo": null
+   },
+   {
+    "texto": "typedef long long int d514;",
+    "nombre": "d514",
+    "tipo": "long long"
+   },
+   {
+    "texto": "enum E d515;",
+    "nombre": "d515",
+    "tipo": "enum E"
+   },
+   {
+    "texto": "extern float (*d516(struct Q))[3];",
+    "nombre": "d516",
+    "tipo": "float (*(struct Q))[3]"
+   },
+   {
+    "texto": "extern PFn const d517;",
+    "nombre": "d517",
+    "tipo": "void (*const)(int)"
+   },
+   {
+    "texto": "long double const *volatile d518[2][7];",
+    "nombre": "d518",
+    "tipo": "const long double *volatile[2][7]"
+   },
+   {
+    "texto": "extern struct S *d519;",
+    "nombre": "d519",
+    "tipo": "struct S *"
+   },
+   {
+    "texto": "extern char const**d520[7];",
+    "nombre": "d520",
+    "tipo": "const char **[7]"
+   },
+   {
+    "texto": "extern const unsigned long long *const*const d521[4];",
+    "nombre": "d521",
+    "tipo": "const unsigned long long *const *const[4]"
+   },
+   {
+    "texto": "extern bool (**d522)[3];",
+    "nombre": "d522",
+    "tipo": "bool (**)[3]"
+   },
+   {
+    "texto": "extern double*const*d523;",
+    "nombre": "d523",
+    "tipo": "double *const *"
+   },
+   {
+    "texto": "extern signed char d524;",
+    "nombre": "d524",
+    "tipo": "signed char"
+   },
+   {
+    "texto": "extern float volatile *const volatile d525[4];",
+    "nombre": "d525",
+    "tipo": "volatile float *const volatile[4]"
+   },
+   {
+    "texto": "extern Puntero (*const d526(void p0))[1];",
+    "nombre": "d526",
+    "tipo": null
+   },
+   {
+    "texto": "extern Cadena (**d527(double))(long *restrict, struct S*p1(unsigned long long p0, char *const*, char), float [4]);",
+    "nombre": "d527",
+    "tipo": "const char *(**(double))(long *, struct S *(*)(unsigned long long, char *const *, char), float *)"
+   },
+   {
+    "texto": "const void**d528(Entero);",
+    "nombre": "d528",
+    "tipo": "const void **(int)"
+   },
+   {
+    "texto": "const long double *const(*(*d529)(float [2], Puntero (long double p0[9], void *), signed char [5]))(Fila, unsigned long long (*)(bool *p0[], long []));",
+    "nombre": "d529",
+    "tipo": "const long double *const (*(*)(float *, int *(*)(long double *, void *), signed char *))(int *, unsigned long long (*)(bool **, long *))"
+   },
+   {
+    "texto": "extern char*(*d530)[5][9];",
+    "nombre": "d530",
+    "tipo": "char *(*)[5][9]"
+   },
+   {
+    "texto": "typedef int d531;",
+    "nombre": "d531",
+    "tipo": "int"
+   },
+   {
+    "texto": "extern Entero *(*(d532)(unsigned long [8], Fn p1, double [6]))[6];",
+    "nombre": "d532",
+    "tipo": "int *(*(unsigned long *, int (*)(double), double *))[6]"
+   },
+   {
+    "texto": "extern double *const(**d533)(void *p0(long long int, Fila const [8], unsigned long long p2));",
+    "nombre": "d533",
+    "tipo": "double *const (**)(void *(*)(long long, const int (*)[3], unsigned long long))"
+   },
+   {
+    "texto": "extern void**const volatile(**d534)[4];",
+    "nombre": "d534",
+    "tipo": "void **const volatile (**)[4]"
+   },
+   {
+    "texto": "extern PFn *d535(long*);",
+    "nombre": "d535",
+    "tipo": "void (**(long *))(int)"
+   },
+   {
+    "texto": "extern double*const*d536;",
+    "nombre": "d536",
+    "tipo": "double *const *"
+   },
+   {
+    "texto": "extern bool**const(*d537)[7](double(short int *, const long double [5], void(long long int const, struct S)), short int *());",
+    "nombre": "d537",
+    "tipo": null
+   },
+   {
+    "texto": "long double(*const*d538[4])[2];",
+    "nombre": "d538",
+    "tipo": "long double (*const *[4])[2]"
+   },
+   {
+    "texto": "double d539(signed char, Fila const *, struct S const *volatile);",
+    "nombre": "d539",
+    "tipo": "double (signed char, const int (*)[3], const struct S *)"
+   },
+   {
+    "texto": "struct S **const d540(struct Q [7], Fn (Entero **p0, double *const(long long int p0, char const), struct S volatile p2));",
+    "nombre": "d540",
+    "tipo": null
+   },
+   {
+    "texto": "extern volatile int*(*d541)[8];",
+    "nombre": "d541",
+    "tipo": "volatile int *(*)[8]"
+   },
+   {
+    "texto": "extern Puntero const***d542[8];",
+    "nombre": "d542",
+    "tipo": "int *const ***[8]"
+   },
+   {
+    "texto": "bool d543(const unsigned long long p0(Fn *[], float), double **);",
+    "nombre": "d543",
+    "tipo": "bool (const unsigned long long (*)(int (**)(double), float), double **)"
+   },
+   {
+    "texto": "typedef const long int unsigned*const d544(long double ());",
+    "nombre": "d544",
+    "tipo": "const unsigned long *const (long double (*)(void))"
+   },
+   {
+    "texto": "signed char**d545;",
+    "nombre": "d545",
+    "tipo": "signed char **"
+   },
+   {
+    "texto": "extern float*const**const d546;",
+    "nombre": "d546",
+    "tipo": "float *const **const"
+   },
+   {
+    "texto": "extern PFn const *const restrict*d547;",
+    "nombre": "d547",
+    "tipo": "void (*const *const restrict *)(int)"
+   },
+   {
+    "texto": "extern bool *(*d548)(long int unsigned [3], double *const);",
+    "nombre": "d548",
+    "tipo": "bool *(*)(unsigned long *, double *)"
+   },
+   {
+    "texto": "extern enum E *(*d549)[4][4];",
+    "nombre": "d549",
+    "tipo": "enum E *(*)[4][4]"
+   },
+   {
+    "texto": "extern double *(**restrict d550)[1];",
+    "nombre": "d550",
+    "tipo": "double *(**restrict)[1]"
+   },
+   {
+    "texto": "extern signed char **d551;",
+    "nombre": "d551",
+    "tipo": "signed char **"
+   },
+   {
+    "texto": "volatile unsigned long long (**volatile*d552)(unsigned const volatile *);",
+    "nombre": "d552",
+    "tipo": "volatile unsigned long long (**volatile *)(const volatile unsigned int *)"
+   },
+   {
+    "texto": "extern PFn const d553;",
+    "nombre": "d553",
+    "tipo": "void (*const)(int)"
+   },
+   {
+    "texto": "extern unsigned****const volatile d554;",
+    "nombre": "d554",
+    "tipo": "unsigned int ****const volatile"
+   },
+   {
+    "texto": "const int d555;",
+    "nombre": "d555",
+    "tipo": "const int"
+   },
+   {
+    "texto": "extern struct S *const*d556;",
+    "nombre": "d556",
+    "tipo": "struct S *const *"
+   },
+   {
+    "texto": "extern char d557;",
+    "nombre": "d557",
+    "tipo": "char"
+   },
+   {
+    "texto": "void (*const(*d558[7])[7])[7];",
+    "nombre": "d558",
+    "tipo": null
+   },
+   {
+    "texto": "extern double const d559;",
+    "nombre": "d559",
+    "tipo": "const double"
+   },
+   {
+    "texto": "typedef struct Q *const d560;",
+    "nombre": "d560",
+    "tipo": "struct Q *const"
+   },
+   {
+    "texto": "extern unsigned d561[6];",
+    "nombre": "d561",
+    "tipo": "unsigned int[6]"
+   },
+   {
+    "texto": "extern long long int const *const restrict d562[9];",
+    "nombre": "d562",
+    "tipo": "const long long *const restrict[9]"
+   },
+   {
+    "texto": "extern unsigned d563(PFn*p0(long int unsigned*));",
+    "nombre": "d563",
+    "tipo": "unsigned int (void (**(*)(unsigned long *))(int))"
+   },
+   {
+    "texto": "extern unsigned (*const**const restrict*d564)[9];",
+    "nombre": "d564",
+    "tipo": "unsigned int (*const **const restrict *)[9]"
+   },
+   {
+    "texto": "extern bool *d565;",
+    "nombre": "d565",
+    "tipo": "bool *"
+   },
+   {
+    "texto": "extern struct Q*d566[4];",
+    "nombre": "d566",
+    "tipo": "struct Q *[4]"
+   },
+   {
+    "texto": "typedef unsigned long long **d567;",
+    "nombre": "d567",
+    "tipo": "unsigned long long **"
+   },
+   {
+    "texto": "extern long int unsigned (*const**d568[2])[7];",
+    "nombre": "d568",
+    "tipo": "unsigned long (*const **[2])[7]"
+   },
+   {
+    "texto": "extern char volatile ((*d569)[1])[7];",
+    "nombre": "d569",
+    "tipo": "volatile char (*)[1][7]"
+   },
+   {
+    "texto": "extern Fn***d570;",
+    "nombre": "d570",
+    "tipo": "int (***)(double)"
+   },
+   {
+    "texto": "extern const unsigned long *volatile(**const d571(short int p0))(struct S(*const)[9], long p1);",
+    "nombre": "d571",
+    "tipo": "const unsigned long *volatile (**const (short))(struct S (*)[9], long)"
+   },
+   {
+    "texto": "unsigned (*(*d572)[9][8])(char volatile);",
+    "nombre": "d572",
+    "tipo": "unsigned int (*(*)[9][8])(char)"
+   },
+   {
+    "texto": "extern unsigned long long*const restrict(**const d573)(float, unsigned long p1, unsigned long long);",
+    "nombre": "d573",
+    "tipo": "unsigned long long *const restrict (**const)(float, unsigned long, unsigned long long)"
+   },
+   {
+    "texto": "typedef Puntero (*d574(signed char [6]))(bool*[5], struct S *p1(const PFn*const p0), struct S (struct S p0, struct S const (*restrict p1)(long long int)));",
+    "nombre": "d574",
+    "tipo": null
+   },
+   {
+    "texto": "const void**d575(long double (*const)[3], const void, signed char [2][4])(volatile Fn**volatile, const Entero p1, ...);",
+    "nombre": "d575",
+    "tipo": null
+   },
+   {
+    "texto": "const Cadena*const d576;",
+    "nombre": "d576",
+    "tipo": "const char *const *const"
+   },
+   {
+    "texto": "volatile Fn(*(*volatile*const d577)[1+2])[4];",
+    "nombre": "d577",
+    "tipo": null
+   },
+   {
+    "texto": "struct S *(*(*d578)(bool *, int))[9];",
+    "nombre": "d578",
+    "tipo": "struct S *(*(*)(bool *, int))[9]"
+   },
+   {
+    "texto": "PFn const d579(void);",
+    "nombre": "d579",
+    "tipo": "void (*const (void))(int)"
+   },
+   {
+    "texto": "extern Fila volatile d580(long long int, Fn p1[5][2], struct S p2[4]);",
+    "nombre": "d580",
+    "tipo": null
+   },
+   {
+    "texto": "unsigned long (*d581)[4];",
+    "nombre": "d581",
+    "tipo": "unsigned long (*)[4]"
+   },
+   {
+    "texto": "extern enum E const*const d582;",
+    "nombre": "d582",
+    "tipo": "const enum E *const"
+   },
+   {
+    "texto": "extern const unsigned long d583(bool *p0);",
+    "nombre": "d583",
+    "tipo": "const unsigned long (bool *)"
+   },
+   {
+    "texto": "long((*const volatile restrict*const*d584)[2])[5];",
+    "nombre": "d584",
+    "tipo": "long (*const volatile restrict *const *)[2][5]"
+   },
+   {
+    "texto": "extern const struct S *volatile**(d585)[7][];",
+    "nombre": "d585",
+    "tipo": null
+   },
+   {
+    "texto": "extern Fn *(*const d586[3])[4];",
+    "nombre": "d586",
+    "tipo": "int (*(*const[3])[4])(double)"
+   },
+   {
+    "texto": "extern struct S *d587;",
+    "nombre": "d587",
+    "tipo": "struct S *"
+   },
+   {
+    "texto": "extern unsigned long long *(*restrict*d588(Fn p0, void p1(unsigned long long p0, const bool *restrict*, double p2)))[5];",
+    "nombre": "d588",
+    "tipo": "unsigned long long *(*restrict *(int (*)(double), void (*)(unsigned long long, const bool *restrict *, double)))[5]"
+   },
+   {
+    "texto": "extern short int d589;",
+    "nombre": "d589",
+    "tipo": "short"
+   },
+   {
+    "texto": "struct Q (*d590)[1];",
+    "nombre": "d590",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned long d591(struct Q [3], struct S *[9]);",
+    "nombre": "d591",
+    "tipo": null
+   },
+   {
+    "texto": "extern long int unsigned d592;",
+    "nombre": "d592",
+    "tipo": "unsigned long"
+   },
+   {
+    "texto": "long int unsigned const (*(*d593(void p0(char*(unsigned long p0), double *restrict), ...))[4])(Cadena*const, unsigned long [6]);",
+    "nombre": "d593",
+    "tipo": "const unsigned long (*(*(void (*)(char *(*)(unsigned long), double *), ...))[4])(const char **, unsigned long *)"
+   },
+   {
+    "texto": "extern Fn d594;",
+    "nombre": "d594",
+    "tipo": "int (double)"
+   },
+   {
+    "texto": "unsigned long (**const d595)(Puntero *const p0(long*, Entero *[7], short int p2(long p0, void p1)), char *const restrict(short int [1], short int*p1[6], long int unsigned));",
+    "nombre": "d595",
+    "tipo": null
+   },
+   {
+    "texto": "extern Fila const *d596(float (*)[3], Puntero *, signed char *p2);",
+    "nombre": "d596",
+    "tipo": "const int (*(float (*)[3], int **, signed char *))[3]"
+   },
+   {
+    "texto": "typedef const double(*const d597[4])(unsigned *const*const restrict);",
+    "nombre": "d597",
+    "tipo": "const double (*const[4])(unsigned int *const *)"
+   },
+   {
+    "texto": "extern signed char*const*d598;",
+    "nombre": "d598",
+    "tipo": "signed char *const *"
+   },
+   {
+    "texto": "unsigned *d599[9];",
+    "nombre": "d599",
+    "tipo": "unsigned int *[9]"
+   },
+   {
+    "texto": "PFn (**d600(unsigned const p0, float(char [5], unsigned long const p1(volatile long p0, unsigned p1), unsigned), void p2))[4];",
+    "nombre": "d600",
+    "tipo": null
+   },
+   {
+    "texto": "const long double *const d601;",
+    "nombre": "d601",
+    "tipo": "const long double *const"
+   },
+   {
+    "texto": "typedef bool (*const d602)[8];",
+    "nombre": "d602",
+    "tipo": "bool (*const)[8]"
+   },
+   {
+    "texto": "long long int (*const d603(struct S const*p0, Cadena p1, unsigned long long))(short int *p0[8], bool (const struct S(void, const long int unsigned), unsigned long p1, long long int *p2(struct S p0, long const p1)));",
+    "nombre": "d603",
+    "tipo": null
+   },
+   {
+    "texto": "extern struct S **const volatile d604(short int const**, short int);",
+    "nombre": "d604",
+    "tipo": "struct S **const volatile (const short **, short)"
+   },
+   {
+    "texto": "struct S d605;",
+    "nombre": "d605",
+    "tipo": "struct S"
+   },
+   {
+    "texto": "extern long double volatile d606;",
+    "nombre": "d606",
+    "tipo": "volatile long double"
+   },
+   {
+    "texto": "extern char(*d607)[7];",
+    "nombre": "d607",
+    "tipo": "char (*)[7]"
+   },
+   {
+    "texto": "extern long ***const*d608;",
+    "nombre": "d608",
+    "tipo": "long ***const *"
+   },
+   {
+    "texto": "long double (*d609(Entero(*const)(void p0, Puntero), char *p1))(int(unsigned long const), struct Q **, bool*const*);",
+    "nombre": "d609",
+    "tipo": null
+   },
+   {
+    "texto": "double(*d610(void))(long long int*p0);",
+    "nombre": "d610",
+    "tipo": "double (*(void))(long long *)"
+   },
+   {
+    "texto": "PFn (*const*const*d611)(volatile bool *p0[5]);",
+    "nombre": "d611",
+    "tipo": "void (*(*const *const *)(volatile bool **))(int)"
+   },
+   {
+    "texto": "Cadena const (*(*volatile d612)(float *const(long int unsigned *volatile p0(short int, bool), signed char), long long int*, const float, ...))[4][0x10];",
+    "nombre": "d612",
+    "tipo": "const char *const (*(*volatile)(float *const (*)(unsigned long *volatile (*)(short, bool), signed char), long long *, float, ...))[4][16]"
+   },
+   {
+    "texto": "extern const double d613[8];",
+    "nombre": "d613",
+    "tipo": "const double[8]"
+   },
+   {
+    "texto": "extern Entero volatile d614();",
+    "nombre": "d614",
+    "tipo": "volatile int (void)"
+   },
+   {
+    "texto": "Puntero*const(*restrict d615(long long int *p0, enum E *))(char, unsigned**);",
+    "nombre": "d615",
+    "tipo": null
+   },
+   {
+    "texto": "int*const**(*const d616)[6];",
+    "nombre": "d616",
+    "tipo": "int *const **(*const)[6]"
+   },
+   {
+    "texto": "unsigned long long (*const d617[0][3])(const long double [4], long double p1(signed char *, void p1));",
+    "nombre": "d617",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned*d618;",
+    "nombre": "d618",
+    "tipo": "unsigned int *"
+   },
+   {
+    "texto": "extern enum E *const*const d619[4];",
+    "nombre": "d619",
+    "tipo": "enum E *const *const[4]"
+   },
+   {
+    "texto": "extern struct S *const(*const d620())(long long int, unsigned long, bool);",
+    "nombre": "d620",
+    "tipo": "struct S *const (*const (void))(long long, unsigned long, bool)"
+   },
+   {
+    "texto": "extern unsigned d621;",
+    "nombre": "d621",
+    "tipo": "unsigned int"
+   },
+   {
+    "texto": "struct Q const(*const(**d622)[8])(PFn (*restrict p0)[8], struct S);",
+    "nombre": "d622",
+    "tipo": "const struct Q (*const (**)[8])(void (*(*)[8])(int), struct S)"
+   },
+   {
+    "texto": "extern void(*const(*const d623(void []))(struct S))(signed char *, short int**);",
+    "nombre": "d623",
+    "tipo": null
+   },
+   {
+    "texto": "extern Fila *(*d624)(void);",
+    "nombre": "d624",
+    "tipo": "int (*(*)(void))[3]"
+   },
+   {
+    "texto": "extern struct S volatile d625;",
+    "nombre": "d625",
+    "tipo": "volatile struct S"
+   },
+   {
+    "texto": "extern double*const(*d626)(double p0(), signed char p1);",
+    "nombre": "d626",
+    "tipo": "double *const (*)(double (*)(void), signed char)"
+   },
+   {
+    "texto": "extern long double ***d627;",
+    "nombre": "d627",
+    "tipo": "long double ***"
+   },
+   {
+    "texto": "struct S *volatile d628;",
+    "nombre": "d628",
+    "tipo": "struct S *volatile"
+   },
+   {
+    "texto": "extern void***volatile d629;",
+    "nombre": "d629",
+    "tipo": "void ***volatile"
+   },
+   {
+    "texto": "const unsigned(*(d630)(short int **))[5];",
+    "nombre": "d630",
+    "tipo": "const unsigned int (*(short **))[5]"
+   },
+   {
+    "texto": "struct S const**const d631[7];",
+    "nombre": "d631",
+    "tipo": "const struct S **const[7]"
+   },
+   {
+    "texto": "const unsigned *d632(char *volatile[2], int *);",
+    "nombre": "d632",
+    "tipo": "const unsigned int *(char *volatile *, int *)"
+   },
+   {
+    "texto": "extern unsigned long long const d633;",
+    "nombre": "d633",
+    "tipo": "const unsigned long long"
+   },
+   {
+    "texto": "Cadena*d634;",
+    "nombre": "d634",
+    "tipo": "const char **"
+   },
+   {
+    "texto": "typedef short int**d635;",
+    "nombre": "d635",
+    "tipo": "short **"
+   },
+   {
+    "texto": "extern long long int const (*d636)[3];",
+    "nombre": "d636",
+    "tipo": "const long long (*)[3]"
+   },
+   {
+    "texto": "extern Fn d637[][8];",
+    "nombre": "d637",
+    "tipo": null
+   },
+   {
+    "texto": "extern long int unsigned (*(*d638[2])[0])[8];",
+    "nombre": "d638",
+    "tipo": null
+   },
+   {
+    "texto": "extern short int (**const*const d639[5])(struct S (*)[0x10], long int unsigned [9]);",
+    "nombre": "d639",
+    "tipo": "short (**const *const[5])(struct S (*)[16], unsigned long *)"
+   },
+   {
+    "texto": "extern Fila **d640;",
+    "nombre": "d640",
+    "tipo": "int (**)[3]"
+   },
+   {
+    "texto": "extern long int unsigned*const*d641(const double (*p0)(PFn *const*, int *volatile*p1), long long int*const restrict p1, void p2);",
+    "nombre": "d641",
+    "tipo": null
+   },
+   {
+    "texto": "long double*d642;",
+    "nombre": "d642",
+    "tipo": "long double *"
+   },
+   {
+    "texto": "unsigned **d643(unsigned long const **);",
+    "nombre": "d643",
+    "tipo": "unsigned int **(const unsigned long **)"
+   },
+   {
+    "texto": "void d644;",
+    "nombre": "d644",
+    "tipo": null
+   },
+   {
+    "texto": "typedef unsigned long long d645;",
+    "nombre": "d645",
+    "tipo": "unsigned long long"
+   },
+   {
+    "texto": "extern float(**d646)(bool *, const signed char [7][5]);",
+    "nombre": "d646",
+    "tipo": "float (**)(bool *, const signed char (*)[5])"
+   },
+   {
+    "texto": "Fila (*d647)(signed char, bool (*const)[3], int (void, int p1));",
+    "nombre": "d647",
+    "tipo": null
+   },
+   {
+    "texto": "extern long double d648;",
+    "nombre": "d648",
+    "tipo": "long double"
+   },
+   {
+    "texto": "extern unsigned long (*d649)[3][2];",
+    "nombre": "d649",
+    "tipo": "unsigned long (*)[3][2]"
+   },
+   {
+    "texto": "extern const void d650[6];",
+    "nombre": "d650",
+    "tipo": null
+   },
+   {
+    "texto": "extern char(**volatile*d651)[2][1];",
+    "nombre": "d651",
+    "tipo": "char (**volatile *)[2][1]"
+   },
+   {
+    "texto": "long double (*const*d652)(long p0, void *volatile(signed char (*)(enum E p0)), short int const p2(bool *p0));",
+    "nombre": "d652",
+    "tipo": "long double (*const *)(long, void *volatile (*)(signed char (*)(enum E)), const short (*)(bool *))"
+   },
+   {
+    "texto": "extern void*(**d653[3])(unsigned long long, long, char);",
+    "nombre": "d653",
+    "tipo": "void *(**[3])(unsigned long long, long, char)"
+   },
+   {
+    "texto": "extern Entero (*d654)[3];",
+    "nombre": "d654",
+    "tipo": "int (*)[3]"
+   },
+   {
+    "texto": "extern long long int **d655[1];",
+    "nombre": "d655",
+    "tipo": "long long **[1]"
+   },
+   {
+    "texto": "extern long d656;",
+    "nombre": "d656",
+    "tipo": "long"
+   },
+   {
+    "texto": "void const (*const restrict d657)[6];",
+    "nombre": "d657",
+    "tipo": null
+   },
+   {
+    "texto": "extern struct S *(*volatile d658[5])[1][6];",
+    "nombre": "d658",
+    "tipo": "struct S *(*volatile[5])[1][6]"
+   },
+   {
+    "texto": "Fn d659[5][4];",
+    "nombre": "d659",
+    "tipo": null
+   },
+   {
+    "texto": "extern struct S *volatile*d660;",
+    "nombre": "d660",
+    "tipo": "struct S *volatile *"
+   },
+   {
+    "texto": "extern const void(*(*d661)[9])[2];",
+    "nombre": "d661",
+    "tipo": null
+   },
+   {
+    "texto": "extern Entero d662;",
+    "nombre": "d662",
+    "tipo": "int"
+   },
+   {
+    "texto": "extern struct Q d663;",
+    "nombre": "d663",
+    "tipo": "struct Q"
+   },
+   {
+    "texto": "extern double d664;",
+    "nombre": "d664",
+    "tipo": "double"
+   },
+   {
+    "texto": "extern long long int (*const d665)(Puntero p0, int const*p1, int*const p2(long*));",
+    "nombre": "d665",
+    "tipo": "long long (*const)(int *, const int *, int *const (*)(long *))"
+   },
+   {
+    "texto": "signed char (**d666[6])[7];",
+    "nombre": "d666",
+    "tipo": "signed char (**[6])[7]"
+   },
+   {
+    "texto": "extern unsigned (*restrict*volatile d667())[9];",
+    "nombre": "d667",
+    "tipo": "unsigned int (*restrict *volatile (void))[9]"
+   },
+   {
+    "texto": "extern struct S*d668;",
+    "nombre": "d668",
+    "tipo": "struct S *"
+   },
+   {
+    "texto": "extern Fila d669;",
+    "nombre": "d669",
+    "tipo": "int[3]"
+   },
+   {
+    "texto": "struct S d670[][1];",
+    "nombre": "d670",
+    "tipo": "struct S[][1]"
+   },
+   {
+    "texto": "float *d671[4];",
+    "nombre": "d671",
+    "tipo": "float *[4]"
+   },
+   {
+    "texto": "extern double(**d672[3])[1];",
+    "nombre": "d672",
+    "tipo": "double (**[3])[1]"
+   },
+   {
+    "texto": "bool (*d673)(struct S *[4], unsigned long long *, unsigned long long (long, ...));",
+    "nombre": "d673",
+    "tipo": "bool (*)(struct S **, unsigned long long *, unsigned long long (*)(long, ...))"
+   },
+   {
+    "texto": "extern Fn d674[K*2][8];",
+    "nombre": "d674",
+    "tipo": null
+   },
+   {
+    "texto": "extern unsigned long long(*d675)(long p0, const short int *(long double *(const unsigned long long p0, enum E const), ...), long **);",
+    "nombre": "d675",
+    "tipo": "unsigned long long (*)(long, const short *(*)(long double *(*)(unsigned long long, enum E), ...), long **)"
+   },
+   {
+    "texto": "extern void*d676[2];",
+    "nombre": "d676",
+    "tipo": "void *[2]"
+   },
+   {
+    "texto": "unsigned d677[8];",
+    "nombre": "d677",
+    "tipo": "unsigned int[8]"
+   },
+   {
+    "texto": "extern double const(*(*const d678)[9])[3];",
+    "nombre": "d678",
+    "tipo": "const double (*(*const)[9])[3]"
+   },
+   {
+    "texto": "extern void const*restrict***d679;",
+    "nombre": "d679",
+    "tipo": "const void *restrict ***"
+   },
+   {
+    "texto": "extern unsigned volatile *(*d680)[9];",
+    "nombre": "d680",
+    "tipo": "volatile unsigned int *(*)[9]"
+   },
+   {
+    "texto": "struct S d681;",
+    "nombre": "d681",
+    "tipo": "struct S"
+   },
+   {
+    "texto": "extern long int unsigned d682;",
+    "nombre": "d682",
+    "tipo": "unsigned long"
+   },
+   {
+    "texto": "extern signed char d683;",
+    "nombre": "d683",
+    "tipo": "signed char"
+   },
+   {
+    "texto": "extern double const (*d684())[4][9];",
+    "nombre": "d684",
+    "tipo": "const double (*(void))[4][9]"
+   },
+   {
+    "texto": "typedef long*d685;",
+    "nombre": "d685",
+    "tipo": "long *"
+   },
+   {
+    "texto": "void const (*d686)[];",
+    "nombre": "d686",
+    "tipo": null
+   },
+   {
+    "texto": "extern long int unsigned const*restrict(**d687)(int [5])[6];",
+    "nombre": "d687",
+    "tipo": null
+   },
+   {
+    "texto": "extern char d688;",
+    "nombre": "d688",
+    "tipo": "char"
+   },
+   {
+    "texto": "extern struct Q*const d689;",
+    "nombre": "d689",
+    "tipo": "struct Q *const"
+   },
+   {
+    "texto": "extern unsigned const *d690;",
+    "nombre": "d690",
+    "tipo": "const unsigned int *"
+   },
+   {
+    "texto": "extern unsigned long long**const*d691;",
+    "nombre": "d691",
+    "tipo": "unsigned long long **const *"
+   },
+   {
+    "texto": "extern bool d692;",
+    "nombre": "d692",
+    "tipo": "bool"
+   },
+   {
+    "texto": "extern long double *(*d693)[9];",
+    "nombre": "d693",
+    "tipo": "long double *(*)[9]"
+   },
+   {
+    "texto": "long const*const d694();",
+    "nombre": "d694",
+    "tipo": "const long *const (void)"
+   },
+   {
+    "texto": "short int(*const d695)[5][8];",
+    "nombre": "d695",
+    "tipo": "short (*const)[5][8]"
+   },
+   {
+    "texto": "extern volatile double d696(long int unsigned*p0(long int unsigned*(struct S), long p1, signed char *p2(bool p0, float p1)));",
+    "nombre": "d696",
+    "tipo": "volatile double (unsigned long *(*)(unsigned long *(*)(struct S), long, signed char *(*)(bool, float)))"
+   },
+   {
+    "texto": "extern Fn d697;",
+    "nombre": "d697",
+    "tipo": "int (double)"
+   },
+   {
+    "texto": "void d698[4][7];",
+    "nombre": "d698",
+    "tipo": null
+   },
+   {
+    "texto": "long int unsigned*(*d699)(volatile long double *const p0[], char *restrict(double(*)[3], void *(void), void), struct S const *const);",
+    "nombre": "d699",
+    "tipo": null
+   }
+  ]
+ }
+}

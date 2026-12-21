@@ -54,6 +54,20 @@ test('la segunda pista aparece al abrir la primera, y cerrarla no esconde la que
   expect(await visibles()).toEqual([true, true, true]);
 });
 
+test('cerrar una pista con el teclado no pierde el foco, aunque la anterior esté cerrada', async ({
+  page,
+}) => {
+  await abrir(page);
+  const rotulos = page.locator('#ejercicio-cuenta-los-objetos .ed-pista summary');
+  await rotulos.nth(0).click();
+  await rotulos.nth(1).click();
+  await rotulos.nth(0).click();
+  await rotulos.nth(1).press('Enter');
+  await expect(rotulos.nth(1)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(rotulos.nth(1)).toBeHidden();
+});
+
 test('la respuesta y si salió se recuerdan al volver a la página, y se pueden borrar', async ({ page }) => {
   await abrir(page);
   const ejercicio = page.locator('#ejercicio-cuenta-los-objetos');
@@ -94,6 +108,25 @@ test('cabe en todos los anchos, abierto del todo', async ({ page }) => {
     });
     const sobra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(sobra, `a ${ancho} px`).toBeLessThanOrEqual(0);
+    const alturas = await page
+      .locator('#ejercicio-cuenta-los-objetos .ed-veredicto-boton')
+      .evaluateAll((botones) => botones.map((boton) => boton.getBoundingClientRect().top));
+    expect(new Set(alturas).size, `«Sí» y «Todavía no» van en la misma fila a ${ancho} px`).toBe(1);
+  }
+});
+
+test('compuesto en páginas, ninguna caja se separa de su rótulo ni se parte entre dos', async ({ page }) => {
+  await abrir(page, 1440);
+  for (const alto of [560, 600, 640, 680, 720]) {
+    const partidos = await page.evaluate((altura) => {
+      const hoja = document.querySelector<HTMLElement>('.muestra-editorial');
+      if (hoja === null) return ['no está la muestra'];
+      hoja.style.cssText = `position: absolute; inset: 0 auto auto 0; width: 1380px; max-width: none; height: ${altura}px; columns: 3 420px; column-gap: 60px; column-fill: auto;`;
+      return [...hoja.querySelectorAll('.ed-respuesta, .ed-paso > summary')]
+        .filter((pieza) => pieza.getClientRects().length > 1)
+        .map((pieza) => pieza.className || pieza.textContent.trim());
+    }, alto);
+    expect(partidos, `con páginas de ${alto} px`).toEqual([]);
   }
 });
 

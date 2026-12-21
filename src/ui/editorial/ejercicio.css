@@ -51,10 +51,25 @@
     margin-block-start: var(--e4);
   }
 
+  /* Con la letra al doble, un nombre como `thread_local` no cabe en un teléfono. */
+  :is(.ed-ejercicio-enunciado, .ed-paso-cuerpo) {
+    overflow-wrap: break-word;
+  }
+
   /* Una línea de código larga se desplaza en su sitio, también dentro de una pista. */
   .ed-ejercicio pre {
     max-width: 100%;
     overflow-x: auto;
+  }
+
+  /* El libro se compone en páginas: lo que se lee junto no se reparte entre dos. */
+  .ed-ejercicio-cabecera {
+    break-after: avoid;
+  }
+  .ed-respuesta,
+  .ed-veredicto,
+  .ed-paso > summary {
+    break-inside: avoid;
   }
 
   .ed-pasos {
@@ -87,9 +102,9 @@
     mask-image: var(--trama);
     mask-size: var(--trama-paso) var(--trama-paso);
   }
-  /* Una pista cerrada espera a que se abra la anterior. */
+  /* Una pista cerrada espera a que se abra la anterior. Si tiene el foco, no se le quita al lector de debajo. */
   @media not print {
-    .ed-pista:not([open]) + .ed-pista:not([open]) {
+    .ed-pista:not([open]) + .ed-pista:not([open], :focus-within) {
       display: none;
     }
   }
@@ -166,6 +181,12 @@
     padding: 0;
     padding-inline-end: var(--e2);
     font: 600 var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
+  }
+  /* En un teléfono la pregunta ocupa su fila y los dos botones van juntos debajo. */
+  @container ejercicio (width < 24rem) {
+    .ed-veredicto > legend {
+      flex-basis: 100%;
+    }
   }
   .ed-veredicto-boton {
     min-width: 2.75rem;
@@ -250,9 +271,6 @@
     .ed-veredicto,
     .ed-ejercicio-estado {
       display: none;
-    }
-    .ed-ejercicio-cabecera {
-      break-after: avoid;
     }
   }
 }

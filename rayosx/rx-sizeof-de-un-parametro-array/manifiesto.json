@@ -1,6 +1,6 @@
 {
   "id": "rx-sizeof-de-un-parametro-array",
-  "titulo": "El array se convierte en puntero al pasarlo, y sizeof se calcula al compilar",
+  "titulo": "El array se convierte en puntero al pasarlo, y `sizeof` se calcula al compilar",
   "archivo": "medir.c",
   "capas": [
     { "id": "arbol", "genera": "arbol-clang", "opciones": "-std=c23 -Wno-sizeof-array-argument" },

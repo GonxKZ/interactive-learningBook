@@ -1,6 +1,6 @@
 {
   "id": "punteros-y-arrays/sin-tipo",
-  "titulo": "Un puntero a void guarda cualquier dirección y no puede sumar",
+  "titulo": "Un puntero a `void` guarda cualquier dirección y no puede sumar",
   "archivos": ["sin-tipo.c", "avanzar.c"],
   "pasos": [
     {

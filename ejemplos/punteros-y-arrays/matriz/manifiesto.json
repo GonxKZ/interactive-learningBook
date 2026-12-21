@@ -11,19 +11,19 @@
     },
     {
       "id": "doble-puntero",
-      "titulo": "Pasarla donde se espera un int **",
+      "titulo": "Pasarla donde se espera un `int **`",
       "orden": "gcc -std=c23 -c doble-puntero.c",
       "espera": { "clase": "no-compila", "diagnostico": "int (*)[4]" }
     },
     {
       "id": "quinta",
-      "titulo": "Leer m[0][5]",
+      "titulo": "Leer `m[0][5]`",
       "orden": "gcc -std=c23 -Wall -Wextra quinta.c -o quinta && ./quinta",
       "espera": { "clase": "exito", "salida": { "contiene": "11" } }
     },
     {
       "id": "quinta-detectada",
-      "titulo": "Leer m[0][5] con el detector",
+      "titulo": "Leer `m[0][5]` con el detector",
       "orden": "gcc -std=c23 -g -fsanitize=undefined quinta.c -o quinta && ./quinta",
       "espera": { "clase": "detectado-por", "herramienta": "undefined", "aviso": "index 5 out of bounds for type 'int [4]'" }
     }

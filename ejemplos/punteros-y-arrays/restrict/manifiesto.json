@@ -1,6 +1,6 @@
 {
   "id": "punteros-y-arrays/restrict",
-  "titulo": "Lo que pasa cuando se promete con restrict algo que no es verdad",
+  "titulo": "Lo que pasa cuando se promete con `restrict` algo que no es verdad",
   "archivos": ["mentir.c", "sumar.c"],
   "pasos": [
     {

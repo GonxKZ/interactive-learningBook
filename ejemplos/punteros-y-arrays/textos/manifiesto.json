@@ -1,6 +1,6 @@
 {
   "id": "punteros-y-arrays/textos",
-  "titulo": "sizeof mide el array y strlen busca el cero",
+  "titulo": "`sizeof` mide el array y `strlen` busca el cero",
   "archivos": ["textos.c"],
   "pasos": [
     {

@@ -1,6 +1,6 @@
 {
   "id": "punteros-y-arrays/corchetes",
-  "titulo": "a[3] y 3[a] son la misma suma",
+  "titulo": "`a[3]` y `3[a]` son la misma suma",
   "archivos": ["corchetes.c"],
   "pasos": [
     {

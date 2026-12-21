@@ -1,6 +1,6 @@
 {
   "id": "punteros-y-arrays/cuenta-strlen",
-  "titulo": "Llamar a strlen en cada vuelta recorre el texto en cada vuelta",
+  "titulo": "Llamar a `strlen` en cada vuelta recorre el texto en cada vuelta",
   "archivos": ["cuenta.c"],
   "pasos": [
     {

@@ -172,7 +172,9 @@ Hay otra cosa que ver en esa columna. Cada número aparece a la izquierda una so
 
 <Instrumento id="ins-renombrador" escena="dos-productos" />
 
-Avanza paso a paso y sigue la fila de `rax` en la tabla. Cambia cuatro veces, una por cada instrucción que lo escribe. Cuando la carga de la línea 4 empieza, la multiplicación de la 2 todavía no ha terminado, y en ese momento hay dos valores de `rax` en marcha en dos registros físicos. En la otra historia, la que no renombra, la 4 se queda parada hasta que la 3 ha leído su registro, y el programa acaba más tarde.
+Es una máquina de juguete, en la que entran dos instrucciones por ciclo, y hace lo mismo que has hecho tú. Avanza paso a paso y sigue la fila de `rax` en la tabla. Cambia cuatro veces, una por cada instrucción que lo escribe. En el ciclo 2 empieza la carga de la línea 4, cuando la multiplicación de la 2 ni siquiera ha arrancado, y desde ahí las dos mitades van a la vez.
+
+La otra historia es la misma máquina sin renombrado. Allí la carga de la 4 espera hasta el ciclo 9, cuando la 3 ya ha leído `rax`, y el programa acaba siete ciclos más tarde. Señala la instrucción 4 mientras espera y verás a quién, y para qué.
 
 ### El orden de los tres pasos
 
@@ -234,7 +236,7 @@ No pone dos porque no tiene dónde. <Epi c="implementacion">En Zen 4 solo una de
 
 <Instrumento id="ins-renombrador" escena="dos-bucles" />
 
-Las dos historias tienen el renombrado puesto. Compara cuántas multiplicaciones hay en marcha a la vez en cada una cuando ya llevan unos cuantos ciclos. La del `mov` llega a tener tres. La otra no pasa de una, por muchos registros que le des.
+Las dos historias tienen el renombrado puesto. Compara cuántas multiplicaciones hay en marcha a la vez en cada una cuando ya llevan unos cuantos ciclos. La del `mov` llega a tener tres. La otra no pasa de una, y le sobran registros.
 
 ## Robert Tomasulo y una máquina con pocos registros
 
@@ -445,7 +447,7 @@ La regla que se usa cubre los dos casos. P5 se suelta cuando la instrucción que
 
 <Instrumento id="ins-renombrador" escena="pocos-registros" />
 
-Aquí hay ocho registros físicos y no todos los que se quieran. Mira la lista de libres. Cuando se vacía, la siguiente instrucción no puede entrar, ni las que van detrás, aunque tengan todos sus datos. La máquina espera a que se retire alguna y suelte el suyo.
+Aquí hay ocho registros físicos para cuatro nombres. La lista de libres se vacía en cuanto entran las dos primeras vueltas, y la instrucción 7 se queda en la puerta. Es una carga que no depende de nadie y podría empezar ya, pero no tiene dónde dejar su resultado. Entra en el ciclo 6, cuando se retira la primera y suelta P1. Con dieciséis registros, el mismo programa acaba seis ciclos antes.
 
 ### Contar los registros desde fuera
 
@@ -546,7 +548,7 @@ El fallo más frecuente es darle a la 6 el P1 del principio, por mirar cómo est
 
 <Ejercicio id="cuantos-registros-bastan" titulo="¿Con cuántos registros físicos basta?" tipo="instrumento">
 
-En esta escena, el bucle del `mov` y el `imul` corre con seis registros físicos y no llega a una multiplicación por ciclo. Busca el menor número de registros con el que ya no se nota la falta. Antes de probar, calcúlalo.
+En esta escena, el bucle del `mov` y el `imul` da ocho vueltas con solo seis registros físicos y tarda 22 ciclos. Busca el menor número de registros con el que ya no se nota la falta. Antes de probar, calcúlalo.
 
 <Instrumento id="ins-renombrador" escena="cuantos-bastan" />
 
@@ -558,11 +560,15 @@ Cuenta cuántas instrucciones que escriben un registro hay a la vez entre que en
 
 <Solucion>
 
-El razonamiento vale para cualquier máquina. Lo que hace falta es, por cada ciclo, los registros que se piden, multiplicados por los ciclos que cada uno está ocupado. El `mov` y el `imul` piden dos por ciclo. El registro del `mov` está ocupado desde que se renombra hasta que se retira el `imul` siguiente, que lo sustituye. El del `imul`, hasta que se retira el `mov` de la pareja de detrás. Con los tres ciclos de la multiplicación más los que se tarda en entrar y en retirarse, cada uno pasa ocupado unos cinco o seis.
+Bastan doce. Con once ya se pierde algún ciclo, y con trece no se gana nada.
 
-Mueve el número de registros de uno en uno y verás que el tiempo baja con cada registro nuevo y, a partir de cierto punto, deja de bajar. Ese es el número. Los que añadas después están siempre en la lista de libres.
+Se puede calcular siguiendo una pareja. El `mov` entra en un ciclo cualquiera, empieza en el siguiente y tarda uno. Después la multiplicación tarda tres, y en el ciclo de después se retira y suelta el registro del `mov`. Ese registro ha estado ocupado 1 + 1 + 3 + 1 = 6 ciclos. El de la multiplicación lo suelta el `mov` de la pareja siguiente, y como el `imul` puede entrar un ciclo más tarde sin retrasar a nadie, le bastan cinco.
 
-El error habitual es contestar 3, por las tres multiplicaciones que hay dentro de la unidad. Se olvida lo que ocupan los `mov`, y sobre todo los registros que ya tienen su valor y no se pueden soltar todavía.
+Entra una pareja por ciclo, así que en cada momento hay ocupados 6 + 5 = 11 registros. Falta el de `rsi`, que no se suelta nunca. Son doce.
+
+La cuenta vale para cualquier máquina. Lo que hace falta es, por cada registro que se pide en un ciclo, los ciclos que va a estar ocupado. Si una instrucción tarda cuatrocientos en lugar de tres, el número se dispara, y es lo que has visto en el experimento de las lecturas lentas.
+
+El error habitual es contestar 3, por las tres multiplicaciones que hay dentro de la unidad. Se olvidan los registros de los `mov` y, sobre todo, los que ya tienen su valor y no se pueden soltar todavía.
 
 </Solucion>
 

@@ -1,0 +1,87 @@
+/** Lo que se mide en una hoja de momentos abierta en Chrome. */
+import type { Page } from '@playwright/test';
+
+/**
+ * Qué piezas no se ven o no se pueden tocar. Se ejecuta dentro de la página con `page.evaluate`, así que no
+ * puede usar nada de fuera de su cuerpo.
+ */
+export function piezasQueNoSeVen(): readonly string[] {
+  /** Puntos por lado que se miran en cada pieza: en alguno tiene que responder ella o algo suyo. */
+  const PUNTOS = 7;
+  const MARGEN = 1;
+  const defectos: string[] = [];
+
+  /** Si algo entre la pieza y el dibujo se desplaza, lo que no cabe se alcanza desplazándolo. */
+  const seDesplaza = (elemento: Element, dibujo: Element): boolean => {
+    for (
+      let padre = elemento.parentElement;
+      padre !== null && padre !== dibujo;
+      padre = padre.parentElement
+    ) {
+      const { overflowX, overflowY } = getComputedStyle(padre);
+      if ([overflowX, overflowY].some((valor) => valor === 'auto' || valor === 'scroll')) return true;
+    }
+    return false;
+  };
+
+  const responde = (pieza: Element, { x, y, width, height }: DOMRect): boolean => {
+    for (let fila = 0; fila < PUNTOS; fila += 1) {
+      for (let columna = 0; columna < PUNTOS; columna += 1) {
+        const tocado = document.elementFromPoint(
+          x + (width * (columna + 0.5)) / PUNTOS,
+          y + (height * (fila + 0.5)) / PUNTOS,
+        );
+        if (tocado !== null && pieza.contains(tocado)) return true;
+      }
+    }
+    return false;
+  };
+
+  for (const dibujo of document.querySelectorAll('[data-momento]')) {
+    if (!dibujo.checkVisibility()) continue;
+    const momento = dibujo.getAttribute('data-momento') ?? '';
+    for (const pieza of dibujo.querySelectorAll('[data-pieza]')) {
+      const id = pieza.getAttribute('data-pieza') ?? '';
+      const anotar = (que: string): void => {
+        defectos.push(`${momento}: «${id}» ${que}`);
+      };
+      if (!pieza.checkVisibility({ opacityProperty: true, visibilityProperty: true })) {
+        anotar('está escondida');
+        continue;
+      }
+      pieza.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const caja = pieza.getBoundingClientRect();
+      if (caja.width < 1 && caja.height < 1) {
+        anotar('no ocupa sitio');
+        continue;
+      }
+      if (!responde(pieza, caja)) anotar('está tapada entera o no responde al dedo');
+      const marco = dibujo.getBoundingClientRect();
+      const fuera =
+        caja.left < marco.left - MARGEN ||
+        caja.right > marco.right + MARGEN ||
+        caja.top < marco.top - MARGEN ||
+        caja.bottom > marco.bottom + MARGEN;
+      if (fuera && !seDesplaza(pieza, dibujo)) anotar('se sale del dibujo');
+    }
+  }
+  return defectos;
+}
+
+/**
+ * Momentos que se ven iguales. La hoja solo lleva momentos en los que alguna pieza está de otra manera, así que
+ * no puede haber dos. Se miran como en papel, donde no están las marcas que pone el banco.
+ */
+export async function momentosQueSeVenIguales(pagina: Page): Promise<readonly string[]> {
+  await pagina.emulateMedia({ media: 'print' });
+  const vistos = new Map<string, string>();
+  const iguales: string[] = [];
+  for (const dibujo of await pagina.locator('[data-momento]:visible').all()) {
+    const momento = (await dibujo.getAttribute('data-momento')) ?? '';
+    const imagen = (await dibujo.screenshot({ animations: 'disabled' })).toString('base64');
+    const otro = vistos.get(imagen);
+    if (otro === undefined) vistos.set(imagen, momento);
+    else iguales.push(`${momento} se ve igual que ${otro}, y alguna pieza ha cambiado`);
+  }
+  return iguales;
+}

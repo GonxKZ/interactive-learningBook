@@ -1,0 +1,75 @@
+/*
+ * La tinta de una estampa. El grosor de cada línea sale de su tono (`--t`) y de lo que se separan (`--s`). En
+ * papel oscuro se graba al revés, como en madera: la línea es clara y lo que recibe luz lleva más líneas.
+ * Las coordenadas van en décimas de punto.
+ */
+@layer componentes {
+  .estampa {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .estampa path {
+    fill: none;
+    stroke: none;
+  }
+
+  .estampa .f {
+    fill: var(--papel);
+  }
+
+  .estampa .t {
+    fill: var(--acento);
+  }
+
+  .estampa :is(.c, .a) {
+    stroke: var(--tinta);
+    stroke-linejoin: round;
+  }
+
+  .estampa .i {
+    fill: var(--tinta);
+    font-family: var(--letra-codigo);
+  }
+
+  .estampa .i.acento {
+    fill: var(--acento);
+  }
+
+  .estampa .r {
+    stroke: var(--tinta);
+    stroke-width: calc(min(var(--t), 0.62) * var(--s) * 10);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-tema='claro']) .estampa {
+      & .r {
+        stroke-width: calc(clamp(0.015, 0.4 - var(--t) * 0.62, 0.42) * var(--s) * 10);
+      }
+
+      & .s {
+        stroke: none;
+      }
+
+      & .p {
+        fill: color-mix(in oklab, var(--papel) 90%, transparent);
+      }
+    }
+  }
+
+  :root[data-tema='oscuro'] .estampa {
+    & .r {
+      stroke-width: calc(clamp(0.015, 0.4 - var(--t) * 0.62, 0.42) * var(--s) * 10);
+    }
+
+    & .s {
+      stroke: none;
+    }
+
+    & .p {
+      fill: color-mix(in oklab, var(--papel) 90%, transparent);
+    }
+  }
+}

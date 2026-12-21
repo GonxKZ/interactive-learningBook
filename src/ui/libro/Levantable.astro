@@ -1,0 +1,105 @@
+---
+/**
+ * Una ilustración del libro. En reposo es una estampa grabada; al tocarla se levanta del papel, y cada pieza que
+ * sale se presenta en el pie, de una en una. Sin JavaScript y en papel, el pie es la lista de todas.
+ * Los párrafos que lleve dentro rodean el dibujo por arriba, hasta tocar su contorno.
+ */
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+import { grabar } from '#dominio/grabado/grabar.ts';
+import type { Montaje } from '#dominio/montaje/montaje.ts';
+import './estampa.css';
+import './levantable.css';
+import { piezasQueSalen } from './presentacion.ts';
+
+interface Props {
+  readonly lamina: Lamina;
+  readonly montaje: Montaje;
+  /** Archivo y nombre con los que el navegador vuelve a pedir el montaje: `modulo` es `contenido/montajes/modulo.ts`. */
+  readonly nombre: string;
+  /** La pieza que es el objeto entero. */
+  readonly entero: string;
+  readonly ancho?: number;
+  readonly alto?: number;
+}
+
+const { lamina, montaje, nombre, entero, ancho = 880, alto = 380 } = Astro.props;
+const todo = lamina.piezas.find(({ id }) => id === entero);
+if (todo === undefined) throw new Error(`«${lamina.id}» no tiene la pieza «${entero}»`);
+const piezas = [todo, ...piezasQueSalen(montaje, lamina)];
+const { svg, silueta } = grabar(montaje, { ancho, alto, titulo: `${todo.nombre}, grabado. ${todo.queEs}` });
+
+// El texto entra hasta el borde de arriba del dibujo. Por debajo no: quedarían líneas de tres palabras.
+const AIRE = 26;
+const izquierda = silueta.reduce((a, b) => (b[0] < a[0] ? b : a));
+const deArriba = silueta
+  .filter(([x, y]) => y <= izquierda[1] + (x - izquierda[0]) * 0.001 + 1)
+  .sort((a, b) => b[0] - a[0]);
+const porciento = (x: number, y: number) =>
+  `${((x / ancho) * 100).toFixed(2)}% ${((y / alto) * 100).toFixed(2)}%`;
+const [cima] = [...deArriba].sort((a, b) => a[1] - b[1]);
+const contorno = [
+  porciento(ancho, 0),
+  ...(cima === undefined ? [] : [porciento(cima[0], 0)]),
+  ...deArriba
+    .filter(([x]) => cima === undefined || x <= cima[0])
+    .map(([x, y]) => porciento(x - AIRE, y - AIRE)),
+  porciento(0, izquierda[1] - AIRE),
+  porciento(0, alto),
+  porciento(ancho, alto),
+].join(', ');
+---
+
+<div
+  class="levantable"
+  data-montaje={nombre}
+  data-piezas={piezas.map(({ id }) => id).join(' ')}
+  style={`--proporcion: ${ancho} / ${alto}; --contorno: polygon(${contorno})`}
+>
+  <figure class="plancha">
+    <Fragment set:html={svg} />
+    <button class="tocar" type="button" hidden>
+      <span>Levantar del papel</span>
+    </button>
+  </figure>
+  <slot />
+  <div class="pie">
+    <ol class="piezas">
+      {piezas.map((pieza, i) => (
+        <li data-pieza={pieza.id} class:list={{ entera: i === 0 }}>
+          <p class="nombre">
+            {pieza.nombre}
+            {pieza.ingles && <i lang="en">{pieza.ingles}</i>}
+          </p>
+          <p class="que">{pieza.queEs}</p>
+          <p class="para">{pieza.porQue}</p>
+          {pieza.sinElla && (
+            <p class="sin">
+              <b>Si faltara.</b> {pieza.sinElla}
+            </p>
+          )}
+        </li>
+      ))}
+    </ol>
+    <div class="mando" hidden>
+      <button type="button" data-va="atras" aria-label="Pieza anterior">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M10 3 5 8l5 5"></path>
+        </svg>
+      </button>
+      <input type="range" min="0" max={piezas.length} step="any" value="0" aria-label="Separar las piezas" />
+      <button type="button" data-va="adelante" aria-label="Pieza siguiente">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="m6 3 5 5-5 5"></path>
+        </svg>
+      </button>
+      <button type="button" data-va="papel">
+        Volver al papel
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { prepararLevantables } from './levantable.ts';
+  prepararLevantables();
+</script>

@@ -1,0 +1,74 @@
+/*
+ * La página impresa: la mancha de texto, sus márgenes y cómo rodea a una ilustración. La usan los capítulos y la
+ * portada.
+ */
+@layer componentes {
+  body:has(> .impresa) {
+    margin: 0;
+    background: var(--papel);
+    color: var(--tinta);
+  }
+
+  .impresa {
+    container: pagina / inline-size;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 60rem;
+    margin-inline: auto;
+    padding: var(--e7) max(var(--e4), 2vw) var(--e9);
+    font: var(--cuerpo-prosa) / var(--interlinea-prosa) var(--letra-prosa);
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+
+  .impresa > :is(p, h1, h2) {
+    max-inline-size: var(--ancho-prosa);
+  }
+
+  .impresa h1 {
+    margin: 0 0 var(--e5);
+    font: var(--peso-normal) var(--titulo-1) / var(--interlinea-titulo) var(--letra-prosa);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    hyphens: none;
+  }
+
+  .impresa p {
+    margin: 0 0 1em;
+    text-wrap: pretty;
+  }
+
+  .impresa .senala {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+  }
+
+  .impresa .levantable {
+    margin-block: var(--e5);
+  }
+
+  /*
+   * Donde cabe, el texto entra hasta el borde del dibujo. El botón se recorta con el mismo contorno, para que las
+   * palabras se puedan seleccionar y pulsar.
+   */
+  @container pagina (min-width: 52rem) {
+    .impresa .levantable:has(> p) .plancha {
+      float: inline-end;
+      inline-size: 100%;
+      shape-outside: var(--contorno);
+    }
+
+    .impresa .levantable:has(> p) .tocar {
+      z-index: 1;
+      clip-path: var(--contorno);
+    }
+
+    /* El texto que cabe encima no empuja el pie: el dibujo mide siempre lo mismo. */
+    .impresa .levantable > p {
+      max-inline-size: none;
+    }
+  }
+}

@@ -1,0 +1,301 @@
+/* La ilustración en la página: la plancha, el pie donde se presenta cada pieza y el hilo que los une. */
+@layer componentes {
+  .levantable {
+    position: relative;
+    margin: 0;
+    inline-size: 100%;
+    display: flow-root;
+  }
+
+  .levantable .plancha {
+    position: relative;
+    margin: 0;
+    aspect-ratio: var(--proporcion);
+  }
+
+  .levantable canvas {
+    z-index: 2;
+  }
+
+  /* Con el dibujo levantado manda el lienzo. La estampa sigue ahí para quien imprima. */
+  .levantable[data-levantada] .estampa {
+    visibility: hidden;
+  }
+
+  .levantable .tocar {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    outline-offset: -4px;
+  }
+
+  .levantable .tocar span {
+    position: absolute;
+    inset-block-end: 6%;
+    inset-inline-end: 0;
+    padding: var(--e1) var(--e3);
+    color: var(--acento);
+    background: var(--papel);
+    font: var(--peso-fuerte) var(--cuerpo-interfaz) / 1.4 var(--letra-interfaz);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+
+  .levantable .tocar:hover span {
+    text-decoration-thickness: 2px;
+  }
+
+  .levantable[data-abierta] .tocar span {
+    visibility: hidden;
+  }
+
+  .levantable[data-abierta] .tocar {
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .levantable[data-girando] .tocar {
+    cursor: grabbing;
+  }
+
+  /* — El pie ————————————————————————————————————————————————— */
+  .levantable .pie {
+    clear: both;
+    position: relative;
+    z-index: 3;
+    font: var(--cuerpo-interfaz) / 1.5 var(--letra-interfaz);
+    color: var(--tinta-secundaria);
+  }
+
+  .levantable .piezas {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .levantable .piezas li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e1) var(--e6);
+    padding-block: var(--e3);
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .levantable .piezas p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  .levantable .nombre {
+    color: var(--tinta);
+    font: var(--peso-fuerte) var(--titulo-3) / 1.2 var(--letra-prosa);
+  }
+
+  .levantable .nombre i {
+    display: block;
+    color: var(--tinta-tenue);
+    font: var(--peso-normal) var(--cuerpo-nota) / 1.5 var(--letra-interfaz);
+  }
+
+  .levantable .que {
+    color: var(--tinta);
+  }
+
+  .levantable .sin b {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Con JavaScript, todas ocupan el mismo sitio y se ve una: el pie mide siempre lo que la más larga. */
+  .levantable[data-viva] .piezas {
+    display: grid;
+  }
+
+  .levantable[data-viva] .piezas li {
+    grid-area: 1 / 1;
+    align-content: start;
+    border: 0;
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 0.5rem;
+    transition:
+      opacity 90ms linear,
+      translate 90ms linear,
+      visibility 0s 90ms;
+  }
+
+  .levantable[data-viva] .piezas li[data-presente] {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 220ms linear 80ms,
+      translate 320ms cubic-bezier(0.2, 0.8, 0.3, 1) 80ms,
+      visibility 0s 80ms;
+  }
+
+  @container pagina (min-width: 46rem) {
+    .levantable .piezas li {
+      grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .levantable .nombre {
+      grid-row: span 2;
+    }
+
+    .levantable .sin {
+      grid-column: 2 / -1;
+    }
+  }
+
+  /* — El mando: una regla que va del papel a la última pieza ————————————————— */
+  .levantable .mando {
+    display: flex;
+    align-items: center;
+    gap: var(--e2);
+    min-block-size: 2.75rem;
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .levantable .mando button {
+    display: grid;
+    place-items: center;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding: 0 var(--e2);
+    border: 0;
+    background: none;
+    color: var(--acento);
+    font: var(--peso-fuerte) var(--cuerpo-interfaz) / 1 var(--letra-interfaz);
+    cursor: pointer;
+  }
+
+  .levantable .mando button:disabled {
+    color: var(--linea-firme);
+    cursor: default;
+  }
+
+  .levantable .mando svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .levantable .mando input {
+    --muesca: calc((100% - 1rem) / var(--paradas));
+    flex: 1;
+    min-inline-size: 0;
+    block-size: 2.75rem;
+    margin: 0;
+    appearance: none;
+    background:
+      repeating-linear-gradient(90deg, var(--linea-firme) 0 1px, transparent 1px var(--muesca)) 0.5rem 50% /
+        calc(100% - 1rem + 1px) 0.6rem no-repeat,
+      linear-gradient(var(--linea-firme) 0 0) 0.5rem 50% / calc(100% - 1rem) 1px no-repeat;
+    cursor: ew-resize;
+  }
+
+  .levantable .mando input::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--acento);
+  }
+
+  .levantable .mando input::-moz-range-thumb {
+    inline-size: 1rem;
+    block-size: 1rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--acento);
+  }
+
+  /* — El hilo: del nombre a su pieza, con un halo de papel para que no se pierda sobre la trama ——— */
+  .levantable .hilo {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+  }
+
+  .levantable .hilo .halo {
+    stroke: var(--papel);
+    stroke-width: 5;
+  }
+
+  .levantable .hilo .trazo {
+    stroke: var(--acento);
+    stroke-width: 1.5;
+  }
+
+  .levantable .hilo circle {
+    fill: var(--acento);
+    stroke: var(--papel);
+    stroke-width: 2;
+  }
+
+  /* — El texto y el dibujo hablan entre sí ——————————————————————————— */
+  [data-senala] {
+    color: inherit;
+    text-decoration: underline dotted var(--acento) 1.5px;
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+  }
+
+  [data-senala]:hover,
+  [data-senala][data-encendida] {
+    background: var(--acento-tenue);
+    text-decoration-style: solid;
+  }
+
+  .estampa g[data-pieza] :is(.a, .c) {
+    transition: stroke 120ms;
+  }
+
+  .estampa g[data-encendida] :is(.a, .c) {
+    stroke: var(--acento);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .levantable[data-viva] .piezas li,
+    .levantable[data-viva] .piezas li[data-presente] {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .levantable .mando,
+    .levantable canvas,
+    .levantable .hilo,
+    .levantable .tocar {
+      display: none;
+    }
+
+    .levantable .estampa {
+      visibility: visible;
+    }
+
+    .levantable[data-viva] .piezas {
+      display: block;
+    }
+
+    .levantable[data-viva] .piezas li {
+      visibility: visible;
+      opacity: 1;
+      translate: none;
+    }
+  }
+}

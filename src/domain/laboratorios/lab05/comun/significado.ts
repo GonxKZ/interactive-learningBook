@@ -278,7 +278,8 @@ class Lector {
       }
       case 'plantilla': {
         this.ambitos.push(new Map<string, Conocido>());
-        for (const parametro of sentencia.parametros) this.parametroDePlantilla(parametro, contexto);
+        const deClase = declaraClase(sentencia.declaracion);
+        for (const parametro of sentencia.parametros) this.parametroDePlantilla(parametro, deClase, contexto);
         this.sentencia(sentencia.declaracion, { ...contexto, enPlantilla: true });
         this.ambitos.pop();
         return;
@@ -290,7 +291,7 @@ class Lector {
     }
   }
 
-  private parametroDePlantilla(parametro: ParametroDePlantilla, contexto: Contexto): void {
+  private parametroDePlantilla(parametro: ParametroDePlantilla, deClase: boolean, contexto: Contexto): void {
     if (parametro.parametro !== null) this.parametro(parametro.parametro, contexto);
     if (parametro.nombre === null) return;
     this.ambitos
@@ -299,7 +300,10 @@ class Lector {
         parametro.nombre,
         parametro.forma === 'valor'
           ? { clase: 'abierto' }
-          : { clase: 'parametro', tipo: { clase: 'parametro', nombre: parametro.nombre, cv: SIN_CV } },
+          : {
+              clase: 'parametro',
+              tipo: { clase: 'parametro', nombre: parametro.nombre, deClase, cv: SIN_CV },
+            },
       );
   }
 
@@ -1052,6 +1056,10 @@ export function marcadorDe(tipo: Tipo): 'auto' | 'decltype(auto)' | null {
       return null;
   }
 }
+
+const declaraClase = (sentencia: Sentencia): boolean =>
+  sentencia.clase === 'declaracion' &&
+  sentencia.especificadores.some((uno) => uno.clase === 'nombre' && uno.miembros !== null);
 
 /** Ni un constructor sin parámetros escrito a mano, ni un valor por omisión en cada dato ([dcl.init.general] ¶8). */
 function dejaDatosSinValor(miembros: readonly Sentencia[], declarados: readonly Declarado[]): boolean {

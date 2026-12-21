@@ -43,6 +43,8 @@ export interface Nombrado {
 export interface TipoParametro {
   readonly clase: 'parametro';
   readonly nombre: string;
+  /** Es de una plantilla de clase: al llamar a un método ya se sabe cuál es, y `T&&` no reenvía nada. */
+  readonly deClase: boolean;
   readonly cv: Cv;
 }
 

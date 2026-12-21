@@ -1,0 +1,345 @@
+/**
+ * Lo que dice una declaración, en español: «`p` es un puntero a un array de 3 `int`».
+ *
+ * La frase sigue el orden de las capas, del nombre hacia fuera, y por eso se puede escribir a la vez que el
+ * analizador trabaja: cada trozo sabe qué nodo del árbol lo dice y en qué paso queda claro. Lo que se ve
+ * de la frase en un paso es siempre el principio de la frase entera.
+ */
+import type { Analisis, ClaseDePaso } from './analizador.ts';
+import type { IdNodo } from './arbol.ts';
+import type { Capa, CapaArray, CapaFuncion, ClaseDeDeclarado, Declarado, Lectura } from './significado.ts';
+import { esVoid } from './tipos.ts';
+import type { Cv } from './tipos.ts';
+
+export interface Fragmento {
+  readonly texto: string;
+  /** El nodo que lo dice, para encenderlos juntos. */
+  readonly nodo: IdNodo;
+  /** Paso del analizador en el que se escribe. */
+  readonly paso: number;
+  /** A qué parte de la declaración pertenece: 0 el nombre, 1 la capa pegada a él… y al final la base. */
+  readonly orden: number;
+}
+
+/** Qué hay justo antes: manda en el artículo y en el plural. */
+interface Hueco {
+  readonly tras: 'verbo' | 'preposicion' | 'nada';
+  readonly plural: boolean;
+}
+
+const TRAS_VERBO: Hueco = { tras: 'verbo', plural: false };
+
+const ADJETIVOS: Readonly<Record<string, readonly [string, string]>> = {
+  const: ['constante', 'constantes'],
+  volatile: ['volátil', 'volátiles'],
+  restrict: ['`restrict`', '`restrict`'],
+  _Atomic: ['atómico', 'atómicos'],
+};
+
+const adjetivos = (cv: Cv, plural: boolean): string =>
+  cv.length === 0 ? '' : ` ${cv.map((cual) => ADJETIVOS[cual]?.[plural ? 1 : 0] ?? cual).join(' y ')}`;
+
+/** En qué paso ocurre cada cosa sobre cada nodo. */
+function indicePasos({ pasos }: Analisis): (clase: ClaseDePaso, nodo: IdNodo) => number {
+  const indice = new Map<string, number>();
+  pasos.forEach(({ clase, nodo }, posicion) => {
+    const clave = `${clase} ${nodo ?? ''}`;
+    if (!indice.has(clave)) indice.set(clave, posicion);
+  });
+  return (clase, nodo) => indice.get(`${clase} ${nodo}`) ?? pasos.length - 1;
+}
+
+const PASO_DE_CAPA = {
+  puntero: 'aplica-prefijo',
+  referencia: 'aplica-prefijo',
+  miembro: 'aplica-prefijo',
+  array: 'array',
+  funcion: 'cierra-parametros',
+} as const satisfies Record<Capa['clase'], ClaseDePaso>;
+
+const llevaFuncion = ({ capas }: Lectura): boolean => capas.some(({ clase }) => clase === 'funcion');
+
+class Redactor {
+  readonly fragmentos: Fragmento[] = [];
+  private readonly pasoDe: (clase: ClaseDePaso, nodo: IdNodo) => number;
+  private readonly analisis: Analisis;
+  private orden = 0;
+  /** Dentro de unos parámetros o de un retorno final, las capas no cuentan como partes de la declaración. */
+  private hondura = 0;
+
+  constructor(analisis: Analisis) {
+    this.analisis = analisis;
+    this.pasoDe = indicePasos(analisis);
+  }
+
+  decir(texto: string, nodo: IdNodo, clase: ClaseDePaso): void {
+    if (texto === '') return;
+    this.fragmentos.push({ texto, nodo, paso: this.pasoDe(clase, nodo), orden: this.orden });
+  }
+
+  private entrar(orden: number): void {
+    if (this.hondura === 0) this.orden = orden;
+  }
+
+  private aparte(hacer: () => void): void {
+    this.hondura += 1;
+    hacer();
+    this.hondura -= 1;
+  }
+
+  /** Lo que queda por decir de una lectura a partir de su capa número `desde`. */
+  resto(lectura: Lectura, desde: number, hueco: Hueco, que: ClaseDeDeclarado | 'parametro' | 'tipo'): void {
+    const capa = lectura.capas[desde];
+    this.entrar(desde + 1);
+    if (capa === undefined) {
+      this.base(lectura, hueco);
+      return;
+    }
+    const { nodo } = capa;
+    const paso = PASO_DE_CAPA[capa.clase];
+    const plural = hueco.plural;
+    const seguir = (tras: Hueco['tras'], suyo = plural) => {
+      this.resto(lectura, desde + 1, { tras, plural: suyo }, que);
+    };
+    const un = (singular: string, enPlural: string, articulo = 'un') =>
+      plural ? enPlural : hueco.tras === 'nada' ? singular : `${articulo} ${singular}`;
+    switch (capa.clase) {
+      case 'puntero':
+        this.decir(`${un('puntero', 'punteros')}${adjetivos(capa.cv, plural)} a `, nodo, paso);
+        seguir('preposicion');
+        return;
+      case 'referencia': {
+        const clase = this.claseDeReferencia(capa.valor === 'rvalue', lectura, desde, que);
+        this.decir(`${un('referencia', 'referencias', 'una')}${clase} a `, nodo, paso);
+        seguir('preposicion');
+        return;
+      }
+      case 'miembro': {
+        const deFuncion = lectura.capas[desde + 1]?.clase === 'funcion';
+        const que2 = deFuncion
+          ? plural
+            ? 'funciones miembro'
+            : 'una función miembro'
+          : plural
+            ? 'miembros'
+            : 'un miembro';
+        const verbo = deFuncion ? '' : plural ? 'que son ' : 'que es ';
+        this.decir(
+          `${un('puntero', 'punteros')}${adjetivos(capa.cv, plural)} a ${que2} de \`${capa.de}\` ${verbo}`,
+          nodo,
+          paso,
+        );
+        seguir('verbo');
+        return;
+      }
+      case 'array':
+        if (que === 'parametro' && desde === 0) {
+          this.decir(
+            `un puntero${adjetivos(capa.cv, false)} (escrito \`${this.corchetes(capa)}\`) a `,
+            nodo,
+            paso,
+          );
+          seguir('preposicion', false);
+          return;
+        }
+        this.decir(`${un('array', 'arrays')} ${cuantos(capa)}`, nodo, paso);
+        seguir('preposicion', capa.limite !== 1);
+        return;
+      case 'funcion':
+        this.funcion(lectura, desde, capa, hueco, que);
+        return;
+    }
+  }
+
+  /** Los corchetes de un parámetro, como se escribieron. */
+  private corchetes({ limite }: CapaArray): string {
+    return `[${limite ?? ''}]`;
+  }
+
+  private claseDeReferencia(
+    aRvalue: boolean,
+    lectura: Lectura,
+    desde: number,
+    que: ClaseDeDeclarado | 'parametro' | 'tipo',
+  ): string {
+    if (!aRvalue) return ' (`&`)';
+    const { tipo } = lectura.base;
+    const ultima = desde === lectura.capas.length - 1;
+    // `T&&` solo reenvía si `T` se deduce en esa misma llamada, y `auto&&` siempre ([temp.deduct.call] ¶3).
+    const deT = que === 'parametro' && tipo?.clase === 'parametro' && !tipo.deClase && tipo.cv.length === 0;
+    const deAuto = tipo?.clase === 'marcador' && tipo.forma === 'auto' && tipo.cv.length === 0;
+    return ultima && (deT || deAuto) ? ' de reenvío (`&&`)' : ' a rvalue (`&&`)';
+  }
+
+  private funcion(
+    lectura: Lectura,
+    desde: number,
+    capa: CapaFuncion,
+    { tras, plural }: Hueco,
+    que: ClaseDeDeclarado | 'parametro' | 'tipo',
+  ): void {
+    const { nodo, parametros, variadica } = capa;
+    const abre = 'abre-parametros';
+    const cierra = 'cierra-parametros';
+    const verbo = (singular: string, enPlural: string) => (plural ? enPlural : singular);
+    const deMiembro = lectura.capas[desde - 1]?.clase === 'miembro';
+    if (que === 'destructor') {
+      this.decir('el destructor', nodo, cierra);
+      return;
+    }
+    let sujeto = plural ? 'funciones que ' : tras === 'nada' ? 'función que ' : 'una función que ';
+    if (deMiembro) sujeto = 'que ';
+    else if (que === 'constructor') sujeto = 'un constructor que ';
+    else if (que === 'metodo' && desde === 0) sujeto = 'una función miembro que ';
+    else if (que === 'parametro' && desde === 0)
+      sujeto = 'un puntero (escrito como función) a una función que ';
+    this.decir(sujeto, nodo, abre);
+
+    const cuantosRecibe = parametros.length + (variadica ? 1 : 0);
+    if (cuantosRecibe === 0) this.decir(verbo('no recibe nada', 'no reciben nada'), nodo, cierra);
+    else {
+      this.decir(verbo('recibe ', 'reciben '), nodo, abre);
+      const conFuncion = parametros.map(({ lectura: suya }) => llevaFuncion(suya));
+      parametros.forEach(({ lectura: suya, paquete, esObjeto, nodo: suyo }, posicion) => {
+        if (posicion > 0) {
+          const ultimo = posicion === cuantosRecibe - 1;
+          const separa = ultimo ? (conFuncion[posicion - 1] === true ? ', y ' : ' y ') : ', ';
+          this.decir(separa, nodo, cierra);
+          this.adelantar(suyo);
+        }
+        this.aparte(() => {
+          if (esObjeto) this.decir('su objeto como ', suyo, 'especificador');
+          if (paquete) this.decir('un paquete de parámetros, cada uno ', suyo, 'especificador');
+          if (esObjeto || paquete) this.adelantar(suyo);
+          this.resto(suya, 0, TRAS_VERBO, 'parametro');
+        });
+      });
+      if (variadica) {
+        const antes = parametros.length === 0 ? '' : conFuncion.at(-1) === true ? ', y ' : ' y ';
+        this.decir(`${antes}los argumentos que se quieran (\`...\`)`, nodo, cierra);
+      }
+    }
+
+    const clausulas = clausulasDe(capa, plural);
+    for (const clausula of clausulas) this.decir(`, ${clausula}`, nodo, cierra);
+    if (que === 'constructor' && desde === 0) return;
+
+    const enredada = cuantosRecibe > 1 || parametros.some(({ lectura: suya }) => llevaFuncion(suya));
+    const y = clausulas.length === 0 && enredada ? ', y ' : ' y ';
+    const devuelve = capa.retornoFinal ?? lectura;
+    const siguiente = capa.retornoFinal === null ? desde + 1 : 0;
+    const nada =
+      siguiente >= devuelve.capas.length &&
+      devuelve.base.alias === null &&
+      devuelve.base.tipo !== null &&
+      esVoid(devuelve.base.tipo);
+    if (nada) {
+      this.entrar(lectura.capas.length + 1);
+      this.decir(`${y}${verbo('no devuelve nada', 'no devuelven nada')}`, devuelve.nodo, 'fin-de-declarador');
+      return;
+    }
+    this.decir(`${y}${verbo('devuelve ', 'devuelven ')}`, nodo, cierra);
+    if (capa.retornoFinal === null) this.resto(lectura, desde + 1, TRAS_VERBO, 'tipo');
+    else {
+      const final = capa.retornoFinal;
+      this.aparte(() => {
+        this.resto(final, 0, TRAS_VERBO, 'tipo');
+      });
+    }
+  }
+
+  /**
+   * Las palabras que enlazan con un parámetro se escriben justo antes que él: su paso es el de lo primero
+   * que ese parámetro va a decir, y no el del final de la lista.
+   */
+  private adelantar(parametro: IdNodo): void {
+    const { momentos } = this.analisis;
+    const abre = momentos[parametro]?.abre ?? 0;
+    for (let i = this.fragmentos.length - 1; i >= 0; i -= 1) {
+      const fragmento = this.fragmentos[i];
+      if (fragmento === undefined || fragmento.paso <= abre) return;
+      this.fragmentos[i] = { ...fragmento, paso: abre };
+    }
+  }
+
+  private base({ base, nodo }: Lectura, { tras, plural }: Hueco): void {
+    const paso = 'fin-de-declarador';
+    if (base.tipo?.clase === 'marcador') {
+      this.decir(`algo de tipo deducido (\`${base.escrito}\`)`, nodo, paso);
+      return;
+    }
+    const articulo = tras === 'verbo' && !plural ? 'un ' : '';
+    this.decir(`${articulo}\`${base.escrito}\``, nodo, paso);
+  }
+}
+
+function cuantos({ limite }: CapaArray): string {
+  if (limite === null) return 'sin tamaño de ';
+  return typeof limite === 'number' ? `de ${limite} ` : `de \`${limite}\` `;
+}
+
+function clausulasDe({ cv, referencia, noLanza, noexcept }: CapaFuncion, plural: boolean): string[] {
+  const clausulas: string[] = [];
+  if (cv.includes('const')) clausulas.push(`no ${plural ? 'modifican' : 'modifica'} su objeto (\`const\`)`);
+  if (cv.includes('volatile')) clausulas.push(`${plural ? 'admiten' : 'admite'} objetos \`volatile\``);
+  if (referencia !== null) {
+    const sobre = referencia === 'lvalue' ? 'un lvalue (`&`)' : 'un rvalue (`&&`)';
+    clausulas.push(`solo se ${plural ? 'llaman' : 'llama'} sobre ${sobre}`);
+  }
+  if (noLanza === true)
+    clausulas.push(`${plural ? 'prometen' : 'promete'} no lanzar excepciones (\`noexcept\`)`);
+  if (noLanza === null)
+    clausulas.push(`no ${plural ? 'lanzan' : 'lanza'} excepciones si se cumple su \`${noexcept}\``);
+  return clausulas;
+}
+
+/** La frase de un nombre declarado, en trozos. */
+export function fraseDe({ nombre, que, lectura }: Declarado, analisis: Analisis): readonly Fragmento[] {
+  const redactor = new Redactor(analisis);
+  const nodoDelNombre = Object.values(analisis.nodos).find(
+    (nodo) =>
+      nodo.regla === 'declarador' &&
+      nodo.forma === 'nombre' &&
+      nodo.nombre === nombre &&
+      estaEn(analisis, nodo.id, lectura, que),
+  );
+  const nodo = nodoDelNombre?.id ?? lectura.nodo;
+  const esAlias = que === 'alias';
+  redactor.decir(`\`${nombre}\` ${esAlias ? 'nombra el tipo ' : 'es '}`, nodo, 'nombre');
+  redactor.resto(lectura, 0, esAlias ? { tras: 'nada', plural: false } : TRAS_VERBO, que);
+  return redactor.fragmentos;
+}
+
+/** ¿Es ese nombre el de esta declaración, y no otro igual en otro sitio? */
+function estaEn(
+  { padres, momentos }: Analisis,
+  id: IdNodo,
+  { nodo }: Lectura,
+  que: ClaseDeDeclarado,
+): boolean {
+  // En `using X = tipo;` el nombre es hermano del tipo; en lo demás, cuelga del declarador completo.
+  const tope = que === 'alias' && padres[id] === padres[nodo] ? id : nodo;
+  for (
+    let actual: IdNodo | null | undefined = id;
+    actual !== null && actual !== undefined;
+    actual = padres[actual]
+  ) {
+    if (actual === tope) return momentos[id] !== undefined;
+  }
+  return false;
+}
+
+export const textoDe = (fragmentos: readonly Fragmento[]): string =>
+  fragmentos.map(({ texto }) => texto).join('');
+
+/** Lo que se diría leyendo las capas en otro orden, como hacen las recetas que se equivocan. */
+export function fraseEnOrden(
+  { nombre, lectura }: Declarado,
+  capas: readonly Capa[],
+  analisis: Analisis,
+): readonly Fragmento[] {
+  const redactor = new Redactor(analisis);
+  redactor.decir(`\`${nombre}\` es `, lectura.nodo, 'nombre');
+  redactor.resto({ ...lectura, capas }, 0, TRAS_VERBO, 'variable');
+  return redactor.fragmentos;
+}

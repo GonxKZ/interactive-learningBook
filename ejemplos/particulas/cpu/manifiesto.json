@@ -1,0 +1,179 @@
+{
+  "id": "particulas/cpu",
+  "titulo": "La misma caja escrita de once maneras",
+  "archivos": [
+    "comun.hpp",
+    "p0.cpp",
+    "rejilla.hpp",
+    "p1.cpp",
+    "p1p.cpp",
+    "p2.cpp",
+    "p3.cpp",
+    "p4.cpp",
+    "columnas.hpp",
+    "p5.cpp",
+    "avx512.hpp",
+    "p6.cpp",
+    "p6-portable.cpp",
+    "p7.cpp",
+    "en-paralelo.hpp",
+    "p8.cpp",
+    "p9.cpp",
+    "p10.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "p0",
+      "titulo": "P0 suma en otro orden, así que tiene su propia huella",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p0.cpp -o p0 && ./p0 64 20 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6f7cfc33cfd4b5e82e4ec0ab63440c747aaa579d02c2106fce803ab4664cc4b4"
+        }
+      }
+    },
+    {
+      "id": "p1",
+      "titulo": "P1, con rejilla",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p1.cpp -o p1 && ./p1 4096 100 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472"
+        }
+      }
+    },
+    {
+      "id": "p1p",
+      "titulo": "P1′, con punteros",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p1p.cpp -o p1p && ./p1p 4096 100 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472"
+        }
+      }
+    },
+    {
+      "id": "p2",
+      "titulo": "P2, con lo que se usa separado de lo que no",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p2.cpp -o p2 && ./p2 4096 100 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472"
+        }
+      }
+    },
+    {
+      "id": "p3",
+      "titulo": "P3, con un array por campo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p3.cpp -o p3 && ./p3 4096 100 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472"
+        }
+      }
+    },
+    {
+      "id": "p4",
+      "titulo": "P4, sin saltos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p4.cpp -o p4 && ./p4 4096 100 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472"
+        }
+      }
+    },
+    {
+      "id": "p5",
+      "titulo": "P5, vectorizada por el compilador",
+      "orden": "g++ -std=c++23 -O3 -march=znver4 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p5.cpp -o p5 && ./p5 4096 100 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472"
+        }
+      }
+    },
+    {
+      "id": "p5-avisos",
+      "titulo": "Lo que dice GCC de los bucles de P5",
+      "orden": "g++ -std=c++23 -O3 -march=znver4 -ffp-contract=off -fopt-info-vec-optimized p5.cpp -o p5 2>&1 | grep p5.cpp | sort -u",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "loop vectorized using 64 byte vectors"
+      }
+    },
+    {
+      "id": "p6",
+      "titulo": "P6, con AVX-512 a mano",
+      "orden": "g++ -std=c++23 -O3 -march=znver4 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p6.cpp -o p6 && ./p6 4096 100 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472"
+        }
+      }
+    },
+    {
+      "id": "p6-portable",
+      "titulo": "P6, con la biblioteca de C++",
+      "orden": "g++ -std=c++23 -O3 -march=znver4 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p6-portable.cpp -o p6-portable && ./p6-portable 4096 100 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472"
+        }
+      }
+    },
+    {
+      "id": "p7",
+      "titulo": "P7, en bloques de dieciséis",
+      "orden": "g++ -std=c++23 -O3 -march=znver4 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p7.cpp -o p7 && ./p7 4096 100 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472"
+        }
+      }
+    },
+    {
+      "id": "p8",
+      "titulo": "P8, con uno, tres y ocho hilos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -pthread p8.cpp -o p8 && for hilos in 1 3 8; do ./p8 4096 100 2026 $hilos | sha256sum; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^(?:a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\\n){3}"
+        }
+      }
+    },
+    {
+      "id": "p9",
+      "titulo": "P9, con uno, tres y ocho hilos y AVX-512",
+      "orden": "g++ -std=c++23 -O3 -march=znver4 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -pthread p9.cpp -o p9 && for hilos in 1 3 8; do ./p9 4096 100 2026 $hilos | sha256sum; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^(?:a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\\n){3}"
+        }
+      }
+    },
+    {
+      "id": "p10",
+      "titulo": "P10, con cada pareja calculada una vez",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p10.cpp -o p10 && ./p10 4096 100 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,201 @@
+{
+  "id": "particulas/cpu",
+  "huella": "22c94aa73e59836807c44a6a51a28fffbbc73b6fe58d184735d725d4832670f6",
+  "huellas": {
+    "manifiesto": "cd837490f7870363eded8a1d7716bb4935e6b48051c355831fe20c4ef4a10134",
+    "archivos": [
+      {
+        "nombre": "comun.hpp",
+        "huella": "4bbcd496983689905a8f01ba7a6d031a1d0338e543f690538bfb8536adee4043"
+      },
+      {
+        "nombre": "p0.cpp",
+        "huella": "2fe175cc256ab97044b7e044e2f963a89ebfed41839600534e0136b55e46633c"
+      },
+      {
+        "nombre": "rejilla.hpp",
+        "huella": "88692e44bb020cc02b230dd0bbe512b2ca856d7ebb647e170e22a1ebbdb41c1c"
+      },
+      {
+        "nombre": "p1.cpp",
+        "huella": "ab81f9b8060a12390f85bb78cb08badb74e00856f8cf8310b73b21443340c95a"
+      },
+      {
+        "nombre": "p1p.cpp",
+        "huella": "bb2e5e8c85903ade34033ec983b2bbd616ef4ddbab57743046db2c2f40a57571"
+      },
+      {
+        "nombre": "p2.cpp",
+        "huella": "da0cd908ef6d52c2f80806b509ce18905e6516a4aee202f2e996c976aac54432"
+      },
+      {
+        "nombre": "p3.cpp",
+        "huella": "4109ceaec36dac6d861ae3bce2d1ed846ff70fbea94068e1cb77c2a0cc111a4a"
+      },
+      {
+        "nombre": "p4.cpp",
+        "huella": "f83c90db9cb64413837bddbdc52786924407d529a4b2c02913423f25c2f1b274"
+      },
+      {
+        "nombre": "columnas.hpp",
+        "huella": "210fc152c741ffcabb0da04feda6ea886cdda9867e31ea01761a9294d8be893f"
+      },
+      {
+        "nombre": "p5.cpp",
+        "huella": "4afd2e287c5e706b0f21f0d75e1f4f2725c14f6b285347e6850677e2b6f5ec4a"
+      },
+      {
+        "nombre": "avx512.hpp",
+        "huella": "d92aa3f4d20c4cbd95e6027cb87b25600d007c24632bd2df9b1f8730cfd9df74"
+      },
+      {
+        "nombre": "p6.cpp",
+        "huella": "aec074e531423e3273d94220b75ea401fe03289f91d4a774345c1e90665e013b"
+      },
+      {
+        "nombre": "p6-portable.cpp",
+        "huella": "4bfd43c8ac21f9a8297fbe8841d16cda50cbaddbba5f7057e675dceb696fd2c4"
+      },
+      {
+        "nombre": "p7.cpp",
+        "huella": "795197fec0b34e1d100f09a90d68828e6178b61cdebaf7ddb413846acc2c5646"
+      },
+      {
+        "nombre": "en-paralelo.hpp",
+        "huella": "6afa654678acf8190329d15f7f5a80fa483bd575347e77e57481352cae4fd48d"
+      },
+      {
+        "nombre": "p8.cpp",
+        "huella": "52f2c66781c1b3a0fbbff0a0a2706947dcff37275863b631a8378165de77b685"
+      },
+      {
+        "nombre": "p9.cpp",
+        "huella": "e675df21da29bb9c57a1e2b2bf868fe2645eb9fb779f1dbc2738393a9b6272ed"
+      },
+      {
+        "nombre": "p10.cpp",
+        "huella": "8ba624562c7c7bf9d057b46a34c9eec741f6c2f643feffb06a405e2cbfc57252"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:21:55.590Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "p0",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p0.cpp -o p0 && ./p0 64 20 2026 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6f7cfc33cfd4b5e82e4ec0ab63440c747aaa579d02c2106fce803ab4664cc4b4  -\n",
+      "errores": ""
+    },
+    {
+      "id": "p1",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p1.cpp -o p1 && ./p1 4096 100 2026 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\n",
+      "errores": ""
+    },
+    {
+      "id": "p1p",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p1p.cpp -o p1p && ./p1p 4096 100 2026 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\n",
+      "errores": ""
+    },
+    {
+      "id": "p2",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p2.cpp -o p2 && ./p2 4096 100 2026 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\n",
+      "errores": ""
+    },
+    {
+      "id": "p3",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p3.cpp -o p3 && ./p3 4096 100 2026 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\n",
+      "errores": ""
+    },
+    {
+      "id": "p4",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p4.cpp -o p4 && ./p4 4096 100 2026 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\n",
+      "errores": ""
+    },
+    {
+      "id": "p5",
+      "orden": "g++ -std=c++23 -O3 -march=znver4 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p5.cpp -o p5 && ./p5 4096 100 2026 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\n",
+      "errores": ""
+    },
+    {
+      "id": "p5-avisos",
+      "orden": "g++ -std=c++23 -O3 -march=znver4 -ffp-contract=off -fopt-info-vec-optimized p5.cpp -o p5 2>&1 | grep p5.cpp | sort -u",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p5.cpp:26:27: optimized:  loop versioned for vectorization because of possible aliasing\np5.cpp:26:27: optimized: loop vectorized using 16 byte vectors\np5.cpp:26:27: optimized: loop vectorized using 32 byte vectors\np5.cpp:26:27: optimized: loop vectorized using 64 byte vectors\np5.cpp:41:23: optimized: loop vectorized using 16 byte vectors\np5.cpp:41:23: optimized: loop vectorized using 32 byte vectors\np5.cpp:41:23: optimized: loop vectorized using 64 byte vectors\np5.cpp:59:54: optimized: basic block part vectorized using 16 byte vectors\np5.cpp:59:54: optimized: basic block part vectorized using 32 byte vectors\n",
+      "errores": ""
+    },
+    {
+      "id": "p6",
+      "orden": "g++ -std=c++23 -O3 -march=znver4 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p6.cpp -o p6 && ./p6 4096 100 2026 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\n",
+      "errores": ""
+    },
+    {
+      "id": "p6-portable",
+      "orden": "g++ -std=c++23 -O3 -march=znver4 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p6-portable.cpp -o p6-portable && ./p6-portable 4096 100 2026 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\n",
+      "errores": ""
+    },
+    {
+      "id": "p7",
+      "orden": "g++ -std=c++23 -O3 -march=znver4 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p7.cpp -o p7 && ./p7 4096 100 2026 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\n",
+      "errores": ""
+    },
+    {
+      "id": "p8",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -pthread p8.cpp -o p8 && for hilos in 1 3 8; do ./p8 4096 100 2026 $hilos | sha256sum; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\na9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\na9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\n",
+      "errores": ""
+    },
+    {
+      "id": "p9",
+      "orden": "g++ -std=c++23 -O3 -march=znver4 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -pthread p9.cpp -o p9 && for hilos in 1 3 8; do ./p9 4096 100 2026 $hilos | sha256sum; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\na9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\na9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\n",
+      "errores": ""
+    },
+    {
+      "id": "p10",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p10.cpp -o p10 && ./p10 4096 100 2026 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "id": "leer-un-programa/particulas",
-  "huella": "b2d3d21c05411d5007fd650b68653037fc5fe028f2ac6b932ef1bc286ea4806a",
+  "huella": "1986d2bd6fe7c690a37facf13b5f0533e0307784ce58342dfcb4c1463c99167e",
   "huellas": {
-    "manifiesto": "3ceb238f1e183f6f1db549a11251a919bec439039be34f434157f525a6ed4a73",
+    "manifiesto": "858a18217218b80c7bc062754a641be4bf2e74d2ff61fdd53baab67f9241db81",
     "archivos": [
       {
         "nombre": "particulas.c",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:50:41.403Z",
+  "ejecutado": "2026-12-21T23:47:31.690Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -42,10 +42,10 @@
     },
     {
       "id": "apretado",
-      "orden": "wc -l particulas.c apretado.c && gcc -std=c23 -Wall -Wextra -O0 -c particulas.c -o normal.o && gcc -std=c23 -Wall -Wextra -O0 -c apretado.c -o apretado.o && objdump -d normal.o | tail -n +4 > normal.txt && objdump -d apretado.o | tail -n +4 > apretado.txt && cmp normal.txt apretado.txt && echo 'las mismas instrucciones, byte a byte'",
+      "orden": "wc -l particulas.c apretado.c && gcc -std=c23 -Wall -Wextra -O0 -c particulas.c -o normal.o && gcc -std=c23 -Wall -Wextra -O0 -c apretado.c -o apretado.o && objdump -d normal.o | tail -n +4 > normal.txt && objdump -d apretado.o | tail -n +4 > apretado.txt && cmp normal.txt apretado.txt; echo cmp termina con $?",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "  89 particulas.c\n   3 apretado.c\n  92 total\nlas mismas instrucciones, byte a byte\n",
+      "salida": "  89 particulas.c\n   3 apretado.c\n  92 total\ncmp termina con 0\n",
       "errores": ""
     },
     {

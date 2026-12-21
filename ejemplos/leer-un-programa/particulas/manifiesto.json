@@ -30,12 +30,12 @@
     },
     {
       "id": "apretado",
-      "titulo": "El mismo programa en tres líneas da las mismas instrucciones",
-      "orden": "wc -l particulas.c apretado.c && gcc -std=c23 -Wall -Wextra -O0 -c particulas.c -o normal.o && gcc -std=c23 -Wall -Wextra -O0 -c apretado.c -o apretado.o && objdump -d normal.o | tail -n +4 > normal.txt && objdump -d apretado.o | tail -n +4 > apretado.txt && cmp normal.txt apretado.txt && echo 'las mismas instrucciones, byte a byte'",
+      "titulo": "El programa y su versión de tres líneas, comparados",
+      "orden": "wc -l particulas.c apretado.c && gcc -std=c23 -Wall -Wextra -O0 -c particulas.c -o normal.o && gcc -std=c23 -Wall -Wextra -O0 -c apretado.c -o apretado.o && objdump -d normal.o | tail -n +4 > normal.txt && objdump -d apretado.o | tail -n +4 > apretado.txt && cmp normal.txt apretado.txt; echo cmp termina con $?",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "las mismas instrucciones, byte a byte"
+          "contiene": "cmp termina con 0"
         }
       }
     },

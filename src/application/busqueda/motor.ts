@@ -248,6 +248,9 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
     }
   });
 
+  /** Los campos de cada cosa con nombre. */
+  const usosDe: number[][] = nombrados.map(() => []);
+  usos.forEach(({ nombrado }, uso) => usosDe[nombrado]?.push(uso));
   /** En qué usos aparece cada palabra del vocabulario. */
   const apariciones: number[][] = formas.map(() => []);
   usos.forEach(({ campo }, uso) => {
@@ -567,22 +570,22 @@ export function prepararMotor(nombrados: readonly Nombrado[]): Motor {
   }
 
   /**
-   * Los usos que vale la pena comparar con la consulta. Salen de las palabras con significado y letras
-   * bastantes, y solo de las cosas que tienen todas ellas; si ninguna las tiene todas, de cualquiera que
-   * tenga alguna. Con solo letras sueltas, de los nombres que empiezan así y de la palabra exacta allí
-   * donde esté.
+   * Los usos que vale la pena comparar con la consulta. Con palabras de letras bastantes, son todos los
+   * campos de las cosas que las tienen todas, porque lo que falta puede estar en cualquiera de ellos
+   * («lamport t»: el autor en los datos y el título a medio escribir); si ninguna las tiene todas, los de
+   * cualquiera que tenga alguna. Con solo letras sueltas, los nombres que empiezan así y la palabra exacta
+   * allí donde esté.
    */
   function candidatosDe(buscadas: readonly Buscada[], juntas: readonly Junta[]): ReadonlySet<number> {
-    const porPalabra = [...usosPorPalabra(buscadas, juntas).values()];
+    const porPalabra = [...usosPorPalabra(buscadas, juntas).values()].map(
+      (suyos) => new Set([...suyos].map((uso) => usos[uso]?.nombrado ?? -1)),
+    );
     if (porPalabra.length > 0) {
-      const todos = new Set(porPalabra.flatMap((suyos) => [...suyos]));
-      const nombradosDe = (suyos: ReadonlySet<number>): Set<number> =>
-        new Set([...suyos].map((uso) => usos[uso]?.nombrado ?? -1));
-      const comunes = porPalabra
-        .map(nombradosDe)
-        .reduce((comun, otros) => new Set([...comun].filter((nombrado) => otros.has(nombrado))));
-      if (comunes.size === 0) return todos;
-      return new Set([...todos].filter((uso) => comunes.has(usos[uso]?.nombrado ?? -1)));
+      const comunes = porPalabra.reduce(
+        (comun, otros) => new Set([...comun].filter((nombrado) => otros.has(nombrado))),
+      );
+      const elegidos = comunes.size > 0 ? comunes : new Set(porPalabra.flatMap((suyos) => [...suyos]));
+      return new Set([...elegidos].flatMap((nombrado) => usosDe[nombrado] ?? []));
     }
     const tocados = new Set<number>();
     for (const { requerida, candidatas } of buscadas) {

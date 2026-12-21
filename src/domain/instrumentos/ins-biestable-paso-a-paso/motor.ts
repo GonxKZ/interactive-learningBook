@@ -348,7 +348,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     {
       nombre: 'con los mandos sueltos y el circuito quieto, una salida es la contraria de la otra',
       seCumple: (estado) =>
-        !estado.quieto || (estado.bits.s === 0 && estado.bits.r === 0) || sonContrarias(estado),
+        !estado.quieto || (estado.bits['s'] === 0 && estado.bits['r'] === 0) || sonContrarias(estado),
     },
     {
       nombre: 'un anillo con un número impar de inversores no se queda nunca quieto',

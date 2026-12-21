@@ -134,7 +134,7 @@ export const mesaDelBiestable: Mesa<Configuracion, Estado, Accion, Suceso> = {
         opciones: ['Un 0', 'Un 1', NINGUNO],
         correcta: ([{ estado }]) => queGuarda(estado) ?? 2,
         explicacion: ([{ estado }]) =>
-          `En el paso ${estado.paso} las dos salidas valen ${estado.bits.q ?? 0} y ${estado.bits['q-barra'] ?? 0}, iguales, y en el siguiente habrán cambiado las dos. Cada puerta ve un 1 en la otra y baja, y entonces ve un 0 y sube. En un circuito real una puerta acaba siendo un poco más rápida y gana, pero no se sabe cuál.`,
+          `En el paso ${estado.paso} las dos salidas valen ${estado.bits['q'] ?? 0} y ${estado.bits['q-barra'] ?? 0}, iguales, y en el siguiente habrán cambiado las dos. Cada puerta ve un 1 en la otra y baja, y entonces ve un 0 y sube. En un circuito real una puerta acaba siendo un poco más rápida y gana, pero no se sabe cuál.`,
       },
       fotogramas: [0, 3, 6],
     },

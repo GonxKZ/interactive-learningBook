@@ -23,7 +23,9 @@ const contesta = ({ entradas: [una, otra] }: Nand, bits: Bits): Bit =>
   leer(bits, una) === 1 && leer(bits, otra) === 1 ? 0 : 1;
 
 export function pasoDeNand(red: readonly Nand[], bits: Bits): Bits {
-  return { ...bits, ...Object.fromEntries(red.map((puerta) => [puerta.salida, contesta(puerta, bits)])) };
+  const siguientes: Record<string, Bit> = { ...bits };
+  for (const puerta of red) siguientes[puerta.salida] = contesta(puerta, bits);
+  return siguientes;
 }
 
 /** ¿Vale ya cada puerta lo que mandan sus entradas? Entonces nada volverá a moverse solo. */

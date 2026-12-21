@@ -1,0 +1,21 @@
+{
+  "id": "error-numerico/fuerzas",
+  "titulo": "Las fuerzas sobre 4096 partículas, sumadas en dos órdenes",
+  "archivos": [
+    "fuerzas.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 fuerzas.c -o fuerzas -lm && ./fuerzas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de 4096 partículas, 2783 no coinciden y 0 se salen de lo permitido"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

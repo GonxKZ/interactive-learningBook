@@ -1,0 +1,32 @@
+{
+  "id": "error-numerico/gpu",
+  "titulo": "La misma resta en la GPU",
+  "archivos": [
+    "suma.cu"
+  ],
+  "pasos": [
+    {
+      "id": "normal",
+      "titulo": "Con las opciones de siempre",
+      "orden": "nvcc -std=c++20 -arch=sm_89 suma.cu -o suma && ./suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x * x - 1: 0.0016006671"
+        }
+      }
+    },
+    {
+      "id": "sin-fma",
+      "titulo": "Sin juntar el producto y la resta",
+      "orden": "nvcc -std=c++20 -arch=sm_89 --fmad=false suma.cu -o suma && ./suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x * x - 1: 0.0016006231"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

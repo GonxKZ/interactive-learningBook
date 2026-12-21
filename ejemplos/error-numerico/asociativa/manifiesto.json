@@ -1,0 +1,21 @@
+{
+  "id": "error-numerico/asociativa",
+  "titulo": "Tres números sumados en dos órdenes",
+  "archivos": [
+    "asociativa.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 asociativa.c -o asociativa -lm && ./asociativa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a + (b + c) = 0x1.600002p+3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

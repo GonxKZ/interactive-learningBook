@@ -1,0 +1,29 @@
+{
+  "id": "error-numerico/trozos",
+  "huella": "8e8e32e60a8bf771814ac068f6f7d8caae126b77944b035768bb1791041ce076",
+  "huellas": {
+    "manifiesto": "559648ecbe63dbb80907bfd3c2d467bdd9042f37a74be42773c4b09ebf6c40af",
+    "archivos": [
+      {
+        "nombre": "trozos.c",
+        "huella": "5786a933818940cd20d124ed6b1d0c05ad34c146b66abd93a940256aacbabdfb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:42:52.986Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 trozos.c -o trozos -lm && ./trozos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 1 trozos: 14.403684\n 2 trozos: 14.429890\n 4 trozos: 14.437588\n 8 trozos: 14.439449\n16 trozos: 14.440010\nen double: 14.440160\n",
+      "errores": ""
+    }
+  ]
+}

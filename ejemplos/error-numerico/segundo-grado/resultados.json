@@ -1,0 +1,29 @@
+{
+  "id": "error-numerico/segundo-grado",
+  "huella": "f19ca6ca86c4b3a83dcfab1af1b3f274e4d96516d6dd4192691aa5e0b5a39ba4",
+  "huellas": {
+    "manifiesto": "8aabd4dd7ef1eb946a4f2e739d671b0cf460c3b44869579e83f51dcd8b3dbb7b",
+    "archivos": [
+      {
+        "nombre": "raices.c",
+        "huella": "c91e178078ba6288b16f7e68b0af89409a43cd4d01749810401e14a2249b6ba7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:42:46.915Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 raices.c -o raices -lm && ./raices",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "directa:   0\nreescrita: -9.99999975e-05\nen double: -0.000100000001\n",
+      "errores": ""
+    }
+  ]
+}

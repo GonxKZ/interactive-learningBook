@@ -1,0 +1,37 @@
+{
+  "id": "error-numerico/extendida",
+  "huella": "902f527445135989d03df0d83a7629781c9f794a495ed4d796e7a98a7b2b8d8b",
+  "huellas": {
+    "manifiesto": "b136af9c95962845c4ce34d118a1770a3f7298adf0e4d5db564181c65bc8bb32",
+    "archivos": [
+      {
+        "nombre": "extendida.c",
+        "huella": "bb31da3633bd777d0981d699fd14fe72e9e2cab54037b25209829edb48cfadf5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:43:02.635Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sse",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 extendida.c -o extendida -lm && ./extendida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(100000000 + 1) - 100000000 = 0\n",
+      "errores": ""
+    },
+    {
+      "id": "x87",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -mfpmath=387 extendida.c -o extendida -lm && ./extendida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(100000000 + 1) - 100000000 = 1\n",
+      "errores": ""
+    }
+  ]
+}

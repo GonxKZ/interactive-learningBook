@@ -1,0 +1,29 @@
+{
+  "id": "error-numerico/recurrencia",
+  "huella": "48919461dac71c06adbbd1e432ec662a5403a36d34e07c958680dded393bd279",
+  "huellas": {
+    "manifiesto": "1acbb2368d6f98ce9b797bfdae7275810e1370f45bdab30036f9e20f02ef08a6",
+    "archivos": [
+      {
+        "nombre": "recurrencia.c",
+        "huella": "13722494b2c4c1a320b0656f3ab7fd52990513b5499ff8f3856f31d9fa1e814e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:42:45.965Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 recurrencia.c -o recurrencia -lm && ./recurrencia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " n   hacia delante    hacia atrás\n 0      0.18232159     0.18232156\n 3      0.04313383     0.04313873\n 6      0.02493852     0.02432491\n 9     -0.05977563     0.01692649\n12      9.60074043     0.01297664\n15  -1198.45983887     0.01052073\n",
+      "errores": ""
+    }
+  ]
+}

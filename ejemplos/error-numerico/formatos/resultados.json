@@ -1,0 +1,29 @@
+{
+  "id": "error-numerico/formatos",
+  "huella": "72ab1dd7db6e9e4062ad0d642476697e7bbee40fdca35c466103bd12f146e2d9",
+  "huellas": {
+    "manifiesto": "a66166741521c4c9d6b71cd33aaac3ff37ccb510fb1857d895667a92aa295561",
+    "archivos": [
+      {
+        "nombre": "formatos.c",
+        "huella": "0d2444438f70ae99aa1f4ff09a99eaf335d3e789facd07240104f0df242c12c1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:43:01.619Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 formatos.c -o formatos -lm && ./formatos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      float      binary16      bfloat16\n        0.1  0.0999755859   0.100097656\n     1000.5        1000.5          1000\n      70000           inf         70144\n      1e-08             0 1.00117177e-08\n",
+      "errores": ""
+    }
+  ]
+}

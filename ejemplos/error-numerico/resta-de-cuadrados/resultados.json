@@ -1,0 +1,38 @@
+{
+  "id": "error-numerico/resta-de-cuadrados",
+  "huella": "d52e3ae15f28feea3228b8119373b380166938b9495accbf6fbb4b2e9eb678b7",
+  "huellas": {
+    "manifiesto": "706bd37f93a234d034ab4dbb4d1625e3d50d14512f604260f490a062064bbaf4",
+    "archivos": [
+      {
+        "nombre": "resta.c",
+        "huella": "641607d349baa8b93d83f025623cbccf7d8860867e65888fc1c5b5a5d5a6f4df"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:42:53.716Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -march=native resta.c -o resta -lm && ./resta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0, y su raíz es 0\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 -march=native resta.c -o resta -lm && ./resta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-4.09782e-10, y su raíz es -nan\n",
+      "errores": ""
+    }
+  ]
+}

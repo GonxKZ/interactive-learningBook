@@ -1,0 +1,32 @@
+{
+  "id": "error-numerico/resta-de-cuadrados",
+  "titulo": "Un número menos él mismo",
+  "archivos": [
+    "resta.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -march=native resta.c -o resta -lm && ./resta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0, y su raíz es 0"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 -march=native resta.c -o resta -lm && ./resta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-4.09782e-10, y su raíz es"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

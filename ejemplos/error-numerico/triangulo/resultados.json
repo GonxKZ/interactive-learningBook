@@ -1,0 +1,29 @@
+{
+  "id": "error-numerico/triangulo",
+  "huella": "e4fe0c26510c63f267f0876de4e8e5472dc5f5ec956f204eba078902cdb7c2f0",
+  "huellas": {
+    "manifiesto": "c07943aeb6171f44c91347a9da2131cd1da7e73fb1324f85b007ad8faf4d886f",
+    "archivos": [
+      {
+        "nombre": "triangulo.c",
+        "huella": "6e497f87f607ec3a72e14651caed501cf7bdc6579fc5e02062ea598209b633cd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:42:49.559Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 triangulo.c -o triangulo -lm && ./triangulo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Herón:     0.000000\nKahan:     936.327209\nen double: 936.327228\n",
+      "errores": ""
+    }
+  ]
+}

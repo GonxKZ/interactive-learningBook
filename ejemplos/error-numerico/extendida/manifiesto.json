@@ -1,0 +1,32 @@
+{
+  "id": "error-numerico/extendida",
+  "titulo": "La misma cuenta en los registros antiguos de x86",
+  "archivos": [
+    "extendida.c"
+  ],
+  "pasos": [
+    {
+      "id": "sse",
+      "titulo": "Con los registros de hoy",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 extendida.c -o extendida -lm && ./extendida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(100000000 + 1) - 100000000 = 0"
+        }
+      }
+    },
+    {
+      "id": "x87",
+      "titulo": "Con los del coprocesador x87",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -mfpmath=387 extendida.c -o extendida -lm && ./extendida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(100000000 + 1) - 100000000 = 1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

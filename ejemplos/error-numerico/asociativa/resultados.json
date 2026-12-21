@@ -1,0 +1,29 @@
+{
+  "id": "error-numerico/asociativa",
+  "huella": "4f08c43c13d1e26fe1cadbd4e0b82db3bcdd06d8ce2368f19744906229ee564f",
+  "huellas": {
+    "manifiesto": "4ce0c7b0f9a1666cc08fe108450a48fb44a0656ed47e8bdf193feed78c375eda",
+    "archivos": [
+      {
+        "nombre": "asociativa.c",
+        "huella": "680c05d7f7af265eacadb89090c08de179b53be80a683fbea2a7c62921c4471d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:42:46.798Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 asociativa.c -o asociativa -lm && ./asociativa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(a + b) + c = 0x1.600004p+3 = 11.0000019\na + (b + c) = 0x1.600002p+3 = 11.0000010\n",
+      "errores": ""
+    }
+  ]
+}

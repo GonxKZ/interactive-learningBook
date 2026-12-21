@@ -1,0 +1,29 @@
+{
+  "id": "error-numerico/escalones",
+  "huella": "0fcbfc399e1ac0b0e98c9ea23a5110517544e2581e472e461e153fbaa2ef0e52",
+  "huellas": {
+    "manifiesto": "7ff3443146353434a1a5f7f549b2a13a8206390bff64063d49f4423da20777a5",
+    "archivos": [
+      {
+        "nombre": "escalones.c",
+        "huella": "8fe4d88758ff4e970c6f67fdf911a5f1a77187423f49186c33997b3f2469a233"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:42:49.745Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 escalones.c -o escalones -lm && ./escalones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  hasta     sumandos  cada 0,1 suma\n   16384      164105     0.099839\n   32768      328588     0.099609\n   65536      651227     0.101562\n  131072     1296504     0.101562\n  262144     2694605     0.093750\n  524288     5490808     0.093750\n 1048576     9685112     0.125000\n 1087937    10000000     0.125000\n",
+      "errores": ""
+    }
+  ]
+}

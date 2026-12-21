@@ -1,0 +1,54 @@
+{
+  "id": "error-numerico/sumar-bien",
+  "titulo": "Tres maneras de sumar diez millones de números",
+  "archivos": [
+    "sumas.c"
+  ],
+  "pasos": [
+    {
+      "id": "normal",
+      "titulo": "Con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 sumas.c -o sumas -lm && ./sumas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Kahan    1000000.0000"
+        }
+      }
+    },
+    {
+      "id": "algebra",
+      "titulo": "Con -O2 y -ffast-math",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -ffast-math sumas.c -o sumas -lm && ./sumas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Kahan    975599.1250"
+        }
+      }
+    },
+    {
+      "id": "vectores",
+      "titulo": "Con -O3, los vectores de este procesador y -ffast-math",
+      "orden": "gcc -std=c23 -Wall -Wextra -O3 -march=native -ffast-math sumas.c -o sumas -lm && ./sumas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Kahan    1005958.5625"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang y -O2",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 sumas.c -o sumas -lm && ./sumas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Kahan    1000000.0000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

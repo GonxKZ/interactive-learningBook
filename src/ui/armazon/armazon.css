@@ -66,7 +66,7 @@
     position: absolute;
     inset-block-start: var(--e2);
     inset-inline-start: var(--e2);
-    padding: var(--e2) var(--e4);
+    padding: var(--e3) var(--e4);
     border-radius: var(--radio);
     background: var(--papel-elevado);
     color: var(--tinta);
@@ -74,12 +74,7 @@
   }
 
   .saltar:not(:focus) {
-    padding: 0;
-    clip-path: inset(50%);
-    block-size: 1px;
-    inline-size: 1px;
-    overflow: hidden;
-    white-space: nowrap;
+    inset-block-start: -10rem;
   }
 
   .barra {

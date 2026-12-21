@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="auditoria-espera" content="contraste" />
+    <title>Rota: textos con poco contraste</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        font: 16px/1.5 sans-serif;
+        color: #1a1a1a;
+        background: #fff;
+      }
+      main {
+        max-width: 60ch;
+      }
+      .gris {
+        color: #aaaaaa;
+      }
+      .trama {
+        padding: 8px;
+        background: repeating-linear-gradient(90deg, #ffffff 0 8px, #555555 8px 16px);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="gris">Este gris claro apenas se distingue del fondo blanco.</p>
+      <p class="trama">Sobre una trama de rayas oscuras, el texto negro se pierde.</p>
+      <svg width="300" height="40" role="img" aria-label="Rótulo claro">
+        <text x="4" y="26" font-size="16" fill="#bbbbbb">rótulo casi blanco</text>
+      </svg>
+    </main>
+  </body>
+</html>

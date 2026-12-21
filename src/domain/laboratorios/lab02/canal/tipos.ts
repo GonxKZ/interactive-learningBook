@@ -171,6 +171,8 @@ export type SucesoDeCanal = { readonly piezas: readonly string[] } & (
       readonly texto: string;
       readonly registro: string;
       readonly entrada: Entrada;
+      /** Los dos operandos son el mismo registro y el valor llega a los dos. */
+      readonly enLasDos: boolean;
     }
   | {
       readonly tipo: 'salto';

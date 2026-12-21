@@ -72,16 +72,21 @@ function texto(suceso: SucesoDeCanal): string {
       return `\`${suceso.texto}\` está en MEM y ${suceso.acceso} ${String(suceso.valor)} en la dirección ${hexadecimal(suceso.direccion)}.`;
     case 'atajo': {
       const { leido, usado, origen } = suceso.entrada;
+      const donde = suceso.enLasDos ? ' en sus dos entradas' : '';
       const sitio = origen === 'banco' ? 'del banco' : SITIO_DEL_ATAJO[origen];
       const viejo =
         leido === usado ? 'En el banco ya ponía lo mismo.' : `En el banco todavía ponía ${String(leido)}.`;
-      return `\`${suceso.texto}\` recibe \`${suceso.registro}\` = ${String(usado)} por un atajo que sale ${sitio}. ${viejo}`;
+      return `\`${suceso.texto}\` recibe \`${suceso.registro}\` = ${String(usado)}${donde} por un atajo que sale ${sitio}. ${viejo}`;
     }
     case 'salto': {
       const sobran =
         suceso.sobran === 0
           ? 'No había entrado ninguna detrás'
-          : contar(suceso.sobran, 'instrucción que había entrado detrás sobra', 'instrucciones que habían entrado detrás sobran');
+          : contar(
+              suceso.sobran,
+              'instrucción que había entrado detrás sobra',
+              'instrucciones que habían entrado detrás sobran',
+            );
       return `\`${suceso.texto}\` salta a ${hexadecimal(suceso.destino)}, y no se ha sabido hasta que ha pasado por ${SIGLA[suceso.etapa]}. ${sobran}.`;
     }
     case 'burbuja':

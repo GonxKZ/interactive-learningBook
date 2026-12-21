@@ -212,11 +212,11 @@ function sencilla(dados: Dados): string[] {
     case 6:
       return [`${dados.de(PSEUDO_ENTERAS)} ${rd}, ${fuente()}`];
     case 7: {
-      const [operacion, ancho] = dados.de(CARGAS);
+      const [operacion, ancho] = dados.de<(typeof CARGAS)[number]>(CARGAS);
       return [`${operacion} ${rd}, ${acceso(dados, ancho)}`];
     }
     case 8: {
-      const [operacion, ancho] = dados.de(ALMACENAMIENTOS);
+      const [operacion, ancho] = dados.de<(typeof ALMACENAMIENTOS)[number]>(ALMACENAMIENTOS);
       return [`${operacion} ${fuente()}, ${acceso(dados, ancho)}`];
     }
     case 9:

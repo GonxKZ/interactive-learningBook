@@ -8,6 +8,8 @@ export type EscenaDeCanal = Escenario<ConfiguracionDeCanal, EstadoDeCanal, Accio
 
 const lineas = (...instrucciones: readonly string[]): string => instrucciones.join('\n');
 const ciclos = (cuantos: number): string => contar(cuantos, 'ciclo', 'ciclos');
+const sePierden = (cuantos: number): string =>
+  cuantos === 0 ? 'no se pierde ninguno' : `se ${cuantos === 1 ? 'pierde' : 'pierden'} ${String(cuantos)}`;
 const perdidosPor = ({ cuentas }: EstadoDeCanal, causa: CausaDeBurbuja): number => cuentas.perdidos[causa];
 const valorEn = ({ x }: EstadoDeCanal, numero: number): number => x[numero] ?? 0;
 
@@ -75,7 +77,7 @@ export const elAtajo: EscenaDeCanal = {
     segun: 'las-dos-historias',
     correcta: ([{ estado }]) => [0, 3, 6].indexOf(perdidosPor(estado, 'datos')),
     explicacion: ([{ estado: con }, { estado: sin }]) =>
-      `Se pierden ${String(perdidosPor(con, 'datos'))}: ${ciclos(con.ciclo)} en vez de ${String(sin.ciclo)}. El resultado existe desde que acaba EX, y ese es justo el momento en que la siguiente entra en EX. Lo que tardaba era el rodeo por el banco de registros. Han hecho falta ${String(con.cuentas.atajos)} atajos.`,
+      `Con ellos ${sePierden(perdidosPor(con, 'datos'))}: ${ciclos(con.ciclo)} en vez de ${String(sin.ciclo)}. El resultado existe desde que acaba EX, y ese es justo el momento en que la siguiente entra en EX. Lo que tardaba era el rodeo por el banco de registros. Han hecho falta ${String(con.cuentas.atajos)} atajos.`,
   },
   horizonte: 15,
   fotogramas: [4, 5, 9],
@@ -107,7 +109,7 @@ export const cargarYUsar: EscenaDeCanal = {
     segun: 'las-dos-historias',
     correcta: ([{ estado }]) => [0, 1, 2].indexOf(perdidosPor(estado, 'carga-y-uso')),
     explicacion: ([{ estado: seguidas }, { estado: separadas }]) =>
-      `Espera ${String(perdidosPor(seguidas, 'carga-y-uso'))}. La carga tiene su dato al acabar MEM, y la suma lo querría al empezar EX en ese mismo ciclo: ningún cable lleva un número hacia atrás en el tiempo. Con otra instrucción en medio se pierden ${String(perdidosPor(separadas, 'carga-y-uso'))} y el resultado es el mismo. Ese cambio de orden lo hace el compilador.`,
+      `Espera ${String(perdidosPor(seguidas, 'carga-y-uso'))}. La carga tiene su dato al acabar MEM, y la suma lo querría al empezar EX en ese mismo ciclo: ningún cable lleva un número hacia atrás en el tiempo. Con otra instrucción en medio ${sePierden(perdidosPor(separadas, 'carga-y-uso'))} y el resultado es el mismo. Ese cambio de orden lo hace el compilador.`,
   },
   horizonte: 9,
   fotogramas: [3, 4, 9],

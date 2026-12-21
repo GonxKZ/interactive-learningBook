@@ -58,7 +58,7 @@ describe('lo que se cuenta de cada ciclo', () => {
     );
     const ceros = configurar(['li t0, 0', 'add t1, t0, t0']);
     expect(relatoDel(ceros, 4)).toContain(
-      '`add t1, t0, t0` recibe `t0` = 0 por un atajo que sale del registro EX/MEM, a la salida de la ALU. En el banco ya ponía lo mismo.',
+      '`add t1, t0, t0` recibe `t0` = 0 en sus dos entradas por un atajo que sale del registro EX/MEM, a la salida de la ALU. En el banco ya ponía lo mismo.',
     );
     const carga = configurar(['lw t0, 4(s0)', 'add t1, t0, t0', 'sw t1, 0(s0)'], {
       datos: [1, 21],
@@ -89,6 +89,23 @@ describe('lo que se cuenta de cada ciclo', () => {
     expect(relatoDel(compara, 4)).toContain(
       '`bnez t0, fin` compara en ID y necesita `t0`, que `li t0, 1` todavía estaba calculando. Repite ID y por EX pasa un hueco.',
     );
+  });
+
+  it('primero cuenta el salto y luego lo que se tira por su culpa', () => {
+    const relato = relatoDel(configurar(['beq zero, zero, fin', 'li t0, 1', 'fin:', 'li t2, 1']), 4);
+    const salta = relato.findIndex((frase) => frase.includes('salta a'));
+    const seTira = relato.findIndex((frase) => frase.includes('se tira'));
+    expect(salta).toBeGreaterThan(-1);
+    expect(seTira).toBeGreaterThan(salta);
+  });
+
+  it('un mismo atajo que llega a los dos operandos se cuenta una vez', () => {
+    const doble = configurar(['li t0, 4', 'add t1, t0, t0']);
+    const atajos = relatoDel(doble, 4).filter((frase) => frase.includes('atajo'));
+    expect(atajos).toEqual([
+      '`add t1, t0, t0` recibe `t0` = 4 en sus dos entradas por un atajo que sale del registro EX/MEM, a la salida de la ALU. En el banco todavía ponía 0.',
+    ]);
+    expect(avanzar(doble, 4).cuentas.atajos).toBe(2);
   });
 
   it('dice por qué se detiene el programa', () => {
@@ -309,7 +326,7 @@ describe('las preguntas de las escenas', () => {
       expect.stringContaining('tarda 15 ciclos en vez de 9'),
     ]);
     expect(respuesta(elAtajo)).toEqual(['Ninguno', expect.stringContaining('9 ciclos en vez de 15')]);
-    expect(respuesta(cargarYUsar)).toEqual(['1', expect.stringContaining('en medio se pierden 0')]);
+    expect(respuesta(cargarYUsar)).toEqual(['1', expect.stringContaining('en medio no se pierde ninguno')]);
     expect(respuesta(nadieVigila)).toEqual(['0', expect.stringContaining('Con los dos `nop` queda 12.')]);
     expect(respuesta(unaMemoriaParaDos)).toEqual(['2', expect.stringContaining('12 ciclos en vez de 10')]);
     expect(respuesta(elSaltoQueVaciaLaTuberia)).toEqual([

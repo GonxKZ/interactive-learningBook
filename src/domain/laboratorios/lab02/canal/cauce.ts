@@ -269,14 +269,22 @@ class Ciclo {
   }
 
   contarAtajos({ texto, id, entradas }: InstruccionEnVuelo): void {
-    for (const entrada of entradas) {
-      if (entrada === null || entrada.origen === 'banco') continue;
-      this.cuentas = { ...this.cuentas, atajos: this.cuentas.atajos + 1 };
+    const llegadas = entradas
+      .filter((entrada) => entrada !== null)
+      .filter(({ origen }) => origen !== 'banco');
+    this.cuentas = { ...this.cuentas, atajos: this.cuentas.atajos + llegadas.length };
+    const [primera, segunda] = llegadas;
+    const enLasDos =
+      primera !== undefined &&
+      segunda !== undefined &&
+      idDeRegistro(primera.registro) === idDeRegistro(segunda.registro);
+    for (const entrada of enLasDos ? [primera] : llegadas) {
       this.sucesos.push({
         tipo: 'atajo',
         texto,
         registro: rotuloDe(entrada.registro),
         entrada,
+        enLasDos,
         piezas: ['adelantamiento', `inst-${String(id)}`],
       });
     }
@@ -550,7 +558,17 @@ export function avanzarCiclo(antes: EstadoDeCanal): {
   const etapaDelSalto = configuracion.resolucionDeSalto;
   const salto = enLaEtapa(etapas, etapaDelSalto);
   const destino = salto === null ? null : destinoDelSalto(salto);
-  const anuladasAntes = ciclo.cuentas.anuladas;
+  if (salto !== null && destino !== null) {
+    const detras = ETAPAS.slice(0, ETAPAS.indexOf(etapaDelSalto));
+    ciclo.sucesos.push({
+      tipo: 'salto',
+      texto: salto.texto,
+      destino,
+      etapa: etapaDelSalto,
+      sobran: detras.filter((etapa) => esInstruccion(etapas[etapa])).length,
+      piezas: ['etapa-if', `etapa-${etapaDelSalto}`],
+    });
+  }
   const tirar = (etapa: 'if' | 'id' | 'ex', siguiente: Etapa): Ocupante | null =>
     salto !== null && destino !== null && ETAPAS.indexOf(etapa) < ETAPAS.indexOf(etapaDelSalto)
       ? ciclo.anular(etapas[etapa], siguiente, salto)
@@ -558,16 +576,6 @@ export function avanzarCiclo(antes: EstadoDeCanal): {
   const desdeEx = tirar('ex', 'mem');
   const desdeId = tirar('id', 'ex');
   const desdeIf = tirar('if', 'id');
-  if (salto !== null && destino !== null) {
-    ciclo.sucesos.push({
-      tipo: 'salto',
-      texto: salto.texto,
-      destino,
-      etapa: etapaDelSalto,
-      sobran: ciclo.cuentas.anuladas - anuladasAntes,
-      piezas: ['etapa-if', `etapa-${etapaDelSalto}`],
-    });
-  }
 
   // MEM
   let { memoria } = antes;

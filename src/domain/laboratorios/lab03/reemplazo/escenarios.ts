@@ -1,276 +1,316 @@
 /**
  * Las escenas de la mesa de reemplazo de páginas: de la anomalía de Belady con FIFO a la
- * hiperpaginación cuando varios procesos compiten por menos marcos de los que necesitan.
+ * hiperpaginación, cuando varios procesos compiten por menos marcos de los que necesitan.
+ *
+ * Las frases de las explicaciones que nombran una página concreta se comprueban en
+ * `escenarios.prueba.ts` contra lo que hace el motor.
  */
 import type { Escenario } from '#dominio/laboratorios/nucleo/motor.ts';
-import { conComa, conPuntos, duracion } from '../comun/numeros.ts';
-import type { AccionDeReemplazo, ConfiguracionDeReemplazo, EstadoDeReemplazo, Peticion } from './tipos.ts';
+import { conPuntos, duracion } from '../comun/numeros.ts';
+import type {
+  AccionDeReemplazo,
+  Atendida,
+  ConfiguracionDeReemplazo,
+  EstadoDeReemplazo,
+  OpcionesDeReemplazo,
+  Peticion,
+} from './tipos.ts';
 import { configurar } from './tipos.ts';
 
 export type EscenarioDeReemplazo = Escenario<ConfiguracionDeReemplazo, EstadoDeReemplazo, AccionDeReemplazo>;
 
-const peticiones = (paginas: readonly number[]): readonly Peticion[] => paginas.map((pagina) => ({ pagina }));
+/** Las peticiones de un proceso, escritas como en los libros: «1,2w,3», con una «w» en las escrituras. */
+const pedir = (texto: string): readonly Peticion[] =>
+  texto.split(',').map((una) => ({ pagina: Number.parseInt(una, 10), escritura: una.endsWith('w') }));
 
-const BELADY = peticiones([1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]);
-const OSTEP = peticiones([0, 1, 2, 0, 1, 3, 0, 3, 1, 2, 1]);
+const enteras = (cuantas: number): readonly AccionDeReemplazo[] =>
+  Array.from({ length: cuantas }, () => ({ tipo: 'peticion-entera' }));
+
+/** La opción que toca según cuál de las dos cantidades es mayor. */
+function segunCual(primera: number, segunda: number, siLaPrimera: number, siLaSegunda: number): number {
+  if (primera === segunda) return 2;
+  return primera > segunda ? siLaPrimera : siLaSegunda;
+}
+
+const fallosEntre = ({ atendidas }: EstadoDeReemplazo, desde: number, hasta: number): number =>
+  atendidas.slice(desde, hasta).filter(({ resultado }) => resultado === 'fallo').length;
+
+const vecesQueSale = ({ atendidas }: EstadoDeReemplazo, pagina: number): number =>
+  atendidas.filter(({ expulsada }) => expulsada?.pagina === pagina).length;
+
+/** La primera página que tuvo que salir, o -1 si no salió ninguna. */
+const primeraQueSale = ({ atendidas }: EstadoDeReemplazo): number =>
+  atendidas.find(({ expulsada }: Atendida) => expulsada !== null)?.expulsada?.pagina ?? -1;
+
+const veces = (cuantas: number): string => (cuantas === 1 ? '1 vez' : `${conPuntos(cuantas)} veces`);
+
+const DE_BELADY = {
+  politica: 'fifo',
+  peticiones: pedir('1,2,3,4,1,2,5,1,2,3,4,5'),
+  detalle: 'peticiones',
+} as const satisfies Partial<OpcionesDeReemplazo>;
 
 const masSitioYPeor: EscenarioDeReemplazo = {
   id: 'mas-sitio-y-peor',
   titulo: 'Más sitio y más fallos',
   invitacion:
-    'Recorre la misma lista de doce peticiones con FIFO en tres marcos y en cuatro, y compara cuántos fallos cuenta cada memoria.',
-  configuracion: configurar({
-    politica: 'fifo',
-    marcos: 4,
-    peticiones: BELADY,
-    detalle: 'peticiones',
-  }),
+    'Las mismas doce peticiones pasan por una memoria de tres marcos y por otra de cuatro. Las dos echan siempre la página que entró antes. Cuenta los fallos de cada una.',
+  configuracion: configurar({ ...DE_BELADY, marcos: 3 }),
   comparar: {
-    rotulos: ['Cuatro marcos', 'Tres marcos'],
-    configuracion: configurar({
-      politica: 'fifo',
-      marcos: 3,
-      peticiones: BELADY,
-      detalle: 'peticiones',
-    }),
+    rotulos: ['Tres marcos', 'Cuatro marcos'],
+    configuracion: configurar({ ...DE_BELADY, marcos: 4 }),
   },
   horizonte: 12,
-  fotogramas: [0, 6, 12],
+  fotogramas: [0, 6, 9, 12],
   prediccion: {
-    pregunta: '¿Qué memoria tiene más fallos de página con FIFO en esta secuencia?',
-    opciones: ['La de tres marcos', 'La de cuatro marcos', 'Las dos tienen los mismos fallos'],
+    pregunta: '¿Qué memoria tendrá más fallos de página?',
+    opciones: ['La de tres', 'La de cuatro', 'Las dos fallan lo mismo'],
     segun: 'las-dos-historias',
-    correcta: ([cuatro, tres]) => {
-      const f4 = cuatro.estado.cuentas.fallos;
-      const f3 = tres.estado.cuentas.fallos;
-      if (f3 > f4) return 0;
-      return f4 > f3 ? 1 : 2;
-    },
-    explicacion: ([cuatro, tres]) =>
-      `Con cuatro marcos FIFO falla ${conPuntos(cuatro.estado.cuentas.fallos)} veces y con tres, ${conPuntos(tres.estado.cuentas.fallos)}. La intuición supone que añadir RAM nunca empeora, pero FIFO no cumple la propiedad de pila: al guardar una página más en el paso 4, luego echa la página 1 justo antes de volver a usarla.`,
+    correcta: ([tres, cuatro]) => segunCual(tres.estado.cuentas.fallos, cuatro.estado.cuentas.fallos, 0, 1),
+    explicacion: ([tres, cuatro]) =>
+      `Con tres marcos hay ${conPuntos(tres.estado.cuentas.fallos)} fallos y con cuatro, ${conPuntos(cuatro.estado.cuentas.fallos)}. Con cuatro caben más páginas, pero FIFO solo mira quién entró antes: al llegar la 5 echa la 1, que se pide justo después, y a partir de ahí echa cada página un momento antes de que haga falta. Con LRU esto no puede pasar, porque lo que guarda con cuatro marcos incluye siempre lo que guardaría con tres.`,
   },
 };
 
-const trazaReloj: readonly Peticion[] = [
-  { pagina: 1, escritura: true },
-  { pagina: 2 },
-  { pagina: 3, escritura: true },
-  { pagina: 4 },
-  { pagina: 2 },
-  { pagina: 5 },
-];
+const LA_MAS_PEDIDA = {
+  marcos: 3,
+  peticiones: pedir('2,1,3,1,4,1,5,1,6,1,7,1'),
+} as const satisfies Partial<OpcionesDeReemplazo>;
 
 const elReloj: EscenarioDeReemplazo = {
   id: 'el-reloj',
-  titulo: 'La manecilla y las páginas sucias',
+  titulo: 'La segunda oportunidad',
   invitacion:
-    'Sigue la manecilla paso a paso cuando la memoria se llena de páginas limpias y sucias, y mira cuántas veces tiene que escribir en el disco.',
-  configuracion: configurar({
-    politica: 'reloj-y-escritura',
-    marcos: 3,
-    peticiones: trazaReloj,
-    detalle: 'pasos',
-  }),
+    'La memoria está llena y una de cada dos peticiones es para la página 1. Avanza paso a paso y fíjate en qué hace la manecilla con el bit de uso de cada marco.',
+  configuracion: configurar({ ...LA_MAS_PEDIDA, politica: 'reloj' }),
+  preparacion: enteras(4),
   comparar: {
-    rotulos: ['Reloj con bit de modificada', 'Reloj simple'],
-    configuracion: configurar({
-      politica: 'reloj',
-      marcos: 3,
-      peticiones: trazaReloj,
-      detalle: 'pasos',
-    }),
+    rotulos: ['Reloj', 'FIFO'],
+    configuracion: configurar({ ...LA_MAS_PEDIDA, politica: 'fifo' }),
   },
-  horizonte: 32,
-  fotogramas: [0, 8, 16],
+  horizonte: 30,
+  fotogramas: [0, 3, 6, 10],
   prediccion: {
-    pregunta: '¿Qué versión del reloj escribe menos páginas en el disco al terminar la secuencia?',
+    pregunta: '¿Quién echará de la memoria la página 1, la que más se pide?',
     opciones: [
-      'El reloj con bit de modificada',
-      'El reloj simple',
-      'Las dos escriben el mismo número de páginas',
+      'El reloj la echa y FIFO no',
+      'FIFO la echa y el reloj no',
+      'Ninguna de las dos la echa',
+      'Las dos la echan',
+    ],
+    segun: 'las-dos-historias',
+    correcta: ([reloj, fifo]) => {
+      const conReloj = vecesQueSale(reloj.estado, 1) > 0;
+      const conFifo = vecesQueSale(fifo.estado, 1) > 0;
+      if (conReloj && conFifo) return 3;
+      if (conReloj) return 0;
+      return conFifo ? 1 : 2;
+    },
+    explicacion: ([reloj, fifo]) =>
+      `FIFO echa la página 1 ${veces(vecesQueSale(fifo.estado, 1))} y el reloj, ${vecesQueSale(reloj.estado, 1) === 0 ? 'ninguna' : veces(vecesQueSale(reloj.estado, 1))}. Los dos recorren los marcos en el mismo orden. El reloj, además, mira el bit de uso: si está encendido, lo apaga y pasa de largo, y a la página 1 siempre le da tiempo a que la vuelvan a pedir antes de que la manecilla regrese. FIFO no sabe que se usa tanto.`,
+  },
+};
+
+const CON_UNA_SUCIA = {
+  marcos: 3,
+  peticiones: pedir('1w,2,3,4,1,2'),
+} as const satisfies Partial<OpcionesDeReemplazo>;
+
+const prefiereLasLimpias: EscenarioDeReemplazo = {
+  id: 'prefiere-las-limpias',
+  titulo: 'Echar una sucia cuesta el doble',
+  invitacion:
+    'Se ha escrito en la página 1 y las otras dos están como llegaron del disco. Al pedir la 4, una tiene que salir. Sigue a la manecilla y mira cuánto se espera al disco.',
+  configuracion: configurar({ ...CON_UNA_SUCIA, politica: 'reloj-y-escritura' }),
+  preparacion: enteras(3),
+  comparar: {
+    rotulos: ['Mira también el bit de modificada', 'Solo mira el bit de uso'],
+    configuracion: configurar({ ...CON_UNA_SUCIA, politica: 'reloj' }),
+  },
+  horizonte: 20,
+  fotogramas: [0, 4, 9],
+  prediccion: {
+    pregunta: '¿Qué página echará cada manecilla para hacer sitio a la 4?',
+    opciones: [
+      'Las dos echan la 1, que es la primera que miran',
+      'La que mira el bit de modificada echa la 2; la otra, la 1',
+      'Las dos echan la 2, porque está limpia',
+      'Otra cosa',
     ],
     segun: 'las-dos-historias',
     correcta: ([conBit, simple]) => {
-      const e1 = conBit.estado.cuentas.escriturasEnDisco;
-      const e2 = simple.estado.cuentas.escriturasEnDisco;
-      if (e1 < e2) return 0;
-      return e2 < e1 ? 1 : 2;
+      const salen = [primeraQueSale(conBit.estado), primeraQueSale(simple.estado)].join(' y ');
+      const opcion = ['1 y 1', '2 y 1', '2 y 2'].indexOf(salen);
+      return opcion < 0 ? 3 : opcion;
     },
     explicacion: ([conBit, simple]) =>
-      `El reloj con bit de modificada escribe ${conPuntos(conBit.estado.cuentas.escriturasEnDisco)} páginas en el disco (${duracion(conBit.estado.cuentas.ns)}) frente a ${conPuntos(simple.estado.cuentas.escriturasEnDisco)} del reloj simple (${duracion(simple.estado.cuentas.ns)}). Mirar solo el bit de uso echa la primera página sin uso aunque esté sucia; preferir una limpia evita esperar al disco.`,
+      `La que mira el bit de modificada echa la ${primeraQueSale(conBit.estado)}, que sale sin escribir nada. La otra echa la ${primeraQueSale(simple.estado)} y tiene que guardarla antes en el disco. Al final una ha esperado ${duracion(conBit.estado.cuentas.ns)} y la otra, ${duracion(simple.estado.cuentas.ns)}. No es una ventaja segura: si después se pide la página limpia que salió, hay que volver a leerla, y esa lectura cuesta lo mismo que la escritura que se evitó.`,
   },
 };
+
+const DE_OSTEP = {
+  marcos: 3,
+  peticiones: pedir('0,1,2,0,1,3,0,3,1,2,1'),
+  detalle: 'peticiones',
+} as const satisfies Partial<OpcionesDeReemplazo>;
 
 const contraElQueSabeElFuturo: EscenarioDeReemplazo = {
   id: 'contra-el-que-sabe-el-futuro',
-  titulo: 'Contra el que conoce el futuro',
+  titulo: 'Contra quien conoce el futuro',
   invitacion:
-    'Compara la política óptima de Belady con FIFO en la secuencia de OSTEP y fíjate en qué página echa cada una cuando llega la 3.',
-  configuracion: configurar({
-    politica: 'optima',
-    marcos: 3,
-    peticiones: OSTEP,
-    detalle: 'peticiones',
-  }),
+    'La lista de peticiones está entera a la vista, así que puedes decidir como lo haría alguien que conoce el futuro. Piensa qué página echarías al llegar la 3 y luego mira qué hacen la óptima y FIFO.',
+  configuracion: configurar({ ...DE_OSTEP, politica: 'optima' }),
+  preparacion: enteras(5),
   comparar: {
-    rotulos: ['Política óptima', 'FIFO'],
-    configuracion: configurar({
-      politica: 'fifo',
-      marcos: 3,
-      peticiones: OSTEP,
-      detalle: 'peticiones',
-    }),
+    rotulos: ['La óptima', 'FIFO'],
+    configuracion: configurar({ ...DE_OSTEP, politica: 'fifo' }),
   },
-  horizonte: 12,
-  fotogramas: [0, 6, 11],
+  horizonte: 6,
+  fotogramas: [0, 1, 6],
   prediccion: {
-    pregunta: '¿Cuántos fallos menos consigue la política óptima que FIFO en esta secuencia?',
-    opciones: ['Ninguno, empatan', 'Dos fallos menos', 'Cuatro fallos menos'],
+    pregunta: '¿Qué página conviene echar cuando llega la 3?',
+    opciones: ['La 0', 'La 1', 'La 2'],
     segun: 'las-dos-historias',
-    correcta: ([optima, fifo]) => {
-      const diferencia = fifo.estado.cuentas.fallos - optima.estado.cuentas.fallos;
-      if (diferencia === 0) return 0;
-      return diferencia === 2 ? 1 : 2;
-    },
+    correcta: ([optima]) => primeraQueSale(optima.estado),
     explicacion: ([optima, fifo]) =>
-      `La política óptima termina con ${conPuntos(optima.estado.cuentas.fallos)} fallos y FIFO con ${conPuntos(fifo.estado.cuentas.fallos)}, una diferencia de ${conPuntos(fifo.estado.cuentas.fallos - optima.estado.cuentas.fallos)}. Al llegar la página 3, FIFO echa la 0 solo por haber entrado antes, aunque se pide enseguida; la óptima echa la 2, que es la que más tarda en volver.`,
+      `La ${primeraQueSale(optima.estado)}, porque es la que más tarda en volver a pedirse. FIFO echa la ${primeraQueSale(fifo.estado)} por llevar más tiempo dentro, y es justo la siguiente que se pide. Al terminar, la óptima ha tenido ${conPuntos(optima.estado.cuentas.fallos)} fallos y FIFO, ${conPuntos(fifo.estado.cuentas.fallos)}. Ningún sistema real conoce el futuro: la óptima sirve para saber cuánto se podría mejorar como mucho.`,
   },
 };
 
-const trazaSucias: readonly Peticion[] = [
-  { pagina: 1, escritura: true },
-  { pagina: 2 },
-  { pagina: 3 },
-  { pagina: 1 },
-];
+const UNA_ESCRITURA = {
+  politica: 'fifo',
+  marcos: 2,
+  peticiones: pedir('1w,2,3,1'),
+} as const satisfies Partial<OpcionesDeReemplazo>;
 
 const olvidarLasSucias: EscenarioDeReemplazo = {
   id: 'olvidar-las-sucias',
   titulo: 'Echar una página sucia sin guardarla',
   invitacion:
-    'Observa qué ocurre cuando el sistema expulsa la página 1 después de escribir en ella sin volcarla antes al disco.',
-  configuracion: configurar({
-    politica: 'fifo',
-    marcos: 2,
-    peticiones: trazaSucias,
-    escribirSucias: false,
-    detalle: 'pasos',
-  }),
+    'Este sistema se salta la escritura en el disco para ir más deprisa. Sigue a la página 1, en la que se acaba de escribir, hasta que se vuelve a pedir.',
+  configuracion: configurar({ ...UNA_ESCRITURA, escribirSucias: false }),
+  preparacion: enteras(2),
   comparar: {
-    rotulos: ['Sin escribir sucias', 'Escribiendo sucias'],
-    configuracion: configurar({
-      politica: 'fifo',
-      marcos: 2,
-      peticiones: trazaSucias,
-      escribirSucias: true,
-      detalle: 'pasos',
-    }),
+    rotulos: ['Sin guardar las sucias', 'Guardándolas'],
+    configuracion: configurar(UNA_ESCRITURA),
   },
-  horizonte: 12,
-  fotogramas: [0, 6, 10],
+  horizonte: 6,
+  fotogramas: [0, 2, 6],
   prediccion: {
-    pregunta: '¿Conserva la página 1 lo que se escribió en ella cuando vuelve a memoria sin escribir sucias?',
-    opciones: [
-      'Sí, el disco siempre guarda lo último escrito',
-      'No, vuelve con la copia vieja del disco y se rompe el invariante',
-    ],
+    pregunta: '¿Qué contendrá la página 1 cuando vuelva a la memoria?',
+    opciones: ['Lo que se escribió en ella', 'Lo que tenía antes de la escritura'],
     segun: 'las-dos-historias',
-    correcta: ([sinGuardar]) => (sinGuardar.estado.cuentas.escriturasPerdidas > 0 ? 1 : 0),
-    explicacion: ([sinGuardar, guardando]) =>
-      `Sin volcar páginas sucias se pierden ${conPuntos(sinGuardar.estado.cuentas.escriturasPerdidas)} escrituras y el tiempo baja a ${duracion(sinGuardar.estado.cuentas.ns)}, frente a ${duracion(guardando.estado.cuentas.ns)} cuando se escribe en el disco. Ese ahorro es falso porque la página vuelve con datos viejos.`,
+    correcta: ([olvidando]) => (olvidando.estado.cuentas.escriturasPerdidas > 0 ? 1 : 0),
+    explicacion: ([olvidando, guardando]) =>
+      `Se lee la copia del disco, que nadie había puesto al día, así que se ha perdido ${veces(olvidando.estado.cuentas.escriturasPerdidas)} lo escrito. Y nada avisa: no hay ningún error, solo un dato viejo. Saltarse la escritura ahorra tiempo (${duracion(olvidando.estado.cuentas.ns)} en vez de ${duracion(guardando.estado.cuentas.ns)}), y por eso existe el bit de modificada: para escribir solo las páginas que lo necesitan, sin olvidar ninguna.`,
   },
 };
 
-const trazaConjunto = peticiones([1, 2, 1, 2, 3, 4, 3, 4, 3, 4]);
+const VUELTAS_A_CINCO = {
+  politica: 'lru',
+  peticiones: pedir('1w,2w,3w,4w,5w,1w,2w,3w,4w,5w,1w,2w,3w,4w,5w'),
+  primeraVez: 'ceros',
+  detalle: 'peticiones',
+} as const satisfies Partial<OpcionesDeReemplazo>;
+
+const faltaUnSoloMarco: EscenarioDeReemplazo = {
+  id: 'falta-un-solo-marco',
+  titulo: 'Falta un solo marco',
+  invitacion:
+    'Un programa escribe en cinco páginas, una detrás de otra, y vuelve a empezar. A una memoria le falta un marco para que quepan todas y a la otra no le falta ninguno.',
+  configuracion: configurar({ ...VUELTAS_A_CINCO, marcos: 4 }),
+  comparar: {
+    rotulos: ['Cuatro marcos', 'Cinco marcos'],
+    configuracion: configurar({ ...VUELTAS_A_CINCO, marcos: 5 }),
+  },
+  horizonte: 15,
+  fotogramas: [0, 5, 10, 15],
+  prediccion: {
+    pregunta: '¿Cuántos fallos habrá en la segunda vuelta con cuatro marcos?',
+    opciones: [
+      'Uno: el de la página que no cabe',
+      'Dos: la que no cabe y la que sale para hacerle sitio',
+      'Cinco: fallan todas las peticiones',
+      'Ninguno',
+    ],
+    segun: 'las-dos-historias',
+    correcta: ([cuatro]) => {
+      const fallos = fallosEntre(cuatro.estado, 5, 10);
+      if (fallos === 0) return 3;
+      return fallos > 2 ? 2 : fallos - 1;
+    },
+    explicacion: ([cuatro, cinco]) =>
+      `Fallan ${conPuntos(fallosEntre(cuatro.estado, 5, 10))} de 5. LRU echa la página que lleva más tiempo sin usarse, y en un bucle esa es siempre la próxima que se va a pedir. Con cuatro marcos el programa espera ${duracion(cuatro.estado.cuentas.ns)}; con cinco no toca el disco y termina en ${duracion(cinco.estado.cuentas.ns)}. Por eso un programa que iba bien se vuelve lentísimo de golpe, y no poco a poco, al crecer un poco sus datos.`,
+  },
+};
+
+const DOS_FASES = {
+  politica: 'conjunto-de-trabajo',
+  marcos: 4,
+  peticiones: pedir('1,2,3,1,2,3,1,2,3,4,5,4,5,4,5'),
+  detalle: 'peticiones',
+} as const satisfies Partial<OpcionesDeReemplazo>;
 
 const conjuntoDeTrabajo: EscenarioDeReemplazo = {
   id: 'conjunto-de-trabajo',
-  titulo: 'La ventana del conjunto de trabajo',
+  titulo: 'Guardar solo lo que se está usando',
   invitacion:
-    'El programa cambia de fase: primero usa las páginas 1 y 2 y luego pasa a 3 y 4. Mira cuándo se liberan los marcos viejos según el tamaño de la ventana.',
-  configuracion: configurar({
-    politica: 'conjunto-de-trabajo',
-    marcos: 4,
-    peticiones: trazaConjunto,
-    ventana: 3,
-    primeraVez: 'ceros',
-    detalle: 'peticiones',
-  }),
+    'Cada memoria guarda las páginas de las últimas peticiones y suelta las demás. El programa da vueltas a las páginas 1, 2 y 3 y luego cambia a la 4 y la 5. Mira cuándo queda libre cada marco.',
+  configuracion: configurar({ ...DOS_FASES, ventana: 3 }),
   comparar: {
-    rotulos: ['Ventana de 3', 'Ventana de 6'],
-    configuracion: configurar({
-      politica: 'conjunto-de-trabajo',
-      marcos: 4,
-      peticiones: trazaConjunto,
-      ventana: 6,
-      primeraVez: 'ceros',
-      detalle: 'peticiones',
-    }),
+    rotulos: ['Las 3 últimas peticiones', 'Las 2 últimas peticiones'],
+    configuracion: configurar({ ...DOS_FASES, ventana: 2 }),
   },
-  horizonte: 12,
-  fotogramas: [0, 5, 10],
+  horizonte: 15,
+  fotogramas: [0, 3, 9, 12, 15],
   prediccion: {
-    pregunta: '¿Con qué ventana quedan menos marcos ocupados de media al terminar las diez peticiones?',
-    opciones: ['Con ventana de 3', 'Con ventana de 6', 'Ocupan lo mismo'],
+    pregunta: '¿Cuántas de las nueve primeras peticiones fallarán con cada ventana, si nunca faltan marcos?',
+    opciones: [
+      'La de 2 falla tres veces y la de 3, las nueve',
+      'La de 3 falla tres veces y la de 2, las nueve',
+      'Tres veces cada una: solo falla la primera vez que se pide cada página',
+    ],
     segun: 'las-dos-historias',
-    correcta: ([corta, larga]) => {
-      const m1 = corta.estado.cuentas.ocupacion;
-      const m2 = larga.estado.cuentas.ocupacion;
-      if (m1 < m2) return 0;
-      return m2 < m1 ? 1 : 2;
-    },
-    explicacion: ([corta, larga]) => {
-      const n1 = Math.max(1, corta.estado.atendidas.length);
-      const n2 = Math.max(1, larga.estado.atendidas.length);
-      return `Con ventana de 3 la ocupación media es de ${conComa(corta.estado.cuentas.ocupacion / n1, 1)} marcos, frente a ${conComa(larga.estado.cuentas.ocupacion / n2, 1)} con ventana de 6. Una ventana más corta suelta antes las páginas de la fase anterior, aunque si se acorta demasiado echa páginas que el proceso aún necesita.`;
-    },
+    correcta: ([tres, dos]) => segunCual(fallosEntre(tres.estado, 0, 9), fallosEntre(dos.estado, 0, 9), 0, 1),
+    explicacion: ([tres, dos]) =>
+      `Con la ventana de 3 hay ${conPuntos(fallosEntre(tres.estado, 0, 9))} fallos y con la de 2, ${conPuntos(fallosEntre(dos.estado, 0, 9))}. El programa usa tres páginas a la vez, y una ventana de 2 suelta cada una justo antes de que se vuelva a pedir, aunque haya marcos vacíos. Denning llama a esas páginas el conjunto de trabajo. Cuando el programa pasa a la 4 y la 5, las viejas salen solas y sus marcos quedan libres para otros procesos.`,
   },
 };
 
-const bucleDeCuatro = peticiones([1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4]);
-const cuatroProcesos = ['A', 'B', 'C', 'D'].map((proceso) => ({ proceso, peticiones: bucleDeCuatro }));
+const CUATRO_PROCESOS = {
+  politica: 'lru',
+  marcos: 12,
+  programas: ['A', 'B', 'C', 'D'].map((proceso) => ({
+    proceso,
+    peticiones: pedir('1,2,3,4,1,2,3,4,1,2,3,4'),
+  })),
+  turno: 4,
+  detalle: 'peticiones',
+} as const satisfies OpcionesDeReemplazo;
 
 const todoElDiaMoviendoPaginas: EscenarioDeReemplazo = {
   id: 'todo-el-dia-moviendo-paginas',
   titulo: 'Todo el día moviendo páginas',
   invitacion:
-    'Cuatro procesos necesitan cuatro páginas cada uno, pero la memoria solo tiene doce marcos. Compara dejar correr a los cuatro a la vez con admitir solo tres.',
-  configuracion: configurar({
-    politica: 'lru',
-    marcos: 12,
-    programas: cuatroProcesos,
-    turno: 4,
-    admitidos: 4,
-    detalle: 'peticiones',
-  }),
+    'Cuatro procesos dan vueltas a cuatro páginas cada uno, y la memoria tiene doce marcos. Déjalos correr un rato. Después suspende uno y mira qué les pasa a los otros tres.',
+  configuracion: configurar({ ...CUATRO_PROCESOS, admitidos: 4 }),
   comparar: {
-    rotulos: ['Cuatro procesos a la vez', 'Tres admitidos (control de admisión)'],
-    configuracion: configurar({
-      politica: 'lru',
-      marcos: 12,
-      programas: cuatroProcesos,
-      turno: 4,
-      admitidos: 3,
-      detalle: 'peticiones',
-    }),
+    rotulos: ['Los cuatro a la vez', 'Tres a la vez'],
+    configuracion: configurar({ ...CUATRO_PROCESOS, admitidos: 3 }),
   },
-  horizonte: 50,
-  fotogramas: [0, 16, 48],
+  horizonte: 48,
+  fotogramas: [0, 16, 32, 48],
   prediccion: {
-    pregunta:
-      '¿Qué pasa si los cuatro procesos piden a la vez en doce marcos frente a dejar pasar solo tres y esperar al cuarto?',
+    pregunta: '¿Cómo terminarán antes los cuatro procesos?',
     opciones: [
-      'Con cuatro a la vez acaban antes porque avanzan todos',
-      'Con cuatro a la vez fallan casi todas las peticiones y tardan varias veces más',
-      'Hacen los mismos fallos porque son las mismas peticiones',
+      'Los cuatro a la vez, porque todos avanzan',
+      'Tres a la vez, y el cuarto espera',
+      'Tardan lo mismo: las peticiones son las mismas',
     ],
     segun: 'las-dos-historias',
-    correcta: ([todos, tres]) => {
-      if (todos.estado.cuentas.fallos === tres.estado.cuentas.fallos) return 2;
-      return todos.estado.cuentas.fallos > tres.estado.cuentas.fallos ? 1 : 0;
-    },
-    explicacion: ([todos, tres]) =>
-      `Con los cuatro a la vez hay ${conPuntos(todos.estado.cuentas.fallos)} fallos en ${conPuntos(todos.estado.atendidas.length)} peticiones (${duracion(todos.estado.cuentas.ns)}), porque cada proceso expulsa las páginas del siguiente antes de que vuelva su turno. Al admitir solo tres a la vez los fallos caen a ${conPuntos(tres.estado.cuentas.fallos)} (${duracion(tres.estado.cuentas.ns)}): es la hiperpaginación que describió Denning.`,
+    correcta: ([cuatro, tres]) => segunCual(cuatro.estado.cuentas.ns, tres.estado.cuentas.ns, 1, 0),
+    explicacion: ([cuatro, tres]) =>
+      `Los cuatro a la vez necesitan ${duracion(cuatro.estado.cuentas.ns)} y fallan en ${conPuntos(cuatro.estado.cuentas.fallos)} de ${conPuntos(cuatro.estado.atendidas.length)} peticiones. Haciendo esperar al cuarto bastan ${duracion(tres.estado.cuentas.ns)}, con ${conPuntos(tres.estado.cuentas.fallos)} fallos. Entre todos usan dieciséis páginas y solo hay doce marcos: cuando a un proceso le vuelve a tocar, los demás ya le han echado las suyas. A esto se le llama hiperpaginación, y se arregla con menos procesos a la vez o con más memoria.`,
   },
 };
 
@@ -278,22 +318,15 @@ const libre: EscenarioDeReemplazo = {
   id: 'libre',
   titulo: 'Libre',
   invitacion:
-    'Cambia la política, el número de marcos o la ventana, suspende procesos y pide páginas a mano para comprobar qué decide cada política.',
+    'Escribe tus propias peticiones, cambia la política y los marcos, suspende procesos o pide tú una página. Prueba a encontrar otra lista en la que FIFO empeore al darle un marco más.',
   configuracion: configurar({
     politica: 'azar',
     marcos: 4,
     programas: [
-      {
-        proceso: 'A',
-        peticiones: [{ pagina: 1, escritura: true }, { pagina: 2 }, { pagina: 3 }, { pagina: 1 }],
-      },
-      {
-        proceso: 'B',
-        peticiones: [{ pagina: 1 }, { pagina: 4, escritura: true }, { pagina: 2 }, { pagina: 1 }],
-      },
+      { proceso: 'A', peticiones: pedir('1w,2,3,1') },
+      { proceso: 'B', peticiones: pedir('1,4w,2,1') },
     ],
     turno: 2,
-    detalle: 'pasos',
     semilla: 7,
   }),
   horizonte: 24,
@@ -303,8 +336,10 @@ const libre: EscenarioDeReemplazo = {
 export const escenariosDeReemplazo = [
   masSitioYPeor,
   elReloj,
+  prefiereLasLimpias,
   contraElQueSabeElFuturo,
   olvidarLasSucias,
+  faltaUnSoloMarco,
   conjuntoDeTrabajo,
   todoElDiaMoviendoPaginas,
   libre,

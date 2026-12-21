@@ -97,8 +97,8 @@ export interface Proceso {
 
 export interface PeticionEnCurso extends Pagina {
   readonly escritura: boolean;
-  /** Si la ha pedido el lector, fuera del programa del proceso. */
-  readonly delLector: boolean;
+  /** Qué petición de su programa es, contando desde 1; `null` si la ha pedido el lector. */
+  readonly orden: number | null;
 }
 
 export interface Expulsada extends Pagina {
@@ -213,10 +213,16 @@ export type SucesoDeReemplazo =
   | {
       readonly tipo: 'acierto';
       readonly pagina: PaginaNombrada;
+      readonly orden: number | null;
       readonly marco: number;
       readonly escritura: boolean;
     }
-  | { readonly tipo: 'fallo'; readonly pagina: PaginaNombrada; readonly libre: number | null }
+  | {
+      readonly tipo: 'fallo';
+      readonly pagina: PaginaNombrada;
+      readonly orden: number | null;
+      readonly libre: number | null;
+    }
   | { readonly tipo: 'segunda-oportunidad'; readonly pagina: PaginaNombrada; readonly marco: number }
   | {
       readonly tipo: 'pasa-de-largo';
@@ -244,6 +250,7 @@ export type SucesoDeReemplazo =
   | {
       readonly tipo: 'cargada';
       readonly pagina: PaginaNombrada;
+      readonly orden: number | null;
       readonly marco: number;
       readonly desde: 'disco' | 'ceros';
       readonly escritura: boolean;

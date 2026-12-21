@@ -9,9 +9,18 @@ import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor
 import { conComa, conPuntos, duracion, enumerar } from '../comun/numeros.ts';
 import { claveDePagina, esReloj } from './atender.ts';
 import { futuro, quienPide } from './planificador.ts';
-import type { EstadoDeReemplazo, Marco, Politica, Proceso } from './tipos.ts';
+import type { Atendida, EstadoDeReemplazo, Marco, Pagina, Politica, Proceso } from './tipos.ts';
 import { NS_DISCO, NS_MEMORIA } from './tipos.ts';
-import { idDeMarco, idDeProceso, laPagina, nombreDePolitica } from './textos.ts';
+import {
+  idDeCopia,
+  idDeMarco,
+  idDeModificada,
+  idDePeticion,
+  idDeProceso,
+  idDeUso,
+  laPagina,
+  nombreDePolitica,
+} from './textos.ts';
 
 const OSTEP = '03-libro-2023-ostep-22-vm-beyondphys-policy';
 const DENNING = '03-paper-1968-denning-ws-1968';
@@ -122,7 +131,7 @@ function marcoDeMemoria(estado: EstadoDeReemplazo, indice: number): PiezaViva | 
       ? [
           {
             tipo: 'copia',
-            hacia: 'disco',
+            hacia: idDeCopia(marco),
             explicacion: 'Lo que guarda es copia de lo que tiene el disco para esta página.',
           },
         ]
@@ -140,7 +149,36 @@ function marcoDeMemoria(estado: EstadoDeReemplazo, indice: number): PiezaViva | 
     `Marco ${indice}`,
     `Página ${marco.pagina}${variosProcesos(estado) ? ` de ${marco.proceso}` : ''}`,
     `Guarda ${pagina}, que llegó en la petición ${conPuntos(marco.cargadaEn)} y se usó por última vez en la ${conPuntos(marco.usadaEn)}. ${estadoDeLaPagina}`,
-    { cifras, relaciones },
+    { cifras, relaciones, partes: [idDeUso(indice), idDeModificada(indice)] },
+  );
+}
+
+function bitDeMarco(
+  estado: EstadoDeReemplazo,
+  indice: number,
+  cual: 'bit-de-uso' | 'bit-de-modificada',
+): PiezaViva | null {
+  const marco = estado.marcos[indice];
+  if (marco === undefined || marco === null) return null;
+  if (cual === 'bit-de-uso') {
+    return pieza(
+      idDeUso(indice),
+      idDeMarco(indice),
+      `Bit de uso del marco ${indice}`,
+      bit(marco.uso),
+      'El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.',
+      { cita: { recurso: OSTEP, lugar: '§22.8' } },
+    );
+  }
+  return pieza(
+    idDeModificada(indice),
+    idDeMarco(indice),
+    `Bit de modificada del marco ${indice}`,
+    bit(marco.sucia),
+    marco.sucia
+      ? 'Alguien ha escrito en la página desde que llegó, así que el disco tiene una copia vieja.'
+      : 'Nadie ha escrito en la página desde que llegó. El procesador lo encenderá con la primera escritura.',
+    { cita: { recurso: OSTEP, lugar: '§22.9' } },
   );
 }
 
@@ -186,8 +224,66 @@ function disco(estado: EstadoDeReemplazo): PiezaViva {
           ...(deOSTEP ? { cita: { recurso: OSTEP, lugar: '§22.1' } } : {}),
         },
       ],
+      partes: paginasConocidas(estado).map(idDeCopia),
     },
   );
+}
+
+/** Todas las páginas de las que se ha hablado: las que piden los programas y las que ha pedido el lector. */
+function paginasConocidas({ configuracion, atendidas, enCurso }: EstadoDeReemplazo): readonly Pagina[] {
+  const paginas = [
+    ...configuracion.programas.flatMap(({ proceso, peticiones }) =>
+      peticiones.map(({ pagina }) => ({ proceso, pagina })),
+    ),
+    ...atendidas,
+    ...(enCurso === null ? [] : [enCurso.peticion]),
+  ];
+  const unicas = new Map(
+    paginas.map(({ proceso, pagina }) => [claveDePagina({ proceso, pagina }), { proceso, pagina }]),
+  );
+  const orden = configuracion.programas.map(({ proceso }) => proceso);
+  return [...unicas.values()].sort(
+    (una, otra) => orden.indexOf(una.proceso) - orden.indexOf(otra.proceso) || una.pagina - otra.pagina,
+  );
+}
+
+function copiaEnElDisco(estado: EstadoDeReemplazo, id: IdPieza): PiezaViva | null {
+  const pagina = paginasConocidas(estado).find((una) => idDeCopia(una) === id);
+  if (pagina === undefined) return null;
+  const clave = claveDePagina(pagina);
+  const guardada = estado.disco[clave] ?? 0;
+  const faltan = (estado.escrituras[clave] ?? 0) - guardada;
+  const enMemoria = estado.marcos.some((marco) => marco !== null && claveDePagina(marco) === clave);
+  const nombre = `Copia de ${laPagina({ ...pagina, conProceso: variosProcesos(estado) })}`;
+  const escrituras = unaOVarias(faltan, 'escritura', 'escrituras');
+  if (faltan > 0 && enMemoria) {
+    return pieza(
+      id,
+      'disco',
+      nombre,
+      `Le ${faltan === 1 ? 'falta' : 'faltan'} ${escrituras}`,
+      'Se ha escrito en la página después de traerla, y lo escrito solo está en la memoria. Llegará aquí cuando la página salga de su marco.',
+    );
+  }
+  if (faltan > 0) {
+    return pieza(
+      id,
+      'disco',
+      nombre,
+      `Ha perdido ${escrituras}`,
+      'La página salió de la memoria sin guardarse. Si se vuelve a pedir, se leerá esta copia vieja.',
+    );
+  }
+  if (estado.disco[clave] === undefined && estado.configuracion.primeraVez === 'ceros') {
+    return pieza(
+      id,
+      'disco',
+      nombre,
+      'Sin copia',
+      'El disco no guarda nada de esta página: mientras nadie escriba en ella y tenga que salir, no hace falta.',
+    );
+  }
+  return pieza(id, 'disco', nombre, 'Al día', 'Tiene todo lo que se ha escrito en la página.');
 }
 
 function estadoDeProceso(estado: EstadoDeReemplazo, indice: number, proceso: Proceso, total: number): string {
@@ -226,7 +322,53 @@ function procesoVivo(estado: EstadoDeReemplazo, indice: number): PiezaViva | nul
     `Proceso ${nombre}`,
     estadoDeProceso(estado, indice, proceso, programa.peticiones.length),
     `${siguen} Ha hecho ${unaOVarias(proceso.tiempo, 'petición', 'peticiones')} en total, contando las que le haya mandado hacer el lector.`,
-    { partes: [`${idDeProceso(nombre)}/conjunto-de-trabajo`], relaciones },
+    {
+      partes: [
+        `${idDeProceso(nombre)}/conjunto-de-trabajo`,
+        ...programa.peticiones.map((_, posicion) => idDePeticion(nombre, posicion + 1)),
+      ],
+      relaciones,
+    },
+  );
+}
+
+function resultadoDe({ resultado, expulsada }: Atendida, conProceso: boolean): string {
+  if (resultado === 'acierto') return 'acierto';
+  return expulsada === null ? 'fallo' : `fallo, sale ${laPagina({ ...expulsada, conProceso })}`;
+}
+
+function peticionDelPrograma(estado: EstadoDeReemplazo, indice: number, orden: number): PiezaViva | null {
+  const programa = estado.configuracion.programas[indice];
+  const pedida = programa?.peticiones[orden - 1];
+  if (programa === undefined || pedida === undefined) return null;
+  const { proceso } = programa;
+  const { pagina, escritura = false } = pedida;
+  const esEsta = (otra: { readonly proceso: string; readonly orden: number | null }): boolean =>
+    otra.proceso === proceso && otra.orden === orden;
+  const hecha = estado.atendidas.find(esEsta);
+  const enCurso = estado.enCurso !== null && esEsta(estado.enCurso.peticion);
+  let como = enCurso ? 'en curso' : 'pendiente';
+  if (hecha !== undefined) como = resultadoDe(hecha, variosProcesos(estado));
+  const marco = estado.marcos.findIndex((uno) => uno?.proceso === proceso && uno.pagina === pagina);
+  return pieza(
+    idDePeticion(proceso, orden),
+    idDeProceso(proceso),
+    `Petición ${orden}${variosProcesos(estado) ? ` de ${proceso}` : ''}`,
+    `Página ${pagina}${escritura ? ', para escribir' : ''}: ${como}`,
+    marco < 0
+      ? `Ahora mismo la página ${pagina} no está en la memoria: pedirla sería un fallo.`
+      : `Ahora mismo la página ${pagina} está en el marco ${marco}: pedirla sería un acierto.`,
+    {
+      relaciones: [
+        marco < 0
+          ? {
+              tipo: 'necesita',
+              hacia: idDeCopia({ proceso, pagina }),
+              explicacion: 'La página solo está en el disco.',
+            }
+          : { tipo: 'necesita', hacia: idDeMarco(marco), explicacion: 'La página está en este marco.' },
+      ],
+    },
   );
 }
 
@@ -350,16 +492,25 @@ export function examinar(estado: EstadoDeReemplazo, id: IdPieza): PiezaViva | nu
   }
 }
 
-/** Las piezas que se repiten: los marcos, los procesos y sus conjuntos de trabajo. */
+/** Las piezas que se repiten: marcos y sus bits, copias del disco, procesos, conjuntos de trabajo y peticiones. */
 function porPatron(estado: EstadoDeReemplazo, id: IdPieza): PiezaViva | null {
-  const enMemoria = /^memoria\/marco-(\d+)$/u.exec(id);
-  if (enMemoria !== null) return marcoDeMemoria(estado, Number(enMemoria[1]));
-  const deProceso = /^proceso-([a-z0-9]+)(\/conjunto-de-trabajo)?$/u.exec(id);
+  if (id.startsWith('disco/')) return copiaEnElDisco(estado, id);
+  const enMemoria = /^memoria\/marco-(\d+)(?:\/(bit-de-uso|bit-de-modificada))?$/u.exec(id);
+  if (enMemoria !== null) {
+    const indice = Number(enMemoria[1]);
+    const cual = enMemoria[2];
+    if (cual === undefined) return marcoDeMemoria(estado, indice);
+    return bitDeMarco(estado, indice, cual === 'bit-de-uso' ? cual : 'bit-de-modificada');
+  }
+  const deProceso = /^proceso-([a-z0-9]+)(?:\/(conjunto-de-trabajo|peticion-(\d+)))?$/u.exec(id);
   if (deProceso === null) return null;
   const indice = estado.procesos.findIndex(
     ({ nombre }) => idDeProceso(nombre) === `proceso-${deProceso[1] ?? ''}`,
   );
   const proceso = estado.procesos[indice];
   if (proceso === undefined) return null;
-  return deProceso[2] === undefined ? procesoVivo(estado, indice) : conjuntoDeTrabajo(estado, proceso.nombre);
+  if (deProceso[2] === undefined) return procesoVivo(estado, indice);
+  return deProceso[3] === undefined
+    ? conjuntoDeTrabajo(estado, proceso.nombre)
+    : peticionDelPrograma(estado, indice, Number(deProceso[3]));
 }

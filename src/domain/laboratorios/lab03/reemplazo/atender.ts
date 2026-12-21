@@ -145,14 +145,15 @@ function empezar(estado: EstadoDeReemplazo, indice: number, peticion: PeticionEn
     posicion === indice
       ? {
           ...proceso,
-          hechas: proceso.hechas + (peticion.delLector ? 0 : 1),
+          hechas: proceso.hechas + (peticion.orden === null ? 0 : 1),
           tiempo: proceso.tiempo + 1,
           recientes: [...proceso.recientes, peticion.pagina].slice(-VENTANA_MAXIMA),
         }
       : proceso,
   );
   const { configuracion, cuentas } = estado;
-  const turno = peticion.delLector ? estado.turno : avanzarTurno(estado.turno, indice, configuracion.turno);
+  const turno =
+    peticion.orden === null ? estado.turno : avanzarTurno(estado.turno, indice, configuracion.turno);
   const base = { ...estado, procesos, turno, instante };
   const pagina = nombrar(estado, peticion);
   const enMemoria = estado.marcos.findIndex(
@@ -182,7 +183,7 @@ function empezar(estado: EstadoDeReemplazo, indice: number, peticion: PeticionEn
     return terminar(
       atendido,
       { ...peticion, resultado: 'acierto', origen: 'memoria', expulsada: null, instante },
-      [{ tipo: 'acierto', pagina, marco: enMemoria, escritura: peticion.escritura }],
+      [{ tipo: 'acierto', pagina, orden: peticion.orden, marco: enMemoria, escritura: peticion.escritura }],
     );
   }
   const libre = estado.marcos.indexOf(null);
@@ -191,7 +192,7 @@ function empezar(estado: EstadoDeReemplazo, indice: number, peticion: PeticionEn
     libre < 0 ? { ...comun, fase: 'elegir', marco: null } : { ...comun, fase: 'cargar', marco: libre };
   return {
     estado: { ...base, enCurso, cuentas: { ...cuentas, fallos: cuentas.fallos + 1 } },
-    sucesos: [{ tipo: 'fallo', pagina, libre: libre < 0 ? null : libre }],
+    sucesos: [{ tipo: 'fallo', pagina, orden: peticion.orden, libre: libre < 0 ? null : libre }],
   };
 }
 
@@ -294,7 +295,9 @@ function eleccionDirecta(
 function usarLibre(estado: EstadoDeReemplazo, fallo: FalloPorElegir, indice: number): Paso {
   return {
     estado: { ...estado, enCurso: { ...fallo, fase: 'cargar', marco: indice } },
-    sucesos: [{ tipo: 'fallo', pagina: nombrar(estado, fallo.peticion), libre: indice }],
+    sucesos: [
+      { tipo: 'fallo', pagina: nombrar(estado, fallo.peticion), orden: fallo.peticion.orden, libre: indice },
+    ],
   };
 }
 
@@ -408,6 +411,7 @@ export function cargar(estado: EstadoDeReemplazo): Paso {
       {
         tipo: 'cargada',
         pagina: nombrar(estado, peticion),
+        orden: peticion.orden,
         marco: indice,
         desde,
         escritura: peticion.escritura,
@@ -448,7 +452,7 @@ export function pedir(
     return noProcede(estado, 'pagina-fuera-de-rango');
   }
   if (estado.enCurso !== null) return noProcede(estado, 'hay-un-fallo-en-curso');
-  const inicio = empezar(estado, indice, { proceso, pagina, escritura, delLector: true });
+  const inicio = empezar(estado, indice, { proceso, pagina, escritura, orden: null });
   return estado.configuracion.detalle === 'peticiones' ? hastaTerminar(inicio) : inicio;
 }
 

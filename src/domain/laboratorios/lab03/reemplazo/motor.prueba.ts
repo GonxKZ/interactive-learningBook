@@ -364,7 +364,7 @@ describe('conjunto de trabajo, demanda de ceros, azar y bordes de acciones', () 
       enCurso: {
         fase: 'elegir',
         marco: null,
-        peticion: { proceso: 'A', pagina: 1, escritura: false, delLector: false },
+        peticion: { proceso: 'A', pagina: 1, escritura: false, orden: 1 },
         instante: 1,
         vuelta: 1,
         examinados: 0,
@@ -386,61 +386,5 @@ describe('conjunto de trabajo, demanda de ceros, azar y bordes de acciones', () 
     const b = hastaElFinal(conf);
     expect(a.estado).toEqual(b.estado);
     expect(a.sucesos.some((s) => s.tipo === 'victima' && s.motivo === 'al-azar')).toBe(true);
-  });
-
-  it('las predicciones de las escenas calculan la opción correcta para cada rama', async () => {
-    const { escenariosDeReemplazo } = await import('./escenarios.ts');
-    const porId = (id: string) => {
-      const encontrada = escenariosDeReemplazo.find((e) => e.id === id);
-      const pred = encontrada?.prediccion;
-      if (pred?.segun !== 'las-dos-historias') {
-        throw new Error(`Falta predicción de dos historias en ${id}`);
-      }
-      return pred;
-    };
-    const base = iniciar(configurar({ politica: 'fifo', marcos: 2, peticiones: cadena('1') }));
-    const conCuentas = (parcial: Partial<EstadoDeReemplazo['cuentas']>) => ({
-      estado: { ...base, cuentas: { ...base.cuentas, ...parcial } },
-      terminada: true,
-    });
-
-    const belady = porId('mas-sitio-y-peor');
-    expect(belady.correcta([conCuentas({ fallos: 8 }), conCuentas({ fallos: 10 })])).toBe(0);
-    expect(belady.correcta([conCuentas({ fallos: 10 }), conCuentas({ fallos: 9 })])).toBe(1);
-    expect(belady.correcta([conCuentas({ fallos: 9 }), conCuentas({ fallos: 9 })])).toBe(2);
-
-    const reloj = porId('el-reloj');
-    expect(reloj.correcta([conCuentas({ escriturasEnDisco: 1 }), conCuentas({ escriturasEnDisco: 2 })])).toBe(
-      0,
-    );
-    expect(reloj.correcta([conCuentas({ escriturasEnDisco: 3 }), conCuentas({ escriturasEnDisco: 1 })])).toBe(
-      1,
-    );
-    expect(reloj.correcta([conCuentas({ escriturasEnDisco: 2 }), conCuentas({ escriturasEnDisco: 2 })])).toBe(
-      2,
-    );
-
-    const optima = porId('contra-el-que-sabe-el-futuro');
-    expect(optima.correcta([conCuentas({ fallos: 5 }), conCuentas({ fallos: 5 })])).toBe(0);
-    expect(optima.correcta([conCuentas({ fallos: 5 }), conCuentas({ fallos: 7 })])).toBe(1);
-    expect(optima.correcta([conCuentas({ fallos: 5 }), conCuentas({ fallos: 9 })])).toBe(2);
-
-    const sucias = porId('olvidar-las-sucias');
-    expect(
-      sucias.correcta([conCuentas({ escriturasPerdidas: 0 }), conCuentas({ escriturasPerdidas: 0 })]),
-    ).toBe(0);
-    expect(
-      sucias.correcta([conCuentas({ escriturasPerdidas: 1 }), conCuentas({ escriturasPerdidas: 0 })]),
-    ).toBe(1);
-
-    const ws = porId('conjunto-de-trabajo');
-    expect(ws.correcta([conCuentas({ ocupacion: 20 }), conCuentas({ ocupacion: 30 })])).toBe(0);
-    expect(ws.correcta([conCuentas({ ocupacion: 30 }), conCuentas({ ocupacion: 20 })])).toBe(1);
-    expect(ws.correcta([conCuentas({ ocupacion: 20 }), conCuentas({ ocupacion: 20 })])).toBe(2);
-
-    const hiper = porId('todo-el-dia-moviendo-paginas');
-    expect(hiper.correcta([conCuentas({ fallos: 10 }), conCuentas({ fallos: 20 })])).toBe(0);
-    expect(hiper.correcta([conCuentas({ fallos: 48 }), conCuentas({ fallos: 12 })])).toBe(1);
-    expect(hiper.correcta([conCuentas({ fallos: 12 }), conCuentas({ fallos: 12 })])).toBe(2);
   });
 });

@@ -1,267 +1,182 @@
 #!/usr/bin/env python3
-"""Referencia independiente de reemplazo de páginas para contrastar lab03/reemplazo.
+"""Referencia de reemplazo de páginas con la que se compara el motor de `lab03/reemplazo`.
 
-Implementa desde cero FIFO, LRU, óptima (Belady), reloj, reloj con bit de modificada y conjunto
-de trabajo (Denning, 1968), ejecuta las trazas publicadas de OSTEP cap. 22 y 2.000 trazas
-pseudoaleatorias con semilla fija, y verifica la propiedad de pila y el teorema de Belady.
+FIFO, LRU y la óptima no se calculan aquí: las da `paging-policy.py`, el simulador que Remzi y Andrea
+Arpaci-Dusseau publican con los ejercicios del capítulo 22 de OSTEP. Se le pasa su ruta y no se guarda en
+este repositorio.
+
+El reloj de ese simulador elige marcos al azar en vez de recorrerlos en círculo, y no tiene ni bit de
+modificada ni conjunto de trabajo. Esas tres políticas se calculan aquí a partir de lo que dicen OSTEP
+(§22.8 y §22.9) y Denning (1968), sin dar los pasos que da el motor: se mira qué página queda elegida
+al final de cada vuelta, y el conjunto de trabajo sale directamente de las últimas peticiones.
+
+Escribe una línea por comparación, con los campos separados por «|»:
+    política|marcos|ventana|turno|admitidos|programas|resultados|expulsadas|escrituras|memoria|empeora
+
+«empeora» sale en las políticas de OSTEP cuando la misma lista falla más con un marco de más.
 """
 
 from __future__ import annotations
 
-import json
-import platform
+import contextlib
+import io
 import random
+import re
+import runpy
 import sys
-from typing import Any
+
+LINEA = re.compile(r"^Access: \d+ +(HIT|MISS).*Replaced:(-|\d+) ", re.MULTILINE)
+SEMILLA = 20_261_221
+
+Peticion = tuple[int, bool]
+"""La página, con su proceso dentro (proceso × 100 + página), y si es para escribir."""
 
 
-def simular(
-    politica: str,
-    marcos: int,
-    traza: list[dict[str, Any]],
-    ventana: int = 4,
-) -> dict[str, Any]:
-    # Cada ranura guarda: (pagina, cargada_en, usada_en, uso, sucia)
-    ranuras: list[list[Any] | None] = [None] * marcos
-    manecilla = 0
-    fallos = 0
-    aciertos = 0
-    escrituras_disco = 0
-    patron: list[str] = []
+def con_ostep(simulador: str, politica: str, marcos: int, paginas: list[int]) -> list[tuple[bool, int | None]]:
+    """Si cada petición es un acierto y qué página sale, según el simulador de OSTEP."""
+    salida = io.StringIO()
+    sys.argv = [simulador, "-a", ",".join(map(str, paginas)), "-C", str(marcos), "-p", politica, "-c"]
+    with contextlib.redirect_stdout(salida):
+        runpy.run_path(simulador, run_name="__main__")
+    pasos = LINEA.findall(salida.getvalue())
+    assert len(pasos) == len(paginas), salida.getvalue()
+    return [(como == "HIT", None if sale == "-" else int(sale)) for como, sale in pasos]
 
-    for paso, pet in enumerate(traza, start=1):
-        pag = int(pet["pagina"])
-        esc = bool(pet.get("escritura", False))
 
-        pos = next((i for i, r in enumerate(ranuras) if r is not None and r[0] == pag), -1)
-        if pos >= 0:
-            aciertos += 1
-            patron.append("A")
-            slot = ranuras[pos]
-            assert slot is not None
-            slot[2] = paso
-            slot[3] = True
-            if esc:
-                slot[4] = True
+def intercalar(programas: list[list[Peticion]], turno: int, admitidos: int) -> list[Peticion]:
+    """Quién pide en cada momento: por turnos, y solo los `admitidos` primeros que no han terminado."""
+    colas = [list(enumerate(programa)) for programa in programas]
+    orden: list[Peticion] = []
+    ultimo = -1
+    while any(colas):
+        dentro = [i for i, cola in enumerate(colas) if cola][:admitidos]
+        detras = [i for i in dentro if i > ultimo]
+        ultimo = (detras or dentro)[0]
+        for _ in range(turno):
+            if colas[ultimo]:
+                orden.append(colas[ultimo].pop(0)[1])
+    return orden
+
+
+def con_reloj(marcos: int, peticiones: list[Peticion], mira_la_escritura: bool):
+    paginas: list[int] = []
+    usada: list[bool] = []
+    sucia: list[bool] = []
+    mano = 0
+    for pagina, escribe in peticiones:
+        if pagina in paginas:
+            sitio = paginas.index(pagina)
+            usada[sitio] = True
+            sucia[sitio] = sucia[sitio] or escribe
+            yield True, None, False
+            continue
+        if len(paginas) < marcos:
+            paginas.append(pagina)
+            usada.append(True)
+            sucia.append(escribe)
+            yield False, None, False
+            continue
+        circulo = [(mano + i) % marcos for i in range(marcos)]
+        sin_usar = [i for i in circulo if not usada[i]]
+        limpias = [i for i in sin_usar if not sucia[i]] if mira_la_escritura else []
+        if limpias:
+            elegida = limpias[0]
+        elif sin_usar:
+            elegida = sin_usar[0]
+            for i in circulo[: circulo.index(elegida)]:
+                usada[i] = False
         else:
-            fallos += 1
-            patron.append("F")
-            libre = next((i for i, r in enumerate(ranuras) if r is None), -1)
-            if libre >= 0:
-                ranuras[libre] = [pag, paso, paso, True, esc]
-            else:
-                victima = elegir_victima(politica, ranuras, manecilla, traza, paso)
-                victima_idx, manecilla = victima
-                saliente = ranuras[victima_idx]
-                assert saliente is not None
-                if saliente[4]:
-                    escrituras_disco += 1
-                ranuras[victima_idx] = [pag, paso, paso, True, esc]
-
-        if politica == "conjunto-de-trabajo":
-            limite = paso - ventana
-            for i, r in enumerate(ranuras):
-                if r is not None and r[2] <= limite:
-                    if r[4]:
-                        escrituras_disco += 1
-                    ranuras[i] = None
-
-    en_memoria = sorted(r[0] for r in ranuras if r is not None)
-    return {
-        "fallos": fallos,
-        "aciertos": aciertos,
-        "escriturasEnDisco": escrituras_disco,
-        "patron": "".join(patron),
-        "enMemoria": en_memoria,
-    }
+            usada = [False] * marcos
+            sin_escribir = [i for i in circulo if not sucia[i]] if mira_la_escritura else []
+            elegida = (sin_escribir or circulo)[0]
+        sale, estaba_sucia = paginas[elegida], sucia[elegida]
+        paginas[elegida], usada[elegida], sucia[elegida] = pagina, True, escribe
+        mano = (elegida + 1) % marcos
+        yield False, sale, estaba_sucia
 
 
-def elegir_victima(
-    politica: str,
-    ranuras: list[list[Any] | None],
-    manecilla: int,
-    traza: list[dict[str, Any]],
-    paso: int,
-) -> tuple[int, int]:
-    total = len(ranuras)
-    if politica == "fifo":
-        idx = min(range(total), key=lambda i: ranuras[i][1])  # type: ignore[index]
-        return idx, manecilla
-    if politica in ("lru", "conjunto-de-trabajo"):
-        idx = min(range(total), key=lambda i: ranuras[i][2])  # type: ignore[index]
-        return idx, manecilla
-    if politica == "optima":
-        futuro = [int(p["pagina"]) for p in traza[paso:]]
-
-        def clave(i: int) -> tuple[float, int]:
-            slot = ranuras[i]
-            assert slot is not None
-            try:
-                dist = float(futuro.index(slot[0]))
-            except ValueError:
-                dist = float("inf")
-            return (dist, slot[1])
-
-        idx = max(range(total), key=clave)
-        return idx, manecilla
-    if politica == "reloj":
-        while True:
-            slot = ranuras[manecilla]
-            assert slot is not None
-            if not slot[3]:
-                return manecilla, (manecilla + 1) % total
-            slot[3] = False
-            manecilla = (manecilla + 1) % total
-    if politica == "reloj-y-escritura":
-        vuelta = 1
-        while True:
-            busca_limpia = (vuelta % 2) == 1
-            for _ in range(total):
-                slot = ranuras[manecilla]
-                assert slot is not None
-                if not slot[3] and (slot[4] != busca_limpia):
-                    return manecilla, (manecilla + 1) % total
-                if not busca_limpia:
-                    slot[3] = False
-                manecilla = (manecilla + 1) % total
-            vuelta += 1
-    raise ValueError(f"Política desconocida: {politica}")
+def con_conjunto_de_trabajo(marcos: int, peticiones: list[Peticion], ventana: int):
+    """Tras cada petición, el proceso que la ha hecho solo conserva las páginas de sus últimas `ventana`."""
+    residentes: dict[int, bool] = {}
+    pedidas: list[int] = []
+    for pagina, escribe in peticiones:
+        proceso = pagina // 100
+        acierto = pagina in residentes
+        sale, guardadas = None, 0
+        if not acierto and len(residentes) == marcos:
+            sale = min(residentes, key=lambda una: len(pedidas) - 1 - pedidas[::-1].index(una))
+            guardadas += residentes.pop(sale)
+        pedidas.append(pagina)
+        residentes[pagina] = residentes.get(pagina, False) or escribe
+        suyas = [una for una in pedidas if una // 100 == proceso][-ventana:]
+        for otra in [una for una in residentes if una // 100 == proceso and una not in suyas]:
+            guardadas += residentes.pop(otra)
+        yield acierto, sale, guardadas, sorted(residentes)
 
 
-def main() -> None:
-    semilla = 20260303
-    rng = random.Random(semilla)
+def resumir(marcos: int, peticiones: list[Peticion], pasos) -> tuple[str, str, int, list[int]]:
+    """Resultados, expulsadas, escrituras en el disco y lo que queda en memoria."""
+    dentro: dict[int, bool] = {}
+    escrituras = 0
+    for (pagina, escribe), (acierto, sale) in zip(peticiones, pasos, strict=True):
+        assert acierto == (pagina in dentro)
+        if sale is not None:
+            escrituras += dentro.pop(sale)
+        dentro[pagina] = dentro.get(pagina, False) or escribe
+        assert len(dentro) <= marcos
+    resultados = "".join("A" if acierto else "F" for acierto, _ in pasos)
+    return resultados, nombres([sale for _, sale in pasos if sale is not None]), escrituras, sorted(dentro)
 
-    publicadas = [
-        {
-            "nombre": "ostep-fig-22.1-optima",
-            "fuente": "03-libro-2023-ostep-22-vm-beyondphys-policy (§22.2, fig. 22.1)",
-            "politica": "optima",
-            "marcos": 3,
-            "traza": [{"pagina": p} for p in [0, 1, 2, 0, 1, 3, 0, 3, 1, 2, 1]],
-        },
-        {
-            "nombre": "ostep-fig-22.2-fifo",
-            "fuente": "03-libro-2023-ostep-22-vm-beyondphys-policy (§22.3, fig. 22.2)",
-            "politica": "fifo",
-            "marcos": 3,
-            "traza": [{"pagina": p} for p in [0, 1, 2, 0, 1, 3, 0, 3, 1, 2, 1]],
-        },
-        {
-            "nombre": "ostep-fig-22.5-lru",
-            "fuente": "03-libro-2023-ostep-22-vm-beyondphys-policy (§22.5, fig. 22.5)",
-            "politica": "lru",
-            "marcos": 3,
-            "traza": [{"pagina": p} for p in [0, 1, 2, 0, 1, 3, 0, 3, 1, 2, 1]],
-        },
-        {
-            "nombre": "belady-fifo-3-marcos",
-            "fuente": "03-guia_curso-2023-ostep-hw-vm-beyondphys-policy (Belady 1969, C=3)",
-            "politica": "fifo",
-            "marcos": 3,
-            "traza": [{"pagina": p} for p in [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]],
-        },
-        {
-            "nombre": "belady-fifo-4-marcos",
-            "fuente": "03-guia_curso-2023-ostep-hw-vm-beyondphys-policy (Belady 1969, C=4)",
-            "politica": "fifo",
-            "marcos": 4,
-            "traza": [{"pagina": p} for p in [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]],
-        },
-        {
-            "nombre": "ostep-hw-seed-10",
-            "fuente": "03-guia_curso-2023-ostep-hw-vm-beyondphys-policy (ejemplo -s 10 -n 3)",
-            "politica": "fifo",
-            "marcos": 3,
-            "traza": [{"pagina": p} for p in [5, 4, 5]],
-        },
-    ]
 
-    def codificar(traza: list[dict[str, Any]]) -> str:
-        return ",".join(f"{p['pagina']}w" if p.get("escritura") else str(p["pagina"]) for p in traza)
+def nombres(paginas: list[int]) -> str:
+    return ",".join(f"{'ABCD'[pagina // 100]}{pagina % 100}" for pagina in paginas)
 
-    casos_publicados = []
-    for caso in publicadas:
-        res = simular(caso["politica"], caso["marcos"], caso["traza"])
-        casos_publicados.append(
-            {
-                "nombre": caso["nombre"],
-                "fuente": caso["fuente"],
-                "politica": caso["politica"],
-                "marcos": caso["marcos"],
-                "traza": codificar(caso["traza"]),
-                "esperado": res,
-            }
-        )
 
-    politicas = ["fifo", "lru", "optima", "reloj", "reloj-y-escritura", "conjunto-de-trabajo"]
-    muestras_guardadas = []
-    total_casos = 0
-    violaciones_pila_lru = 0
-    violaciones_pila_opt = 0
-    anomalias_fifo = 0
-    violaciones_belady = 0
-
-    for idx in range(2000):
-        longitud = rng.randint(8, 30)
-        max_pag = rng.randint(4, 10)
-        traza = [
-            {"pagina": rng.randint(0, max_pag), "escritura": rng.random() < 0.3}
-            for _ in range(longitud)
+def comparaciones(simulador: str, cuantas: int):
+    azar = random.Random(SEMILLA)
+    for _ in range(cuantas):
+        procesos = azar.choice([1, 1, 2, 3])
+        paginas = azar.randint(3, 8)
+        programas = [
+            [(100 * p + azar.randrange(paginas), azar.random() < 0.3) for _ in range(azar.randint(12, 30) // procesos)]
+            for p in range(procesos)
         ]
-        marcos_bajo = rng.randint(1, 5)
-        marcos_alto = marcos_bajo + 1
-        ventana = rng.randint(2, 6)
-
-        f_lru_b = simular("lru", marcos_bajo, traza)["fallos"]
-        f_lru_a = simular("lru", marcos_alto, traza)["fallos"]
-        if f_lru_a > f_lru_b:
-            violaciones_pila_lru += 1
-
-        f_opt_b = simular("optima", marcos_bajo, traza)["fallos"]
-        f_opt_a = simular("optima", marcos_alto, traza)["fallos"]
-        if f_opt_a > f_opt_b:
-            violaciones_pila_opt += 1
-
-        f_fifo_b = simular("fifo", marcos_bajo, traza)["fallos"]
-        f_fifo_a = simular("fifo", marcos_alto, traza)["fallos"]
-        if f_fifo_a > f_fifo_b:
-            anomalias_fifo += 1
-
-        for pol in politicas:
-            res = simular(pol, marcos_bajo, traza, ventana=ventana)
-            total_casos += 1
-            if pol != "conjunto-de-trabajo" and f_opt_b > res["fallos"]:
-                violaciones_belady += 1
-            if idx < 100:
-                muestras_guardadas.append(
-                    {
-                        "politica": pol,
-                        "marcos": marcos_bajo,
-                        "ventana": ventana,
-                        "traza": codificar(traza),
-                        "esperado": res,
-                    }
-                )
-
-    salida = {
-        "herramienta": f"CPython {platform.python_version()}",
-        "semilla": semilla,
-        "resumen": {
-            "trazasAleatorias": 2000,
-            "combinacionesEvaluadas": total_casos,
-            "muestrasParaCI": len(muestras_guardadas),
-            "violacionesPilaLru": violaciones_pila_lru,
-            "violacionesPilaOptima": violaciones_pila_opt,
-            "anomaliasBeladyEnFifo": anomalias_fifo,
-            "violacionesOptimalidadBelady": violaciones_belady,
-        },
-        "publicadas": casos_publicados,
-        "muestras": muestras_guardadas,
-    }
-    json.dump(salida, sys.stdout, ensure_ascii=False, indent=2)
-    sys.stdout.write("\n")
+        turno, admitidos = azar.randint(1, 4), azar.randint(1, procesos)
+        marcos, ventana = azar.randint(1, 5), azar.randint(1, 7)
+        peticiones = intercalar(programas, turno, admitidos)
+        pedidas = [pagina for pagina, _ in peticiones]
+        texto = ";".join(
+            f"{'ABCD'[p]}:" + ",".join(f"{pagina % 100}{'w' if escribe else ''}" for pagina, escribe in programa)
+            for p, programa in enumerate(programas)
+        )
+        comun = f"{ventana}|{turno}|{admitidos}|{texto}"
+        for politica, suya in (("fifo", "FIFO"), ("lru", "LRU"), ("optima", "OPT")):
+            pasos = con_ostep(simulador, suya, marcos, pedidas)
+            fallos = sum(not acierto for acierto, _ in pasos)
+            con_uno_mas = sum(not acierto for acierto, _ in con_ostep(simulador, suya, marcos + 1, pedidas))
+            yield politica, marcos, comun, resumir(marcos, peticiones, pasos), con_uno_mas > fallos
+        for politica, mira in (("reloj", False), ("reloj-y-escritura", True)):
+            pasos_y_sucias = list(con_reloj(marcos, peticiones, mira))
+            resumen = resumir(marcos, peticiones, [(acierto, sale) for acierto, sale, _ in pasos_y_sucias])
+            assert resumen[2] == sum(sucia for _, _, sucia in pasos_y_sucias)
+            yield politica, marcos, comun, resumen, False
+        pasos_ct = list(con_conjunto_de_trabajo(marcos, peticiones, ventana))
+        resumen = (
+            "".join("A" if acierto else "F" for acierto, *_ in pasos_ct),
+            nombres([sale for _, sale, *_ in pasos_ct if sale is not None]),
+            sum(guardadas for _, _, guardadas, _ in pasos_ct),
+            pasos_ct[-1][3],
+        )
+        yield "conjunto-de-trabajo", marcos, comun, resumen, False
 
 
-if __name__ == "__main__":
-    main()
+def principal() -> None:
+    simulador, cuantas = sys.argv[1], int(sys.argv[2])
+    for politica, marcos, comun, (resultados, expulsadas, escrituras, memoria), empeora in comparaciones(
+        simulador, cuantas
+    ):
+        campos = (politica, marcos, comun, resultados, expulsadas, escrituras, nombres(memoria), "empeora" if empeora else "")
+        print("|".join(map(str, campos)))
+
+
+principal()

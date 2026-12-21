@@ -10,6 +10,7 @@ import type {
   EstadoDeReemplazo,
   MotivoDeNoProcede,
   MotivoDeVictima,
+  Pagina,
   PaginaNombrada,
   PeticionEnCurso,
   Politica,
@@ -19,6 +20,15 @@ import { PAGINA_MAXIMA, VENTANA_MAXIMA } from './tipos.ts';
 
 export const idDeProceso = (nombre: string): string => `proceso-${nombre.toLowerCase()}`;
 export const idDeMarco = (indice: number): string => `memoria/marco-${indice}`;
+export const idDeUso = (indice: number): string => `${idDeMarco(indice)}/bit-de-uso`;
+export const idDeModificada = (indice: number): string => `${idDeMarco(indice)}/bit-de-modificada`;
+export const idDeCopia = ({ proceso, pagina }: Pagina): string => `disco/${proceso.toLowerCase()}-${pagina}`;
+export const idDePeticion = (proceso: string, orden: number): string =>
+  `${idDeProceso(proceso)}/peticion-${orden}`;
+
+/** La petición del programa a la que se refiere un suceso; ninguna si la página la ha pedido el lector. */
+const suPeticion = ({ proceso }: Pagina, orden: number | null): readonly string[] =>
+  orden === null ? [] : [idDePeticion(proceso, orden)];
 
 /** «la página 3» o, si hay varios procesos, «la página 3 de A». */
 export const laPagina = ({ proceso, pagina, conProceso }: PaginaNombrada): string =>
@@ -70,7 +80,7 @@ export function describir(accion: AccionDeReemplazo, estado: EstadoDeReemplazo):
       return `Trae ${pagina} al marco ${enCurso.marco}`;
     }
     case 'pedir':
-      return quienPideLa(estado, { ...accion, delLector: true });
+      return quienPideLa(estado, { ...accion, orden: null });
     case 'suspender':
       return `Suspende el proceso ${accion.proceso}`;
     case 'reanudar':
@@ -124,7 +134,7 @@ export function narrar(suceso: SucesoDeReemplazo): Narracion {
       const escribe = suceso.escritura ? ' Se escribe en ella y queda sucia.' : '';
       return {
         texto: `${mayuscula(laPagina(suceso.pagina))} está en el marco ${suceso.marco}: acierto.${escribe}`,
-        piezas: [idDeMarco(suceso.marco), 'cuentas'],
+        piezas: [idDeMarco(suceso.marco), 'cuentas', ...suPeticion(suceso.pagina, suceso.orden)],
       };
     }
     case 'fallo': {
@@ -135,7 +145,7 @@ export function narrar(suceso: SucesoDeReemplazo): Narracion {
           : `El marco ${suceso.libre} está libre.`;
       return {
         texto: `${pagina} no está en memoria: fallo de página. ${sitio}`,
-        piezas: ['cuentas'],
+        piezas: ['cuentas', ...suPeticion(suceso.pagina, suceso.orden)],
       };
     }
     case 'segunda-oportunidad':
@@ -155,12 +165,15 @@ export function narrar(suceso: SucesoDeReemplazo): Narracion {
     case 'escrita-en-disco':
       return {
         texto: `${mayuscula(laPagina(suceso.pagina))} está sucia: se escribe en el disco antes de dejar libre el marco ${suceso.marco}.`,
-        piezas: [idDeMarco(suceso.marco), 'disco', 'cuentas'],
+        piezas: [idDeMarco(suceso.marco), idDeCopia(suceso.pagina), 'disco', 'cuentas'],
       };
     case 'descartada':
       return {
         texto: descartada(suceso),
-        piezas: [idDeMarco(suceso.marco), ...(suceso.como === 'perdiendo-lo-escrito' ? ['cuentas'] : [])],
+        piezas: [
+          idDeMarco(suceso.marco),
+          ...(suceso.como === 'perdiendo-lo-escrito' ? [idDeCopia(suceso.pagina), 'cuentas'] : []),
+        ],
       };
     case 'cargada':
       return {
@@ -168,7 +181,12 @@ export function narrar(suceso: SucesoDeReemplazo): Narracion {
           suceso.desde === 'disco'
             ? `${mayuscula(laPagina(suceso.pagina))} llega del disco al marco ${suceso.marco}${suceso.escritura ? ' y se escribe en ella' : ''}.`
             : `Es la primera vez que se pide ${laPagina(suceso.pagina)}: el sistema operativo llena de ceros el marco ${suceso.marco} sin leer nada del disco${suceso.escritura ? ', y después se escribe en ella' : ''}.`,
-        piezas: [idDeMarco(suceso.marco), 'cuentas', ...(suceso.desde === 'disco' ? ['disco'] : [])],
+        piezas: [
+          idDeMarco(suceso.marco),
+          'cuentas',
+          ...(suceso.desde === 'disco' ? ['disco'] : []),
+          ...suPeticion(suceso.pagina, suceso.orden),
+        ],
       };
     case 'liberada':
       return {

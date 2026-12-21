@@ -47,7 +47,7 @@ function quienPideSegun({
         proceso,
         pagina: siguiente.pagina,
         escritura: siguiente.escritura ?? false,
-        delLector: false,
+        orden: (hechas[indice] ?? 0) + 1,
       },
     });
   });

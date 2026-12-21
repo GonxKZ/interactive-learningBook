@@ -1,8 +1,8 @@
 {
   "id": "sin-sistema-operativo/copia",
-  "huella": "d6a413a555ba872098f0b346768bcfb2f359d5020d089c042e9679c5eb1bc52c",
+  "huella": "fe642c4f4c300bc9f2e9936b8791c374883eb3eecef3db6532da9566b2092f5b",
   "huellas": {
-    "manifiesto": "27bd890054f4732815e6b41e0512e366c565de1656b26777f644ac88f269c4ff",
+    "manifiesto": "edbbb0cfef6a96e130f408d8fcbd5f7af9eb43079d85ad2fd31e8e753cb9951d",
     "archivos": [
       {
         "nombre": "copia.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:57:08.403Z",
+  "ejecutado": "2026-12-21T23:02:37.980Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -48,6 +48,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "1 particulas, 8 bytes: no llama a nadie\n2 particulas, 16 bytes: no llama a nadie\n4 particulas, 32 bytes: no llama a nadie\n8 particulas, 64 bytes: no llama a nadie\n9 particulas, 72 bytes: __aeabi_memcpy4\n16 particulas, 128 bytes: __aeabi_memcpy4\n32 particulas, 256 bytes: __aeabi_memcpy4\n",
+      "errores": ""
+    },
+    {
+      "id": "alineacion",
+      "orden": "for tipo in char int 'long long'; do echo \"struct s { $tipo d[256 / sizeof($tipo)]; }; void f(struct s *a, const struct s *b) { *a = *b; }\" > otra.c && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Os -ffreestanding -c otra.c && echo \"256 bytes de $tipo: $(llvm-nm -u otra.o | sed 's/^ *U //')\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "256 bytes de char: __aeabi_memcpy\n256 bytes de int: __aeabi_memcpy4\n256 bytes de long long: __aeabi_memcpy8\n",
       "errores": ""
     }
   ]

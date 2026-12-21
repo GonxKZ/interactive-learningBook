@@ -1,8 +1,8 @@
 {
   "id": "sin-sistema-operativo/memset-que-se-llama",
-  "huella": "d01b505e93a72ad58dfc3447f4ee25d62bd63d56fe73b84436981c1fe34e04ad",
+  "huella": "ae3363cd3d90ff91a07fb5fd533e0fb89ef5d51d41ef485026bc66e597d65b12",
   "huellas": {
-    "manifiesto": "8985bf83995f7d0b08c486f0109d18204c75d09b1b2e1dfffc691b2431505dde",
+    "manifiesto": "82a3310511445f515981ef8f08d75249dace667a7651a56bc73e44a6c08dbcef",
     "archivos": [
       {
         "nombre": "rellenar.c",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:00:11.630Z",
+  "ejecutado": "2026-12-21T23:02:38.309Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -73,6 +73,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "\t\t\te: R_X86_64_PLT32\tmemcpy-0x4\nsin restrict: 0 llamadas\n",
+      "errores": ""
+    },
+    {
+      "id": "otro-nombre",
+      "orden": "sed 's/memset/pintar/' rellenar.c > pintar.c && for c in gcc clang; do $c -std=c23 -O2 -c pintar.c && echo \"$c -O2: pintar llama a $(nm -u pintar.o | sed 's/^ *U //')\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -O2: pintar llama a memset\nclang -O2: pintar llama a memset\n",
       "errores": ""
     }
   ]

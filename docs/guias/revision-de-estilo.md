@@ -5,13 +5,13 @@
 ## Cómo se usa
 
 ```sh
-pnpm prosa                                   # todo lo que hay en contenido/
+pnpm prosa                                   # todo contenido/ y las fichas de datos/textos/
 pnpm prosa contenido/v2/ambito-y-vida.mdx    # un archivo
 pnpm prosa contenido/disecciones             # una carpeta, con sus subcarpetas
 pnpm prosa --json contenido                  # lo mismo, para otra herramienta
 ```
 
-Lee archivos `.mdx`, `.md` y `.ts`. En una carpeta se salta las ocultas, `node_modules` y los archivos de pruebas. Cada hallazgo sale así. Este es real, del capítulo modelo:
+Lee archivos `.mdx`, `.md`, `.ts` y `.jsonl`. En una carpeta se salta las ocultas, `node_modules` y los archivos de pruebas. Cada hallazgo sale así. Este es real, del capítulo modelo:
 
 ```text
 contenido/v2/ambito-y-vida.mdx:274:97  aviso  corregir-al-lector
@@ -27,9 +27,11 @@ La orden termina con código 1 si hay algún error y con 0 si solo hay avisos. U
 
 En un capítulo lee los párrafos, los titulares, los puntos de las listas, las celdas de las tablas y el texto de los componentes que lo tienen (`Nota`, `Comparativa`, `Ejercicio`, `Predice` con sus `Opcion`, `Respuesta`, `Pista` y `Solucion`). También lee los atributos que se ven en la página: `titulo`, `pregunta` y `adelanto`. No lee los bloques de código, las fórmulas, los componentes sin prosa (`F`, `Lamina`, `Diseccion`, `Codigo`, `Salida` y los demás de la lista de componentes), las citas en bloque ni los comentarios.
 
-En un `.ts` recorre el árbol sintáctico y lee los campos que el lector ve en las fichas y en los datos (`titulo`, `nombre`, `queEs`, `porQue`, `explicacion`, `detalle`, `seLee`, `pregunta`, lo que una lámina `omite` y otros cuarenta), con su marcado: lo que va entre acentos graves es código.
+En un `.ts` recorre el árbol sintáctico y lee los campos que el lector ve en las fichas y en los datos (`titulo`, `nombre`, `queEs`, `porQue`, `explicacion`, `detalle`, `seLee`, `pregunta`, lo que una lámina `omite` y otros cuarenta), con su marcado: lo que va entre acentos graves es código. En un `.jsonl`, como los de las fichas de las obras, hace lo mismo en cada línea.
 
-El código, las fórmulas y las direcciones web no se revisan nunca. Lo que va entre comillas se revisa como tipografía, porque unas comillas rectas siguen siéndolo dentro de una cita, pero no como voz del autor: «cabe destacar» entre comillas es una mención y no una fórmula. Las palabras en cursiva y los términos de la ontología (el `nombre` y las `variantes` de cada término de `contenido/ontologia/`) no cuentan como anglicismos.
+Los campos de un archivo de datos se leen cada uno en su sitio: el compromiso de un capítulo no va detrás del compromiso del siguiente. Por eso las reglas que cuentan algo a lo largo de todo el texto, como los dos puntos, el ritmo, las muletillas o la primera vez de una palabra, solo miran los textos que se leen de corrido.
+
+El código, las fórmulas y las direcciones web no se revisan nunca. Lo que va entre comillas se revisa como tipografía, porque unas comillas rectas siguen siéndolo dentro de una cita, pero no como voz del autor: «cabe destacar» entre comillas es una mención y no una fórmula. Las palabras en cursiva y los términos de la ontología (el `nombre`, el nombre en inglés y las `variantes` de cada término de `contenido/ontologia/`) no cuentan como anglicismos ni como vocabulario de máquina.
 
 ## Errores y avisos
 
@@ -46,7 +48,7 @@ Para callar un hallazgo que no es un defecto se escribe un comentario delante, c
 `volatile` no sirve para comunicar hilos: sirve para otra cosa, y este apartado cuenta cuál.
 ```
 
-En un `.md` el comentario es `<!-- prosa-permite … -->`, y en un `.ts`, `// prosa-permite …` o `/* prosa-permite … */`. Se pueden nombrar varias reglas separadas por comas. El permiso vale para lo que viene justo detrás: el párrafo, la lista o la tabla siguiente, o la propiedad siguiente en un `.ts`. Escrito dentro de un párrafo, vale para ese párrafo.
+En un `.md` el comentario es `<!-- prosa-permite … -->`, y en un `.ts`, `// prosa-permite …` o `/* prosa-permite … */`. Un `.jsonl` no admite comentarios. Se pueden nombrar varias reglas separadas por comas. El permiso vale para lo que viene justo detrás: el párrafo, la lista o la tabla siguiente, o la propiedad siguiente en un `.ts`. Escrito dentro de un párrafo, vale para ese párrafo.
 
 Los permisos también se revisan, y los tres fallos posibles son errores. `excepcion-sin-motivo` salta cuando falta el motivo, porque quien venga después necesita saber si el permiso sigue teniendo sentido. `excepcion-innecesaria`, cuando el permiso ya no calla nada: el texto cambió y el permiso se quedó, y si se deja tapará un problema nuevo sin que nadie lo vea. `excepcion-desconocida`, cuando la orden o la regla no existen, que suele ser una errata.
 
@@ -108,15 +110,23 @@ Mejor: buscar. Si de verdad no se sabe, decir quién lo ha buscado, dónde y qu�
 
 #### `atribucion-vaga`
 
-Opiniones sin dueño: «muchos expertos», «diversos estudios», «es bien sabido», «según los expertos», «hay quien piensa».
+Opiniones sin dueño: «muchos expertos consideran», «según diversos estudios», «es bien sabido», «hay quien piensa».
 
 > …pues, como es bien sabido, el *invento* no es otra cosa que la conjunción de dos o más verdades en una resultante útil.
 
-Mejor: decir quién lo dijo y dónde, con su cita, o afirmarlo uno mismo. Calla cuando detrás vienen los nombres: «algunos autores, como Knuth, …».
+Mejor: decir quién lo dijo y dónde, con su cita, o afirmarlo uno mismo. Calla cuando detrás vienen los nombres («algunos autores, como Knuth, …»), cuando se cita lo que dicen («hay quien piensa «Don't mess with the BLAS»») y cuando esa gente no opina, sino que hace algo: «algunos expertos lo entienden mal».
 
-#### `marcador-de-relleno`
+#### `excusarse-en-las-fuentes`
 
-Huecos que se quedaron sin rellenar: `TODO`, `FIXME`, `XXX`, `TBD`, «[fecha]», «[insertar …]», «lorem ipsum». Los huecos con otra forma («2025-XX-XX», «[describe aquí…]») y las marcas de otras herramientas llegan en la próxima versión.
+La excusa de quien no ha buscado: «la información disponible no permite establecer», «no está ampliamente documentado», «los detalles son escasos», «se sabe poco sobre».
+
+Mejor: buscar. Si el dato no consta, di qué fuente has mirado y qué es lo que no dice: «El manual de 1962 no da el tamaño del tambor».
+
+#### `restos`
+
+Lo que se quedó por escribir o lo dejó una herramienta: `TODO`, `FIXME`, «[fecha]», «[describe aquí…]», «2025-XX-XX», `INSERT_SOURCE_URL`, «lorem ipsum», las marcas de cita rotas (`oaicite`, `turn0search0`, `【4†source】`), las etiquetas de Wikipedia como «[cita requerida]» y los enlaces con `utm_source=chatgpt.com`. También el párrafo que se corta a mitad de frase. Uno que acaba en «con» o en coma vale si presenta un programa, una cita o una lista.
+
+Mejor: escribir lo que falta. Si era una cita, comprobar la fuente antes de dejarla.
 
 ### Construcciones
 
@@ -126,7 +136,7 @@ Niega algo para afirmar lo contrario con el mismo verbo.
 
 > Y decimos *tiempo*, porque la patria no es solamente el hogar y el terruño, es también el pasado y el porvenir.
 
-Mejor, con la vara de este libro: «la patria es también el pasado y el porvenir». Se deja cuando deshace una confusión que la gente tiene de verdad, como la de que `volatile` sirve para comunicar hilos. No salta con dos capacidades («no puede prevenirlos, puede detectarlos») ni dentro de una subordinada («como no es primo, es compuesto»).
+Mejor, con la vara de este libro: «la patria es también el pasado y el porvenir». Se deja cuando deshace una confusión que la gente tiene de verdad, como la de que `volatile` sirve para comunicar hilos. No salta con dos capacidades («no puede prevenirlos, puede detectarlos») ni dentro de una subordinada («como al emitir el salto aún no se sabe adónde irá, se deja un hueco»).
 
 #### `corregir-al-lector` (aviso)
 
@@ -178,29 +188,65 @@ Tres cualidades en fila: «rápido, seguro y fiable».
 
 > Las primeras implementaciones presentan fuertes problemas de confiabilidad, rendimiento y seguridad…
 
-Aquí son tres problemas que el texto conoce, y se dejan si después cuenta cada uno. El molde que busca la regla es el de adorno, el que suena completo y no dice cuánto ni frente a qué. No salta con cosas («la pila, el montón y los registros») ni con listas de cuatro.
+Aquí son tres problemas que el texto conoce, y se dejan si después cuenta cada uno. El molde que busca la regla es el de adorno, el que suena completo y no dice cuánto ni frente a qué. No salta con cosas («la pila, el montón y los registros»), con listas de cuatro ni con lo que anuncian unos dos puntos («las metas de la memoria virtual: transparencia, eficiencia y protección»).
 
-#### `pregunta-retorica-breve`
+#### `remate-con-pregunta`
 
 La pregunta de dos o tres palabras que se contesta en la frase siguiente, como en el ejemplo de la guía: «¿El resultado? Un desastre. ¿La solución? Paginar.». Es un error. Mejor: «El resultado fue un programa que fallaba en producción».
 
 #### `pregunta-y-respuesta` (aviso)
 
-Una pregunta que el propio texto contesta en la frase siguiente, cuando la respuesta empieza por «sí», «no», «porque», «pues», «entonces», «depende» o «la respuesta».
+Una pregunta que el propio texto contesta enseguida. Salta si la frase siguiente empieza por «sí», «no», «porque», «entonces», «depende» o «la respuesta», si es una respuesta suelta de ocho palabras o menos («Nadie.», «Todo el programa.») y si un párrafo acaba en una pregunta que el siguiente contesta al empezar.
 
 > ¿Es correcto devolver `&copia`? Sí. A diferencia de `mala`, apunta a un objeto cuya vida no acaba.
 
-Mejor, como propone la revisión de oído: «Devolver `&copia` es correcto, porque este puntero, a diferencia del de `mala`, lleva a un objeto cuya vida no acaba.» Se deja si es la pregunta que se haría el lector y la respuesta razona en vez de rematar.
+Mejor, como propuso la revisión de oído: «Devolver `&copia` es correcto, porque este puntero, a diferencia del de `mala`, lleva a un objeto cuya vida no acaba.» Se deja si es la pregunta que se haría el lector y la respuesta razona en vez de rematar.
 
 #### `sentencia-final` (aviso)
 
-Una frase redonda al final del párrafo: «Y ahí está la clave», «Eso lo cambia todo», «Así de simple», «El sitio era bueno; el momento, no». Hoy solo reconoce esas hechuras. La sentencia redonda escrita con palabras propias no la ve.
+Una frase redonda al final del párrafo: «Y ahí está la clave», «Eso lo cambia todo», «Así de simple», «El sitio era bueno; el momento, no». Solo reconoce esas hechuras. La sentencia redonda escrita con palabras propias no la ve.
 
 #### `telegramas` (aviso)
 
 Tres o más frases seguidas de cuatro palabras o menos: «Sin copias. Sin esperas. Sin sorpresas.» Mejor: una frase que diga qué relación hay entre ellas. Solo mira el texto corrido, así que los pasos de una lista no cuentan.
 
+#### `antitesis-de-adorno` (aviso)
+
+Dos o más antítesis de adorno en el mismo texto: el quiasmo, que da la vuelta a sus dos mitades, y la que se calla una de ellas.
+
+> Son simétricos: una dirección sin objeto y un objeto sin dirección.
+
+> En Java, una variable local desaparece al cerrar su bloque, como en C. El objeto que señalaba, no: dura mientras algún camino lleve hasta él…
+
+Una sola puede ayudar a recordar algo, y la herramienta la deja pasar. Las demás se cuentan en una frase normal: «el objeto sigue vivo aunque la variable haya desaparecido».
+
+#### `gerundio-como-adjetivo` (aviso)
+
+> La fuga de antes es nadie diciéndolo.
+
+En español, el gerundio dice cómo o mientras qué ocurre algo. Mejor: «La fuga de antes es que nadie lo diga.» No salta con el que explica cómo se hace: «explica qué es un tipo comparándolo con un conjunto».
+
 ### Vocabulario
+
+#### `una-palabra-para-dos-cosas` (aviso)
+
+En el libro, algunas palabras quieren decir una sola cosa. *Devolver* es lo que hace `return`, y la memoria se libera. El *montón* es la zona de la memoria dinámica, y el *montículo*, la estructura de datos. Lo que hace el enlazador es *enlazar*, porque el *enlace* es la propiedad de un nombre. La herramienta marca lo que se sale de ahí y se puede reconocer por las palabras de alrededor.
+
+> La memoria dinámica no tiene esa suerte. Pides A, pides B y devuelves A.
+
+Mejor: «Pides A, pides B y liberas A.»
+
+En un texto que se lee de corrido, además, *núcleo del sistema operativo*, *marco de llamada* y *segmentación del cauce* van enteros la primera vez, *bloque* no puede ser a la vez lo que va entre llaves y lo que da `malloc`, y C no puede ser el lenguaje y la tercera opción de una lista.
+
+Lo que está bien dicho se queda: «un montón por hilo» es una zona de memoria, y «la asignación» es el nombre del signo `=`. *Asignación* solo salta en una frase que habla de `malloc`, de `free`, del montón o de un asignador, donde podría ser cualquiera de las dos cosas. Si el capítulo trata justo de eso, deja un permiso con el motivo.
+
+#### `muletilla-de-enfasis` (aviso)
+
+Tres o más en el mismo texto: «y nada más», «y a ningún otro», «ni una sola», «sin un solo», «cualquier X de cualquier Y». La primera versión del capítulo modelo tenía ocho.
+
+> …lo que se declara entre un `begin` y su `end` pertenece a ese trozo del programa y a ningún otro.
+
+Mejor: «pertenece a ese trozo del programa». Se queda la que de verdad corrige una idea del lector.
 
 #### `vocabulario-de-maquina` (aviso)
 
@@ -238,7 +284,19 @@ Tres negritas o más en un mismo párrafo o punto de lista, o una frase entera e
 
 #### `titulo-en-mayusculas`
 
-Titulares con mayúscula en cada palabra: «Ventajas E Inconvenientes De La Paginación». Es un error. Mejor, una frase con mayúscula solo al principio que diga lo que se aprende.
+Titulares con mayúscula en cada palabra: «Ventajas E Inconvenientes De La Paginación». Es un error. Mejor, una frase con mayúscula solo al principio que diga lo que se aprende. El nombre inglés de algo va en cursiva y lleva las suyas: «El *Network File System* de Sun».
+
+#### `titular-con-numero` (aviso)
+
+Los títulos «N cosas, M cosas», que son un molde del inglés, y «N maneras de». También cualquier título apoyado en un número cuando pasan de uno de cada cinco. Los años y el número de orden de un apartado no cuentan.
+
+> Dos archivos, un objeto
+
+Mejor, lo que se aprende allí: «El enlace decide si un nombre se comparte entre archivos».
+
+#### `titulos-con-la-misma-hechura` (aviso)
+
+Tres o más títulos que empiezan igual («Cuando…», «Lo que…», «Por qué…»), si son más de uno de cada cinco. En un índice así cuesta encontrar el apartado que buscas. Repetir el nombre de lo que se cuenta no es un defecto: en un capítulo sobre la caché, varios títulos dirán «caché».
 
 #### `titulo-de-plantilla`
 
@@ -258,7 +316,25 @@ Un punto y coma a menos de trescientas palabras, una página, del anterior.
 
 > He tachado tal cual pensamiento empalagosamente lírico o notoriamente inoportuno; he limado el estilo harto frondoso e incorrecto en varios pasajes; y, en fin, he desarrollado algunos capítulos…
 
-En Cajal es estilo. En este libro, uno por página ya es bastante, y casi siempre se cambia por un punto o por un «porque». En un archivo de datos cuenta cada campo por separado, porque cada uno se lee en su sitio: la `frontera` de un término no comparte página con su `necesidad`.
+En Cajal es estilo. En este libro, uno por página ya es bastante, y casi siempre se cambia por un punto o por un «porque». Los de una enumeración cuyos puntos ya llevan comas hacen falta, y cuentan como uno: «la serie 13 pide un controlador 580; la 12, un 525; la 11, un 450». En un archivo de datos cuenta cada campo por separado.
+
+#### `dos-puntos` (aviso)
+
+Más de nueve dos puntos dentro de las frases por cada mil palabras, si además ganan a los «porque», «así que» y «por eso» juntos. Sale una vez por archivo, en los primeros. No cuentan los que presentan un programa o una lista al final de un párrafo.
+
+> La respuesta es su duración de almacenamiento. No la eliges escribiendo un número: la decide la forma en que creas el objeto.
+
+Desde que no usamos la raya, el mismo tic se ha pasado aquí. Unos dos puntos seguidos de otros montan adivinanzas y las resuelven, y el razonamiento se queda sin sus conjunciones. Si lo que viene detrás es la causa, escribe «porque». Si es la consecuencia, «así que».
+
+#### `numeros`
+
+La *Ortografía* de la RAE, que es la norma del libro ([cómo se escriben](escribir-un-capitulo.md#cómo-suena)): cuatro cifras juntas, cinco o más en grupos de tres con un espacio fino irrompible, decimales con coma. Es un error, y el aviso trae el número ya bien escrito.
+
+> …un presupuesto total de 1.000 a 1.200 pesetas.
+
+Mejor: «de 1000 a 1200 pesetas».
+
+Un punto entre cifras también puede ser una versión o un apartado, así que un decimal con punto solo salta si detrás va una unidad («2.5 GHz»). Cinco cifras seguidas saltan si se está contando algo («65536 páginas») y callan si son un nombre («el 80386», «ISO 14882»). Las asignaturas del MIT («6.172») se reconocen si la frase dice que lo son.
 
 #### `linea-de-separacion`
 
@@ -267,6 +343,12 @@ Una línea horizontal (`---` sola en su línea). Es un error.
 #### `tabla-para-dos-datos` (aviso)
 
 Una tabla de cuatro celdas o menos, cabecera incluida. Dos datos se cuentan en una frase.
+
+### Ritmo
+
+#### `ritmo-de-metronomo` (aviso)
+
+Seis o más frases seguidas de entre 8 y 20 palabras, sin un titular en medio. El código y los nombres de la ontología no cuentan. Suelen faltar las frases largas, las que llevan su porqué dentro. El arreglo no es contar palabras: junta dos con su «porque» o su «así que», o deja una corta donde haga falta un golpe.
 
 ### Jerga
 
@@ -280,37 +362,13 @@ Palabras inglesas o calcos que tienen una palabra corriente en español: «perfo
 
 > Al cambiar de un proceso a otro el sistema operativo (mediante el dispatcher) genera lo que se conoce como overhead, que es tiempo desperdiciado por el procesador para realizar un cambio de contexto…
 
-Mejor: «Al cambiar de un proceso a otro, el sistema operativo gasta tiempo en el cambio de contexto.» No salta en cursiva, que es como se presenta la palabra inglesa la primera vez, ni con los nombres de la ontología.
+Mejor: «Al cambiar de un proceso a otro, el sistema operativo gasta tiempo en el cambio de contexto.» No salta en cursiva, que es como se presenta la palabra inglesa la primera vez, ni con los nombres de la ontología, ni con un nombre propio: el curso «Performance Ninja».
 
 ## El capítulo modelo y la revisión de oído
 
-El corrector de oído leyó entero `contenido/v2/ambito-y-vida.mdx` (commit `de338da`) y `contenido/disecciones/dis-static.ts`, y contó los defectos uno a uno. Sobre los mismos archivos, `pnpm prosa` da ningún error y cuatro avisos. Los códigos entre paréntesis (A3, M1, B6…) son los de su informe.
+El corrector de oído leyó entera la primera versión del capítulo modelo (commit `de338da`: `contenido/v2/ambito-y-vida.mdx` y `contenido/disecciones/dis-static.ts`) y contó los defectos uno a uno. Sobre los mismos archivos, `pnpm prosa` da ningún error y 44 avisos, y casi todos señalan lo que él había anotado: ocho muletillas, nueve títulos con número, las preguntas que se contestan solas, los dos gerundios, las dos antítesis, los dos puntos, el ritmo y las palabras con dos sentidos. Uno es dudoso («no lo usa al ejecutarse; lo lee») y otro está bien como está, el de la lista de las tres clases de enlace.
 
-| Línea | Regla | Fragmento | Juicio |
-|---|---|---|---|
-| 86 | `corregir-al-lector` | «no lo usa al ejecutarse; lo lee» | Dudoso también para la revisión |
-| 201 | `lista-con-titulos` | «**Externo**:» | Cosas sueltas: la lista se queda |
-| 274 | `corregir-al-lector` | «No la eliges escribiendo un número: la decide» | Acierto (M1) |
-| 552 | `pregunta-y-respuesta` | «¿Es correcto devolver `&copia`? Sí» | Acierto (M2) |
-
-Lo que la revisión cuenta en cero (vocabulario de máquina, rodeos de «ser», fórmulas, rayas, comillas rectas, puntos y coma demasiado juntos) la herramienta también lo da en cero.
-
-### Lo que podría encontrar y llegará en la próxima versión
-
-- Las preguntas que se contestan en el párrafo siguiente: L272 acaba en «¿Desde cuándo y hasta cuándo?» y L274 empieza por «La respuesta es».
-- Las respuestas sueltas: los cuatro pasos del recorrido de la disección («¿Cuánto dura el sitio? Todo el programa.», M20) y L566, «¿Quién debe decirlo? C contesta…» (A4). Empiezan por «Nadie», «Todo», «Uno», «Que» o por alguien que contesta.
-- «Y no por descuido» al final de la frase (L5, M3).
-- La negación partida con el mismo verbo: «no empieza en la llave… Empieza al terminar…» (L122, M4).
-- Los dos puntos como conector. El capítulo tiene 60 dentro de una frase frente a 33 «porque», «así que» y «por eso» juntos, y el aviso saldrá cuando los primeros superen a los segundos.
-- El ritmo: diez rachas de seis frases o más de entre 8 y 20 palabras, con la medida de la revisión calibrada en textos de personas.
-- Las sentencias finales, como proporción: 17 de 119 párrafos acaban en una frase redonda, y el aviso saldrá cuando pase de uno de cada diez. Si la frase repite lo anterior, eso no lo verá.
-- Los titulares: el molde «Dos archivos, un objeto» (M33, M34, M36, M38), los que empiezan por un número (9 de 35), los que comparten hechura («Cuando…» en A14 y M35, «falso amigo» en M39) y la etiqueta «Sobre las traducciones» (M41).
-- Las muletillas de énfasis: seis «y nada más» o «y a ningún otro» (B6) y «cualquier X de cualquier Y».
-- La tríada de adorno con la misma palabra delante: «cualquier barra, cualquier franja o cualquier flecha» (L103, A12).
-- La antítesis elíptica al final de la frase: «El objeto que señalaba, no:» (L518).
-- Las palabras de la tabla del reparto: «devolver» para la memoria (A7), «bloque» para un trozo de memoria en un capítulo que también tiene bloques entre llaves (A6, M11), «montón» como cantidad (M27) y «sitio» como lugar (A9).
-- El gerundio que hace de adjetivo o de nombre: «la línea quebrada es el programa ejecutándose» (M24), «la fuga de antes es nadie diciéndolo» (A3).
-- El «uno» impersonal en un libro que tutea: «uno cree estar siempre en la primera casilla» (B12).
+La versión corregida (`be287fe`) tiene un aviso, y es un acierto: usa *marco* sin haber dicho que es de llamada.
 
 ### Lo que no puede encontrar
 
@@ -318,12 +376,17 @@ Todo lo que depende del sentido. Los modismos mal usados («no van de uno en uno
 
 ## Cifras de la calibración
 
-Con 152 791 palabras de prosa escritas por personas (Cajal, *Fundamentos de sistemas operativos* y veinte artículos de la Wikipedia en español anteriores a 2021):
+Una herramienta que se queja de lo que está bien acaba ignorada, así que lo primero que se mide son sus falsas alarmas.
 
-- 375 errores, 2,45 por cada mil palabras: 183 rayas y guiones dobles, 131 comillas rectas y 61 fórmulas.
-- 440 avisos, 2,88 por cada mil: 370 puntos y coma y 70 de construcciones, tríadas y anglicismos.
-- 2 hallazgos que la regla no debía dar, 0,013 por cada mil: un contraste dentro de una subordinada con inciso y una negrita que el Markdown del artículo inventa al leer `__STDC__` sin acentos graves.
+| Texto | Errores | Avisos | De ellos, falsos |
+|---|---|---|---|
+| Los ocho planes y la ontología | 0 | 6 | Ninguno claro: tres títulos con molde, dos «X, no Y» y un «está relacionada con» |
+| Las 1838 fichas de las obras | 0 | 3 | Ninguno claro |
+| El capítulo modelo ya corregido | 0 | 1 | Ninguno |
+| Prosa escrita por personas, 120 903 palabras | 280 | 275 | 4 de los 119 que no son de rayas, comillas ni puntos y coma |
 
-Con 80 párrafos escritos a la manera de una máquina, 59 tienen algún hallazgo (74 %). El objetivo era nueve de cada diez. Se escapan sobre todo el ritmo de metrónomo, el cambio de palabra para no repetirla y la importancia hinchada con palabras corrientes.
+La prosa humana son las *Reglas y consejos* de Cajal, seis capítulos de *Fundamentos de sistemas operativos* y veinte artículos de la Wikipedia en español tal como estaban en junio de 2021. Casi todo lo que sale ahí son costumbres que este libro evita y otros no: 182 rayas y guiones dobles, 27 comillas rectas, 227 párrafos con más de un punto y coma, y fórmulas como «cabe mencionar» o «en suma». Los otros 119 hallazgos se han leído uno a uno. Los cuatro falsos son «achicar el marco de la indagación», «la segmentación del óvulo fecundado», una *segmentación* que es la de la memoria y el nombre propio *Common Internet File System* en un título.
 
-Cien capítulos de 7346 palabras tardan 8,6 s en la máquina de desarrollo. El objetivo son 5 s, y la próxima versión reparte los archivos entre varios hilos.
+Al otro lado, con 80 párrafos escritos a la manera de una máquina, 61 tienen algún hallazgo (76 %). El objetivo era nueve de cada diez. Se escapan sobre todo el cambio de palabra para no repetirla y la importancia hinchada con palabras corrientes.
+
+Veinte copias del capítulo modelo, unas 190 000 palabras, gastan 4,8 s de procesador. El objetivo de cien capítulos en menos de 5 s no se cumple. Revisar solo el capítulo que estás escribiendo gasta alrededor de segundo y medio.

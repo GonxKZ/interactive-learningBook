@@ -1,0 +1,137 @@
+---
+/** Las tres familias del libro con todo lo que tienen que saber hacer. */
+import './tokens.css';
+import './letra.css';
+
+const CODIGO = `int *dame_un_puntero(void) {
+    int local = 42;      // vive en el marco de esta función
+    return &local;       // -> => != == === <= >= ::
+}
+
+$ tree build
+build
+├── main.o
+└── programa
+
+0O 1lI| {}[]() ~^ \`'" ¿¡ áéíóúñ λμπ ─│┌┐└┘`;
+---
+
+<section class="muestra-letra" aria-labelledby="muestra-letra-titulo">
+  <h2 id="muestra-letra-titulo" class="rotulo">
+    Letra
+  </h2>
+
+  <div class="familia texto">
+    <p class="rotulo">Estratos Texto · recorte de Charis</p>
+    <p class="titulo-1">Ám&shy;bi&shy;to y vida</p>
+    <p class="entradilla">¿Qué le pasa a una variable cuando la función que la creó termina?</p>
+    <p>
+      Cuando una función termina, su marco de pila no se borra: deja de estar reservado y la siguiente llamada
+      lo pisa. Un puntero a una variable local apunta desde ese momento a memoria que ya es de otro. La{' '}
+      <span class="sigla">CPU</span> no avisa; la <span class="sigla">ABI</span> de System V solo dice dónde
+      va cada argumento.
+    </p>
+    <p>
+      <em>Cursiva para los títulos de obras y el énfasis,</em>
+      <strong>seminegra para lo poco que tiene que destacar,</strong>
+      <strong>
+        <em>y las dos juntas.</em>
+      </strong>
+    </p>
+    <p class="cifras">
+      1987 · 4096 bytes · 0,5 ns · 3,14159 · «comillas» “segundo nivel” ‘tercero’ · ¿preguntas? ¡sí!
+    </p>
+    <p>
+      Si λ es la tasa de llegadas y μ la de servicio, la cola es estable mientras λ &lt; μ. La cadena vacía es
+      ε.
+    </p>
+    <p>
+      a → b ⇒ c · x ≤ y ≥ z · p ≠ q ≈ r · ∀x ∃y · n ∈ ℕ · ⌊x⌋ ⌈y⌉ · 2⁴ · x₀ · ½ ¼ · Łukasiewicz, Erdős, Dvořák
+    </p>
+  </div>
+
+  <div class="familia interfaz">
+    <p class="rotulo">Estratos Interfaz · recorte de Archivo, anchura 88 %</p>
+    <p class="pesos">
+      <span style="font-weight: 400">Regular 400</span>
+      <span style="font-weight: 500">Media 500</span>
+      <span style="font-weight: 600">Seminegra 600</span>
+      <span style="font-weight: 700">Negrita 700</span>
+    </p>
+    <p class="rotulo">Volumen III · capítulo 15 · sección 4 de 9</p>
+    <p class="tabular">0123456789 · 1111111111 · 2026 · 12:05:33</p>
+    <p>Buscar en el libro · Seguir donde lo dejaste · Rayos X</p>
+  </div>
+
+  <div class="familia codigo">
+    <p class="rotulo">Estratos Código · recorte de Iosevka, sin ligaduras</p>
+    <pre><code>{CODIGO}</code></pre>
+  </div>
+</section>
+
+<style>
+  .muestra-letra {
+    overflow-wrap: break-word;
+    hyphens: auto;
+    display: grid;
+    /* Sin el minmax, la línea de código más larga ensancharía la columna y la página entera. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e6);
+    color: var(--tinta);
+    background: var(--papel);
+    padding: var(--e5);
+  }
+  .rotulo {
+    font: var(--peso-fuerte) var(--cuerpo-rotulo) / var(--interlinea-interfaz) var(--letra-interfaz);
+    letter-spacing: var(--espaciado-rotulo);
+    text-transform: uppercase;
+    color: var(--tinta-secundaria);
+    margin: 0 0 var(--e3);
+  }
+  .texto {
+    font: var(--cuerpo-prosa) / var(--interlinea-prosa) var(--letra-prosa);
+    max-inline-size: var(--ancho-prosa);
+  }
+  .titulo-1 {
+    font-size: var(--titulo-1);
+    line-height: var(--interlinea-titulo);
+    margin: 0;
+  }
+  .entradilla {
+    font-size: var(--cuerpo-entradilla);
+    font-style: italic;
+    color: var(--tinta-secundaria);
+  }
+  .sigla {
+    font-variant-caps: all-small-caps;
+    letter-spacing: var(--espaciado-versalitas);
+  }
+  strong {
+    font-weight: var(--peso-fuerte);
+  }
+  .interfaz {
+    font: var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
+  }
+  .pesos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e4);
+    font-size: 1.25rem;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* `code` trae de serie `font-family: monospace`: hay que darle la letra a él, no solo al `pre`. */
+  .codigo pre,
+  .codigo code {
+    font-family: var(--letra-codigo);
+  }
+  .codigo pre {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    background: var(--papel-hundido);
+    padding: var(--e4);
+    overflow-x: auto;
+    margin: 0;
+  }
+</style>

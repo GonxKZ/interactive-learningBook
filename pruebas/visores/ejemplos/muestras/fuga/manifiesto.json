@@ -1,0 +1,26 @@
+{
+  "id": "muestras/fuga",
+  "titulo": "Una copia que nadie devuelve",
+  "archivos": ["fuga.c"],
+  "pasos": [
+    {
+      "id": "asan",
+      "titulo": "Compilar y ejecutar con el detector de fugas",
+      "orden": "gcc -std=c23 -g -fsanitize=address fuga.c -o fuga-asan && ./fuga-asan",
+      "espera": { "clase": "detectado-por", "herramienta": "leak", "aviso": "detected memory leaks" }
+    },
+    {
+      "id": "compilar",
+      "titulo": "Compilar sin detectores",
+      "orden": "gcc -std=c23 -g -O0 fuga.c -o fuga",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "valgrind",
+      "titulo": "Ejecutar con Valgrind",
+      "orden": "valgrind --leak-check=full ./fuga",
+      "espera": { "clase": "detectado-por", "herramienta": "valgrind", "aviso": "definitely lost" }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,547 @@
+00000014  b 0x100000
+  Salta a la dirección 0x100000.
+  op, «¿Guarda por dónde iba?», 0: Un 0: salta y ya está.
+  codigo, «Código de operación», 00101: La familia de la instrucción.
+  inmediato, «Inmediato», 00000000000000000000000000: Vale 0: a cuántas instrucciones de aquí está el destino.
+00000094  bl 0x100000
+  Guarda en x30 la dirección de la instrucción siguiente y salta a 0x100000.
+  op, «¿Guarda por dónde iba?», 1: Un 1: guarda en x30 a dónde hay que volver.
+0000014b  sub w0, w0, w1
+  Resta w1 a w0.
+  sf, «Tamaño», 0: Un 0: trabaja con 32 bits, los registros w.
+  op, «Código de operación», 1: Un 1: resta.
+  s, «¿Cambia las banderas?», 0: Un 0: deja las banderas como estaban.
+  desplaza, «Hacia dónde se desplaza», 00: Con lsl.
+  codigo-2, «Código de operación», 0: Un 0: el segundo registro se usa desplazado, sin alargar.
+  rm, «Segundo registro que lee», 00001: El 1 es w1.
+  inmediato, «Cuántos bits se desplaza», 000000: Vale 0.
+  rn, «Primer registro que lee», 00000: El 0 es w0.
+  rd, «Registro de destino», 00000: El 0 es w0.
+000002eb  subs x0, x0, x2
+  Resta x2 a x0, y anota en las banderas cómo ha salido.
+  sf, «Tamaño», 1: Un 1: trabaja con los 64 bits, los registros x.
+  s, «¿Cambia las banderas?», 1: Un 1: anota en N, Z, C y V cómo ha salido.
+0000080b  add w0, w0, w8
+  Suma w8 a w0.
+  op, «Código de operación», 0: Un 0: suma.
+00008012  mov w0, #-1
+  Pone −1 en w0.
+  opc, «Código de operación», 00: Elige movn.
+  hw, «Dónde va el inmediato», 00: Empieza en el bit 0 del registro.
+  inmediato, «Inmediato», 0000000000000000: Vale 0.
+00010012  and w0, w8, #0x1
+  Hace la Y lógica de w8 y 0x1, y guarda el resultado en w0.
+  opc, «Código de operación», 00: Elige and.
+  n, «Inmediato: tamaño del grupo», 0: Entre los tres (N, giro y unos) describen 0x1, un grupo de unos que se repite.
+  immr, «Inmediato: giro», 000000: Entre los tres (N, giro y unos) describen 0x1, un grupo de unos que se repite.
+  imms, «Inmediato: cuántos unos», 000000: Entre los tres (N, giro y unos) describen 0x1, un grupo de unos que se repite.
+000100b9  str w0, [x8]
+  Escribe w0 en los 4 bytes que hay en la dirección x8.
+  tamano, «Tamaño», 10: Mueve 4 bytes.
+  opc, «¿Carga o escribe?», 00: Elige str.
+  inmediato, «Inmediato», 000000000000: Vale 0, y se multiplica por 4.
+  rn, «Registro con la dirección», 01000: El 8 es x8.
+  rd, «Registro que escribe», 00000: El 0 es w0.
+0001090b  add w0, w8, w9
+  Suma w8 y w9 y guarda el resultado en w0.
+0001092a  orr w0, w8, w9
+  Hace la O lógica de w8 y w9, y guarda el resultado en w0.
+  opc, «Código de operación», 01: Elige orr.
+  n, «Código de operación», 0: Un 0: usa el segundo tal cual.
+0001094a  eor w0, w8, w9
+  Hace la O exclusiva de w8 y w9, y guarda el resultado en w0.
+  opc, «Código de operación», 10: Elige eor.
+0001096b  subs w0, w8, w9
+  Resta w9 a w8 y guarda el resultado en w0, y anota en las banderas cómo ha salido.
+0001298a  bic x0, x8, x9
+  Hace la Y lógica de x8 y x9 con sus bits al revés, y guarda el resultado en x0.
+  opc, «Código de operación», 00: Elige bic.
+  n, «Código de operación», 1: Un 1: da la vuelta a los bits del segundo.
+00013fd6  blr x8
+  Guarda en x30 la dirección de la instrucción siguiente y salta a la que hay en x8.
+  opc, «Código de operación», 01: Elige blr.
+  fijo, «Código de operación», 11111000000: Los mismos bits en las tres.
+  ceros, «Código de operación», 00000: Siempre cero.
+0001891a  csel w0, w8, w9, eq
+  Pone w8 en w0 si la última comparación dio igual (Z = 1). Si no, pone w9.
+  opc, «Código de operación», 00: Con el bit 10, elige entre csel, csinc, csinv y csneg.
+  rm, «Registro que copia si no se cumple», 01001: El 9 es w9.
+  condicion, «Condición», 0000: Se cumple si la última comparación dio igual (Z = 1).
+  op2, «Código de operación», 00: Elige csel.
+  rn, «Registro que copia si se cumple», 01000: El 8 es w8.
+00030054  b.eq 0x100060
+  Salta a la dirección 0x100060 si la última comparación dio igual (Z = 1).
+  cero, «Código de operación», 0: Siempre 0.
+  condicion, «Condición», 0000: Salta si la última comparación dio igual (Z = 1).
+00040011  add w0, w0, #1
+  sh, «Desplazamiento del inmediato», 0: Un 0: el inmediato se usa tal cual.
+00048052  mov w0, #32
+  opc, «Código de operación», 10: Elige movz.
+000540f9  ldr x0, [x8, #8]
+  Carga en x0 los 8 bytes que hay en la dirección x8 + 8.
+  opc, «¿Carga o escribe?», 01: Elige ldr.
+0008c05a  rev w0, w0
+  Pone en w0 los bytes de w0 en orden contrario.
+  ceros, «Código de operación», 00000: No se usa.
+  opcode, «Código de operación», 000010: Elige rev.
+000d890b  add w0, w8, w9, asr #3
+  Suma w8 y w9 (movido 3 bits a la derecha con signo) y guarda el resultado en w0.
+  desplaza, «Hacia dónde se desplaza», 10: Con asr.
+001d78b3  bfi x0, x8, #8, #8
+  Coge 8 bits de abajo de x8, los pone en x0 a partir del bit 8 y deja los demás como estaban.
+  opc, «Código de operación», 01: Elige qué se hace con los bits que no se cogen.
+  n, «Código de operación», 1: Repite el tamaño.
+  immr, «Giro», 111000: Vale 56: cuántos bits se gira a la derecha.
+  imms, «Último bit», 000111: Vale 7: el último bit que se coge.
+002cc81a  ror w0, w0, w8
+  Desplaza w0 tantos bits como diga w8 a la derecha, y mete por la izquierda los que se salen.
+  opcode, «Código de operación», 001011: Elige ror.
+002dc91a  ror w0, w8, w9
+  Desplaza w8 tantos bits como diga w9 a la derecha, y mete por la izquierda los que se salen. Guarda el resultado en w0.
+0030811a  csel w0, w0, w1, lo
+  Pone w0 en w0 si el primero era menor, sin signo (C = 0). Si no, pone w1.
+  condicion, «Condición», 0011: Se cumple si el primero era menor, sin signo (C = 0).
+0034c093  ror x0, x0, #13
+  Desplaza x0 13 bits a la derecha, y mete por la izquierda los que se salen.
+  imms, «Desde qué bit», 001101: Vale 13.
+0035c893  ror x0, x8, #13
+  Desplaza x8 13 bits a la derecha, y mete por la izquierda los que se salen. Guarda el resultado en x0.
+004047d3  ubfx x0, x0, #7, #10
+  Coge 10 bits de x0 a partir del bit 7, los pone abajo en x0 y rellena con ceros.
+005480da  cneg x0, x0, mi
+  Pone en x0 x0 con el signo cambiado si el resultado fue negativo (N = 1). Si no, copia x0.
+  condicion, «Condición», 0101: Se cumple si el resultado no fue negativo (N = 0).
+  op2, «Código de operación», 01: Elige csneg.
+007c081b  mul w0, w0, w8
+  Multiplica w0 por w8 y guarda el resultado en w0.
+  o0, «Código de operación», 0: Un 0: el producto se suma.
+  ra, «Tercer registro que lee», 11111: El 31 es wzr.
+007dc99b  umulh x0, x8, x9
+  Sin signo, multiplica x8 por x9 y guarda en x0 los 64 bits altos del producto.
+  ra, «Tercer registro que lee», 11111: No se usa.
+00ac5493  sbfx x0, x0, #20, #24
+  Coge 24 bits de x0 a partir del bit 20, los pone abajo en x0 y repite el signo en los de arriba.
+00c0811a  csel w0, w0, w1, gt
+  Pone w0 en w0 si el primero era mayor (Z = 0 y N = V). Si no, pone w1.
+  condicion, «Condición», 1100: Se cumple si el primero era mayor (Z = 0 y N = V).
+00cfcaf2  movk x0, #22136, lsl #32
+  Pone 22136 en los bits 32 a 47 de x0 y deja los demás como estaban.
+  opc, «Código de operación», 11: Elige movk.
+00d5881a  cinc w0, w8, gt
+  Pone en w0 w8 + 1 si el primero era mayor (Z = 0 y N = V). Si no, copia w8.
+  condicion, «Condición», 1101: Se cumple si el primero era menor o igual (Z = 1 o N ≠ V).
+  op2, «Código de operación», 01: Elige csinc.
+00fd78d3  lsr x0, x8, #56
+  Desplaza x8 56 bits a la derecha, y rellena con ceros. Guarda el resultado en x0.
+01000039  strb w1, [x0]
+  Escribe la parte baja de w1 en el byte que hay en la dirección x0.
+  tamano, «Tamaño», 00: Mueve 1 byte.
+  opc, «¿Carga o escribe?», 00: Elige strb.
+0101099a  adc x1, x8, x9
+  Suma x8, x9 y el acarreo, y guarda el resultado en x1.
+  opc, «Código de operación», 00: Elige entre sumar y restar, y si cambia las banderas.
+010109da  sbc x1, x8, x9
+  Resta x9 a x8, y uno más si quedaba algo por restar (C = 0), y guarda el resultado en x1.
+01040079  strh w1, [x0, #2]
+  Escribe la parte baja de w1 en los 2 bytes que hay en la dirección x0 + 2.
+  opc, «¿Carga o escribe?», 00: Elige strh.
+010400b9  str w1, [x0, #4]
+  Escribe w1 en los 4 bytes que hay en la dirección x0 + 4.
+014400b8  str w1, [x0], #4
+  Escribe w1 en los 4 bytes que hay en la dirección x0 y después suma 4 a x0.
+  codigo-2, «Código de operación», 0: Un 0: la distancia es un inmediato.
+  inmediato, «Inmediato», 000000100: Vale 4, en bytes.
+  modo, «Cuándo cambia el puntero», 01: Después de usarlo.
+018000a9  stp x1, x0, [x0, #8]
+  Escribe x1 y x0, uno detrás de otro, a partir de la dirección x0 + 8.
+  tamano, «Tamaño», 10: Cada uno ocupa 8 bytes en la memoria.
+  modo, «Cuándo cambia el puntero», 10: No cambia.
+  l, «¿Carga o escribe?», 0: Un 0: escribe en la memoria.
+  rt2, «Segundo registro», 00000: El 0 es x0.
+  rd, «Primer registro», 00001: El 1 es x1.
+08000090  adrp x8, 0x100000
+  Pone en x8 la dirección 0x100000, donde empieza un bloque de 4096 bytes.
+  op, «Código de operación», 1: Un 1: cuenta en bloques de 4096 bytes.
+  inmediato, «Inmediato», 000000000000000000000: Vale 0: a cuánta distancia está de esta instrucción.
+0800012b  adds w8, w0, w1
+  Suma w0 y w1 y guarda el resultado en w8, y anota en las banderas cómo ha salido.
+08004039  ldrb w8, [x0]
+  Carga en w8 el byte que hay en la dirección x0 y rellena con ceros.
+  opc, «¿Carga o escribe?», 01: Elige ldrb.
+08010a2b  adds w8, w8, w10
+  Suma w10 a w8, y anota en las banderas cómo ha salido.
+08014079  ldrh w8, [x8]
+  Carga en w8 los 2 bytes que hay en la dirección x8 y rellena con ceros.
+  opc, «¿Carga o escribe?», 01: Elige ldrh.
+0805494a  eor w8, w8, w9, lsr #1
+  Hace la O exclusiva de w8 y w9 (movido 1 bit a la derecha), y guarda el resultado en w8.
+  desplaza, «Hacia dónde se desplaza», 01: Con lsr.
+0805898b  add x8, x8, x9, asr #1
+  Suma x9 (movido 1 bit a la derecha con signo) a x8.
+0808c11a  udiv w8, w0, w1
+  Sin signo, divide w0 entre w1 y guarda el cociente en w8.
+  opcode, «Código de operación», 000010: Elige udiv.
+080cc11a  sdiv w8, w0, w1
+  Divide w0 entre w1 y guarda el cociente en w8.
+  opcode, «Código de operación», 000011: Elige sdiv.
+0811488b  add x8, x8, x8, lsr #4
+  Suma x8 (movido 4 bits a la derecha) a x8.
+08140038  strb w8, [x0], #1
+  Escribe la parte baja de w8 en el byte que hay en la dirección x0 y después suma 1 a x0.
+0821400a  and w8, w8, w0, lsr #8
+  Hace la Y lógica de w8 y w0 (movido 8 bits a la derecha), y guarda el resultado en w8.
+08240078  strh w8, [x0], #2
+  Escribe la parte baja de w8 en los 2 bytes que hay en la dirección x0 y después suma 2 a x0.
+0824c19a  lsr x8, x0, x1
+  Desplaza x0 tantos bits como diga x1 a la derecha, y rellena con ceros. Guarda el resultado en x8.
+  opcode, «Código de operación», 001001: Elige lsr.
+0825c99a  lsr x8, x8, x9
+  Desplaza x8 tantos bits como diga x9 a la derecha, y rellena con ceros.
+085969b8  ldr w8, [x8, w9, uxtw #2]
+  Carga en w8 los 4 bytes que hay en la dirección x8 + 4·w9 y rellena con ceros.
+  codigo-2, «Código de operación», 1: Un 1: la distancia está en un registro.
+  rm, «Registro con el índice», 01001: El 9 es w9.
+  extension, «Cómo se alarga el índice», 010: De 32 bits a 64.
+  s, «¿Se multiplica el índice?», 1: Un 1: por 4, el tamaño del dato.
+  codigo-3, «Código de operación», 10: Completa el código de operación.
+08696938  ldrb w8, [x8, x9]
+  Carga en w8 el byte que hay en la dirección x8 + x9 y rellena con ceros.
+  extension, «Cómo se alarga el índice», 011: Ya tiene 64 bits.
+  s, «¿Se multiplica el índice?», 0: Un 0: no.
+087969f8  ldr x8, [x8, x9, lsl #3]
+  Carga en x8 los 8 bytes que hay en la dirección x8 + 8·x9.
+08a5899a  csinc x8, x8, x9, ge
+  Pone x8 en x8 si el primero era mayor o igual (N = V). Si no, pone x9 + 1.
+  condicion, «Condición», 1010: Se cumple si el primero era mayor o igual (N = V).
+08c12a8b  add x8, x8, w10, sxtw
+  codigo-2, «Código de operación», 001: Dicen que el segundo registro se alarga antes de usarlo.
+  extension, «Cómo se alarga», 110: Con sxtw.
+08fc7f93  asr x8, x0, #63
+  Desplaza x0 63 bits a la derecha, y rellena con el bit de signo. Guarda el resultado en x8.
+08fd60d3  lsr x8, x8, #32
+  Desplaza x8 32 bits a la derecha, y rellena con ceros.
+090009cb  sub x9, x0, x9
+  Resta x9 a x0 y guarda el resultado en x9.
+0900c05a  rbit w9, w0
+  Pone en w9 los bits de w0 en orden contrario.
+  opcode, «Código de operación», 000000: Elige rbit.
+09048079  ldrsh x9, [x0, #2]
+  Carga en x9 los 2 bytes que hay en la dirección x0 + 2 y extiende el signo.
+  opc, «¿Carga o escribe?», 10: Elige ldrsh.
+0905498b  add x9, x8, x9, lsr #1
+  Suma x8 y x9 (movido 1 bit a la derecha) y guarda el resultado en x9.
+0909098b  add x9, x8, x9, lsl #2
+  Suma x8 y 4·x9 y guarda el resultado en x9.
+09144038  ldrb w9, [x0], #1
+  Carga en w9 el byte que hay en la dirección x0 y rellena con ceros y después suma 1 a x0.
+09148038  ldrsb x9, [x0], #1
+  Carga en x9 el byte que hay en la dirección x0 y extiende el signo y después suma 1 a x0.
+  opc, «¿Carga o escribe?», 10: Elige ldrsb.
+09248078  ldrsh x9, [x0], #2
+  Carga en x9 los 2 bytes que hay en la dirección x0 y extiende el signo y después suma 2 a x0.
+094480b8  ldrsw x9, [x0], #4
+  opc, «¿Carga o escribe?», 10: Elige ldrsw.
+0969a938  ldrsb x9, [x8, x9]
+  Carga en x9 el byte que hay en la dirección x8 + x9 y extiende el signo.
+0979a978  ldrsh x9, [x8, x9, lsl #1]
+  Carga en x9 los 2 bytes que hay en la dirección x8 + 2·x9 y extiende el signo.
+0981011b  msub w9, w8, w1, w0
+  Multiplica w8 por w1, resta el resultado a w0 y lo guarda en w9.
+  o0, «Código de operación», 1: Un 1: el producto se resta.
+098440f8  ldr x9, [x0], #8
+  Carga en x9 los 8 bytes que hay en la dirección x0 y después suma 8 a x0.
+09c92038  strb w9, [x8, w0, sxtw]
+  Escribe la parte baja de w9 en el byte que hay en la dirección x8 + w0.
+09fc41d3  lsr x9, x0, #1
+  Desplaza x0 1 bit a la derecha, y rellena con ceros. Guarda el resultado en x9.
+0a10c05a  clz w10, w0
+  Cuenta cuántos ceros hay al principio de w0 y lo guarda en w10.
+  opcode, «Código de operación», 000100: Elige clz.
+0b010054  b.lt 0x100020
+  Salta a la dirección 0x100020 si el primero era menor (N ≠ V).
+  condicion, «Condición», 1011: Salta si el primero era menor (N ≠ V).
+0c010054  b.gt 0x100020
+  Salta a la dirección 0x100020 si el primero era mayor (Z = 0 y N = V).
+  condicion, «Condición», 1100: Salta si el primero era mayor (Z = 0 y N = V).
+10160653  lsl w16, w16, #26
+  Desplaza w16 26 bits a la izquierda.
+107d900a  and w16, w8, w16, asr #31
+  Hace la Y lógica de w8 y w16 (movido 31 bits a la derecha con signo), y guarda el resultado en w16.
+1f000071  cmp w0, #0
+  Compara w0 con 0: los resta, tira el resultado y anota en las banderas cómo ha salido.
+1f01216b  cmp w8, w1, uxtb
+  extension, «Cómo se alarga», 000: Con uxtb.
+1f7c00a9  stp xzr, xzr, [x0]
+  Escribe xzr y xzr, uno detrás de otro, a partir de la dirección x0.
+20020034  cbz w0, 0x100044
+  Salta a la dirección 0x100044 si w0 es 0.
+  op, «Condición», 0: Un 0: salta si es cero.
+  rd, «Registro que mira», 00000: El 0 es w0.
+2008009b  madd x0, x1, x0, x2
+  Multiplica x1 por x0, suma x2 y guarda el resultado en x0.
+20d0427a  ccmp w1, w2, #0, le
+  Si el primero era menor o igual (Z = 1 o N ≠ V), compara w1 con w2. Si no, pone las banderas a 0000.
+  opc, «Código de operación», 11: Elige ccmp.
+  condicion, «Condición», 1101: Compara si el primero era menor o igual (Z = 1 o N ≠ V).
+  codigo-2, «Código de operación», 00: Compara con un registro.
+  nzcv, «Banderas si no compara», 0000: Los valores que se ponen en N, Z, C y V.
+21b0899a  csel x1, x1, x9, lt
+  Pone x1 en x1 si el primero era menor (N ≠ V). Si no, pone x9.
+  condicion, «Condición», 1011: Se cumple si el primero era menor (N ≠ V).
+28010013  sbfx w8, w9, #0, #1
+  Coge 1 bit de w9 a partir del bit 0, los pone abajo en w8 y repite el signo en los de arriba.
+28010079  strh w8, [x9]
+  Escribe la parte baja de w8 en los 2 bytes que hay en la dirección x9.
+280540b9  ldr w8, [x9, #4]
+  Carga en w8 los 4 bytes que hay en la dirección x9 + 4 y rellena con ceros.
+28244078  ldrh w8, [x1], #2
+  Carga en w8 los 2 bytes que hay en la dirección x1 y rellena con ceros y después suma 2 a x1.
+28792ab8  str w8, [x9, x10, lsl #2]
+  Escribe w8 en los 4 bytes que hay en la dirección x9 + 4·x10.
+28ffff54  b.hi 0xfffe4
+  Salta a la dirección 0xfffe4 si el primero era mayor, sin signo (C = 1 y Z = 0).
+  condicion, «Condición», 1000: Salta si el primero era mayor, sin signo (C = 1 y Z = 0).
+29090a8b  add x9, x9, x10, lsl #2
+  Suma 4·x10 a x9.
+29fd6293  asr x9, x9, #34
+  Desplaza x9 34 bits a la derecha, y rellena con el bit de signo.
+2a855ff8  ldr x10, [x9], #-8
+  Carga en x10 los 8 bytes que hay en la dirección x9 y después resta 8 a x9.
+2d020054  b.le 0x100044
+  Salta a la dirección 0x100044 si el primero era menor o igual (Z = 1 o N ≠ V).
+  condicion, «Condición», 1101: Salta si el primero era menor o igual (Z = 1 o N ≠ V).
+311a504a  eor w17, w17, w16, lsr #6
+  Hace la O exclusiva de w17 y w16 (movido 6 bits a la derecha), y guarda el resultado en w17.
+41010054  b.ne 0x100028
+  Salta a la dirección 0x100028 si la última comparación dio distinto (Z = 0).
+  condicion, «Condición», 0001: Salta si la última comparación dio distinto (Z = 0).
+487d480b  add w8, w10, w8, lsr #31
+  Suma w10 y w8 (movido 31 bits a la derecha) y guarda el resultado en w8.
+6a000054  b.ge 0x10000c
+  Salta a la dirección 0x10000c si el primero era mayor o igual (N = V).
+  condicion, «Condición», 1010: Salta si el primero era mayor o igual (N = V).
+81ffffb5  cbnz x1, 0xffff0
+  Salta a la dirección 0xffff0 si x1 no es 0.
+  op, «Condición», 1: Un 1: salta si no es cero.
+a0831ff8  stur x0, [x29, #-8]
+  Escribe x0 en los 8 bytes que hay en la dirección x29 − 8.
+a0835ff8  ldur x0, [x29, #-8]
+  Carga en x0 los 8 bytes que hay en la dirección x29 − 8.
+a0c35fb8  ldur w0, [x29, #-4]
+  Carga en w0 los 4 bytes que hay en la dirección x29 − 4 y rellena con ceros.
+a2000054  b.hs 0x100014
+  Salta a la dirección 0x100014 si el primero era mayor o igual, sin signo (C = 1).
+  condicion, «Condición», 0010: Salta si el primero era mayor o igual, sin signo (C = 1).
+a8c39fb8  ldursw x8, [x29, #-4]
+  Carga en x8 los 4 bytes que hay en la dirección x29 − 4 y extiende el signo.
+aead3f29  stp w14, w11, [x13, #-4]
+  Escribe w14 y w11, uno detrás de otro, a partir de la dirección x13 − 4.
+c0035fd6  ret
+  Vuelve: salta a la dirección guardada en x30.
+  opc, «Código de operación», 10: Elige ret.
+c2110553  lsl w2, w14, #27
+  Desplaza w14 27 bits a la izquierda. Guarda el resultado en w2.
+e003012a  mov w0, w1
+  Copia w1 en w0.
+e003282a  mvn w0, w8
+  Pone en w0 los bits de w8 al revés.
+  opc, «Código de operación», 01: Elige orn.
+e00340f9  ldr x0, [sp]
+  Carga en x0 los 8 bytes que hay en la dirección sp.
+e0079f1a  cset w0, ne
+  Pone un 1 en w0 si la última comparación dio distinto (Z = 0). Si no, pone un 0.
+e0179f1a  cset w0, eq
+  Pone un 1 en w0 si la última comparación dio igual (Z = 1). Si no, pone un 0.
+  condicion, «Condición», 0001: Se cumple si la última comparación dio distinto (Z = 0).
+e0779f1a  cset w0, vs
+  Pone un 1 en w0 si hubo desbordamiento (V = 1). Si no, pone un 0.
+  condicion, «Condición», 0111: Se cumple si no hubo desbordamiento (V = 0).
+e0a79f1a  cset w0, lt
+  Pone un 1 en w0 si el primero era menor (N ≠ V). Si no, pone un 0.
+e800f8b6  tbz x8, #63, 0x10001c
+  Salta a la dirección 0x10001c si el bit 63 de x8 es 0.
+  bit, «Qué bit mira», 111111: El 63.
+  op, «Condición», 0: Un 0: salta si el bit es cero.
+e803014b  neg w8, w1
+  Pone en w8 el valor de w1 con el signo cambiado.
+e8d79f1a  cset w8, gt
+  Pone un 1 en w8 si el primero era mayor (Z = 0 y N = V). Si no, pone un 0.
+f44f41a9  ldp x20, x19, [sp, #16]
+  Carga x20 y x19, uno detrás de otro, a partir de la dirección sp + 16.
+  l, «¿Carga o escribe?», 1: Un 1: carga de la memoria.
+fd7bbea9  stp x29, x30, [sp, #-32]!
+  Resta 32 a sp y después escribe x29 y x30, uno detrás de otro, a partir de la dirección sp.
+  modo, «Cuándo cambia el puntero», 11: Antes de usarlo.
+fd7bc1a8  ldp x29, x30, [sp], #16
+  Carga x29 y x30, uno detrás de otro, a partir de la dirección sp y después suma 16 a sp.
+98311853  ubfiz w24, w12, #8, #13
+  Coge 13 bits de abajo de w12, los pone en w24 a partir del bit 8 y rellena con ceros.
+86d31f49
+  No es ninguna de las que sabe leer este decodificador, que en AArch64 llega a las cuentas con enteros, los saltos y los accesos a memoria.
+987c6493  sbfiz x24, x4, #28, #32
+  Coge 32 bits de abajo de x4, los pone en x24 a partir del bit 28 y repite el signo en los de arriba.
+da389feb  subs x26, x6, xzr, asr #14
+  Resta xzr (movido 14 bits a la derecha con signo) a x6 y guarda el resultado en x26, y anota en las banderas cómo ha salido.
+1161384b  sub w17, w8, w24, uxtx
+  extension, «Cómo se alarga», 011: Con uxtx.
+5c7db958  ldr x28, 0x72fa8
+  opc, «Código de operación», 01: Elige cuántos bytes carga.
+  inmediato, «Inmediato», 1011100101111101010: Vale −144406: a cuántos grupos de cuatro bytes de aquí está el dato.
+5dfa1398  ldrsw x29, 0x127f48
+  Carga en x29 los 4 bytes que hay en la dirección 0x127f48 y extiende el signo.
+933d7ef1  subs x19, x12, #3983, lsl #12
+  sh, «Desplazamiento del inmediato», 1: Un 1: el inmediato se multiplica por 4096.
+7daa97f0  adrp x29, 0xffffffff2f64f000
+  inmediato, «Inmediato», 100101111010101001111: Vale -854705: a cuánta distancia está de esta instrucción.
+f91f924a  eor w25, wzr, w18, asr #7
+  Hace la O exclusiva de wzr y w18 (movido 7 bits a la derecha con signo), y guarda el resultado en w25.
+234fdb6a  ands w3, w25, w27, ror #19
+  Hace la Y lógica de w25 y w27 (movido 19 bits a la derecha, en círculo), y guarda el resultado en w3, y anota en las banderas cómo ha salido.
+  opc, «Código de operación», 11: Elige ands.
+  desplaza, «Hacia dónde se desplaza», 11: Con ror.
+d31e49eb  subs x19, x22, x9, lsr #7
+  Resta x9 (movido 7 bits a la derecha) a x22 y guarda el resultado en x19, y anota en las banderas cómo ha salido.
+975cd08a  and x23, x4, x16, ror #23
+  Hace la Y lógica de x4 y x16 (movido 23 bits a la derecha, en círculo), y guarda el resultado en x23.
+70371e70  adr x16, 0x13c6ef
+  Pone en x16 la dirección 0x13c6ef.
+  op, «Código de operación», 0: Un 0: cuenta en bytes.
+ed94f3a9  ldp x13, x5, [x7, #-200]!
+  Resta 200 a x7 y después carga x13 y x5, uno detrás de otro, a partir de la dirección x7.
+a7291b4a  eor w7, w13, w27, lsl #10
+  Hace la O exclusiva de w13 y 1024·w27, y guarda el resultado en w7.
+5b3e174b  sub w27, w18, w23, lsl #15
+  Resta 32768·w23 a w18 y guarda el resultado en w27.
+50e993b7  tbnz x16, #50, 0x107d28
+  op, «Condición», 1: Un 1: salta si el bit es uno.
+26a9d654  b.vs 0xad524
+  Salta a la dirección 0xad524 si hubo desbordamiento (V = 1).
+  condicion, «Condición», 0110: Salta si hubo desbordamiento (V = 1).
+2f0bb3ea  bics x15, x25, x19, asr #2
+  Hace la Y lógica de x25 y x19 (movido 2 bits a la derecha con signo) con sus bits al revés, y guarda el resultado en x15, y anota en las banderas cómo ha salido.
+  opc, «Código de operación», 11: Elige bics.
+0573832a  orr w5, w24, w3, asr #28
+  Hace la O lógica de w24 y w3 (movido 28 bits a la derecha con signo), y guarda el resultado en w5.
+e1100b6b  subs w1, w7, w11, lsl #4
+  Resta 16·w11 a w7 y guarda el resultado en w1, y anota en las banderas cómo ha salido.
+961b19ea  ands x22, x28, x25, lsl #6
+  Hace la Y lógica de x28 y 64·x25, y guarda el resultado en x22, y anota en las banderas cómo ha salido.
+d29347ab  adds x18, x30, x7, lsr #36
+  Suma x30 y x7 (movido 36 bits a la derecha) y guarda el resultado en x18, y anota en las banderas cómo ha salido.
+5931fc0a  bic w25, w10, w28, ror #12
+  Hace la Y lógica de w10 y w28 (movido 12 bits a la derecha, en círculo) con sus bits al revés, y guarda el resultado en w25.
+3f5a0e2b  cmn w17, w14, lsl #22
+  Suma w17 y 4194304·w14, tira el resultado y anota en las banderas cómo ha salido.
+8ac30472  ands w10, w28, #0x10101010
+  Hace la Y lógica de w28 y 0x10101010, y guarda el resultado en w10, y anota en las banderas cómo ha salido.
+1098d768  ldpsw x16, x6, [x0], #188
+  Carga x16 y x6, uno detrás de otro, a partir de la dirección x0 y extiende el signo y después suma 188 a x0.
+a5c23eaa  orn x5, x21, x30, lsl #48
+  Hace la O lógica de x21 y 281474976710656·x30 con sus bits al revés, y guarda el resultado en x5.
+69e49278  ldrsh x9, [x3], #-210
+  Carga en x9 los 2 bytes que hay en la dirección x3 y extiende el signo y después resta 210 a x3.
+eb1f0b8a  and x11, xzr, x11, lsl #7
+  Hace la Y lógica de xzr y 128·x11, y guarda el resultado en x11.
+1e5f1978  strh w30, [x24, #-107]!
+  Resta 107 a x24 y después escribe la parte baja de w30 en los 2 bytes que hay en la dirección x24.
+273e0aab  adds x7, x17, x10, lsl #15
+  Suma x17 y 32768·x10 y guarda el resultado en x7, y anota en las banderas cómo ha salido.
+84366b0a  bic w4, w20, w11, lsr #13
+  Hace la Y lógica de w20 y w11 (movido 13 bits a la derecha) con sus bits al revés, y guarda el resultado en w4.
+c86d4978  ldrh w8, [x14, #150]!
+  Suma 150 a x14 y después carga en w8 los 2 bytes que hay en la dirección x14 y rellena con ceros.
+c600e668  ldpsw x6, x0, [x6], #-208
+  Carga x6 y x0, uno detrás de otro, a partir de la dirección x6 y extiende el signo y después resta 208 a x6.
+ca6118aa  orr x10, x14, x24, lsl #24
+  Hace la O lógica de x14 y 16777216·x24, y guarda el resultado en x10.
+2bc957cb  sub x11, x9, x23, lsr #50
+  Resta x23 (movido 50 bits a la derecha) a x9 y guarda el resultado en x11.
+d022971a  csel w16, w22, w23, hs
+  Pone w22 en w16 si el primero era mayor o igual, sin signo (C = 1). Si no, pone w23.
+  condicion, «Condición», 0010: Se cumple si el primero era mayor o igual, sin signo (C = 1).
+5911c3ca  eor x25, x10, x3, ror #4
+  Hace la O exclusiva de x10 y x3 (movido 4 bits a la derecha, en círculo), y guarda el resultado en x25.
+7f6651b1  cmn x19, #1113, lsl #12
+  Suma x19 y 4558848, tira el resultado y anota en las banderas cómo ha salido.
+21ba0ad4  svc #0x55d1
+  Pide un servicio al sistema operativo.
+  inmediato, «Inmediato», 0101010111010001: Vale 21969. El procesador no lo usa: se lo deja a quien atienda el aviso.
+72b0c469  ldpsw x18, x12, [x3, #36]!
+  Suma 36 a x3 y después carga x18 y x12, uno detrás de otro, a partir de la dirección x3 y extiende el signo.
+6b6f42f8  ldr x11, [x27, #38]!
+  Suma 38 a x27 y después carga en x11 los 8 bytes que hay en la dirección x27.
+136ffa4a  eon w19, w24, w26, ror #27
+  Hace la O exclusiva de w24 y w26 (movido 27 bits a la derecha, en círculo) con sus bits al revés, y guarda el resultado en w19.
+  opc, «Código de operación», 10: Elige eon.
+b7268a5a  csneg w23, w21, w10, hs
+  Pone w21 en w23 si el primero era mayor o igual, sin signo (C = 1). Si no, pone w10 con el signo cambiado.
+56dddb78  ldrsh w22, [x10, #-67]!
+  Resta 67 a x10 y después carga en w22 los 2 bytes que hay en la dirección x10 y extiende el signo.
+39e0240b  add w25, w1, w4, sxtx
+  extension, «Cómo se alarga», 111: Con sxtx.
+098257aa  orr x9, x16, x23, lsr #32
+  Hace la O lógica de x16 y x23 (movido 32 bits a la derecha), y guarda el resultado en x9.
+bfec51f8  ldr xzr, [x5, #-226]!
+  Resta 226 a x5 y después carga en xzr los 8 bytes que hay en la dirección x5.
+72a9298a  bic x18, x11, x9, lsl #42
+  Hace la Y lógica de x11 y 4398046511104·x9 con sus bits al revés, y guarda el resultado en x18.
+550f5669  ldpsw x21, x3, [x26, #176]
+  Carga x21 y x3, uno detrás de otro, a partir de la dirección x26 + 176 y extiende el signo.
+ca11a3ca  eon x10, x14, x3, asr #4
+  Hace la O exclusiva de x14 y x3 (movido 4 bits a la derecha con signo) con sus bits al revés, y guarda el resultado en x10.
+f7d6e4ea  bics x23, x23, x4, ror #53
+  Hace la Y lógica de x23 y x4 (movido 53 bits a la derecha, en círculo) con sus bits al revés, y guarda el resultado en x23, y anota en las banderas cómo ha salido.
+e57a93ab  adds x5, x23, x19, asr #30
+  Suma x23 y x19 (movido 30 bits a la derecha con signo) y guarda el resultado en x5, y anota en las banderas cómo ha salido.
+668d82b8  ldrsw x6, [x11, #40]!
+  Suma 40 a x11 y después carga en x6 los 4 bytes que hay en la dirección x11 y extiende el signo.
+866d884b  sub w6, w12, w8, asr #27
+  Resta w8 (movido 27 bits a la derecha con signo) a w12 y guarda el resultado en w6.
+2ddf1db8  str w13, [x25, #-35]!
+  Resta 35 a x25 y después escribe w13 en los 4 bytes que hay en la dirección x25.
+55f89328  stp w21, w30, [x2], #156
+  Escribe w21 y w30, uno detrás de otro, a partir de la dirección x2 y después suma 156 a x2.
+cfa45cb3  bfxil x15, x6, #28, #14
+  Coge 14 bits de x6 a partir del bit 28, los pone abajo en x15 y deja los demás como estaban.
+0d81dc93  extr x13, x8, x28, #32
+  Pone x28 detrás de x8 y guarda en x13 los 64 bits que hay a partir del bit 32.
+e7585c6a  ands w7, w7, w28, lsr #22
+  Hace la Y lógica de w7 y w28 (movido 22 bits a la derecha), y guarda el resultado en w7, y anota en las banderas cómo ha salido.
+7ab484a9  stp x26, x13, [x3, #72]!
+  Suma 72 a x3 y después escribe x26 y x13, uno detrás de otro, a partir de la dirección x3.
+c5d21f54  b.pl 0x13fa58
+  Salta a la dirección 0x13fa58 si el resultado no fue negativo (N = 0).
+  condicion, «Condición», 0101: Salta si el resultado no fue negativo (N = 0).
+4d955c38  ldrb w13, [x10], #-55
+  Carga en w13 el byte que hay en la dirección x10 y rellena con ceros y después resta 55 a x10.
+acfd95ea  ands x12, x13, x21, asr #63
+  Hace la Y lógica de x13 y x21 (movido 63 bits a la derecha con signo), y guarda el resultado en x12, y anota en las banderas cómo ha salido.
+efc4c354  b.nv 0x8789c
+  Salta a la dirección 0x8789c si se quiere, porque esta condición se cumple siempre.
+  condicion, «Condición», 1111: Salta si se quiere, porque esta condición se cumple siempre.
+e5517e29  ldp w5, w20, [x15, #-16]
+  Carga w5 y w20, uno detrás de otro, a partir de la dirección x15 − 16.
+31524ecb  sub x17, x17, x14, lsr #20
+  Resta x14 (movido 20 bits a la derecha) a x17.
+7d4d09b8  str w29, [x11, #148]!
+  Suma 148 a x11 y después escribe w29 en los 4 bytes que hay en la dirección x11.
+d47e18c8  stxr w24, x20, [x22]
+  Escribe x20 en los 8 bytes que hay en la dirección x22 si nadie los ha cambiado, y pone en w24 un 0 si ha podido.
+  rs, «Registro con la respuesta», 11000: El 24 es w24.
+  o0, «Orden de memoria», 0: Un 0: no ordena los demás accesos.
+  fijo, «Código de operación», 11111: No se usa.
+f5c65bb8  ldr w21, [x23], #-68
+  Carga en w21 los 4 bytes que hay en la dirección x23 y rellena con ceros y después resta 68 a x23.
+f62719cb  neg x22, x25, lsl #9
+  Pone en x22 el valor de 512·x25 con el signo cambiado.
+84a7d654  b.mi 0xad4f0
+  Salta a la dirección 0xad4f0 si el resultado fue negativo (N = 1).
+  condicion, «Condición», 0100: Salta si el resultado fue negativo (N = 1).
+21216a4a  eon w1, w9, w10, lsr #8
+  Hace la O exclusiva de w9 y w10 (movido 8 bits a la derecha) con sus bits al revés, y guarda el resultado en w1.
+43fc1248  stlxrh w18, w3, [x2]
+  o0, «Orden de memoria», 1: Un 1: ordena los demás accesos.
+69de6969  ldpsw x9, x23, [x19, #-180]
+  Carga x9 y x23, uno detrás de otro, a partir de la dirección x19 − 180 y extiende el signo.
+6a46efa8  ldp x10, x17, [x19], #-272
+  Carga x10 y x17, uno detrás de otro, a partir de la dirección x19 y después resta 272 a x19.

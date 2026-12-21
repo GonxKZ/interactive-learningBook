@@ -1,0 +1,85 @@
+{
+  "id": "registros-del-hardware/espera",
+  "huella": "30c6523c61a4b2408352041847e0189c40d895c5ea41c6e11262ada2adfac4dd",
+  "huellas": {
+    "manifiesto": "a4c1796957368789939ed4feeef47609c56808157f64a3c8bb91de77bfa6d577",
+    "archivos": [
+      {
+        "nombre": "esperar-sin.c",
+        "huella": "5ff142d3faaccc83f482e12eebc37376da381a81c5f33cff10464731a1758bec"
+      },
+      {
+        "nombre": "esperar-con.c",
+        "huella": "631875288fb92af305603f51d283844c9e0e840afc727bc18df4b719a43efdd8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:23.068Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "sin-o0",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O0 -c esperar-sin.c -o esperar-sin.o && llvm-objdump -d --no-show-raw-insn esperar-sin.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nesperar-sin.o:\tfile format elf32-littlearm\n\nDisassembly of section .text:\n\n00000000 <esperar>:\n       0:      \tb\t0x2 <esperar+0x2>       @ imm = #-0x2\n       2:      \tmovw\tr0, #0x3800\n       6:      \tmovt\tr0, #0x4001\n       a:      \tldrb\tr0, [r0]\n       c:      \tlsls\tr0, r0, #0x1a\n       e:      \tcmp\tr0, #0x0\n      10:      \tbmi\t0x16 <esperar+0x16>     @ imm = #0x2\n      12:      \tb\t0x14 <esperar+0x14>     @ imm = #-0x2\n      14:      \tb\t0x2 <esperar+0x2>       @ imm = #-0x16\n      16:      \tbx\tlr\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-o1",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O1 -c esperar-sin.c -o esperar-sin.o && llvm-objdump -d --no-show-raw-insn esperar-sin.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nesperar-sin.o:\tfile format elf32-littlearm\n\nDisassembly of section .text:\n\n00000000 <esperar>:\n       0:      \tmovw\tr0, #0x3800\n       4:      \tmovt\tr0, #0x4001\n       8:      \tldrb\tr0, [r0]\n       a:      \tlsls\tr0, r0, #0x1a\n       c:      \tit\tmi\n       e:      \tbxmi\tlr\n      10:      \tb\t0x10 <esperar+0x10>     @ imm = #-0x4\n",
+      "errores": ""
+    },
+    {
+      "id": "con-o1",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O1 -c esperar-con.c -o esperar-con.o && llvm-objdump -d --no-show-raw-insn esperar-con.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nesperar-con.o:\tfile format elf32-littlearm\n\nDisassembly of section .text:\n\n00000000 <esperar>:\n       0:      \tmovw\tr0, #0x3800\n       4:      \tmovt\tr0, #0x4001\n       8:      \tldr\tr1, [r0]\n       a:      \tlsls\tr1, r1, #0x1a\n       c:      \tbpl\t0x8 <esperar+0x8>       @ imm = #-0x8\n       e:      \tbx\tlr\n",
+      "errores": ""
+    },
+    {
+      "id": "con-o2",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -c esperar-con.c -o esperar-con.o && llvm-objdump -d --no-show-raw-insn esperar-con.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nesperar-con.o:\tfile format elf32-littlearm\n\nDisassembly of section .text:\n\n00000000 <esperar>:\n       0:      \tmovw\tr0, #0x3800\n       4:      \tmovt\tr0, #0x4001\n       8:      \tb\t0x14 <esperar+0x14>     @ imm = #0x8\n       a:      \tnop\n       c:      \tldr\tr1, [r0]\n       e:      \tlsls\tr1, r1, #0x1a\n      10:      \tit\tmi\n      12:      \tbxmi\tlr\n      14:      \tldr\tr1, [r0]\n      16:      \tlsls\tr1, r1, #0x1a\n      18:      \tbmi\t0x28 <esperar+0x28>     @ imm = #0xc\n      1a:      \tldr\tr1, [r0]\n      1c:      \tlsls\tr1, r1, #0x1a\n      1e:      \titt\tpl\n      20:      \tldrpl\tr1, [r0]\n      22:      \tlslspl.w\tr1, r1, #0x1a\n      26:      \tbpl\t0xc <esperar+0xc>       @ imm = #-0x1e\n      28:      \tbx\tlr\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-en-cpp",
+      "orden": "clang++ --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c++23 -O2 -ffreestanding -x c++ -c esperar-sin.c -o cpp.o && llvm-objdump -d --no-show-raw-insn cpp.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\ncpp.o:\tfile format elf32-littlearm\n\nDisassembly of section .text:\n\n00000000 <_Z7esperarv>:\n       0:      \tbx\tlr\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fcf-protection=none -c esperar-sin.c -o gcc.o && objdump -d --no-show-raw-insn gcc.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\ngcc.o:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n0000000000000000 <esperar>:\n   0:\ttestb  $0x20,0x40013800\n   8:\tje     b <esperar+0xb>\n   a:\tret\n   b:\tjmp    b <esperar+0xb>\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-gcc-finite",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -ffinite-loops -fcf-protection=none -c esperar-sin.c -o gcc.o && objdump -d --no-show-raw-insn gcc.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\ngcc.o:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n0000000000000000 <esperar>:\n   0:\tret\n",
+      "errores": ""
+    }
+  ]
+}

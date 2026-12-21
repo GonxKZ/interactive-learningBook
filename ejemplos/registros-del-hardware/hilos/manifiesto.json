@@ -1,0 +1,67 @@
+{
+  "id": "registros-del-hardware/hilos",
+  "titulo": "Una bandera volatile y otra atómica",
+  "archivos": [
+    "avisar.c",
+    "sumar.c",
+    "dos-hilos.c",
+    "dos-hilos-atomico.c"
+  ],
+  "pasos": [
+    {
+      "id": "avisar-aarch64",
+      "titulo": "Avisar a otro núcleo, en AArch64",
+      "orden": "clang --target=aarch64-linux-gnu -std=c23 -Wall -Wextra -O2 -ffreestanding -mno-outline-atomics -c avisar.c -o avisar.o && llvm-objdump -d --no-show-raw-insn avisar.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "stlr"
+        }
+      }
+    },
+    {
+      "id": "avisar-m4",
+      "titulo": "Avisar, en Cortex-M4",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -ffreestanding -c avisar.c -o avisar.o && llvm-objdump -d --no-show-raw-insn avisar.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dmb"
+        }
+      }
+    },
+    {
+      "id": "sumar-m4",
+      "titulo": "Sumar uno, en Cortex-M4",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -ffreestanding -c sumar.c -o sumar.o && llvm-objdump -d --no-show-raw-insn sumar.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ldrex"
+        }
+      }
+    },
+    {
+      "id": "detector-volatile",
+      "titulo": "Dos hilos con una bandera volatile, vigilados por ThreadSanitizer",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O1 -fsanitize=thread dos-hilos.c -o dos-hilos && ./dos-hilos",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "thread",
+        "aviso": "data race"
+      }
+    },
+    {
+      "id": "detector-atomico",
+      "titulo": "Lo mismo con una bandera atómica",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O1 -fsanitize=thread dos-hilos-atomico.c -o dos-hilos && ./dos-hilos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dato = 42"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

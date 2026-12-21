@@ -1,0 +1,46 @@
+{
+  "id": "registros-del-hardware/cpp",
+  "huella": "1049be9dc33b5a2b6f9412020965cfbb5a03365d3b3ca23592ebf95dfd80acfb",
+  "huellas": {
+    "manifiesto": "c983ab7cfa700e18d2540a6101e2511b5cb526da0fa314d0e790df4bc883a82e",
+    "archivos": [
+      {
+        "nombre": "avisos.cpp",
+        "huella": "fffa8d93619b4a07a527b4c76b19abb30fd5a50ab8a8ea12505b5d81484c6cf3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:29.950Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cpp17",
+      "orden": "g++ -std=c++17 -Wall -Wextra -c avisos.cpp && echo 'sin avisos'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin avisos\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp20",
+      "orden": "g++ -std=c++20 -Wall -Wextra -c avisos.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "avisos.cpp: In function ‘int contar()’:\navisos.cpp:9:5: warning: ‘++’ expression of ‘volatile’-qualified type is deprecated [-Wvolatile]\n    9 |     pulsaciones++;\n      |     ^~~~~~~~~~~\navisos.cpp:10:23: warning: using value of assignment with ‘volatile’-qualified left operand is deprecated [-Wvolatile]\n   10 |     int a = GPIOC_ODR = 1u << 8;\n      |                       ^\navisos.cpp: At global scope:\navisos.cpp:16:24: warning: ‘volatile’-qualified parameter is deprecated [-Wvolatile]\n   16 | int doble(volatile int x) {\n      |           ~~~~~~~~~~~~~^\n"
+    },
+    {
+      "id": "cpp23",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c avisos.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "avisos.cpp:9:16: warning: increment of object of volatile-qualified type 'volatile int' is deprecated [-Wdeprecated-volatile]\n    9 |     pulsaciones++;\n      |                ^\navisos.cpp:10:13: warning: use of result of assignment to object of volatile-qualified type 'volatile std::uint32_t' (aka 'volatile unsigned int') is deprecated [-Wdeprecated-volatile]\n   10 |     int a = GPIOC_ODR = 1u << 8;\n      |             ^\navisos.cpp:4:19: note: expanded from macro 'GPIOC_ODR'\n    4 | #define GPIOC_ODR (*reinterpret_cast<volatile std::uint32_t *>(0x4001100c))\n      |                   ^\navisos.cpp:16:24: warning: volatile-qualified parameter type 'volatile int' is deprecated [-Wdeprecated-volatile]\n   16 | int doble(volatile int x) {\n      |                        ^\n3 warnings generated.\n"
+    }
+  ]
+}

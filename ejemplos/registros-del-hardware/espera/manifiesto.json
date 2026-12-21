@@ -1,0 +1,88 @@
+{
+  "id": "registros-del-hardware/espera",
+  "titulo": "El mismo bucle con volatile y sin él, en ensamblador",
+  "archivos": [
+    "esperar-sin.c",
+    "esperar-con.c"
+  ],
+  "pasos": [
+    {
+      "id": "sin-o0",
+      "titulo": "Sin volatile, sin optimizar, para Cortex-M4",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O0 -c esperar-sin.c -o esperar-sin.o && llvm-objdump -d --no-show-raw-insn esperar-sin.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ldrb"
+        }
+      }
+    },
+    {
+      "id": "sin-o1",
+      "titulo": "Sin volatile, con -O1, para Cortex-M4",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O1 -c esperar-sin.c -o esperar-sin.o && llvm-objdump -d --no-show-raw-insn esperar-sin.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ldrb"
+        }
+      }
+    },
+    {
+      "id": "con-o1",
+      "titulo": "Con volatile y -O1, para Cortex-M4",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O1 -c esperar-con.c -o esperar-con.o && llvm-objdump -d --no-show-raw-insn esperar-con.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ldr"
+        }
+      }
+    },
+    {
+      "id": "con-o2",
+      "titulo": "Con volatile y -O2, para Cortex-M4",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -c esperar-con.c -o esperar-con.o && llvm-objdump -d --no-show-raw-insn esperar-con.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ldrpl"
+        }
+      }
+    },
+    {
+      "id": "sin-en-cpp",
+      "titulo": "Sin volatile, compilado como C++ para Cortex-M4",
+      "orden": "clang++ --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c++23 -O2 -ffreestanding -x c++ -c esperar-sin.c -o cpp.o && llvm-objdump -d --no-show-raw-insn cpp.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bx"
+        }
+      }
+    },
+    {
+      "id": "sin-gcc",
+      "titulo": "Sin volatile, GCC con -O2 para x86-64",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fcf-protection=none -c esperar-sin.c -o gcc.o && objdump -d --no-show-raw-insn gcc.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "jmp"
+        }
+      }
+    },
+    {
+      "id": "sin-gcc-finite",
+      "titulo": "Lo mismo, dejando a GCC suponer que los bucles terminan",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -ffinite-loops -fcf-protection=none -c esperar-sin.c -o gcc.o && objdump -d --no-show-raw-insn gcc.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ret"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

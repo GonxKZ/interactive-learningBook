@@ -7,7 +7,7 @@
  *   pnpm rapido --arreglar          aplica el formato con Prettier antes del resto
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +15,8 @@ import { parseArgs } from 'node:util';
 import paquete from '../../package.json' with { type: 'json' };
 import { construir } from '../../pruebas/construccion/construir.ts';
 import { defectosDePublicacion } from '../repo/reglas-publicacion.ts';
-import { buscarBase, git, leerCambios } from './cambios.ts';
+import { buscarBase, gitEn, leerCambios } from './cambios.ts';
+import type { Estados, Git } from './cambios.ts';
 import { crearGrafo, leerAlias } from './grafo.ts';
 import type { Grafo } from './grafo.ts';
 import { planificar } from './plan.ts';
@@ -66,7 +67,6 @@ export type Paso =
       readonly programa: string;
       readonly argumentos: readonly string[];
       readonly entorno?: Readonly<Record<string, string>>;
-      readonly limpiarCache?: string;
     };
 
 const cuenta = (n: number, singular: string, plural: string): string => `${n} ${n === 1 ? singular : plural}`;
@@ -147,26 +147,16 @@ export function ordenesDelPlan(plan: Plan, { arreglar }: OpcionesDeOrden): reado
   }
 
   if (plan.lint.todo || plan.lint.archivos.length > 0) {
+    // Sin `--cache`: las reglas con tipos dependen de módulos importados y la caché por archivo oculta fallos.
     const argumentos = plan.lint.todo
-      ? ['exec', 'eslint', '.', '--max-warnings', '0', '--cache', '--cache-location', '.cache/eslint']
-      : [
-          'exec',
-          'eslint',
-          '--max-warnings',
-          '0',
-          '--cache',
-          '--cache-location',
-          '.cache/eslint',
-          '--no-warn-ignored',
-          ...plan.lint.archivos,
-        ];
+      ? ['exec', 'eslint', '.', '--max-warnings', '0']
+      : ['exec', 'eslint', '--max-warnings', '0', '--no-warn-ignored', ...plan.lint.archivos];
     pasos.push({
       clase: 'orden',
       nombre: 'lint',
       detalle: plan.lint.todo ? 'todo el proyecto' : cuenta(plan.lint.archivos.length, 'archivo', 'archivos'),
       programa: 'pnpm',
       argumentos,
-      ...(plan.lint.todo ? { limpiarCache: '.cache/eslint' } : {}),
     });
   }
 
@@ -263,8 +253,18 @@ export function formatearDuracion(ms: number): string {
   return `${(Math.round(ms / 100) / 10).toFixed(1).replace('.', ',')} s`;
 }
 
-function leerGrafoDelRepositorio(raiz: string): Grafo {
-  const salida = git(['ls-files', '--cached', '--others', '--exclude-standard', '-z']) ?? '';
+const DISPARA_ASTRO_SYNC = new Set(['src/content.config.ts', 'astro.config.ts']);
+
+/** Si hace falta regenerar `.astro/types.d.ts` antes de pasar `tsc` o `astro check`. */
+export function necesitaAstroSync(cambios: Estados, plan: Plan, tiposGenerados: boolean): boolean {
+  const usaTiposAstro = plan.tipos || plan.astro.todo || plan.astro.archivos.length > 0;
+  if (!usaTiposAstro) return false;
+  if (!tiposGenerados) return true;
+  return [...cambios.presentes, ...cambios.borrados].some((ruta) => DISPARA_ASTRO_SYNC.has(ruta));
+}
+
+function leerGrafoDelRepositorio(raiz: string, ejecutar: Git): Grafo {
+  const salida = ejecutar(['ls-files', '--cached', '--others', '--exclude-standard', '-z']) ?? '';
   const rutas = salida.split('\0').filter((ruta) => ruta !== '' && existsSync(join(raiz, ruta)));
   const textos = new Map<string, string>();
   const otros: string[] = [];
@@ -310,9 +310,6 @@ async function ejecutarPaso(raiz: string, paso: Paso): Promise<boolean> {
     const ejemplos = [...guia.matchAll(/^```mdx\n(.*?)^```$/gmsu)].map(([, texto = '']) => texto).join('\n');
     return construirLibroMinimo('rapido-muestra', { 'v1/guia.mdx': ejemplos });
   }
-  if (paso.limpiarCache !== undefined) {
-    rmSync(join(raiz, paso.limpiarCache), { recursive: true, force: true });
-  }
   const { status } = spawnSync(paso.programa, paso.argumentos, {
     cwd: raiz,
     stdio: 'inherit',
@@ -330,7 +327,8 @@ async function principal(): Promise<void> {
     },
   });
 
-  const base = buscarBase(git, values.desde);
+  const ejecutarGit = gitEn(RAIZ);
+  const base = buscarBase(ejecutarGit, values.desde);
   if (base === null) {
     console.error(
       values.desde === undefined
@@ -341,8 +339,8 @@ async function principal(): Promise<void> {
     return;
   }
 
-  const cambios = leerCambios(git, base.base);
-  const grafo = leerGrafoDelRepositorio(RAIZ);
+  const cambios = leerCambios(ejecutarGit, base.base);
+  const grafo = leerGrafoDelRepositorio(RAIZ, ejecutarGit);
   const plan = planificar(cambios, grafo);
   const pasos = ordenesDelPlan(plan, { arreglar: values.arreglar });
 
@@ -358,10 +356,7 @@ async function principal(): Promise<void> {
   }
 
   mkdirSync(join(RAIZ, '.cache'), { recursive: true });
-  if (
-    (plan.tipos || plan.astro.todo || plan.astro.archivos.length > 0) &&
-    !existsSync(join(RAIZ, '.astro/types.d.ts'))
-  ) {
+  if (necesitaAstroSync(cambios, plan, existsSync(join(RAIZ, '.astro/types.d.ts')))) {
     const sync = spawnSync('pnpm', ['exec', 'astro', 'sync'], { cwd: RAIZ, stdio: 'inherit' });
     if (sync.status !== 0) {
       process.exitCode = sync.status ?? 1;

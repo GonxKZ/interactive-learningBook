@@ -1,0 +1,37 @@
+{
+  "id": "sistemas-de-archivos/agujero",
+  "huella": "09f7862882aafdf161a9f0b7089e52c7988a1f9a5496f93a3cf01546cf4a454f",
+  "huellas": {
+    "manifiesto": "f738cd41154eb798e907e1cd43cab68c9c9d76fab0b96433ed776e8865b181ff",
+    "archivos": [
+      {
+        "nombre": "agujero.c",
+        "huella": "21d82ee108b354af950192a3072ff8b400e55c300174b6892a00afb5cdc6c53b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:54:38.294Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 agujero.c -o agujero && ./agujero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tamaño: 100000001 bytes\nen el disco: 4096 bytes\nbyte 50 000 000: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "wc -c hueco.dat; tr -d '\\0' < hueco.dat; echo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100000001 hueco.dat\nx\n",
+      "errores": ""
+    }
+  ]
+}

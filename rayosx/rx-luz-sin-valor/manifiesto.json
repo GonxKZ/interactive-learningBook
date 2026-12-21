@@ -1,0 +1,37 @@
+{
+  "id": "rx-luz-sin-valor",
+  "titulo": "Una luz sin valor deja a main sin instrucciones",
+  "archivo": "luz.c",
+  "capas": [
+    { "id": "ir-o0", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c23 -O0" },
+    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    { "id": "x86-gcc-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O2" }
+  ],
+  "explicadas": [
+    {
+      "id": "norma",
+      "explica": "semantica",
+      "variante": "C23, conversión de lvalue",
+      "categoria": "norma",
+      "cita": { "recurso": "04-especificacion-2024-wg14-c23-n3220", "lugar": "§6.3.2.1, párr. 2" },
+      "lineas": [
+        {
+          "texto": "Reserva sitio para un `bool` y no escribe nada en él. Hasta aquí todo es correcto.",
+          "en": "bool encendida;"
+        },
+        {
+          "texto": "Leer una variable automática sin inicializar cuya dirección nadie ha tomado es comportamiento indefinido. El programa entero queda sin significado desde antes de llegar al segundo `if`.",
+          "en": "if (encendida)"
+        }
+      ]
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "de": "if (!encendida)",
+      "contiene": "if (!encendida)",
+      "texto": "Mira la capa `ir-o2`. Clang ha dejado `main` en una sola instrucción, `unreachable`, con la que promete al resto del compilador que por ahí no se pasa. De ella no sale ningún byte."
+    }
+  ]
+}

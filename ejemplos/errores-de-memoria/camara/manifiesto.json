@@ -1,26 +1,69 @@
 {
   "id": "errores-de-memoria/camara",
   "titulo": "Una cámara que sigue a una partícula que ya no existe",
-  "archivos": ["camara.c"],
+  "archivos": [
+    "camara.c"
+  ],
   "pasos": [
     {
       "id": "ejecutar",
       "titulo": "Compilar con todos los avisos y ejecutar",
       "orden": "gcc -std=c23 -Wall -Wextra camara.c -o camara && ./camara",
-      "espera": { "clase": "exito", "salida": { "contiene": "sigo a la 8, en (300, 400)" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sigo a la 8, en (300, 400)"
+        }
+      }
     },
     {
       "id": "clang",
       "titulo": "Lo mismo con Clang",
       "orden": "clang -std=c23 -Wall -Wextra camara.c -o camara && ./camara",
-      "espera": { "clase": "exito", "salida": { "contiene": "sigo a la 8, en (300, 400)" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sigo a la 8, en (300, 400)"
+        }
+      }
     },
     {
       "id": "con-detector",
       "titulo": "Lo que ve AddressSanitizer",
       "orden": "gcc -std=c23 -g -fsanitize=address camara.c -o vigilado && ./vigilado 2>&1 | grep -E 'ERROR|of size|byte region|freed by|allocated by|camara.c' >&2",
-      "espera": { "clase": "detectado-por", "herramienta": "address", "aviso": "heap-use-after-free" }
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-use-after-free"
+      }
     }
   ],
-  "determinista": true
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -g -O0 camara.c -o camara",
+    "programa": "./camara",
+    "comentarios": [
+      {
+        "en": "seguida = vivas[0];",
+        "texto": "La cámara copia la dirección. A partir de aquí llegan dos punteros a la misma partícula."
+      },
+      {
+        "en": "free(vivas[hueco]);",
+        "texto": "La 7 muere. El puntero `seguida` sigue guardando su dirección."
+      },
+      {
+        "en": "vivas[hueco] = nullptr;",
+        "texto": "`muere` anula el puntero que conoce. El de la cámara no lo conoce."
+      },
+      {
+        "en": "p->id = id;",
+        "texto": "La segunda vez que pases por aquí, compara la dirección de `p` con la que guarda `seguida`."
+      },
+      {
+        "en": "seguida->x = 0;",
+        "texto": "La cámara escribe en su partícula, que ya es la de otro."
+      }
+    ]
+  }
 }

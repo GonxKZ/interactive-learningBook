@@ -1,0 +1,46 @@
+{
+  "id": "errores-de-memoria/ultimo",
+  "huella": "cac980c106b75e669ac83985a6e7977f86bf1318001265c5f2bde4e3da25f8f5",
+  "huellas": {
+    "manifiesto": "440b2088d0da2d878251cc7db7e3389f68b92490494b5c0e52cb81fa63cbae7c",
+    "archivos": [
+      {
+        "nombre": "ultimo.c",
+        "huella": "5c53aa02936274468dcf66ca7a1111ca0f6a4274035351120fb178e3124f7e61"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:01:47.655Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "veinticinco",
+      "orden": "gcc -std=c23 -Wall ultimo.c -o ultimo && ./ultimo \"Reinas de los Siete Mares\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\n",
+      "errores": ""
+    },
+    {
+      "id": "veintisiete",
+      "orden": "./ultimo \"La Reina de los Siete Mares\"",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "malloc(): corrupted top size\n"
+    },
+    {
+      "id": "donde",
+      "orden": "gcc -std=c23 -g ultimo.c -o ultimo && gdb -q -batch -ex 'set debuginfod enabled off' -ex run -ex 'frame function main' --args ./ultimo \"La Reina de los Siete Mares\" 2>&1 | grep -E 'top size|ultimo.c|^[0-9]+\\s'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "malloc(): corrupted top size\n#10 ‹A› in main (argc=2, argv=‹B›) at ultimo.c:9\n9\t    char *saludo = malloc(100);\n",
+      "errores": ""
+    }
+  ]
+}

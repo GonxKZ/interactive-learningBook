@@ -1,8 +1,8 @@
 {
   "id": "errores-de-memoria/lejos",
-  "huella": "7e4fd8b54678dc3c615dc63ee2d50b2e0ba2152f9103a070e77f31fb2ce07d85",
+  "huella": "faadd59e7d3a83458adba2ab08be541ae3fb7919a4b52d2e7a705500a7123c21",
   "huellas": {
-    "manifiesto": "223097da5a3b35aa9efaf5d93b45981c12f8bc196260cb75575e0ba81fa8b5d3",
+    "manifiesto": "55ff1f800d5857c8b0351657ae622b439a9c59a57d4645a665945e6c2500882d",
     "archivos": [
       {
         "nombre": "lejos.c",
@@ -10,9 +10,10 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:55:11.091Z",
+  "ejecutado": "2026-12-21T23:01:45.278Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
   },
@@ -31,6 +32,22 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "tu saldo: a del reino.\n",
+      "errores": ""
+    },
+    {
+      "id": "vigilar-saldo",
+      "orden": "gdb -q -batch -ex 'set debuginfod enabled off' -ex 'break lejos.c:10' -ex run -ex 'watch *(char(*)[13])saldo' -ex continue --args ./lejos \"Reinas de los Siete Mares\" 2>&1 | grep -E '^(Old|New) value|lejos.c:'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Breakpoint 1, main (argc=2, argv=‹A›) at lejos.c:10\nOld value = \"1000 monedas\"\nNew value = \"a delmonedas\"\n‹B› in main (argc=2, argv=‹A›) at lejos.c:14\n",
+      "errores": ""
+    },
+    {
+      "id": "vigilar-cabecera",
+      "orden": "gdb -q -batch -ex 'set debuginfod enabled off' -ex 'break lejos.c:10' -ex run -ex 'watch *(unsigned long *)(lema - 8)' -ex continue -ex backtrace --args ./lejos \"Reinas de los Siete Mares\" 2>&1 | grep -E '^(Old|New) value|lejos.c:'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Breakpoint 1, main (argc=2, argv=‹A›) at lejos.c:10\nOld value = 33\nNew value = 115\n#1  ‹B› in main (argc=2, argv=‹A›) at lejos.c:10\n",
       "errores": ""
     },
     {

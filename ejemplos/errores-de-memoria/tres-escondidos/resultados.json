@@ -1,0 +1,58 @@
+{
+  "id": "errores-de-memoria/tres-escondidos",
+  "huella": "8135e6f40836abf26e3815a58c7cc0751f603237a7261210acb863aee92acf1d",
+  "huellas": {
+    "manifiesto": "def3328d3eaf518b6ff0049726247bc4cc77c10237fb89dce5c8121545a74864",
+    "archivos": [
+      {
+        "nombre": "jugadores.c",
+        "huella": "3e784f7aad75cfdf6af0aa5b33cd203b79f2fd590f3aa063887cc2630541b6d1"
+      },
+      {
+        "nombre": "arreglado.c",
+        "huella": "7ae887b2ef56a9a0b7c0a6cd63d734f979fbfe0dfc6c6b2182342b0fb7a26cb7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:01:47.875Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "clang -std=c23 -Wall -Wextra jugadores.c -o jugadores && ./jugadores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ana lleva 12 puntos\n",
+      "errores": ""
+    },
+    {
+      "id": "avisos-de-gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -c jugadores.c 2>&1 | grep -E 'warning' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "jugadores.c:12:25: warning: allocation of insufficient size ‘8’ for type ‘struct jugador’ with size ‘24’ [-Walloc-size]\njugadores.c:21:11: warning: pointer ‘j’ used after ‘free’ [-Wuse-after-free]\n"
+    },
+    {
+      "id": "con-detector",
+      "orden": "clang -std=c23 -g -fsanitize=address jugadores.c -o vigilado && ./vigilado 2>&1 | grep -E 'ERROR|of size|byte region|jugadores.c' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==ERROR: AddressSanitizer: heap-buffer-overflow on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x8›\nWRITE of size 8 at ‹A› thread T0\n    #0 ‹B-0x1› in fichar jugadores.c:14:15\n    #1 ‹B+0xb0› in main jugadores.c:25:27\n‹A› is located 8 bytes after 8-byte region [‹A-0x10›,‹A-0x8›)\n    #1 ‹B-0x80› in fichar jugadores.c:12:25\n    #2 ‹B+0xb0› in main jugadores.c:25:27\nSUMMARY: AddressSanitizer: heap-buffer-overflow jugadores.c:14:15 in fichar\n"
+    },
+    {
+      "id": "arreglado",
+      "orden": "clang -std=c23 -g -Wall -Wextra -fsanitize=address arreglado.c -o arreglado && ./arreglado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ana lleva 12 puntos\n",
+      "errores": ""
+    }
+  ]
+}

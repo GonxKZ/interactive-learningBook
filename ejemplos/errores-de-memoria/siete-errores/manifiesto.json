@@ -1,7 +1,17 @@
 {
   "id": "errores-de-memoria/siete-errores",
   "titulo": "Los siete errores que OSTEP ve repetirse cada curso",
-  "archivos": ["olvidar.c", "de-menos.c", "sin-valor.c", "no-liberar.c", "antes-de-tiempo.c", "dos-veces.c", "lo-que-no-toca.c", "avisos.sh", "correr.sh"],
+  "archivos": [
+    "olvidar.c",
+    "de-menos.c",
+    "sin-valor.c",
+    "no-liberar.c",
+    "antes-de-tiempo.c",
+    "dos-veces.c",
+    "lo-que-no-toca.c",
+    "avisos.sh",
+    "correr.sh"
+  ],
   "pasos": [
     {
       "id": "gcc",

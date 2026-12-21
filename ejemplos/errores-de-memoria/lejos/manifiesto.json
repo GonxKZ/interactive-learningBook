@@ -1,9 +1,7 @@
 {
   "id": "errores-de-memoria/lejos",
   "titulo": "El daño aparece lejos del desbordamiento",
-  "archivos": [
-    "lejos.c"
-  ],
+  "archivos": ["lejos.c"],
   "pasos": [
     {
       "id": "veintidos",
@@ -24,6 +22,28 @@
         "clase": "exito",
         "salida": {
           "contiene": "a del reino."
+        }
+      }
+    },
+    {
+      "id": "vigilar-saldo",
+      "titulo": "Vigilar los bytes de saldo hasta que cambien",
+      "orden": "gdb -q -batch -ex 'set debuginfod enabled off' -ex 'break lejos.c:10' -ex run -ex 'watch *(char(*)[13])saldo' -ex continue --args ./lejos \"Reinas de los Siete Mares\" 2>&1 | grep -E '^(Old|New) value|lejos.c:'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "at lejos.c:14"
+        }
+      }
+    },
+    {
+      "id": "vigilar-cabecera",
+      "titulo": "Vigilar los ocho bytes que hay delante de lema",
+      "orden": "gdb -q -batch -ex 'set debuginfod enabled off' -ex 'break lejos.c:10' -ex run -ex 'watch *(unsigned long *)(lema - 8)' -ex continue -ex backtrace --args ./lejos \"Reinas de los Siete Mares\" 2>&1 | grep -E '^(Old|New) value|lejos.c:'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "at lejos.c:10"
         }
       }
     },

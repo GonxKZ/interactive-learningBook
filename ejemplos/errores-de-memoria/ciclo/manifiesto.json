@@ -1,20 +1,50 @@
 {
   "id": "errores-de-memoria/ciclo",
   "titulo": "Dos objetos que se apuntan y nunca llegan a cero",
-  "archivos": ["ciclo.c"],
+  "archivos": [
+    "ciclo.c"
+  ],
   "pasos": [
     {
       "id": "ejecutar",
       "titulo": "Compilar y ejecutar",
       "orden": "gcc -std=c23 -Wall ciclo.c -o ciclo && ./ciclo",
-      "espera": { "clase": "exito", "salida": { "contiene": "a Eva llegan 1" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a Eva llegan 1"
+        }
+      }
     },
     {
       "id": "con-detector",
       "titulo": "Lo que ve LeakSanitizer",
       "orden": "gcc -std=c23 -g -fsanitize=address ciclo.c -o vigilado && ./vigilado 2>&1 | grep -E 'ERROR|leak of|ciclo.c|SUMMARY' >&2",
-      "espera": { "clase": "detectado-por", "herramienta": "leak", "aviso": "Indirect leak" }
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "leak",
+        "aviso": "Indirect leak"
+      }
     }
   ],
-  "determinista": true
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -g -O0 ciclo.c -o ciclo",
+    "programa": "./ciclo",
+    "comentarios": [
+      {
+        "en": "b->cuenta++;",
+        "texto": "Un puntero más llega hasta `b`, así que su cuenta sube."
+      },
+      {
+        "en": "p->cuenta--;",
+        "texto": "`main` suelta su puntero. La cuenta baja a 1, porque la otra persona sigue apuntando aquí."
+      },
+      {
+        "en": "if (p->cuenta == 0) {",
+        "texto": "Con la cuenta en 1 no se libera nada, y ya no queda nadie fuera que pueda volver a llamar a `soltar`."
+      }
+    ]
+  }
 }

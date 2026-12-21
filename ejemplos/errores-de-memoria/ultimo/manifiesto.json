@@ -1,0 +1,39 @@
+{
+  "id": "errores-de-memoria/ultimo",
+  "titulo": "El malloc que se cae sin haber hecho nada malo",
+  "archivos": ["ultimo.c"],
+  "pasos": [
+    {
+      "id": "veinticinco",
+      "titulo": "Con el apodo de 25 letras",
+      "orden": "gcc -std=c23 -Wall ultimo.c -o ultimo && ./ultimo \"Reinas de los Siete Mares\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola"
+        }
+      }
+    },
+    {
+      "id": "veintisiete",
+      "titulo": "Con el apodo de 27 letras",
+      "orden": "./ultimo \"La Reina de los Siete Mares\"",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "donde",
+      "titulo": "En qué línea estaba al morir",
+      "orden": "gcc -std=c23 -g ultimo.c -o ultimo && gdb -q -batch -ex 'set debuginfod enabled off' -ex run -ex 'frame function main' --args ./ultimo \"La Reina de los Siete Mares\" 2>&1 | grep -E 'top size|ultimo.c|^[0-9]+\\s'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "malloc(100)"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

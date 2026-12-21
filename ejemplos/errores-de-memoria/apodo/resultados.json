@@ -1,8 +1,8 @@
 {
   "id": "errores-de-memoria/apodo",
-  "huella": "c34b2bca4cf94c41a081c0ac8a0d2efb1a13f7a7f6827f272f858d1cd3243603",
+  "huella": "d2ab51e75e3446f5744b7c5b2134e979fbc8a49fa28980b501be74e21f5d169c",
   "huellas": {
-    "manifiesto": "2c2852f30ca8a6e6b415e4edd7b2c80ca3da789de526d48d716bd0b26fd89413",
+    "manifiesto": "0d259df0eeb2403e48fce4cc5c8cab93a618472685457d874ce55d7f6ad5217a",
     "archivos": [
       {
         "nombre": "apodo.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:53:29.004Z",
+  "ejecutado": "2026-12-21T23:01:45.579Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -56,6 +56,22 @@
       "senal": null,
       "salida": "con la a termina con 134\ncon la b termina con 134\ncon la d termina con 139\n",
       "errores": "double free or corruption (out)\nbash: line 1: ‹pid› Aborted ./apodo $(printf \"$letra%.0s\" {1..31})\nmunmap_chunk(): invalid pointer\nbash: line 1: ‹pid› Aborted ./apodo $(printf \"$letra%.0s\" {1..31})\nbash: line 1: ‹pid› Segmentation fault ./apodo $(printf \"$letra%.0s\" {1..31})\n"
+    },
+    {
+      "id": "admiracion",
+      "orden": "./apodo \"Reina de los Siete Mares!\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ficha guardada\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-admiraciones",
+      "orden": "./apodo \"Reina de los Siete Mares!!\"",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "double free or corruption (!prev)\n"
     }
   ]
 }

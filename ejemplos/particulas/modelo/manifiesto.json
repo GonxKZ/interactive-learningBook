@@ -1,17 +1,32 @@
 {
   "id": "particulas/modelo",
-  "titulo": "Modelo de referencia en C23 y extensión de clases para lab10",
-  "archivos": ["particulas.c", "clases_lab10.hpp", "verificar_clases.cpp"],
+  "titulo": "Las partículas del libro, en C",
+  "archivos": [
+    "particulas.c"
+  ],
   "pasos": [
     {
       "id": "compilar",
-      "titulo": "Compilar la referencia en C23 con -ffp-contract=off",
+      "titulo": "Compilar sin un solo aviso",
       "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off particulas.c -o particulas -lm",
-      "espera": { "clase": "exito" }
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "cuatro",
+      "titulo": "Cuatro partículas después de un paso",
+      "orden": "./particulas 4 1 0",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 3e86bf03 3b972996 bed53263 3f21f796"
+        }
+      }
     },
     {
       "id": "huella",
-      "titulo": "Huella SHA-256 de 4096 partículas tras 100 pasos (semilla 2026)",
+      "titulo": "La huella de 4.096 partículas después de 100 pasos",
       "orden": "./particulas 4096 100 2026 | sha256sum",
       "espera": {
         "clase": "exito",
@@ -21,13 +36,35 @@
       }
     },
     {
-      "id": "clases-lab10",
-      "titulo": "Compilar y comprobar la cabecera de clases de lab10 contra TypeScript",
-      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Werror -ffp-contract=off verificar_clases.cpp -o verificar_clases && ./verificar_clases 36 20 2026 4 0 | sha256sum && ./verificar_clases 36 20 2026 4 1 | sha256sum",
+      "id": "otras-optimizaciones",
+      "titulo": "La misma huella sin optimizar y con todas las optimizaciones",
+      "orden": "for nivel in '-O0' '-O3 -march=znver4'; do gcc -std=c23 $nivel -ffp-contract=off particulas.c -o otra -lm && ./otra 4096 100 2026 | sha256sum; done",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "dd778382a79d55d8382e78885ad947923c5ffca83f57676d8e913ea0908016a3"
+          "patron": "^(?:a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\\n){2}"
+        }
+      }
+    },
+    {
+      "id": "con-clang",
+      "titulo": "Y con otro compilador",
+      "orden": "clang -std=c23 -O2 -ffp-contract=off particulas.c -o otra -lm && ./otra 4096 100 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472"
+        }
+      }
+    },
+    {
+      "id": "con-fma",
+      "titulo": "Si el compilador junta la multiplicación y la suma, la huella es otra",
+      "orden": "gcc -std=c23 -O2 -march=znver4 -ffp-contract=fast particulas.c -o junta -lm && ./junta 4096 100 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0d29c14e7972b9c9af7b86d17eff9bd7db98867c14b20656459931404c71fb70"
         }
       }
     }

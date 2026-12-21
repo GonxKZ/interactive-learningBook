@@ -1192,6 +1192,11 @@ const errorNumerico = planificar({
         'Por qué cada operación redondea una vez y cómo crece el error al encadenar operaciones, con diez millones de sumas de 0,1 en `float` que dan 1 087 937 en lugar de un millón.',
     },
     {
+      id: 'cota-de-una-suma',
+      compromiso:
+        'Cómo se acota el error de una suma de n términos antes de hacerla: el factor (1 + δ) de cada redondeo, el paso de muchos factores a γ_n = nu / (1 − nu), la cota γ_n · Σ|x|, comprobada a mano con tres cifras decimales, y cuándo deja de servir.',
+    },
+    {
       id: 'la-suma-no-es-asociativa',
       compromiso:
         'Por qué (x + y) + z y x + (y + z) pueden dar resultados distintos en coma flotante, con el ejemplo en binary32 de la documentación de NVIDIA y la misma suma hecha en otro orden en el laboratorio de representación.',
@@ -1199,7 +1204,7 @@ const errorNumerico = planificar({
     {
       id: 'cancelacion-catastrofica',
       compromiso:
-        'Qué es la cancelación catastrófica (al restar dos números casi iguales que ya traían error, solo queda el error), con el b² − 4ac de Goldberg que se equivoca en 70 ulps, y en qué se diferencia de la cancelación benigna.',
+        'Qué es la cancelación catastrófica (al restar dos números casi iguales que ya traían error, solo queda el error), con el b² − 4ac de Goldberg, que se equivoca en 70 o en 700 ulps según cuál se tome, y en qué se diferencia de la cancelación benigna.',
     },
     {
       id: 'reescribir-para-no-cancelar',
@@ -1257,6 +1262,7 @@ const errorNumerico = planificar({
   terminos: [
     'error-relativo',
     'epsilon-de-maquina',
+    'cota-de-error',
     'cancelacion-catastrofica',
     'condicionamiento',
     'estabilidad-numerica',

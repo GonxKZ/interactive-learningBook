@@ -5,13 +5,13 @@ static const float DT = 1.0f / 128.0f;
 
 struct particula;
 
-struct clase {
+struct especie {
     const char *nombre;
     void (*mover)(struct particula *);
 };
 
 struct particula {
-    const struct clase *clase;
+    const struct especie *especie;
     float y, vy;
     int edad;
 };
@@ -23,25 +23,25 @@ static void mover_humo(struct particula *p) {
     p->y += p->vy * DT;
 }
 
-static const struct clase HUMO = {"humo", mover_humo};
+static const struct especie HUMO = {"humo", mover_humo};
 
 static void mover_chispa(struct particula *p) {
-    if (++p->edad == 3) p->clase = &HUMO;
+    if (++p->edad == 3) p->especie = &HUMO;
     p->vy -= 1.0f * DT;
     p->y += p->vy * DT;
 }
 
-static const struct clase CHISPA = {"chispa", mover_chispa};
+static const struct especie CHISPA = {"chispa", mover_chispa};
 // endregion
 
 // region: main
 int main(void) {
-    struct particula p = {.clase = &CHISPA, .y = 1.0f};
+    struct particula p = {.especie = &CHISPA, .y = 1.0f};
     for (int paso = 1; paso <= 5; paso++) {
         float antes = p.vy;
-        p.clase->mover(&p);
+        p.especie->mover(&p);
         printf("paso %d: %s, ahora es %s\n", paso, p.vy < antes ? "baja más deprisa" : "frena la caída",
-               p.clase->nombre);
+               p.especie->nombre);
     }
 }
 // endregion

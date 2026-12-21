@@ -1,0 +1,14 @@
+{
+  "id": "datos-y-operaciones/cero",
+  "titulo": "Un mensaje de cero letras",
+  "archivos": ["cero.c"],
+  "pasos": [
+    {
+      "id": "vigilado",
+      "titulo": "Vigilado por UndefinedBehaviorSanitizer",
+      "orden": "gcc -std=c23 -Wall -Wextra -fsanitize=undefined -fno-sanitize-recover=undefined cero.c -o cero && ./cero",
+      "espera": { "clase": "detectado-por", "herramienta": "undefined", "aviso": "index 9 out of bounds" }
+    }
+  ],
+  "determinista": true
+}

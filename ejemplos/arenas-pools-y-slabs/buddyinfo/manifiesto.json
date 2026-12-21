@@ -1,0 +1,32 @@
+{
+  "id": "arenas-pools-y-slabs/buddyinfo",
+  "titulo": "Los huecos de la memoria física de esta máquina",
+  "archivos": [
+    "leer.c"
+  ],
+  "pasos": [
+    {
+      "id": "ver",
+      "titulo": "Las columnas de buddyinfo",
+      "orden": "cat /proc/buddyinfo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Normal"
+        }
+      }
+    },
+    {
+      "id": "sumar",
+      "titulo": "Cuánta memoria es",
+      "orden": "gcc -std=c23 -Wall -Wextra leer.c -o leer && ./leer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "MiB"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

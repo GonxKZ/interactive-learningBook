@@ -1,0 +1,37 @@
+{
+  "id": "arenas-pools-y-slabs/buddyinfo",
+  "huella": "2edd0b75698ab480358857023d2a5379b60387a8414eedd28455137ff5416fbe",
+  "huellas": {
+    "manifiesto": "f1ba9053001933602e1fa17f01364f9755a4b1e07b7eaa47fda728b8b99bc4ab",
+    "archivos": [
+      {
+        "nombre": "leer.c",
+        "huella": "d40e7118e92a7c46e7266fe6c1d39078c0c7624460d16452d7d0361be1a6681e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:12:49.698Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ver",
+      "orden": "cat /proc/buddyinfo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Node 0, zone      DMA      0      0      0      0      0      0      0      0      1      1      2 \nNode 0, zone    DMA32   9127   6288   4708   3460   2261    920    249     61     25     35      3 \nNode 0, zone   Normal   1588 162154 115879  26807   6650   2530    729    224     53    128     32 \n",
+      "errores": ""
+    },
+    {
+      "id": "sumar",
+      "orden": "gcc -std=c23 -Wall -Wextra leer.c -o leer && ./leer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "DMA         2816 páginas libres,     11 MiB; en huecos de 2 MiB o más,    10 MiB\nDMA32     184967 páginas libres,    722 MiB; en huecos de 2 MiB o más,    82 MiB\nNormal   1347719 páginas libres,   5264 MiB; en huecos de 2 MiB o más,   384 MiB\n",
+      "errores": ""
+    }
+  ]
+}

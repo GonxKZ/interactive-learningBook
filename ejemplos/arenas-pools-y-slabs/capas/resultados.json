@@ -1,0 +1,29 @@
+{
+  "id": "arenas-pools-y-slabs/capas",
+  "huella": "823aae94006b06fb5a6962d3a07c5c2bfedf534d13855cdac1d2eddd1506f147",
+  "huellas": {
+    "manifiesto": "c2a06df178796a80eeff0e080032052285e5cfcdefde87926be30b8e41227b60",
+    "archivos": [
+      {
+        "nombre": "capas.cpp",
+        "huella": "7673d2bd20058603e1de3c3353ddddeb493c4d220d1c92cfe6912fcc388cffb5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:12:58.549Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 capas.cpp -o capas && ./capas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000 peticiones, 1 llegan a malloc\n",
+      "errores": ""
+    }
+  ]
+}

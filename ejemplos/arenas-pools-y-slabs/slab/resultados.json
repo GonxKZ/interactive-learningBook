@@ -1,0 +1,29 @@
+{
+  "id": "arenas-pools-y-slabs/slab",
+  "huella": "e8b7b822e60a1b30a55f8991b38d93e74e9b9ef1e4138cc592089639d08857d8",
+  "huellas": {
+    "manifiesto": "77b24e19333c6683351ad50f1fb0ade0d79f4f68bf122805d8da1649c2f4a241",
+    "archivos": [
+      {
+        "nombre": "slab.c",
+        "huella": "5b59d76dbb9cf0bca25c8238d704f264904b9ee5dda35e0740a605b49c2d64bd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:13:05.290Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra slab.c -o slab && ./slab",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "caben 22 conexiones de 176 bytes en cada slab\n100060 peticiones, 66 construcciones\nqueda una viva: se recuperan 2 páginas tras 44 destrucciones\nla siguiente conexión nace con 3 referencias\n",
+      "errores": ""
+    }
+  ]
+}

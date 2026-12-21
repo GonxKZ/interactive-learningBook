@@ -1,0 +1,191 @@
+---
+/**
+ * Lo que escribió un paso: cabecera con la orden, cómo terminó y las versiones; cada salida en su marco;
+ * los errores largos plegados por partes; y, al pulsar un lugar de nuestro código, sus líneas encima.
+ */
+import hojaDeEvidencia from '../evidencia.css?inline';
+import { reclamarHoja } from '../pagina.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
+import { enumeracionHtml, lineaHtml, ordenHtml } from '../codigo/html.ts';
+import type { Diagnostico, LineaDeDiagnostico } from './diagnosticos.ts';
+import { lineaDeSalidaHtml } from './html.ts';
+import type { SalidaPreparada } from './preparar.ts';
+
+interface Props {
+  salida: SalidaPreparada;
+  ancla?: string | undefined;
+  base: string;
+  /** Identificador de la ventana con las líneas de cada lugar, por `archivo:linea`. */
+  ventanas: ReadonlyMap<string, string>;
+  /** Dónde está en la página el código de cada lugar, si algún bloque lo enseña. */
+  enLaPagina: ReadonlyMap<string, string>;
+}
+
+const { salida, ancla, base, ventanas, enLaPagina } = Astro.props;
+const conHoja = reclamarHoja(Astro.locals);
+const { paso } = salida;
+
+/** Una salida larga sin errores enseña esto y pliega el resto. */
+const LINEAS_A_LA_VISTA = 24;
+
+const destino = (archivo: string, linea: number): string | null =>
+  ventanas.get(`${archivo}:${linea}`) ?? null;
+const pintar = (lineas: readonly LineaDeDiagnostico[]): string =>
+  lineas.map((linea) => lineaDeSalidaHtml(linea, destino)).join('');
+const nombreDelFlujo = { salida: 'Salida estándar', errores: 'Salida de errores' } as const;
+const nombreDeArchivo = (ruta: string): string => ruta.slice(ruta.lastIndexOf('/') + 1);
+
+/** Dónde señala un bloque: nuestro código si lo nombra; si no, el archivo de la biblioteca. */
+function lugarDelBloque(bloque: Diagnostico): string | null {
+  if (bloque.causa !== null) {
+    return bloque.causa.linea === null
+      ? bloque.causa.archivo
+      : `${bloque.causa.archivo}:${bloque.causa.linea}`;
+  }
+  const ajeno = bloque.lineas.find(
+    ({ clase, ubicacion }) => clase === 'titular' && ubicacion !== null,
+  )?.ubicacion;
+  if (ajeno === undefined || ajeno === null) return null;
+  return `${nombreDeArchivo(ajeno.archivo)}${ajeno.linea === null ? '' : `:${ajeno.linea}`}, en la biblioteca`;
+}
+
+const primerDiagnostico = salida.flujos
+  .flatMap(({ bloques }) => bloques)
+  .find(({ clase }) => clase === 'diagnostico');
+---
+
+{conHoja && <style is:inline set:html={hojaDeEvidencia} />}
+<figure
+  class="salida"
+  id={ancla}
+  data-elemento={`ejemplo:${salida.ejemplo}`}
+  data-ejemplo={salida.ejemplo}
+  data-paso={paso.id}
+>
+  <figcaption class="salida-cabecera">
+    <span class="salida-titulo">
+      <Marcado texto={paso.titulo} />
+    </span>
+    <code class="salida-orden" set:html={ordenHtml(paso.orden)} />
+    <span class="salida-datos" set:html={enumeracionHtml(salida.resumen, '\u00a0· ')} />
+  </figcaption>
+  {salida.flujos.length > 0 && (
+    <button type="button" class="boton-copiar" data-copiar={`${base}-texto`} aria-label="Copiar la salida">
+      Copiar
+    </button>
+  )}
+  {salida.flujos.length === 0 && <p class="salida-nada">No escribió nada.</p>}
+  {salida.flujos.map((flujo) => {
+    const nombre = nombreDelFlujo[flujo.nombre];
+    const lineas = flujo.bloques.flatMap((bloque) => bloque.lineas);
+    const porBloques = salida.plegar && flujo.bloques.length > 1;
+    const recortar = salida.plegar && !porBloques;
+    const vista = recortar ? lineas.slice(0, LINEAS_A_LA_VISTA) : lineas;
+    const resto = recortar ? lineas.slice(LINEAS_A_LA_VISTA) : [];
+    return (
+      <section class="salida-flujo" data-flujo={flujo.nombre} aria-label={nombre}>
+        {salida.flujos.length > 1 && <p class="salida-flujo-nombre">{nombre}</p>}
+        {porBloques ? (
+          flujo.bloques.map((bloque) =>
+            bloque.clase === 'resumen' ? (
+              <div class="salida-marco" tabindex="0" role="group" aria-label={nombre}>
+                <pre class="salida-texto" set:html={pintar(bloque.lineas)} />
+              </div>
+            ) : (
+              <details class="salida-bloque" open={bloque === primerDiagnostico}>
+                <summary>
+                  {bloque.clase === 'diagnostico' ? (
+                    <span class="resumen-cabeza">
+                      <span class="resumen-gravedad">{bloque.gravedad === 'aviso' ? 'Aviso' : 'Error'}</span>
+                      {lugarDelBloque(bloque) !== null && (
+                        <span class="resumen-lugar">{lugarDelBloque(bloque)}</span>
+                      )}
+                    </span>
+                  ) : (
+                    <span class="resumen-cabeza">
+                      <span class="resumen-lineas">{bloque.lineas.length} líneas</span>
+                    </span>
+                  )}
+                  <span
+                    class="resumen-mensaje"
+                    data-auditoria="permite-elipsis: el mensaje completo aparece al abrir el pliegue"
+                  >
+                    {bloque.mensaje ?? bloque.lineas.find(({ texto }) => texto.trim() !== '')?.texto}
+                  </span>
+                </summary>
+                <div
+                  class="salida-marco"
+                  tabindex="0"
+                  role="group"
+                  aria-label={`${nombre}, ${bloque.mensaje ?? 'texto'}`}
+                >
+                  <pre class="salida-texto" set:html={pintar(bloque.lineas)} />
+                </div>
+              </details>
+            ),
+          )
+        ) : (
+          <div class="salida-marco" tabindex="0" role="group" aria-label={nombre}>
+            <pre class="salida-texto" set:html={pintar(vista)} />
+          </div>
+        )}
+        {resto.length > 0 && (
+          <details class="salida-resto">
+            <summary>Ver las {resto.length} líneas que faltan</summary>
+            <div class="salida-marco" tabindex="0" role="group" aria-label={`${nombre}, el resto`}>
+              <pre class="salida-texto" set:html={pintar(resto)} />
+            </div>
+          </details>
+        )}
+      </section>
+    );
+  })}
+  {[...salida.lugares.entries()].map(([clave, lugar]) => {
+    const id = ventanas.get(clave) ?? '';
+    const enlace = enLaPagina.get(clave);
+    const html = lugar.extracto
+      .map(({ numero, trozos, esta }) => lineaHtml({ numero, trozos, resaltada: esta }))
+      .join('');
+    const digitos = String(lugar.extracto.at(-1)?.numero ?? 1).length;
+    return (
+      <div
+        popover
+        id={id}
+        class="lugar-emergente"
+        role="dialog"
+        aria-label={`${lugar.archivo}, línea ${lugar.linea}`}
+        data-digitos={digitos}
+      >
+        <div class="lugar-cabecera">
+          <span class="codigo-archivo">{lugar.archivo}</span>
+          <span class="codigo-donde">línea {lugar.linea}</span>
+          <button type="button" class="lugar-cerrar" popovertarget={id} popovertargetaction="hide" autofocus>
+            Cerrar
+          </button>
+        </div>
+        <div class="codigo-marco" tabindex="0" role="group" aria-label={`Código de ${lugar.archivo}`}>
+          <pre class="codigo-texto"><code set:html={html} /></pre>
+        </div>
+        {enlace !== undefined && (
+          <a class="lugar-ir" href={`#${enlace}`}>
+            Ir a la línea {lugar.linea} en el código
+          </a>
+        )}
+      </div>
+    );
+  })}
+  <footer class="evidencia-pie">
+    {salida.sustituciones && (
+      <p>
+        Entre ‹ y › va lo que cambia de una ejecución a otra, como las direcciones de memoria, o lo que es
+        propio de la máquina en que se ejecutó.
+      </p>
+    )}
+    <p>Comprobado el {salida.fecha}.</p>
+  </footer>
+  <template id={`${base}-texto`}>{salida.texto}</template>
+</figure>
+
+<script>
+  import '../mejoras.ts';
+</script>

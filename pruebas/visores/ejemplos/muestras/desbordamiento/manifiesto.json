@@ -1,0 +1,20 @@
+{
+  "id": "muestras/desbordamiento",
+  "titulo": "La media que se desborda",
+  "archivos": ["media.c"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar con el detector de comportamiento indefinido",
+      "orden": "gcc -std=c23 -g -fsanitize=undefined media.c -o media",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "./media",
+      "espera": { "clase": "detectado-por", "herramienta": "undefined", "aviso": "signed integer overflow" }
+    }
+  ],
+  "determinista": true
+}

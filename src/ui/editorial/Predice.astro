@@ -1,7 +1,23 @@
 ---
+/**
+ * El lector apuesta antes de ver la respuesta. Sin JavaScript se leen las opciones y la respuesta se abre
+ * a mano; con él, elegir una opción la marca, dice si acierta y abre la respuesta.
+ *
+ * Es un grupo y no una sección: una sección con nombre es un punto de referencia, y un capítulo tiene
+ * muchas predicciones.
+ *
+ * Qué opción acierta se decide al construir: la que lleva `correcta`, o aquella cuya `salida` aparece entera
+ * en lo que escribió el paso `paso` del ejemplo `ejemplo`, según los resultados guardados.
+ */
 import { anclaDe } from '#aplicacion/direcciones.ts';
 import type { IdEjemplo } from '#dominio/compartido/identificadores.ts';
+import type { Elemento } from '#dominio/conexiones/conexiones.ts';
 import { Marcado } from '#ui/texto/Marcado.tsx';
+import { alcanceDe } from './alcance.ts';
+import { aciertos, recogerPiezas } from './apuestas.ts';
+import { enumerar } from './cajon/citar.ts';
+import { comprobarPrediccion, salidaDelPaso } from './comprobaciones.ts';
+import { nombrador } from './consultas.ts';
 
 interface Props {
   id: string;
@@ -11,11 +27,73 @@ interface Props {
   paso?: string;
 }
 const { id, pregunta, ejemplo, paso } = Astro.props;
+const alcance = alcanceDe(Astro.locals);
+const dibujado = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
+const { piezas, sobra } = recogerPiezas(Astro.locals, dibujado);
+const opciones = piezas.flatMap((pieza) => (pieza.clase === 'opcion' ? [pieza] : []));
+const respuesta = piezas.find((pieza) => pieza.clase === 'respuesta');
+const salida =
+  alcance !== null && ejemplo !== undefined && paso !== undefined
+    ? await salidaDelPaso(alcance, ejemplo, paso)
+    : null;
+const acierta = aciertos(opciones, salida);
+if (alcance !== null) comprobarPrediccion(alcance, { id, ejemplo, paso, piezas, sobra, aciertos: acierta });
+
+// Sin `<Editorial>`, el capítulo sale de la dirección: «/libro/ambito-y-vida/».
+const capitulo = alcance?.capitulo ?? /\/libro\/([^/]+)\//u.exec(Astro.url.pathname)?.[1] ?? 'libro';
+const elemento: Elemento = `prediccion:${capitulo}/${id}`;
+const ancla = anclaDe(elemento) ?? `prediccion-${id}`;
+const nombrar = alcance === null ? (termino: string) => termino : nombrador(alcance.libro);
+const buenas = acierta === null ? [] : opciones.filter((_, lugar) => acierta[lugar] === true);
+const citadas = buenas.map(({ contenido }) => `«${contenido}»`);
+const laBuena =
+  citadas.length === 0
+    ? null
+    : citadas.length === 1
+      ? `Acierta ${citadas.join('')}.`
+      : `Aciertan ${enumerar(citadas)}.`;
 ---
 
-<section id={anclaDe(`prediccion:/${id}`)} data-ejemplo={ejemplo} data-paso={paso}>
-  <p>
-    <Marcado texto={pregunta} />
-  </p>
-  <slot />
-</section>
+<ed-predice>
+  <div
+    class="ed-predice"
+    role="group"
+    id={ancla}
+    data-elemento={elemento}
+    aria-labelledby={`${ancla}-pregunta`}
+  >
+    <p class="ed-predice-rotulo">Predice</p>
+    <p class="ed-predice-pregunta" id={`${ancla}-pregunta`}>
+      <Marcado texto={pregunta} nombrar={nombrar} abre={alcance !== null} />
+    </p>
+    <ul class="ed-predice-opciones">
+      {opciones.map((opcion, lugar) => (
+        <li>
+          <button
+            type="button"
+            class="ed-opcion"
+            data-acierta={acierta === null ? undefined : String(acierta[lugar])}
+            disabled
+          >
+            <span class="ed-opcion-texto" set:html={opcion.contenido} />
+          </button>
+        </li>
+      ))}
+    </ul>
+    <p class="ed-predice-resultado" role="status" data-resultado></p>
+    {respuesta !== undefined && (
+      <details class="ed-predice-respuesta" data-respuesta>
+        <summary>
+          <span class="ed-predice-ver">Ver la respuesta</span>
+          <span class="ed-predice-impresa">Respuesta</span>
+        </summary>
+        {laBuena !== null && <p class="ed-predice-buena" set:html={laBuena} />}
+        <Fragment set:html={respuesta.contenido} />
+      </details>
+    )}
+  </div>
+</ed-predice>
+
+<script>
+  import './cliente/predice.ts';
+</script>

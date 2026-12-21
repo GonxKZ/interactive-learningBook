@@ -1,0 +1,29 @@
+{
+  "id": "_modelos/precision-en-typescript",
+  "huella": "52f523d0bf1d13e8edc231c3f5f5887496c2095738e289f67c7bfa22e9ec8466",
+  "huellas": {
+    "manifiesto": "41d2faf14a988c5e30ba1fd878a9df648061b8daf5751c0c19bd286e58476e7a",
+    "archivos": [
+      {
+        "nombre": "precision.ts",
+        "huella": "15d0cf574168e9faf9c6030ac11a04ea1856d4526ed87bf227cfda204b4f2e11"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T03:04:12.269Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "node precision.ts",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9007199254740992 9007199254740992 true\n9007199254740993n\n",
+      "errores": ""
+    }
+  ]
+}

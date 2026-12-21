@@ -1,0 +1,18 @@
+---
+/** «Ámbito no se entiende sin nombre.», con el vecino enlazado a su ficha. */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import type { Elemento } from '#dominio/conexiones/conexiones.ts';
+import type { Vecino } from '#dominio/ontologia/vecindario.ts';
+import { alcanceObligatorio } from '../alcance.ts';
+
+interface Props {
+  /** El término desde el que se mira. */
+  desde: string;
+  vecino: Vecino;
+}
+const { desde, vecino } = Astro.props;
+const { terminos } = alcanceObligatorio(Astro.locals, 'Vecino').libro.contenido;
+const sujeto = desde.charAt(0).toLocaleUpperCase('es') + desde.slice(1);
+const elemento: Elemento = `termino:${vecino.termino}`;
+---
+<p class="ed-ficha-vinculo">{sujeto} {vecino.lectura} <a class="ed-t" href={direccionDe(elemento, import.meta.env.BASE_URL)} data-abre={elemento} data-elemento={elemento} data-senalable>{terminos.get(vecino.termino)?.nombre ?? vecino.termino}</a>.</p>

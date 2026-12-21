@@ -11,13 +11,14 @@
  *   define (tabla A-2 del volumen 1). Las que deja indefinidas tienen que salir indefinidas también en
  *   el motor.
  * - **El lenguaje.** Compila `lenguaje.c` con GCC y con Clang, los dos con UBSan en modo trampa, y
- *   compara el tipo y el valor de cada expresión, lo que queda al guardarla y qué casos son conducta
- *   indefinida.
+ *   compara el tipo y el valor de cada expresión, lo que queda al guardarla y qué casos son
+ *   comportamiento indefinido.
  *
  * Si todo coincide, escribe `maquina.json` y `lenguaje.json` con una huella de cada grupo de casos, y la
  * integración continua comprueba el motor contra esas huellas sin compilador. Con `--ampliado N`
- * repite las dos comparaciones con N casos al azar por grupo y otra semilla; esos no se guardan, solo
- * cuántos fueron y cuántos fallaron.
+ * repite las dos comparaciones con N casos al azar por grupo y otras semillas; esos no se guardan, solo
+ * cuántos fueron y cuántos fallaron. Van en tandas de `CASOS_POR_TANDA`, para que la memoria que gasta
+ * no dependa de N.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -43,11 +44,13 @@ import {
   type CasoDeMaquina,
   type GrupoDeLenguaje,
   type GrupoDeMaquina,
+  type QueCasos,
 } from './casos.ts';
 
 const AQUI = import.meta.dirname;
 const SEMILLA = 20_261_216n;
 const SEMILLA_AMPLIADA = 12_162_026n;
+const CASOS_POR_TANDA = 20_000;
 const ORDEN = 'nice -n 10 node pruebas/lab01/enteros/contrastar.ts';
 
 /* ------------------------------------------------------------------------------------------------ */
@@ -192,13 +195,12 @@ function procesador(): string {
 
 interface Familia<Grupo extends { readonly casos: readonly Caso[] }, Caso> {
   readonly nombre: string;
-  readonly grupos: (semilla: bigint, muestras: number) => Generator<Grupo>;
+  readonly grupos: (semilla: bigint, muestras: number, cuales: QueCasos) => Generator<Grupo>;
   readonly programas: readonly string[];
   readonly entrada: (caso: Caso) => string;
   readonly leer: (caso: Caso, linea: string) => string;
   readonly motor: (caso: Caso) => string;
   readonly describir: (grupo: Grupo) => Record<string, string | number>;
-  readonly ampliable: (grupo: Grupo) => boolean;
 }
 
 interface Recuento {
@@ -217,7 +219,7 @@ function contrastar<Grupo extends { readonly casos: readonly Caso[] }, Caso>(
   const grupos: Record<string, string | number>[] = [];
   let casos = 0;
   let diferencias = 0;
-  for (const grupo of familia.grupos(SEMILLA, muestras)) {
+  for (const grupo of familia.grupos(SEMILLA, muestras, 'completos')) {
     const comparacion = comparar(
       grupo.casos,
       familia.programas,
@@ -236,9 +238,9 @@ function contrastar<Grupo extends { readonly casos: readonly Caso[] }, Caso>(
   }
   let casosAmpliados = 0;
   let diferenciasAmpliadas = 0;
-  if (ampliado > 0) {
-    for (const grupo of familia.grupos(SEMILLA_AMPLIADA, ampliado)) {
-      if (!familia.ampliable(grupo)) continue;
+  for (let hechos = 0, tanda = 0n; hechos < ampliado; hechos += CASOS_POR_TANDA, tanda += 1n) {
+    const deEstaTanda = Math.min(CASOS_POR_TANDA, ampliado - hechos);
+    for (const grupo of familia.grupos(SEMILLA_AMPLIADA + tanda, deEstaTanda, 'al-azar')) {
       const comparacion = comparar(
         grupo.casos,
         familia.programas,
@@ -268,7 +270,7 @@ function guardar(
 ): void {
   const informe = {
     que,
-    orden: ORDEN,
+    orden: `${ORDEN} --muestras ${muestras}${ampliado > 0 ? ` --ampliado ${ampliado}` : ''}`,
     ...herramientas,
     semilla: SEMILLA.toString(),
     muestras,
@@ -277,7 +279,8 @@ function guardar(
     ...(ampliado > 0
       ? {
           ampliado: {
-            semilla: SEMILLA_AMPLIADA.toString(),
+            primeraSemilla: SEMILLA_AMPLIADA.toString(),
+            casosPorTanda: CASOS_POR_TANDA,
             muestras: ampliado,
             casos: recuento.casosAmpliados,
             diferencias: recuento.diferenciasAmpliadas,
@@ -333,7 +336,6 @@ function principal(): void {
         leer: (caso, linea) => registro(deLaCpu(caso, linea)),
         motor: registroDelMotor,
         describir: ({ instruccion, anchura, hasta }) => ({ instruccion, anchura, hasta }),
-        ampliable: ({ anchura }) => anchura !== 8,
       },
       muestras,
       ampliado,
@@ -347,7 +349,6 @@ function principal(): void {
         leer: (_, linea) => linea,
         motor: registroDeLenguaje,
         describir: ({ operador, tipoA, tipoB }) => ({ operador, tipoA: tipoA.nombre, tipoB: tipoB.nombre }),
-        ampliable: ({ tipoA }) => tipoA.anchura !== 8,
       },
       muestras,
       ampliado,

@@ -1,6 +1,6 @@
 /*
  * Evalúa en C las expresiones que modela src/domain/laboratorios/lab01/enteros/lenguaje.ts, compilado
- * con -fsanitize=undefined y -fsanitize-trap=undefined: si una expresión tiene conducta indefinida,
+ * con -fsanitize=undefined y -fsanitize-trap=undefined: si una expresión tiene comportamiento indefinido,
  * UBSan detiene el programa con SIGILL, y aquí se recoge para seguir con el caso siguiente.
  *
  * Lee un caso por línea de la entrada estándar:

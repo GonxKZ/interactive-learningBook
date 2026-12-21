@@ -1,11 +1,12 @@
 ---
+/** Una ampliación que se puede saltar sin perder el hilo. */
 interface Props {
   titulo?: string;
 }
 const { titulo } = Astro.props;
 ---
 
-<aside>
-  {titulo !== undefined && <strong>{titulo}</strong>}
+<aside class="ed-nota" aria-label={titulo === undefined ? 'Nota' : `Nota: ${titulo}`}>
+  {titulo !== undefined && <p class="ed-nota-titulo">{titulo}</p>}
   <slot />
 </aside>

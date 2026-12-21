@@ -1,0 +1,14 @@
+{
+  "id": "_modelos/trampa-en-llvm",
+  "titulo": "Un programa en LLVM IR que se detiene a propósito",
+  "archivos": ["trampa.ll"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar con Clang y ejecutar",
+      "orden": "clang trampa.ll -o trampa && ./trampa",
+      "espera": { "clase": "muere-por", "senal": "SIGILL" }
+    }
+  ],
+  "determinista": true
+}

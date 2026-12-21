@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Correcta: cabecera pegajosa y botón fijo</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --texto: #1a1a1a;
+        --fondo: #ffffff;
+        --suave: #595959;
+        --enlace: #0b57d0;
+        --borde: #6b6b6b;
+        --panel: #eef2f6;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --texto: #e8e8e8;
+          --fondo: #121212;
+          --suave: #b0b0b0;
+          --enlace: #8ab4ff;
+          --borde: #9a9a9a;
+          --panel: #1e2329;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        font: 16px/1.5 sans-serif;
+        color: var(--texto);
+        background: var(--fondo);
+        overflow-wrap: break-word;
+      }
+      main {
+        max-width: 60ch;
+        margin: 0 auto;
+      }
+      a {
+        color: var(--enlace);
+      }
+      .solo-lectores {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      html {
+        scroll-padding-top: 60px;
+      }
+      body {
+        padding-bottom: 76px;
+      }
+      .cabecera {
+        position: sticky;
+        top: 0;
+        background: var(--fondo);
+        border-bottom: 1px solid var(--borde);
+      }
+      .cabecera a {
+        display: inline-flex;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0 8px;
+        align-items: center;
+      }
+      .arriba {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+        background: var(--panel);
+        border-radius: 50%;
+      }
+    </style>
+  </head>
+  <body id="principio">
+    <header class="cabecera">
+      <nav aria-label="Apartados"><a href="#uno">Uno</a> <a href="#dos">Dos</a> <a href="#tres">Tres</a></nav>
+    </header>
+    <main id="contenido">
+      <h1>Una cabecera que se queda arriba</h1>
+      <h2 id="uno">Uno</h2>
+      <p>Este párrafo está aquí para que la página tenga altura y haya que bajar para leerla entera.</p>
+      <p>Al bajar, cada línea pasa por debajo de la cabecera, pero antes se ha podido leer sin estorbos.</p>
+      <p>Lo mismo ocurre con el botón fijo de la esquina: tapa un trozo distinto en cada momento.</p>
+      <p>El último párrafo deja sitio debajo, así que también se puede leer al llegar al final.</p>
+      <p>Este párrafo está aquí para que la página tenga altura y haya que bajar para leerla entera.</p>
+      <p>Al bajar, cada línea pasa por debajo de la cabecera, pero antes se ha podido leer sin estorbos.</p>
+      <h2 id="dos">Dos</h2>
+      <p>Este párrafo está aquí para que la página tenga altura y haya que bajar para leerla entera.</p>
+      <p>Al bajar, cada línea pasa por debajo de la cabecera, pero antes se ha podido leer sin estorbos.</p>
+      <p>Lo mismo ocurre con el botón fijo de la esquina: tapa un trozo distinto en cada momento.</p>
+      <p>El último párrafo deja sitio debajo, así que también se puede leer al llegar al final.</p>
+      <p>Este párrafo está aquí para que la página tenga altura y haya que bajar para leerla entera.</p>
+      <p>Al bajar, cada línea pasa por debajo de la cabecera, pero antes se ha podido leer sin estorbos.</p>
+      <h2 id="tres">Tres</h2>
+      <p>Este párrafo está aquí para que la página tenga altura y haya que bajar para leerla entera.</p>
+      <p>Al bajar, cada línea pasa por debajo de la cabecera, pero antes se ha podido leer sin estorbos.</p>
+      <p>Lo mismo ocurre con el botón fijo de la esquina: tapa un trozo distinto en cada momento.</p>
+      <p>El último párrafo deja sitio debajo, así que también se puede leer al llegar al final.</p>
+      <p>Este párrafo está aquí para que la página tenga altura y haya que bajar para leerla entera.</p>
+      <p>Al bajar, cada línea pasa por debajo de la cabecera, pero antes se ha podido leer sin estorbos.</p>
+      <a class="arriba" href="#principio"
+        ><span aria-hidden="true">↑</span><span class="solo-lectores">Volver arriba</span></a
+      >
+    </main>
+  </body>
+</html>

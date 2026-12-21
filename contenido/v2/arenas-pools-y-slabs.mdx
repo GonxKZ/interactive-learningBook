@@ -57,9 +57,9 @@ Se pide de una vez un trozo grande de memoria. Un puntero, `avail`, señala el p
 
 <Diseccion id="dis-peticion-de-hanson" />
 
-A un trozo de memoria que se reparte así, avanzando, y que se libera entero de una vez lo llamamos <Define id="arena">arena</Define>. No tiene cabeceras, porque nadie va a preguntarle cuánto medía un objeto. Tampoco lista de huecos, porque lo que se ha entregado no se puede soltar por partes. Para liberarlo todo basta con llevar `avail` al principio, y eso cuesta lo mismo con un objeto que con un millón.
+A un trozo de memoria que se reparte así, avanzando, y que se libera entero de una vez lo llamamos <Define id="arena">arena</Define>. No lleva cabeceras, porque nadie va a preguntarle cuánto medía un objeto, ni lista de huecos, porque lo entregado no se puede soltar por partes. Para liberarlo todo se lleva `avail` al principio. Cuesta lo mismo con un objeto que con un millón.
 
-Hanson contó instrucciones en el código que `lcc` generaba para un VAX. Con su arena, pedir costaba unas 8 y liberar, casi nada. *Quick fit* necesitaba al menos 15 entre pedir y liberar, y una búsqueda del primer hueco que sirva, 57 <F id="04-paper-1988-hanson-arena-1990" en="pp. 5 y 6" />. Mira lo que sale hoy de GCC al compilar su fragmento para una petición de 48 bytes, con los nombres traducidos.
+Hanson contó instrucciones en el código que `lcc` generaba para un VAX, y con su arena salían unas 8 por petición y casi nada por liberar. *Quick fit* necesitaba al menos 15 entre pedir y liberar, y una búsqueda del primer hueco que sirva, 57 <F id="04-paper-1988-hanson-arena-1990" en="pp. 5 y 6" />. Mira lo que sale hoy de GCC al compilar su fragmento para una petición de 48 bytes, con los nombres traducidos.
 
 <Salida ejemplo="arenas-pools-y-slabs/instrucciones" paso="gcc" />
 
@@ -143,9 +143,9 @@ Hay otra forma de crecer que aprovecha una cosa que ya sabes de la <C id="memori
 
 <Codigo ejemplo="arenas-pools-y-slabs/arena-que-reserva" archivo="arena.c" region="arena" />
 
-`mmap` con `PROT_NONE` aparta las direcciones sin permiso para leerlas ni escribirlas. Cuando el avance pasa de lo que ya se puede usar, `mprotect` abre otro tramo de 64 KiB. A dar ese permiso se le suele llamar *comprometer* la memoria. Y todavía no hay marcos detrás, porque el núcleo del sistema operativo los va poniendo con <C id="fallos-de-pagina">fallos de página</C> según se tocan.
+`mmap` con `PROT_NONE` aparta las direcciones sin permiso para leerlas ni escribirlas. Cuando el avance pasa de lo que ya se puede usar, `mprotect` abre otro tramo de 64 KiB. A dar ese permiso se le suele llamar *comprometer* la memoria. Y todavía no hay marcos de página detrás, porque el núcleo del sistema operativo los va poniendo con <C id="fallos-de-pagina">fallos de página</C> según se tocan.
 
-Aquí tienes la arena con sus tres medidas a la vista. Pide objetos pequeños y mira cuál de las tres se mueve en cada paso. Luego pide uno muy grande sin escribir en él.
+Aquí tienes la arena con sus tres medidas a la vista. Pide objetos pequeños, fíjate en cuál de las tres se mueve cada vez y luego pide uno muy grande sin escribir en él.
 
 <Instrumento id="ins-arena-que-reserva-direcciones" escena="avanza-sin-gastar" />
 
@@ -194,12 +194,12 @@ El jugador tiene 7 de vida porque ha recogido 7 monedas, y nadie protesta.
 
 <Salida ejemplo="arenas-pools-y-slabs/puntero-viejo" paso="arena-asan" />
 
-AddressSanitizer solo ha visto un `malloc` de 1024 bytes que sigue vivo. Que por dentro lo hayas repartido, vaciado y vuelto a repartir es cosa tuya.
+Lo único que ha visto AddressSanitizer es un `malloc` de 1024 bytes que nadie ha liberado, y de cómo lo hayas repartido por dentro no se entera.
 
   </Respuesta>
 </Predice>
 
-La norma de C tampoco tiene nada que objetar. Esos cuatro bytes contienen ahora un `int` que vale 7, `vida` es un puntero a `int` y leerlo está permitido. Con `malloc` y `free` en el lugar de `pedir` y `vaciar`, el mismo despiste es comportamiento indefinido, y AddressSanitizer lo para con un `heap-use-after-free`. Con tu propio asignador, las herramientas han dejado de ver el error.
+La norma de C tampoco pone pegas. Esos cuatro bytes contienen ahora un `int` que vale 7 y `vida` es un puntero a `int`, así que leerlo está permitido. Con `malloc` y `free` en el lugar de `pedir` y `vaciar`, el mismo despiste es comportamiento indefinido, y AddressSanitizer lo para con un `heap-use-after-free`. Con tu propio asignador, las herramientas han dejado de ver el error.
 
 Se les puede echar una mano. La biblioteca de AddressSanitizer trae dos macros, una para prohibir unos bytes y otra para volver a permitirlos. En nuestra arena no hacen nada si no se compila con `-DAVISAR`.
 
@@ -418,9 +418,9 @@ El problema era de verdad. Muchos asignadores de la época redondeaban a potenci
 
 Una caché de objetos es una estructura compartida, así que cada petición y cada liberación toman un cerrojo. En 1994 Bonwick ya apuntaba que unas listas pequeñas por procesador podrían ayudar <F id="04-paper-1994-bonwick-slab-1994" en="§7" />. Siete años más tarde volvió con ellas y con Jonathan Adams.
 
-Le pusieron a cada procesador un *cargador* (*magazine*), un array de punteros a objetos ya construidos. Pedir es sacar el último, `obj = magazine[--rounds]`, y liberar es ponerlo al final. Mientras el cargador no se vacíe ni se llene, el procesador no toca nada que sea de otro. Cuando ocurre, va a un depósito común y cambia el cargador entero, de modo que el cerrojo se paga una vez cada muchas operaciones <F id="04-paper-2001-bonwick-vmem-2001" en="§3.1" />.
+Le pusieron a cada procesador un *cargador* (*magazine*), un array de punteros a objetos ya construidos. Pedir es sacar el último, `obj = magazine[--rounds]`, y liberar es ponerlo al final. Mientras no se vacíe ni se llene, el procesador no toca nada que sea de otro, y cuando ocurre va a un depósito común y cambia el cargador entero. El cerrojo se paga una vez cada muchas operaciones <F id="04-paper-2001-bonwick-vmem-2001" en="§3.1" />.
 
-Con un solo cargador hay un caso malo, el de un programa que pide dos objetos, libera dos y vuelve a empezar justo cuando el cargador está en el límite. Lo vacía con la primera petición y necesita uno lleno para la segunda. Lo llena con la primera liberación y necesita uno vacío para la siguiente. La mitad de las operaciones acaban en el depósito, por grande que sea el cargador. Por eso cada procesador guarda dos, el que está usando y el anterior. Después de cada visita al depósito, uno está lleno y el otro vacío, y con ellos puede atender un cargador entero de peticiones o de liberaciones sin volver.
+Con un solo cargador hay un caso malo, el de un programa que pide dos objetos, libera dos y vuelve a empezar justo cuando el cargador está en el límite. La primera petición lo vacía y la segunda necesita uno lleno, y al liberar pasa lo mismo al revés, de modo que la mitad de las operaciones acaban en el depósito por grande que sea el cargador. Por eso cada procesador guarda dos, el que está usando y el anterior. Después de cada visita, uno está lleno y el otro vacío, y con eso tiene para un cargador entero de peticiones o de liberaciones antes de volver.
 
 <Epi c="observacion">En una Starfire de 16 procesadores a 333 MHz, pedir y liberar un objeto pasó de 743 a 356 ns con un solo procesador, y con 16 hilos el nuevo asignador hizo 340 veces más operaciones por segundo que el antiguo</Epi> <F id="04-paper-2001-bonwick-vmem-2001" en="§3.8" />. El capítulo siguiente cuenta por qué el antiguo se hundía de esa manera.
 
@@ -471,7 +471,7 @@ Lo que se gana es que juntar cuesta como mucho un paso por orden. Lo que se pier
 
 <Desarrolla tema="buddy-en-linux" />
 
-Linux reparte los marcos de página con un sistema buddy, y deja ver cuántos huecos hay de cada tamaño a quien lea `/proc/buddyinfo` <F id="03-especificacion-2025-linux-proc" en="§1.2, «Kernel data»" />. Cada línea es una *zona* de la memoria física. Hay dos que vienen de cuando muchos dispositivos solo sabían usar direcciones bajas <F id="03-especificacion-2025-kdoc-mm_physical_memory" en="«Introduction»" />, y casi todo lo demás está en `Normal`. Esta es esa línea en nuestra máquina, un día con mucho trabajo. Toca los números para ver qué cuenta cada uno.
+Linux reparte los marcos de página con un sistema buddy, y deja ver cuántos huecos hay de cada tamaño a quien lea `/proc/buddyinfo` <F id="03-especificacion-2025-linux-proc" en="§1.2, «Kernel data»" />. Cada línea es una *zona* de la memoria física. Hay dos que vienen de cuando muchos dispositivos solo sabían usar direcciones bajas <F id="03-especificacion-2025-kdoc-mm_physical_memory" en="«Introduction»" />, y casi todo lo demás está en `Normal`. Toca los números de esa línea, tomados de nuestra máquina un día con mucho trabajo, para ver qué cuenta cada uno.
 
 <Diseccion id="dis-buddyinfo" />
 
@@ -505,9 +505,9 @@ De lo que no se libra ninguna región es de guardar a sus muertos. Un objeto que
 
 <Desarrolla tema="asignadores-por-capas" />
 
-Si has llegado hasta aquí habrás notado que los asignadores comparten trozos. El pool es una lista de huecos puesta delante de una arena. El slab, una lista por página y una cuenta. En 2001, los mismos Berger, Zorn y McKinley propusieron escribir cada trozo una sola vez y <Hito id="ms-2001-berger-heap-layers-custom-allocators">montar asignadores apilándolos</Hito>. Su biblioteca se llama Heap Layers y está en C++ <F id="04-paper-2001-berger-heaplayers-2001" en="§3" />.
+Todos estos asignadores comparten trozos. El pool es una lista de huecos puesta delante de una arena, y el slab, una lista por página con una cuenta al lado. En 2001, los mismos Berger, Zorn y McKinley propusieron escribir cada trozo una sola vez y <Hito id="ms-2001-berger-heap-layers-custom-allocators">montar asignadores apilándolos</Hito>. Su biblioteca se llama Heap Layers y está en C++ <F id="04-paper-2001-berger-heaplayers-2001" en="§3" />.
 
-La capa de abajo pide memoria al sistema. Las demás tienen las mismas dos operaciones, `pedir` y `liberar`, y cuando no saben qué hacer se lo pasan a la que tienen debajo.
+La capa de abajo pide memoria al sistema, y las demás tienen las mismas dos operaciones, `pedir` y `liberar`. Lo que una no sabe hacer se lo pasa a la que tiene debajo.
 
 <Codigo ejemplo="arenas-pools-y-slabs/capas" archivo="capas.cpp" region="capas" />
 

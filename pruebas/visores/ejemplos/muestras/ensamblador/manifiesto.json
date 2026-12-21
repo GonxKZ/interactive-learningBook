@@ -1,0 +1,20 @@
+{
+  "id": "muestras/ensamblador",
+  "titulo": "Un programa sin biblioteca de C",
+  "archivos": ["salir.s"],
+  "pasos": [
+    {
+      "id": "montar",
+      "titulo": "Ensamblar y enlazar sin biblioteca de C",
+      "orden": "gcc -nostdlib -static salir.s -o salir",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "./salir",
+      "espera": { "clase": "termina-con", "codigo": 3, "salida": { "contiene": "hola desde ensamblador" } }
+    }
+  ],
+  "determinista": true
+}

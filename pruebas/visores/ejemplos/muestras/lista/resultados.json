@@ -1,0 +1,26 @@
+{
+  "id": "muestras/lista",
+  "huella": "67fbf76d33dfb7b80966da266944818cb91d23b9c99b8bc2058396bfd93a0526",
+  "ejecutado": "2026-12-16T02:29:28.485Z",
+  "herramientas": {
+    "gcc": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O0 lista.c -o lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "./lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "30 20 10 \n",
+      "errores": ""
+    }
+  ]
+}

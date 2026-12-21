@@ -1,0 +1,8 @@
+---
+/** Unas líneas de código dentro de una ficha. En una sola línea: dentro de `<pre>` cada espacio se ve. */
+interface Props {
+  codigo: string;
+}
+const { codigo } = Astro.props;
+---
+<pre class="ed-ficha-codigo"><code>{codigo}</code></pre>

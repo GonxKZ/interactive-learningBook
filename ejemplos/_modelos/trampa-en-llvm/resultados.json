@@ -1,0 +1,29 @@
+{
+  "id": "_modelos/trampa-en-llvm",
+  "huella": "9734e333587e887857342386e34b33058cf4f2fda5bd4c536ba8d80d759c9841",
+  "huellas": {
+    "manifiesto": "69c09c4c17bdbd7ceb33df73219cf09ab9128e3be3123b3a59990e944147eac8",
+    "archivos": [
+      {
+        "nombre": "trampa.ll",
+        "huella": "3c28af4094176281240542600203219aa5b7a2cda5dae99f663d84cb5db57c45"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T03:04:17.103Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "clang trampa.ll -o trampa && ./trampa",
+      "codigoDeSalida": null,
+      "senal": "SIGILL",
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

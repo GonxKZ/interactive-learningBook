@@ -1,0 +1,18 @@
+{
+  "id": "muestras/uso-tras-liberar",
+  "huella": "62251a7b9a5d32ad7b151ccd47c988d21296fafa34dc1de94c7a89167cefabd2",
+  "ejecutado": "2026-12-16T02:29:39.311Z",
+  "herramientas": {
+    "gcc": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "asan",
+      "orden": "gcc -std=c23 -g -fsanitize=address historial.c -o historial && ./historial",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==361703==ERROR: AddressSanitizer: heap-use-after-free on address 0x7adadf1e0018 at pc 0x5a567ba9e38a bp 0x7ffc9b21f340 sp 0x7ffc9b21f330\nREAD of size 4 at 0x7adadf1e0018 thread T0\n    #0 0x5a567ba9e389 in main historial.c:12\n    #1 0x7ebadfe2a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #2 0x7ebadfe2a717 in __libc_start_main_impl ../csu/libc-start.c:360\n    #3 0x5a567ba9e184 in _start (historial+0x1184) (BuildId: 59003a5b4b8a6e23c026554f38f7b23ae75524e5)\n\n0x7adadf1e0018 is located 8 bytes inside of 12-byte region [0x7adadf1e0010,0x7adadf1e001c)\nfreed by thread T0 here:\n    #0 0x7ebae032a3ff in free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:51\n    #1 0x5a567ba9e34a in main historial.c:11\n    #2 0x7ebadfe2a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #3 0x7ebadfe2a717 in __libc_start_main_impl ../csu/libc-start.c:360\n    #4 0x5a567ba9e184 in _start (historial+0x1184) (BuildId: 59003a5b4b8a6e23c026554f38f7b23ae75524e5)\n\npreviously allocated by thread T0 here:\n    #0 0x7ebae032b60f in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67\n    #1 0x5a567ba9e25e in main historial.c:6\n    #2 0x7ebadfe2a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #3 0x7ebadfe2a717 in __libc_start_main_impl ../csu/libc-start.c:360\n    #4 0x5a567ba9e184 in _start (historial+0x1184) (BuildId: 59003a5b4b8a6e23c026554f38f7b23ae75524e5)\n\nSUMMARY: AddressSanitizer: heap-use-after-free historial.c:12 in main\nShadow bytes around the buggy address:\n  0x7adadf1dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x7adadf1dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x7adadf1dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x7adadf1dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x7adadf1dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>0x7adadf1e0000: fa fa fd[fd]fa fa fa fa fa fa fa fa fa fa fa fa\n  0x7adadf1e0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x7adadf1e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x7adadf1e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x7adadf1e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x7adadf1e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==361703==ABORTING\n"
+    }
+  ]
+}

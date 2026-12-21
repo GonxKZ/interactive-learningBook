@@ -35,6 +35,15 @@ describe('antítesis de adorno', () => {
     ]);
   });
 
+  it('las da en el orden en que se leen', () => {
+    expect(
+      fragmentosDe(
+        antitesisDeAdorno,
+        'El objeto, no. Queda una dirección sin objeto y un objeto sin dirección.',
+      ),
+    ).toEqual(['El objeto, no', 'una dirección sin objeto y un objeto sin dirección']);
+  });
+
   it('no suma las de los campos de un archivo de datos, que no se leen seguidos', () => {
     expect(fragmentosDe(antitesisDeAdorno, dato(quiasmo), dato(eliptica))).toEqual([]);
     expect(fragmentosDe(antitesisDeAdorno, quiasmo, dato(eliptica))).toHaveLength(2);
@@ -74,6 +83,23 @@ describe('gerundio como adjetivo o como nombre', () => {
       'Es el primer sumando.',
       'El proceso, ejecutándose en segundo plano, no molesta.',
     ]);
+  });
+
+  it('conoce los nombres que acaban como un gerundio', () => {
+    const nombres =
+      'bando blando comando contrabando cuando doctorando educando examinando graduando mando multiplicando operando remiendo sumando';
+    calla(
+      gerundioComoAdjetivo,
+      nombres
+        .split(' ')
+        .flatMap((nombre) => [`Es el nuevo ${nombre}.`, `Es el nuevo ${nombre.toUpperCase()}.`]),
+    );
+  });
+
+  it('en una frase avisa de todos', () => {
+    expect(
+      fragmentosDe(gerundioComoAdjetivo, 'Uno es el núcleo esperando y otro es el disco girando.'),
+    ).toEqual(['es el núcleo esperando', 'es el disco girando']);
   });
 });
 

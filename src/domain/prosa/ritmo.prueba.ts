@@ -43,6 +43,17 @@ describe('ritmo de metrónomo', () => {
     ).toEqual([]);
   });
 
+  it('una frase que es solo código o un nombre de la ontología no corta la racha ni suma', () => {
+    const texto = `${frasesDe(3, 10)} Memoria caché. ${frasesDe(3, 10)}`;
+    const hallazgos = revisar(documento(texto), {
+      reglas: [ritmoDeMetronomo],
+      terminos: new Set(['memoria caché']),
+    });
+    expect(hallazgos.map(({ mensaje }) => mensaje)).toEqual([
+      'Empiezan 6 frases seguidas de entre 8 y 20 palabras: suenan a metrónomo.',
+    ]);
+  });
+
   it('no cuenta el código ni los nombres de la ontología al medir una frase', () => {
     const conCodigo = 'Esta frase tiene siete palabras y además `una llamada larga con muchos argumentos`.';
     expect(fragmentosDe(ritmoDeMetronomo, `${frasesDe(3, 10)} ${conCodigo} ${frasesDe(3, 10)}`)).toEqual([]);

@@ -203,6 +203,22 @@ describe('una palabra para dos cosas', () => {
       ),
     ).toEqual([]);
     expect(fragmentosDe(regla, dato('Pasa a modo núcleo.'))).toEqual([]);
+    expect(fragmentosDe(regla, 'Pasa a modo núcleo.', 'El núcleo del sistema operativo decide.')).toEqual([
+      'modo núcleo',
+    ]);
+    expect(fragmentosDe(regla, 'Pasa a modo núcleo y el núcleo del sistema operativo decide.')).toEqual([
+      'modo núcleo',
+    ]);
+  });
+
+  it('da los avisos en el orden en que se leen', () => {
+    expect(
+      fragmentosDe(
+        regla,
+        'Con PROT_NONE, mmap reserva un gigabyte en un montón de sitios.',
+        'Lo llama un montón de veces.',
+      ),
+    ).toEqual(['reserva', 'un montón de sitios', 'un montón de veces']);
   });
 
   it('marco y segmentación llevan su complemento la primera vez', () => {

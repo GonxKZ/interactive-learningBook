@@ -36,7 +36,7 @@ El primer problema fue de confianza. Si las rutinas que leen los archivos son un
 
 El segundo fue de tiempo. Una cinta tarda una eternidad en contestar, y mientras tanto el procesador no hacía nada. La salida consistió en tener varios programas en la memoria y pasar a otro cuando uno espera, la *multiprogramación* <F id="03-libro-2023-ostep-02-intro" en="pág. 14" />. Eso trajo un problema nuevo, porque ahora hay que repartir el procesador entre programas que no se conocen y que comparten la memoria.
 
-En la Universidad Técnica de Eindhoven, seis personas a media jornada construyeron uno de esos sistemas para un EL X8, una máquina holandesa con 32K palabras de memoria. Debía tragar sin parar los programas que mandaban los usuarios de la universidad <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="EWD196-0 y EWD196-1" />. En el artículo que <Hito id="ms-1968-dijkstra-the-layered-os">Edsger Dijkstra</Hito> publicó en 1968, la capa más baja del sistema, la que está pegada a la máquina, atiende a un reloj. Lo pusieron ahí, dice, para impedir que un proceso monopolice la capacidad de cálculo <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="EWD196-5" />. Más abajo nos hará falta ese mismo reloj.
+En la Universidad Técnica de Eindhoven, seis personas a media jornada construyeron uno de esos sistemas para un EL X8, una máquina holandesa con 32K palabras de memoria. Debía tragar sin parar los programas que mandaban los usuarios de la universidad <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="EWD196-0 y EWD196-1" />. En el artículo que <Hito id="ms-1968-dijkstra-the-layered-os">Edsger Dijkstra</Hito> publicó en 1968, la capa más baja del sistema, la que está pegada a la máquina, atiende a un reloj. Lo pusieron ahí, dice, para impedir que un <T id="proceso" adelanto="un programa que se está ejecutando, con su memoria y todo lo que lleva entre manos">proceso</T> monopolice la capacidad de cálculo <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="EWD196-5" />. Más abajo nos hará falta ese mismo reloj.
 
 La protección tardó en llegar a todas partes. La segunda versión de Unix corría en una PDP-11/20 a la que sus autores llaman, sin más, «desprotegida» <F id="03-paper-1974-ritchie-unix-1974" en="pág. 365" />, y años más tarde DOS dejaba que un programa escribiera encima de la memoria de otro <F id="03-libro-2023-ostep-02-intro" en="pág. 15" />. Un fallo de cualquiera era un fallo de todos.
 
@@ -58,7 +58,7 @@ Quien reparte necesita que se le obedezca. Según los apuntes del curso de siste
 
 Casi todo lo que llamamos sistema operativo son programas corrientes. Lo es la terminal, lo es el intérprete de órdenes que lee lo que escribes en ella, y lo son los servicios que arrancan con la máquina. La biblioteca de C ni siquiera es un programa. Es código que se carga dentro del tuyo.
 
-El <Define id="nucleo-del-sistema-operativo">núcleo</Define> del sistema operativo (*kernel*) es la parte que corre con permiso para todo. En la máquina de estas pruebas es un archivo de 17 MB, `/boot/vmlinuz-7.0.0-48-generic`, que se carga al encenderla y se queda en la memoria hasta que la apagas. Se llama igual que los <T id="nucleo-de-procesador">núcleos del procesador</T> y es otra cosa. Aquí, «núcleo» a secas es siempre el programa, y cuando hable de los otros diré «procesadores».
+El <Define id="nucleo-del-sistema-operativo">núcleo</Define> del sistema operativo (*kernel*) es la parte que corre con permiso para todo. En la máquina de estas pruebas es un archivo comprimido de 17 MB, `/boot/vmlinuz-7.0.0-48-generic`, que se carga al encenderla y se queda en la memoria hasta que la apagas. Se llama igual que los <T id="nucleo-de-procesador">núcleos del procesador</T> y es otra cosa. Aquí, «núcleo» a secas es siempre el programa, y cuando hable de los otros diré «procesadores».
 
 Para ver la frontera basta un programa que salude:
 
@@ -169,7 +169,7 @@ Guardar `cs` y guardar la dirección de la tabla son dos copias de unos pocos by
 
 ### Quién te ha parado
 
-Hasta aquí el que decía que no era siempre el procesador. Prueba ahora a llegar al disco. En los PC antiguos, al controlador del disco se le daban órdenes con la instrucción `out`, que escribe en un número de puerto, y el del estado y las órdenes era el `0x1f7` <F id="03-libro-2018-xv6-x86-rev11" en="cap. 3, «Code: Disk driver»" />. El segundo programa va por las buenas y pide abrir un archivo, `/etc/shadow`, donde Linux guarda las contraseñas cifradas.
+Hasta aquí el que decía que no era siempre el procesador. Prueba ahora a llegar al disco. En los PC antiguos, al controlador del disco se le daban órdenes con la instrucción `out`, que escribe en un número de puerto, y el puerto por el que daba su estado y recibía las órdenes era el `0x1f7` <F id="03-libro-2018-xv6-x86-rev11" en="cap. 3, «Code: Disk driver»" />. La orden `0x30` es la de escribir un sector. El segundo programa va por las buenas y pide abrir un archivo, `/etc/shadow`, donde están las huellas de las contraseñas.
 
 <Codigo ejemplo="nucleo-y-privilegios/llegar-al-disco" archivo="puerto.c" />
 
@@ -337,7 +337,7 @@ El precio está en la misma frase. Si no hay fronteras, un fallo en cualquier pa
 
 <Salida ejemplo="nucleo-y-privilegios/modulos" paso="contar" />
 
-Los dos más grandes son los de las dos tarjetas gráficas, que entre los dos pasan de 34 MiB. Todo ese código corre en el nivel 0. Un puntero equivocado en el controlador del wifi puede escribir encima de la lista de programas, y el procesador lo verá bien, porque quien escribe tiene permiso. Cuando el núcleo descubre que algo suyo está mal, lo prudente es parar la máquina entera antes que seguir con datos rotos. En xv6 la función que lo hace se llama `panic` <F id="03-libro-2025-xv6-riscv-rev5" en="§2.7, pág. 29" />, y en Linux también.
+Los dos más grandes son los de las dos tarjetas gráficas, que entre los dos pasan de 34 MiB. Todo ese código corre en el nivel 0. Un <T id="puntero" adelanto="una variable que guarda una dirección de memoria">puntero</T> equivocado en el controlador del wifi puede escribir encima de la lista de programas, y el procesador lo verá bien, porque quien escribe tiene permiso. Cuando el núcleo descubre que algo suyo está mal, lo prudente es parar la máquina entera antes que seguir con datos rotos. En xv6 la función que lo hace se llama `panic` <F id="03-libro-2025-xv6-riscv-rev5" en="§2.7, pág. 29" />, y en Linux también.
 
 <Nota titulo="Código de usuario dentro del núcleo">
 
@@ -349,7 +349,7 @@ Linux admite además unos programas pequeños, los de eBPF, que se cargan desde 
 
 <Desarrolla tema="micronucleo" />
 
-Un *micronúcleo* deja dentro lo mínimo y saca lo demás a programas corrientes. Los de la familia L4 se quedan con los espacios de memoria separados, los hilos y una manera de mandarse mensajes, y poco más. En los apuntes del MIT son unas 13 000 líneas y unas pocas decenas de llamadas, cuando Linux pasa de trescientas. No tienen archivos, ni red, ni controladores <F id="03-guia_curso-2024-mit-61810-l-org" en="«L4»" />.
+Un *micronúcleo* deja dentro lo mínimo y saca lo demás a programas corrientes. Los de la familia L4 se quedan con los espacios de memoria separados, los <T id="hilo" adelanto="cada una de las listas de instrucciones que un programa puede tener en marcha a la vez">hilos</T> y una manera de mandarse mensajes, y poco más. En los apuntes del MIT son unas 13 000 líneas y unas pocas decenas de llamadas, cuando Linux pasa de trescientas. No tienen archivos, ni red, ni controladores <F id="03-guia_curso-2024-mit-61810-l-org" en="«L4»" />.
 
 Leer un archivo se convierte entonces en una conversación. Tu programa le manda un mensaje al servidor de archivos, que es un programa como el tuyo, y el servidor le manda otro al del disco. El núcleo solo lleva los mensajes. Si el servidor de archivos se estrella, se cae un programa, y se puede volver a arrancar.
 
@@ -367,7 +367,7 @@ Aun así, en los ordenadores corrientes no ganaron. Los mismos apuntes dicen dó
 
 Los dos bandos discuten dónde poner los archivos y dan por hecho que alguien tiene que ofrecerlos. En 1995, <Hito id="ms-1995-engler-exokernel-uvm">Dawson Engler, Frans Kaashoek y James O'Toole</Hito>, del MIT, se preguntaron por qué. Un archivo es una decisión sobre cómo se coloca algo en el disco, y a una base de datos esa decisión le estorba, porque ella sabe mejor qué va a leer después.
 
-Su *exonúcleo* solo hace la parte que nadie más puede hacer, que es comprobar de quién es cada cosa. Reparte bloques de disco, páginas de memoria y trozos de tiempo, con sus números de verdad a la vista, y vigila que nadie toque lo que no es suyo. No sabe qué es un archivo. Los archivos, los procesos y la memoria virtual los pone una biblioteca enlazada con cada programa, que puede ser distinta para cada uno, y de la que el núcleo no se fía. Los autores lo resumen como separar la protección de la gestión <F id="03-paper-1995-engler-exokernel-1995" en="pág. 1" />.
+Su *exonúcleo* solo hace la parte que nadie más puede hacer, que es comprobar de quién es cada cosa. Reparte bloques de disco, páginas de memoria y trozos de tiempo, con sus números de verdad a la vista, y vigila que nadie toque lo que no es suyo. No sabe qué es un archivo. Los archivos, los procesos y la <T id="memoria-virtual" adelanto="hacer que cada programa vea sus propias direcciones, que el procesador convierte en las de la memoria que hay">memoria virtual</T> los pone una biblioteca enlazada con cada programa, que puede ser distinta para cada uno, y de la que el núcleo no se fía. Los autores lo resumen como separar la protección de la gestión <F id="03-paper-1995-engler-exokernel-1995" en="pág. 1" />.
 
 La dificultad es comprobar sin entender. Un ejemplo es la red. Llega un paquete y hay que dárselo a su dueño, pero el exonúcleo no sabe de protocolos. Lo que hace es aceptar de cada programa, por adelantado, una función que mira un paquete y dice si es suyo, y pasársela a los que lleguen. Decide de quién es algo una vez, al principio, y después solo mira <F id="03-paper-1995-engler-exokernel-1995" en="pág. 4" />.
 
@@ -395,7 +395,7 @@ Lo que hacen los programas que corren encima no entra en la cuenta. Si el servid
 
 El núcleo es un programa que se ejecuta en todos los procesadores a la vez, y sus datos son los mismos en todos. Si dos programas que no tienen nada que ver abren cada uno su archivo, puede que los dos acaben esperando por la misma lista interna.
 
-En 2010, Silas Boyd-Wickizer y otras seis personas del MIT pusieron siete aplicaciones en una máquina de 48 procesadores para ver si Linux aguantaba o si había que empezar de cero con otro diseño. Con uno de los programas, el servidor de correo Exim, el desplome era total. Al pasar de cierto número de procesadores, cada uno despachaba cada vez menos mensajes, hasta casi ninguno. La culpa era sobre todo de un solo cerrojo, el que protegía la tabla de los sistemas de archivos montados, que se consultaba decenas de veces por mensaje <F id="03-paper-2010-boyd-wickizer-linux-2010" en="§5.2, fig. 4" />.
+En 2010, Silas Boyd-Wickizer y otras seis personas del MIT pusieron siete aplicaciones en una máquina de 48 procesadores para ver si Linux aguantaba o si había que empezar de cero con otro diseño. Con uno de los programas, el servidor de correo Exim, el desplome era total. Al pasar de cierto número de procesadores, cada uno despachaba cada vez menos mensajes, hasta casi ninguno. La culpa era sobre todo de un solo *cerrojo*, una marca en la memoria que deja pasar a uno y hace esperar a los demás. Era el que protegía la tabla de los sistemas de archivos montados, que se consultaba decenas de veces por mensaje <F id="03-paper-2010-boyd-wickizer-linux-2010" en="§5.2, fig. 4" />.
 
 Arreglarlo no pidió nada exótico. Un caso típico es el de un contador que dice cuántos están usando algo. Si 48 procesadores le suman y le restan sin parar, la línea de caché que lo contiene no hace más que viajar de uno a otro. La solución fue darle a cada procesador unos cuantos usos en reserva. Con el contador común en 10 y tres en la reserva de un procesador, los siguientes tres usos de ese procesador salen de su reserva y el contador común ni se entera. Cuando alguien necesita saber si de verdad hay cero usos, suma las reservas y las descuenta <F id="03-paper-2010-boyd-wickizer-linux-2010" en="§4.3, fig. 2" />.
 

@@ -177,8 +177,8 @@ describe('abrir la biblioteca de verdad', () => {
     expect(arista('e-239')?.porQue).not.toContain('LLVM');
     expect(arista('e-143')?.porQue).toContain('retrorreferencias');
     expect(biblioteca.correcciones.get('e-123')?.map((c) => c.clase)).toEqual(['contenido']);
-    expect(biblioteca.correcciones.size).toBe(269);
-    expect([...biblioteca.correcciones.values()].flat()).toHaveLength(387);
+    expect(biblioteca.correcciones.size).toBe(442);
+    expect([...biblioteca.correcciones.values()].flat()).toHaveLength(658);
   });
 
   it('no enlaza como suyo el archivo que es de otra obra y dice por qué', () => {
@@ -186,12 +186,13 @@ describe('abrir la biblioteca de verdad', () => {
       '03-paper-2022-didona-iouring-2022',
       '03-paper-2022-weiner-tmo-2022',
       '03-paper-2019-panwar-hawkeye-2019',
+      '17-2008-volkov-demmel-gpus-dense-la-sc08',
     ]) {
       const obra = biblioteca.recursos.get(id);
       expect(obra?.archivo).toBeNull();
-      expect(obra?.url).toMatch(/^https:\/\/doi\.org\/10\.1145\//u);
+      expect(obra?.url).toMatch(/^https:\/\/doi\.org\/10\.1(?:109|145)\//u);
       const archivo = biblioteca.correcciones.get(id)?.find((c) => c.campo === 'archivo');
-      expect(archivo?.motivo).toMatch(/otro artículo/u);
+      expect(archivo?.motivo).toMatch(/otro (?:artículo|trabajo)/u);
       expect(archivo?.decia).toMatch(/\.pdf$/u);
     }
     expect(biblioteca.recursos.get('03-paper-2019-amit-abis-2019')?.titulo).toMatch(/^JumpSwitches/u);

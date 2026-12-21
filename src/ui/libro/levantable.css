@@ -13,10 +13,6 @@
     aspect-ratio: var(--proporcion);
   }
 
-  .levantable canvas {
-    z-index: 2;
-  }
-
   /* Con el dibujo levantado manda el lienzo. La estampa sigue ahí para quien imprima. */
   .levantable[data-levantada] .estampa {
     visibility: hidden;
@@ -48,35 +44,22 @@
     text-decoration-thickness: 2px;
   }
 
-  .levantable[data-abierta] .tocar span {
-    visibility: hidden;
-  }
-
-  .levantable[data-abierta] .tocar {
-    cursor: grab;
-    touch-action: pan-y;
-  }
-
-  .levantable[data-girando] .tocar {
-    cursor: grabbing;
-  }
-
   /* — El pie ————————————————————————————————————————————————— */
-  .levantable .pie {
+  .pie {
+    container: pie / inline-size;
     clear: both;
     position: relative;
-    z-index: 3;
     font: var(--cuerpo-interfaz) / 1.5 var(--letra-interfaz);
     color: var(--tinta-secundaria);
   }
 
-  .levantable .piezas {
+  .pie .piezas {
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .levantable .piezas li {
+  .pie .piezas li {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--e1) var(--e6);
@@ -84,37 +67,37 @@
     border-block-start: var(--trazo) solid var(--linea);
   }
 
-  .levantable .piezas p {
+  .pie .piezas p {
     margin: 0;
     text-wrap: pretty;
   }
 
-  .levantable .nombre {
+  .pie .nombre {
     color: var(--tinta);
     font: var(--peso-fuerte) var(--titulo-3) / 1.2 var(--letra-prosa);
   }
 
-  .levantable .nombre i {
+  .pie .nombre i {
     display: block;
     color: var(--tinta-tenue);
     font: var(--peso-normal) var(--cuerpo-nota) / 1.5 var(--letra-interfaz);
   }
 
-  .levantable .que {
+  .pie .que {
     color: var(--tinta);
   }
 
-  .levantable .sin b {
+  .pie .sin b {
     color: var(--tinta);
     font-weight: var(--peso-fuerte);
   }
 
   /* Con JavaScript, todas ocupan el mismo sitio y se ve una: el pie mide siempre lo que la más larga. */
-  .levantable[data-viva] .piezas {
+  .pie[data-viva] .piezas {
     display: grid;
   }
 
-  .levantable[data-viva] .piezas li {
+  .pie[data-viva] .piezas li {
     grid-area: 1 / 1;
     align-content: start;
     border: 0;
@@ -127,7 +110,7 @@
       visibility 0s 90ms;
   }
 
-  .levantable[data-viva] .piezas li[data-presente] {
+  .pie[data-viva] .piezas li[data-presente] {
     visibility: visible;
     opacity: 1;
     translate: 0 0;
@@ -137,22 +120,22 @@
       visibility 0s 80ms;
   }
 
-  @container pagina (min-width: 46rem) {
-    .levantable .piezas li {
+  @container pie (min-width: 46rem) {
+    .pie .piezas li {
       grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) minmax(0, 1fr);
     }
 
-    .levantable .nombre {
+    .pie .nombre {
       grid-row: span 2;
     }
 
-    .levantable .sin {
+    .pie .sin {
       grid-column: 2 / -1;
     }
   }
 
   /* — El mando: una regla que va del papel a la última pieza ————————————————— */
-  .levantable .mando {
+  .pie .mando {
     display: flex;
     align-items: center;
     gap: var(--e2);
@@ -160,7 +143,7 @@
     border-block-start: var(--trazo) solid var(--linea);
   }
 
-  .levantable .mando button {
+  .pie .mando button {
     display: grid;
     place-items: center;
     min-inline-size: 2.75rem;
@@ -173,12 +156,12 @@
     cursor: pointer;
   }
 
-  .levantable .mando button:disabled {
+  .pie .mando button:disabled {
     color: var(--linea-firme);
     cursor: default;
   }
 
-  .levantable .mando svg {
+  .pie .mando svg {
     inline-size: 1rem;
     block-size: 1rem;
     fill: none;
@@ -188,7 +171,7 @@
     stroke-linejoin: round;
   }
 
-  .levantable .mando input {
+  .pie .mando input {
     --muesca: calc((100% - 1rem) / var(--paradas));
     flex: 1;
     min-inline-size: 0;
@@ -202,7 +185,7 @@
     cursor: ew-resize;
   }
 
-  .levantable .mando input::-webkit-slider-thumb {
+  .pie .mando input::-webkit-slider-thumb {
     appearance: none;
     inline-size: 1rem;
     block-size: 1rem;
@@ -211,7 +194,7 @@
     background: var(--acento);
   }
 
-  .levantable .mando input::-moz-range-thumb {
+  .pie .mando input::-moz-range-thumb {
     inline-size: 1rem;
     block-size: 1rem;
     border: 0;
@@ -219,11 +202,57 @@
     background: var(--acento);
   }
 
-  /* — El hilo: del nombre a su pieza, con un halo de papel para que no se pierda sobre la trama ——— */
-  .levantable .hilo {
+  /* — La lámina abierta: la ventana entera, con la página detrás, lejos ————————————— */
+  html[data-lamina-abierta] {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  .escenario {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .escenario[data-girando] {
+    cursor: grabbing;
+  }
+
+  .escenario .marco {
+    position: absolute;
+  }
+
+  .escenario .pie {
+    position: absolute;
+    inset-block-start: 0;
+    cursor: auto;
+    user-select: text;
+    touch-action: auto;
+  }
+
+  .escenario .rotulo {
+    position: absolute;
+    inset: 0 auto auto 0;
+    margin: 0;
+    padding-block-end: 0.2em;
+    color: var(--tinta);
+    font: var(--peso-normal) clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem) / 1.1 var(--letra-prosa);
+    white-space: nowrap;
+    /* Un halo de papel, por si el nombre cae encima de algo. */
+    text-shadow:
+      0 0 3px var(--papel),
+      0 0 3px var(--papel),
+      0 0 6px var(--papel),
+      0 0 12px var(--papel);
+    pointer-events: none;
+  }
+
+  .escenario .hilo {
     position: absolute;
     inset: 0;
-    z-index: 3;
     inline-size: 100%;
     block-size: 100%;
     overflow: visible;
@@ -231,17 +260,17 @@
     fill: none;
   }
 
-  .levantable .hilo .halo {
+  .hilo .halo {
     stroke: var(--papel);
     stroke-width: 5;
   }
 
-  .levantable .hilo .trazo {
+  .hilo .trazo {
     stroke: var(--acento);
     stroke-width: 1.5;
   }
 
-  .levantable .hilo circle {
+  .hilo circle {
     fill: var(--acento);
     stroke: var(--papel);
     stroke-width: 2;
@@ -270,16 +299,14 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .levantable[data-viva] .piezas li,
-    .levantable[data-viva] .piezas li[data-presente] {
+    .pie[data-viva] .piezas li,
+    .pie[data-viva] .piezas li[data-presente] {
       transition: none;
     }
   }
 
   @media print {
-    .levantable .mando,
-    .levantable canvas,
-    .levantable .hilo,
+    .pie .mando,
     .levantable .tocar {
       display: none;
     }
@@ -288,11 +315,11 @@
       visibility: visible;
     }
 
-    .levantable[data-viva] .piezas {
+    .pie[data-viva] .piezas {
       display: block;
     }
 
-    .levantable[data-viva] .piezas li {
+    .pie[data-viva] .piezas li {
       visibility: visible;
       opacity: 1;
       translate: none;

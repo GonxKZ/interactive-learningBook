@@ -1,7 +1,7 @@
 ---
 // Página de prueba del equipo Libro. No se publica: se quita antes del PR.
 import lamina from '#contenido/laminas/lam-organizacion-de-la-dram/lamina.ts';
-import { modulo } from '#contenido/montajes/modulo.ts';
+import { guion } from '#contenido/laminas/lam-organizacion-de-la-dram/guion.ts';
 import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
 import tokens from '#ui/estilo/tokens.css?inline';
 import Levantable from '#ui/libro/Levantable.astro';
@@ -21,7 +21,7 @@ import '#ui/libro/impresa.css';
   <body>
     <main class="impresa" data-pagina>
       <h1>Qué hay en un módulo de memoria</h1>
-      <Levantable lamina={lamina} montaje={modulo} nombre="modulo" entero="modulo" alto={430}>
+      <Levantable lamina={lamina} guion={guion}>
         <p>
           Cuando se dice que un ordenador tiene «dos gigas de memoria», se habla de una placa como esta. Mide
           lo que un bolígrafo y se cambia con las manos. Dentro caben 17 179 869 184 celdas, y en cada una hay

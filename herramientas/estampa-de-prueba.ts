@@ -5,7 +5,7 @@ import type { Montaje } from '#dominio/montaje/montaje.ts';
 const [, , ruta = '', nombre = '', salida = '', medida = '880x420'] = process.argv;
 const [ancho = 880, alto = 420] = medida.split('x').map(Number);
 const modulo: Record<string, Montaje> = await import(ruta);
-const montaje = modulo[nombre];
+const montaje = nombre === 'guion' ? (await import(ruta)).guion.montajeEn(0) : modulo[nombre];
 if (montaje === undefined) throw new Error(`No hay ${nombre}`);
 const t = performance.now();
 const { svg, trazos } = grabar(montaje, { ancho, alto, titulo: nombre });

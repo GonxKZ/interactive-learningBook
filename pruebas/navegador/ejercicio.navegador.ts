@@ -9,10 +9,11 @@ import { escaparate } from '../editorial/escaparate.ts';
 import { abrirConModulos } from './modulos.ts';
 
 test.describe.configure({ mode: 'serial' });
+let muestra = '';
 let cuerpo = '';
 test.beforeAll(async () => {
   test.setTimeout(120_000);
-  const muestra = await escaparate('/src/ui/editorial/Ejercicio.muestra.astro');
+  muestra = await escaparate('/src/ui/editorial/Ejercicio.muestra.astro');
   // Un almacén de juguete que sobrevive a una recarga, en el sitio del que conecta la página de lectura.
   cuerpo = `${muestra}<script type="module">
     import { conectarProgreso } from '#ui/armazon/progreso.ts';
@@ -94,6 +95,28 @@ test('la respuesta y si salió se recuerdan al volver a la página, y se pueden 
   await expect.poll(() => marcas(page)).toBe('[]');
 });
 
+test('lo último que se escribe no se pierde aunque se recargue o se cambie de página enseguida', async ({
+  page,
+}) => {
+  // Con el almacén de verdad: IndexedDB tarda, y es ahí donde se perdía.
+  const conAlmacen = `${muestra}<script type="module">
+    import { almacenDeProgreso } from '#infra/navegador/progreso.ts';
+    import { conectarProgreso } from '#ui/armazon/progreso.ts';
+    conectarProgreso(almacenDeProgreso);
+  </script>`;
+  const caja = page.locator('#ejercicio-dos-contadores textarea');
+  await abrirConModulos(page, conAlmacen);
+  await caja.fill('');
+  await caja.pressSequentially('escribo sin parar');
+  await page.reload();
+  await expect(caja).toHaveValue('escribo sin parar');
+  await caja.press('End');
+  await caja.pressSequentially(' y me voy');
+  await page.goto('about:blank');
+  await page.goBack();
+  await expect(caja).toHaveValue('escribo sin parar y me voy');
+});
+
 test('lo escrito se guarda sin salir de la caja', async ({ page }) => {
   await abrir(page);
   await page.locator('#ejercicio-dos-contadores textarea').pressSequentially('int n;');
@@ -160,12 +183,21 @@ test('sin JavaScript se leen el enunciado, las pistas y la solución, y no se of
   await contexto.close();
 });
 
-test('al imprimir salen las pistas y la solución, y nada que pulsar', async ({ page }) => {
+test('al imprimir solo sale lo que el lector tiene abierto, y nada que pulsar', async ({ page }) => {
   await abrir(page, 768);
-  await page.emulateMedia({ media: 'print' });
   const ejercicio = page.locator('#ejercicio-cuenta-los-objetos');
-  await expect(ejercicio.getByText('Falta una:')).toBeVisible();
-  await expect(ejercicio.getByText('En el momento más hondo')).toBeVisible();
+  const [pista, solucion] = [ejercicio.getByText('Cuenta primero'), ejercicio.getByText('En el momento más')];
+  await page.emulateMedia({ media: 'print' });
+  await expect(ejercicio.getByText('¿Cuántos viven a la vez')).toBeVisible();
+  await expect(pista).toBeHidden();
+  await expect(solucion).toBeHidden();
+  await expect(ejercicio.getByText('La solución')).toBeHidden();
   await expect(ejercicio.locator('textarea')).toBeHidden();
+
+  await page.emulateMedia({ media: 'screen' });
+  await ejercicio.getByText('La solución').click();
+  await page.emulateMedia({ media: 'print' });
+  await expect(solucion).toBeVisible();
+  await expect(pista).toBeHidden();
   await expect(ejercicio.getByRole('button', { name: 'Todavía no' })).toBeHidden();
 });

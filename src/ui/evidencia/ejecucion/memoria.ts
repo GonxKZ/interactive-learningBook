@@ -161,3 +161,13 @@ export function esTexto(dato: DatoEnMemoria): boolean {
     dato.partes.length === 0 && dato.bytes > 0 && (dato.valor.startsWith('"') || dato.tipo.endsWith(']'))
   );
 }
+
+/** Los datos que no se dividen más, en orden: los que de verdad ocupan bytes. */
+export function hojas(dato: DatoEnMemoria): readonly DatoEnMemoria[] {
+  return dato.partes.length === 0 ? [dato] : dato.partes.flatMap(hojas);
+}
+
+/** También uno nulo o sin valor: lo dice su tipo. */
+export function esPuntero(dato: DatoEnMemoria): boolean {
+  return dato.partes.length === 0 && (dato.apuntaA !== null || /[*&]\s*(?:const)?$/u.test(dato.tipo));
+}

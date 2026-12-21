@@ -1,0 +1,220 @@
+/**
+ * La memoria a escala: reparte los datos de una zona en filas de ocho bytes, cada uno en su columna.
+ *
+ * Es lo que hace un volcado hexadecimal, con nombres. Las direcciones crecen hacia abajo y hacia la
+ * derecha; un `int` ocupa media fila y un puntero, la fila entera. Los bytes que no son de nadie se ven.
+ */
+import type { DatoEnMemoria, TramoDeMemoria } from '#dominio/evidencia/evidencia.ts';
+import { esTexto } from './memoria.ts';
+
+export const PALABRA = 8;
+
+/** Lo que un dato ocupa de una fila. Un dato largo tiene una pieza en cada una de sus filas. */
+export interface PiezaDeFila {
+  readonly dato: DatoEnMemoria;
+  /** El nombre dentro de su compuesto: `[2]`, `x`, `[0].x`. */
+  readonly nombre: string;
+  /** El primer byte del dato que hay en esta fila. */
+  readonly byte: number;
+  /** Columna, de 0 a 7, y cuántas ocupa. */
+  readonly x: number;
+  readonly ancho: number;
+}
+
+export interface FilaDeDatos {
+  readonly clase: 'datos';
+  readonly desplazamiento: number;
+  readonly piezas: readonly PiezaDeFila[];
+  /** Bytes entre dos datos que no son de ninguno. */
+  readonly rellenos: readonly { readonly x: number; readonly ancho: number }[];
+  /** Los compuestos y los textos que empiezan en esta fila, con la columna de su nombre. */
+  readonly rotulos: readonly { readonly dato: DatoEnMemoria; readonly x: number }[];
+}
+
+export type Fila =
+  | FilaDeDatos
+  /** Bytes seguidos en los que no hay ningún dato con nombre. */
+  | { readonly clase: 'hueco'; readonly desplazamiento: number; readonly bytes: number }
+  /** Elementos que no se enseñan para que quepa lo demás. */
+  | {
+      readonly clase: 'resto';
+      readonly de: DatoEnMemoria;
+      readonly cuantos: number;
+      readonly lugar: 'antes' | 'despues';
+    };
+
+export interface OpcionesDeFilas {
+  /** Lo que ocupa la zona entera. Por omisión, del primer dato al último. */
+  readonly tramo?: TramoDeMemoria | undefined;
+  /** El compuesto que ocupa la zona entera y cuyo nombre ya se dice en otra parte. */
+  readonly sinRotulo?: string | undefined;
+  /** Cuántas filas seguidas puede ocupar un mismo compuesto. */
+  readonly maximo: number;
+  /** El dato que hay que enseñar aunque caiga en lo que se recorta. */
+  readonly interes?: string | null | undefined;
+}
+
+interface Hoja {
+  readonly dato: DatoEnMemoria;
+  readonly nombre: string;
+  /** El dato suelto del que sale: él mismo, si no es parte de otro. */
+  readonly raiz: DatoEnMemoria;
+}
+
+function hojasDe(dato: DatoEnMemoria, raiz: DatoEnMemoria, prefijo: string): readonly Hoja[] {
+  if (dato.partes.length === 0) return [{ dato, raiz, nombre: prefijo === '' ? dato.nombre : prefijo }];
+  return dato.partes.flatMap((parte) => {
+    const union = prefijo === '' || parte.nombre.startsWith('[') ? '' : '.';
+    return hojasDe(parte, raiz, `${prefijo}${union}${parte.nombre}`);
+  });
+}
+
+const palabraDe = (desplazamiento: number): number => Math.floor(desplazamiento / PALABRA) * PALABRA;
+
+/** Tiene un nombre que no cabe en sus casillas: va encima, como el título de una columna. */
+const llevaRotulo = (dato: DatoEnMemoria): boolean => dato.partes.length > 0 || esTexto(dato);
+
+/** Un dato por fila, sin escala: lo que se puede hacer si el lenguaje no dice qué ocupa cada cosa. */
+function sinEscala(hojas: readonly Hoja[]): readonly Fila[] {
+  return hojas.map(({ dato, nombre }, lugar) => ({
+    clase: 'datos',
+    desplazamiento: lugar * PALABRA,
+    piezas: [{ dato, nombre, byte: 0, x: 0, ancho: PALABRA }],
+    rellenos: [],
+    rotulos: [],
+  }));
+}
+
+function rellenosDe(piezas: readonly PiezaDeFila[]): readonly { x: number; ancho: number }[] {
+  const libres: { x: number; ancho: number }[] = [];
+  let x = 0;
+  for (const pieza of piezas) {
+    if (pieza.x > x) libres.push({ x, ancho: pieza.x - x });
+    x = Math.max(x, pieza.x + pieza.ancho);
+  }
+  if (x < PALABRA) libres.push({ x, ancho: PALABRA - x });
+  return libres;
+}
+
+/** Cuántos elementos (o caracteres, en un texto) enseñan unas filas. */
+function cuantosHay(filas: readonly FilaDeDatos[], raiz: DatoEnMemoria): number {
+  return filas.reduce(
+    (suma, { piezas }) =>
+      suma + (esTexto(raiz) ? piezas.reduce((bytes, { ancho }) => bytes + ancho, 0) : piezas.length),
+    0,
+  );
+}
+
+function elementosDe(raiz: DatoEnMemoria): number {
+  const [primera] = raiz.partes;
+  if (esTexto(raiz)) return raiz.bytes;
+  // En una estructura, o si no se sabe lo que ocupa cada parte, están todas.
+  if (primera?.nombre !== '[0]' || primera.bytes === 0) return 0;
+  return Math.round(raiz.bytes / primera.bytes) * hojasDe(primera, primera, '').length;
+}
+
+/** Si un compuesto es largo, solo las filas que rodean lo que interesa, y cuánto queda a cada lado. */
+function recortar(
+  filas: readonly FilaDeDatos[],
+  raiz: DatoEnMemoria,
+  { maximo, interes }: OpcionesDeFilas,
+): readonly Fila[] {
+  const total = Math.max(elementosDe(raiz), cuantosHay(filas, raiz));
+  const resto = (cuantos: number, lugar: 'antes' | 'despues'): readonly Fila[] =>
+    cuantos > 0 ? [{ clase: 'resto', de: raiz, cuantos, lugar }] : [];
+  const visibles = Math.min(filas.length, maximo);
+  const lugar = filas.findIndex(({ piezas }) => piezas.some(({ dato }) => dato.id === interes));
+  const ultima = Math.max(visibles, Math.min(filas.length, lugar + 2));
+  const primera = ultima - visibles;
+  const [titulo] = filas;
+  return [
+    ...resto(cuantosHay(filas.slice(0, primera), raiz), 'antes'),
+    // El nombre del compuesto va siempre en la primera fila que se ve.
+    ...filas
+      .slice(primera, ultima)
+      .map((fila, i) => (i === 0 && primera > 0 ? { ...fila, rotulos: titulo?.rotulos ?? [] } : fila)),
+    ...resto(total - cuantosHay(filas.slice(0, ultima), raiz), 'despues'),
+  ];
+}
+
+export function filasDe(datos: readonly DatoEnMemoria[], opciones: OpcionesDeFilas): readonly Fila[] {
+  const hojas = datos.flatMap((dato) => hojasDe(dato, dato, ''));
+  const medidas = hojas.filter(({ dato }) => dato.bytes > 0);
+  if (medidas.length === 0 && hojas.length > 0) return sinEscala(hojas);
+  if (medidas.length === 0 && opciones.tramo === undefined) return [];
+
+  const inicio = palabraDe(
+    opciones.tramo?.desde ?? Math.min(...medidas.map(({ dato }) => dato.desplazamiento)),
+  );
+  const fin =
+    opciones.tramo?.hasta ?? Math.max(...medidas.map(({ dato }) => dato.desplazamiento + dato.bytes));
+
+  // Cada hoja, partida por palabras. Lo que comparte bytes con otra (una unión) va en una fila aparte.
+  const capas = new Map<number, PiezaDeFila[][]>();
+  const raices = new Map<string, DatoEnMemoria>();
+  for (const { dato, nombre, raiz } of medidas) {
+    raices.set(dato.id, raiz);
+    const final = dato.desplazamiento + dato.bytes;
+    for (let palabra = palabraDe(dato.desplazamiento); palabra < final; palabra += PALABRA) {
+      const desde = Math.max(palabra, dato.desplazamiento);
+      const ancho = Math.min(palabra + PALABRA, final) - desde;
+      const pieza = { dato, nombre, byte: desde - dato.desplazamiento, x: desde - palabra, ancho };
+      const deEsta = capas.get(palabra) ?? [];
+      capas.set(palabra, deEsta);
+      const libre = deEsta.find((capa) =>
+        capa.every((otra) => pieza.x >= otra.x + otra.ancho || otra.x >= pieza.x + pieza.ancho),
+      );
+      if (libre === undefined) deEsta.push([pieza]);
+      else libre.push(pieza);
+    }
+  }
+
+  const rotulosDe = (piezas: readonly PiezaDeFila[]): FilaDeDatos['rotulos'] =>
+    piezas.flatMap(({ dato, x, byte }) => {
+      const raiz = raices.get(dato.id) ?? dato;
+      const empieza = byte === 0 && raiz.desplazamiento === dato.desplazamiento;
+      return empieza && llevaRotulo(raiz) && raiz.id !== opciones.sinRotulo ? [{ dato: raiz, x }] : [];
+    });
+
+  const filas: Fila[] = [];
+  let seguidas: FilaDeDatos[] = [];
+  let compuesto: DatoEnMemoria | null = null;
+  let hueco = 0;
+  const cerrar = (): void => {
+    filas.push(...(compuesto === null ? seguidas : recortar(seguidas, compuesto, opciones)));
+    seguidas = [];
+    compuesto = null;
+  };
+  const cerrarHueco = (palabra: number): void => {
+    if (hueco > 0) filas.push({ clase: 'hueco', desplazamiento: palabra - hueco, bytes: hueco });
+    hueco = 0;
+  };
+  for (let palabra = inicio; palabra < fin; palabra += PALABRA) {
+    const deEsta = capas.get(palabra);
+    if (deEsta === undefined) {
+      cerrar();
+      hueco += PALABRA;
+      continue;
+    }
+    cerrarHueco(palabra);
+    for (const [capa, sueltas] of deEsta.entries()) {
+      const piezas = sueltas.toSorted((a, b) => a.x - b.x);
+      const duenyos = new Set(piezas.map(({ dato }) => raices.get(dato.id) ?? dato));
+      const [duenyo = null] = duenyos;
+      const suyo: DatoEnMemoria | null =
+        duenyos.size === 1 && duenyo !== null && llevaRotulo(duenyo) ? duenyo : null;
+      if (suyo !== compuesto) cerrar();
+      compuesto = suyo;
+      seguidas.push({
+        clase: 'datos',
+        desplazamiento: palabra,
+        piezas,
+        rellenos: capa === 0 ? rellenosDe(piezas) : [],
+        rotulos: rotulosDe(piezas),
+      });
+    }
+  }
+  cerrar();
+  cerrarHueco(palabraDe(fin + PALABRA - 1));
+  return filas;
+}

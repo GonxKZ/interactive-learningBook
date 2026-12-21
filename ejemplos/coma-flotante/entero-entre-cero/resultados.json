@@ -1,0 +1,29 @@
+{
+  "id": "coma-flotante/entero-entre-cero",
+  "huella": "3c5fc789a182ca4dc7797a298fd67c1ab90f07a1b7aa74454cd1ced426047045",
+  "huellas": {
+    "manifiesto": "41f7707d03b54e2954ed5b887306a93c7c6b37f0e3051ebf3b288fa933c75c6c",
+    "archivos": [
+      {
+        "nombre": "entre-cero.c",
+        "huella": "f08633e4dad4c6177c0655c842053239dfdfdb1c9dc065d21146d19e805516e9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:00:40.314Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 entre-cero.c -o entre-cero && ./entre-cero",
+      "codigoDeSalida": null,
+      "senal": "SIGFPE",
+      "salida": "",
+      "errores": "con double: inf\n"
+    }
+  ]
+}

@@ -1,0 +1,561 @@
+Este bucle va saltando por la memoria. Cada sitio al que llega guarda la dirección del siguiente, de modo que el procesador no sabe adónde ir hasta que ha terminado de leer.
+
+<Codigo ejemplo="paginas-enormes/el-mismo-recorrido" archivo="recorrido.c" region="bucle" />
+
+`p` apunta a una parada, una `struct` de 64 bytes que llena una <T id="linea-de-cache">línea de caché</T> y lleva dentro un puntero a la parada siguiente. Hay una por cada 4 KiB de memoria, y el orden en que se visitan está barajado. `ahora` mira el reloj antes y después. Al final, `p` se copia en `ultima`, que es `volatile`, para que el compilador no pueda quitar el bucle por inútil.
+
+El programa hace el mismo recorrido dos veces, con las paradas en los mismos sitios y en el mismo orden. Entre una y otra solo cambia un número que se le pasa al sistema operativo justo después de pedir la memoria. Con uno, Linux la reparte en páginas de 4 KiB, como en todos los capítulos anteriores. Con el otro, en páginas de 2 MiB.
+
+<Predice
+  id="donde-se-nota-mas"
+  pregunta="El recorrido se repite en regiones de 1 MiB, 4 MiB, 8 MiB… hasta 1 GiB. ¿En cuál irá más deprisa, en proporción, el de las páginas de 2 MiB?"
+>
+  <Opcion>En la de 1 MiB, que cabe en las cachés y así solo se nota lo que cuesta traducir</Opcion>
+  <Opcion correcta>En una intermedia, hacia 32 MiB</Opcion>
+  <Opcion>En la de 1 GiB, que es la que tiene más páginas que traducir</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="paginas-enormes/el-mismo-recorrido" />
+
+Cada pareja es el mejor tiempo de nueve intentos y, entre paréntesis, el peor. <Epi c="observacion">En la región de 1 MiB no hay diferencia.</Epi> En la de 32 MiB, cada salto cuesta 25,8 ns con páginas pequeñas y 6,5 con las de 2 MiB, cuatro veces menos. En la de 1 GiB la ventaja se queda en algo menos del doble.
+
+  </Respuesta>
+</Predice>
+
+El procesador ha hecho las mismas lecturas en los dos casos, y las líneas que lee están en las mismas posiciones dentro de la región. Lo que cambia es cuánto cuesta averiguar en qué parte de la RAM están. Para entender la tabla hacen falta dos cuentas, la de las traducciones y la de los datos.
+
+## Cuánta memoria cubre una entrada de la TLB
+
+<Desarrolla tema="tres-tamanos" />
+
+En <C id="tlb">Una caché para las traducciones</C> calculaste el <T id="alcance-de-la-tlb">alcance de una TLB</T> multiplicando sus entradas por el tamaño de página. El procesador que ha hecho la medida, un Zen 4, guarda 3072 traducciones en el segundo nivel de la <T id="tlb">TLB</T> de datos <F id="amd-2023-sog-zen4-57647" en="§2.7.2" />. Con páginas de 4 KiB eso son 12 MiB. Por eso la columna de la izquierda se dispara entre 8 y 16 MiB, donde el recorrido pasa de 2048 páginas a 4096.
+
+Poner más entradas no es cosa nuestra, y a quien diseña el procesador tampoco le sale gratis, porque una memoria que hay que consultar en cada acceso tiene que ser pequeña para ser rápida. Queda el otro factor, el tamaño de la página.
+
+Una <Define id="pagina-enorme">página enorme</Define> es una <T id="pagina">página</T> mayor que la básica de la arquitectura, que el procesador traduce con una sola entrada de la tabla y una sola de la TLB. En x86-64 la básica es de 4 KiB, y las enormes, de 2 MiB y de 1 GiB.
+
+<Comparativa titulo="Lo que cubre una entrada con cada tamaño de página, y toda la TLB de datos de un Zen 4">
+
+| Tamaño de página | Páginas de 4 KiB que caben en ella | Entradas para cubrir 1 GiB | Entradas que hay en un Zen 4 | Alcance |
+|---|---|---|---|---|
+| 4 KiB | 1 | 262 144 | 3072 | 12 MiB |
+| 2 MiB | 512 | 512 | 3072 | 6 GiB |
+| 1 GiB | 262 144 | 1 | 72 | 72 GiB |
+
+</Comparativa>
+
+La última fila tiene menos entradas porque este procesador solo guarda las traducciones de 1 GiB en el primer nivel, que tiene 72, y nunca en el segundo <F id="amd-2023-sog-zen4-57647" en="§2.7.1 y §2.7.2" />. Son pocas y alcanzan de sobra.
+
+<Ecuacion id="ec-entradas-para-cubrir" />
+
+Mueve `p`, que es el número de bits de la dirección que se quedan dentro de la página, de 12 a 21 y luego a 30. Son los tres tamaños de la tabla. Ahora deja `p` en 12 y sube la memoria hasta los 32 GiB que puede tener un portátil.
+
+Con esto se lee la medida entera:
+
+- La región de 1 MiB son 256 páginas. Caben en la TLB de los dos modos, y las 256 líneas que se visitan caben en la caché L1. No hay nada que ganar.
+- De 16 a 32 MiB se pasa de 4096 a 8192 páginas pequeñas, que ya no caben en 3072 entradas, así que muchos saltos obligan a recorrer las tablas. En cambio, los datos que se leen son una línea por página, entre 256 y 512 KiB en total, y siguen en la caché L2. Casi todo lo que tarda el salto es traducir. Con páginas de 2 MiB, la región entera son 16 entradas.
+- En 1 GiB hay 262 144 líneas, 16 MiB de datos. Es lo que mide toda la caché L3 de este procesador, que además estaba ocupada por otros programas. Ahora cada salto espera a la RAM, use la página que use. Las grandes ahorran más nanosegundos que antes, unos 90 por salto, pero se los ahorran a una cuenta mucho mayor.
+
+<Nota titulo="Cuatro páginas pequeñas en una entrada">
+
+Zen 4 tiene otro truco para que las páginas de 4 KiB cundan más. Si cuatro seguidas, alineadas a 16 KiB, caen también en cuatro marcos seguidos y alineados, y llevan los mismos permisos, puede guardarlas en una sola entrada <F id="amd-2023-sog-zen4-57647" en="§2.7.1" />. Nadie se lo pide y tampoco lo promete. El alcance de 12 MiB es el que tiene cuando no encuentra ningún grupo así.
+
+</Nota>
+
+## Cómo se salta la última tabla
+
+<Desarrolla tema="un-nivel-menos" />
+
+Toma la dirección con la que aprendiste a <C id="traducir-direcciones">traducir a mano</C>, `0x7ffd5e3c1a48`. Con páginas de 4 KiB se parte en cuatro índices de 9 bits y un desplazamiento de 12. Con una de 2 MiB, en tres índices y un desplazamiento más largo:
+
+| Bits de la dirección | 47 a 39 | 38 a 30 | 29 a 21 | 20 a 12 | 11 a 0 |
+|---|---|---|---|---|---|
+| Página de 4 KiB | índice 255 | índice 501 | índice 241 | índice 449 | desplazamiento `0xa48` |
+| Página de 2 MiB | índice 255 | índice 501 | índice 241 | desplazamiento `0x1c1a48` | (sigue) |
+
+El <T id="recorrido-de-tablas">recorrido</T> empieza igual en los dos casos. La diferencia está en la entrada 241 de la tercera tabla, el directorio de páginas, y en concreto en su bit 7, que Intel llama PS, de *page size*. Si vale 0, la entrada guarda la dirección de otra tabla y el recorrido sigue. Si vale 1, guarda la dirección de un marco de 2 MiB, y el recorrido acaba ahí <F id="intel-2026-sdm-vol3a" en="§5.5.4, figura 5-9 y tabla 5-18" />. Los nueve bits que iban a elegir una fila de la última tabla (449, que en binario es 111000001) se quedan sin tabla en la que elegir. Pasan a formar parte del desplazamiento, que crece de 12 a 21 bits. Con 21 bits se señala cualquier byte de un trozo de 2 MiB.
+
+Lo mismo se puede hacer un nivel antes. Con el bit PS a 1 en la segunda tabla, el desplazamiento son los 30 bits de abajo y la página mide 1 GiB <F id="intel-2026-sdm-vol3a" en="§5.5.4, figura 5-10" />.
+
+<Lamina id="lam-una-entrada-de-tlb-tres-tamanos" recorrido="con-una-pagina-de-2-mib" />
+
+Sigue la dirección hasta el directorio de páginas y abre la entrada 241. Ahí se separan los dos caminos.
+
+<Laboratorio id="lab03" escena="traduccion/paginas-grandes" />
+
+Traduce la misma dirección con los tres tamaños. Fíjate en qué bits dejan de ser índice y pasan al desplazamiento, y cuenta las lecturas de memoria de cada recorrido.
+
+Que 512 páginas se conviertan en una sola entrada tiene consecuencias que vas a encontrar una y otra vez en lo que queda de capítulo:
+
+- Hay un solo juego de permisos para los 2 MiB. Si un programa quiere que 4 KiB de en medio sean de solo lectura, esa página no puede seguir siendo enorme.
+- Hay un solo bit de accedida y un solo bit de sucia. El sistema operativo puede saber que alguien ha escrito en esos 2 MiB, pero no dónde <F id="03-paper-2002-navarro-superpages-2002" en="§2.2" />.
+- Los 21 bits del desplazamiento pasan intactos de la dirección virtual a la física. La entrada no tiene sitio para guardarlos, así que el marco tiene que empezar en una dirección física que acabe en 21 ceros, o sea, en un múltiplo de 2 MiB, y ocupar los 512 marcos pequeños que van detrás. La página virtual, por lo mismo, también empieza en un múltiplo de 2 MiB.
+
+### Pedir una región que empiece donde hace falta
+
+La última condición le toca al programa, porque `mmap` solo se compromete a dar una dirección múltiplo de 4 KiB. Así consigue la suya el del principio:
+
+<Codigo ejemplo="paginas-enormes/el-mismo-recorrido" archivo="recorrido.c" region="region" />
+
+Pide 2 MiB de más y avanza hasta el primer múltiplo de 2 MiB que encuentra. Para hacer cuentas con la dirección la convierte antes en un número, y `uintptr_t` es el tipo entero en el que cabe cualquier puntero. La cuenta es la línea con más símbolos del programa, y conviene desmontarla.
+
+<Diseccion id="dis-redondear-a-dos-mib" />
+
+Con números pequeños se ve de una vez. Para subir 37 hasta un múltiplo de 16 se le suma 15, y salen 52, que en binario es 110100. Al borrar los cuatro bits de abajo queda 110000, que es 48. Si se empieza en 48, sumar 15 da 63, y borrar los cuatro de abajo da otra vez 48. Quien ya estaba en un múltiplo no se mueve.
+
+El programa no vuelve a convertir ese número en puntero. Calcula cuánto hay que avanzar y se lo suma a `p`, que así sigue siendo un puntero a la región que dio `mmap`.
+
+Después viene `madvise`, que ya usaste en <C id="archivos-en-memoria" a="madvise">los archivos proyectados</C> para contarle al sistema cómo ibas a recorrer una región. Los dos avisos de este capítulo son `MADV_HUGEPAGE`, que le pide usar páginas enormes en ese tramo, y `MADV_NOHUGEPAGE`, que se lo prohíbe <F id="03-especificacion-2025-man-man2_madvise" en="MADV_HUGEPAGE y MADV_NOHUGEPAGE" />. Ese es el número que cambiaba entre los dos recorridos.
+
+## Contar los fallos de la primera escritura
+
+<Desarrolla tema="medir-la-diferencia" />
+
+Pedir la memoria y dar el consejo no gasta todavía ningún <T id="marco-de-pagina">marco</T>. Con la <T id="paginacion-por-demanda">paginación por demanda</T>, los marcos llegan en la primera escritura. Este programa cuenta cuántas veces hay que pedirlos. Escribe un byte cada 4096 en una región de 2 MiB, primero con un aviso y luego con el otro.
+
+<Codigo ejemplo="paginas-enormes/quinientos-fallos-o-uno" archivo="fallos.c" region="contar" />
+
+`dos_mib_alineados` pide la región como acabas de ver, y `fallos` devuelve los fallos menores que lleva el proceso, como los que contaste con `getrusage` en <C id="fallos-de-pagina">Fallos que no son errores</C>.
+
+<Predice
+  id="fallos-de-dos-mib"
+  pregunta="El bucle escribe 512 veces, una en cada trozo de 4 KiB. ¿Cuántos fallos de página provoca con `MADV_HUGEPAGE`?"
+  ejemplo="paginas-enormes/quinientos-fallos-o-uno"
+  paso="ejecutar"
+>
+  <Opcion salida="MADV_HUGEPAGE  : 512 fallos">512, uno por cada trozo que se toca por primera vez</Opcion>
+  <Opcion salida="MADV_HUGEPAGE  : 1 fallos">Uno</Opcion>
+  <Opcion salida="MADV_HUGEPAGE  : 0 fallos">Ninguno, porque el aviso ya trajo la memoria</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="paginas-enormes/quinientos-fallos-o-uno" paso="ejecutar" />
+
+En el primer fallo, el sistema ha puesto un marco de 2 MiB lleno de ceros y una sola entrada en el directorio de páginas. Las otras 511 escrituras se encuentran el trabajo hecho.
+
+  </Respuesta>
+</Predice>
+
+La segunda cifra de cada línea, `AnonHugePages`, es la forma de comprobar qué páginas se están usando. Está en `/proc/self/smaps_rollup`, un archivo de texto que Linux escribe en el momento en que lo abres, con el resumen de la memoria del proceso que lo lee. Dice cuántos kB de memoria anónima tiene en páginas de 2 MiB. Esta función busca en él la línea que se le pide:
+
+<Codigo ejemplo="paginas-enormes/quinientos-fallos-o-uno" archivo="fallos.c" region="leer" />
+
+`fgets` trae las líneas de una en una. `sscanf` compara cada una con el formato, por ejemplo `"AnonHugePages: %ld"`, y devuelve cuántos `%` ha podido rellenar, así que un 1 quiere decir que esa era la línea y que el número está en `valor`. La misma función, con otro formato, sirve para todas las cuentas del capítulo.
+
+El código que escribe es el mismo en los dos casos, hasta el último byte. En los rayos X de esa función no hay ninguna instrucción para páginas enormes, y la diferencia solo aparece en la última capa, en lo que hace la máquina con cada escritura.
+
+<RayosX id="rx-una-region-de-512-paginas-o-de-una" />
+
+Conviene mirar `AnonHugePages` siempre, porque `madvise` puede devolver un 0 de éxito y dejarte con páginas pequeñas. Un consejo no es una orden, y para cumplir este hace falta algo que quizá no haya.
+
+## Quién junta los marcos
+
+<Desarrolla tema="el-problema-en-2002" />
+
+Los procesadores supieron manejar páginas de varios tamaños antes de que los sistemas operativos supieran qué hacer con ellas. En 2002, Juan Navarro, Sitaram Iyer, Peter Druschel y Alan Cox midieron el hueco. En la mayoría de los procesadores de uso general, la TLB alcanzaba un megabyte o menos, y la parte de la memoria principal que eso suponía se había dividido por cien en una década <F id="03-paper-2002-navarro-superpages-2002" en="§1 y §2.1" />. Había máquinas con cachés más grandes que el alcance de su TLB, de modo que un dato podía estar en la caché y hacer falta un viaje a la memoria para averiguarlo <F id="03-paper-2002-navarro-superpages-2002" en="§2.1" />.
+
+A la página enorme la llamaban *superpágina*, y su <Hito id="ms-2002-superpages-tlb">artículo</Hito> trata de cómo conseguirlas sin que el programa tenga que pedirlas. Cuando un proceso toca por primera vez una página, el sistema puede darle cualquier marco libre. Si más tarde quiere una superpágina en ese sitio, los marcos que ya repartió están desperdigados y tiene que copiarlos a un tramo seguido, un gasto que cuesta recuperar <F id="03-paper-2002-navarro-superpages-2002" en="§2.3" />.
+
+Su idea fue adelantarse, como quien guarda asientos juntos en el cine. En el primer fallo, el sistema busca un tramo de marcos seguido y alineado, del tamaño de la superpágina, y lo aparta para ese proceso sin entregárselo. Le da solo el marco que le toca a la página tocada. Los fallos siguientes van rellenando el tramo, cada página en su marco. Cuando está lleno, basta con cambiar las entradas de la tabla por una sola. A eso lo llamaron *promoción*, y no copia nada <F id="03-paper-2002-navarro-superpages-2002" en="§4.1 y §4.5" />. Y si entretanto escasea la memoria, el sistema recupera el tramo que lleva más tiempo sin que le entre una página nueva <F id="03-paper-2002-navarro-superpages-2002" en="§4.3" />.
+
+Lo escribieron para FreeBSD en procesadores Alpha, que tenían superpáginas de 64 KiB, 512 KiB y 4 MiB, y muchas de sus cargas mejoraron más de un 30 % <F id="03-paper-2002-navarro-superpages-2002" en="§1 y §2.2" />. El reparto por reserva tiene una virtud más, y es que nunca entrega memoria que el programa no haya tocado. Linux tomó otro camino, y ese detalle acabará importando.
+
+<Instrumento id="ins-memoria-fisica-fragmentada" escena="reservar-o-adelantarse" />
+
+Un proceso va tocando sus páginas una a una. A un lado, el sistema reserva y promueve. Al otro, entrega el bloque entero en el primer toque. Compara los fallos y mira cuánta memoria ha recibido el proceso sin pedirla. Los bloques del dibujo son de 16 marcos para que se vean. Los de verdad son de 512.
+
+## Memoria libre que no sirve
+
+<Desarrolla tema="marcos-seguidos" />
+
+Un ordenador recién encendido tiene casi toda la RAM en tramos larguísimos. Al cabo de un rato, los programas que se abren y se cierran la dejan llena de huecos sueltos. Para las páginas pequeñas da igual, porque cualquier marco sirve para cualquier página. Para una de 2 MiB hacen falta 512 marcos libres, seguidos y que empiecen en un múltiplo de 2 MiB.
+
+Linux lleva la cuenta de sus huecos en `/proc/buddyinfo`. Esta es la de la máquina del banco de pruebas, con decenas de programas en marcha:
+
+<Salida ejemplo="paginas-enormes/la-primera-escritura" paso="huecos" />
+
+Cada fila es una *zona*, una parte de la memoria física que el sistema administra por separado, y la que nos interesa es `Normal`, la más grande. Cada columna cuenta los bloques libres de un tamaño, y cada tamaño es el doble del anterior. La primera son los marcos sueltos de 4 KiB, la segunda, las parejas, la tercera, los grupos de cuatro, y así hasta la última, de 1024 marcos seguidos, 4 MiB <F id="03-especificacion-2025-linux-proc" en="«buddyinfo»" />. La penúltima son los bloques de 2 MiB. Los agrupa de esta forma el <T id="sistema-buddy" adelanto="el método con el que Linux reparte la memoria física, en bloques cuyo tamaño es una potencia de dos y que se parten por la mitad o se vuelven a juntar">sistema buddy</T>.
+
+Haz la suma con la fila `Normal`. Hay 1 491 682 marcos libres, que son 5,7 GiB. De ahí salen 16 bloques de 2 MiB y 3 de 4, así que solo se pueden dar 22 páginas enormes, 44 MiB. El resto está libre y no vale.
+
+<Instrumento id="ins-memoria-fisica-fragmentada" escena="hay-sitio-y-no-cabe" />
+
+Ante una memoria así, el sistema tiene dos salidas. Una es conformarse con páginas pequeñas. La otra es **compactar**, que consiste en copiar páginas ocupadas de un lado a otro hasta que los huecos queden juntos. Linux recorre la zona desde los dos extremos. Por abajo busca páginas ocupadas que se puedan mover y por arriba busca marcos libres donde ponerlas, hasta que las dos búsquedas se encuentran. Los huecos quedan agrupados al principio <F id="03-especificacion-2025-linux-mm-concepts" en="«Compaction»" />. Cada página que se mueve cuesta una copia de 4 KiB y obliga a cambiar la entrada que apuntaba a ella y a <T id="invalidacion-de-tlb">invalidarla</T> en la TLB. El programa que la usa sigue viendo la misma dirección virtual y no se entera.
+
+<Instrumento id="ins-memoria-fisica-fragmentada" escena="compactar" />
+
+Eso funciona con las páginas de los programas, porque para cambiarlas de sitio basta con retocar una tabla. Hay otras que no se pueden mover. El sistema operativo usa parte de su propia memoria a través de su proyección directa, en la que la dirección virtual de cada byte se calcula sumando una constante a la física (lo viste en <C id="traducir-direcciones">Traducir una dirección a mano</C>). Si moviera uno de esos marcos, todos los punteros que tuviera guardados hacia él quedarían mal. Una sola página de esas estropea el bloque de 2 MiB en el que cae.
+
+<Instrumento id="ins-memoria-fisica-fragmentada" escena="una-pagina-que-no-se-mueve" />
+
+Linux procura que las páginas que se mueven y las que no vayan a bloques distintos, y lleva la cuenta de cada clase por separado en `/proc/pagetypeinfo` <F id="03-especificacion-2025-linux-proc" en="«pagetypeinfo»" />.
+
+## Apartarlas antes de que hagan falta
+
+<Desarrolla tema="hugetlbfs" />
+
+Si más tarde no va a haber bloques, se pueden guardar unos cuantos desde el principio. Es la forma más antigua de usar páginas enormes en Linux. El administrador dice cuántas quiere y el sistema las retira de la circulación. Desde ese momento no sirven para ninguna otra cosa, estén en uso o no, y tampoco se mandan al <T id="espacio-de-intercambio">espacio de intercambio</T> <F id="03-especificacion-2025-kdoc-admin_mm_hugetlbpage" en="introducción" />.
+
+Un programa las pide con una bandera de `mmap`, `MAP_HUGETLB`:
+
+<Codigo ejemplo="paginas-enormes/pedir-sin-apartar" archivo="hugetlb.c" />
+
+En el banco de pruebas nadie ha apartado ninguna, como en casi todos los ordenadores de casa. `/proc/meminfo` lo dice y `mmap` también:
+
+<Salida ejemplo="paginas-enormes/pedir-sin-apartar" paso="apartadas" />
+
+<Salida ejemplo="paginas-enormes/pedir-sin-apartar" paso="ejecutar" />
+
+Había gigas libres y la respuesta ha sido que no hay memoria. `mmap` con esa bandera solo mira en lo apartado, y prefiere fallar a dar otra cosa. Es lo que quiere quien la usa, porque un programa que se ha dimensionado para páginas de 2 MiB necesita saber al arrancar si las tiene.
+
+Se apartan escribiendo el número en `/proc/sys/vm/nr_hugepages` con permisos de administrador. Conviene hacerlo pronto. Mejor aún, con el parámetro `hugepages=N` del arranque, que la documentación recomienda como el método más fiable porque la memoria todavía no se ha fragmentado <F id="03-especificacion-2025-kdoc-admin_mm_hugetlbpage" en="«the most reliable method»" />. Para las de 1 GiB, que necesitan 262 144 marcos seguidos, es casi la única manera realista.
+
+El mecanismo se llama *hugetlbfs* porque también se presenta como un sistema de archivos. Se monta en un directorio, y lo que se crea dentro vive en la memoria y se proyecta con páginas enormes <F id="03-especificacion-2025-linux-mm-concepts" en="«Huge Pages»" />. Así dos procesos pueden compartirlas abriendo el mismo nombre. Con `MAP_HUGETLB` no hace falta montar nada.
+
+Todo esto pide que alguien haga cuentas antes, que tenga permisos y que cambie el programa. En 2011, el editor de LWN contaba que solo lo usaban las grandes bases de datos comerciales «y poco más» <F id="03-guia_curso-2011-lwn-thp" en="párrafo que empieza por «The main kernel address space»" />.
+
+## Que lleguen sin que nadie las pida
+
+<Desarrolla tema="thp" />
+
+Ese artículo daba la noticia de la alternativa. Andrea Arcangeli había conseguido que Linux 2.6.38 usara páginas enormes por su cuenta, las **páginas enormes transparentes**, o THP por sus siglas en inglés. En el primer fallo dentro de un tramo alineado de 2 MiB, el sistema intenta conseguir un bloque entero. Si lo hay, lo entrega. Si no, da una página de 4 KiB como siempre, y el programa no nota la diferencia <F id="03-guia_curso-2011-lwn-thp" en="párrafo que empieza por «Current Linux kernels assume»" />. Aquí no hay nada apartado. La memoria que no se usa en páginas enormes sigue valiendo para lo demás.
+
+Quién las recibe se decide en un archivo de texto:
+
+<Salida ejemplo="paginas-enormes/quinientos-fallos-o-uno" paso="modo" />
+
+El archivo enseña las tres opciones y pone entre corchetes la que está activa. Con `always` las recibe cualquier región de memoria anónima lo bastante grande. Con `madvise`, solo las que lo han pedido con `MADV_HUGEPAGE`. Con `never`, ninguna <F id="03-especificacion-2025-kdoc-admin_mm_transhuge" en="«Global THP controls»" />. Mira qué dice el tuyo con `cat /sys/kernel/mm/transparent_hugepage/enabled`. Si pone `[always]`, el programa del principio ya usaba páginas enormes sin el consejo, y la diferencia la verías al prohibirlas.
+
+Ni siquiera `never` cierra todas las puertas. Hay un tercer aviso, `MADV_COLLAPSE`, que las consigue sin mirar ese ajuste <F id="03-especificacion-2025-kdoc-admin_mm_transhuge" en="nota de «Global THP controls»" />. Lo vas a usar enseguida.
+
+En la misma carpeta, otro archivo, `defrag`, dice cuánto se esfuerza el sistema cuando no encuentra un bloque libre en el momento del fallo. Puede compactar allí mismo mientras el programa espera, dejarle el encargo a otro o conformarse. Por omisión solo compacta en el acto para las regiones con `MADV_HUGEPAGE` <F id="03-especificacion-2025-kdoc-admin_mm_transhuge" en="«Global THP controls», defrag" />. Quien da el consejo está aceptando también esa espera.
+
+<Comparativa titulo="Las dos maneras de tener páginas enormes en Linux">
+
+| | hugetlbfs y `MAP_HUGETLB` | THP |
+|---|---|---|
+| Qué hay que preparar | Apartarlas, con permisos de administrador | Nada, o un `madvise` |
+| Si no hay bloques | `mmap` falla con `ENOMEM` | Llegan páginas de 4 KiB |
+| La memoria que no se usa | Se queda apartada | Sirve para otra cosa |
+| Al espacio de intercambio | No van | Van, partidas o enteras |
+| Tamaños en x86-64 | 2 MiB y 1 GiB | 2 MiB, y desde hace poco algunos entre 8 KiB y 1 MiB |
+
+</Comparativa>
+
+## Juntar después lo que nació suelto
+
+<Desarrolla tema="khugepaged" />
+
+El primer fallo no siempre llega en buen momento. Quizá no había bloques libres entonces y los hay un minuto más tarde. Para eso existe `khugepaged`, un hilo del propio sistema operativo. Recorre la memoria de los procesos buscando tramos de 2 MiB repartidos en páginas pequeñas. Cuando encuentra uno, consigue un bloque libre, copia en él las páginas, cambia las 512 entradas por una y suelta los marcos viejos.
+
+Va despacio a propósito. Estos son sus ajustes en el banco de pruebas, los que trae Linux:
+
+<Salida ejemplo="paginas-enormes/juntar-y-partir" paso="ajustes" />
+
+Mira 4096 páginas, duerme 10 000 milisegundos y vuelve a empezar. Son 16 MiB cada diez segundos, 1,6 MiB por segundo. Con una sola región de 1 GiB que revisar tardaría más de diez minutos en llegar al final. Un servidor puede atender a mucha gente en ese tiempo sin que le haya tocado su turno.
+
+El tercer ajuste, `max_ptes_none`, dice cuántas de las 512 páginas pueden faltar. Con 511, basta con que haya una.
+
+Un programa que no quiera esperar puede pedir que lo hagan ahora mismo con `MADV_COLLAPSE`, que existe desde Linux 6.1 <F id="03-especificacion-2025-man-man2_madvise" en="MADV_COLLAPSE" />. Este escribe un solo byte en una región sin consejo, pide que se la junten y después suelta 4 KiB de en medio, que no había tocado nunca:
+
+<Codigo ejemplo="paginas-enormes/juntar-y-partir" archivo="promover.c" region="pasos" />
+
+<Predice
+  id="juntar-un-byte"
+  pregunta="Tras escribir un byte, el proceso tiene 4 kB más de memoria residente. ¿Cuánta tiene después de `MADV_COLLAPSE`, y cuánta al soltar luego 4 KiB?"
+  ejemplo="paginas-enormes/juntar-y-partir"
+  paso="ejecutar"
+>
+  <Opcion>4 kB y 4 kB, porque solo hay una página con algo dentro</Opcion>
+  <Opcion>2048 kB y 0 kB, porque una página enorme se suelta entera</Opcion>
+  <Opcion salida="residente 2044 kB, AnonHugePages    0 kB">2048 kB y 2044 kB</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="paginas-enormes/juntar-y-partir" paso="ejecutar" />
+
+Las 511 páginas que faltaban han llegado llenas de ceros. Y al quitar una sola, la página enorme ha dejado de serlo. `AnonHugePages` baja a cero, pero las otras 511 siguen ahí, ahora de 4 KiB cada una.
+
+  </Respuesta>
+</Predice>
+
+Esa última línea es una **degradación**, el paso contrario a la promoción. El sistema la hace cuando algo afecta a una parte de la página y no a toda. Pasa al soltar un trozo, al cambiarle los permisos con `mprotect` o cuando hay que mandarla al espacio de intercambio <F id="03-guia_curso-2011-lwn-thp" en="párrafo que empieza por «This scheme will increase»" />. Partir es barato, porque los marcos no se mueven de donde están. Lo caro es haber perdido la entrada única, y nadie avisa al programa de que la ha perdido.
+
+<Nota titulo="Los 4 KiB tardan en volver">
+
+`Rss` ha bajado 4 kB porque el proceso ya no tiene esa página, pero su marco no queda libre en ese momento. Sigue siendo parte de un bloque de 512 que se pidió entero. Linux apunta el bloque en una lista de los que ganarían algo si se partieran, y los parte cuando falta memoria <F id="03-especificacion-2025-kdoc-admin_mm_transhuge" en="«Monitoring usage», thp_deferred_split_page" />.
+
+</Nota>
+
+## Lo que ocupa una página medio vacía
+
+<Desarrolla tema="hinchazon" />
+
+Acabas de ver a un proceso pasar de 4 kB a 2048 con un solo byte escrito. Eso, repetido, es una factura.
+
+Imagina una tabla enorme que casi siempre está vacía, y en la que cada dato cae en una posición más o menos al azar. Su autor ha leído hasta aquí, ha visto que las páginas de 2 MiB van más deprisa y pone un `MADV_HUGEPAGE` a la tabla entera, que mide 128 MiB. En la tabla hay 64 datos, y la mala suerte ha querido que cada uno esté en un tramo distinto. El programa lo imita escribiendo un byte cada 2 MiB:
+
+<Codigo ejemplo="paginas-enormes/un-byte-cada-dos-mib" archivo="hinchazon.c" region="bucle" />
+
+<Predice
+  id="sesenta-y-cuatro-bytes"
+  pregunta="Sin el consejo, la memoria residente del proceso sube 256 kB, 64 páginas de 4. ¿Cuánto sube con `MADV_HUGEPAGE`?"
+  ejemplo="paginas-enormes/un-byte-cada-dos-mib"
+  paso="ejecutar"
+>
+  <Opcion salida="sube  2048 kB">2 MiB, porque los 64 datos caben de sobra en una página enorme</Opcion>
+  <Opcion salida="sube 131072 kB">128 MiB, la tabla entera</Opcion>
+  <Opcion>Lo mismo, porque Linux solo da páginas enormes donde hay muchos datos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="paginas-enormes/un-byte-cada-dos-mib" />
+
+Son 512 veces más memoria para los mismos 64 bytes. Y el programa no ha hecho nada raro. Ha escrito en 64 sitios de una región que era suya.
+
+  </Respuesta>
+</Predice>
+
+A esto se le llama *hinchazón de memoria* (*memory bloat*). La página de manual de `madvise` lo avisa con el mismo ejemplo, una región de 2 MB en la que solo se toca un byte <F id="03-especificacion-2025-man-man2_madvise" en="MADV_HUGEPAGE" />.
+
+En un programa de verdad cuesta más verlo venir. Youngjin Kwon y sus compañeros lo midieron en 2016 con Redis, una base de datos que guarda todo en memoria. Metieron dos millones de claves con objetos de 8 KB y borraron el 70 % al azar. Redis soltó la memoria de los objetos borrados, y las páginas enormes se partieron. Luego Linux encontró aquellos tramos medio vacíos y volvió a juntarlos. Redis acabó ocupando 20,7 GB. Sin páginas enormes ocupaba 12,2 <F id="03-paper-2016-kwon-ingens-2016" en="§3.2, tabla 5" />.
+
+Si aquel servidor hubiera tenido 18 GB, que parecen holgados para un programa de 12, habría empezado a usar el espacio de intercambio. Y lo que un proceso ocupa de más depende de cómo estuviera la memoria cuando le tocó, así que tampoco se puede calcular antes. Los autores cuentan que por estas cosas muchos administradores apagaban las páginas enormes, y que varios fabricantes, entre ellos Redis y MongoDB, lo recomendaban <F id="03-paper-2016-kwon-ingens-2016" en="§1 y §3.2" />.
+
+Su sistema, que llamaron Ingens («enorme», en latín), separa dos decisiones que Linux toma a la vez. En el fallo entrega siempre páginas de 4 KiB y apunta en un mapa de 512 bits cuáles se han usado. Solo cuando un tramo pasa del 90 % lo convierte en página enorme, y de eso se encarga otro hilo, sin hacer esperar al programa. Con ese umbral, un proceso puede gastar como mucho un 10 % más de lo que ha tocado <F id="03-paper-2016-kwon-ingens-2016" en="§4.2 y §4.3" />. Redis pasó de un 69 % de más a un 0,8 % <F id="03-paper-2016-kwon-ingens-2016" en="§1" />. Se parece bastante a esperar a que el tramo esté lleno, como hacían Navarro y los demás.
+
+<Nota titulo="Linux también se arrepiente">
+
+Desde hace unas versiones, cuando falta memoria, Linux busca páginas enormes en las que haya demasiados trozos llenos de ceros, las parte y recupera esos trozos. Qué es demasiado lo decide el mismo `max_ptes_none` <F id="03-especificacion-2025-kdoc-admin_mm_transhuge" en="shrink_underused" />. Con el valor de fábrica, 511, harían falta 512 trozos vacíos para pasar del límite, o sea, una página que nadie haya usado.
+
+</Nota>
+
+## Esperas que antes no estaban
+
+<Desarrolla tema="pausas-raras" />
+
+Un fallo en lugar de 512 suena a ahorro. Este programa mide cuánto dura cada uno. Escribe por primera vez en 1 GiB, apunta lo que tarda cada escritura que provoca un fallo y repite la prueba tres veces, siempre con memoria recién pedida.
+
+<Codigo ejemplo="paginas-enormes/la-primera-escritura" archivo="esperas.c" region="bucle" />
+
+<Salida ejemplo="paginas-enormes/la-primera-escritura" paso="ejecutar" />
+
+Empieza por las dos últimas líneas. En total, las páginas grandes ganan por mucho, 65 ms frente a 600, porque entrar y salir del sistema operativo 262 144 veces es caro. Pero cada espera de las suyas dura 127 µs, más de cincuenta veces lo que una de las pequeñas. En ese rato el sistema llena de ceros 2 MiB, y el programa está parado.
+
+Ahora mira la segunda línea, la de la primera vuelta. La memoria estaba como la viste en `/proc/buddyinfo`, con bloques de 2 MiB para 22 páginas, y el programa quería 512. Tuvo que compactar 319 veces. Casi la mitad de los fallos pasó del milisegundo, el peor tardó 28 ms, y en total salió más lento que con páginas pequeñas. En las vueltas siguientes ya había bloques, seguramente los que él mismo soltó al acabar la anterior.
+
+Un cálculo que dura una hora no nota nada de esto. En un servidor que contesta en dos milisegundos, una de esas pausas la sufre alguien. En las pruebas de Ingens, sin fragmentación, la media de un fallo pasaba de 3,6 µs a 378. Con la memoria muy fragmentada era de solo 8,1, porque el 98 % de las veces Linux se rendía y daba una página pequeña <F id="03-paper-2016-kwon-ingens-2016" en="§3.1" />. No había pausas, y tampoco páginas enormes.
+
+El otro problema es el reparto. Los bloques se los queda quien llega primero. Kwon y los suyos arrancaron cuatro máquinas virtuales iguales con la memoria fragmentada. La primera se quedó con los 3 GB en páginas enormes que había. Al apagarla quedaron libres, y de las otras tres, que hacían el mismo trabajo, una tardó 475 segundos y otra, 589 <F id="03-paper-2016-kwon-ingens-2016" en="§3.5, figura 2" />.
+
+Ingens trata los bloques seguidos como un recurso que se reparte, igual que el tiempo de procesador. Cada proceso tiene una prioridad, y el siguiente bloque es para quien menos tenga en proporción a la suya. Además mira el bit de accedida, y las páginas enormes que un proceso tiene pero no usa le quitan puestos en la cola <F id="03-paper-2016-kwon-ingens-2016" en="§4.6 y §4.7" />.
+
+## Un recorrido en el que pierden
+
+Nada de lo anterior quita la regla sencilla de que, una vez en su sitio, una página enorme se lee igual de rápido o más. Esa regla también falla. Este bucle suma las primeras 256 columnas de una matriz, bajando por cada una antes de pasar a la siguiente:
+
+<Codigo ejemplo="paginas-enormes/nueve-filas" archivo="columnas.c" region="columnas" />
+
+Cada fila tiene 16 384 números de 8 bytes, 128 KiB justos. Con ocho filas se leen ocho líneas de caché por columna. Con nueve, nueve.
+
+<Predice
+  id="una-fila-mas"
+  pregunta="Con ocho filas, cada elemento cuesta más o menos 1 ns con las páginas de los dos tamaños. ¿Qué pasa al añadir la novena?"
+>
+  <Opcion>Casi nada en ninguno de los dos casos</Opcion>
+  <Opcion>Las páginas de 4 KiB empiezan a ir más lentas, porque hay más traducciones que recordar</Opcion>
+  <Opcion correcta>Con páginas de 2 MiB, cada elemento pasa a costar más de diez veces lo que costaba</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="paginas-enormes/nueve-filas" />
+
+Con nueve filas, 0,77 ns con páginas pequeñas y 14,08 con las enormes. En la segunda mitad de la salida, cada fila tiene ocho números más, que nadie lee, y las páginas enormes vuelven a ir como las otras.
+
+  </Respuesta>
+</Predice>
+
+Aquí la TLB no tiene nada que ver, porque nueve páginas caben en ella con cualquiera de los dos tamaños. La L2 de este procesador tiene 1 MiB repartido en 2048 conjuntos de 8 líneas <F id="amd-2023-sog-zen4-57647" en="§2.6.3" />, así que hacen falta 11 bits para elegir conjunto. <Epi c="observacion">Lo que ha salido en la medida encaja con que sean los bits 6 a 16 de la dirección física.</Epi> Dos direcciones separadas por 128 KiB los tienen iguales. Con una página de 2 MiB, los 21 bits de abajo de la dirección física son los de la virtual, así que el primer número de cada fila va siempre al mismo conjunto, que tiene ocho sitios. La novena línea echa a la primera, y al volver a ella ya no está. Es un <T id="fallo-de-conflicto">fallo de conflicto</T> de manual.
+
+Con páginas de 4 KiB, el programa pide las mismas direcciones virtuales, pero de cada una solo pasan intactos 12 bits. Los bits 12 a 16 los pone el marco que haya tocado, y como los marcos vienen de cualquier parte, las filas acaban en conjuntos distintos. El desorden que hacía lenta la traducción aquí estaba repartiendo la caché.
+
+Los ocho números de relleno arreglan el caso de las páginas enormes porque cada fila empieza una línea más allá que la anterior. Es el mismo remedio que ya conoces de <C id="cache">la caché del volumen 1</C>, y con páginas enormes hace falta más a menudo.
+
+## En AArch64 hay más tamaños donde elegir
+
+<Desarrolla tema="en-aarch64" />
+
+AArch64 deja elegir también la página básica, que puede ser de 4, 16 o 64 KiB. Una entrada de un nivel superior que apunta a memoria en lugar de a otra tabla se llama allí *bloque*, y su tamaño depende de la página básica, porque las tablas miden lo mismo que ella y cambian de número de filas <F id="03-especificacion-2019-arm-mmu-guide-2020" en="§4.2" />. Con páginas de 64 KiB, una tabla tiene 8192 entradas de 8 bytes. El bloque del nivel de encima abarca 8192 páginas de 64 KiB, que son 512 MiB.
+
+Entre la página y el bloque hay un salto muy grande, y Arm puso un escalón en medio. Cada entrada tiene un bit, el de **entradas contiguas**, con el que el sistema operativo le dice a la TLB que esa entrada y sus vecinas apuntan a marcos seguidos y llevan los mismos permisos. La TLB puede entonces guardar el grupo entero en una sola entrada <F id="03-especificacion-2019-arm-mmu-guide-2020" en="§10" />.
+
+<Comparativa titulo="Páginas, grupos contiguos y bloques en AArch64">
+
+| Página básica | Grupo de entradas contiguas | Bloque |
+|---|---|---|
+| 4 KiB | 16 páginas, 64 KiB | 2 MiB y 1 GiB |
+| 16 KiB | 128 páginas, 2 MiB | 32 MiB |
+| 64 KiB | 32 páginas, 2 MiB | 512 MiB |
+
+</Comparativa>
+
+El recorrido no se acorta, porque las 16 entradas siguen en la última tabla. Se ahorra sitio en la TLB, y a cambio hacen falta 16 marcos seguidos, que se encuentran mucho mejor que 512. Es lo mismo que hace Zen 4 con sus grupos de cuatro páginas, salvo que en Arm lo declara el sistema y en Zen 4 lo descubre el procesador. Si el sistema pone el bit donde no debe, la guía de Arm advierte de que la traducción puede salir corrompida.
+
+Linux saca partido de esos escalones con páginas transparentes de tamaños intermedios, de 16 o 64 KiB, por ejemplo, que dan menos fallos que las básicas y pausas más cortas que las de 2 MiB <F id="03-especificacion-2025-kdoc-admin_mm_transhuge" en="«Objective», multi-size THP" />.
+
+## Y si no hubiera páginas
+
+<Desarrolla tema="segmentos-directos" />
+
+En 2013, Arkaprava Basu y otros abrieron un artículo con una pregunta que Charles Thacker había hecho tres años antes al recoger el premio Turing. La memoria virtual «se inventó en tiempos de escasez», decía. «¿Sigue siendo una buena idea?» <F id="03-paper-2013-basu-directseg-2013" en="§1" />.
+
+Miraron servidores con mucha memoria, como bases de datos, cachés en memoria y programas que recorren grafos. En una máquina con 96 GB, uno de estos últimos gastaba el 51 % de los ciclos atendiendo fallos de TLB con páginas de 4 KB, y todavía el 10 % con las de 2 MB <F id="03-paper-2013-basu-directseg-2013" en="§1" />. Y casi no usaban lo que la paginación da a cambio. Piden la memoria al arrancar, en trozos muy grandes, le dan a más del 99 % los mismos permisos y se reparten de manera que nunca haga falta el espacio de intercambio.
+
+Propusieron quitar las páginas de ese trozo y dejarlas en el resto. Bastan tres registros por núcleo:
+
+```c
+if (base <= virtual && virtual < limite)
+    fisica = virtual + desplazamiento;
+else
+    fisica = traducir_con_paginas(virtual);
+```
+
+Una comparación y una suma sirven igual para 2 MiB que para 90 GB, sin TLB y sin tablas. Son la base y el límite de <C id="memoria-virtual">los primeros ordenadores que repartían la memoria entre varios programas</C>, colocados al lado de la paginación. A ese trozo lo llamaron **segmento directo**. No fabricaron el procesador. Lo emularon, y calcularon que el tiempo perdido en fallos de TLB bajaba de aquellos porcentajes a menos del 0,5 % <F id="03-paper-2013-basu-directseg-2013" en="resumen" />.
+
+A cambio, lo que está dentro renuncia a lo que hace una página. No se puede mandar un trozo al espacio de intercambio, ni compartirlo con <T id="copia-en-escritura">copia en escritura</T>, ni protegerlo por separado, ni dejar sin memoria las partes que no se tocan. Si el sistema quiere hacer alguna de esas cosas, tiene que volver a poner páginas en ese trozo. Y hay que encontrar decenas de gigas de memoria física seguidos. Los autores tardaban unos tres segundos en juntar 10 GB compactando, y la otra salida, más sencilla, es apartarlos nada más arrancar la máquina y saber de antemano cuántos harán falta <F id="03-paper-2013-basu-directseg-2013" en="§3.2.2" />.
+
+## Colocar los objetos pensando en la página
+
+<Desarrolla tema="asignador-que-piensa-en-paginas" />
+
+Casi ningún programa llama a `mmap`. Llama a `malloc`, y quien pide las páginas es el <T id="asignador" adelanto="la parte de la biblioteca que contesta a `malloc` y `free`, pide memoria al sistema en trozos grandes y la reparte en pequeños">asignador de memoria</T>. De él depende que los objetos vivos queden juntos o desperdigados, y en C y en C++ solo tiene una oportunidad de acertar, porque una vez entregado un objeto no se puede mover.
+
+Supón que un servidor ha pedido un millón de objetos y ha liberado casi todos. Han quedado unos pocos, uno aquí y otro allá, y en cada página de 2 MiB sobrevive alguno. El asignador tiene ahora dos opciones, las dos malas. Si se queda con las páginas enteras, ocupa mucha más memoria de la que usa. Si suelta los trozos vacíos con `madvise`, las parte, como hiciste tú hace un rato, y se queda sin páginas enormes.
+
+En Google, donde uno de cada cinco ciclos se iba en esperar a la TLB según sus propias mediciones, cambiaron el asignador para no llegar a esa situación <F id="03-paper-2021-hunter-tcmalloc-2021" en="§1" />. La parte nueva de su TCMalloc se llama TEMERAIRE. Cuando hay que colocar un objeto y varias páginas tienen sitio, elige la que esté más ocupada, y de las que están casi vacías procura no tocar ninguna. Con el tiempo, unas se llenan y las otras terminan por vaciarse del todo, y una página vacía se puede soltar entera sin partirla.
+
+El criterio sale de una cuenta. Si cada objeto tiene la misma probabilidad *p* de liberarse en un rato, una página con uno solo se vacía con probabilidad *p*, y una con cinco, con *p*⁵. Para *p* = 0,5 son 50 de cada 100 frente a 3. Poner un objeto nuevo en una página que estaba a punto de vaciarse sale caro <F id="03-paper-2021-hunter-tcmalloc-2021" en="§4.4" />.
+
+Los objetos grandes dejan otro tipo de hueco. Uno de 4,5 MiB necesita tres páginas, y en la última sobran 1,5 MiB. TEMERAIRE ofrece ese resto a los objetos pequeños, como si el final del grande fuera un objeto pequeño más <F id="03-paper-2021-hunter-tcmalloc-2021" en="§4.1" />.
+
+En ocho aplicaciones, el resultado fue un 7,7 % más de peticiones por segundo y un 2,4 % menos de RAM. Al llevarlo a todos los servidores, las paradas por fallos de TLB bajaron un 6 % y la memoria perdida por fragmentación, un 26 % <F id="03-paper-2021-hunter-tcmalloc-2021" en="resumen" />. Los autores aceptaban que el asignador tardara más en decidir dónde pone cada cosa, si luego se recuperaba al leer lo colocado. Cómo está hecho uno por dentro lo verás en <C id="asignador-por-dentro">Un asignador por dentro</C>, y a este lo volverás a encontrar en <C id="asignadores-multinucleo">Asignadores para muchos núcleos</C>.
+
+Ninguna de estas ideas arregla lo que se ve desde fuera. El programa de los 64 bytes tenía 128 MiB residentes, y para el sistema los estaba usando. Si le preguntas a `top` cuánta memoria gasta un proceso, te contesta con ese número. En <C id="medir-la-memoria">Cuánta memoria usa esto</C> verás que hay varios más, todos ciertos, y que ninguno sirve para todo.
+
+## Ejercicios
+
+<Ejercicio id="las-tablas-de-un-gib" titulo="Las tablas de 1 GiB" tipo="lapiz">
+
+Un proceso escribe en toda una región de 1 GiB que empieza en un múltiplo de 1 GiB. ¿Cuánto ocupan las últimas tablas y los directorios de páginas que hacen falta para traducirla con páginas de 4 KiB, con páginas de 2 MiB y con una de 1 GiB? Recuerda que cada tabla mide 4 KiB y tiene 512 entradas.
+
+Cuando lo tengas, compáralo con lo que dice Linux que han crecido las tablas de un programa que hace eso mismo:
+
+<Codigo ejemplo="paginas-enormes/las-tablas-siguen-ahi" archivo="tablas.c" region="gib" />
+
+<Pista>
+
+Cuenta primero cuántas páginas hay y cuántas entradas caben en una tabla. Luego sube un nivel y vuelve a contar.
+
+</Pista>
+
+<Pista>
+
+La medida no va a coincidir con tu cuenta en uno de los casos. Piensa en lo que le pasa a una página enorme cuando alguien suelta 4 KiB de en medio, y en qué necesita el sistema en ese momento.
+
+</Pista>
+
+<Solucion>
+
+Con páginas de 4 KiB son 262 144 entradas, que llenan 512 tablas de 4 KiB, 2 MiB en total. Encima hace falta un directorio de páginas para señalar esas 512 tablas, otros 4 KiB. Son 2052 KiB. Con páginas de 2 MiB no hay últimas tablas y basta el directorio, 4 KiB. Con una de 1 GiB tampoco hay directorio, porque la entrada está en la segunda tabla.
+
+<Salida ejemplo="paginas-enormes/las-tablas-siguen-ahi" />
+
+`tablas` lee la línea `VmPTE` de `/proc/self/status`, donde Linux apunta lo que ocupan las tablas del proceso. El primer caso clava la cuenta. El segundo da lo mismo, y debería dar 4.
+
+<Epi c="implementacion">Cada vez que Linux pone una página enorme transparente, aparta también la tabla de 4 KiB que haría falta para partirla</Epi> (en su código, la función se llama `pgtable_trans_huge_deposit`). No la recorre nadie, pero ocupa y se cuenta. Si más tarde hay que partir la página porque falta memoria, sería mal momento para ponerse a pedir una tabla. Las páginas enormes ahorran recorridos y entradas de TLB, y con THP no ahorran tablas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="estropear-la-memoria" titulo="Estropear la memoria con pocas páginas" tipo="instrumento">
+
+Abre el instrumento de la memoria física en su escena libre. Tienes seis bloques de 16 marcos.
+
+<Instrumento id="ins-memoria-fisica-fragmentada" escena="libre" />
+
+1. Coloca páginas de otro proceso hasta que no se pueda dar ni una sola página enorme. ¿Con cuántas basta, como mínimo?
+2. Compacta. ¿Cuántas páginas enormes caben ahora? ¿Y si la mitad de los marcos estuviera ocupada?
+3. Consigue que, después de compactar, siga sin caber ninguna.
+
+<Pista>
+
+Para que un bloque no sirva basta con una página. Lo que cambia entre la segunda pregunta y la tercera es de quién es esa página.
+
+</Pista>
+
+<Solucion>
+
+1. Con seis, una en cada bloque. Quedan 90 marcos libres de 96 y ninguno sirve.
+2. Compactar junta esas seis en un solo bloque y deja cinco enteros. Con la mitad de la memoria ocupada, las 48 páginas llenan tres bloques y quedan otros tres.
+3. Las páginas tienen que ser del sistema operativo y no poderse mover. Con seis bien repartidas, el 6 % de la memoria estropea el resto. En los bloques de verdad, de 512 marcos, bastaría con el 0,2 %.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="con-malloc" titulo="El consejo, con memoria de malloc" tipo="codigo">
+
+Esta función recibe un trozo de memoria, le da a Linux el consejo de usar páginas enormes, lo llena y cuenta cuántas le han tocado:
+
+<Codigo ejemplo="paginas-enormes/con-malloc" archivo="pedir.c" region="probar" />
+
+La hemos llamado con cuatro trozos de 4 MiB que ha dado `malloc` y con otros cuatro que ha dado `aligned_alloc(2 * MIB, 4 * MIB)`, que pide lo mismo y además exige que empiece en un múltiplo de 2 MiB:
+
+<Salida ejemplo="paginas-enormes/con-malloc" />
+
+¿Para qué sirve `sobra`? ¿Por qué el segundo `malloc` solo consigue una página enorme si pide sitio para dos? ¿Y por qué el primero consigue dos sin estar alineado?
+
+<Pista>
+
+La página de manual de `madvise` dice que la dirección tiene que ser múltiplo de 4096 y que la longitud se redondea hacia arriba. Para lo demás, dibuja una recta con marcas cada 2 MiB y pon encima el trozo.
+
+</Pista>
+
+<Solucion>
+
+`madvise` falla si la dirección no es múltiplo del tamaño de página, y la que da `malloc` para un trozo así de grande no lo es, porque deja delante 16 bytes para sus cuentas. `sobra` baja hasta el principio de la página y alarga el tramo lo mismo.
+
+El segundo trozo empieza a 2040 KiB de un múltiplo de 2 MiB, o sea, 8 KiB antes del siguiente. Entre ahí y 4 MiB más allá solo hay un tramo completo. A los lados quedan un pico de 8 KiB y otro de casi 2 MiB, que van en páginas pequeñas.
+
+El primero tiene suerte. Empieza justo 4 KiB antes de la marca y, con los 16 bytes de más y el redondeo, el consejo llega hasta 4 MiB después de ella. Ahí caben dos tramos exactos. Esos 4 KiB salen de cómo coloca `mmap` las regiones en esta versión de Linux, y no hay que contar con ellos.
+
+Con `aligned_alloc` salen dos siempre. Si vas a dar el consejo, pide la memoria alineada, y en múltiplos de 2 MiB, para no pagar por los picos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="muchos-objetos-pequenos" titulo="Un servidor con muchos objetos pequeños" tipo="diseno">
+
+Un servidor guarda sesiones de 64 bytes. Cada una vive entre un segundo y varios días, y nadie sabe cuánto al crearla. Quieres páginas de 2 MiB, porque busca sesiones al azar entre millones de ellas. Y quieres que, cuando de noche baje el número de sesiones, baje también la memoria.
+
+Decide cómo colocas una sesión nueva cuando hay sitio en varias páginas, qué apuntas de cada página para decidirlo deprisa y qué haces con las que se quedan casi vacías. Di qué mirarías para saber si funciona, y en qué caso tu diseño lo hace peor que un `malloc` corriente.
+
+<Pista>
+
+En una página de 2 MiB caben 32 768 sesiones. Si se liberan al azar y queda viva una de cada mil, ¿cuántas páginas se han vaciado del todo?
+
+</Pista>
+
+<Solucion>
+
+Hay más de una respuesta buena. Esta es la de TEMERAIRE, recortada a objetos de un solo tamaño.
+
+De cada página se apunta cuántas sesiones vivas tiene, y las páginas se guardan en listas según lo llenas que estén. La sesión nueva va a la más llena en la que quepa. Así las casi vacías dejan de recibir gente y tienen alguna oportunidad de vaciarse. Cuando una se vacía, se suelta entera con `madvise`, después de esperar un poco por si hace falta otra vez.
+
+Con las casi vacías que no terminan de vaciarse hay que elegir. Se pueden dejar como están y pagar 2 MiB por unas pocas sesiones, o soltar sus trozos libres y perder la página enorme. Lo segundo solo compensa en las más vacías, que son las que menos lecturas reciben. En C no hay una tercera salida, porque las sesiones no se pueden mover mientras alguien guarde su dirección. Si en lugar de punteros repartieras índices en una tabla, sí se podría.
+
+La cuenta de la pista enseña el problema. Con 32 768 sesiones por página y una viva de cada mil, en cada página quedan unas 33, y la probabilidad de que alguna se haya vaciado es casi nula. Por eso hay que decidir bien al colocar. Después ya es tarde.
+
+Para saber si funciona hay que comparar dos números a lo largo del día, los bytes de las sesiones vivas y la memoria residente, y vigilar además cuánta de esa memoria sigue en `AnonHugePages`. Saldrá peor que un `malloc` corriente si hay pocas sesiones, porque el mínimo son 2 MiB, o si todas viven casi lo mismo, porque entonces basta con llenar las páginas en orden para que se vacíen en orden, sin llevar ninguna cuenta.
+
+</Solucion>
+
+</Ejercicio>

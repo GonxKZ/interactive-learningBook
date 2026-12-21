@@ -1,0 +1,288 @@
+UNA PRIMERA TABLA PARA CADA MITAD
+En AArch64 las direcciones que empiezan por ceros son del programa y las que empiezan por unos, del sistema operativo. Cada mitad tiene su propia primera tabla. El núcleo cambia de un proceso a otro y repite los dos accesos.
+
+¿Cuál de las dos direcciones llevará al mismo marco que antes, después de pasar a B?
+  · Las dos
+  · Solo la del programa
+  ✓ Solo la del sistema operativo
+  · Ninguna
+Cambiar de proceso solo cambia el registro TTBR0, el de las direcciones bajas. El otro, TTBR1, se queda, porque el sistema operativo es el mismo para todos. Además su página es global, y en el segundo acceso ya estaba en la TLB. En x86-64 hay un solo registro, y cada proceso tiene que repetir en su primera tabla las líneas del sistema operativo.
+
+1. El núcleo 0 quiere leer `x` (0x7f3a12345678) (5 accesos a la RAM)
+  El núcleo 0, que corre el proceso A, quiere leer `x` (0x7f3a12345678) en modo usuario.
+  La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12345678.
+  La TLB grande del núcleo 0 no sabe dónde está la página de 0x7f3a12345678.
+  El núcleo 0 tampoco recuerda ninguna tabla del camino: hay que empezar por la primera.
+  La línea 254 de la tabla de nivel 0 dice que la tabla siguiente, una de nivel 1, está en el marco 0x1002. [cuentas, nucleo-0/niveles]
+  La línea 232 de la tabla de nivel 1 dice que la tabla siguiente, una de nivel 2, está en el marco 0x1003. [cuentas, nucleo-0/niveles]
+  La línea 145 de la tabla de nivel 2 dice que la tabla siguiente, una de nivel 3, está en el marco 0x1004. [cuentas, nucleo-0/niveles]
+  La línea 325 de la tabla de nivel 3 lleva a una página de 4 KiB, en el marco 0xabc. Con el desplazamiento detrás, la dirección física es 0xabc678. La TLB lo apunta para la próxima vez. [cuentas]
+  El núcleo 0 lee lo que hay en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+2. El núcleo 0 quiere leer 0xffff000012345678 (10 accesos a la RAM)
+  El núcleo 0, que corre el proceso A, quiere leer 0xffff000012345678 en modo supervisor.
+  La TLB pequeña del núcleo 0 no sabe dónde está la página de 0xffff000012345678.
+  La TLB grande del núcleo 0 no sabe dónde está la página de 0xffff000012345678.
+  El núcleo 0 tampoco recuerda ninguna tabla del camino: hay que empezar por la primera.
+  La línea 0 de la tabla de nivel 0 dice que la tabla siguiente, una de nivel 1, está en el marco 0x1005. [cuentas, nucleo-0/niveles]
+  La línea 0 de la tabla de nivel 1 dice que la tabla siguiente, una de nivel 2, está en el marco 0x1006. [cuentas, nucleo-0/niveles]
+  La línea 145 de la tabla de nivel 2 dice que la tabla siguiente, una de nivel 3, está en el marco 0x1007. [cuentas, nucleo-0/niveles]
+  La línea 325 de la tabla de nivel 3 lleva a una página de 4 KiB, en el marco 0x777. Con el desplazamiento detrás, la dirección física es 0x777678. La TLB lo apunta para la próxima vez. [cuentas]
+  El núcleo 0 lee lo que hay en 0x777678: «una tabla del sistema operativo». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+3. El núcleo 0 deja el proceso A y pasa al proceso B (10 accesos a la RAM)
+  El núcleo 0 pasa al proceso B: TTBR apunta ahora a su primera tabla, en el marco 0x1008. Las 8 que recordaba se quedan, cada una con el número de su proceso. [nucleo-0, nucleo-0/registro]
+4. El núcleo 0 quiere leer `x` (0x7f3a12345678) (15 accesos a la RAM)
+  El núcleo 0, que corre el proceso B, quiere leer `x` (0x7f3a12345678) en modo usuario.
+  La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12345678.
+  La TLB grande del núcleo 0 no sabe dónde está la página de 0x7f3a12345678.
+  El núcleo 0 tampoco recuerda ninguna tabla del camino: hay que empezar por la primera.
+  La línea 254 de la tabla de nivel 0 dice que la tabla siguiente, una de nivel 1, está en el marco 0x1009. [cuentas, nucleo-0/niveles]
+  La línea 232 de la tabla de nivel 1 dice que la tabla siguiente, una de nivel 2, está en el marco 0x100a. [cuentas, nucleo-0/niveles]
+  La línea 145 de la tabla de nivel 2 dice que la tabla siguiente, una de nivel 3, está en el marco 0x100b. [cuentas, nucleo-0/niveles]
+  La línea 325 de la tabla de nivel 3 lleva a una página de 4 KiB, en el marco 0x5de. Con el desplazamiento detrás, la dirección física es 0x5de678. La TLB lo apunta para la próxima vez. [cuentas]
+  El núcleo 0 lee lo que hay en 0x5de678: «x = 7». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+5. El núcleo 0 quiere leer 0xffff000012345678 (16 accesos a la RAM)
+  El núcleo 0, que corre el proceso B, quiere leer 0xffff000012345678 en modo supervisor.
+  La TLB pequeña del núcleo 0 lo sabe: 0xffff000012345678 está en 0x777678. [cuentas]
+  El núcleo 0 lee lo que hay en 0x777678: «una tabla del sistema operativo». No ha hecho falta leer ninguna tabla. [cuentas]
+— así está todo en el paso 5 —
+  direccion · Dirección virtual: 0xffff000012345678
+    La dirección que usa el programa. En AArch64 se usan 48 de sus 64 bits, partidos en 4 índices y un desplazamiento.
+    (03-especificacion-2019-arm-mmu-guide-2020, §3 y §4)
+    direccion/altos · Bits que sobran: 0xffff
+      Bits 48 a 63. El procesador no los usa para buscar. Tienen que ser todos ceros o todos unos, y según lo que sean se parte de una tabla o de otra.
+    direccion/indice-0 · Índice en la tabla de nivel 0: 0
+      Bits 39 a 47. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
+      apunta → tabla-1000/linea-0: Es la línea que se lee con este índice.
+    direccion/indice-1 · Índice en la tabla de nivel 1: 0
+      Bits 30 a 38. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
+      apunta → tabla-1005/linea-0: Es la línea que se lee con este índice.
+    direccion/indice-2 · Índice en la tabla de nivel 2: 145
+      Bits 21 a 29. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
+      apunta → tabla-1006/linea-145: Es la línea que se lee con este índice.
+    direccion/indice-3 · Índice en la tabla de nivel 3: 325
+      Bits 12 a 20. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
+      apunta → tabla-1007/linea-325: Es la línea que se lee con este índice.
+    direccion/desplazamiento · Desplazamiento: 1.656
+      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4.096 bytes.
+  nucleo-0 · Núcleo 0: Corre el proceso B
+    Cada vez que una instrucción usa una dirección, el núcleo tiene que averiguar a qué sitio de la RAM corresponde.
+    nucleo-0/registro · Registros TTBR: Marco 0x1000, ASID 2
+      Dice en qué marco está la primera tabla del proceso que corre. Cambiar de proceso es, para la traducción, cambiar este registro. Hay dos: uno para las direcciones que empiezan por ceros y otro para las que empiezan por unos.
+      apunta → tabla-1000: Aquí empiezan todos los recorridos.
+      (03-especificacion-2019-arm-mmu-guide-2020, §3 y §4)
+    nucleo-0/tlb-1 · TLB pequeña: 3 de 4 entradas
+      Guarda las últimas traducciones que ha usado este núcleo. Si la página está aquí, no hay que leer ninguna tabla.
+      traduce → nucleo-0: Le dice en qué marco está cada página que recuerda.
+      (intel-2026-sdm-vol3a, §5.10.2)
+      nucleo-0/tlb-1/pagina-ffff000012345000-12-1 · Página 0xffff000012345000: Marco 0x777
+        Una página de 4 KiB. Permite leer y escribir, solo el sistema operativo. Es global: vale para todos los procesos.
+        apunta → ram/marco-777: Dice que la página está en este marco.
+      nucleo-0/tlb-1/pagina-7f3a12345000-12-2 · Página 0x7f3a12345000 de B: Marco 0x5de
+        Una página de 4 KiB. Permite leer y escribir. Lleva el ASID 2, el del proceso B.
+        apunta → ram/marco-5de: Dice que la página está en este marco.
+      nucleo-0/tlb-1/pagina-7f3a12345000-12-1 · Página 0x7f3a12345000 de A: Marco 0xabc
+        Una página de 4 KiB. Permite leer y escribir. Lleva el ASID 1, el del proceso A.
+        apunta → ram/marco-abc: Dice que la página está en este marco.
+    nucleo-0/tlb-2 · TLB grande: 3 de 8 entradas
+      Se mira cuando la pequeña no sabe la respuesta. Le caben más traducciones y tarda algo más.
+      traduce → nucleo-0: Le dice en qué marco está cada página que recuerda.
+      (intel-2026-sdm-vol3a, §5.10.2)
+      nucleo-0/tlb-2/pagina-ffff000012345000-12-1 · Página 0xffff000012345000: Marco 0x777
+        Una página de 4 KiB. Permite leer y escribir, solo el sistema operativo. Es global: vale para todos los procesos.
+        apunta → ram/marco-777: Dice que la página está en este marco.
+      nucleo-0/tlb-2/pagina-7f3a12345000-12-2 · Página 0x7f3a12345000 de B: Marco 0x5de
+        Una página de 4 KiB. Permite leer y escribir. Lleva el ASID 2, el del proceso B.
+        apunta → ram/marco-5de: Dice que la página está en este marco.
+      nucleo-0/tlb-2/pagina-7f3a12345000-12-1 · Página 0x7f3a12345000 de A: Marco 0xabc
+        Una página de 4 KiB. Permite leer y escribir. Lleva el ASID 1, el del proceso A.
+        apunta → ram/marco-abc: Dice que la página está en este marco.
+    nucleo-0/niveles · Tablas recordadas: 4 de 4 líneas
+      Guarda las últimas líneas intermedias que ha leído este núcleo. No da la traducción entera, pero permite empezar el recorrido más abajo.
+      (03-paper-2010-barr-pwc-2010, §3)
+      nucleo-0/niveles/nivel-2-3f9d091-2 · Direcciones de B que empiezan en 0x7f3a12200000: Marco 0x100b
+        Para esas direcciones, el recorrido puede empezar en la tabla de nivel 3.
+        apunta → tabla-100b: Es la tabla en la que se puede empezar.
+      nucleo-0/niveles/nivel-1-1fce8-2 · Direcciones de B que empiezan en 0x7f3a00000000: Marco 0x100a
+        Para esas direcciones, el recorrido puede empezar en la tabla de nivel 2.
+        apunta → tabla-100a: Es la tabla en la que se puede empezar.
+      nucleo-0/niveles/nivel-0-fe-2 · Direcciones de B que empiezan en 0x7f0000000000: Marco 0x1009
+        Para esas direcciones, el recorrido puede empezar en la tabla de nivel 1.
+        apunta → tabla-1009: Es la tabla en la que se puede empezar.
+      nucleo-0/niveles/nivel-2-7fff8000091-1 · Direcciones de A que empiezan en 0xffff000012200000: Marco 0x1007
+        Para esas direcciones, el recorrido puede empezar en la tabla de nivel 3.
+        apunta → tabla-1007: Es la tabla en la que se puede empezar.
+  tabla-1001 · Tabla de nivel 0 de A: En el marco 0x1001, con 1 línea escrita de 512
+    Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 512 GiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
+    (03-especificacion-2019-arm-mmu-guide-2020, §3 y §4)
+    tabla-1001/linea-254 · Línea 254 del marco 0x1001: Tabla en el marco 0x1002 (0x1002003)
+      Son 64 bits en la dirección física 0x10017f0. Decide por dónde siguen 512 GiB de direcciones.
+      apunta → tabla-1002: Es la tabla en la que sigue el recorrido.
+      tabla-1001/linea-254/bit-valida · Bit de válida, en la línea 254: 1
+        Bit 0. La línea vale.
+      tabla-1001/linea-254/bit-tipo · Bit de tipo, en la línea 254: 1
+        Bit 1. Lleva a la tabla siguiente o, en el último nivel, a una página de 4 KiB.
+  tabla-1002 · Tabla de nivel 1: En el marco 0x1002, con 1 línea escrita de 512
+    Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 1 GiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
+    (03-especificacion-2019-arm-mmu-guide-2020, §3 y §4)
+    tabla-1002/linea-232 · Línea 232 del marco 0x1002: Tabla en el marco 0x1003 (0x1003003)
+      Son 64 bits en la dirección física 0x1002740. Decide por dónde siguen 1 GiB de direcciones.
+      apunta → tabla-1003: Es la tabla en la que sigue el recorrido.
+      tabla-1002/linea-232/bit-valida · Bit de válida, en la línea 232: 1
+        Bit 0. La línea vale.
+      tabla-1002/linea-232/bit-tipo · Bit de tipo, en la línea 232: 1
+        Bit 1. Lleva a la tabla siguiente o, en el último nivel, a una página de 4 KiB.
+  tabla-1003 · Tabla de nivel 2: En el marco 0x1003, con 1 línea escrita de 512
+    Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 2 MiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
+    (03-especificacion-2019-arm-mmu-guide-2020, §3 y §4)
+    tabla-1003/linea-145 · Línea 145 del marco 0x1003: Tabla en el marco 0x1004 (0x1004003)
+      Son 64 bits en la dirección física 0x1003488. Decide por dónde siguen 2 MiB de direcciones.
+      apunta → tabla-1004: Es la tabla en la que sigue el recorrido.
+      tabla-1003/linea-145/bit-valida · Bit de válida, en la línea 145: 1
+        Bit 0. La línea vale.
+      tabla-1003/linea-145/bit-tipo · Bit de tipo, en la línea 145: 1
+        Bit 1. Lleva a la tabla siguiente o, en el último nivel, a una página de 4 KiB.
+  tabla-1004 · Tabla de nivel 3: En el marco 0x1004, con 1 línea escrita de 512
+    Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 4 KiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
+    (03-especificacion-2019-arm-mmu-guide-2020, §3 y §4)
+    tabla-1004/linea-325 · Línea 325 del marco 0x1004: Página en el marco 0xabc, para leer y escribir (0x60000000abcc43)
+      Son 64 bits en la dirección física 0x1004a28. Decide por dónde siguen 4 KiB de direcciones.
+      apunta → ram/marco-abc: Es la página que se buscaba.
+      tabla-1004/linea-325/bit-valida · Bit de válida, en la línea 325: 1
+        Bit 0. La línea vale.
+      tabla-1004/linea-325/bit-tipo · Bit de tipo, en la línea 325: 1
+        Bit 1. Lleva a la tabla siguiente o, en el último nivel, a una página de 4 KiB.
+      tabla-1004/linea-325/bit-ap-1 · Bit `AP[1]`, de usuario, en la línea 325: 1
+        Bit 6. Los programas pueden entrar.
+      tabla-1004/linea-325/bit-ap-2 · Bit `AP[2]`, de solo lectura, en la línea 325: 0
+        Bit 7. Se puede escribir.
+      tabla-1004/linea-325/bit-af · Bit AF, de acceso, en la línea 325: 1
+        Bit 10. La página se puede usar.
+      tabla-1004/linea-325/bit-ng · Bit nG, de no global, en la línea 325: 1
+        Bit 11. La traducción es de un solo proceso.
+      tabla-1004/linea-325/bit-pxn · Bit PXN, en la línea 325: 1
+        Bit 53. El sistema operativo no puede ejecutarla.
+      tabla-1004/linea-325/bit-uxn · Bit UXN, en la línea 325: 1
+        Bit 54. Los programas no pueden ejecutarla.
+  tabla-1000 · Tabla de nivel 0 de A y B: En el marco 0x1000, con 1 línea escrita de 512
+    Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 512 GiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
+    (03-especificacion-2019-arm-mmu-guide-2020, §3 y §4)
+    tabla-1000/linea-0 · Línea 0 del marco 0x1000: Tabla en el marco 0x1005 (0x1005003)
+      Son 64 bits en la dirección física 0x1000000. Decide por dónde siguen 512 GiB de direcciones.
+      apunta → tabla-1005: Es la tabla en la que sigue el recorrido.
+      tabla-1000/linea-0/bit-valida · Bit de válida, en la línea 0: 1
+        Bit 0. La línea vale.
+      tabla-1000/linea-0/bit-tipo · Bit de tipo, en la línea 0: 1
+        Bit 1. Lleva a la tabla siguiente o, en el último nivel, a una página de 4 KiB.
+  tabla-1005 · Tabla de nivel 1: En el marco 0x1005, con 1 línea escrita de 512
+    Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 1 GiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
+    (03-especificacion-2019-arm-mmu-guide-2020, §3 y §4)
+    tabla-1005/linea-0 · Línea 0 del marco 0x1005: Tabla en el marco 0x1006 (0x1006003)
+      Son 64 bits en la dirección física 0x1005000. Decide por dónde siguen 1 GiB de direcciones.
+      apunta → tabla-1006: Es la tabla en la que sigue el recorrido.
+      tabla-1005/linea-0/bit-valida · Bit de válida, en la línea 0: 1
+        Bit 0. La línea vale.
+      tabla-1005/linea-0/bit-tipo · Bit de tipo, en la línea 0: 1
+        Bit 1. Lleva a la tabla siguiente o, en el último nivel, a una página de 4 KiB.
+  tabla-1006 · Tabla de nivel 2: En el marco 0x1006, con 1 línea escrita de 512
+    Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 2 MiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
+    (03-especificacion-2019-arm-mmu-guide-2020, §3 y §4)
+    tabla-1006/linea-145 · Línea 145 del marco 0x1006: Tabla en el marco 0x1007 (0x1007003)
+      Son 64 bits en la dirección física 0x1006488. Decide por dónde siguen 2 MiB de direcciones.
+      apunta → tabla-1007: Es la tabla en la que sigue el recorrido.
+      tabla-1006/linea-145/bit-valida · Bit de válida, en la línea 145: 1
+        Bit 0. La línea vale.
+      tabla-1006/linea-145/bit-tipo · Bit de tipo, en la línea 145: 1
+        Bit 1. Lleva a la tabla siguiente o, en el último nivel, a una página de 4 KiB.
+  tabla-1007 · Tabla de nivel 3: En el marco 0x1007, con 1 línea escrita de 512
+    Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 4 KiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
+    (03-especificacion-2019-arm-mmu-guide-2020, §3 y §4)
+    tabla-1007/linea-325 · Línea 325 del marco 0x1007: Página en el marco 0x777, para leer y escribir, solo el sistema operativo (0x60000000777403)
+      Son 64 bits en la dirección física 0x1007a28. Decide por dónde siguen 4 KiB de direcciones.
+      apunta → ram/marco-777: Es la página que se buscaba.
+      tabla-1007/linea-325/bit-valida · Bit de válida, en la línea 325: 1
+        Bit 0. La línea vale.
+      tabla-1007/linea-325/bit-tipo · Bit de tipo, en la línea 325: 1
+        Bit 1. Lleva a la tabla siguiente o, en el último nivel, a una página de 4 KiB.
+      tabla-1007/linea-325/bit-ap-1 · Bit `AP[1]`, de usuario, en la línea 325: 0
+        Bit 6. Solo puede entrar el sistema operativo.
+      tabla-1007/linea-325/bit-ap-2 · Bit `AP[2]`, de solo lectura, en la línea 325: 0
+        Bit 7. Se puede escribir.
+      tabla-1007/linea-325/bit-af · Bit AF, de acceso, en la línea 325: 1
+        Bit 10. La página se puede usar.
+      tabla-1007/linea-325/bit-ng · Bit nG, de no global, en la línea 325: 0
+        Bit 11. La traducción vale para todos los procesos.
+      tabla-1007/linea-325/bit-pxn · Bit PXN, en la línea 325: 1
+        Bit 53. El sistema operativo no puede ejecutarla.
+      tabla-1007/linea-325/bit-uxn · Bit UXN, en la línea 325: 1
+        Bit 54. Los programas no pueden ejecutarla.
+  tabla-1008 · Tabla de nivel 0 de B: En el marco 0x1008, con 1 línea escrita de 512
+    Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 512 GiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
+    (03-especificacion-2019-arm-mmu-guide-2020, §3 y §4)
+    tabla-1008/linea-254 · Línea 254 del marco 0x1008: Tabla en el marco 0x1009 (0x1009003)
+      Son 64 bits en la dirección física 0x10087f0. Decide por dónde siguen 512 GiB de direcciones.
+      apunta → tabla-1009: Es la tabla en la que sigue el recorrido.
+      tabla-1008/linea-254/bit-valida · Bit de válida, en la línea 254: 1
+        Bit 0. La línea vale.
+      tabla-1008/linea-254/bit-tipo · Bit de tipo, en la línea 254: 1
+        Bit 1. Lleva a la tabla siguiente o, en el último nivel, a una página de 4 KiB.
+  tabla-1009 · Tabla de nivel 1: En el marco 0x1009, con 1 línea escrita de 512
+    Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 1 GiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
+    (03-especificacion-2019-arm-mmu-guide-2020, §3 y §4)
+    tabla-1009/linea-232 · Línea 232 del marco 0x1009: Tabla en el marco 0x100a (0x100a003)
+      Son 64 bits en la dirección física 0x1009740. Decide por dónde siguen 1 GiB de direcciones.
+      apunta → tabla-100a: Es la tabla en la que sigue el recorrido.
+      tabla-1009/linea-232/bit-valida · Bit de válida, en la línea 232: 1
+        Bit 0. La línea vale.
+      tabla-1009/linea-232/bit-tipo · Bit de tipo, en la línea 232: 1
+        Bit 1. Lleva a la tabla siguiente o, en el último nivel, a una página de 4 KiB.
+  tabla-100a · Tabla de nivel 2: En el marco 0x100a, con 1 línea escrita de 512
+    Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 2 MiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
+    (03-especificacion-2019-arm-mmu-guide-2020, §3 y §4)
+    tabla-100a/linea-145 · Línea 145 del marco 0x100a: Tabla en el marco 0x100b (0x100b003)
+      Son 64 bits en la dirección física 0x100a488. Decide por dónde siguen 2 MiB de direcciones.
+      apunta → tabla-100b: Es la tabla en la que sigue el recorrido.
+      tabla-100a/linea-145/bit-valida · Bit de válida, en la línea 145: 1
+        Bit 0. La línea vale.
+      tabla-100a/linea-145/bit-tipo · Bit de tipo, en la línea 145: 1
+        Bit 1. Lleva a la tabla siguiente o, en el último nivel, a una página de 4 KiB.
+  tabla-100b · Tabla de nivel 3: En el marco 0x100b, con 1 línea escrita de 512
+    Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 4 KiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
+    (03-especificacion-2019-arm-mmu-guide-2020, §3 y §4)
+    tabla-100b/linea-325 · Línea 325 del marco 0x100b: Página en el marco 0x5de, para leer y escribir (0x600000005dec43)
+      Son 64 bits en la dirección física 0x100ba28. Decide por dónde siguen 4 KiB de direcciones.
+      apunta → ram/marco-5de: Es la página que se buscaba.
+      tabla-100b/linea-325/bit-valida · Bit de válida, en la línea 325: 1
+        Bit 0. La línea vale.
+      tabla-100b/linea-325/bit-tipo · Bit de tipo, en la línea 325: 1
+        Bit 1. Lleva a la tabla siguiente o, en el último nivel, a una página de 4 KiB.
+      tabla-100b/linea-325/bit-ap-1 · Bit `AP[1]`, de usuario, en la línea 325: 1
+        Bit 6. Los programas pueden entrar.
+      tabla-100b/linea-325/bit-ap-2 · Bit `AP[2]`, de solo lectura, en la línea 325: 0
+        Bit 7. Se puede escribir.
+      tabla-100b/linea-325/bit-af · Bit AF, de acceso, en la línea 325: 1
+        Bit 10. La página se puede usar.
+      tabla-100b/linea-325/bit-ng · Bit nG, de no global, en la línea 325: 1
+        Bit 11. La traducción es de un solo proceso.
+      tabla-100b/linea-325/bit-pxn · Bit PXN, en la línea 325: 1
+        Bit 53. El sistema operativo no puede ejecutarla.
+      tabla-100b/linea-325/bit-uxn · Bit UXN, en la línea 325: 1
+        Bit 54. Los programas no pueden ejecutarla.
+  ram · Marcos con datos: 3 marcos, 0 libres
+    La parte de la RAM donde están las páginas de los procesos. Las tablas también están en la RAM, en otros marcos.
+    ram/marco-5de · Marco 0x5de: «x = 7», de B
+      El sistema operativo se lo ha dado a un solo proceso.
+    ram/marco-777 · Marco 0x777: «una tabla del sistema operativo», de B y A
+      Lo comparten varios procesos: las tablas de todos ellos llevan aquí.
+    ram/marco-abc · Marco 0xabc: «x = 42», de A
+      El sistema operativo se lo ha dado a un solo proceso.
+  cuentas · Cuentas: 12 líneas de tablas leídas para llegar a 4 datos
+    Las tablas están en la RAM: leer una línea cuesta lo mismo que leer un dato, salvo que esté en una caché.
+    Accesos pedidos: 4
+    Líneas de tablas leídas: 12
+    Datos leídos o escritos: 4
+    Aciertos en la TLB pequeña: 1
+    Aciertos en la TLB grande: 0
+    Recorridos por las tablas: 3
+    Recorridos que empezaron más abajo: 0
+    Excepciones: 0
+    Avisos a otros núcleos: 0

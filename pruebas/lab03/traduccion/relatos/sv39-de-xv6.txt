@@ -1,0 +1,185 @@
+LA ÚLTIMA PÁGINA DE XV6
+El sistema operativo xv6 usa RISC-V con Sv39, que solo tiene tres tablas. En la página más alta pone el trampolín, el código que entra en el sistema operativo y sale de él. Busca qué línea se lee en cada tabla.
+
+¿Qué líneas se leerán, de la primera tabla a la última, para llegar a la página más alta de xv6?
+  · 511, 511 y 511
+  ✓ 255, 511 y 511
+  · 255, 255 y 255
+Son la 255, 511 y 511. La primera se queda en la mitad porque el bit 38 tiene que repetirse en todos los de arriba, y xv6 prefiere no usarlo. Solo el sistema operativo puede ejecutar esta página: el bit U de su línea está apagado.
+
+1. El núcleo 0 quiere ejecutar lo que hay en `trampoline` (0x3ffffff000) (0 accesos a la RAM)
+  El núcleo 0, que corre el proceso sh, quiere ejecutar lo que hay en `trampoline` (0x3ffffff000) en modo supervisor. [nucleo-0/tarea]
+2. El núcleo 0 mira en la TLB pequeña (0 accesos a la RAM)
+  La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x3ffffff000. [nucleo-0/tarea]
+3. El núcleo 0 mira en la TLB grande (0 accesos a la RAM)
+  La TLB grande del núcleo 0 no sabe dónde está la página de 0x3ffffff000. [nucleo-0/tarea]
+4. El núcleo 0 mira si recuerda alguna tabla del camino (0 accesos a la RAM)
+  El núcleo 0 tampoco recuerda ninguna tabla del camino: hay que empezar por la primera. [nucleo-0/tarea]
+5. El núcleo 0 lee una línea de la tabla de nivel 2 (1 acceso a la RAM)
+  La línea 255 de la tabla de nivel 2 dice que la tabla siguiente, una de nivel 1, está en el marco 0x1003. [nucleo-0/tarea, cuentas, nucleo-0/niveles]
+6. El núcleo 0 lee una línea de la tabla de nivel 1 (2 accesos a la RAM)
+  La línea 511 de la tabla de nivel 1 dice que la tabla siguiente, una de nivel 0, está en el marco 0x1004. [nucleo-0/tarea, cuentas, nucleo-0/niveles]
+7. El núcleo 0 lee una línea de la tabla de nivel 0 (3 accesos a la RAM)
+  La línea 511 de la tabla de nivel 0 lleva a una página de 4 KiB, en el marco 0x80007. Con el desplazamiento detrás, la dirección física es 0x80007000. La TLB lo apunta para la próxima vez. [nucleo-0/tarea, cuentas, tabla-1004/linea-511]
+8. El núcleo 0 llega a 0x80007000 (4 accesos a la RAM)
+  El núcleo 0 ejecuta lo que hay en 0x80007000: «el trampolín». Antes ha tenido que leer 3 líneas de las tablas. [cuentas]
+— así está todo en el paso 8 —
+  direccion · Dirección virtual: 0x3ffffff000
+    La dirección que usa el programa. En RISC-V con Sv39 se usan 39 de sus 64 bits, partidos en 3 índices y un desplazamiento.
+    (03-especificacion-2021-riscv-priv, §4.3.2 y §4.4)
+    direccion/altos · Bits que sobran: 0x0
+      Bits 39 a 63. El procesador no los usa para buscar. Tienen que ser todos iguales al bit que va justo detrás; si no, la dirección no es válida.
+    direccion/indice-0 · Índice en la tabla de nivel 2: 255
+      Bits 30 a 38. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
+      apunta → tabla-1000/linea-255: Es la línea que se lee con este índice.
+    direccion/indice-1 · Índice en la tabla de nivel 1: 511
+      Bits 21 a 29. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
+      apunta → tabla-1003/linea-511: Es la línea que se lee con este índice.
+    direccion/indice-2 · Índice en la tabla de nivel 0: 511
+      Bits 12 a 20. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
+      apunta → tabla-1004/linea-511: Es la línea que se lee con este índice.
+    direccion/desplazamiento · Desplazamiento: 0
+      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4.096 bytes.
+  nucleo-0 · Núcleo 0: Corre el proceso sh
+    Cada vez que una instrucción usa una dirección, el núcleo tiene que averiguar a qué sitio de la RAM corresponde.
+    nucleo-0/registro · Registro satp: Marco 0x1000, ASID 1
+      Dice en qué marco está la primera tabla del proceso que corre. Cambiar de proceso es, para la traducción, cambiar este registro.
+      apunta → tabla-1000: Aquí empiezan todos los recorridos.
+      (03-especificacion-2021-riscv-priv, §4.3.2 y §4.4)
+    nucleo-0/tlb-1 · TLB pequeña: 1 de 4 entradas
+      Guarda las últimas traducciones que ha usado este núcleo. Si la página está aquí, no hay que leer ninguna tabla.
+      traduce → nucleo-0: Le dice en qué marco está cada página que recuerda.
+      (intel-2026-sdm-vol3a, §5.10.2)
+      nucleo-0/tlb-1/pagina-3ffffff000-12-1 · Página 0x3ffffff000: Marco 0x80007
+        Una página de 4 KiB. Permite leer y ejecutar, solo el sistema operativo. Lleva el ASID 1, el del proceso sh. Consta como limpia, así que la primera escritura volverá a las tablas.
+        apunta → ram/marco-80007: Dice que la página está en este marco.
+    nucleo-0/tlb-2 · TLB grande: 1 de 8 entradas
+      Se mira cuando la pequeña no sabe la respuesta. Le caben más traducciones y tarda algo más.
+      traduce → nucleo-0: Le dice en qué marco está cada página que recuerda.
+      (intel-2026-sdm-vol3a, §5.10.2)
+      nucleo-0/tlb-2/pagina-3ffffff000-12-1 · Página 0x3ffffff000: Marco 0x80007
+        Una página de 4 KiB. Permite leer y ejecutar, solo el sistema operativo. Lleva el ASID 1, el del proceso sh. Consta como limpia, así que la primera escritura volverá a las tablas.
+        apunta → ram/marco-80007: Dice que la página está en este marco.
+    nucleo-0/niveles · Tablas recordadas: 2 de 4 líneas
+      Guarda las últimas líneas intermedias que ha leído este núcleo. No da la traducción entera, pero permite empezar el recorrido más abajo.
+      (03-paper-2010-barr-pwc-2010, §3)
+      nucleo-0/niveles/nivel-1-1ffff-1 · Direcciones que empiezan en 0x3fffe00000: Marco 0x1004
+        Para esas direcciones, el recorrido puede empezar en la tabla de nivel 0.
+        apunta → tabla-1004: Es la tabla en la que se puede empezar.
+      nucleo-0/niveles/nivel-0-ff-1 · Direcciones que empiezan en 0x3fc0000000: Marco 0x1003
+        Para esas direcciones, el recorrido puede empezar en la tabla de nivel 1.
+        apunta → tabla-1003: Es la tabla en la que se puede empezar.
+  tabla-1000 · Tabla de nivel 2 de sh: En el marco 0x1000, con 2 líneas escritas de 512
+    Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 1 GiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
+    (03-especificacion-2021-riscv-priv, §4.3.2 y §4.4)
+    tabla-1000/linea-0 · Línea 0 del marco 0x1000: Tabla en el marco 0x1001 (0x400401)
+      Son 64 bits en la dirección física 0x1000000. Decide por dónde siguen 1 GiB de direcciones.
+      apunta → tabla-1001: Es la tabla en la que sigue el recorrido.
+      tabla-1000/linea-0/bit-v · Bit V, de válida, en la línea 0: 1
+        Bit 0. La línea vale.
+      tabla-1000/linea-0/bit-r · Bit R, de lectura, en la línea 0: 0
+        Bit 1. No se puede leer. Si W y X también están a cero, la línea lleva a otra tabla.
+      tabla-1000/linea-0/bit-w · Bit W, de escritura, en la línea 0: 0
+        Bit 2. No se puede escribir.
+      tabla-1000/linea-0/bit-x · Bit X, de ejecución, en la línea 0: 0
+        Bit 3. No se puede ejecutar.
+    tabla-1000/linea-255 · Línea 255 del marco 0x1000: Tabla en el marco 0x1003 (0x400c01)
+      Son 64 bits en la dirección física 0x10007f8. Decide por dónde siguen 1 GiB de direcciones.
+      apunta → tabla-1003: Es la tabla en la que sigue el recorrido.
+      tabla-1000/linea-255/bit-v · Bit V, de válida, en la línea 255: 1
+        Bit 0. La línea vale.
+      tabla-1000/linea-255/bit-r · Bit R, de lectura, en la línea 255: 0
+        Bit 1. No se puede leer. Si W y X también están a cero, la línea lleva a otra tabla.
+      tabla-1000/linea-255/bit-w · Bit W, de escritura, en la línea 255: 0
+        Bit 2. No se puede escribir.
+      tabla-1000/linea-255/bit-x · Bit X, de ejecución, en la línea 255: 0
+        Bit 3. No se puede ejecutar.
+  tabla-1001 · Tabla de nivel 1: En el marco 0x1001, con 1 línea escrita de 512
+    Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 2 MiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
+    (03-especificacion-2021-riscv-priv, §4.3.2 y §4.4)
+    tabla-1001/linea-0 · Línea 0 del marco 0x1001: Tabla en el marco 0x1002 (0x400801)
+      Son 64 bits en la dirección física 0x1001000. Decide por dónde siguen 2 MiB de direcciones.
+      apunta → tabla-1002: Es la tabla en la que sigue el recorrido.
+      tabla-1001/linea-0/bit-v · Bit V, de válida, en la línea 0: 1
+        Bit 0. La línea vale.
+      tabla-1001/linea-0/bit-r · Bit R, de lectura, en la línea 0: 0
+        Bit 1. No se puede leer. Si W y X también están a cero, la línea lleva a otra tabla.
+      tabla-1001/linea-0/bit-w · Bit W, de escritura, en la línea 0: 0
+        Bit 2. No se puede escribir.
+      tabla-1001/linea-0/bit-x · Bit X, de ejecución, en la línea 0: 0
+        Bit 3. No se puede ejecutar.
+  tabla-1002 · Tabla de nivel 0: En el marco 0x1002, con 1 línea escrita de 512
+    Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 4 KiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
+    (03-especificacion-2021-riscv-priv, §4.3.2 y §4.4)
+    tabla-1002/linea-0 · Línea 0 del marco 0x1002: Página en el marco 0x87f5b, para leer y ejecutar (0x21fd6c1b)
+      Son 64 bits en la dirección física 0x1002000. Decide por dónde siguen 4 KiB de direcciones.
+      apunta → ram/marco-87f5b: Es la página que se buscaba.
+      tabla-1002/linea-0/bit-v · Bit V, de válida, en la línea 0: 1
+        Bit 0. La línea vale.
+      tabla-1002/linea-0/bit-r · Bit R, de lectura, en la línea 0: 1
+        Bit 1. Se puede leer.
+      tabla-1002/linea-0/bit-w · Bit W, de escritura, en la línea 0: 0
+        Bit 2. No se puede escribir.
+      tabla-1002/linea-0/bit-x · Bit X, de ejecución, en la línea 0: 1
+        Bit 3. Se puede ejecutar.
+      tabla-1002/linea-0/bit-u · Bit U, de usuario, en la línea 0: 1
+        Bit 4. Es una página de los programas.
+      tabla-1002/linea-0/bit-g · Bit G, de global, en la línea 0: 0
+        Bit 5. La traducción es de un solo proceso.
+      tabla-1002/linea-0/bit-a · Bit A, de acceso, en la línea 0: 0
+        Bit 6. Nadie ha usado la página desde que se apagó.
+      tabla-1002/linea-0/bit-d · Bit D, de modificada, en la línea 0: 0
+        Bit 7. Nadie ha escrito en la página.
+  tabla-1003 · Tabla de nivel 1: En el marco 0x1003, con 1 línea escrita de 512
+    Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 2 MiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
+    (03-especificacion-2021-riscv-priv, §4.3.2 y §4.4)
+    tabla-1003/linea-511 · Línea 511 del marco 0x1003: Tabla en el marco 0x1004 (0x401001)
+      Son 64 bits en la dirección física 0x1003ff8. Decide por dónde siguen 2 MiB de direcciones.
+      apunta → tabla-1004: Es la tabla en la que sigue el recorrido.
+      tabla-1003/linea-511/bit-v · Bit V, de válida, en la línea 511: 1
+        Bit 0. La línea vale.
+      tabla-1003/linea-511/bit-r · Bit R, de lectura, en la línea 511: 0
+        Bit 1. No se puede leer. Si W y X también están a cero, la línea lleva a otra tabla.
+      tabla-1003/linea-511/bit-w · Bit W, de escritura, en la línea 511: 0
+        Bit 2. No se puede escribir.
+      tabla-1003/linea-511/bit-x · Bit X, de ejecución, en la línea 511: 0
+        Bit 3. No se puede ejecutar.
+  tabla-1004 · Tabla de nivel 0: En el marco 0x1004, con 1 línea escrita de 512
+    Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 4 KiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
+    (03-especificacion-2021-riscv-priv, §4.3.2 y §4.4)
+    tabla-1004/linea-511 · Línea 511 del marco 0x1004: Página en el marco 0x80007, para leer y ejecutar, solo el sistema operativo (0x20001c4b)
+      Son 64 bits en la dirección física 0x1004ff8. Decide por dónde siguen 4 KiB de direcciones.
+      apunta → ram/marco-80007: Es la página que se buscaba.
+      tabla-1004/linea-511/bit-v · Bit V, de válida, en la línea 511: 1
+        Bit 0. La línea vale.
+      tabla-1004/linea-511/bit-r · Bit R, de lectura, en la línea 511: 1
+        Bit 1. Se puede leer.
+      tabla-1004/linea-511/bit-w · Bit W, de escritura, en la línea 511: 0
+        Bit 2. No se puede escribir.
+      tabla-1004/linea-511/bit-x · Bit X, de ejecución, en la línea 511: 1
+        Bit 3. Se puede ejecutar.
+      tabla-1004/linea-511/bit-u · Bit U, de usuario, en la línea 511: 0
+        Bit 4. Es una página del sistema operativo.
+      tabla-1004/linea-511/bit-g · Bit G, de global, en la línea 511: 0
+        Bit 5. La traducción es de un solo proceso.
+      tabla-1004/linea-511/bit-a · Bit A, de acceso, en la línea 511: 1
+        Bit 6. La página se ha usado.
+      tabla-1004/linea-511/bit-d · Bit D, de modificada, en la línea 511: 0
+        Bit 7. Nadie ha escrito en la página.
+  ram · Marcos con datos: 2 marcos, 0 libres
+    La parte de la RAM donde están las páginas de los procesos. Las tablas también están en la RAM, en otros marcos.
+    ram/marco-80007 · Marco 0x80007: «el trampolín», de sh
+      El sistema operativo se lo ha dado a un solo proceso.
+    ram/marco-87f5b · Marco 0x87f5b: «el código de sh», de sh
+      El sistema operativo se lo ha dado a un solo proceso.
+  cuentas · Cuentas: 3 líneas de tablas leídas para llegar a 1 dato
+    Las tablas están en la RAM: leer una línea cuesta lo mismo que leer un dato, salvo que esté en una caché.
+    Accesos pedidos: 1
+    Líneas de tablas leídas: 3
+    Datos leídos o escritos: 1
+    Aciertos en la TLB pequeña: 0
+    Aciertos en la TLB grande: 0
+    Recorridos por las tablas: 1
+    Recorridos que empezaron más abajo: 0
+    Excepciones: 0
+    Avisos a otros núcleos: 0

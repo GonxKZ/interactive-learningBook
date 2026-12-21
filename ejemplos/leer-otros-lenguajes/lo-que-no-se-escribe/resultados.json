@@ -1,24 +1,24 @@
 {
   "id": "leer-otros-lenguajes/lo-que-no-se-escribe",
-  "huella": "ffaa5d86dd90e8b50e7da7bb4c9aaf4683ccceb7387afb1a990ce89027b30cd3",
+  "huella": "e5aed7cb964e15f132dc4ce38b0b0ee0f7811b10ad63f296ce4d81669291c934",
   "huellas": {
     "manifiesto": "b9aedc355df40233868f9ffb280bdd48cb48eb7f7192e67566ea3a39dfa842b6",
     "archivos": [
       {
         "nombre": "explicita.cpp",
-        "huella": "e59de99295ceb8a84dc7659432bb6b2a764a480fcf88ec944e59bb0d2eccb5b4"
+        "huella": "45d00a92dde96e93f32f36e8a4eab52e90f7393af6bbc825a0fd79f7c4a9a95f"
       },
       {
         "nombre": "Principal.java",
-        "huella": "cdef7c834abab4513e439671289b72b5d73d7e590ba551728b021cd88b8d2934"
+        "huella": "7d6100e01d8f30deafee6b45caee43c5d65846f3589baa2a68b46d84a11d01a2"
       },
       {
         "nombre": "explicita.py",
-        "huella": "8c5a6b34e03ea6e76556f15964c7e86770e96357cf3aa01c975622601298e405"
+        "huella": "6a04fcffc08b58331cf48aa4e95d2627b865bab6799f7fdf8c9788a1199f63e6"
       },
       {
         "nombre": "explicita.rs",
-        "huella": "7570003d783359bd11449f1989ee174def7391786140c8f9a868bc63bdac5ea9"
+        "huella": "96dde862f319074c794fad6b2ee8551b381eb335be5d437e960c556bbe76a60d"
       },
       {
         "nombre": "particula.ts",
@@ -30,7 +30,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:53:12.086Z",
+  "ejecutado": "2026-12-21T23:04:13.419Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

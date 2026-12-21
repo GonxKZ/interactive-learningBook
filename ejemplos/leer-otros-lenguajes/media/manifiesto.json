@@ -11,9 +11,15 @@
     },
     {
       "id": "sin-molde",
-      "titulo": "Sin static_cast, con todos los avisos",
+      "titulo": "Sin static_cast, con -Wall y -Wextra",
       "orden": "g++ -std=c++23 -Wall -Wextra media-entera.cpp -o entera && ./entera",
       "espera": {"clase": "exito", "salida": {"contiene": "media 4\n"}}
+    },
+    {
+      "id": "con-wconversion",
+      "titulo": "Sin static_cast, pidiendo además -Wconversion",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wconversion -c media-entera.cpp",
+      "espera": {"clase": "avisa", "diagnostico": "-Wconversion"}
     }
   ],
   "determinista": true

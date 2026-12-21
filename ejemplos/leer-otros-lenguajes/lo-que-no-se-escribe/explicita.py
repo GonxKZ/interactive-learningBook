@@ -8,6 +8,8 @@ class Particula:
 
 
 p = Particula(0, 3)
+# region: bucle
 for paso in range(1, 4):
     Particula.mover(p)
     print(f"paso {paso}: x = {p.x}")
+# endregion

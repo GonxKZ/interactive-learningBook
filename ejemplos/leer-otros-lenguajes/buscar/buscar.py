@@ -4,6 +4,7 @@ class Particula:
         self.v = v
 
 
+# region: buscar
 def buscar(caja, x):
     for p in caja:
         if p.x == x:
@@ -18,3 +19,4 @@ for casilla in [3, 5]:
         print(f"en la casilla {casilla}: v = {p.v}")
     else:
         print(f"la casilla {casilla} está vacía")
+# endregion

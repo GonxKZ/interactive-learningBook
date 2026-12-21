@@ -5,9 +5,11 @@ class Particula {
 
 public class Copia {
     public static void main(String[] args) {
+        // region: copia
         Particula p = new Particula();
         Particula otra = p;
         otra.x = 100;
         System.out.println("p.x = " + p.x + ", otra.x = " + otra.x);
+        // endregion
     }
 }

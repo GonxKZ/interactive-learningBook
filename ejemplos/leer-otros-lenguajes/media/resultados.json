@@ -1,8 +1,8 @@
 {
   "id": "leer-otros-lenguajes/media",
-  "huella": "79382f852edbc24cd2e9acd91f45c3d7a98dd911bb7542513d1833581a420c46",
+  "huella": "0b84de65517134b25b34f8ab88e64e90e7c33add9634c4ad123aed165ff646e3",
   "huellas": {
-    "manifiesto": "282a587e59cdc4ce84c639d0e4e8011d728c50e8b924e14cea35c16f0414a7c2",
+    "manifiesto": "e03ef5d62a76212439265d8bf6f00f99d3b36dd4e65d0fbfb4f98113c60580b4",
     "archivos": [
       {
         "nombre": "media.cpp",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:52:46.894Z",
+  "ejecutado": "2026-12-21T23:01:36.904Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -36,6 +36,14 @@
       "senal": null,
       "salida": "4 posiciones, media 4\n",
       "errores": ""
+    },
+    {
+      "id": "con-wconversion",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wconversion -c media-entera.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "media-entera.cpp: In function ‘double sim::media(const std::vector<int>&)’:\nmedia-entera.cpp:11:17: warning: conversion from ‘std::vector<int>::size_type’ {aka ‘long unsigned int’} to ‘double’ may change value [-Wconversion]\n   11 |     return suma / valores.size();\n      |            ~~~~~^~~~~~~~~~~~~~~~\n"
     }
   ]
 }

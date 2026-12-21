@@ -3,6 +3,7 @@ class Particula {
     int v;
 
     Particula(int x, int v) {
+        super();
         this.x = x;
         this.v = v;
     }

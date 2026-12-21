@@ -15,4 +15,5 @@ int main() {
         p.mover();
         std::println("paso {}: x = {}", paso, p.x);
     }
+    return 0;
 }

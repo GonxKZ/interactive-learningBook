@@ -1,24 +1,24 @@
 {
   "id": "leer-otros-lenguajes/buscar",
-  "huella": "fa22d06a3c798ec20dbeeb705e1624dbbd9b1c717b241ad7b48599ecd05f98aa",
+  "huella": "4ffbefba8a01256833cfffd11539066d1b734204d41d331156d2d0587430da68",
   "huellas": {
     "manifiesto": "aab9d8433bc998fc6f3f8a30e878f31da3e6ee19092b84501a678d6ca6d45a91",
     "archivos": [
       {
         "nombre": "Buscar.java",
-        "huella": "e048090d9a0d6d185421c735252dab2b1cab95e3008091a94afcd26fad5f3736"
+        "huella": "d46af1f7ebf6542d247eec41dddae9384dd96d29e533de18f21349468dc790db"
       },
       {
         "nombre": "buscar.py",
-        "huella": "1d836197bdeca41595c0e9686bc5c9149ebe23441564a08655800f055dda8f00"
+        "huella": "04df8745bec6b10c5d51ec4817bc3a5d699fca2400f1bb301179ae09f93d40f9"
       },
       {
         "nombre": "buscar.rs",
-        "huella": "d7525f2d9cfe13d3b6487c0a4306f8cb0938c722d4ca839b6199cd7efcea2e9c"
+        "huella": "d4c72fa801d0302c99b469520f9d183da23b9f71d66a4b54b43583b2da103685"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:52:29.951Z",
+  "ejecutado": "2026-12-21T23:01:18.457Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",

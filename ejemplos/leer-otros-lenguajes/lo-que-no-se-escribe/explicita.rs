@@ -14,9 +14,11 @@ fn informar(paso: i32, p: &Particula) {
 }
 
 fn main() {
-    let mut p = Particula { x: 0, v: 3 };
+    let mut p: Particula = Particula { x: 0, v: 3 };
+    // region: bucle
     for paso in 1..=3 {
         Particula::mover(&mut p);
         informar(paso, &p);
     }
+    // endregion
 }

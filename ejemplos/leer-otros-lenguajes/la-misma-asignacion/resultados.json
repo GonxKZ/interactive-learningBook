@@ -1,6 +1,6 @@
 {
   "id": "leer-otros-lenguajes/la-misma-asignacion",
-  "huella": "542adb878598b86c72f809fd5a74d5d4198a1cc3152887898fbecde16fed5c9a",
+  "huella": "ca68d7f79521fdea769e5c1b9bf48edffb116d5b867218cdc9c8c55119938f76",
   "huellas": {
     "manifiesto": "aad8a2cdfe3b7edcf84d70cb14525ecf8f3b3e95335fb7c96acfc493afc63b38",
     "archivos": [
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "copia.cpp",
-        "huella": "ed9902497107db1cd690d13d6be7ead0f16305d37b66c580495710357fbc31c6"
+        "huella": "f57b5805fd24f6fba1541330f36866a3b9e214e77617af575c63738009b6b81e"
       },
       {
         "nombre": "Copia.java",
-        "huella": "bf06223cc011eb771a3275900a5d471be8d7d5dda992b88ad3bee366ddbe7837"
+        "huella": "5c6887b3306e5f537144c0d8578236f8375f52bb86e3cb7dcf02dc0295063fe3"
       },
       {
         "nombre": "copia.py",
@@ -26,7 +26,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:52:39.966Z",
+  "ejecutado": "2026-12-21T23:01:25.568Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",

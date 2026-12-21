@@ -1,24 +1,24 @@
 {
   "id": "leer-otros-lenguajes/frenar",
-  "huella": "99ce38c7fde3227387b176e1e9eaf4f9874a2570082ca797193afadf8c022abc",
+  "huella": "e4c6cd21c261db7a499abe92b31dc0cdde24e281ea4d0e32d0ffc666071f68b3",
   "huellas": {
     "manifiesto": "172ac91acb3e848482e9846d9d199f755c8e9cf95c3b3b2c16c7bc239a272d87",
     "archivos": [
       {
         "nombre": "frenar.rs",
-        "huella": "85cfe5cbc5a7e33e264155690643ab84a3118b4dc1e2f2616a2dbaa676ccd753"
+        "huella": "7e10f6a596a340274143d054af13aa8be7f318ccbea70ef3875cb565028dd108"
       },
       {
         "nombre": "Frenar.java",
-        "huella": "835843ce4c81ca143695d6a7e6cb9fc936ef1d475e8b06074041ece5f857d1d9"
+        "huella": "742e7e9440d39f0150577a6730627b01d81157e005d2f4536628417891da0696"
       },
       {
         "nombre": "frenar.py",
-        "huella": "b47f734d8f96b11cbe1121b4a577f004ddeace9dd5bdf6eb65072edfed062578"
+        "huella": "df1b899f7e7a95acb7abe3f13c00f4297e433ac3ea4dfb26cfe6e26ed8190a9b"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:54:09.310Z",
+  "ejecutado": "2026-12-21T23:01:18.530Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",

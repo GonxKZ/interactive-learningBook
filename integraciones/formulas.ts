@@ -78,6 +78,19 @@ function restoDeTexto(tex: string): string | null {
   return texto === undefined ? null : `dentro hay texto corriente: «${texto}»`;
 }
 
+/** Qué dólar está mal puesto, mirando solo lo que toca por dentro y por fuera; `null` si ninguno. */
+function dolarMalPuesto(fuente: string, inicio: number, fin: number): string | null {
+  const escrito = fuente.slice(inicio, fin);
+  if (/^\$+\s/u.test(escrito)) return 'el dólar que la abre va seguido de un espacio';
+  if (/\s\$+$/u.test(escrito)) return 'el dólar que la cierra va detrás de un espacio';
+  const antes = fuente.charAt(inicio - 1);
+  if (ALFANUMERICO.test(antes)) return `el dólar que la abre va pegado a «${antes}»`;
+  const despues = fuente.charAt(fin);
+  if (EMPIEZA_VARIABLE.test(despues)) return `el dólar que la cierra va pegado a «${despues}»`;
+  const corte = /([/:])\$+$/u.exec(escrito)?.[1];
+  return corte === undefined ? null : `el dólar que la cierra va detrás de «${corte}»`;
+}
+
 /**
  * Por qué lo escrito entre `inicio` y `fin` (dólares incluidos) no es una fórmula clara; `null` si lo es.
  * Sigue la regla de Pandoc y la endurece: cada dólar va pegado a la fórmula por dentro, por fuera no toca
@@ -87,15 +100,7 @@ function restoDeTexto(tex: string): string | null {
  * pasan por aquí.
  */
 export function dolaresDudosos(fuente: string, inicio: number, fin: number): string | null {
-  const escrito = fuente.slice(inicio, fin);
-  if (/^\$+\s/u.test(escrito)) return 'el dólar que la abre va seguido de un espacio';
-  if (/\s\$+$/u.test(escrito)) return 'el dólar que la cierra va detrás de un espacio';
-  const antes = fuente.charAt(inicio - 1);
-  if (ALFANUMERICO.test(antes)) return `el dólar que la abre va pegado a «${antes}»`;
-  const despues = fuente.charAt(fin);
-  if (EMPIEZA_VARIABLE.test(despues)) return `el dólar que la cierra va pegado a «${despues}»`;
-  const corte = /([/:])\$+$/u.exec(escrito)?.[1];
-  return corte === undefined ? restoDeTexto(escrito) : `el dólar que la cierra va detrás de «${corte}»`;
+  return dolarMalPuesto(fuente, inicio, fin) ?? restoDeTexto(fuente.slice(inicio, fin));
 }
 
 /** Los signos que una barra invertida escapa fuera de una fórmula o de un código: los de puntuación. */
@@ -141,7 +146,8 @@ export interface BarraSuelta {
  * celda. La tabla se reparte en celdas por sus barras antes de leer lo que hay dentro, así que esa barra
  * corta la fórmula o el código en dos y ninguno de los trozos se publica como tal. La fila se lee como la
  * lee Markdown: `\$` no abre nada, y dentro de una fórmula o de un código la barra invertida no escapa.
- * Unos dólares que no forman una fórmula clara se toman como texto.
+ * Unos dólares mal puestos se toman como texto. Si dentro hay palabras, la barra se avisa igual: la celda
+ * ya se ha partido.
  */
 export function barraQueParteLaCelda(fila: string): BarraSuelta | null {
   let i = 0;
@@ -153,7 +159,7 @@ export function barraQueParteLaCelda(fila: string): BarraSuelta | null {
       const largo = tramo(fila, i, signo);
       const donde = cierre(fila, i + largo, signo, largo);
       const hasta = donde + largo;
-      if (donde === -1 || (signo === '$' && dolaresDudosos(fila, i, hasta) !== null)) {
+      if (donde === -1 || (signo === '$' && dolarMalPuesto(fila, i, hasta) !== null)) {
         i += largo;
       } else {
         const escrito = fila.slice(i, hasta);

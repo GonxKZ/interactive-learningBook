@@ -101,6 +101,13 @@ describe('barraQueParteLaCelda', () => {
     expect(barraQueParteLaCelda('| $$a|b$$ | x |')).toEqual({ escrito: '$$a|b$$', es: 'formula' });
   });
 
+  test('aunque dentro haya palabras, porque la celda ya se ha partido', () => {
+    expect(barraQueParteLaCelda('| $el valor |x|$ | B |')).toEqual({
+      escrito: '$el valor |x|$',
+      es: 'formula',
+    });
+  });
+
   test('o dentro de un código, que en una tabla también se parte', () => {
     expect(barraQueParteLaCelda('| `a|b` | x |')).toEqual({ escrito: '`a|b`', es: 'codigo' });
     expect(barraQueParteLaCelda('| ``$a | $b`` | x |')).toEqual({ escrito: '``$a | $b``', es: 'codigo' });

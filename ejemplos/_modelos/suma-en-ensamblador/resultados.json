@@ -1,0 +1,41 @@
+{
+  "id": "_modelos/suma-en-ensamblador",
+  "huella": "c5dbe322fbddec30e18963f2c029582280e53aa955229f50bb8402c1dc9ff643",
+  "huellas": {
+    "manifiesto": "6fbcf4382c5fc604a330cd27eb99ee975efbee1e95df1190df8f3d8462efa59d",
+    "archivos": [
+      {
+        "nombre": "principal.c",
+        "huella": "3a0ae9a18f76b3b6343f99eb5906e7180400b21081f0e5c8fb6d215b4f33ed4a"
+      },
+      {
+        "nombre": "suma.s",
+        "huella": "2324ca3231a49509c9f2b217a6ea867d5023d0d393f7aa1c087b55b2b793566a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T03:04:15.040Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "enlazar",
+      "orden": "gcc -std=c23 -Wall principal.c suma.s -o suma && ./suma",
+      "codigoDeSalida": 5,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "sin-ensamblador",
+      "orden": "gcc -std=c23 -Wall principal.c -o suma",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: ‹temporal 1›.o: in function `main':\nprincipal.c:(.text+0x13): undefined reference to `suma'\ncollect2: error: ld returned 1 exit status\n"
+    }
+  ]
+}

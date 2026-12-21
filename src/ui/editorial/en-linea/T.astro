@@ -1,8 +1,22 @@
 ---
+/**
+ * Usa un término ya construido y abre su ficha sin salir de la página. Sin JavaScript, lleva al glosario.
+ * Si el término se construye en un capítulo posterior, la primera vez hay que adelantar lo imprescindible.
+ */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import type { Elemento } from '#dominio/conexiones/conexiones.ts';
+import { alcanceDe } from '../alcance.ts';
+import { usarTermino } from '../comprobaciones.ts';
+
 interface Props {
   id: string;
+  /** Lo imprescindible para seguir leyendo, cuando el término se construye más adelante. */
   adelanto?: string;
 }
 const { id, adelanto } = Astro.props;
+const alcance = alcanceDe(Astro.locals);
+if (alcance !== null) usarTermino(alcance, id, adelanto);
+const elemento: Elemento = `termino:${id}`;
+const nombre = alcance?.libro.contenido.terminos.get(id)?.nombre ?? id;
 ---
-<span data-termino={id} data-adelanto={adelanto}><slot>{id}</slot></span>
+<a class="ed-t" href={direccionDe(elemento, import.meta.env.BASE_URL)} data-abre={elemento} data-elemento={elemento} data-senalable><slot>{nombre}</slot></a>

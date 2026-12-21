@@ -113,6 +113,8 @@ Queda cambiar de mapa. El programa ve unas direcciones y el núcleo ve otras, as
 
 Lo demás ya es C. `usertrap` mira `scause`. Si dice que es una llamada, le suma 4 a la dirección de vuelta, porque `sepc` apunta a la propia `ecall` y volver a ella la repetiría para siempre. `syscall` saca el número del trapframe, lo usa como índice de una tabla de funciones y llama a la que toca, `sys_write`. Lo que devuelve se guarda en el sitio de `a0` en el trapframe. Al restaurar los registros, el programa se encuentra la respuesta donde C deja siempre lo que devuelve una función <F id="03-libro-2025-xv6-riscv-rev5" en="§4.3, pág. 47" />.
 
+Para verlo con tus ojos, el curso del MIT tiene una práctica sobre este mismo código. Hay que añadirle a xv6 una alarma que haga saltar al programa a otra función cada cierto número de tics y lo devuelva después adonde estaba, y para eso hay que tocar el trapframe a mano <F id="03-guia_curso-2024-mit-6.1810-traps" en="«Alarm»" />.
+
 ### Una dirección en la que no se puede confiar
 
 `sys_write` tiene dos números y una dirección, y la dirección es peligrosa por dos motivos. Puede ser mala, por un fallo o a propósito, y además está escrita en el mapa del programa, que ya no es el que se está usando. Por eso el núcleo no la usa directamente. `copyin` la busca a mano en el mapa del programa, comprueba que esté entre las suyas y solo entonces copia los bytes <F id="03-libro-2025-xv6-riscv-rev5" en="§4.4, pág. 48" />.
@@ -133,7 +135,7 @@ El registro que más confunde es `rsi`. En C escribías `"hola\n"` entre los par
 
 <Salida ejemplo="llamadas-al-sistema/sin-biblioteca" paso="strace" />
 
-La primera es del intérprete de órdenes, que ha puesto en marcha el archivo. La última hace falta de verdad. Un programa no termina por quedarse sin instrucciones, porque el procesador sigue con los bytes que haya después. Sin las tres líneas de `exit`, saluda y se estrella:
+La primera pone en marcha el archivo y no es cosa del programa. La última hace falta de verdad. Un programa no termina por quedarse sin instrucciones, porque el procesador sigue con los bytes que haya después. Sin las tres líneas de `exit`, saluda y se estrella:
 
 <Salida ejemplo="llamadas-al-sistema/sin-biblioteca" paso="olvido" />
 
@@ -150,7 +152,11 @@ Cada arquitectura reparte los papeles a su manera <F id="03-especificacion-2025-
 
 </Comparativa>
 
-En las dos últimas, los argumentos van donde irían en una llamada a función. En x86-64 también, salvo el cuarto. Una función lo recibe en `rcx`, y `syscall` machaca `rcx` con la dirección de vuelta, así que Linux lo pide en `r10` <F id="03-especificacion-2025-amd64-abi" en="apéndice A.2.1" />. La tabla de arriba, con sus dos registros perdidos, explica esa rareza. Los números tampoco coinciden, y `write` es la 1 en x86-64, la 64 en las otras dos y la 16 en xv6.
+Los argumentos van casi siempre donde irían en una llamada a función, y por eso la función `write` de la biblioteca tiene tan poco que hacer. El compilador ya los ha dejado en su sitio antes de llamarla, y ella añade el número y ejecuta la instrucción. Así prepara la misma línea de C para los tres procesadores:
+
+<RayosX id="rx-write-por-dentro" />
+
+La excepción es el cuarto argumento en x86-64. Una función lo recibe en `rcx`, y `syscall` machaca `rcx` con la dirección de vuelta, así que Linux lo pide en `r10` <F id="system-v-2025-amd64-psabi" en="apéndice A.2.1" />. Es el mismo registro perdido de hace dos apartados. Los números de las peticiones tampoco coinciden, y `write` es la 1 en x86-64, la 64 en las otras dos y la 16 en xv6.
 
 El programa pierde esos dos registros y la respuesta ocupa un tercero. Los demás vuelven como estaban, porque el núcleo los guardó al entrar.
 
@@ -227,7 +233,7 @@ La última fila esconde el caso más corriente de todos, el que sí tiene arregl
 
 <Salida ejemplo="llamadas-al-sistema/sin-culpa" paso="ejecutar" />
 
-El núcleo había prometido la memoria sin darla. Cada primera visita a un trozo de 4096 bytes es una excepción, el núcleo pone el trozo, y la instrucción se repite y esta vez funciona. No hay ningún error en el programa. En un ordenador en marcha ocurre miles de veces por segundo, y le dedicamos un capítulo entero, <C id="fallos-de-pagina" />.
+El núcleo había prometido la memoria sin darla. Las escrituras son 245 y las excepciones, 244, porque la primera página ya la había tocado `malloc` para apuntar cuánto mide el trozo. Cada primera visita a un trozo de 4096 bytes es una excepción, el núcleo pone el trozo, y la instrucción se repite y esta vez funciona. No hay ningún error en el programa. En un ordenador en marcha ocurre miles de veces por segundo, y le dedicamos un capítulo entero, <C id="fallos-de-pagina" />.
 
 Repetir la instrucción es lo que separa los dos casos. En una llamada, la vuelta es a la instrucción siguiente, porque el trabajo está hecho. En un fallo de página es a la misma, porque ahora sí se puede hacer.
 
@@ -255,7 +261,7 @@ En el `write` de xv6 están las dos mitades. La de arriba dejó cinco letras en 
 
 Ya conoces el <T id="sondeo">sondeo</T> de la placa, un bucle que lee el registro de estado de un aparato hasta que cambia. Frente a él, la interrupción parece ganar siempre, porque mientras el disco trabaja el procesador puede hacer otra cosa. Pero una interrupción también cuesta. Entre entrar, guardar registros, averiguar quién ha sido y volver se va alrededor de un microsegundo, sin contar el trabajo útil <F id="03-guia_curso-2024-mit-61810-l-interrupt" en="«Interrupt evolution»" />. Si el aparato contesta en menos tiempo, preguntarle habría salido más barato <F id="03-libro-2023-ostep-36-file-devices" en="§36.4, pág. 5" />.
 
-Haz la cuenta con dos casos. Una persona rápida pulsa diez teclas por segundo. Son diez interrupciones, diez microsegundos por segundo, nada. Sondear el teclado ocuparía un procesador entero para enterarse de lo mismo. Ahora una tarjeta de red que recibe un millón de paquetes por segundo. Son un millón de interrupciones a un microsegundo cada una, y la cuenta da un segundo de cada segundo. El procesador no hace otra cosa que enterarse de que han llegado paquetes, y no queda tiempo para mirarlos. A ese estado, en el que la máquina no para y no avanza, se le llama *livelock* <F id="03-libro-2023-ostep-36-file-devices" en="§36.4, pág. 6" />.
+Haz los números de dos casos. Una persona rápida pulsa diez teclas por segundo. Son diez interrupciones, diez microsegundos por segundo, nada. Sondear el teclado ocuparía un procesador entero para enterarse de lo mismo. Ahora una tarjeta de red que recibe un millón de paquetes por segundo. Son un millón de interrupciones a un microsegundo cada una, y la cuenta da un segundo de cada segundo. El procesador no hace otra cosa que enterarse de que han llegado paquetes, y no queda tiempo para mirarlos. A ese estado, en el que la máquina no para y no avanza, se le llama *livelock* <F id="03-libro-2023-ostep-36-file-devices" en="§36.4, pág. 6" />.
 
 Se sale de tres maneras, y se combinan. Una es que el aparato espere un poco y avise una sola vez de varios paquetes. Cuesta algo de retraso. Otra, que tras la primera interrupción el núcleo apague las de ese aparato y pase a preguntarle, mientras siga habiendo trabajo. La tercera, que el aparato deje los datos en la memoria por su cuenta, con <T id="dma">DMA</T>, para que cada visita recoja todo lo acumulado.
 
@@ -285,11 +291,11 @@ Una sola llamada es demasiado corta para medirla con un reloj, así que se hacen
   </Respuesta>
 </Predice>
 
-Una cifra así no dice nada sin la máquina. Esta es de un Ryzen 9 8945HS con Linux 7.0, y además depende de qué defensas estuviera usando el núcleo contra los ataques que abusan de la <T id="especulacion">especulación</T>. Linux las enumera en unos archivos de `/sys`, uno por ataque:
+Una cifra así no dice nada sin la máquina. Esta es de un Ryzen 9 8945HS con Linux 7.0, y además depende de qué defensas estuviera usando el núcleo contra los ataques que abusan de lo que el procesador ejecuta por adelantado, los de <C id="especulacion-y-spectre" />. Linux las enumera en unos archivos de `/sys`, uno por ataque. Estos son cinco:
 
 <Salida ejemplo="llamadas-al-sistema/medir" paso="defensas" />
 
-Este procesador no sufre Meltdown y se libra de la defensa más cara, de la que hablaremos enseguida. Tiene puestas otras cuatro. Los archivos no dicen cuánto cuesta cada una, y para saberlo habría que arrancar el núcleo con ellas apagadas (`mitigations=off`) y repetir la medida, cosa que no conviene hacer en una máquina que use nadie.
+Este procesador no sufre Meltdown y se libra de la defensa más cara, de la que hablaremos enseguida. En los otros cuatro sí hay algo puesto. Los archivos no dicen cuánto cuesta cada una, y para saberlo habría que arrancar el núcleo con ellas apagadas (`mitigations=off`) y repetir la medida, cosa que no conviene hacer en una máquina que use nadie.
 
 Los 383 ns son entre 1500 y 2000 ciclos, según la frecuencia a la que fuera el procesador. El salto en sí es una parte pequeña. En 2010, Livio Soares y Michael Stumm midieron en un Core i7 una llamada que no hacía nada y les salieron 150 ciclos entre la ida y la vuelta <F id="03-paper-2010-soares-flexsc-2010" en="§2.1, pág. 3" />. No es la misma máquina ni el mismo núcleo, y las defensas de hoy no existían.
 
@@ -356,11 +362,11 @@ El `write` que queda es el del `printf`. Las 64 escrituras han cruzado con una s
 
 <Desarrolla tema="meltdown-y-kpti" />
 
-Hasta 2018, casi todos los sistemas dejaban el núcleo en el mapa de memoria de cada programa, marcado como prohibido. Así no había que cambiar de mapa en cada entrada. El programa conocía las direcciones, y si las leía recibía una excepción.
+Hasta 2018, casi todos los sistemas dejaban el núcleo en el mapa de memoria de cada programa, marcado como prohibido. Así no había que cambiar de mapa en cada entrada <F id="03-guia_curso-2024-mit-61810-l-meltdown" en="«Here's the core of the attack»" />. El programa conocía las direcciones, y si las leía recibía una excepción.
 
-<T id="meltdown">Meltdown</T>, que contó <C id="especulacion-y-spectre" />, demostró que no bastaba. Muchos procesadores de Intel leían el dato prohibido y seguían un poco con él antes de dar la excepción. Lo calculado se tiraba, pero la caché quedaba cambiada, y midiendo tiempos se averiguaba el valor. Sus autores sacaron memoria del núcleo a un ritmo de hasta 503 KB por segundo desde un programa corriente <F id="lipp-2018-meltdown" en="§1, pág. 2" />.
+<T id="meltdown">Meltdown</T> demostró que no bastaba. Muchos procesadores de Intel leían el dato prohibido y seguían un poco con él antes de dar la excepción. Lo calculado se tiraba, pero la caché quedaba cambiada, y midiendo tiempos se averiguaba el valor. Sus autores sacaron memoria del núcleo a un ritmo de hasta 503 KB por segundo desde un programa corriente <F id="lipp-2018-meltdown" en="§1, pág. 2" />.
 
-No se puede leer lo que no está. La defensa consiste en tener dos mapas por programa. Mientras corre el programa se usa uno en el que del núcleo solo aparece lo imprescindible para entrar y salir, y al cruzar se cambia al completo. Linux la llama *KPTI* <F id="03-especificacion-2025-kdoc-x86_pti" en="§23.1" />. Viene de *KAISER*, un trabajo de un año antes que buscaba otra cosa, que un programa no pudiera averiguar en qué dirección estaba el núcleo, y que paraba Meltdown sin haberlo previsto <F id="lipp-2018-meltdown" en="§7.2, pág. 13 y 14" />.
+No se puede leer lo que no está. La defensa consiste en tener dos mapas por programa. Mientras corre el programa se usa uno en el que del núcleo solo aparece lo imprescindible para entrar y salir, y al cruzar se cambia al completo. Linux la llama *KPTI* <F id="03-especificacion-2025-kdoc-x86_pti" en="§23.1" />. Viene de *KAISER*, un trabajo de 2017 que buscaba otra cosa, que un programa no pudiera averiguar en qué dirección estaba el núcleo, y que paraba Meltdown sin haberlo previsto <F id="lipp-2018-meltdown" en="§7.2, pág. 13 y 14" />.
 
 Es lo mismo que hace xv6 con `satp` y su trampolín, y ahora se entiende lo que cuesta. Cada entrada y cada salida, sea una llamada, una excepción o una interrupción, lleva una escritura en el registro del mapa, `cr3`, del orden de cien ciclos <F id="03-especificacion-2025-kdoc-x86_pti" en="§23.3" />. En los procesadores que no saben poner etiquetas a la <T id="tlb" adelanto="una caché del procesador que recuerda las últimas direcciones traducidas">TLB</T>, cada una de esas escrituras borra además todas las traducciones guardadas, y hay que volver a buscarlas.
 
@@ -431,7 +437,7 @@ Dos de ellos no entran en el núcleo aunque lo parezcan, y otro tampoco, porque 
 6. Ninguna. Es una función que lee memoria tuya, si las páginas ya están puestas.
 7. Excepción 3, síncrona. `int3` es de las que se anuncian después, así que la vuelta apunta a la siguiente, y el depurador tiene que retroceder un byte para ejecutar la instrucción que tapó.
 8. Ninguna, gracias al vDSO.
-9. Ninguna. La norma de coma flotante dice que da infinito, y el procesador lo calcula sin quejarse.
+9. Ninguna. La norma de coma flotante tiene previsto el resultado, infinito, o NaN si `x` también es cero, y el procesador lo da sin quejarse.
 10. Interrupción, asíncrona. La manda un procesador en vez de un aparato.
 
 El fallo más corriente es clasificar por las consecuencias. La 1 y la 4 entran por el mismo mecanismo, y una acaba con el programa y la otra ni se nota.
@@ -480,13 +486,13 @@ Hacen falta un bucle y dos variables que cambian a la vez, por dónde vas y cuá
 
 <Codigo ejemplo="llamadas-al-sistema/escribir-todo" archivo="todo.c" region="escribir_todo" />
 
-El programa que la prueba manda un millón de letras por una tubería a otro proceso que lee despacio, con la tubería puesta para que `write` acepte solo lo que quepa. Cuenta cuántas veces ha hecho falta llamar:
+El programa que la prueba manda un millón de letras por una tubería a otro proceso que lee despacio. Cuenta cuántas veces ha hecho falta llamar:
 
 <Salida ejemplo="llamadas-al-sistema/escribir-todo" paso="ejecutar" />
 
 Hay dos errores típicos. Uno es repetir la llamada entera cuando escribe menos, y entonces el principio sale dos veces. El otro es tratar cualquier −1 como el final, y el programa falla una vez de cada muchas, el día que llega una señal en mal momento.
 
-`EAGAIN` significa que ahora mismo no cabe nada. Aquí se espera con `poll`, que es otra llamada y deja que el núcleo use el procesador mientras tanto. Repetir sin esperar también acabaría, y sería sondear.
+`EAGAIN` significa que ahora mismo no cabe nada. Pasa porque la prueba usa la opción `O_NONBLOCK`, que le pide a `write` que no espere nunca. Aquí se espera con `poll`, que es otra llamada y deja que el núcleo use el procesador mientras tanto. Repetir sin esperar también acabaría, y sería sondear.
 
 </Solucion>
 

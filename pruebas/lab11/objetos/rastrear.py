@@ -12,9 +12,13 @@
 # - indirectas: llamadas y saltos a una dirección que solo se conoce al ejecutar («call *», «jmp *»).
 #
 # Para saber de dónde viene cada dirección, el rastreador recuerda qué lectura trajo el valor de cada
-# registro, y lo sigue cuando se copia de un registro a otro, cuando se le suma una constante y cuando
-# se guarda en la pila y se recupera. Lo que se guarda en la pila no es una dirección nueva: al
-# recuperarlo conserva la lectura que lo trajo.
+# registro, y lo sigue cuando se copia de un registro a otro, cuando se le suma una constante o un índice
+# y cuando se guarda en la pila y se recupera. Lo que se guarda en la pila no es una dirección nueva: al
+# recuperarlo conserva la lectura que lo trajo. Solo es una dirección lo que vale como tal: en estos
+# programas ningún entero llega a PRIMERA_DIRECCION, y el código, los datos y el montón están por encima.
+#
+# Pasar una dirección a memcpy o a memmove es seguirla: la copia lee o escribe allí. Dársela a operator
+# delete no lo es: lo que haga el asignador con ella no es cosa del patrón.
 #
 # Escribe en RASTRO una línea por operación: «acceso <i> <saltos> <indirectas>», o «termina <i>» si el
 # programa acabó en medio de ella.
@@ -30,7 +34,11 @@ DE_32 = {'eax': 'rax', 'ebx': 'rbx', 'ecx': 'rcx', 'edx': 'rdx', 'esi': 'rsi', '
          'ebp': 'rbp', 'esp': 'rsp', 'r8d': 'r8', 'r9d': 'r9', 'r10d': 'r10', 'r11d': 'r11',
          'r12d': 'r12', 'r13d': 'r13', 'r14d': 'r14', 'r15d': 'r15'}
 MEMORIA = re.compile(r'(?:%(?P<seg>[fg]s):)?(?P<disp>-?0x[0-9a-f]+|-?\d+)?\((?P<base>%\w+)?(?:,(?P<indice>%\w+)(?:,(?P<escala>\d))?)?\)')
+# En un programa enlazado estáticamente, las únicas llamadas a un destino sin nombre son las que pasan por
+# la tabla de enlace para elegir la mejor versión de memcpy o memmove en este procesador.
+COPIA = re.compile(r'^(?:call|jmp)\s+0x[0-9a-f]+$')
 ABSOLUTA = re.compile(r'^(?P<dir>0x[0-9a-f]+)$')
+PRIMERA_DIRECCION = 0x400000
 PILA = 0x7f0000000000
 DETALLE = open(os.environ['DETALLE'], 'w', encoding='utf-8') if os.environ.get('DETALLE') else None
 
@@ -98,10 +106,14 @@ def registro_de(nombre):
 class Acceso:
     """Un operando de memoria: dónde está y qué registro hace de base."""
 
-    def __init__(self, texto, direccion, base):
+    def __init__(self, texto, direccion, base, indice=None):
         self.texto = texto
         self.direccion = direccion
         self.base = base
+        self.indice = indice
+
+    def registros(self):
+        return [registro for registro in (self.base, self.indice) if registro is not None]
 
     @property
     def en_pila(self):
@@ -127,9 +139,10 @@ def acceso_de(operando, regs, comentario):
     nombre_base = registro_de(base) if base else None
     if nombre_base:
         direccion += regs[nombre_base]
-    if m.group('indice'):
-        direccion += regs[registro_de(m.group('indice'))] * int(m.group('escala') or '1')
-    return Acceso(texto, direccion & 0xffffffffffffffff, nombre_base)
+    nombre_indice = registro_de(m.group('indice')) if m.group('indice') else None
+    if nombre_indice:
+        direccion += regs[nombre_indice] * int(m.group('escala') or '1')
+    return Acceso(texto, direccion & 0xffffffffffffffff, nombre_base, nombre_indice)
 
 
 SOLO_LECTURA = []
@@ -147,9 +160,13 @@ def leer_mapa(pid):
 
 def es_constante(acceso):
     """Una lectura sin registro base de una zona de solo lectura trae un valor que se sabe al compilar."""
-    if acceso.base is not None or acceso.direccion is None:
+    if acceso.registros() or acceso.direccion is None:
         return False
     return any(desde <= acceso.direccion < hasta for desde, hasta in SOLO_LECTURA)
+
+
+def valor_en(direccion):
+    return int.from_bytes(gdb.selected_inferior().read_memory(direccion, 8).tobytes(), 'little')
 
 
 class Operacion:
@@ -191,8 +208,8 @@ def paso(operacion, marco, arquitectura, pc):
     # Seguir una dirección: usarla como base de un acceso a la memoria.
     if mnemonico != 'lea' and not mnemonico.startswith('nop'):
         for acceso in accesos:
-            if acceso.base is not None:
-                operacion.seguir(operacion.origen.get(acceso.base))
+            for registro_usado in acceso.registros():
+                operacion.seguir(operacion.origen.get(registro_usado))
     if indirecta:
         operacion.indirectas += 1
         destino = texto.lstrip('*')
@@ -210,7 +227,6 @@ def paso(operacion, marco, arquitectura, pc):
     registro = registro_de_64(destino) if escribe and destino.startswith('%') else None
     fuente = operandos[0] if len(operandos) == 2 else ''
     origen_nuevo = None
-    mantener = False
     vectorial = None
     if registro is not None and len(operandos) == 2:
         if mnemonico in ('mov', 'movq') and accesos and accesos[0].texto == fuente.lstrip('*'):
@@ -225,10 +241,17 @@ def paso(operacion, marco, arquitectura, pc):
                 origen_nuevo = operacion.origen.get(fuente_64)
             elif fuente.lstrip('%').startswith('xmm'):
                 origen_nuevo = operacion.vectores.get((fuente.lstrip('%'), 0))
-        elif mnemonico == 'lea' and accesos and accesos[0].base is not None:
-            origen_nuevo = operacion.origen.get(accesos[0].base)
-        elif mnemonico in ('add', 'sub') and fuente.startswith('$'):
-            mantener = True
+        elif mnemonico == 'lea' and accesos:
+            for registro_usado in accesos[0].registros():
+                origen_nuevo = origen_nuevo or operacion.origen.get(registro_usado)
+        elif mnemonico in ('add', 'sub'):
+            origen_nuevo = operacion.origen.get(registro)
+            if origen_nuevo is None and fuente.startswith('%'):
+                origen_nuevo = operacion.origen.get(registro_de_64(fuente))
+            elif origen_nuevo is None and accesos and accesos[0].en_pila:
+                origen_nuevo = operacion.pila.get(accesos[0].direccion)
+            elif origen_nuevo is None and accesos and valor_en(accesos[0].direccion) >= PRIMERA_DIRECCION:
+                origen_nuevo = 'nueva'
     elif mnemonico == 'pop' and registro is not None:
         origen_nuevo = operacion.pila.get(antes['rsp'])
     elif destino.lstrip('%').startswith('xmm') and len(operandos) == 2:
@@ -260,11 +283,9 @@ def paso(operacion, marco, arquitectura, pc):
         if despues[nombre] != antes[nombre] and nombre != 'rsp':
             operacion.origen.pop(nombre, None)
     if registro is not None:
-        if mantener:
-            pass
-        elif origen_nuevo == 'nueva':
+        if origen_nuevo == 'nueva' and despues[registro] >= PRIMERA_DIRECCION:
             operacion.origen[registro] = operacion.nueva_lectura()
-        elif origen_nuevo is not None:
+        elif origen_nuevo not in (None, 'nueva') and despues[registro] >= PRIMERA_DIRECCION:
             operacion.origen[registro] = origen_nuevo
         else:
             operacion.origen.pop(registro, None)
@@ -287,18 +308,23 @@ def paso(operacion, marco, arquitectura, pc):
 def recorrer(operacion, fin):
     marco = gdb.selected_frame()
     arquitectura = marco.architecture()
+    copia = False
     while True:
         marco = gdb.selected_frame()
         pc = entero(marco.pc())
         if pc == fin:
             return
         if not en_el_programa(pc):
+            if copia:
+                for registro in ('rdi', 'rsi'):
+                    operacion.seguir(operacion.origen.get(registro))
             gdb.execute('finish', to_string=True)
             # Lo que no se sigue puede haber cambiado los registros volátiles.
             for nombre in VOLATILES:
                 operacion.origen.pop(nombre, None)
             operacion.vectores.clear()
             continue
+        copia = COPIA.search(arquitectura.disassemble(pc)[0]['asm'].strip()) is not None
         paso(operacion, marco, arquitectura, pc)
 
 

@@ -1,0 +1,37 @@
+{
+  "id": "_modelos/identidad-en-python",
+  "huella": "40aec7dc02cca5e4e3c1319046ca47ecf56aa2aa58a35ed5e04666c45190db4c",
+  "huellas": {
+    "manifiesto": "549031dcb523f0c5c7e4f835136948332a84fcdc20e99909ad78196258e2210a",
+    "archivos": [
+      {
+        "nombre": "identidad.py",
+        "huella": "37939c8d52891c0d0cf9dadeded43880171a94b8d831f8b928c6bf3ec0757859"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T03:04:11.913Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 identidad.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "True\nFalse\n",
+      "errores": "identidad.py:4: SyntaxWarning: \"is\" with 'int' literal. Did you mean \"==\"?\n  print(leido is 1000)\n"
+    },
+    {
+      "id": "avisos-como-errores",
+      "orden": "python3 -W error identidad.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "  File \"identidad.py\", line 4\n    print(leido is 1000)\n          ^^^^^^^^^^^^^\nSyntaxError: \"is\" with 'int' literal. Did you mean \"==\"?\n"
+    }
+  ]
+}

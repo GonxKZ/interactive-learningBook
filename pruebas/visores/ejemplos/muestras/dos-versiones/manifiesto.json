@@ -1,0 +1,20 @@
+{
+  "id": "muestras/dos-versiones",
+  "titulo": "Un contador que olvida y otro que recuerda",
+  "archivos": ["olvida.c", "recuerda.c"],
+  "pasos": [
+    {
+      "id": "olvida",
+      "titulo": "Con una variable local corriente",
+      "orden": "gcc -std=c23 -Wall olvida.c -o olvida && ./olvida",
+      "espera": { "clase": "exito", "salida": { "contiene": "1 1 1" } }
+    },
+    {
+      "id": "recuerda",
+      "titulo": "Con `static` dentro de la función",
+      "orden": "gcc -std=c23 -Wall recuerda.c -o recuerda && ./recuerda",
+      "espera": { "clase": "exito", "salida": { "contiene": "1 2 3" } }
+    }
+  ],
+  "determinista": true
+}

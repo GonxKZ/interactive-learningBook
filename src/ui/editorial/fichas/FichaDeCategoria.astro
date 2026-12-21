@@ -1,0 +1,27 @@
+---
+/** Qué se puede concluir de una afirmación de esta clase y qué no. */
+import { FICHAS_EPISTEMICAS } from '#dominio/epistemologia/categoria.ts';
+import type { CategoriaEpistemica } from '#dominio/epistemologia/categoria.ts';
+
+interface Props {
+  categoria: CategoriaEpistemica;
+}
+const { categoria } = Astro.props;
+const ficha = FICHAS_EPISTEMICAS[categoria];
+---
+
+<article class="ed-ficha ed-ficha-categoria" data-ficha-de={`categoria:${categoria}`}>
+  <header class="ed-ficha-cabecera">
+    <p class="ed-ficha-clase">Clase de afirmación</p>
+    <h2 class="ed-ficha-titulo" data-ficha-titulo tabindex="-1">
+      {ficha.nombreCompleto}
+    </h2>
+  </header>
+  <p class="ed-ficha-muestra">
+    <span class={`ed-epi ed-epi-${categoria}`}>Así se subrayan en el texto.</span>
+  </p>
+  <h3 class="ed-ficha-subtitulo">Qué puedes concluir</h3>
+  <p>{ficha.significa}</p>
+  <h3 class="ed-ficha-subtitulo">Qué no</h3>
+  <p>{ficha.noSignifica}</p>
+</article>

@@ -15,7 +15,8 @@ import type { CategoriaEpistemica } from '../epistemologia/categoria.ts';
 export type SalidaEsperada = { readonly contiene: string } | { readonly patron: string };
 
 /** Programas que vigilan a otro mientras se ejecuta y avisan de lo que hace mal. */
-export type Detector = 'address' | 'undefined' | 'thread' | 'memory' | 'leak' | 'valgrind' | 'miri';
+export const DETECTORES = ['address', 'undefined', 'thread', 'memory', 'leak', 'valgrind', 'miri'] as const;
+export type Detector = (typeof DETECTORES)[number];
 
 /**
  * Qué debe ocurrir al ejecutar un paso. Un programa deliberadamente incorrecto declara cómo falla:
@@ -34,11 +35,65 @@ export type Expectativa =
     }
   | { readonly clase: 'detectado-por'; readonly herramienta: Detector; readonly aviso: string };
 
+/**
+ * Lo que se le deja gastar a un paso. Un programa que se cuelga, se come la memoria o lanza procesos
+ * sin fin se corta ahí y el paso falla. Lo que no se diga queda en su valor por omisión.
+ */
+export interface LimitesDePaso {
+  /** Segundos de reloj. Por omisión, 120. */
+  readonly segundos?: number;
+  /** MiB de memoria, contando la de los archivos temporales. Por omisión, 2.048. */
+  readonly memoriaMiB?: number;
+}
+
 export interface PasoDeEjemplo {
   readonly id: string;
   readonly titulo: string;
+  /** Se ejecuta con `bash -c` en la carpeta del ejemplo, después de los pasos anteriores. */
   readonly orden: string;
   readonly espera: Expectativa;
+  readonly limites?: LimitesDePaso;
+}
+
+/** Lenguajes cuyos programas se pueden seguir línea a línea con un depurador. */
+export const LENGUAJES_OBSERVABLES = ['c', 'cpp', 'rust', 'python', 'java'] as const;
+export type LenguajeObservable = (typeof LENGUAJES_OBSERVABLES)[number];
+
+/** Explicación del autor para los instantes en que el programa está en una línea concreta. */
+export interface ComentarioDeEjecucion {
+  /** Un trozo del texto de esa línea, que no puede aparecer en ninguna otra. Así sobrevive a los cambios. */
+  readonly en: string;
+  /** Si el ejemplo tiene varios archivos, en cuál está la línea. */
+  readonly archivo?: string;
+  readonly texto: string;
+}
+
+/** Cómo seguir con un depurador el programa de un ejemplo. */
+export interface ConfiguracionDeEjecucion {
+  readonly lenguaje: LenguajeObservable;
+  /** Orden que prepara el programa con información de depuración: «gcc -g -O0 lista.c -o lista». */
+  readonly preparar?: string;
+  /** Lo que se observa: «./lista» en C, C++ y Rust; «nombres.py» en Python; la clase principal en Java. */
+  readonly programa: string;
+  /** Solo se para en estas funciones. Por omisión, en todas las de los archivos del ejemplo. */
+  readonly funciones?: readonly string[];
+  /** Solo se para en las líneas de esta región del código. */
+  readonly region?: string;
+  /** Cuántos instantes se guardan como mucho. Por omisión, 500. */
+  readonly instantes?: number;
+  readonly comentarios?: readonly ComentarioDeEjecucion[];
+}
+
+/** Un ejemplo cuyo programa mide. Las palabras se leen del manifiesto; los números, de `medidas.json`. */
+export interface ConfiguracionDeMedicion {
+  /** El paso cuyo programa mide. Los anteriores lo preparan. */
+  readonly paso: string;
+  readonly pregunta: string;
+  readonly magnitud: string;
+  readonly unidad: string;
+  readonly variable: string;
+  /** Qué podría estar falseando el resultado y qué no permite concluir. */
+  readonly amenazas: readonly [string, ...string[]];
 }
 
 export interface ManifiestoDeEjemplo {
@@ -48,6 +103,22 @@ export interface ManifiestoDeEjemplo {
   readonly pasos: readonly [PasoDeEjemplo, ...PasoDeEjemplo[]];
   /** Falso si la salida cambia en cada ejecución: direcciones, tiempos, orden entre hilos. */
   readonly determinista: boolean;
+  readonly ejecucion?: ConfiguracionDeEjecucion;
+  readonly medicion?: ConfiguracionDeMedicion;
+}
+
+export interface HuellaDeArchivo {
+  readonly nombre: string;
+  /** SHA-256 de sus bytes, en hexadecimal. */
+  readonly huella: string;
+}
+
+/** De qué está hecha una huella. Se guarda para poder decir qué archivo ha cambiado, no solo que algo cambió. */
+export interface HuellasDeFuentes {
+  /** SHA-256 de la parte del manifiesto que decide lo que ocurre; los textos del autor no cuentan. */
+  readonly manifiesto: string;
+  /** En el orden en que los declara el manifiesto. */
+  readonly archivos: readonly HuellaDeArchivo[];
 }
 
 export interface ResultadoDePaso {
@@ -64,6 +135,7 @@ export interface ResultadoDeEjemplo {
   readonly id: IdEjemplo;
   /** SHA-256 del manifiesto y de todas las fuentes, en orden. Si no coincide, el resultado es viejo. */
   readonly huella: string;
+  readonly huellas?: HuellasDeFuentes;
   readonly ejecutado: string;
   readonly herramientas: Readonly<Record<string, string>>;
   readonly pasos: readonly ResultadoDePaso[];
@@ -106,7 +178,8 @@ const INFORME_DE: Readonly<Record<Detector, RegExp>> = {
   thread: /WARNING: ThreadSanitizer: /u,
   memory: /WARNING: MemorySanitizer: /u,
   leak: /ERROR: LeakSanitizer: /u,
-  valgrind: /^==\d+== ERROR SUMMARY: [1-9]/mu,
+  /** Al guardarse, el número de proceso pasa a ser ‹pid›: cambia de una ejecución a otra. */
+  valgrind: /^==(?:\d+|‹pid›)== ERROR SUMMARY: [1-9]/mu,
   miri: /^error: Undefined Behavior: /mu,
 };
 
@@ -142,8 +215,13 @@ export interface DatoEnMemoria {
   readonly id: IdPieza;
   readonly nombre: string;
   readonly tipo: string;
-  /** Desplazamiento respecto al inicio de su región. Las direcciones absolutas cambian en cada ejecución. */
+  /**
+   * Su dirección menos la del origen de su región: el primer byte del bloque o de la sección y, en la
+   * pila, el byte que sigue al marco más antiguo, así que ahí es negativo. Las direcciones absolutas
+   * cambian en cada ejecución.
+   */
   readonly desplazamiento: number;
+  /** Lo que ocupa; 0 si el lenguaje no deja saberlo, como en Python. */
   readonly bytes: number;
   readonly valor: string;
   /** Contenido en hexadecimal, en el orden en que está en memoria; `null` si el lenguaje no lo expone. */
@@ -154,10 +232,30 @@ export interface DatoEnMemoria {
   readonly estado: 'sin-inicializar' | 'vivo' | 'movido' | 'terminado';
 }
 
+/** Un trozo seguido de memoria, de `desde`, incluido, a `hasta`, sin incluir. Mismo origen que los datos. */
+export interface TramoDeMemoria {
+  readonly desde: number;
+  readonly hasta: number;
+}
+
+/** Un registro que la llamada guarda en la pila para reponerlo al volver. */
+export interface RegistroGuardado {
+  /** «rip» es la dirección de vuelta: por dónde sigue quien llamó. */
+  readonly registro: string;
+  readonly desplazamiento: number;
+  readonly bytes: number;
+}
+
 export interface MarcoDeLlamada {
+  /** Dura lo que dura la llamada: dos llamadas a la misma función nunca lo comparten. */
   readonly id: IdPieza;
   readonly funcion: string;
+  /** Si el ejemplo tiene varios archivos, el de `linea`. Por omisión, el del hilo. */
+  readonly archivo?: string;
   readonly linea: number;
+  /** Lo que ocupa el marco en la pila del hilo. Falta si el lenguaje no lo expone. */
+  readonly tramo?: TramoDeMemoria;
+  readonly guardados?: readonly RegistroGuardado[];
   readonly datos: readonly DatoEnMemoria[];
 }
 
@@ -167,6 +265,7 @@ export interface HiloDeEjecucion {
   readonly archivo: string;
   /** Línea que está a punto de ejecutar; `null` si está dentro de código ajeno o esperando. */
   readonly linea: number | null;
+  /** De la llamada más antigua a la que se está ejecutando, que va la última. */
   readonly pila: readonly MarcoDeLlamada[];
 }
 
@@ -180,9 +279,22 @@ export interface RegionDeMemoria {
 
 export interface BloqueDinamico {
   readonly id: IdPieza;
+  /**
+   * Distancia de su primer byte al principio del montón. Dos bloques con la misma ocuparon el mismo sitio,
+   * uno después de otro. Falta si el asignador lo ha puesto en otra zona o el lenguaje no lo expone.
+   */
+  readonly desplazamiento?: number;
   readonly bytes: number;
   readonly estado: 'reservado' | 'liberado';
   readonly contenido: readonly DatoEnMemoria[];
+}
+
+/** Lo que deja una función al volver, en su registro, para que lo use quien la llamó. */
+export interface ValorDevuelto {
+  /** El marco que acaba de desaparecer. */
+  readonly marco: IdPieza;
+  readonly valor: string;
+  readonly apuntaA: IdPieza | null;
 }
 
 export interface InstanteDeEjecucion {
@@ -190,18 +302,29 @@ export interface InstanteDeEjecucion {
   readonly hilos: readonly [HiloDeEjecucion, ...HiloDeEjecucion[]];
   readonly regiones: readonly RegionDeMemoria[];
   readonly dinamica: readonly BloqueDinamico[];
+  /** Solo en el instante que sigue a la vuelta de una función que devuelve algo. */
+  readonly devuelto?: ValorDevuelto;
   /** Todo lo que el programa ha escrito hasta ahora. */
   readonly salida: string;
   /** Explicación del autor para este instante, si la hay. */
   readonly comentario: string | null;
 }
 
+/** Cómo terminó lo que se siguió con el depurador. */
+export type Desenlace =
+  | { readonly clase: 'termina'; readonly codigo: number }
+  | { readonly clase: 'muere-por'; readonly senal: string }
+  /** El programa seguía: se llegó al máximo de instantes. */
+  | { readonly clase: 'se-corta' };
+
 export interface Ejecucion {
   readonly id: IdEjemplo;
   readonly huella: string;
+  readonly huellas?: HuellasDeFuentes;
   readonly generado: string;
   readonly herramientas: Readonly<Record<string, string>>;
   readonly instantes: readonly [InstanteDeEjecucion, ...InstanteDeEjecucion[]];
+  readonly desenlace?: Desenlace;
 }
 
 // — Rayos X ————————————————————————————————————————————————————————————————
@@ -225,7 +348,10 @@ export const PROFUNDIDADES = [
 ] as const;
 export type Profundidad = (typeof PROFUNDIDADES)[number];
 
-/** Trozo del código fuente, con líneas y columnas desde 1. El final no se incluye. */
+/**
+ * Trozo del código fuente, con líneas y columnas desde 1. El final no se incluye. Las columnas son
+ * posiciones de JavaScript, como las de `slice`: una letra con tilde cuenta una y un emoji, dos.
+ */
 export interface Tramo {
   readonly linea: number;
   readonly columna: number;
@@ -266,9 +392,113 @@ export interface CapaDeRayosX {
 export interface RayosX {
   readonly id: IdRayosX;
   readonly huella: string;
+  readonly huellas?: HuellasDeFuentes;
   readonly generado: string;
   readonly herramientas: Readonly<Record<string, string>>;
   readonly capas: readonly CapaDeRayosX[];
+}
+
+// — Rayos X: lo que pide el autor ————————————————————————————————————————————
+
+/** Lo que sabe generar `pnpm rayosx`. Cada línea guarda el tramo de código del que procede. */
+export const CAPAS_GENERABLES = [
+  'arbol-clang',
+  'llvm-ir',
+  'mir',
+  'bytecode-jvm',
+  'bytecode-cpython',
+  'ptx',
+  'ensamblador',
+  'sass',
+  'codigo-maquina',
+  'disposicion',
+] as const;
+export type CapaGenerable = (typeof CAPAS_GENERABLES)[number];
+
+/** A qué profundidad mira cada capa que se genera. */
+export const PROFUNDIDAD_DE_CAPA: Readonly<Record<CapaGenerable, Profundidad>> = {
+  /** El árbol de Clang, con los tipos ya resueltos. */
+  'arbol-clang': 'arbol',
+  /** LLVM IR, de Clang o de rustc. */
+  'llvm-ir': 'intermedia',
+  mir: 'intermedia',
+  'bytecode-jvm': 'intermedia',
+  'bytecode-cpython': 'intermedia',
+  ptx: 'intermedia',
+  /** De GCC, de Clang o de rustc. */
+  ensamblador: 'ensamblador',
+  sass: 'ensamblador',
+  /** El objeto ya ensamblado, desensamblado: cada instrucción con sus bytes. */
+  'codigo-maquina': 'bytes',
+  /** Dónde cae cada campo de cada tipo: desplazamiento, tamaño y relleno. */
+  disposicion: 'bytes',
+};
+
+export const ARQUITECTURAS = ['x86-64', 'aarch64', 'riscv64'] as const;
+export type Arquitectura = (typeof ARQUITECTURAS)[number];
+
+/** Una capa que escribe una herramienta. La orden exacta la compone `pnpm rayosx` y se guarda con ella. */
+export interface CapaGeneradaPedida {
+  /** Nombre estable dentro de estos rayos X: «ensamblador-o2». Las notas lo usan para señalarla. */
+  readonly id: string;
+  readonly genera: CapaGenerable;
+  /** En C y C++, quién compila. Por omisión, GCC; el árbol, el LLVM IR y la disposición solo los da Clang. */
+  readonly compilador?: 'gcc' | 'clang';
+  /** Por omisión, x86-64. Solo cuenta en el LLVM IR, el ensamblador, el código máquina y la disposición. */
+  readonly arquitectura?: Arquitectura;
+  /** Lo que se añade a la orden: «-O2», «-std=c++23 -O2 -march=x86-64-v3». La depuración la pide la herramienta. */
+  readonly opciones?: string;
+}
+
+/** Las profundidades que no escribe ninguna herramienta: las explica alguien que ha leído el documento. */
+export const PROFUNDIDADES_EXPLICADAS = ['gramatica', 'semantica', 'maquina'] as const;
+export type ProfundidadExplicada = (typeof PROFUNDIDADES_EXPLICADAS)[number];
+
+export interface LineaExplicada {
+  readonly texto: string;
+  /** Trozo del código del que habla, copiado tal cual. Tiene que aparecer una sola vez en el archivo. */
+  readonly en?: string;
+  readonly sigueEn?: readonly Elemento[];
+}
+
+export interface CapaExplicadaPedida {
+  readonly id: string;
+  readonly explica: ProfundidadExplicada;
+  /** Qué documento y qué parte: «C23 · 6.2.1». */
+  readonly variante: string;
+  readonly categoria: CategoriaEpistemica;
+  readonly cita: Cita;
+  readonly lineas: readonly [LineaExplicada, ...LineaExplicada[]];
+}
+
+/**
+ * Explicación del autor para una línea de una capa generada. La capa cambia con cada versión del
+ * compilador, así que la nota no guarda un número de línea, sino cómo encontrarla: entre las líneas
+ * que proceden de `de`, la única que contiene `contiene`. Si no encuentra ninguna, o encuentra dos,
+ * es un defecto.
+ */
+export interface NotaDeRayosX {
+  /** El `id` de una capa generada, o «fuente». */
+  readonly capa: string;
+  readonly contiene: string;
+  /** Trozo del código, copiado tal cual y presente una sola vez. Sin él, cuenta toda la capa. */
+  readonly de?: string;
+  readonly texto: string;
+  readonly sigueEn?: readonly Elemento[];
+}
+
+/** `rayosx/<id>/manifiesto.json`. Lo generado va a `capas.json`; los textos se leen de aquí. */
+export interface ManifiestoDeRayosX {
+  /** Igual que el nombre de la carpeta: «rx-suma» vive en `rayosx/rx-suma/`. */
+  readonly id: IdRayosX;
+  readonly titulo: string;
+  /** La construcción, en un solo archivo de la misma carpeta. Su extensión dice el lenguaje. */
+  readonly archivo: string;
+  /** Si solo interesa un trozo del archivo: se muestra ese trozo y, de cada capa, lo que procede de él. */
+  readonly region?: string;
+  readonly capas: readonly [CapaGeneradaPedida, ...CapaGeneradaPedida[]];
+  readonly explicadas?: readonly CapaExplicadaPedida[];
+  readonly notas?: readonly NotaDeRayosX[];
 }
 
 // — Mediciones ———————————————————————————————————————————————————————————————
@@ -299,6 +529,7 @@ export interface Medicion {
   /** El ejemplo cuyo programa mide: «cache/salto-de-linea». El resultado vive en su misma carpeta. */
   readonly id: IdEjemplo;
   readonly huella: string;
+  readonly huellas?: HuellasDeFuentes;
   readonly pregunta: string;
   readonly magnitud: string;
   readonly unidad: string;

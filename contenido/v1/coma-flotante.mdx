@@ -47,7 +47,7 @@ Hasta aquí, todos los números del libro eran enteros. En <C id="leer-un-progra
 
 Hay un arreglo que se usa mucho, elegir una unidad tan pequeña que todo sea un número entero de ellas. Los bancos cuentan céntimos. Un simulador de procesadores puede contar cuartos de nanosegundo, que es lo que dura un <T id="ciclo-de-reloj">ciclo de reloj</T> a 4 GHz. En esa unidad, un año son 126 230 400 000 000 000 cuartos, y todavía cabe en un entero de 64 bits, que llega a unos 18 trillones.
 
-El arreglo se rompe al operar, porque el cuadrado de ese número tiene 35 cifras. Y los cuadrados salen enseguida. Para saber a qué distancia están dos partículas se elevan al cuadrado las separaciones en cada eje, se suman y se saca la raíz. Si las distancias de un problema ocupan quince órdenes de magnitud, sus cuadrados ocupan treinta y sus cubos cuarenta y cinco, aunque el resultado final vuelva a ser un número corriente. Un formato para calcular necesita mucho margen por arriba y por abajo para que esas cuentas intermedias no se salgan. El que usan hoy casi todos los programas va, más o menos, de 10⁻³⁰⁸ a 10³⁰⁸ <F id="kahan-1997-ieee754-status" en="p. 4, «Span and Precision»" />.
+El arreglo se rompe al operar, porque el cuadrado de ese número tiene 35 cifras. Y los cuadrados salen enseguida. Para saber a qué distancia están dos partículas se elevan al cuadrado las separaciones en cada eje, se suman y se saca la raíz. Si las distancias de un problema ocupan quince órdenes de magnitud, sus cuadrados ocupan treinta y sus cubos cuarenta y cinco, aunque el resultado final vuelva a ser un número corriente. Un formato para calcular necesita mucho margen por arriba y por abajo para que esas cuentas intermedias no se salgan. El que usan hoy casi todos los programas va, más o menos, de $10^{-308}$ a $10^{308}$ <F id="kahan-1997-ieee754-status" en="p. 4, «Span and Precision»" />.
 
 Los enteros tienen además un problema de finura. La distancia entre un entero y el siguiente es siempre 1. Contando estrellas de una galaxia, una de más o de menos no le importa a nadie. Midiendo el grosor de un pelo en milímetros, 1 es una barbaridad.
 
@@ -75,7 +75,7 @@ El capítulo <C id="tres-dimensiones-sin-gpu">Tres dimensiones sin GPU</C> cuent
 
 <Desarrolla tema="notacion-cientifica-en-base-dos" />
 
-¿Y si cada número trajera su propio reparto? A mano ya lo hacemos. Al escribir 6,5 · 10⁻³ y 6,5 · 10²⁰ ponemos por un lado las cifras y por otro un exponente que dice dónde cae la coma. El número enorme y el diminuto ocupan lo mismo en el papel.
+¿Y si cada número trajera su propio reparto? A mano ya lo hacemos. Al escribir $6{,}5 \cdot 10^{-3}$ y $6{,}5 \cdot 10^{20}$ ponemos por un lado las cifras y por otro un exponente que dice dónde cae la coma. El número enorme y el diminuto ocupan lo mismo en el papel.
 
 Para hacerlo en binario falta saber qué valen las cifras que hay a la derecha de la coma. La regla es la de <C id="enteros">Cómo se guarda un entero</C>, donde cada posición vale la mitad que la de su izquierda, y basta con seguir bajando: después de los unos vienen los medios, los cuartos y los octavos. El número binario 110,1 es 4 + 2 + 1/2, o sea 6,5.
 
@@ -128,7 +128,7 @@ Dos de sus formatos están en todas partes. El de 32 bits se llama binary32 y el
 | Cifras binarias del significando | 24 | 53 |
 | Lo que se suma al exponente | 127 | 1023 |
 | Exponentes de los números normales | de −126 a 127 | de −1022 a 1023 |
-| El número más grande | 3,4 · 10³⁸ | 1,8 · 10³⁰⁸ |
+| El número más grande | $3{,}4 \cdot 10^{38}$ | $1{,}8 \cdot 10^{308}$ |
 | Cifras decimales de precisión | entre 6 y 9 | entre 15 y 17 |
 
 </Comparativa>
@@ -213,7 +213,7 @@ Con eso puedes contestar a una pregunta que más de uno se ha encontrado en un p
   <Opcion salida="inf">`inf`, porque se sale del formato</Opcion>
   <Respuesta>
 
-Se para en 16 777 216, que es 2²⁴. A partir de ahí los `float` van de dos en dos, el 16 777 217 no existe y la suma vuelve una y otra vez al número del que salió.
+Se para en 16 777 216, que es $2^{24}$. A partir de ahí los `float` van de dos en dos, el 16 777 217 no existe y la suma vuelve una y otra vez al número del que salió.
 
 <Salida ejemplo="coma-flotante/mas-uno" paso="ejecutar" />
 
@@ -370,7 +370,7 @@ La norma C23 recoge además `FE_TONEARESTFROMZERO`, que va al más cercano y man
 
 <Desarrolla tema="ceros-e-infinitos" />
 
-Un `double` llega hasta 1,8 · 10³⁰⁸. ¿Qué hace la máquina si le pides el doble? Con los enteros sin signo se daba la vuelta. Aquí hay un valor para eso, infinito, y se escribe con uno de los exponentes reservados: el campo entero a unos y la fracción a cero.
+Un `double` llega hasta $1{,}8 \cdot 10^{308}$. ¿Qué hace la máquina si le pides el doble? Con los enteros sin signo se daba la vuelta. Aquí hay un valor para eso, infinito, y se escribe con uno de los exponentes reservados: el campo entero a unos y la fracción a cero.
 
 <Codigo ejemplo="coma-flotante/bordes" archivo="bordes.c" />
 
@@ -378,9 +378,9 @@ Un `double` llega hasta 1,8 · 10³⁰⁸. ¿Qué hace la máquina si le pides e
 
 <Salida ejemplo="coma-flotante/bordes" paso="ejecutar" />
 
-Mira las tres primeras líneas. El doble del máximo es `inf`. En cambio, el máximo más 1 es otra vez el máximo, porque allí arriba la distancia entre vecinos es de unos 2 · 10²⁹² y un 1 no se nota.
+Mira las tres primeras líneas. El doble del máximo es `inf`. En cambio, el máximo más 1 es otra vez el máximo, porque allí arriba la distancia entre vecinos es de unos $2 \cdot 10^{292}$ y un 1 no se nota.
 
-Otra salida sería devolver el mayor número posible cuando algo se pasa. Goldberg explica qué tiene de malo con un formato de tres cifras decimales que llega a 9,99 · 10⁹⁸ <F id="goldberg-1991-floating-point" en="«Infinity», p. 199 y 200" />. La distancia al origen de un punto que está en 3 · 10⁷⁰ y 4 · 10⁷⁰ es 5 · 10⁷⁰, que cabe de sobra. Pero los cuadrados no caben. Si cada uno se queda en 9,99 · 10⁹⁸ y su suma también, la raíz da 3,16 · 10⁴⁹, un número con muy buen aspecto que se equivoca en veintiún órdenes de magnitud. Con infinitos sale infinito, y al menos sabes que ha pasado algo.
+Otra salida sería devolver el mayor número posible cuando algo se pasa. Goldberg explica qué tiene de malo con un formato de tres cifras decimales que llega a $9{,}99 \cdot 10^{98}$ <F id="goldberg-1991-floating-point" en="«Infinity», p. 199 y 200" />. La distancia al origen de un punto que está en $3 \cdot 10^{70}$ y $4 \cdot 10^{70}$ es $5 \cdot 10^{70}$, que cabe de sobra. Pero los cuadrados no caben. Si cada uno se queda en $9{,}99 \cdot 10^{98}$ y su suma también, la raíz da $3{,}16 \cdot 10^{49}$, un número con muy buen aspecto que se equivoca en veintiún órdenes de magnitud. Con infinitos sale infinito, y al menos sabes que ha pasado algo.
 
 Falta decidir dónde está la raya. El mayor número de un formato de ocho bits es el 240. Guarda en él un 247 y un 250.
 
@@ -472,7 +472,7 @@ Ese hueco rompe una costumbre muy razonable. Antes de dividir entre una resta, u
 if (x != y) z = 1 / (x - y);
 ```
 
-En el formato de juguete, con x = 0,625 e y = 0,5, la resta vale 0,125, que cae en el hueco y se redondea a 0. Los números son distintos, su resta es cero y acabas de dividir entre cero. En un `float` de verdad pasa lo mismo cerca de 10⁻³⁸:
+En el formato de juguete, con x = 0,625 e y = 0,5, la resta vale 0,125, que cae en el hueco y se redondea a 0. Los números son distintos, su resta es cero y acabas de dividir entre cero. En un `float` de verdad pasa lo mismo cerca de $10^{-38}$:
 
 <Codigo ejemplo="coma-flotante/hueco" archivo="hueco.c" />
 
@@ -480,13 +480,13 @@ La primera llamada a `probar` usa la máquina tal como arranca. Después, `_MM_S
 
 <Salida ejemplo="coma-flotante/hueco" paso="ejecutar" />
 
-Con el ajuste puesto, `x != y` y `x - y == 0` son ciertas a la vez. Sin él, la resta da 5 · 10⁻³⁹, un número que está dentro del hueco. ¿De dónde sale, si el menor `float` normal es 1,2 · 10⁻³⁸?
+Con el ajuste puesto, `x != y` y `x - y == 0` son ciertas a la vez. Sin él, la resta da $5 \cdot 10^{-39}$, un número que está dentro del hueco. ¿De dónde sale, si el menor `float` normal es $1{,}2 \cdot 10^{-38}$?
 
 El hueco existe porque el bit oculto obliga a empezar por 1. La solución es retirarlo en un caso. Cuando el campo del exponente está todo a cero, el significando empieza por 0 y el exponente es el mismo que el de la primera ventana, −126 en un `float`. Los números que se escriben así son los <Define id="subnormal">subnormales</Define>. En el formato de juguete son tres, 0,125, 0,25 y 0,375, separados igual que los de la primera ventana, y con la fracción a cero sale de paso el 0 que nos faltaba.
 
 <Lamina id="lam-recta-de-los-flotantes" recorrido="llenar-el-hueco" />
 
-Con los subnormales, dos números distintos nunca dan 0 al restarlos <F id="kahan-1997-ieee754-status" en="p. 15" />. El precio es que se va perdiendo precisión. Un `float` normal tiene siempre 24 cifras de significando. Un subnormal tiene las que queden después de los ceros de delante, hasta que solo queda una. El más pequeño de los `double`, 4,94 · 10⁻³²⁴, es un único bit a 1, el último, y su mitad ya es 0. A este irse apagando poco a poco se le llama desbordamiento gradual hacia cero, *gradual underflow* en inglés.
+Con los subnormales, dos números distintos nunca dan 0 al restarlos <F id="kahan-1997-ieee754-status" en="p. 15" />. El precio es que se va perdiendo precisión. Un `float` normal tiene siempre 24 cifras de significando. Un subnormal tiene las que queden después de los ceros de delante, hasta que solo queda una. El más pequeño de los `double`, $4{,}94 \cdot 10^{-324}$, es un único bit a 1, el último, y su mitad ya es 0. A este irse apagando poco a poco se le llama desbordamiento gradual hacia cero, *gradual underflow* en inglés.
 
 Fue la parte más discutida de IEEE 754 y, según Goldberg, probablemente la causa de que la norma tardara tanto en aprobarse, porque muchos fabricantes de máquinas rápidas no querían ponerla en el circuito <F id="goldberg-1991-floating-point" en="p. 203" />.
 
@@ -510,7 +510,7 @@ La discusión era sobre velocidad, así que vamos a medirla. El programa multipl
 
 La tercera línea repite la medida con dos ajustes que ofrece x86. FTZ (*flush to zero*) convierte en 0 los resultados subnormales, y es el que usaba el programa del apartado anterior. DAZ (*denormals are zero*) trata como 0 los datos que ya venían subnormales. Con los dos se recuperan los tres ciclos, a cambio de volver a abrir el hueco. El manual de Intel avisa de que FTZ no cumple IEEE 754 <F id="intel-2026-sdm-vol1" en="§10.2.3.3" />.
 
-Kahan cuenta de dónde salen muchos subnormales con el ejemplo del calor que se extiende por una placa <F id="kahan-1997-ieee754-status" en="p. 16 y 17" />. Si el programa empieza con casi todas las temperaturas a cero, en cada paso los puntos vecinos de uno caliente reciben una fracción muy pequeña, y la fracción de una fracción acaba en el hueco. Cuando un programa así servía para comparar ordenadores, escribe Kahan, encender FTZ era una tentación a la que ningún jefe de ventas se resistía. Él proponía mirar los datos. El cero exacto apenas se da en la naturaleza, y si sumas 10⁻³⁰ grados a todas las temperaturas del principio, el resultado significa lo mismo y casi no aparecen subnormales.
+Kahan cuenta de dónde salen muchos subnormales con el ejemplo del calor que se extiende por una placa <F id="kahan-1997-ieee754-status" en="p. 16 y 17" />. Si el programa empieza con casi todas las temperaturas a cero, en cada paso los puntos vecinos de uno caliente reciben una fracción muy pequeña, y la fracción de una fracción acaba en el hueco. Cuando un programa así servía para comparar ordenadores, escribe Kahan, encender FTZ era una tentación a la que ningún jefe de ventas se resistía. Él proponía mirar los datos. El cero exacto apenas se da en la naturaleza, y si sumas $10^{-30}$ grados a todas las temperaturas del principio, el resultado significa lo mismo y casi no aparecen subnormales.
 
 ## El orden ya está en los bits
 
@@ -588,7 +588,7 @@ Escribe primero 6,25 en binario, con la coma. Un cuarto es la segunda cifra detr
 
 <Solucion>
 
-6,25 es 4 + 2 + 1/4, o sea 110,01 en binario. Al mover la coma dos lugares queda 1,1001 · 2².
+6,25 es 4 + 2 + 1/4, o sea 110,01 en binario. Al mover la coma dos lugares queda $1{,}1001 \cdot 2^2$.
 
 - El signo es 1, porque es negativo.
 - El exponente es 2 y se guarda como 2 + 127 = 129, que en ocho bits es 10000001.

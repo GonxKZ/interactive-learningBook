@@ -1,7 +1,9 @@
 {
   "id": "errores-de-memoria/lejos",
   "titulo": "El daño aparece lejos del desbordamiento",
-  "archivos": ["lejos.c"],
+  "archivos": [
+    "lejos.c"
+  ],
   "pasos": [
     {
       "id": "veintidos",
@@ -55,6 +57,17 @@
         "clase": "detectado-por",
         "herramienta": "address",
         "aviso": "heap-buffer-overflow"
+      }
+    },
+    {
+      "id": "analizador",
+      "titulo": "Las clases de aviso que da el analizador de GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra -fanalyzer -c lejos.c -o analizado.o 2>&1 | grep -o 'Wanalyzer-[a-z-]*' | sort -u; true",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Wanalyzer-possible-null-argument"
+        }
       }
     }
   ],

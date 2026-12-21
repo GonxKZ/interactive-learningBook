@@ -1,8 +1,8 @@
 {
   "id": "errores-de-memoria/misma-direccion",
-  "huella": "857c2eb144d5be69f43a4e350da39753764e8e78642f8c72533521f8833c26e5",
+  "huella": "91cd51757c49ef532f5cf954ded9d59d28e2b5108fffc05f93f9abf3807e1b26",
   "huellas": {
-    "manifiesto": "bb79e308ececae9e75ae183d7c8a5f768c4100aaa3a5d456739c83802fb7da67",
+    "manifiesto": "57cba85b0c7e63f5ae3b990d3c60a30c1b5d89c5e58abfaeb26acf272d05117b",
     "archivos": [
       {
         "nombre": "energia.c",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:55:11.340Z",
+  "ejecutado": "2026-12-21T23:33:47.761Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -43,6 +43,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "la 7 tiene 9 J\nla 8 tiene 100 J\n",
+      "errores": ""
+    },
+    {
+      "id": "analizador",
+      "orden": "gcc -std=c23 -Wall -Wextra -fanalyzer -c energia.c -o analizado.o 2>&1 | grep -o 'Wanalyzer-[a-z-]*' | sort -u; true",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Wanalyzer-possible-null-dereference\n",
       "errores": ""
     }
   ]

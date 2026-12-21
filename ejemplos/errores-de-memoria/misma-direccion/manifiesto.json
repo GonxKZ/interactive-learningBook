@@ -38,6 +38,17 @@
           "contiene": "la 8 tiene 100 J"
         }
       }
+    },
+    {
+      "id": "analizador",
+      "titulo": "Las clases de aviso que da el analizador de GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra -fanalyzer -c energia.c -o analizado.o 2>&1 | grep -o 'Wanalyzer-[a-z-]*' | sort -u; true",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Wanalyzer-possible-null-dereference"
+        }
+      }
     }
   ],
   "determinista": true,

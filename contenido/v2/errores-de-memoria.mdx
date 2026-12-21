@@ -516,7 +516,9 @@ Esta tabla junta lo que dijo cada compilador y cómo terminó cada programa. Bus
 
 </Comparativa>
 
-El analizador de GCC los encuentra todos, y es fácil leer esa columna con demasiado optimismo. Son programas de diez líneas en los que el error está a la vista, dentro de una sola función o dos. A la cámara de antes, que reparte el error entre `nace`, `muere` y `enfocar`, ni GCC ni Clang le encontraron nada con `-Wall -Wextra`. Las pantallas completas, una por compilador:
+El analizador de GCC los encuentra todos. Son programas de diez líneas en los que el error está a la vista, y con los otros del capítulo no le va tan bien. En la cámara sí ve que se usa un bloque liberado, aunque el error se reparta entre tres funciones. En el apodo del principio, en el saldo y en el eco solo avisa de que `malloc` podría devolver un puntero nulo, que no es lo que falla. En el programa de la energía dice eso mismo, y en el de las figuras, nada. Si avisa, merece la pena mirar. Si calla, no sabes más que antes.
+
+Las pantallas completas, una por compilador:
 
 <Salida ejemplo="errores-de-memoria/siete-errores" />
 

@@ -1,8 +1,8 @@
 {
   "id": "errores-de-memoria/lejos",
-  "huella": "faadd59e7d3a83458adba2ab08be541ae3fb7919a4b52d2e7a705500a7123c21",
+  "huella": "d1ce019483b0c3a0570c32201d554530935addc2b41300953337e61379cf06e9",
   "huellas": {
-    "manifiesto": "55ff1f800d5857c8b0351657ae622b439a9c59a57d4645a665945e6c2500882d",
+    "manifiesto": "1a229f17240933f3d3321dfebb3c29194f71b1768843f3f8207e33800f263d69",
     "archivos": [
       {
         "nombre": "lejos.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:01:45.278Z",
+  "ejecutado": "2026-12-21T23:33:53.618Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
@@ -57,6 +57,14 @@
       "senal": null,
       "salida": "",
       "errores": "==‹pid›==ERROR: AddressSanitizer: heap-buffer-overflow on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x848›\nWRITE of size 26 at ‹A› thread T0\n    #1 ‹D› in main lejos.c:10\n‹A› is located 0 bytes after 24-byte region [‹A-0x18›,‹A›)\n    #1 ‹D-0x75› in main lejos.c:6\nSUMMARY: AddressSanitizer: heap-buffer-overflow lejos.c:10 in main\n"
+    },
+    {
+      "id": "analizador",
+      "orden": "gcc -std=c23 -Wall -Wextra -fanalyzer -c lejos.c -o analizado.o 2>&1 | grep -o 'Wanalyzer-[a-z-]*' | sort -u; true",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Wanalyzer-possible-null-argument\n",
+      "errores": ""
     }
   ]
 }

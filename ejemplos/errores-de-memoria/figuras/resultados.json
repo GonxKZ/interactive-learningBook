@@ -1,8 +1,8 @@
 {
   "id": "errores-de-memoria/figuras",
-  "huella": "8631126054f4344f8420e558273d33421485bb6bdeec4ef93d667b68e3b57164",
+  "huella": "6872d786e5508ea32b3c1e3d8732a1905303bfb6f63981737643b298c89c5203",
   "huellas": {
-    "manifiesto": "c631d1815425b89932d362c56ac1bfde91a35c0220a8a14d59ef19d3ac68d8fd",
+    "manifiesto": "2a202f7120e08d1a7f4d9f48bd3d0ac3a6100118ea43e63178cbfb95657a76f9",
     "archivos": [
       {
         "nombre": "figuras.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:10:14.893Z",
+  "ejecutado": "2026-12-21T23:33:43.726Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,7 +22,15 @@
       "orden": "gcc -std=c23 -Wall -Wextra figuras.c -o figuras && ./figuras",
       "codigoDeSalida": null,
       "senal": "SIGSEGV",
-      "salida": "círculo de radio 2.5\nrótulo de 6 letras\ncírculo de radio 5.22056e-310\n",
+      "salida": "círculo de radio 2.5\nrótulo de 6 letras\ncírculo de radio 5.21443e-310\n",
+      "errores": ""
+    },
+    {
+      "id": "analizador",
+      "orden": "gcc -std=c23 -Wall -Wextra -fanalyzer -c figuras.c -o analizado.o 2>&1 | grep -o 'Wanalyzer-[a-z-]*' | sort -u; true",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
       "errores": ""
     }
   ]

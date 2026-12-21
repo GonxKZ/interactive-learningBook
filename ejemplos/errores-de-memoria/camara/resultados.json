@@ -1,8 +1,8 @@
 {
   "id": "errores-de-memoria/camara",
-  "huella": "8b5129aabe4948d5d99effad3110efef4e02f1015d0d7d0c3f676b8fdeeef2e3",
+  "huella": "e8752bf745d6349daa38ee4fc161fb35b846f238db3c1d7f78e1a2fe82ebe204",
   "huellas": {
-    "manifiesto": "6f644c1d9dd98cda1cd5c069f2666dc4a713b107a13cd830e5ad1a076371179b",
+    "manifiesto": "188e475a5be3f94e7d27b8d3fe1c0f6cf5f278c5a2df5489d5e9480f27eb127b",
     "archivos": [
       {
         "nombre": "camara.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:55:10.301Z",
+  "ejecutado": "2026-12-21T23:33:34.015Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -41,6 +41,14 @@
       "senal": null,
       "salida": "",
       "errores": "==‹pid›==ERROR: AddressSanitizer: heap-use-after-free on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 4 at ‹A› thread T0\n    #0 ‹B-0x1› in enfocar camara.c:26\n    #1 ‹B+0x128› in main camara.c:36\n‹A› is located 8 bytes inside of 12-byte region [‹A-0x8›,‹A+0x4›)\nfreed by thread T0 here:\n    #1 ‹B-0x9b› in muere camara.c:21\n    #2 ‹B+0x102› in main camara.c:34\npreviously allocated by thread T0 here:\n    #1 ‹B-0x227› in nace camara.c:13\n    #2 ‹B+0xe5› in main camara.c:30\nSUMMARY: AddressSanitizer: heap-use-after-free camara.c:26 in enfocar\n"
+    },
+    {
+      "id": "analizador",
+      "orden": "gcc -std=c23 -Wall -Wextra -fanalyzer -c camara.c -o analizado.o 2>&1 | grep -o 'Wanalyzer-[a-z-]*' | sort -u; true",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Wanalyzer-possible-null-dereference\nWanalyzer-use-after-free\n",
+      "errores": ""
     }
   ]
 }

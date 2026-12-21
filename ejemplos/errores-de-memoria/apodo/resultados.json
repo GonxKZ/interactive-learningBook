@@ -1,8 +1,8 @@
 {
   "id": "errores-de-memoria/apodo",
-  "huella": "c56e8c60f36675bc76cdebcac753bbfab276d949ac8f86b951d15cfccc7b734a",
+  "huella": "bdc8d2ec407377fed3951862882b419f2ab12ddf98b4c1c8bef317dfdce616a8",
   "huellas": {
-    "manifiesto": "2fb840fe1dc589a78d89c686b091e52ad92b418177345293b40411acf7d045f8",
+    "manifiesto": "e07d485cd8f82d675ede8cb2a6a38fc0d4abe8c6e4c1cfee585687ca570ae5f5",
     "archivos": [
       {
         "nombre": "apodo.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:05:09.087Z",
+  "ejecutado": "2026-12-21T23:33:41.205Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -89,6 +89,14 @@
       "senal": "SIGABRT",
       "salida": "",
       "errores": "double free or corruption (!prev)\n"
+    },
+    {
+      "id": "analizador",
+      "orden": "gcc -std=c23 -Wall -Wextra -fanalyzer -c apodo.c -o analizado.o 2>&1 | grep -o 'Wanalyzer-[a-z-]*' | sort -u; true",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Wanalyzer-possible-null-argument\n",
+      "errores": ""
     }
   ]
 }

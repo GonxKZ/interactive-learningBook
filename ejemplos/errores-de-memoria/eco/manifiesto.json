@@ -1,19 +1,41 @@
 {
   "id": "errores-de-memoria/eco",
   "titulo": "Un eco que se fía del largo que le dicen",
-  "archivos": ["eco.c"],
+  "archivos": [
+    "eco.c"
+  ],
   "pasos": [
     {
       "id": "ejecutar",
       "titulo": "Compilar y ejecutar",
       "orden": "gcc -std=c23 -Wall -g eco.c -o eco && ./eco",
-      "espera": { "clase": "exito", "salida": { "contiene": "clave: abracadabra" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clave: abracadabra"
+        }
+      }
     },
     {
       "id": "con-detector",
       "titulo": "Lo que ve AddressSanitizer",
       "orden": "gcc -std=c23 -g -fsanitize=address eco.c -o vigilado && ./vigilado 2>&1 | grep -E 'ERROR|of size|byte region|eco.c' >&2",
-      "espera": { "clase": "detectado-por", "herramienta": "address", "aviso": "heap-buffer-overflow" }
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-buffer-overflow"
+      }
+    },
+    {
+      "id": "analizador",
+      "titulo": "Las clases de aviso que da el analizador de GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra -fanalyzer -c eco.c -o analizado.o 2>&1 | grep -o 'Wanalyzer-[a-z-]*' | sort -u; true",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Wanalyzer-possible-null-argument"
+        }
+      }
     }
   ],
   "determinista": true

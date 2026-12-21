@@ -45,8 +45,7 @@ export interface Acceso {
 
 /** Quién ha decidido: una región, el mapa de fondo, el del procesador (MPU apagada) o nadie. */
 export type QuienDecide =
-  | { readonly quien: 'region'; readonly numero: number }
-  | { readonly quien: 'fondo' | 'mapa' | 'nadie' };
+  { readonly quien: 'region'; readonly numero: number } | { readonly quien: 'fondo' | 'mapa' | 'nadie' };
 
 export interface Juicio {
   readonly permitido: boolean;

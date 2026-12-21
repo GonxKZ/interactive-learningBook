@@ -130,9 +130,9 @@ describe('con la MPU encendida', () => {
     expect(juzgar(encendida(TODA_LA_SRAM), ejecuta(d)).permitido).toBe(true);
     expect(juzgar(encendida({ ...TODA_LA_SRAM, ejecutable: false }), ejecuta(d)).permitido).toBe(false);
     expect(juzgar(encendida({ ...TODA_LA_SRAM, permiso: 'nada' }), ejecuta(d)).permitido).toBe(false);
-    expect(juzgar(encendida({ ...TODA_LA_SRAM, permiso: 'privilegiado-lee' }), ejecuta(d, false)).permitido).toBe(
-      false,
-    );
+    expect(
+      juzgar(encendida({ ...TODA_LA_SRAM, permiso: 'privilegiado-lee' }), ejecuta(d, false)).permitido,
+    ).toBe(false);
   });
 
   it('los circuitos del propio procesador se quedan fuera: siempre valen las reglas del mapa', () => {

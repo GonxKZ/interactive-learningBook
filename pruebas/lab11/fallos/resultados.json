@@ -1,0 +1,135 @@
+{
+  "herramienta": "teoría de colas, con Node 24.21.0",
+  "semilla": 11,
+  "repeticiones": 100,
+  "calentar": 4000,
+  "medir": 20000,
+  "colas": [
+    {
+      "nombre": "M/M/1 al 50 %",
+      "exacto": {
+        "dentro": 1,
+        "rechazados": 0
+      },
+      "medido": {
+        "dentro": {
+          "media": 0.9960950597999999,
+          "error": 0.003479073577927175
+        },
+        "rechazados": {
+          "media": 0,
+          "error": 0
+        },
+        "peorLittle": 0
+      }
+    },
+    {
+      "nombre": "M/M/1 al 80 %",
+      "exacto": {
+        "dentro": 4.000000000000002,
+        "rechazados": 0
+      },
+      "medido": {
+        "dentro": {
+          "media": 4.053829130900002,
+          "error": 0.030723088324602178
+        },
+        "rechazados": {
+          "media": 0,
+          "error": 0
+        },
+        "peorLittle": 0
+      }
+    },
+    {
+      "nombre": "M/M/1 al 90 %",
+      "exacto": {
+        "dentro": 9.000000000000004,
+        "rechazados": 0
+      },
+      "medido": {
+        "dentro": {
+          "media": 8.954745096299995,
+          "error": 0.1230103083644096
+        },
+        "rechazados": {
+          "media": 0,
+          "error": 0
+        },
+        "peorLittle": 0
+      }
+    },
+    {
+      "nombre": "M/M/3 al 80 %",
+      "exacto": {
+        "dentro": 4.988764044943821,
+        "rechazados": 0
+      },
+      "medido": {
+        "dentro": {
+          "media": 5.017520512050003,
+          "error": 0.018224324002525053
+        },
+        "rechazados": {
+          "media": 0,
+          "error": 0
+        },
+        "peorLittle": 0
+      }
+    },
+    {
+      "nombre": "M/D/1 al 80 %",
+      "exacto": {
+        "dentro": 2.400000000000001,
+        "rechazados": 0
+      },
+      "medido": {
+        "dentro": {
+          "media": 2.407757584550001,
+          "error": 0.010518007316310835
+        },
+        "rechazados": {
+          "media": 0,
+          "error": 0
+        },
+        "peorLittle": 0
+      }
+    },
+    {
+      "nombre": "M/M/1/5 al 90 %",
+      "exacto": {
+        "dentro": 2.1947823006280958,
+        "rechazados": 0.1260225499883686
+      },
+      "medido": {
+        "dentro": {
+          "media": 2.192375331149999,
+          "error": 0.002918527881700922
+        },
+        "rechazados": {
+          "media": 0.125966896372205,
+          "error": 0.00043654108183881836
+        },
+        "peorLittle": 0
+      }
+    },
+    {
+      "nombre": "M/M/1/5 al 150 %",
+      "exacto": {
+        "dentro": 3.5774436090225565,
+        "rechazados": 0.36541353383458647
+      },
+      "medido": {
+        "dentro": {
+          "media": 3.578292998450001,
+          "error": 0.002510596477789241
+        },
+        "rechazados": {
+          "media": 0.365253120041071,
+          "error": 0.0004929168098148158
+        },
+        "peorLittle": 0
+      }
+    }
+  ]
+}

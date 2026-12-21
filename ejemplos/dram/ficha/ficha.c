@@ -15,6 +15,8 @@ int main(int cuantos, char **rutas) {
     int tras = f[36] | f[37] << 8;
     // endregion
     printf("clase de memoria: %s\n", f[2] == 0x12 ? "DDR5" : "otra");
+    printf("subcanales: %d, de %d bits\n", 1 << (f[235] >> 5 & 3), 8 << (f[235] & 7));
+    printf("rangos: %d\n", (f[234] >> 3 & 7) + 1);
     printf("bancos por chip: %d\n", (1 << (f[7] >> 5)) * (1 << (f[7] & 7)));
     printf("filas por banco: %d\n", 1 << (16 + (f[5] & 31)));
     printf("reloj: %d ps, %.0f millones de viajes por segundo\n", reloj, 2e6 / reloj);

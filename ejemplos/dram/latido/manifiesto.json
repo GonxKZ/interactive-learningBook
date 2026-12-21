@@ -12,7 +12,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^periodo que más destaca entre 1 y 4 µs: 1\\.9[45]\\d µs$"
+          "patron": "^periodo que más destaca entre 1 y 10 µs: 1\\.9[45]\\d µs$"
         }
       }
     }

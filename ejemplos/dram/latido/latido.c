@@ -89,7 +89,7 @@ int main(void) {
         if (tarda[i] > normal * 1.6) lentas[cuantas++] = cuando[i];
 
     double mejor = 0, cual = 0;
-    for (int ns = 1000; ns <= 4000; ns++) {
+    for (int ns = 1000; ns <= 10000; ns += 1 + ns / 1000 * (ns / 1000) / 8) {
         double f = fuerza(lentas, cuantas, ns / 1000.0);
         if (f > mejor) {
             mejor = f;
@@ -98,6 +98,6 @@ int main(void) {
     }
     // endregion
     printf("lecturas lentas: %d de %d\n", cuantas, LECTURAS);
-    printf("periodo que más destaca entre 1 y 4 µs: %.3f µs\n", cual);
+    printf("periodo que más destaca entre 1 y 10 µs: %.3f µs\n", cual);
     printf("destaca %.0f veces sobre el azar\n", mejor);
 }

@@ -1,16 +1,16 @@
 {
   "id": "dram/a-la-vez",
-  "huella": "46991027d69b59141ddf8755182e0ba73c774eb582b9043341978e927df06a49",
+  "huella": "f698994e036643ca674a499f886823a00db74cd7995218612878ebbac6fa0763",
   "huellas": {
     "manifiesto": "4e80a49147d29cba24b06b23f7253fcb48e937ec8b6cb7e471a533c353030c34",
     "archivos": [
       {
         "nombre": "a-la-vez.c",
-        "huella": "65fd5a74bd56cce9053234cf17c3c834a1ef088dce64db17c17bc2bb66202b06"
+        "huella": "33a11feb9a854db2132156a9cd7f8cf0fca57e782274cf2356a7ce25e9af3e48"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:15:29.406Z",
+  "ejecutado": "2026-12-21T23:24:03.189Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,7 +22,7 @@
       "orden": "gcc -std=gnu23 -Wall -Wextra -O2 -march=native a-la-vez.c -o a-la-vez && ./a-la-vez",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": " 1 listas: una línea cada  139.5 ns,  0.46 GB/s\n 2 listas: una línea cada   69.6 ns,  0.92 GB/s\n 4 listas: una línea cada   36.7 ns,  1.75 GB/s\n 8 listas: una línea cada   23.3 ns,  2.75 GB/s\n16 listas: una línea cada   15.4 ns,  4.16 GB/s\n32 listas: una línea cada   10.0 ns,  6.38 GB/s\n todo seguido: una línea cada   0.6 ns, 99.48 GB/s\n",
+      "salida": " 1 listas: una línea cada 116.5 ns,  0.55 GB/s\n 2 listas: una línea cada  62.3 ns,  1.03 GB/s\n 4 listas: una línea cada  31.1 ns,  2.06 GB/s\n 8 listas: una línea cada  16.8 ns,  3.82 GB/s\n16 listas: una línea cada   9.5 ns,  6.73 GB/s\n32 listas: una línea cada   7.8 ns,  8.19 GB/s\nde seguido: una línea cada   1.9 ns, 33.73 GB/s\n",
       "errores": ""
     }
   ]

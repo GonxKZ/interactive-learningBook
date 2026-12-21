@@ -21,6 +21,9 @@ const CON_NUMERO = new RegExp(
   'iu',
 );
 
+/** «1. El lector», «3.1. El oído»: dice en qué orden va el apartado, no cuántas cosas trae. */
+const NUMERO_DE_ORDEN = /^\d+(?:\.\d+)*[.)]\s+/u;
+
 const titulosDe = (bloques: readonly BloqueLeido[]): BloqueLeido[] =>
   bloques.filter((bloque) => bloque.bloque.clase === 'titulo' && bloque.voz.trim() !== '');
 
@@ -43,7 +46,7 @@ export const titularConNumero: Regla = {
   buscar: (bloques) => {
     const titulos = titulosDe(bloques);
     const conNumero = titulos.filter((bloque) => {
-      const texto = bloque.voz.trim();
+      const texto = bloque.voz.trim().replace(NUMERO_DE_ORDEN, '');
       return MOLDE_INGLES.test(texto) || N_MANERAS.test(texto) || CON_NUMERO.test(texto);
     });
     const demasiados = conNumero.length >= 2 && conNumero.length * 5 > titulos.length;

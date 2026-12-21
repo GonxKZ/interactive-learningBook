@@ -63,6 +63,20 @@ describe('títulos que se apoyan en un número', () => {
     ]);
   });
 
+  it('el número de orden de un apartado no cuenta', () => {
+    expect(
+      fragmentosDe(
+        titularConNumero,
+        titulo(3, '1. El lector ingenuo'),
+        titulo(3, '2) El experto'),
+        titulo(3, '3.1. El oído'),
+      ),
+    ).toEqual([]);
+    expect(
+      fragmentosDe(titularConNumero, titulo(3, '1. Los dos ejes'), titulo(3, '2. Tres casillas')),
+    ).toHaveLength(2);
+  });
+
   it('calla con un título con número de cada cinco o menos, y no cuenta los años', () => {
     expect(
       fragmentosDe(

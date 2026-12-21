@@ -98,6 +98,8 @@ export interface Encargo {
   readonly llego: number;
   /** En qué puesto se está haciendo, contando desde 1; `null` si está en la cola. */
   readonly puesto: number | null;
+  /** Cuándo se empezó a hacer; `null` si está en la cola. */
+  readonly empezo: number | null;
 }
 
 export interface EstadoDeDestino {

@@ -52,7 +52,57 @@ const maximoNoValido = (maximo: number) =>
   );
 
 const demasiados = (maximo: number) =>
-  incompleta(`pasa por más de ${maximo} estados: acórtalo para poder mirarlos todos`);
+  incompleta(
+    `pasa por más de ${maximo} estados: acorta su horizonte o quita del estado lo que crece en cada paso`,
+  );
+
+const repetida = (clave: string) =>
+  incompleta(`tiene dos estados distintos con la misma clave, «${clave}»: la búsqueda los tomaría por uno`);
+
+type AccionesDeEstado<Accion> =
+  | { readonly ok: true; readonly propuesta: Accion | null; readonly acciones: readonly Accion[] }
+  | { readonly ok: false; readonly motivo: string };
+
+function accionesCoherentes<Configuracion, Estado, Accion, Suceso>(
+  motor: Motor<Configuracion, Estado, Accion, Suceso>,
+  estado: Estado,
+): AccionesDeEstado<Accion> {
+  const propuesta = motor.siguiente(estado);
+  const acciones = motor.alternativas?.(estado) ?? (propuesta === null ? [] : [propuesta]);
+  if (propuesta === null && acciones.length > 0) {
+    return { ok: false, motivo: 'tiene un estado en el que siguiente no propone nada y quedan alternativas' };
+  }
+  if (propuesta !== null && acciones.length === 0) {
+    return {
+      ok: false,
+      motivo: `tiene un estado en el que siguiente propone «${motor.describir(propuesta, estado)}» y no queda ninguna alternativa`,
+    };
+  }
+  return { ok: true, propuesta, acciones };
+}
+
+type Expansion<Estado, Accion> =
+  | { readonly ok: true; readonly destinos: readonly { readonly accion: Accion; readonly estado: Estado }[] }
+  | { readonly ok: false; readonly motivo: string };
+
+function expandirEstado<Configuracion, Estado, Accion, Suceso>(
+  motor: Motor<Configuracion, Estado, Accion, Suceso>,
+  estado: Estado,
+  propuesta: Accion | null,
+  acciones: readonly Accion[],
+): Expansion<Estado, Accion> {
+  const destinos = acciones.map((accion) => ({ accion, estado: motor.reducir(estado, accion).estado }));
+  if (propuesta !== null && motor.alternativas !== undefined) {
+    const suyo = motor.reducir(estado, propuesta).estado;
+    if (!destinos.some((destino) => mismoDato(destino.estado, suyo))) {
+      return {
+        ok: false,
+        motivo: `tiene un estado en el que siguiente propone «${motor.describir(propuesta, estado)}», que no es ninguna de las alternativas`,
+      };
+    }
+  }
+  return { ok: true, destinos };
+}
 
 /** El estado en el que el lector toma el control. */
 export function partidaDe<Configuracion, Estado, Accion, Suceso>(
@@ -124,8 +174,6 @@ export function* buscarHistorias<Configuracion, Estado, Accion, Suceso>(
   { claveDe, maximo }: Limites<Estado>,
 ): Generator<number, Busqueda<Estado, Accion>> {
   if (!esMaximoValido(maximo)) return maximoNoValido(maximo);
-  const repetida = (clave: string) =>
-    incompleta(`tiene dos estados distintos con la misma clave, «${clave}»: la búsqueda los tomaría por uno`);
   const historias: Historia<Estado, Accion>[] = [];
   const terminados = new Map<string, Estado>();
   const partida = partidaDe(motor, escenario);
@@ -138,16 +186,9 @@ export function* buscarHistorias<Configuracion, Estado, Accion, Suceso>(
       if (mirados >= maximo) return demasiados(maximo);
       mirados += 1;
       const { estado } = punto;
-      const propuesta = motor.siguiente(estado);
-      const acciones = motor.alternativas?.(estado) ?? (propuesta === null ? [] : [propuesta]);
-      if (propuesta === null && acciones.length > 0) {
-        return incompleta('tiene un estado en el que siguiente no propone nada y quedan alternativas');
-      }
-      if (propuesta !== null && acciones.length === 0) {
-        return incompleta(
-          `tiene un estado en el que siguiente propone «${motor.describir(propuesta, estado)}» y no queda ninguna alternativa`,
-        );
-      }
+      const lectura = accionesCoherentes(motor, estado);
+      if (!lectura.ok) return incompleta(lectura.motivo);
+      const { propuesta, acciones } = lectura;
       if (acciones.length === 0) {
         const anterior = terminados.get(clave);
         if (anterior === undefined) {
@@ -155,16 +196,9 @@ export function* buscarHistorias<Configuracion, Estado, Accion, Suceso>(
           historias.push(contar(punto, true));
         } else if (!mismoDato(anterior, estado)) return repetida(clave);
       } else if (paso < escenario.horizonte) {
-        const destinos = acciones.map((accion) => ({ accion, estado: motor.reducir(estado, accion).estado }));
-        if (propuesta !== null && motor.alternativas !== undefined) {
-          const suyo = motor.reducir(estado, propuesta).estado;
-          if (!destinos.some((destino) => mismoDato(destino.estado, suyo))) {
-            return incompleta(
-              `tiene un estado en el que siguiente propone «${motor.describir(propuesta, estado)}», que no es ninguna de las alternativas`,
-            );
-          }
-        }
-        for (const destino of destinos) {
+        const expansion = expandirEstado(motor, estado, propuesta, acciones);
+        if (!expansion.ok) return incompleta(expansion.motivo);
+        for (const destino of expansion.destinos) {
           const suya = claveDe(destino.estado);
           const yaEsta = siguiente.get(suya);
           if (yaEsta === undefined) {
@@ -182,6 +216,69 @@ export function* buscarHistorias<Configuracion, Estado, Accion, Suceso>(
   const [primera, ...resto] = historias;
   // La partida siempre se mira y siempre acaba en alguna historia: esta rama no se alcanza.
   return primera === undefined ? demasiados(maximo) : { clase: 'completa', historias: [primera, ...resto] };
+}
+
+/** Lo que encuentra la búsqueda de un camino hasta una condición: la historia más corta, que no existe o por qué no se pudo terminar. */
+export type BusquedaDeCamino<Estado, Accion> =
+  | { readonly clase: 'encontrado'; readonly historia: Historia<Estado, Accion> }
+  | { readonly clase: 'no-existe' }
+  | { readonly clase: 'incompleta'; readonly motivo: string };
+
+/**
+ * Busca por anchura la historia más corta que llega a un estado donde se cumple `condicion`, sin
+ * repetir estados ya visitados y deteniéndose después de cada estado mirado.
+ */
+export function* buscarCamino<Configuracion, Estado, Accion, Suceso>(
+  motor: Motor<Configuracion, Estado, Accion, Suceso>,
+  escenario: Escenario<Configuracion, Estado, Accion>,
+  condicion: (estado: Estado) => boolean,
+  { claveDe, maximo }: Limites<Estado>,
+): Generator<number, BusquedaDeCamino<Estado, Accion>> {
+  if (!esMaximoValido(maximo)) return maximoNoValido(maximo);
+  const partida = partidaDe(motor, escenario);
+  const vistos = new Map<string, Estado>([[claveDe(partida), partida]]);
+  let capa: Punto<Estado, Accion>[] = [{ estado: partida, llegada: null }];
+  let mirados = 0;
+
+  for (let paso = 0; capa.length > 0; paso += 1) {
+    const siguiente: Punto<Estado, Accion>[] = [];
+    for (const punto of capa) {
+      if (mirados >= maximo) return demasiados(maximo);
+      mirados += 1;
+      const { estado } = punto;
+      const lectura = accionesCoherentes(motor, estado);
+      if (!lectura.ok) return incompleta(lectura.motivo);
+      const { propuesta, acciones } = lectura;
+      if (condicion(estado)) {
+        return { clase: 'encontrado', historia: contar(punto, acciones.length === 0) };
+      }
+      if (acciones.length > 0 && paso < escenario.horizonte) {
+        const expansion = expandirEstado(motor, estado, propuesta, acciones);
+        if (!expansion.ok) return incompleta(expansion.motivo);
+        for (const destino of expansion.destinos) {
+          const suya = claveDe(destino.estado);
+          const anterior = vistos.get(suya);
+          if (anterior === undefined) {
+            vistos.set(suya, destino.estado);
+            siguiente.push({ estado: destino.estado, llegada: { desde: punto, accion: destino.accion } });
+          } else if (!mismoDato(anterior, destino.estado)) return repetida(suya);
+        }
+      }
+      yield mirados;
+    }
+    capa = siguiente;
+  }
+  return { clase: 'no-existe' };
+}
+
+/** El camino más corto hasta un estado que cumpla `condicion`, de una vez. */
+export function caminoMasCorto<Configuracion, Estado, Accion, Suceso>(
+  motor: Motor<Configuracion, Estado, Accion, Suceso>,
+  escenario: Escenario<Configuracion, Estado, Accion>,
+  condicion: (estado: Estado) => boolean,
+  limites: Limites<Estado>,
+): BusquedaDeCamino<Estado, Accion> {
+  return hastaElFinal(buscarCamino(motor, escenario, condicion, limites));
 }
 
 /** Todo lo que puede ocurrir, de una vez. */
@@ -211,46 +308,17 @@ export type Respuesta<Estado, Accion> =
     }
   | { readonly clase: 'sin-respuesta'; readonly motivo: string };
 
-/**
- * Contesta la predicción de un escenario, o dice por qué no se puede, deteniéndose como `buscarHistorias`
- * para que el navegador la reparta en ratos cortos. `null` si el escenario no pregunta nada.
- */
-export function* buscarRespuesta<Configuracion, Estado, Accion, Suceso>(
-  motor: Motor<Configuracion, Estado, Accion, Suceso>,
-  escenario: Escenario<Configuracion, Estado, Accion>,
-  limites: Limites<Estado>,
-): Generator<number, Respuesta<Estado, Accion> | null> {
-  const { id, horizonte, prediccion } = escenario;
-  if (prediccion === undefined) return null;
-  const { opciones, segun, hastaElHorizonte = false, correcta, explicacion } = prediccion;
-  const sinRespuesta = (motivo: string) => ({ clase: 'sin-respuesta', motivo }) as const;
+const sinRespuesta = (motivo: string) => ({ clase: 'sin-respuesta', motivo }) as const;
 
-  if (!Number.isSafeInteger(horizonte) || horizonte < 0) {
-    return sinRespuesta(`El horizonte de «${id}» tiene que ser un número entero de pasos`);
-  }
-  if (!esMaximoValido(limites.maximo))
-    return sinRespuesta(`«${id}» ${maximoNoValido(limites.maximo).motivo}`);
-  if (segun === 'todas-las-historias' && motor.alternativas === undefined) {
-    return sinRespuesta(`«${id}» pregunta por todas las historias, y su motor solo conoce una`);
-  }
-  const comparada = escenaComparada(escenario);
-  if (segun === 'las-dos-historias' && comparada === null) {
-    return sinRespuesta(`«${id}» pregunta por las dos historias de una comparación, pero no tiene ninguna`);
-  }
-  let historias: Historias<Estado, Accion>;
-  if (segun === 'todas-las-historias') {
-    const busqueda = yield* buscarHistorias(motor, escenario, limites);
-    if (busqueda.clase === 'incompleta') return sinRespuesta(`«${id}» ${busqueda.motivo}`);
-    historias = busqueda.historias;
-  } else {
-    const propia = historiaPropia(motor, escenario, limites.maximo);
-    const otra =
-      segun === 'las-dos-historias' && comparada !== null
-        ? historiaPropia(motor, comparada, limites.maximo)
-        : undefined;
-    if (propia === null || otra === null) return sinRespuesta(`«${id}» ${demasiados(limites.maximo).motivo}`);
-    historias = otra === undefined ? [propia] : [propia, otra];
-  }
+function evaluarRespuesta<Estado, Accion, Recibidos extends Historias<Estado, Accion>>(
+  id: string,
+  horizonte: number,
+  opciones: readonly [string, string, ...string[]],
+  hastaElHorizonte: boolean,
+  historias: Recibidos,
+  correcta: (finales: Recibidos) => number,
+  explicacion: (finales: Recibidos) => string,
+): Respuesta<Estado, Accion> {
   const todasTerminan = historias.every(({ terminada }) => terminada);
   if (!todasTerminan && !hastaElHorizonte) {
     return sinRespuesta(
@@ -268,6 +336,82 @@ export function* buscarRespuesta<Configuracion, Estado, Accion, Suceso>(
         `«${id}» contesta con la opción ${opcion} y solo hay ${opciones.length}, contando desde cero`,
       )
     : { clase: 'respondida', opcion, explicacion: explicacion(historias), historias };
+}
+
+/**
+ * Contesta la predicción de un escenario, o dice por qué no se puede, deteniéndose como `buscarHistorias`
+ * para que el navegador la reparta en ratos cortos. `null` si el escenario no pregunta nada.
+ */
+export function* buscarRespuesta<Configuracion, Estado, Accion, Suceso>(
+  motor: Motor<Configuracion, Estado, Accion, Suceso>,
+  escenario: Escenario<Configuracion, Estado, Accion>,
+  limites: Limites<Estado>,
+): Generator<number, Respuesta<Estado, Accion> | null> {
+  const { id, horizonte, prediccion } = escenario;
+  if (prediccion === undefined) return null;
+  const hastaElHorizonte = prediccion.hastaElHorizonte ?? false;
+
+  if (!Number.isSafeInteger(horizonte) || horizonte < 0) {
+    return sinRespuesta(`El horizonte de «${id}» tiene que ser un número entero de pasos`);
+  }
+  if (!esMaximoValido(limites.maximo))
+    return sinRespuesta(`«${id}» ${maximoNoValido(limites.maximo).motivo}`);
+
+  switch (prediccion.segun) {
+    case 'todas-las-historias': {
+      if (motor.alternativas === undefined) {
+        return sinRespuesta(`«${id}» pregunta por todas las historias, y su motor solo conoce una`);
+      }
+      const busqueda = yield* buscarHistorias(motor, escenario, limites);
+      if (busqueda.clase === 'incompleta') return sinRespuesta(`«${id}» ${busqueda.motivo}`);
+      return evaluarRespuesta(
+        id,
+        horizonte,
+        prediccion.opciones,
+        hastaElHorizonte,
+        busqueda.historias,
+        prediccion.correcta,
+        prediccion.explicacion,
+      );
+    }
+    case 'esta-historia': {
+      const propia = historiaPropia(motor, escenario, limites.maximo);
+      if (propia === null) return sinRespuesta(`«${id}» ${demasiados(limites.maximo).motivo}`);
+      const historias: readonly [Historia<Estado, Accion>] = [propia];
+      return evaluarRespuesta(
+        id,
+        horizonte,
+        prediccion.opciones,
+        hastaElHorizonte,
+        historias,
+        prediccion.correcta,
+        prediccion.explicacion,
+      );
+    }
+    case 'las-dos-historias': {
+      const comparada = escenaComparada(escenario);
+      if (comparada === null) {
+        return sinRespuesta(
+          `«${id}» pregunta por las dos historias de una comparación, pero no tiene ninguna`,
+        );
+      }
+      const propia = historiaPropia(motor, escenario, limites.maximo);
+      const otra = historiaPropia(motor, comparada, limites.maximo);
+      if (propia === null || otra === null) {
+        return sinRespuesta(`«${id}» ${demasiados(limites.maximo).motivo}`);
+      }
+      const historias: readonly [Historia<Estado, Accion>, Historia<Estado, Accion>] = [propia, otra];
+      return evaluarRespuesta(
+        id,
+        horizonte,
+        prediccion.opciones,
+        hastaElHorizonte,
+        historias,
+        prediccion.correcta,
+        prediccion.explicacion,
+      );
+    }
+  }
 }
 
 /**

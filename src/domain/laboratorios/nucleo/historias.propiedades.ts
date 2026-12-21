@@ -1,6 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
-import { historiaPropia, historiasPosibles, partidaDe } from './historias.ts';
+import { caminoMasCorto, historiaPropia, historiasPosibles, partidaDe } from './historias.ts';
 import type { Busqueda } from './historias.ts';
 import type { Escenario, Motor } from './motor.ts';
 
@@ -96,4 +96,33 @@ describe('recorrer las historias juntando las que coinciden', () => {
       propia?.terminada,
     ]);
   });
+
+  test.prop([mapas, horizontes, fc.nat({ max: 4 })])(
+    'caminoMasCorto encuentra la distancia mínima hasta un objetivo o confirma que no es alcanzable',
+    (mapa, horizonte, objetivo) => {
+      const motor = motorDe(mapa);
+      const escenario = escenarioDe(horizonte);
+      const encontrado = caminoMasCorto(motor, escenario, (estado) => estado === objetivo, limites);
+      // Fuerza bruta: menor profundidad en la que aparece `objetivo` dentro del horizonte.
+      let minimo = Infinity;
+      const seguir = (estado: number, pasos: number): void => {
+        if (estado === objetivo) minimo = Math.min(minimo, pasos);
+        if (pasos >= horizonte) return;
+        for (const destino of mapa[estado] ?? []) seguir(destino, pasos + 1);
+      };
+      seguir(0, 0);
+      if (minimo === Infinity) {
+        expect(encontrado).toEqual({ clase: 'no-existe' });
+      } else {
+        expect(encontrado.clase).toBe('encontrado');
+        if (encontrado.clase === 'encontrado') {
+          expect(encontrado.historia.estado).toBe(objetivo);
+          expect(encontrado.historia.camino).toHaveLength(minimo);
+          let actual = partidaDe(motor, escenario);
+          for (const accion of encontrado.historia.camino) actual = motor.reducir(actual, accion).estado;
+          expect(actual).toBe(objetivo);
+        }
+      }
+    },
+  );
 });

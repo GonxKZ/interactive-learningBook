@@ -1,0 +1,38 @@
+{
+  "id": "enteros/promociones",
+  "huella": "1bda72edd965038c595e4f06f24581ae98e2d598538b25d76a26e6bfa515a449",
+  "huellas": {
+    "manifiesto": "28953a7741a7f92e029564895448dc5af076951390ea5d19dc2e5e0bd4ededeb",
+    "archivos": [
+      {
+        "nombre": "promociones.c",
+        "huella": "3b5b959110ef21ba487e0dc2f9f98a345a5488ffe409569d336b102f976844c8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:51:20.938Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall promociones.c -o promociones && ./promociones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a + 1 = 256\na = 0\n¿~b es 11110000? no\n~b = -16\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall promociones.c -o promociones && ./promociones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a + 1 = 256\na = 0\n¿~b es 11110000? no\n~b = -16\n",
+      "errores": ""
+    }
+  ]
+}

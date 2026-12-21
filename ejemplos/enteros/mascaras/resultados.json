@@ -1,0 +1,29 @@
+{
+  "id": "enteros/mascaras",
+  "huella": "80fe11cf82e7d2585b747d6d70a7e186679617cd260eaa4e782f685ec392492b",
+  "huellas": {
+    "manifiesto": "26ce4058124521df604171505275bc1eaac3886e8cd29a9b48aa52525aaf84a3",
+    "archivos": [
+      {
+        "nombre": "mascaras.c",
+        "huella": "9c6c625d7a63f537a7faf18e19c68f1fb3e9e2e41be32adc5cc43d15a28bcf69"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:51:19.476Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra mascaras.c -o mascaras && ./mascaras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar        110100100\n¿bit 7?           1\nenciende el 6     111100100\napaga el 2        111100000\ncambia el 7       101100000\n",
+      "errores": ""
+    }
+  ]
+}

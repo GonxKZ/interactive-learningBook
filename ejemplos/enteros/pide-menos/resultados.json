@@ -1,0 +1,37 @@
+{
+  "id": "enteros/pide-menos",
+  "huella": "c92e49beec1e81efaa8fc98eb75dafec1c5625a57e473498d8b8a669b1b1bf04",
+  "huellas": {
+    "manifiesto": "1b166a3678d9aa573a0301790e2a347cbac6702d412ecf25131e6cf9711bab73",
+    "archivos": [
+      {
+        "nombre": "pide_menos.c",
+        "huella": "6ce2d71265ea642e4a19aa1c785fb37357ba5999b4af949e15c6908d2a292789"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:51:19.961Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra pide_menos.c -o pide_menos && ./pide_menos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pide   528, se copiarían 528 bytes\npide  5000, se copiarían 1024 bytes\npide  -528, se copiarían 18446744073709551088 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "avisar",
+      "orden": "gcc -std=c23 -Wall -Wextra -Wsign-conversion -c pide_menos.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "pide_menos.c: In function ‘copiar’:\npide_menos.c:8:16: warning: conversion to ‘size_t’ {aka ‘long unsigned int’} from ‘int’ may change the sign of the result [-Wsign-conversion]\n    8 |     size_t n = cuantos;\n      |                ^~~~~~~\n"
+    }
+  ]
+}

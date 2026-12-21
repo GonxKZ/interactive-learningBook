@@ -1,0 +1,14 @@
+{
+  "id": "enteros/mascaras",
+  "titulo": "Leer, encender, apagar y cambiar un solo bit",
+  "archivos": ["mascaras.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra mascaras.c -o mascaras && ./mascaras",
+      "espera": { "clase": "exito", "salida": { "contiene": "cambia el 7       101100000" } }
+    }
+  ],
+  "determinista": true
+}

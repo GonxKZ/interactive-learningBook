@@ -1,0 +1,20 @@
+{
+  "id": "enteros/pide-menos",
+  "titulo": "Un tope que no para los números negativos",
+  "archivos": ["pide_menos.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra pide_menos.c -o pide_menos && ./pide_menos",
+      "espera": { "clase": "exito", "salida": { "contiene": "se copiarían 18446744073709551088 bytes" } }
+    },
+    {
+      "id": "avisar",
+      "titulo": "Con `-Wsign-conversion`",
+      "orden": "gcc -std=c23 -Wall -Wextra -Wsign-conversion -c pide_menos.c",
+      "espera": { "clase": "avisa", "diagnostico": "[-Wsign-conversion]" }
+    }
+  ],
+  "determinista": true
+}

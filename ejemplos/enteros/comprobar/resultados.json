@@ -1,0 +1,58 @@
+{
+  "id": "enteros/comprobar",
+  "huella": "05aeed3e9d424e2577172a20a3ae1e22d2d499d24dbaa8b14ee4d52732d2a907",
+  "huellas": {
+    "manifiesto": "3ab2c2450a9e01a1d278be0b80201f0e23407ebbfca91c845c475a769a59598f",
+    "archivos": [
+      {
+        "nombre": "tarde.c",
+        "huella": "261b08f31b15e9b23b8a7769fbf7d79beabc7b87b33fc138de4697febf89821f"
+      },
+      {
+        "nombre": "antes.c",
+        "huella": "912c727ac12059902332ecc04edca1a75660198840fbd5e75e15db5efdb13c6c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:51:19.048Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tarde",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 tarde.c -o tarde && ./tarde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 + 100 = 105\n2147483647 + 100 = -2147483549\n",
+      "errores": ""
+    },
+    {
+      "id": "tarde-clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 tarde.c -o tarde && ./tarde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 + 100 = 105\n2147483647 + 100 no cabe\n",
+      "errores": ""
+    },
+    {
+      "id": "vigilar",
+      "orden": "gcc -std=c23 -O2 -fsanitize=undefined tarde.c -o tarde && ./tarde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 + 100 = 105\n2147483647 + 100 no cabe\n",
+      "errores": "tarde.c:5:9: runtime error: signed integer overflow: 2147483647 + 100 cannot be represented in type 'int'\n"
+    },
+    {
+      "id": "antes",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fsanitize=undefined antes.c -o antes && ./antes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 + 100 = 105\n2147483647 + 100 no cabe\n2147483647 + -7 = 2147483640\n-2147483648 + -7 no cabe\n",
+      "errores": ""
+    }
+  ]
+}

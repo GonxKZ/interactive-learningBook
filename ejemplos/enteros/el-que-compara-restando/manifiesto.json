@@ -1,0 +1,14 @@
+{
+  "id": "enteros/el-que-compara-restando",
+  "titulo": "Comparar mirando el signo de una resta",
+  "archivos": ["comparar.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra comparar.c -o comparar && ./comparar",
+      "espera": { "clase": "exito", "salida": { "contiene": "restando: -100 es mayor que 100" } }
+    }
+  ],
+  "determinista": true
+}

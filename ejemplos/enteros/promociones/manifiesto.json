@@ -1,0 +1,20 @@
+{
+  "id": "enteros/promociones",
+  "titulo": "C ensancha antes de calcular",
+  "archivos": ["promociones.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall promociones.c -o promociones && ./promociones",
+      "espera": { "clase": "exito", "salida": { "contiene": "a + 1 = 256\na = 0" } }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang -std=c23 -Wall promociones.c -o promociones && ./promociones",
+      "espera": { "clase": "exito", "salida": { "contiene": "a + 1 = 256\na = 0" } }
+    }
+  ],
+  "determinista": true
+}

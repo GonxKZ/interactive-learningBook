@@ -1,0 +1,36 @@
+{
+  "id": "enteros/comprobar",
+  "titulo": "Comprobar después de desbordar, y antes",
+  "archivos": ["tarde.c", "antes.c"],
+  "pasos": [
+    {
+      "id": "tarde",
+      "titulo": "Comprobar después",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 tarde.c -o tarde && ./tarde",
+      "espera": { "clase": "exito", "salida": { "contiene": "2147483647 + 100 = -2147483549" } }
+    },
+    {
+      "id": "tarde-clang",
+      "titulo": "Comprobar después, con Clang y sin optimizar",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 tarde.c -o tarde && ./tarde",
+      "espera": { "clase": "exito", "salida": { "contiene": "2147483647 + 100 no cabe" } }
+    },
+    {
+      "id": "vigilar",
+      "titulo": "Comprobar después, con el detector",
+      "orden": "gcc -std=c23 -O2 -fsanitize=undefined tarde.c -o tarde && ./tarde",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "undefined",
+        "aviso": "signed integer overflow: 2147483647 + 100 cannot be represented in type 'int'"
+      }
+    },
+    {
+      "id": "antes",
+      "titulo": "Comprobar antes",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fsanitize=undefined antes.c -o antes && ./antes",
+      "espera": { "clase": "exito", "salida": { "contiene": "2147483647 + 100 no cabe\n2147483647 + -7 = 2147483640\n-2147483648 + -7 no cabe" } }
+    }
+  ],
+  "determinista": true
+}

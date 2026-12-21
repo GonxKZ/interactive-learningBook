@@ -1,0 +1,38 @@
+{
+  "id": "enteros/desplazar",
+  "huella": "b4a09abfc80bdc788ac0d7abcf756294d54b71180bb4a7cace9c8dcb94217f8b",
+  "huellas": {
+    "manifiesto": "577c17a16e442614a7617850f7df0c1e2a948682585e95fa094aa1ae037d1a46",
+    "archivos": [
+      {
+        "nombre": "desplazar.c",
+        "huella": "8a599ceab4aa3b432b1205aa91c45e0297e917829266b41a263c90db9b8a1d4c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:50:24.199Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra desplazar.c -o desplazar && ./desplazar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "22 << 3 = 176\n22 >> 2 = 5\n-7 >> 1 = -4\n-7 / 2  = -3\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra desplazar.c -o desplazar && ./desplazar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "22 << 3 = 176\n22 >> 2 = 5\n-7 >> 1 = -4\n-7 / 2  = -3\n",
+      "errores": ""
+    }
+  ]
+}

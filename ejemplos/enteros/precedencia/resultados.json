@@ -1,0 +1,37 @@
+{
+  "id": "enteros/precedencia",
+  "huella": "4ca185464c0a3d760851c7d859a559aedc1ee24ef053bb9899d5a8181d124e17",
+  "huellas": {
+    "manifiesto": "21b09a3a97ba64f9466ac12ad2f29da5828499c18502f20c4d3103c88ba80b4f",
+    "archivos": [
+      {
+        "nombre": "precedencia.c",
+        "huella": "5f53777e3d299a07c2dad1a50e9a203d376a0987ed2964c8bc6a8d3dcbf6fd39"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:51:20.365Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 precedencia.c -o precedencia && ./precedencia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no se puede escribir\n0 1\n",
+      "errores": ""
+    },
+    {
+      "id": "avisar",
+      "orden": "gcc -std=c23 -Wall -c precedencia.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "precedencia.c: In function ‘main’:\nprecedencia.c:5:18: warning: suggest parentheses around comparison in operand of ‘&’ [-Wparentheses]\n    5 |     if (permisos & 0b010 == 0b010) {\n      |                  ^\n"
+    }
+  ]
+}

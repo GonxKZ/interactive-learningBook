@@ -1,0 +1,20 @@
+{
+  "id": "enteros/precedencia",
+  "titulo": "El `==` se calcula antes que el `&`",
+  "archivos": ["precedencia.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar sin avisos y ejecutar",
+      "orden": "gcc -std=c23 precedencia.c -o precedencia && ./precedencia",
+      "espera": { "clase": "exito", "salida": { "contiene": "no se puede escribir" } }
+    },
+    {
+      "id": "avisar",
+      "titulo": "Pedir los avisos",
+      "orden": "gcc -std=c23 -Wall -c precedencia.c",
+      "espera": { "clase": "avisa", "diagnostico": "[-Wparentheses]" }
+    }
+  ],
+  "determinista": true
+}

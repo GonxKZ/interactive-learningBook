@@ -65,7 +65,14 @@ const CODIGO_TS = /\.(?:ts|tsx|mts|cts)$/u;
 const CAPITULO = /^contenido\/(?:.+\/)?(?!_)[^/]+\.(?:mdx?|markdown)$/iu;
 const PRUEBA_CONSTRUCCION = /^pruebas\/construccion\/.*\.(?:prueba|propiedades)\.ts$/u;
 const PRUEBA_NAVEGADOR = /^pruebas\/navegador\/.*\.navegador\.ts$/u;
+const ES_ARCHIVO_DE_PRUEBA = /\.(?:prueba|propiedades)\.tsx?$/u;
 const REGLAS_ARQUITECTURA = 'pruebas/arquitectura/reglas.prueba.ts';
+const PRUEBAS_DE_ORTOGRAFIA = [
+  'herramientas/ortografia/datos.prueba.ts',
+  'herramientas/ortografia/comprobar.prueba.ts',
+] as const;
+const PRUEBA_BIBLIOTECA_REAL = 'pruebas/biblioteca/real.prueba.ts';
+const EXTENSIONES_HERMANAS = ['.prueba.ts', '.prueba.tsx', '.propiedades.ts', '.propiedades.tsx'] as const;
 
 const ordenar = (rutas: Iterable<string>): readonly string[] => [...new Set(rutas)].sort();
 
@@ -86,6 +93,15 @@ const cambiaAyudanteDeConstruccion = (ruta: string): boolean =>
   DEPENDENCIAS.has(ruta) ||
   (ruta.startsWith('pruebas/construccion/') && !PRUEBA_CONSTRUCCION.test(ruta));
 
+function anadirSiExiste(
+  entradas: Set<string>,
+  prueba: string,
+  grafo: Grafo,
+  eliminados: ReadonlySet<string>,
+): void {
+  if (grafo.archivos.has(prueba) && !eliminados.has(prueba)) entradas.add(prueba);
+}
+
 function alcanceDePruebas(
   presentes: readonly string[],
   borrados: readonly string[],
@@ -99,6 +115,14 @@ function alcanceDePruebas(
   for (const ruta of presentes) {
     if (esCodigoDePruebas(ruta)) {
       entradas.add(ruta);
+      if (/\.tsx?$/u.test(ruta) && !ES_ARCHIVO_DE_PRUEBA.test(ruta)) {
+        const base = ruta.replace(/\.tsx?$/u, '');
+        const alcanzados = afectados(grafo, [ruta]);
+        for (const extension of EXTENSIONES_HERMANAS) {
+          const hermana = `${base}${extension}`;
+          if (!alcanzados.has(hermana)) anadirSiExiste(entradas, hermana, grafo, eliminados);
+        }
+      }
     } else if (grafo.dependientes.has(ruta)) {
       for (const dependiente of afectados(grafo, [ruta])) {
         if (!eliminados.has(dependiente) && esCodigoDePruebas(dependiente)) entradas.add(dependiente);
@@ -108,12 +132,14 @@ function alcanceDePruebas(
   for (const dependiente of afectados(grafo, borrados)) {
     if (!eliminados.has(dependiente) && esCodigoDePruebas(dependiente)) entradas.add(dependiente);
   }
-  if (
-    todos.includes('eslint.config.js') &&
-    grafo.archivos.has(REGLAS_ARQUITECTURA) &&
-    !eliminados.has(REGLAS_ARQUITECTURA)
-  ) {
-    entradas.add(REGLAS_ARQUITECTURA);
+  if (todos.includes('eslint.config.js')) {
+    anadirSiExiste(entradas, REGLAS_ARQUITECTURA, grafo, eliminados);
+  }
+  if (todos.some((ruta) => ruta.startsWith('datos/ortografia/'))) {
+    for (const prueba of PRUEBAS_DE_ORTOGRAFIA) anadirSiExiste(entradas, prueba, grafo, eliminados);
+  }
+  if (todos.some((ruta) => ruta.startsWith('datos/'))) {
+    anadirSiExiste(entradas, PRUEBA_BIBLIOTECA_REAL, grafo, eliminados);
   }
   return { todo: false, archivos: ordenar(entradas) };
 }

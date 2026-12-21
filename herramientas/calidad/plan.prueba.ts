@@ -16,6 +16,13 @@ const grafo = crearGrafo(
     ],
     ['pruebas/navegador/movil.navegador.ts', "await import('#ui/movimiento/movil.ts');"],
     ['src/ui/movimiento/movil.ts', ''],
+    ['herramientas/ortografia/comprobar.ts', ''],
+    [
+      'herramientas/ortografia/comprobar.prueba.ts',
+      "spawnSync(process.execPath, ['herramientas/ortografia/comprobar.ts']);",
+    ],
+    ['herramientas/ortografia/datos.prueba.ts', ''],
+    ['pruebas/biblioteca/real.prueba.ts', ''],
   ]),
   alias,
 );
@@ -156,6 +163,41 @@ describe('qué se comprueba según lo que cambia', () => {
     expect(plan(['src/ui/movimiento/movil.ts']).navegador).toEqual(['pruebas/navegador/movil.navegador.ts']);
     expect(plan(['playwright.config.ts']).navegador).toEqual(['pruebas/navegador/movil.navegador.ts']);
     expect(plan(['src/domain/texto/marcado.ts']).navegador).toEqual([]);
+  });
+
+  it('las tablas de datos y las órdenes probadas por proceso disparan sus pruebas aunque no las importen', () => {
+    expect(plan(['datos/ortografia/sello.json']).pruebas).toEqual({
+      todo: false,
+      archivos: [
+        'herramientas/ortografia/comprobar.prueba.ts',
+        'herramientas/ortografia/datos.prueba.ts',
+        'pruebas/biblioteca/real.prueba.ts',
+      ],
+    });
+    expect(plan(['datos/ortografia/grafo.es.json']).pruebas).toEqual({
+      todo: false,
+      archivos: [
+        'herramientas/ortografia/comprobar.prueba.ts',
+        'herramientas/ortografia/datos.prueba.ts',
+        'pruebas/biblioteca/real.prueba.ts',
+      ],
+    });
+    expect(plan(['datos/instantanea/obras.jsonl']).pruebas).toEqual({
+      todo: false,
+      archivos: ['pruebas/biblioteca/real.prueba.ts'],
+    });
+    expect(plan(['datos/correcciones/catalogo.json']).pruebas).toEqual({
+      todo: false,
+      archivos: ['pruebas/biblioteca/real.prueba.ts'],
+    });
+    expect(plan(['datos/textos/obras/01.jsonl']).pruebas).toEqual({
+      todo: false,
+      archivos: ['pruebas/biblioteca/real.prueba.ts'],
+    });
+    expect(plan(['herramientas/ortografia/comprobar.ts']).pruebas).toEqual({
+      todo: false,
+      archivos: ['herramientas/ortografia/comprobar.prueba.ts', 'herramientas/ortografia/comprobar.ts'],
+    });
   });
 
   it('un documento solo pasa la guardia y el formato', () => {

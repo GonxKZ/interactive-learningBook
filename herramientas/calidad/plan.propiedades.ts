@@ -22,6 +22,10 @@ const GRAFO = crearGrafo(
     ['pruebas/construccion/construccion.prueba.ts', "import { construir } from './construir.ts';"],
     ['pruebas/construccion/construir.ts', ''],
     ['pruebas/arquitectura/reglas.prueba.ts', ''],
+    ['herramientas/ortografia/comprobar.ts', ''],
+    ['herramientas/ortografia/comprobar.prueba.ts', ''],
+    ['herramientas/ortografia/datos.prueba.ts', ''],
+    ['pruebas/biblioteca/real.prueba.ts', ''],
   ]),
   ALIAS,
   ['src/ui/estilo/tokens.css', 'docs/guias/componentes/README.md', 'docs/adr/0010-estrategia-de-pruebas.md'],
@@ -50,6 +54,9 @@ const RUTAS = [
   'vitest.config.ts',
   'playwright.config.ts',
   'package.json',
+  'datos/ortografia/sello.json',
+  'datos/instantanea/obras.jsonl',
+  'herramientas/ortografia/comprobar.ts',
 ] as const;
 
 const subconjunto = fc.uniqueArray(fc.constantFrom(...RUTAS), { maxLength: 6 });

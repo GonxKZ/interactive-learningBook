@@ -1,7 +1,15 @@
 /** Escenas de la mesa `lab11/anillo`, para `repartir-datos` y los capítulos que reparten datos o carga. */
 import type { Escenario } from '#dominio/laboratorios/nucleo/motor.ts';
 import { cuantos, numero, porcentaje } from '../comun/texto.ts';
-import { dentro, elMasCargado, perdidas } from './estado.ts';
+import {
+  buscarServidor,
+  cargaDe,
+  cargaJusta,
+  circuloActual,
+  dentro,
+  elMasCargado,
+  perdidas,
+} from './estado.ts';
 import type { ConfiguracionDeAnillo, EstadoDeAnillo, ServidorInicial } from './estado.ts';
 import { motorDeAnillo } from './motor.ts';
 import type { AccionDeAnillo } from './motor.ts';
@@ -29,6 +37,13 @@ const seRetira = (servidor: IdServidor) => ({ tipo: 'retirar', servidor }) as co
 const seCae = (servidor: IdServidor) => ({ tipo: 'caer', servidor }) as const;
 
 const comun = { fotos: FOTOS, copias: 1, saltarRepetidos: true } as const;
+
+/** «se pierden 24 fotos», «se pierde 1 foto», «no se pierde ninguna». */
+function loPerdido(estado: EstadoDeAnillo): string {
+  const cuantas = perdidas(estado);
+  if (cuantas === 0) return 'no se pierde ninguna';
+  return `${cuantas === 1 ? 'se pierde' : 'se pierden'} ${cuantos(cuantas, 'foto')}`;
+}
 
 /** La posición del valor más cercano a `medido`. Las opciones con cifras se eligen así. */
 function masCercano(medido: number, candidatos: readonly number[]): number {
@@ -143,7 +158,7 @@ const malRepartido: EscenaDeAnillo = {
       const peor = elMasCargado(estado);
       const total = dentro(estado).length;
       if (peor === null) return 'No queda ningún servidor en pie.';
-      return `${NOMBRES[peor.servidor]} acaba con ${numero(peor.carga)}, ${numero(peor.veces, 2)} veces lo que le tocaría. El MD5 pone cada punto en un sitio cualquiera, y ${total} puntos sueltos dejan huecos muy desiguales: de media, el tramo más ancho mide ${numero(tramoMasAnchoEsperado(total), 2)} veces lo justo. Se suele pensar que el azar iguala, y lo hace cuando hay muchos puntos.`;
+      return `${NOMBRES[peor.servidor]} acaba con ${numero(peor.carga)}, ${numero(peor.veces, 2)} veces lo que le tocaría. El MD5 pone cada punto en un sitio cualquiera, y ${total} puntos sueltos dejan tramos muy desiguales: de media, el tramo más ancho mide ${numero(tramoMasAnchoEsperado(total), 2)} veces lo justo. Se suele pensar que el azar iguala, y lo hace cuando hay muchos puntos.`;
     },
   },
 };
@@ -271,7 +286,7 @@ const tresCopias: EscenaDeAnillo = {
       return perdidas(una.estado) > 0 ? 1 : 2;
     },
     explicacion: ([tres, una]) =>
-      `Con una copia se pierden ${cuantos(perdidas(una.estado), 'foto')}. El círculo dice a quién le tocan ahora, pero no puede devolver lo que solo estaba en Soria. Con tres copias se pierden ${numero(perdidas(tres.estado))}: los que quedan rehacen ${cuantos(tres.estado.copiadas, 'copia')} a partir de las que siguen en pie.`,
+      `Con una copia ${loPerdido(una.estado)}. El círculo dice a quién le tocan ahora, pero no puede devolver lo que solo estaba en Soria. Con tres copias ${loPerdido(tres.estado)}: los que quedan rehacen ${cuantos(tres.estado.copiadas, 'copia')} a partir de las que siguen en pie.`,
   },
 };
 
@@ -305,7 +320,7 @@ const dosCopiasUnaMaquina: EscenaDeAnillo = {
       return perdidas(puntos.estado) > 0 ? 1 : 0;
     },
     explicacion: ([puntos, maquinas]) =>
-      `Cuando se cogen los dos puntos siguientes sin mirar, se pierden ${cuantos(perdidas(puntos.estado), 'foto')}: los dos puntos eran de Lugo. Con ocho puntos por servidor es fácil que dos seguidos sean del mismo. Saltándose los repetidos se pierden ${numero(perdidas(maquinas.estado))}. Dynamo construye así su lista de preferencia.`,
+      `Cuando se cogen los dos puntos siguientes sin mirar, ${loPerdido(puntos.estado)}: los dos puntos eran de Lugo. Con ocho puntos por servidor es fácil que dos seguidos sean del mismo. Saltándose los repetidos ${loPerdido(maquinas.estado)}. Dynamo construye así su lista de preferencia.`,
   },
 };
 
@@ -313,16 +328,26 @@ const elDobleDeDisco: EscenaDeAnillo = {
   id: 'el-doble-de-disco',
   titulo: 'Uno con el doble de disco',
   invitacion:
-    'Cádiz, Lugo y Soria tienen 50 puntos cada uno. Entra Teruel, que tiene el doble de disco, con 100. Mira qué parte de las fotos se lleva.',
+    'Cádiz, Lugo y Soria tienen 80 puntos cada uno. Entra Zamora, que tiene el doble de disco, con 160. Mira qué parte de las fotos se lleva.',
   configuracion: {
     ...comun,
     reparto: 'circulo',
-    servidores: servidores(50, 'cadiz', 'lugo', 'soria'),
+    servidores: servidores(80, 'cadiz', 'lugo', 'soria'),
     ritmo: 'servidor',
-    guion: [entra('teruel', 100)],
+    guion: [entra('zamora', 160)],
   },
   horizonte: 4,
   fotogramas: [0, 1, 4],
+  prediccion: {
+    pregunta:
+      '¿Qué parte de las fotos se lleva Zamora, con el doble de puntos que cada uno de los otros tres?',
+    opciones: ['La cuarta parte, porque son cuatro', 'Dos de cada cinco', 'La mitad'],
+    segun: 'esta-historia',
+    correcta: ([{ estado }]) =>
+      masCercano(cargaDe(estado, 'zamora') / estado.guarda.length, [1 / 4, 2 / 5, 1 / 2]),
+    explicacion: ([{ estado }]) =>
+      `Zamora guarda ${numero(cargaDe(estado, 'zamora'))} de las ${numero(estado.guarda.length)} fotos, y le tocarían ${numero(cargaJusta(estado, 'zamora'))}. Es fácil decir la mitad, por lo del doble. Pero en el círculo hay ${numero(circuloActual(estado).length)} puntos y suyos son ${numero(buscarServidor(estado, 'zamora')?.puntos ?? 0)}: tiene el doble que cada uno de los otros, y los otros son tres.`,
+  },
 };
 
 const vaYVuelve: ConfiguracionDeAnillo = {
@@ -358,7 +383,12 @@ const seVaYVuelve: EscenaDeAnillo = {
     explicacion: ([{ estado }]) => {
       const alPrincipio = motorDeAnillo.iniciar(vaYVuelve).guarda;
       const iguales = estado.guarda.filter(([quien], foto) => quien === alPrincipio[foto]?.[0]).length;
-      return `Al final hay ${numero(iguales)} de las ${numero(estado.guarda.length)} fotos en el servidor donde empezaron. Los puntos salen del MD5 del nombre, y Soria se sigue llamando igual, así que vuelve a caer en los mismos sitios. No hace falta que nadie apunte qué tenía.`;
+      const todas = estado.guarda.length;
+      const recuento =
+        iguales === todas
+          ? `Las ${numero(todas)} fotos acaban`
+          : `${numero(iguales)} de las ${numero(todas)} fotos acaban`;
+      return `${recuento} en el servidor donde empezaron. Los puntos salen del MD5 del nombre, y Soria se sigue llamando igual, así que vuelve a caer en los mismos sitios. No hace falta que nadie apunte qué tenía.`;
     },
   },
 };

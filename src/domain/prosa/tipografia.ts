@@ -5,7 +5,7 @@
 import { citar, coincidencias, reglaPorBloque, TEXTO_CORRIDO } from './buscar.ts';
 import type { ClaseDeBloque } from './documento.ts';
 import { palabras } from './frases.ts';
-import { citas, type Tramo } from './lectura.ts';
+import { citas, tapar, type Tramo } from './lectura.ts';
 import type { BloqueLeido, Marca, Regla } from './regla.ts';
 
 /** Una raya sola, o un inciso entre dos rayas de la misma frase. */
@@ -197,7 +197,8 @@ export const tituloEnMayusculas: Regla = reglaPorBloque(
     arreglo: 'Escríbelo como una frase: «Cómo funciona la memoria virtual».',
   },
   (bloque) => {
-    if (!enMayusculas(bloque.texto)) return [];
+    // El nombre inglés de algo se presenta en cursiva y lleva las mayúsculas que tenga.
+    if (!enMayusculas(tapar(bloque.texto, bloque.cursivas))) return [];
     const tramo = todoElTitular(bloque);
     return [
       { ...tramo, mensaje: `«${citar(bloque, tramo)}» lleva mayúscula en cada palabra, como en inglés.` },
@@ -377,12 +378,20 @@ function distanciaAlAnterior(palabras: number): string {
   return `Otro punto y coma: el anterior está ${cuantas} más arriba.`;
 }
 
+/** Los puntos y coma que separan una enumeración cuyos puntos ya llevan comas: «CA, aritmética; CC, control; …». */
+function enumera(bloque: BloqueLeido, posicion: number): boolean {
+  const frase = bloque.frases.find(({ inicio, fin }) => inicio <= posicion && posicion < fin);
+  if (frase === undefined) return false;
+  const texto = bloque.voz.slice(frase.inicio, frase.fin);
+  return texto.split(';').length > 2 && texto.includes(',') && texto.indexOf(';') < posicion - frase.inicio;
+}
+
 export const puntoYComa: Regla = {
   id: 'punto-y-coma',
   gravedad: 'aviso',
   familia: 'tipografia',
   detecta:
-    'Un punto y coma a menos de trescientas palabras (una página) del anterior. En los datos, dentro del mismo campo.',
+    'Un punto y coma a menos de trescientas palabras (una página) del anterior. En los datos, dentro del mismo campo. Los de una enumeración cuyos puntos ya llevan comas cuentan como uno.',
   porQue:
     'Uno por página ya es bastante. En serie, el punto y coma da a la prosa un tono de informe y suele esconder dos frases que piden un punto o un «porque».',
   arreglo:
@@ -400,7 +409,8 @@ export const puntoYComa: Regla = {
       const comienzos = palabras(bloque.voz).map(({ inicio }) => inicio);
       for (const { inicio } of coincidencias(/;/gu, bloque.voz)) {
         const posicion = palabrasAntes + comienzos.filter((comienzo) => comienzo < inicio).length;
-        if (anterior !== null && posicion - anterior < PALABRAS_POR_PAGINA) {
+        const cerca = anterior !== null && posicion - anterior < PALABRAS_POR_PAGINA;
+        if (anterior !== null && cerca && !enumera(bloque, inicio)) {
           marcas.push({
             bloque,
             inicio,

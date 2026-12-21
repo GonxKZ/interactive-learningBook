@@ -174,6 +174,7 @@ describe('títulos en mayúsculas', () => {
         titulo(2, 'La API de POSIX y el ABI'),
         titulo(2, 'Memoria: La pila'),
         titulo(2, 'Memoria Virtual'),
+        titulo(2, 'El *Network File System* de Sun'),
         parrafo('Cómo Funciona La Memoria Virtual'),
       ),
     ).toEqual([]);
@@ -320,6 +321,27 @@ describe('punto y coma', () => {
     expect(dentro.map(({ mensaje }) => mensaje)).toEqual([
       'Otro punto y coma: el anterior está una palabra más arriba.',
     ]);
+  });
+
+  it('deja los que separan una enumeración cuyos puntos ya llevan comas', () => {
+    expect(
+      hallazgosDe(
+        puntoYComa,
+        dato('Usa siglas (CA, aritmética; CC, control; M, memoria) y las explica.'),
+        dato('El rojo se escribe (0,5; 0; 0; 0,5) con el alfa ya puesto.'),
+        dato('La serie 13 pide un 580; la 12, un 525; la 11, un 450.'),
+      ),
+    ).toEqual([]);
+    // Son dos frases, y la segunda no enumera nada.
+    expect(
+      hallazgosDe(puntoYComa, dato('Con tres, va lento; con dos, no. A veces compensa; otras no.')),
+    ).toHaveLength(1);
+    // La enumeración cuenta como un solo punto y coma, y el que venga detrás se mide desde ella.
+    expect(
+      hallazgosDe(puntoYComa, 'La 13 pide un 580; la 12, un 525; la 11, un 450. Va bien; luego falla.').map(
+        ({ mensaje }) => mensaje,
+      ),
+    ).toEqual(['Otro punto y coma: el anterior está 6 palabras más arriba.']);
   });
 
   it('dice la distancia como se diría', () => {

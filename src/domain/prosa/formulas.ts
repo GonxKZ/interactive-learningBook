@@ -191,7 +191,7 @@ export const fraseDeAsistente = reglaDeFrases(
       '(hasta|a fecha de|en) mi (última )?(actualización|fecha de corte)',
       'no (dispongo|tengo) (de )?(información|acceso|datos)',
       '(en|según) los resultados de (la )?búsqueda',
-      'veamos',
+      '(?<!nos )veamos',
     ],
     mensaje: (cita) => `«${cita}» es una frase de asistente, no de libro.`,
   },
@@ -224,8 +224,16 @@ export const excusarseEnLasFuentes = reglaDeFrases(
   },
 );
 
+const GENTE_SIN_NOMBRE =
+  '((muchos|algunos|numerosos|diversos|varios|ciertos) (expertos|especialistas|autores|investigadores|estudiosos|analistas|críticos|observadores|teóricos|científicos)|(diversos|numerosos|varios|muchos|múltiples) (estudios|trabajos|análisis|informes)|(diversas|numerosas|varias|muchas|múltiples) investigaciones)';
+/** Raíces de los verbos con los que alguien opina o un estudio concluye. */
+const OPINA =
+  '(consider|cre[eí]|piens|opin|sostien|señal|afirm|dice|dijer|argument|apunt|coincid|sugier|sugir|indic|demuestr|demostr|demostrad|muestr|mostr|estim|defiend|llam|prefier|recomiend|adviert|reconoc|atribuy|critic|destac|subray|conclu|mantien|nieg|neg|confirm|rechaz|propon|admit|acept|asegur)\\p{L}*';
+
 /** Lo que va justo después de un grupo de gente: si da nombres, la atribución deja de ser vaga. */
 const DA_NOMBRES = /^(?:\s*,?\s*(?:como|entre\s+ellos|entre\s+otros)\s|\s*\(|\s+del?\s+\p{Lu})/u;
+/** «Hay quien piensa «…»»: la cita dice lo que piensa con sus palabras. En la voz está tapada, con sus blancos. */
+const VA_UNA_CITA = /^\s+(?:que\s+)?[«“"]/u;
 
 export const atribucionVaga = reglaDeFrases(
   {
@@ -240,8 +248,9 @@ export const atribucionVaga = reglaDeFrases(
   },
   {
     enCualquierSitio: [
-      '(muchos|algunos|numerosos|diversos|varios|ciertos) (expertos|especialistas|autores|investigadores|estudiosos|analistas|críticos|observadores|teóricos|científicos)',
-      '(diversos|numerosos|varios|muchos|múltiples) (estudios|trabajos|análisis|informes|investigaciones)',
+      // Que alguien haga algo no es una opinión sin dueño: «algunos expertos lo entienden mal».
+      `${GENTE_SIN_NOMBRE}(?=(,[^.;:,]{0,40},)?( [^.;:,]{0,40})? ${OPINA})`,
+      `(?<=(por|según|para) )${GENTE_SIN_NOMBRE}`,
       '(es|está|son|están) (bien|ampliamente|generalmente|comúnmente|universalmente) (sabido|reconocido|aceptado|admitido|conocido)s?',
       'es (de )?sabido que',
       'como (es )?(bien )?sabido',
@@ -253,7 +262,8 @@ export const atribucionVaga = reglaDeFrases(
       '(diversas|varias|numerosas|algunas) fuentes (señalan|indican|apuntan|sugieren|afirman)',
       'los críticos (señalan|sostienen|argumentan|afirman|coinciden)',
     ],
-    descartar: (voz, tramo) => DA_NOMBRES.test(voz.slice(tramo.fin)),
+    descartar: (voz, tramo, original) =>
+      DA_NOMBRES.test(voz.slice(tramo.fin)) || VA_UNA_CITA.test(original.slice(tramo.fin)),
     mensaje: (cita) => `«${cita}» atribuye la idea a alguien sin nombre.`,
   },
 );

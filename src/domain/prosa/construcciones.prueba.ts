@@ -176,6 +176,8 @@ describe('corregir al lector', () => {
       ['El núcleo no lo copia, lo comparte.', 'no lo copia, lo comparte'],
       ['El bloque no lo copia, lo comparte.', 'no lo copia, lo comparte'],
       ['No se discuten, se aprovechan.', 'No se discuten, se aprovechan'],
+      ['Si falla, el núcleo no lo copia, lo comparte.', 'no lo copia, lo comparte'],
+      ['Lo escribe el núcleo; no lo copia, lo comparte.', 'no lo copia, lo comparte'],
     ]);
   });
 
@@ -193,6 +195,13 @@ describe('corregir al lector', () => {
       'El núcleo no lo copia en disco, lo copia en memoria.',
       'El núcleo no lo copia, lo Copia.',
       'Como no lo copia, lo comparte.',
+      'Como al emitir el salto aún no se sabe adónde irá, se deja un hueco.',
+      'Exige que, según el enunciado, no se toque el agente, se escriben tres hilos.',
+      'Cuando el disco no se llena, se queda en silencio.',
+      'No hay copia en la biblioteca. Es un artículo de revista.',
+      'No basta con una lectura. Es otra cosa.',
+      'No ha habido que inventarla. Es un remedio probado.',
+      'No mide cuánto vive. Es preciso contarlo a mano.',
       'La caché guarda líneas. Es rápida.',
       'El núcleo no copia. Es una copia.',
       'No mide nada. Esto es una copia.',
@@ -328,7 +337,11 @@ describe('definir la palabra', () => {
   });
 
   it('no confunde un puntero que se refiere a un objeto', () => {
-    calla(definirLaPalabra, ['El puntero se refiere a un objeto que ya no existe.', 'Su nombre es Ana.']);
+    calla(definirLaPalabra, [
+      'El puntero se refiere a un objeto que ya no existe.',
+      'Su nombre es Ana.',
+      'Una variable es un objeto, y su nombre es solo la palabra que lo designa.',
+    ]);
   });
 });
 
@@ -444,6 +457,7 @@ describe('tríadas', () => {
       'Usa `malloc`, `calloc` y `realloc`.',
       'Es rápido, barato, seguro y eficiente.',
       'Es rápido y seguro.',
+      'Fija las metas de la memoria virtual: transparencia, eficiencia y protección.',
     ]);
     const adverbios = [
       'siempre',
@@ -511,6 +525,8 @@ describe('pregunta y respuesta', () => {
       'Sí. No. ¿Por qué no?',
       '¿Qué hace? Lo copia porque cabe.',
       '¿Qué hace? Notifica al núcleo.',
+      '¿A qué seguir? Todos nuestros lectores recordarán tipos y variedades de esta especie.',
+      '¿Hay que recordar ejemplos? Nadie ignora que los sabios de Grecia viajaban mucho.',
     ]);
   });
 
@@ -523,6 +539,7 @@ describe('pregunta y respuesta', () => {
         '¿Qué puede dar por hecho la función? Que al otro lado hay tres enteros.',
         '¿Qué puede dar por hecho la función? Que',
       ],
+      ['¿Cuánto dura? Todo lo que dura una llamada, ni más.', '¿Cuánto dura? Todo'],
       ['¿Quién debe decirlo? C contesta que quien lo pidió.', '¿Quién debe decirlo? C contesta'],
     ]);
     expect(fragmentosDe(preguntaYRespuesta, dato('¿Cuánto dura el sitio? Todo el programa.'))).toEqual([

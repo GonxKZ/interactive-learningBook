@@ -21,7 +21,17 @@ const textoDe = (bloque: BloqueLeido, tramo: Tramo): string => bloque.voz.slice(
  * Una negación dentro de una subordinada («como no es primo, es compuesto») da una razón, no corrige.
  */
 const NEGACION_REPETIDA =
-  /(?<![\p{L}\p{N}])(?<!(?<![\p{L}\p{N}])(?:que|si|cuando|como|aunque|porque|mientras|donde)\s+)no\s+(?:(lo|la|los|las|le|les|se|me|te|nos|os)\s+)?(?!(?:lo|la|los|las|le|les|se|me|te|nos|os)\s)(\p{L}+)\s+([^,.;:¿?¡!]{1,80}?)[,;:]\s+(?:\1\s+)?\2(?![\p{L}\p{N}])/giu;
+  /(?<![\p{L}\p{N}])no\s+(?:(lo|la|los|las|le|les|se|me|te|nos|os)\s+)?(?!(?:lo|la|los|las|le|les|se|me|te|nos|os)\s)(\p{L}+)\s+([^,.;:¿?¡!]{1,80}?)[,;:]\s+(?:\1\s+)?\2(?![\p{L}\p{N}])/giu;
+const SUBORDINA = '(?:que|si|cuando|como|aunque|porque|mientras|donde)';
+/** La cláusula en la que está la negación empieza por una de esas palabras, o la deja abierta antes de un inciso. */
+const EN_SUBORDINADA = new RegExp(
+  `(?<![\\p{L}\\p{N}])(?:${SUBORDINA}\\s+|(?<=(?:^|[.,;:¿?¡!])\\s*)${SUBORDINA}\\s[^.,;:¿?¡!]*|${SUBORDINA},[^.,;:¿?¡!]*,\\s*)$`,
+  'iu',
+);
+
+const enSubordinada = (bloque: BloqueLeido, inicio: number): boolean =>
+  EN_SUBORDINADA.test(bloque.voz.slice(0, inicio));
+
 const NO_SON_VERBOS: ReadonlySet<string> = new Set([
   'a',
   'al',
@@ -111,9 +121,8 @@ export const noEsXEsY = reglaPorBloque(
       const fin = encontrada.index + entera.length;
       const esDecir = verbo.toLowerCase() === 'es' && /^\s+decir(?![\p{L}])/u.test(bloque.voz.slice(fin));
       const sinPalabras = NO_SON_VERBOS.has(verbo.toLowerCase()) || AUXILIARES.has(verbo.toLowerCase());
-      if (sinPalabras || !/\p{L}/u.test(medio) || esDecir || hayAlgoEnMedio(bloque, encontrada.index, fin)) {
-        return [];
-      }
+      if (sinPalabras || !/\p{L}/u.test(medio) || esDecir) return [];
+      if (enSubordinada(bloque, encontrada.index) || hayAlgoEnMedio(bloque, encontrada.index, fin)) return [];
       const tramo = { inicio: encontrada.index, fin };
       return [{ ...tramo, mensaje: `«${citar(bloque, tramo)}» niega algo para afirmarlo justo después.` }];
     }),
@@ -148,12 +157,12 @@ const contrastes = reglaDeFrases(descripcionDeCorregir, {
  * verbo ya es un error de «no es X, es Y».
  */
 const PRONOMBRE_REPETIDO =
-  /(?<![\p{L}\p{N}])(?<!(?<![\p{L}\p{N}])(?:que|si|cuando|como|aunque|porque|mientras|donde)\s+)no\s+(lo|la|los|las|le|les|se|me|te|nos|os)\s+(\p{L}+)[^,.;:¿?¡!]{0,80}?[,;:]\s+\1\s+(\p{L}+)/giu;
+  /(?<![\p{L}\p{N}])no\s+(lo|la|los|las|le|les|se|me|te|nos|os)\s+(\p{L}+)[^,.;:¿?¡!]{0,80}?[,;:]\s+\1\s+(\p{L}+)/giu;
 
 function pronombreRepetido(bloque: BloqueLeido): Hallado[] {
   return [...bloque.voz.matchAll(PRONOMBRE_REPETIDO)].flatMap((encontrada): Hallado[] => {
     const [entera, , antes = '', despues = ''] = encontrada;
-    if (antes.toLowerCase() === despues.toLowerCase()) return [];
+    if (antes.toLowerCase() === despues.toLowerCase() || enSubordinada(bloque, encontrada.index)) return [];
     const tramo = { inicio: encontrada.index, fin: encontrada.index + entera.length };
     return [{ ...tramo, mensaje: `«${citar(bloque, tramo)}» corrige una idea que nadie ha defendido.` }];
   });
@@ -196,8 +205,12 @@ function contrastesFinales(bloque: BloqueLeido): Hallado[] {
   });
 }
 
-const EMPIEZA_NEGANDO = /^[¿¡«"(]*no\s+\p{L}+/iu;
-const EMPIEZA_AFIRMANDO = /^[¿¡«"(]*(?:es|son|era|eran|fue|fueron)(?![\p{L}\p{N}])/iu;
+/** Negar que algo exista o que baste no corrige a nadie: «No hay copia en la biblioteca. Es un artículo…». */
+const EMPIEZA_NEGANDO =
+  /^[¿¡«"(]*no\s+(?!(?:hay|había|hubo|ha\s+habido|basta|bastaba|existe|existen|hace\s+falta)(?!\p{L}))\p{L}+/iu;
+/** «Es preciso contarlo» no dice lo que la cosa es. */
+const EMPIEZA_AFIRMANDO =
+  /^[¿¡«"(]*(?:es|son|era|eran|fue|fueron)(?![\p{L}\p{N}])(?!\s+(?:preciso|necesario|posible|imposible|mejor|fácil|difícil|decir|verdad|cierto|probable)(?!\p{L}))/iu;
 
 /** «No mide cuánto vive. Es una propiedad…»: la misma corrección partida en dos frases. */
 function negacionYAfirmacion(bloque: BloqueLeido): Hallado[] {
@@ -331,7 +344,7 @@ export const definirLaPalabra = reglaDeFrases(
     enCualquierSitio: [
       '(el|este|dicho) (término|concepto|vocablo|nombre) [^.;:]{0,40}?(hace referencia|se refiere|alude) a',
       '(la|esta) palabra [^.;:]{0,40}?(hace referencia|se refiere|alude) a',
-      '(la palabra|el término|el vocablo) [^.;:]{0,30}?(significa|quiere decir|designa)',
+      '(la palabra|el término|el vocablo)(?! que ) [^.;:]{0,30}?(significa|quiere decir|designa)',
     ],
     mensaje: (cita) => `«${cita}» define la palabra en vez de explicar la cosa.`,
   },
@@ -441,7 +454,7 @@ const ADVERBIOS: ReadonlySet<string> = new Set([
 
 const PIEZA_DE_LISTA = String.raw`(?:(?:el|la|los|las|su|sus|más|muy|tan)\s+)?(\p{L}+)`;
 const TRES_EN_FILA = new RegExp(
-  String.raw`(?<![\p{L}\p{N}],\s*)(?<![\p{L}\p{N}])${PIEZA_DE_LISTA},\s+${PIEZA_DE_LISTA},?\s+(?:y|e)\s+${PIEZA_DE_LISTA}(?![\p{L}\p{N}])(?!,?\s+(?:y|e)\s)`,
+  String.raw`(?<![\p{L}\p{N}],\s*)(?<!:\s*)(?<![\p{L}\p{N}])${PIEZA_DE_LISTA},\s+${PIEZA_DE_LISTA},?\s+(?:y|e)\s+${PIEZA_DE_LISTA}(?![\p{L}\p{N}])(?!,?\s+(?:y|e)\s)`,
   'giu',
 );
 
@@ -451,7 +464,7 @@ export const triada = reglaPorBloque(
     gravedad: 'aviso',
     familia: 'construcciones',
     detecta:
-      'Tres cualidades en fila: «rápidas, eficientes y escalables», «claridad, previsibilidad y portabilidad».',
+      'Tres cualidades en fila: «rápidas, eficientes y escalables», «claridad, previsibilidad y portabilidad». Las que vienen detrás de dos puntos son una lista que el texto anuncia, y no cuentan.',
     porQue:
       'El trío de adjetivos es el molde más reconocible del texto automático. Suena completo y no dice cuánto ni frente a qué.',
     arreglo: 'Quédate con la cualidad que puedes demostrar y demuéstrala con un número o un caso.',
@@ -468,7 +481,11 @@ export const triada = reglaPorBloque(
 
 const PREGUNTA_DE_TITULAR = /^¿(?:y\s+)?(?:el|la|los|las|lo|su|sus|un|una)\s+\p{L}+(?:\s+\p{L}+)?\?$/iu;
 const RESPUESTA =
-  /^[«"(]*(?:(?:porque|sí|no|pues|entonces|la\s+respuesta|respuesta|simple|sencillo|fácil|depende|nadie|nada|ninguno|ninguna|todo|toda|todos|todas|uno|una|que)(?![\p{L}\p{N}])|\p{L}+\s+(?:contesta|responde)(?![\p{L}\p{N}]))/iu;
+  /^[«"(]*(?:(?:porque|sí|no|pues|entonces|la\s+respuesta|respuesta|simple|sencillo|fácil|depende)(?![\p{L}\p{N}])|\p{L}+\s+(?:contesta|responde)(?![\p{L}\p{N}]))/iu;
+/** Palabras que solo contestan si la frase es corta: «Todo el programa.» sí, «Todos nuestros lectores recordarán…» no. */
+const RESPUESTA_SUELTA =
+  /^[«"(]*(?:nadie|nada|ninguno|ninguna|todo|toda|todos|todas|uno|una|que)(?![\p{L}\p{N}])/iu;
+const PALABRAS_DE_RESPUESTA = 8;
 /** Lo que, al empezar un párrafo, contesta la pregunta con la que acaba el anterior. */
 const RESPUESTA_AL_EMPEZAR =
   /^[«"(]*(?:(?:la\s+respuesta|porque|depende|nadie|nada)(?![\p{L}\p{N}])|(?:sí|no)(?=[.,;:!]))/iu;
@@ -540,7 +557,9 @@ const preguntaYRespuestaEnElBloque = reglaPorBloque(
   descripcionDePreguntaYRespuesta,
   (bloque) =>
     preguntasConSiguiente(bloque).flatMap(({ pregunta, siguiente }): Hallado[] => {
-      const respuesta = RESPUESTA.exec(textoDe(bloque, siguiente));
+      const texto = textoDe(bloque, siguiente);
+      const esCorta = palabras(texto).length <= PALABRAS_DE_RESPUESTA;
+      const respuesta = RESPUESTA.exec(texto) ?? (esCorta ? RESPUESTA_SUELTA.exec(texto) : null);
       if (respuesta === null || PREGUNTA_DE_TITULAR.test(textoDe(bloque, pregunta))) return [];
       const tramo = { inicio: pregunta.inicio, fin: siguiente.inicio + respuesta[0].length };
       return [{ ...tramo, mensaje: 'La pregunta se contesta en la frase siguiente.' }];

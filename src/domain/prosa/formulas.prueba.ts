@@ -241,6 +241,7 @@ describe('frases de asistente', () => {
       'Aquí tienes los dos archivos.',
       'Si tienes un puntero, tienes una dirección.',
       'El nombre indica el tipo.',
+      'Cuando nos veamos obligados a parar, para.',
     ]);
   });
 });
@@ -279,6 +280,9 @@ describe('atribución vaga', () => {
     detecta(atribucionVaga, [
       ['Muchos expertos lo consideran el mejor.', 'Muchos expertos'],
       ['Algunos autores lo niegan.', 'Algunos autores'],
+      ['Ciertos especialistas en bases de datos todavía creen que sobra.', 'Ciertos especialistas'],
+      ['La idea fue criticada por numerosos autores.', 'numerosos autores'],
+      ['Así lo ven, según diversos estudios, los usuarios.', 'diversos estudios'],
       ['Diversos estudios lo confirman.', 'Diversos estudios'],
       ['Es bien sabido que C es rápido.', 'Es bien sabido'],
       ['Está ampliamente reconocido.', 'Está ampliamente reconocido'],
@@ -292,6 +296,18 @@ describe('atribución vaga', () => {
       ['Varias fuentes señalan lo contrario.', 'Varias fuentes señalan'],
       ['Los críticos señalan su lentitud.', 'Los críticos señalan'],
     ]);
+  });
+
+  it('calla cuando nadie opina: la gente hace algo, se equivoca o es a quien se habla', () => {
+    calla(atribucionVaga, [
+      'Algo que incluso algunos expertos en software empotrado entienden mal.',
+      'Ese dato condujo a ciertos investigadores, bien preparados, a repetirlo.',
+      'Corrige errores en que cayeron algunos autores. Dicen que son tres.',
+      'Muchos trabajos de laboratorio se quedan sin publicar.',
+      'Sabe que hay quien piensa «Don’t Mess with the BLAS», y lo respeta.',
+      'Hay quien dice que «sobra».',
+    ]);
+    expect(fragmentosDe(atribucionVaga, 'Hay quien dice que sobra «eso».')).toEqual(['Hay quien dice']);
   });
 
   it('calla cuando la frase da los nombres', () => {

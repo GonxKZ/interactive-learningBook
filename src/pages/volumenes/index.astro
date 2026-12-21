@@ -1,0 +1,42 @@
+---
+import { indiceDeVolumenes } from '#aplicacion/lectura/volumenes.ts';
+import Documento from '#ui/armazon/Documento.astro';
+import volumenesCss from '#ui/armazon/volumenes.css?inline';
+import { plan } from '#ui/composicion/libro.ts';
+
+const volumenes = indiceDeVolumenes(plan, import.meta.env.BASE_URL);
+const capitulos = volumenes.reduce((suma, volumen) => suma + volumen.capitulos, 0);
+---
+
+<Documento
+  titulo="Índice del libro"
+  descripcion={`Los ocho volúmenes de Estratos y sus ${capitulos} capítulos, del silicio a la GPU.`}
+  estilos={[volumenesCss]}
+>
+  <main id="texto" class="hoja" tabindex="-1">
+    <header class="portadilla">
+      <h1>Del silicio a la GPU</h1>
+      <p class="resumen">
+        El libro tiene ocho volúmenes y {capitulos} capítulos. Se puede leer seguido, desde el primer
+        transistor, o empezar por la pregunta que tengas hoy.
+      </p>
+    </header>
+    <ol class="entradas">
+      {volumenes.map((volumen) => (
+        <li class="entrada" data-volumen={volumen.numero}>
+          <p class="entrada__numero">
+            <span data-trama aria-hidden="true"></span>
+            Volumen {volumen.romano}
+          </p>
+          <div>
+            <h2>
+              <a href={volumen.href}>{volumen.titulo}</a>
+            </h2>
+            <p>{volumen.resumen}</p>
+            <p>{volumen.capitulos} capítulos</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </main>
+</Documento>

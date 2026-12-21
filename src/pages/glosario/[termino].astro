@@ -1,0 +1,41 @@
+---
+/**
+ * La página de un término, con su ficha y nada más: lo justo para que los enlaces del texto lleven a algún
+ * sitio y el visor tenga de dónde sacar la ficha. El glosario de verdad llega con la rama
+ * `feat/ejercicios-mitos-y-glosario`.
+ */
+import { getCollection } from 'astro:content';
+import { capitulosDe } from '#dominio/curriculo/capitulo.ts';
+import Documento from '#ui/armazon/Documento.astro';
+import volumenesCss from '#ui/armazon/volumenes.css?inline';
+import { abrirLibro, plan } from '#ui/composicion/libro.ts';
+import Editorial from '#ui/editorial/Editorial.astro';
+import Ficha from '#ui/editorial/fichas/Ficha.astro';
+
+/** Los que tienen ficha y, para que ningún enlace se pierda, los que alguien nombra y aún no la tienen. */
+export async function getStaticPaths() {
+  const capitulos = await getCollection('capitulos');
+  const { terminos } = (await abrirLibro()).contenido;
+  const enlazados = [...capitulos.map(({ body = '' }) => body), JSON.stringify([...terminos.values()])]
+    .flatMap((texto) => [...texto.matchAll(/<T\s[^>]*\bid="([^"]+)"|\[\[([a-z0-9-]+)|"termino":"([^"]+)"/gu)])
+    .map(([, enTexto, enMarcado, enVecino]) => enTexto ?? enMarcado ?? enVecino ?? '');
+  const planeados = new Set(capitulosDe(plan).flatMap((capitulo) => capitulo.terminos));
+  const pendientes = enlazados.filter((id) => planeados.has(id));
+  return [...new Set([...terminos.keys(), ...pendientes])].map((termino) => ({ params: { termino } }));
+}
+
+const { termino } = Astro.params;
+const libro = await abrirLibro();
+const nombre = libro.contenido.terminos.get(termino)?.nombre ?? termino;
+---
+
+<Documento titulo={nombre} descripcion={`Qué quiere decir «${nombre}» en Estratos.`} estilos={[volumenesCss]}>
+  <main id="texto" class="hoja" tabindex="-1">
+    <h1 class="solo-lectores">{nombre}</h1>
+    <div class="termino">
+      <Editorial libro={libro}>
+        <Ficha elemento={`termino:${termino}`} />
+      </Editorial>
+    </div>
+  </main>
+</Documento>

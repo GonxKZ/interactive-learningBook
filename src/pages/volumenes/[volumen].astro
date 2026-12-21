@@ -1,0 +1,63 @@
+---
+import { getCollection } from 'astro:content';
+import { fichaDeVolumen } from '#aplicacion/lectura/volumenes.ts';
+import type { ResumenDeVolumen } from '#aplicacion/lectura/volumenes.ts';
+import Documento from '#ui/armazon/Documento.astro';
+import Vecinos from '#ui/armazon/Vecinos.astro';
+import volumenesCss from '#ui/armazon/volumenes.css?inline';
+import { plan } from '#ui/composicion/libro.ts';
+
+export async function getStaticPaths() {
+  const escritos = new Set((await getCollection('capitulos')).map(({ id }) => id));
+  return plan.flatMap(({ numero }) => {
+    const ficha = fichaDeVolumen(plan, numero, escritos, import.meta.env.BASE_URL);
+    return ficha === null ? [] : [{ params: { volumen: String(numero) }, props: { ficha } }];
+  });
+}
+
+const { ficha } = Astro.props;
+const escritos = ficha.capitulos.filter(({ escrito }) => escrito).length;
+const vecindad = (volumen: ResumenDeVolumen | null) =>
+  volumen && { rotulo: `Volumen ${volumen.romano}`, titulo: volumen.nombre, href: volumen.href };
+---
+
+<Documento
+  titulo={`Volumen ${ficha.romano}, ${ficha.nombre}`}
+  descripcion={ficha.resumen}
+  volumen={ficha}
+  estilos={[volumenesCss]}
+>
+  <main id="texto" class="hoja" tabindex="-1">
+    <header class="portadilla">
+      <p class="numero">
+        <span data-trama aria-hidden="true"></span>
+        Volumen {ficha.romano}
+      </p>
+      <h1>{ficha.titulo}</h1>
+      <p class="resumen">{ficha.resumen}</p>
+      {escritos < ficha.capitulos.length && (
+        <p class="cuantos">
+          Hay {escritos === 1 ? '1 capítulo escrito' : `${escritos} capítulos escritos`} de{' '}
+          {ficha.capitulos.length}. Los que faltan no tienen enlace.
+        </p>
+      )}
+    </header>
+    <ol class="entradas">
+      {ficha.capitulos.map((capitulo) => (
+        <li class="entrada" data-pendiente={capitulo.escrito ? undefined : ''}>
+          <p class="entrada__numero">{capitulo.etiqueta}</p>
+          <div>
+            <h2>{capitulo.escrito ? <a href={capitulo.href}>{capitulo.titulo}</a> : capitulo.titulo}</h2>
+            <p class="entrada__pregunta">{capitulo.pregunta}</p>
+            <p>{capitulo.promesa}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <Vecinos
+      etiqueta="Volúmenes vecinos"
+      anterior={vecindad(ficha.anterior)}
+      siguiente={vecindad(ficha.siguiente)}
+    />
+  </main>
+</Documento>

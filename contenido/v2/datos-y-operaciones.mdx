@@ -6,7 +6,7 @@ El descriptor es un número pequeño y no dice de qué es. El programa le pasa s
 
 <Codigo ejemplo="datos-y-operaciones/siete-lecturas" archivo="leer.c" region="main" />
 
-El archivo es el propio `leer.c`. `pipe` crea una tubería y `socketpair`, dos sockets ya conectados entre sí. En ambos casos el programa mete por un extremo las cuatro letras de «hola» y lee por el otro. `/dev/zero` y `/dev/null` son dispositivos sin ningún aparato detrás, `eventfd(5, 0)` le pide al sistema operativo un contador que empieza en 5, y el punto es la carpeta en la que estamos.
+El archivo es el propio `leer.c`. `pipe` crea una tubería y deja en `tubo` sus dos extremos, el de leer y el de escribir. `socketpair` hace algo parecido con dos sockets ya conectados entre sí. En los dos casos el programa mete por un extremo las cuatro letras de «hola» y lee por el otro. `/dev/zero` y `/dev/null` son dispositivos sin ningún aparato detrás, `eventfd(5, 0)` le pide al sistema operativo un contador que empieza en 5, y el punto es la carpeta en la que estamos.
 
 <Predice
   id="la-que-falla"
@@ -227,7 +227,7 @@ Linux también tiene cosas que se abren y no se leen. `epoll_create1` da un desc
 
 <Salida ejemplo="datos-y-operaciones/tablas-del-nucleo" paso="sin-read" />
 
-Es un error distinto del que dio la carpeta, «Is a directory». La carpeta tenía algo que contestar. Este descriptor, no, y a quien llama le llega un «argumento no válido» en vez de un salto a la dirección 0.
+A quien llama le llega un «argumento no válido» en vez de un salto a la dirección 0. Es un error distinto del que dio la carpeta, que contestó «Is a directory».
 
 ## La tabla que Linux cuelga de cada archivo abierto
 
@@ -241,7 +241,7 @@ A 8 bytes del principio está `f_op`, un puntero a una `struct file_operations`.
 
 <Salida ejemplo="datos-y-operaciones/tablas-del-nucleo" paso="operaciones" />
 
-Lee la línea de `read` con lo que ya sabes. Es un puntero a una función que recibe el archivo abierto, el sitio donde dejar los bytes, cuántos y una posición, y devuelve un `ssize_t`, que es un entero con signo porque tiene que poder decir −1. La tabla ocupa 272 bytes y tiene 34 miembros.
+Lee la línea de `read` con lo que ya sabes. Es un puntero a una función que recibe el archivo abierto, el sitio donde dejar los bytes, cuántos y una posición, y devuelve un `ssize_t`, que es un entero con signo porque tiene que poder decir −1. La tabla ocupa 272 bytes y tiene 34 miembros. Uno de los que aquí no salen, `iterate_shared`, es el que recorre los nombres de una carpeta <F id="03-especificacion-2025-kdoc-vfs" en="«struct file_operations»" />. Por eso las carpetas se leen con otra llamada al sistema y `read` se niega.
 
 ¿Quién decide cuál de las muchas tablas le toca a un archivo? El sistema de archivos que lo abre. Al llamar a `open`, el núcleo pide una `struct file` nueva y le pone la tabla que venía apuntada en los datos del archivo, los que guarda el sistema de archivos. Después llama a la casilla `open` de esa misma tabla, por si el sistema de archivos tiene algo que preparar <F id="03-especificacion-2025-kdoc-vfs" en="«The File Object»" />. A partir de ahí nadie vuelve a preguntar de qué era. `read` toma el número, encuentra la `struct file` en la tabla de descriptores del proceso y llama a lo que haya en la casilla.
 
@@ -626,11 +626,11 @@ En el tercero, lo primero que hay a la derecha de `c` es un paréntesis con un p
 
 <Ejercicio id="mensaje-de-cero" titulo="Un mensaje de cero letras" tipo="instrumento">
 
-El protocolo dice que la cifra va del 1 al 9, pero quien escribe al otro lado puede equivocarse o tener malas intenciones. Manda un `0` y después las letras de «hola».
+El protocolo dice que la cifra va del 1 al 9, pero quien escribe al otro lado puede equivocarse o tener malas intenciones. En esta conversación llega primero un `0`, y detrás «4hola3sol4hola», como si nada.
 
 <Instrumento id="ins-maquina-de-estados-o-hilo" escena="un-cero" />
 
-¿Hacen lo mismo las dos versiones? ¿Qué pasa si sigues mandando letras? ¿Dónde pondrías el arreglo?
+¿Hacen lo mismo las dos versiones después del `0`? ¿Qué pasa en el undécimo byte? ¿Dónde pondrías el arreglo?
 
 <Pista>
 
@@ -640,9 +640,9 @@ La máquina resta uno y después pregunta si ha llegado a cero. El hilo pregunta
 
 <Solucion>
 
-El hilo hace un `for` que da cero vueltas, entrega un mensaje vacío y vuelve a esperar una cifra. La máquina pasa a `ESPERA_LETRA` con `faltan` a 0. Llega la «h», la guarda, resta uno y se queda en −1, que no es 0. Desde ahí `faltan` solo se aleja, así que lo que llegue lo tomará por letras de un mensaje que no acaba, y en la décima escribe fuera de `texto`.
+El hilo hace un `for` que da cero vueltas, entrega un mensaje vacío y vuelve a esperar una cifra, así que lo demás lo entiende bien. La máquina pasa a `ESPERA_LETRA` con `faltan` a 0. Llega el «4», lo guarda como si fuera una letra, resta uno y se queda en −1, que no es 0. Desde ahí `faltan` solo se aleja. Lo que llegue lo tomará por letras de un mensaje que no acaba, y la décima, que es el undécimo byte, la escribe fuera de `texto`.
 
-Al ejecutar esa versión con «04hola3sol4hola», el canario que vigila la pila (<C id="llamadas-y-pila">Llamar y volver</C>) descubre el destrozo cuando `main` va a acabar:
+Al ejecutar esa versión con los mismos bytes, el canario que vigila la pila (<C id="llamadas-y-pila">Llamar y volver</C>) descubre el destrozo cuando `main` va a acabar:
 
 <Salida ejemplo="datos-y-operaciones/cero" paso="ejecutar" />
 

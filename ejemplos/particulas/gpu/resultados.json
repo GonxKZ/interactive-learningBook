@@ -1,0 +1,50 @@
+{
+  "id": "particulas/gpu",
+  "huella": "93f45f01a7615641c96ffb82b631c8d4476321a6610f7a33ab44873ed113bc15",
+  "huellas": {
+    "manifiesto": "c29f8a6cabccec72a6e939fa5995ce7559450f8afb49199c7332d09d346f266b",
+    "archivos": [
+      {
+        "nombre": "particulas.cu",
+        "huella": "91371786f2e15d5ddcf0fb37074f56269d325188dd3e6ac1cf31c39ebfbdbc85"
+      },
+      {
+        "nombre": "comun.hpp",
+        "huella": "4bbcd496983689905a8f01ba7a6d031a1d0338e543f690538bfb8536adee4043"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:27:34.483Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "exacta",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 --fmad=false -Xcompiler -O2,-ffp-contract=off particulas.cu -o exacta && ./exacta 4096 100 2026 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\n",
+      "errores": ""
+    },
+    {
+      "id": "con-fma",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -Xcompiler -O2,-ffp-contract=off particulas.cu -o con-fma && ./con-fma 4096 100 2026 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0d29c14e7972b9c9af7b86d17eff9bd7db98867c14b20656459931404c71fb70  -\n",
+      "errores": ""
+    },
+    {
+      "id": "cuantas-cambian",
+      "orden": "for pasos in 1 100; do echo \"$pasos: $(diff <(./exacta 16384 $pasos 2026) <(./con-fma 16384 $pasos 2026) | grep -c '^<') de 16384\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1: 11918 de 16384\n100: 16384 de 16384\n",
+      "errores": ""
+    }
+  ]
+}

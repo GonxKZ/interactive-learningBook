@@ -1,0 +1,126 @@
+{
+  "id": "coherencia/contadores",
+  "huella": "48d687cd80859e703c615ffce67755030ce44bea1755c28851ffce1cb9bb6b38",
+  "huellas": {
+    "manifiesto": "e97688e2aae52f72c70a1334116c2dc21548f5b7f334c67b3d0c6767311d46ea",
+    "archivos": [
+      {
+        "nombre": "dos-contadores.c",
+        "huella": "d34261b8bc6ae4a717da495f3d3d1c2ab0d00f1e43c5d5bacda83a3c4c3225ce"
+      },
+      {
+        "nombre": "frontera.c",
+        "huella": "6072219e77d5fea4523d5db639bd3665a4c0bc221a7c7a87c561a1be9627bc61"
+      },
+      {
+        "nombre": "saltos.c",
+        "huella": "60fefd46bf78105fdccfe769337eafd5355bc515883390367b4268c9fca35366"
+      },
+      {
+        "nombre": "saltos-primera.c",
+        "huella": "8439d8d85700a65235b8706b3c32c44073b326defd0502f73727ecc40b73cf3e"
+      },
+      {
+        "nombre": "viaje.c",
+        "huella": "f946951f457fa3471c87dd4a5fbc2079ff69c46f825d628cbfcf53ace3b40327"
+      },
+      {
+        "nombre": "coste.c",
+        "huella": "866329c2a977759c7aeceb4185eeb1bc8339ac48294fc752e16e10ceb7c51014"
+      },
+      {
+        "nombre": "perdidas.c",
+        "huella": "cde6413157405263bd47116f5742b9066b86462f64d98f865229841ee0cfbb95"
+      },
+      {
+        "nombre": "ocho.c",
+        "huella": "94f7e4d6f5ed1fdcff9ab110b814be3ed524f47ad9952bf6c269f9defe948dcf"
+      },
+      {
+        "nombre": "medir.h",
+        "huella": "fad1ad8496c81174e723c75a9b1acb592eadcf501824274e291cd3525fd2e373"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:13:21.538Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "dos-contadores",
+      "orden": "gcc -std=c23 -Wall -O2 dos-contadores.c -o dos-contadores -pthread && ./dos-contadores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "casillas 0 y 1: 1.55 ns por suma\ncasillas 0 y 8: 0.49 ns por suma\nvan más despacio en las casillas 0 y 1\n",
+      "errores": ""
+    },
+    {
+      "id": "frontera",
+      "orden": "gcc -std=c23 -Wall -O2 frontera.c -o frontera -pthread && ./frontera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un hilo solo: 0.49 ns por suma\ncasillas 0 y 1: se estorban (1.53 ns por suma)\ncasillas 0 y 7: se estorban (1.55 ns por suma)\ncasillas 7 y 8: no se estorban (0.48 ns por suma)\ncasillas 0 y 8: no se estorban (0.49 ns por suma)\ncasillas 8 y 15: se estorban (1.69 ns por suma)\n",
+      "errores": ""
+    },
+    {
+      "id": "saltos",
+      "orden": "gcc -std=c23 -Wall -O2 saltos.c -o saltos -pthread && ./saltos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ha visto 110 de los 20000 números\nha ido hacia atrás 0 veces\n10668 10823 11009 11191 11380 11555 11739 11929 12099 12220 \n0.29 ns por número\n",
+      "errores": ""
+    },
+    {
+      "id": "saltos-primera",
+      "orden": "gcc -std=c23 -Wall -O2 saltos-primera.c -o saltos-primera -pthread && ./saltos-primera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ha visto 3737 de los 20000 números\nha ido hacia atrás 0 veces\n10167 10168 10169 10175 10182 10190 10199 10208 10213 10218 \n9.20 ns por número\n",
+      "errores": ""
+    },
+    {
+      "id": "direcciones",
+      "orden": "nm saltos-primera | grep -E ' (n|ultimo|retrocesos|vistos|contador)(\\.[0-9]+)?$' | sort",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000004080 b ultimo.1\n0000000000004088 b n.2\n0000000000004090 b retrocesos\n0000000000004094 b vistos\n000000000002b1c0 b contador\n",
+      "errores": ""
+    },
+    {
+      "id": "viaje",
+      "orden": "gcc -std=c23 -Wall -O2 viaje.c -o viaje -pthread && ./viaje",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "25 ns entre que uno escribe y el otro contesta\n",
+      "errores": ""
+    },
+    {
+      "id": "perdidas",
+      "orden": "gcc -std=c23 -Wall -O2 perdidas.c -o perdidas -pthread && ./perdidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leer y luego escribir: faltan 41 de cada 100\natomic_fetch_add: no falta ninguna\n",
+      "errores": ""
+    },
+    {
+      "id": "coste",
+      "orden": "gcc -std=c23 -Wall -O2 coste.c -o coste -pthread && ./coste",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ns por suma   normal, la suya   atómica, la suya   atómica, la común\n1 hilo                0.47               2.28                2.21\n2 hilos               0.48               2.20               18.67\n4 hilos               0.50               2.34               35.79\n8 hilos               0.51               2.38               68.47\n",
+      "errores": ""
+    },
+    {
+      "id": "ocho",
+      "orden": "gcc -std=c23 -Wall -O2 ocho.c -o ocho -pthread && ./ocho",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ns por suma   misma línea   una línea cada uno\n1 hilo            0.47                 0.48\n2 hilos           1.56                 0.49\n4 hilos           3.32                 0.49\n8 hilos           7.11                 0.50\n",
+      "errores": ""
+    }
+  ]
+}

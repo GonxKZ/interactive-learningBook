@@ -2,7 +2,10 @@
  * Lo que cada regla exige que quede en fila. Una ejecución está permitida si lo que tiene que ir antes que
  * otra cosa no da la vuelta: si no hay ningún ciclo.
  *
- * - `cpp`: el orden total S de las operaciones `seq_cst` ([atomics.order] 4 de C++20 y C++23).
+ * - `cpp`: el axioma SC de RC11 (Lahav y otros, 2017, §2.2 y §3.2) para las operaciones `seq_cst`.
+ * - `norma`: el orden total S al pie de la letra de [atomics.order] 4, desde C++20 hasta el borrador de
+ *   C++26. Quiso copiar a RC11 y se pasó: también ordena lo que un hilo lee de una escritura que no es
+ *   `seq_cst`, y así prohíbe finales que da cualquier x86 (defecto LWG 3941, sin resolver).
  * - `x86`: el orden global de x86-TSO, en la forma axiomática equivalente a la máquina con búferes de
  *   Sewell y otros (2010). Cada línea se traduce como hacen GCC y Clang: `xchg` para guardar con `seq_cst`,
  *   una instrucción con `lock` para la valla `seq_cst` y para leer-modificar-escribir, y `mov` para lo demás.
@@ -13,9 +16,12 @@
 import { escribe, lee, nivelDe, ocurreAntes, type Ejecucion, type Evento, type IdEvento } from './grafo.ts';
 import { adquiere, libera, type Programa } from './programa.ts';
 
-export type Regla = 'cpp' | 'sc' | 'x86' | 'armv8';
+export type Regla = 'cpp' | 'norma' | 'sc' | 'x86' | 'armv8';
 
-export const REGLAS: readonly Regla[] = ['cpp', 'sc', 'x86', 'armv8'];
+export const REGLAS: readonly Regla[] = ['cpp', 'norma', 'sc', 'x86', 'armv8'];
+
+/** Las reglas del lenguaje sincronizan y tienen carreras. En una máquina, cualquier acceso vale algo. */
+export const esDelLenguaje = (regla: Regla): boolean => regla === 'cpp' || regla === 'norma';
 
 /** Por qué un suceso tiene que ir antes que otro. */
 export type PorQue =
@@ -59,40 +65,94 @@ function parejas(ejecucion: Ejecucion, accesos: readonly Evento[]): readonly (re
   );
 }
 
+/** Por qué `a` tiene que ir antes que `b` en la fila, si es que tiene que ir. */
+type Restriccion = (a: Evento, b: Evento) => PorQue | null;
+
 /**
- * Restricciones del orden S. La norma pide además que las `seq_cst` sincronizadas entre sí vayan en ese
- * orden, pero eso ya lo dice la coherencia: quien lee de una liberación va detrás de ella en su variable.
+ * Pone en fila las operaciones `seq_cst`. Cada pareja de sucesos que `restriccion` ordena obliga a sus
+ * extremos y a las vallas `seq_cst` que los rodean: las que ocurren antes que el primero y las que ocurren
+ * después del segundo. `entreVallas` ordena además lo que solo importa cuando hay una valla a cada lado.
  */
-function aristasDeS(ejecucion: Ejecucion): readonly Arista[] {
+function enFila(
+  ejecucion: Ejecucion,
+  restriccion: Restriccion,
+  entreVallas: Restriccion = () => null,
+): readonly Arista[] {
   const eventos = enLosHilos(ejecucion);
-  const enFila = eventos.filter(esSeqCst);
-  if (enFila.length < 2) return [];
+  const deLaFila = eventos.filter(esSeqCst);
+  if (deLaFila.length < 2) return [];
+  const vallas = deLaFila.filter(({ clase }) => clase === 'valla');
   const aristas: Arista[] = [];
-  for (const a of enFila) {
-    for (const b of enFila) {
-      if (a.hilo === b.hilo) {
-        if (a.linea < b.linea) aristas.push({ desde: a.id, hasta: b.id, porque: 'programa' });
-        continue;
+  const unir = (desde: Evento, hasta: Evento, porque: PorQue, a: Evento, b: Evento): void => {
+    const directa = desde === a && hasta === b;
+    aristas.push({
+      desde: desde.id,
+      hasta: hasta.id,
+      porque,
+      ...(directa ? {} : { mediante: [a.id, b.id] }),
+    });
+  };
+  for (const a of eventos) {
+    const antes = vallas.filter((valla) => ocurreAntes(valla, a));
+    const salidas = esSeqCst(a) ? [a, ...antes] : antes;
+    if (salidas.length === 0) continue;
+    for (const b of eventos) {
+      if (a === b) continue;
+      const despues = vallas.filter((valla) => ocurreAntes(b, valla));
+      const porque = restriccion(a, b);
+      const soloVallas = porque === null ? entreVallas(a, b) : null;
+      if (porque !== null) {
+        for (const x of salidas) {
+          for (const y of esSeqCst(b) ? [b, ...despues] : despues) unir(x, y, porque, a, b);
+        }
       }
-      // «Ocurre antes fuertemente»: algo detrás de `a` ocurre antes que algo delante de `b`.
-      const previo = ejecucion.hilos[b.hilo - 1]?.eventos.findLast(({ linea }) => linea < b.linea);
-      if ((previo?.reloj[a.hilo - 1] ?? 0) > a.linea) {
-        aristas.push({ desde: a.id, hasta: b.id, porque: 'ocurre-antes' });
-      }
-    }
-  }
-  const vallas = enFila.filter(({ clase }) => clase === 'valla');
-  const atomicos = eventos.filter(({ variable, orden }) => variable !== null && orden !== null);
-  for (const [a, b] of parejas(ejecucion, atomicos)) {
-    const salidas = [...(esSeqCst(a) ? [a] : []), ...vallas.filter((valla) => ocurreAntes(valla, a))];
-    const llegadas = [...(esSeqCst(b) ? [b] : []), ...vallas.filter((valla) => ocurreAntes(b, valla))];
-    for (const desde of salidas) {
-      for (const hasta of llegadas) {
-        aristas.push({ desde: desde.id, hasta: hasta.id, porque: choque(a, b), mediante: [a.id, b.id] });
-      }
+      if (soloVallas !== null) for (const x of antes) for (const y of despues) unir(x, y, soloVallas, a, b);
     }
   }
   return aristas;
+}
+
+const mismaVariable = (a: Evento, b: Evento): boolean => a.variable !== null && a.variable === b.variable;
+
+/** Hay un suceso detrás de `a` que ocurre antes que otro que está delante de `b`, y ninguno toca su variable. */
+function porOtraVariable(ejecucion: Ejecucion, a: Evento, b: Evento): boolean {
+  const detras = ejecucion.hilos[a.hilo - 1]?.eventos.find((c) => c.linea > a.linea && !mismaVariable(a, c));
+  if (detras === undefined) return false;
+  return (ejecucion.hilos[b.hilo - 1]?.eventos ?? []).some(
+    (d) => d.linea < b.linea && !mismaVariable(b, d) && ocurreAntes(detras, d),
+  );
+}
+
+/** El axioma SC de RC11: scb entre accesos, y toda la coherencia extendida entre dos vallas. */
+function aristasDeRc11(ejecucion: Ejecucion): readonly Arista[] {
+  const antesEnSuVariable = (a: Evento, b: Evento): boolean =>
+    mismaVariable(a, b) && nivelDe(ejecucion, a) < nivelDe(ejecucion, b);
+  return enFila(
+    ejecucion,
+    (a, b) => {
+      if (a.hilo === b.hilo) return a.linea < b.linea ? 'programa' : null;
+      if (antesEnSuVariable(a, b) && (escribe(b) || ocurreAntes(a, b))) return choque(a, b);
+      if (mismaVariable(a, b) && ocurreAntes(a, b)) return 'ocurre-antes';
+      return porOtraVariable(ejecucion, a, b) ? 'ocurre-antes' : null;
+    },
+    (a, b) => (antesEnSuVariable(a, b) ? choque(a, b) : null),
+  );
+}
+
+/**
+ * El orden S tal como lo escribe la norma. Pide además que las `seq_cst` que se sincronizan entre sí vayan
+ * en ese orden, pero eso ya lo dice la coherencia: quien lee de una liberación va detrás de ella.
+ */
+function aristasDeLaNorma(ejecucion: Ejecucion): readonly Arista[] {
+  return enFila(ejecucion, (a, b) => {
+    if (a.hilo === b.hilo && a.linea < b.linea && esSeqCst(a) && esSeqCst(b)) return 'programa';
+    const enOrden = mismaVariable(a, b) && nivelDe(ejecucion, a) < nivelDe(ejecucion, b);
+    if (enOrden && a.orden !== null && b.orden !== null) return choque(a, b);
+    if (a.hilo === b.hilo || !esSeqCst(a) || !esSeqCst(b)) return null;
+    // «Ocurre antes fuertemente»: algo detrás de `a` ocurre antes que algo delante de `b`.
+    const previo = ejecucion.hilos[b.hilo - 1]?.eventos.findLast(({ linea }) => linea < b.linea);
+    return (previo?.reloj[a.hilo - 1] ?? 0) > a.linea ? 'ocurre-antes' : null;
+  });
 }
 
 /** Parejas de accesos de un mismo hilo, en el orden del programa, con las vallas que hay entre los dos. */
@@ -255,7 +315,9 @@ function aristasDeArm(programa: Programa, ejecucion: Ejecucion): readonly Arista
 export function aristasDe(regla: Regla, programa: Programa, ejecucion: Ejecucion): readonly Arista[] {
   switch (regla) {
     case 'cpp':
-      return aristasDeS(ejecucion);
+      return aristasDeRc11(ejecucion);
+    case 'norma':
+      return aristasDeLaNorma(ejecucion);
     case 'sc':
       return [];
     case 'x86':
@@ -322,9 +384,9 @@ export function cicloMasCorto(aristas: readonly Arista[]): readonly Arista[] | n
   );
 }
 
-/** Una fila S posible para las operaciones `seq_cst` que ya han ocurrido, de la primera a la última. */
+/** Una fila posible para las operaciones `seq_cst` que ya han ocurrido, de la primera a la última. */
 export function filaSeqCst(ejecucion: Ejecucion): readonly IdEvento[] {
-  const aristas = aristasDeS(ejecucion);
+  const aristas = aristasDeRc11(ejecucion);
   const fila: IdEvento[] = [];
   let quedan = enLosHilos(ejecucion).filter(esSeqCst);
   while (quedan.length > 0) {

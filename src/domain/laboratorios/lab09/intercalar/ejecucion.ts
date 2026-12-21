@@ -23,7 +23,7 @@ import {
   type Hilo,
   type IdEvento,
 } from './grafo.ts';
-import { aristasDe, cicloMasCorto, hayCiclo, type Arista, type Regla } from './ordenes.ts';
+import { aristasDe, cicloMasCorto, esDelLenguaje, hayCiclo, type Arista, type Regla } from './ordenes.ts';
 import {
   adquiere,
   esAtomica,
@@ -244,7 +244,7 @@ function turnoDe(programa: Programa, regla: Regla, ejecucion: Ejecucion, numero:
       liberadores: [],
     },
     // Solo el lenguaje habla de liberaciones: en una máquina el orden sale de sus propias reglas.
-    liberador: regla !== 'cpp' ? null : libera(orden) ? id : ultimaVallaDeLiberacion(hilo),
+    liberador: !esDelLenguaje(regla) ? null : libera(orden) ? id : ultimaVallaDeLiberacion(hilo),
   };
 }
 
@@ -321,7 +321,7 @@ function rival({ ejecucion, plantilla }: Turno): Evento | undefined {
 function ponerValla(turno: Turno): PasoDado {
   const { regla, ejecucion, hilo, plantilla } = turno;
   const liberadores =
-    regla === 'cpp' && adquiere(plantilla.orden)
+    esDelLenguaje(regla) && adquiere(plantilla.orden)
       ? [...new Set(hilo.eventos.flatMap((evento) => evento.liberadores))]
       : [];
   const reloj = relojCon(ejecucion, plantilla.reloj, liberadores);
@@ -336,7 +336,7 @@ function acceder(turno: Turno, escritura: Evento): PasoDado {
     return hacer(turno, evento, escritura.id, []);
   }
   const leido = escritura.escrito ?? 0;
-  const liberadores = regla === 'cpp' ? liberadoresDe(ejecucion, escritura) : [];
+  const liberadores = esDelLenguaje(regla) ? liberadoresDe(ejecucion, escritura) : [];
   const sincronizaCon = adquiere(plantilla.orden) ? liberadores : [];
   const evento: Evento = {
     ...plantilla,
@@ -374,7 +374,8 @@ const escriturasDe = ({ ejecucion, plantilla }: Turno): readonly Evento[] =>
 /** En C++, un acceso normal que choca con otro sin orden entre los dos; `null` si no hay carrera. */
 function descubrirCarrera(turno: Turno): PasoDado | null {
   const { programa, regla, ejecucion, hilo, plantilla } = turno;
-  if (regla !== 'cpp' || plantilla.variable === null || esAtomica(programa, plantilla.variable)) return null;
+  if (!esDelLenguaje(regla) || plantilla.variable === null || esAtomica(programa, plantilla.variable))
+    return null;
   const choque = rival(turno);
   if (choque === undefined) return null;
   const carrera = { primera: choque.id, segunda: plantilla.id, variable: plantilla.variable };

@@ -108,6 +108,15 @@ export interface Programa {
   readonly observar?: readonly string[];
 }
 
+/** El registro que cambia una línea, si guarda lo que lee. */
+export const registroDe = (instruccion: Instruccion): string | undefined =>
+  'registro' in instruccion ? instruccion.registro : undefined;
+
+/** Los registros que cambian unas líneas, cada uno una vez y en orden de aparición. */
+export const registrosDe = (lineas: readonly Instruccion[]): readonly string[] => [
+  ...new Set(lineas.map(registroDe).filter((registro): registro is string => registro !== undefined)),
+];
+
 /** La variable o el cerrojo que toca la línea; `null` si no toca memoria compartida. */
 export function lugarDe(instruccion: Instruccion): string | null {
   switch (instruccion.tipo) {

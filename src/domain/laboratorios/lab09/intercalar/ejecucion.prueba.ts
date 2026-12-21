@@ -304,17 +304,33 @@ describe('por qué no', () => {
           desde: 'hilo-1/linea-2',
           hasta: 'hilo-2/linea-1',
           porque: 'lee-antes',
-          mediante: ['hilo-1/linea-2', 'hilo-2/linea-1'],
         },
         { desde: 'hilo-2/linea-1', hasta: 'hilo-2/linea-2', porque: 'programa' },
         {
           desde: 'hilo-2/linea-2',
           hasta: 'hilo-1/linea-1',
           porque: 'lee-antes',
-          mediante: ['hilo-2/linea-2', 'hilo-1/linea-1'],
         },
       ],
     });
+  });
+});
+
+describe('la letra de la norma', () => {
+  // El ejemplo de Lahav y otros (2017, §4) que recoge el defecto LWG 3941.
+  const programa: Programa = {
+    variables: atomicas('x', 'y'),
+    hilos: [
+      [guardar('x', 1, 'release'), cargar('x', 'r1', 'seq_cst'), cargar('y', 'r2', 'seq_cst')],
+      [guardar('y', 1, 'release'), cargar('y', 'r3', 'seq_cst'), cargar('x', 'r4', 'seq_cst')],
+    ],
+  };
+  const raro = 'r1 = 1, r2 = 0, r3 = 1, r4 = 0';
+
+  it('prohíbe un final que da cualquier x86 y que RC11 permite', () => {
+    expect(explorar(programa, 'norma')?.finales).not.toContain(raro);
+    expect(explorar(programa, 'cpp')?.finales).toContain(raro);
+    expect(explorar(programa, 'x86')?.finales).toContain(raro);
   });
 });
 

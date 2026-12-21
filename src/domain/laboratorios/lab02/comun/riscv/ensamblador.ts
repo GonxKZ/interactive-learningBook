@@ -34,6 +34,8 @@ export interface InstruccionEnsamblada {
   readonly linea: number;
   /** La instrucción real en ensamblador; una pseudoinstrucción da una o dos. */
   readonly texto: string;
+  /** Lo que escribió el lector, con los espacios en su sitio. Si su línea da dos instrucciones, `texto`. */
+  readonly escrito: string;
 }
 
 export interface Etiqueta {
@@ -431,13 +433,17 @@ export function ensamblar(fuente: string): Ensamblado {
   const instrucciones: InstruccionEnsamblada[] = [];
   for (const sentencia of sentencias) {
     try {
-      expandir(sentencia, etiquetas).forEach((instruccion, orden) => {
+      const { mnemonico, operandos } = sentencia;
+      const escrito = `${mnemonico} ${operandos.join(', ')}`.trim();
+      const expandidas = expandir(sentencia, etiquetas);
+      expandidas.forEach((instruccion, orden) => {
         instrucciones.push({
           direccion: sentencia.direccion + 4 * orden,
           instruccion,
           palabra: codificar(instruccion),
           linea: sentencia.linea,
           texto: textoDe(instruccion),
+          escrito: expandidas.length === 1 ? escrito : textoDe(instruccion),
         });
       });
     } catch (fallo) {

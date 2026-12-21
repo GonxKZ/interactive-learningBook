@@ -1,461 +1,357 @@
 import { describe, expect, it } from 'vitest';
-import { ensamblar } from '../comun/riscv/ensamblador.ts';
-import { crearMaquina, ejecutar } from '../comun/riscv/maquina.ts';
-import { escenariosDeCanal } from './escenarios.ts';
+import { revisarMesa } from '#aplicacion/laboratorio/revision.ts';
+import { responderEscena } from '#aplicacion/laboratorio/respuestas.ts';
+import type { PiezaViva } from '../../nucleo/motor.ts';
+import { avanzar, configurar, correr } from './_pruebas/cuadro.ts';
+import {
+  cargarYUsar,
+  cincoALaVez,
+  elAtajo,
+  elDatoAunNoEsta,
+  elSaltoQueVaciaLaTuberia,
+  escenas,
+  nadieVigila,
+  unaMemoriaParaDos,
+} from './escenarios.ts';
+import type { EscenaDeCanal } from './escenarios.ts';
+import { mesaDeCanal } from './mesa.ts';
 import { motorDeCanal } from './motor.ts';
-import type { ConfiguracionDeCanal, EstadoDeCanal } from './tipos.ts';
+import type { EstadoDeCanal } from './tipos.ts';
 
-function correrHastaElFin(config: ConfiguracionDeCanal, maxCiclos = 200): EstadoDeCanal {
-  let estado = motorDeCanal.iniciar(config);
-  for (let i = 0; i < maxCiclos; i += 1) {
-    const accion = motorDeCanal.siguiente(estado);
-    if (accion === null) break;
-    estado = motorDeCanal.reducir(estado, accion).estado;
-  }
-  return estado;
-}
+const { examinar, narrar, reducir } = motorDeCanal;
 
-describe('motor de canal (cauce de cinco etapas)', () => {
-  it('ejecuta cinco instrucciones independientes en 9 ciclos con cauce y en 25 sin segmentar', () => {
-    const programa = [
-      'addi t0, zero, 10',
-      'addi t1, zero, 20',
-      'addi t2, zero, 30',
-      'addi t3, zero, 40',
-      'addi t4, zero, 50',
-    ].join('\n');
+const ver = (estado: EstadoDeCanal, id: string): PiezaViva => {
+  const pieza = examinar(estado, id);
+  if (pieza === null) throw new Error(`No existe «${id}»`);
+  return pieza;
+};
 
-    const conCauce = correrHastaElFin({
-      programa,
-      segmentado: true,
-      adelantamiento: true,
-      resolucionDeSalto: 'ex',
-      puertoUnicoDeMemoria: false,
-    });
-    expect(conCauce.ciclo).toBe(9);
-    expect(conCauce.contadores.retiradas).toBe(5);
-    expect(conCauce.contadores.burbujasDatos).toBe(0);
-    expect(conCauce.contadores.burbujasCargaUso).toBe(0);
-    expect(conCauce.contadores.burbujasControl).toBe(0);
-    expect(conCauce.contadores.burbujasEstructurales).toBe(0);
-    expect(conCauce.x[5]).toBe(10);
-    expect(conCauce.x[6]).toBe(20);
-    expect(conCauce.x[7]).toBe(30);
-    expect(conCauce.x[28]).toBe(40);
-    expect(conCauce.x[29]).toBe(50);
+/** Lo que se cuenta en el ciclo número `ciclo` de un programa. */
+const relatoDel = (configuracion: Parameters<typeof avanzar>[0], ciclo: number): readonly string[] =>
+  reducir(avanzar(configuracion, ciclo - 1), { tipo: 'ciclo' }).sucesos.map((suceso) => narrar(suceso).texto);
 
-    const sinSegmentar = correrHastaElFin({
-      programa,
-      segmentado: false,
-      adelantamiento: false,
-      resolucionDeSalto: 'ex',
-      puertoUnicoDeMemoria: false,
-    });
-    expect(sinSegmentar.ciclo).toBe(25);
-    expect(sinSegmentar.contadores.retiradas).toBe(5);
-    expect(sinSegmentar.x).toEqual(conCauce.x);
-  });
-
-  it('inserta dos burbujas por riesgo RAW sin adelantamiento y cero con adelantamiento', () => {
-    const programa = ['addi t0, zero, 7', 'add t1, t0, t0'].join('\n');
-
-    const sinAtajo = correrHastaElFin({
-      programa,
-      segmentado: true,
-      adelantamiento: false,
-      resolucionDeSalto: 'ex',
-      puertoUnicoDeMemoria: false,
-    });
-    expect(sinAtajo.ciclo).toBe(8);
-    expect(sinAtajo.contadores.burbujasDatos).toBe(2);
-    expect(sinAtajo.x[6]).toBe(14);
-
-    const conAtajo = correrHastaElFin({
-      programa,
-      segmentado: true,
-      adelantamiento: true,
-      resolucionDeSalto: 'ex',
-      puertoUnicoDeMemoria: false,
-    });
-    expect(conAtajo.ciclo).toBe(6);
-    expect(conAtajo.contadores.burbujasDatos).toBe(0);
-    expect(conAtajo.contadores.adelantamientos).toBeGreaterThanOrEqual(1);
-    expect(conAtajo.x[6]).toBe(14);
-  });
-
-  it('inserta exactamente una burbuja de carga-uso incluso con adelantamiento', () => {
-    const programa = ['li s0, 0x2000', 'lw t0, 0(s0)', 'add t1, t0, t0'].join('\n');
-
-    const conAtajo = correrHastaElFin({
-      programa,
-      datos: [21],
-      segmentado: true,
-      adelantamiento: true,
-      resolucionDeSalto: 'ex',
-      puertoUnicoDeMemoria: false,
-    });
-    expect(conAtajo.contadores.retiradas).toBe(3);
-    expect(conAtajo.contadores.burbujasCargaUso).toBe(1);
-    expect(conAtajo.ciclo).toBe(8);
-    expect(conAtajo.x[6]).toBe(42);
-  });
-
-  it('vacía dos instrucciones al resolver un salto tomado en EX y solo una si se resuelve en ID', () => {
-    const programa = [
-      'beq zero, zero, destino',
-      'addi t0, zero, 99',
-      'addi t1, zero, 88',
-      'destino:',
-      'addi t2, zero, 7',
-    ].join('\n');
-
-    const enEx = correrHastaElFin({
-      programa,
-      segmentado: true,
-      adelantamiento: true,
-      resolucionDeSalto: 'ex',
-      puertoUnicoDeMemoria: false,
-    });
-    expect(enEx.contadores.retiradas).toBe(2);
-    expect(enEx.contadores.burbujasControl).toBe(2);
-    expect(enEx.contadores.instruccionesAnuladas).toBe(2);
-    expect(enEx.ciclo).toBe(8);
-    expect(enEx.x[5]).toBe(0);
-    expect(enEx.x[6]).toBe(0);
-    expect(enEx.x[7]).toBe(7);
-
-    const enId = correrHastaElFin({
-      programa,
-      segmentado: true,
-      adelantamiento: true,
-      resolucionDeSalto: 'id',
-      puertoUnicoDeMemoria: false,
-    });
-    expect(enId.contadores.retiradas).toBe(2);
-    expect(enId.contadores.burbujasControl).toBe(1);
-    expect(enId.contadores.instruccionesAnuladas).toBe(1);
-    expect(enId.ciclo).toBe(7);
-    expect(enId.x[5]).toBe(0);
-    expect(enId.x[6]).toBe(0);
-    expect(enId.x[7]).toBe(7);
-  });
-
-  it('inserta una espera para salto en ID tras ALU y dos tras carga', () => {
-    const trasAlu = correrHastaElFin({
-      programa: ['addi t0, zero, 1', 'bnez t0, fin', 'addi t1, zero, 9', 'fin:', 'addi t2, zero, 3'].join(
-        '\n',
-      ),
-      segmentado: true,
-      adelantamiento: true,
-      resolucionDeSalto: 'id',
-      puertoUnicoDeMemoria: false,
-    });
-    expect(trasAlu.contadores.burbujasDatos).toBe(1);
-    expect(trasAlu.contadores.burbujasControl).toBe(1);
-    expect(trasAlu.x[6]).toBe(0);
-    expect(trasAlu.x[7]).toBe(3);
-
-    const trasCarga = correrHastaElFin({
-      programa: [
-        'li s0, 0x2000',
-        'lw t0, 0(s0)',
-        'bnez t0, fin',
-        'addi t1, zero, 9',
-        'fin:',
-        'addi t2, zero, 4',
-      ].join('\n'),
-      datos: [1],
-      segmentado: true,
-      adelantamiento: true,
-      resolucionDeSalto: 'id',
-      puertoUnicoDeMemoria: false,
-    });
-    expect(trasCarga.contadores.burbujasCargaUso).toBe(2);
-    expect(trasCarga.contadores.burbujasControl).toBe(1);
-    expect(trasCarga.x[6]).toBe(0);
-    expect(trasCarga.x[7]).toBe(4);
-  });
-
-  it('adelanta correctamente registros enteros y flotantes con el mismo número', () => {
-    const programa = [
-      'li x1, 0x2000',
-      'flw f1, 0(x1)',
-      'fadd.s f1, f1, f1',
-      'fsw f1, 4(x1)',
-      'flw f2, 4(x1)',
-    ].join('\n');
-    const fin = correrHastaElFin({
-      programa,
-      datos: [0x3f800000, 0], // 1.0f -> 2.0f (0x40000000)
-      segmentado: true,
-      adelantamiento: true,
-      resolucionDeSalto: 'ex',
-      puertoUnicoDeMemoria: false,
-    });
-    expect(fin.f[1]).toBe(0x40000000);
-    expect(fin.f[2]).toBe(0x40000000);
-    expect(fin.parada?.causa).toBe('fin');
-  });
-
-  it('detiene IF por riesgo estructural cuando la memoria tiene un solo puerto', () => {
-    const programa = [
-      'li s0, 0x2000',
-      'lw t0, 0(s0)',
-      'addi t1, zero, 1',
-      'addi t2, zero, 2',
-      'addi t3, zero, 3',
-    ].join('\n');
-
-    const unPuerto = correrHastaElFin({
-      programa,
-      datos: [15],
-      segmentado: true,
-      adelantamiento: true,
-      resolucionDeSalto: 'ex',
-      puertoUnicoDeMemoria: true,
-    });
-    const dosPuertos = correrHastaElFin({
-      programa,
-      datos: [15],
-      segmentado: true,
-      adelantamiento: true,
-      resolucionDeSalto: 'ex',
-      puertoUnicoDeMemoria: false,
-    });
-    expect(unPuerto.contadores.burbujasEstructurales).toBe(1);
-    expect(dosPuertos.contadores.burbujasEstructurales).toBe(0);
-    expect(unPuerto.ciclo).toBe(dosPuertos.ciclo + 1);
-    expect(unPuerto.x).toEqual(dosPuertos.x);
-  });
-
-  it('mantiene excepciones precisas ante accesos inválidos y saltos desalineados o fuera del código', () => {
-    const casos = [
-      { programa: 'li s0, 0x2000\nlw t0, 1(s0)\naddi t1, zero, 77', causa: 'carga-desalineada' },
-      { programa: 'li s0, 0x100\nlw t0, 0(s0)\naddi t1, zero, 77', causa: 'carga-fuera-de-memoria' },
-      { programa: 'li s0, 0x2000\nsw t0, 2(s0)\naddi t1, zero, 77', causa: 'almacenamiento-desalineado' },
-      { programa: 'li s0, 0x100\nsw t0, 0(s0)\naddi t1, zero, 77', causa: 'almacenamiento-fuera-de-memoria' },
-      {
-        programa: 'auipc t0, 0\naddi t0, t0, 6\njalr ra, 0(t0)\naddi t1, zero, 77',
-        causa: 'salto-desalineado',
-      },
-      { programa: 'li t0, 0x3000\njr t0\naddi t1, zero, 77', causa: 'fuera-del-codigo' },
-    ] as const;
-
-    for (const { programa, causa } of casos) {
-      const ens = ensamblar(programa);
-      expect(ens.correcto).toBe(true);
-      if (!ens.correcto) continue;
-      const ref = ejecutar(ens.programa, crearMaquina(ens.programa), 50);
-      for (const resolucionDeSalto of ['ex', 'id'] as const) {
-        const estado = correrHastaElFin({
-          programa,
-          segmentado: true,
-          adelantamiento: true,
-          resolucionDeSalto,
-          puertoUnicoDeMemoria: false,
-        });
-        expect(estado.parada?.causa).toBe(causa);
-        expect(estado.parada).toEqual(ref.parada);
-        expect(estado.x).toEqual(ref.x);
-        expect(estado.contadores.retiradas).toBe(ref.retiradas);
-      }
-    }
-  });
-
-  it('maneja errores de ensamblado, programa vacío y acciones después de terminar', () => {
-    const erroneo = motorDeCanal.iniciar({
-      programa: 'operacion_inventada x1, x2',
-      segmentado: true,
-      adelantamiento: true,
-      resolucionDeSalto: 'ex',
-      puertoUnicoDeMemoria: false,
-    });
-    expect(erroneo.erroresDeEnsamblado.length).toBe(1);
-    expect(motorDeCanal.siguiente(erroneo)).toBeNull();
-    const resErr = motorDeCanal.reducir(erroneo, { tipo: 'ciclo' });
-    expect(resErr.estado).toBe(erroneo);
-    expect(motorDeCanal.narrar(resErr.sucesos[0] ?? { tipo: 'ya-termino', ciclo: 0 }).texto).toContain(
-      'línea 1',
+describe('lo que se cuenta de cada ciclo', () => {
+  it('dice quién entra y cuántas hay dentro', () => {
+    const configuracion = configurar(['li t0, 1', 'li t1, 2', 'li t2, 3', 'li t3, 4', 'li t4, 5']);
+    expect(relatoDel(configuracion, 1)).toEqual(['Ciclo 1. Entra `li t0, 1` y hay 1 instrucción dentro.']);
+    expect(relatoDel(configuracion, 5)).toEqual([
+      'Ciclo 5. Entra `li t4, 5` y las cinco etapas tienen trabajo.',
+      '`li t0, 1` llega a WB, escribe 1 en `t0` y termina.',
+    ]);
+    expect(relatoDel(configuracion, 7)[0]).toBe(
+      'Ciclo 7. No entra ninguna nueva y quedan 3 instrucciones dentro.',
     );
-    const resLoteErr = motorDeCanal.reducir(erroneo, { tipo: 'retirar-una' });
-    expect(resLoteErr.estado).toBe(erroneo);
+    expect(relatoDel(configuracion, 9)).toEqual([
+      'Ciclo 9. No entra ninguna nueva y queda 1 instrucción dentro.',
+      '`li t4, 5` llega a WB, escribe 5 en `t4` y termina.',
+      'El programa ha terminado. Ha tardado 9 ciclos.',
+    ]);
+  });
 
-    const vacio = motorDeCanal.iniciar({
-      programa: '',
-      segmentado: true,
-      adelantamiento: true,
-      resolucionDeSalto: 'ex',
-      puertoUnicoDeMemoria: false,
+  it('explica una espera por el último dato que falta, un atajo por el valor viejo y una carga por su dirección', () => {
+    const cadena = ['li t0, 7', 'li t1, 5', 'add t2, t0, t1'];
+    expect(relatoDel(configurar(cadena, { adelantamiento: false }), 5).at(-1)).toBe(
+      'Cuando `add t2, t0, t1` leyó sus registros, `li t1, 5` aún no había escrito `t1`. Repite ID y por EX pasa un hueco.',
+    );
+    expect(relatoDel(configurar(cadena), 5)).toContain(
+      '`add t2, t0, t1` recibe `t1` = 5 por un atajo que sale del registro EX/MEM, a la salida de la ALU. En el banco todavía ponía 0.',
+    );
+    const ceros = configurar(['li t0, 0', 'add t1, t0, t0']);
+    expect(relatoDel(ceros, 4)).toContain(
+      '`add t1, t0, t0` recibe `t0` = 0 por un atajo que sale del registro EX/MEM, a la salida de la ALU. En el banco ya ponía lo mismo.',
+    );
+    const carga = configurar(['lw t0, 4(s0)', 'add t1, t0, t0', 'sw t1, 0(s0)'], {
+      datos: [1, 21],
+      registros: [{ banco: 'x', numero: 8, valor: 0x2000 }],
     });
-    expect(vacio.parada?.causa).toBe('fin');
-    const resFin = motorDeCanal.reducir(vacio, { tipo: 'ejecutar-todo' });
-    expect(resFin.estado).toBe(vacio);
-    expect(motorDeCanal.narrar(resFin.sucesos[0] ?? { tipo: 'ya-termino', ciclo: 0 }).texto).toContain(
-      'ya había terminado',
+    expect(relatoDel(carga, 4)).toEqual([
+      'Ciclo 4. No entra ninguna nueva y quedan 3 instrucciones dentro.',
+      '`lw t0, 4(s0)` está en MEM y lee 21 en la dirección 0x2004.',
+      '`add t1, t0, t0` necesita `t0`, y `lw t0, 4(s0)` todavía lo estaba trayendo de la memoria. Repite ID y por EX pasa un hueco.',
+    ]);
+    expect(relatoDel(carga, 7)).toContain('`sw t1, 0(s0)` está en MEM y escribe 42 en la dirección 0x2000.');
+    expect(relatoDel(carga, 8)).toContain('`sw t1, 0(s0)` llega a WB sin nada que escribir y termina.');
+  });
+
+  it('cuenta un salto con lo que sobra detrás, si es que sobra algo', () => {
+    const salto = ['beq zero, zero, fin', 'li t0, 1', 'li t1, 1', 'fin:', 'li t2, 1'];
+    expect(relatoDel(configurar(salto), 4)).toContain(
+      '`beq zero, zero, fin` salta a 0x100c, y no se ha sabido hasta que ha pasado por EX. 2 instrucciones que habían entrado detrás sobran.',
+    );
+    expect(relatoDel(configurar(salto, { resolucionDeSalto: 'id' }), 3)).toContain(
+      '`beq zero, zero, fin` salta a 0x100c, y no se ha sabido hasta que ha pasado por ID. 1 instrucción que había entrado detrás sobra.',
+    );
+    const bucle = configurar(['li t0, 2', 'bucle:', 'addi t0, t0, -1', 'bnez t0, bucle']);
+    expect(relatoDel(bucle, 6).some((frase) => frase.endsWith('No había entrado ninguna detrás.'))).toBe(
+      true,
+    );
+    const compara = configurar(['li t0, 1', 'bnez t0, fin', 'fin:', 'nop'], { resolucionDeSalto: 'id' });
+    expect(relatoDel(compara, 4)).toContain(
+      '`bnez t0, fin` compara en ID y necesita `t0`, que `li t0, 1` todavía estaba calculando. Repite ID y por EX pasa un hueco.',
     );
   });
 
-  it('permite avanzar con retirar-una y ejecutar-todo y examinar piezas existentes e inexistentes', () => {
-    const inicio = motorDeCanal.iniciar({
-      programa: ['addi t0, zero, 5', 'addi t1, zero, 6'].join('\n'),
-      registros: [
-        { banco: 'f', numero: 0, valor: 0x3f800000 },
-        { banco: 'x', numero: 0, valor: 99 },
-        { banco: 'x', numero: 5, valor: 2 },
-      ],
-      segmentado: true,
-      adelantamiento: true,
-      resolucionDeSalto: 'ex',
-      puertoUnicoDeMemoria: false,
-    });
-    expect(inicio.x[0]).toBe(0);
-    expect(inicio.x[5]).toBe(2);
-    const trasUna = motorDeCanal.reducir(inicio, { tipo: 'retirar-una' });
-    expect(trasUna.estado.contadores.retiradas).toBe(1);
-    expect(motorDeCanal.narrar(trasUna.sucesos[0] ?? { tipo: 'ya-termino', ciclo: 0 }).texto).toContain(
-      'retira 1 instrucción',
-    );
-    const trasTodo = motorDeCanal.reducir(trasUna.estado, { tipo: 'ejecutar-todo' });
-    expect(trasTodo.estado.parada?.causa).toBe('fin');
-    expect(motorDeCanal.examinar(trasTodo.estado, 'no-existe')).toBeNull();
-    expect(motorDeCanal.examinar(trasTodo.estado, 'inst-999')).toBeNull();
-    expect(motorDeCanal.examinar(trasTodo.estado, 'burbuja-999')).toBeNull();
-    expect(motorDeCanal.examinar(trasTodo.estado, 'reg-x-31')).toBeNull();
-    expect(motorDeCanal.examinar(trasTodo.estado, 'reg-f-0')?.valor).toContain('0x3f800000');
-    expect(motorDeCanal.examinar(trasTodo.estado, 'mem-ffff')).toBeNull();
-  });
-
-  it('las funciones de predicción de cada escena clasifican todos los casos posibles', () => {
-    const base = correrHastaElFin({
-      programa: 'addi t0, zero, 1',
-      segmentado: true,
-      adelantamiento: true,
-      resolucionDeSalto: 'ex',
-      puertoUnicoDeMemoria: false,
-    });
-    const f = (estado: EstadoDeCanal) => ({ estado, terminada: true });
-
-    const [e0, e1, e2, e3, e4, e5] = escenariosDeCanal;
-    if (e0.prediccion?.segun === 'las-dos-historias') {
-      expect(e0.prediccion.correcta([f({ ...base, ciclo: 1 }), f({ ...base, ciclo: 5 })])).toBe(2);
-      expect(e0.prediccion.correcta([f({ ...base, ciclo: 9 }), f({ ...base, ciclo: 25 })])).toBe(1);
-      expect(e0.prediccion.correcta([f({ ...base, ciclo: 20 }), f({ ...base, ciclo: 25 })])).toBe(0);
-    }
-    if (e1.prediccion?.segun === 'esta-historia') {
-      expect(
-        e1.prediccion.correcta([f({ ...base, contadores: { ...base.contadores, burbujasDatos: 0 } })]),
-      ).toBe(0);
-      expect(
-        e1.prediccion.correcta([f({ ...base, contadores: { ...base.contadores, burbujasDatos: 2 } })]),
-      ).toBe(1);
-      expect(
-        e1.prediccion.correcta([f({ ...base, contadores: { ...base.contadores, burbujasDatos: 6 } })]),
-      ).toBe(2);
-    }
-    if (e2.prediccion?.segun === 'las-dos-historias') {
-      const cero = f({ ...base, contadores: { ...base.contadores, burbujasDatos: 0 } });
-      const dos = f({ ...base, contadores: { ...base.contadores, burbujasDatos: 2 } });
-      const seis = f({ ...base, contadores: { ...base.contadores, burbujasDatos: 6 } });
-      expect(e2.prediccion.correcta([cero, seis])).toBe(0);
-      expect(e2.prediccion.correcta([dos, seis])).toBe(1);
-      expect(e2.prediccion.correcta([seis, seis])).toBe(2);
-    }
-    if (e3.prediccion?.segun === 'las-dos-historias') {
-      const cero = f({ ...base, contadores: { ...base.contadores, burbujasCargaUso: 0 } });
-      const una = f({ ...base, contadores: { ...base.contadores, burbujasCargaUso: 1 } });
-      expect(e3.prediccion.correcta([cero, cero])).toBe(0);
-      expect(e3.prediccion.correcta([una, cero])).toBe(1);
-      expect(e3.prediccion.correcta([una, una])).toBe(2);
-    }
-    if (e4.prediccion?.segun === 'las-dos-historias') {
-      const cero = f({ ...base, contadores: { ...base.contadores, instruccionesAnuladas: 0 } });
-      const una = f({ ...base, contadores: { ...base.contadores, instruccionesAnuladas: 1 } });
-      const dos = f({ ...base, contadores: { ...base.contadores, instruccionesAnuladas: 2 } });
-      expect(e4.prediccion.correcta([cero, cero])).toBe(0);
-      expect(e4.prediccion.correcta([dos, una])).toBe(1);
-      expect(e4.prediccion.correcta([dos, dos])).toBe(2);
-    }
-    if (e5.prediccion?.segun === 'las-dos-historias') {
-      const fallo = f({ ...base, parada: { causa: 'carga-desalineada', pc: 0x1000, direccion: 0x2001 } });
-      const dos = f({ ...base, contadores: { ...base.contadores, burbujasEstructurales: 2 } });
-      const cero = f({ ...base, contadores: { ...base.contadores, burbujasEstructurales: 0 } });
-      expect(e5.prediccion.correcta([fallo, cero])).toBe(0);
-      expect(e5.prediccion.correcta([dos, cero])).toBe(1);
-      expect(e5.prediccion.correcta([cero, cero])).toBe(2);
-    }
-  });
-
-  it('los invariantes detectan estados corruptos y cada escena alcanza el resultado esperado', () => {
-    const inicio = motorDeCanal.iniciar({
-      programa: ['addi t0, zero, 5', 'addi t1, zero, 6'].join('\n'),
-      segmentado: true,
-      adelantamiento: true,
-      resolucionDeSalto: 'ex',
-      puertoUnicoDeMemoria: false,
-    });
-    const paso2 = motorDeCanal.reducir(motorDeCanal.reducir(inicio, { tipo: 'ciclo' }).estado, {
-      tipo: 'ciclo',
-    }).estado;
-    // Invertimos orden entre IF y ID para comprobar invariante de orden
-    const invertido: EstadoDeCanal = {
-      ...paso2,
-      etapas: { ...paso2.etapas, id: paso2.etapas.if, if: paso2.etapas.id },
+  it('dice por qué se detiene el programa', () => {
+    const pararse = (programa: string): string => {
+      const fin = reducir(motorDeCanal.iniciar(configurar(programa)), { tipo: 'ejecutar-todo' });
+      return fin.sucesos.map((suceso) => narrar(suceso).texto).join(' ');
     };
-    expect(motorDeCanal.invariantes[0]?.seCumple(invertido)).toBe(false);
-    // Alteramos un registro para comprobar invariante de equivalencia arquitectónica
-    const regCorrupto: EstadoDeCanal = { ...paso2, x: paso2.x.map((v, i) => (i === 5 ? 999 : v)) };
-    expect(motorDeCanal.invariantes[1]?.seCumple(regCorrupto)).toBe(false);
-    // Reloj negativo
-    expect(motorDeCanal.invariantes[2]?.seCumple({ ...paso2, ciclo: -1 })).toBe(false);
-    // Burbujas desfasadas
-    expect(motorDeCanal.invariantes[3]?.seCumple({ ...paso2, totalBurbujasRegistradas: 99 })).toBe(false);
+    expect(pararse('lw t0, 1(zero)')).toBe(
+      'Pasan 5 ciclos, hasta el 5, y salen 0 instrucciones. La instrucción de 0x1000 lee en una dirección que no es múltiplo de su tamaño, 0x1, y el programa se detiene.',
+    );
+    expect(pararse('jr zero')).toContain('El programa manda buscar donde no hay código, en 0x0.');
+    expect(pararse('li t0, 6\njr t0')).toContain('salta a una dirección que no es múltiplo de 4, 0x6');
+    expect(pararse('lw t0, 0(zero)')).toContain('lee fuera de la memoria de datos');
+    expect(pararse('sw t0, 1(zero)')).toContain('escribe en una dirección que no es múltiplo de su tamaño');
+    expect(pararse('sw t0, 0(zero)')).toContain('escribe fuera de la memoria de datos');
+  });
+});
 
-    // Todas las escenas tienen ids únicos y terminan limpiamente
-    const ids = escenariosDeCanal.map((e) => e.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.at(-1)).toBe('libre');
+describe('las acciones', () => {
+  it('se describen antes de hacerlas', () => {
+    const estado = avanzar(configurar(['nop']), 2);
+    expect(motorDeCanal.describir({ tipo: 'ciclo' }, estado)).toBe('Pasa el ciclo 3');
+    expect(motorDeCanal.describir({ tipo: 'retirar-una' }, estado)).toBe(
+      'Sigue hasta que salga una instrucción',
+    );
+    expect(motorDeCanal.describir({ tipo: 'ejecutar-todo' }, estado)).toBe(
+      'Sigue hasta el final del programa',
+    );
+    expect(motorDeCanal.reloj?.describir(motorDeCanal.reloj.momento(estado))).toBe('ciclo 2');
   });
 
-  it('resuelve un bucle completo igual que el intérprete de referencia en todas las configuraciones', () => {
-    const programa = [
-      'li s0, 0x2000',
-      'addi t0, zero, 4',
-      'addi a0, zero, 0',
-      'bucle:',
-      'lw t1, 0(s0)',
-      'add a0, a0, t1',
-      'addi s0, s0, 4',
-      'addi t0, t0, -1',
-      'bnez t0, bucle',
-      'sw a0, 0(s0)',
-    ].join('\n');
-    const datos = [3, 5, 8, 13, 0];
-    const ens = ensamblar(programa);
-    expect(ens.correcto).toBe(true);
-    if (!ens.correcto) return;
-    const ref = ejecutar(ens.programa, crearMaquina(ens.programa, { datos }), 200);
+  it('retirar una avanza hasta la siguiente que termina, y ejecutar todo, hasta el final', () => {
+    const inicio = motorDeCanal.iniciar(configurar(['li t0, 1', 'li t1, 2', 'li t2, 3']));
+    const una = reducir(inicio, { tipo: 'retirar-una' });
+    expect([una.estado.ciclo, una.estado.cuentas.retiradas]).toEqual([5, 1]);
+    expect(una.sucesos.map((suceso) => narrar(suceso).texto)).toEqual([
+      'Pasan 5 ciclos, hasta el 5, y sale 1 instrucción.',
+    ]);
+    const todo = reducir(una.estado, { tipo: 'ejecutar-todo' });
+    expect(todo.estado).toEqual(correr(['li t0, 1', 'li t1, 2', 'li t2, 3']));
+  });
 
-    for (const adelantamiento of [true, false]) {
-      for (const resolucionDeSalto of ['ex', 'id'] as const) {
-        for (const puertoUnicoDeMemoria of [false, true]) {
-          const fin = correrHastaElFin(
-            {
-              programa,
-              datos,
-              segmentado: true,
-              adelantamiento,
-              resolucionDeSalto,
-              puertoUnicoDeMemoria,
-            },
-            300,
-          );
-          expect(fin.parada).toEqual(ref.parada);
-          expect(fin.contadores.retiradas).toBe(ref.retiradas);
-          expect(fin.x).toEqual(ref.x);
-          expect(fin.memoria).toEqual(ref.memoria);
-          expect(fin.x[10]).toBe(29);
-        }
-      }
+  it('un lote no se queda dando vueltas en un bucle infinito', () => {
+    const inicio = motorDeCanal.iniciar(configurar(['bucle:', 'j bucle']));
+    expect(reducir(inicio, { tipo: 'ejecutar-todo' }).estado.ciclo).toBe(400);
+  });
+
+  it('con el programa terminado o mal escrito no pasa nada y se dice por qué', () => {
+    const fin = correr(['nop']);
+    const otra = reducir(fin, { tipo: 'ciclo' });
+    expect(otra.estado).toBe(fin);
+    expect(otra.sucesos.map((suceso) => narrar(suceso))).toEqual([
+      {
+        texto: 'El programa ya se había detenido en el ciclo 5. Cambia algo o vuelve al principio.',
+        piezas: [],
+      },
+    ]);
+    const mal = motorDeCanal.iniciar(configurar(['nop', 'suma t0, t1']));
+    expect(motorDeCanal.siguiente(mal)).toBeNull();
+    const intento = reducir(mal, { tipo: 'retirar-una' });
+    expect(intento.estado).toBe(mal);
+    expect(intento.sucesos.map((suceso) => narrar(suceso).texto)).toEqual([
+      'No se puede ejecutar. En la línea 2: «suma» no es una instrucción del subconjunto de RISC-V de este laboratorio.',
+    ]);
+  });
+});
+
+describe('las piezas', () => {
+  const enMarcha = avanzar(
+    configurar(['lw t0, 0(s0)', 'add t1, t0, t0', 'sw t1, 4(s0)', 'li t2, 1'], {
+      datos: [21, 0],
+      registros: [{ banco: 'x', numero: 8, valor: 0x2000 }],
+    }),
+    5,
+  );
+
+  it('el cauce se compone de sus cinco etapas, los registros que las separan y los atajos', () => {
+    expect(ver(enMarcha, 'cauce').partes).toEqual([
+      'etapa-if',
+      'entre-if-id',
+      'etapa-id',
+      'entre-id-ex',
+      'etapa-ex',
+      'entre-ex-mem',
+      'etapa-mem',
+      'entre-mem-wb',
+      'etapa-wb',
+      'adelantamiento',
+    ]);
+    expect(ver(enMarcha, 'cauce').valor).toBe('4 instrucciones dentro');
+    expect(ver(correr(['nop']), 'cauce').valor).toBe('El programa ha terminado');
+  });
+
+  it('cada registro del cauce guarda lo que usa la etapa que tiene detrás', () => {
+    expect(ver(enMarcha, 'entre-if-id').valor).toBe('0x642223, de la dirección 0x1008');
+    expect(ver(enMarcha, 'entre-id-ex').valor).toBe('t0 = 0, t0 = 0');
+    expect(ver(enMarcha, 'entre-ex-mem').valor).toBe('La burbuja 1');
+    expect(ver(enMarcha, 'entre-mem-wb').valor).toBe('El valor 21');
+    const despues = reducir(reducir(enMarcha, { tipo: 'ciclo' }).estado, { tipo: 'ciclo' }).estado;
+    expect(ver(despues, 'entre-ex-mem').valor).toBe('La dirección 0x2004 y el valor 42');
+    expect(ver(despues, 'entre-id-ex').valor).toBe('Ningún registro que leer');
+    expect(ver(avanzar(configurar(['nop']), 1), 'entre-if-id').valor).toBe('Nada todavía');
+  });
+
+  it('una instrucción en EX enseña lo que leyó, lo que usa y lo que ha calculado', () => {
+    expect(ver(enMarcha, 'inst-2')).toMatchObject({
+      padre: 'etapa-ex',
+      valor: 'En EX',
+      partes: ['inst-2/a', 'inst-2/b', 'inst-2/resultado'],
+    });
+    expect(ver(enMarcha, 'inst-2/a')).toMatchObject({
+      valor: '21',
+      explicacion: 'Al pasar por ID, en `t0` ponía 0. Ha operado con 21, que llegó por un atajo.',
+      relaciones: [{ tipo: 'necesita', hacia: 'adelantamiento' }],
+    });
+    expect(ver(enMarcha, 'inst-2/resultado')).toMatchObject({
+      valor: '42',
+      relaciones: [{ tipo: 'copia', hacia: 'reg-x-6' }],
+    });
+    expect(ver(enMarcha, 'adelantamiento').valor).toBe('t0 = 21, t0 = 21');
+    expect(examinar(enMarcha, 'inst-3/a')).toBeNull();
+  });
+
+  it('una instrucción que espera dice a cuál', () => {
+    const antes = avanzar(enMarcha.configuracion, 4);
+    expect(ver(antes, 'inst-2')).toMatchObject({
+      valor: 'En ID, esperando',
+      relaciones: [{ tipo: 'espera', hacia: 'inst-1' }],
+    });
+    expect(ver(antes, 'inst-1/resultado').valor).toBe('21');
+    expect(ver(avanzar(enMarcha.configuracion, 3), 'inst-1/resultado').valor).toBe('Aún en la memoria');
+  });
+
+  it('una burbuja se mueve con su nombre y su motivo, y al salir queda en la lista', () => {
+    expect(ver(enMarcha, 'burbuja-1')).toMatchObject({
+      padre: 'etapa-mem',
+      valor: 'Una carga y su uso, ahora en MEM',
+      relaciones: [{ hacia: 'inst-1' }],
+    });
+    const fin = avanzar(enMarcha.configuracion, 50);
+    expect(ver(fin, 'burbuja-1')).toMatchObject({ padre: 'burbujas', valor: 'Una carga y su uso' });
+    expect(ver(fin, 'burbujas').partes).toEqual(['burbuja-1']);
+    expect(examinar(fin, 'burbuja-2')).toBeNull();
+    expect(examinar(fin, 'burbuja-1/a')).toBeNull();
+  });
+
+  it('un registro pendiente sabe quién lo va a escribir', () => {
+    expect(ver(enMarcha, 'reg-x-6')).toMatchObject({
+      valor: '0',
+      relaciones: [{ tipo: 'espera', hacia: 'inst-2' }],
+    });
+    expect(ver(enMarcha, 'reg-x-5')).toMatchObject({ valor: '21', relaciones: [] });
+    expect(examinar(enMarcha, 'reg-x-31')).toBeNull();
+    const flotante = correr(['fadd.s f1, f2, f2'], {
+      registros: [{ banco: 'f', numero: 2, valor: 0x3fc00000 }],
+    });
+    expect(ver(flotante, 'reg-f-1').valor).toBe('3 (0x40400000)');
+  });
+
+  it('las que han salido cuentan cuándo y cómo', () => {
+    const fin = correr(['beq zero, zero, fin', 'li t0, 1', 'fin:', 'lw t1, 2(zero)']);
+    expect(ver(fin, 'salida')).toMatchObject({
+      valor: '1 terminada y 2 tiradas',
+      partes: ['inst-1', 'inst-2', 'inst-3'],
+    });
+    expect(ver(fin, 'inst-1').valor).toBe('Terminada en el ciclo 5');
+    expect(ver(fin, 'inst-2').valor).toBe('Tirada en el ciclo 4');
+    expect(ver(fin, 'inst-4').padre).toBe('etapa-wb');
+  });
+
+  it('las cuentas reparten todos los ciclos', () => {
+    const fin = avanzar(enMarcha.configuracion, 50);
+    expect(ver(fin, 'cuentas')).toMatchObject({
+      valor: '9 ciclos entre 4 instrucciones: 2,25 por instrucción',
+      cifras: [
+        { nombre: 'Instrucciones terminadas', valor: '4' },
+        { nombre: 'Ciclos hasta que llegó la primera a WB', valor: '4' },
+        { nombre: 'Ciclos perdidos: una carga y su uso', valor: '1' },
+        { nombre: 'Valores que llegaron por un atajo', valor: '3' },
+        { nombre: 'Instrucciones tiradas', valor: '0' },
+      ],
+    });
+    expect(ver(avanzar(enMarcha.configuracion, 1), 'cuentas').valor).toBe(
+      '1 ciclo, ninguna instrucción terminada',
+    );
+  });
+
+  it('la memoria enseña las palabras con datos y las que se tocan', () => {
+    const fin = correr(['sw s0, 64(s0)'], {
+      datos: [5],
+      registros: [{ banco: 'x', numero: 8, valor: 0x2000 }],
+    });
+    expect(ver(fin, 'memoria').partes).toEqual(['mem-2000', 'mem-2040']);
+    expect(ver(fin, 'mem-2040')).toMatchObject({ valor: '8192', padre: 'memoria' });
+    expect(examinar(fin, 'mem-2004')).toBeNull();
+  });
+
+  it('no se inventa piezas', () => {
+    for (const id of ['', 'inst-0', 'inst-99', 'etapa-xx', 'entre-id-if', 'inst-1/c', 'burbuja-0'])
+      expect(examinar(enMarcha, id)).toBeNull();
+  });
+});
+
+describe('las preguntas de las escenas', () => {
+  const respuesta = (escena: EscenaDeCanal): readonly [string | undefined, string] => {
+    const dada = responderEscena(motorDeCanal, escena);
+    if (dada?.clase !== 'respondida') throw new Error(JSON.stringify(dada));
+    return [escena.prediccion?.opciones[dada.opcion], dada.explicacion];
+  };
+
+  it('se contestan con las cifras que salen del motor', () => {
+    expect(respuesta(cincoALaVez)).toEqual([
+      'En el 9',
+      expect.stringContaining('9 ciclos en total. De una en una son 25.'),
+    ]);
+    expect(respuesta(elDatoAunNoEsta)).toEqual([
+      '6, dos por cada una',
+      expect.stringContaining('tarda 15 ciclos en vez de 9'),
+    ]);
+    expect(respuesta(elAtajo)).toEqual(['Ninguno', expect.stringContaining('9 ciclos en vez de 15')]);
+    expect(respuesta(cargarYUsar)).toEqual(['1', expect.stringContaining('en medio se pierden 0')]);
+    expect(respuesta(nadieVigila)).toEqual(['0', expect.stringContaining('Con los dos `nop` queda 12.')]);
+    expect(respuesta(unaMemoriaParaDos)).toEqual(['2', expect.stringContaining('12 ciclos en vez de 10')]);
+    expect(respuesta(elSaltoQueVaciaLaTuberia)).toEqual([
+      '2',
+      expect.stringContaining('al final tardan 10 y 10'),
+    ]);
+  });
+
+  it('sus fotogramas van del principio al final de cada historia', () => {
+    for (const { id, configuracion, fotogramas, horizonte } of escenas) {
+      if (id === 'libre') continue;
+      const fin = avanzar(configuracion, horizonte);
+      expect([id, fin.parada?.causa, fotogramas.at(-1)]).toEqual([id, 'fin', fin.ciclo]);
     }
   });
+});
+
+describe('los invariantes', () => {
+  const estado = avanzar(configurar(['li t0, 1', 'li t1, 2', 'sw t0, 0(sp)', 'li t2, 3']), 3);
+  const cumple = (cual: number, otro: EstadoDeCanal): boolean | undefined =>
+    motorDeCanal.invariantes[cual]?.seCumple(otro);
+
+  it('notan un registro de más, dos instrucciones cambiadas de sitio y un ciclo sin explicar', () => {
+    expect([0, 1, 2].map((cual) => cumple(cual, estado))).toEqual([true, true, true]);
+    expect(cumple(0, { ...estado, x: estado.x.with(20, 1) })).toBe(false);
+    expect(
+      cumple(1, { ...estado, etapas: { ...estado.etapas, id: estado.etapas.ex, ex: estado.etapas.id } }),
+    ).toBe(false);
+    expect(cumple(2, { ...estado, ciclo: estado.ciclo + 1 })).toBe(false);
+  });
+
+  it('el primero se rompe donde nadie vigila, y solo ahí deja de exigirse', () => {
+    const [primero] = motorDeCanal.invariantes;
+    const roto = avanzar(nadieVigila.configuracion, 7);
+    expect([primero?.seCumple(roto), primero?.exigible?.(roto), primero?.exigible?.(estado)]).toEqual([
+      false,
+      false,
+      true,
+    ]);
+  });
+});
+
+it('la mesa cumple el contrato', () => {
+  expect(revisarMesa(mesaDeCanal, { estados: 60 })).toEqual([]);
 });

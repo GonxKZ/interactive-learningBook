@@ -72,6 +72,12 @@ const DE_LLVM: readonly (readonly [string, number])[] = [
   ['fneg.s fa0, fa1', 0x20b59553],
 ];
 
+function exigirCorrecto(fuente: string) {
+  const ensamblado = ensamblar(fuente);
+  if (!ensamblado.correcto) throw new Error(JSON.stringify(ensamblado.errores));
+  return ensamblado;
+}
+
 describe('el ensamblador', () => {
   it.each(DE_LLVM)('«%s» da la palabra de LLVM', (linea, palabra) => {
     expect(palabras(ensamblar(linea))).toEqual(hex(palabra));
@@ -237,5 +243,15 @@ describe('los errores del ensamblador', () => {
     expect(palabras(ensamblar('nop\n'.repeat(MAXIMO_DE_INSTRUCCIONES)))).toHaveLength(
       MAXIMO_DE_INSTRUCCIONES,
     );
+  });
+
+  it('recuerda cómo la escribió el lector, salvo si su línea da dos instrucciones', () => {
+    const { programa } = exigirCorrecto('bucle:  LI   t0,10   # diez\nbnez t0 ,bucle\nli t1, 0x12345678');
+    expect(programa.instrucciones.map(({ escrito }) => escrito)).toEqual([
+      'li t0, 10',
+      'bnez t0, bucle',
+      'lui t1, 0x12345',
+      'addi t1, t1, 1656',
+    ]);
   });
 });

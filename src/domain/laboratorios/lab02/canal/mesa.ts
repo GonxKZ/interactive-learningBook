@@ -1,40 +1,38 @@
-/**
- * Mesa `lab02/canal`: cauce segmentado clásico RISC-V de cinco etapas.
- */
+/** La mesa `lab02/canal`: el cauce de cinco etapas de los libros, ejecutando RISC-V. */
 import { registrar } from '../../nucleo/motor.ts';
 import type { FichaDeMesa, Mesa } from '../../nucleo/motor.ts';
-import { escenariosDeCanal } from './escenarios.ts';
+import { escenas } from './escenarios.ts';
 import { motorDeCanal } from './motor.ts';
 import type { AccionDeCanal, ConfiguracionDeCanal, EstadoDeCanal, SucesoDeCanal } from './tipos.ts';
 
-export const fichaDeCanal: FichaDeMesa = {
+const ficha: FichaDeMesa = {
   id: 'lab02/canal',
-  titulo: 'El cauce de cinco etapas',
+  titulo: 'Un cauce de cinco etapas',
   resumen:
-    'Ejecuta programas RISC-V en un cauce clásico de cinco etapas para ver latencia, caudal, riesgos de datos, control y puerto de memoria.',
+    'Un programa de RISC-V pasa por las cinco etapas de un procesador sencillo, ciclo a ciclo, y cada hueco que aparece dice quién lo ha causado.',
   representa: [
-    'Las cinco etapas clásicas (IF, ID, EX, MEM, WB), la lectura en la segunda mitad del ciclo tras escribir WB y el avance en paralelo ciclo a ciclo.',
-    'La semántica exacta del subconjunto RV32IMF sobre registros enteros, de coma flotante y memoria de datos, con excepciones precisas.',
-    'Los atajos de adelantamiento desde EX/MEM y MEM/WB, la burbuja inevitable de carga y uso, el vaciado por saltos tomados y el conflicto de puerto único.',
+    'Las cinco etapas (IF, ID, EX, MEM y WB) con los cuatro registros que las separan. Todas trabajan en el mismo ciclo.',
+    'Lo que hace cada instrucción. Los registros y la memoria acaban igual que si se ejecutara el programa de una en una, también cuando una instrucción falla.',
+    'Los riesgos de datos, de control y estructurales, los atajos que evitan parte de las esperas y cuántos ciclos se pierden por cada causa.',
   ],
   omite: [
-    'Cachés de instrucciones y de datos con fallos variables: aquí toda carga y búsqueda tarda un ciclo, lo que impide ver las detenciones largas que trata la mesa `fuera-de-orden`.',
-    'Unidades funcionales de varios ciclos para multiplicar o dividir: en este modelo didáctico todas las operaciones aritméticas completan EX en un ciclo para aislar los riesgos básicos del cauce.',
-    'Predicción dinámica de saltos: el cauce supone siempre no tomado (`pc + 4`); la predicción se estudia aparte en la mesa `prediccion`.',
+    'Las cachés: aquí la memoria contesta siempre en un ciclo. En un procesador real, una carga que falla en la caché para el cauce decenas o cientos de ciclos.',
+    'Las operaciones largas: una división tarda en EX lo mismo que una suma. Con latencias reales, un cauce así se pararía más y haría falta la mesa `fuera-de-orden` para verlo bien.',
+    'La predicción de saltos: IF sigue siempre por la instrucción de detrás. Los procesadores adivinan el salto, y eso está en la mesa `prediccion`.',
   ],
   fuentes: [
+    { recurso: 'lee-seshia-2025-embedded-systems-2ed', lugar: '§8.2.2, págs. 220-223, figs. 8.2 a 8.4' },
     { recurso: 'dive-into-systems-2020-c5-pipelining', lugar: '§5.7' },
-    { recurso: 'mutlu-eth-2021-lec15b-ooo', lugar: 'págs. 5-8' },
-    { recurso: 'berkeley-2026-cs61c-riscv-card', lugar: 'ruta de datos de cinco etapas' },
+    { recurso: '02-bakhvalov-2024-perf-book-2ed', lugar: '§3.2, págs. 39-41' },
+    { recurso: 'berkeley-2026-cs61c-riscv-card', lugar: '5-Stage Datapath Diagram, pág. 4' },
     { recurso: 'riscv-2026-isa-spec', lugar: 'cap. 2, págs. 31-38' },
-    { recurso: 'ref-patterson-hennessy-2020-cod-riscv', lugar: 'cap. 4, §§4.6-4.8' },
   ],
 };
 
 export const mesaDeCanal: Mesa<ConfiguracionDeCanal, EstadoDeCanal, AccionDeCanal, SucesoDeCanal> = {
-  ficha: fichaDeCanal,
+  ficha,
   motor: motorDeCanal,
-  escenarios: escenariosDeCanal,
+  escenarios: escenas,
 };
 
 export default registrar(mesaDeCanal);

@@ -215,8 +215,13 @@ export interface DatoEnMemoria {
   readonly id: IdPieza;
   readonly nombre: string;
   readonly tipo: string;
-  /** Desplazamiento respecto al inicio de su región. Las direcciones absolutas cambian en cada ejecución. */
+  /**
+   * Su dirección menos la del origen de su región: el primer byte del bloque o de la sección y, en la
+   * pila, el byte que sigue al marco más antiguo, así que ahí es negativo. Las direcciones absolutas
+   * cambian en cada ejecución.
+   */
   readonly desplazamiento: number;
+  /** Lo que ocupa; 0 si el lenguaje no deja saberlo, como en Python. */
   readonly bytes: number;
   readonly valor: string;
   /** Contenido en hexadecimal, en el orden en que está en memoria; `null` si el lenguaje no lo expone. */
@@ -227,10 +232,30 @@ export interface DatoEnMemoria {
   readonly estado: 'sin-inicializar' | 'vivo' | 'movido' | 'terminado';
 }
 
+/** Un trozo seguido de memoria, de `desde`, incluido, a `hasta`, sin incluir. Mismo origen que los datos. */
+export interface TramoDeMemoria {
+  readonly desde: number;
+  readonly hasta: number;
+}
+
+/** Un registro que la llamada guarda en la pila para reponerlo al volver. */
+export interface RegistroGuardado {
+  /** «rip» es la dirección de vuelta: por dónde sigue quien llamó. */
+  readonly registro: string;
+  readonly desplazamiento: number;
+  readonly bytes: number;
+}
+
 export interface MarcoDeLlamada {
+  /** Dura lo que dura la llamada: dos llamadas a la misma función nunca lo comparten. */
   readonly id: IdPieza;
   readonly funcion: string;
+  /** Si el ejemplo tiene varios archivos, el de `linea`. Por omisión, el del hilo. */
+  readonly archivo?: string;
   readonly linea: number;
+  /** Lo que ocupa el marco en la pila del hilo. Falta si el lenguaje no lo expone. */
+  readonly tramo?: TramoDeMemoria;
+  readonly guardados?: readonly RegistroGuardado[];
   readonly datos: readonly DatoEnMemoria[];
 }
 
@@ -240,6 +265,7 @@ export interface HiloDeEjecucion {
   readonly archivo: string;
   /** Línea que está a punto de ejecutar; `null` si está dentro de código ajeno o esperando. */
   readonly linea: number | null;
+  /** De la llamada más antigua a la que se está ejecutando, que va la última. */
   readonly pila: readonly MarcoDeLlamada[];
 }
 
@@ -253,6 +279,11 @@ export interface RegionDeMemoria {
 
 export interface BloqueDinamico {
   readonly id: IdPieza;
+  /**
+   * Distancia de su primer byte al principio del montón. Dos bloques con la misma ocuparon el mismo sitio,
+   * uno después de otro. Falta si el asignador lo ha puesto en otra zona o el lenguaje no lo expone.
+   */
+  readonly desplazamiento?: number;
   readonly bytes: number;
   readonly estado: 'reservado' | 'liberado';
   readonly contenido: readonly DatoEnMemoria[];
@@ -269,6 +300,13 @@ export interface InstanteDeEjecucion {
   readonly comentario: string | null;
 }
 
+/** Cómo terminó lo que se siguió con el depurador. */
+export type Desenlace =
+  | { readonly clase: 'termina'; readonly codigo: number }
+  | { readonly clase: 'muere-por'; readonly senal: string }
+  /** El programa seguía: se llegó al máximo de instantes. */
+  | { readonly clase: 'se-corta' };
+
 export interface Ejecucion {
   readonly id: IdEjemplo;
   readonly huella: string;
@@ -276,6 +314,7 @@ export interface Ejecucion {
   readonly generado: string;
   readonly herramientas: Readonly<Record<string, string>>;
   readonly instantes: readonly [InstanteDeEjecucion, ...InstanteDeEjecucion[]];
+  readonly desenlace?: Desenlace;
 }
 
 // — Rayos X ————————————————————————————————————————————————————————————————

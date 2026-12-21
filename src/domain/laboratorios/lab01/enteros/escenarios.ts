@@ -1,324 +1,291 @@
-/**
- * Ficha y escenas de la mesa `enteros` del laboratorio 1.
- *
- * Cada escena empieza justo antes del choque entre la intuición y los bits: las dos costuras del
- * círculo (acarreo frente a desbordamiento), la trampa de `-1 < 0u`, restar sumando el complemento,
- * extender con signo o con ceros, multiplicar en dos mitades y el mínimo sin opuesto.
- */
+/** Ficha y escenas de la mesa `enteros` del laboratorio 1. */
 import type { Escenario, FichaDeMesa } from '#dominio/laboratorios/nucleo/motor.ts';
-import { decimal, hexadecimal, leerConSigno } from '../comun/bits.ts';
-import type { AccionDeEnteros, ConfiguracionDeEnteros, EstadoDeEnteros } from './motor.ts';
+import { laQueSeCumple } from '../comun/apuestas.ts';
+import { decimal, hexadecimal, leerConSigno, mascara, type Signo } from '../comun/bits.ts';
+import type { AccionDeEnteros, ConfiguracionDeEnteros, EstadoDeEnteros } from './estado.ts';
 
 export type EscenarioDeEnteros = Escenario<ConfiguracionDeEnteros, EstadoDeEnteros, AccionDeEnteros>;
 
 export const fichaDeEnteros: FichaDeMesa = {
   id: 'lab01/enteros',
-  titulo: 'Los mismos bits, dos graduaciones',
+  titulo: 'Dos números en los mismos bits',
   resumen:
-    'Un registro de 8, 16, 32 o 64 bits leído a la vez sin signo, en complemento a dos, como instrucción x86-64 y como expresión de C23.',
+    'Un registro que se lee con signo y sin él a la vez, mientras el procesador opera con sus bits y C dice qué se puede dar por seguro.',
   representa: [
-    'La aritmética modular en 8, 16, 32 y 64 bits, con la suma y la resta avanzando bit a bit con su acarreo.',
-    'Las cuatro banderas CF, OF, SF y ZF de x86-64 contrastadas contra un procesador AMD Ryzen 9 8945HS en más de un millón de casos.',
-    'Las promociones enteras, las conversiones aritméticas habituales y la conducta indefinida de C23 en LP64, contrastadas contra GCC 15.2 y Clang 21 con UBSan.',
+    'Veinte operaciones con registros de 8, 16, 32 y 64 bits. Todas las parejas de 8 bits y más de un millón de casos de las demás dan los mismos bits y las mismas banderas que un Ryzen 9 8945HS.',
+    'Las cuatro banderas que un programa consulta después de una cuenta: acarreo (CF), desbordamiento (OF), signo (SF) y cero (ZF).',
+    'Lo que dice C23 de la misma cuenta con los tipos de Linux en x86-64: conversiones, valor y comportamiento indefinido, comprobado con GCC 15.2, Clang 21 y UBSan.',
   ],
   omite: [
-    'La latencia de cada instrucción, los saltos condicionales y el acceso a memoria: aquí solo miramos los registros y las banderas.',
-    'El resto de banderas de RFLAGS (paridad PF y acarreo auxiliar AF), que no intervienen en las comparaciones de enteros.',
+    'Cómo lo hace el circuito y lo que tarda. Aquí las columnas van de una en una. Un Zen 4 suma en un ciclo, multiplica en tres porque junta todas las copias a la vez y divide 64 bits en entre 10 y 18, así que saca varios bits en cada uno.',
+    'Las banderas de paridad (PF) y de acarreo auxiliar (AF), que no hacen falta para comparar números.',
+    'Dividir un número del doble de bits que el divisor, que es lo que admite DIV. Aquí A siempre se ensancha antes, como hacen los compiladores con dos operandos del mismo tipo.',
   ],
   fuentes: [
-    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§6.2.6.2, §6.3.1.1, §6.3.1.8 y §6.5' },
-    { recurso: 'intel-2026-sdm-vol1', lugar: 'tabla A-2 (banderas de estado)' },
-    { recurso: 'system-v-2025-amd64-psabi', lugar: 'fig. 3.1 (tipos escalares LP64)' },
-    { recurso: '06-1969-hoare-axiomatic-basis-computer-programming', lugar: '§2, tabla II' },
+    {
+      recurso: '04-especificacion-2024-wg14-c23-n3220',
+      lugar: '§6.2.6.2 ¶2, §6.3.1.1, §6.3.1.3, §6.3.1.8, §6.5.1 ¶5, §6.5.6 ¶6 y ¶7 y §6.5.8',
+    },
+    { recurso: 'intel-2026-sdm-vol1', lugar: 'apéndice A, tabla A-2' },
+    { recurso: 'system-v-2025-amd64-psabi', lugar: 'figura 3.1' },
+    { recurso: 'agner-fog-2025-instruction-tables', lugar: 'p. 127, Zen 4' },
   ],
 };
 
-export const unoMasQueElMaximo: EscenarioDeEnteros = {
+const conSignos = (
+  signo: Signo,
+  resto: Omit<ConfiguracionDeEnteros, 'signoA' | 'signoB'>,
+): ConfiguracionDeEnteros => ({ ...resto, signoA: signo, signoB: signo });
+
+const bits = (patron: bigint | null, anchura: number): string =>
+  patron === null ? 'nada' : `\`${hexadecimal(patron, anchura)}\``;
+
+const resultadoDe = ({ final }: EstadoDeEnteros): bigint | null => final?.resultado ?? null;
+
+const conSigno = (patron: bigint | null, anchura: number): string =>
+  patron === null ? 'nada' : decimal(leerConSigno(patron, anchura));
+
+const sinSigno = (patron: bigint | null): string => (patron === null ? 'nada' : decimal(patron));
+
+const unoMasQueElMaximo: EscenarioDeEnteros = {
   id: 'uno-mas-que-el-maximo',
   titulo: 'Uno más que el máximo',
   invitacion:
-    'Compara 127 + 1 con 255 + 1 en 8 bits, columna a columna. Mira qué bandera se enciende en cada suma.',
-  configuracion: {
-    anchura: 8,
-    operacion: 'add',
-    a: 0x7fn,
-    b: 1n,
-    signoA: 'con-signo',
-    signoB: 'con-signo',
-  },
+    'Dos sumas de 8 bits que se pasan del final: 127 + 1 y 255 + 1. Avanza columna a columna y mira qué costura de la rueda cruza la aguja en cada una.',
+  configuracion: conSignos('con-signo', { anchura: 8, operacion: 'add', a: 0x7fn, b: 1n }),
   comparar: {
-    rotulos: ['127 + 1 (0x7F + 0x01)', '255 + 1 (0xFF + 0x01)'],
-    configuracion: {
-      anchura: 8,
-      operacion: 'add',
-      a: 0xffn,
-      b: 1n,
-      signoA: 'sin-signo',
-      signoB: 'sin-signo',
-    },
+    rotulos: ['127 + 1', '255 + 1'],
+    configuracion: conSignos('con-signo', { anchura: 8, operacion: 'add', a: 0xffn, b: 1n }),
   },
-  horizonte: 10,
+  horizonte: 8,
   fotogramas: [0, 4, 8],
   prediccion: {
-    pregunta: '¿En qué suma se enciende el acarreo (CF) y en cuál el desbordamiento (OF)?',
+    pregunta: '¿Qué bandera avisa de que algo no ha cabido en cada suma?',
     opciones: [
-      'En 127 + 1 se enciende OF y no CF; en 255 + 1, al revés',
-      'En las dos sumas se encienden CF y OF a la vez',
-      'En 127 + 1 se enciende CF porque el resultado pasa a negativo',
+      'El acarreo en las dos, porque las dos se pasan del máximo',
+      'El desbordamiento en 127 + 1 y el acarreo en 255 + 1',
+      'Las dos banderas en las dos sumas',
     ],
     segun: 'las-dos-historias',
-    correcta: ([primera, segunda]) => {
-      const p = primera.estado.banderas;
-      const s = segunda.estado.banderas;
-      return p.of === 1 && p.cf === 0 && s.cf === 1 && s.of === 0 ? 0 : 1;
+    correcta: ([una, otra]) => {
+      const [p, s] = [una.estado.banderas, otra.estado.banderas];
+      return laQueSeCumple(
+        p.cf === 1 && p.of === 0 && s.cf === 1 && s.of === 0,
+        p.cf === 0 && p.of === 1 && s.cf === 1 && s.of === 0,
+        p.cf === 1 && p.of === 1 && s.cf === 1 && s.of === 1,
+      );
     },
-    explicacion: ([primera, segunda]) => {
-      const p = primera.estado;
-      const s = segunda.estado;
-      const res1 = p.resultado ?? 0n;
-      const res2 = s.resultado ?? 0n;
-      return `En 127 + 1 el patrón pasa a \`${hexadecimal(res1, 8)}\` (${decimal(res1)} sin signo, ${decimal(leerConSigno(res1, 8))} con signo): cruza la costura con signo (OF=${String(p.banderas.of)}) sin sacar acarreo (CF=${String(p.banderas.cf)}). En 255 + 1 pasa a \`${hexadecimal(res2, 8)}\`: saca acarreo (CF=${String(s.banderas.cf)}) y en complemento a dos hace −1 + 1 = 0, así que OF vale ${String(s.banderas.of)}.`;
+    explicacion: ([una, otra]) => {
+      const [p, s] = [una.estado, otra.estado];
+      const [rp, rs] = [resultadoDe(p), resultadoDe(s)];
+      return `Las dos banderas contestan a preguntas distintas. 127 + 1 da ${bits(rp, 8)}, que sin signo es ${sinSigno(rp)} y cabe (CF = ${String(p.banderas.cf)}), y con signo es ${conSigno(rp, 8)}, que no es la suma (OF = ${String(p.banderas.of)}). 255 + 1 da ${bits(rs, 8)}: sin signo se ha perdido un 256 (CF = ${String(s.banderas.cf)}), pero con signo esos bits eran −1 + 1, y ${conSigno(rs, 8)} es correcto (OF = ${String(s.banderas.of)}).`;
     },
   },
 };
 
-export const menosUnoFrenteACero: EscenarioDeEnteros = {
+const menosUno = (signoB: Signo): ConfiguracionDeEnteros => ({
+  anchura: 32,
+  operacion: 'cmp',
+  a: mascara(32),
+  b: 0n,
+  signoA: 'con-signo',
+  signoB,
+});
+
+const menosUnoFrenteACero: EscenarioDeEnteros = {
   id: 'menos-uno-frente-a-cero',
-  titulo: 'Menos uno frente a cero sin signo',
+  titulo: 'Menos uno frente a cero',
   invitacion:
-    'Compara −1 con 0 en 32 bits: los mismos bits, pero en una historia el 0 es unsigned int y en la otra es int.',
-  configuracion: {
-    anchura: 32,
-    operacion: 'cmp',
-    a: 0xffff_ffffn,
-    b: 0n,
-    signoA: 'con-signo',
-    signoB: 'sin-signo',
-  },
-  comparar: {
-    rotulos: ['−1 < 0u (mezcla con y sin signo)', '−1 < 0 (dos int)'],
-    configuracion: {
-      anchura: 32,
-      operacion: 'cmp',
-      a: 0xffff_ffffn,
-      b: 0n,
-      signoA: 'con-signo',
-      signoB: 'con-signo',
-    },
-  },
-  horizonte: 36,
+    'Un programa pregunta si −1 es menor que 0. En una historia el cero está escrito `0u`, sin signo, y en la otra `0`. El procesador hace la misma resta en las dos.',
+  configuracion: menosUno('sin-signo'),
+  comparar: { rotulos: ['-1 < 0u', '-1 < 0'], configuracion: menosUno('con-signo') },
+  horizonte: 33,
   fotogramas: [0, 33],
   prediccion: {
-    pregunta: '¿Qué devuelve en C23 la expresión `(int)-1 < 0u` frente a `(int)-1 < 0`?',
+    pregunta: '¿Qué contesta C en cada caso?',
     opciones: [
-      '0 en `(int)-1 < 0u` y 1 en `(int)-1 < 0`',
-      '1 en las dos, porque −1 siempre es menor que 0',
-      'Conducta indefinida al mezclar un entero con signo y otro sin signo',
+      'Que sí en los dos: −1 es menor que 0',
+      'Que no con `0u` y que sí con `0`',
+      'Con `0u` no se sabe, porque mezclar los dos tipos es comportamiento indefinido',
     ],
     segun: 'las-dos-historias',
-    correcta: ([mezcla, dosInt]) =>
-      mezcla.estado.veredictoC.valor === 0n && dosInt.estado.veredictoC.valor === 1n ? 0 : 1,
-    explicacion: ([mezcla, dosInt]) =>
-      `La máquina resta los mismos patrones y deja SF=${String(mezcla.estado.banderas.sf)}, OF=${String(mezcla.estado.banderas.of)} y CF=${String(mezcla.estado.banderas.cf)}. En C23, mezclar int y unsigned int convierte −1 en 4.294.967.295, así que −1 < 0u vale ${decimal(mezcla.estado.veredictoC.valor ?? 0n)}, mientras que con dos int vale ${decimal(dosInt.estado.veredictoC.valor ?? 0n)}.`,
+    correcta: ([mezcla, iguales]) => {
+      const [p, s] = [mezcla.estado.veredicto, iguales.estado.veredicto];
+      return laQueSeCumple(
+        p.valor === 1n && s.valor === 1n,
+        p.valor === 0n && s.valor === 1n,
+        p.veredicto === 'indefinida',
+      );
+    },
+    explicacion: ([mezcla, iguales]) => {
+      const { a, veredicto } = mezcla.estado;
+      return `Al mezclar un \`int\` con un \`unsigned int\`, C convierte los dos en \`unsigned int\`. Los bits de −1 leídos sin signo son ${decimal(a)}, que no es menor que 0, y la comparación vale ${sinSigno(veredicto.valor)}. Entre dos \`int\` vale ${sinSigno(iguales.estado.veredicto.valor)}. La resta y las banderas son iguales en las dos historias; lo que cambia es la bandera que mira el compilador.`;
+    },
   },
 };
 
-export const restarEsGirar: EscenarioDeEnteros = {
+const restarEsGirar: EscenarioDeEnteros = {
   id: 'restar-es-girar',
-  titulo: 'Restar es girar en sentido contrario',
+  titulo: 'Restar es girar',
   invitacion:
-    'Sigue 3 − 5 en 8 bits: primero se invierte el 5, luego entra un acarreo de 1 y se suma bit a bit.',
-  configuracion: {
-    anchura: 8,
-    operacion: 'sub',
-    a: 3n,
-    b: 5n,
-    signoA: 'con-signo',
-    signoB: 'con-signo',
-  },
-  horizonte: 12,
+    'Resta 3 − 5 con 8 bits. El procesador no sabe restar: le da la vuelta a los bits del 5, mete un 1 de acarreo y suma. Sigue la aguja.',
+  configuracion: conSignos('sin-signo', { anchura: 8, operacion: 'sub', a: 3n, b: 5n }),
+  horizonte: 9,
   fotogramas: [0, 1, 5, 9],
   prediccion: {
-    pregunta: '¿Qué patrón y qué banderas deja 3 − 5 en 8 bits al calcularlo como 3 + (~5) + 1?',
+    pregunta: '¿Qué queda en el registro si 3 − 5 se hace con números sin signo de 8 bits?',
     opciones: [
-      '0xFE (254 sin signo, −2 con signo), con CF=1 y OF=0',
-      '0xFE, con CF=0 y OF=1 porque el resultado es negativo',
-      '0x02, porque el procesador toma la diferencia en valor absoluto',
+      'Un 0, porque sin signo no hay nada más pequeño',
+      'Un 2: se pierde el signo y queda la diferencia',
+      'Los bits `0xFE`, que son 254 o −2 según quién los lea',
     ],
     segun: 'esta-historia',
-    correcta: ([final]) =>
-      final.estado.resultado === 0xfen && final.estado.banderas.cf === 1 && final.estado.banderas.of === 0
-        ? 0
-        : 1,
-    explicacion: ([final]) => {
-      const res = final.estado.resultado ?? 0n;
-      return `3 + \`0xFA\` + 1 da \`${hexadecimal(res, 8)}\`: leído sin signo cruzó el cero (CF=${String(final.estado.banderas.cf)}, pidió prestado), y en complemento a dos −2 cabe de sobra (OF=${String(final.estado.banderas.of)}).`;
+    correcta: ([{ estado }]) =>
+      laQueSeCumple(resultadoDe(estado) === 0n, resultadoDe(estado) === 2n, resultadoDe(estado) === 0xfen),
+    explicacion: ([{ estado }]) => {
+      const queda = resultadoDe(estado);
+      return `Desde el 3, la aguja retrocede cinco marcas, pasa por el 0 y se para en ${bits(queda, 8)}. Sin signo ahí pone ${sinSigno(queda)} y con signo, ${conSigno(queda, 8)}. El procesador no se queda en 0 ni se detiene; solo deja encendido el acarreo (CF = ${String(estado.banderas.cf)}) para quien quiera enterarse.`;
     },
   },
 };
 
-export const alEnsanchar: EscenarioDeEnteros = {
+const alEnsanchar: EscenarioDeEnteros = {
   id: 'al-ensanchar',
-  titulo: 'Al ensanchar de 8 a 32 bits',
+  titulo: 'Al ensanchar',
   invitacion:
-    'Parte del mismo byte 0xFB (−5 con signo, 251 sin signo) y ensánchalo a 32 bits con MOVSX y con MOVZX.',
-  configuracion: {
-    anchura: 8,
-    hasta: 32,
-    operacion: 'movsx',
-    a: 0xfbn,
-    b: 0n,
-    signoA: 'con-signo',
-    signoB: 'con-signo',
-  },
+    'El byte `0xFB` pasa de 8 a 32 bits con dos instrucciones distintas. Mira qué ponen en los 24 bits nuevos.',
+  configuracion: conSignos('con-signo', { anchura: 8, hasta: 32, operacion: 'movsx', a: 0xfbn, b: 0n }),
   comparar: {
-    rotulos: ['MOVSX (extensión de signo)', 'MOVZX (extensión de ceros)'],
-    configuracion: {
-      anchura: 8,
-      hasta: 32,
-      operacion: 'movzx',
-      a: 0xfbn,
-      b: 0n,
-      signoA: 'sin-signo',
-      signoB: 'sin-signo',
-    },
+    rotulos: ['MOVSX', 'MOVZX'],
+    configuracion: conSignos('sin-signo', { anchura: 8, hasta: 32, operacion: 'movzx', a: 0xfbn, b: 0n }),
   },
-  horizonte: 4,
+  horizonte: 1,
   fotogramas: [0, 1],
   prediccion: {
-    pregunta: '¿Qué bits aparecen en los 24 bits altos al ensanchar 0xFB de 8 a 32 bits?',
+    pregunta: '¿Con qué se rellenan los bits nuevos?',
     opciones: [
-      'Unos con MOVSX (conserva −5) y ceros con MOVZX (conserva 251)',
-      'Ceros en las dos instrucciones, con el bit de signo movido al bit 31',
-      'Unos en las dos instrucciones porque el bit 7 de 0xFB es 1',
+      'Con ceros en los dos casos, que es como no añadir nada',
+      'Con unos en el primero y con ceros en el segundo',
+      'Con unos en los dos, porque el bit más alto de `0xFB` es 1',
     ],
     segun: 'las-dos-historias',
-    correcta: ([conSigno, sinSigno]) =>
-      conSigno.estado.resultado === 0xffff_fffbn && sinSigno.estado.resultado === 0xfbn ? 0 : 1,
-    explicacion: ([conSigno, sinSigno]) => {
-      const r1 = conSigno.estado.resultado ?? 0n;
-      const r2 = sinSigno.estado.resultado ?? 0n;
-      return `MOVSX copia el bit de signo (1) en los 24 bits nuevos y produce \`${hexadecimal(r1, 32)}\` (${decimal(leerConSigno(r1, 32))}), mientras que MOVZX rellena con ceros y da \`${hexadecimal(r2, 32)}\` (${decimal(r2)}).`;
+    correcta: ([copia, ceros]) => {
+      const altos = (estado: EstadoDeEnteros): bigint => (resultadoDe(estado) ?? 0n) >> 8n;
+      const [p, s] = [altos(copia.estado), altos(ceros.estado)];
+      return laQueSeCumple(
+        p === 0n && s === 0n,
+        p === mascara(24) && s === 0n,
+        p === mascara(24) && s === mascara(24),
+      );
+    },
+    explicacion: ([copia, ceros]) => {
+      const [p, s] = [resultadoDe(copia.estado), resultadoDe(ceros.estado)];
+      return `\`0xFB\` puede ser −5 o 251, y cada instrucción conserva uno de los dos. MOVSX copia el bit de signo y da ${bits(p, 32)}, que sigue siendo ${conSigno(p, 32)}. MOVZX mete ceros y da ${bits(s, 32)}, que sigue siendo ${sinSigno(s)}. Poner ceros a un número negativo lo convertiría en positivo.`;
     },
   },
 };
 
-export const multiplicarSinSitio: EscenarioDeEnteros = {
+const multiplicarSinSitio: EscenarioDeEnteros = {
   id: 'multiplicar-sin-sitio',
-  titulo: 'Multiplicar en dos mitades',
+  titulo: 'Multiplicar sin sitio',
   invitacion:
-    'Multiplica 0xF0 por 2 en 8 bits con MUL (sin signo: 240 × 2) y con IMUL (con signo: −16 × 2). Compara las dos mitades.',
-  configuracion: {
-    anchura: 8,
-    operacion: 'mul',
-    a: 0xf0n,
-    b: 2n,
-    signoA: 'sin-signo',
-    signoB: 'sin-signo',
-  },
+    'Los mismos dos bytes, `0xF0` y `0xFE`, se multiplican sin signo (240 × 254) y con signo (−16 × −2). El producto puede necesitar el doble de bits, así que se reparte en dos registros. Cuenta las vueltas que da la aguja.',
+  configuracion: conSignos('sin-signo', { anchura: 8, operacion: 'mul', a: 0xf0n, b: 0xfen }),
   comparar: {
-    rotulos: ['MUL (240 × 2 sin signo)', 'IMUL (−16 × 2 con signo)'],
-    configuracion: {
-      anchura: 8,
-      operacion: 'imul',
-      a: 0xf0n,
-      b: 2n,
-      signoA: 'con-signo',
-      signoB: 'con-signo',
-    },
+    rotulos: ['240 × 254 con MUL', '−16 × −2 con IMUL'],
+    configuracion: conSignos('con-signo', { anchura: 8, operacion: 'imul', a: 0xf0n, b: 0xfen }),
   },
-  horizonte: 4,
-  fotogramas: [0, 1],
+  horizonte: 8,
+  fotogramas: [0, 2, 7, 8],
   prediccion: {
-    pregunta: '¿En qué se parecen y en qué difieren MUL e IMUL sobre los mismos bits 0xF0 y 0x02?',
+    pregunta: '¿En qué se distinguen los dos productos?',
     opciones: [
-      'Los 8 bits bajos son 0xE0 en las dos; cambia la mitad alta y solo MUL enciende CF y OF',
-      'Las dos mitades son distintas porque MUL e IMUL usan multiplicadores diferentes',
-      'Las dos encienden CF y OF porque 0xF0 es mayor que 127',
+      'En los dos registros: 60.960 y 32 no se parecen en nada',
+      'Solo en la mitad alta; la baja es la misma',
+      'En nada: con los mismos bits sale lo mismo',
     ],
     segun: 'las-dos-historias',
-    correcta: ([sinSigno, conSigno]) => {
-      const s = sinSigno.estado;
-      const c = conSigno.estado;
-      return s.resultado === c.resultado && s.alto !== c.alto && s.banderas.cf === 1 && c.banderas.cf === 0
-        ? 0
-        : 1;
+    correcta: ([sin, con]) => {
+      const [p, s] = [sin.estado.final, con.estado.final];
+      const [baja, alta] = [p?.resultado === s?.resultado, p?.otraMitad === s?.otraMitad];
+      return laQueSeCumple(!baja && !alta, baja && !alta, baja && alta);
     },
-    explicacion: ([sinSigno, conSigno]) => {
-      const s = sinSigno.estado;
-      const c = conSigno.estado;
-      return `En los dos casos los 8 bits bajos son \`${hexadecimal(s.resultado ?? 0n, 8)}\`, pero la mitad alta vale \`${hexadecimal(s.alto ?? 0n, 8)}\` en MUL (480 no cabe en 8 bits, CF=OF=${String(s.banderas.cf)}) y \`${hexadecimal(c.alto ?? 0n, 8)}\` en IMUL (−32 sí cabe en 8 bits con signo, CF=OF=${String(c.banderas.cf)}).`;
+    explicacion: ([sin, con]) => {
+      const [p, s] = [sin.estado.final, con.estado.final];
+      return `La mitad alta cuenta las vueltas completas de la aguja: ${sinSigno(p?.otraMitad ?? null)} con MUL y ${conSigno(s?.otraMitad ?? null, 8)} con IMUL, porque la última copia se resta y deshace todas las demás. La baja dice dónde se para, y es la misma marca, ${bits(p?.resultado ?? null, 8)}. Por eso, cuando un compilador solo quiere la mitad baja, usa la misma instrucción con signo y sin él.`;
     },
   },
 };
 
-export const menosElMinimo: EscenarioDeEnteros = {
-  id: 'menos-el-minimo',
-  titulo: 'Negar el entero más negativo',
+const dividirNoEsDesplazar: EscenarioDeEnteros = {
+  id: 'dividir-no-es-desplazar',
+  titulo: 'Dividir entre dos no es desplazar',
   invitacion:
-    'Niega el mínimo con signo en 32 bits (INT_MIN) y compáralo con negar −128 en un signed char de 8 bits.',
-  configuracion: {
-    anchura: 32,
-    operacion: 'neg',
-    a: 0x8000_0000n,
-    b: 0n,
-    signoA: 'con-signo',
-    signoB: 'con-signo',
-  },
+    'Mover los bits una posición a la derecha es dividir entre dos, o eso se dice. Pruébalo con −7: a un lado se divide y al otro se desplaza.',
+  configuracion: conSignos('con-signo', { anchura: 8, operacion: 'idiv', a: 0xf9n, b: 2n }),
   comparar: {
-    rotulos: ['−INT_MIN (32 bits, int)', '−(−128) (8 bits, signed char)'],
-    configuracion: {
-      anchura: 8,
-      operacion: 'neg',
-      a: 0x80n,
-      b: 0n,
-      signoA: 'con-signo',
-      signoB: 'con-signo',
+    rotulos: ['-7 / 2', '-7 >> 1'],
+    configuracion: conSignos('con-signo', { anchura: 8, operacion: 'sar', a: 0xf9n, b: 1n }),
+  },
+  horizonte: 10,
+  fotogramas: [0, 1, 10],
+  prediccion: {
+    pregunta: '¿Cuánto da cada una?',
+    opciones: ['−3 las dos', '−4 las dos', '−3 la división y −4 el desplazamiento'],
+    segun: 'las-dos-historias',
+    correcta: ([division, desplazamiento]) => {
+      const valor = (estado: EstadoDeEnteros): bigint => leerConSigno(resultadoDe(estado) ?? 0n, 8);
+      const [p, s] = [valor(division.estado), valor(desplazamiento.estado)];
+      return laQueSeCumple(p === -3n && s === -3n, p === -4n && s === -4n, p === -3n && s === -4n);
+    },
+    explicacion: ([division, desplazamiento]) => {
+      const [p, s] = [division.estado.final, desplazamiento.estado.final];
+      return `−7 entre 2 es −3,5 y hay que redondear. La división se acerca al cero y da ${conSigno(p?.resultado ?? null, 8)}, con ${conSigno(p?.otraMitad ?? null, 8)} de resto. El desplazamiento tira el bit que sobra, que siempre vale 1 o nada, y por eso baja: da ${conSigno(s?.resultado ?? null, 8)}. Con números positivos coinciden, y de ahí viene la costumbre. Un compilador que cambia la división por un desplazamiento tiene que sumar antes 1 a los negativos.`;
     },
   },
-  horizonte: 36,
+};
+
+const menosElMinimo: EscenarioDeEnteros = {
+  id: 'menos-el-minimo',
+  titulo: 'El número que no tiene opuesto',
+  invitacion:
+    'El menor `int` es −2.147.483.648 y no hay ningún +2.147.483.648. Cámbiale el signo. Al lado, lo mismo con el menor `signed char`, −128.',
+  configuracion: conSignos('con-signo', { anchura: 32, operacion: 'neg', a: 0x8000_0000n, b: 0n }),
+  comparar: {
+    rotulos: ['El menor int', 'El menor signed char'],
+    configuracion: conSignos('con-signo', { anchura: 8, operacion: 'neg', a: 0x80n, b: 0n }),
+  },
+  horizonte: 33,
   fotogramas: [0, 1, 33],
   prediccion: {
-    pregunta: '¿Qué pasa al negar el menor entero con signo en la CPU y en C23?',
+    pregunta: '¿En cuál de los dos puede confiar un programa de C?',
     opciones: [
-      'En la CPU queda el mismo patrón con OF=1; en C23 es indefinido en int pero vale +128 en signed char',
-      'En las dos historias la CPU devuelve el valor positivo porque suma uno al complemento',
-      'En las dos historias es conducta indefinida en C23 porque el mínimo nunca tiene opuesto',
+      'En ninguno: los dos se quedan como estaban',
+      'En el `int`, que es más ancho',
+      'En el `signed char`',
     ],
     segun: 'las-dos-historias',
-    correcta: ([int32, char8]) => {
-      const e32 = int32.estado;
-      const e8 = char8.estado;
-      return e32.resultado === e32.a &&
-        e32.banderas.of === 1 &&
-        e32.veredictoC.veredicto === 'indefinida' &&
-        e8.veredictoC.veredicto === 'definida' &&
-        e8.veredictoC.valor === 128n
-        ? 0
-        : 1;
+    correcta: ([entero, caracter]) => {
+      const [p, s] = [
+        entero.estado.veredicto.veredicto === 'definida',
+        caracter.estado.veredicto.veredicto === 'definida',
+      ];
+      return laQueSeCumple(!p && !s, p && !s, !p && s);
     },
-    explicacion: ([int32, char8]) => {
-      const e32 = int32.estado;
-      const e8 = char8.estado;
-      return `En x86-64, negar \`${hexadecimal(e32.a, 32)}\` vuelve a dar \`${hexadecimal(e32.resultado ?? 0n, 32)}\` con OF=${String(e32.banderas.of)}, y en C23 negar un int con valor INT_MIN es conducta indefinida. En cambio, un signed char con valor −128 se promueve primero a int, donde −(−128) vale ${decimal(e8.veredictoC.valor ?? 0n)} sin desbordar.`;
+    explicacion: ([entero, caracter]) => {
+      const [p, s] = [entero.estado, caracter.estado];
+      return `En el procesador los dos se quedan como estaban, ${bits(resultadoDe(p), 32)} y ${bits(resultadoDe(s), 8)}, con el desbordamiento encendido. C es otra cosa. Antes de cambiar de signo un \`signed char\` lo convierte en \`int\`, donde ${sinSigno(s.veredicto.valor)} cabe de sobra. Con un \`int\` no hay conversión que lo salve, y el resultado es comportamiento indefinido.`;
     },
   },
 };
 
-export const libreDeEnteros: EscenarioDeEnteros = {
+const libre: EscenarioDeEnteros = {
   id: 'libre',
-  titulo: 'Mesa libre de enteros',
+  titulo: 'A tu aire',
   invitacion:
-    'Pulsa cualquier bit de A o B, cambia la operación o el signo en C y observa a la vez las banderas y el veredicto.',
-  configuracion: {
-    anchura: 8,
-    operacion: 'add',
-    a: 0x05n,
-    b: 0xfbn,
-    signoA: 'con-signo',
-    signoB: 'con-signo',
-  },
-  horizonte: 12,
+    'Pulsa cualquier bit, escribe un número, cambia la operación, la anchura o el tipo que tiene en C cada operando. Prueba a encender el acarreo sin encender el desbordamiento, y al revés.',
+  configuracion: conSignos('con-signo', { anchura: 8, operacion: 'add', a: 5n, b: 0xfbn }),
+  horizonte: 400,
   fotogramas: [0, 8],
 };
 
@@ -328,6 +295,7 @@ export const escenariosDeEnteros: readonly [EscenarioDeEnteros, ...EscenarioDeEn
   restarEsGirar,
   alEnsanchar,
   multiplicarSinSitio,
+  dividirNoEsDesplazar,
   menosElMinimo,
-  libreDeEnteros,
+  libre,
 ];

@@ -1,16 +1,20 @@
 {
   "id": "sin-sistema-operativo/ayudas",
-  "huella": "63a3e5de97faa475d5109ce26c80bcf47a7c55eacace524b8d7c0b628e2624a8",
+  "huella": "70d8655ec1f9ee11203004db569e62ac95158bdac0148c639c30a38d9234724e",
   "huellas": {
-    "manifiesto": "66a2d75994dadbbfba08b479fa923d699eeb40b646e0854393874d7453d145a8",
+    "manifiesto": "2f2df64c8bb70afcecc21000501f6c126dc2670df08ee343bc4398a9d0536d02",
     "archivos": [
       {
         "nombre": "ayudas.c",
         "huella": "f7d2d59c12cc42d087eeddd98f38acf0a46e3669b36976ba93a18d4162590517"
+      },
+      {
+        "nombre": "decimo.c",
+        "huella": "9317e14999d8db22d70474873ee5863885c0be0369b2c01972ebb03e2b5483a6"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:57:43.858Z",
+  "ejecutado": "2026-12-21T23:08:10.261Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -40,6 +44,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "<vaciar>: __aeabi_memclr4\n<dividir32>: __aeabi_uidiv\n<dividir64>: __aeabi_uldivmod\n<multiplicar64>: __aeabi_lmul\n<sumar_float>: __aeabi_fadd\n<sumar_double>: __aeabi_dadd\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-la-f",
+      "orden": "clang --target=thumbv7em-none-eabihf -mcpu=cortex-m4 -std=c23 -Os -ffreestanding -c decimo.c && llvm-objdump -dr --no-show-raw-insn decimo.o | awk '/>:/ { f = $2 } /R_ARM/ { print f, $NF } /vadd/ { print f, \"una instrucción, vadd.f32\" }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<sin_f>: __aeabi_f2d\n<sin_f>: __aeabi_dadd\n<sin_f>: __aeabi_d2f\n<con_f>: una instrucción, vadd.f32\n",
       "errores": ""
     }
   ]

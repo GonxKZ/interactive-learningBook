@@ -1,6 +1,6 @@
 {
   "id": "sin-sistema-operativo/entero-pequeno",
-  "huella": "8dc08930d5678fa65a3cc47917ae76137b2701b79b8fd0cecbc035324ec3d9d4",
+  "huella": "faa95b07032023e1df91763563d24a5546cc5c24224cb844d79d85e5f03fc4b7",
   "huellas": {
     "manifiesto": "c0cb84df3f6331673dcab2774df7947fc55166b28dbbedef720f661d45b6ce11",
     "archivos": [
@@ -30,7 +30,7 @@
       },
       {
         "nombre": "emular.py",
-        "huella": "5a66bec82ab8e49eb705de23b51034d56b1ddb09c29421607eb688c44c9409f8"
+        "huella": "b828df5befdff9aac3af5bc123826101a0c70ca1bae2d36434450f07e7ac6f99"
       },
       {
         "nombre": "traza.txt",
@@ -42,7 +42,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:00:10.182Z",
+  "ejecutado": "2026-12-21T23:08:11.119Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",

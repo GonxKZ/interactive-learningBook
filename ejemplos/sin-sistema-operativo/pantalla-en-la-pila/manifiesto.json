@@ -9,7 +9,8 @@
     "arranque.c",
     "enlazado.ld",
     "emular.py",
-    "traza.txt"
+    "traza.txt",
+    "traza-pila-abajo.txt"
   ],
   "pasos": [
     {
@@ -52,6 +53,17 @@
       "espera": {
         "clase": "avisa",
         "diagnostico": "stack frame size"
+      }
+    },
+    {
+      "id": "pila-abajo",
+      "titulo": "El mismo programa con la pila en la parte de abajo de la SRAM y la caja encima",
+      "orden": "sed -e 's/ORIGIN = 0x20000000, LENGTH = 8K/ORIGIN = 0x200017F8, LENGTH = 8K - 6136/' -e 's/ORIGIN(SRAM) + LENGTH(SRAM)/ORIGIN(SRAM)/' enlazado.ld > abajo.ld && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,abajo.ld principal.c dibujar.c enviar.c arranque.c -o abajo.elf && head -n 1 traza-pila-abajo.txt | sha256sum --check --quiet && tail -n +2 traza-pila-abajo.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fallo al tocar 0x1ffffff0"
+        }
       }
     }
   ],

@@ -1,8 +1,8 @@
 {
   "id": "sin-sistema-operativo/pantalla-en-la-pila",
-  "huella": "5131534fa9ad8449d2cf82e50ca1bf29e2ac2bc951616d5593b3d4aabd4aa354",
+  "huella": "f0bbde8f9bb9f408e59446e2177c631758127a3e0b4415b1c4b7d5d90fbf3777",
   "huellas": {
-    "manifiesto": "3ff513d4b46cd3dbb9649ed6770436a97177cfcd9cac1b70df379da00920722e",
+    "manifiesto": "d82b661782b3fc37c5301ed41050fd498c10e67c8d1473a57c9dd0a2c3818bae",
     "archivos": [
       {
         "nombre": "dibujar.c",
@@ -30,15 +30,19 @@
       },
       {
         "nombre": "emular.py",
-        "huella": "5a66bec82ab8e49eb705de23b51034d56b1ddb09c29421607eb688c44c9409f8"
+        "huella": "b828df5befdff9aac3af5bc123826101a0c70ca1bae2d36434450f07e7ac6f99"
       },
       {
         "nombre": "traza.txt",
         "huella": "756b39ea585b3426b5b7cd4570ed4eaf40681d71c1e85c6ba294dca1029e3537"
+      },
+      {
+        "nombre": "traza-pila-abajo.txt",
+        "huella": "2704d707667423f166527c2b44f49a4ac1a8376adb7b2992558dcd06853ae9d9"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:00:11.965Z",
+  "ejecutado": "2026-12-21T23:08:13.134Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -77,6 +81,14 @@
       "senal": null,
       "salida": "",
       "errores": "dibujar.c:3:6: warning: stack frame size (6152) exceeds limit (1024) in 'dibujar' [-Wframe-larger-than]\n    3 | void dibujar(void) {\n      |      ^\n1 warning generated.\n"
+    },
+    {
+      "id": "pila-abajo",
+      "orden": "sed -e 's/ORIGIN = 0x20000000, LENGTH = 8K/ORIGIN = 0x200017F8, LENGTH = 8K - 6136/' -e 's/ORIGIN(SRAM) + LENGTH(SRAM)/ORIGIN(SRAM)/' enlazado.ld > abajo.ld && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,abajo.ld principal.c dibujar.c enviar.c arranque.c -o abajo.elf && head -n 1 traza-pila-abajo.txt | sha256sum --check --quiet && tail -n +2 traza-pila-abajo.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fallo al tocar 0x1ffffff0, en la instrucción de 0x08000084\nquietas, en 0x20001ff8: 0x53752bd2\n",
+      "errores": ""
     }
   ]
 }

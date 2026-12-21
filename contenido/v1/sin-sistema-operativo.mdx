@@ -1,0 +1,572 @@
+Las partículas del segundo capítulo llevan dos números enteros, la casilla y el sentido. Una caja con 32 partículas ocupa entonces 256 bytes. Esta función guarda una copia de la caja, por si hay que volver al paso anterior.
+
+<Codigo ejemplo="sin-sistema-operativo/copia" archivo="copia.c" />
+
+La línea 11 da a `copia` el valor de `original`. Con una `struct`, `=` copia todos los miembros de una vez, y aquí el único miembro es el array de las 32 partículas.
+
+Queremos meterla en un chip que no lleva sistema operativo. Su procesador es un Cortex-M4 de Arm. Clang la compila para él sin una queja, y luego hay que enlazar, que es juntar los archivos compilados en un ejecutable y dar a cada función su dirección. De eso se encarga el <T id="enlazador" adelanto="el programa que junta los archivos compilados en un ejecutable y decide en qué dirección queda cada cosa">enlazador</T>. En ese chip no hay biblioteca de C, así que solo le damos `copia.o`.
+
+<Predice id="enlazar-la-copia" pregunta="¿Qué contesta el enlazador?">
+  <Opcion>Nada. La función no usa nada de fuera, así que enlaza</Opcion>
+  <Opcion>Que falta `main`</Opcion>
+  <Opcion correcta>Que falta una función que no aparece en el programa</Opcion>
+  <Opcion>Que 256 bytes son demasiados para el chip</Opcion>
+  <Respuesta>Pide `__aeabi_memcpy4`. Búscala en el código de arriba. No está, porque la ha puesto el compilador.</Respuesta>
+</Predice>
+
+<Salida ejemplo="sin-sistema-operativo/copia" paso="enlazar" />
+
+## De dónde ha salido esa llamada
+
+<Desarrolla tema="el-memcpy-que-nadie-pidio" />
+
+Lo cuentan las instrucciones que escribió Clang.
+
+<Salida ejemplo="sin-sistema-operativo/copia" paso="instrucciones" />
+
+A la izquierda va la dirección de cada instrucción, después sus bytes y al final cómo se lee. `push {r7, lr}` guarda en la pila dos registros. Uno de ellos, `lr`, tiene la <T id="direccion-de-vuelta">dirección de vuelta</T>. `mov.w r2, #0x100` pone 256 en `r2`. En `r0` y `r1` ya estaban las dos direcciones, la de la copia y la del original, porque <Epi c="abi">en Arm los cuatro primeros argumentos de una función viajan en los registros `r0` a `r3`</Epi> <F id="arm-2026-aapcs32" en="§6.1.1, p. 18" />. Con los tres datos en su registro, `bl` llama a otra función.
+
+Todavía no se sabe en qué dirección estará esa función, así que el compilador deja la llamada a medias y apunta debajo el nombre que falta. El enlazador tiene que completarla y no encuentra a nadie que se llame así.
+
+Los tres datos son adónde, desde dónde y cuántos bytes, que son los argumentos de `memcpy`. Clang usa tres nombres para la misma tarea, y elige según lo que sabe de las direcciones.
+
+<Salida ejemplo="sin-sistema-operativo/copia" paso="alineacion" />
+
+Un `int` está en una dirección múltiplo de 4 y un `long long`, en una múltiplo de 8. Quien copie sabiendo eso puede hacerlo por palabras en lugar de byte a byte. Lo del principio, `aeabi`, quiere decir *Arm embedded ABI*, el conjunto de acuerdos entre compiladores y bibliotecas para los chips de Arm.
+
+¿Por qué llama a una función, en vez de escribir él mismo las instrucciones de la copia? Con cajas pequeñas las escribe.
+
+<Salida ejemplo="sin-sistema-operativo/copia" paso="umbral" />
+
+Para copiar ocho partículas, Clang escribe seis instrucciones que leen y escriben varios registros de golpe. Si hiciera lo mismo con 32 partículas, cada `=` del programa llevaría detrás una ristra de instrucciones. Una llamada ocupa siempre lo mismo. <Epi c="implementacion">El corte entre 64 y 72 bytes es una decisión de Clang 21 para este procesador y con `-Os`.</Epi> Otro compilador lo pondrá en otro lado.
+
+En tu ordenador, esta función enlaza a la primera, porque la biblioteca de C trae un `memcpy`. Estaba allí, el enlazador lo encontró y nadie te avisó de que lo estabas usando. En enero de 2019, Ben Craig preguntó al comité de C++ por qué quien programa núcleos de sistemas operativos o microcontroladores tiene que volver a escribir `std::sort` o `std::memcpy` <F id="wg21-2019-p0829r4-freestanding" en="Introduction" />. Más adelante verás qué le contestaron.
+
+Si la biblioteca ponía `memcpy` sin decir nada, puede que haya más cosas que alguien hacía por nosotros.
+
+## Lo que hace Linux antes de la primera línea de `main`
+
+<Desarrolla tema="lo-que-hace-un-sistema-operativo" />
+
+Este programa escribe una línea y acaba.
+
+<Codigo ejemplo="sin-sistema-operativo/antes-de-main" archivo="caja.c" />
+
+Un programa no puede escribir en la pantalla por su cuenta. Se lo pide a Linux con una <T id="llamada-al-sistema" adelanto="una petición que un programa hace al sistema operativo y que atiende este">llamada al sistema</T>, y `strace` apunta todas las que se hacen mientras el programa corre.
+
+<Predice id="peticiones-antes" pregunta="¿Cuántas llamadas al sistema hay antes de la que escribe la línea?" ejemplo="sin-sistema-operativo/antes-de-main" paso="recuento">
+  <Opcion salida="antes de write: 0">Ninguna</Opcion>
+  <Opcion salida="antes de write: 2">2</Opcion>
+  <Opcion salida="antes de write: 33">33</Opcion>
+  <Opcion salida="antes de write: 1204">1204</Opcion>
+  <Respuesta>En esta máquina, 33. La siguiente es `write`, con los once caracteres de la línea, y la última es `exit_group`, que avisa de que el programa ha terminado.</Respuesta>
+</Predice>
+
+<Nota titulo="La lista entera">
+
+Cada renglón es una petición, con sus argumentos y lo que contestó Linux. Las direcciones cambian en cada ejecución y aquí van sustituidas por letras.
+
+<Salida ejemplo="sin-sistema-operativo/antes-de-main" paso="peticiones" />
+
+</Nota>
+
+La primera, `execve`, es la que pone en marcha el programa. Linux abre el ejecutable, coloca sus trozos en la memoria, prepara una pila y apunta el <T id="contador-de-programa">contador de programa</T> a la primera instrucción. Esa instrucción todavía no es de `main`. Es de un programa auxiliar, el cargador, que busca la biblioteca de C (`openat` de `libc.so.6`) y pide a Linux que la coloque también en la memoria (los `mmap` que vienen después). Son 2 190 608 bytes de biblioteca para un programa de 15 960. Luego pide que algunos trozos no se puedan escribir (`mprotect`), pregunta cuánto puede crecer la pila (`prlimit64`, 8 MiB) y, por fin, llama a `main`. Ya dentro, `printf` necesita un sitio donde juntar los caracteres antes de mandarlos y consigue memoria con `brk`.
+
+De todo eso, en el programa solo se ve `printf`.
+
+Y falta lo que `strace` no enseña. Mientras tu programa corre hay cientos más en marcha, y el <T id="sistema-operativo" adelanto="el programa que reparte la máquina entre los demás: les da memoria, archivos y turnos de procesador, y no les deja pisarse">sistema operativo</T> reparte el procesador entre todos. Si uno escribe en una dirección que no es suya, lo mata y los demás siguen. Cuando termina, recoge su memoria aunque se la haya dejado sin liberar. Todo eso lo cuenta <C id="nucleo-y-privilegios" />. Aquí interesa lo que pasa cuando no hay quien lo haga.
+
+<Comparativa titulo="Quién se ocupa de cada cosa">
+
+| Qué hace falta                             | En tu ordenador                                       | En un chip sin sistema operativo                                      |
+| ------------------------------------------ | ----------------------------------------------------- | --------------------------------------------------------------------- |
+| Que las instrucciones estén en la memoria  | Linux lee el ejecutable del disco                     | Se grabaron en el chip antes de encenderlo                            |
+| Que las variables empiecen con su valor    | Linux y el cargador, antes de `main`                  | Unas líneas del propio programa, antes de `main`                      |
+| Una pila                                   | Linux, que además la agranda hasta el límite          | Una dirección que elige quien enlaza. Nadie mira si se queda corta    |
+| `memcpy`, `printf`, `malloc`               | La biblioteca de C                                    | No están, salvo que alguien los escriba o los traiga                  |
+| Escribir en una pantalla                   | Se le pide a Linux                                    | Se escribe en las direcciones donde está conectada                    |
+| Que un puntero perdido no estropee nada    | Linux mata el programa                                | Según la dirección, un fallo del procesador o nada                    |
+| Que otro programa use el procesador        | Linux los turna                                       | No hay otro programa                                                  |
+| Lo que ocurre cuando `main` acaba          | Linux recoge la memoria y pasa a otra cosa            | No hay adónde volver                                                  |
+
+</Comparativa>
+
+En la lámina están las mismas dos máquinas, pieza a pieza. Toca una de la izquierda y busca quién hace su trabajo a la derecha.
+
+<Lamina id="lam-con-y-sin-sistema" />
+
+Con esa última columna delante, nadie elegiría ese chip para un ordenador personal. Y aun así es fácil que tengas varios a menos de un metro.
+
+## Un ordenador entero en un solo chip
+
+<Desarrolla tema="microcontrolador" />
+
+Una lavadora tiene que esperar a que alguien pulse un botón, leer cuánta agua hay, mover un motor y repetirlo durante veinte años. No abre archivos ni ejecuta programas de otros. Le hacen falta un procesador, sitio para un programa que no va a cambiar, un poco de memoria para las variables y cables que lleguen al motor y a los botones.
+
+Cuando todo eso va en un solo circuito integrado se llama <Define id="microcontrolador">microcontrolador</Define> <F id="valvano-2014-ebook-c02-fundamental-concepts" en="§2.3" />. Jonathan Valvano y Ramesh Yerraballi, que dan clase con ellos, ponen de ejemplo un marcapasos, los frenos antibloqueo y el control de un motor <F id="valvano-2014-ebook-c02-fundamental-concepts" en="§2.0" />. El procesador de tu portátil es otra clase de pieza. Lleva mucha más electrónica para ir deprisa y deja fuera la memoria, el disco y casi todo lo demás. Cuando hace falta distinguirlos, se le llama procesador de aplicaciones.
+
+El Cortex-M4 es solo el procesador. Arm lo diseña y vende el derecho a usarlo, y otras empresas le añaden memoria y circuitos de entrada y salida y fabrican el chip <F id="lee-seshia-2025-embedded-systems-2ed" en="§8.1.1, p. 209" />. Por eso dos chips con el mismo procesador ejecutan las mismas instrucciones y tienen memorias muy distintas.
+
+<Comparativa titulo="Memoria de cinco chips de verdad">
+
+| Chip                                  | Procesador        | Memoria para el programa | Memoria para las variables |
+| ------------------------------------- | ----------------- | -----------------------: | -------------------------: |
+| ATtiny4, un chip de seis patas        | AVR               |                512 bytes |                 No se dice |
+| Una tarjeta con chip de 2004          | No se dice        |                   12 KiB |                  600 bytes |
+| STM32F100, el del libro de Brown      | Cortex-M3         |                  128 KiB |                      8 KiB |
+| LM3S8962, el del libro de Lee y Seshia | Cortex-M3         |                  256 KiB |                     64 KiB |
+| STM32F429                             | Cortex-M4         |                    2 MiB |                    192 KiB |
+
+</Comparativa>
+
+El de seis patas lo citan Valvano y Yerraballi para enseñar hasta dónde se puede bajar <F id="valvano-2014-ebook-c02-fundamental-concepts" en="§2.3" />. La tarjeta sale de un informe del comité de C++ que volverá a aparecer <F id="07-spec-2006-iso-tr18015" en="§4.1, p. 18" />. Los otros tres están en los libros que los usan <F id="brown-2016-discovering-stm32" en="cap. 2, p. 31" /> <F id="lee-seshia-2025-embedded-systems-2ed" en="§9.2.1, pp. 239-241" /> <F id="cpq-2026-bare-metal-guide" en="Memory and registers" />.
+
+El más grande tiene 2 MiB para el programa, que son 2 097 152 bytes. La biblioteca de C de nuestro Linux ocupa 2 190 608. No cabe.
+
+Hay otra diferencia que no sale en la tabla. Linux da a cada <T id="proceso" adelanto="un programa en marcha, con su propia memoria">proceso</T> unas direcciones que son solo suyas, y para eso necesita una <T id="mmu" adelanto="el circuito que traduce cada dirección que usa un programa a la dirección real de la memoria">MMU</T>, un circuito que las traduce una a una. El Cortex-M4 no la tiene. Sin ella no se puede dar a cada programa una memoria aparte como hace tu ordenador, así que un chip de estos se dedica a un solo programa, aunque por dentro se reparta en varias tareas.
+
+¿Son una rareza? Lee y Seshia recogen la cuenta de que más de la mitad de los procesadores que se venden son microcontroladores, y advierten de que es difícil comprobarla, porque la frontera con los demás es borrosa <F id="lee-seshia-2025-embedded-systems-2ed" en="§8.1.1, p. 208" />. Los simples llevan mucho tiempo ahí. Intel sacó el 8051 en 1980, y todavía se fabrica con licencia. En 1996, el AVR de Atmel fue de los primeros en llevar dentro del chip la memoria flash en la que se graba el programa <F id="lee-seshia-2025-embedded-systems-2ed" en="§8.1.1, p. 209" />.
+
+## Lo que C promete cuando no hay nadie debajo
+
+<Desarrolla tema="anfitrion-y-autonomo" />
+
+Si C se usa en sitios tan distintos, algo tiene que decir su norma. Lo dice muy al principio. Llama *implementación* al compilador junto con la biblioteca que lo acompaña, y admite dos clases <F id="04-especificacion-2024-wg14-c23-n3220" en="§4, párr. 7" />.
+
+Un <Define id="entorno-anfitrion">entorno anfitrión</Define> tiene toda la biblioteca y el programa empieza en `main`. Es lo que has usado hasta ahora. Un <Define id="entorno-autonomo">entorno autónomo</Define> es, con las palabras de la norma, uno en el que el programa puede ejecutarse «sin ayuda de un sistema operativo» <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.2, párr. 1" />. Allí <Epi c="norma">cada implementación decide cómo se llama la función por la que empieza el programa, qué pasa cuando termina y qué parte de la biblioteca hay, a partir de un mínimo</Epi>. Que se llame `main` es costumbre.
+
+El compilador te dice en cuál de los dos cree estar con un nombre que define él solo, `__STDC_HOSTED__`. La opción `-ffreestanding` lo cambia.
+
+<Salida ejemplo="sin-sistema-operativo/cabeceras" paso="quien-soy" />
+
+El mínimo que pide C17 son nueve cabeceras <F id="07-spec-2018-wg14-c17-n2310" en="§4, párr. 6" />. Tienen algo en común. `<stdint.h>` da nombres de tipos, como `uint32_t`. `<limits.h>` da constantes, como `INT_MAX`. `<stddef.h>` da `size_t`. Son nombres para el compilador y, cuando el programa está compilado, no queda ninguna función que haya que ir a buscar.
+
+C23 añadió dos y una función suelta. Una cabecera es `<stdbit.h>`, y la otra, `<string.h>`, casi completa <F id="04-especificacion-2024-wg14-c23-n3220" en="§4, párr. 7" />. Quedan fuera seis funciones que necesitan otra cosa, como `strdup`, que pide memoria. Pero `memcpy` entra. <Epi c="norma">Desde C23, una implementación autónoma tiene que traer `memcpy`.</Epi> Hemos preguntado por las once a Clang, que es la implementación que tenemos para el chip.
+
+<Salida ejemplo="sin-sistema-operativo/cabeceras" paso="una-a-una" />
+
+Le faltan justo las dos nuevas. Clang es un compilador, y la norma habla del compilador y su biblioteca juntos. Quien fabrica el entorno de trabajo de un chip suele añadir una biblioteca pequeña, como newlib <F id="cpq-2026-bare-metal-guide" en="Redirect printf() to UART" />, y el conjunto sí llega al mínimo. Nosotros hemos usado Clang solo.
+
+## Las funciones que el compilador da por hechas
+
+<Desarrolla tema="lo-que-el-compilador-da-por-hecho" />
+
+`memcpy` no es la única. En este archivo cada función hace una operación de una línea.
+
+<Codigo ejemplo="sin-sistema-operativo/ayudas" archivo="ayudas.c" />
+
+`(struct caja){0}` es una caja recién hecha con todo a cero, escrita sin darle nombre. Las otras cinco suman, multiplican o dividen. Lo hemos compilado para tres chips de Arm, y estas son las funciones de fuera que pide cada uno.
+
+<Comparativa titulo="A quién llama cada operación">
+
+| Operación                 | Cortex-M4 con coma flotante | Cortex-M4 sin ella  | Cortex-M0           |
+| ------------------------- | --------------------------- | ------------------- | ------------------- |
+| Poner 256 bytes a cero    | `__aeabi_memclr4`           | `__aeabi_memclr4`   | `__aeabi_memclr4`   |
+| Dividir enteros de 32 bits | nadie                      | nadie               | `__aeabi_uidiv`     |
+| Dividir enteros de 64 bits | `__aeabi_uldivmod`          | `__aeabi_uldivmod`  | `__aeabi_uldivmod`  |
+| Multiplicar los de 64 bits | nadie                       | nadie               | `__aeabi_lmul`      |
+| Sumar dos `float`         | nadie                       | `__aeabi_fadd`      | `__aeabi_fadd`      |
+| Sumar dos `double`        | `__aeabi_dadd`              | `__aeabi_dadd`      | `__aeabi_dadd`      |
+
+</Comparativa>
+
+Donde pone «nadie», el procesador tiene una instrucción, o el compilador ha escrito unas pocas. Donde hay un nombre, el procesador no sabe hacerlo y alguien tiene que haber escrito la operación con las instrucciones que sí hay. La fila de los `double` coge desprevenida a mucha gente. La unidad de coma flotante del Cortex-M4 trabaja solo con números de 32 bits <F id="arm-2010-cortex-m4-dgug" en="§4.6, p. 4-48" />, así que basta olvidar una letra. En C, `0.1` es un `double` y `0.1f`, un `float`.
+
+<Codigo ejemplo="sin-sistema-operativo/ayudas" archivo="decimo.c" />
+
+Sin la `f`, el compilador tiene que pasar `x` a `double`, sumar y volver a `float`, y ninguna de las tres cosas la sabe hacer el procesador.
+
+<Salida ejemplo="sin-sistema-operativo/ayudas" paso="sin-la-f" />
+
+Lo normal es que esas funciones vengan en una biblioteca de ayuda que acompaña al compilador y que se enlaza sin que nadie la nombre. Aquí no hay ninguna, así que escribimos la que nos falta.
+
+<Codigo ejemplo="sin-sistema-operativo/copia-propia" archivo="memoria.c" />
+
+Un `void *` es una dirección de la que no se sabe qué hay detrás. Para leer y escribir hay que decidir cómo se miran los bytes, y `hasta` y `desde` los miran de uno en uno. La segunda función solo tiene el nombre que Clang busca, y le pasa el trabajo a la primera.
+
+<Salida ejemplo="sin-sistema-operativo/copia-propia" paso="tamano" />
+
+Enlaza, y todo junto ocupa 46 bytes.
+
+### El bucle que el compilador reconoce
+
+Con `memset`, que pone muchos bytes al mismo valor, el código sale parecido.
+
+<Codigo ejemplo="sin-sistema-operativo/memset-que-se-llama" archivo="rellenar.c" />
+
+Vamos a probarlo aquí, en Linux, que es más cómodo. El programa enciende los 19 200 puntos de una pantalla y los cuenta. Como nuestro archivo trae un `memset`, el enlazador usa ese y ya no busca el de la biblioteca.
+
+<Codigo ejemplo="sin-sistema-operativo/memset-que-se-llama" archivo="principal.c" />
+
+Compilado con GCC sin optimizar escribe `19200 puntos encendidos`.
+
+<Predice id="memset-optimizado" pregunta="¿Y si lo compilas con `gcc -O2`?">
+  <Opcion>Escribe lo mismo, y tarda menos</Opcion>
+  <Opcion>Escribe 0, porque GCC quita un bucle que cree que no sirve</Opcion>
+  <Opcion correcta>Linux lo mata antes de que escriba nada</Opcion>
+  <Opcion>No enlaza, porque hay dos funciones `memset`</Opcion>
+  <Respuesta>Lo mata la señal `SIGSEGV`, la de tocar una dirección que no toca. El programa se ha quedado sin pila.</Respuesta>
+</Predice>
+
+<Salida ejemplo="sin-sistema-operativo/memset-que-se-llama" paso="instrucciones" />
+
+En la línea `11`, `memset` llama a `memset`. GCC ha visto un bucle que pone bytes al mismo valor, ha reconocido lo que hace y lo ha cambiado por una llamada a la función de la biblioteca que lo hace mejor. En cualquier otro programa es una buena idea. Aquí esa función es la que estaba compilando. Cada llamada deja 16 bytes en la pila, así que los 8 MiB que da Linux se acaban a las 524 288 llamadas, más o menos.
+
+GCC no ha incumplido nada. <Epi c="norma">En un entorno anfitrión, `memset` es un nombre reservado para la biblioteca, y escribir otra función con ese nombre deja el programa sin comportamiento definido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.1.3, párr. 1 y 2" />. Con `-ffreestanding` le decimos que no hay biblioteca detrás, GCC deja el bucle como está y salen los 19 200 puntos. Es una opción que se olvida con facilidad, porque el programa compila igual sin ella.
+
+<Nota titulo="Por qué con memcpy no pasaba, y con Clang tampoco">
+
+El `memcpy` que escribimos antes se salva por poco. Para cambiar el bucle por una llamada, GCC necesita saber que los dos trozos de memoria no se pisan, y con dos punteros cualesquiera no lo sabe. La norma declara `memcpy` con la palabra `restrict` delante de cada puntero, que promete justo eso. Si la copias de la norma, GCC también lo convierte en una función que se llama a sí misma.
+
+Clang reconoce el mismo bucle. Si la función se llama `pintar`, lo cambia por una llamada a `memset`. Si la función ya se llama `memset`, lo deja como está. No te confíes, porque en el último ejercicio de código verás que no siempre se da cuenta.
+
+<Salida ejemplo="sin-sistema-operativo/memset-que-se-llama" paso="otro-nombre" />
+
+</Nota>
+
+## Qué queda de C++ y de Rust
+
+<Desarrolla tema="autonomo-en-cpp-y-en-rust" />
+
+De C++ se decía que era demasiado grande para un chip pequeño. En 2006 el comité publicó un <Hito id="ms-2006-cpp-tr18015-freestanding-volatile">informe técnico</Hito> en el que, entre otras cosas, quería desmontar los mitos que corrían sobre su rendimiento. Repasa lo que cuesta cada construcción del lenguaje, en bytes y en tiempo, y su introducción lo resume así: si puedes permitirte C, puedes permitirte C++ usado con cabeza <F id="07-spec-2006-iso-tr18015" en="§1, p. 7" />. El sistema pequeño típico que tenía en mente, con datos de 2004, llevaba unos 32 KiB de RAM y hasta 64 de memoria para el programa <F id="07-spec-2006-iso-tr18015" en="§4.1, p. 18" />.
+
+El lenguaje cabía. La biblioteca era otro asunto, porque la norma de C++ también distingue entre anfitrión y autónomo, y al autónomo le daba muy poco. C++20 le pide 19 cabeceras, las que el propio lenguaje necesita para funcionar y poco más <F id="07-spec-2020-wg21-cpp20-n4861" en="§16.4.2.4, tabla 24" />. Ordenar un array no necesita ningún sistema operativo, y aun así la norma no prometía `std::sort`.
+
+De ahí salía la pregunta de Ben Craig. Su propuesta pedía para el entorno autónomo casi todo lo que no necesitara un sistema operativo ni gastara memoria a escondidas <F id="wg21-2019-p0829r4-freestanding" en="Introduction" />. Era tan larga que no había manera de revisarla, y él mismo la partió <F id="wg21-2022-p1642r11-freestanding-easy" en="Change history, R0" />. Los trozos fueron entrando:
+
+- P1642, con las utilidades, los rangos y los iteradores, que llegó a C++23;
+- P2338, con lo que viene de C, y ahí va `memcpy` <F id="wg21-2023-p2338r4-freestanding-char-clib" en="Introduction" />;
+- P2407, con `array`, `optional`, `variant` y `string_view`, sin los miembros que lanzan excepciones <F id="wg21-2023-p2407r5-freestanding-partial-classes" en="Motivation and Scope" />;
+- P2976, con los algoritmos, salvo los que piden memoria para trabajar, como `stable_sort` <F id="wg21-2024-p2976r1-freestanding-algorithms" en="Allocating algorithms" />.
+
+C++23 pide 26 cabeceras <F id="07-spec-2023-wg21-cpp23-n4950" en="§16.4.2.5, tabla 27" /> y el borrador de C++26, 48 <F id="07-spec-2026-wg21-cpp26-n5050" en="§16.4.2.5, tabla 27" />. No hace falta un chip para notarlo. GCC 15 acepta `-ffreestanding` en este mismo ordenador, y con esa opción `<optional>` compila y `<string>` no.
+
+<Salida ejemplo="sin-sistema-operativo/cabeceras-de-cpp" paso="string" />
+
+Un `std::string` crece pidiendo memoria, y no hay a quién pedírsela.
+
+Rust lo tiene partido desde el principio. Su biblioteca estándar, `std`, está hecha encima de otra más pequeña, `core`, que no supone que haya ningún sistema debajo. Si la primera línea del archivo es `#![no_std]`, el programa se enlaza con `core` y se queda sin `std` <F id="rust-2026-embedonomicon" en="What does #![no_std] mean?" />. Quedan los enteros, los textos, `Option`, los iteradores y las operaciones atómicas. Se van los archivos, los hilos y todo lo que crece, como `String`.
+
+<Codigo ejemplo="sin-sistema-operativo/sin-std" archivo="buscar.rs" />
+
+Es una función que recibe unas casillas (`&[i32]` es un trozo de array que sabe cuántos elementos tiene) y devuelve el lugar de la primera que vale `casilla`, si la hay. Compila sin `std`. Cambia el resultado por un `String` y el compilador contesta que no conoce ese tipo.
+
+<Salida ejemplo="sin-sistema-operativo/sin-std" paso="texto" />
+
+<Epi c="observacion">Los dos archivos de Rust están compilados para este ordenador, porque el compilador que tenemos no trae la biblioteca para Cortex-M.</Epi> La división entre `core` y `std` es la misma en el chip.
+
+## Una dirección para cada cosa
+
+<Desarrolla tema="mapa-de-memoria" />
+
+Ya hay programa, y enlaza. Falta saber en qué direcciones ponerlo, y aquí viene lo más raro para quien llega de un ordenador. En Linux, el programa del segundo capítulo escribía la dirección de `caja[0]` y en cada ejecución salía otra. En un Cortex-M4, la dirección que hay en un puntero es la que sale por los cables del chip, sin que nadie la traduzca. La variable `huella` de un programa que verás luego está en `0x20000000`. Lo estará mañana y en todos los chips iguales.
+
+Una dirección de este procesador tiene 32 bits, así que hay 4 294 967 296. Muy pocas llevan a una memoria. Arm las repartió de antemano en siete regiones, y ese reparto es el <Define id="mapa-de-direcciones-fisicas">mapa de direcciones físicas</Define> del procesador <F id="arm-2010-cortex-m4-dgug" en="§2.2, p. 2-12" />. Escribe direcciones y mira en cuál caen.
+
+<Instrumento id="ins-mapa-de-memoria" escena="regiones" />
+
+Prueba `0x08000000`, que es donde ST pone la memoria del programa en sus chips. Después `0x20000000`, `0x40020000` y `0xE000ED08`. El primer medio gigabyte es para el programa y el segundo, para las variables. El tercero, desde `0x40000000`, es para los <T id="periferico" adelanto="un circuito del chip que hace algo por su cuenta, como medir el tiempo o mover un pin, y se maneja leyendo y escribiendo en unas direcciones">periféricos</T>. En `0x40020000` de un STM32F429 está el circuito que maneja las patas del chip que ST llama puerto A <F id="cpq-2026-bare-metal-guide" en="Memory and registers" />. Escribir allí enciende una luz, y eso es <C id="registros-del-hardware" />. Luego van dos gigabytes para lo que se conecte por fuera del chip y, arriba, desde `0xE0000000`, un trozo de un megabyte para los circuitos que el procesador lleva dentro.
+
+<Epi c="implementacion">El reparto es de Arm y vale para todos los Cortex-M4. Qué hay en cada región lo decide quien fabrica el chip.</Epi> El LM3S8962 tiene 256 KiB para el programa en una región en la que caben 512 MiB, y las direcciones que sobran están reservadas, o sea, no llevan a nada <F id="lee-seshia-2025-embedded-systems-2ed" en="§9.2.1, p. 239" />.
+
+¿Por qué separar tanto, si sobran direcciones por todas partes? Porque al procesador le basta con mirar los tres bits de más peso para saber qué clase de cosa le están pidiendo, y de ahí saca dos ventajas.
+
+La primera es que puede hacer dos viajes a la vez. El Cortex-M4 tiene caminos distintos hacia la región del programa y hacia la de las variables, así que lee una instrucción mientras lee o escribe un dato. Es la <T id="arquitectura-harvard">arquitectura Harvard</T> por dentro, con un solo juego de direcciones por fuera. Por eso Arm recomienda dejar el programa en la primera región <F id="arm-2010-cortex-m4-dgug" en="§2.2.3, p. 2-14" />.
+
+La segunda es que cada región tiene sus reglas. En la de las variables puede cambiar el orden de los accesos si el programa no lo nota. En la de los periféricos no, porque a un motor sí le importa si la orden de parar llega antes o después que la de girar. Desde la región de los periféricos tampoco se pueden ejecutar instrucciones, y si un salto equivocado lleva allí, el procesador da un fallo <F id="arm-2010-cortex-m4-dgug" en="§2.2.3, tabla 2-11, p. 2-14" />.
+
+En la lámina está el mapa entero, con las memorias de un STM32F429 a escala dentro de sus regiones. Busca la de las variables. Son 192 KiB en medio gigabyte.
+
+<Lamina id="lam-mapa-de-memoria-cortex-m4" />
+
+## Lo que sigue ahí cuando vuelve la corriente
+
+<Desarrolla tema="flash-y-sram" />
+
+El programa y las variables van en regiones distintas porque necesitan memorias distintas. La celda de seis transistores que construiste en <C id="circuitos-con-memoria" /> guarda un bit mientras tenga corriente. Con esas celdas están hechos los 8 KiB de variables del STM32F100. Se leen y se escriben en cuanto se piden, y al apagar se pierde todo. Al encender no vuelven a cero. Cada celda cae hacia el lado que le toque, y lo que hay es ruido.
+
+Cuando le cambias las pilas a un reloj digital, pierde la hora pero sigue siendo un reloj <F id="valvano-2014-ebook-c02-fundamental-concepts" en="§2.2" />. Su programa no estaba en la SRAM. En casi todos los chips de hoy está en una <Define id="memoria-flash">memoria flash</Define>, que conserva los bits sin corriente. La inventó Fujio Masuoka en Toshiba hacia 1980 <F id="lee-seshia-2025-embedded-systems-2ed" en="§9.1.2, p. 237" />. La de los microcontroladores es de la clase NOR, que se lee byte a byte como cualquier memoria, y por eso el procesador puede ejecutar las instrucciones directamente desde ella, sin copiarlas antes a ningún sitio.
+
+A cambio, escribir en ella es otra historia. Tarda mucho más que leer, hay que borrar antes un trozo entero y cada trozo aguanta un número limitado de borrados, por debajo del millón <F id="lee-seshia-2025-embedded-systems-2ed" en="§9.1.2, p. 238" />. No sirve para las variables. Tampoco es rápida al leer. La del STM32F429 da para unos 25 MHz y el procesador puede ir a 180, así que a toda velocidad hay que decirle que espere cinco ciclos <F id="cpq-2026-bare-metal-guide" en="Setting up clocks" />. Para que no se note tanto, ese chip lleva una pequeña <T id="cache">caché</T> delante de la flash.
+
+Con 8 KiB para variables, conviene saber qué acaba en cada memoria. Aquí hay una tabla de 1024 cuadrados. Son 4096 bytes, y `cuadrado` solo los lee.
+
+<Codigo ejemplo="sin-sistema-operativo/tabla-sin-const" archivo="cuadrados.c" />
+
+<Predice id="tabla-sin-const" pregunta="Con esta tabla en el STM32F100, que tiene 128 KiB de flash y 8 de SRAM, ¿cuánto ocupa?">
+  <Opcion>4096 bytes de flash, porque ya está calculada</Opcion>
+  <Opcion>4096 bytes de SRAM, porque es una variable</Opcion>
+  <Opcion correcta>4096 bytes de flash y otros 4096 de SRAM</Opcion>
+  <Respuesta>Las dos cosas. Es una variable y el programa podría cambiarla, así que tiene que estar en la SRAM, y se lleva la mitad. Y al encender tiene que empezar con sus valores, que en algún sitio han sobrevivido al apagón. Ese sitio es la flash.</Respuesta>
+</Predice>
+
+En el archivo compilado, la tabla aparece en un apartado que se llama `.data`, el de las variables que empiezan con un valor. Con `const` delante pasa a otro.
+
+<Salida ejemplo="sin-sistema-operativo/tabla-sin-const" paso="con-const" />
+
+`.rodata` es el de los datos que solo se leen, y ese apartado se queda en la flash. Una palabra ahorra media memoria. El informe de C++ de 2006 dedica varias páginas a qué puede dejar el compilador en la memoria que no se escribe, y sin `const` no puede dejar casi nada <F id="07-spec-2006-iso-tr18015" en="§7.1, pp. 82-83" />. Quién copia los 4096 bytes de una memoria a la otra, y cuándo, lo verás en <C id="arranque-sin-sistema" />.
+
+## Un bit con dirección propia
+
+<Desarrolla tema="bit-banding" />
+
+Con tan poca SRAM, nadie gasta un `int` en guardar un sí o un no. Se meten 32 en una palabra, uno por bit, y se tocan con <T id="mascara-de-bits">máscaras</T>. En la palabra de la dirección `0x20000100` hemos puesto las banderas de la lavadora, y el bit 5 dice si la puerta está cerrada.
+
+<Codigo ejemplo="sin-sistema-operativo/un-bit" archivo="bandera.c" />
+
+`BANDERAS` es la palabra que hay en una dirección escrita a mano. `(volatile uint32_t *)0x20000100` convierte ese número en un puntero, y el `*` de delante lee o escribe en él. En un ordenador, una línea así acaba en `SIGSEGV`. En un chip es el pan de cada día, porque las direcciones no cambian. Mira las instrucciones de la primera función.
+
+<Salida ejemplo="sin-sistema-operativo/un-bit" paso="instrucciones" />
+
+La palabra se lee (`ldr`), se cambia en un registro (`orr`) y se vuelve a escribir (`str`). El peligro está en el hueco entre la lectura y la escritura. Un chip que atiende botones y motores usa <T id="interrupcion" adelanto="un aviso del hardware que hace que el procesador deje lo que está haciendo, ejecute otra función y vuelva">interrupciones</T>, y una puede llegar justo ahí.
+
+<Secuencia id="sec-la-bandera-perdida" />
+
+La interrupción encendió el bit 0 y su cambio ha desaparecido. Nadie ha escrito una línea mal. El programa escribió las 32 banderas cuando solo quería cambiar una, y 31 de ellas eran viejas.
+
+El Cortex-M4 ofrece una salida para dos zonas del mapa, el primer megabyte de la SRAM y el primero de los periféricos. A cada bit de esas zonas le da una palabra entera en otra parte del mapa, que se llama alias. Escribir un 1 en esa palabra enciende el bit y escribir un 0 lo apaga. El truco se llama <Define id="bit-banding">*bit-banding*</Define> <F id="arm-2010-cortex-m4-dgug" en="§2.2.5, p. 2-16" />. La dirección del alias se calcula.
+
+<Ecuacion id="ec-alias-de-un-bit" />
+
+Cada bit gasta una palabra, que son 4 bytes, y cada byte tiene 8 bits, así que cada byte necesita 32 de alias. De ahí el 32 y el 4. Para el bit 5 de `0x20000100` sale `0x22002014`, la dirección que está escrita en `BIT_5`.
+
+<Instrumento id="ins-mapa-de-memoria" escena="un-bit" />
+
+La segunda función del programa escribe allí con una sola instrucción, `str`, y entre la lectura y la escritura ya no cabe ninguna interrupción. Ojo, porque la lectura sigue existiendo. <Epi c="implementacion">El manual de Arm dice que el hardware lee la palabra, cambia el bit y la escribe</Epi> <F id="arm-2010-cortex-m4-dgug" en="§2.2.5, tabla 2-13, p. 2-16" />, pero lo hace de un tirón y sin que el programa lo vea.
+
+Un megabyte de bits necesita 32 MiB de alias, y por eso el truco no cubre todo el mapa. Además es opcional, y quien fabrica el chip puede no ponerlo. <Epi c="observacion">Nosotros hemos compilado estas dos funciones y hemos comprobado la dirección a mano, pero no las hemos ejecutado, porque el emulador que usamos no imita el alias.</Epi>
+
+## Quién para a un puntero perdido
+
+<Desarrolla tema="mpu" />
+
+La caja crece hasta 256 partículas y las queremos ver en una pantalla de 64 filas y 96 columnas, con un byte por punto. El chip es como el STM32F100, con 8 KiB de SRAM, pero con un Cortex-M4. `dibujar` prepara los puntos en un array suyo y los envía.
+
+<Codigo ejemplo="sin-sistema-operativo/pantalla-en-la-pila" archivo="dibujar.c" />
+
+Todas las partículas tienen sentido, unas +1 y otras −1. Después de dibujar, el programa cuenta en la variable `quietas` cuántas tienen el sentido a cero. En Linux cuenta cero, claro. Echa la cuenta de la memoria antes de contestar.
+
+<Predice id="pantalla-en-la-pila" pregunta="La caja ocupa 2048 bytes y `puntos`, 6144. ¿Cuántas partículas quietas cuenta en el chip?" ejemplo="sin-sistema-operativo/pantalla-en-la-pila" paso="chip">
+  <Opcion salida="quietas, en 0x20000800: 0x0">Ninguna. 2048 y 6144 son 8192, que es justo lo que hay</Opcion>
+  <Opcion salida="quietas, en 0x20000800: 0x1">Una</Opcion>
+  <Opcion salida="quietas, en 0x20000800: 0x100">Las 256</Opcion>
+  <Opcion salida="fallo del procesador">El procesador da un fallo y no llega a contarlas</Opcion>
+  <Respuesta>Una, la última. Las dos cosas grandes llenan los 8192 bytes, pero `quietas` ocupa 4 y `dibujar` guarda dos registros en la pila, que son otros 8. Faltan 12 bytes, y `puntos` se mete encima de la partícula 255.</Respuesta>
+</Predice>
+
+<Salida ejemplo="sin-sistema-operativo/pantalla-en-la-pila" paso="chip" />
+
+La pila empieza en `0x20002000`, el final de la SRAM, y crece hacia abajo. Los dos registros y los 6144 bytes de `puntos` la llevan hasta `0x200007F8`. La caja va de `0x20000000` a `0x20000800`, así que los ocho primeros puntos de la pantalla y la última partícula son los mismos ocho bytes. Al poner la pantalla a cero, la partícula se queda en la casilla 0 y sin sentido. Después se dibuja la partícula 0, en la fila 0 y la columna 0, y ese punto es el primer byte de la casilla de la partícula 255. Por eso aparece en la casilla 1, a la que no ha ido nadie.
+
+No ha avisado el compilador, ni el enlazador, que ve 2052 bytes de variables en un chip de 8192 y no sabe cuánta pila va a hacer falta. Tampoco el procesador, porque todas esas direcciones son de SRAM y escribir en ellas es legítimo. En Linux, la pila y las variables del programa están muy lejos una de otra y entre las dos hay direcciones que no se pueden tocar.
+
+El Cortex-M4 puede llevar un circuito para poner direcciones así, la <Define id="mpu">MPU</Define>, *memory protection unit*. Es opcional, como el alias de los bits <F id="arm-2010-cortex-m4-dgug" en="§4.5, p. 4-37" />. Tiene ocho regiones, de la 0 a la 7. En cada una se escribe dónde empieza, cuánto mide y qué se permite hacer en ella, que puede ser leer y escribir, solo leer o nada, y si se pueden ejecutar instrucciones. A partir de ahí mira cada acceso del programa. Si no está permitido, no lo deja pasar y provoca un fallo del procesador, que ejecuta la función que hayas preparado para eso y le dice qué dirección se quiso tocar.
+
+Las reglas son estas <F id="st-2020-pm0214-stm32-cortex-m4" en="§4.2, pp. 193-200" />:
+
+- El tamaño es una potencia de dos, de 32 bytes a 4 GiB, y la región empieza en una dirección múltiplo de su tamaño.
+- Si dos regiones se pisan, manda la de número más alto. Así se puede dar permiso a un trozo grande y quitárselo a un hueco de dentro.
+- Lo que no está en ninguna región da fallo. Hay un mapa de fondo, el de siempre, que se puede dejar activo solo para el código con privilegios.
+
+La última regla necesita una explicación. Este procesador puede ejecutar parte del programa con privilegios y parte sin ellos, y el código sin privilegios no puede cambiar la configuración de la MPU. Si no se hace nada, todo va con privilegios. Quien reparte los permisos entre varias tareas es un sistema operativo pequeño, y de eso trata <C id="rtos-por-dentro" />.
+
+Ponle a la pantalla una región sin permisos en su camino.
+
+<Instrumento id="ins-regiones-de-la-mpu" escena="la-pantalla" />
+
+La región más baja que cabe después de las variables empieza en `0x20000820`, porque tiene que ser múltiplo de 32. `puntos` la pisa al llegar a la columna 40 de la primera fila, y ahí salta el fallo. La partícula ya estaba borrada, 40 bytes antes. La MPU ha convertido un dibujo raro, que alguien vería semanas después, en un fallo que señala la instrucción culpable. No lo deshace.
+
+Se parece a la MMU en que mira cada acceso, y hay quien las confunde. La MMU cambia la dirección y la MPU la deja igual. Con la MPU, dos programas siguen viendo la misma memoria con las mismas direcciones, y lo único que se puede hacer es prohibirle a uno el trozo del otro.
+
+Dos cosas se le escapan. Una función que reserve un array enorme y escriba solo en la otra punta salta por encima de la región sin tocarla. Y un <T id="dma">DMA</T> no pasa por ella, así que un periférico que escriba por su cuenta en la dirección equivocada no encuentra a nadie que lo pare <F id="st-2020-pm0214-stm32-cortex-m4" en="§4.2.4, p. 199" />.
+
+Para este error había algo más barato. Clang avisa de las funciones que gastan mucha pila si se lo pides.
+
+<Salida ejemplo="sin-sistema-operativo/pantalla-en-la-pila" paso="marco" />
+
+## Lo que la mesa no te enseña
+
+<Desarrolla tema="donde-se-prueba" />
+
+Con 8 KiB de SRAM, los 8 bytes de cada partícula duelen. La casilla va del 0 al 9 y el sentido es +1 o −1. Los dos caben en un `char`, que ocupa un byte, y la partícula baja de 8 bytes a 2. El resto del programa del segundo capítulo se queda como estaba.
+
+<Codigo ejemplo="sin-sistema-operativo/entero-pequeno" archivo="caja.c" />
+
+`simular` devuelve la huella del estado final. En el segundo capítulo, con `int` y después de diez pasos, era `3bd5f`. Con `char`, en este ordenador, sigue siendo `3bd5f`. Lo hemos compilado para el Cortex-M4 y lo hemos ejecutado en un emulador, un programa que imita al procesador instrucción a instrucción. No hay pantalla donde escribir, así que `main` deja la huella en una variable y se queda dando vueltas, y nosotros miramos la SRAM.
+
+<Predice id="entero-pequeno" pregunta="¿Qué hay en la SRAM del chip?" ejemplo="sin-sistema-operativo/entero-pequeno" paso="chip">
+  <Opcion salida="huella, en 0x20000000: 0x3bd5f">`3bd5f`, como en el ordenador</Opcion>
+  <Opcion salida="huella, en 0x20000000: 0x3c5e1">Otra huella</Opcion>
+  <Opcion salida="huella, en 0x20000000: 0x0">Un cero, porque el programa no llega a terminar</Opcion>
+  <Respuesta>`3c5e1`. Es el mismo archivo, sin avisos del compilador y sin ningún comportamiento indefinido, y da otro resultado.</Respuesta>
+</Predice>
+
+La norma de C deja que cada implementación decida si `char` tiene signo <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.5, párr. 20" />. <Epi c="abi">En la ABI de Linux para x86-64, `char` es un byte con signo</Epi> <F id="system-v-2025-amd64-psabi" en="fig. 3.1, p. 16" />. <Epi c="abi">En la de Arm, un byte sin signo</Epi> <F id="arm-2026-aapcs32" en="§8.1.1, p. 30" />. Al guardar un −1, los bits son los mismos en los dos sitios y cambia lo que valen al leerlos. Pruébalo con este byte.
+
+<Bytes valor={-1} tipo="int8" editable />
+
+Con signo es −1. Sin signo es 255. La partícula de la casilla 3, que iba hacia la izquierda, calcula 3 + 255 = 258, cree que se sale de la caja, da media vuelta y avanza hacia la derecha. La de la casilla 9 acaba en la 10, que no existe. Al décimo paso las cuatro están en las casillas 8, 9, 9 y 9, pegadas a la pared. En tu ordenador estaban en la 8, la 7, la 1 y la 1.
+
+El arreglo es decir lo que se quería, `signed char` o `int8_t`.
+
+<Salida ejemplo="sin-sistema-operativo/entero-pequeno" paso="con-signo" />
+
+Este error se puede cazar sin chip. GCC tiene una opción, `-funsigned-char`, para que `char` no tenga signo, y con ella este ordenador da también `3c5e1`. Hacía falta sospechar de `char` para probarla. Lo que se aprende de aquí es a repartir el trabajo entre tres sitios.
+
+**En la mesa**, con el compilador y el enlazador, se ve si falta una función, cuánto ocupa el programa, en qué dirección queda cada variable y qué funciones gastan mucha pila. Y todo lo que sea calcular se puede ejecutar allí. `simular` no sabe si está en Linux o en un chip, porque recibe números y devuelve números. Lo que escribe en la pantalla está en otro archivo. Con esa separación, la parte complicada se prueba miles de veces por segundo con las herramientas del ordenador.
+
+**En un emulador** se ejecutan las instrucciones del chip, y salen los errores que dependen de él, como los dos que acabas de ver. Pero un emulador imita lo que alguien se ha molestado en imitar. El nuestro es Unicorn, que imita el procesador y la memoria. No tiene MPU, ni alias de bits, ni periféricos, ni mide el tiempo. Hasta el ruido de la SRAM lo hemos puesto nosotros al empezar. En uno que la dé a cero, un programa que olvide poner a cero sus variables funciona perfectamente, y el *Embedonomicon*, el libro que enseña a hacer esto mismo en Rust, avisa de que con QEMU pasa <F id="rust-2026-embedonomicon" en="Life before main" />.
+
+**En la placa** está lo demás. Cuánto tarda de verdad, con las esperas de la flash. Cuánta corriente gasta. Qué hace el botón, que al pulsarlo rebota y da varios avisos. Si el sensor contesta. <Epi c="observacion">Aquí no tenemos placa, así que en estos capítulos no verás ni un tiempo medido en un chip.</Epi>
+
+## Nadie ha llamado a `main`
+
+El programa entero para el chip, con las cuatro partículas, ocupa 144 bytes de flash y 4 de SRAM.
+
+<Salida ejemplo="sin-sistema-operativo/entero-pequeno" paso="tamano" />
+
+El ejemplo tiene dos archivos de los que no hemos hablado, `arranque.c` y `enlazado.ld`. En el ordenador hubo 33 llamadas al sistema antes de que el programa escribiera su primera letra. Alguien lo cargó, le dio una pila y llamó a `main`. En el chip el programa ya está grabado, pero al llegar la corriente el procesador no sabe dónde está `main`, ni dónde está la pila, ni que hay una tabla esperando a que la copien. Tiene 4 294 967 296 direcciones donde mirar y ninguna instrucción que le diga cuál.
+
+Mira dos. Lo que hay en ellas, y todo lo que ocurre desde ahí hasta `main`, es <C id="arranque-sin-sistema" />.
+
+## Ejercicios
+
+<Ejercicio id="el-bit-del-alias" titulo="De qué bit es este alias" tipo="lapiz">
+
+En el programa de otro aparece esta línea, sin ningún comentario:
+
+```c
+*(volatile uint32_t *)0x42400294 = 1;
+```
+
+Los alias de los periféricos empiezan en `0x42000000` y corresponden a la zona que empieza en `0x40000000`. ¿Qué bit enciende y de qué dirección?
+
+<Pista>
+
+Es la ecuación del capítulo al revés. Resta el principio de los alias y piensa qué te dice el resto de dividir entre 32.
+
+</Pista>
+
+<Solucion>
+
+El bit 5 de `0x40020014`.
+
+`0x42400294 − 0x42000000 = 0x400294`. Cada byte de la zona ocupa 32 bytes de alias, así que hay que dividir entre 32, que en binario es quitar los cinco bits de la derecha. `0x400294` entre `0x20` da `0x20014` y sobran `0x14`, que son 20. El cociente es el byte, `0x40000000 + 0x20014 = 0x40020014`. Cada bit gasta 4 bytes, así que el resto dice el bit, 20 / 4 = 5.
+
+En un STM32F429 esa dirección es la de los datos de salida del puerto A, de modo que la línea pone a 1 la pata 5.
+
+El error más probable es dividir la dirección entera entre 32 sin haber restado antes el principio de los alias. Sale un número que no cae en ninguna región razonable, y esa es la pista de que algo va mal.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="dos-manuales" titulo="Una errata en el manual" tipo="lapiz">
+
+El manual de Arm dice que el alias del bit 0 del byte `0x200FFFFF` es `0x23FFFFE0` <F id="arm-2010-cortex-m4-dgug" en="§2.2.5, p. 2-17" />. El de ST, para el mismo bit del mismo procesador, dice `0x23FFFFED` <F id="st-2020-pm0214-stm32-cortex-m4" en="§2.2.5, p. 33" />. Uno de los dos tiene una errata. ¿Cuál? Hay una forma de saberlo sin hacer la cuenta entera.
+
+<Pista>
+
+¿En qué cifra puede acabar la dirección de una palabra de 4 bytes?
+
+</Pista>
+
+<Solucion>
+
+La errata es de ST. Un alias es una palabra, y las palabras están en direcciones múltiplos de 4. En hexadecimal, un múltiplo de 4 acaba en 0, 4, 8 o C. `0x23FFFFED` acaba en D.
+
+Con la cuenta sale lo mismo. El byte es el número `0xFFFFF` de la zona, y `0x22000000 + 0xFFFFF × 32 + 0 × 4 = 0x23FFFFE0`. El propio manual de ST lo escribe bien en la figura que hay debajo del párrafo.
+
+El de Arm tampoco está libre. En su tabla 2-14, los nombres de la zona de los periféricos y de su alias están cambiados uno por otro <F id="arm-2010-cortex-m4-dgug" en="§2.2.5, tabla 2-14, p. 2-16" />. Un manual se lee con el lápiz en la mano.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-guardia-para-la-pila" titulo="Que se queje antes" tipo="instrumento">
+
+En la escena de la pantalla, la región sin permisos salta cuando la partícula 255 ya está borrada. Consigue que el fallo salte en la primera escritura equivocada, sin quitar partículas ni achicar la pantalla. Puedes mover la caja, la variable `quietas` y el principio de la pila.
+
+<Instrumento id="ins-regiones-de-la-mpu" escena="libre" />
+
+<Pista>
+
+La pila crece hacia abajo, pero `puntos` se escribe de abajo arriba. La primera escritura es la de la dirección más baja. ¿Qué te gustaría que hubiera ahí?
+
+</Pista>
+
+<Solucion>
+
+Pon la pila en la parte de abajo de la SRAM y la caja encima. Es decir, el principio de la pila en `0x200017F8` (6136 bytes por encima del principio) y la caja y `quietas` a partir de ahí. Ahora `dibujar` necesita 6152 bytes y solo hay 6136, así que `puntos` empieza 16 bytes por debajo de la SRAM, y ahí va la primera escritura. El procesador da un fallo sin haber estropeado nada, y ni siquiera has gastado una región de la MPU. Lo hemos ejecutado.
+
+<Salida ejemplo="sin-sistema-operativo/pantalla-en-la-pila" paso="pila-abajo" />
+
+El número que sale en `quietas` es el ruido que había en la SRAM al encender, porque el programa no ha llegado a contar nada.
+
+Funciona porque por debajo de `0x20000000` no hay memoria en este chip. En uno que tuviera algo allí habría que poner la región sin permisos.
+
+Lo que no sirve es agrandar la región que ya tenías. Como tiene que empezar en un múltiplo de su tamaño, una de 64 bytes empezaría en `0x20000840`, todavía más arriba.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="vaciar-la-caja" titulo="Poner la caja a cero" tipo="codigo">
+
+Esta función deja una caja de 32 partículas a cero. Compilada como la copia del principio, no enlaza.
+
+<Codigo ejemplo="sin-sistema-operativo/vaciar-la-caja" archivo="vaciar.c" />
+
+Averigua qué función pide y escríbela en un archivo aparte, de modo que enlace. Después explica por qué te hace falta `-ffreestanding` también para compilar ese archivo.
+
+<Pista>
+
+Su nombre está en la tabla de las operaciones. Recibe dos datos, dónde empezar y cuántos bytes son. El valor no se le dice, porque es cero siempre.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="sin-sistema-operativo/vaciar-la-caja" archivo="limpiar.c" />
+
+<Salida ejemplo="sin-sistema-operativo/vaciar-la-caja" paso="con-limpiar" />
+
+Falta `__aeabi_memclr4`. El 4 dice que la dirección es múltiplo de 4, así que se puede ir de palabra en palabra, y 256 bytes son 64 vueltas en vez de 256.
+
+Con `-ffreestanding`, Clang deja el bucle como está. Sin esa opción reconoce que pone bytes a cero y lo cambia por una llamada. En la función `memset` no lo hacía, porque comprueba si está compilando esa misma. Con el nombre de Arm no se da cuenta, y `__aeabi_memclr4` acaba llamando a `__aeabi_memclr4`.
+
+<Salida ejemplo="sin-sistema-operativo/vaciar-la-caja" paso="sin-la-opcion" />
+
+Un error corriente es escribir solo `memset`. El enlazador busca el nombre exacto, y `memset` no es el que ha escrito Clang.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="particulas-en-el-bolsillo" titulo="Cuántas partículas caben" tipo="diseno">
+
+Más adelante, la simulación de este libro tendrá partículas en dos dimensiones que se empujan cuando están cerca. Cada una llevará posición y velocidad, cuatro `float`. Para no comparar todas con todas, la caja se divide en celdas cuadradas, con cuatro partículas por celda de media, y en cada paso se ordenan por celda. Ordenarlas necesita una segunda copia de todas las partículas, el número de celda de cada una y un contador por celda.
+
+Quieres ejecutarla en un LM3S8962, con 256 KiB de flash y 64 de SRAM. ¿Cuántas partículas caben? ¿Qué cambiarías para meter el doble? ¿Y qué te preocupa más que la memoria?
+
+<Pista>
+
+Cuenta los bytes por partícula, sin olvidar la parte de las celdas que le toca a cada una. Guarda sitio para la pila.
+
+</Pista>
+
+<Solucion>
+
+Cada partícula ocupa 16 bytes, y con la copia, 32. El número de celda cabe en 2 bytes. Hay una celda por cada cuatro partículas, y su contador son otros 2 bytes, así que toca a medio byte. En total, 34,5 bytes por partícula. Si dejas 4 KiB para la pila y lo demás, quedan 61 440, y salen 1780 partículas. La flash no aprieta, porque el programa son unos pocos KiB.
+
+Para el doble hay que quitar la copia, que es la mitad del gasto. Se puede ordenar una lista de números de partícula de 2 bytes en vez de las partículas, y entonces cada una gasta 16 + 2 + 2 + 0,5 = 20,5 bytes y caben 2997. Se puede hacer sin copia porque los empujones solo dependen de las posiciones. En una primera pasada se cambian las velocidades y en otra se mueven las partículas. No llega al doble. Para llegar hay que tocar los `float`. Con posiciones y velocidades en <T id="coma-fija">coma fija</T> de 16 bits, cada partícula son 8 bytes, 12,5 con lo demás, y salen 4915.
+
+Ese cambio tiene su precio, porque los resultados dejan de coincidir bit a bit con los del ordenador, y comparar huellas era la manera de saber que el programa está bien. Habría que escribir la versión en coma fija también para el ordenador y comparar las dos.
+
+Más que la memoria preocupa el tiempo. El LM3S8962 lleva un Cortex-M3, que no tiene unidad de coma flotante, así que cada suma de `float` es una llamada a una función. La coma fija arregla también eso. Cuánto tardaría un paso no se puede sacar de aquí. Hay que medirlo en la placa.
+
+Un fallo frecuente es contar solo las partículas, 65 536 / 16, y responder 4096. Se olvida que la SRAM es también la pila y todo lo que el algoritmo necesita mientras trabaja.
+
+</Solucion>
+
+</Ejercicio>

@@ -8,8 +8,8 @@ import random
 import struct
 import sys
 
-from unicorn import UC_ARCH_ARM, UC_MODE_MCLASS, UC_MODE_THUMB, Uc
-from unicorn.arm_const import UC_ARM_REG_SP, UC_CPU_ARM_CORTEX_M4
+from unicorn import UC_ARCH_ARM, UC_HOOK_MEM_INVALID, UC_MODE_MCLASS, UC_MODE_THUMB, Uc, UcError
+from unicorn.arm_const import UC_ARM_REG_PC, UC_ARM_REG_SP, UC_CPU_ARM_CORTEX_M4
 
 FLASH, SRAM = 0x08000000, 0x20000000
 INSTRUCCIONES = 200_000
@@ -36,7 +36,13 @@ for tipo, sitio, _, direccion, bytes_ in tabla(28, "<5I"):
 
 pila, inicio = struct.unpack("<2I", chip.mem_read(FLASH, 8))
 chip.reg_write(UC_ARM_REG_SP, pila)
-chip.emu_start(inicio, 0xFFFFFFFE, count=INSTRUCCIONES)
+
+fallos = []
+chip.hook_add(UC_HOOK_MEM_INVALID, lambda _, __, direccion, *resto: fallos.append(direccion) or False)
+try:
+    chip.emu_start(inicio, 0xFFFFFFFE, count=INSTRUCCIONES)
+except UcError:
+    fallos.append(chip.reg_read(UC_ARM_REG_PC))
 
 secciones = tabla(32, "<10I")
 simbolos = next(s for s in secciones if s[1] == 2)
@@ -47,6 +53,8 @@ for i in range(simbolos[4], simbolos[4] + simbolos[5], 16):
     direcciones[elf[nombres + nombre:elf.index(0, nombres + nombre)].decode()] = valor
 
 print(f"{hashlib.sha256(elf).hexdigest()}  {sys.argv[1]}")  # así lo lee sha256sum --check
+if fallos:
+    print(f"fallo al tocar {fallos[0]:#010x}, en la instrucción de {fallos[1]:#010x}")
 for pedido in sys.argv[2:]:
     nombre, _, resto = pedido.partition("+")
     desde = direcciones[nombre] + int(resto or 0)

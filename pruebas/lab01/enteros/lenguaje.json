@@ -1,12 +1,19 @@
 {
   "que": "Expresiones de C23 compiladas con UBSan en modo trampa frente al modelo de C de lab01/enteros",
-  "orden": "nice -n 10 node pruebas/lab01/enteros/contrastar.ts",
+  "orden": "nice -n 10 node pruebas/lab01/enteros/contrastar.ts --muestras 1000 --ampliado 20000",
   "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
   "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
   "semilla": "20261216",
   "muestras": 1000,
   "casos": 3100820,
   "diferencias": 0,
+  "ampliado": {
+    "primeraSemilla": "12162026",
+    "casosPorTanda": 20000,
+    "muestras": 20000,
+    "casos": 3720000,
+    "diferencias": 0
+  },
   "grupos": [
     {
       "operador": "+",

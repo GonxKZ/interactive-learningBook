@@ -98,7 +98,7 @@ describe('sumar, restar y multiplicar', () => {
     });
   });
 
-  it('con `int`, pasarse del máximo es conducta indefinida', () => {
+  it('con `int`, pasarse del máximo es comportamiento indefinido', () => {
     expect(evaluar('+', { tipo: i, valor: INT_MAX }, { tipo: i, valor: 1n })).toEqual({
       tipo: i,
       valor: null,
@@ -177,7 +177,7 @@ describe('dividir', () => {
     expect(evaluar('%', { tipo: i, valor: 7n }, { tipo: i, valor: -2n })).toMatchObject({ valor: 1n });
   });
 
-  it('entre cero es conducta indefinida, con signo o sin él', () => {
+  it('entre cero es comportamiento indefinido, con signo o sin él', () => {
     for (const tipo of [sc, uc, i, u, ul]) {
       expect(evaluar('/', { tipo, valor: 7n }, { tipo, valor: 0n })).toMatchObject({
         valor: null,
@@ -237,7 +237,7 @@ describe('desplazar', () => {
     });
   });
 
-  it('una cuenta negativa o igual a la anchura es conducta indefinida', () => {
+  it('una cuenta negativa o igual a la anchura es comportamiento indefinido', () => {
     expect(evaluar('<<', { tipo: u, valor: 1n }, { tipo: u, valor: 32n })).toMatchObject({
       valor: null,
       regla: 'cuenta-fuera',
@@ -326,7 +326,7 @@ describe('las operaciones bit a bit', () => {
 });
 
 describe('cambiar de signo', () => {
-  it('el mínimo de `int` no tiene opuesto: conducta indefinida', () => {
+  it('el mínimo de `int` no tiene opuesto: comportamiento indefinido', () => {
     expect(evaluarUnaria('-', { tipo: i, valor: INT_MIN })).toMatchObject({
       valor: null,
       regla: 'desbordamiento',

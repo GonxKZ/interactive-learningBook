@@ -2,10 +2,11 @@ import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
 import { probarAccionesDelLector, probarMesa } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { leerConSigno, patronDe, type Signo } from '../comun/bits.ts';
+import { OPERACIONES_DE_ENTEROS } from './cuenta.ts';
+import type { AccionDeEnteros } from './estado.ts';
 import { conversionHabitual, convertir, evaluarBinaria, tipoC, type AnchuraC } from './lenguaje.ts';
 import { ejecutar, type Banderas } from './maquina.ts';
 import { mesaDeEnteros } from './mesa.ts';
-import { OPERACIONES_DE_ENTEROS, type AccionDeEnteros } from './motor.ts';
 
 probarMesa(mesaDeEnteros);
 
@@ -109,7 +110,7 @@ describe('propiedades algebraicas de la máquina y de C23', () => {
   );
 
   test.prop([anchuraArb, fc.bigInt({ min: -(1n << 65n), max: 1n << 65n })])(
-    'convertir a un tipo sin signo nunca produce conducta indefinida y cae en su rango',
+    'convertir a un tipo sin signo nunca produce comportamiento indefinido y cae en su rango',
     (anchura, valor) => {
       const tipo = tipoC(anchura, 'sin-signo');
       const conv = convertir(valor, tipo);

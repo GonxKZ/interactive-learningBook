@@ -118,7 +118,11 @@ export function cuentaEfectiva(anchura: number, cuenta: bigint): number {
 type Desplazamiento = 'shl' | 'shr' | 'sar';
 
 /** Una posición: el bit que sale va a CF y entra un cero (o una copia del signo en SAR). */
-function desplazarUna(anchura: number, valor: bigint, como: Desplazamiento): { valor: bigint; sale: 0 | 1 } {
+export function desplazarUna(
+  anchura: number,
+  valor: bigint,
+  como: Desplazamiento,
+): { valor: bigint; sale: 0 | 1 } {
   if (como === 'shl') return { valor: (valor << 1n) & mascara(anchura), sale: bitDe(valor, anchura - 1) };
   const entra = como === 'sar' ? BigInt(bitDe(valor, anchura - 1)) << BigInt(anchura - 1) : 0n;
   return { valor: (valor >> 1n) | entra, sale: bitDe(valor, 0) };

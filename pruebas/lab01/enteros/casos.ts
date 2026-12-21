@@ -106,15 +106,28 @@ function sortearValor(sorteo: () => bigint, anchura: Anchura): bigint {
 }
 
 /**
+ * `completos`: con 8 bits, todos los pares; con más, los valores frontera y las muestras. `al-azar`: solo
+ * las muestras de 16, 32 y 64 bits, para repetir el contraste por tandas sin volver a pasar por lo mismo.
+ */
+export type QueCasos = 'completos' | 'al-azar';
+
+const anchurasDe = (cuales: QueCasos): readonly Anchura[] =>
+  cuales === 'completos' ? ANCHURAS : ANCHURAS.filter((anchura) => anchura !== 8);
+
+/**
  * Todos los grupos, uno detrás de otro para no tenerlos todos en memoria: con 8 bits, todos los pares (o
  * los 256 valores por las 16 combinaciones de banderas, si la instrucción solo tiene un operando); con 16,
  * 32 y 64, los pares de valores frontera y `muestras` pares al azar.
  */
-export function* gruposDeMaquina(semilla: bigint, muestras: number): Generator<GrupoDeMaquina> {
+export function* gruposDeMaquina(
+  semilla: bigint,
+  muestras: number,
+  cuales: QueCasos = 'completos',
+): Generator<GrupoDeMaquina> {
   const sorteo = crearSorteo(semilla);
   const antes = (): number => Number(sorteo() & 15n);
   for (const instruccion of INSTRUCCIONES) {
-    for (const anchura of ANCHURAS) {
+    for (const anchura of anchurasDe(cuales)) {
       for (const hasta of destinos(instruccion, anchura)) {
         const casos: CasoDeMaquina[] = [];
         const anadir = (a: bigint, b: bigint): void => {
@@ -130,7 +143,7 @@ export function* gruposDeMaquina(semilla: bigint, muestras: number): Generator<G
             else for (let b = 0n; b < 256n; b += 1n) anadir(a, b);
           }
         } else {
-          const bordes = fronteras(anchura);
+          const bordes = cuales === 'completos' ? fronteras(anchura) : [];
           const segundos = cuentas
             ? [...Array.from({ length: 2 * anchura + 2 }, (_, k) => BigInt(k)), 255n]
             : bordes;
@@ -223,12 +236,17 @@ function* paresDeTipos(operador: OperadorDeContraste): Generator<readonly [TipoC
 /**
  * Con 8 bits, todos los pares de patrones (o los 256, si solo hay un operando); con más, los pares de
  * valores frontera y `muestras` pares al azar. En los desplazamientos, la mitad de las cuentas al azar
- * son pequeñas, porque con una cuenta cualquiera de 32 bits casi todo sería conducta indefinida.
+ * son pequeñas, porque con una cuenta cualquiera de 32 bits casi todo sería comportamiento indefinido.
  */
-export function* gruposDeLenguaje(semilla: bigint, muestras: number): Generator<GrupoDeLenguaje> {
+export function* gruposDeLenguaje(
+  semilla: bigint,
+  muestras: number,
+  cuales: QueCasos = 'completos',
+): Generator<GrupoDeLenguaje> {
   const sorteo = crearSorteo(semilla);
   for (const operador of OPERADORES_C) {
     for (const [tipoA, tipoB] of paresDeTipos(operador)) {
+      if (!anchurasDe(cuales).includes(tipoA.anchura)) continue;
       const unario = operador === 'neg' || operador === 'not' || operador === 'cast';
       const casos: CasoDeLenguaje[] = [];
       const anadir = (a: bigint, b: bigint): void => {
@@ -241,7 +259,7 @@ export function* gruposDeLenguaje(semilla: bigint, muestras: number): Generator<
           else for (let b = 0n; b < 256n; b += 1n) anadir(a, b);
         }
       } else {
-        const bordes = fronteras(anchura);
+        const bordes = cuales === 'completos' ? fronteras(anchura) : [];
         for (const a of bordes) for (const b of unario ? [0n] : bordes) anadir(a, b);
         for (let k = 0; k < muestras; k += 1) {
           const a = sortearValor(sorteo, anchura);

@@ -108,9 +108,61 @@ export function defectosDeDatoPlano(dato: unknown, raiz: string): string[] {
   return defectos;
 }
 
+/** Lo que ya se sabe que es plano y no puede cambiar, porque está congelado hasta el fondo. */
+const planosParaSiempre = new WeakSet<object>();
+
+/** Si todas las claves son textos a la vista, con su valor guardado. */
+function tieneClavesPlanas(valor: object): boolean {
+  const claves = Object.keys(valor);
+  const ocultas = Array.isArray(valor) ? 1 : 0;
+  if (Reflect.ownKeys(valor).length !== claves.length + ocultas) return false;
+  if (Array.isArray(valor)) return claves.every((clave) => esPosicion(clave, valor.length));
+  return claves.every((clave) => {
+    const descripcion = Reflect.getOwnPropertyDescriptor(valor, clave);
+    return descripcion !== undefined && 'value' in descripcion;
+  });
+}
+
+/**
+ * Si `dato` es un dato plano: lo mismo que no tener ningún defecto, pero deprisa y sin decir por qué no.
+ *
+ * Lo que está congelado hasta el fondo se mira una sola vez. Como dos estados seguidos de un motor
+ * comparten casi todo, de cada estado nuevo solo se mira lo que ha cambiado.
+ */
+export function esDatoPlano(dato: unknown): boolean {
+  const abiertos: object[] = [];
+  let fijo = true;
+  const esPlano = (valor: unknown): boolean => {
+    if (rechazo(valor) !== null) return false;
+    if (typeof valor !== 'object' || valor === null || planosParaSiempre.has(valor)) return true;
+    if (abiertos.includes(valor) || !tieneClavesPlanas(valor)) return false;
+    const fijoFuera = fijo;
+    fijo = Object.isFrozen(valor);
+    abiertos.push(valor);
+    const plano = Object.values(valor).every((hijo) => esPlano(hijo));
+    abiertos.pop();
+    if (plano && fijo) planosParaSiempre.add(valor);
+    fijo = fijo && fijoFuera;
+    return plano;
+  };
+  return esPlano(dato);
+}
+
 function claveDeNumero(numero: number): string {
   if (Number.isNaN(numero)) return 'N';
   return Object.is(numero, -0) ? '-0' : String(numero);
+}
+
+/** Por qué no se puede dar una clave: qué no es plano y en qué ruta, que solo se escribe si hace falta. */
+function sinClave(pasos: readonly (string | number)[], motivo: (ruta: (hasta: number) => string) => string) {
+  const ruta = (hasta: number): string =>
+    pasos
+      .slice(0, hasta)
+      .reduce<string>(
+        (texto, paso) => (typeof paso === 'number' ? `${texto}[${paso}]` : rutaDePropiedad(texto, paso)),
+        'dato',
+      );
+  return new Error(`«${ruta(pasos.length)}» ${motivo(ruta)}`);
 }
 
 /**
@@ -119,8 +171,15 @@ function claveDeNumero(numero: number): string {
  * igual a sí mismo, como `Object.is`. Lanza un error si `dato` no es un dato plano.
  */
 export function claveDe(dato: unknown): string {
-  const abiertos = new Map<object, string>();
-  const clave = (valor: unknown, ruta: string): string => {
+  const abiertos: object[] = [];
+  const pasos: (string | number)[] = [];
+  const claveDelHijo = (paso: string | number, hijo: unknown): string => {
+    pasos.push(paso);
+    const suya = clave(hijo);
+    pasos.pop();
+    return suya;
+  };
+  const clave = (valor: unknown): string => {
     switch (typeof valor) {
       case 'undefined':
         return 'u';
@@ -139,44 +198,49 @@ export function claveDe(dato: unknown): string {
     }
     if (valor === null) return 'n';
     const motivo = rechazo(valor);
-    if (motivo !== null || typeof valor !== 'object') throw new Error(`«${ruta}» ${motivo ?? ''}`);
-    const antepasado = abiertos.get(valor);
-    if (antepasado !== undefined) {
-      throw new Error(`«${ruta}» vuelve a contener «${antepasado}»: un dato plano no tiene ciclos`);
+    if (motivo !== null || typeof valor !== 'object') throw sinClave(pasos, () => motivo ?? '');
+    const antepasado = abiertos.indexOf(valor);
+    if (antepasado !== -1) {
+      throw sinClave(
+        pasos,
+        (ruta) => `vuelve a contener «${ruta(antepasado)}»: un dato plano no tiene ciclos`,
+      );
     }
-    abiertos.set(valor, ruta);
-    const partes = Array.isArray(valor)
-      ? `[${Array.from(valor, (hijo: unknown, posicion) => clave(hijo, `${ruta}[${posicion}]`)).join(',')}]`
+    abiertos.push(valor);
+    const texto = Array.isArray(valor)
+      ? `[${Array.from(valor, (hijo: unknown, posicion) => claveDelHijo(posicion, hijo)).join(',')}]`
       : `{${Object.keys(valor)
           .sort()
-          .map(
-            (nombre) =>
-              `${JSON.stringify(nombre)}:${clave(Reflect.get(valor, nombre), rutaDePropiedad(ruta, nombre))}`,
-          )
+          .map((nombre) => `${JSON.stringify(nombre)}:${claveDelHijo(nombre, Reflect.get(valor, nombre))}`)
           .join(',')}}`;
-    abiertos.delete(valor);
-    return partes;
+    abiertos.pop();
+    return texto;
   };
-  return clave(dato, 'dato');
+  return clave(dato);
 }
+
+/** Lo que ya está congelado hasta el fondo, que no hace falta volver a recorrer. */
+const congelados = new WeakSet<object>();
 
 /**
  * Congela `dato` y todo lo que contiene, para que cualquier intento de modificarlo falle en el acto.
- * Devuelve el mismo dato.
+ * Devuelve el mismo dato. Una lista de bytes (`Uint8Array`) no se puede congelar y se deja como está: no
+ * es un dato plano, y eso ya lo señala quien la encuentre.
  */
 export function congelar<Dato>(dato: Dato): Dato {
-  const vistos = new WeakSet<object>();
-  const helar = (valor: unknown): void => {
-    if ((typeof valor !== 'object' && typeof valor !== 'function') || valor === null || vistos.has(valor))
-      return;
-    vistos.add(valor);
+  const pendientes: unknown[] = [dato];
+  while (pendientes.length > 0) {
+    const valor = pendientes.pop();
+    if ((typeof valor !== 'object' && typeof valor !== 'function') || valor === null) continue;
+    if (congelados.has(valor)) continue;
+    congelados.add(valor);
+    if (ArrayBuffer.isView(valor)) continue;
     Object.freeze(valor);
     for (const clave of Reflect.ownKeys(valor)) {
       const descripcion = Reflect.getOwnPropertyDescriptor(valor, clave);
-      if (descripcion !== undefined && 'value' in descripcion) helar(descripcion.value);
+      if (descripcion !== undefined && 'value' in descripcion) pendientes.push(descripcion.value);
     }
-  };
-  helar(dato);
+  }
   return dato;
 }
 

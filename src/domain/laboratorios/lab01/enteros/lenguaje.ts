@@ -4,7 +4,7 @@
  * estándar deja a la implementación (manual de GCC, §4.5).
  *
  * El motor no traduce C a instrucciones: calcula el valor de la expresión según el estándar y dice si
- * está definido, si lo decide la implementación o si es conducta indefinida. El contraste compila las
+ * está definido, si lo decide la implementación o si es comportamiento indefinido. El contraste compila las
  * mismas expresiones con GCC y Clang y deja que UBSan diga cuáles son indefinidas.
  */
 import { cabe, leer, mascara, maximo, patronDe, type Signo } from '../comun/bits.ts';
@@ -62,7 +62,7 @@ export function conversionHabitual(uno: TipoC, otro: TipoC): TipoC {
 
 export type Veredicto = 'definida' | 'implementacion' | 'indefinida';
 
-/** Qué regla decide el resultado. Cada una tiene su cita en `ficha.ts`. */
+/** Qué regla decide el resultado. Cada una tiene su cita en `veredicto.ts`. */
 export type Regla =
   | 'cabe'
   | 'modular'
@@ -112,7 +112,7 @@ export type OperadorUnario = '-' | '~';
 export interface Evaluacion {
   /** El tipo de la expresión. */
   readonly tipo: TipoC;
-  /** Su valor; `null` si la conducta es indefinida y no lo hay. */
+  /** Su valor; `null` si el comportamiento es indefinido y no lo hay. */
   readonly valor: bigint | null;
   readonly veredicto: Veredicto;
   readonly regla: Regla;

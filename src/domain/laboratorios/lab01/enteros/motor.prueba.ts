@@ -1,384 +1,302 @@
 import { describe, expect, it } from 'vitest';
-import { historiaPropia, partidaDe } from '#dominio/laboratorios/nucleo/historias.ts';
 import { responderEscena } from '#aplicacion/laboratorio/respuestas.ts';
+import { guionDeLaHistoria, guionDeLaMesa } from '../comun/_pruebas/guion.ts';
+import { mascara, type Signo } from '../comun/bits.ts';
+import { OPERACIONES_DE_ENTEROS, type OperacionDeEnteros } from './cuenta.ts';
+import type { AccionDeEnteros, ConfiguracionDeEnteros, EstadoDeEnteros } from './estado.ts';
+import type { AnchuraC } from './lenguaje.ts';
 import { mesaDeEnteros } from './mesa.ts';
-import { motorDeEnteros, type ConfiguracionDeEnteros } from './motor.ts';
+import { motorDeEnteros as motor } from './motor.ts';
+import { ruedaDe } from './piezas.ts';
 
-function ejecutarHastaElFinal(configuracion: ConfiguracionDeEnteros, limite = 80) {
-  let estado = motorDeEnteros.iniciar(configuracion);
-  let pasos = 0;
-  let accion = motorDeEnteros.siguiente(estado);
-  while (accion !== null && pasos < limite) {
-    estado = motorDeEnteros.reducir(estado, accion).estado;
-    pasos += 1;
-    accion = motorDeEnteros.siguiente(estado);
-  }
-  return { estado, pasos };
-}
+const con = (
+  operacion: OperacionDeEnteros,
+  a: bigint,
+  b: bigint,
+  anchura: AnchuraC = 8,
+  signo: Signo = 'con-signo',
+  hasta?: AnchuraC,
+): ConfiguracionDeEnteros => ({
+  operacion,
+  a,
+  b,
+  anchura,
+  signoA: signo,
+  signoB: signo,
+  ...(hasta === undefined ? {} : { hasta }),
+});
+
+const hacer = (estado: EstadoDeEnteros, ...acciones: readonly AccionDeEnteros[]): EstadoDeEnteros =>
+  acciones.reduce((actual, accion) => motor.reducir(actual, accion).estado, estado);
+
+const terminar = (configuracion: ConfiguracionDeEnteros): EstadoDeEnteros =>
+  hacer(motor.iniciar(configuracion), { tipo: 'completar' });
+
+const narracion = (estado: EstadoDeEnteros, accion: AccionDeEnteros): string =>
+  motor
+    .reducir(estado, accion)
+    .sucesos.map((suceso) => motor.narrar(suceso).texto)
+    .join(' ');
 
 describe('el motor de la mesa `enteros`', () => {
-  it('suma bit a bit con acarreo y cruza la costura con signo en 127 + 1 (8 bits)', () => {
-    const inicio = motorDeEnteros.iniciar({
-      anchura: 8,
-      operacion: 'add',
-      a: 0x7fn,
-      b: 1n,
-      signoA: 'con-signo',
-      signoB: 'con-signo',
-    });
-    expect(inicio.fase).toBe('sumando-bits');
-    expect(inicio.bitActual).toBe(0);
-
-    const paso1 = motorDeEnteros.reducir(inicio, { tipo: 'paso' });
-    expect(paso1.estado.bitActual).toBe(1);
-    expect(paso1.estado.acarreoActual).toBe(1);
-    expect(paso1.estado.sumaParcial).toBe(0n);
-    expect(paso1.sucesos[0]?.tipo).toBe('sumar-bit');
-
-    const { estado, pasos } = ejecutarHastaElFinal({
-      anchura: 8,
-      operacion: 'add',
-      a: 0x7fn,
-      b: 1n,
-      signoA: 'con-signo',
-      signoB: 'con-signo',
-    });
-    expect(pasos).toBe(8);
-    expect(estado.fase).toBe('terminado');
-    expect(estado.resultado).toBe(0x80n);
-    expect(estado.banderas).toEqual({ cf: 0, of: 1, sf: 1, zf: 0 });
-    expect(estado.veredictoC.veredicto).toBe('definida');
-    expect(estado.veredictoC.tipoResultado).toBe('int');
-    expect(estado.veredictoC.valor).toBe(128n);
+  it('deja en el estado lo mismo tanto si se va paso a paso como si se termina de golpe', () => {
+    for (const operacion of OPERACIONES_DE_ENTEROS) {
+      const inicio = motor.iniciar(con(operacion, 0x9234n, 0x0003n, 16));
+      let despacio = inicio;
+      for (let accion = motor.siguiente(despacio); accion !== null; accion = motor.siguiente(despacio)) {
+        despacio = motor.reducir(despacio, accion).estado;
+      }
+      expect(hacer(inicio, { tipo: 'completar' }), operacion).toEqual(despacio);
+    }
   });
 
-  it('resta invirtiendo el sustraendo y sumando con acarreo inicial 1', () => {
-    const config: ConfiguracionDeEnteros = {
-      anchura: 8,
-      operacion: 'sub',
-      a: 3n,
-      b: 5n,
-      signoA: 'con-signo',
-      signoB: 'con-signo',
-    };
-    const inicio = motorDeEnteros.iniciar(config);
-    expect(inicio.fase).toBe('preparado');
-
-    const paso1 = motorDeEnteros.reducir(inicio, { tipo: 'paso' });
-    expect(paso1.estado.fase).toBe('sumando-bits');
-    expect(paso1.estado.acarreoActual).toBe(1);
-    expect(paso1.sucesos[0]?.tipo).toBe('invertir-complemento');
-
-    const { estado, pasos } = ejecutarHastaElFinal(config);
-    expect(pasos).toBe(9);
-    expect(estado.resultado).toBe(0xfen);
-    expect(estado.banderas).toEqual({ cf: 1, of: 0, sf: 1, zf: 0 });
+  it('al ensanchar o recortar sin decir a cuántos bits, elige la anchura más corriente', () => {
+    const destino = (operacion: OperacionDeEnteros, anchura: AnchuraC): AnchuraC =>
+      motor.iniciar(con(operacion, 0n, 0n, anchura)).anchuraResultado;
+    expect(([8, 16, 32] as const).map((anchura) => destino('movsx', anchura))).toEqual([32, 32, 64]);
+    expect(([16, 32, 64] as const).map((anchura) => destino('truncar', anchura))).toEqual([8, 8, 32]);
   });
 
-  it('completar de un golpe deja el mismo estado que ir bit a bit', () => {
-    const config: ConfiguracionDeEnteros = {
-      anchura: 8,
-      operacion: 'sub',
-      a: 0x80n,
-      b: 1n,
-      signoA: 'con-signo',
-      signoB: 'con-signo',
-    };
-    const pasoAPaso = ejecutarHastaElFinal(config).estado;
-    const deGolpe = motorDeEnteros.reducir(motorDeEnteros.iniciar(config), { tipo: 'completar' }).estado;
-    expect(deGolpe).toEqual(pasoAPaso);
-    expect(deGolpe.resultado).toBe(0x7fn);
-    expect(deGolpe.banderas).toEqual({ cf: 0, of: 1, sf: 0, zf: 0 });
+  it('una configuración imposible no hace nada con A', () => {
+    const estado = terminar(con('movsx', 0x12n, 0xffn, 64));
+    expect(estado.final?.resultado).toBe(0x12n);
+    expect(terminar(con('truncar', 0x12n, 0xffn, 8)).final?.resultado).toBe(0x12n);
+    expect(terminar(con('movzx', 0x12n, 0xffn, 32, 'sin-signo', 16)).final?.resultado).toBe(0x12n);
   });
 
-  it('detecta comportamiento indefinido en C al desbordar `int` o negar `INT_MIN`', () => {
-    const sumaInt = ejecutarHastaElFinal({
-      anchura: 32,
-      operacion: 'add',
-      a: 0x7fff_ffffn,
-      b: 1n,
-      signoA: 'con-signo',
-      signoB: 'con-signo',
-    }).estado;
-    expect(sumaInt.resultado).toBe(0x8000_0000n);
-    expect(sumaInt.banderas).toEqual({ cf: 0, of: 1, sf: 1, zf: 0 });
-    expect(sumaInt.veredictoC.veredicto).toBe('indefinida');
-
-    const negIntMin = ejecutarHastaElFinal({
-      anchura: 32,
-      operacion: 'neg',
-      a: 0x8000_0000n,
-      b: 0n,
-      signoA: 'con-signo',
-      signoB: 'con-signo',
-    }).estado;
-    expect(negIntMin.resultado).toBe(0x8000_0000n);
-    expect(negIntMin.banderas).toEqual({ cf: 1, of: 1, sf: 1, zf: 0 });
-    expect(negIntMin.veredictoC.veredicto).toBe('indefinida');
+  it('conserva las banderas de la cuenta anterior hasta que otra las cambia', () => {
+    const trasSumar = terminar(con('add', 0xffn, 1n));
+    expect(trasSumar.banderas).toEqual({ cf: 1, of: 0, sf: 0, zf: 1 });
+    const trasInvertir = hacer(
+      trasSumar,
+      { tipo: 'cambiar-operacion', operacion: 'not' },
+      { tipo: 'completar' },
+    );
+    expect(trasInvertir.banderas).toEqual(trasSumar.banderas);
+    expect(hacer(trasSumar, { tipo: 'alternar-bit', operando: 'a', posicion: 0 }).banderas).toEqual(
+      trasSumar.banderas,
+    );
   });
 
-  it('ejecuta multiplicar, dividir con #DE, desplazar paso a paso, rotar, extender y truncar', () => {
-    const mul = ejecutarHastaElFinal({
-      anchura: 8,
-      operacion: 'mul',
-      a: 0xf0n,
-      b: 2n,
-      signoA: 'sin-signo',
-      signoB: 'sin-signo',
-    }).estado;
-    expect(mul.resultado).toBe(0xe0n);
-    expect(mul.alto).toBe(0x01n);
-    expect(mul.banderas.cf).toBe(1);
+  it('volver a empezar deja la cuenta como estaba, también las banderas', () => {
+    const inicio = motor.iniciar(con('add', 0xffn, 1n));
+    expect(hacer(inicio, { tipo: 'completar' }, { tipo: 'reiniciar' })).toEqual(inicio);
+  });
 
-    const divCero = ejecutarHastaElFinal({
-      anchura: 8,
-      operacion: 'div',
-      a: 10n,
-      b: 0n,
-      signoA: 'sin-signo',
-      signoB: 'sin-signo',
-    }).estado;
-    expect(divCero.excepcion).toBe(true);
-    expect(divCero.resultado).toBeNull();
+  it('cambiar el tipo de C no mueve la cuenta, y cambia lo que dice C', () => {
+    const a = terminar(con('cmp', 0xffff_ffffn, 0n, 32));
+    const b = hacer(a, { tipo: 'cambiar-signo', operando: 'b', signo: 'sin-signo' });
+    expect(b.final).toBe(a.final);
+    expect(b.banderas).toBe(a.banderas);
+    expect([a.veredicto.valor, b.veredicto.valor]).toEqual([1n, 0n]);
+    expect(hacer(b, { tipo: 'cambiar-signo', operando: 'a', signo: 'sin-signo' }).signoA).toBe('sin-signo');
+  });
 
-    const sar = ejecutarHastaElFinal({
+  it('un bit que no existe, un texto que no es un número o una anchura imposible no cambian nada', () => {
+    const estado = motor.iniciar(con('add', 1n, 1n));
+    const inutiles: readonly [AccionDeEnteros, string][] = [
+      [{ tipo: 'alternar-bit', operando: 'a', posicion: 8 }, 'Los bits van del 0 al 7: no hay un bit 8.'],
+      [{ tipo: 'alternar-bit', operando: 'b', posicion: -1 }, 'no hay un bit -1'],
+      [{ tipo: 'alternar-bit', operando: 'b', posicion: 1.5 }, 'no hay un bit 1.5'],
+      [{ tipo: 'escribir', operando: 'a', texto: '  ' }, 'No hay ningún número escrito.'],
+      [{ tipo: 'escribir', operando: 'a', texto: '`hola`' }, '`hola` no es un número entero.'],
+      [{ tipo: 'cambiar-operacion', operacion: 'movsx', hasta: 8 }, 'MOVSX ensancha, y A ya tiene 8 bits.'],
+      [
+        { tipo: 'cambiar-operacion', operacion: 'truncar' },
+        'A tiene 8 bits y no se puede recortar a tantos.',
+      ],
+    ];
+    for (const [accion, motivo] of inutiles) {
+      const transicion = motor.reducir(estado, accion);
+      expect(transicion.estado).toBe(estado);
+      expect(narracion(estado, accion)).toContain(motivo);
+    }
+    const acabada = hacer(estado, { tipo: 'completar' });
+    for (const accion of [{ tipo: 'paso' }, { tipo: 'completar' }] as const) {
+      expect(motor.reducir(acabada, accion).estado).toBe(acabada);
+      expect(narracion(acabada, accion)).toContain('ya ha terminado');
+    }
+  });
+
+  it('avisa si el número escrito no cabe, y acepta tanto 255 como −128 en 8 bits', () => {
+    const estado = motor.iniciar(con('add', 1n, 1n));
+    const escribir = (texto: string): AccionDeEnteros => ({ tipo: 'escribir', operando: 'b', texto });
+    expect(hacer(estado, escribir('300')).b).toBe(44n);
+    expect(narracion(estado, escribir('300'))).toBe(
+      '300 no cabe en 8 bits. Se guardan los de abajo, `0x2C`, y B vale 44, con signo o sin él.',
+    );
+    expect(narracion(estado, escribir('255'))).toBe('B es `0xFF` y vale 255 sin signo y −1 con signo.');
+    expect(narracion(estado, escribir('-128'))).toBe('B es `0x80` y vale 128 sin signo y −128 con signo.');
+    expect(narracion(estado, escribir('-129'))).toContain('no cabe');
+  });
+
+  it('quien opera con un solo número no tiene operando B', () => {
+    const estado = motor.iniciar(con('neg', 1n, 1n));
+    expect(motor.piezas(estado)).not.toContain('operando-b');
+    expect(motor.examinar(estado, 'operando-b')).toBeNull();
+    expect(motor.examinar(estado, 'operando-b/bit-0')).toBeNull();
+  });
+
+  it('no inventa piezas', () => {
+    const estado = motor.iniciar(con('add', 1n, 1n));
+    for (const id of [
+      'nada',
+      'operando-a/bit-8',
+      'operando-a/bit-x',
+      'operando-a/bit-01',
+      'resultado/bit-8',
+      'otra-mitad',
+      'otra-mitad/bit-0',
+      'cuenta/producto',
+      'rueda/otra',
+      'banderas/pf',
+      'lenguaje/algo',
+    ]) {
+      expect(motor.examinar(estado, id), id).toBeNull();
+    }
+  });
+});
+
+describe('lo que dice C', () => {
+  const explicacion = (configuracion: ConfiguracionDeEnteros): string =>
+    motor.iniciar(configuracion).veredicto.explicacion;
+
+  it('avisa si la instrucción y los tipos leen números distintos', () => {
+    const aviso = 'No están haciendo la misma cuenta.';
+    expect(explicacion(con('div', 0xf9n, 2n, 8, 'con-signo'))).toContain(`DIV lee estos bits sin signo`);
+    expect(explicacion(con('idiv', 5n, 0xffn, 8, 'sin-signo'))).toContain('IDIV lee estos bits con signo');
+    expect(explicacion(con('div', 0x79n, 2n, 8, 'con-signo'))).not.toContain(aviso);
+    // De un desplazamiento solo importa el signo de lo que se mueve.
+    expect(explicacion(con('shr', 5n, 0xffn, 8, 'con-signo'))).not.toContain(aviso);
+    expect(explicacion(con('shr', 0xffn, 1n, 8, 'con-signo'))).toContain(aviso);
+    expect(explicacion(con('add', 0xffn, 1n, 8, 'con-signo'))).not.toContain(aviso);
+  });
+
+  it('no enseña el veredicto hasta que la cuenta termina', () => {
+    const inicio = motor.iniciar(con('add', 1n, 1n));
+    expect(motor.examinar(inicio, 'lenguaje')?.valor).toBe('por ver');
+    expect(motor.examinar(terminar(con('add', 1n, 1n)), 'lenguaje')?.valor).toBe(
+      'Definida: vale 2 y es un int',
+    );
+  });
+});
+
+describe('la rueda', () => {
+  it('240 × 2 da una vuelta completa y −16 × 2, una hacia atrás', () => {
+    expect(ruedaDe(terminar(con('mul', 0xf0n, 2n)))).toEqual({
       anchura: 8,
-      operacion: 'sar',
-      a: 0x80n,
-      b: 2n,
-      signoA: 'con-signo',
-      signoB: 'con-signo',
+      marca: 0xe0n,
+      vueltas: 1n,
+      cruzadaConSigno: null,
     });
-    expect(sar.pasos).toBe(2);
-    expect(sar.estado.resultado).toBe(0xe0n);
-    expect(sar.estado.veredictoC.veredicto).toBe('implementacion');
-
-    const rol = ejecutarHastaElFinal({
+    expect(ruedaDe(terminar(con('imul', 0xf0n, 2n)))).toEqual({
       anchura: 8,
-      operacion: 'rol',
-      a: 0x81n,
-      b: 2n,
-      signoA: 'sin-signo',
-      signoB: 'sin-signo',
+      marca: 0xe0n,
+      vueltas: -1n,
+      cruzadaConSigno: false,
     });
-    expect(rol.pasos).toBe(2);
-    expect(rol.estado.resultado).toBe(0x06n);
-
-    const movsx = ejecutarHastaElFinal({
-      anchura: 8,
-      hasta: 32,
-      operacion: 'movsx',
-      a: 0xfbn,
-      b: 0n,
-      signoA: 'con-signo',
-      signoB: 'con-signo',
-    }).estado;
-    expect(movsx.resultado).toBe(0xffff_fffbn);
-    expect(movsx.anchuraResultado).toBe(32);
-
-    const truncar = ejecutarHastaElFinal({
-      anchura: 16,
-      hasta: 8,
-      operacion: 'truncar',
-      a: 0x01fbn,
-      b: 0n,
-      signoA: 'con-signo',
-      signoB: 'con-signo',
-    }).estado;
-    expect(truncar.resultado).toBe(0xfbn);
-    expect(truncar.anchuraResultado).toBe(8);
-    expect(truncar.veredictoC.veredicto).toBe('implementacion');
   });
 
-  it('permite alternar bits, escribir literales y cambiar signos y rechaza entradas fuera de rango sin romper el estado', () => {
-    const inicio = motorDeEnteros.iniciar({
-      anchura: 8,
-      operacion: 'add',
-      a: 0x7fn,
-      b: 1n,
-      signoA: 'con-signo',
-      signoB: 'con-signo',
-    });
-
-    const alternado = motorDeEnteros.reducir(inicio, { tipo: 'alternar-bit', operando: 'a', posicion: 7 });
-    expect(alternado.estado.a).toBe(0xffn);
-
-    const fueraDeRango = motorDeEnteros.reducir(inicio, { tipo: 'alternar-bit', operando: 'a', posicion: 8 });
-    expect(fueraDeRango.estado).toBe(inicio);
-    expect(fueraDeRango.sucesos[0]?.tipo).toBe('accion-no-procede');
-
-    const escrito = motorDeEnteros.reducir(inicio, { tipo: 'escribir', operando: 'b', texto: '-1' });
-    expect(escrito.estado.b).toBe(0xffn);
-
-    const invalido = motorDeEnteros.reducir(inicio, { tipo: 'escribir', operando: 'b', texto: 'abc' });
-    expect(invalido.estado).toBe(inicio);
-    expect(invalido.sucesos[0]?.tipo).toBe('accion-no-procede');
-
-    const cambiado = motorDeEnteros.reducir(inicio, {
-      tipo: 'cambiar-signo',
-      operando: 'a',
-      signo: 'sin-signo',
-    });
-    expect(cambiado.estado.signoA).toBe('sin-signo');
+  it('al ensanchar, la rueda se hace más grande', () => {
+    const inicio = motor.iniciar(con('movsx', 0xfbn, 0n));
+    expect(ruedaDe(inicio)).toMatchObject({ anchura: 8, marca: 0xfbn, vueltas: null });
+    expect(ruedaDe(hacer(inicio, { tipo: 'paso' }))).toMatchObject({ anchura: 32, marca: 0xffff_fffbn });
   });
+});
 
-  it('incluye todas las escenas mínimas exigidas y sus predicciones se contestan solas', () => {
-    const ids = mesaDeEnteros.escenarios.map(({ id }) => id);
-    expect(ids).toEqual([
+describe('las escenas de `enteros`', () => {
+  it('son las del encargo, y una más', () => {
+    expect(mesaDeEnteros.escenarios.map(({ id }) => id)).toEqual([
       'uno-mas-que-el-maximo',
       'menos-uno-frente-a-cero',
       'restar-es-girar',
       'al-ensanchar',
       'multiplicar-sin-sitio',
+      'dividir-no-es-desplazar',
       'menos-el-minimo',
       'libre',
     ]);
+  });
 
+  it('acaban antes de que las corte el horizonte, menos la libre, que solo tiene que caber', () => {
     for (const escenario of mesaDeEnteros.escenarios) {
-      const respuesta = responderEscena(motorDeEnteros, escenario);
-      if (escenario.prediccion !== undefined) {
-        expect(respuesta?.clase).toBe('respondida');
-      }
-      const partida = partidaDe(motorDeEnteros, escenario);
-      expect(motorDeEnteros.piezas(partida).length).toBeGreaterThan(0);
-      const historia = historiaPropia(motorDeEnteros, escenario, 100);
-      expect(historia?.terminada).toBe(true);
+      if (escenario.prediccion === undefined) continue;
+      const respuesta = responderEscena(motor, escenario);
+      expect(respuesta?.clase, escenario.id).toBe('respondida');
     }
   });
 
-  it('cubre operaciones bit a bit, divisiones, desplazamientos, rotaciones, reinicio y piezas inexistentes', () => {
-    const casos: readonly [ConfiguracionDeEnteros, bigint | null, string][] = [
-      [
-        { anchura: 8, operacion: 'not', a: 0x0fn, b: 0n, signoA: 'sin-signo', signoB: 'sin-signo' },
-        0xf0n,
-        'definida',
-      ],
-      [
-        { anchura: 8, operacion: 'and', a: 0xf0n, b: 0x3cn, signoA: 'sin-signo', signoB: 'sin-signo' },
-        0x30n,
-        'definida',
-      ],
-      [
-        { anchura: 8, operacion: 'or', a: 0x80n, b: 0x01n, signoA: 'sin-signo', signoB: 'sin-signo' },
-        0x81n,
-        'definida',
-      ],
-      [
-        { anchura: 8, operacion: 'xor', a: 0xffn, b: 0xffn, signoA: 'sin-signo', signoB: 'sin-signo' },
-        0n,
-        'definida',
-      ],
-      [
-        {
-          anchura: 32,
-          operacion: 'idiv',
-          a: 0x8000_0000n,
-          b: 0xffff_ffffn,
-          signoA: 'con-signo',
-          signoB: 'con-signo',
-        },
-        null,
-        'indefinida',
-      ],
-      [
-        { anchura: 32, operacion: 'idiv', a: 0xffff_fff9n, b: 2n, signoA: 'con-signo', signoB: 'con-signo' },
-        0xffff_fffdn,
-        'definida',
-      ],
-      [
-        { anchura: 32, operacion: 'shl', a: 1n, b: 32n, signoA: 'sin-signo', signoB: 'sin-signo' },
-        1n,
-        'indefinida',
-      ],
-      [
-        { anchura: 32, operacion: 'shl', a: 0xffff_ffffn, b: 1n, signoA: 'con-signo', signoB: 'con-signo' },
-        0xffff_fffen,
-        'indefinida',
-      ],
-      [
-        { anchura: 32, operacion: 'shl', a: 1n, b: 31n, signoA: 'con-signo', signoB: 'con-signo' },
-        0x8000_0000n,
-        'indefinida',
-      ],
-      [
-        { anchura: 32, operacion: 'shr', a: 8n, b: 2n, signoA: 'sin-signo', signoB: 'sin-signo' },
-        2n,
-        'definida',
-      ],
-      [
-        { anchura: 8, operacion: 'ror', a: 0x03n, b: 2n, signoA: 'sin-signo', signoB: 'sin-signo' },
-        0xc0n,
-        'sin-operador',
-      ],
-      [
-        {
-          anchura: 16,
-          hasta: 8,
-          operacion: 'truncar',
-          a: 0x0123n,
-          b: 0n,
-          signoA: 'sin-signo',
-          signoB: 'sin-signo',
-        },
-        0x23n,
-        'definida',
-      ],
-      [
-        {
-          anchura: 16,
-          hasta: 8,
-          operacion: 'truncar',
-          a: 0x0023n,
-          b: 0n,
-          signoA: 'con-signo',
-          signoB: 'con-signo',
-        },
-        0x23n,
-        'definida',
-      ],
-    ];
-    for (const [config, esperado, veredicto] of casos) {
-      const { estado } = ejecutarHastaElFinal(config);
-      expect(estado.resultado).toBe(esperado);
-      expect(estado.veredictoC.veredicto).toBe(veredicto);
-      for (const id of motorDeEnteros.piezas(estado)) {
-        const pieza = motorDeEnteros.examinar(estado, id);
-        expect(pieza).not.toBeNull();
-        for (const parte of pieza?.partes ?? []) {
-          expect(motorDeEnteros.examinar(estado, parte)).not.toBeNull();
-        }
-      }
-      const otraVez = motorDeEnteros.reducir(estado, { tipo: 'paso' });
-      expect(otraVez.sucesos[0]?.tipo).toBe('accion-no-procede');
-      const completarOtraVez = motorDeEnteros.reducir(estado, { tipo: 'completar' });
-      expect(completarOtraVez.sucesos[0]?.tipo).toBe('accion-no-procede');
-      const reinicio = motorDeEnteros.reducir(estado, { tipo: 'reiniciar' });
-      expect(reinicio.sucesos[0]?.tipo).toBe('reiniciado');
-      expect(
-        motorDeEnteros.narrar(reinicio.sucesos[0] ?? { tipo: 'reiniciado', operacion: 'add' }).texto,
-      ).toContain('reinicia');
-    }
-
-    const estado64 = motorDeEnteros.iniciar({
-      anchura: 64,
-      operacion: 'add',
-      a: 1n,
-      b: 2n,
-      signoA: 'sin-signo',
-      signoB: 'sin-signo',
-    });
-    const noCabeEnsanchar = motorDeEnteros.reducir(estado64, {
-      tipo: 'cambiar-operacion',
-      operacion: 'movsx',
-    });
-    expect(noCabeEnsanchar.sucesos[0]?.tipo).toBe('accion-no-procede');
-    const vacio = motorDeEnteros.reducir(estado64, { tipo: 'escribir', operando: 'a', texto: '   ' });
-    expect(vacio.sucesos[0]?.tipo).toBe('accion-no-procede');
-    expect(motorDeEnteros.describir({ tipo: 'escribir', operando: 'a', texto: '   ' }, estado64)).toContain(
-      'vacío',
+  it('se leen de corrido', async () => {
+    const soloAlgunosBits = (id: string): boolean => !id.includes('/bit-') || /\/bit-(?:0|7)$/u.test(id);
+    await expect(guionDeLaMesa(mesaDeEnteros, { mostrar: soloAlgunosBits })).toMatchFileSnapshot(
+      './_pruebas/guion.txt',
     );
-    expect(motorDeEnteros.examinar(estado64, 'operando-a/bit-99')).toBeNull();
-    expect(motorDeEnteros.examinar(estado64, 'resultado/bit-99')).toBeNull();
-    expect(motorDeEnteros.examinar(estado64, 'no-existe')).toBeNull();
+  });
+
+  it('todas las operaciones se cuentan con palabras', async () => {
+    const parejas: readonly (readonly [bigint, bigint, AnchuraC, Signo])[] = [
+      [0xf9n, 2n, 8, 'con-signo'],
+      [0x80n, 0xffn, 8, 'con-signo'],
+      [5n, 0n, 8, 'sin-signo'],
+      [100n, 33n, 32, 'sin-signo'],
+      [mascara(64), 1n, 64, 'con-signo'],
+    ];
+    const lineas = OPERACIONES_DE_ENTEROS.flatMap((operacion) =>
+      parejas.flatMap(([a, b, anchura, signo], indice) => {
+        const configuracion = con(operacion, a, b, anchura, signo);
+        const inicio = motor.iniciar(configuracion);
+        const pasos = indice < 2 ? guionDeLaHistoria(motor, inicio, 12, []) : [];
+        const final = terminar(configuracion);
+        const alAcabar = (id: string): readonly string[] => {
+          const pieza = motor.examinar(final, id);
+          if (pieza === null) return [];
+          const { nombre, valor, explicacion, partes } = pieza;
+          return [`    ${nombre}: ${valor}. ${explicacion}`, ...partes.flatMap(alAcabar)];
+        };
+        return [
+          `## ${operacion}, ${anchura} bits, ${signo}: ${a} y ${b}`,
+          ...pasos,
+          `     ${narracion(inicio, { tipo: 'completar' })}`,
+          ...motor
+            .piezas(final)
+            .filter((id) => indice % 2 === 0 && indice < 3 && !id.startsWith('operando'))
+            .flatMap(alAcabar)
+            .filter((linea) => !linea.startsWith('    Bit ')),
+        ];
+      }),
+    );
+    await expect(lineas.join('\n')).toMatchFileSnapshot('./_pruebas/operaciones.txt');
+  });
+
+  it('cada acción del lector dice lo que hace antes de hacerlo', () => {
+    const estado = motor.iniciar(con('add', 1n, 1n));
+    const textos = (
+      [
+        { tipo: 'paso' },
+        { tipo: 'completar' },
+        { tipo: 'reiniciar' },
+        { tipo: 'alternar-bit', operando: 'a', posicion: 3 },
+        { tipo: 'escribir', operando: 'b', texto: ' 0x7F ' },
+        { tipo: 'escribir', operando: 'b', texto: '' },
+        { tipo: 'cambiar-operacion', operacion: 'truncar' },
+        { tipo: 'cambiar-operacion', operacion: 'sar' },
+        { tipo: 'cambiar-signo', operando: 'a', signo: 'sin-signo' },
+        { tipo: 'cambiar-signo', operando: 'b', signo: 'con-signo' },
+      ] as const
+    ).map((accion) => `${motor.describir(accion, estado)} → ${narracion(estado, accion)}`);
+    expect(textos).toMatchInlineSnapshot(`
+      [
+        "Sumar la columna 0 → Columna 0: 1 + 1 = 2. Se escribe 0 y pasa 1 a la columna 1.",
+        "Terminar la cuenta de golpe → Queda \`0x02\`: 2, con signo o sin él. El acarreo (CF) queda en 0, porque sin signo la cuenta es 2, que cabe. El desbordamiento (OF) queda en 0, porque con signo es 2, que cabe. En C es \`(signed char)1 + (signed char)1\`. Antes de operar, C convierte los dos operandos en \`int\`. La cuenta da 2, que cabe en \`int\`.",
+        "Volver a empezar la cuenta → La cuenta vuelve a empezar con los mismos operandos.",
+        "Cambiar el bit 3 de A → El bit 3 de A pasa a 1. Ahora A vale 9, con signo o sin él.",
+        "Escribir \`0x7F\` en B → B es \`0x7F\` y vale 127, con signo o sin él.",
+        "Dejar en blanco B → No hay ningún número escrito. Vale en decimal, en hexadecimal con 0x o en binario con 0b.",
+        "Elegir otra operación: Quedarse con los bits de abajo → A tiene 8 bits y no se puede recortar a tantos.",
+        "Elegir otra operación: Desplazar a la derecha copiando el signo (SAR) → La cuenta es ahora «Desplazar a la derecha copiando el signo (SAR)», con los mismos bits en A y B.",
+        "Declarar A sin signo en C → En C, A es ahora un \`unsigned char\`. Sus bits no cambian, ni lo que hace el procesador.",
+        "Declarar B con signo en C → En C, B es ahora un \`signed char\`. Sus bits no cambian, ni lo que hace el procesador.",
+      ]
+    `);
   });
 });

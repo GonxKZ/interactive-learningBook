@@ -67,6 +67,14 @@ export function decimal(valor: bigint): string {
   return valor < 0n ? `−${cifras}` : cifras;
 }
 
+const SUPERINDICES = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'] as const;
+
+/** «2⁸», «2⁻¹²⁶»: una potencia de dos escrita como en el texto del libro. */
+export function potenciaDeDos(exponente: number): string {
+  const cifras = String(Math.abs(exponente)).replace(/\d/gu, (cifra) => SUPERINDICES[Number(cifra)] ?? '');
+  return `2${exponente < 0 ? '⁻' : ''}${cifras}`;
+}
+
 const DECIMAL_CON_PUNTOS = /^\d{1,3}(?:\.\d{3})+$/u;
 const DECIMAL = /^\d+(?:_\d+)*$/u;
 const HEXADECIMAL = /^0x[0-9a-f]+(?:[ _][0-9a-f]+)*$/iu;

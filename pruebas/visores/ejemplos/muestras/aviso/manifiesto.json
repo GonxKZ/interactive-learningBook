@@ -1,0 +1,14 @@
+{
+  "id": "muestras/aviso",
+  "titulo": "Una suma sin valor inicial",
+  "archivos": ["promedio.c"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar con avisos y optimización",
+      "orden": "gcc -std=c23 -Wall -O2 -c promedio.c",
+      "espera": { "clase": "avisa", "diagnostico": "[-Wuninitialized]" }
+    }
+  ],
+  "determinista": true
+}

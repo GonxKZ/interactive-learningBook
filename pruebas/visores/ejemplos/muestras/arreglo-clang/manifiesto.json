@@ -1,0 +1,20 @@
+{
+  "id": "muestras/arreglo-clang",
+  "titulo": "Dos erratas y lo que sugiere Clang",
+  "archivos": ["medidas.c"],
+  "pasos": [
+    {
+      "id": "clang",
+      "titulo": "Compilar con Clang",
+      "orden": "clang -std=c23 -c medidas.c",
+      "espera": { "clase": "no-compila", "diagnostico": "expected ';' after return statement" }
+    },
+    {
+      "id": "gcc",
+      "titulo": "Compilar con GCC",
+      "orden": "gcc -std=c23 -c medidas.c",
+      "espera": { "clase": "no-compila", "diagnostico": "has no member named" }
+    }
+  ],
+  "determinista": true
+}

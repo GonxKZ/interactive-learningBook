@@ -1,0 +1,30 @@
+{
+  "id": "_modelos/referencias-en-java",
+  "huella": "123e4b84a94eb430905853c04a5970ba4388d542edac6a2a5d092641989aeaec",
+  "huellas": {
+    "manifiesto": "161708c6115ecfb2d6056eb14dda8a9094f9ef55b39c2c21481daa81a23cde48",
+    "archivos": [
+      {
+        "nombre": "Paso.java",
+        "huella": "0c41e78df489427ed2adfa1d74108d3771f226044eed82718a1aaabcb7863614"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T03:04:48.113Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "javac Paso.java && java Paso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola mundo\n",
+      "errores": ""
+    }
+  ]
+}

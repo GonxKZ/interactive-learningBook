@@ -75,7 +75,8 @@ describe('un libro correcto', () => {
     expect(registro).not.toMatch(/\[(?:WARN|ERROR)\]/u);
     expect(bien).toBe(true);
     const html = await leer('libro/guia/index.html');
-    const articulo = html.slice(html.indexOf('<article'));
+    // Astro incrusta dentro del artículo los módulos pequeños de cliente, cuyo minificador usa acentos graves.
+    const articulo = html.slice(html.indexOf('<article')).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gu, '');
     expect(articulo).not.toContain('undefined');
     expect(articulo, 'marcas sin interpretar').not.toContain('`');
   });

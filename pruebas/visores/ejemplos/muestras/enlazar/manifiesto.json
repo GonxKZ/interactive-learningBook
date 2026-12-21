@@ -1,0 +1,20 @@
+{
+  "id": "muestras/enlazar",
+  "titulo": "Dos definiciones y ninguna",
+  "archivos": ["banco.c", "cajero.c"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar cada archivo por separado",
+      "orden": "gcc -std=c23 -c banco.c && gcc -std=c23 -c cajero.c",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "enlazar",
+      "titulo": "Enlazar los dos objetos",
+      "orden": "gcc banco.o cajero.o -o cajero",
+      "espera": { "clase": "no-enlaza", "diagnostico": "multiple definition of `saldo'" }
+    }
+  ],
+  "determinista": true
+}

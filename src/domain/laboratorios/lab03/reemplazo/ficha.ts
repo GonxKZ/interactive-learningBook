@@ -11,7 +11,7 @@ export const fichaDeReemplazo: FichaDeMesa = {
     'Una página sucia se escribe en el disco antes de dejar su marco; una limpia sale sin escribir nada, porque el disco ya tiene una copia igual.',
     'El conjunto de trabajo es el de Denning: las páginas distintas de las últimas peticiones de cada proceso, contadas en su propio tiempo, que no corre mientras piden los demás.',
     'Con varios procesos, todos comparten los marcos y la política elige entre las páginas de cualquiera de ellos.',
-    'La memoria recién pedida no se lee del disco la primera vez que se usa: se llena de ceros.',
+    'La primera vez que se usa una página de memoria recién pedida, el sistema operativo llena un marco de ceros sin tocar el disco.',
   ],
   omite: [
     'Los tiempos son los del ejemplo de OSTEP: 100 ns por acceso a memoria y 10 ms por página leída o escrita en el disco. No son medidas de ninguna máquina.',

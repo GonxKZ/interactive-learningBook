@@ -1,0 +1,335 @@
+/**
+ * Las piezas que tienen todas las mesas: la operación, sus cuentas, la caché y la memoria con sus líneas
+ * de 64 bytes. La estructura que se estudia la dibuja cada mesa; aquí está lo que hay debajo de ella.
+ */
+import type { IdPieza, IdTermino } from '#dominio/compartido/identificadores.ts';
+import type { Cifra } from '#dominio/anatomia/anatomia.ts';
+import type { Matiz } from '#dominio/anatomia/relacion.ts';
+import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import { conjuntosDe, lineasDe, ubicar } from '#dominio/laboratorios/lab02/comun/cache.ts';
+import type { ClaseDeFallo, Geometria } from '#dominio/laboratorios/lab02/comun/cache.ts';
+import { configuracionDeCache, cuentasDeAhora, lineasEnCache } from './marcha.ts';
+import type { Marcha } from './marcha.ts';
+import { CUENTAS_A_CERO, lineasTocadas, sumarCuentas } from './memoria.ts';
+import type { Acceso, Cuentas } from './memoria.ts';
+import { cuantas, decimal, entero, enumerar, hex, tamano } from './texto.ts';
+
+/** Unos bytes seguidos: dónde empiezan y cuántos son. */
+export interface Tramo {
+  readonly desde: number;
+  readonly bytes: number;
+}
+
+/** Lo que cada mesa dice de su estructura para poder dibujar la memoria. */
+export interface Suelo<Datos, Operacion, Paso, Resultado> {
+  /** Los tramos de memoria que ocupa la estructura ahora. */
+  readonly ocupa: (datos: Datos) => readonly Tramo[];
+  /** Las piezas de la estructura que tienen algún byte en un tramo, y que existen ahora. */
+  readonly quienVive: (marcha: Marcha<Datos, Operacion, Paso, Resultado>, tramo: Tramo) => readonly IdPieza[];
+}
+
+/** Cómo se llama en este laboratorio que una línea contenga los bytes de una pieza. */
+export const GUARDA: Matiz = {
+  id: 'guarda',
+  verbo: 'posee',
+  directa: 'guarda bytes de',
+  inversa: 'tiene bytes en',
+  queSignifica: 'Los bytes de la pieza, todos o una parte, caen dentro de esa línea de memoria.',
+};
+
+/** Con más líneas que estas solo se enseñan las que ha pisado algún acceso. */
+export const LINEAS_A_LA_VISTA = 64;
+
+const PATRON_DE_LINEA = /^memoria\/linea-([0-9a-f]+)$/u;
+
+export const piezaDeLinea = (direccion: number): IdPieza => `memoria/linea-${direccion.toString(16)}`;
+
+/** Accesos que tocan alguno de los bytes de un tramo. */
+export function accesosEn(traza: readonly Acceso[], { desde, bytes }: Tramo): readonly Acceso[] {
+  return traza.filter(
+    ({ direccion, bytes: suyos }) => direccion < desde + bytes && desde < direccion + suyos,
+  );
+}
+
+/** Qué le ha hecho a un tramo la operación de ahora. Vacío si no lo ha tocado. */
+export function cifrasDeAcceso<Datos, Operacion, Paso, Resultado>(
+  { medida: { traza }, terminadas, enCurso }: Marcha<Datos, Operacion, Paso, Resultado>,
+  tramo: Tramo,
+): readonly Cifra[] {
+  const suyos = accesosEn(traza, tramo);
+  const ultimo = suyos.at(-1);
+  if (ultimo === undefined) return [];
+  const escrituras = suyos.filter(({ tipo }) => tipo === 'escritura').length;
+  const partes = [
+    ...(suyos.length > escrituras ? [cuantas(suyos.length - escrituras, 'lectura', 'lecturas')] : []),
+    ...(escrituras > 0 ? [cuantas(escrituras, 'escritura', 'escrituras')] : []),
+  ];
+  const operacion = terminadas.length + (enCurso === null ? 0 : 1);
+  return [
+    { nombre: 'En esta operación', valor: enumerar(partes), categoria: 'ilustracion' },
+    {
+      nombre: 'Último acceso',
+      valor: `el ${entero(traza.lastIndexOf(ultimo) + 1)}.º de la operación ${entero(operacion)}`,
+      categoria: 'ilustracion',
+    },
+  ];
+}
+
+/** Direcciones de las líneas en las que cae algún byte de los tramos, de menor a mayor. */
+export function lineasDeTramos(tramos: readonly Tramo[], bytesPorLinea: number): readonly number[] {
+  const lineas = new Set<number>();
+  for (const { desde, bytes } of tramos) {
+    const primera = desde - (desde % bytesPorLinea);
+    for (let linea = primera; linea < desde + bytes; linea += bytesPorLinea) lineas.add(linea);
+  }
+  return [...lineas].sort((una, otra) => una - otra);
+}
+
+/** Las líneas que se enseñan: todas las que ocupa la estructura o, si son muchas, las ya pisadas. */
+function lineasVisibles<Datos, Operacion, Paso, Resultado>(
+  suelo: Suelo<Datos, Operacion, Paso, Resultado>,
+  { datos, geometria, cache, medida }: Marcha<Datos, Operacion, Paso, Resultado>,
+): readonly number[] {
+  const { bytesPorLinea } = geometria;
+  const ocupadas = lineasDeTramos(suelo.ocupa(datos), bytesPorLinea);
+  const pisadas = [
+    ...cache.niveles[0].vistas.map((linea) => linea * bytesPorLinea),
+    ...lineasTocadas(medida.traza, bytesPorLinea).map((linea) => linea * bytesPorLinea),
+  ];
+  const visibles = ocupadas.length <= LINEAS_A_LA_VISTA ? [...ocupadas, ...pisadas] : pisadas;
+  return [...new Set(visibles)].sort((una, otra) => una - otra);
+}
+
+const NOMBRE_DE_CLASE: Readonly<Record<Exclude<ClaseDeFallo, 'inclusion'>, string>> = {
+  'primera-vez': 'Fallos de primera vez',
+  capacidad: 'Fallos de capacidad',
+  conflicto: 'Fallos de conflicto',
+};
+
+const esLaDeZen4 = ({ bytes, vias, bytesPorLinea }: Geometria): boolean =>
+  bytes === 32 * 1024 && vias === 8 && bytesPorLinea === 64;
+
+function examinarCache<Datos, Operacion, Paso, Resultado>({
+  cache,
+  geometria,
+}: Marcha<Datos, Operacion, Paso, Resultado>): PiezaViva {
+  const { cuentas } = cache.niveles[0];
+  const conjuntos = conjuntosDe(geometria);
+  const forma = `${tamano(geometria.bytes)} en ${cuantas(conjuntos, 'conjunto', 'conjuntos')} de ${cuantas(geometria.vias, 'vía', 'vías')}`;
+  return {
+    id: 'cache',
+    padre: null,
+    nombre: 'La caché',
+    ingles: 'cache',
+    valor: `${cuantas(lineasEnCache(cache), 'línea', 'líneas')} de ${entero(lineasDe(geometria))}`,
+    explicacion:
+      `Guarda copias de las últimas líneas que se han usado: ${forma}` +
+      `${esLaDeZen4(geometria) ? ', como la L1 de datos de un núcleo Zen 4' : ''}. ` +
+      'Un acceso a una línea que está aquí no sale del núcleo.',
+    termino: 'cache',
+    cifras: [
+      { nombre: 'Aciertos', valor: entero(cuentas.aciertos), categoria: 'ilustracion' },
+      ...(['primera-vez', 'capacidad', 'conflicto'] as const).map((clase): Cifra => ({
+        nombre: NOMBRE_DE_CLASE[clase],
+        valor: entero(cuentas.porClase[clase]),
+        categoria: 'ilustracion',
+      })),
+    ],
+    partes: [],
+    relaciones: [],
+  };
+}
+
+function examinarLinea<Datos, Operacion, Paso, Resultado>(
+  suelo: Suelo<Datos, Operacion, Paso, Resultado>,
+  marcha: Marcha<Datos, Operacion, Paso, Resultado>,
+  direccion: number,
+): PiezaViva {
+  const { geometria, medida, cache } = marcha;
+  const { bytesPorLinea } = geometria;
+  const tramo = { desde: direccion, bytes: bytesPorLinea };
+  const dentro = ubicar(configuracionDeCache(geometria), cache, 0, direccion / bytesPorLinea) !== null;
+  const accesos = accesosEn(medida.traza, tramo);
+  const usados = new Set(
+    accesos.flatMap(({ direccion: desde, bytes }) =>
+      Array.from({ length: bytes }, (_, byte) => desde + byte).filter(
+        (byte) => byte >= direccion && byte < direccion + bytesPorLinea,
+      ),
+    ),
+  ).size;
+  const relaciones: RelacionViva[] = suelo.quienVive(marcha, tramo).map((hacia) => ({
+    tipo: 'posee',
+    matiz: GUARDA.id,
+    hacia,
+    explicacion: 'Al traer la línea vienen también estos bytes, se vayan a usar o no.',
+  }));
+  if (dentro)
+    relaciones.push({
+      tipo: 'alimenta',
+      hacia: 'cache',
+      explicacion: 'La caché tiene ahora una copia entera.',
+    });
+  return {
+    id: piezaDeLinea(direccion),
+    padre: 'memoria',
+    nombre: `Línea ${hex(direccion)}`,
+    ingles: 'cache line',
+    valor: `${dentro ? 'En la caché' : 'Solo en la memoria'}, ${cuantas(accesos.length, 'acceso', 'accesos')}`,
+    explicacion: `Son los ${bytesPorLinea} bytes que van de ${hex(direccion)} a ${hex(direccion + bytesPorLinea - 1)}. ${
+      dentro
+        ? 'La caché los tiene todos desde que alguien pidió uno de ellos.'
+        : 'Leer cualquiera de ellos obliga a traerlos todos.'
+    }`,
+    termino: 'linea-de-cache',
+    cifras: [
+      {
+        nombre: 'Bytes usados en esta operación',
+        valor: `${usados} de ${bytesPorLinea}`,
+        categoria: 'ilustracion',
+      },
+      ...cifrasDeAcceso(marcha, tramo),
+    ],
+    partes: [],
+    relaciones,
+  };
+}
+
+function examinarMemoria<Datos, Operacion, Paso, Resultado>(
+  suelo: Suelo<Datos, Operacion, Paso, Resultado>,
+  marcha: Marcha<Datos, Operacion, Paso, Resultado>,
+): PiezaViva {
+  const { bytesPorLinea } = marcha.geometria;
+  const ocupadas = lineasDeTramos(suelo.ocupa(marcha.datos), bytesPorLinea).length;
+  const { lineas } = cuentasDeAhora(marcha);
+  const visibles = lineasVisibles(suelo, marcha);
+  return {
+    id: 'memoria',
+    padre: null,
+    nombre: 'La memoria',
+    ingles: 'memory',
+    valor: `${cuantas(lineas, 'línea tocada', 'líneas tocadas')} de ${entero(ocupadas)}`,
+    explicacion:
+      `La estructura ocupa ${cuantas(ocupadas, 'línea', 'líneas')} de ${bytesPorLinea} bytes. ` +
+      'El procesador no trae bytes sueltos: cada vez que le falta uno trae la línea entera en la que está.',
+    partes: visibles.map(piezaDeLinea),
+    relaciones: [
+      { tipo: 'alimenta', hacia: 'cache', explicacion: 'De aquí salen las líneas que la caché no tiene.' },
+    ],
+  };
+}
+
+interface Contador {
+  readonly nombre: string;
+  readonly valor: (cuentas: Cuentas) => number;
+  readonly explicacion: string;
+  readonly termino?: IdTermino;
+}
+
+export const CONTADORES = {
+  comparaciones: {
+    nombre: 'Comparaciones',
+    valor: ({ comparaciones }) => comparaciones,
+    explicacion: 'Las que deciden por dónde sigue la operación. Es lo que cuenta la O grande.',
+  },
+  saltos: {
+    nombre: 'Saltos de puntero',
+    termino: 'persecucion-de-punteros',
+    valor: ({ saltos }) => saltos,
+    explicacion:
+      'Accesos cuya dirección estaba guardada en la propia estructura. El procesador no puede pedirlos hasta que llega el dato anterior.',
+  },
+  lineas: {
+    nombre: 'Líneas tocadas',
+    termino: 'linea-de-cache',
+    valor: ({ lineas }) => lineas,
+    explicacion: 'Líneas distintas en las que ha leído o escrito algo.',
+  },
+  fallos: {
+    nombre: 'Fallos de caché',
+    termino: 'fallo-de-cache',
+    valor: ({ fallos }) => fallos,
+    explicacion: 'Accesos que no encontraron su línea en la caché y tuvieron que esperar a la memoria.',
+  },
+} as const satisfies Readonly<Record<string, Contador>>;
+
+export type IdContador = keyof typeof CONTADORES;
+const IDS_DE_CONTADORES = [
+  'comparaciones',
+  'saltos',
+  'lineas',
+  'fallos',
+] as const satisfies readonly IdContador[];
+
+function sumarTodas(terminadas: readonly { readonly cuentas: Cuentas }[]): Cuentas {
+  return terminadas.reduce((suma, { cuentas }) => sumarCuentas(suma, cuentas), CUENTAS_A_CERO);
+}
+
+function examinarContador<Datos, Operacion, Paso, Resultado>(
+  marcha: Marcha<Datos, Operacion, Paso, Resultado>,
+  id: IdContador,
+): PiezaViva {
+  const { nombre, valor, explicacion, termino }: Contador = CONTADORES[id];
+  const { terminadas } = marcha;
+  const total = valor(sumarTodas(terminadas));
+  return {
+    id: `cuentas/${id}`,
+    padre: 'cuentas',
+    nombre,
+    valor: entero(valor(cuentasDeAhora(marcha))),
+    explicacion,
+    ...(termino === undefined ? {} : { termino }),
+    cifras:
+      terminadas.length === 0
+        ? []
+        : [
+            { nombre: 'En las operaciones terminadas', valor: entero(total), categoria: 'ilustracion' },
+            {
+              nombre: 'De media en cada una',
+              valor: decimal(total / terminadas.length),
+              categoria: 'ilustracion',
+            },
+          ],
+    partes: [],
+    relaciones: [
+      { tipo: 'describe', hacia: 'operacion', explicacion: 'Se pone a cero al empezar cada operación.' },
+    ],
+  };
+}
+
+function examinarCuentas<Datos, Operacion, Paso, Resultado>(
+  marcha: Marcha<Datos, Operacion, Paso, Resultado>,
+): PiezaViva {
+  const { lecturas, escrituras, bytesUtiles, bytesTraidos } = cuentasDeAhora(marcha);
+  return {
+    id: 'cuentas',
+    padre: null,
+    nombre: 'Lo que cuesta',
+    valor: `${cuantas(lecturas, 'lectura', 'lecturas')} y ${cuantas(escrituras, 'escritura', 'escrituras')}`,
+    explicacion:
+      bytesTraidos === 0
+        ? 'La operación aún no ha tocado la memoria.'
+        : `La operación usa ${cuantas(bytesUtiles, 'byte', 'bytes')} de los ${entero(bytesTraidos)} que hay en las líneas que toca.`,
+    partes: IDS_DE_CONTADORES.map((id) => `cuentas/${id}`),
+    relaciones: [],
+  };
+}
+
+/** Las piezas comunes que existen siempre, en el orden en que se leen. */
+export const PIEZAS_COMUNES: readonly IdPieza[] = ['cuentas', 'memoria', 'cache'];
+
+/** Una de las piezas comunes, salvo la operación; `null` si `id` no es ninguna de ellas. */
+export function examinarComun<Datos, Operacion, Paso, Resultado>(
+  suelo: Suelo<Datos, Operacion, Paso, Resultado>,
+  marcha: Marcha<Datos, Operacion, Paso, Resultado>,
+  id: IdPieza,
+): PiezaViva | null {
+  if (id === 'cuentas') return examinarCuentas(marcha);
+  if (id === 'cache') return examinarCache(marcha);
+  if (id === 'memoria') return examinarMemoria(suelo, marcha);
+  const contador = IDS_DE_CONTADORES.find((uno) => id === `cuentas/${uno}`);
+  if (contador !== undefined) return examinarContador(marcha, contador);
+  const linea = Number.parseInt(PATRON_DE_LINEA.exec(id)?.[1] ?? '', 16);
+  return lineasVisibles(suelo, marcha).includes(linea) && piezaDeLinea(linea) === id
+    ? examinarLinea(suelo, marcha, linea)
+    : null;
+}

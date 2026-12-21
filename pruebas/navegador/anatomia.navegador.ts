@@ -395,3 +395,26 @@ test.describe('con un lienzo que releva al dibujo de la página', () => {
     await expect(page.locator('svg.dibujo [data-pieza="l1d"]')).toHaveAttribute('data-elegida', '');
   });
 });
+
+test('en un móvil, al entrar en una pieza ancha no quedan nombres cortados por el borde', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 900 });
+  await abrirLamina(page);
+  await page.locator('.ficha[data-pieza="conjunto"] .ficha__titulo').click();
+  await page.locator('.ficha[data-pieza="conjunto"] [data-mando="abrir"]').click();
+  const cortados = (): Promise<readonly string[]> =>
+    page.evaluate(() => {
+      const sitio = document.querySelector('.lamina__dibujo');
+      if (sitio === null || sitio.scrollLeft === 0) return ['El dibujo no se ha deslizado'];
+      const borde = sitio.getBoundingClientRect().left + sitio.clientLeft;
+      return [...sitio.querySelectorAll('.rotulo:not([data-ilegible])')]
+        .filter((rotulo) => {
+          const { left, right } = rotulo.getBoundingClientRect();
+          return rotulo.closest('[data-abierta]') === null && left < borde - 0.6 && right > borde;
+        })
+        .map((rotulo) => rotulo.textContent);
+    });
+  await expect.poll(cortados).toEqual([]);
+});

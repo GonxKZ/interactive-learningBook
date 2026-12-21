@@ -51,7 +51,9 @@ export function dibujarEnElDocumento({ sitio, indice, movido }: ContextoDeDibujo
     if (svg === null) return;
     const porUnidad = pixelesPorUnidad(escala);
     const [vista] = abierta === null ? [] : (piezas.get(abierta) ?? []);
-    const marco = ampliar(cajaDeElemento(svg), 0.5);
+    // De lado corta el borde del sitio, por donde el dibujo se desliza; de alto, el del dibujo.
+    const x = cajaDeElemento(sitio).x + sitio.clientLeft;
+    const marco = ampliar({ ...cajaDeElemento(svg), x, ancho: sitio.clientWidth }, 0.5);
     for (const rotulo of svg.querySelectorAll('[data-cuerpo]')) {
       const pequeno = Number(rotulo.getAttribute('data-cuerpo')) * porUnidad < LETRA_MINIMA - 0.005;
       const cortado =
@@ -67,7 +69,13 @@ export function dibujarEnElDocumento({ sitio, indice, movido }: ContextoDeDibujo
     esconderLoQueNoSeLee();
     movido();
   });
-  if (svg !== null) observador.observe(sitio);
+  const alDeslizar = (): void => {
+    esconderLoQueNoSeLee();
+  };
+  if (svg !== null) {
+    observador.observe(sitio);
+    sitio.addEventListener('scrollend', alDeslizar);
+  }
 
   /** Sin red no hay cámara: la ficha se lee igual y el dibujo se queda entero. */
   const pedirCamara = async (): Promise<void> => {
@@ -145,6 +153,7 @@ export function dibujarEnElDocumento({ sitio, indice, movido }: ContextoDeDibujo
     retirar: () => {
       turno += 1;
       observador.disconnect();
+      sitio.removeEventListener('scrollend', alDeslizar);
       camara?.retirar();
       svg?.setAttribute('role', 'img');
     },

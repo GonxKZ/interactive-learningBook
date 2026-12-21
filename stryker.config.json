@@ -4,7 +4,7 @@
   "plugins": ["@stryker-mutator/vitest-runner", "@stryker-mutator/typescript-checker"],
   "testRunner": "vitest",
   "checkers": ["typescript"],
-  "tsconfigFile": "tsconfig.json",
+  "tsconfigFile": "tsconfig.dominio.json",
   "typescriptChecker": {
     "prioritizePerformanceOverAccuracy": true
   },
@@ -14,16 +14,8 @@
     "!src/**/*.{prueba,propiedades}.ts",
     "!src/**/_pruebas/**"
   ],
-  "ignorePatterns": [
-    ".worktrees",
-    ".equipo",
-    "dist",
-    "coverage",
-    "ejemplos",
-    "rayosx",
-    "contenido/**/*.mdx",
-    "public"
-  ],
+  "disableTypeChecks": "src/**/*.{ts,tsx}",
+  "ignorePatterns": ["/.worktrees", "/.equipo", "/dist", "/coverage"],
   "reporters": ["clear-text", "progress", "html", "json"],
   "htmlReporter": {
     "fileName": "reports/mutacion/index.html"

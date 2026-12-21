@@ -4,7 +4,9 @@ import { obrasPublicables, prepararObra } from '#aplicacion/biblioteca/paginas.t
 import type { PaginaDeObra } from '#aplicacion/biblioteca/paginas.ts';
 import { direccionDe } from '#aplicacion/direcciones.ts';
 import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
+import { enlaceDeHito, enlaceDeRuta, enlaceDeTema } from '#ui/biblioteca/enlaces.ts';
 import '#ui/biblioteca/biblioteca.css';
+import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
 import '#ui/estilo/tokens.css';
 
 export async function getStaticPaths() {
@@ -38,6 +40,7 @@ const detallesDeArchivo = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
+    <PrecargaDeLetra />
     <title>{recurso.titulo} · Biblioteca · Estratos</title>
   </head>
   <body class="biblioteca">
@@ -151,7 +154,7 @@ const detallesDeArchivo = [
             <dt>Idioma</dt>
             <dd>{pagina.idioma}</dd>
             <dt>Familia de licencia</dt>
-            <dd>{recurso.familiaDeLicencia}</dd>
+            <dd>{pagina.familiaDeLicencia}</dd>
           </dl>
         </section>
 
@@ -198,12 +201,15 @@ const detallesDeArchivo = [
           <section class="ficha__seccion">
             <h2>Momentos de la historia que documenta</h2>
             <ul class="ficha__lista">
-              {pagina.hitos.map((hito) => (
-                <li>
-                  <a href={direccionDe(`hito:${hito.id}`, base)}>{hito.titulo}</a>{' '}
-                  <span class="ficha__lista-anios">({hito.anio})</span>
-                </li>
-              ))}
+              {pagina.hitos.map((hito) => {
+                const enlace = enlaceDeHito(hito.id, base);
+                return (
+                  <li>
+                    {enlace === null ? hito.titulo : <a href={enlace}>{hito.titulo}</a>}{' '}
+                    <span class="ficha__lista-anios">({hito.anio})</span>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         )}
@@ -214,7 +220,7 @@ const detallesDeArchivo = [
             <ul class="ficha__lista">
               {pagina.temas.map((tema) => (
                 <li>
-                  <a href={direccionDe(`hiperarista:${tema.id}`, base)}>{tema.titulo}</a>
+                  <a href={enlaceDeTema(tema.id, base)}>{tema.titulo}</a>
                 </li>
               ))}
             </ul>
@@ -227,7 +233,7 @@ const detallesDeArchivo = [
             <ul class="ficha__lista">
               {pagina.rutas.map((ruta) => (
                 <li>
-                  <a href={direccionDe(`ruta:${ruta.id}`, base)}>{ruta.titulo}</a>
+                  <a href={enlaceDeRuta(ruta.id, base)}>{ruta.titulo}</a>
                 </li>
               ))}
             </ul>

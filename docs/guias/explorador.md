@@ -144,6 +144,8 @@ El sitio construye cuatro rutas a partir de `abrirBiblioteca()`:
 - `/biblioteca/<obra>/`: la ficha de cada una de las 1838 obras publicables, con lista completa de autores, años, acceso legal y licencia, requisitos previos, obras relacionadas, momentos de la historia, temas, rutas y citas en el libro. Las obras comerciales llevan marca y aviso propio y nunca ofrecen botón de apertura local.
 - `/biblioteca/carpetas/<carpeta>/`: las 17 carpetas publicables en orden de lectura, con puntos de entrada, dependencias y listado completo.
 
+Los hitos, los temas y las rutas tienen su página en la historia del libro. `src/ui/biblioteca/enlaces.ts` mira si esas páginas están en el sitio: mientras no estén, un tema y una ruta llevan a sus obras en el explorador (`?tema=…`, `?ruta=…&orden=lectura`) y un hito se queda en texto. Una prueba recorre las 1857 páginas y comprueba que ningún enlace interno se pierde.
+
 La lista virtual (`src/ui/biblioteca/lista-virtual.ts`) solo mantiene en el DOM las filas visibles y un margen de ocho por cada lado, mide sus alturas reales para ajustar el desplazamiento y conserva el foco cuando el lector se desplaza o filtra.
 
 Cifras de la construcción completa y en Chrome (16 de diciembre de 2026):

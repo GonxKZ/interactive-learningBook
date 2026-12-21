@@ -5,7 +5,9 @@ import type { PaginaDeCarpeta } from '#aplicacion/biblioteca/paginas.ts';
 import { direccionDe } from '#aplicacion/direcciones.ts';
 import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
 import FilaDeObra from '#ui/biblioteca/FilaDeObra.astro';
+import { enlaceDeTema } from '#ui/biblioteca/enlaces.ts';
 import '#ui/biblioteca/biblioteca.css';
+import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
 import '#ui/estilo/tokens.css';
 
 export async function getStaticPaths() {
@@ -36,6 +38,7 @@ const resumenDePago =
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
+    <PrecargaDeLetra />
     <title>{carpeta.titulo} · Biblioteca · Estratos</title>
   </head>
   <body class="biblioteca">
@@ -116,7 +119,7 @@ const resumenDePago =
                   <ul class="ficha__lista">
                     {pagina.temas.map((tema) => (
                       <li>
-                        <a href={direccionDe(`hiperarista:${tema.id}`, base)}>{tema.titulo}</a>
+                        <a href={enlaceDeTema(tema.id, base)}>{tema.titulo}</a>
                       </li>
                     ))}
                   </ul>
@@ -131,7 +134,7 @@ const resumenDePago =
         <h2>Obras de la carpeta</h2>
         <ol class="explorador__lista" aria-label={`Obras de ${carpeta.titulo}`}>
           {pagina.filas.map((fila, lugar) => (
-            <FilaDeObra fila={fila} lugar={lugar} total={pagina.total} />
+            <FilaDeObra fila={fila} lugar={lugar} total={pagina.total} sinCarpeta />
           ))}
         </ol>
       </section>

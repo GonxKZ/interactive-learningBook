@@ -4,7 +4,7 @@
  * (`/biblioteca/<obra>/`), incluidos los casos extremos reales del catálogo (título más largo,
  * veintiséis autores, licencia más larga, copia y referencia comercial).
  */
-import { readFile } from 'node:fs/promises';
+import { access, glob, readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -111,6 +111,39 @@ test('el índice compacto pesa menos de 120 KB y el JavaScript inicial menos de 
     totalJs += gzipSync(contenido, { level: 9 }).byteLength;
   }
   expect(totalJs).toBeLessThan(25_000);
+});
+
+test('ningún enlace interno de la biblioteca lleva a una página que no existe', async () => {
+  const destinos = new Map<string, string>();
+  for await (const pagina of glob('biblioteca/**/*.html', { cwd: SITIO })) {
+    const html = await readFile(join(SITIO, pagina), 'utf8');
+    for (const [, ruta = ''] of html.matchAll(/<a\b[^>]*? href="(\/[^"#?]*)/gu)) {
+      // Los documentos los sirve el servidor del lector: no están en el sitio construido.
+      if (!ruta.startsWith('/documentos/')) destinos.set(ruta, pagina);
+    }
+  }
+  expect(destinos.size).toBeGreaterThan(1_800);
+  const rotos: string[] = [];
+  for (const [ruta, pagina] of destinos) {
+    const archivo = join(SITIO, ruta.endsWith('/') ? `${ruta}index.html` : ruta);
+    await access(archivo).catch(() => rotos.push(`${pagina} → ${ruta}`));
+  }
+  expect(rotos).toEqual([]);
+});
+
+test('cada página usa la letra del libro', async ({ page }) => {
+  for (const ruta of [
+    '/biblioteca/',
+    '/biblioteca/carpetas/01_fundamentos_calculo_y_maquina/',
+    '/biblioteca/17-2022-dao-flashattention/',
+  ]) {
+    await abrir(page, { ruta, ancho: 1024 });
+    const cargadas = await page.evaluate(() =>
+      [...document.fonts].filter(({ status }) => status === 'loaded').map(({ family }) => family),
+    );
+    expect(cargadas.join(' '), ruta).toContain('Estratos Texto');
+    expect(cargadas.join(' '), ruta).toContain('Estratos Interfaz');
+  }
 });
 
 for (const tema of TEMAS) {

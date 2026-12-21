@@ -8,6 +8,7 @@ import { carpetasPublicables } from '#aplicacion/biblioteca/paginas.ts';
 import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
 import Explorador from '#ui/biblioteca/Explorador.astro';
 import '#ui/biblioteca/biblioteca.css';
+import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
 import '#ui/estilo/tokens.css';
 
 const biblioteca = await abrirBiblioteca();
@@ -24,6 +25,7 @@ const urlCatalogo = `${base}biblioteca/catalogo.json`;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
+    <PrecargaDeLetra />
     <title>Biblioteca · Estratos</title>
   </head>
   <body class="biblioteca">

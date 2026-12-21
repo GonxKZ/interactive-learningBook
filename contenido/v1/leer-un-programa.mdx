@@ -85,12 +85,14 @@ Compilar y ejecutar son dos momentos distintos, y conviene no mezclarlos, porque
   <Opcion>Imprime las diez filas y se para donde le hace falta leer el texto</Opcion>
   <Respuesta>
   El compilador ya había hecho su trabajo. El ejecutable lleva las instrucciones dentro y no vuelve a mirar el texto del que salieron.
+
+  <Salida ejemplo="leer-un-programa/particulas" paso="sin-fuente" />
+
+  La primera línea de esa salida es la lista de la carpeta, donde solo queda `particulas`.
   </Respuesta>
 </Predice>
 
-<Salida ejemplo="leer-un-programa/particulas" paso="sin-fuente" />
-
-La primera línea de esa salida es la lista de la carpeta, donde solo queda `particulas`. <Epi c="observacion">Ese archivo ocupa 16 104 <T id="byte" adelanto="la unidad en que se cuenta la memoria, con sitio para 256 valores distintos">bytes</T> en esta máquina</Epi>, varias veces más que el texto. También pasa al revés. Si cambias una línea del código fuente y no vuelves a compilar, el ejecutable sigue haciendo lo de antes, y todo el que programa ha perdido alguna vez media hora por eso.
+<Epi c="observacion">El archivo `particulas` ocupa 16 104 <T id="byte" adelanto="la unidad en que se cuenta la memoria, con sitio para 256 valores distintos">bytes</T> en esta máquina</Epi>, varias veces más que el texto. También pasa al revés. Si cambias una línea del código fuente y no vuelves a compilar, el ejecutable sigue haciendo lo de antes, y todo el que programa ha perdido alguna vez media hora por eso.
 
 <Lamina id="lam-del-texto-al-programa" />
 
@@ -112,12 +114,14 @@ La sangría, esos espacios que meten hacia dentro lo que está dentro de un bloq
   <Opcion correcta>En nada</Opcion>
   <Respuesta>
   El compilador parte el texto en palabras y signos, y a partir de ahí los espacios y los saltos de línea dejan de contar. Las dos versiones tienen las mismas palabras en el mismo orden.
+
+  <Salida ejemplo="leer-un-programa/particulas" paso="apretado" />
+
+  La orden de esa salida compila los dos archivos, saca las instrucciones de cada uno y las compara.
   </Respuesta>
 </Predice>
 
-<Salida ejemplo="leer-un-programa/particulas" paso="apretado" />
-
-La orden de esa salida compila los dos archivos, saca las instrucciones de cada uno y las compara. Que a la máquina le dé igual tiene su peligro, porque una sangría mal puesta engaña a quien lee y el compilador no se entera de que mientes. Cuando la sangría y las llaves digan cosas distintas, cree a las llaves.
+Que a la máquina le dé igual cómo se reparte el texto tiene su peligro, porque una sangría mal puesta engaña a quien lee y el compilador no se entera de que mientes. Cuando la sangría y las llaves digan cosas distintas, cree a las llaves.
 
 Quizá te preguntes por qué han quedado tres líneas y no una. Dos de ellas empiezan por `#`, y esas tienen sus propias reglas.
 
@@ -176,12 +180,14 @@ Para preguntar si dos cosas son iguales hacen falta dos signos, `==`. Escribir u
   <Opcion correcta>Compila y no escribe nada</Opcion>
   <Respuesta>
   `x = 0` guarda un 0 en `x`, y la operación entera vale lo que se acaba de guardar, 0. Un `if` toma el 0 por falso y se salta el bloque. Da igual lo que valiera `x` antes, así que ese `printf` no se ejecutará nunca.
+
+  <Salida ejemplo="leer-un-programa/igual-o-asigna" paso="avisa" />
+
+  El compilador ha visto algo raro, ha avisado y ha seguido adelante, porque el texto es C correcto. `[-Wparentheses]` es el nombre del aviso.
   </Respuesta>
 </Predice>
 
-<Salida ejemplo="leer-un-programa/igual-o-asigna" paso="avisa" />
-
-El compilador ha visto algo raro, ha avisado y ha seguido adelante, porque el texto es C correcto. `[-Wparentheses]` es el nombre del aviso. <Epi c="observacion">Sin `-Wall`, GCC 15.2 compila este archivo sin decir nada, mientras que Clang 21 avisa aunque no se lo pidas.</Epi>
+El aviso sale porque lo hemos pedido con `-Wall`. <Epi c="observacion">Sin `-Wall`, GCC 15.2 compila este archivo sin decir nada, mientras que Clang 21 avisa aunque no se lo pidas.</Epi>
 
 ## En qué orden se hace una cuenta
 
@@ -268,12 +274,12 @@ En «posicion media» falta una tilde, y es a propósito. En un programa, una le
   <Opcion correcta>Tres números que no tienen nada que ver con 4,25 ni entre sí</Opcion>
   <Respuesta>
   `printf` no sabe de qué tipo es lo que le han dado. Se fía del formato, va a buscar un entero adonde suelen dejarse los enteros y escribe lo que encuentra.
+
+  <Salida ejemplo="leer-un-programa/formato" paso="tres-veces" />
   </Respuesta>
 </Predice>
 
-<Salida ejemplo="leer-un-programa/formato" paso="tres-veces" />
-
-Hemos seguido el programa con un <T id="depurador" adelanto="un programa que detiene a otro donde le dices y te deja mirar sus datos">depurador</T> para saber de dónde salen. <Epi c="abi">En un ordenador como este, con Linux y un procesador x86-64, quien llama a una función le deja los enteros en unos <T id="registro" adelanto="uno de los pocos huecos para un número que el procesador tiene dentro, fuera de la memoria">registros</T> y los `double` en otros</Epi> <F id="system-v-2025-amd64-psabi" en="§3.2.3" />. `main` dejó el 4,25 en el suyo, y `printf`, que buscaba un `int`, miró en el de los enteros, donde nadie había puesto nada para ella. <Epi c="observacion">Lo que había era un resto del arranque del programa, parte de una dirección de memoria.</Epi> Linux coloca la memoria de cada programa en un lugar distinto cada vez, y por eso salen tres números. Al apagar ese sorteo, el programa escribe dos veces el mismo:
+Hemos seguido el programa con un <T id="depurador" adelanto="un programa que detiene a otro donde le dices y te deja mirar sus datos">depurador</T> para saber de dónde salen esos números. <Epi c="abi">En un ordenador como este, con Linux y un procesador x86-64, quien llama a una función le deja los enteros en unos <T id="registro" adelanto="uno de los pocos huecos para un número que el procesador tiene dentro, fuera de la memoria">registros</T> y los `double` en otros</Epi> <F id="system-v-2025-amd64-psabi" en="§3.2.3" />. `main` dejó el 4,25 en el suyo, y `printf`, que buscaba un `int`, miró en el de los enteros, donde nadie había puesto nada para ella. <Epi c="observacion">Lo que había era un resto del arranque del programa, parte de una dirección de memoria.</Epi> Linux coloca la memoria de cada programa en un lugar distinto cada vez, y por eso salen tres números. Al apagar ese sorteo, el programa escribe dos veces el mismo:
 
 <Salida ejemplo="leer-un-programa/formato" paso="sin-aleatorizar" />
 
@@ -434,6 +440,10 @@ El resultado es bueno y el programa está mal. Ha leído memoria que no era suya
 
 De todo ese texto quédate con tres datos, `stack-buffer-overflow` (se ha salido de un array), `READ of size 4` (leyendo un `int`) y `al-reves.c:11`, la línea del `while`. Con las preguntas en su orden, cuando `i` llega a 4 la primera es falsa, `&&` no calcula la segunda y nadie lee `caja[4]`.
 
+En esta escena las dos versiones corren a la vez. La que se sale del array se para ahí, porque a partir de ese punto la norma ya no dice qué ocurre.
+
+<Instrumento id="ins-programa-junto-al-papel" escena="preguntas-al-reves" />
+
 ## Un texto acaba donde hay un cero
 
 <Desarrolla tema="textos-que-acaban-en-cero" />
@@ -577,10 +587,10 @@ Vamos a romperlo. Quitamos el `break` de `ENTRA` y nada más.
   <Opcion correcta>Cero coches todo el día</Opcion>
   <Respuesta>
   Un `case` es una señal en el camino y no una pared. Al entrar un coche, `coches` pasa de 0 a 1, la ejecución sigue por el `case` de abajo y vuelve a restarlo. El aparcamiento nunca pasa de cero.
+
+  <Salida ejemplo="leer-un-programa/aparcamiento" paso="sin-break" />
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="leer-un-programa/aparcamiento" paso="sin-break" />
 
 GCC avisa de que la ejecución se cae al caso siguiente (*fall through*). <Epi c="observacion">Lo hace con `-Wextra`. Con solo `-Wall` calla, y Clang 21 calla aunque le des las dos opciones, salvo que le pidas el aviso por su nombre, `-Wimplicit-fallthrough`.</Epi>
 
@@ -650,12 +660,12 @@ Lo que el compilador escribe cuando algo no le gusta se llama <Define id="diagno
   <Opcion>En la 3, donde empieza `main`</Opcion>
   <Respuesta>
   Detrás del `3` todavía podía venir algo, como `+ 1`, en esa línea o en la de abajo, porque los saltos de línea no cuentan. El compilador no sabe que falta nada hasta que lee `printf`, que ahí no pinta nada, y es `printf` lo que señala.
+
+  <Salida ejemplo="leer-un-programa/punto-y-coma" paso="gcc" />
   </Respuesta>
 </Predice>
 
-<Salida ejemplo="leer-un-programa/punto-y-coma" paso="gcc" />
-
-Se lee así. `falta-punto-y-coma.c:5:3` es el archivo, la línea y la columna. `error` es la gravedad. Detrás va lo que esperaba encontrar, una coma o un punto y coma, y dónde. Debajo copia la línea y pone una marca, `^`, en el lugar exacto. Cuando el mensaje te parezca absurdo, mira la línea de arriba.
+Con la respuesta abierta, lee el mensaje por partes. `falta-punto-y-coma.c:5:3` es el archivo, la línea y la columna. `error` es la gravedad. Detrás va lo que esperaba encontrar, una coma o un punto y coma, y dónde. Debajo copia la línea y pone una marca, `^`, en el lugar exacto. Cuando el mensaje te parezca absurdo, mira la línea de arriba.
 
 Clang se da cuenta al llegar al mismo sitio, pero prefiere señalar el final de lo último que entendió:
 

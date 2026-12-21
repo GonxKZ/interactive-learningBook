@@ -4,6 +4,7 @@ import { REGLAS_DE_EXCEPCIONES } from './excepciones.ts';
 import { FIGURAS } from './figuras.ts';
 import { FORMULAS } from './formulas.ts';
 import { JERGA } from './jerga.ts';
+import { NUMEROS } from './numeros.ts';
 import { PALABRAS_DEL_LIBRO } from './palabras-del-libro.ts';
 import type { Descripcion, Regla } from './regla.ts';
 import { RITMO } from './ritmo.ts';
@@ -18,6 +19,7 @@ export const REGLAS: readonly Regla[] = [
   ...VOCABULARIO,
   ...PALABRAS_DEL_LIBRO,
   ...TIPOGRAFIA,
+  ...NUMEROS,
   ...TITULOS,
   ...RITMO,
   ...JERGA,

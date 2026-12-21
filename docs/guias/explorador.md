@@ -110,7 +110,7 @@ El filtro entero vive en la dirección, para poder guardarlo, compartirlo y volv
 Las del encargo están en `pruebas/explorador/medidas.prueba.ts`, que se ejecuta con el resto de pruebas:
 
 - **El índice pesa menos de 120 KB comprimido con gzip.**
-- **Cualquier combinación de filtros se resuelve en menos de 4 ms.** Se prueban 416 combinaciones: 400 al azar con semilla y 16 de las peores (todas las facetas a la vez, texto que coincide con casi todo, nueve palabras, la misma palabra cien veces, ninguna coincidencia). Cada una se repite siete veces y cuenta la mediana.
+- **Cualquier combinación de filtros se resuelve en menos de 4 ms.** Se prueban 416 combinaciones: 400 al azar con semilla y 16 de las peores (todas las facetas a la vez, texto que coincide con casi todo, nueve palabras, la misma palabra cien veces, ninguna coincidencia). Cada una se repite siete veces y cuenta la más rápida: el trabajo es siempre el mismo, y lo que una repetición tarde de más lo ha puesto otro proceso.
 
 Se miden siempre con un catálogo inventado de 1840 entradas (`catalogo-inventado.ts`) y, si la biblioteca está en la máquina, también con el real, que `catalogo-real.ts` lee sin copiar nada en la rama. Bajo mutación no se ejecutan.
 

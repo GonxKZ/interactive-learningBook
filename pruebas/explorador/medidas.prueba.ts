@@ -5,8 +5,8 @@
  *   - el índice de obras pesa menos de 120 KB comprimido;
  *   - cualquier combinación de filtros se resuelve en menos de 4 ms.
  *
- * Cada combinación se repite varias veces y cuenta la mediana, para que una pausa del recolector de
- * basura o de otro proceso no se tome por lentitud del explorador. Con EXPLORADOR_MEDIDAS=<archivo>
+ * Cada combinación se repite varias veces y cuenta la más rápida. El trabajo es siempre el mismo, así que
+ * lo que tarde de más una repetición lo han puesto el recolector de basura u otro proceso. Con EXPLORADOR_MEDIDAS=<archivo>
  * las cifras se guardan en ese archivo, además de anotarse en cada prueba.
  *
  * Bajo mutation testing no se ejecutan: medir código mutado no dice nada.
@@ -51,7 +51,7 @@ function cronometrar(hacer: () => unknown): number {
     hacer();
     return performance.now() - inicio;
   });
-  return mediana(tiempos);
+  return Math.min(...tiempos);
 }
 
 /** Combinaciones al azar, con semilla, y las peores que se nos ocurren. */

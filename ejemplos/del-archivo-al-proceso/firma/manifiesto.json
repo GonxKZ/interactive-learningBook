@@ -19,8 +19,8 @@
     },
     {
       "id": "archivo",
-      "titulo": "En el archivo",
-      "orden": "xxd -s 0x3010 -l 4 firma; xxd -s 0x3015 -l 12 firma",
+      "titulo": "Las mismas posiciones, en el archivo",
+      "orden": "xxd -s 0x3010 -l 32 firma",
       "espera": {
         "clase": "exito",
         "salida": {

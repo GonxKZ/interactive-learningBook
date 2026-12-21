@@ -1,8 +1,8 @@
 {
   "id": "del-archivo-al-proceso/mapa",
-  "huella": "23d66af0e2cbfd6b70d5446587cbd7bea2d4bb22501649a316aca214003b245d",
+  "huella": "fa5830683ff180c6e9556f3230c31a6a2456a2e8f4e051263504bb8ecd7cbf5f",
   "huellas": {
-    "manifiesto": "dc218a417669687a1bd2bfa7f6804ed5206e5fc139875863e68a4f52d48c976f",
+    "manifiesto": "847b23435f0678d8a3d7149d666995cc37b5ae422e329aa71b24af0edabd59c8",
     "archivos": [
       {
         "nombre": "mapa.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:57:29.338Z",
+  "ejecutado": "2026-12-21T23:01:42.050Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
@@ -24,7 +24,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra -O0 mapa.c -o mapa && stat -c '%s bytes en el disco' mapa && setarch -R ./mapa",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "16184 bytes en el disco\n555555554000-555555555000 r--p 00000000 00:26 167741                     mapa\n555555555000-555555556000 r-xp 00001000 00:26 167741                     mapa\n555555556000-555555557000 r--p 00002000 00:26 167741                     mapa\n555555557000-555555558000 r--p 00002000 00:26 167741                     mapa\n555555558000-555555559000 rw-p 00003000 00:26 167741                     mapa\n555555559000-55555557a000 rw-p 00000000 00:00 0                          [heap]\n7ffff7c00000-7ffff7c28000 r--p 00000000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffff7c28000-7ffff7dc0000 r-xp 00028000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffff7dc0000-7ffff7e0e000 r--p 001c0000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffff7e0e000-7ffff7e12000 r--p 0020e000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffff7e12000-7ffff7e14000 rw-p 00212000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffff7e14000-7ffff7e21000 rw-p 00000000 00:00 0 \n7ffff7f9a000-7ffff7f9d000 rw-p 00000000 00:00 0 \n7ffff7fb6000-7ffff7fb8000 rw-p 00000000 00:00 0 \n7ffff7fb8000-7ffff7fbc000 r--p 00000000 00:00 0                          [vvar]\n7ffff7fbc000-7ffff7fbe000 r--p 00000000 00:00 0                          [vvar_vclock]\n7ffff7fbe000-7ffff7fc0000 r-xp 00000000 00:00 0                          [vdso]\n7ffff7fc0000-7ffff7fc1000 r--p 00000000 103:04 28319764                  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\n7ffff7fc1000-7ffff7ff0000 r-xp 00001000 103:04 28319764                  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\n7ffff7ff0000-7ffff7ffb000 r--p 00030000 103:04 28319764                  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\n7ffff7ffb000-7ffff7ffd000 r--p 0003b000 103:04 28319764                  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\n7ffff7ffd000-7ffff7ffe000 rw-p 0003d000 103:04 28319764                  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\n7ffff7ffe000-7ffff7fff000 rw-p 00000000 00:00 0 \n7ffffffde000-7ffffffff000 rw-p 00000000 00:00 0                          [stack]\nffffffffff600000-ffffffffff601000 --xp 00000000 00:00 0                  [vsyscall]\n25 regiones, 2772 KiB de direcciones\n",
+      "salida": "16184 bytes en el disco\n555555554000-555555555000 r--p 00000000 00:26 187833                     mapa\n555555555000-555555556000 r-xp 00001000 00:26 187833                     mapa\n555555556000-555555557000 r--p 00002000 00:26 187833                     mapa\n555555557000-555555558000 r--p 00002000 00:26 187833                     mapa\n555555558000-555555559000 rw-p 00003000 00:26 187833                     mapa\n555555559000-55555557a000 rw-p 00000000 00:00 0                          [heap]\n7ffff7c00000-7ffff7c28000 r--p 00000000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffff7c28000-7ffff7dc0000 r-xp 00028000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffff7dc0000-7ffff7e0e000 r--p 001c0000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffff7e0e000-7ffff7e12000 r--p 0020e000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffff7e12000-7ffff7e14000 rw-p 00212000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffff7e14000-7ffff7e21000 rw-p 00000000 00:00 0 \n7ffff7f9a000-7ffff7f9d000 rw-p 00000000 00:00 0 \n7ffff7fb6000-7ffff7fb8000 rw-p 00000000 00:00 0 \n7ffff7fb8000-7ffff7fbc000 r--p 00000000 00:00 0                          [vvar]\n7ffff7fbc000-7ffff7fbe000 r--p 00000000 00:00 0                          [vvar_vclock]\n7ffff7fbe000-7ffff7fc0000 r-xp 00000000 00:00 0                          [vdso]\n7ffff7fc0000-7ffff7fc1000 r--p 00000000 103:04 28319764                  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\n7ffff7fc1000-7ffff7ff0000 r-xp 00001000 103:04 28319764                  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\n7ffff7ff0000-7ffff7ffb000 r--p 00030000 103:04 28319764                  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\n7ffff7ffb000-7ffff7ffd000 r--p 0003b000 103:04 28319764                  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\n7ffff7ffd000-7ffff7ffe000 rw-p 0003d000 103:04 28319764                  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\n7ffff7ffe000-7ffff7fff000 rw-p 00000000 00:00 0 \n7ffffffde000-7ffffffff000 rw-p 00000000 00:00 0                          [stack]\nffffffffff600000-ffffffffff601000 --xp 00000000 00:00 0                  [vsyscall]\n25 regiones, 2772 KiB de direcciones\n",
       "errores": ""
     },
     {
@@ -60,7 +60,15 @@
       "errores": ""
     },
     {
-      "id": "antes-de-main",
+      "id": "reubicaciones",
+      "orden": "readelf -rW mapa | grep -oE 'R_X86_64_[A-Z_]+' | sort | uniq -c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      5 R_X86_64_GLOB_DAT\n      6 R_X86_64_JUMP_SLOT\n      3 R_X86_64_RELATIVE\n",
+      "errores": ""
+    },
+    {
+      "id": "llamadas",
       "orden": "setarch -R strace -o traza ./mapa > /dev/null; sed '/proc.self.maps/,$d; s/0x//g' traza | grep -E '^(execve|brk|mmap|openat|mprotect|munmap|arch_prctl)'",
       "codigoDeSalida": 0,
       "senal": null,
@@ -72,7 +80,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra -O0 -Wl,-z,norelro mapa.c -o mapa && setarch -R ./mapa | grep 'mapa$'",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "555555554000-555555555000 r--p 00000000 00:26 167746                     mapa\n555555555000-555555556000 r-xp 00001000 00:26 167746                     mapa\n555555556000-555555557000 r--p 00002000 00:26 167746                     mapa\n555555557000-555555558000 rw-p 00002000 00:26 167746                     mapa\n",
+      "salida": "555555554000-555555555000 r--p 00000000 00:26 187882                     mapa\n555555555000-555555556000 r-xp 00001000 00:26 187882                     mapa\n555555556000-555555557000 r--p 00002000 00:26 187882                     mapa\n555555557000-555555558000 rw-p 00002000 00:26 187882                     mapa\n",
       "errores": ""
     }
   ]

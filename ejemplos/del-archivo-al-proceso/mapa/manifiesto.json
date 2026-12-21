@@ -61,8 +61,19 @@
       }
     },
     {
-      "id": "antes-de-main",
-      "titulo": "Las llamadas al sistema que cambian el mapa antes de main",
+      "id": "reubicaciones",
+      "titulo": "Cuántas casillas hay que rellenar, y de qué clase",
+      "orden": "readelf -rW mapa | grep -oE 'R_X86_64_[A-Z_]+' | sort | uniq -c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "R_X86_64_RELATIVE"
+        }
+      }
+    },
+    {
+      "id": "llamadas",
+      "titulo": "Las llamadas al sistema que cambian el mapa, hasta que el programa lo lee",
       "orden": "setarch -R strace -o traza ./mapa > /dev/null; sed '/proc.self.maps/,$d; s/0x//g' traza | grep -E '^(execve|brk|mmap|openat|mprotect|munmap|arch_prctl)'",
       "espera": {
         "clase": "exito",

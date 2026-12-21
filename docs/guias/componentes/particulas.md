@@ -1,145 +1,128 @@
-# La simulación de partículas «P»
+# La simulación de partículas
 
-Este documento fija el modelo cerrado de la simulación de partículas que atraviesa el libro, desde la versión en C hasta la GPU en CUDA. Cualquier implementación de la simulación base (en TypeScript, C, C++ o CUDA) debe escribir exactamente los mismos bytes en el volcado canónico para la misma semilla, el mismo número de partículas y los mismos pasos.
+Una caja con partículas aparece en el primer capítulo, en papel, y llega a la GPU en el último volumen. Siempre es la misma. Cuando un capítulo cambia la disposición en memoria, reparte el trabajo entre ocho hilos o usa dieciséis carriles, el resultado tiene que seguir siendo el mismo bit a bit, y eso se demuestra comparando dos huellas.
 
-## Constantes y geometría de la caja
+Aquí están las reglas. Cualquier programa que las siga escribe los mismos bytes.
 
-Toda la aritmética usa IEEE 754 `float` (binario32). En C y C++ se compila siempre con `-ffp-contract=off`, y en CUDA con `--fmad=false`. Prohibido `-ffast-math`. Sin esa opción, el compilador contrae `a * b + c` en una sola instrucción FMA en unas versiones y no en otras, y los bits dejan de coincidir.
+## El modelo
 
-| Constante | Valor exacto en `float` | Motivo |
+Todos los números son `float` (binario32 de IEEE 754).
+
+| Constante | Valor | Por qué ese |
 |---|---|---|
-| `DENSIDAD` | `4.0f` | Mantiene constantes las vecinas por partícula al crecer `N`. Dividir entre `4` es exacto. |
-| `RIGIDEZ` | `64.0f` | Fuerza de repulsión polinómica; potencia de dos. |
-| `GRAVEDAD` | `1.0f` | Aceleración constante hacia abajo (`-y`). |
-| `DT` | `1.0f / 128.0f` (`2⁻⁷`) | Paso fijo de Euler semiimplícito; multiplicar por él es exacto salvo subnormales. |
-| `RADIO_DE_CORTE` | `1.0f` | Dos partículas se empujan si `r² < 1.0f`. |
-| `MAXIMO` | `16.777.216` (`2²⁴`) | Hasta aquí `(float)cuantas` no redondea ningún entero. |
+| `DENSIDAD` | 4 | Partículas por unidad de superficie. Con más partículas crece la caja, y cada una sigue teniendo las mismas vecinas. |
+| `RIGIDEZ` | 64 | Lo fuerte que se empujan dos partículas. |
+| `GRAVEDAD` | 1 | Hacia abajo, que es hacia `y = 0`. |
+| `DT` | 1/128 | Lo que dura un paso. Es una potencia de dos, así que multiplicar por él no redondea. |
+| Radio de corte | 1 | Dos partículas se empujan si `r² < 1`. |
 
-El lado de la caja cuadrada `[0, L] × [0, L]` es `L = sqrtf((float)cuantas / 4.0f)`. La rejilla uniforme tiene `celdas_por_lado = max(1, (int)L)` celdas por eje. Las primeras `celdas_por_lado - 1` celdas miden exactamente `1.0` de lado y la última llega hasta `L` (mide entre `1.0` y `2.0`, o `L` si solo hay una celda). Así la celda de `(x, y)` se obtiene truncando `x` e `y` y acotando a `[0, celdas_por_lado - 1]`, sin divisiones en coma flotante, y toda pareja con `r² < 1.0f` vive dentro del bloque de `3 × 3` celdas vecinas.
+La caja es el cuadrado `[0, L] × [0, L]`, con `L = sqrtf((float)N / 4.0f)`. Caben de 1 a 2²⁴ partículas; hasta ahí, `(float)N` es exacto.
 
-## Generador y estado inicial
+La rejilla tiene `max(1, (int)L)` celdas por lado. Todas miden 1, menos las últimas, que llegan hasta la pared. La celda de una partícula sale de quitarle los decimales a `x` y a `y`, y las que la pueden empujar están en esa celda o en las ocho de alrededor.
 
-El generador es `mulberry32` (32 bits de estado), compartido con `#dominio/azar/azar.ts`:
+### La partida
 
-```c
-static uint32_t mulberry32(uint32_t *estado) {
-    uint32_t z = (*estado += 0x6D2B79F5u);
-    z = (z ^ (z >> 15)) * (z | 1u);
-    z ^= z + (z ^ (z >> 7)) * (z | 61u);
-    return z ^ (z >> 14);
-}
-static float uniforme(uint32_t *estado) {
-    return (float)(mulberry32(estado) >> 8) / 16777216.0f;
-}
-```
+Los números al azar salen de `mulberry32`, el generador de `#dominio/azar/azar.ts`, con la semilla como estado inicial. Cada tirada da un `float` en [0, 1): los 24 bits altos divididos entre 2²⁴. Cada partícula gasta cuatro, en este orden: `x = u·L`, `y = u·L`, `vx = u − 0,5` y `vy = u − 0,5`.
 
-El estado inicial empieza con `estado = semilla` y rellena cada partícula `i = 0 .. cuantas - 1` con cuatro tiradas en este orden:
+### Un paso
 
-1. `id = i`
-2. `x = uniforme() * lado`
-3. `y = uniforme() * lado`
-4. `vx = uniforme() - 0.5f`
-5. `vy = uniforme() - 0.5f`
+1. Repartir. Se cuentan las partículas de cada celda, se acumulan las cuentas y se copian las partículas a su sitio. El reparto es estable: dentro de una celda conservan el orden que traían.
+2. Sumar las fuerzas. Cada partícula empieza con `fx = fy = 0` y recorre las nueve celdas por filas, de abajo arriba, y cada fila de izquierda a derecha. Por cada vecina `j` distinta de ella:
 
-## Orden de las operaciones en cada paso
+   ```c
+   float dx = xi - xj, dy = yi - yj;
+   float r2 = dx * dx + dy * dy;
+   if (r2 < 1.0f) {
+       float w = 1.0f - r2;
+       float f = RIGIDEZ * w * w;  // primero RIGIDEZ * w
+       fx = fx + f * dx;
+       fy = fy + f * dy;
+   }
+   ```
 
-Cada paso de P1 a P9 y de la versión CUDA hace tres fases en este orden:
+3. Mover. Primero la velocidad y después la posición, con la velocidad nueva:
 
-1. **Ordenación por recuento estable**: calcula `celda[i]` para cada partícula, construye el histograma, calcula la suma de prefijos exclusiva `inicio[0..total_celdas]` y reparte las partículas al búfer destino conservando el orden relativo dentro de cada celda.
-2. **Fuerzas en orden fijo**: para cada celda `c` y cada partícula `i` en `[inicio[c], inicio[c + 1])`, parte de `fx = 0.0f`, `fy = 0.0f` y recorre las 9 celdas vecinas en orden fijo (`dy = -1, 0, 1` por fuera y `dx = -1, 0, 1` por dentro). Para cada vecina `j != i` en `[inicio[v], inicio[v + 1])`:
-   - `dx = x[i] - x[j]`, `dy = y[i] - y[j]`
-   - `r2 = dx * dx + dy * dy`
-   - si `r2 < 1.0f`: `w = 1.0f - r2`, `f = (RIGIDEZ * w) * w`, `fx = fx + f * dx`, `fy = fy + f * dy`.
-   En las versiones sin saltos o SIMD se selecciona el acumulador anterior en los carriles inactivos (nunca se suma `0.0f` multiplicado por una máscara).
-3. **Integración de Euler semiimplícito y paredes reflectantes**:
-   - `vx = vx + fx * DT`
-   - `vy = vy + (fy - GRAVEDAD) * DT`
-   - `x = x + vx * DT`, `y = y + vy * DT`
-   - Para cada eje: si `pos < 0.0f`, `pos = -pos` y `vel = -vel`; después, si `pos > lado`, `pos = (lado + lado) - pos` y `vel = -vel`.
+   ```c
+   vx = vx + fx * DT;
+   vy = vy + (fy - GRAVEDAD) * DT;
+   x = x + vx * DT;
+   y = y + vy * DT;
+   ```
 
-En TypeScript cada operación suma, resta, producto y raíz cuadrada va envuelta en `Math.fround`. Como binario64 tiene 53 bits de mantisa y binario32 tiene 24 (`53 >= 2 * 24 + 2`), no se produce doble redondeo y los resultados coinciden bit a bit con C, C++ y CUDA.
+   En cada eje, si la posición es menor que 0, cambian de signo la posición y la velocidad. Después, si es mayor que `L`, pasa a ser `(L + L) - x` y la velocidad cambia de signo.
 
-## Volcado canónico y huellas comprobadas
+### Lo que cambia los bits sin que se note
 
-Tras `pasos` pasos, las partículas se ordenan por `id` creciente y se escribe una línea ASCII por partícula con `id` en decimal y los 32 bits exactos de `x`, `y`, `vx` y `vy` en ocho cifras hexadecimales minúsculas:
+`(a + b) + c` y `a + (b + c)` no siempre dan el mismo `float`. Por eso el orden en que se recorren las celdas y el reparto estable forman parte del modelo.
+
+Lo mismo pasa entre un paso y el siguiente. Si un programa mueve las partículas agrupadas por clase y las deja así, la huella del primer paso es la correcta y la del segundo ya no: el reparto las encuentra en otro orden y las fuerzas se suman en otro orden.
+
+El compilador también puede cambiarlos. En C y C++ hay que compilar con `-ffp-contract=off`, y en CUDA con `--fmad=false`; si no, junta `a * b + c` en una instrucción que redondea una sola vez, y lo hace en unas versiones y en otras no. `-ffast-math` está prohibido.
+
+## El volcado y la huella
+
+Para comparar dos cajas se escribe una línea por partícula, por orden de identificador, con los bits de `x`, `y`, `vx` y `vy` en hexadecimal:
 
 ```text
 0 3e86bf03 3b972996 bed53263 3f21f796
 1 3eef62da 3f0c1a97 3cea1d20 3e924102
+2 3ee80e7f 3f1456be beb5a383 be680ba9
+3 3f685fa7 3ed161b3 3f0c3386 3dc33ede
 ```
 
-La huella es el SHA-256 de esos bytes (`sha256sum` en terminal o `huellaCanonico` en `#dominio/particulas/modelo.ts`). Huellas comprobadas entre TypeScript, `ejemplos/particulas/modelo/particulas.c` (GCC 15.2 y Clang 21), P1 a P9 y CUDA (`--fmad=false`):
+Son cuatro partículas después de un paso, con la semilla 0. La huella es el SHA-256 de ese texto.
 
-| Partículas | Pasos | Semilla | SHA-256 canónico |
+| Partículas | Pasos | Semilla | Huella |
 |---|---|---|---|
 | 1 | 10 | 2026 | `07b1d332a2fe27377236426693c78d7a4d7824f56278ec6002997c9946f9ee7b` |
 | 4 | 0 | 2026 | `ab750ddf285c0af45effc95076d90c136ee07fdaf7691495beb1703c6426b212` |
 | 16 | 10 | 2026 | `4eed0e45b75b853451e4ed74e1ac148f271e8956f7eb5c8f60d19f0dbb39342b` |
 | 64 | 20 | 2026 | `b424599bc0337bca478f57242a747f36d6052875a6c3c4214c98d3fd9c91bba0` |
-| 4.096 | 20 | 2026 | `a9d59a574a9a423d1d833b176b655082fb0d500d2165f8b870107b0b68a71342` |
 | 4.096 | 100 | 2026 | `a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472` |
 | 16.384 | 100 | 2026 | `ed00f6d6784bc9cbbf54e72f40bb3d7ae24eb12314929dcc6546d0d12d79b6dd` |
 
-Si se activa la contracción FMA (`-ffp-contract=fast` en GCC o `--fmad=true` en `nvcc`), la huella de `4.096` partículas tras `100` pasos cambia a `0d29c14e7972b9c9af7b86d17eff9bd7db98867c14b20656459931404c71fb70`.
+La de referencia es la de 4.096 partículas. Si el compilador junta multiplicación y suma, sale `0d29c14e…`.
 
-## Versiones en `ejemplos/particulas/`
+## Quién lo calcula
 
-Cada versión es un programa corto y autónomo con su `manifiesto.json`:
+| Dónde | Para qué |
+|---|---|
+| `ejemplos/particulas/modelo/particulas.c` | La versión de referencia, en C, con sus regiones para enseñarla por trozos. |
+| `#dominio/particulas/modelo.ts` | El mismo modelo en TypeScript, para leer un paso por dentro: la rejilla, cada empuje, cada rebote. |
+| `#dominio/particulas/bufer.ts` | Las mismas cuentas sobre memoria plana, para mover miles de partículas en la pantalla. |
 
-| Carpeta | Versión | Qué cambia respecto de la anterior | Equivalencia con P1 |
-|---|---|---|---|
-| `modelo/` | Referencia | C23 mínimo con el modelo cerrado y cabecera `clases_lab10.hpp` | Referencia |
-| `p0-ingenua/` | P0 | AoS de 64 B (con campos fríos) y doble bucle `O(N²)` | Tolerancia (`γ_n · Σ|f_ij|`) |
-| `p1-rejilla/` | P1 | Rejilla uniforme, histograma, prefijos y reparto estable | Base |
-| `p1p-punteros/` | P1′ | Un `std::unique_ptr<Particula>` disperso por partícula | Bit a bit |
-| `p2-caliente-frio/` | P2 | Separa 20 B calientes de 44 B fríos | Bit a bit |
-| `p3-soa/` | P3 | Arrays separados alineados a 64 B por campo | Bit a bit |
-| `p4-sin-saltos/` | P4 | Selección del acumulador sin ramas en corte y paredes | Bit a bit |
-| `p5-autovectorizada/` | P5 | Bucle interior sobre `i`, `__restrict__`, `-O3 -march=znver4` | Bit a bit |
-| `p6-simd/` | P6 | Intrínsecos AVX-512 de 16 carriles y variante `std::experimental::simd` | Bit a bit |
-| `p7-aosoa/` | P7 | Bloques `Bloque16` alineados a 64 B | Bit a bit |
-| `p8-paralela/` | P8 | `std::thread` y `std::barrier` con histogramas privados por hilo | Bit a bit |
-| `p9-paralela-simd/` | P9 | Rejilla paralela de P8 con el núcleo AVX-512 de P6 | Bit a bit |
-| `p10-tercera-ley/` | P10 | Medio bloque de 5 celdas; calcula cada par una sola vez | Tolerancia en paralelo; exacta en barrido secuencial por filas |
-| `gpu-cuda/` | GPU | 5 kernels CUDA + `cub::DeviceRadixSort` estable (`--fmad=false`) | Bit a bit |
+En TypeScript cada operación pasa por `Math.fround`. El resultado es el de `float` porque los 53 bits de precisión de un `double` llegan a 2·24 + 2, y con esa holgura redondear dos veces una suma, un producto, una división o una raíz da lo mismo que redondear una.
 
-## Extensión opcional de clases para el laboratorio 10
+```ts
+import { avanzar, crearEstadoInicial, huellaCanonico } from '#dominio/particulas/modelo.ts';
 
-El módulo `#dominio/particulas/clases.ts` y la cabecera `ejemplos/particulas/modelo/clases_lab10.hpp` añaden encima del modelo base tres clases con física distinta (`chispa`, `humo` y `metralla`), una cuarta clase extensible (`brasa`, o cualquier `ReglaDeClase` propia) y un campo frío (`DatosFrios`) que el paso físico nunca lee.
-
-- Cuando todas las partículas son `chispa` con fuerzas activas, las operaciones son idénticas a las del modelo base y producen el mismo SHA-256.
-- Aumentar `bytesFriosExtra` cambia la memoria recorrida en AoS sin modificar un solo bit de `x`, `y`, `vx`, `vy`.
-- Despachar partícula a partícula (`avanzarConClases`) y agrupar por clase (`avanzarConClasesPorClase`, como en SoA y ECS) producen la misma huella SHA-256.
-
-## Componente interactivo `<CajaDeParticulas />`
-
-El componente vive en `src/ui/particulas/CajaDeParticulas.astro` (envoltura estática que hidrata `CajaDeParticulas.tsx` al hacerse visible). Sin JavaScript o al imprimir dibuja el fotograma estático en SVG, la huella SHA-256 y los bytes IEEE 754 de la partícula elegida.
-
-```astro
----
-import CajaDeParticulas from '#ui/particulas/CajaDeParticulas.astro';
----
-
-<CajaDeParticulas
-  titulo="Dieciséis partículas con carriles AVX-512"
-  version="P6"
-  cuantas={16}
-  semilla={2026}
-  senalar="simd"
-  escala="normal"
-/>
+const caja = avanzar(crearEstadoInicial(4096, 2026));
+caja.particulas; // las partículas, en el orden en que están en memoria
+caja.rejilla?.histograma; // cuántas había en cada celda al empezar el paso
+huellaCanonico(caja.particulas);
 ```
 
-Propiedades disponibles:
+```ts
+import { avanzarBufer, crearBufer, particulasDelBufer } from '#dominio/particulas/bufer.ts';
 
-| Propiedad | Valores | Por omisión |
-|---|---|---|
-| `version` | `'P0'` a `'P10'` (incluida `'P1p'`) | `'P1'` |
-| `cuantas` | entero entre `1` y `10000` | `32` |
-| `semilla` | entero sin signo de 32 bits | `2026` |
-| `senalar` | `'nada' \| 'rejilla' \| 'vecinas' \| 'simd' \| 'bytes'` | `'rejilla'` |
-| `escala` | `'compacta' \| 'normal' \| 'amplia'` | `'normal'` |
-| `seleccionada` | identificador de partícula o `null` | `0` |
-| `titulo` | texto de cabecera y etiqueta accesible | `'Caja de partículas «P»'` |
+const bufer = crearBufer(crearEstadoInicial(10_000, 2026));
+avanzarBufer(bufer); // cambia el propio búfer
+particulasDelBufer(bufer);
+```
 
-Con el foco en la caja, las flechas izquierda y derecha cambian la partícula seguida, `Enter` o `.` avanza un paso y `Espacio` reproduce o pausa. Cuando el sistema pide movimiento reducido, la reproducción continua queda bloqueada y el avance paso a paso sigue disponible.
+## Partículas con clase
+
+`#dominio/particulas/clases.ts` y `ejemplos/particulas/con-clase/particulas.cpp` dan a cada partícula una clase. Todas suman las fuerzas igual y se mueven con cuatro números propios, que son fracciones exactas en `float`:
+
+| Clase | Gravedad | Arrastre | Restitución | Escala de la fuerza |
+|---|---|---|---|---|
+| chispa | 1 | 1 | 1 | 1 |
+| humo | −1/2 | 127/128 | 1/2 | 1 |
+| metralla | 4 | 1 | 3/4 | 1/4 |
+| brasa | 1/4 | 255/256 | 7/8 | 1/2 |
+
+La fuerza se multiplica por su escala antes de restar la gravedad, la velocidad se multiplica por el arrastre antes de mover, y por la restitución después de rebotar. La clase de la partícula `id` es la que ocupa el lugar `id % clases` en la tabla.
+
+La chispa es la partícula del modelo: una caja con solo chispas tiene la huella de la tabla de arriba. Con las cuatro clases, 200 partículas, 20 pasos y la semilla 2026 sale `11c3705cf3944a82e2ed6b17f4da39f1427ea65cacc542c1190f536778e27b91` en los dos lenguajes.
+
+`avanzarConClases` mira la clase de cada partícula al llegar a ella. `avanzarPorClases` mueve primero todas las chispas, después todo el humo y así hasta acabar, y deja cada partícula en el sitio que tenía. Las dos dan los mismos bits.

@@ -1773,7 +1773,7 @@ const segmentacion = planificar({
     {
       id: 'riesgo-de-control',
       compromiso:
-        'Qué es un riesgo de control (después de un salto no se sabe qué buscar) y las cuatro salidas que enumera Mutlu: esperar, adivinar, usar un hueco de retardo o intercalar hilos.',
+        'Qué es un riesgo de control (después de un salto no se sabe qué buscar) y las seis salidas que enumera Mutlu: esperar, adivinar, usar un hueco de retardo, intercalar hilos, quitar el salto o seguir por los dos caminos, con el hueco de retardo visto en código MIPS.',
     },
     {
       id: 'riesgo-estructural',
@@ -1835,6 +1835,12 @@ const segmentacion = planificar({
     'cmu-15213-2015-10-optimization',
     'travisdowns-2019-speed-limits',
     'valvano-2014-ebook-c10-fsm',
+    'mit-6172-2018-lec10',
+    '17-2025-eijkhout-intro-hpc-vol1',
+    'agner-fog-2025-instruction-tables',
+    'agner-fog-2026-microarchitecture',
+    'amd-2023-sog-zen4-57647',
+    'riscv-2026-isa-spec',
   ],
   lecturas: [
     'ref-hennessy-patterson-2017-caqa-6ed',

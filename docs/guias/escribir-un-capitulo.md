@@ -56,7 +56,7 @@ Como mínimo, cada capítulo lleva una pieza principal (una lámina, un laborato
 
 ## Extensión
 
-La que haga falta para que no queden huecos. Un capítulo completo suele tener entre 5.000 y 9.000 palabras, sin contar fichas ni código. Uno de 2.000 casi siempre es un resumen y se devuelve. Uno de 15.000 son dos capítulos.
+La que haga falta para que no queden huecos. Un capítulo completo suele tener entre 5000 y 9000 palabras, sin contar fichas ni código. Uno de 2000 casi siempre es un resumen y se devuelve. Uno de 15 000 son dos capítulos.
 
 ## Cómo suena
 
@@ -73,7 +73,19 @@ Español claro, tuteo y frases que se puedan leer en voz alta. Las reglas están
 - **Cada analogía lleva su límite.** Di en qué punto deja de funcionar.
 - **El humor vale si sale solo** y no se ríe de quien no sabe.
 
-Los titulares van como una frase normal, con mayúscula solo al principio. Los decimales llevan coma, los millares punto, y entre el número y la unidad hay un espacio: «2,5 GHz», «1.840 obras», «64 KiB». Un KiB son 1.024 bytes y un kB son 1.000.
+Los titulares van como una frase normal, con mayúscula solo al principio. Entre el número y la unidad hay un espacio: «64 KiB», «25 %». Un KiB son 1024 bytes y un kB son 1000.
+
+Los números se escriben como manda la *Ortografía* de la RAE, y `pnpm prosa` lo comprueba:
+
+| Cuántas cifras | Cómo | Ejemplo |
+|---|---|---|
+| Cuatro | Juntas, sin nada en medio | 1840 obras, páginas de 4096 bytes |
+| Cinco o más | De tres en tres, con un espacio fino que no se parte entre dos líneas (U+202F) | 16 384 partículas, 1 000 000 de pasos |
+| Decimales | Con coma | 2,5 GHz |
+
+El punto no separa nunca los millares. Se queda donde es parte de un nombre: GCC 15.2, el apartado 6.7.9, la asignatura 6.172 del MIT. Las normas y los modelos tampoco llevan espacio, porque son nombres: ISO 14882, el 80386. Lo que está en el código o lo que imprimió un programa se deja como salió.
+
+El espacio fino no está en el teclado. En Linux se escribe con Ctrl+Mayús+U, `202f` e Intro, y siempre puedes copiarlo de esta tabla.
 
 ## Rigor
 

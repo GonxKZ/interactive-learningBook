@@ -1,11 +1,39 @@
 ---
+/**
+ * Rodea una tabla de Markdown para que se lea bien en cualquier pantalla, con las cabeceras de fila que
+ * Markdown no sabe escribir. La tabla se desplaza dentro de su marco sin mover la página y su primera
+ * columna se queda fija. Con JavaScript, cada columna se ordena pulsando su cabecera y, si hay filas en las
+ * que todas las columnas dicen lo mismo, un botón las quita para dejar solo las diferencias.
+ */
+import { alcanceDe } from './alcance.ts';
+import { comprobarComparativa } from './comprobaciones.ts';
+import { rotularTabla } from './tablas.ts';
+
 interface Props {
   titulo: string;
 }
 const { titulo } = Astro.props;
+const escrita = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
+const alcance = alcanceDe(Astro.locals);
+if (alcance !== null) comprobarComparativa(alcance, titulo, escrita);
+const tabla = rotularTabla(escrita);
+// Con una columna de rótulos y dos de datos ya hay algo que comparar.
+const primeraFila = /<tr\b[\s\S]*?<\/tr>/iu.exec(tabla)?.[0] ?? '';
+const columnas = primeraFila.match(/<t[hd]\b/giu)?.length ?? 0;
 ---
 
-<figure>
-  <figcaption>{titulo}</figcaption>
-  <slot />
-</figure>
+<ed-comparativa>
+  <figure class="ed-comparativa">
+    <figcaption class="ed-comparativa-titulo">{titulo}</figcaption>
+    {columnas >= 3 && (
+      <button type="button" class="ed-comparativa-diferencias" aria-pressed="false" data-diferencias hidden>
+        Solo las diferencias
+      </button>
+    )}
+    <div class="ed-comparativa-marco" role="region" aria-label={titulo} tabindex="0" set:html={tabla} />
+  </figure>
+</ed-comparativa>
+
+<script>
+  import './cliente/comparativa.ts';
+</script>

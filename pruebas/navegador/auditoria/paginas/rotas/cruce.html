@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="auditoria-espera" content="cruce" />
+    <title>Rota: una línea del dibujo atraviesa un rótulo</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        font: 16px/1.5 sans-serif;
+        color: #1a1a1a;
+        background: #fff;
+      }
+      main {
+        max-width: 60ch;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg
+        width="300"
+        height="120"
+        viewBox="0 0 300 120"
+        role="img"
+        aria-label="Dos cajas unidas por una línea"
+      >
+        <rect x="10" y="40" width="80" height="40" fill="none" stroke="#1a1a1a" stroke-width="2" />
+        <rect x="210" y="40" width="80" height="40" fill="none" stroke="#1a1a1a" stroke-width="2" />
+        <line x1="90" y1="60" x2="210" y2="60" stroke="#1a1a1a" stroke-width="2" />
+        <text x="150" y="65" text-anchor="middle" font-size="16" fill="#1a1a1a">envía</text>
+      </svg>
+    </main>
+  </body>
+</html>

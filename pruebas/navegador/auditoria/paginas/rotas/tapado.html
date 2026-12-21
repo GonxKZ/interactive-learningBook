@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="auditoria-espera" content="tapado" />
+    <title>Rota: una caja opaca tapa parte del texto</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        font: 16px/1.5 sans-serif;
+        color: #1a1a1a;
+        background: #fff;
+      }
+      main {
+        max-width: 60ch;
+      }
+      .marco {
+        position: relative;
+      }
+      .mancha {
+        position: absolute;
+        top: 4px;
+        left: 60px;
+        width: 120px;
+        height: 40px;
+        background: #c8d7e6;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="marco">
+        <p>Cada proceso cree tener la máquina para él solo, aunque la comparte con muchos otros.</p>
+        <div class="mancha"></div>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,83 @@
+# Código y salidas comprobados
+
+`<Codigo>` enseña un trozo de un ejemplo que se ha compilado y ejecutado de verdad, y `<Salida>` lo que escribió al hacerlo. Ninguno de los dos admite texto escrito a mano: leen la evidencia del ejemplo (ADR 0008), y si falta, si está vieja o si se pide algo que no existe, la construcción se detiene con un mensaje que dice qué falta.
+
+## `<Codigo>`
+
+```mdx
+<Codigo ejemplo="ambito-y-vida/generador" archivo="olvida.c" region="azar" resalta="2" />
+```
+
+| Propiedad | Qué es |
+|---|---|
+| `ejemplo` | `capitulo/nombre`, el de su carpeta en `ejemplos/` (guía de evidencia). |
+| `archivo` | Uno de los archivos del manifiesto. |
+| `region` | Opcional. Un trozo marcado en el archivo con `// region: nombre` y `// endregion`; las marcas no se ven. Sin región, el archivo entero. |
+| `resalta` | Opcional. Líneas que se resaltan, contadas desde la primera del trozo: `"2"`, `"1-3, 5"`. |
+| `llamadas` | Opcional. Una llamada numerada por línea: su número en el trozo o un texto que solo aparece en ella, `{[3, 'malloc(sizeof']}`. Su explicación va dentro, en una lista numerada con tantos puntos como llamadas. |
+| `compara` | Opcional. Otro archivo del mismo ejemplo: se enseña este con lo que cambia respecto a aquel, línea a línea y palabra a palabra. La región, si se pide, se toma en los dos. No se combina con `resalta` ni con `llamadas`. |
+
+```mdx
+<Codigo ejemplo="ambito-y-vida/generador" archivo="recuerda.c" compara="olvida.c" region="siguiente" />
+
+<Codigo ejemplo="estructuras/lista" archivo="lista.c" region="anadir" llamadas={['malloc(sizeof', 'return nuevo']}>
+  1. Pide memoria para un nodo. Puede no haberla, y por eso se comprueba en la línea siguiente.
+  2. El nodo nuevo pasa a ser la cabeza: la lista crece por delante.
+</Codigo>
+```
+
+Qué ve el lector:
+
+- El nombre del archivo y qué líneas son, o respecto a qué archivo se compara.
+- El código coloreado al construir, con sus números de línea reales. Las líneas largas no se parten: se desplazan dentro de su marco, que oscurece el borde mientras queda algo por ver, y el número de línea se queda quieto.
+- Debajo, cada paso del manifiesto que nombra el archivo, con su orden exacta, las versiones de las herramientas, lo que se esperaba si no era que funcionase, y la fecha de la comprobación.
+- Un botón para copiar el código tal como se enseña, sin números ni marcas.
+
+Lo que detiene la construcción, entre otras cosas: un ejemplo o un archivo que no existe, una región que no existe o que está mal cerrada, una línea de `resalta` fuera del trozo, una llamada cuyo texto aparece en dos líneas o en ninguna, dos llamadas en la misma línea, una lista con distinto número de puntos que de llamadas, un resultado cuya huella no coincide con las fuentes.
+
+El primer `<Codigo>` o `<Salida>` de cada ejemplo en una página lleva el ancla del ejemplo (`#ejemplo-nombre`); los demás, no.
+
+## `<Salida>`
+
+```mdx
+<Salida ejemplo="ambito-y-vida/generador" paso="olvida" />
+```
+
+| Propiedad | Qué es |
+|---|---|
+| `ejemplo` | Como en `<Codigo>`. |
+| `paso` | Opcional. El `id` de un paso del manifiesto; por omisión, el último. |
+
+Qué ve el lector:
+
+- El título del paso, la orden, cómo terminó (código de salida o señal), lo que se esperaba cuando no lo dice ya el final («No compila, a propósito», «AddressSanitizer encuentra el fallo»), las versiones y, si hay más de un error o aviso, cuántos.
+- La salida estándar y la de errores, cada una con su nombre si escribieron las dos, o «No escribió nada».
+- Lo que es prosa se parte al ancho de la columna y lo que pasa a la línea de abajo queda dos columnas más adentro que su texto. El código citado, las marcas `^~~~` y lo que va en columnas (un desensamblado) no se parten nunca, porque perderían la columna a la que señalan: se desplazan.
+- Si la salida pasa de 24 líneas, cada error se pliega por separado con su gravedad, su lugar y su mensaje, y el primero queda abierto. Una salida larga sin errores enseña las 24 primeras líneas y pliega el resto.
+- Cada lugar de nuestro código (`historial.c:12`) es un botón que abre encima las dos líneas de antes y de después. Si otro `<Codigo>` de la página enseña esa línea, la ventana lleva a ella.
+
+Los diagnósticos se reconocen por su forma en GCC, Clang, rustc, javac, nvcc, Python, la JVM, el enlazador, AddressSanitizer, UndefinedBehaviorSanitizer, ThreadSanitizer, LeakSanitizer y Valgrind. Lo que no se reconoce se enseña igual, como texto.
+
+## Colores
+
+Los colores del código son los de los bloques de código del texto: la hoja de la página los define con los nombres de Shiki (`--astro-code-foreground`, `--astro-code-background`, `--astro-code-token-keyword`…) y estos componentes solo los leen, con una clase por variable. Lo que añaden ellos sale de los tokens:
+
+- Una línea resaltada, o añadida al comparar, lleva una barra del acento en el margen y una capa que mezcla el acento tenue con el papel elevado. Esa mezcla aclara el fondo en el tema claro y no lo aclara más que el acento tenue en el oscuro, así que ninguna tinta del libro baja de 4,5:1 sobre ella: con el fondo del código en `--papel-hundido`, el peor caso en los ocho volúmenes y los dos temas es 5,14:1 para `--tinta-tenue`. La capa es traslúcida para que la sombra del borde siga viéndose encima.
+- Lo que cambia dentro de una línea se subraya en el acento; lo quitado, se tacha. Sin fondo, para que valga con cualquier tinta.
+- La línea a la que se llega desde una salida se recuadra.
+
+## Lenguajes
+
+El lenguaje sale de la extensión del archivo. Se colorean C, C++, CUDA, Rust, Java, Python, TypeScript, JavaScript, ensamblador (`.s`), LLVM IR (`.ll`), Bash, JSON y Make. CUDA no viene en Shiki: aquí es la gramática de C++ con una inyección que añade los calificadores (`__global__`…), las variables de cada hilo (`threadIdx`…), las funciones del dispositivo y la sintaxis `<<<…>>>`.
+
+Lo que Shiki no conoce (PTX, SASS, volcados hexadecimales) se enseña sin colores antes que con colores inventados. Si un capítulo los necesita, se añade una gramática en `src/ui/evidencia/codigo/gramaticas.ts`, con pruebas sobre salidas reales.
+
+## Sin JavaScript, con teclado y en papel
+
+- Todo se ve y funciona sin JavaScript, salvo el botón de copiar, que entonces no aparece. Las ventanas de cada lugar son `popover` del navegador y los pliegues, `details`.
+- El marco del código y el de cada salida se alcanzan con el tabulador y se desplazan con las flechas. Los números de línea no se leen. Una llamada se lee como «Llamada 2»; una línea de una comparación, como «Línea añadida» o «Línea quitada»; las líneas resaltadas se nombran en el pie de la figura.
+- Al imprimir, las líneas largas se parten y lo plegado se abre.
+
+## En la galería
+
+`Codigo.muestra.astro` y `Salida.muestra.astro` usan la propiedad `evidencia` con los ejemplos reales de `pruebas/visores/`, generados con las herramientas de esta máquina por `node pruebas/visores/generar/ejemplos.ts`. En un capítulo no se usa: la evidencia la entrega la raíz de composición con `entregarEvidencia()`.

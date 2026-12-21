@@ -1,0 +1,156 @@
+{
+  "id": "registros-del-hardware/placa",
+  "titulo": "Una placa de mentira que anota cada acceso a sus registros",
+  "archivos": [
+    "registros.h",
+    "led.c",
+    "sin-reloj.c",
+    "carrera.c",
+    "borrar-un-aviso.c",
+    "borrar-solo-uno.c",
+    "esperar-sin.c",
+    "esperar-con.c",
+    "esperar.c",
+    "sin-decorar.h",
+    "enviar.c",
+    "enviar-con-barrera.c",
+    "mandar.c",
+    "placa.h",
+    "placa.c"
+  ],
+  "pasos": [
+    {
+      "id": "encender",
+      "titulo": "Encender la luz azul",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 led.c placa.c -o led && ./led",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se enciende la luz azul"
+        }
+      }
+    },
+    {
+      "id": "sin-reloj",
+      "titulo": "Lo mismo, sin dar reloj al puerto C",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 sin-reloj.c placa.c -o sin-reloj && ./sin-reloj",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el puerto C no tiene reloj"
+        }
+      }
+    },
+    {
+      "id": "carrera",
+      "titulo": "Dos partes del programa cambian el mismo registro",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 carrera.c placa.c -o carrera && ./carrera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se apaga la luz verde"
+        }
+      }
+    },
+    {
+      "id": "borrar-un-aviso",
+      "titulo": "Borrar un aviso con |=",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 borrar-un-aviso.c placa.c -o borrar && ./borrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "avisos que quedan: 0x00000000"
+        }
+      }
+    },
+    {
+      "id": "borrar-solo-uno",
+      "titulo": "Borrar un aviso con =",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 borrar-solo-uno.c placa.c -o borrar && ./borrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "avisos que quedan: 0x00000008"
+        }
+      }
+    },
+    {
+      "id": "sin-volatile-o0",
+      "titulo": "Esperar sin volatile, sin optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 esperar.c esperar-sin.c placa.c -o esperar && ./esperar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "esperar() ha vuelto"
+        }
+      }
+    },
+    {
+      "id": "sin-volatile",
+      "titulo": "Esperar sin volatile, con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 esperar.c esperar-sin.c placa.c -o esperar && ./esperar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sigue esperando"
+        }
+      }
+    },
+    {
+      "id": "con-volatile",
+      "titulo": "Esperar con volatile, con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 esperar.c esperar-con.c placa.c -o esperar && ./esperar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "esperar() ha vuelto"
+        }
+      }
+    },
+    {
+      "id": "en-cpp",
+      "titulo": "El mismo archivo sin volatile, compilado como C++",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -c esperar.c placa.c && g++ -std=c++23 -Wall -Wextra -O2 -include sin-decorar.h -c -x c++ esperar-sin.c -o esperar-sin.o && gcc esperar.o placa.o esperar-sin.o -o esperar && ./esperar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "esperar() ha vuelto"
+        }
+      }
+    },
+    {
+      "id": "dma-o1",
+      "titulo": "Rellenar la trama y arrancar el DMA, con -O1",
+      "orden": "gcc -std=c23 -Wall -Wextra -no-pie -O1 mandar.c enviar.c placa.c -Wl,--defsym=DMA1_CCR4=0x40020044,--defsym=DMA1_CNDTR4=0x40020048,--defsym=DMA1_CMAR4=0x40020050 -o enviar && ./enviar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lee: ----"
+        }
+      }
+    },
+    {
+      "id": "dma-o2",
+      "titulo": "Lo mismo con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -no-pie -O2 mandar.c enviar.c placa.c -Wl,--defsym=DMA1_CCR4=0x40020044,--defsym=DMA1_CNDTR4=0x40020048,--defsym=DMA1_CMAR4=0x40020050 -o enviar && ./enviar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lee: restos de la trama anterior"
+        }
+      }
+    },
+    {
+      "id": "dma-con-barrera",
+      "titulo": "Con una barrera para el compilador, y -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -no-pie -O2 mandar.c enviar-con-barrera.c placa.c -Wl,--defsym=DMA1_CCR4=0x40020044,--defsym=DMA1_CNDTR4=0x40020048,--defsym=DMA1_CMAR4=0x40020050 -o enviar && ./enviar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lee: ----"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

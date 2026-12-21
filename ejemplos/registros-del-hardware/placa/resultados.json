@@ -1,0 +1,174 @@
+{
+  "id": "registros-del-hardware/placa",
+  "huella": "327807e4e50f1b75163148abca95560231369e68952ab834d7f2c5eef5b157e6",
+  "huellas": {
+    "manifiesto": "3fed24f91bade779bba089152e9979d265e734e1f955425d72ac0664666e1e12",
+    "archivos": [
+      {
+        "nombre": "registros.h",
+        "huella": "ec3135a56e9fadc1699851f6e2cee4f7c39c19adce516904719fe6adffa0f60b"
+      },
+      {
+        "nombre": "led.c",
+        "huella": "91a1cc3bece21995a43f4c011545938f7a805e9664ec916fda5bc8ab745b02bb"
+      },
+      {
+        "nombre": "sin-reloj.c",
+        "huella": "cfaff0787c588588c2584448252d580117ac5fe510a8f7377542e0a404f3c9c9"
+      },
+      {
+        "nombre": "carrera.c",
+        "huella": "a205cb937b8a454cca5256a942cd539517b4f8ff427caded9905202f93d084b9"
+      },
+      {
+        "nombre": "borrar-un-aviso.c",
+        "huella": "27e280e4df41cb8475b7767939c43b223f72efac47181d17a87b413185d8b292"
+      },
+      {
+        "nombre": "borrar-solo-uno.c",
+        "huella": "3e65ab5968b475d782efd9c5fc8eff3a631287f96ef2ff1a87c64fd525705bff"
+      },
+      {
+        "nombre": "esperar-sin.c",
+        "huella": "5ff142d3faaccc83f482e12eebc37376da381a81c5f33cff10464731a1758bec"
+      },
+      {
+        "nombre": "esperar-con.c",
+        "huella": "631875288fb92af305603f51d283844c9e0e840afc727bc18df4b719a43efdd8"
+      },
+      {
+        "nombre": "esperar.c",
+        "huella": "8c159c6c543db4b0be9a3283b96fbe4d53d69cd204bc2511bfe48f144d43eff6"
+      },
+      {
+        "nombre": "sin-decorar.h",
+        "huella": "6914952bdb00f6dba963532c753ee2a47413d0cca250f47b83f536fea89e434e"
+      },
+      {
+        "nombre": "enviar.c",
+        "huella": "e306b92969a7a52702a6f5eda8f05b1835469754d5d42b992b7293722be83c17"
+      },
+      {
+        "nombre": "enviar-con-barrera.c",
+        "huella": "f49bb119d10196700e2af3f43bb63b32b4a86125b85999e4dada1602a43e0312"
+      },
+      {
+        "nombre": "mandar.c",
+        "huella": "6bb90ff83b13c7e08b8618b24c0e6b167a243e91dae6dee874949dad3637a92f"
+      },
+      {
+        "nombre": "placa.h",
+        "huella": "bcfa9714e1173b400f5aba8baa626260279e8fb060c455ba3a2532ac6b3a0f95"
+      },
+      {
+        "nombre": "placa.c",
+        "huella": "02d2b84c5f25b67a11106c4ad91be8880c46787dbecebff3f7aa546030448927"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:53:45.011Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "encender",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 led.c placa.c -o led && ./led",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lectura    RCC_APB2ENR  0x00000000\nescritura  RCC_APB2ENR  0x00000010\nescritura  GPIOC->CRH   0x44444411\nescritura  GPIOC->BSRR  0x00000100\n           se enciende la luz azul\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-reloj",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 sin-reloj.c placa.c -o sin-reloj && ./sin-reloj",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escritura  GPIOC->CRH   0x44444411\n           no pasa nada: el puerto C no tiene reloj\nescritura  GPIOC->BSRR  0x00000100\n           no pasa nada: el puerto C no tiene reloj\n",
+      "errores": ""
+    },
+    {
+      "id": "carrera",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 carrera.c placa.c -o carrera && ./carrera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lectura    RCC_APB2ENR  0x00000000\nescritura  RCC_APB2ENR  0x00000010\nescritura  GPIOC->CRH   0x44444411\nlectura    GPIOC->ODR   0x00000000\n        lectura    GPIOC->ODR   0x00000000\n        escritura  GPIOC->ODR   0x00000200\n                   se enciende la luz verde\nescritura  GPIOC->ODR   0x00000100\n           se enciende la luz azul\n           se apaga la luz verde\n",
+      "errores": ""
+    },
+    {
+      "id": "borrar-un-aviso",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 borrar-un-aviso.c placa.c -o borrar && ./borrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lectura    EXTI_PR      0x00000009\nescritura  EXTI_PR      0x00000009\n           avisos que quedan: 0x00000000\n",
+      "errores": ""
+    },
+    {
+      "id": "borrar-solo-uno",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 borrar-solo-uno.c placa.c -o borrar && ./borrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escritura  EXTI_PR      0x00000001\n           avisos que quedan: 0x00000008\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-volatile-o0",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 esperar.c esperar-sin.c placa.c -o esperar && ./esperar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lectura    USART1_SR    0x00000000  (más de mil veces)\n           llega un byte y el periférico pone RXNE a 1\nlectura    USART1_SR    0x00000020\n           esperar() ha vuelto\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-volatile",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 esperar.c esperar-sin.c placa.c -o esperar && ./esperar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lectura    USART1_SR    0x00000000\n           llega un byte y el periférico pone RXNE a 1\n           un segundo después, el programa sigue esperando\n",
+      "errores": ""
+    },
+    {
+      "id": "con-volatile",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 esperar.c esperar-con.c placa.c -o esperar && ./esperar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lectura    USART1_SR    0x00000000  (más de mil veces)\n           llega un byte y el periférico pone RXNE a 1\nlectura    USART1_SR    0x00000020\n           esperar() ha vuelto\n",
+      "errores": ""
+    },
+    {
+      "id": "en-cpp",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -c esperar.c placa.c && g++ -std=c++23 -Wall -Wextra -O2 -include sin-decorar.h -c -x c++ esperar-sin.c -o esperar-sin.o && gcc esperar.o placa.o esperar-sin.o -o esperar && ./esperar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "           esperar() ha vuelto\n",
+      "errores": ""
+    },
+    {
+      "id": "dma-o1",
+      "orden": "gcc -std=c23 -Wall -Wextra -no-pie -O1 mandar.c enviar.c placa.c -Wl,--defsym=DMA1_CCR4=0x40020044,--defsym=DMA1_CNDTR4=0x40020048,--defsym=DMA1_CMAR4=0x40020050 -o enviar && ./enviar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escritura  DMA1_CMAR4   dónde está la trama\nescritura  DMA1_CNDTR4  0x00000040\nescritura  DMA1_CCR4    0x00000001\n           el DMA empieza y lee: ----------------------------------------------------------------\n",
+      "errores": ""
+    },
+    {
+      "id": "dma-o2",
+      "orden": "gcc -std=c23 -Wall -Wextra -no-pie -O2 mandar.c enviar.c placa.c -Wl,--defsym=DMA1_CCR4=0x40020044,--defsym=DMA1_CNDTR4=0x40020048,--defsym=DMA1_CMAR4=0x40020050 -o enviar && ./enviar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escritura  DMA1_CMAR4   dónde está la trama\nescritura  DMA1_CNDTR4  0x00000040\nescritura  DMA1_CCR4    0x00000001\n           el DMA empieza y lee: restos de la trama anterior\n",
+      "errores": ""
+    },
+    {
+      "id": "dma-con-barrera",
+      "orden": "gcc -std=c23 -Wall -Wextra -no-pie -O2 mandar.c enviar-con-barrera.c placa.c -Wl,--defsym=DMA1_CCR4=0x40020044,--defsym=DMA1_CNDTR4=0x40020048,--defsym=DMA1_CMAR4=0x40020050 -o enviar && ./enviar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escritura  DMA1_CMAR4   dónde está la trama\nescritura  DMA1_CNDTR4  0x00000040\nescritura  DMA1_CCR4    0x00000001\n           el DMA empieza y lee: ----------------------------------------------------------------\n",
+      "errores": ""
+    }
+  ]
+}

@@ -15,10 +15,11 @@ Escribe `x = 0` en un archivo de C y compílalo. No llegas lejos, porque el comp
   <Opcion salida="x: command not found">Se queja de la primera línea, sigue con la segunda y escribe `x vale:` sin nada detrás</Opcion>
   <Respuesta>
   Bash toma la primera palabra de cada línea por el nombre de una orden, y lo que va detrás, separado por espacios, por sus argumentos. Ha buscado un programa llamado `x` para darle `=` y `0` y, como no lo ha encontrado, se ha quejado y ha pasado a la línea siguiente. Sin espacios, `x=0` sí da valor a la variable.
+
+  <Salida ejemplo="leer-otros-lenguajes/x-igual-a-cero" paso="bash" />
+
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="leer-otros-lenguajes/x-igual-a-cero" paso="bash" />
 
 Python crea la variable en ese momento, con el valor 0, y sigue. Java y Rust se niegan a compilar, como C, y Rust propone además el arreglo, `let x = 0;`. TypeScript contesta dos cosas distintas según a quién le preguntes, y las verás en su apartado.
 
@@ -95,10 +96,11 @@ La función `~Particula` escribe «muere», y en `main` no la llama nadie.
   <Opcion salida={'muere p1\nfin'}>Antes de «fin»</Opcion>
   <Respuesta>
   `p1` nace dentro de las llaves sueltas de `main`, y al llegar a la llave que cierra ese bloque el programa la destruye. La llamada a `~Particula` la ha puesto el compilador.
+
+  <Salida ejemplo="leer-otros-lenguajes/nace-y-muere" paso="ejecutar" />
+
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="leer-otros-lenguajes/nace-y-muere" paso="ejecutar" />
 
 La función que se llama igual que el tipo, `Particula(std::string nombre, int v)`, es el <T id="constructor" adelanto="la función que pone en marcha un objeto recién creado">constructor</T>. Se ejecuta cuando nace un objeto y no declara qué devuelve, porque su trabajo es dejarlo listo. Los dos puntos que lleva detrás abren la lista de inicialización, y en ella `nombre_{nombre}` pone en el campo `nombre_` el valor del parámetro `nombre`. El guion bajo no significa nada para C++. Es una costumbre para distinguir el campo del parámetro. `x_` no está en la lista porque su declaración ya trae un valor, `int x_ = 0;`, que se usa cuando el constructor no da otro <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.9.3, párr. 9 y 10" />.
 
@@ -149,10 +151,11 @@ Falta la línea que divide. El recorrido tiene cuatro posiciones, que suman 18, 
   <Opcion salida="warning">4, con un aviso del compilador</Opcion>
   <Respuesta>
   `suma` y `valores.size()` son enteros, y la división entre enteros tira los decimales. Que la función devuelva un `double` no lo arregla, porque la conversión se hace después de dividir, cuando ya no queda ningún decimal que salvar.
+
+  <Salida ejemplo="leer-otros-lenguajes/media" paso="sin-molde" />
+
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="leer-otros-lenguajes/media" paso="sin-molde" />
 
 `static_cast<double>(suma)` es la conversión `(double)suma` de C escrita de otra forma, con el tipo de destino entre ángulos <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.9, párr. 1" />. En cuanto un lado de la división es `double`, el otro se convierte también y salen los decimales. El aviso que quizá esperabas existe, solo que no entra en `-Wall` ni en `-Wextra`, y hay que pedirlo aparte con `-Wconversion`:
 
@@ -218,11 +221,15 @@ No hay `main`. Python ejecuta el archivo de arriba abajo, y para él `class Part
 
 </Nota>
 
-Que los campos se creen al darles valor es cómodo, hasta que escribes uno mal.
+Que los campos se creen al darles valor es cómodo, hasta que escribes uno mal. Aquí alguien quiere que la partícula vaya más deprisa y escribe `p.vel = 10`, pero el campo se llama `v`:
+
+<Codigo ejemplo="leer-otros-lenguajes/vel-mal-escrita" archivo="acelerar.py" resalta="11, 15" />
+
+La última línea, `vars(p)`, da los campos que tiene la partícula en ese momento.
 
 <Predice
   id="acelerar"
-  pregunta="Quieres que la partícula vaya más deprisa y, justo después de crearla con velocidad 3, escribes `p.vel = 10`. El campo se llama `v`. ¿Qué pasa al moverla tres veces?"
+  pregunta="La partícula nace con velocidad 3. ¿Qué pasa al moverla tres veces?"
   ejemplo="leer-otros-lenguajes/vel-mal-escrita"
   paso="python"
 >
@@ -230,15 +237,14 @@ Que los campos se creen al darles valor es cómodo, hasta que escribes uno mal.
   <Opcion salida="paso 3: x = 30">Las posiciones son 10, 20 y 30</Opcion>
   <Opcion salida="paso 3: x = 9">Las posiciones son 3, 6 y 9, como si no hubieras escrito nada</Opcion>
   <Respuesta>
-  `p.vel = 10` ha creado un campo nuevo que nadie lee. `mover` sigue sumando `v`, que vale 3, y no hay ningún error que señalar, porque para Python has pedido algo perfectamente legal.
+  `p.vel = 10` ha creado un campo nuevo que nadie lee, y `vars(p)` enseña los tres. `mover` sigue sumando `v`, que vale 3. No hay ningún error que señalar, porque para Python has pedido algo perfectamente legal.
+
+  <Salida ejemplo="leer-otros-lenguajes/vel-mal-escrita" paso="python" />
+
   </Respuesta>
 </Predice>
 
-<Codigo ejemplo="leer-otros-lenguajes/vel-mal-escrita" archivo="acelerar.py" resalta="11, 15" />
-
-<Salida ejemplo="leer-otros-lenguajes/vel-mal-escrita" paso="python" />
-
-`vars(p)` enseña los campos que tiene la partícula, y ahí están los tres. En Java los campos se declaran en la clase, y la misma errata no pasa de la compilación:
+En Java los campos se declaran en la clase, y la misma errata no pasa de la compilación:
 
 <Salida ejemplo="leer-otros-lenguajes/vel-mal-escrita" paso="java" />
 
@@ -297,15 +303,14 @@ Los tres programas escriben lo mismo mientras no quites la comprobación, que es
   <Opcion>En Java y en Rust, que tienen tipos y se compilan</Opcion>
   <Opcion correcta>Solo en Rust</Opcion>
   <Respuesta>
-  Para el compilador de Java, `buscar` devuelve una `Particula` y una `Particula` tiene campo `v`. Que pueda venir `null` no consta. En Rust sí, porque `Option<&Particula>` es otro tipo y no tiene ningún campo `v`.
+  Para el compilador de Java, `buscar` devuelve una `Particula` y una `Particula` tiene campo `v`. Que pueda venir `null` no consta. En Rust sí, porque `Option<&Particula>` es otro tipo y no tiene ningún campo `v`. El programa de Java compila, encuentra la partícula de la casilla 3 y se para en la 5:
+
+  <Salida ejemplo="leer-otros-lenguajes/sin-comprobar" paso="java" />
+
   </Respuesta>
 </Predice>
 
-Java encuentra la partícula de la casilla 3 y se para en la 5:
-
-<Salida ejemplo="leer-otros-lenguajes/sin-comprobar" paso="java" />
-
-Una <T id="excepcion" adelanto="un aviso de error que interrumpe el programa y sube por las llamadas hasta que alguien lo atiende">excepción</T> interrumpe el programa y dice en qué línea ha sido. En Java, leer un campo a través de `null` lanza esta <F id="09-2026-jls27" en="§15.11.1" />. Python hace lo mismo con otro nombre:
+Lo que escribe Java al pararse es una <T id="excepcion" adelanto="un aviso de error que interrumpe el programa y sube por las llamadas hasta que alguien lo atiende">excepción</T>, que interrumpe el programa y dice en qué línea ha sido. La lanza al leer un campo a través de `null` <F id="09-2026-jls27" en="§15.11.1" />. Python hace lo mismo con otro nombre:
 
 <Salida ejemplo="leer-otros-lenguajes/sin-comprobar" paso="python" />
 
@@ -415,12 +420,13 @@ La forma más rápida de saber para qué sirve una pieza es quitarla. Estos cuat
   <Opcion correcta>El de Bash</Opcion>
   <Respuesta>
   Se queja de `x`, como al principio del capítulo, y sigue. Y acierta por casualidad. La `x` que no llegó a crearse se lee como un texto vacío, y dentro de `$(( … ))` un texto vacío vale 0.
+
+  <Salida ejemplo="leer-otros-lenguajes/falta-una-pieza" paso="bash" />
+
   </Respuesta>
 </Predice>
 
-<Salida ejemplo="leer-otros-lenguajes/falta-una-pieza" paso="bash" />
-
-Los otros tres no llegan a mover nada. Rust dice qué pasa, dónde y cómo arreglarlo:
+Los que se niegan mandan un mensaje, y todos traen lo mismo que los del compilador de C, el archivo, la línea, el trozo señalado y la causa. Cambia el orden y poco más. Cuando un mensaje de un lenguaje nuevo te parezca indescifrable, busca primero esas cuatro cosas. Rust dice qué pasa, dónde y cómo arreglarlo:
 
 <Salida ejemplo="leer-otros-lenguajes/falta-una-pieza" paso="rust" />
 
@@ -431,8 +437,6 @@ Los otros tres no llegan a mover nada. Rust dice qué pasa, dónde y cómo arreg
 Python se da cuenta antes de ejecutar la primera línea, porque la sangría es parte de su gramática:
 
 <Salida ejemplo="leer-otros-lenguajes/falta-una-pieza" paso="python" />
-
-Los tres mensajes tienen lo mismo que los del compilador de C, el archivo, la línea, el trozo señalado y la causa. Cambia el orden y poco más. Cuando un mensaje de un lenguaje nuevo te parezca indescifrable, busca primero esas cuatro cosas.
 
 ## Dónde se cuenta entera cada construcción
 

@@ -1,0 +1,54 @@
+{
+  "id": "objetos-y-valores/a-la-izquierda",
+  "huella": "b8cddb3a19ea36676d46d8790d204eddd5e6151caaf6650f88edec39dec6cbd6",
+  "huellas": {
+    "manifiesto": "63add2da76d0b33777a21467013eb61a2dab3d114303f9f6ebce72f4fca7113e",
+    "archivos": [
+      {
+        "nombre": "izquierda.c",
+        "huella": "d8fe48eef4d186e335569c821b5997891bcb7efc980212ed5bf3e49a47184307"
+      },
+      {
+        "nombre": "izquierda.cpp",
+        "huella": "a4a12fcdf396daa24d5dafb3094f5be2e63d1eb4ca0cf61cef8ac8c6756cc70b"
+      },
+      {
+        "nombre": "puntero.c",
+        "huella": "791a47cbe86d3ce5912a2716b99becc781793ee8f80a06ee48a4b3176e2f1f38"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:50:50.576Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "gcc -std=c23 -Wall -Wextra izquierda.c -o en-c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "izquierda.c: In function ‘main’:\nizquierda.c:6:21: error: lvalue required as left operand of assignment\n    6 |     (a > b ? j : k) = 10;\n      |                     ^\n"
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra izquierda.cpp -o en-cpp && ./en-cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "j = 10, k = 0\n",
+      "errores": ""
+    },
+    {
+      "id": "puntero",
+      "orden": "gcc -std=c23 -Wall -Wextra puntero.c -o puntero && ./puntero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "j = 10, k = 0\n",
+      "errores": ""
+    }
+  ]
+}

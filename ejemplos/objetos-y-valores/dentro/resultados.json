@@ -1,0 +1,29 @@
+{
+  "id": "objetos-y-valores/dentro",
+  "huella": "6a4f48f298841505dde70f8ac3b8124e1984417c6a4c5db2bff6a23841f62ac7",
+  "huellas": {
+    "manifiesto": "9469950306f2312721a24e5e8a0d119ee0a2709f2c0b94753ebfe486af142211",
+    "archivos": [
+      {
+        "nombre": "dentro.c",
+        "huella": "c08c69328c8db4c3aa8900c64363623840a517a1932f16491f009eb10815367c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:50:42.371Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra dentro.c -o dentro && ./dentro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "caja       en ‹A›, 16 bytes\ncaja[0]    en ‹A›,  8 bytes\ncaja[0].x  en ‹A›,  4 bytes\ncaja[0].v  en ‹A+0x4›,  4 bytes\ncaja[1]    en ‹A+0x8›,  8 bytes\n",
+      "errores": ""
+    }
+  ]
+}

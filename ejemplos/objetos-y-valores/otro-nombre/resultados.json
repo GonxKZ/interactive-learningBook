@@ -1,0 +1,29 @@
+{
+  "id": "objetos-y-valores/otro-nombre",
+  "huella": "ebaa9df79dc243ec8710ac3c5f6e16c2163936031276921cfecc13bce3805176",
+  "huellas": {
+    "manifiesto": "22c5e002e1addfc5eb984ebb3420c8e74fae6761996ceddc7dee36e6b1aa6dcb",
+    "archivos": [
+      {
+        "nombre": "otro-nombre.cpp",
+        "huella": "989cd900c9944d29d0a9a83b4d8a17fdfe72c2a1f2fc1424d7f3fed7c9c036b2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:51:05.258Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra otro-nombre.cpp -o otro-nombre && ./otro-nombre",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p.x = 100, copia.x = 50, alias.x = 100\nalias está en el sitio de p: true\ncopia está en el sitio de p: false\n",
+      "errores": ""
+    }
+  ]
+}

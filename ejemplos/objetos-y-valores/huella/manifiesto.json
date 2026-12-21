@@ -1,0 +1,14 @@
+{
+  "id": "objetos-y-valores/huella",
+  "titulo": "La huella de una partícula, por bytes y por miembros",
+  "archivos": ["huella.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra huella.c -o huella && ./huella",
+      "espera": {"clase": "exito", "salida": {"contiene": "por miembros:"}}
+    }
+  ],
+  "determinista": true
+}

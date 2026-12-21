@@ -1,0 +1,29 @@
+{
+  "id": "objetos-y-valores/cuatro-bytes",
+  "huella": "d1713b8dbbe67af7b516eb96be86957746e2d67009a9d167293de66f9fe68f51",
+  "huellas": {
+    "manifiesto": "dd61367eefc76821b67148a7113cac4de5c7c8d7012e5e259f742aac7063e652",
+    "archivos": [
+      {
+        "nombre": "cuatro.c",
+        "huella": "fb7889b828a8d10c21e12f3539444ceac0c22477e176188f9429bc67dd29a470"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:50:41.315Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra cuatro.c -o cuatro && ./cuatro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "como int:       1634361699\ncomo float:     2.70222e+20\ncomo números:   99 97 106 97\ncomo letras:    caja\nint + 1:        1634361700\nfloat + 1:      2.70222e+20\n¿ha cambiado?   0\n",
+      "errores": ""
+    }
+  ]
+}

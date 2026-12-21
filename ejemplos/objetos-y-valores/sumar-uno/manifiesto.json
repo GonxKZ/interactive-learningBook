@@ -1,0 +1,14 @@
+{
+  "id": "objetos-y-valores/sumar-uno",
+  "titulo": "x = x + 1 en ensamblador",
+  "archivos": ["uno.c"],
+  "pasos": [
+    {
+      "id": "ensamblador",
+      "titulo": "Compilar sin optimizar y desensamblar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 uno.c -o uno && objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=sumar uno | grep -E \"mov +(eax|DWORD)|add\"",
+      "espera": {"clase": "exito", "salida": {"contiene": "add    eax,0x1"}}
+    }
+  ],
+  "determinista": true
+}

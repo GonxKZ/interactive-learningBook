@@ -1,0 +1,14 @@
+{
+  "id": "objetos-y-valores/dentro",
+  "titulo": "Dónde empieza y cuánto mide cada objeto de una caja",
+  "archivos": ["dentro.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra dentro.c -o dentro && ./dentro",
+      "espera": {"clase": "exito", "salida": {"contiene": "4 bytes"}}
+    }
+  ],
+  "determinista": true
+}

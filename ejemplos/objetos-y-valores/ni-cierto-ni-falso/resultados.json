@@ -1,0 +1,54 @@
+{
+  "id": "objetos-y-valores/ni-cierto-ni-falso",
+  "huella": "7e7f97afc670053003dc63e87a97661c1b623a26ad444f4cb3cbe7de35e47d41",
+  "huellas": {
+    "manifiesto": "c6ce0a77ed65846d81c3ebba5e6f30991aa199564d2f07fdc93c0343abe20a98",
+    "archivos": [
+      {
+        "nombre": "dos.c",
+        "huella": "c97bed93af6a7b2f14baa33cb53b64516357fe63ac4d3f9316f01b91706631af"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:50:55.283Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 dos.c -o gcc-o0 && ./gcc-o0",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¿parada?\nsí\nno\ncomo número: 2\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-o2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 dos.c -o gcc-o2 && ./gcc-o2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¿parada?\nsí\ncomo número: 2\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-o2",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 dos.c -o clang-o2 && ./clang-o2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¿parada?\nno\ncomo número: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "detectar",
+      "orden": "gcc -std=c23 -Wall -Wextra -fsanitize=undefined dos.c -o detectar && ./detectar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¿parada?\nno\ncomo número: 0\n",
+      "errores": "dos.c:10:16: runtime error: load of value 2, which is not a valid value for type '_Bool'\ndos.c:13:16: runtime error: load of value 2, which is not a valid value for type '_Bool'\ndos.c:16:5: runtime error: load of value 2, which is not a valid value for type '_Bool'\n"
+    }
+  ]
+}

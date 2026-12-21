@@ -1,0 +1,14 @@
+{
+  "id": "objetos-y-valores/cuatro-bytes",
+  "titulo": "Los mismos cuatro bytes leídos con tres tipos",
+  "archivos": ["cuatro.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra cuatro.c -o cuatro && ./cuatro",
+      "espera": {"clase": "exito", "salida": {"contiene": "como letras:    caja"}}
+    }
+  ],
+  "determinista": true
+}

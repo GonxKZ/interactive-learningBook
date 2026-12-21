@@ -1,0 +1,29 @@
+{
+  "id": "objetos-y-valores/nada",
+  "huella": "58c1a64556442063abaecc68ddce01e4b4a922d30a584e57f50f9f8d69267069",
+  "huellas": {
+    "manifiesto": "c846f591f922895e2cfecd6b568feb63a80352da8004bc6f4542b694c35af3f0",
+    "archivos": [
+      {
+        "nombre": "nada.c",
+        "huella": "d635e2d06ee7606deaa6b8f9526be50c4f819dc2f705eb59b80574931cc05aee"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:50:51.389Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra nada.c -o nada && ./nada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a == b da 0\nmemcmp da 0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "objetos-y-valores/quieta",
+  "huella": "b76ae41a4ed06bee8d8ad58a21dc0474df36ca6934e8f82ef72345cb93cba042",
+  "huellas": {
+    "manifiesto": "c441a07c58126dbe12da20aff42181eded2933b76aca04992b982ace4f3e5f4f",
+    "archivos": [
+      {
+        "nombre": "quieta.c",
+        "huella": "e82fdb61bff256cd8cb3ecf6fb428c3c785af2164f93ade47c3a61b654cbe39a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:51:03.977Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra quieta.c -o quieta && ./quieta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "misma x: 1\nmisma v: 1\nmismos bytes: 0\n",
+      "errores": ""
+    }
+  ]
+}

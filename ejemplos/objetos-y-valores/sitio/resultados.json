@@ -1,0 +1,29 @@
+{
+  "id": "objetos-y-valores/sitio",
+  "huella": "326d203cd470b4fa638609d283da2e9ea34baca293a538a7618d37c4d0d59626",
+  "huellas": {
+    "manifiesto": "3ffd9b3498a9d28420168480ade360cb6ad2f40704a2eba7eaf33158a9e9ff7d",
+    "archivos": [
+      {
+        "nombre": "sitio.cpp",
+        "huella": "e29cfc484df0bc7c264779f03b57ae8d27f33851be03cba428ca12a8eeab2e5f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:51:15.279Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra sitio.cpp -o sitio && ./sitio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8 bytes y ninguna partícula\nnace una en x = 0\nmuere la de x = 0\nlos mismos 8 bytes, otra vez sin partícula\nnace una en x = 7\nestá en el mismo sitio: true\nmuere la de x = 7\n",
+      "errores": ""
+    }
+  ]
+}

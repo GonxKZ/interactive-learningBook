@@ -1,0 +1,30 @@
+{
+  "id": "objetos-y-valores/sumar-uno",
+  "huella": "36644f858695ef1188bf8641bd5e23415d1d7cc7efd2ed37b8a3a253a77bfa71",
+  "huellas": {
+    "manifiesto": "a93a17469aed064e1d3149d7f6ab1ad084a19a559c33e81e4c06b3f6dd34de46",
+    "archivos": [
+      {
+        "nombre": "uno.c",
+        "huella": "0105e85134e4abfbc1ce8adcfbdf9d65f8adaf43ff351cd8bd668beb722aef7a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:51:06.786Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ensamblador",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 uno.c -o uno && objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=sumar uno | grep -E \"mov +(eax|DWORD)|add\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tmov    eax,DWORD PTR [rip+0x2ed9]        # <x>\n\tadd    eax,0x1\n\tmov    DWORD PTR [rip+0x2ed0],eax        # <x>\n",
+      "errores": ""
+    }
+  ]
+}

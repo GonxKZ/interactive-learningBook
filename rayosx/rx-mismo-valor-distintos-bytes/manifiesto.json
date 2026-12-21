@@ -1,0 +1,30 @@
+{
+  "id": "rx-mismo-valor-distintos-bytes",
+  "titulo": "Cómo se fabrican el 0 y el −0, y cómo se comparan",
+  "archivo": "ceros.c",
+  "capas": [
+    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    { "id": "x86-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O2" },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "compilador": "gcc", "opciones": "-std=c23 -O2" }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o2",
+      "de": "return 0.0;",
+      "contiene": "pxor",
+      "texto": "Un registro combinado consigo mismo con «o exclusivo» queda a cero. No hace falta leer nada de la memoria."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "return -0.0;",
+      "contiene": "movsd",
+      "texto": "El −0 tiene un 1 en el bit del signo, así que el compilador lo deja escrito entre los datos del programa y lo trae de allí."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "a == b",
+      "contiene": "ucomisd",
+      "texto": "Compara dos números con las reglas de la coma flotante. Para esta instrucción, los dos ceros son iguales y un NaN no es igual a nada."
+    }
+  ]
+}

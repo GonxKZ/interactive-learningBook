@@ -1,0 +1,29 @@
+{
+  "id": "objetos-y-valores/siguiente",
+  "huella": "f1e1a9db1d3de424bb3308282af765a3350ff93aaa4f846363cd82941ae084c9",
+  "huellas": {
+    "manifiesto": "af6f1f28ee471cd780428ae54ecba9025667723d1a1a081617808af827599047",
+    "archivos": [
+      {
+        "nombre": "siguiente.c",
+        "huella": "8e76547beb55add88e00611f86cebf702595c9e0f29600755a1dd1672ed9a5c5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:51:05.751Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra siguiente.c -o siguiente && ./siguiente",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "detrás de 1 va 1.00000012\ndetrás de 1000 va 1000.00006\ndetrás de 16777216 va 16777218\ndetrás de 0 va 1.40129846e-45\n",
+      "errores": ""
+    }
+  ]
+}

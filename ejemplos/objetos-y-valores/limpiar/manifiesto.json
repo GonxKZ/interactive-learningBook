@@ -1,0 +1,14 @@
+{
+  "id": "objetos-y-valores/limpiar",
+  "titulo": "Poner a cero los bytes de un objeto con constructor",
+  "archivos": ["limpiar.cpp"],
+  "pasos": [
+    {
+      "id": "avisar",
+      "titulo": "Compilar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c limpiar.cpp",
+      "espera": {"clase": "avisa", "diagnostico": "-Wclass-memaccess"}
+    }
+  ],
+  "determinista": true
+}

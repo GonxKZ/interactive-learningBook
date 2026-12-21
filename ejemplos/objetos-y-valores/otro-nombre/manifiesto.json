@@ -1,0 +1,14 @@
+{
+  "id": "objetos-y-valores/otro-nombre",
+  "titulo": "Una copia y otro nombre",
+  "archivos": ["otro-nombre.cpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra otro-nombre.cpp -o otro-nombre && ./otro-nombre",
+      "espera": {"clase": "exito", "salida": {"contiene": "p.x = 100, copia.x = 50, alias.x = 100"}}
+    }
+  ],
+  "determinista": true
+}

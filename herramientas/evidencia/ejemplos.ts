@@ -6,6 +6,7 @@
  * lo contiene: «pnpm ejemplos ambito-y-vida» o «pnpm ejemplos ambito-y-vida/colgante». Con
  * --forzar, también los que están al día.
  */
+import { rm } from 'node:fs/promises';
 import { buscarEjemplos } from '#infra/evidencia/carpetas.ts';
 import { prepararEntorno } from './aislamiento.ts';
 import { generarEjemplo } from './generar.ts';
@@ -53,7 +54,12 @@ async function trabajar(): Promise<void> {
     }
   }
 }
-await Promise.all(Array.from({ length: Math.min(A_LA_VEZ, elegidos.length) }, trabajar));
+try {
+  await Promise.all(Array.from({ length: Math.min(A_LA_VEZ, elegidos.length) }, trabajar));
+} finally {
+  // Los /etc del aislamiento solo sirven mientras dura esta orden.
+  await rm(entorno.etc, { recursive: true, force: true });
+}
 if (fallos > 0) {
   console.error(`\n${String(fallos)} ejemplo${fallos === 1 ? '' : 's'} con problemas.`);
   process.exitCode = 1;

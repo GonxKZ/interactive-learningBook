@@ -37,7 +37,20 @@ const PREGUNTAS: Readonly<Record<string, Pregunta>> = {
   ld: { orden: 'ld --version' },
   gdb: { orden: 'gdb --version' },
   make: { orden: 'make --version' },
+  cmake: { orden: 'cmake --version' },
+  ninja: { orden: 'ninja --version' },
   bash: { orden: 'bash --version' },
+  // Las que enseñan un archivo por dentro: su salida cambia de una versión a otra.
+  javap: { orden: 'javap -version' },
+  nm: { orden: 'nm --version' },
+  objdump: { orden: 'objdump --version' },
+  readelf: { orden: 'readelf --version' },
+  'llvm-objdump': { orden: 'llvm-objdump --version', linea: /LLVM version/u },
+  'llvm-mca': { orden: 'llvm-mca --version', linea: /LLVM version/u },
+  cuobjdump: { orden: 'cuobjdump --version', linea: /release/u },
+  nvdisasm: { orden: 'nvdisasm --version', linea: /release/u },
+  strace: { orden: 'strace -V' },
+  perf: { orden: 'perf --version' },
 };
 
 /** Lo que importa siempre: la biblioteca de C y el núcleo. */

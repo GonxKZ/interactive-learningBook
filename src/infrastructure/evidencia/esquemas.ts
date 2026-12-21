@@ -49,7 +49,7 @@ const salidaEsperada = z.union([
   z.strictObject({ patron: algo.refine(esExpresionRegular, 'no es una expresión regular válida') }),
 ]);
 
-const expectativa = z.discriminatedUnion('clase', [
+const opcionesDeLaEspera = [
   z.strictObject({ clase: z.literal('exito'), salida: z.exactOptional(salidaEsperada) }),
   z.strictObject({ clase: z.literal('avisa'), diagnostico: algo }),
   z.strictObject({ clase: z.literal('no-compila'), diagnostico: algo }),
@@ -68,7 +68,25 @@ const expectativa = z.discriminatedUnion('clase', [
     herramienta: z.enum(DETECTORES),
     aviso: algo,
   }),
-]);
+] as const;
+
+/**
+ * Sin esto, un paso sin «espera» o con una clase mal escrita solo diría «Entrada inválida», y quien
+ * escribe el manifiesto no sabría qué poner.
+ */
+function explicarLaEspera(problema: {
+  readonly code?: string;
+  readonly input?: unknown;
+}): string | undefined {
+  if (problema.input === undefined) {
+    return 'falta: cada paso dice qué tiene que ocurrir, por ejemplo { "clase": "exito" }';
+  }
+  if (problema.code !== 'invalid_union') return undefined;
+  const clases = opcionesDeLaEspera.map(({ shape }) => shape.clase.value);
+  return `«clase» tiene que ser ${clases.slice(0, -1).join(', ')} o ${clases.at(-1) ?? ''}`;
+}
+
+const expectativa = z.discriminatedUnion('clase', opcionesDeLaEspera, { error: explicarLaEspera });
 
 const paso = z.strictObject({
   id: algo,

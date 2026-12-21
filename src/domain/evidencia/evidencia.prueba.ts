@@ -189,7 +189,8 @@ describe('¿ha ocurrido lo que el autor esperaba?', () => {
 
   describe('y lo reconoce tal como queda guardado, ya limpio', () => {
     // Salidas reales de cada herramienta, pasadas por la misma limpieza que «pnpm ejemplos»: ya no
-    // llevan el número de proceso ni las direcciones. Miri no estaba instalado al capturarlas.
+    // llevan el número de proceso ni las direcciones. Valgrind, sin «-q», que le quita el resumen. Miri
+    // no estaba instalado al capturarlas.
     const guardados: Readonly<Record<Detector, readonly [informe: string, aviso: string]>> = {
       address: [
         '=================================================================\n' +
@@ -218,6 +219,10 @@ describe('¿ha ocurrido lo que el autor esperaba?', () => {
         '==‹pid›== Invalid read of size 4\n' +
           '==‹pid›==    at ‹A›: main (valgrind.c:4)\n' +
           "==‹pid›==  Address ‹B› is 0 bytes after a block of size 16 alloc'd\n" +
+          '==‹pid›==    at ‹C›: malloc (vg_replace_malloc.c:447)\n' +
+          '==‹pid›==    by ‹A-0x9›: main (valgrind.c:3)\n' +
+          '==‹pid›== \n' +
+          '==‹pid›== For lists of detected and suppressed errors, rerun with: -s\n' +
           '==‹pid›== ERROR SUMMARY: 1 errors from 1 contexts (suppressed: 0 from 0)',
         'Invalid read of size 4',
       ],

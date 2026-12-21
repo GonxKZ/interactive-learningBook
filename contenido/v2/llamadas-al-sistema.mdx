@@ -78,7 +78,7 @@ Muy poco, y es a propósito. En RISC-V son unos cuantos pasos que el procesador 
 
 </Comparativa>
 
-La primera columna tiene una consecuencia curiosa en la segunda. Si x86-64 guarda la vuelta en `rcx` y las banderas en `r11`, lo que el programa tuviera ahí se pierde. Se puede ver desde un programa corriente. Esta función pone un 7 en tres registros, pide el número del proceso padre, que es la petición más inofensiva que hay, y apunta cómo han quedado.
+La columna de x86-64 tiene una consecuencia curiosa. Si el procesador guarda la vuelta en `rcx` y las banderas en `r11`, lo que el programa tuviera ahí se pierde. Se puede ver desde un programa corriente. Esta función pone un 7 en tres registros, pide el número del proceso padre, que es la petición más inofensiva que hay, y apunta cómo han quedado.
 
 <Codigo ejemplo="llamadas-al-sistema/registros-perdidos" archivo="llamar.s" region="llamar" />
 
@@ -109,7 +109,7 @@ El programa escribe `write(1, "hola\n", 5)`. El compilador ha dejado los tres ar
 
 La primera parada del núcleo es `uservec`, unas líneas de ensamblador en `trampoline.S`. Tiene un problema de los que solo existen aquí. Para guardar los 32 registros del programa necesita saber dónde, y para tener esa dirección necesita un registro libre, y no hay ninguno. RISC-V le deja uno de reserva, `sscratch`. Guarda ahí `a0`, usa `a0` para apuntar al sitio y va dejando los demás en una estructura que cada proceso tiene para eso, el *trapframe* <F id="03-libro-2025-xv6-riscv-rev5" en="§4.2, pág. 46" />.
 
-Queda cambiar de mapa. El programa ve unas direcciones y el núcleo ve otras, así que en algún momento hay que cambiar el registro que dice cuál se usa, `satp`. En cuanto se cambia, la dirección de la instrucción siguiente puede dejar de querer decir lo mismo. xv6 lo resuelve poniendo esa página de código, el *trampolín*, en el mismo sitio de los dos mapas, `0x3ffffff000`. El suelo cambia y la instrucción siguiente sigue en su sitio <F id="03-libro-2025-xv6-riscv-rev5" en="§4.2, pág. 46" />.
+Queda cambiar de mapa. El programa ve unas direcciones y el núcleo ve otras, así que en algún momento hay que cambiar el registro que dice cuál se usa, `satp`. En cuanto se cambia, la dirección de la instrucción siguiente puede dejar de querer decir lo mismo. xv6 lo resuelve poniendo esa página de código, el *trampolín*, en el mismo sitio de los dos mapas, `0x3ffffff000`. El mapa cambia y la instrucción siguiente sigue en su sitio <F id="03-libro-2025-xv6-riscv-rev5" en="§4.2, pág. 46" />.
 
 Lo demás ya es C. `usertrap` mira `scause`. Si dice que es una llamada, le suma 4 a la dirección de vuelta, porque `sepc` apunta a la propia `ecall` y volver a ella la repetiría para siempre. `syscall` saca el número del trapframe, lo usa como índice de una tabla de funciones y llama a la que toca, `sys_write`. Lo que devuelve se guarda en el sitio de `a0` en el trapframe. Al restaurar los registros, el programa se encuentra la respuesta donde C deja siempre lo que devuelve una función <F id="03-libro-2025-xv6-riscv-rev5" en="§4.3, pág. 47" />.
 
@@ -119,7 +119,7 @@ Para verlo con tus ojos, el curso del MIT tiene una práctica sobre este mismo c
 
 `sys_write` tiene dos números y una dirección, y la dirección es peligrosa por dos motivos. Puede ser mala, por un fallo o a propósito, y además está escrita en el mapa del programa, que ya no es el que se está usando. Por eso el núcleo no la usa directamente. `copyin` la busca a mano en el mapa del programa, comprueba que esté entre las suyas y solo entonces copia los bytes <F id="03-libro-2025-xv6-riscv-rev5" en="§4.4, pág. 48" />.
 
-Si la salida es la terminal, los bytes acaban en `uartputc`, que los deja en un trozo de memoria del núcleo, pone a transmitir el primero y vuelve. `write` contesta «cinco» cuando el aparato puede no haber mandado todavía la segunda letra. Del resto se encargan las interrupciones, y las veremos dentro de tres apartados <F id="03-libro-2025-xv6-riscv-rev5" en="§6.2, pág. 58" />.
+Si la salida es la terminal, los bytes acaban en `uartputc`, que los deja en un trozo de memoria del núcleo, pone a transmitir el primero y vuelve. `write` contesta «cinco» cuando el aparato puede no haber mandado todavía la segunda letra. Del resto se encargan las interrupciones, como verás más abajo <F id="03-libro-2025-xv6-riscv-rev5" en="§6.2, pág. 58" />.
 
 ## En qué registro va cada cosa
 
@@ -399,8 +399,6 @@ El precio es que el procesador se equivoca siempre, a propósito:
 Nadav Amit, Fred Jacobs y Michael Wei vieron en 2019 programas que perdían hasta un 20 % por esto <F id="03-paper-2019-amit-abis-2019" en="§1, pág. 2 del PDF" />. Su arreglo fue comparar antes el destino con los más habituales y, si coincide, saltar a él con una llamada directa, que no hay que adivinar. Los procesadores más recientes traen la defensa hecha. El de estas medidas usa una de ellas, la que `spectre_v2` llama *Automatic IBRS*, y no necesita retpolinas en el núcleo.
 
 ## Lo que se queda esperando
-
-Ya puedes contestar entera la pregunta del principio. `write` cuesta trescientas veces más que una función porque hay que saltar a un sitio que no eliges, guardar tus registros, comprobar que no mientes, trabajar, deshacer lo andado y pagar, además, unas cuantas defensas. Y al volver, los bytes pueden no haber salido todavía.
 
 Hemos supuesto que el núcleo siempre tiene con qué contestar. Con `read` sobre un teclado no es así. El programa pregunta, no hay ninguna tecla y la respuesta puede tardar una hora. El núcleo no va a esperar parado. Deja al programa apuntado, guarda sus registros y le da el procesador a otro, y a cuál se lo da es una decisión que cambia cómo se siente un ordenador. De eso trata <C id="planificacion" />. Una petición que sale de la máquina hacia otra tiene su propia historia, en <C id="salir-del-proceso" />.
 

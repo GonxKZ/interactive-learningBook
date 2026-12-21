@@ -1,0 +1,109 @@
+---
+/** Los cinco tipos de línea: subrayando texto, como regla bajo un bloque y en un dibujo SVG. */
+import { CATEGORIAS_EPISTEMICAS, FICHAS_EPISTEMICAS } from '#dominio/epistemologia/categoria.ts';
+import './tokens.css';
+import './letra.css';
+import './lineas.css';
+
+const TRAZO = {
+  norma: 'stroke-width: var(--trazo-norma)',
+  implementacion: 'stroke-width: var(--trazo-implementacion)',
+  abi: 'stroke-width: var(--trazo-abi); stroke-dasharray: var(--trazos-abi)',
+  observacion: 'stroke-width: var(--trazo-observacion)',
+  ilustracion: 'stroke-width: var(--trazo-ilustracion); stroke-dasharray: var(--trazos-ilustracion)',
+} as const;
+---
+
+<section class="muestra-lineas" aria-labelledby="muestra-lineas-titulo">
+  <h2 id="muestra-lineas-titulo" class="rotulo">
+    Tipos de línea
+  </h2>
+  <dl class="lista">
+    {CATEGORIAS_EPISTEMICAS.map((categoria) => (
+      <div class="fila">
+        <dt>
+          <span data-linea={categoria}>{FICHAS_EPISTEMICAS[categoria].etiqueta}</span>
+        </dt>
+        <dd>
+          <p>{FICHAS_EPISTEMICAS[categoria].significa}</p>
+          <p class="bloque" data-linea={categoria}>
+            Como regla bajo un bloque que ocupa todo el ancho de su columna.
+          </p>
+          <svg class="dibujo" viewBox="0 0 240 24" aria-hidden="true">
+            <path d="M4 12H236" fill="none" stroke="currentColor" style={TRAZO[categoria]} />
+            {categoria === 'observacion' && (
+              <path
+                d="M4 12H236"
+                fill="none"
+                stroke="currentColor"
+                style="stroke-width: var(--alto-marcas-observacion); stroke-dasharray: var(--marcas-observacion)"
+              />
+            )}
+          </svg>
+        </dd>
+      </div>
+    ))}
+  </dl>
+  <p class="prosa">
+    Dentro de un párrafo, una afirmación puede ir{' '}
+    <span data-linea="implementacion">subrayada con la línea de su clase aunque ocupe más de un renglón</span>
+    , y la línea sigue al texto de un renglón al siguiente sin cortarse en el salto. Lo mismo con la{' '}
+    <span data-linea="observacion">
+      regla graduada de las medidas, que pide algo más de aire bajo la letra
+    </span>
+    .
+  </p>
+</section>
+
+<style>
+  .muestra-lineas {
+    font: var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
+    color: var(--tinta);
+    background: var(--papel);
+    padding: var(--e5);
+  }
+  .rotulo {
+    font-size: var(--cuerpo-rotulo);
+    font-weight: var(--peso-fuerte);
+    letter-spacing: var(--espaciado-rotulo);
+    text-transform: uppercase;
+    margin: 0 0 var(--e4);
+  }
+  .lista {
+    display: grid;
+    gap: var(--e5);
+    margin: 0;
+  }
+  /* Nombre y explicación uno al lado del otro cuando hay sitio; si no, uno encima de otro. */
+  .fila {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2) var(--e5);
+  }
+  dt {
+    flex: 0 1 13rem;
+    font-weight: var(--peso-fuerte);
+  }
+  dd {
+    flex: 1 1 20rem;
+    max-inline-size: 36rem;
+    margin: 0;
+    color: var(--tinta-secundaria);
+  }
+  dd p {
+    margin: 0 0 var(--e2);
+  }
+  .bloque {
+    padding-block-end: var(--e3);
+  }
+  .dibujo {
+    inline-size: 100%;
+    max-inline-size: 15rem;
+    block-size: 1.5rem;
+    color: var(--acento);
+  }
+  .prosa {
+    font: var(--cuerpo-prosa) / var(--interlinea-prosa) var(--letra-prosa);
+    max-inline-size: var(--ancho-prosa);
+  }
+</style>

@@ -148,6 +148,18 @@ const diseccion: Diseccion = {
   ],
   relaciones: [
     {
+      tipo: 'controla',
+      desde: 'llamada/direccion',
+      hacia: 'resultado',
+      explicacion: 'Con `NULL`, el sistema operativo elige la dirección que se devuelve.',
+    },
+    {
+      tipo: 'describe',
+      desde: 'llamada/longitud',
+      hacia: 'resultado',
+      explicacion: 'Dice cuántos bytes hay a partir de `caja` que sean de la proyección.',
+    },
+    {
       tipo: 'alimenta',
       desde: 'llamada',
       hacia: 'resultado',

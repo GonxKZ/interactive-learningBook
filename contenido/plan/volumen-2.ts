@@ -1114,6 +1114,12 @@ const archivosEnMemoria = planificar({
     '03-especificacion-2025-man-man2_mremap',
     '03-especificacion-2025-kdoc-mm_page_cache',
     '03-especificacion-2025-freebsd-arch-vm',
+    '03-paper-1974-ritchie-unix-1974',
+    '03-libro-2023-ostep-39-file-intro',
+    '03-especificacion-2025-kdoc-mm-api',
+    '03-especificacion-2025-kdoc-admin_sysctl_vm',
+    '03-especificacion-2025-man-man5_proc_pid_smaps',
+    '16_gui_2024_cmu_15445_03_database_storage_notes',
   ],
 });
 

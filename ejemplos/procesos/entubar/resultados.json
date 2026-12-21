@@ -1,0 +1,54 @@
+{
+  "id": "procesos/entubar",
+  "huella": "931f43f3d13baa3d4e25acc58a7215bad8ad8f6b9c98e85521e6bed0beb92803",
+  "huellas": {
+    "manifiesto": "9aad13c4b305493268764a1c04f586a824ecc32a3ff22c2adfa1cb89dc9b8b28",
+    "archivos": [
+      {
+        "nombre": "entuba.c",
+        "huella": "53acb654986a0d1760faec8f8bdf45fb86373f8bb691689d8a06d1667b5431d9"
+      },
+      {
+        "nombre": "olvida.c",
+        "huella": "cb1654d7fcc52173a65d5b5a0753317455b14f1f58f228114541c4441d8f948f"
+      },
+      {
+        "nombre": "mira.sh",
+        "huella": "95f6eb8c33cc43a35b9a55ff866a9497e0ef3009815c556eeae2268adabaa845"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:05.213Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra entuba.c -o entuba && ./entuba",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n",
+      "errores": ""
+    },
+    {
+      "id": "olvida",
+      "orden": "gcc -std=gnu23 -Wall -Wextra olvida.c -o olvida && timeout 2 ./olvida",
+      "codigoDeSalida": 124,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "interprete",
+      "orden": "bash mira.sh 'ls | wc -l'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bash (proceso 6)\n    pipe2([3, 4], 0)                        = 0\n    clone(…, SIGCHLD, child_tidptr=‹A›) = 7\n    close(4)                                = 0\n    clone(…, SIGCHLD, child_tidptr=‹A›) = 8\n    close(3)                                = 0\n    wait4(-1, [{WIFEXITED(s) && WEXITSTATUS(s) == 0}], 0, NULL) = 7\n    wait4(-1, [{WIFEXITED(s) && WEXITSTATUS(s) == 0}], 0, NULL) = 8\nsu hijo (proceso 7)\n    close(3)                                = 0\n    dup2(4, 1)                              = 1\n    close(4)                                = 0\n    execve(\"/usr/bin/ls\", [\"ls\"], ‹B› /* 11 vars */) = 0\nsu hijo (proceso 8)\n    dup2(3, 0)                              = 0\n    close(3)                                = 0\n    execve(\"/usr/bin/wc\", [\"wc\", \"-l\"], ‹B› /* 11 vars */) = 0\n",
+      "errores": ""
+    }
+  ]
+}

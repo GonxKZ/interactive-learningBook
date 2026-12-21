@@ -1,0 +1,37 @@
+{
+  "id": "procesos/sin-fork",
+  "huella": "cb905519801cd73dfc160b974c78add19deae3f315a2b0017072e6c602c4dd0c",
+  "huellas": {
+    "manifiesto": "bdde820f887bd5f8a818c06f1956bc4a4916e93f8c18dbb28325c8112ac37e7c",
+    "archivos": [
+      {
+        "nombre": "mira.sh",
+        "huella": "d316942521ea4a3153d6360fe2293f85962728eae2c4ed5124672ce7153cce27"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:55:39.148Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "dash",
+      "orden": "bash mira.sh dash -c 'ls; true'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vfork()                                 = 7\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "bash mira.sh python3 -c 'import subprocess; subprocess.run([\"ls\"])'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vfork()                                 = 7\n",
+      "errores": ""
+    }
+  ]
+}

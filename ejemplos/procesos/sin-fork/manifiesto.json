@@ -1,0 +1,32 @@
+{
+  "id": "procesos/sin-fork",
+  "titulo": "Dos programas corrientes que ya no llaman a fork",
+  "archivos": [
+    "mira.sh"
+  ],
+  "pasos": [
+    {
+      "id": "dash",
+      "titulo": "El intérprete de sistema de Ubuntu",
+      "orden": "bash mira.sh dash -c 'ls; true'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vfork"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "subprocess, en Python",
+      "orden": "bash mira.sh python3 -c 'import subprocess; subprocess.run([\"ls\"])'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vfork"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

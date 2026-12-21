@@ -1,0 +1,37 @@
+{
+  "id": "procesos/fisgar",
+  "huella": "36f61c82aaac8638009bc3423333dfdd5d018aa831f7c57d4ce78b444d1a8bac",
+  "huellas": {
+    "manifiesto": "b1aecd29c070bfd427b36b42f4d1458c37e91430c5e7adef2ddef197ae1be682",
+    "archivos": [
+      {
+        "nombre": "memoria.c",
+        "huella": "2051c079515e90ec80dfad044f74e2cd0b66cfcb188b42fa65824aa804610198"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:51:29.371Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "memoria",
+      "orden": "gcc -std=gnu23 -Wall -Wextra memoria.c -o memoria && ./memoria",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "voy a leer en 0xffffffff81000000\n",
+      "errores": ""
+    },
+    {
+      "id": "archivo",
+      "orden": "cat /etc/shadow",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cat: /etc/shadow: Permission denied\n"
+    }
+  ]
+}

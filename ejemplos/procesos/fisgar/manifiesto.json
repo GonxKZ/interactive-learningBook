@@ -1,0 +1,20 @@
+{
+  "id": "procesos/fisgar",
+  "titulo": "Dos intentos de mirar lo que no es tuyo",
+  "archivos": ["memoria.c"],
+  "pasos": [
+    {
+      "id": "memoria",
+      "titulo": "Leer una dirección del núcleo",
+      "orden": "gcc -std=gnu23 -Wall -Wextra memoria.c -o memoria && ./memoria",
+      "espera": { "clase": "muere-por", "senal": "SIGSEGV" }
+    },
+    {
+      "id": "archivo",
+      "titulo": "Abrir el archivo de las contraseñas",
+      "orden": "cat /etc/shadow",
+      "espera": { "clase": "termina-con", "codigo": 1 }
+    }
+  ],
+  "determinista": true
+}

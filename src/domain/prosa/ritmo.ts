@@ -70,7 +70,12 @@ export const ritmoDeMetronomo: Regla = {
 
 const CONECTORES = /(?<![\p{L}\p{N}])(?:porque|así\s+que|por\s+eso)(?![\p{L}\p{N}])/giu;
 const MINIMO_DE_DOS_PUNTOS = 5;
-const CON_DOS_PUNTOS: readonly ClaseDeBloque[] = ['parrafo', 'elemento', 'dato'];
+/**
+ * Por cada mil palabras. De veintisiete textos de personas solo uno pasa de nueve (el manual más denso, con
+ * 10,2), y la primera versión del capítulo modelo, donde los revisores los oyeron como muletilla, tenía 10,4.
+ */
+const MAXIMO_POR_MIL = 9;
+const CON_DOS_PUNTOS: readonly ClaseDeBloque[] = ['parrafo', 'elemento'];
 const CIFRA = /\d/u;
 
 /** Los dos puntos que van dentro de una frase: ni al final del bloque, ni en una hora, ni tras una etiqueta en negrita. */
@@ -89,7 +94,7 @@ export const dosPuntos: Regla = {
   gravedad: 'aviso',
   familia: 'construcciones',
   detecta:
-    'Más dos puntos dentro de las frases que «porque», «así que» y «por eso» juntos, contados en todo el texto. No cuentan los que cierran un párrafo para presentar un programa o una lista.',
+    'Más de nueve dos puntos dentro de las frases por cada mil palabras, si además ganan a los «porque», «así que» y «por eso» juntos. No cuentan los que cierran un párrafo para presentar un programa o una lista, ni los de los archivos de datos.',
   porQue:
     'Desde que no usamos la raya, el mismo tic se ha pasado a los dos puntos: «No la eliges escribiendo un número: la decide…». Montan una adivinanza y la resuelven, y el razonamiento se queda sin sus conjunciones.',
   arreglo:
@@ -103,10 +108,12 @@ export const dosPuntos: Regla = {
     );
     const [primero] = todos;
     if (primero === undefined || todos.length < MINIMO_DE_DOS_PUNTOS || todos.length <= conectores) return [];
+    const largo = corridos.reduce((suma, bloque) => suma + palabras(bloque.voz).length, 0);
+    if (todos.length * 1000 <= MAXIMO_POR_MIL * largo) return [];
     return [
       {
         ...primero,
-        mensaje: `Hay ${String(todos.length)} dos puntos dentro de una frase y ${String(conectores)} «porque», «así que» o «por eso»: el razonamiento va en los dos puntos.`,
+        mensaje: `Hay ${String(todos.length)} dos puntos dentro de las frases en ${String(largo)} palabras y ${String(conectores)} «porque», «así que» o «por eso»: el razonamiento se va en los dos puntos.`,
       },
     ];
   },

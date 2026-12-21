@@ -35,6 +35,11 @@ describe('antítesis de adorno', () => {
     ]);
   });
 
+  it('no suma las de los campos de un archivo de datos, que no se leen seguidos', () => {
+    expect(fragmentosDe(antitesisDeAdorno, dato(quiasmo), dato(eliptica))).toEqual([]);
+    expect(fragmentosDe(antitesisDeAdorno, quiasmo, dato(eliptica))).toHaveLength(2);
+  });
+
   it('no confunde un quiasmo ni una antítesis con frases que solo se les parecen', () => {
     expect(
       fragmentosDe(
@@ -63,6 +68,7 @@ describe('gerundio como adjetivo o como nombre', () => {
     calla(gerundioComoAdjetivo, [
       'El programa sigue ejecutándose.',
       'Está esperando a que acabe.',
+      'Explica qué es un tipo comparándolo con un conjunto.',
       'El resultado es el segundo operando.',
       'Lo que falla es el nuevo comando.',
       'Es el primer sumando.',
@@ -92,6 +98,11 @@ describe('muletillas de énfasis', () => {
     expect(hallazgos[0]?.mensaje).toBe(
       '«y a ningún otro»: hay 4 muletillas de énfasis en este texto. Una vale; varias se oyen.',
     );
+  });
+
+  it('no suma las de los campos de un archivo de datos, que no se leen seguidos', () => {
+    const campo = dato('Lo usa esa función y nada más.');
+    expect(fragmentosDe(muletillaDeEnfasis, campo, campo, campo)).toEqual([]);
   });
 
   it('no confunde los usos que no enfatizan', () => {

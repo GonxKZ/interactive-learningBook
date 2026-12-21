@@ -3,18 +3,19 @@
  * muletillas de énfasis. Una suelta puede estar bien; por eso las que dependen de la cuenta se cuentan
  * en todo el documento.
  */
-import { citar, coincidencias, reglaPorBloque } from './buscar.ts';
+import { citar, coincidencias, reglaPorBloque, seLeeDeCorrido } from './buscar.ts';
 import type { ClaseDeBloque } from './documento.ts';
 import type { Tramo } from './lectura.ts';
 import type { BloqueLeido, Marca, Regla } from './regla.ts';
 
 const CON_PROSA: readonly ClaseDeBloque[] = ['parrafo', 'elemento', 'dato', 'celda'];
 
-/** Cada coincidencia de los patrones en los bloques con prosa, en el orden del documento. */
+/** Lo que se encuentra en los bloques con prosa de un texto que se lee de corrido, en su orden. */
 function enElDocumento(
   bloques: readonly BloqueLeido[],
   buscar: (bloque: BloqueLeido) => readonly Tramo[],
 ): { readonly bloque: BloqueLeido; readonly tramo: Tramo }[] {
+  if (!seLeeDeCorrido(bloques)) return [];
   return bloques
     .filter((bloque) => CON_PROSA.includes(bloque.bloque.clase))
     .flatMap((bloque) =>
@@ -75,7 +76,7 @@ const NO_SON_GERUNDIOS: ReadonlySet<string> = new Set([
   'sumando',
 ]);
 const GERUNDIO_TRAS_SER =
-  /(?<![\p{L}\p{N}])(?:es|son|era|eran|fue|fueron|será|serán|sería|serían)\s+(?:(?:el|la|los|las|un|una|unos|unas|su|sus)\s+\p{L}+|nadie|alguien|algo|nada)\s+(\p{L}+(?:ando|iendo|yendo|ándo|iéndo|yéndo)(?:se|lo|la|los|las|le|les|me|te|nos)*)(?![\p{L}\p{N}])/giu;
+  /(?<![\p{L}\p{N}])(?<!(?<!\p{L})qué\s+)(?:es|son|era|eran|fue|fueron|será|serán|sería|serían)\s+(?:(?:el|la|los|las|un|una|unos|unas|su|sus)\s+\p{L}+|nadie|alguien|algo|nada)\s+(\p{L}+(?:ando|iendo|yendo|ándo|iéndo|yéndo)(?:se|lo|la|los|las|le|les|me|te|nos)*)(?![\p{L}\p{N}])/giu;
 
 export const gerundioComoAdjetivo: Regla = reglaPorBloque(
   {

@@ -3,7 +3,7 @@
  * reparto de términos fija cuál. Aquí se buscan los usos que se salen de ese reparto y que se pueden
  * reconocer por las palabras de alrededor.
  */
-import { coincidencias } from './buscar.ts';
+import { coincidencias, seLeeDeCorrido } from './buscar.ts';
 import type { Tramo } from './lectura.ts';
 import type { BloqueLeido, Marca, Regla } from './regla.ts';
 
@@ -35,10 +35,10 @@ const MENSAJE_DEVOLVER = 'Devolver es lo que hace return. La memoria que se suel
 const FUERA_DEL_REPARTO: readonly { readonly patron: RegExp; readonly mensaje: string }[] = [
   { patron: DEVOLVER_AL_SISTEMA, mensaje: MENSAJE_DEVOLVER },
   {
+    // «Un montón por hilo» es la zona de memoria. Solo es una cantidad si detrás dice de qué cosas.
     patron:
-      /(?<![\p{L}\p{N}])un\s+montón(?![\p{L}\p{N}])(?!\s+(?:binari|binomial|de\s+fibonacci|mínim|máxim))/giu,
-    mensaje:
-      'Montón es la zona de la memoria dinámica. Para lo demás, di una pila de cosas, muchos o varios.',
+      /(?<![\p{L}\p{N}])(?:un\s+montón|montones)\s+de\s+(?:años|casos|código|cosas|datos|detalles|ejemplos|errores|gente|líneas|llamadas|maneras|nombres|opciones|problemas|reglas|sitios|tiempo|trabajo|veces)(?![\p{L}\p{N}])/giu,
+    mensaje: 'Montón es la zona de la memoria dinámica. Para lo demás, di muchos o varios.',
   },
   {
     patron:
@@ -52,23 +52,56 @@ const FUERA_DEL_REPARTO: readonly { readonly patron: RegExp; readonly mensaje: s
   },
   {
     patron:
-      /(?<![\p{L}\p{N}])asignaci(?:ón|ones)(?![\p{L}\p{N}])(?!\s+(?:de|del|dinámicas?|estáticas?|automáticas?)(?![\p{L}\p{N}]))/giu,
-    mensaje:
-      'Asignación, a secas, no dice si es dar valor o pedir memoria: di asignación de memoria o dar valor.',
-  },
-  {
-    patron:
       /(?<![\p{L}\p{N}])reserv\p{L}*\s+(?:(?:un|una|el|la|los|las|más|menos|poca|mucha|toda\s+la)\s+)?(?:memoria|(?:bloques?|trozos?)\s+(?:dinámic[oa]s?|de\s+memoria))(?![\p{L}\p{N}])/giu,
     mensaje:
       'Lo que hace malloc es pedir memoria. Se reserva el sitio de un objeto o se reservan direcciones.',
   },
   {
     patron:
-      /(?<![\p{L}\p{N}])(?:(?:fase|etapa|paso|tiempo|momento|proceso|errores?|orden)\s+de\s+enlace|(?:hasta|durante|tras)\s+el\s+enlace|(?:antes|después)\s+del\s+enlace|enlace\s+(?:estático|dinámico|perezoso|incremental))(?![\p{L}\p{N}])(?!\s+(?:interno|externo|de\s+módulo))/giu,
+      /(?<![\p{L}\p{N}])(?<!(?<!\p{L})bibliotecas?\s+de\s+)(?:(?:fase|etapa|paso|tiempo|momento|proceso|errores?|orden)\s+de\s+enlace|(?:hasta|durante|tras)\s+el\s+enlace|(?:antes|después)\s+del\s+enlace|enlace\s+(?:estático|dinámico|perezoso|incremental))(?![\p{L}\p{N}])(?!\s+(?:interno|externo|de\s+módulo))/giu,
     mensaje:
       'Lo que hace el enlazador se dice enlazar, y su trabajo, el enlazado. Enlace es la propiedad de un nombre.',
   },
 ];
+
+/** Recorre las frases de todos los bloques y marca lo que encuentra el patrón en las que cumplen la condición. */
+function enLasFrases(
+  bloques: readonly BloqueLeido[],
+  patron: RegExp,
+  mensaje: string,
+  condicion: (original: string) => boolean,
+): Marca[] {
+  return bloques.flatMap((bloque) =>
+    bloque.frases
+      .filter((frase) => condicion(bloque.original.slice(frase.inicio, frase.fin)))
+      .flatMap((frase) =>
+        coincidencias(patron, bloque.voz.slice(frase.inicio, frase.fin)).map((tramo) => ({
+          bloque,
+          inicio: frase.inicio + tramo.inicio,
+          fin: frase.inicio + tramo.fin,
+          mensaje,
+        })),
+      ),
+  );
+}
+
+const ASIGNACION =
+  /(?<![\p{L}\p{N}])asignaci(?:ón|ones)(?![\p{L}\p{N}])(?!\s+(?:de|del|dinámicas?|estáticas?|automáticas?)(?![\p{L}\p{N}]))/giu;
+const PIDE_MEMORIA = /(?<![\p{L}\p{N}])(?:[mc]alloc|realloc|free|asignador(?:es)?|montón)(?![\p{L}\p{N}])/iu;
+/** Lo que acompaña a la asignación del signo igual, la que copia o mueve un valor. */
+const DA_VALOR =
+  /=|(?<![\p{L}\p{N}])(?:operador(?:es)?|sentencias?|constructor(?:es)?|copias?|movimiento|compuestas?|expresi(?:ón|ones)|variables?|lvalue)(?![\p{L}\p{N}])/iu;
+
+/** «Asignación» es el nombre del signo igual. Solo se confunde con pedir memoria en una frase que hable de ella. */
+const asignacionDeMemoria = (bloques: readonly BloqueLeido[]): Marca[] =>
+  enLasFrases(
+    bloques,
+    ASIGNACION,
+    'Aquí asignación no dice si es dar valor o pedir memoria. Si es lo segundo, di asignación de memoria.',
+    (frase) => PIDE_MEMORIA.test(frase) && !DA_VALOR.test(frase),
+  );
+
+const ENLACE_DE_ACCESO = /enlaces?\s+de\s+(?:acceso|control)/iu;
 
 function fueraDelReparto(bloques: readonly BloqueLeido[]): Marca[] {
   const pedirYDevolver = enElDocumento(bloques, PEDIR_Y_DEVOLVER)
@@ -77,7 +110,10 @@ function fueraDelReparto(bloques: readonly BloqueLeido[]): Marca[] {
   return [
     ...pedirYDevolver,
     ...FUERA_DEL_REPARTO.flatMap(({ patron, mensaje }) =>
-      enElDocumento(bloques, patron).map((encontrado) => marca(encontrado, mensaje)),
+      enElDocumento(bloques, patron)
+        // En un marco de llamada, el enlace estático es el de acceso: el que lleva al bloque de fuera.
+        .filter(({ bloque }) => !ENLACE_DE_ACCESO.test(bloque.voz))
+        .map((encontrado) => marca(encontrado, mensaje)),
     ),
   ];
 }
@@ -87,20 +123,13 @@ const RESERVAR =
   /(?<![\p{L}\p{N}])reserv(?:ar|a|an|ó|aron|amos|aba|aban|ará|arán|ando|ado|ada|ados|adas)(?![\p{L}\p{N}])(?!\s+(?:(?:el\s+)?espacio\s+de\s+)?(?:direcciones|sitio|memoria))/giu;
 
 /** En una frase que habla de `mmap`, «reservar» a secas: lo que se reserva son direcciones. */
-function reservarConMmap(bloques: readonly BloqueLeido[]): Marca[] {
-  return bloques.flatMap((bloque) =>
-    bloque.frases
-      .filter((frase) => HABLA_DE_MMAP.test(bloque.original.slice(frase.inicio, frase.fin)))
-      .flatMap((frase) =>
-        coincidencias(RESERVAR, bloque.voz.slice(frase.inicio, frase.fin)).map((tramo) => ({
-          bloque,
-          inicio: frase.inicio + tramo.inicio,
-          fin: frase.inicio + tramo.fin,
-          mensaje: 'Lo que hace mmap sin memoria detrás es reservar direcciones: dilo con su complemento.',
-        })),
-      ),
+const reservarConMmap = (bloques: readonly BloqueLeido[]): Marca[] =>
+  enLasFrases(
+    bloques,
+    RESERVAR,
+    'Lo que hace mmap sin memoria detrás es reservar direcciones: dilo con su complemento.',
+    (frase) => HABLA_DE_MMAP.test(frase),
   );
-}
 
 const BLOQUE_DE_LLAVES =
   /(?<![\p{L}\p{N}])(?:bloques?\s+(?:de\s+código|interior(?:es)?|exterior(?:es)?|anidados?|corrientes?|del\s+(?:if|for|while|do|switch|bucle)|de\s+la\s+función)|ámbito\s+de\s+bloque)(?![\p{L}\p{N}])/giu;
@@ -133,10 +162,9 @@ const NUCLEO_ENTERO =
 const NUCLEO_DEL_SISTEMA =
   /(?<![\p{L}\p{N}])(?:modo\s+(?:de\s+)?núcleo|(?:espacio|memoria|pila|hilos?|módulos?|llamadas?|código)\s+(?:de|del|al)\s+núcleo)(?![\p{L}\p{N}])/giu;
 
-/** Lo que va antes en el documento: primero el bloque y luego la posición. */
+/** Si `a` empieza antes de que `b` acabe: «el código del núcleo del sistema operativo» ya lo nombra entero. */
 const antes = (a: Encontrado, b: Encontrado): boolean =>
-  a.bloque.indice < b.bloque.indice ||
-  (a.bloque.indice === b.bloque.indice && a.tramo.inicio < b.tramo.inicio);
+  a.bloque.indice < b.bloque.indice || (a.bloque.indice === b.bloque.indice && a.tramo.inicio < b.tramo.fin);
 
 /** El núcleo del sistema operativo usado antes de nombrarlo entero. */
 function nucleoSinNombrar(bloques: readonly BloqueLeido[]): Marca[] {
@@ -149,41 +177,51 @@ function nucleoSinNombrar(bloques: readonly BloqueLeido[]): Marca[] {
   ];
 }
 
-/** Palabras que la primera vez tienen que llevar su complemento para saber de qué se habla. */
+/** Palabras que la primera vez tienen que llevar algo que diga de cuál se habla. */
 const PRIMERA_VEZ: readonly {
+  /** La palabra, sin los usos en los que significa otra cosa. */
   readonly palabra: RegExp;
+  /** Lo que, detrás de la palabra, dice de cuál se habla. */
   readonly complemento: RegExp;
-  readonly modismo?: RegExp;
+  /** Lo que lo dice en cualquier sitio de la frase. */
+  readonly pista?: RegExp;
   readonly mensaje: string;
 }[] = [
   {
-    palabra: /(?<![\p{L}\p{N}])marcos?(?![\p{L}\p{N}])/giu,
-    complemento: /^\s+de\s+(?:llamada|página)/iu,
-    modismo: /^\s+de\s+(?:la|el|los|las|un|una)\s/iu,
+    palabra:
+      /(?<![\p{L}\p{N}])(?<!(?:en\s+el|dentro\s+del)\s+(?=marco\s+del?\s\p{L}))marcos?(?![\p{L}\p{N}])(?!\s+(?:de\s+(?:trabajo|referencia)|teórico|conceptual|ideológico|legal|general)s?(?!\p{L}))/giu,
+    complemento: /^\s+(?:(?:de\s+(?:\p{L}+\s+)?(?:llamada|página|pila))|físicos?|nativos?)(?!\p{L})/iu,
     mensaje: 'La primera vez, di marco de llamada o marco de página.',
   },
   {
-    palabra: /(?<![\p{L}\p{N}])segmentación(?![\p{L}\p{N}])/giu,
-    complemento: /^\s+(?:del\s+cauce|de\s+(?:la\s+)?memoria|de\s+(?:un\s+)?ELF)/iu,
+    palabra:
+      /(?<![\p{L}\p{N}])(?<!(?:fallos?|violaci(?:ón|ones)|errores|error)\s+de\s+)segmentación(?![\p{L}\p{N}])/giu,
+    complemento: /^\s+(?:del\s+cauce|de\s+(?:la\s+)?memoria|de\s+(?:un\s+)?ELF)(?!\p{L})/iu,
+    pista: /(?<!\p{L})(?:paginación|cauce)(?!\p{L})/iu,
     mensaje: 'La primera vez, di segmentación del cauce o segmentación de memoria.',
   },
 ];
-const EN_EL = /en\s+el\s+$/iu;
 
 function sinComplemento(bloques: readonly BloqueLeido[]): Marca[] {
-  return PRIMERA_VEZ.flatMap(({ palabra, complemento, modismo, mensaje }) => {
-    const [primera] = enElDocumento(bloques, palabra).filter(({ bloque, tramo }) => {
-      const detras = bloque.voz.slice(tramo.fin);
-      return !(modismo?.test(detras) === true && EN_EL.test(bloque.voz.slice(0, tramo.inicio)));
-    });
-    if (primera === undefined || complemento.test(primera.bloque.voz.slice(primera.tramo.fin))) return [];
-    return [marca(primera, mensaje)];
+  return PRIMERA_VEZ.flatMap(({ palabra, complemento, pista, mensaje }) => {
+    const [primera] = enElDocumento(bloques, palabra);
+    if (primera === undefined) return [];
+    const { bloque, tramo } = primera;
+    const frase = bloque.frases.find(({ inicio, fin }) => inicio <= tramo.inicio && tramo.fin <= fin);
+    const dichoAntes = frase !== undefined && pista?.test(bloque.voz.slice(frase.inicio, frase.fin)) === true;
+    // En cursiva o en negrita es donde se presenta: la frase está diciendo qué es.
+    const sePresenta = [...bloque.cursivas, ...bloque.negritas].some(
+      ({ inicio, fin }) => inicio <= tramo.inicio && tramo.fin <= fin,
+    );
+    return dichoAntes || sePresenta || complemento.test(bloque.voz.slice(tramo.fin))
+      ? []
+      : [marca(primera, mensaje)];
   });
 }
 
 const ETIQUETA_AL_EMPEZAR = /^\s*C(?=[.)]\s)/u;
 const ETIQUETA_NOMBRADA =
-  /(?<=(?:^|[^\p{L}\p{N}])(?:diseño|opción|caso|variante|apartado|respuesta|versión|programa)\s+)C(?![\p{L}\p{N}+#])/giu;
+  /(?<=(?:^|[^\p{L}\p{N}])(?:diseño|opción|caso|variante|apartado|respuesta)\s+)C(?![\p{L}\p{N}+#])/giu;
 const LENGUAJE_C = /(?<![\p{L}\p{N}])(?:en|de|lenguaje)\s+C(?![\p{L}\p{N}+#])/iu;
 
 /** «C» como nombre de una opción en un texto donde también es el lenguaje. */
@@ -199,12 +237,20 @@ function letraDeDosCosas(bloques: readonly BloqueLeido[]): Marca[] {
   );
 }
 
+/** Lo que solo se nota si el texto se lee de corrido: la primera vez de una palabra, o dos usos lejanos. */
+const deUnSitioAOtro = (bloques: readonly BloqueLeido[]): Marca[] => [
+  ...bloqueDeDosCosas(bloques),
+  ...nucleoSinNombrar(bloques),
+  ...sinComplemento(bloques),
+  ...letraDeDosCosas(bloques),
+];
+
 export const unaPalabraParaDosCosas: Regla = {
   id: 'una-palabra-para-dos-cosas',
   gravedad: 'aviso',
   familia: 'vocabulario',
   detecta:
-    'Palabras que el reparto del libro reserva para una cosa usadas para otra: devolver memoria, un montón de cosas, asignación a secas, reservar memoria, el enlace como trabajo del enlazador, bloque para lo que va entre llaves y para la memoria, el núcleo del sistema operativo sin nombrarlo entero, marco y segmentación sin complemento la primera vez, o C como lenguaje y como opción.',
+    'Palabras que el reparto del libro reserva para una cosa usadas para otra: devolver memoria, un montón de cosas, asignación a secas en una frase sobre memoria, reservar memoria o el enlace como trabajo del enlazador. En un texto que se lee de corrido, también bloque para lo que va entre llaves y para la memoria, el núcleo del sistema operativo sin nombrarlo entero, marco y segmentación sin complemento la primera vez, o C como lenguaje y como opción.',
   porQue:
     'Dentro de un capítulo, una palabra quiere decir una sola cosa. Si bloque es lo que va entre llaves, la memoria que da malloc no puede ser otro bloque doce líneas más abajo: el lector cree que habla de lo mismo.',
   arreglo:
@@ -212,11 +258,9 @@ export const unaPalabraParaDosCosas: Regla = {
   buscar: (bloques) =>
     [
       ...fueraDelReparto(bloques),
+      ...asignacionDeMemoria(bloques),
       ...reservarConMmap(bloques),
-      ...bloqueDeDosCosas(bloques),
-      ...nucleoSinNombrar(bloques),
-      ...sinComplemento(bloques),
-      ...letraDeDosCosas(bloques),
+      ...(seLeeDeCorrido(bloques) ? deUnSitioAOtro(bloques) : []),
     ].sort((a, b) => a.bloque.indice - b.bloque.indice || a.inicio - b.inicio),
 };
 

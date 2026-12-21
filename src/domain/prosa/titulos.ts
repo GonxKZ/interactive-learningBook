@@ -109,85 +109,46 @@ const HECHURAS = [
   'para',
   'por',
 ];
-/** Los apartados que todos los capítulos tienen: su título se repite a propósito. */
-const FIJOS: ReadonlySet<string> = new Set([
-  'ejercicios',
-  'resumen',
-  'soluciones',
-  'referencias',
-  'fuentes',
-  'bibliografía',
-  'para saber más',
-]);
-const VACIAS: ReadonlySet<string> = new Set(
-  'el la lo los las un una unos unas de del a al en con por para sin sobre entre y e o u ni que qué se su sus mi tu le les me te nos no es son ser más muy como cómo'.split(
-    ' ',
-  ),
-);
-
 /** Las palabras del título en minúsculas, sin los signos de apertura ni la «y» del principio. */
 function palabrasDelTitulo(bloque: BloqueLeido): string[] {
   const todas = palabras(bloque.voz).map(({ inicio, fin }) => bloque.voz.slice(inicio, fin).toLowerCase());
   return todas[0] === 'y' ? todas.slice(1) : todas;
 }
 
-function hechura(lista: readonly string[]): string | null {
-  const texto = lista.join(' ');
-  return HECHURAS.find((comienzo) => texto === comienzo || texto.startsWith(`${comienzo} `)) ?? null;
+function hechura(bloque: BloqueLeido): string | null {
+  const texto = `${palabrasDelTitulo(bloque).join(' ')} `;
+  return HECHURAS.find((comienzo) => texto.startsWith(`${comienzo} `)) ?? null;
 }
 
-/** Las parejas de palabras seguidas que dicen algo: «falso amigo», «puntero colgante». */
-function parejas(lista: readonly string[]): string[] {
-  const llenas = (palabra: string | undefined): palabra is string =>
-    palabra !== undefined && palabra.length >= 3 && !VACIAS.has(palabra);
-  return lista.flatMap((palabra, indice) => {
-    const siguiente = lista[indice + 1];
-    return llenas(palabra) && llenas(siguiente) ? [`${palabra} ${siguiente}`] : [];
-  });
-}
+const MINIMO_DE_IGUALES = 3;
 
 export const titulosConLaMismaHechura: Regla = {
   id: 'titulos-con-la-misma-hechura',
   gravedad: 'aviso',
   familia: 'tipografia',
   detecta:
-    'Dos títulos del mismo texto que empiezan igual («Cuando…» y «Cuando…») o que repiten la misma idea («Un falso amigo de 1967» y «El falso amigo de Rust»).',
+    'Tres o más títulos del mismo texto que empiezan igual («Cuando…», «Cuando…», «Cuando…»), si pasan de uno de cada cinco. Repetir el nombre de lo que se cuenta («La memoria caché de nivel 1», «…de nivel 2») no es un defecto.',
   porQue:
-    'Cada título tiene que distinguirse de los demás en el índice. Dos con la misma hechura parecen el mismo apartado dos veces.',
+    'Cada título tiene que distinguirse de los demás en el índice. Si todos salen del mismo molde, el lector no encuentra el apartado que buscaba.',
   arreglo:
-    'Cambia el segundo para que diga lo que se aprende allí: «Un nombre de dentro oculta al de fuera» en vez de otro «Cuando…». Los apartados fijos, como «Ejercicios», no cuentan.',
+    'Cambia alguno para que diga lo que se aprende allí: «Un nombre de dentro oculta al de fuera» en vez de otro «Cuando…».',
   buscar: (bloques) => {
-    const vistos: {
-      readonly bloque: BloqueLeido;
-      readonly hechura: string | null;
-      readonly parejas: string[];
-    }[] = [];
-    const marcas: Marca[] = [];
-    for (const bloque of titulosDe(bloques)) {
-      const lista = palabrasDelTitulo(bloque);
-      if (FIJOS.has(lista.join(' '))) continue;
-      const este = { bloque, hechura: hechura(lista), parejas: parejas(lista) };
-      const tramo = entero(bloque);
-      const cita = citar(bloque, tramo);
-      const igual = vistos.find((visto) => este.hechura !== null && visto.hechura === este.hechura);
-      const repetida = este.parejas.find((pareja) => vistos.some((visto) => visto.parejas.includes(pareja)));
-      const conLaPareja = vistos.find((visto) => repetida !== undefined && visto.parejas.includes(repetida));
-      if (igual !== undefined) {
-        marcas.push({
-          bloque,
-          ...tramo,
-          mensaje: `«${cita}» tiene la misma hechura que «${citar(igual.bloque, entero(igual.bloque))}».`,
-        });
-      } else if (repetida !== undefined && conLaPareja !== undefined) {
-        marcas.push({
-          bloque,
-          ...tramo,
-          mensaje: `«${cita}» repite «${repetida}», como «${citar(conLaPareja.bloque, entero(conLaPareja.bloque))}».`,
-        });
-      }
-      vistos.push(este);
+    const titulos = titulosDe(bloques);
+    const porHechura = new Map<string, BloqueLeido[]>();
+    for (const bloque of titulos) {
+      const comienzo = hechura(bloque);
+      if (comienzo !== null) porHechura.set(comienzo, [...(porHechura.get(comienzo) ?? []), bloque]);
     }
-    return marcas;
+    return [...porHechura.values()].flatMap((iguales): Marca[] => {
+      const [primero, ...siguientes] = iguales;
+      const pocos = iguales.length < MINIMO_DE_IGUALES || iguales.length * 5 <= titulos.length;
+      if (primero === undefined || pocos) return [];
+      return siguientes.map((bloque) => ({
+        bloque,
+        ...entero(bloque),
+        mensaje: `«${citar(bloque, entero(bloque))}» empieza como «${citar(primero, entero(primero))}», y ya son ${String(iguales.length)} de los ${String(titulos.length)} títulos de este texto.`,
+      }));
+    });
   },
 };
 

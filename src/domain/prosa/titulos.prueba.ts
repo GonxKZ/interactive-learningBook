@@ -78,38 +78,68 @@ describe('títulos que se apoyan en un número', () => {
 });
 
 describe('títulos con la misma hechura', () => {
-  it('avisa del segundo título que empieza igual que otro o que repite su idea', () => {
+  const fuga = titulo(2, 'La fuga');
+  const colgante = titulo(2, 'El puntero colgante');
+
+  it('avisa del segundo en adelante cuando tres o más, y más de uno de cada cinco, empiezan igual', () => {
     const hallazgos = hallazgosDe(
       titulosConLaMismaHechura,
-      titulo(2, 'Cuando dos nombres iguales coinciden'),
-      titulo(2, 'Un falso amigo de 1967'),
-      titulo(2, 'La fuga'),
-      titulo(2, 'Cuando las respuestas no coinciden'),
-      tituloSinNivel('El falso amigo de Rust'),
+      titulo(2, 'Lo que guarda la pila'),
+      fuga,
+      titulo(2, '  Y lo que no guarda'),
+      colgante,
+      tituloSinNivel('Lo que queda al salir'),
     );
-    expect(hallazgos.map(({ fragmento, mensaje }) => [fragmento, mensaje])).toEqual([
+    expect(hallazgos.map(({ fragmento, mensaje, gravedad }) => [fragmento, mensaje, gravedad])).toEqual([
       [
-        'Cuando las respuestas no coinciden',
-        '«Cuando las respuestas no coinciden» tiene la misma hechura que «Cuando dos nombres iguales coinciden».',
+        'Y lo que no guarda',
+        '«Y lo que no guarda» empieza como «Lo que guarda la pila», y ya son 3 de los 5 títulos de este texto.',
+        'aviso',
       ],
       [
-        'El falso amigo de Rust',
-        '«El falso amigo de Rust» repite «falso amigo», como «Un falso amigo de 1967».',
+        'Lo que queda al salir',
+        '«Lo que queda al salir» empieza como «Lo que guarda la pila», y ya son 3 de los 5 títulos de este texto.',
+        'aviso',
       ],
     ]);
   });
 
-  it('deja los títulos que solo comparten un artículo o una palabra y los apartados fijos', () => {
+  it('deja dos títulos que empiezan igual, y tres si son pocos entre los del texto', () => {
     expect(
       fragmentosDe(
         titulosConLaMismaHechura,
-        titulo(2, 'El ámbito se mide en líneas'),
-        titulo(2, 'El puntero colgante'),
-        titulo(2, 'Un ámbito que depende de quién llama'),
+        titulo(2, 'Qué es un tipo'),
+        titulo(2, 'Qué ocurre al usar una plantilla'),
+        fuga,
+      ),
+    ).toEqual([]);
+    const relleno = Array.from({ length: 12 }, (_, indice) => titulo(2, `Apartado ${String(indice)}`));
+    const tres = [titulo(2, 'Qué es'), titulo(2, 'Qué hace'), titulo(2, '¿Qué cuesta?')];
+    expect(fragmentosDe(titulosConLaMismaHechura, ...tres, ...relleno)).toEqual([]);
+    expect(fragmentosDe(titulosConLaMismaHechura, ...tres, ...relleno.slice(1))).toHaveLength(2);
+  });
+
+  it('deja los títulos que comparten el nombre de lo que cuentan, un artículo o el nombre de un apartado fijo', () => {
+    expect(
+      fragmentosDe(
+        titulosConLaMismaHechura,
+        titulo(2, 'La memoria caché de nivel 1'),
+        titulo(2, 'La memoria caché de nivel 2'),
+        titulo(2, 'La memoria caché de nivel 3'),
         titulo(2, 'Ejercicios'),
         titulo(3, 'Ejercicios'),
-        titulo(2, 'Cuenta los objetos'),
-        titulo(2, 'Cuenta atrás para el final'),
+        titulo(3, 'Ejercicios'),
+      ),
+    ).toEqual([]);
+  });
+
+  it('una palabra que solo empieza igual no es la misma hechura', () => {
+    expect(
+      fragmentosDe(
+        titulosConLaMismaHechura,
+        titulo(2, 'Condiciones de carrera'),
+        titulo(2, 'Consenso entre máquinas'),
+        titulo(2, 'Contar referencias'),
       ),
     ).toEqual([]);
   });

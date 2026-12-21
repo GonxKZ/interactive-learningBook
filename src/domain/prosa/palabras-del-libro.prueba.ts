@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BloqueDePrueba } from './_pruebas/documentos.ts';
-import { elemento, rotulo } from './_pruebas/documentos.ts';
+import { dato, elemento, rotulo } from './_pruebas/documentos.ts';
 import { fragmentosDe, hallazgosDe } from './_pruebas/revision.ts';
 import { unaPalabraParaDosCosas } from './palabras-del-libro.ts';
 
@@ -40,15 +40,14 @@ describe('una palabra para dos cosas', () => {
   it('el montón es la zona de la memoria dinámica y el montículo, la estructura de datos', () => {
     expect(
       fragmentosYMensajes(
-        'Basta con un montón: reservar es mover la marca.',
+        'Lo llama un montón de veces.',
+        'Hay montones de errores así.',
         'Usa un montón binario para la cola.',
         'Vive en la memoria del montículo.',
       ),
     ).toEqual([
-      [
-        'un montón',
-        'Montón es la zona de la memoria dinámica. Para lo demás, di una pila de cosas, muchos o varios.',
-      ],
+      ['un montón de veces', 'Montón es la zona de la memoria dinámica. Para lo demás, di muchos o varios.'],
+      ['montones de errores', 'Montón es la zona de la memoria dinámica. Para lo demás, di muchos o varios.'],
       [
         'montón binario',
         'La estructura de datos es el montículo. El montón es la zona de la memoria dinámica.',
@@ -58,20 +57,35 @@ describe('una palabra para dos cosas', () => {
         'La zona de la memoria dinámica es el montón. El montículo es la estructura de datos.',
       ],
     ]);
-    expect(fragmentosDe(regla, 'La pide en el montón.', 'Saca el mínimo del montículo.')).toEqual([]);
+    expect(
+      fragmentosDe(
+        regla,
+        'La pide en el montón.',
+        'Saca el mínimo del montículo.',
+        'Hoard tiene un montón por procesador y uno global.',
+        'La JVM elige un montón de entre 1/64 y 1/4 de la memoria.',
+        'Simula un montón de 100 bytes.',
+        'Al fondo hay un montón de páginas que pide memoria al sistema.',
+      ),
+    ).toEqual([]);
   });
 
-  it('asignación lleva siempre complemento, y lo que hace malloc es pedir memoria', () => {
+  it('asignación lleva complemento si habla de memoria, y lo que hace malloc es pedir memoria', () => {
     expect(
       fragmentosYMensajes(
-        'Cada asignación cuesta tiempo.',
+        'Cada asignación recorre la lista del asignador.',
+        'Con `malloc`, las asignaciones y los `free` se cruzan.',
         'Reserva memoria con malloc.',
         'Reserva un bloque dinámico.',
       ),
     ).toEqual([
       [
         'asignación',
-        'Asignación, a secas, no dice si es dar valor o pedir memoria: di asignación de memoria o dar valor.',
+        'Aquí asignación no dice si es dar valor o pedir memoria. Si es lo segundo, di asignación de memoria.',
+      ],
+      [
+        'asignaciones',
+        'Aquí asignación no dice si es dar valor o pedir memoria. Si es lo segundo, di asignación de memoria.',
       ],
       [
         'Reserva memoria',
@@ -89,6 +103,22 @@ describe('una palabra para dos cosas', () => {
         'Las asignaciones dinámicas cuestan.',
         'Reserva sitio para tres enteros.',
         'mmap reserva direcciones sin memoria detrás.',
+        'Con un axioma para la asignación y tres reglas basta.',
+        'Un lvalue puede ir a la izquierda de una asignación.',
+        'Una palabra va de la memoria a la CPU cada vez, y la asignación lo reproduce.',
+      ),
+    ).toEqual([]);
+  });
+
+  it('la asignación del signo igual conserva su nombre aunque la frase hable de memoria', () => {
+    expect(
+      fragmentosDe(
+        regla,
+        'El operador de asignación libera la memoria vieja antes de copiar.',
+        'El constructor de copia pide otro trozo de memoria y la asignación lo aprovecha.',
+        'Con `=`, la asignación pide memoria si no cabe.',
+        'La asignación por movimiento se queda con la memoria del otro.',
+        'La asignación compuesta no pide memoria.',
       ),
     ).toEqual([]);
   });
@@ -112,6 +142,13 @@ describe('una palabra para dos cosas', () => {
       ['bloque de memoria', mensaje],
       ['bloques libres', mensaje],
     ]);
+    expect(
+      fragmentosDe(
+        regla,
+        dato('Al cerrar la llave, el bloque acaba.'),
+        dato('Los bloques libres se juntan.'),
+      ),
+    ).toEqual([]);
     expect(
       fragmentosDe(regla, 'Queda un bloque de memoria que nadie recuerda.', 'Los bloques libres se juntan.'),
     ).toEqual([]);
@@ -137,6 +174,8 @@ describe('una palabra para dos cosas', () => {
         'El enlace de un nombre.',
         'Tiene enlace externo.',
         'Lo deja hasta el enlace externo.',
+        'Windows las llama bibliotecas de enlace dinámico.',
+        'El enlace de acceso, que muchos textos llaman enlace estático, lleva al bloque de fuera.',
       ),
     ).toEqual([]);
   });
@@ -156,6 +195,14 @@ describe('una palabra para dos cosas', () => {
         'Cada núcleo tiene su caché.',
       ),
     ).toEqual([]);
+    expect(
+      fragmentosDe(
+        regla,
+        'El código del núcleo del sistema operativo no usa esa zona.',
+        'Pasa a modo núcleo.',
+      ),
+    ).toEqual([]);
+    expect(fragmentosDe(regla, dato('Pasa a modo núcleo.'))).toEqual([]);
   });
 
   it('marco y segmentación llevan su complemento la primera vez', () => {
@@ -178,6 +225,38 @@ describe('una palabra para dos cosas', () => {
         'La segmentación de memoria divide el espacio.',
       ),
     ).toEqual([]);
+    expect(
+      fragmentosDe(regla, dato('Cada llamada tiene su marco.'), dato('Lleva a la segmentación.')),
+    ).toEqual([]);
+  });
+
+  it('el complemento de marco y de segmentación puede ir dicho de otra manera', () => {
+    for (const texto of [
+      'El marco de una llamada guarda la vuelta.',
+      'El marco de su llamada guarda la vuelta.',
+      'Cada marco de pila ocupa algo.',
+      'En qué marco físico está cada página.',
+      'Acaba en un fallo de segmentación.',
+      'Sale una violación de segmentación.',
+      'La paginación y la segmentación reparten la memoria.',
+      'La segmentación divide el cauce en etapas.',
+      'La memoria física se divide en trozos iguales, los *marcos*, y cada uno guarda una página.',
+      'A eso lo llamamos **segmentación**.',
+    ]) {
+      expect(fragmentosDe(regla, texto), texto).toEqual([]);
+    }
+  });
+
+  it('un marco que no es de memoria no necesita complemento, y no cuenta como el primero', () => {
+    expect(
+      fragmentosDe(
+        regla,
+        'Dentro del marco del proyecto, es un marco teórico.',
+        'Es un marco de trabajo para pruebas.',
+        'Se guarda en el marco.',
+        'Y sale del marco.',
+      ),
+    ).toEqual(['marco']);
   });
 
   it('una letra no nombra a la vez un lenguaje y una opción', () => {
@@ -193,5 +272,9 @@ describe('una palabra para dos cosas', () => {
       ['C', 'Aquí C nombra una opción y también el lenguaje. Ponle otro nombre a la opción.'],
     ]);
     expect(fragmentosDe(regla, elemento('C. El estado lo crea quien llama.'), 'Usa C++ o C#.')).toEqual([]);
+    expect(fragmentosDe(regla, 'Está escrito en C.', 'La versión C ocupa más.', 'Es un programa C.')).toEqual(
+      [],
+    );
+    expect(fragmentosDe(regla, dato('Está escrito en C.'), rotulo('Opción C'))).toEqual([]);
   });
 });

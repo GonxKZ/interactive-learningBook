@@ -8,6 +8,7 @@
 import { leerCasilla } from '../comun/celdas.ts';
 import type { ContenidoInicial, Escritas } from '../comun/celdas.ts';
 import type { Acceso, TipoDeAcceso } from '../comun/memoria.ts';
+import { enteroEntre, potenciaDeDos } from '../comun/numeros.ts';
 
 export type Estructura = 'disperso' | 'bits' | 'hash';
 
@@ -20,10 +21,16 @@ export interface Handle {
 export type Operacion =
   | { readonly tipo: 'meter' | 'quitar' | 'contiene'; readonly valor: number }
   | { readonly tipo: 'vaciar' | 'recorrer' }
+  /**
+   * Quita los pares mientras recorre `denso`. Hacia delante, el que acaba de tapar el hueco se queda sin
+   * mirar; hacia atrás, ya se había mirado.
+   */
+  | { readonly tipo: 'quitar-pares'; readonly sentido: 'adelante' | 'atras' }
   | { readonly tipo: 'crear'; readonly ranura: number }
   | { readonly tipo: 'destruir' | 'usar'; readonly handle: Handle };
 
-export interface Configuracion {
+/** Lo que decide cómo es la estructura y qué hay en su memoria al empezar. */
+export interface Forma {
   readonly estructura: Estructura;
   /** Valores posibles, del 0 al universo menos uno. Potencia de dos entre 16 y 65 536. */
   readonly universo: number;
@@ -37,8 +44,6 @@ export interface Configuracion {
   readonly generacion: number;
   /** Casillas de la tabla hash. Potencia de dos entre 16 y 65 536. */
   readonly casillas: number;
-  /** Las operaciones que hará la escena, en orden. */
-  readonly programa: readonly Operacion[];
 }
 
 export type Region = 'n' | 'denso' | 'disperso' | 'generaciones' | 'palabras' | 'casillas';
@@ -50,7 +55,7 @@ export interface Memoria extends Readonly<Record<RegionConCasillas, Escritas>> {
 }
 
 export interface EstadoDelConjunto {
-  readonly configuracion: Configuracion;
+  readonly configuracion: Forma;
   readonly memoria: Memoria;
   /** Los handles que se han destruido, en orden. */
   readonly destruidos: readonly Handle[];
@@ -70,17 +75,8 @@ export const BYTES_POR_LINEA = 64;
 /** Lo que guarda una casilla vacía de la tabla hash. */
 export const VACIA = 0xff_ff_ff_ff;
 
-function potenciaDeDos(valor: number, minimo: number, maximo: number): number {
-  const acotado = Math.min(maximo, Math.max(minimo, Number.isFinite(valor) ? valor : minimo));
-  return 2 ** Math.floor(Math.log2(acotado));
-}
-
-function enteroEntre(valor: number, minimo: number, maximo: number): number {
-  return Math.min(maximo, Math.max(minimo, Number.isFinite(valor) ? Math.trunc(valor) : minimo));
-}
-
-/** La configuración con cada campo dentro de lo que la mesa sabe simular. */
-export function normalizar(configuracion: Configuracion): Configuracion {
+/** La forma con cada campo dentro de lo que la mesa sabe simular. */
+export function normalizar(configuracion: Forma): Forma {
   const { estructura } = configuracion;
   const disperso = estructura === 'disperso';
   const handles = disperso && configuracion.handles;
@@ -92,13 +88,12 @@ export function normalizar(configuracion: Configuracion): Configuracion {
     handles,
     generacion: handles ? enteroEntre(configuracion.generacion, 0, 8) : 0,
     casillas: estructura === 'hash' ? potenciaDeDos(configuracion.casillas, 16, 65_536) : 16,
-    programa: configuracion.programa,
   };
 }
 
 const SIN_ZONA: Zona = { desplazamiento: 0, bytes: 4, casillas: 0 };
 
-export function disposicionDe({ estructura, universo, handles, casillas }: Configuracion): Disposicion {
+export function disposicionDe({ estructura, universo, handles, casillas }: Forma): Disposicion {
   const ninguna = {
     n: SIN_ZONA,
     denso: SIN_ZONA,
@@ -149,7 +144,7 @@ export function accesosDe(
   }));
 }
 
-function contenidoInicial(configuracion: Configuracion, region: RegionConCasillas): ContenidoInicial {
+function contenidoInicial(configuracion: Forma, region: RegionConCasillas): ContenidoInicial {
   if (region === 'casillas') return { tipo: 'valor', valor: VACIA };
   if (configuracion.sinLimpiar && (region === 'denso' || region === 'disperso')) {
     return {
@@ -169,7 +164,7 @@ export function leer(estado: EstadoDelConjunto, region: Region, indice: number):
   return leerCasilla(estado.memoria[region], indice, contenidoInicial(estado.configuracion, region));
 }
 
-export function iniciarConjunto(configuracion: Configuracion): EstadoDelConjunto {
+export function iniciarConjunto(configuracion: Forma): EstadoDelConjunto {
   return {
     configuracion,
     memoria: { n: 0, denso: {}, disperso: {}, generaciones: {}, palabras: {}, casillas: {} },

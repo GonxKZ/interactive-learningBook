@@ -8,7 +8,16 @@
 import { escribirCasilla } from '../comun/celdas.ts';
 import type { Escritas } from '../comun/celdas.ts';
 import type { TipoDeAcceso } from '../comun/memoria.ts';
-import { BASE, BYTES_POR_LINEA, VACIA, casillaIdeal, disposicionDe, esMiembro, leer } from './modelo.ts';
+import {
+  BASE,
+  BYTES_POR_LINEA,
+  VACIA,
+  casillaIdeal,
+  disposicionDe,
+  elementos,
+  esMiembro,
+  leer,
+} from './modelo.ts';
 import type { EstadoDelConjunto, Handle, Memoria, Operacion, Region, RegionConCasillas } from './modelo.ts';
 
 export interface Toque {
@@ -44,6 +53,8 @@ export type Hecho =
       readonly hueco: number;
       readonly n: number;
     }
+  /** Al recorrer quitando pares, lee el de la casilla y decide si se va. */
+  | { readonly tipo: 'mira-par'; readonly indice: number; readonly valor: number; readonly par: boolean }
   | { readonly tipo: 'pone-n-a-cero'; readonly antes: number }
   | { readonly tipo: 'lee-n'; readonly n: number }
   /** Lee las casillas de `desde` a `hasta`, ambas incluidas, que comparten línea. */
@@ -133,12 +144,20 @@ export type Resultado =
         | 'no-vale';
     }
   | { readonly tipo: 'recorrido'; readonly elementos: readonly number[] }
+  /** Los pares que ha quitado y los que se le han escapado. */
+  | {
+      readonly tipo: 'sin-pares';
+      readonly quitados: readonly number[];
+      readonly escapados: readonly number[];
+    }
   | { readonly tipo: 'creado' | 'destruido'; readonly handle: Handle };
 
 export type OperacionDeConjunto = Extract<
   Operacion,
-  { readonly tipo: 'meter' | 'quitar' | 'contiene' | 'vaciar' | 'recorrer' }
+  { readonly tipo: 'meter' | 'quitar' | 'contiene' | 'vaciar' | 'recorrer' | 'quitar-pares' }
 >;
+/** Las que saben hacer también el mapa de bits y la tabla hash. */
+export type OperacionComun = Exclude<OperacionDeConjunto, { readonly tipo: 'quitar-pares' }>;
 export type OperacionDeHandle = Extract<Operacion, { readonly tipo: 'crear' | 'destruir' | 'usar' }>;
 
 export interface Plan {
@@ -246,9 +265,49 @@ function recorrerDenso(estado: EstadoDelConjunto): Plan['pasos'] {
   ];
 }
 
+const esPar = (valor: number): boolean => valor % 2 === 0;
+
+/** Recorre `denso` y quita los pares por el camino, sin volver a mirar la casilla que se acaba de tapar. */
+function quitarPares(inicial: EstadoDelConjunto, sentido: 'adelante' | 'atras'): Omit<Plan, 'operacion'> {
+  const pasos: Paso[] = [];
+  const quitados: number[] = [];
+  let estado = inicial;
+  const mirar = (indice: number, leeN: boolean): void => {
+    const valor = leer(estado, 'denso', indice);
+    const par = esPar(valor);
+    pasos.push(
+      paso(
+        { tipo: 'mira-par', indice, valor, par },
+        [...(leeN ? [lee('n', 0, estado.memoria.n)] : []), lee('denso', indice, valor)],
+        1,
+      ),
+    );
+    if (!par) return;
+    const sacados = sacar(estado, valor, indice);
+    pasos.push(...sacados);
+    quitados.push(valor);
+    estado = sacados.reduce(aplicarPaso, estado);
+  };
+  const { n } = inicial.memoria;
+  if (sentido === 'adelante') {
+    for (let indice = 0; indice < estado.memoria.n; indice += 1) mirar(indice, true);
+    // La última vuelta del bucle solo lee `n` para ver que ya no queda nada.
+    pasos.push(paso({ tipo: 'lee-n', n: estado.memoria.n }, [lee('n', 0, estado.memoria.n)]));
+  } else {
+    pasos.push(paso({ tipo: 'lee-n', n }, [lee('n', 0, n)]));
+    for (let indice = n - 1; indice >= 0; indice -= 1) mirar(indice, false);
+  }
+  return {
+    pasos,
+    resultado: { tipo: 'sin-pares', quitados, escapados: elementos(estado).filter(esPar) },
+  };
+}
+
 function planearDisperso(estado: EstadoDelConjunto, operacion: OperacionDeConjunto): Plan {
   const { n } = estado.memoria;
   switch (operacion.tipo) {
+    case 'quitar-pares':
+      return { operacion, ...quitarPares(estado, operacion.sentido) };
     case 'meter': {
       const { valor } = operacion;
       const { pasos, esta } = pertenencia(estado, valor);
@@ -315,6 +374,10 @@ function comprobar(estado: EstadoDelConjunto, handle: Handle): Pertenencia {
   return { ...viva, pasos: conGeneracion ? [mira, ...viva.pasos] : viva.pasos };
 }
 
+/** Si un handle abre algo ahora. */
+export const handleAbre = (estado: EstadoDelConjunto, handle: Handle): boolean =>
+  comprobar(estado, handle).esta;
+
 function planearHandle(estado: EstadoDelConjunto, operacion: OperacionDeHandle): Plan {
   const { generacion: bits } = estado.configuracion;
   const { n } = estado.memoria;
@@ -374,7 +437,7 @@ function planearHandle(estado: EstadoDelConjunto, operacion: OperacionDeHandle):
 // ---------------------------------------------------------------------------------------------------
 // El mapa de bits
 
-function planearBits(estado: EstadoDelConjunto, operacion: OperacionDeConjunto): Plan {
+function planearBits(estado: EstadoDelConjunto, operacion: OperacionComun): Plan {
   const palabras = estado.configuracion.universo / 32;
   switch (operacion.tipo) {
     case 'meter':
@@ -516,7 +579,7 @@ function cerrarHueco(estado: EstadoDelConjunto, inicial: number): readonly Paso[
   return pasos;
 }
 
-function planearHash(estado: EstadoDelConjunto, operacion: OperacionDeConjunto): Plan {
+function planearHash(estado: EstadoDelConjunto, operacion: OperacionComun): Plan {
   const { casillas } = estado.configuracion;
   const { n } = estado.memoria;
   switch (operacion.tipo) {
@@ -597,14 +660,22 @@ export const esDeHandle = (operacion: Operacion): operacion is OperacionDeHandle
 
 /** Por qué no se puede hacer una operación en este conjunto, o `null` si se puede. */
 export type Motivo =
-  'fuera-del-universo' | 'solo-con-handles' | 'no-con-handles' | 'ranura-viva' | 'generacion-imposible';
+  | 'fuera-del-universo'
+  | 'solo-con-handles'
+  | 'no-con-handles'
+  | 'ranura-viva'
+  | 'generacion-imposible'
+  | 'solo-disperso';
 
 const enUniverso = (estado: EstadoDelConjunto, valor: number): boolean =>
   Number.isSafeInteger(valor) && valor >= 0 && valor < estado.configuracion.universo;
 
 export function motivoParaNoHacer(estado: EstadoDelConjunto, operacion: Operacion): Motivo | null {
-  const { handles, generacion } = estado.configuracion;
+  const { handles, generacion, estructura } = estado.configuracion;
   switch (operacion.tipo) {
+    case 'quitar-pares':
+      if (estructura !== 'disperso') return 'solo-disperso';
+      return handles ? 'no-con-handles' : null;
     case 'meter':
     case 'quitar':
     case 'contiene':
@@ -633,6 +704,7 @@ export function motivoParaNoHacer(estado: EstadoDelConjunto, operacion: Operacio
 /** El plan de una operación que se puede hacer: lo que dice `motivoParaNoHacer`. */
 export function planear(estado: EstadoDelConjunto, operacion: Operacion): Plan {
   if (esDeHandle(operacion)) return planearHandle(estado, operacion);
+  if (operacion.tipo === 'quitar-pares') return planearDisperso(estado, operacion);
   switch (estado.configuracion.estructura) {
     case 'disperso':
       return planearDisperso(estado, operacion);

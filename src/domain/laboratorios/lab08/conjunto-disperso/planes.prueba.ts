@@ -7,10 +7,10 @@
 import { describe, expect, it } from 'vitest';
 import { contar } from '../comun/memoria.ts';
 import { accesosDe, disposicionDe, iniciarConjunto, normalizar } from './modelo.ts';
-import type { Configuracion, EstadoDelConjunto, Operacion } from './modelo.ts';
-import { aplicarPlan, planear } from './planes.ts';
+import type { Forma, EstadoDelConjunto, Operacion } from './modelo.ts';
+import { aplicarPlan, motivoParaNoHacer, planear } from './planes.ts';
 
-const base: Configuracion = {
+const base: Forma = {
   estructura: 'disperso',
   universo: 16,
   sinLimpiar: false,
@@ -18,10 +18,9 @@ const base: Configuracion = {
   handles: false,
   generacion: 0,
   casillas: 16,
-  programa: [],
 };
 
-function tras(configuracion: Configuracion, operaciones: readonly Operacion[]): EstadoDelConjunto {
+function tras(configuracion: Forma, operaciones: readonly Operacion[]): EstadoDelConjunto {
   return operaciones.reduce(
     (estado, operacion) => aplicarPlan(estado, planear(estado, operacion)),
     iniciarConjunto(normalizar(configuracion)),
@@ -138,7 +137,7 @@ describe('el conjunto disperso', () => {
 
   it('la basura no engaña: un índice que cae dentro pero no le devuelven el apunte', () => {
     // Con la semilla 1 y un universo de 16, disperso[3] empieza valiendo 0, y denso[0] lo ocupará el 5.
-    const sucia: Configuracion = { ...base, sinLimpiar: true };
+    const sucia: Forma = { ...base, sinLimpiar: true };
     const estado = tras(sucia, [{ tipo: 'meter', valor: 5 }]);
     expect(estado.memoria.disperso[3]).toBeUndefined();
     const { plan, accesos } = traza(estado, { tipo: 'contiene', valor: 3 });
@@ -148,7 +147,7 @@ describe('el conjunto disperso', () => {
 });
 
 describe('los handles con generación', () => {
-  const conHandles: Configuracion = { ...base, handles: true, generacion: 8 };
+  const conHandles: Forma = { ...base, handles: true, generacion: 8 };
 
   it('crear lee la generación de la ranura y n, y mete el handle al final del conjunto', () => {
     const { plan, accesos } = traza(tras(conHandles, []), { tipo: 'crear', ranura: 3 });
@@ -181,7 +180,7 @@ describe('los handles con generación', () => {
 });
 
 describe('el mapa de bits', () => {
-  const mapa: Configuracion = { ...base, estructura: 'bits', universo: 1024 };
+  const mapa: Forma = { ...base, estructura: 'bits', universo: 1024 };
 
   it('meter lee y escribe la palabra del bit', () => {
     const { accesos } = traza(tras(mapa, []), { tipo: 'meter', valor: 40 });
@@ -204,7 +203,7 @@ describe('el mapa de bits', () => {
 
 describe('la tabla hash con sondeo lineal', () => {
   // Con 16 casillas, la casilla ideal de x es (x · 0x9e3779b1 mod 2³²) >> 28.
-  const tabla: Configuracion = { ...base, estructura: 'hash', universo: 64, casillas: 16 };
+  const tabla: Forma = { ...base, estructura: 'hash', universo: 64, casillas: 16 };
 
   it('el 1 y el 22 caen en la casilla 9: el segundo sigue hasta la 10', () => {
     const estado = tras(tabla, [{ tipo: 'meter', valor: 1 }]);
@@ -229,5 +228,50 @@ describe('la tabla hash con sondeo lineal', () => {
     const estado = tras(tabla, [{ tipo: 'meter', valor: 1 }]);
     expect(traza(estado, { tipo: 'recorrer' }).cuentas).toMatchObject({ lineas: 1, lecturas: 16 });
     expect(traza(estado, { tipo: 'vaciar' }).cuentas).toMatchObject({ lineas: 2, escrituras: 17 });
+  });
+});
+
+describe('quitar los pares mientras se recorre', () => {
+  const conDosPares = tras(base, [
+    { tipo: 'meter', valor: 4 },
+    { tipo: 'meter', valor: 8 },
+  ]);
+
+  it('hacia delante, el que tapa el hueco no se vuelve a mirar y se escapa', () => {
+    const { plan, accesos } = traza(conDosPares, { tipo: 'quitar-pares', sentido: 'adelante' });
+    expect(direcciones(accesos)).toEqual([
+      'L 1000',
+      'L 1040', // denso[0] = 4, par
+      'L 1044', // el último es el 8
+      'E 1040',
+      'E 10a0', // disperso[8] = 0
+      'E 1000',
+      'L 1000', // índice 1, y ya solo queda uno
+    ]);
+    expect(plan.resultado).toEqual({ tipo: 'sin-pares', quitados: [4], escapados: [8] });
+  });
+
+  it('hacia atrás, el que tapa el hueco ya se había mirado y no se escapa ninguno', () => {
+    const { plan, accesos } = traza(conDosPares, { tipo: 'quitar-pares', sentido: 'atras' });
+    expect(direcciones(accesos)).toEqual([
+      'L 1000',
+      'L 1044', // denso[1] = 8, par, y es también el último
+      'L 1044',
+      'E 1044',
+      'E 10a0',
+      'E 1000',
+      'L 1040', // denso[0] = 4
+      'L 1040',
+      'E 1040',
+      'E 1090', // disperso[4] = 0
+      'E 1000',
+    ]);
+    expect(plan.resultado).toEqual({ tipo: 'sin-pares', quitados: [8, 4], escapados: [] });
+  });
+
+  it('solo se puede pedir con el conjunto disperso', () => {
+    const conBits = tras({ ...base, estructura: 'bits' }, []);
+    expect(motivoParaNoHacer(conBits, { tipo: 'quitar-pares', sentido: 'atras' })).toBe('solo-disperso');
+    expect(motivoParaNoHacer(conDosPares, { tipo: 'quitar-pares', sentido: 'atras' })).toBeNull();
   });
 });

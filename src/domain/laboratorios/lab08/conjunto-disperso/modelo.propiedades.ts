@@ -5,13 +5,13 @@
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
 import { VACIA, casillaIdeal, elementos, esMiembro, iniciarConjunto, leer, normalizar } from './modelo.ts';
-import type { Configuracion, EstadoDelConjunto, Estructura, Handle, Operacion } from './modelo.ts';
+import type { Forma, EstadoDelConjunto, Estructura, Handle, Operacion } from './modelo.ts';
 import { aplicarPlan, motivoParaNoHacer, planear } from './planes.ts';
-import type { OperacionDeConjunto } from './planes.ts';
+import type { OperacionComun } from './planes.ts';
 
 const UNIVERSO = 64;
 
-const configuracion = (estructura: Estructura, sinLimpiar: boolean, semilla: number): Configuracion =>
+const configuracion = (estructura: Estructura, sinLimpiar: boolean, semilla: number): Forma =>
   normalizar({
     estructura,
     universo: UNIVERSO,
@@ -20,10 +20,9 @@ const configuracion = (estructura: Estructura, sinLimpiar: boolean, semilla: num
     handles: false,
     generacion: 0,
     casillas: 16,
-    programa: [],
   });
 
-const operacion: fc.Arbitrary<OperacionDeConjunto> = fc.oneof(
+const operacion: fc.Arbitrary<OperacionComun> = fc.oneof(
   { weight: 6, arbitrary: fc.record({ tipo: fc.constant('meter' as const), valor: fc.nat(UNIVERSO - 1) }) },
   { weight: 3, arbitrary: fc.record({ tipo: fc.constant('quitar' as const), valor: fc.nat(UNIVERSO - 1) }) },
   {
@@ -113,6 +112,34 @@ test.prop(
   },
 );
 
+test.prop([fc.uniqueArray(fc.nat(UNIVERSO - 1), { maxLength: 40, size: 'max' })], { numRuns: 500 })(
+  'quitar los pares hace lo mismo que el bucle escrito sobre una lista cualquiera',
+  (valores) => {
+    const lleno = valores
+      .map((valor): Operacion => ({ tipo: 'meter', valor }))
+      .reduce(
+        (estado, una) => aplicarPlan(estado, planear(estado, una)),
+        iniciarConjunto(configuracion('disperso', false, 0)),
+      );
+    const esperada = [...valores];
+    for (let indice = 0; indice < esperada.length; indice += 1) {
+      if ((esperada[indice] ?? 1) % 2 !== 0) continue;
+      const ultimo = esperada.pop();
+      if (indice < esperada.length && ultimo !== undefined) esperada[indice] = ultimo;
+    }
+    const adelante = planear(lleno, { tipo: 'quitar-pares', sentido: 'adelante' });
+    expect(elementos(aplicarPlan(lleno, adelante))).toEqual(esperada);
+    expect(adelante.resultado).toMatchObject({ escapados: esperada.filter((valor) => valor % 2 === 0) });
+
+    const atras = planear(lleno, { tipo: 'quitar-pares', sentido: 'atras' });
+    const quedan = aplicarPlan(lleno, atras);
+    const impares = valores.filter((valor) => valor % 2 !== 0);
+    expect(new Set(elementos(quedan))).toEqual(new Set(impares));
+    expect(atras.resultado).toMatchObject({ escapados: [] });
+    invariantes(quedan, new Set(impares));
+  },
+);
+
 test.prop(
   [
     fc.integer({ min: 0, max: 8 }),
@@ -149,14 +176,15 @@ test.prop(
         expect(plan.resultado).toEqual({ tipo: 'creado', handle });
         emitidos.push(handle);
         vivos.add(ranura);
-      } else if (una.tipo === 'usar' || una.tipo === 'destruir') {
-        const vale = vivos.has(una.handle.ranura) && una.handle.generacion === actual(una.handle.ranura);
+      } else {
+        const { ranura: suya, generacion } = una.handle;
+        const vale = vivos.has(suya) && generacion === actual(suya);
         // Si la generación da la vuelta, un handle viejo vuelve a coincidir, y el modelo también lo dice.
         const esperado = una.tipo === 'usar' ? (vale ? 'vale' : 'no-vale') : vale ? 'destruido' : 'no-vale';
         expect(plan.resultado.tipo).toBe(esperado);
-        if (plan.resultado.tipo === 'destruido') {
-          vivos.delete(una.handle.ranura);
-          generaciones.set(una.handle.ranura, (actual(una.handle.ranura) + 1) % 2 ** bits);
+        if (esperado === 'destruido') {
+          vivos.delete(suya);
+          generaciones.set(suya, (actual(suya) + 1) % 2 ** bits);
         }
       }
       estado = aplicarPlan(estado, plan);

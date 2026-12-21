@@ -38,15 +38,15 @@ function sinSignos(escrita: string): string {
 
 /**
  * El inglés británico escribe distinto algunas terminaciones, y las dos formas aparecen en las obras del
- * libro: «behaviour» y «behavior», «optimisation» y «optimization». Se comparan como las americanas. Las
- * reglas piden delante una raíz de tres letras o una conocida, para no tocar «four», «rise» ni «filling».
+ * libro: «behaviour» y «behavior», «graph colouring» y «graph coloring». Se comparan como las americanas.
+ * Las reglas piden delante una raíz de tres letras o una conocida, para no tocar «four», «rise» ni «filling».
  */
 const BRITANICAS: readonly (readonly [RegExp, string])[] = [
-  [/(?<=\p{L}{3})our(s?)$/u, 'or$1'],
+  [/(?<=\p{L}{3})our(s|ed|ing|al|hood)?$/u, 'or$1'],
   [/(?<=\p{L}{3})is(e|es|ed|ing|er|ers|ation|ations)$/u, 'iz$1'],
   [/(?<=\p{L}{2})ys(e|es|ed|ing|er|ers)$/u, 'yz$1'],
-  [/^(model|label|signal|marshal|travel|cancel|tunnel|channel|level|fuel)l(ed|ing|er|ers)$/u, '$1$2'],
-  [/^(def|off|lic)ence(s?)$/u, '$1ense$2'],
+  [/(model|label|signal|marshal|travel|cancel|tunnel|channel|level|fuel)l(ed|ing|er|ers)$/u, '$1$2'],
+  [/(def|off|lic)ence/u, '$1ense'],
 ];
 
 function aLaAmericana(forma: string): string {
@@ -86,8 +86,7 @@ const MENOS_LETRAS_DE_UNA_RAIZ = 3;
  */
 export function raizDe(forma: string): string {
   let raiz = forma;
-  if (raiz.length >= MENOS_LETRAS_DE_UNA_RAIZ + 2 && raiz.endsWith('es')) raiz = raiz.slice(0, -2);
-  else if (raiz.length > MENOS_LETRAS_DE_UNA_RAIZ && /[^s]s$/u.test(raiz)) raiz = raiz.slice(0, -1);
+  if (raiz.length > MENOS_LETRAS_DE_UNA_RAIZ && /[^s]s$/u.test(raiz)) raiz = raiz.slice(0, -1);
   if (raiz.length > MENOS_LETRAS_DE_UNA_RAIZ && /[aeo]$/u.test(raiz)) raiz = raiz.slice(0, -1);
   return raiz;
 }

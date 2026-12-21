@@ -3,7 +3,8 @@
   "titulo": "El mismo bucle con volatile y sin él, en ensamblador",
   "archivos": [
     "esperar-sin.c",
-    "esperar-con.c"
+    "esperar-con.c",
+    "esperar-algo.c"
   ],
   "pasos": [
     {
@@ -80,6 +81,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "ret"
+        }
+      }
+    },
+    {
+      "id": "algo-en-c",
+      "titulo": "Esperar a que la palabra entera deje de ser 0, compilado como C",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -c esperar-algo.c -o algo.o && llvm-objdump -d --no-show-raw-insn algo.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bx"
         }
       }
     }

@@ -1,8 +1,8 @@
 {
   "id": "registros-del-hardware/espera",
-  "huella": "30c6523c61a4b2408352041847e0189c40d895c5ea41c6e11262ada2adfac4dd",
+  "huella": "55bf04e631433aa02e58dd8e92f6499cccc156a3aa41546e462f45b0501f253d",
   "huellas": {
-    "manifiesto": "a4c1796957368789939ed4feeef47609c56808157f64a3c8bb91de77bfa6d577",
+    "manifiesto": "d2d60430d39cde97f94a30e2d09391c40455d4f7b76e03f287e052f3d65d38b3",
     "archivos": [
       {
         "nombre": "esperar-sin.c",
@@ -11,10 +11,14 @@
       {
         "nombre": "esperar-con.c",
         "huella": "631875288fb92af305603f51d283844c9e0e840afc727bc18df4b719a43efdd8"
+      },
+      {
+        "nombre": "esperar-algo.c",
+        "huella": "2a634cf171cd0267dc4993866e243557e549d035f3866aed5d0056e411f5da22"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:57:23.068Z",
+  "ejecutado": "2026-12-21T23:29:51.499Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
@@ -79,6 +83,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "\ngcc.o:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n0000000000000000 <esperar>:\n   0:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "algo-en-c",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -c esperar-algo.c -o algo.o && llvm-objdump -d --no-show-raw-insn algo.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nalgo.o:\tfile format elf32-littlearm\n\nDisassembly of section .text:\n\n00000000 <esperar_algo>:\n       0:      \tbx\tlr\n",
       "errores": ""
     }
   ]

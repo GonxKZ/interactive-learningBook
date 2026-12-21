@@ -12,20 +12,19 @@ La línea 4 pone a 1 el bit 4 de algo llamado `RCC_APB2ENR`. La 5 guarda un núm
   <Opcion correcta>Cuatro</Opcion>
   <Respuesta>
   `RCC_APB2ENR |= 1u << 4` es una abreviatura de `RCC_APB2ENR = RCC_APB2ENR | 1u << 4`, así que lee la dirección, cambia un bit y vuelve a escribir en ella. Las otras dos solo escriben.
+
+  <Salida ejemplo="registros-del-hardware/placa" paso="encender" />
+
+  Ahí están los cuatro accesos, en orden, y al final la luz. De momento quédate con que el `|=` ha ido y ha vuelto, porque dentro de un rato nos va a costar un disgusto.
+
   </Respuesta>
 </Predice>
 
-<Salida ejemplo="registros-del-hardware/placa" paso="encender" />
-
-Ahí están los cuatro accesos, en orden, y al final la luz. De momento quédate con que el `|=` ha ido y ha vuelto, porque dentro de un rato nos va a costar un disgusto.
-
-<Nota titulo="De dónde ha salido esa lista">
+<Nota titulo="De dónde salen los accesos que verás">
 
 No teníamos la placa, así que hicimos una de mentira. El programa se compila sin cambiarle una letra y se ejecuta en un PC con Linux, pero las direcciones de los registros están cerradas con llave. Cada vez que el programa toca una, Linux lo detiene, nuestra placa apunta el acceso, hace lo que haría el periférico y lo deja seguir. Los accesos son los que el programa hace de verdad. Lo que pasa después (la luz, el reloj, los avisos) es un modelo nuestro, escrito a partir de la documentación, y no demuestra cómo se porta el chip. El código está en `placa.c`, en la misma carpeta que el ejemplo.
 
-Además lo hemos compilado para Cortex-M4 y lo hemos ejecutado en Unicorn, un emulador que interpreta las instrucciones de Arm una a una. Salen los mismos cuatro accesos.
-
-<Salida ejemplo="registros-del-hardware/en-cortex-m4" paso="traza-led" />
+Además lo hemos compilado para Cortex-M4 y lo hemos ejecutado en Unicorn, un emulador que interpreta las instrucciones de Arm una a una. Salen los mismos accesos y en el mismo orden.
 
 </Nota>
 
@@ -83,13 +82,17 @@ Ya puedes leer `led.c` línea a línea. Brown da la receta para cualquier perif�
 
 **El reloj.** Los biestables solo copian lo que tienen a la entrada en un flanco de reloj, y cada flanco gasta energía. Para no pagarla en circuitos que nadie usa, el chip arranca con el reloj de casi todos los periféricos cortado, y el programa lo da a los que necesita <F id="brown-2016-discovering-stm32" en="p. 61" />. El registro que lo hace se llama `RCC_APB2ENR` y tiene un bit por periférico. El del puerto C es el 4 <F id="brown-2016-discovering-stm32" en="p. 63, fig. 4.2" />.
 
-**La pata.** Al arrancar, casi todas las patas son entradas y no empujan corriente hacia ningún lado, para que no haya un cortocircuito si fuera hay otro chip empujando <F id="brown-2016-discovering-stm32" en="p. 63" />. Cada pata se configura con cuatro bits. `CRL` guarda los de las patas 0 a 7 y `CRH`, los de la 8 a la 15 <F id="brown-2016-discovering-stm32" en="p. 65" />. Un 4 deja la pata de entrada y un 1 la vuelve salida. En hexadecimal cada cifra son cuatro bits, así que `0x44444411` se lee de derecha a izquierda como una lista: la pata 8, salida; la 9, salida; las otras seis, como estaban.
+**La pata.** Al arrancar, casi todas las patas son entradas y no empujan corriente hacia ningún lado, para que no haya un cortocircuito si fuera hay otro chip empujando <F id="brown-2016-discovering-stm32" en="p. 63" />. Cada pata se configura con cuatro bits. `CRL` guarda los de las patas 0 a 7 y `CRH`, los de la 8 a la 15 <F id="brown-2016-discovering-stm32" en="p. 65" />. Un 4 deja la pata de entrada y un 1 la vuelve salida. En hexadecimal cada cifra son cuatro bits, así que `0x44444411` se lee de derecha a izquierda como una lista: la pata 8, de salida, la 9 también y las otras seis como estaban.
 
 Cámbialo tú. Si pones a 1 la tercera cifra por la derecha, la pata 10 pasa a ser salida.
 
 <Bytes valor={1145324561} tipo="uint32" editable />
 
 **El dato.** La luz azul está en la pata 8 y la verde, en la 9 <F id="brown-2016-discovering-stm32" en="p. 67" />. En `BSRR`, un 1 en uno de los 16 bits bajos sube la pata de ese número, y un 1 en uno de los 16 altos la baja. Por eso `1u << 8`, que vale 256, enciende la azul, y `1u << 24` la apaga.
+
+Esto es lo que hace el mismo programa en el emulador del Cortex-M4, instrucción a instrucción.
+
+<Salida ejemplo="registros-del-hardware/en-cortex-m4" paso="traza-led" />
 
 Ahora borra la primera línea. Es el descuido más corriente cuando se empieza con estos chips.
 
@@ -104,10 +107,11 @@ Ahora borra la primera línea. Es el descuido más corriente cuando se empieza c
   <Opcion salida="no pasa nada: el puerto C no tiene reloj">Termina sin quejarse y la luz sigue apagada</Opcion>
   <Respuesta>
   Las dos escrituras salen y llegan, y no hay nadie para recogerlas. Sin flanco de reloj, los biestables no copian.
+
+  <Salida ejemplo="registros-del-hardware/placa" paso="sin-reloj" />
+
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="registros-del-hardware/placa" paso="sin-reloj" />
 
 Brown lo cuenta como ejemplo de por qué un depurador no basta con estas cosas: si olvidas el reloj, el periférico «will do nothing in response to software commands», aunque el resto del programa esté perfecto <F id="brown-2016-discovering-stm32" en="p. 73" />. Tampoco es igual en todos los chips. En el TM4C123 de Valvano, tocar un puerto sin reloj sí provoca un fallo del bus <F id="valvano-2014-ebook-c06-ports-mmio" en="§6.3" />, y eso se agradece, porque un programa que se para se arregla antes que uno que calla.
 
@@ -134,16 +138,17 @@ La línea 11 le dice a nuestra placa que ejecute `otro` justo después de la pr�
   <Opcion>Encendida la verde y apagada la azul</Opcion>
   <Respuesta>
   `main` había leído `ODR` cuando la verde estaba apagada. Escribe los 32 bits que calculó entonces, y entre ellos va un 0 en el bit 9.
+
+  <Salida ejemplo="registros-del-hardware/placa" paso="carrera" />
+
+  Las líneas metidas hacia dentro son las de `otro`. La verde se enciende y, una escritura más tarde, se apaga. En el programa no hay ninguna línea que la apague, así que puedes leerlo diez veces y no encontrar nada raro.
+
   </Respuesta>
 </Predice>
 
-<Salida ejemplo="registros-del-hardware/placa" paso="carrera" />
-
-Las líneas metidas hacia dentro son las de `otro`. La verde se enciende y, una escritura más tarde, se apaga. En el programa no hay ninguna línea que la apague, así que puedes leerlo diez veces y no encontrar nada raro.
-
 <Instrumento id="ins-registro-de-perifericos" escena="carrera" />
 
-En el instrumento eliges tú cuándo entra la otra parte del programa. Prueba a colarla antes de la lectura, en medio y después de la escritura. Solo se pierde la luz en uno de los tres casos. Luego cambia los dos `|=` por escrituras en `BSRR` y vuelve a intentarlo. Ya no hay forma de perderla.
+En el instrumento, `LUCES` hace el papel de `ODR` y `PONER`, el de `BSRR`. Tú eliges cuándo entra la otra parte del programa. Cuélala antes de la lectura, en medio y después de la escritura, y verás que la verde solo se pierde en uno de los tres casos. Al lado está el mismo programa con `PONER`. Ahí no hay forma de perderla.
 
 `BSRR` se inventó para esto. Le dices qué patas quieres subir y cuáles bajar, y los ceros significan «esta déjala como esté». No hay lectura previa, luego no hay hueco por el que colarse. Valvano llama *friendly* al código que cambia solo los bits que le tocan <F id="valvano-2014-ebook-c06-ports-mmio" en="§6.3" />, y los registros como este sirven para escribirlo.
 
@@ -174,12 +179,15 @@ Hay dos avisos pendientes, el de la pata 0 y el de la 3. Ya has atendido el prim
   <Opcion salida="avisos que quedan: 0x00000000">No queda ninguno</Opcion>
   <Respuesta>
   El `|=` lee un 9, le añade un bit que ya estaba y escribe el 9. En ese registro, escribir un 9 quiere decir «borra el 0 y el 3».
+
+  <Salida ejemplo="registros-del-hardware/placa" paso="borrar-un-aviso" />
+
+  El aviso de la pata 3 se ha borrado sin que nadie lo atendiera. Alguien ha pulsado un botón y el aparato no ha hecho caso, una vez de cada mil, y no hay manera de repetirlo en el banco de pruebas.
+
   </Respuesta>
 </Predice>
 
-<Salida ejemplo="registros-del-hardware/placa" paso="borrar-un-aviso" />
-
-El aviso de la pata 3 se ha borrado sin que nadie lo atendiera. Alguien ha pulsado un botón y el aparato no ha hecho caso, una vez de cada mil, y no hay manera de repetirlo en el banco de pruebas. Lo correcto era una escritura simple, `EXTI_PR = 1u << 0`.
+Lo correcto era una escritura simple, `EXTI_PR = 1u << 0`.
 
 <Salida ejemplo="registros-del-hardware/placa" paso="borrar-solo-uno" />
 
@@ -214,12 +222,15 @@ Pregunta miles de veces, llega la letra, la siguiente lectura ve el bit y la fun
   <Opcion correcta>Una</Opcion>
   <Respuesta>
   Una, al principio, cuando todavía no había llegado nada. No vuelve a mirar.
+
+  <Salida ejemplo="registros-del-hardware/placa" paso="sin-volatile" />
+
+  La letra llega, el bit se pone a 1 y el programa no se entera.
+
   </Respuesta>
 </Predice>
 
-<Salida ejemplo="registros-del-hardware/placa" paso="sin-volatile" />
-
-La letra llega, el bit se pone a 1 y el programa no se entera. Para ver por qué, mira lo que ha escrito Clang para el Cortex-M4 con `-O1`, que ya hace lo mismo.
+Para ver por qué, mira lo que ha escrito Clang para el Cortex-M4 con `-O1`, que ya hace lo mismo.
 
 <Salida ejemplo="registros-del-hardware/espera" paso="sin-o1" />
 
@@ -241,9 +252,13 @@ No hay ni una lectura. La función vuelve de inmediato y el programa sigue como 
 
 <Salida ejemplo="registros-del-hardware/espera" paso="sin-en-cpp" />
 
-<Epi c="norma">C++ deja que el compilador dé por hecho que un hilo, tarde o temprano, terminará, llamará a la biblioteca para leer o escribir, tocará algo `volatile` o se sincronizará con otro</Epi> <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.2.3, párr. 1" />. Un bucle que da vueltas sin hacer ninguna de esas cosas, por tanto, tiene que acabar. Y si acaba, y no deja rastro, se puede quitar entero. C23 da un permiso parecido cuando la condición no es una constante <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.8.6.1, párr. 4" />, pero ni GCC ni Clang lo usan al compilar C. Si se lo pides a GCC con `-ffinite-loops`, el bucle desaparece también en C.
+<Epi c="norma">C++ deja que el compilador dé por hecho que un hilo, tarde o temprano, terminará, llamará a la biblioteca para leer o escribir, tocará algo `volatile` o se sincronizará con otro</Epi> <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.2.3, párr. 1" />. Un bucle que da vueltas sin hacer ninguna de esas cosas, por tanto, tiene que acabar. Y si acaba, y no deja rastro, se puede quitar entero. C23 da un permiso parecido cuando la condición no es una constante <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.8.6.1, párr. 4" />. GCC solo lo aprovecha en C si se lo pides con `-ffinite-loops`. Clang, a veces. Con nuestro bucle, que mira un bit, no lo hizo. Con este otro, que espera a que la palabra entera deje de ser 0, sí.
 
-O sea que el mismo error se presenta de tres maneras. Sin optimizar, funciona. En C con optimizaciones, se cuelga. En C++, no espera. Quien solo prueba la primera lo descubre el día de la entrega.
+<Codigo ejemplo="registros-del-hardware/espera" archivo="esperar-algo.c" />
+
+<Salida ejemplo="registros-del-hardware/espera" paso="algo-en-c" />
+
+O sea que el mismo error se presenta de tres maneras, y no puedes contar con ninguna. Sin optimizar, funciona. Optimizado, unas veces se cuelga y otras no espera. Quien solo prueba la primera lo descubre el día de la entrega.
 
 ## Qué promete volatile
 
@@ -264,6 +279,10 @@ Con la palabra puesta, el bucle es este.
 La lectura está en la dirección `8` y el salto `bpl 0x8` vuelve a ella. Tres instrucciones y una lectura por vuelta. En el emulador, en unas mil instrucciones, la versión con `volatile` miró el registro 333 veces y la otra, una.
 
 <Salida ejemplo="registros-del-hardware/en-cortex-m4" paso="traza-esperar" />
+
+Queda una manera más de engañarse. Aquí está el bucle sin la palabra, y la letra ya había llegado cuando el programa empezó a esperar.
+
+<Instrumento id="ins-registro-de-perifericos" escena="ya-estaba" />
 
 Hay un detalle en el que casi nadie repara. Sin `volatile`, Clang ha leído con `ldrb`, que trae un solo byte, aunque nosotros pedimos 32 bits. Ha visto que solo nos interesaba el bit 5 y ha hecho lo justo. Con `volatile` usa `ldr`, la palabra entera. Con memoria da igual, pero Gwyn recordaba que en aquellas máquinas algunos registros hacían cosas distintas según se leyera un byte o una palabra. <Epi c="implementacion">Qué cuenta exactamente como un acceso lo deja la norma en manos de cada compilador</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.4.1, párr. 8" />. En el comité se propuso obligar también al ancho y se dejó margen, porque no todas las implementaciones podían cumplirlo.
 
@@ -289,12 +308,15 @@ Los tres registros están declarados como variables `volatile` que existen en ot
   <Opcion salida="lee: restos de la trama anterior">Lo que había en `trama` antes del bucle</Opcion>
   <Respuesta>
   GCC ha arrancado el DMA antes de rellenar la trama.
+
+  <Salida ejemplo="registros-del-hardware/placa" paso="dma-o2" />
+
+  Por el cable sale la trama anterior.
+
   </Respuesta>
 </Predice>
 
-<Salida ejemplo="registros-del-hardware/placa" paso="dma-o2" />
-
-Por el cable sale la trama anterior. El ensamblador lo confiesa.
+El ensamblador lo confiesa.
 
 <Salida ejemplo="registros-del-hardware/placa" paso="dma-ensamblador" />
 

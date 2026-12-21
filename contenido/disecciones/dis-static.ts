@@ -93,7 +93,7 @@ const diseccion: Diseccion = {
       padre: null,
       nombre: 'Dentro de una función',
       categoria: 'norma',
-      queEs: 'La función que da números al azar, con su último número guardado dentro.',
+      queEs: 'La función que da números al azar, con el último resultado guardado dentro.',
       porQue:
         'Necesita recordar algo de una llamada a la siguiente sin dejarlo a la vista de todos. Vale en C y en C++.',
     },
@@ -117,8 +117,8 @@ const diseccion: Diseccion = {
       padre: 'dentro-de-una-funcion',
       nombre: '`x`',
       categoria: 'norma',
-      queEs: 'El último número de la secuencia. La llamada siguiente lo toma de aquí.',
-      porQue: 'La receta del generador empieza por «toma el último número que diste».',
+      queEs: 'El resto entero que salió la última vez. La llamada siguiente lo toma de aquí.',
+      porQue: 'La receta del generador empieza por «toma el resultado de la última vez».',
       termino: 'ambito',
     },
     {

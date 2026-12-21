@@ -21,7 +21,9 @@ describe('leyes del sorteo por clave', () => {
     },
   );
 
-  // Ji cuadrado con 9 grados de libertad: 27,88 deja fuera una de cada mil muestras uniformes.
+  // Ji cuadrado con 9 grados de libertad. Un sorteo uniforme pasa de 27,88 una vez de cada mil, y con 25
+  // muestras por ejecución la prueba fallaría sola cada cuarenta. De 60 no pasa ni una de cada mil millones,
+  // y un sorteo sesgado, que deja cajones vacíos o dobles, lo supera por cientos.
   test.prop([semillas, fc.constantFrom('mensaje-', 's', 'clave/', '')], { numRuns: 25 })(
     'reparte claves consecutivas por igual entre diez cajones',
     (semilla, prefijo) => {
@@ -33,7 +35,7 @@ describe('leyes del sorteo por clave', () => {
       }
       const esperado = muestras / 10;
       const ji = cajones.reduce((suma, cuenta) => suma + (cuenta - esperado) ** 2 / esperado, 0);
-      expect(ji).toBeLessThan(27.88);
+      expect(ji).toBeLessThan(60);
     },
   );
 });

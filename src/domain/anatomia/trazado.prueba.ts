@@ -154,6 +154,47 @@ describe('trazar un camino entre dos piezas', () => {
     ]);
   });
 
+  it('se unen por ese punto aunque un rótulo monte sobre el borde que comparten', () => {
+    const [izquierda, derecha] = [caja(0, 0, 40, 40), caja(40, 10, 40, 40)];
+    const [arriba, abajo] = [caja(0, 0, 40, 40), caja(10, 40, 40, 40)];
+    const enVertical = [caja(30, 12, 20, 26)];
+    const enHorizontal = [caja(12, 30, 26, 20)];
+    for (const [desde, hacia, obstaculos, junta] of [
+      [izquierda, derecha, enVertical, punto(40, 25)],
+      [derecha, izquierda, enVertical, punto(40, 25)],
+      [arriba, abajo, enHorizontal, punto(25, 40)],
+      [abajo, arriba, enHorizontal, punto(25, 40)],
+    ] as const) {
+      expect(trazarCamino(peticion({ desde, hacia, obstaculos }))).toEqual([junta, junta]);
+    }
+  });
+
+  it('una pared de lado a lado no se cruza ni en horizontal ni en vertical', () => {
+    const [oeste, este] = [caja(40, 100, 40, 40), caja(320, 160, 40, 40)];
+    const [norte, sur] = [caja(100, 20, 40, 40), caja(260, 240, 40, 40)];
+    const [enPie, tumbada] = [caja(180, 0, 40, 300), caja(0, 130, 400, 40)];
+    for (const [desde, hacia, pared] of [
+      [oeste, este, enPie],
+      [este, oeste, enPie],
+      [norte, sur, tumbada],
+      [sur, norte, tumbada],
+    ] as const) {
+      expect(trazarCamino(peticion({ desde, hacia, obstaculos: [pared] }))).toBeNull();
+    }
+  });
+
+  it('sale por un lado, fuera del centro, si por el centro no hay hueco', () => {
+    // Lo mismo que la prueba de la esquina, tumbado: el hueco está arriba, justo a la holgura.
+    const hacia = caja(0, 0, 40, 40);
+    const desde = caja(100, 0, 40, 40);
+    expect(trazarCamino(peticion({ desde, hacia, obstaculos: [caja(60, 8, 20, 30)] }))).toEqual([
+      punto(100, 4),
+      punto(40, 4),
+    ]);
+    const rodeo = trazarCamino(peticion({ desde, hacia, obstaculos: [caja(60, 6, 20, 30)] }));
+    expect(rodeo).toEqual([punto(120, 40), punto(120, 44), punto(20, 44), punto(20, 40)]);
+  });
+
   it('dos piezas que solo se tocan por una esquina no comparten borde: la línea da la vuelta', () => {
     const camino = trazarCamino(peticion({ desde: caja(0, 0, 40, 40), hacia: caja(40, 40, 40, 40) })) ?? [];
     expect(camino).toHaveLength(3);
@@ -347,6 +388,16 @@ describe('el verbo escrito sobre el camino', () => {
   it('en un camino con codos usa el tramo más largo', () => {
     const codo = [punto(0, 0), punto(0, 40), punto(200, 40)] as const;
     expect(colocarVerbo(codo, { ancho: 50, alto: 10 }, [], lienzo)).toEqual(caja(75, 35, 50, 10));
+  });
+
+  it('en un tramo de bajada va a media altura, y el tramo más largo gana aunque no sea el primero', () => {
+    const bajada = [punto(50, 50), punto(90, 50), punto(90, 250), punto(150, 250)] as const;
+    expect(colocarVerbo(bajada, { ancho: 30, alto: 10 }, [], lienzo)).toEqual(caja(75, 145, 30, 10));
+  });
+
+  it('entre dos tramos iguales, el primero', () => {
+    const igual = [punto(100, 100), punto(200, 100), punto(200, 200)] as const;
+    expect(colocarVerbo(igual, { ancho: 30, alto: 10 }, [], lienzo)).toEqual(caja(135, 95, 30, 10));
   });
 
   it('si no cabe en ningún sitio libre, no se coloca', () => {

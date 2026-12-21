@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { dosHilos, motorDeCuenta } from './_pruebas/cuenta.ts';
 import type { EscenarioDeCuenta } from './_pruebas/cuenta.ts';
-import { responderEscena } from './respuestas.ts';
+import { buscarRespuestaDeEscena, responderEscena } from './respuestas.ts';
 
 const siempreCuatro: NonNullable<EscenarioDeCuenta['prediccion']> = {
   pregunta: '¿Puede acabar la cuenta en algo distinto de cuatro?',
@@ -26,8 +26,22 @@ describe('la respuesta de una escena', () => {
     };
     expect(responderEscena(motorDeCuenta, enorme)).toEqual({
       clase: 'sin-respuesta',
-      motivo: '«dos-hilos» pasa por más de 10000 estados: acórtalo para poder mirarlos todos',
+      motivo:
+        '«dos-hilos» pasa por más de 10000 estados: acorta su horizonte o quita del estado lo que crece en cada paso',
     });
+  });
+
+  it('se puede buscar a ratos, para que el navegador siga atendiendo al lector', () => {
+    const escena = { ...dosHilos, prediccion: siempreCuatro };
+    const busqueda = buscarRespuestaDeEscena(motorDeCuenta, escena);
+    let tramos = 0;
+    let tramo = busqueda.next();
+    while (tramo.done !== true) {
+      tramos += 1;
+      tramo = busqueda.next();
+    }
+    expect(tramos).toBeGreaterThan(1);
+    expect(tramo.value).toEqual(responderEscena(motorDeCuenta, escena));
   });
 
   it('una escena que no pregunta nada no tiene respuesta', () => {

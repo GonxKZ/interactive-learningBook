@@ -54,7 +54,7 @@ const seguidos = CELDAS.slice(0, -1).map(({ i, j, byte }): Relacion => {
 const lamina: Lamina = {
   id: 'lam-matriz-de-tres-por-cuatro',
   titulo: 'Una matriz de tres filas y cuatro columnas',
-  pregunta: '¿Cómo se guarda `int m[3][4]`, y adónde lleva cada índice?',
+  pregunta: '¿Cómo se guarda una matriz de tres filas por cuatro columnas, y adónde lleva cada índice?',
   omite: [
     'La memoria no tiene filas ni columnas. El dibujo en tres filas es para verlo, y desplegado en una tira se ve cómo está de verdad.',
     'Los bytes están contados desde el principio de la matriz.',
@@ -251,7 +251,7 @@ const lamina: Lamina = {
   recorridos: [
     {
       id: 'del-nombre-al-numero',
-      titulo: 'Los pasos que hay en `m[1][2]`',
+      titulo: 'Del nombre de la matriz a uno de sus números',
       pasos: [
         { pieza: 'expresiones/m', texto: '`m` se convierte en la dirección de la fila 0.' },
         { pieza: 'expresiones/m-mas-uno', texto: 'Sumar 1 salta una fila, dieciséis bytes.' },

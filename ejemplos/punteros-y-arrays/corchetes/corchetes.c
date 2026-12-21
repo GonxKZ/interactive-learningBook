@@ -1,4 +1,4 @@
-// Cuatro maneras de escribir el mismo elemento, y un índice negativo que es correcto.
+// Cuatro maneras de escribir el mismo elemento, y un índice negativo.
 #include <stdio.h>
 
 int main(void) {

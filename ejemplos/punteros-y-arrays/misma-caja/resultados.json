@@ -1,16 +1,16 @@
 {
   "id": "punteros-y-arrays/misma-caja",
-  "huella": "24c4298e23a0c0780424a95793c2e380086ffd097a17a8bc91b2b388dced2f66",
+  "huella": "09550ed305a04872eb1039691a2c6222b1e3c33b63b32ff68ea325f6ccbf6aed",
   "huellas": {
     "manifiesto": "7358e106a2a555385c16f914666af3faf819454d0d0cfdba94090094d1fb58f2",
     "archivos": [
       {
         "nombre": "misma-caja.c",
-        "huella": "e5a53599218dc395cd6724bbf5bb3a1ca5bc33f5c5cb77931491f56cfbab7cff"
+        "huella": "b60f91eaeffcb3b2e4466ef0c52d31b5c72f5009c942f2ae76af3fd35bf997b0"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:52:49.968Z",
+  "ejecutado": "2026-12-21T23:38:49.646Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,7 +22,7 @@
       "orden": "gcc -std=c23 misma-caja.c -o misma-caja 2> avisos.txt; ./misma-caja",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "en main:  empieza en ‹A›, sizeof caja = 40\nen medir: empieza en ‹A›, sizeof caja = 8\n",
+      "salida": "en main:  ‹A›, sizeof caja = 40\nen medir: ‹A›, sizeof caja = 8\n",
       "errores": ""
     }
   ]

@@ -1,16 +1,16 @@
 {
   "id": "punteros-y-arrays/textos",
-  "huella": "af437595e2ed006190c15e70999d5c75e42f97effb45a5242b28bd04683cdd3f",
+  "huella": "e2e60b30dc7ee265280bc36c8b86813bd1487e801965cf034a4b21c7f1de72af",
   "huellas": {
     "manifiesto": "d8cb5e3c9dd8744ab239fd912b0d97504fcd6033c5d6916b16d7a0923d310e0f",
     "archivos": [
       {
         "nombre": "textos.c",
-        "huella": "e7a74e233da147d1c2066516a4c4b2a7349949fb8c0dc1b16acf80810008c0ba"
+        "huella": "ba24e161078542f9110413d5a7a577b7950b267c0ce2504bb874d9f7d04b6cb8"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:52:54.017Z",
+  "ejecutado": "2026-12-21T23:38:51.431Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

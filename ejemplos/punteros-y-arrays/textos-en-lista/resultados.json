@@ -1,6 +1,6 @@
 {
   "id": "punteros-y-arrays/textos-en-lista",
-  "huella": "33c39d274e005578ed05e31cb810036ac7ff96063e5b53fdecf4bf05e34d1bfd",
+  "huella": "40533cf9db8695b7330be64fa8ab1512fdbfeca29345c7298df1b6d3210cba69",
   "huellas": {
     "manifiesto": "07d1f638678d440b230531f8c8be3c586dd9d26db47cc441d8a2dbf331aeda68",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "argumentos.c",
-        "huella": "d59cd5a3a94b1a84ab8806608d710cb2f215b14c7bc6853bf6b5558b6332fda7"
+        "huella": "4dd7d994762bbcabfea982573e1721d24b152720c47a4400a0a03637ab7996ac"
       },
       {
         "nombre": "elegir.c",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:52:54.820Z",
+  "ejecutado": "2026-12-21T23:38:52.993Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

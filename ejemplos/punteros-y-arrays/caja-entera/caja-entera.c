@@ -1,4 +1,4 @@
-// a, &a[0] y &a dan la misma dirección. Al sumarles 1 se ve que no son lo mismo.
+// a y &a dan la misma dirección. Al sumarles 1 se ve que no son lo mismo.
 #include <stdio.h>
 
 int main(void) {

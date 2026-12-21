@@ -1,4 +1,4 @@
-// Con static, el 5 es un compromiso de quien llama, y Clang lo comprueba si puede.
+// Con static, el 5 es un compromiso de quien llama.
 #include <stdio.h>
 
 int suma(int v[static 5]) {

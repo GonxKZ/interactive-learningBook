@@ -1,4 +1,4 @@
-// Sumar un array llevando un puntero hasta la dirección que sigue al último elemento.
+// Sumar un array con un puntero que avanza hasta pasar del último.
 #include <stdio.h>
 
 int main(void) {

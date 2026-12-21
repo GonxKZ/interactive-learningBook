@@ -1,12 +1,12 @@
 {
   "id": "punteros-y-arrays/caja-entera",
-  "huella": "f4cebb34345242a833cf5eee3036b9664bc1f836923f5bb693523ee20e58e326",
+  "huella": "9c542d1bd1eac5b71259f74200e28370b960b931d908c449dd367e320227b21b",
   "huellas": {
     "manifiesto": "9f3d9e2fb7118c9c06e74820362d9994f789f5cbdae75dc3f092069977bafbc9",
     "archivos": [
       {
         "nombre": "caja-entera.c",
-        "huella": "5525bdae0154f0fac2634cf0508cc8ded20b3c8bc10dca4bae22a9a62dc12df1"
+        "huella": "996f0384df222952b23af34a7ba6e6ddb643075939f58123f9357319d0011a62"
       },
       {
         "nombre": "cinco-justas.c",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:52:47.359Z",
+  "ejecutado": "2026-12-21T23:38:47.602Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

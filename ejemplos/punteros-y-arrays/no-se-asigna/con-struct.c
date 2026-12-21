@@ -1,4 +1,4 @@
-// El mismo array, metido en una struct, sí se copia: al dar valor y al llamar a una función.
+// El mismo array, metido en una struct, sí se copia.
 #include <stdio.h>
 
 struct bolsa {

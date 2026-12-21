@@ -1,4 +1,4 @@
-// Cinco errores a propósito: al quejarse, el compilador dice el tipo de cada expresión.
+// Cinco errores a propósito, para que el compilador diga cada tipo.
 int main(void) {
   int a[10];
   char *p1 = a;

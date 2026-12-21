@@ -1,12 +1,12 @@
 {
   "id": "punteros-y-arrays/pregunta-el-tipo",
-  "huella": "fcd051587926d7ac81c031c432d2304c7e6fafc5486df581161bee87237704b0",
+  "huella": "be4a65dc004994b6baaa13626198a184b10b1babd95cbc7da7c37b20d4a0feaa",
   "huellas": {
     "manifiesto": "4b19446fe540f36f867e2cc14c1e59038b2db70b1f17241116b79e3a78f9423f",
     "archivos": [
       {
         "nombre": "tipos.c",
-        "huella": "cf5c0b5ee9db366575bf29d2cb9ce48b2e5d2a8d529798a151ffac2b6479f2ca"
+        "huella": "9555ffad6d60a8484ea2f03cde43f84959623b0cb566fe7d445eebc859c39f7c"
       },
       {
         "nombre": "suma-cero.c",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:55:22.412Z",
+  "ejecutado": "2026-12-21T23:38:50.634Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

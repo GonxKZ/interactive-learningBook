@@ -1,12 +1,12 @@
 {
   "id": "punteros-y-arrays/matriz",
-  "huella": "da71e1810ceb43c480c2f0d1c8369da0e41c9a41994ec4ffcf850220ad9be5f1",
+  "huella": "8ec3fdbfb534f44ca653608bd01266296e8806c9374ec28fb4b9c82bcd3d0470",
   "huellas": {
     "manifiesto": "b8cde52e9fff52ce7ca752530ae2578e3bbc60a46b2e0f369dfa5c8dd0327f52",
     "archivos": [
       {
         "nombre": "matriz.c",
-        "huella": "cc6ef393b3d1b2570418fddb3909143d034766cbe434e4cc24943db739d31811"
+        "huella": "ede09d42afd666df590377d4873bbad6e3e264c5d6ee0b594795631735ac0539"
       },
       {
         "nombre": "doble-puntero.c",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:52:49.627Z",
+  "ejecutado": "2026-12-21T23:38:49.683Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

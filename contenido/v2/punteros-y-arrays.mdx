@@ -190,7 +190,7 @@ El mismo `+ 1` avanza uno, cuatro u ocho bytes. El tipo del puntero es lo que de
 
 En x86-64 esa multiplicación suele salir gratis. Los modos de direccionamiento que conociste en <C id="leer-ensamblador">Leer ensamblador</C>, como `[rdi+rsi*4]`, multiplican por 1, 2, 4 u 8 dentro de la propia lectura.
 
-Prueba a mover los cuatro punteros de este instrumento a la vez. Los cuatro reciben la misma orden, y cada uno da un salto distinto.
+Prueba a mover a la vez los cuatro punteros de este instrumento. Todos reciben la misma orden, y no todos recorren los mismos bytes.
 
 <Instrumento id="ins-aritmetica-de-punteros" escena="mismo-paso-distinto-tamano" />
 
@@ -395,7 +395,7 @@ C no tiene matrices como cosa aparte. `int m[3][4]` es un array de tres elemento
 
 `m` se convierte en un puntero a su primer elemento, que es la fila 0. Por eso `m + 1` salta una fila entera, dieciséis bytes. `m[1]` es la fila 1, y como es un array se vuelve a convertir, ahora en un puntero a su primer entero. Por eso `m[1] + 1` solo avanza cuatro.
 
-<Codigo ejemplo="punteros-y-arrays/matriz" archivo="matriz.c" resalta="8,9,10" />
+<Codigo ejemplo="punteros-y-arrays/matriz" archivo="matriz.c" resalta="9,10,11" />
 
 <Salida ejemplo="punteros-y-arrays/matriz" paso="ejecutar" />
 

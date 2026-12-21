@@ -8,6 +8,7 @@ int main(void) {
   printf("justo:   sizeof %zu, strlen %zu\n", sizeof justo, strlen(justo));
   printf("holgado: sizeof %zu, strlen %zu\n", sizeof holgado, strlen(holgado));
   justo[2] = '\0';
-  printf("justo[2] = 0: sizeof %zu, strlen %zu, %s\n", sizeof justo, strlen(justo), justo);
+  printf("justo[2] = 0: sizeof %zu, strlen %zu, %s\n",
+         sizeof justo, strlen(justo), justo);
   return 0;
 }

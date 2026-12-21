@@ -1,6 +1,6 @@
 {
   "id": "punteros-y-arrays/no-se-asigna",
-  "huella": "29ef1d58fd0bd52c6f47633c4fba1e297c6665c635465992ba793ec40178880e",
+  "huella": "aa6ba7f26a1db9e23d36d9bc313239a428818230ab6e6704b67fa4c421333ca4",
   "huellas": {
     "manifiesto": "d2d6100e9fd3f35ffc7d223ff621afc8a8b8a12a80b8422b42faa080a8ff03c9",
     "archivos": [
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "con-struct.c",
-        "huella": "abd59dc15510c5816e030f9af18683c5a89c8472c5172efacb41e12fced850d3"
+        "huella": "2c4fb2952e9967e78545743faf94b8092d9e2d5e3acd24f5caa8888913225450"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:52:50.517Z",
+  "ejecutado": "2026-12-21T23:38:50.434Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

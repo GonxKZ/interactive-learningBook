@@ -1,6 +1,6 @@
 {
   "id": "punteros-y-arrays/restrict",
-  "huella": "783d244169d1edb4dda30df4aca6189dbffc98d5e0866d52326f64e08fc006f2",
+  "huella": "d359413f42a19ee98709b35f8c8d40e16d4f2b3187e88f9e4296326464998687",
   "huellas": {
     "manifiesto": "99c2aa2e16c90a71618c6f25e1188b800ce8f956b18dbd5c74d0fa7b6c809b98",
     "archivos": [
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "sumar.c",
-        "huella": "e6446e0b6954150b72c7cba79d18736182cf869597316f17d661c407f4e0dbe6"
+        "huella": "f7edf831a2bd04dabb0c30673f2bec936a91a7da3a55ca06bb309071c4f744d0"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:53:04.124Z",
+  "ejecutado": "2026-12-21T23:38:52.292Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",

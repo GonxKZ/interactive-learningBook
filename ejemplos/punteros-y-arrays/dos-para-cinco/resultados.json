@@ -1,6 +1,6 @@
 {
   "id": "punteros-y-arrays/dos-para-cinco",
-  "huella": "572f72fcfd52aa3b94748e883c3d439f1048f6532aca44314706cfad9712134f",
+  "huella": "d0d99ec00dd3ca379195b1fb86087c69816f88a494b44bf6c648ec5e8c314913",
   "huellas": {
     "manifiesto": "4c141615430d8cb44e68207d8b92f3e5cb7f67a931c5e4157883b274ff39fc9a",
     "archivos": [
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "con-static.c",
-        "huella": "2d63a10fda455b10056d3e2cb9fe072defe796eeeadb6676c10cdef04dddad35"
+        "huella": "100d55b5cc1290cb1b0f0ec2a16aab8b1f26a1e43f2e25dced16f228fc769e80"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:52:48.480Z",
+  "ejecutado": "2026-12-21T23:38:49.164Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",

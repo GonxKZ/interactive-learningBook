@@ -1,4 +1,4 @@
-// Dos funciones con el mismo cuerpo. La segunda promete que n no está dentro de v.
+// El mismo cuerpo dos veces. La segunda promete que n no está en v.
 void sumar(int *v, int *n, int cuantos) {
   for (int i = 0; i < cuantos; i++) {
     v[i] += *n;

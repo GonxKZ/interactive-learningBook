@@ -53,7 +53,7 @@ const seguidos: readonly Relacion[] = VALORES.map((_, i) => ({
 const lamina: Lamina = {
   id: 'lam-array-y-puntero-al-primero',
   titulo: 'Un array, y los punteros que se sacan de él',
-  pregunta: '¿Qué hay en la memoria cuando se declara `int a[10]`, y qué se calcula al vuelo?',
+  pregunta: '¿Qué hay en la memoria cuando se declara un array de diez enteros, y qué se calcula al vuelo?',
   omite: [
     'Las direcciones están contadas desde el principio del array. En un programa de verdad son números como `0x7ffd3a10`, distintos en cada ejecución.',
     'Solo `a[1]` se abre hasta los bytes. Los otros nueve elementos están hechos igual.',

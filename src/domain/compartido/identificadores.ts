@@ -34,7 +34,7 @@ export type IdLamina = `lam-${string}`;
 export type IdDiseccion = `dis-${string}`;
 export type IdSecuencia = `sec-${string}`;
 export type IdEcuacion = `ec-${string}`;
-/** Simulación pequeña, propia de un capítulo, con el mismo contrato que un laboratorio. */
+/** Simulación pequeña, propia de un capítulo. Es una sola mesa, con el mismo contrato que las de un laboratorio. */
 export type IdInstrumento = `ins-${string}`;
 
 /** Lugar exacto de una obra del catálogo en el que se apoya una afirmación. */
@@ -62,7 +62,13 @@ export const LABORATORIOS = [
   'lab12',
 ] as const;
 export type IdLaboratorio = (typeof LABORATORIOS)[number];
-export type IdMotor = IdLaboratorio | IdInstrumento;
+/**
+ * Una de las mesas de un laboratorio: «lab02/cache» es la carpeta `lab02/cache/`. Cada mesa tiene su motor,
+ * sus escenas y su vista. El plan y los capítulos nombran el laboratorio, nunca la mesa.
+ */
+export type IdMesa = `${IdLaboratorio}/${string}`;
+/** Lo que tiene un motor propio: una mesa de un laboratorio o un instrumento. */
+export type IdMotor = IdMesa | IdInstrumento;
 
 export const MITOS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] as const;
 export type IdMito = (typeof MITOS)[number];
@@ -126,6 +132,15 @@ export function esNombreEstable(valor: string): boolean {
 
 export function esIdLaboratorio(valor: string): valor is IdLaboratorio {
   return LABORATORIOS.some((id) => id === valor);
+}
+
+export function esIdMesa(valor: string): valor is IdMesa {
+  const barra = valor.indexOf('/');
+  return barra !== -1 && esIdLaboratorio(valor.slice(0, barra)) && esNombreEstable(valor.slice(barra + 1));
+}
+
+export function esIdInstrumento(valor: string): valor is IdInstrumento {
+  return valor.startsWith('ins-') && esNombreEstable(valor);
 }
 
 export function esIdMito(valor: number): valor is IdMito {

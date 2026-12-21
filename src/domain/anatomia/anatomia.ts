@@ -53,6 +53,23 @@ export interface Familia {
   readonly seDistinguenPor: string;
 }
 
+/** «64 conjuntos», «320 entradas»: cuántas cosas iguales y cómo se llaman, en plural. */
+export interface Cuantos {
+  readonly cuantos: number;
+  readonly de: string;
+}
+
+/** Un sitio en algo que se mide: un bit, un byte, o una dirección escrita en hexadecimal. */
+export type Lugar = number | `0x${string}`;
+
+/** El trozo que ocupa una pieza de algo que se mide. Los dos extremos están dentro. */
+export interface Tramo {
+  /** Qué se mide: «bits de la dirección», «direcciones del proceso». Las piezas que lo comparten van en la misma regla. */
+  readonly regla: string;
+  readonly desde: Lugar;
+  readonly hasta: Lugar;
+}
+
 export interface Pieza extends FichaDePieza {
   readonly categoria: CategoriaEpistemica;
   /** Qué es, en una frase que entienda quien nunca ha oído el nombre. */
@@ -64,6 +81,13 @@ export interface Pieza extends FichaDePieza {
   /** Todo lo demás que merece la pena saber, párrafo a párrafo. */
   readonly detalle?: readonly string[];
   readonly familia?: Familia;
+  /**
+   * Lo que cabe en ella, de fuera adentro: 64 conjuntos, de 8 vías, de 64 bytes. El dibujo enseña las que
+   * son de verdad, una por una si hace falta.
+   */
+  readonly cabida?: readonly [Cuantos, ...Cuantos[]];
+  /** Qué trozo ocupa de lo que la contiene: los bits 6 a 11, o de una dirección a otra. Se dibuja a escala. */
+  readonly ocupa?: Tramo;
 }
 
 export interface PasoDeRecorrido {

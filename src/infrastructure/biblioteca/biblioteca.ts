@@ -56,10 +56,14 @@ export async function cargarBiblioteca(
   return { modo, ...preparada.valor };
 }
 
+/** Variable de entorno en la que `integraciones/biblioteca.ts` deja dicho el modo que ha comprobado. */
+export const MODO_DE_LA_BIBLIOTECA = 'ESTRATOS_BIBLIOTECA';
+
 let abierta: Promise<BibliotecaAbierta> | undefined;
 
 /** La biblioteca de esta construcción. La primera llamada la abre; las demás reciben la misma. */
 export function abrirBiblioteca(): Promise<BibliotecaAbierta> {
-  abierta ??= cargarBiblioteca(process.cwd());
+  const modo = process.env[MODO_DE_LA_BIBLIOTECA] === 'completa' ? 'completa' : 'instantanea';
+  abierta ??= cargarBiblioteca(process.cwd(), modo);
   return abierta;
 }

@@ -4,15 +4,13 @@
  */
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { leerPedido } from '#aplicacion/documentos/pedido.ts';
-import { esDeEstaMaquina } from './acceso.ts';
+import { documentoPedido, leerPedido } from '#aplicacion/documentos/pedido.ts';
 import { prepararDocumentos } from './documentos.ts';
 import type { DocumentosEnDisco } from './documentos.ts';
-import { entregarTexto } from './entregar.ts';
+import { cortar, entregarTexto, rechazar } from './entregar.ts';
 import { prepararEstaticos } from './estaticos.ts';
 
 const ESTA_MAQUINA = '127.0.0.1';
-const DOCUMENTOS = 'documentos/';
 
 export interface OpcionesDelServidor {
   /** Carpeta del libro construido. */
@@ -35,34 +33,21 @@ export async function servir({ sitio, puerto, documentos }: OpcionesDelServidor)
   const entregarDocumento = documentos === null ? null : await prepararDocumentos(documentos);
 
   async function contestar(peticion: IncomingMessage, respuesta: ServerResponse): Promise<void> {
-    if (!esDeEstaMaquina(peticion)) {
-      entregarTexto(respuesta, 403, 'Este servidor solo contesta a esta máquina.');
-      return;
-    }
-    if (peticion.method !== 'GET' && peticion.method !== 'HEAD') {
-      entregarTexto(respuesta, 405, 'Aquí solo se puede leer.', { allow: 'GET, HEAD' });
-      return;
-    }
+    if (rechazar(peticion, respuesta)) return;
     const pedido = leerPedido(peticion.url ?? '');
     if (pedido === null) {
       entregarTexto(respuesta, 400, 'La dirección no es correcta.');
       return;
     }
-    const { ruta, carpeta } = pedido;
-    if (!ruta.startsWith(DOCUMENTOS)) {
-      await estaticos.entregar(peticion, respuesta, pedido);
-      return;
-    }
-    const entregado =
-      !carpeta && (await entregarDocumento?.(peticion, respuesta, ruta.slice(DOCUMENTOS.length)));
-    if (entregado !== true) await estaticos.entregar(peticion, respuesta, null);
+    const documento = documentoPedido(pedido, '/');
+    if (documento === null) await estaticos.entregar(peticion, respuesta, pedido);
+    else if ((await entregarDocumento?.(peticion, respuesta, documento)) !== true)
+      await estaticos.entregar(peticion, respuesta, null);
   }
 
   const servidor = createServer((peticion, respuesta) => {
     contestar(peticion, respuesta).catch(() => {
-      // Quien pedía se ha ido a medias, o el archivo ha desaparecido mientras se leía.
-      if (respuesta.headersSent) respuesta.destroy();
-      else entregarTexto(respuesta, 500, 'No se ha podido leer.');
+      cortar(respuesta);
     });
   });
   await new Promise<void>((listo, fallo) => {

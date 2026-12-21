@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { conObra, DATOS } from '#dominio/hipergrafo/_pruebas/datos.ts';
 import type { DatosOriginales } from '#dominio/hipergrafo/original.ts';
 import { repositorioDePrueba } from './_pruebas/repositorio.ts';
@@ -108,5 +108,20 @@ describe('abrir la biblioteca', () => {
     const segunda = abrirBiblioteca();
     expect(segunda).toBe(primera);
     primera.catch(() => undefined);
+  });
+
+  it.each([
+    ['completa', 'completa'],
+    ['instantanea', 'instantanea'],
+    ['otra cosa', 'instantanea'],
+  ])('si la integración ha dejado dicho «%s», el modo es «%s»', async (dicho, modo) => {
+    vi.resetModules();
+    vi.stubEnv('ESTRATOS_BIBLIOTECA', dicho);
+    try {
+      const modulo = await import('./biblioteca.ts');
+      expect((await modulo.abrirBiblioteca()).modo).toBe(modo);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

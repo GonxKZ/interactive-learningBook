@@ -39,6 +39,17 @@ export function leerPedido(direccion: string): Pedido | null {
 }
 
 /**
+ * El documento de la biblioteca que se pide, por su ruta, o `null` si se pide otra cosa. `base` es la
+ * dirección de la que cuelga el libro, con barra final o sin ella. Una dirección acabada en barra pide una
+ * carpeta, y las carpetas no se enseñan: es un documento que no existe.
+ */
+export function documentoPedido({ ruta, carpeta }: Pedido, base: string): string | null {
+  const inicio = `${base.replace(/\/$/u, '')}/documentos/`.slice(1);
+  if (!ruta.startsWith(inicio)) return null;
+  return carpeta ? `${ruta.slice(inicio.length)}/` : ruta.slice(inicio.length);
+}
+
+/**
  * Si la cabecera `Host` nombra esta máquina. Una página de fuera puede hacer que su dominio resuelva a
  * 127.0.0.1 y pedir documentos como si fueran suyos; al mirar el nombre que trae, se queda sin nada.
  */

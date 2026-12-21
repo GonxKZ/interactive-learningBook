@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { esAnfitrionLocal, leerPedido } from './pedido.ts';
+import { documentoPedido, esAnfitrionLocal, leerPedido } from './pedido.ts';
 
 describe('la dirección de una petición', () => {
   it.each([
@@ -40,6 +40,26 @@ describe('la dirección de una petición', () => {
     ['con unidad de disco', '/C:/a'],
   ])('rechaza la dirección %s', (_, direccion) => {
     expect(leerPedido(direccion)).toBeNull();
+  });
+});
+
+describe('el documento que se pide', () => {
+  const pedido = (ruta: string, carpeta = false) => ({ ruta, carpeta, consulta: '' });
+
+  it('es lo que va detrás de «documentos»', () => {
+    expect(documentoPedido(pedido('documentos/01_a/uno.pdf'), '/')).toBe('01_a/uno.pdf');
+    expect(documentoPedido(pedido('estratos/documentos/uno.pdf'), '/estratos')).toBe('uno.pdf');
+    expect(documentoPedido(pedido('estratos/documentos/uno.pdf'), '/estratos/')).toBe('uno.pdf');
+  });
+
+  it('una carpeta de documentos no es ninguno', () => {
+    expect(documentoPedido(pedido('documentos/01_a', true), '/')).toBe('01_a/');
+  });
+
+  it('lo que no empieza así no pide un documento', () => {
+    for (const ruta of ['documentos', 'documentos.html', 'biblioteca/documentos/uno.pdf', ''])
+      expect(documentoPedido(pedido(ruta), '/')).toBeNull();
+    expect(documentoPedido(pedido('documentos/uno.pdf'), '/estratos')).toBeNull();
   });
 });
 

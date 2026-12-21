@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { appendFile, readdir, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { join } from 'node:path';
@@ -274,7 +275,7 @@ describe('quién puede pedir y qué', () => {
 });
 
 describe('muchas peticiones a la vez', () => {
-  it('no se mezclan, y ningún archivo se queda abierto', async () => {
+  it.skipIf(!existsSync('/proc/self/fd'))('no se mezclan, y ningún archivo se queda abierto', async () => {
     const abiertos = async (): Promise<number> => (await readdir('/proc/self/fd')).length;
     const antes = await abiertos();
     const respuestas = await Promise.all(

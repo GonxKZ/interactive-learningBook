@@ -2,6 +2,7 @@
 import type { IncomingMessage, OutgoingHttpHeaders, ServerResponse } from 'node:http';
 import { pipeline } from 'node:stream/promises';
 import { coincideLaEtiqueta, leerRango } from '#aplicacion/documentos/respuesta.ts';
+import { esDeEstaMaquina } from './acceso.ts';
 import type { ArchivoAbierto } from './archivos.ts';
 
 /**
@@ -32,6 +33,25 @@ export function entregarTexto(
     ...cabeceras,
   });
   respuesta.end(texto);
+}
+
+/** Contesta que no a quien no es de esta máquina o no viene a leer. Devuelve si ha contestado. */
+export function rechazar(peticion: IncomingMessage, respuesta: ServerResponse): boolean {
+  if (!esDeEstaMaquina(peticion)) {
+    entregarTexto(respuesta, 403, 'Este servidor solo contesta a esta máquina.');
+    return true;
+  }
+  if (peticion.method !== 'GET' && peticion.method !== 'HEAD') {
+    entregarTexto(respuesta, 405, 'Aquí solo se puede leer.', { allow: 'GET, HEAD' });
+    return true;
+  }
+  return false;
+}
+
+/** Quien pedía se ha ido a medias, o el archivo ha desaparecido mientras se leía. */
+export function cortar(respuesta: ServerResponse): void {
+  if (respuesta.headersSent) respuesta.destroy();
+  else entregarTexto(respuesta, 500, 'No se ha podido leer.');
 }
 
 /** Lo que ya está en memoria, como una página comprimida. */

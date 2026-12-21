@@ -1,0 +1,145 @@
+[
+  {
+    "id": "ms-1968-conway-law",
+    "campo": "mechanism_or_pattern",
+    "clase": "errata",
+    "dice": "Homomorfismo entre la estructura de comunicacion de la organizacion y los modulos/interfaces del sistema diseno (Conway 1968).",
+    "debeDecir": "Homomorfismo entre la estructura de comunicación de la organización y los módulos/interfaces del sistema diseñado (Conway 1968).",
+    "motivo": "Faltaba una sílaba: «diseno» por «diseñado».",
+    "fuentes": []
+  },
+  {
+    "id": "ms-1968-dijkstra-structured-programming",
+    "campo": "new_limit_or_cost",
+    "clase": "errata",
+    "dice": "Sobremdularizar sin criterio de cambio introduce capas de indireccion innecesarias.",
+    "debeDecir": "Sobremodularizar sin criterio de cambio introduce capas de indirección innecesarias.",
+    "motivo": "Faltaba una «o»: «Sobremdularizar».",
+    "fuentes": []
+  },
+  {
+    "id": "ms-1968-thompson-regex-nfa",
+    "campo": "new_limit_or_cost",
+    "clase": "errata",
+    "dice": "No soporta retroreferencias (backreferences) sin abandonar la complejidad lineal garantizada.",
+    "debeDecir": "No soporta retrorreferencias (backreferences) sin abandonar la complejidad lineal garantizada.",
+    "motivo": "La «r» de «referencias» se dobla al quedar entre vocales: «retrorreferencias».",
+    "fuentes": []
+  },
+  {
+    "id": "ms-1973-liu-layland-real-time",
+    "campo": "previous_problem",
+    "clase": "errata",
+    "dice": "En sistemas criticos (avionica, control industrial) el rendimiento medio no basta: incumplir un plazo (deadline) constituye un fallo catastofico.",
+    "debeDecir": "En sistemas críticos (aviónica, control industrial) el rendimiento medio no basta: incumplir un plazo (deadline) constituye un fallo catastrófico.",
+    "motivo": "Faltaba una «r»: «catastófico».",
+    "fuentes": []
+  },
+  {
+    "id": "ms-2002-superpages-tlb",
+    "campo": "mechanism_or_pattern",
+    "clase": "errata",
+    "dice": "Promocion y democion transparente de paginas grandes (2 MiB / 1 GiB) con reserva de contiguedad fisica (Navarro et al. 2002).",
+    "debeDecir": "Promoción y democión transparente de páginas grandes (2 MiB / 1 GiB) con reserva de contigüidad física (Navarro et al. 2002).",
+    "motivo": "Faltaban una «i» y la diéresis: «contiguedad» por «contigüidad».",
+    "fuentes": []
+  },
+  {
+    "id": "ms-2007-cap-dynamo-crdts-distributed-data",
+    "campo": "mechanism_or_pattern",
+    "clase": "errata",
+    "dice": "Particionado por consistent hashing, quorums descuidados + relojes vectoriales (Dynamo 2007) y tipos replicados sin conflictos con semireticulos matematicos (CRDTs, Shapiro 2011).",
+    "debeDecir": "Particionado por consistent hashing, quorums descuidados + relojes vectoriales (Dynamo 2007) y tipos replicados sin conflictos con semirretículos matemáticos (CRDTs, Shapiro 2011).",
+    "motivo": "La «r» de «retículos» se dobla al quedar entre vocales: «semirretículos».",
+    "fuentes": []
+  },
+  {
+    "id": "ms-2023-rust-atomics-and-locks-concurrency",
+    "campo": "what_it_solved",
+    "clase": "errata",
+    "dice": "Tende el puente didactico exacto entre ownership de Rust, modelo de memoria C++11/20, hardware multiprocesador y kernel SO.",
+    "debeDecir": "Tiende el puente didáctico exacto entre ownership de Rust, modelo de memoria C++11/20, hardware multiprocesador y kernel SO.",
+    "motivo": "Faltaba una «i»: «Tende» por «Tiende».",
+    "fuentes": []
+  },
+  {
+    "id": "ms-1960-mccarthy-lisp-gc",
+    "campo": "what_it_solved",
+    "clase": "contenido",
+    "dice": "Inauguro la programacion funcional, las macros higienicas/homoiconicas y la gestion automatica de memoria.",
+    "debeDecir": "Inauguró la programación funcional, los programas que son datos del propio lenguaje y la gestión automática de memoria.",
+    "motivo": "Ni el artículo de 1960 ni la historia de Lisp de 1979 hablan de macros, y las macros higiénicas llegaron con Scheme: «Scheme became the first programming language to support hygienic macros» (R7RS). Lo que sí cuenta McCarthy en 1979 entre las ideas de Lisp es «the representation of LISP programs as LISP data».",
+    "fuentes": [
+      "05-1960-mccarthy-recursive-functions-symbolic-expressions",
+      "05-1979-mccarthy-hopl1-history-of-lisp",
+      "05-2013-shinn-cowan-gleckler-r7rs-scheme-report"
+    ]
+  },
+  {
+    "id": "ms-1973-hoare-hints-pl-design",
+    "campo": "title",
+    "clase": "contenido",
+    "dice": "Principios de diseno de lenguajes: simplicidad, seguridad y el 'error del billon de dolares'",
+    "debeDecir": "Principios de diseño de lenguajes: simplicidad, seguridad y el peligro de las referencias",
+    "motivo": "El texto de 1973 no habla de ningún «error del billón de dólares»: no contiene «billion», «dollar» ni «null». Lo que critica son las referencias y los punteros en general: «References are like jumps, leading wildly from one part of a data structure to another». Además, «billion» son mil millones, no un billón.",
+    "fuentes": ["05-1973-hoare-hints-on-programming-language-design"]
+  },
+  {
+    "id": "ms-1973-hoare-hints-pl-design",
+    "campo": "previous_problem",
+    "clase": "contenido",
+    "dice": "Los comites de lenguajes acumulaban caracteristicas complejas, conversiones peligrosas y punteros nulos sin analizar su coste de fiabilidad.",
+    "debeDecir": "Los comités de lenguajes acumulaban características complejas, conversiones peligrosas, referencias y punteros sin analizar su coste de fiabilidad.",
+    "motivo": "El texto de 1973 no habla de punteros nulos: no contiene «null». Lo que critica es meter en el lenguaje referencias y punteros como datos que se pueden asignar: «introducing the concept of reference, pointer, or indirect address into the language as an assignable item of data».",
+    "fuentes": ["05-1973-hoare-hints-on-programming-language-design"]
+  },
+  {
+    "id": "ms-1974-ritchie-thompson-unix",
+    "campo": "previous_problem",
+    "clase": "contenido",
+    "dice": "Los sistemas operativos previos (como Multics) eran complejos, pesados y ligados a ensamblador propietario.",
+    "debeDecir": "Los sistemas operativos previos (como Multics) eran complejos y pesados, y las primeras versiones del propio UNIX estaban escritas en ensamblador.",
+    "motivo": "Multics no estaba ligado al ensamblador: se escribió casi entero en PL/I, «the implementation language of Multics» (Ritchie, 1993). Lo que empezó en ensamblador fue UNIX, que se reescribió en C en el verano de 1973 (Ritchie y Thompson, 1974).",
+    "fuentes": ["05-1993-ritchie-hopl2-development-of-c-language-pdf", "03-paper-1974-ritchie-unix-1974"]
+  },
+  {
+    "id": "ms-1981-gray-transactions-aries",
+    "campo": "new_limit_or_cost",
+    "clase": "contenido",
+    "dice": "El bloqueo distribuido en dos fases (2PC) escala mal entre datacenters y queda vulnerable a fallos de red (motivando Sagas y consenso).",
+    "debeDecir": "La confirmación distribuida en dos fases (2PC) escala mal entre datacenters y queda vulnerable a fallos de red (motivando Sagas y consenso).",
+    "motivo": "2PC es la confirmación en dos fases (two-phase commit), no el bloqueo en dos fases, que es otro protocolo (2PL). Gray lo llama «two-phase commit protocol» en 1981, y Gray y Lamport (2004) y Helland (2007) explican que se bloquea si falla el coordinador o un nodo.",
+    "fuentes": [
+      "16_pap_1981_gray_transaction_concept_virtues_limitations",
+      "16_pap_2004_gray_lamport_consensus_on_transaction_commit_paxos_commit",
+      "16_pap_2007_helland_life_beyond_distributed_transactions_cidr"
+    ]
+  },
+  {
+    "id": "ms-1987-peyton-jones-fp-implementation",
+    "campo": "mechanism_or_pattern",
+    "clase": "contenido",
+    "dice": "Traduccion a supercombinadores, G-machine y Spineless Tagless G-machine (STG) sobre codigo C/LLVM (Simon Peyton Jones 1987-1992).",
+    "debeDecir": "Traducción a supercombinadores, G-machine y Spineless Tagless G-machine (STG) sobre código C (Simon Peyton Jones 1987-1992).",
+    "motivo": "LLVM todavía no existía: es de Lattner y Adve, 2004, y no aparece en ninguno de los dos libros del hito.",
+    "fuentes": ["06-2004-lattner-adve-llvm-cgo"]
+  },
+  {
+    "id": "ms-1989-hill-smith-cache-associativity",
+    "campo": "what_it_solved",
+    "clase": "contenido",
+    "dice": "Cuantifico el compromiso entre latencia de impacto, asociatividad y fallos de conflicto por aliasing de direcciones.",
+    "debeDecir": "Cuantificó cuánto suben los fallos al reducir la asociatividad: en sus datos, alrededor de un 5, un 10 y un 30 % al pasar de ocho vías a cuatro, de cuatro a dos y de dos a correspondencia directa. La causa principal son los fallos de conflicto: demasiados bloques activos van a parar a una parte de los conjuntos.",
+    "motivo": "«Latencia de impacto» es un calco de «hit latency», que en español es tiempo de acierto. Pero el artículo no cuantifica ese tiempo: lo que mide es cuánto sube la tasa de fallos al bajar la asociatividad («relative miss ratio increases in our data of respectively about 5, 10, and 30 percent», p. 1612), y el tiempo de acceso lo deja para otros trabajos (p. 1628).",
+    "fuentes": ["hill-smith-1989-cache-associativity"]
+  },
+  {
+    "id": "ms-1991-herlihy-linearizability-waitfree",
+    "campo": "what_it_solved",
+    "clase": "contenido",
+    "dice": "Clasifico con rigor wait-free, lock-free y obstruction-free como garantias de progreso y dio algoritmos concurrentes escalables.",
+    "debeDecir": "Clasificó con rigor wait-free y lock-free como garantías de progreso y dio algoritmos concurrentes escalables. La tercera garantía, obstruction-free, llegó en 2003.",
+    "motivo": "Obstruction-free lo definieron Herlihy, Luchangco y Moir en 2003, después de todas las obras del hito (1990-2001): «We introduce obstruction-freedom, a new nonblocking property».",
+    "fuentes": ["herlihy-2003-obstruction-free"]
+  }
+]

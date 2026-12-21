@@ -1,0 +1,20 @@
+{
+  "id": "muestras/panico",
+  "titulo": "Rust se niega",
+  "archivos": ["turnos.rs"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar con rustc",
+      "orden": "rustc --edition 2024 turnos.rs",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "./turnos",
+      "espera": { "clase": "termina-con", "codigo": 101, "salida": { "contiene": "turno 2: 22 h" } }
+    }
+  ],
+  "determinista": false
+}

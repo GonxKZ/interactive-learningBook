@@ -34,6 +34,10 @@ const suPeticion = ({ proceso }: Pagina, orden: number | null): readonly string[
 export const laPagina = ({ proceso, pagina, conProceso }: PaginaNombrada): string =>
   conProceso ? `la página ${pagina} de ${proceso}` : `la página ${pagina}`;
 
+/** «sus últimas 3 peticiones» o, si solo se mira una, «su última petición». */
+export const susUltimas = (cuantas: number): string =>
+  cuantas === 1 ? 'su última petición' : `sus últimas ${cuantas} peticiones`;
+
 const mayuscula = (texto: string): string => texto.charAt(0).toUpperCase() + texto.slice(1);
 
 const NOMBRES_DE_POLITICA: Readonly<Record<Politica, string>> = {
@@ -86,7 +90,7 @@ export function describir(accion: AccionDeReemplazo, estado: EstadoDeReemplazo):
     case 'reanudar':
       return `Reanuda el proceso ${accion.proceso}`;
     case 'cambiar-ventana':
-      return `Mide el conjunto de trabajo en las últimas ${accion.ventana} peticiones`;
+      return `Mide el conjunto de trabajo de cada proceso en ${susUltimas(accion.ventana)}`;
   }
 }
 
@@ -180,7 +184,7 @@ export function narrar(suceso: SucesoDeReemplazo): Narracion {
         texto:
           suceso.desde === 'disco'
             ? `${mayuscula(laPagina(suceso.pagina))} llega del disco al marco ${suceso.marco}${suceso.escritura ? ' y se escribe en ella' : ''}.`
-            : `Es la primera vez que se pide ${laPagina(suceso.pagina)}: el sistema operativo llena de ceros el marco ${suceso.marco} sin leer nada del disco${suceso.escritura ? ', y después se escribe en ella' : ''}.`,
+            : `El disco no guarda nada de ${laPagina(suceso.pagina)}: el sistema operativo llena de ceros el marco ${suceso.marco}${suceso.escritura ? ' y después se escribe en ella' : ''}.`,
         piezas: [
           idDeMarco(suceso.marco),
           'cuentas',
@@ -190,7 +194,7 @@ export function narrar(suceso: SucesoDeReemplazo): Narracion {
       };
     case 'liberada':
       return {
-        texto: `${mayuscula(laPagina(suceso.pagina))} no aparece en las últimas ${suceso.ventana} peticiones de su proceso: sale del conjunto de trabajo y deja libre el marco ${suceso.marco}.`,
+        texto: `${mayuscula(laPagina(suceso.pagina))} no está entre las que ha usado el proceso ${suceso.pagina.proceso} en ${susUltimas(suceso.ventana)}: sale del conjunto de trabajo y deja libre el marco ${suceso.marco}.`,
         piezas: [idDeMarco(suceso.marco), idDeProceso(suceso.pagina.proceso)],
       };
     case 'suspendido':
@@ -205,7 +209,7 @@ export function narrar(suceso: SucesoDeReemplazo): Narracion {
       };
     case 'ventana':
       return {
-        texto: `El conjunto de trabajo de cada proceso se mide ahora en sus últimas ${suceso.ventana} peticiones.`,
+        texto: `El conjunto de trabajo de cada proceso se mide ahora en ${susUltimas(suceso.ventana)}.`,
       };
     case 'no-procede':
       return { texto: NO_PROCEDE[suceso.motivo](suceso.proceso ?? '') };

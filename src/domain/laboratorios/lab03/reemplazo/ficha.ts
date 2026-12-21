@@ -25,7 +25,7 @@ export const fichaDeReemplazo: FichaDeMesa = {
   fuentes: [
     { recurso: '03-libro-2023-ostep-22-vm-beyondphys-policy', lugar: '§22.1 a §22.11' },
     { recurso: '03-libro-2023-ostep-21-vm-beyondphys', lugar: '§21.3' },
-    { recurso: '03-paper-1968-denning-ws-1968', lugar: 'pp. 324 a 329' },
+    { recurso: '03-paper-1968-denning-ws-1968', lugar: 'pp. 324, 326, 329 y 332' },
     { recurso: '03-especificacion-2025-kdoc-admin_sysctl_vm', lugar: 'page-cluster' },
   ],
 };

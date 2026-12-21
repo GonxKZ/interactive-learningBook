@@ -23,16 +23,16 @@ describe('conComa', () => {
 });
 
 describe('duracion', () => {
-  it('elige la unidad que deja entre una y tres cifras enteras', () => {
+  it('elige la unidad que deja entre una y tres cifras enteras y calla el decimal si es cero', () => {
     expect(duracion(0)).toBe('0 ns');
     expect(duracion(100)).toBe('100 ns');
     expect(duracion(999)).toBe('999 ns');
-    expect(duracion(1000)).toBe('1,0 µs');
+    expect(duracion(1000)).toBe('1 µs');
     expect(duracion(10_100)).toBe('10,1 µs');
-    expect(duracion(1_000_100)).toBe('1,0 ms');
-    expect(duracion(10_000_000)).toBe('10,0 ms');
+    expect(duracion(1_000_100)).toBe('1 ms');
+    expect(duracion(10_000_000)).toBe('10 ms');
     expect(duracion(2_300_000_000)).toBe('2,3 s');
-    expect(duracion(12_345_000_000_000)).toBe('12.345,0 s');
+    expect(duracion(12_345_000_000_000)).toBe('12.345 s');
   });
 });
 

@@ -42,7 +42,10 @@ const vecesQueSale = ({ atendidas }: EstadoDeReemplazo, pagina: number): number 
 const primeraQueSale = ({ atendidas }: EstadoDeReemplazo): number =>
   atendidas.find(({ expulsada }: Atendida) => expulsada !== null)?.expulsada?.pagina ?? -1;
 
-const veces = (cuantas: number): string => (cuantas === 1 ? '1 vez' : `${conPuntos(cuantas)} veces`);
+function veces(cuantas: number): string {
+  if (cuantas === 0) return 'ninguna';
+  return cuantas === 1 ? 'una vez' : `${conPuntos(cuantas)} veces`;
+}
 
 const DE_BELADY = {
   politica: 'fifo',
@@ -107,7 +110,7 @@ const elReloj: EscenarioDeReemplazo = {
       return conFifo ? 1 : 2;
     },
     explicacion: ([reloj, fifo]) =>
-      `FIFO echa la página 1 ${veces(vecesQueSale(fifo.estado, 1))} y el reloj, ${vecesQueSale(reloj.estado, 1) === 0 ? 'ninguna' : veces(vecesQueSale(reloj.estado, 1))}. Los dos recorren los marcos en el mismo orden. El reloj, además, mira el bit de uso: si está encendido, lo apaga y pasa de largo, y a la página 1 siempre le da tiempo a que la vuelvan a pedir antes de que la manecilla regrese. FIFO no sabe que se usa tanto.`,
+      `FIFO echa la página 1 ${veces(vecesQueSale(fifo.estado, 1))} y el reloj, ${veces(vecesQueSale(reloj.estado, 1))}. Los dos recorren los marcos en el mismo orden. El reloj, además, mira el bit de uso: si está encendido, lo apaga y pasa de largo, y a la página 1 siempre le da tiempo a que la vuelvan a pedir antes de que la manecilla regrese. FIFO no sabe que se usa tanto.`,
   },
 };
 
@@ -202,7 +205,7 @@ const olvidarLasSucias: EscenarioDeReemplazo = {
     segun: 'las-dos-historias',
     correcta: ([olvidando]) => (olvidando.estado.cuentas.escriturasPerdidas > 0 ? 1 : 0),
     explicacion: ([olvidando, guardando]) =>
-      `Se lee la copia del disco, que nadie había puesto al día, así que se ha perdido ${veces(olvidando.estado.cuentas.escriturasPerdidas)} lo escrito. Y nada avisa: no hay ningún error, solo un dato viejo. Saltarse la escritura ahorra tiempo (${duracion(olvidando.estado.cuentas.ns)} en vez de ${duracion(guardando.estado.cuentas.ns)}), y por eso existe el bit de modificada: para escribir solo las páginas que lo necesitan, sin olvidar ninguna.`,
+      `Se lee la copia del disco, que nadie había puesto al día, y lo escrito se ha perdido. El programa no recibe ningún error: sigue con un dato viejo sin saberlo. A cambio ha terminado en ${duracion(olvidando.estado.cuentas.ns)} y no en ${duracion(guardando.estado.cuentas.ns)}. Para eso está el bit de modificada: dice qué páginas hay que guardar y cuáles pueden salir sin escribir nada.`,
   },
 };
 

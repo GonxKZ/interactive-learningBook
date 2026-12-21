@@ -102,8 +102,8 @@ describe('prefiere-las-limpias', () => {
     expect([conBit.cuentas.escriturasEnDisco, simple.cuentas.escriturasEnDisco]).toEqual([0, 1]);
     const { opcion, explicacion } = respuesta('prefiere-las-limpias');
     expect(opcion).toBe('La que mira el bit de modificada echa la 2; la otra, la 1');
-    expect(explicacion).toContain('50,0 ms');
-    expect(explicacion).toContain('70,0 ms');
+    expect(explicacion).toContain('50 ms');
+    expect(explicacion).toContain('70 ms');
   });
 });
 

@@ -23,11 +23,11 @@ const UNIDADES = [
   { desde: 1e3, nombre: 'µs' },
 ] as const;
 
-/** Nanosegundos en la unidad que deja entre una y tres cifras enteras: «100 ns», «10,1 µs», «2,3 s». */
+/** Nanosegundos en la unidad que deja entre una y tres cifras enteras: «100 ns», «10,1 µs», «2 s». */
 export function duracion(nanosegundos: number): string {
   const unidad = UNIDADES.find(({ desde }) => nanosegundos >= desde);
   if (unidad === undefined) return `${conPuntos(nanosegundos)} ns`;
-  return `${conComa(nanosegundos / unidad.desde, 1)} ${unidad.nombre}`;
+  return `${conComa(nanosegundos / unidad.desde, 1).replace(/,0$/u, '')} ${unidad.nombre}`;
 }
 
 /** Une una lista como se dice en español: «1, 2 y 4». */

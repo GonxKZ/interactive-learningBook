@@ -20,6 +20,7 @@ import {
   idDeUso,
   laPagina,
   nombreDePolitica,
+  susUltimas,
 } from './textos.ts';
 
 const OSTEP = '03-libro-2023-ostep-22-vm-beyondphys-policy';
@@ -305,6 +306,7 @@ function procesoVivo(estado: EstadoDeReemplazo, indice: number): PiezaViva | nul
     proximas.length === 0
       ? 'Ya ha hecho todas sus peticiones.'
       : `Las próximas páginas que pedirá son ${enumerar(proximas)}.`;
+  const deMas = proceso.tiempo - proceso.hechas;
   const relaciones: RelacionViva[] = estado.marcos.flatMap((marco, posicion) =>
     marco?.proceso === nombre
       ? [
@@ -321,7 +323,7 @@ function procesoVivo(estado: EstadoDeReemplazo, indice: number): PiezaViva | nul
     null,
     `Proceso ${nombre}`,
     estadoDeProceso(estado, indice, proceso, programa.peticiones.length),
-    `${siguen} Ha hecho ${unaOVarias(proceso.tiempo, 'petición', 'peticiones')} en total, contando las que le haya mandado hacer el lector.`,
+    `${siguen}${deMas === 0 ? '' : ` Además ha hecho ${unaOVarias(deMas, 'petición', 'peticiones')} que no ${deMas === 1 ? 'estaba' : 'estaban'} en su programa.`}`,
     {
       partes: [
         `${idDeProceso(nombre)}/conjunto-de-trabajo`,
@@ -350,6 +352,9 @@ function peticionDelPrograma(estado: EstadoDeReemplazo, indice: number, orden: n
   let como = enCurso ? 'en curso' : 'pendiente';
   if (hecha !== undefined) como = resultadoDe(hecha, variosProcesos(estado));
   const marco = estado.marcos.findIndex((uno) => uno?.proceso === proceso && uno.pagina === pagina);
+  const enElDisco =
+    estado.disco[claveDePagina({ proceso, pagina })] !== undefined ||
+    estado.configuracion.primeraVez === 'disco';
   return pieza(
     idDePeticion(proceso, orden),
     idDeProceso(proceso),
@@ -364,7 +369,9 @@ function peticionDelPrograma(estado: EstadoDeReemplazo, indice: number, orden: n
           ? {
               tipo: 'necesita',
               hacia: idDeCopia({ proceso, pagina }),
-              explicacion: 'La página solo está en el disco.',
+              explicacion: enElDisco
+                ? 'La página solo está en el disco.'
+                : 'La página no está ni en la memoria ni en el disco: al pedirla, un marco se llenará de ceros.',
             }
           : { tipo: 'necesita', hacia: idDeMarco(marco), explicacion: 'La página está en este marco.' },
       ],
@@ -385,7 +392,7 @@ function conjuntoDeTrabajo(estado: EstadoDeReemplazo, nombre: string): PiezaViva
     idDeProceso(nombre),
     `Conjunto de trabajo de ${nombre}`,
     valor,
-    `Las páginas distintas que ${nombre} ha pedido en sus últimas ${unaOVarias(estado.ventana, 'petición', 'peticiones')}. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.`,
+    `Las páginas distintas que ${nombre} ha pedido en ${susUltimas(estado.ventana)}. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.`,
     {
       cita: { recurso: DENNING, lugar: 'pp. 324 y 326' },
       cifras: [cifra('Tamaño', conPuntos(paginas.length))],
@@ -416,13 +423,20 @@ function peticion(estado: EstadoDeReemplazo): PiezaViva | null {
     valor,
     desdeDisco
       ? `Ha fallado y la página llegará del disco al marco ${fallo.marco}.`
-      : `Ha fallado y es la primera vez que se pide: el marco ${fallo.marco} se llenará de ceros.`,
+      : `Ha fallado y el disco no guarda nada de esta página: el marco ${fallo.marco} se llenará de ceros.`,
     {
       relaciones: desdeDisco
         ? [{ tipo: 'espera', hacia: 'disco', explicacion: 'Espera a que el disco entregue la página.' }]
         : [],
     },
   );
+}
+
+function cuantoSeEspera(parte: number): string {
+  const porciento = conComa(100 * parte, 1);
+  return porciento === '100,0'
+    ? 'Hasta ahora, casi todo el tiempo se ha ido en esperar al disco.'
+    : `Hasta ahora, el ${porciento} % del tiempo se ha ido en esperar al disco.`;
 }
 
 function cuentas(estado: EstadoDeReemplazo): PiezaViva {
@@ -447,16 +461,13 @@ function cuentas(estado: EstadoDeReemplazo): PiezaViva {
       ? []
       : [cifra('Marcos ocupados de media', conComa(hechas.ocupacion / atendidasYa, 1))]),
   ];
-  const parteDelDisco =
-    hechas.ns === 0
-      ? ''
-      : ` Hasta ahora, el ${conComa((100 * enDisco) / hechas.ns, 1)} % del tiempo se ha ido en esperar al disco.`;
+  const parteDelDisco = enDisco === 0 ? '' : ` ${cuantoSeEspera(enDisco / hechas.ns)}`;
   return pieza(
     'cuentas',
     null,
     'Cuentas',
     `${unaOVarias(hechas.fallos, 'fallo', 'fallos')} en ${unaOVarias(atendidasYa + (estado.enCurso === null ? 0 : 1), 'petición', 'peticiones')}`,
-    `Un acierto cuesta un acceso a memoria. Un fallo cuesta además leer la página del disco y, si la que sale está sucia, escribirla antes.${parteDelDisco}`,
+    `Un acierto cuesta un acceso a memoria. En un fallo, además, hay que leer la página si está en el disco y guardar la que sale si está sucia.${parteDelDisco}`,
     { cifras },
   );
 }

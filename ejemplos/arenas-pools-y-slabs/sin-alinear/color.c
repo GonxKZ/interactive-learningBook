@@ -1,11 +1,13 @@
 #include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 
-alignas(64) static unsigned char zona[1024];
+constexpr size_t CABIDA = 1024;
+static unsigned char *zona;
 static size_t avance = 0;
 
 static void *pedir(size_t n) {
-    if (n > sizeof zona - avance) return nullptr;
+    if (n > CABIDA - avance) return nullptr;
     void *p = zona + avance;
     avance += n;
     return p;
@@ -17,10 +19,13 @@ struct color {
 };
 
 int main(void) {
-    char *letras = pedir(5);
-    struct color *c = pedir(sizeof *c);
-    letras[0] = 'a';
-    *c = (struct color){{0, 0, 1, 1}};
-    printf("%c %.1f\n", letras[0], c->canal[2]);
+    zona = malloc(CABIDA);
+    if (zona == nullptr) return 1;
+    char *letra = pedir(5);
+    struct color *azul = pedir(sizeof *azul);
+    *letra = 'a';
+    for (int i = 0; i < 4; i++) azul->canal[i] = i < 2 ? 0 : 1;
+    printf("%c %.1f\n", *letra, azul->canal[2]);
+    free(zona);
 }
 // endregion

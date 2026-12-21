@@ -1,14 +1,16 @@
 #include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
-alignas(16) static unsigned char zona[1 << 20];
+constexpr size_t CABIDA = 1 << 20;
+static unsigned char *zona;
 static size_t avance = 0;
 static size_t maximo = 0;
 
 static void *pedir(size_t n) {
     n = (n + 15) & ~(size_t)15;
-    if (n > sizeof zona - avance) return nullptr;
+    if (n > CABIDA - avance) return nullptr;
     void *p = zona + avance;
     avance += n;
     if (avance > maximo) maximo = avance;
@@ -29,6 +31,8 @@ static int contar_palabras(const char *linea) {
 // endregion
 
 int main(void) {
+    zona = malloc(CABIDA);
+    if (zona == nullptr) return 1;
     int total = 0;
     for (int i = 0; i < 5000; i++) total += contar_palabras("lo que muere a la vez vive junto");
     printf("%d palabras, y la arena no ha pasado de %zu bytes\n", total, maximo);

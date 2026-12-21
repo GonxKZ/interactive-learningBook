@@ -38,7 +38,7 @@ static void preparar_lista(void) {
 
 constexpr size_t TERRENO = 1 << 20;
 constexpr size_t PAGINA = 4096;
-alignas(TERRENO) static unsigned char terreno[TERRENO];
+static unsigned char *terreno;
 
 static size_t redondear(size_t n, size_t a) { return (n + a - 1) & ~(a - 1); }
 
@@ -289,6 +289,8 @@ static double cronometrar(const struct asignador *a) {
 }
 
 int main(void) {
+    terreno = aligned_alloc(TERRENO, TERRENO);
+    if (terreno == nullptr) return 1;
     preparar_lista();
     printf("%d pasos\n%-16s %8s %8s %8s %8s %10s\n", pasos, "", "vivo", "dentro", "fuera", "ocupa",
            "ns/paso");

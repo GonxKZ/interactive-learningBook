@@ -24,7 +24,11 @@ struct ConLista : Debajo {
         libre = h->siguiente;
         return h;
     }
-    void liberar(void* p) { libre = new (p) Hueco{libre}; }
+    void liberar(void* p) {
+        Hueco* h = static_cast<Hueco*>(p);
+        h->siguiente = libre;
+        libre = h;
+    }
 };
 
 template <class Debajo>

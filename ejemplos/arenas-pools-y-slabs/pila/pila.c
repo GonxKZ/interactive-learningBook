@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 // region: pila
@@ -7,13 +8,14 @@ struct cabecera {
     alignas(16) size_t avance_anterior;
 };
 
-alignas(16) static unsigned char zona[4096];
+constexpr size_t CABIDA = 4096;
+static unsigned char *zona;
 static size_t avance = 0;
 
 static void *pedir(size_t n) {
-    if (n > sizeof zona) return nullptr;
+    if (n > CABIDA) return nullptr;
     size_t total = sizeof(struct cabecera) + ((n + 15) & ~(size_t)15);
-    if (total > sizeof zona - avance) return nullptr;
+    if (total > CABIDA - avance) return nullptr;
     struct cabecera *c = (struct cabecera *)(zona + avance);
     c->avance_anterior = avance;
     avance += total;
@@ -30,6 +32,8 @@ static int byte_de(const void *p) { return (int)((const unsigned char *)p - zona
 
 // region: uso
 int main(void) {
+    zona = malloc(CABIDA);
+    if (zona == nullptr) return 1;
     char *a = pedir(100);
     char *b = pedir(100);
     char *c = pedir(100);

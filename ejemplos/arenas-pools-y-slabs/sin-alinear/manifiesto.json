@@ -13,7 +13,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "peso en el byte 5"
+          "contiene": "peso está en el byte 5"
         }
       }
     },

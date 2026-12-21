@@ -26,6 +26,15 @@
           "contiene": "como unsigned: 40490fdb"
         }
       }
+    },
+    {
+      "id": "detectar",
+      "titulo": "Con TypeSanitizer",
+      "orden": "clang -std=c23 -g -fsanitize=type reutilizar.c -o t && ./t",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "WRITE of size 4"
+      }
     }
   ],
   "determinista": true

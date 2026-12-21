@@ -1,16 +1,20 @@
 {
   "id": "tipo-efectivo-y-aliasing/hermanas",
-  "huella": "5feae3cc2193de5685aa008832dd223a95366cad04f1b79fdf0c88f5d32fa009",
+  "huella": "d07984e4acf8712bb4b8438835921db9992577fa5528741ada87529c8eb711a0",
   "huellas": {
-    "manifiesto": "a07bd426b7ee8d8b669a35f9c92f1b04eb84d387205265192bc96f8e2bd046a7",
+    "manifiesto": "b59b4569a05984dba83c09e66de9d19f14969e2db4bf8250f9bf6e21894e5c08",
     "archivos": [
       {
         "nombre": "hermanas.c",
         "huella": "48b0a823a16df4439426b79949c438b03b151fba0b5dcf3f2672488179265727"
+      },
+      {
+        "nombre": "comun.c",
+        "huella": "a89ce8b4e692f23b8c2eef052cca8ee080bcffc2afd85c5f752023a86581a6fe"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:59:51.445Z",
+  "ejecutado": "2026-12-21T23:10:06.324Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -40,6 +44,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "por la struct: 1\npor el miembro: 2\n",
+      "errores": ""
+    },
+    {
+      "id": "comun",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -O2 comun.c -o c && echo \"$c\" && ./c; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc\ncon el principio en común: 2\nclang\ncon el principio en común: 2\n",
       "errores": ""
     }
   ]

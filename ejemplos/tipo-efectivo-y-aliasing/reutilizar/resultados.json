@@ -1,8 +1,8 @@
 {
   "id": "tipo-efectivo-y-aliasing/reutilizar",
-  "huella": "bf578fb140338bbfbf8df9832ac416bdd0f164b9598aac1c12bc4d0db833fd18",
+  "huella": "03535a14bcd9210b63c38b83e7b46d51792b7c6463cafc92421ec7d6ec5eaaaf",
   "huellas": {
-    "manifiesto": "6d529d4e2ccc213ec053e1357e3157d3378b26ab0849c56b5dbf1c9b3b796da1",
+    "manifiesto": "69ea79a06d0ac145efa4acabfb09b6c163a8b3cc4a2c06fa41ca20d22acc18ed",
     "archivos": [
       {
         "nombre": "reutilizar.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:59:54.653Z",
+  "ejecutado": "2026-12-21T23:10:06.266Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -33,6 +33,14 @@
       "senal": null,
       "salida": "como int:   7\ncomo float: 2.5\ncomo unsigned: 40490fdb\n",
       "errores": ""
+    },
+    {
+      "id": "detectar",
+      "orden": "clang -std=c23 -g -fsanitize=type reutilizar.c -o t && ./t",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "como int:   7\ncomo float: 2.5\ncomo unsigned: 40490fdb\n",
+      "errores": "==‹pid›==ERROR: TypeSanitizer: type-aliasing-violation on address ‹A› (pc ‹B› bp ‹C› sp ‹C-0x70› tid 3)\nWRITE of size 4 at ‹A› with type float accesses an existing object of type int\n    #0 ‹B-0x1› in main reutilizar.c:15:11\n\n==‹pid›==ERROR: TypeSanitizer: type-aliasing-violation on address ‹A› (pc ‹B+0x304› bp ‹C› sp ‹C-0x70› tid 3)\nREAD of size 4 at ‹A› with type float accesses an existing object of type int\n    #0 ‹B+0x303› in main reutilizar.c:16:32\n\n"
     }
   ]
 }

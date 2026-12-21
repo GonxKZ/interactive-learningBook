@@ -223,7 +223,9 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
         nombre: 'La instrucción que lee',
         valor: 'mov eax, [rdi]',
         explicacion: 'Trae el valor de la memoria, así que ve lo que haya dejado la segunda escritura.',
-        relaciones: [{ tipo: 'necesita', hacia: 'x', explicacion: 'Lee lo que haya en él.', categoria: implementacion }],
+        relaciones: [
+          { tipo: 'necesita', hacia: 'x', explicacion: 'Lee lo que haya en él.', categoria: implementacion },
+        ],
       });
     case 'constante':
       return pieza({

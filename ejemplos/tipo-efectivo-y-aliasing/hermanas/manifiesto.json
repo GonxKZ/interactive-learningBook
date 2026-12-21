@@ -2,7 +2,8 @@
   "id": "tipo-efectivo-y-aliasing/hermanas",
   "titulo": "Dos structs iguales que el compilador separa",
   "archivos": [
-    "hermanas.c"
+    "hermanas.c",
+    "comun.c"
   ],
   "pasos": [
     {
@@ -35,6 +36,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "por la struct: 1"
+        }
+      }
+    },
+    {
+      "id": "comun",
+      "titulo": "El principio en común, dentro de una struct propia",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -O2 comun.c -o c && echo \"$c\" && ./c; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con el principio en común: 2"
         }
       }
     }

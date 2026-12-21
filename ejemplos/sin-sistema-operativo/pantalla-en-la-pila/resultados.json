@@ -1,0 +1,82 @@
+{
+  "id": "sin-sistema-operativo/pantalla-en-la-pila",
+  "huella": "5131534fa9ad8449d2cf82e50ca1bf29e2ac2bc951616d5593b3d4aabd4aa354",
+  "huellas": {
+    "manifiesto": "3ff513d4b46cd3dbb9649ed6770436a97177cfcd9cac1b70df379da00920722e",
+    "archivos": [
+      {
+        "nombre": "dibujar.c",
+        "huella": "ed08af6112ad800a1aee598fd403561b468ad4f5192d8123e3639e1a0a4934ca"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "2d8cba1c074e2a22debd3a86230850e21248da5433683f66a632efadd2b02c73"
+      },
+      {
+        "nombre": "caja.h",
+        "huella": "df0bef2491a51ecdc059273b58716b3f0be7612201be7c14be84dc26f8e958ac"
+      },
+      {
+        "nombre": "enviar.c",
+        "huella": "48a1602098ffc69815b59d8ce7fc4c61d73f855b2b02931a7629ec743e05ca31"
+      },
+      {
+        "nombre": "arranque.c",
+        "huella": "73a62120ea3dd4b7a99d3470d59d6d3d7a158f46d9aa3e2a9205c5399331f48b"
+      },
+      {
+        "nombre": "enlazado.ld",
+        "huella": "18af11ae987579a1d9104d73ce08a9dd74700a45e04053305de8083c09eb2951"
+      },
+      {
+        "nombre": "emular.py",
+        "huella": "5a66bec82ab8e49eb705de23b51034d56b1ddb09c29421607eb688c44c9409f8"
+      },
+      {
+        "nombre": "traza.txt",
+        "huella": "756b39ea585b3426b5b7cd4570ed4eaf40681d71c1e85c6ba294dca1029e3537"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:00:11.965Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "linux",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 principal.c dibujar.c enviar.c -o caja && ./caja; echo \"quietas: $?\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quietas: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "chip",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld principal.c dibujar.c enviar.c arranque.c -o caja.elf && head -n 1 traza.txt | sha256sum --check --quiet && tail -n +2 traza.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quietas, en 0x20000800: 0x1\ncaja+2040, en 0x200007f8: 0x1\ncaja+2044, en 0x200007fc: 0x0\n",
+      "errores": ""
+    },
+    {
+      "id": "tamano",
+      "orden": "llvm-size caja.elf",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   text\t   data\t    bss\t    dec\t    hex\tfilename\n    212\t      0\t   2052\t   2264\t    8d8\tcaja.elf\n",
+      "errores": ""
+    },
+    {
+      "id": "marco",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Os -ffreestanding -Wframe-larger-than=1024 -c dibujar.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "dibujar.c:3:6: warning: stack frame size (6152) exceeds limit (1024) in 'dibujar' [-Wframe-larger-than]\n    3 | void dibujar(void) {\n      |      ^\n1 warning generated.\n"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "sin-sistema-operativo/tabla-sin-const",
+  "huella": "670c32887a56cb397addbfcdefb0ec802368ea0025e2191663d2be97327480cb",
+  "huellas": {
+    "manifiesto": "b00bcc9e9cc6d5c1020fecdef5f6c5a046a06c5644fb770170ff81f05210c373",
+    "archivos": [
+      {
+        "nombre": "cuadrados.c",
+        "huella": "c600c01bfb442c21b8e40ecde91eada50c2d674245e30d8401c9032a14f2db91"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:00:12.350Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-const",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c cuadrados.c && llvm-size -A cuadrados.o | grep -E '^\\.(text|rodata|data) ' | awk '{ print $1 \": \" $2 \" bytes\" }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".text: 14 bytes\n.data: 4096 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "con-const",
+      "orden": "sed 's/^int cuadrados/const int cuadrados/' cuadrados.c > fijos.c && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c fijos.c && llvm-size -A fijos.o | grep -E '^\\.(text|rodata|data) ' | awk '{ print $1 \": \" $2 \" bytes\" }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".text: 14 bytes\n.rodata: 4096 bytes\n",
+      "errores": ""
+    }
+  ]
+}

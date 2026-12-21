@@ -1,0 +1,14 @@
+{
+  "id": "sin-sistema-operativo/un-bit",
+  "titulo": "Encender un bit leyendo la palabra entera y encenderlo en su alias",
+  "archivos": ["bandera.c"],
+  "pasos": [
+    {
+      "id": "instrucciones",
+      "titulo": "Las instrucciones de cada manera",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c bandera.c && llvm-objdump -d --no-show-raw-insn bandera.o | tail -n +6",
+      "espera": { "clase": "exito", "salida": { "contiene": "orr" } }
+    }
+  ],
+  "determinista": true
+}

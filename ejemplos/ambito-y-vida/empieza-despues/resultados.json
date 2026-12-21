@@ -1,16 +1,20 @@
 {
   "id": "ambito-y-vida/empieza-despues",
-  "huella": "519650820aebd88ed60c26a5d84b496595f3e46fe80c6615b0f7d40676b43b32",
+  "huella": "aa996ad0d54371982e4a72ce705b12f49fa609e688674f8bb8483e100f131bff",
   "huellas": {
-    "manifiesto": "5185a91faa51f914f3b3c684bf28303367b277a14eb26239ca2157e597f4d85b",
+    "manifiesto": "f15cb5c90e9e1285149634b596a6b40c4b3f6ddcdbb7c9441110bd5eaa03a4c0",
     "archivos": [
       {
         "nombre": "propio.c",
         "huella": "6b4f971eadca8d0d75ae80d4e87dccb214f0966d322fb5b4c254ddcae2763734"
+      },
+      {
+        "nombre": "con-constexpr.c",
+        "huella": "79d4a16abaa4a7ec22cd873fa1a2f8b007020d2a130d54b123e063390ae52a8e"
       }
     ]
   },
-  "ejecutado": "2026-12-16T04:24:41.363Z",
+  "ejecutado": "2026-12-21T22:52:42.689Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -44,19 +48,35 @@
     },
     {
       "id": "ejecutar-gcc",
-      "orden": "gcc -std=c23 -O0 propio.c -o propio && ./propio",
+      "orden": "gcc -std=c23 -O0 propio.c -o propio && ./propio && gcc -std=c23 -O2 propio.c -o propio && ./propio",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "0\n",
+      "salida": "0\n0\n",
       "errores": ""
     },
     {
       "id": "ejecutar-clang-o2",
-      "orden": "clang -std=c23 -O2 propio.c -o propio && ./propio",
+      "orden": "clang -std=c23 -O2 propio.c -o propio && ./propio && ./propio && ./propio",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "1641774248\n",
+      "salida": "-1392586376\n1084697048\n1200861304\n",
       "errores": ""
+    },
+    {
+      "id": "constexpr-gcc",
+      "orden": "gcc -std=c23 -c con-constexpr.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "con-constexpr.c: In function ‘main’:\ncon-constexpr.c:4:23: error: underspecified ‘x’ referenced in its initializer\n    4 |     constexpr int x = x;\n      |                       ^\n"
+    },
+    {
+      "id": "constexpr-clang",
+      "orden": "clang -std=c23 -c con-constexpr.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "con-constexpr.c:4:19: error: constexpr variable 'x' must be initialized by a constant expression\n    4 |     constexpr int x = x;\n      |                   ^   ~\ncon-constexpr.c:4:23: note: read of object outside its lifetime is not allowed in a constant expression\n    4 |     constexpr int x = x;\n      |                       ^\n1 error generated.\n"
     }
   ]
 }

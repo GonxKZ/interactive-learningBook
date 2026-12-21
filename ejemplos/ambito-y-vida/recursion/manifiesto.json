@@ -15,6 +15,17 @@
           "contiene": "nivel 3: marca = 'd', 192 bytes por debajo de la primera"
         }
       }
+    },
+    {
+      "id": "otros-marcos",
+      "titulo": "Con Clang sin optimizar y con GCC optimizando",
+      "orden": "clang -std=c23 -O0 bajar.c -o con-clang && ./con-clang && gcc -std=c23 -O2 bajar.c -o con-o2 && ./con-o2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "nivel 1: marca = 'b', 32 bytes[\\s\\S]*nivel 1: marca = 'b', 48 bytes"
+        }
+      }
     }
   ],
   "determinista": true,

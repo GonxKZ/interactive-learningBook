@@ -1,6 +1,6 @@
 {
   "id": "ambito-y-vida/colgante",
-  "titulo": "Un mismo programa roto y cuatro desenlaces",
+  "titulo": "El mismo programa roto, según quién lo compile",
   "archivos": [
     "colgante.c"
   ],
@@ -27,8 +27,8 @@
     },
     {
       "id": "clang-optimizado",
-      "titulo": "Clang optimizando",
-      "orden": "clang -std=c23 -O2 colgante.c -o c && ./c",
+      "titulo": "Clang optimizando, tres ejecuciones",
+      "orden": "clang -std=c23 -O2 colgante.c -o c && ./c && ./c && ./c",
       "espera": {
         "clase": "exito"
       }
@@ -36,7 +36,7 @@
     {
       "id": "ensamblador",
       "titulo": "Qué deja Clang optimizando en main",
-      "orden": "clang -std=c23 -O2 colgante.c -o c && objdump -d -M intel --no-show-raw-insn --disassemble=main c",
+      "orden": "clang -std=c23 -O2 colgante.c -o c && objdump -d -j .text -M intel --no-show-raw-insn --disassemble=main c",
       "espera": {
         "clase": "exito",
         "salida": {

@@ -14,12 +14,13 @@
       }
     ]
   },
-  "ejecutado": "2026-12-16T04:24:39.278Z",
+  "ejecutado": "2026-12-21T22:46:53.935Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
-    "linux": "Linux 7.0.0-48-generic"
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
   },
   "pasos": [
     {

@@ -1,8 +1,8 @@
 {
   "id": "ambito-y-vida/colgante",
-  "huella": "f3fdde0e69dae2aa0ec425df17d6d8affd58e397b81a9a551226b38077c857c8",
+  "huella": "585cc63684c1fd09497058248f4312588b3b5bc7a452da0e871f02c3bc4f2b65",
   "huellas": {
-    "manifiesto": "ea2dcaa41bf9c2466f0aa721a78fcfd0b61f896f085410f14da6f41801ff84f7",
+    "manifiesto": "190ff40b03979d86d45a8a99c41448e5c875f546399e50d65c7121ca8c35109a",
     "archivos": [
       {
         "nombre": "colgante.c",
@@ -10,12 +10,13 @@
       }
     ]
   },
-  "ejecutado": "2026-12-16T04:24:57.138Z",
+  "ejecutado": "2026-12-21T22:52:43.295Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
-    "linux": "Linux 7.0.0-48-generic"
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
   },
   "pasos": [
     {
@@ -36,18 +37,18 @@
     },
     {
       "id": "clang-optimizado",
-      "orden": "clang -std=c23 -O2 colgante.c -o c && ./c",
+      "orden": "clang -std=c23 -O2 colgante.c -o c && ./c && ./c && ./c",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "-2034405704\n",
+      "salida": "-780451464\n-764374968\n407206792\n",
       "errores": "colgante.c:5:13: warning: address of stack memory associated with local variable 'x' returned [-Wreturn-stack-address]\n    5 |     return &x;\n      |             ^\n1 warning generated.\n"
     },
     {
       "id": "ensamblador",
-      "orden": "clang -std=c23 -O2 colgante.c -o c && objdump -d -M intel --no-show-raw-insn --disassemble=main c",
+      "orden": "clang -std=c23 -O2 colgante.c -o c && objdump -d -j .text -M intel --no-show-raw-insn --disassemble=main c",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "\nc:     file format elf64-x86-64\n\n\nDisassembly of section .init:\n\nDisassembly of section .plt:\n\nDisassembly of section .plt.got:\n\nDisassembly of section .text:\n\n0000000000001150 <main>:\n    1150:\tpush   rax\n    1151:\tlea    rdi,[rip+0xeac]        # 2004 <_IO_stdin_used+0x4>\n    1158:\txor    eax,eax\n    115a:\tcall   1030 <printf@plt>\n    115f:\txor    eax,eax\n    1161:\tpop    rcx\n    1162:\tret\n\nDisassembly of section .fini:\n",
+      "salida": "\nc:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n0000000000001150 <main>:\n    1150:\tpush   rax\n    1151:\tlea    rdi,[rip+0xeac]        # 2004 <_IO_stdin_used+0x4>\n    1158:\txor    eax,eax\n    115a:\tcall   1030 <printf@plt>\n    115f:\txor    eax,eax\n    1161:\tpop    rcx\n    1162:\tret\n",
       "errores": "colgante.c:5:13: warning: address of stack memory associated with local variable 'x' returned [-Wreturn-stack-address]\n    5 |     return &x;\n      |             ^\n1 warning generated.\n"
     },
     {

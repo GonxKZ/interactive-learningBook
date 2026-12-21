@@ -2,7 +2,8 @@
   "id": "ambito-y-vida/empieza-despues",
   "titulo": "Una variable que se lee a sí misma",
   "archivos": [
-    "propio.c"
+    "propio.c",
+    "con-constexpr.c"
   ],
   "pasos": [
     {
@@ -33,21 +34,39 @@
     },
     {
       "id": "ejecutar-gcc",
-      "titulo": "Ejecutado con GCC sin optimizar",
-      "orden": "gcc -std=c23 -O0 propio.c -o propio && ./propio",
+      "titulo": "Con GCC, sin optimizar y optimizando",
+      "orden": "gcc -std=c23 -O0 propio.c -o propio && ./propio && gcc -std=c23 -O2 propio.c -o propio && ./propio",
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^0$"
+          "patron": "^0\\n0$"
         }
       }
     },
     {
       "id": "ejecutar-clang-o2",
-      "titulo": "Ejecutado con Clang optimizando",
-      "orden": "clang -std=c23 -O2 propio.c -o propio && ./propio",
+      "titulo": "Con Clang optimizando, tres veces seguidas",
+      "orden": "clang -std=c23 -O2 propio.c -o propio && ./propio && ./propio && ./propio",
       "espera": {
         "clase": "exito"
+      }
+    },
+    {
+      "id": "constexpr-gcc",
+      "titulo": "La misma línea con constexpr, en GCC",
+      "orden": "gcc -std=c23 -c con-constexpr.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "referenced in its initializer"
+      }
+    },
+    {
+      "id": "constexpr-clang",
+      "titulo": "La misma línea con constexpr, en Clang",
+      "orden": "clang -std=c23 -c con-constexpr.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "must be initialized by a constant expression"
       }
     }
   ],

@@ -16,6 +16,15 @@
           "patron": "^0$"
         }
       }
+    },
+    {
+      "id": "con-lto",
+      "titulo": "Dejando parte de la compilación para el enlazado",
+      "orden": "gcc -std=c23 -Wall -Wextra -flto banco.c cajero.c -o cajero",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wlto-type-mismatch]"
+      }
     }
   ],
   "determinista": true

@@ -1,8 +1,18 @@
 import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import volumen1 from '#contenido/plan/volumen-1.ts';
+import volumen2 from '#contenido/plan/volumen-2.ts';
+import volumen3 from '#contenido/plan/volumen-3.ts';
+import volumen4 from '#contenido/plan/volumen-4.ts';
+import volumen5 from '#contenido/plan/volumen-5.ts';
+import volumen6 from '#contenido/plan/volumen-6.ts';
+import volumen7 from '#contenido/plan/volumen-7.ts';
+import volumen8 from '#contenido/plan/volumen-8.ts';
 import { defectosDeTerminos } from '#dominio/ontologia/vecindario.ts';
 import type { Termino } from '#dominio/ontologia/termino.ts';
-import { OBRAS } from './obras.ts';
+import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
+
+const PLANES = [volumen1, volumen2, volumen3, volumen4, volumen5, volumen6, volumen7, volumen8];
 
 const carpeta = new URL('../../contenido/ontologia/', import.meta.url);
 const archivos = readdirSync(carpeta).filter((archivo) => archivo.endsWith('.ts'));
@@ -27,7 +37,8 @@ describe('la ontología escrita', () => {
 
   it('no tiene defectos: vecinos, enlaces y citas apuntan a cosas que existen', async () => {
     const terminos = await Promise.all(archivos.map(cargar));
-    const obras = new Set(OBRAS.map(({ id }) => id));
-    expect(defectosDeTerminos(terminos, (id) => obras.has(id))).toEqual([]);
+    const { recursos } = await abrirBiblioteca();
+    const previstos = PLANES.flatMap(({ capitulos }) => capitulos.flatMap((capitulo) => capitulo.terminos));
+    expect(defectosDeTerminos(terminos, (id) => recursos.has(id), previstos)).toEqual([]);
   });
 });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFECTUOSAS, vistaDelTurno } from './_pruebas/vistas-del-turno.tsx';
-import { explicarVista, revisarVista } from './revisar-vista.ts';
+import { explicarVista } from './defectos.ts';
+import { revisarVista } from './revisar-vista.ts';
 
 describe('la revisión de una vista', () => {
   it('no encuentra nada que decir de una bien hecha', () => {

@@ -8,6 +8,16 @@ export interface Elemento {
   readonly atributos: ReadonlyMap<string, string>;
   /** Todo el texto que lleva dentro. */
   readonly texto: string;
+  /** Si lo primero que lleva dentro es texto. */
+  readonly empiezaPorTexto: boolean;
+  /** La pieza que es o en la que está. */
+  readonly pieza: string | null;
+}
+
+interface Abierto extends Elemento {
+  texto: string;
+  empiezaPorTexto: boolean;
+  tieneHijos: boolean;
 }
 
 const TROZOS =
@@ -23,17 +33,30 @@ const sinEntidades = (texto: string): string =>
 
 /** Los elementos del dibujo, en el orden en que aparecen. */
 export function leerDibujo(html: string): readonly Elemento[] {
-  const elementos: { etiqueta: string; atributos: Map<string, string>; texto: string }[] = [];
-  const abiertos: (typeof elementos)[number][] = [];
+  const elementos: Abierto[] = [];
+  const abiertos: Abierto[] = [];
   for (const { groups: trozo = {} } of html.matchAll(TROZOS)) {
+    const dentroDe = abiertos.at(-1);
     if (trozo['texto'] !== undefined) {
+      if (dentroDe?.tieneHijos === false)
+        Object.assign(dentroDe, { empiezaPorTexto: true, tieneHijos: true });
       const texto = sinEntidades(trozo['texto']);
       for (const abierto of abiertos) abierto.texto += texto;
     } else if (trozo['abre'] !== undefined) {
-      const atributos = [...(trozo['atributos'] ?? '').matchAll(ATRIBUTO)].map(
-        ([, nombre = '', valor = '']) => [nombre, sinEntidades(valor)] as const,
+      if (dentroDe !== undefined) dentroDe.tieneHijos = true;
+      const atributos = new Map(
+        [...(trozo['atributos'] ?? '').matchAll(ATRIBUTO)].map(
+          ([, nombre = '', valor = '']) => [nombre, sinEntidades(valor)] as const,
+        ),
       );
-      const elemento = { etiqueta: trozo['abre'].toLowerCase(), atributos: new Map(atributos), texto: '' };
+      const elemento: Abierto = {
+        etiqueta: trozo['abre'].toLowerCase(),
+        atributos,
+        texto: '',
+        empiezaPorTexto: false,
+        pieza: atributos.get('data-pieza') ?? dentroDe?.pieza ?? null,
+        tieneHijos: false,
+      };
       elementos.push(elemento);
       if (trozo['sola'] === '' && !VACIAS.has(elemento.etiqueta)) abiertos.push(elemento);
     } else if (trozo['cierra'] !== undefined) {

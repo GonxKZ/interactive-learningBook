@@ -26,6 +26,29 @@ describe('leer lo que ha dibujado una vista', () => {
     ]);
   });
 
+  it('dice en qué pieza está cada elemento y si empieza por un texto', () => {
+    const html = renderToStaticMarkup(
+      <div data-pieza="hilo">
+        copia <b>4</b>
+        <p data-pieza="hilo/copia">
+          <b>
+            <i>5</i> cinco
+          </b>
+        </p>
+        <i />
+      </div>,
+    );
+    expect(leerDibujo(html).map((uno) => [uno.etiqueta, uno.pieza, uno.empiezaPorTexto])).toEqual([
+      ['div', 'hilo', true],
+      ['b', 'hilo', true],
+      ['p', 'hilo/copia', false],
+      ['b', 'hilo/copia', false],
+      ['i', 'hilo/copia', true],
+      ['i', 'hilo', false],
+    ]);
+    expect(leerDibujo('<b>suelto</b>')).toMatchObject([{ pieza: null }]);
+  });
+
   it('deshace lo que React escribe con entidades, también dentro de un atributo', () => {
     const texto = `a > b && c < "d" 'e' &amp;`;
     const html = renderToStaticMarkup(<p title={texto}>{texto}</p>);

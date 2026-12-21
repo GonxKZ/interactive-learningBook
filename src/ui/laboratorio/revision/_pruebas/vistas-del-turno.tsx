@@ -3,18 +3,21 @@ import { useId } from 'react';
 import { mesaDelTurno } from '#aplicacion/laboratorio/_pruebas/turno.ts';
 import { registrarVista } from '../../vista.ts';
 import type { Dibujo, PropsDeVista, VistaRegistrada } from '../../vista.ts';
-import type { ReglaDeVista } from '../revisar-vista.ts';
+import type { ReglaDeVista } from '../defectos.ts';
 
 type Props = PropsDeVista<typeof mesaDelTurno>;
 type Accion = Parameters<NonNullable<Props['actuar']>>[0];
-type SuDibujo = Dibujo<Props['configuracion'], Props['estado'], Accion, Props['sucesos'][number]>;
+type Configuracion = Props['configuracion'];
+type SuDibujo = Dibujo<Configuracion, Props['estado'], Accion, Props['sucesos'][number]>;
 
 const [comparada] = mesaDelTurno.escenarios;
-if (comparada === undefined) throw new Error('La mesa del turno se ha quedado sin escenas');
 const { comparar: _comparar, prediccion: _prediccion, ...sola } = comparada;
 
 /** La mesa de la guía con una escena más en la que se pueden cambiar los ajustes. */
-const mesa = { ...mesaDelTurno, escenarios: [comparada, { ...sola, id: 'libre', titulo: 'A tu manera' }] };
+const mesa: typeof mesaDelTurno = {
+  ...mesaDelTurno,
+  escenarios: [comparada, { ...sola, id: 'libre', titulo: 'A tu manera' }],
+};
 
 const FASES = { antes: 'fuera', dentro: 'dentro', despues: 'ha salido' } as const;
 const HILOS = [1, 2] as const;
@@ -77,8 +80,8 @@ const cerrojo = {
   clase: 'activar',
   id: 'cerrojo',
   rotulo: 'Con cerrojo',
-  leer: ({ conCerrojo }: Props['configuracion']) => conCerrojo,
-  poner: (configuracion: Props['configuracion'], conCerrojo: boolean) => ({ ...configuracion, conCerrojo }),
+  leer: ({ conCerrojo }: Configuracion) => conCerrojo,
+  poner: (configuracion: Configuracion, conCerrojo: boolean) => ({ ...configuracion, conCerrojo }),
 } as const;
 const programa = {
   clase: 'texto',
@@ -102,7 +105,27 @@ const junto = (Algo: (props: Props) => React.ReactNode): VistaRegistrada =>
     ),
   });
 
-export const vistaDelTurno = con({});
+/** La buena, con algo más dentro de una pieza. */
+const enLaSeccion = (algo: React.ReactNode): VistaRegistrada =>
+  con({
+    Vista: ({ pieza, estado }) => (
+      <>
+        <div {...pieza('seccion')}>
+          {algo}
+          {JSON.stringify(estado)}
+        </div>
+        <p {...pieza('hilo-1')} />
+        <p {...pieza('hilo-2')} />
+      </>
+    ),
+  });
+
+export const vistaDelTurno = con({
+  viajes: ({ sucesos }) =>
+    sucesos.flatMap((suceso) =>
+      suceso.tipo === 'entra' ? [{ desde: `hilo-${suceso.hilo}`, hacia: 'seccion', que: 'entra' }] : [],
+    ),
+});
 
 let veces = 0;
 
@@ -140,7 +163,7 @@ export const DEFECTUOSAS: readonly (readonly [
   [
     'solo funciona si hay un paso anterior',
     'dibujo',
-    /La vista falla si ese estado es el de partida: ¿y antes\?/u,
+    /si ese estado es el de partida: La vista falla: ¿y antes\?/u,
     junto(({ anterior, estado }) => {
       if (anterior === null && estado.hilos.includes('dentro')) throw new Error('¿y antes?');
       return null;
@@ -162,7 +185,7 @@ export const DEFECTUOSAS: readonly (readonly [
     con({
       Vista: ({ estado, pieza }) => (
         <>
-          <p {...pieza('seccion')}>{estado.hilos.join(', ')}</p>
+          <p {...pieza('seccion')}>{JSON.stringify(estado)}</p>
           <Hilo estado={estado} pieza={pieza} cual={1} />
         </>
       ),
@@ -213,6 +236,67 @@ export const DEFECTUOSAS: readonly (readonly [
     'relaciones',
     /una flecha de «hilo-1» a «hilo-2» que «hilo-1» no declara/u,
     junto(({ relacion }) => <b {...relacion('hilo-1', 'hilo-2')} />),
+  ],
+  [
+    'señala un valor fuera de las piezas',
+    'valores',
+    /Hay un data-valor fuera de todas las piezas/u,
+    junto(() => <b data-valor>4</b>),
+  ],
+  [
+    'señala dos valores en la misma pieza',
+    'valores',
+    /«seccion» tiene más de un data-valor/u,
+    enLaSeccion(
+      <>
+        <b data-valor>4</b>
+        <b data-valor>5</b>
+      </>,
+    ),
+  ],
+  [
+    'señala como valor algo que no empieza por un texto',
+    'valores',
+    /El data-valor de «seccion» no empieza por un texto/u,
+    enLaSeccion(
+      <b data-valor>
+        <i>4</i>
+      </b>,
+    ),
+  ],
+  [
+    'hace salir un dato de una pieza que no existe',
+    'viajes',
+    /El viaje de «cerrojo» a «hilo-1» sale de una pieza que no estaba en el paso anterior/u,
+    con({ viajes: () => [{ desde: 'cerrojo', hacia: 'hilo-1', que: 'libre' }] }),
+  ],
+  [
+    'lleva un dato a una pieza que no existe',
+    'viajes',
+    /El viaje de «hilo-1» a «cerrojo» llega a una pieza que ya no está/u,
+    con({ viajes: () => [{ desde: 'hilo-1', hacia: 'cerrojo', que: 'libre' }] }),
+  ],
+  [
+    'mueve un dato sin nombre',
+    'viajes',
+    /El viaje de «hilo-1» a «seccion» no dice qué se mueve/u,
+    con({ viajes: () => [{ desde: 'hilo-1', hacia: 'seccion', que: ' ' }] }),
+  ],
+  [
+    'mueve un dato fuera de su paso',
+    'viajes',
+    /ocupa el tramo \[0\.5, 1\.5\], que no cabe en un paso/u,
+    con({ viajes: () => [{ desde: 'hilo-1', hacia: 'seccion', que: 'x', tramo: [0.5, 1.5] }] }),
+  ],
+  [
+    'falla al decir qué datos se mueven',
+    'dibujo',
+    /El dibujo falla: sin sucesos/u,
+    con({
+      viajes: () => {
+        throw new Error('sin sucesos');
+      },
+    }),
   ],
   [
     'no enseña lo que cambia, y solo cambia el número de paso',
@@ -272,30 +356,37 @@ export const DEFECTUOSAS: readonly (readonly [
     'tiene un ajuste que no cambia nada',
     'ajustes',
     /ajuste «cerrojo»: Al poner false, se lee true/u,
-    con({ ajustes: [{ ...cerrojo, poner: (configuracion) => configuracion }] }),
+    con({ ajustes: [{ ...cerrojo, poner: (configuracion: Configuracion) => configuracion }] }),
   ],
   [
     'cambia la configuración que recibe un ajuste',
     'ajustes',
     /ajuste «cerrojo»: Falla: Cannot assign/u,
-    con({ ajustes: [{ ...cerrojo, poner: (suya, conCerrojo) => Object.assign(suya, { conCerrojo }) }] }),
+    con({
+      ajustes: [
+        {
+          ...cerrojo,
+          poner: (suya: Configuracion, conCerrojo: boolean) => Object.assign(suya, { conCerrojo }),
+        },
+      ],
+    }),
   ],
   [
     'tiene dos ajustes con el mismo nombre',
     'ajustes',
-    /ajuste «cerrojo»: Hay dos ajustes con el mismo nombre/u,
+    /ajuste «cerrojo»: Hay dos ajustes que se llaman igual/u,
     con({ ajustes: [cerrojo, cerrojo] }),
   ],
   [
     'enseña los ajustes en una escena que no existe',
     'ajustes',
-    /No hay ninguna escena «a-solas»/u,
+    /La mesa no tiene ninguna escena que se llame «a-solas»/u,
     con({ ajustables: ['libre', 'a-solas'] }),
   ],
   [
     'tiene ajustes que no salen en ninguna escena',
     'ajustes',
-    /Los ajustes no salen en ninguna escena/u,
+    /Los ajustes no salen nunca: la mesa no tiene ninguna escena que se llame «libre»/u,
     registrarVista(mesaDelTurno, { Vista: Turno, ajustes: [cerrojo] }),
   ],
   [
@@ -336,7 +427,7 @@ export const DEFECTUOSAS: readonly (readonly [
   [
     'no admite el texto que enseña',
     'ajustes',
-    /ajuste «programa»: No admite el texto que él mismo enseña: no lo entiendo/u,
+    /ajuste «programa»: No admite el texto que él mismo enseña/u,
     con({ ajustes: [{ ...programa, poner: () => ({ error: 'no lo entiendo' }) }] }),
   ],
   [
@@ -347,7 +438,7 @@ export const DEFECTUOSAS: readonly (readonly [
       ajustes: [
         {
           ...programa,
-          poner: (configuracion, valor) => {
+          poner: (configuracion: Configuracion, valor: string) => {
             if (valor !== 'lock') throw new Error('Línea incompleta');
             return configuracion;
           },

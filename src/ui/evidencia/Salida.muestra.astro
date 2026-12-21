@@ -1,0 +1,51 @@
+---
+/**
+ * `<Salida>` en todos sus estados, con salidas reales de `pruebas/visores/`: un programa que no escribe
+ * nada, uno que muere, errores cortos de cada compilador, un error de plantilla de 412 líneas plegado por
+ * partes, los informes de los detectores y una salida larga sin errores.
+ */
+import { evidenciaDePrueba } from '../../../pruebas/visores/evidencia.ts';
+import Codigo from './Codigo.astro';
+import Salida from './Salida.astro';
+
+const evidencia = evidenciaDePrueba();
+---
+
+<Salida evidencia={evidencia} ejemplo="muestras/lista" />
+
+<Salida evidencia={evidencia} ejemplo="muestras/violacion" paso="ejecutar" />
+
+<Salida evidencia={evidencia} ejemplo="muestras/traza" />
+
+<Codigo evidencia={evidencia} ejemplo="muestras/uso-tras-liberar" archivo="historial.c" />
+<Salida evidencia={evidencia} ejemplo="muestras/uso-tras-liberar" paso="asan" />
+
+<Salida evidencia={evidencia} ejemplo="muestras/plantillas" paso="gcc-candidatos" />
+
+<Salida evidencia={evidencia} ejemplo="muestras/plantillas" paso="clang" />
+
+<Salida evidencia={evidencia} ejemplo="muestras/aviso" paso="compilar" />
+
+<Salida evidencia={evidencia} ejemplo="muestras/prestamo" paso="prestamo" />
+
+<Salida evidencia={evidencia} ejemplo="muestras/cuenta-java" paso="compilar" />
+
+<Salida evidencia={evidencia} ejemplo="muestras/enlazar" paso="enlazar" />
+
+<Salida evidencia={evidencia} ejemplo="muestras/cuda-error" paso="compilar" />
+
+<Salida evidencia={evidencia} ejemplo="muestras/suma-vectores" paso="ejecutar" />
+
+<Salida evidencia={evidencia} ejemplo="muestras/carrera" paso="ejecutar" />
+
+<Salida evidencia={evidencia} ejemplo="muestras/fuga" paso="valgrind" />
+
+<Salida evidencia={evidencia} ejemplo="muestras/desbordamiento" paso="ejecutar" />
+
+<Salida evidencia={evidencia} ejemplo="muestras/excepcion-java" paso="ejecutar" />
+
+<Salida evidencia={evidencia} ejemplo="muestras/panico" paso="ejecutar" />
+
+<Salida evidencia={evidencia} ejemplo="muestras/excepcion-cpp" paso="ejecutar" />
+
+<Salida evidencia={evidencia} ejemplo="muestras/desensamblado" paso="desensamblar" />

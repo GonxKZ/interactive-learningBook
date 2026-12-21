@@ -10,6 +10,7 @@ El libro cita una biblioteca de 1.840 obras que vive fuera de este repositorio, 
 | `datos/correcciones/accesos.json` | El acceso de las obras que el catálogo no basta para decidir | A mano |
 | `datos/correcciones/prerrequisitos.json` | Qué es cada prerrequisito que parece el identificador de una obra y no lo es | A mano |
 | `datos/correcciones/grafo.json` | Erratas y errores de contenido del grafo | A mano |
+| `datos/correcciones/catalogo.json` | Lo que el catálogo dice mal de una obra, comprobado en su archivo | A mano |
 | `datos/ortografia/grafo.es.json` | Las tildes que faltan en los textos del grafo | Equipo de ortografía |
 | `datos/textos/obras/<NN>.jsonl` | La ficha de cada obra: `{id, resumen, porQueImporta}` | Equipos de fichas, uno por carpeta |
 
@@ -106,6 +107,43 @@ También vale `{ "carpeta": "<id>" }`. Una obra siempre se nombra por su origina
 
 Cada corrección de contenido queda anotada en su elemento, y en las aristas que repiten su texto, para que la página pueda decir qué se ha corregido y por qué. La tabla está abierta: quien encuentre otro error añade su fila.
 
+### Catálogo
+
+Lo que el catálogo dice mal de una obra, comprobado abriendo su archivo: un título que no es el del documento, autores que no lo firman, un año, una licencia o una dirección equivocados, o un archivo que es otro documento.
+
+```json
+{
+  "id": "03-paper-2022-weiner-tmo-2022",
+  "campo": "local_path",
+  "dice": "03_sistema_operativo_y_memoria_virtual/papers/2022_weiner_tmo_transparent_memory_offloading_asplos22.pdf",
+  "debeDecir": null,
+  "motivo": "El archivo guardado con esta obra es otro artículo, sin relación con ella: «Torsion theories of simplicial groups with truncated Moore complex», de Guillermo Andrés López Cafaggi, sobre teoría de categorías.",
+  "prueba": "Página 1 del PDF local: «Torsion theories of simplicial groups with truncated Moore complex · arXiv:2202.07067v1 [math.CT] 14 Feb 2022 · Guillermo Andrés López Cafaggi»."
+}
+```
+
+- `campo` es el nombre del catálogo: `title`, `authors`, `year`, `first_year`, `license`, `license_family`, `canonical_url` o `local_path`. El esquema comprueba qué tipo de valor lleva cada uno en `dice` y en `debeDecir`.
+- `dice` es el valor entero del catálogo. Si ya no coincide, la fila es un error.
+- `local_path` solo puede pasar a `null`: la obra se queda sin archivo y la página no enlaza como suyo un documento que es de otra. `canonical_url` puede quedar vacía si no hay una dirección comprobada que poner.
+- La licencia de una copia y su familia van en la fila de su original, porque la copia las toma de él.
+- `motivo` es lo que la página de la obra puede contar al lector. `prueba` dice dónde se comprueba: la página, el encabezado o el pie del documento, o la fuente consultada y la fecha.
+
+Las filas se aplican al abrir la biblioteca, antes de traducir el catálogo, y la obra guarda anotado lo que decía cada campo. La instantánea no cambia: sigue siendo la copia fiel de los maestros que comprueba el sello.
+
+Hoy tiene 75 filas sobre 42 obras:
+
+| Qué | Filas |
+|---|---|
+| Tres obras cuyo PDF y cuya dirección de arXiv son artículos de matemáticas sin relación: se quedan sin archivo, con la dirección y la licencia de su edición en la ACM | 12 |
+| Dos archivos que son otra obra de verdad (JumpSwitches y la charla de ensamblador de MIT 6.S096): se corrigen el título y los autores | 4 |
+| Títulos: tres secciones de Dive into Systems, tres borradores de C y C++ y el artículo de excepciones de Koenig y Stroustrup | 7 |
+| Autores de cuatro propuestas y borradores del comité, uno de ellos en sus dos fichas | 5 |
+| Años | 4 |
+| Licencias y familias de licencia | 37 |
+| Direcciones de editorial que llevaban a otro libro o a una búsqueda, y dos que llevaban a la copia de un tercero | 6 |
+
+Con ellas, 15 obras pasan de copia autorizada a obra abierta (las diez secciones de Dive into Systems, que son CC BY-NC-ND, y las cuatro ABI de Arm, que son CC BY-SA, con la copia de una de ellas), y los dos artículos de Click, que el catálogo daba por GPL, hacen el camino contrario.
+
 ## Lo que la traducción decide
 
 - **Las copias.** 85 obras están archivadas dos veces, en dos carpetas. La ficha repetida apunta a la original con `copiaDe` y toma su acceso y su licencia, porque es el mismo archivo. Eso cambia el acceso de 37 copias, y las parcialmente gratuitas quedan en 49 en lugar de las 54 que daría la regla ficha por ficha.
@@ -118,10 +156,10 @@ Las comprueba `pruebas/biblioteca/real.prueba.ts`, que corre siempre, también s
 
 | | |
 |---|---|
-| Obras | 1.840, de las que 1.721 tienen archivo (1.636 distintos) y 119 son referencias comerciales |
+| Obras | 1.840, de las que 1.721 traen archivo (1.636 distintos; tres son otro documento y no se enlazan) y 119 son referencias comerciales |
 | Páginas | 96.395 en PDF sueltos y 659 en PDF dentro de zip: 97.054 |
 | Grafo | 187 hitos, 310 aristas, 15 hiperaristas, 10 rutas y 18 carpetas |
-| Acceso | copia autorizada 908, obra abierta 450, documentación oficial 183, referencia comercial 119, propuesta 67, borrador de norma 62, parcialmente gratuita 49, documento de origen 2 |
+| Acceso | copia autorizada 895, obra abierta 463, documentación oficial 183, referencia comercial 119, propuesta 67, borrador de norma 62, parcialmente gratuita 49, documento de origen 2 |
 | Prerrequisitos | 1.584: 499 obras, 29 carpetas y 1.056 saberes |
 
 ## Cuando no abre
@@ -132,4 +170,5 @@ Las comprueba `pruebas/biblioteca/real.prueba.ts`, que corre siempre, también s
 | «La instantánea no está al día» | Lo mismo, y comprobar el cambio de líneas antes de hacer commit |
 | «el prerrequisito «x» parece el identificador de una obra que no existe» | Añadir «x» a `prerrequisitos.json` |
 | «La corrección de «id».campo ya no corresponde» | El original ha cambiado: revisar la fila con el texto nuevo |
+| «… va en su original, «x»: una copia toma su licencia» | Llevar la fila a la obra original |
 | «… enseña al lector el identificador «x»» | Corregir el texto en su tabla para que diga el título |

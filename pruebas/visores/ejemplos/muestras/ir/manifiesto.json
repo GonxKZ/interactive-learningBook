@@ -1,0 +1,20 @@
+{
+  "id": "muestras/ir",
+  "titulo": "Un programa escrito directamente en LLVM IR",
+  "archivos": ["cuadrado.ll"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar la representación intermedia",
+      "orden": "clang cuadrado.ll -o cuadrado",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "./cuadrado",
+      "espera": { "clase": "exito", "salida": { "contiene": "12 al cuadrado: 144" } }
+    }
+  ],
+  "determinista": true
+}

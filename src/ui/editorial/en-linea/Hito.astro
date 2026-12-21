@@ -1,7 +1,16 @@
 ---
+/** Un momento de la historia: abre su ficha, que lleva al capítulo que lo cuenta. */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import type { Elemento } from '#dominio/conexiones/conexiones.ts';
+import { alcanceDe } from '../alcance.ts';
+import { mencionarHito } from '../comprobaciones.ts';
+
 interface Props {
   id: string;
 }
 const { id } = Astro.props;
+const alcance = alcanceDe(Astro.locals);
+const hito = alcance === null ? null : mencionarHito(alcance, id);
+const elemento: Elemento = `hito:${id}`;
 ---
-<span data-hito={id}><slot>{id}</slot></span>
+<a class="ed-hito" href={direccionDe(elemento, import.meta.env.BASE_URL)} data-abre={elemento} data-elemento={elemento} data-senalable><slot>{hito?.titulo ?? id}</slot></a>

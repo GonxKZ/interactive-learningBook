@@ -1,0 +1,18 @@
+{
+  "id": "muestras/cuda-error",
+  "huella": "4587fcdb41d27343def05641dd7d3022cc11fd746bc51af48e145ba9b71af3ab",
+  "ejecutado": "2026-12-16T02:42:28.499Z",
+  "herramientas": {
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "nvcc -arch=sm_89 escala.cu -o escala",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "escala.cu(8): error: calling a __host__ function(\"factor()\") from a __global__ function(\"escalar\") is not allowed\n\nescala.cu(8): error: identifier \"factor\" is undefined in device code\n\n2 errors detected in the compilation of \"escala.cu\".\n"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "muestras/linea-larga",
+  "titulo": "Un tipo que no cabe en una línea",
+  "archivos": ["registro.cpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra registro.cpp -o registro && ./registro",
+      "espera": { "clase": "exito", "salida": { "contiene": "sensores: 3" } }
+    }
+  ],
+  "determinista": true
+}

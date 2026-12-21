@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Correcta: defectos aceptados con su motivo</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --texto: #1a1a1a;
+        --fondo: #ffffff;
+        --suave: #595959;
+        --enlace: #0b57d0;
+        --borde: #6b6b6b;
+        --panel: #eef2f6;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --texto: #e8e8e8;
+          --fondo: #121212;
+          --suave: #b0b0b0;
+          --enlace: #8ab4ff;
+          --borde: #9a9a9a;
+          --panel: #1e2329;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        font: 16px/1.5 sans-serif;
+        color: var(--texto);
+        background: var(--fondo);
+        overflow-wrap: break-word;
+      }
+      main {
+        max-width: 60ch;
+        margin: 0 auto;
+      }
+      a {
+        color: var(--enlace);
+      }
+      .solo-lectores {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .corto {
+        width: 150px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .plegado {
+        max-height: 4.5em;
+        overflow: hidden;
+      }
+      .plegado p {
+        margin: 0;
+      }
+      .boton {
+        min-height: 44px;
+        margin-top: 8px;
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body id="principio">
+    <main id="contenido">
+      <h1>Defectos aceptados con su motivo</h1>
+      <p class="corto" data-auditoria="permite-elipsis: el título completo aparece en la ficha al pulsarlo">
+        Traducción de direcciones virtuales a físicas
+      </p>
+      <div
+        class="plegado"
+        data-auditoria="permite-recorte: el resumen completo se despliega con el botón de debajo"
+      >
+        <p>
+          Un resumen largo que se corta a propósito tras tres líneas, porque el botón de debajo lo despliega
+          entero. Mientras tanto se ve el principio, que basta para decidir si interesa seguir leyendo, y el
+          resto espera hasta que el lector lo pide.
+        </p>
+      </div>
+      <button type="button" class="boton">Leer el resumen entero</button>
+    </main>
+  </body>
+</html>

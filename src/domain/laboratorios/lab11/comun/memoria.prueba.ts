@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { recordar } from './memoria.ts';
+import { recordar, recordarJuntoA } from './memoria.ts';
 
 describe('recordar', () => {
   it('calcula una sola vez cada entrada', () => {
@@ -18,17 +18,39 @@ describe('recordar', () => {
     expect(nada).toHaveBeenCalledTimes(1);
   });
 
-  it('cuando se llena suelta el más antiguo y conserva los demás', () => {
+  it('cuando se llena lo olvida todo y sigue dando lo mismo', () => {
     const igual = vi.fn((n: number) => n);
     const recordado = recordar(igual, (n) => n, 2);
     recordado(1);
     recordado(2);
-    recordado(3);
-    expect(igual).toHaveBeenCalledTimes(3);
-    recordado(2);
-    recordado(3);
-    expect(igual).toHaveBeenCalledTimes(3);
     recordado(1);
+    expect(igual).toHaveBeenCalledTimes(2);
+    recordado(3);
+    recordado(3);
+    expect(igual).toHaveBeenCalledTimes(3);
+    expect(recordado(1)).toBe(1);
     expect(igual).toHaveBeenCalledTimes(4);
+  });
+});
+
+describe('recordarJuntoA', () => {
+  it('calcula una vez por objeto, aunque dos objetos sean iguales', () => {
+    const suma = vi.fn(({ a }: { readonly a: number }) => a + 1);
+    const recordada = recordarJuntoA(suma);
+    const uno = { a: 1 };
+    expect(recordada(uno)).toBe(2);
+    expect(recordada(uno)).toBe(2);
+    expect(suma).toHaveBeenCalledTimes(1);
+    expect(recordada({ a: 1 })).toBe(2);
+    expect(suma).toHaveBeenCalledTimes(2);
+  });
+
+  it('recuerda también un resultado vacío', () => {
+    const nada = vi.fn((_: object) => undefined);
+    const recordada = recordarJuntoA(nada);
+    const uno = {};
+    recordada(uno);
+    recordada(uno);
+    expect(nada).toHaveBeenCalledTimes(1);
   });
 });

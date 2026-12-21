@@ -71,27 +71,53 @@ function palabrasDe(texto: string): number[] {
 
 type Resumen = readonly [number, number, number, number];
 
-/** La función y la palabra del bloque que tocan en cada una de las 64 operaciones. */
-function mezclar(operacion: number, b: number, c: number, d: number): readonly [number, number] {
-  if (operacion < 16) return [(b & c) | (~b & d), operacion];
-  if (operacion < 32) return [(d & b) | (~d & c), (5 * operacion + 1) % 16];
-  if (operacion < 48) return [b ^ c ^ d, (3 * operacion + 5) % 16];
-  return [c ^ (b | ~d), (7 * operacion) % 16];
+/** La función que mezcla b, c y d: una por ronda, F, G, H e I en el RFC. */
+function mezclar(ronda: number, b: number, c: number, d: number): number {
+  if (ronda === 0) return (b & c) | (~b & d);
+  if (ronda === 1) return (d & b) | (~d & c);
+  if (ronda === 2) return b ^ c ^ d;
+  return c ^ (b | ~d);
 }
+
+/** De dónde sale la palabra de cada operación: en la ronda r, `salto · i + desde`, dando la vuelta a las 16. */
+const LECTURA: readonly (readonly [salto: number, desde: number])[] = [
+  [1, 0],
+  [5, 1],
+  [3, 5],
+  [7, 0],
+];
+
+/** Cada operación con todo resuelto: qué constante suma, qué palabra lee y cuánto gira. */
+const OPERACIONES = TABLA.map((constante, orden) => {
+  const ronda = orden >> 4;
+  const [salto, desde] = LECTURA[ronda] ?? [0, 0];
+  const giro = GIROS[ronda]?.[orden % 4] ?? 0;
+  return { ronda, constante: constante | 0, palabra: (salto * orden + desde) % 16, giro };
+});
 
 /** Las cuatro palabras de 32 bits, sin signo, del resumen de `texto`. */
 export function md5(texto: string): Resumen {
   const palabras = palabrasDe(texto);
-  let [a0, b0, c0, d0]: Resumen = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476];
+  let a0 = 0x67452301;
+  let b0 = 0xefcdab89 | 0;
+  let c0 = 0x98badcfe | 0;
+  let d0 = 0x10325476;
   for (let bloque = 0; bloque < palabras.length; bloque += 16) {
-    let [a, b, c, d] = [a0, b0, c0, d0];
-    TABLA.forEach((constante, operacion) => {
-      const [mezcla, cual] = mezclar(operacion, b, c, d);
-      const suma = (a + mezcla + constante + (palabras[bloque + cual] ?? 0)) | 0;
-      const giro = GIROS[operacion >> 4]?.[operacion % 4] ?? 0;
-      [a, d, c, b] = [d, c, b, (b + ((suma << giro) | (suma >>> (32 - giro)))) | 0];
-    });
-    [a0, b0, c0, d0] = [(a0 + a) | 0, (b0 + b) | 0, (c0 + c) | 0, (d0 + d) | 0];
+    let a = a0;
+    let b = b0;
+    let c = c0;
+    let d = d0;
+    for (const { ronda, constante, palabra, giro } of OPERACIONES) {
+      const suma = (a + mezclar(ronda, b, c, d) + constante + (palabras[bloque + palabra] ?? 0)) | 0;
+      a = d;
+      d = c;
+      c = b;
+      b = (b + ((suma << giro) | (suma >>> (32 - giro)))) | 0;
+    }
+    a0 = (a0 + a) | 0;
+    b0 = (b0 + b) | 0;
+    c0 = (c0 + c) | 0;
+    d0 = (d0 + d) | 0;
   }
   return [a0 >>> 0, b0 >>> 0, c0 >>> 0, d0 >>> 0];
 }

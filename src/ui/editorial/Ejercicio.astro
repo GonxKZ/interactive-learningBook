@@ -1,15 +1,110 @@
 ---
+/**
+ * Un ejercicio: el enunciado, las pistas de una en una, un sitio para escribir la respuesta y la solución.
+ *
+ * Nada se destripa. La segunda pista no aparece hasta abrir la primera, y su rótulo solo dice cuántas hay.
+ * Eso lo hace la hoja de estilos, así que sin JavaScript funciona igual. Con él, además, lo que el lector
+ * escribe y si le salió se guardan en su navegador.
+ *
+ * Es un grupo y no una sección por lo mismo que `<Predice>`: un capítulo tiene muchos, y cada sección con
+ * nombre es una parada más para quien se mueve de región en región con un lector de pantalla.
+ */
 import { anclaDe } from '#aplicacion/direcciones.ts';
+import type { Elemento } from '#dominio/conexiones/conexiones.ts';
+import { alcanceDe } from './alcance.ts';
+import { comprobarEjercicio, esClaseDeEjercicio, ordenDePista, TIPOS_DE_EJERCICIO } from './ejercicios.ts';
+import type { ClaseDeEjercicio } from './ejercicios.ts';
+import { separarPiezas } from './piezas.ts';
 
 interface Props {
   id: string;
   titulo: string;
-  tipo: 'lapiz' | 'instrumento' | 'codigo' | 'diseno';
+  tipo: ClaseDeEjercicio;
 }
 const { id, titulo, tipo } = Astro.props;
+const alcance = alcanceDe(Astro.locals);
+const dibujado = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
+const separado = separarPiezas(Astro.locals, dibujado);
+if (alcance !== null) comprobarEjercicio(alcance, { id, titulo, tipo, ...separado });
+
+// Sin `<Editorial>`, el capítulo sale de la dirección: «/libro/ambito-y-vida/».
+const capitulo = alcance?.capitulo ?? /\/libro\/([^/]+)\//u.exec(Astro.url.pathname)?.[1] ?? 'libro';
+const elemento: Elemento = `ejercicio:${capitulo}/${id}`;
+const ancla = anclaDe(elemento) ?? `ejercicio-${id}`;
+const { rotulo, invita } = TIPOS_DE_EJERCICIO[esClaseDeEjercicio(tipo) ? tipo : 'lapiz'];
+const pistas = separado.piezas.filter(({ clase }) => clase === 'pista');
+const solucion = separado.piezas.find(({ clase }) => clase === 'solucion');
 ---
 
-<section id={anclaDe(`ejercicio:/${id}`)} data-tipo={tipo}>
-  <h3>{titulo}</h3>
-  <slot />
-</section>
+<ed-ejercicio>
+  <div
+    class="ed-ejercicio"
+    role="group"
+    id={ancla}
+    data-elemento={elemento}
+    data-tipo={tipo}
+    aria-labelledby={`${ancla}-titulo`}
+  >
+    <div class="ed-ejercicio-cabecera">
+      <h3 class="ed-ejercicio-titulo" id={`${ancla}-titulo`}>
+        {titulo}
+      </h3>
+      <p class="ed-ejercicio-tipo">
+        {rotulo}
+        <span class="ed-ejercicio-estado" data-estado></span>
+      </p>
+    </div>
+    <div class="ed-ejercicio-enunciado" set:html={separado.antes} />
+    <div class="ed-pasos">
+      {pistas.map((pista, lugar) => (
+        <details class="ed-paso ed-pista">
+          <summary>
+            <span>{ordenDePista(lugar, pistas.length)}</span>
+          </summary>
+          <div class="ed-paso-cuerpo" set:html={pista.contenido} />
+        </details>
+      ))}
+      <div class="ed-respuesta">
+        <label class="ed-respuesta-rotulo" for={`${ancla}-respuesta`}>
+          Tu respuesta
+        </label>
+        <p class="ed-respuesta-ayuda" id={`${ancla}-ayuda`}>
+          {invita}. Se guarda solo en este navegador.
+        </p>
+        <textarea
+          class="ed-respuesta-texto"
+          id={`${ancla}-respuesta`}
+          aria-describedby={`${ancla}-ayuda`}
+          rows="3"
+          autocomplete="off"
+          spellcheck={tipo === 'codigo' ? 'false' : 'true'}
+          data-respuesta
+          disabled
+        ></textarea>
+      </div>
+      {solucion !== undefined && (
+        <details class="ed-paso ed-solucion" data-solucion>
+          <summary>
+            <span>La solución</span>
+          </summary>
+          <div class="ed-paso-cuerpo">
+            <Fragment set:html={solucion.contenido} />
+            <fieldset class="ed-veredicto" data-veredicto disabled>
+              <legend>¿Te había salido?</legend>
+              <button type="button" class="ed-veredicto-boton" aria-pressed="false" data-resuelto="true">
+                Sí
+              </button>
+              <button type="button" class="ed-veredicto-boton" aria-pressed="false" data-resuelto="false">
+                Todavía no
+              </button>
+            </fieldset>
+          </div>
+        </details>
+      )}
+    </div>
+  </div>
+</ed-ejercicio>
+
+<script>
+  import './cliente/ejercicio.ts';
+</script>

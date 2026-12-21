@@ -20,7 +20,7 @@ import { sePublica } from './catalogo.ts';
 import { autoresBreves } from './fila.ts';
 import type { Fila } from './fila.ts';
 import { ordenDeLectura } from './lectura.ts';
-import { cifra, NOMBRE_DE_NIVEL, NOMBRE_DE_TIPO, nombreDeRuta } from './nombres.ts';
+import { cifra, NOMBRE_DE_NIVEL, NOMBRE_DE_TIPO, nombreDeLicencia, nombreDeRuta } from './nombres.ts';
 
 export interface EnlaceDeObra {
   readonly id: IdRecurso;
@@ -73,6 +73,7 @@ export interface PaginaDeObra {
   readonly tipo: string;
   readonly nivel: string;
   readonly idioma: string;
+  readonly familiaDeLicencia: string;
   readonly acceso: FichaDeAcceso;
   readonly carpeta: EnlaceDeCarpeta;
   readonly original: { readonly id: IdRecurso; readonly titulo: string } | null;
@@ -160,17 +161,11 @@ function citasDeObra(id: IdRecurso, opciones?: OpcionesDeObra): readonly CitaEnL
   const conexiones = opciones?.conexiones;
   const rotular = opciones?.rotular;
   if (conexiones === undefined || rotular === undefined) return [];
-  const vistas = new Set<Elemento>();
-  const resultado: CitaEnLibro[] = [];
-  for (const conexion of conexiones.llegan(`recurso:${id}`)) {
-    if (conexion.motivo !== 'cita' || vistas.has(conexion.desde)) continue;
-    vistas.add(conexion.desde);
-    const rotulo = rotular(conexion.desde);
-    if (rotulo !== null) {
-      resultado.push({ elemento: conexion.desde, titulo: rotulo.titulo, contexto: rotulo.contexto });
-    }
-  }
-  return resultado;
+  // El índice guarda cada conexión una sola vez, aunque el apartado cite la obra en varios párrafos.
+  return conexiones.llegan(`recurso:${id}`).flatMap(({ desde, motivo }) => {
+    const rotulo = motivo === 'cita' ? rotular(desde) : null;
+    return rotulo === null ? [] : [{ elemento: desde, titulo: rotulo.titulo, contexto: rotulo.contexto }];
+  });
 }
 
 export function prepararObra(
@@ -197,6 +192,7 @@ export function prepararObra(
     tipo: NOMBRE_DE_TIPO[recurso.tipo],
     nivel: NOMBRE_DE_NIVEL[recurso.nivel],
     idioma: IDIOMAS[recurso.idioma],
+    familiaDeLicencia: nombreDeLicencia(recurso.familiaDeLicencia),
     acceso: FICHAS_DE_ACCESO[recurso.acceso],
     carpeta: { id: recurso.carpeta, titulo: carpeta?.titulo ?? recurso.carpeta },
     original:
@@ -263,7 +259,7 @@ export function prepararCarpeta(
     autores: autoresBreves(recurso.autores),
     anio: recurso.anioOriginal,
     edicion: recurso.anio === recurso.anioOriginal ? null : recurso.anio,
-    tipo: NOMBRE_DE_TIPO[recurso.tipo],
+    tipo: recurso.tipo === 'comercial' ? null : NOMBRE_DE_TIPO[recurso.tipo],
     carpeta: carpeta.titulo,
     dePago: esDePago(recurso),
   }));

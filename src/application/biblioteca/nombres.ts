@@ -62,6 +62,11 @@ export const FAMILIAS_DE_LICENCIA: readonly FamiliaDeLicencia[] = [
   },
 ];
 
+/** El nombre en castellano de una familia de licencias. Una que no esté en la lista se enseña tal cual. */
+export function nombreDeLicencia(familia: string): string {
+  return FAMILIAS_DE_LICENCIA.find((conocida) => conocida.familia === familia)?.etiqueta ?? familia;
+}
+
 /** El nombre de una ruta sin el número que ya lleva delante: «Ruta 1 — Ascendente…» queda en «Ascendente…». */
 export function nombreDeRuta(titulo: string): string {
   return titulo.replace(/^Ruta\s+\d+\s*[—–:-]\s*/u, '');

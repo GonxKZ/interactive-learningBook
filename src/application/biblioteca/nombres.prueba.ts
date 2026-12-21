@@ -8,6 +8,7 @@ import {
   NOMBRE_DE_NIVEL,
   NOMBRE_DE_ORDEN,
   NOMBRE_DE_TIPO,
+  nombreDeLicencia,
   nombreDeRuta,
   TIPOS_EN_ORDEN,
 } from './nombres.ts';
@@ -27,6 +28,13 @@ describe('nombres de las opciones', () => {
       expect(nombres.every((nombre) => nombre.trim() !== '')).toBe(true);
       expect(distintos(nombres)).toBe(true);
     }
+  });
+
+  it('nombra en castellano las familias de licencias que conoce y deja las demás como vienen', () => {
+    expect(nombreDeLicencia('Official Standards / Vendor Docs')).toBe(
+      'Normas y documentación de fabricantes',
+    );
+    expect(nombreDeLicencia('Zlib')).toBe('Zlib');
   });
 
   it('cada familia de licencias tiene una clave que cabe en una dirección y un nombre, sin repetir', () => {

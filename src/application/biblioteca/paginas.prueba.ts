@@ -143,6 +143,7 @@ describe('páginas de la biblioteca', () => {
     expect(pagina?.paginas).toBe(36);
     expect(pagina?.tamano).toBe('2,5 MiB');
     expect(pagina?.idioma).toBe('Inglés');
+    expect(pagina?.familiaDeLicencia).toBe('Creative Commons BY');
     expect(pagina?.hitos).toEqual([{ id: 'ms-1936-turing', titulo: 'Máquina de Turing', anio: 1936 }]);
     expect(pagina?.temas).toEqual([{ id: 'he-causal', titulo: 'Columna causal' }]);
     expect(pagina?.rutas).toEqual([{ id: 'track-01-base', titulo: 'Ascendente completa' }]);
@@ -196,6 +197,10 @@ describe('páginas de la biblioteca', () => {
       [1936, null],
       [1978, 1988],
     ]);
+    expect(primera?.filas.map(({ tipo, dePago }) => [tipo, dePago])).toEqual([
+      ['Artículo', false],
+      [null, true],
+    ]);
     expect(primera?.temas).toEqual([{ id: 'he-causal', titulo: 'Columna causal' }]);
     expect(primera?.total).toBe(2);
     expect(primera?.dePago).toBe(1);
@@ -242,7 +247,7 @@ describe('páginas de la biblioteca', () => {
     ['ps', 'PostScript'],
     ['zip', 'ZIP'],
     ['md', 'Markdown'],
-    [' Html ', 'HTML'],
+    [' Epub ', 'EPUB'],
     [' djvu ', 'DJVU'],
   ])('el formato «%s» se lee «%s»', (formato, nombre) => {
     const archivo = { ruta: 'a.x', sha256: 'c'.repeat(64), bytes: 1, formato, paginas: null };

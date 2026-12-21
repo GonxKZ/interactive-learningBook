@@ -13,7 +13,7 @@
  */
 import { ACCESOS, FICHAS_DE_ACCESO } from '#dominio/catalogo/recurso.ts';
 import type { Recurso } from '#dominio/catalogo/recurso.ts';
-import type { IdRecurso } from '#dominio/compartido/identificadores.ts';
+import type { IdHiperarista, IdRecurso, IdRuta } from '#dominio/compartido/identificadores.ts';
 import type { Intervalo } from '#dominio/hipergrafo/hipergrafo.ts';
 import type { Biblioteca } from '../libro/libro.ts';
 import { porFaceta } from './filtro.ts';
@@ -107,10 +107,12 @@ function licencias(familias: readonly string[]): readonly (Opcion & { readonly f
   return [...conocidas, ...desconocidas];
 }
 
-function claveDeRuta(id: string, usadas: Set<string>): string {
-  const numero = /^track-0*(\d+)-/u.exec(id)?.[1];
-  return reservar(numero ?? id.replace(/^track-/u, ''), usadas);
-}
+/** Cómo se pide un tema en la dirección del explorador. */
+export const claveDeTema = (id: IdHiperarista): string => id.replace(/^he-/u, '');
+
+/** Cómo se pide una ruta: por su número, que es como la nombra el libro. */
+export const claveDeRuta = (id: IdRuta): string =>
+  /^track-0*(\d+)-/u.exec(id)?.[1] ?? id.replace(/^track-/u, '');
 
 /** Si una obra se enseña en el sitio. Su acceso lo dice: un documento de origen no se publica. */
 export function sePublica(recurso: Pick<Recurso, 'acceso'>): boolean {
@@ -195,17 +197,17 @@ export function compactar(biblioteca: Pick<Biblioteca, 'recursos' | 'hipergrafo'
     ),
     tema: sinVacias(
       hipergrafo.hiperaristas.map((tema) => ({
-        opcion: { clave: tema.id.replace(/^he-/u, ''), etiqueta: tema.titulo },
+        opcion: { clave: claveDeTema(tema.id), etiqueta: tema.titulo },
         posiciones: [...new Set(tema.recursos.flatMap((id) => posicion(id) ?? []))].sort((a, b) => a - b),
       })),
     ),
     ruta: sinVacias(
       hipergrafo.rutas.map((ruta) => ({
-        opcion: { clave: ruta.id, etiqueta: nombreDeRuta(ruta.titulo) },
+        opcion: { clave: claveDeRuta(ruta.id), etiqueta: nombreDeRuta(ruta.titulo) },
         posiciones: [...new Set(ruta.recursos.flatMap((id) => posicion(id) ?? []))],
       })),
     ).map(({ opcion, posiciones }) => ({
-      opcion: { ...opcion, clave: claveDeRuta(opcion.clave, usadasEnRutas) },
+      opcion: { ...opcion, clave: reservar(opcion.clave, usadasEnRutas) },
       posiciones,
     })),
   };

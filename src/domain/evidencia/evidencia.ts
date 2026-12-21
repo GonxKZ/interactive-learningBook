@@ -289,11 +289,21 @@ export interface BloqueDinamico {
   readonly contenido: readonly DatoEnMemoria[];
 }
 
+/** Lo que deja una función al volver, en su registro, para que lo use quien la llamó. */
+export interface ValorDevuelto {
+  /** El marco que acaba de desaparecer. */
+  readonly marco: IdPieza;
+  readonly valor: string;
+  readonly apuntaA: IdPieza | null;
+}
+
 export interface InstanteDeEjecucion {
   /** El que acaba de avanzar va primero. */
   readonly hilos: readonly [HiloDeEjecucion, ...HiloDeEjecucion[]];
   readonly regiones: readonly RegionDeMemoria[];
   readonly dinamica: readonly BloqueDinamico[];
+  /** Solo en el instante que sigue a la vuelta de una función que devuelve algo. */
+  readonly devuelto?: ValorDevuelto;
   /** Todo lo que el programa ha escrito hasta ahora. */
   readonly salida: string;
   /** Explicación del autor para este instante, si la hay. */

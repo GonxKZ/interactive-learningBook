@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+import { responderEscena } from '#aplicacion/laboratorio/respuestas.ts';
+import { escenarios } from './escenarios.ts';
+import { motor } from './motor.ts';
+
+const escena = (id: string) => {
+  const encontrada = escenarios.find((una) => una.id === id);
+  if (encontrada === undefined) throw new Error(`No hay ninguna escena ${id}.`);
+  return encontrada;
+};
+
+const respuesta = (id: string): { readonly opcion: string | undefined; readonly porque: string } => {
+  const { prediccion } = escena(id);
+  if (prediccion === undefined) throw new Error(`${id} no pregunta nada.`);
+  const respondida = responderEscena(motor, escena(id));
+  if (respondida?.clase !== 'respondida') throw new Error(respondida?.motivo ?? `${id} no tiene respuesta.`);
+  return { opcion: prediccion.opciones[respondida.opcion], porque: respondida.explicacion };
+};
+
+describe('las escenas', () => {
+  it('están las que piden el encargo y los capítulos, y acaban en la libre', () => {
+    expect(escenarios.map(({ id }) => id)).toEqual([
+      'una-llamada-cuatro-caminos',
+      'donde-guarda-cada-uno-la-tabla',
+      'despacho-en-c',
+      'dos-bases',
+      'ajuste-de-this',
+      'cuando-el-compilador-ya-lo-sabe',
+      'virtual-o-plantilla',
+      'rust-monomorfizacion-y-dyn',
+      'libre',
+    ]);
+  });
+
+  it('Rust llega antes porque lee a la vez el objeto y la tabla, y Java el último', () => {
+    const { opcion, porque } = respuesta('una-llamada-cuatro-caminos');
+    expect(opcion).toBe('Rust');
+    expect(porque).toContain('Rust necesita 2 lecturas seguidas; C y C++, 3; Java, 4');
+  });
+
+  it('solo crecen los objetos que llevan dentro las funciones', () => {
+    const { opcion, porque } = respuesta('donde-guarda-cada-uno-la-tabla');
+    expect(opcion).toBe('Solo los de C');
+    expect(porque).toContain('de 16 a 40 bytes');
+  });
+
+  it('la tabla escrita a mano en C cuesta lo mismo que la de `virtual`', () => {
+    expect(respuesta('despacho-en-c').opcion).toBe('Ninguna: leen lo mismo');
+  });
+
+  it('con dos bases dan más pasos C++ y Java', () => {
+    const { opcion, porque } = respuesta('dos-bases');
+    expect(opcion).toBe('En C++ y en Java');
+    expect(porque).toContain('C++ pasa de 5 pasos a 6 y Java, de 6 a 8');
+  });
+
+  it('sin el ajuste la suma sale mal y nadie avisa', () => {
+    const { opcion, porque } = respuesta('ajuste-de-this');
+    expect(opcion).toBe('Da otra suma y no avisa nadie');
+    expect(porque).toContain('da 0 en vez de 21,708');
+  });
+
+  it('cuando el tipo se sabe no queda ningún salto, pero la cabecera sigue ahí', () => {
+    const { opcion, porque } = respuesta('cuando-el-compilador-ya-lo-sabe');
+    expect(opcion).toBe('Nada: el cuerpo de `area` está copiado en el bucle');
+    expect(porque).toContain('16 bytes');
+  });
+
+  it('la plantilla ocupa menos en el montón', () => {
+    expect(respuesta('virtual-o-plantilla').opcion).toBe('La de la plantilla');
+  });
+
+  it('el genérico tiene un bucle por tipo', () => {
+    const { opcion, porque } = respuesta('rust-monomorfizacion-y-dyn');
+    expect(opcion).toBe('Tres');
+    expect(porque).toContain('`dyn` sigue con uno');
+  });
+});

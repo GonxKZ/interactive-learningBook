@@ -44,7 +44,7 @@ export function programaDeRust(plantilla: string, { modo, familia, operaciones }
         'for i in 0..n { match figuras[i].0 {',
         ...tipos.map(
           ({ tipo, cual }) =>
-            `${cual} if de_${tipo}.capacity() == 0 => { de_${tipo} = Vec::with_capacity(figuras.iter().filter(|f| f.0 == ${cual}).count()); sitios.push(("lista-${tipo}".into(), de_${tipo}.as_ptr() as usize)); }`,
+            `${cual} if de_${tipo}.capacity() == 0 => { de_${tipo} = Vec::with_capacity(figuras.iter().filter(|f| f.0 == ${cual}).count()); sitios.push((std::mem::take(&mut nombre_${tipo}), de_${tipo}.as_ptr() as usize)); }`,
         ),
         '_ => {} } }',
         'for i in 0..n { let (cual, a, b) = figuras[i]; match cual {',
@@ -158,7 +158,7 @@ public class Figuras {
       Class<?>[] c = new Class<?>[3]; long[][] sitio = new long[3][2]; long[] id = new long[3];
       Class<?> forma = Class.forName(variante + "$Forma");
       for (int t = 0; t < 3; t++) {
-        c[t] = Class.forName(variante + "$" + clases[t]); u.ensureClassInitialized(c[t]);
+        c[t] = Class.forName(variante + "$" + clases[t]); u.ensureClassInitialized(c[t]); Array.newInstance(c[t], 0);
         for (int k = 0; k < campos[t].length; k++) sitio[t][k] = u.objectFieldOffset(c[t].getDeclaredField(campos[t][k]));
         if (conId) id[t] = u.objectFieldOffset((variante.contains("nombrado_y") ? c[t].getSuperclass() : c[t]).getDeclaredField("id"));
       }

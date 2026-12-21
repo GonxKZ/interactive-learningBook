@@ -1,7 +1,7 @@
 /** Lo que se cuenta de cada suceso, para quien no está mirando el dibujo. */
 import type { Narracion } from '../../nucleo/motor.ts';
 import { escribirNumero } from '../comun/bytes.ts';
-import { de, enFrase, enumerar } from './nombres.ts';
+import { a, de, enFrase, enumerar } from './nombres.ts';
 import type { Dato, Suceso } from './sucesos.ts';
 
 type Lee = Extract<Suceso, { tipo: 'lee' }>;
@@ -27,7 +27,7 @@ function narrarLectura({ en, idea, numero, datos }: Lee): string {
     case 'clase-e-interfaz':
       return `En ${en}, el código que reparte las llamadas lee tres cosas a la vez: en qué interfaz hay que buscar, cuál declara el método y de qué clase es el objeto. Es ${enFrase(lleva(tercero))}.`;
     case 'funcion':
-      return `En ${en}, en esa tabla está la dirección de ${lleva(primero)}: \`${primero.valor}\`.`;
+      return `En ${en}, en esa tabla está la dirección ${de(lleva(primero))}: \`${primero.valor}\`.`;
     case 'funcion-del-objeto':
       return `En ${en}, el propio objeto guarda la dirección de la función: es ${lleva(primero)}, en \`${primero.valor}\`.`;
     case 'metodo':
@@ -46,13 +46,13 @@ function narrarLectura({ en, idea, numero, datos }: Lee): string {
 function narrarCalculo({ en, funcion, enElBucle, campos, area, suma }: Calcula): string {
   const equivocado = campos.find(({ enSuLugar }) => enSuLugar !== null);
   if (equivocado !== undefined) {
-    return `En ${en}, \`${funcion}\` busca el campo \`${equivocado.nombre}\` y encuentra otra cosa: «${equivocado.enSuLugar ?? ''}», que leído como un \`double\` vale ${escribirNumero(equivocado.valor)}. El área sale ${escribirNumero(area)}, y nadie avisa.`;
+    return `En ${en}, ${funcion} busca el campo \`${equivocado.nombre}\` y encuentra otra cosa: «${equivocado.enSuLugar ?? ''}», que leído como un \`double\` vale ${escribirNumero(equivocado.valor)}. El área sale ${escribirNumero(area)}, y nadie avisa.`;
   }
   const leidos = enumerar(campos.map(({ nombre, valor }) => `\`${nombre}\` (${escribirNumero(valor)})`));
   const total = `La suma va por ${escribirNumero(suma)}.`;
   return enElBucle
-    ? `En ${en}, el cuerpo de \`area\` está copiado dentro de \`${funcion}\`: lee ${leidos} y le sale un área de ${escribirNumero(area)}. ${total}`
-    : `En ${en}, \`${funcion}\` lee ${leidos} y devuelve ${escribirNumero(area)}. ${total}`;
+    ? `En ${en}, el cuerpo de \`area\` está copiado dentro de ${funcion}: lee ${leidos} y le sale un área de ${escribirNumero(area)}. ${total}`
+    : `En ${en}, ${funcion} lee ${leidos} y devuelve ${escribirNumero(area)}. ${total}`;
 }
 
 function narrarNegativa({ en, tocada, registros, falta }: NoEsEsa): string {
@@ -81,13 +81,13 @@ export function narrar(suceso: Suceso): Narracion {
     case 'salta':
       return {
         texto: suceso.esAjuste
-          ? `En ${suceso.en}, el procesador salta a \`${suceso.funcion}\`, un trozo de código que solo corrige la dirección del objeto.`
-          : `En ${suceso.en}, el procesador salta a \`${suceso.funcion}\`.`,
+          ? `En ${suceso.en}, el procesador salta ${a(suceso.funcion)}, un trozo de código que solo corrige la dirección del objeto.`
+          : `En ${suceso.en}, el procesador salta a ${suceso.funcion}.`,
         piezas: suceso.piezas,
       };
     case 'resta':
       return {
-        texto: `En ${suceso.en}, el ajuste resta ${suceso.cuanto} a \`rdi\`, que pasa a valer \`${suceso.valor}\`, el principio del objeto. Después sigue en \`${suceso.funcion}\`.`,
+        texto: `En ${suceso.en}, el ajuste resta ${suceso.cuanto} a \`rdi\`, que pasa a valer \`${suceso.valor}\`, el principio del objeto. Después sigue en ${suceso.funcion}.`,
         piezas: suceso.piezas,
       };
     case 'calcula':

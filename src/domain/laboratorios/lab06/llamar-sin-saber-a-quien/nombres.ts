@@ -1,5 +1,5 @@
 /** Cómo se llama cada cosa de la mesa dentro de una frase. */
-import type { Lenguaje, Modo } from './tipos.ts';
+import type { Funcion, Lenguaje, Modo } from './tipos.ts';
 
 export const LENGUAJES: Readonly<Record<Lenguaje, string>> = {
   c: 'C',
@@ -28,11 +28,16 @@ export function nombreDeModo(modo: Modo): string {
   }
 }
 
+/** El nombre de una función tal como se escribe en el código, o de quién es el ajuste. */
+export const nombreDeFuncion = ({ nombre, papel }: Funcion): string =>
+  papel === 'ajuste' ? `Ajuste de \`${nombre}\`` : `\`${nombre}\``;
+
 const CON_ARTICULO: readonly (readonly [RegExp, string])[] = [
   [/^Círculo/u, 'el círculo'],
   [/^Rectángulo/u, 'el rectángulo'],
   [/^Triángulo/u, 'el triángulo'],
   [/^Parte/u, 'la parte'],
+  [/^Ajuste/u, 'el ajuste'],
   [/^Tabla/u, 'la tabla'],
   [/^Segunda/u, 'la segunda'],
   [/^Método/u, 'el método'],
@@ -48,6 +53,9 @@ export function enFrase(nombre: string): string {
 
 /** «de la tabla…», «del círculo 1». */
 export const de = (nombre: string): string => `de ${enFrase(nombre)}`.replace(/^de el /u, 'del ');
+
+/** «a la tabla…», «al ajuste…». */
+export const a = (nombre: string): string => `a ${enFrase(nombre)}`.replace(/^a el /u, 'al ');
 
 /** «a, b y c», con «e» delante de una i. */
 export function enumerar(partes: readonly string[]): string {

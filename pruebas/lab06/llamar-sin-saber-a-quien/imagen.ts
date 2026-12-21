@@ -99,7 +99,7 @@ export function imagenDe({ modo, ...configuracion }: Caso): Imagen {
       case 'referencia':
         return situar(numero * 8, sitios, tamanos);
       case 'clase':
-        return `${corto(palabra.apunta ?? '')  }+0`;
+        return `${corto(palabra.apunta ?? '')}+0`;
     }
   };
   const lineas = mundo.palabras.flatMap((palabra): readonly Linea[] => {

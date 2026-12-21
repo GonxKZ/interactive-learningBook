@@ -50,7 +50,7 @@ const fuente = (archivo: string): string =>
 function nombreDeSimbolo(simbolo: string): string {
   const tipo = /^_ZTI\d+(\w+)$/u.exec(simbolo)?.[1];
   if (tipo !== undefined) return `tipo-${tipo.toLowerCase()}+0`;
-  const [, ajuste, clase = '', resto = ''] = /^_Z(Thn16_)?NK?\d+?([A-Z][a-z]+)(.*)Ev$/u.exec(simbolo) ?? [];
+  const [, ajuste, clase = '', resto = ''] = /^_Z(Thn\d+_)?NK?\d+?([A-Z][a-z]+)(.*)Ev$/u.exec(simbolo) ?? [];
   const que =
     resto === 'D0' ? 'destruir-y-liberar' : /^D[12]/u.test(resto) ? 'destruir' : resto.replace(/^\d+/u, '');
   if (clase === 'Nombrado') return `funcion-${que}`;
@@ -89,7 +89,10 @@ function leerRespuesta(
     };
     return escribirLinea(linea, leer());
   });
-  const delMonton = [...sitios].filter(([nombre]) => /^(?:lista|objeto)/u.test(nombre));
+  // Los objetos que van dentro de su lista no son un bloque aparte: ya se han comparado con ella.
+  const delMonton = [...sitios].filter(
+    ([nombre]) => nombre.startsWith('lista') || (nombre.startsWith('objeto') && imagen.tamanos.has(nombre)),
+  );
   return [...distancias(delMonton).toSorted(), ...lineas];
 }
 

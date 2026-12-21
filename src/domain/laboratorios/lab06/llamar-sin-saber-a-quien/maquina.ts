@@ -8,6 +8,7 @@ import type { IdPieza } from '../../../compartido/identificadores.ts';
 import { enteroDeOctetos, escribirDireccion, escribirNumero, realDeOctetos } from '../comun/bytes.ts';
 import { areaDe, FIGURAS } from '../comun/figuras.ts';
 import { leerPalabra } from './leer.ts';
+import { nombreDeFuncion } from './nombres.ts';
 import type { Dato, Suceso } from './sucesos.ts';
 import type { Funcion, Lectura, Modo, Mundo, Orden, Palabra, Visita } from './tipos.ts';
 
@@ -85,7 +86,7 @@ export function queHayEn(
 ): { readonly id: IdPieza; readonly nombre: string } | null {
   const { funciones, bloques, palabras } = mundo;
   const funcion = funciones.find((una) => una.direccion === direccion);
-  if (funcion !== undefined) return { id: funcion.id, nombre: `\`${funcion.nombre}\`` };
+  if (funcion !== undefined) return { id: funcion.id, nombre: nombreDeFuncion(funcion) };
   const bloque = bloques.find((uno) => uno.direccion === direccion);
   if (bloque !== undefined) return { id: bloque.id, nombre: bloque.nombre };
   const palabra = palabras.find((una) => una.direccion === direccion);
@@ -99,7 +100,7 @@ function nombreDelDestino({ mundo }: Franja, palabra: Palabra | undefined): stri
   const funcion = funciones.find(({ id }) => id === palabra?.apunta);
   return funcion === undefined
     ? bloques.find(({ id }) => id === palabra?.apunta)?.nombre
-    : `\`${funcion.nombre}\``;
+    : nombreDeFuncion(funcion);
 }
 
 const sumarVeces = (veces: Franja['veces'], ids: readonly IdPieza[]): Franja['veces'] => {
@@ -203,7 +204,7 @@ function saltar(franja: Franja): Resultado {
       tipo: 'salta',
       en: franja.nombre,
       piezas: funcion === undefined ? [] : [funcion.id],
-      funcion: funcion?.nombre ?? 'ninguna función',
+      funcion: funcion === undefined ? 'ninguna función' : nombreDeFuncion(funcion),
       esAjuste: funcion?.papel === 'ajuste',
     },
   };
@@ -225,7 +226,7 @@ function restar(franja: Franja, { registro, cuanto, sigue }: Extract<Orden, { ti
       piezas: [registroDe(franja, registro), ...(funcion === undefined ? [] : [funcion.id])],
       cuanto,
       valor: escribirDireccion(valor),
-      funcion: funcion?.nombre ?? 'ninguna función',
+      funcion: funcion === undefined ? 'ninguna función' : nombreDeFuncion(funcion),
     },
   };
 }
@@ -263,7 +264,7 @@ function calcular(franja: Franja, visita: Visita, orden: Extract<Orden, { tipo: 
       tipo: 'calcula',
       en: franja.nombre,
       piezas: [...palabras.map(({ id }) => id), `${franja.id}/suma`],
-      funcion: funcion?.nombre ?? '',
+      funcion: funcion === undefined ? '' : nombreDeFuncion(funcion),
       figura: orden.figura,
       enElBucle: funcion?.papel === 'bucle',
       campos: leidos.map(({ campo }) => campo),

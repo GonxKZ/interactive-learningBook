@@ -52,6 +52,12 @@ function jerarquia(
   ];
 }
 
+/** El destructor que además libera la memoria no tiene nombre propio en C++: aquí se escribe lo que hace. */
+const nombreDelDestructor = (tipo: TipoDeFigura, corto: 'destruir' | 'destruir-y-liberar'): string => {
+  const { clase } = FIGURAS[tipo];
+  return `${clase}::~${clase}${corto === 'destruir' ? '' : ' + delete'}`;
+};
+
 const cortoDeBase = (clase: string): string => (clase === 'Forma' ? 'forma' : 'nombrado');
 
 function planear(
@@ -115,6 +121,13 @@ function planear(
   };
 }
 
+/** Con una sola base guarda tres palabras; con dos, dos palabras y un registro de dieciséis bytes por base. */
+const BYTES_DE_DESCRIPCION: Readonly<Record<Familia, number>> = {
+  forma: 24,
+  'forma-y-nombrado': 56,
+  'nombrado-y-forma': 56,
+};
+
 const PRIMERA_FUNCION = 0x10;
 
 const BUCLE_VIRTUAL: readonly Orden[] = [
@@ -168,12 +181,9 @@ export function mundoDeCpp(franja: string, modo: ModoCpp, configuracion: Configu
       });
     }
     if (conTabla) {
-      for (const [corto, que] of [
-        ['destruir', 'destruir'],
-        ['destruir-y-liberar', 'destruir y liberar'],
-      ] as const) {
+      for (const corto of ['destruir', 'destruir-y-liberar'] as const) {
         obra.funcion(`funcion-${tipo}-${corto}`, {
-          nombre: `${clase}::~${clase}, ${que}`,
+          nombre: nombreDelDestructor(tipo, corto),
           papel: 'funcion',
           figura: tipo,
           ordenes: [],
@@ -213,12 +223,11 @@ export function mundoDeCpp(franja: string, modo: ModoCpp, configuracion: Configu
   }
 
   /** La función a la que lleva una entrada, o el trozo que corrige `this` antes de seguir a ella. */
-  const destino = (tipo: TipoDeFigura, corto: string, ajustar: number): string => {
+  const destino = (tipo: TipoDeFigura, corto: string, ajustar: number, nombreCorregido: string): string => {
     if (ajustar === 0 || !ajuste) return corto;
     const trozo = corto.replace('funcion-', 'ajuste-');
-    const { nombre } = { nombre: nombreDeAjuste(tipo, corto) };
     obra.funcion(trozo, {
-      nombre,
+      nombre: nombreCorregido,
       papel: 'ajuste',
       figura: tipo,
       ordenes: [
@@ -255,7 +264,14 @@ export function mundoDeCpp(franja: string, modo: ModoCpp, configuracion: Configu
           corto,
           nombre: entrada.cual === 'completo' ? 'Destruir' : 'Destruir y liberar',
           papel: entrada.cual === 'completo' ? 'destructor' : 'destructor-con-borrado',
-          valor: { hacia: destino(tipo, `funcion-${tipo}-${corto}`, entrada.ajuste) },
+          valor: {
+            hacia: destino(
+              tipo,
+              `funcion-${tipo}-${corto}`,
+              entrada.ajuste,
+              nombreDelDestructor(tipo, corto),
+            ),
+          },
         };
       }
       case 'pura':
@@ -272,6 +288,7 @@ export function mundoDeCpp(franja: string, modo: ModoCpp, configuracion: Configu
                   tipo,
                   `funcion-${tipo}-${entrada.funcion}`,
                   entrada.tipo === 'funcion' ? entrada.ajuste : 0,
+                  `${FIGURAS[tipo].clase}::${entrada.funcion}`,
                 ),
           },
         };
@@ -279,18 +296,26 @@ export function mundoDeCpp(franja: string, modo: ModoCpp, configuracion: Configu
     }
   };
   if (conTabla) {
-    let direccion = TABLAS;
-    for (const tipo of tipos) {
-      const { clase } = FIGURAS[tipo];
-      const grupo = grupoDeTablas(jerarquia(tipo, familia, operaciones, true), clase);
-      const palabras = grupo.reduce((suma, { entradas }) => suma + entradas.length, 0);
+    const grupos = tipos.map((tipo) => {
+      const grupo = grupoDeTablas(jerarquia(tipo, familia, operaciones, true), FIGURAS[tipo].clase);
+      return { tipo, grupo, palabras: grupo.reduce((suma, { entradas }) => suma + entradas.length, 0) };
+    });
+    // El enlazador pone las descripciones detrás de todas las tablas, que llevan a ellas.
+    let descripcion = TABLAS + 8 * grupos.reduce((suma, { palabras }) => suma + palabras, 0);
+    const tamano = BYTES_DE_DESCRIPCION[familia];
+    for (const { tipo } of grupos) {
       obra.bloque(`tipo-${tipo}`, {
-        nombre: `Descripción de \`${clase}\``,
+        nombre: `Descripción de \`${FIGURAS[tipo].clase}\``,
         papel: 'descripcion',
-        direccion: direccion + 0x100,
-        tamano: 0,
+        direccion: descripcion,
+        tamano,
         figura: tipo,
       });
+      descripcion += tamano;
+    }
+    let direccion = TABLAS;
+    for (const { tipo, grupo, palabras } of grupos) {
+      const { clase } = FIGURAS[tipo];
       let desde = direccion;
       grupo.forEach(({ entradas }, cual) => {
         const corto = `tabla-${tipo}${cual === 0 ? '' : '/segunda'}`;
@@ -357,9 +382,4 @@ export function mundoDeCpp(franja: string, modo: ModoCpp, configuracion: Configu
     });
   }
   return obra.terminar(visitas, modo.llamada === 'plantilla' ? null : 8);
-}
-
-function nombreDeAjuste(tipo: TipoDeFigura, corto: string): string {
-  const { clase } = FIGURAS[tipo];
-  return `Ajuste para ${clase}::${corto.replace(`funcion-${tipo}-`, '')}`;
 }

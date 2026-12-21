@@ -28,7 +28,8 @@ fn main() {
     let mut sitios: Vec<(String, usize)> = Vec::with_capacity(80);
     let mut nombres: Vec<String> = (0..n).map(|i| format!("objeto-{}", i + 1)).collect();
     // Los trozos que se han soltado por el camino se vuelven a pedir, para que lo que sigue sea nuevo.
-    let gastar: Vec<Vec<u8>> = (0..64).flat_map(|_| [24, 40, 56, 72, 88, 104, 120, 200, 400].map(Vec::with_capacity)).collect();
+    let [mut nombre_circulo, mut nombre_rectangulo, mut nombre_triangulo] = ["circulo", "rectangulo", "triangulo"].map(|t| format!("lista-{t}"));
+    let gastar: Vec<Vec<u8>> = (0..64).flat_map(|_| (24..=600).step_by(16).map(Vec::with_capacity)).collect();
     /*@LISTAS*/
     /*@FUNCIONES*/
     for (nombre, direccion) in &sitios { println!("{nombre} {direccion}"); }

@@ -82,6 +82,9 @@ export function explicarBloque(franja: Franja, bloque: Bloque): string {
     case 'base':
       return 'Una parte entera del objeto, con su propia dirección. Un puntero a este tipo lleva aquí.';
     case 'tabla':
+      if (bloque.id.endsWith('/segunda')) {
+        return 'La que usa un puntero a la segunda base. Está pegada a la primera, y sus funciones reciben una dirección que hay que corregir.';
+      }
       return modo.lenguaje === 'rust'
         ? 'Hay una por cada pareja de tipo y rasgo que se usa con `dyn`. La comparten todos los punteros a ese tipo.'
         : 'Hay una sola, y la comparten todos los objetos de ese tipo.';

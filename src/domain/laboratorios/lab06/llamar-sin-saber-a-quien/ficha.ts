@@ -1,0 +1,35 @@
+import type { FichaDeMesa } from '../../nucleo/motor.ts';
+
+export const ficha: FichaDeMesa = {
+  id: 'lab06/llamar-sin-saber-a-quien',
+  titulo: 'Llamar sin saber a quién',
+  resumen:
+    'La misma línea, `figura.area()`, en C, C++, Java y Rust. Se ve la memoria de cada uno palabra por palabra y las lecturas que hacen falta para averiguar a qué función hay que saltar.',
+  representa: [
+    'Los objetos, las listas y las tablas tienen los bytes que ponen GCC 15.2, `rustc` 1.98.1 y el JDK 21 en Linux de 64 bits, comparados palabra por palabra con programas de verdad.',
+    'Cada paso ejecuta instrucciones que salen de esos compiladores con las optimizaciones puestas. El motor lee la dirección que haya en el registro y salta a lo que encuentre.',
+    'En C++, los objetos y sus tablas siguen la ABI de Itanium: la distancia al principio, la descripción del tipo, los dos destructores y, con dos bases, el código que corrige `this`.',
+    'En Java, la cabecera de doce bytes, las referencias de cuatro bytes, la tabla de métodos con los cinco de `Object` y la tabla de interfaces, que se busca en cada llamada.',
+    'En Rust, el puntero de dos palabras y una tabla con cómo destruir el valor, su tamaño, su alineación y los métodos del rasgo.',
+    'Lo que `malloc` añade a cada trozo en glibc 2.43: ocho bytes delante y tamaños de dieciséis en dieciséis, con treinta y dos como mínimo.',
+  ],
+  omite: [
+    'Las direcciones son de ejemplo. El sistema las cambia en cada ejecución; las distancias entre las palabras de un mismo bloque no cambian.',
+    'Un paso no es un tiempo. Una lectura que está en la caché L1 cuesta unos cuatro ciclos y otra que hay que traer de la RAM, cientos, y aquí las dos son un paso.',
+    'El procesador no espera a leer la tabla: apuesta por la función de la última vez y empieza a ejecutarla. Si las figuras vienen mezcladas falla a menudo, y ese fallo suele costar más que las lecturas.',
+    'La JVM no empieza así. Primero interpreta y cuenta, y si en una llamada solo ha visto una o dos clases, copia sus funciones en el sitio y se ahorra las tablas. Lo que se ve es una llamada por la que ya han pasado más de dos.',
+    'HotSpot coloca los métodos nuevos de una clase según la dirección de su nombre, que cambia en cada ejecución. Aquí van en el orden en que se escriben.',
+    'La tabla de interfaces solo tiene una. Si la clase implementa más, se comparan una a una, y cada comparación es otra lectura.',
+    'Si el cuerpo de una función es muy corto, GCC y Clang lo copian dentro del código que corrige `this` y se ahorran el salto. Aquí se ve la versión larga, la que sale con funciones más grandes.',
+    'No se cuenta la lectura de la constante π, que también está en la memoria, ni lo que hace el bucle para pasar a la figura siguiente.',
+    'En C++ faltan la herencia virtual, las bases repetidas y las bases vacías, que tienen sus propias reglas.',
+  ],
+  fuentes: [
+    { recurso: '06-2026-itanium-cxx-abi', lugar: '§2.4, §2.5 y §3.2' },
+    { recurso: '10-2026-the-rust-reference-print', lugar: 'Trait objects y Trait object layout' },
+    { recurso: '09-2026-jvms27', lugar: '§2.7, §5.4.6 y §6.5, invokevirtual e invokeinterface' },
+    { recurso: '09-2019-shipilev-quark-23-compressed-references', lugar: 'Theory' },
+    { recurso: '05-2001-paleczny-vick-click-hotspot-server-compiler', lugar: '§3' },
+    { recurso: '04-especificacion-2000-dlmalloc-lea', lugar: 'Boundary Tags' },
+  ],
+};

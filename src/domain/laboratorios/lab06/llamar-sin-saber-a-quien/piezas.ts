@@ -3,12 +3,13 @@ import type { Cifra } from '../../../anatomia/anatomia.ts';
 import type { IdPieza } from '../../../compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '../../nucleo/motor.ts';
 import { escribirDireccion, escribirNumero, escribirOctetos } from '../comun/bytes.ts';
+import { memoriaDeLosDatos, memoriaDeLosTipos } from './cuentas.ts';
 import type { Estado } from './estado.ts';
 import { explicarBloque, explicarFranja, explicarFuncion, explicarPalabra } from './explicar.ts';
 import { leerPalabra } from './leer.ts';
 import { funcionActual, ordenPendiente, queHayEn } from './maquina.ts';
 import type { Franja } from './maquina.ts';
-import { contar, de, enFrase } from './nombres.ts';
+import { contar, de, enFrase, nombreDeFuncion } from './nombres.ts';
 import type { Bloque, Funcion, Palabra, PapelDeBloque } from './tipos.ts';
 
 export const piezas = ({ franjas }: Estado): readonly IdPieza[] => franjas.map(({ id }) => id);
@@ -108,10 +109,7 @@ function examinarBloque(franja: Franja, bloque: Bloque): PiezaViva {
     id: bloque.id,
     padre: bloque.padre,
     nombre: bloque.nombre,
-    valor:
-      bloque.papel === 'descripcion'
-        ? escribirDireccion(bloque.direccion)
-        : contar(bloque.tamano, 'byte', 'bytes'),
+    valor: contar(bloque.tamano, 'byte', 'bytes'),
     explicacion: explicarBloque(franja, bloque),
     cifras: cifrasDeBloque(franja, bloque),
     partes: dentro.map(({ id }) => id),
@@ -130,7 +128,7 @@ function examinarPalabra(franja: Franja, palabra: Palabra): PiezaViva {
           {
             tipo: 'apunta',
             hacia: destino,
-            explicacion: `Guarda la dirección ${de('papel' in donde && 'ordenes' in donde ? `\`${donde.nombre}\`` : donde.nombre)}.`,
+            explicacion: `Guarda la dirección ${de('ordenes' in donde ? nombreDeFuncion(donde) : donde.nombre)}.`,
           },
         ];
   return {
@@ -159,7 +157,7 @@ function examinarFuncion(franja: Franja, funcion: Funcion): PiezaViva {
   return {
     id: funcion.id,
     padre: franja.id,
-    nombre: `\`${funcion.nombre}\``,
+    nombre: nombreDeFuncion(funcion),
     valor: escribirDireccion(funcion.direccion),
     explicacion: explicarFuncion(funcion),
     ...(funcion.papel === 'bucle'
@@ -191,7 +189,7 @@ function examinarFuncion(franja: Franja, funcion: Funcion): PiezaViva {
 
 function examinarProcesador(franja: Franja): PiezaViva {
   const orden = ordenPendiente(franja);
-  const dentro = funcionActual(franja)?.nombre;
+  const dentro = funcionActual(franja);
   const instrucciones = orden?.instrucciones ?? [];
   const pendiente =
     orden === undefined
@@ -203,7 +201,7 @@ function examinarProcesador(franja: Franja): PiezaViva {
     id: `${franja.id}/procesador`,
     padre: franja.id,
     nombre: 'El procesador',
-    valor: dentro === undefined ? 'Parado' : `En \`${dentro}\``,
+    valor: dentro === undefined ? 'Parado' : `En ${enFrase(nombreDeFuncion(dentro))}`,
     explicacion: pendiente,
     partes: registrosDe(franja).map((registro) => `${franja.id}/procesador/${registro}`),
     relaciones: [],
@@ -242,7 +240,8 @@ const examinarSuma = (franja: Franja): PiezaViva => ({
   padre: franja.id,
   nombre: 'La suma',
   valor: escribirNumero(franja.suma),
-  explicacion: `Las áreas de ${contar(franja.areas.length, 'figura', 'figuras')}. Va en un registro de los que guardan decimales.`,
+  explicacion: 'Va en un registro de los que guardan decimales. Cada función devuelve ahí su área.',
+  cifras: [cifra('Figuras sumadas', String(franja.areas.length), 'ilustracion')],
   partes: [],
   relaciones: [],
 });
@@ -250,14 +249,6 @@ const examinarSuma = (franja: Franja): PiezaViva => ({
 function examinarCuentas(franja: Franja): PiezaViva {
   const { mundo, llamada } = franja;
   const { lecturas, cadena, saltos, bloques } = llamada;
-  const enElMonton = mundo.bloques.filter(({ papel }) => papel === 'lista' || papel === 'objeto');
-  const deCabecera = mundo.palabras.filter(({ papel }) => papel === 'trozo' || papel === 'sobrante').length;
-  const sueltos = enElMonton.filter(({ padre }) => padre === franja.id);
-  const memoria = sueltos.reduce((suma, { tamano }) => suma + tamano, 0) + 8 * deCabecera;
-  const compartida = mundo.bloques.filter(
-    ({ papel, padre }) =>
-      padre === franja.id && (papel === 'tabla' || papel === 'clase' || papel === 'metodo'),
-  );
   return {
     id: `${franja.id}/cuentas`,
     padre: franja.id,
@@ -271,14 +262,14 @@ function examinarCuentas(franja: Franja): PiezaViva {
       ...(mundo.bytesPorElemento === null
         ? []
         : [cifra('Bytes por elemento de la lista', String(mundo.bytesPorElemento), 'implementacion')]),
-      cifra('Memoria de la lista y las figuras', contar(memoria, 'byte', 'bytes'), 'implementacion'),
+      cifra(
+        'Memoria de la lista y las figuras',
+        contar(memoriaDeLosDatos(franja), 'byte', 'bytes'),
+        'implementacion',
+      ),
       cifra(
         'Memoria de las tablas, una vez por tipo',
-        contar(
-          compartida.reduce((suma, { tamano }) => suma + tamano, 0),
-          'byte',
-          'bytes',
-        ),
+        contar(memoriaDeLosTipos(franja), 'byte', 'bytes'),
         'implementacion',
       ),
     ],

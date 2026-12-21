@@ -1,0 +1,29 @@
+{
+  "id": "archivos-en-memoria/fijar",
+  "huella": "7d055237ddaa767d294a7a6703808140194576d473ba87bdcc2139e8ea1c2439",
+  "huellas": {
+    "manifiesto": "350b664e48ffaba819da8ac5d31dda3379a3115ce21c4081cf3bb856ce833e78",
+    "archivos": [
+      {
+        "nombre": "fijar.c",
+        "huella": "9e8fedcb7d8ac3cd3f014a79780e34933b9b502fcbe04768dcd5b4c7e5db55cf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:11:15.526Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra fijar.c -o fijar && ./fijar 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4 MiB: 0 páginas en memoria\n  tras mlock: 1024\n16 MiB: 0 páginas en memoria\n  mlock: Cannot allocate memory\n",
+      "errores": ""
+    }
+  ]
+}

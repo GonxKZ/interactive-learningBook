@@ -1,0 +1,37 @@
+{
+  "id": "archivos-en-memoria/dos-veces-en-memoria",
+  "huella": "b6f34390dd9a8401a5c8af5696fc7d3517c9fb304f85daf6031886b3862ecf38",
+  "huellas": {
+    "manifiesto": "9bede072dc1c8f176d42743c7723089f4b68b449f49d334978d9b8959f3e8742",
+    "archivos": [
+      {
+        "nombre": "residentes.c",
+        "huella": "f515b7be2849a7bc3e6bfac2e2271b9f345430c0fc427d88ba810435715a7e0d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:10:02.232Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "preparar",
+      "orden": "stat -f -c %T . && head -c 64M /dev/urandom > datos && sync datos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ext2/ext3\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 residentes.c -o residentes && ./residentes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar:     0 MiB sin archivo,  1 MiB de archivos\ntras read:     64 MiB sin archivo,  1 MiB de archivos\ntras free:      0 MiB sin archivo,  1 MiB de archivos\ntras recorrer:  0 MiB sin archivo, 65 MiB de archivos\n",
+      "errores": ""
+    }
+  ]
+}

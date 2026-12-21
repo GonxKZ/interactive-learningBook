@@ -1,0 +1,17 @@
+---
+/** Un capítulo o un apartado del libro, con su título y dónde está. Con enlace si ya está escrito. */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import type { Elemento } from '#dominio/conexiones/conexiones.ts';
+import { alcanceObligatorio } from '../alcance.ts';
+
+interface Props {
+  elemento: Elemento;
+}
+const { elemento } = Astro.props;
+const alcance = alcanceObligatorio(Astro.locals, 'Lugar');
+const rotulo = alcance.rotular(elemento);
+const nombre = elemento.slice(elemento.indexOf(':') + 1);
+const capitulo = nombre.includes('#') ? nombre.slice(0, nombre.indexOf('#')) : nombre;
+const escrito = alcance.libro.contenido.secciones.has(capitulo);
+---
+{escrito ? <a class="ed-lugar" href={direccionDe(elemento, import.meta.env.BASE_URL)} data-elemento={elemento} data-senalable>{rotulo?.titulo ?? nombre}</a> : <span class="ed-lugar">{rotulo?.titulo ?? nombre}</span>}<span class="ed-lugar-contexto">{rotulo?.contexto ?? ''}</span>

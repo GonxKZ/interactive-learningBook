@@ -253,7 +253,11 @@ export function tokenizar(texto: string, lenguaje: Lenguaje): Tokenizacion {
     } else if (resto.startsWith('/*')) {
       const cierre = texto.indexOf('*/', posicion + 2);
       if (cierre === -1) {
-        errores.push({ mensaje: 'Este comentario no se cierra: falta «*/».', desde: posicion, hasta: texto.length });
+        errores.push({
+          mensaje: 'Este comentario no se cierra: falta «*/».',
+          desde: posicion,
+          hasta: texto.length,
+        });
         posicion = texto.length;
       } else posicion = cierre + 2;
     } else if (caracter === '#' && alPrincipioDeLinea(texto, posicion)) {

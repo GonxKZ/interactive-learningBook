@@ -147,9 +147,9 @@ describe('el analizador de declaraciones', () => {
     expect(declaradores('unsigned long long int n;')).toEqual(['n']);
     expect(declaradores('std::vector<std::vector<int>> v;')).toEqual(['v']);
     const [sentencia] = sentencias(analizar('std::vector<std::vector<int>> v;', 'cpp'));
-    expect(sentencia?.clase === 'declaracion' ? sentencia.especificadores.map((uno) => uno.clase) : []).toEqual([
-      'nombre',
-    ]);
+    expect(
+      sentencia?.clase === 'declaracion' ? sentencia.especificadores.map((uno) => uno.clase) : [],
+    ).toEqual(['nombre']);
   });
 
   it('en C lee `restrict` y los corchetes de los parámetros, y rechaza lo que solo es de C++', () => {
@@ -158,7 +158,8 @@ describe('el analizador de declaraciones', () => {
     ]);
     expect(analizar('int &r;', 'c').errores).toEqual([
       {
-        mensaje: 'En C no hay referencias: `&` solo puede ser aquí el operador «dirección de» o «y bit a bit».',
+        mensaje:
+          'En C no hay referencias: `&` solo puede ser aquí el operador «dirección de» o «y bit a bit».',
         desde: 4,
         hasta: 5,
       },
@@ -211,8 +212,8 @@ describe('el analizador de declaraciones', () => {
     const segunda = analizar('int (*a)[3];', 'cpp');
     expect(primera.nodos).toEqual(segunda.nodos);
     const deCadaSimbolo = primera.simbolos.slice(0, -1).map((_, posicion) => primera.duenoDe[posicion]);
-    const forma = (id: string | undefined) => {
-      const nodo = id === undefined ? undefined : primera.nodos[id];
+    const forma = (id: string | null | undefined) => {
+      const nodo = id === undefined || id === null ? undefined : primera.nodos[id];
       if (nodo === undefined) return '?';
       return nodo.regla === 'declarador' ? `declarador:${nodo.forma}` : nodo.regla;
     };

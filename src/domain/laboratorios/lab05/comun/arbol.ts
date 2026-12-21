@@ -418,3 +418,16 @@ export type Nodo =
   | DeclaradorCompleto
   | ParametroDePlantilla
   | Sentencia;
+
+const esNodo = (dato: unknown): dato is Nodo =>
+  typeof dato === 'object' && dato !== null && 'regla' in dato && 'id' in dato;
+
+/** Los nodos que contiene directamente un nodo, en el orden en que se leen en el texto. */
+export function hijosDe(nodo: Nodo): readonly Nodo[] {
+  const hijos: Nodo[] = [];
+  for (const valor of Object.values(nodo)) {
+    if (esNodo(valor)) hijos.push(valor);
+    else if (Array.isArray(valor)) hijos.push(...valor.filter(esNodo));
+  }
+  return hijos.sort((uno, otro) => uno.desde - otro.desde || uno.hasta - otro.hasta);
+}

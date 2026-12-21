@@ -9,10 +9,12 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { extraerMdx } from './extraer-mdx.ts';
-import { extraerTs, terminosDe } from './extraer-ts.ts';
+import { extraerJsonl, extraerTs, terminosDe } from './extraer-ts.ts';
 import { aJson, aTexto, type Revisado } from './informe.ts';
 
-const EXTENSIONES = ['.mdx', '.md', '.ts'];
+const EXTENSIONES = ['.mdx', '.md', '.ts', '.jsonl'];
+/** Lo que se revisa cuando no se pide nada en concreto: todo lo que escribe el equipo y ve el lector. */
+const CARPETAS = ['contenido', 'datos/textos'];
 const NO_SON_TEXTO = ['.prueba.ts', '.propiedades.ts', '.d.ts'];
 const ARCHIVO_ILEGIBLE = 'archivo-ilegible';
 
@@ -48,6 +50,7 @@ function terminosDelLibro(raiz: string): Set<string> {
 
 function leerDocumento(ruta: string, fuente: string): Documento {
   if (ruta.endsWith('.ts')) return extraerTs(fuente, ruta);
+  if (ruta.endsWith('.jsonl')) return extraerJsonl(fuente, ruta);
   const enElLibro = ruta.split('/').includes('contenido');
   return ruta.endsWith('.mdx')
     ? extraerMdx(fuente, { formato: 'mdx', nivelDePartida: enElLibro ? 1 : 0 })
@@ -87,7 +90,7 @@ export interface Resultado {
 
 const USO = [
   'Uso: pnpm prosa [--json] [archivo o carpeta…]',
-  'Sin rutas revisa todo contenido/. Con --json da el resultado en JSON.',
+  'Sin rutas revisa contenido/ y datos/textos/. Con --json da el resultado en JSON.',
 ].join('\n');
 
 type Argumentos =
@@ -119,7 +122,7 @@ export function ejecutar(argumentos: readonly string[], raiz: string): Resultado
   const leidos = leerArgumentos(argumentos);
   if ('problema' in leidos) return { salida: `${leidos.problema}\n${USO}\n`, codigo: 1 };
   const pedidas =
-    leidos.rutas.length > 0 ? leidos.rutas : ['contenido'].filter((ruta) => existsSync(resolve(raiz, ruta)));
+    leidos.rutas.length > 0 ? leidos.rutas : CARPETAS.filter((ruta) => existsSync(resolve(raiz, ruta)));
   const ausentes = pedidas.filter((ruta) => !existsSync(resolve(raiz, ruta)));
   if (ausentes.length > 0) {
     return { salida: ausentes.map((ruta) => `No existe: ${ruta}\n`).join(''), codigo: 1 };

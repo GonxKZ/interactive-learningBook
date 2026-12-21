@@ -1,7 +1,8 @@
 /**
- * Lee el texto visible de los datos escritos en TypeScript: planes, fichas, términos, mitos, disecciones.
- * Se recorre el árbol sintáctico, no el texto, así que una cadena solo cuenta si es el valor de un campo
- * que la página muestra. Lo demás (identificadores, rutas, código) no se mira.
+ * Lee el texto visible de los datos: los escritos en TypeScript (planes, términos, mitos, disecciones) y
+ * las fichas de las obras, que son JSON por líneas. Se recorre el árbol sintáctico, no el texto, así que
+ * una cadena solo cuenta si es el valor de un campo que la página muestra. Lo demás (identificadores,
+ * rutas, código) no se mira.
  */
 import type { Bloque, ClaseDeBloque, ComentarioDeRevision, Documento } from '#dominio/prosa/documento.ts';
 import ts from 'typescript';
@@ -62,6 +63,7 @@ const CAMPOS: ReadonlyMap<string, Campo> = new Map([
     'nuevoLimite',
     'descripcion',
     'porQueEsencial',
+    'porQueImporta',
     'directa',
     'inversa',
     'nota',
@@ -99,41 +101,94 @@ function nombreDe(nombre: ts.PropertyName): string | null {
 /** Un comentario de línea o de bloque, con lo que dice dentro. */
 const COMENTARIO = /\/\/([^\n]*)|\/\*([^]*?)\*\//gu;
 
-/**
- * Los comentarios escritos justo delante de un nodo, en su misma línea o en las anteriores. Entre el
- * final del nodo anterior y el principio de este solo hay blancos y comentarios.
- */
-function comentariosDelante(fuente: string, nodo: ts.Node): ComentarioDeRevision[] {
-  const desde = nodo.getFullStart();
-  const alcance = { inicio: nodo.getStart(), fin: nodo.getEnd() };
-  return [...fuente.slice(desde, alcance.inicio).matchAll(COMENTARIO)].map((encontrado) => ({
-    texto: encontrado[1] ?? encontrado[2] ?? '',
-    inicio: desde + encontrado.index,
-    fin: desde + encontrado.index + encontrado[0].length,
-    alcance,
-  }));
+/** Recorre un archivo ya analizado y guarda sus textos visibles, colocados en su sitio de la fuente. */
+class LectorDeDatos {
+  readonly bloques: Bloque[] = [];
+  readonly comentarios: ComentarioDeRevision[] = [];
+  private readonly fuente: string;
+
+  constructor(fuente: string) {
+    this.fuente = fuente;
+  }
+
+  /** `desde` es dónde empieza en la fuente lo que se analizó: distinto de cero si es solo una línea. */
+  leer(nodo: ts.Node, desde: number): void {
+    const campo = ts.isPropertyAssignment(nodo) ? CAMPOS.get(nombreDe(nodo.name) ?? '') : undefined;
+    if (campo !== undefined && ts.isPropertyAssignment(nodo)) this.campo(nodo, campo, desde);
+    ts.forEachChild(nodo, (hijo) => {
+      this.leer(hijo, desde);
+    });
+  }
+
+  private campo(nodo: ts.PropertyAssignment, campo: Campo, desde: number): void {
+    this.comentariosDelante(nodo, desde);
+    for (const literal of literales(nodo.initializer, campo.soloListas === true)) {
+      if (literal.parent !== nodo) this.comentariosDelante(literal, desde);
+      const inicio = desde + literal.getStart();
+      const piezas = recortar(piezasDeMarcado(literal.text, this.fuente, inicio + 1));
+      if (piezas.length > 0) {
+        this.bloques.push({ clase: campo.clase, piezas, inicio, fin: desde + literal.getEnd() });
+      }
+    }
+  }
+
+  /**
+   * Los comentarios escritos justo delante de un nodo, en su misma línea o en las anteriores. Entre el
+   * final del nodo anterior y el principio de este solo hay blancos y comentarios.
+   */
+  private comentariosDelante(nodo: ts.Node, desde: number): void {
+    const principio = desde + nodo.getFullStart();
+    const alcance = { inicio: desde + nodo.getStart(), fin: desde + nodo.getEnd() };
+    for (const encontrado of this.fuente.slice(principio, alcance.inicio).matchAll(COMENTARIO)) {
+      const inicio = principio + encontrado.index;
+      this.comentarios.push({
+        texto: encontrado[1] ?? encontrado[2] ?? '',
+        inicio,
+        fin: inicio + encontrado[0].length,
+        alcance,
+      });
+    }
+  }
 }
 
 export function extraerTs(fuente: string, ruta: string): Documento {
-  const archivo = ts.createSourceFile(ruta, fuente, ts.ScriptTarget.Latest, true);
-  const bloques: Bloque[] = [];
-  const comentarios: ComentarioDeRevision[] = [];
-  const visitar = (nodo: ts.Node): void => {
-    const campo = ts.isPropertyAssignment(nodo) ? CAMPOS.get(nombreDe(nodo.name) ?? '') : undefined;
-    if (campo !== undefined && ts.isPropertyAssignment(nodo)) {
-      comentarios.push(...comentariosDelante(fuente, nodo));
-      for (const literal of literales(nodo.initializer, campo.soloListas === true)) {
-        if (literal.parent !== nodo) comentarios.push(...comentariosDelante(fuente, literal));
-        const piezas = recortar(piezasDeMarcado(literal.text, fuente, literal.getStart() + 1));
-        if (piezas.length > 0) {
-          bloques.push({ clase: campo.clase, piezas, inicio: literal.getStart(), fin: literal.getEnd() });
-        }
-      }
+  const lector = new LectorDeDatos(fuente);
+  lector.leer(ts.createSourceFile(ruta, fuente, ts.ScriptTarget.Latest, true), 0);
+  return { bloques: lector.bloques, comentarios: lector.comentarios, nivelDePartida: 1 };
+}
+
+/** Un fallo de lectura con su sitio, escrito como los del analizador de MDX. */
+class LineaIlegible extends Error {
+  readonly place: { readonly offset: number };
+
+  constructor(linea: number, offset: number) {
+    super(`La línea ${String(linea)} no es JSON.`);
+    this.place = { offset };
+  }
+}
+
+/** Las fichas de `datos/textos/`: un objeto JSON en cada línea. */
+export function extraerJsonl(fuente: string, ruta: string): Documento {
+  const lector = new LectorDeDatos(fuente);
+  let desde = 0;
+  for (const [indice, linea] of fuente.split('\n').entries()) {
+    if (linea.trim() !== '') {
+      if (!esJson(linea)) throw new LineaIlegible(indice + 1, desde);
+      // Entre paréntesis es una expresión de JavaScript; suelto, la llave abriría un bloque de código.
+      lector.leer(ts.createSourceFile(ruta, `(${linea})`, ts.ScriptTarget.Latest, true), desde - 1);
     }
-    ts.forEachChild(nodo, visitar);
-  };
-  visitar(archivo);
-  return { bloques, comentarios, nivelDePartida: 1 };
+    desde += linea.length + 1;
+  }
+  return { bloques: lector.bloques, comentarios: [], nivelDePartida: 1 };
+}
+
+function esJson(linea: string): boolean {
+  try {
+    JSON.parse(linea);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Las palabras que presenta un archivo de la ontología: el nombre y las variantes de cada término. */

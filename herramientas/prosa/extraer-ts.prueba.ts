@@ -1,6 +1,6 @@
 import type { Bloque, Documento } from '#dominio/prosa/documento.ts';
 import { describe, expect, it } from 'vitest';
-import { extraerTs, terminosDe } from './extraer-ts.ts';
+import { extraerJsonl, extraerTs, terminosDe } from './extraer-ts.ts';
 
 const leer = (fuente: string): Documento => extraerTs(fuente, 'datos.ts');
 const textoDe = (bloque: Bloque): string => bloque.piezas.map((pieza) => pieza.texto).join('');
@@ -118,6 +118,38 @@ describe('datos escritos en TypeScript', () => {
     const [comentario] = leer(fuente).comentarios;
     expect(comentario?.texto).toBe(' prosa-permite triada: cita ');
     expect(comentario?.alcance).toEqual({ inicio: fuente.indexOf("'Uno"), fin: fuente.indexOf(", 'Otro") });
+  });
+});
+
+describe('fichas de las obras, una por línea en JSON', () => {
+  it('lee lo que se ve de cada ficha, en su sitio del archivo, y se salta las líneas en blanco', () => {
+    const fuente = [
+      '{"id":"una-obra","resumen":"Usa `malloc` y dice \\"no\\".","porQueImporta":"Enseña a *leer*."}',
+      '',
+      '{"id": "otra-obra", "resumen": "Son dos páginas.", "porQueImporta": "Es corta."}',
+      '',
+    ].join('\n');
+    const leido = extraerJsonl(fuente, '05.jsonl');
+    expect(resumen(leido)).toEqual([
+      'dato | Usa malloc y dice "no".',
+      'dato | Enseña a leer.',
+      'dato | Son dos páginas.',
+      'dato | Es corta.',
+    ]);
+    comprobarPosiciones(fuente, leido);
+    expect(leido.bloques.map(({ inicio, fin }) => fuente.slice(inicio, fin))).toEqual([
+      '"Usa `malloc` y dice \\"no\\"."',
+      '"Enseña a *leer*."',
+      '"Son dos páginas."',
+      '"Es corta."',
+    ]);
+  });
+
+  it('dice en qué línea está lo que no es JSON', () => {
+    const fuente = '{"id":"a","resumen":"Bien."}\n{"id":"b","resumen":"Falta la llave."\n';
+    expect(() => extraerJsonl(fuente, '05.jsonl')).toThrow(
+      expect.objectContaining({ message: 'La línea 2 no es JSON.', place: { offset: 29 } }),
+    );
   });
 });
 

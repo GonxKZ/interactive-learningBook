@@ -45,6 +45,24 @@ describe('la orden de revisión', () => {
     expect(salida).not.toContain('volumen-1.prueba.ts');
   });
 
+  it('revisa también las fichas de las obras, que están en JSON por líneas', () => {
+    escribir('contenido/v1/uno.mdx', 'Nada que decir.\n');
+    escribir(
+      'datos/textos/obras/05.jsonl',
+      '{"id":"a","resumen":"Bien.","porQueImporta":"Cabe destacar que es corta."}\n',
+    );
+    escribir('datos/instantanea/obras.jsonl', '{"id":"a","resumen":"Cabe destacar."}\n');
+    const { salida, codigo } = ejecutar([], raiz);
+    expect(codigo).toBe(1);
+    expect(salida).toContain('datos/textos/obras/05.jsonl:1:46  error  cubrirse');
+    expect(salida).toContain('1 error y ningún aviso en 1 de 2 archivos.');
+  });
+
+  it('una línea que no es JSON es un error con su sitio', () => {
+    escribir('datos/textos/obras/05.jsonl', '{"id":"a"}\n{"id":\n');
+    expect(ejecutar([], raiz).salida).toContain('datos/textos/obras/05.jsonl:2:1  error  archivo-ilegible');
+  });
+
   it('da el resultado en JSON', () => {
     escribir('docs/guia.md', '# Guía\n\nCabe destacar algo.\n');
     const { salida, codigo } = ejecutar(['--json', 'docs'], raiz);
@@ -71,7 +89,7 @@ describe('la orden de revisión', () => {
 
   it('una opción que no existe se explica sin traza y con el uso', () => {
     const uso =
-      'Uso: pnpm prosa [--json] [archivo o carpeta…]\nSin rutas revisa todo contenido/. Con --json da el resultado en JSON.\n';
+      'Uso: pnpm prosa [--json] [archivo o carpeta…]\nSin rutas revisa contenido/ y datos/textos/. Con --json da el resultado en JSON.\n';
     expect(ejecutar(['--libro'], raiz)).toEqual({
       salida: `pnpm prosa no tiene la opción --libro.\n${uso}`,
       codigo: 1,

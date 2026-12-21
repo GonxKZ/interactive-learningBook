@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="auditoria-espera" content="letra-pequena" />
+    <title>Rota: letra demasiado pequeña</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        font: 16px/1.5 sans-serif;
+        color: #1a1a1a;
+        background: #fff;
+      }
+      main {
+        max-width: 60ch;
+      }
+      .nota {
+        font-size: 9px;
+      }
+      .reducido {
+        width: 300px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="nota">Nota a pie con letra de nueve píxeles.</p>
+      <svg viewBox="0 0 600 60" class="reducido" role="img" aria-label="Rótulo reducido">
+        <text x="4" y="40" font-size="12" fill="#1a1a1a">este rótulo se dibuja a la mitad: 6 px</text>
+      </svg>
+    </main>
+  </body>
+</html>

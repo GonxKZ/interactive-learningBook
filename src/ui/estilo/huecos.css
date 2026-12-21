@@ -1,0 +1,49 @@
+/*
+ * El hueco que ocupa cada cosa en la página de lectura.
+ *
+ *   data-huecos            la columna de texto, la que reparte los huecos a sus hijos directos
+ *   (sin atributo)         hueco de texto: el ancho de la prosa, unos 68 caracteres
+ *   data-hueco="ancho"     texto y margen juntos, para figuras, láminas y tablas que piden sitio
+ *   data-hueco="margen"    la columna del margen, a la derecha del párrafo que tiene debajo;
+ *                          en pantallas estrechas, donde no hay margen, se queda en el texto
+ *
+ * Todo elemento con data-hueco es un contenedor llamado «hueco»: lo de dentro se adapta con
+ * @container hueco (min-width: …), no con el ancho de la ventana.
+ *
+ * La columna necesita un antepasado que sea contenedor «lectura» (container: lectura / inline-size);
+ * cuando ese antepasado tiene sitio para el margen, el margen aparece. El armazón ya lo pone.
+ */
+@layer armazon {
+  [data-huecos] {
+    /* Lo que el hueco «ancho» sobresale por la derecha y lo que el «margen» se separa del texto. */
+    --hueco-extra: 0px;
+    inline-size: min(100%, var(--ancho-prosa));
+  }
+
+  [data-hueco] {
+    container: hueco / inline-size;
+  }
+
+  [data-hueco='ancho'] {
+    clear: both;
+    inline-size: calc(100% + var(--hueco-extra));
+  }
+
+  /*
+   * 30 cuerpos de prosa (hasta 35,6 rem), la separación (2 rem) y el margen (17,5 rem), con holgura:
+   * por debajo de esto el margen no cabe y sus notas vuelven al texto.
+   */
+  @container lectura (min-width: 57rem) {
+    [data-huecos] {
+      --hueco-extra: calc(var(--separacion-margen) + var(--ancho-margen));
+    }
+
+    [data-hueco='margen'] {
+      float: inline-end;
+      clear: inline-end;
+      inline-size: var(--ancho-margen);
+      margin-inline-end: calc(-1 * var(--hueco-extra));
+      margin-block: 0 var(--e4);
+    }
+  }
+}

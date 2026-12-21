@@ -1,8 +1,10 @@
 # Laboratorios e instrumentos
 
-Esta guía es para quien construye una simulación del libro. Con ella se hace un instrumento en una tarde: el motor, las escenas y las pruebas. Cómo se dibuja se añadirá aquí con el banco, el componente que pone la simulación en la página.
+Esta guía es para quien construye una simulación del libro. Con ella se hace un instrumento en una tarde: el motor, las escenas y las pruebas. Cómo se dibuja se contará en el PR del banco, el componente que pone la simulación en la página.
 
-El contrato está en `src/domain/laboratorios/nucleo/motor.ts`, las búsquedas en `src/domain/laboratorios/nucleo/historias.ts`, los identificadores y `Cita` en `src/domain/compartido/identificadores.ts`, `FichaDePieza` en `src/domain/anatomia/anatomia.ts`, los dieciséis verbos de relación en `src/domain/anatomia/relacion.ts` y el porqué de cada decisión en el ADR 0006. Además del ejemplo completo al final de esta guía, hay otra mesa pequeña en `src/application/laboratorio/_pruebas/cuenta.ts`.
+Si es tu primera mesa, empieza por el final: ahí hay una [entera](#un-instrumento-mínimo-entero), con su cerrojo, sus dos historias y su pregunta. Cópiala y cámbiala.
+
+El contrato está en `src/domain/laboratorios/nucleo/motor.ts`, las búsquedas en `src/domain/laboratorios/nucleo/historias.ts`, los identificadores y `Cita` en `src/domain/compartido/identificadores.ts`, `FichaDePieza` en `src/domain/anatomia/anatomia.ts`, los dieciséis verbos de relación en `src/domain/anatomia/relacion.ts` y el porqué de cada decisión en el ADR 0006. Hay otra mesa pequeña en `src/application/laboratorio/_pruebas/cuenta.ts`.
 
 ## Las palabras
 
@@ -52,7 +54,7 @@ export default registrar(mesaDeCache);
 
 ## Un instrumento en una tarde
 
-1. **La ficha.** Antes de programar, escribe qué reproduce el modelo (`representa`), qué deja fuera y por qué importa (`omite`) y de dónde sale (`fuentes`: cada entrada es una `Cita` con `{ recurso, lugar }`). Los identificadores de `recurso` salen de `CATALOGO_MAESTRO.json` en la biblioteca local y, cuando la instantánea esté generada, de `datos/instantanea/` (ADR 0003). `revisarMesa(mesa, { recursos })` comprueba cada cita contra ese catálogo. Si no sabes qué poner en `omite`, todavía no conoces el modelo.
+1. **La ficha.** Antes de programar, escribe qué reproduce el modelo (`representa`), qué deja fuera y por qué importa (`omite`) y de dónde sale (`fuentes`: cada entrada es una `Cita` con `{ recurso, lugar }`). El `recurso` es el identificador de una obra del catálogo, y el arnés comprueba que existe. Se busca con `rg '"id":"[^"]*ostep[^"]*"' -o datos/instantanea/obras.jsonl`. El `lugar` lo compruebas tú: abre la obra y mira que diga lo que le atribuyes. Si no sabes qué poner en `omite`, todavía no conoces el modelo.
 2. **Los tipos.** Configuración, estado, acción y suceso. Todo son datos planos (más abajo se explica qué significa).
 3. **`reducir`**, que acepta cualquier acción en cualquier estado.
 4. **`siguiente`**, **`alternativas`**, **`describir`** y **`narrar`**: qué pasaría si nadie toca nada, qué podría pasar, cómo se llama cada acción y cómo se cuenta cada suceso.
@@ -62,7 +64,7 @@ export default registrar(mesaDeCache);
 8. **`instrumento.ts`** con `export default registrar(mesa)`.
 9. **`pnpm pruebas pruebas/laboratorio`.** El arnés recorre las escenas y dice, regla por regla, lo que falta. Para pasar también las pruebas propias de la mesa, añade su carpeta: `pnpm pruebas pruebas/laboratorio src/domain/instrumentos/ins-turno`.
 10. **Las acciones del lector**, en `motor.propiedades.ts`, con `probarAccionesDelLector`.
-11. **El capítulo** la cita: `<Instrumento id="ins-turno" escena="por-turnos" />`.
+11. **El capítulo** la cita: `<Instrumento id="ins-turno" escena="con-y-sin-cerrojo" />`.
 
 ## Forma de los tipos principales
 
@@ -105,7 +107,7 @@ Construye el estado inicial sin modificar `configuracion`. No lee el reloj ni `M
 
 `siguiente` es lo que haría la simulación si nadie interviene, y `null` cuando ya no queda nada por ocurrir. `alternativas` es todo lo que podría ocurrir cuando el orden no está decidido: qué hilo avanza, qué mensaje llega primero.
 
-Si el motor tiene `alternativas`, mandan ellas: `siguiente` es siempre una de ellas, y es `null` justo cuando no queda ninguna. Las alternativas no se repiten, y dos alternativas distintas no pueden llevar al mismo estado produciendo los mismos sucesos. Además, `siguiente` nunca puede proponer una acción que deje el estado igual: como el motor es determinista, el piloto la repetiría hasta el horizonte. Ambas funciones dan siempre lo mismo para el mismo estado.
+Si el motor tiene `alternativas`, mandan ellas: `siguiente` es siempre una de ellas, y es `null` justo cuando no queda ninguna. Las alternativas no se repiten. Dos distintas pueden llevar al mismo estado: quitar cualquiera de dos copias iguales deja una copia, y las dos se pueden elegir. `siguiente` no puede proponer una acción que deje el estado igual: como el motor es determinista, el piloto la repetiría hasta el horizonte. Ambas funciones dan siempre lo mismo para el mismo estado.
 
 ### `describir(accion, estado)` [descripcion, determinismo]
 
@@ -152,7 +154,7 @@ Una escena que quita una protección para enseñar qué pasa sin ella declara `e
 
 Conviene que cada mesa tenga al menos una comparación A/B, con `comparar` o dentro del propio motor si compara más de dos variantes (esto último es pauta de diseño, no una regla automática del arnés). La última escena de una mesa de laboratorio se llama `libre` y deja cambiarlo todo; el arnés exige `libre` a las mesas de laboratorio, no a los instrumentos.
 
-En `libre`, lo que se elige antes de empezar es **configuración** (cambiarla llama a `iniciar`, reinicia desde el paso 0 y recalcula las búsquedas) y lo que pasa con la máquina en marcha es una **acción** (ADR 0006).
+Lo que el lector elige antes de empezar es configuración, y cambiarla empieza una historia nueva desde el paso 0. Lo que pasa con la máquina en marcha es una acción. Vale para todas las escenas y sobre todo para `libre`, que deja cambiarlo todo (ADR 0006).
 
 ## Las predicciones y la búsqueda de caminos [prediccion]
 
@@ -176,7 +178,7 @@ El arnés contesta cada pregunta igual que el sitio, con `responderEscena`. Si n
 
 ```mdx
 <Laboratorio id="lab02" escena="cache/cuatro-recorridos" />
-<Instrumento id="ins-turno" escena="por-turnos" />
+<Instrumento id="ins-turno" escena="con-y-sin-cerrojo" />
 ```
 
 En un laboratorio, la forma completa `mesa/escena` vale siempre y es la que conviene escribir. El nombre solo, `escena="cuatro-recorridos"`, vale mientras ninguna otra mesa del laboratorio tenga una escena que se llame igual; si alguna la tiene, la construcción se detiene y da las formas completas entre las que elegir. Todas las mesas tienen una escena `libre`, así que esa se cita siempre con su mesa: `escena="cache/libre"`. Sin `escena`, se abre la primera escena de la primera mesa.
@@ -189,13 +191,26 @@ En un laboratorio, la forma completa `mesa/escena` vale siempre y es la que conv
 
 1. Revisa la ficha y las escenas sin ejecutar nada (y las citas contra el catálogo si se entrega `recursos`).
 2. Sigue al piloto automático de cada escena desde la preparación hasta el horizonte. Si la escena compara, hace lo mismo con la otra historia y comprueba que no sean iguales paso a paso.
-3. Recorre por anchura los estados alcanzables de cada historia: los primeros 300 con todo detalle (datos planos, invariantes, anatomía, alternativas y acciones conocidas de otros momentos) y el resto hasta `MAXIMO_DE_ESTADOS` (10 000) comprobando los invariantes. Al llegar al límite deja de añadir estados nuevos pero termina de revisar los que ya tenía pendientes. Si hay un fallo en el recorrido, el sitio incluye el camino de acciones que lleva hasta él.
+3. Recorre los estados a los que se puede llegar en cada historia, primero los que están a un paso, luego los que están a dos, hasta `MAXIMO_DE_ESTADOS` (10 000). En todos comprueba los invariantes, que cada paso se pueda dar y que cuente algo. Los primeros 300 los revisa enteros: piezas, textos, alternativas, dobles llamadas y tres acciones a deshora, que son las que ha visto en otros momentos y ahora nadie propone. Si algo falla, dice el camino de acciones que lleva hasta allí.
 4. Comprueba que ningún invariante ignore el estado y que alguno note un estado estropeado.
 5. Contesta la pregunta de cada escena y verifica que `correcta` y `explicacion` lean los finales.
 6. Prueba cien historias al azar que mezclan el piloto, las alternativas y esas acciones.
 7. Comprueba que cada estado vuelve igual de `structuredClone`.
 
-Para exigir que se recorra el espacio entero de estados alcanzables sin tocar el límite (como en el contraste de `lab02/coherencia`), llama desde las pruebas de la mesa a `probarMesa(mesa, { espacioCompleto: true })`, y añade `limite` si necesitas más de 10 000 estados.
+### Hasta dónde ha mirado
+
+El arnés anota cuántos estados ha visto en cada historia y si son todos. Se lee así:
+
+```text
+$ pnpm pruebas pruebas/laboratorio --reporter=verbose
+escena «libre»: 54 estados, son todos
+escena «giro»: 63 estados, son todos los que caben en el horizonte
+escena «bus»: 10000 estados, hasta el límite, y quedan otros sin mirar
+```
+
+«Son todos» quiere decir que el invariante se cumple siempre en esa escena. Con las otras dos, solo que no ha fallado hasta ahí. Si tu mesa afirma algo que tiene que ser cierto siempre, exígelo en sus pruebas con `probarMesa(mesa, { espacioCompleto: true })`: falla si se corta en el horizonte o en el límite. Con más de 10 000 estados, sube `limite`.
+
+Un número que crece en cada paso, como un contador de ciclos o la lista de lo que ha ocurrido, multiplica los estados: dos caminos que acaban igual ya no se juntan. Guárdalo solo si lo enseñas.
 
 ### Las acciones del lector
 
@@ -207,7 +222,7 @@ import { fc } from '@fast-check/vitest';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { mesaDelTurno } from './instrumento.ts';
 
-probarAccionesDelLector(mesaDelTurno, fc.integer({ min: -1, max: 3 }));
+probarAccionesDelLector(mesaDelTurno, fc.record({ hilo: fc.integer({ min: -1, max: 3 }) }));
 ```
 
 Incluye acciones que no proceden (un hilo que no existe, un valor fuera de rango): `reducir` tiene que aceptarlas.
@@ -224,137 +239,164 @@ Para mirar más estados en detalle en una mesa grande, llama tú a `probarMesa(m
 
 ## Un instrumento mínimo entero
 
-Este ejemplo completo cumple todas las reglas del arnés sin abrir otro archivo:
+Dos hilos quieren entrar en la misma sección crítica. Es una mesa entera y pasa todas las pruebas. Vive en `src/application/laboratorio/_pruebas/turno.ts`, y otra prueba comprueba que lo que lees aquí es lo mismo.
 
 ```ts
 // src/domain/instrumentos/ins-turno/instrumento.ts
 import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Mesa, Motor, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 
+/** Lo que se elige antes de empezar. */
 interface Configuracion {
-  readonly protegido: boolean;
+  readonly conCerrojo: boolean;
 }
+
+type Fase = 'antes' | 'dentro' | 'despues';
+
 interface Estado {
-  readonly hilos: readonly ('fuera' | 'dentro')[];
-  readonly protegido: boolean;
+  readonly conCerrojo: boolean;
+  /** En qué fase está cada hilo: entra una vez en la sección crítica y sale. */
+  readonly hilos: readonly Fase[];
+  /** Los que más han llegado a coincidir dentro. */
+  readonly coincidencia: number;
 }
+
+/** Lo que puede pasar con la máquina en marcha: que un hilo dé su siguiente paso. */
+interface Accion {
+  readonly hilo: number;
+}
+
 type Suceso =
-  | { readonly tipo: 'entra'; readonly hilo: number }
-  | { readonly tipo: 'sale'; readonly hilo: number }
-  | { readonly tipo: 'espera'; readonly hilo: number }
-  | { readonly tipo: 'invalido'; readonly hilo: number };
+  | { readonly tipo: 'entra'; readonly hilo: number; readonly dentro: number }
+  | { readonly tipo: 'sale' | 'espera' | 'ha-terminado' | 'no-existe'; readonly hilo: number };
 
-const alternativas = ({ hilos, protegido }: Estado): readonly number[] => {
-  if (!protegido) return [0, 1];
-  const dentro = hilos.indexOf('dentro');
-  return dentro === -1 ? [0, 1] : [dentro];
-};
+const cuantosDentro = (hilos: readonly Fase[]): number => hilos.filter((fase) => fase === 'dentro').length;
 
-const motor: Motor<Configuracion, Estado, number, Suceso> = {
-  id: 'ins-turno',
-  iniciar: ({ protegido }) => ({ hilos: ['fuera', 'fuera'], protegido }),
-  reducir: (estado, hilo) => {
-    const fase = estado.hilos[hilo];
-    if (fase === undefined) return { estado, sucesos: [{ tipo: 'invalido', hilo }] };
-    if (fase === 'dentro') {
-      const hilos = estado.hilos.map((f, i) => (i === hilo ? ('fuera' as const) : f));
-      return { estado: { ...estado, hilos }, sucesos: [{ tipo: 'sale', hilo }] };
-    }
-    if (estado.protegido && estado.hilos.includes('dentro')) {
-      return { estado, sucesos: [{ tipo: 'espera', hilo }] };
-    }
-    const hilos = estado.hilos.map((f, i) => (i === hilo ? ('dentro' as const) : f));
-    return { estado: { ...estado, hilos }, sucesos: [{ tipo: 'entra', hilo }] };
-  },
-  siguiente: (estado) => {
-    const lista = alternativas(estado);
-    if (!estado.protegido) {
-      const fuera = estado.hilos.indexOf('fuera');
-      if (fuera !== -1) return fuera;
-    }
-    return lista[0] ?? null;
-  },
-  alternativas,
-  describir: (hilo, estado) =>
-    estado.hilos[hilo] === 'dentro'
-      ? `El hilo ${hilo + 1} sale de la sección crítica`
-      : `El hilo ${hilo + 1} entra en la sección crítica`,
-  narrar: (suceso) => {
-    switch (suceso.tipo) {
-      case 'entra':
-        return {
-          texto: `El hilo ${suceso.hilo + 1} entra en la sección crítica.`,
-          piezas: ['cerrojo', `hilo-${suceso.hilo + 1}`],
-        };
-      case 'sale':
-        return {
-          texto: `El hilo ${suceso.hilo + 1} sale y libera el cerrojo.`,
-          piezas: ['cerrojo', `hilo-${suceso.hilo + 1}`],
-        };
-      case 'espera':
-        return {
-          texto: `El hilo ${suceso.hilo + 1} espera porque el cerrojo está ocupado.`,
-          piezas: [`hilo-${suceso.hilo + 1}`],
-        };
-      case 'invalido':
-        return { texto: `No existe ningún hilo ${suceso.hilo + 1}.` };
-    }
-  },
-  piezas: () => ['cerrojo', 'hilo-1', 'hilo-2'],
-  examinar: (estado, id): PiezaViva | null => {
-    if (id === 'cerrojo') {
-      const ocupantes = estado.hilos.filter((f) => f === 'dentro').length;
-      return {
-        id,
-        padre: null,
-        nombre: 'El cerrojo',
-        valor: ocupantes === 0 ? 'Libre' : `${ocupantes} dentro`,
-        explicacion: 'Controla si un hilo puede entrar en la sección crítica.',
-        partes: [],
-        relaciones: [],
-      };
-    }
-    const indice = id === 'hilo-1' ? 0 : id === 'hilo-2' ? 1 : -1;
-    const fase = estado.hilos[indice];
-    if (fase === undefined) return null;
+const tieneQueEsperar = ({ conCerrojo, hilos }: Estado, fase: Fase): boolean =>
+  conCerrojo && fase === 'antes' && hilos.includes('dentro');
+
+const alternativas = (estado: Estado): readonly Accion[] =>
+  estado.hilos.flatMap((fase, lugar) =>
+    fase === 'despues' || tieneQueEsperar(estado, fase) ? [] : [{ hilo: lugar + 1 }],
+  );
+
+function examinar(estado: Estado, id: string): PiezaViva | null {
+  const dentro = estado.hilos.flatMap((fase, lugar) => (fase === 'dentro' ? [`hilo-${lugar + 1}`] : []));
+  if (id === 'seccion') {
     return {
       id,
       padre: null,
-      nombre: `Hilo ${indice + 1}`,
-      valor: fase === 'dentro' ? 'Dentro' : 'Fuera',
-      explicacion: 'Alterna entre estar fuera y entrar en la sección crítica.',
-      partes: [],
-      relaciones: [{ tipo: 'espera', hacia: 'cerrojo', explicacion: 'Pide el cerrojo antes de entrar.' }],
+      nombre: 'La sección crítica',
+      valor: dentro.length === 0 ? 'vacía' : `${dentro.length} dentro`,
+      explicacion: 'El trozo de programa que toca los datos compartidos.',
+      partes: dentro,
+      relaciones: [],
+    };
+  }
+  const numero = Number(/^hilo-(\d+)$/u.exec(id)?.[1]);
+  const fase = estado.hilos[numero - 1];
+  if (fase === undefined) return null;
+  const espera = tieneQueEsperar(estado, fase);
+  const valores = { antes: espera ? 'espera' : 'va a entrar', dentro: 'dentro', despues: 'ha terminado' };
+  return {
+    id,
+    // Al entrar cambia de sitio, y conserva su identificador: así se ve moverse.
+    padre: fase === 'dentro' ? 'seccion' : null,
+    nombre: `Hilo ${numero}`,
+    valor: valores[fase],
+    explicacion: 'Entra una vez en la sección crítica, hace su trabajo y sale.',
+    partes: [],
+    relaciones: espera
+      ? [{ tipo: 'espera', hacia: 'seccion', explicacion: 'No entra hasta que salga quien está dentro.' }]
+      : [],
+  };
+}
+
+const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
+  id: 'ins-turno',
+  iniciar: ({ conCerrojo }) => ({ conCerrojo, hilos: ['antes', 'antes'], coincidencia: 0 }),
+  reducir: (estado, { hilo }) => {
+    const fase = estado.hilos[hilo - 1];
+    if (fase === undefined) return { estado, sucesos: [{ tipo: 'no-existe', hilo }] };
+    if (fase === 'despues') return { estado, sucesos: [{ tipo: 'ha-terminado', hilo }] };
+    if (tieneQueEsperar(estado, fase)) return { estado, sucesos: [{ tipo: 'espera', hilo }] };
+    const nueva = fase === 'antes' ? 'dentro' : 'despues';
+    const hilos = estado.hilos.map((otra, lugar) => (lugar === hilo - 1 ? nueva : otra));
+    const dentro = cuantosDentro(hilos);
+    return {
+      estado: { ...estado, hilos, coincidencia: Math.max(estado.coincidencia, dentro) },
+      sucesos: [nueva === 'dentro' ? { tipo: 'entra', hilo, dentro } : { tipo: 'sale', hilo }],
     };
   },
+  // Entra quien pueda entrar: sin cerrojo, los dos a la vez.
+  siguiente: (estado) => {
+    const posibles = alternativas(estado);
+    return posibles.find(({ hilo }) => estado.hilos[hilo - 1] === 'antes') ?? posibles[0] ?? null;
+  },
+  alternativas,
+  describir: ({ hilo }, { hilos }) =>
+    `El hilo ${hilo} ${hilos[hilo - 1] === 'dentro' ? 'sale de' : 'entra en'} la sección crítica`,
+  narrar: (suceso) => {
+    const piezas = [`hilo-${suceso.hilo}`, 'seccion'];
+    switch (suceso.tipo) {
+      case 'entra': {
+        const compania = suceso.dentro > 1 ? ' y se encuentra con el otro dentro' : '';
+        return { texto: `El hilo ${suceso.hilo} entra en la sección crítica${compania}.`, piezas };
+      }
+      case 'sale':
+        return { texto: `El hilo ${suceso.hilo} sale de la sección crítica.`, piezas };
+      case 'espera':
+        return { texto: `El hilo ${suceso.hilo} no puede entrar: el cerrojo está echado.` };
+      case 'ha-terminado':
+        return { texto: `El hilo ${suceso.hilo} ya ha terminado.` };
+      case 'no-existe':
+        return { texto: `No hay ningún hilo ${suceso.hilo}.` };
+    }
+  },
+  // Un hilo que está dentro cuelga de la sección crítica, así que aquí no sale.
+  piezas: ({ hilos }) => [
+    'seccion',
+    ...hilos.flatMap((fase, lugar) => (fase === 'dentro' ? [] : [`hilo-${lugar + 1}`])),
+  ],
+  examinar,
   invariantes: [
     {
       nombre: 'nunca hay dos hilos dentro a la vez',
-      seCumple: ({ hilos }) => hilos.filter((f) => f === 'dentro').length <= 1,
-      exigible: ({ protegido }) => protegido,
+      seCumple: ({ hilos }) => cuantosDentro(hilos) <= 1,
+      exigible: ({ conCerrojo }) => conCerrojo,
     },
   ],
 };
 
-export const mesaDelTurno: Mesa<Configuracion, Estado, number, Suceso> = {
+export const mesaDelTurno: Mesa<Configuracion, Estado, Accion, Suceso> = {
   ficha: {
     id: 'ins-turno',
-    titulo: 'Un cerrojo de dos hilos',
-    resumen: 'Dos hilos se turnan para entrar en una sección crítica con o sin cerrojo.',
-    representa: ['La exclusión mutua impide que los dos hilos coincidan dentro.'],
-    omite: ['No modela instrucciones de hardware ni esperas activas.'],
-    fuentes: [{ recurso: 'ostep', lugar: 'cap. 28' }],
+    titulo: 'Dos hilos y un cerrojo',
+    resumen: 'Dos hilos quieren entrar en la misma sección crítica, con cerrojo y sin él.',
+    representa: ['Quien llega con el cerrojo echado espera a que salga el que está dentro.'],
+    omite: ['Coger el cerrojo es un solo paso. En una máquina hace falta una instrucción atómica.'],
+    fuentes: [{ recurso: '03-libro-2023-ostep-28-threads-locks', lugar: '§28.1' }],
   },
   motor,
   escenarios: [
     {
-      id: 'por-turnos',
-      titulo: 'Con cerrojo y sin cerrojo',
-      invitacion: 'Compara qué pasa cuando quitas la protección del cerrojo.',
-      configuracion: { protegido: true },
-      comparar: { rotulos: ['Con cerrojo', 'Sin cerrojo'], configuracion: { protegido: false } },
-      horizonte: 4,
-      fotogramas: [0, 2],
+      id: 'con-y-sin-cerrojo',
+      titulo: 'Con cerrojo y sin él',
+      invitacion: 'Los dos hilos quieren entrar. Mira qué hace el segundo en cada historia.',
+      configuracion: { conCerrojo: true },
+      comparar: { rotulos: ['Con cerrojo', 'Sin cerrojo'], configuracion: { conCerrojo: false } },
+      horizonte: 6,
+      fotogramas: [0, 1, 4],
+      prediccion: {
+        pregunta: '¿En qué historia coinciden los dos hilos dentro?',
+        opciones: ['En ninguna', 'Solo con cerrojo', 'Solo sin cerrojo', 'En las dos'],
+        segun: 'las-dos-historias',
+        // El lugar que ocupa la respuesta en `opciones`, contando desde cero.
+        correcta: ([con, sin]) =>
+          (con.estado.coincidencia > 1 ? 1 : 0) + (sin.estado.coincidencia > 1 ? 2 : 0),
+        explicacion: ([con, sin]) =>
+          `Con cerrojo llega a haber ${con.estado.coincidencia} dentro, y sin él, ${sin.estado.coincidencia}.`,
+      },
     },
   ],
 };

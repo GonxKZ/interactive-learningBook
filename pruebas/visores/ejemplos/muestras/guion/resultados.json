@@ -1,0 +1,18 @@
+{
+  "id": "muestras/guion",
+  "huella": "d8cf3eedcd05e03130dc8c9a301d712ee507b51f3ae6b854f6224f592fc21f81",
+  "ejecutado": "2026-12-16T02:29:40.716Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "bash contar.sh 10",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "corto.c: 1 líneas\n",
+      "errores": ""
+    }
+  ]
+}

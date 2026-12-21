@@ -1,0 +1,26 @@
+{
+  "id": "muestras/suma-vectores",
+  "huella": "07b315c04bf4a99d52ea7c361efdab0128fbe22311d591839df9087664b02de7",
+  "ejecutado": "2026-12-16T02:29:56.630Z",
+  "herramientas": {
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "nvcc -arch=sm_89 -O2 suma.cu -o suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "NVIDIA GeForce RTX 4070 Laptop GPU: 4096 bloques de 256 hilos\nc[0] = 1.0, c[1048575] = 2097151.0\n",
+      "errores": ""
+    }
+  ]
+}

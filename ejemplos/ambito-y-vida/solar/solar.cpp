@@ -3,7 +3,9 @@
 
 struct Faro {
     const char *nombre;
-    Faro(const char *n) : nombre{n} { std::printf("  se enciende el %s\n", nombre); }
+    Faro(const char *n) : nombre{n} {
+        std::printf("  se enciende el %s\n", nombre);
+    }
     ~Faro() { std::printf("  se apaga el %s\n", nombre); }
 };
 

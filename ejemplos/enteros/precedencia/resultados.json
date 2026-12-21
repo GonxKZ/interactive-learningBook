@@ -1,16 +1,16 @@
 {
   "id": "enteros/precedencia",
-  "huella": "4ca185464c0a3d760851c7d859a559aedc1ee24ef053bb9899d5a8181d124e17",
+  "huella": "6f408d28f927148ab3d45d6c0a2194646539b7edb5bd907803bc421537aa00ef",
   "huellas": {
     "manifiesto": "21b09a3a97ba64f9466ac12ad2f29da5828499c18502f20c4d3103c88ba80b4f",
     "archivos": [
       {
         "nombre": "precedencia.c",
-        "huella": "5f53777e3d299a07c2dad1a50e9a203d376a0987ed2964c8bc6a8d3dcbf6fd39"
+        "huella": "1e1cc5239c1108a20ef349a87cfb556ef29f93cd9f2c448d6fc89a802ee92210"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:51:20.365Z",
+  "ejecutado": "2026-12-21T22:58:50.422Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,7 +22,7 @@
       "orden": "gcc -std=c23 precedencia.c -o precedencia && ./precedencia",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "no se puede escribir\n0 1\n",
+      "salida": "denegado\n0 y 1\n",
       "errores": ""
     },
     {

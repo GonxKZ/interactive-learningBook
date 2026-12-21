@@ -7,7 +7,7 @@
       "id": "ejecutar",
       "titulo": "Compilar y ejecutar",
       "orden": "gcc -std=c23 -Wall -Wextra comparar.c -o comparar && ./comparar",
-      "espera": { "clase": "exito", "salida": { "contiene": "restando: -100 es mayor que 100" } }
+      "espera": { "clase": "exito", "salida": { "contiene": "restando, -100 es mayor que 100" } }
     }
   ],
   "determinista": true

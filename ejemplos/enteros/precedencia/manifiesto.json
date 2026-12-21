@@ -7,7 +7,7 @@
       "id": "ejecutar",
       "titulo": "Compilar sin avisos y ejecutar",
       "orden": "gcc -std=c23 precedencia.c -o precedencia && ./precedencia",
-      "espera": { "clase": "exito", "salida": { "contiene": "no se puede escribir" } }
+      "espera": { "clase": "exito", "salida": { "contiene": "denegado" } }
     },
     {
       "id": "avisar",

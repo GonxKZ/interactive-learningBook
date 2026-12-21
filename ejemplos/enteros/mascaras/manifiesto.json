@@ -1,13 +1,31 @@
 {
   "id": "enteros/mascaras",
   "titulo": "Leer, encender, apagar y cambiar un solo bit",
-  "archivos": ["mascaras.c"],
+  "archivos": [
+    "mascaras.c"
+  ],
   "pasos": [
     {
       "id": "ejecutar",
       "titulo": "Compilar y ejecutar",
       "orden": "gcc -std=c23 -Wall -Wextra mascaras.c -o mascaras && ./mascaras",
-      "espera": { "clase": "exito", "salida": { "contiene": "cambia el 7       101100000" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cambia el 7       101100000"
+        }
+      }
+    },
+    {
+      "id": "permisos",
+      "titulo": "Los permisos de un archivo son nueve bits",
+      "orden": "touch nota.txt && chmod 644 nota.txt && stat -c '%A %a' nota.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-rw-r--r-- 644"
+        }
+      }
     }
   ],
   "determinista": true

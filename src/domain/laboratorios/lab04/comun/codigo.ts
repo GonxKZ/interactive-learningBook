@@ -12,7 +12,8 @@ function tipoEscrito(tipo: string, lenguaje: Lenguaje, tipos: readonly Agregado[
   return agregado === undefined || lenguaje === 'c++' ? tipo : `${agregado.clase} ${tipo}`;
 }
 
-function escribirMiembro(miembro: Miembro, lenguaje: Lenguaje, tipos: readonly Agregado[]): string {
+/** Una línea de la declaración: `double b;`. */
+export function escribirMiembro(miembro: Miembro, lenguaje: Lenguaje, tipos: readonly Agregado[]): string {
   const tipo = tipoEscrito(miembro.tipo, lenguaje, tipos);
   const delante = [
     miembro.solapable === true ? '[[no_unique_address]] ' : '',

@@ -1078,6 +1078,21 @@ function leer(obra: Obra, indice: number, linea: number): Procedencia {
   return encontrada;
 }
 
+/**
+ * Una línea que llega entera de arriba entra en un nivel sin pedirla a los de abajo. Si debajo hay
+ * niveles exclusivos y uno guarda una copia vieja, la entrega y se queda sin ella: una línea no puede
+ * estar a la vez en un nivel y en el exclusivo de debajo.
+ */
+function retirarDeLosExclusivos(obra: Obra, indice: number, linea: number): void {
+  for (let abajo = indice + 1; inclusionDe(configuracionDelNivel(obra, abajo)) === 'exclusiva'; abajo += 1) {
+    const copia = ocupanteDe(obra, abajo, linea);
+    if (copia !== null) {
+      emitir(obra, { tipo: 'subida', nivel: abajo, linea, via: copia.via, sucia: copia.sucia });
+      return;
+    }
+  }
+}
+
 /** Un nivel manda hacia abajo una escritura. Devuelve adónde ha ido a parar. */
 function enviar(obra: Obra, indice: number, linea: number, motivo: MotivoDeEnvio): Procedencia {
   const destino = indice + 1;
@@ -1115,6 +1130,7 @@ function escribir(
   }
   if (!configuracion.reservaEnEscritura) return enviar(obra, indice, linea, 'sin-reserva');
   if (completa) {
+    retirarDeLosExclusivos(obra, indice, linea);
     colocar(obra, indice, linea, configuracion.escritura === 'diferida', indice - 1);
     if (configuracion.escritura === 'inmediata') enviar(obra, indice, linea, 'inmediata');
     return indice;

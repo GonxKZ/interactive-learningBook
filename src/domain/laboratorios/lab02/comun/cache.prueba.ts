@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { crearAzar, tirarEntero } from '#dominio/azar/azar.ts';
 import {
+  CLASES_DE_FALLO,
+  ESCRITURAS,
+  INCLUSIONES,
+  MAXIMO_DE_BYTES_POR_ACCESO,
+  MAXIMO_DE_LINEAS,
   NIVELES_ZEN4,
+  REEMPLAZOS,
+  TIPOS_DE_ACCESO,
   acceder,
   aplicar,
   bitsDe,
@@ -183,6 +190,69 @@ describe('una caché LRU de un nivel', () => {
     expect(ubicar(configuracion, estado, 0, 8)).toBeNull();
     expect(ubicar(configuracion, estado, 3, 0)).toBeNull();
   });
+
+  it('calcula bien la línea expulsada en conjuntos distintos del cero y cuenta las sucias', () => {
+    // 128 B, 2 vías, 16 B/línea -> 4 conjuntos. Las líneas 1, 5 y 9 caen en el conjunto 1.
+    const { estado, ocurridos } = ejecutar(unNivel(), [escribir(0x10), leer(0x50), leer(0x90)]);
+    expect(ocurridos[2]?.sucesos.find((suceso) => suceso.tipo === 'expulsion')).toEqual({
+      tipo: 'expulsion',
+      nivel: 0,
+      linea: 1,
+      via: 0,
+      sucia: true,
+    });
+    expect(estado.niveles[0].cuentas.expulsiones).toBe(1);
+    expect(estado.niveles[0].cuentas.expulsionesSucias).toBe(1);
+  });
+
+  it('mantiene ordenadas las líneas vistas y las encuentra en accesos separados', () => {
+    const configuracion = unNivel({ bytes: 32, vias: 2 });
+    let estado = crearCache(configuracion);
+    const clases: (string | null)[] = [];
+    // Líneas 10, 2, 100, 1, 50: el orden numérico difiere del orden alfabético.
+    for (const linea of [10, 2, 100, 1, 50, 2, 100, 1, 10]) {
+      const tras = acceder(configuracion, estado, leer(linea * 16));
+      estado = tras.estado;
+      clases.push(consultas(tras.ocurrido)[0]?.clase ?? null);
+    }
+    expect(estado.niveles[0].vistas).toEqual([1, 2, 10, 50, 100]);
+    expect(clases).toEqual([
+      'primera-vez',
+      'primera-vez',
+      'primera-vez',
+      'primera-vez',
+      'primera-vez',
+      'capacidad',
+      'capacidad',
+      'capacidad',
+      'capacidad',
+    ]);
+  });
+
+  it('no mete en la caché equivalente un fallo de escritura sin reserva, pero un acierto sí actualiza su orden', () => {
+    const configuracion = unNivel({ bytes: 32, vias: 2, reservaEnEscritura: false });
+    const { estado, ocurridos } = ejecutar(configuracion, [
+      escribir(0x00),
+      escribir(0x00),
+      leer(0x00),
+      leer(0x10),
+      escribir(0x00),
+      leer(0x20),
+      leer(0x00),
+    ]);
+    // Los dos primeros fallos de escritura no llenan la caché equivalente; el acierto de escritura en la 0
+    // la refresca antes de que llegue la 2, así que al volver a leer la 0 ya sigue en la caché.
+    expect(ocurridos.map((ocurrido) => consultas(ocurrido)[0]?.clase)).toEqual([
+      'primera-vez',
+      'primera-vez',
+      'primera-vez',
+      'primera-vez',
+      null,
+      'primera-vez',
+      null,
+    ]);
+    expect(estado.niveles[0].equivalente).toEqual([0, 2]);
+  });
 });
 
 describe('un acceso que cruza el borde de una línea', () => {
@@ -232,6 +302,30 @@ describe('las políticas de reemplazo', () => {
     expect(estado.niveles[0].conjuntos[0]?.arbol).toEqual([0, 1, 1]);
   });
 
+  it('con ocho vías en árbol, los bits de la rama derecha e izquierda eligen la víctima exacta', () => {
+    const configuracion = unNivel({ bytes: 128, vias: 8, reemplazo: 'arbol' });
+    // Llena las 8 vías (0..7), toca la 5 (derecha, izquierda, derecha -> bits [0, *, 1, *, *, 0, *]) y la 1.
+    const accesos = [
+      ...Array.from({ length: 8 }, (_, linea) => leer(linea * 16)),
+      leer(5 * 16),
+      leer(1 * 16),
+      leer(8 * 16),
+      leer(9 * 16),
+    ];
+    const { estado, ocurridos } = ejecutar(configuracion, accesos);
+    // Tras tocar la 5 y la 1: raíz = 1 (derecha), nodo 2 = 1 (derecha: 6..7), nodo 6 = 0 (izquierda: 6).
+    expect(ocurridos[10]?.sucesos.find((suceso) => suceso.tipo === 'expulsion')).toMatchObject({
+      linea: 6,
+      via: 6,
+    });
+    // Tras meter la 8 en la vía 6: raíz = 0 (izquierda), nodo 1 = 1 (2..3, pues la 1 se acaba de usar), nodo 4 = 0 (vía 2).
+    expect(ocurridos[11]?.sucesos.find((suceso) => suceso.tipo === 'expulsion')).toMatchObject({
+      linea: 2,
+      via: 2,
+    });
+    expect(estado.niveles[0].conjuntos[0]?.arbol).toEqual([1, 0, 0, 0, 1, 0, 1]);
+  });
+
   it('con FIFO se va la que llegó antes, aunque se acabe de usar', () => {
     expect(expulsada(cuatroVias('fifo').ocurridos)).toMatchObject({ linea: 0, via: 0 });
   });
@@ -239,6 +333,23 @@ describe('las políticas de reemplazo', () => {
   it('al azar se va la vía que sale del generador con la semilla de la configuración', () => {
     const esperada = tirarEntero(crearAzar(7), 0, 3).valor;
     expect(expulsada(cuatroVias('azar').ocurridos)).toMatchObject({ via: esperada, linea: esperada });
+  });
+
+  it('al azar avanza el generador en cada expulsión y respeta el número de vías', () => {
+    const configuracion: ConfiguracionDeCache = {
+      niveles: [nivel({ bytes: 32, vias: 2, reemplazo: 'azar' })],
+      semilla: 13,
+    };
+    const primera = tirarEntero(crearAzar(13), 0, 1);
+    const segunda = tirarEntero(primera.azar, 0, 1);
+    const { estado, ocurridos } = ejecutar(configuracion, [leer(0x00), leer(0x10), leer(0x20), leer(0x30)]);
+    expect(ocurridos[2]?.sucesos.find((suceso) => suceso.tipo === 'expulsion')).toMatchObject({
+      via: primera.valor,
+    });
+    expect(ocurridos[3]?.sucesos.find((suceso) => suceso.tipo === 'expulsion')).toMatchObject({
+      via: segunda.valor,
+    });
+    expect(estado.azar).toEqual(segunda.azar);
   });
 
   it('al azar, con la misma semilla sale lo mismo', () => {
@@ -422,6 +533,159 @@ describe('dos niveles', () => {
     });
     expect(estado.cuentas.escriturasEnMemoria).toBe(1);
   });
+
+  it('ordena numéricamente las líneas quitadas por inclusión y limpia la marca cuando vuelven', () => {
+    const configuracion: ConfiguracionDeCache = {
+      niveles: [nivel({ bytes: 64, vias: 4 }), nivelDeAbajo({ bytes: 32, vias: 2, inclusion: 'inclusiva' })],
+      semilla: 1,
+    };
+    let estado = crearCache(configuracion);
+    for (const linea of [10, 2, 100, 1, 50]) {
+      estado = acceder(configuracion, estado, leer(linea * 16)).estado;
+    }
+    expect(estado.niveles[0].quitadas).toEqual([2, 10, 100]);
+    const regreso = acceder(configuracion, estado, leer(10 * 16));
+    expect(consultas(regreso.ocurrido)[0]?.clase).toBe('inclusion');
+    expect(regreso.estado.niveles[0].quitadas).not.toContain(10);
+  });
+
+  it('una línea sucia que baja entera al segundo nivel no inclusivo entra sin leer de memoria', () => {
+    const diferida: ConfiguracionDeCache = {
+      niveles: [
+        nivel({ bytes: 16, vias: 1 }),
+        nivelDeAbajo({ bytes: 16, vias: 1, inclusion: 'no-inclusiva', escritura: 'diferida' }),
+      ],
+      semilla: 1,
+    };
+    const { estado, ocurridos } = ejecutar(diferida, [escribir(0x00), leer(0x10)]);
+    // Al leer 0x10, L2 reemplaza 0 por 1; luego L1 echa 0 sucia y L2 la guarda entera y sucia desde L1.
+    expect(ocurridos[1]?.sucesos).toContainEqual({
+      tipo: 'relleno',
+      nivel: 1,
+      linea: 0,
+      via: 0,
+      sucia: true,
+      desde: 0,
+    });
+    expect(estado.cuentas).toMatchObject({ lineasDeMemoria: 2, escriturasEnMemoria: 0 });
+    expect(ubicar(diferida, estado, 1, 0)).toEqual({ conjunto: 0, via: 0, sucia: true });
+  });
+
+  it('si el segundo nivel escribe de forma inmediata, una expulsión sucia desde arriba baja también a la memoria', () => {
+    const inmediata: ConfiguracionDeCache = {
+      niveles: [
+        nivel({ bytes: 16, vias: 1 }),
+        nivelDeAbajo({ bytes: 16, vias: 1, inclusion: 'no-inclusiva', escritura: 'inmediata' }),
+      ],
+      semilla: 1,
+    };
+    const { estado, ocurridos } = ejecutar(inmediata, [escribir(0x00), leer(0x10)]);
+    expect(ocurridos[1]?.sucesos).toContainEqual({
+      tipo: 'relleno',
+      nivel: 1,
+      linea: 0,
+      via: 0,
+      sucia: false,
+      desde: 0,
+    });
+    expect(ocurridos[1]?.sucesos).toContainEqual({
+      tipo: 'envio',
+      nivel: 1,
+      linea: 0,
+      hacia: 'memoria',
+      motivo: 'inmediata',
+    });
+    expect(estado.cuentas).toMatchObject({ lineasDeMemoria: 2, escriturasEnMemoria: 1 });
+  });
+
+  it('un acierto en el primer nivel cuenta como acierto aunque una escritura inmediata falle en el segundo', () => {
+    const configuracion: ConfiguracionDeCache = {
+      niveles: [
+        nivel({ bytes: 32, vias: 2, escritura: 'inmediata' }),
+        nivelDeAbajo({ bytes: 16, vias: 1, inclusion: 'no-inclusiva', escritura: 'diferida' }),
+      ],
+      semilla: 1,
+    };
+    const { estado, ocurridos } = ejecutar(configuracion, [leer(0x00), leer(0x10), escribir(0x00)]);
+    // L1 tiene 0 y 1; L2 solo tiene 1. Escribir 0 acierta en L1 y falla en L2.
+    expect(ocurridos[2]?.fallo).toBe(false);
+    expect(consultas(ocurridos[2] ?? { fallo: false, lineas: [], sucesos: [] })).toEqual([
+      expect.objectContaining({ nivel: 0, via: 0 }),
+      expect.objectContaining({ nivel: 1, via: null }),
+    ]);
+    expect(estado.cuentas.fallos).toBe(2);
+    expect(estado.cuentas.escriturasEnMemoria).toBe(0);
+  });
+
+  it('una escritura sin reserva que falla en el primer nivel obliga al segundo a traer la línea', () => {
+    const configuracion: ConfiguracionDeCache = {
+      niveles: [
+        nivel({ bytes: 16, vias: 1, reservaEnEscritura: false }),
+        nivelDeAbajo({ bytes: 16, vias: 1, inclusion: 'no-inclusiva', reservaEnEscritura: true }),
+      ],
+      semilla: 1,
+    };
+    const { estado, ocurridos } = ejecutar(configuracion, [escribir(0x00)]);
+    expect(ocurridos[0]?.sucesos).toContainEqual({
+      tipo: 'relleno',
+      nivel: 1,
+      linea: 0,
+      via: 0,
+      sucia: false,
+      desde: 'memoria',
+    });
+    expect(estado.cuentas).toMatchObject({ lineasDeMemoria: 1, escriturasEnMemoria: 0 });
+    expect(ubicar(configuracion, estado, 1, 0)).toEqual({ conjunto: 0, via: 0, sucia: true });
+  });
+
+  it('en un nivel exclusivo, una línea sucia sube sucia y no cuenta como invalidación ni llena la equivalente al fallar', () => {
+    const exclusiva: ConfiguracionDeCache = {
+      niveles: [nivel({ bytes: 16, vias: 1 }), nivelDeAbajo({ bytes: 32, inclusion: 'exclusiva' })],
+      semilla: 1,
+    };
+    const { estado, ocurridos } = ejecutar(exclusiva, [escribir(0x00), leer(0x10), leer(0x00)]);
+    expect(ocurridos[2]?.sucesos).toContainEqual({
+      tipo: 'subida',
+      nivel: 1,
+      linea: 0,
+      via: 0,
+      sucia: true,
+    });
+    expect(ubicar(exclusiva, estado, 0, 0)).toEqual({ conjunto: 0, via: 0, sucia: true });
+    expect(estado.niveles[1]?.cuentas.invalidaciones).toBe(0);
+    expect(estado.niveles[1]?.quitadas).toEqual([]);
+    // La línea 0 salió por subida, así que solo queda la 1 en la equivalente del nivel exclusivo.
+    expect(estado.niveles[1]?.equivalente).toEqual([1]);
+    expect(estado.cuentas.lineasDeMemoria).toBe(2);
+  });
+});
+
+describe('tres niveles', () => {
+  it('una línea sucia que baja entera a un nivel quita la copia vieja del exclusivo de debajo', () => {
+    // Una línea por nivel arriba; debajo, un tercero exclusivo del segundo con sitio para cuatro.
+    const pequeno = { bytes: 4, vias: 1, bytesPorLinea: 4 };
+    const configuracion: ConfiguracionDeCache = {
+      niveles: [
+        nivel(pequeno),
+        nivelDeAbajo({ ...pequeno, inclusion: 'no-inclusiva' }),
+        nivelDeAbajo({ nombre: 'L3', bytes: 16, vias: 4, bytesPorLinea: 4, inclusion: 'exclusiva' }),
+      ],
+      semilla: 1,
+    };
+    const { estado, ocurridos } = ejecutar(configuracion, [modificar(0), leer(4)]);
+    // Al traer la 1, el segundo nivel echa la 0 limpia al tercero, y el primero echa la 0 sucia al
+    // segundo. La copia del tercero es vieja: tiene que irse.
+    expect(ocurridos[1]?.sucesos).toContainEqual({
+      tipo: 'subida',
+      nivel: 2,
+      linea: 0,
+      via: 0,
+      sucia: false,
+    });
+    expect(ubicar(configuracion, estado, 1, 0)).toEqual({ conjunto: 0, via: 0, sucia: true });
+    expect(ubicar(configuracion, estado, 2, 0)).toBeNull();
+    expect(ubicar(configuracion, estado, 2, 1)).not.toBeNull();
+  });
 });
 
 describe('aplicar un suceso', () => {
@@ -441,6 +705,44 @@ describe('aplicar un suceso', () => {
       expect(rehecho).toEqual(despues);
       estado = despues;
     }
+  });
+
+  it('no se rompe si recibe un suceso con un nivel o una vía que no existen', () => {
+    const configuracion = unNivel();
+    const inicial = crearCache(configuracion);
+    const fueraDeRango: readonly SucesoDeCache[] = [
+      { tipo: 'expulsion', nivel: 0, linea: 0, via: -1, sucia: false },
+      { tipo: 'expulsion', nivel: 0, linea: 0, via: 2, sucia: false },
+      { tipo: 'expulsion', nivel: 0, linea: 0, via: 0.5, sucia: false },
+      { tipo: 'relleno', nivel: 5, linea: 0, via: 0, sucia: false, desde: 'memoria' },
+      { tipo: 'escritura', nivel: 0, linea: 0, via: 0, ensucia: true },
+    ];
+    for (const suceso of fueraDeRango) {
+      expect(aplicar(configuracion, inicial, suceso)).toEqual(inicial);
+    }
+  });
+});
+
+describe('constantes y perfiles', () => {
+  it('expone las listas cerradas de políticas y la jerarquía exacta de Zen 4', () => {
+    expect(REEMPLAZOS).toEqual(['lru', 'arbol', 'fifo', 'azar']);
+    expect(ESCRITURAS).toEqual(['diferida', 'inmediata']);
+    expect(INCLUSIONES).toEqual(['inclusiva', 'exclusiva', 'no-inclusiva']);
+    expect(TIPOS_DE_ACCESO).toEqual(['lectura', 'escritura', 'modificacion']);
+    expect(CLASES_DE_FALLO).toEqual(['primera-vez', 'capacidad', 'conflicto', 'inclusion']);
+    expect(
+      NIVELES_ZEN4.map(({ nombre, bytes, vias, bytesPorLinea, reservaEnEscritura }) => ({
+        nombre,
+        bytes,
+        vias,
+        bytesPorLinea,
+        reservaEnEscritura,
+      })),
+    ).toEqual([
+      { nombre: 'L1d', bytes: 32 * 1024, vias: 8, bytesPorLinea: 64, reservaEnEscritura: true },
+      { nombre: 'L2', bytes: 1024 * 1024, vias: 8, bytesPorLinea: 64, reservaEnEscritura: true },
+      { nombre: 'L3', bytes: 16 * 1024 * 1024, vias: 16, bytesPorLinea: 64, reservaEnEscritura: true },
+    ]);
   });
 });
 
@@ -468,6 +770,58 @@ describe('lo que no vale', () => {
     expect(defectosDeConfiguracion(unNivel({ bytes: 100 }))).toEqual([
       '«L1» no se reparte en conjuntos enteros: 100 bytes no son un múltiplo de 2 vías de 16 bytes.',
     ]);
+    expect(defectosDeConfiguracion(unNivel({ bytes: 20, vias: 1 }))).toEqual([
+      '«L1» no se reparte en conjuntos enteros: 20 bytes no son un múltiplo de 1 vía de 16 bytes.',
+    ]);
+  });
+
+  it('admite una caché de un solo byte, tres vías fuera del árbol y hasta el límite de líneas', () => {
+    expect(defectosDeConfiguracion(unNivel({ bytes: 1, vias: 1, bytesPorLinea: 1 }))).toEqual([]);
+    expect(defectosDeConfiguracion(unNivel({ bytes: 48, vias: 3, reemplazo: 'lru' }))).toEqual([]);
+    expect(defectosDeConfiguracion(unNivel({ bytes: MAXIMO_DE_LINEAS, vias: 1, bytesPorLinea: 1 }))).toEqual(
+      [],
+    );
+    expect(
+      defectosDeConfiguracion(unNivel({ bytes: MAXIMO_DE_LINEAS * 2, vias: 1, bytesPorLinea: 1 })),
+    ).toEqual([
+      `«L1» tiene ${MAXIMO_DE_LINEAS * 2} líneas, y este modelo admite como mucho ${MAXIMO_DE_LINEAS}.`,
+    ]);
+  });
+
+  it('señala tamaños, vías, líneas y semillas que no son enteros positivos', () => {
+    expect(defectosDeConfiguracion(unNivel({ bytesPorLinea: 0, vias: 0, bytes: 0 }))).toEqual([
+      'Las líneas de «L1» miden 0 bytes, y tienen que medir una potencia de dos.',
+      '«L1» necesita un número entero de vías desde 1, y tiene 0.',
+      '«L1» necesita un tamaño entero en bytes, mayor que cero, y tiene 0.',
+    ]);
+    expect(
+      defectosDeConfiguracion(unNivel({ bytesPorLinea: 1.5, vias: 1.5, bytes: 1.5, reemplazo: 'arbol' })),
+    ).toEqual([
+      'Las líneas de «L1» miden 1.5 bytes, y tienen que medir una potencia de dos.',
+      '«L1» necesita un número entero de vías desde 1, y tiene 1.5.',
+      '«L1» necesita un tamaño entero en bytes, mayor que cero, y tiene 1.5.',
+    ]);
+    expect(defectosDeConfiguracion({ niveles: [nivel()], semilla: 1.5 })).toEqual([
+      'La semilla tiene que ser un número entero, y es 1.5.',
+    ]);
+  });
+
+  it('nombra con ordinales hasta ocho niveles sin nombre y con número a partir del noveno', () => {
+    const sinNombre: readonly [Nivel, ...NivelDeAbajo[]] = [
+      nivel({ nombre: '   ' }),
+      ...Array.from({ length: 8 }, () => nivelDeAbajo({ nombre: ' ' })),
+    ];
+    expect(defectosDeConfiguracion({ niveles: sinNombre, semilla: 1 })).toEqual([
+      'El primer nivel no tiene nombre.',
+      'El segundo nivel no tiene nombre.',
+      'El tercer nivel no tiene nombre.',
+      'El cuarto nivel no tiene nombre.',
+      'El quinto nivel no tiene nombre.',
+      'El sexto nivel no tiene nombre.',
+      'El séptimo nivel no tiene nombre.',
+      'El octavo nivel no tiene nombre.',
+      'El nivel 9 no tiene nombre.',
+    ]);
   });
 
   it('pide que un nivel exclusivo y el de encima escriban sin prisa', () => {
@@ -477,6 +831,50 @@ describe('lo que no vale', () => {
         semilla: 1,
       }),
     ).toEqual(['«L2» guarda lo que echa «L1», y para eso los dos tienen que tener escritura diferida.']);
+    expect(
+      defectosDeConfiguracion({
+        niveles: [nivel({ nombre: '' }), nivelDeAbajo({ escritura: 'inmediata', inclusion: 'exclusiva' })],
+        semilla: 1,
+      }),
+    ).toEqual([
+      'El primer nivel no tiene nombre.',
+      '«L2» guarda lo que echa el primer nivel, y para eso los dos tienen que tener escritura diferida.',
+    ]);
+    expect(
+      defectosDeConfiguracion({
+        niveles: [
+          nivel({ escritura: 'inmediata' }),
+          nivelDeAbajo({ escritura: 'inmediata', inclusion: 'no-inclusiva' }),
+        ],
+        semilla: 1,
+      }),
+    ).toEqual([]);
+  });
+
+  it('detecta políticas, inclusiones y tipos de acceso desconocidos al llegar de fuera', () => {
+    expect(
+      Reflect.apply(defectosDeConfiguracion, undefined, [
+        {
+          niveles: [
+            { ...nivel(), reemplazo: 'mru', escritura: 'lenta', reservaEnEscritura: 'si' },
+            nivel({ nombre: 'L2' }),
+            { ...nivelDeAbajo({ nombre: 'L3' }), inclusion: 'rara' },
+            { ...nivelDeAbajo({ nombre: 'L4' }), inclusion: 42 },
+          ],
+          semilla: 1,
+        },
+      ]),
+    ).toEqual([
+      '«L1» no sabe reemplazar con «mru»: sabe lru, arbol, fifo y azar.',
+      '«L1» no sabe escribir de forma «lenta»: sabe diferida e inmediata.',
+      '«L1» tiene que decir con sí o no si reserva en escritura.',
+      '«L2» tiene que decir qué guarda de los niveles de encima: le falta «inclusion».',
+      '«L3» no entiende la inclusión «rara»: puede ser inclusiva, exclusiva o no-inclusiva.',
+      '«L4» no entiende la inclusión «number»: puede ser inclusiva, exclusiva o no-inclusiva.',
+    ]);
+    expect(Reflect.apply(defectosDeAcceso, undefined, [{ tipo: 'borrar', direccion: 0, bytes: 4 }])).toEqual([
+      '«borrar» no es un acceso: puede ser lectura, escritura o modificacion.',
+    ]);
   });
 
   it('no deja nombres repetidos ni inclusión en el primer nivel', () => {
@@ -495,17 +893,48 @@ describe('lo que no vale', () => {
     expect(defectosDeConfiguracion({ niveles: NIVELES_ZEN4, semilla: 1, clasificar: false })).toEqual([]);
   });
 
-  it('se niega a crear una caché con defectos', () => {
-    expect(() => crearCache(unNivel({ bytes: 96 }))).toThrow(RangeError);
+  it('se niega a crear una caché con defectos y junta los mensajes con espacios', () => {
+    expect(() => crearCache(unNivel({ nombre: '', bytes: 96 }))).toThrow(
+      'El primer nivel no tiene nombre. El primer nivel tiene 3 conjuntos, y el número de conjuntos tiene que ser una potencia de dos.',
+    );
   });
 
-  it('explica los accesos que no se pueden hacer', () => {
+  it('exige que el estado y la configuración encajen en acceder, recorrer y aplicar', () => {
+    const una = unNivel();
+    const otraPorNiveles: ConfiguracionDeCache = { niveles: [nivel(), nivelDeAbajo()], semilla: 7 };
+    const otraPorConjuntos = unNivel({ bytes: 256 });
+    const invalida = unNivel({ bytes: 96 });
+    const estado = crearCache(una);
+    const fin: SucesoDeCache = { tipo: 'fin', fallo: false };
+
+    for (const mala of [otraPorNiveles, otraPorConjuntos]) {
+      expect(() => acceder(mala, estado, leer(0))).toThrow(
+        'El estado no es de una caché con esta configuración.',
+      );
+      expect(() => recorrer(mala, estado, [leer(0)])).toThrow(
+        'El estado no es de una caché con esta configuración.',
+      );
+      expect(() => aplicar(mala, estado, fin)).toThrow(
+        'El estado no es de una caché con esta configuración.',
+      );
+    }
+    expect(() => acceder(invalida, estado, leer(0))).toThrow(RangeError);
+    expect(() => recorrer(invalida, estado, [leer(0)])).toThrow(RangeError);
+    expect(() => aplicar(invalida, estado, fin)).toThrow(RangeError);
+  });
+
+  it('explica los accesos que no se pueden hacer y admite los extremos válidos', () => {
     expect(defectosDeAcceso(leer(-1))).toEqual([
       'La dirección -1 no existe: una dirección es un número entero desde 0.',
     ]);
     expect(defectosDeAcceso(leer(0, 0))).toEqual([
       'Un acceso lee o escribe entre 1 y 4096 bytes, y este pide 0.',
     ]);
+    expect(defectosDeAcceso(leer(0, MAXIMO_DE_BYTES_POR_ACCESO))).toEqual([]);
+    expect(defectosDeAcceso(leer(0, MAXIMO_DE_BYTES_POR_ACCESO + 1))).toEqual([
+      `Un acceso lee o escribe entre 1 y ${MAXIMO_DE_BYTES_POR_ACCESO} bytes, y este pide ${MAXIMO_DE_BYTES_POR_ACCESO + 1}.`,
+    ]);
+    expect(defectosDeAcceso(leer(Number.MAX_SAFE_INTEGER - MAXIMO_DE_BYTES_POR_ACCESO))).toEqual([]);
     expect(defectosDeAcceso(leer(2 ** 53))).toEqual([
       'La dirección 9007199254740992 es demasiado grande: este modelo calcula hasta 2⁵³ − 1.',
     ]);

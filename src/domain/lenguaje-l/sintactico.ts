@@ -416,6 +416,18 @@ class Analizador {
     return { programa, errores };
   }
 
+  /** Una expresión sola, sin programa alrededor. */
+  soloExpresion(): ExpresionLeida {
+    try {
+      const expresion = this.expresion();
+      if (this.viene('fin')) return { expresion, errores: this.errores };
+      this.anotar(this.viene(')') ? cierreDeMas(this.ficha) : dosValoresSeguidos(this.anterior, this.ficha));
+    } catch (causa) {
+      if (!(causa instanceof Abandono)) throw causa;
+    }
+    return { expresion: null, errores: this.errores };
+  }
+
   private avisarDeSueltas(tramo: Tramo): void {
     const arreglo = this.declarados.has('principal')
       ? null
@@ -932,3 +944,15 @@ export function analizarSintaxis(
 ): ResultadoSintactico {
   return new Analizador(texto, fichas, opciones).programa();
 }
+
+export interface ExpresionLeida {
+  /** `null` si no se ha podido leer entera. */
+  readonly expresion: Expresion | null;
+  readonly errores: readonly ErrorDeL[];
+}
+
+/** Lee unas fichas que son una expresión y nada más. Sirve para ver trabajar a Pratt sin un programa alrededor. */
+export const analizarExpresion = (
+  { texto, fichas }: Pick<ResultadoLexico, 'texto' | 'fichas'>,
+  opciones: OpcionesDeSintaxis = {},
+): ExpresionLeida => new Analizador(texto, fichas, opciones).soloExpresion();

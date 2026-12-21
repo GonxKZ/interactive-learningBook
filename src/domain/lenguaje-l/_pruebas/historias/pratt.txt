@@ -1,0 +1,261 @@
+Entrar a leer una expresión
+  Mira `-` y entra a leer una expresión.
+Tomar `-`
+  Toma `-`.
+Entrar a leer una expresión
+  Mira `a` y entra a leer una expresión. Solo se quedará con operadores de fuerza 80 o más.
+Tomar `a`
+  Toma `a`.
+Hacer el nodo `a`
+  Hace un nodo del árbol: Nombre `a`.
+Tomar `.`
+  Toma `.`.
+Tomar `b`
+  Toma `b`.
+Hacer el nodo `.b`
+  Hace un nodo del árbol: Lectura de un campo `.b`, con un hijo.
+Comparar la fuerza de `*` con la que hace falta
+  `*` atrae con fuerza 70 y aquí hacen falta 80: esta expresión acaba, y el operador será de otra más de fuera.
+Acabar de leer una expresión
+  Termina de leer una expresión.
+Hacer el nodo `-`
+  Hace un nodo del árbol: Operación de un operando `-`, con un hijo.
+Comparar la fuerza de `*` con la que hace falta
+  `*` atrae con fuerza 70 y aquí basta con 0: esta expresión se lo queda.
+Tomar `*`
+  Toma `*`.
+Entrar a leer una expresión
+  Mira `(` y entra a leer una expresión. Solo se quedará con operadores de fuerza 71 o más.
+Tomar `(`
+  Toma `(`.
+Entrar a leer una expresión
+  Mira `2` y entra a leer una expresión.
+Tomar `2`
+  Toma `2`.
+Hacer el nodo `2`
+  Hace un nodo del árbol: Entero `2`.
+Comparar la fuerza de `+` con la que hace falta
+  `+` atrae con fuerza 60 y aquí basta con 0: esta expresión se lo queda.
+Tomar `+`
+  Toma `+`.
+Entrar a leer una expresión
+  Mira `3` y entra a leer una expresión. Solo se quedará con operadores de fuerza 61 o más.
+Tomar `3`
+  Toma `3`.
+Hacer el nodo `3`
+  Hace un nodo del árbol: Entero `3`.
+Acabar de leer una expresión
+  Termina de leer una expresión.
+Hacer el nodo `+`
+  Hace un nodo del árbol: Operación `+`, con 2 hijos.
+Acabar de leer una expresión
+  Termina de leer una expresión.
+Tomar `)`
+  Toma `)`.
+Comparar la fuerza de `<` con la que hace falta
+  `<` atrae con fuerza 50 y aquí hacen falta 71: esta expresión acaba, y el operador será de otra más de fuera.
+Acabar de leer una expresión
+  Termina de leer una expresión.
+Hacer el nodo `*`
+  Hace un nodo del árbol: Operación `*`, con 2 hijos.
+Comparar la fuerza de `<` con la que hace falta
+  `<` atrae con fuerza 50 y aquí basta con 0: esta expresión se lo queda.
+Tomar `<`
+  Toma `<`.
+Entrar a leer una expresión
+  Mira `f` y entra a leer una expresión. Solo se quedará con operadores de fuerza 51 o más.
+Tomar `f`
+  Toma `f`.
+Hacer el nodo `f`
+  Hace un nodo del árbol: Nombre `f`.
+Tomar `(`
+  Toma `(`.
+Entrar a leer una expresión
+  Mira `1` y entra a leer una expresión.
+Tomar `1`
+  Toma `1`.
+Hacer el nodo `1`
+  Hace un nodo del árbol: Entero `1`.
+Acabar de leer una expresión
+  Termina de leer una expresión.
+Tomar `)`
+  Toma `)`.
+Hacer el nodo `( )`
+  Hace un nodo del árbol: Llamada `( )`, con 2 hijos.
+Comparar la fuerza de `y` con la que hace falta
+  `y` atrae con fuerza 20 y aquí hacen falta 51: esta expresión acaba, y el operador será de otra más de fuera.
+Acabar de leer una expresión
+  Termina de leer una expresión.
+Hacer el nodo `<`
+  Hace un nodo del árbol: Operación `<`, con 2 hijos.
+Comparar la fuerza de `y` con la que hace falta
+  `y` atrae con fuerza 20 y aquí basta con 0: esta expresión se lo queda.
+Tomar `y`
+  Toma `y`.
+Entrar a leer una expresión
+  Mira `no` y entra a leer una expresión. Solo se quedará con operadores de fuerza 21 o más.
+Tomar `no`
+  Toma `no`.
+Entrar a leer una expresión
+  Mira `c` y entra a leer una expresión. Solo se quedará con operadores de fuerza 30 o más.
+Tomar `c`
+  Toma `c`.
+Hacer el nodo `c`
+  Hace un nodo del árbol: Nombre `c`.
+Acabar de leer una expresión
+  Termina de leer una expresión.
+Hacer el nodo `no`
+  Hace un nodo del árbol: Operación de un operando `no`, con un hijo.
+Acabar de leer una expresión
+  Termina de leer una expresión.
+Hacer el nodo `y`
+  Hace un nodo del árbol: Operación `y`, con 2 hijos.
+Acabar de leer una expresión
+  Termina de leer una expresión.
+
+--- Tras el paso 12
+pila: Reglas abiertas = 1
+  Cada regla de la gramática es una función del analizador. Las que están abiertas forman su pila de llamadas.
+    regla-0: Regla `expresion` = desde `-`
+      Está leyendo una expresión. Es la que trabaja ahora.
+      [fuerza mínima: 0]
+ficha-0: Ficha 1 = `-`
+  Ya está leída.
+ficha-1: Ficha 2 = `a`
+  Ya está leída.
+  transforma -> nodo-1: La hoja del árbol que sale de ella.
+ficha-2: Ficha 3 = `.`
+  Ya está leída.
+ficha-3: Ficha 4 = `b`
+  Ya está leída.
+ficha-4: Ficha 5 = `*`
+  Es la que está mirando.
+  [fuerza: 70]
+  [hacen falta: 0]
+ficha-5: Ficha 6 = `(`
+  Queda por leer.
+ficha-6: Ficha 7 = `2`
+  Queda por leer.
+ficha-7: Ficha 8 = `+`
+  Queda por leer.
+ficha-8: Ficha 9 = `3`
+  Queda por leer.
+ficha-9: Ficha 10 = `)`
+  Queda por leer.
+ficha-10: Ficha 11 = `<`
+  Queda por leer.
+ficha-11: Ficha 12 = `f`
+  Queda por leer.
+ficha-12: Ficha 13 = `(`
+  Queda por leer.
+ficha-13: Ficha 14 = `1`
+  Queda por leer.
+ficha-14: Ficha 15 = `)`
+  Queda por leer.
+ficha-15: Ficha 16 = `y`
+  Queda por leer.
+ficha-16: Ficha 17 = `no`
+  Queda por leer.
+ficha-17: Ficha 18 = `c`
+  Queda por leer.
+ficha-18: Ficha 19 = el final del programa
+  Queda por leer.
+nodo-3: Operación de un operando = -
+  Todavía no cuelga de ningún otro nodo.
+  [empieza en: línea 1, columna 1]
+    nodo-2: Lectura de un campo = .b
+      En el nodo que lo contiene hace de «operando».
+      [empieza en: línea 1, columna 2]
+        nodo-1: Nombre = a
+          En el nodo que lo contiene hace de «estructura».
+          [empieza en: línea 1, columna 2]
+
+--- Al final
+pila: Reglas abiertas = 0
+  Cada regla de la gramática es una función del analizador. Las que están abiertas forman su pila de llamadas.
+ficha-0: Ficha 1 = `-`
+  Ya está leída.
+ficha-1: Ficha 2 = `a`
+  Ya está leída.
+  transforma -> nodo-1: La hoja del árbol que sale de ella.
+ficha-2: Ficha 3 = `.`
+  Ya está leída.
+ficha-3: Ficha 4 = `b`
+  Ya está leída.
+ficha-4: Ficha 5 = `*`
+  Ya está leída.
+ficha-5: Ficha 6 = `(`
+  Ya está leída.
+ficha-6: Ficha 7 = `2`
+  Ya está leída.
+  transforma -> nodo-4: La hoja del árbol que sale de ella.
+ficha-7: Ficha 8 = `+`
+  Ya está leída.
+ficha-8: Ficha 9 = `3`
+  Ya está leída.
+  transforma -> nodo-5: La hoja del árbol que sale de ella.
+ficha-9: Ficha 10 = `)`
+  Ya está leída.
+ficha-10: Ficha 11 = `<`
+  Ya está leída.
+ficha-11: Ficha 12 = `f`
+  Ya está leída.
+  transforma -> nodo-8: La hoja del árbol que sale de ella.
+ficha-12: Ficha 13 = `(`
+  Ya está leída.
+ficha-13: Ficha 14 = `1`
+  Ya está leída.
+  transforma -> nodo-9: La hoja del árbol que sale de ella.
+ficha-14: Ficha 15 = `)`
+  Ya está leída.
+ficha-15: Ficha 16 = `y`
+  Ya está leída.
+ficha-16: Ficha 17 = `no`
+  Ya está leída.
+ficha-17: Ficha 18 = `c`
+  Ya está leída.
+  transforma -> nodo-12: La hoja del árbol que sale de ella.
+ficha-18: Ficha 19 = el final del programa
+  Es la que está mirando.
+nodo-14: Operación = y
+  Todavía no cuelga de ningún otro nodo.
+  [empieza en: línea 1, columna 1]
+    nodo-11: Operación = <
+      En el nodo que lo contiene hace de «izquierdo».
+      [empieza en: línea 1, columna 1]
+        nodo-7: Operación = *
+          En el nodo que lo contiene hace de «izquierdo».
+          [empieza en: línea 1, columna 1]
+            nodo-3: Operación de un operando = -
+              En el nodo que lo contiene hace de «izquierdo».
+              [empieza en: línea 1, columna 1]
+                nodo-2: Lectura de un campo = .b
+                  En el nodo que lo contiene hace de «operando».
+                  [empieza en: línea 1, columna 2]
+                    nodo-1: Nombre = a
+                      En el nodo que lo contiene hace de «estructura».
+                      [empieza en: línea 1, columna 2]
+            nodo-6: Operación = +
+              En el nodo que lo contiene hace de «derecho».
+              [empieza en: línea 1, columna 9]
+                nodo-4: Entero = 2
+                  En el nodo que lo contiene hace de «izquierdo».
+                  [empieza en: línea 1, columna 9]
+                nodo-5: Entero = 3
+                  En el nodo que lo contiene hace de «derecho».
+                  [empieza en: línea 1, columna 13]
+        nodo-10: Llamada = ( )
+          En el nodo que lo contiene hace de «derecho».
+          [empieza en: línea 1, columna 18]
+            nodo-8: Nombre = f
+              En el nodo que lo contiene hace de «función».
+              [empieza en: línea 1, columna 18]
+            nodo-9: Entero = 1
+              En el nodo que lo contiene hace de «argumento».
+              [empieza en: línea 1, columna 20]
+    nodo-13: Operación de un operando = no
+      En el nodo que lo contiene hace de «derecho».
+      [empieza en: línea 1, columna 25]
+        nodo-12: Nombre = c
+          En el nodo que lo contiene hace de «operando».
+          [empieza en: línea 1, columna 28]

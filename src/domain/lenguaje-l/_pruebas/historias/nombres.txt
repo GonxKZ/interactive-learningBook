@@ -1,0 +1,185 @@
+Abrir un ámbito para lo que ya viene con L
+  Abre un ámbito para lo que ya viene con L.
+Apuntar `RADIO`
+  Apunta `RADIO` en el ámbito de lo que ya viene con L y le da la global 0.
+Apuntar `LADO`
+  Apunta `LADO` en el ámbito de lo que ya viene con L y le da la global 1.
+Apuntar `escribe`
+  Apunta `escribe` en el ámbito de lo que ya viene con L y le da la global 2.
+Apuntar `raiz`
+  Apunta `raiz` en el ámbito de lo que ya viene con L y le da la global 3.
+Apuntar `suelo`
+  Apunta `suelo` en el ámbito de lo que ya viene con L y le da la global 4.
+Apuntar `num`
+  Apunta `num` en el ámbito de lo que ya viene con L y le da la global 5.
+Apuntar `ent`
+  Apunta `ent` en el ámbito de lo que ya viene con L y le da la global 6.
+Abrir un ámbito para el programa
+  Abre un ámbito para el programa.
+Abrir un ámbito para la función `f`
+  Abre un ámbito para la función `f`.
+Apuntar `a`
+  Apunta `a` en el ámbito de la función `f` y le da la ranura 0.
+Buscar `a`
+  Busca `a` de dentro afuera y mira en un ámbito. Está en el ámbito de la función `f`. Es de esta misma función, así que se leerá de su ranura.
+Apuntar `n`
+  Apunta `n` en el ámbito de la función `f` y le da la ranura 1.
+Abrir un ámbito para una función sin nombre
+  Abre un ámbito para una función sin nombre.
+Abrir un ámbito para una función sin nombre
+  Abre un ámbito para una función sin nombre.
+Buscar `RADIO`
+  Busca `RADIO` de dentro afuera y mira en 5 ámbitos. Está en el ámbito de lo que ya viene con L, y se lee de la tabla de globales.
+Buscar `n`
+  Busca `n` de dentro afuera y mira en 3 ámbitos. Está en el ámbito de la función `f`. Es de otra función, así que esta se lo lleva consigo.
+Capturar `n`
+  `n` pasa a ser la captura 0 de la función sin nombre. La toma de la ranura 1 de la función que la rodea.
+Capturar `n`
+  `n` pasa a ser la captura 0 de la función sin nombre. La toma de la captura 0 de la función que la rodea.
+Buscar `abs`
+  Busca `abs` de dentro afuera y mira en 5 ámbitos. No está en ninguno, pero es una función de L con varias versiones.
+Buscar `zz`
+  Busca `zz` de dentro afuera y mira en 5 ámbitos. No está en ninguno.
+Avisar de un error
+  `zz` no está declarado aquí.
+Cerrar el ámbito de una función sin nombre
+  Cierra el ámbito de una función sin nombre. Los nombres que se declararon en él dejan de verse.
+Apuntar `h`
+  Apunta `h` en el ámbito de una función sin nombre y le da la ranura 0.
+Cerrar el ámbito de una función sin nombre
+  Cierra el ámbito de una función sin nombre. Los nombres que se declararon en él dejan de verse.
+Apuntar `g`
+  Apunta `g` en el ámbito de la función `f` y le da la ranura 2.
+Cerrar el ámbito de la función `f`
+  Cierra el ámbito de la función `f`. Los nombres que se declararon en él dejan de verse.
+Apuntar `f`
+  Apunta `f` en el ámbito del programa y le da la global 7.
+Cerrar el ámbito del programa
+  Cierra el ámbito del programa. Los nombres que se declararon en él dejan de verse.
+Cerrar el ámbito de lo que ya viene con L
+  Cierra el ámbito de lo que ya viene con L. Los nombres que se declararon en él dejan de verse.
+
+--- Tras el paso 21
+ambito-1: Ámbito de lo que ya viene con L = mirado en la última búsqueda
+  Lo que se declare ahora se verá hasta que se cierre.
+  [nombres: 7]
+    simbolo-1: Nombre `RADIO` = no cambia
+      Lo pone el anfitrión.
+      [global: 0]
+    simbolo-2: Nombre `LADO` = no cambia
+      Lo pone el anfitrión.
+      [global: 1]
+    simbolo-3: Nombre `escribe` = no cambia
+      Es una función que ya viene con L.
+      [global: 2]
+    simbolo-4: Nombre `raiz` = no cambia
+      Es una función que ya viene con L.
+      [global: 3]
+    simbolo-5: Nombre `suelo` = no cambia
+      Es una función que ya viene con L.
+      [global: 4]
+    simbolo-6: Nombre `num` = no cambia
+      Es una función que ya viene con L.
+      [global: 5]
+    simbolo-7: Nombre `ent` = no cambia
+      Es una función que ya viene con L.
+      [global: 6]
+ambito-2: Ámbito del programa = mirado en la última búsqueda
+  Lo que se declare ahora se verá hasta que se cierre.
+  [nombres: 0]
+  precede -> ambito-1: Si un nombre no está aquí, se busca en ese.
+ambito-3: Ámbito de la función `f` = mirado en la última búsqueda
+  Lo que se declare ahora se verá hasta que se cierre.
+  [nombres: 2]
+  precede -> ambito-2: Si un nombre no está aquí, se busca en ese.
+    simbolo-8: Nombre `a` = no cambia
+      Es un parámetro: su valor lo pone quien llama.
+      [ranura: 0]
+      [se declara en: línea 1, columna 6]
+    simbolo-9: Nombre `n` = cambia
+      Se declara dentro de una función, y se acaba con su bloque. La usa una función de dentro, así que tiene que seguir viva aunque su función termine.
+      [ranura: 1]
+      [se declara en: línea 2, columna 7]
+ambito-4: Ámbito de una función sin nombre = mirado en la última búsqueda
+  Lo que se declare ahora se verá hasta que se cierre.
+  [nombres: 0]
+  precede -> ambito-3: Si un nombre no está aquí, se busca en ese.
+ambito-5: Ámbito de una función sin nombre = mirado en la última búsqueda
+  Lo que se declare ahora se verá hasta que se cierre.
+  [nombres: 0]
+  precede -> ambito-4: Si un nombre no está aquí, se busca en ese.
+busqueda: Búsqueda de `zz` = no está
+  Empieza por el ámbito de más adentro y sale de uno en uno hasta dar con el nombre.
+  [ámbitos mirados: 5]
+captura-0: Captura 0 de la función sin nombre = n
+  La toma del marco de la función que la rodea.
+  apunta -> simbolo-9: Las dos funciones comparten la variable.
+captura-1: Captura 0 de la función sin nombre = n
+  La función que la rodea también la había capturado, y se la pasa.
+  apunta -> simbolo-9: Las dos funciones comparten la variable.
+
+--- Al final
+ambito-5: Ámbito de una función sin nombre = cerrado
+  Sus nombres ya no se ven desde ningún sitio.
+  [nombres: 0]
+ambito-4: Ámbito de una función sin nombre = cerrado
+  Sus nombres ya no se ven desde ningún sitio.
+  [nombres: 1]
+    simbolo-10: Nombre `h` = no cambia
+      Se declara dentro de una función, y se acaba con su bloque.
+      [ranura: 0]
+      [se declara en: línea 3, columna 22]
+ambito-3: Ámbito de la función `f` = cerrado
+  Sus nombres ya no se ven desde ningún sitio.
+  [nombres: 3]
+    simbolo-8: Nombre `a` = no cambia
+      Es un parámetro: su valor lo pone quien llama.
+      [ranura: 0]
+      [se declara en: línea 1, columna 6]
+    simbolo-9: Nombre `n` = cambia
+      Se declara dentro de una función, y se acaba con su bloque. La usa una función de dentro, así que tiene que seguir viva aunque su función termine.
+      [ranura: 1]
+      [se declara en: línea 2, columna 7]
+    simbolo-11: Nombre `g` = no cambia
+      Se declara dentro de una función, y se acaba con su bloque.
+      [ranura: 2]
+      [se declara en: línea 3, columna 7]
+ambito-2: Ámbito del programa = cerrado
+  Sus nombres ya no se ven desde ningún sitio.
+  [nombres: 1]
+    simbolo-12: Nombre `f` = no cambia
+      Se declara fuera de las funciones, así que vive durante toda la ejecución.
+      [global: 7]
+      [se declara en: línea 1, columna 4]
+ambito-1: Ámbito de lo que ya viene con L = cerrado
+  Sus nombres ya no se ven desde ningún sitio.
+  [nombres: 7]
+    simbolo-1: Nombre `RADIO` = no cambia
+      Lo pone el anfitrión.
+      [global: 0]
+    simbolo-2: Nombre `LADO` = no cambia
+      Lo pone el anfitrión.
+      [global: 1]
+    simbolo-3: Nombre `escribe` = no cambia
+      Es una función que ya viene con L.
+      [global: 2]
+    simbolo-4: Nombre `raiz` = no cambia
+      Es una función que ya viene con L.
+      [global: 3]
+    simbolo-5: Nombre `suelo` = no cambia
+      Es una función que ya viene con L.
+      [global: 4]
+    simbolo-6: Nombre `num` = no cambia
+      Es una función que ya viene con L.
+      [global: 5]
+    simbolo-7: Nombre `ent` = no cambia
+      Es una función que ya viene con L.
+      [global: 6]
+captura-0: Captura 0 de la función sin nombre = n
+  La toma del marco de la función que la rodea.
+  apunta -> simbolo-9: Las dos funciones comparten la variable.
+captura-1: Captura 0 de la función sin nombre = n
+  La función que la rodea también la había capturado, y se la pasa.
+  apunta -> simbolo-9: Las dos funciones comparten la variable.
+error-0: Error en la línea 3, columna 48 = `zz` no está declarado aquí.
+  Un nombre se puede usar desde que termina su declaración hasta el final de su bloque. Declara `zz` antes, o revisa cómo está escrito.

@@ -268,7 +268,11 @@ describe('los juicios', () => {
       'no: la función no devuelve nada',
       'no: `1` es `Ent`',
     ]);
-    expect(deFallo('fn f() -> Num { devuelve 1; }')).toEqual(['no: `1` es `Ent`']);
+    expect(deFallo('fn f() -> Num { devuelve 1; }')).toEqual(['no: `1` es `Ent`, y aquí va `Num`']);
+    expect(deFallo('sea a = no 1; sea b = 1 y cierto;')).toEqual([
+      'no: `1` es `Ent`, y aquí va `Bool`',
+      'no: `1` es `Ent`, y aquí va `Bool`',
+    ]);
     expect(deFallo('fn f() -> Num { devuelve; }')).toEqual(['no: la función devuelve `Num`']);
     expect(deFallo('fn f() { escribe(); }')).toEqual(['no: hay un argumento por parámetro']);
     expect(deFallo('fn f() { max(1, 2.0); }')).toEqual(['no: ninguna versión de `max` admite eso']);

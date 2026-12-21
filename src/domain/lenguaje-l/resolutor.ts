@@ -315,9 +315,10 @@ class Resolutor {
       else this.usos.set(nodo, { clase: 'sobrecargada', nombre: sobrecargada });
       return null;
     }
-    const captura = simbolo.funcion === null ? null : this.capturar(simbolo, this.abiertas.length - 1);
-    const hallazgo = simbolo.funcion === null ? 'global' : captura === null ? 'ranura' : 'captura';
+    const deEsta = simbolo.funcion === (this.abiertas.at(-1)?.nodo ?? null);
+    const hallazgo = simbolo.funcion === null ? 'global' : deEsta ? 'ranura' : 'captura';
     this.alSuceder({ ...suceso, hallazgo, simbolo: simbolo.id });
+    const captura = hallazgo === 'captura' ? this.capturar(simbolo, this.abiertas.length - 1) : null;
     this.usos.set(nodo, { clase: 'simbolo', simbolo: simbolo.id, captura });
     return simbolo;
   }

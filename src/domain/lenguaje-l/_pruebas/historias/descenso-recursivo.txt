@@ -1,0 +1,340 @@
+Entrar a leer el programa
+  Mira `fn` y entra a leer el programa.
+Entrar a leer una función
+  Mira `fn` y entra a leer una función.
+Tomar `fn`
+  Toma `fn`.
+Tomar `f`
+  Toma `f`.
+Entrar a leer los parámetros y el resultado
+  Mira `(` y entra a leer los parámetros y el resultado.
+Tomar `(`
+  Toma `(`.
+Tomar `a`
+  Toma `a`.
+Tomar `:`
+  Toma `:`.
+Entrar a leer un tipo
+  Mira `Ent` y entra a leer un tipo.
+Tomar `Ent`
+  Toma `Ent`.
+Hacer el nodo `Ent`
+  Hace un nodo del árbol: Tipo `Ent`.
+Acabar de leer un tipo
+  Termina de leer un tipo.
+Hacer el nodo `a`
+  Hace un nodo del árbol: Parámetro `a`, con un hijo.
+Tomar `)`
+  Toma `)`.
+Acabar de leer los parámetros y el resultado
+  Termina de leer los parámetros y el resultado.
+Entrar a leer un bloque
+  Mira `{` y entra a leer un bloque.
+Tomar `{`
+  Toma `{`.
+Entrar a leer un `si`
+  Mira `si` y entra a leer un `si`.
+Tomar `si`
+  Toma `si`.
+Entrar a leer una expresión
+  Mira `a` y entra a leer una expresión.
+Tomar `a`
+  Toma `a`.
+Hacer el nodo `a`
+  Hace un nodo del árbol: Nombre `a`.
+Comparar la fuerza de `<` con la que hace falta
+  `<` atrae con fuerza 50 y aquí basta con 0: esta expresión se lo queda.
+Tomar `<`
+  Toma `<`.
+Entrar a leer una expresión
+  Mira `2` y entra a leer una expresión. Solo se quedará con operadores de fuerza 51 o más.
+Tomar `2`
+  Toma `2`.
+Hacer el nodo `2`
+  Hace un nodo del árbol: Entero `2`.
+Comparar la fuerza de `*` con la que hace falta
+  `*` atrae con fuerza 70 y aquí basta con 51: esta expresión se lo queda.
+Tomar `*`
+  Toma `*`.
+Entrar a leer una expresión
+  Mira `3` y entra a leer una expresión. Solo se quedará con operadores de fuerza 71 o más.
+Tomar `3`
+  Toma `3`.
+Hacer el nodo `3`
+  Hace un nodo del árbol: Entero `3`.
+Acabar de leer una expresión
+  Termina de leer una expresión.
+Hacer el nodo `*`
+  Hace un nodo del árbol: Operación `*`, con 2 hijos.
+Acabar de leer una expresión
+  Termina de leer una expresión.
+Hacer el nodo `<`
+  Hace un nodo del árbol: Operación `<`, con 2 hijos.
+Acabar de leer una expresión
+  Termina de leer una expresión.
+Entrar a leer un bloque
+  Mira `{` y entra a leer un bloque.
+Tomar `{`
+  Toma `{`.
+Tomar `}`
+  Toma `}`.
+Hacer el nodo `{ }`
+  Hace un nodo del árbol: Bloque `{ }`.
+Acabar de leer un bloque
+  Termina de leer un bloque.
+Hacer el nodo `si`
+  Hace un nodo del árbol: Condicional `si`, con 2 hijos.
+Acabar de leer un `si`
+  Termina de leer un `si`.
+Entrar a leer una sentencia que es solo una expresión
+  Mira `b` y entra a leer una sentencia que es solo una expresión.
+Entrar a leer una expresión
+  Mira `b` y entra a leer una expresión.
+Tomar `b`
+  Toma `b`.
+Hacer el nodo `b`
+  Hace un nodo del árbol: Nombre `b`.
+Tomar `(`
+  Toma `(`.
+Entrar a leer una expresión
+  Mira `;` y entra a leer una expresión.
+Avisar de un error
+  Falta un valor después de `(`, y hay `;`.
+Acabar de leer una expresión
+  Termina de leer una expresión.
+Acabar de leer una expresión
+  Termina de leer una expresión.
+Acabar de leer una sentencia que es solo una expresión
+  Termina de leer una sentencia que es solo una expresión.
+Saltar `;`
+  Salta `;` en busca de un sitio desde el que seguir.
+Entrar a leer una asignación
+  Mira `c` y entra a leer una asignación.
+Tomar `c`
+  Toma `c`.
+Tomar `=`
+  Toma `=`.
+Entrar a leer una expresión
+  Mira `1` y entra a leer una expresión.
+Tomar `1`
+  Toma `1`.
+Hacer el nodo `1`
+  Hace un nodo del árbol: Entero `1`.
+Acabar de leer una expresión
+  Termina de leer una expresión.
+Avisar de un error
+  Falta `;` después de `1`.
+Hacer el nodo `c =`
+  Hace un nodo del árbol: Asignación `c =`, con un hijo.
+Acabar de leer una asignación
+  Termina de leer una asignación.
+Tomar `}`
+  Toma `}`.
+Hacer el nodo `{ }`
+  Hace un nodo del árbol: Bloque `{ }`, con 2 hijos.
+Acabar de leer un bloque
+  Termina de leer un bloque.
+Hacer el nodo `fn f`
+  Hace un nodo del árbol: Función `fn f`, con 2 hijos.
+Acabar de leer una función
+  Termina de leer una función.
+Hacer el nodo `programa`
+  Hace un nodo del árbol: Programa `programa`, con un hijo.
+Acabar de leer el programa
+  Termina de leer el programa.
+
+--- Tras el paso 28
+pila: Reglas abiertas = 6
+  Cada regla de la gramática es una función del analizador. Las que están abiertas forman su pila de llamadas.
+    regla-0: Regla `programa` = desde `fn`
+      Está leyendo el programa.
+      espera -> regla-1: No sigue hasta que esa termine.
+    regla-1: Regla `funcion` = desde `fn`
+      Está leyendo una función.
+      espera -> regla-4: No sigue hasta que esa termine.
+    regla-4: Regla `bloque` = desde `{`
+      Está leyendo un bloque.
+      espera -> regla-5: No sigue hasta que esa termine.
+    regla-5: Regla `si` = desde `si`
+      Está leyendo un `si`.
+      espera -> regla-6: No sigue hasta que esa termine.
+    regla-6: Regla `expresion` = desde `a`
+      Está leyendo una expresión.
+      [fuerza mínima: 0]
+      espera -> regla-7: No sigue hasta que esa termine.
+    regla-7: Regla `expresion` = desde `2`
+      Está leyendo una expresión. Es la que trabaja ahora.
+      [fuerza mínima: 51]
+ficha-0: Ficha 1 = `fn`
+  Ya está leída.
+ficha-1: Ficha 2 = `f`
+  Ya está leída.
+ficha-2: Ficha 3 = `(`
+  Ya está leída.
+ficha-3: Ficha 4 = `a`
+  Ya está leída.
+ficha-4: Ficha 5 = `:`
+  Ya está leída.
+ficha-5: Ficha 6 = `Ent`
+  Ya está leída.
+  transforma -> nodo-1: La hoja del árbol que sale de ella.
+ficha-6: Ficha 7 = `)`
+  Ya está leída.
+ficha-7: Ficha 8 = `{`
+  Ya está leída.
+ficha-8: Ficha 9 = `si`
+  Ya está leída.
+ficha-9: Ficha 10 = `a`
+  Ya está leída.
+  transforma -> nodo-3: La hoja del árbol que sale de ella.
+ficha-10: Ficha 11 = `<`
+  Ya está leída.
+ficha-11: Ficha 12 = `2`
+  Ya está leída.
+  transforma -> nodo-4: La hoja del árbol que sale de ella.
+ficha-12: Ficha 13 = `*`
+  Es la que está mirando.
+  [fuerza: 70]
+  [hacen falta: 51]
+ficha-13: Ficha 14 = `3`
+  Queda por leer.
+ficha-14: Ficha 15 = `{`
+  Queda por leer.
+ficha-15: Ficha 16 = `}`
+  Queda por leer.
+ficha-16: Ficha 17 = `b`
+  Queda por leer.
+ficha-17: Ficha 18 = `(`
+  Queda por leer.
+ficha-18: Ficha 19 = `;`
+  Queda por leer.
+ficha-19: Ficha 20 = `c`
+  Queda por leer.
+ficha-20: Ficha 21 = `=`
+  Queda por leer.
+ficha-21: Ficha 22 = `1`
+  Queda por leer.
+ficha-22: Ficha 23 = `}`
+  Queda por leer.
+ficha-23: Ficha 24 = el final del programa
+  Queda por leer.
+nodo-2: Parámetro = a
+  Todavía no cuelga de ningún otro nodo.
+  [empieza en: línea 1, columna 6]
+    nodo-1: Tipo = Ent
+      En el nodo que lo contiene hace de «tipo».
+      [empieza en: línea 1, columna 9]
+nodo-3: Nombre = a
+  Todavía no cuelga de ningún otro nodo.
+  [empieza en: línea 1, columna 19]
+nodo-4: Entero = 2
+  Todavía no cuelga de ningún otro nodo.
+  [empieza en: línea 1, columna 23]
+
+--- Al final
+pila: Reglas abiertas = 0
+  Cada regla de la gramática es una función del analizador. Las que están abiertas forman su pila de llamadas.
+ficha-0: Ficha 1 = `fn`
+  Ya está leída.
+ficha-1: Ficha 2 = `f`
+  Ya está leída.
+ficha-2: Ficha 3 = `(`
+  Ya está leída.
+ficha-3: Ficha 4 = `a`
+  Ya está leída.
+ficha-4: Ficha 5 = `:`
+  Ya está leída.
+ficha-5: Ficha 6 = `Ent`
+  Ya está leída.
+  transforma -> nodo-1: La hoja del árbol que sale de ella.
+ficha-6: Ficha 7 = `)`
+  Ya está leída.
+ficha-7: Ficha 8 = `{`
+  Ya está leída.
+ficha-8: Ficha 9 = `si`
+  Ya está leída.
+ficha-9: Ficha 10 = `a`
+  Ya está leída.
+  transforma -> nodo-3: La hoja del árbol que sale de ella.
+ficha-10: Ficha 11 = `<`
+  Ya está leída.
+ficha-11: Ficha 12 = `2`
+  Ya está leída.
+  transforma -> nodo-4: La hoja del árbol que sale de ella.
+ficha-12: Ficha 13 = `*`
+  Ya está leída.
+ficha-13: Ficha 14 = `3`
+  Ya está leída.
+  transforma -> nodo-5: La hoja del árbol que sale de ella.
+ficha-14: Ficha 15 = `{`
+  Ya está leída.
+  transforma -> nodo-8: La hoja del árbol que sale de ella.
+ficha-15: Ficha 16 = `}`
+  Ya está leída.
+ficha-16: Ficha 17 = `b`
+  Ya está leída.
+  transforma -> nodo-10: La hoja del árbol que sale de ella.
+ficha-17: Ficha 18 = `(`
+  Ya está leída.
+ficha-18: Ficha 19 = `;`
+  Ya está leída.
+ficha-19: Ficha 20 = `c`
+  Ya está leída.
+ficha-20: Ficha 21 = `=`
+  Ya está leída.
+ficha-21: Ficha 22 = `1`
+  Ya está leída.
+  transforma -> nodo-11: La hoja del árbol que sale de ella.
+ficha-22: Ficha 23 = `}`
+  Ya está leída.
+ficha-23: Ficha 24 = el final del programa
+  Es la que está mirando.
+nodo-10: Nombre = b
+  Todavía no cuelga de ningún otro nodo.
+  [empieza en: línea 1, columna 32]
+nodo-15: Programa = programa
+  Todavía no cuelga de ningún otro nodo.
+  [empieza en: línea 1, columna 1]
+    nodo-14: Función = fn f
+      En el nodo que lo contiene hace de «declaración».
+      [empieza en: línea 1, columna 1]
+        nodo-2: Parámetro = a
+          En el nodo que lo contiene hace de «parámetro».
+          [empieza en: línea 1, columna 6]
+            nodo-1: Tipo = Ent
+              En el nodo que lo contiene hace de «tipo».
+              [empieza en: línea 1, columna 9]
+        nodo-13: Bloque = { }
+          En el nodo que lo contiene hace de «cuerpo».
+          [empieza en: línea 1, columna 14]
+            nodo-9: Condicional = si
+              En el nodo que lo contiene hace de «sentencia 1».
+              [empieza en: línea 1, columna 16]
+                nodo-7: Operación = <
+                  En el nodo que lo contiene hace de «condición».
+                  [empieza en: línea 1, columna 19]
+                    nodo-3: Nombre = a
+                      En el nodo que lo contiene hace de «izquierdo».
+                      [empieza en: línea 1, columna 19]
+                    nodo-6: Operación = *
+                      En el nodo que lo contiene hace de «derecho».
+                      [empieza en: línea 1, columna 23]
+                        nodo-4: Entero = 2
+                          En el nodo que lo contiene hace de «izquierdo».
+                          [empieza en: línea 1, columna 23]
+                        nodo-5: Entero = 3
+                          En el nodo que lo contiene hace de «derecho».
+                          [empieza en: línea 1, columna 27]
+                nodo-8: Bloque = { }
+                  En el nodo que lo contiene hace de «si se cumple».
+                  [empieza en: línea 1, columna 29]
+            nodo-12: Asignación = c =
+              En el nodo que lo contiene hace de «sentencia 2».
+              [empieza en: línea 1, columna 36]
+                nodo-11: Entero = 1
+                  En el nodo que lo contiene hace de «valor».
+                  [empieza en: línea 1, columna 40]
+error-0: Error en la línea 1, columna 34 = Falta un valor después de `(`, y hay `;`.
+  Aquí tiene que ir algo que valga algo: un número, un texto, un nombre, una operación o una llamada. Escribe el valor que falta o quita lo que sobra.
+error-1: Error en la línea 1, columna 41 = Falta `;` después de `1`.
+  Los saltos de línea no significan nada en L. Lo que separa una sentencia de otra es el `;`. Ponlo al final de la sentencia.

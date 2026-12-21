@@ -1,0 +1,133 @@
+Leer la ficha siguiente, desde la línea 1, columna 1
+  Lee `si`, palabra reservada. También encajaba como nombre, con las mismas letras. Gana palabra reservada, que va antes.
+Leer la ficha siguiente, desde la línea 1, columna 3
+  Salta los espacios. Lee `y`, palabra blanda. También encajaba como nombre, con las mismas letras. Gana palabra blanda, que va antes.
+Leer la ficha siguiente, desde la línea 1, columna 6
+  Salta los espacios. Lee `sinónimo`, nombre. También encajaba `si` como palabra reservada, pero cubre menos texto.
+Leer la ficha siguiente, desde la línea 1, columna 15
+  Salta el comentario. Lee `<=`, símbolo. Solo encajaba la regla de símbolo.
+Leer la ficha siguiente, desde la línea 2, columna 3
+  Salta los espacios. Lee `2.5`, número con decimales. También encajaba `2` como número entero, pero cubre menos texto.
+Leer la ficha siguiente, desde la línea 2, columna 7
+  Salta los espacios. Lee `+`, símbolo. Solo encajaba la regla de símbolo.
+Leer la ficha siguiente, desde la línea 2, columna 9
+  Salta los espacios. Lee `7`, número entero. Solo encajaba la regla de número entero.
+Leer la ficha siguiente, desde la línea 2, columna 11
+  Salta los espacios. Lee `"a\n"`, texto. Solo encajaba la regla de texto.
+Leer la ficha siguiente, desde la línea 2, columna 17
+  L no usa el carácter `@`.
+Leer la ficha siguiente, desde la línea 2, columna 19
+  Salta los espacios. Lee `-`, símbolo. Solo encajaba la regla de símbolo.
+Leer la ficha siguiente, desde la línea 2, columna 21
+  No queda texto: pone la ficha del final.
+
+--- Tras el paso 1
+cursor: Cursor = línea 1, columna 3
+  Lo que hay a su izquierda ya está leído. Quedan 40 caracteres.
+  [byte: 2]
+  apunta -> ficha-0: La última ficha que ha salido.
+    candidata-0: Regla de palabra reservada = si
+      Ha ganado: es la que cubre más texto y, a igual longitud, la que va antes en la lista.
+    candidata-1: Regla de nombre = si
+      Encajaba en el mismo sitio y ha perdido.
+ficha-0: Ficha de palabra reservada = si
+  Es una palabra de L, y ningún nombre se puede llamar así.
+  [empieza en: línea 1, columna 1]
+  [ocupa: 2 B en UTF-8]
+
+--- Tras el paso 2
+cursor: Cursor = línea 1, columna 6
+  Lo que hay a su izquierda ya está leído. Quedan 37 caracteres.
+  [byte: 5]
+  apunta -> ficha-1: La última ficha que ha salido.
+    candidata-0: Regla de palabra blanda = y
+      Ha ganado: es la que cubre más texto y, a igual longitud, la que va antes en la lista.
+    candidata-1: Regla de nombre = y
+      Encajaba en el mismo sitio y ha perdido.
+ficha-0: Ficha de palabra reservada = si
+  Es una palabra de L, y ningún nombre se puede llamar así.
+  [empieza en: línea 1, columna 1]
+  [ocupa: 2 B en UTF-8]
+ficha-1: Ficha de palabra blanda = y
+  Es un nombre corriente, salvo detrás de una expresión completa: ahí hace de operador.
+  [empieza en: línea 1, columna 5]
+  [ocupa: 1 B en UTF-8]
+
+--- Tras el paso 5
+cursor: Cursor = línea 2, columna 7
+  Lo que hay a su izquierda ya está leído. Quedan 14 caracteres.
+  [byte: 29]
+  apunta -> ficha-4: La última ficha que ha salido.
+    candidata-0: Regla de número con decimales = 2.5
+      Ha ganado: es la que cubre más texto y, a igual longitud, la que va antes en la lista.
+    candidata-1: Regla de número entero = 2
+      Encajaba en el mismo sitio y ha perdido.
+ficha-0: Ficha de palabra reservada = si
+  Es una palabra de L, y ningún nombre se puede llamar así.
+  [empieza en: línea 1, columna 1]
+  [ocupa: 2 B en UTF-8]
+ficha-1: Ficha de palabra blanda = y
+  Es un nombre corriente, salvo detrás de una expresión completa: ahí hace de operador.
+  [empieza en: línea 1, columna 5]
+  [ocupa: 1 B en UTF-8]
+ficha-2: Ficha de nombre = sinónimo
+  Es un nombre. A qué se refiere lo dirá el resolutor de nombres.
+  [empieza en: línea 1, columna 7]
+  [ocupa: 9 B en UTF-8]
+ficha-3: Ficha de símbolo = <=
+  Es un símbolo de L.
+  [empieza en: línea 2, columna 1]
+  [ocupa: 2 B en UTF-8]
+ficha-4: Ficha de número con decimales = 2.5
+  Vale `2.5`.
+  [empieza en: línea 2, columna 4]
+  [ocupa: 3 B en UTF-8]
+
+--- Al final
+cursor: Cursor = línea 2, columna 21
+  Ha llegado al final del programa.
+  [byte: 43]
+  apunta -> ficha-9: La última ficha que ha salido.
+ficha-0: Ficha de palabra reservada = si
+  Es una palabra de L, y ningún nombre se puede llamar así.
+  [empieza en: línea 1, columna 1]
+  [ocupa: 2 B en UTF-8]
+ficha-1: Ficha de palabra blanda = y
+  Es un nombre corriente, salvo detrás de una expresión completa: ahí hace de operador.
+  [empieza en: línea 1, columna 5]
+  [ocupa: 1 B en UTF-8]
+ficha-2: Ficha de nombre = sinónimo
+  Es un nombre. A qué se refiere lo dirá el resolutor de nombres.
+  [empieza en: línea 1, columna 7]
+  [ocupa: 9 B en UTF-8]
+ficha-3: Ficha de símbolo = <=
+  Es un símbolo de L.
+  [empieza en: línea 2, columna 1]
+  [ocupa: 2 B en UTF-8]
+ficha-4: Ficha de número con decimales = 2.5
+  Vale `2.5`.
+  [empieza en: línea 2, columna 4]
+  [ocupa: 3 B en UTF-8]
+ficha-5: Ficha de símbolo = +
+  Es un símbolo de L.
+  [empieza en: línea 2, columna 8]
+  [ocupa: 1 B en UTF-8]
+ficha-6: Ficha de número entero = 7
+  Vale `7`.
+  [empieza en: línea 2, columna 10]
+  [ocupa: 1 B en UTF-8]
+ficha-7: Ficha de texto = "a\n"
+  Vale el texto `a
+`.
+  [empieza en: línea 2, columna 12]
+  [ocupa: 5 B en UTF-8]
+ficha-8: Ficha de símbolo = -
+  Es un símbolo de L.
+  [empieza en: línea 2, columna 20]
+  [ocupa: 1 B en UTF-8]
+ficha-9: Final = fin
+  Marca el final del programa. Así el analizador sintáctico no tiene que preguntar si queda algo.
+  [empieza en: línea 2, columna 21]
+  [ocupa: 0 B en UTF-8]
+error-0: Error en la línea 2, columna 18 = L no usa el carácter `@`.
+  Un programa se escribe con las letras del español, cifras, `_`, textos entre comillas y los símbolos de L. Bórralo. Si era un comentario, empieza por `#`.

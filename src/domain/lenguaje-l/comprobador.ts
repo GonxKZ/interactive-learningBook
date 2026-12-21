@@ -256,10 +256,11 @@ class Comprobador {
     );
   }
 
-  private premisa(expresion: Expresion, recibido: TipoDeL, vale: boolean): Premisa {
+  private premisa(expresion: Expresion, recibido: TipoDeL, vale: boolean, esperado?: TipoDeL): Premisa {
+    const pide = vale || esperado === undefined ? '' : `, y aquí va ${decir(esperado)}`;
     const texto = esErroneo(recibido)
       ? `${this.cita(expresion)} ya tiene un error`
-      : `${this.cita(expresion)} es ${decir(recibido)}`;
+      : `${this.cita(expresion)} es ${decir(recibido)}${pide}`;
     return { texto, nodo: expresion.id, seCumple: vale && !esErroneo(recibido) };
   }
 
@@ -506,7 +507,10 @@ class Comprobador {
       this.ajustar(sitio, retorno, valor, recibido);
     }
     const encajan = !noPromete && encaja(retorno, recibido);
-    this.asentar('devolucion', devuelve, [promesa, this.premisa(valor, recibido, encajan)]);
+    this.asentar('devolucion', devuelve, [
+      promesa,
+      this.premisa(valor, recibido, encajan, noPromete ? undefined : retorno),
+    ]);
   }
 
   // Las expresiones
@@ -530,7 +534,7 @@ class Comprobador {
   private ajustar(sitio: Sitio, esperado: TipoDeL, expresion: Expresion, recibido: TipoDeL): Premisa {
     const vale = encaja(esperado, recibido);
     if (!vale) this.error(noCoincide(sitio, { esperado, recibido }, expresion));
-    return this.premisa(expresion, recibido, vale);
+    return this.premisa(expresion, recibido, vale, esperado);
   }
 
   private exigir(sitio: Sitio, esperado: TipoDeL, expresion: Expresion): Premisa {
@@ -587,7 +591,7 @@ class Comprobador {
     if (operador === 'no') {
       const vale = encaja(BOOL, recibido);
       if (!vale) this.error(operandoDe('no', BOOL, recibido, operando));
-      return this.juzgar('negacion', expresion, [this.premisa(operando, recibido, vale)], BOOL);
+      return this.juzgar('negacion', expresion, [this.premisa(operando, recibido, vale, BOOL)], BOOL);
     }
     const vale = esNumerico(recibido);
     if (!vale && !esErroneo(recibido)) this.error(signoDe(recibido, operando.tramo));
@@ -643,7 +647,7 @@ class Comprobador {
     ].map(({ expresion, recibido }) => {
       const vale = encaja(esperado, recibido);
       if (!vale) this.error(operandoDe(operador, esperado, recibido, expresion));
-      return this.premisa(expresion, recibido, vale);
+      return this.premisa(expresion, recibido, vale, esperado);
     });
   }
 

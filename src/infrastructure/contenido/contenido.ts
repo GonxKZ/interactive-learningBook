@@ -80,6 +80,8 @@ export interface Lectura {
   readonly capitulos: readonly CapituloLeido[];
   /** Texto de cada archivo del plan, por número de volumen, para situar sus capítulos. */
   readonly planes: ReadonlyMap<number, PlanLeido>;
+  /** El texto de cada archivo de datos cargado, para situar lo que se diga de él. */
+  readonly fuentes: ReadonlyMap<string, string>;
   /** Los laboratorios y los instrumentos, como los ve la interfaz: con sus escenas a mano. */
   readonly registro: Registro;
   readonly defectos: readonly Defecto[];
@@ -159,6 +161,7 @@ export async function leerContenido(
   const archivos = await descubrir(raiz);
   const defectos: Defecto[] = [...archivos.defectos];
   const origenes: Origen[] = [];
+  const fuentes = new Map<string, string>();
   /** En un archivo de datos, una conexión está en la línea que nombra su destino. */
   const nombrando =
     (fuente: string) =>
@@ -266,6 +269,7 @@ export async function leerContenido(
     const mapa = new Map<Id, T>();
     for (const { id, dato, origen, fuente } of validos(lista, idDe, caminoDelId, esperado)) {
       mapa.set(id, dato);
+      fuentes.set(origen.archivo, fuente);
       origenes.push({ aportacion: aporta(dato), archivo: origen.archivo, linea: nombrando(fuente) });
     }
     return mapa;
@@ -440,6 +444,7 @@ export async function leerContenido(
     },
     capitulos,
     planes: fuentesDelPlan,
+    fuentes,
     registro,
     defectos,
     rotas: situadas,

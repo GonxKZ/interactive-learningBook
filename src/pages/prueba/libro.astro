@@ -1,0 +1,47 @@
+---
+// Página de prueba del equipo Libro. No se publica: se quita antes del PR.
+import lamina from '#contenido/laminas/lam-organizacion-de-la-dram/lamina.ts';
+import { modulo } from '#contenido/montajes/modulo.ts';
+import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
+import tokens from '#ui/estilo/tokens.css?inline';
+import Levantable from '#ui/libro/Levantable.astro';
+import Senala from '#ui/libro/Senala.astro';
+import '#ui/libro/impresa.css';
+---
+
+<!doctype html>
+<html lang="es" data-volumen="1">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Qué hay en un módulo de memoria</title>
+    <PrecargaDeLetra />
+    <style is:inline set:html={tokens}></style>
+  </head>
+  <body>
+    <main class="impresa" data-pagina>
+      <h1>Qué hay en un módulo de memoria</h1>
+      <Levantable lamina={lamina} montaje={modulo} nombre="modulo" entero="modulo" alto={430}>
+        <p>
+          Cuando se dice que un ordenador tiene «dos gigas de memoria», se habla de una placa como esta. Mide
+          lo que un bolígrafo y se cambia con las manos. Dentro caben 17 179 869 184 celdas, y en cada una hay
+          un bit. Aquí está dibujada con sus ocho <Senala pieza="chip">chips</Senala>, y al tocarla se
+          levanta.
+        </p>
+      </Levantable>
+      <p>
+        Todo entra y sale por los <Senala pieza="contacto">contactos</Senala> del borde, 120 por cada lado. De
+        ahí arrancan los <Senala pieza="canal/datos">cables de datos</Senala>, que son 64, y cada uno de los
+        ocho chips se queda con ocho de ellos. Por eso ninguno guarda un número entero. Si escribes en memoria
+        las ocho letras de «Estratos», cada chip se lleva una.
+      </p>
+      <p>
+        Hay una pieza más pequeña que no guarda nada tuyo. En la <Senala pieza="spd">ficha del módulo</Senala>{' '}
+        están escritos su tamaño y sus tiempos, y es lo primero que se lee al encender el ordenador. Lo demás
+        ocurre dentro de los chips. Bajo la resina, el silicio está repartido en ocho{' '}
+        <Senala pieza="banco">bancos</Senala>, y sus datos salen por ocho{' '}
+        <Senala pieza="patas-de-datos">patas</Senala>.
+      </p>
+    </main>
+  </body>
+</html>

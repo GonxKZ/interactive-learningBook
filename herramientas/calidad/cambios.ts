@@ -73,17 +73,23 @@ export function elegirBase(candidatas: readonly Base[]): Base | null {
 /** Lo mínimo que se le pide a git. Se inyecta para poder probar sin un repositorio. */
 export type Git = (argumentos: readonly string[]) => string | null;
 
-export const git: Git = (argumentos) => {
-  try {
-    return execFileSync('git', argumentos, {
-      encoding: 'utf8',
-      maxBuffer: 64 * 1024 * 1024,
-      stdio: ['ignore', 'pipe', 'ignore'],
-    });
-  } catch {
-    return null;
-  }
-};
+/** Ejecutor de git fijado a una carpeta concreta, sin depender de `process.cwd()`. */
+export function gitEn(carpeta: string): Git {
+  return (argumentos) => {
+    try {
+      return execFileSync('git', argumentos, {
+        cwd: carpeta,
+        encoding: 'utf8',
+        maxBuffer: 64 * 1024 * 1024,
+        stdio: ['ignore', 'pipe', 'ignore'],
+      });
+    } catch {
+      return null;
+    }
+  };
+}
+
+export const git: Git = gitEn(process.cwd());
 
 function basePara(ejecutar: Git, ref: string): Base | null {
   const base = ejecutar(['merge-base', 'HEAD', ref])?.trim();
@@ -110,8 +116,10 @@ export function leerCambios(ejecutar: Git, base: string): Estados {
   const nuevos = (ejecutar(['ls-files', '--others', '--exclude-standard', '-z']) ?? '')
     .split('\0')
     .filter((ruta) => ruta !== '');
+  const presentes = [...new Set([...diferencias.presentes, ...nuevos])].sort();
+  const enDisco = new Set(presentes);
   return {
-    presentes: [...new Set([...diferencias.presentes, ...nuevos])].sort(),
-    borrados: diferencias.borrados,
+    presentes,
+    borrados: diferencias.borrados.filter((ruta) => !enDisco.has(ruta)),
   };
 }

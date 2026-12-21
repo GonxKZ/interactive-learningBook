@@ -7,6 +7,7 @@ import {
   buscarBase,
   candidatosDeBase,
   elegirBase,
+  gitEn,
   leerCambios,
   leerEstados,
   origenDeLaRama,
@@ -101,6 +102,7 @@ describe('con un repositorio de verdad', () => {
   });
 
   const crearRepositorio = (): {
+    readonly carpeta: string;
     readonly en: Git;
     readonly escribir: (ruta: string, texto: string) => void;
   } => {
@@ -128,7 +130,7 @@ describe('con un repositorio de verdad', () => {
       writeFileSync(join(carpeta, ruta), texto);
     };
     en(['init', '-q', '-b', 'main']);
-    return { en, escribir };
+    return { carpeta, en, escribir };
   };
 
   it('cuenta los commits propios, lo no confirmado, lo nuevo y lo borrado', () => {
@@ -187,5 +189,32 @@ describe('con un repositorio de verdad', () => {
     en(['commit', '-q', '-m', 'base']);
     expect(buscarBase(en, 'main')?.propios).toBe(0);
     expect(buscarBase(en, 'no-existe')).toBeNull();
+  });
+
+  it('un archivo quitado del índice pero aún en disco solo aparece en presentes, nunca en borrados', () => {
+    const { en, escribir } = crearRepositorio();
+    escribir('a.ts', 'a');
+    en(['add', '-A']);
+    en(['commit', '-q', '-m', 'base']);
+    en(['rm', '-q', '--cached', 'a.ts']);
+
+    expect(leerCambios(en, 'HEAD')).toEqual({
+      presentes: ['a.ts'],
+      borrados: [],
+    });
+  });
+
+  it('gitEn ejecuta git en la carpeta indicada, sin depender del directorio actual', () => {
+    const { carpeta, en, escribir } = crearRepositorio();
+    escribir('src/a.ts', 'a');
+    en(['add', '-A']);
+    en(['commit', '-q', '-m', 'base']);
+    escribir('src/a.ts', 'cambiado');
+
+    const ejecutar = gitEn(carpeta);
+    expect(leerCambios(ejecutar, 'HEAD')).toEqual({
+      presentes: ['src/a.ts'],
+      borrados: [],
+    });
   });
 });

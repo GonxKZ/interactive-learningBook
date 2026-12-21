@@ -1,0 +1,20 @@
+{
+  "id": "errores-de-memoria/ciclo",
+  "titulo": "Dos objetos que se apuntan y nunca llegan a cero",
+  "archivos": ["ciclo.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall ciclo.c -o ciclo && ./ciclo",
+      "espera": { "clase": "exito", "salida": { "contiene": "a Eva llegan 1" } }
+    },
+    {
+      "id": "con-detector",
+      "titulo": "Lo que ve LeakSanitizer",
+      "orden": "gcc -std=c23 -g -fsanitize=address ciclo.c -o vigilado && ./vigilado 2>&1 | grep -E 'ERROR|leak of|ciclo.c|SUMMARY' >&2",
+      "espera": { "clase": "detectado-por", "herramienta": "leak", "aviso": "Indirect leak" }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,37 @@
+{
+  "id": "errores-de-memoria/administrador",
+  "huella": "7c67db816ca9df9859b54befe91eb7ad9134a2a2babe8c29907ac5aaf3853d49",
+  "huellas": {
+    "manifiesto": "450c75f60a6417d277cab261d2f47682a0871851a4a1fc4e692daea009f0c1f5",
+    "archivos": [
+      {
+        "nombre": "entrar.c",
+        "huella": "a91e97ac3abf21e7ae39bccbf0bf2a40c3af30abbad112ab42ef05cfcfaf2ef8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:55:56.918Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "corto",
+      "orden": "gcc -std=c23 -Wall entrar.c -o entrar && ./entrar \"Rey de los Siete Mares\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a jugar\n",
+      "errores": ""
+    },
+    {
+      "id": "largo",
+      "orden": "./entrar \"Reinas de los Siete Mares\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "panel de administración\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "errores-de-memoria/apodo",
+  "huella": "c34b2bca4cf94c41a081c0ac8a0d2efb1a13f7a7f6827f272f858d1cd3243603",
+  "huellas": {
+    "manifiesto": "2c2852f30ca8a6e6b415e4edd7b2c80ca3da789de526d48d716bd0b26fd89413",
+    "archivos": [
+      {
+        "nombre": "apodo.c",
+        "huella": "daeac3c0479ea0ccb5c96cb3d3d27978ad1bbbd723b2fecdd298542691a9c681"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:53:29.004Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "corto",
+      "orden": "gcc -std=c23 -Wall apodo.c -o apodo && ./apodo \"Rey de los Siete Mares\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ficha guardada\n",
+      "errores": ""
+    },
+    {
+      "id": "veinticuatro",
+      "orden": "./apodo \"Reina de los Siete Mares\"",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "free(): invalid size\n"
+    },
+    {
+      "id": "veinticinco",
+      "orden": "./apodo \"Reinas de los Siete Mares\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ficha guardada\n",
+      "errores": ""
+    },
+    {
+      "id": "veintisiete",
+      "orden": "./apodo \"La Reina de los Siete Mares\"",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "munmap_chunk(): invalid pointer\n"
+    },
+    {
+      "id": "tres-letras",
+      "orden": "for letra in a b d; do ./apodo $(printf \"$letra%.0s\" {1..31}); echo \"con la $letra termina con $?\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con la a termina con 134\ncon la b termina con 134\ncon la d termina con 139\n",
+      "errores": "double free or corruption (out)\nbash: line 1: ‹pid› Aborted ./apodo $(printf \"$letra%.0s\" {1..31})\nmunmap_chunk(): invalid pointer\nbash: line 1: ‹pid› Aborted ./apodo $(printf \"$letra%.0s\" {1..31})\nbash: line 1: ‹pid› Segmentation fault ./apodo $(printf \"$letra%.0s\" {1..31})\n"
+    }
+  ]
+}

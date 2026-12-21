@@ -1,0 +1,100 @@
+{
+  "id": "errores-de-memoria/siete-errores",
+  "huella": "d81ff1e21990b9763b46a110133a59ccc14e2b7d0507ff642d18fdaea927b49b",
+  "huellas": {
+    "manifiesto": "66e807c5614aa5f1c97172385d8da52140515a9a041d24451ea4d2fa9fe3b08b",
+    "archivos": [
+      {
+        "nombre": "olvidar.c",
+        "huella": "71fe44ecc124705f62ce9bc688d91333fad0ab2ba39b1e1179cb6b86b8a2ae3a"
+      },
+      {
+        "nombre": "de-menos.c",
+        "huella": "ff1f152d769014bf0409ce3e385704cd08506e3544cc10d49c76e61efe6a877e"
+      },
+      {
+        "nombre": "sin-valor.c",
+        "huella": "bad5eccaf3bfbde47e84ddb98b3d188d8f2193fdc7b624e7a099a08e69a54906"
+      },
+      {
+        "nombre": "no-liberar.c",
+        "huella": "3da3c923fa9fa739abe8357906f6aabf920284392cf9e189f425bcdd33f191e5"
+      },
+      {
+        "nombre": "antes-de-tiempo.c",
+        "huella": "c592c65df59e473363ac47d3e3059e2032c2427b1eb020a7888ac83372ee6918"
+      },
+      {
+        "nombre": "dos-veces.c",
+        "huella": "2ec2ce63b578126fe6ecc029bebcc026bcb3743fc2c667d93e348ab3f5512327"
+      },
+      {
+        "nombre": "lo-que-no-toca.c",
+        "huella": "90f478ee835950cfc39a0845427d2fb841a0debcd554c49f450c56615b19e385"
+      },
+      {
+        "nombre": "avisos.sh",
+        "huella": "193a005eb130083befb89d8a1fb2b42a9b283c29265fdd2b67cdd259cea3bed3"
+      },
+      {
+        "nombre": "correr.sh",
+        "huella": "e819ad5410cbafa7f1e5ba339c7f896ee721ce430a2aa38174ef26dfef30905f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:54:27.111Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "./avisos.sh gcc",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "olvidar          (nada)\nde-menos         (nada)\nsin-valor        (nada)\nno-liberar       (nada)\nantes-de-tiempo  (nada)\ndos-veces        (nada)\nlo-que-no-toca   -Wfree-nonheap-object \n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "./avisos.sh clang",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "olvidar          (nada)\nde-menos         (nada)\nsin-valor        (nada)\nno-liberar       (nada)\nantes-de-tiempo  (nada)\ndos-veces        (nada)\nlo-que-no-toca   (nada)\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-wall",
+      "orden": "./avisos.sh gcc -Wall",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "olvidar          -Wuninitialized \nde-menos         (nada)\nsin-valor        -Wuninitialized \nno-liberar       (nada)\nantes-de-tiempo  -Wuse-after-free \ndos-veces        -Wuse-after-free \nlo-que-no-toca   -Wfree-nonheap-object \n",
+      "errores": ""
+    },
+    {
+      "id": "clang-wall",
+      "orden": "./avisos.sh clang -Wall",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "olvidar          -Wuninitialized \nde-menos         (nada)\nsin-valor        (nada)\nno-liberar       (nada)\nantes-de-tiempo  (nada)\ndos-veces        (nada)\nlo-que-no-toca   (nada)\n",
+      "errores": ""
+    },
+    {
+      "id": "analizador",
+      "orden": "./avisos.sh gcc -fanalyzer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "olvidar          -Wanalyzer-use-of-uninitialized-value \nde-menos         -Wanalyzer-out-of-bounds -Wanalyzer-possible-null-argument \nsin-valor        -Wanalyzer-use-of-uninitialized-value \nno-liberar       -Wanalyzer-malloc-leak -Wanalyzer-possible-null-argument \nantes-de-tiempo  -Wanalyzer-possible-null-dereference -Wanalyzer-use-after-free \ndos-veces        -Wanalyzer-double-free \nlo-que-no-toca   -Wanalyzer-possible-null-argument -Wfree-nonheap-object \n",
+      "errores": ""
+    },
+    {
+      "id": "correr",
+      "orden": "./correr.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "olvidar          termina con 139\nde-menos         termina con 0\nsin-valor        termina con 0\nno-liberar       termina con 0\nantes-de-tiempo  termina con 0\ndos-veces        termina con 134\nlo-que-no-toca   termina con 134\n",
+      "errores": ""
+    }
+  ]
+}

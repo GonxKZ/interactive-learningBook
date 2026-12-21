@@ -1,0 +1,29 @@
+{
+  "id": "errores-de-memoria/figuras",
+  "huella": "7c80284c2417e996385f91a10ea3741c419d5ed38b1af51f61b04e5d5ba37eef",
+  "huellas": {
+    "manifiesto": "c631d1815425b89932d362c56ac1bfde91a35c0220a8a14d59ef19d3ac68d8fd",
+    "archivos": [
+      {
+        "nombre": "figuras.c",
+        "huella": "54ed9c551744d5f91481240558c396f21a53650475139cd3fda21fd96bf47c7f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:55:57.828Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra figuras.c -o figuras && ./figuras",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "círculo de radio 2.5\nrótulo de 6 letras\ncírculo de radio 4.7094e-310\n",
+      "errores": ""
+    }
+  ]
+}

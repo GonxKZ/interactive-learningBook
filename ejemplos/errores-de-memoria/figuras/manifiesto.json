@@ -1,0 +1,14 @@
+{
+  "id": "errores-de-memoria/figuras",
+  "titulo": "Un rótulo tratado como un círculo, y al revés",
+  "archivos": ["figuras.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar con todos los avisos y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra figuras.c -o figuras && ./figuras",
+      "espera": { "clase": "muere-por", "senal": "SIGSEGV" }
+    }
+  ],
+  "determinista": false
+}

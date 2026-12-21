@@ -1,0 +1,42 @@
+{
+  "id": "errores-de-memoria/lejos",
+  "titulo": "El daño aparece lejos del desbordamiento",
+  "archivos": [
+    "lejos.c"
+  ],
+  "pasos": [
+    {
+      "id": "veintidos",
+      "titulo": "Con el apodo de 22 letras",
+      "orden": "gcc -std=c23 -Wall -g lejos.c -o lejos && ./lejos \"Rey de los Siete Mares\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tu saldo: 1000 monedas"
+        }
+      }
+    },
+    {
+      "id": "veinticinco",
+      "titulo": "Con el apodo de 25 letras",
+      "orden": "./lejos \"Reinas de los Siete Mares\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a del reino."
+        }
+      }
+    },
+    {
+      "id": "con-detector",
+      "titulo": "El mismo apodo, vigilado por AddressSanitizer",
+      "orden": "gcc -std=c23 -g -fsanitize=address lejos.c -o vigilado && ./vigilado \"Reinas de los Siete Mares\" 2>&1 | grep -E 'ERROR|of size|byte region|lejos.c' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-buffer-overflow"
+      }
+    }
+  ],
+  "determinista": true
+}

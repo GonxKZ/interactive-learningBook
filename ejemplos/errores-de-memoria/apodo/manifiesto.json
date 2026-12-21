@@ -1,0 +1,38 @@
+{
+  "id": "errores-de-memoria/apodo",
+  "titulo": "Guarda el apodo de un jugador en 24 bytes",
+  "archivos": ["apodo.c"],
+  "pasos": [
+    {
+      "id": "corto",
+      "titulo": "Compilar y guardar un apodo de 22 letras",
+      "orden": "gcc -std=c23 -Wall apodo.c -o apodo && ./apodo \"Rey de los Siete Mares\"",
+      "espera": { "clase": "exito", "salida": { "contiene": "ficha guardada" } }
+    },
+    {
+      "id": "veinticuatro",
+      "titulo": "Un apodo de 24 letras",
+      "orden": "./apodo \"Reina de los Siete Mares\"",
+      "espera": { "clase": "muere-por", "senal": "SIGABRT" }
+    },
+    {
+      "id": "veinticinco",
+      "titulo": "Un apodo de 25 letras",
+      "orden": "./apodo \"Reinas de los Siete Mares\"",
+      "espera": { "clase": "exito", "salida": { "contiene": "ficha guardada" } }
+    },
+    {
+      "id": "veintisiete",
+      "titulo": "Un apodo de 27 letras",
+      "orden": "./apodo \"La Reina de los Siete Mares\"",
+      "espera": { "clase": "muere-por", "senal": "SIGABRT" }
+    },
+    {
+      "id": "tres-letras",
+      "titulo": "Treinta y una letras iguales: a, b y d",
+      "orden": "for letra in a b d; do ./apodo $(printf \"$letra%.0s\" {1..31}); echo \"con la $letra termina con $?\"; done",
+      "espera": { "clase": "exito", "salida": { "contiene": "con la d termina con 139" } }
+    }
+  ],
+  "determinista": true
+}

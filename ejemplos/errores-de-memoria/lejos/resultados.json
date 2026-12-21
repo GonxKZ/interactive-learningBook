@@ -1,0 +1,45 @@
+{
+  "id": "errores-de-memoria/lejos",
+  "huella": "7e4fd8b54678dc3c615dc63ee2d50b2e0ba2152f9103a070e77f31fb2ce07d85",
+  "huellas": {
+    "manifiesto": "223097da5a3b35aa9efaf5d93b45981c12f8bc196260cb75575e0ba81fa8b5d3",
+    "archivos": [
+      {
+        "nombre": "lejos.c",
+        "huella": "2cd1774bd7785c33c21ae6d2ddf728bd2902ed4153d755d5f22095084ca1ffeb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:55:11.091Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "veintidos",
+      "orden": "gcc -std=c23 -Wall -g lejos.c -o lejos && ./lejos \"Rey de los Siete Mares\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tu saldo: 1000 monedas\n",
+      "errores": ""
+    },
+    {
+      "id": "veinticinco",
+      "orden": "./lejos \"Reinas de los Siete Mares\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tu saldo: a del reino.\n",
+      "errores": ""
+    },
+    {
+      "id": "con-detector",
+      "orden": "gcc -std=c23 -g -fsanitize=address lejos.c -o vigilado && ./vigilado \"Reinas de los Siete Mares\" 2>&1 | grep -E 'ERROR|of size|byte region|lejos.c' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==ERROR: AddressSanitizer: heap-buffer-overflow on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x848›\nWRITE of size 26 at ‹A› thread T0\n    #1 ‹D› in main lejos.c:10\n‹A› is located 0 bytes after 24-byte region [‹A-0x18›,‹A›)\n    #1 ‹D-0x75› in main lejos.c:6\nSUMMARY: AddressSanitizer: heap-buffer-overflow lejos.c:10 in main\n"
+    }
+  ]
+}

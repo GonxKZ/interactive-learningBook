@@ -1,0 +1,80 @@
+{
+  "id": "errores-de-memoria/una-casilla-de-mas",
+  "huella": "a0a47e87ef757ffbeaa239308332a2de0d4e11bb0c090753c2a0ad5ced777a97",
+  "huellas": {
+    "manifiesto": "7e3649aea83bf22c1e5ca6ebd58477a1feab15b2d55eb58001d7d23065b7d159",
+    "archivos": [
+      {
+        "nombre": "casillas.c",
+        "huella": "3d8330091ec161bba447ff9ef4b48bda1ce65eb9327337224440d6897114833b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:54:34.554Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "gcc-o0",
+      "orden": "gcc -std=c23 -O0 casillas.c -o casillas && ./casillas",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "*** stack smashing detected ***: terminated\n"
+    },
+    {
+      "id": "gcc-o0-sin-canario",
+      "orden": "gcc -std=c23 -O0 -fno-stack-protector casillas.c -o casillas && ./casillas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 vueltas\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-o0",
+      "orden": "clang -std=c23 -O0 casillas.c -o casillas && ./casillas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000 vueltas y sigue\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-o2",
+      "orden": "clang -std=c23 -O2 casillas.c -o casillas && ./casillas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "11 vueltas\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-o2",
+      "orden": "gcc -std=c23 -O2 casillas.c -o casillas && ./casillas",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "ensamblador",
+      "orden": "objdump -d -M intel --no-show-raw-insn casillas | grep -A 9 '<main>:'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000001040 <main>:\n    1040:\tendbr64\n    1044:\tcs nop WORD PTR [rax+rax*1+0x0]\n    104e:\txchg   ax,ax\n\n0000000000001050 <_start>:\n    1050:\tendbr64\n    1054:\txor    ebp,ebp\n    1056:\tmov    r9,rdx\n    1059:\tpop    rsi\n",
+      "errores": ""
+    },
+    {
+      "id": "arranques",
+      "orden": "gdb -q -batch -ex 'set debuginfod enabled off' -ex 'break *(long)&_start' -ex 'ignore 1 1000000' -ex run -ex 'info breakpoints' ./casillas 2>&1 | grep -E 'SIGSEGV|hit'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Program received signal SIGSEGV, Segmentation fault.\n\tbreakpoint already hit 29124 times\n\tignore next 970876 hits\n",
+      "errores": ""
+    }
+  ]
+}

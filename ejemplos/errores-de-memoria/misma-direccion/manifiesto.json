@@ -1,0 +1,26 @@
+{
+  "id": "errores-de-memoria/misma-direccion",
+  "titulo": "Una caché que reconoce las partículas por su dirección",
+  "archivos": ["energia.c", "generacion.c"],
+  "pasos": [
+    {
+      "id": "por-direccion",
+      "titulo": "Reconocerlas por la dirección",
+      "orden": "gcc -std=c23 -Wall -Wextra energia.c -o energia && ./energia",
+      "espera": { "clase": "exito", "salida": { "contiene": "la 8 tiene 9 J" } }
+    },
+    {
+      "id": "por-generacion",
+      "titulo": "Reconocerlas por la dirección y la generación",
+      "orden": "gcc -std=c23 -Wall -Wextra generacion.c -o generacion && ./generacion",
+      "espera": { "clase": "exito", "salida": { "contiene": "la 8 tiene 100 J" } }
+    },
+    {
+      "id": "con-detector",
+      "titulo": "El programa con el fallo, vigilado por AddressSanitizer",
+      "orden": "gcc -std=c23 -g -fsanitize=address energia.c -o vigilado && ./vigilado",
+      "espera": { "clase": "exito", "salida": { "contiene": "la 8 tiene 100 J" } }
+    }
+  ],
+  "determinista": true
+}

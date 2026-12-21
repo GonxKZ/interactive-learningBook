@@ -1,0 +1,20 @@
+{
+  "id": "errores-de-memoria/administrador",
+  "titulo": "Un apodo largo que cambia el campo de al lado",
+  "archivos": ["entrar.c"],
+  "pasos": [
+    {
+      "id": "corto",
+      "titulo": "Con el apodo de 22 letras",
+      "orden": "gcc -std=c23 -Wall entrar.c -o entrar && ./entrar \"Rey de los Siete Mares\"",
+      "espera": { "clase": "exito", "salida": { "contiene": "a jugar" } }
+    },
+    {
+      "id": "largo",
+      "titulo": "Con el apodo de 25 letras",
+      "orden": "./entrar \"Reinas de los Siete Mares\"",
+      "espera": { "clase": "exito", "salida": { "contiene": "panel de administración" } }
+    }
+  ],
+  "determinista": true
+}

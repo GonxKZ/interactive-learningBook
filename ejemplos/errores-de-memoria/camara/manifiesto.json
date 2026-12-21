@@ -1,0 +1,26 @@
+{
+  "id": "errores-de-memoria/camara",
+  "titulo": "Una cámara que sigue a una partícula que ya no existe",
+  "archivos": ["camara.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar con todos los avisos y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra camara.c -o camara && ./camara",
+      "espera": { "clase": "exito", "salida": { "contiene": "sigo a la 8, en (300, 400)" } }
+    },
+    {
+      "id": "clang",
+      "titulo": "Lo mismo con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra camara.c -o camara && ./camara",
+      "espera": { "clase": "exito", "salida": { "contiene": "sigo a la 8, en (300, 400)" } }
+    },
+    {
+      "id": "con-detector",
+      "titulo": "Lo que ve AddressSanitizer",
+      "orden": "gcc -std=c23 -g -fsanitize=address camara.c -o vigilado && ./vigilado 2>&1 | grep -E 'ERROR|of size|byte region|freed by|allocated by|camara.c' >&2",
+      "espera": { "clase": "detectado-por", "herramienta": "address", "aviso": "heap-use-after-free" }
+    }
+  ],
+  "determinista": true
+}

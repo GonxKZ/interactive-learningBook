@@ -1,0 +1,38 @@
+{
+  "id": "errores-de-memoria/realloc-mueve",
+  "titulo": "Un puntero a un elemento de un array que realloc ha movido",
+  "archivos": ["notas.c"],
+  "pasos": [
+    {
+      "id": "gcc-o0",
+      "titulo": "GCC sin optimizar, tres ejecuciones",
+      "orden": "gcc -std=c23 notas.c -o notas && ./notas && ./notas && ./notas",
+      "espera": { "clase": "exito", "salida": { "contiene": "notas[0] = 5, *primera =" } }
+    },
+    {
+      "id": "clang-o2",
+      "titulo": "Clang con -O2",
+      "orden": "clang -std=c23 -O2 notas.c -o notas && ./notas",
+      "espera": { "clase": "exito", "salida": { "contiene": "notas[0] = 5, *primera = 9" } }
+    },
+    {
+      "id": "gcc-o2",
+      "titulo": "GCC con -O2",
+      "orden": "gcc -std=c23 -O2 notas.c -o notas && ./notas",
+      "espera": { "clase": "exito", "salida": { "contiene": "notas[0] = 5, *primera = 5" } }
+    },
+    {
+      "id": "aviso",
+      "titulo": "Lo que avisa GCC con -Wall",
+      "orden": "gcc -std=c23 -Wall notas.c -o notas",
+      "espera": { "clase": "avisa", "diagnostico": "[-Wuse-after-free]" }
+    },
+    {
+      "id": "con-detector",
+      "titulo": "Lo que ve AddressSanitizer",
+      "orden": "gcc -std=c23 -g -fsanitize=address notas.c -o vigilado && ./vigilado 2>&1 | grep -E 'ERROR|of size|byte region|freed by|allocated by|notas.c' >&2",
+      "espera": { "clase": "detectado-por", "herramienta": "address", "aviso": "heap-use-after-free" }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,62 @@
+{
+  "id": "errores-de-memoria/realloc-mueve",
+  "huella": "a29ac9c0796b955c510d8e9b8cc48be3d88eb0a1a8cd1c6981f6c05ee91983e9",
+  "huellas": {
+    "manifiesto": "8b3326b5acf86361e587222f10ce807c1bee6e50055ef18d9551b11122973c4c",
+    "archivos": [
+      {
+        "nombre": "notas.c",
+        "huella": "8533817ca57587800b876f87bfb215ea32793bb92a4a4c6fd3bea72beccf0cb0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:55:12.987Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc-o0",
+      "orden": "gcc -std=c23 notas.c -o notas && ./notas && ./notas && ./notas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "notas[0] = 5, *primera = -486462760\nnotas[0] = 5, *primera = -165598504\nnotas[0] = 5, *primera = 1918970584\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-o2",
+      "orden": "clang -std=c23 -O2 notas.c -o notas && ./notas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "notas[0] = 5, *primera = 9\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-o2",
+      "orden": "gcc -std=c23 -O2 notas.c -o notas && ./notas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "notas[0] = 5, *primera = 5\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "gcc -std=c23 -Wall notas.c -o notas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "notas.c: In function ‘main’:\nnotas.c:12:5: warning: pointer ‘primera’ used after ‘realloc’ [-Wuse-after-free]\n   12 |     printf(\"notas[0] = %d, *primera = %d\\n\", notas[0], *primera);\n      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nnotas.c:10:13: note: call to ‘realloc’ here\n   10 |     notas = realloc(notas, 100 * sizeof(int));\n      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "con-detector",
+      "orden": "gcc -std=c23 -g -fsanitize=address notas.c -o vigilado && ./vigilado 2>&1 | grep -E 'ERROR|of size|byte region|freed by|allocated by|notas.c' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==ERROR: AddressSanitizer: heap-use-after-free on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 4 at ‹A› thread T0\n    #0 ‹B-0x1› in main notas.c:12\n‹A› is located 0 bytes inside of 16-byte region [‹A›,‹A+0x10›)\nfreed by thread T0 here:\n    #1 ‹B-0x7d› in main notas.c:10\npreviously allocated by thread T0 here:\n    #1 ‹B-0xe9› in main notas.c:5\nSUMMARY: AddressSanitizer: heap-use-after-free notas.c:12 in main\n"
+    }
+  ]
+}

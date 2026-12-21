@@ -3,7 +3,7 @@
  * `.astro` es fácil que pase. Ver docs/adr/0002-arquitectura-hexagonal.md
  */
 import { ESLint } from 'eslint';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 const eslint = new ESLint();
 
@@ -13,6 +13,11 @@ async function faltas(ruta: string, texto: string): Promise<readonly string[]> {
     messages.map(({ line, ruleId, message }) => `${line} ${ruleId ?? message}`),
   );
 }
+
+// La primera vez, ESLint carga los tipos del proyecto entero, y eso tarda más cuanto más crece el libro.
+beforeAll(async () => {
+  await Promise.all([faltas('src/domain/azar/azar.ts', ''), faltas('src/ui/muestra.astro', '')]);
+}, 180_000);
 
 describe('las reglas alcanzan a los `.astro`', () => {
   it('a la cabecera y a lo que hay entre las etiquetas', async () => {

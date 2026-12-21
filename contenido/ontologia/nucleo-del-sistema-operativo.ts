@@ -16,7 +16,7 @@ export default definirTermino({
       palabra: 'core',
       idioma: 'en',
       aclaracion:
-        'El núcleo de un procesador es un circuito que ejecuta instrucciones. En inglés son dos palabras, *core* y *kernel*, y en español se llaman igual.',
+        'El [[nucleo-de-procesador|núcleo de un procesador]] es un circuito que ejecuta instrucciones. En inglés son dos palabras, *core* y *kernel*, y en español se llaman igual.',
     },
     {
       palabra: 'kernel',
@@ -38,6 +38,11 @@ export default definirTermino({
       vinculo: 'presupone',
       explicacion:
         'Si el procesador obedeciera igual a todos, nada distinguiría al núcleo de una biblioteca que cualquiera puede saltarse.',
+    },
+    {
+      termino: 'nucleo-de-procesador',
+      vinculo: 'se-distingue-de',
+      explicacion: 'Uno es un programa y el otro, un circuito que lo ejecuta.',
     },
   ],
   citas: [

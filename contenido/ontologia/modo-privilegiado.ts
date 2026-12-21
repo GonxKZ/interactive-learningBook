@@ -32,6 +32,12 @@ export default definirTermino({
       vinculo: 'se-distingue-de',
       explicacion: 'El modo es un estado del circuito. El núcleo es el programa que corre en él.',
     },
+    {
+      termino: 'interrupcion',
+      vinculo: 'se-distingue-de',
+      explicacion:
+        'Una interrupción es una de las causas por las que el procesador pasa a este modo, a la vez que salta a una dirección que fijó el núcleo.',
+    },
   ],
   citas: [
     { recurso: 'intel-2026-sdm-vol3a', lugar: '§6.5, págs. 6-6 y 6-7, y §6.9, págs. 6-23 y 6-24' },

@@ -1,0 +1,20 @@
+{
+  "id": "muestras/prestamo",
+  "titulo": "Una referencia que impide crecer al vector",
+  "archivos": ["prestamo.rs", "arreglado.rs"],
+  "pasos": [
+    {
+      "id": "prestamo",
+      "titulo": "Compilar la versión que guarda una referencia",
+      "orden": "rustc --edition 2024 prestamo.rs",
+      "espera": { "clase": "no-compila", "diagnostico": "E0502" }
+    },
+    {
+      "id": "arreglado",
+      "titulo": "Compilar y ejecutar la versión que guarda una copia",
+      "orden": "rustc --edition 2024 arreglado.rs && ./arreglado",
+      "espera": { "clase": "exito", "salida": { "contiene": "primera lectura: 12" } }
+    }
+  ],
+  "determinista": true
+}

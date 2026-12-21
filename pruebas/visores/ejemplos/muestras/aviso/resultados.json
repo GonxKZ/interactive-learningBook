@@ -1,0 +1,18 @@
+{
+  "id": "muestras/aviso",
+  "huella": "a05747382081b5f6f8944aab4998ecc1eada74034585cdb5183e2a30b41dcb9f",
+  "ejecutado": "2026-12-16T02:29:39.887Z",
+  "herramientas": {
+    "gcc": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "gcc -std=c23 -Wall -O2 -c promedio.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "promedio.c: In function ‘main’:\npromedio.c:5:9: warning: ‘suma’ is used uninitialized [-Wuninitialized]\n    5 |     int suma;\n      |         ^~~~\n"
+    }
+  ]
+}

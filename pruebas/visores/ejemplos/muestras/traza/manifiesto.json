@@ -1,0 +1,14 @@
+{
+  "id": "muestras/traza",
+  "titulo": "Un artículo que no está en ninguna tabla",
+  "archivos": ["inventario.py"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Calcular dos pedidos",
+      "orden": "python3 inventario.py",
+      "espera": { "clase": "termina-con", "codigo": 1, "salida": { "contiene": "8.00" } }
+    }
+  ],
+  "determinista": true
+}

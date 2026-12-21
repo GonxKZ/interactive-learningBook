@@ -1,0 +1,20 @@
+{
+  "id": "muestras/excepcion-cpp",
+  "titulo": "Un turno de más",
+  "archivos": ["turnos.cpp"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar",
+      "orden": "g++ -std=c++23 -g turnos.cpp -o turnos",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "./turnos",
+      "espera": { "clase": "muere-por", "senal": "SIGABRT" }
+    }
+  ],
+  "determinista": true
+}

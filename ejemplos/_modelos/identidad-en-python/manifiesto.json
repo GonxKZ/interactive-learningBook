@@ -1,0 +1,20 @@
+{
+  "id": "_modelos/identidad-en-python",
+  "titulo": "Comparar un número con is",
+  "archivos": ["identidad.py"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "python3 identidad.py",
+      "espera": { "clase": "avisa", "diagnostico": "SyntaxWarning: \"is\" with 'int' literal" }
+    },
+    {
+      "id": "avisos-como-errores",
+      "titulo": "Con los avisos convertidos en errores",
+      "orden": "python3 -W error identidad.py",
+      "espera": { "clase": "no-compila", "diagnostico": "SyntaxError: \"is\" with 'int' literal" }
+    }
+  ],
+  "determinista": true
+}

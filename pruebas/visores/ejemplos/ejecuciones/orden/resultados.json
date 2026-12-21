@@ -1,0 +1,18 @@
+{
+  "id": "ejecuciones/orden",
+  "huella": "29d25b61b1551cb5ec4a66c9912f0c45bd3d76efc38b72b453b3953e47d7cc67",
+  "ejecutado": "2026-12-21T22:52:21.135Z",
+  "herramientas": {
+    "gcc": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O0 orden.c -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 3 4 7 8 9 \n",
+      "errores": ""
+    }
+  ]
+}

@@ -22,8 +22,11 @@ probar el visor con datos reales mientras llega `pnpm ejecuciones`.
 
 Decisiones que se reflejan en los datos:
 
-- La pila de cada hilo va de la función más antigua (main) a la que se está ejecutando.
-- Una variable está «sin-inicializar» mientras el programa no ha pasado de la línea que la declara.
+- La pila de cada hilo va de la función más antigua (main) a la que se está ejecutando, y todo lo que hay en
+  ella se cuenta desde el byte que sigue al marco más antiguo: los desplazamientos son negativos.
+- Una variable está «sin-inicializar» mientras el programa no ha pasado de la línea que la declara. Después,
+  y en un bloque de malloc, lo está cada dato en el que nadie ha escrito: al nacer se rellena con una marca
+  (0xa5) y sigue sin valor mientras la conserve.
 - Las direcciones cambian de una ejecución a otra, así que el valor de un puntero se escribe con una letra,
   la misma para la misma dirección en toda la grabación, y lo que contiene un dato con punteros no se
   guarda en hexadecimal (`representacion` es null).
@@ -43,6 +46,8 @@ FUNCIONES = set(CONFIGURACION.get("funciones", []))
 LIMITE = CONFIGURACION["limite"]
 COMENTARIOS = CONFIGURACION.get("comentarios", [])
 ELEMENTOS_COMO_MUCHO = 64
+# Lo que registro.so escribe en la memoria que da malloc, y este guion en las variables al nacer.
+MARCA = 0xA5
 
 for orden in (
     "set pagination off",
@@ -145,6 +150,7 @@ class Pieza:
         self.id = ident
         self.nombre = nombre
         self.tipo = str(tipo)
+        self.tipo_real = desnudo
         self.direccion = int(valor.address) if valor.address is not None else None
         self.bytes = desnudo.sizeof
         self.desplazamiento = (self.direccion - base) if self.direccion is not None else 0
@@ -153,33 +159,54 @@ class Pieza:
         self.apunta = None
         self.apuntado = None
         self.funcion = None
+        self.valor = ""
+        self.representacion = None
         if desnudo.code in (gdb.TYPE_CODE_STRUCT, gdb.TYPE_CODE_UNION):
-            self.valor = ""
             for campo in desnudo.fields():
                 if campo.name is None or campo.artificial:
                     continue
                 self.partes.append(Pieza(f"{ident}.{campo.name}", campo.name, valor[campo], base, estado))
-        elif desnudo.code == gdb.TYPE_CODE_ARRAY:
+            self.heredar_estado()
+            return
+        if desnudo.code == gdb.TYPE_CODE_ARRAY and not es_texto(desnudo):
             inferior, superior = desnudo.range()
-            self.valor = str(valor) if es_texto(desnudo) else ""
             for indice in range(inferior, min(superior, inferior + ELEMENTOS_COMO_MUCHO - 1) + 1):
                 self.partes.append(Pieza(f"{ident}[{indice}]", f"[{indice}]", valor[indice], base, estado))
-        elif desnudo.code == gdb.TYPE_CODE_PTR:
+            self.heredar_estado()
+            return
+        contenido = self.leer()
+        if estado == "sin-inicializar" or (contenido is not None and contenido == bytes([MARCA]) * self.bytes):
+            self.estado = "sin-inicializar"
+            return
+        if desnudo.code == gdb.TYPE_CODE_PTR:
             self.apunta = int(valor)
             self.apuntado = desnudo.target()
             destino = self.apuntado.strip_typedefs()
             if self.apunta != 0 and destino.code == gdb.TYPE_CODE_FUNC:
                 simbolo = gdb.block_for_pc(self.apunta)
                 self.funcion = simbolo.function.name if simbolo is not None and simbolo.function is not None else None
-            self.valor = None
+            return
+        self.representacion = contenido.hex() if contenido is not None else None
+        if es_texto(desnudo) and contenido is not None:
+            # Los bytes en los que no ha escrito nadie se guardan como «__».
+            self.representacion = "".join("__" if uno == MARCA else f"{uno:02x}" for uno in contenido)
+            texto = contenido.split(b"\0")[0].split(bytes([MARCA]))[0]
+            self.valor = json.dumps(texto.decode("utf-8", errors="replace"), ensure_ascii=False)
         else:
             self.valor = str(valor)
-        self.representacion = None
-        if self.direccion is not None and not con_punteros(tipo):
-            try:
-                self.representacion = bytes(gdb.selected_inferior().read_memory(self.direccion, self.bytes)).hex()
-            except gdb.MemoryError:
-                self.representacion = None
+
+    def leer(self):
+        if self.direccion is None or self.bytes == 0:
+            return None
+        try:
+            return bytes(gdb.selected_inferior().read_memory(self.direccion, self.bytes))
+        except gdb.MemoryError:
+            return None
+
+    def heredar_estado(self):
+        """Un compuesto está sin valor mientras lo estén todas sus partes."""
+        if self.partes and all(parte.estado == "sin-inicializar" for parte in self.partes):
+            self.estado = "sin-inicializar"
 
     def todas(self, profundidad=0):
         yield self, profundidad
@@ -229,9 +256,51 @@ def estados(marco, ident_marco):
     return resultado
 
 
-def datos_del_marco(marco, ident_marco, vistos):
-    base = int(marco.read_register("rbp"))
-    return [Pieza(ident, simbolo.name, simbolo.value(marco), base, estado) for ident, (simbolo, estado) in vistos]
+MARCADAS = set()
+
+
+def marcar_nuevas(marco, vistos):
+    """Escribe la marca en cada variable recién nacida: lo que hubiera ahí es basura que cambia cada vez."""
+    for ident, (simbolo, estado) in vistos:
+        if estado != "sin-inicializar":
+            MARCADAS.discard(ident)
+        elif ident not in MARCADAS:
+            MARCADAS.add(ident)
+            valor = simbolo.value(marco)
+            if valor.address is not None:
+                gdb.selected_inferior().write_memory(int(valor.address), bytes([MARCA]) * valor.type.sizeof)
+
+
+def datos_del_marco(marco, vistos, origen):
+    return [Pieza(ident, simbolo.name, simbolo.value(marco), origen, estado) for ident, (simbolo, estado) in vistos]
+
+
+def sitio_del_marco(marco):
+    """El CFA del marco y dónde guarda los registros que repone al volver."""
+    marco.select()
+    texto = gdb.execute("info frame", to_string=True)
+    cfa = int(re.search(r"frame at (0x[0-9a-f]+)", texto).group(1), 16)
+    return cfa, [(nombre, int(direccion, 16)) for nombre, direccion in re.findall(r"(\w+) at (0x[0-9a-f]+)", texto.split("Saved registers:")[1])]
+
+
+def tramos_y_guardados(marcos, piezas_por_marco):
+    """Lo que ocupa cada marco, desde el CFA del siguiente (o su puntero de pila) hasta el suyo."""
+    sitios = [sitio_del_marco(marco) for marco in marcos]
+    origen = sitios[0][0]
+    resultado = []
+    for indice, (cfa, registros) in enumerate(sitios):
+        if indice + 1 < len(marcos):
+            desde = sitios[indice + 1][0]
+        else:
+            # Una función hoja puede usar los 128 bytes por debajo de rsp sin moverlo (la zona roja).
+            desde = min([int(marcos[indice].read_register("rsp"))] + [p.direccion for p in piezas_por_marco[indice] if p.direccion is not None])
+        guardados = [
+            {"registro": nombre, "desplazamiento": direccion - origen, "bytes": 8}
+            for nombre, direccion in sorted(registros, key=lambda par: par[1])
+        ]
+        resultado.append(({"desde": desde - origen, "hasta": cfa - origen}, guardados))
+    marcos[-1].select()
+    return resultado
 
 
 # — Memoria dinámica ———————————————————————————————————————————————————————————————————————————
@@ -244,8 +313,15 @@ class Bloque:
         self.bytes = bytes_
         self.estado = "reservado"
         self.tipo = None
-        self.cuantos = 0
         self.contenido = []
+
+    def rellenar(self):
+        cuantos = self.bytes // self.tipo.sizeof
+        if cuantos == 0:
+            return
+        tipo = self.tipo if cuantos == 1 else self.tipo.array(cuantos - 1)
+        valor = gdb.Value(self.direccion).cast(tipo.pointer()).dereference()
+        self.contenido = [Pieza(f"{self.id}/0", self.id.replace("-", " "), valor, self.direccion, "vivo")]
 
 
 BLOQUES = []
@@ -284,8 +360,15 @@ def leer_registro():
 
 
 def dar_tipo(piezas):
-    """El contenido de cada bloque, con el tipo del primer puntero que apunta a su principio."""
+    """
+    El contenido de cada bloque, con el tipo del primer puntero que apuntó a su principio. El tipo se
+    recuerda: un bloque al que no apunta nadie sigue guardando lo mismo.
+    """
     pendientes = list(piezas)
+    for bloque in VIVOS.values():
+        if bloque.tipo is not None:
+            bloque.rellenar()
+            pendientes.extend(bloque.contenido)
     while pendientes:
         nuevas = []
         for pieza in pendientes:
@@ -297,16 +380,7 @@ def dar_tipo(piezas):
                 if bloque.tipo is not None or destino.code == gdb.TYPE_CODE_VOID or destino.sizeof == 0:
                     continue
                 bloque.tipo = parte.apuntado
-                bloque.cuantos = max(1, bloque.bytes // destino.sizeof)
-                if bloque.cuantos == 1:
-                    valor = gdb.Value(bloque.direccion).cast(parte.apuntado.pointer()).dereference()
-                else:
-                    valor = gdb.Value(bloque.direccion).cast(parte.apuntado.array(bloque.cuantos - 1).pointer()).dereference()
-                raiz = Pieza(bloque.id, "", valor, bloque.direccion, "vivo")
-                bloque.contenido = raiz.partes if raiz.partes else [raiz]
-                if not raiz.partes:
-                    raiz.id = f"{bloque.id}[0]"
-                    raiz.nombre = "[0]"
+                bloque.rellenar()
                 nuevas.extend(bloque.contenido)
         pendientes = nuevas
 
@@ -401,7 +475,10 @@ def seguir_marcos():
     for _, ident in MARCOS_ANTERIORES[comun:]:
         A_LA_VISTA.pop(ident, None)
     MARCOS_ANTERIORES = actuales
-    return [(marco, ident, estados(marco, ident)) for marco, (_, ident) in zip(marcos, actuales)]
+    seguidos = [(marco, ident, estados(marco, ident)) for marco, (_, ident) in zip(marcos, actuales)]
+    for marco, _, vistos in seguidos:
+        marcar_nuevas(marco, vistos)
+    return seguidos
 
 
 def comentario_de(archivo, linea):
@@ -420,16 +497,14 @@ def salida():
         return ""
 
 
+def texto_de_puntero(pieza):
+    if pieza.apunta == 0:
+        return "NULL"
+    return pieza.funcion if pieza.funcion is not None else letra(pieza.apunta)
+
+
 def a_json(pieza, destinos):
-    if pieza.apunta is not None:
-        if pieza.apunta == 0:
-            valor = "NULL"
-        elif pieza.funcion is not None:
-            valor = pieza.funcion
-        else:
-            valor = letra(pieza.apunta)
-    else:
-        valor = pieza.valor
+    valor = texto_de_puntero(pieza) if pieza.apunta is not None else pieza.valor
     return {
         "id": pieza.id,
         "nombre": pieza.nombre,
@@ -444,20 +519,33 @@ def a_json(pieza, destinos):
     }
 
 
-def grabar_instante(rangos, globales):
+def principio_del_monton():
+    with open(f"/proc/{gdb.selected_inferior().pid}/maps", encoding="ascii") as mapas:
+        for linea in mapas:
+            if linea.rstrip().endswith("[heap]"):
+                inicio, fin = linea.split(" ")[0].split("-")
+                return int(inicio, 16), int(fin, 16)
+    return 0, 0
+
+
+def grabar_instante(rangos, globales, devuelto):
     leer_registro()
+    monton = principio_del_monton()
     hilo = gdb.selected_thread()
-    pila = []
-    todas = []
-    for marco, ident, vistos in seguir_marcos():
-        datos = datos_del_marco(marco, ident, vistos)
-        pila.append((ident, marco.name(), marco.find_sal().line, datos))
-        todas.extend(datos)
+    seguidos = seguir_marcos()
+    origen = sitio_del_marco(seguidos[0][0])[0]
+    por_marco = [datos_del_marco(marco, vistos, origen) for marco, _, vistos in seguidos]
+    sitios = tramos_y_guardados([marco for marco, _, _ in seguidos], por_marco)
+    pila = [
+        (ident, marco.name(), marco.find_sal().line, datos, tramo, guardados)
+        for (marco, ident, _), datos, (tramo, guardados) in zip(seguidos, por_marco, sitios)
+    ]
+    todas = [dato for datos in por_marco for dato in datos]
     por_seccion = regiones(globales, rangos)
     for datos in por_seccion.values():
         todas.extend(datos)
     for bloque in BLOQUES:
-        bloque.tipo, bloque.contenido = None, []
+        bloque.contenido = []
     dar_tipo(todas)
     constantes = cadenas(todas + [dato for bloque in BLOQUES for dato in bloque.contenido], rangos)
     if constantes:
@@ -465,10 +553,12 @@ def grabar_instante(rangos, globales):
 
     # Cada puntero, a la pieza más grande que empieza donde apunta o, si no, a la más pequeña que lo contiene.
     intervalos = []
+    textos = {}
     for dato in todas + constantes:
         for parte, profundidad in dato.todas():
             if parte.direccion is not None:
                 intervalos.append((parte.direccion, parte.direccion + parte.bytes, parte.id, profundidad, 1))
+                textos.update({parte.id: parte.direccion} if es_texto(parte.tipo_real) else {})
     for bloque in BLOQUES:
         vivo_ = 1 if bloque.estado == "reservado" else 0
         intervalos.append((bloque.direccion, bloque.direccion + bloque.bytes, bloque.id, -1, vivo_))
@@ -476,6 +566,7 @@ def grabar_instante(rangos, globales):
             for parte, profundidad in dato.todas():
                 if parte.direccion is not None:
                     intervalos.append((parte.direccion, parte.direccion + parte.bytes, parte.id, profundidad, vivo_))
+                    textos.update({parte.id: parte.direccion} if es_texto(parte.tipo_real) else {})
 
     def destinos(direccion):
         exactos = [i for i in intervalos if i[0] == direccion]
@@ -483,7 +574,9 @@ def grabar_instante(rangos, globales):
             return max(exactos, key=lambda i: (i[4], i[1] - i[0], -i[3]))[2]
         dentro = [i for i in intervalos if i[0] < direccion < i[1]]
         if dentro:
-            return min(dentro, key=lambda i: (-i[4], i[1] - i[0]))[2]
+            ident = min(dentro, key=lambda i: (-i[4], i[1] - i[0]))[2]
+            # Un array de char no lleva partes: se dice a qué carácter apunta.
+            return f"{ident}[{direccion - textos[ident]}]" if ident in textos else ident
         return None
 
     marco_actual = gdb.selected_frame()
@@ -497,8 +590,15 @@ def grabar_instante(rangos, globales):
                 "archivo": archivo,
                 "linea": linea_actual,
                 "pila": [
-                    {"id": ident, "funcion": funcion, "linea": linea, "datos": [a_json(dato, destinos) for dato in datos]}
-                    for ident, funcion, linea, datos in pila
+                    {
+                        "id": ident,
+                        "funcion": funcion,
+                        "linea": linea,
+                        "tramo": tramo,
+                        "guardados": guardados,
+                        "datos": [a_json(dato, destinos) for dato in datos],
+                    }
+                    for ident, funcion, linea, datos, tramo, guardados in pila
                 ],
             }
         ],
@@ -514,12 +614,14 @@ def grabar_instante(rangos, globales):
         "dinamica": [
             {
                 "id": bloque.id,
+                **({"desplazamiento": bloque.direccion - monton[0]} if monton[0] <= bloque.direccion < monton[1] else {}),
                 "bytes": bloque.bytes,
                 "estado": bloque.estado,
                 "contenido": [a_json(dato, destinos) for dato in bloque.contenido] if bloque.estado == "reservado" else [],
             }
             for bloque in BLOQUES
         ],
+        **({"devuelto": {"marco": devuelto.marco, "valor": texto_de_puntero(devuelto) if devuelto.apunta is not None else devuelto.valor, "apuntaA": destinos(devuelto.apunta) if devuelto.apunta else None}} if devuelto is not None else {}),
         "salida": salida(),
         "comentario": comentario_de(archivo, linea_actual),
     }
@@ -533,32 +635,106 @@ def se_graba(marco):
     return archivo not in LINEAS or sal.line in LINEAS[archivo]
 
 
+DEVOLVIBLES = (gdb.TYPE_CODE_INT, gdb.TYPE_CODE_CHAR, gdb.TYPE_CODE_BOOL, gdb.TYPE_CODE_ENUM, gdb.TYPE_CODE_PTR, gdb.TYPE_CODE_FLT)
+
+
+class AlVolver(gdb.FinishBreakpoint):
+    """
+    Para el programa nada más volver una función, a mitad de la línea que la llamó. `step` no lo hace: sigue
+    hasta la línea siguiente, y entonces ya no se sabe qué devolvió ni que hubo un momento sin ese marco.
+    """
+
+    ultimo = None
+
+    def __init__(self, marco, ident):
+        super().__init__(marco, internal=True)
+        self.ident = ident
+
+    def stop(self):
+        valor = self.return_value
+        AlVolver.ultimo = None
+        if valor is not None and valor.type.strip_typedefs().code in DEVOLVIBLES:
+            AlVolver.ultimo = Pieza("", "", valor, 0, "vivo")
+            AlVolver.ultimo.marco = self.ident
+        return True
+
+    def out_of_scope(self):
+        pass
+
+
+VIGILADOS = set()
+
+
+def vigilar_vueltas():
+    """Pone la parada de la vuelta a los marcos que acaban de nacer."""
+    for marco, (_, ident) in zip(reversed(list(nuestros())), MARCOS_ANTERIORES):
+        if ident not in VIGILADOS:
+            VIGILADOS.add(ident)
+            if marco.older() is not None and es_nuestro(marco.older()):
+                AlVolver(marco, ident)
+
+
+FINAL = {}
+
+
+def al_salir(suceso):
+    FINAL["codigo"] = getattr(suceso, "exit_code", None)
+
+
+def al_parar(suceso):
+    if isinstance(suceso, gdb.SignalEvent) and suceso.stop_signal != "SIGTRAP":
+        FINAL["senal"] = suceso.stop_signal
+
+
+def desenlace():
+    if "senal" in FINAL:
+        return {"clase": "muere-por", "senal": FINAL["senal"]}
+    if FINAL.get("codigo") is not None:
+        return {"clase": "termina", "codigo": FINAL["codigo"]}
+    return {"clase": "se-corta"}
+
+
 def grabar():
+    gdb.events.exited.connect(al_salir)
+    gdb.events.stop.connect(al_parar)
     gdb.execute("break main", to_string=True)
     gdb.execute(f"run > {CONFIGURACION['salida']} 2>&1", to_string=True)
     rangos = secciones()
     globales = simbolos_globales()
     instantes = []
-    while vivo() and len(instantes) < LIMITE:
+    devuelto = None
+    while vivo() and len(instantes) < LIMITE and "senal" not in FINAL:
         marco = gdb.selected_frame()
         if es_nuestro(marco):
             if se_graba(marco):
-                instantes.append(grabar_instante(rangos, globales))
+                instantes.append(grabar_instante(rangos, globales, devuelto))
             else:
                 seguir_marcos()
+            vigilar_vueltas()
+        gdb.newest_frame().select()
+        AlVolver.ultimo = None
         try:
             gdb.execute("step", to_string=True)
         except gdb.error:
             break
-        while vivo() and not es_nuestro(gdb.selected_frame()):
+        while vivo() and not es_nuestro(gdb.selected_frame()) and "senal" not in FINAL:
             try:
                 gdb.execute("finish", to_string=True)
             except gdb.error:
                 break
+        devuelto = AlVolver.ultimo
     if vivo():
         gdb.execute("kill", to_string=True)
     with open(CONFIGURACION["resultado"], "w", encoding="utf-8") as resultado:
-        json.dump({"instantes": instantes}, resultado, ensure_ascii=False)
+        json.dump({"instantes": instantes, "desenlace": desenlace()}, resultado, ensure_ascii=False)
+
+
+def nuestros():
+    marco = gdb.newest_frame()
+    while marco is not None:
+        if es_nuestro(marco):
+            yield marco
+        marco = marco.older()
 
 
 grabar()

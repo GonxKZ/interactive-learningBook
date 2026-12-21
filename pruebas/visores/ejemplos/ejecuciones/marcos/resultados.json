@@ -1,7 +1,7 @@
 {
   "id": "ejecuciones/marcos",
   "huella": "b2c682d41931265612374d7e420cd4da5f03ebb7aafa919a56ab99b5c605090a",
-  "ejecutado": "2026-12-16T04:07:59.589Z",
+  "ejecutado": "2026-12-21T22:52:20.988Z",
   "herramientas": {
     "gcc": "15.2.0"
   },

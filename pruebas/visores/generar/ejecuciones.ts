@@ -83,8 +83,8 @@ function grabar(id: string, biblioteca: string): void {
       resultado: join(carpeta, '.grabacion.json'),
     });
     ejecutar('gdb', ['-nx', '-batch', '-x', join(AQUI, 'grabar.py')], carpeta, { GRABAR });
-    const { instantes } = z
-      .strictObject({ instantes: z.unknown() })
+    const { instantes, desenlace } = z
+      .strictObject({ instantes: z.unknown(), desenlace: z.unknown() })
       .parse(JSON.parse(readFileSync(join(carpeta, '.grabacion.json'), 'utf8')));
     const ejecucion = esquemaDeEjecucion.parse({
       id,
@@ -92,6 +92,7 @@ function grabar(id: string, biblioteca: string): void {
       generado: new Date().toISOString(),
       herramientas: { gcc: version('gcc', '-dumpfullversion'), gdb: version('gdb', '--version') },
       instantes,
+      desenlace,
     });
     writeFileSync(join(origen, 'ejecucion.json'), `${JSON.stringify(ejecucion)}\n`);
     process.stdout.write(`✓ ${id}: ${ejecucion.instantes.length} instantes\n`);

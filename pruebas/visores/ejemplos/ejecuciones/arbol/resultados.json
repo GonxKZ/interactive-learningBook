@@ -1,0 +1,18 @@
+{
+  "id": "ejecuciones/arbol",
+  "huella": "43c0dfbd8805f0ad68710a98f441df7b60e9d5d6bda762d5fd4bdf0148281689",
+  "ejecutado": "2026-12-21T22:52:20.176Z",
+  "herramientas": {
+    "gcc": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O0 arbol.c -o arbol && ./arbol",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 20 30 40 50 60 \n",
+      "errores": ""
+    }
+  ]
+}

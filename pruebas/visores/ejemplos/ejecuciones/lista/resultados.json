@@ -1,7 +1,7 @@
 {
   "id": "ejecuciones/lista",
   "huella": "e1574ef0a3b30edcf1dfe48f677fd8a012447d42226d588d077ce45b4e791384",
-  "ejecutado": "2026-12-16T04:07:59.498Z",
+  "ejecutado": "2026-12-21T22:52:20.849Z",
   "herramientas": {
     "gcc": "15.2.0"
   },

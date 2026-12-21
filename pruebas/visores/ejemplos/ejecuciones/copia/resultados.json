@@ -1,0 +1,18 @@
+{
+  "id": "ejecuciones/copia",
+  "huella": "dd4a48b96f63f18c801084e5f01d6f2929054fdc369da60b68834ff59359cce2",
+  "ejecutado": "2026-12-21T22:52:20.461Z",
+  "herramientas": {
+    "gcc": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O0 copia.c -o copia && ./copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Dennis Tennis\n",
+      "errores": ""
+    }
+  ]
+}

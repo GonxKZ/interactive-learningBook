@@ -17,6 +17,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 
 extern void *__libc_malloc(size_t);
@@ -25,6 +26,10 @@ extern void *__libc_realloc(void *, size_t);
 extern void __libc_free(void *);
 
 static int registro = -1;
+
+// Con esto se rellena lo que da malloc: así se sabe en qué parte de un bloque no ha escrito nadie todavía.
+// Tiene que ser la misma marca que en grabar.py.
+enum { MARCA = 0xa5 };
 
 static size_t hexadecimal(char *destino, uintptr_t numero) {
     char cifras[2 * sizeof numero];
@@ -77,7 +82,10 @@ __attribute__((constructor)) static void empezar(void) {
 
 void *malloc(size_t bytes) {
     void *bloque = __libc_malloc(bytes);
-    if (bloque != NULL) apuntar('M', bloque, bytes, __builtin_return_address(0), NULL);
+    if (bloque != NULL) {
+        apuntar('M', bloque, bytes, __builtin_return_address(0), NULL);
+        if (registro >= 0) memset(bloque, MARCA, bytes);
+    }
     return bloque;
 }
 

@@ -13,6 +13,13 @@ describe('parecido', () => {
     expect(parecido('monton', terminos)).toBeNull();
   });
 
+  it('dos letras vecinas al revés son una sola errata', () => {
+    expect(parecido('cahce', ['cache'])).toBe('cache');
+    expect(parecido('acbde', ['abcde'])).toBe('abcde');
+    expect(parecido('ab', ['ba'])).toBeNull();
+    expect(parecido('adcb', ['abcd'])).toBeNull();
+  });
+
   it('las tildes, las mayúsculas y los espacios no son erratas', () => {
     expect(parecido('Línea de caché', terminos)).toBe('linea-de-cache');
     expect(parecido('TLB', terminos)).toBe('tlb');

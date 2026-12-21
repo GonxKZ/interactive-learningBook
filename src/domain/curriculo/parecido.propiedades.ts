@@ -12,12 +12,13 @@ describe('parecido', () => {
     },
   );
 
-  test.prop([nombre, fc.nat(), fc.constantFrom('quitar', 'poner', 'cambiar')])(
+  test.prop([nombre, fc.nat(), fc.constantFrom('quitar', 'poner', 'cambiar', 'girar')])(
     'con una sola errata se encuentra',
     (bueno, sitio, errata) => {
-      const letras = [...bueno];
+      const letras = Array.from(bueno);
       const donde = sitio % letras.length;
       if (errata === 'quitar') letras.splice(donde, 1);
+      else if (errata === 'girar') letras.splice(donde, 2, ...letras.slice(donde, donde + 2).reverse());
       else letras.splice(donde, errata === 'cambiar' ? 1 : 0, '0');
       fc.pre(letras.length >= 4);
       expect(parecido(letras.join(''), [bueno])).toBe(bueno);

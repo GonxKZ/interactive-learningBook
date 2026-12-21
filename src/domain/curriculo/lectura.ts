@@ -12,6 +12,7 @@ import type { IdCapitulo, IdTermino } from '../compartido/identificadores.ts';
 import type { Elemento } from '../conexiones/conexiones.ts';
 import { capitulosDe } from './capitulo.ts';
 import type { PlanDeCapitulo, PlanDeVolumen } from './capitulo.ts';
+import { parecido } from './parecido.ts';
 
 /** Un tema que cabe en menos palabras es una frase de otro tema. */
 export const PALABRAS_MINIMAS_POR_TEMA = 80;
@@ -81,6 +82,8 @@ interface Conocimiento {
   readonly adelantado: boolean;
   /** Este mismo capítulo lo define más abajo. */
   readonly definidoDespues: boolean;
+  /** Si ningún capítulo lo construye, el término que sí existe y se escribe casi igual. */
+  readonly cercano: string | null;
 }
 
 const QUE_HACE = { usa: 'da por sabido', adelanta: 'adelanta', consulta: 'enlaza' } as const;
@@ -107,7 +110,7 @@ function paraAdelantar(
 type Diagnostico = Pick<Hueco, 'que' | 'arreglo'>;
 
 function huecoDe(uso: Uso, aqui: IdCapitulo, conocimiento: Conocimiento): Diagnostico | null {
-  const { responsable, construido, adelantado, definidoDespues } = conocimiento;
+  const { responsable, construido, adelantado, definidoDespues, cercano } = conocimiento;
   switch (uso.clase) {
     case 'define': {
       const { termino } = uso;
@@ -157,7 +160,7 @@ function huecoDe(uso: Uso, aqui: IdCapitulo, conocimiento: Conocimiento): Diagno
       if (responsable === undefined) {
         return {
           que: `${QUE_HACE[uso.clase]} «${termino}», que ningún capítulo construye`,
-          arreglo: COMPRUEBA_EL_IDENTIFICADOR,
+          arreglo: cercano === null ? COMPRUEBA_EL_IDENTIFICADOR : `Quizá querías escribir «${cercano}»`,
         };
       }
       if (uso.clase === 'usa' && !construido && !adelantado) {
@@ -202,6 +205,7 @@ function huecosDelTexto(
       construido: construidos.has(termino) || (responsable !== undefined && pendientes.has(responsable)),
       adelantado: adelantados.has(termino),
       definidoDespues: (ultimaDefinicion.get(termino) ?? -1) > indice,
+      cercano: responsable === undefined ? parecido(termino, dueno.keys()) : null,
     });
     if (uso.clase === 'define' && responsable === texto.capitulo) construidos.add(termino);
     if (uso.clase === 'adelanta') adelantados.add(termino);

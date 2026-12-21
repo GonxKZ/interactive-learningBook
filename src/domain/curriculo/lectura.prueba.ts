@@ -313,6 +313,12 @@ describe('cada hueco, con su sitio y su arreglo', () => {
     ]);
   });
 
+  it('de un término mal escrito se propone el que sí existe', () => {
+    expect(sitio(plan, [texto(bit, [define('bit'), usa('bits')])]).map(({ arreglo }) => arreglo)).toEqual([
+      'Quizá querías escribir «bit»',
+    ]);
+  });
+
   it('definir antes de que llegue su capítulo, o lo que nadie construye, tiene otro arreglo', () => {
     const textos = [
       texto(bit, [define('bit'), define('byte'), usa('bit')]),

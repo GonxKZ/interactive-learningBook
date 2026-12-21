@@ -11,18 +11,24 @@ function sinAdornos(nombre: string): string {
     .replace(/[\s_]+/gu, '-');
 }
 
-/** Letras que hay que poner, quitar o cambiar para pasar de un nombre al otro. */
+/** Erratas que separan un nombre del otro: letras de más, de menos, cambiadas o con dos vecinas al revés. */
 function distancia(uno: string, otro: string): number {
-  let anterior = Array.from({ length: otro.length + 1 }, (_, columna) => columna);
+  let previa: readonly number[] = [];
+  let anterior: readonly number[] = Array.from({ length: otro.length + 1 }, (_, columna) => columna);
   for (let fila = 1; fila <= uno.length; fila += 1) {
     const actual = [fila];
     for (let columna = 1; columna <= otro.length; columna += 1) {
-      const cambiar = (anterior[columna - 1] ?? 0) + (uno[fila - 1] === otro[columna - 1] ? 0 : 1);
+      const [letra, esta] = [uno[fila - 1], otro[columna - 1]];
+      const cambiar = (anterior[columna - 1] ?? 0) + (letra === esta ? 0 : 1);
       const quitar = (anterior[columna] ?? 0) + 1;
       const poner = (actual[columna - 1] ?? 0) + 1;
-      actual.push(Math.min(cambiar, quitar, poner));
+      const alReves =
+        fila > 1 && columna > 1 && letra === otro[columna - 2] && esta === uno[fila - 2]
+          ? (previa[columna - 2] ?? 0) + 1
+          : Infinity;
+      actual.push(Math.min(cambiar, quitar, poner, alReves));
     }
-    anterior = actual;
+    [previa, anterior] = [anterior, actual];
   }
   return anterior[otro.length] ?? 0;
 }

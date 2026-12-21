@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { haCambiado, registrar } from './motor.ts';
-import type { FichaDeLaboratorio, Laboratorio, PiezaViva } from './motor.ts';
+import { haCambiado, idsDeMesas, registrar } from './motor.ts';
+import type { FichaDeMesa, Mesa, PiezaViva, Prediccion } from './motor.ts';
 
-const ficha = (id: FichaDeLaboratorio['id']): FichaDeLaboratorio => ({
+const ficha = (id: FichaDeMesa['id']): FichaDeMesa => ({
   id,
   titulo: id,
   resumen: 'r',
@@ -11,13 +11,15 @@ const ficha = (id: FichaDeLaboratorio['id']): FichaDeLaboratorio => ({
   fuentes: [{ recurso: 'r', lugar: '§1' }],
 });
 
-const contador: Laboratorio<{ desde: number }, number, 'sumar', string> = {
-  ficha: ficha('lab01'),
+const contador: Mesa<{ desde: number }, number, 'sumar', string> = {
+  ficha: ficha('lab01/contador'),
   motor: {
-    id: 'lab01',
+    id: 'lab01/contador',
     iniciar: ({ desde }) => desde,
     reducir: (estado) => ({ estado: estado + 1, sucesos: ['sube'] }),
     siguiente: (estado) => (estado < 3 ? 'sumar' : null),
+    describir: () => 'Suma uno',
+    reloj: { momento: (estado) => estado * 10, describir: (momento) => `${momento} ms` },
     narrar: (texto) => ({ texto }),
     piezas: () => ['cuenta'],
     examinar: () => null,
@@ -28,14 +30,15 @@ const contador: Laboratorio<{ desde: number }, number, 'sumar', string> = {
   ],
 };
 
-const letras: Laboratorio<string, readonly string[], { letra: string }, number> = {
+const letras: Mesa<string, readonly string[], { letra: string }, number> = {
   ficha: ficha('ins-letras'),
   motor: {
     id: 'ins-letras',
     iniciar: (letra) => [letra],
     reducir: (estado, { letra }) => ({ estado: [...estado, letra], sucesos: [estado.length] }),
     siguiente: (estado) => (estado.length < 2 ? { letra: 'b' } : null),
-    narrar: (suceso) => ({ texto: String(suceso) }),
+    describir: ({ letra }) => `Escribe ${letra}`,
+    narrar: (suceso) => ({ texto: String(suceso), piezas: [String(suceso)] }),
     piezas: (estado) => estado,
     examinar: () => null,
     invariantes: [],
@@ -45,11 +48,11 @@ const letras: Laboratorio<string, readonly string[], { letra: string }, number> 
   ],
 };
 
-describe('registro de laboratorios', () => {
+describe('registro de mesas', () => {
   it('motores con estados distintos conviven en una lista y se usan sin perder los tipos', () => {
     const registro = [registrar(contador), registrar(letras)];
-    const finales = registro.map((registrado) =>
-      registrado.usar(({ motor, escenarios: [escenario] }) => {
+    const finales = registro.map((registrada) =>
+      registrada.usar(({ motor, escenarios: [escenario] }) => {
         let estado = motor.iniciar(escenario.configuracion);
         for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
           ({ estado } = motor.reducir(estado, accion));
@@ -58,7 +61,12 @@ describe('registro de laboratorios', () => {
       }),
     );
     expect(finales).toEqual(['3', '["a","b"]']);
-    expect(registro.map((registrado) => registrado.ficha.id)).toEqual(['lab01', 'ins-letras']);
+    expect(registro.map((registrada) => registrada.ficha.id)).toEqual(['lab01/contador', 'ins-letras']);
+  });
+
+  it('un laboratorio nombra sus mesas por la carpeta en la que viven', () => {
+    const laboratorio = { id: 'lab02', titulo: 'T', resumen: 'R', mesas: ['cache', 'coherencia'] } as const;
+    expect(idsDeMesas(laboratorio)).toEqual(['lab02/cache', 'lab02/coherencia']);
   });
 });
 
@@ -101,5 +109,23 @@ describe('¿ha cambiado una pieza?', () => {
     expect(haCambiado(null, objeto)).toBe(true);
     expect(haCambiado(objeto, null)).toBe(true);
     expect(haCambiado(null, null)).toBe(false);
+  });
+});
+
+describe('tipos de predicción según las historias', () => {
+  it('con «las-dos-historias» garantiza ambos finales sin comprobar si el segundo existe', () => {
+    const prediccion: Prediccion<number> = {
+      pregunta: '¿Cuál acaba más alto?',
+      opciones: ['La primera', 'La segunda'],
+      segun: 'las-dos-historias',
+      correcta: ([primera, segunda]) => (primera.estado >= segunda.estado ? 0 : 1),
+      explicacion: ([primera, segunda]) => `Acaban en ${primera.estado} y ${segunda.estado}.`,
+    };
+    const finales = [
+      { estado: 2, terminada: true },
+      { estado: 5, terminada: true },
+    ] as const;
+    expect(prediccion.correcta(finales)).toBe(1);
+    expect(prediccion.explicacion(finales)).toBe('Acaban en 2 y 5.');
   });
 });

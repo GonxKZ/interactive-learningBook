@@ -12,17 +12,19 @@ Este programa escribe un número, ese número más uno y si el segundo es mayor 
   <Opcion salida="2147483647 + 1 = -2147483648, ¿es mayor? no">`2147483647 + 1 = -2147483648, ¿es mayor? no`</Opcion>
   <Opcion salida="2147483647 + 1 = -2147483648, ¿es mayor? sí">`2147483647 + 1 = -2147483648, ¿es mayor? sí`</Opcion>
   <Respuesta>
-  La suma sale negativa y, en la misma línea, el programa asegura que ese número negativo es mayor que 2147483647.
-  </Respuesta>
-</Predice>
+
+La suma sale negativa y, en la misma línea, el programa asegura que ese número negativo es mayor que 2147483647.
 
 <Salida ejemplo="enteros/uno-mas" paso="gcc" />
 
-Con Clang y sin optimizar, el mismo archivo da otra respuesta:
+Con Clang y sin optimizar, el mismo archivo contesta otra cosa:
 
 <Salida ejemplo="enteros/uno-mas" paso="clang-sin-optimizar" />
 
-Ninguno de los dos compiladores se ha equivocado, porque el error está en el programa. En 2007 alguien abrió en GCC un informe titulado «assert(int+100 > int) optimized away», ya que la comprobación que había escrito para detectar una suma que no cabe había desaparecido al optimizar, y aquello acabó en una discusión agria entre programadores de C y desarrolladores de GCC <F id="06-2013-wang-et-al-optimization-safe-systems-stack" en="§2.2 y ref. 17" />.
+  </Respuesta>
+</Predice>
+
+GCC y Clang no se ponen de acuerdo sobre este archivo, y ninguno de los dos se ha equivocado, porque el error está en el programa. En 2007 alguien abrió en GCC un informe titulado «assert(int+100 > int) optimized away», ya que la comprobación que había escrito para detectar una suma que no cabe había desaparecido al optimizar, y aquello acabó en una discusión agria entre programadores de C y desarrolladores de GCC <F id="06-2013-wang-et-al-optimization-safe-systems-stack" en="§2.2 y ref. 17" />.
 
 Para saber quién llevaba razón hacen falta dos cosas que suelen contarse mezcladas. Una es cómo guarda un número una máquina que solo dispone de ceros y unos, y qué le pasa entonces a una cuenta que no cabe. La otra es qué promete C sobre esa cuenta. Promete bastante menos de lo que hace la máquina.
 
@@ -155,7 +157,11 @@ Para ver qué pasa al llegar al último número conviene tener pocos. C23 deja e
   <Opcion salida="14 15 15 15">15 15 15 15</Opcion>
   <Opcion salida="14 15 0 1">0 1 2 3</Opcion>
   <Respuesta>
-  15 es 1111. Al sumarle uno hace falta un quinto bit, que no existe, y los cuatro que quedan son 0000.
+
+15 es 1111. Al sumarle uno hace falta un quinto bit, que no existe, y los cuatro que quedan son 0000.
+
+<Salida ejemplo="enteros/cuatro-bits" paso="gcc" />
+
   </Respuesta>
 </Predice>
 
@@ -168,7 +174,7 @@ En binario se suma como en el papel, columna a columna, y lo único que cambia e
    10000
 ```
 
-El 1 de la izquierda pesa 16 y se pierde. Queda la suma menos 16, o sea, el resto de dividirla entre 16. Con $n$ bits pasa lo mismo con $2^n$, y a sumar así, quedándose con el resto, se le llama aritmética *módulo* $2^n$. 12 + 9 son 21 y, con cuatro bits, 5.
+El 1 de la izquierda pesa 16 y se pierde, así que queda la suma menos 16, o sea, el resto de dividirla entre 16. Con $n$ bits pasa lo mismo con $2^n$, y a sumar así, quedándose con el resto, se le llama aritmética *módulo* $2^n$. 12 + 9 son 21 y, con cuatro bits, 5.
 
 Un <Define id="entero-sin-signo">entero sin signo</Define> reparte sus $2^n$ patrones entre los números de 0 a $2^n - 1$. En C son `unsigned char`, `unsigned short`, `unsigned int` (que se puede escribir `unsigned` a secas), `unsigned long` y `unsigned long long`. <Epi c="norma">Dar la vuelta es su comportamiento definido</Epi>, igual en todas las máquinas, y la norma llega a decir que una cuenta sin signo no puede desbordarse porque el resultado se reduce módulo $2^n$ <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.5, párr. 11" />.
 
@@ -308,11 +314,13 @@ Las banderas también sirven para comparar. Para saber si $a < b$, el procesador
   <Opcion salida="restando, -100 es menor que 100">Que −100 es menor que 100</Opcion>
   <Opcion salida="restando, -100 es mayor que 100">Que −100 es mayor que 100</Opcion>
   <Respuesta>
-  −100 − 100 son −200, que no cabe en ocho bits. Queda −200 + 256 = 56, y 56 no es negativo.
-  </Respuesta>
-</Predice>
+
+−100 − 100 son −200, que no cabe en ocho bits. Queda −200 + 256 = 56, y 56 no es negativo.
 
 <Salida ejemplo="enteros/el-que-compara-restando" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
 
 Cuando la resta desborda, el signo sale al revés. Por eso la instrucción de x86 que salta si el primero es menor pide que SF y OF sean distintas, porque o el resultado es negativo de verdad o ha salido positivo por un desbordamiento <F id="intel-2025-sdm-vol2a" en="«Jcc», pág. 3-491" />. Para números sin signo hay otra que mira solo CF. El error de nuestra función tiene solera. En 1975, el compilador de C para GCOS comparaba los `int` restando, y el manual lo daba entre los fallos conocidos con un aviso, «la diferencia no debe desbordar» <F id="05-1975-ritchie-c-reference-manual" en="apéndice 2, A.2" />.
 
@@ -330,7 +338,7 @@ Multiplicar también comparte bits entre las dos lecturas, aunque no todos. El p
 
 <Desarrolla tema="extension-de-signo" />
 
-Tienes un byte con `11111011` y lo quieres en un registro de 32 bits. Hay 24 huecos nuevos a la izquierda y algo hay que poner en ellos.
+Tienes un byte con `11111011` y lo quieres en un registro de 32 bits. A la izquierda quedan 24 huecos. ¿Con qué se rellenan?
 
 <Laboratorio id="lab01" escena="enteros/al-ensanchar" />
 
@@ -422,7 +430,13 @@ Este programa quiere saber si está encendido el bit de escribir. Los permisos s
   <Opcion salida="puedes escribir">`puedes escribir`</Opcion>
   <Opcion salida="denegado">`denegado`</Opcion>
   <Respuesta>
-  C calcula el `==` antes que el `&`. `0b010 == 0b010` es cierto, o sea, 1, y lo que queda es `0b110 & 1`, que es 0. Hay que escribir `(permisos & 0b010) == 0b010`.
+
+C calcula el `==` antes que el `&`. `0b010 == 0b010` es cierto, o sea, 1, y lo que queda es `0b110 & 1`, que es 0. Hay que escribir `(permisos & 0b010) == 0b010`.
+
+<Salida ejemplo="enteros/precedencia" paso="ejecutar" />
+
+La segunda línea son `0b110 & 0b001` y `0b110 && 0b001`, los de antes.
+
   </Respuesta>
 </Predice>
 
@@ -430,7 +444,7 @@ Compilado así no avisa nadie. Con `-Wall`, GCC sugiere los paréntesis:
 
 <Salida ejemplo="enteros/precedencia" paso="avisar" />
 
-Dennis Ritchie contó de dónde viene esta rareza. B, el lenguaje anterior a C, no tenía `&&`. Usaba `&` para las dos cosas, y en `if (a==b & c)` convenía que el `==` fuera antes. Cuando C separó los dos operadores, dejó `&` donde estaba para que convertir los programas de B costara menos. Veinte años después, Ritchie reconocía que habría sido preferible moverlo <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="«Neonatal C»" />. Python sí lo hizo, y allí las comparaciones van detrás <F id="09-2026-python-library-stdtypes" en="Bitwise Operations on Integer Types" />.
+Dennis Ritchie contó de dónde viene esta rareza. B, el lenguaje anterior a C, no tenía `&&` y usaba `&` para las dos cosas, y en `if (a==b & c)` convenía que el `==` fuera antes. Cuando C separó los dos operadores, dejó `&` donde estaba para que convertir los programas de B costara menos. Veinte años después, Ritchie reconocía que habría sido preferible moverlo <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="«Neonatal C»" />. Python sí lo hizo, y allí las comparaciones van detrás <F id="09-2026-python-library-stdtypes" en="Bitwise Operations on Integer Types" />.
 
 ## Dividir enteros redondea hacia el cero, y una vez no cabe
 
@@ -450,13 +464,15 @@ Para saber si un número es impar se mira lo que sobra al dividirlo entre dos, y
   <Opcion salida="impares entre -3 y 3: 2">2</Opcion>
   <Opcion salida="impares entre -3 y 3: 0">0</Opcion>
   <Respuesta>
-  Con los negativos impares el resto es −1, no 1, así que se queda sin contar −3 y −1.
-  </Respuesta>
-</Predice>
+
+Con los negativos impares el resto es −1, no 1, así que se queda sin contar −3 y −1.
 
 <Salida ejemplo="enteros/impares" paso="ejecutar" />
 
-−7 entre 2 son −3,5 y hay que elegir un entero. <Epi c="norma">C quita los decimales, lo que redondea hacia el cero</Epi>, y da −3. El resto no se elige. Tiene que cumplirse que `(a / b) * b + a % b` es `a` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.6, párr. 6 y 7" />, y −3 · 2 son −6, así que sobra −1. En C, el resto sale con el signo del número que divides o es cero. La pregunta que funciona es `x % 2 != 0`.
+  </Respuesta>
+</Predice>
+
+Vuelve a −7 entre 2, que no da un entero y obliga a elegir uno. <Epi c="norma">C quita los decimales, lo que redondea hacia el cero</Epi>, y da −3. El resto no se elige. Tiene que cumplirse que `(a / b) * b + a % b` es `a` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.6, párr. 6 y 7" />, y −3 · 2 son −6, así que sobra −1. En C, el resto sale con el signo del número que divides o es cero. La pregunta que funciona es `x % 2 != 0`.
 
 Otros lenguajes redondean hacia abajo, y entonces el resto cambia. Python lo hace así <F id="09-2026-python-library-stdtypes" en="Numeric Types, nota 1" />, con −4 de cociente y 1 de resto:
 
@@ -512,13 +528,15 @@ Este programa vuelve a pasarse del máximo, ahora con `uint8_t`, el hermano sin 
   <Opcion salida="a + 1 = 256">`a + 1 = 256`</Opcion>
   <Opcion salida="a + 1 = 255">`a + 1 = 255`</Opcion>
   <Respuesta>
-  Antes de sumar, C convierte `a` en `int`, donde 256 cabe de sobra. Los ocho bits vuelven a contar cuando el resultado se guarda en `a`.
-  </Respuesta>
-</Predice>
+
+Antes de sumar, C convierte `a` en `int`, donde 256 cabe de sobra. Los ocho bits vuelven a contar cuando el resultado se guarda en `a`.
 
 <Salida ejemplo="enteros/promociones" paso="ejecutar" />
 
-<Epi c="norma">C no hace cuentas con enteros más estrechos que `int`</Epi>. Si todos los valores del tipo caben en un `int`, convierte cada operando en `int` antes de operar, y si no, en `unsigned int` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.1, párr. 2" />. Se llama *promoción entera*, y alcanza a `char`, a `short` y a `uint8_t`. (El `unsigned _BitInt(4)` de antes está exento, y por eso daba la vuelta.) También explica la tercera línea. `~b` invierte los 32 bits del `int` en que se ha convertido `b`, y los 24 de arriba salen a 1. Para quedarte con ocho, `(uint8_t)~b`.
+  </Respuesta>
+</Predice>
+
+<Epi c="norma">C no hace cuentas con enteros más estrechos que `int`</Epi>. Si todos los valores del tipo caben en un `int`, convierte cada operando en `int` antes de operar, y si no, en `unsigned int` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.1, párr. 2" />. Es la *promoción entera*. Alcanza a `char`, a `short` y a `uint8_t`. (El `unsigned _BitInt(4)` de antes está exento, y por eso daba la vuelta.) También explica que `~b` no sea `11110000`. Invierte los 32 bits del `int` en que se ha convertido `b`, y los 24 de arriba salen a 1. Para quedarte con ocho, escribe `(uint8_t)~b`.
 
 Después, si los dos operandos no son del mismo tipo, C los lleva a uno común <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.8" />:
 
@@ -555,7 +573,7 @@ Ya puedes volver al primer programa. El procesador suma uno a `0x7fffffff`, le q
 
 La norma de C dedica una sola frase a lo que pasa cuando el resultado de una operación no se puede representar en su tipo. <Epi c="norma">El comportamiento no está definido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 5" />. Los enteros sin signo se libran porque para ellos la vuelta es el resultado. Para un `int` no hay vuelta que valga, haga lo que haga el procesador, y cuando un programa se mete en un comportamiento indefinido la norma ya no le exige nada al compilador <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.5.3" />.
 
-Ponte en el lugar del compilador ante `x + 1 > x`, y razona por casos, como propone John Regehr con esta misma línea <F id="04-guia_curso-2010-regehr-ub" en="«Type 2 Functions»" />. Si `x` es cualquier `int` menos el mayor, la respuesta es sí. Si es el mayor, ninguna respuesta está mal, porque la norma no pide nada. Contestar que sí vale en los dos casos, y para eso no hace falta ni mirar `x`. La función `crece`, que solo contiene `return x + 1 > x;`, se queda en esto:
+Ponte en el lugar del compilador ante `x + 1 > x`, y razona por casos, como propone John Regehr con esta misma línea <F id="04-guia_curso-2010-regehr-ub" en="«Type 2 Functions»" />. Si `x` es cualquier `int` menos el mayor, la respuesta es sí, y si es el mayor no hay respuesta mala, porque la norma no pide nada. Contestar que sí vale en los dos casos, y para eso no hace falta ni mirar `x`. La función `crece`, que solo contiene `return x + 1 > x;`, se queda en esto:
 
 <Salida ejemplo="enteros/uno-mas" paso="ensamblador" />
 
@@ -590,11 +608,13 @@ Quieres sumar 100 a un `int` y avisar si no cabe. Hace un rato has visto una com
   <Opcion salida="2147483647 + 100 no cabe">`2147483647 + 100 no cabe`</Opcion>
   <Opcion salida="2147483647 + 100 = -2147483549">`2147483647 + 100 = -2147483549`</Opcion>
   <Respuesta>
-  Con enteros sin signo la comprobación era buena. Con `int`, `x + 100 < x` solo puede ser cierto si la suma ha desbordado, y ese caso no cuenta, así que GCC lo da por falso y borra el `if`.
-  </Respuesta>
-</Predice>
+
+Con enteros sin signo la comprobación era buena. Con `int`, `x + 100 < x` solo puede ser cierto si la suma ha desbordado, y ese caso no cuenta, así que GCC lo da por falso y borra el `if`.
 
 <Salida ejemplo="enteros/comprobar" paso="tarde" />
+
+  </Respuesta>
+</Predice>
 
 Es la misma idea del informe de 2007. Quien la probara sin optimizar no vería nada raro, porque con `-O0` los dos compiladores la respetan y el programa avisa. Para cazarla está el detector de comportamiento indefinido que llevan los dos. Con `-fsanitize=undefined`, el compilador añade comprobaciones propias a estas operaciones y el programa se queja en cuanto una se pasa (de paso, GCC deja de borrar el `if`, y por eso aquí sí sale «no cabe»):
 

@@ -1,0 +1,20 @@
+{
+  "id": "muestras/carrera",
+  "titulo": "Dos hilos y un contador",
+  "archivos": ["contador.c"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar con el detector de carreras",
+      "orden": "gcc -std=c23 -g -O1 -fsanitize=thread contador.c -o contador",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "./contador",
+      "espera": { "clase": "detectado-por", "herramienta": "thread", "aviso": "data race" }
+    }
+  ],
+  "determinista": false
+}

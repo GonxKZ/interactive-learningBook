@@ -1,0 +1,18 @@
+{
+  "id": "muestras/traza",
+  "huella": "fbb01cae700144fc0ebabbe6693fdb0ad1fc94582a4cc1171b581f63a9b77bf8",
+  "ejecutado": "2026-12-16T02:29:37.856Z",
+  "herramientas": {
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 inventario.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "8.00\n",
+      "errores": "Traceback (most recent call last):\n  File \"inventario.py\", line 20, in <module>\n    print(f\"{total({'perno': 100, 'clavo': 20}):.2f}\")\n             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"inventario.py\", line 16, in total\n    return sum(precio(nombre) * cantidad for nombre, cantidad in pedido.items())\n  File \"inventario.py\", line 16, in <genexpr>\n    return sum(precio(nombre) * cantidad for nombre, cantidad in pedido.items())\n               ~~~~~~^^^^^^^^\n  File \"inventario.py\", line 12, in precio\n    return PRECIOS[nombre_real(nombre)]\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^\nKeyError: 'clavo'\n"
+    }
+  ]
+}

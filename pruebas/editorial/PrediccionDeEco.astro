@@ -1,0 +1,17 @@
+---
+/**
+ * Una predicción sobre lo que escribe `prueba/eco`, el ejemplo inventado de `evidencia.ts`. Con esos
+ * resultados acierta la segunda opción; sin ellos no se sabe.
+ */
+import Opcion from '../../src/ui/editorial/Opcion.astro';
+import Predice from '../../src/ui/editorial/Predice.astro';
+import Respuesta from '../../src/ui/editorial/Respuesta.astro';
+---
+
+<Predice id="eco" pregunta="¿Qué escribe `prueba/eco`?" ejemplo="prueba/eco" paso="ejecutar">
+  <Opcion salida="intentos 9">intentos 9</Opcion>
+  <Opcion salida="intentos 98">intentos 98</Opcion>
+  <Respuesta>
+    <p>La segunda línea dice 98.</p>
+  </Respuesta>
+</Predice>

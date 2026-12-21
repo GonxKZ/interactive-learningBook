@@ -1,0 +1,26 @@
+{
+  "id": "muestras/ensamblador",
+  "huella": "79d81c8cba56ce134076c4458c9e89718495e7c70a14d2c4ced6ed687cc3883e",
+  "ejecutado": "2026-12-16T02:29:40.281Z",
+  "herramientas": {
+    "gcc": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "montar",
+      "orden": "gcc -nostdlib -static salir.s -o salir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "./salir",
+      "codigoDeSalida": 3,
+      "senal": null,
+      "salida": "hola desde ensamblador\n",
+      "errores": ""
+    }
+  ]
+}

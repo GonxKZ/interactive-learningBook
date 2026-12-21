@@ -1,0 +1,14 @@
+{
+  "id": "muestras/cuda-error",
+  "titulo": "Una función del procesador dentro de un núcleo",
+  "archivos": ["escala.cu"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar con nvcc",
+      "orden": "nvcc -arch=sm_89 escala.cu -o escala",
+      "espera": { "clase": "no-compila", "diagnostico": "calling a __host__ function" }
+    }
+  ],
+  "determinista": true
+}

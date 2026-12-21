@@ -1,0 +1,165 @@
+---
+/**
+ * La ficha de un término: qué hacía falta nombrar, qué es exactamente, dónde deja de valer la explicación
+ * sencilla, con qué se confunde, cómo aparece en seis lenguajes, con qué se relaciona y dónde aparece.
+ */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import { LENGUAJES_COMPARADOS } from '#dominio/ontologia/termino.ts';
+import type { LenguajeComparado } from '#dominio/ontologia/termino.ts';
+import { vecindario } from '#dominio/ontologia/vecindario.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
+import { alcanceObligatorio } from '../alcance.ts';
+import { apariciones, nombrador, responsableDe } from '../consultas.ts';
+import CodigoDeFicha from '../en-linea/CodigoDeFicha.astro';
+import Fuentes from '../en-linea/Fuentes.astro';
+import Lugar from '../en-linea/Lugar.astro';
+import Responsable from '../en-linea/Responsable.astro';
+import Vecino from '../en-linea/Vecino.astro';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const alcance = alcanceObligatorio(Astro.locals, 'FichaDeTermino');
+const { contenido } = alcance.libro;
+const termino = contenido.terminos.get(id);
+if (termino === undefined) throw new Error(`No hay ningún término «${id}» del que hacer la ficha.`);
+
+const NOMBRES: Readonly<Record<LenguajeComparado, string>> = {
+  c: 'C',
+  cpp: 'C++',
+  java: 'Java',
+  python: 'Python',
+  rust: 'Rust',
+  cuda: 'CUDA',
+};
+const vecinos = vecindario(id, contenido.terminos.values());
+const responsable = responsableDe(contenido.plan, 'terminos', id);
+const MAXIMO_DE_LUGARES = 12;
+const lugares = apariciones(alcance.libro, `termino:${id}`);
+// Si solo sobra uno, se enseña: «y un lugar más» ocupa lo mismo que el propio lugar.
+const mostrados = lugares.length > MAXIMO_DE_LUGARES + 1 ? lugares.slice(0, MAXIMO_DE_LUGARES) : lugares;
+const resto = lugares.length - mostrados.length;
+const lenguajes = termino.lenguajes;
+const pagina = direccionDe(`termino:${id}`, import.meta.env.BASE_URL);
+const nombrar = nombrador(alcance.libro);
+---
+
+<article class="ed-ficha ed-ficha-termino" data-ficha-de={`termino:${id}`}>
+  <header class="ed-ficha-cabecera">
+    <p class="ed-ficha-clase">Término</p>
+    <h2 class="ed-ficha-titulo" data-ficha-titulo tabindex="-1">
+      {termino.nombre}
+    </h2>
+    <p class="ed-ficha-ingles">
+      En inglés, <i lang="en">{termino.ingles}</i>
+    </p>
+  </header>
+  <p class="ed-ficha-definicion">
+    <Marcado texto={termino.definicion} nombrar={nombrar} abre />
+  </p>
+  <details class="ed-ficha-pliegue">
+    <summary>Por qué hace falta la palabra</summary>
+    <p>
+      <Marcado texto={termino.necesidad} nombrar={nombrar} abre />
+    </p>
+  </details>
+  <details class="ed-ficha-pliegue">
+    <summary>Dónde deja de valer</summary>
+    <p>
+      <Marcado texto={termino.frontera} nombrar={nombrar} abre />
+    </p>
+  </details>
+  {termino.falsosAmigos.length > 0 && (
+    <details class="ed-ficha-pliegue">
+      <summary>Falsos amigos</summary>
+      <dl class="ed-ficha-lista">
+        {termino.falsosAmigos.map((amigo) => (
+          <div>
+            <dt lang={amigo.idioma}>{amigo.palabra}</dt>
+            <dd>
+              <Marcado texto={amigo.aclaracion} nombrar={nombrar} abre />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  )}
+  {lenguajes !== null && (
+    <details class="ed-ficha-pliegue">
+      <summary>En C, C++, Java, Python, Rust y CUDA</summary>
+      <fieldset class="ed-lenguajes">
+        <legend class="ed-oculto">Lenguaje</legend>
+        <div class="ed-lenguajes-pestanas">
+          {LENGUAJES_COMPARADOS.map((lenguaje, indice) => (
+            <label>
+              <input type="radio" name={`ed-lenguaje-${id}`} value={lenguaje} checked={indice === 0} />
+              {NOMBRES[lenguaje]}
+            </label>
+          ))}
+        </div>
+        {LENGUAJES_COMPARADOS.map((lenguaje) => {
+          const en = lenguajes[lenguaje];
+          return (
+            <div class="ed-lenguaje" data-lenguaje={lenguaje}>
+              <p class="ed-oculto">{NOMBRES[lenguaje]}</p>
+              {'noExiste' in en ? (
+                <p>
+                  <Marcado texto={en.noExiste} nombrar={nombrar} abre />
+                </p>
+              ) : (
+                <>
+                  <p>
+                    <Marcado texto={en.como} nombrar={nombrar} abre />
+                  </p>
+                  {en.codigo !== undefined && <CodigoDeFicha codigo={en.codigo} />}
+                </>
+              )}
+            </div>
+          );
+        })}
+      </fieldset>
+    </details>
+  )}
+  {vecinos.length > 0 && (
+    <details class="ed-ficha-pliegue">
+      <summary>Con qué se relaciona</summary>
+      <ul class="ed-ficha-vecinos">
+        {vecinos.map((vecino) => (
+          <li>
+            <Vecino desde={termino.nombre} vecino={vecino} />
+            <p>
+              <Marcado texto={vecino.explicacion} nombrar={nombrar} abre />
+            </p>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )}
+  {lugares.length > 0 && (
+    <details class="ed-ficha-pliegue">
+      <summary>Dónde aparece en el libro</summary>
+      <ul class="ed-ficha-lugares">
+        {mostrados.map((lugar) => (
+          <li>
+            <Lugar elemento={lugar} />
+          </li>
+        ))}
+      </ul>
+      {resto > 0 && (
+        <p>
+          Y {resto} lugares más, todos en <a href={pagina}>su página del glosario</a>.
+        </p>
+      )}
+    </details>
+  )}
+  <footer class="ed-ficha-pie">
+    {responsable !== null && <Responsable verbo="Lo construye" capitulo={responsable} />}
+    <Fuentes rotulo="Fuentes" citas={termino.citas} />
+    <p>
+      <a class="ed-ficha-pagina" href={pagina}>
+        Su página en el glosario
+      </a>
+    </p>
+  </footer>
+</article>

@@ -1,0 +1,101 @@
+/*
+ * Tramas de los volúmenes. Generadas desde tramas.ts: si cambias un dibujo allí, la prueba de
+ * tramas.prueba.ts te dirá qué pegar aquí.
+ *
+ * Uso en HTML: un elemento vacío (o un ::before) con data-trama se rellena con la trama de su
+ * volumen, en la tinta del volumen. data-trama="3" elige el volumen 3 aunque el contexto sea otro.
+ * La máscara recorta también lo que haya dentro, por eso el elemento va vacío.
+ *
+ * Uso en SVG: <Tramas /> (Tramas.astro) declara un <pattern id="trama-vN"> por volumen.
+ */
+@layer base {
+  :root {
+    --trama-v1: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%228%22%20height%3D%228%22%20viewBox%3D%220%200%208%208%22%3E%3Ccircle%20cx%3D%222%22%20cy%3D%222%22%20r%3D%221.15%22%20fill%3D%22currentColor%22%2F%3E%3Ccircle%20cx%3D%226%22%20cy%3D%226%22%20r%3D%221.15%22%20fill%3D%22currentColor%22%2F%3E%3C%2Fsvg%3E');
+    --trama-v2: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%228%22%20height%3D%228%22%20viewBox%3D%220%200%208%208%22%3E%3Cpath%20d%3D%22M0%201.5H8M0%205.5H8%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%220.85%22%2F%3E%3C%2Fsvg%3E');
+    --trama-v3: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%228%22%20height%3D%228%22%20viewBox%3D%220%200%208%208%22%3E%3Cpath%20d%3D%22M0%208L8%200M-1%201L1-1M7%209L9%207%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E');
+    --trama-v4: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%228%22%20height%3D%228%22%20viewBox%3D%220%200%208%208%22%3E%3Cpath%20d%3D%22M0%208L8%200M-1%201L1-1M7%209L9%207M0%200L8%208M-1%207L1%209M7-1L9%201%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%220.8%22%2F%3E%3C%2Fsvg%3E');
+    --trama-v5: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%228%22%20height%3D%228%22%20viewBox%3D%220%200%208%208%22%3E%3Cpath%20d%3D%22M0%200L8%208M-1%207L1%209M7-1L9%201%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E');
+    --trama-v6: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%228%22%20height%3D%228%22%20viewBox%3D%220%200%208%208%22%3E%3Cpath%20d%3D%22M0%20.5H8M.5%200V8%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E');
+    --trama-v7: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%228%22%20height%3D%228%22%20viewBox%3D%220%200%208%208%22%3E%3Cpath%20d%3D%22M0%20.5H8M0%204.5H8M.5%20.5V4.5M4.5%204.5V8%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%220.8%22%2F%3E%3C%2Fsvg%3E');
+    --trama-v8: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%228%22%20height%3D%228%22%20viewBox%3D%220%200%208%208%22%3E%3Cpath%20d%3D%22M1.5%200V8M5.5%200V8%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%220.85%22%2F%3E%3C%2Fsvg%3E');
+  }
+
+  :root {
+    /* Fuera de un volumen no hay trama. */
+    --trama: none;
+  }
+  [data-volumen='1'] {
+    --trama: var(--trama-v1);
+  }
+  [data-volumen='2'] {
+    --trama: var(--trama-v2);
+  }
+  [data-volumen='3'] {
+    --trama: var(--trama-v3);
+  }
+  [data-volumen='4'] {
+    --trama: var(--trama-v4);
+  }
+  [data-volumen='5'] {
+    --trama: var(--trama-v5);
+  }
+  [data-volumen='6'] {
+    --trama: var(--trama-v6);
+  }
+  [data-volumen='7'] {
+    --trama: var(--trama-v7);
+  }
+  [data-volumen='8'] {
+    --trama: var(--trama-v8);
+  }
+}
+
+@layer utilidades {
+  [data-trama] {
+    background-color: var(--trama-tinta, var(--acento));
+    mask-image: var(--trama);
+    mask-size: var(--trama-paso) var(--trama-paso);
+    mask-repeat: repeat;
+    print-color-adjust: exact;
+  }
+  [data-trama='1'] {
+    --trama: var(--trama-v1);
+    --trama-tinta: var(--acento-v1);
+  }
+  [data-trama='2'] {
+    --trama: var(--trama-v2);
+    --trama-tinta: var(--acento-v2);
+  }
+  [data-trama='3'] {
+    --trama: var(--trama-v3);
+    --trama-tinta: var(--acento-v3);
+  }
+  [data-trama='4'] {
+    --trama: var(--trama-v4);
+    --trama-tinta: var(--acento-v4);
+  }
+  [data-trama='5'] {
+    --trama: var(--trama-v5);
+    --trama-tinta: var(--acento-v5);
+  }
+  [data-trama='6'] {
+    --trama: var(--trama-v6);
+    --trama-tinta: var(--acento-v6);
+  }
+  [data-trama='7'] {
+    --trama: var(--trama-v7);
+    --trama-tinta: var(--acento-v7);
+  }
+  [data-trama='8'] {
+    --trama: var(--trama-v8);
+    --trama-tinta: var(--acento-v8);
+  }
+
+  /* Con los colores del sistema forzados, la trama se dibuja con el color del texto. */
+  @media (forced-colors: active) {
+    [data-trama] {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+  }
+}

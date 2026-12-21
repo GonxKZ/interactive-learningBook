@@ -1,0 +1,14 @@
+{
+  "id": "muestras/sintaxis-python",
+  "titulo": "Falta un signo",
+  "archivos": ["notas.py"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar con Python",
+      "orden": "python3 notas.py",
+      "espera": { "clase": "termina-con", "codigo": 1 }
+    }
+  ],
+  "determinista": true
+}

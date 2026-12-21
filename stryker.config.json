@@ -14,16 +14,8 @@
     "!src/**/*.{prueba,propiedades}.ts",
     "!src/**/_pruebas/**"
   ],
-  "ignorePatterns": [
-    ".worktrees",
-    ".equipo",
-    "dist",
-    "coverage",
-    "ejemplos",
-    "rayosx",
-    "contenido",
-    "public"
-  ],
+  "disableTypeChecks": "src/**/*.{ts,tsx}",
+  "ignorePatterns": ["/.worktrees", "/.equipo", "/dist", "/coverage"],
   "reporters": ["clear-text", "progress", "html", "json"],
   "htmlReporter": {
     "fileName": "reports/mutacion/index.html"

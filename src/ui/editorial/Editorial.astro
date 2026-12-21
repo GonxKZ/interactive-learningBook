@@ -1,0 +1,84 @@
+---
+/**
+ * Envuelve el contenido de una página que usa componentes editoriales y les da el libro.
+ *
+ * La página abre los almacenes y se los pasa; cada `<T>`, `<F>` o `<Hito>` de dentro los encuentra sin
+ * que nadie más se los pase. Al terminar, `<Editorial>` pega las llamadas a sus palabras, añade las
+ * fichas que la página necesita y el visor en el que se abren, y detiene la construcción si algún
+ * componente encontró una referencia rota, diciendo en qué archivo y en qué línea.
+ *
+ * Una página puede tener varios; comparten fichas, números de fuente y visor.
+ */
+import type { Evidencia, Libro } from '#aplicacion/libro/libro.ts';
+import type { IdCapitulo } from '#dominio/compartido/identificadores.ts';
+import type { Elemento } from '#dominio/conexiones/conexiones.ts';
+import { abrirAlcance } from './alcance.ts';
+import type { FuenteDelContenido } from './alcance.ts';
+import { dependenciasDe } from './fichero.ts';
+import { pegarLlamadas, temasFueraDeSitio } from './rematar.ts';
+import Fichero from './Fichero.astro';
+import ObrasCitadas from './ObrasCitadas.astro';
+import Visor from './Visor.astro';
+import './editorial.css';
+
+interface Props {
+  libro: Libro;
+  evidencia?: Evidencia;
+  /** El capítulo cuyo texto se dibuja, si la página es un capítulo. */
+  capitulo?: IdCapitulo;
+  /** El archivo del contenido y su texto, para que cada error diga su línea. */
+  fuente?: FuenteDelContenido;
+  /** Las muestras, que no tienen glosario, llevan todas las fichas de términos en la página. */
+  terminos?: 'incrustados' | 'en-el-glosario';
+}
+const { libro, evidencia, capitulo, fuente, terminos } = Astro.props;
+const alcance = abrirAlcance(Astro.locals, Astro.url.pathname, {
+  libro,
+  evidencia,
+  capitulo,
+  fuente,
+  terminos,
+});
+const exterior = alcance.estado.profundidad === 0;
+alcance.estado.profundidad += 1;
+const dibujado = Astro.slots.has('default') ? Astro.slots.render('default') : Promise.resolve('');
+let html = await dibujado.finally(() => {
+  alcance.estado.profundidad -= 1;
+});
+
+let elementos: readonly Elemento[] = [];
+if (exterior) {
+  html = pegarLlamadas(html);
+  if (alcance.capitulo !== null) {
+    for (const tema of temasFueraDeSitio(html)) {
+      alcance.anotar({
+        componente: 'Desarrolla',
+        atributo: 'tema',
+        valor: tema,
+        problema: 'no va justo debajo de un titular',
+        esperado: 'Se esperaba justo debajo del titular del apartado que desarrolla el tema.',
+      });
+    }
+  }
+  const informe = alcance.informe();
+  if (informe !== null) throw new Error(informe);
+
+  if (alcance.terminos === 'incrustados') {
+    for (const id of libro.contenido.terminos.keys()) alcance.incluir(`termino:${id}`);
+  }
+  const pedidos = alcance.pendientes();
+  for (const falta of dependenciasDe(libro, pedidos)) alcance.incluir(falta);
+  elementos = [...pedidos, ...alcance.pendientes()];
+}
+const categorias = exterior
+  ? [...alcance.categorias].filter((uno) => alcance.estrenar(`categoria:${uno}`))
+  : [];
+const adelantos = exterior ? [...alcance.adelantos].filter(([id]) => alcance.estrenar(`adelanto:${id}`)) : [];
+const conLista = exterior && alcance.capitulo !== null && alcance.estrenar('obras-citadas');
+const conVisor = exterior && alcance.estrenar('visor');
+---
+
+<Fragment set:html={html} />
+{conLista && <ObrasCitadas />}
+{exterior && <Fichero elementos={elementos} categorias={categorias} adelantos={adelantos} />}
+{conVisor && <Visor />}

@@ -1,0 +1,14 @@
+{
+  "id": "_modelos/referencias-en-java",
+  "titulo": "En Java se pasa una copia de la referencia",
+  "archivos": ["Paso.java"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "javac Paso.java && java Paso",
+      "espera": { "clase": "exito", "salida": { "contiene": "hola mundo" } }
+    }
+  ],
+  "determinista": true
+}

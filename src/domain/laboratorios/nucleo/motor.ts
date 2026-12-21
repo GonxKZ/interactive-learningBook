@@ -141,23 +141,13 @@ export interface Final<Estado> {
   readonly terminada: boolean;
 }
 
-/** Los finales que hay que mirar para contestar una pregunta: uno, o los de todas las historias posibles. */
+/** Los finales que hay que mirar para contestar una pregunta: uno, dos o los de todas las historias posibles. */
 export type Finales<Estado> = readonly [Final<Estado>, ...Final<Estado>[]];
 
-/**
- * Pregunta que se plantea antes de revelar el resultado.
- * La respuesta la calcula el motor a partir de los finales (ver `historias.ts`): nunca se escribe a mano.
- */
-export interface Prediccion<Estado> {
+/** Lo que tienen en común todas las predicciones, sea cual sea el conjunto de finales que miran. */
+interface BaseDePrediccion<Estado, Recibidos extends Finales<Estado>> {
   readonly pregunta: string;
   readonly opciones: readonly [string, string, ...string[]];
-  /**
-   * De qué finales se deduce la respuesta. «¿Cuántos fallos habrá?» mira cómo acaba esta historia;
-   * «¿puede salir cero en los dos hilos?» solo se contesta mirando cómo acaban todas; «¿cuál termina
-   * antes?» mira cómo acaban las dos historias de la comparación, primero la de la escena y después la
-   * de `comparar`.
-   */
-  readonly segun: 'esta-historia' | 'todas-las-historias' | 'las-dos-historias';
   /**
    * La pregunta se refiere solo a los pasos que caben en el horizonte, porque la simulación no termina sola
    * o tiene demasiadas historias. El libro lo dice al lado: «en los primeros doce pasos». Si alguna historia
@@ -165,10 +155,26 @@ export interface Prediccion<Estado> {
    */
   readonly hastaElHorizonte?: true;
   /** Índice de la opción correcta. */
-  readonly correcta: (finales: Finales<Estado>) => number;
+  readonly correcta: (finales: Recibidos) => number;
   /** Por qué ha salido así y por qué la intuición suele fallar. */
-  readonly explicacion: (finales: Finales<Estado>) => string;
+  readonly explicacion: (finales: Recibidos) => string;
 }
+
+/**
+ * Pregunta que se plantea antes de revelar el resultado.
+ * La respuesta la calcula el motor a partir de los finales (ver `historias.ts`): nunca se escribe a mano.
+ *
+ * `segun` dice de qué finales se deduce la respuesta:
+ * - `'esta-historia'`: cómo acaba esta historia si nadie interviene (`[final]`).
+ * - `'todas-las-historias'`: cómo acaban todas las historias posibles (`[primero, ...resto]`).
+ * - `'las-dos-historias'`: cómo acaban las dos historias de `comparar`, primero la de la escena (`[primera, segunda]`).
+ */
+export type Prediccion<Estado> =
+  | (BaseDePrediccion<Estado, readonly [Final<Estado>]> & { readonly segun: 'esta-historia' })
+  | (BaseDePrediccion<Estado, Finales<Estado>> & { readonly segun: 'todas-las-historias' })
+  | (BaseDePrediccion<Estado, readonly [Final<Estado>, Final<Estado>]> & {
+      readonly segun: 'las-dos-historias';
+    });
 
 /**
  * La otra mitad de una comparación A/B: la misma escena con una sola cosa distinta. El lector ve las dos

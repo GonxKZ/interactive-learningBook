@@ -1,0 +1,26 @@
+{
+  "id": "muestras/carrera",
+  "huella": "4d7c8759a790869b382e9d05d2a7f1d33ef225d9b2bd0f0a43e0ff3826eec755",
+  "ejecutado": "2026-12-16T02:42:29.102Z",
+  "herramientas": {
+    "gcc": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "gcc -std=c23 -g -O1 -fsanitize=thread contador.c -o contador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "./contador",
+      "codigoDeSalida": 66,
+      "senal": null,
+      "salida": "cuenta: 200000\n",
+      "errores": "==================\nWARNING: ThreadSanitizer: data race (pid=439035)\n  Read of size 8 at 0x555555558018 by thread T2:\n    #0 sumar contador.c:8 (contador+0x126a) (BuildId: 8df2d32b65e2e5f036e32b422273bed3edd12fe2)\n\n  Previous write of size 8 at 0x555555558018 by thread T1:\n    #0 sumar contador.c:8 (contador+0x1297) (BuildId: 8df2d32b65e2e5f036e32b422273bed3edd12fe2)\n\n  Location is global 'cuenta' of size 8 at 0x555555558018 (contador+0x4018)\n\n  Thread T2 (tid=439038, running) created by main thread at:\n    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1078 (libtsan.so.2+0x5cb02) (BuildId: 66d37dc704b813df6c813b77217284deb43a0042)\n    #1 main contador.c:17 (contador+0x130b) (BuildId: 8df2d32b65e2e5f036e32b422273bed3edd12fe2)\n\n  Thread T1 (tid=439037, finished) created by main thread at:\n    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1078 (libtsan.so.2+0x5cb02) (BuildId: 66d37dc704b813df6c813b77217284deb43a0042)\n    #1 main contador.c:16 (contador+0x12f1) (BuildId: 8df2d32b65e2e5f036e32b422273bed3edd12fe2)\n\nSUMMARY: ThreadSanitizer: data race contador.c:8 in sumar\n==================\nThreadSanitizer: reported 1 warnings\n"
+    }
+  ]
+}

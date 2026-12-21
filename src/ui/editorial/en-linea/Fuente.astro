@@ -1,0 +1,16 @@
+---
+/** Una obra citada dentro de una ficha: abre el cajón, con el lugar exacto si se conoce. */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import type { IdRecurso } from '#dominio/compartido/identificadores.ts';
+import type { Elemento } from '#dominio/conexiones/conexiones.ts';
+import { alcanceObligatorio } from '../alcance.ts';
+
+interface Props {
+  recurso: IdRecurso;
+  lugar?: string;
+}
+const { recurso, lugar } = Astro.props;
+const obra = alcanceObligatorio(Astro.locals, 'Fuente').libro.biblioteca.recursos.get(recurso);
+const elemento: Elemento = `recurso:${recurso}`;
+---
+<a class="ed-ficha-fuente" href={direccionDe(elemento, import.meta.env.BASE_URL)} data-abre={elemento} data-elemento={elemento} data-lugar={lugar} data-senalable>{obra?.titulo ?? recurso}{lugar === undefined ? '' : `, ${lugar}`}</a>

@@ -1,0 +1,20 @@
+{
+  "id": "muestras/suma-vectores",
+  "titulo": "Un millón de sumas, una por hilo",
+  "archivos": ["suma.cu"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar para la GPU de esta máquina",
+      "orden": "nvcc -arch=sm_89 -O2 suma.cu -o suma",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar en la GPU",
+      "orden": "./suma",
+      "espera": { "clase": "exito", "salida": { "contiene": "4096 bloques de 256 hilos" } }
+    }
+  ],
+  "determinista": true
+}

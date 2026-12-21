@@ -1,0 +1,130 @@
+---
+/** Papel y tintas en los dos temas, y la segunda tinta de cada volumen. */
+import { VOLUMENES } from '#dominio/compartido/identificadores.ts';
+import './tokens.css';
+import './letra.css';
+import './tramas.css';
+
+const TEMAS = [
+  { esquema: 'light', nombre: 'Claro' },
+  { esquema: 'dark', nombre: 'Oscuro' },
+] as const;
+const PAPELES = ['papel', 'papel-hundido', 'papel-elevado'] as const;
+---
+
+<section class="muestra-tinta" aria-labelledby="muestra-tinta-titulo">
+  <h2 id="muestra-tinta-titulo" class="rotulo">
+    Papel y tinta
+  </h2>
+  <div class="temas">
+    {TEMAS.map(({ esquema, nombre }) => (
+      <div class="tema" style={`color-scheme: ${esquema}`}>
+        <p class="rotulo">{nombre}</p>
+        {PAPELES.map((papel) => (
+          <div class="papel" style={`background: var(--${papel})`}>
+            <p class="nombre">--{papel}</p>
+            <p style="color: var(--tinta)">Tinta: el texto corrido del libro.</p>
+            <p style="color: var(--tinta-secundaria)">Tinta secundaria: rótulos y pies.</p>
+            <p style="color: var(--tinta-tenue)">Tinta tenue: años y números de página.</p>
+            <p class="lineas">
+              <span style="border-color: var(--linea)">línea</span>
+              <span style="border-color: var(--linea-firme)">línea firme</span>
+            </p>
+          </div>
+        ))}
+        <div class="volumenes">
+          {VOLUMENES.map((volumen) => (
+            <div class="volumen" data-volumen={volumen}>
+              <span class="trama" data-trama aria-hidden="true" />
+              <span class="acento">Volumen {volumen}</span>
+              <span class="suave">selección</span>
+              <span class="tenue">reposo</span>
+              <span class="pleno">pleno</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .muestra-tinta {
+    font: var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
+    color: var(--tinta);
+    background: var(--papel);
+    /* Es una carta de colores: en papel también se imprimen los fondos. */
+    print-color-adjust: exact;
+  }
+  .muestra-tinta > .rotulo {
+    padding: var(--e5) var(--e5) 0;
+  }
+  .rotulo {
+    font-size: var(--cuerpo-rotulo);
+    font-weight: var(--peso-fuerte);
+    letter-spacing: var(--espaciado-rotulo);
+    text-transform: uppercase;
+    margin: 0 0 var(--e3);
+  }
+  .temas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  }
+  .tema {
+    background: var(--papel);
+    color: var(--tinta);
+    padding: var(--e5);
+  }
+  .papel {
+    padding: var(--e3) var(--e4);
+  }
+  .papel p {
+    margin: 0 0 var(--e1);
+  }
+  .nombre {
+    font-family: var(--letra-codigo);
+    color: var(--tinta-secundaria);
+  }
+  .lineas {
+    display: flex;
+    gap: var(--e4);
+  }
+  .lineas span {
+    border-block-end: 2px solid;
+  }
+  .volumenes {
+    display: grid;
+    gap: var(--e2);
+    margin-block-start: var(--e4);
+  }
+  .volumen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2);
+  }
+  .volumen > span {
+    flex: 1 1 auto;
+    padding: var(--e1) var(--e2);
+    min-block-size: 2rem;
+    display: flex;
+    align-items: center;
+  }
+  .trama {
+    flex: 0 0 var(--ancho-testigo);
+    padding: 0;
+  }
+  .acento {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+  .suave {
+    background: var(--acento-suave);
+  }
+  .tenue {
+    background: var(--acento-tenue);
+  }
+  .pleno {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+</style>

@@ -280,6 +280,23 @@ describe('un libro con defectos puestos a propósito', () => {
     }
   });
 
+  test('la guía explica cada mensaje', async () => {
+    const guia = await readFile(
+      new URL('../../docs/guias/comprobar-el-contenido.md', import.meta.url),
+      'utf8',
+    );
+    // De cada aviso, la frase que no cambia de uno a otro: sin nombres, cifras ni la clase de lo que falta.
+    const frases = revision.hallazgos.map(({ que }) =>
+      que
+        .replace(/^(Promete|No existe|Todavía no existe|Acercándose desde) .*/u, '$1')
+        .replace(/^(?:En )?«[^»]*» no (?:hay|tiene) (ninguna escena).*/u, '$1')
+        .split(/«[^»]*»|<[^>]*>|\d+|:|\(|, /u)
+        .map((trozo) => trozo.trim())
+        .find((trozo) => trozo.length > 3),
+    );
+    expect([...new Set(frases)].filter((frase) => !guia.includes(frase ?? 'sin frase'))).toEqual([]);
+  });
+
   test('el capítulo sin escribir sale aparte, con su sitio en el plan', () => {
     expect(revision.sinEscribir).toEqual([
       { capitulo: 'sin-escribir', volumen: 2, archivo: 'contenido/plan/volumen-2.ts', linea: 4 },

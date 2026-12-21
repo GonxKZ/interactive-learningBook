@@ -1,0 +1,574 @@
+Tienes un archivo de cinco bytes, `nota.txt`, dentro de una carpeta que se llama `apuntes`. Escribes `cat /apuntes/nota.txt` y sale `hola`. Entre una cosa y la otra, el núcleo ha tenido que averiguar en qué parte del disco estaban esas cuatro letras, y lo único que le has dado es un nombre.
+
+Para seguirle los pasos hace falta un disco que podamos abrir y mirar por dentro. El de tu ordenador es enorme, está en uso y el sistema no te deja leerlo byte a byte sin permisos de administrador. Vamos a fabricar otro. Un disco, visto desde el núcleo, es una fila de bytes que se lee y se escribe en trozos de tamaño fijo, y una fila de bytes cabe en un archivo. Este guion crea uno de 64 trozos de 4096 bytes y lo formatea como si fuera un disco de verdad, con una carpeta y dos archivos dentro:
+
+<Codigo ejemplo="sistemas-de-archivos/disco-de-64-bloques" archivo="fabricar.sh" />
+
+Las primeras líneas preparan una carpeta `raiz` con lo que irá en el disco. `echo hola >` escribe la nota, y `seq 1 13000` escribe los números del 1 al 13 000, uno por línea, para tener también un archivo que ocupe varios trozos. `mke2fs` es el programa que formatea discos en Linux. Con `-t ext2` le pedimos el formato más sencillo de los que sabe hacer, con `-b 4096` decimos cuánto mide un trozo, con `-N 32` cuántos archivos podrá haber como mucho y con `-d raiz` qué meter dentro. El `64` del final es el número de trozos. Las demás opciones fijan la fecha y el identificador del disco, o quitan adornos, y gracias a ellas `disco.img` sale igual byte a byte cada vez que se fabrica. No ha hecho falta ser administrador, porque nadie ha tocado un disco.
+
+`grep` busca en ese archivo como en cualquier otro. Con `-a` lo trata como texto, con `-o` escribe solo lo que ha encontrado y con `-b` dice en qué byte empieza.
+
+<Predice
+  id="donde-esta-el-nombre"
+  pregunta="Buscamos en el disco las palabras `nota.txt` y `hola`. ¿Dónde estará el nombre del archivo?"
+  ejemplo="sistemas-de-archivos/disco-de-64-bloques"
+  paso="buscar"
+>
+  <Opcion>Pegado al contenido, justo delante, como una etiqueta</Opcion>
+  <Opcion>En ninguna parte, porque el nombre no se guarda en el disco</Opcion>
+  <Opcion salida="45088:nota.txt">Lejos del contenido, en otro trozo del disco</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="sistemas-de-archivos/disco-de-64-bloques" paso="buscar" />
+
+El nombre empieza en el byte 45 088 y el contenido en el 49 152, a 4064 bytes. Al lado de `hola` no hay nada que diga de qué archivo es.
+
+  </Respuesta>
+</Predice>
+
+Si el nombre y el contenido están en sitios distintos, alguna otra parte del disco tiene que decir que aquel lleva a este. Búscala tú. Aquí tienes los 64 trozos en orden, y vas a hacer el trabajo del núcleo, que solo sabe pedir trozos enteros. Lee uno, mira lo que te cuenta y decide cuál es el siguiente.
+
+<Instrumento id="ins-del-nombre-al-byte" escena="a-mano" />
+
+Lo más probable es que hayas dado algún paso en falso, y tiene su sentido. Saber dónde está `hola` no te ha servido de nada, porque cuando lees ese trozo todavía no tienes motivos para fiarte de él. El camino bueno pasa por ocho paradas y cada una se entiende sabiendo qué hay en el disco.
+
+## Cada zona del disco tiene un trabajo
+
+<Desarrolla tema="forma-en-disco" />
+
+Los trozos se llaman **bloques** y se nombran por su número, del 0 al 63. El disco no sabe hacer otra cosa que leer el bloque que le digas o escribirlo entero. Qué significa cada uno es asunto del <Define id="sistema-de-archivos">sistema de archivos</Define>, que es a la vez la estructura que se escribe en el disco para poder guardar cosas con nombre y la parte del núcleo que la entiende. `dumpe2fs` enseña la que ha escrito `mke2fs` en el nuestro:
+
+<Salida ejemplo="sistemas-de-archivos/disco-de-64-bloques" paso="disposicion" />
+
+Al principio está el **superbloque**, con los datos del disco entero. Es lo primero que se lee, y empieza por lo que hace falta para leer lo demás:
+
+<Salida ejemplo="sistemas-de-archivos/disco-de-64-bloques" paso="superbloque" />
+
+El número mágico, `0xEF53`, son dos bytes que no significan nada. Sirven para reconocer que ahí hay un ext2 y no otra cosa. ext3 y ext4, que son sus descendientes, llevan el mismo. Cuando conectas un disco y el sistema sabe qué formato tiene, es porque ha ido a buscar firmas como esta.
+
+El bloque 1 guarda los **descriptores de grupo**. En un disco grande hay miles, y más adelante verás por qué. Aquí hay uno, que dice en qué bloque están las tres piezas siguientes. Dos son **mapas de bits**, con un bit por cada cosa que hay que repartir. El del bloque 2 tiene a uno los bits de los bloques ocupados, y el del bloque 3, los de las fichas en uso. Sirven para encontrar un sitio libre cuando un archivo crece o se crea, y leer un archivo no los necesita para nada <F id="03-libro-2023-ostep-40-file-implementation" en="§40.6, p. 12" />.
+
+La tercera pieza es una tabla. Cada fila es un <Define id="inodo">inodo</Define>, la ficha donde se apunta todo lo que el sistema sabe de un archivo menos su nombre: de qué tipo es, cuántos bytes mide, de quién es, quién puede leerlo, cuándo se modificó y, sobre todo, en qué bloques está su contenido. La palabra viene de *index node*, porque en el primer UNIX se guardaban en una lista en la que se entraba por un número <F id="03-libro-2023-ostep-40-file-implementation" en="§40.3, p. 5" />.
+
+El resto del disco, del bloque 6 en adelante, es para los contenidos. Los bloques del 31 al 63 están libres.
+
+Como todas las fichas miden lo mismo, encontrar una es hacer una cuenta. La tabla empieza en el bloque 4, cada inodo ocupa 256 bytes y se numeran desde el 1. El 13 está en el byte
+
+$$
+4 \cdot 4096 + (13 - 1) \cdot 256 = 19\,456.
+$$
+
+Los discos numeran además sus propios trozos, que suelen ser de 512 bytes y se llaman **sectores**. El byte 19 456 está en el sector 38, y como el núcleo trae bloques enteros, traerá del 32 al 39.
+
+`od` escribe los bytes de un archivo tal como están. Con `-j` se salta el principio, con `-N` dice cuántos quieres y con `-t x1` los pone en hexadecimal, de uno en uno. La primera columna es la posición. Estos son los 64 primeros del inodo 13:
+
+<Salida ejemplo="sistemas-de-archivos/disco-de-64-bloques" paso="inodo" />
+
+Los números van con el byte de menor peso delante, como en la memoria de tu procesador. En la primera línea, `05 00 00 00` es el tamaño, 5 bytes. `00 f1 53 65` se repite tres veces y son tres fechas, contadas en segundos desde 1970: la última lectura, el último cambio de la ficha y el último cambio del contenido. En la tercera, `0c 00 00 00` es 12, el número del bloque donde está el contenido. Y si buscas el nombre no lo vas a encontrar, porque el inodo no sabe cómo se llama el archivo.
+
+## El nombre está en el directorio
+
+Una carpeta, que aquí llamaremos **directorio**, es también un archivo. Tiene su inodo, su tamaño y sus bloques, y lo que la distingue es que su inodo dice que es de tipo directorio y que el núcleo se reserva escribir en ella. Lo que guarda es una lista de parejas, un nombre y un número de inodo. Estos son los primeros bytes de `apuntes`, que está en el bloque 11. La `z` de `-t x1z` añade a la derecha los que se pueden leer como letras:
+
+<Salida ejemplo="sistemas-de-archivos/disco-de-64-bloques" paso="directorio" />
+
+En la segunda línea empieza la entrada de la nota. Tócala byte a byte:
+
+<Diseccion id="dis-entrada-de-directorio" />
+
+Delante hay dos entradas que nadie ha escrito. Una se llama `.` y lleva al propio directorio, y la otra se llama `..` y lleva al que lo contiene. Por eso `cd ..` funciona desde cualquier sitio, sin que nadie tenga que acordarse del camino por el que llegaste.
+
+Ya se puede hacer el recorrido entero. Para buscar `nota.txt` hace falta leer el directorio `apuntes`. Para leer `apuntes` hace falta su inodo, y su número está en el directorio que lo contiene, que es la raíz. ¿Y el de la raíz? A ese no lo nombra nadie, así que tiene que ser un número fijo. En ext2 es el 2. En el UNIX de 1974 era el 1 <F id="03-paper-1974-ritchie-unix-1974" en="§4, p. 369" />.
+
+Con eso basta para escribir en C el camino del nombre al byte. El programa abre `disco.img` como un archivo corriente y va leyendo de él. Estas dos funciones hacen el trabajo pesado:
+
+<Codigo ejemplo="sistemas-de-archivos/disco-de-64-bloques" archivo="camino.c" region="leer" />
+
+`pread` es como `read`, pero lee a partir de la posición que le digas. `numero` trae hasta cuatro bytes y los junta, cada uno multiplicado por 256 una vez más que el anterior, que es lo que hacen los desplazamientos `<< 8`, `<< 16` y `<< 24`. La cuenta del inodo ya la conoces, solo que ahora los dos datos salen del disco:
+
+<Codigo ejemplo="sistemas-de-archivos/disco-de-64-bloques" archivo="camino.c" region="inodo" />
+
+El superbloque empieza en el byte 1024 porque los anteriores se dejan libres, y dentro de él lo que mide un inodo está 88 bytes más allá. El descriptor está en el bloque 1, y su tercer número es el bloque donde empieza la tabla. Buscar un nombre es ir saltando de entrada en entrada:
+
+<Codigo ejemplo="sistemas-de-archivos/disco-de-64-bloques" archivo="camino.c" region="buscar" />
+
+`strcmp` compara dos textos y da cero cuando son iguales. Falta repetirlo para cada nombre de la ruta, que el programa recibe por separado, y mirar al final qué letra hay:
+
+<Codigo ejemplo="sistemas-de-archivos/disco-de-64-bloques" archivo="camino.c" region="main" />
+
+<Salida ejemplo="sistemas-de-archivos/disco-de-64-bloques" paso="camino" />
+
+El 40 que aparece dos veces es el sitio del inodo donde empiezan los números de sus bloques. El programa se conforma con el primero, y por eso no vería un nombre que estuviera en el segundo bloque de un directorio grande.
+
+El núcleo hace lo mismo cuando llamas a `open`, con más cuidado. Comprueba en cada directorio si tienes permiso para pasar por él, por ejemplo. Antes de seguir, apuesta cuánto le cuesta:
+
+<Instrumento id="ins-del-nombre-al-byte" escena="cuantas-lecturas" />
+
+Cada nombre de la ruta añade dos bloques que mirar, el de su inodo y el de su contenido, así que el trabajo crece con la longitud de la ruta <F id="03-libro-2023-ostep-40-file-implementation" en="§40.6, p. 12" />. En un disco de verdad los inodos no caen todos en el mismo bloque, y cada uno puede costar un viaje. Lo que lo hace soportable es que casi todo se queda en la memoria. Los bloques, en la <T id="cache-de-paginas">caché de páginas</T>. Los nombres, en otra caché que el núcleo lleva aparte, donde guarda parejas de nombre e inodo ya resueltas, vive solo en RAM y no se escribe nunca en el disco <F id="03-especificacion-2025-kdoc-vfs" en="«Directory Entry Cache (dcache)»" />. Mira qué pasa al pedir un segundo archivo del mismo directorio:
+
+<Instrumento id="ins-del-nombre-al-byte" escena="el-segundo-archivo" />
+
+## Un archivo puede tener varios nombres
+
+<Desarrolla tema="nombres-y-enlaces" />
+
+Si el nombre es una línea en un directorio, nada impide que dos líneas lleven el mismo número. La orden `ln` hace exactamente eso, añadir una entrada con el número de un inodo que ya existe. `stat` enseña lo que dice la ficha, y le pedimos solo el número (`%i`) y la cuenta de nombres (`%h`):
+
+<Salida ejemplo="sistemas-de-archivos/dos-nombres" paso="ln" />
+
+El inodo es el mismo y dice que tiene dos nombres. A cada uno se le llama **enlace duro**, y entre ellos no hay un original y una copia. Lo que escribas por uno se lee por el otro, porque no hay más que un contenido.
+
+<Predice
+  id="borrar-el-original"
+  pregunta="Ahora borramos el primero con `rm nota.txt` y leemos el segundo con `cat copia.txt`. ¿Qué pasa?"
+  ejemplo="sistemas-de-archivos/dos-nombres"
+  paso="rm"
+>
+  <Opcion>Falla, porque se ha borrado el archivo al que llevaba</Opcion>
+  <Opcion>Sale vacío, porque el nombre sigue pero los datos no</Opcion>
+  <Opcion salida="nombres 1">Sale el contenido entero, como si nada</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="sistemas-de-archivos/dos-nombres" paso="rm" />
+
+`rm` ha quitado una entrada del directorio y ha restado uno a la cuenta. Como queda otro nombre, el inodo y sus bloques se quedan donde estaban.
+
+  </Respuesta>
+</Predice>
+
+La llamada al sistema que usa `rm` no se llama «borrar». Se llama `unlink`, desenlazar, y hace lo que dice. El inodo y los bloques se liberan cuando la cuenta de nombres llega a cero <F id="03-libro-2023-ostep-39-file-intro" en="§39.14, pp. 19-20" />. Dennis Ritchie y Ken Thompson lo explicaban en 1974 casi con las mismas palabras. Un archivo no existe dentro de un directorio concreto, y desaparece junto con el último enlace que lleva a él <F id="03-paper-1974-ritchie-unix-1974" en="§3.2, p. 366" />.
+
+Liberar tampoco es limpiar. Vamos a quitar `nota.txt`, que en nuestro disco solo tiene un nombre, y a mirar el directorio otra vez:
+
+<Salida ejemplo="sistemas-de-archivos/disco-de-64-bloques" paso="borrar" />
+
+Compáralo con el de antes. En el directorio ha cambiado un byte, el primero de la segunda línea. La entrada `..` ocupaba 12 bytes (`0c`) y ahora dice que ocupa 28 (`1c`), con lo que quien vaya saltando de una a otra pasará por encima de `nota.txt` sin verla. Las letras siguen ahí, y las del contenido también:
+
+<Salida ejemplo="sistemas-de-archivos/disco-de-64-bloques" paso="sigue-ahi" />
+
+De esto viven los programas que recuperan archivos borrados, y por esto no conviene vender un disco después de un simple `rm`. El bloque 12 está libre y guardará `hola` hasta que a alguien le toque escribir en él.
+
+### Un enlace que guarda una ruta
+
+Hay otra clase de enlace que no comparte inodo. El **enlace simbólico** es un archivo pequeño cuyo contenido es una ruta, y el núcleo, al encontrarlo por el camino, sigue buscando por la ruta que lleva escrita. Se crea con `ln -s`:
+
+<Salida ejemplo="sistemas-de-archivos/dos-nombres" paso="simbolico" />
+
+`atajo` tiene su propio inodo, y mide 9 bytes porque `copia.txt` tiene nueve letras. Como guarda un nombre y no un número de inodo, no cuenta en los nombres del otro, y nada le avisa si el otro desaparece:
+
+<Salida ejemplo="sistemas-de-archivos/dos-nombres" paso="colgante" />
+
+`ls` lo encuentra, porque el enlace existe. `cat` dice que no hay tal archivo, y se refiere al que está al otro lado. A esto se le llama un enlace **colgante**, y en un terminal desconcierta bastante, porque tienes delante un nombre que el sistema asegura que no existe.
+
+En este segundo disco hemos puesto uno de cada. `/apuntes/idea.txt` es un enlace duro a la nota y `/hoy`, uno simbólico. Busca los dos y fíjate en qué paradas cambian:
+
+<Instrumento id="ins-del-nombre-al-byte" escena="un-enlace-simbolico" />
+
+El inodo de `/hoy` tiene la ruta escrita en el sitio donde otro tendría los números de sus bloques. Son 60 bytes, y si cabe ahí no gasta ningún bloque.
+
+Los enlaces duros tienen prohibidas dos cosas. No se pueden hacer entre dos sistemas de archivos, porque el número 13 del directorio de uno significa el inodo 13 de ese, y en el otro habrá otro 13 con otra cosa. Tampoco a un directorio:
+
+<Salida ejemplo="sistemas-de-archivos/dos-nombres" paso="directorio" />
+
+Si se pudiera, un directorio podría acabar dentro de sí mismo, y un programa que recorriera el árbol no terminaría <F id="03-libro-2023-ostep-39-file-intro" en="§39.14, p. 20" />. Las únicas excepciones son `.` y `..`, que pone el propio sistema. Un enlace simbólico no tiene ninguna de esas dos limitaciones, porque solo es un texto.
+
+## Lo que recuerda el núcleo de cada archivo abierto
+
+<Desarrolla tema="la-interfaz" />
+
+Todo ese camino se hace una vez. `open` recibe la ruta, llega al inodo y te da un <T id="descriptor-de-archivo">descriptor</T>, y desde ese momento `read` y `write` no vuelven a mirar el nombre. Lo que hay detrás del descriptor es una entrada en una tabla que el núcleo comparte entre todos los procesos, la de archivos abiertos. Cada entrada apunta qué inodo es, si se abrió para leer o para escribir y por qué byte vas <F id="03-libro-2023-ostep-39-file-intro" en="§39.4, p. 7" />. Ese «por qué byte vas», la **posición**, es la razón de que dos `read` seguidos te den dos trozos distintos sin que digas nada.
+
+La posición pertenece a la entrada. Este programa abre dos veces el mismo archivo, que contiene el alfabeto, y duplica uno de los descriptores con `dup`, que da otro número para la misma entrada:
+
+<Codigo ejemplo="sistemas-de-archivos/misma-posicion" archivo="posicion.c" />
+
+<Predice
+  id="tres-descriptores"
+  pregunta="`a` lee dos veces. Después leen una vez `b` y una vez `c`. ¿Qué letras les tocan a `b` y a `c`?"
+  ejemplo="sistemas-de-archivos/misma-posicion"
+  paso="ejecutar"
+>
+  <Opcion>La `a` a los dos, porque cada descriptor empieza por el principio</Opcion>
+  <Opcion>La `c` y la `d`, porque el archivo es el mismo</Opcion>
+  <Opcion salida={'b lee a\nc lee c'}>La `a` a `b`, y la `c` a `c`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="sistemas-de-archivos/misma-posicion" paso="ejecutar" />
+
+Cada `open` crea una entrada nueva, con su posición a cero, así que `b` empieza por el principio. `dup` no crea ninguna. `a` y `c` son dos números para la misma entrada, y lo que lee uno lo avanza para el otro. Lo mismo ocurre entre un padre y un hijo después de `fork`, y por eso pueden escribir los dos en el mismo archivo sin pisarse <F id="03-libro-2023-ostep-39-file-intro" en="§39.6, pp. 10-11" />.
+
+  </Respuesta>
+</Predice>
+
+`lseek` cambia la posición. Con `SEEK_SET` se cuenta desde el principio, con `SEEK_CUR` desde donde estabas y con `SEEK_END` desde el final. Pese al nombre, que suena a mover el brazo de un disco, no lee ni escribe nada y solo cambia un número en la memoria del núcleo <F id="03-libro-2023-ostep-39-file-intro" en="§39.5, p. 8" />. `close` suelta el descriptor, y la entrada desaparece cuando la ha soltado el último que la usaba.
+
+Que el descriptor lleve al inodo sin pasar por el nombre tiene una consecuencia que has sufrido o sufrirás. Un servidor lleva meses escribiendo en `registro` y el disco se ha llenado. Encuentras el archivo, lo borras y respiras. Este guion repite la situación en `/dev/shm`, una carpeta que se guarda en la memoria. `head -c 64M /dev/zero` escribe 64 MiB de ceros, `sleep 60 < registro &` deja en segundo plano un proceso que tiene el archivo abierto, y `df` dice cuánto hay ocupado:
+
+<Codigo ejemplo="sistemas-de-archivos/disco-lleno" archivo="lleno.sh" />
+
+<Predice
+  id="borrar-lo-que-llena"
+  pregunta="¿Cuánto hay ocupado justo después de `rm registro`?"
+  ejemplo="sistemas-de-archivos/disco-lleno"
+  paso="ejecutar"
+>
+  <Opcion salida="después de rm:    0M">Nada, porque el archivo se ha borrado</Opcion>
+  <Opcion salida="después de rm:   64M">Los mismos 64 MiB</Opcion>
+  <Opcion>No se puede saber, porque `rm` falla si el archivo está abierto</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="sistemas-de-archivos/disco-lleno" paso="ejecutar" />
+
+`ls` ya no enseña nada y el espacio sigue ocupado. El archivo ha perdido su último nombre, pero hay un proceso que lo tiene abierto, y el núcleo no libera un inodo mientras alguien lo esté usando. Se libera cuando el proceso termina o lo cierra.
+
+  </Respuesta>
+</Predice>
+
+Buscar el culpable con `ls` o con `du` no sirve, porque los dos recorren nombres y este archivo no tiene. Se le encuentra por el otro extremo, desde los procesos. Este programa escribe en un archivo, lo borra, sigue escribiendo y al final pregunta a `/proc` qué hay detrás de su descriptor. `fstat` rellena una `struct` con los datos del inodo:
+
+<Codigo ejemplo="sistemas-de-archivos/borrado-pero-abierto" archivo="registro.c" />
+
+<Salida ejemplo="sistemas-de-archivos/borrado-pero-abierto" paso="ejecutar" />
+
+Con cero nombres se puede seguir escribiendo y leyendo. Y en `/proc`, dentro de la carpeta `fd` de cada proceso, el núcleo enseña adónde lleva cada descriptor y añade `(deleted)` si ya no queda nombre. Mirar ahí es la manera de dar con el proceso que tiene retenido el disco.
+
+Hay programas que lo hacen a propósito. Crean un archivo temporal, lo borran sin cerrarlo y trabajan con él sabiendo que, pase lo que pase, desaparecerá con ellos.
+
+## Los archivos grandes necesitan bloques llenos de números
+
+<Desarrolla tema="punteros-del-inodo" />
+
+La nota cabe en un bloque y su inodo solo tiene que recordar un número. `numeros.txt` mide 66 894 bytes, que son 17 bloques. El inodo reserva 60 bytes para esto, y a cuatro bytes por número caben 15. `debugfs`, que permite curiosear en un ext2 sin montarlo, dice cómo se ha resuelto:
+
+<Salida ejemplo="sistemas-de-archivos/disco-de-64-bloques" paso="numeros" />
+
+Los trozos del archivo, contados desde cero, van del 0 al 16. Los doce primeros están en los bloques del 13 al 24 y sus números están en el propio inodo. Son los punteros *directos*. El puntero siguiente, el que `debugfs` llama `IND`, no lleva a ningún dato. Lleva al bloque 25, que está lleno de punteros. `od -t u4` lee los bytes de cuatro en cuatro, como números sin signo:
+
+<Salida ejemplo="sistemas-de-archivos/disco-de-64-bloques" paso="indirecto" />
+
+Ahí están los que faltaban. A ese puntero se le llama *indirecto*, y como en un bloque de 4096 bytes caben 1024 números, con él se llega a otros 1024 trozos. Los dos huecos que quedan en el inodo repiten el truco. El *doble* lleva a un bloque de punteros a bloques de punteros, y el *triple* añade otro piso.
+
+<Instrumento id="ins-inodo-y-sus-punteros" escena="un-byte-de-mas" />
+
+Al pasar de 49 152 bytes el archivo crece uno y ocupa dos bloques más, porque hay que estrenar el de punteros. Lo que se compra con ese gasto se ve en un archivo grande:
+
+<Instrumento id="ins-inodo-y-sus-punteros" escena="en-medio-de-un-gibibyte" />
+
+El byte 500 millones de un archivo de un gibibyte está a tres lecturas, y el que quieras de los demás, también a tres como mucho. Si en vez de esto cada bloque dijera cuál es el siguiente, como en una cadena, para llegar al último habría que leerlos todos. FAT, el sistema de las tarjetas de memoria, encadena así los bloques, pero guarda los enlaces juntos en una tabla que se puede tener en la memoria <F id="03-libro-2023-ostep-40-file-implementation" en="§40.4, p. 9" />.
+
+El archivo más grande que se puede describir así sale de sumar lo que alcanza cada nivel. Con bloques de 4096 bytes son
+
+$$
+(12 + 1024 + 1024^2 + 1024^3) \cdot 4096 = 4\,402\,345\,721\,856
+$$
+
+bytes, un poco más de 4 TiB. ext2 se para antes por otras cuentas que lleva en 32 bits, pero el orden de magnitud lo dan los punteros.
+
+El índice no siempre ha sido así. En 1974, el inodo de UNIX tenía sitio para ocho direcciones de bloques de 512 bytes, y un bit decía si llevaban todas a datos o todas a bloques de punteros. El archivo más grande medía 1 048 576 bytes <F id="03-paper-1974-ritchie-unix-1974" en="§4, p. 369" />. xv6 se queda en doce directos y un indirecto, y con sus bloques de 1024 bytes no pasa de 268 KiB <F id="03-libro-2025-xv6-riscv-rev5" en="§10.10, p. 99" />.
+
+La forma que quedó es rara a propósito. Los niveles cuestan lecturas, y los pagan solo los archivos que los necesitan. Los estudios sobre lo que hay de verdad en los discos encuentran que la mayoría de los archivos son pequeños, de unos 2 KB el tamaño más corriente, y que la mayoría de los bytes está en unos pocos archivos grandes <F id="03-libro-2023-ostep-40-file-implementation" en="§40.3, pp. 7-8" />. Doce punteros directos dejan a los primeros a una lectura del inodo, y los otros tres atienden a los segundos.
+
+### Un puntero a cero es un agujero
+
+En el inodo de la nota sobran 14 punteros y están a cero. Un cero quiere decir que en ese trozo no hay bloque, y nada obliga a que los ceros vayan al final. Este programa abre un archivo nuevo, salta con `lseek` hasta el byte cien millones y escribe una sola letra. Lo que queda en medio se llama **agujero** <F id="03-libro-2010-tlpi-04" en="§4.7, «File holes»" />. `st_blocks` es lo que ocupa, en trozos de 512 bytes:
+
+<Codigo ejemplo="sistemas-de-archivos/agujero" archivo="agujero.c" />
+
+<Predice
+  id="cien-millones"
+  pregunta="El archivo mide 100 000 001 bytes. ¿Cuánto ocupa?"
+  ejemplo="sistemas-de-archivos/agujero"
+  paso="ejecutar"
+>
+  <Opcion salida="en el disco: 100003840 bytes">Unos cien millones de bytes, casi todos a cero</Opcion>
+  <Opcion salida="en el disco: 4096 bytes">Un bloque</Opcion>
+  <Opcion>Un byte</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="sistemas-de-archivos/agujero" paso="ejecutar" />
+
+Al leer del medio, el núcleo ve que no hay bloque y entrega ceros sin ir a buscar nada.
+
+  </Respuesta>
+</Predice>
+
+Así ocupan poco las imágenes de discos de las máquinas virtuales, que nacen casi vacías. Se notan al hacer copias, porque un programa que lea el archivo byte a byte verá cien millones de ceros y los escribirá en el destino.
+
+### Apuntar tramos en vez de bloques
+
+Un puntero por bloque es mucho apuntar cuando los bloques están seguidos. Es el mismo archivo de 8 MiB en un ext2 y en un ext4 recién hechos:
+
+<Salida ejemplo="sistemas-de-archivos/tramos" paso="ejecutar" />
+
+ext2 ha necesitado tres bloques de punteros para 2048 bloques de datos que van casi todos en fila. ext4 ha escrito una línea en el inodo, «los trozos del 0 al 2047 están a partir del bloque 1581». A cada línea de esas se le llama en inglés *extent*, y aquí la llamaremos **tramo**. Cuando el disco está lleno y no hay racha larga que valga, hacen falta muchos tramos y se pierde la ventaja <F id="03-libro-2023-ostep-40-file-implementation" en="§40.3, p. 7" />.
+
+Que los bloques vayan seguidos ahorra sitio en el inodo. El motivo importante para quererlos así es otro, y está en el aparato.
+
+## Un disco que gira tarda más en colocarse que en leer
+
+<Desarrolla tema="disco-que-gira" />
+
+Un disco duro lleva dentro uno o varios platos cubiertos de material magnético que giran sin parar, casi siempre entre 7200 y 15 000 vueltas por minuto <F id="03-libro-2023-ostep-37-file-disks" en="§37.2, p. 2" />. Los sectores están puestos en circunferencias que se llaman **pistas**, y sobre cada cara de cada plato hay una cabeza que lee y escribe. Todas las cabezas van en el mismo brazo y se mueven a la vez. Para leer un sector hay que hacer tres cosas, por orden <F id="03-libro-2023-ostep-37-file-disks" en="§37.3, pp. 3-4" />:
+
+1. Llevar el brazo a la pista. Es la **búsqueda**, y es un movimiento de una pieza que acelera, avanza, frena y tarda en asentarse. De media, unos milisegundos.
+2. Esperar a que el sector pase por debajo de la cabeza. A veces acaba de pasar y a veces está a punto de llegar, así que de media se espera media vuelta.
+3. Leerlo mientras pasa.
+
+Mueve los cuatro números y mira cuál manda:
+
+<Ecuacion id="ec-tiempo-de-disco" />
+
+Los valores iniciales son los de un disco de 1 TB pensado para guardar mucho y barato, uno de los dos que usa OSTEP para hacer esta cuenta <F id="03-libro-2023-ostep-37-file-disks" en="§37.4, pp. 7-8" />. De los 13,2 ms que cuesta leer 4 kB, la lectura son cuatro centésimas de milisegundo. En los otros trece, un procesador habría ejecutado decenas de millones de instrucciones.
+
+<Predice id="cien-megas-al-azar" pregunta="Con ese disco, leer 100 MB que están seguidos cuesta algo menos de un segundo. ¿Cuánto cuesta leer los mismos 100 MB en trozos de 4 kB repartidos al azar?">
+  <Opcion>Unos dos segundos</Opcion>
+  <Opcion>Unos quince segundos</Opcion>
+  <Opcion correcta>Más de cinco minutos</Opcion>
+  <Respuesta>
+
+Son 25 000 trozos y cada uno cuesta sus 13,2 ms de colocarse. En total, 330 segundos, cinco minutos y medio. Los bytes son los mismos y el disco también. Lo que cambia es cuántas veces hay que mover el brazo, y sale unas 340 veces más lento.
+
+  </Respuesta>
+</Predice>
+
+Vuelve ahora a nuestro archivo de cinco bytes. Con el superbloque y el descriptor ya en la memoria, el camino leía cuatro bloques. Si los cuatro están lejos unos de otros, son cuatro viajes del brazo, más de 50 ms para traer `hola`. Un sistema de archivos que no piense en esto funciona bien en el papel y arrastra al ordenador entero.
+
+## Poner cerca lo que se va a leer junto
+
+<Desarrolla tema="ffs" />
+
+El primer sistema de archivos de UNIX no pensaba en ello. Era sencillo y elegante, con el superbloque al principio, luego todos los inodos y luego todos los datos, y trataba el disco como si fuera memoria. Kirk McKusick y sus compañeros de Berkeley midieron lo que rendía en uso, y sacaba un 2 % de lo que el disco podía dar <F id="03-libro-2023-ostep-41-file-ffs" en="§41.1, p. 1" />. Había tres razones:
+
+- El inodo de un archivo estaba en una punta del disco y sus datos en cualquier otra. Leer uno y luego los otros obligaba a cruzarlo.
+- Los bloques libres se repartían en el orden en que se habían ido liberando. Con los meses, un archivo nuevo quedaba esparcido por todas partes.
+- Los bloques eran de 512 bytes, así que cada viaje del brazo traía muy poco.
+
+Lo que hicieron, en 1984, fue el *Fast File System*, o FFS. Consiste en partir el disco en zonas y hacer que cada una sea un sistema de archivos pequeño, con sus inodos, sus mapas y sus datos al lado. A esas zonas las llamaron grupos de cilindros, porque las pistas que están a la misma distancia del centro en todos los platos forman un cilindro y se leen sin mover el brazo. Los discos de hoy no cuentan su geometría a nadie, y ext2 y sus descendientes hablan simplemente de **grupos de bloques** <F id="03-libro-2023-ostep-41-file-ffs" en="§41.3, p. 3" />. Un disco algo mayor que el nuestro ya tiene varios. Este es de 32 MiB, con bloques de 1024 bytes:
+
+<Salida ejemplo="sistemas-de-archivos/grupos" paso="ejecutar" />
+
+Cada grupo tiene su trozo de tabla de inodos, y algunos llevan además una copia del superbloque, por si se estropea el principio del disco.
+
+Tener grupos no sirve de nada si se reparten las cosas a voleo, así que FFS añadió reglas para elegir el grupo. Los datos de un archivo van al grupo de su inodo. El inodo de un archivo nuevo va al grupo de su directorio, con sus hermanos, porque quien abre uno suele abrir los demás, como hace un compilador. Y un directorio nuevo va a un grupo distinto, con sitio de sobra, para que al crecer no estorbe a otros <F id="03-libro-2023-ostep-41-file-ffs" en="§41.4, pp. 5-6" />.
+
+Los archivos muy grandes son la excepción. Uno solo llenaría el grupo y echaría a todos los demás, así que se reparten a trozos por varios grupos. Eso obliga a mover el brazo entre trozo y trozo, y para que no se note basta con que los trozos sean grandes. Si colocarse cuesta 10 ms y el disco lee 40 MB por segundo, en trozos de unos 400 KB se tarda lo mismo en colocarse que en leer, y se aprovecha la mitad del disco. Con trozos de 3,6 MB, el 90 % <F id="03-libro-2023-ostep-41-file-ffs" en="§41.6, p. 9" />. A eso se le llama **amortizar**, y lo vas a encontrar en casi todo lo que toca un disco, porque la única manera de que un gasto fijo no pese es hacer mucho cada vez que lo pagas.
+
+También subieron el tamaño del bloque a 4096 bytes. Un archivo de cien bytes desperdiciaría entonces casi un bloque entero, y lo resolvieron con subbloques de 512 para los archivos pequeños <F id="03-libro-2023-ostep-41-file-ffs" en="§41.7, pp. 10-11" />. ext2 se conforma con el desperdicio. Nuestra nota de cinco bytes ocupa 4096.
+
+## Una memoria que no se puede sobrescribir
+
+<Desarrolla tema="memoria-flash" />
+
+Quizá el ordenador en el que lees esto no tenga ninguna pieza que gire. Un SSD guarda los bits en memoria flash, atrapando carga eléctrica en celdas de silicio, y no hay nada que esperar. Aun así, no le da igual cómo se lo pidas. Este programa lee 64 MiB de un archivo grande de tres maneras, y `O_DIRECT` le pide al núcleo que no use su caché:
+
+<Codigo ejemplo="sistemas-de-archivos/lecturas" archivo="lecturas.c" />
+
+`alignas` coloca el búfer en una dirección múltiplo de su tamaño, porque `O_DIRECT` pide direcciones alineadas, y `random() % trozos` elige un trozo cualquiera. Esto es lo que ha salido en un portátil con un SSD NVMe:
+
+<Salida ejemplo="sistemas-de-archivos/lecturas" paso="ejecutar" />
+
+<Epi c="observacion">Saltar de un lado a otro sigue siendo unas cuarenta veces más lento que leer en trozos de un mebibyte</Epi>, aunque aquí no se mueva nada. Cada petición tiene que ir y volver, y pidiendo 4 KiB y esperando a que lleguen antes de pedir los siguientes, el SSD se pasa casi todo el tiempo con las manos quietas. La máquina estaba trabajando en otras cosas mientras se medía, y se nota en lo que varían las lecturas seguidas de 4 KiB. Las otras dos columnas apenas se mueven.
+
+Lo raro de la flash está en las escrituras. Un chip se divide en **páginas** de unos 4 KB, y las páginas se agrupan en **bloques de borrado** de 128 o 256 KB o más. Son otras páginas y otros bloques que los que llevamos usando, y en todo este apartado, cuando digamos «bloque» a secas, será de los de la flash. El chip sabe hacer tres cosas <F id="03-libro-2023-ostep-44-file-ssd" en="§44.3, pp. 3-5" />:
+
+| Operación | Sobre qué | Cuánto tarda |
+|---|---|---|
+| Leer | Una página | Decenas de microsegundos |
+| Programar | Una página que esté borrada | Cientos de microsegundos |
+| Borrar | Un bloque entero | Varios milisegundos |
+
+Falta una cuarta, y es la que esperarías. No se puede escribir en una página que ya tiene algo. Hay que borrarla antes, y solo se borra el bloque completo, con todo lo que hubiera en las demás. El sistema de archivos no sabe nada de esto y seguirá pidiendo que se escriba en el bloque 12 como si tal cosa.
+
+El primer impulso es cumplir la orden al pie de la letra. En estos cuatro bloques de cuatro páginas, el controlador guarda siempre la página 0 del ordenador en la página 0 de la flash:
+
+<Instrumento id="ins-memoria-flash" escena="en-su-sitio" />
+
+Doce páginas programadas para guardar tres, y con bloques de tamaño real la cuenta sería mucho peor. Además hay unos instantes en que páginas que nadie había pedido tocar no están en ningún sitio que sobreviva a un apagón. Estos son los mismos pedidos con otra manera de trabajar:
+
+<Instrumento id="ins-memoria-flash" escena="por-registro" />
+
+La versión nueva va a la siguiente página que esté borrada, y un mapa apunta dónde ha quedado. La parte del SSD que lo hace se llama **capa de traducción**, o FTL por sus iniciales en inglés, y es un programa que corre dentro del propio disco <F id="03-libro-2023-ostep-44-file-ssd" en="§44.5 y §44.7, pp. 6-9" />. El número de bloque que pide el sistema de archivos ha dejado de ser un sitio y es una entrada de ese mapa. Es la misma jugada que hace la <T id="memoria-virtual">memoria virtual</T> con las direcciones.
+
+Las páginas viejas ocupan sitio, y tarde o temprano se acaban las borradas. Diez escrituras más, y mira qué programa el SSD sin que se lo pida nadie:
+
+<Instrumento id="ins-memoria-flash" escena="sin-sitio" />
+
+Para recuperar un bloque hay que salvar antes lo que todavía sirve. Lo que se programa por cada página que se pide es la **amplificación de la escritura**, 1,6 en este caso, y crece cuanto más lleno está el disco, porque cada bloque que se vacía tiene más páginas vivas que copiar. Por eso los fabricantes ponen más flash de la que anuncian <F id="03-libro-2023-ostep-44-file-ssd" en="§44.8, p. 12" />.
+
+Hay una información que solo tiene el sistema de archivos. Cuando borras un archivo, acabas de verlo, los bloques se marcan como libres en un mapa de bits y el SSD no se entera. Para él siguen siendo páginas valiosas, y las copiará una y otra vez. Existe una orden para avisarle, `trim`, y el efecto se ve repitiendo los mismos diez pedidos después de haber borrado un archivo:
+
+<Instrumento id="ins-memoria-flash" escena="con-aviso" />
+
+Cada borrado deja en las celdas un poco de carga que no se va, y llega un momento en que ya no se distingue un cero de un uno. Los fabricantes dan por buenos unos 10 000 borrados por bloque en las celdas que guardan dos bits y unos 100 000 en las que guardan uno, y hay estudios que han medido vidas bastante más largas <F id="03-libro-2023-ostep-44-file-ssd" en="§44.4, p. 5" />. El problema no es tanto cuántos son como que se repartan. En este disco hay cuatro páginas que nunca cambian y otras cuatro que cambian sin parar:
+
+<Instrumento id="ins-memoria-flash" escena="desgaste" />
+
+El bloque 0 no se ha borrado ni una vez, porque lo que guarda siempre sirve, y los otros tres pagan por él. Un SSD de verdad mueve de vez en cuando también esos datos tranquilos, y a eso le llaman **nivelar el desgaste**. Cuesta escrituras que nadie ha pedido, y a cambio todos los bloques envejecen a la vez <F id="03-libro-2023-ostep-44-file-ssd" en="§44.10, p. 17" />.
+
+## El mismo `read` vale para un disco, para la memoria y para `/proc`
+
+<Desarrolla tema="una-interfaz-muchos-sistemas" />
+
+Todo lo que has visto es de ext2 y de sus descendientes. Un lápiz USB puede llevar FAT, que no tiene inodos. Una carpeta del trabajo puede estar en otro ordenador. Y `/proc` no está en ningún sitio, porque el núcleo se inventa su contenido cuando alguien lo lee. Este programa abre los archivos que le digas, compara el tamaño que anuncia el inodo con lo que entrega `read`, y no sabe nada de qué hay detrás:
+
+<Codigo ejemplo="sistemas-de-archivos/mismo-read" archivo="leer.c" />
+
+<Predice
+  id="tamano-de-proc"
+  pregunta="`/proc/version` contiene una línea con la versión del núcleo. ¿Qué tamaño dirá su inodo que tiene?"
+  ejemplo="sistemas-de-archivos/mismo-read"
+  paso="leer"
+>
+  <Opcion>Lo que mide esa línea</Opcion>
+  <Opcion>4096 bytes, un bloque</Opcion>
+  <Opcion salida={'/proc/version\n  tamaño según el inodo: 0;'}>Cero</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="sistemas-de-archivos/mismo-read" paso="leer" />
+
+El texto no existe hasta que alguien lo pide, así que no hay tamaño que anunciar. El de `/sys` dice 4096 por decir algo. Un programa que se fíe del tamaño para saber cuánto leer se queda sin nada en `/proc`. Lo seguro es leer hasta que `read` devuelva cero.
+
+  </Respuesta>
+</Predice>
+
+Lo consigue una capa del núcleo que está entre las llamadas al sistema y los sistemas de archivos, la **VFS**, de *virtual file system*. Maneja las piezas que ya conoces, el superbloque, el inodo, la entrada de directorio y el archivo abierto, y tiene una de cada en la memoria para cada cosa en uso, venga de donde venga. Los inodos de ext4 los copia del disco. Los de `/proc` viven solo en la memoria <F id="03-especificacion-2025-kdoc-vfs" en="«The Inode Object»" />, y los de un sistema que no los tiene, como FAT, se los inventa al abrir el archivo.
+
+Lo que cambia de un sistema a otro va en unas tablas. Cada archivo abierto lleva una con la dirección de la función que hay que llamar para leer, la de escribir y la de cada operación más. `read` busca el archivo abierto que hay tras el descriptor, mira la tabla y llama a la función que ponga <F id="03-especificacion-2025-kdoc-vfs" en="«The File Object»" />. Si es un archivo de ext4, saldrá una que consulta la caché de páginas y, si hace falta, el disco. Si es `/proc/version`, una que compone la línea en ese momento. Cómo se escribe en C una tabla de funciones lo verás en <C id="datos-y-operaciones">Datos y operaciones</C>, y volveremos a esta.
+
+<Lamina id="lam-capas-de-un-sistema-de-archivos" />
+
+El árbol que ves al hacer `ls /` está cosido con trozos de varios sistemas. **Montar** uno es decirle al núcleo que, a partir de cierto directorio, el camino sigue por la raíz de otro. `stat -f` dice a cuál pertenece cada cosa:
+
+<Salida ejemplo="sistemas-de-archivos/mismo-read" paso="tipos" />
+
+Hay tres directorios que son el inodo 1, cada uno en su sistema, así que el número solo no identifica nada. Lo que identifica un archivo en la máquina entera es la pareja de dispositivo e inodo. Aquí se ve también por qué fallaba el enlace duro entre dos sistemas. La entrada de directorio solo tiene sitio para el inodo.
+
+Y en la primera línea hay dos cosas que ahora puedes leer. La raíz del portátil es el inodo 2, igual que en nuestro disco. Y `stat` dice que es ext2 o ext3, cuando es un ext4, porque lo que mira es el número mágico y los tres llevan `0xEF53`.
+
+## Ejercicios
+
+<Ejercicio id="sector-del-inodo" titulo="¿En qué sector está el inodo 1000?" tipo="lapiz">
+
+Un disco tiene bloques de 4096 bytes, inodos de 256 y la tabla empieza en el bloque 1059. Los inodos se numeran desde el 1. ¿En qué bloque está el inodo 1000? ¿Y en qué sector de 512 bytes?
+
+<Pista>
+
+En un bloque caben 16 inodos, y delante del 1000 hay 999.
+
+</Pista>
+
+<Solucion>
+
+999 entre 16 son 62 y sobran 7. El inodo está en el bloque 1059 + 62 = 1121, y dentro de él empieza en el byte 7 · 256 = 1792.
+
+El primer byte del inodo es el 1121 · 4096 + 1792 = 4 593 408 del disco. Entre 512 son 8971,5, así que está en el sector 8971, por la mitad. En cada sector caben dos inodos, y este es el segundo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mil-trozos" titulo="Mil trozos al azar" tipo="lapiz">
+
+Una base de datos tiene que leer 1000 registros de 4 kB que están en sitios cualesquiera de un disco como el de la ecuación, con 9 ms de búsqueda, 7200 vueltas por minuto y 105 MB/s. ¿Cuánto tarda? ¿Y si antes de empezar se hubieran puesto todos seguidos?
+
+Alguien propone cambiar el disco por uno que lee el doble de rápido, 210 MB/s, con el mismo brazo y la misma velocidad de giro. ¿Cuánto se gana en cada caso?
+
+<Pista>
+
+Separa lo que cuesta colocarse de lo que cuesta leer. Cada parte se multiplica por un número distinto.
+
+</Pista>
+
+<Solucion>
+
+Al azar, 1000 veces 13,2 ms, que son 13,2 segundos. Seguidos, uno solo de esos viajes y 4000 kB de lectura: 13,17 + 4000 / 105 = 51 ms. Unas 260 veces menos.
+
+Con el disco nuevo, al azar cada registro pasa de 13,21 a 13,19 ms, y en total se ahorran unas dos centésimas de segundo de trece. Seguidos se baja de 51 a 32 ms, más de un tercio. Pagar por velocidad de transferencia sirve de poco a quien pasa el tiempo moviendo el brazo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-triple" titulo="El archivo más pequeño que necesita el puntero triple" tipo="instrumento">
+
+En el instrumento de los punteros, elige la escena libre, que tiene bloques de 1024 bytes. Encuentra el tamaño exacto a partir del cual hace falta el puntero triple, y mira cuántos bloques gasta el archivo justo antes y justo después. Escríbelos en un papel antes de cambiar el tamaño.
+
+<Instrumento id="ins-inodo-y-sus-punteros" escena="libre" />
+
+<Pista>
+
+En un bloque de 1024 bytes caben 256 punteros. El doble llega a 256 · 256 trozos.
+
+</Pista>
+
+<Solucion>
+
+Los niveles anteriores llegan a 12 + 256 + 65 536 = 65 804 trozos de 1024 bytes, que son 67 383 296. Con un byte más ya hace falta el triple.
+
+Con el tamaño justo se gastan 65 804 bloques de datos, 1 del indirecto y 257 del doble, 66 062 en total. Con un byte más, uno de datos y tres de punteros, 66 066. Es lo que sale en un ext2 de verdad:
+
+<Salida ejemplo="sistemas-de-archivos/cuantos-bloques" paso="de-1024" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="directorio-de-dos-bloques" titulo="Un directorio que no cabe en un bloque" tipo="codigo">
+
+`camino.c` mira solo el primer bloque de cada directorio. `lost+found`, que está en la raíz del disco, tiene cuatro. Cambia el programa para que `buscar` mire todos los bloques de un directorio, mientras quepan en los punteros directos.
+
+<Pista>
+
+El tamaño del directorio está 4 bytes después del principio del inodo, y los punteros directos van seguidos a partir del 40.
+
+</Pista>
+
+<Solucion>
+
+`buscar` necesita el inodo del directorio, y no el número de un bloque. Basta con una función que recorra los punteros y llame a la de antes:
+
+```c
+static int buscar_en_todos(int directorio, const char *nombre) {
+    long ficha = sitio_del_inodo(directorio);
+    int bloques = numero(ficha + 4, 4) / BLOQUE;
+    for (int i = 0; i < bloques && i < 12; i++) {
+        int encontrado = buscar(numero(ficha + 40 + 4 * i, 4), nombre);
+        if (encontrado != 0) return encontrado;
+    }
+    return 0;
+}
+```
+
+En `main` se llama con `inodo` en lugar de con `bloque`. El tamaño de un directorio es siempre un número entero de bloques, porque la última entrada de cada uno se alarga hasta el final. Con un directorio de más de 48 KiB habría que seguir por el puntero indirecto.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="miniaturas" titulo="Diez millones de miniaturas" tipo="diseno">
+
+Un servicio guarda diez millones de imágenes de 3 kB cada una y las sirve de una en una, sin orden, a quien las pida. Están en un servidor con discos que giran, un archivo por imagen, repartidas en miles de directorios. Medís y sale que cada imagen cuesta tres o cuatro lecturas del disco. ¿Adónde se van? Propón otra manera de guardarlas que baje a una lectura por imagen, y di qué se pierde.
+
+<Pista>
+
+Cuenta los bloques que hay que mirar para llegar a un archivo por su nombre. ¿Cuáles caben en la memoria del servidor si son diez millones?
+
+</Pista>
+
+<Solucion>
+
+Una lectura es la imagen. Las otras son el directorio y el inodo, y a veces un trozo de otro directorio. Diez millones de inodos de 256 bytes son 2,5 GB, más los nombres, y si no caben en la memoria cada petición empieza por ir a buscarlos.
+
+Una salida es dejar de usar un archivo por imagen. Se guardan todas seguidas en unos pocos archivos enormes que están siempre abiertos, y el servicio lleva en la memoria una tabla propia que dice, para cada imagen, en qué archivo está, a partir de qué byte y cuánto mide. Con 16 bytes por imagen son 160 MB. Servir una es un `pread`, y el inodo de ese archivo ya está en la memoria.
+
+Lo que se pierde es lo que daba gratis el sistema de archivos. Borrar una imagen deja un hueco que tendrás que reaprovechar tú. Las herramientas que copian, listan o cambian permisos dejan de servir. Y si se va la luz mientras se añade una, eres tú quien tiene que saber hasta dónde llegó la última completa, que es el tema del capítulo que viene.
+
+</Solucion>
+
+</Ejercicio>
+
+## Lo que cuesta crear un archivo de cinco bytes
+
+Leer la nota era seguir una cadena de números. Crearla obliga a escribirla. Hay que marcar un inodo y un bloque en los dos mapas, rellenar la ficha, añadir la entrada en `apuntes`, cambiar la fecha del directorio, restar uno en las cuentas de lo que queda libre y poner `hola` en su sitio. Son varios bloques en partes distintas del disco, y el disco los escribe de uno en uno.
+
+Ahora imagina que alguien tropieza con el cable cuando van por la mitad. Es donde empieza <C id="sobrevivir-a-un-apagon">Sobrevivir a un apagón</C>.

@@ -1,0 +1,20 @@
+{
+  "id": "sin-sistema-operativo/sin-std",
+  "titulo": "Un trozo de Rust sin su biblioteca estándar",
+  "archivos": ["buscar.rs", "texto.rs"],
+  "pasos": [
+    {
+      "id": "buscar",
+      "titulo": "Option, porciones e iteradores, sin std",
+      "orden": "rustc --edition 2024 --crate-type lib -O buscar.rs && echo 'compila'",
+      "espera": { "clase": "exito", "salida": { "contiene": "compila" } }
+    },
+    {
+      "id": "texto",
+      "titulo": "String, sin std",
+      "orden": "rustc --edition 2024 --crate-type lib -O texto.rs",
+      "espera": { "clase": "no-compila", "diagnostico": "String" }
+    }
+  ],
+  "determinista": true
+}

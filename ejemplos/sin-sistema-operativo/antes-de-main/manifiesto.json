@@ -1,0 +1,43 @@
+{
+  "id": "sin-sistema-operativo/antes-de-main",
+  "titulo": "Lo que pasa entre Linux y un programa de una línea",
+  "archivos": [
+    "caja.c"
+  ],
+  "pasos": [
+    {
+      "id": "peticiones",
+      "titulo": "Todo lo que se le pide a Linux mientras corre",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 caja.c -o caja && env -i strace -o traza ./caja && cat traza",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "write(1, \"o..o...o.o\\n\", 11)"
+        }
+      }
+    },
+    {
+      "id": "recuento",
+      "titulo": "Cuántas son antes de escribir la primera letra",
+      "orden": "echo \"antes de write: $(grep -n '^write' traza | cut -d: -f1 | awk '{ print $1 - 1 }')\"; echo \"en total: $(grep -c '(' traza)\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^antes de write: \\d+$"
+        }
+      }
+    },
+    {
+      "id": "tamanos",
+      "titulo": "Lo que ocupan el programa y la biblioteca de C",
+      "orden": "stat -L -c '%n: %s bytes' caja /lib/x86_64-linux-gnu/libc.so.6",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "libc\\.so\\.6: \\d+ bytes$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

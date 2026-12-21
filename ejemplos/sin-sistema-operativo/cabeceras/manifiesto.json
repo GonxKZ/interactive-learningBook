@@ -1,0 +1,32 @@
+{
+  "id": "sin-sistema-operativo/cabeceras",
+  "titulo": "Qué cabeceras hay cuando no hay biblioteca",
+  "archivos": ["enteros.c", "textos.c"],
+  "pasos": [
+    {
+      "id": "quien-soy",
+      "titulo": "Lo que el compilador dice de sí mismo",
+      "orden": "for modo in '' -ffreestanding; do echo \"clang $modo: $(clang --target=thumbv7em-none-eabi -std=c23 $modo -dM -E -x c /dev/null | grep STDC_HOSTED)\"; done",
+      "espera": { "clase": "exito", "salida": { "contiene": "clang -ffreestanding: #define __STDC_HOSTED__ 0" } }
+    },
+    {
+      "id": "enteros",
+      "titulo": "stdint.h, para un Cortex-M4",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -ffreestanding -c enteros.c && echo 'compila'",
+      "espera": { "clase": "exito", "salida": { "contiene": "compila" } }
+    },
+    {
+      "id": "textos",
+      "titulo": "string.h, para un Cortex-M4",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -ffreestanding -c textos.c",
+      "espera": { "clase": "no-compila", "diagnostico": "'string.h' file not found" }
+    },
+    {
+      "id": "una-a-una",
+      "titulo": "Las cabeceras que C23 le pide a una implementación autónoma, una a una",
+      "orden": "for h in float iso646 limits stdalign stdarg stdbit stdbool stddef stdint stdnoreturn string; do echo \"#include <$h.h>\" > una.c; clang --target=thumbv7em-none-eabi -std=c23 -ffreestanding -fsyntax-only una.c 2> /dev/null && echo \"$h.h: la trae Clang\" || echo \"$h.h: falta\"; done",
+      "espera": { "clase": "exito", "salida": { "contiene": "string.h: falta" } }
+    }
+  ],
+  "determinista": true
+}

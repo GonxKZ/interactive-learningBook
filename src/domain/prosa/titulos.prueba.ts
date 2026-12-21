@@ -75,6 +75,16 @@ describe('títulos que se apoyan en un número', () => {
     expect(
       fragmentosDe(titularConNumero, titulo(3, '1. Los dos ejes'), titulo(3, '2. Tres casillas')),
     ).toHaveLength(2);
+    expect(
+      hallazgosDe(
+        titularConNumero,
+        titulo(3, '1. Dos archivos, un objeto'),
+        titulo(3, '2. Tres maneras de guardar el estado'),
+      ).map(({ mensaje }) => mensaje),
+    ).toEqual([
+      '«1. Dos archivos, un objeto» sigue el molde de titular inglés «N cosas, M cosas».',
+      '«2. Tres maneras de guardar el estado» usa la fórmula «N maneras de».',
+    ]);
   });
 
   it('calla con un título con número de cada cinco o menos, y no cuenta los años', () => {
@@ -145,6 +155,37 @@ describe('títulos con la misma hechura', () => {
         titulo(3, 'Ejercicios'),
       ),
     ).toEqual([]);
+  });
+
+  it('reconoce todos los comienzos que hacen molde', () => {
+    const comienzos =
+      'Lo que|Por qué|Para qué|A qué|De qué|En qué|Más allá|Cuando|Sobre|Cómo|Qué|Cuál|Cuáles|Cuánto|Cuánta|Cuántos|Cuántas|Dónde|Quién|Quiénes|Si|Entre|Sin|Con|Desde|Hasta|Contra|Según|Hacia|Bajo|Tras|De|Del|En|Para|Por';
+    for (const comienzo of comienzos.split('|')) {
+      const iguales = ['nada', 'poco', 'todo'].map((final) => titulo(2, `${comienzo} ${final}`));
+      expect(fragmentosDe(titulosConLaMismaHechura, ...iguales), comienzo).toEqual([
+        `${comienzo} poco`,
+        `${comienzo} todo`,
+      ]);
+    }
+  });
+
+  it('«por qué» y «por» no son el mismo comienzo', () => {
+    for (const [largo, corto] of [
+      ['Por qué', 'Por'],
+      ['Para qué', 'Para'],
+      ['De qué', 'De'],
+      ['En qué', 'En'],
+    ]) {
+      expect(
+        fragmentosDe(
+          titulosConLaMismaHechura,
+          titulo(2, `${String(largo)} nada`),
+          titulo(2, `${String(largo)} poco`),
+          titulo(2, `${String(corto)} todo`),
+        ),
+        largo,
+      ).toEqual([]);
+    }
   });
 
   it('una palabra que solo empieza igual no es la misma hechura', () => {

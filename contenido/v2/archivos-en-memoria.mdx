@@ -39,7 +39,7 @@ De esa forma de buscar salen tres consecuencias.
 
 La primera es que la página es del archivo, y no de quien lo leyó. Si dos procesos leen el mismo archivo, los dos llegan a la misma página, y el que venga mañana también, si para entonces sigue ahí <F id="03-guia_curso-2009-duarte-pagecache" en="A Tale of Two Processes" />. Por eso la segunda ejecución encontró hecho el trabajo de la primera.
 
-La segunda es que sirve para casi todo. En Linux, la caché de páginas es el camino habitual por el que los programas y el resto del sistema operativo llegan a los archivos, y las lecturas, las escrituras y las proyecciones normales pasan por ella <F id="03-especificacion-2025-kdoc-mm_page_cache" />. Se puede evitar abriendo el archivo con `O_DIRECT`, como hacen algunos gestores de bases de datos que prefieren llevar su propia caché.
+La segunda es que sirve para casi todo. En Linux, la caché de páginas es el camino habitual por el que los programas y el resto del sistema operativo llegan a los archivos, y las lecturas, las escrituras y las proyecciones normales pasan por ella <F id="03-especificacion-2025-kdoc-mm_page_cache" en="Page Cache" />. Se puede evitar abriendo el archivo con `O_DIRECT`, como hacen algunos gestores de bases de datos que prefieren llevar su propia caché.
 
 La tercera es que se puede vaciar. Mientras una página sea igual que lo que hay en el disco, tirarla solo cuesta volver a leerla si alguien la pide. Así que Linux va llenando con archivos la memoria que ningún programa usa, y cuando un programa la necesita se la quita a la caché <F id="03-especificacion-2025-linux-mm-concepts" en="Reclaim" />. Qué página se va primero es el asunto de <C id="reemplazo-de-paginas">Cuando no cabe todo</C>.
 
@@ -155,6 +155,12 @@ Cuando `mmap` no puede, devuelve `MAP_FAILED`, que es la dirección −1 y no la
 
 Aún no se ha leído nada. `mmap` apunta que ese tramo de direcciones corresponde a ese archivo y vuelve, sin tocar los datos ni la tabla. El primer acceso a cada página provoca un <T id="fallo-de-pagina">fallo de página</T>. Si la página está en la caché, el fallo es menor, porque solo hay que apuntar el marco en la tabla. Si no está, es mayor y el proceso espera al disco. A partir de ahí el programa lee y escribe esa página sin que el sistema operativo se entere.
 
+<Lamina id="lam-read-frente-a-mmap" recorrido="con-mmap" />
+
+En el laboratorio puedes comprobarlo con una página que otro proceso ya había leído, y ver qué parte del trabajo se salta el fallo.
+
+<Laboratorio id="lab03" escena="fallos/el-archivo-ya-estaba" />
+
 `residentes.c` pone las dos maneras una detrás de otra. Lee 64 MiB en un bloque de `malloc`, lo libera, proyecta el mismo archivo y lo recorre entero. Entre medias mira en `/proc/self/status` cuánta memoria tiene el proceso que venga de archivos y cuánta que no.
 
 <Salida ejemplo="archivos-en-memoria/dos-veces-en-memoria" paso="ejecutar" />
@@ -237,6 +243,8 @@ El programa no sabe nada de esto. Si se compilan aparte una función que escribe
 
 La diferencia está en la entrada de la tabla de páginas, que el procesador consulta por su cuenta cada vez que ejecuta ese `mov`.
 
+<RayosX id="rx-privada-no-llega-al-archivo" />
+
 <Instrumento id="ins-compartida-o-privada" escena="dos-procesos" />
 
 <Comparativa titulo="Qué ocurre al escribir en una proyección">
@@ -274,7 +282,7 @@ Con una proyección compartida no hace falta ni llamar a `write` para ensuciar u
 
 <Salida ejemplo="archivos-en-memoria/sucias" paso="contar" />
 
-Mil bytes escritos y 4000 kB pendientes de ir al disco. El sistema operativo no sabe qué byte de la página ha cambiado, porque el procesador solo deja puesto un bit en la entrada de la tabla, así que da por sucia la página entera. La función `sucios` saca la cuenta de `/proc/self/smaps_rollup`, que suma lo de todas las proyecciones del proceso <F id="03-especificacion-2025-man-man5_proc_pid_smaps" />.
+Mil bytes escritos y 4000 kB pendientes de ir al disco. El sistema operativo no sabe qué byte de la página ha cambiado, porque el procesador solo deja puesto un bit en la entrada de la tabla, así que da por sucia la página entera. La función `sucios` saca la cuenta de `/proc/self/smaps_rollup`, que suma lo de todas las proyecciones del proceso <F id="03-especificacion-2025-man-man5_proc_pid_smaps" en="/proc/pid/smaps_rollup" />.
 
 `msync` escribe en el disco lo sucio de una proyección y, con `MS_SYNC`, no vuelve hasta que ha terminado. Para lo escrito con `write` está `fsync`, que hace lo mismo con el archivo de un descriptor <F id="03-libro-2023-ostep-39-file-intro" en="§39.7" />.
 
@@ -386,7 +394,7 @@ Linux adivina por dónde vas a seguir, y a veces adivina mal. Cuando una lectura
 
 Con el consejo llegan las páginas que se piden y ninguna más. Salen 497 porque tres de los 500 saltos cayeron en páginas repetidas. Sin él llegan doce mil, casi 50 MiB leídos para usar 500 bytes, y tarda el doble. Con un recorrido en orden pasaría al revés, y `MADV_RANDOM` lo haría mucho más lento.
 
-Estos son los consejos que más se usan <F id="03-especificacion-2025-man-man2_madvise" />:
+Estos son los consejos que más se usan <F id="03-especificacion-2025-man-man2_madvise" en="DESCRIPTION" />:
 
 | Consejo | Qué le dices | Qué hace Linux |
 | --- | --- | --- |

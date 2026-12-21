@@ -1,0 +1,540 @@
+Tienes una ALU que suma dos números y una lista de cinco. Pones el 5 y el 3 en las entradas y en la salida aparece un 8. Para seguir, ese 8 tiene que pasar a una de las entradas, al lado del 1 que viene detrás. Pero el 8 solo está en la salida mientras el 5 y el 3 sigan en su sitio. En cuanto quitas el 5 para dejarle el hueco al 8, el 8 desaparece.
+
+Se puede probar con un cable. Une la salida del sumador con su primera entrada y deja un 1 fijo en la segunda. Cada resultado volverá a entrar, se le sumará otro 1, y el circuito debería ponerse a contar él solo.
+
+Este programa hace de ese circuito, con cuatro cifras binarias. En cada vuelta del bucle pasa el tiempo que tarda un sumador completo, y los cuatro miran a la vez lo que había al empezar la vuelta. Las dos fórmulas son las de <C id="sumar-con-puertas">De la puerta a la suma</C>. Cada cifra es la O exclusiva de lo que le entra, y se lleva una si al menos dos de las tres entradas son 1. El `<< 1` corre los acarreos un lugar, porque el que sale de una cifra entra en la siguiente, y el `& 15u` se queda con las cuatro cifras que hay.
+
+<Codigo ejemplo="circuitos-con-memoria/sin-freno" archivo="sin-freno.c" />
+
+<Predice
+  id="sumador-sin-freno"
+  pregunta="¿Qué va pasando por la salida, paso a paso?"
+  ejemplo="circuitos-con-memoria/sin-freno"
+  paso="ejecutar"
+>
+  <Opcion salida="0 1 2 3 4 5 6 7">0 1 2 3 4 5 6 7…, y al llegar a 15 vuelve a empezar</Opcion>
+  <Opcion salida="0 1 1 1 1 1 1 1">0 1 1 1 1…, porque se queda en el primer resultado</Opcion>
+  <Opcion salida="0 1 0 1 0 1 0 1">0 1 0 1 0 1…, porque el último bit va y viene</Opcion>
+  <Opcion salida="0 1 0 3 2 1 4 7">0 1 0 3 2 1 4 7…, sin orden ninguno</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="circuitos-con-memoria/sin-freno" paso="ejecutar" />
+
+Los dos primeros valores salen bien. Después, 1 + 1 pone un 0 en la primera cifra y manda un acarreo a la segunda, pero ese acarreo tarda un paso en llegar. Mientras viaja, el 0 ya ha vuelto a la entrada y la primera cifra ha empezado otra suma. La segunda junta un acarreo viejo con unas cifras nuevas, y de esa mezcla sale un 3.
+
+  </Respuesta>
+</Predice>
+
+Cada cifra está bien calculada, y aun así el circuito no cuenta, porque cada una vuelve a la entrada en cuanto sale, sin esperar a las demás. Faltan dos cosas que con tus puertas todavía no se pueden hacer, un sitio donde dejar el 8 y una señal que diga cuándo copiarlo.
+
+En junio de 1945, el <Hito id="ms-1945-von-neumann-edvac">informe del EDVAC</Hito>, donde John von Neumann describía cómo tenía que ser una máquina de calcular electrónica, pasó por este mismo punto. Un sumador usa cada cifra una sola vez y no tiene que acordarse de nada. Un multiplicador usa las mismas cifras una y otra vez, así que necesita tenerlas guardadas mientras trabaja <F id="von-neumann-1945-edvac" en="§7.4, p. 12" />. El párrafo siguiente propone con qué hacerlo, un elemento que se estimula a sí mismo y que por eso «conservará un estímulo indefinidamente» <F id="von-neumann-1945-edvac" en="§7.5, p. 12" />. Es el mismo cable que acabas de poner, de la salida a la entrada. La diferencia está en cuántas puertas se encuentra por el camino.
+
+## Una salida que vuelve a su entrada
+
+<Desarrolla tema="realimentacion" />
+
+Quédate con la pieza más pequeña, un inversor, y une su salida con su entrada. Si en el cable hay un 0, el inversor pone un 1. Pero ese 1 está en el mismo cable, así que ahora le entra un 1 y pone un 0. Empieces por donde empieces, lo que el inversor contesta es lo contrario de lo que le has dado, y el cable no se queda quieto nunca.
+
+Pon ahora dos inversores en corro, de manera que cada uno alimente al otro. Supón que el primer cable vale 0. El primer inversor pone un 1 en el segundo cable, el segundo inversor ve ese 1 y pone un 0 en el primero, que es lo que ya había. Nada tiene motivos para cambiar. Y si hubieras supuesto que el primer cable vale 1, habrías llegado a un 1 por el mismo camino. Hay dos maneras de estar quieto, y el circuito se queda en aquella en la que esté.
+
+<Instrumento id="ins-biestable-paso-a-paso" escena="tres-inversores" />
+
+Lo que decide es cuántas veces se niega al dar la vuelta. Con un número par de inversores se vuelve al valor de partida y el anillo se sostiene. Con un número impar se vuelve al contrario.
+
+Que la salida de un circuito vuelva a influir en su entrada se llama <Define id="realimentacion">realimentación</Define>, y deja sin sentido la herramienta con la que has trabajado hasta aquí. En un <T id="circuito-combinacional">circuito combinacional</T>, una tabla de verdad dice qué sale para cada combinación de entradas. El anillo de dos inversores ni siquiera tiene entradas, y puede estar de dos maneras. Para saber cuál es su salida hay que saber qué le pasó antes. A un circuito así se le llama <Define id="circuito-secuencial">circuito secuencial</Define>, y lo que guarda es su <T id="estado">estado</T>, la misma palabra que usaste en <C id="que-es-calcular">Qué es calcular</C> con las plazas del aparcamiento.
+
+Tres años después del informe del EDVAC, Claude Shannon necesitaba una unidad para medir la información y la tomó de aquí. Un aparato con dos posiciones estables, un relé o un biestable, guarda un bit <F id="shannon-1948-mathematical-theory-communication" en="p. 1" />.
+
+<Nota titulo="El anillo que no para también se usa">
+
+Un anillo con un número impar de inversores cambia al ritmo de sus propias puertas, y ese ritmo tiembla un poco. Es la manera más corriente de sacar números al azar dentro de un chip. El manual de RISC-V cuenta que se muestrea el anillo con otro reloj y que lo hacen así AMD, ARM e IBM, y advierte de que la salida puede depender mucho de la temperatura <F id="riscv-2026-isa-spec" en="Scalar Cryptography, «Ring Oscillators»" />.
+
+</Nota>
+
+### Entre el 0 y el 1 hay una cima
+
+En <C id="transistores-y-puertas">Del interruptor a la puerta</C> viste que un cable lleva una tensión, y que el 0 y el 1 son dos zonas de ella con un hueco en medio. Eso obliga a preguntar qué hace el anillo de dos inversores si empieza en el hueco.
+
+Un inversor amplifica. Si su entrada se aparta un poco del centro, su salida se aparta más, hacia el otro lado. Al dar la vuelta, lo que era una diferencia pequeña vuelve más grande, vuelve a entrar y crece otra vez, hasta chocar con la alimentación o con tierra. El centro exacto es un tercer punto de equilibrio, como el de una canica en lo alto de una loma. Se puede quedar ahí, y basta un soplo para que caiga a un lado.
+
+Vamos a contar vueltas. Supón una alimentación de 3,3 V, así que del centro a cualquiera de los extremos hay 1 650 000 microvoltios. Y supón que cada inversor multiplica por tres la distancia al centro, un número redondo que nos inventamos para poder hacer la cuenta. Una vuelta la multiplica por nueve.
+
+<Codigo ejemplo="circuitos-con-memoria/empate" archivo="empate.c" />
+
+<Predice
+  id="vueltas-para-decidirse"
+  pregunta="Si el anillo empieza diez veces más cerca del centro, ¿cuánto tarda de más en llegar a un extremo?"
+>
+  <Opcion>Diez veces más</Opcion>
+  <Opcion correcta>Más o menos una vuelta más</Opcion>
+  <Opcion>El doble</Opcion>
+  <Opcion>Lo mismo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="circuitos-con-memoria/empate" paso="ejecutar" />
+
+Una vuelta multiplica por nueve, así que casi basta con una para recuperar una distancia diez veces menor. Entre empezar a una décima de voltio y empezar a una millonésima hay cinco vueltas de diferencia. La última línea es la del empate exacto, que en este modelo no se rompe nunca. Las 1000 vueltas son el tope que le puso el programa.
+
+  </Respuesta>
+</Predice>
+
+En un circuito de verdad siempre hay algo de ruido que acaba empujando la canica. Lo que no se puede saber es hacia dónde ni cuándo. A quedarse un rato arriba se le llama *metaestabilidad*, y volverá a aparecer dos veces antes de que acabe el capítulo.
+
+## Dos mandos para escribir en el anillo
+
+<Desarrolla tema="biestable-sr" />
+
+El anillo de dos inversores recuerda, pero no hay manera de decirle qué. Hace falta poder abrirlo un momento, empujar y cerrarlo.
+
+La puerta con la que has construido todo lo demás sirve también para esto. Mira una NAND por una sola de sus entradas y deja la otra fija. Con un 1 en la fija, contesta lo contrario de lo que le llega por la primera, o sea, es un inversor. Con un 0, contesta 1 diga lo que diga la primera. Si cambias cada inversor del anillo por una NAND, el anillo sigue siendo el mismo mientras las dos entradas sueltas valgan 1, y cada una de ellas es un mando que, al bajar a 0, obliga a su puerta a dar un 1.
+
+<Lamina id="lam-biestable-sr-con-nand" recorrido="poner" />
+
+A la salida que se lee se la llama Q, y a la de enfrente, Q̄, que se dice «cu negada». El mando de la puerta de Q es S̄, de *set*, «poner». El otro es R̄, de *reset*, «quitar». La raya de encima avisa de que actúan cuando valen 0 <F id="valvano-2014-ebook-c04-digital-logic" en="§4.3, que las escribe S* y R*" />.
+
+<Comparativa titulo="Qué hace el circuito con cada combinación de sus mandos">
+
+| S̄ | R̄ | Q | Q̄ | |
+|---|---|---|---|---|
+| 1 | 1 | lo que hubiera | lo contrario | Guarda |
+| 0 | 1 | 1 | 0 | Pone un 1 |
+| 1 | 0 | 0 | 1 | Quita el 1 |
+| 0 | 0 | 1 | 1 | Las dos salidas dicen lo mismo |
+
+</Comparativa>
+
+La primera fila no cabe en ninguna tabla de verdad, porque su respuesta no está en las entradas. Pulsa y suelta el mando de poner, y fíjate en que al final los mandos están como al principio.
+
+<Instrumento id="ins-biestable-paso-a-paso" escena="soltar-el-mando" />
+
+Un <Define id="biestable">biestable</Define> es un circuito con dos estados estables que se puede llevar a cualquiera de los dos. Este se conoce como biestable SR, por sus dos mandos.
+
+La última fila es la rara. Con los dos mandos a 0, las dos puertas dan un 1 y Q̄ deja de ser la contraria de Q. Eso todavía se puede leer. El problema viene al soltarlos, porque depende de cuál se suelte antes.
+
+<Instrumento id="ins-biestable-paso-a-paso" escena="soltar-los-dos" />
+
+Las mismas dos puertas caben en unas líneas de C. `pon` coloca los mandos y deja pasar seis pasos, y en cada uno las dos NAND miran lo que había.
+
+<Codigo ejemplo="circuitos-con-memoria/dos-nand" archivo="dos-nand.c" />
+
+<Salida ejemplo="circuitos-con-memoria/dos-nand" paso="ejecutar" />
+
+Las cuatro primeras líneas ponen, guardan, quitan y guardan. En la quinta están los dos mandos pulsados, y en la sexta se sueltan a la vez. Ahí las dos salidas valen 1, cada puerta ve el 1 de la otra y baja, luego ve un 0 y sube, y así hasta que el programa se cansa.
+
+Ese vaivén eterno es del modelo, en el que las dos puertas tardan exactamente lo mismo. Dos puertas de silicio nunca son idénticas. Al soltarlas, las dos tensiones parten casi del mismo sitio, muy cerca de la cima de antes, y una de las dos acaba ganando. Los manuales dicen que en esa situación el circuito es impredecible <F id="valvano-2014-ebook-c04-digital-logic" en="§4.3" />, y la solución de siempre es no pulsar los dos mandos a la vez.
+
+## Un dato y un permiso
+
+<Desarrolla tema="latch-d" />
+
+Con S̄ y R̄ hay que saber qué bit quieres antes de elegir qué mando pulsas. Lo que sale de una ALU es un bit que no conoces, en un cable, y lo que quieres decir es «guarda esto, sea lo que sea». Las dos entradas cómodas serían un dato, D, y un permiso.
+
+Con el permiso a 1, S̄ tiene que bajar si el dato es 1, y R̄ si es 0. Con el permiso a 0, los dos mandos tienen que estar sueltos. La primera condición es una NAND de D y el permiso. La segunda es una NAND del contrario de D y el permiso, y parece que hace falta un inversor. Se puede ahorrar. Con el permiso a 1, la primera NAND ya está dando el contrario de D, así que basta con llevar su salida a la segunda. Y con el permiso a 0 las dos dan 1 sin mirar nada más.
+
+<Comparativa titulo="Cuatro NAND que guardan un dato">
+
+| Puerta | Mira | Da |
+|---|---|---|
+| De poner | D y el permiso | S̄ |
+| De quitar | S̄ y el permiso | R̄ |
+| De Q | S̄ y Q̄ | Q |
+| De Q̄ | R̄ y Q | Q̄ |
+
+</Comparativa>
+
+A cuatro transistores por NAND son dieciséis transistores para un bit, y de paso se ha ido el estado prohibido, porque cuando el circuito se asienta los dos mandos nunca valen 0 a la vez. Se llama <Define id="latch">latch</Define> D, y su comportamiento se dice en una frase. Mientras tiene permiso, Q copia lo que haya en D, y al quitárselo se queda con lo último que copió <F id="valvano-2014-ebook-c04-digital-logic" en="§4.3 y tabla 4.3" />. En inglés, *latch* es un pestillo. Aquí lo dejamos sin traducir porque «cerrojo» lo necesitaremos más adelante para otra cosa.
+
+Con ocho latches y un permiso común ya puedes guardar el 8, o cualquier número de ocho cifras. Vuelve ahora al sumador y pon los latches en mitad del cable que iba de la salida a la entrada. Le das permiso, el 8 pasa a la entrada… y con el permiso todavía puesto el latch es un cable. Lo que sale vuelve a entrar y estás otra vez en el principio del capítulo.
+
+Podrías quitar el permiso muy deprisa, después de una vuelta y antes de que empiece la segunda. Tendrías que saber cuánto tarda exactamente una vuelta, y eso depende de los números que se estén sumando y de lo caliente que esté el chip. Hace falta un permiso que dure un instante, tan corto que lo copiado no tenga tiempo de dar la vuelta.
+
+## Copiar solo en el instante en que sube
+
+<Desarrolla tema="biestable-por-flanco" />
+
+En los canales, un barco sube de nivel sin que el agua se escape porque la esclusa tiene dos compuertas y se abren por turnos. Primero entra el barco y se cierra detrás, y después se abre delante. Con dos latches en fila se puede hacer lo mismo. La salida del primero es el dato del segundo, y el permiso del segundo es el contrario del permiso del primero.
+
+Al cable que los gobierna se le llama reloj. Mientras vale 0, el primer latch está abierto y sigue al dato, y el segundo está cerrado y enseña lo viejo. Cuando sube a 1, el primero se cierra con lo que tuviera en ese momento y el segundo se abre y lo enseña. A partir de ahí el dato puede cambiar cuanto quiera, porque se encuentra cerrada la primera compuerta. Y cuando el reloj vuelve a bajar se cierra la segunda antes de que pase nada nuevo.
+
+Visto desde fuera, la salida solo cambia en el instante en que el reloj pasa de 0 a 1, que se llama *flanco de subida*. De ahí el nombre de biestable activado por flanco. Compáralo con el latch, moviéndoles el dato a los dos mientras su mando está arriba.
+
+<Instrumento id="ins-biestable-paso-a-paso" escena="latch-o-flanco" />
+
+En las tiendas de componentes se venden de ocho en ocho. Un 74HC374 es un chip con ocho de estos biestables y una sola entrada de reloj para todos <F id="valvano-2014-ebook-c04-digital-logic" en="§4.3" />.
+
+El «instante» tiene grosor. El dato necesita un tiempo para asentarse en las dos puertas cruzadas del primer latch, y si cambia justo cuando se cierra la compuerta, el latch se queda a medias.
+
+<Instrumento id="ins-biestable-paso-a-paso" escena="dato-con-prisa" />
+
+En estas NAND que tardan todas un paso, el dato tiene que estar quieto desde dos pasos antes del flanco. También tiene que aguantar un paso después, porque el permiso del primer latch pasa por un inversor y se retira un paso más tarde que el flanco. A lo primero se le llama tiempo de preparación (*setup*) y a lo segundo tiempo de mantenimiento (*hold*). En la hoja de características de un biestable de verdad vienen los dos, en nanosegundos.
+
+<Nota titulo="Un botón no mira el reloj">
+
+Dentro de un circuito se puede organizar todo para que los datos lleguen a tiempo. Una señal que viene de fuera, de un botón o de otro ordenador, cambia cuando le parece, y tarde o temprano lo hará en mitad de la ventana. Lo habitual es pasarla por dos biestables seguidos. Si el primero se queda en la cima, tiene un ciclo entero para caerse antes de que el segundo lo mire. Has visto antes cuánto se gana así, porque en aquella cuenta cada vuelta de más al anillo resolvía un empate nueve veces más apretado.
+
+</Nota>
+
+## Alguien tiene que marcar el compás
+
+<Desarrolla tema="reloj" />
+
+El <Define id="reloj">reloj</Define> de un circuito es una señal que sube y baja a un ritmo fijo y que llega a todos los biestables. No da la hora, solo marca el momento de copiar, que es el mismo para todos.
+
+El anillo de tres inversores ya sube y baja solo, pero su ritmo cambia con la temperatura. Lo que se busca es un ritmo que no dependa de las puertas, y se saca de un cristal que vibra siempre igual, como el péndulo de un reloj de pared. El de una placa que se usa para enseñar, con un microcontrolador TM4C123, vibra 16 millones de veces por segundo y se equivoca como mucho en 50 millonésimas, unos cuatro segundos al día <F id="valvano-2014-ebook-c10-fsm" en="§10.2" />.
+
+Ese cristal se queda corto para el procesador, que en esa placa funciona a 80 millones de ciclos por segundo. Del 16 al 80 se llega con otra realimentación. Un oscilador rápido, cuyo ritmo se puede ajustar con una tensión, da 400 millones de vueltas por segundo. Un contador se queda con una de cada 25, que son 16 millones, y un circuito las compara con las del cristal. Si van atrasadas, sube la tensión, y si van adelantadas, la baja. El oscilador rápido acaba siguiendo al cristal, y de sus 400 millones se toma una vuelta de cada cinco <F id="valvano-2014-ebook-c10-fsm" en="§10.1" />. El conjunto se llama PLL, por las siglas inglesas de lazo de seguimiento de fase, y hay uno o varios en casi cualquier chip con reloj.
+
+El tiempo entre un flanco de subida y el siguiente es un <Define id="ciclo-de-reloj">ciclo de reloj</Define>. Se puede decir cuánto dura, que es el periodo, o cuántos caben en un segundo, que es la frecuencia y se mide en hercios. Cada número es el inverso del otro.
+
+<Ecuacion id="ec-frecuencia-y-periodo" />
+
+<Comparativa titulo="Tres relojes">
+
+| Reloj | Frecuencia | Un ciclo dura | En un ciclo, la luz recorre |
+|---|---|---|---|
+| El que preveía el EDVAC en 1945 | 1 MHz | 1 µs | 300 m |
+| El microcontrolador de la placa | 80 MHz | 12,5 ns | 3,7 m |
+| Un procesador a 4 GHz | 4 GHz | 0,25 ns | 7,5 cm |
+
+</Comparativa>
+
+La última columna está en el informe de 1945. Von Neumann contaba con un microsegundo por paso y calculó que en ese tiempo un impulso recorre 300 metros, de modo que lo que tardaran las señales en ir por los cables se podía olvidar <F id="von-neumann-1945-edvac" en="§6.3, p. 9" />. A 4 GHz esa cuenta ya no perdona. En un ciclo la luz cruza una mano, y una señal en un cable de un chip va bastante más despacio que la luz.
+
+En la misma página explica para qué quiere el reloj. Cada elemento de la máquina solo contesta cuando le llega el impulso, y así el estímulo queda «completamente renovado y sincronizado después de cada paso» <F id="von-neumann-1945-edvac" en="§6.3, p. 10" />. Los pequeños retrasos de cada puerta se borran en cada flanco en vez de irse acumulando.
+
+## Ahora sí se puede sumar la lista
+
+<Desarrolla tema="registro-y-acumulador" />
+
+Un biestable guarda una cifra. Para un número hace falta uno por cifra, todos con el mismo reloj, y al conjunto se le llama <Define id="registro">registro</Define>. Lo que sabe hacer cabe en una línea. En cada flanco copia lo que tenga en la entrada, y el resto del tiempo enseña lo último que copió.
+
+Pon el registro en el sitio del cable. Su salida va a la primera entrada del sumador, la salida del sumador va a la entrada del registro, y en la segunda entrada del sumador se va poniendo la lista. Un registro usado así, que recoge lo que sale de la ALU y se lo vuelve a ofrecer, se llama *acumulador*.
+
+<Secuencia id="sec-un-ciclo-del-acumulador" />
+
+La salida del sumador sigue dando tumbos, como al principio, y ya no importa. Los tumbos chocan con la entrada del registro, que no está mirando. Cuando llega el flanco, el sumador ha terminado, y el registro copia un 8 limpio.
+
+El programa siguiente es el del principio con un registro en medio. La función `sumar` recibe cuántos pasos deja pasar entre copia y copia, y `main` la llama primero con 4 y después con 3.
+
+<Codigo ejemplo="circuitos-con-memoria/con-registro" archivo="con-registro.c" />
+
+<Predice
+  id="tres-pasos-por-copia"
+  pregunta="Con cuatro pasos por copia salen las sumas buenas, 5, 8, 9, 13 y 15. ¿Qué escribe con tres?"
+  ejemplo="circuitos-con-memoria/con-registro"
+  paso="ejecutar"
+>
+  <Opcion salida="cada 3 pasos: 5 8 9 13 15">5 8 9 13 15, lo mismo pero antes</Opcion>
+  <Opcion salida="cada 3 pasos: 5 7 8 12 14">5 7 8 12 14, siempre uno menos</Opcion>
+  <Opcion salida="cada 3 pasos: 5 0 1 5 7">5 0 1 5 7</Opcion>
+  <Opcion salida="cada 3 pasos: 5 8 9 13 7">5 8 9 13 7, porque solo falla el último</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="circuitos-con-memoria/con-registro" paso="ejecutar" />
+
+Al sumar 3 a 5 el acarreo nace en la primera cifra y tiene que llegar a la cuarta, que es la única que vale 1 en el 8. Con tres pasos no llega. Las otras tres cifras ya están a 0, y el registro copia un 0. De ahí en adelante las sumas son correctas, pero parten de un número que no era.
+
+  </Respuesta>
+</Predice>
+
+## El camino más largo decide la frecuencia
+
+<Desarrolla tema="ciclo-y-camino-critico" />
+
+El programa anterior mide el tiempo en sumadores completos. Con las NAND sueltas se ve de qué está hecho un ciclo. Entre un flanco y el siguiente tienen que ocurrir tres cosas, una detrás de otra:
+
+1. El registro enseña el dato nuevo. En nuestro biestable son tres pasos como mucho, uno de la puerta de poner o la de quitar y otros dos de las puertas cruzadas.
+2. La suma se asienta. El peor caso de un sumador de *n* cifras como el tuyo, sin acarreo de entrada, son 2*n* + 2 pasos, y con cuatro cifras, 10.
+3. El resultado se queda quieto un rato antes del flanco siguiente, los dos pasos de preparación.
+
+La suma de las tres es el periodo más corto con el que el circuito acierta siempre. Aquí, 15 pasos.
+
+<Ecuacion id="ec-periodo-minimo" />
+
+El instrumento lleva dentro el registro y el sumador enteros, 69 NAND con cuatro cifras. Tú eliges cada cuántos pasos sube el reloj.
+
+<Instrumento id="ins-reloj-y-camino-critico" escena="cinco-numeros" />
+
+El segundo término es el que crece. De todos los caminos que puede seguir una señal desde un registro hasta el siguiente, el más lento es el <T id="camino-critico">camino crítico</T>, y manda sobre todo el circuito, porque el reloj es uno y no espera a nadie. Con ocho cifras, ese camino tiene ocho puertas más.
+
+<Instrumento id="ins-reloj-y-camino-critico" escena="ocho-cifras" />
+
+Un circuito con el reloj demasiado rápido tiene otra propiedad desagradable, y es que puede parecer que funciona. Lo que tarda una suma depende de los números.
+
+<Instrumento id="ins-reloj-y-camino-critico" escena="sin-acarreos" />
+
+Quitando solo dos pasos a los quince, casi todas las listas salen bien y alguna no.
+
+<Instrumento id="ins-reloj-y-camino-critico" escena="casi-siempre" />
+
+Por eso quien sube la frecuencia de su procesador por encima de lo que dice el fabricante no se queda tranquilo con que el ordenador arranque. Le hace trabajar horas, con cuentas de todas clases, a ver si aparece la que falla.
+
+En 1980, David Patterson y David Ditzel usaron este argumento contra los procesadores con instrucciones cada vez más complicadas. Una instrucción de más puede añadir puertas al camino crítico, y entonces el ciclo se alarga para todas las demás. Si quitarla acorta el ciclo un 10 %, ponerla tendría que acelerar la máquina más de un 10 % para que mereciera la pena <F id="patterson-ditzel-1980-case-for-risc" en="«RISC and VLSI», «Speed», p. 29" />.
+
+Si quieres un reloj más rápido tienes que acortar el camino, y hay dos maneras. Una es hacer la misma cuenta con menos puertas seguidas, como los sumadores de <C id="sumar-con-puertas">De la puerta a la suma</C> que se adelantan al acarreo. La otra es partir el camino por la mitad con un registro y hacer la cuenta en dos ciclos cortos. Parece que no se gana nada, y es la idea que mueve todos los procesadores rápidos (<C id="segmentacion">La cadena de montaje</C>).
+
+## Cuánto dura un ciclo en tu máquina
+
+<Desarrolla tema="medir-un-ciclo" />
+
+El ciclo de tu procesador se puede medir con un programa de C, sin abrir la caja. La ALU hace una suma en un ciclo. Si cada suma necesita el resultado de la anterior, el procesador no puede adelantar ninguna, y mil millones de sumas en fila tardan mil millones de ciclos.
+
+La dificultad es que el compilador no haga trampa. A un bucle que suma uno mil veces le basta una instrucción que sume mil, y GCC lo sabe. Para pedir la instrucción de sumar con su nombre y sin interpretaciones hay una forma de escribir ensamblador dentro de C.
+
+<Diseccion id="dis-suma-en-ensamblador" />
+
+El programa cronometra tandas de cien mil instrucciones, primero de sumar y luego de multiplicar, y se queda con la tanda más rápida de veinte mil. El ordenador está haciendo otras cosas a la vez, y las tandas lentas son las que han tenido que compartir el procesador.
+
+<Codigo ejemplo="circuitos-con-memoria/ciclo" archivo="ciclo.c" />
+
+<Predice
+  id="ciclos-de-un-producto"
+  pregunta="Si una suma dura un ciclo, ¿cuánto dura en este procesador una multiplicación de números de 64 bits?"
+>
+  <Opcion>64 ciclos, uno por cifra, como al multiplicar a mano</Opcion>
+  <Opcion>Unos 20 ciclos</Opcion>
+  <Opcion correcta>3 ciclos</Opcion>
+  <Opcion>1 ciclo, igual que la suma</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="circuitos-con-memoria/ciclo" paso="ejecutar" />
+
+El segundo número es exactamente el triple del primero. Las tablas que Agner Fog mide para cada procesador dicen lo mismo de este, un ciclo para `add` y tres para `imul` entre registros <F id="agner-fog-2025-instruction-tables" en="AMD Zen 4, «Arithmetic instructions»" />. Dentro del multiplicador hay muchos sumadores que trabajan a la vez, y por eso no tarda un ciclo por cifra.
+
+  </Respuesta>
+</Predice>
+
+<Epi c="observacion">En esta máquina, con un Ryzen 9 8945HS, un ciclo dura 0,252 nanosegundos, que son 3,97 GHz.</Epi> En ese tiempo una señal tiene que salir de un registro, atravesar un sumador de 64 cifras y llegar a tiempo a otro registro.
+
+<Nota titulo="¿Y las instrucciones del propio bucle?">
+
+Contar vueltas y decidir si se sigue también son instrucciones, y no aparecen en la medida. Este procesador tiene varias ALU y las ejecuta a la vez que la suma, porque no dependen de ella. Cómo lo consigue es el asunto de <C id="fuera-de-orden">Ejecutar fuera de orden</C>.
+
+</Nota>
+
+## El aparcamiento, ahora con puertas
+
+<Desarrolla tema="maquina-de-estados-en-hardware" />
+
+El acumulador es un registro, un circuito combinacional que calcula lo que guardará a continuación y un reloj. Cambia lo que calcula el circuito y con las mismas tres piezas tienes cualquier máquina de estados. El registro guarda el estado, y la tabla de transiciones se convierte en puertas.
+
+El letrero de <C id="que-es-calcular">Qué es calcular</C> cuenta los coches de un aparcamiento de tres plazas. Hay cuatro estados, de 0 a 3 coches, así que bastan dos biestables, que llamaremos $e_1$ y $e_0$. Las cámaras dan dos bits, `sube` si entra un coche y `baja` si sale. Si pasan los dos a la vez, la cuenta no se mueve.
+
+<Lamina id="lam-maquina-de-estados-en-hardware" recorrido="entra-un-coche" />
+
+Para escribir la lógica conviene preguntar por separado cuándo hay que sumar y cuándo hay que restar:
+
+- `mas` vale 1 si `sube`, no `baja` y no está lleno, es decir, $e_1$ y $e_0$ no son los dos 1.
+- `menos` vale 1 si `baja`, no `sube` y hay algún coche.
+
+La cifra de la derecha cambia siempre que se suma o se resta uno. La de la izquierda cambia al sumar si la derecha era 1, porque se lleva una, y al restar si era 0. «Cambiar si» es una O exclusiva, y el resto son puertas Y y O. Son cuatro entradas y dieciséis combinaciones, así que se puede comprobar todo.
+
+<Codigo ejemplo="circuitos-con-memoria/aparcamiento" archivo="aparcamiento.c" />
+
+<Salida ejemplo="circuitos-con-memoria/aparcamiento" paso="ejecutar" />
+
+`regla` dice lo que se quiere, con palabras de C, y `puertas` lo dice con circuitos. Coinciden en los dieciséis casos.
+
+Falta la salida. Una luz de «completo» se enciende con $e_1$ Y $e_0$. Depende solo del registro, así que cambia únicamente en los flancos, y eso es una máquina de Moore. Una barrera que se levante en cuanto llega un coche, si queda sitio, se enciende con `sube` Y no «completo», y mira también la cámara. Es una de Mealy, y contesta en el mismo ciclo, sin esperar al flanco. A cambio, si la cámara parpadea a mitad de ciclo, la barrera parpadea con ella.
+
+La receta sirve para cualquier máquina de estados. Un cronómetro, un ascensor o el control de un procesador son un registro, un circuito que calcula el estado siguiente y otro que calcula las salidas. Con *n* biestables caben 2<sup>*n*</sup> estados. Con 64, un procesador que pasara a uno nuevo en cada ciclo de los de antes tardaría 147 años en visitarlos todos.
+
+## Muchos registros y una sola entrada
+
+<Desarrolla tema="banco-de-registros" />
+
+Un acumulador obliga a que todo pase por él. Si estás sumando una lista y necesitas llevar además la cuenta de cuántos van, hacen falta dos sitios, y un procesador corriente tiene bastantes más. Agrupados y numerados forman un <Define id="banco-de-registros">banco de registros</Define>.
+
+Una suma como `a + b` lee dos y escribe uno. Para leer se pone un <T id="multiplexor">multiplexor</T> que recibe las salidas de todos los registros y deja pasar la que diga un número. Con dos multiplexores se leen dos a la vez, los dos sumandos en el mismo ciclo. Para escribir, el dato va a la entrada de todos los registros, y un <T id="decodificador">decodificador</T> levanta el permiso de uno solo <F id="dive-into-systems-2020-c5-cpu" en="§5.5.2" />.
+
+Ese permiso resuelve algo que hemos pasado por alto. Un biestable copia en todos los flancos, quiera uno o no. Para que un registro se quede como está hay que ponerle a la entrada un multiplexor de dos caminos, uno con el dato nuevo y otro con su propia salida. Sin permiso se copia a sí mismo, que es otra manera de no cambiar.
+
+Haz la cuenta con dieciséis registros de 64 cifras, los que se pueden nombrar en un programa corriente de x86-64. Son 1024 biestables. Los nuestros gastan ocho NAND cada uno, 32 transistores, y solo en guardar se van 32 768. Los multiplexores de leer y de escribir, con los de cuatro puertas y 14 transistores que ya conoces, añaden otros 41 216. Para dieciséis números que se usan en casi todas las instrucciones merece la pena. Para millones, no.
+
+## Un bit en seis transistores
+
+<Desarrolla tema="celda-sram" />
+
+Junto a cada núcleo hay memorias mucho mayores que un banco de registros, las cachés, de las que se ocupa <C id="cache">El muro de memoria</C>. Aquí interesa de qué están hechas. Guardar millones de bits con biestables de 32 transistores no cabe en el presupuesto, así que hay que volver al principio y preguntarse qué es lo mínimo.
+
+Lo mínimo es el anillo de dos inversores, que son cuatro transistores. El problema del anillo era escribir en él. En lugar de cambiar los inversores por NAND, una <Define id="celda-sram">celda SRAM</Define> pone un transistor a cada lado que, cuando se enciende, conecta el anillo con dos cables de fuera <F id="drepper-2007-memory" en="§2.1.1, p. 5" />. Seis en total.
+
+<Lamina id="lam-celda-sram-de-seis-transistores" recorrido="leer" />
+
+Un cable horizontal, la línea de palabra, enciende los dos transistores de acceso de todas las celdas de su fila. Dos cables verticales, las líneas de bit, recorren la columna, y llevan uno el bit y otro su contrario:
+
+- Para leer se sube la línea de palabra, y cada celda de la fila deja ver su bit y el contrario en las líneas de su columna.
+- Para escribir se pone primero el bit nuevo en una línea y su contrario en la otra, y luego se sube la línea de palabra. Los circuitos que empujan esas líneas son más fuertes que los cuatro transistores de la celda, y el anillo cae del lado que le mandan.
+
+Escribir aquí es ganarles un pulso a dos inversores, algo que con puertas sueltas nos habría parecido un cortocircuito. Los fabricantes ajustan el tamaño de cada transistor para que el pulso lo gane siempre quien escribe y no lo pierda nunca la celda al leerla.
+
+El programa siguiente le pregunta al sistema cuánto miden las tres cachés de este ordenador y multiplica por 8 bits y por 6 transistores.
+
+<Codigo ejemplo="circuitos-con-memoria/cuantos-transistores" archivo="cuantos.c" />
+
+<Predice
+  id="transistores-de-la-l3"
+  pregunta="La caché más grande de este procesador, la L3, tiene 16 MiB. ¿Cuántos transistores se van solo en las celdas de sus bits?"
+>
+  <Opcion>Unos 16 millones</Opcion>
+  <Opcion>Unos 130 millones</Opcion>
+  <Opcion correcta>Unos 800 millones</Opcion>
+  <Opcion>Unos 13 000 millones</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="circuitos-con-memoria/cuantos-transistores" paso="ejecutar" />
+
+Son 134 millones de bits a seis transistores cada uno. No están contados los circuitos que eligen la fila, los que leen las columnas ni los bits que apuntan de qué dirección es cada dato. La L1 de datos es quinientas veces más pequeña y aun así pasa de millón y medio.
+
+  </Respuesta>
+</Predice>
+
+## Lo que queda al apagar
+
+<Desarrolla tema="volatil-y-no-volatil" />
+
+El anillo se sostiene porque cada inversor recibe corriente y la usa para empujar al otro. No hace falta tocarlo ni recordarle nada mientras haya alimentación. Cuando se corta, los dos cables se vacían, y al volver la corriente la celda cae hacia un lado cualquiera. Una memoria que pierde lo que guarda al apagarse se llama volátil. Lo son los registros, las cachés y también la memoria principal del ordenador, que guarda cada bit de otra manera, en un condensador que además se vacía solo y hay que rellenar muchas veces por segundo (<C id="dram">DRAM por dentro</C>).
+
+Para que algo siga ahí al volver hay que guardarlo donde no haga falta corriente. Una de las primeras memorias de ese tipo eran anillos de un material magnético, imantados en un sentido o en otro <F id="lee-seshia-2025-embedded-systems-2ed" en="§9.1.2, p. 237" />. Hoy lo corriente es la flash, que encierra carga eléctrica dentro del propio transistor, en una pieza rodeada de aislante.
+
+<Comparativa titulo="Qué se guarda, dónde y a qué precio">
+
+| | Dónde está el bit | Al apagar | Escribir |
+|---|---|---|---|
+| Registro | Biestable por flanco | Se pierde | En cada flanco |
+| SRAM | Seis transistores | Se pierde | Del orden de 10 ns en un microcontrolador |
+| ROM | Fijado al fabricar o al programar el chip | Se queda | No se escribe en marcha |
+| Flash | Carga encerrada en el transistor | Se queda | Del orden de 1 ms por paso, y por bloques |
+
+</Comparativa>
+
+Las cifras de escritura son las que da Valvano para microcontroladores, cien mil veces más lenta la flash que la RAM <F id="valvano-2014-ebook-c04-digital-logic" en="§4.5" />. En la flash, además, no se puede cambiar un bit suelto en los dos sentidos. Se borra un bloque entero, que deja todos sus bits a 1, y luego se escriben los ceros. Y cada borrado la gasta un poco. Aguanta menos de un millón de borrados la de tipo NOR y menos de diez millones la de tipo NAND <F id="lee-seshia-2025-embedded-systems-2ed" en="§9.1.2, p. 238" />.
+
+## Nadie ha dicho todavía qué hay que hacer
+
+Con un registro, una ALU y un reloj, la lista queda sumada en cinco ciclos. Alguien, eso sí, ha ido poniendo el 5, el 3, el 1, el 4 y el 2 en la entrada, uno por ciclo, y ha tenido la ALU todo el rato en la posición de sumar. Si en el tercer ciclo tocara restar, o guardar el resultado en otro sitio, ese alguien tendría que mover los mandos justo entonces.
+
+Hasta ahora has sido tú. Quién lo hace en un ordenador, y de dónde saca lo que toca en cada ciclo, es lo que cuenta <C id="programa-almacenado">La máquina que guarda sus propias instrucciones</C>.
+
+## Ejercicios
+
+<Ejercicio id="sr-con-nor" titulo="El mismo biestable con NOR" tipo="lapiz">
+
+Cruza dos puertas NOR en lugar de dos NAND. La primera recibe R y la salida de la segunda, y su salida es Q. La segunda recibe S y Q, y su salida es Q̄. Los mandos ya no llevan raya. Escribe la tabla de las cuatro combinaciones de S y R y di cuál es la de guardar, cuál la prohibida y qué vale Q en ella.
+
+<Pista>
+
+Haz con la NOR lo mismo que con la NAND. Deja una entrada fija y mira qué hace la otra. ¿Con qué valor fijo se convierte en un inversor? ¿Y con cuál contesta siempre lo mismo?
+
+</Pista>
+
+<Solucion>
+
+Una NOR con un 0 fijo es un inversor, y con un 1 fijo contesta 0. Los mandos sueltos valen 0 y actúan cuando valen 1, al revés que antes.
+
+| S | R | Q | Q̄ | |
+|---|---|---|---|---|
+| 0 | 0 | lo que hubiera | lo contrario | Guarda |
+| 1 | 0 | 1 | 0 | Pone un 1 |
+| 0 | 1 | 0 | 1 | Quita el 1 |
+| 1 | 1 | 0 | 0 | La prohibida |
+
+En la prohibida las dos salidas valen 0. Este programa pasa por las ocho situaciones posibles, con cada combinación de mandos y cada bit guardado:
+
+<Codigo ejemplo="circuitos-con-memoria/nor" archivo="nor.c" />
+
+<Salida ejemplo="circuitos-con-memoria/nor" paso="ejecutar" />
+
+El error más frecuente es copiar la tabla de las NAND y cambiar solo los nombres. Fíjate en que S va a la puerta de Q̄ y no a la de Q, porque un mando que obliga a su puerta a dar 0 tiene que estar enfrente de la salida que se quiere a 1.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="apurar-el-reloj" titulo="Apurar el reloj" tipo="instrumento">
+
+En «Cinco sumas con prisa», cambia la lista y el periodo.
+
+1. Con cuatro cifras, ¿cuál es el periodo más corto con el que suma bien 1, 1, 1, 1 y 1? ¿Y 2, 4, 1 y 8?
+2. Busca una lista de tres números que falle con 14 pasos y acierte con 15.
+3. Un circuito con ocho cifras acierta con 21 pasos al sumar 255 y 1. ¿Puedes venderlo como «funciona con 21»?
+
+<Pista>
+
+Para la segunda, busca una suma en la que el acarreo tenga que recorrer todas las cifras hasta la última. Prueba con listas cuyo total sea 16.
+
+</Pista>
+
+<Solucion>
+
+1. Con unos hacen falta 13 pasos, porque el 3 + 1 hace viajar un acarreo dos cifras. La otra lista no se lleva nada y sale bien ya con 7.
+2. Por ejemplo, 7, 2 y 7. Con 14 pasos la última cifra se queda sin decidir, y con 15 da 0, que es lo que da 16 con cuatro cifras.
+3. No. 255 + 1 parece el peor caso porque el acarreo recorre las ocho cifras, pero hay sumas en las que además la segunda cifra tarda en averiguar si lo deja pasar. Le ocurre a la última de la lista 210, 139 y 163, que con 21 pasos da 128 y necesita 23 para dar 0.
+
+Con el mismo razonamiento, un fabricante no puede decidir la frecuencia de un procesador probando unos cuantos programas. Tiene que buscar el camino más lento en los planos del circuito.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="contador-de-tres-cifras" titulo="Un contador de tres cifras" tipo="codigo">
+
+Escribe en C un contador hecho con tres biestables D que pase por 0, 1, 2… hasta 7 y vuelva a empezar. Guarda cada biestable en una variable, `q2`, `q1` y `q0`, y en cada vuelta del bucle calcula con operadores de bits lo que copiará cada uno. Después explica qué escribe esta versión, que parece igual, y por qué:
+
+<Codigo ejemplo="circuitos-con-memoria/contador" archivo="de-uno-en-uno.c" />
+
+<Pista>
+
+La cifra de la derecha cambia siempre. Cada una de las otras cambia cuando todas las que tiene a su derecha valen 1. Y recuerda que en un flanco los tres biestables copian *a la vez*.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="circuitos-con-memoria/contador" archivo="contador.c" />
+
+<Salida ejemplo="circuitos-con-memoria/contador" paso="a-la-vez" />
+
+La versión del enunciado cuenta hacia atrás:
+
+<Salida ejemplo="circuitos-con-memoria/contador" paso="de-uno-en-uno" />
+
+Cambia `q0` y, dos líneas después, `q1` ya lee el valor nuevo. Los biestables no se ven unos a otros a mitad del flanco. Cada uno copia lo que había antes, y por eso en el programa bueno se calculan primero los tres datos, `d0`, `d1` y `d2`, y se copian después. Quien simula circuitos se equivoca así una vez, y no se le olvida.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="semaforo-con-puertas" titulo="Un semáforo sin programa" tipo="diseno">
+
+En un cruce de dos calles de un solo sentido, una que va al norte y otra al este, hay un sensor en cada una que vale 1 si espera algún coche. Este es el comportamiento que se quiere <F id="valvano-2014-ebook-c10-fsm" en="ejemplo 10.1 y tabla 10.2" />:
+
+- Con el norte en verde, si espera alguien en el este se pasa a ámbar, y si no, se sigue en verde.
+- Con el este en verde, lo mismo mirando al norte.
+- Del ámbar de una calle se pasa siempre al verde de la otra.
+
+Diseña el circuito. ¿Cuántos biestables hacen falta? ¿Qué puertas calculan el estado siguiente? ¿Cómo se encienden las seis luces? ¿Es una máquina de Moore o de Mealy, y qué pasaría con la otra?
+
+<Pista>
+
+Elige bien los números de los estados. Si el norte en verde es 00, su ámbar 01, el este en verde 10 y su ámbar 11, la cifra de la izquierda dice qué calle manda y la de la derecha, si está en ámbar.
+
+</Pista>
+
+<Solucion>
+
+Hay cuatro estados y dos biestables. Con esos números, la cifra de la izquierda cambia solo al salir de un ámbar, o sea, cuando la de la derecha es 1, y el dato que copia es $e_1$ O-exclusiva $e_0$. La de la derecha pasa a 1 solo desde un verde y si espera alguien en la otra calle, y a qué sensor hay que mirar lo dice $e_1$, que hace de mando de un multiplexor.
+
+<Codigo ejemplo="circuitos-con-memoria/semaforo" archivo="semaforo.c" />
+
+<Salida ejemplo="circuitos-con-memoria/semaforo" paso="ejecutar" />
+
+Para las luces, un decodificador de dos entradas da una línea por estado, y cada luz se enciende con una o con varias de esas líneas. El rojo del este, por ejemplo, está encendido en los dos estados del norte.
+
+Es una máquina de Moore, porque las luces dependen solo del estado. Con una de Mealy, el verde se apagaría en el mismo instante en que un coche pisara el sensor de la otra calle, y un sensor que fallara haría parpadear los semáforos.
+
+Queda fuera cuánto dura cada luz. Si quieres 30 segundos de verde y 5 de ámbar, puedes usar un reloj de un flanco cada 5 segundos y repetir seis veces cada estado verde. Son catorce estados, y cuatro biestables en vez de dos.
+
+</Solucion>
+
+</Ejercicio>

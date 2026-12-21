@@ -1,0 +1,29 @@
+{
+  "id": "circuitos-con-memoria/semaforo",
+  "huella": "5ab6c24a0628b111c03b90bef2e2497ae7793971104e6934294f5e123028f0c6",
+  "huellas": {
+    "manifiesto": "e364f2c144755714f2d9a7f7614186c027284313fcc2c200090cc0a6d8529115",
+    "archivos": [
+      {
+        "nombre": "semaforo.c",
+        "huella": "5fdc34f1e4c15407a7dace87ef0b50237bf87f84d9c798d2ec891da6a2b692e8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:15:34.783Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra semaforo.c -o semaforo && ./semaforo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "diferencias con la tabla: 0 de 16\n",
+      "errores": "semaforo.c: In function ‘main’:\nsemaforo.c:17:22: warning: suggest parentheses around operand of ‘!’ or change ‘&’ to ‘&&’ or ‘!’ to ‘~’ [-Wparentheses]\n   17 |             int d0 = !e0 & (e1 ? norte : este);\n      |                      ^~~\n"
+    }
+  ]
+}

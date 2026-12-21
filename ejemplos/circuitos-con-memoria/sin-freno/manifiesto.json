@@ -1,25 +1,13 @@
 {
   "id": "circuitos-con-memoria/sin-freno",
-  "titulo": "Un sumador que se come su propio resultado, y el mismo con un registro en medio",
-  "archivos": ["sin-freno.c", "con-registro.c"],
+  "titulo": "Un sumador que se come su propio resultado",
+  "archivos": ["sin-freno.c"],
   "pasos": [
     {
-      "id": "sin-freno",
-      "titulo": "La salida, unida a la entrada con un cable",
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
       "orden": "gcc -std=c23 -Wall -Wextra sin-freno.c -o sin-freno && ./sin-freno",
       "espera": { "clase": "exito", "salida": { "contiene": "0 1 0 3 2 1 4 7 6 5 0 11 10 9 12 15" } }
-    },
-    {
-      "id": "cuatro-pasos",
-      "titulo": "Con un registro que copia cada cuatro pasos",
-      "orden": "gcc -std=c23 -Wall -Wextra con-registro.c -o con-registro && ./con-registro 4",
-      "espera": { "clase": "exito", "salida": { "contiene": "+2 = 15" } }
-    },
-    {
-      "id": "tres-pasos",
-      "titulo": "Con un registro que copia cada tres pasos",
-      "orden": "./con-registro 3",
-      "espera": { "clase": "exito", "salida": { "contiene": "+3 = 0" } }
     }
   ],
   "determinista": true

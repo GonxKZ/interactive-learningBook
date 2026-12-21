@@ -7,7 +7,7 @@
       "id": "ejecutar",
       "titulo": "Compilar y ejecutar",
       "orden": "gcc -std=c23 -Wall -Wextra dos-nand.c -o dos-nand && ./dos-nand",
-      "espera": { "clase": "exito", "salida": { "contiene": "S*=1 R*=1   Q: 0 1 0 1 0 1" } }
+      "espera": { "clase": "exito", "salida": { "contiene": "mandos 1 1   Q: 0 1 0 1 0 1" } }
     }
   ],
   "determinista": true

@@ -1,0 +1,14 @@
+{
+  "id": "circuitos-con-memoria/con-registro",
+  "titulo": "El sumador con un registro que copia cada cuatro pasos, y cada tres",
+  "archivos": ["con-registro.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra con-registro.c -o con-registro && ./con-registro",
+      "espera": { "clase": "exito", "salida": { "contiene": "cada 4 pasos: 5 8 9 13 15" } }
+    }
+  ],
+  "determinista": true
+}

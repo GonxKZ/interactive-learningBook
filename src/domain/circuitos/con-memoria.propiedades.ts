@@ -27,9 +27,9 @@ describe('leyes de los circuitos con memoria', () => {
       // Primero cambia el dato y después el permiso, para no pisarlo en la frontera.
       for (const entrada of [{ d: dato === 1 ? 1 : 0 }, { permiso: permiso === 1 ? 1 : 0 }] as const) {
         bits = asentar(red, { ...bits, ...entrada }, 20) ?? bits;
-        if (bits.permiso === 1) recordado = bits.d ?? 0;
+        if (bits['permiso'] === 1) recordado = bits['d'] ?? 0;
       }
-      expect(bits.q).toBe(recordado);
+      expect(bits['q']).toBe(recordado);
       expect(bits['q-barra']).toBe(1 - recordado);
     }
   });

@@ -33,7 +33,7 @@ describe('un paso de las NAND', () => {
     const red: readonly Nand[] = [{ salida: 's', entradas: ['a', 'b'] }];
     const tabla = [0, 1, 2, 3].map(
       (fila) =>
-        pasoDeNand(red, { ...enBits('x', 2, fila), a: fila > 1 ? 1 : 0, b: fila % 2 === 1 ? 1 : 0 }).s,
+        pasoDeNand(red, { ...enBits('x', 2, fila), a: fila > 1 ? 1 : 0, b: fila % 2 === 1 ? 1 : 0 })['s'],
     );
     expect(tabla).toEqual([1, 1, 1, 0]);
   });
@@ -49,7 +49,7 @@ describe('los anillos de inversores', () => {
 
   it('el de tres vuelve a donde estaba cada seis pasos', () => {
     const inicial: Bits = { c1: 0, c2: 1, c3: 0 };
-    const vuelta = Array.from({ length: 7 }, (_, cuantos) => pasos(anillo(3), inicial, cuantos).c1);
+    const vuelta = Array.from({ length: 7 }, (_, cuantos) => pasos(anillo(3), inicial, cuantos)['c1']);
     expect(vuelta).toEqual([0, 1, 1, 1, 0, 0, 0]);
     expect(pasos(anillo(3), inicial, 6)).toEqual(inicial);
   });
@@ -59,27 +59,27 @@ describe('el biestable SR', () => {
   const red = sr('', 's', 'r');
   it('se pone, lo recuerda, se quita y lo recuerda', () => {
     let bits = poner(red, { q: 0, 'q-barra': 1 }, { s: 0, r: 1 });
-    expect(bits.q).toBe(1);
+    expect(bits['q']).toBe(1);
     bits = poner(red, bits, { s: 1 });
-    expect(bits.q).toBe(1);
+    expect(bits['q']).toBe(1);
     bits = poner(red, bits, { r: 0 });
-    expect(bits.q).toBe(0);
+    expect(bits['q']).toBe(0);
     bits = poner(red, bits, { r: 1 });
-    expect(bits.q).toBe(0);
+    expect(bits['q']).toBe(0);
   });
 
   it('con los dos mandos a 0 da 1 en las dos salidas, y al soltarlos a la vez no se decide', () => {
     const pisado = poner(red, { q: 0, 'q-barra': 1 }, { s: 0, r: 0 });
-    expect([pisado.q, pisado['q-barra']]).toEqual([1, 1]);
+    expect([pisado['q'], pisado['q-barra']]).toEqual([1, 1]);
     expect(asentar(red, { ...pisado, s: 1, r: 1 }, 1000)).toBeNull();
   });
 
   it('si uno se suelta un paso antes, gana el que se suelta después', () => {
     const pisado = poner(red, { q: 0, 'q-barra': 1 }, { s: 0, r: 0 });
     const primeroS = pasoDeNand(red, { ...pisado, s: 1 });
-    expect(poner(red, primeroS, { r: 1 }).q).toBe(0);
+    expect(poner(red, primeroS, { r: 1 })['q']).toBe(0);
     const primeroR = pasoDeNand(red, { ...pisado, r: 1 });
-    expect(poner(red, primeroR, { s: 1 }).q).toBe(1);
+    expect(poner(red, primeroR, { s: 1 })['q']).toBe(1);
   });
 });
 
@@ -91,14 +91,14 @@ describe('el latch D', () => {
 
   it('copia el dato mientras tiene permiso y lo guarda cuando se lo quitan', () => {
     let bits = poner(red, { q: 0, 'q-barra': 1, pone: 1, quita: 1 }, { d: 1, permiso: 0 });
-    expect(bits.q).toBe(0);
+    expect(bits['q']).toBe(0);
     bits = poner(red, bits, { permiso: 1 });
-    expect(bits.q).toBe(1);
+    expect(bits['q']).toBe(1);
     bits = poner(red, bits, { d: 0 });
-    expect(bits.q).toBe(0);
+    expect(bits['q']).toBe(0);
     bits = poner(red, bits, { d: 1 });
     bits = poner(red, bits, { permiso: 0 });
-    expect(poner(red, bits, { d: 0 }).q).toBe(1);
+    expect(poner(red, bits, { d: 0 })['q']).toBe(1);
   });
 });
 

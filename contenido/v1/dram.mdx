@@ -228,12 +228,12 @@ Si todo esto es verdad, tiene que notarse. Toma dos direcciones al azar y léela
 
 La primera dirección cae en un banco cualquiera, y la segunda tiene una posibilidad entre 128 de caer en el mismo. De 12 800 pares, salen cien de media, con unos diez arriba o abajo de una vez a otra.
 
+<Salida ejemplo="dram/pares" paso="ejecutar" />
+
   </Respuesta>
 </Predice>
 
-<Salida ejemplo="dram/pares" paso="ejecutar" />
-
-La columna es la medida más rápida de cada par comparada con la del par más rápido de todos. Hay una montaña grande, después casi nada, y pasados los 50 nanosegundos un montoncito aparte. <Epi c="observacion">Son 82 pares, cerca de los cien que esperábamos</Epi>.
+Al comprobarlo, el programa se queda con la medida más rápida de cada par y la compara con la del par más rápido de todos. Hay una montaña grande que se acaba hacia los 50 nanosegundos. Y donde ya no debería quedar nadie, la cuenta vuelve a subir y forma un montoncito alrededor de los 64. <Epi c="observacion">Los pares lentos son 82, cerca de los cien que esperábamos</Epi>.
 
 La última línea enseña algo que la ficha no dice. De los 128 bancos, el programa no sabe en cuál ha caído cada dirección, porque eso lo decide el controlador de memoria, que reparte los bits de la <T id="direccion-fisica" adelanto="la dirección que de verdad sale hacia los chips de memoria, distinta de la que maneja el programa">dirección física</T> entre canal, rango, banco, fila y columna. Pero si los pares lentos comparten banco, tendrán en común los bits que lo eligen. Hemos mirado los bits 8 y 9. En los pares corrientes coinciden una de cada cuatro veces, como dos monedas al aire. En los lentos coinciden casi siempre.
 

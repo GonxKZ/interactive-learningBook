@@ -16,6 +16,13 @@ static int la_menos_reciente(void) {
     return via;
 }
 
+static int la_mas_reciente(void) {
+    int via = 0;
+    for (int otra = 1; otra < VIAS; otra++)
+        if (usada[otra] > usada[via]) via = otra;
+    return via;
+}
+
 static int la_que_dice_el_arbol(void) {
     int cruce = 1;
     while (cruce < VIAS) cruce = 2 * cruce + (arbol >> cruce & 1);
@@ -45,15 +52,20 @@ static double aciertos(int vecinos, int (*elegir)(void)) {
         int buscada = acceso % vecinos, via = 0;
         while (via < VIAS && linea[via] != buscada) via++;
         if (via < VIAS) cuantos++;
-        else linea[via = elegir()] = buscada;
+        else {
+            for (via = 0; via < VIAS && linea[via] != -1;) via++;    /* primero, un sitio vacío */
+            if (via == VIAS) via = elegir();
+            linea[via] = buscada;
+        }
         apuntar(via);
     }
     return 100.0 * cuantos / ((double)VUELTAS * vecinos);
 }
 
 int main(void) {
-    puts("vecinos   LRU   árbol   azar   (% de aciertos)");
+    puts("vecinos    LRU  árbol   azar  la más reciente   (% de aciertos)");
     for (int vecinos = 8; vecinos <= 16; vecinos++)
-        printf("%7d %5.1f %7.1f %6.1f\n", vecinos, aciertos(vecinos, la_menos_reciente),
-               aciertos(vecinos, la_que_dice_el_arbol), aciertos(vecinos, una_al_azar));
+        printf("%7d %6.1f %6.1f %6.1f %16.1f\n", vecinos, aciertos(vecinos, la_menos_reciente),
+               aciertos(vecinos, la_que_dice_el_arbol), aciertos(vecinos, una_al_azar),
+               aciertos(vecinos, la_mas_reciente));
 }

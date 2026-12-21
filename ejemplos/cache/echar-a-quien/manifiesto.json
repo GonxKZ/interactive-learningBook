@@ -1,6 +1,6 @@
 {
   "id": "cache/echar-a-quien",
-  "titulo": "Tres maneras de elegir a quién se echa de un conjunto lleno",
+  "titulo": "Cuatro maneras de elegir a quién se echa de un conjunto lleno",
   "archivos": [
     "echar.c"
   ],
@@ -12,7 +12,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^ +9 +0\\.0 +0\\.0 +\\d+\\.\\d$"
+          "patron": "^ +9 +0\\.0 +0\\.0 +\\d+\\.\\d +\\d+\\.\\d$"
         }
       }
     }

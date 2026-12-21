@@ -2,7 +2,8 @@
   "id": "cache/filas-o-columnas",
   "titulo": "La misma suma, por filas y por columnas",
   "archivos": [
-    "matriz.c"
+    "matriz.c",
+    "conjuntos.c"
   ],
   "pasos": [
     {
@@ -46,6 +47,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "D1  miss rate"
+        }
+      }
+    },
+    {
+      "id": "conjuntos",
+      "titulo": "Contar los conjuntos que usa una columna",
+      "orden": "gcc -Wall -Wextra conjuntos.c -o conjuntos && ./conjuntos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la columna usa  2 conjuntos, y en el más lleno caen 256 líneas"
         }
       }
     }

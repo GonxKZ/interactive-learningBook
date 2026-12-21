@@ -2,6 +2,7 @@
 import type { Narracion } from '../../nucleo/motor.ts';
 import { contar, hexadecimal } from '../comun/textos.ts';
 import { dice } from './predictores.ts';
+import { saltosDeGolpe } from './tira.ts';
 import type {
   AccionDePrediccion,
   Aprendizaje,
@@ -45,6 +46,11 @@ export function opinion({ tipo }: ConfiguracionDelPredictor, tabla: number, cont
   return contador >= (tabla === 0 ? 1 : 4) ? 'sí' : 'no';
 }
 
+/** Un salto del programa se dice como está escrito; los inventados, con su nombre. */
+const nombrar = ({ texto }: Sitio): string =>
+  texto === 'tu salto' ? texto : /^salto [A-Z]$/u.test(texto) ? `el ${texto}` : `\`${texto}\``;
+const conMayuscula = (frase: string): string => frase.charAt(0).toUpperCase() + frase.slice(1);
+
 const nombreDeTabla = ({ tabla, entrada }: Pick<Lectura, 'tabla' | 'entrada'>): string =>
   tabla === 0
     ? `El contador ${String(entrada)}`
@@ -65,35 +71,48 @@ function porQue(
         : '';
     return `La tabla ${String(decide.tabla)} ya ha visto este salto después de los mismos ${String(longitud)} resultados, y su contador vale ${valor}.${otra}`;
   }
-  const lugar = `el contador ${String(decide.entrada)}, que vale ${valor}`;
+  const lugar = `el contador ${String(decide.entrada)}, que vale ${valor}: ${opinion(predictor, 0, decide.contador ?? 0)}`;
   switch (predictor.tipo) {
-    case 'un-bit':
-      return `Mira ${lugar}: es lo que hizo la última vez.`;
     case 'gshare':
       return `Mezcla la dirección con los últimos resultados, ${historiaEnLetras(historia, predictor.bitsDeHistoria)}, y sale ${lugar}.`;
     case 'tage':
       return `Ninguna tabla con etiqueta conoce este caso. Queda ${lugar}.`;
-    default:
+    case 'un-bit':
+    case 'dos-bits':
+    case 'no-se-toma':
+    case 'se-toma':
+    case 'hacia-atras':
       return `Mira ${lugar}.`;
   }
 }
 
+const sinLaPila = (clase: Sitio['clase'], { pila }: ConfiguracionDelPredictor): string =>
+  clase !== 'vuelta'
+    ? 'El predictor'
+    : pila === 0
+      ? 'El predictor no tiene pila y'
+      : 'En la pila no queda nada y el predictor';
+
 function contarApuesta(
-  { texto, clase }: Sitio,
+  sitio: Sitio,
   apuesta: Apuesta,
   predictor: ConfiguracionDelPredictor,
   historia: number,
 ): string {
+  const { clase } = sitio;
+  const nombre = nombrar(sitio);
   if (clase === 'condicional')
-    return `El predictor apuesta a que \`${texto}\` ${apuesta.tomado ? 'salta' : 'no salta'}. ${porQue(predictor, historia, apuesta)}`;
+    return `El predictor apuesta a que ${nombre} ${apuesta.tomado ? 'salta' : 'no salta'}. ${porQue(predictor, historia, apuesta)}`;
   const adonde = apuesta.destino === null ? '' : hexadecimal(apuesta.destino);
   switch (apuesta.quien) {
     case 'pila':
-      return `\`${texto}\` va a donde diga un registro. El predictor saca de la pila la última dirección guardada, ${adonde}, y apuesta por ella.`;
+      return `${nombre} va a donde diga un registro. El predictor saca de la pila la última dirección guardada, ${adonde}, y apuesta por ella.`;
     case 'ultimo-destino':
-      return `\`${texto}\` va a donde diga un registro. ${clase === 'vuelta' ? 'En la pila no hay nada y el' : 'El'} predictor apuesta por el sitio al que fue la última vez, ${adonde}.`;
-    default:
-      return `\`${texto}\` va a donde diga un registro, y es la primera vez que pasa por aquí. El predictor no tiene ninguna dirección por la que apostar.`;
+      return `${nombre} va a donde diga un registro. ${sinLaPila(clase, predictor)} apuesta por el sitio al que fue la última vez, ${adonde}.`;
+    case 'nadie':
+    case 'regla':
+    case 'tabla':
+      return `${nombre} va a donde diga un registro, y es la primera vez que pasa por aquí. El predictor no tiene ninguna dirección por la que apostar.`;
   }
 }
 
@@ -127,8 +146,8 @@ function texto(suceso: SucesoDePrediccion): string {
       const { sitio, salto, acierto, ciclos, aprendido } = suceso;
       const hecho =
         sitio.clase === 'condicional'
-          ? `\`${sitio.texto}\` ${salto.tomado ? 'salta' : 'no salta'}`
-          : `\`${sitio.texto}\` va a ${hexadecimal(salto.destino)}`;
+          ? `${conMayuscula(nombrar(sitio))} ${salto.tomado ? 'salta' : 'no salta'}`
+          : `${nombrar(sitio)} va a ${hexadecimal(salto.destino)}`;
       const fallo = `Fallo: lo que ha entrado detrás no servía y se pierden ${contar(ciclos, 'ciclo', 'ciclos')}.`;
       return `${hecho}. ${acierto ? 'Acierto.' : fallo}${contarAprendido(aprendido)}`;
     }
@@ -173,6 +192,9 @@ export const narrar = (suceso: SucesoDePrediccion): Narracion => ({
 
 export function describir(accion: AccionDePrediccion, estado: EstadoDePrediccion): string {
   const numero = String(estado.resueltos.length + 1);
+  const toca = estado.sitios[estado.tira[estado.resueltos.length]?.sitio ?? -1];
+  const esLlamada = toca?.clase === 'llamada' && accion.tipo !== 'varios' && accion.tipo !== 'decidir';
+  if (esLlamada) return `Pasa el salto ${numero}, que es una llamada`;
   switch (accion.tipo) {
     case 'apostar':
       return `El predictor apuesta por el salto ${numero}`;
@@ -180,8 +202,10 @@ export function describir(accion: AccionDePrediccion, estado: EstadoDePrediccion
       return `Se sabe qué hace el salto ${numero}`;
     case 'salto':
       return `Pasa entero el salto ${numero}`;
-    case 'varios':
-      return `Pasan ${contar(accion.cuantos, 'salto', 'saltos')} seguidos`;
+    case 'varios': {
+      const cuantos = saltosDeGolpe(accion.cuantos);
+      return cuantos === 1 ? 'Pasa 1 salto seguido' : `Pasan ${String(cuantos)} saltos seguidos`;
+    }
     case 'decidir':
       return `Decides que el salto ${numero} ${accion.tomado ? 'se toma' : 'no se toma'}`;
   }

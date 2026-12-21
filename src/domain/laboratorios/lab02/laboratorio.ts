@@ -6,7 +6,7 @@ const portada: Laboratorio = {
   titulo: 'Un núcleo por dentro',
   resumen:
     'Qué hace un procesador con un programa: cómo reparte el trabajo, qué adivina, qué adelanta y cuánto espera a la memoria.',
-  mesas: ['canal'],
+  mesas: ['canal', 'prediccion'],
 };
 
 export default portada;

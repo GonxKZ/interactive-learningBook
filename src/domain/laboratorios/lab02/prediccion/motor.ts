@@ -8,7 +8,7 @@ import type { Invariante, Motor, Transicion } from '../../nucleo/motor.ts';
 import { examinar, fallosDe, apostadosDe, idDeLectura, piezasDe } from './piezas.ts';
 import { acierta, ajustar, apostar, aprender, empezar } from './predictores.ts';
 import { describir, narrar } from './relato.ts';
-import { SALTOS_COMO_MUCHO, grabar } from './tira.ts';
+import { SALTOS_COMO_MUCHO, grabar, saltosDeGolpe } from './tira.ts';
 import type {
   AccionDePrediccion,
   Apuesta,
@@ -187,7 +187,7 @@ function pasarEntero(estado: EstadoDePrediccion, sitio: Sitio, salto: Salto): Pa
 }
 
 function pasarVarios(estado: EstadoDePrediccion, cuantos: number): Paso {
-  const pedidos = Number.isNaN(cuantos) ? 1 : Math.min(Math.max(Math.floor(cuantos), 1), SALTOS_COMO_MUCHO);
+  const pedidos = saltosDeGolpe(cuantos);
   let actual = estado;
   let fin: SucesoDePrediccion | undefined;
   for (let vuelta = 0; vuelta < pedidos; vuelta += 1) {

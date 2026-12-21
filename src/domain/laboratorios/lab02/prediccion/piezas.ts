@@ -132,7 +132,7 @@ function examinarSitio(estado: EstadoDePrediccion, orden: number): PiezaViva | n
   return {
     id: `sitio-${String(orden)}`,
     padre: 'programa',
-    nombre: sitio.texto,
+    nombre: `Salto de ${hexadecimal(sitio.pc)}: ${sitio.texto}`,
     valor:
       sitio.clase === 'llamada'
         ? 'No hace falta apostar'
@@ -140,7 +140,7 @@ function examinarSitio(estado: EstadoDePrediccion, orden: number): PiezaViva | n
           ? 'Aún no ha pasado'
           : `${contar(fallos, 'fallo', 'fallos')} en ${contar(veces, 'vez', 'veces')}`,
     explicacion: juntar(
-      `${queHace} Está en la dirección ${hexadecimal(sitio.pc)}.`,
+      queHace,
       'El predictor reconoce los saltos por su dirección: es lo único que sabe de ellos cuando apuesta.',
     ),
     partes: [],
@@ -169,8 +169,20 @@ function examinarApuesta(estado: EstadoDePrediccion): PiezaViva {
     ),
     partes: [],
   } as const;
-  if (apuesta === null) return { ...base, valor: 'Sin hacer', relaciones: [] };
+  if (apuesta === null) return { ...base, valor: ultimaApuesta(estado), relaciones: [] };
   return { ...base, valor: valorDeLaApuesta(apuesta), relaciones: relacionesDeLaApuesta(estado, apuesta) };
+}
+
+/** Entre salto y salto, lo que pasó con la última. */
+function ultimaApuesta({ resueltos, tira, sitios }: EstadoDePrediccion): string {
+  const ultimo = resueltos.at(-1) ?? null;
+  if (ultimo === null) return 'Sin hacer';
+  const clase = sitios[tira[resueltos.length - 1]?.sitio ?? -1]?.clase;
+  const dijo =
+    clase === 'condicional'
+      ? `La última fue que ${ultimo.apostado ? 'sí' : 'no'}`
+      : 'La última fue un destino';
+  return `${dijo}, y ${ultimo.acierto ? 'acertó' : 'falló'}`;
 }
 
 function valorDeLaApuesta({ quien, tomado, destino }: Apuesta): string {
@@ -501,7 +513,10 @@ function examinarParte(estado: EstadoDePrediccion, id: string): PiezaViva | null
       return examinarContador(estado, numero);
     case 'tabla':
       return examinarTabla(estado, numero);
-    default:
+    case 'pila':
       return examinarGuardada(estado, numero);
+    case undefined:
+    default:
+      return null;
   }
 }

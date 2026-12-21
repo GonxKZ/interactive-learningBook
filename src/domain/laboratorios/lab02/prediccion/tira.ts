@@ -7,6 +7,9 @@ import { crearMaquina, paso } from '../comun/riscv/maquina.ts';
 import type { ClaseDeSalto, Salto, Sitio, Tira } from './tipos.ts';
 
 export const SALTOS_COMO_MUCHO = 2000;
+/** Cuántos saltos se pasan de golpe cuando se piden `cuantos`: al menos uno. */
+export const saltosDeGolpe = (cuantos: number): number =>
+  Number.isNaN(cuantos) ? 1 : Math.min(Math.max(Math.floor(cuantos), 1), SALTOS_COMO_MUCHO);
 const INSTRUCCIONES_COMO_MUCHO = 40_000;
 
 export interface Grabacion {

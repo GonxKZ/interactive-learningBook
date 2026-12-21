@@ -3,7 +3,7 @@
  * filtro se resuelve cruzando conjuntos de bits, sin volver a mirar las obras una a una.
  */
 import type { Intervalo } from '#dominio/hipergrafo/hipergrafo.ts';
-import type { CatalogoCompacto } from './catalogo.ts';
+import type { CatalogoCompacto, Opcion } from './catalogo.ts';
 import { conjuntoCon, sin, union, vacio } from './conjunto.ts';
 import type { Conjunto } from './conjunto.ts';
 import { porFaceta } from './filtro.ts';
@@ -33,7 +33,16 @@ export interface Indice {
   /** Cuántas obras de toda la biblioteca se publicaron por primera vez cada año. */
   readonly totalPorAnio: readonly number[];
   /** La opción de cada obra, como su lugar en `catalogo.opciones`: su tipo, su acceso y la carpeta de su original. */
-  readonly opcionDe: { readonly tipo: Int16Array; readonly acceso: Int16Array; readonly carpeta: Int16Array };
+  readonly suOpcion: Readonly<Record<FacetaDeUna, Int16Array>>;
+}
+
+/** Las facetas en las que cada obra tiene una sola opción y la lista la enseña. */
+export type FacetaDeUna = 'tipo' | 'acceso' | 'carpeta';
+
+/** La opción de una obra en una de esas facetas: su tipo, su acceso o la carpeta de su original. */
+export function opcionDe(indice: Indice, faceta: FacetaDeUna, posicion: number): Opcion | undefined {
+  const lugar = indice.suOpcion[faceta][posicion];
+  return lugar === undefined ? undefined : indice.catalogo.opciones[faceta][lugar];
 }
 
 /** Para una faceta en la que cada obra tiene una sola opción, la de cada obra. */
@@ -100,7 +109,7 @@ export function indexar(catalogo: CatalogoCompacto): Indice {
       lectura: permutacion(tamano, () => 0),
     },
     totalPorAnio: deCadaAnio.map((suyas) => suyas.length),
-    opcionDe: {
+    suOpcion: {
       tipo: opcionDeCadaObra(tamano, catalogo.miembros.tipo),
       acceso: opcionDeCadaObra(tamano, catalogo.miembros.acceso),
       carpeta: Int16Array.from(obras.carpetas),

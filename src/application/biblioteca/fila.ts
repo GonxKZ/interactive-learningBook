@@ -1,5 +1,6 @@
 /** Lo que enseña cada fila de la lista de obras, sacado del índice. */
 import type { IdRecurso } from '#dominio/compartido/identificadores.ts';
+import { opcionDe } from './indice.ts';
 import type { Indice } from './indice.ts';
 
 export interface Fila {
@@ -26,23 +27,37 @@ export function autoresBreves(autores: readonly string[]): string {
 }
 
 export function filaDe(indice: Indice, posicion: number): Fila | null {
-  const { obras, opciones } = indice.catalogo;
+  const { obras } = indice.catalogo;
   const id = obras.ids[posicion];
-  if (id === undefined) return null;
-  const anio = obras.aniosOriginales[posicion] ?? 0;
-  const guardada = obras.anios[posicion] ?? anio;
-  const tipo = indice.opcionDe.tipo[posicion] ?? -1;
-  const acceso = indice.opcionDe.acceso[posicion] ?? -1;
+  const titulo = obras.titulos[posicion];
+  const autores = obras.autores[posicion];
+  const anio = obras.aniosOriginales[posicion];
+  const guardada = obras.anios[posicion];
+  const tipo = opcionDe(indice, 'tipo', posicion);
+  const acceso = opcionDe(indice, 'acceso', posicion);
+  const carpeta = opcionDe(indice, 'carpeta', posicion);
+  // Antes ninguna fila que una con huecos.
+  if (
+    id === undefined ||
+    titulo === undefined ||
+    autores === undefined ||
+    anio === undefined ||
+    guardada === undefined ||
+    tipo === undefined ||
+    acceso === undefined ||
+    carpeta === undefined
+  ) {
+    return null;
+  }
   return {
     posicion,
     id,
-    titulo: obras.titulos[posicion] ?? '',
-    autores: autoresBreves(obras.autores[posicion] ?? []),
+    titulo,
+    autores: autoresBreves(autores),
     anio,
     edicion: guardada === anio ? null : guardada,
-    tipo: opciones.tipo[tipo]?.etiqueta ?? '',
-    carpeta: opciones.carpeta[indice.opcionDe.carpeta[posicion] ?? -1]?.etiqueta ?? '',
-    dePago:
-      opciones.tipo[tipo]?.clave === 'comercial' || opciones.acceso[acceso]?.clave === 'referencia-comercial',
+    tipo: tipo.etiqueta,
+    carpeta: carpeta.etiqueta,
+    dePago: tipo.clave === 'comercial' || acceso.clave === 'referencia-comercial',
   };
 }

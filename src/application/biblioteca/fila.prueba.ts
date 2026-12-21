@@ -42,8 +42,36 @@ describe('lo que enseña cada fila de la lista', () => {
     expect(filaDe(indice, 0)).toMatchObject({ dePago: false });
   });
 
+  it('marca como de pago lo que el catálogo clasifica como comercial, diga lo que diga su acceso', () => {
+    const { opciones, miembros } = SEIS_OBRAS;
+    const conComercial = indexar({
+      ...SEIS_OBRAS,
+      opciones: { ...opciones, tipo: [...opciones.tipo, { clave: 'comercial', etiqueta: 'De pago' }] },
+      miembros: { ...miembros, tipo: [[0, 4], [1, 2], [], [3], [5]] },
+    });
+    expect(filaDe(conComercial, 5)).toMatchObject({ tipo: 'De pago', dePago: true });
+  });
+
   it('una posición que no existe no da fila', () => {
     expect(filaDe(indice, 6)).toBeNull();
     expect(filaDe(indice, -1)).toBeNull();
+  });
+
+  it.each(['ids', 'titulos', 'autores', 'anios', 'aniosOriginales'] as const)(
+    'si a «%s» le falta una obra, esa obra no da una fila con huecos',
+    (lista) => {
+      const { obras } = SEIS_OBRAS;
+      const cortado = { ...SEIS_OBRAS, obras: { ...obras, [lista]: obras[lista].slice(0, 5) } };
+      const suyo = { ...indice, catalogo: cortado };
+      expect(filaDe(suyo, 4)).not.toBeNull();
+      expect(filaDe(suyo, 5)).toBeNull();
+    },
+  );
+
+  it.each(['tipo', 'acceso', 'carpeta'] as const)('una obra sin %s tampoco da fila', (faceta) => {
+    const suyo = { ...indice, suOpcion: { ...indice.suOpcion, [faceta]: Int16Array.of(0, -1) } };
+    expect(filaDe(suyo, 0)).not.toBeNull();
+    expect(filaDe(suyo, 1)).toBeNull();
+    expect(filaDe(suyo, 2)).toBeNull();
   });
 });

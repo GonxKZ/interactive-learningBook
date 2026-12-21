@@ -124,11 +124,11 @@ const esDePago = (recurso: Pick<Recurso, 'acceso' | 'tipo'>): boolean =>
 
 const decimal = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
 
-/** Un tamaño en bytes, legible: «840 B», «12,5 KB», «2,5 MB». */
+/** Un tamaño en bytes, legible y en potencias de 1024: «840 B», «12,5 KiB», «2,5 MiB». */
 export function tamanoLegible(bytes: number): string {
   if (bytes < 1024) return `${cifra(bytes)} B`;
-  if (bytes < 1024 * 1024) return `${decimal.format(bytes / 1024)} KB`;
-  return `${decimal.format(bytes / (1024 * 1024))} MB`;
+  if (bytes < 1024 * 1024) return `${decimal.format(bytes / 1024)} KiB`;
+  return `${decimal.format(bytes / (1024 * 1024))} MiB`;
 }
 
 /** Ruta local segura bajo `/documentos/`, o `null` en obras comerciales o sin copia. */
@@ -153,7 +153,7 @@ export function carpetasPublicables(
   const conObras = new Set(obrasPublicables(biblioteca).map(({ carpeta }) => carpeta));
   return biblioteca.hipergrafo.carpetas
     .filter(({ id }) => conObras.has(id))
-    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    .sort((a, b) => (a.id < b.id ? -1 : 1));
 }
 
 function citasDeObra(id: IdRecurso, opciones?: OpcionesDeObra): readonly CitaEnLibro[] {

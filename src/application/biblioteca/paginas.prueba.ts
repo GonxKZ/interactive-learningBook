@@ -141,7 +141,8 @@ describe('páginas de la biblioteca', () => {
     );
     expect(pagina?.formato).toBe('PDF');
     expect(pagina?.paginas).toBe(36);
-    expect(pagina?.tamano).toBe('2,5 MB');
+    expect(pagina?.tamano).toBe('2,5 MiB');
+    expect(pagina?.idioma).toBe('Inglés');
     expect(pagina?.hitos).toEqual([{ id: 'ms-1936-turing', titulo: 'Máquina de Turing', anio: 1936 }]);
     expect(pagina?.temas).toEqual([{ id: 'he-causal', titulo: 'Columna causal' }]);
     expect(pagina?.rutas).toEqual([{ id: 'track-01-base', titulo: 'Ascendente completa' }]);
@@ -191,7 +192,11 @@ describe('páginas de la biblioteca', () => {
   it('prepara una carpeta con sus obras en orden de lectura y sus conexiones publicables', () => {
     const primera = prepararCarpeta(biblioteca, '01_fundamentos_calculo_y_maquina');
     expect(primera?.filas.map(({ id }) => id)).toEqual(['turing-1936', 'kr-1988']);
-    expect(primera?.filas[1]?.edicion).toBe(1988);
+    expect(primera?.filas.map(({ anio, edicion }) => [anio, edicion])).toEqual([
+      [1936, null],
+      [1978, 1988],
+    ]);
+    expect(primera?.temas).toEqual([{ id: 'he-causal', titulo: 'Columna causal' }]);
     expect(primera?.total).toBe(2);
     expect(primera?.dePago).toBe(1);
     expect(primera?.entradas.map(({ id }) => id)).toEqual(['turing-1936']);
@@ -203,9 +208,77 @@ describe('páginas de la biblioteca', () => {
     ]);
   });
 
-  it('escribe los tamaños en bytes, KB y MB', () => {
+  it('las carpetas salen en orden numérico, vengan como vengan', () => {
+    const alReves = {
+      ...biblioteca,
+      hipergrafo: { ...biblioteca.hipergrafo, carpetas: biblioteca.hipergrafo.carpetas.toReversed() },
+    };
+    expect(carpetasPublicables(alReves).map(({ id }) => id)).toEqual([
+      '01_fundamentos_calculo_y_maquina',
+      '02_cpu_caches_y_transferencia',
+    ]);
+  });
+
+  it('es de pago lo que solo existe como referencia comercial y lo que el catálogo llama comercial', () => {
+    const libro = obra({ id: 'libro', tipo: 'libro', acceso: 'referencia-comercial' });
+    const revista = obra({ id: 'revista', tipo: 'comercial', acceso: 'obra-abierta' });
+    const abierto = obra({ id: 'abierto', tipo: 'libro', acceso: 'obra-abierta' });
+    const suya = bibliotecaDePrueba([libro, revista, abierto]);
+    expect(prepararObra(suya, 'libro')?.dePago).toBe(true);
+    expect(prepararObra(suya, 'revista')?.dePago).toBe(true);
+    expect(prepararObra(suya, 'abierto')?.dePago).toBe(false);
+  });
+
+  it('no enseña como enlace oficial una dirección en blanco', () => {
+    const suya = bibliotecaDePrueba([obra({ id: 'sin-enlace', url: '  ' })]);
+    expect(prepararObra(suya, 'sin-enlace')?.enlaceOficial).toBeNull();
+  });
+
+  it.each([
+    ['pdf', 'PDF'],
+    ['html', 'HTML'],
+    ['txt', 'Texto'],
+    ['epub', 'EPUB'],
+    ['ps', 'PostScript'],
+    ['zip', 'ZIP'],
+    ['md', 'Markdown'],
+    [' Html ', 'HTML'],
+    [' djvu ', 'DJVU'],
+  ])('el formato «%s» se lee «%s»', (formato, nombre) => {
+    const archivo = { ruta: 'a.x', sha256: 'c'.repeat(64), bytes: 1, formato, paginas: null };
+    const suya = bibliotecaDePrueba([obra({ id: 'una', archivo })]);
+    const pagina = prepararObra(suya, 'una');
+    expect(pagina?.formato).toBe(nombre);
+    expect(pagina?.enlaceLocal).toBe('/documentos/a.x');
+  });
+
+  it('cada sitio del libro que cita la obra sale una vez, y solo si la cita', () => {
+    const conexiones = indexarConexiones(
+      ['recurso:turing-1936', 'seccion:calculo#maquina', 'seccion:calculo#limite', 'capitulo:calculo'],
+      [
+        { desde: 'seccion:calculo#maquina', hacia: 'recurso:turing-1936', motivo: 'cita' },
+        { desde: 'capitulo:calculo', hacia: 'recurso:turing-1936', motivo: 'menciona' },
+        { desde: 'seccion:calculo#limite', hacia: 'recurso:turing-1936', motivo: 'cita' },
+        { desde: 'seccion:calculo#maquina', hacia: 'recurso:turing-1936', motivo: 'cita' },
+      ],
+    );
+    const pagina = prepararObra(biblioteca, 'turing-1936', {
+      conexiones,
+      rotular: (elemento) => ({ titulo: elemento, contexto: 'Capítulo 1' }),
+    });
+    expect(pagina?.citas.map(({ elemento }) => elemento).toSorted()).toEqual([
+      'seccion:calculo#limite',
+      'seccion:calculo#maquina',
+    ]);
+  });
+
+  it('escribe los tamaños en potencias de 1024 y con un decimal como mucho', () => {
     expect(tamanoLegible(840)).toBe('840 B');
-    expect(tamanoLegible(12_800)).toBe('12,5 KB');
-    expect(tamanoLegible(3 * 1024 * 1024)).toBe('3 MB');
+    expect(tamanoLegible(1023)).toBe('1023 B');
+    expect(tamanoLegible(1024)).toBe('1 KiB');
+    expect(tamanoLegible(1130)).toBe('1,1 KiB');
+    expect(tamanoLegible(12_800)).toBe('12,5 KiB');
+    expect(tamanoLegible(1024 * 1024)).toBe('1 MiB');
+    expect(tamanoLegible(3 * 1024 * 1024 + 60_000)).toBe('3,1 MiB');
   });
 });

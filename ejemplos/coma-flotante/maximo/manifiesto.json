@@ -1,0 +1,21 @@
+{
+  "id": "coma-flotante/maximo",
+  "titulo": "El máximo de una lista con un NaN dentro",
+  "archivos": [
+    "maximo.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 maximo.c -o maximo && ./maximo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con el NaN al principio: nan"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

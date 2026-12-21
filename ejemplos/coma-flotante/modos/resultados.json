@@ -1,0 +1,29 @@
+{
+  "id": "coma-flotante/modos",
+  "huella": "dd5d0f911dfeadb4e593b8b009aadf595afa1d33d41ffeff03dfe43d67765a02",
+  "huellas": {
+    "manifiesto": "ff4f58c411d7c1344edb39c99f5fe3117e7b7fc2d0bf96126956ec9af175728f",
+    "archivos": [
+      {
+        "nombre": "modos.c",
+        "huella": "031b8c08582e4b8eab00b5e85477474715c88b3db7229e617740b032fd8d7af5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:13.640Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 modos.c -o modos -lm && ./modos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al más cercano: 0.30000000000000004, igual a 0.3: 0\nhacia cero: 0.29999999999999999, igual a 0.3: 1\nhacia arriba: 0.30000000000000004, igual a 0.3: 0\nhacia abajo: 0.29999999999999999, igual a 0.3: 1\n",
+      "errores": ""
+    }
+  ]
+}

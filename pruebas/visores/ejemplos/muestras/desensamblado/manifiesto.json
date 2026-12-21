@@ -1,0 +1,20 @@
+{
+  "id": "muestras/desensamblado",
+  "titulo": "El ejecutable de la lista, instrucción a instrucción",
+  "archivos": ["lista.c"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar con optimización",
+      "orden": "gcc -std=c23 -O2 lista.c -o lista",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "desensamblar",
+      "titulo": "Desensamblar el ejecutable entero",
+      "orden": "objdump -d --no-addresses --no-show-raw-insn lista",
+      "espera": { "clase": "exito", "salida": { "contiene": "<main>:" } }
+    }
+  ],
+  "determinista": true
+}

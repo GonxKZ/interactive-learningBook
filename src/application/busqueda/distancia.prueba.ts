@@ -27,6 +27,12 @@ describe('distancia entre dos palabras', () => {
     expect(distanciaHasta('ab', 'ba', 1)).toBe(1);
     expect(distanciaHasta('paxos', 'pxaos', 1)).toBe(1);
   });
+
+  it('repetir la primera letra es una errata, no un cambio de sitio', () => {
+    expect(distanciaHasta('a', 'aa', 2)).toBe(1);
+    expect(distanciaHasta('aa', 'a', 2)).toBe(1);
+    expect(distanciaHasta('ab', 'bb', 2)).toBe(1);
+  });
 });
 
 describe('distancia al principio de una palabra', () => {

@@ -592,3 +592,127 @@ describe('reglas de desempate y casos límite', () => {
     ]);
   });
 });
+
+/** Cada prueba, con un libro hecho para ella: lo que gana tiene en contra el orden alfabético y el de entrada. */
+describe('qué decide entre dos resultados parecidos', () => {
+  const en = (libro: readonly Nombrado[], texto: string, maximo = 10): readonly Elemento[] =>
+    prepararMotor(libro)
+      .buscar({ texto, clases: [], maximo })
+      .map(({ elemento }) => elemento);
+  const hallazgoEn = (uno: Nombrado, texto: string) =>
+    prepararMotor([uno]).buscar({ texto, clases: [], maximo: 1 })[0];
+
+  it('un nombre hecho de palabras pequeñas también tiene que coincidir entero para ir delante', () => {
+    const libro = [nombrado('termino:de-la', 'De la'), nombrado('capitulo:de', 'De')];
+    expect(en(libro, 'de ')).toEqual(['capitulo:de', 'termino:de-la']);
+  });
+
+  it('una palabra empezada vale más cuanto menos falta por escribir, aunque sea el otro nombre', () => {
+    const libro = [
+      nombrado('termino:a', 'memorizaciones'),
+      nombrado('termino:b', 'recuerdo', { alias: ['memoria'] }),
+    ];
+    expect(en(libro, 'memor')).toEqual(['termino:b', 'termino:a']);
+  });
+
+  it('una errata pesa menos que dos', () => {
+    const libro = [nombrado('termino:a', 'transacción'), nombrado('termino:b', 'traducción')];
+    expect(en(libro, 'tranducción ')).toEqual(['termino:b', 'termino:a']);
+  });
+
+  it('una abreviatura puede acabar en una palabra de tres letras', () => {
+    expect(en([nombrado('pieza:lam-objeto#vptr', 'Virtual ptr')], 'vptr')).toEqual(['pieza:lam-objeto#vptr']);
+  });
+
+  it('las palabras pequeñas del principio no hacen falta', () => {
+    const libro = [nombrado('termino:tlb', 'TLB'), nombrado('lamina:lam-tlb', 'La TLB por dentro')];
+    expect(en(libro, 'la tlb')).toEqual(['termino:tlb', 'lamina:lam-tlb']);
+  });
+
+  it('las palabras pequeñas solas no bastan: «la x» no encuentra «La pila»', () => {
+    expect(en([nombrado('capitulo:pila', 'La pila')], 'la x')).toEqual([]);
+  });
+
+  it('si una palabra se repite en el título se resalta la primera vez', () => {
+    expect(
+      hallazgoEn(nombrado('capitulo:a', 'Memoria principal y memoria secundaria'), 'memoria ')?.extracto,
+    ).toEqual([
+      { texto: 'Memoria', coincide: true },
+      { texto: ' principal y memoria secundaria', coincide: false },
+    ]);
+  });
+
+  it('dos palabras separadas van antes si en el libro también lo están', () => {
+    const libro = [nombrado('termino:a', 'swisstable'), nombrado('termino:b', 'swiss table')];
+    expect(en(libro, 'swiss table ')).toEqual(['termino:b', 'termino:a']);
+  });
+
+  it('dos palabras que en el libro van juntas son su nombre entero', () => {
+    const libro = [
+      nombrado('termino:a', 'swiss table mountain'),
+      nombrado('termino:b', 'swisstable'),
+      nombrado('termino:c', 'table'),
+    ];
+    expect(en(libro, 'swiss table ')).toEqual(['termino:b', 'termino:a']);
+  });
+
+  it('lo que tiene las palabras repartidas entre su título y sus datos deja fuera a lo que solo tiene una', () => {
+    const libro = [
+      nombrado('recurso:a', 'Semáforo simple'),
+      nombrado('recurso:b', 'Semáforo', { datos: ['Barrera'] }),
+    ];
+    expect(en(libro, 'semáforo b')).toEqual(['recurso:b']);
+  });
+
+  it('el plural es el mismo nombre: el término en plural va antes que el capítulo en singular', () => {
+    const libro = [nombrado('capitulo:a', 'Semáforo'), nombrado('termino:b', 'semáforos')];
+    expect(en(libro, 'semáforo ')).toEqual(['termino:b', 'capitulo:a']);
+  });
+
+  it('las palabras exactas repartidas entre dos nombres valen más que las dos en plural en uno solo', () => {
+    const libro = [
+      nombrado('termino:a', 'barreras y semáforos de papel'),
+      nombrado('termino:b', 'semáforo', { alias: ['barrera de cartón'] }),
+    ];
+    expect(en(libro, 'semáforo barrera ')).toEqual(['termino:b', 'termino:a']);
+  });
+
+  it('entre los nombres de una misma cosa elige primero el que la consulta cubre entero', () => {
+    const uno = nombrado('termino:a', 'memorias virtuales', { alias: ['memoria virtual extensa'] });
+    expect(hallazgoEn(uno, 'memoria virtual ')?.coincidencia).toBe('titulo');
+  });
+
+  it('después el que coincide mejor, aunque vaya detrás', () => {
+    const uno = nombrado('termino:a', 'otra cosa', { alias: ['memoria pilas', 'memoria pila'] });
+    expect(hallazgoEn(uno, 'memoria pila ')?.extracto.map(({ texto }) => texto)).toEqual([
+      'memoria',
+      ' ',
+      'pila',
+    ]);
+  });
+
+  it('un nombre que coincide peor no gana por ser más corto', () => {
+    const uno = nombrado('termino:a', 'memoria virtual bastante extensa', {
+      alias: ['memoria virtual extensa'],
+    });
+    expect(hallazgoEn(uno, 'memoria virtual ')?.coincidencia).toBe('titulo');
+  });
+
+  it('y si todo es igual, el primero que tiene', () => {
+    const uno = nombrado('termino:a', 'otra cosa', { alias: ['pila corta', 'pila larga'] });
+    expect(hallazgoEn(uno, 'pila ')?.extracto).toEqual([
+      { texto: 'pila', coincide: true },
+      { texto: ' corta', coincide: false },
+    ]);
+  });
+
+  it('las palabras en el orden de la consulta van antes, también si son las primeras del título', () => {
+    const libro = [nombrado('termino:a', 'memoria caché'), nombrado('termino:b', 'caché memoria')];
+    expect(en(libro, 'caché memoria ')).toEqual(['termino:b', 'termino:a']);
+  });
+
+  it('un máximo negativo no devuelve nada, por muchos resultados que haya', () => {
+    const libro = [nombrado('termino:a', 'pila'), nombrado('termino:b', 'pila doble')];
+    expect(en(libro, 'pila', -1)).toEqual([]);
+  });
+});

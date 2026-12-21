@@ -34,7 +34,8 @@ function ultimaFila(escrito: string, palabra: string, tope: number): Fila | null
         en(fila, j - 1, pasado) + 1,
         en(anterior, j - 1, pasado) + cambio,
       );
-      if (i > 1 && j > 1 && escrito[i - 1] === palabra[j - 2] && escrito[i - 2] === palabra[j - 1]) {
+      // En la primera letra de cualquiera de las dos no hay ninguna anterior, y nada es igual a eso.
+      if (escrito[i - 1] === palabra[j - 2] && escrito[i - 2] === palabra[j - 1]) {
         valor = Math.min(valor, en(antepenultima, j - 2, pasado) + 1);
       }
       fila[j] = Math.min(valor, pasado);

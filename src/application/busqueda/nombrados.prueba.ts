@@ -293,6 +293,64 @@ describe('qué se puede encontrar por su nombre', () => {
   });
 });
 
+describe('en qué orden y sin repetir', () => {
+  const alReves = nombrarLibro(
+    armarLibro({
+      volumenes: [volumen(3, [capitulo('pila', 'La pila', ['subproceso'])])],
+      secciones: [['pila', []]],
+      terminos: [
+        termino('subproceso', 'subproceso', 'thread', ['sub proceso', 'Thread', '—', 'LWP', 'lwp']),
+        termino('hilo', 'hilo', 'strand'),
+        termino('marco', 'marco', 'frame'),
+      ],
+      conexiones: [{ desde: 'capitulo:pila', hacia: 'lamina:lam-pila', motivo: 'explica' }],
+      laminas: [lamina('lam-pila', 'La pila por dentro', [])],
+      laboratorios: [
+        laboratorio('lab05', 'Planificación', ['turnos']),
+        laboratorio('lab12', 'GPU', ['warps']),
+        laboratorio('lab03', 'Memoria virtual', ['tlb']),
+      ],
+      mesas: [mesa('ins-reloj', 'El reloj'), mesa('ins-turnos', 'Turnos'), mesa('ins-cola', 'La cola')],
+      mitos: [mito(12, 'Uno'), mito(9, 'Dos'), mito(21, 'Tres')],
+      recursos: [
+        obra('marr-1982', 'Vision', ['David Marr'], 1982),
+        obra('zuse-1936', 'Verfahren', ['Konrad Zuse'], 1936),
+        obra('adve-1996', 'Shared Memory', ['Sarita Adve'], 1996),
+      ],
+    }),
+  );
+  const elementosDe = (clase: string): readonly string[] =>
+    alReves
+      .map(({ elemento }) => elemento)
+      .filter((elemento) => elemento.startsWith(`${clase}:`))
+      .map((elemento) => elemento.slice(clase.length + 1));
+
+  it('por orden alfabético del identificador, llegue como llegue, para que el índice no cambie solo', () => {
+    expect(elementosDe('termino')).toEqual(['hilo', 'marco', 'subproceso']);
+    expect(elementosDe('laboratorio')).toEqual(['lab03', 'lab05', 'lab12']);
+    expect(elementosDe('instrumento')).toEqual(['ins-cola', 'ins-reloj', 'ins-turnos']);
+    expect(elementosDe('recurso')).toEqual(['adve-1996', 'marr-1982', 'zuse-1936']);
+  });
+
+  it('los mitos, por su número y no por sus cifras', () => {
+    expect(elementosDe('mito')).toEqual(['9', '12', '21']);
+  });
+
+  it('un término no repite sus nombres aunque cambien las mayúsculas, y los que son solo signos se quitan', () => {
+    expect(alReves.find(({ elemento }) => elemento === 'termino:subproceso')?.alias).toEqual([
+      'thread',
+      'sub proceso',
+      'LWP',
+    ]);
+  });
+
+  it('un capítulo que explica una lámina no la cuenta entre sus términos', () => {
+    expect(alReves.find(({ elemento }) => elemento === 'capitulo:pila')?.explica).toEqual([
+      'termino:subproceso',
+    ]);
+  });
+});
+
 describe('las escenas del registro de laboratorios', () => {
   it('salen de cada mesa y de cada instrumento, en su orden y con su título', () => {
     const instrumento = registrar({

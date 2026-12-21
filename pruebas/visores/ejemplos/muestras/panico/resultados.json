@@ -1,0 +1,26 @@
+{
+  "id": "muestras/panico",
+  "huella": "5b4710a4318611a1d0896b4f00fdac2d580aa44ffeaa59d52909f51d4c864ad4",
+  "ejecutado": "2026-12-16T02:44:04.112Z",
+  "herramientas": {
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "rustc --edition 2024 turnos.rs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "./turnos",
+      "codigoDeSalida": 101,
+      "senal": null,
+      "salida": "turno 0: 8 h\nturno 1: 14 h\nturno 2: 22 h\n",
+      "errores": "\nthread 'main' (446776) panicked at turnos.rs:4:37:\nindex out of bounds: the len is 3 but the index is 3\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
-import '#ui/estilo/tokens.css';
+// Los tokens van dentro de la página: todo lo que se pinta depende de ellos y no merecen esperar a
+// otra petición.
+import tokens from '#ui/estilo/tokens.css?inline';
 import { componentes } from '#ui/composicion/componentes.ts';
 
 export async function getStaticPaths() {
@@ -21,6 +23,7 @@ const { Content } = await render(entrada);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <title>{entrada.id}</title>
+    <style is:inline set:html={tokens}></style>
   </head>
   <body>
     <main>

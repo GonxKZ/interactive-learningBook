@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Correcta: tarjetas con insignia y palabras largas</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --texto: #1a1a1a;
+        --fondo: #ffffff;
+        --suave: #595959;
+        --enlace: #0b57d0;
+        --borde: #6b6b6b;
+        --panel: #eef2f6;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --texto: #e8e8e8;
+          --fondo: #121212;
+          --suave: #b0b0b0;
+          --enlace: #8ab4ff;
+          --borde: #9a9a9a;
+          --panel: #1e2329;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        font: 16px/1.5 sans-serif;
+        color: var(--texto);
+        background: var(--fondo);
+        overflow-wrap: break-word;
+      }
+      main {
+        max-width: 60ch;
+        margin: 0 auto;
+      }
+      a {
+        color: var(--enlace);
+      }
+      .solo-lectores {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .tarjetas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+        gap: 24px 16px;
+        padding: 12px 0 0;
+        list-style: none;
+      }
+      .tarjeta {
+        position: relative;
+        padding: 16px;
+        background: var(--panel);
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+      }
+      .tarjeta h2 {
+        margin: 0 0 8px;
+        font-size: 1.25rem;
+        overflow-wrap: anywhere;
+      }
+      .tarjeta p {
+        margin: 0;
+      }
+      .insignia {
+        position: absolute;
+        top: -12px;
+        right: 12px;
+        padding: 0 8px;
+        font-size: 0.8125rem;
+        color: var(--fondo);
+        background: var(--enlace);
+        border-radius: 999px;
+        print-color-adjust: exact;
+      }
+    </style>
+  </head>
+  <body id="principio">
+    <main id="contenido">
+      <h1>Tarjetas</h1>
+      <ul class="tarjetas">
+        <li class="tarjeta">
+          <span class="insignia">Nuevo</span>
+          <h2>Microarquitectura</h2>
+          <p>Cómo se organiza un procesador por dentro.</p>
+        </li>
+        <li class="tarjeta">
+          <h2>Desensambladores</h2>
+          <p>Del código máquina de vuelta a instrucciones legibles.</p>
+        </li>
+        <li class="tarjeta">
+          <span class="insignia">Revisado</span>
+          <h2>Interbloqueos</h2>
+          <p>Cuando dos hilos se esperan el uno al otro para siempre.</p>
+        </li>
+      </ul>
+    </main>
+  </body>
+</html>

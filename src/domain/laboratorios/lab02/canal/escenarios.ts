@@ -1,6 +1,6 @@
 /** Las escenas de la mesa `canal`, en el orden en que se descubren. */
 import type { Escenario } from '../../nucleo/motor.ts';
-import { contar } from './relato.ts';
+import { contar } from '../comun/textos.ts';
 import { CAUCE_CLASICO } from './tipos.ts';
 import type { AccionDeCanal, CausaDeBurbuja, ConfiguracionDeCanal, EstadoDeCanal } from './tipos.ts';
 

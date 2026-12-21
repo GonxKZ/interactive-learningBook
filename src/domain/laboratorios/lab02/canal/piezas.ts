@@ -6,7 +6,8 @@ import type { Registro } from '../comun/riscv/instrucciones.ts';
 import { aNumero } from '../comun/riscv/semantica.ts';
 import { palabraEn } from '../comun/riscv/memoria.ts';
 import { codigoDe, enLaEtapa, idDePalabra, idDeRegistro, rotuloDe } from './cauce.ts';
-import { NOMBRE_DE_CAUSA, SIGLA, SITIO_DEL_ATAJO, contar, contarParada, hexadecimal } from './relato.ts';
+import { contar, hexadecimal } from '../comun/textos.ts';
+import { NOMBRE_DE_CAUSA, SIGLA, SITIO_DEL_ATAJO, contarParada } from './relato.ts';
 import { CAUSAS, ETAPAS } from './tipos.ts';
 import type { Burbuja, Entrada, EstadoDeCanal, Etapa, Fila, InstruccionEnVuelo } from './tipos.ts';
 

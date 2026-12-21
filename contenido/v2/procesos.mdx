@@ -1,0 +1,669 @@
+Este programa escribe una palabra, llama a `fork` y termina. `fork` le pide al sistema otro proceso igual que este, y `wait` espera a que ese otro acabe.
+
+<Codigo ejemplo="procesos/hola-y-fork" archivo="hola.c" />
+
+Si lo ejecutas en una terminal, la palabra sale una vez.
+
+<Salida ejemplo="procesos/hola-y-fork" paso="terminal" />
+
+Ahora ejecuta el mismo archivo, sin volver a compilarlo, y manda lo que escriba a un archivo con `./hola > salida.txt`.
+
+<Predice id="a-un-archivo" pregunta="¿Cuántas líneas habrá en `salida.txt`?">
+  <Opcion>Ninguna, porque el programa escribe en la terminal</Opcion>
+  <Opcion>Una, la misma que antes</Opcion>
+  <Opcion correcta>Dos</Opcion>
+  <Respuesta>
+
+Hay dos:
+
+<Salida ejemplo="procesos/hola-y-fork" paso="archivo" />
+
+`printf` se ha ejecutado una sola vez, porque está antes de `fork`, y al programa no le ha cambiado ni un byte. Lo que ha cambiado es dónde estaba la palabra en el momento de hacer la copia.
+
+  </Respuesta>
+</Predice>
+
+Para entenderlo hay que saber qué copia `fork`, y para eso hace falta saber qué es lo que se copia.
+
+<Nota titulo="Por qué gnu23">
+
+Los programas de este capítulo se compilan con `-std=gnu23`. `fork`, `wait` y las demás son de Unix y no del lenguaje, y con `-std=c23` a secas las cabeceras del sistema esconden parte de ellas.
+
+</Nota>
+
+## De un archivo salen todos los procesos que quieras
+
+<Desarrolla tema="programa-y-proceso" />
+
+El <T id="ejecutable">ejecutable</T> es un archivo. Está en el disco, con sus instrucciones dentro, y mientras nadie lo toque no hace nada. Este programa dice quién es y se queda un segundo parado:
+
+<Codigo ejemplo="procesos/dos-ejecuciones" archivo="quien.c" />
+
+Lo arrancamos dos veces seguidas, sin esperar a que acabe la primera, y le pedimos a `ps` la lista de lo que está en marcha.
+
+<Salida ejemplo="procesos/dos-ejecuciones" paso="ejecutar" />
+
+El archivo es uno y en la lista hay dos `quien`, cada uno con su número. Tienen cada uno su memoria, van cada uno por su instrucción, y si uno se estrella el otro ni se entera. A cada programa en marcha, con todo lo que hace falta para que siga en marcha, se le llama <Define id="proceso">proceso</Define>, y a su número, *PID*. `getpid` da el del proceso que pregunta y `getppid`, el del que lo creó, su *padre*.
+
+Los números de aquí son tan bajos porque los programas del libro se ejecutan encerrados, con su propia cuenta desde uno, para que salga lo mismo cada vez. En tu ordenador tendrán cinco o seis cifras.
+
+La definición más corta sigue siendo la de <Hito id="ms-1974-ritchie-thompson-unix">Dennis Ritchie y Ken Thompson</Hito>, los autores de Unix, en el artículo de 1974 con el que lo presentaron. Primero definen la *imagen*, que es el estado de un ordenador imaginario: la memoria, los registros, los archivos abiertos, la carpeta en la que se está. Un proceso, dicen, es la ejecución de una imagen <F id="03-paper-1974-ritchie-unix-1974" en="§5, pág. 370" />. Cada programa cree tener una máquina para él solo, y lo que hay debajo es una máquina repartida entre todos.
+
+## El núcleo tiene una ficha de cada uno
+
+<Desarrolla tema="lo-que-guarda-el-nucleo" />
+
+En <C id="nucleo-y-privilegios" /> viste al <T id="nucleo-del-sistema-operativo">núcleo</T> recuperar el procesador con el reloj y dárselo a otro programa. Para que el primero no lo note, todo lo que tenía a medias debe estar apuntado en algún sitio. Y ese sitio no puede quedar a su alcance, porque ahí se apunta también lo que tiene prohibido.
+
+xv6, el núcleo de enseñanza que sirve de mapa en este volumen, lo apunta en un <T id="struct">`struct`</T> que cabe en una pantalla <F id="03-libro-2025-xv6-riscv-rev5" en="§2.5, págs. 26 y 27" />. Hay 64, en un array que existe desde el arranque, y crear un proceso empieza por encontrar uno libre. Es el código tal cual, con los comentarios en inglés de sus autores. El `#define` pone nombre a un número y el `enum`, a una lista cerrada de estados. Cuando en el núcleo leas `p->state`, `p` es la dirección de una de estas fichas y `state`, el campo que se mira en ella. Toca cada línea.
+
+<Diseccion id="dis-struct-proc" />
+
+Hay campos para saber quién es (`pid`, `parent`) y campos para seguir por donde iba, que son los registros guardados en `trapframe` y `context` y una pila que solo usa el núcleo. `sz` y `pagetable` dicen cuál es su memoria. `ofile` y `cwd`, qué tiene abierto y en qué carpeta está. Los demás cuentan qué le ocurre ahora mismo.
+
+En Linux la ficha se llama `task_struct`. El propio núcleo lleva dentro una descripción de sus tipos, así que se puede preguntar cuánto ocupa y compararla con la de xv6:
+
+<Salida ejemplo="procesos/la-ficha" paso="xv6" />
+
+<Salida ejemplo="procesos/la-ficha" paso="linux" />
+
+Unas veintisiete veces más. Ahí caben los turnos, los permisos, los límites, las cuentas de lo que ha gastado y mucho de lo que verás en los capítulos siguientes. Aun así no está todo. La memoria, los archivos abiertos y las señales van en otros `struct`, y en la ficha hay solo punteros a ellos. Con un puntero, dos fichas pueden llevar al mismo sitio, y de eso trata <C id="hilos" />.
+
+Un proceso no puede leer su propia ficha, que está en memoria del núcleo. Tiene que preguntar, y `getpid` es una de esas preguntas. Linux ofrece además las respuestas en forma de archivos de texto. En `/proc`, cada proceso tiene una carpeta con su número, y dentro el archivo `status` dice su estado, su dueño, su memoria y bastantes cosas más. Esos archivos no están en ningún disco, porque el núcleo los escribe cuando alguien los lee. Prueba con `cat /proc/self/status`, donde `self` es el proceso que pregunta.
+
+## Los dos vuelven de la misma llamada
+
+<Desarrolla tema="fork" />
+
+En Unix un proceso nace porque otro llama a `fork`. El núcleo busca una ficha libre, copia en ella la del que llama y copia también su memoria. El resultado son dos procesos que ejecutan el mismo programa y están los dos en el mismo punto, a la vuelta de la llamada. El nuevo es el *hijo*.
+
+En este ejemplo, el hijo cambia una variable. El padre espera a que termine y mira la suya.
+
+<Codigo ejemplo="procesos/dos-veces" archivo="fork.c" />
+
+<Predice id="la-x-del-padre" pregunta="Cada uno imprime cuánto vale su `x` y en qué dirección está. ¿Qué imprime el padre?">
+  <Opcion>Que vale 2, porque el hijo la ha cambiado antes</Opcion>
+  <Opcion>Que vale 1, y una dirección distinta de la que da el hijo</Opcion>
+  <Opcion correcta>Que vale 1, y la misma dirección que da el hijo</Opcion>
+  <Respuesta>
+
+La `x` del hijo es otra, así que la del padre no cambia. Y sin embargo la dirección es la misma, cifra por cifra. En la salida pone `‹A›` porque cambia en cada ejecución.
+
+<Salida ejemplo="procesos/dos-veces" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Que haya dos valores distintos en la misma dirección solo es posible si esa dirección no es un sitio de los chips de memoria. Es un número que significa una cosa en cada proceso, y el procesador lo traduce en cada acceso con las tablas que apunta `pagetable`. A esa separación se la llama <T id="memoria-virtual" adelanto="cada proceso tiene sus propias direcciones, y el procesador las traduce a sitios reales con unas tablas que rellena el núcleo">memoria virtual</T>, y tiene su propio capítulo, <C id="memoria-virtual" />.
+
+La otra rareza es que `fork` se llama una vez y devuelve dos. En xv6 se ve cómo, porque son dos líneas de `kernel/proc.c`. `p` es la ficha del padre y `np`, la nueva:
+
+```c
+// copy saved user registers.
+*(np->trapframe) = *(p->trapframe);
+
+// Cause fork to return 0 in the child.
+np->trapframe->a0 = 0;
+```
+
+La primera copia los registros que tenía el padre al llamar, y entre ellos el que dice cuál es la instrucción siguiente. Por eso el hijo aparece en mitad de `main` y no al principio. La segunda cambia uno de los registros copiados, `a0`, que es donde RISC-V deja lo que devuelve una función. Al hijo le llega un 0 y al padre, el número del hijo. El `if` de después lo ejecutan los dos, cada uno con su `pid`, y cada uno entra por un lado.
+
+El reparto de valores tiene su motivo. El hijo puede preguntar quién es su padre cuando quiera, con `getppid`. El padre puede tener muchos hijos, y si `fork` no le dijera el número del que acaba de crear no tendría forma de saberlo. Cuando no se puede crear el proceso, `fork` devuelve −1 y no hay hijo.
+
+<Comparativa titulo="Con qué empieza el hijo">
+
+| Del padre                                                                                                  | En el hijo                                                   |
+| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| La memoria: variables, pila, lo pedido con `malloc` y lo que la biblioteca de C tenga a medias             | Una copia                                                    |
+| Los registros                                                                                              | Una copia, menos el resultado de `fork`                      |
+| Los archivos abiertos                                                                                      | Los mismos números, que llevan a los mismos archivos abiertos |
+| La carpeta, el dueño, los límites y lo que haga con cada señal                                             | Una copia                                                    |
+| El número y el padre                                                                                       | Otros                                                        |
+| Las señales pendientes, los temporizadores, los bloqueos sobre archivos y el tiempo de procesador gastado | Nada, empieza de cero                                        |
+
+</Comparativa>
+
+La última fila viene en el manual, con más casos <F id="03-especificacion-2025-man-man2_fork" en="«DESCRIPTION»" />. Lo que no se copia es de alguien en concreto. Un bloqueo sobre un archivo que tuviera dos dueños no bloquearía nada.
+
+Copiar la memoria entera suena caro, y Linux no lo hace. Deja a los dos leyendo las mismas páginas y duplica cada una el día que alguien escribe en ella, un truco llamado <T id="copia-en-escritura" adelanto="los dos procesos comparten cada página mientras solo la lean, y el núcleo la duplica en el momento en que uno escribe en ella">copia al escribir</T>. Aquí basta con saber que el resultado es el de una copia. Cómo se consigue lo cuenta <C id="fallos-de-pagina" />, y lo que cuesta de todas formas lo verás medido al final de este capítulo.
+
+Nadie dice cuál de los dos sigue primero. Puede ser el padre, puede ser el hijo, y en una máquina con varios procesadores pueden ser los dos a la vez <F id="03-libro-2010-tlpi-24" en="§24.4" />. En el programa de antes sale siempre primero el hijo porque el padre lo espera con `wait`.
+
+## Alguien tiene que preguntar cómo acabó
+
+<Desarrolla tema="wait-y-zombis" />
+
+Un programa termina con un número, el <T id="codigo-de-salida">código de salida</T>, y a quien le interesa es a quien lo puso en marcha. Aquí el hijo acaba enseguida con un 7. El padre se queda un segundo parado, mira la ficha del hijo en `/proc`, llama a `waitpid`, que es un `wait` para un hijo en concreto, y vuelve a mirar.
+
+<Codigo ejemplo="procesos/zombi" archivo="zombi.c" region="main" />
+
+<Predice
+  id="la-ficha-del-muerto"
+  pregunta="El hijo ha terminado hace un segundo. ¿Qué encuentra el padre la primera vez que mira?"
+  ejemplo="procesos/zombi"
+  paso="ejecutar"
+>
+  <Opcion>Que el proceso ya no existe</Opcion>
+  <Opcion salida="Z (zombie)">Que sigue en la lista, aunque haya terminado</Opcion>
+  <Opcion>Que sigue ejecutándose, porque nadie le ha dado permiso para irse</Opcion>
+  <Respuesta>
+
+Ha terminado y su ficha sigue ahí. Desaparece después de `waitpid`.
+
+<Salida ejemplo="procesos/zombi" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Al terminar un proceso, el núcleo cierra sus archivos y suelta su memoria, pero alguien tiene que enterarse del 7. Si la ficha se borrara en ese momento, el 7 se perdería. Así que se queda, con el estado `Z` de *zombi*, hasta que el padre pregunta. `waitpid` le da el código, borra la ficha y deja libre el número. Si el hijo no hubiera acabado todavía, `waitpid` esperaría.
+
+En la variable `estado` no viene el 7 a secas, porque un proceso también puede acabar a la fuerza y el padre tiene que poder distinguirlo. `WIFEXITED` dice si terminó por su cuenta y `WEXITSTATUS` saca el código, del que solo llegan los ocho bits bajos, de 0 a 255.
+
+Un zombi no gasta procesador y casi nada de memoria. Gasta un número y un hueco en la lista. El problema es el programa que crea hijos durante semanas y no pregunta por ninguno, porque llega un día en que `fork` falla. Cuando te encuentres unos cuantos, no intentes matarlos con `kill -9`. No les hace nada, porque ya están muertos. El que tiene el error es el padre.
+
+¿Y si es el padre quien acaba antes? Este hijo espera a que le cambie el padre:
+
+<Codigo ejemplo="procesos/huerfano" archivo="huerfano.c" />
+
+<Salida ejemplo="procesos/huerfano" paso="ejecutar" />
+
+Lo adopta el proceso 1, el primero de la máquina, que se pasa la vida llamando a `wait` para que ningún huérfano se quede de zombi. En un escritorio con Linux el que adopta suele ser otro, el que lleva tu sesión, porque el núcleo deja que un proceso se ofrezca para ello. En el Unix de 1974 lo resolvían de otra manera, y el código de salida pasaba al abuelo <F id="03-paper-1974-ritchie-unix-1974" en="§5.5" />.
+
+## Estar listo no es estar en marcha
+
+<Desarrolla tema="estados-de-un-proceso" />
+
+Entre nacer y quedarse de zombi, un proceso pasa por varios estados. Este programa crea cuatro hijos y le pregunta a `/proc` por cada uno. Dos dan vueltas en un bucle vacío, otro duerme y el cuarto termina al momento. Se ejecuta con `taskset -c 0`, que obliga a todos a compartir un solo procesador.
+
+<Codigo ejemplo="procesos/estados" archivo="estados.c" region="main" />
+
+<Predice id="dos-en-un-procesador" pregunta="Hay un procesador y dos hijos que no paran de girar. ¿Qué dice Linux de esos dos?">
+  <Opcion>De uno que se está ejecutando y del otro que espera</Opcion>
+  <Opcion correcta>De los dos que se están ejecutando</Opcion>
+  <Opcion>De ninguno, porque mientras el padre mira el procesador lo tiene él</Opcion>
+  <Respuesta>
+
+Los dos salen con `R (running)`, y no puede ser cierto de ninguno, porque en ese instante el procesador lo tiene el que está mirando.
+
+<Salida ejemplo="procesos/estados" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+`R` quiere decir que podría seguir. Linux no distingue en `/proc` al que tiene el procesador del que está en la cola con todo preparado. La mayoría de los libros sí los separa, y xv6 también, con `RUNNING` y `RUNNABLE` <F id="03-libro-2023-ostep-04-cpu-intro" en="§4.4" />. Al que está *listo* solo le falta un turno. Al que está *bloqueado* le falta algo que tiene que ocurrir fuera, y darle el procesador sería perder el tiempo.
+
+<Comparativa titulo="Qué hace cambiar de estado a un proceso">
+
+| Estaba       | Ocurre                                                                       | Pasa a estar |
+| ------------ | ---------------------------------------------------------------------------- | ------------ |
+| Sin nacer    | Otro proceso llama a `fork`                                                  | Listo        |
+| Listo        | El núcleo le da un procesador                                                | En ejecución |
+| En ejecución | Se le acaba el turno                                                         | Listo        |
+| En ejecución | Pide algo que aún no está: un dato del disco, una tecla, el final de un hijo | Bloqueado    |
+| Bloqueado    | Llega lo que esperaba                                                        | Listo        |
+| En ejecución | Termina, o lo matan                                                          | Zombi        |
+| Zombi        | Su padre llama a `wait`                                                      | Sin ficha    |
+
+</Comparativa>
+
+La quinta fila es la que más se dibuja mal. Cuando llega el dato, el proceso no se pone en marcha en ese momento. Pasa a la cola de los listos, y seguirá cuando le toque. Entre una cosa y la otra pueden pasar milisegundos, y a quién le toca lo decide el <T id="planificador" adelanto="la parte del núcleo que elige, entre los procesos listos, cuál ocupa el procesador y durante cuánto tiempo">planificador</T>, al que se dedica <C id="planificacion" />.
+
+Si escribes `ps -e -o stat=` en tu ordenador, verás unas letras por proceso, y la primera es el estado. Lo normal es que casi todas sean `S`, bloqueados a la espera de algo. Un ordenador con cuatrocientos procesos y un procesador al 3 % está funcionando bien. `T` es un proceso parado a propósito, como los que dejas a medias con Ctrl+Z, y `D`, uno que espera al disco o a algo parecido y al que no se puede interrumpir <F id="03-especificacion-2025-man-man5_proc_pid_status" en="«State»" />.
+
+## El mismo proceso con otro programa dentro
+
+<Desarrolla tema="exec" />
+
+Con `fork` solo hay copias. Si todo acabara ahí, en tu ordenador habría cuatrocientas copias del primer programa. La otra mitad es `exec`, que tira el programa que está ejecutando un proceso y pone otro en su lugar.
+
+<Codigo ejemplo="procesos/se-transforma" archivo="antes.c" />
+
+<Codigo ejemplo="procesos/se-transforma" archivo="despues.c" />
+
+`execvp` recibe el nombre del programa y sus argumentos. `char *args[]` es un array de direcciones de textos, y el `nullptr` del final marca dónde acaba, porque nadie dice cuántos hay. En códigos anteriores a C23 lo verás escrito `NULL`. Por costumbre, el primer texto es el nombre del programa, y al otro lado todo eso reaparece como `argv` y `argc`.
+
+<Salida ejemplo="procesos/se-transforma" paso="ejecutar" />
+
+El número es el mismo antes y después, porque no ha nacido nadie. Y la línea que hay debajo de `execvp` no se ejecuta. Cuando la llamada sale bien ya no queda un programa al que volver, y Ritchie y Thompson la comparan por eso con un salto del procesador <F id="03-paper-1974-ritchie-unix-1974" en="§5.3" />. Si la ejecución llega a la línea siguiente es que ha fallado, normalmente porque no existe un programa con ese nombre. Detrás de un `exec` hay que escribir qué hacer en ese caso.
+
+Lo que se pierde es la memoria entera, con el código, las variables y la pila. Se conserva casi todo lo que está en la ficha: el número, el padre, la carpeta, los límites y, salvo que se pida otra cosa, los archivos abiertos <F id="03-especificacion-2025-man-man2_execve" en="«Effect on process attributes»" />. Las funciones que el programa hubiera dejado preparadas para atender señales se olvidan, y no podía ser de otra manera, porque estaban en la memoria que se acaba de tirar.
+
+`fork` no sabe qué programa va a venir, y `exec` no crea ningún proceso. Windows, por ejemplo, hace las dos cosas en una sola llamada. Enseguida verás qué se gana separándolas.
+
+<Nota titulo="Un olvido que cuesta encontrar">
+
+Si te dejas el `nullptr` del final, `execvp` sigue leyendo la pila y toma como argumento cada número que encuentra, hasta que da con un cero. Unas veces funciona, porque el cero estaba ahí por casualidad, y otras el programa nuevo recibe basura. GCC avisa cuando pasa con `execlp`, que lleva los argumentos sueltos, y calla con `execvp`.
+
+</Nota>
+
+## Un descriptor es el número de una fila
+
+<Desarrolla tema="descriptores" />
+
+Para leer un archivo se abre una vez con `open`, y a partir de ahí se usa el número que devuelve. Ese número es un <Define id="descriptor-de-archivo">descriptor de archivo</Define>. En xv6 es la posición en el array `ofile` de la ficha, y por eso son números tan pequeños. Podría ser un puntero, pero apuntaría a memoria del núcleo, y el núcleo no puede fiarse de una dirección que le da un programa. Un número se comprueba en un momento. Si no corresponde a ninguna fila, la llamada falla y ya está.
+
+En la fila tampoco está el archivo. Hay un puntero a otra ficha pequeña, la del *archivo abierto*, donde el núcleo apunta por qué byte se va. De ahí sale lo que pasa en este ejemplo. `letras.txt` contiene `abcdefghij`. El padre lo abre, llama a `fork`, el hijo lee tres letras y termina, y después lee tres el padre.
+
+<Codigo ejemplo="procesos/misma-posicion" archivo="compartida.c" />
+
+<Predice
+  id="que-lee-el-padre"
+  pregunta="El hijo lee `abc`. ¿Qué lee el padre?"
+  ejemplo="procesos/misma-posicion"
+  paso="compartida"
+>
+  <Opcion salida="padre: abc">`abc`, porque cada uno tiene su copia</Opcion>
+  <Opcion salida="padre: def">`def`, porque sigue donde lo dejó el hijo</Opcion>
+  <Opcion>Nada, porque el hijo ha cerrado el archivo al terminar</Opcion>
+  <Respuesta>
+
+`fork` copia la fila, y la copia lleva al mismo archivo abierto. La posición es una sola y la mueven los dos.
+
+<Salida ejemplo="procesos/misma-posicion" paso="compartida" />
+
+  </Respuesta>
+</Predice>
+
+La memoria se copia y el archivo abierto se comparte. Si en vez de eso cada uno abre el archivo por su cuenta, después de `fork`, hay dos archivos abiertos con dos posiciones, y los dos leen `abc`:
+
+<Salida ejemplo="procesos/misma-posicion" paso="por-separado" />
+
+Compartir la posición parece un descuido, pero sin ella no saldría bien algo tan corriente como un guion de órdenes que manda toda su salida a un archivo. Cada orden es un proceso distinto que hereda el descriptor, y cada una empieza a escribir donde acabó la anterior. Con posiciones separadas, todas escribirían desde el principio, unas encima de otras.
+
+Quedan dos reglas pequeñas que lo sostienen todo. La primera es que `open` da siempre el número más bajo que esté libre <F id="03-libro-2010-tlpi-04" en="§4.3" />. La segunda es un acuerdo entre programas, por el que del 0 se lee la entrada, en el 1 se escribe la salida y en el 2, los errores. El núcleo no sabe nada de ese acuerdo, y para él el 1 es una fila más. `printf` acaba en un `write(1, …)` y no pregunta adónde lleva el 1.
+
+## Redirigir es cambiar una fila antes de cargar el programa
+
+<Desarrolla tema="redirigir-y-entubar" />
+
+Un intérprete de órdenes, como `bash`, es un programa corriente que lee una línea, llama a `fork`, hace `exec` en el hijo y espera en el padre. Entre el `fork` y el `exec` hay un rato en el que el proceso nuevo ya existe y todavía ejecuta código del intérprete. Ahí se puede preparar lo que haga falta. Esto es lo que ocurre con `echo hola > lista.txt`, escrito a mano:
+
+<Codigo ejemplo="procesos/redirigir" archivo="redirige.c" />
+
+El hijo cierra el 1. Como `open` da el número más bajo que esté libre, a `lista.txt` le toca el 1. Después se convierte en `echo`, que escribe en el 1 como siempre y no llega a saber que hay un archivo. El intérprete conserva su propia salida, porque la que se ha cambiado es la del hijo.
+
+`bash` hace lo mismo con una precaución. Con `strace` se ve cada llamada:
+
+<Salida ejemplo="procesos/redirigir" paso="interprete" />
+
+`clone` es la llamada con la que Linux hace `fork`, y `wait4`, la de `wait`. El hijo abre primero, y le dan el 3. Después `dup2(3, 1)` hace que la fila 1 lleve al mismo sitio que la 3, y cierra la 3, que sobra. Si hubiera cerrado el 1 antes de abrir y el archivo no se pudiera crear, el hijo tendría que quejarse sin salida.
+
+En el siguiente tablero están los mismos pasos. Cada caja es un proceso con sus descriptores, y tú decides quién avanza. Contesta a su pregunta antes de empezar.
+
+<Instrumento id="ins-arbol-de-procesos" escena="redirigir" />
+
+Fuera del tablero ocurre igual. En una carpeta vacía, `ls > lista.txt` deja esto dentro del archivo:
+
+<Salida ejemplo="procesos/lista-y-cuenta" paso="lista" />
+
+El mismo orden de las cosas explica un accidente que casi todo el mundo tiene una vez. En `notas.txt` hay tres líneas y quieres dejarlas ordenadas:
+
+<Codigo ejemplo="procesos/redirigir" archivo="ordena.sh" />
+
+<Predice
+  id="ordenar-en-el-sitio"
+  pregunta="¿Cuántas líneas cuenta `wc` al final?"
+  ejemplo="procesos/redirigir"
+  paso="ordena"
+>
+  <Opcion salida="3 notas.txt">Tres, y ordenadas</Opcion>
+  <Opcion salida="0 notas.txt">Ninguna</Opcion>
+  <Opcion salida="6 notas.txt">Seis, las de antes y las ordenadas</Opcion>
+  <Respuesta>
+
+`>` abre el archivo para escribir y lo vacía. Lo hace el hijo antes de convertirse en `sort`, así que cuando `sort` abre `notas.txt` para leerlo ya no queda nada.
+
+<Salida ejemplo="procesos/redirigir" paso="ordena" />
+
+  </Respuesta>
+</Predice>
+
+`sort` no tiene la culpa, porque ni siquiera estaba cargado cuando se perdieron los datos. Para esto trae una opción, `sort -o notas.txt notas.txt`, con la que es él quien abre el archivo de salida, y lo hace después de haber leído la entrada.
+
+Con todo esto se entiende por qué `fork` y `exec` van separadas. Una llamada que creara el proceso y cargara el programa de una vez necesitaría un parámetro para la salida, otro para la carpeta, otro para el dueño y así con todo lo que algún día alguien quiera cambiar. Con las dos por separado, el hijo se prepara a sí mismo con las llamadas de siempre <F id="03-libro-2023-ostep-05-cpu-api" en="§5.4" />. También se entiende por qué `cd` no puede ser un programa como los demás. Si lo ejecutara un hijo, cambiaría la carpeta del hijo, que terminaría a continuación, y tú seguirías donde estabas. Tiene que hacerlo el propio intérprete.
+
+### Una tubería se acaba cuando ya no puede escribir nadie
+
+En `ls | wc -l`, lo que escribe `ls` lo lee `wc`. Lo que los une es una *tubería*, un trozo de memoria del núcleo con una entrada y una salida. `pipe` la crea y da dos descriptores, uno para leer y otro para escribir. Quien lee de una tubería vacía se queda bloqueado hasta que haya algo, y quien escribe en una llena espera a que le hagan sitio. <Epi c="observacion">En esta máquina caben 65 536 bytes.</Epi>
+
+<Codigo ejemplo="procesos/entubar" archivo="entuba.c" />
+
+<Salida ejemplo="procesos/entubar" paso="ejecutar" />
+
+El programa hace dos `fork`. El primer hijo pone la entrada de la tubería en su 1 y el segundo, la salida en su 0. Después los dos se transforman, y ni `printf` ni `wc` saben que están hablando con otro programa.
+
+Lo que llama la atención es la cantidad de `close`. Cada `fork` ha copiado los dos descriptores, y con tres procesos hay seis. Cerrar los que sobran parece limpieza, algo que está bien hacer y que se podría olvidar. Mira qué pasa si se le olvidan al padre.
+
+<Instrumento id="ins-arbol-de-procesos" escena="sin-cerrar" />
+
+`wc` no sabe cuándo ha acabado `ls`. Solo lee, y el núcleo le contesta con un cero cuando ya no va a llegar nada más. Pero el núcleo tampoco sabe lo que piensa hacer cada proceso. Lo único que puede comprobar es si queda abierto algún descriptor por el que se pueda escribir <F id="03-libro-2025-xv6-riscv-rev5" en="§1.3" />. Mientras el padre conserve el suyo, podría escribir. No va a hacerlo, porque está esperando a `wc`, y así se quedan los dos para siempre. El programa de arriba, sin esos dos `close`, tiene que cortarlo `timeout` a los dos segundos:
+
+<Salida ejemplo="procesos/entubar" paso="olvida" />
+
+Si alguna vez una tubería tuya no termina, busca un extremo de escritura sin cerrar. `bash` los cierra en cuanto deja de necesitarlos:
+
+<Salida ejemplo="procesos/entubar" paso="interprete" />
+
+### Los dos hijos no se esperan
+
+`bash` arranca las órdenes de una tubería una detrás de otra y no espera a que la primera haga nada antes de lanzar la segunda. A partir de ahí corren a la vez. Casi siempre da igual, porque la tubería los coordina. Con esta línea se nota.
+
+<Instrumento id="ins-arbol-de-procesos" escena="quien-llega-antes" />
+
+`ls` y el hijo que crea `cuenta.txt` compiten por llegar antes a la carpeta. Esto salió al repetir la orden mil veces, cada una en una carpeta recién hecha. La primera columna es cuántas veces y la segunda, el número que quedó en el archivo:
+
+<Salida ejemplo="procesos/lista-y-cuenta" paso="repite" />
+
+Un programa así pasa todas las pruebas que se te ocurran y falla de vez en cuando en casa de otro. Se llama <T id="condicion-de-carrera" adelanto="el resultado depende de cuál de los dos llegue antes, y nadie ha fijado cuál tiene que ser">condición de carrera</T>, y en <C id="concurrencia-y-paralelismo" /> verás por dónde se empieza a tratarlas.
+
+## La palabra repetida estaba en la memoria
+
+<Desarrolla tema="bufer-y-fork" />
+
+Ya se puede contestar a la pregunta del principio. Esto es lo que `hola` le pide al núcleo cuando escribe en la terminal. El número de delante es el del proceso que hace cada llamada:
+
+<Salida ejemplo="procesos/hola-y-fork" paso="traza-terminal" />
+
+Y esto, cuando escribe en un archivo:
+
+<Salida ejemplo="procesos/hola-y-fork" paso="traza-archivo" />
+
+En el segundo caso `write` va detrás de `clone`, y lo llaman los dos procesos. `printf` se había ejecutado mucho antes, pero no había sacado nada del programa. Pedir algo al núcleo cuesta, así que la biblioteca de C guarda lo que vas imprimiendo en un array de su memoria, el *búfer*, y lo manda todo junto cuando se llena, cuando se lo pides o cuando el programa termina.
+
+Si la salida es una terminal hay alguien mirando, y glibc la vacía en cada salto de línea. Si es un archivo, espera a llenar los 4096 bytes. La norma de C pone la condición. <Epi c="norma">La salida estándar solo puede esperar a llenarse si se sabe que no va a un aparato interactivo</Epi> <F id="07-spec-2024-wg14-c23-n3220" en="§7.23.3, párr. 7" />.
+
+Con eso encaja todo. En la terminal, al llegar a `fork` el búfer está vacío y no hay nada que copiar. En el archivo, `hola` sigue dentro, en la memoria del programa. `fork` copia la memoria, y con ella el búfer con la palabra pendiente. Cada proceso termina por su lado, vacía el suyo y escribe su `hola`. La palabra se copió como se había copiado la `x`.
+
+En las instrucciones del programa no hay ni rastro de todo esto. Señala `printf` y baja hasta el ensamblador:
+
+<RayosX id="rx-printf-antes-de-fork" />
+
+Son dos llamadas seguidas, y la diferencia entre una línea y dos la pone el sitio al que lleve el descriptor 1.
+
+Se evita vaciando el búfer antes de llamar a `fork`, con `fflush(stdout)`:
+
+<Codigo ejemplo="procesos/hola-y-fork" archivo="vaciar.c" />
+
+<Salida ejemplo="procesos/hola-y-fork" paso="vaciar" />
+
+También sirve que el hijo acabe con `_exit`, que termina el proceso sin pasar por la biblioteca, de modo que su búfer se queda sin vaciar. Se usa cuando falla un `exec`. Que haya que acordarse de esto es uno de los reproches que se le hacen a `fork`, porque obliga a tu programa a saber qué tienen a medias todas las bibliotecas que usa <F id="03-paper-2019-baumann-fork-2019" en="§4, pág. 2" />.
+
+## Una señal interrumpe a quien no la esperaba
+
+<Desarrolla tema="senales" />
+
+Hasta aquí, a un proceso solo le ocurre lo que él pide. Pero a veces hay que avisarle de algo por sorpresa. Has pulsado Ctrl+C, ha terminado un hijo o ha usado una dirección que no es suya. Para eso están las <Define id="senal">señales</Define>, que son avisos con un número y casi nada más.
+
+Las manda el núcleo por su cuenta, o porque otro proceso se lo pide con `kill`. La llamada tiene ese nombre porque lo que hacen casi todas, si nadie dice otra cosa, es matar. Un programa normal solo puede mandarlas a los procesos de su mismo dueño.
+
+Este atiende dos. `signal(SIGUSR1, una_mas)` le dice al núcleo que, cuando llegue `SIGUSR1`, haga ejecutar la función `una_mas`. El nombre va sin paréntesis porque ahí no se la está llamando. Se le pasa dónde está, para que la llamen después. Una función instalada así es un *manejador*, como los de las <T id="interrupcion">interrupciones</T> de la placa.
+
+<Codigo ejemplo="procesos/cinco-senales" archivo="cuenta.c" />
+
+Con cinco señales y una pausa entre una y otra, cuenta cinco:
+
+<Salida ejemplo="procesos/cinco-senales" paso="espaciadas" />
+
+Ahora lo paramos con `SIGSTOP`, le mandamos las cinco mientras está parado y lo dejamos seguir con `SIGCONT`:
+
+<Codigo ejemplo="procesos/cinco-senales" archivo="seguidas.sh" />
+
+<Predice
+  id="cinco-avisos"
+  pregunta="¿Cuántas veces se ejecuta `una_mas`?"
+  ejemplo="procesos/cinco-senales"
+  paso="seguidas"
+>
+  <Opcion salida="manejador: 5">Cinco, una detrás de otra al despertar</Opcion>
+  <Opcion salida="manejador: 1">Una</Opcion>
+  <Opcion salida="manejador: 0">Ninguna, porque estaba parado y se han perdido</Opcion>
+  <Respuesta>
+
+Para cada señal hay un bit que dice si está pendiente. La primera lo enciende y las otras cuatro lo encuentran encendido.
+
+<Salida ejemplo="procesos/cinco-senales" paso="seguidas" />
+
+  </Respuesta>
+</Predice>
+
+Las señales corrientes no hacen cola <F id="03-especificacion-2025-man-man7_signal" en="«Queueing and delivery semantics for standard signals»" />. Eso tiene consecuencias. Un programa que tenga cien hijos y llame a `wait` una vez por cada `SIGCHLD`, el aviso de que ha terminado uno, irá dejando zombis. Cuando llega la señal hay que preguntar en bucle hasta que no quede ninguno por recoger.
+
+Quien manda la señal no detiene al otro proceso. La señal queda apuntada, y el núcleo la mira cuando está a punto de devolver ese proceso al modo usuario.
+
+<Secuencia id="sec-una-senal" />
+
+Visto desde dentro, `una_mas` se ejecuta en medio de cualquier línea sin que nadie la llame. Si le toca en mitad de un `malloc` y el manejador llama también a `malloc`, la segunda llamada se encuentra las listas a medio cambiar, o un cerrojo que tiene cogido el propio programa y que no se va a soltar nunca. `printf` tiene el mismo problema. Por eso un manejador prudente apunta en una variable que ha llegado la señal y deja el trabajo para el bucle principal. Esa variable se declara `volatile sig_atomic_t`, un entero que se escribe de una vez y que el compilador no puede guardarse en un registro.
+
+Con cada señal, un proceso puede dejar lo que venga de serie, no hacerle caso o poner un manejador. Con dos no puede elegir:
+
+<Codigo ejemplo="procesos/intocable" archivo="intocable.c" />
+
+<Salida ejemplo="procesos/intocable" paso="ejecutar" />
+
+`SIGKILL` y `SIGSTOP` no se pueden atrapar ni ignorar. Si se pudiera, a un programa que ignorase todas las señales no habría forma de pararlo, ni siquiera siendo el administrador. A cambio, un proceso que recibe `SIGKILL` muere sin guardar nada, y por eso primero se manda `SIGTERM`, que pide lo mismo por las buenas y da la oportunidad de cerrar bien. `kill` manda `SIGTERM` si no le dices otra cosa, y `kill -9`, `SIGKILL`.
+
+Tampoco `SIGKILL` es instantánea. Se apunta, y hace efecto cuando el proceso pasa por el punto en que el núcleo mira. Uno que está en el estado `D`, esperando a un disco que no contesta, no pasa por ahí, y puede sobrevivir a un `kill -9` durante minutos.
+
+Las tuberías usan una señal para el caso que falta, el de quien escribe cuando ya no lee nadie. `yes` escribe la letra `y` una y otra vez y no sabe parar. En `yes | head -2`, `head` se va en cuanto tiene sus dos líneas.
+
+<Instrumento id="ins-arbol-de-procesos" escena="nadie-lee" />
+
+## De quién es y cuánto puede gastar
+
+<Desarrolla tema="dueno-y-limites" />
+
+El núcleo decide si un proceso puede abrir un archivo o matar a otro mirando de quién es. Lo que tiene apuntado son números, uno de usuario (*UID*) y uno de grupo (*GID*), y el hijo los hereda del padre. Todo lo que arrancas lleva el tuyo porque lo lleva tu intérprete de órdenes, que lo recibió del programa que te pidió la contraseña. El 0 es el administrador, `root`, y a él casi nada se le niega.
+
+Con un solo dueño por proceso hay algo que no se puede hacer. Tu contraseña está en `/etc/shadow`, que solo puede tocar `root`, y tú tienes que poder cambiarla. Unix lo resolvió con una marca que puede llevar un ejecutable, *set-user-ID*, por la que quien lo ejecute lo hace con los permisos del dueño del archivo <F id="03-paper-1974-ritchie-unix-1974" en="§3.5" />. `ls -l /usr/bin/passwd` la enseña como una `s` donde esperarías una `x`.
+
+De ahí que cada proceso lleve el dueño por duplicado. El *real* es quien lo ha arrancado y el *efectivo*, con quién se hacen las comprobaciones. En `passwd` el real eres tú y el efectivo es `root`, y así el programa puede escribir en el archivo y saber a la vez de quién es la contraseña que tiene que cambiar. `/proc/self/status` da cuatro números en la línea `Uid`. Los dos primeros son esos. El tercero guarda el efectivo para poder dejarlo y recuperarlo, y el cuarto es cosa de Linux y de los archivos <F id="03-especificacion-2025-man-man5_proc_pid_status" en="«Uid, Gid»" />.
+
+Un programa con esa marca hay que escribirlo con mucho cuidado. Si `passwd` tuviera un fallo que te dejase ejecutar lo que quisieras, lo ejecutarías como `root`.
+
+Además de lo que puede tocar, se apunta cuánto puede gastar. `setrlimit` pone un tope de un recurso, y aquí es el de los descriptores:
+
+<Codigo ejemplo="procesos/limite" archivo="limite.c" />
+
+<Salida ejemplo="procesos/limite" paso="ejecutar" />
+
+Con el tope en 6 valen los números del 0 al 5. Tres ya estaban cogidos, y al cuarto intento `open` falla. Hay topes para la memoria, para el tiempo de procesador, para el tamaño de los archivos y para cuántos procesos puede tener un usuario. Cada uno son dos números, el que se aplica y el máximo hasta el que el propio proceso puede subirlo <F id="03-especificacion-2025-man-man2_getrlimit" en="«DESCRIPTION»" />. Pasan de padres a hijos y sobreviven a `exec`, así que basta con ponerlos una vez, en el intérprete, con la orden `ulimit`.
+
+Lo que no hacen es sumar. Con un tope de 1 GiB de memoria, un programa que cree diez hijos puede gastar diez. Para limitar a un grupo entero hizo falta otro mecanismo, el de los contenedores, que se cuenta en <C id="contenedores" />.
+
+## Unas puertas las cierra el procesador y otras el núcleo
+
+<Desarrolla tema="aislamiento-entre-procesos" />
+
+Lo que impide que un programa tuyo lea lo que no debe depende de lo que quiera leer. Este prueba con una dirección que es del núcleo:
+
+<Codigo ejemplo="procesos/fisgar" archivo="memoria.c" />
+
+<Salida ejemplo="procesos/fisgar" paso="memoria" />
+
+Lo ha parado el procesador. La comprobación se hace en cada acceso a memoria, mientras se traduce la dirección, y si falla salta al núcleo, que envía `SIGSEGV`. Ningún programa que mirase los permisos antes de cada lectura podría hacerlo así de rápido.
+
+La memoria de otro proceso está todavía mejor guardada, porque no hay ninguna dirección con la que pedirla. Acuérdate del padre y el hijo con su `x` en la misma dirección. El hijo no tiene manera de escribir «la `x` de mi padre». Cualquier número que ponga se traduce con sus propias tablas, y en ellas solo está lo suyo.
+
+El segundo intento va contra un archivo, el de las contraseñas:
+
+<Salida ejemplo="procesos/fisgar" paso="archivo" />
+
+Aquí el procesador no interviene, porque para él los archivos no existen. Leer uno obliga a pedírselo al núcleo, y el núcleo compara el dueño efectivo del proceso con los permisos del archivo. Es una comprobación escrita en C, en un sitio concreto, y vale mientras nadie se olvide de hacerla en alguna de las llamadas.
+
+Los dos mecanismos se necesitan. Sin el primero, un programa escribiría en su ficha que es de `root`. Sin el segundo, le bastaría con pedir las cosas por favor <F id="03-libro-2025-xv6-riscv-rev5" en="§2.7" />.
+
+Entre los procesos de un mismo usuario hay mucha menos separación. Un depurador lee y cambia la memoria de otro proceso, y puede porque el núcleo le ofrece una llamada para ello. Muchas distribuciones solo dejan depurar a los propios hijos, y aun así un programa malicioso que ejecutes tú puede leer casi todos tus archivos. Separar de verdad dos programas del mismo dueño es el trabajo de <C id="contenedores" />.
+
+## Copiarlo todo para tirarlo enseguida
+
+<Desarrolla tema="lo-que-cuesta-fork" />
+
+La pareja `fork` y `exec` tiene algo absurdo. Se copia un proceso entero y en la línea siguiente se tira la copia. Con la copia al escribir la memoria no se duplica, pero alguien tiene que apuntar, página a página, que ahora es de dos. Este programa mide cuánto tarda en volver `fork` según la memoria que tenga el padre, y lo compara con `posix_spawn`, que crea el proceso con el programa nuevo directamente.
+
+<Codigo ejemplo="procesos/coste-de-fork" archivo="coste.c" region="metodos" />
+
+<Salida ejemplo="procesos/coste-de-fork" paso="medir" />
+
+`posix_spawn` se queda por debajo de 0,3 ms en las cuatro filas. `fork` pasa de una décima de milisegundo a 34 ms. Un gibibyte son 262 144 páginas de 4 KiB, y a cada una le tocan unos 130 ns, que se van en copiar su entrada de la tabla, quitarle el permiso de escritura y sumar uno a la cuenta de los que la usan. Todo ese trabajo es para ejecutar `/bin/true`.
+
+En 34 ms una máquina puede atender muchas peticiones, y un servidor o un navegador ocupan varios gibibytes. Andrew Baumann y otros tres investigadores reunieron en 2019 los argumentos contra `fork`, y el tiempo es solo uno <F id="03-paper-2019-baumann-fork-2019" en="§4, págs. 2 y 3" />. Con varios hilos dentro del proceso, el hijo recibe una copia de toda la memoria y uno solo de los hilos. Si otro tenía cogido un cerrojo en ese momento, en la copia queda cerrado y no hay nadie que vaya a abrirlo. Además está lo del búfer. Y está la lista de excepciones que crece cada vez que se añade algo nuevo a los procesos, y que en la norma POSIX iba ya por 25.
+
+Se preguntaron también de dónde había salido, y la respuesta de Ritchie es de una sinceridad que se agradece. Separar `fork` de `exec` se debió sobre todo a lo fácil que era de hacer sin cambiar casi nada más. El primer `fork` fueron 27 líneas de ensamblador en un PDP-7 <F id="03-paper-2019-baumann-fork-2019" en="§2" />. Lo cómodo que resultaba para redirigir se descubrió después.
+
+Las alternativas existen. `posix_spawn` recibe una lista con los cambios que hay que hacer en los descriptores, y no sirve para lo que no esté previsto en la lista. `vfork` crea un hijo que usa la memoria del padre, sin copiar nada, y deja al padre parado hasta que el hijo haga `exec` o termine <F id="03-libro-2010-tlpi-24" en="§24.3" />. Es rápido y delicado, porque cualquier variable que cambie el hijo se la está cambiando a su padre. Y en Linux está `clone`, que deja elegir pieza a pieza qué se copia y qué se comparte.
+
+El artículo cuenta 1304 paquetes de Ubuntu que llamaban a `fork` y 41 que usaban `posix_spawn`. Las cosas se han ido moviendo donde más se nota. Esta es la llamada con la que crean procesos `dash`, el intérprete con el que Ubuntu ejecuta los guiones del sistema, y `subprocess`, el módulo de Python para lanzar programas:
+
+<Salida ejemplo="procesos/sin-fork" paso="dash" />
+
+<Salida ejemplo="procesos/sin-fork" paso="python" />
+
+Ninguno de los dos llama a `fork`. `dash` tiene entonces un problema, porque el rato entre `fork` y `exec` en el que el hijo preparaba sus descriptores transcurre ahora en la memoria del padre. Mira cómo lo resuelve en `ls > b.txt`:
+
+<Salida ejemplo="procesos/sin-fork" paso="dash-redirige" />
+
+Cambia su propia salida antes de crear al hijo. Guarda una copia de su descriptor 1 en el 10, pone `b.txt` en el 1, crea un hijo que ya nace redirigido, espera a que acabe y recupera lo suyo del 10. Es la redirección de este capítulo vuelta del revés, y se apoya en la misma regla, que el hijo hereda lo que haya en la tabla.
+
+## Una sola línea de ejecución
+
+Todos los procesos de este capítulo tienen en la ficha un juego de registros. Eso quiere decir que cada uno va por una sola instrucción, y que si se queda bloqueado esperando a un cliente no atiende a los demás. Se puede crear un proceso por cliente, y durante muchos años los servidores lo hicieron así. Pero cada uno tiene su memoria, y para que dos se pasen un dato hay que copiarlo a una tubería y de la tubería al otro, con el núcleo por medio.
+
+Lo que hace falta para compartir la memoria está ya a la vista. En Linux la ficha guarda un puntero a la descripción de su memoria, y `clone` deja elegir si se copia o se comparte. Si dos fichas apuntan a la misma, hay dos líneas de ejecución en un solo programa, y la `x` de una es la `x` de la otra. Lo cuenta <C id="hilos" />, con lo que se gana y con lo que se estropea.
+
+## Ejercicios
+
+<Ejercicio id="cuantas-lineas" titulo="Cuenta las líneas" tipo="lapiz">
+
+Sin ejecutarlo, di cuántas líneas escribe este programa cuando su salida va a la terminal y cuántas cuando va a un archivo.
+
+<Codigo ejemplo="procesos/cuantas-lineas" archivo="cuantas.c" />
+
+<Pista>
+
+Dibuja el árbol. Después de los dos `fork` hay cuatro procesos. Al lado de cada uno escribe qué hay en su búfer en el momento de cada `fork`. En la terminal, el búfer se vacía con cada salto de línea, y `printf("a")` no lleva ninguno.
+
+</Pista>
+
+<Solucion>
+
+A un archivo, ocho. Nada sale hasta que cada proceso termina. En el primer `fork` hay una `a` pendiente, así que la tienen los dos. Los dos añaden `b` y el salto de línea, y en el segundo `fork` esa línea sigue pendiente y se copia otra vez. Los cuatro acaban con `ab` y `c` en el búfer, y son cuatro por dos.
+
+<Salida ejemplo="procesos/cuantas-lineas" paso="archivo" />
+
+A la terminal, seis. La `a` no lleva salto de línea y se copia igual, pero `ab` sale ya entera antes del segundo `fork`. La escriben los dos procesos que hay entonces. Después cada uno de los cuatro escribe su `c`.
+
+<Salida ejemplo="procesos/cuantas-lineas" paso="terminal" />
+
+El error más corriente es contar bien los procesos y olvidarse de la `a`, y esperar que en la terminal salga una sola vez.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="ordena-y-quita" titulo="Quién abre cada cosa" tipo="instrumento">
+
+En el tablero, elige la escena «Escribe tu orden» y pon `sort < frutas.txt | uniq > unicas.txt`.
+
+1. ¿Cuántos procesos nacen, y cuál de ellos abre `frutas.txt`?
+2. Encuentra un orden de pasos en el que `unicas.txt` exista ya, vacío, antes de que `sort` haya leído nada.
+3. Cambia la orden por `sort < frutas.txt | uniq > frutas.txt`. ¿Puedes conseguir que salga bien? ¿Y que salga mal?
+
+<Pista>
+
+En los dos hijos, lo que hay a la derecha de `<` y de `>` se abre antes de `execvp`. Pero son dos hijos, y nadie ha dicho cuál va primero.
+
+</Pista>
+
+<Solucion>
+
+1. Nacen dos. `frutas.txt` lo abre el primero, cuando todavía ejecuta código de `bash`. `sort` recibe el descriptor 0 ya preparado y no sabe ni cómo se llama el archivo.
+2. Basta con dejar parado al primer hijo y avanzar el segundo hasta su `open`. Después `uniq` se queda bloqueado en la tubería, con su archivo de salida creado y vacío.
+3. Las dos cosas. Si `sort` llega a leer el archivo antes de que el segundo hijo lo vacíe, sale bien. Si no, sale vacío. Es peor que el `sort notas.txt > notas.txt` del texto, que falla siempre y se descubre el primer día. Este puede funcionar durante meses.
+
+El error habitual es pensar que las órdenes de una tubería se ejecutan de izquierda a derecha. Nacen en ese orden, y después cada una va a su paso.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-linea-que-falta" titulo="La línea que falta" tipo="lapiz">
+
+Este programa anuncia lo que va a hacer y después se convierte en `date`.
+
+<Codigo ejemplo="procesos/linea-perdida" archivo="perdida.c" />
+
+En la terminal salen las dos líneas. Con `./perdida | cat` falta una:
+
+<Salida ejemplo="procesos/linea-perdida" paso="tuberia" />
+
+¿Dónde ha ido a parar la otra? ¿Qué tiene que ver con el programa que abre el capítulo? Arréglalo con una línea.
+
+<Pista>
+
+¿Qué hace `exec` con la memoria del proceso? ¿Y qué había en ella?
+
+</Pista>
+
+<Solucion>
+
+Una tubería no es una terminal, de modo que la línea se quedó en el búfer. `execvp` tira toda la memoria, con el búfer dentro, sin avisar a la biblioteca de C. La línea no llegó a salir del proceso.
+
+En los dos programas hay algo pendiente en la memoria en mal momento. `fork` lo copia y sale dos veces, y `exec` lo borra y no sale ninguna. Se arregla igual, con `fflush(stdout)` antes de `execvp`.
+
+El error más frecuente es cambiar `printf` por `puts`, que no arregla nada, porque comparten el búfer. Acabar el texto en salto de línea tampoco basta, porque eso solo cuenta en una terminal.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tu-interprete" titulo="Tu propio intérprete" tipo="codigo">
+
+Escribe un intérprete de órdenes que lea líneas de la entrada, ejecute cada una, espere a que acabe y siga con la siguiente. Tiene que entender `>`, seguir vivo cuando un programa no exista y avisar cuando a uno lo mate una señal. Con `strtok(linea, " \n")` sacas la primera palabra de una línea, y con `strtok(nullptr, " \n")`, las siguientes, hasta que devuelve un puntero nulo.
+
+Pruébalo con esto:
+
+<Codigo ejemplo="procesos/interprete" archivo="ordenes.txt" />
+
+<Pista>
+
+Todo lo que cambie los descriptores va en el hijo, entre `fork` y `execvp`. ¿Qué tiene que hacer el hijo si `execvp` vuelve?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="procesos/interprete" archivo="mini.c" />
+
+<Salida ejemplo="procesos/interprete" paso="ejecutar" />
+
+El error que más cuesta ver está en las dos líneas de después de `execvp`. Si las quitas, el hijo que no ha encontrado su programa sigue por el bucle y se convierte en un segundo intérprete, que lee de la misma entrada que el primero. Parece que todo va bien hasta que quieres salir y tienes que hacerlo dos veces.
+
+Se usa `_exit` y no `exit` para que el hijo no vacíe unos búferes que son copia de los del padre. Faltan `cd`, que tiene que ir en el padre por lo que ya sabes, y las tuberías, que son un buen siguiente paso.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sin-fork" titulo="Un sistema sin fork" tipo="diseno">
+
+Estás diseñando un sistema operativo y has decidido que no habrá `fork`. Propón la llamada, o las llamadas, para crear un proceso. Con ellas tiene que poderse escribir un intérprete que haga `ls > f` y `a | b`, y que ejecute algo en otra carpeta y con un límite de memoria.
+
+Compara al menos dos diseños y di qué pasa en cada uno cuando, dentro de cinco años, alguien añada al sistema una propiedad nueva de los procesos que también haya que poder ajustar antes de arrancar.
+
+<Pista>
+
+En `fork` y `exec`, quien prepara al hijo es el propio hijo. ¿Quién más podría hacerlo, y cuándo?
+
+</Pista>
+
+<Solucion>
+
+Un primer diseño es una sola llamada, `crear(programa, argumentos, opciones)`, donde `opciones` es un `struct` con los descriptores, la carpeta y los límites. Es rápida, no copia nada y avisa de cualquier fallo en un solo sitio. El intérprete se escribe sin dificultad. La propiedad nueva obliga a ampliar el `struct` y a que los programas viejos sigan funcionando con el tamaño antiguo. Es el camino de `posix_spawn`, y la lista de opciones crece sin parar.
+
+El segundo es crear un proceso vacío y parado, `crear_vacio()`, que devuelve algo con lo que referirse a él. El padre lo va preparando con llamadas que reciben a quién se aplican, como `abrir_en(hijo, 1, "f")` o `carpeta_de(hijo, "/tmp")`, y al final `arrancar(hijo, programa)`. Son las llamadas de siempre con un parámetro más, y la propiedad nueva llega con su propia llamada sin tocar las demás. Baumann y los suyos defienden algo parecido <F id="03-paper-2019-baumann-fork-2019" en="pág. 6" />. A cambio hay más viajes al núcleo, y hay que decidir qué ocurre con un proceso a medio hacer si el padre muere, y quién tiene derecho a tocar a quién.
+
+Una respuesta floja es la que copia `fork` con otro nombre, un hijo que ejecuta una función del padre antes de cargar el programa. Si esa función usa la memoria del padre, vuelve a hacer falta copiarla o compartirla, y estás otra vez en `fork` o en `vfork`. El error más frecuente es olvidarse de los extremos de la tubería. En los dos diseños hay que decir qué descriptores recibe el hijo, y lo más seguro es que, si no se dice nada, no reciba ninguno.
+
+</Solucion>
+
+</Ejercicio>

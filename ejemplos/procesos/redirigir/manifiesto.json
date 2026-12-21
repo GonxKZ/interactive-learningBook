@@ -3,7 +3,8 @@
   "titulo": "Lo que hace el intérprete con echo hola > lista.txt",
   "archivos": [
     "redirige.c",
-    "mira.sh"
+    "mira.sh",
+    "ordena.sh"
   ],
   "pasos": [
     {
@@ -25,6 +26,17 @@
         "clase": "exito",
         "salida": {
           "patron": "b.txt[\\s\\S]*dup2\\(3, 1\\)"
+        }
+      }
+    },
+    {
+      "id": "ordena",
+      "titulo": "Ordenar un archivo y guardarlo con el mismo nombre",
+      "orden": "bash ordena.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 notas.txt"
         }
       }
     }

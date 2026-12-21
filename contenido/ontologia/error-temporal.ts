@@ -56,7 +56,7 @@ export default definirTermino({
   ],
   citas: [
     { recurso: '04-paper-2013-szekeres-sok-2013', lugar: 'pág. 2' },
-    { recurso: '07-spec-2024-wg14-c23-n3220', lugar: '§6.2.4, párr. 2' },
+    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§6.2.4, párr. 2' },
     { recurso: '10-2026-the-rust-reference-print', lugar: '«Behavior considered undefined»' },
   ],
 });

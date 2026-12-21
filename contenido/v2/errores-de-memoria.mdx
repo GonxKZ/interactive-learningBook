@@ -23,10 +23,10 @@ El mensaje nombra a `free`, así que lo primero que hace cualquiera es revisar l
   <Opcion salida="ficha guardada">Guarda la ficha y termina bien</Opcion>
   <Respuesta>
   Guarda la ficha, sale con código 0 y no se queja de nada. Y eso que ha escrito dos bytes de más, las 25 letras y el cero final en un bloque de 24, mientras que el apodo que lo mató solo escribía uno de más.
+
+  <Salida ejemplo="errores-de-memoria/apodo" paso="veinticinco" />
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="errores-de-memoria/apodo" paso="veinticinco" />
 
 Y con «La Reina de los Siete Mares», de 27, vuelve a morir y el mensaje ha cambiado.
 
@@ -38,7 +38,7 @@ Los tres apodos largos cometen el mismo error en la misma línea, la del `strcpy
 
 <Desarrolla tema="desbordamiento-de-bufer" />
 
-Un <Define id="desbordamiento-de-bufer">desbordamiento de búfer</Define> es un acceso que se sale del trozo de memoria que le corresponde. La norma de C lo despacha en una línea cuando habla de las funciones de cadenas: <Epi c="norma">si se accede a un array más allá del final de un objeto, el comportamiento es indefinido</Epi> <F id="07-spec-2024-wg14-c23-n3220" en="§7.26.1, párr. 1" />. Como no dice nada más, lo que ocurra después depende de quién viva al lado.
+Un <Define id="desbordamiento-de-bufer">desbordamiento de búfer</Define> es un acceso que se sale del trozo de memoria que le corresponde. La norma de C lo despacha en una línea cuando habla de las funciones de cadenas: <Epi c="norma">si se accede a un array más allá del final de un objeto, el comportamiento es indefinido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.26.1, párr. 1" />. Como no dice nada más, lo que ocurra después depende de quién viva al lado.
 
 Al vecino lo conoces de <C id="asignador-por-dentro">Un asignador por dentro</C>. <Epi c="implementacion">Cada bloque de glibc lleva delante ocho bytes de cabecera con su tamaño</Epi>, y un `malloc(24)` gasta 32 bytes, ocho de cabecera y 24 para ti. Por eso la cabecera de `lema` empieza justo donde acaba el sitio de `apodo`. Avanza el programa y cámbiale el apodo.
 
@@ -114,10 +114,10 @@ Caerse, por lo menos, avisa. Vuelve ahora al bloque de `lema` que se quedó en l
   <Opcion salida="invalid">Nada, porque el programa aborta en `malloc(100)`</Opcion>
   <Respuesta>
   `malloc(100)` necesita un bloque de 112 bytes, busca en su lista y encuentra el de `lema`, que en realidad mide 32. La copia del aviso, que cabe de sobra en los cien bytes pedidos, sale por el final del bloque, pasa por encima de la cabecera de `saldo` y acaba dentro de `saldo`.
+
+  <Salida ejemplo="errores-de-memoria/lejos" paso="veinticinco" />
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="errores-de-memoria/lejos" paso="veinticinco" />
 
 La línea 14 pide permiso para cien bytes y escribe 45, y es ella la que borra el saldo. La línea 10, que es la que está mal, solo escribió dos bytes de más, y ninguno cayó en `saldo`. El programa termina con código 0.
 
@@ -240,7 +240,7 @@ Con GCC a `-O2` el programa da el resultado que se esperaba, y sigue mal. Bastar
 
 <Nota titulo="En C no puedes ni mirar un puntero colgante">
 
-<Epi c="norma">Usar el valor de un puntero después de que su objeto termine ya es comportamiento indefinido en C</Epi>, aunque no se llegue a la memoria y solo se compare o se copie <F id="07-spec-2024-wg14-c23-n3220" en="§6.2.4, párr. 2" />. Los programas de este capítulo lo hacen adrede.
+<Epi c="norma">Usar el valor de un puntero después de que su objeto termine ya es comportamiento indefinido en C</Epi>, aunque no se llegue a la memoria y solo se compare o se copie <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.4, párr. 2" />. Los programas de este capítulo lo hacen adrede.
 
 </Nota>
 
@@ -263,10 +263,10 @@ Volvamos a la simulación de partículas. Unas nacen, otras mueren, y hay una c�
   <Opcion salida="Segmentation fault">Nada, porque el programa muere al leer memoria liberada</Opcion>
   <Respuesta>
   `free` deja el bloque de la 7 el primero de la lista de bloques libres de ese tamaño, y el `malloc` de la 8 pide lo mismo, así que se lleva justo ese. La dirección que guarda la cámara es ahora la de la 8.
+
+  <Salida ejemplo="errores-de-memoria/camara" paso="ejecutar" />
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="errores-de-memoria/camara" paso="ejecutar" />
 
 Mira también la última línea. La cámara ha puesto a 0 la `x` de su partícula y quien ha saltado al borde de la pantalla es la 8, que no tiene nada que ver con la cámara. Quien investigue por qué la 8 da saltos leerá el código que mueve la 8 y no encontrará nada.
 
@@ -311,10 +311,10 @@ La 7 tiene masa 2 y va a 3 metros por segundo, así que su energía es $2 \cdot 
   <Opcion salida="la 8 tiene 0 J">0 J, porque su bloque todavía no tiene nada</Opcion>
   <Respuesta>
   La 8 ha nacido en el bloque de la 7, así que `p == ultima` es cierto y `energia` contesta con lo que tenía guardado.
+
+  <Salida ejemplo="errores-de-memoria/misma-direccion" paso="por-direccion" />
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="errores-de-memoria/misma-direccion" paso="por-direccion" />
 
 Aquí nadie ha leído memoria liberada, ni ha escrito donde no debía. `ultima` está colgante, pero el programa no la usa para llegar a ninguna parte y solo compara su valor con otro. La comparación dice la verdad, las dos direcciones son iguales. Lo falso era la idea de que una dirección identifica a un objeto para siempre. Lo identifica mientras vive.
 
@@ -332,7 +332,7 @@ El contador también se acaba. Uno de 32 bits vuelve a empezar después de 4 2
 
 <Desarrolla tema="doble-liberacion" />
 
-Una <Define id="doble-liberacion">doble liberación</Define> es pasarle a `free` un bloque que ya estaba liberado. <Epi c="norma">Es comportamiento indefinido, igual que pasarle una dirección que no salió de `malloc`</Epi> <F id="07-spec-2024-wg14-c23-n3220" en="§7.24.3.3, párr. 2" />. Con los dos `free` seguidos, glibc lo pilla.
+Una <Define id="doble-liberacion">doble liberación</Define> es pasarle a `free` un bloque que ya estaba liberado. <Epi c="norma">Es comportamiento indefinido, igual que pasarle una dirección que no salió de `malloc`</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3.3, párr. 2" />. Con los dos `free` seguidos, glibc lo pilla.
 
 <Salida ejemplo="errores-de-memoria/dos-veces" paso="seguidas-24" />
 
@@ -351,10 +351,10 @@ Lo pilla gracias a una señal. <Epi c="implementacion">Al guardar un bloque pequ
   <Opcion salida="double free detected">Aborta en el segundo `free` con «double free detected»</Opcion>
   <Respuesta>
   El segundo `free(nota)` libera el bloque de `clave`, que está en uso y no lleva la señal. El `malloc` siguiente se lo entrega a `chiste`, y desde ahí dos punteros que nada tienen que ver comparten los mismos bytes.
+
+  <Salida ejemplo="errores-de-memoria/dos-veces" paso="otro-dueno" />
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="errores-de-memoria/dos-veces" paso="otro-dueno" />
 
 Para glibc no ha habido ninguna doble liberación. Ha visto un bloque ocupado, lo ha liberado y se lo ha dado a otro, y las tres cosas son normales. Quien se ha quedado sin memoria es `clave`, que no ha hecho nada. Szekeres y otros cuentan la doble liberación como un caso particular del uso tras liberar, en el que el puntero colgante se usa para llamar otra vez a `free` <F id="04-paper-2013-szekeres-sok-2013" en="pág. 4" />.
 
@@ -396,13 +396,15 @@ Un `bool` vale `true` o `false`, así que una de las dos frases tiene que salir.
   </Respuesta>
 </Predice>
 
-<RayosX id="rx-luz-sin-valor" />
-
-<Epi c="norma">Leer una variable local sin inicializar, si nadie ha tomado su dirección, es comportamiento indefinido</Epi> <F id="07-spec-2024-wg14-c23-n3220" en="§6.3.2.1, párr. 2" />. Clang razona a partir de ahí. Un programa correcto nunca llega a ese `if`, y como `main` llega siempre, es que a `main` no la llama nadie. Una función a la que nadie llama no necesita instrucciones. El código de arranque la llama de todas formas, y el procesador ejecuta lo que encuentra en esa dirección, que en este archivo es `_fini`, un trozo de código de cierre que el enlazador pone en todos los programas de C:
+<Epi c="norma">Leer una variable local sin inicializar, si nadie ha tomado su dirección, es comportamiento indefinido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.1, párr. 2" />. Clang razona a partir de ahí. Un programa correcto nunca llega a ese `if`, y como `main` llega siempre, es que a `main` no la llama nadie. Una función a la que nadie llama no necesita instrucciones. El código de arranque la llama de todas formas, y el procesador ejecuta lo que encuentra en esa dirección, que en este archivo es `_fini`, un trozo de código de cierre que el enlazador pone en todos los programas de C:
 
 <Salida ejemplo="errores-de-memoria/luz" paso="simbolos" />
 
 El 232 es lo que hubiera en el registro `eax` cuando `_fini` volvió.
+
+En estos rayos X se ve en qué momento se queda vacía. La primera representación que escribe Clang todavía tiene los dos `if`, y la siguiente se reduce a una instrucción, `unreachable`.
+
+<RayosX id="rx-luz-sin-valor" />
 
 La fila que faltaba en la tabla del bucle es el mismo caso con el otro compilador. Con `-O2`, GCC ve que el bucle acaba siempre en `casillas[10]`, que no existe, y deja `main` sin cuerpo. Lo que viene detrás en el ejecutable es `_start`, la función que prepara el programa y llama a `main`.
 
@@ -416,7 +418,7 @@ El <T id="comportamiento-indefinido" adelanto="lo que la norma deja sin definir,
 
 ### Un bloque recién pedido trae los restos del anterior
 
-En la memoria dinámica pasa además otra cosa. <Epi c="norma">`malloc` no promete nada sobre el contenido del bloque</Epi> <F id="07-spec-2024-wg14-c23-n3220" en="§7.24.3.6, párr. 2" />, y lo que suele haber es lo que dejó su último dueño.
+En la memoria dinámica pasa además otra cosa. <Epi c="norma">`malloc` no promete nada sobre el contenido del bloque</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3.6, párr. 2" />, y lo que suele haber es lo que dejó su último dueño.
 
 <Codigo ejemplo="errores-de-memoria/herencia" archivo="nota.c" />
 
@@ -497,6 +499,8 @@ Cada uno cabe en un programa de diez líneas, así que los hemos escrito y se lo
   Solo el séptimo, liberar una dirección que no dio `malloc`. Con `-Wall` señala cinco, y siguen escapándose pedir un byte de menos y no liberar.
   </Respuesta>
 </Predice>
+
+Esta tabla junta lo que dijo cada compilador y cómo terminó cada programa. Busca primero las dos filas en las que casi nadie avisa.
 
 <Comparativa titulo="Quién avisa de cada error en su programa mínimo">
 
@@ -587,7 +591,7 @@ Ninguna de las dos dice que el 70 % de los fallos de los programas sean de memor
 
 Una parte del dato de Chromium sí se entiende desde aquí. Los desbordamientos de este capítulo se ven leyendo una función. Los usos tras liberar reparten sus pasos entre tres o cuatro, escritas quizá por personas distintas en años distintos, y todas correctas si las lees por separado.
 
-La mayoría de los programas de este capítulo han terminado con código 0 y una salida creíble, y a varios no les encontró nada el compilador. Hace falta algo que vigile el programa mientras corre y compare cada acceso con la memoria que de verdad se pidió. Es lo que hacen las herramientas de <C id="detectores-de-memoria">Detectarlos</C>. A una de ellas le darás el programa de la energía, con su error dentro, y no dirá nada.
+La mayoría de los programas de este capítulo han terminado con código 0 y una salida creíble, y a varios no les encontró nada el compilador. Hace falta algo que vigile el programa mientras corre y compare cada acceso con la memoria que de verdad se pidió. Es lo que hacen las herramientas de <C id="detectores-de-memoria">Detectarlos</C>. El manual de una de ellas, Memcheck, avisa de que estos errores suelen pasar mucho tiempo sin que nadie los vea y después causan caídas sueltas, difíciles de diagnosticar <F id="04-especificacion-2025-valgrind-mc-manual" en="§4.1" />. A otra le darás el programa de la energía, con su error dentro, y no dirá nada.
 
 ## Ejercicios
 

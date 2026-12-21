@@ -54,6 +54,6 @@ export default definirTermino({
   citas: [
     { recurso: '04-paper-2013-szekeres-sok-2013', lugar: 'págs. 2 a 4' },
     { recurso: '04-guia_curso-2024-chromium-memsafety', lugar: '«The problem»' },
-    { recurso: '07-spec-2024-wg14-c23-n3220', lugar: '§6.2.4, párr. 2' },
+    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§6.2.4, párr. 2' },
   ],
 });

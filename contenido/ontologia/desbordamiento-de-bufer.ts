@@ -59,7 +59,7 @@ export default definirTermino({
     },
   ],
   citas: [
-    { recurso: '07-spec-2024-wg14-c23-n3220', lugar: '§7.26.1, párr. 1' },
+    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§7.26.1, párr. 1' },
     { recurso: '04-paper-2013-szekeres-sok-2013', lugar: 'págs. 2 y 3' },
     { recurso: '03-libro-2023-ostep-14-vm-api', lugar: 'pág. 5' },
   ],

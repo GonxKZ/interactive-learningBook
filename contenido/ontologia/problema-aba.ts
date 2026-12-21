@@ -56,6 +56,6 @@ export default definirTermino({
   ],
   citas: [
     { recurso: 'drepper-2007-memory', lugar: 'pág. 90' },
-    { recurso: '07-spec-2024-wg14-c23-n3220', lugar: '§6.2.4, párr. 2' },
+    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§6.2.4, párr. 2' },
   ],
 });

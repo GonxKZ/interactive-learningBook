@@ -1,6 +1,6 @@
 {
   "id": "rx-luz-sin-valor",
-  "titulo": "Una luz sin valor deja a main sin instrucciones",
+  "titulo": "Una luz sin valor, de la fuente al ensamblador",
   "archivo": "luz.c",
   "capas": [
     { "id": "ir-o0", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c23 -O0" },
@@ -13,7 +13,7 @@
       "explica": "semantica",
       "variante": "C23, conversión de lvalue",
       "categoria": "norma",
-      "cita": { "recurso": "07-spec-2024-wg14-c23-n3220", "lugar": "§6.3.2.1, párr. 2" },
+      "cita": { "recurso": "04-especificacion-2024-wg14-c23-n3220", "lugar": "§6.3.2.1, párr. 2" },
       "lineas": [
         {
           "texto": "Reserva sitio para un `bool` y no escribe nada en él. Hasta aquí todo es correcto.",

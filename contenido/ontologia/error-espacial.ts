@@ -56,7 +56,7 @@ export default definirTermino({
   ],
   citas: [
     { recurso: '04-paper-2013-szekeres-sok-2013', lugar: 'pág. 2' },
-    { recurso: '07-spec-2024-wg14-c23-n3220', lugar: '§6.5.7, párr. 9' },
+    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§6.5.7, párr. 9' },
     { recurso: '09-2026-jls27', lugar: '§10.4' },
     { recurso: '10-2026-the-rust-reference-print', lugar: '«Array and slice indexing expressions»' },
   ],

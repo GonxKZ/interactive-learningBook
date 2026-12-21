@@ -51,7 +51,7 @@ export default definirTermino({
   ],
   citas: [
     { recurso: '04-paper-2013-szekeres-sok-2013', lugar: 'pág. 4' },
-    { recurso: '07-spec-2024-wg14-c23-n3220', lugar: '§7.24.3.3, párr. 2' },
+    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§7.24.3.3, párr. 2' },
     { recurso: '03-libro-2023-ostep-14-vm-api', lugar: 'pág. 7' },
   ],
 });

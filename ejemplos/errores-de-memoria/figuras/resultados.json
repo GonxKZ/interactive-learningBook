@@ -1,16 +1,16 @@
 {
   "id": "errores-de-memoria/figuras",
-  "huella": "7c80284c2417e996385f91a10ea3741c419d5ed38b1af51f61b04e5d5ba37eef",
+  "huella": "8631126054f4344f8420e558273d33421485bb6bdeec4ef93d667b68e3b57164",
   "huellas": {
     "manifiesto": "c631d1815425b89932d362c56ac1bfde91a35c0220a8a14d59ef19d3ac68d8fd",
     "archivos": [
       {
         "nombre": "figuras.c",
-        "huella": "54ed9c551744d5f91481240558c396f21a53650475139cd3fda21fd96bf47c7f"
+        "huella": "28a24ac38016d1dc26c1d20c8c0151495171d325d85803a804dfb10bf2ad39d4"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:55:57.828Z",
+  "ejecutado": "2026-12-21T23:10:14.893Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,7 +22,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra figuras.c -o figuras && ./figuras",
       "codigoDeSalida": null,
       "senal": "SIGSEGV",
-      "salida": "círculo de radio 2.5\nrótulo de 6 letras\ncírculo de radio 4.7094e-310\n",
+      "salida": "círculo de radio 2.5\nrótulo de 6 letras\ncírculo de radio 5.22056e-310\n",
       "errores": ""
     }
   ]

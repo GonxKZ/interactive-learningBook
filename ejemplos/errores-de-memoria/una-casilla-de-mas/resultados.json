@@ -1,8 +1,8 @@
 {
   "id": "errores-de-memoria/una-casilla-de-mas",
-  "huella": "a0a47e87ef757ffbeaa239308332a2de0d4e11bb0c090753c2a0ad5ced777a97",
+  "huella": "43f28c6fba0e77fe47d03120764b1451394b994251cacc041881e61bf16a0ea3",
   "huellas": {
-    "manifiesto": "7e3649aea83bf22c1e5ca6ebd58477a1feab15b2d55eb58001d7d23065b7d159",
+    "manifiesto": "b713f8fe0ab0ba92ae07e8fc795f20751b4af1b0e6ce8408e3041a61b4301265",
     "archivos": [
       {
         "nombre": "casillas.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:54:34.554Z",
+  "ejecutado": "2026-12-21T23:05:20.112Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -42,6 +42,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "1000 vueltas y sigue\n",
+      "errores": ""
+    },
+    {
+      "id": "donde-esta-cada-una",
+      "orden": "clang -std=c23 -O0 -S -masm=intel casillas.c -o - | grep -E 'rbp (- 8\\]|\\+ 4\\*rax)' | sort -u",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tcmp\tdword ptr [rbp - 8], 10\n\tmov\tdword ptr [rbp + 4*rax - 48], 0\n\tmov\tdword ptr [rbp - 8], 0\n\tmov\tdword ptr [rbp - 8], eax\n\tmov\teax, dword ptr [rbp - 8]\n\tmovsxd\trax, dword ptr [rbp - 8]\n",
       "errores": ""
     },
     {

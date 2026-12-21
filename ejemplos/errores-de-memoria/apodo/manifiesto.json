@@ -1,7 +1,9 @@
 {
   "id": "errores-de-memoria/apodo",
   "titulo": "Guarda el apodo de un jugador en 24 bytes",
-  "archivos": ["apodo.c"],
+  "archivos": [
+    "apodo.c"
+  ],
   "pasos": [
     {
       "id": "corto",
@@ -41,6 +43,26 @@
       "espera": {
         "clase": "muere-por",
         "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "gcc-o2",
+      "titulo": "Las 27 letras, con GCC y -O2",
+      "orden": "gcc -std=c23 -O2 apodo.c -o rapido && ./rapido \"La Reina de los Siete Mares\"",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "clang-o2",
+      "titulo": "Las 27 letras, con Clang y -O2",
+      "orden": "clang -std=c23 -O2 apodo.c -o rapido && ./rapido \"La Reina de los Siete Mares\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ficha guardada"
+        }
       }
     },
     {

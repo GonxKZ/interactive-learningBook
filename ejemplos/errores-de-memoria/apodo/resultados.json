@@ -1,8 +1,8 @@
 {
   "id": "errores-de-memoria/apodo",
-  "huella": "d2ab51e75e3446f5744b7c5b2134e979fbc8a49fa28980b501be74e21f5d169c",
+  "huella": "c56e8c60f36675bc76cdebcac753bbfab276d949ac8f86b951d15cfccc7b734a",
   "huellas": {
-    "manifiesto": "0d259df0eeb2403e48fce4cc5c8cab93a618472685457d874ce55d7f6ad5217a",
+    "manifiesto": "2fb840fe1dc589a78d89c686b091e52ad92b418177345293b40411acf7d045f8",
     "archivos": [
       {
         "nombre": "apodo.c",
@@ -10,8 +10,9 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:01:45.579Z",
+  "ejecutado": "2026-12-21T23:05:09.087Z",
   "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
@@ -48,6 +49,22 @@
       "senal": "SIGABRT",
       "salida": "",
       "errores": "munmap_chunk(): invalid pointer\n"
+    },
+    {
+      "id": "gcc-o2",
+      "orden": "gcc -std=c23 -O2 apodo.c -o rapido && ./rapido \"La Reina de los Siete Mares\"",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "*** buffer overflow detected ***: terminated\n"
+    },
+    {
+      "id": "clang-o2",
+      "orden": "clang -std=c23 -O2 apodo.c -o rapido && ./rapido \"La Reina de los Siete Mares\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ficha guardada\n",
+      "errores": ""
     },
     {
       "id": "tres-letras",

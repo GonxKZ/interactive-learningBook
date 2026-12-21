@@ -1,8 +1,8 @@
 {
   "id": "errores-de-memoria/realloc-mueve",
-  "huella": "a29ac9c0796b955c510d8e9b8cc48be3d88eb0a1a8cd1c6981f6c05ee91983e9",
+  "huella": "4799ab92bfacfbedc10935cffffa7ac972bc94d681d9bd1ebba4212eeb5ff3f0",
   "huellas": {
-    "manifiesto": "8b3326b5acf86361e587222f10ce807c1bee6e50055ef18d9551b11122973c4c",
+    "manifiesto": "e72171f1f98748fae731690c77dbadaaeb5be20dd9e7cde2b0a67cd3922044c9",
     "archivos": [
       {
         "nombre": "notas.c",
@@ -10,10 +10,11 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:55:12.987Z",
+  "ejecutado": "2026-12-21T23:10:17.048Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
   },
@@ -23,7 +24,7 @@
       "orden": "gcc -std=c23 notas.c -o notas && ./notas && ./notas && ./notas",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "notas[0] = 5, *primera = -486462760\nnotas[0] = 5, *primera = -165598504\nnotas[0] = 5, *primera = 1918970584\n",
+      "salida": "notas[0] = 5, *primera = -947836200\nnotas[0] = 5, *primera = 2017536728\nnotas[0] = 5, *primera = -1543427368\n",
       "errores": ""
     },
     {
@@ -40,6 +41,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "notas[0] = 5, *primera = 5\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-moverse",
+      "orden": "gdb -q -batch -ex 'set debuginfod enabled off' -ex 'set breakpoint pending on' -ex 'break realloc' -ex run -ex 'printf \"recibe %p\\n\", $rdi' -ex finish -ex 'printf \"devuelve %p\\n\", $rax' ./notas 2>&1 | grep -E '^(recibe|devuelve)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recibe ‹A›\ndevuelve ‹A›\n",
       "errores": ""
     },
     {

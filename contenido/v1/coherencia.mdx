@@ -97,7 +97,7 @@ Fíjate en lo que las reglas no dicen. No dicen cuánto tarda en acabar una épo
 
 <Codigo ejemplo="coherencia/contadores" archivo="saltos.c" region="escribe-o-mira" />
 
-`_Atomic` y las funciones que empiezan por `atomic_` hacen falta porque aquí dos hilos tocan la misma variable, y en C eso solo está permitido con ellas. Las que acaban en `memory_order_relaxed` se compilan, en x86-64, como una lectura o una escritura corriente, un `mov`. La última parte del capítulo cuenta para qué sirven las demás.
+`_Atomic` y las funciones que empiezan por `atomic_` hacen falta porque aquí un hilo escribe una variable mientras el otro la lee. Con una variable corriente eso sería una <T id="carrera-de-datos" adelanto="dos hilos que tocan el mismo dato sin ponerse de acuerdo, al menos uno para escribir">carrera de datos</T>, y <Epi c="norma">la norma de C no define qué hace un programa que la tiene</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.5" />. Con `memory_order_relaxed` se le pide al compilador lo mínimo, y en x86-64 cada una de estas dos funciones acaba en un `mov`, la misma instrucción de una lectura o una escritura normal. De dónde sale ese nombre lo cuenta el capítulo siguiente.
 
 <Predice
   id="cuantos-numeros-ve"
@@ -119,7 +119,7 @@ Los diez números de la tercera línea son vistos uno detrás de otro. Van de 19
 
 Nadie ha perdido nada. Entre salto y salto hubo una época de escritura entera, en la que el contador subió unas 190 veces en el otro núcleo, y el que mira solo ve en qué quedó cada una. También se puede calcular cuánto dura una vuelta completa: 20 000 números a 0,28 nanosegundos, repartidos entre los 106 que se vieron, dan unos 53 nanosegundos.
 
-¿Cuadra eso con lo que tarda la línea en ir de un núcleo a otro? Hay otra manera de averiguarlo, que es hacer que dos hilos se pasen la pelota. Uno escribe un número impar y el otro, en cuanto lo ve, contesta con el par siguiente.
+Esa cuenta se puede contrastar midiendo de otra manera lo que tarda la línea en ir de un núcleo a otro. Basta con que dos hilos se pasen la pelota. Uno escribe un número impar y el otro, en cuanto lo ve, contesta con el par siguiente.
 
 <Salida ejemplo="coherencia/contadores" paso="viaje" />
 
@@ -228,7 +228,7 @@ Entre pedir una línea y tenerla pasa un rato, y en ese rato pueden oírse más 
 
 <Desarrolla tema="mesi" />
 
-Un programa de un solo hilo recorre un array de 1 MiB y le suma uno a cada número. No comparte nada con nadie. ¿Qué le cuesta MSI?
+Un programa de un solo hilo recorre un array de 1 MiB y le suma uno a cada número. No comparte nada con nadie, y aun así MSI le hace pagar.
 
 En cada línea, la primera instrucción es una lectura. La copia no está, sale un GetS y la línea llega en S. Un momento después toca escribir, y S no deja. Sale un GetM, los demás núcleos miran si la tienen (no la tienen) y la línea pasa a M. Son 16 384 líneas y 32 768 peticiones, la mitad de ellas para pedir un permiso que nadie iba a discutir.
 
@@ -236,7 +236,7 @@ El arreglo es distinguir dos situaciones que MSI mete en el mismo saco. No es ig
 
 Con las cuatro iniciales, M, E, S, I, sale el <Define id="protocolo-mesi">protocolo MESI</Define>. Lo presentaron Mark Papamarcos y Janak Patel en 1984 y se le conoce también como protocolo de Illinois <F id="ref-papamarcos-patel-1984-illinois-mesi" en="ficha del catálogo" />. El recorrido por el array baja a 16 384 peticiones, una por línea. Casi todos los protocolos comerciales tienen este estado, porque leer una línea y escribir en ella un poco después es lo que hacen los programas todo el tiempo <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="§7.3.1" />.
 
-Queda una pregunta. ¿Cómo sabe un núcleo, al leer, que nadie más tiene la línea? Hay dos maneras corrientes <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="§7.3.2" />. Una es añadir al bus un hilo de cobre que activa cualquier caché que tenga copia. Si al pedir la línea ese cable sigue en reposo, es que no hay nadie. La otra es que la caché común lleve apuntado si ha repartido la línea. Si alguien la tuvo y la echó sin decir nada, el apunte se queda en «puede que la tenga alguien», y el núcleo recibe una S que podría haber sido una E. Se pierde un ahorro, pero nunca se rompe una regla.
+Falta que un núcleo sepa, al leer, si nadie más tiene la línea. Hay dos maneras corrientes <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="§7.3.2" />. Una es añadir al bus un cable más, que activa cualquier caché que tenga copia. Si al pedir la línea ese cable sigue en reposo, es que no hay nadie. La otra es que la caché común lleve apuntado si ha repartido la línea. Si alguien la tuvo y la echó sin decir nada, el apunte se queda en «puede que la tenga alguien», y el núcleo recibe una S que podría haber sido una E. Se pierde un ahorro, pero nunca se rompe una regla.
 
 <Laboratorio id="lab02" escena="coherencia/sin-avisar-a-nadie" />
 
@@ -329,7 +329,7 @@ Para distinguirlas en un caso concreto, mira cada vez que un núcleo vuelve a pe
 Contra la compartición falsa hay tres remedios. Pruébalos en este orden:
 
 1. Escribir menos. Que cada hilo cuente en una variable local, que vive en un registro o en su propia <T id="pila">pila</T>, y la guarde en `cuenta[hilo]` una sola vez, al terminar. De millones de escrituras en la línea compartida se pasa a una por hilo. Es lo más barato y casi siempre se puede.
-2. Agrupar los datos por quién los toca. Si un hilo escribe tres campos de una estructura y otro escribe otros tres, sepáralos en dos estructuras, una para cada hilo.
+2. Agrupar los datos por quién los toca. Si un hilo escribe tres campos de una estructura y otro escribe otros tres, sepáralos en dos estructuras, una para cada hilo, que no caigan en la misma línea.
 3. Dar a cada hilo su línea, con `alignas(64)` delante de lo que escribe. Así están los contadores del programa que mediremos ahora:
 
 <Codigo ejemplo="coherencia/contadores" archivo="coste.c" region="datos" />

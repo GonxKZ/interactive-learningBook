@@ -1,0 +1,46 @@
+{
+  "id": "tipo-efectivo-y-aliasing/hermanas",
+  "huella": "5feae3cc2193de5685aa008832dd223a95366cad04f1b79fdf0c88f5d32fa009",
+  "huellas": {
+    "manifiesto": "a07bd426b7ee8d8b669a35f9c92f1b04eb84d387205265192bc96f8e2bd046a7",
+    "archivos": [
+      {
+        "nombre": "hermanas.c",
+        "huella": "48b0a823a16df4439426b79949c438b03b151fba0b5dcf3f2672488179265727"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:59:51.445Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc-o0",
+      "orden": "gcc -std=c23 -O0 hermanas.c -o h && ./h",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por la struct: 2\npor el miembro: 2\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-o2",
+      "orden": "gcc -std=c23 -O2 hermanas.c -o h && ./h",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por la struct: 1\npor el miembro: 2\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-o2",
+      "orden": "clang -std=c23 -O2 hermanas.c -o h && ./h",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por la struct: 1\npor el miembro: 2\n",
+      "errores": ""
+    }
+  ]
+}

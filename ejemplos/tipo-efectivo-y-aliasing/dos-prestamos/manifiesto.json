@@ -1,0 +1,42 @@
+{
+  "id": "tipo-efectivo-y-aliasing/dos-prestamos",
+  "titulo": "Rust no pregunta por el tipo",
+  "archivos": [
+    "dos.rs",
+    "crudo.rs"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Pasar dos veces la misma variable",
+      "orden": "rustc --edition 2024 dos.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0499]"
+      }
+    },
+    {
+      "id": "crudo",
+      "titulo": "Lo mismo, a la fuerza y sin optimizar",
+      "orden": "rustc --edition 2024 crudo.rs && ./crudo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "f devuelve 0 y x vale 0"
+        }
+      }
+    },
+    {
+      "id": "crudo-optimizado",
+      "titulo": "A la fuerza y optimizando",
+      "orden": "rustc --edition 2024 -O crudo.rs && ./crudo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "f devuelve 1 y x vale 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

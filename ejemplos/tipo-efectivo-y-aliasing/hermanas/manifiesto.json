@@ -1,0 +1,43 @@
+{
+  "id": "tipo-efectivo-y-aliasing/hermanas",
+  "titulo": "Dos structs iguales que el compilador separa",
+  "archivos": [
+    "hermanas.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc-o0",
+      "titulo": "GCC sin optimizar",
+      "orden": "gcc -std=c23 -O0 hermanas.c -o h && ./h",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por la struct: 2"
+        }
+      }
+    },
+    {
+      "id": "gcc-o2",
+      "titulo": "GCC con -O2",
+      "orden": "gcc -std=c23 -O2 hermanas.c -o h && ./h",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por la struct: 1"
+        }
+      }
+    },
+    {
+      "id": "clang-o2",
+      "titulo": "Clang con -O2",
+      "orden": "clang -std=c23 -O2 hermanas.c -o h && ./h",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por la struct: 1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

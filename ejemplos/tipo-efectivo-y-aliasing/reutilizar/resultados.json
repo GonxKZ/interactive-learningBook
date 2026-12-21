@@ -1,0 +1,38 @@
+{
+  "id": "tipo-efectivo-y-aliasing/reutilizar",
+  "huella": "bf578fb140338bbfbf8df9832ac416bdd0f164b9598aac1c12bc4d0db833fd18",
+  "huellas": {
+    "manifiesto": "6d529d4e2ccc213ec053e1357e3157d3378b26ab0849c56b5dbf1c9b3b796da1",
+    "archivos": [
+      {
+        "nombre": "reutilizar.c",
+        "huella": "534c92dc4981dc24ed0dcd934027e1a1abb1f0d96cb4882a04883535b9ff5b52"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:59:54.653Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 reutilizar.c -o r && ./r",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "como int:   7\ncomo float: 2.5\ncomo unsigned: 40490fdb\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 reutilizar.c -o r && ./r",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "como int:   7\ncomo float: 2.5\ncomo unsigned: 40490fdb\n",
+      "errores": ""
+    }
+  ]
+}

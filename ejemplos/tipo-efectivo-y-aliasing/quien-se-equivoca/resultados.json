@@ -1,0 +1,47 @@
+{
+  "id": "tipo-efectivo-y-aliasing/quien-se-equivoca",
+  "huella": "7d7c60bc6e930c4abf7bdc33fb6397abac631804e990388958dc8686db98a22b",
+  "huellas": {
+    "manifiesto": "e0624683fad797cd7df92c2e788984b81cc188abc2f3f5202b747c5b52f19610",
+    "archivos": [
+      {
+        "nombre": "rellenar.c",
+        "huella": "a23a2563b3d094d0d3841167f103e2ccc89c40797dd59e38ea672df22f805c36"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:59:56.056Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "niveles",
+      "orden": "for c in gcc clang; do for o in -O0 -O1 -O2 -O3 '-O2 -fno-strict-aliasing'; do $c -std=c23 -Wall -Wextra $o rellenar.c -o r && echo \"$c $o: $(./r)\"; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -O0: 2\ngcc -O1: 2\ngcc -O2: 2\ngcc -O3: 2\ngcc -O2 -fno-strict-aliasing: 2\nclang -O0: 2\nclang -O1: 5.60519e-45\nclang -O2: 5.60519e-45\nclang -O3: 5.60519e-45\nclang -O2 -fno-strict-aliasing: 2\n",
+      "errores": ""
+    },
+    {
+      "id": "ensamblador-gcc",
+      "orden": "gcc -std=c23 -O2 -c rellenar.c && objdump -d -M intel --no-show-raw-insn --disassemble=rellenar -j .text rellenar.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <rellenar>:\n   0:\tendbr64\n   4:\ttest   edx,edx\n   6:\tjle    13 <rellenar+0x13>\n   8:\tsub    edx,0x1\n   b:\tmov    DWORD PTR [rdi],edx\n   d:\tmov    DWORD PTR [rsi],0x40000000\n  13:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "ensamblador-clang",
+      "orden": "clang -std=c23 -O2 -c rellenar.c && objdump -d -M intel --no-show-raw-insn --disassemble=rellenar -j .text rellenar.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <rellenar>:\n   0:\ttest   edx,edx\n   2:\tjle    e <rellenar+0xe>\n   4:\tmov    DWORD PTR [rsi],0x40000000\n   a:\tdec    edx\n   c:\tmov    DWORD PTR [rdi],edx\n   e:\tret\n",
+      "errores": ""
+    }
+  ]
+}

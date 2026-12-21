@@ -1,0 +1,49 @@
+{
+  "id": "tipo-efectivo-y-aliasing/dos-prestamos",
+  "huella": "b5d941519da47d5a72406219b6eec99d97bd0a5d4459c92aff50671a3843a5fc",
+  "huellas": {
+    "manifiesto": "28a7c6b2edbec3c1625de35212de75e4588a7f686555df08e4410d7e6cfa74e7",
+    "archivos": [
+      {
+        "nombre": "dos.rs",
+        "huella": "19c828bdfa2ca3e00929b12e32200f626c42f94fc75597f8d41bb938dfea9de2"
+      },
+      {
+        "nombre": "crudo.rs",
+        "huella": "bee69c69bcaf8f9d6fa7e44969ddc522cc20da54121c81c511d54d382230eeab"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:59:50.606Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "rustc --edition 2024 dos.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0499]: cannot borrow `x` as mutable more than once at a time\n --> dos.rs:9:30\n  |\n9 |     let devuelto = f(&mut x, &mut x);\n  |                    - ------  ^^^^^^ second mutable borrow occurs here\n  |                    | |\n  |                    | first mutable borrow occurs here\n  |                    first borrow later used by call\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0499`.\n"
+    },
+    {
+      "id": "crudo",
+      "orden": "rustc --edition 2024 crudo.rs && ./crudo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "f devuelve 0 y x vale 0\n",
+      "errores": ""
+    },
+    {
+      "id": "crudo-optimizado",
+      "orden": "rustc --edition 2024 -O crudo.rs && ./crudo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "f devuelve 1 y x vale 0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -19,10 +19,11 @@ En `main` hay ahora cinco partículas, en las casillas 0, 3, 5, 6 y 8, y todas v
   <Opcion salida="1 3 5 6 8">`1 3 5 6 8`, porque solo avanza la primera</Opcion>
   <Respuesta>
   Avanza la primera y las otras cuatro se quedan donde estaban. Dentro de `avanzar`, la cuenta ha dado `1`.
-  </Respuesta>
-</Predice>
 
 <Salida ejemplo="punteros-y-arrays/solo-una" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
 
 El compilador lo había visto venir. Este es su aviso, que habíamos apartado para no estropearte la apuesta:
 
@@ -99,10 +100,11 @@ La palabra que decide es *operando*. `sizeof` tiene que llevar el array justo de
   <Opcion salida="sizeof (a + 0): 4">4, lo que mide un `int`</Opcion>
   <Respuesta>
   Aquí el operando de `sizeof` es la suma. Dentro de la suma, `a` ya no está en ninguno de los cuatro casos, así que se convierte, y el resultado es un puntero de 8 bytes.
-  </Respuesta>
-</Predice>
 
 <Salida ejemplo="punteros-y-arrays/pregunta-el-tipo" paso="suma-cero" />
+
+  </Respuesta>
+</Predice>
 
 El compilador sabe el tipo de cada expresión, y hay un truco para que lo diga. Este programa intenta guardar cinco expresiones en variables `char *`, donde ninguna cabe:
 
@@ -219,12 +221,13 @@ Con esa definición delante, mira una expresión que parece una errata.
   <Opcion salida="13 13 13 10">Vale 10, porque el índice que cuenta es el de `a`</Opcion>
   <Respuesta>
   `3[a]` es `*(3 + a)`, y sumar en el otro orden da lo mismo. Compila sin un aviso.
+
+<Salida ejemplo="punteros-y-arrays/corchetes" paso="ejecutar" />
+
   </Respuesta>
 </Predice>
 
 <Codigo ejemplo="punteros-y-arrays/corchetes" archivo="corchetes.c" resalta="6,8" />
-
-<Salida ejemplo="punteros-y-arrays/corchetes" paso="ejecutar" />
 
 Ken Thompson ya lo advertía en el manual de B, en enero de 1972, al decir que la base y el desplazamiento pueden cambiar de lugar porque la suma es conmutativa <F id="05-1972-thompson-users-reference-to-b" en="§4.1, punto 7" />. En un programa de verdad no lo escribas nunca.
 
@@ -263,10 +266,11 @@ Sin optimizar parece que funciona:
   <Opcion>Nada, porque el programa muere al leer fuera del array</Opcion>
   <Respuesta>
   Dice `ocupada`, y lo diría de cualquier casilla que le preguntaras.
-  </Respuesta>
-</Predice>
 
 <Salida ejemplo="punteros-y-arrays/uno-de-mas" paso="optimizado" />
+
+  </Respuesta>
+</Predice>
 
 Esto es todo lo que ha quedado de la función:
 
@@ -334,11 +338,11 @@ Con Clang:
 
 Cada compilador coloca las dos variables en la pila como le parece, y la norma no le dice en qué orden. Hay máquinas en las que una dirección son dos números, un segmento y un desplazamiento dentro de él, y comparar los desplazamientos de dos objetos que están en segmentos distintos no dice nada. Si un programa necesita ordenar punteros de objetos distintos, por ejemplo para meterlos en un árbol, tiene que convertirlos antes a `uintptr_t`, un entero donde cabe una dirección, y comparar los enteros. Cómo se hace esa conversión lo decide cada implementación <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.3, párr. 6" />.
 
-Queda un caso raro. Si un array empieza justo donde acaba otro, el puntero que está uno más allá del final del primero y el que apunta al principio del segundo comparan iguales, y la norma lo cuenta entre las igualdades posibles <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.10, párr. 7" />. Aun así no son intercambiables, porque con uno se puede leer y con el otro no.
+Queda un caso raro. Si un array empieza justo donde acaba otro, el puntero que está uno más allá del final del primero y el que apunta al principio del segundo comparan iguales, y la norma lo cuenta entre las igualdades posibles <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.10, párr. 7" />. Aquí está ese caso, con una pregunta antes de empezar.
 
 <Instrumento id="ins-aritmetica-de-punteros" escena="el-vecino" />
 
-Dos punteros con los mismos bytes, y solo uno sirve para leer. Un puntero lleva consigo algo más que una dirección, y de eso trata <C id="procedencia-de-punteros">De dónde viene un puntero</C>.
+Los dos punteros guardan los mismos bytes, y solo uno sirve para leer. En un puntero cuenta también de dónde ha salido, y de eso trata <C id="procedencia-de-punteros">De dónde viene un puntero</C>.
 
 ## El puntero al array entero no olvida cuántos hay
 
@@ -357,10 +361,11 @@ Antes ha salido un tipo distinto, `int (*)[10]`, al preguntar por `&a`. La direc
   <Opcion salida="&a + 1  en el byte 40">En el 40</Opcion>
   <Respuesta>
   `&a` apunta a un array de diez enteros, y el elemento siguiente empieza donde ese array acaba.
-  </Respuesta>
-</Predice>
 
 <Salida ejemplo="punteros-y-arrays/caja-entera" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
 
 En la declaración de un puntero así los paréntesis importan. Ritchie explicaba las declaraciones de C con esta línea, que tiene dentro las dos posibilidades <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 7" />:
 
@@ -454,7 +459,7 @@ C no tiene un tipo para los textos. Tiene un acuerdo, que consiste en poner las 
 
 En BCPL se hacía de la otra manera, con el número de letras guardado en el primer byte. Al pasar a B lo cambiaron por una marca al final, en parte porque en un byte no cabía el largo de un texto largo y en parte porque llevar la cuenta les parecía más incómodo que poner una marca <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 4" />.
 
-`sizeof` mide el array y `strlen` cuenta letras hasta dar con el cero, sin incluirlo:
+`sizeof` mide el array. `strlen` busca el cero y dice cuántas letras hay antes, cosa que puede hacer con un puntero que avanza y una resta al final <F id="04-libro-2026-beej-c" en="§11.1.3" />:
 
 <Codigo ejemplo="punteros-y-arrays/textos" archivo="textos.c" resalta="7,10" />
 
@@ -478,10 +483,11 @@ Vuelve ahora al directorio de Ritchie. El nombre tiene catorce bytes, y si el ar
   <Opcion salida="[particulas.outABcaja.c]">`[particulas.outABcaja.c]`</Opcion>
   <Respuesta>
   `printf` escribe las catorce letras, no encuentra ningún cero y sigue. Detrás está el número de la entrada siguiente. 16961 es `0x4241`, y sus dos bytes son `0x41` y `0x42`, los códigos de `A` y `B`. Después viene `caja.c`, que sí acaba en cero.
-  </Respuesta>
-</Predice>
 
 <Salida ejemplo="punteros-y-arrays/nombre-sin-cero" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
 
 Leer más allá del nombre es comportamiento indefinido, y esta vez el accidente se ha podido leer. La segunda línea sale bien porque `%.14s` pone un tope de catorce letras y así no hace falta el cero. <Epi c="observacion">GCC 15 avisa de estos literales a los que no les cabe el cero, con `-Wextra`</Epi>:
 
@@ -517,8 +523,6 @@ En la línea 5, el literal da valor a un array. Es uno de los cuatro casos sin c
   <Opcion correcta>Una muere y la otra escribe `hola`, sin la mayúscula</Opcion>
   <Respuesta>
   La de GCC muere al intentar escribir la `H`. La de Clang ni lo intenta y sigue hasta el final.
-  </Respuesta>
-</Predice>
 
 Con GCC:
 
@@ -527,6 +531,9 @@ Con GCC:
 Con Clang:
 
 <Salida ejemplo="punteros-y-arrays/literal" paso="clang-optimizado" />
+
+  </Respuesta>
+</Predice>
 
 Modificar un literal es comportamiento indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4.5, párr. 7" />, y cada compilador ha hecho una cosa. GCC deja la escritura, que cae en una página de solo lectura y le cuesta la vida al programa. Clang la quita, porque no puede ocurrir en un programa correcto, y lo que imprime es el texto intacto. Los literales están en `.rodata`, la sección de datos que no se modifican:
 

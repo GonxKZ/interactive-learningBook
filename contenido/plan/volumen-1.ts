@@ -166,7 +166,7 @@ const queEsCalcular = planificar({
     'dpv-2006-ch01',
     '06-1967-floyd-assigning-meanings-to-programs',
     'shaffer-2013-dsa-cpp-3ed',
-    '07-spec-2024-wg14-c23-n3220',
+    '04-especificacion-2024-wg14-c23-n3220',
   ],
   lecturas: [],
   hilos: ['particulas'],

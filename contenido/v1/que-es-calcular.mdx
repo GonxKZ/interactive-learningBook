@@ -221,7 +221,7 @@ El segundo es ver que cada vuelta lo conserva. Una vuelta cambia la pareja (`a`,
 
 El tercero es ver que, al salir, el invariante da el resultado. El bucle acaba cuando `b` vale 0, y entonces el invariante dice que `mcd(a, 0) = mcd(1071, 462)`. Como 0 es múltiplo de cualquier número, los divisores comunes de `a` y 0 son los de `a`, y el mayor es el propio `a`. Ahí está la respuesta.
 
-En el segundo paso hay un detalle fácil de pasar por alto. Dividir entre `b` solo tiene sentido si `b` no es 0. En C, además, la norma deja sin definir lo que hace el programa si divides entre 0 <F id="07-spec-2024-wg14-c23-n3220" en="§6.5.6, párr. 6" />. Aquí no puede pasar, porque el bucle solo empieza otra vuelta si `b != 0`. La condición del bucle es parte de la demostración.
+En el segundo paso hay un detalle fácil de pasar por alto. Dividir entre `b` solo tiene sentido si `b` no es 0. En C, además, la norma deja sin definir lo que hace el programa si divides entre 0 <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.6, párr. 6" />. Aquí no puede pasar, porque el bucle solo empieza otra vuelta si `b != 0`. La condición del bucle es parte de la demostración.
 
 Ninguno de los tres pasos ha usado que los números fueran 1071 y 462. Cámbialos por otros dos, los que quieras mientras no sean negativos ni los dos cero, y siguen valiendo palabra por palabra. Con tres párrafos has comprobado infinitos casos.
 
@@ -247,12 +247,16 @@ Para ver qué pasa cuando esa cantidad falta, cambia un poco la receta. En vez d
   <Opcion salida="a = 5, b = 5">Acaba con 5 y 5, y la respuesta es 5</Opcion>
   <Opcion salida="a = 0, b = 0">Acaba con 0 y 0, y la respuesta es 0</Opcion>
   <Opcion salida="tras 1000000 vueltas: a = 5, b = 0">No acaba nunca</Opcion>
-  <Respuesta>No acaba. El menor es el 0, así que la receta le quita 0 al 5 y vuelve a tener 5 y 0. El programa que lo prueba cuenta las vueltas y se rinde al llegar al millón, con los mismos números del principio.</Respuesta>
-</Predice>
+  <Respuesta>
+
+No acaba. El menor es el 0, así que la receta le quita 0 al 5 y vuelve a tener 5 y 0. El programa que lo prueba empieza por 1071 y 462 y sigue con esta pareja. Cuenta las vueltas y se rinde al llegar al millón, con los mismos números del principio.
 
 <Salida ejemplo="que-es-calcular/restas" paso="gcc" />
 
-La primera línea es la de 1071 y 462, y la segunda, la de 5 y 0. No hacía falta esperar un millón de vueltas para saberlo. Después de una sola, el estado es otra vez (5, 0). Lo que hace la receta en cada vuelta depende solo del estado, así que, si el estado se repite, se repite también todo lo que viene detrás. Con las restas, lo que debería bajar es la suma `a + b`, y quitar 0 no la baja.
+  </Respuesta>
+</Predice>
+
+Para saberlo no hacía falta un programa ni un millón de vueltas. Después de una sola, el estado es otra vez (5, 0). Lo que hace la receta en cada vuelta depende solo del estado, así que, si el estado se repite, se repite también todo lo que viene detrás. Con las restas, lo que debería bajar es la suma `a + b`, y quitar 0 no la baja.
 
 El arreglo va en la especificación. La receta de las restas exige que los dos números sean mayores que cero, y eso tiene que decirlo su precondición. La de los restos, con la misma pareja (5, 0), contesta 5 sin dar ni una vuelta. Son recetas casi iguales que admiten entradas distintas.
 
@@ -263,10 +267,14 @@ Que un bucle acabe tampoco quiere decir que acabe pronto. Con restas, la pareja 
   <Opcion salida="en 1000 vueltas">Unas mil</Opcion>
   <Opcion salida="en 1000000 vueltas">Alrededor de un millón</Opcion>
   <Opcion salida="no acaba">Tantas que no acabará en un tiempo razonable</Opcion>
-  <Respuesta>Da 91, y eso que esta pareja está elegida para que tarde mucho. Cada dos vueltas, el primer número se queda en menos de la mitad, y uno de veinte cifras se acaba después de partirlo por la mitad unas 64 veces.</Respuesta>
-</Predice>
+  <Respuesta>
+
+Da 91, y eso que esta pareja está elegida para que tarde mucho. Cada dos vueltas, el primer número se queda en menos de la mitad, y uno de veinte cifras se acaba después de partirlo por la mitad unas 64 veces.
 
 <Salida ejemplo="que-es-calcular/vueltas" paso="gcc" />
+
+  </Respuesta>
+</Predice>
 
 Son dos números seguidos de la sucesión de Fibonacci, 1, 1, 2, 3, 5, 8, 13…, en la que cada uno es la suma de los dos anteriores. Al dividir cada uno entre el que lo precede, cabe una sola vez y sobra el que va dos puestos atrás, así que cada vuelta retrocede un puesto nada más. Gabriel Lamé demostró en 1845 que para dar $k$ vueltas el menor de los dos números tiene que ser, por lo menos, el que ocupa el puesto $k$ de la sucesión <F id="06-1996-abelson-sussman-sicp-2ed" en="§1.2.5, teorema de Lamé, pp. 63 y 64" />. Dicho de otra forma, con números de este tamaño no hay manera de llegar a las mil vueltas.
 
@@ -415,14 +423,18 @@ Hay otra manera de contestar la pregunta del principio, y es dejar la caja en ma
 <Predice id="fila-dieciocho" pregunta="En t = 18 el dibujo de la caja vuelve a ser `o..o...o.o`, como en t = 0. ¿Ha vuelto la caja a su estado inicial?" ejemplo="que-es-calcular/caja" paso="gcc">
   <Opcion salida="el dibujo de t = 0, y su estado">Sí, todo está como al principio</Opcion>
   <Opcion salida="el dibujo de t = 0, pero no su estado">No, solo ha vuelto el dibujo</Opcion>
-  <Respuesta>Solo el dibujo. A está en la casilla 0 y D en la 9, como al principio, pero ahora A va hacia la izquierda y D hacia la derecha.</Respuesta>
-</Predice>
+  <Respuesta>
+
+Solo el dibujo. A está en la casilla 0 y D en la 9, como al principio, pero ahora A va hacia la izquierda y D hacia la derecha. Lo dice también un programa que ha dado los pasos uno a uno:
 
 <Salida ejemplo="que-es-calcular/caja" paso="gcc" />
 
-El estado de t = 0 no vuelve jamás. La primera línea dice por qué. El programa prueba el paso con los veinte estados que puede tener una partícula sola, diez casillas por dos sentidos, y busca a cuáles no lleva ninguno. Son dos, estar en la 0 yendo hacia la derecha y estar en la 9 yendo hacia la izquierda. Quien llega a la 0 llega yendo hacia la izquierda, y al rebotar aparece ya en la 1. A y D empezaron justo en esos dos.
+  </Respuesta>
+</Predice>
 
-El de t = 1, en cambio, vuelve en t = 19. A partir de ahí todo se repite cada 18 pasos, porque del mismo estado sale siempre el mismo estado. Así que esta caja, por mucho tiempo que la dejes, solo pasa por 19 estados distintos, los de t = 0 a t = 18. Si en ninguno de ellos A comparte casilla, no la compartirá nunca. La última línea de la salida lo cuenta en 1001 filas, y a A le salen 0. Con veinte filas de paciencia también lo habrías demostrado.
+El estado de t = 0 no vuelve jamás, y se puede ver por qué. Una partícula sola tiene veinte estados, diez casillas por dos sentidos. Si das un paso desde cada uno, hay dos a los que no se llega desde ninguno. Son estar en la 0 yendo hacia la derecha y estar en la 9 yendo hacia la izquierda. Quien llega a la 0 llega yendo hacia la izquierda, y al rebotar aparece ya en la 1. A y D empezaron justo en esos dos.
+
+El de t = 1, en cambio, vuelve en t = 19. A partir de ahí todo se repite cada 18 pasos, porque del mismo estado sale siempre el mismo estado. Así que esta caja, por mucho tiempo que la dejes, solo pasa por 19 estados distintos, los de t = 0 a t = 18. Si en ninguno de ellos A comparte casilla, no la compartirá nunca. El programa lo ha contado además en 1001 filas, y a A le salen 0. Con veinte filas de paciencia también lo habrías demostrado.
 
 Tenía que repetirse antes o después. La caja tiene 20 estados por partícula, 20<sup>4</sup> = 160 000 en total, y no se pueden dar tantos pasos sin pasar dos veces por alguno. Pero esta segunda demostración vale para esta caja y para estas cuatro partículas. La de los pares y los impares serviría igual en una caja de un millón de casillas, y no costaría más. Y con la receta del 27 no hay manera de mirar hasta que algo se repita, porque sus números no tienen techo. ¿Habrá algún método, el que sea, que siempre acabe diciendo si una receta se para? Es la pregunta de <C id="lo-indecidible">Lo que ninguna máquina puede decidir</C>.
 
@@ -542,7 +554,7 @@ Repasa el tercer paso con un número negativo en `a`. Para la segunda pregunta, 
 
 Falla el tercer paso. El bucle sale con `a` igual a −6 y `b` igual a 0. Los divisores comunes de −6 y 0 son los de 6, y el mayor es 6, así que ya no es cierto que `mcd(a, 0)` sea `a`. Los otros dos pasos siguen valiendo, porque el signo no cambia los divisores.
 
-El bucle acaba porque en C el resto es siempre más pequeño que el divisor si no miras los signos. La división entera tira los decimales <F id="07-spec-2024-wg14-c23-n3220" en="§6.5.6, párr. 7" />, y el resto se queda con el signo del número que se divide. La variante buena para el caso general es `b` sin su signo.
+El bucle acaba porque en C el resto es siempre más pequeño que el divisor si no miras los signos. La división entera tira los decimales <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.6, párr. 7" />, y el resto se queda con el signo del número que se divide. La variante buena para el caso general es `b` sin su signo.
 
 La especificación solo hablaba de números que no fueran negativos, así que el programa no ha roto ninguna promesa. Si quieres que acepte negativos, tienes que cambiar la precondición y después la receta, por ejemplo quitándole el signo al resultado. Lo que no conviene es descubrirlo cuando ya está funcionando.
 

@@ -1,6 +1,6 @@
 import type { Diseccion } from '#dominio/anatomia/diseccion.ts';
 
-const C23 = '07-spec-2024-wg14-c23-n3220';
+const C23 = '04-especificacion-2024-wg14-c23-n3220';
 
 const texto = `while (b != 0) {
   printf("a = %d, b = %d\\n", a, b);

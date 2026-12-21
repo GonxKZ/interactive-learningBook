@@ -58,7 +58,7 @@ export default definirTermino({
   citas: [
     { recurso: '06-1996-abelson-sussman-sicp-2ed', lugar: '§1.2.1, pp. 44 y 45' },
     { recurso: 'dpv-2006-ch01', lugar: '§1.2.3, figura 1.5, p. 30' },
-    { recurso: '07-spec-2024-wg14-c23-n3220', lugar: '§6.5.3.3, párr. 9' },
+    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§6.5.3.3, párr. 9' },
     { recurso: '09-2026-jvms27', lugar: '§2.5.2' },
     { recurso: '17-2026-nvidia-cuda-programming-guide-13-5', lugar: '§5.3.10.5.1' },
   ],

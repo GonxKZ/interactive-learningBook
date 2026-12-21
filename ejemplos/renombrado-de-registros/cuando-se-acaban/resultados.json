@@ -1,0 +1,33 @@
+{
+  "id": "renombrado-de-registros/cuando-se-acaban",
+  "huella": "b55fdd99a50a31996aa3d86e4ff1f231493b4cbd093150034f84c31192e8b7a8",
+  "huellas": {
+    "manifiesto": "dea0f2fb07cdbef57cc190ebe92ba3db33169a76cb502091d2c987b80c232967",
+    "archivos": [
+      {
+        "nombre": "ventana.s",
+        "huella": "047a90b17f31b4c30e8cd173fda611f1287c51cd3445a89fb44fba42c915ea08"
+      },
+      {
+        "nombre": "ventana.c",
+        "huella": "c76ba69b05098c2e9a3508999d8c65f28b10ec117267c31678999240e576e6bf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:12:46.596Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 ventana.c ventana.s -o ventana && ./ventana",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "instrucciones     lea r8, [r9 + 1]    xor r8d, r8d\n          100               108 ns           96 ns\n          110               110 ns           98 ns\n          120               111 ns           98 ns\n          130               114 ns          100 ns\n          140               116 ns          101 ns\n          150               118 ns          101 ns\n          160               123 ns          102 ns\n          170               116 ns          102 ns\n          180               123 ns          102 ns\n          190               120 ns           99 ns\n          200               207 ns          104 ns\n          210               208 ns          106 ns\n          220               214 ns          110 ns\n          230               215 ns          109 ns\n          240               210 ns          106 ns\n          250               220 ns          109 ns\n",
+      "errores": ""
+    }
+  ]
+}

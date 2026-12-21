@@ -1,0 +1,20 @@
+{
+  "id": "renombrado-de-registros/cuando-se-acaban",
+  "titulo": "Cuántos registros físicos quedan libres, medido desde fuera",
+  "archivos": ["ventana.s", "ventana.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Meter cada vez más instrucciones entre dos lecturas lentas",
+      "orden": "gcc -std=gnu23 -Wall -O2 ventana.c ventana.s -o ventana && ./ventana",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +130 +1[0-4]\\d ns +(9\\d|1[0-4]\\d) ns\\n(.*\\n){8} +220 +2\\d\\d ns +(9\\d|1[0-4]\\d) ns$"
+        }
+      },
+      "limites": { "segundos": 300 }
+    }
+  ],
+  "determinista": false
+}

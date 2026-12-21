@@ -17,6 +17,7 @@ static long tablas(void) {
     return kb;
 }
 
+// region: gib
 static void escribir_un_gib(const char *nombre, int consejo) {
     char *p = mmap(NULL, GIB + ENORME, PROT_READ | PROT_WRITE,
                    MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
@@ -29,6 +30,7 @@ static void escribir_un_gib(const char *nombre, int consejo) {
     printf("%s: las tablas crecen %ld kB\n", nombre, tablas() - antes);
     munmap(p, GIB);
 }
+// endregion
 
 int main(void) {
     escribir_un_gib("MADV_NOHUGEPAGE", MADV_NOHUGEPAGE);

@@ -21,8 +21,9 @@ static double ahora(void) {
     return t.tv_sec * 1e9 + t.tv_nsec;
 }
 
+static uint32_t x;
+
 static uint32_t azar(uint32_t tope) {
-    static uint32_t x = 2026;
     x ^= x << 13;
     x ^= x >> 17;
     x ^= x << 5;
@@ -39,8 +40,10 @@ static double ns_por_salto(struct parada *p) {
 }
 // endregion
 
-/* Una parada por página, en una línea al azar, y todas enlazadas en un orden al azar. */
+/* Una parada por página, en una línea al azar, y todas enlazadas en un orden al azar.
+   La semilla es siempre la misma, así que el orden también. */
 static void enlazar(struct parada *region, uint32_t *orden, uint32_t paginas) {
+    x = 2026;
     for (uint32_t i = 0; i < paginas; i++) orden[i] = i * 64 + azar(64);
     for (uint32_t i = paginas - 1; i > 0; i--) {
         uint32_t j = azar(i + 1), guardada = orden[i];

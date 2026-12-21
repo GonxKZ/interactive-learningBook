@@ -1,16 +1,16 @@
 {
   "id": "paginas-enormes/el-mismo-recorrido",
-  "huella": "cc2d2b654471faa7222e93b457f6166e57de9aed3444cd5578a6458a69e263da",
+  "huella": "dc689ee801cbb381fdcc993dd405440d658d7131431fbe1458ffb1289494c6e5",
   "huellas": {
     "manifiesto": "8991a92d01622aeadeb28386496a4877f332607d7eee752a02594ca0a693ec45",
     "archivos": [
       {
         "nombre": "recorrido.c",
-        "huella": "86e0d369fcbd70f84b6b0d61bbe3c832f96088ef986482726bef198dc118cc8f"
+        "huella": "01839d5138be00ae76429b3e9d43d61847aaf76bf0cbdc488faf643100f95c68"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:09:04.416Z",
+  "ejecutado": "2026-12-21T23:16:35.808Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,7 +22,7 @@
       "orden": "gcc -std=gnu23 -O2 -Wall -Wextra recorrido.c -o recorrido && taskset -c 2 ./recorrido",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "  MiB  páginas   de 4 KiB       de 2 MiB\n    1      256    3.2 (  4.6)    4.6 (  5.8) ns\n    4     1024    5.9 (  6.7)    3.8 (  4.3) ns\n    8     2048    6.2 (  7.6)    3.9 (  4.1) ns\n   16     4096   11.8 ( 18.1)    4.2 (  4.6) ns\n   32     8192   25.7 (124.0)    8.7 ( 13.8) ns\n   64    16384  118.3 (194.0)   63.5 (119.9) ns\n  256    65536  163.0 (178.8)  116.2 (120.5) ns\n 1024   262144  230.7 (239.5)  119.2 (123.2) ns\n",
+      "salida": "  MiB  páginas   de 4 KiB       de 2 MiB\n    1      256    3.6 (  4.4)    3.5 (  4.2) ns\n    4     1024    5.9 (  6.1)    3.8 (  3.9) ns\n    8     2048    6.1 (  6.3)    4.0 (  4.2) ns\n   16     4096   11.7 ( 13.2)    4.3 (  4.6) ns\n   32     8192   25.8 (136.8)    6.5 ( 26.3) ns\n   64    16384  132.4 (168.9)  121.9 (153.8) ns\n  256    65536  169.6 (245.6)  117.5 (124.9) ns\n 1024   262144  212.5 (240.0)  119.5 (192.6) ns\n",
       "errores": ""
     }
   ]

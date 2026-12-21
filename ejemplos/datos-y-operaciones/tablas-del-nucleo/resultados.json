@@ -1,0 +1,61 @@
+{
+  "id": "datos-y-operaciones/tablas-del-nucleo",
+  "huella": "fd0a30d8e1125459eb68fd61f2739d83ffe99ba48d52db8bc6830575579471ee",
+  "huellas": {
+    "manifiesto": "47714b82629770a09dc3229decb0b7d57b0750b597f783f7b94e32e05ff63903",
+    "archivos": [
+      {
+        "nombre": "vacio.c",
+        "huella": "9ae3525b49a64735326f143f3518e12a4a6ccc33b90006b5b630d62481eaf335"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:04:36.420Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "archivo",
+      "orden": "uname -r && pahole -C file /sys/kernel/btf/vmlinux 2>/dev/null | sed -n '1,8p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7.0.0-48-generic\nstruct file {\n\tspinlock_t                 f_lock;               /*     0     4 */\n\tfmode_t                    f_mode;               /*     4     4 */\n\tconst struct file_operations  * f_op;            /*     8     8 */\n\tstruct address_space *     f_mapping;            /*    16     8 */\n\tvoid *                     private_data;         /*    24     8 */\n\tstruct inode *             f_inode;              /*    32     8 */\n\tunsigned int               f_flags;              /*    40     4 */\n",
+      "errores": ""
+    },
+    {
+      "id": "operaciones",
+      "orden": "pahole -C file_operations /sys/kernel/btf/vmlinux 2>/dev/null | grep -E '^struct|\\(\\*(llseek|read|write|read_iter|poll|mmap|open|release|show_fdinfo)\\)|members'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "struct file_operations {\n\tloff_t                     (*llseek)(struct file *, loff_t, int); /*    16     8 */\n\tssize_t                    (*read)(struct file *, char *, size_t, loff_t *); /*    24     8 */\n\tssize_t                    (*write)(struct file *, const char  *, size_t, loff_t *); /*    32     8 */\n\tssize_t                    (*read_iter)(struct kiocb *, struct iov_iter *); /*    40     8 */\n\t__poll_t                   (*poll)(struct file *, struct poll_table_struct *); /*    72     8 */\n\tint                        (*mmap)(struct file *, struct vm_area_struct *); /*    96     8 */\n\tint                        (*open)(struct inode *, struct file *); /*   104     8 */\n\tint                        (*release)(struct inode *, struct file *); /*   120     8 */\n\tvoid                       (*show_fdinfo)(struct seq_file *, struct file *); /*   216     8 */\n\t/* size: 272, cachelines: 5, members: 34 */\n\t/* sum members: 268, holes: 1, sum holes: 4 */\n",
+      "errores": ""
+    },
+    {
+      "id": "nombres",
+      "orden": "grep -wE 'shmem_file_operations|ext4_file_operations|ext4_dir_operations|pipefifo_fops|socket_file_ops|zero_fops|null_fops|eventfd_fops|eventpoll_fops' /proc/kallsyms | cut -d' ' -f2-",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "d shmem_file_operations\nD pipefifo_fops\nd eventpoll_fops\nd eventfd_fops\nD ext4_dir_operations\nD ext4_file_operations\nd zero_fops\nd null_fops\nd socket_file_ops\n",
+      "errores": ""
+    },
+    {
+      "id": "cuantas",
+      "orden": "grep -cE ' [dDrR] [a-z0-9_]+(_fops|_file_operations|_file_ops)$' /proc/kallsyms",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "432\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-read",
+      "orden": "gcc -std=gnu23 -Wall -Wextra vacio.c -o vacio && ./vacio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "read devuelve -1: Invalid argument\n",
+      "errores": ""
+    }
+  ]
+}

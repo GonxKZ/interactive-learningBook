@@ -1,0 +1,26 @@
+{
+  "id": "datos-y-operaciones/hueco",
+  "titulo": "Una tabla con una operación sin rellenar",
+  "archivos": ["hueco.c", "prudente.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Llamar a la operación que falta",
+      "orden": "gcc -std=c23 -Wall -Wextra hueco.c -o hueco && ./hueco",
+      "espera": { "clase": "muere-por", "senal": "SIGSEGV" }
+    },
+    {
+      "id": "donde",
+      "titulo": "Dónde estaba el procesador al morir",
+      "orden": "gcc -std=c23 -g hueco.c -o hueco && gdb -q -batch -ex run -ex 'print $rip' -ex bt ./hueco 2>/dev/null | grep -E '^(Program|\\$1|#)'",
+      "espera": { "clase": "exito", "salida": { "contiene": "SIGSEGV" } }
+    },
+    {
+      "id": "prudente",
+      "titulo": "Mirar el hueco antes de llamar",
+      "orden": "gcc -std=c23 -Wall -Wextra prudente.c -o prudente && ./prudente",
+      "espera": { "clase": "exito" }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,43 @@
+{
+  "id": "datos-y-operaciones/figuras",
+  "titulo": "Figuras que saben calcular su área",
+  "archivos": ["figura.h", "circulo.c", "rectangulo.c", "informar.c", "dos.c", "tres.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar cada archivo por separado, enlazar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -c circulo.c rectangulo.c informar.c dos.c && gcc circulo.o rectangulo.o informar.o dos.o -o dos && ./dos",
+      "espera": { "clase": "exito", "salida": { "contiene": "rectángulo: área 6.00, perímetro 10.00" } }
+    },
+    {
+      "id": "triangulo",
+      "titulo": "Añadir el triángulo sin volver a compilar informar.c",
+      "orden": "gcc -std=c23 -Wall -Wextra -c tres.c && gcc circulo.o informar.o tres.o -o tres && ./tres",
+      "espera": { "clase": "exito", "salida": { "contiene": "triángulo: área 6.00, perímetro 12.00" } }
+    },
+    {
+      "id": "llamada",
+      "titulo": "Las dos llamadas de informar, en ensamblador",
+      "orden": "gcc -std=c23 -O2 -c informar.c && objdump -d -M intel --no-show-raw-insn --disassemble=informar informar.o | grep -B2 'call *QWORD'",
+      "espera": { "clase": "exito", "salida": { "contiene": "call" } }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -g -O0 circulo.c rectangulo.c informar.c dos.c -o dos",
+    "programa": "./dos",
+    "comentarios": [
+      {
+        "archivo": "informar.c",
+        "en": "const struct figura *f = v[i];",
+        "texto": "`f` apunta al principio de una figura. De ella solo se sabe que empieza por un puntero a su tabla."
+      },
+      {
+        "archivo": "circulo.c",
+        "en": "return PI * c->radio * c->radio;",
+        "texto": "Esta función sí sabe que es un círculo, y mira los ocho bytes que van detrás del puntero."
+      }
+    ]
+  }
+}

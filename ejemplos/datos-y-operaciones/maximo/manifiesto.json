@@ -1,0 +1,20 @@
+{
+  "id": "datos-y-operaciones/maximo",
+  "titulo": "El mismo máximo con la comparación recibida y con la comparación escrita",
+  "archivos": ["maximo.c"],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Medir las dos versiones",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O3 maximo.c -o maximo && taskset -c 2 ./maximo",
+      "espera": { "clase": "exito", "salida": { "patron": "^la lleva escrita +0,?\\.\\d+ ns" } }
+    },
+    {
+      "id": "bucle",
+      "titulo": "El bucle de la versión escrita, en ensamblador",
+      "orden": "gcc -std=gnu23 -O3 -c maximo.c && objdump -d -M intel --no-show-raw-insn --disassemble=maximo maximo.o | sed -n '/movdqu/,/jne/p'",
+      "espera": { "clase": "exito" }
+    }
+  ],
+  "determinista": false
+}

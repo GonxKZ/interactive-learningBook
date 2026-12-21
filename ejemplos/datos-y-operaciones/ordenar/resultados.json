@@ -1,0 +1,49 @@
+{
+  "id": "datos-y-operaciones/ordenar",
+  "huella": "679dd4f79f4eca9b4d30a917b339c60072044de38f6a3c3f3d6947834d399b27",
+  "huellas": {
+    "manifiesto": "72067c52e7e3b94d132d19318e57661d2177e365b518ac9baa36390ec6c96b13",
+    "archivos": [
+      {
+        "nombre": "ordenar.c",
+        "huella": "817c052384ce5e53ab6a31860e31ec7299bc1bd9e52adbdeabe388bd3c74be4b"
+      },
+      {
+        "nombre": "resta.c",
+        "huella": "cf2d5576056a0187534ecb067270fbc6e22ef00680ad03e12d1cf4aee36b0e9c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:58:19.938Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra ordenar.c -o ordenar && ./ordenar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por x: 2 3 1\npor edad: 3 1 2\n",
+      "errores": ""
+    },
+    {
+      "id": "resta",
+      "orden": "gcc -std=c23 -Wall -Wextra resta.c -o resta && ./resta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 5 2000000000 -2000000000\n",
+      "errores": ""
+    },
+    {
+      "id": "resta-vigilada",
+      "orden": "gcc -std=c23 -Wall -Wextra -fsanitize=undefined resta.c -o resta && ./resta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 5 2000000000 -2000000000\n",
+      "errores": "resta.c:7:15: runtime error: signed integer overflow: 2000000000 - -2000000000 cannot be represented in type 'int'\n"
+    }
+  ]
+}

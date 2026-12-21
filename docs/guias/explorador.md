@@ -107,14 +107,14 @@ El filtro entero vive en la dirección, para poder guardarlo, compartirlo y volv
 
 ## Medidas
 
-Las del encargo están en `pruebas/explorador/medidas.prueba.ts`, que se ejecuta con el resto de pruebas:
+Las del encargo están en `pruebas/explorador/medidas.prueba.ts`, que se ejecuta con el resto de pruebas. El peso se comprueba siempre; el tiempo, solo cuando se pide, porque en una máquina ocupada mediría lo que hacen los demás:
 
 - **El índice pesa menos de 120 KB comprimido con gzip.**
 - **Cualquier combinación de filtros se resuelve en menos de 4 ms.** Se prueban 416 combinaciones: 400 al azar con semilla y 16 de las peores (todas las facetas a la vez, texto que coincide con casi todo, nueve palabras, la misma palabra cien veces, ninguna coincidencia). Cada una se repite siete veces y cuenta la mediana.
 
 Se miden siempre con un catálogo inventado de 1840 entradas (`catalogo-inventado.ts`) y, si la biblioteca está en la máquina, también con el real, que `catalogo-real.ts` lee sin copiar nada en la rama. Bajo mutación no se ejecutan.
 
-Para medir sin que otros procesos estorben y guardar las cifras:
+Para medir el tiempo, con la máquina en reposo, y guardar las cifras:
 
 ```sh
 EXPLORADOR_MEDIDAS=/tmp/medidas.json flock /tmp/estratos-cpu.lock pnpm exec vitest run pruebas/explorador

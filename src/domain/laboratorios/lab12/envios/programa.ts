@@ -1,0 +1,92 @@
+/**
+ * El programa que ejecuta el procesador en la mesa `envios`: un trabajo partido en trozos, y por cada
+ * trozo tres órdenes encoladas en su stream (subir los datos, calcular, bajar el resultado). Después,
+ * según cómo espere, se queda quieto hasta que la GPU acaba o usa cada resultado en cuanto llega.
+ *
+ * Es el mismo programa que ejecuta `pruebas/lab12/envios/tuberia.cu` en la GPU de verdad.
+ */
+
+/** Memoria corriente del programa, que la GPU no puede leer directamente, o memoria fijada. */
+export type Memoria = 'fijada' | 'paginable';
+
+/** Los dos kernels de la mesa: pocas cuentas por byte o muchas. */
+export type Calculo = 'ligero' | 'pesado';
+
+/**
+ * Cómo espera el procesador los resultados:
+ * - `al-final`: encola todo y espera a que la GPU termine;
+ * - `cada-trozo`: espera a su stream después de encolar cada trozo;
+ * - `por-evento`: anota un evento detrás de cada trozo y espera a cada uno antes de usarlo;
+ * - `ninguna`: usa los resultados sin esperar, que es un error.
+ */
+export type Espera = 'al-final' | 'cada-trozo' | 'por-evento' | 'ninguna';
+
+export type Fase = 'ida' | 'calculo' | 'vuelta';
+
+export const FASES: readonly Fase[] = ['ida', 'calculo', 'vuelta'];
+
+export interface Plan {
+  readonly memoria: Memoria;
+  /** Bytes de entrada, que son también los de salida. */
+  readonly bytes: number;
+  readonly trozos: number;
+  /** El stream de cada trozo, numerados desde 1. */
+  readonly streams: readonly number[];
+  readonly calculo: Calculo;
+  readonly espera: Espera;
+  /** Si el procesador suma los `float` de cada resultado. */
+  readonly usar: boolean;
+}
+
+export type Instruccion =
+  | { readonly tipo: 'encolar'; readonly trozo: number; readonly fase: Fase }
+  | { readonly tipo: 'anotar-evento'; readonly trozo: number }
+  | { readonly tipo: 'esperar-evento'; readonly trozo: number }
+  | { readonly tipo: 'esperar-stream'; readonly stream: number }
+  | { readonly tipo: 'esperar-todo' }
+  | { readonly tipo: 'usar'; readonly trozo: number };
+
+/** Alineación de los trozos: así cada uno empieza donde le conviene a la copia. */
+export const ALINEACION = 256;
+
+/** Trozos iguales, múltiplos de 256 bytes; el último se queda con lo que sobra. */
+export function partir(bytes: number, trozos: number): readonly number[] {
+  const igual = Math.floor(bytes / trozos / ALINEACION) * ALINEACION;
+  return Array.from({ length: trozos }, (_, i) => (i === trozos - 1 ? bytes - igual * (trozos - 1) : igual));
+}
+
+/** Un trozo a cada stream por turnos. */
+export function repartir(trozos: number, streams: number): readonly number[] {
+  return Array.from({ length: trozos }, (_, i) => (i % streams) + 1);
+}
+
+function usarTodos(plan: Plan): readonly Instruccion[] {
+  if (!plan.usar) return [];
+  return Array.from({ length: plan.trozos }, (_, i) => ({ tipo: 'usar', trozo: i + 1 }) as const);
+}
+
+export function programa(plan: Plan): readonly Instruccion[] {
+  const instrucciones: Instruccion[] = [];
+  for (let trozo = 1; trozo <= plan.trozos; trozo += 1) {
+    for (const fase of FASES) instrucciones.push({ tipo: 'encolar', trozo, fase });
+    if (plan.espera === 'por-evento') instrucciones.push({ tipo: 'anotar-evento', trozo });
+    if (plan.espera === 'cada-trozo') {
+      instrucciones.push({ tipo: 'esperar-stream', stream: plan.streams[trozo - 1] ?? 1 });
+      if (plan.usar) instrucciones.push({ tipo: 'usar', trozo });
+    }
+  }
+  switch (plan.espera) {
+    case 'al-final':
+      return [...instrucciones, { tipo: 'esperar-todo' }, ...usarTodos(plan)];
+    case 'ninguna':
+      return [...instrucciones, ...usarTodos(plan), { tipo: 'esperar-todo' }];
+    case 'por-evento':
+      for (let trozo = 1; trozo <= plan.trozos; trozo += 1) {
+        instrucciones.push({ tipo: 'esperar-evento', trozo });
+        if (plan.usar) instrucciones.push({ tipo: 'usar', trozo });
+      }
+      return instrucciones;
+    case 'cada-trozo':
+      return instrucciones;
+  }
+}

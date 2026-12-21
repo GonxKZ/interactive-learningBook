@@ -16,7 +16,7 @@
     {
       "id": "bucles",
       "titulo": "El bucle de cada uno",
-      "orden": "for f in con-dividir con-multiplicar; do echo \"$f\"; objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=suma_de_cifras $f | sed -n '/^<suma_de_cifras>:/,/ret/p'; echo; done",
+      "orden": "for f in con-dividir con-multiplicar; do echo \"$f\"; objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=suma_de_cifras $f | sed -n '/^<suma_de_cifras>:/,/ret/p' | grep -v nop; echo; done",
       "espera": {
         "clase": "exito",
         "salida": {

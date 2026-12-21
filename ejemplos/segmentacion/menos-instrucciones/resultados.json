@@ -1,8 +1,8 @@
 {
   "id": "segmentacion/menos-instrucciones",
-  "huella": "bebf86bce2e1a54f0f49659f1d493c998b831938ea29274964c7c5e50277a318",
+  "huella": "c927738478e1d3e4b92038348eb396e3e5bb45041a69484b4f981b60742f4285",
   "huellas": {
-    "manifiesto": "3b2cb86228226fb9e9365ca736f142954bb00c881adabd074aaad41a0ff25b74",
+    "manifiesto": "cf1839c08c970d1843b309c91754f4fd4a1b5ca032076d0e9893f876a7e436ef",
     "archivos": [
       {
         "nombre": "cifras.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:04:03.159Z",
+  "ejecutado": "2026-12-21T23:16:48.351Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -29,10 +29,10 @@
     },
     {
       "id": "bucles",
-      "orden": "for f in con-dividir con-multiplicar; do echo \"$f\"; objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=suma_de_cifras $f | sed -n '/^<suma_de_cifras>:/,/ret/p'; echo; done",
+      "orden": "for f in con-dividir con-multiplicar; do echo \"$f\"; objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=suma_de_cifras $f | sed -n '/^<suma_de_cifras>:/,/ret/p' | grep -v nop; echo; done",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "con-dividir\n<suma_de_cifras>:\n\tendbr64\n\tmov    rax,rdi\n\txor    ecx,ecx\n\tmov    esi,0xa\n\ttest   rax,rax\n\tje     <suma_de_cifras+0x1c>\n\txor    edx,edx\n\tdiv    rsi\n\tadd    ecx,edx\n\tjmp    <suma_de_cifras+0xe>\n\tmov    eax,ecx\n\tret\n\ncon-multiplicar\n<suma_de_cifras>:\n\tendbr64\n\txor    ecx,ecx\n\ttest   rdi,rdi\n\tje     <suma_de_cifras+0x62>\n\tmovabs r8,0xcccccccccccccccd\n\tcs nop WORD PTR [rax+rax*1+0x0]\n\tdata16 cs nop WORD PTR [rax+rax*1+0x0]\n\tdata16 cs nop WORD PTR [rax+rax*1+0x0]\n\tdata16 cs nop WORD PTR [rax+rax*1+0x0]\n\tmov    rax,rdi\n\tmov    rsi,rdi\n\tmul    r8\n\tshr    rdx,0x3\n\tlea    rax,[rdx+rdx*4]\n\tadd    rax,rax\n\tsub    rsi,rax\n\tadd    ecx,esi\n\tcmp    rdi,0x9\n\tmov    rdi,rdx\n\tja     <suma_de_cifras+0x40>\n\tmov    eax,ecx\n\tret\n\n",
+      "salida": "con-dividir\n<suma_de_cifras>:\n\tendbr64\n\tmov    rax,rdi\n\txor    ecx,ecx\n\tmov    esi,0xa\n\ttest   rax,rax\n\tje     <suma_de_cifras+0x1c>\n\txor    edx,edx\n\tdiv    rsi\n\tadd    ecx,edx\n\tjmp    <suma_de_cifras+0xe>\n\tmov    eax,ecx\n\tret\n\ncon-multiplicar\n<suma_de_cifras>:\n\tendbr64\n\txor    ecx,ecx\n\ttest   rdi,rdi\n\tje     <suma_de_cifras+0x62>\n\tmovabs r8,0xcccccccccccccccd\n\tmov    rax,rdi\n\tmov    rsi,rdi\n\tmul    r8\n\tshr    rdx,0x3\n\tlea    rax,[rdx+rdx*4]\n\tadd    rax,rax\n\tsub    rsi,rax\n\tadd    ecx,esi\n\tcmp    rdi,0x9\n\tmov    rdi,rdx\n\tja     <suma_de_cifras+0x40>\n\tmov    eax,ecx\n\tret\n\n",
       "errores": ""
     },
     {
@@ -40,7 +40,7 @@
       "orden": "for f in con-dividir con-multiplicar; do printf '%-16s' $f; valgrind --tool=callgrind --callgrind-out-file=/dev/null ./$f 2>&1 | sed -n 's/.*Collected : \\([0-9]*\\)/\\1 instrucciones/p'; done",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "con-dividir     63678689 instrucciones\ncon-multiplicar 109667245 instrucciones\n",
+      "salida": "con-dividir     63678689 instrucciones\ncon-multiplicar 109667212 instrucciones\n",
       "errores": ""
     },
     {
@@ -48,7 +48,7 @@
       "orden": "for f in con-dividir con-multiplicar; do printf '%-16s' $f; ./$f; done",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "con-dividir     1.95 ns por cifra, total 22500\ncon-multiplicar 0.97 ns por cifra, total 22500\n",
+      "salida": "con-dividir     1.93 ns por cifra, total 22500\ncon-multiplicar 0.96 ns por cifra, total 22500\n",
       "errores": ""
     }
   ]

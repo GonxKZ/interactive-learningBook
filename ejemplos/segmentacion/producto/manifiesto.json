@@ -19,11 +19,22 @@
     {
       "id": "bucles",
       "titulo": "Los dos bucles, en ensamblador",
-      "orden": "for f in en_fila en_cuatro_filas; do objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=$f producto | sed -n \"/^<$f>:/,/ret/p\"; echo; done",
+      "orden": "for f in en_fila en_cuatro_filas; do objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=$f producto | sed -n \"/^<$f>:/,/ret/p\" | grep -v nop; echo; done",
       "espera": {
         "clase": "exito",
         "salida": {
           "contiene": "imul"
+        }
+      }
+    },
+    {
+      "id": "otras-opciones",
+      "titulo": "Lo mismo con otras opciones y con otro compilador",
+      "orden": "for con in 'gcc -O2' 'gcc -O3' 'clang -O2'; do echo \"$con\"; $con -std=c23 producto.c -o otro && ./otro; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang -O2"
         }
       }
     }

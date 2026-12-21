@@ -304,7 +304,7 @@ En la condición de un `si` y en los límites de un `para`, la primera `{` empie
 Rodea la estructura con paréntesis.
 [Poner los paréntesis]
 
-(llave-de-estructura) Error de sintaxis en la línea 1, columna 31. Aquí la llave abre el bloque; si `con {…}` es una estructura, ponla entre paréntesis.
+(llave-de-estructura) Error de sintaxis en la línea 1, columna 31. Aquí la llave abre el bloque; si `p con {…}` es una estructura, ponla entre paréntesis.
 1 | fn f(p: Particula) { si p con { x: 1.0 }.x > 0.0 {} }
                                   ^
 En la condición de un `si` y en los límites de un `para`, la primera `{` empieza el bloque. Rust tiene la misma regla.
@@ -399,14 +399,22 @@ Usa `para` con las vueltas que hagan falta como mucho, y un `si` dentro: `para i
 Quita el `=` y suma uno al final: `0..4` recorre 0, 1, 2 y 3.
 
 (demasiado-anidado) Error de sintaxis en la línea 1, columna 207. Aquí hay más de 200 niveles, unos dentro de otros.
-1 | sea a = ((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((1))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))));
-                                                                                                                                                                                                                  ^
+1 | sea a = ((((((((((((((((((((((((((((…
+^…
 El analizador se llama a sí mismo en cada nivel. Sin un límite, un programa podría agotar la pila del propio compilador.
 Guarda una parte en un nombre con `sea`, o llévala a otra función.
 
-(demasiados) Error de sintaxis en la línea 1, columna 12. Aq…
+(demasiados) Error de sintaxis en la línea 1, columna 12. Aquí hay más de 255 argumentos.
+1 | sea a = abs(0, 1, 2, 3, 4, 5, 6, 7, …
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…
+La máquina virtual guarda cuántos son en un solo byte.
+Reúnelos en una estructura.
 
-(demasiados) Error de sintaxis en la línea 1, columna 5. Aqu…
+(demasiados) Error de sintaxis en la línea 1, columna 5. Aquí hay más de 255 parámetros.
+1 | fn f(a0: Ent, a1: Ent, a2: Ent, a3: …
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…
+La máquina virtual guarda cuántos son en un solo byte.
+Reúnelos en una estructura.
 
 (sin-declarar) Error de nombres en la línea 1, columna 9. `b` no está declarado aquí.
 1 | sea a = b;
@@ -517,7 +525,7 @@ Copia su valor en una variable tuya: `var otra = RADIO;`.
 1 | fn f() { texto = 1; }
              ^^^^^
 Es una función que ya viene con L.
-Copia su valor en una variable tuya: `var otra = texto;`.
+Declara una variable tuya con otro nombre.
 
 (tipo-sin-declarar) Error de tipos en la línea 1, columna 8. No hay ningún tipo `float`.
 1 | sea a: float = 1.0;

@@ -932,7 +932,8 @@ class Analizador {
     const llave = this.ficha.tramo;
     const { elementos: campos, cierre } = this.inicializadores();
     const tramo = unirTramos(base.tramo, cierre);
-    if (!conLlaves) this.anotar(llaveDeEstructura('con {…}', llave, tramo));
+    const deQue = base.clase === 'identificador' ? base.nombre : '…';
+    if (!conLlaves) this.anotar(llaveDeEstructura(`${deQue} con {…}`, llave, tramo));
     return this.anadir({ clase: 'con', id: this.numero(), base, campos, tramo });
   }
 }

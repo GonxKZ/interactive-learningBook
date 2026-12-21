@@ -105,9 +105,11 @@ export const noCambia = (
     mensaje: `A ${codigo(nombre)} no se le puede dar otro valor.`,
     motivo: PORQUE_NO_CAMBIA[fijo],
     sugerencia:
-      palabra === null
-        ? `Copia su valor en una variable tuya: \`var otra = ${nombre};\`.`
-        : `Declara ${codigo(nombre)} con \`var\`.`,
+      palabra !== null
+        ? `Declara ${codigo(nombre)} con \`var\`.`
+        : fijo === 'nativa'
+          ? 'Declara una variable tuya con otro nombre.'
+          : `Copia su valor en una variable tuya: \`var otra = ${nombre};\`.`,
     tramo,
     relacionado:
       declaracion === null ? null : { tramo: declaracion, texto: `Aquí se declara ${codigo(nombre)}.` },

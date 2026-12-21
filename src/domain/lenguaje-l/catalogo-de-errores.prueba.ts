@@ -5,7 +5,13 @@ import { analizar } from './analisis.ts';
 import { aplicarArreglo, escribirError } from './errores.ts';
 
 /** Los programas enormes del catálogo no aportan nada al leerlo. */
-const recortado = (texto: string): string => (texto.length > 2000 ? `${texto.slice(0, 60)}…` : texto);
+const recortado = (texto: string): string =>
+  texto
+    .split('\n')
+    .map((linea) =>
+      /^\d+ \| .{200}|^ {100}|^ *\^{200}/u.test(linea) ? `${linea.trim().slice(0, 40)}…` : linea,
+    )
+    .join('\n');
 
 describe('cada error de L', () => {
   it.each(CATALOGO)('$codigo: $fuente', ({ codigo, fuente, arreglado }) => {

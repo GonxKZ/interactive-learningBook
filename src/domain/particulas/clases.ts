@@ -1,315 +1,175 @@
 /**
- * Extensión opcional de clases y campos fríos sobre el modelo base «P», pensada para el
- * laboratorio 10 (`cinco-arquitecturas`) y el volumen 7.
+ * Partículas con clase: chispas, humo, metralla y brasas sobre el mismo modelo.
  *
- * No altera el modelo base: con todas las partículas en clase `chispa` y fuerzas activas, cada
- * operación coincide bit a bit con `modelo.ts` y produce el mismo SHA-256. El campo `frio` nunca
- * se lee durante el paso físico, de modo que ampliarlo cambia la memoria tocada por las
- * arquitecturas AoS sin mover un solo bit del estado.
+ * Todas suman las fuerzas igual y se diferencian en cuatro números al moverse. La chispa es la partícula
+ * del modelo: una caja con solo chispas tiene la misma huella que `modelo.ts` en cualquier paso. Las
+ * mismas reglas están en C++ en `ejemplos/particulas/con-clase/particulas.cpp`.
  */
+import { f32 } from './binario32.ts';
 import {
-  calcularFuerzasRejilla,
+  calcularFuerzas,
   CONSTANTES_P,
   crearEstadoInicial,
   huellaCanonico,
   ordenarPorCeldas,
   rebotar,
-  volcarCanonico,
+  repetir,
+  type EstadoCaja,
+  type Fuerza,
   type Particula,
   type Rejilla,
 } from './modelo.ts';
 
-const f32 = Math.fround;
-
-export const CLASES_BASE = ['chispa', 'humo', 'metralla'] as const;
-export type ClaseBase = (typeof CLASES_BASE)[number];
-
-export const CLASES_EXTENDIDAS = ['chispa', 'humo', 'metralla', 'brasa'] as const;
-export type ClaseExtendida = (typeof CLASES_EXTENDIDAS)[number];
-
+/**
+ * Lo que distingue a una clase. Los cuatro números son fracciones con denominador potencia de dos, que un
+ * `float` guarda sin redondear.
+ */
 export interface ReglaDeClase {
-  readonly id: string;
   readonly nombre: string;
   readonly descripcion: string;
-  /** Aceleración vertical en binario32 (positiva hacia abajo, negativa hacia arriba). */
+  /** Aceleración hacia abajo. Con un valor negativo, sube. */
   readonly gravedad: number;
-  /** Factor multiplicativo sobre la velocidad en cada paso (1 = sin arrastre). */
+  /** Por cuánto se multiplica la velocidad en cada paso. Con 1, el aire no frena. */
   readonly arrastre: number;
-  /** Factor aplicado a la velocidad al rebotar en una pared (1 = elástico). */
+  /** Qué parte de la velocidad conserva al dar en una pared. */
   readonly restitucion: number;
-  /** Escala sobre la fuerza de repulsión entre vecinas (inverso de la masa). */
+  /** Por cuánto se multiplica lo que la empujan sus vecinas. Con 1/4 es como si pesara el cuádruple. */
   readonly escalaFuerza: number;
-  /** Bytes del estado propio que añade esta clase (útil para calcular tamaños de struct/variant). */
-  readonly bytesEstadoPropio: number;
 }
 
-/**
- * Constantes diádicas exactas en binario32 para que las cinco arquitecturas en C++ (compiladas
- * con `-ffp-contract=off`) y el motor en TypeScript den la misma huella SHA-256 en cada fotograma.
- */
-export const REGLAS_DE_CLASE: Readonly<Record<ClaseExtendida, ReglaDeClase>> = {
+export const REGLAS_DE_CLASE = {
   chispa: {
-    id: 'chispa',
     nombre: 'Chispa',
-    descripcion: 'Ligera y elástica: cae con la gravedad base y rebota sin perder velocidad',
+    descripcion: 'La partícula del modelo: cae con la gravedad de siempre y rebota sin perder velocidad.',
     gravedad: CONSTANTES_P.GRAVEDAD,
     arrastre: 1,
     restitucion: 1,
     escalaFuerza: 1,
-    bytesEstadoPropio: 4,
   },
   humo: {
-    id: 'humo',
     nombre: 'Humo',
-    descripcion: 'Flota hacia arriba, el aire la frena cada paso y rebota despacio en el techo',
-    gravedad: -0.5,
+    descripcion: 'Sube despacio, el aire lo frena y, al dar en una pared, pierde la mitad de la velocidad.',
+    gravedad: -1 / 2,
     arrastre: 127 / 128,
-    restitucion: 0.5,
+    restitucion: 1 / 2,
     escalaFuerza: 1,
-    bytesEstadoPropio: 8,
   },
   metralla: {
-    id: 'metralla',
     nombre: 'Metralla',
-    descripcion:
-      'Pesada: cae cuatro veces más deprisa, casi no la desvían otras y pierde un cuarto al rebotar',
+    descripcion: 'Cae cuatro veces más deprisa que una chispa y sus vecinas la desvían la cuarta parte.',
     gravedad: 4,
     arrastre: 1,
-    restitucion: 0.75,
-    escalaFuerza: 0.25,
-    bytesEstadoPropio: 16,
+    restitucion: 3 / 4,
+    escalaFuerza: 1 / 4,
   },
   brasa: {
-    id: 'brasa',
     nombre: 'Brasa',
-    descripcion: 'Cuarta clase extensible: cae despacio con arrastre suave y rebote amortiguado',
-    gravedad: 0.25,
+    descripcion: 'Cae despacio, con un poco de freno, y casi no pierde velocidad al rebotar.',
+    gravedad: 1 / 4,
     arrastre: 255 / 256,
-    restitucion: 0.875,
-    escalaFuerza: 0.5,
-    bytesEstadoPropio: 12,
+    restitucion: 7 / 8,
+    escalaFuerza: 1 / 2,
   },
-};
+} as const satisfies Readonly<Record<string, ReglaDeClase>>;
 
-/** Datos que solo necesita el dibujo o la depuración: el paso físico nunca los lee. */
-export interface DatosFrios {
-  readonly color: number;
-  readonly edad: number;
-  readonly bytesExtra: number;
-}
+export type ClaseDeParticula = keyof typeof REGLAS_DE_CLASE;
+
+/** Las tres del laboratorio 10, en el orden en que se reparten. La brasa es la cuarta, la que se añade. */
+export const TRES_CLASES = ['chispa', 'humo', 'metralla'] as const satisfies readonly ClaseDeParticula[];
+export const CUATRO_CLASES = [...TRES_CLASES, 'brasa'] as const satisfies readonly ClaseDeParticula[];
 
 export interface ParticulaConClase extends Particula {
-  readonly clase: string;
-  readonly brillo: number;
-  readonly frio: DatosFrios;
+  readonly clase: ClaseDeParticula;
+}
+
+export interface CajaConClases extends Omit<EstadoCaja, 'particulas' | 'rejilla'> {
+  readonly clases: readonly ClaseDeParticula[];
+  /** Si es falso, las partículas se atraviesan y no hace falta rejilla. */
+  readonly conFuerzas: boolean;
+  readonly particulas: readonly ParticulaConClase[];
+  readonly rejilla: Rejilla<ParticulaConClase> | null;
 }
 
 export interface ConfiguracionConClases {
   readonly cuantas: number;
   readonly semilla: number;
-  readonly clasesActivas?: readonly string[];
-  readonly reglas?: Readonly<Record<string, ReglaDeClase>>;
-  readonly bytesFriosExtra?: number;
-  readonly conFuerzas?: boolean;
-}
-
-export interface EstadoConClases {
-  readonly cuantas: number;
-  readonly lado: number;
-  readonly celdasPorLado: number;
-  readonly semilla: number;
-  readonly paso: number;
+  /** Se reparten por turnos: la partícula `id` es de la clase `id % clases.length`. */
+  readonly clases: readonly [ClaseDeParticula, ...ClaseDeParticula[]];
   readonly conFuerzas: boolean;
-  readonly clasesActivas: readonly string[];
-  readonly reglas: Readonly<Record<string, ReglaDeClase>>;
-  readonly particulas: readonly ParticulaConClase[];
-  readonly rejilla: Rejilla | null;
 }
 
-function resolverRegla(reglas: Readonly<Record<string, ReglaDeClase>>, id: string): ReglaDeClase {
-  const regla = reglas[id];
-  if (regla === undefined) {
-    throw new RangeError(`Clase de partícula desconocida: «${id}»`);
-  }
-  return regla;
+/** Las mismas posiciones y velocidades que `crearEstadoInicial`, con una clase para cada partícula. */
+export function crearCajaConClases({
+  cuantas,
+  semilla,
+  clases,
+  conFuerzas,
+}: ConfiguracionConClases): CajaConClases {
+  const base = crearEstadoInicial(cuantas, semilla);
+  const particulas = base.particulas.map((p) => ({ ...p, clase: clases[p.id % clases.length] ?? clases[0] }));
+  return { ...base, clases, conFuerzas, particulas, rejilla: null };
 }
 
-function rebotarConRestitucion(
+function moverEje(
   x: number,
-  v: number,
-  lado: number,
-  restitucion: number,
-): { readonly x: number; readonly v: number; readonly reboto: boolean } {
-  if (restitucion === 1) return rebotar(x, v, lado);
-  let pos = f32(x);
-  let vel = f32(v);
-  let reboto = false;
-  if (pos < 0) {
-    pos = f32(-pos);
-    vel = f32(f32(-vel) * restitucion);
-    reboto = true;
-  }
-  if (pos > lado) {
-    pos = f32(f32(lado + lado) - pos);
-    vel = f32(f32(-vel) * restitucion);
-    reboto = true;
-  }
-  return { x: pos, v: vel, reboto };
-}
-
-function integrarUna(
-  p: ParticulaConClase,
-  fx: number,
-  fy: number,
-  lado: number,
+  velocidad: number,
+  aceleracion: number,
   regla: ReglaDeClase,
+  lado: number,
+): { readonly x: number; readonly v: number } {
+  const v = f32(f32(velocidad + f32(aceleracion * CONSTANTES_P.DT)) * regla.arrastre);
+  const eje = rebotar(f32(x + f32(v * CONSTANTES_P.DT)), v, lado);
+  return eje.reboto ? { x: eje.x, v: f32(eje.v * regla.restitucion) } : eje;
+}
+
+/** Como `integrar`, con los cuatro números de su clase. Con los de la chispa hace las mismas cuentas. */
+export function integrarConClase(
+  { sobre: p, fx, fy }: Fuerza<ParticulaConClase>,
+  lado: number,
 ): ParticulaConClase {
-  const fxEf = regla.escalaFuerza === 1 ? fx : f32(fx * regla.escalaFuerza);
-  const fyEf = regla.escalaFuerza === 1 ? fy : f32(fy * regla.escalaFuerza);
-  let vx = f32(p.vx + f32(fxEf * CONSTANTES_P.DT));
-  let vy = f32(p.vy + f32(f32(fyEf - regla.gravedad) * CONSTANTES_P.DT));
-  if (regla.arrastre !== 1) {
-    vx = f32(vx * regla.arrastre);
-    vy = f32(vy * regla.arrastre);
-  }
-  const xNueva = f32(p.x + f32(vx * CONSTANTES_P.DT));
-  const yNueva = f32(p.y + f32(vy * CONSTANTES_P.DT));
-  const rx = rebotarConRestitucion(xNueva, vx, lado, regla.restitucion);
-  const ry = rebotarConRestitucion(yNueva, vy, lado, regla.restitucion);
-  const brillo = rx.reboto || ry.reboto ? 1 : f32(p.brillo * (127 / 128));
-  // `p.frio` no se lee ni se modifica durante el paso físico.
-  return { id: p.id, x: rx.x, y: ry.x, vx: rx.v, vy: ry.v, clase: p.clase, brillo, frio: p.frio };
+  const regla = REGLAS_DE_CLASE[p.clase];
+  const enX = moverEje(p.x, p.vx, f32(fx * regla.escalaFuerza), regla, lado);
+  const enY = moverEje(p.y, p.vy, f32(f32(fy * regla.escalaFuerza) - regla.gravedad), regla, lado);
+  return { ...p, x: enX.x, y: enY.x, vx: enX.v, vy: enY.v };
 }
 
-/** Crea el estado inicial con clases repartidas en rotación por identificador y campos fríos. */
-export function crearEstadoConClases(config: ConfiguracionConClases): EstadoConClases {
-  const clasesActivas = config.clasesActivas ?? [...CLASES_BASE];
-  const reglas = config.reglas ?? REGLAS_DE_CLASE;
-  const bytesFriosExtra = config.bytesFriosExtra ?? 0;
-  const conFuerzas = config.conFuerzas ?? true;
-
-  if (clasesActivas.length === 0) {
-    throw new RangeError('Debe haber al menos una clase activa de partícula');
-  }
-  for (const id of clasesActivas) resolverRegla(reglas, id);
-  if (!Number.isInteger(bytesFriosExtra) || bytesFriosExtra < 0) {
-    throw new RangeError(`bytesFriosExtra debe ser un entero no negativo (recibido ${bytesFriosExtra})`);
-  }
-
-  const base = crearEstadoInicial(config.cuantas, config.semilla);
-  const particulas: ParticulaConClase[] = base.particulas.map((p, indice) => {
-    const clase = clasesActivas[indice % clasesActivas.length] ?? 'chispa';
-    return {
-      ...p,
-      clase,
-      brillo: 1,
-      frio: { color: (p.id * 2654435761) >>> 0, edad: 0, bytesExtra: bytesFriosExtra },
-    };
-  });
-
-  return {
-    cuantas: base.cuantas,
-    lado: base.lado,
-    celdasPorLado: base.celdasPorLado,
-    semilla: base.semilla,
-    paso: 0,
-    conFuerzas,
-    clasesActivas: [...clasesActivas],
-    reglas,
-    particulas,
-    rejilla: null,
-  };
-}
-
-function calcularFuerzasConClases(estado: EstadoConClases): {
-  readonly ordenadas: readonly ParticulaConClase[];
-  readonly fx: readonly number[];
-  readonly fy: readonly number[];
-  readonly rejilla: Rejilla | null;
+function fuerzasDeLaCaja(caja: CajaConClases): {
+  readonly rejilla: Rejilla<ParticulaConClase> | null;
+  readonly fuerzas: readonly Fuerza<ParticulaConClase>[];
 } {
-  if (!estado.conFuerzas) {
-    const ceros = Array.from({ length: estado.particulas.length }, () => 0);
-    return { ordenadas: estado.particulas, fx: ceros, fy: ceros, rejilla: null };
+  if (!caja.conFuerzas) {
+    return { rejilla: null, fuerzas: caja.particulas.map((sobre) => ({ sobre, fx: 0, fy: 0 })) };
   }
-  const rejilla = ordenarPorCeldas(estado.particulas, estado.celdasPorLado);
-  const mapa = new Map(estado.particulas.map((p) => [p.id, p]));
-  const ordenadas: ParticulaConClase[] = [];
-  for (const p of rejilla.ordenadas) {
-    const completa = mapa.get(p.id);
-    if (completa !== undefined) ordenadas.push(completa);
-  }
-  const { fx, fy } = calcularFuerzasRejilla(rejilla.ordenadas, rejilla.inicio, estado.celdasPorLado);
-  return { ordenadas, fx, fy, rejilla };
+  const rejilla = ordenarPorCeldas(caja.particulas, caja.celdasPorLado);
+  return { rejilla, fuerzas: calcularFuerzas(rejilla) };
 }
 
-/** Avanza un paso despachando partícula a partícula según su clase (modelo de referencia para OOP/vtable/variant). */
-export function avanzarConClases(estado: EstadoConClases): EstadoConClases {
-  const { ordenadas, fx, fy, rejilla } = calcularFuerzasConClases(estado);
-  const fxVista = new DataView(new ArrayBuffer(fx.length * 4));
-  const fyVista = new DataView(new ArrayBuffer(fy.length * 4));
-  for (const [i, v] of fx.entries()) fxVista.setFloat32(i * 4, v, true);
-  for (const [i, v] of fy.entries()) fyVista.setFloat32(i * 4, v, true);
-
-  const siguientes = ordenadas.map((p, i) =>
-    integrarUna(
-      p,
-      fxVista.getFloat32(i * 4, true),
-      fyVista.getFloat32(i * 4, true),
-      estado.lado,
-      resolverRegla(estado.reglas, p.clase),
-    ),
-  );
-
-  return { ...estado, paso: estado.paso + 1, particulas: siguientes, rejilla };
+/** Un paso que mira la clase de cada partícula al llegar a ella, como los objetos con método virtual. */
+export function avanzarConClases(caja: CajaConClases): CajaConClases {
+  const { rejilla, fuerzas } = fuerzasDeLaCaja(caja);
+  const particulas = fuerzas.map((fuerza) => integrarConClase(fuerza, caja.lado));
+  return { ...caja, paso: caja.paso + 1, particulas, rejilla };
 }
 
 /**
- * Avanza un paso agrupando por clase antes de integrar (modelo de referencia para SoA por clase y ECS).
- * Produce la misma huella SHA-256 que `avanzarConClases`.
+ * Un paso que mueve primero todas las de una clase y después todas las de la siguiente, como los arrays por
+ * clase y los ECS.
+ *
+ * Al acabar, cada partícula vuelve al sitio que tenía. Si se quedasen agrupadas por clase, el reparto en
+ * celdas del paso siguiente las encontraría en otro orden, sumaría las mismas fuerzas en otro orden y la
+ * huella ya no sería la misma.
  */
-export function avanzarConClasesPorClase(estado: EstadoConClases): EstadoConClases {
-  const { ordenadas, fx, fy, rejilla } = calcularFuerzasConClases(estado);
-  const fxVista = new DataView(new ArrayBuffer(fx.length * 4));
-  const fyVista = new DataView(new ArrayBuffer(fy.length * 4));
-  for (const [i, v] of fx.entries()) fxVista.setFloat32(i * 4, v, true);
-  for (const [i, v] of fy.entries()) fyVista.setFloat32(i * 4, v, true);
-
-  const grupos = new Map<string, { readonly p: ParticulaConClase; readonly i: number }[]>();
-  for (const clase of estado.clasesActivas) grupos.set(clase, []);
-  for (const [i, p] of ordenadas.entries()) {
-    const lista = grupos.get(p.clase);
-    if (lista !== undefined) lista.push({ p, i });
-  }
-
-  const siguientes: ParticulaConClase[] = [];
-  for (const [clase, elementos] of grupos) {
-    const regla = resolverRegla(estado.reglas, clase);
-    for (const { p, i } of elementos) {
-      siguientes.push(
-        integrarUna(p, fxVista.getFloat32(i * 4, true), fyVista.getFloat32(i * 4, true), estado.lado, regla),
-      );
-    }
-  }
-
-  return { ...estado, paso: estado.paso + 1, particulas: siguientes, rejilla };
+export function avanzarPorClases(caja: CajaConClases): CajaConClases {
+  const { rejilla, fuerzas } = fuerzasDeLaCaja(caja);
+  const enSuSitio = fuerzas.map((fuerza, sitio) => ({ fuerza, sitio }));
+  const particulas = [...new Set(caja.clases)]
+    .flatMap((clase) => enSuSitio.filter(({ fuerza }) => fuerza.sobre.clase === clase))
+    .map(({ fuerza, sitio }) => ({ movida: integrarConClase(fuerza, caja.lado), sitio }))
+    .toSorted((a, b) => a.sitio - b.sitio)
+    .map(({ movida }) => movida);
+  return { ...caja, paso: caja.paso + 1, particulas, rejilla };
 }
 
-/** Avanza `pasos` pasos consecutivos con clases. */
-export function avanzarConClasesPasos(estado: EstadoConClases, pasos: number): EstadoConClases {
-  if (!Number.isInteger(pasos) || pasos < 0) {
-    throw new RangeError(`El número de pasos debe ser un entero no negativo (recibido ${pasos})`);
-  }
-  let actual = estado;
-  for (let k = 0; k < pasos; k += 1) actual = avanzarConClases(actual);
-  return actual;
-}
-
-/** Volcado canónico (ordenado por identificador, bits de x, y, vx y vy), idéntico al modelo base. */
-export function volcarCanonicoConClases(particulas: readonly ParticulaConClase[]): string {
-  return volcarCanonico(particulas);
-}
-
-/** Huella SHA-256 del volcado canónico: invariante común entre las cinco arquitecturas de lab10. */
-export function huellaConClases(particulas: readonly ParticulaConClase[]): string {
-  return huellaCanonico(particulas);
+export function huellaConClases(caja: CajaConClases, pasos: number): string {
+  return huellaCanonico(repetir(caja, pasos, avanzarConClases).particulas);
 }

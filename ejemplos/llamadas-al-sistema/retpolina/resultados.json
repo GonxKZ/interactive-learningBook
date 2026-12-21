@@ -1,16 +1,20 @@
 {
   "id": "llamadas-al-sistema/retpolina",
-  "huella": "9087e15022a8cf055d30b84fde62068cc8640a9bdf7de62a10a660b50cb7382a",
+  "huella": "f7b265cc50a65198c47ac57a416b78fdba0844fd07491ccfe5b37e95943c3d3b",
   "huellas": {
-    "manifiesto": "a7eb5464c41ffde9844494ee538f600b538933e2ee21e20634df80c23bef24ff",
+    "manifiesto": "817987f3b567f4447b975014a3d1469b8b3ee168cc5fd43be059bbbd9edf8620",
     "archivos": [
       {
         "nombre": "llamar.c",
         "huella": "df6d7b3a3f39681a7aed02245d4a2859520f9ab3d6fcc07cc16573d172f57d3b"
+      },
+      {
+        "nombre": "coste.c",
+        "huella": "6187c51745f50fe65355e8cec351a78226637765803fa81221b8969efd30f1e2"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:14:58.961Z",
+  "ejecutado": "2026-12-21T23:18:29.862Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -32,6 +36,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "0000000000000000 <llamar>:\n   0:\tsub    $0x8,%rsp\n   4:\tmov    %rdi,%rax\n   7:\tmov    %rsi,%rdi\n   a:\tcall   f <llamar+0xf>\n   f:\tadd    $0x8,%rsp\n  13:\tadd    $0x1,%rax\n  17:\tret\n\nDisassembly of section .text.__x86_indirect_thunk_rax:\n\n0000000000000000 <__x86_indirect_thunk_rax>:\n   0:\tcall   c <__x86_indirect_thunk_rax+0xc>\n   5:\tpause\n   7:\tlfence\n   a:\tjmp    5 <__x86_indirect_thunk_rax+0x5>\n   c:\tmov    %rax,(%rsp)\n  10:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "coste",
+      "orden": "gcc -std=gnu23 -O2 -fcf-protection=none coste.c -o normal && gcc -std=gnu23 -O2 -fcf-protection=none -mindirect-branch=thunk coste.c -o defendida && echo \"normal: $(taskset -c 6 ./normal)\" && echo \"con retpolina: $(taskset -c 6 ./defendida)\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "normal: 1.3 ns por llamada\ncon retpolina: 6.1 ns por llamada\n",
       "errores": ""
     }
   ]

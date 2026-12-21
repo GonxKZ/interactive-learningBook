@@ -31,7 +31,7 @@
     {
       "id": "coste",
       "titulo": "Lo que tarda cada una",
-      "orden": "gcc -std=gnu23 -O2 coste.c -o normal && gcc -std=gnu23 -O2 -mindirect-branch=thunk coste.c -o defendida && echo \"normal: $(taskset -c 6 ./normal)\" && echo \"con retpolina: $(taskset -c 6 ./defendida)\"",
+      "orden": "gcc -std=gnu23 -O2 -fcf-protection=none coste.c -o normal && gcc -std=gnu23 -O2 -fcf-protection=none -mindirect-branch=thunk coste.c -o defendida && echo \"normal: $(taskset -c 6 ./normal)\" && echo \"con retpolina: $(taskset -c 6 ./defendida)\"",
       "espera": {
         "clase": "exito",
         "salida": {

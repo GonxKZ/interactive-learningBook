@@ -20,7 +20,7 @@ export interface AtributosDePieza {
   readonly 'data-cambiada': '' | undefined;
   /** Está unida por una relación con la pieza elegida. */
   readonly 'data-vecina': '' | undefined;
-  readonly role: 'button' | undefined;
+  readonly role: 'button' | 'group' | undefined;
   readonly tabIndex: 0 | -1 | undefined;
   /** El nombre y el valor que da `examinar`: «Hilo 1: dentro». */
   readonly 'aria-label': string | undefined;

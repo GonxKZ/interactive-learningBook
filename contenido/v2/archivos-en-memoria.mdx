@@ -390,7 +390,7 @@ Linux adivina por dónde vas a seguir, y a veces adivina mal. Cuando una lectura
 
 <Salida ejemplo="archivos-en-memoria/consejos" paso="saltos" />
 
-Con el consejo llegan las páginas que se piden y ninguna más. Salen 497 porque tres de los 500 saltos cayeron en páginas repetidas. Sin él llegan doce mil, casi 50 MiB leídos para usar 500 bytes, y se tarda tres veces más. Dado a destiempo, el mismo consejo sale caro. Esto es recorrer el archivo entero, de la primera página a la última:
+Con el consejo llegan las páginas que se piden y ninguna más. Salen 497 porque tres de los 500 saltos cayeron en páginas repetidas. Sin él llegan doce mil, casi 50 MiB leídos para usar 500 bytes, y se tarda más del doble. Dado a destiempo, el mismo consejo sale caro. Esto es recorrer el archivo entero, de la primera página a la última:
 
 <Salida ejemplo="archivos-en-memoria/consejos" paso="en-orden" />
 

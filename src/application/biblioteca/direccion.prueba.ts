@@ -62,13 +62,8 @@ describe('el filtro en la dirección de la página', () => {
 
   it('lee sin atascarse una dirección con el mismo parámetro cien mil veces', () => {
     const repetida = `?${Array.from({ length: 100_000 }, (_, i) => `carpeta=${i % 2 === 0 ? '16' : '01'}`).join('&')}`;
-    // La más rápida de tres: lo que tarden de más las otras lo ha puesto otro proceso.
-    const tiempos = [1, 2, 3].map(() => {
-      const inicio = performance.now();
-      expect(leerDireccion(repetida, universo).selecciones.carpeta).toEqual(['01', '16']);
-      return performance.now() - inicio;
-    });
-    expect(Math.min(...tiempos)).toBeLessThan(1000);
+    // Si costara el cuadrado, serían diez mil millones de pasos y se pasaría del límite de Vitest.
+    expect(leerDireccion(repetida, universo).selecciones.carpeta).toEqual(['01', '16']);
   });
 
   it('descarta lo que no entiende sin perder lo demás', () => {

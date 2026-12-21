@@ -1,0 +1,37 @@
+{
+  "id": "_modelos/carrera-entre-hilos",
+  "huella": "8a64a2d36b6a8eabcaa4149a2ee2f077ccc94f63840b1d22f1af3f473221d16b",
+  "huellas": {
+    "manifiesto": "cdf86a552548b5d7c816aefd28e8f9f0e94158ae02ddafcc372c2769ff428960",
+    "archivos": [
+      {
+        "nombre": "carrera.cpp",
+        "huella": "87693da491d4a0b9eaf5a303baa854a0fb0e1879c6166fa3052f0c50bb840307"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T03:10:47.173Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-detector",
+      "orden": "g++ -std=c++23 -O0 -pthread carrera.cpp -o carrera && ./carrera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "total: 200000\n",
+      "errores": ""
+    },
+    {
+      "id": "con-detector",
+      "orden": "g++ -std=c++23 -g -O1 -fsanitize=thread -pthread carrera.cpp -o carrera && ./carrera",
+      "codigoDeSalida": 66,
+      "senal": null,
+      "salida": "total: 200000\n",
+      "errores": "==================\nWARNING: ThreadSanitizer: data race (pid=‹pid›)\n  Read of size 4 at ‹A› by thread T2:\n    #0 sumar() carrera.cpp:8 (carrera+0x13aa) (BuildId: 57b65ccb99fe0c6dccda6f19c86304ed80dc10f0)\n    #1 void std::__invoke_impl<void, void (*)()>(std::__invoke_other, void (*&&)()) /usr/include/c++/15/bits/invoke.h:63 (carrera+0x1565) (BuildId: 57b65ccb99fe0c6dccda6f19c86304ed80dc10f0)\n    #2 std::__invoke_result<void (*)()>::type std::__invoke<void (*)()>(void (*&&)()) /usr/include/c++/15/bits/invoke.h:98 (carrera+0x1565)\n    #3 void std::thread::_Invoker<std::tuple<void (*)()> >::_M_invoke<0ul>(std::_Index_tuple<0ul>) /usr/include/c++/15/bits/std_thread.h:303 (carrera+0x1565)\n    #4 std::thread::_Invoker<std::tuple<void (*)()> >::operator()() /usr/include/c++/15/bits/std_thread.h:310 (carrera+0x1565)\n    #5 std::thread::_State_impl<std::thread::_Invoker<std::tuple<void (*)()> > >::_M_run() /usr/include/c++/15/bits/std_thread.h:255 (carrera+0x1565)\n    #6 <null> <null> (libstdc++.so.6+0xf5ef8) (BuildId: 3a7a8c6bd922e6314edb7a710fdc0293265c2c42)\n\n  Previous write of size 4 at ‹A› by thread T1:\n    #0 sumar() carrera.cpp:8 (carrera+0x13d4) (BuildId: 57b65ccb99fe0c6dccda6f19c86304ed80dc10f0)\n    #1 void std::__invoke_impl<void, void (*)()>(std::__invoke_other, void (*&&)()) /usr/include/c++/15/bits/invoke.h:63 (carrera+0x1565) (BuildId: 57b65ccb99fe0c6dccda6f19c86304ed80dc10f0)\n    #2 std::__invoke_result<void (*)()>::type std::__invoke<void (*)()>(void (*&&)()) /usr/include/c++/15/bits/invoke.h:98 (carrera+0x1565)\n    #3 void std::thread::_Invoker<std::tuple<void (*)()> >::_M_invoke<0ul>(std::_Index_tuple<0ul>) /usr/include/c++/15/bits/std_thread.h:303 (carrera+0x1565)\n    #4 std::thread::_Invoker<std::tuple<void (*)()> >::operator()() /usr/include/c++/15/bits/std_thread.h:310 (carrera+0x1565)\n    #5 std::thread::_State_impl<std::thread::_Invoker<std::tuple<void (*)()> > >::_M_run() /usr/include/c++/15/bits/std_thread.h:255 (carrera+0x1565)\n    #6 <null> <null> (libstdc++.so.6+0xf5ef8) (BuildId: 3a7a8c6bd922e6314edb7a710fdc0293265c2c42)\n\n  Location is global 'total' of size 4 at ‹A› (carrera+0x4154)\n\n  Thread T2 (tid=‹tid›, running) created by main thread at:\n    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1078 (libtsan.so.2+0x5cb02) (BuildId: 66d37dc704b813df6c813b77217284deb43a0042)\n    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xf5ff0) (BuildId: 3a7a8c6bd922e6314edb7a710fdc0293265c2c42)\n    #2 main carrera.cpp:16 (carrera+0x1426) (BuildId: 57b65ccb99fe0c6dccda6f19c86304ed80dc10f0)\n\n  Thread T1 (tid=‹tid›, finished) created by main thread at:\n    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1078 (libtsan.so.2+0x5cb02) (BuildId: 66d37dc704b813df6c813b77217284deb43a0042)\n    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xf5ff0) (BuildId: 3a7a8c6bd922e6314edb7a710fdc0293265c2c42)\n    #2 main carrera.cpp:15 (carrera+0x1415) (BuildId: 57b65ccb99fe0c6dccda6f19c86304ed80dc10f0)\n\nSUMMARY: ThreadSanitizer: data race carrera.cpp:8 in sumar()\n==================\nThreadSanitizer: reported 1 warnings\n"
+    }
+  ]
+}

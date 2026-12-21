@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="auditoria-espera" content="referencia-rota" />
+    <title>Rota: referencias a elementos que no existen</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        font: 16px/1.5 sans-serif;
+        color: #1a1a1a;
+        background: #fff;
+      }
+      main {
+        max-width: 60ch;
+      }
+      .abrir {
+        min-width: 44px;
+        min-height: 44px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p>Este botón abre una ficha.</p>
+      <button type="button" class="abrir" aria-describedby="no-existe">Abrir</button>
+      <p>Vuelve al <a href="#principio">principio</a> del capítulo.</p>
+    </main>
+  </body>
+</html>

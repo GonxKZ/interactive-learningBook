@@ -50,7 +50,7 @@ Los argumentos no siempre pasan por la pila. <Epi c="abi">En System V, el primer
 
 Enlazan con otro capítulo, si se quiere en un apartado concreto, y con un momento de la historia. El identificador de un capítulo es su nombre; el número se calcula y lo añade el componente.
 
-El de un apartado es su titular en minúsculas, con guiones en lugar de espacios, sin signos y con sus tildes: «Quién avisa, y cuándo» es `quién-avisa-y-cuándo`. Es el mismo que sale en la barra de direcciones al pulsar el titular.
+El de un apartado es su titular en minúsculas, con guiones en lugar de espacios, sin signos y con sus tildes: «Quién avisa, y cuándo» es `quién-avisa-y-cuándo`.
 
 ```mdx
 Lo desmontamos en <C id="procesos" a="copia-en-escritura">copia en escritura</C>.

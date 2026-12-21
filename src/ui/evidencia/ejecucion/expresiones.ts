@@ -8,7 +8,7 @@
  * bueno el origen que, calculado, da exactamente el valor que el depurador vio después.
  */
 import type { DatoEnMemoria } from '#dominio/evidencia/evidencia.ts';
-import { destinoDe, esTexto } from './memoria.ts';
+import { destinoDe, esTexto, mismoSitio } from './memoria.ts';
 import type { Memoria } from './memoria.ts';
 
 export interface Simbolo {
@@ -56,7 +56,8 @@ export function trocear(linea: string): readonly Simbolo[] {
 
 /** Lo que vale una expresión, o un valor suelto, para poder compararlo con lo que hay en la memoria. */
 export type Valor =
-  | { readonly clase: 'numero'; readonly numero: number }
+  /** Con `real`, dividir no redondea. */
+  | { readonly clase: 'numero'; readonly numero: number; readonly real?: true }
   /** `null` es el puntero nulo; si no, la letra de su dirección y lo que señala, cuando se sabe. */
   | { readonly clase: 'puntero'; readonly apuntaA: string | null; readonly letra: string | null };
 
@@ -75,6 +76,7 @@ export interface Resultado {
   readonly direccion?: true;
 }
 
+const REAL = /\b(?:float|double|f32|f64)\b/u;
 const NULOS = new Set(['NULL', 'nullptr', 'null', 'None', 'nil']);
 const LOGICOS: Readonly<Record<string, number>> = { true: 1, false: 0, True: 1, False: 0 };
 const ESCAPES: Readonly<Record<string, number>> = { n: 10, t: 9, r: 13, '0': 0, '\\': 92, "'": 39, '"': 34 };
@@ -88,12 +90,20 @@ function numeroDe(texto: string): number | null {
 function caracterDe(texto: string): number | null {
   const dentro = texto.slice(1, -1);
   if (dentro.startsWith('\\')) return ESCAPES[dentro.slice(1)] ?? null;
-  const puntos = [...dentro];
-  return puntos.length === 1 ? (puntos[0]?.codePointAt(0) ?? null) : null;
+  const punto = dentro.codePointAt(0);
+  return punto !== undefined && String.fromCodePoint(punto) === dentro ? punto : null;
+}
+
+function cifra(numero: number, real: boolean): Valor {
+  return real ? { clase: 'numero', numero, real } : { clase: 'numero', numero };
 }
 
 /** Lo que vale un dato grabado: «65 'A'» es 65, «true» es 1, «‹B›» es una dirección. */
-export function valorDeDato({ valor, apuntaA }: Pick<DatoEnMemoria, 'valor' | 'apuntaA'>): Valor | null {
+export function valorDeDato({
+  valor,
+  apuntaA,
+  tipo = '',
+}: Pick<DatoEnMemoria, 'valor' | 'apuntaA'> & { readonly tipo?: string }): Valor | null {
   if (apuntaA !== null || valor.startsWith('‹')) {
     return { clase: 'puntero', apuntaA, letra: valor.startsWith('‹') ? valor : null };
   }
@@ -101,29 +111,24 @@ export function valorDeDato({ valor, apuntaA }: Pick<DatoEnMemoria, 'valor' | 'a
   const logico = LOGICOS[valor];
   if (logico !== undefined) return { clase: 'numero', numero: logico };
   const numero = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?(?=$| ')/iu.exec(valor)?.[0];
-  return numero === undefined ? null : { clase: 'numero', numero: Number(numero) };
+  return numero === undefined ? null : cifra(Number(numero), /[.e]/iu.test(numero) || REAL.test(tipo));
 }
 
 export function esNulo(valor: Valor): boolean {
   return valor.clase === 'puntero' && valor.apuntaA === null && valor.letra === null;
 }
 
-/** Un array empieza donde su primer elemento, y un bloque, donde lo que guarda. */
-function mismoSitio(uno: string | null, otro: string | null): boolean {
-  const principio = (id: string): string => id.replace(/(?:\[0\])+$/u, '').replace(/\/0$/u, '');
-  return uno !== null && otro !== null && principio(uno) === principio(otro);
-}
-
-/** Si los dos dicen lo mismo. Ante la duda, no. */
-export function mismoValor(uno: Valor, otro: Valor): boolean {
+/** Si los dos dicen lo mismo en esa memoria. Ante la duda, no. */
+export function mismoValor(memoria: Memoria, uno: Valor, otro: Valor): boolean {
   if (uno.clase === 'numero' && otro.clase === 'numero') return uno.numero === otro.numero;
-  if (uno.clase !== 'puntero' || otro.clase !== 'puntero') {
-    // Un 0 escrito en el código es también el puntero nulo.
-    const [numero, puntero] = uno.clase === 'numero' ? [uno, otro] : [otro, uno];
-    return numero.clase === 'numero' && numero.numero === 0 && esNulo(puntero);
+  if (uno.clase === 'puntero' && otro.clase === 'puntero') {
+    if (uno.letra !== null && otro.letra !== null) return uno.letra === otro.letra;
+    if (uno.apuntaA === null || otro.apuntaA === null) return esNulo(uno) && esNulo(otro);
+    return mismoSitio(memoria, uno.apuntaA, otro.apuntaA);
   }
-  if (uno.letra !== null && otro.letra !== null) return uno.letra === otro.letra;
-  return mismoSitio(uno.apuntaA, otro.apuntaA) || (esNulo(uno) && esNulo(otro));
+  // Un 0 escrito en el código es también el puntero nulo.
+  const [numero, puntero] = uno.clase === 'numero' ? [uno, otro] : [otro, uno];
+  return numero.clase === 'numero' && numero.numero === 0 && esNulo(puntero);
 }
 
 /** Un sitio de la memoria al que se ha llegado por su nombre: `cabeza->siguiente`, `v[j - 1]`, `*a`. */
@@ -159,8 +164,8 @@ const PRECEDENCIA: Readonly<Record<string, number>> = {
   '%': 10,
 };
 
-function operar(signo: string, a: number, b: number): number | null {
-  const enteros = Number.isInteger(a) && Number.isInteger(b);
+function operar(signo: string, a: number, b: number, real: boolean): number | null {
+  const enteros = !real && Number.isInteger(a) && Number.isInteger(b);
   switch (signo) {
     case '+':
       return a + b;
@@ -189,10 +194,10 @@ function operar(signo: string, a: number, b: number): number | null {
 }
 
 /** Una comparación o un «y», o `null` si el signo es otra cosa o no se puede decidir. */
-function comparar(signo: string, a: Valor, b: Valor): boolean | null {
+function comparar(memoria: Memoria, signo: string, a: Valor, b: Valor): boolean | null {
   if (signo === '==' || signo === '!=') {
     const comparables = a.clase === 'numero' || b.clase === 'numero' || esNulo(a) || esNulo(b);
-    const iguales = mismoValor(a, b);
+    const iguales = mismoValor(memoria, a, b);
     // Dos direcciones que no se reconocen como la misma podrían serlo.
     return iguales || comparables ? iguales === (signo === '==') : null;
   }
@@ -302,7 +307,7 @@ class Lector {
 
   /** Aquello a lo que apunta un puntero, `desplazados` elementos más allá. */
   #seguir(resultado: Resultado | null, desplazados = 0): Parcial {
-    if (resultado === null || resultado.valor.clase !== 'puntero') return NADA;
+    if (resultado?.valor.clase !== 'puntero') return NADA;
     const { apuntaA } = resultado.valor;
     const fuentes = deCamino(resultado.fuentes);
     if (apuntaA === null) return NADA;
@@ -365,7 +370,7 @@ class Lector {
       if (numero === null) return NADA;
       return {
         clase: 'valor',
-        valor: { clase: 'numero', numero },
+        valor: cifra(numero, clase === 'numero' && !/^0x/iu.test(texto) && /[.eEfF]/u.test(texto)),
         fuentes: [{ clase: 'literal', texto, desde, hasta }],
       };
     }
@@ -456,7 +461,7 @@ class Lector {
       if (numero?.valor.clase !== 'numero') return NADA;
       return {
         clase: 'valor',
-        valor: { clase: 'numero', numero: signo * numero.valor.numero },
+        valor: { ...numero.valor, numero: signo * numero.valor.numero },
         fuentes: numero.fuentes,
       };
     }
@@ -490,13 +495,14 @@ class Lector {
   #combinar(signo: string, a: Resultado | null, b: Resultado | null): Parcial {
     if (a === null || b === null) return NADA;
     const fuentes = [...a.fuentes, ...b.fuentes];
-    const logico = comparar(signo, a.valor, b.valor);
+    const logico = comparar(this.#ambito.memoria, signo, a.valor, b.valor);
     if (logico !== null) {
       return { clase: 'valor', valor: { clase: 'numero', numero: logico ? 1 : 0 }, fuentes };
     }
     if (a.valor.clase === 'numero' && b.valor.clase === 'numero') {
-      const numero = operar(signo, a.valor.numero, b.valor.numero);
-      return numero === null ? NADA : { clase: 'valor', valor: { clase: 'numero', numero }, fuentes };
+      const real = a.valor.real === true || b.valor.real === true;
+      const numero = operar(signo, a.valor.numero, b.valor.numero, real);
+      return numero === null ? NADA : { clase: 'valor', valor: cifra(numero, real), fuentes };
     }
     if (a.valor.clase === 'puntero' && b.valor.clase === 'numero' && (signo === '+' || signo === '-')) {
       const sitio = this.#seguir(a, signo === '+' ? b.valor.numero : -b.valor.numero);
@@ -530,6 +536,7 @@ export function sitioDe(simbolos: readonly Simbolo[], ambito: Ambito): string | 
 /** Lo que calcula `x += y` con lo que había en `x`. */
 export function componer(signo: string, antes: Valor, resultado: Valor): Valor | null {
   if (antes.clase !== 'numero' || resultado.clase !== 'numero') return null;
-  const numero = operar(signo, antes.numero, resultado.numero);
-  return numero === null ? null : { clase: 'numero', numero };
+  const real = antes.real === true || resultado.real === true;
+  const numero = operar(signo, antes.numero, resultado.numero, real);
+  return numero === null ? null : cifra(numero, real);
 }

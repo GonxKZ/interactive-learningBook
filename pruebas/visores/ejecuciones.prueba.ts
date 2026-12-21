@@ -3,12 +3,16 @@ import type { DatoEnMemoria, InstanteDeEjecucion } from '#dominio/evidencia/evid
 import { evidenciaDePrueba } from './evidencia.ts';
 
 const EJECUCIONES = [
+  'ejecuciones/arbol',
   'ejecuciones/colgante',
+  'ejecuciones/copia',
   'ejecuciones/enredo',
   'ejecuciones/estaticas',
   'ejecuciones/lista',
   'ejecuciones/marcos',
+  'ejecuciones/orden',
   'ejecuciones/recursion',
+  'ejecuciones/sitio',
 ] as const;
 
 function contarPunteros(datos: readonly DatoEnMemoria[]): number {
@@ -60,5 +64,52 @@ describe('las ejecuciones reales grabadas con GDB', () => {
 
     const maxRegiones = Math.max(...estaticas.instantes.map((i) => i.regiones.length));
     expect(maxRegiones).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(EJECUCIONES)(
+    'en %s, cada marco ocupa su sitio de la pila, pegado al de quien lo llamó',
+    async (id) => {
+      const { instantes, desenlace } = await evidencia.ejecucion(id);
+      expect(desenlace).toEqual({ clase: 'termina', codigo: 0 });
+      for (const { hilos } of instantes) {
+        let borde = 0;
+        for (const { tramo, guardados = [], datos } of hilos.flatMap(({ pila }) => pila)) {
+          expect(tramo?.hasta).toBe(borde);
+          borde = tramo?.desde ?? Number.NaN;
+          const dentro = [...guardados, ...datos];
+          expect(
+            dentro.every(
+              (x) => x.desplazamiento >= borde && x.desplazamiento + x.bytes <= (tramo?.hasta ?? 0),
+            ),
+          ).toBe(true);
+          expect(guardados.at(-1)).toEqual({
+            registro: 'rip',
+            desplazamiento: (tramo?.hasta ?? 0) - 8,
+            bytes: 8,
+          });
+        }
+      }
+    },
+  );
+
+  it.each(EJECUCIONES)(
+    'en %s, el identificador de un marco no se repite cuando su llamada ha terminado',
+    async (id) => {
+      const { instantes } = await evidencia.ejecucion(id);
+      const terminados = new Set<string>();
+      let vivos = new Set<string>();
+      for (const { hilos } of instantes) {
+        const ahora = new Set(hilos.flatMap(({ pila }) => pila.map((marco) => marco.id)));
+        for (const uno of vivos) if (!ahora.has(uno)) terminados.add(uno);
+        expect([...ahora].filter((uno) => terminados.has(uno))).toEqual([]);
+        vivos = ahora;
+      }
+    },
+  );
+
+  it('malloc pone un bloque donde free dejó libre otro', async () => {
+    const { instantes } = await evidencia.ejecucion('ejecuciones/sitio');
+    const [primero, , tercero] = instantes.at(-1)?.dinamica ?? [];
+    expect(tercero?.desplazamiento).toBe(primero?.desplazamiento);
   });
 });

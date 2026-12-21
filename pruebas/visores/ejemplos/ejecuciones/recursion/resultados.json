@@ -1,7 +1,7 @@
 {
   "id": "ejecuciones/recursion",
-  "huella": "7b3c88d2a6bae573d66b33fcab692a16cd6dc3bdcdd2de39d2ec448dab40f61b",
-  "ejecutado": "2026-12-21T22:59:56.588Z",
+  "huella": "3df0c7c907bf815fd41994895f09c0a08e7971978e396da795b7b6aaf25334e3",
+  "ejecutado": "2026-12-21T23:08:16.193Z",
   "herramientas": {
     "gcc": "15.2.0"
   },

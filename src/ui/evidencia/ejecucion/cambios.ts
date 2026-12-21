@@ -193,8 +193,8 @@ function llamadasDe(
   );
 }
 
-function origenDe(resultado: Resultado | null, esperado: Valor | null): Origen | null {
-  if (resultado === null || esperado === null || !mismoValor(resultado.valor, esperado)) return null;
+function origenDe(memoria: Memoria, resultado: Resultado | null, esperado: Valor | null): Origen | null {
+  if (resultado === null || esperado === null || !mismoValor(memoria, resultado.valor, esperado)) return null;
   const { valor, fuentes, direccion } = resultado;
   if (direccion !== true && fuentes.length > 0) return { clase: 'fuentes', fuentes };
   return valor.clase === 'puntero' && valor.apuntaA !== null
@@ -208,6 +208,13 @@ function esCircular(origen: Origen, id: string): boolean {
     origen.clase === 'fuentes' &&
     origen.fuentes.every((fuente) => fuente.clase === 'dato' && fuente.id === id && !fuente.camino)
   );
+}
+
+/** El marco, el bloque o la región en que está lo que señala un puntero. */
+function contenedorDe(memoria: Memoria, apuntaA: string | null): string | null {
+  const destino = apuntaA === null ? null : destinoDe(memoria, apuntaA);
+  if (destino === null) return null;
+  return memoria.fichas.get(destino.id)?.contenedor.id ?? destino.id;
 }
 
 /** Cómo se guarda un byte de un texto en el que no ha escrito nadie. */
@@ -234,6 +241,7 @@ interface Paso {
   readonly candidatas: readonly Candidata[];
   /** La memoria de antes de la línea y, por si hace falta, la de después. */
   readonly ambitos: readonly Ambito[];
+  readonly despues: Memoria;
   readonly bloquesNuevos: readonly string[];
   readonly simbolos: readonly Simbolo[];
 }
@@ -316,7 +324,9 @@ export class Historia {
       // Lo global que solo ahora se ve (una cadena literal a la que apunta alguien) ya estaba ahí.
       if (previo === undefined && contenedor.clase === 'region') continue;
       const conValor = previo !== undefined && previo.estado !== 'sin-inicializar' ? previo : null;
-      escrituras.push(this.#escritura(dato, conValor, { candidatas, ambitos, bloquesNuevos, simbolos }));
+      escrituras.push(
+        this.#escritura(dato, conValor, { candidatas, ambitos, despues, bloquesNuevos, simbolos }),
+      );
     }
     return {
       linea: hilo.linea === null ? null : { archivo: hilo.archivo, numero: hilo.linea },
@@ -366,17 +376,18 @@ export class Historia {
       const bytes = bytesDistintos(antes?.representacion ?? null, dato.representacion);
       return { ...comun, bytes, origen: this.#origenDeTexto(dato, bytes, paso) };
     }
-    const bloque = dato.apuntaA?.split('/')[0] ?? '';
-    if (paso.bloquesNuevos.includes(bloque))
+    const bloque = contenedorDe(paso.despues, dato.apuntaA);
+    if (bloque !== null && paso.bloquesNuevos.includes(bloque)) {
       return { ...comun, bytes: [], origen: { clase: 'reserva', bloque } };
+    }
     return { ...comun, bytes: [], origen: this.#buscarOrigen(dato.id, valorDeDato(dato), paso) };
   }
 
-  #buscarOrigen(id: string, esperado: Valor | null, { candidatas, ambitos }: Paso): Origen {
+  #buscarOrigen(id: string, esperado: Valor | null, { candidatas, ambitos, despues }: Paso): Origen {
     for (const ambito of ambitos) {
       for (const candidata of candidatas) {
         if (candidata.id !== id) continue;
-        const origen = origenDe(candidata.calcular(ambito), esperado);
+        const origen = origenDe(despues, candidata.calcular(ambito), esperado);
         const vale = origen !== null && (ambito === ambitos[0] || !esCircular(origen, id));
         if (vale) return origen;
       }
@@ -450,13 +461,8 @@ export class Historia {
         simbolos.slice(vuelta + 1, hastaElFinal(simbolos, vuelta + 1)),
         this.#ambito(k),
       );
-      return resultado !== null && mismoValor(resultado.valor, esperado) ? resultado.fuentes : [];
+      return resultado !== null && mismoValor(memoria, resultado.valor, esperado) ? resultado.fuentes : [];
     }
     return [];
   }
-}
-
-/** Los identificadores que cambian de valor en un paso, para señalarlos. */
-export function escritos({ escrituras }: Cambios): ReadonlySet<string> {
-  return new Set(escrituras.map(({ id }) => id));
 }

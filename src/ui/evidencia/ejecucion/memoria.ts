@@ -15,7 +15,13 @@ import type {
 
 export type Contenedor =
   | { readonly clase: 'marco'; readonly id: string; readonly marco: MarcoDeLlamada; readonly hilo: string }
-  | { readonly clase: 'bloque'; readonly id: string; readonly bloque: BloqueDinamico }
+  /** `numero` es su orden de nacimiento, desde 1: los bloques nunca salen de la lista. */
+  | {
+      readonly clase: 'bloque';
+      readonly id: string;
+      readonly bloque: BloqueDinamico;
+      readonly numero: number;
+    }
   | { readonly clase: 'region'; readonly id: string; readonly region: RegionDeMemoria };
 
 export interface Ficha {
@@ -61,8 +67,9 @@ export function indexar(instante: InstanteDeEjecucion): Memoria {
     }
   }
   for (const region of instante.regiones) guardar({ clase: 'region', id: region.id, region }, region.datos);
-  for (const bloque of instante.dinamica)
-    guardar({ clase: 'bloque', id: bloque.id, bloque }, bloque.contenido);
+  for (const [lugar, bloque] of instante.dinamica.entries()) {
+    guardar({ clase: 'bloque', id: bloque.id, bloque, numero: lugar + 1 }, bloque.contenido);
+  }
 
   const memoria: Memoria = {
     instante,
@@ -74,7 +81,7 @@ export function indexar(instante: InstanteDeEjecucion): Memoria {
   return memoria;
 }
 
-/** Un puntero puede señalar un carácter concreto de un texto: `marco-1/copia@14[3]`. */
+/** Un puntero puede señalar un carácter concreto de un texto: el identificador del texto y `[3]`. */
 export interface Destino {
   /** El dato o el contenedor señalado. */
   readonly id: string;
@@ -82,6 +89,7 @@ export interface Destino {
   readonly byte: number;
 }
 
+/** Los identificadores son opacos: solo se mira dentro del que no se conoce entero. */
 export function destinoDe(memoria: Memoria, apuntaA: string): Destino | null {
   if (memoria.fichas.has(apuntaA) || memoria.contenedores.has(apuntaA)) return { id: apuntaA, byte: 0 };
   const caracter = /^(.+)\[(\d+)\]$/u.exec(apuntaA);
@@ -90,14 +98,26 @@ export function destinoDe(memoria: Memoria, apuntaA: string): Destino | null {
   return { id: texto, byte: Number(caracter?.[2]) };
 }
 
-/** `bloque-2/0` es el contenido entero de su bloque: señalar uno es señalar el otro. */
+/** El contenido entero de un bloque: señalar uno es señalar el otro. */
 export function esRaizDeBloque({ contenedor, padre }: Ficha): boolean {
   return contenedor.clase === 'bloque' && padre === null;
 }
 
-/** «bloque 2». El número lo pone quien graba, por orden de nacimiento. */
-export function nombreDeBloque(id: string): string {
-  return id.replace('-', ' ');
+/**
+ * Lo más grande que empieza en el mismo byte: un array empieza donde su primer elemento, una estructura
+ * donde su primer campo y un bloque donde lo que guarda.
+ */
+function principioDe(memoria: Memoria, apuntaA: string): string {
+  const destino = destinoDe(memoria, apuntaA);
+  if (destino === null || destino.byte > 0) return apuntaA;
+  const ficha = memoria.fichas.get(destino.id);
+  if (ficha === undefined) return destino.id;
+  if (ficha.padre?.desplazamiento === ficha.dato.desplazamiento) return principioDe(memoria, ficha.padre.id);
+  return esRaizDeBloque(ficha) ? ficha.contenedor.id : ficha.dato.id;
+}
+
+export function mismoSitio(memoria: Memoria, uno: string, otro: string): boolean {
+  return principioDe(memoria, uno) === principioDe(memoria, otro);
 }
 
 /** El nombre de un dato dentro de su contenedor: `numeros[2]`, `cuenta.saldo`, `valor`. */
@@ -105,46 +125,39 @@ export function rutaDe(memoria: Memoria, id: string): string {
   const ficha = memoria.fichas.get(id);
   if (ficha === undefined) return id;
   const { dato, padre } = ficha;
-  if (padre === null) return dato.nombre;
-  const deBloque = memoria.fichas.get(padre.id);
-  if (deBloque !== undefined && esRaizDeBloque(deBloque)) return dato.nombre;
+  const deBloque = padre === null ? undefined : memoria.fichas.get(padre.id);
+  if (padre === null || (deBloque !== undefined && esRaizDeBloque(deBloque))) return dato.nombre;
   const base = rutaDe(memoria, padre.id);
   return dato.nombre.startsWith('[') ? `${base}${dato.nombre}` : `${base}.${dato.nombre}`;
 }
 
 /**
- * Cómo se dice un dato en una frase, con su nombre marcado como código. Las variables de la función que
- * se está ejecutando se dicen a secas; las demás, con su dueño.
+ * Cómo se dice un dato o un contenedor en una frase, con su nombre marcado como código. Las variables de
+ * la función que se está ejecutando se dicen a secas; las demás, con su dueño.
  */
 export function nombrar(memoria: Memoria, id: string): string {
   const ficha = memoria.fichas.get(id);
-  if (ficha === undefined) {
-    const contenedor = memoria.contenedores.get(id);
-    return contenedor?.clase === 'marco' ? `\`${contenedor.marco.funcion}\`` : nombreDeBloque(id);
+  const contenedor = ficha?.contenedor ?? memoria.contenedores.get(id);
+  if (contenedor === undefined) {
+    const texto = destinoDe(memoria, id);
+    // «`copia[3]` de `main`»: el carácter va detrás del nombre, dentro del código.
+    return texto === null ? id : nombrar(memoria, texto.id).replace(/`(?=$| )/u, `[${texto.byte}]\``);
   }
-  const { contenedor } = ficha;
-  if (esRaizDeBloque(ficha)) return nombreDeBloque(contenedor.id);
+  const deQuien =
+    contenedor.clase === 'marco'
+      ? `\`${contenedor.marco.funcion}\``
+      : contenedor.clase === 'bloque'
+        ? `bloque ${contenedor.numero}`
+        : contenedor.region.nombre;
+  if (ficha === undefined || esRaizDeBloque(ficha)) return deQuien;
   const ruta = `\`${rutaDe(memoria, id)}\``;
-  if (contenedor.clase === 'bloque') return `${ruta} de ${nombreDeBloque(contenedor.id)}`;
-  if (contenedor.clase === 'region' || contenedor.id === memoria.activo?.id) return ruta;
-  // Con varias llamadas a la misma función en marcha, su nombre solo no basta.
-  return `${ruta} de \`${contenedor.marco.funcion}\``;
-}
-
-/** Los datos que no se dividen más, en orden: los que de verdad ocupan bytes. */
-export function hojas(dato: DatoEnMemoria): readonly DatoEnMemoria[] {
-  return dato.partes.length === 0 ? [dato] : dato.partes.flatMap(hojas);
+  const aLaVista = contenedor.clase === 'region' || contenedor.id === memoria.activo?.id;
+  return aLaVista ? ruta : `${ruta} de ${deQuien}`;
 }
 
 /** Un array de `char` viene sin partes: cada byte es un carácter. */
 export function esTexto(dato: DatoEnMemoria): boolean {
   return (
     dato.partes.length === 0 && dato.bytes > 0 && (dato.valor.startsWith('"') || dato.tipo.endsWith(']'))
-  );
-}
-
-export function esPuntero(dato: DatoEnMemoria): boolean {
-  return (
-    dato.apuntaA !== null || (dato.partes.length === 0 && /[*&]\s*(?:const|volatile)?\s*$/u.test(dato.tipo))
   );
 }

@@ -137,7 +137,7 @@ Los cambia la línea 14, y GDB la ha parado a media copia. Es una pista y todav�
 
 Esta vez el programa se detiene dentro de `strcpy`, llamada desde la línea 10. La cabecera valía 33, que es `0x21`, y ha pasado a valer 115, que es `0x73`. Ese es el error.
 
-El método sirve para casi todo este capítulo. Encuentra unos bytes que estén mal, ejecuta otra vez y vigílalos, y repite con lo que descubras. Se puede repetir porque GDB apaga la <T id="aleatorizacion-de-direcciones">aleatorización de direcciones</T>, así que la dirección que has apuntado en una ejecución es la misma en la siguiente.
+El método sirve para casi todo este capítulo. Encuentra unos bytes que estén mal, ejecuta otra vez y vigílalos, y repite con lo que descubras. Se puede repetir porque GDB apaga la <T id="aleatorizacion-de-direcciones">aleatorización de direcciones</T> <F id="06-2026-gdb-debugging-with-gdb" en="§4.2" />, así que la dirección que has apuntado en una ejecución es la misma en la siguiente.
 
 ## Un puntero puede fallar por el sitio o por el momento
 
@@ -149,7 +149,7 @@ Szekeres y sus coautores usan esas dos condiciones para ordenar los errores en s
 
 La separación tiene consecuencias prácticas. Comprobar el sitio exige saber dónde empieza y dónde acaba cada objeto, y comprobar el momento exige saber si sigue vivo. Son datos distintos, y por eso el grupo que en 2009 publicó SoftBound, que vigila solo los límites <F id="04-paper-2009-nagarakatte-softbound-2009" en="pág. 1" />, publicó al año siguiente otro sistema, CETS, que vigila solo el tiempo <F id="04-paper-2010-nagarakatte-cets-2010" en="pág. 1" />.
 
-En este plano están los errores del capítulo. Los de arriba escriben y los de abajo leen, y a los lados quedan los que no son de sitio ni de momento, como una fuga o leer algo que nadie ha escrito.
+En este plano las direcciones van de izquierda a derecha y el tiempo, de arriba abajo. Un objeto es un rectángulo, tan ancho como los bytes que se pidieron y tan alto como el tiempo que va del `malloc` al `free`, y cada acceso es un punto. Los errores espaciales se salen por un lado y los temporales, por abajo. Quedan unos pocos que no se salen, y todos están en el capítulo.
 
 <Lamina id="lam-mapa-de-errores-de-memoria" />
 

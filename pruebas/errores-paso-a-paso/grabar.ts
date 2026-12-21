@@ -19,7 +19,7 @@ const PROGRAMAS = 125;
 const primeraLinea = (orden: string, ...argumentos: readonly string[]): string =>
   execFileSync(orden, argumentos, { encoding: 'utf8' }).split('\n')[0] ?? '';
 
-function repartir(lineas: readonly string[], semillas: readonly number[]): readonly Observacion[] {
+function repartir(lineas: readonly string[], semillas: readonly number[]): Observacion[] {
   const observaciones: Observacion[] = [];
   let suyas: string[] = [];
   for (const linea of lineas) {

@@ -139,7 +139,7 @@ const diseccion: Diseccion = {
       categoria: 'norma',
       queEs: 'La cantidad que se sumó al guardar el exponente y que hay que restar al leerlo.',
       porQue: 'Con él, los exponentes negativos se guardan como enteros positivos.',
-      sinElla: 'El 6,5 se leería como 1,625 · 2¹²⁹, un número de treinta y nueve cifras.',
+      sinElla: 'El 6,5 se leería como 1,625 · 2¹²⁹, un número de cuarenta cifras.',
       cifras: [
         { nombre: 'En binary32', valor: '127', categoria: 'norma' },
         { nombre: 'En binary64', valor: '1023', categoria: 'norma' },

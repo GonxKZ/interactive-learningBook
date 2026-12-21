@@ -233,7 +233,7 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
   },
   {
     id: 'y-del-reves',
-    titulo: 'Una Y con los transistores donde no van',
+    titulo: 'Los transistores, donde no van',
     invitacion:
       'Los nMOS están arriba, para que pase el 1 cuando los dos conducen. La lógica es correcta. Mira cuántos voltios salen.',
     configuracion: con(BIBLIOTECA['y-al-reves'].tablero),
@@ -277,14 +277,6 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
     configuracion: con(BIBLIOTECA.xor.tablero),
     horizonte: 16,
     fotogramas: [0, 16],
-    prediccion: {
-      pregunta: '¿En cuántas de las cuatro filas sale un 1?',
-      opciones: ['En una', 'En dos', 'En tres'],
-      segun: 'esta-historia',
-      correcta: ([final]) => cuantosUnos(final.estado) - 1,
-      explicacion: ([final]) =>
-        `En ${enCuantas(final.estado)}, cuando las entradas son distintas. Es la luz de la escalera, hecha ahora con dieciséis transistores.`,
-    },
   },
   {
     id: 'averia-escondida',

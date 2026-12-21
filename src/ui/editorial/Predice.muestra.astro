@@ -1,0 +1,65 @@
+---
+/**
+ * Predicciones con la buena marcada con `correcta` y con la buena decidida por lo que escribió un programa,
+ * con resultados de prueba. Sin resultados no se sabe cuál acierta; ese caso está en las pruebas, porque
+ * una página comparte sus resultados entre todas sus predicciones.
+ */
+import { evidenciaDePrueba } from '../../../pruebas/editorial/evidencia.ts';
+import { libroDePrueba } from '../../../pruebas/editorial/libro.ts';
+import Editorial from './Editorial.astro';
+import Opcion from './Opcion.astro';
+import Predice from './Predice.astro';
+import Respuesta from './Respuesta.astro';
+---
+
+<section class="muestra-editorial" aria-labelledby="muestra-predice">
+  <h2 id="muestra-predice">Predicciones</h2>
+  <Editorial
+    libro={libroDePrueba}
+    evidencia={evidenciaDePrueba}
+    capitulo="ambito-y-vida"
+    terminos="incrustados"
+  >
+    <Predice id="etiqueta-de-goto" pregunta="En C, ¿desde dónde se puede saltar a una etiqueta de `goto`?">
+      <Opcion>Desde su línea hasta el final del bloque</Opcion>
+      <Opcion correcta>Desde cualquier punto de la función</Opcion>
+      <Opcion>Desde cualquier punto del archivo</Opcion>
+      <Respuesta>
+        <p>
+          Las etiquetas son lo único que tiene ámbito de función en C: se ven en toda la función, también
+          antes de la línea en la que están.
+        </p>
+      </Respuesta>
+    </Predice>
+    <Predice
+      id="parametros"
+      pregunta="¿Qué [[ambito]] tiene un parámetro en la definición de una función de C?"
+    >
+      <Opcion correcta>De bloque: llega hasta la llave que cierra el cuerpo</Opcion>
+      <Opcion>De archivo</Opcion>
+      <Opcion>
+        De prototipo de función, el que acaba al cerrar la lista de parámetros, porque está escrito entre
+        paréntesis y no dentro del cuerpo
+      </Opcion>
+      <Respuesta>
+        <p>
+          En una definición, los parámetros llegan hasta el final del cuerpo. El ámbito de prototipo es el de
+          los parámetros de una declaración sin cuerpo.
+        </p>
+      </Respuesta>
+    </Predice>
+    <Predice
+      id="eco"
+      pregunta="Con resultados de prueba: ¿qué escribe el ejemplo `prueba/eco`?"
+      ejemplo="prueba/eco"
+      paso="ejecutar"
+    >
+      <Opcion salida="intentos 9">intentos 9</Opcion>
+      <Opcion salida="intentos 98">intentos 98</Opcion>
+      <Opcion>Nada</Opcion>
+      <Respuesta>
+        <p>Los resultados son de prueba: sirven para ver cómo se marca la opción que acierta.</p>
+      </Respuesta>
+    </Predice>
+  </Editorial>
+</section>

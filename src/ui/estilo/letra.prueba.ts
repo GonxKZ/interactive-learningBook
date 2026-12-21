@@ -1,0 +1,44 @@
+/**
+ * La letra publicada coincide con lo que se pide: cada archivo de letra.css existe en public/fuentes,
+ * ninguno sobra, la letra esencial cabe en su presupuesto y su licencia va al lado.
+ */
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { ARCHIVOS_DE_LETRA, LETRA_ESENCIAL } from './letra.ts';
+
+const PUBLICO = new URL('../../../public/', import.meta.url);
+const CSS = readFileSync(new URL('./letra.css', import.meta.url), 'utf8');
+const enCss = [...CSS.matchAll(/url\('([^']+)'\)/gu)].map(([, ruta]) => ruta);
+const publicados = readdirSync(new URL('fuentes/', PUBLICO)).filter((nombre) => nombre.endsWith('.woff2'));
+const bytes = (ruta: string): number => statSync(new URL(`.${ruta}`, PUBLICO)).size;
+
+describe('letra publicada', () => {
+  it('cada archivo que pide letra.css está en public/fuentes, y no sobra ninguno', () => {
+    expect(new Set(enCss)).toEqual(new Set(publicados.map((nombre) => `/fuentes/${nombre}`)));
+    expect(new Set(ARCHIVOS_DE_LETRA.map(({ ruta }) => ruta))).toEqual(new Set(enCss));
+  });
+
+  it('la letra esencial es el núcleo de cada cara que se precarga y pesa menos de 120 kB', () => {
+    for (const ruta of LETRA_ESENCIAL) expect(ruta).toMatch(/-nucleo\.[0-9a-f]{10}\.woff2$/u);
+    const total = LETRA_ESENCIAL.reduce((suma, ruta) => suma + bytes(ruta), 0);
+    expect(total).toBeLessThan(120_000);
+  });
+
+  it('cada familia lleva su licencia y su respaldo ajustado', () => {
+    for (const archivo of ['texto', 'interfaz', 'codigo']) {
+      const licencia = readFileSync(new URL(`fuentes/LICENCIA-estratos-${archivo}.txt`, PUBLICO), 'utf8');
+      expect(licencia).toMatch(/SIL Open Font License/iu);
+    }
+    for (const familia of ['Estratos Texto', 'Estratos Interfaz', 'Estratos Código']) {
+      expect(CSS).toContain(`font-family: '${familia} respaldo'`);
+    }
+  });
+
+  it('se sirve sin esperar a la letra: ningún archivo bloquea el texto', () => {
+    const reglas = CSS.split('@font-face').slice(1);
+    expect(reglas.length).toBeGreaterThan(0);
+    for (const regla of reglas.filter((texto) => texto.includes('url('))) {
+      expect(regla).toContain('font-display: optional');
+    }
+  });
+});

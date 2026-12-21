@@ -51,7 +51,7 @@ El ejemplo es de Edward Lee y Sanjit Seshia, que lo usan para explicar los siste
 
 Arreglar la regla es fácil. Lo que faltaba era escribir antes qué cuenta como bueno, y eso tiene dos partes. La primera dice qué situaciones se admiten. Aquí, que las cámaras no se pierden ningún coche, que por cada puerta pasa como mucho uno en cada instante y que la barrera no deja entrar a nadie si está lleno. La segunda dice qué resultado es correcto en esas situaciones. Aquí, que después de cada instante el letrero marca los coches que han entrado menos los que han salido. La primera parte se llama precondición y la segunda, postcondición. Juntas son la <Define id="especificacion">especificación</Define> del problema.
 
-Hoare las escribía en una línea, P {Q} R, que se lee «si P es cierto antes de que empiece el programa Q, R será cierto cuando acabe» <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§3, p. 577" />. En el letrero, P habla de las cámaras y de la barrera, y R, del número que se ve.
+Hoare las escribía en una línea, P \{Q\} R, que se lee «si P es cierto antes de que empiece el programa Q, R será cierto cuando acabe» <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§3, p. 577" />. En el letrero, P habla de las cámaras y de la barrera, y R, del número que se ve.
 
 Una especificación no cuenta cómo se calcula nada. Dice qué se considera correcto y, con lo que calla, qué no se promete. Si un día se cuelan dos coches pegados por la misma puerta, el letrero no tiene obligación de acertar, porque ya no se cumple la precondición. Es un reparto de responsabilidades. La precondición es lo que el programa le exige a quien lo usa, y la postcondición, lo que le promete a cambio.
 
@@ -282,7 +282,7 @@ Son dos números seguidos de la sucesión de Fibonacci, 1, 1, 2, 3, 5, 8, 13…,
 
 Hay, entonces, dos cosas que demostrar y se hacen por separado. Un bucle tiene <Define id="correccion-parcial">corrección parcial</Define> si, cada vez que acaba, su resultado cumple la especificación. Es lo que dan los tres pasos del invariante. Tiene corrección total si, además, acaba siempre que se cumple la precondición, y de eso se encarga la variante.
 
-Hoare avisó en 1969 de que sus reglas solo daban la primera mitad. No servían para demostrar que un programa acaba, y decía que podía no acabar por un bucle infinito o por chocar con un límite de la máquina, como el tamaño de los números o la memoria. Su P {Q} R había que leerlo con una condición delante, «suponiendo que el programa acabe con éxito» <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§4, p. 579" />.
+Hoare avisó en 1969 de que sus reglas solo daban la primera mitad. No servían para demostrar que un programa acaba, y decía que podía no acabar por un bucle infinito o por chocar con un límite de la máquina, como el tamaño de los números o la memoria. Su P \{Q\} R había que leerlo con una condición delante, «suponiendo que el programa acabe con éxito» <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§4, p. 579" />.
 
 Se ve en el ejemplo que él mismo eligió, un programa que divide `x` entre `y` a base de restas. Empieza con `r` igual a `x` y con `q` igual a 0. Mientras `r` sea mayor o igual que `y`, le quita `y` y le suma 1 a `q`. Al acabar, `q` es el cociente y `r`, el resto. Hoare demuestra, línea por línea, que `x = r + y · q` y que `y` ya no cabe en `r`, y lo hace sin poner ninguna precondición <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§3.5, p. 578, y tabla III, p. 579" />.
 

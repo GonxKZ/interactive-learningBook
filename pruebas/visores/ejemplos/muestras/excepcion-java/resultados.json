@@ -1,0 +1,27 @@
+{
+  "id": "muestras/excepcion-java",
+  "huella": "39384dc7ad41b235fa77186a547efeb5d9320692b8b9a7baeae0118d0911877b",
+  "ejecutado": "2026-12-16T02:43:53.086Z",
+  "herramientas": {
+    "javac": "javac 21.0.13.1",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "javac Reparto.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "java Reparto",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "4 personas: 30\n2 personas: 60\n",
+      "errores": "Exception in thread \"main\" java.lang.ArithmeticException: / by zero\n\tat Reparto.porPersona(Reparto.java:3)\n\tat Reparto.main(Reparto.java:9)\n"
+    }
+  ]
+}

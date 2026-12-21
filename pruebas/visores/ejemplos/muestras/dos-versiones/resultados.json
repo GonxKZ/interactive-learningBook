@@ -1,0 +1,26 @@
+{
+  "id": "muestras/dos-versiones",
+  "huella": "fe34c7488511ed904ffbaea9bf3332ba2180e80a70d4466b9ef9ec0491409959",
+  "ejecutado": "2026-12-16T02:29:41.217Z",
+  "herramientas": {
+    "gcc": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "olvida",
+      "orden": "gcc -std=c23 -Wall olvida.c -o olvida && ./olvida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 1 1 \n",
+      "errores": ""
+    },
+    {
+      "id": "recuerda",
+      "orden": "gcc -std=c23 -Wall recuerda.c -o recuerda && ./recuerda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2 3 \n",
+      "errores": ""
+    }
+  ]
+}

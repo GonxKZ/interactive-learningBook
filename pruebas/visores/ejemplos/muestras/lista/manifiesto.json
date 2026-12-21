@@ -1,0 +1,20 @@
+{
+  "id": "muestras/lista",
+  "titulo": "Una lista enlazada que crece por delante",
+  "archivos": ["lista.c"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar con información de depuración",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O0 lista.c -o lista",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Recorrer la lista",
+      "orden": "./lista",
+      "espera": { "clase": "exito", "salida": { "contiene": "30 20 10" } }
+    }
+  ],
+  "determinista": true
+}

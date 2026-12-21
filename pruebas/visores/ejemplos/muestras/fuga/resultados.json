@@ -1,0 +1,35 @@
+{
+  "id": "muestras/fuga",
+  "huella": "9c40b0142186614924d543f4818c4c4b91c198bdc0bc2ecac78ec460e674338c",
+  "ejecutado": "2026-12-16T02:42:29.745Z",
+  "herramientas": {
+    "gcc": "15.2.0",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "pasos": [
+    {
+      "id": "asan",
+      "orden": "gcc -std=c23 -g -fsanitize=address fuga.c -o fuga-asan && ./fuga-asan",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "\n=================================================================\n==439055==ERROR: LeakSanitizer: detected memory leaks\n\nDirect leak of 4 byte(s) in 1 object(s) allocated from:\n    #0 0x71650a92b60f in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67\n    #1 0x648b11e4c250 in copiar fuga.c:5\n    #2 0x648b11e4c288 in main fuga.c:11\n    #3 0x71650a42a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #4 0x71650a42a717 in __libc_start_main_impl ../csu/libc-start.c:360\n    #5 0x648b11e4c164 in _start (fuga-asan+0x1164) (BuildId: 9edf03d85a92a9a1fd222288d0f45d7ab4c2c538)\n\nSUMMARY: AddressSanitizer: 4 byte(s) leaked in 1 allocation(s).\n"
+    },
+    {
+      "id": "compilar",
+      "orden": "gcc -std=c23 -g -O0 fuga.c -o fuga",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "valgrind",
+      "orden": "valgrind --leak-check=full ./fuga",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "==439071== Memcheck, a memory error detector\n==439071== Copyright (C) 2002-2024, and GNU GPL'd, by Julian Seward et al.\n==439071== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info\n==439071== Command: ./fuga\n==439071== \n==439071== \n==439071== HEAP SUMMARY:\n==439071==     in use at exit: 4 bytes in 1 blocks\n==439071==   total heap usage: 2 allocs, 1 frees, 10 bytes allocated\n==439071== \n==439071== 4 bytes in 1 blocks are definitely lost in loss record 1 of 1\n==439071==    at 0x4850858: malloc (vg_replace_malloc.c:447)\n==439071==    by 0x40011D0: copiar (fuga.c:5)\n==439071==    by 0x4001208: main (fuga.c:11)\n==439071== \n==439071== LEAK SUMMARY:\n==439071==    definitely lost: 4 bytes in 1 blocks\n==439071==    indirectly lost: 0 bytes in 0 blocks\n==439071==      possibly lost: 0 bytes in 0 blocks\n==439071==    still reachable: 0 bytes in 0 blocks\n==439071==         suppressed: 0 bytes in 0 blocks\n==439071== \n==439071== For lists of detected and suppressed errors, rerun with: -s\n==439071== ERROR SUMMARY: 1 errors from 1 contexts (suppressed: 0 from 0)\n"
+    }
+  ]
+}

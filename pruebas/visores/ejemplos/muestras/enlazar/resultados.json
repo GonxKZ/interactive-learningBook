@@ -1,0 +1,26 @@
+{
+  "id": "muestras/enlazar",
+  "huella": "6db655b001fea4cb4d2e891e20b74a1e1069ca9379d3ee1830384fb559fc7c65",
+  "ejecutado": "2026-12-16T02:42:43.024Z",
+  "herramientas": {
+    "gcc": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "gcc -std=c23 -c banco.c && gcc -std=c23 -c cajero.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "enlazar",
+      "orden": "gcc banco.o cajero.o -o cajero",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: cajero.o:(.data+0x0): multiple definition of `saldo'; banco.o:(.data+0x0): first defined here\n/usr/bin/x86_64-linux-gnu-ld.bfd: cajero.o: in function `main':\ncajero.c:(.text+0xe): undefined reference to `retirar'\ncollect2: error: ld returned 1 exit status\n"
+    }
+  ]
+}

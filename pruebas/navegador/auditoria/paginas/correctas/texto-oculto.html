@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Correcta: texto escondido a propósito</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --texto: #1a1a1a;
+        --fondo: #ffffff;
+        --suave: #595959;
+        --enlace: #0b57d0;
+        --borde: #6b6b6b;
+        --panel: #eef2f6;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --texto: #e8e8e8;
+          --fondo: #121212;
+          --suave: #b0b0b0;
+          --enlace: #8ab4ff;
+          --borde: #9a9a9a;
+          --panel: #1e2329;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        font: 16px/1.5 sans-serif;
+        color: var(--texto);
+        background: var(--fondo);
+        overflow-wrap: break-word;
+      }
+      main {
+        max-width: 60ch;
+        margin: 0 auto;
+      }
+      a {
+        color: var(--enlace);
+      }
+      .solo-lectores {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .saltar {
+        position: absolute;
+        top: -100px;
+        left: 8px;
+        padding: 12px;
+        background: var(--fondo);
+      }
+      .saltar:focus {
+        top: 8px;
+      }
+      .sin-caja {
+        display: none;
+      }
+      summary {
+        padding: 10px 0;
+      }
+      .boton {
+        min-width: 44px;
+        min-height: 44px;
+        font: inherit;
+      }
+      .cajon {
+        height: 0;
+        overflow: hidden;
+      }
+      .contenido-oculto {
+        content-visibility: hidden;
+      }
+      .pista {
+        position: relative;
+      }
+      .globo {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body id="principio">
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <main id="contenido">
+      <h1>Texto que se esconde a propósito</h1>
+      <p>
+        Este párrafo lleva una parte solo para lectores de pantalla<span class="solo-lectores"
+          >, que no se dibuja</span
+        >.
+      </p>
+      <p hidden>Un párrafo con el atributo hidden.</p>
+      <p class="sin-caja">Un párrafo sin caja.</p>
+      <details>
+        <summary>Ver la demostración</summary>
+        <p>La demostración, que solo aparece al abrir.</p>
+      </details>
+      <div popover id="ficha"><p>Una ficha emergente cerrada.</p></div>
+      <button type="button" class="boton" popovertarget="ficha">Abrir la ficha</button>
+      <dialog id="dialogo"><p>Un diálogo cerrado.</p></dialog>
+      <div class="cajon"><p>El contenido de un cajón cerrado, con altura cero.</p></div>
+      <div class="contenido-oculto"><p>Un panel oculto con content-visibility.</p></div>
+      <p class="pista">
+        Una pista que aparece al pasar el ratón<span class="globo">El texto del globo</span>
+      </p>
+    </main>
+  </body>
+</html>

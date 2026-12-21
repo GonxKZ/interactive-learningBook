@@ -1,0 +1,20 @@
+{
+  "id": "muestras/rust-aviso",
+  "titulo": "Lo que sobra",
+  "archivos": ["medias.rs"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar con rustc",
+      "orden": "rustc --edition 2024 medias.rs",
+      "espera": { "clase": "avisa", "diagnostico": "unused variable: `cuenta`" }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "./medias",
+      "espera": { "clase": "exito", "salida": { "contiene": "media: 5" } }
+    }
+  ],
+  "determinista": true
+}

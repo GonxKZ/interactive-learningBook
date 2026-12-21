@@ -1,0 +1,27 @@
+{
+  "id": "muestras/desensamblado",
+  "huella": "ff93af30efceb073e43e838e695d576865a39a4c1ed8687c93807d1858f2f6e3",
+  "ejecutado": "2026-12-16T02:29:40.939Z",
+  "herramientas": {
+    "gcc": "15.2.0",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "gcc -std=c23 -O2 lista.c -o lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "desensamblar",
+      "orden": "objdump -d --no-addresses --no-show-raw-insn lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nlista:     file format elf64-x86-64\n\n\nDisassembly of section .init:\n\n<_init>:\n\tendbr64\n\tsub    $0x8,%rsp\n\tmov    0x2fd9(%rip),%rax        # <__gmon_start__>\n\ttest   %rax,%rax\n\tje     <_init+0x16>\n\tcall   *%rax\n\tadd    $0x8,%rsp\n\tret\n\nDisassembly of section .plt:\n\n<.plt>:\n\tpush   0x2f7a(%rip)        # <_GLOBAL_OFFSET_TABLE_+0x8>\n\tjmp    *0x2f7c(%rip)        # <_GLOBAL_OFFSET_TABLE_+0x10>\n\tnopl   0x0(%rax)\n\tendbr64\n\tpush   $0x0\n\tjmp    <_init+0x20>\n\txchg   %ax,%ax\n\tendbr64\n\tpush   $0x1\n\tjmp    <_init+0x20>\n\txchg   %ax,%ax\n\tendbr64\n\tpush   $0x2\n\tjmp    <_init+0x20>\n\txchg   %ax,%ax\n\tendbr64\n\tpush   $0x3\n\tjmp    <_init+0x20>\n\txchg   %ax,%ax\n\tendbr64\n\tpush   $0x4\n\tjmp    <_init+0x20>\n\txchg   %ax,%ax\n\nDisassembly of section .plt.got:\n\n<__cxa_finalize@plt>:\n\tendbr64\n\tjmp    *0x2f6e(%rip)        # <__cxa_finalize@GLIBC_2.2.5>\n\tnopw   0x0(%rax,%rax,1)\n\nDisassembly of section .plt.sec:\n\n<free@plt>:\n\tendbr64\n\tjmp    *0x2f16(%rip)        # <free@GLIBC_2.2.5>\n\tnopw   0x0(%rax,%rax,1)\n\n<malloc@plt>:\n\tendbr64\n\tjmp    *0x2f0e(%rip)        # <malloc@GLIBC_2.2.5>\n\tnopw   0x0(%rax,%rax,1)\n\n<__printf_chk@plt>:\n\tendbr64\n\tjmp    *0x2f06(%rip)        # <__printf_chk@GLIBC_2.3.4>\n\tnopw   0x0(%rax,%rax,1)\n\n<perror@plt>:\n\tendbr64\n\tjmp    *0x2efe(%rip)        # <perror@GLIBC_2.2.5>\n\tnopw   0x0(%rax,%rax,1)\n\n<exit@plt>:\n\tendbr64\n\tjmp    *0x2ef6(%rip)        # <exit@GLIBC_2.2.5>\n\tnopw   0x0(%rax,%rax,1)\n\nDisassembly of section .text:\n\n<main.cold>:\n\tlea    0xf1d(%rip),%rdi        # <_IO_stdin_used+0x4>\n\tcall   <perror@plt>\n\tmov    $0x1,%edi\n\tcall   <exit@plt>\n\tcs nopw 0x0(%rax,%rax,1)\n\n<main>:\n\tendbr64\n\tpush   %r12\n\tpush   %rbp\n\tmov    $0xa,%ebp\n\tpush   %rbx\n\txor    %ebx,%ebx\n\tmov    $0x10,%edi\n\tmov    %rbx,%r12\n\tcall   <malloc@plt>\n\tmov    %rax,%rbx\n\ttest   %rax,%rax\n\tje     <main.cold>\n\tmov    %ebp,(%rax)\n\tadd    $0xa,%ebp\n\tmov    %r12,0x8(%rax)\n\tcmp    $0x28,%ebp\n\tjne    <main+0xf>\n\tmov    %rax,%rbp\n\tmov    $0x1e,%edx\n\tjmp    <main+0x43>\n\tmov    0x0(%rbp),%edx\n\tlea    0xec1(%rip),%rsi        # <_IO_stdin_used+0xb>\n\tmov    $0x2,%edi\n\txor    %eax,%eax\n\tcall   <__printf_chk@plt>\n\tmov    0x8(%rbp),%rbp\n\ttest   %rbp,%rbp\n\tjne    <main+0x40>\n\tlea    0xea9(%rip),%rsi        # <_IO_stdin_used+0xf>\n\tmov    $0x2,%edi\n\txor    %eax,%eax\n\tcall   <__printf_chk@plt>\n\tnopl   (%rax)\n\tdata16 cs nopw 0x0(%rax,%rax,1)\n\tmov    %rbx,%rdi\n\tmov    0x8(%rbx),%rbx\n\tcall   <free@plt>\n\ttest   %rbx,%rbx\n\tjne    <main+0x80>\n\tpop    %rbx\n\txor    %eax,%eax\n\tpop    %rbp\n\tpop    %r12\n\tret\n\tnopl   0x0(%rax,%rax,1)\n\n<_start>:\n\tendbr64\n\txor    %ebp,%ebp\n\tmov    %rdx,%r9\n\tpop    %rsi\n\tmov    %rsp,%rdx\n\tand    $0xfffffffffffffff0,%rsp\n\tpush   %rax\n\tpush   %rsp\n\txor    %r8d,%r8d\n\txor    %ecx,%ecx\n\tlea    -0xbf(%rip),%rdi        # <main>\n\tcall   *0x2e13(%rip)        # <__libc_start_main@GLIBC_2.34>\n\thlt\n\tcs nopw 0x0(%rax,%rax,1)\n\n<deregister_tm_clones>:\n\tlea    0x2e39(%rip),%rdi        # <__TMC_END__>\n\tlea    0x2e32(%rip),%rax        # <__TMC_END__>\n\tcmp    %rdi,%rax\n\tje     <deregister_tm_clones+0x28>\n\tmov    0x2df6(%rip),%rax        # <_ITM_deregisterTMCloneTable>\n\ttest   %rax,%rax\n\tje     <deregister_tm_clones+0x28>\n\tjmp    *%rax\n\tnopl   0x0(%rax)\n\tret\n\tnopl   0x0(%rax)\n\n<register_tm_clones>:\n\tlea    0x2e09(%rip),%rdi        # <__TMC_END__>\n\tlea    0x2e02(%rip),%rsi        # <__TMC_END__>\n\tsub    %rdi,%rsi\n\tmov    %rsi,%rax\n\tshr    $0x3f,%rsi\n\tsar    $0x3,%rax\n\tadd    %rax,%rsi\n\tsar    $1,%rsi\n\tje     <register_tm_clones+0x38>\n\tmov    0x2dc5(%rip),%rax        # <_ITM_registerTMCloneTable>\n\ttest   %rax,%rax\n\tje     <register_tm_clones+0x38>\n\tjmp    *%rax\n\tnopw   0x0(%rax,%rax,1)\n\tret\n\tnopl   0x0(%rax)\n\n<__do_global_dtors_aux>:\n\tendbr64\n\tcmpb   $0x0,0x2dc5(%rip)        # <__TMC_END__>\n\tjne    <__do_global_dtors_aux+0x38>\n\tpush   %rbp\n\tcmpq   $0x0,0x2da2(%rip)        # <__cxa_finalize@GLIBC_2.2.5>\n\tmov    %rsp,%rbp\n\tje     <__do_global_dtors_aux+0x27>\n\tmov    0x2da6(%rip),%rdi        # <__dso_handle>\n\tcall   <__cxa_finalize@plt>\n\tcall   <deregister_tm_clones>\n\tmovb   $0x1,0x2d9d(%rip)        # <__TMC_END__>\n\tpop    %rbp\n\tret\n\tnopl   (%rax)\n\tret\n\tnopl   0x0(%rax)\n\n<frame_dummy>:\n\tendbr64\n\tjmp    <register_tm_clones>\n\nDisassembly of section .fini:\n\n<_fini>:\n\tendbr64\n\tsub    $0x8,%rsp\n\tadd    $0x8,%rsp\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

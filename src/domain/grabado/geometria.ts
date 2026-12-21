@@ -85,24 +85,26 @@ export function envolvente(puntos: readonly Punto[]): readonly Punto[] {
   return [...media(orden), ...media(orden.reverse())];
 }
 
-/** Trozo de la recta a + t·(b − a), con t de 0 a 1, que queda dentro de un polígono convexo. */
-export function dentroDe(poligono: readonly Punto[], a: Punto, b: Punto): readonly [number, number] | null {
-  let [entra, sale] = [0, 1];
+/** Trozos de la recta a + t·(b − a), con t de 0 a 1, que quedan dentro de un polígono cualquiera. */
+export function dentroDe(poligono: readonly Punto[], a: Punto, b: Punto): readonly (readonly [number, number])[] {
   const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
-  const giro = Math.sign(area(poligono));
-  for (let i = 0; i < poligono.length; i += 1) {
-    const p = poligono[i];
-    const q = poligono[(i + 1) % poligono.length];
-    if (p === undefined || q === undefined) continue;
-    const [ex, ey] = [q[0] - p[0], q[1] - p[1]];
-    const fuera = (ex * (a[1] - p[1]) - ey * (a[0] - p[0])) * giro;
-    const avance = (ex * dy - ey * dx) * giro;
-    if (Math.abs(avance) < 1e-9) {
-      if (fuera < 0) return null;
-    } else if (avance > 0) entra = Math.max(entra, -fuera / avance);
-    else sale = Math.min(sale, -fuera / avance);
+  const cortes: number[] = [];
+  poligono.forEach((p, i) => {
+    const q = poligono[(i + 1) % poligono.length] ?? p;
+    const lado = (r: Punto): number => dx * (r[1] - a[1]) - dy * (r[0] - a[0]);
+    const [lp, lq] = [lado(p), lado(q)];
+    if (lp > 0 === lq > 0) return;
+    const k = lp / (lp - lq);
+    const corte: Punto = [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k];
+    cortes.push(Math.abs(dx) > Math.abs(dy) ? (corte[0] - a[0]) / dx : (corte[1] - a[1]) / dy);
+  });
+  cortes.sort((x, y) => x - y);
+  const tramos: [number, number][] = [];
+  for (let i = 0; i + 1 < cortes.length; i += 2) {
+    const [entra, sale] = [Math.max(0, cortes[i] ?? 0), Math.min(1, cortes[i + 1] ?? 0)];
+    if (sale - entra > 1e-6) tramos.push([entra, sale]);
   }
-  return entra < sale ? [entra, sale] : null;
+  return tramos;
 }
 
 export function area(poligono: readonly Punto[]): number {

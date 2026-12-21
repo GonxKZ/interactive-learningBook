@@ -1,5 +1,7 @@
 /** Los sólidos de un montaje, convertidos en cuerpos convexos con caras que se pueden rayar. */
 import type { Material, Solido, V3 } from '../montaje/montaje.ts';
+import { doblar } from '../papel/doblar.ts';
+import type { Pano } from '../papel/doblar.ts';
 import { cruz, girar, mas, punto, unidad } from './geometria.ts';
 
 export interface Cara {
@@ -21,6 +23,8 @@ export interface Cuerpo {
   readonly luz: number;
   readonly vertices: readonly V3[];
   readonly caras: readonly Cara[];
+  /** Tiene entrantes: su silueta se dibuja cara a cara y no con el contorno que la envuelve. */
+  readonly hueca?: true;
   /** Solo en lo redondo: centro de la base, eje, radio y alto. */
   readonly cilindro?: {
     readonly base: V3;
@@ -155,11 +159,21 @@ export function cuerposDe(solido: Solido): readonly Cuerpo[] {
       case 'hilo':
         return { ...comun, ...tira(en, solido.hasta, solido.radio) };
       case 'hoja': {
-        const esquinas = solido.hoja.contorno.map(([x, z]) =>
-          mas(en, girar([x, solido.grosor ?? 0, z], solido.giro)),
-        );
-        const normal = girar([0, 1, 0], solido.giro);
-        return { ...comun, vertices: esquinas, caras: [poligono(esquinas, normal)] };
+        const { hoja, giro, grosor = 0 } = solido;
+        const poner = (p: V3): V3 => mas(en, girar(p, giro));
+        const { haz, enves, canto } = doblar(hoja, grosor);
+        // Sin pliegues ni ventanas, cada cara es el recorte entero. Con ellos, sus paños.
+        const lisa = (hoja.pliegues ?? []).length === 0 && (hoja.huecos ?? []).length === 0;
+        const tapa = (panos: readonly Pano[], alto: number, sentido: 1 | -1): readonly Cara[] =>
+          lisa
+            ? [poligono(hoja.contorno.map(([x, z]) => poner([x, alto, z])), girar([0, sentido, 0], giro))]
+            : panos.map((pano) => poligono(pano.esquinas.map(poner), girar(pano.normal, giro)));
+        const caras = [
+          ...tapa(haz, grosor, 1),
+          ...tapa(enves, 0, -1),
+          ...canto.map((pano) => poligono(pano.esquinas.map(poner), girar(pano.normal, giro))),
+        ];
+        return { ...comun, hueca: true, vertices: caras.flatMap(({ esquinas }) => esquinas), caras };
       }
     }
   });

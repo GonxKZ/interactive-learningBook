@@ -91,9 +91,9 @@ function apuntar(manojos: Manojos, tono: number, separacion: number, d: string, 
 }
 
 /** Junta tramos que se pisan, para que dos sombras superpuestas no dibujen dos veces la misma línea. */
-function unir(tramos: readonly (readonly [number, number] | null)[]): readonly (readonly [number, number])[] {
+function unir(tramos: readonly (readonly [number, number])[]): readonly (readonly [number, number])[] {
   const salida: [number, number][] = [];
-  for (const [a, b] of tramos.filter((t) => t !== null).sort((x, y) => x[0] - y[0])) {
+  for (const [a, b] of [...tramos].sort((x, y) => x[0] - y[0])) {
     const ultimo = salida.at(-1);
     if (ultimo !== undefined && a <= ultimo[1]) ultimo[1] = Math.max(ultimo[1], b);
     else salida.push([a, b]);
@@ -150,7 +150,7 @@ function rayarCara(
       const s = (separacion / (1 + nuevas)) * (gruesa ? 1 : nuevas);
       if (s * (t + pie) < 0.1) continue;
       const [a, b] = [en(-ancho / 2, reparto), en(ancho / 2, reparto)];
-      const tramos = zonas === null ? [dentroDe(contorno, a, b)] : zonas.map((zona) => dentroDe(zona, a, b));
+      const tramos = (zonas ?? [contorno]).flatMap((zona) => dentroDe(zona, a, b));
       const m = (k: number): Punto => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
       for (const [entra, sale] of unir(tramos))
         apuntar(manojos, t + pie, s, linea(m(entra), m(sale)), zonas !== null);
@@ -327,8 +327,11 @@ export function grabar(montaje: Montaje, { ancho, alto, titulo }: OpcionesDeEsta
     for (const { cuerpo, silueta, caja } of grupo) {
       const { solido, cilindro } = cuerpo;
       const tinta = TINTAS[cuerpo.material];
-      if (solido.copias === undefined) contornos.push(cerrado(silueta));
-      fondos.push(cerrado(silueta));
+      const visibles = cuerpo.caras.filter((cara) => punto(cara.normal, mas(c.ojo, cara.origen, -1)) > 0);
+      const siluetas =
+        cuerpo.hueca === undefined ? [silueta] : visibles.map((cara) => cara.esquinas.map((p) => proyectar(c, p)));
+      if (solido.copias === undefined) contornos.push(...siluetas.map(cerrado));
+      fondos.push(...siluetas.map(cerrado));
       if (cilindro !== undefined) {
         const { costado, lleno } = rayarCilindro(c, cuerpo, manojos);
         repasar(cerrado(costado), Math.min(caja[2] - caja[0], caja[3] - caja[1]));
@@ -336,8 +339,7 @@ export function grabar(montaje: Montaje, { ancho, alto, titulo }: OpcionesDeEsta
       }
       const colmado = cilindro !== undefined && cilindro.lleno > 0.01;
       const luzPropia = cuerpo.material === 'dato' ? 1 : cuerpo.luz;
-      for (const cara of cuerpo.caras) {
-        if (punto(cara.normal, mas(c.ojo, cara.origen, -1)) <= 0) continue;
+      for (const cara of visibles) {
         const contorno = cara.esquinas.map((p) => proyectar(c, p));
         const perimetro = contorno.reduce((n, p, i) => {
           const q = contorno[(i + 1) % contorno.length] ?? p;

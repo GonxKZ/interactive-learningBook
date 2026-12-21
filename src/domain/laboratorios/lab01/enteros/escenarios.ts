@@ -17,9 +17,10 @@ export const fichaDeEnteros: FichaDeMesa = {
     'Lo que dice C23 de la misma cuenta con los tipos de Linux en x86-64: conversiones, valor y comportamiento indefinido, comprobado con GCC 15.2, Clang 21 y UBSan.',
   ],
   omite: [
-    'Cómo lo hace el circuito y lo que tarda. Aquí las columnas van de una en una. Un Zen 4 suma en un ciclo, multiplica en tres porque junta todas las copias a la vez y divide 64 bits en entre 10 y 18, así que saca varios bits en cada uno.',
+    'Cómo lo hace el circuito y lo que tarda. Aquí las columnas van de una en una. Un Zen 4 suma en un ciclo, multiplica en tres y divide 64 bits en entre 10 y 18, así que saca varios bits del cociente en cada uno.',
     'Las banderas de paridad (PF) y de acarreo auxiliar (AF), que no hacen falta para comparar números.',
     'Dividir un número del doble de bits que el divisor, que es lo que admite DIV. Aquí A siempre se ensancha antes, como hacen los compiladores con dos operandos del mismo tipo.',
+    'Los números de 128 bits, los `_BitInt` de C23 y la suma que recoge el acarreo de otra (ADC), con la que se suman números más largos que un registro.',
   ],
   fuentes: [
     {

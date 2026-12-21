@@ -12,7 +12,7 @@ A la izquierda está la cuenta, en tres filas de casillas: A, el segundo sumando
 
 ## Se levanta
 
-El disco se despega girando 30 grados hacia atrás, como la tapa de un libro, y proyecta su sombra sobre el párrafo. Las casillas encendidas suben 2 mm y cogen luz. Las apagadas se quedan a ras del papel.
+Se toca la aguja, una ficha o una pestaña, y el dibujo se despega de su hoja: gira 30 grados hacia atrás y proyecta su sombra sobre el párrafo. La pieza tocada queda delante. Las casillas encendidas suben 2 mm y cogen luz. Las apagadas se quedan a ras del papel.
 
 ## Se descompone
 
@@ -57,15 +57,55 @@ Dentro de una columna hay otra lámina. Al abrirla se despliega una tira con las
 
 El disco mide 100 unidades de diámetro y 1,2 de grueso, y cada corona, 0,6. Las fichas son de 9 × 11 × 0,8. Con 16 bits o más no caben las marcas: el disco conserva los dos cortes y los cuartos, y una lupa de cartulina junto a la aguja enseña las cinco marcas vecinas con sus dos números. El ángulo de la aguja es siempre el exacto.
 
-A 1.440 px la figura ocupa 1.120 px de ancho. El disco tiene 520 px, con 6,4 px entre marca y marca y número en las múltiplos de 16. Las fichas miden 44 × 52 px, ocho por fila. Los rótulos van a la derecha del disco.
+A 1.440 px el libro se ve a doble página y la figura ocupa las dos, 1.120 px. El lomo cae entre la cuenta y el disco. El disco tiene 520 px, con 6,4 px entre marca y marca y número en las múltiplos de 16. Las fichas miden 44 × 52 px, ocho por fila. Los rótulos van a la derecha del disco.
 
-A 320 px el disco tiene 288 px y va arriba. Se graban las marcas pares y llevan número las múltiplos de 32. Las fichas van debajo, de 34 × 42 px, ocho por fila (272 px en total). Los números de más de 8 bits se parten en filas de ocho, con el peso del primer bit a la izquierda. En el despiece los pisos se separan en vertical y se enseña un solo rótulo cada vez, debajo del dibujo.
+A 320 px hay una sola página. El disco tiene 288 px y va arriba. Se graban las marcas pares y llevan número las múltiplos de 32. Las fichas van debajo, de 34 × 42 px, ocho por fila (272 px en total). Los números de más de 8 bits se parten en filas de ocho, con el peso del primer bit a la izquierda. En el despiece los pisos se separan en vertical y se enseña un solo rótulo cada vez, debajo del dibujo.
 
 Al comparar, a 1.440 px hay dos discos de 400 px. A 320 px hay un disco con dos agujas, una maciza y otra calada, y las dos cuentas una debajo de otra.
 
 ## Tocar
 
-Pulsar una ficha cambia ese bit. La zona que responde mide 44 px aunque la ficha mida 34. Antes de empezar se puede arrastrar la aguja, que cambia A y se queda en la marca más cercana. Pulsar una pestaña o un corte abre su ficha. La operación, la anchura y los tipos forman una frase que se lee entera, «Sumar dos `signed char` de 8 bits», y se cambia pulsando cada palabra. Con el teclado, las flechas recorren las fichas y el espacio cambia el bit.
+Todo lo que se cambia es una pieza del dibujo o una tira de papel. No hay botones ni panel.
+
+- Pulsar una ficha le da la vuelta y cambia ese bit. La zona que responde mide 44 px aunque la ficha mida 34.
+- Antes de empezar se puede empujar la aguja, que cambia A y se queda en la marca más cercana.
+- La frase impresa al pie, «Sumar dos `signed char` de 8 bits», está calada en tres sitios. Por cada hueco asoma una tira con las operaciones, los tipos o las anchuras, y se desliza.
+- Tirar de la ficha del acarreo hace la columna siguiente. Tirar hacia atrás la deshace.
+- Pulsar una pestaña, un corte o la solapa abre lo que hay escrito detrás.
+- Con el teclado, las flechas recorren las piezas y el espacio hace lo mismo que el dedo.
+
+## Por qué ha pasado, y qué habría pasado
+
+| Se toca | Contesta | Se puede cambiar |
+|---|---|---|
+| Una ficha del resultado | Los tres bits que la han decidido, con su hilo hasta cada uno | Cualquiera de los tres |
+| `CF` de pie o tumbada | La cuenta exacta sin signo y si cabe | A o B, hasta que cruce o deje de cruzar |
+| `OF` de pie o tumbada | La cuenta exacta con signo y si cabe | Lo mismo. Las dos pestañas no dependen una de otra |
+| La solapa de C | Qué conversión se hace antes de operar y qué párrafo de la norma lo dice | El tipo, sin tocar los bits |
+| El hilo enrollado | Cuántas vueltas completas ha dado la aguja | MUL por IMUL, con los mismos bits |
+
+## Los casos, y la prueba que cubre cada uno
+
+Las pruebas están en `src/domain/laboratorios/lab01/enteros/`.
+
+| Caso | Prueba |
+|---|---|
+| Cabe en las dos lecturas, en una o en ninguna | `maquina.prueba.ts`, «127 + 1…», «255 + 1…» y «−128 + −128…» |
+| El acarreo recorre todas las columnas | `cuenta.prueba.ts`, «127 + 1 arrastra un acarreo por siete columnas…» |
+| Restar un número mayor | `maquina.prueba.ts`, «en una resta CF dice si ha hecho falta pedir prestado» |
+| El número que no tiene opuesto | `maquina.prueba.ts`, «negar el mínimo lo deja igual…» |
+| El producto no cabe, o cabe solo con signo | `maquina.prueba.ts`, «multiplicar en dos mitades» |
+| Dividir entre cero, y el mínimo entre −1 | `cuenta.prueba.ts`, «entre cero…» y «−128 entre −1…» |
+| Desplazar cero posiciones, una, varias, la anchura entera o más | `maquina.prueba.ts`, «desplazar y rotar…» |
+| Una bandera que el manual deja sin definir | `maquina.prueba.ts`, «más de una posición deja OF indefinida…» |
+| Una bandera que esta instrucción no toca | `motor.prueba.ts`, «conserva las banderas de la cuenta anterior…» |
+| Ensanchar un negativo con ceros y recortar un número grande | `maquina.prueba.ts`, «ensanchar»; `lenguaje.prueba.ts`, «convertir un valor a otro tipo» |
+| C no define el resultado | `lenguaje.prueba.ts`, desbordamiento, división, desplazamiento y cambio de signo |
+| Lo decide cada compilador | `lenguaje.prueba.ts`, «a la derecha, un negativo con signo…» |
+| La instrucción y los tipos de C no hacen la misma cuenta | `motor.prueba.ts`, «avisa si la instrucción y los tipos leen números distintos» |
+| Se escribe algo que no es un número, o que no cabe | `motor.prueba.ts`, «avisa si el número escrito no cabe…» |
+
+Quedan fuera los enteros de 128 bits, `_BitInt` y la suma con el acarreo de otra cuenta (`ADC`). La lámina lo dice en su última línea.
 
 ## Lo que hay que vigilar
 

@@ -76,6 +76,7 @@ describe('sentidos de lectura', () => {
         { desde: 'capitulo:tlb', hacia: `seccion:${AQUI}`, motivo: 'contiene' },
         { desde: 'capitulo:tlb', hacia: hermana, motivo: 'contiene' },
         { desde: 'capitulo:tlb', hacia: 'mito:8', motivo: 'refuta' },
+        { desde: 'mito:8', hacia: 'hito:ms-1975', motivo: 'menciona' },
         { desde: 'capitulo:cache', hacia: 'seccion:cache#vias', motivo: 'contiene' },
         { desde: hermana, hacia: 'hito:ms-1962', motivo: 'narra' },
         { desde: hermana, hacia: 'lamina:lam-tlb', motivo: 'muestra' },
@@ -154,5 +155,27 @@ describe('sentidos de lectura', () => {
       ],
     );
     expect(seccionesSinSalida(indice, [{ id: AQUI, titulo: 'T', nivel: 2 }])).toEqual([]);
+  });
+
+  it('los apartados de otro capítulo que este nombra no cuentan como suyos', () => {
+    const indice = indexarConexiones(
+      [],
+      [
+        { desde: 'capitulo:fork', hacia: 'seccion:fork#copia', motivo: 'contiene' },
+        { desde: 'capitulo:fork', hacia: 'seccion:paginas#tabla', motivo: 'requiere' },
+        { desde: 'capitulo:fork', hacia: 'seccion:fork-dos#tabla', motivo: 'requiere' },
+        { desde: 'capitulo:paginas', hacia: 'seccion:paginas#tabla', motivo: 'contiene' },
+        { desde: 'seccion:paginas#tabla', hacia: 'hito:ms-1962-atlas', motivo: 'narra' },
+        { desde: 'seccion:paginas#tabla', hacia: 'lamina:lam-tabla-de-paginas', motivo: 'muestra' },
+        { desde: 'seccion:fork-dos#tabla', hacia: 'lamina:lam-fork-dos', motivo: 'muestra' },
+      ],
+    );
+    expect(
+      seccionesSinSalida(indice, [{ id: 'fork#copia', titulo: 'Copia en escritura', nivel: 2 }]),
+    ).toEqual([
+      { seccion: 'fork#copia', sentido: 'ascendente' },
+      { seccion: 'fork#copia', sentido: 'descendente' },
+    ]);
+    expect(salidasDe(indice, 'fork#copia', 'descendente').delCapitulo).toEqual([]);
   });
 });

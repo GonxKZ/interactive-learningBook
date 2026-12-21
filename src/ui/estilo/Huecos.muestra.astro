@@ -1,0 +1,89 @@
+---
+/** Los tres huecos de la página de lectura. Cambia el ancho de la ventana para ver cómo se recolocan. */
+import './tokens.css';
+import './letra.css';
+import './huecos.css';
+---
+
+<section class="muestra-huecos" aria-labelledby="muestra-huecos-titulo">
+  <h2 id="muestra-huecos-titulo" class="rotulo">
+    Huecos
+  </h2>
+  <div class="lectura">
+    <article class="columna" data-huecos>
+      <p>
+        Este párrafo ocupa el hueco de texto, el normal: unos 68 caracteres por línea, que es lo que el ojo
+        recorre sin perder el renglón al volver.
+      </p>
+      <aside data-hueco="margen" class="caja nota">
+        Hueco de margen. Se alinea con el párrafo que tiene debajo. Si la pantalla no deja sitio a la derecha,
+        vuelve al texto y ocupa su ancho.
+      </aside>
+      <p>
+        Este segundo párrafo lleva una nota al margen. En un portátil la nota queda a la derecha, a su altura;
+        en un teléfono, encima, como un recuadro más del texto. Nada se monta sobre nada.
+      </p>
+      <aside data-hueco="margen" class="caja nota">
+        Una segunda nota seguida de la primera no se le monta encima: espera a que termine.
+      </aside>
+      <p>Un párrafo corto.</p>
+      <figure data-hueco="ancho" class="caja figura">
+        <p>Hueco ancho: el texto y el margen juntos. Para láminas, tablas y laboratorios que piden sitio.</p>
+        <p class="medida">Lo de dentro se adapta con @container hueco, no con el ancho de la ventana.</p>
+      </figure>
+      <figure class="caja figura">
+        <p>Una figura en el hueco de texto, del mismo ancho que los párrafos.</p>
+      </figure>
+      <p>
+        Y la prosa sigue debajo de todo, en su columna, sin que ninguna caja la empuje hacia un lado ni la
+        corte por la mitad.
+      </p>
+    </article>
+  </div>
+</section>
+
+<style>
+  .muestra-huecos {
+    color: var(--tinta);
+    background: var(--papel);
+    padding: var(--e5);
+  }
+  .rotulo {
+    font: var(--peso-fuerte) var(--cuerpo-rotulo) / var(--interlinea-interfaz) var(--letra-interfaz);
+    letter-spacing: var(--espaciado-rotulo);
+    text-transform: uppercase;
+    margin: 0 0 var(--e4);
+  }
+  .lectura {
+    container: lectura / inline-size;
+  }
+  .columna {
+    font: var(--cuerpo-prosa) / var(--interlinea-prosa) var(--letra-prosa);
+  }
+  .columna > p {
+    margin: 0 0 var(--e4);
+  }
+  .caja {
+    font: var(--cuerpo-nota) / var(--interlinea-interfaz) var(--letra-interfaz);
+    box-sizing: border-box;
+    padding: var(--e3);
+    margin-block: 0 var(--e4);
+    margin-inline-start: 0;
+  }
+  .nota {
+    border-inline-start: var(--trazo-firme) solid var(--acento);
+    background: var(--papel-hundido);
+  }
+  .figura {
+    border: var(--trazo) dashed var(--linea-firme);
+    background: var(--acento-tenue);
+  }
+  .figura p {
+    margin: 0;
+  }
+  @container hueco (min-width: 40rem) {
+    .medida {
+      color: var(--acento);
+    }
+  }
+</style>

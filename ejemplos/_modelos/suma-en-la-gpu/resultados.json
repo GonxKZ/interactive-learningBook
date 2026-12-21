@@ -1,0 +1,30 @@
+{
+  "id": "_modelos/suma-en-la-gpu",
+  "huella": "0b43a55ab9a1b17803a07a341d8bf2273d3dbb8469608e87d62190ef3c0e65a3",
+  "huellas": {
+    "manifiesto": "4defc6731e3059784b1b0d7deb83ccdefa80eec74757f9a4163b379e849320db",
+    "archivos": [
+      {
+        "nombre": "suma.cu",
+        "huella": "e5f8467c060c84c42d4fba3a521f806366b43d34b7fd9e9f49696cb32555594e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T03:04:18.242Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -arch=sm_89 suma.cu -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000 sumas, 0 fallos\n",
+      "errores": ""
+    }
+  ]
+}

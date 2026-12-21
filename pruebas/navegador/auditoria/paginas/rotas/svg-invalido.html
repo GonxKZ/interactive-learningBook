@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="auditoria-espera" content="consola, svg-invalido" />
+    <title>Rota: un dibujo con valores sin calcular</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        font: 16px/1.5 sans-serif;
+        color: #1a1a1a;
+        background: #fff;
+      }
+      main {
+        max-width: 60ch;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg width="200" height="80" role="img" aria-label="Barra sin medida">
+        <rect x="10" y="10" width="NaN" height="40" fill="#1a1a1a" />
+        <text x="10" y="72" font-size="14" fill="#1a1a1a">NaN</text>
+      </svg>
+    </main>
+  </body>
+</html>

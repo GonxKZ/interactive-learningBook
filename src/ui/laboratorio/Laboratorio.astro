@@ -1,9 +1,27 @@
 ---
+/**
+ * Una mesa de un laboratorio dentro de un capítulo: la que tenga la escena que se cita. La escena tiene que
+ * existir; el laboratorio puede no estar hecho todavía, y de eso avisa `pnpm contenido:comprobar`.
+ */
+import { buscarEscena } from '#aplicacion/laboratorio/registro.ts';
+import { esIdLaboratorio } from '#dominio/compartido/identificadores.ts';
+import Mesa from './Mesa.astro';
+import { registroSinDefectos } from './registro.ts';
+
 interface Props {
   id: string;
   escena?: string;
 }
 const { id, escena } = Astro.props;
+const laboratorio = esIdLaboratorio(id) ? registroSinDefectos().laboratorios.get(id) : undefined;
+const encontrada = laboratorio === undefined ? null : buscarEscena(laboratorio, escena);
+if (encontrada !== null && 'error' in encontrada) throw new Error(encontrada.error);
 ---
 
-<figure data-laboratorio={id} data-escena={escena}></figure>
+{
+  encontrada !== null && 'mesa' in encontrada ? (
+    <Mesa mesa={encontrada.mesa} escena={encontrada.escena} />
+  ) : (
+    <figure data-laboratorio={id} data-escena={escena} />
+  )
+}

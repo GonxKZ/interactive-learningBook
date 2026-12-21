@@ -38,8 +38,6 @@ Faltan los registros, y aquí la <T id="convencion-de-llamada">convención de ll
 
 Con eso, dejar una función y retomar otra son quince instrucciones:
 
-<Codigo ejemplo="rtos-por-dentro/a-medias" archivo="cambiar.s" />
-
 <Diseccion id="dis-cambiar" />
 
 Léelo despacio, porque hace algo que ninguna función del libro había hecho hasta ahora. `cambiar` recibe dos cosas: la dirección donde apuntar la pila de quien llama (en `rdi`) y la pila de la otra (en `rsi`). Apila los seis registros, guarda `rsp` y, en la línea siguiente, se lo cambia por el otro. Desde ahí, los `pop` ya no sacan lo que metieron los `push` de arriba. Sacan lo que metió la otra función el día en que llamó a `cambiar`, y el `ret` del final vuelve a la línea desde la que lo hizo. Una función entra y otra sale.
@@ -272,8 +270,6 @@ El manejador del tic cuenta uno y pide que se cambie de tarea. No cambia él:
 
 Escribir ese bit deja pendiente PendSV, otra excepción, que Arm recomienda para cambiar de tarea «cuando no haya ninguna otra activa» <F id="arm-2010-cortex-m4-dgug" en="§2.3.2, p. 2-22" />. El rodeo tiene su motivo. SysTick puede haber interrumpido a otro manejador, y entonces lo que hay debajo es una interrupción a medio atender. Si cambiaras de tarea ahí mismo, esa interrupción quedaría congelada hasta que le volviera a tocar a la tarea que tuvo la mala suerte de estar corriendo. A PendSV se le da la prioridad más baja de todas, así que espera a que terminen los demás manejadores y se ejecuta justo antes de volver a las tareas.
 
-<Codigo ejemplo="rtos-por-dentro/pendsv" archivo="cambio.s" />
-
 <Diseccion id="dis-pendsv" />
 
 Compáralo con `cambiar`: guardar, apuntar la pila, poner la otra, cargar. Hay una llamada en medio porque aquí quien elige es `elegir`, y las direcciones viajan en registros porque el puntero que se cambia es el PSP y no el que está en uso.
@@ -298,7 +294,7 @@ Y los tres que participan, en el tiempo:
 
 <Nota titulo="Qué parte de esto es de verdad">
 
-Unicorn ejecuta cada instrucción tal como está en el binario. La entrada y la salida de las excepciones, SysTick y PendSV no los trae: los pone un programa nuestro que sigue el manual de Arm. Tampoco mide el tiempo, así que aquí se cuentan instrucciones y no ciclos. En un chip real hay además una diferencia que ya conoces. Entre SysTick y PendSV, el procesador no saca las ocho palabras para volver a meterlas: encadena un manejador con el otro.
+Unicorn ejecuta cada instrucción tal como está en el binario. De la entrada y la salida de las excepciones, de SysTick y de PendSV se encarga un programa nuestro que sigue el manual de Arm. Unicorn tampoco mide el tiempo, así que aquí se cuentan instrucciones y no ciclos. En un chip real hay además una diferencia que ya conoces. Entre SysTick y PendSV, el procesador no saca las ocho palabras para volver a meterlas: encadena un manejador con el otro.
 
 </Nota>
 
@@ -358,7 +354,11 @@ El manejador deja el aviso y se va. La espera la hace una tarea, que para eso es
 
 <Salida ejemplo="rtos-por-dentro/manejador-que-espera" paso="bien" />
 
-El motor no pierde un paso. A esto se le llama aplazar el trabajo de la interrupción, y es la forma habitual de escribir manejadores cuando hay un RTOS.
+El motor no pierde un paso.
+
+<Secuencia id="sec-interrupcion-a-cola" />
+
+A esto se le llama aplazar el trabajo de la interrupción, y es la forma habitual de escribir manejadores cuando hay un RTOS.
 
 Hay un detalle en el que se fijan poco quienes empiezan. En esta versión, la lectora corre cuando el motor se duerme, porque es menos urgente. Si fuera más urgente, tendría que entrar nada más acabar el manejador. FreeRTOS no lo hace por su cuenta. Las funciones `FromISR` rellenan una variable, `pxHigherPriorityTaskWoken`, que dice si han despertado a alguien más urgente que la tarea interrumpida, y al final del manejador hay que mirarla y pedir el cambio con `portYIELD_FROM_ISR`. Si te olvidas, no falla nada. La tarea urgente entra igual, pero en el tic siguiente, hasta 10 ms más tarde <F id="barry-2024-mastering-freertos" en="§7.2.4, p. 159" />.
 

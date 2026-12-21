@@ -16,13 +16,13 @@ Lo programas con el <T id="superbucle">superbucle</T> de <C id="interrupciones">
 
 <Desarrolla tema="cuando-el-superbucle-no-basta" />
 
-Aquí están las dos versiones del aparato, una al lado de la otra. En la primera manda el superbucle. En la segunda, el motor puede quitarle el procesador al dibujo cuando le toca, y el dibujo sigue después por donde iba. Avanza las dos y compara la columna del motor.
+Aquí están las dos versiones del aparato, una al lado de la otra. En la primera manda el superbucle. En la segunda, el motor puede quitarle el procesador al dibujo cuando le toca, y el dibujo sigue después por donde iba. Antes de avanzarlas, contesta a lo que te preguntan.
 
 <Instrumento id="ins-planificador-de-juguete" escena="superbucle" />
 
-El trabajo es el mismo y el procesador también. En la primera historia el motor llega a esperar 16 ms por algo que no le importa, y en la segunda no espera nunca. El dibujo, a cambio, termina en el milisegundo 25 en lugar del 21, y nadie que mire la pantalla lo va a notar.
+El trabajo es el mismo y el procesador también. En la primera historia el motor llega a esperar 16 ms por algo que no le importa. En la segunda entra siempre a su hora, y el precio lo paga el dibujo, que acaba un poco después sin que nadie que mire la pantalla lo note.
 
-Un superbucle atiende bien mientras la función más larga quepa en el hueco de la más impaciente. Cuando no cabe, hay un arreglo que se hace a mano: partir el dibujo en trozos de menos de 1 ms, uno por línea de la pantalla, y dibujar un trozo por vuelta. Funciona, y muchos aparatos van así. Pero la función queda del revés, porque su bucle `for` ha desaparecido y en su lugar hay una variable `static` que recuerda por qué línea iba. Con dos bucles anidados hacen falta dos variables. Si en medio había que esperar a un periférico, hace falta otra que diga en qué punto de la función estabas.
+Un superbucle atiende bien mientras la función más larga quepa en el hueco de la más impaciente. Cuando no cabe, hay un arreglo que se hace a mano, que es partir el dibujo en trozos de menos de 1 ms, uno por línea de la pantalla, y dibujar un trozo por vuelta. Funciona, y muchos aparatos van así. Pero la función queda del revés, porque su bucle `for` ha desaparecido y en su lugar hay una variable `static` que recuerda por qué línea iba. Con dos bucles anidados hacen falta dos variables. Si en medio había que esperar a un periférico, hace falta otra que diga en qué punto de la función estabas.
 
 Todo eso lo sabía ya el procesador mientras dibujaba. Sería más cómodo poder dejar la función a medias en cualquier línea, sin que ella se entere, y volver luego a esa misma línea con todas sus variables.
 
@@ -178,7 +178,7 @@ Una tarea que no tiene nada que hacer durante un rato llama a `dormir`. Apunta e
 
 El primer número de cada línea es el momento. Fíjate en `led`: enciende, espera, apaga, espera y vuelta a empezar, escrito en ese orden. En un superbucle habría que cortarla por los dos `dormir` y anotar en una variable por qué lado del corte vas. Aquí ese dato está en su pila, sin que nadie lo haya apuntado.
 
-Un programa que reparte el procesador entre tareas según su urgencia, y que cuesta un tiempo que se puede acotar, es un <Define id="rtos">sistema operativo de tiempo real</Define>, casi siempre RTOS por sus siglas en inglés. (Lo de «tiempo real» se gana en el capítulo siguiente. Quiere decir «a tiempo», y no «deprisa».) El nuestro cabe en una pantalla. FreeRTOS, que Richard Barry empezó hacia 2003 <F id="barry-2024-mastering-freertos" en="§1.1.1, p. 19" />, no es tan distinto: en 2012 su núcleo mínimo eran tres archivos de C, algo menos de 9000 líneas contando comentarios, y ocupaba menos de 10 kB <F id="16_lib_2012_aosa_v2_freertos" en="§3.2" />. Quien lo contaba entonces, Christopher Svec, señaló las nueve líneas que hacen lo que nuestro `elegir` y dijo que las demás están ahí para que esas nueve basten <F id="16_lib_2012_aosa_v2_freertos" en="§3.3" />.
+Un programa que reparte el procesador entre tareas según su urgencia, y que cuesta un tiempo que se puede acotar, es un <Define id="rtos">sistema operativo de tiempo real</Define>, casi siempre RTOS por sus siglas en inglés. (Lo de «tiempo real» se gana en el capítulo siguiente. Quiere decir «a tiempo», y no «deprisa».) El nuestro cabe en una pantalla. FreeRTOS, que Richard Barry empezó hacia 2003 <F id="barry-2024-mastering-freertos" en="§1.1.1, p. 19" />, no es tan distinto: en 2012 lo imprescindible eran tres archivos de C, algo menos de 9000 líneas contando comentarios, y ocupaba menos de 10 kB <F id="16_lib_2012_aosa_v2_freertos" en="§3.2" />. Quien lo contaba entonces, Christopher Svec, señaló las nueve líneas que hacen lo que nuestro `elegir` y dijo que las demás están ahí para que esas nueve basten <F id="16_lib_2012_aosa_v2_freertos" en="§3.3" />.
 
 ### Lista, en ejecución, bloqueada y suspendida
 
@@ -194,9 +194,9 @@ En cada momento, una tarea de FreeRTOS está en uno de cuatro estados <F id="bar
 
 *Suspendida* está la que alguien ha apartado con `vTaskSuspend()`. Ningún dato ni ningún plazo la despiertan, solo `vTaskResume()` o su versión para interrupciones, y la guía avisa de que la mayoría de los programas no la usan.
 
-Ninguna tarea lleva anotado su estado. FreeRTOS tiene una lista para las listas de cada prioridad, otra para las que esperan un momento, otra para las suspendidas, y el estado de una tarea es la lista en la que está <F id="16_lib_2012_aosa_v2_freertos" en="§3.4" />. Cambiarla de estado es sacarla de una y meterla en otra.
+Ninguna tarea lleva anotado su estado. FreeRTOS tiene una lista enlazada para las que están listas en cada prioridad, otra para las que esperan un momento y otra para las suspendidas, y el estado de una tarea es la lista en la que está <F id="16_lib_2012_aosa_v2_freertos" en="§3.4" />. Cambiarla de estado es sacarla de una y meterla en otra.
 
-¿Y si están todas bloqueadas? El procesador no sabe estarse quieto, tiene que ejecutar algo. Por eso siempre hay una tarea más, la *inactiva*, con la prioridad más baja y sin nada que esperar. En `aparato.c` es la que hace avanzar el tiempo, porque ahí no hay reloj. En FreeRTOS la crea el propio sistema al arrancar <F id="barry-2024-mastering-freertos" en="§4.8, p. 75" />, y es el lugar natural para dormir el chip y ahorrar batería.
+Pueden estar todas bloqueadas a la vez, y el procesador tiene que ejecutar algo. Por eso hay siempre una tarea más, la *inactiva*, con la prioridad más baja y sin nada que esperar. En `aparato.c` es la que hace avanzar el tiempo, porque ahí no hay reloj. En FreeRTOS la crea el propio sistema al arrancar <F id="barry-2024-mastering-freertos" en="§4.8, p. 75" />, y es el lugar natural para dormir el chip y ahorrar batería.
 
 ## La tarea que no suelta el procesador
 
@@ -212,7 +212,7 @@ Todo lo anterior funciona porque las tareas son educadas. Mira esta:
 
 El código 124 es el que devuelve `timeout` cuando tiene que cortar él. A esto se le llama reparto *cooperativo*, y le basta una tarea con un bucle largo para dejar sin sitio a todas las demás.
 
-Con este problema se encontró en Eindhoven el grupo de Edsger Dijkstra, seis personas a media jornada, cuando hacían el sistema THE para un ordenador holandés con 32K palabras de memoria. En 1968 Dijkstra explicaba que en la capa de más abajo, la que reparte el procesador, atendían la interrupción de un reloj, puesta allí para que ningún proceso monopolizara la máquina, y que esa misma capa llevaba una regla de prioridades para responder deprisa a lo que lo necesitara <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="«System hierarchy», p. 5 del manuscrito" />.
+El mismo problema tenía en Eindhoven el grupo de Edsger Dijkstra, seis personas a media jornada, cuando hacían el sistema THE para un ordenador holandés con 32K palabras de memoria. En 1968 Dijkstra explicaba que en la capa de más abajo, la que reparte el procesador, atendían la interrupción de un reloj, puesta allí para que ningún proceso monopolizara la máquina, y que esa misma capa llevaba una regla de prioridades para responder deprisa a lo que lo necesitara <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="«System hierarchy», p. 5 del manuscrito" />.
 
 La pieza que falta ya la conoces de <C id="interrupciones">Que el hardware te avise</C>. Un temporizador interrumpe cada cierto tiempo, y su manejador cambia de tarea. En Linux, el papel de la interrupción lo hace una <T id="senal" adelanto="un aviso que el sistema operativo entrega a un programa interrumpiéndolo entre dos instrucciones para ejecutar una función suya">señal</T>, como entonces:
 
@@ -254,7 +254,7 @@ La tarea de prioridad alta no espera nunca nada, así que siempre está lista. L
 
 <Desarrolla tema="cambio-de-tarea-en-cortex-m" />
 
-Ya puedes seguir uno de verdad. Al entrar en una <T id="excepcion-del-procesador" adelanto="lo que hace que el procesador deje lo que está ejecutando y salte a un manejador; las interrupciones son un caso">excepción del procesador</T>, el Cortex-M4 apila él solo ocho palabras, como viste en <C id="interrupciones">Que el hardware te avise</C>: R0, R1, R2, R3, R12, LR, PC y xPSR. Son las que una función de C puede machacar. Faltan de R4 a R11, los preservados de Arm <F id="arm-2026-aapcs32" en="§6.1.1" />. Los guarda el RTOS, con el mismo reparto que hacían Linux y `cambiar`.
+Ya puedes seguir uno de verdad. Al entrar en una <T id="excepcion-del-procesador" adelanto="lo que hace que el procesador deje lo que está ejecutando y salte a un manejador; las interrupciones son un caso">excepción del procesador</T>, el Cortex-M4 apila él solo ocho palabras, como viste en <C id="interrupciones">Que el hardware te avise</C>: R0, R1, R2, R3, R12, LR, PC y xPSR. Son las que una función de C puede machacar. Faltan de R4 a R11, los preservados de Arm <F id="arm-2026-aapcs32" en="§6.1.1" />. Los guarda el RTOS. Es el reparto que hacían Linux y `cambiar`.
 
 El Cortex-M trae otra ayuda. Tiene dos punteros de pila, MSP y PSP. Los manejadores usan siempre el primero, y el programa puede usar el segundo <F id="arm-2010-cortex-m4-dgug" en="§2.1.2, p. 2-2" />. Un RTOS le da el PSP a las tareas y se queda el MSP para las interrupciones. Así, la pila de cada tarea no necesita sitio para los manejadores que puedan caerle encima, solo para esas ocho palabras.
 
@@ -298,7 +298,7 @@ Unicorn ejecuta cada instrucción tal como está en el binario. De la entrada y 
 
 </Nota>
 
-El manejador de FreeRTOS para Cortex-M4 tiene esta forma, con dos añadidos <F id="memfault-2020-cortex-m-rtos-context-switch" en="«Context Switching»" />. Antes de llamar a la función que elige, sube el nivel de interrupción para que ningún manejador que use FreeRTOS toque las listas mientras se leen. Y si la tarea ha usado la unidad de coma flotante, guarda también sus registros, dieciséis por código y diecisiete palabras más que aparta el procesador. Chris Coleman, que lo cuenta siguiéndolo con el depurador, avisa de que ha visto muchas pilas desbordarse justo ahí, el día en que una tarea hace su primera multiplicación en coma flotante.
+El manejador de FreeRTOS para Cortex-M4 tiene esta forma, con dos añadidos <F id="memfault-2020-cortex-m-rtos-context-switch" en="«Context Switching»" />. Antes de llamar a la función que elige, sube el nivel de interrupción para que ningún manejador que use FreeRTOS toque las listas mientras se leen. Y si la tarea ha usado la unidad de coma flotante, hay que guardar también sus registros. El procesador aparta dieciocho palabras más <F id="valvano-2014-ebook-c12-interrupts" en="§12.1" /> y el manejador guarda otras dieciséis, así que la misma tarea pasa a necesitar tres veces más sitio para un cambio. Chris Coleman, que recorre este código con el depurador, avisa de que ha visto muchas pilas desbordarse justo ahí, en cuanto una tarea ejecuta su primera instrucción de coma flotante.
 
 ## Las tareas se hablan por colas
 
@@ -312,7 +312,7 @@ A veces no hay dato que pasar, solo el hecho de que algo ha ocurrido. Para eso e
 
 Y a veces lo que hay es un recurso para uno solo, como una pantalla o un puerto serie. Ahí se usa un <T id="mutex" adelanto="una ficha única que hay que tener para usar un recurso y que se devuelve al acabar">mutex</T>, una ficha que hay que tener para tocar el recurso. En qué se diferencia de un semáforo se ve en lo que pasa después de tomarlo. El mutex se devuelve siempre, y lo devuelve quien lo tomó. El semáforo con el que se avisa se consume <F id="barry-2024-mastering-freertos" en="§8.3, p. 205" />. En FreeRTOS los tres son el mismo código, el de la cola, y un semáforo es una cola de huecos sin nada dentro <F id="16_lib_2012_aosa_v2_freertos" en="§3.6, «Semaphores and Mutexes»" />.
 
-Cómo se construyen sin que se rompan ellos mismos lo cuentan <C id="exclusion-mutua">Uno cada vez</C> y <C id="esperar-y-avisar">Esperar y avisar</C>. El mutex trae un problema de prioridades que en 1997 dejó en ridículo a una sonda en Marte, y es la historia del capítulo siguiente.
+Cómo se construyen sin que se rompan ellos mismos lo cuentan <C id="exclusion-mutua">Uno cada vez</C> y <C id="esperar-y-avisar">Esperar y avisar</C>. El mutex trae un problema de prioridades que en 1997 hizo reiniciarse a una sonda en Marte, y es la historia con la que empieza el capítulo siguiente.
 
 ## Un manejador no puede esperar
 
@@ -481,7 +481,7 @@ En la segunda, cuenta los cambios de una sola visita de la tarea urgente. Entra 
 
 1. Con turnos hay un cambio en cada tic, 1000 por segundo, que son 1000 × 5 µs = 5 ms de cada segundo, el 0,5 %. Sin turnos la primera tarea corre siempre y no hay ninguno.
 2. Despierta 100 veces por segundo, y cada vez provoca dos cambios, el de entrar y el de salir. Son 200 más, otro 0,1 %. El error más frecuente es contar uno por visita.
-3. Con un cambio por tic, hace falta que 5 µs sean la décima parte del periodo, o sea un tic cada 50 µs, 20 000 por segundo. Muy por debajo de eso el tic ya no se nota, y por eso nadie se molesta en bajar de 1 kHz para ahorrar cambios. Se baja para que el chip pueda dormir más rato seguido.
+3. Con un cambio por tic, hace falta que 5 µs sean la décima parte del periodo, o sea un tic cada 50 µs, 20 000 por segundo. A 1 kHz estás muy lejos. Lo que se gana con un tic más lento es otra cosa, que el chip puede dormir más rato seguido entre dos interrupciones.
 
 </Solucion>
 
@@ -551,9 +551,9 @@ En la pila de la tarea caen las palabras de la primera excepción y las que guar
 
 <Solucion>
 
-1. Sin coma flotante, 180 bytes más las 17 palabras de un cambio, 68 bytes: 248. Con coma flotante hay que añadir las 17 palabras que aparta el procesador y las 16 que guarda el RTOS, 132 bytes más: 380. Conviene añadir 4 por si el procesador tiene que meter una palabra de relleno para dejar la pila alineada a 8 bytes, y el tamaño final, múltiplo de 8.
+1. Sin coma flotante, 180 bytes más las 17 palabras de un cambio, 68 bytes: 248. Con coma flotante hay que añadir las 18 palabras que aparta el procesador y las 16 que guarda el RTOS, 136 bytes más: 384. En los dos casos conviene sumar 4 por si el procesador tiene que meter una palabra de relleno para alinear la pila a 8 bytes, y redondear a un múltiplo de 8.
 2. En el peor caso las tres interrupciones están una dentro de otra. Son tres manejadores de 96 bytes, más el estado que apila el procesador al entrar en la segunda y en la tercera, ocho palabras cada vez: 288 + 64 = 352 bytes. El estado de la primera está en la pila de la tarea. Falta sumar SysTick y PendSV, que también usan el MSP.
-3. Todo caería en la pila de la tarea que estuviera corriendo. Como no se sabe cuál será, habría que sumar esos 352 bytes a la pila de todas. Con diez tareas son más de 3 kB, y por eso Arm puso dos punteros.
+3. Todo caería en la pila de la tarea que estuviera corriendo. Como no se sabe cuál será, habría que sumar esos 352 bytes a la pila de todas. Con diez tareas son más de 3 kB. Con dos punteros, esos bytes se reservan una sola vez.
 
 </Solucion>
 

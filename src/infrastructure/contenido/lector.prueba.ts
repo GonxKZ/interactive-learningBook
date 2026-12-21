@@ -205,6 +205,17 @@ describe('defectos de forma', () => {
     ]);
   });
 
+  test('una lista puede mezclar números y textos, pero no lo que haya que ejecutar', () => {
+    const { apariciones } = leerCapitulo(
+      'cap',
+      "<Codigo llamadas={[3, 'malloc(']} />\n\n<Codigo llamadas={[3, uno]} />\n",
+    );
+    expect(apariciones.map(({ atributos }) => atributos)).toEqual([
+      { llamadas: [3, 'malloc('] },
+      { llamadas: null },
+    ]);
+  });
+
   test('un titular dentro de un componente, de una cita o de una lista', () => {
     expect(defectosDe('<Nota>\n\n## Dentro\n\n</Nota>\n\n> ## Citado\n\n- ### En lista\n')).toEqual([
       '3: El titular «Dentro» está dentro de <Nota> y no abre apartado · Sácalo fuera o escríbelo en negrita',

@@ -37,6 +37,8 @@ export interface Desarrollo {
 }
 
 export interface CapituloLeido {
+  /** Falso si el MDX no se puede leer. Entonces lo demás va vacío, salvo el defecto que lo explica. */
+  readonly legible: boolean;
   readonly titulares: readonly Titular[];
   /** Los `##` y `###` que no están dentro de nada, en orden de lectura. */
   readonly secciones: readonly Seccion[];
@@ -54,7 +56,7 @@ type Programa = NonNullable<
 >;
 type Expresion = Extract<Programa['body'][number], { type: 'ExpressionStatement' }>['expression'];
 
-/** Valor de una expresión que no necesita ejecutar nada: un literal, una lista de textos, un negativo. */
+/** Valor de una expresión que no necesita ejecutar nada: un literal, un negativo o una lista de ellos. */
 function literal(expresion: Expresion): ValorDeAtributo {
   if (expresion.type === 'Literal') {
     const { value } = expresion;
@@ -70,10 +72,10 @@ function literal(expresion: Expresion): ValorDeAtributo {
     return typeof valor === 'number' ? -valor : null;
   }
   if (expresion.type === 'ArrayExpression') {
-    const textos = expresion.elements.map((elemento) =>
+    const valores = expresion.elements.map((elemento) =>
       elemento !== null && elemento.type !== 'SpreadElement' ? literal(elemento) : null,
     );
-    return textos.every((texto) => typeof texto === 'string') ? textos : null;
+    return valores.every((valor) => typeof valor === 'string' || typeof valor === 'number') ? valores : null;
   }
   return null;
 }
@@ -184,6 +186,7 @@ export function leerCapitulo(id: IdCapitulo, fuente: string): CapituloLeido {
     const motivo = error instanceof Error ? error.message : String(error);
     const linea = lineaDelError(error, motivo);
     return {
+      legible: false,
       titulares: [],
       secciones: [],
       apariciones: [],
@@ -309,6 +312,7 @@ export function leerCapitulo(id: IdCapitulo, fuente: string): CapituloLeido {
   const seccionDe = (indice: number | null): IdSeccion | null =>
     indice === null ? null : `${id}#${titulares[indice]?.id ?? ''}`;
   return {
+    legible: true,
     titulares,
     secciones: pendientes.flatMap(({ titular, texto, abreApartado }, indice): Seccion[] =>
       abreApartado && (titular.depth === 2 || titular.depth === 3)

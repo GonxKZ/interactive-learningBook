@@ -1,0 +1,258 @@
+import { describe, expect, it } from 'vitest';
+import type { Estado } from './estado.ts';
+import { motor } from './motor.ts';
+import type { Accion, Suceso } from './sucesos.ts';
+import type { Configuracion, Modo } from './tipos.ts';
+
+const MODOS = {
+  c: { lenguaje: 'c', llamada: 'tabla' },
+  cpp: { lenguaje: 'cpp', llamada: 'virtual' },
+  java: { lenguaje: 'java', llamada: 'virtual' },
+  rust: { lenguaje: 'rust', llamada: 'dyn' },
+} as const satisfies Record<string, Modo>;
+
+const basica: Configuracion = {
+  franjas: [MODOS.c, MODOS.cpp, MODOS.java, MODOS.rust],
+  figuras: [
+    { tipo: 'circulo', medidas: [1] },
+    { tipo: 'rectangulo', medidas: [2, 3] },
+    { tipo: 'triangulo', medidas: [3, 4] },
+  ],
+  operaciones: 1,
+  familia: 'forma',
+  ajuste: true,
+};
+
+const PASO: Accion = { tipo: 'paso' };
+
+function seguir(
+  configuracion: Configuracion,
+  acciones: readonly Accion[],
+): { estado: Estado; sucesos: readonly Suceso[] } {
+  let estado = motor.iniciar(configuracion);
+  let sucesos: readonly Suceso[] = [];
+  for (const accion of acciones) ({ estado, sucesos } = motor.reducir(estado, accion));
+  return { estado, sucesos };
+}
+
+function hastaElFinal(configuracion: Configuracion): Estado {
+  let estado = motor.iniciar(configuracion);
+  for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
+    ({ estado } = motor.reducir(estado, accion));
+  }
+  return estado;
+}
+
+const franja = (estado: Estado, id: string) => {
+  const encontrada = estado.franjas.find((una) => una.id === id);
+  if (encontrada === undefined) throw new Error(`No está la franja ${id}`);
+  return encontrada;
+};
+
+const conModo = (modo: Modo, cambios: Partial<Configuracion> = {}): Configuracion => ({
+  ...basica,
+  franjas: [modo],
+  ...cambios,
+});
+
+describe('una llamada en cada lenguaje', () => {
+  it('lee tres palabras en cadena en C y en C++, cuatro en Java y dos en Rust', () => {
+    const { estado } = seguir({ ...basica, figuras: [{ tipo: 'circulo', medidas: [1] }] }, [
+      { tipo: 'llamada' },
+    ]);
+    expect(estado.franjas.map(({ id, llamada }) => [id, llamada.cadena])).toEqual([
+      ['c', 3],
+      ['cpp', 3],
+      ['java', 4],
+      ['rust', 2],
+    ]);
+    // En Rust, las dos palabras del elemento se leen a la vez: son tres lecturas en dos turnos.
+    expect(estado.franjas.map(({ llamada }) => llamada.lecturas)).toEqual([3, 3, 4, 3]);
+    expect(estado.franjas.map(({ llamada }) => llamada.saltos)).toEqual([1, 1, 1, 1]);
+  });
+
+  it('se ahorra una lectura en C si la dirección de la función está en el propio objeto', () => {
+    const { estado } = seguir(conModo({ lenguaje: 'c', llamada: 'funcion-en-el-objeto' }), [
+      { tipo: 'llamada' },
+    ]);
+    expect(franja(estado, 'c').llamada).toMatchObject({ lecturas: 2, cadena: 2, saltos: 1 });
+  });
+
+  it('necesita dos lecturas más en Java si la llamada pasa por una interfaz', () => {
+    const { estado } = seguir(conModo(MODOS.java, { familia: 'nombrado-y-forma' }), [{ tipo: 'llamada' }]);
+    expect(franja(estado, 'java').llamada).toMatchObject({ lecturas: 9, cadena: 6, saltos: 1 });
+  });
+
+  it.each([
+    [{ lenguaje: 'c', llamada: 'directa' }, 1],
+    [{ lenguaje: 'cpp', llamada: 'final' }, 1],
+    [{ lenguaje: 'cpp', llamada: 'plantilla' }, 0],
+    [{ lenguaje: 'java', llamada: 'final' }, 1],
+    [{ lenguaje: 'rust', llamada: 'generico' }, 0],
+  ] as const)('no salta a ninguna parte cuando el tipo se sabe: %o', (modo, lecturas) => {
+    const { estado } = seguir(conModo(modo), [{ tipo: 'llamada' }]);
+    const [unica] = estado.franjas;
+    expect(unica?.llamada).toMatchObject({ lecturas, cadena: lecturas, saltos: 0 });
+  });
+});
+
+describe('la suma', () => {
+  it('es la misma en los cuatro lenguajes y es la suma de las áreas', () => {
+    const estado = hastaElFinal(basica);
+    expect(estado.franjas.map(({ suma }) => suma)).toEqual([
+      Math.PI + 12,
+      Math.PI + 12,
+      Math.PI + 12,
+      Math.PI + 12,
+    ]);
+    expect(motor.siguiente(estado)).toBeNull();
+  });
+
+  it('recorre cada tipo por separado cuando hay una lista para cada uno', () => {
+    const figuras = [
+      { tipo: 'circulo', medidas: [1] },
+      { tipo: 'rectangulo', medidas: [2, 3] },
+      { tipo: 'circulo', medidas: [2] },
+    ] as const;
+    const { estado } = seguir(conModo({ lenguaje: 'rust', llamada: 'generico' }, { figuras }), [
+      { tipo: 'llamada' },
+      { tipo: 'llamada' },
+    ]);
+    expect(franja(estado, 'rust').areas).toEqual([Math.PI, Math.PI * 4]);
+  });
+});
+
+describe('cada paso', () => {
+  it('avanza a la vez en todas las franjas y espera a la que va más atrás', () => {
+    const { estado, sucesos } = seguir(basica, [PASO, PASO, PASO, PASO, PASO]);
+    expect(estado.franjas.map(({ id, terminada }) => [id, terminada])).toEqual([
+      ['c', true],
+      ['cpp', true],
+      ['java', false],
+      ['rust', true],
+    ]);
+    expect(sucesos.map(({ tipo }) => tipo)).toEqual(['calcula', 'calcula', 'salta', 'espera']);
+    const despues = motor.reducir(estado, PASO).estado;
+    expect(despues.llamada).toBe(0);
+    expect(motor.reducir(despues, PASO).estado.llamada).toBe(1);
+  });
+
+  it('deja en cada registro lo que ha leído, con las direcciones de Java ya descomprimidas', () => {
+    const { estado } = seguir(basica, [PASO, PASO]);
+    const direccion = (id: string) => {
+      const [nombre = ''] = id.split('/');
+      return franja(estado, nombre).mundo.bloques.find((bloque) => bloque.id === id)?.direccion ?? 0;
+    };
+    expect(franja(estado, 'cpp').registros).toEqual({
+      rdi: direccion('cpp/objeto-1'),
+      rax: direccion('cpp/tabla-circulo') + 16,
+    });
+    expect(franja(estado, 'java').registros).toEqual({
+      rsi: direccion('java/objeto-1'),
+      rax: direccion('java/clase-circulo'),
+    });
+  });
+});
+
+describe('dos bases en C++', () => {
+  const dosBases: Configuracion = conModo(MODOS.cpp, { familia: 'nombrado-y-forma' });
+
+  it('pasa por un ajuste que resta dieciséis a `this` antes de llegar a la función', () => {
+    const { estado, sucesos } = seguir(dosBases, [PASO, PASO, PASO, PASO, PASO]);
+    expect(sucesos).toMatchObject([{ tipo: 'resta', cuanto: 16 }]);
+    const cpp = franja(estado, 'cpp');
+    expect(cpp.registros['rdi']).toBe(cpp.mundo.visitas[0]?.principio);
+    expect(cpp.funcion).toBe('cpp/funcion-circulo-area');
+    expect(franja(motor.reducir(estado, PASO).estado, 'cpp').areas).toEqual([Math.PI]);
+  });
+
+  it('no hace falta ningún ajuste si `Forma` es la primera base', () => {
+    const { sucesos } = seguir({ ...dosBases, familia: 'forma-y-nombrado' }, [PASO, PASO, PASO, PASO, PASO]);
+    expect(sucesos).toMatchObject([{ tipo: 'calcula', area: Math.PI }]);
+  });
+
+  it('sin el ajuste, la función lee dieciséis bytes más allá y sale otra área', () => {
+    const estado = hastaElFinal({ ...dosBases, ajuste: false });
+    const cpp = franja(estado, 'cpp');
+    expect(cpp.areas).toEqual([0, 0, 0]);
+    const rotos = motor.invariantes.filter(({ seCumple }) => !seCumple(estado));
+    expect(rotos.length).toBeGreaterThan(0);
+    expect(rotos.every(({ exigible }) => exigible?.(estado) === false)).toBe(true);
+  });
+});
+
+describe('leer con el dedo', () => {
+  it('avanza si se toca la palabra que toca leer', () => {
+    const { estado, sucesos } = seguir(basica, [{ tipo: 'tocar', pieza: 'cpp/lista/1' }]);
+    expect(sucesos).toMatchObject([{ tipo: 'lee', idea: 'elemento' }]);
+    expect(franja(estado, 'cpp').registros).toHaveProperty('rdi');
+    expect(franja(estado, 'c').registros).toEqual({});
+  });
+
+  it('explica con qué se cuenta si se toca otra cosa, y no mueve nada', () => {
+    const antes = motor.iniciar(basica);
+    const { estado, sucesos } = motor.reducir(antes, { tipo: 'tocar', pieza: 'cpp/tabla-circulo/area' });
+    expect(estado).toBe(antes);
+    expect(sucesos).toMatchObject([{ tipo: 'no-es-esa' }]);
+  });
+
+  it('salta al tocar la función a la que lleva la dirección que se acaba de leer', () => {
+    const { estado } = seguir(basica, [
+      { tipo: 'tocar', pieza: 'rust/lista/1-tabla' },
+      { tipo: 'tocar', pieza: 'rust/tabla-circulo/area' },
+      { tipo: 'tocar', pieza: 'rust/funcion-circulo-area' },
+      { tipo: 'tocar', pieza: 'rust/objeto-1/r' },
+    ]);
+    expect(franja(estado, 'rust')).toMatchObject({ terminada: true, areas: [Math.PI] });
+  });
+
+  it('dice que no hay tal pieza si no existe', () => {
+    const { sucesos } = seguir(basica, [{ tipo: 'tocar', pieza: 'cpp/nada' }]);
+    expect(sucesos).toEqual([{ tipo: 'no-existe', pieza: 'cpp/nada' }]);
+  });
+});
+
+describe('una franja sola', () => {
+  it('avanza sin mover a las demás y espera al acabar su llamada', () => {
+    const solo: Accion = { tipo: 'avanzar', franja: 'rust' };
+    const { estado, sucesos } = seguir(basica, [solo, solo, solo, solo, solo]);
+    expect(franja(estado, 'rust').terminada).toBe(true);
+    expect(franja(estado, 'java').registros).toEqual({});
+    expect(sucesos).toMatchObject([{ tipo: 'espera' }]);
+  });
+
+  it('dice que no está si no está', () => {
+    const { sucesos } = seguir(conModo(MODOS.c), [{ tipo: 'avanzar', franja: 'rust' }]);
+    expect(sucesos).toEqual([{ tipo: 'no-existe', pieza: 'rust' }]);
+  });
+});
+
+describe('los extremos', () => {
+  it('no tiene nada que hacer con una lista vacía', () => {
+    const vacia = motor.iniciar({ ...basica, figuras: [] });
+    expect(motor.siguiente(vacia)).toBeNull();
+    expect(motor.reducir(vacia, PASO).sucesos).toEqual([{ tipo: 'acabado' }]);
+  });
+
+  it('distingue dos franjas del mismo lenguaje', () => {
+    const estado = motor.iniciar({
+      ...basica,
+      franjas: [
+        { lenguaje: 'rust', llamada: 'dyn' },
+        { lenguaje: 'rust', llamada: 'generico' },
+      ],
+    });
+    expect(estado.franjas.map(({ id }) => id)).toEqual(['rust', 'rust-2']);
+  });
+
+  it('limita las operaciones a las cuatro que hay', () => {
+    const muchas = motor.iniciar({ ...basica, operaciones: 9 });
+    expect(
+      franja(muchas, 'c').mundo.palabras.filter(({ bloque }) => bloque === 'c/tabla-circulo'),
+    ).toHaveLength(4);
+    const ninguna = motor.iniciar({ ...basica, operaciones: 0 });
+    expect(
+      franja(ninguna, 'c').mundo.palabras.filter(({ bloque }) => bloque === 'c/tabla-circulo'),
+    ).toHaveLength(1);
+  });
+});

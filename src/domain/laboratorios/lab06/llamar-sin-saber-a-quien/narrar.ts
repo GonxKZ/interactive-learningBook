@@ -1,0 +1,106 @@
+/** Lo que se cuenta de cada suceso, para quien no está mirando el dibujo. */
+import type { Narracion } from '../../nucleo/motor.ts';
+import { escribirNumero } from '../comun/bytes.ts';
+import { de, enFrase, enumerar } from './nombres.ts';
+import type { Dato, Suceso } from './sucesos.ts';
+
+type Lee = Extract<Suceso, { tipo: 'lee' }>;
+type Calcula = Extract<Suceso, { tipo: 'calcula' }>;
+type NoEsEsa = Extract<Suceso, { tipo: 'no-es-esa' }>;
+
+const NADIE: Dato = { registro: 'rip', valor: '0x0', palabra: null, leido: '0', lleva: null };
+const lleva = ({ lleva: nombre }: Dato): string => nombre ?? 'un sitio sin nombre';
+
+function narrarLectura({ en, idea, numero, datos }: Lee): string {
+  const [primero = NADIE, segundo = NADIE, tercero = NADIE] = datos;
+  switch (idea) {
+    case 'elemento':
+      return `En ${en}, el elemento ${numero} de la lista es una dirección: \`${primero.registro}\` recibe \`${primero.valor}\`, la ${de(lleva(primero))}.`;
+    case 'elemento-comprimido':
+      return `En ${en}, el elemento ${numero} de la lista son cuatro bytes, \`${primero.leido}\`. Multiplicados por ocho dan \`${primero.valor}\`, la dirección ${de(lleva(primero))}.`;
+    case 'elemento-doble':
+      return `En ${en}, el elemento ${numero} de la lista son dos direcciones y se leen a la vez: \`${primero.registro}\` recibe la ${de(lleva(primero))} y \`${segundo.registro}\`, la ${de(lleva(segundo))}.`;
+    case 'tabla':
+      return `En ${en}, lo primero que hay en esa dirección es otra: \`${primero.registro}\` recibe \`${primero.valor}\`, que está en ${enFrase(lleva(primero))}.`;
+    case 'clase':
+      return `En ${en}, la cabecera del objeto guarda su clase en cuatro bytes, \`${primero.leido}\`. Se les suma una dirección fija y \`${primero.registro}\` recibe la ${de(lleva(primero))}.`;
+    case 'clase-e-interfaz':
+      return `En ${en}, el código que reparte las llamadas lee tres cosas a la vez: en qué interfaz hay que buscar, cuál declara el método y de qué clase es el objeto. Es ${enFrase(lleva(tercero))}.`;
+    case 'funcion':
+      return `En ${en}, en esa tabla está la dirección de ${lleva(primero)}: \`${primero.valor}\`.`;
+    case 'funcion-del-objeto':
+      return `En ${en}, el propio objeto guarda la dirección de la función: es ${lleva(primero)}, en \`${primero.valor}\`.`;
+    case 'metodo':
+      return `En ${en}, la tabla de la clase no lleva al código, sino a la ficha de cada método. \`${primero.registro}\` recibe la ${de(lleva(primero))}.`;
+    case 'entrada':
+      return `En ${en}, la ficha del método dice por dónde se entra a su código compilado: \`${primero.valor}\`.`;
+    case 'largo':
+      return `En ${en}, la tabla de interfaces va detrás de la de métodos. Para saltarse esta hay que saber cuántos huecos tiene: ${primero.leido}.`;
+    case 'pareja':
+      return `En ${en}, la primera pareja de la tabla de interfaces es la ${de(lleva(primero))}, la que se buscaba. Sus métodos empiezan a ${segundo.leido} bytes del principio de la clase.`;
+    case 'metodo-de-interfaz':
+      return `En ${en}, ahí está por fin la ficha ${de(lleva(primero))}.`;
+  }
+}
+
+function narrarCalculo({ en, funcion, enElBucle, campos, area, suma }: Calcula): string {
+  const equivocado = campos.find(({ enSuLugar }) => enSuLugar !== null);
+  if (equivocado !== undefined) {
+    return `En ${en}, \`${funcion}\` busca el campo \`${equivocado.nombre}\` y encuentra otra cosa: «${equivocado.enSuLugar ?? ''}», que leído como un \`double\` vale ${escribirNumero(equivocado.valor)}. El área sale ${escribirNumero(area)}, y nadie avisa.`;
+  }
+  const leidos = enumerar(
+    campos.map(({ nombre, valor }) => `\`${nombre}\`, que vale ${escribirNumero(valor)}`),
+  );
+  const total = `La suma va por ${escribirNumero(suma)}.`;
+  return enElBucle
+    ? `En ${en}, el cuerpo de \`area\` está copiado dentro de \`${funcion}\`: lee ${leidos}, y le sale un área de ${escribirNumero(area)}. ${total}`
+    : `En ${en}, \`${funcion}\` lee ${leidos}, y devuelve ${escribirNumero(area)}. ${total}`;
+}
+
+function narrarNegativa({ en, tocada, registros, falta }: NoEsEsa): string {
+  const intento = `En ${en} no toca «${tocada}» ahora.`;
+  switch (falta) {
+    case 'nada':
+      return `${en} ya ha acabado esta llamada. Avanza las demás para empezar otra.`;
+    case 'saltar':
+      return `${intento} Ya se sabe la dirección de la función: queda saltar a ella.`;
+    case 'restar':
+      return `${intento} Primero hay que corregir la dirección del objeto y seguir a la función de verdad.`;
+    case 'calcular':
+      return `${intento} La función ya está en marcha y solo necesita los campos de su objeto.`;
+    case 'leer':
+      if (registros.length === 0) {
+        return `${intento} Los registros están vacíos, y lo único que se conoce es dónde está la lista.`;
+      }
+      return `${intento} Desde los registros solo se llega a ${enumerar(registros.map(({ registro, lleva: donde }) => `${enFrase(donde)}, con \`${registro}\``))}.`;
+  }
+}
+
+export function narrar(suceso: Suceso): Narracion {
+  switch (suceso.tipo) {
+    case 'lee':
+      return { texto: narrarLectura(suceso), piezas: suceso.piezas };
+    case 'salta':
+      return {
+        texto: suceso.esAjuste
+          ? `En ${suceso.en}, el procesador salta a \`${suceso.funcion}\`, un trozo de código que solo corrige la dirección del objeto.`
+          : `En ${suceso.en}, el procesador salta a \`${suceso.funcion}\`.`,
+        piezas: suceso.piezas,
+      };
+    case 'resta':
+      return {
+        texto: `En ${suceso.en}, el ajuste resta ${suceso.cuanto} a \`rdi\`, que pasa a valer \`${suceso.valor}\`, el principio del objeto. Después sigue en \`${suceso.funcion}\`.`,
+        piezas: suceso.piezas,
+      };
+    case 'calcula':
+      return { texto: narrarCalculo(suceso), piezas: suceso.piezas };
+    case 'espera':
+      return { texto: `${suceso.en} ya ha acabado esta llamada y espera a los demás.` };
+    case 'no-es-esa':
+      return { texto: narrarNegativa(suceso) };
+    case 'no-existe':
+      return { texto: 'Esa pieza no está en esta escena.' };
+    case 'acabado':
+      return { texto: 'Todas las áreas están sumadas. No queda ninguna llamada.' };
+  }
+}

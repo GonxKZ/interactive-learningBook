@@ -1,0 +1,59 @@
+/** Cómo se llama cada cosa de la mesa dentro de una frase. */
+import type { Lenguaje, Modo } from './tipos.ts';
+
+export const LENGUAJES: Readonly<Record<Lenguaje, string>> = {
+  c: 'C',
+  cpp: 'C++',
+  java: 'Java',
+  rust: 'Rust',
+};
+
+/** El nombre completo, para cuando el mismo lenguaje sale dos veces. */
+export function nombreDeModo(modo: Modo): string {
+  switch (modo.lenguaje) {
+    case 'c':
+      return {
+        tabla: 'C con una tabla',
+        'funcion-en-el-objeto': 'C con la función en el objeto',
+        directa: 'C con llamadas directas',
+      }[modo.llamada];
+    case 'cpp':
+      return { virtual: 'C++ con `virtual`', final: 'C++ con `final`', plantilla: 'C++ con una plantilla' }[
+        modo.llamada
+      ];
+    case 'java':
+      return { virtual: 'Java', final: 'Java con `final`' }[modo.llamada];
+    case 'rust':
+      return { dyn: 'Rust con `dyn`', generico: 'Rust con un genérico' }[modo.llamada];
+  }
+}
+
+const CON_ARTICULO: readonly (readonly [RegExp, string])[] = [
+  [/^Objeto/u, 'el objeto'],
+  [/^Parte/u, 'la parte'],
+  [/^Tabla/u, 'la tabla'],
+  [/^Segunda/u, 'la segunda'],
+  [/^Método/u, 'el método'],
+  [/^La /u, 'la '],
+  [/^Lo /u, 'lo '],
+];
+
+/** «Tabla virtual de `Circulo`» → «la tabla virtual de `Circulo`». */
+export function enFrase(nombre: string): string {
+  const regla = CON_ARTICULO.find(([patron]) => patron.test(nombre));
+  return regla === undefined ? nombre : nombre.replace(regla[0], regla[1]);
+}
+
+/** «de la tabla…», «del objeto…». */
+export const de = (nombre: string): string => `de ${enFrase(nombre)}`.replace(/^de el /u, 'del ');
+
+/** «a, b y c», con «e» delante de una i. */
+export function enumerar(partes: readonly string[]): string {
+  const ultima = partes.at(-1);
+  if (ultima === undefined) return '';
+  if (partes.length === 1) return ultima;
+  return `${partes.slice(0, -1).join(', ')} ${/^h?i/iu.test(ultima) ? 'e' : 'y'} ${ultima}`;
+}
+
+export const contar = (cuantos: number, uno: string, varios: string): string =>
+  `${cuantos} ${cuantos === 1 ? uno : varios}`;

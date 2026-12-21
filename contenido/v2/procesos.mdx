@@ -286,9 +286,9 @@ El hijo cierra el 1. Como `open` da el número más bajo que esté libre, a `lis
 
 <Salida ejemplo="procesos/redirigir" paso="interprete" />
 
-`clone` es la llamada con la que Linux hace `fork`, y `wait4`, la de `wait`. El hijo abre primero, y le dan el 3. Después `dup2(3, 1)` hace que la fila 1 lleve al mismo sitio que la 3, y cierra la 3, que sobra. Si hubiera cerrado el 1 antes de abrir y el archivo no se pudiera crear, el hijo tendría que quejarse sin salida.
+`clone` es la llamada con la que Linux hace `fork`, y `wait4`, la de `wait`. El hijo abre primero, y le dan el 3. Después `dup2(3, 1)` hace que la fila 1 lleve al mismo sitio que la 3, y cierra la 3, que sobra. La versión escrita a mano solo funciona si el 0 está ocupado. Con la entrada cerrada, `open` daría el 0 y `echo` seguiría escribiendo en otra parte. Con `dup2` se dice qué fila se quiere cambiar.
 
-En el siguiente tablero están los mismos pasos. Cada caja es un proceso con sus descriptores, y tú decides quién avanza. Contesta a su pregunta antes de empezar.
+En el siguiente tablero están los mismos pasos, con los descriptores de cada proceso a la vista. Tú decides quién avanza. Contesta a su pregunta antes de empezar.
 
 <Instrumento id="ins-arbol-de-procesos" escena="redirigir" />
 

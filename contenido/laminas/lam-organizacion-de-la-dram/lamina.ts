@@ -510,6 +510,7 @@ const lamina: Lamina = {
       ingles: 'DRAM cell',
       categoria: 'implementacion',
       termino: 'celda-dram',
+      abre: 'lam-celda-dram',
       queEs: 'Un transistor y un condensador. Guarda un bit.',
       porQue:
         'Es lo mínimo con lo que se puede guardar un bit y volver a encontrarlo. Una celda de SRAM lleva seis transistores y ocupa muchas veces más.',

@@ -3752,6 +3752,7 @@ export const diseccionesDelVolumen2: Readonly<Partial<Record<IdCapitulo, readonl
     'dis-particula-en-bash',
   ],
   'ambito-y-vida': ['dis-static'],
+  'punteros-y-arrays': ['dis-array-de-punteros-y-puntero-a-array'],
 };
 
 /**

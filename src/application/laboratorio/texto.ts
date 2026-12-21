@@ -123,10 +123,13 @@ function faltasDeEscritura(texto: string): string[] {
   return faltas;
 }
 
-/** La primera letra, saltando signos de apertura y marcas; `null` si antes hay un número o código. */
-function primeraLetra(texto: string): string | null {
-  const inicio = /^[\s«(¿¡"“*]*(.)/u.exec(texto)?.[1];
-  return inicio !== undefined && /\p{L}/u.test(inicio) ? inicio : null;
+/**
+ * Si empieza en minúscula, saltando signos de apertura y marcas. No cuenta lo que empieza por un número o
+ * por código, ni un nombre propio que se escribe así: x86-TSO, x86-64, vLLM.
+ */
+function empiezaEnMinuscula(texto: string): boolean {
+  const [, primera = ''] = /^[\s«(¿¡"“*]*(\S*)/u.exec(texto) ?? [];
+  return /^\p{Ll}/u.test(primera) && !/[\p{Lu}\p{N}]/u.test(primera);
 }
 
 /** El último signo, saltando los de cierre. */
@@ -137,10 +140,7 @@ function ultimoSigno(texto: string): string {
 function faltasDeForma(texto: string, forma: FormaDeTexto): string[] {
   if (forma === 'valor') return [];
   const faltas: string[] = [];
-  const letra = primeraLetra(texto);
-  if (forma !== 'nombre' && letra !== null && letra !== letra.toUpperCase()) {
-    faltas.push('empieza en minúscula');
-  }
+  if (forma !== 'nombre' && empiezaEnMinuscula(texto)) faltas.push('empieza en minúscula');
   const final = ultimoSigno(texto);
   switch (forma) {
     case 'frase':

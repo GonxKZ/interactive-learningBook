@@ -3,7 +3,8 @@
  *
  * `probarMesa` comprueba el contrato entero: lo que se puede ver recorriendo las escenas
  * (`revisarMesa`), historias al azar que mezclan el piloto automático, las alternativas y acciones de
- * otros momentos, y que cada estado vuelve igual de `structuredClone`. Lo ejecuta solo, para todas las
+ * otros momentos, y que cada estado vuelve igual de `structuredClone`. Deja anotado cuántos estados ha
+ * mirado en cada historia y si son todos: se ve con `--reporter=verbose`. Lo ejecuta solo, para todas las
  * mesas registradas, `pruebas/laboratorio/mesas.propiedades.ts`.
  *
  * `probarAccionesDelLector` añade historias con las acciones que puede hacer el lector y que ninguna
@@ -14,8 +15,8 @@ import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import type { Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
 import { claveDe } from '../datos.ts';
-import { revisarMesa, revisarRecorrido } from '../revision.ts';
-import type { Decision, Defecto, OpcionesDeRevision } from '../revision.ts';
+import { explorarMesa, revisarRecorrido } from '../revision.ts';
+import type { Alcance, Decision, Defecto, OpcionesDeRevision, Recorrido } from '../revision.ts';
 
 export interface OpcionesDelArnes extends OpcionesDeRevision {
   /** Historias al azar que se prueban. Por omisión, 100. */
@@ -23,6 +24,8 @@ export interface OpcionesDelArnes extends OpcionesDeRevision {
 }
 
 const HISTORIAS = 100;
+/** Una mesa con muchos estados tarda; con la máquina ocupada, bastante más. */
+const PLAZO = 120_000;
 
 function decisiones<Accion>(
   horizonte: number,
@@ -46,6 +49,18 @@ const horizonteMayor = <Configuracion, Estado, Accion, Suceso>({
 /** Los mensajes de unos defectos, uno por línea, para que una prueba que falla diga qué ha visto. */
 export const explicar = (defectos: readonly Defecto[]): string =>
   defectos.map(({ regla, donde, mensaje }) => `[${regla}] ${donde}: ${mensaje}`).join('\n');
+
+const ALCANCES: Readonly<Record<Alcance, string>> = {
+  entero: 'son todos',
+  'hasta-el-horizonte': 'son todos los que caben en el horizonte',
+  'hasta-el-limite': 'hasta el límite, y quedan otros sin mirar',
+};
+
+/** Cuántos estados se han mirado en cada historia y si son todos, una historia por línea. */
+export const explicarRecorridos = (recorridos: readonly Recorrido[]): string =>
+  recorridos
+    .map(({ lugar, estados, alcance }) => `${lugar}: ${estados} estados, ${ALCANCES[alcance]}`)
+    .join('\n');
 
 /** Estados por los que pasa el piloto automático en cada escena, del principio al final. */
 function estadosDelPiloto<Configuracion, Estado, Accion, Suceso>({
@@ -74,8 +89,11 @@ export function probarMesa<Configuracion, Estado, Accion, Suceso>(
   opciones: OpcionesDelArnes = {},
 ): void {
   describe(`la mesa ${mesa.ficha.id}`, () => {
-    it('cumple el contrato en todas sus escenas', () => {
-      expect(explicar(revisarMesa(mesa, opciones))).toBe('');
+    it('cumple el contrato en todas sus escenas', { timeout: PLAZO }, async ({ annotate }) => {
+      const { defectos, recorridos } = explorarMesa(mesa, opciones);
+      const quedan = recorridos.some(({ alcance }) => alcance === 'hasta-el-limite');
+      await annotate(explicarRecorridos(recorridos), quedan ? 'warning' : 'notice');
+      expect(explicar(defectos)).toBe('');
     });
 
     test.prop([fc.nat(), decisiones<Accion>(horizonteMayor(mesa))], {

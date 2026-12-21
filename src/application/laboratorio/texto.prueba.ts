@@ -14,6 +14,9 @@ describe('faltas evidentes de un texto', () => {
     ['rotulo', 'El hilo 1 ejecuta `x = 1`'],
     ['rotulo', '¿Quién gana?'],
     ['rotulo', '3 accesos seguidos'],
+    ['rotulo', 'x86-TSO, con su búfer'],
+    ['rotulo', 'x86-64 frente a AArch64'],
+    ['frase', 'vLLM reparte la memoria en páginas.'],
     ['pregunta', '¿Cuántas veces entrará el hilo 2?'],
     ['pregunta', '¿Pueden leer cero los dos «hilos»?'],
     ['nombre', 'un solo escritor o muchos lectores'],
@@ -51,6 +54,8 @@ describe('faltas evidentes de un texto', () => {
     ['nombre', 'un solo escritor.', 'acaba en punto, y un nombre no lo lleva'],
     ['pregunta', 'Cuántas veces entrará?', 'no va entre «¿» y «?»'],
     ['pregunta', '¿cuántas veces entrará?', 'empieza en minúscula'],
+    ['rotulo', '«ñandú» y el hilo 2', 'empieza en minúscula'],
+    ['rotulo', 'e', 'empieza en minúscula'],
   ] as const)('una %s «%s» tiene la falta «%s»', (forma, texto, falta) => {
     expect(faltasDeTexto(texto, forma)).toContain(falta);
   });

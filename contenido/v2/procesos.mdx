@@ -370,9 +370,21 @@ Y esto, cuando escribe en un archivo:
 
 En el segundo caso `write` va detrás de `clone`, y lo llaman los dos procesos. `printf` se había ejecutado mucho antes, pero no había sacado nada del programa. Pedir algo al núcleo cuesta, así que la biblioteca de C guarda lo que vas imprimiendo en un array de su memoria, el *búfer*, y lo manda todo junto cuando se llena, cuando se lo pides o cuando el programa termina.
 
-Si la salida es una terminal hay alguien mirando, y glibc la vacía en cada salto de línea. Si es un archivo, espera a llenar los 4096 bytes. La norma de C pone la condición. <Epi c="norma">La salida estándar solo puede esperar a llenarse si se sabe que no va a un aparato interactivo</Epi> <F id="07-spec-2024-wg14-c23-n3220" en="§7.23.3, párr. 7" />.
+Si la salida es una terminal hay alguien mirando, y glibc la vacía en cada salto de línea. Si es un archivo, espera a juntar 4096 bytes. La norma de C pone la condición. <Epi c="norma">La salida estándar solo puede esperar a llenarse si se sabe que no va a un aparato interactivo</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.23.3, párr. 7" />.
+
+glibc deja preguntar cuántos bytes hay pendientes. En la terminal, después de `printf`, no queda ninguno. En el archivo quedan los cinco:
+
+<Codigo ejemplo="procesos/pendiente" archivo="pendiente.c" />
+
+<Salida ejemplo="procesos/pendiente" paso="terminal" />
+
+<Salida ejemplo="procesos/pendiente" paso="archivo" />
 
 Con eso encaja todo. En la terminal, al llegar a `fork` el búfer está vacío y no hay nada que copiar. En el archivo, `hola` sigue dentro, en la memoria del programa. `fork` copia la memoria, y con ella el búfer con la palabra pendiente. Cada proceso termina por su lado, vacía el suyo y escribe su `hola`. La palabra se copió como se había copiado la `x`.
+
+Este es el proceso entero en ese instante, con la palabra parada a mitad de camino. Sigue los tres recorridos, y en el segundo fíjate en qué se copia y qué no.
+
+<Lamina id="lam-anatomia-de-un-proceso" recorrido="lo-que-copia-fork" />
 
 En las instrucciones del programa no hay ni rastro de todo esto. Señala `printf` y baja hasta el ensamblador:
 
@@ -488,7 +500,7 @@ El segundo intento va contra un archivo, el de las contraseñas:
 
 <Salida ejemplo="procesos/fisgar" paso="archivo" />
 
-Aquí el procesador no interviene, porque para él los archivos no existen. Leer uno obliga a pedírselo al núcleo, y el núcleo compara el dueño efectivo del proceso con los permisos del archivo. Es una comprobación escrita en C, en un sitio concreto, y vale mientras nadie se olvide de hacerla en alguna de las llamadas.
+Aquí el procesador no interviene, porque para él los archivos no existen. Leer uno obliga a pedírselo al núcleo, y el núcleo compara el dueño efectivo del proceso con los permisos del archivo. Es una comprobación escrita en C, en un sitio concreto, y vale mientras nadie se olvide de hacerla en alguna de las llamadas <F id="03-libro-2023-ostep-53-security-intro" en="§53.5" />.
 
 Los dos mecanismos se necesitan. Sin el primero, un programa escribiría en su ficha que es de `root`. Sin el segundo, le bastaría con pedir las cosas por favor <F id="03-libro-2025-xv6-riscv-rev5" en="§2.7" />.
 

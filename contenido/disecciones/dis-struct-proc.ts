@@ -339,6 +339,56 @@ const diseccion: Diseccion = {
       hacia: 'ficha/tablas',
       explicacion: 'Dice hasta dónde hay que mirar en ellas.',
     },
+    {
+      tipo: 'precede',
+      desde: 'estados/libre',
+      hacia: 'estados/listo',
+      explicacion: '`fork` coge una ficha en blanco, la rellena y la deja en la cola.',
+    },
+    {
+      tipo: 'precede',
+      desde: 'estados/listo',
+      hacia: 'estados/en-marcha',
+      explicacion: 'Solo se empieza a ejecutar a quien estaba en la cola de los listos.',
+    },
+    {
+      tipo: 'precede',
+      desde: 'ficha/sentencia',
+      hacia: 'estados/zombi',
+      explicacion: 'Quien lleva este aviso termina en cuanto vaya a volver al modo usuario.',
+    },
+    {
+      tipo: 'describe',
+      desde: 'ficha/pid',
+      hacia: 'ficha',
+      explicacion: 'Es como la llaman los programas, que no pueden dar su dirección.',
+    },
+    {
+      tipo: 'describe',
+      desde: 'ficha/nombre',
+      hacia: 'ficha',
+      explicacion: 'Es como la llaman las personas en un listado. Puede haber muchas con el mismo.',
+    },
+    {
+      tipo: 'precede',
+      desde: 'ficha/registros',
+      hacia: 'ficha/contexto',
+      explicacion:
+        'Los del programa se guardan al entrar en el núcleo. Los del núcleo, más tarde, y solo si le da el procesador a otro.',
+    },
+    {
+      tipo: 'apunta',
+      desde: 'ficha/contexto',
+      hacia: 'ficha/pila-del-nucleo',
+      explicacion: 'Uno de los catorce registros es el puntero de pila, y señala un punto de esta.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'ficha/carpeta',
+      hacia: 'ficha/archivos',
+      explicacion:
+        '`open` empieza a buscar por aquí los nombres que no llevan una barra delante, y lo que encuentra acaba en el array.',
+    },
   ],
   recorridos: [
     {

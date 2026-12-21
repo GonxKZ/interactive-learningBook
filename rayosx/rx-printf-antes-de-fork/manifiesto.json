@@ -14,7 +14,7 @@
       "explica": "semantica",
       "variante": "C23 · 7.23.3, párrafos 3, 5 y 7",
       "categoria": "norma",
-      "cita": { "recurso": "07-spec-2024-wg14-c23-n3220", "lugar": "§7.23.3, párrs. 3, 5 y 7" },
+      "cita": { "recurso": "04-especificacion-2024-wg14-c23-n3220", "lugar": "§7.23.3, párrs. 3, 5 y 7" },
       "lineas": [
         {
           "en": "printf(\"hola\\n\");",

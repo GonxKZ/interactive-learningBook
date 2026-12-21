@@ -4,7 +4,7 @@ Este programa lee un archivo de 128 MiB de principio a fin y cuenta sus bytes. N
 
 `read` copia en `buf` los bytes siguientes del archivo, como mucho `sizeof buf`, y devuelve cuántos ha copiado. Cuando ya no quedan, devuelve 0 y el bucle acaba.
 
-Lo he ejecutado tres veces seguidas. Antes de la primera me aseguré de que del archivo no quedaba nada en la memoria, solo en el disco.
+Lo ejecutamos tres veces seguidas. Antes de la primera nos hemos asegurado de que del archivo no queda nada en la memoria, solo en el disco.
 
 <Predice id="segunda-vez" pregunta="La primera ejecución tarda 184 ms. ¿Y la segunda, justo después?">
   <Opcion>Más o menos lo mismo, porque el programa hace el mismo trabajo y no ha guardado nada</Opcion>
@@ -35,19 +35,17 @@ Son las 32 768 páginas de 4096 bytes del archivo. No pertenecen a ningún pro
 
 Linux reparte cada archivo en trozos del tamaño de una página, y los que ha ido leyendo del disco se quedan en <T id="marco-de-pagina">marcos</T> de la memoria física. El conjunto de todos ellos es la <Define id="cache-de-paginas">caché de páginas</Define>. Dentro de ella, una página se busca con dos datos, de qué archivo es y qué número de página ocupa en él. Si quieres el byte 10 000, divides entre 4096 y sale la página 2, y dentro de ella el byte 1808, que es el resto.
 
-De esa forma de buscar salen tres consecuencias.
+Quién leyó la página no cuenta, y ni siquiera se apunta. Si dos procesos leen el mismo archivo, los dos llegan a la misma página, y el que venga mañana también, si para entonces sigue ahí <F id="03-guia_curso-2009-duarte-pagecache" en="A Tale of Two Processes" />. Por eso la segunda ejecución encontró hecho el trabajo de la primera.
 
-La primera es que la página es del archivo, y no de quien lo leyó. Si dos procesos leen el mismo archivo, los dos llegan a la misma página, y el que venga mañana también, si para entonces sigue ahí <F id="03-guia_curso-2009-duarte-pagecache" en="A Tale of Two Processes" />. Por eso la segunda ejecución encontró hecho el trabajo de la primera.
+En Linux, la caché de páginas es el camino habitual por el que los programas y el resto del sistema operativo llegan a los archivos, y las lecturas, las escrituras y las proyecciones normales pasan por ella <F id="03-especificacion-2025-kdoc-mm_page_cache" en="Page Cache" />. Se puede evitar abriendo el archivo con `O_DIRECT`, como hacen algunos gestores de bases de datos que prefieren llevar su propia caché.
 
-La segunda es que sirve para casi todo. En Linux, la caché de páginas es el camino habitual por el que los programas y el resto del sistema operativo llegan a los archivos, y las lecturas, las escrituras y las proyecciones normales pasan por ella <F id="03-especificacion-2025-kdoc-mm_page_cache" en="Page Cache" />. Se puede evitar abriendo el archivo con `O_DIRECT`, como hacen algunos gestores de bases de datos que prefieren llevar su propia caché.
-
-La tercera es que se puede vaciar. Mientras una página sea igual que lo que hay en el disco, tirarla solo cuesta volver a leerla si alguien la pide. Así que Linux va llenando con archivos la memoria que ningún programa usa, y cuando un programa la necesita se la quita a la caché <F id="03-especificacion-2025-linux-mm-concepts" en="Reclaim" />. Qué página se va primero es el asunto de <C id="reemplazo-de-paginas">Cuando no cabe todo</C>.
+Mientras una página sea igual que lo que hay en el disco, tirarla solo cuesta volver a leerla si alguien la pide. Con esa tranquilidad, Linux va llenando con archivos la memoria que ningún programa usa, y cuando un programa la necesita se la quita a la caché <F id="03-especificacion-2025-linux-mm-concepts" en="Reclaim" />. Qué página se va primero es el asunto de <C id="reemplazo-de-paginas">Cuando no cabe todo</C>.
 
 La idea tiene tantos años como Unix. En 1974, Dennis Ritchie y Ken Thompson explicaban que para el usuario leer y escribir parece inmediato, pero que por debajo el sistema mira primero en sus búferes si el bloque del disco «está ya en la memoria principal», y solo si no está lo trae del dispositivo <F id="03-paper-1974-ritchie-unix-1974" en="p. 369, §4" />. Entonces los bloques eran de 512 bytes.
 
 <Nota titulo="Otra caché con el mismo nombre">
 
-La <C id="cache">caché del procesador</C> guarda líneas de 64 bytes, la maneja el hardware y ningún programa la ve. La de páginas guarda trozos de archivo de 4096 bytes en la RAM corriente y la maneja el sistema operativo. Se parecen en lo que hacen y en nada más. Cuando el programa lee de la caché de páginas, esos bytes pasan además por la del procesador, como cualquier otra memoria.
+La <C id="cache">caché del procesador</C> guarda líneas de 64 bytes, la maneja el hardware y ningún programa la ve. La de páginas guarda trozos de archivo de 4096 bytes en la RAM corriente y la maneja el sistema operativo. Cuando el programa lee de la caché de páginas, esos bytes pasan además por la del procesador, como cualquier otra memoria.
 
 </Nota>
 
@@ -55,7 +53,7 @@ La <C id="cache">caché del procesador</C> guarda líneas de 64 bytes, la maneja
 
 <Desarrolla tema="read-copia-dos-veces" />
 
-El corazón de `leer.c` es una sola línea, y conviene mirarla despacio porque hace cuatro cosas.
+La condición del bucle de `leer.c` llama a `read`, guarda lo que devuelve, lo compara con cero y decide si hay otra vuelta.
 
 <Diseccion id="dis-bucle-de-read" />
 
@@ -66,7 +64,7 @@ Cuando el programa llama a `read` pidiendo 4096 bytes del archivo, los datos hac
 1. Del disco a la caché de páginas. Solo hace falta si la página no estaba. El proceso se queda bloqueado mientras el disco trabaja, y el procesador se dedica a otro.
 2. De la caché de páginas a `buf`. Lo hace el procesador, copiando, y hace falta siempre.
 
-Con el archivo entero en la caché, las tres ejecuciones se ahorran el primer viaje y pagan el segundo. A 42 ms entre 32 768 llamadas salen 1,3 microsegundos por página, que se van en entrar y salir del <T id="nucleo-del-sistema-operativo">núcleo del sistema operativo</T>, encontrar la página y copiarla.
+La segunda y la tercera ejecución de `leer.c` se ahorraron el primer viaje y pagaron el segundo. A 42 ms entre 32 768 llamadas salen 1,3 microsegundos por página, que se van en entrar y salir del <T id="nucleo-del-sistema-operativo">núcleo del sistema operativo</T>, encontrar la página y copiarla.
 
 El segundo viaje también cuesta memoria. Si un programa lee un archivo de 64 MiB en un bloque pedido con `malloc`, los mismos 64 MiB están dos veces en la RAM, una en la caché y otra en el proceso <F id="03-guia_curso-2009-duarte-pagecache" en="A Tale of Two Processes" />.
 
@@ -103,7 +101,7 @@ Con el archivo fuera de la memoria, el programa pide un solo byte, el primero, y
   </Respuesta>
 </Predice>
 
-Nadie ha pedido las páginas 1, 2 y 3, y ya están cuando el programa llega a ellas. Quien empieza a leer un archivo por el principio suele seguir, así que Linux pide de antemano las siguientes. A eso se le llama *readahead*, lectura por adelantado. Al leer la página 1 se confirma la sospecha y el lote que trae detrás es mayor. En la página 50 no hay ningún patrón que seguir y trae solo esa. Cuando un programa lleva un rato leyendo en orden, el sistema va siempre por delante de él y ninguna lectura espera entera al disco <F id="03-especificacion-2025-kdoc-mm-api" en="Readahead" />.
+Nadie ha pedido las páginas 1, 2 y 3, y ya están cuando el programa llega a ellas. Quien empieza a leer un archivo por el principio suele seguir, así que Linux pide de antemano las siguientes. A eso se le llama *readahead*, lectura por adelantado. Al leer la página 1 se confirma la sospecha y el lote que trae detrás es mayor. En la página 50 no hay ningún patrón que seguir y trae solo esa. Cuando un programa lleva un rato leyendo en orden, el sistema pide cada lote antes de que haga falta, mientras el programa gasta el anterior <F id="03-especificacion-2025-kdoc-mm-api" en="Readahead" />.
 
 Para ver cuánto ayuda, `saltos.c` hace 2000 lecturas de una página en sitios elegidos al azar y luego las repite en el mismo orden, con la misma semilla:
 
@@ -115,7 +113,7 @@ La segunda vuelta de `saltos.c` tarda 1,6 microsegundos por página, casi lo mis
 
 <Nota titulo="Cómo sacar un archivo de la memoria sin molestar a nadie">
 
-Para medir la primera lectura hay que olvidar el archivo. Linux tiene un botón que vacía la caché de toda la máquina, `/proc/sys/vm/drop_caches`, y su propia documentación pide no usarlo fuera de pruebas <F id="03-especificacion-2025-kdoc-admin_sysctl_vm" en="drop_caches" />. Los demás programas pagarían el experimento.
+Para medir la primera lectura hay que olvidar el archivo. Escribir en `/proc/sys/vm/drop_caches` vacía la caché de toda la máquina, y la propia documentación de Linux desaconseja hacerlo fuera de pruebas <F id="03-especificacion-2025-kdoc-admin_sysctl_vm" en="drop_caches" />. Los demás programas pagarían el experimento.
 
 Aquí se olvida solo el archivo de la prueba. `sync datos` escribe en el disco lo que falte y `posix_fadvise(fd, 0, 0, POSIX_FADV_DONTNEED)` avisa de que ese archivo ya no hace falta. En los pasos preparatorios lo hace `dd` con `oflag=nocache`.
 
@@ -197,11 +195,11 @@ Las proyecciones van por páginas enteras y los archivos no. ¿Qué hay entre el
   </Respuesta>
 </Predice>
 
-El resto de la última página se rellena con ceros, y lo que se escriba en él no va al archivo <F id="03-especificacion-2025-man-man2_mmap" en="NOTES" />. Un programa que añade datos así los pierde sin que nada le avise. Para que un archivo crezca hay que decírselo al sistema de archivos con `ftruncate` o con `write`.
+El resto de la última página se rellena con ceros, y lo que se escriba en él no va al archivo <F id="03-especificacion-2025-man-man2_mmap" en="BUGS" />. Un programa que añade datos así los pierde sin que nada le avise. Para que un archivo crezca hay que decírselo al sistema de archivos con `ftruncate` o con `write`.
 
 El acceso a la tercera página acaba en `SIGBUS`. No es el `SIGSEGV` de los punteros perdidos, porque la dirección es legítima, está dentro de lo que `mmap` concedió. Lo que falta es la página del archivo que iba detrás. Un disco que falla al leer da la misma señal, y también la da otro programa que acorte el archivo mientras tú lo tienes proyectado. Con `read` esos problemas llegan como un −1 que se puede mirar. Con `mmap` llegan como una señal en mitad de una suma cualquiera.
 
-## Escribir en la compartida y en la privada
+## Escribir en una proyección compartida o en una privada
 
 <Desarrolla tema="compartida-o-privada" />
 
@@ -260,7 +258,7 @@ La diferencia está en la entrada de la tabla de páginas, que el procesador con
 
 Las palabras «sin garantías» están ahí porque el manual deja sin especificar si una proyección privada ve los cambios que haga otro en el archivo después del `mmap` <F id="03-especificacion-2025-man-man2_mmap" en="MAP_PRIVATE" />. <Epi c="observacion">En este Linux se ven</Epi> hasta la primera escritura propia. Un programa que cuente con ello, o que cuente con lo contrario, puede fallar en otro sistema.
 
-Las proyecciones privadas no son una rareza. Cada programa que arrancas proyecta así el código de sus <T id="biblioteca-compartida" adelanto="código que muchos programas usan y que está una sola vez en el disco, como la biblioteca de C">bibliotecas compartidas</T>. Como nadie escribe en el código, todos los procesos usan los mismos marcos, y la biblioteca de C está una vez en la RAM aunque la usen trescientos programas <F id="03-guia_curso-2009-duarte-pagecache" en="A Tale of Two Processes" />. En `/proc/self/maps`, cada línea acaba sus permisos con una `p` de privada o una `s` de compartida (*shared*).
+Las proyecciones privadas no son una rareza. Cada programa que arrancas proyecta así el código de sus <T id="biblioteca-compartida" adelanto="código que muchos programas usan y que está una sola vez en el disco, como la biblioteca de C">bibliotecas compartidas</T>. Como nadie escribe en el código, todos los procesos usan los mismos marcos, y la biblioteca de C está una vez en la RAM por muchos programas que la usen <F id="03-guia_curso-2009-duarte-pagecache" en="A Tale of Two Processes" />. En `/proc/self/maps`, cada línea acaba sus permisos con una `p` de privada o una `s` de compartida (*shared*).
 
 ## Lo que escribes tarda en llegar al disco
 
@@ -307,11 +305,11 @@ Mil bytes escritos y 4000 kB pendientes de ir al disco. El sistema operativo no 
 
 La página de `diario` es del sistema operativo, y la muerte del proceso no le afecta. Llegará al disco cuando le toque. Lo de `notas` se ha perdido porque no había salido del proceso. `fprintf` lo tenía guardado en el búfer de la biblioteca de C, a la espera de juntar más, y ese búfer es memoria del programa.
 
-Contra un corte de luz, en cambio, la caché no protege. Lo sucio se pierde, y son hasta treinta segundos de trabajo. Quien no se lo pueda permitir tiene que llamar a `fsync` y esperar:
+Contra un corte de luz, en cambio, la caché no protege. Lo sucio se pierde, y puede ser más de medio minuto de trabajo. Quien no se lo pueda permitir tiene que llamar a `fsync` y esperar:
 
 <Salida ejemplo="archivos-en-memoria/sucias" paso="tiempos" />
 
-`write` tarda microsegundos y `fsync`, milisegundos, unas cien veces más en estas tres vueltas. Pasa a menudo que un programa que guarda cada línea con `fsync` va lentísimo y alguien «lo arregla» quitándolo. Va más rápido porque ha dejado de esperar al disco. Qué hay que escribir, en qué orden y qué queda si se va la luz a mitad lo cuenta <C id="sobrevivir-a-un-apagon">Sobrevivir a un apagón</C>.
+`write` tarda microsegundos y `fsync`, milisegundos, entre cincuenta y cien veces más en estas tres vueltas. Un programa que llama a `fsync` en cada línea que guarda va lentísimo, y es tentador quitárselo. Irá más rápido, y lo que gane será lo que ha dejado de asegurar. Qué hay que escribir, en qué orden y qué queda si se va la luz a mitad lo cuenta <C id="sobrevivir-a-un-apagon">Sobrevivir a un apagón</C>.
 
 <Instrumento id="ins-compartida-o-privada" escena="apagon" />
 
@@ -319,7 +317,7 @@ Contra un corte de luz, en cambio, la caché no protege. Lo sucio se pierde, y s
 
 <Desarrolla tema="read-o-mmap" />
 
-Proyectar ahorra una copia, y de ahí a pensar que `mmap` es siempre más rápido hay un paso muy corto. Lo mejor es medir varios casos. Todos usan el mismo archivo de 128 MiB, y cada tiempo del primero y del segundo es la mediana de nueve intentos.
+Proyectar ahorra una copia, así que `mmap` debería ser siempre más rápido. Vamos a medirlo en cuatro casos. Todos usan el mismo archivo de 128 MiB, y cada tiempo del primero y del segundo es la mediana de nueve intentos.
 
 En el primero, el archivo está entero en la caché y se suman todos sus números en orden.
 
@@ -392,7 +390,11 @@ Linux adivina por dónde vas a seguir, y a veces adivina mal. Cuando una lectura
 
 <Salida ejemplo="archivos-en-memoria/consejos" paso="saltos" />
 
-Con el consejo llegan las páginas que se piden y ninguna más. Salen 497 porque tres de los 500 saltos cayeron en páginas repetidas. Sin él llegan doce mil, casi 50 MiB leídos para usar 500 bytes, y tarda el doble. Con un recorrido en orden pasaría al revés, y `MADV_RANDOM` lo haría mucho más lento.
+Con el consejo llegan las páginas que se piden y ninguna más. Salen 497 porque tres de los 500 saltos cayeron en páginas repetidas. Sin él llegan doce mil, casi 50 MiB leídos para usar 500 bytes, y se tarda tres veces más. Dado a destiempo, el mismo consejo sale caro. Esto es recorrer el archivo entero, de la primera página a la última:
+
+<Salida ejemplo="archivos-en-memoria/consejos" paso="en-orden" />
+
+Linux obedece y deja de adelantar, y cada una de las 32 768 páginas se espera por separado.
 
 Estos son los consejos que más se usan <F id="03-especificacion-2025-man-man2_madvise" en="DESCRIPTION" />:
 

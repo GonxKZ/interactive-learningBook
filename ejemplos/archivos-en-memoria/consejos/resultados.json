@@ -1,12 +1,16 @@
 {
   "id": "archivos-en-memoria/consejos",
-  "huella": "891a5cef68bb3fd83a416b01b7a6de39d817412f7202362635b1aa4f590fec6c",
+  "huella": "b8131f0b3f307897d288529122c8160511220b628e8459e4ed277c62b3af7f02",
   "huellas": {
-    "manifiesto": "40b35f1b9988572ff4868a0c6a6ddd5681509ddebe98eee6be61be46417d5e9c",
+    "manifiesto": "ec67ee6fd3324926f5b4b9a2e51ae935a313dd745790f65a0248051163807db1",
     "archivos": [
       {
         "nombre": "saltos.c",
         "huella": "5e517d3db6e0a102fc9439aa435adfe35714b6fdf4eadba2c65886cd24c2c9bc"
+      },
+      {
+        "nombre": "orden.c",
+        "huella": "dd0fb07c48ab1558b32dd0f190d9ccf172156f8c56942fbe86bdf4b03d5df1bd"
       },
       {
         "nombre": "olvidar.c",
@@ -14,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:21:06.553Z",
+  "ejecutado": "2026-12-21T23:31:59.163Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -34,7 +38,15 @@
       "orden": "gcc -std=gnu23 -Wall -Wextra -O2 saltos.c -o saltos && ./saltos",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "sin consejo: 158 ms y 12136 páginas traídas (suma 63513)\nMADV_RANDOM: 47 ms y 497 páginas traídas (suma 63513)\n",
+      "salida": "sin consejo: 97 ms y 12136 páginas traídas (suma 65132)\nMADV_RANDOM: 46 ms y 497 páginas traídas (suma 65132)\n",
+      "errores": ""
+    },
+    {
+      "id": "en-orden",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 orden.c -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin consejo: 104 ms (suma 4199360)\nMADV_RANDOM: 647 ms (suma 4199360)\n",
       "errores": ""
     },
     {

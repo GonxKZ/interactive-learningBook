@@ -3,6 +3,7 @@
   "titulo": "Decirle al sistema cómo vas a leer, y qué puede olvidar",
   "archivos": [
     "saltos.c",
+    "orden.c",
     "olvidar.c"
   ],
   "pasos": [
@@ -21,6 +22,17 @@
       "id": "saltos",
       "titulo": "Leer 500 páginas al azar, sin consejo y con MADV_RANDOM",
       "orden": "gcc -std=gnu23 -Wall -Wextra -O2 saltos.c -o saltos && ./saltos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "MADV_RANDOM"
+        }
+      }
+    },
+    {
+      "id": "en-orden",
+      "titulo": "Recorrer el archivo entero en orden, con los mismos dos consejos",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 orden.c -o orden && ./orden",
       "espera": {
         "clase": "exito",
         "salida": {

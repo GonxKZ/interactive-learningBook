@@ -112,6 +112,38 @@ describe('marcado de los textos en datos', () => {
     expect(() => escribirMarcado([{ clase: 'codigo', texto: 'a`b' }])).toThrow(/acento grave/u);
   });
 
+  it('ni un realce pegado a una palabra, que al leerlo ya no sería un realce', () => {
+    const plural = [
+      { clase: 'texto', texto: 'los ' },
+      { clase: 'enfasis', texto: 'thread' },
+      { clase: 'texto', texto: 's' },
+    ] as const;
+    expect(() => escribirMarcado(plural)).toThrow(RangeError);
+    expect(() => escribirMarcado(plural)).toThrow(/«\*thread\*» quedaría pegado a una palabra/u);
+    expect(() =>
+      escribirMarcado([
+        { clase: 'texto', texto: 'mega' },
+        { clase: 'fuerza', texto: 'bytes' },
+      ]),
+    ).toThrow(/pegado a una palabra/u);
+  });
+
+  it('ni un realce vacío o que empieza o acaba en blanco', () => {
+    expect(() => escribirMarcado([{ clase: 'enfasis', texto: '' }])).toThrow(RangeError);
+    expect(() => escribirMarcado([{ clase: 'fuerza', texto: ' importante' }])).toThrow(/en blanco/u);
+  });
+
+  it('de un realce mal escrito sale un solo error, no otro por el asterisco que lo cerraba', () => {
+    for (const fuente of [
+      'ocupa a*b*c bytes',
+      'los **thread**s de',
+      'es ** importante ** aquí',
+      'Es **[[atomicidad]]**, sí',
+    ]) {
+      expect(analizarMarcado(fuente).errores, fuente).toHaveLength(1);
+    }
+  });
+
   it('escribe cada clase de fragmento con su marca', () => {
     const fuente = String.raw`a \* ${'`b`'} **c** *d* [[e]] [[f|g \[0\]]]`;
     expect(escribirMarcado(fragmentos(fuente))).toBe(fuente);

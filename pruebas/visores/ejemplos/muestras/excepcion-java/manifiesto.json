@@ -1,0 +1,20 @@
+{
+  "id": "muestras/excepcion-java",
+  "titulo": "Repartir entre nadie",
+  "archivos": ["Reparto.java"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar con javac",
+      "orden": "javac Reparto.java",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "java Reparto",
+      "espera": { "clase": "termina-con", "codigo": 1, "salida": { "contiene": "2 personas: 60" } }
+    }
+  ],
+  "determinista": true
+}

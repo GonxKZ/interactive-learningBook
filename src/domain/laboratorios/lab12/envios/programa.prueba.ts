@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { partir, programa, repartir } from './programa.ts';
+import { ajustar, escribir, partir, programa, repartir } from './programa.ts';
 import type { Plan } from './programa.ts';
 
 const plan = (cambios: Partial<Plan> = {}): Plan => ({
@@ -57,7 +57,7 @@ describe('el programa que ejecuta el procesador', () => {
       { tipo: 'encolar', trozo: 1, fase: 'ida' },
       { tipo: 'encolar', trozo: 1, fase: 'calculo' },
       { tipo: 'encolar', trozo: 1, fase: 'vuelta' },
-      { tipo: 'esperar-stream', stream: 2 },
+      { tipo: 'esperar-stream', trozo: 1, stream: 2 },
       { tipo: 'usar', trozo: 1 },
     ]);
   });
@@ -85,5 +85,47 @@ describe('el programa que ejecuta el procesador', () => {
       { tipo: 'usar', trozo: 2 },
       { tipo: 'esperar-todo' },
     ]);
+  });
+});
+
+describe('ajustar un plan', () => {
+  it('no toca uno que ya se puede ejecutar', () => {
+    const bueno = plan({ streams: [3, 1] });
+    expect(ajustar(bueno)).toEqual(bueno);
+  });
+
+  it('lleva a los límites lo que se sale de ellos', () => {
+    expect(ajustar(plan({ trozos: 0, streams: [] }))).toMatchObject({ trozos: 1, streams: [1] });
+    expect(ajustar(plan({ trozos: 1000, bytes: 2 ** 40, streams: [99] }))).toMatchObject({
+      trozos: 64,
+      bytes: 2 ** 28,
+    });
+    expect(ajustar(plan({ trozos: 3, streams: [9, 0, 2] })).streams).toEqual([8, 1, 2]);
+  });
+
+  it('da a cada trozo 256 bytes por lo menos y deja los bytes en múltiplos de 4', () => {
+    expect(ajustar(plan({ trozos: 2, bytes: 10 })).bytes).toBe(512);
+    expect(ajustar(plan({ trozos: 1, streams: [1], bytes: 1001 })).bytes).toBe(1000);
+    expect(ajustar(plan({ trozos: Number.NaN, streams: [1] })).trozos).toBe(1);
+  });
+});
+
+describe('escribir una instrucción', () => {
+  it('la escribe como en el programa de CUDA, con el stream de su trozo', () => {
+    const suyo = plan({ streams: [1, 3] });
+    expect(escribir({ tipo: 'encolar', trozo: 2, fase: 'ida' }, suyo)).toBe(
+      'cudaMemcpyAsync(gpu.trozo[2], datos.trozo[2], bytes, cudaMemcpyHostToDevice, s3)',
+    );
+    expect(escribir({ tipo: 'encolar', trozo: 1, fase: 'vuelta' }, suyo)).toBe(
+      'cudaMemcpyAsync(datos.trozo[1], gpu.trozo[1], bytes, cudaMemcpyDeviceToHost, s1)',
+    );
+    expect(escribir({ tipo: 'encolar', trozo: 2, fase: 'calculo' }, suyo)).toBe(
+      'trabajar<<<bloques, 256, 0, s3>>>(gpu.trozo[2])',
+    );
+    expect(escribir({ tipo: 'anotar-evento', trozo: 2 }, suyo)).toBe('cudaEventRecord(listo[2], s3)');
+    expect(escribir({ tipo: 'esperar-evento', trozo: 2 }, suyo)).toBe('cudaEventSynchronize(listo[2])');
+    expect(escribir({ tipo: 'esperar-stream', trozo: 2, stream: 3 }, suyo)).toBe('cudaStreamSynchronize(s3)');
+    expect(escribir({ tipo: 'esperar-todo' }, suyo)).toBe('cudaDeviceSynchronize()');
+    expect(escribir({ tipo: 'usar', trozo: 1 }, suyo)).toBe('total += sumar(datos.trozo[1])');
   });
 });

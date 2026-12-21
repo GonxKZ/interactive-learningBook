@@ -21,20 +21,28 @@ export interface CostesDeLlamada {
   readonly sincronizar: number;
 }
 
-/** Una copia desde memoria paginable: cuánto dura en la GPU y cuándo devuelve el control. */
-export interface CopiaPaginable {
-  /** Cuánto dura la copia en la GPU, contando desde que empieza. */
-  readonly gpu: Serie;
-  /** Cuándo vuelve la llamada, contando desde que empieza la copia. */
-  readonly vuelve: Serie;
+/**
+ * La copia escondida. Si la memoria del programa es paginable, el procesador pasa los datos, tramo a
+ * tramo, por unos búferes que el controlador tiene fijados, y los motores de copia solo ven esos búferes.
+ * Ni el tamaño del tramo ni cuántos búferes hay están documentados: se han deducido aquí.
+ */
+export interface CopiaEscondida {
+  /** Bytes de cada tramo. */
+  readonly tramo: number;
+  readonly buferes: number;
+  /** Lo que tarda el procesador en pasar un tramo de la memoria del programa a un búfer. */
+  readonly llenar: Serie;
+  /** Lo que tarda en pasarlo de un búfer a la memoria del programa. */
+  readonly vaciar: Serie;
+  /** Hueco entre un tramo y el siguiente en el motor de copia. */
+  readonly hueco: { readonly ida: number; readonly vuelta: number };
 }
 
 export interface MedidasDeEnvios {
   /** La tarjeta, con su nombre comercial: «NVIDIA GeForce RTX 4070 Laptop GPU». */
   readonly gpu: string;
-  /** Versión del runtime de CUDA con que se midió: «13.4». */
-  readonly cuda: string;
-  readonly motoresDeCopia: number;
+  /** Frecuencia de la GPU a la que valen los tiempos de los kernels, en megahercios. */
+  readonly mhz: number;
   readonly llamadas: CostesDeLlamada;
   /** Desde que vuelve la llamada que encola una orden hasta que empieza, si nada la detiene. */
   readonly arranque: Readonly<Record<Fase, number>>;
@@ -48,7 +56,7 @@ export interface MedidasDeEnvios {
   /** Copias desde memoria fijada, encoladas seguidas: lo que ocupa cada una su motor. */
   readonly ida: Serie;
   readonly vuelta: Serie;
-  readonly paginable: { readonly ida: CopiaPaginable; readonly vuelta: CopiaPaginable };
+  readonly escondida: CopiaEscondida;
   /** Los dos kernels de la mesa: cuánto tardan según los bytes de su trozo. */
   readonly calculo: { readonly ligero: Serie; readonly pesado: Serie };
   /** Multiplicaciones y sumas por elemento de cada kernel. */
@@ -60,4 +68,20 @@ export interface MedidasDeEnvios {
    * máquina la de vuelta pierde mucho más que la de ida.
    */
   readonly aLaVez: { readonly ida: number; readonly vuelta: number };
+}
+
+/**
+ * Las mismas medidas con la GPU a otra frecuencia. Los kernels tardan en proporción inversa a ella; las
+ * copias dependen del enlace PCIe y no cambian.
+ */
+export function aFrecuencia(medidas: MedidasDeEnvios, mhz: number): MedidasDeEnvios {
+  const estirar = ({ bytes, ns }: Serie): Serie => ({
+    bytes,
+    ns: ns.map((uno) => (uno * medidas.mhz) / mhz),
+  });
+  return {
+    ...medidas,
+    mhz,
+    calculo: { ligero: estirar(medidas.calculo.ligero), pesado: estirar(medidas.calculo.pesado) },
+  };
 }

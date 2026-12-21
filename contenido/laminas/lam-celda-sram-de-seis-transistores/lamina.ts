@@ -54,9 +54,9 @@ const lamina: Lamina = {
       padre: 'anillo',
       nombre: 'Inversor izquierdo',
       categoria: 'implementacion',
-      queEs: 'Da en Q lo contrario de lo que hay en Q̄.',
-      porQue: 'Sostiene Q mientras el otro lado no cambie.',
-      sinElla: 'Q se quedaría al aire.',
+      queEs: 'Da en Q̄ lo contrario de lo que hay en Q.',
+      porQue: 'Sostiene Q̄ mientras el otro lado no cambie.',
+      sinElla: 'Q̄ se quedaría al aire.',
       capitulo: 'transistores-y-puertas',
     },
     {
@@ -64,9 +64,9 @@ const lamina: Lamina = {
       padre: 'anillo',
       nombre: 'Inversor derecho',
       categoria: 'implementacion',
-      queEs: 'Da en Q̄ lo contrario de lo que hay en Q.',
+      queEs: 'Da en Q lo contrario de lo que hay en Q̄.',
       porQue: 'Cierra el anillo. Con uno solo, el circuito oscilaría.',
-      sinElla: 'Q̄ se quedaría al aire y el otro inversor no tendría a quién mirar.',
+      sinElla: 'Q se quedaría al aire y el otro inversor no tendría a quién mirar.',
       capitulo: 'transistores-y-puertas',
     },
     delAnillo('m1', 'izquierdo', 'nMOS'),
@@ -134,12 +134,12 @@ const lamina: Lamina = {
     },
   ],
   relaciones: [
-    { tipo: 'alimenta', desde: 'inversor-izquierdo', hacia: 'inversor-derecho', explicacion: 'Le pasa Q.' },
+    { tipo: 'alimenta', desde: 'inversor-izquierdo', hacia: 'inversor-derecho', explicacion: 'Le pasa Q̄.' },
     {
       tipo: 'alimenta',
       desde: 'inversor-derecho',
       hacia: 'inversor-izquierdo',
-      explicacion: 'Le devuelve Q̄, y con eso el anillo se sostiene.',
+      explicacion: 'Le devuelve Q, y con eso el anillo se sostiene.',
     },
     { tipo: 'controla', desde: 'linea-de-palabra', hacia: 'm5', explicacion: 'Lo enciende al subir.' },
     {
@@ -162,10 +162,10 @@ const lamina: Lamina = {
       hacia: 'linea-de-palabra',
       explicacion: 'Sin ella no se enciende nunca.',
     },
-    { tipo: 'necesita', desde: 'inversor-izquierdo', hacia: 'm1', explicacion: 'Con él baja Q a 0.' },
-    { tipo: 'necesita', desde: 'inversor-izquierdo', hacia: 'm2', explicacion: 'Con él mantiene Q a 1.' },
-    { tipo: 'necesita', desde: 'inversor-derecho', hacia: 'm3', explicacion: 'Con él baja Q̄ a 0.' },
-    { tipo: 'necesita', desde: 'inversor-derecho', hacia: 'm4', explicacion: 'Con él mantiene Q̄ a 1.' },
+    { tipo: 'necesita', desde: 'inversor-izquierdo', hacia: 'm1', explicacion: 'Con él baja Q̄ a 0.' },
+    { tipo: 'necesita', desde: 'inversor-izquierdo', hacia: 'm2', explicacion: 'Con él mantiene Q̄ a 1.' },
+    { tipo: 'necesita', desde: 'inversor-derecho', hacia: 'm3', explicacion: 'Con él baja Q a 0.' },
+    { tipo: 'necesita', desde: 'inversor-derecho', hacia: 'm4', explicacion: 'Con él mantiene Q a 1.' },
     {
       tipo: 'compite',
       desde: 'linea-de-bit',
@@ -203,11 +203,11 @@ const lamina: Lamina = {
         },
         { pieza: 'linea-de-palabra', texto: 'Sube la línea de palabra y los accesos se encienden.' },
         {
-          pieza: 'm2',
+          pieza: 'm4',
           texto:
             'Este transistor todavía tira de Q hacia arriba, y la línea de bit tira más fuerte hacia abajo.',
         },
-        { pieza: 'inversor-derecho', texto: 'En cuanto ve bajar Q, sube Q̄.' },
+        { pieza: 'inversor-izquierdo', texto: 'En cuanto ve bajar Q, sube Q̄.' },
         {
           pieza: 'anillo',
           texto:

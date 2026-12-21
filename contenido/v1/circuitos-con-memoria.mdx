@@ -2,7 +2,7 @@ Tienes una ALU que suma dos números y una lista de cinco. Pones el 5 y el 3 en 
 
 Se puede probar con un cable. Une la salida del sumador con su primera entrada y deja un 1 fijo en la segunda. Cada resultado volverá a entrar, se le sumará otro 1, y el circuito debería ponerse a contar él solo.
 
-Este programa hace de ese circuito, con cuatro cifras binarias. En cada vuelta del bucle pasa el tiempo que tarda un sumador completo, y los cuatro miran a la vez lo que había al empezar la vuelta. Las dos fórmulas son las de <C id="sumar-con-puertas">De la puerta a la suma</C>. Cada cifra es la O exclusiva de lo que le entra, y se lleva una si al menos dos de las tres entradas son 1. El `<< 1` corre los acarreos un lugar, porque el que sale de una cifra entra en la siguiente, y el `& 15u` se queda con las cuatro cifras que hay.
+Este programa hace de ese circuito, con cuatro cifras binarias. En cada vuelta del bucle pasa el tiempo que tarda un sumador completo, y los cuatro miran a la vez lo que había al empezar la vuelta. Las dos fórmulas vienen de <C id="sumar-con-puertas">De la puerta a la suma</C>. Cada cifra es la O exclusiva de lo que le entra, y se lleva una si al menos dos de las tres entradas son 1. El `<< 1` corre los acarreos un lugar, porque el que sale de una cifra entra en la siguiente, y el `& 15u` se queda con las cuatro cifras que hay.
 
 <Codigo ejemplo="circuitos-con-memoria/sin-freno" archivo="sin-freno.c" />
 
@@ -142,7 +142,7 @@ Con el permiso a 1, S̄ tiene que bajar si el dato es 1, y R̄ si es 0. Con el p
 
 </Comparativa>
 
-A cuatro transistores por NAND son dieciséis transistores para un bit, y de paso se ha ido el estado prohibido, porque cuando el circuito se asienta los dos mandos nunca valen 0 a la vez. Se llama <Define id="latch">latch</Define> D, y su comportamiento se dice en una frase. Mientras tiene permiso, Q copia lo que haya en D, y al quitárselo se queda con lo último que copió <F id="valvano-2014-ebook-c04-digital-logic" en="§4.3 y tabla 4.3" />. En inglés, *latch* es un pestillo. Aquí lo dejamos sin traducir porque «cerrojo» lo necesitaremos más adelante para otra cosa.
+A cuatro transistores por NAND son dieciséis transistores para un bit, y de paso se ha ido el estado prohibido, porque cuando el circuito se asienta los dos mandos nunca valen 0 a la vez. Se llama <Define id="latch">latch</Define> D. Mientras tiene permiso, Q copia lo que haya en D, y al quitárselo se queda con lo último que copió <F id="valvano-2014-ebook-c04-digital-logic" en="§4.3 y tabla 4.3" />. En inglés, *latch* es un pestillo. Aquí lo dejamos sin traducir porque «cerrojo» lo necesitaremos más adelante para otra cosa.
 
 Con ocho latches y un permiso común ya puedes guardar el 8, o cualquier número de ocho cifras. Vuelve ahora al sumador y pon los latches en mitad del cable que iba de la salida a la entrada. Le das permiso, el 8 pasa a la entrada… y con el permiso todavía puesto el latch es un cable. Lo que sale vuelve a entrar y estás otra vez en el principio del capítulo.
 
@@ -198,15 +198,15 @@ El tiempo entre un flanco de subida y el siguiente es un <Define id="ciclo-de-re
 
 </Comparativa>
 
-La última columna está en el informe de 1945. Von Neumann contaba con un microsegundo por paso y calculó que en ese tiempo un impulso recorre 300 metros, de modo que lo que tardaran las señales en ir por los cables se podía olvidar <F id="von-neumann-1945-edvac" en="§6.3, p. 9" />. A 4 GHz esa cuenta ya no perdona. En un ciclo la luz cruza una mano, y una señal en un cable de un chip va bastante más despacio que la luz.
+La última columna está en el informe de 1945. Von Neumann suponía un microsegundo por paso y calculó que en ese tiempo un impulso recorre 300 metros, de modo que lo que tardaran las señales en ir por los cables se podía olvidar <F id="von-neumann-1945-edvac" en="§6.3, p. 9" />. A 4 GHz esa cuenta ya no perdona. En un ciclo la luz cruza una mano, y una señal en un cable de un chip va bastante más despacio que la luz.
 
-En la misma página explica para qué quiere el reloj. Cada elemento de la máquina solo contesta cuando le llega el impulso, y así el estímulo queda «completamente renovado y sincronizado después de cada paso» <F id="von-neumann-1945-edvac" en="§6.3, p. 10" />. Los pequeños retrasos de cada puerta se borran en cada flanco en vez de irse acumulando.
+En la página siguiente explica para qué quiere el reloj. Cada elemento de la máquina solo contesta cuando le llega el impulso, y así el estímulo queda «completamente renovado y sincronizado después de cada paso» <F id="von-neumann-1945-edvac" en="§6.3, p. 10" />. Los pequeños retrasos de cada puerta se borran en cada flanco en vez de irse acumulando.
 
 ## Ahora sí se puede sumar la lista
 
 <Desarrolla tema="registro-y-acumulador" />
 
-Un biestable guarda una cifra. Para un número hace falta uno por cifra, todos con el mismo reloj, y al conjunto se le llama <Define id="registro">registro</Define>. Lo que sabe hacer cabe en una línea. En cada flanco copia lo que tenga en la entrada, y el resto del tiempo enseña lo último que copió.
+Un biestable guarda una cifra. Para un número hace falta uno por cifra, todos con el mismo reloj, y al conjunto se le llama <Define id="registro">registro</Define>. En cada flanco copia lo que tenga en la entrada, y el resto del tiempo enseña lo último que copió.
 
 Pon el registro en el sitio del cable. Su salida va a la primera entrada del sumador, la salida del sumador va a la entrada del registro, y en la segunda entrada del sumador se va poniendo la lista. Un registro usado así, que recoge lo que sale de la ALU y se lo vuelve a ofrecer, se llama *acumulador*.
 
@@ -499,7 +499,7 @@ La versión del enunciado cuenta hacia atrás:
 
 <Salida ejemplo="circuitos-con-memoria/contador" paso="de-uno-en-uno" />
 
-Cambia `q0` y, dos líneas después, `q1` ya lee el valor nuevo. Los biestables no se ven unos a otros a mitad del flanco. Cada uno copia lo que había antes, y por eso en el programa bueno se calculan primero los tres datos, `d0`, `d1` y `d2`, y se copian después. Quien simula circuitos se equivoca así una vez, y no se le olvida.
+Cambia `q0` y, dos líneas después, `q1` ya lee el valor nuevo. Los biestables no se ven unos a otros a mitad del flanco. Cada uno copia lo que había antes, y por eso en el programa bueno se calculan primero los tres datos, `d0`, `d1` y `d2`, y se copian después.
 
 </Solucion>
 

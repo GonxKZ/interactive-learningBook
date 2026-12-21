@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Campo de un número de [[coma-flotante|coma flotante]] que guarda el exponente con una cantidad fija sumada, el sesgo, de modo que lo guardado es un entero sin signo. El sesgo es 127 en binary32 y 1023 en binary64.',
   frontera:
-    'Restar el sesgo solo vale para los números normales. El campo todo a ceros marca el cero y los [[subnormal|subnormales]], cuyo exponente es el del menor normal y no uno menos. El campo todo a unos marca los infinitos y los [[nan|`NaN`]].',
+    'Restar el sesgo solo vale para los números normales. El campo todo a ceros marca el cero y los [[subnormal|subnormales]], cuyo exponente es el del menor normal y no uno menos. El campo todo a unos marca los infinitos y los [[nan|NaN]].',
   falsosAmigos: [
     {
       palabra: 'sesgo',

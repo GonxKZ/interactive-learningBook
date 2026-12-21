@@ -29,11 +29,13 @@ Y no se equivocan con todas las sumas.
   <Opcion salida="se cumplen 2">Dos</Opcion>
   <Opcion salida="se cumplen 3">Tres</Opcion>
   <Respuesta>
-  Dos, la segunda y la cuarta. El 0,1 está en una suma que sale bien y en dos que salen mal, así que echarle la culpa a él no lo explica todo.
-  </Respuesta>
-</Predice>
+
+Dos, la segunda y la cuarta. El 0,1 está en una suma que sale bien y en dos que salen mal, así que echarle la culpa a él no lo explica todo.
 
 <Salida ejemplo="coma-flotante/a-veces-si" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
 
 Cuando acabes el apartado sobre el redondeo podrás explicar las cuatro líneas, una por una. Antes hay que saber qué guarda la máquina cuando escribes `0.1`, y para eso hace falta inventar una manera de guardar números con coma en una fila de bits.
 
@@ -153,7 +155,7 @@ El programa siguiente hace a mano esa lectura. Copia los cuatro bytes del `float
 
 <Salida ejemplo="coma-flotante/campos" paso="ejecutar" />
 
-La cuenta general, para cualquier número normal, cabe en una línea. Mueve el exponente de uno en uno y fíjate en que el resultado se dobla; mueve la fracción y verás que nunca se sale de la ventana.
+La cuenta general, para cualquier número normal, cabe en una línea. Mueve el exponente de uno en uno y fíjate en que el resultado se dobla. Mueve después la fracción y verás que nunca se sale de la ventana.
 
 <Ecuacion id="ec-valor-de-un-flotante" />
 
@@ -181,13 +183,15 @@ Un `double` es lo mismo con más sitio en cada campo. La lámina lo abre bit a b
   <Opcion salida="de 1000000 a 2000000 hay 1000000 pasos">Entre 1 y 2, porque cerca del millón solo quedan los enteros</Opcion>
   <Opcion salida="de 1000000 a 2000000 hay 8388608 pasos">Hay los mismos</Opcion>
   <Respuesta>
-  Los mismos, 8 388 608. Al doblar un número normal, su exponente sube en 1 y su fracción se queda igual. Por eso entre un número y su doble hay siempre los mismos pasos, estés donde estés.
+
+Los mismos, 8 388 608. Al doblar un número normal, su exponente sube en 1 y su fracción se queda igual. Por eso entre un número y su doble hay siempre los mismos pasos, estés donde estés.
+
+<Salida ejemplo="coma-flotante/cuantos-hay" paso="ejecutar" />
+
   </Respuesta>
 </Predice>
 
 <Codigo ejemplo="coma-flotante/cuantos-hay" archivo="cuantos.c" />
-
-<Salida ejemplo="coma-flotante/cuantos-hay" paso="ejecutar" />
 
 `patron` hace la misma copia de bytes que antes, y el programa cuenta restando patrones como si fueran enteros. Que esa resta cuente bien se justifica en <C id="coma-flotante" a="el-orden-ya-está-en-los-bits">el apartado sobre el orden</C>.
 
@@ -208,13 +212,15 @@ Con eso puedes contestar a una pregunta que más de uno se ha encontrado en un p
   <Opcion salida="16777216">`16777216`</Opcion>
   <Opcion salida="inf">`inf`, porque se sale del formato</Opcion>
   <Respuesta>
-  Se para en 16 777 216, que es 2²⁴. A partir de ahí los `float` van de dos en dos, el 16 777 217 no existe y la suma vuelve una y otra vez al número del que salió.
+
+Se para en 16 777 216, que es 2²⁴. A partir de ahí los `float` van de dos en dos, el 16 777 217 no existe y la suma vuelve una y otra vez al número del que salió.
+
+<Salida ejemplo="coma-flotante/mas-uno" paso="ejecutar" />
+
   </Respuesta>
 </Predice>
 
 <Codigo ejemplo="coma-flotante/mas-uno" archivo="contador.c" />
-
-<Salida ejemplo="coma-flotante/mas-uno" paso="ejecutar" />
 
 El programa no avisa de nada. Suma 3 222 784 veces y el contador no se mueve. En esta tabla están las distancias entre un `float` y el siguiente en unas cuantas ventanas:
 
@@ -260,15 +266,17 @@ En la sexta fila vuelve a quedar 0,2, que ya había salido en la segunda. Desde 
   <Opcion salida="son 50 de 100">50</Opcion>
   <Opcion salida="son 90 de 100">90</Opcion>
   <Respuesta>
-  Cuatro: 0,00; 0,25; 0,50 y 0,75. De los demás se guarda otro número que se les parece mucho. Por eso las cuentas de dinero se suelen llevar en céntimos enteros.
+
+Cuatro, los que no tienen céntimos sueltos o tienen 25, 50 o 75. De los demás se guarda otro número que se les parece mucho. Por eso las cuentas de dinero se suelen llevar en céntimos enteros.
+
+<Salida ejemplo="coma-flotante/precios" paso="ejecutar" />
+
   </Respuesta>
 </Predice>
 
 El programa dobla y tira la parte entera, igual que la tabla, con el resto en céntimos para no usar ni un número con coma:
 
 <Codigo ejemplo="coma-flotante/precios" archivo="precios.c" />
-
-<Salida ejemplo="coma-flotante/precios" paso="ejecutar" />
 
 Hay una regla para saberlo de un vistazo. Medio es 0,5, un cuarto es 0,25 y un octavo es 0,125. Al partir por la mitad un decimal que acaba en 5 sale otro que acaba en 5. Así que, si un número tiene decimales y el último no es un 5, en binario no se acaba. Si el último es un 5 hay que mirarlo, porque 0,15 acaba en 5 y tampoco se puede.
 
@@ -428,11 +436,13 @@ Lo que sigue es el error que casi todos cometemos con ellos. Esta función busca
   <Opcion salida="NaN en medio: nan, NaN al principio: nan">`NaN` y `NaN`, porque se contagia</Opcion>
   <Opcion salida="NaN en medio: 5, NaN al principio: nan">5 y `NaN`</Opcion>
   <Respuesta>
-  Depende de dónde esté. En medio, `lista[i] > mayor` es falso y el `NaN` se salta. Al principio, `mayor` empieza valiendo `NaN` y ninguna comparación vuelve a ser cierta. El contagio es cosa de las operaciones aritméticas, y aquí solo hay comparaciones.
-  </Respuesta>
-</Predice>
+
+Depende de dónde esté. En medio, `lista[i] > mayor` es falso y el `NaN` se salta. Al principio, `mayor` empieza valiendo `NaN` y ninguna comparación vuelve a ser cierta. El contagio es cosa de las operaciones aritméticas, y aquí solo hay comparaciones.
 
 <Salida ejemplo="coma-flotante/maximo" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
 
 La misma lista desordenada de otra manera da otro máximo. A los algoritmos de ordenar les pasa algo parecido, porque dan por hecho que, si a no es menor que b, entonces es mayor o igual. Quien espere recibir algún `NaN` tiene que apartarlos antes.
 
@@ -478,7 +488,7 @@ Parte de un número pequeño y ve dividiéndolo entre dos. Mientras es normal, l
 
 <Desarrolla tema="lo-que-cuestan-los-subnormales" />
 
-La discusión era sobre velocidad, así que vamos a medirla. El programa multiplica diez millones de veces y cada producto necesita el resultado del anterior, de modo que el tiempo total entre las vueltas es lo que tarda uno. El factor es 1 y el compilador no lo sabe, porque llega desde fuera; así el número que se multiplica no cambia y sigue siendo normal, o subnormal, hasta el final.
+La discusión era sobre velocidad, así que vamos a medirla. El programa multiplica diez millones de veces y cada producto necesita el resultado del anterior, de modo que el tiempo total entre las vueltas es lo que tarda uno. El factor es 1 y el compilador no lo sabe, porque llega desde fuera. Así el número que se multiplica no cambia y sigue siendo normal, o subnormal, hasta el final.
 
 <Codigo ejemplo="coma-flotante/coste-subnormales" archivo="coste.c" />
 
@@ -534,7 +544,7 @@ El último dígito ha cambiado y no ha habido ningún error. Por eso muchos serv
 
 <Desarrolla tema="flotantes-bit-a-bit" />
 
-En un `double` hay demasiados números para verlos juntos. Con ocho bits, uno de signo, cuatro de exponente y tres de fracción, solo hay 256, y tienen de todo: 224 normales, 14 subnormales, dos ceros, dos infinitos y 14 patrones que son `NaN`.
+En un `double` hay demasiados números para verlos juntos. El curso de sistemas de la universidad Carnegie Mellon los enseña con un formato de ocho bits, uno de signo, cuatro de exponente y tres de fracción <F id="cmu-15213-2015-04-float" en="p. 17 y 18" />. Solo hay 256 patrones y tienen de todo: 224 normales, 14 subnormales, dos ceros, dos infinitos y 14 que son `NaN`.
 
 <Laboratorio id="lab01" escena="coma-flotante/todos-los-de-ocho-bits" />
 

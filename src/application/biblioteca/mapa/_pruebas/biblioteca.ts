@@ -119,3 +119,6 @@ export const POR_QUE: ReadonlyMap<IdArista, string> = new Map([
   ['e-2', 'Había que ordenar.'],
   ['e-4', 'Hacia atrás.'],
 ]);
+
+/** El único capítulo que ya se puede leer. */
+export const ESCRITOS: ReadonlySet<string> = new Set(['orden']);

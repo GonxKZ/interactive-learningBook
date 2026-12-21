@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { compactar } from '../catalogo.ts';
-import { BIBLIOTECA, PLAN, POR_QUE } from './_pruebas/biblioteca.ts';
+import { BIBLIOTECA, ESCRITOS, PLAN, POR_QUE } from './_pruebas/biblioteca.ts';
 import { disponerCatalogo, prepararDatosDelMapa } from './datos.ts';
 import { leerDatosDelMapa } from './leer-datos.ts';
 
 const catalogo = compactar(BIBLIOTECA, PLAN);
-const datos = prepararDatosDelMapa(BIBLIOTECA, PLAN, catalogo, POR_QUE);
+const datos = prepararDatosDelMapa(BIBLIOTECA, PLAN, catalogo, POR_QUE, ESCRITOS);
 const obra = (id: string): number => catalogo.obras.ids.indexOf(id);
 const comoLlega = (valor: unknown): unknown => JSON.parse(JSON.stringify(valor));
 
@@ -35,9 +35,19 @@ describe('los datos del mapa', () => {
 
   it('cada capítulo lleva su número, su título y las obras sin las que no podría escribirse', () => {
     expect(datos.capitulos).toEqual([
-      { numero: '1·1', titulo: 'Capítulo calcular', volumen: 1, fuentes: [obra('turing'), obra('shannon')] },
-      { numero: '1·2', titulo: 'Capítulo maquina', volumen: 1, fuentes: [obra('shannon'), obra('edvac')] },
-      { numero: '6·1', titulo: 'Capítulo orden', volumen: 6, fuentes: [obra('lamport')] },
+      {
+        numero: '1·1',
+        titulo: 'Capítulo calcular',
+        escrito: false,
+        fuentes: [obra('turing'), obra('shannon')],
+      },
+      {
+        numero: '1·2',
+        titulo: 'Capítulo maquina',
+        escrito: false,
+        fuentes: [obra('shannon'), obra('edvac')],
+      },
+      { numero: '6·1', titulo: 'Capítulo orden', escrito: true, fuentes: [obra('lamport')] },
     ]);
   });
 
@@ -77,11 +87,11 @@ describe('los datos del mapa', () => {
   });
 
   it('una carpeta sin volumen, o un capítulo que el plan no tiene, detienen la construcción', () => {
-    expect(() => prepararDatosDelMapa(BIBLIOTECA, PLAN.slice(0, 1), catalogo, POR_QUE)).toThrow(
+    expect(() => prepararDatosDelMapa(BIBLIOTECA, PLAN.slice(0, 1), catalogo, POR_QUE, ESCRITOS)).toThrow(
       'Ningún volumen se apoya en la carpeta «Carpeta 12»',
     );
     const sinCapitulos = PLAN.map((volumen) => ({ ...volumen, capitulos: [] }));
-    expect(() => prepararDatosDelMapa(BIBLIOTECA, sinCapitulos, catalogo, POR_QUE)).toThrow(
+    expect(() => prepararDatosDelMapa(BIBLIOTECA, sinCapitulos, catalogo, POR_QUE, ESCRITOS)).toThrow(
       'El catálogo nombra el capítulo «calcular» y el plan no lo tiene',
     );
   });
@@ -120,7 +130,7 @@ describe('leer los datos del mapa que llegan por la red', () => {
     ],
     [
       'un capítulo de otro volumen',
-      { ...datos, capitulos: [{ ...capitulo, volumen: 0 }, ...otros(datos.capitulos)] },
+      { ...datos, capitulos: [{ ...capitulo, escrito: 1 }, ...otros(datos.capitulos)] },
     ],
     [
       'una fuente que no existe',

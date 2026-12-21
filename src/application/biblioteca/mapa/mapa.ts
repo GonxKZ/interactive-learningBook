@@ -1,0 +1,90 @@
+/** Todo lo que hace falta para dibujar el mapa y moverse por él, preparado una sola vez. */
+import type { Indice } from '../indice.ts';
+import { trazarArco } from './arcos.ts';
+import { disponerCatalogo } from './datos.ts';
+import type { DatosDelMapa } from './datos.ts';
+import { centroDe, filaDelAnio } from './disposicion.ts';
+import type { Disposicion, Punto } from './disposicion.ts';
+import { prepararHilos } from './hilo.ts';
+import type { Hilos } from './hilo.ts';
+import type { Momento, Respuesta } from './respuestas.ts';
+
+/** Dónde se marca un momento. */
+export interface Marca extends Punto {
+  /** Es la hoja de una obra de ese año. Si no, la marca va suelta junto a la fila de su año. */
+  readonly enSuHoja: boolean;
+}
+
+export interface Mapa {
+  readonly indice: Indice;
+  readonly datos: DatosDelMapa;
+  readonly disposicion: Disposicion;
+  readonly hilos: Hilos;
+  /** La marca de cada momento, en el orden de `datos.momentos`. */
+  readonly marcas: readonly Marca[];
+}
+
+/** A cuántas hojas del borde de la fila va la primera marca suelta, y cuántas hay entre dos. */
+const FUERA_DE_LA_FILA = 2.5;
+
+/**
+ * Algunos momentos se conocen por obras de otros años: de C en 1972 la biblioteca guarda libros de 1988.
+ * Ponerlos en la hoja de esa obra los cambiaría de época, así que se marcan en la fila de su año, fuera de
+ * las hojas. Si coinciden dos, uno va detrás de otro.
+ */
+function marcar(
+  momentos: readonly Momento[],
+  disposicion: Disposicion,
+  anioDe: (p: number) => number,
+): readonly Marca[] {
+  const sueltas = new Map<number, number>();
+  return momentos.map(({ anio, obras }) => {
+    const [principal] = obras;
+    const hoja =
+      principal !== undefined && anioDe(principal) === anio ? centroDe(disposicion, principal) : null;
+    if (hoja !== null) return { ...hoja, enSuHoja: true };
+    const orden = (sueltas.get(anio) ?? 0) + 1;
+    sueltas.set(anio, orden);
+    const fila = filaDelAnio(disposicion, anio);
+    const obrasDeLaFila = disposicion.filas[fila]?.length ?? 0;
+    return { x: obrasDeLaFila / 2 + orden * FUERA_DE_LA_FILA, y: fila + 0.5, enSuHoja: false };
+  });
+}
+
+export function prepararMapa(indice: Indice, datos: DatosDelMapa): Mapa {
+  const { catalogo } = indice;
+  const disposicion = disponerCatalogo(catalogo, datos);
+  const anioDe = (p: number): number => catalogo.obras.aniosOriginales[p] ?? catalogo.anios.desde;
+  return {
+    indice,
+    datos,
+    disposicion,
+    hilos: prepararHilos(datos),
+    marcas: marcar(datos.momentos, disposicion, anioDe),
+  };
+}
+
+/** La curva de una respuesta, por el lado en el que está la obra que responde. */
+export function curvaDe({ marcas, disposicion }: Mapa, { desde, hacia }: Respuesta): string {
+  const origen = marcas[desde];
+  const destino = marcas[hacia];
+  if (origen === undefined || destino === undefined) return '';
+  return trazarArco(origen, destino, destino.x >= 0 ? 'derecha' : 'izquierda', disposicion.ancho / 2);
+}
+
+/** Las obras de cada volumen, para dar a cada uno su tono. Un volumen sin obras no sale. */
+export function repartirPorVolumen(
+  { indice, datos }: Mapa,
+  obras: Iterable<number>,
+): ReadonlyMap<number, readonly number[]> {
+  const partes = new Map<number, number[]>();
+  for (const p of obras) {
+    const carpeta = indice.catalogo.obras.carpetas[p];
+    const volumen = carpeta === undefined ? undefined : datos.carpetas[carpeta]?.volumen;
+    if (volumen === undefined) continue;
+    const suyas = partes.get(volumen);
+    if (suyas === undefined) partes.set(volumen, [p]);
+    else suyas.push(p);
+  }
+  return partes;
+}

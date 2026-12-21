@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { escribirDireccion, leerDireccion } from './direccion.ts';
+import { escribirDireccion, leerDireccion, leerObra } from './direccion.ts';
 import { FILTRO_INICIAL, SIN_SELECCION } from './filtro.ts';
 import type { Filtro, Universo } from './filtro.ts';
 
@@ -98,5 +98,25 @@ describe('el filtro en la dirección de la página', () => {
   it('el orden por defecto no se escribe', () => {
     expect(escribirDireccion({ ...FILTRO_INICIAL, orden: 'anio' })).toBe('');
     expect(escribirDireccion({ ...FILTRO_INICIAL, orden: 'lectura' })).toBe('?orden=lectura');
+  });
+});
+
+describe('la obra que se mira en el mapa, en la dirección', () => {
+  it('va detrás del filtro, y sola si no hay filtro', () => {
+    expect(escribirDireccion(filtro, 'lamport-1978')).toBe(`${direccion}&obra=lamport-1978`);
+    expect(escribirDireccion(FILTRO_INICIAL, 'lamport-1978')).toBe('?obra=lamport-1978');
+    expect(escribirDireccion(FILTRO_INICIAL, null)).toBe('');
+  });
+
+  it('se lee de vuelta, sin tocar el filtro', () => {
+    const escrita = escribirDireccion(filtro, '16_pap 2012&x');
+    expect(leerObra(escrita)).toBe('16_pap 2012&x');
+    expect(leerDireccion(escrita, universo)).toEqual(filtro);
+  });
+
+  it('si viene repetida vale la última, y vacía o ausente es ninguna', () => {
+    expect(leerObra('?obra=a&obra=b')).toBe('b');
+    expect(leerObra('?obra=')).toBeNull();
+    expect(leerObra('')).toBeNull();
   });
 });

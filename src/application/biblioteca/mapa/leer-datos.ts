@@ -23,7 +23,7 @@ export function leerDatosDelMapa(valor: unknown, catalogo: CatalogoCompacto): Da
     esObjeto(uno) &&
     esTexto(uno['numero']) &&
     esTexto(uno['titulo']) &&
-    esVolumen(uno['volumen']) &&
+    typeof uno['escrito'] === 'boolean' &&
     sonObras(uno['fuentes']);
   const esMomento = (uno: unknown): uno is Momento =>
     esObjeto(uno) &&

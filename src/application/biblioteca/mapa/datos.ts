@@ -5,7 +5,12 @@
  * Todo se refiere a las obras por su posición en el catálogo, y a las carpetas y los capítulos por su lugar
  * en `opciones`. Los dos archivos se construyen a la vez y van juntos.
  */
-import type { IdArista, IdRecurso, NumeroDeVolumen } from '#dominio/compartido/identificadores.ts';
+import type {
+  IdArista,
+  IdCapitulo,
+  IdRecurso,
+  NumeroDeVolumen,
+} from '#dominio/compartido/identificadores.ts';
 import { capitulosDe, numerar } from '#dominio/curriculo/capitulo.ts';
 import type { PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
 import type { Biblioteca } from '../../libro/libro.ts';
@@ -26,7 +31,8 @@ export interface CapituloDelMapa {
   /** «2·15». */
   readonly numero: string;
   readonly titulo: string;
-  readonly volumen: NumeroDeVolumen;
+  /** Ya tiene página en el libro. */
+  readonly escrito: boolean;
   /** Las obras sin las que no podría escribirse. El resto de las suyas son para seguir leyendo. */
   readonly fuentes: readonly number[];
 }
@@ -51,6 +57,7 @@ export function prepararDatosDelMapa(
   plan: readonly PlanDeVolumen[],
   catalogo: CatalogoCompacto,
   porQue: ReadonlyMap<IdArista, string>,
+  escritos: ReadonlySet<IdCapitulo>,
 ): DatosDelMapa {
   const { recursos, hipergrafo } = biblioteca;
   const posiciones = new Map(catalogo.obras.ids.map((id, p) => [id, p]));
@@ -71,7 +78,7 @@ export function prepararDatosDelMapa(
 
   const enOrden = plan.flatMap(({ numero, carpetas }) => carpetas.map((id) => ({ volumen: numero, id })));
   const numeros = numerar(plan);
-  const capitulos = new Map(capitulosDe(plan).map((capitulo) => [String(capitulo.id), capitulo]));
+  const capitulos = new Map(capitulosDe(plan).map((capitulo) => [capitulo.id, capitulo]));
 
   return {
     carpetas: catalogo.opciones.carpeta.map(({ clave, etiqueta }) => {
@@ -89,7 +96,7 @@ export function prepararDatosDelMapa(
       return {
         numero: numero.etiqueta,
         titulo: capitulo.titulo,
-        volumen: numero.volumen,
+        escrito: escritos.has(capitulo.id),
         fuentes: [...new Set(capitulo.fuentes.flatMap((id) => posicionDe(id) ?? []))].sort((a, b) => a - b),
       };
     }),

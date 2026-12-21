@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
+  interfacesDeJava,
   jerarquiasDeCpp,
   jerarquiasDeJava,
   pedidosDeMemoria,
@@ -14,7 +15,14 @@ import {
   structsDeC,
   structsDeRust,
 } from './casos.ts';
-import { huellaDeC, huellaDeCpp, huellaDeJava, huellaDeMalloc, huellaDeRust } from './huella.ts';
+import {
+  huellaDeC,
+  huellaDeCpp,
+  huellaDeInterfaces,
+  huellaDeJava,
+  huellaDeMalloc,
+  huellaDeRust,
+} from './huella.ts';
 
 const MEDIDAS = z.object({
   semilla: z.literal(SEMILLA),
@@ -47,6 +55,7 @@ const MODELOS: Readonly<Record<string, (cuantos: number) => readonly string[]>> 
   'cpp-gcc': deCpp,
   'cpp-clang': deCpp,
   java: (cuantos) => jerarquiasDeJava(cuantos).map(huellaDeJava),
+  'java-interfaces': (cuantos) => interfacesDeJava(cuantos).map(huellaDeInterfaces),
   rust: (cuantos) => structsDeRust(cuantos).map(huellaDeRust),
 };
 

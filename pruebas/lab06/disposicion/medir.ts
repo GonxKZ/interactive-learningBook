@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import {
+  interfacesDeJava,
   jerarquiasDeCpp,
   jerarquiasDeJava,
   pedidosDeMemoria,
@@ -22,11 +23,19 @@ import {
   escribirTablasDeJava,
   huellaDeC,
   huellaDeCpp,
+  huellaDeInterfaces,
   huellaDeJava,
   huellaDeMalloc,
   huellaDeRust,
 } from './huella.ts';
-import { programaDeC, programaDeCpp, programaDeJava, programaDeMalloc, programaDeRust } from './programas.ts';
+import {
+  programaDeC,
+  programaDeCpp,
+  programaDeInterfaces,
+  programaDeJava,
+  programaDeMalloc,
+  programaDeRust,
+} from './programas.ts';
 
 const CASOS = 1000;
 /** De cada herramienta se guardan unas cuantas medidas enteras; del resto, solo si coincidían. */
@@ -174,6 +183,35 @@ async function medirJava(): Promise<readonly string[]> {
   });
 }
 
+/** Los métodos de cada interfaz salen en el orden de sus nombres en memoria: se ordenan entre ellos. */
+const ordenarMetodos = (linea: string): string => {
+  const [largo = '', tabla = ''] = linea.split('|');
+  const palabras = tabla.split(',');
+  const metodos = palabras.filter((palabra) => palabra.includes('m'));
+  const deInterfaz = (palabra: string): number => palabras.indexOf(palabra.split('m')[0] ?? '');
+  const ordenados = metodos.toSorted(
+    (uno, otro) =>
+      deInterfaz(uno.replace('i', 'I')) - deInterfaz(otro.replace('i', 'I')) || uno.localeCompare(otro),
+  );
+  return `${largo}|${[...palabras.slice(0, palabras.length - metodos.length), ...ordenados].join(',')}`;
+};
+
+async function medirInterfaces(): Promise<readonly string[]> {
+  escribir('Interfaces.java', programaDeInterfaces(interfacesDeJava(CASOS)));
+  await correr('javac', '-nowarn', '-XDignore.symbol.file', ...JVMCI, '-d', 'interfaces', 'Interfaces.java');
+  const lineas = await correr(
+    'java',
+    '-XX:+UnlockExperimentalVMOptions',
+    '-XX:+EnableJVMCI',
+    ...JVMCI,
+    '--add-opens=jdk.internal.vm.ci/jdk.vm.ci.hotspot=ALL-UNNAMED',
+    '-cp',
+    'interfaces',
+    'Interfaces',
+  );
+  return lineas.map(ordenarMetodos);
+}
+
 async function medirRust(): Promise<readonly string[]> {
   const fuente = escribir('medir.rs', programaDeRust(structsDeRust(CASOS)));
   await correr(
@@ -217,6 +255,11 @@ const contrastes: Readonly<Record<string, Contraste>> = {
     herramienta: version('java'),
     modelo: jerarquiasDeJava(CASOS).map(huellaDeJava),
     medido: medirJava(),
+  },
+  'java-interfaces': {
+    herramienta: version('java'),
+    modelo: interfacesDeJava(CASOS).map(huellaDeInterfaces),
+    medido: medirInterfaces(),
   },
   rust: {
     herramienta: version('rustc'),

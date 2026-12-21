@@ -1,8 +1,8 @@
 /** Los programas en C, C++, Java y Rust que miden de verdad lo que el modelo calcula. */
 import type { Campo, Escalar } from '#dominio/laboratorios/lab06/comun/c.ts';
 import type { ClaseCpp } from '#dominio/laboratorios/lab06/comun/cpp.ts';
-import type { ClaseJava, MetodoJava } from '#dominio/laboratorios/lab06/comun/java.ts';
-import type { CasoDeRust } from './casos.ts';
+import type { ClaseJava, InterfazJava, MetodoJava } from '#dominio/laboratorios/lab06/comun/java.ts';
+import type { CasoDeInterfaces, CasoDeRust } from './casos.ts';
 
 const EN_C: Readonly<Record<Escalar, string>> = {
   char: 'char',
@@ -224,6 +224,60 @@ public class Medir {
     largo = cfg.getFieldValue("CompilerToVM::Data::Klass_vtable_length_offset", Integer.class, null);
     int[] cuantas = { ${jerarquias.map((clases) => clases.length).join(', ')} };
     for (int i = 0; i < cuantas.length; i++) caso("J" + i + "n", cuantas[i]);
+  }
+}
+`;
+}
+
+const cuerpoDeInterfaces = (interfaces: readonly InterfazJava[]): string =>
+  interfaces
+    .flatMap(({ metodos }) => metodos.map((metodo) => `public int ${metodo}() { return 0; }`))
+    .join(' ');
+
+const implementar = (interfaces: readonly InterfazJava[]): string =>
+  interfaces.length === 0 ? '' : ` implements ${interfaces.map(({ nombre }) => nombre).join(', ')}`;
+
+/** Lee en crudo la tabla de interfaces, que va detrás de la de métodos, y da nombre a cada palabra. */
+export function programaDeInterfaces(casos: readonly CasoDeInterfaces[]): string {
+  const tipos = casos.flatMap(({ deLaMadre, propias }, indice) => [
+    ...[...deLaMadre, ...propias].map(
+      ({ nombre, metodos }) =>
+        `interface ${nombre} { ${metodos.map((metodo) => `int ${metodo}();`).join(' ')} }`,
+    ),
+    `class M${indice}${implementar(deLaMadre)} { ${cuerpoDeInterfaces(deLaMadre)} }`,
+    `class C${indice} extends M${indice}${implementar(propias)} { ${cuerpoDeInterfaces(propias)} }`,
+  ]);
+  return `import java.lang.reflect.*;
+import java.util.*;
+import jdk.vm.ci.hotspot.*;
+import jdk.vm.ci.meta.*;
+${tipos.join('\n')}
+public class Interfaces {
+  static long puntero(Object de, String metodo) throws Exception {
+    Method m = de.getClass().getDeclaredMethod(metodo); m.setAccessible(true); return (Long) m.invoke(de);
+  }
+  public static void main(String[] args) throws Exception {
+    Field f = sun.misc.Unsafe.class.getDeclaredField("theUnsafe"); f.setAccessible(true);
+    var u = (sun.misc.Unsafe) f.get(null);
+    var rt = HotSpotJVMCIRuntime.runtime(); var meta = rt.getHostJVMCIBackend().getMetaAccess();
+    var cfg = new HotSpotVMConfigAccess(rt.getConfigStore());
+    long base = cfg.getFieldValue("CompilerToVM::Data::Universe_narrow_klass_base", Long.class, null);
+    int tabla = cfg.getFieldValue("CompilerToVM::Data::Klass_vtable_start_offset", Integer.class, null);
+    int largo = cfg.getFieldValue("CompilerToVM::Data::Klass_vtable_length_offset", Integer.class, null);
+    for (int i = 0; i < ${casos.length}; i++) {
+      Class<?> c = Class.forName("C" + i);
+      long k = base + Integer.toUnsignedLong(u.getInt(u.allocateInstance(c), 8L));
+      Map<Long, String> nombres = new HashMap<>();
+      int palabras = 2;
+      for (Class<?> d = c; d != Object.class; d = d.getSuperclass()) {
+        for (Class<?> s : d.getInterfaces()) { nombres.put(puntero(meta.lookupJavaType(s), "getKlassPointer"), s.getSimpleName()); palabras += 2; }
+        for (ResolvedJavaMethod m : meta.lookupJavaType(d).getDeclaredMethods(false)) { nombres.put(puntero(m, "getMethodPointer"), m.getName()); palabras++; }
+      }
+      int n = u.getInt(k + largo);
+      StringBuilder s = new StringBuilder(n + "|");
+      for (int p = 0; p < palabras; p++) { long w = u.getLong(k + tabla + 8L * (n + p)); s.append(p == 0 ? "" : ",").append(nombres.getOrDefault(w, Long.toString(w))); }
+      System.out.println(s);
+    }
   }
 }
 `;

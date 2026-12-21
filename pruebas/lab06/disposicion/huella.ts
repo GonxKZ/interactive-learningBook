@@ -6,11 +6,16 @@ import type { Campo, CampoColocado } from '#dominio/laboratorios/lab06/comun/c.t
 import { disponerStruct } from '#dominio/laboratorios/lab06/comun/c.ts';
 import type { ClaseCpp, EntradaDeTabla } from '#dominio/laboratorios/lab06/comun/cpp.ts';
 import { disponerClase, grupoDeTablas } from '#dominio/laboratorios/lab06/comun/cpp.ts';
-import type { ClaseJava, EntradaJava } from '#dominio/laboratorios/lab06/comun/java.ts';
-import { disponerObjetoJava, tablaJava, TABLA_DE_OBJECT } from '#dominio/laboratorios/lab06/comun/java.ts';
+import type { ClaseJava, EntradaJava, PalabraDeInterfaz } from '#dominio/laboratorios/lab06/comun/java.ts';
+import {
+  disponerObjetoJava,
+  tablaDeInterfaces,
+  tablaJava,
+  TABLA_DE_OBJECT,
+} from '#dominio/laboratorios/lab06/comun/java.ts';
 import { pedirSeguidos } from '#dominio/laboratorios/lab06/comun/monton.ts';
 import { disponerStructRust, tablaDyn } from '#dominio/laboratorios/lab06/comun/rust.ts';
-import type { CasoDeRust } from './casos.ts';
+import type { CasoDeInterfaces, CasoDeRust } from './casos.ts';
 
 const sitios = (campos: readonly Pick<CampoColocado<string>, 'nombre' | 'desplazamiento'>[]): string =>
   campos
@@ -124,4 +129,26 @@ export function huellaDeRust({ campos, metodos, conDestruccion }: CasoDeRust): s
     }
   });
   return `${disposicion.tamano}/${disposicion.alineacion}|${sitios(disposicion.campos)}|${tabla.join(';')}`;
+}
+
+function escribirPalabraDeInterfaz(palabra: PalabraDeInterfaz): string {
+  switch (palabra.tipo) {
+    case 'interfaz':
+      return palabra.interfaz;
+    case 'desde':
+      return String(palabra.valor);
+    case 'fin':
+      return '0';
+    case 'metodo':
+      return palabra.metodo;
+  }
+}
+
+/** Dentro de cada interfaz, los métodos se comparan sin orden, como en las tablas de las clases. */
+export function huellaDeInterfaces({ deLaMadre, propias }: CasoDeInterfaces): string {
+  const todas = [...deLaMadre, ...propias];
+  const metodos = todas.flatMap((interfaz) => interfaz.metodos);
+  // Los métodos públicos y nuevos tienen además su hueco en la tabla de la clase, detrás de los de Object.
+  const largo = TABLA_DE_OBJECT.length + metodos.length;
+  return `${largo}|${tablaDeInterfaces(largo, todas).map(escribirPalabraDeInterfaz).join(',')}`;
 }

@@ -26,6 +26,12 @@ export const TIPOS_JAVA: Readonly<Record<TipoJava, number>> = {
   referencia: 4,
 };
 
+/** A cuántos bytes del principio de la estructura de una clase empieza su tabla de métodos. */
+export const INICIO_DE_TABLA_JAVA = 464;
+/** Dónde guarda la clase cuántos huecos tiene esa tabla. */
+export const LARGO_DE_TABLA_JAVA = 172;
+/** Dónde guarda un método la dirección por la que se entra a él desde código compilado. */
+export const ENTRADA_COMPILADA_JAVA = 64;
 export const CABECERA_JAVA = 12;
 export const ALINEACION_JAVA = 8;
 const BASE_DE_ARREGLO = 16;
@@ -216,4 +222,45 @@ export function tablaJava(clases: readonly ClaseJava[], nombre: string): TablaJa
     entradas = tabla;
   }
   return { entradas, indices };
+}
+
+export interface InterfazJava {
+  readonly nombre: string;
+  readonly metodos: readonly string[];
+}
+
+export type PalabraDeInterfaz =
+  | { readonly tipo: 'interfaz'; readonly interfaz: string }
+  /** A cuántos bytes del principio de la clase están los métodos de esa interfaz. */
+  | { readonly tipo: 'desde'; readonly interfaz: string; readonly valor: number }
+  | { readonly tipo: 'fin' }
+  | { readonly tipo: 'metodo'; readonly interfaz: string; readonly metodo: string };
+
+/**
+ * La tabla de interfaces, que va pegada detrás de la de métodos: una pareja por interfaz con su clase y
+ * dónde empiezan sus métodos, una pareja de ceros que cierra la lista, y los métodos de cada una. Las
+ * interfaces van en el orden en que se recorren: primero las de la madre y luego las propias.
+ */
+export function tablaDeInterfaces(
+  largoDeLaTabla: number,
+  interfaces: readonly InterfazJava[],
+): readonly PalabraDeInterfaz[] {
+  const parejas = 2 * (interfaces.length + 1);
+  let desde = INICIO_DE_TABLA_JAVA + 8 * (largoDeLaTabla + parejas);
+  const directorio = interfaces.flatMap(({ nombre, metodos }): readonly PalabraDeInterfaz[] => {
+    const pareja = [
+      { tipo: 'interfaz', interfaz: nombre },
+      { tipo: 'desde', interfaz: nombre, valor: desde },
+    ] as const;
+    desde += 8 * metodos.length;
+    return pareja;
+  });
+  return [
+    ...directorio,
+    { tipo: 'fin' },
+    { tipo: 'fin' },
+    ...interfaces.flatMap(({ nombre, metodos }) =>
+      metodos.map((metodo): PalabraDeInterfaz => ({ tipo: 'metodo', interfaz: nombre, metodo })),
+    ),
+  ];
 }

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { type ClaseJava, disponerArregloJava, disponerObjetoJava, tablaJava } from './java.ts';
+import {
+  type ClaseJava,
+  disponerArregloJava,
+  disponerObjetoJava,
+  tablaDeInterfaces,
+  tablaJava,
+} from './java.ts';
 
 const desplazamientos = (clases: readonly ClaseJava[], nombre: string): Record<string, number> =>
   Object.fromEntries(
@@ -186,5 +192,32 @@ describe('tablaJava, con las reglas de HotSpot para la tabla de métodos virtual
   it('rechaza una clase que no existe', () => {
     expect(() => tablaJava([], 'Nadie')).toThrow(RangeError);
     expect(() => disponerObjetoJava([], 'Nadie')).toThrow(RangeError);
+  });
+});
+
+describe('tablaDeInterfaces, lo que HotSpot pone detrás de la tabla de métodos', () => {
+  it('pone delante qué interfaces hay y dónde empiezan sus métodos, y cierra la lista con ceros', () => {
+    expect(
+      tablaDeInterfaces(6, [
+        { nombre: 'Nombrado', metodos: ['codigo'] },
+        { nombre: 'Forma', metodos: ['area', 'perimetro'] },
+      ]),
+    ).toEqual([
+      { tipo: 'interfaz', interfaz: 'Nombrado' },
+      { tipo: 'desde', interfaz: 'Nombrado', valor: 560 },
+      { tipo: 'interfaz', interfaz: 'Forma' },
+      { tipo: 'desde', interfaz: 'Forma', valor: 568 },
+      { tipo: 'fin' },
+      { tipo: 'fin' },
+      { tipo: 'metodo', interfaz: 'Nombrado', metodo: 'codigo' },
+      { tipo: 'metodo', interfaz: 'Forma', metodo: 'area' },
+      { tipo: 'metodo', interfaz: 'Forma', metodo: 'perimetro' },
+    ]);
+  });
+
+  it('coincide con lo medido en una clase con una sola interfaz y cinco métodos heredados', () => {
+    const tabla = tablaDeInterfaces(5, [{ nombre: 'Forma', metodos: ['area'] }]);
+    expect(tabla).toHaveLength(5);
+    expect(tabla[1]).toEqual({ tipo: 'desde', interfaz: 'Forma', valor: 536 });
   });
 });

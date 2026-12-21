@@ -9,7 +9,12 @@ import type { Azar } from '#dominio/azar/azar.ts';
 import { crearAzar, elegir, tirarEntero, tirarReal } from '#dominio/azar/azar.ts';
 import type { Campo } from '#dominio/laboratorios/lab06/comun/c.ts';
 import type { ClaseCpp } from '#dominio/laboratorios/lab06/comun/cpp.ts';
-import type { ClaseJava, MetodoJava, TipoJava } from '#dominio/laboratorios/lab06/comun/java.ts';
+import type {
+  ClaseJava,
+  InterfazJava,
+  MetodoJava,
+  TipoJava,
+} from '#dominio/laboratorios/lab06/comun/java.ts';
 import type { TipoRust } from '#dominio/laboratorios/lab06/comun/rust.ts';
 
 export const SEMILLA = 4427;
@@ -172,3 +177,20 @@ export const structsDeRust = (cuantos: number): readonly CasoDeRust[] =>
     metodos: dado.entero(1, 4),
     conDestruccion: dado.sale(0.3),
   }));
+
+export interface CasoDeInterfaces {
+  /** Las que implementa la madre; vacío si no hay madre. */
+  readonly deLaMadre: readonly InterfazJava[];
+  readonly propias: readonly InterfazJava[];
+}
+
+/** Clases que implementan de una a seis interfaces, algunas a través de su madre. */
+export const interfacesDeJava = (cuantos: number): readonly CasoDeInterfaces[] =>
+  generar(cuantos, SEMILLA + 5, (dado, indice) => {
+    const interfaces = Array.from({ length: dado.entero(1, 6) }, (_, posicion) => ({
+      nombre: `I${indice}n${posicion}`,
+      metodos: Array.from({ length: dado.entero(1, 3) }, (__, cual) => `i${indice}n${posicion}m${cual}`),
+    }));
+    const corte = dado.sale(0.5) ? dado.entero(0, interfaces.length) : 0;
+    return { deLaMadre: interfaces.slice(0, corte), propias: interfaces.slice(corte) };
+  });

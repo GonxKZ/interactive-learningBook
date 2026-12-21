@@ -1,0 +1,51 @@
+{
+  "id": "rtos-por-dentro/cuanto-cuesta",
+  "huella": "3a09c31809461b95442f41ddc0e0517eea20131c8e25591ad5de613a562bd3af",
+  "huellas": {
+    "manifiesto": "fc1d33325452ae7fcb5506f23bffebbb522ae03f5810f81d8d36502acec7990b",
+    "archivos": [
+      {
+        "nombre": "cuanto.c",
+        "huella": "c94d0ca67a42db97d0c56d78994aaf452a96c823de0151aedc9f1cd02a3cb055"
+      },
+      {
+        "nombre": "cambiar.s",
+        "huella": "8fdc4a8445242b75b49faa4a92749ec4dbe71aa47e3b4e40e2433e0b6b8f18c5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:03:00.807Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 cuanto.c cambiar.s -o cuanto && taskset -c 6 ./cuanto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tanda   a mano   swapcontext   (ns por cambio)\n    1     10.4         528.9\n    2      8.2         519.4\n    3      8.0         543.1\n    4      8.1         541.2\n    5      8.2         542.9\nun ucontext_t ocupa 968 bytes; lo que guarda cambiar, 56\n",
+      "errores": ""
+    },
+    {
+      "id": "llamadas",
+      "orden": "gcc -std=gnu23 -O2 -DVUELTAS=1000 cuanto.c cambiar.s -o pocas && strace -c -U name,calls ./pocas 2>&1 >/dev/null | grep -E 'calls|rt_sigprocmask'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "syscall              calls\nrt_sigprocmask       10001\n",
+      "errores": ""
+    },
+    {
+      "id": "culpable",
+      "orden": "objdump -d -M intel --no-show-raw-insn --disassemble=swapcontext /lib/x86_64-linux-gnu/libc.so.6 | grep -B1 -m1 syscall",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   5bcaa:\tmov    eax,0xe\n   5bcaf:\tsyscall\n",
+      "errores": ""
+    }
+  ]
+}

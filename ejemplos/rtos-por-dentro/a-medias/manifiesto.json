@@ -1,0 +1,56 @@
+{
+  "id": "rtos-por-dentro/a-medias",
+  "titulo": "Dos funciones que se dejan a medias la una a la otra",
+  "archivos": [
+    "turnos.c",
+    "cambiar.s",
+    "olvida.s"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con el cambio que guarda los seis registros",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 turnos.c cambiar.s -o turnos && ./turnos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 1 2 3 4 5 fin"
+        }
+      }
+    },
+    {
+      "id": "olvida-sin-optimizar",
+      "titulo": "Con el cambio que solo guarda rbp, sin optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 turnos.c olvida.s -o olvida && ./olvida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 1 2 3 4 5 fin"
+        }
+      }
+    },
+    {
+      "id": "olvida-optimizado",
+      "titulo": "El mismo cambio, con -O2 (los 60 primeros caracteres)",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 turnos.c olvida.s -o olvida-o2 && (timeout 1 ./olvida-o2 | head -c 60; echo …)",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 1 3 5 7 9 11"
+        }
+      }
+    },
+    {
+      "id": "ensamblador",
+      "titulo": "Dónde guarda cada función su n, con -O2",
+      "orden": "gcc -std=c23 -O2 -c turnos.c && objdump -d -M intel --no-show-raw-insn turnos.o | grep -E '^[0-9a-f]+ <(im)?pares>|[^r]ebx'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ebx"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

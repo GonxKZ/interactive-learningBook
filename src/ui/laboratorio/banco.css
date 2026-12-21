@@ -280,6 +280,7 @@
 
   .banco__dibujo {
     position: relative;
+    isolation: isolate;
     container: vista / inline-size;
     min-inline-size: 0;
     border-radius: var(--radio);
@@ -311,6 +312,10 @@
     .banco__mesa:not([data-dos]) > .banco__lado {
       grid-column: 2;
       grid-row: 1 / span 2;
+    }
+
+    .banco__mesa[data-dos] .banco__narracion {
+      min-block-size: 6lh;
     }
 
     .banco__historias[data-dos],
@@ -345,6 +350,7 @@
   }
 
   .banco__encima {
+    z-index: 2;
     position: absolute;
     inset: 0;
     pointer-events: none;
@@ -357,6 +363,8 @@
     inset-inline-start: 0;
     padding: 0.1em 0.45em;
     border-radius: 1em;
+    /* Un filo de papel, para que no se confunda con el texto que cruza. */
+    box-shadow: 0 0 0 3px var(--papel);
     background: var(--acento);
     color: var(--sobre-acento);
     font-family: var(--letra-codigo);
@@ -490,6 +498,7 @@
 
   .banco-mandos {
     --mando: 1.25rem;
+    align-self: start;
     display: grid;
     gap: var(--e2);
   }

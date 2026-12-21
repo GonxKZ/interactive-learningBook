@@ -30,7 +30,7 @@ import { Ficha } from './Ficha.tsx';
 import { Lienzos } from './Lienzos.tsx';
 import type { Arrastre } from './Lienzos.tsx';
 import { Mandos } from './Mandos.tsx';
-import { vecinaHacia } from './rumbo.ts';
+import { vecinaEnOrden, vecinaHacia } from './rumbo.ts';
 import type { Rumbo } from './rumbo.ts';
 import { avisoDeFuturo, CIERRES, rotuloDePaso, SIN_EMPEZAR } from './textos.ts';
 import type { Dibujo, VistaRegistrada } from './vista.ts';
@@ -44,6 +44,9 @@ const RUMBOS: Readonly<Record<string, Rumbo>> = {
   ArrowLeft: 'izquierda',
   ArrowRight: 'derecha',
 };
+
+/** Las que recorren el dibujo entero, pieza a pieza. */
+const EN_ORDEN: Readonly<Record<string, 1 | -1>> = { PageDown: 1, PageUp: -1 };
 
 /** Lo que ya responde por su cuenta dentro de un dibujo: un clic ahí actúa, no abre una ficha. */
 const CONTROLES = 'button, a, input, select, textarea, label, [data-accion]';
@@ -164,20 +167,23 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
       );
       return;
     }
-    const rumbo = RUMBOS[tecla];
-    if (rumbo === undefined) return;
+    const [rumbo, sentidoEnOrden] = [RUMBOS[tecla], EN_ORDEN[tecla]];
+    if (rumbo === undefined && sentidoEnOrden === undefined) return;
     const elementos = new Map<string, HTMLElement | SVGElement>();
     for (const elemento of lienzo.querySelectorAll<HTMLElement | SVGElement>('[data-pieza]')) {
       const id = elemento.getAttribute('data-pieza') ?? '';
       if (!elementos.has(id)) elementos.set(id, elemento);
     }
+    const ids = [...elementos.keys()];
     const cajas = [...elementos].map(([id, elemento]) => {
       const { x, y, width: ancho, height: alto } = elemento.getBoundingClientRect();
       return { id, x, y, ancho, alto };
     });
-    const destino = actual === null ? cajas[0]?.id : vecinaHacia(cajas, actual, rumbo);
+    let destino = ids[0] ?? null;
+    if (actual !== null && sentidoEnOrden !== undefined) destino = vecinaEnOrden(ids, actual, sentidoEnOrden);
+    else if (actual !== null && rumbo !== undefined) destino = vecinaHacia(cajas, actual, rumbo);
     evento.preventDefault();
-    if (destino !== null && destino !== undefined) elementos.get(destino)?.focus();
+    if (destino !== null) elementos.get(destino)?.focus();
   };
 
   const alTeclear = (evento: KeyboardEvent<HTMLElement>): void => {

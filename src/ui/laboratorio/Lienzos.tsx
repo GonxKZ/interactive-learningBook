@@ -1,6 +1,6 @@
 /** Los dibujos de la escena, uno por historia, y la película que los lleva de una marca a otra. */
-import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
-import type { KeyboardEvent, MouseEvent, PointerEvent, Ref } from 'react';
+import { Component, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import type { KeyboardEvent, MouseEvent, PointerEvent, ReactNode, Ref } from 'react';
 import { flushSync } from 'react-dom';
 import type { Examinador } from '#aplicacion/laboratorio/examen.ts';
 import { estadoEn } from '#aplicacion/laboratorio/pista.ts';
@@ -20,6 +20,29 @@ export interface GestosDeLienzo {
   readonly alPasar: (evento: PointerEvent<HTMLElement>) => void;
   readonly alSalir: () => void;
   readonly alTeclear: (cual: number, evento: KeyboardEvent<HTMLElement>) => void;
+}
+
+interface PropsDeAviso {
+  /** Justo antes de que React cambie la página, y justo después. */
+  readonly alIrACambiar: () => void;
+  readonly alCambiar: () => void;
+  readonly children: ReactNode;
+}
+
+/** Avisa a cada lado de un cambio de React. Es de clase porque los ganchos solo avisan después. */
+class Aviso extends Component<PropsDeAviso> {
+  override getSnapshotBeforeUpdate(): null {
+    this.props.alIrACambiar();
+    return null;
+  }
+
+  override componentDidUpdate(): void {
+    this.props.alCambiar();
+  }
+
+  override render(): ReactNode {
+    return this.props.children;
+  }
 }
 
 /** Lo que hace con el dibujo el dedo que arrastra la línea de tiempo. */
@@ -112,7 +135,7 @@ export function Lienzos<Configuracion, Estado, Accion, Suceso>({
     [],
   );
 
-  useEfectoDeDibujo(() => {
+  const alCambiar = (): void => {
     const antes = actual.current.reproduccion;
     actual.current = { reproduccion, alMover, viajes };
     // Si lo dibujado sigue siendo parte de la historia, se llega a la marca nueva sin cortes.
@@ -131,69 +154,78 @@ export function Lienzos<Configuracion, Estado, Accion, Suceso>({
     if (!continua) {
       pelicula.current?.cortar(marca);
       pintar(marca);
-    } else if (!arrastrando.current) pelicula.current?.irA(marca);
+      return;
+    }
     pelicula.current?.retomar();
-  }, [marca, pistas]);
+    if (!arrastrando.current) pelicula.current?.irA(marca);
+  };
 
   return (
-    <div className="banco__historias" data-dos={pistas.length > 1 ? '' : undefined}>
-      {vistas.map((instante, cual) => {
-        const { pieza, relacion } = repartir(examinador, instante, atencion, 'pantalla');
-        const rotulo = rotulos?.[cual];
-        return (
-          <div key={cual} className="banco__historia">
-            {rotulo !== undefined && <p className="banco__rotulo">{rotulo}</p>}
-            <div
-              className="banco__dibujo"
-              role="group"
-              tabIndex={0}
-              aria-label={`Dibujo${rotulo === undefined ? '' : ` de «${rotulo}»`}. Con las flechas se recorren sus piezas.`}
-              data-cerrado={cerrada ? '' : undefined}
-              ref={(elemento) => {
-                const encima = elemento?.lastElementChild;
-                lienzos.current[cual] =
-                  elemento !== null && encima instanceof HTMLElement ? { dibujo: elemento, encima } : null;
-              }}
-              onClick={(evento) => {
-                gestos.alTocar(cual, evento);
-              }}
-              onPointerOver={gestos.alPasar}
-              onPointerLeave={gestos.alSalir}
-              onKeyDown={(evento) => {
-                gestos.alTeclear(cual, evento);
-              }}
-            >
-              <Vista
-                estado={instante.estado}
-                configuracion={instante.configuracion}
-                sucesos={instante.sucesos}
-                anterior={instante.anterior}
-                escena={escena.id}
-                paso={instante.paso}
-                pasos={instante.pasos}
-                medio="pantalla"
-                pieza={pieza}
-                relacion={relacion}
-                actuar={
-                  cerrada
-                    ? null
-                    : (accion) => {
-                        alActuar(cual, accion);
-                      }
-                }
-                irA={
-                  cerrada
-                    ? null
-                    : (paso) => {
-                        alIr(cual, paso);
-                      }
-                }
-              />
-              <div className="banco__encima" aria-hidden="true" />
+    <Aviso
+      alIrACambiar={() => {
+        pelicula.current?.soltar();
+      }}
+      alCambiar={alCambiar}
+    >
+      <div className="banco__historias" data-dos={pistas.length > 1 ? '' : undefined}>
+        {vistas.map((instante, cual) => {
+          const { pieza, relacion } = repartir(examinador, instante, atencion, 'pantalla');
+          const rotulo = rotulos?.[cual];
+          return (
+            <div key={cual} className="banco__historia">
+              {rotulo !== undefined && <p className="banco__rotulo">{rotulo}</p>}
+              <div
+                className="banco__dibujo"
+                role="group"
+                tabIndex={0}
+                aria-label={`Dibujo${rotulo === undefined ? '' : ` de «${rotulo}»`}. Con las flechas se va a la pieza de al lado; con Av Pág y Re Pág se recorren todas.`}
+                data-cerrado={cerrada ? '' : undefined}
+                ref={(elemento) => {
+                  const encima = elemento?.lastElementChild;
+                  lienzos.current[cual] =
+                    elemento !== null && encima instanceof HTMLElement ? { dibujo: elemento, encima } : null;
+                }}
+                onClick={(evento) => {
+                  gestos.alTocar(cual, evento);
+                }}
+                onPointerOver={gestos.alPasar}
+                onPointerLeave={gestos.alSalir}
+                onKeyDown={(evento) => {
+                  gestos.alTeclear(cual, evento);
+                }}
+              >
+                <Vista
+                  estado={instante.estado}
+                  configuracion={instante.configuracion}
+                  sucesos={instante.sucesos}
+                  anterior={instante.anterior}
+                  escena={escena.id}
+                  paso={instante.paso}
+                  pasos={instante.pasos}
+                  medio="pantalla"
+                  pieza={pieza}
+                  relacion={relacion}
+                  actuar={
+                    cerrada
+                      ? null
+                      : (accion) => {
+                          alActuar(cual, accion);
+                        }
+                  }
+                  irA={
+                    cerrada
+                      ? null
+                      : (paso) => {
+                          alIr(cual, paso);
+                        }
+                  }
+                />
+                <div className="banco__encima" aria-hidden="true" />
+              </div>
             </div>
-          </div>
-        );
-      })}
-    </div>
+          );
+        })}
+      </div>
+    </Aviso>
   );
 }

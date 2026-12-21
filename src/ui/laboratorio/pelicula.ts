@@ -49,7 +49,9 @@ type Medida = ReadonlyMap<string, Dibujada>;
 
 interface Toma {
   readonly aplicar: (t: number) => void;
-  /** Deja la página como la pintó la vista. */
+  /** Devuelve los valores a lo que pintó la vista, sin mover nada más. */
+  readonly soltar: () => void;
+  /** Quita todo lo que la película puso en la página, salvo los valores. */
   readonly recoger: () => void;
 }
 
@@ -115,7 +117,12 @@ function montarToma(lienzo: Lienzo, antes: Medida, despues: Medida, viajes: read
     despues.get(id)?.elemento.parentElement?.closest('[data-pieza]')?.getAttribute('data-pieza') ?? null;
   const movidas = [...saltosDe(cajas(antes), cajas(despues), padreDe)].flatMap(([id, salto]) => {
     const elemento = despues.get(id)?.elemento;
-    return elemento === undefined ? [] : [{ elemento, salto, escala: escalaDe(elemento) }];
+    if (elemento === undefined) return [];
+    // Lo que se mueve pasa por encima de lo que está quieto.
+    const suelta = elemento instanceof HTMLElement && getComputedStyle(elemento).position === 'static';
+    if (suelta) elemento.style.position = 'relative';
+    elemento.style.zIndex = '1';
+    return [{ elemento, salto, escala: escalaDe(elemento), suelta }];
   });
   const nuevas = [...despues].flatMap(([id, { elemento }]) => {
     const padre = padreDe(id);
@@ -146,7 +153,12 @@ function montarToma(lienzo: Lienzo, antes: Medida, despues: Medida, viajes: read
     ];
   });
 
+  const soltar = (): void => {
+    for (const { nodo, despues: suyo } of textos) nodo.data = suyo;
+  };
+
   return {
+    soltar,
     aplicar: (t) => {
       for (const { elemento, salto, escala } of movidas) {
         const falta = (1 - t) / escala;
@@ -166,9 +178,12 @@ function montarToma(lienzo: Lienzo, antes: Medida, despues: Medida, viajes: read
       }
     },
     recoger: () => {
-      for (const { elemento } of movidas) elemento.style.translate = '';
+      for (const { elemento, suelta } of movidas) {
+        elemento.style.translate = '';
+        elemento.style.zIndex = '';
+        if (suelta) elemento.style.position = '';
+      }
       for (const elemento of nuevas) elemento.style.opacity = '';
-      for (const { nodo, despues: suyo } of textos) nodo.data = suyo;
       for (const { dato } of datos) dato.remove();
     },
   };
@@ -205,17 +220,27 @@ export class Pelicula {
     this.#seguir();
   }
 
-  /** La historia es otra. La página ya enseña `marca`, y no hay camino que recorrer hasta ella. */
+  /**
+   * React está a punto de cambiar la página. Los valores que la película tiene cambiados vuelven a ser los que
+   * React escribió: si no, lo que él escriba ahora se confundiría con lo que aplazó ella.
+   */
+  soltar(): void {
+    for (const toma of this.#tomas) toma.soltar();
+  }
+
+  /** React ya ha cambiado la página. Si la historia sigue siendo la misma, lo que estaba a medias, a medias. */
+  retomar(): void {
+    const posicion = this.#cabezal.en(performance.now());
+    this.#proyector.alMover(posicion);
+    this.#aplicar(posicion);
+  }
+
+  /** La historia es otra: la página ya enseña `marca`, y no hay camino que recorrer hasta ella. */
   cortar(marca: number): void {
-    this.#recoger();
+    this.#recoger({ conValores: false });
     this.#cabezal.fijar(marca);
     this.#pintada = marca;
     this.#proyector.alMover(marca);
-  }
-
-  /** Vuelve a colocar lo que está a medias: la página se ha vuelto a pintar. */
-  retomar(): void {
-    this.#proyector.alMover(this.#cabezal.en(performance.now()));
   }
 
   parar(): void {
@@ -243,7 +268,14 @@ export class Pelicula {
       return;
     }
     if (this.#abierta !== hasta) this.#abrir(hasta);
-    for (const toma of this.#tomas) toma.aplicar(1 - (hasta - posicion));
+    this.#aplicar(posicion);
+  }
+
+  #aplicar(posicion: number): void {
+    if (this.#abierta === null) return;
+    // Al retomar, el cabezal puede haber salido ya de esta toma: se queda en su borde hasta la imagen siguiente.
+    const t = Math.min(1, Math.max(0, 1 - (this.#abierta - posicion)));
+    for (const toma of this.#tomas) toma.aplicar(t);
   }
 
   #abrir(hasta: number): void {
@@ -266,7 +298,8 @@ export class Pelicula {
     this.#proyector.pintar(marca);
   }
 
-  #recoger(): void {
+  #recoger({ conValores } = { conValores: true }): void {
+    if (conValores) this.soltar();
     for (const toma of this.#tomas) toma.recoger();
     this.#tomas = [];
     this.#abierta = null;

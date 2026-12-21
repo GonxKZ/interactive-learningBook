@@ -1,16 +1,20 @@
 {
   "id": "procesos/sin-fork",
-  "huella": "cb905519801cd73dfc160b974c78add19deae3f315a2b0017072e6c602c4dd0c",
+  "huella": "daf6a692e6892d9c2cb781aa6ab01be8feefbbf7436312527b21043c164ec1fc",
   "huellas": {
-    "manifiesto": "bdde820f887bd5f8a818c06f1956bc4a4916e93f8c18dbb28325c8112ac37e7c",
+    "manifiesto": "5a93c49bd3d35ea132bfdbcbfac001f2b9974f47b855d132facd5578b8ccb059",
     "archivos": [
       {
         "nombre": "mira.sh",
         "huella": "d316942521ea4a3153d6360fe2293f85962728eae2c4ed5124672ce7153cce27"
+      },
+      {
+        "nombre": "dash.sh",
+        "huella": "14c92107cd13e75139ec5ed8b962b68e5c5e8b5666066b2119805400f9eeb60f"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:55:39.148Z",
+  "ejecutado": "2026-12-21T23:11:36.796Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -31,6 +35,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "vfork()                                 = 7\n",
+      "errores": ""
+    },
+    {
+      "id": "dash-redirige",
+      "orden": "bash dash.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "openat(AT_FDCWD, \"b.txt\", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 3\nfcntl(1, F_DUPFD, 10)                   = 10\nclose(1)                                = 0\nfcntl(10, F_SETFD, FD_CLOEXEC)          = 0\ndup2(3, 1)                              = 1\nclose(3)                                = 0\nvfork()                                 = 7\nwait4(-1, [{WIFEXITED(s) && WEXITSTATUS(s) == 0}], 0, NULL) = 7\nwait4(-1, ‹A›, WNOHANG, NULL) = -1 ECHILD (No child processes)\ndup2(10, 1)                             = 1\nclose(10)                               = 0\n",
       "errores": ""
     }
   ]

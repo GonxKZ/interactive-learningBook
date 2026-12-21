@@ -1,0 +1,48 @@
+{
+  "id": "rx-printf-antes-de-fork",
+  "titulo": "Un printf antes de fork, de la fuente a los bytes",
+  "archivo": "hola.c",
+  "capas": [
+    { "id": "arbol", "genera": "arbol-clang", "opciones": "-std=gnu23" },
+    { "id": "ir-o2", "genera": "llvm-ir", "opciones": "-std=gnu23 -O2" },
+    { "id": "x86-o2", "genera": "ensamblador", "opciones": "-std=gnu23 -O2" },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "opciones": "-std=gnu23 -O2" }
+  ],
+  "explicadas": [
+    {
+      "id": "norma",
+      "explica": "semantica",
+      "variante": "C23 · 7.23.3, párrafos 3, 5 y 7",
+      "categoria": "norma",
+      "cita": { "recurso": "07-spec-2024-wg14-c23-n3220", "lugar": "§7.23.3, párrs. 3, 5 y 7" },
+      "lineas": [
+        {
+          "en": "printf(\"hola\\n\");",
+          "texto": "Escribir en un flujo con memoria intermedia completa puede quedarse en la memoria del programa. Los caracteres salen juntos cuando se llena, cuando se pide con fflush o cuando el programa termina bien."
+        },
+        {
+          "en": "printf(\"hola\\n\");",
+          "texto": "La salida estándar usa memoria intermedia completa solo si se sabe que no va a un aparato interactivo. En una terminal no puede, y glibc la vacía en cada salto de línea."
+        },
+        {
+          "en": "return 0;",
+          "texto": "Volver de main equivale a llamar a exit, que vacía lo que quede por escribir. Aquí vuelven de main los dos procesos."
+        }
+      ]
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o2",
+      "de": "printf(\"hola\\n\");",
+      "contiene": "puts",
+      "texto": "El texto no tiene ningún % y acaba en salto de línea, así que GCC cambia printf por puts, que hace lo mismo sin buscar formatos."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "fork();",
+      "contiene": "fork",
+      "texto": "Una llamada como la anterior. Nada en estas instrucciones dice que de aquí vuelvan dos procesos, ni que haya algo pendiente de escribir."
+    }
+  ]
+}

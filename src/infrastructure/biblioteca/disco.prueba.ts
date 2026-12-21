@@ -102,7 +102,7 @@ describe('las correcciones', () => {
     const comun = {
       campo: 'license_family',
       dice: 'MIT',
-      debeDecir: 'Otra licencia libre',
+      debeDecir: 'Otra licencia abierta',
       motivo: 'El documento da otra licencia.',
       prueba: 'Página 1 de cada uno.',
     };

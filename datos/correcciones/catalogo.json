@@ -1,5 +1,135 @@
 [
   {
+    "id": "03-especificacion-2011-drepper-dsohowto",
+    "campo": "license",
+    "dice": "Author-hosted (akkadia.org)",
+    "debeDecir": "Copyright de Ulrich Drepper, todos los derechos reservados; se lee gratis en la web del autor",
+    "motivo": "El autor lo ofrece gratis y prohíbe redistribuirlo.",
+    "prueba": "Página 1: «All rights reserved. No redistribution allowed.»"
+  },
+  {
+    "id": "03-especificacion-2019-arm-mmu-guide-2020",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "Las tres letras salían de «Limited». Arm se reserva todos los derechos de la guía.",
+    "prueba": "Página 1: «Copyright © 2017-2019 Arm Limited or its affiliates. All rights reserved.» La página 2 es el «Proprietary Notice»."
+  },
+  {
+    "id": ["03-guia_curso-2011-lwn-thp", "03-guia_curso-2017-lwn-5level", "03-guia_curso-2017-lwn-pti"],
+    "campo": "license",
+    "dice": "Freely accessible web/course material (copyright retained by author)",
+    "debeDecir": "CC BY-SA 4.0 (LWN.net)",
+    "motivo": "LWN publica el artículo con licencia Creative Commons Atribución-CompartirIgual 4.0.",
+    "prueba": "Al final del artículo: «This article may be redistributed under the terms of the Creative Commons CC BY-SA 4.0 license»."
+  },
+  {
+    "id": ["03-guia_curso-2011-lwn-thp", "03-guia_curso-2017-lwn-5level", "03-guia_curso-2017-lwn-pti"],
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-SA",
+    "motivo": "LWN publica el artículo con licencia Creative Commons Atribución-CompartirIgual 4.0.",
+    "prueba": "Al final del artículo: «This article may be redistributed under the terms of the Creative Commons CC BY-SA 4.0 license»."
+  },
+  {
+    "id": [
+      "03-guia_curso-2024-mit-61810-l-interrupt",
+      "03-guia_curso-2024-mit-61810-l-meltdown",
+      "03-guia_curso-2024-mit-61810-l-org",
+      "03-guia_curso-2024-mit-61810-l-os",
+      "03-guia_curso-2024-mit-61810-l-pgfaults",
+      "03-guia_curso-2024-mit-61810-l-rcu",
+      "03-guia_curso-2024-mit-61810-l-threads",
+      "03-guia_curso-2024-mit-61810-l-vm"
+    ],
+    "campo": "license",
+    "dice": "MIT PDOS course materials",
+    "debeDecir": "CC BY 3.0 US (MIT PDOS, curso 6.1810)",
+    "motivo": "La licencia del curso no es la MIT, sino Creative Commons Atribución 3.0 de Estados Unidos.",
+    "prueba": "Pie de https://pdos.csail.mit.edu/6.1810/2024/schedule.html, la página del curso que enlaza estas notas: https://creativecommons.org/licenses/by/3.0/us/ (consulta de diciembre de 2026)."
+  },
+  {
+    "id": [
+      "03-guia_curso-2024-mit-61810-l-interrupt",
+      "03-guia_curso-2024-mit-61810-l-meltdown",
+      "03-guia_curso-2024-mit-61810-l-org",
+      "03-guia_curso-2024-mit-61810-l-os",
+      "03-guia_curso-2024-mit-61810-l-pgfaults",
+      "03-guia_curso-2024-mit-61810-l-rcu",
+      "03-guia_curso-2024-mit-61810-l-threads",
+      "03-guia_curso-2024-mit-61810-l-vm"
+    ],
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "La licencia del curso no es la MIT, sino Creative Commons Atribución 3.0 de Estados Unidos.",
+    "prueba": "Pie de https://pdos.csail.mit.edu/6.1810/2024/schedule.html, la página del curso que enlaza estas notas: https://creativecommons.org/licenses/by/3.0/us/ (consulta de diciembre de 2026)."
+  },
+  {
+    "id": "03-libro-2004-gorman-understand",
+    "campo": "license",
+    "dice": "Open Publication License v1.0 (hosted on kernel.org)",
+    "debeDecir": "Open Publication License 1.0 (kernel.org), sin obras derivadas ni distribución comercial sin permiso del autor",
+    "motivo": "Faltaban las dos condiciones que añade el autor.",
+    "prueba": "https://www.kernel.org/doc/gorman/ (consulta de diciembre de 2026): «This book is licensed under the Open Publication License, with the options \"no substantial derivitives\" and \"no distribution for commercial purposes\" without permission from Mel Gorman»."
+  },
+  {
+    "id": "03-libro-2004-gorman-understand",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Otra licencia abierta",
+    "motivo": "La Open Publication License permite copiar y distribuir el libro sin fines comerciales.",
+    "prueba": "https://www.kernel.org/doc/gorman/ (consulta de diciembre de 2026): «This book is licensed under the Open Publication License, with the options \"no substantial derivitives\" and \"no distribution for commercial purposes\" without permission from Mel Gorman»."
+  },
+  {
+    "id": "03-libro-2018-xv6-x86-rev11",
+    "campo": "license",
+    "dice": "MIT PDOS free course text",
+    "debeDecir": "MIT License (mit-pdos/xv6-book)",
+    "motivo": "La licencia del libro es la MIT, y el catálogo no la nombraba.",
+    "prueba": "LICENSE de https://github.com/mit-pdos/xv6-book (consulta de diciembre de 2026): «Permission is hereby granted, free of charge, to any person obtaining a copy of this source and associated documentation files (the \"Book\")»."
+  },
+  {
+    "id": "03-libro-2025-xv6-riscv-rev5",
+    "campo": "license",
+    "dice": "MIT PDOS free course text",
+    "debeDecir": "MIT License (mit-pdos/xv6-riscv-book)",
+    "motivo": "La licencia del libro es la MIT, y el catálogo no la nombraba.",
+    "prueba": "LICENSE de https://github.com/mit-pdos/xv6-riscv-book (consulta de diciembre de 2026): «Permission is hereby granted, free of charge, to any person obtaining a copy of this source and associated documentation files (the \"Book\")»."
+  },
+  {
+    "id": "03-paper-1995-engler-exokernel-1995",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "«MIT» era aquí la universidad que aloja la copia. El artículo lleva el aviso de la ACM, que solo deja copiarlo para uso personal o en clase.",
+    "prueba": "Página 1: «Copyright c 1995 by the Association for Computing Machinery, Inc.», seguido del permiso «for personal or classroom use»."
+  },
+  {
+    "id": [
+      "03-paper-2010-boyd-wickizer-linux-2010",
+      "05-1992-liskov-hopl2-history-of-clu",
+      "16_pap_1979_parnas_designing_software_extension_contraction",
+      "16_pap_1997_karger_consistent_hashing_random_trees_stoc",
+      "16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi",
+      "bender-demaine-2005-cobtree",
+      "demaine-2002-cache-oblivious"
+    ],
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Author-Authorized Free Distribution",
+    "motivo": "«MIT» era aquí la universidad que la publica, no la licencia. El documento no lleva ninguna que permita compartirlo.",
+    "prueba": "En ninguna página aparecen «Creative Commons», «MIT License» ni «permission to»."
+  },
+  {
+    "id": "03-paper-2013-clements-radixvm-2013",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "«MIT» era aquí la universidad que aloja la copia. El artículo lleva el aviso de la ACM, que solo deja copiarlo sin fines comerciales, para uso personal o en clase.",
+    "prueba": "Página 1: «Permission to make digital or hard copies of part or all of this work» … «personal or classroom use is granted without fee»."
+  },
+  {
     "id": "03-paper-2019-amit-abis-2019",
     "campo": "title",
     "dice": "Optimizing the TLB Shootdown Algorithm with Page Access Tracking (USENIX ATC 2019)",
@@ -112,12 +242,222 @@
     "prueba": "Página 1 del PDF local: «Torsion theories of simplicial groups with truncated Moore complex · arXiv:2202.07067v1 [math.CT] 14 Feb 2022 · Guillermo Andrés López Cafaggi»."
   },
   {
+    "id": "04-especificacion-2000-dlmalloc-lea",
+    "campo": "license",
+    "dice": "Author-hosted (public domain allocator design article)",
+    "debeDecir": "Artículo gratuito en la web del autor; el código de dlmalloc es de dominio público",
+    "motivo": "De dominio público es el código del asignador, no el artículo que lo explica.",
+    "prueba": "Primer apartado: «The code for this allocator has been placed in the public domain»."
+  },
+  {
+    "id": "04-especificacion-2000-dlmalloc-lea",
+    "campo": "license_family",
+    "dice": "CC0 / Public Domain",
+    "debeDecir": "Author-Authorized Free Distribution",
+    "motivo": "De dominio público es el código del asignador, no el artículo que lo explica.",
+    "prueba": "Primer apartado: «The code for this allocator has been placed in the public domain». El artículo no dice nada de sus propios derechos."
+  },
+  {
+    "id": ["04-especificacion-2025-gcc-optimize-strict-aliasing", "04-especificacion-2025-gcc-type-attrs"],
+    "campo": "license",
+    "dice": "Free official project documentation",
+    "debeDecir": "GNU FDL 1.3 o posterior (manual de GCC)",
+    "motivo": "El manual de GCC se publica con la licencia de documentación libre de GNU.",
+    "prueba": "Comentario del principio del HTML: «under the terms of the GNU Free Documentation License, Version 1.3 or any later version published by the Free Software Foundation»."
+  },
+  {
+    "id": ["04-especificacion-2025-gcc-optimize-strict-aliasing", "04-especificacion-2025-gcc-type-attrs"],
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "GNU GPL / GFDL",
+    "motivo": "El manual de GCC se publica con la licencia de documentación libre de GNU.",
+    "prueba": "Comentario del principio del HTML: «under the terms of the GNU Free Documentation License, Version 1.3 or any later version published by the Free Software Foundation»."
+  },
+  {
     "id": "04-especificacion-2026-wg14-defer-n3928",
     "campo": "authors",
     "dice": ["ISO/IEC JTC1/SC22/WG14 (JeanHeyd Meneide", "Jens Gustedt et al.)"],
     "debeDecir": ["ISO/IEC JTC1/SC22/WG14", "JeanHeyd Meneide"],
     "motivo": "El borrador solo nombra a su editor, JeanHeyd Meneide. Jens Gustedt no aparece en él.",
     "prueba": "Es el mismo archivo que 07-spec-2026-wg14-ts25755-defer. Página 1: «TS 25755 : Working Draft N3928 · Project Editor: JeanHeyd Meneide». «Gustedt» no aparece en ninguna de sus páginas."
+  },
+  {
+    "id": ["04-guia_curso-2020-ralfj-ptr2", "04-guia_curso-2022-ralfj-ptr3"],
+    "campo": "license",
+    "dice": "Freely accessible web article (copyright retained by author)",
+    "debeDecir": "CC BY-SA 4.0 (Ralf Jung)",
+    "motivo": "El autor publica el artículo con licencia Creative Commons Atribución-CompartirIgual 4.0.",
+    "prueba": "Al final del artículo: «licensed under CC BY-SA 4.0»."
+  },
+  {
+    "id": ["04-guia_curso-2020-ralfj-ptr2", "04-guia_curso-2022-ralfj-ptr3"],
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-SA",
+    "motivo": "El autor publica el artículo con licencia Creative Commons Atribución-CompartirIgual 4.0.",
+    "prueba": "Al final del artículo: «licensed under CC BY-SA 4.0»."
+  },
+  {
+    "id": "04-guia_curso-2024-arm-mte-guide",
+    "campo": "license",
+    "dice": "Freely accessible web article (copyright retained by author)",
+    "debeDecir": "Apache-2.0 (The Android Open Source Project)",
+    "motivo": "La documentación de Android se publica con la licencia Apache 2.0.",
+    "prueba": "Comentario del HTML: «The Android Open Source Project Licensed under the Apache License, Version 2.0 (the \"License\")»."
+  },
+  {
+    "id": "04-guia_curso-2024-arm-mte-guide",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Apache-2.0",
+    "motivo": "La documentación de Android se publica con la licencia Apache 2.0.",
+    "prueba": "Comentario del HTML: «The Android Open Source Project Licensed under the Apache License, Version 2.0 (the \"License\")»."
+  },
+  {
+    "id": "04-guia_curso-2024-chromium-memsafety",
+    "campo": "license",
+    "dice": "Freely accessible web article (copyright retained by author)",
+    "debeDecir": "CC BY 2.5 (texto) y BSD (ejemplos), The Chromium Projects",
+    "motivo": "El texto es Creative Commons Atribución 2.5 y los ejemplos, BSD.",
+    "prueba": "Pie de la página: «licensed under a Creative Commons Attribution 2.5 license, and examples are licensed under the BSD License»."
+  },
+  {
+    "id": "04-guia_curso-2024-chromium-memsafety",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "El texto es Creative Commons Atribución 2.5 y los ejemplos, BSD.",
+    "prueba": "Pie de la página: «licensed under a Creative Commons Attribution 2.5 license, and examples are licensed under the BSD License»."
+  },
+  {
+    "id": "04-paper-2013-wang-stack-2013",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "«MIT» era aquí la universidad que aloja la copia. El artículo lleva el aviso de la ACM, que solo deja copiarlo sin fines comerciales, para uso personal o en clase.",
+    "prueba": "Página 1: «Permission to make digital or hard copies of part or all of this work» … «personal or classroom use is granted without fee»."
+  },
+  {
+    "id": [
+      "04-paper-2014-woodruff-cheri-2014",
+      "adve-hill-1990-weak-ordering-drf0",
+      "adve-hill-vernon-1991-hw-sw-coherence",
+      "kim-mutlu-2012-salp-dram"
+    ],
+    "campo": "license_family",
+    "dice": "BSD / ISC",
+    "debeDecir": "Author-Authorized Free Distribution",
+    "motivo": "La familia BSD o ISC salía de «ISCA», el nombre del congreso. El artículo no lleva ninguna licencia que permita compartirlo.",
+    "prueba": "En ninguna página aparecen «Creative Commons», «BSD» ni «ISC License»."
+  },
+  {
+    "id": "04-paper-2020-jung-stacked-borrows-2020",
+    "campo": "license",
+    "dice": "MPI-SWS author-hosted PDF (POPL 2020)",
+    "debeDecir": "CC BY 4.0 (PACMPL, vol. 4, POPL 2020)",
+    "motivo": "El artículo es Creative Commons Atribución 4.0.",
+    "prueba": "Página 1: «licensed under a Creative Commons Attribution 4.0 International License.» Crossref, 10.1145/3371109 (consulta de diciembre de 2026), da la misma."
+  },
+  {
+    "id": "04-paper-2020-jung-stacked-borrows-2020",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "El artículo es Creative Commons Atribución 4.0.",
+    "prueba": "Página 1: «licensed under a Creative Commons Attribution 4.0 International License.» Crossref, 10.1145/3371109 (consulta de diciembre de 2026), da la misma."
+  },
+  {
+    "id": ["05-1978-nygaard-dahl-hopl1-development-of-simula", "07-paper-1982-stroustrup-classes-for-c"],
+    "campo": "license_family",
+    "dice": "GNU GPL / GFDL",
+    "debeDecir": "Author-Authorized Free Distribution",
+    "motivo": "La familia GPL salía de «SIGPLAN», el grupo de la ACM que lo publicó. El artículo no lleva ninguna licencia que permita compartirlo.",
+    "prueba": "En ninguna página aparecen «license», «GPL» ni «GNU»."
+  },
+  {
+    "id": "05-1989-wadler-blott-how-to-make-adhoc-polymorphism-less-adhoc",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Author-Authorized Free Distribution",
+    "motivo": "«MIT» era aquí la universidad que la publica, no la licencia. El documento no lleva ninguna que permita compartirlo.",
+    "prueba": "Página 1, vista en imagen: título, autores y fecha, octubre de 1988, sin ningún aviso de licencia."
+  },
+  {
+    "id": [
+      "05-2009-dybvig-tspl4-binding",
+      "05-2009-dybvig-tspl4-control",
+      "05-2009-dybvig-tspl4-examples",
+      "05-2009-dybvig-tspl4-exceptions",
+      "05-2009-dybvig-tspl4-further",
+      "05-2009-dybvig-tspl4-intro",
+      "05-2009-dybvig-tspl4-io",
+      "05-2009-dybvig-tspl4-libraries",
+      "05-2009-dybvig-tspl4-objects",
+      "05-2009-dybvig-tspl4-records",
+      "05-2009-dybvig-tspl4-start",
+      "05-2009-dybvig-tspl4-syntax"
+    ],
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "«MIT» era aquí la editorial, The MIT Press, que conserva los derechos. El libro se lee gratis en la web del autor, pero no se puede redistribuir.",
+    "prueba": "Pie de cada capítulo: «The Scheme Programming Language, Fourth Edition Copyright © 2009 The MIT Press. Electronically reproduced by permission.»"
+  },
+  {
+    "id": "05-2009-wheeler-diverse-double-compiling",
+    "campo": "license",
+    "dice": "Tesis doctoral publicada por el autor (George Mason University)",
+    "debeDecir": "CC BY-SA 3.0 US (David A. Wheeler, George Mason University)",
+    "motivo": "El autor publica la tesis con licencia Creative Commons Atribución-CompartirIgual 3.0.",
+    "prueba": "Página 2: «You may use and redistribute this work under the Creative Commons Attribution-Share Alike (CC-BY-SA) 3.0 United States License.»"
+  },
+  {
+    "id": "05-2009-wheeler-diverse-double-compiling",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-SA",
+    "motivo": "El autor publica la tesis con licencia Creative Commons Atribución-CompartirIgual 3.0.",
+    "prueba": "Página 2: «You may use and redistribute this work under the Creative Commons Attribution-Share Alike (CC-BY-SA) 3.0 United States License.»"
+  },
+  {
+    "id": "05-2010-hoare-project-servo-rust-intro-talk",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Author-Authorized Free Distribution",
+    "motivo": "Las tres letras salían de «Summit», el congreso donde se dio la charla. La licencia que mencionan las diapositivas es la del compilador, no la suya.",
+    "prueba": "Página 25: «BSD-licensed, Github-hosted», sobre el código. Ninguna página da licencia a las diapositivas."
+  },
+  {
+    "id": "05-2020-stroustrup-hopl4-thriving-cpp-2006-2020",
+    "campo": "license",
+    "dice": "PDF publicado por el autor / ACM Open Access (PACMPL Vol. 4, HOPL IV)",
+    "debeDecir": "CC BY-ND 4.0 (PACMPL, vol. 4, HOPL IV)",
+    "motivo": "El artículo es Creative Commons Atribución-SinDerivadas 4.0: se puede compartir sin modificarlo.",
+    "prueba": "Página 1: «under a Creative Commons Attribution-NoDerivatives 4.0 International License»."
+  },
+  {
+    "id": "05-2020-stroustrup-hopl4-thriving-cpp-2006-2020",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-ND",
+    "motivo": "El artículo es Creative Commons Atribución-SinDerivadas 4.0: se puede compartir sin modificarlo.",
+    "prueba": "Página 1: «under a Creative Commons Attribution-NoDerivatives 4.0 International License»."
+  },
+  {
+    "id": "05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years",
+    "campo": "license",
+    "dice": "ACM Open Access (PACMPL Vol. 4, HOPL IV, doi:10.1145/3386327; copia del autor)",
+    "debeDecir": "CC BY 4.0 (PACMPL, vol. 4, HOPL IV)",
+    "motivo": "El artículo es Creative Commons Atribución 4.0.",
+    "prueba": "Página 1: «This work is licensed under a Creative Commons Attribution 4.0 International License.»"
+  },
+  {
+    "id": "05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "El artículo es Creative Commons Atribución 4.0.",
+    "prueba": "Página 1: «This work is licensed under a Creative Commons Attribution 4.0 International License.»"
   },
   {
     "id": "06-1995-click-global-code-motion-global-value-numbering",
@@ -142,6 +482,118 @@
     "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
     "motivo": "El artículo no tiene licencia GPL. Lleva el aviso de la ACM, que deja copiarlo sin ánimo de lucro y citando la fuente, pero eso no lo hace una obra abierta.",
     "prueba": "Página 1: «Permission to copy without fee all or part of this material is granted provided that the copies are not made or distributed for direct commercial advantage, the ACM copyright notice and the title of the publication and its date appear». Ni «GPL» ni «GFDL» aparecen en el texto."
+  },
+  {
+    "id": "06-2013-wang-et-al-optimization-safe-systems-stack",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "«MIT» era aquí la universidad que aloja la copia. El artículo lleva el aviso de la ACM, que solo deja copiarlo sin fines comerciales, para uso personal o en clase.",
+    "prueba": "Página 1: «Permission to make digital or hard copies of part or all of this work» … «personal or classroom use is granted without fee»."
+  },
+  {
+    "id": "06-2017-dwarf-debugging-information-format-v5",
+    "campo": "license",
+    "dice": "Especificación oficial pública (dwarfstd.org)",
+    "debeDecir": "GNU FDL 1.3 (DWARF Debugging Information Format Committee)",
+    "motivo": "La norma se publica con la licencia de documentación libre de GNU.",
+    "prueba": "Página 2: «under the terms of the GNU Free Documentation License, Version 1.3; with no Invariant Sections»."
+  },
+  {
+    "id": "06-2017-dwarf-debugging-information-format-v5",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "GNU GPL / GFDL",
+    "motivo": "La norma se publica con la licencia de documentación libre de GNU.",
+    "prueba": "Página 2: «under the terms of the GNU Free Documentation License, Version 1.3; with no Invariant Sections»."
+  },
+  {
+    "id": "06-2026-moller-schwartzbach-static-program-analysis",
+    "campo": "license",
+    "dice": "PDF completo oficial gratuito de los autores (Aarhus University)",
+    "debeDecir": "CC BY-NC-ND 4.0 (Anders Møller y Michael I. Schwartzbach, Universidad de Aarhus)",
+    "motivo": "El libro es Creative Commons no comercial y sin obras derivadas.",
+    "prueba": "Página 2: «This work is licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License.»"
+  },
+  {
+    "id": "06-2026-moller-schwartzbach-static-program-analysis",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "El libro es Creative Commons no comercial y sin obras derivadas.",
+    "prueba": "Página 2: «This work is licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License.»"
+  },
+  {
+    "id": [
+      "06-2026-pierce-software-foundations-vol1-imp",
+      "06-2026-pierce-software-foundations-vol2-equiv",
+      "06-2026-pierce-software-foundations-vol2-stlc",
+      "06-2026-pierce-software-foundations-vol2-types"
+    ],
+    "campo": "license",
+    "dice": "Licencia educativa abierta (University of Pennsylvania)",
+    "debeDecir": "MIT License (Software Foundations, Universidad de Pensilvania)",
+    "motivo": "Los dos volúmenes se distribuyen con la licencia MIT.",
+    "prueba": "Archivo LICENSE de los dos volúmenes (lf.tgz y plf.tgz), que incluyen estos capítulos: «Copyright (c) 2026 · Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files»."
+  },
+  {
+    "id": [
+      "06-2026-pierce-software-foundations-vol1-imp",
+      "06-2026-pierce-software-foundations-vol1-lf",
+      "06-2026-pierce-software-foundations-vol1-preface",
+      "06-2026-pierce-software-foundations-vol2-equiv",
+      "06-2026-pierce-software-foundations-vol2-hoare",
+      "06-2026-pierce-software-foundations-vol2-plf",
+      "06-2026-pierce-software-foundations-vol2-smallstep",
+      "06-2026-pierce-software-foundations-vol2-stlc",
+      "06-2026-pierce-software-foundations-vol2-types"
+    ],
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "MIT",
+    "motivo": "Los dos volúmenes se distribuyen con la licencia MIT.",
+    "prueba": "Archivo LICENSE de los dos volúmenes (lf.tgz y plf.tgz), que incluyen estos capítulos: «Copyright (c) 2026 · Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files»."
+  },
+  {
+    "id": ["06-2026-pierce-software-foundations-vol1-lf", "06-2026-pierce-software-foundations-vol2-plf"],
+    "campo": "license",
+    "dice": "Licencia educativa abierta oficial (University of Pennsylvania)",
+    "debeDecir": "MIT License (Software Foundations, Universidad de Pensilvania)",
+    "motivo": "Los dos volúmenes se distribuyen con la licencia MIT.",
+    "prueba": "Archivo LICENSE de los dos volúmenes (lf.tgz y plf.tgz), que incluyen estos capítulos: «Copyright (c) 2026 · Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files»."
+  },
+  {
+    "id": [
+      "06-2026-pierce-software-foundations-vol1-preface",
+      "06-2026-pierce-software-foundations-vol2-hoare",
+      "06-2026-pierce-software-foundations-vol2-smallstep"
+    ],
+    "campo": "license",
+    "dice": "Licencia educativa abierta (UPenn)",
+    "debeDecir": "MIT License (Software Foundations, Universidad de Pensilvania)",
+    "motivo": "Los dos volúmenes se distribuyen con la licencia MIT.",
+    "prueba": "Archivo LICENSE de los dos volúmenes (lf.tgz y plf.tgz), que incluyen estos capítulos: «Copyright (c) 2026 · Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files»."
+  },
+  {
+    "id": [
+      "06-2026-python-full-grammar-specification",
+      "08-guide-2026-python-datamodel",
+      "09-2026-python-capi-gcsupport",
+      "09-2026-python-capi-memory",
+      "09-2026-python-capi-refcounting",
+      "09-2026-python-capi-structures",
+      "09-2026-python-executionmodel",
+      "09-2026-python-glossary",
+      "09-2026-python-howto-free-threading",
+      "09-2026-python-library-gc",
+      "09-2026-python-library-stdtypes",
+      "09-2026-python-library-weakref"
+    ],
+    "campo": "license_family",
+    "dice": "Official Standards / Vendor Docs",
+    "debeDecir": "Otra licencia abierta",
+    "motivo": "La documentación de Python se publica con la licencia de la Python Software Foundation, que permite copiarla y distribuirla.",
+    "prueba": "Pie de la página: «This page is licensed under the Python Software Foundation License Version 2.»"
   },
   {
     "id": "07-course-2014-mit-6s096-lec03a",
@@ -190,6 +642,14 @@
     "debeDecir": 1990,
     "motivo": "El texto es de 1990: cita como anterior la conferencia de abril de ese año. La primera versión, de 1989, es la de la conferencia C++ at Work.",
     "prueba": "Página 1: «Previous versions of these mechanisms were presented at the C++ at Work conference in November 1989[8] and the Usenix C++ Conference in San Francisco in April 1990[9].» Su referencia más reciente es de 1990. La lista de publicaciones de Stroustrup (https://www.stroustrup.com/papers.html) da la versión revisada también en «Journal of Object Oriented Programming, V3 no2, July/Aug 1990, pp 16-33»."
+  },
+  {
+    "id": "07-paper-2000-abrahams-exception-safety",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Otra licencia abierta",
+    "motivo": "La licencia de Boost permite copiar y distribuir también la documentación.",
+    "prueba": "LICENSE de https://github.com/boostorg/website-v2-docs, de donde sale la página (consulta de diciembre de 2026): «Boost Software License - Version 1.0», para «the software and accompanying documentation»."
   },
   {
     "id": "07-paper-2022-coe-p0201r6-polymorphic-value",
@@ -256,12 +716,442 @@
     "prueba": "Portada: «Document Number: N4861 · Date: 2020-04-01 · Revises: N4849 · Working Draft, Standard for Programming Language C++»."
   },
   {
+    "id": ["07-spec-2026-gcc-c-status", "07-spec-2026-gcc-cxx-status"],
+    "campo": "license",
+    "dice": "GNU FDL / GCC official documentation",
+    "debeDecir": "Copyright de la Free Software Foundation, con permiso para copiar y distribuir el artículo entero sin cambios",
+    "motivo": "Estas páginas no llevan la GFDL. Su aviso deja copiarlas y distribuirlas enteras, sin modificarlas.",
+    "prueba": "Pie de la página: «Verbatim copying and distribution of this entire article is permitted in any medium, provided this notice is preserved.»"
+  },
+  {
+    "id": ["07-spec-2026-gcc-c-status", "07-spec-2026-gcc-cxx-status"],
+    "campo": "license_family",
+    "dice": "GNU GPL / GFDL",
+    "debeDecir": "Otra licencia abierta",
+    "motivo": "Estas páginas no llevan la GFDL. Su aviso deja copiarlas y distribuirlas enteras, sin modificarlas.",
+    "prueba": "Pie de la página: «Verbatim copying and distribution of this entire article is permitted in any medium, provided this notice is preserved.»"
+  },
+  {
     "id": "07-spec-2026-wg14-ts25755-defer",
     "campo": "authors",
     "dice": ["ISO/IEC JTC1/SC22/WG14", "Jens Gustedt", "Robert C. Seacord"],
     "debeDecir": ["ISO/IEC JTC1/SC22/WG14", "JeanHeyd Meneide"],
     "motivo": "El borrador solo nombra a su editor, JeanHeyd Meneide. Jens Gustedt y Robert C. Seacord no aparecen en él.",
     "prueba": "Página 1: «TS 25755 : Working Draft N3928 · Project Editor: JeanHeyd Meneide». «Gustedt» y «Seacord» no aparecen en ninguna de sus páginas."
+  },
+  {
+    "id": "08-guide-2026-typescript-handbook-generics",
+    "campo": "license",
+    "dice": "Apache-2.0 (Microsoft TypeScript Docs)",
+    "debeDecir": "CC BY 4.0 (Microsoft, TypeScript-Website)",
+    "motivo": "El manual es Creative Commons Atribución 4.0. Apache 2.0 es la licencia del compilador.",
+    "prueba": "LICENSE de https://github.com/microsoft/TypeScript-Website (consulta de diciembre de 2026): «Attribution 4.0 International». El código del sitio va aparte, con licencia MIT."
+  },
+  {
+    "id": "08-guide-2026-typescript-handbook-generics",
+    "campo": "license_family",
+    "dice": "Apache-2.0",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "El manual es Creative Commons Atribución 4.0. Apache 2.0 es la licencia del compilador.",
+    "prueba": "LICENSE de https://github.com/microsoft/TypeScript-Website (consulta de diciembre de 2026): «Attribution 4.0 International». El código del sitio va aparte, con licencia MIT."
+  },
+  {
+    "id": [
+      "08-ref-2002-pierce-tapl",
+      "bloom-1970-bloom-filters-ref",
+      "blumofe-leiserson-1999-work-stealing-ref",
+      "frigo-leiserson-prokop-1999-cache-oblivious-ref",
+      "hoare-1962-quicksort-ref",
+      "manber-myers-1993-suffix-arrays-ref",
+      "tarjan-1972-dfs-ref"
+    ],
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "Es una referencia comercial. La familia de licencia abierta salía de unas letras sueltas de su descripción, como «MIT Press» o «ISCA».",
+    "prueba": "El propio catálogo la agrupa en «commercial_reference», no guarda archivo y en su licencia no nombra ninguna abierta para la obra."
+  },
+  {
+    "id": "09-1984-ungar-generation-scavenging",
+    "campo": "license_family",
+    "dice": "GNU GPL / GFDL",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "La familia GPL salía de «SIGPLAN», el grupo de la ACM que lo publicó. Lleva el aviso de la ACM, que solo deja copiarlo sin fines comerciales.",
+    "prueba": "Página 1: «Permission to copy without fee all or part of this» … «is granted provided that the copies are not made or distributed for direct»."
+  },
+  {
+    "id": [
+      "09-2026-cpython-code-objects",
+      "09-2026-cpython-compiler",
+      "09-2026-cpython-frames",
+      "09-2026-cpython-garbage-collector",
+      "09-2026-cpython-generators",
+      "09-2026-cpython-include-object",
+      "09-2026-cpython-include-refcount",
+      "09-2026-cpython-interpreter",
+      "09-2026-cpython-objects-object",
+      "09-2026-cpython-python-gc",
+      "09-2026-cpython-qsbr",
+      "09-2026-cpython-stackrefs",
+      "09-2026-cpython-string-interning"
+    ],
+    "campo": "license_family",
+    "dice": "Official Standards / Vendor Docs",
+    "debeDecir": "Otra licencia abierta",
+    "motivo": "El código de CPython se publica con la licencia de la Python Software Foundation, que permite copiarlo y distribuirlo.",
+    "prueba": "LICENSE de https://github.com/python/cpython (consulta de diciembre de 2026): «PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2»."
+  },
+  {
+    "id": "10-2018-jung-et-al-iris-from-the-ground-up-jfp18",
+    "campo": "license",
+    "dice": "Open Access (Cambridge JFP 2018 / MPI-SWS archive)",
+    "debeDecir": "CC BY 4.0 (Journal of Functional Programming, 2018)",
+    "motivo": "El artículo es Creative Commons Atribución 4.0.",
+    "prueba": "Página 1: «distributed under the terms of the Creative Commons Attribution licence»."
+  },
+  {
+    "id": "10-2018-jung-et-al-iris-from-the-ground-up-jfp18",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "El artículo es Creative Commons Atribución 4.0.",
+    "prueba": "Página 1: «distributed under the terms of the Creative Commons Attribution licence»."
+  },
+  {
+    "id": "10-2020-coblenz-aldrich-myers-sunshine-ownership-and-typestate-obsidian",
+    "campo": "license",
+    "dice": "Author archive (Carnegie Mellon University, OOPSLA 2020)",
+    "debeDecir": "CC BY 4.0 (PACMPL, vol. 4, OOPSLA 2020)",
+    "motivo": "El artículo es Creative Commons Atribución 4.0.",
+    "prueba": "Página 1: «licensed under a Creative Commons Attribution 4.0 International License.» Crossref, 10.1145/3428200 (consulta de diciembre de 2026), da la misma."
+  },
+  {
+    "id": "10-2020-coblenz-aldrich-myers-sunshine-ownership-and-typestate-obsidian",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "El artículo es Creative Commons Atribución 4.0.",
+    "prueba": "Página 1: «licensed under a Creative Commons Attribution 4.0 International License.» Crossref, 10.1145/3428200 (consulta de diciembre de 2026), da la misma."
+  },
+  {
+    "id": "10-2026-google-comprehensive-rust-print",
+    "campo": "license",
+    "dice": "Apache-2.0",
+    "debeDecir": "CC BY 4.0 (texto) y Apache-2.0 (código), Google",
+    "motivo": "El texto del curso es Creative Commons Atribución 4.0. Apache 2.0 es la licencia de sus programas.",
+    "prueba": "README de https://github.com/google/comprehensive-rust (consulta de diciembre de 2026): el texto del curso está «licensed under the Creative Commons Attribution 4.0 International License» y el código, bajo Apache 2.0."
+  },
+  {
+    "id": "10-2026-google-comprehensive-rust-print",
+    "campo": "license_family",
+    "dice": "Apache-2.0",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "El texto del curso es Creative Commons Atribución 4.0. Apache 2.0 es la licencia de sus programas.",
+    "prueba": "README de https://github.com/google/comprehensive-rust (consulta de diciembre de 2026): el texto del curso está «licensed under the Creative Commons Attribution 4.0 International License» y el código, bajo Apache 2.0."
+  },
+  {
+    "id": "10-2026-rust-design-patterns-print",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Otra licencia abierta",
+    "motivo": "El libro se publica con la licencia pública de Mozilla, que permite copiarlo y distribuirlo.",
+    "prueba": "LICENSE de https://github.com/rust-unofficial/patterns (consulta de diciembre de 2026): «Mozilla Public License Version 2.0»."
+  },
+  {
+    "id": "10-2026-too-many-linked-lists-print",
+    "campo": "license",
+    "dice": "CC0 / MIT / Apache-2.0",
+    "debeDecir": "MIT License (rust-unofficial/too-many-lists)",
+    "motivo": "El libro se publica solo con la licencia MIT.",
+    "prueba": "El repositorio https://github.com/rust-unofficial/too-many-lists (consulta de diciembre de 2026) solo tiene un archivo de licencia, license-MIT."
+  },
+  {
+    "id": "10-2026-too-many-linked-lists-print",
+    "campo": "license_family",
+    "dice": "CC0 / Public Domain",
+    "debeDecir": "MIT",
+    "motivo": "El libro se publica solo con la licencia MIT.",
+    "prueba": "El repositorio https://github.com/rust-unofficial/too-many-lists (consulta de diciembre de 2026) solo tiene un archivo de licencia, license-MIT."
+  },
+  {
+    "id": "15_lib_2020_de_vries_learnopengl_complete_book",
+    "campo": "license",
+    "dice": "CC BY-NC 4.0 (learnopengl.com — código fuente CC BY 4.0)",
+    "debeDecir": "Copyright de Joey de Vries, todos los derechos reservados; PDF gratuito en learnopengl.com (código CC BY-NC 4.0, imágenes CC BY 4.0)",
+    "motivo": "Las licencias Creative Commons son las del código y las imágenes de la web. El libro es gratuito y su autor se reserva todos los derechos.",
+    "prueba": "Página 2: «Copyright © 2020 by Joey de Vries» y «ALL RIGHTS RESERVED»."
+  },
+  {
+    "id": "15_lib_2020_de_vries_learnopengl_complete_book",
+    "campo": "license_family",
+    "dice": "Creative Commons BY-NC",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "Las licencias Creative Commons son las del código y las imágenes de la web. El libro es gratuito y su autor se reserva todos los derechos.",
+    "prueba": "Página 2: «Copyright © 2020 by Joey de Vries» y «ALL RIGHTS RESERVED». https://learnopengl.com/About (consulta de diciembre de 2026) da CC BY-NC 4.0 a «All code samples» y CC BY 4.0 a «all images (and videos)»."
+  },
+  {
+    "id": [
+      "15_lib_2023_pharr_jakob_humphreys_pbrt4_bvh",
+      "15_lib_2023_pharr_jakob_humphreys_pbrt4_containers_memory",
+      "15_lib_2023_pharr_jakob_humphreys_pbrt4_parallelism",
+      "15_lib_2023_pharr_jakob_humphreys_pbrt4_system_overview",
+      "15_lib_2023_pharr_jakob_humphreys_pbrt4_wavefront_gpu"
+    ],
+    "campo": "license",
+    "dice": "Edición online gratuita oficial de los autores (pbr-book.org; código Apache 2.0)",
+    "debeDecir": "CC BY-NC-ND 4.0 (pbr-book.org); el código de pbrt es Apache-2.0",
+    "motivo": "Apache 2.0 es la licencia del programa. El libro es Creative Commons no comercial y sin obras derivadas.",
+    "prueba": "Pie de cada capítulo: el aviso de copyright «© 2004-2023 Matt Pharr, Wenzel Jakob, and Greg Humphreys» enlaza a https://creativecommons.org/licenses/by-nc-nd/4.0/."
+  },
+  {
+    "id": [
+      "15_lib_2023_pharr_jakob_humphreys_pbrt4_bvh",
+      "15_lib_2023_pharr_jakob_humphreys_pbrt4_containers_memory",
+      "15_lib_2023_pharr_jakob_humphreys_pbrt4_parallelism",
+      "15_lib_2023_pharr_jakob_humphreys_pbrt4_system_overview",
+      "15_lib_2023_pharr_jakob_humphreys_pbrt4_wavefront_gpu"
+    ],
+    "campo": "license_family",
+    "dice": "Apache-2.0",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "Apache 2.0 es la licencia del programa. El libro es Creative Commons no comercial y sin obras derivadas.",
+    "prueba": "Pie de cada capítulo: el aviso de copyright «© 2004-2023 Matt Pharr, Wenzel Jakob, and Greg Humphreys» enlaza a https://creativecommons.org/licenses/by-nc-nd/4.0/."
+  },
+  {
+    "id": "15_lib_2024_overvoorde_vulkan_tutorial_complete_book",
+    "campo": "license_family",
+    "dice": "CC0 / Public Domain",
+    "debeDecir": "Creative Commons BY-SA",
+    "motivo": "CC0 es la licencia de los programas. El texto del tutorial es Creative Commons Atribución-CompartirIgual.",
+    "prueba": "Página 8: «The contents are licensed under CC BY-SA 4.0, unless stated otherwise.»"
+  },
+  {
+    "id": "15_pap_2013_burns_hunt_visibility_buffer_jcgt",
+    "campo": "license",
+    "dice": "Open Access — Journal of Computer Graphics Techniques (JCGT)",
+    "debeDecir": "CC BY-ND 3.0 (Journal of Computer Graphics Techniques, 2013)",
+    "motivo": "El artículo es Creative Commons Atribución-SinDerivadas 3.0: se puede compartir sin modificarlo.",
+    "prueba": "Página 14: «The Authors provide this document (the Work) under the Creative Commons CC BY-ND 3.0 license»."
+  },
+  {
+    "id": "15_pap_2013_burns_hunt_visibility_buffer_jcgt",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-ND",
+    "motivo": "El artículo es Creative Commons Atribución-SinDerivadas 3.0: se puede compartir sin modificarlo.",
+    "prueba": "Página 14: «The Authors provide this document (the Work) under the Creative Commons CC BY-ND 3.0 license»."
+  },
+  {
+    "id": [
+      "16_gui_2026_mit_65840_linearizability_lecture_notes",
+      "16_gui_2026_mit_65840_raft_lecture_notes",
+      "16_gui_2026_mit_65840_raft2_lecture_notes",
+      "16_gui_2026_mit_65840_spanner_lecture_notes"
+    ],
+    "campo": "license",
+    "dice": "Notas oficiales abiertas del curso MIT 6.5840 (pdos.csail.mit.edu)",
+    "debeDecir": "CC BY 3.0 US (MIT PDOS, curso 6.5840)",
+    "motivo": "La licencia del curso no es la MIT, sino Creative Commons Atribución 3.0 de Estados Unidos.",
+    "prueba": "Pie de https://pdos.csail.mit.edu/6.824/, la página del curso que publica estas notas: https://creativecommons.org/licenses/by/3.0/us/ (consulta de diciembre de 2026)."
+  },
+  {
+    "id": [
+      "16_gui_2026_mit_65840_linearizability_lecture_notes",
+      "16_gui_2026_mit_65840_raft_lecture_notes",
+      "16_gui_2026_mit_65840_raft2_lecture_notes",
+      "16_gui_2026_mit_65840_spanner_lecture_notes"
+    ],
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "La licencia del curso no es la MIT, sino Creative Commons Atribución 3.0 de Estados Unidos.",
+    "prueba": "Pie de https://pdos.csail.mit.edu/6.824/, la página del curso que publica estas notas: https://creativecommons.org/licenses/by/3.0/us/ (consulta de diciembre de 2026)."
+  },
+  {
+    "id": [
+      "16_lib_2016_google_sre_19_load_balancing_frontend",
+      "16_lib_2016_google_sre_20_load_balancing_datacenter",
+      "16_lib_2016_google_sre_21_handling_overload",
+      "16_lib_2016_google_sre_22_addressing_cascading_failures",
+      "16_lib_2016_google_sre_23_managing_critical_state_consensus",
+      "16_lib_2016_google_sre_24_distributed_periodic_scheduling",
+      "16_lib_2016_google_sre_25_data_processing_pipelines",
+      "16_lib_2016_google_sre_26_data_integrity"
+    ],
+    "campo": "license",
+    "dice": "Edición online gratuita oficial de Google / O'Reilly (sre.google/sre-book)",
+    "debeDecir": "CC BY-NC-ND 4.0 (Google y O'Reilly, sre.google)",
+    "motivo": "El libro es Creative Commons no comercial y sin obras derivadas.",
+    "prueba": "Pie de cada capítulo: «Published by O'Reilly Media, Inc. Licensed under CC BY-NC-ND 4.0»."
+  },
+  {
+    "id": [
+      "16_lib_2016_google_sre_19_load_balancing_frontend",
+      "16_lib_2016_google_sre_20_load_balancing_datacenter",
+      "16_lib_2016_google_sre_21_handling_overload",
+      "16_lib_2016_google_sre_22_addressing_cascading_failures",
+      "16_lib_2016_google_sre_23_managing_critical_state_consensus",
+      "16_lib_2016_google_sre_24_distributed_periodic_scheduling",
+      "16_lib_2016_google_sre_25_data_processing_pipelines",
+      "16_lib_2016_google_sre_26_data_integrity"
+    ],
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "El libro es Creative Commons no comercial y sin obras derivadas.",
+    "prueba": "Pie de cada capítulo: «Published by O'Reilly Media, Inc. Licensed under CC BY-NC-ND 4.0»."
+  },
+  {
+    "id": "16_pap_1984_saltzer_reed_clark_end_to_end_arguments_system_design",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "«MIT» era aquí la universidad que aloja la copia. Los derechos son del IEEE y de la ACM, que lo publicaron.",
+    "prueba": "Página 1: «Copyright 1981 by The Institute of Electrical and Electronics Engineers, Inc. Reprinted with permission. Published in ACM Transactions in Computer Systems 2, 4, November, 1984, pages 277-288.»"
+  },
+  {
+    "id": "16_pap_1985_fischer_lynch_paterson_impossibility_consensus_flp",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "«MIT» era aquí la universidad que aloja la copia. El artículo lleva el aviso de la ACM, que solo deja copiarlo sin fines comerciales.",
+    "prueba": "Página 1: «Permission to copy without fee all or part of this material is granted provided that the copies are not made or distributed for direct commercial advantage, the ACM copyright notice and the title of the publication and its date appear»."
+  },
+  {
+    "id": "16_pap_2001_stoica_morris_karger_chord_sigcomm",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "«MIT» era aquí la universidad que aloja la copia. El artículo lleva el aviso de la ACM, que solo deja copiarlo sin fines comerciales, para uso personal o en clase.",
+    "prueba": "Página 1: «Permission to make digital or hard copies of all or part of this work» … «personal or classroom use is granted without fee»."
+  },
+  {
+    "id": "16_pap_2007_helland_life_beyond_distributed_transactions_cidr",
+    "campo": "license",
+    "dice": "Actas abiertas oficiales CIDR 2007 (cidrdb.org)",
+    "debeDecir": "CC BY 2.5 (CIDR 2007)",
+    "motivo": "El artículo es Creative Commons Atribución 2.5.",
+    "prueba": "Página 1: «(http://creativecommons.org/licenses/by/2.5/). You may copy, distribute, display, and perform the work»."
+  },
+  {
+    "id": "16_pap_2007_helland_life_beyond_distributed_transactions_cidr",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "El artículo es Creative Commons Atribución 2.5.",
+    "prueba": "Página 1: «(http://creativecommons.org/licenses/by/2.5/). You may copy, distribute, display, and perform the work»."
+  },
+  {
+    "id": "16_pap_2012_ports_grittner_serializable_snapshot_isolation_postgresql_vldb",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "«MIT» era aquí la universidad que aloja la copia. Las actas de VLDB solo dejan copiar el artículo sin fines comerciales, para uso personal o en clase.",
+    "prueba": "Página 1: «Permission to make digital or hard copies of all or part of this work» … «personal or classroom use is granted without fee»."
+  },
+  {
+    "id": "16_pap_2015_pelkonen_gorilla_time_series_database_vldb",
+    "campo": "license",
+    "dice": "Actas oficiales abiertas PVLDB Vol. 8 No. 12 (vldb.org, 2015)",
+    "debeDecir": "CC BY-NC-ND 3.0 (PVLDB, vol. 8, n.º 12)",
+    "motivo": "El artículo es Creative Commons no comercial y sin obras derivadas.",
+    "prueba": "Página 1: «This work is licensed under the Creative Commons» … «http://creativecommons.org/licenses/by-nc-nd/3.0/»."
+  },
+  {
+    "id": "16_pap_2015_pelkonen_gorilla_time_series_database_vldb",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "El artículo es Creative Commons no comercial y sin obras derivadas.",
+    "prueba": "Página 1: «This work is licensed under the Creative Commons» … «http://creativecommons.org/licenses/by-nc-nd/3.0/»."
+  },
+  {
+    "id": "17-2015-matloff-parallel-machines",
+    "campo": "license",
+    "dice": "Author Open Textbook (UC Davis — Free Public PDF)",
+    "debeDecir": "CC BY-ND 3.0 US (Norm Matloff, UC Davis)",
+    "motivo": "El libro es Creative Commons Atribución-SinDerivadas 3.0: se puede compartir sin modificarlo.",
+    "prueba": "Página 4: «This work is licensed under a Creative Commons Attribution-No Derivative Works 3.0 United States License.»"
+  },
+  {
+    "id": "17-2015-matloff-parallel-machines",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-ND",
+    "motivo": "El libro es Creative Commons Atribución-SinDerivadas 3.0: se puede compartir sin modificarlo.",
+    "prueba": "Página 4: «This work is licensed under a Creative Commons Attribution-No Derivative Works 3.0 United States License.»"
+  },
+  {
+    "id": ["17-2022-mao-coalesced-memory", "17-2022-mao-shared-memory-banks"],
+    "campo": "license",
+    "dice": "Author Open Technical Blog",
+    "debeDecir": "CC BY-NC 4.0 (Lei Mao)",
+    "motivo": "El blog es Creative Commons no comercial.",
+    "prueba": "Ficha del artículo, bajo «Licensed under»: enlaces a https://creativecommons.org/licenses/by/4.0/ y https://creativecommons.org/licenses/by-nc/4.0/."
+  },
+  {
+    "id": ["17-2022-mao-coalesced-memory", "17-2022-mao-shared-memory-banks"],
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "El blog es Creative Commons no comercial.",
+    "prueba": "Ficha del artículo, bajo «Licensed under»: enlaces a https://creativecommons.org/licenses/by/4.0/ y https://creativecommons.org/licenses/by-nc/4.0/."
+  },
+  {
+    "id": "17-2025-eijkhout-intro-hpc-vol1",
+    "campo": "license",
+    "dice": "CC BY 3.0 (Author Open Access Book, TACC / UT Austin)",
+    "debeDecir": "CC BY 4.0 (Victor Eijkhout, theartofhpc.com)",
+    "motivo": "La licencia es la versión 4.0 de Creative Commons Atribución.",
+    "prueba": "Página 2: «distributed under a Creative Commons Attribution 4.0 Unported (CC BY 4.0) license»."
+  },
+  {
+    "id": "17-2025-eijkhout-parallel-programming",
+    "campo": "license",
+    "dice": "CC BY 3.0 (Author Open Access Book, TACC / UT Austin)",
+    "debeDecir": "CC BY 4.0 (Victor Eijkhout, theartofhpc.com)",
+    "motivo": "La licencia es la versión 4.0 de Creative Commons Atribución.",
+    "prueba": "Página 1: «This book is published under the CC-BY 4.0 license.»"
+  },
+  {
+    "id": "17-2025-gpu-mode-lectures-index",
+    "campo": "license",
+    "dice": "MIT / Open Source Community Repository",
+    "debeDecir": "Apache-2.0 (gpu-mode/lectures)",
+    "motivo": "El repositorio se publica con la licencia Apache 2.0, no con la MIT.",
+    "prueba": "LICENSE de https://github.com/gpu-mode/lectures (consulta de diciembre de 2026): «Apache License · Version 2.0, January 2004»."
+  },
+  {
+    "id": "17-2025-gpu-mode-lectures-index",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Apache-2.0",
+    "motivo": "El repositorio se publica con la licencia Apache 2.0, no con la MIT.",
+    "prueba": "LICENSE de https://github.com/gpu-mode/lectures (consulta de diciembre de 2026): «Apache License · Version 2.0, January 2004»."
+  },
+  {
+    "id": "17-2026-khronos-vulkan-compute-spec",
+    "campo": "license",
+    "dice": "Apache-2.0 / Khronos Vulkan Specification",
+    "debeDecir": "CC BY 4.0 (Khronos, Vulkan-Docs)",
+    "motivo": "El texto de la especificación es Creative Commons Atribución 4.0. Apache 2.0 es la licencia de los programas del repositorio.",
+    "prueba": "LICENSE.adoc de https://github.com/KhronosGroup/Vulkan-Docs (consulta de diciembre de 2026): «CC-BY-4.0» para los «specification source documents»; Apache 2.0 es la licencia de los programas auxiliares."
+  },
+  {
+    "id": "17-2026-khronos-vulkan-compute-spec",
+    "campo": "license_family",
+    "dice": "Apache-2.0",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "El texto de la especificación es Creative Commons Atribución 4.0. Apache 2.0 es la licencia de los programas del repositorio.",
+    "prueba": "LICENSE.adoc de https://github.com/KhronosGroup/Vulkan-Docs (consulta de diciembre de 2026): «CC-BY-4.0» para los «specification source documents»; Apache 2.0 es la licencia de los programas auxiliares."
+  },
+  {
+    "id": "17-2026-w3c-wgsl-spec",
+    "campo": "license_family",
+    "dice": "Official Standards / Vendor Docs",
+    "debeDecir": "Otra licencia abierta",
+    "motivo": "La licencia del W3C para documentos y programas permite copiar y distribuir la especificación.",
+    "prueba": "Cabecera: «permissive document license», con enlace a la W3C Software and Document License."
   },
   {
     "id": "amd-2023-sog-zen4-57647",
@@ -280,6 +1170,14 @@
     "prueba": "Aviso legal del PDF: «Any unauthorized copying, alteration, distribution, transmission, performance, display or other use of this material is prohibited». La dirección del catálogo es raw.githubusercontent.com/bitRAKE/amd_zen_sogs."
   },
   {
+    "id": "arm-2010-cortex-m4-dgug",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "Las tres letras salían de «Limited». Arm se reserva todos los derechos del manual.",
+    "prueba": "Página 1: «Copyright © 2010 ARM. All rights reserved.» La página 2 es el «Proprietary Notice»."
+  },
+  {
     "id": "arm-2026-aaelf64",
     "campo": "license",
     "dice": "Documentación oficial abierta (ARM-software/abi-aa)",
@@ -294,6 +1192,22 @@
     "debeDecir": "Creative Commons BY-SA",
     "motivo": "Con esa licencia es una obra abierta, como las especificaciones de RISC-V.",
     "prueba": "Aviso de licencia al principio del PDF: «This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License», seguido de una concesión de licencia de patentes."
+  },
+  {
+    "id": "arm-2026-aapcs32",
+    "campo": "license",
+    "dice": "Documentación oficial abierta (ARM-software/abi-aa)",
+    "debeDecir": "CC BY-SA 4.0 (Arm, ARM-software/abi-aa)",
+    "motivo": "La documentación tiene licencia Creative Commons Atribución-CompartirIgual 4.0.",
+    "prueba": "Página 3: «This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License.»"
+  },
+  {
+    "id": "arm-2026-aapcs32",
+    "campo": "license_family",
+    "dice": "Official Standards / Vendor Docs",
+    "debeDecir": "Creative Commons BY-SA",
+    "motivo": "La documentación tiene licencia Creative Commons Atribución-CompartirIgual 4.0.",
+    "prueba": "Página 3: «This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License.»"
   },
   {
     "id": "arm-2026-aapcs64",
@@ -350,6 +1264,30 @@
     "debeDecir": "Creative Commons BY-SA",
     "motivo": "Con esa licencia es una obra abierta, como las especificaciones de RISC-V.",
     "prueba": "Aviso de licencia al principio del PDF: «This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License», seguido de una concesión de licencia de patentes."
+  },
+  {
+    "id": "barry-2024-mastering-freertos",
+    "campo": "license",
+    "dice": "MIT / Licencia abierta oficial de FreeRTOS",
+    "debeDecir": "Copyright de Amazon.com, todos los derechos reservados; PDF gratuito en freertos.org (el código de FreeRTOS es MIT)",
+    "motivo": "La licencia MIT es la del código de FreeRTOS. El libro es gratuito y sus derechos son de Amazon.",
+    "prueba": "Página 2: «All Rights Reserved.» y «This text is provided for free.»"
+  },
+  {
+    "id": "barry-2024-mastering-freertos",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "La licencia MIT es la del código de FreeRTOS. El libro es gratuito y sus derechos son de Amazon.",
+    "prueba": "Página 2: «All Rights Reserved.» y «This text is provided for free.»"
+  },
+  {
+    "id": "broder-mitzenmacher-2005-bloom",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "Las tres letras salían del apellido Mitzenmacher. Los derechos son de la editorial de la revista.",
+    "prueba": "Página 1: «© A K Peters, Ltd.»"
   },
   {
     "id": "com-1988-kernighan-ritchie-c-2ed",
@@ -552,6 +1490,30 @@
     "prueba": "Pie de la página, como en la licencia. Las 85 licencias «ND» del catálogo están en la familia «Creative Commons BY-NC»."
   },
   {
+    "id": "downey-2016-semaphores",
+    "campo": "license_family",
+    "dice": "Proprietary / Copyrighted (Official Free or Reference)",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "La licencia ya estaba bien escrita, y es Creative Commons no comercial. La familia no la recogía.",
+    "prueba": "Página 2: «NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)»."
+  },
+  {
+    "id": "drepper-2007-memory",
+    "campo": "license",
+    "dice": "Versión oficial gratuita del autor (Red Hat, Inc.)",
+    "debeDecir": "Copyright de Ulrich Drepper, todos los derechos reservados; se lee gratis en la web del autor",
+    "motivo": "El autor lo ofrece gratis y prohíbe redistribuirlo.",
+    "prueba": "Página 1: «All rights reserved. No redistribution allowed.»"
+  },
+  {
+    "id": ["drepper-2007-memory", "03-especificacion-2011-drepper-dsohowto"],
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "El autor lo ofrece gratis y prohíbe redistribuirlo.",
+    "prueba": "Página 1: «All rights reserved. No redistribution allowed.»"
+  },
+  {
     "id": "erickson-2018-turing-machines",
     "campo": "license",
     "dice": "CC BY 4.0 (Jeff Erickson, UIUC)",
@@ -582,6 +1544,117 @@
     "debeDecir": "Creative Commons BY-NC",
     "motivo": "Es una licencia Creative Commons no comercial.",
     "prueba": "Pie de la página 1: «This work is licensed under a Creative Commons License (http://creativecommons.org/licenses/by-nc-sa/4.0/). Free distribution is strongly encouraged; commercial distribution is expressly forbidden.»"
+  },
+  {
+    "id": "flajolet-2007-hyperloglog",
+    "campo": "license_family",
+    "dice": "BSD / ISC",
+    "debeDecir": "Author-Authorized Free Distribution",
+    "motivo": "La familia BSD o ISC salía de «Discrete», el nombre de la revista. Se lee gratis en su web, pero el artículo no lleva ninguna licencia que permita compartirlo.",
+    "prueba": "En ninguna página aparecen «license» ni «Creative Commons». Crossref, 10.46298/dmtcs.3545 (consulta de diciembre de 2026): solo la autorización de depósito de HAL (https://about.hal.science/hal-authorisation-v1)."
+  },
+  {
+    "id": ["godbolt-2016-bpu-part1", "godbolt-2016-bpu-part2", "godbolt-2016-bpu-part3"],
+    "campo": "license",
+    "dice": "Artículo técnico abierto del autor",
+    "debeDecir": "CC BY-NC 3.0 (Matt Godbolt)",
+    "motivo": "El blog es Creative Commons no comercial.",
+    "prueba": "Pie de la página: «Creative Commons Attribution-Noncommercial 3.0 Unported License»."
+  },
+  {
+    "id": ["godbolt-2016-bpu-part1", "godbolt-2016-bpu-part2", "godbolt-2016-bpu-part3"],
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "El blog es Creative Commons no comercial.",
+    "prueba": "Pie de la página: «Creative Commons Attribution-Noncommercial 3.0 Unported License»."
+  },
+  {
+    "id": "guibas-sedgewick-1978-rbtree",
+    "campo": "license",
+    "dice": "Copia oficial alojada por el coautor Robert Sedgewick (sedgewick.io).",
+    "debeDecir": "Copyright del IEEE; copia de IEEE Xplore alojada por Robert Sedgewick (sedgewick.io)",
+    "motivo": "Los derechos son del IEEE. La copia salió de su biblioteca digital y su pie avisa de que tiene restricciones.",
+    "prueba": "Pie de cada página: «Authorized licensed use limited to: Princeton University.» y «Restrictions apply.»"
+  },
+  {
+    "id": "guibas-sedgewick-1978-rbtree",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "Los derechos son del IEEE. La copia salió de su biblioteca digital y su pie avisa de que tiene restricciones.",
+    "prueba": "Pie de cada página: «Authorized licensed use limited to: Princeton University.» y «Restrictions apply.»"
+  },
+  {
+    "id": "kim-mutlu-2014-rowhammer",
+    "campo": "license_family",
+    "dice": "BSD / ISC",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "La familia BSD o ISC salía de «ISCA», el nombre del congreso. Los derechos son del IEEE.",
+    "prueba": "Pie de la página 1: «$31.00 c 2014 IEEE»."
+  },
+  {
+    "id": [
+      "mit-6006-2020-lec02",
+      "mit-6006-2020-lec04",
+      "mit-6006-2020-lec06",
+      "mit-6006-2020-lec07",
+      "mit-6006-2020-lec08",
+      "mit-6006-2020-lec10",
+      "mit-6006-2020-lec13",
+      "mit-6006-2020-lec15",
+      "mit-6046j-2015-lec04",
+      "mit-6046j-2015-lec05",
+      "mit-6046j-2015-lec06",
+      "mit-6046j-2015-lec08",
+      "mit-6046j-2015-lec09",
+      "mit-6046j-2015-lec12",
+      "mit-6046j-2015-lec13",
+      "mit-6172-2018-lec01",
+      "mit-6172-2018-lec02",
+      "mit-6172-2018-lec03",
+      "mit-6172-2018-lec06",
+      "mit-6172-2018-lec07",
+      "mit-6172-2018-lec08",
+      "mit-6172-2018-lec09",
+      "mit-6172-2018-lec10",
+      "mit-6172-2018-lec13",
+      "mit-6172-2018-lec14",
+      "mit-6172-2018-lec15",
+      "mit-6172-2018-lec16",
+      "mit-6172-2018-lec17",
+      "mit-6172-2018-lec18",
+      "mit-6172-2018-lec22"
+    ],
+    "campo": "license_family",
+    "dice": "Proprietary / Copyrighted (Official Free or Reference)",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "La licencia ya estaba bien escrita, y es Creative Commons no comercial. La familia no la recogía.",
+    "prueba": "Última página de cada PDF: «For information about citing these materials or our Terms of Use» y la dirección ocw.mit.edu/terms. Esos términos (consulta de diciembre de 2026) son CC BY-NC-SA 4.0."
+  },
+  {
+    "id": "mit-6851-l07",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Author-Authorized Free Distribution",
+    "motivo": "«MIT» era aquí la universidad que la publica, no la licencia. El documento no lleva ninguna que permita compartirlo.",
+    "prueba": "Son diez páginas manuscritas sin aviso de licencia. La web del curso (https://courses.csail.mit.edu/6.851/spring12/, consulta de diciembre de 2026) tampoco declara ninguna."
+  },
+  {
+    "id": [
+      "mit-6851-lec1",
+      "mit-6851-lec7",
+      "mit-6851-lec8",
+      "mit-6851-lec9",
+      "mit-6851-lec10",
+      "mit-6851-lec12",
+      "mit-6851-lec16"
+    ],
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Author-Authorized Free Distribution",
+    "motivo": "«MIT» era aquí la universidad que la publica, no la licencia. El documento no lleva ninguna que permita compartirlo.",
+    "prueba": "En ninguna página aparecen «license», «Creative Commons» ni «permission to». La web del curso (https://courses.csail.mit.edu/6.851/spring12/, consulta de diciembre de 2026) tampoco declara ninguna."
   },
   {
     "id": "mutlu-kim-2020-rowhammer-retrospective",
@@ -598,5 +1671,95 @@
     "debeDecir": "Copyright © 2020 Morgan & Claypool, todos los derechos reservados; copia gratuita en la web de Mark D. Hill, coautor",
     "motivo": "El libro se puede leer gratis en la web de uno de sus autores, pero no tiene licencia abierta: la editorial se reserva todos los derechos.",
     "prueba": "Página 10 del PDF, la de créditos: «Copyright © 2020 by Morgan & Claypool. All rights reserved. No part of this publication may be reproduced, stored in a retrieval system, or transmitted in any form». La dirección del catálogo está en pages.cs.wisc.edu/~markhill."
+  },
+  {
+    "id": "perfwiki-2026-tutorial",
+    "campo": "license",
+    "dice": "Documentación abierta oficial de Linux Perf Wiki.",
+    "debeDecir": "CC BY-SA 3.0 (perf.wiki.kernel.org)",
+    "motivo": "El contenido de la wiki es Creative Commons Atribución-CompartirIgual 3.0.",
+    "prueba": "Pie de la página: «is made available under the CreativeCommons attribution sharealike 3.0 license»."
+  },
+  {
+    "id": "perfwiki-2026-tutorial",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-SA",
+    "motivo": "El contenido de la wiki es Creative Commons Atribución-CompartirIgual 3.0.",
+    "prueba": "Pie de la página: «is made available under the CreativeCommons attribution sharealike 3.0 license»."
+  },
+  {
+    "id": [
+      "ref-jouppi-1990-victim-cache",
+      "ref-papamarcos-patel-1984-illinois-mesi",
+      "ref-smith-1981-branch-prediction"
+    ],
+    "campo": "license_family",
+    "dice": "BSD / ISC",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "Es una referencia comercial. La familia de licencia abierta salía de unas letras sueltas de su descripción, como «MIT Press» o «ISCA».",
+    "prueba": "El propio catálogo la agrupa en «commercial_reference», no guarda archivo y en su licencia no nombra ninguna abierta para la obra."
+  },
+  {
+    "id": "samek-2009-uml-statecharts-cpp-2ed",
+    "campo": "license",
+    "dice": "PDF completo gratuito publicado oficialmente por el autor (state-machine.com/psicc2/)",
+    "debeDecir": "Copyright de Elsevier, todos los derechos reservados; PDF gratuito en la web del autor (state-machine.com)",
+    "motivo": "El autor ofrece el PDF gratis, pero los derechos son de la editorial.",
+    "prueba": "Página 3: «Copyright © 2009, Elsevier Inc. All rights reserved.»"
+  },
+  {
+    "id": "samek-2009-uml-statecharts-cpp-2ed",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "El autor ofrece el PDF gratis, pero los derechos son de la editorial.",
+    "prueba": "Página 3: «Copyright © 2009, Elsevier Inc. All rights reserved.»"
+  },
+  {
+    "id": "seander-2005-bithacks",
+    "campo": "license",
+    "dice": "Dominio público (cedido explícitamente al dominio público por el autor en Stanford).",
+    "debeDecir": "Copyright de Sean Eron Anderson, gratuita en su web de Stanford; los fragmentos de código son de dominio público",
+    "motivo": "De dominio público son los fragmentos de código. La recopilación y las explicaciones tienen derechos de su autor.",
+    "prueba": "Comienzo de la página: «Individually, the code snippets here are in the public domain (unless otherwise noted)» y «The aggregate collection and descriptions are © 1997-2005 Sean Eron Anderson.»"
+  },
+  {
+    "id": "seander-2005-bithacks",
+    "campo": "license_family",
+    "dice": "CC0 / Public Domain",
+    "debeDecir": "Author-Authorized Free Distribution",
+    "motivo": "De dominio público son los fragmentos de código. La recopilación y las explicaciones tienen derechos de su autor.",
+    "prueba": "Comienzo de la página: «Individually, the code snippets here are in the public domain (unless otherwise noted)» y «The aggregate collection and descriptions are © 1997-2005 Sean Eron Anderson.»"
+  },
+  {
+    "id": [
+      "valvano-2014-ebook-c02-fundamental-concepts",
+      "valvano-2014-ebook-c04-digital-logic",
+      "valvano-2014-ebook-c06-ports-mmio",
+      "valvano-2014-ebook-c10-fsm",
+      "valvano-2014-ebook-c12-interrupts",
+      "valvano-2021-ebook-c11-serial-uart"
+    ],
+    "campo": "license",
+    "dice": "Libro electrónico abierto oficial (UT Austin)",
+    "debeDecir": "CC BY-NC-ND 4.0 (Jonathan Valvano y Ramesh Yerraballi, UT Austin)",
+    "motivo": "El libro es Creative Commons no comercial y sin obras derivadas.",
+    "prueba": "Final de cada capítulo: «Embedded Systems - Shape the World», con enlace a https://creativecommons.org/licenses/by-nc-nd/4.0/."
+  },
+  {
+    "id": [
+      "valvano-2014-ebook-c02-fundamental-concepts",
+      "valvano-2014-ebook-c04-digital-logic",
+      "valvano-2014-ebook-c06-ports-mmio",
+      "valvano-2014-ebook-c10-fsm",
+      "valvano-2014-ebook-c12-interrupts",
+      "valvano-2021-ebook-c11-serial-uart"
+    ],
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "El libro es Creative Commons no comercial y sin obras derivadas.",
+    "prueba": "Final de cada capítulo: «Embedded Systems - Shape the World», con enlace a https://creativecommons.org/licenses/by-nc-nd/4.0/."
   }
 ]

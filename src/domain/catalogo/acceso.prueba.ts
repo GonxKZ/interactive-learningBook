@@ -46,7 +46,7 @@ describe('la regla del ADR 0003, en su orden', () => {
     'MIT',
     'MIT / Apache-2.0 Dual',
     'Creative Commons BY-ND',
-    'Otra licencia libre',
+    'Otra licencia abierta',
   ] as const)('5. la familia «%s» la hace abierta, aunque sea documentación oficial', (familia) => {
     expect(accesoSegunLaRegla({ ...NORMA, license_family: familia }, sinDecision)).toBe('obra-abierta');
   });

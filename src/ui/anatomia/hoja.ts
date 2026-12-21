@@ -3,8 +3,7 @@
  * tirando de ella hasta el borde. Nunca tapa la pieza de la que habla.
  */
 import type { Caja } from '#dominio/anatomia/geometria.ts';
-import { prefiereMenosMovimiento } from '../movimiento/movil.ts';
-import { cajaDeElemento } from './camara-del-svg.ts';
+import { cajaDeElemento } from './caja-de-elemento.ts';
 
 /** Fracciones de la ventana entre las que se puede estirar. */
 const ALTO_MINIMO = 0.2;
@@ -54,5 +53,6 @@ export function asomar(pieza: Caja, limite: number): void {
   const sobra = pieza.y + pieza.alto + AIRE - limite;
   const falta = pieza.y - AIRE;
   const top = falta < 0 ? falta : Math.min(Math.max(0, sobra), falta);
-  if (Math.abs(top) >= 1) scrollBy({ top, behavior: prefiereMenosMovimiento() ? 'auto' : 'smooth' });
+  const deGolpe = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (Math.abs(top) >= 1) scrollBy({ top, behavior: deGolpe ? 'auto' : 'smooth' });
 }

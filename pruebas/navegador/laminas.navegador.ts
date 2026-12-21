@@ -138,6 +138,7 @@ async function abrirLamina(pagina: Page, id: string, enLienzo: boolean): Promise
     <main><anatomia-viva data-lamina="${id}" data-modo="pagina">${html}</anatomia-viva></main>
     <script type="module">
       import '#ui/anatomia/anatomia-viva.ts';
+      import '#ui/anatomia/camara-del-svg.ts';
       ${relevo}
       document.body.dataset.lista = '';
     </script>`,

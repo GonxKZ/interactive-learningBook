@@ -1,13 +1,12 @@
 /**
- * La cámara de un dibujo en SVG: se acerca a una pieza con un resorte y esconde los nombres que no se
- * leerían a cada distancia.
+ * La cámara de un dibujo en SVG: se acerca a una pieza con un resorte. La pide `dibujo-del-documento.ts`
+ * cuando el lector elige la primera pieza; quien lee sin tocar la lámina no la descarga.
  *
  * En una pantalla estrecha acercarse no basta, porque las partes de una pieza ancha seguirían sin
  * leerse. Entonces el dibujo se ensancha y se desliza de lado dentro de su sitio.
  */
 import type { IndiceDeAnatomia } from '#dominio/anatomia/anatomia.ts';
 import { DIBUJO_ENTERO, encuadrar, LETRA_MINIMA } from '#dominio/anatomia/camara.ts';
-import { ampliar, contiene } from '#dominio/anatomia/geometria.ts';
 import type { Caja } from '#dominio/anatomia/geometria.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { Movil, prefiereMenosMovimiento } from '../movimiento/movil.ts';
@@ -17,15 +16,10 @@ const AIRE_AL_DESLIZAR = 8;
 
 export interface CamaraDelSvg {
   readonly mirar: (vista: IdPieza | null, como: 'viajando' | 'de-golpe') => Promise<void>;
-  /** Píxeles de la ventana por cada unidad del lienzo, ahora mismo. */
-  readonly pixelesPorUnidad: () => number;
+  /** Cuánto se ha acercado, ahora mismo. */
+  readonly escala: () => number;
   readonly retirar: () => void;
 }
-
-export const cajaDeElemento = (elemento: Element): Caja => {
-  const { x, y, width, height } = elemento.getBoundingClientRect();
-  return { x, y, ancho: width, alto: height };
-};
 
 /** La caja que la estampa escribió en la pieza, en unidades del lienzo. */
 function cajaEnElLienzo(elemento: Element | null): Caja | null {
@@ -40,7 +34,8 @@ export function crearCamara(
   grupo: SVGGElement,
   sitio: HTMLElement,
   indice: IndiceDeAnatomia,
-  alCambiarDeTamano: () => void,
+  /** Se llama al salir y al llegar, con la escala a la que hay que poder leer los nombres. */
+  alAcercarse: (escala: number, quieta: boolean) => void,
 ): CamaraDelSvg {
   const movil = new Movil(grupo);
   const lienzo = { ancho: Number(svg.dataset['ancho']), alto: Number(svg.dataset['alto']) };
@@ -51,26 +46,6 @@ export function crearCamara(
   const anchoDelSvg = (): number => svg.getBoundingClientRect().width;
   const zoom = (escala: number): void => {
     svg.style.setProperty('--zoom', String(escala));
-  };
-
-  /**
-   * Esconde los nombres que con este acercamiento medirían menos de `LETRA_MINIMA`. Con la cámara quieta,
-   * también los de fuera de la pieza abierta que el borde del dibujo corta por la mitad.
-   */
-  const esconderLoQueNoSeLee = (escala: number, quieta: boolean): void => {
-    const porUnidad = (anchoDelSvg() / lienzo.ancho) * escala;
-    const abierta = vista === null ? null : elementoDe(vista);
-    const marco = ampliar(cajaDeElemento(svg), 0.5);
-    for (const rotulo of svg.querySelectorAll('[data-cuerpo]')) {
-      const pequeno = Number(rotulo.getAttribute('data-cuerpo')) * porUnidad < LETRA_MINIMA - 0.005;
-      const cortado =
-        quieta &&
-        abierta !== null &&
-        !abierta.contains(rotulo) &&
-        rotulo.closest('.vinculo') === null &&
-        !contiene(marco, cajaDeElemento(rotulo));
-      rotulo.toggleAttribute('data-ilegible', pequeno || cortado);
-    }
   };
 
   /** Anchura a la que se leen, a esa escala, los nombres de la vista y los verbos de sus vínculos. */
@@ -116,14 +91,8 @@ export function crearCamara(
     });
   };
 
-  const observador = new ResizeObserver(() => {
-    esconderLoQueNoSeLee(movil.postura.escala, true);
-    alCambiarDeTamano();
-  });
-  observador.observe(sitio);
-
   return {
-    pixelesPorUnidad: () => (anchoDelSvg() / lienzo.ancho) * movil.postura.escala,
+    escala: () => movil.postura.escala,
     mirar: async (destino, como) => {
       vista = destino;
       const caja = destino === null ? null : cajaEnElLienzo(elementoDe(destino));
@@ -133,7 +102,7 @@ export function crearCamara(
       ensanchar(escala, caja?.ancho ?? lienzo.ancho, como);
       if (como === 'de-golpe') movil.fijar(encuadre);
       else {
-        esconderLoQueNoSeLee(Math.min(movil.postura.escala, escala), false);
+        alAcercarse(Math.min(movil.postura.escala, escala), false);
         const seguir = (): void => {
           if (mio !== turno) return;
           zoom(movil.postura.escala);
@@ -145,11 +114,10 @@ export function crearCamara(
         turno += 1;
       }
       zoom(escala);
-      esconderLoQueNoSeLee(escala, true);
+      alAcercarse(escala, true);
     },
     retirar: () => {
       turno += 1;
-      observador.disconnect();
       movil.fijar(DIBUJO_ENTERO);
       zoom(1);
       sitio.style.removeProperty('--ancho-minimo');

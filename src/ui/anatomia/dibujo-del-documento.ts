@@ -3,10 +3,13 @@
  * Vale para un SVG, para un código coloreado y para una tabla. Solo el SVG tiene cámara; en los demás,
  * abrir una pieza es destacarla.
  */
-import { envolvente } from '#dominio/anatomia/geometria.ts';
+import { LETRA_MINIMA } from '#dominio/anatomia/camara.ts';
+import { ampliar, contiene, envolvente } from '#dominio/anatomia/geometria.ts';
 import type { Punto } from '#dominio/anatomia/geometria.ts';
 import type { RotuloVisto } from '#dominio/anatomia/visto.ts';
-import { cajaDeElemento, crearCamara } from './camara-del-svg.ts';
+import type { IdPieza } from '#dominio/compartido/identificadores.ts';
+import { cajaDeElemento } from './caja-de-elemento.ts';
+import type { CamaraDelSvg } from './camara-del-svg.ts';
 import type { ContextoDeDibujo, Dibujante } from './dibujante.ts';
 import { marcasDePieza, marcasDeRelacion, ponerAtributos } from './marcas.ts';
 import type { MarcasDeRelacion } from './marcas.ts';
@@ -24,7 +27,9 @@ export function dibujarEnElDocumento({ sitio, indice, movido }: ContextoDeDibujo
   }
   const svg = sitio.querySelector<SVGSVGElement>('svg.dibujo');
   const grupo = svg?.querySelector<SVGGElement>('.dibujo__camara') ?? null;
-  const camara = svg === null || grupo === null ? null : crearCamara(svg, grupo, sitio, indice, movido);
+  let camara: CamaraDelSvg | null = null;
+  let abierta: IdPieza | null = null;
+  let turno = 0;
   const vinculos = [...sitio.querySelectorAll<Elemento>('[data-relacion]')];
   svg?.setAttribute('role', 'group');
 
@@ -34,6 +39,42 @@ export function dibujarEnElDocumento({ sitio, indice, movido }: ContextoDeDibujo
   /** La forma propia de la pieza: su grupo abarca también las llamadas y las partes que sobresalen. */
   const formaDe = (elemento: Elemento): Element =>
     elemento.querySelector(':scope > .forma--de-pieza') ?? elemento;
+
+  const pixelesPorUnidad = (escala = camara?.escala() ?? 1): number =>
+    svg === null ? 1 : (svg.getBoundingClientRect().width / Number(svg.dataset['ancho'])) * escala;
+
+  /**
+   * Esconde los nombres que a esta escala medirían menos de `LETRA_MINIMA`. Con la cámara quieta, también
+   * los de fuera de la pieza abierta que el borde del dibujo corta por la mitad.
+   */
+  const esconderLoQueNoSeLee = (escala?: number, quieta = true): void => {
+    if (svg === null) return;
+    const porUnidad = pixelesPorUnidad(escala);
+    const [vista] = abierta === null ? [] : (piezas.get(abierta) ?? []);
+    const marco = ampliar(cajaDeElemento(svg), 0.5);
+    for (const rotulo of svg.querySelectorAll('[data-cuerpo]')) {
+      const pequeno = Number(rotulo.getAttribute('data-cuerpo')) * porUnidad < LETRA_MINIMA - 0.005;
+      const cortado =
+        quieta &&
+        vista?.contains(rotulo) === false &&
+        rotulo.closest('.vinculo') === null &&
+        !contiene(marco, cajaDeElemento(rotulo));
+      rotulo.toggleAttribute('data-ilegible', pequeno || cortado);
+    }
+  };
+
+  const observador = new ResizeObserver(() => {
+    esconderLoQueNoSeLee();
+    movido();
+  });
+  if (svg !== null) observador.observe(sitio);
+
+  /** Sin red no hay cámara: la ficha se lee igual y el dibujo se queda entero. */
+  const pedirCamara = async (): Promise<void> => {
+    if (camara !== null || svg === null || grupo === null) return;
+    const modulo = await import('./camara-del-svg.ts').catch(() => null);
+    if (modulo !== null) camara ??= modulo.crearCamara(svg, grupo, sitio, indice, esconderLoQueNoSeLee);
+  };
 
   return {
     elementosDe: (pieza) => piezas.get(pieza) ?? [],
@@ -61,7 +102,7 @@ export function dibujarEnElDocumento({ sitio, indice, movido }: ContextoDeDibujo
     rotulos: () => {
       // Lo que no es un dibujo lo coloca el navegador, que no monta un texto encima de otro.
       if (svg === null) return [];
-      const porUnidad = camara?.pixelesPorUnidad() ?? 1;
+      const porUnidad = pixelesPorUnidad();
       return [...svg.querySelectorAll<SVGElement>('.rotulo:not([data-ilegible])')].flatMap(
         (rotulo): readonly RotuloVisto[] => {
           const vinculo = rotulo.closest('.vinculo');
@@ -79,6 +120,8 @@ export function dibujarEnElDocumento({ sitio, indice, movido }: ContextoDeDibujo
       );
     },
     mostrar: (aspecto) => {
+      // Lo que se acaba de elegir es lo que se puede abrir después: la cámara ya estará lista.
+      if (aspecto.elegida !== null) void pedirCamara();
       for (const [id, elementos] of piezas) {
         const marcas = marcasDePieza(aspecto, id);
         for (const elemento of elementos) ponerAtributos(elemento, marcas);
@@ -91,8 +134,17 @@ export function dibujarEnElDocumento({ sitio, indice, movido }: ContextoDeDibujo
       svg?.toggleAttribute('data-foco', aspecto.foco !== null);
       svg?.toggleAttribute('data-vista-abierta', aspecto.vista !== null);
     },
-    mirar: (vista, como) => camara?.mirar(vista, como) ?? Promise.resolve(),
+    mirar: async (vista, como) => {
+      const mio = ++turno;
+      abierta = vista;
+      if (vista !== null) await pedirCamara();
+      if (mio !== turno) return;
+      if (camara === null) esconderLoQueNoSeLee();
+      else await camara.mirar(vista, como);
+    },
     retirar: () => {
+      turno += 1;
+      observador.disconnect();
       camara?.retirar();
       svg?.setAttribute('role', 'img');
     },

@@ -14,12 +14,12 @@
   <Opcion>Más de 8000 KiB, porque solo la pila ya tiene 8 MiB</Opcion>
   <Respuesta>
   Son 2772 KiB repartidos en 25 tramos. Tres cuartas partes son de la biblioteca de C, que está en otro archivo y de la que el programa solo llama a cinco funciones. A la pila se le permite crecer hasta 8 MiB, pero empieza con 132 KiB.
+
+  <Salida ejemplo="del-archivo-al-proceso/mapa" paso="ejecutar" />
   </Respuesta>
 </Predice>
 
-<Salida ejemplo="del-archivo-al-proceso/mapa" paso="ejecutar" />
-
-Cada línea es una región, un tramo de direcciones seguidas con los mismos permisos y el mismo origen. El ejecutable sale en cinco líneas. Otras cinco son de `libc.so.6`, un archivo que nadie nombró al compilar, y cinco más de `ld-linux-x86-64.so.2`, que es otro programa entero metido dentro de tu proceso. Hay un montón, una pila y unas cuantas regiones sin nombre. Lo que se cuenta aquí son direcciones, que no es lo mismo que <T id="memoria-residente">memoria residente</T>, porque de muchas de esas páginas nadie ha leído ni un byte.
+Cada línea de esa salida es una región, un tramo de direcciones seguidas con los mismos permisos y el mismo origen. El ejecutable sale en cinco líneas. Otras cinco son de `libc.so.6`, un archivo que nadie nombró al compilar, y cinco más de `ld-linux-x86-64.so.2`, que es otro programa entero metido dentro de tu proceso. Hay un montón, una pila y unas cuantas regiones sin nombre. Lo que se cuenta aquí son direcciones, que no es lo mismo que <T id="memoria-residente">memoria residente</T>, porque de muchas de esas páginas nadie ha leído ni un byte.
 
 Este dibujo repite, llamada a llamada, cómo se formó ese mapa.
 
@@ -61,10 +61,10 @@ Los dos índices sobreviven juntos en el ejecutable, así que se puede comprobar
   <Opcion correcta>Imprime `hola`</Opcion>
   <Respuesta>
   Quien ejecuta un programa no abre el índice de secciones. Sus nombres (`.text`, `.data`…) le dan igual, y un ejecutable sin ese índice funciona. La especificación lo considera opcional en ese caso.
+
+  <Salida ejemplo="del-archivo-al-proceso/sin-indice" paso="secciones" />
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="del-archivo-al-proceso/sin-indice" paso="secciones" />
 
 Si en su lugar ponemos a cero el número de segmentos, que está en los bytes 56 y 57, el programa no llega ni a empezar:
 
@@ -98,7 +98,7 @@ El compilador reparte lo que escribes en secciones según lo que se vaya a hacer
 
 <Epi c="implementacion">Este reparto es una costumbre de los compiladores para ELF</Epi>. La norma de C no sabe nada de secciones. Exige que `cero` valga 0 al empezar y que `siete` no cambie, y deja libertad para conseguirlo.
 
-La más rara de todas es `.bss`. Los programas tienen a veces arrays enormes que empiezan a cero, y guardar un millón de ceros en el disco es tirar sitio. Mira la caja de partículas del libro reducida a una coordenada, con medio millón de partículas de 8 bytes.
+La más rara de todas es `.bss`. Hay programas con arrays enormes que empiezan a cero, y para acordarse de un millón de ceros basta con apuntar cuántos son. Mira la caja de partículas del libro reducida a una coordenada, con medio millón de partículas de 8 bytes.
 
 <Codigo ejemplo="del-archivo-al-proceso/ceros" archivo="ceros.c" />
 
@@ -109,12 +109,12 @@ La más rara de todas es `.bss`. Los programas tienen a veces arrays enormes que
   <Opcion correcta>Más de 4 000 000</Opcion>
   <Respuesta>
   La frontera entre `.bss` y `.data` va por objetos enteros. En cuanto un byte del array es distinto de cero, el array entero pasa a `.data` y sus cuatro millones de bytes se escriben en el archivo, casi todos ceros.
+
+  <Salida ejemplo="del-archivo-al-proceso/ceros" paso="tamanos" />
   </Respuesta>
 </Predice>
 
-<Salida ejemplo="del-archivo-al-proceso/ceros" paso="tamanos" />
-
-En el índice, `.bss` está marcada con el tipo `NOBITS`. Tiene nombre, dirección y tamaño como las demás, pero <F id="03-especificacion-1995-tis-elf-1.2" en="libro I, p. 1-11 y 1-15" /> no ocupa sitio en el archivo, y el sistema se compromete a que esa memoria empiece a cero. Si algún día un ejecutable tuyo engorda varios megabytes sin motivo aparente, busca un array grande con un solo elemento inicializado.
+En el índice, `.bss` está marcada con el tipo `NOBITS`. Tiene nombre, dirección y tamaño como las demás, pero no ocupa sitio en el archivo, y el sistema se compromete a que esa memoria empiece a cero <F id="03-especificacion-1995-tis-elf-1.2" en="libro I, p. 1-11 y 1-15" />. Si algún día un ejecutable tuyo engorda varios megabytes sin motivo aparente, busca un array grande con un solo elemento inicializado.
 
 ## Quien carga el programa solo mira permisos
 
@@ -161,10 +161,10 @@ Este programa quiere poner una mayúscula. GCC lo compila con `-Wall -Wextra` y 
   <Opcion correcta>Muere en la línea 5</Opcion>
   <Respuesta>
   `saludo` es un puntero al texto, y el texto está en `.rodata`, en una página sin permiso de escritura. El procesador no deja escribir, salta un fallo de página y Linux mata al proceso con la señal `SIGSEGV`.
+
+  <Salida ejemplo="del-archivo-al-proceso/cambiar-un-texto" paso="mal" />
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="del-archivo-al-proceso/cambiar-un-texto" paso="mal" />
 
 <Epi c="norma">En C, modificar un literal de cadena es <T id="comportamiento-indefinido" adelanto="lo que la norma deja sin definir, así que el compilador puede suponer que no ocurre y el programa puede hacer cualquier cosa">comportamiento indefinido</T></Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4.5, párr. 7" />, así que ningún compilador está obligado a que falle. Que muera aquí se lo debes a los permisos de la página. En un microcontrolador sin MMU el mismo programa podría acabar de cualquier forma.
 
@@ -192,12 +192,12 @@ Se puede ver con un programa que lee donde no debe.
   <Opcion salida="otra vale 7">`siete vale 7 y otra vale 7`</Opcion>
   <Respuesta>
   La página del archivo donde está `siete` se ha proyectado también una página más arriba, por culpa del cuarto segmento, que empieza dentro de ella. Los dos sitios enseñan los mismos bytes. La norma de C no te deja leer ahí; el experimento solo vale para ver el truco.
+
+  <Salida ejemplo="del-archivo-al-proceso/dos-veces" paso="ejecutar" />
   </Respuesta>
 </Predice>
 
-<Salida ejemplo="del-archivo-al-proceso/dos-veces" paso="ejecutar" />
-
-Las dos líneas tienen el mismo desplazamiento, `00002000`. En el mapa del principio también hay dos así.
+Las dos líneas del mapa tienen el mismo desplazamiento, `00002000`. En el mapa del principio también hay dos así.
 
 Por el otro extremo del segmento pasa algo parecido. `.bss` empieza donde acaba `.data`, a mitad de una página, y en el archivo esos bytes son de otra sección que no debería verse. Este programa enseña doce bytes de `.bss`, y después `xxd` lee las mismas posiciones en el disco. Las tres últimas cifras de una dirección son también las del archivo.
 
@@ -207,9 +207,9 @@ Por el otro extremo del segmento pasa algo parecido. `.bss` empieza donde acaba 
 
 <Salida ejemplo="del-archivo-al-proceso/firma" paso="archivo" />
 
-En el disco, detrás de los cuatro bytes de `contador`, GCC ha dejado su firma. En la posición `020` hay parte del número de versión. En la memoria, en `020`, hay ceros, porque al cargar el programa alguien ha borrado el resto de esa página. La especificación lo exige con estas palabras: los datos ajenos tienen que ponerse a cero y no quedarse con «el contenido desconocido del archivo ejecutable» <F id="03-especificacion-1995-tis-elf-1.2" en="libro III, p. A-8" />.
+En el disco, detrás de los cuatro bytes de `contador`, GCC ha dejado su firma. La fila que empieza en `3020` lleva su número de versión. En la memoria, los doce bytes que hay a partir de `558020` son ceros, porque al cargar el programa alguien ha borrado el resto de esa página. La especificación lo exige con estas palabras: los datos ajenos tienen que ponerse a cero y no quedarse con «el contenido desconocido del archivo ejecutable» <F id="03-especificacion-1995-tis-elf-1.2" en="libro III, p. A-8" />.
 
-La lámina junta las tres cosas, el archivo con sus dos índices y la memoria que sale de él.
+Aquí están juntos el archivo, sus dos índices y la memoria que sale de él. Toca una sección para ver en qué segmento viaja y a qué página llega.
 
 <Lamina id="lam-de-secciones-a-segmentos" />
 
@@ -234,10 +234,10 @@ El número de proceso es el mismo y `contador` ha vuelto a 42. El 99 se escribi�
   <Opcion correcta>Solo la segunda</Opcion>
   <Respuesta>
   Cuando la salida es una terminal, `printf` la entrega al acabar cada línea. Cuando es un archivo, la va guardando en un búfer, que es memoria del proceso, y la entrega cuando se llena o al terminar. `execve` tiró esa memoria con la primera línea todavía dentro.
+
+  <Salida ejemplo="del-archivo-al-proceso/relevo" paso="archivo" />
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="del-archivo-al-proceso/relevo" paso="archivo" />
 
 Si algún día lanzas otro programa desde el tuyo y desaparecen mensajes solo cuando guardas la salida, ya sabes dónde estaban. Se arregla llamando a `fflush(stdout)` antes de `execl`.
 
@@ -263,12 +263,12 @@ Con el depurador podemos parar un proceso justo cuando `execve` ha terminado, an
   <Opcion correcta>El ejecutable, la pila y otro programa que `mapa` no nombra en su código</Opcion>
   <Respuesta>
   Falta `libc.so.6`, donde está `printf`, y tampoco hay montón. Está en cambio `ld-linux-x86-64.so.2`, y la primera instrucción que va a ejecutar el proceso es suya.
+
+  <Salida ejemplo="del-archivo-al-proceso/mapa" paso="primera-instruccion" />
   </Respuesta>
 </Predice>
 
-<Salida ejemplo="del-archivo-al-proceso/mapa" paso="primera-instruccion" />
-
-Son catorce regiones. La última línea de la salida enseña dónde está el contador de programa. Cae en `ld-linux`, y a `mapa` todavía no le ha tocado.
+Las regiones son catorce. La última línea de esa salida enseña dónde está el contador de programa. Cae en `ld-linux`, y a `mapa` todavía no le ha tocado.
 
 Al que convierte un ejecutable en memoria lista para funcionar se le llama <Define id="cargador">cargador</Define>. En Linux el trabajo está partido en dos. La primera mitad la hace el núcleo del sistema operativo dentro de `execve`, y acaba aquí. La segunda la hace un programa corriente, sin ningún privilegio, dentro de tu propio proceso.
 
@@ -362,10 +362,10 @@ Falta decidir cuándo se rellena cada casilla. Se puede hacer todo antes de empe
   <Opcion salida="casillas que han cambiado: 7">Todas las de funciones</Opcion>
   <Respuesta>
   Una. Antes de la llamada, la casilla de `puts` apuntaba a una dirección del propio ejecutable. Después apunta a `libc.so.6`.
+
+  <Salida ejemplo="del-archivo-al-proceso/got" paso="al-llamar" />
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="del-archivo-al-proceso/got" paso="al-llamar" />
 
 La primera vez, el camino es este <F id="system-v-2025-amd64-psabi" en="§5.2, fig. 5.2" />:
 
@@ -421,10 +421,10 @@ Un ejecutable que vale en cualquier sitio se puede poner en un sitio cualquiera.
   <Opcion correcta>Las tres últimas cifras</Opcion>
   <Respuesta>
   Los segmentos se mueven por páginas enteras, porque el archivo y la memoria tienen que coincidir módulo 4096. Lo que `main` está desplazado dentro de su página no cambia nunca.
+
+  <Salida ejemplo="del-archivo-al-proceso/direcciones" paso="dos-veces" />
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="del-archivo-al-proceso/direcciones" paso="dos-veces" />
 
 Colocar al azar las partes de un proceso en cada `execve` es la <Define id="aleatorizacion-de-direcciones">aleatorización de direcciones</Define>, que casi todo el mundo llama por sus siglas en inglés, ASLR. Duarte recordaba los tiempos en que la informática «era feliz, segura y achuchable» y casi todos los procesos de una máquina empezaban en las mismas direcciones <F id="03-guia_curso-2009-duarte-anatomy" en="«When computing was happy and safe and cuddly»" />. Quien quería abusar de un fallo solo tenía que mirar en su ordenador dónde estaba una función para saber dónde estaba en el tuyo.
 

@@ -1,0 +1,29 @@
+{
+  "id": "dram/latido",
+  "huella": "60529874686b321cfd9dca231d0dd32112f9f3f18265ce967c719bf1d19b71a0",
+  "huellas": {
+    "manifiesto": "ff87224f6055199f7a1bddb71602110de497ef94b5b0ba54ac5c2502d1eee137",
+    "archivos": [
+      {
+        "nombre": "latido.c",
+        "huella": "33f83e426de58bd5b7138f6ada18c867f2cd3f2518566303e6342d8d7146c346"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:15:49.255Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 latido.c -o latido -lm && ./latido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lectura normal: 120 ns\nlecturas lentas: 127316 de 800000\nperiodo que más destaca entre 1 y 4 µs: 1.949 µs\ndestaca 8 veces sobre el azar\n",
+      "errores": ""
+    }
+  ]
+}

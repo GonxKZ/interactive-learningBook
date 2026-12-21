@@ -61,6 +61,7 @@ export type ClaseDePaso =
   | 'fin-de-sentencia'
   | 'expresion'
   | 'alias'
+  | 'tipo-de-alias'
   | 'plantilla'
   | 'parametro-de-plantilla'
   | 'cierra-plantilla'
@@ -640,9 +641,10 @@ class Analizador {
   private alias(): Sentencia {
     const marco = this.abrir();
     this.consumir();
+    this.paso('alias', marco.id);
     const nombre = this.nombreDeclarado(false);
     this.esperar('=', 'Falta el `=` del alias: `using Nombre = tipo;`.');
-    this.paso('alias', marco.id);
+    this.paso('tipo-de-alias', marco.id);
     const tipo = this.idDeTipo();
     this.declararMiembro(nombre.nombre, 'tipo');
     this.esperar(';', 'Falta el `;` que termina el alias.');
@@ -653,9 +655,10 @@ class Analizador {
   private concepto(): Sentencia {
     const marco = this.abrir();
     this.consumir();
+    this.paso('alias', marco.id);
     const nombre = this.nombreDeclarado(false);
     this.esperar('=', 'Falta el `=` del concepto: `concept Nombre = condición;`.');
-    this.paso('alias', marco.id);
+    this.paso('tipo-de-alias', marco.id);
     const restriccion = this.expresionDeRequisito();
     this.declarar(nombre.nombre, 'concepto');
     this.esperar(';', 'Falta el `;` que termina el concepto.');

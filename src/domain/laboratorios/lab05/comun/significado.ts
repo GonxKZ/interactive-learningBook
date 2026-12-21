@@ -294,17 +294,15 @@ class Lector {
   private parametroDePlantilla(parametro: ParametroDePlantilla, deClase: boolean, contexto: Contexto): void {
     if (parametro.parametro !== null) this.parametro(parametro.parametro, contexto);
     if (parametro.nombre === null) return;
-    this.ambitos
-      .at(-1)
-      ?.set(
-        parametro.nombre,
-        parametro.forma === 'valor'
-          ? { clase: 'abierto' }
-          : {
-              clase: 'parametro',
-              tipo: { clase: 'parametro', nombre: parametro.nombre, deClase, cv: SIN_CV },
-            },
-      );
+    this.ambitos.at(-1)?.set(
+      parametro.nombre,
+      parametro.forma === 'valor'
+        ? { clase: 'abierto' }
+        : {
+            clase: 'parametro',
+            tipo: { clase: 'parametro', nombre: parametro.nombre, deClase, cv: SIN_CV },
+          },
+    );
   }
 
   private anotar(

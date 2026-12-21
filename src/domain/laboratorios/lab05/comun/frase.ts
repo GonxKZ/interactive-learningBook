@@ -7,7 +7,15 @@
  */
 import type { Analisis, ClaseDePaso } from './analizador.ts';
 import type { IdNodo } from './arbol.ts';
-import type { Capa, CapaArray, CapaFuncion, ClaseDeDeclarado, Declarado, Lectura } from './significado.ts';
+import type {
+  Capa,
+  CapaArray,
+  CapaFuncion,
+  ClaseDeDeclarado,
+  Declarado,
+  Lectura,
+  ParametroLeido,
+} from './significado.ts';
 import { esVoid } from './tipos.ts';
 import type { Cv } from './tipos.ts';
 
@@ -308,6 +316,14 @@ export function fraseDe({ nombre, que, lectura }: Declarado, analisis: Analisis)
   redactor.decir(`\`${nombre}\` ${esAlias ? 'nombra el tipo ' : 'es '}`, nodo, 'nombre');
   redactor.resto(lectura, 0, esAlias ? { tras: 'nada', plural: false } : TRAS_VERBO, que);
   return redactor.fragmentos;
+}
+
+/** Lo que es un parámetro, con palabras: «un puntero a una función que recibe un `int`…». */
+export function fraseDeParametro({ lectura, paquete }: ParametroLeido, analisis: Analisis): string {
+  const redactor = new Redactor(analisis);
+  if (paquete) redactor.decir('un paquete de parámetros, cada uno ', lectura.nodo, 'especificador');
+  redactor.resto(lectura, 0, TRAS_VERBO, 'parametro');
+  return textoDe(redactor.fragmentos);
 }
 
 /** ¿Es ese nombre el de esta declaración, y no otro igual en otro sitio? */

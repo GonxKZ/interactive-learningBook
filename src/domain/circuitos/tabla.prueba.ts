@@ -32,6 +32,7 @@ describe('lo que hace cada caja, medido en sus transistores', () => {
     ['y', ['0', '0', '0', '1']],
     ['o', ['0', '1', '1', '1']],
     ['y-al-reves', ['0', '0', '0', '1']],
+    ['no-con-resistencia', ['1', '0']],
     ['xor', ['0', '1', '1', '0']],
     ['mitad', ['01', '11', '11', '00']],
     ['semisumador', ['00', '10', '10', '01']],
@@ -73,6 +74,7 @@ describe('lo que hace cada caja, medido en sus transistores', () => {
 describe('transistoresDe', () => {
   it.each([
     ['no', 2],
+    ['no-con-resistencia', 1],
     ['nand', 4],
     ['nor', 4],
     ['y', 6],

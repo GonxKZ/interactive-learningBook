@@ -65,6 +65,17 @@ export const BIBLIOTECA = {
       'gnd n/abajo',
     ]),
   ),
+  /** Un inversor con un solo transistor: la resistencia sube la salida y el nMOS la baja a la fuerza. */
+  'no-con-resistencia': caja(
+    'no-con-resistencia',
+    'NO con resistencia',
+    tablero('a → s', { r: ['resistencia', 2, 1], n: ['nmos', 2, 3] }, [
+      'a n/mando',
+      'vdd r/arriba',
+      's r/abajo n/arriba',
+      'gnd n/abajo',
+    ]),
+  ),
   nand: caja(
     'nand',
     'NAND',

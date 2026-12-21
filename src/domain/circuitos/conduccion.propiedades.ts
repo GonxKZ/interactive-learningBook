@@ -1,7 +1,7 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
 import { asentar, sinTension, TENSIONES, type Lecturas } from './conduccion.ts';
-import { aplanar, defectosDeTablero, type Cable, type Tablero } from './red.ts';
+import { aplanar, defectosDeTablero, terminalesDe, type Cable, type Tablero } from './red.ts';
 
 const CONTRARIA: Readonly<Record<string, string>> = {
   nmos: 'pmos',
@@ -15,7 +15,7 @@ const contraria = (nombre: string): string => CONTRARIA[nombre] ?? nombre;
 
 /** Tableros al azar, con sentido o sin él: hasta cinco interruptores y diez cables entre lo que haya. */
 const circuitos: fc.Arbitrary<Tablero> = fc
-  .array(fc.constantFrom('nmos', 'pmos', 'trabajo', 'reposo'), { minLength: 1, maxLength: 5 })
+  .array(fc.constantFrom('nmos', 'pmos', 'trabajo', 'reposo', 'resistencia'), { minLength: 1, maxLength: 5 })
   .chain((clases) => {
     const terminales = [
       'vdd',
@@ -23,7 +23,7 @@ const circuitos: fc.Arbitrary<Tablero> = fc
       'a',
       'b',
       's',
-      ...clases.flatMap((_, i) => ['mando', 'arriba', 'abajo'].map((terminal) => `q${i}/${terminal}`)),
+      ...clases.flatMap((clase, i) => terminalesDe(clase, {}).map((terminal) => `q${i}/${terminal}`)),
     ];
     const cable = fc.tuple(fc.constantFrom(...terminales), fc.constantFrom(...terminales));
     return fc.array(cable, { maxLength: 10 }).map((cables): Tablero => ({

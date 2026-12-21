@@ -3,7 +3,8 @@
  *
  * El modelo es el de interruptores con umbral. Un nMOS conduce si su puerta está al menos un umbral por
  * encima de lo que deja pasar, así que pasa un 0 entero y un 1 recortado; con el pMOS ocurre al revés. Los
- * contactos de un relé no recortan nada. Un punto al que no llega ni la alimentación ni tierra se queda
+ * contactos de un relé no recortan nada, y una resistencia pierde contra cualquier interruptor que conduzca.
+ * Un punto al que no llega ni la alimentación ni tierra se queda
  * con la carga que tuviera. Un punto al que llegan las dos está en corto, y su tensión no se sabe.
  *
  * En cada paso, todos los interruptores miran las tensiones del paso anterior y todos los nodos que se
@@ -188,29 +189,80 @@ function cargaDe(
   return otra === undefined ? (unica ?? null) : null;
 }
 
+/** Las mismas conexiones, más las que hacen las resistencias, que dejan pasar cualquier tensión. */
+function conResistencias(
+  red: Red,
+  conexiones: ReadonlyMap<Nodo, readonly Conexion[]>,
+): ReadonlyMap<Nodo, readonly Conexion[]> {
+  if (red.resistencias.length === 0) return conexiones;
+  const todas = new Map<Nodo, readonly Conexion[]>(conexiones);
+  for (const { arriba, abajo } of red.resistencias) {
+    todas.set(arriba, [...(todas.get(arriba) ?? []), { hacia: abajo, paso: ENTERO }]);
+    todas.set(abajo, [...(todas.get(abajo) ?? []), { hacia: arriba, paso: ENTERO }]);
+  }
+  return todas;
+}
+
+interface Alcance {
+  readonly alto: ReadonlyMap<Nodo, number>;
+  readonly bajo: ReadonlyMap<Nodo, number>;
+  readonly quizaAlto: ReadonlyMap<Nodo, number>;
+  readonly quizaBajo: ReadonlyMap<Nodo, number>;
+}
+
+const alcanceDe = (
+  conexiones: ReadonlyMap<Nodo, readonly Conexion[]>,
+  fuentes: ReadonlyMap<Nodo, number>,
+): Alcance => ({
+  alto: alcanzar(conexiones, fuentes, 'alto', false),
+  bajo: alcanzar(conexiones, fuentes, 'bajo', false),
+  quizaAlto: alcanzar(conexiones, fuentes, 'alto', true),
+  quizaBajo: alcanzar(conexiones, fuentes, 'bajo', true),
+});
+
+/** Lo que hay en un nodo según quién llega a él; `null` si no llega nadie, ni seguro ni quizá. */
+function leer(nodo: Nodo, { alto, bajo, quizaAlto, quizaBajo }: Alcance): Lectura | null {
+  const desdeArriba = alto.get(nodo);
+  const desdeAbajo = bajo.get(nodo);
+  if (desdeArriba !== undefined && desdeAbajo !== undefined) return EN_CORTO;
+  if (desdeArriba !== undefined)
+    return quizaBajo.has(nodo) ? EN_DUDA : { mv: desdeArriba, estado: 'alimentado' };
+  if (desdeAbajo !== undefined)
+    return quizaAlto.has(nodo) ? EN_DUDA : { mv: desdeAbajo, estado: 'alimentado' };
+  return quizaAlto.has(nodo) || quizaBajo.has(nodo) ? EN_DUDA : null;
+}
+
 /** Un paso: lo que hay en cada nodo después de que todos los interruptores miren lo que había. */
 export function avanzar(red: Red, entradas: Entradas, lecturas: Lecturas, averias: Averias = {}): Lecturas {
-  const conexiones = conexionesDe(red, lecturas, averias);
   const fuentes = fuentesDe(red, entradas);
-  const alto = alcanzar(conexiones, fuentes, 'alto', false);
-  const bajo = alcanzar(conexiones, fuentes, 'bajo', false);
-  const quizaAlto = alcanzar(conexiones, fuentes, 'alto', true);
-  const quizaBajo = alcanzar(conexiones, fuentes, 'bajo', true);
+  const fuertes = conexionesDe(red, lecturas, averias);
+  const todas = conResistencias(red, fuertes);
+  const deInterruptores = alcanceDe(fuertes, fuentes);
+  const deCualquiera = todas === fuertes ? deInterruptores : alcanceDe(todas, fuentes);
+  return Object.fromEntries(
+    red.nodos.map((nodo): [Nodo, Lectura] => {
+      const fija = fuentes.get(nodo);
+      if (fija !== undefined) return [nodo, { mv: fija, estado: 'alimentado' }];
+      return [
+        nodo,
+        leer(nodo, deInterruptores) ??
+          leer(nodo, deCualquiera) ?? { mv: cargaDe(nodo, todas, lecturas), estado: 'al-aire' },
+      ];
+    }),
+  );
+}
 
-  const leer = (nodo: Nodo): Lectura => {
-    const fija = fuentes.get(nodo);
-    if (fija !== undefined) return { mv: fija, estado: 'alimentado' };
-    const desdeArriba = alto.get(nodo);
-    const desdeAbajo = bajo.get(nodo);
-    if (desdeArriba !== undefined && desdeAbajo !== undefined) return EN_CORTO;
-    if (desdeArriba !== undefined)
-      return quizaBajo.has(nodo) ? EN_DUDA : { mv: desdeArriba, estado: 'alimentado' };
-    if (desdeAbajo !== undefined)
-      return quizaAlto.has(nodo) ? EN_DUDA : { mv: desdeAbajo, estado: 'alimentado' };
-    if (quizaAlto.has(nodo) || quizaBajo.has(nodo)) return EN_DUDA;
-    return { mv: cargaDe(nodo, conexiones, lecturas), estado: 'al-aire' };
-  };
-  return Object.fromEntries(red.nodos.map((nodo) => [nodo, leer(nodo)]));
+/**
+ * ¿Hay ahora mismo un camino de la alimentación a tierra? Entonces pasa corriente sin parar, aunque nada
+ * cambie. Cuentan las resistencias y los interruptores que conducen.
+ */
+export function gastaEnReposo(red: Red, lecturas: Lecturas, averias: Averias = {}): boolean {
+  const conexiones = conResistencias(red, conexionesDe(red, lecturas, averias));
+  const alcanzados = new Set<Nodo>([VDD]);
+  for (const nodo of alcanzados) {
+    for (const { hacia, paso } of conexiones.get(nodo) ?? []) if (paso !== 'quiza') alcanzados.add(hacia);
+  }
+  return alcanzados.has(GND);
 }
 
 export const mismaLectura = (una: Lectura | undefined, otra: Lectura | undefined): boolean =>

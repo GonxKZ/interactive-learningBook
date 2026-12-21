@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { BIBLIOTECA } from './biblioteca.ts';
-import { asentar, avanzar, bitDe, comoEsta, sinTension, TENSIONES, type Lecturas } from './conduccion.ts';
+import {
+  asentar,
+  avanzar,
+  bitDe,
+  comoEsta,
+  gastaEnReposo,
+  sinTension,
+  TENSIONES,
+  type Lecturas,
+} from './conduccion.ts';
 import { aplanar, type PiezaPuesta, type Tablero } from './red.ts';
 
 const ALTO = TENSIONES.vdd;
@@ -170,6 +179,79 @@ describe('bitDe', () => {
     expect(bitDe({ mv: null, estado: 'en-corto' })).toBeNull();
     expect(bitDe({ mv: null, estado: 'al-aire' })).toBeNull();
     expect(bitDe(undefined)).toBeNull();
+  });
+});
+
+describe('una resistencia', () => {
+  const conCarga = tablero(
+    [
+      ['q', 'trabajo'],
+      ['r', 'resistencia'],
+    ],
+    [
+      ['a', 'q/mando'],
+      ['vdd', 'q/arriba'],
+      ['q/abajo', 's'],
+      ['s', 'r/arriba'],
+      ['r/abajo', 'gnd'],
+    ],
+  );
+
+  it('sujeta un punto del que nadie más tira', () => {
+    expect(reposo(conCarga, { a: 0 }).lecturas['s']).toEqual({ mv: 0, estado: 'alimentado' });
+  });
+
+  it('pierde contra cualquier interruptor que conduzca', () => {
+    expect(reposo(conCarga, { a: ALTO }).lecturas['s']).toEqual({ mv: ALTO, estado: 'alimentado' });
+  });
+
+  it('no opina mientras no se sepa si alguien tira más fuerte', () => {
+    expect(reposo(conCarga, {}).lecturas['s']).toEqual({ mv: null, estado: 'alimentado' });
+  });
+
+  it('dos que tiran cada una hacia un lado dejan el punto a medias', () => {
+    const divisor = tablero(
+      [
+        ['r1', 'resistencia'],
+        ['r2', 'resistencia'],
+      ],
+      [
+        ['vdd', 'r1/arriba'],
+        ['r1/abajo', 's'],
+        ['s', 'r2/arriba'],
+        ['r2/abajo', 'gnd'],
+      ],
+    );
+    expect(reposo(divisor, {}).lecturas['s']).toEqual({ mv: null, estado: 'en-corto' });
+  });
+});
+
+describe('gastaEnReposo', () => {
+  const gasta = (circuito: Tablero, entradas: Readonly<Record<string, number>>): boolean => {
+    const red = aplanar(circuito, BIBLIOTECA);
+    return gastaEnReposo(red, asentar(red, entradas, sinTension(red, entradas), 50).lecturas);
+  };
+
+  it('un inversor CMOS no une nunca la alimentación con tierra', () => {
+    expect(gasta(BIBLIOTECA.no.tablero, { a: 0 })).toBe(false);
+    expect(gasta(BIBLIOTECA.no.tablero, { a: ALTO })).toBe(false);
+  });
+
+  it('con una resistencia arriba, gasta todo el tiempo que la salida está a 0', () => {
+    const { tablero: conResistencia } = BIBLIOTECA['no-con-resistencia'];
+    expect(gasta(conResistencia, { a: 0 })).toBe(false);
+    expect(gasta(conResistencia, { a: ALTO })).toBe(true);
+  });
+
+  it('y un inversor con la entrada a medias también gasta', () => {
+    expect(gasta(BIBLIOTECA.no.tablero, { a: ALTO / 2 })).toBe(true);
+  });
+
+  it('un interruptor averiado cuenta como está, no como le mandan', () => {
+    const red = aplanar(BIBLIOTECA.no.tablero, BIBLIOTECA);
+    const averias = { n: 'cerrado' } as const;
+    const { lecturas } = asentar(red, { a: 0 }, sinTension(red, { a: 0 }), 10, averias);
+    expect(gastaEnReposo(red, lecturas, averias)).toBe(true);
   });
 });
 

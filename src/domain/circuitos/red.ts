@@ -16,6 +16,9 @@ export const GND = 'gnd';
 export const CLASES_DE_INTERRUPTOR = ['nmos', 'pmos', 'trabajo', 'reposo'] as const;
 export type ClaseDeInterruptor = (typeof CLASES_DE_INTERRUPTOR)[number];
 
+/** Lo que cuelga de un circuito y tira de él con poca fuerza: una bombilla, la bobina de un relé. */
+export const RESISTENCIA = 'resistencia';
+
 export type IdCaja = string;
 /** Un punto al que se puede soldar un cable: «vdd», «a» (una entrada), «n1/mando», «nand-2/s». */
 export type Terminal = string;
@@ -27,7 +30,7 @@ export type Casilla = readonly [columna: number, fila: number];
 
 export interface PiezaPuesta {
   readonly id: string;
-  /** Una clase de interruptor o el identificador de una caja. */
+  /** Una clase de interruptor, `resistencia` o el identificador de una caja. */
   readonly clase: string;
   readonly en: Casilla;
 }
@@ -60,6 +63,12 @@ export interface Interruptor {
   readonly abajo: Nodo;
 }
 
+export interface Resistencia {
+  readonly id: string;
+  readonly arriba: Nodo;
+  readonly abajo: Nodo;
+}
+
 /** Una caja puesta en algún nivel, con el nodo al que da cada uno de sus puertos. */
 export interface CajaPuesta {
   readonly ruta: string;
@@ -71,6 +80,7 @@ export interface CajaPuesta {
 
 export interface Red {
   readonly interruptores: readonly Interruptor[];
+  readonly resistencias: readonly Resistencia[];
   readonly cajas: readonly CajaPuesta[];
   readonly nodos: readonly Nodo[];
   readonly entradas: readonly string[];
@@ -80,6 +90,7 @@ export interface Red {
 }
 
 const TERMINALES_DE_INTERRUPTOR = ['mando', 'arriba', 'abajo'] as const;
+const TERMINALES_DE_RESISTENCIA = ['arriba', 'abajo'] as const;
 
 export function esInterruptor(clase: string): clase is ClaseDeInterruptor {
   return CLASES_DE_INTERRUPTOR.some((conocida) => conocida === clase);
@@ -88,6 +99,7 @@ export function esInterruptor(clase: string): clase is ClaseDeInterruptor {
 /** Los terminales de una pieza, sin el nombre de la pieza delante. Vacío si su clase no existe. */
 export function terminalesDe(clase: string, cajon: Cajon): readonly string[] {
   if (esInterruptor(clase)) return TERMINALES_DE_INTERRUPTOR;
+  if (clase === RESISTENCIA) return TERMINALES_DE_RESISTENCIA;
   const tablero = cajon[clase]?.tablero;
   return tablero === undefined ? [] : [...tablero.entradas, ...tablero.salidas];
 }
@@ -126,6 +138,7 @@ class Uniones {
 interface Recorrido {
   readonly uniones: Uniones;
   readonly interruptores: { readonly ruta: string; readonly clase: ClaseDeInterruptor }[];
+  readonly resistencias: string[];
   readonly cajas: { readonly ruta: string; readonly caja: Caja; readonly cerrada: boolean }[];
 }
 
@@ -134,8 +147,9 @@ function recorrer(
   cajon: Cajon,
   cerradas: ReadonlySet<IdCaja>,
   prefijo: string,
-  { uniones, interruptores, cajas }: Recorrido,
+  recorrido: Recorrido,
 ): void {
+  const { uniones, interruptores, resistencias, cajas } = recorrido;
   const completo = (terminal: Terminal): Terminal =>
     terminal === VDD || terminal === GND ? terminal : prefijo + terminal;
   for (const nombre of [...tablero.entradas, ...tablero.salidas]) uniones.anadir(prefijo + nombre);
@@ -146,12 +160,16 @@ function recorrer(
       interruptores.push({ ruta, clase });
       continue;
     }
+    if (clase === RESISTENCIA) {
+      resistencias.push(ruta);
+      continue;
+    }
     const caja = cajon[clase];
     if (caja === undefined)
       throw new RangeError(`La pieza «${ruta}» es de una clase que no existe: «${clase}»`);
     const cerrada = cerradas.has(clase);
     cajas.push({ ruta, caja, cerrada });
-    if (!cerrada) recorrer(caja.tablero, cajon, cerradas, `${ruta}/`, { uniones, interruptores, cajas });
+    if (!cerrada) recorrer(caja.tablero, cajon, cerradas, `${ruta}/`, recorrido);
   }
   for (const [uno, otro] of tablero.cables) uniones.unir(completo(uno), completo(otro));
 }
@@ -174,7 +192,7 @@ function elegirNombres(uniones: Uniones): ReadonlyMap<Terminal, Nodo> {
  * `cerradas` no se abren: sirven para simular un circuito grande puerta a puerta.
  */
 export function aplanar(tablero: Tablero, cajon: Cajon, cerradas: ReadonlySet<IdCaja> = new Set()): Red {
-  const recorrido: Recorrido = { uniones: new Uniones(), interruptores: [], cajas: [] };
+  const recorrido: Recorrido = { uniones: new Uniones(), interruptores: [], resistencias: [], cajas: [] };
   const { uniones } = recorrido;
   // Lo primero que se nombra gana los empates: la alimentación, tierra y luego las entradas.
   uniones.anadir(VDD);
@@ -188,6 +206,11 @@ export function aplanar(tablero: Tablero, cajon: Cajon, cerradas: ReadonlySet<Id
       id: ruta,
       clase,
       mando: nodo(`${ruta}/mando`),
+      arriba: nodo(`${ruta}/arriba`),
+      abajo: nodo(`${ruta}/abajo`),
+    })),
+    resistencias: recorrido.resistencias.map((ruta) => ({
+      id: ruta,
       arriba: nodo(`${ruta}/arriba`),
       abajo: nodo(`${ruta}/abajo`),
     })),
@@ -236,7 +259,9 @@ export function defectosDeTablero(tablero: Tablero, cajon: Cajon): readonly stri
   ]);
   if (repetido !== null) return [`Hay dos cosas que se llaman «${repetido}»`];
 
-  const rara = tablero.piezas.find(({ clase }) => !esInterruptor(clase) && cajon[clase] === undefined);
+  const rara = tablero.piezas.find(
+    ({ clase }) => !esInterruptor(clase) && clase !== RESISTENCIA && cajon[clase] === undefined,
+  );
   if (rara !== undefined) return [`La pieza «${rara.id}» es de una clase que no existe: «${rara.clase}»`];
 
   const circular = cajaCircular(tablero, cajon, []);

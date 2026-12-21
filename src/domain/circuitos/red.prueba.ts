@@ -83,6 +83,12 @@ describe('aplanar', () => {
     });
   });
 
+  it('aparta las resistencias, que no obedecen a nadie', () => {
+    const red = aplanar(BIBLIOTECA['no-con-resistencia'].tablero, BIBLIOTECA);
+    expect(red.interruptores.map(({ id }) => id)).toEqual(['n']);
+    expect(red.resistencias).toEqual([{ id: 'r', arriba: VDD, abajo: 's' }]);
+  });
+
   it('usa el nombre más corto y conocido para llamar a un nodo', () => {
     const red = aplanar(BIBLIOTECA['sumador-completo'].tablero, BIBLIOTECA);
     expect(red.nodoDe['m2/n4/s']).toBe('s');

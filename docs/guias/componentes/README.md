@@ -240,6 +240,8 @@ El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`.
 
 `tipo`: `lapiz`, `instrumento`, `codigo` o `diseno`. `id` es único en el capítulo. Deja una línea en blanco alrededor de cada bloque: sin ella, MDX mete unos dentro de otros y el resultado no es HTML válido.
 
+Primero va el enunciado, después las pistas que hagan falta y al final una sola solución. Cada pista aparece al abrir la anterior, así que ordénalas de la más vaga a la más concreta. Entre las pistas y la solución el lector tiene una caja para escribir su respuesta, y después de leer la solución dice si le había salido. Las dos cosas se guardan en su navegador con el `id`: si lo cambias, se pierden. En papel salen abiertas las pistas y la solución.
+
 ```mdx
 <Ejercicio id="cuantas-copias" titulo="¿Cuántas copias hacen falta?" tipo="lapiz">
 

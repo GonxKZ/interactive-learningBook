@@ -1,9 +1,10 @@
 #include <stdio.h>
 #include <time.h>
 
-// Las cuatro están en cero.s.
+// Las cinco están en cero.s.
 long seguidas(long vueltas, long factor);
 long con_and(long vueltas, long factor);
+long con_mov(long vueltas, long factor);
 long con_xor(long vueltas, long factor);
 long suma(long vueltas, long sumando);
 
@@ -30,5 +31,6 @@ int main(void) {
     double ciclo = cronometrar(suma) / 8;
     printf("seguidas:           %.1f ciclos por vuelta\n", cronometrar(seguidas) / ciclo);
     printf("con and eax, 0:     %.1f ciclos por vuelta\n", cronometrar(con_and) / ciclo);
+    printf("con mov eax, 0:     %.1f ciclos por vuelta\n", cronometrar(con_mov) / ciclo);
     printf("con xor eax, eax:   %.1f ciclos por vuelta\n", cronometrar(con_xor) / ciclo);
 }

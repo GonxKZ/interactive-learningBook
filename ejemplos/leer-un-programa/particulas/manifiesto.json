@@ -52,8 +52,8 @@
     },
     {
       "id": "de-quien-es-printf",
-      "titulo": "Los nombres que el ejecutable espera de fuera, y de dónde los toma",
-      "orden": "gcc -std=c23 -Wall -Wextra -O0 particulas.c -o particulas && nm -D --undefined-only particulas && ldd particulas",
+      "titulo": "De quién es printf",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 particulas.c -o particulas && nm -D particulas | grep printf && ldd particulas | grep libc",
       "espera": {
         "clase": "exito",
         "salida": {

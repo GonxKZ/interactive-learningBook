@@ -1,8 +1,8 @@
 {
   "id": "leer-un-programa/particulas",
-  "huella": "d900bb15ef6bcd5a97ea95f5e553b30fef5048b018cbcbdf40ec2aae4d895317",
+  "huella": "b2d3d21c05411d5007fd650b68653037fc5fe028f2ac6b932ef1bc286ea4806a",
   "huellas": {
-    "manifiesto": "a17caca8ca000c2af09a1e4f36bd5b6b171aeea9ed9eb28405db4d8b36925e1d",
+    "manifiesto": "3ceb238f1e183f6f1db549a11251a919bec439039be34f434157f525a6ed4a73",
     "archivos": [
       {
         "nombre": "particulas.c",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:46:11.310Z",
+  "ejecutado": "2026-12-21T22:50:41.403Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -58,10 +58,10 @@
     },
     {
       "id": "de-quien-es-printf",
-      "orden": "gcc -std=c23 -Wall -Wextra -O0 particulas.c -o particulas && nm -D --undefined-only particulas && ldd particulas",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 particulas.c -o particulas && nm -D particulas | grep printf && ldd particulas | grep libc",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                 w _ITM_deregisterTMCloneTable\n                 w _ITM_registerTMCloneTable\n                 w __cxa_finalize@GLIBC_2.2.5\n                 w __gmon_start__\n                 U __libc_start_main@GLIBC_2.34\n                 U __stack_chk_fail@GLIBC_2.4\n                 U printf@GLIBC_2.2.5\n\tlinux-vdso.so.1 (‹A›)\n\tlibc.so.6 => /usr/lib/x86_64-linux-gnu/libc.so.6 (‹B›)\n\t/lib64/ld-linux-x86-64.so.2 (‹A+0x2000›)\n",
+      "salida": "                 U printf@GLIBC_2.2.5\n\tlibc.so.6 => /usr/lib/x86_64-linux-gnu/libc.so.6 (‹A›)\n",
       "errores": ""
     },
     {

@@ -1,14 +1,36 @@
 {
   "id": "leer-un-programa/copia",
   "titulo": "Una copia de la partícula y la dirección de la partícula",
-  "archivos": ["copia.c"],
+  "archivos": [
+    "copia.c"
+  ],
   "pasos": [
     {
       "id": "ejecutar",
       "titulo": "Compilar y ejecutar",
       "orden": "gcc -std=c23 -Wall -Wextra -O0 copia.c -o copia && ./copia",
-      "espera": { "clase": "exito", "salida": { "contiene": "despues de avanzar_copia: x = 3" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "despues de avanzar_copia: x = 3"
+        }
+      }
     }
   ],
-  "determinista": true
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -g -O0 copia.c -o copia",
+    "programa": "./copia",
+    "comentarios": [
+      {
+        "en": "p.x = p.x + p.v; // cambia la copia",
+        "texto": "Hay dos partículas en la memoria, la `a` de `main` y la `p` de esta llamada. La que cambia es `p`."
+      },
+      {
+        "en": "p->x = p->x + p->v; // cambia la partícula",
+        "texto": "Aquí solo hay una partícula. `p` guarda la dirección de `a`, y siguiéndola se cambia `a`."
+      }
+    ]
+  }
 }

@@ -1,0 +1,29 @@
+{
+  "id": "arenas-pools-y-slabs/marcas",
+  "huella": "dd796a912de200f078c30fb68391d5292dd8b8c7c15399879cd708398d1b9a10",
+  "huellas": {
+    "manifiesto": "448c268fd965b0dc3b9a9cd5ad9c180edf2eee9f390b6de36903911f11023ab3",
+    "archivos": [
+      {
+        "nombre": "marcas.c",
+        "huella": "bc81a07ab7e14b2ffb757938efeb1c4b5f198e1736c595d1eeb93995d8005615"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:12:59.340Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra marcas.c -o marcas && ./marcas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "40000 palabras, y la arena no ha pasado de 48 bytes\n",
+      "errores": ""
+    }
+  ]
+}

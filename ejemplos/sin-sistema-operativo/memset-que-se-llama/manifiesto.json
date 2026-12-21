@@ -1,0 +1,44 @@
+{
+  "id": "sin-sistema-operativo/memset-que-se-llama",
+  "titulo": "Un memset escrito a mano que se llama a sí mismo",
+  "archivos": ["rellenar.c", "principal.c", "copiar.c"],
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "titulo": "Compilar con GCC sin optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 principal.c rellenar.c -o pantalla && ./pantalla",
+      "espera": { "clase": "exito", "salida": { "contiene": "19200 puntos encendidos" } }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "El mismo programa con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 principal.c rellenar.c -o pantalla && ./pantalla",
+      "espera": { "clase": "muere-por", "senal": "SIGSEGV" }
+    },
+    {
+      "id": "instrucciones",
+      "titulo": "Las instrucciones de ese memset",
+      "orden": "gcc -std=c23 -O2 -c rellenar.c && objdump -dr --no-show-raw-insn rellenar.o | tail -n +6",
+      "espera": { "clase": "exito", "salida": { "contiene": "memset-0x4" } }
+    },
+    {
+      "id": "autonomo",
+      "titulo": "Avisar a GCC de que no hay biblioteca detrás",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -ffreestanding -c rellenar.c && gcc -std=c23 -O2 principal.c rellenar.o -o pantalla && ./pantalla",
+      "espera": { "clase": "exito", "salida": { "contiene": "19200 puntos encendidos" } }
+    },
+    {
+      "id": "con-clang",
+      "titulo": "El mismo programa con Clang y -O2",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 principal.c rellenar.c -o pantalla && ./pantalla",
+      "espera": { "clase": "exito", "salida": { "contiene": "19200 puntos encendidos" } }
+    },
+    {
+      "id": "con-restrict",
+      "titulo": "Un memcpy con restrict, compilado con GCC y -O2",
+      "orden": "gcc -std=c23 -O2 -c copiar.c && objdump -dr --no-show-raw-insn copiar.o | grep PLT32; sed 's/restrict //g' copiar.c > sin.c && gcc -std=c23 -O2 -c sin.c && echo \"sin restrict: $(objdump -dr sin.o | grep -c PLT32) llamadas\"",
+      "espera": { "clase": "exito", "salida": { "contiene": "sin restrict: 0 llamadas" } }
+    }
+  ],
+  "determinista": true
+}

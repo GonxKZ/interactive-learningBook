@@ -1,0 +1,32 @@
+{
+  "id": "sin-sistema-operativo/copia",
+  "titulo": "Copiar una caja de partículas en un Cortex-M4 sin biblioteca",
+  "archivos": ["copia.c"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar para un Cortex-M4, sin ningún aviso",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c copia.c && echo 'copia.o, sin avisos'",
+      "espera": { "clase": "exito", "salida": { "contiene": "copia.o, sin avisos" } }
+    },
+    {
+      "id": "enlazar",
+      "titulo": "Enlazar",
+      "orden": "ld.lld -e guardar copia.o -o copia.elf",
+      "espera": { "clase": "no-enlaza", "diagnostico": "undefined symbol: __aeabi_memcpy4" }
+    },
+    {
+      "id": "instrucciones",
+      "titulo": "Las instrucciones que ha escrito el compilador",
+      "orden": "llvm-objdump -dr copia.o",
+      "espera": { "clase": "exito", "salida": { "contiene": "__aeabi_memcpy4" } }
+    },
+    {
+      "id": "umbral",
+      "titulo": "Desde qué tamaño llama a otra función",
+      "orden": "for n in 1 2 4 8 9 16 32; do sed \"s/\\[32\\]/[$n]/\" copia.c > otra.c && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Os -ffreestanding -c otra.c && echo \"$n particulas, $((8 * n)) bytes: $(llvm-nm -u otra.o | sed 's/^ *U //' | grep . || echo 'no llama a nadie')\"; done",
+      "espera": { "clase": "exito", "salida": { "contiene": "9 particulas, 72 bytes: __aeabi_memcpy4" } }
+    }
+  ],
+  "determinista": true
+}

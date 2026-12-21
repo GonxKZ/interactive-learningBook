@@ -1,0 +1,54 @@
+{
+  "id": "sin-sistema-operativo/copia",
+  "huella": "d6a413a555ba872098f0b346768bcfb2f359d5020d089c042e9679c5eb1bc52c",
+  "huellas": {
+    "manifiesto": "27bd890054f4732815e6b41e0512e366c565de1656b26777f644ac88f269c4ff",
+    "archivos": [
+      {
+        "nombre": "copia.c",
+        "huella": "af1c5367a56bd79818abf24bf3e4bd0f8ce3e0e180e73e06f229556aa584811a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:08.403Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c copia.c && echo 'copia.o, sin avisos'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "copia.o, sin avisos\n",
+      "errores": ""
+    },
+    {
+      "id": "enlazar",
+      "orden": "ld.lld -e guardar copia.o -o copia.elf",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ld.lld: error: undefined symbol: __aeabi_memcpy4\n>>> referenced by copia.c\n>>>               copia.o:(guardar)\n"
+    },
+    {
+      "id": "instrucciones",
+      "orden": "llvm-objdump -dr copia.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\ncopia.o:\tfile format elf32-littlearm\n\nDisassembly of section .text:\n\n00000000 <guardar>:\n       0: b580         \tpush\t{r7, lr}\n       2: f44f 7280    \tmov.w\tr2, #0x100\n       6: f7ff fffe    \tbl\t0x6 <guardar+0x6>       @ imm = #-0x4\n\t\t\t00000006:  R_ARM_THM_CALL\t__aeabi_memcpy4\n       a: bd80         \tpop\t{r7, pc}\n",
+      "errores": ""
+    },
+    {
+      "id": "umbral",
+      "orden": "for n in 1 2 4 8 9 16 32; do sed \"s/\\[32\\]/[$n]/\" copia.c > otra.c && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Os -ffreestanding -c otra.c && echo \"$n particulas, $((8 * n)) bytes: $(llvm-nm -u otra.o | sed 's/^ *U //' | grep . || echo 'no llama a nadie')\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 particulas, 8 bytes: no llama a nadie\n2 particulas, 16 bytes: no llama a nadie\n4 particulas, 32 bytes: no llama a nadie\n8 particulas, 64 bytes: no llama a nadie\n9 particulas, 72 bytes: __aeabi_memcpy4\n16 particulas, 128 bytes: __aeabi_memcpy4\n32 particulas, 256 bytes: __aeabi_memcpy4\n",
+      "errores": ""
+    }
+  ]
+}

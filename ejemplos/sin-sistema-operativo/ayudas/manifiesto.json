@@ -1,0 +1,26 @@
+{
+  "id": "sin-sistema-operativo/ayudas",
+  "titulo": "Qué funciones llama el compilador sin que nadie se lo pida",
+  "archivos": ["ayudas.c"],
+  "pasos": [
+    {
+      "id": "cortex-m4",
+      "titulo": "En un Cortex-M4 con unidad de coma flotante",
+      "orden": "clang --target=thumbv7em-none-eabihf -mcpu=cortex-m4 -std=c23 -Os -ffreestanding -c ayudas.c && llvm-objdump -dr ayudas.o | awk '/>:/ { f = $2 } /R_ARM/ { print f, $NF }'",
+      "espera": { "clase": "exito", "salida": { "contiene": "<sumar_double>: __aeabi_dadd" } }
+    },
+    {
+      "id": "sin-coma-flotante",
+      "titulo": "En un Cortex-M4 sin ella",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4+nofp -std=c23 -Os -ffreestanding -c ayudas.c && llvm-objdump -dr ayudas.o | awk '/>:/ { f = $2 } /R_ARM/ { print f, $NF }'",
+      "espera": { "clase": "exito", "salida": { "contiene": "<sumar_float>: __aeabi_fadd" } }
+    },
+    {
+      "id": "cortex-m0",
+      "titulo": "En un Cortex-M0, que no tiene instrucción de dividir",
+      "orden": "clang --target=thumbv6m-none-eabi -mcpu=cortex-m0 -std=c23 -Os -ffreestanding -c ayudas.c && llvm-objdump -dr ayudas.o | awk '/>:/ { f = $2 } /R_ARM/ { print f, $NF }'",
+      "espera": { "clase": "exito", "salida": { "contiene": "<dividir32>: __aeabi_uidiv" } }
+    }
+  ],
+  "determinista": true
+}

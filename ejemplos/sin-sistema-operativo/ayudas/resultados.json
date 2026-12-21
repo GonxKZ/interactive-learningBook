@@ -1,0 +1,46 @@
+{
+  "id": "sin-sistema-operativo/ayudas",
+  "huella": "63a3e5de97faa475d5109ce26c80bcf47a7c55eacace524b8d7c0b628e2624a8",
+  "huellas": {
+    "manifiesto": "66a2d75994dadbbfba08b479fa923d699eeb40b646e0854393874d7453d145a8",
+    "archivos": [
+      {
+        "nombre": "ayudas.c",
+        "huella": "f7d2d59c12cc42d087eeddd98f38acf0a46e3669b36976ba93a18d4162590517"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:43.858Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "cortex-m4",
+      "orden": "clang --target=thumbv7em-none-eabihf -mcpu=cortex-m4 -std=c23 -Os -ffreestanding -c ayudas.c && llvm-objdump -dr ayudas.o | awk '/>:/ { f = $2 } /R_ARM/ { print f, $NF }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<vaciar>: __aeabi_memclr4\n<dividir64>: __aeabi_uldivmod\n<sumar_double>: __aeabi_dadd\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-coma-flotante",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4+nofp -std=c23 -Os -ffreestanding -c ayudas.c && llvm-objdump -dr ayudas.o | awk '/>:/ { f = $2 } /R_ARM/ { print f, $NF }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<vaciar>: __aeabi_memclr4\n<dividir64>: __aeabi_uldivmod\n<sumar_float>: __aeabi_fadd\n<sumar_double>: __aeabi_dadd\n",
+      "errores": ""
+    },
+    {
+      "id": "cortex-m0",
+      "orden": "clang --target=thumbv6m-none-eabi -mcpu=cortex-m0 -std=c23 -Os -ffreestanding -c ayudas.c && llvm-objdump -dr ayudas.o | awk '/>:/ { f = $2 } /R_ARM/ { print f, $NF }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<vaciar>: __aeabi_memclr4\n<dividir32>: __aeabi_uidiv\n<dividir64>: __aeabi_uldivmod\n<multiplicar64>: __aeabi_lmul\n<sumar_float>: __aeabi_fadd\n<sumar_double>: __aeabi_dadd\n",
+      "errores": ""
+    }
+  ]
+}

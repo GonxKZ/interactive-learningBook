@@ -367,7 +367,7 @@ La llamada `heap-buffer-overflow` y la línea `desborda.c:8` son todo lo que nec
 
 El programa del principio enseñaba una dirección que lleva a dos marcos. También se puede hacer al revés, que dos direcciones lleven al mismo marco. Basta con escribir el mismo número en dos líneas.
 
-Para pedírselo a Linux se usa `mmap`, la llamada que añade una zona al espacio de direcciones. Este programa crea con `memfd_create` un archivo que vive solo en la memoria, le da el tamaño de una página con `ftruncate` y pide dos veces que esa página aparezca en su espacio.
+Para pedírselo a Linux se usa `mmap`, la llamada que añade una zona al espacio de direcciones <F id="03-especificacion-2025-man-man2_mmap" en="DESCRIPTION" />. Este programa crea con `memfd_create` un archivo que vive solo en la memoria, le da el tamaño de una página con `ftruncate` y pide dos veces que esa página aparezca en su espacio.
 
 <Codigo ejemplo="memoria-virtual/dos-direcciones" archivo="doble.c" resalta="9-11" />
 

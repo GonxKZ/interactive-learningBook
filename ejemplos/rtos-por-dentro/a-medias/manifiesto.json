@@ -41,6 +41,15 @@
       }
     },
     {
+      "id": "olvida-clang",
+      "titulo": "El mismo cambio, compilado con Clang y -O2",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 turnos.c olvida.s -o olvida-clang && exec ./olvida-clang",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
       "id": "ensamblador",
       "titulo": "Dónde guarda cada función su n, con -O2",
       "orden": "gcc -std=c23 -O2 -c turnos.c && objdump -d -M intel --no-show-raw-insn turnos.o | grep -E '^[0-9a-f]+ <(im)?pares>|[^r]ebx|jne'",

@@ -56,11 +56,13 @@ Pruébalo con dos funciones que se van cediendo el turno:
   <Opcion salida="0 2 4 1 3 5">`0 2 4 1 3 5`, primero una entera y luego la otra</Opcion>
   <Opcion salida="0 1 2 3 4 5 fin">`0 1 2 3 4 5 fin`</Opcion>
   <Respuesta>
+
+  <Salida ejemplo="rtos-por-dentro/a-medias" paso="ejecutar" />
+
   Cada `n` sigue donde estaba cuando su función vuelve a tener el procesador. Nadie ha empezado de nuevo, porque nadie había terminado.
+
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="rtos-por-dentro/a-medias" paso="ejecutar" />
 
 `impares` es un bucle infinito y `main` termina igual. Cuando `pares` acaba su cuenta, cambia a la pila de `main`, y de `impares` no se vuelve a acordar nadie. Se queda para siempre dentro de una llamada a `cambiar`.
 
@@ -84,19 +86,25 @@ La compilas con el mismo `turnos.c`, sin optimizar, y acierta:
   <Opcion salida="0 1 3 5 7 9 11">`0`, y después impares sin parar</Opcion>
   <Opcion>Nada, porque se estrella en el primer cambio</Opcion>
   <Respuesta>
+
+  <Salida ejemplo="rtos-por-dentro/a-medias" paso="olvida-optimizado" />
+
   Con `-O2`, el compilador ya no guarda `n` en la pila. La guarda en un registro, y las dos funciones han elegido el mismo.
+
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="rtos-por-dentro/a-medias" paso="olvida-optimizado" />
 
 Mira dónde ha puesto GCC la `n` de cada una:
 
 <Salida ejemplo="rtos-por-dentro/a-medias" paso="ensamblador" />
 
-Las dos están en `ebx`, la mitad baja de `rbx`. El compilador hizo bien al elegirlo, porque es un registro preservado y confiaba en que `cambiar` se lo devolviera como estaba. Al no guardarlo nadie, dos variables de dos funciones se han convertido en una sola. `pares` escribe el 0, suma dos y cede. `impares` pone un 1 encima, lo escribe, suma dos y cede. `pares` se encuentra un 3 donde había dejado un 2, y desde ahí todo es impar. Tampoco para nunca: el compilador ha traducido `n < 6` por «repite mientras no sea exactamente 6» (`cmp` y `jne`), que da lo mismo contando de dos en dos desde cero, y un número impar no pasa por el 6.
+Las dos están en `ebx`, la mitad baja de `rbx`. El compilador hizo bien al elegirlo, porque es un registro preservado y confiaba en que `cambiar` se lo devolviera como estaba. Al no guardarlo nadie, dos variables de dos funciones se han convertido en una sola. `pares` escribe el 0, suma dos y cede. `impares` pone un 1 encima, lo escribe, suma dos y cede. `pares` se encuentra un 3 donde había dejado un 2, y desde ahí todo es impar. Y además no para, porque el compilador ha traducido `n < 6` por «repite mientras no sea exactamente 6» (`cmp` y `jne`), que da lo mismo contando de dos en dos desde cero, y un número impar no pasa por el 6.
 
-<Epi c="observacion">Con Clang 21 y las mismas opciones sale otra cosa, y con `-O0` acierta todo el mundo.</Epi> Es un error que se esconde en las pruebas y aparece en la versión optimizada, la que se graba en el aparato. Los registros que hay que guardar los dice la convención de llamada, y mirar qué registros usa hoy tu programa no sirve.
+Clang 21 reparte los registros de otra manera. En `rbx` guarda `pares` la dirección del texto que le pasa a `printf`, y ahí mismo lleva `impares` su cuenta. Cuando `pares` vuelve, `printf` recibe un 1 donde esperaba una dirección:
+
+<Salida ejemplo="rtos-por-dentro/a-medias" paso="olvida-clang" />
+
+El mismo descuido acierta sin optimizar, cuenta mal con un compilador y se estrella con otro. Se esconde en las pruebas y aparece en la versión optimizada, la que se graba en el aparato. Los registros que hay que guardar los dice la convención de llamada, y mirar qué registros usa hoy tu programa no sirve.
 
 <Nota titulo="¿Y los registros de coma flotante?">
 
@@ -120,7 +128,7 @@ FreeRTOS, el sistema que nos va a acompañar en este capítulo, hace lo mismo. P
 
 Una función con su pila propia y su turno es una <T id="tarea" adelanto="una función con su propia pila, que se puede dejar a medias y retomar después">tarea</T>. Dos consecuencias salen directamente de cómo ha nacido:
 
-- No puede terminar. El cero que hay encima de su dirección ocupa el lugar en el que una función corriente tendría a dónde volver. Si `impares` ejecutara `return`, saltaría a la dirección 0. Por eso el cuerpo de una tarea es un bucle sin fin, y la guía de FreeRTOS prohíbe que contenga un `return` <F id="barry-2024-mastering-freertos" en="§4.2, p. 49" />. Si una tarea sobra, se lo dice al planificador para que la borre.
+- No puede terminar. El cero que hay encima de su dirección ocupa el lugar en el que una función corriente tendría a dónde volver. Si `impares` ejecutara `return`, saltaría a la dirección 0. Por eso el cuerpo de una tarea es un bucle sin fin, y la guía de FreeRTOS prohíbe que contenga un `return` <F id="barry-2024-mastering-freertos" en="§4.2, p. 49" />. Cuando una tarea sobra, pide que la borren.
 - El mismo código sirve para varias tareas. Cada una tiene su pila, así que tiene su copia de las variables automáticas. Las `static`, en cambio, las comparten todas <F id="barry-2024-mastering-freertos" en="§4.2, p. 49" />.
 
 <Nota titulo="Tarea, hilo, proceso">
@@ -139,16 +147,18 @@ La biblioteca de C de Linux trae este mismo mecanismo hecho. `swapcontext(&aqui,
 
 <Codigo ejemplo="rtos-por-dentro/cuanto-cuesta" archivo="cuanto.c" region="con-glibc" />
 
-<Predice id="cuanto-mas-lento" pregunta="Las dos funciones guardan y recuperan más o menos los mismos registros. ¿Cuánto más tarda la de la biblioteca?">
-  <Opcion>Tardan casi lo mismo</Opcion>
-  <Opcion>El doble o el triple, porque guarda más cosas</Opcion>
-  <Opcion correcta>Más de cincuenta veces más</Opcion>
+<Predice id="cuanto-mas-lento" pregunta="Las dos funciones guardan y recuperan más o menos los mismos registros. ¿Cuántas veces más tarda la de la biblioteca?">
+  <Opcion>Ninguna, tardan casi lo mismo</Opcion>
+  <Opcion>Dos o tres, porque guarda más cosas</Opcion>
+  <Opcion correcta>Más de cincuenta veces</Opcion>
   <Respuesta>
-  Los registros son una parte muy pequeña de la diferencia. Mira primero los tiempos y después de dónde salen.
+
+  <Salida ejemplo="rtos-por-dentro/cuanto-cuesta" paso="medir" />
+
+  Los registros son una parte muy pequeña de la diferencia. La otra parte se ve contando otra cosa.
+
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="rtos-por-dentro/cuanto-cuesta" paso="medir" />
 
 <Epi c="observacion">En este Ryzen 9 8945HS, cada cambio a mano cuesta entre 8 y 10 ns, y cada `swapcontext` de glibc 2.43, algo más de 500.</Epi> Para averiguar en qué se van, `strace` cuenta las veces que un programa le pide algo al sistema operativo. Con mil idas y vueltas por tanda hay diez mil cambios con cada función:
 
@@ -160,7 +170,7 @@ En un microcontrolador no hay frontera que cruzar. El programa y quien reparte e
 
 ## Quién va después
 
-Hasta ahora cada función nombra a la que va detrás. Con dos se puede llevar. Con siete, cada una tendría que saber qué están haciendo las otras seis. Hace falta alguien que lleve la lista y decida, y así las tareas pueden limitarse a decir que ya no necesitan el procesador.
+Hasta ahora cada función nombra a la que va detrás. Con dos se puede llevar. Con siete, cada una tendría que saber qué están haciendo las otras seis. Hace falta un <T id="planificador" adelanto="quien decide qué tarea corre en cada momento">planificador</T> que lleve la lista y decida, y así las tareas pueden limitarse a decir que ya no necesitan el procesador.
 
 Para eso hay que saber tres cosas de cada tarea, además de dónde está su pila:
 
@@ -248,7 +258,7 @@ La primera parte no se puede apagar, y tiene un filo:
 
 <Instrumento id="ins-planificador-de-juguete" escena="inanicion" />
 
-La tarea de prioridad alta no espera nunca nada, así que siempre está lista. Las de abajo no corren, ni un poco ni de vez en cuando. No corren. Una tarea urgente solo cabe en un RTOS si pasa casi todo el tiempo bloqueada, esperando el aviso que la hace urgente. Las que siempre tienen algo que calcular van abajo del todo, con la inactiva.
+La tarea de prioridad alta no espera nunca nada, así que siempre está lista, y las de abajo no llegan a correr ni una vez. Una tarea urgente solo cabe en un RTOS si pasa casi todo el tiempo bloqueada, esperando el aviso que la hace urgente. Las que siempre tienen algo que calcular van abajo del todo, con la inactiva.
 
 ## El cambio en un Cortex-M4, instrucción a instrucción
 
@@ -288,7 +298,7 @@ Así han quedado las dos en la memoria:
 
 <Lamina id="lam-cambio-de-tarea-cortex-m" recorrido="tercer-tic" />
 
-Y los tres que participan, en el tiempo:
+Y esto es lo mismo puesto en el tiempo, con las instrucciones como reloj:
 
 <Secuencia id="sec-cambio-de-tarea" />
 
@@ -336,11 +346,13 @@ La interrupción (otra vez una señal de Linux, que aquí provocamos con `raise`
   <Opcion salida=" 6      manejador: dato listo">El motor, que pasaba por allí</Opcion>
   <Opcion>Nadie, porque en un manejador `dormir` no hace nada</Opcion>
   <Respuesta>
+
+  <Salida ejemplo="rtos-por-dentro/manejador-que-espera" paso="mal" />
+
   `dormir` duerme a la tarea actual. El manejador no es una tarea: no tiene ficha, ni prioridad, ni pila propia. La tarea actual es la que estaba corriendo cuando llegó la interrupción.
+
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="rtos-por-dentro/manejador-que-espera" paso="mal" />
 
 El motor ha perdido los pasos 3, 4, 5 y 6 por una espera que no era suya. En otro momento le habría tocado a otra tarea, y con la inactiva habría sido peor, porque dormir a la que nunca puede dormirse deja al planificador sin nadie a quien elegir.
 
@@ -360,7 +372,7 @@ El motor no pierde un paso.
 
 A esto se le llama aplazar el trabajo de la interrupción, y es la forma habitual de escribir manejadores cuando hay un RTOS.
 
-Hay un detalle en el que se fijan poco quienes empiezan. En esta versión, la lectora corre cuando el motor se duerme, porque es menos urgente. Si fuera más urgente, tendría que entrar nada más acabar el manejador. FreeRTOS no lo hace por su cuenta. Las funciones `FromISR` rellenan una variable, `pxHigherPriorityTaskWoken`, que dice si han despertado a alguien más urgente que la tarea interrumpida, y al final del manejador hay que mirarla y pedir el cambio con `portYIELD_FROM_ISR`. Si te olvidas, no falla nada. La tarea urgente entra igual, pero en el tic siguiente, hasta 10 ms más tarde <F id="barry-2024-mastering-freertos" en="§7.2.4, p. 159" />.
+Hay un detalle fácil de pasar por alto. En esta versión, la lectora corre cuando el motor se duerme, porque es menos urgente. Si fuera más urgente, tendría que entrar nada más acabar el manejador. FreeRTOS no lo hace por su cuenta. Las funciones `FromISR` rellenan una variable, `pxHigherPriorityTaskWoken`, que dice si han despertado a alguien más urgente que la tarea interrumpida, y al final del manejador hay que mirarla y pedir el cambio con `portYIELD_FROM_ISR`. Si te olvidas, no falla nada. La tarea urgente entra igual, pero en el tic siguiente, hasta 10 ms más tarde <F id="barry-2024-mastering-freertos" en="§7.2.4, p. 159" />.
 
 <Nota titulo="Al `recibir` de este ejemplo le falta algo">
 
@@ -387,11 +399,13 @@ La tercera se ve mejor que se cuenta. Este programa reparte 1 KiB en dieciséis 
   <Opcion salida="e pide 8: no hay sitio">No</Opcion>
   <Opcion salida="eeeeeeee">Sí, sobran seis</Opcion>
   <Respuesta>
+
+  <Salida ejemplo="rtos-por-dentro/fragmentacion" paso="ejecutar" />
+
   Los catorce libres están en tres huecos, de 5, 5 y 4 bloques. Los dos ocupados son pequeños y están justo en medio.
+
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="rtos-por-dentro/fragmentacion" paso="ejecutar" />
 
 Eso es la <T id="fragmentacion" adelanto="que la memoria libre esté repartida en huecos tan pequeños que no sirvan para lo que se pide">fragmentación</T>. Un programa que se reinicia cada noche la lleva bien. Un termostato que estará encendido ocho años puede tardar siete en llegar a la petición que no cabe, y no habrá nadie delante para verlo.
 
@@ -415,7 +429,7 @@ Si aun así quieres pedir memoria mientras el programa corre, FreeRTOS trae cinc
 
 <Desarrolla tema="pila-desbordada" />
 
-Repartir la memoria al principio obliga a contestar una pregunta incómoda: ¿cuánta pila necesita cada tarea? Si pones de más, se acaban los 128 KiB del chip. Si pones de menos, la tarea escribe por debajo de su array y no se entera. No hay un sistema operativo que vigile esas páginas. Lo que haya debajo es de otro.
+Repartir la memoria al principio obliga a contestar una pregunta incómoda: ¿cuánta pila necesita cada tarea? Si pones de más, se acaba la memoria del chip. Si pones de menos, la tarea escribe por debajo de su array y no se entera. No hay un sistema operativo que vigile esas páginas. Lo que haya debajo es de otro.
 
 Aquí hay dos tareas con 64 palabras de pila cada una, y la pila de `glotona` está justo encima de la de `prudente`. `prudente` solo cede. `glotona` se llama a sí misma tantas veces como diga `hondura`, vuelve de todas y cede:
 
@@ -430,11 +444,13 @@ Aquí hay dos tareas con 64 palabras de pila cada una, y la pila de `glotona` es
   <Opcion>`glotona`, al volver de las llamadas</Opcion>
   <Opcion correcta>`prudente`, en cuanto le toca correr</Opcion>
   <Respuesta>
+
+  <Salida ejemplo="rtos-por-dentro/desbordada" paso="ejecutar" />
+
   Escribir en el array de al lado no hace saltar ninguna alarma. Lo que ha pisado `glotona` es la dirección de vuelta de `prudente`, que sigue sin haber hecho nada, y que al volver de `cambiar` salta a donde le diga esa basura.
+
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="rtos-por-dentro/desbordada" paso="ejecutar" />
 
 El programa muere con `SIGSEGV` en el último turno de `prudente`. Si te llega este fallo por un depurador, vas a pasar la tarde leyendo el código de la tarea que no ha hecho nada.
 
@@ -445,7 +461,7 @@ Las dos comprobaciones son las que ofrece FreeRTOS con `configCHECK_FOR_STACK_OV
 
 Contar las palabras sin estrenar sirve también para lo contrario, para saber cuánta pila sobra. FreeRTOS lo llama marca de agua (`uxTaskGetStackHighWaterMark`), y es la manera práctica de ajustar los tamaños: se pone de más, se deja correr el aparato con todo lo que pueda pasarle, se mira la marca y se recorta con margen.
 
-Las dos comprobaciones se hacen en cada cambio de tarea, así que lo alargan siempre, también los años en que ninguna pila se desborda. Hay quien las deja puestas solo durante el desarrollo. Si tu chip tiene <T id="mpu">MPU</T>, una región sin permiso de escritura debajo de cada pila hace el mismo trabajo sin gastar tiempo, y además señala a la culpable en el momento de escribir.
+Las dos comprobaciones se hacen en cada cambio de tarea, así que lo alargan siempre, también los años en que ninguna pila se desborda. Si tu chip tiene <T id="mpu">MPU</T>, puedes poner una región sin permiso de escritura debajo de la pila en uso. La excepción salta en el momento de escribir, con la culpable todavía en marcha, y a cambio hay que mover la región en cada cambio de tarea.
 
 ## Lo que añade un sistema operativo grande
 
@@ -480,7 +496,7 @@ En la segunda, cuenta los cambios de una sola visita de la tarea urgente. Entra 
 <Solucion>
 
 1. Con turnos hay un cambio en cada tic, 1000 por segundo, que son 1000 × 5 µs = 5 ms de cada segundo, el 0,5 %. Sin turnos la primera tarea corre siempre y no hay ninguno.
-2. Despierta 100 veces por segundo, y cada vez provoca dos cambios, el de entrar y el de salir. Son 200 más, otro 0,1 %. El error más frecuente es contar uno por visita.
+2. Despierta 100 veces por segundo, y cada vez provoca dos cambios, el de entrar y el de salir. Son 200 más, otro 0,1 %. Es fácil contar uno solo por visita y olvidar la salida.
 3. Con un cambio por tic, hace falta que 5 µs sean la décima parte del periodo, o sea un tic cada 50 µs, 20 000 por segundo. A 1 kHz estás muy lejos. Lo que se gana con un tic más lento es otra cosa, que el chip puede dormir más rato seguido entre dos interrupciones.
 
 </Solucion>
@@ -505,7 +521,7 @@ Suma, para las dos tareas de arriba, lo que trabajan dividido entre cada cuánto
 
 1. Sube el trabajo de la tarea más urgente hasta que iguale su periodo, o acorta el periodo hasta que iguale su trabajo. Desde ese momento siempre está lista. También vale repartir la culpa: si entre las dos de arriba suman todo el tiempo, a la de abajo no le llega nada aunque ninguna de las dos lo ocupe entero.
 2. La única salida es que las de arriba necesiten menos procesador: que trabajen menos en cada visita o que les toque con menos frecuencia. Lo que ayuda en un aparato de verdad es pasar parte de ese trabajo a una tarea de menos prioridad.
-3. No. El tic decide cuándo se mira el reloj y cuándo se turnan las iguales. Entre prioridades distintas no cambia nada, y esta es la confusión más común del ejercicio.
+3. No. El tic decide cuándo se mira el reloj y cuándo se turnan las iguales. A una tarea menos urgente que nunca encuentra un hueco le da igual cada cuánto se mire.
 
 </Solucion>
 
@@ -529,7 +545,7 @@ Una tarea que ha terminado no puede volver con `return`. Necesita una función q
 
 <Salida ejemplo="rtos-por-dentro/tres-por-turnos" paso="ejecutar" />
 
-`terminar` llama a `ceder` y no vuelve, porque nadie cambiará ya a esa pila. En `ceder` hay que comprobar que la elegida no sea la misma que cede. Con `cambiar.s` no pasaría nada por cambiar a uno mismo, salvo que el argumento `cima[turno]` se lee antes de que `cambiar` escriba el valor nuevo, así que volverías a una pila vieja y el programa se iría a cualquier parte. Es el fallo que casi todo el mundo comete en este ejercicio, y aparece cuando solo queda una tarea viva.
+`terminar` llama a `ceder` y no vuelve, porque nadie cambiará ya a esa pila. En `ceder` hay que comprobar que la elegida no sea la misma que cede. Con `cambiar.s` no pasaría nada por cambiar a uno mismo, salvo que el argumento `cima[turno]` se lee antes de que `cambiar` escriba el valor nuevo, así que volverías a una pila vieja y el programa se iría a cualquier parte. El fallo no se ve mientras queden dos tareas vivas, y aparece cuando solo queda una.
 
 </Solucion>
 
@@ -579,7 +595,7 @@ Una posibilidad es esta. El manejador del acelerómetro lee el dato, lo deja en 
 
 Si las posiciones viajan por copia, cada cola necesita sitio para 200 partículas. Si viaja la dirección, hacen falta dos arrays, uno que se calcula mientras el otro se envía, y nadie toca un array que no le hayan pasado.
 
-Cuando el cálculo cuesta 11 ms, llega más trabajo del que se hace. La primera cola se llena, por larga que sea, y el manejador empieza a recibir un «no cabe». Ninguna prioridad lo arregla. Hay que decidir qué se pierde: la muestra más vieja, la más nueva, o la mitad de las partículas. El error habitual es alargar la cola, que retrasa el fallo unos segundos y hace que mientras tanto la pantalla enseñe el pasado.
+Cuando el cálculo cuesta 11 ms, llega más trabajo del que se hace. La primera cola se llena, por larga que sea, y el manejador empieza a recibir un «no cabe». Ninguna prioridad lo arregla. Hay que decidir qué se pierde: la muestra más vieja, la más nueva, o la mitad de las partículas. Alargar la cola parece un arreglo y solo retrasa el fallo unos segundos, en los que se envían posiciones cada vez más viejas.
 
 </Solucion>
 

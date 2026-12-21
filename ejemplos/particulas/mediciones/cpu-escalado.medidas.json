@@ -1,0 +1,44 @@
+{
+  "id": "particulas/p8-paralela",
+  "huella": "medida-directa-escalado-hilos-2026-12-16",
+  "pregunta": "¿Cómo escalan P8 (escalar) y P9 (AVX-512) de 1 a 8 núcleos físicos y a 16 hilos con SMT para N = 131.072?",
+  "magnitud": "Tiempo por partícula y paso",
+  "unidad": "ns / (partícula · paso)",
+  "variable": "Hilos",
+  "entorno": {
+    "procesador": "AMD Ryzen 9 8945HS (Zen 4, 8 núcleos físicos / 16 hilos SMT)",
+    "sistema": "Linux 7.0.0-48-generic · governor powersave · perfil ACPI low-power",
+    "compilador": "GCC 15.2.0 (g++ -std=c++23 -pthread)",
+    "opciones": "P8: -O2 -ffp-contract=off; P9: -O3 -march=znver4 -ffp-contract=off",
+    "aislamiento": "flock /tmp/estratos-cpu.lock; hilos 0..7 fijados a núcleos físicos 0..7 y 8..15 a sus hermanos SMT",
+    "cargaInicial": 8.88,
+    "fecha": "2026-12-16"
+  },
+  "series": [
+    {
+      "nombre": "P8 (escalar paralelo)",
+      "puntos": [
+        { "x": 1, "repeticiones": [250.724, 251.025, 248.865, 249.802, 253.988] },
+        { "x": 2, "repeticiones": [128.663, 135.251, 134.626, 130.494, 133.256] },
+        { "x": 4, "repeticiones": [69.437, 68.698, 69.065, 69.234, 68.415] },
+        { "x": 8, "repeticiones": [56.207, 81.867, 96.544, 88.172, 70.252] },
+        { "x": 16, "repeticiones": [101.794, 102.275, 106.8, 103.942, 105.172] }
+      ]
+    },
+    {
+      "nombre": "P9 (AVX-512 paralelo)",
+      "puntos": [
+        { "x": 1, "repeticiones": [100.577, 99.485, 98.366, 100.477, 99.993] },
+        { "x": 2, "repeticiones": [55.905, 52.93, 53.534, 52.767, 55.845] },
+        { "x": 4, "repeticiones": [31.182, 49.872, 64.295, 30.928, 39.272] },
+        { "x": 8, "repeticiones": [46.573, 62.512, 43.998, 37.562, 39.554] },
+        { "x": 16, "repeticiones": [98.24, 101.027, 89.189, 96.514, 93.688] }
+      ]
+    }
+  ],
+  "amenazas": [
+    "Carga compartida de la máquina (8,88): con 8 y 16 hilos otros procesos expulsan hilos en la barrera y degradan el tiempo de paso.",
+    "Con 16 hilos los hermanos SMT comparten unidades vectoriales AVX-512 y aumentan las esperas en `std::barrier`.",
+    "El prefijo de histogramas es secuencial dentro de la barrera; en máquina en reposo conviene repetir la curva con 8 y 16 hilos."
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "particulas/gpu-cuda",
+  "titulo": "Versión GPU en CUDA con radix sort estable y comparación con --fmad",
+  "archivos": ["particulas.cu"],
+  "pasos": [
+    {
+      "id": "compilar-exacta",
+      "titulo": "Compilar con --fmad=false para igualar la CPU bit a bit",
+      "orden": "/usr/local/cuda-13.4/bin/nvcc -std=c++20 -O3 -arch=sm_89 --fmad=false -Xcompiler \"-O2 -ffp-contract=off\" particulas.cu -o particulas_gpu",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "huella-exacta",
+      "titulo": "Coincide bit a bit con C, C++ (P1–P9) y TypeScript",
+      "orden": "./particulas_gpu 4096 100 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472"
+        }
+      }
+    },
+    {
+      "id": "compilar-fma",
+      "titulo": "Compilar con el valor por defecto (--fmad=true) para enseñar el desvío",
+      "orden": "/usr/local/cuda-13.4/bin/nvcc -std=c++20 -O3 -arch=sm_89 --fmad=true -Xcompiler \"-O2 -ffp-contract=off\" particulas.cu -o particulas_gpu_fma && ./particulas_gpu_fma 4096 100 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0d29c14e7972b9c9af7b86d17eff9bd7db98867c14b20656459931404c71fb70"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

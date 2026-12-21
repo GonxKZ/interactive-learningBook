@@ -1,0 +1,25 @@
+{
+  "id": "particulas/p4-sin-saltos",
+  "titulo": "P4: selección del acumulador sin saltos en corte y paredes",
+  "archivos": ["particulas.cpp"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar con -ffp-contract=off",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Werror -ffp-contract=off particulas.cpp -o p4",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "huella",
+      "titulo": "Coincide bit a bit con P1",
+      "orden": "./p4 4096 100 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

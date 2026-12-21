@@ -575,7 +575,7 @@ En el capítulo anterior describiste el contador del aparcamiento como una máqu
 
 La línea 4 es una <Define id="enumeracion">enumeración</Define>. `enum suceso` es un tipo cuyos valores tienen nombre, y por dentro son números. <Epi c="norma">Si no se dice otra cosa, el primero vale 0 y cada uno de los demás, uno más que el anterior</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.3, párr. 10" />, así que `ENTRA` es 1 y `SALE`, 2. Al imprimirlos con `%d` salen esos números, porque los nombres se quedan en el código fuente.
 
-`switch (s)` mira el valor de `s` y salta a la línea del `case` que lo lleva. A partir de ahí sigue hacia abajo, y `break` lo saca del `switch`. En las líneas 18 y 19 hay dos `case` seguidos, y los dos acaban en el mismo `break`. Es la decisión que en el primer dibujo del aparcamiento no había tomado nadie, y ahora está escrita. Si uno entra y otro sale a la vez, no cambia nada.
+`switch (s)` mira el valor de `s` y salta a la línea del `case` que lo lleva. A partir de ahí sigue hacia abajo, y `break` lo saca del `switch`. En las líneas 18 y 19 hay dos `case` seguidos, y los dos acaban en el mismo `break`. Es el caso que en la primera regla del letrero no había escrito nadie, y ahora está escrito. Si uno entra y otro sale a la vez, no cambia nada.
 
 Vamos a romperlo. Quitamos el `break` de `ENTRA` y nada más.
 

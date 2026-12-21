@@ -9,11 +9,14 @@ import type { Codificacion } from '#aplicacion/documentos/respuesta.ts';
 const enBrotli = promisify(brotliCompress);
 const enGzip = promisify(gzip);
 
-/** La 11 comprime algo más y tarda muchísimo más. */
-const CALIDAD_DE_BROTLI = 9;
+/**
+ * Con las páginas del libro, la 5 deja lo mismo que la 9 (de cada 3,3 bytes, uno) y tarda la cuarta parte.
+ * La 11 llega a 3,7 y tarda veinte veces más.
+ */
+const CALIDAD_DE_BROTLI = 5;
 
 function comprimir(bytes: Uint8Array, codificacion: Codificacion): Promise<Uint8Array> {
-  if (codificacion === 'gzip') return enGzip(bytes, { level: 9 });
+  if (codificacion === 'gzip') return enGzip(bytes);
   return enBrotli(bytes, {
     params: {
       [constants.BROTLI_PARAM_QUALITY]: CALIDAD_DE_BROTLI,

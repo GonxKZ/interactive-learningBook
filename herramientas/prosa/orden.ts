@@ -2,9 +2,8 @@
  * La orden `pnpm prosa`: busca los archivos, lee su texto visible, lo revisa y cuenta lo que encuentra.
  * Devuelve la salida y el código de salida en vez de escribirlos, para poder probarla sin procesos.
  */
-import { DESCRIPCIONES } from '#dominio/prosa/catalogo.ts';
+import { DESCRIPCIONES, revisarConTodas } from '#dominio/prosa/catalogo.ts';
 import type { Documento, Hallazgo } from '#dominio/prosa/documento.ts';
-import { revisar } from '#dominio/prosa/revisar.ts';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -68,7 +67,7 @@ function lugarDelFallo(fallo: unknown): number {
 function revisarArchivo(ruta: string, raiz: string, terminos: ReadonlySet<string>): Revisado {
   const fuente = readFileSync(resolve(raiz, ruta), 'utf8');
   try {
-    return { ruta, fuente, hallazgos: revisar(leerDocumento(ruta, fuente), { terminos }) };
+    return { ruta, fuente, hallazgos: revisarConTodas(leerDocumento(ruta, fuente), terminos) };
   } catch (fallo) {
     const inicio = lugarDelFallo(fallo);
     const hallazgo: Hallazgo = {

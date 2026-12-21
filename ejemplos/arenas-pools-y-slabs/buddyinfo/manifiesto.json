@@ -7,23 +7,12 @@
   "pasos": [
     {
       "id": "ver",
-      "titulo": "Las columnas de buddyinfo",
-      "orden": "cat /proc/buddyinfo",
+      "titulo": "Las columnas de buddyinfo, y lo que suman",
+      "orden": "gcc -std=c23 -Wall -Wextra leer.c -o leer && cat /proc/buddyinfo > foto && cat foto && ./leer foto",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "Normal"
-        }
-      }
-    },
-    {
-      "id": "sumar",
-      "titulo": "Cuánta memoria es",
-      "orden": "gcc -std=c23 -Wall -Wextra leer.c -o leer && ./leer",
-      "espera": {
-        "clase": "exito",
-        "salida": {
-          "contiene": "MiB"
+          "contiene": "en bloques de 2 MiB o más"
         }
       }
     }

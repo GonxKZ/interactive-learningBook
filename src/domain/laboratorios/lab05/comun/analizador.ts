@@ -1,0 +1,1896 @@
+/**
+ * El analizador de declaraciones de C23 y C++23: un descenso recursivo, una función por regla de la
+ * gramática de N4950 [dcl.decl] y de N3220 §6.7.
+ *
+ * Lee una o varias sentencias y devuelve su árbol, los errores con su sitio y los pasos que ha dado, uno
+ * por idea: «lee `int`», «abre un paréntesis que agrupa», «aplica el `*` pendiente». Con esos pasos el
+ * laboratorio enseña al analizador trabajando.
+ *
+ * Igual que un compilador, necesita saber qué nombra cada identificador para decidir qué está leyendo:
+ * `T * x;` es una declaración si `T` es un tipo y una multiplicación si es una variable. Por eso lleva la
+ * cuenta de lo que se va declarando, y conoce algunos nombres de la biblioteca estándar.
+ *
+ * Fuera de su alcance, y lo dice con un error en su sitio: el preprocesador, el interior de las lambdas,
+ * `new` y `delete`, los espacios de nombres con nombre, las funciones de conversión y las
+ * especializaciones explícitas.
+ */
+import type {
+  Calificador,
+  ClaveDeClase,
+  Declarador,
+  DeclaradorCompleto,
+  DeclaradorFuncion,
+  DeclaradorNombre,
+  Definicion,
+  Especificador,
+  Expresion,
+  IdDeTipo,
+  IdNodo,
+  Inicializador,
+  Nodo,
+  NodoBase,
+  Noexcept,
+  Parametro,
+  ParametroDePlantilla,
+  Sentencia,
+  ValorDeReferencia,
+} from './arbol.ts';
+import { nombreDeLaBiblioteca } from './biblioteca.ts';
+import type { ClaseDeNombre } from './biblioteca.ts';
+import { lineaYColumna, tokenizar } from './lexico.ts';
+import type { ErrorDeAnalisis, Lenguaje, Simbolo } from './lexico.ts';
+
+export type ClaseDePaso =
+  | 'especificador'
+  | 'abre-grupo'
+  | 'prefijo'
+  | 'nombre'
+  | 'hueco'
+  | 'abre-parametros'
+  | 'separador'
+  | 'cierra-parametros'
+  | 'retorno-final'
+  | 'array'
+  | 'aplica-prefijo'
+  | 'cierra-grupo'
+  | 'fin-de-declarador'
+  | 'inicializador'
+  | 'definicion'
+  | 'requisito'
+  | 'fin-de-sentencia'
+  | 'expresion'
+  | 'alias'
+  | 'plantilla'
+  | 'parametro-de-plantilla'
+  | 'cierra-plantilla'
+  | 'abre-clase'
+  | 'cierra-clase'
+  | 'etiqueta'
+  | 'error';
+
+/** Una idea del análisis: qué se ha hecho, sobre qué nodo y con qué símbolos, leídos en este paso. */
+export interface Paso {
+  readonly clase: ClaseDePaso;
+  readonly nodo: IdNodo | null;
+  readonly simbolos: readonly number[];
+}
+
+/** En qué paso empieza un nodo y en cuál queda terminado. */
+export interface Momento {
+  readonly abre: number;
+  readonly cierra: number;
+}
+
+/** Un nodo que un error dejó a medio leer. */
+export interface NodoAbierto {
+  readonly id: IdNodo;
+  readonly padre: IdNodo | null;
+  readonly desde: number;
+  readonly hasta: number;
+  readonly simbolos: readonly number[];
+}
+
+export interface Analisis {
+  readonly texto: string;
+  readonly lenguaje: Lenguaje;
+  /** Termina en el símbolo `fin`. Un `>>` que cierra dos listas de plantilla aparece partido en dos. */
+  readonly simbolos: readonly Simbolo[];
+  /** Las sentencias que se han podido leer enteras. */
+  readonly sentencias: readonly Sentencia[];
+  readonly nodos: Readonly<Record<IdNodo, Nodo>>;
+  readonly padres: Readonly<Record<IdNodo, IdNodo | null>>;
+  readonly momentos: Readonly<Record<IdNodo, Momento>>;
+  readonly abiertos: readonly NodoAbierto[];
+  /** De cada símbolo, el nodo que lo ha leído; `null` si nadie, porque un error lo saltó. */
+  readonly duenoDe: readonly (IdNodo | null)[];
+  readonly pasos: readonly Paso[];
+  readonly errores: readonly ErrorDeAnalisis[];
+}
+
+/** Un error de sintaxis: detiene la sentencia, que se salta hasta su `;`. */
+class FalloDeSintaxis extends Error {
+  readonly error: ErrorDeAnalisis;
+  constructor(error: ErrorDeAnalisis) {
+    super(error.mensaje);
+    this.error = error;
+  }
+}
+
+interface Marco {
+  readonly id: IdNodo;
+  readonly padre: IdNodo | null;
+  desde: number;
+  hasta: number;
+  readonly propios: number[];
+}
+
+/** Lo que se ha medido de un nombre sin leerlo: dónde acaba (posición absoluta) y qué es. */
+interface NombreMedido {
+  readonly fin: number;
+  readonly texto: string;
+  readonly clase: ClaseDeNombre | null;
+}
+
+/** Cómo puede ser un declarador: con nombre, sin él (un tipo) o de las dos maneras (un parámetro). */
+type Modo = 'con-nombre' | 'sin-nombre' | 'cualquiera';
+
+interface Opciones {
+  /** Detrás puede venir un inicializador entre paréntesis, que se confunde con unos parámetros. */
+  readonly inicializable: boolean;
+  /** Puede llevar retorno final: no está dentro de un paréntesis ni detrás de un `*` o un `&`. */
+  readonly conRetornoFinal: boolean;
+}
+
+const CALIFICADORES = new Set(['const', 'volatile', 'restrict', '_Atomic']);
+const TIPOS_SIMPLES = new Set([
+  'void',
+  'bool',
+  '_Bool',
+  'char',
+  'char8_t',
+  'char16_t',
+  'char32_t',
+  'wchar_t',
+  'short',
+  'int',
+  'long',
+  'signed',
+  'unsigned',
+  'float',
+  'double',
+  '_BitInt',
+  '_Complex',
+]);
+const ALMACENAMIENTO = new Set(['static', 'extern', 'thread_local', '_Thread_local', 'mutable', 'register']);
+const SUELTOS = new Set([
+  'typedef',
+  'inline',
+  'virtual',
+  'explicit',
+  'constexpr',
+  'consteval',
+  'constinit',
+  'friend',
+  '_Noreturn',
+]);
+const CLAVES = new Set(['struct', 'class', 'union', 'enum']);
+const ETIQUETAS = new Set(['public', 'private', 'protected']);
+const MOLDES = new Set(['static_cast', 'const_cast', 'reinterpret_cast', 'dynamic_cast']);
+const NO_ANALIZADAS = new Set(['new', 'delete', 'throw', 'co_await', 'co_yield', 'typeid', 'namespace', 'asm']);
+
+/** Precedencia de los operadores binarios ([expr.compound]): cuanto más alta, más fuerte. */
+const PRECEDENCIA: Readonly<Record<string, number>> = {
+  '||': 1,
+  '&&': 2,
+  '|': 3,
+  '^': 4,
+  '&': 5,
+  '==': 6,
+  '!=': 6,
+  '<': 7,
+  '>': 7,
+  '<=': 7,
+  '>=': 7,
+  '<=>': 8,
+  '<<': 9,
+  '>>': 9,
+  '+': 10,
+  '-': 10,
+  '*': 11,
+  '/': 11,
+  '%': 11,
+  '.*': 12,
+  '->*': 12,
+};
+const ASIGNACIONES = new Set(['=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>=']);
+const UNARIOS = new Set(['+', '-', '!', '~', '*', '&', '++', '--']);
+/** Lo que puede empezar el operando de un molde de C: si tras `(tipo)` viene otra cosa, no es un molde. */
+const EMPIEZAN_OPERANDO = new Set(['(', '{', '+', '-', '!', '~', '*', '&', '++', '--']);
+
+const CIERRES: Readonly<Record<string, string>> = { '(': ')', '[': ']', '{': '}', '<': '>' };
+
+function calificador(palabra: string): Calificador {
+  if (palabra === 'volatile' || palabra === 'restrict' || palabra === '_Atomic') return palabra;
+  return 'const';
+}
+
+/** Quita los argumentos de plantilla de un nombre: `S<int>::tipo` pasa a `S::tipo`. */
+function sinArgumentos(nombre: string): string {
+  let resultado = '';
+  let profundidad = 0;
+  for (const caracter of nombre) {
+    if (caracter === '<') profundidad += 1;
+    else if (caracter === '>') profundidad = Math.max(0, profundidad - 1);
+    else if (profundidad === 0) resultado += caracter;
+  }
+  return resultado.replace(/^::/u, '').replace(/\s+/gu, '');
+}
+
+class Analizador {
+  readonly simbolos: Simbolo[];
+  readonly nodos: Record<IdNodo, Nodo> = {};
+  readonly padres: Record<IdNodo, IdNodo | null> = {};
+  readonly momentos: Record<IdNodo, Momento> = {};
+  readonly abiertos: NodoAbierto[] = [];
+  readonly duenoDe: (IdNodo | null)[];
+  readonly pasos: Paso[] = [];
+  readonly errores: ErrorDeAnalisis[];
+  private readonly texto: string;
+  private readonly lenguaje: Lenguaje;
+  private posicion = 0;
+  private contador = 0;
+  private ultimoPaso = 0;
+  private readonly pila: Marco[] = [];
+  private readonly abiertoEn = new Map<IdNodo, number>();
+  private readonly ambitos: Map<string, ClaseDeNombre>[] = [new Map()];
+  private readonly espaciosUsados: string[] = [];
+  private claseActual: string | null = null;
+  /** Dentro de `<…>`, un `>` cierra la lista y no compara. */
+  private dentroDeAngulos = false;
+
+  constructor(texto: string, lenguaje: Lenguaje) {
+    this.texto = texto;
+    this.lenguaje = lenguaje;
+    const { simbolos, errores } = tokenizar(texto, lenguaje);
+    this.simbolos = [...simbolos];
+    this.errores = [...errores];
+    this.duenoDe = simbolos.map(() => null);
+  }
+
+  // ─── El cursor ──────────────────────────────────────────────────────────────────────────────
+
+  private mirar(adelante = 0): Simbolo {
+    const indice = Math.max(0, Math.min(this.posicion + adelante, this.simbolos.length - 1));
+    return this.simbolos[indice] ?? { clase: 'fin', texto: '', desde: this.texto.length, hasta: this.texto.length };
+  }
+
+  /** ¿Hay aquí, `adelante` símbolos más allá, este signo o esta palabra? Nunca confunde una cadena. */
+  private es(texto: string, adelante = 0): boolean {
+    const simbolo = this.mirar(adelante);
+    return simbolo.texto === texto && (simbolo.clase === 'signo' || simbolo.clase === 'palabra');
+  }
+
+  private alFinal(): boolean {
+    return this.mirar().clase === 'fin';
+  }
+
+  /** Lee el símbolo actual y se lo atribuye al nodo abierto más interno. */
+  private consumir(): number {
+    const indice = this.posicion;
+    const simbolo = this.mirar();
+    if (simbolo.clase === 'fin') throw this.fallo('El texto se acaba antes de tiempo.', simbolo);
+    const arriba = this.pila.at(-1);
+    if (arriba !== undefined) {
+      arriba.propios.push(indice);
+      this.duenoDe[indice] = arriba.id;
+    }
+    for (const marco of this.pila) {
+      marco.desde = Math.min(marco.desde, simbolo.desde);
+      marco.hasta = Math.max(marco.hasta, simbolo.hasta);
+    }
+    this.posicion += 1;
+    return indice;
+  }
+
+  private fallo(mensaje: string, simbolo: Simbolo = this.mirar()): FalloDeSintaxis {
+    return new FalloDeSintaxis({ mensaje, desde: simbolo.desde, hasta: simbolo.hasta });
+  }
+
+  private esperar(texto: string, mensaje: string): number {
+    if (texto === '>' && this.es('>>')) this.partirMayorMayor();
+    if (!this.es(texto)) throw this.fallo(mensaje);
+    return this.consumir();
+  }
+
+  /** Cierra una pareja abierta en `apertura`, o explica cuál falta. */
+  private cerrarPareja(apertura: number): number {
+    const abre = this.simbolos[apertura];
+    const signo = abre?.texto ?? '(';
+    const cierre = CIERRES[signo] ?? ')';
+    const { linea, columna } = lineaYColumna(this.texto, abre?.desde ?? 0);
+    return this.esperar(
+      cierre,
+      `Falta el \`${cierre}\` que cierra el \`${signo}\` de la línea ${linea}, columna ${columna}.`,
+    );
+  }
+
+  /** `>>` al cerrar dos listas de plantilla son dos `>` ([temp.names] ¶4). */
+  private partirMayorMayor(): void {
+    const doble = this.mirar();
+    const primero: Simbolo = { clase: 'signo', texto: '>', desde: doble.desde, hasta: doble.desde + 1 };
+    const segundo: Simbolo = { clase: 'signo', texto: '>', desde: doble.desde + 1, hasta: doble.hasta };
+    this.simbolos.splice(this.posicion, 1, primero, segundo);
+    this.duenoDe.splice(this.posicion, 1, null, null);
+  }
+
+  // ─── Nodos y pasos ──────────────────────────────────────────────────────────────────────────
+
+  private abrir(): Marco {
+    this.contador += 1;
+    const inicio = this.mirar().desde;
+    const marco: Marco = {
+      id: `nodo-${this.contador}`,
+      padre: this.pila.at(-1)?.id ?? null,
+      desde: inicio,
+      hasta: inicio,
+      propios: [],
+    };
+    this.pila.push(marco);
+    this.abiertoEn.set(marco.id, this.pasos.length);
+    return marco;
+  }
+
+  /** Abre un nodo que empieza donde empieza `primero`, que ya está leído y pasa a ser su hijo. */
+  private abrirSobre(primero: Expresion): Marco {
+    const marco = this.abrir();
+    marco.desde = primero.desde;
+    marco.hasta = primero.hasta;
+    this.padres[primero.id] = marco.id;
+    this.abiertoEn.set(marco.id, this.momentos[primero.id]?.abre ?? this.pasos.length);
+    return marco;
+  }
+
+  /** Termina el nodo del marco, que es el más interno, y lo guarda. */
+  private cerrar<N extends Nodo>(marco: Marco, hacer: (base: NodoBase) => N): N {
+    this.pila.pop();
+    const nodo = hacer({ id: marco.id, desde: marco.desde, hasta: marco.hasta, simbolos: marco.propios });
+    const abre = this.abiertoEn.get(marco.id) ?? this.pasos.length;
+    this.nodos[marco.id] = nodo;
+    this.padres[marco.id] = marco.padre;
+    this.momentos[marco.id] = { abre, cierra: Math.max(abre, this.pasos.length - 1) };
+    return nodo;
+  }
+
+  /** Anota un paso con los símbolos leídos desde el anterior. */
+  private paso(clase: ClaseDePaso, nodo: IdNodo | null): void {
+    const simbolos = Array.from({ length: this.posicion - this.ultimoPaso }, (_, i) => this.ultimoPaso + i);
+    this.pasos.push({ clase, nodo, simbolos });
+    this.ultimoPaso = this.posicion;
+  }
+
+  // ─── Los nombres ────────────────────────────────────────────────────────────────────────────
+
+  private buscar(nombre: string): ClaseDeNombre | null {
+    for (let nivel = this.ambitos.length - 1; nivel >= 0; nivel -= 1) {
+      const clase = this.ambitos[nivel]?.get(nombre);
+      if (clase !== undefined) return clase;
+    }
+    const conocido = nombreDeLaBiblioteca(nombre, this.lenguaje);
+    if (conocido !== null) return conocido;
+    for (const espacio of this.espaciosUsados) {
+      const usado = nombreDeLaBiblioteca(`${espacio}::${nombre}`, this.lenguaje);
+      if (usado !== null) return usado;
+    }
+    return null;
+  }
+
+  private declarar(nombre: string, clase: ClaseDeNombre): void {
+    this.ambitos.at(-1)?.set(nombre, clase);
+  }
+
+  /**
+   * Mide sin leerlo el nombre, quizá calificado, que empieza `adelante` símbolos más allá. Sirve para
+   * decidir antes de comprometerse. No se come un `::` seguido de `*`, que es un puntero a miembro.
+   */
+  private medirNombre(adelante: number): NombreMedido | null {
+    let paso = adelante;
+    let texto = '';
+    if (this.es('::', paso)) {
+      texto = '::';
+      paso += 1;
+    }
+    for (;;) {
+      const simbolo = this.mirar(paso);
+      if (simbolo.clase !== 'identificador') return null;
+      texto += simbolo.texto;
+      paso += 1;
+      const clase = this.buscar(sinArgumentos(texto));
+      if (this.es('<', paso) && (clase === 'plantilla' || clase === 'concepto' || clase === 'plantilla-de-valor')) {
+        const cierre = this.saltarAngulos(paso);
+        if (cierre === null) return null;
+        texto += this.texto.slice(this.mirar(paso).desde, this.mirar(cierre - 1).hasta);
+        paso = cierre;
+      }
+      if (this.es('::', paso) && this.mirar(paso + 1).clase === 'identificador') {
+        texto += '::';
+        paso += 1;
+        continue;
+      }
+      return { fin: this.posicion + paso, texto, clase: this.buscar(sinArgumentos(texto)) };
+    }
+  }
+
+  /** Cuántos símbolos hay hasta pasado el `>` que cierra el `<` que hay `adelante`, o `null` si no cierra. */
+  private saltarAngulos(adelante: number): number | null {
+    let angulos = 0;
+    let parentesis = 0;
+    for (let paso = adelante; ; paso += 1) {
+      const simbolo = this.mirar(paso);
+      if (simbolo.clase === 'fin' || (simbolo.clase === 'signo' && ['{', ';'].includes(simbolo.texto))) return null;
+      if (simbolo.clase !== 'signo') continue;
+      if (simbolo.texto === '(' || simbolo.texto === '[') parentesis += 1;
+      else if (simbolo.texto === ')' || simbolo.texto === ']') parentesis -= 1;
+      else if (parentesis === 0 && simbolo.texto === '<') angulos += 1;
+      else if (parentesis === 0 && (simbolo.texto === '>' || simbolo.texto === '>>')) {
+        angulos -= simbolo.texto.length;
+        if (angulos <= 0) return paso + 1;
+      }
+    }
+  }
+
+  /** ¿Empieza aquí, `adelante` símbolos más allá, un tipo o los especificadores de una declaración? */
+  private empiezaEspecificador(adelante = 0): boolean {
+    const simbolo = this.mirar(adelante);
+    if (simbolo.clase === 'palabra') {
+      return (
+        CALIFICADORES.has(simbolo.texto) ||
+        TIPOS_SIMPLES.has(simbolo.texto) ||
+        ALMACENAMIENTO.has(simbolo.texto) ||
+        SUELTOS.has(simbolo.texto) ||
+        CLAVES.has(simbolo.texto) ||
+        ['auto', 'decltype', 'typename', 'typeof', 'typeof_unqual', 'alignas', '_Alignas'].includes(simbolo.texto)
+      );
+    }
+    if (this.es('[', adelante) && this.es('[', adelante + 1)) return true;
+    const nombre = this.medirNombre(adelante);
+    return nombre !== null && (nombre.clase === 'tipo' || nombre.clase === 'plantilla' || nombre.clase === 'concepto');
+  }
+
+  /** ¿Empieza aquí el nombre de un constructor o de un destructor de la clase que se está leyendo? */
+  private empiezaConstructor(): boolean {
+    if (this.claseActual === null) return false;
+    if (this.es('~')) return true;
+    const simbolo = this.mirar();
+    return simbolo.clase === 'identificador' && simbolo.texto === this.claseActual && this.es('(', 1);
+  }
+
+  // ─── Sentencias ─────────────────────────────────────────────────────────────────────────────
+
+  unidad(): Sentencia[] {
+    const sentencias: Sentencia[] = [];
+    while (!this.alFinal()) {
+      const antes = this.posicion;
+      if (this.es(';')) {
+        this.consumir();
+        this.paso('fin-de-sentencia', null);
+        continue;
+      }
+      const sentencia = this.sentenciaProtegida(null);
+      if (sentencia !== null) sentencias.push(sentencia);
+      if (this.posicion === antes) {
+        this.posicion += 1;
+        this.ultimoPaso = this.posicion;
+      }
+    }
+    return sentencias;
+  }
+
+  /** Una sentencia, o `null` si tiene un error, que se anota antes de saltar hasta su final. */
+  private sentenciaProtegida(cierre: string | null): Sentencia | null {
+    const altura = this.pila.length;
+    const ambitos = this.ambitos.length;
+    const angulos = this.dentroDeAngulos;
+    try {
+      return this.sentencia();
+    } catch (error) {
+      if (!(error instanceof FalloDeSintaxis)) throw error;
+      this.errores.push(error.error);
+      this.paso('error', this.pila.at(-1)?.id ?? null);
+      while (this.pila.length > altura) {
+        const marco = this.pila.pop();
+        if (marco === undefined) break;
+        this.abiertos.push({
+          id: marco.id,
+          padre: marco.padre,
+          desde: marco.desde,
+          hasta: marco.hasta,
+          simbolos: marco.propios,
+        });
+        const abre = this.abiertoEn.get(marco.id) ?? this.pasos.length - 1;
+        this.momentos[marco.id] = { abre, cierra: this.pasos.length - 1 };
+      }
+      this.ambitos.length = ambitos;
+      this.dentroDeAngulos = angulos;
+      this.saltarHasta(cierre);
+      this.ultimoPaso = this.posicion;
+      return null;
+    }
+  }
+
+  /** Salta hasta pasado el `;` que termina la sentencia, sin salir de la pareja en la que se está. */
+  private saltarHasta(cierre: string | null): void {
+    let profundidad = 0;
+    while (!this.alFinal()) {
+      if (profundidad === 0 && cierre !== null && this.es(cierre)) return;
+      const texto = this.mirar().clase === 'signo' ? this.mirar().texto : '';
+      this.posicion += 1;
+      if (texto === '{' || texto === '(' || texto === '[') profundidad += 1;
+      else if (texto === '}' || texto === ')' || texto === ']') profundidad -= 1;
+      if (profundidad <= 0 && (texto === ';' || texto === '}')) return;
+    }
+  }
+
+  private sentencia(): Sentencia {
+    const simbolo = this.mirar();
+    if (this.lenguaje === 'cpp' && this.es('template')) return this.plantilla();
+    if (this.lenguaje === 'cpp' && this.es('using')) return this.usando();
+    if (this.lenguaje === 'cpp' && this.es('concept')) return this.concepto();
+    if (simbolo.clase === 'palabra' && ETIQUETAS.has(simbolo.texto) && this.es(':', 1)) return this.etiqueta();
+    if (this.es('static_assert') || this.es('_Static_assert')) {
+      throw this.fallo('Las comprobaciones con `static_assert` no se analizan aquí: el laboratorio lee declaraciones.');
+    }
+    if (simbolo.clase === 'palabra' && NO_ANALIZADAS.has(simbolo.texto)) {
+      throw this.fallo(
+        `\`${simbolo.texto}\` no se analiza aquí: el laboratorio lee declaraciones y expresiones sencillas.`,
+      );
+    }
+    if (this.esDeclaracion()) return this.declaracion();
+    return this.sentenciaDeExpresion();
+  }
+
+  /** ¿Es una declaración lo que empieza aquí? Si puede serlo, lo es ([stmt.ambig] ¶1). */
+  private esDeclaracion(): boolean {
+    if (this.empiezaEspecificador() || this.empiezaConstructor() || this.es('operator')) return true;
+    const nombre = this.medirNombre(0);
+    if (nombre === null || nombre.clase !== null) return false;
+    // Un nombre que nadie ha declarado y tras el que solo puede venir un declarador: como hace Clang, se
+    // toma por un tipo que no se conoce, y se avisa.
+    return this.pareceDeclarador(nombre.fin);
+  }
+
+  /** ¿Lo que hay en la posición absoluta `desde` solo puede ser un declarador? */
+  private pareceDeclarador(desde: number): boolean {
+    const adelante = desde - this.posicion;
+    const detras = this.mirar(adelante);
+    if (detras.clase === 'identificador') return true;
+    const prefijo = detras.clase === 'signo' && ['*', '&', '&&'].includes(detras.texto);
+    return prefijo && this.mirar(adelante + 1).clase === 'identificador' && this.es(';', adelante + 2);
+  }
+
+  private etiqueta(): Sentencia {
+    const marco = this.abrir();
+    const palabra = this.mirar().texto;
+    this.consumir();
+    this.consumir();
+    this.paso('etiqueta', marco.id);
+    return this.cerrar(marco, (base) => ({ ...base, regla: 'sentencia', clase: 'etiqueta', palabra }));
+  }
+
+  private sentenciaDeExpresion(): Sentencia {
+    const marco = this.abrir();
+    const expresion = this.expresion(true);
+    this.paso('expresion', marco.id);
+    this.esperar(';', 'Falta el `;` que termina la sentencia.');
+    this.paso('fin-de-sentencia', marco.id);
+    return this.cerrar(marco, (base) => ({ ...base, regla: 'sentencia', clase: 'expresion', expresion }));
+  }
+
+  /** `using X = tipo;`, `using namespace std;` o `using std::string;`. */
+  private usando(): Sentencia {
+    if (this.mirar(1).clase === 'identificador' && this.es('=', 2)) return this.alias();
+    const marco = this.abrir();
+    this.consumir();
+    const deEspacio = this.es('namespace');
+    if (deEspacio) this.consumir();
+    const nombre = this.medirNombre(0);
+    if (deEspacio && nombre?.clase !== 'espacio') {
+      throw this.fallo('Detrás de `using namespace` va el nombre de un espacio de nombres, como `std`.');
+    }
+    if (nombre?.clase == null) {
+      throw this.fallo(
+        'Detrás de `using` va un alias (`using X = tipo;`) o un nombre que ya existe, como `std::string`.',
+      );
+    }
+    while (this.posicion < nombre.fin) this.consumir();
+    if (deEspacio) this.espaciosUsados.push(sinArgumentos(nombre.texto));
+    else this.declarar(sinArgumentos(nombre.texto).replace(/^.*::/u, ''), nombre.clase);
+    this.paso('etiqueta', marco.id);
+    this.esperar(';', 'Falta el `;` que termina la sentencia.');
+    this.paso('fin-de-sentencia', marco.id);
+    const palabra = deEspacio ? 'using namespace' : 'using';
+    return this.cerrar(marco, (base) => ({ ...base, regla: 'sentencia', clase: 'etiqueta', palabra }));
+  }
+
+  private alias(): Sentencia {
+    const marco = this.abrir();
+    this.consumir();
+    const nombre = this.nombreDeclarado(false);
+    this.esperar('=', 'Falta el `=` del alias: `using Nombre = tipo;`.');
+    this.paso('alias', marco.id);
+    const tipo = this.idDeTipo();
+    this.declarar(nombre.nombre, 'tipo');
+    this.esperar(';', 'Falta el `;` que termina el alias.');
+    this.paso('fin-de-sentencia', marco.id);
+    return this.cerrar(marco, (base) => ({ ...base, regla: 'sentencia', clase: 'alias', nombre, tipo }));
+  }
+
+  private concepto(): Sentencia {
+    const marco = this.abrir();
+    this.consumir();
+    const nombre = this.nombreDeclarado(false);
+    this.esperar('=', 'Falta el `=` del concepto: `concept Nombre = condición;`.');
+    this.paso('alias', marco.id);
+    const restriccion = this.expresionDeRequisito();
+    this.declarar(nombre.nombre, 'concepto');
+    this.esperar(';', 'Falta el `;` que termina el concepto.');
+    this.paso('fin-de-sentencia', marco.id);
+    return this.cerrar(marco, (base) => ({ ...base, regla: 'sentencia', clase: 'concepto', nombre, restriccion }));
+  }
+
+  private plantilla(): Sentencia {
+    const marco = this.abrir();
+    this.consumir();
+    const abre = this.esperar('<', 'Detrás de `template` va la lista de parámetros entre `<` y `>`.');
+    this.paso('plantilla', marco.id);
+    this.ambitos.push(new Map());
+    const propios = new Set<string>();
+    try {
+      const parametros: ParametroDePlantilla[] = [];
+      const angulos = this.dentroDeAngulos;
+      this.dentroDeAngulos = true;
+      while (!this.es('>') && !this.es('>>')) {
+        const parametro = this.parametroDePlantilla();
+        if (parametro.nombre !== null) propios.add(parametro.nombre);
+        parametros.push(parametro);
+        if (!this.es(',')) break;
+        this.consumir();
+        this.paso('separador', marco.id);
+      }
+      this.dentroDeAngulos = angulos;
+      if (parametros.length === 0) {
+        throw this.fallo('Las especializaciones explícitas, con `template <>`, no se analizan aquí.');
+      }
+      this.cerrarPareja(abre);
+      this.paso('cierra-plantilla', marco.id);
+      let requisito: Expresion | null = null;
+      if (this.es('requires')) {
+        this.consumir();
+        requisito = this.expresionDeRequisito();
+        this.paso('requisito', marco.id);
+      }
+      const declaracion = this.sentencia();
+      return this.cerrar(marco, (base) => ({
+        ...base,
+        regla: 'sentencia',
+        clase: 'plantilla',
+        parametros,
+        requisito,
+        declaracion,
+      }));
+    } finally {
+      // Lo que declara la plantilla sigue visible fuera; sus parámetros, no. Una clase o un alias
+      // declarados dentro son plantillas.
+      const declarados = this.ambitos.pop() ?? new Map<string, ClaseDeNombre>();
+      for (const [nombre, clase] of declarados) {
+        if (!propios.has(nombre)) this.declarar(nombre, clase === 'tipo' ? 'plantilla' : clase);
+      }
+    }
+  }
+
+  private parametroDePlantilla(): ParametroDePlantilla {
+    const marco = this.abrir();
+    const concepto = this.medirNombre(0);
+    if (this.es('class') || this.es('typename') || concepto?.clase === 'concepto') {
+      let nombreDelConcepto: string | null = null;
+      if (concepto?.clase === 'concepto') {
+        while (this.posicion < concepto.fin) this.consumir();
+        nombreDelConcepto = concepto.texto;
+      } else this.consumir();
+      const paquete = this.es('...');
+      if (paquete) this.consumir();
+      let nombre: string | null = null;
+      if (this.mirar().clase === 'identificador') {
+        nombre = this.mirar().texto;
+        this.consumir();
+        this.declarar(nombre, 'tipo');
+      }
+      if (this.es('=')) {
+        this.consumir();
+        this.idDeTipo();
+      }
+      this.paso('parametro-de-plantilla', marco.id);
+      return this.cerrar(marco, (base) => ({
+        ...base,
+        regla: 'parametro-de-plantilla',
+        forma: 'tipo',
+        nombre,
+        paquete,
+        concepto: nombreDelConcepto,
+        parametro: null,
+      }));
+    }
+    if (this.es('template')) throw this.fallo('Los parámetros que son a su vez plantillas no se analizan aquí.');
+    const parametro = this.parametro();
+    const declarado = nombreDe(parametro.declarador);
+    this.paso('parametro-de-plantilla', marco.id);
+    return this.cerrar(marco, (base) => ({
+      ...base,
+      regla: 'parametro-de-plantilla',
+      forma: 'valor',
+      nombre: declarado?.nombre ?? null,
+      paquete: declarado?.paquete ?? false,
+      concepto: null,
+      parametro,
+    }));
+  }
+
+  // ─── Declaraciones ──────────────────────────────────────────────────────────────────────────
+
+  private declaracion(): Sentencia {
+    const marco = this.abrir();
+    const especificadores = this.especificadores('declaracion');
+    const esTypedef = especificadores.some((uno) => uno.clase === 'suelto' && uno.palabra === 'typedef');
+    const declaradores: DeclaradorCompleto[] = [];
+    // `struct S;` o `struct S { … };`: una clase sin nombres que declarar.
+    const soloClase = this.es(';') && especificadores.some((uno) => uno.clase === 'nombre' && uno.clave !== null);
+    if (!soloClase) {
+      for (;;) {
+        const completo = this.declaradorCompleto(esTypedef);
+        declaradores.push(completo);
+        if (completo.definicion?.forma === 'cuerpo') {
+          return this.cerrar(marco, (base) => ({
+            ...base,
+            regla: 'sentencia',
+            clase: 'declaracion',
+            especificadores,
+            declaradores,
+          }));
+        }
+        if (!this.es(',')) break;
+        this.consumir();
+        this.paso('separador', marco.id);
+      }
+    }
+    this.esperar(';', 'Falta el `;` que termina la declaración, o una `,` antes del nombre siguiente.');
+    this.paso('fin-de-sentencia', marco.id);
+    return this.cerrar(marco, (base) => ({
+      ...base,
+      regla: 'sentencia',
+      clase: 'declaracion',
+      especificadores,
+      declaradores,
+    }));
+  }
+
+  private declaradorCompleto(esTypedef: boolean): DeclaradorCompleto {
+    const marco = this.abrir();
+    const declarador = this.declarador('con-nombre', true);
+    const nombre = nombreDe(declarador);
+    if (nombre !== null) {
+      const clase = esTypedef ? 'tipo' : 'valor';
+      this.declarar(nombre.nombre, clase);
+      if (this.claseActual !== null) this.ambitos.at(-2)?.set(`${this.claseActual}::${nombre.nombre}`, clase);
+    }
+    this.paso('fin-de-declarador', marco.id);
+    let requisito: Expresion | null = null;
+    if (this.lenguaje === 'cpp' && this.es('requires')) {
+      this.consumir();
+      requisito = this.expresionDeRequisito();
+      this.paso('requisito', marco.id);
+    }
+    const definicion = declarador.forma === 'funcion' ? this.definicion() : null;
+    const conValor = definicion === null && (this.es('=') || this.es('{') || this.es('('));
+    const inicializador = conValor ? this.inicializador() : null;
+    return this.cerrar(marco, (base) => ({
+      ...base,
+      regla: 'declarador-completo',
+      declarador,
+      inicializador,
+      requisito,
+      definicion,
+    }));
+  }
+
+  /** Lo que sigue a una función: su cuerpo, que no se analiza, o `= default`, `= delete`, `= 0`. */
+  private definicion(): Definicion | null {
+    if (this.es('{')) {
+      const marco = this.abrir();
+      this.saltarPareja();
+      this.paso('definicion', marco.id);
+      return this.cerrar(marco, (base) => ({ ...base, regla: 'definicion', forma: 'cuerpo' }));
+    }
+    const especial =
+      this.es('default', 1) || this.es('delete', 1) || (this.mirar(1).texto === '0' && this.es(';', 2));
+    if (!this.es('=') || !especial) return null;
+    const marco = this.abrir();
+    this.consumir();
+    const palabra = this.mirar().texto;
+    this.consumir();
+    this.paso('definicion', marco.id);
+    const forma = palabra === 'default' ? 'default' : palabra === 'delete' ? 'delete' : 'pura';
+    return this.cerrar(marco, (base) => ({ ...base, regla: 'definicion', forma }));
+  }
+
+  /** Lee sin analizarlo lo que hay entre una pareja (`{…}`, `(…)`, `[…]`), contando las de dentro. */
+  private saltarPareja(): void {
+    const signo = this.mirar().texto;
+    const cierre = CIERRES[signo] ?? ')';
+    const abre = this.consumir();
+    let profundidad = 1;
+    while (profundidad > 0) {
+      if (this.alFinal()) this.cerrarPareja(abre);
+      if (this.es(signo)) profundidad += 1;
+      if (this.es(cierre)) profundidad -= 1;
+      this.consumir();
+    }
+  }
+
+  private inicializador(): Inicializador {
+    const marco = this.abrir();
+    let forma: Inicializador['forma'] = 'igual';
+    const valores: Expresion[] = [];
+    if (this.es('=')) {
+      this.consumir();
+      valores.push(this.es('{') ? this.llaves() : this.asignacion());
+    } else if (this.es('{')) {
+      forma = 'llaves';
+      valores.push(this.llaves());
+    } else {
+      forma = 'parentesis';
+      const abre = this.consumir();
+      valores.push(...this.lista(')'));
+      this.cerrarPareja(abre);
+    }
+    this.paso('inicializador', marco.id);
+    return this.cerrar(marco, (base) => ({ ...base, regla: 'inicializador', forma, valores }));
+  }
+
+  // ─── Especificadores ────────────────────────────────────────────────────────────────────────
+
+  private especificadores(contexto: 'declaracion' | 'parametro' | 'tipo'): Especificador[] {
+    const lista: Especificador[] = [];
+    let hayTipo = false;
+    for (;;) {
+      const simbolo = this.mirar();
+      const palabra = simbolo.clase === 'palabra' ? simbolo.texto : '';
+      let nuevo: Especificador | null = null;
+      if ((this.es('[') && this.es('[', 1)) || palabra === 'alignas' || palabra === '_Alignas') {
+        nuevo = this.atributo();
+      } else if (CALIFICADORES.has(palabra)) nuevo = this.palabraSuelta('calificador');
+      else if (TIPOS_SIMPLES.has(palabra)) nuevo = this.palabraSuelta('tipo');
+      else if (ALMACENAMIENTO.has(palabra) || SUELTOS.has(palabra)) {
+        if (contexto === 'tipo') {
+          throw this.fallo(
+            `\`${palabra}\` no puede ir dentro de un tipo: habla del nombre que se declara, y aquí no hay nombre.`,
+          );
+        }
+        nuevo = this.palabraSuelta(ALMACENAMIENTO.has(palabra) ? 'almacenamiento' : 'suelto');
+      } else if (palabra === 'auto') nuevo = this.marcador(null);
+      else if (palabra === 'decltype' || palabra === 'typeof' || palabra === 'typeof_unqual') nuevo = this.decltype();
+      else if (CLAVES.has(palabra)) nuevo = this.especificadorDeClase();
+      else if (palabra === 'typename') nuevo = this.nombreDependiente();
+      else if (!hayTipo && !this.empiezaConstructor() && (simbolo.clase === 'identificador' || this.es('::'))) {
+        nuevo = this.nombreDeTipo();
+      }
+      if (nuevo === null) break;
+      if (!['calificador', 'almacenamiento', 'suelto', 'atributo'].includes(nuevo.clase)) hayTipo = true;
+      lista.push(nuevo);
+      this.paso('especificador', nuevo.id);
+    }
+    if (lista.length === 0 && !(contexto === 'declaracion' && this.empiezaConstructor())) {
+      throw this.fallo('Aquí tiene que empezar un tipo, como `int` o el nombre de una clase.');
+    }
+    return lista;
+  }
+
+  private palabraSuelta(clase: 'calificador' | 'tipo' | 'almacenamiento' | 'suelto'): Especificador {
+    const marco = this.abrir();
+    let palabra = this.mirar().texto;
+    this.consumir();
+    if (palabra === '_BitInt') {
+      const abre = this.esperar('(', 'Detrás de `_BitInt` va el número de bits entre paréntesis.');
+      this.asignacion();
+      this.cerrarPareja(abre);
+      palabra = this.texto.slice(marco.desde, marco.hasta);
+    }
+    if (palabra === 'extern' && this.mirar().clase === 'cadena') {
+      this.consumir();
+      palabra = this.texto.slice(marco.desde, marco.hasta);
+    }
+    if (clase === 'calificador') {
+      const cual = calificador(palabra);
+      return this.cerrar(marco, (base) => ({ ...base, regla: 'especificador', clase, palabra: cual }));
+    }
+    return this.cerrar(marco, (base) => ({ ...base, regla: 'especificador', clase, palabra }));
+  }
+
+  /** `[[nodiscard]]` o `alignas(16)`: dicen algo del nombre, pero no cambian el tipo. */
+  private atributo(): Especificador {
+    const marco = this.abrir();
+    if (this.es('[')) {
+      this.consumir();
+      this.saltarPareja();
+      this.esperar(']', 'Falta el `]]` que cierra el atributo.');
+    } else {
+      this.consumir();
+      if (!this.es('(')) throw this.fallo('Detrás de `alignas` va la alineación entre paréntesis.');
+      this.saltarPareja();
+    }
+    const texto = this.texto.slice(marco.desde, marco.hasta);
+    return this.cerrar(marco, (base) => ({ ...base, regla: 'especificador', clase: 'atributo', texto }));
+  }
+
+  /** `auto`, `decltype(auto)` o `std::integral auto`. */
+  private marcador(concepto: NombreMedido | null): Especificador {
+    const marco = this.abrir();
+    if (concepto !== null) while (this.posicion < concepto.fin) this.consumir();
+    let forma: 'auto' | 'decltype(auto)' = 'auto';
+    if (this.es('decltype')) {
+      this.consumir();
+      const abre = this.consumir();
+      this.consumir();
+      this.cerrarPareja(abre);
+      forma = 'decltype(auto)';
+    } else this.consumir();
+    const nombre = concepto?.texto ?? null;
+    return this.cerrar(marco, (base) => ({
+      ...base,
+      regla: 'especificador',
+      clase: 'marcador',
+      forma,
+      concepto: nombre,
+    }));
+  }
+
+  private decltype(): Especificador {
+    if (this.es('decltype') && this.es('(', 1) && this.es('auto', 2) && this.es(')', 3)) return this.marcador(null);
+    const marco = this.abrir();
+    const palabra = this.mirar().texto;
+    this.consumir();
+    const abre = this.esperar('(', `Detrás de \`${palabra}\` va una expresión entre paréntesis.`);
+    let expresion: Expresion | null = null;
+    let tipo: IdDeTipo | null = null;
+    if (palabra !== 'decltype' && this.empiezaEspecificador()) tipo = this.idDeTipo();
+    else expresion = this.expresion(true);
+    this.cerrarPareja(abre);
+    return this.cerrar(marco, (base) => ({
+      ...base,
+      regla: 'especificador',
+      clase: 'decltype',
+      palabra,
+      expresion,
+      tipo,
+    }));
+  }
+
+  /** `typename T::value_type`: un nombre que depende de un parámetro de plantilla y que es un tipo. */
+  private nombreDependiente(): Especificador {
+    const marco = this.abrir();
+    this.consumir();
+    const desde = this.mirar().desde;
+    if (this.es('::')) this.consumir();
+    for (;;) {
+      if (this.mirar().clase !== 'identificador') {
+        throw this.fallo('Detrás de `typename` va un nombre, como `T::value_type`.');
+      }
+      this.consumir();
+      if (this.es('<')) {
+        const cierre = this.saltarAngulos(0);
+        if (cierre === null) throw this.fallo('Falta el `>` que cierra la lista de argumentos.');
+        const fin = this.posicion + cierre;
+        while (this.posicion < fin) this.consumir();
+      }
+      if (!this.es('::')) break;
+      this.consumir();
+    }
+    const nombre = this.texto.slice(desde, this.mirar(-1).hasta);
+    return this.cerrar(marco, (base) => ({
+      ...base,
+      regla: 'especificador',
+      clase: 'nombre',
+      nombre,
+      clave: null,
+      dependiente: true,
+      miembros: null,
+    }));
+  }
+
+  /** Un identificador donde va un tipo: un nombre de tipo, un concepto con `auto`, o un nombre desconocido. */
+  private nombreDeTipo(): Especificador | null {
+    const nombre = this.medirNombre(0);
+    if (nombre === null) return null;
+    const tras = nombre.fin - this.posicion;
+    if (nombre.clase === 'concepto' && (this.es('auto', tras) || this.es('decltype', tras))) {
+      return this.marcador(nombre);
+    }
+    if (nombre.clase === 'tipo' || nombre.clase === 'plantilla') return this.especificadorNombrado(nombre);
+    if (nombre.clase !== null || !this.pareceDeclarador(nombre.fin)) return null;
+    this.errores.push({
+      mensaje: `\`${nombre.texto}\` no está declarado. Se lee como un tipo porque detrás viene un declarador; si es una clase, declárala antes (por ejemplo, \`struct ${nombre.texto};\`).`,
+      desde: this.mirar().desde,
+      hasta: this.mirar(tras - 1).hasta,
+    });
+    return this.especificadorNombrado({ ...nombre, clase: 'tipo' });
+  }
+
+  private especificadorNombrado(medido: NombreMedido): Especificador {
+    const marco = this.abrir();
+    while (this.posicion < medido.fin) this.consumir();
+    if (medido.clase === 'plantilla' && !medido.texto.includes('<')) {
+      throw this.fallo(
+        `\`${medido.texto}\` es una plantilla: para usarla como tipo le faltan sus argumentos entre \`<\` y \`>\`, como \`${medido.texto}<int>\`.`,
+      );
+    }
+    const nombre = medido.texto.replace(/\s+/gu, ' ');
+    return this.cerrar(marco, (base) => ({
+      ...base,
+      regla: 'especificador',
+      clase: 'nombre',
+      nombre,
+      clave: null,
+      dependiente: false,
+      miembros: null,
+    }));
+  }
+
+  /** `struct S`, `class C : public B { … }`, `enum E : int { A, B }`. */
+  private especificadorDeClase(): Especificador {
+    const marco = this.abrir();
+    const palabra = this.mirar().texto;
+    const clave: ClaveDeClase =
+      palabra === 'class' ? 'class' : palabra === 'union' ? 'union' : palabra === 'enum' ? 'enum' : 'struct';
+    this.consumir();
+    if (clave === 'enum' && (this.es('class') || this.es('struct'))) this.consumir();
+    while (this.es('[') && this.es('[', 1)) this.atributo();
+    let nombre = '';
+    if (this.mirar().clase === 'identificador') {
+      nombre = this.mirar().texto;
+      this.consumir();
+      this.declarar(this.lenguaje === 'cpp' ? nombre : `${clave} ${nombre}`, 'tipo');
+    }
+    if (this.es('<')) throw this.fallo('Las especializaciones de una plantilla de clase no se analizan aquí.');
+    if (this.es(':')) {
+      this.consumir();
+      while (!this.es('{') && !this.es(';') && !this.alFinal()) this.consumir();
+    }
+    let miembros: Sentencia[] | null = null;
+    if (this.es('{')) miembros = clave === 'enum' ? this.enumeradores() : this.miembros(nombre);
+    else if (nombre === '') {
+      throw this.fallo(`Detrás de \`${palabra}\` va el nombre de la clase o su definición entre llaves.`);
+    }
+    return this.cerrar(marco, (base) => ({
+      ...base,
+      regla: 'especificador',
+      clase: 'nombre',
+      nombre,
+      clave,
+      dependiente: false,
+      miembros,
+    }));
+  }
+
+  private enumeradores(): Sentencia[] {
+    const abre = this.consumir();
+    while (!this.es('}')) {
+      if (this.mirar().clase !== 'identificador') throw this.fallo('Dentro de un `enum` van nombres separados por comas.');
+      this.declarar(this.mirar().texto, 'valor');
+      this.consumir();
+      if (this.es('=')) {
+        this.consumir();
+        this.asignacion();
+      }
+      if (!this.es(',')) break;
+      this.consumir();
+    }
+    this.cerrarPareja(abre);
+    return [];
+  }
+
+  private miembros(nombre: string): Sentencia[] {
+    const abre = this.consumir();
+    this.paso('abre-clase', this.pila.at(-1)?.id ?? null);
+    const exterior = this.claseActual;
+    this.claseActual = nombre;
+    this.ambitos.push(new Map());
+    const miembros: Sentencia[] = [];
+    try {
+      while (!this.es('}')) {
+        if (this.alFinal()) this.cerrarPareja(abre);
+        const antes = this.posicion;
+        if (this.es(';')) {
+          this.consumir();
+          continue;
+        }
+        const miembro = this.sentenciaProtegida('}');
+        if (miembro !== null) miembros.push(miembro);
+        if (this.posicion === antes) this.posicion += 1;
+      }
+      this.cerrarPareja(abre);
+      this.paso('cierra-clase', this.pila.at(-1)?.id ?? null);
+      return miembros;
+    } finally {
+      this.ambitos.pop();
+      this.claseActual = exterior;
+    }
+  }
+
+  // ─── Declaradores ───────────────────────────────────────────────────────────────────────────
+
+  /**
+   * Un declarador entero. Si `inicializable`, un `(` detrás del nombre puede abrir un inicializador en
+   * vez de unos parámetros: si lo que hay dentro puede empezar un parámetro, son parámetros
+   * ([dcl.ambig.res] ¶1).
+   */
+  private declarador(modo: Modo, inicializable = false): Declarador {
+    return this.declaradorConPuntero(modo, { inicializable, conRetornoFinal: true });
+  }
+
+  private declaradorConPuntero(modo: Modo, opciones: Opciones): Declarador {
+    const miembro = this.medirPunteroAMiembro();
+    if (this.es('*') || this.es('&') || this.es('&&') || miembro !== null) {
+      if (this.lenguaje === 'c' && (this.es('&') || this.es('&&'))) {
+        throw this.fallo('En C no hay referencias: `&` solo puede ser aquí el operador «dirección de» o «y bit a bit».');
+      }
+      return this.prefijo(modo, opciones, miembro);
+    }
+    return this.declaradorSinPuntero(modo, opciones);
+  }
+
+  /** Si aquí empieza `S::*`, cuántos símbolos ocupa y cómo se escribe la clase. */
+  private medirPunteroAMiembro(): { cuantos: number; clase: string } | null {
+    if (this.lenguaje === 'c' || !(this.mirar().clase === 'identificador' || this.es('::'))) return null;
+    let paso = this.es('::') ? 1 : 0;
+    while (this.mirar(paso).clase === 'identificador') {
+      paso += 1;
+      if (this.es('<', paso)) {
+        const cierre = this.saltarAngulos(paso);
+        if (cierre === null) return null;
+        paso = cierre;
+      }
+      if (!this.es('::', paso)) return null;
+      if (this.es('*', paso + 1)) {
+        const clase = this.texto.slice(this.mirar().desde, this.mirar(paso - 1).hasta);
+        return { cuantos: paso + 2, clase };
+      }
+      paso += 1;
+    }
+    return null;
+  }
+
+  private prefijo(modo: Modo, opciones: Opciones, miembro: { cuantos: number; clase: string } | null): Declarador {
+    const marco = this.abrir();
+    let forma: 'puntero' | 'referencia' | 'miembro' = 'puntero';
+    let valor: ValorDeReferencia = 'lvalue';
+    if (miembro !== null) {
+      const fin = this.posicion + miembro.cuantos;
+      while (this.posicion < fin) this.consumir();
+      forma = 'miembro';
+    } else if (this.es('*')) this.consumir();
+    else {
+      forma = 'referencia';
+      valor = this.es('&&') ? 'rvalue' : 'lvalue';
+      this.consumir();
+      if (this.mirar().clase === 'palabra' && CALIFICADORES.has(this.mirar().texto)) {
+        throw this.fallo(
+          `Una referencia no puede llevar \`${this.mirar().texto}\` detrás: no es un objeto que pueda cambiar, siempre nombra al mismo ([dcl.ref] ¶1).`,
+        );
+      }
+    }
+    const calificadores = forma === 'referencia' ? [] : this.calificadores();
+    this.paso('prefijo', marco.id);
+    const dentro = this.declaradorConPuntero(modo, { inicializable: opciones.inicializable, conRetornoFinal: false });
+    this.paso('aplica-prefijo', marco.id);
+    return this.cerrar(marco, (base): Declarador => {
+      if (forma === 'referencia') return { ...base, regla: 'declarador', forma, valor, dentro };
+      if (forma === 'miembro') {
+        return { ...base, regla: 'declarador', forma, clase: miembro?.clase ?? '', calificadores, dentro };
+      }
+      return { ...base, regla: 'declarador', forma, calificadores, dentro };
+    });
+  }
+
+  /** Los calificadores detrás de un `*`: `const`, `volatile` y, en C, `restrict` y `_Atomic`. */
+  private calificadores(): Calificador[] {
+    const lista: Calificador[] = [];
+    while (this.mirar().clase === 'palabra' && CALIFICADORES.has(this.mirar().texto)) {
+      const cual = calificador(this.mirar().texto);
+      if (lista.includes(cual)) {
+        throw this.fallo(`\`${cual}\` ya está escrito en esta misma capa: cada calificador va una vez como mucho.`);
+      }
+      lista.push(cual);
+      this.consumir();
+    }
+    return lista;
+  }
+
+  private declaradorSinPuntero(modo: Modo, opciones: Opciones): Declarador {
+    let base: Declarador;
+    const conNombre =
+      this.mirar().clase === 'identificador' ||
+      this.es('~') ||
+      this.es('operator') ||
+      (this.es('...') && this.mirar(1).clase === 'identificador');
+    if (this.es('(') && this.esGrupo(modo)) base = this.grupo(modo);
+    else if (modo !== 'sin-nombre' && conNombre) base = this.nombreDeclarado(true);
+    else if (modo !== 'con-nombre') base = this.hueco();
+    else {
+      const anterior = this.mirar(-1);
+      throw this.fallo(
+        anterior.clase === 'signo' && ['*', '&', '&&', '('].includes(anterior.texto)
+          ? `Aquí falta el nombre que se declara: detrás de \`${anterior.texto}\` va un nombre o un \`(\`.`
+          : 'Aquí falta el nombre que se declara.',
+      );
+    }
+    return this.sufijos(base, opciones);
+  }
+
+  /** ¿El `(` que hay aquí agrupa un declarador, o abre una lista de parámetros? */
+  private esGrupo(modo: Modo): boolean {
+    if (modo === 'con-nombre') return true;
+    if (this.es(')', 1) || this.es('...', 1) || this.es('this', 1)) return false;
+    return !this.empiezaEspecificador(1);
+  }
+
+  private grupo(modo: Modo): Declarador {
+    const marco = this.abrir();
+    const abre = this.consumir();
+    this.paso('abre-grupo', marco.id);
+    const dentro = this.declaradorConPuntero(modo, { inicializable: false, conRetornoFinal: false });
+    this.cerrarPareja(abre);
+    this.paso('cierra-grupo', marco.id);
+    return this.cerrar(marco, (base) => ({ ...base, regla: 'declarador', forma: 'parentesis', dentro }));
+  }
+
+  private nombreDeclarado(conPaquete: boolean): DeclaradorNombre {
+    const marco = this.abrir();
+    const paquete = conPaquete && this.es('...');
+    if (paquete) this.consumir();
+    let nombre: string;
+    if (this.es('~')) {
+      this.consumir();
+      if (this.mirar().clase !== 'identificador') {
+        throw this.fallo('Detrás de `~` va el nombre de la clase: así se declara su destructor.');
+      }
+      nombre = `~${this.mirar().texto}`;
+      this.consumir();
+    } else if (this.es('operator')) {
+      this.consumir();
+      const simbolo = this.mirar();
+      if (simbolo.clase !== 'signo' && simbolo.texto !== 'new' && simbolo.texto !== 'delete') {
+        throw this.fallo('Las funciones de conversión, como `operator int()`, no se analizan aquí.');
+      }
+      this.consumir();
+      nombre = `operator${simbolo.texto}`;
+      if ((simbolo.texto === '(' && this.es(')')) || (simbolo.texto === '[' && this.es(']'))) {
+        nombre += this.mirar().texto;
+        this.consumir();
+      }
+    } else {
+      const simbolo = this.mirar();
+      if (simbolo.clase !== 'identificador') throw this.fallo('Aquí va el nombre que se declara.');
+      nombre = simbolo.texto;
+      this.consumir();
+      while (this.es('::') && (this.mirar(1).clase === 'identificador' || this.es('~', 1))) {
+        this.consumir();
+        nombre += '::';
+        if (this.es('~')) {
+          this.consumir();
+          nombre += '~';
+        }
+        nombre += this.mirar().texto;
+        this.consumir();
+      }
+    }
+    this.paso('nombre', marco.id);
+    return this.cerrar(marco, (base) => ({ ...base, regla: 'declarador', forma: 'nombre', nombre, paquete }));
+  }
+
+  private hueco(): Declarador {
+    const marco = this.abrir();
+    const paquete = this.es('...');
+    if (paquete) this.consumir();
+    this.paso('hueco', marco.id);
+    return this.cerrar(marco, (base) => ({ ...base, regla: 'declarador', forma: 'hueco', paquete }));
+  }
+
+  private sufijos(inicial: Declarador, opciones: Opciones): Declarador {
+    let actual = inicial;
+    for (;;) {
+      if (this.es('[') && !this.es('[', 1)) actual = this.array(actual);
+      else if (this.es('(') && (!opciones.inicializable || this.esListaDeParametros())) {
+        const funcion = this.funcion(actual, opciones.conRetornoFinal);
+        actual = funcion;
+        if (funcion.retornoFinal !== null) return actual;
+      } else return actual;
+    }
+  }
+
+  /** ¿Puede empezar un parámetro detrás de este `(`? Un tipo, `)`, `...` o `this`. */
+  private esListaDeParametros(): boolean {
+    if (this.es(')', 1) || this.es('...', 1) || this.es('this', 1)) return true;
+    return this.empiezaEspecificador(1);
+  }
+
+  private array(dentro: Declarador): Declarador {
+    const marco = this.abrir();
+    const abre = this.consumir();
+    const calificadores: Calificador[] = [];
+    let estatico = false;
+    let variable = false;
+    let limite: Expresion | null = null;
+    if (this.lenguaje === 'c') {
+      for (;;) {
+        if (this.es('static')) {
+          this.consumir();
+          estatico = true;
+        } else if (this.mirar().clase === 'palabra' && CALIFICADORES.has(this.mirar().texto)) {
+          calificadores.push(...this.calificadores());
+        } else break;
+      }
+      if (this.es('*') && this.es(']', 1)) {
+        this.consumir();
+        variable = true;
+      }
+    }
+    if (!this.es(']') && !variable) limite = this.asignacion();
+    this.cerrarPareja(abre);
+    this.paso('array', marco.id);
+    return this.cerrar(marco, (base) => ({
+      ...base,
+      regla: 'declarador',
+      forma: 'array',
+      limite,
+      calificadores,
+      estatico,
+      variable,
+      dentro,
+    }));
+  }
+
+  private funcion(dentro: Declarador, conRetornoFinal: boolean): DeclaradorFuncion {
+    const marco = this.abrir();
+    const abre = this.consumir();
+    this.paso('abre-parametros', marco.id);
+    const parametros: Parametro[] = [];
+    let variadica = false;
+    let conVoid = false;
+    this.ambitos.push(new Map());
+    try {
+      if (this.es('void') && this.es(')', 1)) {
+        this.consumir();
+        conVoid = true;
+      }
+      while (!this.es(')') && !conVoid) {
+        if (this.es('...')) {
+          this.consumir();
+          variadica = true;
+          break;
+        }
+        parametros.push(this.parametro());
+        if (this.lenguaje === 'cpp' && this.es('...')) {
+          this.consumir();
+          variadica = true;
+          break;
+        }
+        if (!this.es(',')) break;
+        this.consumir();
+        this.paso('separador', marco.id);
+        if (this.es(')')) throw this.fallo('Detrás de la última `,` falta un parámetro.');
+      }
+      this.cerrarPareja(abre);
+      const { calificadores, referencia, noexcept } = this.calificadoresDeFuncion();
+      this.paso('cierra-parametros', marco.id);
+      let retornoFinal: IdDeTipo | null = null;
+      if (this.lenguaje === 'cpp' && this.es('->')) {
+        if (!conRetornoFinal) {
+          throw this.fallo(
+            'El retorno final (`->`) solo puede ir tras los parámetros de lo que se declara, sin `*` ni `&` delante ni paréntesis alrededor.',
+          );
+        }
+        this.consumir();
+        this.paso('retorno-final', marco.id);
+        retornoFinal = this.idDeTipo();
+      }
+      return this.cerrar(marco, (base) => ({
+        ...base,
+        regla: 'declarador',
+        forma: 'funcion',
+        parametros,
+        variadica,
+        conVoid,
+        calificadores,
+        referencia,
+        noexcept,
+        retornoFinal,
+        dentro,
+      }));
+    } finally {
+      this.ambitos.pop();
+    }
+  }
+
+  private calificadoresDeFuncion(): {
+    calificadores: Calificador[];
+    referencia: ValorDeReferencia | null;
+    noexcept: Noexcept | null;
+  } {
+    if (this.lenguaje === 'c') return { calificadores: [], referencia: null, noexcept: null };
+    const calificadores = this.calificadores();
+    let referencia: ValorDeReferencia | null = null;
+    if (this.es('&') || this.es('&&')) {
+      referencia = this.es('&&') ? 'rvalue' : 'lvalue';
+      this.consumir();
+    }
+    let noexcept: Noexcept | null = null;
+    if (this.es('noexcept')) {
+      const desde = this.mirar().desde;
+      this.consumir();
+      let noLanza: boolean | null = true;
+      if (this.es('(')) {
+        const abre = this.consumir();
+        const condicion = this.expresion(false);
+        this.cerrarPareja(abre);
+        noLanza = condicion.clase === 'literal' && condicion.forma === 'booleano' ? condicion.texto === 'true' : null;
+      }
+      noexcept = { escrito: this.texto.slice(desde, this.mirar(-1).hasta), noLanza };
+    } else if (this.es('throw')) {
+      throw this.fallo('`throw()` detrás de una función se quitó en C++20: hoy se escribe `noexcept`.');
+    }
+    while (this.es('[') && this.es('[', 1)) this.atributo();
+    return { calificadores, referencia, noexcept };
+  }
+
+  private parametro(): Parametro {
+    const marco = this.abrir();
+    const esObjeto = this.lenguaje === 'cpp' && this.es('this');
+    if (esObjeto) this.consumir();
+    const especificadores = this.especificadores('parametro');
+    const declarador = this.declarador('cualquiera');
+    const nombre = nombreDe(declarador);
+    if (nombre !== null) this.declarar(nombre.nombre, 'valor');
+    this.paso('fin-de-declarador', marco.id);
+    let porDefecto: Expresion | null = null;
+    if (this.es('=')) {
+      this.consumir();
+      porDefecto = this.es('{') ? this.llaves() : this.asignacion();
+      this.paso('inicializador', marco.id);
+    }
+    return this.cerrar(marco, (base) => ({
+      ...base,
+      regla: 'parametro',
+      esObjeto,
+      especificadores,
+      declarador,
+      porDefecto,
+    }));
+  }
+
+  /** Un tipo sin nombre: especificadores y un declarador abstracto ([dcl.name]). */
+  private idDeTipo(): IdDeTipo {
+    const marco = this.abrir();
+    const especificadores = this.especificadores('tipo');
+    const declarador = this.declarador('sin-nombre');
+    this.paso('fin-de-declarador', marco.id);
+    return this.cerrar(marco, (base) => ({ ...base, regla: 'id-de-tipo', especificadores, declarador }));
+  }
+
+  // ─── Expresiones ────────────────────────────────────────────────────────────────────────────
+
+  private expresion(conComa: boolean): Expresion {
+    let izquierda = this.asignacion();
+    while (conComa && this.es(',')) {
+      const marco = this.abrirSobre(izquierda);
+      this.consumir();
+      const derecha = this.asignacion();
+      const anterior = izquierda;
+      izquierda = this.cerrar(marco, (base) => ({
+        ...base,
+        regla: 'expresion',
+        clase: 'binaria',
+        operador: ',',
+        izquierda: anterior,
+        derecha,
+      }));
+    }
+    return izquierda;
+  }
+
+  private asignacion(): Expresion {
+    const condicion = this.binaria(1);
+    if (this.es('?')) {
+      const marco = this.abrirSobre(condicion);
+      this.consumir();
+      const siEs = this.expresion(true);
+      this.esperar(':', 'Falta el `:` del operador `?:`.');
+      const siNo = this.asignacion();
+      return this.cerrar(marco, (base) => ({
+        ...base,
+        regla: 'expresion',
+        clase: 'condicional',
+        condicion,
+        siEs,
+        siNo,
+      }));
+    }
+    const operador = this.mirar().texto;
+    if (this.mirar().clase === 'signo' && ASIGNACIONES.has(operador)) {
+      const marco = this.abrirSobre(condicion);
+      this.consumir();
+      const derecha = this.asignacion();
+      return this.cerrar(marco, (base) => ({
+        ...base,
+        regla: 'expresion',
+        clase: 'binaria',
+        operador,
+        izquierda: condicion,
+        derecha,
+      }));
+    }
+    return condicion;
+  }
+
+  private binaria(minima: number): Expresion {
+    let izquierda = this.unaria();
+    for (;;) {
+      const operador = this.mirar().texto;
+      const precedencia = this.mirar().clase === 'signo' ? PRECEDENCIA[operador] : undefined;
+      if (precedencia === undefined || precedencia < minima) return izquierda;
+      if (this.dentroDeAngulos && (operador === '>' || operador === '>>')) return izquierda;
+      const marco = this.abrirSobre(izquierda);
+      this.consumir();
+      const derecha = this.binaria(precedencia + 1);
+      const anterior = izquierda;
+      izquierda = this.cerrar(marco, (base) => ({
+        ...base,
+        regla: 'expresion',
+        clase: 'binaria',
+        operador,
+        izquierda: anterior,
+        derecha,
+      }));
+    }
+  }
+
+  private unaria(): Expresion {
+    const operador = this.mirar().texto;
+    if (this.mirar().clase === 'signo' && UNARIOS.has(operador)) {
+      const marco = this.abrir();
+      this.consumir();
+      const operando = this.unaria();
+      return this.cerrar(marco, (base) => ({ ...base, regla: 'expresion', clase: 'unaria', operador, operando }));
+    }
+    if (this.mirar().clase === 'palabra' && ['sizeof', 'alignof', '_Alignof', 'noexcept'].includes(operador)) {
+      const marco = this.abrir();
+      this.consumir();
+      if (operador === 'sizeof' && this.es('...')) {
+        this.consumir();
+        const abre = this.esperar('(', 'Detrás de `sizeof...` va el nombre de un paquete entre paréntesis.');
+        const operando = this.expresion(false);
+        this.cerrarPareja(abre);
+        return this.cerrar(marco, (base) => ({
+          ...base,
+          regla: 'expresion',
+          clase: 'unaria',
+          operador: 'sizeof...',
+          operando,
+        }));
+      }
+      if (operador !== 'noexcept' && this.es('(') && this.empiezaEspecificador(1)) {
+        const abre = this.consumir();
+        const tipo = this.idDeTipo();
+        this.cerrarPareja(abre);
+        return this.cerrar(marco, (base) => ({ ...base, regla: 'expresion', clase: 'de-tipo', operador, tipo }));
+      }
+      const operando = this.unaria();
+      return this.cerrar(marco, (base) => ({ ...base, regla: 'expresion', clase: 'unaria', operador, operando }));
+    }
+    if (this.es('(') && this.esMoldeDeC()) return this.moldeDeC();
+    return this.sufija(this.primaria());
+  }
+
+  /** ¿Es `(tipo) valor`? Lo es si entre paréntesis hay un tipo y detrás empieza un operando. */
+  private esMoldeDeC(): boolean {
+    if (!this.empiezaEspecificador(1)) return false;
+    let profundidad = 0;
+    for (let paso = 0; ; paso += 1) {
+      const simbolo = this.mirar(paso);
+      if (simbolo.clase === 'fin') return false;
+      if (simbolo.clase !== 'signo') continue;
+      if (simbolo.texto === '(') profundidad += 1;
+      if (simbolo.texto === ')') profundidad -= 1;
+      if (profundidad === 0) {
+        const detras = this.mirar(paso + 1);
+        if (detras.clase === 'fin') return false;
+        if (detras.clase !== 'signo') return true;
+        return EMPIEZAN_OPERANDO.has(detras.texto) && !(detras.texto === '{' && this.lenguaje === 'cpp');
+      }
+    }
+  }
+
+  private moldeDeC(): Expresion {
+    const marco = this.abrir();
+    const abre = this.consumir();
+    const tipo = this.idDeTipo();
+    this.cerrarPareja(abre);
+    const operando = this.unaria();
+    return this.cerrar(marco, (base) => ({
+      ...base,
+      regla: 'expresion',
+      clase: 'molde',
+      operador: '(tipo)',
+      tipo,
+      operando,
+    }));
+  }
+
+  private sufija(inicial: Expresion): Expresion {
+    let actual = inicial;
+    for (;;) {
+      const anterior = actual;
+      if (this.es('(')) {
+        const marco = this.abrirSobre(anterior);
+        const abre = this.consumir();
+        const argumentos = this.lista(')');
+        this.cerrarPareja(abre);
+        actual = this.cerrar(marco, (base) => ({
+          ...base,
+          regla: 'expresion',
+          clase: 'llamada',
+          funcion: anterior,
+          argumentos,
+        }));
+      } else if (this.es('[') && !this.es('[', 1)) {
+        const marco = this.abrirSobre(anterior);
+        const abre = this.consumir();
+        const angulos = this.dentroDeAngulos;
+        this.dentroDeAngulos = false;
+        const indice = this.expresion(true);
+        this.dentroDeAngulos = angulos;
+        this.cerrarPareja(abre);
+        actual = this.cerrar(marco, (base) => ({ ...base, regla: 'expresion', clase: 'indice', array: anterior, indice }));
+      } else if (this.es('.') || this.es('->')) {
+        const marco = this.abrirSobre(anterior);
+        const operador = this.mirar().texto;
+        this.consumir();
+        if (this.mirar().clase !== 'identificador') throw this.fallo(`Detrás de \`${operador}\` va el nombre de un miembro.`);
+        const miembro = this.mirar().texto;
+        this.consumir();
+        actual = this.cerrar(marco, (base) => ({
+          ...base,
+          regla: 'expresion',
+          clase: 'acceso',
+          operador,
+          objeto: anterior,
+          miembro,
+        }));
+      } else if (this.es('++') || this.es('--')) {
+        const marco = this.abrirSobre(anterior);
+        const operador = this.mirar().texto;
+        this.consumir();
+        actual = this.cerrar(marco, (base) => ({
+          ...base,
+          regla: 'expresion',
+          clase: 'sufija',
+          operador,
+          operando: anterior,
+        }));
+      } else return actual;
+    }
+  }
+
+  /** Expresiones separadas por comas hasta `cierre`, sin leerlo. */
+  private lista(cierre: string): Expresion[] {
+    const elementos: Expresion[] = [];
+    const angulos = this.dentroDeAngulos;
+    this.dentroDeAngulos = false;
+    while (!this.es(cierre)) {
+      const elemento = this.es('{') ? this.llaves() : this.asignacion();
+      elementos.push(this.es('...') ? this.expansion(elemento) : elemento);
+      if (!this.es(',')) break;
+      this.consumir();
+    }
+    this.dentroDeAngulos = angulos;
+    return elementos;
+  }
+
+  /** `args...`: un paquete que se expande. */
+  private expansion(patron: Expresion): Expresion {
+    const marco = this.abrirSobre(patron);
+    this.consumir();
+    return this.cerrar(marco, (base) => ({
+      ...base,
+      regla: 'expresion',
+      clase: 'sufija',
+      operador: '...',
+      operando: patron,
+    }));
+  }
+
+  private primaria(): Expresion {
+    const simbolo = this.mirar();
+    if (simbolo.clase === 'numero' || simbolo.clase === 'cadena' || simbolo.clase === 'caracter') return this.literal();
+    if (simbolo.clase === 'palabra' && ['true', 'false', 'nullptr'].includes(simbolo.texto)) return this.literal();
+    if (this.es('(')) {
+      const marco = this.abrir();
+      const abre = this.consumir();
+      const angulos = this.dentroDeAngulos;
+      this.dentroDeAngulos = false;
+      const dentro = this.expresion(true);
+      this.dentroDeAngulos = angulos;
+      this.cerrarPareja(abre);
+      return this.cerrar(marco, (base) => ({ ...base, regla: 'expresion', clase: 'parentesis', dentro }));
+    }
+    if (this.es('{')) return this.llaves();
+    if (this.es('[') || this.es('requires')) return this.opaca();
+    if (this.es('this')) return this.nombreEnExpresion(this.posicion + 1, 'this');
+    if (simbolo.clase === 'palabra' && MOLDES.has(simbolo.texto)) return this.moldeConNombre();
+    if (simbolo.clase === 'palabra' && NO_ANALIZADAS.has(simbolo.texto)) {
+      throw this.fallo(
+        `\`${simbolo.texto}\` no se analiza aquí: el laboratorio lee declaraciones y expresiones sencillas.`,
+      );
+    }
+    const nombre = this.medirNombre(0);
+    const esTipo = nombre === null ? this.empiezaEspecificador() : nombre.clase === 'tipo' || nombre.clase === 'plantilla';
+    if (esTipo) return this.construccion();
+    if (nombre !== null) return this.nombreEnExpresion(nombre.fin, nombre.texto);
+    throw this.fallo(
+      simbolo.clase === 'fin'
+        ? 'El texto se acaba antes de tiempo: falta un valor.'
+        : `Aquí va un valor, y \`${simbolo.texto}\` no puede empezar uno.`,
+    );
+  }
+
+  private literal(): Expresion {
+    const marco = this.abrir();
+    const simbolo = this.mirar();
+    this.consumir();
+    let texto = simbolo.texto;
+    while (simbolo.clase === 'cadena' && this.mirar().clase === 'cadena') {
+      texto += ` ${this.mirar().texto}`;
+      this.consumir();
+    }
+    const hexadecimal = /^0[xX]/u.test(simbolo.texto);
+    const real = hexadecimal ? /[pP]/u.test(simbolo.texto) : /[.eE]/u.test(simbolo.texto);
+    const forma =
+      simbolo.clase === 'cadena'
+        ? 'cadena'
+        : simbolo.clase === 'caracter'
+          ? 'caracter'
+          : simbolo.texto === 'nullptr'
+            ? 'nulo'
+            : simbolo.clase === 'palabra'
+              ? 'booleano'
+              : real
+                ? 'real'
+                : 'entero';
+    return this.cerrar(marco, (base) => ({ ...base, regla: 'expresion', clase: 'literal', texto, forma }));
+  }
+
+  /** Un nombre que acaba en la posición absoluta `fin`. */
+  private nombreEnExpresion(fin: number, nombre: string): Expresion {
+    const marco = this.abrir();
+    while (this.posicion < fin) this.consumir();
+    return this.cerrar(marco, (base) => ({ ...base, regla: 'expresion', clase: 'nombre', nombre }));
+  }
+
+  private llaves(): Expresion {
+    const marco = this.abrir();
+    const abre = this.consumir();
+    const elementos = this.lista('}');
+    this.cerrarPareja(abre);
+    return this.cerrar(marco, (base) => ({ ...base, regla: 'expresion', clase: 'llaves', elementos }));
+  }
+
+  /** `int(3)`, `S{1, 2}`: un tipo seguido de sus argumentos. */
+  private construccion(): Expresion {
+    const marco = this.abrir();
+    const tipo = this.idDeTipoSinDeclarador();
+    const llaves = this.es('{');
+    if (!llaves && !this.es('(')) {
+      throw this.fallo('Aquí va un valor, y lo que hay es un tipo: le falta detrás un `(` o una `{`.');
+    }
+    const abre = this.consumir();
+    const argumentos = this.lista(llaves ? '}' : ')');
+    this.cerrarPareja(abre);
+    return this.cerrar(marco, (base) => ({
+      ...base,
+      regla: 'expresion',
+      clase: 'construccion',
+      tipo,
+      argumentos,
+      llaves,
+    }));
+  }
+
+  private idDeTipoSinDeclarador(): IdDeTipo {
+    const marco = this.abrir();
+    const especificadores = this.especificadores('tipo');
+    const declarador = this.hueco();
+    return this.cerrar(marco, (base) => ({ ...base, regla: 'id-de-tipo', especificadores, declarador }));
+  }
+
+  /** `static_cast<T>(e)` y sus hermanos. */
+  private moldeConNombre(): Expresion {
+    const marco = this.abrir();
+    const operador = this.mirar().texto;
+    this.consumir();
+    const abreAngulo = this.esperar('<', `Detrás de \`${operador}\` va el tipo entre \`<\` y \`>\`.`);
+    const angulos = this.dentroDeAngulos;
+    this.dentroDeAngulos = true;
+    const tipo = this.idDeTipo();
+    this.dentroDeAngulos = angulos;
+    this.cerrarPareja(abreAngulo);
+    const abre = this.esperar('(', `Detrás de \`${operador}<…>\` va el valor entre paréntesis.`);
+    const operando = this.expresion(true);
+    this.cerrarPareja(abre);
+    return this.cerrar(marco, (base) => ({ ...base, regla: 'expresion', clase: 'molde', operador, tipo, operando }));
+  }
+
+  /** Lee sin desmontar una lambda o una expresión `requires`, con los paréntesis y llaves que lleve. */
+  private opaca(): Expresion {
+    const marco = this.abrir();
+    if (this.es('requires')) this.consumir();
+    else this.saltarPareja();
+    while (this.es('(') || this.es('{') || this.es('mutable') || this.es('->') || this.es('noexcept')) {
+      if (this.es('(') || this.es('{')) this.saltarPareja();
+      else if (this.es('->')) {
+        this.consumir();
+        this.idDeTipo();
+      } else this.consumir();
+      if (this.mirar(-1).texto === '}') break;
+    }
+    const texto = this.texto.slice(marco.desde, marco.hasta);
+    return this.cerrar(marco, (base) => ({ ...base, regla: 'expresion', clase: 'opaca', texto }));
+  }
+
+  /** La condición de un `requires`: conceptos y expresiones primarias unidas por `&&` y `||` ([temp.pre] ¶9). */
+  private expresionDeRequisito(): Expresion {
+    return this.binaria(PRECEDENCIA['||'] ?? 1);
+  }
+}
+
+/** El nombre que declara un declarador, o `null` si es abstracto. */
+export function nombreDe(declarador: Declarador): DeclaradorNombre | null {
+  switch (declarador.forma) {
+    case 'nombre':
+      return declarador;
+    case 'hueco':
+      return null;
+    case 'parentesis':
+    case 'puntero':
+    case 'referencia':
+    case 'miembro':
+    case 'array':
+    case 'funcion':
+      return nombreDe(declarador.dentro);
+  }
+}
+
+/** Analiza un texto con una o varias declaraciones. Nunca lanza: lo que no encaja va a `errores`. */
+export function analizar(texto: string, lenguaje: Lenguaje = 'cpp'): Analisis {
+  const analizador = new Analizador(texto, lenguaje);
+  const sentencias = analizador.unidad();
+  return {
+    texto,
+    lenguaje,
+    simbolos: analizador.simbolos,
+    sentencias,
+    nodos: analizador.nodos,
+    padres: analizador.padres,
+    momentos: analizador.momentos,
+    abiertos: analizador.abiertos,
+    duenoDe: analizador.duenoDe,
+    pasos: analizador.pasos,
+    errores: analizador.errores,
+  };
+}

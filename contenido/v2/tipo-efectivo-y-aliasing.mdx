@@ -22,7 +22,7 @@ El mismo archivo, compilado con `-O2`:
 
   En la versión optimizada no queda ninguna instrucción que lea la memoria. La que prepara el resultado es `mov eax,0x1`, que pone un 1 en el registro donde se devuelven los enteros.
 
-  <Salida ejemplo="tipo-efectivo-y-aliasing/supone" paso="ensamblador-o2" />
+  <Salida ejemplo="tipo-efectivo-y-aliasing/supone-por-dentro" paso="ensamblador-o2" />
 
   </Respuesta>
 </Predice>
@@ -31,7 +31,7 @@ El mismo archivo, compilado con `-O2`:
 
 <Desarrolla tema="el-programa-que-cambia" />
 
-En ese listado, `rdi` es el primer puntero y `rsi` el segundo. La `endbr64` del principio es una marca de seguridad de x86-64 y no toca ningún dato. Lo demás son las dos escrituras, el 1 que se devuelve y la vuelta. La lectura de `*entero` que pide la última línea del texto en C no está.
+En el listado de la respuesta, `rdi` es el primer puntero y `rsi` el segundo. La `endbr64` del principio es una marca de seguridad de x86-64 y no toca ningún dato. Lo demás son las dos escrituras, el 1 que se devuelve y la vuelta. La lectura de `*entero` que pide la última línea del texto en C no está.
 
 Estos rayos X enseñan la misma función con Clang, desde el código hasta los bytes. Señala la última línea y sigue lo que sale de ella en cada capa.
 
@@ -166,7 +166,7 @@ En la lista no aparece el tamaño. Esta función es la del principio con otros d
   </Respuesta>
 </Predice>
 
-Aquí es donde más gente tropieza, porque `int64_t` es otro nombre de `long` en esta máquina y puede serlo de `long long` en otra. Un molde entre `int64_t *` y `long long *` puede funcionar durante años en un sistema y romperse en el siguiente.
+Este caso engaña, porque `int64_t` es otro nombre de `long` en esta máquina y puede serlo de `long long` en otra. Un molde entre `int64_t *` y `long long *` puede funcionar durante años en un sistema y romperse en el siguiente.
 
 ### Dos `struct` con los mismos campos
 
@@ -216,7 +216,7 @@ Si los lees de uno en uno a través de un `unsigned char *`, el resultado está 
 
 LLVM llama a este tipo, en la ficha de sus etiquetas, `omnipotent char`, el carácter omnipotente.
 
-<Salida ejemplo="tipo-efectivo-y-aliasing/supone" paso="intermedia" />
+<Salida ejemplo="tipo-efectivo-y-aliasing/supone-por-dentro" paso="intermedia" />
 
 Lee las fichas de abajo arriba. La `!10` se llama `"float"` y cuelga de la `!7`. La `!6` se llama `"int"` y cuelga también de la `!7`, que es `"omnipotent char"`. Dos accesos pueden coincidir si una de las fichas está encima de la otra. `int` y `float` son hermanas, así que no. El carácter está por encima de las dos, y puede coincidir con cualquiera.
 
@@ -375,7 +375,7 @@ El mensaje es largo, y lo que importa está hacia la mitad, en `sizeof (_To) == 
 
 No todo el mundo acepta el trato. El núcleo de Linux, entre otros proyectos grandes, se compila con la suposición apagada <F id="04-paper-2020-jung-stacked-borrows-2020" en="§8" />. Con `-fno-strict-aliasing`, la función del principio devuelve 0 en los dos compiladores con `-O2`.
 
-<Salida ejemplo="tipo-efectivo-y-aliasing/supone" paso="niveles" />
+<Salida ejemplo="tipo-efectivo-y-aliasing/supone-por-dentro" paso="niveles" />
 
 La opción cambia el lenguaje que acepta el compilador. Para la norma, el programa sigue estando mal, y quien lo compile sin ella volverá a tener el problema. Si tu código la necesita, tiene que ir en el archivo que lo construye, a la vista.
 
@@ -389,11 +389,11 @@ Hay un remedio más pequeño, que es marcar un solo tipo. GCC y Clang admiten el
 
 Ya sabes que con `-Wall -Wextra` ninguno de los dos dijo nada del programa del principio. En GCC, `-Wall` enciende `-Wstrict-aliasing=3`, el nivel que solo habla cuando está bastante seguro. Los niveles 2 y 1 se pueden pedir a mano, y se equivocan más.
 
-<Salida ejemplo="tipo-efectivo-y-aliasing/supone" paso="aviso-1" />
+<Salida ejemplo="tipo-efectivo-y-aliasing/supone-por-dentro" paso="aviso-1" />
 
 Clang acepta esas dos opciones y con ninguna dice nada. En cambio, la versión 21 trae un detector que trabaja mientras el programa corre, TypeSanitizer, que apunta de qué tipo es lo que hay en cada byte y mira cada acceso.
 
-<Salida ejemplo="tipo-efectivo-y-aliasing/supone" paso="detectar" />
+<Salida ejemplo="tipo-efectivo-y-aliasing/supone-por-dentro" paso="detectar" />
 
 Acierta, y con la línea exacta. Con `reutilizar.c`, el programa que usaba la memoria de `malloc` para tres cosas y que en C es correcto, también protesta:
 
@@ -500,6 +500,8 @@ El arreglo es el mismo en las tres, preguntar antes de hacer la operación.
 `n < INT_MAX` no desborda, `!c` va delante de la lectura, y `fin - bufer` resta dos punteros del mismo array. Con esta versión, los dos compiladores contestan bien a `-O0` y a `-O2`. Más casos, y las opciones que los detectan, en <C id="comportamiento-indefinido">Comportamiento indefinido</C>.
 
 ## Un programa correcto que Clang estropea
+
+<Desarrolla tema="cuando-falla-el-compilador" />
 
 Hasta aquí, cada vez que el resultado cambiaba al optimizar, el que se saltaba la regla era el programa. Este es distinto.
 

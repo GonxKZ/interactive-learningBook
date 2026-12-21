@@ -1,6 +1,6 @@
 {
   "id": "tipo-efectivo-y-aliasing/supone",
-  "titulo": "Dos escrituras y una lectura que nadie hace",
+  "titulo": "Dos escrituras y una lectura",
   "archivos": [
     "supone.c"
   ],
@@ -24,110 +24,6 @@
         "clase": "exito",
         "salida": {
           "contiene": "f devuelve 1 y x vale 0"
-        }
-      }
-    },
-    {
-      "id": "ensamblador-o0",
-      "titulo": "Lo que GCC escribe para f sin optimizar",
-      "orden": "gcc -std=c23 -O0 -c supone.c && objdump -d -M intel --no-show-raw-insn --disassemble=f supone.o | tail -n +7",
-      "espera": {
-        "clase": "exito",
-        "salida": {
-          "contiene": "movss"
-        }
-      }
-    },
-    {
-      "id": "ensamblador-o2",
-      "titulo": "Lo que GCC escribe para f con -O2",
-      "orden": "gcc -std=c23 -O2 -c supone.c && objdump -d -M intel --no-show-raw-insn --disassemble=f -j .text supone.o | tail -n +7",
-      "espera": {
-        "clase": "exito",
-        "salida": {
-          "contiene": "mov    eax,0x1"
-        }
-      }
-    },
-    {
-      "id": "ensamblador-sin-regla",
-      "titulo": "Lo que GCC escribe para f con -O2 -fno-strict-aliasing",
-      "orden": "gcc -std=c23 -O2 -fno-strict-aliasing -c supone.c && objdump -d -M intel --no-show-raw-insn --disassemble=f -j .text supone.o | tail -n +7",
-      "espera": {
-        "clase": "exito",
-        "salida": {
-          "contiene": "mov    eax,DWORD PTR [rdi]"
-        }
-      }
-    },
-    {
-      "id": "niveles",
-      "titulo": "El mismo programa con cada compilador y cada nivel",
-      "orden": "for c in gcc clang; do for o in -O0 -O1 -O2 -O3 -Os '-O2 -fno-strict-aliasing'; do $c -std=c23 $o supone.c -o supone; echo \"$c $o: $(./supone)\"; done; done",
-      "espera": {
-        "clase": "exito",
-        "salida": {
-          "contiene": "clang -O1: f devuelve 1 y x vale 0"
-        }
-      }
-    },
-    {
-      "id": "wall",
-      "titulo": "Con todos los avisos corrientes",
-      "orden": "gcc -std=c23 -O2 -Wall -Wextra -c supone.c && clang -std=c23 -O2 -Wall -Wextra -c supone.c && echo 'ni un aviso'",
-      "espera": {
-        "clase": "exito",
-        "salida": {
-          "contiene": "ni un aviso"
-        }
-      }
-    },
-    {
-      "id": "aviso-1",
-      "titulo": "Con -Wstrict-aliasing=1",
-      "orden": "gcc -std=c23 -O2 -Wstrict-aliasing=1 -c supone.c",
-      "espera": {
-        "clase": "avisa",
-        "diagnostico": "dereferencing type-punned pointer might break strict-aliasing rules"
-      }
-    },
-    {
-      "id": "aviso-2",
-      "titulo": "Con -Wstrict-aliasing=2",
-      "orden": "gcc -std=c23 -O2 -Wstrict-aliasing=2 -c supone.c",
-      "espera": {
-        "clase": "avisa",
-        "diagnostico": "dereferencing type-punned pointer will break strict-aliasing rules"
-      }
-    },
-    {
-      "id": "clang-aviso",
-      "titulo": "Clang con -Wstrict-aliasing=1 y =2",
-      "orden": "clang -std=c23 -O2 -Wstrict-aliasing=1 -c supone.c && clang -std=c23 -O2 -Wstrict-aliasing=2 -c supone.c && echo 'Clang no dice nada'",
-      "espera": {
-        "clase": "exito",
-        "salida": {
-          "contiene": "Clang no dice nada"
-        }
-      }
-    },
-    {
-      "id": "detectar",
-      "titulo": "Con TypeSanitizer, el detector de Clang",
-      "orden": "clang -std=c23 -g -fsanitize=type supone.c -o supone && ./supone",
-      "espera": {
-        "clase": "avisa",
-        "diagnostico": "WRITE of size 4"
-      }
-    },
-    {
-      "id": "intermedia",
-      "titulo": "La representación intermedia de Clang, con el tipo de cada acceso",
-      "orden": "clang -std=c23 -O2 -S -emit-llvm -o - supone.c | sed -n '/@f(/,/^}/p;/^!\\([5-9]\\|10\\) /p'",
-      "espera": {
-        "clase": "exito",
-        "salida": {
-          "contiene": "omnipotent char"
         }
       }
     }

@@ -98,6 +98,7 @@ export const NOMBRE_DE_FACETA: Readonly<Record<Faceta, string>> = {
   licencia: 'Licencia',
   tema: 'Tema',
   ruta: 'Ruta de lectura',
+  capitulo: 'Pregunta',
 };
 
 export const NOMBRE_DE_ORDEN: Readonly<Record<Orden, string>> = {

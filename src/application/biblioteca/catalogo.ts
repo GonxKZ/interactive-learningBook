@@ -14,6 +14,8 @@
 import { ACCESOS, FICHAS_DE_ACCESO } from '#dominio/catalogo/recurso.ts';
 import type { Recurso } from '#dominio/catalogo/recurso.ts';
 import type { IdHiperarista, IdRecurso, IdRuta } from '#dominio/compartido/identificadores.ts';
+import { capitulosDe } from '#dominio/curriculo/capitulo.ts';
+import type { PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
 import type { Intervalo } from '#dominio/hipergrafo/hipergrafo.ts';
 import type { Biblioteca } from '../libro/libro.ts';
 import { porFaceta } from './filtro.ts';
@@ -119,7 +121,14 @@ export function sePublica(recurso: Pick<Recurso, 'acceso'>): boolean {
   return recurso.acceso !== 'documento-de-origen';
 }
 
-export function compactar(biblioteca: Pick<Biblioteca, 'recursos' | 'hipergrafo'>): CatalogoCompacto {
+/**
+ * El plan del libro añade una faceta más: la pregunta que contesta cada capítulo, con las obras en las
+ * que se apoya y las que propone para seguir. Sin plan, no hay preguntas.
+ */
+export function compactar(
+  biblioteca: Pick<Biblioteca, 'recursos' | 'hipergrafo'>,
+  plan: readonly PlanDeVolumen[] = [],
+): CatalogoCompacto {
   const { recursos, hipergrafo } = biblioteca;
 
   /**
@@ -150,6 +159,8 @@ export function compactar(biblioteca: Pick<Biblioteca, 'recursos' | 'hipergrafo'
 
   const posicionDe = new Map(enOrden.map((documento, posicion) => [documento.id, posicion]));
   const posicion = (id: IdRecurso): number | undefined => posicionDe.get(originalDe(id));
+  const deMenorAMayor = (ids: readonly IdRecurso[]): readonly number[] =>
+    [...new Set(ids.flatMap((id) => posicion(id) ?? []))].sort((a, b) => a - b);
   const cuantas = enOrden.length;
   const obra = (p: number): Recurso | undefined => enOrden[p];
 
@@ -198,7 +209,7 @@ export function compactar(biblioteca: Pick<Biblioteca, 'recursos' | 'hipergrafo'
     tema: sinVacias(
       hipergrafo.hiperaristas.map((tema) => ({
         opcion: { clave: claveDeTema(tema.id), etiqueta: tema.titulo },
-        posiciones: [...new Set(tema.recursos.flatMap((id) => posicion(id) ?? []))].sort((a, b) => a - b),
+        posiciones: deMenorAMayor(tema.recursos),
       })),
     ),
     ruta: sinVacias(
@@ -210,6 +221,12 @@ export function compactar(biblioteca: Pick<Biblioteca, 'recursos' | 'hipergrafo'
       opcion: { ...opcion, clave: reservar(opcion.clave, usadasEnRutas) },
       posiciones,
     })),
+    capitulo: sinVacias(
+      capitulosDe(plan).map(({ id, pregunta, fuentes, lecturas }) => ({
+        opcion: { clave: id, etiqueta: pregunta },
+        posiciones: deMenorAMayor([...fuentes, ...lecturas]),
+      })),
+    ),
   };
 
   const aniosOriginales = enOrden.map(({ anioOriginal }) => anioOriginal);

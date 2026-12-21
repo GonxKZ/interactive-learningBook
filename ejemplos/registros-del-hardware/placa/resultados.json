@@ -1,8 +1,8 @@
 {
   "id": "registros-del-hardware/placa",
-  "huella": "327807e4e50f1b75163148abca95560231369e68952ab834d7f2c5eef5b157e6",
+  "huella": "9c317ede92eb64ae4b0900771ad1ddd159c2dc4df7266fbe23beb8d9c71ddfe1",
   "huellas": {
-    "manifiesto": "3fed24f91bade779bba089152e9979d265e734e1f955425d72ac0664666e1e12",
+    "manifiesto": "3f65d14893bfb3cc6ecb2018c4692bd832215f4e645d065138b2d7d17d3f5f4b",
     "archivos": [
       {
         "nombre": "registros.h",
@@ -45,6 +45,14 @@
         "huella": "6914952bdb00f6dba963532c753ee2a47413d0cca250f47b83f536fea89e434e"
       },
       {
+        "nombre": "verde.c",
+        "huella": "e33cf6ef60ccba62f28f53eb35fa788e8048758df7539aaacb25751f84c5bdca"
+      },
+      {
+        "nombre": "dos-luces.c",
+        "huella": "5ae89797acfa2414d5ed99875314cb0d386231356ab8e07b3011dca2dafd4777"
+      },
+      {
         "nombre": "enviar.c",
         "huella": "e306b92969a7a52702a6f5eda8f05b1835469754d5d42b992b7293722be83c17"
       },
@@ -66,7 +74,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:53:45.011Z",
+  "ejecutado": "2026-12-21T23:01:53.336Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -163,11 +171,35 @@
       "errores": ""
     },
     {
+      "id": "dma-ensamblador",
+      "orden": "gcc -std=c23 -Wall -Wextra -no-pie -fno-pie -fcf-protection=none -fno-asynchronous-unwind-tables -O2 -S enviar.c -o - | sed -n '/^enviar:/,/ret$/p' | grep -v '^[[:space:]]*[.]'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviar:\n\tmovl\t$trama, %eax\n\tmovl\t%eax, DMA1_CMAR4(%rip)\n\tmovl\t$757935405, %eax\n\tmovl\t$64, DMA1_CNDTR4(%rip)\n\tmovd\t%eax, %xmm0\n\tmovl\t$1, DMA1_CCR4(%rip)\n\tpshufd\t$0, %xmm0, %xmm0\n\tmovaps\t%xmm0, trama(%rip)\n\tmovaps\t%xmm0, trama+16(%rip)\n\tmovaps\t%xmm0, trama+32(%rip)\n\tmovaps\t%xmm0, trama+48(%rip)\n\tret\n",
+      "errores": ""
+    },
+    {
       "id": "dma-con-barrera",
       "orden": "gcc -std=c23 -Wall -Wextra -no-pie -O2 mandar.c enviar-con-barrera.c placa.c -Wl,--defsym=DMA1_CCR4=0x40020044,--defsym=DMA1_CNDTR4=0x40020048,--defsym=DMA1_CMAR4=0x40020050 -o enviar && ./enviar",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "escritura  DMA1_CMAR4   dónde está la trama\nescritura  DMA1_CNDTR4  0x00000040\nescritura  DMA1_CCR4    0x00000001\n           el DMA empieza y lee: ----------------------------------------------------------------\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-luces",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 dos-luces.c placa.c -o luces && ./luces",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lectura    RCC_APB2ENR  0x00000000\nescritura  RCC_APB2ENR  0x00000010\nescritura  GPIOC->CRH   0x44444411\nescritura  GPIOC->BSRR  0x00000200\n           se enciende la luz verde\nescritura  GPIOC->BSRR  0x02000100\n           se enciende la luz azul\n           se apaga la luz verde\n",
+      "errores": ""
+    },
+    {
+      "id": "verde",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 verde.c placa.c -o verde && ./verde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lectura    RCC_APB2ENR  0x00000000\nescritura  RCC_APB2ENR  0x00000010\nescritura  GPIOC->CRH   0x44444411\nlectura    USART1_SR    0x00000000  (más de mil veces)\n           llega un byte y el periférico pone RXNE a 1\nlectura    USART1_SR    0x00000020\nlectura    USART1_DR    0x00000056\nescritura  GPIOC->BSRR  0x00000200\n           se enciende la luz verde\n",
       "errores": ""
     }
   ]

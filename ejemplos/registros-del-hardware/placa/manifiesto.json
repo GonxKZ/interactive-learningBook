@@ -12,6 +12,8 @@
     "esperar-con.c",
     "esperar.c",
     "sin-decorar.h",
+    "verde.c",
+    "dos-luces.c",
     "enviar.c",
     "enviar-con-barrera.c",
     "mandar.c",
@@ -141,6 +143,17 @@
       }
     },
     {
+      "id": "dma-ensamblador",
+      "titulo": "Lo que GCC hace con enviar.c con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -no-pie -fno-pie -fcf-protection=none -fno-asynchronous-unwind-tables -O2 -S enviar.c -o - | sed -n '/^enviar:/,/ret$/p' | grep -v '^[[:space:]]*[.]'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "DMA1_CCR4"
+        }
+      }
+    },
+    {
       "id": "dma-con-barrera",
       "titulo": "Con una barrera para el compilador, y -O2",
       "orden": "gcc -std=c23 -Wall -Wextra -no-pie -O2 mandar.c enviar-con-barrera.c placa.c -Wl,--defsym=DMA1_CCR4=0x40020044,--defsym=DMA1_CNDTR4=0x40020048,--defsym=DMA1_CMAR4=0x40020050 -o enviar && ./enviar",
@@ -148,6 +161,28 @@
         "clase": "exito",
         "salida": {
           "contiene": "lee: ----"
+        }
+      }
+    },
+    {
+      "id": "dos-luces",
+      "titulo": "Encender una luz y apagar la otra en una sola escritura",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 dos-luces.c placa.c -o luces && ./luces",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "escritura  GPIOC->BSRR  0x02000100"
+        }
+      }
+    },
+    {
+      "id": "verde",
+      "titulo": "Encender la luz verde al recibir una V",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 verde.c placa.c -o verde && ./verde",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se enciende la luz verde"
         }
       }
     }

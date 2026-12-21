@@ -133,6 +133,14 @@ P5, P6, P7 y P9 llevan una partícula en cada carril y dejan quieta a la vecina,
 
 Lo que comparten está en `comun.hpp` (constantes, partida, volcado y reloj), `rejilla.hpp`, `columnas.hpp`, `avx512.hpp` y `en-paralelo.hpp`. Con `medir` como último argumento, cada programa escribe diez tiempos en nanosegundos por partícula y paso.
 
+## La versión de GPU
+
+`ejemplos/particulas/gpu/particulas.cu` da a cada partícula un hilo de CUDA. Cada paso tiene cinco fases: calcular la celda, ordenar por celda, reunir los datos en ese orden, buscar dónde empieza cada celda y, en la última, sumar fuerzas y mover. El orden de las vecinas es el de la CPU porque el radix sort de CUB es estable, igual que el reparto.
+
+Compilada con `--fmad=false` escribe los mismos bits que P1. Con las opciones normales de `nvcc`, la multiplicación y la suma se juntan en una instrucción que redondea una vez. Con 16.384 partículas y la semilla 2026, en el primer paso ya cambian 11.918, y en el paso 100 han cambiado todas. La huella de 4.096 partículas sale `0d29c14e…`, la misma que da GCC con `-ffp-contract=fast`.
+
+`comun.hpp` es una copia de la de CPU, y una prueba comprueba que siguen siendo iguales.
+
 ## Partículas con clase
 
 `#dominio/particulas/clases.ts` y `ejemplos/particulas/con-clase/particulas.cpp` dan a cada partícula una clase. Todas suman las fuerzas igual y se mueven con cuatro números propios, que son fracciones exactas en `float`:

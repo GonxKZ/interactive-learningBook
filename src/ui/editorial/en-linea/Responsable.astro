@@ -1,0 +1,21 @@
+---
+/**
+ * «Lo construye el capítulo 2·15, «Cuatro preguntas sobre un nombre».», con enlace si el capítulo ya
+ * está escrito. Lo usan las fichas de términos y de hitos.
+ */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import type { Elemento } from '#dominio/conexiones/conexiones.ts';
+import type { PlanDeCapitulo } from '#dominio/curriculo/capitulo.ts';
+import { alcanceObligatorio } from '../alcance.ts';
+import { numeracionDe } from '../consultas.ts';
+
+interface Props {
+  verbo: string;
+  capitulo: PlanDeCapitulo;
+}
+const { verbo, capitulo } = Astro.props;
+const { contenido } = alcanceObligatorio(Astro.locals, 'Responsable').libro;
+const etiqueta = numeracionDe(contenido.plan).get(capitulo.id)?.etiqueta ?? '?';
+const elemento: Elemento = `capitulo:${capitulo.id}`;
+---
+<p class="ed-ficha-responsable">{verbo} el capítulo {etiqueta}, {contenido.secciones.has(capitulo.id) ? <a href={direccionDe(elemento, import.meta.env.BASE_URL)} data-elemento={elemento} data-senalable>«{capitulo.titulo}»</a> : <span>«{capitulo.titulo}», aún sin escribir</span>}.</p>

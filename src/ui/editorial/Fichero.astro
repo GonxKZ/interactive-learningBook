@@ -1,0 +1,40 @@
+---
+/**
+ * Las fichas que la página lleva consigo, en plantillas que no se ven ni se leen hasta que el visor las
+ * abre. Así una ficha se abre al instante y sin red.
+ */
+import type { IdTermino } from '#dominio/compartido/identificadores.ts';
+import type { Elemento } from '#dominio/conexiones/conexiones.ts';
+import type { CategoriaEpistemica } from '#dominio/epistemologia/categoria.ts';
+import Adelanto from './fichas/Adelanto.astro';
+import Ficha from './fichas/Ficha.astro';
+import FichaDeCategoria from './fichas/FichaDeCategoria.astro';
+
+interface Props {
+  elementos: readonly Elemento[];
+  categorias: readonly CategoriaEpistemica[];
+  adelantos: readonly (readonly [IdTermino, string])[];
+}
+const { elementos, categorias, adelantos } = Astro.props;
+const vacio = elementos.length + categorias.length + adelantos.length === 0;
+---
+
+{!vacio && (
+  <div class="ed-fichero" data-ed-fichero hidden>
+    {elementos.map((elemento) => (
+      <template data-ficha={elemento}>
+        <Ficha elemento={elemento} />
+      </template>
+    ))}
+    {categorias.map((categoria) => (
+      <template data-ficha={`categoria:${categoria}`}>
+        <FichaDeCategoria categoria={categoria} />
+      </template>
+    ))}
+    {adelantos.map(([termino, texto]) => (
+      <template data-adelanto={`termino:${termino}`}>
+        <Adelanto termino={termino} texto={texto} />
+      </template>
+    ))}
+  </div>
+)}

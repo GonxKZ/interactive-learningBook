@@ -1,0 +1,53 @@
+---
+/**
+ * `<Codigo>` en todos sus estados, con datos reales de `pruebas/visores/`: región resaltada, llamadas,
+ * comparación de dos versiones, líneas de más de doscientos caracteres y cada lenguaje del libro.
+ */
+import { evidenciaDePrueba } from '../../../pruebas/visores/evidencia.ts';
+import Codigo from './Codigo.astro';
+
+const evidencia = evidenciaDePrueba();
+---
+
+<Codigo evidencia={evidencia} ejemplo="muestras/lista" archivo="lista.c" region="recorrer" resalta="2" />
+
+<Codigo
+  evidencia={evidencia}
+  ejemplo="muestras/lista"
+  archivo="lista.c"
+  region="anadir"
+  llamadas={['malloc(sizeof', 'return nuevo']}
+>
+  <ol>
+    <li>
+      Pide al sistema memoria para un nodo. Puede no haberla, y por eso se comprueba en la línea siguiente.
+    </li>
+    <li>El nodo nuevo pasa a ser la cabeza: la lista crece por delante.</li>
+  </ol>
+</Codigo>
+
+<Codigo
+  evidencia={evidencia}
+  ejemplo="muestras/dos-versiones"
+  archivo="recuerda.c"
+  compara="olvida.c"
+  region="siguiente"
+/>
+
+<Codigo evidencia={evidencia} ejemplo="muestras/linea-larga" archivo="registro.cpp" resalta="1-3" />
+
+<Codigo evidencia={evidencia} ejemplo="muestras/plantillas" archivo="puntos.cpp" />
+
+<Codigo evidencia={evidencia} ejemplo="muestras/suma-vectores" archivo="suma.cu" />
+
+<Codigo evidencia={evidencia} ejemplo="muestras/prestamo" archivo="arreglado.rs" compara="prestamo.rs" />
+
+<Codigo evidencia={evidencia} ejemplo="muestras/traza" archivo="inventario.py" />
+
+<Codigo evidencia={evidencia} ejemplo="muestras/cuenta-java" archivo="Cuenta.java" />
+
+<Codigo evidencia={evidencia} ejemplo="muestras/ensamblador" archivo="salir.s" />
+
+<Codigo evidencia={evidencia} ejemplo="muestras/ir" archivo="cuadrado.ll" />
+
+<Codigo evidencia={evidencia} ejemplo="muestras/guion" archivo="contar.sh" />

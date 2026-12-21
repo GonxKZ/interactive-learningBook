@@ -1,0 +1,130 @@
+---
+/** Una tabla estrecha, que cabe en cualquier pantalla, y una ancha, que se desplaza y tiene filas iguales. */
+import { libroDePrueba } from '../../../pruebas/editorial/libro.ts';
+import Comparativa from './Comparativa.astro';
+import Editorial from './Editorial.astro';
+---
+
+<section class="muestra-editorial" aria-labelledby="muestra-comparativa">
+  <h2 id="muestra-comparativa">Tablas comparativas</h2>
+  <Editorial libro={libroDePrueba} capitulo="ambito-y-vida">
+    <Comparativa titulo="Quién decide cuándo acaba un objeto">
+      <table>
+        <thead>
+          <tr>
+            <th>Lenguaje</th>
+            <th>Quién lo decide</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>C</td>
+            <td>
+              Quien llama a <code>free</code>
+            </td>
+          </tr>
+          <tr>
+            <td>C++</td>
+            <td>
+              El final del bloque, o <code>delete</code>
+            </td>
+          </tr>
+          <tr>
+            <td>Java</td>
+            <td>El recolector, cuando puede</td>
+          </tr>
+        </tbody>
+      </table>
+    </Comparativa>
+    <Comparativa titulo="Lo mismo escrito en cuatro lenguajes con llaves">
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>C</th>
+            <th>C++</th>
+            <th>Java</th>
+            <th>Rust</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Comentario hasta el final de la línea</td>
+            <td>
+              <code>//</code>
+            </td>
+            <td>
+              <code>//</code>
+            </td>
+            <td>
+              <code>//</code>
+            </td>
+            <td>
+              <code>//</code>
+            </td>
+          </tr>
+          <tr>
+            <td>Declarar un entero que vale 1</td>
+            <td>
+              <code>int x = 1;</code>
+            </td>
+            <td>
+              <code>int x = 1;</code>
+            </td>
+            <td>
+              <code>int x = 1;</code>
+            </td>
+            <td>
+              <code>let x: i32 = 1;</code>
+            </td>
+          </tr>
+          <tr>
+            <td>Delimitar un bloque</td>
+            <td>
+              <code>{'{ }'}</code>
+            </td>
+            <td>
+              <code>{'{ }'}</code>
+            </td>
+            <td>
+              <code>{'{ }'}</code>
+            </td>
+            <td>
+              <code>{'{ }'}</code>
+            </td>
+          </tr>
+          <tr>
+            <td>El tipo de verdadero o falso</td>
+            <td>
+              <code>bool</code>
+            </td>
+            <td>
+              <code>bool</code>
+            </td>
+            <td>
+              <code>boolean</code>
+            </td>
+            <td>
+              <code>bool</code>
+            </td>
+          </tr>
+          <tr>
+            <td>Acabar una sentencia</td>
+            <td>
+              <code>;</code>
+            </td>
+            <td>
+              <code>;</code>
+            </td>
+            <td>
+              <code>;</code>
+            </td>
+            <td>
+              <code>;</code>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Comparativa>
+  </Editorial>
+</section>

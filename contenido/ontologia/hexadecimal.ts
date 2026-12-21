@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Forma de escribir números en base dieciséis, con las cifras del 0 al 9 y las letras de la `a` a la `f`. Cada cifra vale por cuatro [[bit|bits]] exactos. En C lleva delante `0x`.',
   frontera:
-    'Es solo una forma de escribir. En la memoria no hay números hexadecimales ni decimales, hay bits, y son los mismos se escriban como se escriban en el programa.',
+    'Es solo una forma de escribir. Los bits que quedan en la memoria son los mismos si en el programa pones `0x4d`, `77` o `0b1001101`.',
   falsosAmigos: [
     {
       palabra: 'octal',

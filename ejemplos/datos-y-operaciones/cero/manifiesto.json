@@ -1,13 +1,28 @@
 {
   "id": "datos-y-operaciones/cero",
   "titulo": "Un mensaje de cero letras",
-  "archivos": ["cero.c"],
+  "archivos": [
+    "cero.c"
+  ],
   "pasos": [
     {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra cero.c -o cero && ./cero",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
       "id": "vigilado",
-      "titulo": "Vigilado por UndefinedBehaviorSanitizer",
-      "orden": "gcc -std=c23 -Wall -Wextra -fsanitize=undefined -fno-sanitize-recover=undefined cero.c -o cero && ./cero",
-      "espera": { "clase": "detectado-por", "herramienta": "undefined", "aviso": "index 9 out of bounds" }
+      "titulo": "Vigilado por AddressSanitizer",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address cero.c -o cero && ./cero 2>&1 >/dev/null | sed -n '1,6p' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "stack-buffer-overflow"
+      }
     }
   ],
   "determinista": true

@@ -38,7 +38,7 @@ describe('hojaAlPasar', () => {
     );
   });
 
-  it('el lomo no se mueve y la hoja no se hunde en la mesa más de una centésima de su alto', () => {
+  it('el lomo no se mueve y la hoja nunca atraviesa la mesa', () => {
     fc.assert(
       fc.property(momento, ({ avance, agarre, n }) => {
         const franjas = comoSale(avance, agarre, n);
@@ -49,19 +49,19 @@ describe('hojaAlPasar', () => {
         }
         for (const { recorte, matriz } of franjas) {
           for (const p of recorte)
-            expect(llevar(matriz, enPuntos(p))[2]).toBeGreaterThan(-0.01 * pagina.alto);
+            expect(llevar(matriz, enPuntos(p))[2]).toBeGreaterThan(-1e-6);
         }
       }),
     );
   });
 
-  it('las franjas cubren la página entera, con un solape de un par de puntos por junta', () => {
+  it('las franjas cubren la página entera, con un solape de poco más de un punto por junta', () => {
     fc.assert(
       fc.property(momento, ({ avance, agarre, n }) => {
         const franjas = comoSale(avance, agarre, n);
         const total = franjas.reduce((t, { recorte }) => t + area(recorte), 0);
         expect(total).toBeGreaterThan(1 - 1e-9);
-        expect(total).toBeLessThan(1 + ((n + 2) * 2) / pagina.ancho);
+        expect(total).toBeLessThan(1 + ((n + 2) * 1.3) / pagina.ancho);
         expect(franjas.length).toBeLessThanOrEqual(n + 2);
       }),
     );

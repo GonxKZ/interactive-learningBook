@@ -146,8 +146,8 @@ export function hojaAlPasar(avance: number, agarre: number, { ancho, alto }: DeQ
   const borde = tuerce >= 0 ? alto : 0;
   /** Cuánto ha girado la hoja en la recta que corta el borde a una distancia `u` del lomo. */
   const angulo = (u: number): number => Math.PI * suave(limitar(paso * (1 + VENTAJA) - VENTAJA * (1 - u)));
-  /** De qué recta es un punto. */
-  const rectaDe = ([x, y]: Plano): number => x / (1 + Math.abs(borde - y) * cerca) / ancho;
+  /** Cuánto queda un punto por fuera de la recta que corta el borde a una distancia `u` del lomo. */
+  const porFuera = ([x, y]: Plano, u: number): number => x - u * ancho * (1 + Math.abs(borde - y) * cerca);
 
   const franjas = (n: number): readonly Franja[] => {
     if (paso === 0 || paso === 1) {
@@ -194,8 +194,8 @@ export function hojaAlPasar(avance: number, agarre: number, { ancho, alto }: DeQ
         [0, alto],
       ] as const;
       const trozo = cortar(
-        cortar(pagina, (p) => rectaDe(p) - desde),
-        (p) => hasta + solape - rectaDe(p),
+        cortar(pagina, (p) => porFuera(p, desde)),
+        (p) => -porFuera(p, hasta + solape),
       );
       if (trozo.length < 3) return;
       const medio = trozo.reduce<Plano>(

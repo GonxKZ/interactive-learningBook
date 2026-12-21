@@ -1,0 +1,150 @@
+import { describe, expect, it } from 'vitest';
+import { calcular, compilar, escribirSentencia, interpretar } from './programa.ts';
+import type { Orden, Sentencia } from './programa.ts';
+
+const programa = (texto: string): readonly Sentencia[] => {
+  const leido = interpretar(texto);
+  if ('error' in leido) throw new Error(leido.error);
+  return leido.programa;
+};
+
+/** Lo que sale por el bus, en corto: «lee LUCES», «escribe LUCES». */
+const accesos = (ordenes: readonly Orden[]): readonly string[] =>
+  ordenes.flatMap(({ hace, registro }) =>
+    hace === 'leer' || hace === 'preguntar'
+      ? [`lee ${registro}`]
+      : hace === 'escribir'
+        ? [`escribe ${registro}`]
+        : [],
+  );
+
+describe('interpretar', () => {
+  it.each<[string, Sentencia]>([
+    ['LUCES = 1;', { tipo: 'escribir', registro: 'LUCES', valor: 1 }],
+    ['PONER = 0x20;', { tipo: 'escribir', registro: 'PONER', valor: 32 }],
+    ['LUCES |= 2;', { tipo: 'poner-bits', registro: 'LUCES', bits: 2 }],
+    ['LUCES &= ~4;', { tipo: 'quitar-bits', registro: 'LUCES', bits: 4 }],
+    ['x = DATO;', { tipo: 'leer', registro: 'DATO' }],
+    ['DATO;', { tipo: 'tirar', registro: 'DATO' }],
+    ['while ((ESTADO & 1) == 0) {}', { tipo: 'esperar', registro: 'ESTADO', bits: 1 }],
+  ])('entiende «%s»', (texto, sentencia) => {
+    expect(interpretar(texto)).toEqual({ programa: [sentencia] });
+  });
+
+  it('se salta las líneas en blanco y los espacios de más', () => {
+    expect(programa('\n  LUCES=1 ;\n\n x =DATO; \n')).toEqual([
+      { tipo: 'escribir', registro: 'LUCES', valor: 1 },
+      { tipo: 'leer', registro: 'DATO' },
+    ]);
+  });
+
+  it.each([
+    ['LUCES = 1', 'Línea 1: falta el punto y coma.'],
+    ['LUCES = 1;\nFAROS = 1;', 'Línea 2: no hay ningún registro que se llame «FAROS».'],
+    ['LUCES = 256;', 'Línea 1: los registros son de 8 bits, así que el número va de 0 a 255.'],
+    ['LUCES + 1;', 'Línea 1: no entiendo «LUCES + 1;».'],
+    ['', 'Escribe al menos una sentencia.'],
+  ])('explica qué está mal en «%s»', (texto, error) => {
+    expect(interpretar(texto)).toEqual({ error });
+  });
+
+  it('no admite programas más largos de lo que cabe en la pantalla', () => {
+    expect(interpretar('LUCES = 1;\n'.repeat(9))).toEqual({ error: 'Como mucho, ocho sentencias.' });
+    expect(interpretar('LUCES = 1;\n'.repeat(8))).toHaveProperty('programa.length', 8);
+  });
+});
+
+describe('escribirSentencia', () => {
+  it('escribe los números pequeños en decimal y los demás en hexadecimal', () => {
+    expect(escribirSentencia({ tipo: 'escribir', registro: 'PONER', valor: 9 })).toBe('PONER = 9;');
+    expect(escribirSentencia({ tipo: 'escribir', registro: 'PONER', valor: 10 })).toBe('PONER = 0x0a;');
+  });
+});
+
+describe('compilar con volatile', () => {
+  it('hace cada acceso que está escrito', () => {
+    const texto = 'LUCES = 1;\nLUCES = 0;\nLUCES |= 2;\nx = DATO;\nDATO;';
+    expect(accesos(compilar(programa(texto), true))).toEqual([
+      'escribe LUCES',
+      'escribe LUCES',
+      'lee LUCES',
+      'escribe LUCES',
+      'lee DATO',
+      'lee DATO',
+    ]);
+  });
+
+  it('vuelve a preguntar mientras espera', () => {
+    expect(compilar(programa('while ((ESTADO & 1) == 0) {}'), true)).toEqual([
+      { hace: 'preguntar', registro: 'ESTADO', bits: 1, sentencia: 0 },
+    ]);
+  });
+});
+
+describe('compilar sin volatile', () => {
+  const sin = (texto: string) => compilar(programa(texto), false);
+
+  it('lee una sola vez y decide con lo que leyó', () => {
+    expect(sin('while ((ESTADO & 1) == 0) {}')).toEqual([
+      { hace: 'leer', registro: 'ESTADO', sentencia: 0 },
+      { hace: 'decidir', registro: 'ESTADO', bits: 1, de: 'la-copia', poner: 0, quitar: 0, sentencia: 0 },
+    ]);
+  });
+
+  it('no repite una lectura si ya sabe lo que hay', () => {
+    expect(accesos(sin('x = DATO;\nx = DATO;'))).toEqual(['lee DATO']);
+    expect(accesos(sin('LUCES = 1;\nx = LUCES;'))).toEqual(['escribe LUCES']);
+    expect(accesos(sin('x = LUCES;\nLUCES |= 1;'))).toEqual(['lee LUCES', 'escribe LUCES']);
+  });
+
+  it('quita la escritura que otra tapa sin que nadie la haya leído', () => {
+    expect(accesos(sin('LUCES = 1;\nLUCES = 0;\nLUCES = 1;'))).toEqual(['escribe LUCES']);
+    expect(accesos(sin('LUCES |= 1;\nLUCES |= 2;'))).toEqual(['lee LUCES', 'escribe LUCES']);
+  });
+
+  it('junta en una sola escritura los bits de las dos', () => {
+    expect(sin('LUCES |= 1;\nLUCES &= ~4;').at(-1)).toEqual({
+      hace: 'escribir',
+      registro: 'LUCES',
+      de: 'la-copia',
+      poner: 1,
+      quitar: 4,
+      quiere: 5,
+      sentencia: 1,
+    });
+  });
+
+  it('no quita una escritura por otra que va a un registro distinto', () => {
+    expect(accesos(sin('LUCES = 1;\nPONER = 1;'))).toEqual(['escribe LUCES', 'escribe PONER']);
+  });
+
+  it('no quita una escritura que está antes de una espera', () => {
+    const texto = 'LUCES = 1;\nwhile ((ESTADO & 1) == 0) {}\nLUCES = 0;';
+    expect(accesos(sin(texto))).toEqual(['escribe LUCES', 'lee ESTADO', 'escribe LUCES']);
+  });
+
+  it('si ya sabe el valor, decide sin leer', () => {
+    expect(sin('LUCES = 3;\nwhile ((LUCES & 4) == 0) {}').at(-1)).toEqual({
+      hace: 'decidir',
+      registro: 'LUCES',
+      bits: 4,
+      de: 'una-constante',
+      valor: 3,
+      sentencia: 1,
+    });
+    expect(sin('LUCES = 3;\nLUCES &= ~1;')).toEqual([
+      { hace: 'escribir', registro: 'LUCES', de: 'una-constante', valor: 2, quiere: 255, sentencia: 1 },
+    ]);
+  });
+
+  it('quita la lectura que nadie usa', () => {
+    expect(sin('DATO;')).toEqual([]);
+  });
+});
+
+describe('calcular', () => {
+  it('cambia solo los bits pedidos de lo que se leyó', () => {
+    expect(calcular({ de: 'la-copia', poner: 1, quitar: 8 }, 0b1010)).toBe(0b0011);
+    expect(calcular({ de: 'una-constante', valor: 7 }, 0b1010)).toBe(7);
+  });
+});

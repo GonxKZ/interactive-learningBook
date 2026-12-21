@@ -110,6 +110,29 @@ avanzarBufer(bufer); // cambia el propio búfer
 particulasDelBufer(bufer);
 ```
 
+## Las versiones de CPU
+
+Están en `ejemplos/particulas/cpu/`. Cada una es un programa que cambia una sola cosa de la anterior, y todas se usan igual: `./p3 4096 100 2026`, con el número de hilos detrás en P8 y P9.
+
+| Archivo | Qué cambia | Sus bits |
+|---|---|---|
+| `p0.cpp` | Todos contra todos. | Los suyos: mira a las demás por orden de sitio, así que suma en otro orden. |
+| `p1.cpp` | Rejilla: cada partícula mira nueve celdas. | La referencia. |
+| `p1p.cpp` | Un desvío: cada partícula en su propio trozo de memoria. | Los de P1. |
+| `p2.cpp` | Lo que usa el cálculo (20 bytes) separado de lo que solo usa el dibujo (44). | Los de P1. |
+| `p3.cpp` | Un array por campo. | Los de P1. |
+| `p4.cpp` | Sin saltos: se calcula siempre y se elige al final. | Los de P1. |
+| `p5.cpp` | Vectorizada por el compilador, sobre las partículas de una celda. | Los de P1. |
+| `p6.cpp` | AVX-512 a mano. `p6-portable.cpp` usa `std::experimental::simd`. | Los de P1. |
+| `p7.cpp` | Bloques de dieciséis partículas. | Los de P1. |
+| `p8.cpp` | Entre varios hilos. | Los de P1, con cualquier número de hilos. |
+| `p9.cpp` | Entre varios hilos y con AVX-512. | Los de P1, con cualquier número de hilos. |
+| `p10.cpp` | Otro desvío: cada pareja se calcula una vez. | Los de P1, con un hilo. |
+
+P5, P6, P7 y P9 llevan una partícula en cada carril y dejan quieta a la vecina, así que cada una suma sus empujes en el mismo orden que antes. Poner las vecinas en los carriles obligaría a sumar dieciséis números al final en otro orden, y los bits cambiarían.
+
+Lo que comparten está en `comun.hpp` (constantes, partida, volcado y reloj), `rejilla.hpp`, `columnas.hpp`, `avx512.hpp` y `en-paralelo.hpp`. Con `medir` como último argumento, cada programa escribe diez tiempos en nanosegundos por partícula y paso.
+
 ## Partículas con clase
 
 `#dominio/particulas/clases.ts` y `ejemplos/particulas/con-clase/particulas.cpp` dan a cada partícula una clase. Todas suman las fuerzas igual y se mueven con cuatro números propios, que son fracciones exactas en `float`:

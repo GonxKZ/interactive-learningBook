@@ -797,10 +797,15 @@ export const DEFECTUOSAS: readonly Defectuosa[] = [
     'Las alternativas «{"hilo":1}» y «{"hilo":2}» se describen igual («Un hilo suma uno»): el lector no sabría cuál elige',
   ),
   caso(
-    'un motor que ignora la acción y da el mismo resultado para dos alternativas',
-    conMotor({ reducir: (estado) => motorDeCuenta.reducir(estado, { hilo: 1 }) }),
-    'alternativas',
-    'llevan al mismo estado y producen los mismos sucesos',
+    'un estado que guarda una lista de bytes, que ni siquiera se puede congelar',
+    conMotor({
+      reducir: (estado, accion) => {
+        const { estado: siguiente, sucesos } = motorDeCuenta.reducir(estado, accion);
+        return { estado: { ...siguiente, bytes: new Uint8Array(2) }, sucesos };
+      },
+    }),
+    'dato-plano',
+    '«estado.bytes» es un Uint8Array: usa una lista de números',
   ),
   caso(
     'una narración que cita una pieza sin cambios y calla la que sí cambió',

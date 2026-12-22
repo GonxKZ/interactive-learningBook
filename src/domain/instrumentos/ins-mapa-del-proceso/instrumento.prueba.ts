@@ -79,7 +79,7 @@ describe('lo que se cuenta', () => {
     ['segmento-0', /555555554000/],
     ['segmento-1', /segundo segmento lleva el código.+4 KiB/],
     ['segmento-2', /tercero lleva las constantes, 4 KiB/],
-    ['segmento-3', /Empiezan en `555555557000`.+dos páginas/],
+    ['segmento-3', /Empiezan en `555555557000`.+8 KiB/],
     ['interprete', /`INTERP`.+7ffff7fc0000/],
     ['cache', /`\/etc\/ld\.so\.cache`, \d+ KiB/],
     ['encima-1', /dirección fija.+KiB de código/],
@@ -102,7 +102,7 @@ describe('lo que se cuenta', () => {
 
   test('sin GNU_RELRO, los datos caben en una página, y la región que se dibuja también', () => {
     const sinRelro: Configuracion = { ...FIJO, forma: 'sin-relro' };
-    expect(tras('segmento-3', sinRelro)).toMatch(/Empiezan en `555555557000`.+caben en una página\.$/);
+    expect(tras('segmento-3', sinRelro)).toMatch(/Empiezan en `555555557000`.+4 KiB/);
     const datos = solo(sinRelro, 4).estado.regiones.find(({ id }) => id === 'programa-3');
     expect(datos?.hasta).toBe(0x555555558000);
   });

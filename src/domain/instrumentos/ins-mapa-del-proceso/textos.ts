@@ -1,6 +1,6 @@
 /** Lo que cuenta el instrumento: qué va a pasar, qué ha pasado y cómo se lee cada número. */
 import type { Forma } from './archivos.ts';
-import { PAGINA, hexadecimal } from './memoria.ts';
+import { hexadecimal } from './memoria.ts';
 import type { Region } from './memoria.ts';
 import { kib } from './nombres.ts';
 import type { IdPaso } from './pasos.ts';
@@ -56,11 +56,10 @@ function enElEstatico(paso: IdPaso, tamano: string): string | null {
     : null;
 }
 
-function datosDelEjecutable(regiones: readonly Region[], donde: string): string {
+function datosDelEjecutable(regiones: readonly Region[], donde: string, tamano: string): string {
   const ceros = regiones.find(({ archivo }) => archivo === null);
-  const enUna = regiones.every(({ desde, hasta }) => hasta - desde === PAGINA);
   return ceros === undefined
-    ? `Los datos se pueden escribir. Empiezan en \`${donde}\`, y sus pocos bytes ${enUna ? 'caben en una página' : 'tocan dos páginas'}.`
+    ? `Los datos se pueden escribir. Empiezan en \`${donde}\`, y sus pocos bytes se quedan con ${tamano}, lo que miden las páginas que tocan.`
     : `Los datos se pueden escribir y empiezan en \`${donde}\`. Detrás van ${kib(ceros)} de ceros que no están en el archivo.`;
 }
 
@@ -79,7 +78,7 @@ export function contarPaso({ paso, forma, regiones }: PasoDado): string {
     case 'segmento-2':
       return `El tercero lleva las constantes, ${tamano} que solo se pueden leer.`;
     case 'segmento-3':
-      return datosDelEjecutable(regiones, donde);
+      return datosDelEjecutable(regiones, donde, tamano);
     case 'interprete':
       return `El ejecutable nombra un enlazador dinámico en su segmento \`INTERP\`. \`execve\` lo proyecta igual que al programa, en el hueco más alto que hay, desde \`${donde}\`.`;
     case 'prestado':

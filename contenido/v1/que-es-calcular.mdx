@@ -7,7 +7,7 @@ Hazla avanzar unos cuantos pasos y sigue a A, la que empieza junto a la pared de
 En el primer paso, C y D ya caen en la misma casilla. En el segundo, A y B se cruzan sin llegar a estar juntas, porque A pasa de la casilla 1 a la 2 mientras B pasa de la 2 a la 1.
 
 <Predice id="a-con-quien" pregunta="Si dejas la caja en marcha todo el tiempo que quieras, ¿coincidirá A en una casilla con alguna de las otras tres?">
-  <Opcion>Sí, tarde o temprano, porque todas van y vienen por la misma caja</Opcion>
+  <Opcion>Sí, tarde o temprano</Opcion>
   <Opcion correcta>No, nunca</Opcion>
   <Opcion>No se puede saber sin dejarla en marcha para siempre</Opcion>
   <Respuesta>Nunca, ni en mil pasos ni en un billón. Y se sabe sin dar esos pasos, con un lápiz y un razonamiento de tres líneas. Lo harás tú al final del capítulo.</Respuesta>
@@ -270,7 +270,7 @@ Ninguno de los tres pasos ha usado que los números fueran 1071 y 462. Cámbialo
 
 Al buscar un invariante se cometen dos errores. Uno es escribir lo que se consigue al final, por ejemplo «`b` vale 0», que es falso en todas las vueltas menos en la salida. El otro es quedarse corto. «`a` y `b` son números enteros» es cierto en cada vuelta, pero en el tercer paso no sale de ahí ningún resultado. Los apuntes de Cornell avisan de que este es un error corriente y aconsejan empezar por el tercer paso para detectarlo pronto <F id="cornell-cs2112-2021-loop-invariants" en="«Using loop invariants to show code is correct»" />.
 
-Pon ahora los números que quieras y ejecuta el bucle vuelta a vuelta. Después cambia lo que hace el cuerpo. El instrumento repite los tres pasos en cada vuelta y te dice cuál se ha roto.
+Pon ahora los números que quieras y ejecuta el bucle vuelta a vuelta. Después cambia lo que hace el cuerpo. En cada vuelta se repiten los tres pasos y se ve cuál se ha roto.
 
 <Instrumento id="ins-invariante-en-marcha" escena="tres-vueltas" />
 
@@ -338,10 +338,10 @@ Las reglas de Hoare solo sirven para la primera mitad, y él mismo lo avisa <F i
 Se ve en el ejemplo que él mismo eligió, un programa que divide `x` entre `y` a base de restas. Empieza con `r` igual a `x` y con `q` igual a 0. Mientras `r` sea mayor o igual que `y`, le quita `y` y le suma 1 a `q`. Al acabar, `q` es el cociente y `r`, el resto. Hoare demuestra, línea por línea, que `x = r + y · q` y que `y` ya no cabe en `r`, y lo hace sin poner ninguna precondición <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§3.5, p. 578, y tabla III, p. 579" />.
 
 <Predice id="hoare-y-el-cero" pregunta="¿Qué pasa con el programa de Hoare si `y` vale 0?">
-  <Opcion>Da un cociente equivocado, así que la demostración tenía un error</Opcion>
-  <Opcion correcta>No acaba nunca, y la demostración sigue siendo correcta</Opcion>
+  <Opcion>Da un cociente equivocado</Opcion>
+  <Opcion correcta>No acaba nunca</Opcion>
   <Opcion>Acaba enseguida, con `q` igual a 0</Opcion>
-  <Respuesta>En `r` siempre cabe un 0, y quitárselo lo deja igual, así que el bucle no se para. La demostración solo prometía algo para cuando el programa acabara, y con un 0 en `y` no acaba. No ha mentido.</Respuesta>
+  <Respuesta>No acaba. En `r` siempre cabe un 0, y quitárselo lo deja igual, así que el bucle no se para. La demostración sigue siendo buena, porque solo prometía algo para cuando el programa acabara, y con un 0 en `y` no acaba. No ha mentido.</Respuesta>
 </Predice>
 
 Lleva la idea al extremo. Un bucle que no hace nada y no acaba nunca tiene corrección parcial para cualquier especificación que se te ocurra, porque jamás da un resultado malo. Por eso, si alguien te asegura que ha demostrado que su programa es correcto, pregúntale cuál de las dos mitades ha demostrado. La forma de razonar de Floyd y de Hoare vuelve, ya con todas sus reglas, en <C id="semantica-formal">Decir exactamente qué hace un programa</C>.
@@ -452,11 +452,11 @@ Esas son las tres líneas que faltaban. Cuando cambiaste a A de casilla, las que
 Ponlo en la forma de antes. El invariante es «A está en una casilla par y las otras tres en impares, o al revés». Vale al empezar, cada paso lo conserva y de él sale lo que querías. ¿Y no se podía tomar como invariante la frase que se quería demostrar, sin dar el rodeo de los pares y los impares?
 
 <Predice id="el-invariante-corto" pregunta="Toma como invariante «A no comparte casilla con ninguna otra». ¿Cuál de los tres pasos de la demostración falla?">
-  <Opcion>El primero, porque no vale al empezar</Opcion>
-  <Opcion correcta>El segundo, porque hay estados que lo cumplen y dejan de cumplirlo en el paso siguiente</Opcion>
-  <Opcion>El tercero, porque de él no sale lo que se quería demostrar</Opcion>
-  <Opcion>Ninguno, vale igual</Opcion>
-  <Respuesta>Pon a A en la casilla 2 yendo a la derecha y a B en la 4 yendo a la izquierda. No comparten casilla. Un paso después están las dos en la 3. La frase se cumplía y el paso no la ha conservado.</Respuesta>
+  <Opcion>El primero</Opcion>
+  <Opcion correcta>El segundo</Opcion>
+  <Opcion>El tercero</Opcion>
+  <Opcion>Ninguno</Opcion>
+  <Respuesta>El segundo. Pon a A en la casilla 2 yendo a la derecha y a B en la 4 yendo a la izquierda. No comparten casilla. Un paso después están las dos en la 3. La frase se cumplía y el paso no la ha conservado.</Respuesta>
 </Predice>
 
 En esta caja ese estado no aparece nunca, pero la frase corta no lo sabe. Es cierta en todos los instantes y aun así no se sostiene sola. Para demostrar lo que quieres tienes que demostrar algo que diga más, y encontrar ese algo es la parte difícil de casi todas las demostraciones de programas. Aquí puedes proponer las tuyas. Cada una se prueba con los 160 000 estados posibles de la caja y, si no se conserva, sale uno que la cumple y la pierde en el paso siguiente.
@@ -547,7 +547,7 @@ El invariante solo pide que la pareja conserve sus divisores comunes. Piensa en 
 
 <Solucion>
 
-Lo más corto es intercambiarlos. La pareja (1071, 462) pasa a (462, 1071) y vuelve a (1071, 462), siempre con el mismo máximo común divisor. El instrumento da por bueno el segundo paso y avisa de que `b` no baja. También vale dejar los números como están, o cambiar `b` por `a + b`, con lo que `b` crece sin parar.
+Lo más corto es intercambiarlos. La pareja (1071, 462) pasa a (462, 1071) y vuelve a (1071, 462), siempre con el mismo máximo común divisor. Verás que el segundo paso aguanta y que `b` no baja. También vale dejar los números como están, o cambiar `b` por `a + b`, con lo que `b` crece sin parar.
 
 Es un bucle con corrección parcial y sin corrección total. Si acabara, daría el resultado bueno. El error frecuente es darse por satisfecho con el invariante y no buscar la variante.
 

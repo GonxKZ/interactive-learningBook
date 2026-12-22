@@ -1,7 +1,7 @@
 {
   "id": "enteros/desplazar",
   "titulo": "Desplazar y dividir no redondean igual",
-  "archivos": ["desplazar.c"],
+  "archivos": ["desplazar.c", "sin_signo.sh", "sin_signo.c"],
   "pasos": [
     {
       "id": "gcc",
@@ -14,6 +14,12 @@
       "titulo": "Con Clang",
       "orden": "clang -std=c23 -Wall -Wextra desplazar.c -o desplazar && ./desplazar",
       "espera": { "clase": "exito", "salida": { "contiene": "-7 >> 1 = -4\n-7 / 2  = -3" } }
+    },
+    {
+      "id": "sin-signo",
+      "titulo": "Las dos funciones sin signo, en tres procesadores",
+      "orden": "bash sin_signo.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "== riscv64" } }
     }
   ],
   "determinista": true

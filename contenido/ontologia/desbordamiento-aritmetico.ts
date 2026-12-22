@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Ocurre cuando el resultado de una operación con signo no cabe en los [[bit|bits]] del tipo. En una suma se reconoce porque los dos sumandos tienen el mismo signo y el resultado, el contrario.',
   frontera:
-    'En el procesador queda un número conocido, el que está a 2ⁿ del correcto, y una bandera encendida. En C no queda nada con lo que contar: el comportamiento es indefinido y el compilador puede suponer que no pasa.',
+    'En el procesador queda un número conocido, el que se queda a un múltiplo de 2ⁿ del correcto, y una bandera encendida. En C no queda nada con lo que contar: el comportamiento es indefinido y el compilador puede suponer que no pasa.',
   falsosAmigos: [
     {
       palabra: 'stack overflow',

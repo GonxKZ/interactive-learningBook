@@ -24,7 +24,7 @@ Con Clang y sin optimizar, el mismo archivo contesta otra cosa:
   </Respuesta>
 </Predice>
 
-GCC y Clang no se ponen de acuerdo sobre este archivo, y ninguno de los dos se ha equivocado, porque el error está en el programa. En 2007 alguien abrió en GCC un informe titulado «assert(int+100 > int) optimized away», ya que la comprobación que había escrito para detectar una suma que no cabe había desaparecido al optimizar, y aquello acabó en una discusión agria entre programadores de C y desarrolladores de GCC <F id="06-2013-wang-et-al-optimization-safe-systems-stack" en="§2.2 y ref. 17" />.
+El mismo archivo contesta una cosa u otra según quién lo compile y con qué opciones, y ningún compilador se ha equivocado, porque el error está en el programa. En 2007 alguien abrió en GCC un informe titulado «assert(int+100 > int) optimized away», ya que la comprobación que había escrito para detectar una suma que no cabe había desaparecido al optimizar, y aquello acabó en una discusión agria entre programadores de C y desarrolladores de GCC <F id="06-2013-wang-et-al-optimization-safe-systems-stack" en="§2.2 y ref. 17" />.
 
 Para saber quién llevaba razón hacen falta dos cosas que suelen contarse mezcladas. Una es cómo guarda un número una máquina que solo dispone de ceros y unos, y qué le pasa entonces a una cuenta que no cabe. La otra es qué promete C sobre esa cuenta. Promete bastante menos de lo que hace la máquina.
 
@@ -49,7 +49,11 @@ La misma ristra de cifras vale una cosa u otra según la base. En esta fórmula,
 
 <Ecuacion id="ec-notacion-posicional" />
 
-Falta el camino contrario, sacar las cifras binarias de un número. Fíjate en lo que hace dividir 77 entre 10, que da 7 y sobran 7. El resto es la última cifra y el cociente es el número sin ella. Con las cifras binarias y el dos ocurre lo mismo, porque todos los pesos son pares menos el del lugar 0. Lo que sobra al dividir entre dos es por fuerza la cifra de ese lugar, y el cociente se queda con las demás, corridas un puesto a la derecha.
+Falta el camino contrario, sacar las cifras binarias de un número. Con dividir entre dos basta:
+
+<Instrumento id="ins-cambio-de-base" escena="por-restos" />
+
+Para ver por qué funciona, fíjate en lo que hace dividir 77 entre 10, que da 7 y sobran 7. El resto es la última cifra y el cociente es el número sin ella. Con las cifras binarias y el dos ocurre lo mismo, porque todos los pesos son pares menos el del lugar 0. Lo que sobra al dividir entre dos es por fuerza la cifra de ese lugar, y el cociente se queda con las demás, corridas un puesto a la derecha.
 
 | Número | Entre dos | Sobra |
 |---|---|---|
@@ -117,7 +121,7 @@ Funciona porque dieciséis es una potencia de dos, y cuatro lugares binarios pes
 
 Tú ya has usado el hexadecimal. La huella del programa de las partículas salía con `%x` y era `3bd5f`. Cifra a cifra es 0011 1011 1101 0101 1111, y como número son 3 · 65 536 + 11 · 4096 + 13 · 256 + 5 · 16 + 15 = 245 087.
 
-Escribe ahí esa huella y mira los grupos. Después cámbiale una sola cifra hexadecimal y comprueba que solo se mueven cuatro bits:
+Escribe ahí esa huella y mira los grupos. Después cámbiale una sola cifra hexadecimal y comprueba que los demás grupos no se mueven:
 
 <Instrumento id="ins-cambio-de-base" escena="de-cuatro-en-cuatro" />
 
@@ -216,7 +220,7 @@ Python toma otro camino y pide más memoria. Sus enteros tienen los bits que hag
 
 <Salida ejemplo="enteros/sin-tope" paso="ejecutar" />
 
-A cambio, sumar deja de costar una operación. Cuesta tantas como palabras ocupe el número, que es lo que te avisaba la palabra-RAM.
+A cambio, sumar deja de costar una operación. Cuesta más cuanto más largo es el número, que es lo que te avisaba la palabra-RAM.
 
 ## Los negativos ocupan la otra mitad de la rueda
 
@@ -301,7 +305,7 @@ Después de un desbordamiento queda el número que haya en esa marca de la rueda
 
 Con $k$ = 2 147 483 648 y $n$ = 32 sale −2 147 483 648, el número del primer programa. Con esto ya está explicada la mitad de lo que hizo: el procesador sumó uno, cruzó la costura y dejó ese número.
 
-Las banderas también sirven para comparar. Para saber si $a < b$, el procesador resta $a - b$, tira el resultado y se queda con las banderas. Parece que bastaría con mirar si la resta ha salido negativa, y es lo que intenta esta función con `int8_t`, un entero con signo de ocho bits justos que viene de `<stdint.h>`:
+Las banderas también sirven para comparar. Para saber si $a < b$, el procesador resta $a - b$, tira el resultado y se queda con las banderas, así que basta con mirar si la resta ha salido negativa. Eso hace esta función con `int8_t`, un entero con signo de ocho bits justos que viene de `<stdint.h>`:
 
 <Codigo ejemplo="enteros/el-que-compara-restando" archivo="comparar.c" resalta="5,12" />
 
@@ -350,7 +354,7 @@ C hace lo mismo, y elige según el tipo de partida. En este programa, `%02x` y `
 
 Con el número sin signo no hay misterio, porque un cero a la izquierda no cambia nada. Con signo se copia el bit de la izquierda en todos los huecos, y eso es la <Define id="extension-de-signo">extensión de signo</Define>. Para ver que el valor se conserva, añade una sola copia. El bit que pesaba −128 ya no es el primero y pasa a pesar +128, y el nuevo pesa −256, de modo que entre los dos pesan −128, lo mismo que antes. Con las otras 23 copias se repite la cuenta.
 
-Al revés, de más bits a menos, no hay nada que decidir, porque se guardan los bits bajos y se tira el resto. Del 300 queda 44, que es 300 − 256. <Epi c="norma">Si el destino es sin signo, C lo garantiza como aritmética módulo $2^n$. Si es con signo y el valor no cabe, el resultado depende de la implementación</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.3" />, y GCC documenta que hace lo mismo <F id="06-2026-gcc-using-gnu-compiler-collection" en="§4.5" />.
+Al revés, de más bits a menos, no hay nada que decidir, porque se guardan los bits bajos y se tira el resto. Del 300 queda 44, que es 300 − 256. <Epi c="norma">Si el destino es sin signo, C lo garantiza como aritmética módulo $2^n$. Si es con signo y el valor no cabe, el resultado depende de la implementación</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.3" />, y GCC documenta que hace lo mismo <F id="06-2026-gcc-using-gnu-compiler-collection" en="§4.5" />. La excepción es `bool`, que se queda con un 1 para todo lo que no sea cero <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.2" />.
 
 Ensanchar un `char` tiene su trampa. `char` a secas no dice si lleva signo, y la norma deja que lo decida cada plataforma. <Epi c="abi">En Linux sobre x86-64 lo lleva y en Linux sobre AArch64 no</Epi> <F id="system-v-2025-amd64-psabi" en="figura 3.1" /> <F id="arm-2026-aapcs64" en="§10.1.1" />. Si guardas el byte `0xfb` en un `char` y lo comparas con `0xfb`, en un PC estás comparando −5 con 251 y en una Raspberry Pi, 251 con 251. Para bytes que no sean letras, escribe `unsigned char` o `uint8_t`.
 
@@ -358,7 +362,7 @@ Ensanchar un `char` tiene su trampa. `char` a secas no dice si lleva signo, y la
 
 <Desarrolla tema="desplazamientos" />
 
-Si a 77 le corres las cifras un lugar a la izquierda y pones un cero, tienes 770. En base diez, correr las cifras un lugar multiplica por diez, y en base dos multiplica por dos. Eso es un <Define id="desplazamiento-de-bits">desplazamiento</Define>, y C lo escribe `x << k`, que multiplica por $2^k$ mientras no se caiga ningún bit que importe. Hacia la derecha, `x >> k` divide entre $2^k$, y los bits que se caen son el resto.
+Si a 77 le corres las cifras un lugar a la izquierda y pones un cero, tienes 770. En base diez, correr las cifras un lugar multiplica por diez, y en base dos multiplica por dos. Eso es un <Define id="desplazamiento-de-bits">desplazamiento</Define>, y C lo escribe `x << k`, que multiplica por $2^k$ mientras no se caiga ningún bit que importe. (Si `x` es negativo, C deja `<<` sin definir <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.8, párr. 4" />.) Hacia la derecha, `x >> k` divide entre $2^k$, y los bits que se caen son el resto.
 
 Al correr a la derecha quedan huecos a la izquierda, la misma pregunta que al ensanchar, y tiene las mismas dos respuestas. El desplazamiento *lógico* pone ceros y sirve para números sin signo. El *aritmético* copia el bit de signo, para que un número negativo siga siéndolo. C usa el lógico con los tipos sin signo. <Epi c="norma">Con un número negativo deja que lo decida la implementación</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.8, párr. 5" />, y GCC y Clang usan el aritmético.
 
@@ -374,7 +378,9 @@ Un compilador sabe que desplazar es más barato que dividir, pero no puede cambi
 
 <RayosX id="rx-dividir-entre-dos" />
 
-Para `x >> 1` basta un desplazamiento aritmético. Para `x / 2` hay dos operaciones más. Primero desplaza una copia 31 lugares metiendo ceros, y de ella solo queda el bit de signo, que es 1 si `x` es negativo y 0 si no lo es. Luego se lo suma a `x` y desplaza. −7 + 1 son −6, y la mitad de −6 es −3. Con un positivo suma cero y no pasa nada. No hay ninguna división ni ninguna pregunta sobre el signo. Si declaras `x` como `unsigned`, sobra el arreglo y las dos funciones son iguales.
+Para `x >> 1` basta un desplazamiento aritmético. Para `x / 2` hay dos operaciones más. Primero desplaza una copia 31 lugares metiendo ceros, y de ella solo queda el bit de signo, que es 1 si `x` es negativo y 0 si no lo es. Luego se lo suma a `x` y desplaza. −7 + 1 son −6, y la mitad de −6 es −3. Con un positivo suma cero y no pasa nada. No hay ninguna división ni ninguna pregunta sobre el signo. Si declaras `x` como `unsigned`, sobra el arreglo y las dos funciones quedan iguales en los tres:
+
+<Salida ejemplo="enteros/desplazar" paso="sin-signo" />
 
 Desplazar tiene un borde peligroso. Este programa desplaza 32 lugares un número de 32 bits, dos veces. `volatile` obliga a leer `leida` de la memoria, así que en la segunda el compilador no puede saber cuánto vale:
 
@@ -484,11 +490,11 @@ La segunda sorpresa está en el número que no tiene opuesto. Al dividir enteros
 
 <Salida ejemplo="enteros/minimo-entre-menos-uno" paso="entre-menos-uno" />
 
-La máquina ha matado el programa. La instrucción de dividir de x86 no usa las banderas para avisar de que el cociente no cabe. Lanza una <T id="excepcion-del-procesador" adelanto="la interrupción con la que un procesador deja lo que estaba haciendo cuando una instrucción no puede terminar">excepción del procesador</T>, la misma que al dividir entre cero <F id="intel-2025-sdm-vol2a" en="«IDIV», pág. 3-441, y tabla 3-4" />. Linux la convierte en la señal SIGFPE, *floating-point exception*, y conserva ese nombre aunque aquí no haya habido ningún número con coma. RISC-V resuelve lo mismo sin interrumpir a nadie. El cociente sale igual al dividendo y el resto, cero <F id="riscv-2026-isa-spec" en="§4.5.2, tabla 22" />.
+La máquina ha matado el programa. La instrucción de dividir de x86 no usa las banderas para avisar de que el cociente no cabe. Lanza una <T id="excepcion-del-procesador" adelanto="la interrupción con la que un procesador deja lo que estaba haciendo cuando una instrucción no puede terminar">excepción del procesador</T>, la misma que al dividir entre cero <F id="intel-2025-sdm-vol2a" en="«IDIV», pág. 3-441, y tabla 3-4" />. Linux la convierte en una señal, un aviso que el sistema le manda al programa y que, si el programa no ha dicho qué hacer con él, suele terminarlo. Esta es SIGFPE, *floating-point exception*, y se llama así aunque aquí no haya habido ningún número con coma. RISC-V resuelve lo mismo sin interrumpir a nadie. El cociente sale igual al dividendo y el resto, cero <F id="riscv-2026-isa-spec" en="§4.5.2, tabla 22" />.
 
 En C, dividir entre cero y dividir `INT_MIN` entre −1 son comportamiento indefinido, y `INT_MIN % -1` también, aunque ese resto debería ser cero <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.6, párr. 6 y 7" />.
 
-La base de datos PostgreSQL cayó en esto. Su división de 64 bits comprobaba si el cociente se había pasado, pero lo hacía después de dividir, y bastaba con pedirle `SELECT ((-9223372036854775808)::int8) / (-1);` para tirar el servidor. Sus autores lo habían probado en 2006 y les pareció que iba bien. Xi Wang y sus compañeros, que encontraron el error, creen que lo probó en un x86 de 32 bits, donde la división de 64 la hace una función que no protesta <F id="06-2013-wang-et-al-optimization-safe-systems-stack" en="§6.2.1" />.
+La base de datos PostgreSQL cayó en esto. Su división de 64 bits comprobaba si el cociente se había pasado, pero lo hacía después de dividir, y bastaba con pedirle `SELECT ((-9223372036854775808)::int8) / (-1);` para tirar el servidor. Sus autores lo habían probado en 2006 y les pareció que iba bien. Xi Wang y sus compañeros, que encontraron el error, creen que la prueba se hizo en un x86 de 32 bits, donde la división de 64 la hace una función que no protesta <F id="06-2013-wang-et-al-optimization-safe-systems-stack" en="§6.2.1" />.
 
 ## Cuántos bits tiene un int depende de la máquina
 
@@ -686,7 +692,7 @@ Las reglas que han ido saliendo caben en una tabla. El tipo que cuenta es el de 
 | `+`, `-` o `*` con signo que no cabe, o cambiar de signo al más negativo | Nada, es indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 5" /> |
 | Dividir entre cero | Nada, es indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.6, párr. 6" /> |
 | El más negativo entre −1, el cociente o el resto | Nada, es indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.6, párr. 7" /> |
-| Convertir a un tipo sin signo donde no cabe | La vuelta, módulo $2^n$ <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.3, párr. 2" /> |
+| Convertir a un tipo sin signo donde no cabe, salvo `bool` | La vuelta, módulo $2^n$ <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.3, párr. 2" /> |
 | Convertir a un tipo con signo donde no cabe | Lo que decida cada implementación, que tiene que contarlo <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.3, párr. 3" /> |
 | `>>` de un número negativo | Lo que decida cada implementación <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.8, párr. 5" /> |
 | `<<` de un número negativo, o con signo que no cabe | Nada, es indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.8, párr. 4" /> |
@@ -724,7 +730,7 @@ C no tiene constantes negativas. `-2147483648` son dos cosas, el operador `-` y 
 
 `-INT_MAX - 1` se queda dentro de los `int` en cada paso. La última línea enseña la otra trampa. Las constantes hexadecimales prueban también los tipos sin signo, y `0x80000000`, que tiene los mismos bits que `INT_MIN`, es un `unsigned int` positivo.
 
-En C de 1990 el rodeo era más necesario. No existía `long long`, y con `long` de 32 bits la constante 2147483648 acababa siendo `unsigned long`. Al cambiarle el signo seguía sin tenerlo, y daba otra vez 2147483648. Es lo que cuentan Bryant y O'Hallaron, que lo llaman una interacción curiosa entre la asimetría del complemento a dos y las reglas de conversión de C <F id="csapp3e-2014-waside-tmin" en="págs. 1 y 2" />. GCC todavía sabe compilar aquel C. La línea es `int es_positivo = -2147483648 > 0;`, y el `.long 1` de la salida es el valor que ha calculado, o sea, cierto:
+En C de 1990 el rodeo era más necesario. No existía `long long`, y con `long` de 32 bits la constante 2147483648 acababa siendo `unsigned long`. Al cambiarle el signo seguía sin tenerlo, y daba otra vez 2147483648. Bryant y O'Hallaron lo cuentan con `unsigned`, que en aquellas máquinas medía lo mismo, y lo llaman una interacción curiosa entre la asimetría del complemento a dos y las reglas de conversión de C <F id="csapp3e-2014-waside-tmin" en="págs. 1 y 2" />. GCC todavía sabe compilar aquel C. La línea es `int es_positivo = -2147483648 > 0;`, y el `.long 1` de la salida es el valor que ha calculado, o sea, cierto:
 
 <Salida ejemplo="enteros/escribir-el-minimo" paso="noventa" />
 
@@ -846,7 +852,7 @@ La media está a la mitad del camino entre los dos números, y ese camino sí ca
 
 Los `uint8_t` se promocionan a `int` antes de sumar, 300 cabe y la división da 150. `unsigned` no se promociona, la suma da la vuelta y queda 5 000 000 000 − 4 294 967 296 = 705 032 704, cuya mitad es lo que sale.
 
-Si `c` es el mayor, `d + (c - d) / 2` no se sale en ningún paso, porque `c - d` es menor que `c` y al sumar la mitad a `d` no se pasa de `c`.
+Si `c` es el mayor, `d + (c - d) / 2` no se sale en ningún paso, porque `c - d` no es mayor que `c` y al sumar la mitad a `d` no se pasa de `c`.
 
 <Codigo ejemplo="enteros/media" archivo="media.c" resalta="11,12" />
 

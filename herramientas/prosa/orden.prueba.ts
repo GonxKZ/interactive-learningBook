@@ -21,10 +21,10 @@ afterEach(() => {
 });
 
 describe('la orden de revisión', () => {
-  it('sin rutas revisa el contenido entero y falla si hay errores', () => {
+  it('con --todo revisa el contenido entero y falla si hay errores', () => {
     escribir('contenido/v1/uno.mdx', '## Algo\n\nCabe destacar que la caché ayuda.\n');
     escribir('contenido/v1/dos.mdx', 'Nada que decir.\n');
-    const { salida, codigo } = ejecutar([], raiz);
+    const { salida, codigo } = ejecutar(['--todo'], raiz);
     expect(codigo).toBe(1);
     expect(salida).toContain('contenido/v1/uno.mdx:3:1  error  cubrirse');
     expect(salida).toContain('1 error y ningún aviso en 1 de 2 archivos.');
@@ -52,7 +52,7 @@ describe('la orden de revisión', () => {
       '{"id":"a","resumen":"Bien.","porQueImporta":"Cabe destacar que es corta."}\n',
     );
     escribir('datos/instantanea/obras.jsonl', '{"id":"a","resumen":"Cabe destacar."}\n');
-    const { salida, codigo } = ejecutar([], raiz);
+    const { salida, codigo } = ejecutar(['--todo'], raiz);
     expect(codigo).toBe(1);
     expect(salida).toContain('datos/textos/obras/05.jsonl:1:46  error  cubrirse');
     expect(salida).toContain('1 error y ningún aviso en 1 de 2 archivos.');
@@ -70,7 +70,7 @@ describe('la orden de revisión', () => {
     escribir('ejemplos/uno/manifiesto.json', '{ "titulo": "Son 40 000 bytes" }\n');
     escribir('ejemplos/uno/resultados.json', '{ "titulo": "Son 40 000 bytes" }\n');
     escribir('ejemplos/uno/programa.ts', "const x = { titulo: 'Son 40 000 bytes' };\n");
-    const { salida, codigo } = ejecutar([], raiz);
+    const { salida, codigo } = ejecutar(['--todo'], raiz);
     expect(codigo).toBe(1);
     expect(salida.split('\n').filter((linea) => linea.includes('error  numeros'))).toEqual([
       'ejemplos/uno/manifiesto.json:1:18  error  numeros',
@@ -106,7 +106,9 @@ describe('la orden de revisión', () => {
 
   it('una línea que no es JSON es un error con su sitio', () => {
     escribir('datos/textos/obras/05.jsonl', '{"id":"a"}\n{"id":\n');
-    expect(ejecutar([], raiz).salida).toContain('datos/textos/obras/05.jsonl:2:1  error  archivo-ilegible');
+    expect(ejecutar(['--todo'], raiz).salida).toContain(
+      'datos/textos/obras/05.jsonl:2:1  error  archivo-ilegible',
+    );
   });
 
   it('da el resultado en JSON', () => {
@@ -128,14 +130,14 @@ describe('la orden de revisión', () => {
 
   it('un archivo que no se puede leer es un error con su sitio', () => {
     escribir('contenido/v1/roto.mdx', 'Texto.\n\n<Nota titulo="a">\n');
-    const { salida, codigo } = ejecutar([], raiz);
+    const { salida, codigo } = ejecutar(['--todo'], raiz);
     expect(codigo).toBe(1);
     expect(salida).toMatch(/contenido\/v1\/roto\.mdx:\d+:\d+ {2}error {2}archivo-ilegible/u);
   });
 
   it('una opción que no existe se explica sin traza y con el uso', () => {
     const uso =
-      'Uso: pnpm prosa [--json] [archivo o carpeta…]\nSin rutas revisa contenido/, las fichas de datos/textos/, los manifiestos de ejemplos/ y los textos de\nlaboratorios e instrumentos. Con --json da el resultado en JSON.\n';
+      'Uso: pnpm prosa [--json] [--todo | archivo o carpeta…]\nSin rutas revisa los textos que cambia esta rama. Con --todo, el libro entero: contenido/, las fichas de\ndatos/textos/, los manifiestos de ejemplos/ y los textos de laboratorios e instrumentos. Con --json da el\nresultado en JSON.\n';
     expect(ejecutar(['--libro'], raiz)).toEqual({
       salida: `pnpm prosa no tiene la opción --libro.\n${uso}`,
       codigo: 1,
@@ -143,6 +145,10 @@ describe('la orden de revisión', () => {
     expect(ejecutar(['contenido', '-j'], raiz).salida).toBe(`pnpm prosa no tiene la opción -j.\n${uso}`);
     expect(ejecutar(['--json=si'], raiz)).toEqual({
       salida: `--json va sola, sin «=» ni valor detrás.\n${uso}`,
+      codigo: 1,
+    });
+    expect(ejecutar(['--todo', 'contenido'], raiz)).toEqual({
+      salida: `Con --todo se revisa el libro entero: quita las rutas.\n${uso}`,
       codigo: 1,
     });
   });

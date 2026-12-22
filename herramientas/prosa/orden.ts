@@ -7,12 +7,13 @@ import type { Documento, Hallazgo } from '#dominio/prosa/documento.ts';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
+import { cambiosDeLaRama } from './cambios.ts';
 import { extraerMdx } from './extraer-mdx.ts';
 import { extraerJson, extraerJsonl, extraerTextos, extraerTs, terminosDe } from './extraer-ts.ts';
 import { aJson, aTexto, type Revisado } from './informe.ts';
 
 const EXTENSIONES = ['.mdx', '.md', '.ts', '.jsonl'];
-/** Lo que se revisa cuando no se pide nada en concreto: todo lo que escribe el equipo y ve el lector. */
+/** Dónde está todo lo que escribe el equipo y ve el lector. */
 const CARPETAS = [
   'contenido',
   'datos/textos',
@@ -28,6 +29,9 @@ const TEXTOS_DE_LABORATORIO =
   /(?:^|\/)src\/(?:domain|ui)\/(?:instrumentos|laboratorios?)\/(?:.+\/)?(?:textos|piezas|escenas)\.ts$/u;
 const NO_SON_TEXTO = ['.prueba.ts', '.propiedades.ts', '.d.ts'];
 const ARCHIVO_ILEGIBLE = 'archivo-ilegible';
+/** Si cambia algo de aquí, puede cambiar lo que se dice de un texto que nadie ha tocado. */
+const CAMBIA_LA_REVISION =
+  /^(?:src\/domain\/prosa|herramientas\/prosa|contenido\/ontologia)\/(?!.*\.(?:prueba|propiedades)\.ts$)/u;
 
 const ARREGLOS: ReadonlyMap<string, string> = new Map([
   ...DESCRIPCIONES.map(({ id, arreglo }): [string, string] => [id, arreglo]),
@@ -108,16 +112,22 @@ function revisarArchivo(ruta: string, raiz: string, terminos: ReadonlySet<string
 export interface Resultado {
   readonly salida: string;
   readonly codigo: number;
+  /** Lo que hay que saber además del resultado. Va aparte para no estropear el JSON. */
+  readonly nota?: string;
 }
 
 const USO = [
-  'Uso: pnpm prosa [--json] [archivo o carpeta…]',
-  'Sin rutas revisa contenido/, las fichas de datos/textos/, los manifiestos de ejemplos/ y los textos de',
-  'laboratorios e instrumentos. Con --json da el resultado en JSON.',
+  'Uso: pnpm prosa [--json] [--todo | archivo o carpeta…]',
+  'Sin rutas revisa los textos que cambia esta rama. Con --todo, el libro entero: contenido/, las fichas de',
+  'datos/textos/, los manifiestos de ejemplos/ y los textos de laboratorios e instrumentos. Con --json da el',
+  'resultado en JSON.',
 ].join('\n');
 
+const OPCIONES = ['json', 'todo'];
+
 type Argumentos =
-  { readonly json: boolean; readonly rutas: readonly string[] } | { readonly problema: string };
+  | { readonly json: boolean; readonly todo: boolean; readonly rutas: readonly string[] }
+  | { readonly problema: string };
 
 /**
  * Las opciones se leen sin el modo estricto de `parseArgs`, que ante una opción desconocida lanza una
@@ -129,35 +139,76 @@ function leerArgumentos(argumentos: readonly string[]): Argumentos {
     allowPositionals: true,
     strict: false,
     tokens: true,
-    options: { json: { type: 'boolean', default: false } },
+    options: { json: { type: 'boolean' }, todo: { type: 'boolean' } },
   });
-  let json = false;
+  const puestas = new Set<string>();
   for (const token of tokens) {
     if (token.kind !== 'option') continue;
-    if (token.name !== 'json') return { problema: `pnpm prosa no tiene la opción ${token.rawName}.` };
+    if (!OPCIONES.includes(token.name))
+      return { problema: `pnpm prosa no tiene la opción ${token.rawName}.` };
     if (token.value !== undefined) return { problema: `${token.rawName} va sola, sin «=» ni valor detrás.` };
-    json = true;
+    puestas.add(token.name);
   }
-  return { json, rutas: positionals };
+  const todo = puestas.has('todo');
+  if (todo && positionals.length > 0)
+    return { problema: 'Con --todo se revisa el libro entero: quita las rutas.' };
+  return { json: puestas.has('json'), todo, rutas: positionals };
+}
+
+type Encargo = { readonly rutas: readonly string[]; readonly nota?: string } | { readonly problema: string };
+
+const existe = (raiz: string, ruta: string): boolean => existsSync(resolve(raiz, ruta));
+const dentroDe = (rutas: readonly string[], raiz: string): string[] =>
+  rutas.flatMap((ruta) => archivosDe(resolve(raiz, ruta), raiz));
+
+/** Los textos del libro que cambia la rama. */
+function loQueCambia(raiz: string): Encargo {
+  const cambios = cambiosDeLaRama(raiz);
+  if ('problema' in cambios) {
+    return {
+      problema: `No se sabe qué textos cambia esta rama (${cambios.problema}). Di qué archivos quieres revisar, o usa --todo.\n`,
+    };
+  }
+  const rutas = cambios.rutas.filter(
+    (ruta) =>
+      CARPETAS.some((carpeta) => ruta.startsWith(`${carpeta}/`)) && seRevisa(ruta) && existe(raiz, ruta),
+  );
+  const nota = cambios.rutas.some((ruta) => CAMBIA_LA_REVISION.test(ruta))
+    ? 'Esta rama cambia las reglas o los términos de la ontología, así que puede cambiar lo que se dice de textos que no ha tocado. Pasa también pnpm prosa --todo.\n'
+    : rutas.length === 0
+      ? 'Esta rama no cambia ningún texto del libro. Para revisarlo entero, pnpm prosa --todo.\n'
+      : undefined;
+  return { rutas, ...(nota === undefined ? {} : { nota }) };
+}
+
+function queRevisar(todo: boolean, pedidas: readonly string[], raiz: string): Encargo {
+  if (todo) {
+    return {
+      rutas: dentroDe(
+        CARPETAS.filter((ruta) => existe(raiz, ruta)),
+        raiz,
+      ),
+    };
+  }
+  if (pedidas.length === 0) return loQueCambia(raiz);
+  const ausentes = pedidas.filter((ruta) => !existe(raiz, ruta));
+  if (ausentes.length > 0) return { problema: ausentes.map((ruta) => `No existe: ${ruta}\n`).join('') };
+  return { rutas: dentroDe(pedidas, raiz) };
 }
 
 export function ejecutar(argumentos: readonly string[], raiz: string): Resultado {
   const leidos = leerArgumentos(argumentos);
   if ('problema' in leidos) return { salida: `${leidos.problema}\n${USO}\n`, codigo: 1 };
-  const pedidas =
-    leidos.rutas.length > 0 ? leidos.rutas : CARPETAS.filter((ruta) => existsSync(resolve(raiz, ruta)));
-  const ausentes = pedidas.filter((ruta) => !existsSync(resolve(raiz, ruta)));
-  if (ausentes.length > 0) {
-    return { salida: ausentes.map((ruta) => `No existe: ${ruta}\n`).join(''), codigo: 1 };
-  }
-  const rutas = pedidas.flatMap((ruta) => archivosDe(resolve(raiz, ruta), raiz));
+  const encargo = queRevisar(leidos.todo, leidos.rutas, raiz);
+  if ('problema' in encargo) return { salida: encargo.problema, codigo: 1 };
   const terminos = terminosDelLibro(raiz);
-  const revisados = rutas.map((ruta) => revisarArchivo(ruta, raiz, terminos));
+  const revisados = encargo.rutas.map((ruta) => revisarArchivo(ruta, raiz, terminos));
   const hayErrores = revisados.some(({ hallazgos }) =>
     hallazgos.some(({ gravedad }) => gravedad === 'error'),
   );
   return {
     salida: leidos.json ? `${aJson(revisados, ARREGLOS)}\n` : aTexto(revisados, ARREGLOS),
     codigo: hayErrores ? 1 : 0,
+    ...(encargo.nota === undefined ? {} : { nota: encargo.nota }),
   };
 }

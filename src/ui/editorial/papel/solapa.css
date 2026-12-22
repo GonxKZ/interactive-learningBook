@@ -1,0 +1,369 @@
+/*
+ * Una solapa: papel que tapa un trozo de página y se levanta. Lo de debajo ya tiene su sitio, así que al
+ * levantarla no se mueve ni una línea del libro. El papel se recoge como un acordeón hacia su lengüeta.
+ *
+ * Es un `<details>`: funciona sin JavaScript. Donde no se pueda dar sitio a un `<details>` cerrado
+ * (`::details-content`), se queda en un desplegable corriente.
+ *
+ * Arriba, la forma y el movimiento; abajo, la tinta y el papel.
+ */
+@property --esquina {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@layer componentes {
+  /* — Forma ——————————————————————————————————————————————————————————————— */
+  .ed-solapa {
+    /* Lo que tarda y cómo: un resorte sin rebote, calculado en `resorte.ts` (lo comprueba lapiz.prueba.ts). */
+    --levantar: 620ms;
+    --al-levantarse: linear(
+      0,
+      0.043,
+      0.138,
+      0.255,
+      0.373,
+      0.483,
+      0.58,
+      0.663,
+      0.732,
+      0.789,
+      0.835,
+      0.871,
+      0.9,
+      0.923,
+      0.941,
+      0.955,
+      0.966,
+      0.974,
+      0.98,
+      0.985,
+      0.989,
+      0.991,
+      0.994,
+      0.995,
+      1
+    );
+    /* El papel sobresale un poco de la columna por los dos lados. */
+    --vuelo: 0.625rem;
+    --esquina: 0.85rem;
+
+    position: relative;
+    margin-block: var(--e4);
+    transition: --esquina var(--cambio);
+  }
+  .ed-solapa:not([open]):hover {
+    --esquina: 1.35rem;
+  }
+  .ed-solapa-lengueta {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: fit-content;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    margin-inline-start: calc(-1 * var(--vuelo));
+    padding-inline: var(--vuelo) calc(var(--vuelo) + var(--e1));
+    font: italic var(--peso-fuerte) 0.94em / 1.2 var(--letra-prosa);
+    list-style: none;
+    border-start-start-radius: 2px;
+    border-start-end-radius: 0.75rem;
+    cursor: pointer;
+    break-inside: avoid;
+    break-after: avoid;
+  }
+  .ed-solapa-lengueta::-webkit-details-marker {
+    display: none;
+  }
+  .ed-tramo {
+    position: relative;
+    padding-block: var(--e2) var(--e3);
+    break-inside: avoid;
+  }
+  /* Despega el texto del canto del papel recogido. */
+  .ed-tramo:first-child {
+    padding-block-start: var(--e3);
+  }
+  .ed-tramo > :first-child {
+    margin-block-start: 0;
+  }
+  .ed-tramo > :nth-last-child(2) {
+    margin-block-end: 0;
+  }
+  .ed-hoja {
+    display: none;
+  }
+
+  @supports selector(::details-content) {
+    .ed-solapa::details-content {
+      content-visibility: visible;
+      block-size: auto;
+    }
+    /* Cerrada, se puede tocar por cualquier parte. */
+    .ed-solapa:not([open]) > .ed-solapa-lengueta::before {
+      content: '';
+      position: absolute;
+      inset: 0 calc(-1 * var(--vuelo));
+      z-index: 3;
+    }
+    /* Lo de debajo no se lee ni se enfoca hasta que se levanta el papel. */
+    .ed-tramo > :not(.ed-hoja) {
+      transition: visibility 0s;
+    }
+    .ed-solapa:not([open]) .ed-tramo > :not(.ed-hoja) {
+      visibility: hidden;
+      transition-delay: var(--levantar);
+    }
+
+    .ed-hoja {
+      position: absolute;
+      inset: 0 calc(-1 * var(--vuelo));
+      z-index: 2;
+      display: block;
+      perspective: 60rem;
+      perspective-origin: 50% 0;
+      pointer-events: none;
+    }
+    /* Varias hojas seguidas son un solo papel: se recogen de arriba abajo, una detrás de otra. */
+    .ed-tramo:nth-child(2) {
+      --espera: 70ms;
+    }
+    .ed-tramo:nth-child(3) {
+      --espera: 140ms;
+    }
+    .ed-tramo:nth-child(n + 4) {
+      --espera: 210ms;
+    }
+    .ed-pliegue {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 100%;
+      transform: rotateX(0deg);
+      transform-origin: 50% 0;
+      transform-style: preserve-3d;
+      transition: transform var(--levantar) var(--al-levantarse) var(--espera, 0ms);
+    }
+    .ed-hoja > .ed-pliegue {
+      height: calc(100% / var(--pliegues));
+    }
+    .ed-pliegue > .ed-pliegue {
+      top: 100%;
+    }
+    .ed-hoja[data-pliegues='2'] {
+      --pliegues: 2;
+    }
+    .ed-hoja[data-pliegues='4'] {
+      --pliegues: 4;
+    }
+    .ed-hoja[data-pliegues='6'] {
+      --pliegues: 6;
+    }
+    .ed-hoja[data-pliegues='8'] {
+      --pliegues: 8;
+    }
+    .ed-hoja[data-pliegues='10'] {
+      --pliegues: 10;
+    }
+    .ed-hoja[data-pliegues='12'] {
+      --pliegues: 12;
+    }
+    .ed-pliegue::before,
+    .ed-pliegue::after,
+    .ed-hoja::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+    /* Pisa un pelo el pliegue de arriba: por el doblez no se ve lo de debajo. */
+    .ed-pliegue > .ed-pliegue::before,
+    .ed-pliegue > .ed-pliegue::after {
+      inset-block-start: -1px;
+    }
+    .ed-pliegue::after,
+    .ed-hoja::before {
+      transition: opacity var(--levantar) var(--al-levantarse) var(--espera, 0ms);
+    }
+    /* El primer pliegue sale hacia el lector y los demás van y vienen. */
+    .ed-solapa[open] .ed-hoja > .ed-pliegue {
+      transform: rotateX(89.5deg);
+    }
+    .ed-solapa[open] .ed-pliegue > .ed-pliegue {
+      transform: rotateX(-179deg);
+    }
+    .ed-solapa[open] .ed-pliegue > .ed-pliegue[data-vuelve] {
+      transform: rotateX(179deg);
+    }
+    /* Recogida del todo, la hoja está de canto y ya no hace falta. */
+    .ed-hoja {
+      visibility: visible;
+      transition: visibility 0s;
+    }
+    .ed-solapa[open] .ed-hoja {
+      visibility: hidden;
+      transition-delay: calc(var(--levantar) + var(--espera, 0ms));
+    }
+
+    /* La esquina que asoma en la última hoja. */
+    .ed-pliegue[data-esquina]::before {
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - var(--esquina)),
+        calc(100% - var(--esquina)) 100%,
+        0 100%
+      );
+    }
+    .ed-esquina {
+      position: absolute;
+      inset: auto 0 0 auto;
+      width: var(--esquina);
+      height: var(--esquina);
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+    /* El canto del papel ya recogido, pegado a la lengüeta. */
+    .ed-solapa-dentro {
+      position: relative;
+    }
+    .ed-solapa-dentro::before {
+      content: '';
+      position: absolute;
+      inset: 0 calc(-1 * var(--vuelo)) auto;
+      z-index: 1;
+      height: 6px;
+    }
+  }
+
+  /* Una corta lleva la lengüeta al lado, no encima. */
+  @supports selector(::details-content) {
+    .ed-solapa[data-corta] {
+      display: grid;
+      grid-template-columns: 4.75rem minmax(0, 1fr);
+      align-items: start;
+      margin-block: 0;
+    }
+    .ed-solapa[data-corta] > .ed-solapa-lengueta {
+      width: auto;
+      break-after: auto;
+      border-start-end-radius: 0;
+      border-end-start-radius: 0.6rem;
+    }
+    .ed-solapa[data-corta] .ed-tramo {
+      display: flow-root;
+      min-height: 2.75rem;
+      box-sizing: border-box;
+      padding-block: 0.55rem;
+    }
+  }
+
+  /* — Tinta y papel ———————————————————————————————————————————————————————— */
+  .ed-solapa {
+    --papel-de-solapa: var(--papel-elevado);
+    --sombra-de-papel: light-dark(oklch(0.3 0.03 80 / 0.2), oklch(0 0 0 / 0.65));
+    --doblez: light-dark(oklch(0.3 0.03 80 / 0.07), oklch(1 0 0 / 0.05));
+  }
+  .ed-solapa-lengueta {
+    color: var(--tinta);
+    background: var(--papel-de-solapa);
+    box-shadow:
+      inset 0 1px 0 light-dark(oklch(1 0 0 / 0.9), oklch(1 0 0 / 0.07)),
+      1px -1px 1px var(--doblez),
+      2px 1px 3px -1px var(--sombra-de-papel);
+  }
+  .ed-solapa-lengueta:focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+  .ed-hoja::before {
+    border-radius: 1px;
+    box-shadow:
+      0 1px 2px var(--sombra-de-papel),
+      0 0.5rem 0.9rem -0.6rem var(--sombra-de-papel);
+  }
+  .ed-pliegue::before {
+    background: linear-gradient(var(--doblez), transparent 0.5rem) var(--papel-de-solapa);
+  }
+  .ed-pliegue[data-vuelve]::before {
+    background: linear-gradient(transparent calc(100% - 0.5rem), var(--doblez)) var(--papel-de-solapa);
+  }
+  .ed-hoja > .ed-pliegue::before {
+    background: var(--papel-de-solapa);
+  }
+  /* Por fuera, el papel lleva impresa la trama de su volumen. */
+  .ed-trama {
+    position: absolute;
+    inset: 0;
+    background: var(--acento);
+    mask-image: var(--trama);
+    mask-size: var(--trama-paso) var(--trama-paso);
+    opacity: 0.1;
+  }
+  /* La luz viene de arriba: al plegarse, las caras que miran hacia abajo se oscurecen. */
+  .ed-pliegue::after {
+    background: light-dark(oklch(0.35 0.03 80), oklch(0 0 0));
+    opacity: 0;
+  }
+  .ed-solapa[open] .ed-pliegue:not([data-vuelve], .ed-hoja > *)::after {
+    opacity: 0.55;
+  }
+  .ed-solapa[open] .ed-hoja::before {
+    opacity: 0;
+  }
+  .ed-esquina {
+    background: linear-gradient(
+      135deg,
+      color-mix(in oklch, var(--papel-de-solapa), var(--tinta) 4%),
+      color-mix(in oklch, var(--papel-de-solapa), var(--tinta) 22%) 50%
+    );
+  }
+  .ed-solapa-dentro::before {
+    background: repeating-linear-gradient(var(--papel-de-solapa) 0 1.5px, var(--linea) 1.5px 2px);
+    box-shadow: 0 2px 3px -1px var(--sombra-de-papel);
+    opacity: 0;
+    transition: opacity var(--cambio) calc(var(--levantar) / 2);
+  }
+  .ed-solapa[open] .ed-solapa-dentro::before {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ed-solapa {
+      --levantar: 0ms;
+      --espera: 0ms !important;
+    }
+  }
+  @media (forced-colors: active) {
+    .ed-solapa-lengueta,
+    .ed-pliegue::before {
+      border: solid CanvasText;
+      border-width: 0 var(--trazo);
+    }
+    .ed-pliegue[data-esquina]::before {
+      border-block-end-width: var(--trazo);
+      clip-path: none;
+    }
+  }
+
+  /* En un libro impreso no hay solapas: va todo a la vista, con su rótulo. */
+  @media print {
+    .ed-solapa::details-content {
+      content-visibility: visible;
+      block-size: auto;
+    }
+    .ed-solapa:not([open]) .ed-tramo > :not(.ed-hoja) {
+      visibility: visible;
+      transition: none;
+    }
+    .ed-hoja,
+    .ed-solapa-dentro::before {
+      display: none;
+    }
+    .ed-solapa-lengueta {
+      padding-inline: 0;
+      margin-inline: 0;
+      background: none;
+      box-shadow: none;
+      break-after: avoid;
+    }
+  }
+}

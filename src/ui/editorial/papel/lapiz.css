@@ -1,0 +1,108 @@
+/*
+ * Casillas impresas que se marcan a lápiz, y lo que se escribe a mano en la página. Arriba, la forma;
+ * abajo, la tinta de imprenta y el grafito.
+ */
+@layer componentes {
+  /* — Forma ——————————————————————————————————————————————————————————————— */
+  /* Un botón que en la página es una casilla con su texto. */
+  .ed-marcable {
+    display: inline-grid;
+    grid-template-columns: 1.4em minmax(0, 1fr);
+    gap: 0.45em;
+    align-items: start;
+    box-sizing: border-box;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: calc((2.75rem - 1lh) / 2) 0;
+    font: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .ed-marcable:disabled,
+  .ed-marcable[aria-disabled='true'] {
+    cursor: default;
+  }
+  .ed-casilla {
+    width: 1.4em;
+    height: 1.4em;
+    margin-block-start: calc((1lh - 1.4em) / 2);
+    overflow: visible;
+  }
+  .ed-casilla-cuadro {
+    fill: none;
+    stroke-width: 1.2px;
+  }
+  .ed-lapiz {
+    fill: none;
+    stroke-width: 2.1px;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    /* Un trazo de largo cero con remate redondo dejaría un punto en la casilla vacía. */
+    opacity: 0;
+  }
+  [aria-pressed='true'] > .ed-casilla > .ed-lapiz {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition: stroke-dashoffset 150ms ease-out;
+  }
+  /* La segunda raya del aspa, cuando ya está la primera. */
+  [aria-pressed='true'] > .ed-casilla > .ed-lapiz ~ .ed-lapiz {
+    transition:
+      stroke-dashoffset 150ms ease-out 170ms,
+      opacity 0s 170ms;
+  }
+
+  /* La respuesta buena, rodeada con la pluma de quien corrige. */
+  .ed-cerco {
+    fill: none;
+    stroke-width: 1.7px;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  [data-apostado] [data-acierta='true'] > .ed-casilla > .ed-cerco {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition:
+      stroke-dashoffset 420ms ease-in-out 380ms,
+      opacity 0s 380ms;
+  }
+
+  /* — Tinta y grafito —————————————————————————————————————————————————————— */
+  .ed-marcable {
+    color: var(--tinta);
+  }
+  .ed-casilla-cuadro {
+    stroke: var(--tinta);
+  }
+  .ed-lapiz {
+    stroke: var(--grafito);
+  }
+  .ed-cerco {
+    stroke: var(--acento);
+  }
+  :root {
+    --grafito: light-dark(oklch(0.42 0.008 265), oklch(0.82 0.006 265));
+  }
+  /* La casilla se ofrece: el lápiz apunta un poco antes de marcar. */
+  .ed-marcable:not(:disabled, [aria-disabled='true']):hover .ed-casilla-cuadro {
+    fill: color-mix(in oklch, var(--grafito) 12%, transparent);
+  }
+  .ed-marcable:focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-apostado] .ed-opcion > .ed-casilla > .ed-cerco,
+    [aria-pressed='true'] > .ed-casilla > .ed-lapiz.ed-lapiz {
+      transition: none;
+    }
+  }
+}

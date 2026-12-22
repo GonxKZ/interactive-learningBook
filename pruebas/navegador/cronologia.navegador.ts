@@ -1,0 +1,93 @@
+/**
+ * Una cronología en Chrome: se despliega al llegar a ella sin mover la página, cada marca cae en su año, los
+ * hilos no cruzan el texto y nada se pisa, en ningún ancho.
+ */
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { escaparate } from '../editorial/escaparate.ts';
+import { abrirConModulos } from './modulos.ts';
+
+test.describe.configure({ mode: 'serial' });
+let cuerpo = '';
+test.beforeAll(async () => {
+  test.setTimeout(120_000);
+  cuerpo = await escaparate('/src/ui/editorial/Cronologia.muestra.astro');
+});
+
+const abrir = async (pagina: Page, ancho: number) => {
+  await pagina.setViewportSize({ width: ancho, height: 700 });
+  await abrirConModulos(pagina, cuerpo);
+};
+
+test('en ningún ancho sobra nada ni se pisan dos textos', async ({ page }) => {
+  for (const ancho of [320, 390, 600, 768, 1024, 1440]) {
+    await abrir(page, ancho);
+    const medida = await page.evaluate(() => {
+      const cajas = [
+        ...document.querySelectorAll(
+          '.ed-crono-cuando, .ed-crono-titulo, .ed-crono-anio, .ed-crono-nombrados li',
+        ),
+      ].map((elemento) => {
+        const rango = document.createRange();
+        rango.selectNodeContents(elemento);
+        const { left, right, top, bottom } = rango.getBoundingClientRect();
+        return { left, right, top, bottom, texto: elemento.textContent.trim() };
+      });
+      const sePisan = cajas.flatMap((a, i) =>
+        cajas
+          .slice(i + 1)
+          .filter(
+            (b) =>
+              a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 2 && b.top < a.bottom - 2,
+          )
+          .map((b) => `${a.texto} / ${b.texto}`),
+      );
+      return { sobra: document.documentElement.scrollWidth - innerWidth, sePisan };
+    });
+    expect(medida, `a ${String(ancho)} px`).toEqual({ sobra: 0, sePisan: [] });
+  }
+});
+
+test('se despliega al llegar a ella y no mueve el resto de la página', async ({ page }) => {
+  await abrir(page, 1024);
+  const segunda = page.locator('ed-cronologia').last();
+  const animadas = () =>
+    segunda.evaluate(
+      (tira) => tira.getAnimations({ subtree: true }).filter((una) => una.playState === 'running').length,
+    );
+  expect(await animadas()).toBe(0);
+  const alto = await page.evaluate(() => document.documentElement.scrollHeight);
+  const vistas = await segunda.evaluate(async (tira) => {
+    tira.scrollIntoView();
+    const cuantas: number[] = [];
+    for (let i = 0; i < 12; i++) {
+      await new Promise(requestAnimationFrame);
+      cuantas.push(tira.getAnimations({ subtree: true }).length);
+    }
+    return Math.max(...cuantas);
+  });
+  expect(vistas).toBe(await segunda.locator('.ed-crono-fila').count());
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(alto);
+  await expect.poll(animadas).toBe(0);
+});
+
+test('con movimiento reducido está desplegada desde el principio', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await abrir(page, 1024);
+  await page.locator('ed-cronologia').last().scrollIntoViewIfNeeded();
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+
+test('sin fallos de accesibilidad en los dos temas', async ({ page }) => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await abrir(page, 768);
+    const { violations } = await new AxeBuilder({ page }).include('ed-cronologia').analyze();
+    expect(
+      violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html ?? ''}`),
+      colorScheme,
+    ).toEqual([]);
+  }
+});

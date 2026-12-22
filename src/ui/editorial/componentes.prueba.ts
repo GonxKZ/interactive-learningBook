@@ -288,6 +288,28 @@ describe('<Ejercicio>', () => {
   });
 });
 
+describe('<Cronologia>', () => {
+  it('pone cada hito con su año y su enlace, del más antiguo al más reciente', async () => {
+    const { locals, alcance } = await pagina();
+    const hitos = ['ms-1960-mccarthy-lisp-gc', 'ms-1960-algol60-bnf-blocks'];
+    const html = await dibujar('Cronologia', { locals, props: { hitos } });
+    expect(alcance.informe()).toBeNull();
+    expect(alcance.pendientes().toSorted()).toEqual(hitos.map((id) => `hito:${id}`).toSorted());
+    expect(html).toContain('aria-label="Cronología de 1956 a 1960"');
+    expect(html.match(/<li class="ed-crono-fila">/gu)).toHaveLength(2);
+    // Con dos fechas distintas se ve cuánto tardó la idea en funcionar, y la clave dice qué es cada marca.
+    expect(leido(html)).toContain('1956, se inventa; 1958, funciona por primera vez');
+    expect(html.match(/data-momento="invencion"/gu)).toHaveLength(2);
+    expect(html).toContain('ed-crono-tramo');
+  });
+
+  it('sin ningún hito que exista no pinta nada y lo dice', async () => {
+    const { locals, alcance } = await pagina();
+    expect(await dibujar('Cronologia', { locals, props: { hitos: ['ms-nada'] } })).not.toContain('<figure');
+    expect(alcance.informe()).toContain('no hay ningún hito «ms-nada»');
+  });
+});
+
 describe('<Mito>', () => {
   const dibujarMito = (locals: object, n = 10) => dibujar('Mito', { locals, props: { n } });
 

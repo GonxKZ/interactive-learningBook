@@ -1,0 +1,41 @@
+---
+/**
+ * Dos cronologías con los hitos de la biblioteca: una larga, de quién se ocupa de devolver la memoria, y una
+ * corta con las fechas de cada momento, que son de las de prueba.
+ */
+import { libroDePrueba } from '../../../pruebas/editorial/libro.ts';
+import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
+import Cronologia from './Cronologia.astro';
+import Editorial from './Editorial.astro';
+
+const biblioteca = await abrirBiblioteca();
+const { hitos } = biblioteca.hipergrafo;
+// Las fechas de cada momento las documenta otro equipo: aquí van las del libro de prueba, para ver las marcas.
+const conFechas = hitos.map((hito) => {
+  const deprueba = libroDePrueba.biblioteca.hipergrafo.hitos.find(({ id }) => id === hito.id);
+  return deprueba === undefined ? hito : { ...hito, fechas: deprueba.fechas };
+});
+const libro = {
+  ...libroDePrueba,
+  biblioteca: { ...biblioteca, hipergrafo: { ...biblioteca.hipergrafo, hitos: conFechas } },
+};
+---
+
+<section class="muestra-editorial" aria-labelledby="muestra-cronologia">
+  <h2 id="muestra-cronologia">Cronologías</h2>
+  <Editorial libro={libro} capitulo="ambito-y-vida" terminos="incrustados">
+    <Cronologia
+      hitos={[
+        'ms-1960-mccarthy-lisp-gc',
+        'ms-1984-dijkstra-baker-ungar-gc-evolution',
+        'ms-1988-boehm-conservative-gc',
+        'ms-2002-linear-affine-types-cyclone',
+        'ms-2004-bacon-unified-theory-gc',
+        'ms-2015-rust-ownership-borrow-checker',
+        'ms-2023-zgc-valhalla-modern-jvm',
+      ]}
+    />
+    <p>Entre una y otra hay texto.</p>
+    <Cronologia hitos={['ms-1960-algol60-bnf-blocks', 'ms-1972-ritchie-c-language']} />
+  </Editorial>
+</section>

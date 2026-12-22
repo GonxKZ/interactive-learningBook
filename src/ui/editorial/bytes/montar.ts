@@ -30,6 +30,7 @@ import {
   tira,
   titulo,
   valorEditable,
+  valorGrande,
   valorVisible,
   vecinos,
   nota,
@@ -190,7 +191,7 @@ export function montar(figura: HTMLElement): void {
     if (casilla !== null) casilla.value = valorEditable(estado.tipo, lectura);
     else {
       const valor = hueco('valor');
-      if (valor !== null) valor.textContent = valorVisible(estado.tipo, lectura);
+      if (valor !== null) valor.innerHTML = valorGrande(valorVisible(estado.tipo, lectura));
     }
   };
 

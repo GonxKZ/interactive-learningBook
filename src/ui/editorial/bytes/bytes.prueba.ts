@@ -88,6 +88,11 @@ describe('<Bytes>', () => {
     );
   });
 
+  it('un número largo solo se puede partir entre dos grupos de cifras', async () => {
+    const html = await dibujar({ valor: '4294967295', tipo: 'uint32' });
+    expect(html).toContain('4\u202F<wbr>294\u202F<wbr>967\u202F<wbr>295</p>');
+  });
+
   it('un exponente va entero en la letra que tiene todas sus cifras', async () => {
     const html = await dibujar({ valor: '0,1', tipo: 'float64' });
     expect(trozo(html, 'by-exponente')).toEqual(['⁻¹⁷']);
@@ -95,7 +100,7 @@ describe('<Bytes>', () => {
 
   it('un texto no se convierte en etiquetas', async () => {
     const html = await dibujar({ valor: '<b>&"', tipo: 'utf8' });
-    expect(trozo(html, 'by-valor')).toEqual(['&lt;b&gt;&amp;&quot;']);
+    expect(trozo(html, 'by-valor')).toEqual(['&#60;b&#62;&#38;&#34;']);
     expect(trozo(html, 'by-dibujo')).toEqual(['&#60;', 'b', '&#62;', '&#38;', '&#34;']);
   });
 

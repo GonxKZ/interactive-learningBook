@@ -121,7 +121,9 @@ test('en los paréntesis el lector pide y devuelve, y el hueco se ve', async ({ 
 });
 
 for (const ancho of [320, 390, 768, 1024, 1440, 1920]) {
-  test(`a ${ancho} píxeles caben las seis escenas y ningún renglón se corta`, async ({ page }) => {
+  test(`a ${ancho} píxeles caben las seis escenas y no se corta ningún renglón ni ningún número`, async ({
+    page,
+  }) => {
     await abrir(page, ESCENAS, ancho);
     for (const cual of ESCENAS) {
       const dibujos = escena(page, cual).locator('.banco__dibujo');
@@ -134,8 +136,13 @@ for (const ancho of [320, 390, 768, 1024, 1440, 1920]) {
       expect(await alto(), cual).toEqual(alPrincipio);
       const cortados = await dibujos.evaluateAll((todos) =>
         todos.flatMap((uno) =>
-          [...uno.querySelectorAll('.tyt__linea > code, .tyt__plano, .tyt__salida, .tyt__memoria')]
-            .filter((parte) => parte.scrollWidth > parte.clientWidth + 1)
+          [
+            ...uno.querySelectorAll(
+              '.tyt__linea > code, .tyt__plano, .tyt__salida, .tyt__memoria, .tyt__valor:not([data-ultimo]) > b',
+            ),
+          ]
+            // Un valor que no cabe entero se encoge hasta desaparecer, y en su sitio salen puntos suspensivos.
+            .filter((parte) => parte.clientWidth > 0 && parte.scrollWidth > parte.clientWidth + 1)
             .map((parte) => parte.textContent),
         ),
       );

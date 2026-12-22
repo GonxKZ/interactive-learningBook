@@ -115,8 +115,8 @@ function Ambito({ franja, pieza }: Repartir & { readonly franja: Franja }) {
 }
 
 /** Dentro de una barra, un trozo de su tiempo: de dónde sale y cuánto dura, en columnas. */
-const dentroDe = (barra: Barra, trozo: Trozo): CSSProperties =>
-  con({ d: trozo.desde - barra.sitio.desde, en: trozo.desde, dura: largoDe(trozo) });
+const dentroDe = (barra: Barra, trozo: Trozo, cifras = 0): CSSProperties =>
+  con({ d: trozo.desde - barra.sitio.desde, en: trozo.desde, dura: largoDe(trozo), cifras });
 
 function Objeto({ barra, pieza }: Repartir & { readonly barra: Barra }) {
   const { objeto, carril, sitio, abierta, vida, perdida, valores } = barra;
@@ -136,7 +136,7 @@ function Objeto({ barra, pieza }: Repartir & { readonly barra: Barra }) {
           key={valor.desde}
           className="tyt__valor"
           data-ultimo={marca(valor.ultimo)}
-          style={dentroDe(barra, valor)}
+          style={dentroDe(barra, valor, valor.texto.length)}
         >
           {valor.texto !== '' && <b data-valor={marca(valor.ultimo)}>{valor.texto}</b>}
         </span>

@@ -463,6 +463,33 @@
     overflow: visible;
   }
 
+  /*
+   * Un número cortado parece otro número. Si no cabe entero (`--sobra` es negativo), en su sitio hay unos puntos
+   * suspensivos, y la pieza lo dice completo al tocarla.
+   */
+  .tyt__valor:not([data-ultimo]) {
+    container-type: inline-size;
+  }
+
+  .tyt__valor:not([data-ultimo]) > b,
+  .tyt__valor:not([data-ultimo]):has(> b)::after {
+    --sobra: (100cqi - var(--cifras) * 1ch);
+
+    display: inline-block;
+    overflow: clip;
+    vertical-align: top;
+  }
+
+  .tyt__valor:not([data-ultimo]) > b {
+    max-inline-size: clamp(0px, (var(--sobra) + 0.5px) * 9999, 100ch);
+  }
+
+  .tyt__valor:not([data-ultimo]):has(> b)::after {
+    content: '…';
+    max-inline-size: clamp(0px, (var(--sobra) + 0.5px) * -9999, 1ch);
+    color: var(--tinta-secundaria);
+  }
+
   .tyt__valor > b {
     color: var(--tinta-secundaria);
     font-weight: var(--peso-normal);

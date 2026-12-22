@@ -48,16 +48,16 @@ test('señalar un bit cuenta qué es y enciende lo que sale de él', async ({ pa
 
 test('marcar una casilla cambia el valor, y arrastrar pinta varias', async ({ page }) => {
   const tira = (await abrir(page)).nth(1);
-  expect(await bits(tira)).toBe('11111110');
+  await expect.poll(() => bits(tira)).toBe('11111110');
   await tira.locator('[data-bit="0"]').click();
-  expect(await bits(tira)).toBe('11111111');
+  await expect.poll(() => bits(tira)).toBe('11111111');
   await expect(valor(tira)).toHaveValue('−1');
   await tira.locator('[data-bit="7"]').hover();
   await page.mouse.down();
   await tira.locator('[data-bit="6"]').hover();
   await tira.locator('[data-bit="5"]').hover();
   await page.mouse.up();
-  expect(await bits(tira)).toBe('00011111');
+  await expect.poll(() => bits(tira)).toBe('00011111');
   await expect(valor(tira)).toHaveValue('31');
   await expect(tira.locator('.by-hex')).toHaveText(['1', 'F']);
 });
@@ -67,6 +67,7 @@ test('con el teclado se recorre la tira por filas y se marca, sin perder el foco
   await valor(tira).focus();
   for (let paso = 0; paso < 4; paso += 1) await page.keyboard.press('Tab');
   await expect(tira.locator('[data-bit="31"]')).toBeFocused();
+  await expect(tira.locator('.by-del-bit')).toContainText('Bit 31');
   await page.keyboard.press('ArrowDown');
   await expect(tira.locator('[data-bit="15"]')).toBeFocused();
   await page.keyboard.press('ArrowRight');
@@ -91,7 +92,7 @@ test('la tira se lee con otro tipo, se dobla y se desdobla, y vuelve como estaba
   await expect(valor(tira)).toHaveValue('1036831949');
   await tira.getByRole('button', { name: 'Doblada por la mitad' }).click();
   await expect(valor(tira)).toHaveValue('52429');
-  expect(await bits(tira)).toBe(antes.slice(16));
+  await expect.poll(() => bits(tira)).toBe(antes.slice(16));
   await expect(tira.locator('[data-bit="16"]')).toBeHidden();
   await expect(tira.locator('.by-lengueta')).toHaveText(['uint16', 'int16', 'float16', 'bfloat16']);
   await expect(tira.getByRole('button', { name: 'desdóblala' })).toBeFocused();
@@ -99,7 +100,7 @@ test('la tira se lee con otro tipo, se dobla y se desdobla, y vuelve como estaba
   await tira.getByRole('button', { name: 'int16', exact: true }).click();
   await tira.locator('[data-bit="0"]').click();
   await tira.getByRole('button', { name: 'desdóblala' }).click();
-  expect(await bits(tira)).toBe(`${antes.slice(0, 31)}0`);
+  await expect.poll(() => bits(tira)).toBe(`${antes.slice(0, 31)}0`);
   await expect(tira.locator('.by-lengueta[aria-pressed="true"]')).toHaveText('int32');
   await expect(valor(tira)).toHaveValue('1036831948');
 });
@@ -107,11 +108,11 @@ test('la tira se lee con otro tipo, se dobla y se desdobla, y vuelve como estaba
 test('se escribe otro valor, y lo que no cabe se dice sin tocar los bits', async ({ page }) => {
   const tira = (await abrir(page)).nth(1);
   await valor(tira).fill('100');
-  expect(await bits(tira)).toBe('01100100');
+  await expect.poll(() => bits(tira)).toBe('01100100');
   await valor(tira).fill('300');
   await expect(tira.getByRole('alert')).toHaveText('300 no cabe en int8, que va de −128 a 127.');
   await expect(valor(tira)).toHaveAttribute('aria-invalid', 'true');
-  expect(await bits(tira)).toBe('01100100');
+  await expect.poll(() => bits(tira)).toBe('01100100');
   await tira.locator('[data-bit="0"]').click();
   await expect(tira.getByRole('alert')).toBeEmpty();
   await expect(valor(tira)).toHaveValue('101');
@@ -122,14 +123,16 @@ test('quien solo lee no descarga las cuentas, y lo que se toca mientras llegan n
 }) => {
   const PESADO = /\/bytes\/montar\.ts$/u;
   const tira = (await abrir(page)).nth(1);
+  const { promise: permiso, resolve: dejarPasar } = Promise.withResolvers<undefined>();
   await page.route(PESADO, async (peticion) => {
-    await new Promise((seguir) => setTimeout(seguir, 400));
+    await permiso;
     await peticion.fallback();
   });
   const pedido = page.waitForRequest(PESADO);
   await tira.locator('[data-bit="0"]').click();
   await pedido;
   expect(await bits(tira)).toBe('11111110');
+  dejarPasar(undefined);
   await expect(valor(tira)).toHaveValue('−1');
   expect(await bits(tira)).toBe('11111111');
 });
@@ -157,6 +160,11 @@ test('cabe en todos los anchos y leer un bit no mueve nada', async ({ page }) =>
     const tiras = await abrir(page, ancho);
     const sobra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(sobra, `a ${ancho} px`).toBeLessThanOrEqual(0);
+    // Las cuentas llegan al acercarse. Hasta entonces no se escribe nada, y no habría nada que comprobar.
+    for (const tira of await tiras.all()) {
+      await tira.locator('[data-bit]').first().focus();
+      await expect(tira.locator('.by-del-bit')).not.toBeEmpty();
+    }
     const alturas = await tiras.evaluateAll((todas) =>
       todas.map((tira) => {
         const alto = tira.scrollHeight;
@@ -211,7 +219,7 @@ test('sin JavaScript y en papel se ve el valor entero, y nada que parezca que se
   for (const medio of ['screen', 'print'] as const) {
     await pagina.emulateMedia({ media: medio });
     const tira = pagina.locator('ed-bytes').nth(2);
-    expect(await bits(tira)).toBe('0000010000000000');
+    await expect.poll(() => bits(tira)).toBe('0000010000000000');
     await expect(tira.locator('.by-lengueta:visible')).toHaveText(['uint16']);
     await expect(tira.getByText('Doblada por la mitad')).toBeHidden();
     await expect(tira.getByText('va primero el byte de más peso')).toBeVisible();

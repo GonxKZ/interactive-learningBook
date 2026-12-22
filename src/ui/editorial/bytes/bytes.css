@@ -284,8 +284,9 @@
   .by-del-bit {
     pointer-events: none;
   }
+  /* Transparente y no oculto: el tabulador tiene que poder pasar de un bit a las palabras que se tocan. */
   .by-renglon:has(.by-del-bit:not(:empty)) > .by-pie-de-tira {
-    visibility: hidden;
+    opacity: 0;
   }
   .by .by-palabra {
     display: inline;

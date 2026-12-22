@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   MODELOS,
   PRUEBAS,
+  atadosA,
   colocables,
   conBarreras,
   filas,
@@ -61,6 +62,13 @@ describe('las filas', () => {
 
   it('una lectura no pasa delante de otra a la misma dirección en ningún modelo', () => {
     expect(colocables(prueba('misma-direccion'), 'debil', [])).toEqual(['0.0', '1.0']);
+  });
+
+  it('dice a qué está atado cada acceso', () => {
+    expect(atadosA(prueba('dos-ceros'), 'sc', '0.1')).toEqual(['0.0']);
+    expect(atadosA(prueba('dos-ceros'), 'tso', '0.1')).toEqual([]);
+    expect(atadosA(prueba('cada-uno-la-suya'), 'tso', '0.2')).toEqual(['0.1']);
+    expect(atadosA(prueba('dos-ceros'), 'sc', '7.7')).toEqual([]);
   });
 
   it('lo que ya está puesto no se vuelve a poner', () => {

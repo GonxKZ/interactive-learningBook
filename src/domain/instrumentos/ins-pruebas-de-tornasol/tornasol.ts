@@ -170,6 +170,11 @@ export function colocables(prueba: Prueba, modelo: Modelo, fila: readonly IdAcce
   return siguientes(colocar(prueba, modelo), fila).map(({ id }) => id);
 }
 
+/** Los de su hilo que tienen que ir delante de él en la fila. */
+export function atadosA(prueba: Prueba, modelo: Modelo, id: IdAcceso): readonly IdAcceso[] {
+  return colocar(prueba, modelo).get(id)?.detrasDe ?? [];
+}
+
 function leer(puestos: ReadonlyMap<IdAcceso, Puesto>, fila: readonly IdAcceso[]): Leido {
   const leido: Record<string, Valor> = {};
   fila.forEach((id, lugar) => {

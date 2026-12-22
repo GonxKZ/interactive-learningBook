@@ -1,0 +1,37 @@
+{
+  "id": "fuera-de-orden/acumuladores",
+  "huella": "5d971dee3f4c958a24397887a78ed2828682ce3608a6853243d35a92b7c55b46",
+  "huellas": {
+    "manifiesto": "53055125e1804e5a4653889ad70197675c2c4fa2eba12397947d6ea8fc176717",
+    "archivos": [
+      {
+        "nombre": "sumar.c",
+        "huella": "75c39f1a70df207385a90a77c782b52fc08f04c867792be3c80acd3aec94a6b0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:16:58.655Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 -fno-tree-vectorize sumar.c -o sumar && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con 1: 1.0 veces más rápido, total 7.4854708605503433\ncon 2: 2.0 veces más rápido, total 7.4854708605503335\ncon 4: 3.8 veces más rápido, total 7.4854708605503406\ncon 8: 5.4 veces más rápido, total 7.4854708605503433\n",
+      "errores": ""
+    },
+    {
+      "id": "reordenar",
+      "orden": "gcc -std=gnu23 -Wall -O3 -ffast-math sumar.c -o sumar && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con 1: 1.0 veces más rápido, total 7.4854708605503335\ncon 2: 1.0 veces más rápido, total 7.4854708605503335\ncon 4: 1.9 veces más rápido, total 7.4854708605503415\ncon 8: 3.4 veces más rápido, total 7.4854708605503433\n",
+      "errores": ""
+    }
+  ]
+}

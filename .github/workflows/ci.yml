@@ -66,8 +66,8 @@ jobs:
       - uses: ./.github/actions/preparar
       - run: pnpm pruebas:cobertura
         env:
-          # En un PR, siempre los mismos casos. En `main` no hay número y son nuevos cada vez.
-          SEMILLA: ${{ github.event.pull_request.number }}
+          # En todos los PR, los mismos casos. En `main` va vacía y son nuevos cada vez.
+          SEMILLA: ${{ github.event_name == 'pull_request' && '20261216' || '' }}
       - name: Las propiedades que cambian, con mil casos al azar
         if: github.event_name == 'pull_request'
         env:

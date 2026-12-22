@@ -1,6 +1,6 @@
 /**
- * Da las mismas órdenes a EnTT, a Flecs y al motor, y compara dónde deja cada cosa cada uno después de cada
- * orden. Si coinciden en todos los casos, guarda sus huellas en `resultados.json`.
+ * Da las mismas órdenes a EnTT, a Flecs y al motor, y compara dónde deja cada cosa cada uno y cuánto copia,
+ * después de cada orden. Si coinciden en todos los casos, guarda sus huellas en `resultados.json`.
  *
  * Las bibliotecas no están en este repositorio. Se descargan de sus publicaciones: `entt.hpp`, de
  * `single_include/entt/` en skypjack/entt v4.0.0, y `flecs.h` y `flecs.c`, de `distr/` en SanderMertens/flecs v4.2.0.

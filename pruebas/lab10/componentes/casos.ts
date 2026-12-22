@@ -9,7 +9,7 @@ import type { Componente } from '#dominio/laboratorios/lab10/componentes/compone
 import { lugarDe } from '#dominio/laboratorios/lab10/componentes/dispersos.ts';
 import { lasVivas, vivaEn } from '#dominio/laboratorios/lab10/componentes/entidades.ts';
 import { LIMITES } from '#dominio/laboratorios/lab10/componentes/estado.ts';
-import type { Configuracion, Estado, Orden } from '#dominio/laboratorios/lab10/componentes/estado.ts';
+import type { Configuracion, Cuenta, Estado, Orden } from '#dominio/laboratorios/lab10/componentes/estado.ts';
 import { motor } from '#dominio/laboratorios/lab10/componentes/motor.ts';
 import { recorridos } from '#dominio/laboratorios/lab10/componentes/recorridos.ts';
 import { sitioDe } from '#dominio/laboratorios/lab10/componentes/tablas.ts';
@@ -132,8 +132,10 @@ export const escribirCaso = ({ configuracion: { grupo, consulta }, ordenes }: Ca
     .map((una) => `${una}\n`)
     .join('');
 
+const copiado = ({ copias, bytes }: Cuenta): string => `copiado ${copias} ${bytes}\n`;
+
 function comoEnTT(estado: Estado): string {
-  const { dispersos, entidades } = estado;
+  const { dispersos, entidades, gasto } = estado;
   const conGeneracion = (indice: number): string =>
     ` ${indice}:${vivaEn(entidades, indice)?.generacion ?? '?'}`;
   const conjuntos = COMPONENTES.map((uno, cual) => {
@@ -141,11 +143,11 @@ function comoEnTT(estado: Estado): string {
     return `${cual}${valores.map((valor) => ` ${valor}`).join('')} |${densa.map(conGeneracion).join('')}\n`;
   });
   const encajan = recorridos(estado).enDispersos.filter(({ encaja }) => encaja);
-  return `${conjuntos.join('')}consulta${encajan.map(({ indice }) => conGeneracion(indice)).join('')}\n`;
+  return `${conjuntos.join('')}consulta${encajan.map(({ indice }) => conGeneracion(indice)).join('')}\n${copiado(gasto.dispersos)}`;
 }
 
 function comoFlecs(estado: Estado): string {
-  const { tablas, entidades } = estado;
+  const { tablas, entidades, gasto } = estado;
   const lineas = Array.from({ length: entidades.lista.length }, (_, indice) => {
     const viva = vivaEn(entidades, indice);
     const sitio = sitioDe(tablas, indice);
@@ -158,7 +160,7 @@ function comoFlecs(estado: Estado): string {
     return `${indice}:${viva.generacion} [${datos.join('')} ] ${sitio.fila}\n`;
   });
   const encajan = recorridos(estado).enTablas.map(({ indice }) => ` ${indice}`);
-  return `${lineas.join('')}consulta${encajan.join('')}\n`;
+  return `${lineas.join('')}consulta${encajan.join('')}\n${copiado(gasto.tablas)}`;
 }
 
 /** Lo que pasa en un caso, según el motor, con el formato de una de las bibliotecas. */

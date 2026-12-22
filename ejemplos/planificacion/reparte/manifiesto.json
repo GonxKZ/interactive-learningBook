@@ -1,0 +1,14 @@
+{
+  "id": "planificacion/reparte",
+  "titulo": "Quitarles la atadura a cuatro procesos que compiten por un procesador",
+  "archivos": ["reparte.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "En qué procesador está cada uno, durante 300 ms",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 reparte.c -o reparte && ./reparte",
+      "espera": { "clase": "exito", "salida": { "contiene": "0.0 ms:" } }
+    }
+  ],
+  "determinista": false
+}

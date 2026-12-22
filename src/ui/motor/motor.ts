@@ -187,16 +187,24 @@ export class Motor implements Pintor {
       cuantos: this.mallas.get(nombre)?.cuantos ?? 0,
     }));
     this.letras = new Letras(gl);
-    this.reajuste = new ResizeObserver(() => {
-      this.tomada = null;
-      this.pedir();
-    });
+    this.reajuste = new ResizeObserver(this.recolocar);
     this.cercania = new IntersectionObserver(([entrada]) => {
       this.visible = entrada?.isIntersecting ?? true;
       if (this.visible) this.agendar();
     });
     this.cercania.observe(lienzo);
     const { signal } = this.vida;
+    // La ilustración puede medir lo mismo y el lienzo tener que cambiar: llega hasta donde llega la ventana.
+    addEventListener('resize', this.recolocar, { signal });
+    addEventListener(
+      'scroll',
+      () => {
+        if (this.escena?.margen === 'ventana') this.recolocar();
+      },
+      { signal, capture: true, passive: true },
+    );
+    this.vigilarDensidad();
+    this.calma.addEventListener('change', () => this.pedir(), { signal });
     document.addEventListener('visibilitychange', () => this.agendar(), { signal });
     alCambiarDeTema(() => {
       this.ambiente = crearAmbiente(this.escena?.figura ?? document.documentElement);
@@ -440,6 +448,24 @@ export class Motor implements Pintor {
       this.calidad = Math.min(NITIDEZ, this.calidad * 1.25);
       this.seguidas = 0;
     }
+  }
+
+  /** Vuelve a medir dónde va el lienzo. */
+  private readonly recolocar = (): void => {
+    this.tomada = null;
+    this.pedir();
+  };
+
+  /** La densidad cambia al llevar la ventana a otra pantalla o al ampliar la página. Solo se puede escuchar la de ahora. */
+  private vigilarDensidad(): void {
+    matchMedia(`(resolution: ${String(devicePixelRatio)}dppx)`).addEventListener(
+      'change',
+      () => {
+        this.recolocar();
+        this.vigilarDensidad();
+      },
+      { once: true, signal: this.vida.signal },
+    );
   }
 
   /** Pone el lienzo alrededor de la ilustración, en píxeles enteros de la pantalla: a medias, se vería borroso. */

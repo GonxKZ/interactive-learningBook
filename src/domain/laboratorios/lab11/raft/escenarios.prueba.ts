@@ -248,6 +248,32 @@ describe('las figuras del artículo', () => {
     ]);
   });
 
+  it('la 7: a S1 le votan los que le pueden votar, y con ellos gana', () => {
+    const { configuracion } = escena('el-registro-que-sobra');
+    const votantes = configuracion.servidores.filter(({ voto }) => voto === 's1').map(({ id }) => id);
+    const antes = configuracion.servidores.map((uno) => ({ ...uno, mandato: 7, voto: null, lider: false }));
+    const { sucesos } = hacer(
+      { ...configuracion, servidores: antes },
+      { tipo: 'convocar', servidor: 's1', alcanza: ['s2', 's3', 's4', 's5'] },
+    );
+    expect(sucesos).toMatchObject([{ gana: true, votan: votantes.filter((id) => id !== 's1') }]);
+  });
+
+  it('la 8: los que votan a S5 al final acaban en una entrada del 1 o del 2', () => {
+    let { estado } = hacer(escena('la-figura-8').configuracion);
+    for (;;) {
+      const accion = motorDeRaft.siguiente(estado);
+      if (accion === null) throw new Error('S5 no llega a presentarse para el mandato 5');
+      const { estado: despues, sucesos } = motorDeRaft.reducir(estado, accion);
+      const [eleccion] = sucesos;
+      if (eleccion?.tipo === 'eleccion' && eleccion.mandato === 5) {
+        expect(eleccion.votan.map((id) => el(estado, id).registro.at(-1)?.mandato)).toEqual([2, 2, 1]);
+        return;
+      }
+      estado = despues;
+    }
+  });
+
   it('la 8: contando solo, se confirma B y luego se borra', () => {
     const { estado } = finalDe(escena('la-figura-8'));
     expect(estado.historia.lideres).toEqual([
@@ -258,5 +284,44 @@ describe('las figuras del artículo', () => {
     ]);
     expect(leer(estado.historia.confirmadas.map(({ orden }) => orden))).toBe('ABE');
     expect(leer(el(estado, 's3').registro.map(({ orden }) => orden))).toBe('ACE');
+  });
+});
+
+describe('cómo empieza cada escena', () => {
+  const configuraciones = escenariosDeRaft.flatMap(({ id, configuracion, comparar }) => [
+    [id, configuracion] as const,
+    ...(comparar === undefined ? [] : [[`${id}, la otra`, comparar.configuracion] as const]),
+  ]);
+
+  it.each(configuraciones)('%s: nadie ha votado a quien no podía votar', (_, { servidores }) => {
+    const ultimo = (registro: readonly number[]): number => registro.at(-1) ?? 0;
+    for (const { id, mandato, voto, registro } of servidores) {
+      const elegido = servidores.find((otro) => otro.id === voto);
+      if (elegido === undefined || elegido.id === id) continue;
+      // Lo que se apuntó ya en ese mandato no estaba cuando se votó.
+      const suyo = elegido.registro.filter((una) => una < mandato);
+      const mio = registro.filter((una) => una < mandato);
+      const alDia = ultimo(suyo) > ultimo(mio) || (ultimo(suyo) === ultimo(mio) && suyo.length >= mio.length);
+      expect(alDia, `${id} no podía votar a ${elegido.id}`).toBe(true);
+    }
+  });
+});
+
+describe('a tu manera', () => {
+  it('C se enciende cuando el líder nuevo confirma una suya, y no antes', () => {
+    const { configuracion } = escena('libre');
+    const alCabo = (con: ConfiguracionDeRaft): EstadoDeRaft => {
+      let { estado } = hacer(con);
+      for (let paso = 0; paso < 300; paso += 1) ({ estado } = hacer(estado, { tipo: 'seguir' }));
+      return estado;
+    };
+    const letreros = ({ servidores }: EstadoDeRaft): readonly string[] =>
+      servidores.map(({ letrero }) => leer(letrero));
+    const sinLaUltima = alCabo({ ...configuracion, guion: configuracion.guion.slice(0, -1) });
+    expect(letreros(sinLaUltima)).toEqual(['AB', 'AB', 'AB', 'AB', 'AB']);
+    expect(motorDeRaft.examinar(sinLaUltima, 's3-entrada-3')?.explicacion).toMatch(
+      /^La tiene la mayoría, pero es de un mandato anterior\. S\d no puede darla por confirmada hasta que lo esté alguna que haya apuntado él\.$/u,
+    );
+    expect(letreros(alCabo(configuracion))).toEqual(['ABCD', 'ABCD', 'ABCD', 'ABCD', 'ABCD']);
   });
 });

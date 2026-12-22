@@ -3,16 +3,18 @@
  *
  * Cada hoja son 16 MiB. Se leen como una página: 16 renglones de 1 MiB, y dentro de un renglón las direcciones van
  * de izquierda a derecha. Todo está a esa escala: el bus privado es un renglón de una hoja y la SRAM de verdad, tres
- * dieciseisavos de otro. Solo se agrandan el puerto A, el VTOR y la MPU, que no llegarían a verse. El acceso es una
- * luz que está en su dirección exacta.
+ * dieciseisavos de otro. Solo se agrandan el puerto A, el VTOR y la MPU, que no llegarían a verse. Un acceso enciende
+ * su hoja entera, que se ve por el canto con la pila cerrada, y pone una luz en su dirección exacta.
  */
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { aliasDelBit, bitDelAlias } from '#dominio/cortex-m/mapa.ts';
 
 export interface EstadoDelMapa {
-  /** La dirección que ha pedido el procesador, o `null` si no ha pedido ninguna. */
-  readonly direccion: number | null;
+  /** La dirección que ha pedido el procesador, `'procesador'` si está con sus cuentas, o `null` si no ha empezado. */
+  readonly direccion: number | 'procesador' | null;
 }
+
+export const INICIAL: EstadoDelMapa = { direccion: null };
 
 const MIB = 2 ** 20;
 export const BYTES_DE_HOJA = 16 * MIB;
@@ -49,7 +51,7 @@ export const REGIONES: readonly Region[] = [
 const HOJA_DEL_BUS = 224;
 
 /** Aire entre dos regiones al separarlas. */
-const HUECO = 5;
+const HUECO = 3;
 const subir = (region: number): V3 => [0, region * HUECO, 0];
 const regionDe = (hoja: number): number => {
   const i = REGIONES.findIndex(({ desde, hojas }) => hoja >= desde && hoja < desde + hojas);
@@ -81,6 +83,9 @@ interface Zona {
   readonly encima?: number;
 }
 
+/** Lo que hay que mover algo hacia delante para que salga entero de debajo de su región. */
+const FUERA = LADO + 1.5;
+
 /** Un trozo de una hoja. Las que están a escala dan su tamaño en bytes. */
 function zona({ id, pieza, desde, mide: [ancho, alto], material, sale, encima = 0 }: Zona): Solido {
   const [x, y, z] = donde(desde);
@@ -111,7 +116,7 @@ const alias = (region: 'sram' | 'perifericos', desde: number): Solido => {
     mide: [LADO + 0.4, GROSOR, LADO + 0.4],
     material: 'carton',
     tono: 0.3,
-    aparte: [dx - 14, dy, dz],
+    aparte: [dx - FUERA, dy, dz],
     turno: 0,
     copias: { cuantas: [1, HOJAS_DE_UN_ALIAS, 1], paso: [1, PASO, 1] },
   };
@@ -125,7 +130,7 @@ const FIJOS: readonly Solido[] = [
     desde: 0x08000000,
     mide: renglones(2 * MIB),
     material: 'silicio',
-    sale: 13,
+    sale: FUERA + 1,
   }),
   zona({
     id: 'bits',
@@ -133,7 +138,7 @@ const FIJOS: readonly Solido[] = [
     desde: 0x20000000,
     mide: renglones(MIB),
     material: 'carton',
-    sale: 15,
+    sale: FUERA,
   }),
   zona({
     id: 'memoria',
@@ -141,7 +146,7 @@ const FIJOS: readonly Solido[] = [
     desde: 0x20000000,
     mide: renglones(192 * 1024),
     material: 'silicio',
-    sale: 15,
+    sale: FUERA,
     encima: 0.04,
   }),
   alias('sram', 0x22000000),
@@ -151,7 +156,7 @@ const FIJOS: readonly Solido[] = [
     desde: 0x40020000,
     mide: [0.5, 1],
     material: 'silicio',
-    sale: 15,
+    sale: FUERA,
   }),
   alias('perifericos', 0x42000000),
   {
@@ -196,12 +201,15 @@ const FIJOS: readonly Solido[] = [
 
 const PROCESADOR: V3 = [18, 0, 0];
 
+/** Las que son una hoja de papel o de cartón. Los trozos que llevan encima son más finos. */
+const HOJAS = FIJOS.filter((solido) => solido.forma === 'caja' && solido.mide[1] === GROSOR);
+
 /** Menos que el aire entre dos hojas y más que lo que sobresale un trozo de la suya. */
 const PEGADO = 0.05;
 
-/** Lo de más arriba que hay debajo de un punto. Al despiezar, la luz va con ello. */
-function apoyadaEn([x, y, z]: V3): Pick<Solido, 'aparte' | 'turno'> {
-  const debajo = FIJOS.findLast((solido) => {
+/** Lo de más arriba que hay debajo de un punto. Al despiezar, lo que esté ahí va con ello. */
+function debajoDe([x, y, z]: V3, solidos: readonly Solido[]): Pick<Solido, 'pieza' | 'aparte' | 'turno'> {
+  const debajo = solidos.findLast((solido) => {
     if (solido.forma !== 'caja') return false;
     const { en, mide, copias } = solido;
     const alto = mide[1] + ((copias?.cuantas[1] ?? 1) - 1) * PASO;
@@ -212,70 +220,64 @@ function apoyadaEn([x, y, z]: V3): Pick<Solido, 'aparte' | 'turno'> {
       y <= en[1] + alto + PEGADO
     );
   });
-  return debajo === undefined ? {} : { aparte: debajo.aparte ?? [0, 0, 0], turno: debajo.turno ?? 0 };
+  const { pieza, aparte = [0, 0, 0], turno = 0 } = debajo ?? {};
+  return { ...(pieza === undefined ? {} : { pieza }), aparte, turno };
+}
+
+/** Lo que enciende una dirección: su hoja, que asoma por los cuatro lados, y su sitio exacto en ella. */
+function acceso(direccion: number, i: number): readonly Solido[] {
+  const [x, y, z] = donde(direccion);
+  const en: V3 = [x, y + GROSOR, z];
+  return [
+    {
+      id: `hoja-${i}`,
+      ...debajoDe(en, HOJAS),
+      forma: 'caja',
+      en: [0, y, 0],
+      mide: [LADO + 0.6, GROSOR, LADO + 0.6],
+      material: 'papel',
+      luz: 1,
+    },
+    {
+      id: `acceso-${i}`,
+      ...debajoDe(en, FIJOS),
+      forma: 'esfera',
+      en,
+      mide: [0.5, 0.5, 0.5],
+      material: 'dato',
+      luz: 1,
+    },
+  ];
 }
 
 /** Las direcciones que enciende un acceso: la suya y, si es el alias de un bit, la de la palabra de ese bit. */
 export function encendidas({ direccion }: EstadoDelMapa): readonly number[] {
-  if (direccion === null) return [];
+  if (typeof direccion !== 'number') return [];
   const suyo = bitDelAlias(direccion);
   return suyo === null ? [direccion] : [direccion, suyo.direccion];
 }
 
-export const montaje = (estado: EstadoDelMapa): Montaje => {
-  const [primera = 0, segunda = primera] = encendidas(estado);
-  const hay = estado.direccion === null ? 0 : 1;
-  const [x, y, z] = donde(primera);
-  const [otraX, otraY, otraZ] = donde(segunda);
-  return {
-    metros: 1e-3,
-    pose: { mira: [2, 18, 0], distancia: 74, grados: -32, altura: 24 },
-    solidos: [
-      ...FIJOS,
-      {
-        id: 'procesador',
-        pieza: 'procesador',
-        forma: 'caja',
-        en: PROCESADOR,
-        mide: [5, 1, 5],
-        material: 'silicio',
-        impresos: [{ texto: 'Cortex-M4', en: [0, 0], cuerpo: 0.7, tinta: 'claro' }],
-      },
-      {
-        id: 'peticion',
-        pieza: 'procesador',
-        forma: 'hilo',
-        en: [PROCESADOR[0], 1, 0],
-        hasta: [LADO / 2, y + GROSOR, z],
-        radio: 0.06,
-        arco: 3,
-        material: 'papel',
-        luz: hay,
-      },
-      {
-        id: 'acceso',
-        forma: 'esfera',
-        en: [x, y + GROSOR, z],
-        mide: [0.5, 0.5, 0.5],
-        material: 'dato',
-        luz: hay,
-        ...apoyadaEn([x, y + GROSOR, z]),
-      },
-      {
-        id: 'bit-del-alias',
-        forma: 'esfera',
-        en: [otraX, otraY + GROSOR, otraZ],
-        mide: [0.5, 0.5, 0.5],
-        material: 'dato',
-        luz: segunda === primera ? 0 : 1,
-        ...apoyadaEn([otraX, otraY + GROSOR, otraZ]),
-      },
-    ],
-  };
-};
+export const montaje = (estado: EstadoDelMapa): Montaje => ({
+  metros: 1e-3,
+  pose: { mira: [-2, 30, 0], distancia: 158, grados: -32, altura: 22 },
+  solidos: [
+    ...FIJOS,
+    {
+      id: 'procesador',
+      pieza: 'procesador',
+      forma: 'caja',
+      en: PROCESADOR,
+      mide: [5, 1, 5],
+      material: 'silicio',
+      luz: estado.direccion === 'procesador' ? 1 : 0,
+      impresos: [{ texto: 'Cortex-M4', en: [0, 0], cuerpo: 0.7, tinta: 'claro' }],
+    },
+    ...encendidas(estado).flatMap(acceso),
+  ],
+});
 
 /** Los dos recorridos de la lámina, dirección a dirección. */
 export const RECORRIDOS = {
-  'una-suma-de-una-variable': [0x08000100, 0x20000000, 0x08000102, null, 0x20000000],
-  'encender-una-pata': [null, aliasDelBit(0x40020014, 5), 0x40020014],
+  'una-suma-de-una-variable': [0x08000100, 0x20000000, 0x08000102, 'procesador', 0x20000000],
+  'encender-una-pata': ['procesador', aliasDelBit(0x40020014, 5), 0x40020014],
 } as const;

@@ -56,3 +56,32 @@ const INERCIA = 0.2;
 export function alSoltar(avance: number, velocidad: number): boolean {
   return avance + velocidad * INERCIA > 0.5;
 }
+
+/** La hoja mientras cae. `avance` va de 0 (quieta a la derecha) a 1 (pasada). */
+export interface Caida {
+  readonly avance: number;
+  /** En avances por segundo. */
+  readonly velocidad: number;
+}
+
+/** Lo deprisa que cae: con 9, siete décimas de lado a lado. */
+const TIRON = 9;
+
+/**
+ * Dónde está la hoja al cabo de `segundos`, camino de `meta`. Es la solución exacta de un muelle que no
+ * rebota, no una suma de pasos: una máquina lenta pinta menos imágenes, pero la hoja tarda lo mismo.
+ */
+export function caer({ avance, velocidad }: Caida, meta: 0 | 1, segundos: number): Caida {
+  const separada = avance - meta;
+  const empuje = velocidad + TIRON * separada;
+  const queda = Math.exp(-TIRON * segundos);
+  return {
+    avance: meta + (separada + empuje * segundos) * queda,
+    velocidad: (velocidad - TIRON * empuje * segundos) * queda,
+  };
+}
+
+/** Ya no se ve moverse: menos de un píxel en una página normal. */
+export function reposa({ avance, velocidad }: Caida, meta: 0 | 1): boolean {
+  return Math.abs(avance - meta) < 0.0015 && Math.abs(velocidad) < 0.05;
+}

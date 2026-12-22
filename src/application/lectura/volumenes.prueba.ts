@@ -65,6 +65,12 @@ describe('fichas e índice de volúmenes', () => {
     expect(v2?.capitulos[0]?.href).toBe('/estratos/libro/procesos/');
   });
 
+  it('dice qué parte del libro queda atrás al abrir cada volumen', () => {
+    expect(fichaDeVolumen(PLAN, 1, ESCRITOS)?.leido).toBe(0);
+    expect(fichaDeVolumen(PLAN, 2, ESCRITOS)?.leido).toBeCloseTo(2 / 3, 12);
+    expect(fichaDeVolumen([volumen(3)], 3, ESCRITOS)?.leido).toBe(0);
+  });
+
   it('devuelve null para un volumen ausente y respeta la raíz en direcciones', () => {
     expect(fichaDeVolumen(PLAN, 8, ESCRITOS)).toBeNull();
     expect(direccionDeVolumen(3, '/base/')).toBe('/base/volumenes/3/');

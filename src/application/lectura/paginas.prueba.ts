@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alSoltar, cuantasPaginas, moverse, pliegoDe, pliegoFinal } from './paginas.ts';
+import { alSoltar, caer, cuantasPaginas, moverse, pliegoDe, pliegoFinal, reposa } from './paginas.ts';
 
 describe('cuántas páginas hay', () => {
   it('las que caben en lo que mide el texto compuesto', () => {
@@ -63,5 +63,26 @@ describe('soltar la hoja a medias', () => {
   it('un golpe de dedo la pasa aunque apenas se haya levantado, y también la devuelve', () => {
     expect(alSoltar(0.15, 2.5)).toBe(true);
     expect(alSoltar(0.85, -2.5)).toBe(false);
+  });
+});
+
+describe('la hoja que cae', () => {
+  it('sale despacio, pasa la mitad a las dos décimas y se posa a las nueve', () => {
+    const quieta = { avance: 0, velocidad: 0 };
+    expect(caer(quieta, 1, 0)).toEqual(quieta);
+    expect(caer(quieta, 1, 0.05).avance).toBeLessThan(0.1);
+    expect(caer(quieta, 1, 0.2).avance).toBeCloseTo(0.537, 3);
+    expect(reposa(caer(quieta, 1, 0.7), 1)).toBe(false);
+    expect(reposa(caer(quieta, 1, 1.05), 1)).toBe(true);
+  });
+
+  it('conserva el empujón con el que se suelta', () => {
+    expect(caer({ avance: 0.5, velocidad: 3 }, 1, 0.01).avance).toBeGreaterThan(0.525);
+    expect(caer({ avance: 0.5, velocidad: 0 }, 1, 0).velocidad).toBe(0);
+  });
+
+  it('no está quieta mientras se mueva, aunque pase por su sitio', () => {
+    expect(reposa({ avance: 1, velocidad: 0.2 }, 1)).toBe(false);
+    expect(reposa({ avance: 0.9, velocidad: 0 }, 1)).toBe(false);
   });
 });

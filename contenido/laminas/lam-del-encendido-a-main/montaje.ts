@@ -15,19 +15,26 @@ export interface EstadoDelArranque {
   readonly copiadas: number;
   /** Cuántas ha puesto a cero, de 2. */
   readonly borradas: number;
+  /** Si `arrancar` ha llamado ya a `main`. */
+  readonly enMain: boolean;
 }
 
 const CAJA = 8;
 const CEROS = 2;
 const PILA = 0x20002000;
 const ARRANCAR = 0x0800008c;
+const MAIN = 0x0800005c;
 
-/** De la corriente a `main`: una lectura, una palabra copiada o una palabra a cero en cada paso. */
+const AL_ENCENDER: EstadoDelArranque = { leidas: 0, copiadas: 0, borradas: 0, enMain: false };
+const PREPARADO: EstadoDelArranque = { leidas: 2, copiadas: CAJA, borradas: CEROS, enMain: false };
+
+/** De la corriente a `main`: una lectura, una palabra copiada o una palabra a cero en cada paso, y la llamada. */
 export const PASOS: readonly EstadoDelArranque[] = [
-  { leidas: 0, copiadas: 0, borradas: 0 },
-  { leidas: 1, copiadas: 0, borradas: 0 },
-  ...Array.from({ length: CAJA + 1 }, (_, copiadas) => ({ leidas: 2, copiadas, borradas: 0 }) as const),
-  ...Array.from({ length: CEROS }, (_, i) => ({ leidas: 2, copiadas: CAJA, borradas: i + 1 }) as const),
+  AL_ENCENDER,
+  { ...AL_ENCENDER, leidas: 1 },
+  ...Array.from({ length: CAJA + 1 }, (_, copiadas) => ({ ...PREPARADO, copiadas, borradas: 0 })),
+  ...Array.from({ length: CEROS }, (_, i) => ({ ...PREPARADO, borradas: i + 1 })),
+  { ...PREPARADO, enMain: true },
 ];
 
 const COLUMNAS = 32;
@@ -104,13 +111,17 @@ export const EN_LA_FLASH = [
   { id: 'copia', pieza: 'flash/copia-de-la-caja', desde: 57, cuantas: CAJA },
 ] as const;
 
+/** Lo que sube cada trozo de la flash al despiezar, y cuándo le toca. */
+const saleDeLaFlash = (i: number) => ({ sube: 3 + 1.6 * i, turno: 0.25 + 0.1 * i });
+const COPIA = EN_LA_FLASH.findIndex(({ id }) => id === 'copia');
+const CAJA_EN_LA_SRAM = { sube: 3, turno: 0.7 };
+
 const FLASH_GRABADA: readonly Solido[] = EN_LA_FLASH.flatMap(({ cuantas, ...suyo }, i) =>
   trozo(FLASH, {
     ...suyo,
     cuantas,
     listas: cuantas,
-    sube: 3 + 1.6 * i,
-    turno: 0.25 + 0.1 * i,
+    ...saleDeLaFlash(i),
     tono: i % 2 === 0 ? 0 : -0.35,
   }),
 );
@@ -190,6 +201,7 @@ const viajeras = (copiadas: number): readonly Solido[] =>
   Array.from({ length: CAJA }, (_, i): Solido => {
     const llegada = i < copiadas;
     const [x, y, z] = llegada ? donde(SRAM, i) : donde(FLASH, 57 + i);
+    const { sube, turno } = llegada ? CAJA_EN_LA_SRAM : saleDeLaFlash(COPIA);
     return {
       id: `palabra-${i}`,
       pieza: llegada ? 'sram/caja' : 'flash/copia-de-la-caja',
@@ -198,10 +210,12 @@ const viajeras = (copiadas: number): readonly Solido[] =>
       mide: [0.7, 0.25, 0.7],
       material: 'dato',
       luz: 1,
+      aparte: [0, sube, 0],
+      turno,
     };
   });
 
-export const montaje = ({ leidas, copiadas, borradas }: EstadoDelArranque): Montaje => ({
+export const montaje = ({ leidas, copiadas, borradas, enMain }: EstadoDelArranque): Montaje => ({
   metros: 1e-4,
   pose: { mira: [0, 0, 4], distancia: 62, grados: -24, altura: 40 },
   solidos: [
@@ -213,8 +227,7 @@ export const montaje = ({ leidas, copiadas, borradas }: EstadoDelArranque): Mont
       desde: 0,
       cuantas: CAJA,
       listas: copiadas,
-      sube: 3,
-      turno: 0.7,
+      ...CAJA_EN_LA_SRAM,
     }),
     ...trozo(SRAM, {
       id: 'ceros',
@@ -238,7 +251,13 @@ export const montaje = ({ leidas, copiadas, borradas }: EstadoDelArranque): Mont
     ...viajeras(copiadas),
     PROCESADOR,
     registro('puntero-de-pila', 'procesador/puntero-de-pila', leidas > 0 ? PILA : 0, -13.6, 0),
-    registro('contador', 'procesador/contador-de-programa', leidas > 1 ? ARRANCAR : 0, -12, 0.1),
+    registro(
+      'contador',
+      'procesador/contador-de-programa',
+      enMain ? MAIN : leidas > 1 ? ARRANCAR : 0,
+      -12,
+      0.1,
+    ),
     {
       id: 'hilo-de-la-pila',
       pieza: 'procesador/puntero-de-pila',

@@ -29,18 +29,24 @@ describe('las cantidades', () => {
 });
 
 describe('los pasos', () => {
-  it('lee dos palabras, copia ocho y pone a cero dos', () => {
-    expect(PASOS).toHaveLength(13);
+  it('lee dos palabras, copia ocho, pone a cero dos y llama a main', () => {
+    expect(PASOS).toHaveLength(14);
     expect(PASOS.map((estado) => encendidas(estado, 'caja-0'))).toEqual([
-      0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 8,
+      0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 8, 8,
     ]);
-    expect(PASOS.map((estado) => encendidas(estado, 'ceros-0')).slice(-3)).toEqual([0, 1, 2]);
+    expect(PASOS.map((estado) => encendidas(estado, 'ceros-0')).slice(-4)).toEqual([0, 1, 2, 2]);
   });
 
-  it('los registros enseñan 0x20002000 y 0x0800008C, y antes nada', () => {
+  it('los registros enseñan 0x20002000 y 0x0800008C, y al llamar a main, 0x0800005C', () => {
     expect(encendidas(AL_PRINCIPIO, 'puntero-de-pila')).toBe(0);
     expect(encendidas(enMain, 'puntero-de-pila')).toBe(2);
-    expect(encendidas(enMain, 'contador')).toBe(4);
+    expect(PASOS.map((estado) => solido(estado, 'contador')?.copias?.edicion)).toEqual([
+      0,
+      0,
+      ...Array.from({ length: 11 }, () => 0x0800008c),
+      0x0800005c,
+    ]);
+    expect(encendidas(enMain, 'contador')).toBe(5);
   });
 
   it('cada palabra de la caja viaja de la flash a la SRAM y la copia de la flash se queda', () => {
@@ -49,6 +55,16 @@ describe('los pasos', () => {
     expect(antes[2]).toBeLessThan(-5);
     expect(despues[2]).toBe(0);
     expect(solido(enMain, 'copia-0')).toEqual(solido(AL_PRINCIPIO, 'copia-0'));
+  });
+
+  it('al despiezar, cada palabra sube con la casilla en la que está', () => {
+    const comoSube = (estado: EstadoDelArranque, id: string) => {
+      const { aparte, turno } = solido(estado, id) ?? {};
+      return [aparte, turno];
+    };
+    expect(comoSube(AL_PRINCIPIO, 'palabra-3')).toEqual(comoSube(AL_PRINCIPIO, 'copia-0'));
+    expect(comoSube(enMain, 'palabra-3')).toEqual(comoSube(enMain, 'caja-0'));
+    expect(comoSube(enMain, 'palabra-3')).not.toEqual(comoSube(AL_PRINCIPIO, 'palabra-3'));
   });
 });
 

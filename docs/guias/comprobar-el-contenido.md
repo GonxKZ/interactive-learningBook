@@ -11,11 +11,12 @@ pnpm contenido:comprobar                          # el libro entero
 
 ## Qué te dice
 
-Divide lo que encuentra en tres partes, según quién tiene que hacer algo.
+Divide lo que encuentra en cuatro partes, según quién tiene que hacer algo.
 
 1. **Hilos sueltos.** Los atas tú. Cada uno lleva el archivo, la línea, lo que pasa y cómo se arregla. Con uno solo, la orden falla y la construcción del sitio se detiene.
 2. **Por hacer en este capítulo.** Láminas, instrumentos y rayos X tuyos que ya están en el texto y cuyo archivo falta. Puedes entregar el texto sin ellos.
-3. **Lo harán otros.** Términos, apartados, laboratorios y mesas de un laboratorio que nombras y que otra persona no ha escrito todavía. No tienes que tocar nada: el aviso desaparece cuando lleguen.
+3. **Para que lo mires tú.** Términos que has escrito sin enlazar y que el libro explica más adelante. Es un consejo, y nunca impide entregar.
+4. **Lo harán otros.** Términos, apartados, laboratorios y mesas de un laboratorio que nombras y que otra persona no ha escrito todavía. No tienes que tocar nada: el aviso desaparece cuando lleguen.
 
 ```text
 contenido/v1/cache.mdx:3
@@ -51,6 +52,23 @@ Suele ser una errata, y la herramienta te propone el nombre bueno. Si es un tér
 Antes:   <T id="direccion">dirección</T>
 Después: <T id="direccion-de-memoria">dirección</T>
 ```
+
+### «x» va sin enlazar y lo explica más adelante otro capítulo
+
+Has escrito el término como una palabra corriente. Si el lector lo necesita ahí, adelántalo: el aviso trae la marca lista para copiar.
+
+```mdx
+Antes:   Cada proceso tiene su espacio de direcciones.
+Después: Cada proceso tiene su <T id="espacio-de-direcciones" adelanto="las direcciones que puede usar, que son solo suyas">espacio de direcciones</T>.
+```
+
+A veces la frase coincide y no es el término: «esa línea no crea un tipo nuevo». Díselo en cualquier sitio del capítulo, con comas si son varios. El comentario no se publica.
+
+```mdx
+{/* sin enlazar: tipo nuevo, sin esperas */}
+```
+
+Solo busca términos de dos palabras o más, y no mira titulares, citas ni código. Los de una sola palabra («valor», «vista») se confunden con palabras corrientes, así que esos los miras tú.
 
 ### Adelanta «x», que el lector ya conoce
 
@@ -198,6 +216,61 @@ El nombre lleva una errata o el componente no existe.
 
 El identificador de un ejercicio o de una predicción acaba en la dirección de la página. Va en minúsculas, sin tildes, con cifras y guiones, y no se repite en el capítulo.
 
+## Lo que detendría la página
+
+La orden recorre el capítulo como lo dibuja la página y llama a las mismas funciones. Lo que rompería la construcción sale aquí, con las palabras que usaría ella y el componente delante.
+
+### `<Predice>`: ninguna opción acierta
+
+Una opción con `salida` acierta si ese texto aparece entero en lo que escribió el programa. El mensaje enseña las dos cosas: qué esperaban las opciones y qué escribió el paso. Suele pasar cuando se vuelve a ejecutar el ejemplo y su salida cambia.
+
+```text
+contenido/v1/enteros.mdx:120
+  <Predice id="vuelta">: ninguna opción acierta. Esperan «255», «256», y el paso «ejecutar» de «enteros/vuelta» escribió «0 ⏎ fin»
+  → Se esperaba en una opción una salida copiada de lo que escribe el programa.
+```
+
+```mdx
+Antes:   <Opcion salida="256">Da 256</Opcion>
+Después: <Opcion salida="0">Da la vuelta y sale 0</Opcion>
+```
+
+Una predicción lleva al menos dos opciones y una sola `<Respuesta>`. Dentro de una opción no caben enlaces, tampoco `<T>` ni `<F>`: toda ella es un botón.
+
+### `<Codigo>` y `<Salida>`: no tiene «archivo», no tiene el paso «x», la región «x»…
+
+El ejemplo existe y no tiene lo que le pides. El mensaje dice qué hay. Con `llamadas`, la lista de dentro explica cada una, en el mismo orden. Si el ejemplo ha cambiado y no se ha vuelto a ejecutar, pasa `pnpm ejemplos` y sube el resultado.
+
+### `<Ejercicio>`: no tiene enunciado, no tiene `<Solucion>`, una `<Pista>` se ha quedado dentro del párrafo
+
+Deja una línea en blanco antes y después de cada `<Pista>` y de la `<Solucion>`, o Markdown las mete en el párrafo de encima.
+
+```mdx
+Antes:   Cuenta los objetos.
+         <Pista>Empieza por los que tienen nombre.</Pista>
+
+Después: Cuenta los objetos.
+
+         <Pista>Empieza por los que tienen nombre.</Pista>
+```
+
+### `<Comparativa>`: no tiene ninguna tabla, hay texto fuera de la tabla
+
+Dentro va una tabla de Markdown y nada más.
+
+### «x» no es una fórmula clara. La fórmula «x» no se puede dibujar
+
+Unos dólares se han tomado por una fórmula, o KaTeX no la entiende. Escribe `\$` si es un precio o una variable de la terminal.
+
+```mdx
+Antes:   Las variables $HOME y $PATH.
+Después: Las variables `$HOME` y `$PATH`.
+```
+
+### `<Desarrolla>`: no va justo debajo de un titular
+
+Entre el titular del apartado y `<Desarrolla>` no puede haber texto.
+
 ## Titulares
 
 ### El capítulo tiene un titular de nivel 1
@@ -254,6 +327,6 @@ En desarrollo, el servidor pasa la misma comprobación cada vez que guardas y la
 
 ## Lo que no mira
 
-No sabe si una palabra técnica que has escrito sin enlazar necesita explicación, si una cifra lleva su cita ni si lo que dices es verdad. Eso lo lees tú.
+No ve los términos de una sola palabra ni las siglas que escribes sin enlazar. Tampoco sabe si una cifra lleva su cita ni si lo que dices es verdad. Eso lo lees tú.
 
 Si un aviso no tiene razón, cuéntalo con su línea. Se corrige la herramienta, y el texto se queda como está.

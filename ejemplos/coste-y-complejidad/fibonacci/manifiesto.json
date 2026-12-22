@@ -1,0 +1,21 @@
+{
+  "id": "coste-y-complejidad/fibonacci",
+  "titulo": "Fibonacci tal como se define y con una tabla, contando los pasos",
+  "archivos": [
+    "fibonacci.c"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Compilar y contar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 fibonacci.c -o fibonacci && ./fibonacci",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "40     102334155   331160281                  39"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

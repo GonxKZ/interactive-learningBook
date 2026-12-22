@@ -1,0 +1,17 @@
+{
+  "id": "renombrado-de-registros/sin-renombrar",
+  "titulo": "Los dos bucles en un procesador que no renombra, según el modelo de LLVM",
+  "archivos": ["encadenado.s", "desde-cero.s"],
+  "pasos": [
+    {
+      "id": "simular",
+      "titulo": "Preguntar a llvm-mca cuánto tardarían mil vueltas en un Cortex-A55",
+      "orden": "for b in encadenado desde-cero; do echo \"$b: $(llvm-mca --mtriple=aarch64 --mcpu=cortex-a55 --iterations=1000 $b.s | grep 'Total Cycles')\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": { "patron": "^encadenado: Total Cycles: +12002\\ndesde-cero: Total Cycles: +12004$" }
+      }
+    }
+  ],
+  "determinista": true
+}

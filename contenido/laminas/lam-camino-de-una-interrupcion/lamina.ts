@@ -17,18 +17,31 @@ const APILADAS = [
   ['xpsr', 'xPSR', 'Las banderas de la última comparación, entre otras cosas.'],
 ] as const;
 
+const QUE_PASA_SIN: Readonly<Record<string, Pick<Pieza, 'porQue' | 'sinElla'>>> = {
+  lr: {
+    porQue: 'El procesador escribe en LR otra cosa antes de entrar, el número con el que se vuelve.',
+    sinElla: 'La función interrumpida no sabría volver con quien la llamó.',
+  },
+  pc: {
+    porQue: 'El PC pasa a tener las direcciones del manejador.',
+    sinElla: 'No habría forma de saber por dónde seguir.',
+  },
+  xpsr: {
+    porQue: 'La interrupción puede caer entre una comparación y el salto que depende de ella.',
+    sinElla: 'Ese salto podría tirar por el lado que no es.',
+  },
+};
+
 const palabras: readonly Pieza[] = APILADAS.map(([id, nombre, queEs], i) => ({
   id: `marco-${id}`,
   padre: 'marco',
   nombre,
   categoria: 'implementacion',
   queEs,
-  porQue:
-    id === 'pc'
-      ? 'Sin esta palabra no habría forma de saber por dónde seguir.'
-      : id === 'xpsr'
-        ? 'La interrupción puede caer entre una comparación y el salto que depende de ella.'
-        : 'El manejador es una función corriente y puede cambiarlo sin avisar.',
+  ...(QUE_PASA_SIN[id] ?? {
+    porQue: 'El manejador es una función corriente y puede cambiarlo sin avisar.',
+    sinElla: `El programa seguiría con lo que el manejador hubiera dejado en ${nombre}.`,
+  }),
   cifras: [
     {
       nombre: 'Desde el puntero de pila',
@@ -60,6 +73,7 @@ const lamina: Lamina = {
       queEs: 'El periférico que recibe letras por un cable, bit a bit.',
       porQue:
         'Las letras llegan cuando quien está al otro lado las manda, y el programa no puede saber cuándo.',
+      sinElla: 'El programa tendría que mirar el cable bit a bit, sin perder el ritmo.',
       cifras: [
         {
           nombre: 'Número de interrupción',
@@ -104,6 +118,8 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Una pata del chip y el circuito que avisa cuando sube.',
       porQue: 'Nadie sabe cuándo van a pulsar un botón, y pasan minutos entre una vez y otra.',
+      sinElla:
+        'El bucle tendría que mirar la pata en cada vuelta, y una pulsación corta puede caer entre dos miradas.',
       cifras: [
         {
           nombre: 'Número de interrupción',
@@ -214,6 +230,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Lo que estaba corriendo. Se queda parado entre dos instrucciones y no se entera.',
       porQue: 'Un aparato hace algo más que atender avisos.',
+      sinElla: 'Quedaría un aparato que duerme hasta el siguiente aviso. Los hay.',
       termino: 'superbucle',
     },
     {
@@ -289,6 +306,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'La palabra que guarda la dirección de `USART1_IRQHandler`.',
       porQue: 'Las 16 primeras son del propio núcleo, así que la interrupción 37 está en la casilla 53.',
+      sinElla: 'Si nadie la rellena, el procesador salta a la dirección que haya en ella, sea la que sea.',
       cifras: [
         {
           nombre: 'Desde el principio de la tabla',
@@ -319,6 +337,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'La función del botón. Apunta que lo han pulsado y quita la bandera.',
       porQue: 'Encender la luz puede esperar a que el programa tenga un momento. Apuntarlo, no.',
+      sinElla: 'Nadie quitaría la bandera del botón, y su aviso volvería una y otra vez.',
       termino: 'manejador-de-interrupcion',
       cita: brown('p. 171 a 174'),
     },

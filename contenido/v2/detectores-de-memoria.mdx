@@ -1,4 +1,4 @@
-Este programa guarda un apodo en un bloque de 24 bytes sin mirar cuánto mide. Es el error con el que empezaba <C id="errores-de-memoria">Los errores y sus consecuencias</C>, reducido a cuatro líneas.
+Este programa guarda un apodo en un bloque de 24 bytes sin mirar cuánto mide. Es el error con el que empezaba el <C id="errores-de-memoria">catálogo de errores de memoria</C>, reducido a cuatro líneas.
 
 <Codigo ejemplo="detectores-de-memoria/club" archivo="apodo.c" />
 
@@ -408,7 +408,7 @@ Lo que no está en la lista no lo ve. Y faltan muchas cosas: leer una variable s
 
 <Desarrolla tema="tsan" />
 
-Este contador es como el de <C id="hilos">Hilos</C>, dos hilos que suman mil veces uno a la misma variable. Lo ejecutamos cinco veces seguidas.
+Este contador es como el de <C id="hilos">Hilos y cambios de contexto</C>, dos hilos que suman mil veces uno a la misma variable. Lo ejecutamos cinco veces seguidas.
 
 <Codigo ejemplo="detectores-de-memoria/contador" archivo="contador.c" />
 
@@ -564,7 +564,7 @@ Clang 21 tiene un detector para esta regla, TypeSanitizer, que apunta en su somb
 
 <Salida ejemplo="detectores-de-memoria/alias" paso="typesanitizer" />
 
-Con esto se puede contestar a la pregunta del principio. Si tus pruebas pasan con AddressSanitizer, sabes que en esas ejecuciones, con esos datos y ese ejecutable, ningún acceso vigilado cayó en una zona roja ni en un bloque en cuarentena. De las líneas que no se ejecutaron no sabes nada, y con otros datos se habrían ejecutado otras. Para llegar a ellas hay herramientas que fabrican entradas a millares y se fijan en qué parte del código toca cada una, y se cuentan en <C id="pruebas-que-buscan">Pruebas que buscan</C>. Se suelen usar con un sanitizador puesto, porque de poco sirve llegar a la línea que falla si después nadie se da cuenta.
+Con esto se puede contestar a la pregunta del principio. Si tus pruebas pasan con AddressSanitizer, sabes que en esas ejecuciones, con esos datos y ese ejecutable, ningún acceso vigilado cayó en una zona roja ni en un bloque en cuarentena. De las líneas que no se ejecutaron no sabes nada, y con otros datos se habrían ejecutado otras. Para llegar a ellas hay herramientas que fabrican entradas a millares y se fijan en qué parte del código toca cada una, y se cuentan en <C id="pruebas-que-buscan">Pruebas que encuentran lo que no imaginas</C>. Se suelen usar con un sanitizador puesto, porque de poco sirve llegar a la línea que falla si después nadie se da cuenta.
 
 ## Ejercicios
 

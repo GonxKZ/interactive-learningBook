@@ -30,7 +30,8 @@
     /* Alto del texto: renglones enteros, para que los de una página caigan a la altura de los de la otra. */
     --caja-alto: round(down, calc(var(--alto-hoja) - var(--arriba) - var(--pie)), var(--renglon));
     /* Lo que se guarda abajo para las notas de la página, haya o no. */
-    --pie: calc(1.25rem + 5 * var(--renglon-nota));
+    --notas: 5;
+    --pie: calc(1.25rem + var(--notas) * var(--renglon-nota));
     --cuerpo-pie: max(0.75rem, calc(0.7 * var(--cuerpo-prosa)));
     --renglon-nota: calc(1.36 * var(--cuerpo-pie));
     --caja-ancho: calc(var(--ancho-hoja) - 2 * var(--blanco));
@@ -73,6 +74,26 @@
       --cuerpo-prosa: clamp(1rem, calc(var(--ancho-hoja) / 37), 1.75rem);
       --canto-izquierdo: calc(3px + 13px * var(--leido, 0));
       --canto-derecho: calc(3px + 13px * (1 - var(--leido, 0)));
+    }
+  }
+
+  /* Con la ventana baja, como la de un teléfono tumbado, el libro la ocupa entera y se abre por dos páginas. */
+  @media (max-height: 32rem) {
+    .libro {
+      --alto-hoja: 100svh;
+      --arriba: 2.25rem;
+      --notas: 2;
+      --cuerpo-prosa: 1.0625rem;
+    }
+  }
+
+  @media (min-width: 40rem) and (max-height: 32rem) {
+    .libro {
+      --hojas: 2;
+      --ancho-hoja: round(down, min(50vw - 6px, 34rem), 1px);
+      --blanco: 1.375rem;
+      --canto-izquierdo: 3px;
+      --canto-derecho: 3px;
     }
   }
 
@@ -121,7 +142,7 @@
     }
   }
 
-  @media (max-width: 39.99rem) {
+  @media (max-width: 39.99rem) or (max-height: 32rem) {
     .tapas {
       display: none;
     }
@@ -135,7 +156,17 @@
   .hojas {
     position: absolute;
     inset: 0;
+    container: hojas / inline-size;
     background: var(--papel);
+  }
+
+  /* Mide una letra: cuando cambia, el libro se vuelve a componer. */
+  .vara {
+    position: absolute;
+    inline-size: 1rem;
+    block-size: 1rem;
+    visibility: hidden;
+    pointer-events: none;
   }
 
   /* La curva del papel al entrar en el lomo. Va encima del texto, como la sombra que es. */
@@ -152,7 +183,7 @@
     );
   }
 
-  @media (min-width: 64rem) and (min-aspect-ratio: 6/5) {
+  @media ((min-width: 64rem) and (min-aspect-ratio: 6/5)) or ((min-width: 40rem) and (max-height: 32rem)) {
     .lomo {
       background: linear-gradient(
         90deg,
@@ -240,7 +271,7 @@
   }
 
   /* Con una sola página, el nombre del volumen sobra: basta con el del capítulo. */
-  @media not ((min-width: 64rem) and (min-aspect-ratio: 6/5)) {
+  @media not (((min-width: 64rem) and (min-aspect-ratio: 6/5)) or ((min-width: 40rem) and (max-height: 32rem))) {
     .hojas > .adorno[data-lado='izquierda'] {
       display: none;
     }
@@ -280,7 +311,7 @@
     inset-inline: var(--blanco);
     margin: 0;
     padding: 0.4rem 0 0;
-    max-block-size: calc(5 * var(--renglon-nota));
+    max-block-size: calc(var(--notas) * var(--renglon-nota));
     overflow: hidden;
     list-style: none;
     font: var(--cuerpo-pie) / 1.36 var(--letra-prosa);
@@ -460,7 +491,7 @@
   }
 
   /* Con una página, el lomo está en su borde izquierdo y la hoja se va por ahí. */
-  @media not ((min-width: 64rem) and (min-aspect-ratio: 6/5)) {
+  @media not (((min-width: 64rem) and (min-aspect-ratio: 6/5)) or ((min-width: 40rem) and (max-height: 32rem))) {
     .vuelo {
       inset-inline-start: -100%;
     }
@@ -535,9 +566,11 @@
       margin: 18mm 16mm 20mm;
     }
 
+    /* Centrado, un bloque solo ocupa lo que pide su texto: en papel tiene que llenar la hoja. */
     html,
     body {
       display: block;
+      place-items: normal;
       block-size: auto;
       overflow: visible;
       background: none;
@@ -546,6 +579,7 @@
     .libro {
       --cuerpo-prosa: 10.5pt;
       --ancho-prosa: auto;
+      --blanco: 0px;
 
       inline-size: auto;
       block-size: auto;
@@ -560,8 +594,19 @@
       overflow: visible !important;
     }
 
+    /* Los números del índice son los de las páginas de la pantalla, y en papel son otras. */
+    [data-pagina-de] {
+      display: none;
+    }
+
+    /* Reserva el sitio de los pliegos en pantalla. En papel, haría encoger todo lo demás. */
+    .paginas::after {
+      content: none;
+    }
+
     .tapas,
     .canto,
+    .vara,
     .lomo,
     .unas,
     .agarre,

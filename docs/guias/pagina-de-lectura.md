@@ -20,14 +20,15 @@ Un capítulo del plan que aún no está escrito se nombra sin enlace.
 
 ## Cómo se componen las páginas
 
-En una pantalla ancha el libro se abre por dos páginas. En una tableta de pie y en un teléfono se ve una. El mismo capítulo tiene más o menos páginas según la pantalla y el tamaño de la letra, así que **no escribas «en la página siguiente» ni «aquí arriba»**: nombra la figura o el apartado.
+En una pantalla ancha y en un teléfono tumbado el libro se abre por dos páginas. En una tableta de pie y en un teléfono derecho se ve una. El mismo capítulo tiene más o menos páginas según la pantalla y el tamaño de la letra, así que **no escribas «en la página siguiente» ni «aquí arriba»**: nombra la figura o el apartado.
 
 - Un título nunca se queda solo al pie de una página, y un párrafo no deja una línea suelta a ningún lado.
 - Un dibujo, una nota al margen y la fila de una tabla no se parten.
-- Un listado de hasta nueve líneas no se parte. Uno más largo sí, con cuatro líneas a cada lado como poco.
-- Una tabla se parte entre filas, con dos a cada lado como poco, y repite su cabecera. En un teléfono, una de tres columnas o más se lee por filas: cada una lleva delante de cada dato el nombre de su columna.
-- Una pregunta va con todas sus opciones. Su respuesta puede empezar en la página siguiente.
+- Un listado o una salida de hasta seis líneas no se parte. Uno más largo sí, con tres líneas a cada lado como poco.
+- Una tabla se parte entre filas, con dos a cada lado como poco, y repite su cabecera. En una página estrecha, como la de un teléfono, una de tres columnas o más se lee por filas: cada una lleva delante de cada dato el nombre de su columna. Una de dos también, si quien lee agranda la letra.
+- El enunciado de una pregunta no se parte y va con todas sus opciones. Su respuesta puede empezar en la página siguiente.
 - La frase que presenta un listado, una lista o una tabla se va con ellos.
+- Una fórmula que no cabe en el renglón sigue debajo, partida tras un signo.
 
 Un dibujo que no cabe en lo que queda de página pasa a la siguiente y deja un hueco. Si es alto, ponlo donde el texto que lo sigue no dependa de él.
 
@@ -67,7 +68,9 @@ En un libro de prueba, los ejemplos de código que no existen dejan su hueco en 
 | El dedo, en cualquier parte del texto | Lo mismo |
 | `→` `←`, `AvPág` `RePág`, espacio | Una hoja |
 | `Inicio` `Fin` | La primera y la última del capítulo |
-| La rueda | Una hoja por empujón |
+| La rueda o el trackpad | Una hoja por empujón, dure lo que dure su inercia |
+| Un enlace a otra parte del capítulo | La hoja que haga falta, de una vez |
+| El tabulador | Entra por lo primero que se puede tocar en la página que se ve |
 | `t` | Apaga o enciende la luz |
 
 Pasada la última página se llega al capítulo siguiente. Con movimiento reducido, la página cambia sin doblarse.
@@ -75,6 +78,7 @@ Pasada la última página se llega al capítulo siguiente. Con movimiento reduci
 ## Poner algo que se toca dentro de una página
 
 - `data-pieza` en lo que se arrastra o se maneja con flechas: ahí ni el dedo ni las teclas pasan la hoja. También vale `role="slider"`, `[popover]` y los campos de texto. Cualquier otro mando que use las flechas llama a `preventDefault()`.
+- `data-caja` en una lámina que ya escribe sus fuentes: las citas de dentro no se repiten al pie de la página.
 - `data-a-sangre` en un bloque que ocupa la página entera: no lleva cabecera ni número encima.
 - El alto del texto de una página es `var(--caja-alto)` y el ancho, `var(--caja-ancho)`. Un bloque que no se parte y mide más se corta.
 
@@ -87,7 +91,7 @@ El elemento `[data-libro]` avisa de lo que pasa. Los avisos no suben por el árb
 
 Entre uno y otro, el libro lleva `data-pasando`. Mientras la hoja está en el aire hay copias de la página sin `id`: no busques tus piezas por clase en todo el documento.
 
-Si algo del texto cambia de tamaño (se abre un desplegable, aparecen nodos), el libro se vuelve a componer y sigue por el mismo párrafo. Las animaciones van con `transform` y `opacity`, que no lo provocan.
+Si algo del texto cambia de tamaño (se abre un desplegable, aparecen nodos), el libro se vuelve a componer y sigue por la misma línea. Las animaciones van con `transform` y `opacity`, que no lo provocan.
 
 ## Para quien toca el libro
 
@@ -98,11 +102,11 @@ Si algo del texto cambia de tamaño (se abre un desplegable, aparecen nodos), el
 | `Capitulo.astro` y `composicion.css` | Portadilla, índice y cómo se compone el texto |
 | `libro.ts` | Contar páginas, ir de una a otra y volver a componer |
 | `hoja.ts`, `calco.ts` | La hoja que se dobla y la copia de una página |
-| `gesto.ts`, `mandos.ts` | El dedo y el ratón; el teclado y la rueda |
+| `gesto.ts`, `mandos.ts`, `foco.ts` | El dedo y el ratón; el teclado y la rueda; el tabulador |
 | `adornos.ts` | Las notas de cada página |
 
-Las cuentas que no necesitan navegador están en `#aplicacion/lectura/paginas.ts`, y la curva del papel y sus juntas, en `#dominio/papel/pasar.ts` y `juntas.ts`. Los cortes de renglón los evita `integraciones/renglones.ts` con las reglas de `#dominio/texto/uniones.ts`.
+Las cuentas que no necesitan navegador están en `#aplicacion/lectura/`: `paginas.ts`, `rueda.ts` para los empujones y `sitio.ts` para la dirección. La curva del papel y sus juntas están en `#dominio/papel/pasar.ts` y `juntas.ts`. Los cortes de renglón los evita `integraciones/renglones.ts` con las reglas de `#dominio/texto/uniones.ts`.
 
 Los estilos van dentro del HTML. Sin JavaScript se lee, se navega y se imprime todo; los mandos que lo necesitan llevan `data-solo-js` y no aparecen. `libro.ts` avisa por el [canal de lectura](../adr/0015-dos-sentidos-de-lectura.md) cada vez que se llega a un apartado (`{ tipo: 'llegar', seccion: 'procesos#fork' }`).
 
-Las pruebas están en `pruebas/navegador/lectura.navegador.ts`. Construyen un capítulo y lo hojean en Chrome de 320 a 1920 px, con la letra al 200 %, sin JavaScript, con teclado y arrastrando la hoja.
+Las pruebas están en `pruebas/navegador/lectura.navegador.ts`. Construyen un capítulo y lo hojean en Chrome de 320 a 1920 px, con la letra al 200 %, sin JavaScript, con teclado, con el dedo y arrastrando la hoja.

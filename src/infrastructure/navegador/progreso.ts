@@ -32,8 +32,16 @@ export function crearAlmacenDelNavegador(abrir: () => Promise<BaseDeMarcas>): Al
   const memoria = crearAlmacenEnMemoria();
   /** La base, o null cuando se trabaja en memoria. Se abre con la primera operación. */
   let base: Promise<BaseDeMarcas | null> | null = null;
+  let seAbrio = false;
   let ultima: Promise<unknown> = Promise.resolve();
-  const obtener = (): Promise<BaseDeMarcas | null> => (base ??= abrir().catch(() => null));
+  const obtener = (): Promise<BaseDeMarcas | null> =>
+    (base ??= abrir().then(
+      (abierta) => {
+        seAbrio = true;
+        return abierta;
+      },
+      () => null,
+    ));
 
   /** Copia a memoria lo que se pueda leer todavía de la base. */
   async function rescatar(perdida: BaseDeMarcas): Promise<void> {
@@ -83,6 +91,11 @@ export function crearAlmacenDelNavegador(abrir: () => Promise<BaseDeMarcas>): Al
         () => memoria.vaciar(),
       ),
     persistente: () => enCola(async () => (await obtener()) !== null),
+    completo: () =>
+      enCola(async () => {
+        await obtener();
+        return seAbrio;
+      }),
   };
 }
 
@@ -135,8 +148,8 @@ export async function abrirIndexedDB(): Promise<BaseDeMarcas> {
 /** El almacén de la página. No toca el navegador hasta que alguien lo usa. */
 export const almacenDeProgreso: AlmacenQueDura = crearAlmacenDelNavegador(abrirIndexedDB);
 
-/** Lo abre y pasa a él lo que quedó apuntado la última vez. */
-export async function abrirProgreso(diario: Diario): Promise<AlmacenQueDura> {
-  await recuperar(almacenDeProgreso, diario);
+/** Lo abre y pasa a él lo que quedó apuntado la última vez, salvo que ya no lo espere nadie. */
+export async function abrirProgreso(diario: Diario, sigue: () => boolean): Promise<AlmacenQueDura> {
+  await recuperar(almacenDeProgreso, diario, sigue);
   return almacenDeProgreso;
 }

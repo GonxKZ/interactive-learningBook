@@ -110,9 +110,11 @@ Una página que no se puede repartir en hojas, como un mapa ancho, no usa `Libro
 
 Las apuestas, las respuestas, si un ejercicio salió, los apartados leídos y la última página quedan en el navegador del lector. Un componente los guarda y los lee con `progreso`, de `#ui/armazon/progreso.ts`, y no tiene que conectar nada: lo hace `integraciones/progreso.ts` en todas las páginas.
 
-Cada cosa se escribe dos veces. Primero en `localStorage`, en el acto, y luego en IndexedDB, que se descarga cuando hay algo que guardar o la página descansa. Cuando está en IndexedDB se borra de `localStorage`; si la página se cierra antes, se recoge la próxima vez. Si el navegador no deja ninguna de las dos, el libro funciona igual y lo dice una vez.
+Cada cosa se escribe dos veces. Primero en `localStorage`, en el acto, y luego en IndexedDB, que se descarga cuando hay algo que guardar o la página descansa. Cuando está en IndexedDB se borra de `localStorage`; si la página se cierra antes, se recoge la próxima vez. Si el navegador no deja ninguna de las dos, el libro funciona igual y lo dice una vez, al contestar algo.
 
-Un apartado cuenta como leído cuando se han tenido delante tres segundos todas sus hojas, seguidas. La última página se guarda al pasar la hoja. Al volver, el capítulo se abre por la portadilla y de ella cuelga una cinta que lleva allí.
+Si IndexedDB no llega o no contesta en seis segundos, se trabaja sin ella. Lo que haya de otros días no se ve, y `progreso.completo()` da falso. Una respuesta que se escriba entonces se pone detrás de la que hubiera, sin borrarla. Con el capítulo abierto en dos pestañas, la que se vuelve a mirar lee otra vez lo guardado.
+
+Un apartado cuenta como leído cuando se han tenido delante tres segundos todas sus hojas, seguidas. La última página se guarda al pasar la hoja, con el título que se tenía delante: si se corrige el capítulo, la cinta sigue llevando al mismo párrafo. Al volver, se abre por la portadilla y de ella cuelga la cinta. Entrar por un enlace a un apartado es venir a consultar algo, y no la mueve hasta que se lee un apartado entero más adelante.
 
 ## Para quien toca el libro
 

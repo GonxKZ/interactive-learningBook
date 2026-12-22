@@ -5,10 +5,14 @@
  * Las pistas y la solución no dependen de este módulo: son `<details>`, y la hoja de estilos las enseña de
  * una en una.
  */
-import { loQueHizo } from '#aplicacion/progreso/ejercicio.ts';
+import { juntar, loQueHizo } from '#aplicacion/progreso/ejercicio.ts';
+import type { LoHecho } from '#aplicacion/progreso/ejercicio.ts';
 import { progreso } from '#ui/armazon/progreso.ts';
 
 type IdEjercicio = `ejercicio:${string}`;
+
+const SIN_LEER =
+  'No se ha podido leer lo que escribiste otras veces. No se ha borrado: lo que escribas ahora se pondrá detrás.';
 
 const esEjercicio = (elemento: string): elemento is IdEjercicio => elemento.startsWith('ejercicio:');
 
@@ -23,28 +27,60 @@ class Ejercicio extends HTMLElement {
   }
 
   async #recordar(elemento: IdEjercicio): Promise<void> {
-    const { respuesta, resuelto } = loQueHizo(await progreso.todas(), elemento);
-    this.#prepararRespuesta(elemento, respuesta);
-    this.#prepararVeredicto(elemento, resuelto);
+    const leer = async (): Promise<LoHecho> => loQueHizo(await progreso.todas(), elemento);
+    const hecho = await leer();
+    const ayuda = this.querySelector('.ed-respuesta-ayuda');
+    if (ayuda !== null && !(await progreso.completo())) ayuda.textContent = SIN_LEER;
+    const ponerRespuesta = this.#prepararRespuesta(elemento, hecho.respuesta);
+    const ponerVeredicto = this.#prepararVeredicto(elemento, hecho.resuelto);
+
+    // El capítulo puede estar abierto también en otra pestaña: al volver a esta se enseña lo último que hay.
+    const releer = async (): Promise<void> => {
+      const poner = ponerRespuesta();
+      const { respuesta, resuelto } = await leer();
+      poner(respuesta);
+      ponerVeredicto(resuelto);
+    };
+    addEventListener('focus', () => void releer());
+    addEventListener('pageshow', ({ persisted }) => {
+      if (persisted) void releer();
+    });
   }
 
-  #prepararRespuesta(elemento: IdEjercicio, guardada: string): void {
+  /** Devuelve cómo cambiar la respuesta por otra más nueva: se pide antes de leerla y se da cuando llega. */
+  #prepararRespuesta(elemento: IdEjercicio, guardada: string): () => (nueva: string) => void {
     const caja = this.querySelector<HTMLTextAreaElement>('textarea[data-respuesta]');
-    if (caja === null) return;
-    caja.value = guardada;
-    caja.disabled = false;
-    caja.addEventListener('input', () => {
+    if (caja === null) return () => () => undefined;
+    const guardar = (): void => {
       const texto = caja.value;
       void (texto.trim() === ''
         ? progreso.quitar('nota', elemento)
         : progreso.guardar({ clase: 'nota', elemento, texto, cuando: Date.now() }));
-    });
+    };
+    caja.value = guardada;
+    caja.disabled = false;
+    caja.addEventListener('input', guardar);
+    return () => {
+      const antes = caja.value;
+      return (nueva) => {
+        if (caja.value === antes) {
+          if (nueva !== antes) caja.value = nueva;
+          return;
+        }
+        // Se ha tecleado mientras se leía: no se pierde ni lo uno ni lo otro.
+        const juntas = juntar(nueva, caja.value);
+        if (juntas === caja.value) return;
+        caja.value = juntas;
+        guardar();
+      };
+    };
   }
 
-  #prepararVeredicto(elemento: IdEjercicio, guardado: boolean | null): void {
+  /** Devuelve cómo cambiar el veredicto por otro más nuevo. */
+  #prepararVeredicto(elemento: IdEjercicio, guardado: boolean | null): (nuevo: boolean | null) => void {
     const grupo = this.querySelector<HTMLFieldSetElement>('fieldset[data-veredicto]');
     const estado = this.querySelector('[data-estado]');
-    if (grupo === null || estado === null) return;
+    if (grupo === null || estado === null) return () => undefined;
     const botones = [...grupo.querySelectorAll<HTMLButtonElement>('button[data-resuelto]')];
     let resuelto = guardado;
     const pintar = (): void => {
@@ -67,6 +103,10 @@ class Ejercicio extends HTMLElement {
     }
     grupo.disabled = false;
     pintar();
+    return (nuevo) => {
+      resuelto = nuevo;
+      pintar();
+    };
   }
 }
 

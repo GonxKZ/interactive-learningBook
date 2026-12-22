@@ -37,6 +37,8 @@ describe('diario del navegador', () => {
     const diario = crearDiario(cajaDePrueba);
     const caja = cajaDePrueba();
     const suyo = crearDiario(() => caja);
+    expect(suyo.sirve()).toBe(true);
+    expect(suyo.pendientes()).toEqual([]);
     expect(suyo.apuntar(apuesta('Sí'))).toBe(true);
     suyo.apuntar(apuesta('No'));
     suyo.apuntar(QUITADA);
@@ -71,6 +73,7 @@ describe('diario del navegador', () => {
     const diario = crearDiario(() => {
       throw new DOMException('Cerrado', 'SecurityError');
     });
+    expect(diario.sirve()).toBe(false);
     expect(diario.apuntar(QUITADA)).toBe(false);
     diario.tachar(QUITADA);
     diario.vaciar();

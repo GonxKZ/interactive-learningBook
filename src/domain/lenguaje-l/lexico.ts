@@ -239,7 +239,14 @@ const COMENTARIO_DE_C = /\/\/[^\n\r]*|\/\*.*?\*\//suy;
 /** El que no se cierra ocupa solo su línea. Si llegara hasta el final, se llevaría el programa entero. */
 const COMENTARIO_SIN_CERRAR = /\/\*[^\n\r]*/uy;
 const ALGO_EN_LA_LINEA = /[^\S\n]*\S/uy;
-const DETRAS_DE_UN_VALOR = new RegExp(`[${LETRA}0-9)][ \\t]*$`, 'u');
+const ACABA_UN_VALOR = new RegExp(`[${LETRA}0-9)]`, 'u');
+
+/** Si lo último que hay delante, sin contar los espacios, puede ser el final de un valor. */
+function vaDetrasDeUnValor(texto: string, indice: number): boolean {
+  let ultimo = indice - 1;
+  while (texto.charAt(ultimo) === ' ' || texto.charAt(ultimo) === '\t') ultimo -= 1;
+  return ACABA_UN_VALOR.test(texto.charAt(ultimo));
+}
 
 function leerComentarioDeC(texto: string, inicio: Posicion): Lectura | null {
   const cerrado = longitud(COMENTARIO_DE_C, texto, inicio.indice);
@@ -250,7 +257,7 @@ function leerComentarioDeC(texto: string, inicio: Posicion): Lectura | null {
   const tramo = { inicio, fin };
   const sigue = longitud(ALGO_EN_LA_LINEA, texto, fin.indice) > 0;
   // En `7 // 2;` se ha quedado dentro el `;`, y quizá no era un comentario.
-  const divide = DETRAS_DE_UN_VALOR.test(texto.slice(0, inicio.indice)) && /^\/\/.*;\s*$/u.test(escrito);
+  const divide = /^\/\/.*;\s*$/u.test(escrito) && vaDetrasDeUnValor(texto, inicio.indice);
   const error = cerrado > 0 ? comentarioDeC(escrito, tramo, { sigue, divide }) : comentarioSinCerrar(tramo);
   return { ficha: null, errores: [error], fin, hueco: divide };
 }

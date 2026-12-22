@@ -23,21 +23,18 @@
   "notas": [
     {
       "capa": "x86",
-      "de": "tercera(const struct como_salio *v)",
-      "contiene": "80",
+      "contiene": "80(%rdi)",
       "texto": "Tres elementos de 24 bytes y los 8 que hay hasta b. El compilador ha hecho la cuenta y en el programa solo queda el 80."
     },
     {
       "capa": "x86",
-      "de": "tercera_apretada(const struct apretada *v)",
-      "contiene": "31",
+      "contiene": "31(%rdi)",
       "texto": "Tres por 10 y uno más. 31 no es múltiplo de 8, y en x86-64 la instrucción es la misma, porque movsd admite cualquier dirección."
     },
     {
       "capa": "riscv",
-      "de": "tercera_apretada(const struct apretada *v)",
-      "contiene": "lbu",
-      "texto": "Clang no da por hecho que este procesador lea datos desalineados. Trae los ocho bytes de uno en uno y los junta con desplazamientos."
+      "contiene": "31(a0)",
+      "texto": "El primero de los ocho bytes. Clang no da por hecho que este procesador lea datos desalineados, así que los trae de uno en uno y los junta con desplazamientos."
     }
   ]
 }

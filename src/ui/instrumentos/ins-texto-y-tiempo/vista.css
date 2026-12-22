@@ -291,7 +291,8 @@
   /* Un corchete a lápiz, con el nombre dentro. */
   .tyt__ambito {
     position: relative;
-    overflow: clip;
+    /* A lo ancho no se corta: la columna es más estrecha que la letra, y se perdía el rabo de la «g». */
+    overflow: visible clip;
     margin-block: 1px 3px;
     border: solid var(--linea-firme);
     border-width: 1px 0 1px 1.5px;
@@ -575,18 +576,28 @@
     opacity: calc((var(--ahora) - var(--en) - 0.9) * 20);
   }
 
+  /* Primero, en español y con la letra del libro. Lo que dicen los compiladores va debajo. */
   .tyt__diagnostico {
+    display: grid;
+    gap: var(--e1);
+  }
+
+  .tyt__diagnostico > p {
+    font: var(--cuerpo-nota) / 1.4 var(--letra-prosa);
+  }
+
+  .tyt__diagnostico > dl {
     display: grid;
     gap: 0 1ch;
     grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .tyt__diagnostico > dt {
+  .tyt__diagnostico dt {
     color: var(--tinta-secundaria);
     font: italic var(--cuerpo-nota) / 1.25 var(--letra-prosa);
   }
 
-  .tyt__diagnostico > dd {
+  .tyt__diagnostico dd {
     overflow-wrap: anywhere;
   }
 

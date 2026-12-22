@@ -22,6 +22,7 @@ import {
 } from '#dominio/instrumentos/ins-texto-y-tiempo/rotulos.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista, Viaje } from '../../laboratorio/vista.ts';
+import { Marcado } from '../../texto/Marcado.tsx';
 import { ajustes } from './ajustes.ts';
 import { disponer } from './geometria.ts';
 import type { Barra, Fila, Flecha, Franja, Trozo } from './geometria.ts';
@@ -175,25 +176,33 @@ function Puntero({
 /** Lo que va imprimiendo el programa, o lo que dicen los compiladores si no hay programa que ejecutar. */
 function Salida({
   maquina,
+  anterior,
   salida,
   pieza,
 }: Repartir & {
   readonly maquina: Maquina;
+  readonly anterior: Maquina | null;
   readonly salida: readonly { readonly texto: string; readonly impresa: boolean }[];
 }) {
   const { errores } = maquina.analisis;
   const [diagnostico] = errores.flatMap(({ regla }) => DIAGNOSTICOS[regla] ?? []);
   if (diagnostico !== undefined)
     return (
-      <dl className="tyt__diagnostico">
-        <dt>GCC</dt>
-        <dd>{diagnostico.gcc}</dd>
-        <dt>Clang</dt>
-        <dd>{diagnostico.clang}</dd>
-      </dl>
+      <div className="tyt__diagnostico">
+        <p>
+          <strong>No compila.</strong> <Marcado texto={diagnostico.enClaro} />
+        </p>
+        <dl>
+          <dt>GCC</dt>
+          <dd>{diagnostico.gcc}</dd>
+          <dt>Clang</dt>
+          <dd>{diagnostico.clang}</dd>
+        </dl>
+      </div>
     );
   if (salida.length === 0) return null;
-  const recien = maquina.columnas.at(-1)?.paso ?? 0;
+  // Lo que ya estaba en la salida no se vuelve a escribir en cada paso.
+  const yaImpreso = anterior?.salida.length ?? 0;
   return (
     <p className="tyt__salida" {...pieza('salida')}>
       <span className="tyt__salida-rotulo" aria-hidden="true">
@@ -202,7 +211,7 @@ function Salida({
       {salida.map(({ texto, impresa }, lugar) =>
         impresa ? (
           <span key={lugar} {...pieza(piezaDeSalida(lugar + 1))}>
-            <b style={con({ en: lugar === maquina.salida.length - 1 ? recien : 0 })}>{texto}</b>
+            <b style={con({ en: lugar >= yaImpreso ? maquina.paso : 0 })}>{texto}</b>
           </span>
         ) : (
           <span key={lugar} data-falta="" aria-hidden="true">
@@ -360,7 +369,7 @@ function Vista({ estado, anterior, configuracion, pasos, pieza, relacion }: Prop
       {configuracion.clase === 'parentesis' ? (
         <Memoria maquina={maquina} anterior={anterior?.maquina ?? null} pieza={pieza} />
       ) : (
-        <Salida maquina={maquina} salida={plano.salida} pieza={pieza} />
+        <Salida maquina={maquina} anterior={anterior?.maquina ?? null} salida={plano.salida} pieza={pieza} />
       )}
     </div>
   );

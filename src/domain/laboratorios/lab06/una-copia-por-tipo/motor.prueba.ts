@@ -86,7 +86,7 @@ describe('hacer el programa', () => {
     expect(motor.siguiente(estado)).toEqual({ tipo: 'enlazar' });
     expect(motor.reducir(estado, PASO)).toEqual(motor.reducir(estado, { tipo: 'enlazar' }));
     expect(seguir(usos, [PASO, PASO, PASO, PASO]).textos).toEqual([
-      'Se juntan los archivos. En C++ había 3 copias y queda 1: las que tienen el mismo símbolo son la misma función, y se tiran 24 bytes. En Rust, la copia pasa al programa tal como estaba. En Java no hay enlazador: la máquina virtual busca la clase de `maximo` la primera vez que la necesita.',
+      'Se juntan los archivos. En C++ había 3 copias y queda 1: las que tienen el mismo símbolo son la misma función, y se tiran 24 bytes. En Rust, la copia pasa al programa tal como estaba. Java no junta nada ahora: la máquina virtual busca la clase de `maximo` la primera vez que la necesita.',
     ]);
     expect(seguir(usos, [PASO, PASO, PASO, PASO, PASO]).sucesos).toEqual([{ tipo: 'acabado' }]);
   });

@@ -7,24 +7,24 @@ import type { Lista, Numero } from './tipos.ts';
 export function explicarLista(lista: Lista): string {
   switch (lista.lenguaje) {
     case 'c':
-      return 'C no tiene tipos genéricos. Una lista que sirva para todo guarda direcciones sin tipo, `void *`, y quien la usa pide memoria para cada número y se acuerda de que son `int`.';
+      return 'C no tiene tipos genéricos. Esta lista sirve para todo porque guarda direcciones sin tipo, `void *`. Quien la usa pide memoria para cada número y se acuerda de que son `int`. Un array de `int` ocuparía lo mismo que el `vector` de C++, y solo serviría para `int`.';
     case 'cpp':
-      return 'El compilador escribe un `vector` para `int`, así que los números van en el propio arreglo, uno detrás de otro.';
+      return 'El compilador escribe un `vector` para `int`, así que los números van en el propio array, uno detrás de otro.';
     case 'java':
       return lista.guarda === 'cajas'
         ? 'Una lista genérica de Java solo sabe guardar referencias a objetos. Un `int` no lo es, y cada número viaja dentro de una caja de la clase `Integer`.'
-        : 'Un arreglo de `int` no es genérico: los números van seguidos, detrás de la cabecera del arreglo.';
+        : 'Un array de `int` no es genérico: los números van seguidos, detrás de la cabecera del array.';
     case 'rust':
       return esReferencia(lista.tipo)
         ? 'Cada elemento es una referencia. Los números están en otra lista, un `Vec<u8>`.'
-        : 'El compilador escribe un `Vec` para este tipo, y los valores van en el propio arreglo, uno detrás de otro.';
+        : 'El compilador escribe un `Vec` para este tipo, y los valores van en el propio array, uno detrás de otro.';
   }
 }
 
 export function explicarCabecera({ lenguaje }: Lista): string {
   return lenguaje === 'java'
-    ? 'Los doce bytes de cabecera de cualquier objeto, cuántas veces se ha modificado la lista, cuántos elementos tiene y la referencia a su arreglo.'
-    : 'Tres palabras de ocho bytes: dónde está el arreglo, cuántos elementos hay y cuántos caben.';
+    ? 'Los doce bytes de cabecera de cualquier objeto, cuántas veces se ha modificado la lista, cuántos elementos tiene y la referencia a su array.'
+    : 'Tres palabras de ocho bytes: dónde está el array, cuántos elementos hay y cuántos caben.';
 }
 
 export function explicarArreglo(lista: Lista): string {
@@ -53,7 +53,7 @@ export function explicarRegion({ lenguaje }: Lista, hechas: boolean): string {
 
 export const explicarSuelto = ({ lenguaje }: Lista, hecha: boolean): string =>
   lenguaje === 'java'
-    ? `Ocho bytes de marca, cuatro que dicen que es un \`Integer\` y los cuatro del número. ${hecha ? 'Es de las que ya estaban hechas: todos los que pidan este número reciben esta misma.' : 'Al sumar se leen los dos últimos campos: primero se comprueba la clase y después se toma el número.'}`
+    ? `Ocho bytes de marca, cuatro que dicen que es un \`Integer\` y los cuatro del número. ${hecha ? 'Es de las que ya estaban hechas: todos los que conviertan este número sin `new` reciben esta misma.' : 'Al sumar se leen los dos últimos campos: primero se comprueba la clase y después se toma el número.'}`
     : lenguaje === 'rust'
       ? 'Un byte de otra lista. La referencia solo lo mira: su dueño es la otra lista.'
       : 'Un `int` en su propio trozo de `malloc`.';

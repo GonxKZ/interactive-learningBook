@@ -1,0 +1,20 @@
+{
+  "id": "errores-de-memoria/herencia",
+  "titulo": "Un bloque recién pedido que trae los datos del dueño anterior",
+  "archivos": ["nota.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 nota.c -o nota && ./nota",
+      "espera": { "clase": "exito", "salida": { "contiene": "abracadabra" } }
+    },
+    {
+      "id": "con-detector",
+      "titulo": "Lo que ve MemorySanitizer",
+      "orden": "clang -std=c23 -g -fsanitize=memory nota.c -o vigilada && ./vigilada 2>&1 | grep -E 'WARNING|nota.c|SUMMARY' >&2",
+      "espera": { "clase": "detectado-por", "herramienta": "memory", "aviso": "use-of-uninitialized-value" }
+    }
+  ],
+  "determinista": true
+}

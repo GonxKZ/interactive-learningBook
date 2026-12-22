@@ -1,5 +1,5 @@
 C = `void **` · Números sumados: 2 de 3 · Suma: −2 · Memoria pedida: 128 bytes · Líneas de 64 bytes traídas: 2 · Cambios de línea: 2
-  El arreglo = 3 elementos de 8 bytes · Dirección: 0x5555 5555 a310 · Memoria pedida: 32 bytes
+  El array = 3 elementos de 8 bytes · Dirección: 0x5555 5555 a310 · Memoria pedida: 32 bytes
     Línea `0x5555 5555 a300` = Traída · Leídos: 2 de 3 · Números: 5; −7; 1000
       `lista[0]` = `0x5555 5555 a330` · Dirección: 0x5555 5555 a310 · Sus bytes: 30 a3 55 55 55 55 00 00 · apunta → c/suelto/0
       `lista[1]` = `0x5555 5555 a350` · Dirección: 0x5555 5555 a318 · Sus bytes: 50 a3 55 55 55 55 00 00 · apunta → c/suelto/1
@@ -10,10 +10,10 @@ C = `void **` · Números sumados: 2 de 3 · Suma: −2 · Memoria pedida: 128 b
     Línea `0x5555 5555 a340` = Traída · Leídos: 1 de 2 · Números: −7; 1000
       El número de `lista[1]` = −7 · Dirección: 0x5555 5555 a350 · Sus bytes: f9 ff ff ff · Lleva a él: `lista[1]`
       El número de `lista[2]` = 1000 · Dirección: 0x5555 5555 a370 · Sus bytes: e8 03 00 00 · Lleva a él: `lista[2]`
-  Las cuentas = 128 bytes · Memoria por número: 42,7 bytes · Líneas del arreglo: 1 · Líneas de los números sueltos: 2 · Líneas distintas: 2 · Cambios de línea: 2 · ¿`lista[0] == lista[1]`?: No
+  Las cuentas = 128 bytes · Memoria por número: 42,7 bytes · Líneas del array: 1 · Líneas de los números sueltos: 2 · Líneas distintas: 2 · Cambios de línea: 2 · ¿`lista[0] == lista[1]`?: No
 
-C: C no tiene tipos genéricos. Una lista que sirva para todo guarda direcciones sin tipo, `void *`, y quien la usa pide memoria para cada número y se acuerda de que son `int`.
-El arreglo: Aquí solo hay direcciones. Para llegar a cada número hay que leer una y después ir a donde dice.
+C: C no tiene tipos genéricos. Esta lista sirve para todo porque guarda direcciones sin tipo, `void *`. Quien la usa pide memoria para cada número y se acuerda de que son `int`. Un array de `int` ocuparía lo mismo que el `vector` de C++, y solo serviría para `int`.
+El array: Aquí solo hay direcciones. Para llegar a cada número hay que leer una y después ir a donde dice.
 Línea `NxN N aN`: Una línea de caché. El procesador trae la memoria de 64 en 64 bytes. Cuando pide un número llegan también sus vecinos de línea, y leerlos después sale casi gratis.
 `lista[N]`: Una dirección de ocho bytes. La lista no sabe qué hay en ella.
 Los números sueltos: Cada número tiene su propio trozo de `malloc`. El trozo más pequeño ocupa 32 bytes, aunque dentro solo haya un `int` de cuatro.
@@ -22,23 +22,23 @@ Las cuentas: La memoria pedida lleva también lo que añaden `malloc` y las cabe
 
 C++ = `std::vector<int>` · Números sumados: 2 de 3 · Suma: −2 · Memoria pedida: 32 bytes · Líneas de 64 bytes traídas: 1 · Cambios de línea: 1
   El objeto de la lista = 24 bytes · Dónde está: En la pila · apunta → cpp/arreglo
-  El arreglo = 3 elementos de 4 bytes · Dirección: 0x5555 5556 b2b0 · Memoria pedida: 32 bytes
-    Línea `0x5555 5556 b280` = Traída · Leídos: 2 de 3 · Números: 5; −7; 1000
-      `lista[0]` = 5 · Dirección: 0x5555 5556 b2b0 · Sus bytes: 05 00 00 00
-      `lista[1]` = −7 · Dirección: 0x5555 5556 b2b4 · Sus bytes: f9 ff ff ff
-      `lista[2]` = 1000 · Dirección: 0x5555 5556 b2b8 · Sus bytes: e8 03 00 00
-  Las cuentas = 32 bytes · Memoria por número: 10,7 bytes · Líneas del arreglo: 1 · Líneas distintas: 1 · Cambios de línea: 1 · ¿`lista[0] == lista[1]`?: No
+  El array = 3 elementos de 4 bytes · Dirección: 0x5555 5556 b2c0 · Memoria pedida: 32 bytes
+    Línea `0x5555 5556 b2c0` = Traída · Leídos: 2 de 3 · Números: 5; −7; 1000
+      `lista[0]` = 5 · Dirección: 0x5555 5556 b2c0 · Sus bytes: 05 00 00 00
+      `lista[1]` = −7 · Dirección: 0x5555 5556 b2c4 · Sus bytes: f9 ff ff ff
+      `lista[2]` = 1000 · Dirección: 0x5555 5556 b2c8 · Sus bytes: e8 03 00 00
+  Las cuentas = 32 bytes · Memoria por número: 10,7 bytes · Líneas del array: 1 · Líneas distintas: 1 · Cambios de línea: 1 · ¿`lista[0] == lista[1]`?: No
 
-C++: El compilador escribe un `vector` para `int`, así que los números van en el propio arreglo, uno detrás de otro.
-El objeto de la lista: Tres palabras de ocho bytes: dónde está el arreglo, cuántos elementos hay y cuántos caben.
-El arreglo: Los números van seguidos. Quien lee uno se trae los que van detrás en la misma línea de caché.
-Línea `NxN N bN`: Una línea de caché. El procesador trae la memoria de 64 en 64 bytes. Cuando pide un número llegan también sus vecinos de línea, y leerlos después sale casi gratis.
+C++: El compilador escribe un `vector` para `int`, así que los números van en el propio array, uno detrás de otro.
+El objeto de la lista: Tres palabras de ocho bytes: dónde está el array, cuántos elementos hay y cuántos caben.
+El array: Los números van seguidos. Quien lee uno se trae los que van detrás en la misma línea de caché.
+Línea `NxN N bNcN`: Una línea de caché. El procesador trae la memoria de 64 en 64 bytes. Cuando pide un número llegan también sus vecinos de línea, y leerlos después sale casi gratis.
 `lista[N]`: Un `int` de cuatro bytes, sin nada más.
 Las cuentas: La memoria pedida lleva también lo que añaden `malloc` y las cabeceras de Java. Las líneas son las que ha habido que traer para los números leídos hasta ahora.
 
 Java = `ArrayList<Integer>` · Números sumados: 2 de 5 · Suma: −2 · Memoria pedida: 96 bytes · Líneas de 64 bytes traídas: 3 · Cambios de línea: 2
   El objeto de la lista = 24 bytes · Dónde está: En el montón · apunta → java/arreglo
-  El arreglo = 5 elementos de 4 bytes · Dirección: 0x6 01c1 ff10 · Memoria pedida: 40 bytes
+  El array = 5 elementos de 4 bytes · Dirección: 0x6 01c1 ff10 · Memoria pedida: 40 bytes
     Línea `0x6 01c1 ff00` = Traída · Leídos: 2 de 5 · Números: 5; −7; 5; 1000; 1000
       `lista[0]` = `0x7 ffcc ab38` · Dirección: 0x6 01c1 ff10 · Sus bytes: 67 95 f9 ff · apunta → java/hecha/5
       `lista[1]` = `0x7 ffcc aa78` · Dirección: 0x6 01c1 ff14 · Sus bytes: 4f 95 f9 ff · apunta → java/hecha/menos-7
@@ -54,11 +54,11 @@ Java = `ArrayList<Integer>` · Números sumados: 2 de 5 · Suma: −2 · Memoria
       La caja del −7 = −7 · Dirección: 0x7 ffcc aa78 · Sus bytes: 01 00 00 00 00 00 00 00 d8 5f 02 00 f9 ff ff ff · Lleva a él: `lista[1]`
     Línea `0x7 ffcc ab00` = Traída · Leídos: 1 de 1 · Números: 5
       La caja del 5 = 5 · Dirección: 0x7 ffcc ab38 · Sus bytes: 01 00 00 00 00 00 00 00 d8 5f 02 00 05 00 00 00 · Lleva a él: `lista[0]`, `lista[2]`
-  Las cuentas = 96 bytes · Memoria por número: 19,2 bytes · Líneas del arreglo: 1 · Líneas de los números sueltos: 2 · Líneas distintas: 3 · Cambios de línea: 2 · ¿`lista[0] == lista[1]`?: No
+  Las cuentas = 96 bytes · Memoria por número: 19,2 bytes · Líneas del array: 1 · Líneas de los números sueltos: 2 · Líneas distintas: 3 · Cambios de línea: 2 · ¿`lista[0] == lista[1]`?: No
 
 Java: Una lista genérica de Java solo sabe guardar referencias a objetos. Un `int` no lo es, y cada número viaja dentro de una caja de la clase `Integer`.
-El objeto de la lista: Los doce bytes de cabecera de cualquier objeto, cuántas veces se ha modificado la lista, cuántos elementos tiene y la referencia a su arreglo.
-El arreglo: Empieza con dieciséis bytes de cabecera: la marca, la clase y la longitud. Detrás van los elementos, de cuatro bytes cada uno.
+El objeto de la lista: Los doce bytes de cabecera de cualquier objeto, cuántas veces se ha modificado la lista, cuántos elementos tiene y la referencia a su array.
+El array: Empieza con dieciséis bytes de cabecera: la marca, la clase y la longitud. Detrás van los elementos, de cuatro bytes cada uno.
 Línea `NxN NcN ffN`: Una línea de caché. El procesador trae la memoria de 64 en 64 bytes. Cuando pide un número llegan también sus vecinos de línea, y leerlos después sale casi gratis.
 `lista[N]`: Cuatro bytes, `0xfff99567`, que por ocho dan la dirección de la caja. En la lista solo pone que es un objeto: que sea un `Integer` se comprueba al sacarlo.
 `lista[N]`: Cuatro bytes, `0xfff9954f`, que por ocho dan la dirección de la caja. En la lista solo pone que es un objeto: que sea un `Integer` se comprueba al sacarlo.
@@ -68,22 +68,22 @@ Los números sueltos: Una caja por número: doce bytes de cabecera y cuatro para
 La caja del N: Ocho bytes de marca, cuatro que dicen que es un `Integer` y los cuatro del número. Al sumar se leen los dos últimos campos: primero se comprueba la clase y después se toma el número.
 Las cajas que ya estaban hechas: Java tiene hechas desde el principio las cajas de los números de −128 a 127, y las reparte a quien las pida. Dos listas con un 5 llevan a la misma caja.
 Línea `NxN ffcc aaN`: Una línea de caché. El procesador trae la memoria de 64 en 64 bytes. Cuando pide un número llegan también sus vecinos de línea, y leerlos después sale casi gratis.
-La caja del −N: Ocho bytes de marca, cuatro que dicen que es un `Integer` y los cuatro del número. Es de las que ya estaban hechas: todos los que pidan este número reciben esta misma.
+La caja del −N: Ocho bytes de marca, cuatro que dicen que es un `Integer` y los cuatro del número. Es de las que ya estaban hechas: todos los que conviertan este número sin `new` reciben esta misma.
 Línea `NxN ffcc abN`: Una línea de caché. El procesador trae la memoria de 64 en 64 bytes. Cuando pide un número llegan también sus vecinos de línea, y leerlos después sale casi gratis.
-La caja del N: Ocho bytes de marca, cuatro que dicen que es un `Integer` y los cuatro del número. Es de las que ya estaban hechas: todos los que pidan este número reciben esta misma.
+La caja del N: Ocho bytes de marca, cuatro que dicen que es un `Integer` y los cuatro del número. Es de las que ya estaban hechas: todos los que conviertan este número sin `new` reciben esta misma.
 Las cuentas: La memoria pedida lleva también lo que añaden `malloc` y las cabeceras de Java. Las líneas son las que ha habido que traer para los números leídos hasta ahora.
 
 Java = `int[]` · Números sumados: 2 de 3 · Suma: −2 · Memoria pedida: 32 bytes · Líneas de 64 bytes traídas: 1 · Cambios de línea: 1
-  El arreglo = 3 elementos de 4 bytes · Dirección: 0x6 01c1 fef8 · Memoria pedida: 32 bytes
+  El array = 3 elementos de 4 bytes · Dirección: 0x6 01c1 fef8 · Memoria pedida: 32 bytes
     Línea `0x6 01c1 fec0` = Traída · Leídos: 2 de 2 · Números: 5; −7
       `lista[0]` = 5 · Dirección: 0x6 01c1 fef8 · Sus bytes: 05 00 00 00
       `lista[1]` = −7 · Dirección: 0x6 01c1 fefc · Sus bytes: f9 ff ff ff
     Línea `0x6 01c1 ff00` = Sin traer · Leídos: 0 de 1 · Números: 1000
       `lista[2]` = 1000 · Dirección: 0x6 01c1 ff00 · Sus bytes: e8 03 00 00
-  Las cuentas = 32 bytes · Memoria por número: 10,7 bytes · Líneas del arreglo: 1 · Líneas distintas: 1 · Cambios de línea: 1 · ¿`lista[0] == lista[1]`?: No
+  Las cuentas = 32 bytes · Memoria por número: 10,7 bytes · Líneas del array: 1 · Líneas distintas: 1 · Cambios de línea: 1 · ¿`lista[0] == lista[1]`?: No
 
-Java: Un arreglo de `int` no es genérico: los números van seguidos, detrás de la cabecera del arreglo.
-El arreglo: Empieza con dieciséis bytes de cabecera: la marca, la clase y la longitud. Detrás van los elementos, de cuatro bytes cada uno.
+Java: Un array de `int` no es genérico: los números van seguidos, detrás de la cabecera del array.
+El array: Empieza con dieciséis bytes de cabecera: la marca, la clase y la longitud. Detrás van los elementos, de cuatro bytes cada uno.
 Línea `NxN NcN fecN`: Una línea de caché. El procesador trae la memoria de 64 en 64 bytes. Cuando pide un número llegan también sus vecinos de línea, y leerlos después sale casi gratis.
 `lista[N]`: Un `int` de cuatro bytes, sin nada más.
 Línea `NxN NcN ffN`: Una línea de caché. El procesador trae la memoria de 64 en 64 bytes. Cuando pide un número llegan también sus vecinos de línea, y leerlos después sale casi gratis.
@@ -91,23 +91,23 @@ Las cuentas: La memoria pedida lleva también lo que añaden `malloc` y las cabe
 
 Rust = `Vec<i32>` · Números sumados: 2 de 3 · Suma: −2 · Memoria pedida: 32 bytes · Líneas de 64 bytes traídas: 1 · Cambios de línea: 1
   El objeto de la lista = 24 bytes · Dónde está: En la pila · apunta → rust/arreglo
-  El arreglo = 3 elementos de 4 bytes · Dirección: 0x5555 555a e1c0 · Memoria pedida: 32 bytes
+  El array = 3 elementos de 4 bytes · Dirección: 0x5555 555a e1c0 · Memoria pedida: 32 bytes
     Línea `0x5555 555a e1c0` = Traída · Leídos: 2 de 3 · Números: 5; −7; 1000
       `lista[0]` = 5 · Dirección: 0x5555 555a e1c0 · Sus bytes: 05 00 00 00
       `lista[1]` = −7 · Dirección: 0x5555 555a e1c4 · Sus bytes: f9 ff ff ff
       `lista[2]` = 1000 · Dirección: 0x5555 555a e1c8 · Sus bytes: e8 03 00 00
-  Las cuentas = 32 bytes · Memoria por número: 10,7 bytes · Líneas del arreglo: 1 · Líneas distintas: 1 · Cambios de línea: 1 · ¿`lista[0] == lista[1]`?: No
+  Las cuentas = 32 bytes · Memoria por número: 10,7 bytes · Líneas del array: 1 · Líneas distintas: 1 · Cambios de línea: 1 · ¿`lista[0] == lista[1]`?: No
 
-Rust: El compilador escribe un `Vec` para este tipo, y los valores van en el propio arreglo, uno detrás de otro.
-El objeto de la lista: Tres palabras de ocho bytes: dónde está el arreglo, cuántos elementos hay y cuántos caben.
-El arreglo: Los números van seguidos. Quien lee uno se trae los que van detrás en la misma línea de caché.
+Rust: El compilador escribe un `Vec` para este tipo, y los valores van en el propio array, uno detrás de otro.
+El objeto de la lista: Tres palabras de ocho bytes: dónde está el array, cuántos elementos hay y cuántos caben.
+El array: Los números van seguidos. Quien lee uno se trae los que van detrás en la misma línea de caché.
 Línea `NxN Na eNcN`: Una línea de caché. El procesador trae la memoria de 64 en 64 bytes. Cuando pide un número llegan también sus vecinos de línea, y leerlos después sale casi gratis.
 `lista[N]`: Un `i32`, sin nada más.
 Las cuentas: La memoria pedida lleva también lo que añaden `malloc` y las cabeceras de Java. Las líneas son las que ha habido que traer para los números leídos hasta ahora.
 
 Rust = `Vec<&u8>` · Números sumados: 2 de 2 · Suma: 260 · Memoria pedida: 64 bytes · Líneas de 64 bytes traídas: 1 · Cambios de línea: 1
   El objeto de la lista = 24 bytes · Dónde está: En la pila · apunta → rust/arreglo
-  El arreglo = 2 elementos de 8 bytes · Dirección: 0x5555 555a e1c0 · Memoria pedida: 32 bytes
+  El array = 2 elementos de 8 bytes · Dirección: 0x5555 555a e1c0 · Memoria pedida: 32 bytes
     Línea `0x5555 555a e1c0` = Traída · Leídos: 2 de 2 · Números: 5; 255
       `lista[0]` = `0x5555 555a e1e0` · Dirección: 0x5555 555a e1c0 · Sus bytes: e0 e1 5a 55 55 55 00 00 · apunta → rust/suelto/0
       `lista[1]` = `0x5555 555a e1e1` · Dirección: 0x5555 555a e1c8 · Sus bytes: e1 e1 5a 55 55 55 00 00 · apunta → rust/suelto/1
@@ -115,11 +115,11 @@ Rust = `Vec<&u8>` · Números sumados: 2 de 2 · Suma: 260 · Memoria pedida: 64
     Línea `0x5555 555a e1c0` = Traída · Leídos: 2 de 2 · Números: 5; 255
       El número de `lista[0]` = 5 · Dirección: 0x5555 555a e1e0 · Sus bytes: 05 · Lleva a él: `lista[0]`
       El número de `lista[1]` = 255 · Dirección: 0x5555 555a e1e1 · Sus bytes: ff · Lleva a él: `lista[1]`
-  Las cuentas = 64 bytes · Memoria por número: 32 bytes · Líneas del arreglo: 1 · Líneas de los números sueltos: 1 · Líneas distintas: 1 · Cambios de línea: 1 · Suma: 260 · ¿`lista[0] == lista[1]`?: No
+  Las cuentas = 64 bytes · Memoria por número: 32 bytes · Líneas del array: 1 · Líneas de los números sueltos: 1 · Líneas distintas: 1 · Cambios de línea: 1 · Suma: 260 · ¿`lista[0] == lista[1]`?: No
 
 Rust: Cada elemento es una referencia. Los números están en otra lista, un `Vec<u8>`.
-El objeto de la lista: Tres palabras de ocho bytes: dónde está el arreglo, cuántos elementos hay y cuántos caben.
-El arreglo: Aquí solo hay direcciones. Para llegar a cada número hay que leer una y después ir a donde dice.
+El objeto de la lista: Tres palabras de ocho bytes: dónde está el array, cuántos elementos hay y cuántos caben.
+El array: Aquí solo hay direcciones. Para llegar a cada número hay que leer una y después ir a donde dice.
 Línea `NxN Na eNcN`: Una línea de caché. El procesador trae la memoria de 64 en 64 bytes. Cuando pide un número llegan también sus vecinos de línea, y leerlos después sale casi gratis.
 `lista[N]`: Un `&u8`, sin nada más.
 Los números sueltos: Los bytes a los que llevan las referencias, seguidos en su propia lista.
@@ -128,7 +128,7 @@ Las cuentas: La memoria pedida lleva también lo que añaden `malloc` y las cabe
 
 Rust = `Vec<Option<&u8>>` · Números sumados: 2 de 3 · Suma: 5 · Memoria pedida: 64 bytes · Líneas de 64 bytes traídas: 1 · Cambios de línea: 1
   El objeto de la lista = 24 bytes · Dónde está: En la pila · apunta → rust/arreglo
-  El arreglo = 3 elementos de 8 bytes · Dirección: 0x5555 555a e1c0 · Memoria pedida: 32 bytes
+  El array = 3 elementos de 8 bytes · Dirección: 0x5555 555a e1c0 · Memoria pedida: 32 bytes
     Línea `0x5555 555a e1c0` = Traída · Leídos: 2 de 3 · Números: 5; `None`; 255
       `lista[0]` = `0x5555 555a e1e0` · Dirección: 0x5555 555a e1c0 · Sus bytes: e0 e1 5a 55 55 55 00 00 · apunta → rust/suelto/0
       `lista[1]` = `None` · Dirección: 0x5555 555a e1c8 · Sus bytes: 00 00 00 00 00 00 00 00
@@ -137,11 +137,11 @@ Rust = `Vec<Option<&u8>>` · Números sumados: 2 de 3 · Suma: 5 · Memoria pedi
     Línea `0x5555 555a e1c0` = Traída · Leídos: 1 de 2 · Números: 5; 255
       El número de `lista[0]` = 5 · Dirección: 0x5555 555a e1e0 · Sus bytes: 05 · Lleva a él: `lista[0]`
       El número de `lista[2]` = 255 · Dirección: 0x5555 555a e1e1 · Sus bytes: ff · Lleva a él: `lista[2]`
-  Las cuentas = 64 bytes · Memoria por número: 21,3 bytes · Líneas del arreglo: 1 · Líneas de los números sueltos: 1 · Líneas distintas: 1 · Cambios de línea: 1 · ¿`lista[0] == lista[1]`?: No
+  Las cuentas = 64 bytes · Memoria por número: 21,3 bytes · Líneas del array: 1 · Líneas de los números sueltos: 1 · Líneas distintas: 1 · Cambios de línea: 1 · ¿`lista[0] == lista[1]`?: No
 
 Rust: Cada elemento es una referencia. Los números están en otra lista, un `Vec<u8>`.
-El objeto de la lista: Tres palabras de ocho bytes: dónde está el arreglo, cuántos elementos hay y cuántos caben.
-El arreglo: Aquí solo hay direcciones. Para llegar a cada número hay que leer una y después ir a donde dice.
+El objeto de la lista: Tres palabras de ocho bytes: dónde está el array, cuántos elementos hay y cuántos caben.
+El array: Aquí solo hay direcciones. Para llegar a cada número hay que leer una y después ir a donde dice.
 Línea `NxN Na eNcN`: Una línea de caché. El procesador trae la memoria de 64 en 64 bytes. Cuando pide un número llegan también sus vecinos de línea, y leerlos después sale casi gratis.
 `lista[N]`: No hay marca. Como un `&u8` nunca vale `0x0`, basta con mirar el propio valor.
 `lista[N]`: Un `&u8` nunca vale `0x0`, y eso es lo que se escribe para decir que no hay nada.
@@ -151,15 +151,15 @@ Las cuentas: La memoria pedida lleva también lo que añaden `malloc` y las cabe
 
 Rust = `Vec<Option<u64>>` · Números sumados: 2 de 2 · Suma: 5 · Memoria pedida: 48 bytes · Líneas de 64 bytes traídas: 1 · Cambios de línea: 1
   El objeto de la lista = 24 bytes · Dónde está: En la pila · apunta → rust/arreglo
-  El arreglo = 2 elementos de 16 bytes · Dirección: 0x5555 555a e1c0 · Memoria pedida: 48 bytes
+  El array = 2 elementos de 16 bytes · Dirección: 0x5555 555a e1c0 · Memoria pedida: 48 bytes
     Línea `0x5555 555a e1c0` = Traída · Leídos: 2 de 2 · Números: 5; `None`
       `lista[0]` = 5 · Dirección: 0x5555 555a e1c0 · Sus bytes: 01 00 00 00 00 00 00 00 05 00 00 00 00 00 00 00
       `lista[1]` = `None` · Dirección: 0x5555 555a e1d0 · Sus bytes: 00 00 00 00 00 00 00 00 ·· ·· ·· ·· ·· ·· ·· ··
-  Las cuentas = 48 bytes · Memoria por número: 24 bytes · Líneas del arreglo: 1 · Líneas distintas: 1 · Cambios de línea: 1 · Suma: 5 · ¿`lista[0] == lista[1]`?: No
+  Las cuentas = 48 bytes · Memoria por número: 24 bytes · Líneas del array: 1 · Líneas distintas: 1 · Cambios de línea: 1 · Suma: 5 · ¿`lista[0] == lista[1]`?: No
 
-Rust: El compilador escribe un `Vec` para este tipo, y los valores van en el propio arreglo, uno detrás de otro.
-El objeto de la lista: Tres palabras de ocho bytes: dónde está el arreglo, cuántos elementos hay y cuántos caben.
-El arreglo: Los números van seguidos. Quien lee uno se trae los que van detrás en la misma línea de caché.
+Rust: El compilador escribe un `Vec` para este tipo, y los valores van en el propio array, uno detrás de otro.
+El objeto de la lista: Tres palabras de ocho bytes: dónde está el array, cuántos elementos hay y cuántos caben.
+El array: Los números van seguidos. Quien lee uno se trae los que van detrás en la misma línea de caché.
 Línea `NxN Na eNcN`: Una línea de caché. El procesador trae la memoria de 64 en 64 bytes. Cuando pide un número llegan también sus vecinos de línea, y leerlos después sale casi gratis.
 `lista[N]`: `u64` usa todos sus valores, así que delante va una marca: un uno dice que hay algo.
 `lista[N]`: Los primeros 8 bytes son la marca, y un cero dice que no hay nada. Lo que haya en los demás no significa nada.
@@ -167,16 +167,16 @@ Las cuentas: La memoria pedida lleva también lo que añaden `malloc` y las cabe
 
 Rust = `Vec<Option<Option<bool>>>` · Números sumados: 2 de 3 · Suma: 1 · Memoria pedida: 32 bytes · Líneas de 64 bytes traídas: 1 · Cambios de línea: 1
   El objeto de la lista = 24 bytes · Dónde está: En la pila · apunta → rust/arreglo
-  El arreglo = 3 elementos de 1 byte · Dirección: 0x5555 555a e1c0 · Memoria pedida: 32 bytes
+  El array = 3 elementos de 1 byte · Dirección: 0x5555 555a e1c0 · Memoria pedida: 32 bytes
     Línea `0x5555 555a e1c0` = Traída · Leídos: 2 de 3 · Números: 1; `None`; 0
       `lista[0]` = 1 · Dirección: 0x5555 555a e1c0 · Sus bytes: 01
       `lista[1]` = `None` · Dirección: 0x5555 555a e1c1 · Sus bytes: ff
       `lista[2]` = 0 · Dirección: 0x5555 555a e1c2 · Sus bytes: 00
-  Las cuentas = 32 bytes · Memoria por número: 10,7 bytes · Líneas del arreglo: 1 · Líneas distintas: 1 · Cambios de línea: 1 · ¿`lista[0] == lista[1]`?: No
+  Las cuentas = 32 bytes · Memoria por número: 10,7 bytes · Líneas del array: 1 · Líneas distintas: 1 · Cambios de línea: 1 · ¿`lista[0] == lista[1]`?: No
 
-Rust: El compilador escribe un `Vec` para este tipo, y los valores van en el propio arreglo, uno detrás de otro.
-El objeto de la lista: Tres palabras de ocho bytes: dónde está el arreglo, cuántos elementos hay y cuántos caben.
-El arreglo: Los números van seguidos. Quien lee uno se trae los que van detrás en la misma línea de caché.
+Rust: El compilador escribe un `Vec` para este tipo, y los valores van en el propio array, uno detrás de otro.
+El objeto de la lista: Tres palabras de ocho bytes: dónde está el array, cuántos elementos hay y cuántos caben.
+El array: Los números van seguidos. Quien lee uno se trae los que van detrás en la misma línea de caché.
 Línea `NxN Na eNcN`: Una línea de caché. El procesador trae la memoria de 64 en 64 bytes. Cuando pide un número llegan también sus vecinos de línea, y leerlos después sale casi gratis.
 `lista[N]`: No hay marca. Como un `Option<bool>` nunca vale `0xff`, basta con mirar el propio valor.
 `lista[N]`: Un `Option<bool>` nunca vale `0xff`, y eso es lo que se escribe para decir que no hay nada.

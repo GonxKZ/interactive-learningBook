@@ -1,0 +1,29 @@
+{
+  "id": "tlb/esta-maquina",
+  "huella": "d93ba41ab81795b40ae3fc9199075bae3e83dc2d5117c899bf5b13a86e080cd8",
+  "huellas": {
+    "manifiesto": "7df1cee68d053b2bf9a63508dc34f5567bc9e8b925bfe5cfe2e2f7e964cf2047",
+    "archivos": [
+      {
+        "nombre": "mirar.sh",
+        "huella": "978418e84f7fd4af92a9fd8509ec0dce50c23b3738eea3fd31dafb4cb6642024"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:17:21.729Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "bash mirar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "model name\t: AMD Ryzen 9 8945HS w/ Radeon 780M Graphics\nTLB size\t: 3584 4K pages\npge: sí\npcid: no\ninvlpgb: no\n",
+      "errores": ""
+    }
+  ]
+}

@@ -63,7 +63,7 @@ const milEnteros: EscenarioDeListas = {
     explicacion: ([{ estado }]) => {
       const [c, cpp, java, rust] = estado.franjas;
       const nuevas = (java?.memoria.aparte ?? 0) / (java?.memoria.suelto?.bytes ?? 1);
-      return `C++ pide ${escribirNumero(pide(cpp))} bytes y Rust, ${escribirNumero(pide(rust))}: cuatro por número y poco más. Java pide ${escribirNumero(pide(java))}. Su arreglo mide lo mismo, pero guarda referencias, y cada número va en una caja de 16 bytes. Son ${escribirNumero(nuevas)} cajas y no mil, porque las de los números hasta el 127 ya estaban hechas. C es quien más pide, ${escribirNumero(pide(c))} bytes: ocho por dirección y un trozo de 32 por número. Para sumarlos, C++ trae ${contar(lineas(estado, cpp).lineas, 'línea', 'líneas')}; Java, ${lineas(estado, java).lineas}, y C, ${lineas(estado, c).lineas}.`;
+      return `C++ pide ${escribirNumero(pide(cpp))} bytes y Rust, ${escribirNumero(pide(rust))}: cuatro por número y poco más. Java pide ${escribirNumero(pide(java))}. Su array mide lo mismo, pero guarda referencias, y cada número va en una caja de 16 bytes. Son ${escribirNumero(nuevas)} cajas y no mil, porque las de los números hasta el 127 ya estaban hechas. La de C, que guarda direcciones \`void *\` para servir con cualquier tipo, es la que más pide, ${escribirNumero(pide(c))} bytes: ocho por dirección y un trozo de 32 por número. Para sumarlos, C++ trae ${contar(lineas(estado, cpp).lineas, 'línea', 'líneas')}; Java, ${lineas(estado, java).lineas}, y C, ${lineas(estado, c).lineas}.`;
     },
   },
 };
@@ -86,7 +86,7 @@ const cajasONumeros: EscenarioDeListas = {
       'Memoria, y también líneas que traer',
       'Solo memoria',
       'Solo líneas que traer',
-      'Nada: el arreglo mide lo mismo',
+      'Nada: el array mide lo mismo',
     ],
     segun: 'las-dos-historias',
     correcta: ([{ estado: con }, { estado: sin }]) => {
@@ -95,7 +95,7 @@ const cajasONumeros: EscenarioDeListas = {
       return menosMemoria ? (menosLineas ? 0 : 1) : menosLineas ? 2 : 3;
     },
     explicacion: ([{ estado: con }, { estado: sin }]) =>
-      `El arreglo ocupa lo mismo en los dos casos, porque una referencia y un \`int\` miden cuatro bytes. Lo que desaparece son las cajas: de ${escribirNumero(pide(con.franjas[0]))} bytes se pasa a ${escribirNumero(pide(sin.franjas[0]))}, y de ${lineas(con, con.franjas[0]).lineas} líneas, a ${lineas(sin, sin.franjas[0]).lineas}. Con el \`ArrayList\`, además, cada número se comprueba al sacarlo: el código compilado mira en la caja si es un \`Integer\` antes de leerlo, porque en la lista solo consta que es un objeto.`,
+      `El array ocupa lo mismo en los dos casos, porque una referencia y un \`int\` miden cuatro bytes. Lo que desaparece son las cajas: de ${escribirNumero(pide(con.franjas[0]))} bytes se pasa a ${escribirNumero(pide(sin.franjas[0]))}, y de ${lineas(con, con.franjas[0]).lineas} líneas, a ${lineas(sin, sin.franjas[0]).lineas}. Con el \`ArrayList\`, además, cada número se comprueba al sacarlo: el código compilado mira en la caja si es un \`Integer\` antes de leerlo, porque en la lista solo consta que es un objeto.`,
   },
 };
 

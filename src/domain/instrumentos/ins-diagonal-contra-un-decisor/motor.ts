@@ -4,10 +4,11 @@
  */
 import { mismoDato } from '#dominio/laboratorios/nucleo/datos.ts';
 import type { Motor } from '#dominio/laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import type { Decisor, Juicio, Programa, Respuesta, Resultado } from './decisores.ts';
 import { contrariaDe, juzgar, PACIENCIA } from './decisores.ts';
 import { examinar } from './piezas.ts';
-import { conMillares, enPalabras, tantosPasos } from './texto.ts';
+import { enPalabras, tantosPasos } from './texto.ts';
 
 export interface Configuracion {
   readonly decisor: Decisor;
@@ -53,8 +54,8 @@ export function cambiarDecisor({ decisor: antes, programa }: Configuracion, deci
 function contarResultado(resultado: Resultado): string {
   if (resultado.tipo === 'se-para') return `se para. Ha dado ${tantosPasos(resultado.pasos)}.`;
   return resultado.repite
-    ? 'vuelve a estar como antes y no se para nunca.'
-    : `no se ha parado después de ${conMillares(2 * PACIENCIA)} de pasos.`;
+    ? `en el paso ${numeroEscrito(resultado.pasos)} vuelve a estar como antes, así que no se para nunca.`
+    : `no se ha parado después de ${numeroEscrito(2 * PACIENCIA)} de pasos, y leyendo su texto se ve que no se parará.`;
 }
 
 function contarJuicio({ respuesta, deVerdad, veredicto }: Juicio): string {
@@ -95,7 +96,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
         return {
           texto:
             suceso.respuesta === null
-              ? `El decisor no ha contestado después de ${conMillares(PACIENCIA)} de pasos.`
+              ? `El decisor no ha contestado después de ${numeroEscrito(PACIENCIA)} de pasos.`
               : `El decisor contesta que ${enPalabras(suceso.respuesta.respuesta)}. Ha gastado ${tantosPasos(suceso.respuesta.pasos)}.`,
           piezas: ['respuesta'],
         };

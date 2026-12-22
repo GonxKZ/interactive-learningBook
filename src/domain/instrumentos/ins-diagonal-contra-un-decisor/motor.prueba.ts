@@ -55,8 +55,17 @@ describe('los demás decisores', () => {
     const si: Decisor = { tipo: 'siempre-si' };
     expect(historia({ decisor: si, programa: contrariaDe(si) }).textos).toEqual([
       'El decisor contesta que se para. Ha gastado 1 paso.',
-      'Al ejecutarlo de verdad, vuelve a estar como antes y no se para nunca.',
+      'Al ejecutarlo de verdad, en el paso 4 vuelve a estar como antes, así que no se para nunca.',
       'El decisor se ha equivocado. Dijo que se para, y no se para.',
+    ]);
+  });
+
+  it('el que busca repeticiones tarda lo que tarda en repetirse', () => {
+    const deSi = contrariaDe({ tipo: 'siempre-si' });
+    expect(historia({ decisor: { tipo: 'repeticion' }, programa: deSi }).textos).toEqual([
+      'El decisor contesta que no se para. Ha gastado 4 pasos.',
+      'Al ejecutarlo de verdad, en el paso 4 vuelve a estar como antes, así que no se para nunca.',
+      'El decisor ha acertado.',
     ]);
   });
 
@@ -65,7 +74,7 @@ describe('los demás decisores', () => {
     const { textos, valor } = historia({ decisor: repeticion, programa: contrariaDe(repeticion) });
     expect(textos).toEqual([
       'El decisor no ha contestado después de 1\u202f000\u202f000 de pasos.',
-      'Al ejecutarlo de verdad, no se ha parado después de 2\u202f000\u202f000 de pasos.',
+      'Al ejecutarlo de verdad, no se ha parado después de 2\u202f000\u202f000 de pasos, y leyendo su texto se ve que no se parará.',
       'El decisor no ha contestado, y tenía que contestar siempre. Tampoco sirve.',
     ]);
     expect(valor('veredicto')).toBe('no contesta');
@@ -130,8 +139,8 @@ describe('el texto del programa', () => {
 
   it('la contraria es la del capítulo', () => {
     expect(lineas(contrariaDe(deMil))).toEqual([
-      '`void contraria(void) {`',
-      '`    if (se_para(contraria) == 1)`',
+      '`void contraria(const char *programa) {`',
+      '`    if (se_para(programa, programa) == 1)`',
       '`        while (1) { }`',
       '`}`',
     ]);

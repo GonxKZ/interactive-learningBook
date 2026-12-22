@@ -24,8 +24,10 @@ export const contrariaDe = (de: Decisor): Programa => ({ tipo: 'contraria', de }
 
 export type Resultado =
   | { readonly tipo: 'se-para'; readonly pasos: number }
-  /** Se han gastado los pasos. `repite` dice si se sabe que ha vuelto a un estado anterior. */
-  | { readonly tipo: 'sigue'; readonly repite: boolean };
+  /** Se han gastado los pasos y no ha ocurrido nada que diga si acabará. */
+  | { readonly tipo: 'sigue'; readonly repite: false }
+  /** Ha vuelto a un estado anterior, y en el paso `pasos` se ha visto. No se parará nunca. */
+  | { readonly tipo: 'sigue'; readonly repite: true; readonly pasos: number };
 
 export interface Respuesta {
   readonly respuesta: 'se-para' | 'no-se-para';
@@ -36,7 +38,11 @@ export interface Respuesta {
 export const PACIENCIA = 1_000_000;
 
 const SIGUE: Resultado = { tipo: 'sigue', repite: false };
-const DA_VUELTAS: Resultado = { tipo: 'sigue', repite: true };
+/** Un `while (1) { }` está igual después de cada vuelta. Con la segunda se ve. */
+const DOS_VUELTAS = 2;
+/** Da vueltas después de haber gastado unos pasos en otra cosa. Se sabe si quedan bastantes para verlo. */
+const darVueltas = (antes: number, quedan: number): Resultado =>
+  antes + DOS_VUELTAS <= quedan ? { tipo: 'sigue', repite: true, pasos: antes + DOS_VUELTAS } : SIGUE;
 
 /** Lo que contesta un decisor cuando ya se sabe lo que verá al ejecutar el programa. */
 function responder(decisor: Decisor, ver: (pasos: number) => Resultado, quedan: number): Respuesta | null {
@@ -48,15 +54,16 @@ function responder(decisor: Decisor, ver: (pasos: number) => Resultado, quedan: 
   const visto = ver(Math.min(quedan, limite));
   if (visto.tipo === 'se-para') return { respuesta: 'se-para', pasos: visto.pasos };
   if (decisor.tipo === 'limite') return quedan < limite ? null : { respuesta: 'no-se-para', pasos: limite };
-  // Vuelve al mismo estado en el segundo paso, y ahí se entera.
-  return visto.repite ? { respuesta: 'no-se-para', pasos: 2 } : null;
+  // Se entera en el mismo paso en el que se repite.
+  return visto.repite ? { respuesta: 'no-se-para', pasos: visto.pasos } : null;
 }
 
 /** Lo que hace la contraria después de oír la respuesta, con los pasos que le quedaban al preguntar. */
 function llevarLaContraria(oida: Respuesta | null, quedan: number): Resultado {
   if (oida === null) return SIGUE;
-  if (oida.respuesta === 'se-para') return quedan > oida.pasos ? DA_VUELTAS : SIGUE;
-  const pasos = 1 + oida.pasos + 1;
+  const haberPreguntado = 1 + oida.pasos;
+  if (oida.respuesta === 'se-para') return darVueltas(haberPreguntado, quedan + 1);
+  const pasos = haberPreguntado + 1;
   return pasos <= quedan + 1 ? { tipo: 'se-para', pasos } : SIGUE;
 }
 
@@ -86,7 +93,7 @@ export function ejecutar(programa: Programa, quedan: number): Resultado {
       return pasos <= quedan ? { tipo: 'se-para', pasos } : SIGUE;
     }
     case 'da-vueltas':
-      return quedan >= 2 ? DA_VUELTAS : SIGUE;
+      return darVueltas(0, quedan);
     case 'cuenta-sin-fin':
       return SIGUE;
     case 'contraria':

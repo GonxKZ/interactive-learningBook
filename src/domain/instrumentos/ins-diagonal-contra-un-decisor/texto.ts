@@ -1,12 +1,9 @@
 /** El texto de cada programa, línea a línea, y cómo se dice lo que contesta y lo que hace cada uno. */
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import type { Decisor, Programa, Resultado } from './decisores.ts';
 
-/** «1000», «500 000», con un espacio estrecho que no se parte. */
-export const conMillares = (numero: number): string =>
-  numero < 10_000 ? String(numero) : String(numero).replace(/\B(?=(?:\d{3})+$)/gu, '\u202f');
-
 export const tantosPasos = (pasos: number): string =>
-  pasos === 1 ? '1 paso' : `${conMillares(pasos)} pasos`;
+  pasos === 1 ? '1 paso' : `${numeroEscrito(pasos)} pasos`;
 
 export const enPalabras = (respuesta: 'se-para' | 'no-se-para'): string =>
   respuesta === 'se-para' ? 'se para' : 'no se para';
@@ -23,10 +20,13 @@ export function lineasDe(programa: Programa): readonly Linea[] {
   switch (programa.tipo) {
     case 'contraria':
       return [
-        linea('void contraria(void) {', 'Empieza el programa.'),
         linea(
-          '    if (se_para(contraria) == 1)',
-          'Le pregunta al decisor qué hará ella misma. Un 1 quiere decir que se para.',
+          'void contraria(const char *programa) {',
+          'Recibe el texto de un programa. Aquí se le ha dado el suyo.',
+        ),
+        linea(
+          '    if (se_para(programa, programa) == 1)',
+          'Le pregunta al decisor qué hará ese programa con su propio texto, o sea, qué hará ella misma. Un 1 quiere decir que se para.',
         ),
         linea('        while (1) { }', 'Da vueltas sin hacer nada.'),
         CIERRA,
@@ -38,7 +38,7 @@ export function lineasDe(programa: Programa): readonly Linea[] {
         linea('    entero i = 0;', 'Guarda la cuenta.'),
         linea(
           `    while (i < ${hasta}) i = i + 1;`,
-          `Suma uno hasta llegar a ${conMillares(programa.hasta)}.`,
+          `Suma uno hasta llegar a ${numeroEscrito(programa.hasta)}.`,
         ),
         CIERRA,
       ];

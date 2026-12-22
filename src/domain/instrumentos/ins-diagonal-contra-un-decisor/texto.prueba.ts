@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Decisor, Programa } from './decisores.ts';
+import type { Decisor, Programa, Resultado } from './decisores.ts';
 import { contrariaDe } from './decisores.ts';
-import {
-  comoDecide,
-  conMillares,
-  dondeSeQueda,
-  lineasDe,
-  nombreDeDecisor,
-  nombreDePrograma,
-} from './texto.ts';
+import { comoDecide, dondeSeQueda, lineasDe, nombreDeDecisor, nombreDePrograma } from './texto.ts';
 
 const limite = (pasos: number): Decisor => ({ tipo: 'limite', pasos });
 const DECISORES: readonly Decisor[] = [
@@ -24,10 +17,6 @@ const PROGRAMAS: readonly Programa[] = [
   { tipo: 'da-vueltas' },
   { tipo: 'cuenta-sin-fin' },
 ];
-
-it('las cifras se separan desde la quinta', () => {
-  expect([9999, 10_000, 1_000_000].map(conMillares)).toEqual(['9999', '10\u202f000', '1\u202f000\u202f000']);
-});
 
 describe('cómo se llama y cómo decide cada decisor', () => {
   it('por su nombre', () => {
@@ -60,21 +49,23 @@ describe('el texto de los programas', () => {
           .join('\n'),
       ),
     ).toEqual([
-      'void contraria(void) {\n    if (se_para(contraria) == 1)\n        while (1) { }\n}',
+      'void contraria(const char *programa) {\n    if (se_para(programa, programa) == 1)\n        while (1) { }\n}',
       'void cuenta(void) {\n    entero i = 0;\n    while (i < 20000) i = i + 1;\n}',
       'void vueltas(void) {\n    while (1) { }\n}',
       'void sin_fin(void) {\n    entero i = 0;\n    while (1) i = i + 1;\n}',
     ]);
     for (const programa of PROGRAMAS) {
-      expect(lineasDe(programa)[0]?.codigo).toBe(`void ${nombreDePrograma(programa)}(void) {`);
+      expect(lineasDe(programa)[0]?.codigo).toBe(
+        `void ${nombreDePrograma(programa)}(${programa.tipo === 'contraria' ? 'const char *programa' : 'void'}) {`,
+      );
     }
   });
 
   it('cada línea dice qué hace', () => {
     expect(PROGRAMAS.map((programa) => lineasDe(programa).map(({ queHace }) => queHace))).toEqual([
       [
-        'Empieza el programa.',
-        'Le pregunta al decisor qué hará ella misma. Un 1 quiere decir que se para.',
+        'Recibe el texto de un programa. Aquí se le ha dado el suyo.',
+        'Le pregunta al decisor qué hará ese programa con su propio texto, o sea, qué hará ella misma. Un 1 quiere decir que se para.',
         'Da vueltas sin hacer nada.',
         'Aquí acaba, y el programa se para.',
       ],
@@ -95,11 +86,12 @@ describe('el texto de los programas', () => {
   });
 
   it('el que se para llega a la última línea, y el que no se queda en su bucle o esperando', () => {
-    const sigue = (repite: boolean) => ({ tipo: 'sigue', repite }) as const;
+    const seRepite: Resultado = { tipo: 'sigue', repite: true, pasos: 4 };
+    const noSeSabe: Resultado = { tipo: 'sigue', repite: false };
     expect(PROGRAMAS.map((programa) => dondeSeQueda(programa, { tipo: 'se-para', pasos: 5 }))).toEqual([
       4, 4, 3, 4,
     ]);
-    expect(PROGRAMAS.map((programa) => dondeSeQueda(programa, sigue(true)))).toEqual([3, 3, 2, 3]);
-    expect(PROGRAMAS.map((programa) => dondeSeQueda(programa, sigue(false)))).toEqual([2, 3, 2, 3]);
+    expect(PROGRAMAS.map((programa) => dondeSeQueda(programa, seRepite))).toEqual([3, 3, 2, 3]);
+    expect(PROGRAMAS.map((programa) => dondeSeQueda(programa, noSeSabe))).toEqual([2, 3, 2, 3]);
   });
 });

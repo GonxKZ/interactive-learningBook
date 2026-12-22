@@ -1,3 +1,64 @@
+struct S { int n; S &yo() &; };
+extern S s;
+template <class T> auto f(T a) -> decltype(a.n);
+f(s);
+  => sale: int
+  [Apoyar `T` sobre `S`] `T` sobre `S`. El hueco se queda con lo que hay debajo: `S`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `S`.
+  [Escribir la función que sale] Con `T = S`, los parámetros quedan así: `f(S)`.
+  [Pasar `s`] `s` llega a `S` tal como es.
+
+extern int i;
+template <class T> auto f(T a) -> decltype(a.n);
+f(i);
+  => error: Con `T = int`, `a.n` no compila, y de ahí sale lo que devuelve. `a` es de tipo `int`, y eso no tiene miembros.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, `a.n` no compila, y de ahí sale lo que devuelve. `a` es de tipo `int`, y eso no tiene miembros. Lo dice `[expr.ref]` ¶4.
+
+template <class T> typename T::tipo f(T x); struct Con { using tipo = double; };
+f(Con{});
+  => sale: double
+  [Apoyar `T` sobre `Con`] `T` sobre `Con`. El hueco se queda con lo que hay debajo: `Con`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Con`.
+  [Escribir la función que sale] Con `T = Con`, los parámetros quedan así: `f(Con)`.
+  [Pasar `Con{}`] `Con{}` llega a `Con` tal como es.
+
+extern int i;
+template <class T> typename T::tipo f(T x); struct Con { using tipo = double; };
+f(i);
+  => error: Con `T = int` la función no puede existir. `int` no es una clase, así que no tiene ningún `tipo` dentro.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int` la función no puede existir. `int` no es una clase, así que no tiene ningún `tipo` dentro. Lo dice `[temp.deduct.general]` ¶8.
+
+struct S { int n; S &yo() &; };
+extern S s;
+template <class T> typename T::tipo f(T x); struct Con { using tipo = double; };
+f(s);
+  => error: Con `T = S` la función no puede existir. `S` no tiene dentro ningún tipo que se llame `tipo`.
+  [Apoyar `T` sobre `S`] `T` sobre `S`. El hueco se queda con lo que hay debajo: `S`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `S`.
+  [Escribir la función que sale] Con `T = S` la función no puede existir. `S` no tiene dentro ningún tipo que se llame `tipo`. Lo dice `[temp.deduct.general]` ¶8.
+
+struct M { template <class Self> void yo(this Self &&self); }; extern M o; extern const M co; extern M *po;
+o.yo();
+  => sale: void
+  [Preparar la pareja `Self &&self` sobre `o`] Se pide una referencia. Se compara `Self`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `M &` en lugar de con `M`. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `Self` sobre `M &`] `Self` sobre `M &`. El hueco se queda con lo que hay debajo: `M &`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `Self`] De `Self` solo habla una pareja, y dice `M &`.
+  [Escribir la función que sale] Con `Self = M &`, los parámetros quedan así: `yo(M &)`.
+  [Pasar `o`] `M &` se liga a `o`, sin copiar nada.
+
+struct M { template <class Self> void yo(this Self &&self); }; extern M o; extern const M co; extern M *po;
+co.yo();
+  => sale: void
+  [Preparar la pareja `Self &&self` sobre `co`] Se pide una referencia. Se compara `Self`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `const M &` en lugar de con `const M`. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `Self` sobre `const M &`] `Self` sobre `const M &`. El hueco se queda con lo que hay debajo: `const M &`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `Self`] De `Self` solo habla una pareja, y dice `const M &`.
+  [Escribir la función que sale] Con `Self = const M &`, los parámetros quedan así: `yo(const M &)`.
+  [Pasar `co`] `const M &` se liga a `co`, sin copiar nada.
+
 struct M { template <class Self> void yo(this Self &&self); }; extern M o; extern const M co; extern M *po;
 std::move(o).yo();
   => sale: void
@@ -262,52 +323,3 @@ auto (&x)[3] = a;
   [Decidir `auto`] De `auto` solo habla una pareja, y dice `int`.
   [Escribir el tipo que sale] Con `auto = int`, `x` es de tipo `int (&)[3]`.
   [Pasar `a`] `int (&)[3]` se liga a `a`, sin copiar nada.
-
-extern double d;
-std::integral auto x = d;
-  => error: Los tipos se deducen, y la plantilla no los admite. No se cumple `std::integral<auto>`. `double` no es un tipo entero.
-  [Apoyar `auto` sobre `double`] `auto` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `auto`] De `auto` solo habla una pareja, y dice `double`.
-  [Comprobar `std::integral<auto>`] `std::integral<auto>`. `double` no es un tipo entero. No se cumple. Lo dice `[concepts.lang]`.
-  [Descartar `x(auto x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `std::integral<auto>`. `double` no es un tipo entero. Lo dice `[temp.constr.decl]` ¶3.
-
-std::integral auto x = 3;
-  => sale: int
-  [Apoyar `auto` sobre `int`] `auto` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `auto`] De `auto` solo habla una pareja, y dice `int`.
-  [Comprobar `std::integral<auto>`] `std::integral<auto>`. `int` es un tipo entero. Se cumple. Lo dice `[concepts.lang]`.
-  [Escribir el tipo que sale] Con `auto = int`, `x` es de tipo `int`.
-  [Pasar `3`] `3` llega a `int` tal como es.
-
-extern const int ci;
-const auto x = ci;
-  => sale: const int
-  [Preparar la pareja `const auto x` sobre `ci`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
-  [Apoyar `const auto` sobre `int`] `const auto` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `auto`] De `auto` solo habla una pareja, y dice `int`.
-  [Escribir el tipo que sale] Con `auto = int`, `x` es de tipo `const int`.
-  [Pasar `ci`] `ci` llega a `int` tal como es.
-
-extern int i;
-decltype(auto) x = i;
-  => sale: int
-  [Mirar `i`] `i` es un nombre escrito sin paréntesis. Vale el tipo con el que se declaró: `int`.
-  [Escribir el tipo de `x`] Con `decltype(auto)` no hay molde que valga: `x` es de tipo `int`, sin quitar ni poner nada. Lo dice `[dcl.type.auto.deduct]` ¶5.
-
-extern int i;
-decltype(auto) x = (i);
-  => sale: int &
-  [Mirar `(i)`] `(i)` es un lvalue de tipo `int`. Los lvalues llevan un `&`.
-  [Escribir el tipo de `x`] Con `decltype(auto)` no hay molde que valga: `x` es de tipo `int &`, sin quitar ni poner nada. Lo dice `[dcl.type.auto.deduct]` ¶5.
-
-extern int i;
-decltype(auto) x = std::move(i);
-  => sale: int &&
-  [Mirar `std::move(i)`] `std::move(i)` es un xvalue de tipo `int`. Los xvalues llevan un `&&`.
-  [Escribir el tipo de `x`] Con `decltype(auto)` no hay molde que valga: `x` es de tipo `int &&`, sin quitar ni poner nada. Lo dice `[dcl.type.auto.deduct]` ¶5.
-
-extern int i;
-decltype(auto) x = i + 1;
-  => sale: int
-  [Mirar `i + 1`] `i + 1` es un prvalue de tipo `int`. Los prvalues no llevan nada.
-  [Escribir el tipo de `x`] Con `decltype(auto)` no hay molde que valga: `x` es de tipo `int`, sin quitar ni poner nada. Lo dice `[dcl.type.auto.deduct]` ¶5.

@@ -177,7 +177,7 @@ const GRUPOS: readonly (readonly [string, readonly string[]])[] = [
   ['template <class T> void f(T &x); template <class T> void f(const T &x);', ['f(i);', 'f(ci);', 'f(3);']],
   ['template <class T> void f(T x); template <class T> void f(const T &x);', ['f(i);']],
   ['template <class T> void f(const T &x); template <class T, int N> void f(T (&x)[N]);', ['f(ca);', 'f(a);']],
-  ['template <class T> void f(const T &x); template <class T> void f(T (&x)());', ['f(g);']],
+  ['template <class T> void f(const T &x); template <class T> void f(T (&x)(double));', ['f(g);']],
   ['template <class T> void f(const T &x); template <class T> void f(T *const &x);', ['f(p);', 'f(cp);']],
   ['template <class T> void f(const T *const &x); template <class T> void f(T x);', ['f(p);', 'f(pc);']],
   ['template <class T> void f(T x); void f(int);', ['f(i);', 'f(d);', 'f<int>(i);']],

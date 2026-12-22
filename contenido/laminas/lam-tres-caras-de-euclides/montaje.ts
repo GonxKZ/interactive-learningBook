@@ -293,8 +293,8 @@ const medioAncho = (id: string): number => {
 };
 
 /**
- * Un hilo entre cada dos piezas encendidas que hacen lo mismo. Va de borde a borde y cuelga un poco, para no pasar
- * por encima de ninguna letra.
+ * Un hilo entre cada dos piezas encendidas que hacen lo mismo. Va de borde a borde pegado a la hoja, por debajo de los
+ * recortes, así que lo que haya en medio lo tapa y se sigue leyendo.
  */
 const hilosEntreIguales = (luces: ReadonlySet<string>): readonly Solido[] =>
   PAREJAS.flatMap(({ desde, hacia }) => {
@@ -304,8 +304,8 @@ const hilosEntreIguales = (luces: ReadonlySet<string>): readonly Solido[] =>
       {
         id: `igual-${desde}-${hacia}`,
         forma: 'hilo',
-        en: enLaHoja(de[0], [de[1] + medioAncho(desde), de[2]], 0.5),
-        hasta: enLaHoja(a[0], [a[1] - medioAncho(hacia), a[2]], 0.5),
+        en: enLaHoja(de[0], [de[1] + medioAncho(desde), de[2]], 0.2),
+        hasta: enLaHoja(a[0], [a[1] - medioAncho(hacia), a[2]], 0.2),
         radio: 0.08,
         arco: -1.8,
         material: 'papel',

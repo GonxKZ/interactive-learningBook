@@ -323,7 +323,8 @@ function barrera({ id, en, titulo, textos, flechas, aparte }: Sitio, estado: Est
       id: `mando-${suya}`,
       pieza: id,
       forma: 'hilo',
-      en: [x, y + (id === 'guarda-de-entrada' ? 0.3 : BARRERA.alto), z],
+      // De la esquina de abajo o del canto de arriba, para que ninguno pase por delante de una solapa.
+      en: id === 'guarda-de-entrada' ? [x + BARRERA.ancho / 2 - 0.2, y + 0.2, z] : [x, y + BARRERA.alto, z],
       hasta: centro(desde, hasta, arco),
       radio: 0.045,
       // Los que van más lejos suben más, y pasan por encima de los letreros.

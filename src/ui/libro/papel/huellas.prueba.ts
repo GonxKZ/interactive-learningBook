@@ -2,7 +2,7 @@ import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import { mesaDeCuenta } from '#aplicacion/laboratorio/_pruebas/cuenta.ts';
 import { crearReproductor, duracion } from '#aplicacion/laboratorio/reproductor.ts';
-import { huellasDe, numerosDe } from './huellas.ts';
+import { huellasDe, numerosDe, reglaDe } from './huellas.ts';
 
 describe('los números impresos en la regla', () => {
   it('van de uno en uno si caben', () => {
@@ -23,6 +23,23 @@ describe('los números impresos en la regla', () => {
     expect(numeros.length).toBeLessThanOrEqual(12);
     const huecos = numeros.slice(1).map((numero, lugar) => numero - (numeros[lugar] ?? 0));
     expect(Math.min(...huecos)).toBeGreaterThanOrEqual(total / 24);
+  });
+});
+
+describe('la regla según el sitio que tiene', () => {
+  it('lleva menos números cuanto más corta, y siempre el primero y el último', () => {
+    const enLa = (regla: string) =>
+      reglaDe(24)
+        .filter(({ reglas }) => reglas.includes(regla))
+        .map(({ numero }) => numero);
+    expect(enLa('larga')).toEqual([0, 5, 10, 15, 20, 24]);
+    expect(enLa('media')).toEqual([0, 5, 10, 15, 20, 24]);
+    expect(enLa('corta')).toEqual([0, 24]);
+    expect(reglaDe(10).filter(({ reglas }) => reglas.includes('corta'))).toEqual([
+      { numero: 0, reglas: ['larga', 'media', 'corta'] },
+      { numero: 5, reglas: ['larga', 'corta'] },
+      { numero: 10, reglas: ['larga', 'media', 'corta'] },
+    ]);
   });
 });
 

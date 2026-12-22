@@ -1,0 +1,29 @@
+{
+  "id": "tiempo-real/bloques",
+  "huella": "1ae4299580f63e0f744dc587d0aebe46cefbbd59bc05052afc0be6c33136fd56",
+  "huellas": {
+    "manifiesto": "cf12b60a5cca1e6225c9a788952575ea406133e24d528ffcd686051625555ae8",
+    "archivos": [
+      {
+        "nombre": "bloques.c",
+        "huella": "9f1a4d75e442d8d3e635b11669ff3fbc883eb9e5fb71a272e4ee689ea3aaf208"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:09:09.622Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 bloques.c -o bloques && ./bloques",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "huecos libres   los que mira la búsqueda   los que mira la bolsa\n           11                         11                       1\n          101                        101                       1\n         1001                       1001                       1\nla bolsa da 1000 bloques y después dice que no hay\n",
+      "errores": ""
+    }
+  ]
+}

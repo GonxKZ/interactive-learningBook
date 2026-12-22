@@ -194,14 +194,14 @@ test('al apostar se marca la elegida, se dice si acierta y se abre la respuesta;
 }) => {
   await abrirPractica(page, 390);
   const goto = page.locator('#prediccion-etiqueta-de-goto');
-  const opciones = goto.locator('button.ed-opcion');
+  const opciones = goto.locator('button.ed-apuesta-opcion');
   const resultado = goto.locator('[data-resultado]');
   await expect(opciones.first()).toBeEnabled();
   await expect(goto.locator('details')).not.toHaveAttribute('open');
 
   await opciones.first().click();
   await expect(opciones.first()).toHaveAttribute('aria-pressed', 'true');
-  await expect(resultado).toHaveText('No es esa: acierta «Desde cualquier punto de la función».');
+  await expect(resultado).toHaveText('No es esa. Acierta «Desde cualquier punto de la función».');
   await expect(goto.locator('details')).toHaveAttribute('open', '');
   for (const opcion of await opciones.all()) await expect(opcion).toHaveAttribute('aria-disabled', 'true');
 
@@ -211,21 +211,52 @@ test('al apostar se marca la elegida, se dice si acierta y se abre la respuesta;
   await expect(resultado).toHaveText(/^No es esa/u);
 
   // Con el teclado; aquí la buena la decide lo que escribió el programa.
-  const eco = page.locator('#prediccion-eco button.ed-opcion').nth(1);
+  const eco = page.locator('#prediccion-eco button.ed-apuesta-opcion').nth(1);
   await eco.focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#prediccion-eco [data-resultado]')).toHaveText('Aciertas.');
   await expect(eco).toBeFocused();
 });
 
+test('el resultado se lee entero junto a su lengüeta, también en un teléfono con la letra al 200 %', async ({
+  page,
+}) => {
+  for (const ancho of [320, 390, 768]) {
+    for (const letra of [100, 200]) {
+      await abrirPractica(page, ancho);
+      await page.addStyleTag({ content: `html { font-size: ${letra}% }` });
+      const goto = page.locator('#prediccion-etiqueta-de-goto');
+      await expect(goto.locator('button.ed-apuesta-opcion').first()).toBeEnabled();
+      const alto = () => page.evaluate(() => document.documentElement.scrollHeight);
+      const antes = await alto();
+      await goto.locator('button.ed-apuesta-opcion').first().click();
+      await expect(goto.locator('[data-resultado]')).toContainText('No es esa.');
+      const pisado = await goto.evaluate((suyo) => {
+        const [lengueta, resultado] = ['summary', '[data-resultado]'].map((cual) =>
+          suyo.querySelector(cual)?.getBoundingClientRect(),
+        );
+        if (lengueta === undefined || resultado === undefined) return 'falta uno de los dos';
+        const aLoAncho = Math.min(lengueta.right, resultado.right) - Math.max(lengueta.left, resultado.left);
+        const aLoAlto = Math.min(lengueta.bottom, resultado.bottom) - Math.max(lengueta.top, resultado.top);
+        return aLoAncho > 0 && aLoAlto > 0 ? 'se pisan' : null;
+      });
+      const donde = `a ${String(ancho)} px, con la letra al ${String(letra)} %`;
+      expect(pisado, donde).toBeNull();
+      expect(await alto(), `al apostar no se mueve nada ${donde}`).toBe(antes);
+    }
+  }
+});
+
 test('al imprimir, la respuesta sale abierta y con su rótulo', async ({ page }) => {
   await abrirPractica(page, 768);
   await page.emulateMedia({ media: 'print' });
   const respuesta = page.locator('#prediccion-etiqueta-de-goto details');
-  await expect(respuesta.locator('p').last()).toBeVisible();
-  expect(await respuesta.locator('summary').innerText()).toBe('Respuesta');
+  const explicacion = respuesta.getByText('Las etiquetas son lo único');
+  await expect(explicacion).toBeVisible();
+  await expect(respuesta.getByRole('button')).toBeHidden();
+  expect(await respuesta.locator('summary').innerText()).toBe('La respuesta');
   await page.emulateMedia({ media: 'screen' });
-  await expect(respuesta.locator('p').last()).toBeHidden();
+  await expect(explicacion).toBeHidden();
 });
 
 test('una tabla se ordena por cualquier columna y vuelve al orden en que se escribió', async ({ page }) => {
@@ -286,6 +317,179 @@ test('una tabla ancha se desplaza dentro de su marco con la primera columna quie
   await expect(marco).not.toHaveAttribute('role');
 });
 
+test.describe('una tabla que se toca', () => {
+  const tocable = (pagina: Page) => pagina.locator('ed-comparativa').nth(2);
+  const papel = (pagina: Page) => pagina.locator('.ed-papel:popover-open');
+
+  test('el papel sale pegado a su fila, sin taparla ni salirse, y se recoge de cuatro maneras', async ({
+    page,
+  }) => {
+    for (const ancho of ANCHOS) {
+      await abrirPractica(page, ancho);
+      const fila = tocable(page).locator('tbody tr').first();
+      await fila.scrollIntoViewIfNeeded();
+      await fila.locator('th').click();
+      await expect(papel(page)).toContainText('Una variable de un bloque');
+      await page.waitForFunction(() => document.getAnimations().length === 0);
+      const [caja, suya] = [await papel(page).boundingBox(), await fila.boundingBox()];
+      if (caja === null || suya === null) throw new Error('El papel o su fila no se ven');
+      expect(caja.x, `${ancho}`).toBeGreaterThanOrEqual(0);
+      expect(caja.x + caja.width, `${ancho}`).toBeLessThanOrEqual(ancho);
+      expect(caja.y, `${ancho}`).toBeGreaterThanOrEqual(0);
+      expect(caja.y + caja.height, `${ancho}`).toBeLessThanOrEqual(800);
+      expect(caja.y >= suya.y + suya.height || caja.y + caja.height <= suya.y, `${ancho}`).toBe(true);
+      await expect(fila).toHaveAttribute('data-tocada', '');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(ancho);
+
+      await fila.locator('th').click();
+      await expect(papel(page)).toHaveCount(0);
+      await expect(fila).not.toHaveAttribute('data-tocada');
+    }
+    const boton = tocable(page).getByRole('button', { name: 'Una variable de un bloque' }).first();
+    await boton.click();
+    await boton.click();
+    await expect(papel(page)).toHaveCount(0);
+    await boton.click();
+    await page.keyboard.press('Escape');
+    await expect(papel(page)).toHaveCount(0);
+    await boton.click();
+    await page.mouse.click(2, 2);
+    await expect(papel(page)).toHaveCount(0);
+  });
+
+  test('con el teclado se abre, se lee, se sigue una relación y se vuelve a la tabla', async ({ page }) => {
+    await abrirPractica(page);
+    const boton = tocable(page).locator('tbody .ed-toca').first();
+    await boton.focus();
+    await page.keyboard.press('Enter');
+    await expect(papel(page).locator('.ed-papel-titulo')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(papel(page).locator('.ed-papel-enlace').first()).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(papel(page)).toHaveCount(1);
+    await expect(papel(page).locator('.ed-papel-titulo')).toHaveText('Lo que devuelve malloc');
+    await expect(papel(page).locator('.ed-papel-titulo')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(papel(page)).toHaveCount(0);
+    await expect(boton).toBeFocused();
+  });
+
+  test('las flechas pasan a la celda de al lado, y si hay un papel abierto se abre el de esa', async ({
+    page,
+  }) => {
+    await abrirPractica(page);
+    const botones = tocable(page).locator('tbody .ed-toca');
+    const titulo = papel(page).locator('.ed-papel-titulo');
+    await botones.first().focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(botones.nth(1)).toBeFocused();
+    await expect(papel(page)).toHaveCount(0);
+    // En el borde de la tabla no hay adónde ir.
+    await page.keyboard.press('ArrowRight');
+    await expect(botones.nth(1)).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(titulo).toHaveText('Una variable de un bloque: Cuándo acaba');
+    await page.keyboard.press('ArrowDown');
+    await expect(titulo).toHaveText('Lo que devuelve malloc: Cuándo acaba');
+    await expect(titulo).toBeFocused();
+    await expect(papel(page)).toHaveCount(1);
+    await page.keyboard.press('ArrowLeft');
+    await expect(titulo).toHaveText('Lo que devuelve malloc');
+    await page.keyboard.press('Escape');
+    await expect(botones.nth(2)).toBeFocused();
+  });
+
+  test('el papel no tapa las filas que se encienden con él, si cabe en otro lado', async ({ page }) => {
+    await abrirPractica(page);
+    const fila = tocable(page).locator('tbody tr').first();
+    await fila.scrollIntoViewIfNeeded();
+    await fila.locator('th').click();
+    await page.waitForFunction(() => document.getAnimations().length === 0);
+    const caja = await papel(page).boundingBox();
+    if (caja === null) throw new Error('El papel no se ve');
+    for (const vecina of await tocable(page).locator('[data-vecina]').all()) {
+      const suya = await vecina.boundingBox();
+      if (suya === null) throw new Error('No se ve lo que se ha encendido');
+      expect(caja.y >= suya.y + suya.height || caja.y + caja.height <= suya.y).toBe(true);
+    }
+  });
+
+  test('una celda con su papel se enciende sola, y se encienden las que se relacionan con ella', async ({
+    page,
+  }) => {
+    await abrirPractica(page);
+    const [primera, segunda] = [
+      tocable(page).locator('tbody tr').first(),
+      tocable(page).locator('tbody tr').nth(1),
+    ];
+    await segunda.locator('td').click();
+    await expect(papel(page).locator('.ed-papel-titulo')).toHaveText('Lo que devuelve malloc: Cuándo acaba');
+    await expect(segunda.locator('td')).toHaveAttribute('data-tocada', '');
+    await expect(segunda).not.toHaveAttribute('data-tocada');
+    await expect(primera).toHaveAttribute('data-vecina', '');
+  });
+
+  test('la primera columna, que no se mueve, no tapa la celda que se abre', async ({ page }) => {
+    await abrirPractica(page, 320);
+    const tabla = tocable(page);
+    const marco = tabla.locator('.ed-comparativa-marco');
+    const [fija, celda] = [tabla.locator('tbody th').first(), tabla.locator('tbody td').first()];
+    await celda.evaluate((suya) => (suya.style.minWidth = '40rem'));
+    const tapado = async () => {
+      const [una, otra] = [await fija.boundingBox(), await celda.boundingBox()];
+      if (una === null || otra === null) throw new Error('No se ven las celdas');
+      return una.x + una.width - otra.x;
+    };
+    for (const abrir of ['click', 'focus'] as const) {
+      await marco.evaluate((suyo) => (suyo.scrollLeft = 90));
+      expect(await tapado(), abrir).toBeGreaterThan(80);
+      await celda.locator('.ed-toca').evaluate((boton, como) => {
+        if (boton instanceof HTMLElement) boton[como]();
+      }, abrir);
+      expect(await tapado(), abrir).toBeLessThanOrEqual(1);
+      await page.keyboard.press('Escape');
+    }
+  });
+
+  test('impresa, los papeles salen debajo de la tabla y en orden', async ({ page }) => {
+    await abrirPractica(page);
+    await page.emulateMedia({ media: 'print' });
+    const marco = await tocable(page).locator('.ed-comparativa-marco').boundingBox();
+    let suelo = (marco?.y ?? 0) + (marco?.height ?? 0);
+    for (const suyo of await tocable(page).locator('.ed-papel').all()) {
+      await expect(suyo).toBeVisible();
+      const caja = await suyo.boundingBox();
+      expect(caja?.y).toBeGreaterThanOrEqual(suelo);
+      suelo = (caja?.y ?? 0) + (caja?.height ?? 0);
+    }
+  });
+
+  test('sin JavaScript también se abre, y con él abierto no hay fallos de accesibilidad', async ({
+    page,
+    browser,
+  }) => {
+    for (const tema of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: tema });
+      for (const ancho of [320, 1024]) {
+        await abrirPractica(page, ancho);
+        await tocable(page).locator('tbody .ed-toca').first().click();
+        await page.waitForFunction(() => document.getAnimations().length === 0);
+        const { violations } = await new AxeBuilder({ page })
+          .disableRules(['html-has-lang', 'page-has-heading-one'])
+          .analyze();
+        expect(violations, `${tema}, ${ancho}`).toEqual([]);
+      }
+    }
+    const quieto = await browser.newContext({ javaScriptEnabled: false });
+    const sola = await quieto.newPage();
+    await sola.setContent(practica);
+    await tocable(sola).locator('tbody .ed-toca').first().click();
+    await expect(tocable(sola).locator('.ed-papel').first()).toBeVisible();
+    await quieto.close();
+  });
+});
+
 test('las predicciones y las tablas, sin fallos de accesibilidad antes y después de usarlas', async ({
   page,
 }) => {
@@ -298,7 +502,7 @@ test('las predicciones y las tablas, sin fallos de accesibilidad antes y despué
       await abrirPractica(page, ancho);
       expect(await revisar(), `${tema}, ${ancho}, en reposo`).toEqual([]);
       for (const prediccion of await page.locator('ed-predice').all())
-        await prediccion.locator('button.ed-opcion').first().click();
+        await prediccion.locator('button.ed-apuesta-opcion').first().click();
       await page
         .locator('ed-comparativa')
         .nth(1)

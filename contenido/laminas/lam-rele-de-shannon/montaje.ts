@@ -54,6 +54,8 @@ const BISAGRA: V3 = [-18, 21, 0];
 const LARGO = 32;
 const GRUESO = 0.8;
 const GRADOS = 3;
+/** A qué altura cuelga el muelle. */
+const PERCHA = BISAGRA[1] + 11;
 
 /** Cuánto sube, desde la bisagra, el punto de la lámina que está a esa distancia de ella. */
 const subeA = (distancia: number, grados: number): number =>
@@ -65,11 +67,11 @@ const inclinacion = (bajada: number): number => GRADOS * (1 - 2 * bajada);
 const CIMA = subeA(-BISAGRA[0], -GRADOS);
 const VUELTAS = 14;
 
-const DEL_NUCLEO: DeQuien = { pieza: 'nucleo', aparte: [0, 16, 0], turno: 0.5 };
+const DEL_NUCLEO: DeQuien = { pieza: 'nucleo', aparte: [0, 8, 0], turno: 0.5 };
 const DE_LA_BOBINA: DeQuien = { pieza: 'bobina' };
-const DEL_QUE_MANDA: DeQuien = { pieza: 'circuito-que-manda', aparte: [0, 0, 8], turno: 0.8 };
-const DE_LA_LAMINA: DeQuien = { pieza: 'lamina-movil', aparte: [0, 26, 0], turno: 0.25 };
-const DEL_MUELLE: DeQuien = { pieza: 'muelle', aparte: [0, 34, 0], turno: 0 };
+const DEL_QUE_MANDA: DeQuien = { pieza: 'circuito-que-manda', aparte: [0, 0, 4], turno: 0.8 };
+const DE_LA_LAMINA: DeQuien = { pieza: 'lamina-movil', aparte: [0, 14, 0], turno: 0.25 };
+const DEL_MUELLE: DeQuien = { pieza: 'muelle', aparte: [-7, 14, 0], turno: 0 };
 
 const FIJOS: readonly Solido[] = [
   { id: 'peana', forma: 'caja', en: [2, 0, 4], mide: [58, BASE, 36], material: 'plastico', tono: -0.4 },
@@ -84,16 +86,16 @@ const FIJOS: readonly Solido[] = [
     ...DEL_MUELLE,
     id: 'percha',
     forma: 'caja',
-    en: [BISAGRA[0], BISAGRA[1] + 2, -4.6],
-    mide: [2, 13, 2],
+    en: [BISAGRA[0], BASE, -5],
+    mide: [2, PERCHA - BASE, 2],
     material: 'aluminio',
   },
   {
     ...DEL_MUELLE,
     id: 'percha-brazo',
     forma: 'caja',
-    en: [-14, BISAGRA[1] + 14, -2.4],
-    mide: [10, 1, 6.4],
+    en: [-14, PERCHA, -2.4],
+    mide: [10, 1, 7.2],
     material: 'aluminio',
   },
   {
@@ -210,7 +212,7 @@ const POR_ESPIRA = 8;
 
 /** El muelle, enroscado entre la percha y la lámina: se estira cuando ella baja. */
 function muelle(abajo: number): readonly Solido[] {
-  const [x, arriba] = [-10, BISAGRA[1] + 14];
+  const [x, arriba] = [-10, PERCHA];
   const trozos = ESPIRAS * POR_ESPIRA;
   const punto = (i: number): V3 => {
     const angulo = (2 * Math.PI * i) / POR_ESPIRA;
@@ -264,7 +266,7 @@ function contacto(cual: 'reposo' | 'trabajo', toca: boolean): readonly Solido[] 
   const arriba = cual === 'reposo';
   const quien: DeQuien = {
     pieza: `contacto-de-${cual}`,
-    aparte: [10, arriba ? 10 : 0, 0],
+    aparte: [6, arriba ? 5 : 0, 0],
     turno: arriba ? 0.6 : 0.7,
   };
   const altura = arriba ? subeA(LARGO - 1.6, GRADOS) + GRUESO : subeA(LARGO - 1.6, -GRADOS) - 1.1;
@@ -315,7 +317,7 @@ export function montaje(estado: Estado): Montaje {
   const toca = contactoQueToca(estado);
   return {
     metros: 1e-3,
-    pose: { mira: [2, 13, 3], distancia: 86, grados: -24, altura: 26 },
+    pose: { mira: [3, 15.1, 1.8], distancia: 147, grados: -24, altura: 26 },
     solidos: [
       ...FIJOS,
       ...queManda(estado),

@@ -43,9 +43,9 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
 
 type Apartado = Pick<Solido, 'aparte' | 'turno'>;
 
-const METAL: Apartado = { aparte: [0, 15, 0], turno: 0 };
-const MANDOS: Apartado = { aparte: [0, 9, 0], turno: 0.3 };
-const OXIDO: Apartado = { aparte: [0, 4.5, 0], turno: 0.6 };
+const METAL: Apartado = { aparte: [0, 11, 0], turno: 0 };
+const MANDOS: Apartado = { aparte: [0, 6.5, 0], turno: 0.3 };
+const OXIDO: Apartado = { aparte: [0, 3.2, 0], turno: 0.6 };
 const CANAL: Apartado = { aparte: [0, 1.6, 0], turno: 0.9 };
 
 const SUPERFICIE = 5;
@@ -128,7 +128,7 @@ function transistor({ id, z, mando, canal, fuente, drenador }: Transistor): read
       mide: [31, 3.02, 12.5],
       material: 'silicio',
       tono: -tono * 0.4,
-      impresos: [{ texto: id === 'pmos' ? 'pMOS' : 'nMOS', en: [0, z < 0 ? -5.5 : 5.5], cuerpo: 1.2 }],
+      impresos: [{ texto: id === 'pmos' ? 'pMOS' : 'nMOS', en: [-10, 5.5], cuerpo: 1.2 }],
     },
     zona('fuente', -EXTREMO, fuente),
     zona('drenador', EXTREMO, drenador),
@@ -197,7 +197,7 @@ export function montaje(estado: Estado): Montaje {
   const { entrada, canalP, canalN, salida } = estado;
   return {
     metros: 1e-8,
-    pose: { mira: [0, 7, 0], distancia: 92, grados: -28, altura: 42 },
+    pose: { mira: [1.8, 8.5, -0.4], distancia: 138, grados: -28, altura: 42 },
     solidos: [
       OBLEA,
       ...transistor({

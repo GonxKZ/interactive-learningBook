@@ -60,6 +60,32 @@ describe('cargar la biblioteca desde la instantánea', () => {
     expect(biblioteca.sinFicha).not.toContain('parcial-y');
   });
 
+  const PARA_DOS_HITOS = {
+    id: ['ms-1990-abierto', 'ms-2026-origen'],
+    campo: 'era',
+    clase: 'errata',
+    dice: 'La misma era',
+    debeDecir: 'Otra era',
+    motivo: 'La era se llama así.',
+    fuentes: [],
+  };
+
+  it('una fila de correcciones vale para varios elementos que se corrigen por lo mismo', async () => {
+    const hitos = DATOS.hitos.map((hito) => ({ ...hito, era: PARA_DOS_HITOS.dice }));
+    const { ruta, escribir } = await preparar({ ...DATOS, hitos });
+    await escribir('datos/correcciones/grafo.json', JSON.stringify([PARA_DOS_HITOS]));
+    const { hipergrafo, correcciones } = await cargarBiblioteca(ruta);
+    expect(hipergrafo.hitos.map((hito) => hito.era)).toEqual(['Otra era', 'Otra era']);
+    expect([...correcciones.keys()]).toEqual(PARA_DOS_HITOS.id);
+  });
+
+  it('para un solo elemento no hace falta una lista', async () => {
+    const { ruta, escribir } = await preparar(DATOS);
+    const fila = { ...PARA_DOS_HITOS, id: ['ms-1990-abierto'] };
+    await escribir('datos/correcciones/grafo.json', JSON.stringify([fila]));
+    expect((await problemasAlCargar(ruta)).join()).toContain('datos/correcciones/grafo.json');
+  });
+
   it('sin instantánea no abre', async () => {
     const { ruta } = await preparar(null);
     expect(await problemasAlCargar(ruta)).toEqual(['Falta datos/instantanea/sello.json.']);

@@ -1,0 +1,705 @@
+Una función recibe dos punteros. Por el primero escribe un 1, por el segundo un 0, y devuelve lo que haya en el primero.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/supone" archivo="supone.c" />
+
+`main` le pasa dos veces la dirección de `x`. Como el segundo parámetro es un `float *`, esa dirección lleva delante un *molde* (en inglés, *cast*), que es el tipo escrito entre paréntesis. El molde no cambia la dirección ni toca los cuatro bytes de `x`. Le dice al compilador con qué tipo los tiene que mirar a partir de ahí.
+
+La segunda escritura deja a cero los cuatro bytes, porque el `0.0f` se guarda con todos los bits a cero, igual que el 0 de un `int` (<C id="coma-flotante">Números con coma</C>). Con GCC y sin optimizar, la función devuelve ese cero.
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/supone" paso="gcc-o0" />
+
+El mismo archivo, compilado con `-O2`:
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/supone" paso="gcc-o2" />
+
+`x` vale 0, y una función cuya última línea lee `x` dice que vale 1. Clang 21 hace lo mismo, y empieza antes, con `-O1`.
+
+<Predice id="de-donde-sale-el-uno" pregunta="Cuando `f` termina, en `x` hay un 0. ¿De dónde ha sacado el 1 que devuelve?">
+  <Opcion>De `x`, que leyó antes de que llegara el 0</Opcion>
+  <Opcion>De una copia de `x` que hizo el molde</Opcion>
+  <Opcion correcta>De ningún sitio de la memoria</Opcion>
+  <Respuesta>
+
+  El 1 está escrito en el propio programa. En la versión optimizada no queda ninguna instrucción que lea la memoria. La que prepara el resultado es `mov eax,0x1`, que pone un 1 en el registro donde se devuelven los enteros.
+
+  </Respuesta>
+</Predice>
+
+## De `return *entero` a la máquina
+
+<Desarrolla tema="el-programa-que-cambia" />
+
+Esto es lo que GCC escribe para `f` con `-O2`.
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/supone-por-dentro" paso="ensamblador-o2" />
+
+`rdi` es el primer puntero y `rsi` el segundo. La `endbr64` del principio es una marca de seguridad de x86-64 y no toca ningún dato. Lo demás son las dos escrituras, el 1 que se devuelve y la vuelta. La lectura de `*entero` que pide la última línea del texto en C no está.
+
+Estos rayos X enseñan la misma función con Clang, desde el código hasta los bytes. Señala la última línea y sigue lo que sale de ella en cada capa.
+
+<RayosX id="rx-el-compilador-supone-que-no" />
+
+Sin optimizar, `return *entero;` se convierte en una lectura. Con `-O2`, ya en la <T id="representacion-intermedia" adelanto="el lenguaje propio en el que el compilador reescribe el programa para trabajar con él">representación intermedia</T> se ha quedado en `ret i32 1`. Las dos escrituras llevan allí una etiqueta, `!tbaa`, que apunta a una ficha con el tipo del acceso, `"int"` en una y `"float"` en la otra. El compilador ha comparado las dos fichas y ha decidido que leer estaba de más.
+
+## Lo que el comité prefirió no tener en cuenta
+
+<Desarrolla tema="por-que-existe-la-regla" />
+
+Ponte en el lugar del compilador. Acabas de traducir una escritura en `*a`, detrás viene otra en `*b`, y después alguien quiere leer `*a`. Si los dos punteros llevan al mismo sitio, hay <T id="aliasing">aliasing</T> y tienes que volver a leer. Si no, ya sabes la respuesta y te ahorras el viaje a la memoria. Lo normal es lo segundo, pero desde dentro de la función no se ve de dónde vienen los punteros. Sin más información habría que suponer lo peor después de cada escritura, en cada función del programa.
+
+Nuestra función da un dato más. Si sus dos parámetros fueran `int *`, llamarla con la misma dirección repetida sería correcto y la segunda lectura haría falta. Pero el segundo es un `float *`, y para que un `float *` lleve a un `int` alguien ha tenido que cambiarle el tipo a la dirección. En `main` lo hicimos con un molde, y también pasa sin ninguno cuando la dirección se guarda antes en un `void *`, que se convierte solo. El comité que redactaba la primera norma de C, en los años ochenta, tuvo que elegir entre frenar todas las funciones como esta, por si alguien había hecho ese cambio, o no contar con él. Decidió no contar con él, y en el documento donde explicó sus motivos llama a esos casos «posibilidades tan dudosas» <F id="04-especificacion-2003-wg14-c99-rationale" en="§6.5, pág. 60" />.
+
+De ahí sale una regla sobre los programas y, de la regla, un permiso para los compiladores. La norma dice con qué tipos se puede acceder a cada objeto. El compilador lee la misma lista al revés. Si ve dos accesos con tipos que no podrían llegar al mismo objeto sin saltársela, da por hecho que son objetos distintos. A esa suposición la llamamos <Define id="aliasing-estricto">aliasing estricto</Define>, en inglés *strict aliasing*, y a la técnica que la usa, *type-based alias analysis*, de donde vienen las siglas `tbaa` que acabas de ver.
+
+En nuestro programa, el molde fabrica justo una de esas posibilidades dudosas. <Epi c="norma">Escribir un `float` donde hay un `int` declarado es <T id="comportamiento-indefinido" adelanto="lo que la norma deja sin definir, de modo que el compilador puede suponer que no ocurre y el programa puede hacer cualquier cosa">comportamiento indefinido</T></Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 7" />. El compilador ha supuesto que no lo habías hecho.
+
+### Un bucle de ceros que acaba en `memset`
+
+<Desarrolla tema="el-memset-de-lattner" />
+
+Ahorrarse una lectura parece poca cosa para tanto lío. Dentro de un bucle se nota más. Una pista de audio es aquí un puntero a sus muestras y la cuenta de cuántas hay, y `silenciar` las pone todas a cero.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/ceros" archivo="pista.h" />
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/ceros" archivo="pista.c" />
+
+Con `-O2`, el bucle desaparece.
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/ceros" paso="con-regla" />
+
+La función lee `cuantas` y, si no es mayor que cero, vuelve. Si lo es, lee `muestras`, multiplica la cuenta por cuatro desplazándola dos bits y salta a `memset`, la función de la biblioteca que rellena memoria. La línea que empieza por `R_X86_64` es un apunte para el enlazador. Cada dato de la pista se ha leído una sola vez. Chris Lattner, que empezó <Hito id="ms-2004-llvm-framework">LLVM</Hito>, ponía en 2011 el paso de un bucle de ceros a `memset` como muestra de lo que se gana con la regla <F id="04-guia_curso-2011-lattner-ub" en="Violating Type Rules" />.
+
+La suposición se puede apagar con la opción `-fno-strict-aliasing`, y entonces GCC tiene que traducir el bucle sin fiarse de los tipos.
+
+<Predice id="lecturas-por-cero" pregunta="Con `-O2 -fno-strict-aliasing`, ¿cuántas veces lee la pista por cada cero que escribe?">
+  <Opcion>Ninguna, porque lee los dos datos antes de empezar el bucle</Opcion>
+  <Opcion>Una</Opcion>
+  <Opcion correcta>Dos</Opcion>
+  <Respuesta>
+
+  GCC vuelve a leer `muestras` para saber dónde escribe y `cuantas` para saber si ha terminado.
+
+  <Salida ejemplo="tipo-efectivo-y-aliasing/ceros" paso="sin-regla" />
+
+  El bucle va de la línea `20` a la `31`. Los `nop` de antes no hacen nada y están para que empiece en una dirección múltiplo de 16. La primera de sus instrucciones lee `muestras`, y el `cmp` de la línea `2e` lee `cuantas`.
+
+  </Respuesta>
+</Predice>
+
+GCC se cubre por si `muestras` apunta a la propia pista. Nadie escribiría eso sin querer, así que lo hemos escrito queriendo. Este programa dice que hay seis muestras y que empiezan donde está guardado el 6.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/ceros" archivo="encima.c" />
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/ceros" paso="encima" />
+
+Sin la regla, el primer cero cae encima de `cuantas`. Al ir a dar la segunda vuelta, el bucle lee que ya no queda ninguna y se para. Con la regla, la cuenta se leyó antes de escribir nada, y `memset` sigue adelante y borra lo que había detrás de la pista. Ninguno de los dos compiladores contaba con ello, porque las escrituras son de `float` y en la pista solo hay un `int` y un puntero.
+
+## La memoria no lleva escrito de qué tipo es
+
+<Desarrolla tema="tipo-efectivo" />
+
+Para decir que un acceso está mal hace falta saber de qué tipo es el <T id="objeto">objeto</T> al que llega. Con `int x` está claro. Con la memoria que da `malloc` no lo está, porque llega sin declarar, sirve para lo que haga falta y se puede reutilizar para otra cosa.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/reutilizar" archivo="reutilizar.c" />
+
+En los mismos cuatro bytes hay un `int`, luego un `float` y por último un `unsigned` que ha llegado copiado byte a byte. El programa es correcto. Para poder decirlo, C99 introdujo una idea <F id="04-paper-2016-memarian-pldi-2016" en="§2.6" /> que <Hito id="ms-2024-c99-c11-c23-evolution">las ediciones siguientes de la norma</Hito> han conservado. Cada vez que se accede al valor de un objeto, el objeto tiene un <Define id="tipo-efectivo">tipo efectivo</Define>, *effective type*, que se decide así <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 6" />:
+
+- Si el objeto se declaró, es el tipo de su declaración, y ya no cambia.
+- Si no se declaró, como la memoria de `malloc`, es el de la última escritura. Escribir un `float` hace que ahí haya un `float` hasta que alguien escriba otra cosa.
+- Si lo que se hizo fue copiar con `memcpy` o `memmove`, o byte a byte como un array de caracteres, la copia trae también el tipo efectivo del objeto del que salieron los bytes.
+- Y si no ha escrito nadie, vale el tipo de la expresión con la que se accede.
+
+El tipo efectivo es una cuenta que lleva la norma sobre lo que ha ido haciendo el programa. En la memoria no queda ni rastro de ella, y por eso el programa no puede preguntar por el tipo de unos bytes. Aquí puedes ver esa cuenta llevada paso a paso.
+
+<Instrumento id="ins-tipo-efectivo" escena="pedida" />
+
+Fíjate en que los bytes y el tipo van por separado. Los bytes cambian con cada escritura, y la etiqueta también, pero al leer el mismo sitio con otro tipo los bytes siguen siendo los mismos y el acceso pasa a estar prohibido. En la escena «Una variable declarada no cambia», la misma escritura que era legal sobre memoria de `malloc` rompe la regla, porque el tipo de una variable no se mueve de su declaración. En la de `memcpy` se rompe con la lectura de después.
+
+<Nota titulo="Escribir un byte no cambia el tipo">
+
+Una escritura hecha con un tipo carácter, como `unsigned char`, es la excepción de la segunda regla. Si en memoria de `malloc` hay un `int` y cambias uno de sus bytes a través de un `unsigned char *`, sigue habiendo un `int`, con otro valor <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 6" />.
+
+</Nota>
+
+## Con qué tipos se puede llegar a un objeto
+
+<Desarrolla tema="accesos-permitidos" />
+
+La lista de la norma es corta. Al valor de un objeto solo se accede con una expresión de uno de estos tipos <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 7" />:
+
+- Uno *compatible* con su tipo efectivo. Casi siempre es el mismo, y hay algunas parejas más, como una enumeración y el tipo entero con el que se guarda.
+- Ese mismo tipo con `const` o `volatile` delante.
+- El mismo tipo entero con signo o sin él. Un `int` se puede leer como `unsigned`.
+- Una `struct`, un array o una unión que contenga alguno de los anteriores.
+- Un tipo carácter.
+
+Una nota al pie dice para qué está la lista, y no habla de seguridad ni de estilo. Es «para especificar las circunstancias en las que un objeto puede o no tener alias» <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, nota 85" />. La `struct` está en ella porque una función puede recibir la dirección de un `struct pista` y la de su miembro `cuantas`, y ahí no hay molde ni nada raro, y los dos punteros se pisan. Las variantes con signo, sin signo y `const` están porque guardan los números igual, o casi siempre igual, y se mezclan a diario <F id="04-especificacion-2003-wg14-c99-rationale" en="§6.5, págs. 60 y 61" />.
+
+<Lamina id="lam-quien-puede-leer-este-objeto" />
+
+Los dos accesos de este programa están en la lista, uno por el signo y el otro porque `struct ficha` contiene un `int`. El compilador tiene que volver a leer en los dos.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/permitidos" archivo="permitidos.c" />
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/permitidos" paso="ejecutar" />
+
+En la lista no aparece el tamaño. Esta función es la del principio con otros dos tipos, `long` y `long long`, que en esta máquina son enteros con signo de 64 bits, idénticos en todo.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/largos" archivo="largos.c" />
+
+<Predice
+  id="dos-enteros-iguales"
+  pregunta="Compilado con `-O2 -Wall -Wextra`, ¿qué devuelve `f`?"
+  ejemplo="tipo-efectivo-y-aliasing/largos"
+  paso="gcc-o2"
+>
+  <Opcion salida="f devuelve 2">2, el que se escribió después</Opcion>
+  <Opcion salida="f devuelve 1">1, el que se escribió primero</Opcion>
+  <Opcion>No compila sin quejarse</Opcion>
+  <Respuesta>
+
+  Para la norma son dos tipos distintos, aunque en x86-64 midan y signifiquen lo mismo. Ni GCC ni Clang avisan.
+
+  <Salida ejemplo="tipo-efectivo-y-aliasing/largos" paso="gcc-o2" />
+
+  </Respuesta>
+</Predice>
+
+Con `long` y `long long` es fácil equivocarse, porque `int64_t` es otro nombre de `long` en esta máquina y puede serlo de `long long` en otra. Un molde entre `int64_t *` y `long long *` puede funcionar durante años en un sistema y romperse en el siguiente.
+
+### Dos `struct` con los mismos campos
+
+Con las `struct` hay una zona en la que la letra de la norma y los compiladores no se ponen de acuerdo. `punto` y `pixel` están declaradas con los mismos campos.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/hermanas" archivo="hermanas.c" />
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/hermanas" paso="gcc-o2" />
+
+Las dos funciones escriben en el mismo `int`. La segunda pasa por un `int *` y relee. La primera escribe `b->x` y se queda con el 1, y Clang hace lo mismo. Si lees la lista al pie de la letra, `a->x` es una expresión de tipo `int` que llega a un `int`, así que el acceso estaría permitido. Los compiladores entienden otra cosa. Para ellos, al escribir `b->x` estás diciendo que en esa dirección hay un `struct pixel` entero, y como lo que hay es un `struct punto`, descartan que coincidan.
+
+No eres el único que no lo ve claro. En 2013, un grupo de Cambridge preguntó a expertos en C qué significaban de verdad los rincones del lenguaje. La pregunta sobre los tipos efectivos fue la única de aquella primera encuesta que tuvo respuesta unánime, y la respuesta fue «no lo sé» <F id="04-paper-2016-memarian-pldi-2016" en="§2.6" />.
+
+Hay una manera de compartir campos que no depende de interpretaciones. Consiste en meter una `struct` dentro de la otra.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/hermanas" archivo="comun.c" />
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/hermanas" paso="comun" />
+
+Ahora en la dirección de `p` hay a la vez un `struct pixel` y un `struct punto`, el que es su primer miembro, y <Epi c="norma">un puntero a una `struct`, convertido al tipo adecuado, apunta a su primer miembro</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 17" />. Los dos accesos llegan a algo que existe.
+
+## Cómo decide el compilador en cada escritura
+
+<Desarrolla tema="aliasing-estricto" />
+
+Con la lista delante, ya puedes hacer las mismas cuentas que el compilador. Mientras traduce una función, lleva apuntado lo que sabe de la memoria. Después de `*a = 1` se apunta que `*a` vale 1. Cada vez que aparece una escritura por otro puntero se pregunta si ha podido caer en el mismo sitio. Si la respuesta es que sí, o que no se puede saber, tacha el apunte. Cuando alguien lee `*a`, mira si el apunte sigue en pie.
+
+<Instrumento id="ins-el-compilador-supone" escena="float" />
+
+Avanza las cuatro sentencias con el `float`. La nota sobrevive a la segunda escritura, y por eso la última línea no necesita la memoria. Cambia ahora el tipo por `unsigned` y repite. La nota se borra, porque con un `unsigned` sí se puede llegar a un `int`.
+
+Hay catorce tipos para probar. Lo que decide el instrumento coincide con lo que hicieron GCC 15.2 y Clang 21 con cada uno de ellos, así que también sirve para apostar antes de compilar. De ese apunte salen otras cosas además de la lectura que nos ahorramos. Si dentro de un bucle nada puede tocar un valor, se lee una vez antes de empezar. Si una escritura no la va a leer nadie, se quita. La segunda es peligrosa, y la vas a sufrir dentro de poco.
+
+La norma no obliga a suponer nada de esto. <Epi c="implementacion">GCC lo hace desde `-O2` <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="-fstrict-aliasing" /> y Clang, según lo que hemos visto al ejecutarlo, desde `-O1`.</Epi>
+
+## Los tipos que pueden mirar los bytes de otros
+
+<Desarrolla tema="el-tipo-caracter" />
+
+El último de la lista, el tipo carácter, puede llegar a cualquier objeto. Son tres, `char`, `signed char` y `unsigned char`, y sin ellos no se podría escribir en C una función como `memcpy`, ni guardar un objeto en un archivo, ni mirar cómo se representa un número. Para mirar se usa `unsigned char`, que no tiene bits que signifiquen otra cosa.
+
+Estos son los cuatro bytes de `1.0f`. Cambia el número o cualquiera de los bits.
+
+<Bytes valor={1} tipo="float32" editable />
+
+Si los lees de uno en uno a través de un `unsigned char *`, el resultado está definido y es el que ves. Si los lees de golpe a través de un `unsigned *`, has salido de la lista.
+
+LLVM llama a este tipo, en la ficha de sus etiquetas, `omnipotent char`, el carácter omnipotente.
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/supone-por-dentro" paso="intermedia" />
+
+Lee las fichas de abajo arriba. La `!10` se llama `"float"` y cuelga de la `!7`. La `!6` se llama `"int"` y cuelga también de la `!7`, que es `"omnipotent char"`. Dos accesos pueden coincidir si una de las fichas está encima de la otra. `int` y `float` son hermanas, así que no. El carácter está por encima de las dos, y puede coincidir con cualquiera.
+
+### Lo que cuesta escribir bytes
+
+Ese permiso lo paga el optimizador. Las dos funciones de este archivo rellenan un trozo de memoria con un color. La segunda copia antes en variables locales el puntero y la longitud, que parece una manía.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/precio-del-byte" archivo="lienzo.c" />
+
+<Predice id="cincuenta-veces" pregunta="Con `-O2` y 16 384 bytes, ¿cuánto más tarda `pintar` que `pintar_con_copia`?">
+  <Opcion>Lo mismo</Opcion>
+  <Opcion>Algo más, sin llegar al doble</Opcion>
+  <Opcion correcta>Unas cincuenta veces más</Opcion>
+  <Respuesta>
+
+  <Epi c="observacion">En nuestra máquina, 0,435 ns por byte frente a 0,009 con GCC, y 0,473 frente a 0,009 con Clang.</Epi>
+
+  <Salida ejemplo="tipo-efectivo-y-aliasing/precio-del-byte" paso="medir" />
+
+  </Respuesta>
+</Predice>
+
+En `lienzo.h`, `datos` es un `uint8_t *`. La norma no obliga a que `uint8_t` sea un tipo carácter, pero en la práctica es otro nombre de `unsigned char` <F id="04-guia_curso-2019-shafik-strict-aliasing" en="Are int8_t and uint8_t char types?" />, y por eso cada escritura en `l->datos[i]` puede haber caído en cualquier objeto. También en `l->largo`, o en el propio puntero `l->datos`. El compilador tiene que volver a leer los dos en cada vuelta.
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/precio-del-byte" paso="ensamblador" />
+
+En `pintar`, entre la línea `10` y la `1e` hay dos lecturas por cada byte que se escribe. `pintar_con_copia` guarda los dos valores en variables locales cuya dirección no ha salido de la función, a las que ningún puntero puede llegar, y el bucle entero se convierte en un salto a `memset`. Es `silenciar` con bytes en lugar de `float`, y ahí el tipo de lo que se escribe ya no descarta nada. La cura es la de aquí, copiar a variables locales lo que no va a cambiar, o prometer con <T id="restrict">`restrict`</T> que lo escrito no se pisa con lo demás.
+
+### Mirar bytes sí, guardar otras cosas en ellos no
+
+El permiso va en un solo sentido. Puedes mirar un `int` como si fuera un array de `unsigned char`. Si lo que declaraste es un array de `unsigned char`, su tipo efectivo es ese para siempre, y leerlo como `int` no está en la lista.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/arena" archivo="arena.c" />
+
+`alignas(int)` hace que el array empiece en una dirección que valga para un `int`, así que la alineación está resuelta. Lo que falla es el tipo. <Epi c="observacion">En nuestra máquina, este programa da lo esperado con los dos compiladores</Epi>, pero <Epi c="norma">la lista no lo permite</Epi>, y un compilador que vea la declaración del array puede aprovecharlo. De quienes contestaron en 2015 a la segunda encuesta de aquel grupo, tres de cada cuatro decían que funciona, y casi dos de cada tres conocían código que depende de ello <F id="04-paper-2016-memarian-pldi-2016" en="Q75" />.
+
+Si haces una <T id="arena">arena</T> con un array estático, estás en ese terreno. Con memoria de `malloc` no hay problema, porque no tiene tipo declarado. En C++ está permitido, como verás más abajo.
+
+## Una huella que no ve los cambios
+
+<Desarrolla tema="memcpy" />
+
+Supón que en la simulación de partículas quieres comprobar que dos ejecuciones dan exactamente el mismo resultado. Comparar los `float` con `==` tiene trampas, como el NaN, que es distinto de sí mismo. Lo cómodo es sacar de todo el estado un solo número que dependa de cada bit, una *huella*, y comparar huellas. Para eso hay que ver los `float` como enteros, y lo primero que se le ocurre a casi cualquiera es un molde.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/huella" archivo="huella.c" />
+
+La huella se va multiplicando por 31 y sumando los bits de cada número. `%08x` la escribe con ocho cifras hexadecimales. Entre las dos llamadas, la última partícula se mueve de 1,5 a 2. Lo compilamos con GCC, `-O2` y los avisos de `-Wall -Wextra`, y no protesta.
+
+<Predice
+  id="huella-ciega"
+  pregunta="¿Qué imprime?"
+  ejemplo="tipo-efectivo-y-aliasing/huella"
+  paso="gcc-o2"
+>
+  <Opcion salida="6f800000">Dos huellas distintas</Opcion>
+  <Opcion salida="después: 00000000">Dos huellas iguales</Opcion>
+  <Opcion>Nada, porque el programa se detiene con un error</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="tipo-efectivo-y-aliasing/huella" paso="gcc-o2" />
+
+  Clang, y también GCC sin optimizar, imprimen `6f400000` y `6f800000`, que son las huellas buenas.
+
+  </Respuesta>
+</Predice>
+
+Una función que tenía que avisar de los cambios dice que no hay ninguno. Para saber qué ha pasado hay que mirar `main`, donde GCC ha copiado el cuerpo de `huella` para ahorrarse la llamada.
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/huella" paso="ensamblador-gcc" />
+
+Busca los números. No están. Ninguna instrucción guarda el 0,5, el 1 ni el 1,5 en ninguna parte. El bucle, que empieza en la línea `40`, va leyendo de cuatro en cuatro bytes un trozo de la pila en el que no ha escrito nadie.
+
+El compilador ha razonado con su regla. En `x` se escriben cuatro `float`. Después hay unas lecturas de `unsigned`, que no pueden llegar a un `float`, así que no son lecturas de `x`. Nadie más lo lee. Escribir algo que no se va a leer no sirve de nada, y ha quitado las escrituras. Las lecturas las ha dejado, porque algo habría en aquel sitio.
+
+Lo que hay son restos de lo que corrió antes que `main`, y no tienen por qué ser ceros. Dependen hasta de las variables de entorno. Con una que obliga al <T id="cargador">cargador</T> a trabajar un poco más, la basura es otra y cambia con cada ejecución. En una terminal corriente puede salir basura a la primera, sin poner nada.
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/huella" paso="gcc-o2-entorno" />
+
+Es un error difícil de encontrar, porque se esconde cuando lo buscas. Lo primero que se le ocurre a cualquiera es imprimir el estado antes de cada huella, con una función que está en otro archivo.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/huella" archivo="con-chivato.c" compara="huella.c" />
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/huella" paso="chivato" />
+
+Las huellas salen bien. GCC no sabe qué hace `mostrar` con la dirección que recibe, así que tiene que dejar los `float` escritos antes de llamarla, y ahí siguen cuando los lee `huella`. Quitas la función para entregar el programa y el error vuelve.
+
+### Copiar los bytes a donde deben ir
+
+La versión correcta saca los bits con `memcpy`.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/huella" archivo="bien.c" compara="huella.c" />
+
+`memcpy` copia como si los dos lados fueran arrays de caracteres, que pueden mirar lo que sea. Los bytes acaban en `bits`, que está declarada como `unsigned` y no cambia de tipo efectivo por mucho que le copies dentro los de un `float`. Leer `bits` es leer un `unsigned` como `unsigned`.
+
+Suele dar reparo meter una llamada a una función en mitad de un bucle para copiar cuatro bytes. Estas cuatro funciones hacen lo mismo, cada una a su manera, y así las traduce GCC:
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/leer-los-bits" archivo="bits.c" />
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/leer-los-bits" paso="gcc-o2" />
+
+No hay ninguna llamada. `movd` pasa 32 bits de un registro de coma flotante a uno de enteros, y es todo lo que queda en las cuatro, también en la que junta los bytes de uno en uno. El compilador sabe qué hace `memcpy` y, cuando el tamaño es pequeño y constante, la sustituye. Escríbela sin miedo.
+
+La del molde, `con_molde`, también da hoy ese resultado, y con ella `gcc -Wall` sí que avisa. Que salga bien no la hace correcta. En la huella el mismo molde daba basura.
+
+## Una unión, si se lee por ella
+
+<Desarrolla tema="uniones-para-reinterpretar" />
+
+En una <T id="union">unión</T> todos los miembros ocupan el mismo sitio, así que escribir uno y leer otro es una manera de mirar unos bytes con otro tipo. <Epi c="norma">En C está permitido.</Epi> Los bytes que correspondan se interpretan con el tipo del miembro que se lee, cosa que la norma dice que a veces se llama *type punning* <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.3.4, nota 93" />. La misma nota avisa de que puede salir algo que no sea un valor de ese tipo.
+
+La condición es que se note que hay una unión. Aquí se escribe un entero, se escribe un `float` encima y se lee el entero, primero a través de la unión y después con dos punteros a sus miembros.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/union-por-puntero" archivo="union.c" />
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/union-por-puntero" paso="gcc-o2" />
+
+`por_punteros` solo ve un `unsigned *` y un `float *`, y es otra vez la función del principio del capítulo. Que `main` haya sacado las dos direcciones de una unión no lo sabe nadie dentro de ella. <Epi c="implementacion">El manual de GCC promete que funciona cuando se accede a la memoria por el tipo de la unión, y pone el caso de los punteros como ejemplo de lo que puede fallar</Epi> <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="-fstrict-aliasing" />.
+
+En C++ cambia. Una unión tiene en cada momento como mucho un miembro *activo*, el último al que se dio valor, y leer otro es comportamiento indefinido <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.5 y §6.7.3" />. Hay un truco para que el propio compilador lo confirme. Una función `constexpr` se puede ejecutar mientras se compila, y ahí C++ prohíbe el comportamiento indefinido. `static_assert` comprueba una condición al compilar y detiene la compilación si no se cumple.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/bit-cast" archivo="union.cpp" />
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/bit-cast" paso="union-gcc" />
+
+GCC se niega, y eso que <Epi c="implementacion">durante la ejecución admite esa lectura también en C++, como extensión</Epi> <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="-fstrict-aliasing" />.
+
+## En C++ hay una función para esto
+
+<Desarrolla tema="bit-cast" />
+
+Como la unión no valía y `memcpy` necesita una variable ya creada, <Hito id="ms-2020-cpp20-concepts-ranges-bitcast">C++20</Hito> añadió `std::bit_cast`. Se le dice entre `<` y `>` el tipo que se quiere, se le pasa un valor, y devuelve uno nuevo con los mismos bits.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/bit-cast" archivo="bits.cpp" llamadas={['constexpr std', 'static_assert', 'std::println']}>
+  1. La cuenta se hace mientras se compila. Con `memcpy` no se podría, porque en C++23 no se admite dentro de una expresión constante.
+  2. Si los bits de `1.0f` no fueran `0x3f800000`, el programa no compilaría.
+  3. Imprime `80000000`. El cero negativo es igual que el positivo cuando los comparas con `==`, y se distingue de él en el bit más alto.
+</Codigo>
+
+<Epi c="norma">Pone dos condiciones</Epi>, que los dos tipos ocupen lo mismo y que se puedan copiar byte a byte sin romper nada, lo que en C++ se llama ser *trivially copyable* <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.15.3" />. Un `double` ocupa ocho bytes y un `uint32_t` cuatro, así que esto no compila:
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/bit-cast" archivo="tamanos.cpp" />
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/bit-cast" paso="tamanos" />
+
+El mensaje es largo, y lo que importa está hacia la mitad, en `sizeof (_To) == sizeof (_From)`. El molde habría aceptado los dos tipos y habría leído la mitad del número. C no tiene `bit_cast`. Allí se usan `memcpy` o la unión.
+
+<Comparativa titulo="Cómo leer los bits de un float como si fueran un entero">
+
+| Manera                      | En C                        | En C++                                | Con `-O2`, en x86-64   |
+| --------------------------- | --------------------------- | ------------------------------------- | ---------------------- |
+| `*(unsigned *)&x`           | Comportamiento indefinido   | Comportamiento indefinido             | `movd`, hasta que falle |
+| `memcpy` a una variable     | Correcto                    | Correcto                              | `movd`                 |
+| Unión, leída por la unión   | Correcto                    | Comportamiento indefinido; GCC lo admite | `movd`              |
+| `std::bit_cast`             | No existe                   | Correcto, y también al compilar       | `movd`                 |
+| Byte a byte, con desplazamientos | Correcto               | Correcto                              | `movd`                 |
+
+</Comparativa>
+
+La última columna sale de compilar en C++ las cinco maneras, y GCC y Clang coinciden. Con GCC queda esto, donde los nombres largos son los que C++ da a cada función para el enlazador:
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/leer-los-bits" paso="cpp-gcc" />
+
+## Cuando el código ya está escrito así
+
+<Desarrolla tema="opciones-y-atributos" />
+
+No todo el mundo acepta el trato. El núcleo de Linux, entre otros proyectos grandes, se compila con la suposición apagada <F id="04-paper-2020-jung-stacked-borrows-2020" en="§8" />. Con `-fno-strict-aliasing`, la función del principio devuelve 0 en los dos compiladores con `-O2`.
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/supone-por-dentro" paso="niveles" />
+
+La opción cambia el lenguaje que acepta el compilador. Para la norma, el programa sigue estando mal, y quien lo compile sin ella volverá a tener el problema. Si tu código la necesita, tiene que ir en el archivo que lo construye, a la vista.
+
+Hay un remedio más pequeño, que es marcar un solo tipo. GCC y Clang admiten el atributo `may_alias` <F id="04-especificacion-2025-gcc-type-attrs" en="may_alias" />, y lo que se lea con ese tipo se trata como si fuera un tipo carácter.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/may-alias" archivo="libre.c" resalta="3" />
+
+`typedef` da un nombre nuevo a un tipo, aquí `real_libre`, un `float` con el permiso puesto. Con él, `f` devuelve 0 también con `-O2`, en GCC y en Clang.
+
+### Quién te avisa
+
+Ya sabes que con `-Wall -Wextra` ninguno de los dos dijo nada del programa del principio. En GCC, `-Wall` enciende `-Wstrict-aliasing=3`, el nivel que solo habla cuando está bastante seguro. Los niveles 2 y 1 se pueden pedir a mano, y se equivocan más.
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/supone-por-dentro" paso="aviso-1" />
+
+Clang acepta esas dos opciones y con ninguna dice nada. En cambio, la versión 21 trae un detector que trabaja mientras el programa corre, TypeSanitizer, que apunta de qué tipo es lo que hay en cada byte y mira cada acceso.
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/supone-por-dentro" paso="detectar" />
+
+Acierta, y con la línea exacta. Con `reutilizar.c`, el programa que usaba la memoria de `malloc` para tres cosas y que en C es correcto, también protesta:
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/reutilizar" paso="detectar" />
+
+<Epi c="observacion">El detector de Clang 21 no acepta que una escritura cambie el tipo de la memoria dinámica</Epi>, aunque la norma de C lo diga. Sirve para encontrar sitios sospechosos, y cada uno hay que juzgarlo con la lista delante.
+
+## La misma regla en C++, con otra lista
+
+<Desarrolla tema="la-regla-en-cpp" />
+
+C++ heredó la regla y le cambió el punto de partida. Donde C mira el tipo efectivo, C++ mira el tipo del objeto que existe en ese sitio, y escribir no le cambia el tipo a un objeto <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.2.1, párr. 11" />. El primero que se usa en un bloque de `malloc` no hay que crearlo a mano. <Epi c="norma">La propia llamada a `malloc` crea los objetos que hagan falta para que el programa tenga sentido</Epi>, y por eso `int *p = static_cast<int *>(std::malloc(sizeof(int))); *p = 7;` es correcto <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.2, párrs. 10 a 12" />. El segundo ya es cosa tuya. Donde hay un `int` no cabe un `float` a la vez, y para poner uno hay que decirlo.
+
+<Comparativa titulo="Con qué se puede acceder a un objeto en C y en C++">
+
+| | C23 | C++23 |
+|---|---|---|
+| Qué se mira | El tipo efectivo | El tipo del objeto que existe ahí |
+| Escribir un `float` donde `malloc` tenía un `int` | Le cambia el tipo | Antes hay que crear el `float`, por ejemplo con `new (p) float` |
+| El mismo tipo con otro signo | Permitido | Permitido |
+| Una `struct` que lo contiene | En la lista | No está en la lista. En C++ no hay accesos a un objeto de clase entero, se accede a sus miembros |
+| Quién puede mirar los bytes | `char`, `signed char`, `unsigned char` | `char`, `unsigned char`, `std::byte` |
+| Leer otro miembro de una unión | Permitido, relee los bytes | Comportamiento indefinido, salvo el principio común de dos `struct` |
+| Guardar un `int` en un array declarado de `unsigned char` | Fuera de la lista | Permitido, el array puede alojar otros objetos |
+
+</Comparativa>
+
+Las filas que cambian la lista de tipos se pueden probar con la función de siempre, escrita en C++ y con distintos tipos detrás del segundo puntero. Un 0 significa que ha vuelto a leer.
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/en-cpp" paso="todas" />
+
+`signed char` no está en la lista de C++ y los dos compiladores lo tratan como si estuviera, que es una prudencia suya. `char8_t`, que se añadió en C++20 para el texto en UTF-8, es allí un tipo aparte y no tiene el permiso, así que escribir por un `char8_t *` no obliga a releer nada. En C23 el mismo nombre es otra forma de llamar a `unsigned char` <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.30, párr. 3" />, y ahí sí lo tiene.
+
+<Nota titulo="Y en la tarjeta gráfica, ¿qué pasa?">
+
+El código que CUDA compila para la tarjeta es C++, y en él rige la misma regla. Pero hemos traducido `f` con `nvcc` 13.4 y <Epi c="observacion">no la aprovecha, porque el código intermedio vuelve a leer la memoria antes de devolver</Epi>. Es la línea que empieza por `ld.global`.
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/en-la-gpu" paso="ptx" />
+
+</Nota>
+
+## Rust pregunta otra cosa
+
+<Desarrolla tema="aliasing-en-rust" />
+
+El compilador de C se fía de los tipos porque no tiene nada mejor. <Hito id="ms-2015-rust-ownership-borrow-checker">Rust</Hito> le da otra información. Una referencia `&mut` permite escribir, y mientras se usa no puede haber ninguna otra que llegue al mismo valor. Una `&` solo permite leer, y de esas puede haber muchas. O una escribe, o varias leen. Quien lo comprueba es el compilador, y nuestro programa ni siquiera pasa.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/dos-prestamos" archivo="dos.rs" />
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/dos-prestamos" paso="compilar" />
+
+Los dos parámetros son del mismo tipo, `&mut i32`, y en C eso bastaba para tener que releer. En Rust los dos punteros van marcados como `noalias`, que es lo que en C se promete con `restrict`:
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/dos-prestamos" paso="noalias" />
+
+Queda una puerta. Un puntero crudo, `*mut i32`, se parece a los de C, y dentro de un bloque `unsafe` el compilador deja de comprobar y se fía de ti. Con él se pueden fabricar las dos `&mut` a la vez. El `#[inline(never)]` prohíbe copiar el cuerpo de `f` dentro de `main`. Sin él, el optimizador vería que los dos punteros son el mismo.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/dos-prestamos" archivo="crudo.rs" />
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/dos-prestamos" paso="crudo-optimizado" />
+
+Es el resultado del principio, con dos `i32`. La regla que se ha roto aquí es la de los préstamos. Los tipos no pintan nada, y al revés también se ve. Si las `&mut` se cambian por un puntero crudo a `i32` y otro a `f32` que llegan al mismo sitio, lo que en C era indefinido, el programa optimizado con `rustc` 1.98 relee y devuelve 0.
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/dos-prestamos" paso="dos-tipos" />
+
+Falta decir qué ha hecho mal `main`, porque el compilador no ha protestado. Una respuesta es *Stacked Borrows*, un modelo que propusieron en 2020 Ralf Jung y otros y que guarda, para cada sitio de la memoria, una pila de permisos <F id="04-paper-2020-jung-stacked-borrows-2020" en="§1" />. En la de `x` está el permiso de `crudo` y, encima, el de la primera `&mut`. Al crear la segunda se vuelve a usar `crudo`, y eso quita de la pila todo lo que tenga encima, también el permiso de la primera. Cuando `f` va a usarla ya no le queda ninguno, y eso el modelo lo declara comportamiento indefinido. Con esa regla, `rustc` tiene derecho a devolver el 1 sin releer. La historia sigue en <C id="unsafe-rust">Lo que permite unsafe y lo que exige a cambio</C>.
+
+## Las comprobaciones que se borran solas
+
+<Desarrolla tema="comprobaciones-que-desaparecen" />
+
+La regla de los tipos es una entre muchas. Cada vez que la norma deja algo sin definir, el compilador puede suponer que no ocurre, y lo que se ahorra a veces es una comprobación que habías puesto por seguridad. Estas tres funciones preguntan si hay un número después de `n`, si `c` es un puntero nulo y si `largo` bytes caben entre `bufer` y `fin`.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/comprobaciones" archivo="comprobaciones.c" />
+
+<Predice id="cual-sobrevive" pregunta="Con Clang y `-O2`, ¿cuál de las tres comprobaciones sigue haciendo su trabajo?">
+  <Opcion>La del entero, `n + 1 > n`</Opcion>
+  <Opcion>La del puntero nulo, `!c`</Opcion>
+  <Opcion>La del búfer, `bufer + largo < bufer`</Opcion>
+  <Opcion correcta>Ninguna</Opcion>
+  <Respuesta>
+
+  `hay_siguiente` devuelve 1 sin mirar `n`, `abrir` lee y vuelve sin comparar nada, y a `cabe` solo le queda la segunda comparación.
+
+  <Salida ejemplo="tipo-efectivo-y-aliasing/comprobaciones" paso="ensamblador" />
+
+  </Respuesta>
+</Predice>
+
+Las tres desaparecen, y cada una por algo que en un programa correcto no pasa. Un `int` con signo no se desborda, de modo que `n + 1` siempre es mayor que `n`. Antes de comparar `c` ya se ha leído `c->numero`, y con un puntero nulo eso no se puede hacer, luego `c` no es nulo. Un puntero no se sale de su array, y sumarle una cantidad sin signo nunca lo hace retroceder.
+
+La de `abrir` se ha visto en programas de verdad. Un controlador del núcleo de Linux leía un campo de una `struct` y comprobaba el puntero en la línea siguiente, cuando ya lo había usado. GCC podía quitar la comprobación, y con ella lo único que impedía seguir adelante con un puntero nulo. Desde 2009, el núcleo se compila con una opción que le prohíbe quitarlas <F id="04-guia_curso-2010-regehr-ub" en="A Fun Case Analysis" />.
+
+En 2013, un equipo del MIT construyó STACK, un programa que busca justo eso, código que funciona hasta que un compilador se da cuenta de que puede borrarlo. Encontró 160 fallos que sus autores confirmaron, en el núcleo de Linux y en Postgres entre otros, y de los 8575 paquetes de Debian con código en C o en C++ que pudo revisar, señaló alguno de esos trozos en 3471 <F id="04-paper-2013-wang-stack-2013" en="resumen y §6.5" />. La tercera función, la del búfer, sale de la primera figura de ese artículo. Entonces era GCC el que la borraba. <Epi c="observacion">Hoy GCC 15.2 la conserva, y es Clang 21 el que dice que `18446744073709551608` bytes caben en 16.</Epi>
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/comprobaciones" paso="resultados" />
+
+Mira también la primera respuesta de GCC, que da 1 sin optimizar. No hace falta `-O2` para que el compilador use lo que sabe.
+
+El arreglo es el mismo en las tres, preguntar antes de hacer la operación.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/comprobaciones" archivo="bien.c" />
+
+`n < INT_MAX` no desborda, `!c` va delante de la lectura, y `fin - bufer` resta dos punteros del mismo array. Con esta versión, los dos compiladores contestan bien a `-O0` y a `-O2`. Más casos, y las opciones que los detectan, en <C id="comportamiento-indefinido">Comportamiento indefinido</C>.
+
+## Un programa correcto que Clang estropea
+
+<Desarrolla tema="cuando-falla-el-compilador" />
+
+Hasta aquí, cada vez que el resultado cambiaba al optimizar, el que se saltaba la regla era el programa. Este es distinto.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/quien-se-equivoca" archivo="rellenar.c" />
+
+`malloc` da cuatro bytes sin tipo, y `rellenar` los recibe dos veces, como `int *` y como `float *`. En cada vuelta escribe un entero y encima un `float`. Repásalo con las reglas del tipo efectivo. La primera escritura deja un `int`, la segunda un `float`, la siguiente vuelta otra vez un `int`. Escribir en memoria sin declarar está permitido con el tipo que sea. Lo último que se escribe es un `float`, y `main` lo lee como `float`. No hay nada fuera de la lista.
+
+<Predice
+  id="programa-correcto"
+  pregunta="Compilado con Clang y `-O2`, ¿qué imprime?"
+  ejemplo="tipo-efectivo-y-aliasing/quien-se-equivoca"
+  paso="clang-o2"
+>
+  <Opcion>2, el último `float` que se escribió</Opcion>
+  <Opcion>4, el último `int` que se escribió</Opcion>
+  <Opcion salida="5.60519e-45">5.60519e-45</Opcion>
+  <Respuesta>
+
+  Son los bytes del `int` 4, leídos como `float`. GCC imprime 2 en todos los niveles.
+
+  <Salida ejemplo="tipo-efectivo-y-aliasing/quien-se-equivoca" paso="niveles" />
+
+  </Respuesta>
+</Predice>
+
+Los dos compiladores se dan cuenta de que de cinco vueltas solo cuentan las últimas escrituras, y dejan una de cada. GCC conserva el orden, primero el `int` y luego el `float`. Clang las pone al revés.
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/quien-se-equivoca" paso="ensamblador-clang" />
+
+Para mover una escritura por encima de otra hay que estar seguro de que no caen en el mismo sitio, y Clang se lo pregunta a los tipos. Pero en memoria sin tipo declarado lo que la regla prohíbe es *leer* un `float` como `int`. No dice que dos escrituras de tipos distintos vayan a sitios distintos, porque en la memoria dinámica pueden ir al mismo, una detrás de otra, y el tipo lo pone la última. Los autores de Stacked Borrows ya avisaban de fallos de esta clase, abiertos desde hacía años en GCC y en Clang <F id="04-paper-2020-jung-stacked-borrows-2020" en="§8" />.
+
+Así que la pregunta del principio tiene dos respuestas. Con `f`, el error era nuestro. Con `rellenar`, es del compilador. Para distinguirlos no hay más remedio que seguir los accesos uno a uno, decir en cada uno qué tipo efectivo tiene el objeto y buscar en la lista el de la expresión.
+
+## Qué regla se ha roto
+
+<Desarrolla tema="tres-reglas-distintas" />
+
+A todo esto se le suele llamar «el problema del aliasing», y son cosas distintas que conviene separar cuando algo falla:
+
+- El **tipo efectivo** es del objeto. Dice qué hay en la memoria según lo que se ha declarado o escrito.
+- El **aliasing estricto** es del compilador. Es lo que supone sobre dos accesos al ver sus tipos, y se apaga con una opción.
+- La <T id="procedencia" adelanto="de qué objeto ha salido un puntero, algo que el compilador recuerda aunque no esté en los bytes">**procedencia**</T> es del puntero. Dice de qué objeto salió.
+
+Las dos primeras no dicen nada cuando los tipos son iguales. Mira este programa.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/vecinos" archivo="vecinos.c" />
+
+`p` apunta justo detrás de `x`, y si el compilador ha puesto `y` ahí al lado, los dos punteros guardan los mismos ocho bytes, cosa que `memcmp` acaba de comprobar. GCC los pone así con `-O2`, y esto es lo que lee por uno y por otro:
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/vecinos" paso="gcc-o2" />
+
+Todo es `int`. La lista de tipos permite cada acceso y con `-fno-strict-aliasing` sale lo mismo. Para explicarlo hace falta la tercera idea, que es la de <C id="procedencia-de-punteros">De dónde viene un puntero</C>.
+
+## Ejercicios
+
+<Ejercicio id="seis-accesos" titulo="Seis accesos a un int" tipo="lapiz">
+
+Tienes `int n = 7;` y, aparte, `void *m = malloc(4);`. Di cuáles de estos accesos permite la norma de C y por qué. Hazlos en orden, porque en los de `m` cada uno depende del anterior.
+
+1. `*(const int *)&n`
+2. `*(unsigned *)&n`
+3. `*(short *)&n`
+4. `((unsigned char *)&n)[3]`
+5. `*(float *)m = 1.0f;` y después `*(int *)m`
+6. `*(int *)m = 3;` y después `*(int *)m`
+
+<Pista>
+
+En los cuatro primeros el tipo efectivo está fijado por la declaración. En los otros dos, mira quién ha sido el último en escribir.
+
+</Pista>
+
+<Solucion>
+
+El 1 vale, porque es el mismo tipo con `const`. El 2 vale, porque solo cambia el signo. El 3 no. Un `short` es más pequeño que un `int` y cabe dentro, pero la lista no habla de tamaños, y `short` no es ni el mismo tipo ni un tipo carácter. El 4 vale para leer el último byte.
+
+En el 5, la escritura vale, porque la memoria de `malloc` acepta la que sea y pasa a tener un `float`. La lectura como `int` no vale. En el 6 vale todo. Da igual que antes hubiera un `float`, porque la escritura le ha cambiado el tipo a `int`.
+
+El error más común es dar por malo el 6 «porque ahí había un `float`». En memoria sin declarar, el pasado se borra con cada escritura. Puedes comprobar los dos últimos en la escena «Escribe tú el programa» de este instrumento.
+
+<Instrumento id="ins-tipo-efectivo" escena="libre" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="devolver-cero" titulo="Que devuelva 0 sin tocar las opciones" tipo="instrumento">
+
+Parte del programa del principio, con `float`, `-O2` y las dos direcciones iguales. Cambia lo que quieras menos las opciones de compilación y consigue que `f` devuelva 0. Busca al menos tres maneras y di cuáles arreglan de verdad el programa.
+
+<Instrumento id="ins-el-compilador-supone" escena="libre" />
+
+<Pista>
+
+El compilador tacha su apunte cuando la segunda escritura puede haber caído en un `int`. Puedes cambiar el tipo del puntero o la manera de escribir.
+
+</Pista>
+
+<Solucion>
+
+Con `memcpy` en lugar de la asignación, el compilador ve una copia de bytes, que puede caer donde sea, y relee. El programa queda bien, porque copiar bytes sobre un `int` declarado está permitido.
+
+Con `real_libre`, el `float` marcado con `may_alias`, también relee. Es correcto para GCC y Clang y no lo es para la norma, que no conoce ese atributo.
+
+Con `unsigned`, con `unsigned char` o con la `struct` que lleva un `int` dentro también da 0, y son accesos permitidos, pero la función ya no hace lo mismo. Con `unsigned char`, por ejemplo, solo pone a cero uno de los cuatro bytes. Como el 1 cabe en ese byte, el resultado sale 0 por casualidad. Si la primera línea escribiera 256, la función devolvería 256.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="paquete-de-red" titulo="Un float que llega por la red" tipo="codigo">
+
+Recibes un array de `unsigned char` con un mensaje. El primer byte dice de qué clase es, y los cuatro siguientes son un `float` en el orden de bytes de tu máquina. Escribe `float leer(const unsigned char *red)` de tres maneras, con un molde, con una unión y con `memcpy`. Compila con `-O2`, compara el ensamblador y decide cuál te quedas.
+
+<Pista>
+
+En la versión del molde hay dos cosas mal, y solo una tiene que ver con los tipos. Piensa en la dirección `red + 1`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/paquete" archivo="paquete.c" />
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/paquete" paso="gcc-o2" />
+
+Las tres se quedan en una sola instrucción, `movss`, que lee cuatro bytes a partir de `red + 1`. La del molde no gana nada y rompe dos reglas. Llega como `float` a un array de caracteres, y además convierte en `float *` una dirección que puede no ser múltiplo de cuatro, lo que ya es comportamiento indefinido antes de leer <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.3, párr. 7" />. En x86-64 esa lectura funciona. En otros procesadores puede provocar una excepción.
+
+`memcpy` es la que se entiende de un vistazo. Si el mensaje viniera con los bytes en otro orden habría que montarlos a mano con desplazamientos, como en `con_bytes`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-suma-que-da-cero" titulo="La suma que da cero" tipo="codigo">
+
+Este programa suma cuatro números sin su signo, 1 + 2 + 3 + 4. Para quitar el signo apaga el bit más alto, que en un `float` es el del signo. Compilado con `gcc -O0` imprime 10. Con `gcc -O2` imprime 0, y avisa de que `v` se usa sin inicializar, aunque se le da valor en la misma línea en la que se declara.
+
+<Codigo ejemplo="tipo-efectivo-y-aliasing/sin-signo" archivo="suma.c" />
+
+¿Por qué dice eso GCC? Arregla el programa sin cambiar lo que calcula.
+
+<Pista>
+
+Pregúntate quién lee los `float` con los que se inicializa `v`, según el compilador.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="tipo-efectivo-y-aliasing/sin-signo" paso="gcc-o2" />
+
+GCC mete `quitar_signo` dentro del bucle y se encuentra con que lo primero que se hace con cada elemento es leerlo como `unsigned`. Según la regla, esa lectura no puede ser de un `float`, luego los valores iniciales no los lee nadie. Los tira, y lo que queda es una lectura de un sitio en el que no se ha escrito. De ahí el aviso, que describe bien el programa después de optimizado y despista a quien mira el texto. Clang imprime 10 con el mismo código, que sigue estando mal.
+
+La versión correcta copia los bits, los cambia y los vuelve a copiar:
+
+```c
+void quitar_signo(float *x) {
+    unsigned bits;
+    memcpy(&bits, x, sizeof bits);
+    bits &= 0x7fffffff;
+    memcpy(x, &bits, sizeof bits);
+}
+```
+
+Para esto en concreto ya existe `fabsf`, en `math.h`. Cuando un aviso diga algo que contradice lo que ves, sospecha de los moldes de alrededor.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="huella-de-cualquier-cosa" titulo="Una huella para cualquier dato" tipo="diseno">
+
+Quieres poner en una biblioteca `unsigned huella(const void *datos, size_t n)`, que sirva para un array de lo que sea. Decide cómo recorre los bytes por dentro, qué le cuesta y qué le tienes que contar en la documentación a quien la use. Piensa qué pasa si alguien le da un array de `struct`.
+
+<Pista>
+
+Hay un tipo que puede mirar cualquier objeto. Y en una `struct` puede haber bytes que no son de ningún miembro.
+
+</Pista>
+
+<Solucion>
+
+Dentro, un `const unsigned char *`, porque es lo que la norma permite sobre cualquier objeto. El permiso que tanto le costaba a `pintar` aquí no molesta, ya que la función solo lee y no escribe en ninguna parte.
+
+Ir de byte en byte es lento si hay mucho que recorrer. Se puede avanzar de ocho en ocho con `memcpy` a un `uint64_t` local, que se queda en una lectura, y terminar los que sobren de uno en uno. Lo que no se puede hacer es recorrer `datos` con un `const uint64_t *`. Es el error de la huella ciega, y además falla si la dirección no está alineada.
+
+En la documentación tiene que decir que cuenta cada byte. Entre dos miembros de una `struct` puede haber <T id="relleno">relleno</T>, y su contenido no está fijado, así que dos `struct` con los mismos valores pueden dar huellas distintas. Lo mismo pasa con `0.0f` y `-0.0f`, que son iguales con `==`. Hay dos salidas honradas, pedir al que llama que solo pase tipos sin relleno, o que la biblioteca ofrezca una función por miembro y que cada tipo diga cuáles son los suyos. La segunda da más trabajo y es la que usan las que quieren funcionar con datos ajenos.
+
+</Solucion>
+
+</Ejercicio>

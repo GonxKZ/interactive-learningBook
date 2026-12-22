@@ -46,6 +46,18 @@ const altosDe = ({ clase, conBarra, carriles }: Fila): readonly string[] =>
     lugar > 0 ? 'var(--fila-extra)' : `var(--fila-${conBarra ? 'con-barra' : clase})`,
   );
 
+/** El navegador parte un renglón por el guion de `->`, y ahí no hay dos cosas. */
+const sinPartirFlechas = (texto: string) =>
+  texto.split(/(->)/u).map((trozo, lugar) =>
+    trozo === '->' ? (
+      <span key={lugar} className="tyt__junto">
+        {trozo}
+      </span>
+    ) : (
+      trozo
+    ),
+  );
+
 function Linea({ fila, maquina, pieza }: Repartir & { readonly fila: Fila; readonly maquina: Maquina }) {
   const { numero, fragmentos, clase, conBarra, carril } = fila;
   const { resoluciones, errores } = maquina.analisis;
@@ -74,7 +86,7 @@ function Linea({ fila, maquina, pieza }: Repartir & { readonly fila: Fila; reado
             data-clase={suya}
             {...(ocurrencia !== undefined && ocurrencia in resoluciones ? pieza(piezaDeUso(ocurrencia)) : {})}
           >
-            {texto}
+            {sinPartirFlechas(texto)}
           </span>
         ))}
       </code>
@@ -257,6 +269,8 @@ const numerosHasta = (pasos: number): readonly number[] =>
 
 /** Con renglones de más caracteres, en una página no queda sitio para el tiempo a su derecha. */
 const CABE_AL_LADO = 36;
+/** Con más filas, en un teléfono hay que apretarlas. */
+const CABE_EN_UN_TELEFONO = 16;
 
 function Vista({ estado, anterior, configuracion, pasos, pieza, relacion }: Props) {
   const { maquina } = estado;
@@ -267,11 +281,13 @@ function Vista({ estado, anterior, configuracion, pasos, pieza, relacion }: Prop
       className="tyt"
       data-clase={configuracion.clase}
       data-largo={marca(plano.largo > CABE_AL_LADO)}
+      data-alto={marca(plano.carriles > CABE_EN_UN_TELEFONO)}
       data-final={fin}
       style={con({ columnas: Math.max(pasos, maquina.paso) + 1, franjas: plano.columnasDeFranjas })}
     >
       <div
         className="tyt__plano"
+        data-auditoria="permite-blanco-pequeno: cada pieza mide lo que mide su renglón, y todas se recorren con el teclado; permite-blancos-juntos: son palabras de un mismo renglón; permite-cruce: las letras llevan un halo de papel que corta los trazos"
         style={{
           gridTemplateRows: ['var(--fila-de-ejes)', ...plano.filas.flatMap(altosDe)].join(' '),
         }}
@@ -288,14 +304,17 @@ function Vista({ estado, anterior, configuracion, pasos, pieza, relacion }: Prop
           ))}
         </span>
         <span className="tyt__futuro" />
-        {plano.regiones.map(({ llamada, desde, hasta, tiempo }) => (
-          <span
-            key={llamada}
-            className="tyt__llamada"
-            style={con({ a: tiempo.desde, w: largoDe(tiempo) }, enFilas(desde, hasta))}
-            {...pieza(piezaDeLlamada(llamada))}
-          />
-        ))}
+        {/* En una capa aparte: si una se mueve, el banco la pone por encima de lo quieto, y son el fondo. */}
+        <span className="tyt__fondo">
+          {plano.regiones.map(({ llamada, desde, hasta, tiempo }) => (
+            <span
+              key={llamada}
+              className="tyt__llamada"
+              style={con({ a: tiempo.desde, w: largoDe(tiempo) }, enFilas(desde, hasta))}
+              {...pieza(piezaDeLlamada(llamada))}
+            />
+          ))}
+        </span>
         {plano.filas
           .filter(({ clase }) => clase !== 'vacia')
           .map((fila) => (
@@ -352,20 +371,13 @@ export default registrarVista(mesaDeTextoYTiempo, {
       desde === null || hacia === undefined ? [] : [{ desde: piezaDeLinea(desde), hacia, que }];
     return sucesos.flatMap((suceso) => {
       const objetos = suceso.piezas.filter((id) => id.startsWith('objeto-'));
-      switch (suceso.tipo) {
-        case 'guarda':
-          return llevar(aqui, objetos[0], enCorto(suceso.valor));
-        case 'imprime':
-          return llevar(aqui, piezaDeSalida(maquina.salida.length), suceso.texto);
-        case 'empieza':
-          return suceso.recibe.flatMap(([, valor], lugar) => llevar(antes, objetos[lugar], enCorto(valor)));
-        case 'vuelve':
-          return suceso.valor === null || vuelta === null
-            ? []
-            : llevar(aqui, piezaDeLinea(vuelta), enCorto(suceso.valor));
-        default:
-          return [];
-      }
+      if (suceso.tipo === 'guarda') return llevar(aqui, objetos[0], enCorto(suceso.valor));
+      if (suceso.tipo === 'imprime') return llevar(aqui, piezaDeSalida(maquina.salida.length), suceso.texto);
+      if (suceso.tipo === 'empieza')
+        return suceso.recibe.flatMap(([, valor], lugar) => llevar(antes, objetos[lugar], enCorto(valor)));
+      if (suceso.tipo === 'vuelve' && suceso.valor !== null && vuelta !== null)
+        return llevar(aqui, piezaDeLinea(vuelta), enCorto(suceso.valor));
+      return [];
     });
   },
 });

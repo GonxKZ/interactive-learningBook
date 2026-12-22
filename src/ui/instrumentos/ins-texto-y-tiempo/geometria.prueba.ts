@@ -61,6 +61,13 @@ describe('el plano de texto y tiempo', () => {
     },
   );
 
+  it('guarda sitio desde el principio a las barras que aún no han nacido', () => {
+    const conBarra = (plano: Plano) =>
+      plano.filas.filter((fila) => fila.conBarra).map(({ numero }) => numero);
+    expect(conBarra(planoEn(programa('dos-llamadas'), 0))).toEqual([4]);
+    expect(conBarra(planoEn(programa('solar'), 0))).toEqual([14, 17, 19]);
+  });
+
   it('la ejecución baja y sube por las líneas que se ejecutan', () => {
     const { tramos, filas } = planoEn(programa('dos-llamadas'), 7);
     const lineaDe = (carril: number) => filas.find((fila) => fila.carril === carril)?.numero;

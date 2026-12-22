@@ -48,8 +48,8 @@ try {
     new URL('evidencias/elecciones.json', import.meta.url),
     `{\n  "compiladores": ${compiladores},\n  "programas": [\n${lineas}\n  ]\n}\n`,
   );
-  console.log(
-    `${programas.length} programas; compilan ${programas.filter(({ gcc }) => gcc === null).length}`,
+  process.stdout.write(
+    `${programas.length} programas; compilan ${programas.filter(({ gcc }) => gcc === null).length}\n`,
   );
 } finally {
   rmSync(carpeta, { recursive: true });

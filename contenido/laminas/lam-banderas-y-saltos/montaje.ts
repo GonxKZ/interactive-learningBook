@@ -6,34 +6,72 @@
  * láminas de estos capítulos, el cobre es un registro.
  *
  * Las banderas van en el orden en el que ningún hilo pisa a otro. A la derecha está cada línea del programa al lado
- * de lo que hace. Al despiezar, cada pieza se lleva los hilos que le llegan, como un aparato con sus cables.
+ * de lo que hace. Mientras se cuenta, cada cosa ocurre en su paso: el resultado no está hasta que se resta, y una
+ * bandera no se iza ni lleva número hasta que se habla de ella. Al despiezar, cada pieza se lleva los hilos que le llegan, como un aparato con sus cables.
  */
 import { restar, seCumple } from '#dominio/instrumentos/ins-paso-a-paso/cuentas.ts';
 import type { Banderas } from '#dominio/instrumentos/ins-paso-a-paso/cuentas.ts';
 import { CONDICIONES } from '#dominio/instrumentos/ins-decodificador/x86-nombres.ts';
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 export type Salto = 'jg' | 'ja';
+type Bandera = 'of' | 'sf' | 'zf' | 'cf';
+/** Lo que puede haber ocurrido ya: la resta, cada bandera, la decisión de los saltos, el salto y la de RISC-V. */
+export type Hecho = 'resta' | Bandera | 'decision' | 'salto' | 'riscv';
 export interface Estado {
   /** Lo que hay en `dil` y en `sil`, de 0 a 255. */
   readonly a: number;
   readonly b: number;
   /** El salto que lleva el programa. El otro también se dibuja, con lo que haría. */
   readonly salto: Salto;
+  /** Hasta dónde se ha llegado. Lo que no está aquí todavía no se ve. */
+  readonly hecho: readonly Hecho[];
 }
 
-const estado = (a: number, b: number, salto: Salto): Estado => ({ a: a & 0xff, b: b & 0xff, salto });
-const repetir = (cuantas: number, uno: Estado): readonly Estado[] =>
-  Array.from({ length: cuantas }, () => uno);
+const comparar =
+  (a: number, b: number, salto: Salto) =>
+  (...hecho: readonly Hecho[]): Estado => ({ a: a & 0xff, b: b & 0xff, salto, hecho });
+const LAS_CUATRO = ['resta', 'of', 'sf', 'zf', 'cf'] as const;
+const MENOS_UNO = comparar(-1, 1, 'jg');
+const MENOS_UNO_SIN_SIGNO = comparar(-1, 1, 'ja');
+const EL_MENOR = comparar(-128, 1, 'jg');
+const CINCO_Y_TRES = comparar(5, 3, 'jg');
 
 /** Un estado por cada paso de cada recorrido de la lámina. */
-export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
-  'con-signo': repetir(7, estado(-1, 1, 'jg')),
-  'sin-signo': repetir(5, estado(-1, 1, 'ja')),
-  desborde: repetir(5, estado(-128, 1, 'jg')),
-  'sin-banderas': repetir(2, estado(5, 3, 'jg')),
-};
-export const DE_PARTIDA = estado(-1, 1, 'jg');
+export const PASOS = {
+  'con-signo': [
+    MENOS_UNO(),
+    MENOS_UNO(),
+    MENOS_UNO('resta'),
+    MENOS_UNO('resta', 'sf'),
+    MENOS_UNO('resta', 'sf', 'of'),
+    MENOS_UNO(...LAS_CUATRO, 'decision'),
+    MENOS_UNO(...LAS_CUATRO, 'decision', 'salto'),
+  ],
+  'sin-signo': [
+    MENOS_UNO_SIN_SIGNO(),
+    MENOS_UNO_SIN_SIGNO('resta', 'cf'),
+    MENOS_UNO_SIN_SIGNO('resta', 'cf', 'zf'),
+    MENOS_UNO_SIN_SIGNO(...LAS_CUATRO, 'decision'),
+    MENOS_UNO_SIN_SIGNO(...LAS_CUATRO, 'decision', 'salto'),
+  ],
+  desborde: [
+    EL_MENOR(),
+    EL_MENOR('resta'),
+    EL_MENOR('resta', 'sf'),
+    EL_MENOR('resta', 'sf', 'of'),
+    EL_MENOR(...LAS_CUATRO, 'decision', 'salto'),
+  ],
+  // Las banderas no se mueven, y es de lo que se trata.
+  'sin-banderas': [CINCO_Y_TRES(), CINCO_Y_TRES('riscv')],
+} as const satisfies Readonly<Record<string, readonly Estado[]>>;
+
+/** En el papel ya ha ocurrido todo. */
+export const REPOSO: Estado = MENOS_UNO(...LAS_CUATRO, 'decision', 'salto', 'riscv');
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<Estado>(PASOS[suRecorrido(PASOS, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;
 
 const cuentaDe = ({ a, b }: Estado): ReturnType<typeof restar> => restar(BigInt(a), BigInt(b), false, 1);
 export const banderasDe = (uno: Estado): Banderas => cuentaDe(uno).banderas;
@@ -97,8 +135,8 @@ const letrero = (
   impresos: NonNullable<Solido['impresos']>,
 ): Solido => ({ id, ...suyo, forma: 'caja', en, mide: [ancho, 0.1, fondo], material: 'papel', impresos });
 
-/** Ocho bits sobre una peana, con lo que valen con signo y sin él escrito al lado. */
-function palabra(pieza: 'dil' | 'sil' | 'resultado', byte: number, sube: number): readonly Solido[] {
+/** Ocho bits sobre una peana, con lo que valen con signo y sin él escrito al lado. `null` si todavía no se sabe. */
+function palabra(pieza: 'dil' | 'sil' | 'resultado', byte: number | null, sube: number): readonly Solido[] {
   const suelo = pieza === 'resultado' ? 0 : SOPORTE;
   const suyo = { pieza, aparte: [0, sube, 0], turno: TURNOS.bits } as const;
   return [
@@ -113,13 +151,17 @@ function palabra(pieza: 'dil' | 'sil' | 'resultado', byte: number, sube: number)
         ...(pieza === 'resultado'
           ? []
           : [{ texto: pieza, en: [-6.2, 0] as const, cuerpo: 0.7, letra: 'codigo' as const }]),
-        { texto: `con signo ${escrito(conSigno(byte))}`, en: [6.1, -0.36], cuerpo: 0.42 },
-        { texto: `sin signo ${byte}`, en: [6.1, 0.36], cuerpo: 0.42 },
+        ...(byte === null
+          ? []
+          : [
+              { texto: `con signo ${escrito(conSigno(byte))}`, en: [6.1, -0.36] as const, cuerpo: 0.42 },
+              { texto: `sin signo ${byte}`, en: [6.1, 0.36] as const, cuerpo: 0.42 },
+            ]),
       ],
     },
     ...Array.from({ length: 8 }, (_, lugar): Solido => {
       const bit = 7 - lugar;
-      const vale = (byte >> bit) & 1;
+      const vale = ((byte ?? 0) >> bit) & 1;
       return {
         id: `${pieza}-bit-${bit}`,
         ...suyo,
@@ -128,7 +170,7 @@ function palabra(pieza: 'dil' | 'sil' | 'resultado', byte: number, sube: number)
         mide: [TACO.ancho, vale === 1 ? TACO.uno : TACO.cero, TACO.fondo],
         material: 'papel',
         luz: vale,
-        impresos: [{ texto: String(vale), en: [0, 0], cuerpo: 0.62, letra: 'codigo' }],
+        impresos: byte === null ? [] : [{ texto: String(vale), en: [0, 0], cuerpo: 0.62, letra: 'codigo' }],
       };
     }),
   ];
@@ -139,13 +181,14 @@ const BANDERAS = [
   { pieza: 'sf', rotulo: 'SF', x: -5 },
   { pieza: 'zf', rotulo: 'ZF', x: -1.6 },
   { pieza: 'cf', rotulo: 'CF', x: 2.7 },
-] as const;
-type Bandera = (typeof BANDERAS)[number]['pieza'];
+] as const satisfies readonly { pieza: Bandera; rotulo: string; x: number }[];
+/** Si ya se ha visto que vale 1. */
+const izada = (uno: Estado, cual: Bandera): boolean => uno.hecho.includes(cual) && banderasDe(uno)[cual];
 const xDeLaBandera = (cual: Bandera): number => BANDERAS.find(({ pieza }) => pieza === cual)?.x ?? 0;
 const MASTIL = 3;
 const deLaBandera = (pieza: Bandera): Suyo => ({ pieza, aparte: SUBEN_JUNTOS, turno: TURNOS.banderas });
 
-function banderas(valen: Banderas): readonly Solido[] {
+function banderas(uno: Estado): readonly Solido[] {
   return [
     {
       id: 'zocalo-de-banderas',
@@ -156,7 +199,8 @@ function banderas(valen: Banderas): readonly Solido[] {
       material: 'ceramica',
     },
     ...BANDERAS.flatMap(({ pieza, rotulo, x }): readonly Solido[] => {
-      const vale = valen[pieza] ? 1 : 0;
+      const vale = izada(uno, pieza) ? 1 : 0;
+      const escrita = uno.hecho.includes(pieza) ? `${rotulo} ${vale}` : rotulo;
       const suyo = deLaBandera(pieza);
       return [
         {
@@ -183,7 +227,7 @@ function banderas(valen: Banderas): readonly Solido[] {
           en: [x + 0.6, 0.3, Z.banderas + 0.45],
           mide: [2.2, 0.12, 0.8],
           material: 'papel',
-          impresos: [{ texto: `${rotulo} ${vale}`, en: [0, 0], cuerpo: 0.5, letra: 'codigo' }],
+          impresos: [{ texto: escrita, en: [0, 0], cuerpo: 0.5, letra: 'codigo' }],
         },
       ];
     }),
@@ -196,7 +240,7 @@ const SALTOS = [
 ] as const satisfies readonly { pieza: Salto; x: number; mira: readonly Bandera[] }[];
 
 function saltos(uno: Estado): readonly Solido[] {
-  const valen = banderasDe(uno);
+  const decidido = uno.hecho.includes('decision');
   return [
     {
       id: 'soporte-de-saltos',
@@ -216,7 +260,7 @@ function saltos(uno: Estado): readonly Solido[] {
           en: [x, 0.12, Z.saltos],
           mide: [3.6, 0.9, 1.7],
           material: 'tungsteno',
-          luz: salta(uno, pieza) ? 1 : 0,
+          luz: decidido && salta(uno, pieza) ? 1 : 0,
         },
         letrero(
           `letrero-${pieza}`,
@@ -225,7 +269,9 @@ function saltos(uno: Estado): readonly Solido[] {
           [2.6, 1.4],
           [
             { texto: pieza, en: [0, -0.28], cuerpo: 0.66, letra: 'codigo' },
-            { texto: salta(uno, pieza) ? 'salta' : 'no salta', en: [0, 0.36], cuerpo: 0.48 },
+            ...(decidido
+              ? [{ texto: salta(uno, pieza) ? 'salta' : 'no salta', en: [0, 0.36] as const, cuerpo: 0.48 }]
+              : []),
           ],
         ),
         ...mira.map((cual): Solido => {
@@ -235,7 +281,7 @@ function saltos(uno: Estado): readonly Solido[] {
             suyo,
             [xDeLaBandera(cual) + 0.6, 0.42, Z.banderas + 0.85],
             [x + desvio, 1.02, Z.saltos - 0.8],
-            valen[cual] ? 1 : 0,
+            izada(uno, cual) ? 1 : 0,
             // Más alto, taparía el nombre de la bandera de la que sale.
             0.45,
           );
@@ -247,7 +293,9 @@ function saltos(uno: Estado): readonly Solido[] {
 
 const SIGUIENTE_X = -5.2;
 const DESTINO_X = 2.4;
-/** Las cuatro líneas del programa. Las dos últimas, debajo de los saltos, con la bola en la que toca después. */
+/** A qué lado del centro de una línea va la bola: al que no tapa sus letras desde donde se mira. */
+const BOLA = { delante: -2.7, detras: 2.7 } as const;
+/** Las cuatro líneas del programa. Las dos últimas, debajo de los saltos. La bola está en la que toca. */
 function programa(uno: Estado): readonly Solido[] {
   const elSalto = SALTOS.find(({ pieza }) => pieza === uno.salto);
   const seSalta = salta(uno, uno.salto);
@@ -260,7 +308,9 @@ function programa(uno: Estado): readonly Solido[] {
     material: 'papel',
     impresos: [{ texto, en: [0, 0], cuerpo: 0.46, letra: 'codigo' }],
   });
-  const x = seSalta ? DESTINO_X : SIGUIENTE_X;
+  const haSaltado = uno.hecho.includes('salto');
+  const x = haSaltado ? (seSalta ? DESTINO_X : SIGUIENTE_X) + BOLA.delante : DERECHA_X + BOLA.detras;
+  const z = haSaltado ? Z.programa : uno.hecho.includes('resta') ? Z.saltos : Z.alu;
   return [
     tira('linea-comparar', 'alu', 'cmpb %sil, %dil', DERECHA_X, Z.alu),
     tira('linea-salto', 'saltos', `${uno.salto} destino`, DERECHA_X, Z.saltos),
@@ -270,19 +320,23 @@ function programa(uno: Estado): readonly Solido[] {
       id: 'bola-del-contador',
       pieza: 'rip',
       forma: 'esfera',
-      en: [x - 2.7, 0.16, Z.programa],
+      en: [x, 0.16, z],
       mide: [0.7, 0.7, 0.7],
       material: 'oro',
       luz: 1,
     },
-    hilo(
-      'hilo-del-contador',
-      { pieza: 'rip' },
-      [elSalto?.x ?? 0, 0.12, Z.saltos + 0.85],
-      [x - 2.7, 0.86, Z.programa],
-      1,
-      1.2,
-    ),
+    ...(haSaltado
+      ? [
+          hilo(
+            'hilo-del-contador',
+            { pieza: 'rip' },
+            [elSalto?.x ?? 0, 0.12, Z.saltos + 0.85],
+            [x, 0.86, z],
+            1,
+            1.2,
+          ),
+        ]
+      : []),
   ];
 }
 
@@ -290,6 +344,7 @@ function programa(uno: Estado): readonly Solido[] {
 const Z_DE_RISCV = (Z.dil + Z.sil) / 2;
 function deRiscv(uno: Estado): readonly Solido[] {
   const salto = saltaEnRiscv(uno);
+  const decidido = uno.hecho.includes('riscv');
   const suyo = { pieza: 'blt', aparte: [0, 1.6, 0], turno: TURNOS.riscv } as const;
   return [
     {
@@ -299,7 +354,7 @@ function deRiscv(uno: Estado): readonly Solido[] {
       en: [DERECHA_X, 0, Z_DE_RISCV],
       mide: [5, 0.9, 3.4],
       material: 'electrodo',
-      luz: salto ? 1 : 0,
+      luz: decidido && salto ? 1 : 0,
     },
     letrero(
       'letrero-blt',
@@ -309,7 +364,7 @@ function deRiscv(uno: Estado): readonly Solido[] {
       [
         { texto: 'RISC-V', en: [0, -0.9], cuerpo: 0.52 },
         { texto: 'blt a1, a0', en: [0, 0], cuerpo: 0.6, letra: 'codigo' },
-        { texto: salto ? 'salta' : 'no salta', en: [0, 0.9], cuerpo: 0.52 },
+        ...(decidido ? [{ texto: salto ? 'salta' : 'no salta', en: [0, 0.9] as const, cuerpo: 0.52 }] : []),
       ],
     ),
     ...(['dil', 'sil'] as const).map((cual, lugar): Solido =>
@@ -368,14 +423,14 @@ const DE_DONDE: Readonly<Record<Bandera, V3>> = {
   cf: [PALABRA_X + 4.4, 0.9, Z.alu + 0.9],
 };
 /** Lo que baja del resultado y de la ALU a cada bandera. */
-const aLasBanderas = (valen: Banderas): readonly Solido[] =>
+const aLasBanderas = (uno: Estado): readonly Solido[] =>
   BANDERAS.map(({ pieza, x }) =>
     hilo(
       `hilo-a-${pieza}`,
       deLaBandera(pieza),
       DE_DONDE[pieza],
       [x, 0.3, Z.banderas - 0.8],
-      valen[pieza] ? 1 : 0,
+      izada(uno, pieza) ? 1 : 0,
       1,
     ),
   );
@@ -395,9 +450,13 @@ export const montaje = (uno: Estado): Montaje => ({
     ...palabra('dil', uno.a, 3.6),
     ...palabra('sil', uno.b, 2.4),
     ...DE_LA_ALU,
-    ...palabra('resultado', Number(cuentaDe(uno).resultado), SUBEN_JUNTOS[1]),
-    ...aLasBanderas(banderasDe(uno)),
-    ...banderas(banderasDe(uno)),
+    ...palabra(
+      'resultado',
+      uno.hecho.includes('resta') ? Number(cuentaDe(uno).resultado) : null,
+      SUBEN_JUNTOS[1],
+    ),
+    ...aLasBanderas(uno),
+    ...banderas(uno),
     ...saltos(uno),
     ...programa(uno),
     ...deRiscv(uno),

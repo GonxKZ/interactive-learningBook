@@ -12,7 +12,7 @@ const lamina: Lamina = {
     'Se comparan registros de 8 bits para que se vean todos. Con 64 pasa lo mismo.',
     'Faltan dos de las seis banderas de estado, PF y AF. Ninguno de estos saltos las mira.',
     'El salto se decide aquí en orden. Un procesador actual adivina a dónde irá antes de tener las banderas, y lo comprueba después.',
-    'De AArch64 no se dibuja nada, porque decide igual que x86-64 con otros nombres.',
+    'De AArch64 no se dibuja nada. Compara y salta como x86-64, con otros nombres y una bandera al revés: tras una resta, su C vale 1 cuando CF valdría 0.',
   ],
   fuentes: [
     intel('§3.4.3.1'),
@@ -28,8 +28,7 @@ const lamina: Lamina = {
       categoria: 'norma',
       termino: 'operando',
       queEs: 'Los dos números que se comparan, cada uno con sus ocho bits.',
-      porQue:
-        'Una comparación necesita dos cosas, y en x86-64 una de ellas por lo menos está en un registro.',
+      porQue: 'Una comparación necesita dos cosas, y en x86-64 solo una de ellas puede estar en la memoria.',
       sinElla: 'La resta no tendría con qué hacerse.',
       detalle: [
         'Al lado de cada uno está escrito lo que vale de las dos maneras, con signo y sin él. Los bits son los mismos.',
@@ -93,7 +92,7 @@ const lamina: Lamina = {
       sinElla: 'El salto tendría que llevar dentro los dos registros, que es lo que hace RISC-V.',
       detalle: [
         'Las cambian también `add`, `sub`, `and` y casi todas las que calculan algo. Por eso el salto va detrás de su comparación.',
-        'En AArch64 se llaman N, Z, C y V.',
+        'En AArch64 se llaman N, Z, C y V. C es la única que cambia: tras una resta vale lo contrario que CF.',
       ],
       cita: intel('§3.4.3.1'),
     },
@@ -189,7 +188,7 @@ const lamina: Lamina = {
       ingles: 'instruction pointer',
       categoria: 'norma',
       termino: 'contador-de-programa',
-      queEs: 'La dirección de la instrucción que toca después del salto.',
+      queEs: 'La dirección de la instrucción que toca.',
       porQue: 'Saltar es cambiar este número. Si no se cambia, se sigue por la instrucción de detrás.',
       sinElla: 'El procesador no sabría por dónde seguir.',
     },

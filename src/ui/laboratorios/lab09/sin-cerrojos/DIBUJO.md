@@ -19,7 +19,7 @@ Con eso, ABA se ve sin explicarlo. El hilo 1 clava su alfiler en la A. Alguien s
 | `hilo-1/cajon` | Un **fajo** de letras al pie de la tira | La última liberada, la primera que se vuelve a usar |
 | `retirados` | Una **pinza** en la que esperan las letras de lo que hay que tirar. De cada una cuelga un cartelito con los números de quienes lo impiden | Con RCU, los números se tachan conforme sale cada lector. Con el último, la tarjeta sale de su casilla |
 | `epoca` | Un **taco de calendario** con el número en grande | Se arranca una hoja cuando todos los que están dentro han entrado con la de hoy. Un lector dormido la sujeta con el dedo |
-| `fila` | Las operaciones en **una sola tira**, una detrás de otra | Se reordena sola mientras haya manera. Cuando no la hay, se queda en blanco |
+| `fila` | Las operaciones en **una sola tira**, una detrás de otra | Se reordena sola mientras haya manera. Si lo devuelto cuadra pero lo guardado no, la tira se queda y se parte por el final. Cuando no hay manera, se queda en blanco |
 | Memoria liberada | Un **agujero** en la página | Si un hilo sigue su alfiler hasta una casilla vacía, la página se rasga ahí y la historia se acaba |
 
 Lo único con luz es el dato que se compara: lo que se ve por el hueco del troquel.

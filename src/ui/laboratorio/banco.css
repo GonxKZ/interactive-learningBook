@@ -29,15 +29,16 @@
 
   /*
    * El título y la pregunta, la hoja y su pie son tres trozos enteros: si no caben juntos, el libro pasa el siguiente
-   * a la otra página.
+   * a la otra página. Uno debajo de otro van en bloque y no en rejilla: al repartir las filas de una rejilla entre
+   * páginas, Chrome deja a veces una en blanco.
    */
   .banco {
     position: relative;
     isolation: isolate;
-    display: grid;
-    gap: var(--e4) var(--e6);
-    grid-template: 'cabeza' auto 'hoja' auto 'pie' auto 'suelo' auto / minmax(0, 1fr);
-    align-content: start;
+  }
+
+  .banco > :is(.banco__hoja, .banco__pie, .banco__invariantes) {
+    margin-block-start: var(--e4);
   }
 
   .banco__cabeza {
@@ -154,6 +155,7 @@
 
   .banco-ajuste {
     min-inline-size: 0;
+    break-inside: avoid;
     display: grid;
     gap: var(--e1) var(--e3);
     grid-template-columns: minmax(0, 1fr);
@@ -383,6 +385,11 @@
       box-shadow: none;
     }
 
+    /* Cada historia lleva además su rótulo y el margen de su papel, y va con ellos. */
+    .banco__hoja:has(> .banco__historias[data-dos]) {
+      --alto-de-dibujo: calc(var(--caja-alto, 20rem) - 4.5rem);
+    }
+
     .banco__hoja::before,
     .banco__hoja::after {
       content: none;
@@ -437,7 +444,14 @@
    */
   @container banco (min-width: 46rem) {
     .banco:not([data-dos]) {
+      display: grid;
+      gap: var(--e4) var(--e6);
+      align-content: start;
       grid-template: 'cabeza hoja' auto 'pie hoja' 1fr 'suelo hoja' auto / 17rem minmax(0, 1fr);
+    }
+
+    .banco:not([data-dos]) > :is(.banco__hoja, .banco__pie, .banco__invariantes) {
+      margin-block-start: 0;
     }
 
     /* La cabeza y el pie están al margen: el dibujo tiene toda la página, menos la tira. */
@@ -564,14 +578,6 @@
     align-items: start;
   }
 
-  /* Con la letra muy grande no queda sitio para leer al lado de la rueda. */
-  @container banco (max-width: 14rem) {
-    .banco__pie {
-      grid-template-columns: minmax(0, 1fr);
-      justify-items: start;
-    }
-  }
-
   .banco__leyenda {
     display: grid;
     gap: var(--e1);
@@ -580,6 +586,37 @@
 
   .banco__leyenda .casilla {
     min-block-size: 2.25rem;
+  }
+
+  /* Con la letra muy grande no queda sitio para leer al lado de la rueda. */
+  @container banco (max-width: 14rem) {
+    .banco__pie {
+      display: block;
+      /* El sitio de la marca de la rueda. Un margen no vale: al empezar página, el navegador lo quita. */
+      padding-block-start: 0.25rem;
+    }
+
+    .banco__leyenda {
+      display: block;
+      margin-block-start: var(--e4);
+    }
+
+    .banco__leyenda > * + * {
+      margin-block-start: var(--e1);
+    }
+
+    .banco__leyenda .apilado {
+      break-inside: avoid;
+    }
+
+    /*
+     * Aquí el sitio de lo más largo puede pasar de una página, y se vería en blanco. Se guarda solo una parte: si un
+     * paso cuenta más, la leyenda crece.
+     */
+    .banco__leyenda .apilado__moldes {
+      max-block-size: 4rem;
+      overflow: hidden;
+    }
   }
 
   .banco__paso,

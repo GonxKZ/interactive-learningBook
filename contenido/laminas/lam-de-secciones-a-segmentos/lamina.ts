@@ -6,7 +6,7 @@ const MAPS = '03-especificacion-2025-man-man5_proc_pid_maps';
 
 const lamina: Lamina = {
   id: 'lam-de-secciones-a-segmentos',
-  titulo: 'El archivo `mapa` y las cinco páginas que salen de él',
+  titulo: 'Un archivo y las cinco páginas que salen de él',
   pregunta: '¿Qué bytes del archivo acaban en la memoria, y dónde?',
   omite: [
     'Las bibliotecas. Aquí solo está lo que `execve` proyecta del propio ejecutable.',

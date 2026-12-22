@@ -92,6 +92,8 @@ El compilador reparte lo que escribes en secciones según lo que se vaya a hacer
 
 `veces` y `paso` aparecen con un número detrás, porque otra función podría tener su propia `veces` y a GCC le hace falta distinguirlas. `local` no está. Una variable automática no tiene un sitio en el archivo, solo instrucciones que la usan.
 
+<Comparativa titulo="Qué va a cada sección">
+
 | Sección | Qué guarda | Aquí |
 |---|---|---|
 | `.text` | El código máquina | `sumar` |
@@ -99,6 +101,8 @@ El compilador reparte lo que escribes en secciones según lo que se vaya a hacer
 | `.data` | Variables con duración estática que empiezan con un valor distinto de cero | `contador` y `paso` |
 | `.bss` | Las que empiezan a cero | `cero` y `veces` |
 | `.tdata` y `.tbss` | Lo mismo que `.data` y `.bss`, para las variables que tienen una copia por hilo | `mia` y `mia_cero` |
+
+</Comparativa>
 
 <Epi c="implementacion">Este reparto es una costumbre de los compiladores para ELF</Epi>. La norma de C no sabe nada de secciones. Exige que `cero` valga 0 al empezar y que `siete` no cambie, y deja libertad para conseguirlo.
 
@@ -301,6 +305,8 @@ Lo lanzamos con `env -i IDIOMA=es`, que le deja una sola variable de entorno par
 
 Las que importan para seguir el camino son estas <F id="system-v-2025-amd64-psabi" en="§3.4.3, fig. 3.11" />:
 
+<Comparativa titulo="Seis parejas del vector auxiliar">
+
 | Nombre | Tipo | Qué dice |
 |---|---|---|
 | `AT_PHDR` | 3 | En qué dirección ha quedado el índice de segmentos del ejecutable |
@@ -309,6 +315,8 @@ Las que importan para seguir el camino son estas <F id="system-v-2025-amd64-psab
 | `AT_BASE` | 7 | Dónde se ha cargado el intérprete |
 | `AT_ENTRY` | 9 | En qué instrucción empieza de verdad tu programa |
 | `AT_RANDOM` | 25 | Dónde hay 16 bytes al azar, sorteados por el sistema de forma segura |
+
+</Comparativa>
 
 Con `AT_PHDR` el segundo programa sabe dónde está el ejecutable que tiene que acabar de preparar, y con `AT_ENTRY`, adónde saltar cuando termine.
 
@@ -556,7 +564,7 @@ Las columnas son las direcciones, los permisos, la posición en el archivo, el d
 
 Con esto se puede dar cuenta de las 25 líneas.
 
-<Comparativa titulo="Quién puso cada región de `mapa`">
+<Comparativa titulo="Quién puso cada una de las 25 regiones">
 
 | Regiones | Quién la pone | Con qué |
 |---|---|---|
@@ -567,7 +575,7 @@ Con esto se puede dar cuenta de las 25 líneas.
 | Sin nombre, 52 KiB, detrás de `libc.so.6` | El enlazador dinámico | El resto de `.bss` de la biblioteca |
 | Sin nombre, 12 KiB | El enlazador dinámico | La memoria del hilo principal, donde apunta `%fs` |
 | Sin nombre, 8 KiB | El enlazador dinámico | Su propia memoria de trabajo, lo primero que pide |
-| `[vvar]`, `[vvar_vclock]` y `[vdso]` | `execve` | Datos y código que presta el núcleo del sistema operativo |
+| `[vdso]` y las dos que empiezan por `[vvar` | `execve` | Datos y código que presta el núcleo del sistema operativo |
 | Cinco de `ld-linux-x86-64.so.2` y una sin nombre de 4 KiB | `execve` | Los segmentos del intérprete y el resto de su `.bss` |
 | `[stack]` | `execve` | La pila inicial |
 | `[vsyscall]` | El núcleo del sistema operativo | La misma dirección en todos los procesos |

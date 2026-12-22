@@ -47,7 +47,7 @@ describe('<Ecuacion>', () => {
   it('marca cada símbolo en la fórmula y escribe la misma con sus valores', async () => {
     const { html, alcance } = await dibujar('ec-amdahl');
     expect(alcance.informe()).toBeNull();
-    const marcados = [...html.matchAll(/class="enclosing"[^>]*data-simbolo="([^"]+)"/gu)].map(([, id]) => id);
+    const marcados = [...html.matchAll(/class="enclosing[^"]*"[^>]*data-simbolo="([^"]+)"/gu)].map(([, id]) => id);
     expect(marcados.sort()).toEqual(['f', 'f', 'n', 'resultado']);
     expect(Object.fromEntries(valores(html))).toEqual({ f: '0,9', n: '9', resultado: '5' });
   });
@@ -85,7 +85,7 @@ describe('<Ecuacion>', () => {
     const { html } = await dibujar('ec-prueba-muchos-simbolos');
     expect(html).not.toContain('`');
     expect(html).toContain('aria-label="veces que sale fork"');
-    expect(html).toMatch(/class="ec-nombre"[^>]*>veces que sale <code>fork<\/code>/u);
+    expect(html).toMatch(/class="ec-nombre"[^>]*>\s*veces que sale <code>fork<\/code>/u);
   });
 
   it('sin libro se queda en su sitio y no detiene nada', async () => {

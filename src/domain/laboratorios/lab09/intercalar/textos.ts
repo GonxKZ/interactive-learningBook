@@ -5,12 +5,13 @@ import type { IdEvento } from './grafo.ts';
 import type { Arista, Regla } from './ordenes.ts';
 import type { Suceso } from './tipos.ts';
 
+const esInicial = (id: IdEvento): boolean => id.endsWith('/inicial');
+
 /** «la línea 2 del hilo 1» o «el valor inicial de `x`». */
-export function nombrar(id: IdEvento): string {
-  const [, hilo, linea] = /^hilo-(\d+)\/linea-(\d+)$/u.exec(id) ?? [];
-  if (hilo !== undefined && linea !== undefined) return `la línea ${linea} del hilo ${hilo}`;
-  return `el valor inicial de \`${id.slice('variable-'.length, -'/inicial'.length)}\``;
-}
+export const nombrar = (id: IdEvento): string =>
+  esInicial(id)
+    ? `el valor inicial de \`${id.slice('variable-'.length, -'/inicial'.length)}\``
+    : id.replace(/hilo-(\d+)\/linea-(\d+)/u, 'la línea $2 del hilo $1');
 
 export const conMayuscula = (texto: string): string => `${texto.charAt(0).toUpperCase()}${texto.slice(1)}`;
 
@@ -19,8 +20,6 @@ export function enumerar(cosas: readonly string[], y = 'y'): string {
   const ultima = cosas.at(-1) ?? '';
   return cosas.length < 2 ? ultima : `${cosas.slice(0, -1).join(', ')} ${y} ${ultima}`;
 }
-
-const esInicial = (id: IdEvento): boolean => id.endsWith('/inicial');
 
 /** Un valor con su origen: «el 0 inicial» o «el 1 de la línea 1 del hilo 1». */
 export const valorDe = (valor: number, fuente: IdEvento): string =>
@@ -166,9 +165,9 @@ export function narrar(suceso: Suceso): Narracion {
     }
     case 'se-sincroniza': {
       const { hilo, con } = suceso;
-      const otro = /^hilo-(\d+)/u.exec(con)?.[1] ?? '';
+      const otro = con.slice(0, con.indexOf('/')).replace('-', ' ');
       return {
-        texto: `${conMayuscula(nombrar(con))} se sincroniza con ${nombrar(linea(hilo, suceso.linea))}: lo que el hilo ${otro} había hecho hasta ahí ocurre antes que lo que haga el hilo ${hilo} a partir de aquí.`,
+        texto: `${conMayuscula(nombrar(con))} se sincroniza con ${nombrar(linea(hilo, suceso.linea))}: lo que el ${otro} había hecho hasta ahí ocurre antes que lo que haga el hilo ${hilo} a partir de aquí.`,
         piezas: [con, linea(hilo, suceso.linea)],
       };
     }

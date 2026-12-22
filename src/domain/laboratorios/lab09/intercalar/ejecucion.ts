@@ -98,7 +98,7 @@ function saltar(
     siguiente += 1;
     saltos.push({ linea: siguiente, registro: si.registro, vale, hacia: si.igual });
   }
-  return { hilo: saltos.length === 0 ? hilo : { ...hilo, siguiente }, saltos };
+  return { hilo: { ...hilo, siguiente }, saltos };
 }
 
 export function iniciarEjecucion(programa: Programa): Ejecucion {
@@ -195,7 +195,7 @@ function sincronizar(
   return {
     reloj: liberaciones.reduce((suyo, una) => unir(suyo, una.reloj), reloj),
     sincronizaCon: ajenas
-      .filter((una) => !ajenas.some((otra) => otra !== una && ocurreAntes(una, otra)))
+      .filter((una) => !ajenas.some((otra) => ocurreAntes(una, otra)))
       .map(({ id }) => id),
   };
 }
@@ -298,7 +298,6 @@ function loQueTapa(ejecucion: Ejecucion, evento: Evento): Evento | undefined {
   const posteriores = modificaciones.slice(modificaciones.indexOf(suya) + 1);
   return todosLosEventos(ejecucion).find(
     (otro) =>
-      otro.variable === evento.variable &&
       (posteriores.includes(otro.id) || (otro.fuente !== null && posteriores.includes(otro.fuente))) &&
       ocurreAntes(otro, evento),
   );
@@ -321,11 +320,10 @@ function rival({ ejecucion, plantilla }: Turno): Evento | undefined {
 
 /** Una valla: no toca ninguna variable, pero puede sincronizarse por lo que su hilo ya ha leído. */
 function ponerValla(turno: Turno): PasoDado {
-  const { regla, ejecucion, hilo, plantilla } = turno;
-  const liberadores =
-    esDelLenguaje(regla) && adquiere(plantilla.orden)
-      ? [...new Set(hilo.eventos.flatMap((evento) => evento.liberadores))]
-      : [];
+  const { ejecucion, hilo, plantilla } = turno;
+  const liberadores = adquiere(plantilla.orden)
+    ? [...new Set(hilo.eventos.flatMap((evento) => evento.liberadores))]
+    : [];
   const evento = { ...plantilla, ...sincronizar(ejecucion, plantilla, liberadores), liberadores };
   return hacer(turno, evento, null);
 }

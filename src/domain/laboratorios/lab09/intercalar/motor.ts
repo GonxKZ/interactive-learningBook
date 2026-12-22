@@ -230,10 +230,10 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     {
       nombre: 'nadie vuelve a ver en una variable un valor anterior al que ya le consta',
       seCumple: ({ ejecucion }) => {
-        const accesos = todosLosEventos(ejecucion).filter(({ variable }) => variable !== null);
         if (ejecucion.carrera !== null) return true;
-        return accesos.every((a) =>
-          accesos.every(
+        const eventos = todosLosEventos(ejecucion);
+        return eventos.every((a) =>
+          eventos.every(
             (b) =>
               a.variable !== b.variable ||
               !ocurreAntes(a, b) ||

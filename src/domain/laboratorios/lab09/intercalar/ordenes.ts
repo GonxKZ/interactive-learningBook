@@ -79,9 +79,7 @@ function enFila(
   entreVallas: Restriccion = () => null,
 ): readonly Arista[] {
   const eventos = enLosHilos(ejecucion);
-  const deLaFila = eventos.filter(esSeqCst);
-  if (deLaFila.length < 2) return [];
-  const vallas = deLaFila.filter(({ clase }) => clase === 'valla');
+  const vallas = eventos.filter((evento) => evento.clase === 'valla' && esSeqCst(evento));
   const aristas: Arista[] = [];
   const unir = (desde: Evento, hasta: Evento, porque: PorQue, a: Evento, b: Evento): void => {
     const directa = desde === a && hasta === b;
@@ -170,12 +168,10 @@ function* enElPrograma(ejecucion: Ejecucion): Generator<readonly [Evento, Evento
 
 /** Con x86, solo una escritura seguida de una lectura puede cambiar de orden, y no si hay un `lock` de por medio. */
 function aristasDeX86(ejecucion: Ejecucion): readonly Arista[] {
-  const conLock = (evento: Evento): boolean =>
-    evento.clase === 'rmw' || (evento.clase === 'escritura' && esSeqCst(evento));
   const aristas: Arista[] = [];
   for (const [a, b, vallas] of enElPrograma(ejecucion)) {
     const seAdelanta = a.clase === 'escritura' && b.clase === 'lectura';
-    if (!seAdelanta || conLock(a) || vallas.some(esSeqCst)) {
+    if (!seAdelanta || esSeqCst(a) || vallas.some(esSeqCst)) {
       aristas.push({ desde: a.id, hasta: b.id, porque: 'programa' });
     }
   }
@@ -228,9 +224,10 @@ function dependenciasDe(
         control.add(linea);
         break;
       case 'girar':
-      case 'bloquear':
         control.add(linea);
         break;
+      // Un `lock()` es de adquisición, y eso ya ordena todo lo que viene detrás.
+      case 'bloquear':
       case 'guardar':
       case 'desbloquear':
       case 'valla':
@@ -292,7 +289,7 @@ function aristasDeArm(programa: Programa, ejecucion: Ejecucion): readonly Arista
       const porSalto = lee(previo) && (suya?.control.has(previo.linea) ?? false);
       if (escribe(b)) {
         if (porDato || porSalto) unir(lecturaDe(previo), escrituraDe(b), 'programa');
-        if (libera(a.orden) && previo.clase !== 'valla') {
+        if (libera(a.orden)) {
           for (const una of partes(previo)) unir(una.id, escrituraDe(b), 'programa');
         }
       }

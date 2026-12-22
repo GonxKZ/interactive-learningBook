@@ -3,45 +3,60 @@
  * `servidor/servidor.prueba.ts`; aquí, que sirven para lo que se han puesto.
  */
 import { mkdir, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import type { Server } from 'node:http';
 import { dirname, join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import type { ArchivoLocal } from '#dominio/catalogo/recurso.ts';
 import { servir } from '../../servidor/servidor.ts';
 import type { Servidor } from '../../servidor/servidor.ts';
 
-const PAGINA_AJENA = `<!doctype html><title>Sin tocar</title>
+const paginaAjena = (tercero: string): string => `<!doctype html><title>Sin tocar</title>
 <style>p { color: rgb(1, 2, 3) }</style>
 <p>Göran</p>
 <img id="punto" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
-<img src="https://ejemplo.invalid/rastreo.png">
-<script src="https://ejemplo.invalid/programa.js"></script>
+<img src="${tercero}/rastreo.png">
+<script src="${tercero}/programa.js"></script>
 <script>document.title = 'Ha ejecutado un programa'</script>
-<meta http-equiv="refresh" content="0; url=https://ejemplo.invalid/">
-<form action="https://ejemplo.invalid/"><button>Enviar</button></form>`;
+<meta http-equiv="refresh" content="0; url=${tercero}/">
+<form action="${tercero}/"><button>Enviar</button></form>`;
 
-const DEL_LIBRO = `<!doctype html><title>El libro</title>
+const delLibro = (tercero: string): string => `<!doctype html><title>El libro</title>
 <link rel="stylesheet" href="/_astro/estilo.B3kq9.css">
-<p>Hola</p><img src="https://ejemplo.invalid/rastreo.png">
+<p>Hola</p><img src="${tercero}/rastreo.png">
 <script>document.documentElement.dataset.enLinea = 'sí'</script>
 <script type="module" src="/_astro/programa.C4dq1.js"></script>
 <a href="/documentos/01_a/pagina.html">Leer</a>`;
 
 let servidor: Servidor;
+/** Otro sitio, con otro origen, que apunta lo que le piden. */
+let tercero: Server;
+let pedidoAlTercero: string[] = [];
 
 test.beforeEach(async () => {
   const base = test.info().outputPath('servidor');
+  pedidoAlTercero = [];
+  tercero = createServer((peticion, respuesta) => {
+    pedidoAlTercero.push(peticion.url ?? '');
+    respuesta.end();
+  });
+  await new Promise<void>((listo) => tercero.listen(0, '127.0.0.1', listo));
+  const direccion = tercero.address();
+  if (direccion === null || typeof direccion === 'string') throw new Error('El tercero no tiene puerto.');
+  const origen = `http://127.0.0.1:${direccion.port}`;
+  const ajena = paginaAjena(origen);
   const escribir = async (ruta: string, texto: string): Promise<void> => {
     await mkdir(dirname(join(base, ruta)), { recursive: true });
     await writeFile(join(base, ruta), texto);
   };
-  await escribir('dist/index.html', DEL_LIBRO);
+  await escribir('dist/index.html', delLibro(origen));
   await escribir('dist/_astro/estilo.B3kq9.css', 'p { color: rgb(4, 5, 6) }');
   await escribir('dist/_astro/programa.C4dq1.js', "document.documentElement.dataset.modulo = 'sí';");
-  await escribir('biblioteca/01_a/pagina.html', PAGINA_AJENA);
+  await escribir('biblioteca/01_a/pagina.html', ajena);
   const pagina: ArchivoLocal = {
     ruta: '01_a/pagina.html',
     sha256: 'a'.repeat(64),
-    bytes: PAGINA_AJENA.length,
+    bytes: Buffer.byteLength(ajena),
     formato: 'html',
     paginas: null,
   };
@@ -52,14 +67,13 @@ test.beforeEach(async () => {
   });
 });
 
-test.afterEach(() => servidor.cerrar());
+test.afterEach(async () => {
+  tercero.closeAllConnections();
+  tercero.close();
+  await servidor.cerrar();
+});
 
 test('una página ajena se lee, pero no ejecuta nada ni se conecta a nadie', async ({ page }) => {
-  const salidas: string[] = [];
-  page.on('request', (peticion) => {
-    if (!peticion.url().startsWith(servidor.origen) && !peticion.url().startsWith('data:'))
-      salidas.push(peticion.url());
-  });
   await page.goto(`${servidor.origen}/documentos/01_a/pagina.html`);
   await expect(page.locator('p')).toHaveText('Göran');
   await expect(page.locator('p')).toHaveCSS('color', 'rgb(1, 2, 3)');
@@ -68,19 +82,25 @@ test('una página ajena se lee, pero no ejecuta nada ni se conecta a nadie', asy
   expect(await page.title()).toBe('Sin tocar');
   expect(page.url()).toBe(`${servidor.origen}/documentos/01_a/pagina.html`);
   expect(await page.locator('#punto').evaluate((punto: HTMLImageElement) => punto.naturalWidth)).toBe(1);
-  expect(salidas).toEqual([]);
+  expect(pedidoAlTercero).toEqual([]);
+});
+
+test('sin esa protección, la misma página sí llama al tercero', async ({ page }) => {
+  await page.route('**/pagina.html', async (ruta) => {
+    const respuesta = await ruta.fetch();
+    const { 'content-security-policy': _, ...cabeceras } = respuesta.headers();
+    await ruta.fulfill({ response: respuesta, headers: cabeceras });
+  });
+  await page.goto(`${servidor.origen}/documentos/01_a/pagina.html`);
+  await expect.poll(() => pedidoAlTercero).toContain('/rastreo.png');
 });
 
 test('una página del libro usa lo suyo y no pide nada fuera', async ({ page }) => {
-  const salidas: string[] = [];
-  page.on('requestfinished', (peticion) => {
-    if (!peticion.url().startsWith(servidor.origen)) salidas.push(peticion.url());
-  });
   await page.goto(`${servidor.origen}/`);
   await expect(page.locator('html')).toHaveAttribute('data-en-linea', 'sí');
   await expect(page.locator('html')).toHaveAttribute('data-modulo', 'sí');
   await expect(page.locator('p')).toHaveCSS('color', 'rgb(4, 5, 6)');
   await page.getByRole('link', { name: 'Leer' }).click();
   await expect(page.locator('p')).toHaveText('Göran');
-  expect(salidas).toEqual([]);
+  expect(pedidoAlTercero).toEqual([]);
 });

@@ -1,0 +1,317 @@
+/*
+ * Cómo se ve un dibujo del juego de dibujo. Los colores salen de los tokens, así que el mismo SVG sirve
+ * para los dos temas y para el papel. Ver docs/adr/0009-sistema-visual-a-dos-tintas.md
+ *
+ * Dos variables gobiernan el dibujo desde fuera:
+ *   --zoom   lo que se ha acercado la cámara; las líneas se dividen por él y no engordan al acercarse.
+ *   --tenue  la opacidad de lo que no importa ahora; cada grupo la fija para lo que lleva dentro.
+ * Nada de lo que mueve la cámara lleva aquí translate, scale ni opacity: los anima `Movil`.
+ */
+@layer componentes {
+  .dibujo {
+    --zoom: 1;
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: hidden;
+    font-family: var(--letra-interfaz);
+    /* Los rótulos se midieron con Archivo al 88 % de anchura, sin pares de kerning ni ligaduras. */
+    font-stretch: 88%;
+    font-kerning: none;
+    font-variant-ligatures: none;
+    font-synthesis: none;
+    font-optical-sizing: none;
+    text-rendering: geometricPrecision;
+  }
+
+  /* La cámara se mueve en unidades del lienzo, desde su esquina. */
+  .dibujo .dibujo__camara {
+    transform-box: view-box;
+    transform-origin: 0 0;
+  }
+
+  .dibujo .letra--codigo {
+    font-family: var(--letra-codigo);
+    font-stretch: normal;
+  }
+
+  .dibujo .letra--texto {
+    font-family: var(--letra-prosa);
+    font-stretch: normal;
+  }
+
+  .dibujo :is(.forma, .forma__trama, .forma__regla, .rotulo, .trazo, .curva) {
+    opacity: var(--tenue, 1);
+    transition: opacity var(--cambio);
+  }
+
+  /* — Formas ———————————————————————————————————————————————————————————————————————— */
+
+  .dibujo .forma {
+    fill: var(--papel-elevado);
+    stroke: var(--tinta);
+    stroke-width: calc(1 / var(--zoom));
+    transition:
+      opacity var(--cambio),
+      fill var(--cambio),
+      stroke var(--cambio);
+  }
+
+  .dibujo .forma--hundida {
+    fill: var(--papel-hundido);
+  }
+
+  .dibujo .forma--acento {
+    fill: var(--acento-tenue);
+  }
+
+  .dibujo :is(.forma__trama, .forma__regla) {
+    pointer-events: none;
+  }
+
+  .dibujo .forma__trama {
+    stroke: none;
+  }
+
+  .dibujo .trama__linea {
+    stroke: var(--linea-firme);
+    stroke-width: 0.6;
+  }
+
+  .dibujo .trama__punto {
+    fill: var(--linea-firme);
+  }
+
+  /* — Las cinco líneas: qué clase de verdad es lo dibujado ————————————————————————— */
+
+  .dibujo .linea--norma {
+    stroke-width: calc(2 * var(--grosor, 1) / var(--zoom));
+  }
+
+  .dibujo .linea--abi {
+    stroke-dasharray: calc(9 / var(--zoom)) calc(3 / var(--zoom)) calc(2 / var(--zoom)) calc(3 / var(--zoom));
+  }
+
+  .dibujo .linea--ilustracion {
+    stroke-dasharray: calc(5 / var(--zoom)) calc(4 / var(--zoom));
+  }
+
+  /* La observación medida lleva marcas como una regla: una línea fina y, encima, sus divisiones. */
+  .dibujo .forma__regla,
+  .dibujo .trazo__regla {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: calc(5 / var(--zoom));
+    stroke-dasharray: calc(1 / var(--zoom)) calc(7 / var(--zoom));
+  }
+
+  .dibujo .linea--ninguna {
+    stroke: none;
+  }
+
+  /* — Trazos ——————————————————————————————————————————————————————————————————————— */
+
+  .dibujo :is(.trazo, .curva) {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: calc(var(--grosor, 1) / var(--zoom));
+    stroke-linejoin: round;
+  }
+
+  .dibujo :is(.trazo--cota, .trazo--guia, .trazo--lupa, .curva--lupa) {
+    stroke: var(--tinta-secundaria);
+  }
+
+  .dibujo .punta--llena {
+    fill: var(--tinta);
+    stroke: none;
+  }
+
+  .dibujo .punta--hueca {
+    fill: var(--papel);
+    stroke: var(--tinta);
+    stroke-width: 1.2;
+  }
+
+  .dibujo .punta--trazo {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+  }
+
+  .dibujo .marca-de-punta--acento .punta--llena {
+    fill: var(--acento);
+  }
+
+  .dibujo .marca-de-punta--acento :is(.punta--hueca, .punta--trazo) {
+    stroke: var(--acento);
+  }
+
+  /* — Rótulos —————————————————————————————————————————————————————————————————————— */
+
+  .dibujo .rotulo text {
+    fill: var(--tinta);
+  }
+
+  .dibujo :is(.rotulo--detalle, .rotulo--nota, .rotulo--cota) text {
+    fill: var(--tinta-secundaria);
+  }
+
+  .dibujo .rotulo__llamada {
+    stroke: var(--tinta-secundaria);
+    stroke-width: calc(0.75 / var(--zoom));
+  }
+
+  .dibujo .marca__globo {
+    fill: var(--papel);
+    stroke: var(--tinta);
+    stroke-width: calc(1 / var(--zoom));
+  }
+
+  .dibujo .marca__numero {
+    fill: var(--tinta);
+    font-weight: 600;
+  }
+
+  /* Un rótulo que a este tamaño mediría menos de 11 píxeles, o que corta el borde, no se enseña. */
+  .dibujo .rotulo {
+    transition:
+      opacity var(--cambio),
+      visibility var(--cambio);
+  }
+
+  .dibujo .rotulo[data-ilegible] {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  /* — Vínculos entre piezas: solo se ven los de lo que el lector tiene delante ———————— */
+
+  .dibujo .dibujo__vinculos {
+    --tenue: 1;
+  }
+
+  .dibujo .vinculo {
+    display: none;
+  }
+
+  .dibujo .vinculo[data-encendida] {
+    display: inline;
+  }
+
+  /* Una línea es demasiado fina para un dedo: se toca una franja más ancha, que no se ve. */
+  .dibujo .vinculo__toque {
+    fill: none;
+    stroke: transparent;
+    stroke-width: calc(16 / var(--zoom));
+    stroke-linejoin: round;
+    pointer-events: stroke;
+    cursor: pointer;
+  }
+
+  .dibujo .vinculo .rotulo text {
+    fill: var(--acento);
+  }
+
+  .dibujo .vinculo[data-tocada] .vinculo__linea {
+    stroke-width: calc(3.5 / var(--zoom));
+  }
+
+  .dibujo .vinculo[data-tocada] .verbo__fondo {
+    fill: var(--acento);
+  }
+
+  .dibujo .vinculo[data-tocada] .rotulo text {
+    fill: var(--sobre-acento);
+  }
+
+  .dibujo .vinculo__linea {
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: calc(1.75 / var(--zoom));
+    stroke-linejoin: round;
+  }
+
+  .dibujo .vinculo .verbo__fondo {
+    fill: var(--papel);
+    stroke: var(--acento);
+    stroke-width: calc(1 / var(--zoom));
+  }
+
+  /* Un verbo que no se leería no deja su fondo vacío. */
+  .dibujo .vinculo:has(.rotulo[data-ilegible]) .verbo__fondo {
+    visibility: hidden;
+  }
+
+  /* — Lo que el lector señala, elige, abre o quita ————————————————————————————————— */
+
+  .dibujo[data-vista-abierta] {
+    --tenue: 0.2;
+  }
+
+  .dibujo [data-abierta] {
+    --tenue: 1;
+  }
+
+  .dibujo[data-foco]:not([data-vista-abierta]),
+  .dibujo[data-foco] [data-abierta] {
+    --tenue: 0.3;
+  }
+
+  .dibujo[data-foco] :is([data-elegida], [data-senalada], [data-vecina]) {
+    --tenue: 1;
+  }
+
+  .dibujo :is([data-elegida], [data-senalada], [data-vecina]) > .forma--de-pieza {
+    fill: var(--acento-tenue);
+    stroke: var(--acento);
+  }
+
+  .dibujo :is([data-elegida], [data-senalada]) > .forma--de-pieza {
+    stroke-width: calc(2 / var(--zoom));
+  }
+
+  .dibujo [data-elegida] > .forma--de-pieza {
+    fill: var(--acento-suave);
+  }
+
+  .dibujo :is([data-elegida], [data-senalada], [data-vecina]) > .rotulo text {
+    fill: var(--tinta);
+  }
+
+  .dibujo :is([data-elegida], [data-senalada], [data-vecina]) > .rotulo .marca__globo {
+    fill: var(--acento);
+    stroke: var(--acento);
+  }
+
+  .dibujo :is([data-elegida], [data-senalada], [data-vecina]) > .rotulo .marca__numero {
+    fill: var(--sobre-acento);
+  }
+
+  .dibujo .pieza[tabindex] {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .dibujo .pieza[tabindex]:focus-visible > .forma--de-pieza {
+    stroke: var(--acento);
+    stroke-width: calc(3 / var(--zoom));
+  }
+
+  /* Quitada a propósito, o caída porque dependía de otra. */
+  .dibujo :is([data-quitada], [data-caida]) > .forma--de-pieza {
+    fill: var(--papel-hundido);
+    stroke-dasharray: calc(4 / var(--zoom)) calc(3 / var(--zoom));
+  }
+
+  .dibujo :is([data-quitada], [data-caida]) > .rotulo text {
+    fill: var(--tinta-tenue);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dibujo :is(.forma, .forma__trama, .forma__regla, .rotulo, .trazo, .curva) {
+      transition: none;
+    }
+  }
+}

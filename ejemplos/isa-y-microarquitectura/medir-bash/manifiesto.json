@@ -1,0 +1,26 @@
+{
+  "id": "isa-y-microarquitectura/medir-bash",
+  "titulo": "Las instrucciones de un programa de verdad, medidas y contadas",
+  "archivos": ["contar.py"],
+  "pasos": [
+    {
+      "id": "version",
+      "titulo": "Qué bash es",
+      "orden": "bash --version | head -n 1",
+      "espera": { "clase": "exito", "salida": { "contiene": "5.3.9" } }
+    },
+    {
+      "id": "longitudes",
+      "titulo": "Cuántos bytes ocupa cada instrucción",
+      "orden": "python3 contar.py /usr/bin/bash longitudes",
+      "espera": { "clase": "exito", "salida": { "contiene": "251204 instrucciones" } }
+    },
+    {
+      "id": "nombres",
+      "titulo": "Cuántas instrucciones distintas usa",
+      "orden": "python3 contar.py /usr/bin/bash nombres",
+      "espera": { "clase": "exito", "salida": { "contiene": "142 nombres distintos" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,66 @@
+{
+  "id": "cache/filas-o-columnas",
+  "huella": "8a5a10ab9d8ee4e565c992d34aa62b19f00c01fc5e5d138a0a1823440ccb4168",
+  "huellas": {
+    "manifiesto": "5fccbb3cb4b744b2b1a3172ac7bde9d5e6e73e37dd4649cdab400fabf4e2dfd3",
+    "archivos": [
+      {
+        "nombre": "matriz.c",
+        "huella": "1c476895593305ef3111f3b3a8755d288c60e98d5b4a5bbdb81f8e4833245cc3"
+      },
+      {
+        "nombre": "conjuntos.c",
+        "huella": "427d3cb3d71abdfd1fd4b7b67b2dd4bdd796c5113e95cdf596e08d030bcca7af"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:35:17.445Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "pasos": [
+    {
+      "id": "grande",
+      "orden": "gcc -Wall -Wextra -O2 matriz.c -o matriz && ./matriz 5000 filas 15 && ./matriz 5000 columnas 15",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5000 × 5000 por filas: suma 25000000, 11.97 ms\n5000 × 5000 por columnas: suma 25000000, 77.19 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "doce-mas",
+      "orden": "for n in 500 512 520; do ./matriz $n columnas 3000; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "500 × 500 por columnas: suma 250000, 0.15 ms\n512 × 512 por columnas: suma 262144, 0.37 ms\n520 × 520 por columnas: suma 270400, 0.17 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "fallos-500",
+      "orden": "valgrind --tool=cachegrind --cache-sim=yes --cachegrind-out-file=/dev/null --I1=32768,8,64 --D1=32768,8,64 --LL=1048576,8,64 ./matriz 500 columnas 100 2>&1 | sed -n 's/^==[0-9]*== \\(D.*\\)/\\1/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "D refs:         25,297,327  (25,033,884 rd   + 263,443 wr)\nD1  misses:      1,584,836  ( 1,568,692 rd   +  16,144 wr)\nD1  miss rate:         6.3% (       6.3%     +     6.1%  )\n",
+      "errores": ""
+    },
+    {
+      "id": "fallos-512",
+      "orden": "valgrind --tool=cachegrind --cache-sim=yes --cachegrind-out-file=/dev/null --I1=32768,8,64 --D1=32768,8,64 --LL=1048576,8,64 ./matriz 512 columnas 100 2>&1 | sed -n 's/^==[0-9]*== \\(D.*\\)/\\1/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "D refs:         26,523,923  (26,248,329 rd   + 275,594 wr)\nD1  misses:     26,233,565  (26,216,662 rd   +  16,903 wr)\nD1  miss rate:        98.9% (      99.9%     +     6.1%  )\n",
+      "errores": ""
+    },
+    {
+      "id": "conjuntos",
+      "orden": "gcc -Wall -Wextra conjuntos.c -o conjuntos && ./conjuntos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "n = 500: la columna usa 64 conjuntos, y en el más lleno caen   8 líneas\nn = 512: la columna usa  2 conjuntos, y en el más lleno caen 256 líneas\n",
+      "errores": ""
+    }
+  ]
+}

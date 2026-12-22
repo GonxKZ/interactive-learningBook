@@ -17,6 +17,8 @@ import {
   PROFUNDIDADES_EXPLICADAS,
 } from '#dominio/evidencia/evidencia.ts';
 import type {
+  DatoEnMemoria,
+  Ejecucion,
   ManifiestoDeEjemplo,
   ManifiestoDeRayosX,
   ResultadoDeEjemplo,
@@ -143,6 +145,15 @@ export const esquemaDeResultado = z.strictObject({
   huellas: z.exactOptional(huellas),
   ejecutado: z.iso.datetime(),
   herramientas: z.record(z.string(), z.string()),
+  estado: z.exactOptional(
+    z.strictObject({
+      perfil: z.string().nullable(),
+      megahercios: z.int().nullable(),
+      megaherciosPermitidos: z.int().nullable(),
+      turbo: z.boolean().nullable(),
+      carga: z.number().nullable(),
+    }),
+  ),
   pasos: z.array(
     z.strictObject({
       id: algo,
@@ -153,6 +164,75 @@ export const esquemaDeResultado = z.strictObject({
       errores: z.string(),
     }),
   ),
+});
+
+const dato: z.ZodType<DatoEnMemoria, DatoEnMemoria> = z.strictObject({
+  id: algo,
+  nombre: z.string(),
+  tipo: z.string(),
+  desplazamiento: z.int(),
+  bytes: z.int().min(0),
+  valor: z.string(),
+  representacion: z.string().nullable(),
+  get partes() {
+    return z.array(dato);
+  },
+  apuntaA: algo.nullable(),
+  estado: z.enum(['sin-inicializar', 'vivo', 'movido', 'terminado']),
+});
+
+const marco = z.strictObject({
+  id: algo,
+  funcion: algo,
+  archivo: z.exactOptional(algo),
+  linea: z.int().min(1),
+  tramo: z.exactOptional(z.strictObject({ desde: z.int(), hasta: z.int() })),
+  guardados: z.exactOptional(
+    z.array(z.strictObject({ registro: algo, desplazamiento: z.int(), bytes: z.int().min(1) })),
+  ),
+  datos: z.array(dato),
+});
+
+const hilo = z.strictObject({
+  id: algo,
+  nombre: algo,
+  archivo: algo,
+  linea: z.int().min(1).nullable(),
+  pila: z.array(marco),
+});
+
+const instante = z.strictObject({
+  hilos: z.tuple([hilo], hilo),
+  regiones: z.array(z.strictObject({ id: algo, nombre: algo, queGuarda: algo, datos: z.array(dato) })),
+  dinamica: z.array(
+    z.strictObject({
+      id: algo,
+      desplazamiento: z.exactOptional(z.int().min(0)),
+      bytes: z.int().min(0),
+      estado: z.enum(['reservado', 'liberado']),
+      contenido: z.array(dato),
+    }),
+  ),
+  devuelto: z.exactOptional(z.strictObject({ marco: algo, valor: algo, apuntaA: algo.nullable() })),
+  salida: z.string(),
+  comentario: z.string().nullable(),
+});
+
+const desenlace = z.discriminatedUnion('clase', [
+  z.strictObject({ clase: z.literal('termina'), codigo: z.int().min(0).max(255) }),
+  z.strictObject({ clase: z.literal('muere-por'), senal: algo }),
+  z.strictObject({ clase: z.literal('se-corta') }),
+  z.strictObject({ clase: z.literal('se-bloquea') }),
+]);
+
+export const esquemaDeEjecucion = z.strictObject({
+  id: idEjemplo,
+  huella: algo,
+  huellas: z.exactOptional(huellas),
+  generado: algo,
+  herramientas: z.record(z.string(), z.string()),
+  instantes: z.tuple([instante], instante),
+  desenlace: z.exactOptional(desenlace),
 });
 
 const idRayosX = z.custom<IdRayosX>(
@@ -232,6 +312,13 @@ export function leerManifiesto(datos: unknown): Lectura<ManifiestoDeEjemplo> {
   return leido.success
     ? { bien: true, valor: leido.data }
     : { bien: false, motivo: explicarFallo(leido.error) };
+}
+
+export function leerEjecucionGuardada(datos: unknown): Lectura<Ejecucion> {
+  const leida = esquemaDeEjecucion.safeParse(datos, enCastellano);
+  return leida.success
+    ? { bien: true, valor: leida.data }
+    : { bien: false, motivo: explicarFallo(leida.error) };
 }
 
 export function leerResultado(datos: unknown): Lectura<ResultadoDeEjemplo> {

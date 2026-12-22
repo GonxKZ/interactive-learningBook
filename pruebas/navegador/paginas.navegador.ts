@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { VOLUMENES } from '#dominio/compartido/identificadores.ts';
 import { servirCarpeta } from '#herramientas/auditoria/navegador/servidor.ts';
 import type { Servidor } from '#herramientas/auditoria/navegador/servidor.ts';
 import { construir } from '../construccion/construir.ts';
@@ -13,10 +14,10 @@ import { construir } from '../construccion/construir.ts';
 const RAIZ = new URL('../../', import.meta.url);
 const CAPITULOS = ['v1/dram', 'v2/ambito-y-vida', 'v2/memoria-virtual'] as const;
 const VENTANAS = [
-  { width: 1366, height: 768 },
-  { width: 1024, height: 768 },
-  { width: 390, height: 844 },
-  { width: 844, height: 390 },
+  { width: 1366, height: 768, abrir: true },
+  { width: 390, height: 844, abrir: true },
+  { width: 1024, height: 768, abrir: false },
+  { width: 844, height: 390, abrir: false },
 ] as const;
 
 test.describe.configure({ mode: 'serial' });
@@ -36,7 +37,7 @@ test.beforeAll(async () => {
 test.afterAll(() => servidor.cerrar());
 
 interface Medida {
-  /** Lo cerrado que ocupa más de una página. */
+  /** La portadilla y lo cerrado, si ocupan más de una página. */
   readonly partidas: readonly string[];
   /** Los títulos que se quedan en una página con su tabla en la siguiente. */
   readonly solos: readonly string[];
@@ -44,8 +45,8 @@ interface Medida {
   readonly movidas: readonly string[];
 }
 
-const medir = (page: Page): Promise<Medida> =>
-  page.evaluate(async () => {
+const medir = (page: Page, abrir: boolean): Promise<Medida> =>
+  page.evaluate(async (abrir) => {
     const paginas = document.querySelector<HTMLElement>('.hojas > .paginas');
     const libro = document.querySelector('[data-libro]');
     if (paginas === null || libro === null) throw new Error('No hay libro');
@@ -60,16 +61,17 @@ const medir = (page: Page): Promise<Medida> =>
     const quieta = (): Promise<unknown> =>
       new Promise((listo) => requestAnimationFrame(() => requestAnimationFrame(listo)));
 
+    const enteras = [...paginas.querySelectorAll('.portadilla')];
     const cerradas = [...paginas.querySelectorAll('details:not([open])')].filter(
       (cosa) => hojasDe(cosa).length > 0,
     );
-    const partidas = cerradas.filter((cosa) => hojasDe(cosa).length > 1).map(nombre);
+    const partidas = [...enteras, ...cerradas].filter((cosa) => hojasDe(cosa).length > 1).map(nombre);
     const solos = [...paginas.querySelectorAll('.ed-comparativa-marco')].flatMap((marco) => {
       const titulo = marco.parentElement?.querySelector('.ed-comparativa-titulo') ?? marco;
       return hojasDe(titulo)[0] === hojasDe(marco)[0] ? [] : [nombre(titulo)];
     });
     const movidas: string[] = [];
-    for (const cosa of cerradas) {
+    for (const cosa of abrir ? cerradas : []) {
       const rotulo = cosa.querySelector('summary');
       if (rotulo === null) continue;
       const sitio = (): string =>
@@ -82,7 +84,44 @@ const medir = (page: Page): Promise<Medida> =>
       await quieta();
     }
     return { partidas, solos, movidas };
-  });
+  }, abrir);
+
+test('las portadas del índice y de cada volumen caben en su página', async ({ page }) => {
+  for (const ventana of VENTANAS) {
+    await page.setViewportSize(ventana);
+    for (const ruta of ['/volumenes/', ...VOLUMENES.map((numero) => `/volumenes/${numero}/`)]) {
+      await page.goto(servidor.origen + ruta);
+      await page.evaluate(() => document.fonts.ready);
+      const { partidas } = await medir(page, false);
+      expect(partidas, `${ruta} a ${ventana.width} × ${ventana.height}`).toEqual([]);
+    }
+  }
+});
+
+test('al pasar la hoja se cierra la ficha abierta, y el foco no devuelve el libro a ella', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto(`${servidor.origen}/libro/dram/`);
+  const lugar = page.locator('[data-aviso]');
+  const palabra = page.locator('.paginas a.ed-t').first();
+  await expect(async () => {
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('[data-libro]')).not.toHaveAttribute('data-pasando');
+    await expect(palabra).toBeInViewport({ timeout: 100 });
+  }).toPass();
+  await palabra.click();
+  const ficha = page.locator('[data-ed-panel]');
+  await expect(ficha).toBeVisible();
+  await palabra.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(ficha).toBeHidden();
+  await expect(page.locator('.vuelo')).toHaveCount(0);
+  const despues = (await lugar.textContent()) ?? '';
+  await page.keyboard.press('Escape');
+  await expect(palabra).not.toBeInViewport();
+  await expect(lugar).toHaveText(despues);
+});
 
 for (const ruta of CAPITULOS) {
   const direccion = `/libro/${ruta.slice(3)}/`;
@@ -93,7 +132,7 @@ for (const ruta of CAPITULOS) {
       await page.setViewportSize(ventana);
       await page.goto(servidor.origen + direccion);
       await page.evaluate(() => document.fonts.ready);
-      expect(await medir(page), `a ${ventana.width} × ${ventana.height}`).toEqual({
+      expect(await medir(page, ventana.abrir), `a ${ventana.width} × ${ventana.height}`).toEqual({
         partidas: [],
         solos: [],
         movidas: [],

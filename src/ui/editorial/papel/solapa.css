@@ -125,6 +125,15 @@
       perspective-origin: 50% 0;
       pointer-events: none;
     }
+    /*
+     * El papel que viene hacia el lector se ve más ancho. Donde no hay margen que lo acoja, se corta en su
+     * borde: si no, la página se podría arrastrar de lado.
+     */
+    @media (width < 64rem) {
+      .ed-hoja {
+        overflow-x: clip;
+      }
+    }
     /* Varias hojas seguidas son un solo papel: se recogen de arriba abajo, una detrás de otra. */
     .ed-tramo:nth-child(2) {
       --espera: 70ms;
@@ -261,6 +270,8 @@
     --papel-de-solapa: var(--papel-elevado);
     --sombra-de-papel: light-dark(oklch(0.3 0.03 80 / 0.2), oklch(0 0 0 / 0.65));
     --doblez: light-dark(oklch(0.3 0.03 80 / 0.07), oklch(1 0 0 / 0.05));
+    --papel-en-sombra: light-dark(oklch(0.5 0.02 85 / 0.24), oklch(0 0 0 / 0.42));
+    --papel-en-sombra-tenue: light-dark(oklch(0.5 0.02 85 / 0.05), oklch(0 0 0 / 0.1));
   }
   .ed-solapa-lengueta {
     color: var(--tinta);
@@ -298,13 +309,19 @@
     mask-size: var(--trama-paso) var(--trama-paso);
     opacity: 0.1;
   }
-  /* La luz viene de arriba: al plegarse, las caras que miran hacia abajo se oscurecen. */
+  /*
+   * La luz viene de arriba. Al plegarse, el papel se oscurece poco a poco hacia el fondo de cada doblez: una
+   * cara acaba en el tono en el que empieza la siguiente. La que mira hacia abajo recibe algo menos de luz.
+   */
   .ed-pliegue::after {
-    background: light-dark(oklch(0.35 0.03 80), oklch(0 0 0));
+    background: linear-gradient(var(--papel-en-sombra-tenue), var(--papel-en-sombra));
     opacity: 0;
   }
-  .ed-solapa[open] .ed-pliegue:not([data-vuelve], .ed-hoja > *)::after {
-    opacity: 0.55;
+  .ed-pliegue[data-vuelve]::after {
+    background: linear-gradient(var(--papel-en-sombra), transparent 85%);
+  }
+  .ed-solapa[open] .ed-pliegue::after {
+    opacity: 1;
   }
   .ed-solapa[open] .ed-hoja::before {
     opacity: 0;

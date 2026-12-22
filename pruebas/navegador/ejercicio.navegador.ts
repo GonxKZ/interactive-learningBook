@@ -130,18 +130,41 @@ test('lo escrito se guarda sin salir de la caja', async ({ page }) => {
   await expect.poll(() => marcasGuardadas(page)).toContain('"texto":"int n;"');
 });
 
-test('cabe en todos los anchos, abierto del todo', async ({ page }) => {
-  for (const ancho of [320, 390, 768, 1024, 1440, 1920]) {
-    await abrir(page, ancho);
-    await page.evaluate(() => {
-      for (const uno of document.querySelectorAll('details')) uno.open = true;
+/** Cuánto se puede arrastrar de lado la página, y cuánto mide, con la animación parada en cada momento. */
+const medirMientras = (pagina: Page, momentos: readonly number[]) =>
+  pagina.evaluate((cuando) => {
+    const medir = () => {
+      const { scrollWidth, scrollHeight } = document.documentElement;
+      return { sobra: scrollWidth - innerWidth, alto: scrollHeight };
+    };
+    const animaciones = document.getAnimations();
+    for (const una of animaciones) una.pause();
+    const medidas = cuando.map((momento) => {
+      for (const una of animaciones) una.currentTime = momento;
+      return medir();
     });
-    const sobra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    expect(sobra, `a ${ancho} px`).toBeLessThanOrEqual(0);
+    for (const una of animaciones) una.finish();
+    return [...medidas, medir()];
+  }, momentos);
+
+test('cabe en todos los anchos: cerrado, a medio levantar y levantado del todo', async ({ page }) => {
+  for (const ancho of [320, 390, 600, 768, 1024, 1440, 1920]) {
+    await abrir(page, ancho);
+    const [cerrado] = await medirMientras(page, []);
+    expect(cerrado?.sobra, `cerrado, a ${ancho} px`).toBeLessThanOrEqual(0);
     const alturas = await page
       .locator('#ejercicio-cuenta-los-objetos .ed-veredicto button')
       .evaluateAll((botones) => botones.map((boton) => boton.getBoundingClientRect().top));
     expect(new Set(alturas).size, `«Sí» y «Todavía no» van en la misma fila a ${ancho} px`).toBe(1);
+    for (const abierto of [true, false]) {
+      await page.evaluate((abrirlas) => {
+        for (const una of document.querySelectorAll('details')) una.open = abrirlas;
+      }, abierto);
+      const medidas = await medirMientras(page, [40, 90, 150, 220, 300, 400, 550]);
+      expect(medidas, `${abierto ? 'al levantarlas' : 'al bajarlas'}, a ${ancho} px`).toEqual(
+        medidas.map(() => cerrado),
+      );
+    }
   }
 });
 

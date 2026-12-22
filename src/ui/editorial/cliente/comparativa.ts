@@ -62,8 +62,12 @@ class Comparativa extends HTMLElement {
     const cuerpo = tabla?.tBodies[0];
     if (marco === null || tabla === null || cuerpo === undefined) return;
     if (this.#nombre === null) {
+      // Para pasar la hoja, el libro copia la página. La copia ya trae puestos los botones y solo se mira:
+      // prepararla otra vez metería un botón dentro de otro y pondría dos flechas.
+      if (this.dataset['preparada'] !== undefined) return;
       this.#nombre = marco.getAttribute('aria-label') ?? '';
       this.#preparar(tabla, cuerpo);
+      this.dataset['preparada'] = '';
     }
     const nombre = this.#nombre;
     this.#observador ??= new ResizeObserver(() => {

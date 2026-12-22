@@ -1076,6 +1076,8 @@ const programaAlmacenado = planificar({
     'intel-2026-sdm-vol3a',
     '03-especificacion-2025-man-man2_mprotect',
     '05-2003-aycock-brief-history-of-jit',
+    'turing-1936-computable-numbers',
+    '04-especificacion-2024-wg14-c23-n3220',
   ],
   lecturas: ['cmu-15213-2015-05-machine-basics', 'carter-2019-pc-assembly-language'],
 });

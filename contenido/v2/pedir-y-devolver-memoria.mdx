@@ -325,11 +325,11 @@ La última etapa, devolver la memoria al sistema operativo, no siempre llega con
 
 <Codigo ejemplo="pedir-y-devolver-memoria/paginas" archivo="paginas.c" region="residente" resalta="5" />
 
-Pide 100 MiB de una vez, los escribe y los libera. Luego pide 102 400 trozos de 1000 bytes, que son casi otros 100 MiB, y los libera todos menos el último:
+Pide 100 MiB de una vez, los escribe y los libera. Luego pide 102 400 trozos de 1000 bytes, que son casi otros 100 MiB, y los libera todos menos el último:
 
 <Salida ejemplo="pedir-y-devolver-memoria/paginas" paso="ejecutar" />
 
-El trozo grande no ocupa nada hasta que se escribe en él, y al liberarlo sus páginas vuelven al sistema operativo. Con los pequeños, `free` se ha llamado 102 399 veces y el proceso sigue ocupando lo mismo. Esos bytes están libres para el próximo `malloc` de este programa, y para nadie más. `free` solo entrega el final del montón, y en el final está el trozo que falta por liberar. Según el manual, eso es lo habitual <F id="04-especificacion-2026-gnu-glibc-memory-manual" en="§3.2.3.3" />. Si ves en un monitor que un programa no baja después de liberar, puede que no haya ninguna fuga.
+El trozo grande no ocupa nada hasta que se escribe en él, y al liberarlo sus páginas vuelven al sistema operativo. Con los pequeños, `free` se ha llamado 102 399 veces y el proceso sigue ocupando lo mismo. Esos bytes están libres para el próximo `malloc` de este programa, y para nadie más. `free` solo entrega el final del montón, y en el final está el trozo que falta por liberar. Según el manual, eso es lo habitual <F id="04-especificacion-2026-gnu-glibc-memory-manual" en="§3.2.3.3" />. Si ves en un monitor que un programa no baja después de liberar, puede que no haya ninguna fuga.
 
 ## De quién es cada trozo
 

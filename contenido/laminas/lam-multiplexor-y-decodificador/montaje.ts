@@ -37,7 +37,8 @@ export function decodificador(numero: number) {
 }
 
 const EN_EL_MULTIPLEXOR = ['elige', 'inversor', 'pasoA', 'pasoB', 'junta'] as const;
-const EN_EL_DECODIFICADOR = ['numero', 'negados', 'salidas'] as const;
+/** La salida que se enciende va antes que la que se apaga, que tiene que esperar a su inversor. */
+const EN_EL_DECODIFICADOR = ['numero', 'negados', 'la-que-se-enciende', 'salidas'] as const;
 
 interface Cambio<Entradas, Frente> {
   readonly antes: Entradas;
@@ -52,6 +53,8 @@ export interface Estado {
 
 const PASA_A: EntradasDelMultiplexor = { a: 0, b: 1, elige: 0 };
 const PASA_B: EntradasDelMultiplexor = { ...PASA_A, elige: 1 };
+/** Mientras se elige `b`, da igual que `a` cambie. */
+const CON_LA_A_A_UNO: EntradasDelMultiplexor = { ...PASA_B, a: 1 };
 
 export const REPOSO: Estado = {
   multiplexor: { antes: PASA_A, ahora: PASA_A, frente: 'junta' },
@@ -62,9 +65,9 @@ export const REPOSO: Estado = {
 export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   'pasa-b': EN_EL_MULTIPLEXOR.map((frente) => ({
     ...REPOSO,
-    multiplexor: { antes: PASA_A, ahora: PASA_B, frente },
+    multiplexor: { antes: PASA_A, ahora: frente === 'pasoA' ? CON_LA_A_A_UNO : PASA_B, frente },
   })),
-  'enciende-el-dos': [...EN_EL_DECODIFICADOR, 'salidas' as const].map((frente) => ({
+  'enciende-el-dos': EN_EL_DECODIFICADOR.map((frente) => ({
     ...REPOSO,
     decodificador: { antes: 0, ahora: 2, frente },
   })),
@@ -188,7 +191,12 @@ function elDecodificador({ decodificador: { antes, ahora, frente } }: Estado): r
   const orden = EN_EL_DECODIFICADOR.indexOf(frente);
   const tras = (cual: (typeof EN_EL_DECODIFICADOR)[number]) =>
     decodificador(orden >= EN_EL_DECODIFICADOR.indexOf(cual) ? ahora : antes);
-  const [numero, negados, final] = [tras('numero'), tras('negados'), tras('salidas')];
+  const [numero, negados, encendida, final] = [
+    tras('numero'),
+    tras('negados'),
+    tras('la-que-se-enciende'),
+    tras('salidas'),
+  ];
   const vale: Readonly<Record<Bus, Bit>> = {
     a1: numero.a1,
     a0: numero.a0,
@@ -258,7 +266,8 @@ function elDecodificador({ decodificador: { antes, ahora, frente } }: Estado): r
     ...cifra('a1', 'noA1', -3.2, -6.8),
     ...cifra('a0', 'noA0', 3.2, 6.8),
     ...buses,
-    ...final.salidas.flatMap((da, n): readonly Solido[] => {
+    ...final.salidas.flatMap((alFinal, n): readonly Solido[] => {
+      const da = n === ahora ? (encendida.salidas[n] ?? alFinal) : alFinal;
       const donde: Punto = [24, -7.5 + 5 * n];
       const pines = patas(donde);
       const quien = { pieza: `decodificador/sale-${n}` };

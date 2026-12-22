@@ -181,7 +181,8 @@ const lamina: Lamina = {
         { pieza: 'multiplexor/inversor', texto: 'Sale un 0 hacia la puerta de `a`.' },
         {
           pieza: 'multiplexor/paso-a',
-          texto: 'Con un 0 en una entrada, su salida es 1 valga lo que valga `a`.',
+          texto:
+            'Con un 0 en una entrada, su salida es 1 valga lo que valga `a`. Aunque `a` pase un momento a 1, no se entera.',
         },
         { pieza: 'multiplexor/paso-b', texto: 'Con un 1 en una entrada, contesta lo contrario de `b`.' },
         { pieza: 'multiplexor/junta', texto: 'Recibe un 1 y el contrario de `b`, y al negar sale `b`.' },
@@ -198,8 +199,9 @@ const lamina: Lamina = {
           texto: 'Recibe `a1`, que es 1, y el contrario de `a0`, que también. Da un 1.',
         },
         {
-          pieza: 'decodificador/sale-3',
-          texto: 'Necesita los dos bits a 1. `a0` es 0, así que se queda apagada, y las otras dos también.',
+          pieza: 'decodificador/sale-0',
+          texto:
+            'Era la encendida. Le llega el contrario de `a1`, que ahora es 0, y se apaga. La 1 y la 3 siguen como estaban.',
         },
       ],
     },

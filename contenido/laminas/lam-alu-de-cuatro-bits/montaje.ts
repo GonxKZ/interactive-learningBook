@@ -60,7 +60,8 @@ export function alu({ a, b, op }: Orden) {
   };
 }
 
-const FRENTES = ['codigo', 'invierte', 'primera-suma', 'sumas', 'elige', 'banderas'] as const;
+/** `puertas` son las XOR, las Y y las O, que contestan todas a la vez. */
+const FRENTES = ['codigo', 'puertas', 'sumas', 'elige', 'banderas'] as const;
 export type Frente = (typeof FRENTES)[number];
 
 export interface Estado {
@@ -71,16 +72,15 @@ export interface Estado {
 
 const CINCO_MAS_TRES: Orden = { a: 5, b: 3, op: 0 };
 const CINCO_MENOS_TRES: Orden = { ...CINCO_MAS_TRES, op: 1 };
-const SEIS_MAS_TRES: Orden = { a: 6, b: 3, op: 0 };
-const SEIS_Y_TRES: Orden = { ...SEIS_MAS_TRES, op: 2 };
+const SEIS_Y_TRES: Orden = { a: 6, b: 3, op: 2 };
 
 export const REPOSO: Estado = { antes: CINCO_MAS_TRES, ahora: CINCO_MAS_TRES, frente: 'banderas' };
 
 /** Un estado por cada paso escrito en la lámina. */
 export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   'cinco-menos-tres': FRENTES.map((frente) => ({ antes: CINCO_MAS_TRES, ahora: CINCO_MENOS_TRES, frente })),
-  'y-de-seis-y-tres': (['codigo', 'sumas', 'sumas', 'banderas'] as const).map((frente) => ({
-    antes: SEIS_MAS_TRES,
+  'y-de-seis-y-tres': (['codigo', 'puertas', 'sumas', 'banderas'] as const).map((frente) => ({
+    antes: CINCO_MAS_TRES,
     ahora: SEIS_Y_TRES,
     frente,
   })),
@@ -103,10 +103,13 @@ export function seVe({ antes, ahora, frente }: Estado): ReturnType<typeof alu> {
     op1: llega('codigo').op1,
     op0: llega('codigo').op0,
     columnas: nuevo.columnas.map((columna, lugar) => {
-      const sumas = llega(lugar === 0 ? 'primera-suma' : 'sumas').columnas[lugar] ?? columna;
+      const puertas = llega('puertas').columnas[lugar] ?? columna;
+      const sumas = llega('sumas').columnas[lugar] ?? columna;
       return {
         ...columna,
-        invierte: (llega('invierte').columnas[lugar] ?? columna).invierte,
+        invierte: puertas.invierte,
+        y: puertas.y,
+        o: puertas.o,
         // El uno que falta para restar entra en la primera cifra a la vez que cambia el código.
         entra: lugar === 0 ? llega('codigo').op0 : sumas.entra,
         suma: sumas.suma,

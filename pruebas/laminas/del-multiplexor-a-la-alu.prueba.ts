@@ -63,6 +63,12 @@ describe.each([preparar(laminaEleccion, eleccion), preparar(laminaAlu, alu)])(
       expect(pedir(recorrido?.id ?? '', recorrido?.pasos.length ?? 0)).toThrow('no conoce el paso');
     });
 
+    it('cada paso cambia algo de lo que se ve', () => {
+      for (const { recorrido, montajes } of pasos)
+        for (const [paso, montaje] of montajes.entries())
+          expect(montaje, `${recorrido}, paso ${String(paso + 1)}`).not.toEqual(montajes[paso - 1] ?? reposo);
+    });
+
     it('cabe en la pantalla de un móvil en todos los pasos, armado y descompuesto', () => {
       for (const montaje of [reposo, ...pasos.flatMap(({ montajes }) => montajes)])
         expect([...seSalen(montaje, 0), ...seSalen(montaje, 1)]).toEqual([]);
@@ -134,9 +140,10 @@ describe('los recorridos', () => {
     expect(pasos).toEqual([false, false, false, false, true]);
   });
 
-  it('al pasar del 0 al 2 se apaga una salida y se enciende otra', () => {
-    const [primero, , ultimo] = eleccion.PASOS['enciende-el-dos']?.map(eleccion.montaje) ?? [];
+  it('al pasar del 0 al 2 se enciende una salida y después se apaga la otra', () => {
+    const [primero, , tercero, ultimo] = eleccion.PASOS['enciende-el-dos']?.map(eleccion.montaje) ?? [];
     expect(encendidos(primero, luces)).toEqual([true, false, false, false]);
+    expect(encendidos(tercero, luces)).toEqual([true, false, true, false]);
     expect(encendidos(ultimo, luces)).toEqual([false, false, true, false]);
   });
 

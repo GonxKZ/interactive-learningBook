@@ -38,7 +38,7 @@ export default definirTermino({
       termino: 'interrupcion',
       vinculo: 'se-implementa-con',
       explicacion:
-        'Un núcleo de x86-64 no puede borrar una entrada de otro. Le envía una interrupción para que lo haga él y espera a que conteste.',
+        'En casi todos los x86-64, un núcleo no puede borrar una entrada de otro. Le envía una interrupción para que lo haga él y espera a que conteste.',
     },
   ],
   citas: [

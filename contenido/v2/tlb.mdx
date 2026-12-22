@@ -177,9 +177,9 @@ Si le preguntas a Linux, contesta con un número que no está en la tabla.
 
 Sale de sumar las dos de segundo nivel, 3072 y 512. Quien calcule el alcance de los datos con ese 3584 se pasará en dos megabytes. (Las otras tres líneas las usaremos después.)
 
-Queda el caso en el que la traducción no está en ninguna de las dos. Hay que recorrer las tablas, y según lo que hemos contado son cuatro lecturas en fila. Vuelve a la medida. Con 4096 páginas, cada salto tarda unos 6 ns más con páginas pequeñas que con grandes, y en 6 ns no caben cuatro lecturas seguidas a nada que no sea la L1. Así que tampoco se hacen las cuatro.
+Queda el caso en el que la traducción no está en ninguna de las dos. Hay que recorrer las tablas, y según lo que hemos contado son cuatro lecturas en fila. Vuelve a la medida. Con 4096 páginas, cada salto tarda unos 6 ns más con páginas pequeñas que con grandes, muy poco para cuatro lecturas en fila. Es que casi nunca se hacen las cuatro.
 
-El motivo es otra caché, que guarda los niveles de en medio. Dos páginas vecinas comparten casi todo el camino. Las 512 páginas que caen en los mismos 2 MiB pasan por las mismas entradas en los tres primeros niveles y solo se separan en el último. Los procesadores de Intel y de AMD guardan esas entradas aparte, cada uno a su manera <F id="03-paper-2010-barr-pwc-2010" en="introducción" />. En Zen 4 están en la propia TLB de segundo nivel y en una caché de 64 entradas, y si la del tercer nivel está allí, el circuito se salta tres lecturas y hace una <F id="amd-2023-sog-zen4-57647" en="§2.7.3" />.
+El motivo es otra caché, que guarda los niveles de en medio. Dos páginas vecinas comparten casi todo el camino. Las 512 páginas que caen en los mismos 2 MiB pasan por las mismas entradas en las tres primeras tablas y solo se separan en la última. Los procesadores de Intel y de AMD guardan esas entradas aparte, cada uno a su manera <F id="03-paper-2010-barr-pwc-2010" en="introducción" />. En Zen 4 están en la propia TLB de segundo nivel y en una caché de 64 entradas, y si la entrada de la tercera tabla está allí, el circuito se salta tres lecturas y hace una <F id="amd-2023-sog-zen4-57647" en="§2.7.3" />.
 
 Y esa última lectura suele tener suerte. Una entrada ocupa 8 bytes, así que en una línea de caché vienen ocho, las de ocho páginas seguidas. Las tablas son memoria corriente y pasan por la L1, la L2 y la L3 como cualquier dato, y le quitan sitio a los tuyos.
 
@@ -298,11 +298,11 @@ Todo lo anterior supone un solo programa. Pon ahora dos <T id="proceso">procesos
 
 El segundo leería la memoria del primero, y sin que nadie se enterara, porque para el procesador es un acierto. Todo el aislamiento de <C id="memoria-virtual">Un espacio de direcciones para cada uno</C> depende de que esto no ocurra.
 
-La primera solución es vaciar la TLB en cada cambio. En x86-64 es lo que pasa si no se pide otra cosa. Al escribir en CR3 la dirección de las tablas del proceso nuevo, el procesador invalida las entradas del anterior <F id="intel-2026-sdm-vol3a" en="§5.10.4.1" />. Es seguro, y el proceso que llega empieza con la TLB vacía. Si dos procesos se turnan mil veces por segundo, cada uno tiene que volver a traducirlo todo mil veces.
+La primera solución es vaciar la TLB en cada cambio. En x86-64 es lo que pasa si no se pide otra cosa. Al escribir en CR3 la dirección de las tablas del proceso nuevo, el procesador invalida las entradas del anterior <F id="intel-2026-sdm-vol3a" en="§5.10.4.1" />. Es seguro, y el proceso que llega empieza con la TLB vacía. Si dos procesos se turnan mil veces por segundo, mil veces por segundo hay uno que tiene que volver a traducirlo todo.
 
 La segunda es poner el nombre del dueño en cada entrada. Ese es el campo que habíamos dejado pendiente, el identificador del espacio. Arm y MIPS lo llaman ASID, e Intel, PCID. Una entrada sirve solo si coinciden la página y el identificador, y las de varios procesos pueden vivir juntas. Los identificadores son cortos. MIPS les daba 8 bits <F id="03-libro-2023-ostep-19-vm-tlbs" en="§19.7" />, Arm deja elegir entre 8 y 16 <F id="03-especificacion-2019-arm-mmu-guide-2020" en="§11" /> e Intel usa 12 <F id="intel-2026-sdm-vol3a" en="§5.10.1" />. Con 8 bits hay 256, y en un ordenador encendido suele haber más procesos que esos. El sistema operativo los presta y los recicla, y antes de dar a un proceso el identificador que fue de otro tiene que invalidar sus entradas.
 
-En la salida de `/proc/cpuinfo` de más arriba estaba la línea `pcid: no`. El procesador de esta máquina dice que no tiene identificadores, así que aquí cada cambio de proceso vacía la TLB, y eso se puede medir. El programa usa 512 páginas y le cede el turno a otro que solo recibe un byte y lo devuelve.
+En la salida de `/proc/cpuinfo` de más arriba estaba la línea `pcid: no`. El procesador de esta máquina dice que no tiene identificadores. Vamos a medir qué cuesta volver después de haber cedido el turno. El programa usa 512 páginas y le cede el turno a otro que solo recibe un byte y lo devuelve.
 
 <Codigo ejemplo="tlb/volver-del-otro" archivo="volver.c" region="otro" />
 
@@ -323,7 +323,7 @@ En la salida de `/proc/cpuinfo` de más arriba estaba la línea `pcid: no`. El p
   <Opcion salida="el otro es un hilo     mediana 10.4 ns por página">Volver de un hilo, porque comparte la memoria y estorba más</Opcion>
   <Respuesta>
 
-El hilo tiene las mismas tablas, así que CR3 no cambia y las traducciones siguen donde estaban. Con el proceso hay que ir a buscar las 512 otra vez.
+El hilo tiene las mismas tablas, así que CR3 no cambia y las traducciones siguen donde estaban. Con el proceso, como no hay identificadores, cada cambio vacía la TLB, y hay que ir a buscar las 512 otra vez.
 
 <Salida ejemplo="tlb/volver-del-otro" paso="ejecutar" />
 
@@ -375,15 +375,17 @@ Borrar una copia es una <Define id="invalidacion-de-tlb">invalidación de TLB</D
 
 | | Instrucción | Qué se le dice | A quién alcanza |
 |---|---|---|---|
-| x86-64 | `INVLPG` | Una dirección | A la TLB del núcleo que la ejecuta |
+| x86-64 | `INVLPG` | Una dirección. Borra también la entrada si es global | A la TLB del núcleo que la ejecuta |
 | RISC-V | `SFENCE.VMA` | Una dirección, un ASID, las dos cosas o nada, que es todo | Al núcleo que la ejecuta |
-| AArch64 | `TLBI` | Lo que diga su nombre: una dirección, un ASID, todo | Con el sufijo `IS`, a todos los núcleos del mismo grupo (*Inner Shareable*), que suelen ser los que comparten el sistema operativo |
+| AArch64 | `TLBI` | Lo que diga su nombre: una dirección, un ASID, todo | Sin sufijo, al núcleo que la ejecuta. Con el sufijo `IS`, a todos los núcleos del mismo grupo (*Inner Shareable*), que suelen ser los que comparten el sistema operativo |
 
 </Comparativa>
 
-En RISC-V, un `SFENCE.VMA` sin operandos es además la orden que hace que las escrituras anteriores en las tablas cuenten para las traducciones que vengan <F id="03-especificacion-2021-riscv-priv" en="§4.2.1" />. En x86 escribir en CR3 sirve para vaciar casi todo de una vez, y sale mejor que ir página por página cuando son muchas <F id="intel-2026-sdm-vol3a" en="§5.10.4.1" />.
+En RISC-V, un `SFENCE.VMA` sin operandos es además la orden que hace que las escrituras anteriores en las tablas cuenten para las traducciones que vengan <F id="03-especificacion-2021-riscv-priv" en="§4.2.1" />. En x86 escribir en CR3 sirve para vaciar casi todo de una vez <F id="intel-2026-sdm-vol3a" en="§5.10.4.1" />. <Epi c="inferencia">Cuando son muchas páginas sale mejor que ir una por una</Epi>, porque cuesta una sola instrucción. A cambio, hay un fallo de TLB por cada página que se vuelva a usar.
 
-No todos los cambios de una tabla obligan a invalidar. Importa hacia dónde se cambie. Si se quita la página o se quita un permiso, la copia vieja deja hacer lo que ya no se puede, y hay que borrarla. Si se da un permiso, la copia vieja prohíbe algo que ya está permitido. El programa tropezará con un fallo de página que no tenía motivo, y en x86 el propio fallo borra las entradas de esa dirección, así que al repetir la instrucción todo va bien. Intel lo cuenta entre los casos en los que se puede no invalidar <F id="intel-2026-sdm-vol3a" en="§5.10.4.3" />. Y para poner una página donde no había nada tampoco hace falta, porque de lo que no existe no se guarda copia.
+No todos los cambios de una tabla obligan a invalidar. Importa hacia dónde se cambie. Si se quita la página o se quita un permiso, la copia vieja deja hacer lo que ya no se puede, y hay que borrarla. Si se da un permiso, la copia vieja prohíbe algo que ya está permitido. El programa tropezará con un fallo de página que no tenía motivo, y en x86 el propio fallo borra las entradas de esa dirección, así que al repetir la instrucción todo va bien. Intel lo cuenta entre los casos en los que se puede no invalidar <F id="intel-2026-sdm-vol3a" en="§5.10.4.3" />. Y para poner una página donde no había nada, en x86 tampoco hace falta, porque de lo que no existe no se guarda copia.
+
+En RISC-V sí puede haberla. El sistema operativo puede dejar de invalidar en estos dos casos, pero si después salta un fallo de página sin motivo, es él quien tiene que ejecutar `SFENCE.VMA` <F id="03-especificacion-2021-riscv-priv" en="§4.2.1" />.
 
 <RayosX id="rx-munmap-y-derribos-de-tlb" />
 
@@ -395,9 +397,7 @@ En esos rayos X se ve lo poco que hay en el programa. La escritura en la página
 
 `INVLPG` borra la copia del núcleo que la ejecuta. Pero los hilos de un proceso comparten las tablas y pueden estar corriendo en varios núcleos, cada uno con su TLB. Si uno llama a `munmap`, la traducción puede seguir en las otras. Ninguna instrucción de x86-64 de las que ya has visto llega hasta allí. Lo que sí puede hacer un núcleo es mandar una <T id="interrupcion">interrupción</T> a otro, y lo que hace es pedirle que invalide él y esperar a que conteste. A eso se le llama *derribo de TLB*, *TLB shootdown* <F id="intel-2026-sdm-vol3a" en="§5.10.5" />.
 
-<Secuencia id="sec-derribo-de-tlb" />
-
-Linux lleva la cuenta de esas interrupciones en `/proc/interrupts`, en una línea que empieza por `TLB:`, con un número por núcleo. El programa que viene la lee antes y después de hacer esto diez mil veces:
+Linux lleva la cuenta de esas interrupciones en `/proc/interrupts`, en una línea que empieza por `TLB:`. Tiene dieciséis números porque, para Linux, cada uno de los ocho núcleos cuenta por dos. El programa que viene la lee antes y después de hacer esto diez mil veces:
 
 <Codigo ejemplo="tlb/derribos" archivo="derribos.c" region="bucle" />
 
@@ -431,9 +431,11 @@ Casi tres. Los hilos que no tenían nada que ver pagan igual.
   </Respuesta>
 </Predice>
 
-Mira en qué columnas están. En las de los núcleos 2, 3 y 4, los tres en los que giran los hilos. Las que faltan para llegar a tres por `munmap` son de los ratos en que el sistema había puesto otro programa en alguno de esos núcleos.
+Mira en qué columnas están. En las de los núcleos 2, 3 y 4, los tres en los que giran los hilos. <Epi c="inferencia">Las que faltan para llegar a tres por `munmap` son de los ratos en que el sistema había puesto otro programa</Epi> en alguno de esos núcleos, y cuanto más ocupada está la máquina, más faltan.
 
 El motivo por el que se les interrumpe está en el hardware. El procesador rellena la TLB por su cuenta y no le dice a nadie lo que hay dentro. Linux sabe qué núcleos están usando las tablas de este proceso, y no sabe cuáles tienen esta página. Podría estar en los tres. Podría haberla leído uno de ellos por <T id="ejecucion-especulativa">especulación</T>, sin que el programa la pidiera. Como equivocarse sería dejar leer memoria ajena, se avisa a todos. Los autores de RadixVM lo escribieron así en 2013, hablando de los sistemas operativos de x86: la mayoría manda interrupciones a todos los núcleos que ejecutan la aplicación, por prudencia <F id="03-paper-2013-clements-radixvm-2013" en="§2" />.
+
+<Secuencia id="sec-derribo-de-tlb" />
 
 A un hilo que duerme no hace falta avisarle.
 
@@ -441,7 +443,7 @@ A un hilo que duerme no hace falta avisarle.
 
 Su núcleo está con otra cosa, y antes de volver a él el sistema tiene ocasión de vaciar lo que haga falta. Por eso el coste depende de cuántos hilos están corriendo en ese momento, y un programa puede ir bien en un portátil y mal en un servidor con las mismas líneas de código.
 
-Cada una de esas interrupciones saca a un núcleo de lo que estaba haciendo, y el que la envía espera a que contesten todas. En una máquina de 80 núcleos se midió casi un milisegundo para avisar a los otros 79, unos 500 000 ciclos por derribo <F id="03-paper-2013-clements-radixvm-2013" en="§5.3 y §5.5" />.
+Cada una de esas interrupciones saca a un núcleo de lo que estaba haciendo, y el que la envía espera a que contesten todas. En una máquina de 80 núcleos se midió casi un milisegundo entre mandar el aviso a los otros 79 y tener todas las respuestas <F id="03-paper-2013-clements-radixvm-2013" en="§5.3" />.
 
 En las otras dos arquitecturas la cosa cambia. En RISC-V tampoco hay más remedio que interrumpir a los demás, y la norma explica los pasos <F id="03-especificacion-2021-riscv-priv" en="§4.2.1" />. En AArch64, un `TLBI` con el sufijo `IS` llega a todos los núcleos por el hardware <F id="03-especificacion-2019-arm-mmu-guide-2020" en="§10" />. AMD tiene ya en algunos modelos una instrucción parecida, `INVLPGB` <F id="amd-2023-sog-zen4-57647" en="§2.1" />. En esta máquina no está, y era la última línea de aquella salida, `invlpgb: no`.
 
@@ -455,7 +457,7 @@ El remedio más barato lo tiene quien escribe el programa. Las mismas diez mil p
 
 <Salida ejemplo="tlb/derribos" paso="de-cien-en-cien" />
 
-Cada `munmap` hace su ronda de avisos una vez, quite una página o cien. Con cien veces menos llamadas hay casi cien veces menos interrupciones. Los asignadores de memoria lo saben. Cuando un programa llama a `free`, casi nunca devuelven esa memoria al sistema en el momento. La guardan para la petición siguiente, como verás en <C id="asignadores-multinucleo">Asignadores para muchos núcleos</C>.
+Cada `munmap` hace su ronda de avisos una vez, quite una página o cien. (Si son decenas de miles, Linux va por tandas.) Con cien veces menos llamadas hay casi cien veces menos interrupciones. Los asignadores de memoria lo saben. Cuando un programa llama a `free`, los bloques pequeños casi nunca los devuelven al sistema en el momento. Los guardan para la petición siguiente, como verás en <C id="asignadores-multinucleo">Asignadores para muchos núcleos</C>.
 
 Los sistemas operativos tienen otros dos. Uno es no preguntarse quién podría tener la traducción y averiguarlo. En RadixVM, un sistema experimental del MIT, cada núcleo tiene su propio juego de tablas aunque el proceso sea el mismo. La primera vez que un núcleo usa una página hay un fallo, el sistema lo atiende y apunta quién ha sido. Cuando llega el `munmap`, se avisa solo a los que están en la lista, y si la página no ha salido del núcleo que la pidió, a nadie <F id="03-paper-2013-clements-radixvm-2013" en="§3.3" />. Lo pagan en memoria, porque hay un juego de tablas por núcleo, y en fallos, porque cada uno tiene que descubrir las páginas por separado.
 
@@ -514,7 +516,7 @@ Para la primera, recuerda qué pasaba al añadir una sola página. Para la segun
 <Solucion>
 
 1. Nueve páginas, visitadas en orden y en bucle. Con ocho acierta siempre a partir de la segunda vuelta.
-2. Elegir al azar a quién echar, o visitar cada página varias veces seguidas antes de pasar a la siguiente. Lo segundo es lo que hacía el tercer apartado del ejercicio anterior.
+2. Elegir al azar a quién echar, o visitar cada página varias veces seguidas antes de pasar a la siguiente. Lo segundo es la misma idea que el tercer apartado del ejercicio anterior. En el instrumento se consigue bajando el paso. Con 256 se leen cuatro enteros de cada página y aciertan tres.
 3. Cuando las filas que se recorren caen en páginas que caben todas a la vez en la TLB. Con 8 entradas y filas de una página o más, son 8 filas. A partir de la novena, por columnas se falla en cada paso.
 
 </Solucion>
@@ -539,9 +541,9 @@ Pregúntate qué puede decir la copia vieja en cada caso. ¿Deja hacer algo que 
 
 <Salida ejemplo="tlb/quien-avisa" paso="ejecutar" />
 
-Quitar un permiso, quitarlos todos y `munmap` obligan a avisar, porque la copia vieja deja hacer lo que ya está prohibido. Devolver todos los permisos no avisa a nadie. Mientras no había ninguno, la entrada de la tabla estaba marcada como no presente, y de esas no se guarda copia.
+Quitar un permiso, quitarlos todos y `munmap` obligan a avisar, porque la copia vieja deja hacer lo que ya está prohibido. Devolver todos los permisos no avisa a nadie. Mientras no había ninguno, la entrada de la tabla estaba marcada como no presente, y de esas x86 no guarda copia.
 
-La que sobra es la segunda. Al devolver el permiso de escribir, la copia vieja solo podría prohibir algo que ya se puede, e Intel dice que en ese caso se puede no invalidar. <Epi c="implementacion">Linux 7.0 lo hace de todas formas en x86-64</Epi>. Se ahorra así el fallo de página sin motivo que vendría después, a cambio de tres interrupciones ahora.
+La que sobra es la segunda. Al devolver el permiso de escribir, la copia vieja solo podría prohibir algo que ya se puede, e Intel dice que en ese caso se puede no invalidar. <Epi c="implementacion">Linux 7.0 lo hace de todas formas en x86-64</Epi>. Se ahorra así el fallo de página sin motivo que vendría después, a cambio de tres interrupciones ahora. Lo dice un comentario de su código, en la función que lo decide, `pte_flags_need_flush`: solo se libran de avisar los cambios que no puedan acabar en un fallo de esos.
 
 Los números no llegan a tres porque los tres hilos no están corriendo todo el rato. En una máquina desocupada se acercan más.
 

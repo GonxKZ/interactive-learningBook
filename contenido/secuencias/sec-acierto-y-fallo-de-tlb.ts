@@ -55,8 +55,8 @@ const secuencia: Secuencia = {
       a: 'memoria',
       sale: 5,
       llega: 6,
-      texto: 'Lee el nivel 4',
-      explicacion: 'La raíz está en la dirección que guarda CR3. De aquí sale dónde está la tabla siguiente.',
+      texto: 'Lee la primera tabla',
+      explicacion: 'Está en la dirección que guarda CR3. De aquí sale dónde está la tabla siguiente.',
     },
     {
       id: 'lee-2',
@@ -64,7 +64,7 @@ const secuencia: Secuencia = {
       a: 'memoria',
       sale: 7,
       llega: 8,
-      texto: 'Lee el nivel 3',
+      texto: 'Lee la segunda',
       explicacion:
         'No se puede empezar antes de tener la respuesta anterior, porque la dirección sale de ella.',
     },
@@ -74,7 +74,7 @@ const secuencia: Secuencia = {
       a: 'memoria',
       sale: 9,
       llega: 10,
-      texto: 'Lee el nivel 2',
+      texto: 'Lee la tercera',
       explicacion: 'Tercera lectura. Todavía no se ha tocado el dato.',
     },
     {
@@ -83,7 +83,7 @@ const secuencia: Secuencia = {
       a: 'memoria',
       sale: 11,
       llega: 12,
-      texto: 'Lee el nivel 1',
+      texto: 'Lee la última',
       explicacion: 'Esta entrada ya dice el marco y los permisos de la página 7.',
     },
     {

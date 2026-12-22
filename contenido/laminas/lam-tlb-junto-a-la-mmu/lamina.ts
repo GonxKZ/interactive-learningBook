@@ -201,7 +201,7 @@ const lamina: Lamina = {
       sinElla: 'Cada página que no esté entre las 72 obliga a recorrer las tablas.',
       detalle: [
         'Tiene 24 vías, así que una página puede estar en 24 sitios y no en cualquiera.',
-        'Guarda también entradas del penúltimo nivel de las tablas. Con una de esas, el recorrido se salta tres lecturas.',
+        'Guarda también entradas de la tercera tabla. Con una de esas, el recorrido se salta tres lecturas.',
       ],
       cifras: [
         { nombre: 'Entradas', valor: '3072', categoria: 'implementacion', cita: guia('§2.7.2, p. 20') },
@@ -248,7 +248,7 @@ const lamina: Lamina = {
       nombre: 'Registro CR3',
       ingles: 'control register 3',
       categoria: 'implementacion',
-      queEs: 'Dice en qué marco está la tabla de primer nivel del proceso que tiene el turno.',
+      queEs: 'Dice en qué marco está la primera tabla del proceso que tiene el turno.',
       porQue: 'Un recorrido tiene que empezar en alguna parte, y esa parte es distinta para cada proceso.',
       sinElla: 'El recorrido no sabe por dónde empezar.',
       detalle: [

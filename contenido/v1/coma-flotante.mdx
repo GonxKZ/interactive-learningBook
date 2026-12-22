@@ -55,9 +55,9 @@ Los enteros tienen además un problema de finura. La distancia entre un entero y
 
 <Desarrolla tema="coma-fija" />
 
-En 1993 solo los PC más caros, los que llevaban un 486DX o algo mejor, tenían dentro una unidad de coma flotante, la parte del procesador que calcula con decimales. *Doom* salió ese año y tenía que dibujar en cualquier PC un edificio visto en primera persona, con paredes a distancias que rara vez son un número entero. Lo hizo con enteros de 32 bits de los que 16 cuentan unidades y 16 cuentan fracciones, un tipo que su código llama `fixed_t` <F id="15_gui_2010_sanglard_doom_classic_renderer" en="«Walls», nota sobre el FPU" />.
+Para guardar decimales no hace falta ningún invento. Coge un entero de 32 bits y acuerda que los 16 de abajo cuentan fracciones. Eso es la <Define id="coma-fija">coma fija</Define>: un entero corriente y un acuerdo sobre cuánto vale cada uno de sus pasos.
 
-Eso es la <Define id="coma-fija">coma fija</Define>: un entero corriente y un acuerdo sobre cuánto vale cada uno de sus pasos. En el formato de *Doom*, cada paso vale 1/65 536. El 1,5 se guarda como 98 304, que son 65 536 y la mitad. El sumador del procesador suma enteros, como siempre, y no sabe que hay una coma. Solo lo sabe quien escribe el programa.
+*Doom*, en 1993, guardaba así los números que no eran enteros. Su código llama `fixed_t` a ese tipo. Tenía que funcionar también en los PC que no llevaban una unidad de coma flotante, la parte del procesador que calcula con decimales <F id="15_gui_2010_sanglard_doom_classic_renderer" en="«Walls», nota sobre el FPU" />. En el formato de *Doom*, cada paso vale 1/65 536. El 1,5 se guarda como 98 304, que son 65 536 y la mitad. El sumador del procesador suma enteros, como siempre, y no sabe que hay una coma. Solo lo sabe quien escribe el programa.
 
 <Codigo ejemplo="coma-flotante/coma-fija" archivo="fija.c" />
 

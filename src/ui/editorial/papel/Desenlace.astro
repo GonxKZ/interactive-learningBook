@@ -1,0 +1,23 @@
+---
+/**
+ * Lo que hay después de apostar: si acierta, escrito junto a la lengüeta, y la explicación bajo su solapa.
+ * Todo tiene su sitio antes de apostar, así que nada de la página se mueve.
+ */
+import Solapa from './Solapa.astro';
+
+interface Props {
+  rotulo: string;
+}
+---
+
+<div class="ed-desenlace">
+  <p class="ed-desenlace-resultado" role="status" data-resultado></p>
+  <Solapa rotulo={Astro.props.rotulo} data-respuesta>
+    <slot />
+    <p class="ed-otra-vez">
+      <button type="button" data-otra-vez>
+        Borrar lo marcado
+      </button>
+    </p>
+  </Solapa>
+</div>

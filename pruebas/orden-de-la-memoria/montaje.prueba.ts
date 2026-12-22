@@ -5,7 +5,7 @@ import lamina from '#contenido/laminas/lam-bufer-de-almacenamiento/lamina.ts';
 import {
   CONJUNTOS,
   HISTORIAS,
-  INICIAL,
+  REPOSO,
   SITIOS_DEL_BUFER,
   VIAS,
   momento,
@@ -18,7 +18,7 @@ import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 const RECORRIDOS = ['los-dos-leen-cero', 'uno-detras-de-otro', 'con-barrera', 'leer-lo-propio'] as const;
 const estados: readonly Estado[] = [
-  INICIAL,
+  REPOSO,
   ...RECORRIDOS.flatMap((recorrido) => HISTORIAS[recorrido].map((_, paso) => ({ recorrido, paso }))),
 ];
 const alAcabar = (recorrido: Recorrido) => momento({ recorrido, paso: HISTORIAS[recorrido].length - 1 });
@@ -42,7 +42,7 @@ describe('los pasos', () => {
   });
 
   test('en reposo, las dos escrituras esperan en su búfer', () => {
-    expect(momento(INICIAL)).toEqual({ escrituras: ['bufer', 'bufer'], leido: [null, null] });
+    expect(momento(REPOSO)).toEqual({ escrituras: ['bufer', 'bufer'], leido: [null, null] });
   });
 
   test('una escritura no vuelve atrás', () => {
@@ -60,20 +60,20 @@ describe('los pasos', () => {
 describe('los sólidos', () => {
   test('en reposo se ven todas las piezas, y en ningún momento sale una que no exista', () => {
     const piezas = new Set(lamina.piezas.map(({ id }) => id));
-    expect(new Set(montaje(INICIAL).solidos.map(({ pieza }) => pieza))).toEqual(piezas);
+    expect(new Set(montaje(REPOSO).solidos.map(({ pieza }) => pieza))).toEqual(piezas);
     for (const estado of estados)
       for (const { pieza } of montaje(estado).solidos) expect(piezas).toContain(pieza);
   });
 
   test('son siempre los mismos, así que nada aparece de la nada', () => {
     const ids = (estado: Estado): readonly string[] => montaje(estado).solidos.map(({ id }) => id);
-    expect(new Set(ids(INICIAL)).size).toBe(ids(INICIAL).length);
-    for (const estado of estados) expect(ids(estado)).toEqual(ids(INICIAL));
+    expect(new Set(ids(REPOSO)).size).toBe(ids(REPOSO).length);
+    for (const estado of estados) expect(ids(estado)).toEqual(ids(REPOSO));
   });
 
   test('las cantidades son las de Zen 4', () => {
     const cuantas = (id: string): V3 | undefined =>
-      montaje(INICIAL).solidos.find((solido) => solido.id === id)?.copias?.cuantas;
+      montaje(REPOSO).solidos.find((solido) => solido.id === id)?.copias?.cuantas;
     expect([SITIOS_DEL_BUFER, CONJUNTOS * VIAS]).toEqual([64, 512]);
     expect(cuantas('nucleo-0-ranuras')).toEqual([64, 1, 1]);
     expect([cuantas('nucleo-1-lineas-0'), cuantas('nucleo-1-lineas-1')]).toEqual([
@@ -150,7 +150,7 @@ describe('los sólidos', () => {
 
   // A partir de 256 copias, el motor pinta una superficie y solo da volumen a un trozo: se ve la costura.
   test('ninguna retícula es tan grande que el motor la dibuje a medias', () => {
-    const copias = montaje(INICIAL).solidos.map((solido) =>
+    const copias = montaje(REPOSO).solidos.map((solido) =>
       (solido.copias?.cuantas ?? [1]).reduce((total, cuantas) => total * cuantas, 1),
     );
     expect(Math.max(...copias)).toBeLessThanOrEqual(256);
@@ -163,7 +163,7 @@ describe('los sólidos', () => {
 
     test('solo se levanta en su recorrido', () => {
       const giro = (estado: Estado) => caja('barrera-0', estado).map((una) => una.giro?.[0]);
-      expect(giro(INICIAL)).toEqual([0]);
+      expect(giro(REPOSO)).toEqual([0]);
       expect(giro(PUESTA)).toEqual([45]);
       expect(giro({ recorrido: 'los-dos-leen-cero', paso: 2 })).toEqual([0]);
     });

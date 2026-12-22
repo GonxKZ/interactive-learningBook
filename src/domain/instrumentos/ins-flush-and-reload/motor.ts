@@ -230,7 +230,13 @@ function examinarLinea(estado: Estado, linea: number): PiezaViva | null {
           : esRapida(estado, medida)
             ? 'Ha tardado poco, así que estaba en la caché antes de medirla.'
             : 'Ha tardado mucho. No estaba, y ahora sí, porque medirla la ha traído.',
-    cifras: [{ nombre: 'Rondas en las que ha salido rápida', valor: `${veces} de ${estado.ronda}` }],
+    cifras: [
+      {
+        nombre: 'Rondas en las que ha salido rápida',
+        valor: `${veces} de ${estado.ronda}`,
+        categoria: 'ilustracion',
+      },
+    ],
     partes: [],
     relaciones: [],
   };

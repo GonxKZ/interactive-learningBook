@@ -462,10 +462,12 @@ export class NivelVivo {
   }
 
   /** Cuánto se ha apartado de su sitio la pieza en la que se entra. */
-  desvioDe(pieza: string, despiece: number): V3 {
+  desvioDe({ pieza, ejemplar }: Pick<Solido, 'pieza' | 'ejemplar'>, despiece: number): V3 {
     for (const vivo of this.vivos.values()) {
-      if (vivo.solido.pieza !== pieza || vivo.solido.aparte === undefined) continue;
-      return por(vivo.solido.aparte, apartado(despiece, vivo.puesto, this.turnos));
+      const { solido } = vivo;
+      if (solido.pieza !== pieza || solido.aparte === undefined) continue;
+      if (ejemplar !== undefined && solido.ejemplar !== ejemplar) continue;
+      return por(solido.aparte, apartado(despiece, vivo.puesto, this.turnos));
     }
     return [0, 0, 0];
   }

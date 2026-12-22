@@ -218,7 +218,7 @@ Quedaba la tercera columna de la curva. Son las mismas listas barajadas y las mi
 
 Las direcciones que usa un programa no son las de los chips. El sistema operativo reparte la memoria en páginas y apunta en una tabla dónde está cada una, como verás en <C id="traducir-direcciones">Traducir direcciones</C>. En cada lectura hay que traducir, y la tabla está en la memoria. Para no ir a buscarla siempre, el núcleo guarda las últimas traducciones en una caché pequeña que se llama <T id="tlb" adelanto="una caché pequeña, dentro del núcleo, que guarda en qué sitio de la memoria está cada página usada hace poco">TLB</T>.
 
-Como toda caché, tiene un tamaño. En el Zen 4, la de datos de primer nivel guarda 72 traducciones y la de segundo nivel, 3072 <F id="amd-2023-sog-zen4-57647" en="§2.7.1 y §2.7.2, p. 20" />. Con páginas de 4 KiB, las primeras cubren 288 KiB y las segundas, 12 MiB. A eso se le llama <T id="alcance-de-la-tlb" adelanto="cuánta memoria cubren juntas todas las traducciones que caben en la TLB">alcance de la TLB</T>. Vuelve a la tabla y los dos bordes están ahí. La primera diferencia aparece entre 256 y 512 KiB. A 4 y 8 MiB las dos columnas se juntan, porque lo que se tarda en llegar a la memoria lo tapa todo, y después de 12 MiB se separan otra vez y cada vez más. Con páginas de 2 MiB, 72 traducciones cubren 144 MiB.
+Como toda caché, tiene un tamaño. En el Zen 4, la de datos de primer nivel guarda 72 traducciones y la de segundo nivel, 3072 <F id="amd-2023-sog-zen4-57647" en="§2.7.1 y §2.7.2, p. 20" />. Con páginas de 4 KiB, las primeras cubren 288 KiB y las segundas, 12 MiB. Puede ser algo más, porque cuatro páginas seguidas que hayan caído también seguidas en la memoria caben en una sola entrada. A eso se le llama <T id="alcance-de-la-tlb" adelanto="cuánta memoria cubren juntas todas las traducciones que caben en la TLB">alcance de la TLB</T>. Vuelve a la tabla y los dos bordes están ahí. La primera diferencia aparece entre 256 y 512 KiB. A 4 y 8 MiB las dos columnas se juntan, porque lo que se tarda en llegar a la memoria lo tapa todo, y después de 12 MiB se separan otra vez y cada vez más. Con páginas de 2 MiB, 72 traducciones cubren 144 MiB.
 
 Quien mida la memoria con páginas de 4 KiB está midiendo dos cosas a la vez, el viaje a por el dato y parte del viaje a por su traducción. Es otra de las maneras en las que un programa de estos puede engañarte.
 
@@ -461,7 +461,7 @@ Si pusieras justo dieciséis, el programa te daría la latencia de la L2 y la to
 
 <Ejercicio id="esconder-un-escalon" titulo="Un escalón que se puede esconder" tipo="instrumento">
 
-En el instrumento de la curva, deja la memoria a 260 ciclos y pon las cachés que quieras. ¿Puedes elegir una L2 que no se note en la curva? ¿Y hacer que un escalón aparezca en un tamaño que no es el de ninguna caché?
+En el instrumento de la curva, deja la memoria como está y pon las cachés que quieras. ¿Puedes elegir una L2 que no se note en la curva? ¿Y hacer que un escalón aparezca en un tamaño que no es el de ninguna caché?
 
 <Instrumento id="ins-curva-de-latencias" escena="libre" />
 
@@ -475,7 +475,7 @@ Para lo segundo, recuerda la tercera columna del principio.
 
 Una L2 del mismo tamaño que la L1, o más pequeña, no añade sitio, y la curva pasa de la L1 a la memoria sin meseta en medio. Tampoco se ve si contesta casi tan tarde como lo que tiene detrás.
 
-El escalón sin caché lo pone la TLB. Con 72 traducciones y páginas de 4 KiB, la curva sube a partir de 288 KiB aunque la L2 sea de 1 MiB. Si solo miraras la curva, dirías que hay una caché de 288 KiB. Cambia el tamaño de la página y verás moverse el escalón. El de una caché de datos se queda quieto.
+El escalón sin caché lo pone la TLB. Con 72 traducciones y páginas de 4 KiB, la curva sube a partir de 288 KiB aunque la L2 sea de 1 MiB. Si solo miraras la curva, dirías que hay una caché de 288 KiB. Cambia el tamaño de la página y verás desaparecer el escalón, porque con 2 MiB esas 72 traducciones cubren más que toda la curva. El de la L2 se mueve muy poco. Con páginas pequeñas empieza algo antes de 1 MiB, porque cada una cae en un sitio cualquiera de la memoria y unos conjuntos se llenan antes que otros.
 
 </Solucion>
 

@@ -263,7 +263,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Una copia de las etiquetas de cada L2.',
       porQue: 'Si la línea no está en la L3, dicen si la tiene la L2 de otro núcleo sin molestar a ninguno.',
-      sinElla: 'Habría que preguntar a las ocho L2 en cada fallo.',
+      sinElla: 'Habría que preguntar a las otras siete L2 en cada fallo.',
       familia: { cuantas: 8, seDistinguenPor: 'el núcleo cuya L2 copian' },
       capitulo: 'coherencia',
       cita: amd('§2.6.4, p. 19'),

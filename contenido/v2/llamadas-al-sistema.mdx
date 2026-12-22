@@ -283,7 +283,7 @@ Una sola llamada es demasiado corta para medirla con un reloj, así que se hacen
   <Opcion>Unos 4 ns, porque hay que guardar los registros</Opcion>
   <Opcion>Unos 40 ns</Opcion>
   <Opcion correcta>Unos 400 ns</Opcion>
-  <Opcion>Unos 40 000 ns, porque el núcleo aprovecha para revisar todo</Opcion>
+  <Opcion>Unos 40 000 ns, porque el núcleo aprovecha para revisar todo</Opcion>
   <Respuesta>
   Unas trescientas veces lo que cuesta la función. Mira también las dos últimas filas, porque una de las dos no cuadra con lo que hemos contado.
 
@@ -299,7 +299,7 @@ Este procesador no sufre Meltdown y se libra de la defensa más cara, de la que 
 
 Los 383 ns son entre 1500 y 2000 ciclos, según la frecuencia a la que fuera el procesador. El salto en sí es una parte pequeña. En 2010, Livio Soares y Michael Stumm midieron en un Core i7 una llamada que no hacía nada y les salieron 150 ciclos entre la ida y la vuelta <F id="03-paper-2010-soares-flexsc-2010" en="§2.1, pág. 3" />. No es la misma máquina ni el mismo núcleo, y las defensas de hoy no existían.
 
-Ellos buscaban otro coste, uno que no sale en esta medida. Mientras corre, el núcleo usa las mismas cachés que tu programa y echa de ellas lo tuyo. Un `pwrite` les vació más de la mitad de la caché de datos de primer nivel. Al volver, el programa iba más despacio y tardaba hasta 14 000 ciclos en recuperar su ritmo <F id="03-paper-2010-soares-flexsc-2010" en="§1, fig. 1 y tabla 1" />. Lo que se mide con un bucle de `getppid` es lo más barato que puede ser un cruce.
+Ellos buscaban otro coste, uno que no sale en esta medida. Mientras corre, el núcleo usa las mismas cachés que tu programa y echa de ellas lo tuyo. Un `pwrite` les vació más de la mitad de la caché de datos de primer nivel. Al volver, el programa iba más despacio y tardaba hasta 14 000 ciclos en recuperar su ritmo <F id="03-paper-2010-soares-flexsc-2010" en="§1, fig. 1 y tabla 1" />. Lo que se mide con un bucle de `getppid` es lo más barato que puede ser un cruce.
 
 ## Preguntar la hora sin entrar
 
@@ -514,7 +514,7 @@ Cruzar cuesta por lo menos 0,38 s de cada segundo, y es un mínimo, porque `prea
 
 Leer trozos grandes solo ayuda si los registros vecinos se piden juntos. Aquí están repartidos, así que se copiarían 4096 bytes para usar 64, y puede salir peor.
 
-Con io_uring, si se juntan 64 peticiones por entrada, los cruces bajan de un millón a unos 16 000 por segundo y su coste, a unas milésimas. El trabajo de cada lectura sigue ahí. Lo que empeora es la espera de las primeras del grupo, que aguardan a que se llene, y el programa se complica, porque las respuestas llegan sueltas y puede que en otro orden.
+Con io_uring, si se juntan 64 peticiones por entrada, los cruces bajan de un millón a unos 16 000 por segundo y su coste, a unas milésimas. El trabajo de cada lectura sigue ahí. Lo que empeora es la espera de las primeras del grupo, que aguardan a que se llene, y el programa se complica, porque las respuestas llegan sueltas y puede que en otro orden.
 
 Poner el archivo en el mapa quita las llamadas del todo cuando las páginas ya están puestas. A cambio, la primera visita a cada una es una excepción, y un error del disco deja de ser un −1 y pasa a ser una señal. Se estudia en <C id="archivos-en-memoria" />.
 

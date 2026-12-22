@@ -16,6 +16,9 @@ import {
   usarTermino,
 } from './comprobaciones.ts';
 
+/** El plan se lo asigna a `llamadas-y-pila`, y nadie ha escrito aún qué es. */
+const SIN_FICHA = 'marco-de-llamada';
+
 const enCapitulo = (capitulo?: string): Alcance =>
   abrirAlcance({}, '/libro/prueba/', { libro: libroDePrueba, capitulo });
 
@@ -39,6 +42,27 @@ describe('<T>', () => {
     expect(problemas(alcance)).toEqual([
       '<T id="vida-utl">: no hay ningún término «vida-utl». Se esperaba el identificador de un término. El más parecido es «vida-util».',
     ]);
+  });
+
+  it('un término que el plan asigna a otro capítulo y aún no tiene ficha está pendiente, y no es un error', () => {
+    const alcance = enCapitulo('ambito-y-vida');
+    usarTermino(alcance, SIN_FICHA, undefined);
+    expect(alcance.informe()).toBeNull();
+  });
+
+  it('un término pendiente que se construye más adelante pide su adelanto igual que los demás', () => {
+    const alcance = enCapitulo('coma-flotante');
+    usarTermino(alcance, SIN_FICHA, undefined);
+    expect(problemas(alcance)[0]).toMatch(/se construye más adelante/u);
+    usarTermino(alcance, SIN_FICHA, 'lo imprescindible');
+    usarTermino(alcance, SIN_FICHA, undefined);
+    expect(alcance.informe()).toBeNull();
+  });
+
+  it('un término del propio capítulo sin ficha es un error: la tiene que escribir quien escribe el capítulo', () => {
+    const alcance = enCapitulo('llamadas-y-pila');
+    usarTermino(alcance, SIN_FICHA, undefined);
+    expect(problemas(alcance)[0]).toMatch(/no hay ningún término/u);
   });
 
   it('un término que se construye más adelante pide un adelanto la primera vez', () => {
@@ -93,18 +117,18 @@ describe('<Define>', () => {
 describe('<F>', () => {
   it('cita una obra por un lugar exacto y la página lleva su ficha', () => {
     const alcance = enCapitulo();
-    expect(citarObra(alcance, '07-spec-2024-wg14-c23-n3220', '§6.2.4')?.titulo).toMatch(
+    expect(citarObra(alcance, '04-especificacion-2024-wg14-c23-n3220', '§6.2.4')?.titulo).toMatch(
       /^ISO\/IEC 9899:2024/u,
     );
-    expect(alcance.pendientes()).toEqual(['recurso:07-spec-2024-wg14-c23-n3220']);
+    expect(alcance.pendientes()).toEqual(['recurso:04-especificacion-2024-wg14-c23-n3220']);
     expect(alcance.informe()).toBeNull();
   });
 
   it('sin lugar, o con una obra que no existe, se señala', () => {
     const alcance = enCapitulo();
-    expect(citarObra(alcance, '07-spec-2024-wg14-c23-n322', ' ')).toBeNull();
+    expect(citarObra(alcance, '04-especificacion-2024-wg14-c23-n322', ' ')).toBeNull();
     expect(problemas(alcance)).toEqual([
-      '<F id="07-spec-2024-wg14-c23-n322">: no hay ninguna obra «07-spec-2024-wg14-c23-n322» en la biblioteca. Se esperaba el identificador de una obra del catálogo. El más parecido es «07-spec-2024-wg14-c23-n3220».',
+      '<F id="04-especificacion-2024-wg14-c23-n322">: no hay ninguna obra «04-especificacion-2024-wg14-c23-n322» en la biblioteca. Se esperaba el identificador de una obra del catálogo. El más parecido es «04-especificacion-2024-wg14-c23-n3220».',
       '<F en=" ">: no dice en qué lugar de la obra. Se esperaba el lugar exacto: «§6.2.4», «pág. 37», «cap. 3».',
     ]);
   });

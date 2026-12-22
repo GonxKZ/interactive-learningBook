@@ -513,8 +513,10 @@
     break-after: avoid;
   }
 
+  /* Va entero con las últimas líneas: una página no empieza por «Comprobado el…». */
   .paginas .evidencia-pie {
     break-before: avoid;
+    break-inside: avoid;
   }
 
   .paginas :is(.salida-orden, .salida-datos, .salida-flujo-nombre, .evidencia-pie code) {

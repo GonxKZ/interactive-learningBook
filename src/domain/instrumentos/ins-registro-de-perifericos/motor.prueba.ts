@@ -271,3 +271,133 @@ describe('lo que se puede señalar', () => {
       expect(motor.examinar(estado, id)).toBeNull();
   });
 });
+
+describe('lo que se dice que ha cambiado', () => {
+  const piezas = (estado: Estado, accion: Accion): readonly string[] =>
+    motor
+      .reducir(estado, accion)
+      .sucesos.flatMap((suceso) => motor.narrar(suceso).piezas ?? [])
+      .toSorted();
+
+  it('una lectura cambia la copia, el bus y la sentencia, y no el registro', () => {
+    expect(piezas(empezar('LUCES |= 1;'), PROGRAMA)).toEqual([
+      'bus',
+      'bus/acceso-1',
+      'procesador',
+      'procesador/luces',
+      'programa/sentencia-1',
+    ]);
+  });
+
+  it('una pata que cambia toca solo su bit y su registro', () => {
+    expect(piezas(empezar('LUCES |= 1;'), fuera(avisa(3)))).toEqual(['avisos', 'avisos/bit-3']);
+  });
+
+  it('una acción que no procede no cambia nada', () => {
+    expect(piezas(empezar('LUCES |= 1;'), fuera(avisa(9)))).toEqual([]);
+  });
+});
+
+describe('lo que siempre se cumple', () => {
+  const comoVa = (estado: Estado, lugar: number) => {
+    const invariante = motor.invariantes[lugar];
+    return [invariante?.exigible?.(estado) ?? true, invariante?.seCumple(estado)];
+  };
+
+  it('no se pisa nada, salvo en un programa que cambia bits sueltos de LUCES o de AVISOS', () => {
+    for (const texto of ['LUCES |= 1;', 'AVISOS &= ~1;', 'AVISOS |= 1;', 'LUCES &= ~2;'])
+      expect(comoVa(empezar(texto), 0)).toEqual([false, true]);
+    for (const texto of ['PONER |= 1;', 'LUCES = 1;', 'DATO &= ~1;', 'x = AVISOS;'])
+      expect(comoVa(empezar(texto), 0)).toEqual([true, true]);
+    const pisado = hacer(empezar('LUCES |= 1;'), PROGRAMA, fuera(VERDE), PROGRAMA);
+    expect(comoVa(pisado, 0)).toEqual([false, false]);
+  });
+
+  it('salen todos los accesos escritos, salvo si el compilador puede quitar alguno', () => {
+    const texto = 'LUCES = 1;\nLUCES = 0;';
+    expect(comoVa(hacer(empezar(texto), PROGRAMA, PROGRAMA), 1)).toEqual([true, true]);
+    expect(comoVa(hacer(empezar(texto, { conVolatile: false }), PROGRAMA), 1)).toEqual([false, false]);
+    expect(comoVa(empezar('LUCES = 1;', { conVolatile: false }), 1)).toEqual([true, true]);
+  });
+
+  it('nadie espera algo que ya ha ocurrido, salvo quien no vuelve a mirar', () => {
+    const atascado = hacer(
+      empezar('while ((ESTADO & 1) == 0) {}', { conVolatile: false }),
+      PROGRAMA,
+      PROGRAMA,
+    );
+    expect(comoVa(atascado, 2)).toEqual([false, true]);
+    expect(comoVa(hacer(atascado, fuera(LETRA_V)), 2)).toEqual([false, false]);
+  });
+});
+
+describe('casos límite', () => {
+  it('lo que ya estaba al empezar se conserva', () => {
+    expect(empezar('LUCES = 1;', { letra: 0 })).toMatchObject({ hayLetra: true, letra: 0 });
+    expect(empezar('LUCES = 1;')).toMatchObject({ hayLetra: false, letra: 0, luces: 0, avisos: 0 });
+  });
+
+  it('acepta los números más altos', () => {
+    const estado = empezar('LUCES = 1;');
+    expect(hacer(estado, fuera({ tipo: 'enciende', bits: 255 })).luces).toBe(255);
+    expect(hacer(estado, fuera(avisa(7))).avisos).toBe(128);
+    expect(hacer(estado, fuera({ tipo: 'letra', letra: 255 })).letra).toBe(255);
+  });
+
+  it('al ocurrir algo, quita de lo previsto eso y no otra cosa', () => {
+    const estado = empezar('LUCES = 1;', {
+      fuera: [
+        { suceso: VERDE, tras: 1 },
+        { suceso: avisa(2), tras: 1 },
+      ],
+    });
+    expect(hacer(estado, fuera(avisa(2))).porLlegar).toEqual([{ suceso: VERDE, tras: 1 }]);
+    expect(hacer(estado, fuera(avisa(5))).porLlegar).toHaveLength(2);
+  });
+
+  it('dos lecturas seguidas de registros distintos son dos accesos', () => {
+    const final = hacer(empezar('x = LUCES;\nx = AVISOS;\nx = AVISOS;'), PROGRAMA, PROGRAMA, PROGRAMA);
+    expect(final.bus.map(({ registro, veces }) => [registro, veces])).toEqual([
+      ['LUCES', 1],
+      ['AVISOS', 2],
+    ]);
+  });
+
+  it('leer otro registro no se lleva la letra', () => {
+    expect(hacer(empezar('x = ESTADO;', { letra: 0x41 }), PROGRAMA).hayLetra).toBe(true);
+  });
+
+  it.each<[string, Partial<Configuracion>, number, string]>([
+    ['LUCES = 1;', {}, 1, 'El programa ya ha terminado'],
+    [
+      'while ((ESTADO & 1) == 0) {}',
+      { conVolatile: false },
+      1,
+      'El programa decide sin volver a leer ESTADO',
+    ],
+    ['while ((ESTADO & 1) == 0) {}', { conVolatile: false }, 2, 'El programa sigue dando vueltas'],
+    ['while ((ESTADO & 0) == 0) {}', {}, 0, 'El programa lee ESTADO y no mira ningún bit'],
+  ])('describe «%s» con %o tras %i pasos', (texto, resto, pasos, esperado) => {
+    const estado = hacer(empezar(texto, resto), ...Array.from({ length: pasos }, () => PROGRAMA));
+    expect(motor.describir(PROGRAMA, estado)).toBe(esperado);
+  });
+
+  it('una lectura vacía de DATO lo dice', () => {
+    expect(contar(empezar('x = DATO;'), PROGRAMA)).toContain('no hay ninguna letra nueva');
+    expect(contar(empezar('x = AVISOS;', { letra: 1 }), PROGRAMA)).toBe('El programa lee AVISOS y ve 0.');
+  });
+
+  it('una escritura que no sale de una copia no habla de la lectura', () => {
+    const texto = 'LUCES = 3;\nwhile ((ESTADO & 1) == 0) {}\nLUCES |= 4;';
+    const estado = hacer(
+      empezar(texto, { conVolatile: false, letra: 0x41 }),
+      PROGRAMA,
+      PROGRAMA,
+      PROGRAMA,
+      fuera({ tipo: 'enciende', bits: 8 }),
+    );
+    expect(contar(estado, PROGRAMA)).toBe(
+      'El programa escribe 7 en LUCES. Enciende la luz 2. Apaga la luz 3, que se había encendido mientras tanto.',
+    );
+  });
+});

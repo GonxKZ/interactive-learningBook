@@ -42,7 +42,9 @@ describe('interpretar', () => {
     ['LUCES = 1', 'Línea 1: falta el punto y coma.'],
     ['LUCES = 1;\nFAROS = 1;', 'Línea 2: no hay ningún registro que se llame «FAROS».'],
     ['LUCES = 256;', 'Línea 1: los registros son de 8 bits, así que el número va de 0 a 255.'],
-    ['LUCES + 1;', 'Línea 1: no entiendo «LUCES + 1;».'],
+    ['  LUCES + 1;  ', 'Línea 1: no entiendo «LUCES + 1;».'],
+    ['LUCES = 1; más', 'Línea 1: falta el punto y coma.'],
+    ['   \n ', 'Escribe al menos una sentencia.'],
     ['', 'Escribe al menos una sentencia.'],
   ])('explica qué está mal en «%s»', (texto, error) => {
     expect(interpretar(texto)).toEqual({ error });
@@ -163,6 +165,19 @@ describe('compilar sin volatile', () => {
       'escribe LUCES',
       'lee ESTADO',
     ]);
+  });
+
+  it('al repetir una escritura con la misma constante, la hace una vez', () => {
+    expect(accesos(sin('LUCES = 1;\nwhile ((ESTADO & 1) == 0) {}\nLUCES = 1;'))).toEqual([
+      'escribe LUCES',
+      'lee ESTADO',
+    ]);
+  });
+
+  it('en AVISOS, un = solo quiere borrar los bits que nombra', () => {
+    const quiere = (texto: string) =>
+      sin(texto).flatMap((orden) => (orden.hace === 'escribir' ? [orden.quiere] : []));
+    expect(quiere('AVISOS = 5;\nLUCES = 5;')).toEqual([5, 255]);
   });
 
   it('no lee si va a cambiar los ocho bits', () => {

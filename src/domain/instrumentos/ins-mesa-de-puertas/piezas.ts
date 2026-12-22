@@ -101,6 +101,13 @@ const conSuSitio = (ruta: string): string => {
   return padre === null ? ruta : `${ruta.slice(padre.length + 1)} de ${padre}`;
 };
 
+/** «NAND 1» para `nand-1`, y «NAND m1» para una que se llama de otra manera. */
+function rotuloDeCaja(clase: string, cajon: Cajon, ruta: string): string {
+  const sitio = conSuSitio(ruta);
+  const corto = sitio.startsWith(`${clase}-`) ? sitio.slice(clase.length + 1) : sitio;
+  return `${nombreDeClase(clase, cajon)} ${corto}`;
+}
+
 const nombreDeHilo: Readonly<Record<string, string>> = { [VDD]: 'la alimentación', [GND]: 'tierra' };
 export const decirHilo = (nodo: Nodo): string => nombreDeHilo[nodo] ?? `\`${nodo}\``;
 
@@ -229,7 +236,7 @@ function caja(estado: Estado, red: Red, ruta: string, { clase }: PiezaPuesta): P
   return {
     id: ruta,
     padre: padreDe(ruta),
-    nombre: `${nombreDeClase(clase, cajon)} ${conSuSitio(ruta)}`,
+    nombre: rotuloDeCaja(clase, cajon, ruta),
     valor: `${decir(entradas)} → ${decir(salidas)}`,
     explicacion: `Una caja con ${transistores} transistores dentro. Por fuera solo se ven sus entradas y ${salidas.length === 1 ? 'su salida' : 'sus salidas'}.`,
     cifras,

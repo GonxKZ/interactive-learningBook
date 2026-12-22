@@ -499,7 +499,9 @@ En el instante 12 el procesador está apilando. ¿De quién es lo que apila?
 3. Ocho. Los dos manejadores han usado el mismo marco.
 4. En el 16 el sensor ya está corriendo, así que lo interrumpe. El sensor corre del 14 al 16, se apila su estado del 16 al 20, corre el motor del 20 al 25, se desapila del 25 al 29 y el sensor sigue del 29 al 35, porque le quedaban 6. Del 35 al 39 desapila y vuelve. El motor espera 4 y el sensor, también 4. En la pila llega a haber 16 palabras.
 
-Puedes comprobarlo en la escena «Libre» del cronograma.
+Compruébalo aquí. Escribe las dos fuentes, `Sensor, 3, 10, 8` y `Motor, 1, 12, 5`, y deja en «nunca» el rato con las interrupciones cerradas.
+
+<Instrumento id="ins-cronograma-de-interrupciones" escena="libre" />
 
 </Solucion>
 

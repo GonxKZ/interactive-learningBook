@@ -127,20 +127,21 @@ class CompiladorDeFuncion {
     this.variables.push({ nombre, oculta: true, capturada: false, desde: this.codigo.bytes.length });
   }
 
-  private olvidar(): EnLaPila | undefined {
+  private olvidar(): void {
     const ultima = this.variables.pop();
-    if (ultima === undefined) return undefined;
+    if (ultima === undefined) return;
     const { nombre, oculta, desde } = ultima;
     const ranura = this.variables.length;
     this.cerradas.push({ nombre, oculta, ranura, desde, hasta: this.codigo.bytes.length });
-    return ultima;
   }
 
   /** Saca de la pila las variables declaradas desde que había `quedan`. */
   private cerrarHasta(quedan: number, bloque: Bloque): void {
     while (this.variables.length > quedan) {
-      const ultima = this.olvidar();
-      this.escribir(ultima?.capturada === true ? 'CIERRA_CAPTURA' : 'SACA', bloque, bloque.tramo.fin);
+      const capturada = this.variables.at(-1)?.capturada === true;
+      this.escribir(capturada ? 'CIERRA_CAPTURA' : 'SACA', bloque, bloque.tramo.fin);
+      // Su sitio es suyo hasta que esta instrucción la quita.
+      this.olvidar();
     }
   }
 

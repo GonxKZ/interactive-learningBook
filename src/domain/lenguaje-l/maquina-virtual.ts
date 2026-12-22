@@ -103,7 +103,7 @@ function cerrarCeldas(maquina: Maquina, lugar: number): void {
   });
 }
 
-const valorDeCelda = ({ celdas, pila }: Maquina, numero: number): Valor => {
+export const valorDeCelda = ({ celdas, pila }: Maquina, numero: number): Valor => {
   const celda = en(celdas, numero);
   return celda.clase === 'abierta' ? en(pila, celda.lugar) : celda.valor;
 };

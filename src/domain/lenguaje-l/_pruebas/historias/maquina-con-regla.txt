@@ -77,7 +77,7 @@ Recoger la partícula de `suelo`
 
 --- Tras el paso 30
 presupuesto: Presupuesto = 2 de 1 000 000
-  Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
+  Gastan una unidad cada llamada a una función del programa, cada vuelta de un `para` y cada 64 bytes de texto que se unen, se comparan o se escriben. El anfitrión da el presupuesto entero en cada llamada que hace.
   [quedan: 999 998]
   [niveles abiertos: 8]
 salida: Salida = 0 líneas
@@ -127,7 +127,7 @@ marco-0: Marco 1 = `suelo`
 
 --- Tras el paso -1
 presupuesto: Presupuesto = 0 de 1 000 000
-  Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
+  Gastan una unidad cada llamada a una función del programa, cada vuelta de un `para` y cada 64 bytes de texto que se unen, se comparan o se escriben. El anfitrión da el presupuesto entero en cada llamada que hace.
   [quedan: 1 000 000]
   [niveles abiertos: 0]
 salida: Salida = 0 líneas

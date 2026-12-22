@@ -18,7 +18,7 @@ import {
   type Particula,
 } from './anfitrion.ts';
 import type { DeclaracionFuncion, DeclaracionRegla } from './ast.ts';
-import { codigo, type ErrorDeL } from './errores.ts';
+import { codigo, enumerar, type ErrorDeL } from './errores.ts';
 import { EXPLICACION_DE_FALLO, sitioDe, type FalloSituado, type Sitio } from './fallos.ts';
 import { numeroDe, pieza, type MotorDeL } from './guion.ts';
 import { simboloDe } from './memoria.ts';
@@ -51,6 +51,8 @@ export interface EstadoDeEjecucion<Estado> {
   /** Si la siguiente ya ha empezado. */
   readonly enMarcha: boolean;
   readonly nucleo: Estado;
+  /** Cómo quedó el núcleo después de la última declaración. Cada llamada del anfitrión empieza así. */
+  readonly alCargar: Estado;
   /** Lo que escribieron las llamadas anteriores. */
   readonly escrito: readonly string[];
   /** Lo que gastaron. */
@@ -78,6 +80,8 @@ export type SucesoDeEjecucion<Detalle> =
       readonly nombre: string;
       readonly devuelta: Particula;
       readonly guardada: Particula;
+      /** Si la regla ha cambiado variables que comparten varias funciones. Vuelven a como estaban al cargar. */
+      readonly repone: boolean;
     }
   | {
       readonly tipo: 'avanza';
@@ -96,6 +100,8 @@ export interface Retrato<Estado, Detalle> {
   readonly hondura: (estado: Estado) => number;
   /** Dónde está lo siguiente que se hace; `null` si no es de ninguna línea. */
   readonly sitio: (estado: Estado, preparado: ProgramaPreparado) => Sitio | null;
+  /** Lo que valen las variables que comparten varias funciones, por el número de su celda. */
+  readonly compartidas: (estado: Estado) => readonly Valor[];
   /** Lo que ha pasado entre un estado y el siguiente. */
   readonly detallar: (antes: Estado, despues: Estado, preparado: ProgramaPreparado) => Detalle;
   /** Qué va a pasar, en pocas palabras y sin punto. */
@@ -149,13 +155,17 @@ const REALES = ['x', 'y', 'vx', 'vy'] as const;
 
 function contarParticula(nombre: string, devuelta: Particula, guardada: Particula): string {
   const redondeados = REALES.filter((campo) => !Object.is(devuelta[campo], guardada[campo]));
-  const [primero] = redondeados;
+  const [primero, ...otros] = redondeados;
   const base = `El anfitrión recoge la partícula que devuelve ${codigo(nombre)}.`;
   if (primero === undefined) return `${base} Todos sus números caben en 32 bits tal como están.`;
   const { [primero]: antes } = devuelta;
   const { [primero]: despues } = guardada;
-  return `${base} Al guardarla en 32 bits, ${codigo(primero)} pasa de ${codigo(mostrarValor(antes))} a ${codigo(mostrarValor(despues))}.`;
+  const mas = `${otros.length === 1 ? 'Cambia' : 'Cambian'} también ${enumerar(otros.map(codigo))}.`;
+  return `${base} Al guardarla en 32 bits, ${codigo(primero)} pasa de ${codigo(mostrarValor(antes))} a ${codigo(mostrarValor(despues))}.${otros.length === 0 ? '' : ` ${mas}`}`;
 }
+
+const REPONE =
+  ' La regla ha cambiado variables que comparten varias funciones. Vuelven a valer lo que valían antes de llamarla, así que ninguna otra llamada lo nota.';
 
 const ACABADO: Readonly<Record<'errores' | 'fallo' | 'final', string>> = {
   errores: 'El programa tiene errores, y así no se puede ejecutar.',
@@ -199,7 +209,7 @@ export function motorDeEjecucion<Estado extends EstadoDeNucleo, Detalle extends 
         const { ranura } = simboloDe(preparado.comprobado, declaracion.id);
         quieto.globales[ranura] = funcionGlobal(declaracion);
         return [
-          { ...estado, nucleo: quieto, hechos: estado.hechos + 1 },
+          { ...estado, nucleo: quieto, alCargar: quieto, hechos: estado.hechos + 1 },
           { tipo: 'declara', nombre },
         ];
       }
@@ -229,10 +239,9 @@ export function motorDeEjecucion<Estado extends EstadoDeNucleo, Detalle extends 
     trabajo: Trabajo,
   ): readonly [Completo, Suceso] => {
     const valor = nucleo.resultado(estado.nucleo);
-    const limpio = nucleo.reponer(nucleo.copiar(estado.nucleo));
     const despues: Completo = {
       ...estado,
-      nucleo: limpio,
+      nucleo: nucleo.reponer(estado.alCargar),
       hechos: estado.hechos + 1,
       enMarcha: false,
       escrito: [...estado.escrito, ...estado.nucleo.salida],
@@ -240,8 +249,12 @@ export function motorDeEjecucion<Estado extends EstadoDeNucleo, Detalle extends 
     };
     if (trabajo.clase === 'declarar') {
       const { id, nombre } = trabajo.declaracion;
-      limpio.globales[simboloDe(preparado.comprobado, id).ranura] = valor;
-      return [despues, { tipo: 'guarda', nombre, valor: mostrarValor(valor) }];
+      const cargado = nucleo.reponer(nucleo.copiar(estado.nucleo));
+      cargado.globales[simboloDe(preparado.comprobado, id).ranura] = valor;
+      return [
+        { ...despues, nucleo: cargado, alCargar: cargado },
+        { tipo: 'guarda', nombre, valor: mostrarValor(valor) },
+      ];
     }
     const { nombre, tramoNombre } = trabajo.funcion;
     if (estado.particula === null) return [despues, { tipo: 'vuelve', nombre }];
@@ -254,9 +267,11 @@ export function motorDeEjecucion<Estado extends EstadoDeNucleo, Detalle extends 
       ];
     }
     const guardada = redondear(devuelta);
+    const ahora = retrato.compartidas(estado.nucleo);
+    const repone = retrato.compartidas(estado.alCargar).some((v, celda) => !Object.is(v, ahora[celda]));
     return [
       { ...despues, particula: guardada },
-      { tipo: 'recoge', nombre, devuelta, guardada },
+      { tipo: 'recoge', nombre, devuelta, guardada, repone },
     ];
   };
 
@@ -365,7 +380,9 @@ export function motorDeEjecucion<Estado extends EstadoDeNucleo, Detalle extends 
       case 'vuelve':
         return { texto: `${codigo(suceso.nombre)} ha terminado, y con ella el programa.` };
       case 'recoge':
-        return { texto: contarParticula(suceso.nombre, suceso.devuelta, suceso.guardada) };
+        return {
+          texto: `${contarParticula(suceso.nombre, suceso.devuelta, suceso.guardada)}${suceso.repone ? REPONE : ''}`,
+        };
       case 'avanza': {
         const { pasos, escribe, hasta } = suceso;
         const donde = hasta === null ? '' : ` y se para en la ${decirPosicion(hasta)}`;
@@ -421,7 +438,7 @@ export function motorDeEjecucion<Estado extends EstadoDeNucleo, Detalle extends 
         nombre: 'Presupuesto',
         valor: `${numeroEscrito(gastado)} de ${numeroEscrito(presupuesto)}`,
         explicacion:
-          'Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.',
+          'Gastan una unidad cada llamada a una función del programa, cada vuelta de un `para` y cada 64 bytes de texto que se unen, se comparan o se escriben. El anfitrión da el presupuesto entero en cada llamada que hace.',
         cifras: [
           { nombre: 'quedan', valor: numeroEscrito(presupuesto - gastado), categoria: 'implementacion' },
           {
@@ -474,19 +491,23 @@ export function motorDeEjecucion<Estado extends EstadoDeNucleo, Detalle extends 
 
   return {
     id: retrato.id,
-    iniciar: ({ fuente, encargo = { clase: 'principal' }, condiciones = CONDICIONES }) => ({
-      fuente,
-      encargo,
-      condiciones,
-      errores: preparar(fuente).analisis.errores,
-      hechos: 0,
-      enMarcha: false,
-      nucleo: nucleo.nuevo(condiciones.caja),
-      escrito: [],
-      gastadoAntes: 0,
-      particula: encargo.clase === 'reglas' ? redondear(encargo.particula) : null,
-      fallo: null,
-    }),
+    iniciar: ({ fuente, encargo = { clase: 'principal' }, condiciones = CONDICIONES }) => {
+      const nuevo = nucleo.nuevo(condiciones.caja);
+      return {
+        fuente,
+        encargo,
+        condiciones,
+        errores: preparar(fuente).analisis.errores,
+        hechos: 0,
+        enMarcha: false,
+        nucleo: nuevo,
+        alCargar: nuevo,
+        escrito: [],
+        gastadoAntes: 0,
+        particula: encargo.clase === 'reglas' ? redondear(encargo.particula) : null,
+        fallo: null,
+      };
+    },
     reducir: (estado, accion) => {
       const [despues, sucesos] = mover(estado, accion);
       return { estado: despues, sucesos };

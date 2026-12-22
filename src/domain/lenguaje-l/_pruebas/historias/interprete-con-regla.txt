@@ -29,7 +29,7 @@ Acabar el `si`
 Entrar en `sea g = frena(Golpe { veces: 1, vy: p.v…`
   Antes de dar valor a `g` hay que calcular `frena(Golpe { veces: 1, vy: p.vy })`.
 Entrar en `frena(Golpe { veces: 1, vy: p.vy })`
-  Para la llamada `frena(Golpe { veces: 1, vy: p.vy })` hace falta antes el argumento `Golpe { veces: 1, vy: p.vy }`.
+  Para la llamada `frena(Golpe { veces: 1, vy: p.vy })` hacen falta antes la función `frena` y el argumento `Golpe { veces: 1, vy: p.vy }`, por ese orden.
 Entrar en `frena`
   `frena` vale `fn frena`.
 Entrar en `Golpe { veces: 1, vy: p.vy }`
@@ -45,7 +45,7 @@ Acabar `p.vy`
 Acabar `Golpe { veces: 1, vy: p.vy }`
   `Golpe { veces: 1, vy: p.vy }` vale `Golpe { -3.0, 1 }`.
 Acabar `frena(Golpe { veces: 1, vy: p.vy })`
-  Abre una llamada a `frena`. Sus variables empiezan de cero, y las de quien llama se quedan esperando.
+  Abre una llamada a `frena`. Sus parámetros ya valen lo que se le ha pasado, y las variables de quien llama se quedan esperando.
 Entrar en el bloque
   Entra en el bloque. Tiene una sentencia.
 Entrar en `devuelve g con { vy: -g.vy * 0.9 };`
@@ -89,7 +89,7 @@ Entrar en `g`
 Acabar `g.vy`
   `g.vy` vale `2.7`.
 Entrar en `max(p.y, RADIO)`
-  Para la llamada `max(p.y, RADIO)` hacen falta antes los argumentos `p.y` y `RADIO`.
+  Para la llamada `max(p.y, RADIO)` hacen falta antes los argumentos `p.y` y `RADIO`, por ese orden.
 Entrar en `p.y`
   Para leer el campo `y` hace falta antes `p`.
 Entrar en `p`
@@ -109,7 +109,7 @@ Recoger la partícula de `suelo`
 
 --- Tras el paso -1
 presupuesto: Presupuesto = 0 de 1 000 000
-  Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
+  Gastan una unidad cada llamada a una función del programa, cada vuelta de un `para` y cada 64 bytes de texto que se unen, se comparan o se escriben. El anfitrión da el presupuesto entero en cada llamada que hace.
   [quedan: 1 000 000]
   [niveles abiertos: 0]
 salida: Salida = 0 líneas

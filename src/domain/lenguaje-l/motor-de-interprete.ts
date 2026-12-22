@@ -54,8 +54,12 @@ function relatarEntrada(nodo: Nodo, despues: EstadoDeInterprete, preparado: Prog
       return `${trozo} es un literal: vale lo que pone.`;
     case 'identificador':
       return `${trozo} vale ${encima(despues)}.`;
-    case 'funcion-anonima':
-      return 'Crea la función y le da las celdas de las variables que usa de fuera. Su cuerpo no se ejecuta todavía.';
+    case 'funcion-anonima': {
+      const { capturas } = buscar(preparado.comprobado.nombres.funciones, nodo.id);
+      const suyas = enumerar(capturas.map(({ nombre }) => codigo(nombre)));
+      const celdas = `${capturas.length === 1 ? 'la celda' : 'las celdas'} de ${suyas}, que usa de fuera`;
+      return `Crea la función${capturas.length === 0 ? '' : ` y le da ${celdas}`}. Su cuerpo no se ejecuta todavía.`;
+    }
     case 'bloque': {
       const { length: cuantas } = nodo.sentencias;
       if (cuantas === 0) return 'El bloque está vacío: no hay nada que hacer.';
@@ -70,9 +74,17 @@ function relatarEntrada(nodo: Nodo, despues: EstadoDeInterprete, preparado: Prog
         ? `Empieza por la izquierda, ${partes(nodo.izquierdo)}. Puede que la derecha no haga falta.`
         : `Para calcular ${trozo} hacen falta antes ${partes(nodo.izquierdo, nodo.derecho)}, por ese orden.`;
     case 'llamada': {
-      const { argumentos } = nodo;
-      if (argumentos.length === 0) return `Para la llamada ${trozo} solo hace falta la función.`;
-      return `Para la llamada ${trozo} ${argumentos.length === 1 ? 'hace falta antes el argumento' : 'hacen falta antes los argumentos'} ${partes(...argumentos)}.`;
+      const { funcion, argumentos } = nodo;
+      // Una función de la biblioteca se sabe cuál es sin calcular nada.
+      const quien = preparado.comprobado.tipos.nativas.has(nodo.id) ? [] : [`la función ${partes(funcion)}`];
+      const con =
+        argumentos.length === 0
+          ? []
+          : [`${argumentos.length === 1 ? 'el argumento' : 'los argumentos'} ${partes(...argumentos)}`];
+      const antes = enumerar([...quien, ...con]);
+      return quien.length + argumentos.length === 1
+        ? `Para la llamada ${trozo} hace falta antes ${antes}.`
+        : `Para la llamada ${trozo} hacen falta antes ${antes}, por ese orden.`;
     }
     case 'campo':
       return `Para leer el campo ${codigo(nodo.campo)} hace falta antes ${partes(nodo.objeto)}.`;
@@ -122,7 +134,9 @@ function relatarFinal(
     case 'llamada': {
       if (despues.marcos.length === antes.marcos.length) return `${trozo} devuelve ${encima(despues)}.`;
       const funcion = despues.marcos.at(-1)?.funcion ?? null;
-      return `Abre una llamada a ${nombreDeFuncion(preparado, funcion)}. Sus variables empiezan de cero, y las de quien llama se quedan esperando.`;
+      const primero =
+        nodo.argumentos.length === 0 ? 'Las' : 'Sus parámetros ya valen lo que se le ha pasado, y las';
+      return `Abre una llamada a ${nombreDeFuncion(preparado, funcion)}. ${primero} variables de quien llama se quedan esperando.`;
     }
     case 'ligadura':
       return `Desde aquí existe ${codigo(nodo.nombre)}, y vale ${encima(antes)}.`;
@@ -394,6 +408,7 @@ export const motorDeInterprete: MotorDeEjecucion<EstadoDeInterprete, DetalleDeTa
     const { linea, columna } = preparado.nodo(tarea.nodo).tramo.inicio;
     return { linea, columna };
   },
+  compartidas: ({ celdas }) => celdas,
   detallar,
   anunciar: ({ tareas }, preparado) => {
     const tarea = tareas.at(-1);

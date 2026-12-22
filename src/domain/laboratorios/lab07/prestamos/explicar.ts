@@ -40,9 +40,9 @@ export function queEsLaBanda(banda: Banda, sigue: boolean): string {
     : `${trato}${quien} Acaba en la línea ${hasta}, que es ${hastaLaLlave ? 'donde se cierra su bloque' : 'la última en la que hace falta'}.`;
 }
 
-/** «la línea 4», «la línea 4 o en la 6»: cada una es un camino. */
+/** «la línea 4», «la línea 4, en la 6 o en la 8»: cada una es un camino. */
 const enCadaCamino = (lineas: readonly number[]): string =>
-  `la línea ${lineas.map((linea, lugar) => (lugar === 0 ? '' : 'en la ') + String(linea)).join(' o ')}`;
+  `la línea ${lineas.join(', en la ').replace(/, (?=[^,]*$)/u, ' o ')}`;
 
 /** Por qué no queda nada en lo que se quiere usar. */
 function explicarMudanza(que: string, { linea, antes, mudado }: Fallo): string {
@@ -98,7 +98,7 @@ export function explicarFallo(fallo: Fallo, banda: Banda | null): string {
       return `${que} no se puede cambiar desde aquí. ${PROHIBIDO}`;
     case 'E0596':
       return antes.length > 0
-        ? `${que} se declara aquí sin \`mut\`, y en las líneas ${juntar(antes.map(String))} se quiere cambiar.`
+        ? `${que} se declara aquí sin \`mut\`, y en ${antes.length === 1 ? 'la línea' : 'las líneas'} ${juntar(antes.map(String))} se quiere cambiar.`
         : `${que} no se puede prestar en exclusiva, porque no se puede cambiar. ${PROHIBIDO}`;
     case 'E0515':
       return sitio === SIN_NOMBRE

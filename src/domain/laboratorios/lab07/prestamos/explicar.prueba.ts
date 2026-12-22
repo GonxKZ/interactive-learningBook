@@ -2,12 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { analizar } from './analisis.ts';
 import { explicarFallo } from './explicar.ts';
 
-/** Cómo se explican los E0382 de un programa. */
+/** Cómo se explican los fallos de un programa. */
 const explica = (...lineas: readonly string[]): readonly string[] => {
   const codigo = ['fn main() {', ...lineas, '}', 'fn junta(a: String, b: String) {}'].join('\n');
-  return analizar(codigo, 'usos')
-    .fallos.filter((fallo) => fallo.codigo === 'E0382')
-    .map((fallo) => explicarFallo(fallo, null));
+  return analizar(codigo, 'usos').fallos.map((fallo) => explicarFallo(fallo, null));
 };
 const S = 'let s = String::new();';
 
@@ -45,6 +43,10 @@ describe('usar lo que ya se ha movido', () => {
     expect(explica(S, ...cadena, 'drop(s);')).toEqual([
       `El valor de \`s\` puede haberse ido en la línea 4 o en la 6. ${HACE_FALTA}`,
     ]);
+    const tres = ['if 3 > 4 {', 'drop(s);', '}'];
+    expect(explica(S, ...cadena.slice(0, -1), '} else {', ...tres, '}', 'drop(s);')).toEqual([
+      `El valor de \`s\` puede haberse ido en la línea 4, en la 6 o en la 9. ${HACE_FALTA}`,
+    ]);
     const rellena = ['drop(s);', 'if true {', 's = String::new();', '}'];
     expect(explica('let mut s = String::new();', ...rellena, 'drop(s);')).toEqual([
       `El valor de \`s\` puede haberse ido en la línea 3. ${HACE_FALTA}`,
@@ -56,4 +58,14 @@ describe('usar lo que ya se ha movido', () => {
       'El valor de `s` se fue en la línea 4 o en la 6. Desde entonces no hay nada que usar.',
     ]);
   });
+});
+
+it('una variable sin `mut` se dice con las líneas en las que se quiere cambiar', () => {
+  const V = 'let v = vec![1];';
+  expect(explica(V, 'v.push(2);', 'v.push(3);')).toEqual([
+    '`v` se declara aquí sin `mut`, y en las líneas 3 y 4 se quiere cambiar.',
+  ]);
+  expect(explica(V, 'v.push(2); v.push(3);')).toEqual([
+    '`v` se declara aquí sin `mut`, y en la línea 3 se quiere cambiar.',
+  ]);
 });

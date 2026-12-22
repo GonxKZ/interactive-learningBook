@@ -19,13 +19,20 @@ import { explorarMesa, revisarRecorrido } from '../revision.ts';
 import type { Alcance, Decision, Defecto, OpcionesDeRevision, Recorrido } from '../revision.ts';
 
 export interface OpcionesDelArnes extends OpcionesDeRevision {
-  /** Historias al azar que se prueban. Por omisión, 100. */
+  /** Historias al azar que se prueban. Por omisión, 100. Si se piden con `CASOS`, son esas. */
   readonly historias?: number;
 }
 
 const HISTORIAS = 100;
 /** Una mesa con muchos estados tarda; con la máquina ocupada, bastante más. */
 const PLAZO = 120_000;
+
+/** Lo que se pide para todo el proyecto (`CASOS=1000`) va por delante de lo que diga la mesa. */
+const cuantasHistorias = (deLaMesa: number | undefined): number =>
+  fc.readConfigureGlobal().numRuns ?? deLaMesa ?? HISTORIAS;
+
+/** Con mil historias, un ordenador que va despacio necesita más: medio segundo para cada una. */
+const plazoDe = (historias: number): number => Math.max(PLAZO, 500 * historias);
 
 function decisiones<Accion>(
   horizonte: number,
@@ -88,6 +95,7 @@ export function probarMesa<Configuracion, Estado, Accion, Suceso>(
   mesa: Mesa<Configuracion, Estado, Accion, Suceso>,
   opciones: OpcionesDelArnes = {},
 ): void {
+  const numRuns = cuantasHistorias(opciones.historias);
   describe(`la mesa ${mesa.ficha.id}`, () => {
     it('cumple el contrato en todas sus escenas', { timeout: PLAZO }, async ({ annotate }) => {
       const { defectos, recorridos } = explorarMesa(mesa, opciones);
@@ -96,11 +104,13 @@ export function probarMesa<Configuracion, Estado, Accion, Suceso>(
       expect(explicar(defectos)).toBe('');
     });
 
-    test.prop([fc.nat(), decisiones<Accion>(horizonteMayor(mesa))], {
-      numRuns: opciones.historias ?? HISTORIAS,
-    })('cumple el contrato en historias al azar', (escena, lista) => {
-      expect(explicar(revisarRecorrido(mesa, escena, lista))).toBe('');
-    });
+    test.prop([fc.nat(), decisiones<Accion>(horizonteMayor(mesa))], { numRuns })(
+      'cumple el contrato en historias al azar',
+      (escena, lista) => {
+        expect(explicar(revisarRecorrido(mesa, escena, lista))).toBe('');
+      },
+      plazoDe(numRuns),
+    );
 
     it('cada estado de sus escenas vuelve igual de structuredClone', () => {
       for (const estado of estadosDelPiloto(mesa))
@@ -114,11 +124,14 @@ export function probarAccionesDelLector<Configuracion, Estado, Accion, Suceso>(
   acciones: fc.Arbitrary<Accion>,
   opciones: Pick<OpcionesDelArnes, 'historias'> = {},
 ): void {
-  test.prop([fc.nat(), decisiones(horizonteMayor(mesa), acciones)], {
-    numRuns: opciones.historias ?? HISTORIAS,
-  })(`la mesa ${mesa.ficha.id} acepta cualquier acción del lector en cualquier momento`, (escena, lista) => {
-    expect(explicar(revisarRecorrido(mesa, escena, lista))).toBe('');
-  });
+  const numRuns = cuantasHistorias(opciones.historias);
+  test.prop([fc.nat(), decisiones(horizonteMayor(mesa), acciones)], { numRuns })(
+    `la mesa ${mesa.ficha.id} acepta cualquier acción del lector en cualquier momento`,
+    (escena, lista) => {
+      expect(explicar(revisarRecorrido(mesa, escena, lista))).toBe('');
+    },
+    plazoDe(numRuns),
+  );
 }
 
 /**

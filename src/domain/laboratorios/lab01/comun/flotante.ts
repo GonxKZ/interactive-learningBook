@@ -221,7 +221,7 @@ function magnitudDe(texto: string): Racional | null {
   return racional(BigInt(entera + decimales) * num, den);
 }
 
-/** Entiende `0,1`, `0.1`, `1e-3`, `1/3`, `-0`, `inf`, `NaN` y un patrón como `0x3F80 0000`. */
+/** Entiende `0,1`, `0.1`, `1e-3`, `1/3`, `-0`, `inf`, `NaN` y un patrón como `0x3f80 0000`. */
 export function leerTexto(f: FormatoFlotante, texto: string): Texto | null {
   if (texto.length > LARGO_MAXIMO) return null;
   const limpio = texto.replace(/[\s_]/gu, '').replaceAll('−', '-');

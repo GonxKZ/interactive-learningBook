@@ -113,9 +113,13 @@ function contarSeparar({ a, b, formato }: Contexto, etapa: Etapa & { etapa: 'sep
   }`;
 }
 
-const REGLAS: Readonly<Record<Regla, (c: Contexto, de: string, avisa: boolean) => string>> = {
-  nan: (_, de, avisa) =>
-    avisa
+type EtapaDeRegla = Etapa & { readonly etapa: 'regla' };
+
+const ceroEscrito = (signo: 0 | 1): string => (signo === 1 ? '−0' : '+0');
+
+const REGLAS: Readonly<Record<Regla, (c: Contexto, de: string, etapa: EtapaDeRegla) => string>> = {
+  nan: (_, de, { avisos }) =>
+    avisos.invalida
       ? `Con un \`NaN\` no se opera. Aquí hay uno de los que avisan, los que tienen a 0 el primer bit de la fracción, y se enciende el aviso de operación inválida. El resultado lleva los bits del de \`${de}\`, con ese primer bit a 1.`
       : `Con un \`NaN\` no se opera. El resultado es otro \`NaN\` con los mismos bits que el de \`${de}\`, para poder saber de dónde salió.`,
   'infinito-menos-infinito': () =>
@@ -136,21 +140,28 @@ const REGLAS: Readonly<Record<Regla, (c: Contexto, de: string, avisa: boolean) =
   'infinito-entre-algo': () => 'Infinito entre un número es infinito. El signo sale de los dos signos.',
   'algo-entre-infinito': () => 'Un número entre infinito es cero. El signo sale de los dos signos.',
   'cero-entre-algo': () => 'Cero entre un número es cero. El signo sale de los dos signos.',
-  'suma-de-ceros': ({ modo }) =>
-    `Son dos ceros. Si tienen signos contrarios queda ${modo === 'hacia-abajo' ? '−0, porque se redondea hacia −∞' : '+0'}. Si no, se conserva el suyo.`,
-  'suma-con-un-cero': (_, de) => `Uno de los dos es cero, así que queda el otro, \`${de}\`, sin redondear.`,
+  'suma-de-ceros': ({ operacion, modo }, _, { signos: [a, b] }) => {
+    const suma = `${ceroEscrito(a)} y ${ceroEscrito(b)}`;
+    const cuales = operacion === 'restar' ? `Restar es sumar el contrario: quedan ${suma}` : `Son ${suma}`;
+    if (a === b) return `${cuales}, con el mismo signo, y se conserva.`;
+    return `${cuales}, con signos contrarios, y sale ${modo === 'hacia-abajo' ? '−0, porque se redondea hacia −∞' : '+0'}.`;
+  },
+  'suma-con-un-cero': ({ operacion }, de, etapa) =>
+    `Uno de los dos es cero, así que queda el otro, \`${de}\`, ${operacion === 'restar' && etapa.de === 'b' ? 'con el signo cambiado y ' : ''}sin redondear.`,
 };
 
 const posiciones = (cuantas: number): string => `${cuantas} ${cuantas === 1 ? 'posición' : 'posiciones'}`;
 const bits = (cuantos: number): string => `${cuantos} ${cuantos === 1 ? 'bit' : 'bits'}`;
 
 function contarAlinear({ a, b, formato }: Contexto, etapa: Etapa & { etapa: 'alinear' }): string {
-  const { grande, distancia, movido, exponente } = etapa;
+  const { grande, distancia, movido, pierde, exponente } = etapa;
   const pequeno = grande === 'a' ? b : a;
   if (distancia === 0)
     return `Los dos tienen exponente ${exponenteEnTexto(exponente)}, así que sus columnas ya coinciden y no hay que mover nada.`;
   const f = FORMATOS[formato];
   const mueve = `Para que coincidan las columnas, el significando de \`${pequeno}\` se corre ${posiciones(distancia)} a la derecha`;
+  if (movido === 1n && !pierde)
+    return `${mueve}. Solo tenía un bit a 1, y ha quedado en el último de los tres bits de más. No se ha perdido nada.`;
   if (movido === 1n)
     return `${mueve}. Son tantas que no queda ninguno de sus bits. Solo el último de los tres bits de más, el pegajoso, recuerda que ahí había algo.`;
   const caen = (movido & 7n) !== 0n;
@@ -171,8 +182,11 @@ function contarOperar({ operacion, formato }: Contexto, etapa: Etapa & { etapa: 
     case 'restar':
       if (registro === 0n) return 'Se restan los significandos. Son iguales y se anulan del todo.';
       return `${operacion === 'sumar' ? 'Los signos son contrarios, así que se restan los significandos' : 'Se restan los significandos'}, el menor del mayor, y sale ${queda}.`;
-    case 'multiplicar':
-      return `Se multiplican los significandos y se suman los exponentes, que dan ${exponenteEnTexto(exponente)}. El producto exacto ocupa ${bits(registro.toString(2).length)}, y en ${NOMBRES_DE_TIPO[formato]} solo caben ${f.precision}: ${queda}.`;
+    case 'multiplicar': {
+      const enBits = registro.toString(2);
+      const cabe = enBits.replace(/0+$/u, '').length <= f.precision;
+      return `Se multiplican los significandos y se suman los exponentes, que dan ${exponenteEnTexto(exponente)}. El producto exacto ocupa ${bits(enBits.length)}, y en ${NOMBRES_DE_TIPO[formato]} ${cabe ? `caben ${f.precision}. Los que sobran son ceros` : `solo caben ${f.precision}`}: ${queda}.`;
+    }
     case 'dividir':
       return `Se dividen los significandos y se restan los exponentes, que dan ${exponenteEnTexto(exponente)}. Sale ${queda}. ${
         (registro & 1n) === 1n
@@ -187,7 +201,7 @@ function contarNormalizar({ formato }: Contexto, etapa: Etapa & { etapa: 'normal
   const f = FORMATOS[formato];
   const queda = `Queda \`${conBitsDeMas(f, registro)}\` con exponente ${exponenteEnTexto(exponente)}`;
   if (enElFondo) {
-    return `El exponente no puede bajar de ${exponenteEnTexto(f.eMin)}, y con él el número no llega a tener un 1 delante de la coma. ${queda}: es subnormal, y le quedan menos bits de precisión.`;
+    return `El exponente no puede bajar de ${exponenteEnTexto(f.eMin)}, y con él el número no llega a tener un 1 delante de la coma. ${queda}: de momento es subnormal, y le quedan menos bits de precisión.`;
   }
   if (movido === 0) return `Ya hay un 1 delante de la coma, así que no hay que moverlo. ${queda}.`;
   return movido > 0
@@ -232,6 +246,8 @@ function contarJuntar({ formato, modo }: Contexto, { cierre, patron }: Etapa & {
   switch (cierre) {
     case 'normal':
       return `Se juntan el signo, el exponente y la fracción, sin el 1 de delante. ${guarda}.`;
+    case 'sube-a-normal':
+      return `Al redondear ha llegado al menor número normal, así que ya tiene un 1 delante. ${guarda}.`;
     case 'subnormal':
       return `Se juntan los campos. Como no hay un 1 delante, el exponente se escribe con todos los bits a 0. ${guarda}.`;
     case 'a-cero':
@@ -252,7 +268,6 @@ function contarJuntar({ formato, modo }: Contexto, { cierre, patron }: Etapa & {
 export const enHexadecimal = (f: FormatoFlotante, patron: bigint): string =>
   `0x${patron
     .toString(16)
-    .toUpperCase()
     .padStart(f.anchura / 4, '0')
     .replace(/(?<=.)(?=(?:.{4})+$)/gu, f.anchura < 32 ? '' : ' ')}`;
 
@@ -261,11 +276,7 @@ export function contarEtapa(contexto: Contexto, etapa: Etapa): string {
     case 'separar':
       return contarSeparar(contexto, etapa);
     case 'regla':
-      return REGLAS[etapa.regla](
-        contexto,
-        etapa.de === null ? '' : contexto[etapa.de],
-        etapa.avisos.invalida,
-      );
+      return REGLAS[etapa.regla](contexto, etapa.de === null ? '' : contexto[etapa.de], etapa);
     case 'alinear':
       return contarAlinear(contexto, etapa);
     case 'operar':

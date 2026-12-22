@@ -155,7 +155,7 @@ const CLASES = {
   subnormal:
     'Es un subnormal: está tan cerca del cero que ya no puede llevar un 1 delante, y tiene menos cifras.',
   normal: 'Es un número normal, con un 1 delante de la coma que no hace falta guardar.',
-  infinito: 'Es un infinito: el resultado pasó del mayor número, o se dividió entre cero.',
+  infinito: 'Es un infinito: el resultado pasó del mayor número, se dividió entre cero o se escribió así.',
   nan: 'No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.',
 } as const;
 
@@ -300,7 +300,7 @@ function elCampo(
         escritos,
         suyo === null || suyo.clase === 'infinito' || suyo.clase === 'nan'
           ? 'Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.'
-          : `Las cifras de detrás de la coma. Con ${conUno ? 'el 1 que no se guarda' : 'un 0 delante, porque no es normal'} forman el significando, que es ${enBinario(suyo.significando, f.bitsFraccion)} en binario.`,
+          : `Las cifras de detrás de la coma. Con ${conUno ? 'el 1 que no se guarda' : 'un 0 delante, porque no es normal,'} forman el significando, que es ${enBinario(suyo.significando, f.bitsFraccion)} en binario.`,
         { partes, termino: 'significando' },
       );
     }
@@ -469,7 +469,7 @@ function registroDelCamino(mirada: CuentaMirada | null): PiezaViva {
 
 const PAPEL = {
   guarda:
-    'El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de abajo.',
+    'El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de la que ha salido, que de las dos es la más próxima al cero.',
   redondeo: 'El segundo bit que no cabe. Con el pegajoso, distingue un empate de lo que pasa de la mitad.',
   pegajoso:
     'Está a 1 si por detrás se ha caído algún 1, por lejos que estuviera. Uno solo basta, porque para redondear da igual cuánto era.',
@@ -592,10 +592,14 @@ function enLaRegla(estado: EstadoDeFlotante, id: IdPieza): PiezaViva | null {
       const patron = regla?.elegido;
       const valor = patron === undefined || patron === null ? null : valorDe(f, patron);
       const error = valor === null || regla === null ? null : restarRacionales(valor, regla.exacto);
+      const ultima = hechasDe(mirarCuenta(estado)).at(-1);
+      const volcado = ultima?.etapa === 'juntar' && ultima.cierre === 'volcado';
       return marca(
         'Número que se queda',
         patron,
-        `Se redondea ${NOMBRES_DE_MODO[estado.modo]}. Lo que se pierde en esta cuenta es la distancia hasta el exacto.`,
+        volcado
+          ? 'Los subnormales están apagados, así que aquí no se redondea a la marca más cercana: el resultado se cambia por 0. Lo que se pierde es la distancia hasta el exacto.'
+          : `Se redondea ${NOMBRES_DE_MODO[estado.modo]}. Lo que se pierde en esta cuenta es la distancia hasta el exacto.`,
         error === null ? {} : { cifras: [cifra(f, 'Se ha movido', enSeco(error))] },
       );
     }
@@ -633,7 +637,7 @@ const AVISOS: readonly (readonly [IdPieza, keyof Avisos, string, string, string]
     'seQuedaCorto',
     'Se queda corto',
     'underflow',
-    'Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.',
+    'Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal y, además, no era exacto.',
   ],
   [
     'avisos/inexacta',
@@ -643,6 +647,14 @@ const AVISOS: readonly (readonly [IdPieza, keyof Avisos, string, string, string]
     'Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.',
   ],
 ];
+
+/** Con los subnormales apagados, dos avisos se encienden también al cambiar un resultado por 0. */
+const SIN_SUBNORMALES: Partial<Readonly<Record<keyof Avisos, string>>> = {
+  seQuedaCorto:
+    'Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal. Como los subnormales están apagados, se ha cambiado por 0.',
+  inexacta:
+    'Algún resultado se ha tenido que redondear o, por ser demasiado pequeño, se ha cambiado por 0. Lo primero es lo normal en casi todas las cuentas.',
+};
 
 function avisos({ avisos: suyos }: EstadoDeFlotante): PiezaViva {
   const encendidos = AVISOS.filter(([, cual]) => suyos[cual]).map(([, , nombre]) => nombre.toLowerCase());
@@ -725,7 +737,8 @@ export function examinar(estado: EstadoDeFlotante, id: IdPieza): PiezaViva | nul
   if (id === 'avisos') return avisos(estado);
   const aviso = AVISOS.find(([suyo]) => suyo === id);
   if (aviso !== undefined) {
-    const [, cual, nombre, ingles, explicacion] = aviso;
+    const [, cual, nombre, ingles, conSubnormales] = aviso;
+    const explicacion = estado.subnormales ? conSubnormales : (SIN_SUBNORMALES[cual] ?? conSubnormales);
     return pieza(id, 'avisos', nombre, estado.avisos[cual] ? 'encendido' : 'apagado', explicacion, {
       ingles,
     });

@@ -68,11 +68,11 @@ describe('cómo se escriben', () => {
     expect(binarioAgrupado(0n, 8)).toBe('0000 0000');
   });
 
-  it('en hexadecimal, con mayúsculas y de cuatro en cuatro a partir de 32 bits', () => {
-    expect(hexadecimal(0x7fn, 8)).toBe('0x7F');
+  it('en hexadecimal, con minúsculas y de cuatro en cuatro a partir de 32 bits', () => {
+    expect(hexadecimal(0x7fn, 8)).toBe('0x7f');
     expect(hexadecimal(0x5n, 8)).toBe('0x05');
-    expect(hexadecimal(0xfffbn, 16)).toBe('0xFFFB');
-    expect(hexadecimal(0xffff_fffbn, 32)).toBe('0xFFFF FFFB');
+    expect(hexadecimal(0xfffbn, 16)).toBe('0xfffb');
+    expect(hexadecimal(0xffff_fffbn, 32)).toBe('0xffff fffb');
     expect(hexadecimal(1n, 64)).toBe('0x0000 0000 0000 0001');
   });
 
@@ -105,7 +105,7 @@ describe('leer lo que escribe el lector', () => {
     expect(leerLiteral('-0x80')).toBe(-128n);
     expect(leerLiteral('0b1010')).toBe(10n);
     expect(leerLiteral('0b1111 1011')).toBe(251n);
-    expect(leerLiteral('0xFFFF FFFF')).toBe(4_294_967_295n);
+    expect(leerLiteral('0xFFFF ffff')).toBe(4_294_967_295n);
     expect(leerLiteral('2.147.483.648')).toBe(2_147_483_648n);
     expect(leerLiteral('2 147 483 648')).toBe(2_147_483_648n);
     expect(leerLiteral('2\u202F147\u202F483\u202F648')).toBe(2_147_483_648n);
@@ -132,7 +132,7 @@ describe('leer lo que escribe el lector', () => {
       '12 34',
       '1.000x',
       'x0x1',
-      '0x7F y',
+      '0x7f y',
       'x0b1',
       '0b1 y',
     ]) {

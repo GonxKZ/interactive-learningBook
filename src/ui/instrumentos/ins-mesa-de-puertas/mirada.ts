@@ -1,7 +1,8 @@
 /** Todo lo que el dibujo necesita saber de un paso, buscado una sola vez. */
-import { bitDe, type Bit } from '#dominio/circuitos/conduccion.ts';
-import { GND, VDD, type Nodo, type Red, type Tablero } from '#dominio/circuitos/red.ts';
-import { cajonDe, redDe } from '#dominio/instrumentos/ins-mesa-de-puertas/circuito.ts';
+import { asentar, bitDe, type Bit } from '#dominio/circuitos/conduccion.ts';
+import { GND, VDD, type Nodo, type Red } from '#dominio/circuitos/red.ts';
+import { redDe } from '#dominio/instrumentos/ins-mesa-de-puertas/circuito.ts';
+import { PACIENCIA } from '#dominio/instrumentos/ins-mesa-de-puertas/piezas.ts';
 import type { Estado } from '#dominio/instrumentos/ins-mesa-de-puertas/tipos.ts';
 import { aspectoDe, corrientes, llegadas, mismoAspecto } from './corriente.ts';
 import type { Aspecto, Llegada } from './corriente.ts';
@@ -20,6 +21,11 @@ export interface Mirada {
   readonly red: Red;
   readonly cambios: ReadonlyMap<Nodo, Cambio>;
   readonly pasa: ReadonlyMap<string, number>;
+  readonly pasaba: ReadonlyMap<string, number>;
+  /** En qué parte del paso se mueve lo último: hasta entonces corre lo que corría. */
+  readonly alFinal: number;
+  /** Hilos de la mesa que aún van a cambiar si nadie toca nada. */
+  readonly pendientes: ReadonlySet<Nodo>;
 }
 
 /** Los cambios de un paso se ven dentro de esta parte de él: al final hay un momento para mirarlo quieto. */
@@ -29,7 +35,8 @@ export function mirar(estado: Estado, anterior: Estado | null): Mirada {
   const red = redDe(estado);
   const pasa = corrientes(red, estado.lecturas, estado.averias);
   const mismaRed = anterior !== null && redDe(anterior) === red;
-  if (!mismaRed) return { estado, red, cambios: new Map(), pasa };
+  const pendientes = porAsentar(estado, red);
+  if (!mismaRed) return { estado, red, cambios: new Map(), pasa, pasaba: new Map(), alFinal: 0, pendientes };
   const distintos = red.nodos.filter(
     (nodo) => !mismoAspecto(aspectoDe(anterior.lecturas[nodo]), aspectoDe(estado.lecturas[nodo])),
   );
@@ -45,6 +52,9 @@ export function mirar(estado: Estado, anterior: Estado | null): Mirada {
     estado,
     red,
     pasa,
+    pasaba: corrientes(red, anterior.lecturas, anterior.averias),
+    alFinal: distintos.length === 0 ? 0 : final,
+    pendientes,
     cambios: new Map(
       distintos.map((nodo) => {
         const desde = principio + cada * turnos.indexOf(saltosDe(nodo));
@@ -59,6 +69,13 @@ export function mirar(estado: Estado, anterior: Estado | null): Mirada {
   };
 }
 
+/** Los hilos que no tienen todavía lo que tendrán cuando el circuito se quede quieto. */
+function porAsentar(estado: Estado, red: Red): ReadonlySet<Nodo> {
+  if (estado.quieto) return new Set();
+  const { lecturas } = asentar(red, estado.entradas, estado.lecturas, PACIENCIA, estado.averias);
+  return new Set(red.nodos.filter((nodo) => bitDe(lecturas[nodo]) !== bitDe(estado.lecturas[nodo])));
+}
+
 export const conRuta = (ruta: string, dentro: string): string => (ruta === '' ? dentro : `${ruta}/${dentro}`);
 
 /** El hilo al que pertenece un terminal de un tablero, esté en la mesa o dentro de una caja. */
@@ -66,17 +83,6 @@ export function nodoEn({ red }: Mirada, ruta: string, terminal: string): Nodo {
   if (terminal === VDD || terminal === GND) return terminal;
   const completo = conRuta(ruta, terminal);
   return red.nodoDe[completo] ?? completo;
-}
-
-/** El circuito que hay en la mesa o, con una ruta, dentro de una caja. */
-export function tableroDe({ tablero, cajas }: Estado, ruta: string): Tablero | null {
-  const cajon = cajonDe(cajas);
-  let actual: Tablero | undefined = tablero;
-  for (const id of ruta === '' ? [] : ruta.split('/')) {
-    const clase: string = actual?.piezas.find((pieza) => pieza.id === id)?.clase ?? '';
-    actual = cajon[clase]?.tablero;
-  }
-  return actual ?? null;
 }
 
 export interface HiloEnTablero {
@@ -116,7 +122,8 @@ export function origenDe(mirada: Mirada, ruta: string, { nodo, tomas }: HiloEnTa
 
 /** Lo que mete en el hilo cada una de sus tomas, si está pasando corriente. */
 export function loQueEntra(
-  { pasa, red }: Mirada,
+  { red }: Mirada,
+  pasa: Mirada['pasa'],
   ruta: string,
   { nodo, tomas }: HiloEnTablero,
 ): readonly { readonly en: Punto; readonly cuanta: number }[] {

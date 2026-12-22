@@ -2,12 +2,12 @@
  * Los cables. Cada uno es un tubo: con 3,3 V va lleno, con 0 V está vacío y con 2,6 V se queda a medias. Si nadie lo
  * sujeta, lo que queda dentro está partido, y si tiran de él hacia los dos lados, va a rayas.
  */
-import type { CSSProperties } from 'react';
 import { GND, VDD, type Nodo } from '#dominio/circuitos/red.ts';
 import { cifra, voltios } from '#dominio/instrumentos/ins-mesa-de-puertas/textos.ts';
 import type { AtributosDePieza } from '../../laboratorio/vista.ts';
 import { aspectoDe } from './corriente.ts';
 import type { Aspecto } from './corriente.ts';
+import type { Medidas } from './medidas.ts';
 import { PISTA, trazo } from './geometria.ts';
 import type { Plano, Puerto } from './geometria.ts';
 import { bitEn, hilosDe, loQueEntra, nodoEn, origenDe } from './mirada.ts';
@@ -16,7 +16,6 @@ import { flujos, orientar } from './rutas.ts';
 import type { Punto, Tramo } from './rutas.ts';
 
 export type Tocable = (id: string) => AtributosDePieza;
-type Medidas = CSSProperties & Readonly<Record<`--${string}`, number>>;
 
 /** Lo ancho que es el hueco del tubo. */
 const HUECO = 3.6;
@@ -85,6 +84,39 @@ function Flecha({ puntos, haciaAtras }: { readonly puntos: readonly Punto[]; rea
   );
 }
 
+/** Solo el sentido: 1 si se aleja del origen, −1 si vuelve y 0 si no llega a notarse. */
+function queSeVe(flujo: readonly number[]): readonly number[] {
+  const mayor = Math.max(...flujo.map(Math.abs), 0);
+  return flujo.map((cuanta) => (Math.abs(cuanta) <= mayor * 0.001 ? 0 : Math.sign(cuanta)));
+}
+
+interface PropsDeCorriente {
+  readonly puntos: readonly Punto[];
+  readonly ahora: number;
+  readonly antes: number;
+  readonly alFinal: number;
+}
+
+/** Lo que corre por un tramo. Lo de antes sigue hasta que cambia lo último, y entonces empieza lo nuevo. */
+function Corriente({ puntos, ahora, antes, alFinal }: PropsDeCorriente) {
+  const sentidos =
+    antes === ahora
+      ? [{ sentido: ahora, cuando: undefined }]
+      : [
+          { sentido: antes, cuando: 'antes' },
+          { sentido: ahora, cuando: 'despues' },
+        ];
+  const cambia: Medidas = { '--desde': alFinal, '--dura': 0.1 };
+  return sentidos
+    .filter(({ sentido }) => sentido !== 0)
+    .map(({ sentido, cuando }) => (
+      <g key={cuando ?? 'siempre'} className="puertas__corriente" data-cuando={cuando} style={cambia}>
+        <path className="puertas__corre" data-atras={sentido < 0 ? '' : undefined} d={trazo(puntos)} />
+        {puntos.length > 3 && <Flecha puntos={puntos} haciaAtras={sentido < 0} />}
+      </g>
+    ));
+}
+
 interface PropsDeHilo {
   readonly mirada: Mirada;
   readonly ruta: string;
@@ -106,8 +138,9 @@ function Hilo({ mirada, ruta, hilo, pieza, letrero, conCifra }: PropsDeHilo) {
     tomas.map(({ en }) => en),
   );
   const largo = Math.max(1, ...tramos.map(({ hasta }) => hasta));
-  const pasa = flujos(tramos, loQueEntra(mirada, ruta, hilo));
-  const mayor = Math.max(...pasa.map(Math.abs), 0);
+  const [pasa, pasaba] = [mirada.pasa, mirada.pasaba].map((cuanta) =>
+    queSeVe(flujos(tramos, loQueEntra(mirada, cuanta, ruta, hilo))),
+  );
   const entero = ramales.map(({ puntos }) => trazo(puntos)).join('');
   const empalmes = tramos
     .map(({ puntos }) => puntos[0])
@@ -126,7 +159,7 @@ function Hilo({ mirada, ruta, hilo, pieza, letrero, conCifra }: PropsDeHilo) {
       {nodo !== VDD && nodo !== GND && <path className="puertas__halo" d={entero} />}
       <path className="puertas__realce" d={entero} />
       <path className="puertas__sombra" d={entero} />
-      <path className="puertas__borde" d={entero} />
+      <path className="puertas__borde" data-como={aspecto.como} d={entero} />
       {cambio !== undefined && <Relleno d={entero} aspecto={cambio.antes} />}
       {cambio === undefined ? (
         <Relleno d={entero} aspecto={aspecto} />
@@ -147,21 +180,24 @@ function Hilo({ mirada, ruta, hilo, pieza, letrero, conCifra }: PropsDeHilo) {
       {empalmes.map(([x, y]) => (
         <circle key={`${x} ${y}`} className="puertas__empalme" cx={x * PISTA} cy={y * PISTA} r={3.4} />
       ))}
-      {tramos.map(({ puntos }, lugar) => {
-        const suya = pasa[lugar] ?? 0;
-        if (mayor === 0 || Math.abs(suya) < mayor * 0.001) return null;
-        return (
-          <g key={trazo(puntos)}>
-            <path className="puertas__corre" data-atras={suya < 0 ? '' : undefined} d={trazo(puntos)} />
-            {puntos.length > 3 && <Flecha puntos={puntos} haciaAtras={suya < 0} />}
-          </g>
-        );
-      })}
+      {tramos.map(({ puntos }, lugar) => (
+        <Corriente
+          key={trazo(puntos)}
+          puntos={puntos}
+          ahora={pasa?.[lugar] ?? 0}
+          antes={pasaba?.[lugar] ?? 0}
+          alFinal={mirada.alFinal}
+        />
+      ))}
       {sueltas.map(({ terminal, en: [x, y] }) => (
         <circle key={terminal} className="puertas__ojal" cx={x * PISTA} cy={y * PISTA} r={4} />
       ))}
       {cartel !== null && (
-        <g transform={`translate(${cartel[0] * PISTA} ${cartel[1] * PISTA})`} data-como={aspecto.como}>
+        <g
+          transform={`translate(${cartel[0] * PISTA} ${cartel[1] * PISTA})`}
+          data-como={aspecto.como}
+          data-pendiente={mirada.pendientes.has(nodo) ? '' : undefined}
+        >
           <circle className="puertas__etiqueta" r={8.5} />
           <text className="puertas__bit" data-valor>
             {cifra(bitEn(mirada, nodo))}
@@ -172,6 +208,9 @@ function Hilo({ mirada, ruta, hilo, pieza, letrero, conCifra }: PropsDeHilo) {
     </g>
   );
 }
+
+/** Un texto que mide más que el letrero se estrecha hasta caber. */
+const APRETADO = { textLength: 43, lengthAdjust: 'spacingAndGlyphs' } as const;
 
 /** Lo que se lee en una salida: el bit y los voltios que hay de verdad. */
 function Letrero({
@@ -187,31 +226,34 @@ function Letrero({
   const mv = lectura?.mv ?? null;
   const [x, y] = puerto.en;
   const como = lectura?.estado ?? 'al-aire';
+  const pendiente = mirada.pendientes.has(nodo);
   const debajo =
     como === 'en-corto'
       ? 'en corto'
-      : mv === null
-        ? como === 'al-aire'
+      : mv !== null
+        ? voltios(mv)
+        : como === 'al-aire'
           ? 'al aire'
-          : 'no se sabe'
-        : voltios(mv);
+          : 'no se sabe';
   const dx = { izquierda: -25, derecha: 25, arriba: 0, abajo: 0 }[puerto.lado];
   const dy = { izquierda: 0, derecha: 0, arriba: -29, abajo: 29 }[puerto.lado];
   return (
     <g
       className="puertas__letrero"
       data-como={como}
+      data-pendiente={pendiente ? '' : undefined}
       transform={`translate(${x * PISTA + dx} ${y * PISTA + dy})`}
     >
       <rect x={-24} y={-27} width={48} height={54} rx={3} />
-      <text
-        className="puertas__nombre"
-        y={-17}
-        {...(puerto.nombre.length > 6 && { textLength: 43, lengthAdjust: 'spacingAndGlyphs' as const })}
-      >
+      <text className="puertas__nombre" y={-17} {...(puerto.nombre.length > 6 && APRETADO)}>
         {puerto.nombre}
       </text>
-      <text className="puertas__leido" y={1} data-valor>
+      {pendiente && (
+        <text className="puertas__aun" x={0} y={1}>
+          aún
+        </text>
+      )}
+      <text className="puertas__leido" x={pendiente ? 10 : 0} y={1} data-valor>
         {cifra(bitEn(mirada, nodo))}
       </text>
       <text className="puertas__voltios" y={19}>

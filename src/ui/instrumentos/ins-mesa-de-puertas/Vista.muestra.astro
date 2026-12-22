@@ -1,0 +1,12 @@
+---
+/** Todas las escenas de la mesa de puertas, cada una como sale en su capítulo. */
+import { mesaDePuertas } from '#dominio/instrumentos/ins-mesa-de-puertas/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-puertas">
+  <h2 id="muestra-puertas">La mesa de puertas</h2>
+  {mesaDePuertas.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDePuertas.ficha.id} escena={id} />
+  ))}
+</section>

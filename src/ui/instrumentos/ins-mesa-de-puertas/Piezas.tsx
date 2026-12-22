@@ -2,21 +2,19 @@
  * Lo que se pone en la mesa. Un interruptor es un tubo al que le falta un trozo, y ese trozo se corre hasta su sitio
  * cuando conduce. Una caja es una puerta recortada en cartulina, con los transistores debajo.
  */
-import type { CSSProperties } from 'react';
 import { comoEsta, type EstadoDeInterruptor } from '#dominio/circuitos/conduccion.ts';
 import { esInterruptor, RESISTENCIA, type Interruptor } from '#dominio/circuitos/red.ts';
 import { cajonDe } from '#dominio/instrumentos/ins-mesa-de-puertas/circuito.ts';
 import { nombreDeClase } from '#dominio/instrumentos/ins-mesa-de-puertas/textos.ts';
 import type { Estado } from '#dominio/instrumentos/ins-mesa-de-puertas/tipos.ts';
-import { aspectoDe } from './corriente.ts';
+import { aspectoDe, luce } from './corriente.ts';
+import type { Medidas } from './medidas.ts';
 import { PISTA, renglonesDe } from './geometria.ts';
 import type { PiezaColocada, Plano, Silueta } from './geometria.ts';
 import { Relleno } from './Hilos.tsx';
 import type { Tocable } from './Hilos.tsx';
 import { conRuta } from './mirada.ts';
 import type { Mirada } from './mirada.ts';
-
-type Medidas = CSSProperties & Readonly<Record<`--${string}`, number>>;
 
 interface PropsDePieza {
   readonly mirada: Mirada;
@@ -32,7 +30,7 @@ function Tubo({ mirada, nodo, d }: { readonly mirada: Mirada; readonly nodo: str
   const aspecto = aspectoDe(mirada.estado.lecturas[nodo]);
   return (
     <>
-      <path className="puertas__borde" d={d} />
+      <path className="puertas__borde" data-como={aspecto.como} d={d} />
       {cambio !== undefined && <Relleno d={d} aspecto={cambio.antes} />}
       <Relleno d={d} aspecto={aspecto} tramo={cambio && [cambio.tramo[1] - 0.02, cambio.tramo[1]]} />
     </>
@@ -82,12 +80,12 @@ function DeInterruptor({ mirada, anterior, ruta, colocada, pieza }: PropsDePieza
             <path
               className="puertas__tapon"
               d="M-3.2-10H3.2V-3L0.6-0.6-0.8-3-3.2-1Z"
-              transform="rotate(-14)"
+              transform="translate(-1 -3) scale(0.86) rotate(-14)"
             />
             <path
               className="puertas__tapon"
               d="M-3.2 3-0.8 1 0.6 3.4 3.2 1V10H-3.2Z"
-              transform="translate(4 3) rotate(20)"
+              transform="translate(7 -6.5) scale(0.86) rotate(24)"
             />
           </>
         ) : (
@@ -117,19 +115,19 @@ function DeInterruptor({ mirada, anterior, ruta, colocada, pieza }: PropsDePieza
   );
 }
 
-function DeResistencia({ mirada, ruta, colocada, pieza }: PropsDePieza) {
+function DeResistencia({ mirada, anterior, ruta, colocada, pieza }: PropsDePieza) {
   const { puesta, centro } = colocada;
   const id = conRuta(ruta, puesta.id);
   const suya = mirada.red.resistencias.find((otra) => otra.id === id);
   if (suya === undefined) return null;
-  const encendida = (mirada.pasa.get(id) ?? 0) !== 0;
+  const luceAhora = luce(suya, mirada.estado.lecturas);
+  const lucia = anterior === null ? luceAhora : luce(suya, anterior.lecturas);
   const esBombilla = puesta.id === 'bombilla';
-  const llega = mirada.cambios.get(suya.arriba)?.tramo[1];
-  const alLlegar: Medidas = { '--desde': llega ?? 0, '--dura': 0.12 };
+  const cambia: Medidas = { '--desde': mirada.cambios.get(suya.arriba)?.tramo[1] ?? 0, '--dura': 0.08 };
   return (
     <g
       className="puertas__resistencia"
-      data-encendida={encendida ? '' : undefined}
+      data-encendida={luceAhora ? '' : undefined}
       transform={`translate(${centro[0] * PISTA} ${centro[1] * PISTA})`}
       {...pieza(id)}
     >
@@ -139,8 +137,12 @@ function DeResistencia({ mirada, ruta, colocada, pieza }: PropsDePieza) {
       {esBombilla ? (
         <>
           <circle className="puertas__cristal" r={16} />
-          {encendida && (
-            <g className="puertas__luz" data-llega={llega === undefined ? undefined : ''} style={alLlegar}>
+          {(luceAhora || lucia) && (
+            <g
+              className="puertas__luz"
+              data-cuando={luceAhora === lucia ? undefined : luceAhora ? 'despues' : 'antes'}
+              style={cambia}
+            >
               <circle r={16} />
               <path d="M19 0H27M-19 0H-27M14-14 20-20M-14-14-20-20M14 14 20 20M-14 14-20 20M18-7.5 25-10.5M-18-7.5-25-10.5M18 7.5 25 10.5M-18 7.5-25 10.5" />
             </g>
@@ -181,9 +183,12 @@ function DeCaja({ mirada, ruta, colocada, pieza, abierta }: PropsDeCaja) {
     const [x, y] = [(en[0] - centro[0]) * PISTA, (en[1] - centro[1]) * PISTA];
     return Math.abs(x) > ancho ? `M${x} ${y}H${Math.sign(x) * 10}` : `M${x} ${y}V${Math.sign(y) * 10}`;
   });
-  const suyo = puesta.id.startsWith(`${puesta.clase}-`)
-    ? puesta.id.slice(puesta.clase.length + 1)
-    : puesta.id;
+  const cifra = /^suma-(\d)$/u.exec(puesta.id)?.[1];
+  const generico = puesta.id.startsWith(`${puesta.clase}-`);
+  const suyo =
+    cifra === undefined
+      ? puesta.id.slice(generico ? puesta.clase.length + 1 : 0)
+      : `${Number(cifra) + 1}.ª cifra`;
   const niega = silueta === null ? undefined : NIEGAN[silueta];
   const textos = [...renglonesDe(nombre), ...(silueta === 'no' ? [] : [suyo])];
   return (

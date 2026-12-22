@@ -17,6 +17,8 @@ export interface Bloque {
 export interface Grupo {
   readonly red: string;
   readonly puntos: readonly Punto[];
+  /** Hacia dónde sale el cable, si solo puede salir por un lado: `[1, 0]` es a la derecha. */
+  readonly sale?: Punto;
 }
 
 /** Un cable entre dos grupos, por su nombre. */
@@ -40,6 +42,8 @@ export interface Problema {
   readonly bloques: readonly Bloque[];
   readonly grupos: ReadonlyMap<string, Grupo>;
   readonly encargos: readonly Encargo[];
+  /** Si el circuito se está montando a la vista, un cable nuevo no puede mover los de antes. */
+  readonly enOrden?: boolean;
 }
 
 const PASO = 1;
@@ -47,6 +51,9 @@ const CODO = 2.5;
 const CRUCE = 5;
 /** Ir pegado a otro cable o a una pieza cuesta un poco: si hay sitio, se separa. */
 const PEGADO = 0.7;
+/** Dos cables que se cruzan de esquina, o que siguen el uno donde acaba el otro, parecen el mismo. */
+const DE_ESQUINA = 0.6;
+const A_DOS_PISTAS = 0.25;
 /** Pasar justo por delante de la toma de otro le quita la salida. */
 const POR_DELANTE = 4;
 
@@ -109,6 +116,8 @@ class Tendido {
   readonly #usos: (ReadonlyMap<string, Uso> | undefined)[] = [];
   /** De quién es la toma que tiene su salida en este punto. */
   readonly #salidas = new Map<number, string>();
+  /** El único rumbo por el que se sale de algunos puntos. */
+  readonly #rumbos = new Map<number, number>();
 
   constructor({ ancho, alto, bloques, grupos }: Problema) {
     this.#ancho = ancho;
@@ -118,7 +127,13 @@ class Tendido {
       for (let y = Math.max(0, y0); y <= Math.min(alto - 1, y1); y += 1)
         for (let x = Math.max(0, x0); x <= Math.min(ancho - 1, x1); x += 1) this.#tapado[y * ancho + x] = 1;
     }
-    for (const { red, puntos } of grupos.values()) {
+    for (const { red, puntos, sale } of grupos.values()) {
+      const suyo = puntos[0] === undefined ? null : this.#indice(puntos[0]);
+      if (sale !== undefined && suyo !== null)
+        this.#rumbos.set(
+          suyo,
+          RUMBOS.findIndex(([dx, dy]) => dx === sale[0] && dy === sale[1]),
+        );
       // Por encima de un carril se puede cruzar; por una toma, no.
       for (const punto of puntos) this.#marcar(punto, red, puntos.length > 1 ? 'horizontal' : 'nudo');
       const [solo, otro] = puntos;
@@ -155,11 +170,17 @@ class Tendido {
     }
     const salida = this.#salidas.get(indice);
     if (salida !== undefined && salida !== red) coste += POR_DELANTE;
-    const lados = horizontal ? [indice - this.#ancho, indice + this.#ancho] : [indice - 1, indice + 1];
-    for (const lado of lados) {
-      const ajeno = [...(this.#usos[lado]?.keys() ?? [])].some((otra) => otra !== red);
-      if (ajeno || this.#tapado[lado] === 1) coste += PEGADO;
-    }
+    const deOtro = (lugar: number): boolean =>
+      [...(this.#usos[lugar]?.keys() ?? [])].some((otra) => otra !== red);
+    const arriba = this.#ancho;
+    for (const lado of horizontal ? [-arriba, arriba] : [-1, 1])
+      if (deOtro(indice + lado) || this.#tapado[indice + lado] === 1) coste += PEGADO;
+    if (cruza) return { coste, cruza };
+    for (const delante of horizontal ? [-1, 1] : [-arriba, arriba])
+      if (deOtro(indice + delante)) coste += DE_ESQUINA;
+    for (const esquina of [-arriba - 1, -arriba + 1, arriba - 1, arriba + 1])
+      if (deOtro(indice + esquina)) coste += DE_ESQUINA / 2;
+    for (const lejos of [-2 * arriba, 2 * arriba, -2, 2]) if (deOtro(indice + lejos)) coste += A_DOS_PISTAS;
     return { coste, cruza };
   }
 
@@ -191,9 +212,12 @@ class Tendido {
       for (const [nuevo, [dx, dy]] of RUMBOS.entries()) {
         if ((nuevo + 2) % 4 === rumbo && coste > 0) continue;
         if (enCruce && nuevo !== rumbo) continue;
+        if ((this.#rumbos.get(indice) ?? nuevo) !== nuevo) continue;
         const vecino = this.#indice([x + dx, y + dy]);
         if (vecino === null) continue;
         const llega = metas.has(vecino);
+        const suSalida = this.#rumbos.get(vecino);
+        if (suSalida !== undefined && suSalida !== (nuevo + 2) % 4) continue;
         const peaje = this.#peaje(vecino, red, dy === 0);
         if (peaje === null || (llega && peaje.cruza)) continue;
         const total = coste + PASO + peaje.coste + (nuevo === rumbo || coste === 0 ? 0 : CODO);
@@ -247,7 +271,7 @@ function rellenar(esquinas: readonly Punto[]): readonly Punto[] {
   });
 }
 
-/** Tiende los cables, primero los cortos. Cada uno llega al punto más cómodo de lo que ya esté unido a su destino. */
+/** Tiende los cables, primero los cortos o en el orden en que vienen. Cada uno llega al punto más cómodo de lo que ya esté unido a su destino. */
 export function tender(problema: Problema): readonly Ramal[] {
   const { grupos, encargos } = problema;
   const tendido = new Tendido(problema);
@@ -259,7 +283,7 @@ export function tender(problema: Problema): readonly Ramal[] {
   while (pendientes.length > 0) {
     let elegido = 0;
     let menor = Infinity;
-    pendientes.forEach(({ desde, hasta }, lugar) => {
+    (problema.enOrden === true ? [] : pendientes).forEach(({ desde, hasta }, lugar) => {
       const [uno, otro] = [grupos.get(desde), grupos.get(hasta)];
       const lejos = distancia(uno?.puntos ?? [], otro?.puntos ?? []);
       if (lejos < menor) [menor, elegido] = [lejos, lugar];
@@ -288,6 +312,23 @@ export function cruces(ramales: readonly Ramal[]): number {
       quien.set(clave, (quien.get(clave) ?? new Set()).add(red));
     }
   return [...quien.values()].filter((redes) => redes.size > 1).length;
+}
+
+/** Cuántas veces van dos cables pegados el uno al otro. */
+export function apreturas(ramales: readonly Ramal[]): number {
+  const quien = new Map<string, Set<string>>();
+  for (const { red, puntos } of ramales)
+    for (const punto of puntos) quien.set(claveDe(punto), (quien.get(claveDe(punto)) ?? new Set()).add(red));
+  let cuantas = 0;
+  for (const { red, puntos } of ramales)
+    for (const [x, y] of puntos) {
+      if ((quien.get(claveDe([x, y]))?.size ?? 0) > 1) continue;
+      for (const [dx, dy] of RUMBOS) {
+        const vecinas = quien.get(claveDe([x + dx, y + dy]));
+        if (vecinas?.size === 1 && !vecinas.has(red)) cuantas += 1;
+      }
+    }
+  return cuantas / 2;
 }
 
 /** Un trozo de cable entre dos empalmes, escrito desde el lado por el que le llega la corriente. */

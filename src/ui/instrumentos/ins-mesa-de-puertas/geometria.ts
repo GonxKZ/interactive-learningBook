@@ -12,7 +12,7 @@ import {
   type PiezaPuesta,
   type Tablero,
 } from '#dominio/circuitos/red.ts';
-import { cruces, tender } from './rutas.ts';
+import { apreturas, cruces, tender } from './rutas.ts';
 import type { Bloque, Grupo, Punto, Ramal } from './rutas.ts';
 
 export const PISTA = 8;
@@ -25,6 +25,14 @@ export interface Toma {
   readonly en: Punto;
   readonly lado: Lado;
 }
+
+/** Por dónde sale el cable de lo que está en cada borde. */
+const HACIA_DENTRO: Readonly<Record<Lado, Punto>> = {
+  izquierda: [1, 0],
+  derecha: [-1, 0],
+  arriba: [0, 1],
+  abajo: [0, -1],
+};
 
 /** El recorte de cartulina de cada caja. Las que no tienen símbolo propio son rectangulares. */
 export type Silueta = 'nand' | 'y' | 'nor' | 'o' | 'xor' | 'no' | 'caja';
@@ -161,13 +169,10 @@ interface Ficha {
 function repartir(
   fichas: readonly Ficha[],
   eje: 0 | 1,
-  extra: readonly number[],
   hueco: number,
   separadas: (una: Ficha, otra: Ficha) => boolean,
 ): ReadonlyMap<number, number> {
-  const usadas = [...new Set([...fichas.map(({ puesta }) => puesta.en[eje]), ...extra])].sort(
-    (a, b) => a - b,
-  );
+  const usadas = [...new Set(fichas.map(({ puesta }) => puesta.en[eje]))].sort((a, b) => a - b);
   const pide = (una: Ficha, otra: Ficha): number =>
     separadas(una, otra) ? una.hechura.medio[eje] + otra.hechura.medio[eje] + hueco : 0;
   const recorrer = (orden: readonly number[]): Map<number, number> => {
@@ -222,50 +227,49 @@ const media = (valores: readonly number[]): number | null =>
 
 export interface Opciones {
   readonly bordes: Bordes;
-  /** Casillas que cuentan aunque estén vacías, para que lo ya puesto no se mueva al construir. */
-  readonly columnas?: readonly number[];
-  readonly filas?: readonly number[];
+  /** Puertos de una caja abierta que se mueven con su palanca. */
+  readonly palancas?: readonly string[];
+  /** Los cables se tienden en el orden en que se pusieron: al montar algo a la vista, lo puesto no se mueve. */
+  readonly enOrden?: boolean;
 }
 
-/** Lo que se añade entre pieza y pieza si con lo justo no caben los cables. */
+/** Lo que se añade entre pieza y pieza para que los cables quepan sin apretarse. */
 const HOLGURAS = [0, 1, 2, 3] as const;
 
+/** Cuánto afea cada cosa. Un cable que no cabe es lo peor, y un tablero más ancho se lee peor en un teléfono. */
+const afea = ({ ramales, ancho }: Plano): number =>
+  ramales.filter(({ aLaFuerza }) => aLaFuerza).length * 1000 +
+  cruces(ramales) * 3 +
+  apreturas(ramales) +
+  ancho * 1.2;
+
 export function componer(tablero: Tablero, cajon: Cajon, opciones: Opciones): Plano {
-  const planos = [];
-  for (const holgura of HOLGURAS) {
-    const plano = colocar(tablero, cajon, opciones, holgura);
-    if (plano.ramales.every(({ aLaFuerza }) => !aLaFuerza)) return plano;
-    planos.push(plano);
-  }
-  const forzados = ({ ramales }: Plano): number =>
-    ramales.filter(({ aLaFuerza }) => aLaFuerza).length * 100 + cruces(ramales);
-  return planos.reduce((mejor, plano) => (forzados(plano) < forzados(mejor) ? plano : mejor));
+  const [primero, ...otros] = HOLGURAS.map((holgura) => colocar(tablero, cajon, opciones, holgura));
+  if (primero === undefined) throw new RangeError('No hay ninguna holgura que probar');
+  return otros.reduce((mejor, plano) => (afea(plano) < afea(mejor) ? plano : mejor), primero);
 }
 
 function colocar(
   { piezas, cables, entradas, salidas }: Tablero,
   cajon: Cajon,
-  { bordes, columnas = [], filas = [] }: Opciones,
+  { bordes, palancas = [], enOrden = false }: Opciones,
   holgura: number,
 ): Plano {
-  const borde = BORDE[bordes];
+  const borde = { ...BORDE[bordes], paso: palancas.length > 0 ? BORDE.mandos.paso : BORDE[bordes].paso };
   const fichas = piezas.map((puesta): Ficha => ({ puesta, hechura: hechuraDe(puesta, cajon) }));
   const sueltos = fichas.filter(({ puesta }) => puesta.clase === 'nmos' || puesta.clase === 'pmos').length;
-  const casillas = columnas.length > 0 || filas.length > 0;
   /** Con transistores mandan las filas, porque van unos encima de otros; con cajas, las columnas. */
-  const porFilas = sueltos > 0 || casillas;
-  const porColumnas = sueltos < fichas.length || casillas;
+  const porFilas = sueltos > 0;
+  const porColumnas = sueltos < fichas.length;
   const enX = repartir(
     fichas,
     0,
-    columnas,
     4 + holgura,
     (una, otra) => porColumnas || una.puesta.en[1] === otra.puesta.en[1],
   );
   const enY = repartir(
     fichas,
     1,
-    filas,
     3 + holgura,
     (una, otra) => porFilas || una.puesta.en[0] === otra.puesta.en[0],
   );
@@ -307,15 +311,17 @@ function colocar(
   /** Dentro de una caja, los puertos llevan el nombre escrito al lado, y los hay largos. */
   const anchoDePuerto = ({ nombre, entra }: { readonly nombre: string; readonly entra: boolean }): number =>
     Math.max(
-      entra ? borde.entrada : borde.salida,
-      bordes === 'puertos' ? Math.ceil(((nombre.length + 2) * 7.5) / PISTA) + 1 : 0,
+      palancas.includes(nombre) ? BORDE.mandos.entrada : entra ? borde.entrada : borde.salida,
+      bordes === 'puertos' && !palancas.includes(nombre)
+        ? Math.ceil(((nombre.length + 2) * 7.5) / PISTA) + 1
+        : 0,
     );
   const anchoDe = (lado: Lado): number =>
     Math.max(0, ...puertos.filter((puerto) => puerto.lado === lado).map(anchoDePuerto));
 
   const extremo = (eje: 0 | 1, signo: 1 | -1): number =>
     Math.max(0, ...relativas.map((una) => signo * (eje === 0 ? una.x : una.y) + una.hechura.medio[eje])) + 1;
-  const canal = 2 + holgura;
+  const canal = 3 + holgura;
   const izquierda = anchoDe('izquierda') + canal + extremo(0, -1);
   /** Un renglón para el carril, y otro si hay palancas o letreros por encima. */
   const arriba = 2 + (hayEn('arriba') ? borde.paso + 1 : 0);
@@ -385,7 +391,10 @@ function colocar(
   const grupos = new Map<string, Grupo>([
     [VDD, { red: VDD, puntos: carril(arriba) }],
     [GND, { red: GND, puntos: carril(abajo) }],
-    ...colocados.map(({ nombre, en }): [string, Grupo] => [nombre, { red: redes(nombre), puntos: [en] }]),
+    ...colocados.map(({ nombre, en, lado }): [string, Grupo] => [
+      nombre,
+      { red: redes(nombre), puntos: [en], sale: HACIA_DENTRO[lado] },
+    ]),
     ...colocadas.flatMap(({ puesta, tomas }) =>
       tomas.map(({ terminal, en }): [string, Grupo] => {
         const suyo = `${puesta.id}/${terminal}`;
@@ -415,6 +424,7 @@ function colocar(
     alto,
     bloques,
     grupos,
+    enOrden,
     encargos: cables.map(([desde, hasta]) => ({ id: idDeCable(desde, hasta), desde, hasta })),
   });
   const puertosDe = (entran: boolean): readonly Puerto[] =>

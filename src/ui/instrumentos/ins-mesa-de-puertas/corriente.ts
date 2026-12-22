@@ -3,6 +3,7 @@
  * dibujarlo hace falta además el camino, y sale de la misma red y de los mismos interruptores.
  */
 import {
+  bitDe,
   comoEsta,
   gastaEnReposo,
   TENSIONES,
@@ -10,7 +11,7 @@ import {
   type Lectura,
   type Lecturas,
 } from '#dominio/circuitos/conduccion.ts';
-import { GND, VDD, type Nodo, type Red } from '#dominio/circuitos/red.ts';
+import { GND, VDD, type Nodo, type Red, type Resistencia } from '#dominio/circuitos/red.ts';
 
 interface Puente {
   readonly id: string;
@@ -64,7 +65,12 @@ export function llegadas(
   return todas;
 }
 
-/** Lo que pasa de más a menos por cada pieza, de su extremo de arriba al de abajo. Vacío si no gasta nada. */
+/**
+ * Lo que pasa de más a menos por cada pieza, de su extremo de arriba al de abajo. Vacío si no gasta nada.
+ *
+ * Un interruptor se mueve antes de que cambie la tensión de los hilos que une. Mientras las tensiones que hay no sean
+ * las que tendría el circuito así, por ese camino aún no pasa nada.
+ */
 export function corrientes(red: Red, lecturas: Lecturas, averias: Averias): ReadonlyMap<string, number> {
   if (!gastaEnReposo(red, lecturas, averias)) return new Map();
   const suelto = (nodo: Nodo): boolean =>
@@ -81,13 +87,33 @@ export function corrientes(red: Red, lecturas: Lecturas, averias: Averias): Read
   const incognitas = [...unidos].filter((nodo) => nodo !== VDD && nodo !== GND);
   const tensiones = resolver(incognitas, puentes);
   const de = (nodo: Nodo): number => (nodo === VDD ? 1 : nodo === GND ? 0 : (tensiones.get(nodo) ?? 0));
+  /** Los hilos cuya tensión todavía es la de antes, y con ellos todo lo que depende de ese camino. */
+  const atrasados = new Set(
+    incognitas.filter((nodo) => {
+      const mv = lecturas[nodo]?.mv ?? null;
+      return (
+        lecturas[nodo]?.estado !== 'en-corto' && Math.abs((mv ?? Infinity) / TENSIONES.vdd - de(nodo)) > 0.3
+      );
+    }),
+  );
+  for (const nodo of atrasados)
+    for (const { arriba, abajo } of puentes) {
+      if (arriba === nodo && incognitas.includes(abajo)) atrasados.add(abajo);
+      if (abajo === nodo && incognitas.includes(arriba)) atrasados.add(arriba);
+    }
   const todas = puentes
-    .filter(({ arriba }) => unidos.has(arriba))
+    .filter(({ arriba, abajo }) => unidos.has(arriba) && !atrasados.has(arriba) && !atrasados.has(abajo))
     .map(({ id, arriba, abajo, paso }): readonly [string, number] => [id, (de(arriba) - de(abajo)) * paso]);
   const mayor = Math.max(0, ...todas.map(([, cuanta]) => Math.abs(cuanta)));
   // Lo que queda por debajo es el error de las cuentas, no corriente.
   return new Map(todas.filter(([, cuanta]) => Math.abs(cuanta) > mayor * 1e-6));
 }
+
+/** Una bombilla luce si entre sus dos cabos hay ahora mismo tensión. */
+export const luce = ({ arriba, abajo }: Resistencia, lecturas: Lecturas): boolean => {
+  const [uno, otro] = [bitDe(lecturas[arriba]), bitDe(lecturas[abajo])];
+  return uno !== null && otro !== null && uno !== otro;
+};
 
 /** Las leyes de Kirchhoff: en cada hilo entra tanto como sale. */
 function resolver(incognitas: readonly Nodo[], puentes: readonly Puente[]): ReadonlyMap<Nodo, number> {

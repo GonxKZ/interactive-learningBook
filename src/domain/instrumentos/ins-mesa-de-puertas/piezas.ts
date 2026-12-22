@@ -21,7 +21,6 @@ import {
   GND,
   VDD,
   type CajaPuesta,
-  type Cajon,
   type Interruptor,
   type Nodo,
   type PiezaPuesta,
@@ -34,6 +33,8 @@ import type { PiezaViva, RelacionViva } from '../../laboratorios/nucleo/motor.ts
 import { cajonDe, ENTRADAS_CON_TABLA, redDe } from './circuito.ts';
 import {
   cifraDe,
+  conDe,
+  decirPieza,
   nivelDeHilo,
   nombrarHilo,
   padreDe,
@@ -87,19 +88,19 @@ export const piezas = (estado: Estado): readonly string[] => [
   ...(conTabla(estado) ? [TABLA] : []),
 ];
 
-/** «nand-3 de m1»: primero lo que se señala y luego dónde está. */
-const conSuSitio = (ruta: string): string => {
+/** «p1 de la NAND 3 de `m1`»: primero lo que se señala y luego dónde está. */
+function conSuSitio(estado: Estado, ruta: string): string {
   const padre = padreDe(ruta);
-  return padre === null ? ruta : `${ruta.slice(padre.length + 1)} de ${padre}`;
-};
+  return padre === null ? ruta : `${ruta.slice(padre.length + 1)} ${conDe(decirPieza(estado, padre))}`;
+}
 
 /** «NAND 1» para `nand-1`, y «NAND m1» para una que se llama de otra manera. */
-function rotuloDeCaja(clase: string, cajon: Cajon, ruta: string): string {
+function rotuloDeCaja(estado: Estado, clase: string, ruta: string): string {
+  const nombre = nombreDeClase(clase, cajonDe(estado.cajas));
   const cifra = cifraDe(ruta);
-  if (cifra !== undefined) return `${nombreDeClase(clase, cajon)} de la ${cifra} cifra`;
-  const sitio = conSuSitio(ruta);
-  const corto = sitio.startsWith(`${clase}-`) ? sitio.slice(clase.length + 1) : sitio;
-  return `${nombreDeClase(clase, cajon)} ${corto}`;
+  if (cifra !== undefined) return `${nombre} de la ${cifra} cifra`;
+  const sitio = conSuSitio(estado, ruta);
+  return `${nombre} ${sitio.startsWith(`${clase}-`) ? sitio.slice(clase.length + 1) : sitio}`;
 }
 
 function rotuloDeHilo(estado: Estado, red: Red, nodo: Nodo): string {
@@ -197,7 +198,7 @@ function interruptor(estado: Estado, pieza: Interruptor): PiezaViva {
   return {
     id,
     padre: padreDe(id),
-    nombre: `${nombreDeClase(clase, {})} ${conSuSitio(id)}`,
+    nombre: `${nombreDeClase(clase, {})} ${conSuSitio(estado, id)}`,
     valor,
     explicacion,
     partes: [],
@@ -220,7 +221,7 @@ function resistencia({ id, arriba, abajo }: Resistencia, estado: Estado): PiezaV
   return {
     id,
     padre: padreDe(id),
-    nombre: `Resistencia ${conSuSitio(id)}`,
+    nombre: `Resistencia ${conSuSitio(estado, id)}`,
     valor: pasa ? 'pasa corriente' : 'no pasa corriente',
     explicacion:
       'Une sus dos extremos con poca fuerza: cualquier interruptor que conduzca le gana. Mientras haya un 1 en un lado y un 0 en el otro, la atraviesa corriente y se calienta.',
@@ -284,7 +285,7 @@ function caja(estado: Estado, red: Red, ruta: string, { clase }: PiezaPuesta): P
   return {
     id: ruta,
     padre: padreDe(ruta),
-    nombre: rotuloDeCaja(clase, cajon, ruta),
+    nombre: rotuloDeCaja(estado, clase, ruta),
     valor: `${decir(entradas)} → ${salidasPorLlegar(estado, ruta).length > 0 ? 'todavía ' : ''}${decir(salidas)}`,
     explicacion: `Una caja con ${transistores} transistores dentro. Por fuera solo se ven sus entradas y ${salidas.length === 1 ? 'su salida' : 'sus salidas'}.`,
     cifras,

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { BIBLIOTECA, enCascada, tablero } from '../../circuitos/biblioteca.ts';
-import type { Tablero } from '../../circuitos/red.ts';
+import type { Caja, Tablero } from '../../circuitos/red.ts';
+import { redDe } from './circuito.ts';
 import { decirToma, nombrarHilo, titularHilo } from './nombres.ts';
 
-const en = (mesa: Tablero) => ({ tablero: mesa, cajas: [] });
+const SIN_CAJAS: readonly Caja[] = [];
+const en = (mesa: Tablero) => ({ tablero: mesa, cajas: SIN_CAJAS });
 const CONTACTOS = tablero(
   'x y → s',
   {
@@ -63,10 +65,11 @@ describe('un hilo se llama como lo que une', () => {
   });
 
   it('ningún hilo de la mesa enseña su identificador', () => {
-    for (const { tablero: mesa } of Object.values(BIBLIOTECA))
-      for (const { id, clase } of mesa.piezas)
-        for (const terminal of ['a', 'b', 's', 'mando', 'arriba', 'abajo'])
-          if (clase !== '') expect(nombrarHilo(en(mesa), `${id}/${terminal}`)).not.toContain(`${id}/`);
+    const { nand, nor, xor, mitad, semisumador } = BIBLIOTECA;
+    for (const { tablero: mesa } of [nand, nor, xor, mitad, semisumador, BIBLIOTECA['sumador-completo']]) {
+      const { nodos } = redDe(en(mesa));
+      for (const nodo of nodos) expect(nombrarHilo(en(mesa), nodo)).not.toMatch(/\w\/\w/u);
+    }
   });
 });
 

@@ -3,13 +3,12 @@
  * queda en la tensión que se quiera. Con el teclado, las flechas.
  */
 import { useRef, useState } from 'react';
-import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
+import type { KeyboardEvent, PointerEvent } from 'react';
 import { TENSIONES } from '#dominio/circuitos/conduccion.ts';
 import { decirLectura } from '#dominio/instrumentos/ins-mesa-de-puertas/textos.ts';
+import type { Medidas } from './medidas.ts';
 import { PISTA } from './geometria.ts';
 import type { Puerto } from './geometria.ts';
-
-type Medidas = CSSProperties & Readonly<Record<`--${string}`, number>>;
 
 /** Lo que se puede mover el dedo sin que deje de ser un toque. */
 const TEMBLOR = 6;
@@ -20,11 +19,13 @@ const SALTO = 100;
 interface Props {
   readonly puerto: Puerto;
   readonly mv: number;
+  /** Fuera del tablero: en fila, al pie de una caja abierta. */
+  readonly suelta?: boolean;
   /** `null` si ahora no se puede tocar. */
   readonly poner: ((mv: number) => void) | null;
 }
 
-export function Palanca({ puerto, mv, poner }: Props) {
+export function Palanca({ puerto, mv, suelta = false, poner }: Props) {
   const gesto = useRef<{ readonly y: number; readonly mv: number; movido: boolean } | null>(null);
   const campo = useRef<HTMLInputElement>(null);
   const [enLaMano, coger] = useState<number | null>(null);
@@ -51,6 +52,7 @@ export function Palanca({ puerto, mv, poner }: Props) {
     <div
       className="puertas__palanca"
       style={medidas}
+      data-suelta={suelta ? '' : undefined}
       data-apagada={poner === null ? '' : undefined}
       onPointerDown={(evento) => {
         if (poner === null || evento.button !== 0) return;

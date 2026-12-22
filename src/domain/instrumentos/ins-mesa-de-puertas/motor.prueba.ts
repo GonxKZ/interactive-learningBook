@@ -346,9 +346,9 @@ describe('examinar', () => {
     });
     expect(motor.examinar(suma, 'm1/nand-3/p1')).toMatchObject({
       padre: 'm1/nand-3',
-      nombre: 'pMOS p1 de m1/nand-3',
+      nombre: 'pMOS p1 de la NAND 3 de `m1`',
     });
-    expect(motor.examinar(suma, 'm1/nand-3')).toMatchObject({ padre: 'm1', nombre: 'NAND 3 de m1' });
+    expect(motor.examinar(suma, 'm1/nand-3')).toMatchObject({ padre: 'm1', nombre: 'NAND 3 de `m1`' });
     expect(motor.examinar(suma, 'm1')?.cifras?.map(({ valor: cuanto }) => cuanto)).toEqual(['16']);
     expect(motor.examinar(suma, 'm1/nand-2/s')).toMatchObject({ padre: 'm1' });
   });

@@ -5,20 +5,24 @@
  * 512 líneas contadas, en 16 filas de 32. La línea que toca se levanta y enseña sus 64 bits. Lo único que brilla son
  * los unos. Las tablas van bajando de izquierda a derecha en el orden de la bajada, y no en el de sus direcciones.
  */
-import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
-import { bloquesDe } from '../lam-entrada-de-tabla-de-paginas/bits.ts';
+import type { Montaje, Pose, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { bloquesDe, centroDe } from '../lam-entrada-de-tabla-de-paginas/bits.ts';
 import type { Grupo } from '../lam-entrada-de-tabla-de-paginas/bits.ts';
+import lamina from './lamina.ts';
 
-export interface EstadoDeLaBajada {
-  /** Por dónde va: 0, la dirección; de 1 a 4, la línea de cada tabla; 5, el byte. */
-  readonly paso: 0 | 1 | 2 | 3 | 4 | 5;
-  /** Lo que ha hecho ya el programa con `x`. El procesador deja su marca en las líneas. */
-  readonly uso: 'ninguno' | 'leida' | 'escrita';
+export const RECORRIDOS = ['la-bajada', 'los-permisos'] as const;
+
+export interface Estado {
+  readonly recorrido: (typeof RECORRIDOS)[number];
+  /** Paso del recorrido de la lámina en el que se está. `null` en reposo. */
+  readonly paso: number | null;
 }
 
-export const AL_EMPEZAR: EstadoDeLaBajada = { paso: 0, uso: 'ninguno' };
+export const INICIAL: Estado = { recorrido: 'la-bajada', paso: null };
 
 const DE_PIE: V3 = [90, 0, 0];
+/** Lo que se lee va inclinado hacia quien mira. */
+const INCLINADO: V3 = [50, 0, 0];
 const ACCEDIDA = 1n << 5n;
 const MODIFICADA = 1n << 6n;
 
@@ -63,16 +67,17 @@ const gruposDe = ({ id }: Tabla): readonly Grupo[] => {
   ];
 };
 
-const PASO_DE_BIT = 0.22;
-/** La tira con los 64 bits va por encima de su tabla, hacia el fondo. */
-const TIRA = { sube: 3.4, z: -6.4 } as const;
+const PASO_DE_BIT = 0.4;
+/**
+ * La tira con los 64 bits va por encima de su tabla, hacia el fondo. Es más ancha que la tabla, para que cada bit se
+ * pueda tocar, y lo que sobra asoma hacia la derecha, donde la escalera ya ha bajado un piso.
+ */
+const TIRA = { x: 7, sube: 3.4, z: -6.8, ancho: 64 * PASO_DE_BIT + 0.8 } as const;
 
-const EDICION = { ninguno: 0, leida: 1, escrita: 2 } as const;
-
-function valorTras({ id, valor }: Tabla, uso: EstadoDeLaBajada['uso']): bigint {
-  if (uso === 'ninguno') return valor;
-  return valor | ACCEDIDA | (uso === 'escrita' && id === 'pt' ? MODIFICADA : 0n);
-}
+/** El procesador deja su marca en cada línea por la que pasa, y al escribir, otra en la última. */
+type Marca = 'ninguna' | 'accedida' | 'modificada';
+const EDICION = { ninguna: 0, accedida: 1, modificada: 2 } as const;
+const BITS_DE = { ninguna: 0n, accedida: ACCEDIDA, modificada: ACCEDIDA | MODIFICADA } as const;
 
 /** Lo que no cambia de una tabla: el silicio, sus líneas, y la que toca. */
 const fijo = (tabla: Tabla, i: number): readonly Solido[] => {
@@ -90,7 +95,18 @@ const fijo = (tabla: Tabla, i: number): readonly Solido[] => {
       tono: -0.1,
       aparte: [0, -2.5, 0],
       turno: 0.6 + i * 0.05,
-      impresos: [{ texto, en: [-ancho / 2 + 1.4, FILAS * CELDA * 0.5 + 0.35], cuerpo: 1, tinta: 'claro' }],
+    },
+    {
+      id: `${id}/nombre`,
+      pieza: id,
+      forma: 'caja',
+      en: [x - ancho / 2 + 2.4, y - 0.4, (FILAS * CELDA) / 2 + 2.6],
+      mide: [5.4, 0.2, 2],
+      giro: INCLINADO,
+      material: 'carton',
+      aparte: [0, -2.5, 0],
+      turno: 0.6 + i * 0.05,
+      impresos: [{ texto, en: [0, 0], cuerpo: 1.4 }],
     },
     {
       id: `${id}/otras`,
@@ -119,15 +135,24 @@ const fijo = (tabla: Tabla, i: number): readonly Solido[] => {
       id: `${id}/linea/tira`,
       pieza: `${id}/linea`,
       forma: 'caja',
-      en: [x, y + TIRA.sube, TIRA.z],
-      mide: [64 * PASO_DE_BIT + 0.8, 0.12, 3.2],
+      en: [x + TIRA.x, y + TIRA.sube, TIRA.z],
+      mide: [TIRA.ancho, 0.12, 2],
       material: 'papel',
       tono: 0.3,
+    },
+    {
+      id: `${id}/linea/rotulo`,
+      pieza: `${id}/linea`,
+      forma: 'caja',
+      en: [x + TIRA.x, y + TIRA.sube - 0.75, TIRA.z + 1.7],
+      mide: [TIRA.ancho, 0.12, 2],
+      giro: INCLINADO,
+      material: 'papel',
+      tono: 0.6,
       impresos: [
-        { texto: `línea ${linea}`, en: [-4.6, 0.9], cuerpo: 1.15 },
-        ...(id === 'pt'
-          ? [{ texto: '0x9a000', en: [3.4, 0.9] as const, cuerpo: 1.15, letra: 'codigo' as const }]
-          : [{ texto: SIGUIENTE[id], en: [3.4, 0.9] as const, cuerpo: 1.15, letra: 'codigo' as const }]),
+        { texto: `línea ${linea}`, en: [-9.4, 0], cuerpo: 1.4 },
+        // La dirección va debajo de sus bits.
+        { texto: SIGUIENTE[id], en: [0, 0], cuerpo: 1.4, letra: 'codigo' },
       ],
     },
     {
@@ -135,7 +160,7 @@ const fijo = (tabla: Tabla, i: number): readonly Solido[] => {
       pieza: `${id}/linea`,
       forma: 'hilo',
       en: [lx, ly + 0.35, lz],
-      hasta: [x, y + TIRA.sube, TIRA.z + 1.6],
+      hasta: [x + TIRA.x - 9.4, y + TIRA.sube - 1.4, TIRA.z + 2.3],
       radio: 0.05,
       arco: 0.6,
       material: 'papel',
@@ -143,7 +168,7 @@ const fijo = (tabla: Tabla, i: number): readonly Solido[] => {
   ];
 };
 
-const SIGUIENTE = { pml4: '0x4000', pdpt: '0x2000', pd: '0x7000' } as const;
+const SIGUIENTE = { pml4: '0x4000', pdpt: '0x2000', pd: '0x7000', pt: '0x9a000' } as const;
 
 /** Los trozos de la dirección, cada uno encima de la tabla en la que elige. */
 const TROZOS = [
@@ -202,13 +227,13 @@ const SALTOS: readonly Solido[] = TABLAS.map((tabla, i): Solido => {
   const hasta: V3 =
     siguiente === undefined
       ? [MARCO[0] - 3.5, MARCO[1] + 1.2, MARCO[2]]
-      : [siguiente.x - (COLUMNAS * CELDA) / 2, siguiente.y + 0.6, -(FILAS * CELDA) / 2];
+      : [siguiente.x - (COLUMNAS * CELDA) / 2, siguiente.y + 0.6, -1];
   return {
     id: `${tabla.id}/salto`,
     pieza: `${tabla.id}/linea/direccion`,
     forma: 'hilo',
     // Sale del final de la dirección escrita, que es la que lleva a la tabla siguiente.
-    en: [tabla.x + 6.2, tabla.y + TIRA.sube + 0.2, TIRA.z + 0.9],
+    en: [tabla.x + TIRA.x + 2.6, tabla.y + TIRA.sube - 1, TIRA.z + 2.1],
     hasta,
     radio: 0.1,
     arco: 1.5,
@@ -250,10 +275,10 @@ const EXTREMOS: readonly Solido[] = [
     pieza: 'sistema',
     forma: 'caja',
     en: [-34, 8, 0],
-    mide: [11, 0.4, 3.4],
-    giro: DE_PIE,
+    mide: [12.6, 0.4, 3],
+    giro: INCLINADO,
     material: 'carton',
-    impresos: [{ texto: 'sistema operativo', en: [0, 0], cuerpo: 1 }],
+    impresos: [{ texto: 'sistema operativo', en: [0, 0], cuerpo: 1.3 }],
   },
   {
     id: 'marco',
@@ -263,7 +288,16 @@ const EXTREMOS: readonly Solido[] = [
     mide: [7, 1, 7],
     material: 'silicio',
     tono: 0.2,
-    impresos: [{ texto: '0x9a000', en: [0, 2.6], cuerpo: 1, tinta: 'claro', letra: 'codigo' }],
+  },
+  {
+    id: 'marco/nombre',
+    pieza: 'marco',
+    forma: 'caja',
+    en: [MARCO[0], MARCO[1] - 0.6, 5.2],
+    mide: [7, 0.2, 2],
+    giro: INCLINADO,
+    material: 'carton',
+    impresos: [{ texto: SIGUIENTE.pt, en: [0, 0], cuerpo: 1.4, letra: 'codigo' }],
   },
   {
     id: 'marco/x',
@@ -290,52 +324,114 @@ const EXTREMOS: readonly Solido[] = [
 
 const FIJO: readonly Solido[] = [...DIRECCION, ...EXTREMOS, ...TABLAS.flatMap(fijo), ...SALTOS];
 
-/** Lo que la MMU sabe en cada paso. Es siempre la misma ficha, así que baja de tabla en tabla. */
-const FICHAS = [
-  { texto: '0x1000', en: [-38, 24, 6.5] },
-  { texto: '0x1550', en: [-24, 23, 7] },
-  { texto: '0x4aa8', en: [-8, 15, 7] },
-  { texto: '0x2550', en: [8, 7, 7] },
-  { texto: '0x7ac0', en: [24, -1, 7] },
-  { texto: '0x9a010', en: [37, -8, 6] },
-] as const satisfies readonly { readonly texto: string; readonly en: V3 }[];
-const PIEZA_DEL_PASO = ['cr3', 'pml4/linea', 'pdpt/linea', 'pd/linea', 'pt/linea', 'marco/x'] as const;
+interface Ficha {
+  readonly texto: string;
+  readonly en: V3;
+}
 
-export function bajada({ paso, uso }: EstadoDeLaBajada): Montaje {
-  const ficha = FICHAS[paso];
+/** Lo que sabe la MMU en cada paso de la bajada. */
+const BAJADA: readonly Ficha[] = [
+  { texto: '0x555555558010', en: [0, ARRIBA.y - 1.9, ARRIBA.z + 1] },
+  { texto: '0x1000', en: [-38, 24, 6.5] },
+  ...['0x1550', '0x4aa8', '0x2550', '0x7ac0'].flatMap((texto, i): readonly Ficha[] => {
+    const tabla = TABLAS[i];
+    return tabla === undefined ? [] : [{ texto, en: [tabla.x + 3, tabla.y - 0.6, 7] }];
+  }),
+  { texto: '0x9a010', en: [37, -9.4, 7.2] },
+];
+
+/** En el otro recorrido se posa encima del bit que se está mirando. */
+const encimaDelBit = (texto: string, { x, y }: Tabla, bit: number): Ficha => ({
+  texto,
+  en: [
+    centroDe({ pieza: '', alto: bit, bajo: bit }, x + TIRA.x, PASO_DE_BIT),
+    y + TIRA.sube + 2.6,
+    TIRA.z - 0.6,
+  ],
+});
+const PERMISOS: readonly Ficha[] = [
+  ...TABLAS.map((tabla) => encimaDelBit('W = 1', tabla, 1)),
+  encimaDelBit('D = 1', TABLAS[3], 6),
+];
+
+const pasosDe = (recorrido: Estado['recorrido']) =>
+  lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
+
+function fichaDe({ recorrido, paso }: Estado): Ficha & { readonly pieza: string } {
+  const lugar = paso ?? 0;
+  const [primera] = BAJADA;
+  const ficha = (recorrido === 'la-bajada' ? BAJADA : PERMISOS)[lugar] ?? primera;
+  return {
+    texto: ficha?.texto ?? '',
+    en: ficha?.en ?? [0, 0, 0],
+    pieza: paso === null ? 'direccion' : (pasosDe(recorrido)[lugar]?.pieza ?? 'direccion'),
+  };
+}
+
+function marcaDe({ recorrido, paso }: Estado, tabla: number): Marca {
+  if (paso === null) return 'ninguna';
+  if (recorrido === 'la-bajada') return paso >= tabla + 2 ? 'accedida' : 'ninguna';
+  if (paso === TABLAS.length && tabla === TABLAS.length - 1) return 'modificada';
+  return paso >= tabla ? 'accedida' : 'ninguna';
+}
+
+/** La bajada se ve entera. Para los permisos hay que acercarse a los bits. */
+function poseDe(estado: Estado): Pose {
+  if (estado.recorrido === 'la-bajada' || estado.paso === null)
+    return { mira: [0, 20, 0], distancia: 118, grados: -7, altura: 36 };
+  const [x, y] = fichaDe(estado).en;
+  return { mira: [x - 7, y - 4, 0], distancia: 58, grados: -7, altura: 36 };
+}
+
+export function montaje(estado: Estado): Montaje {
+  const { texto, en, pieza } = fichaDe(estado);
   return {
     metros: 0.01,
-    pose: { mira: [-0.5, 14, 0], distancia: 122, grados: -7, altura: 38 },
+    pose: poseDe(estado),
     solidos: [
       ...FIJO,
       ...TABLAS.flatMap((tabla, i) =>
-        gruposDe(tabla).map((grupo, j): Solido => ({
-          ...bloquesDe(
-            {
-              id: tabla.id,
-              valor: valorTras(tabla, uso),
-              edicion: EDICION[uso],
-              en: [tabla.x, tabla.y + TIRA.sube + 0.12, TIRA.z - 0.4],
-              paso: PASO_DE_BIT,
-              lado: 0.9,
-            },
-            grupo,
-          ),
-          aparte: [0, 1 + (j % 3) * 0.7, 0],
-          turno: 0.4 + i * 0.05,
-        })),
+        gruposDe(tabla).map((grupo, j): Solido => {
+          const marca = marcaDe(estado, i);
+          return {
+            ...bloquesDe(
+              {
+                id: tabla.id,
+                valor: tabla.valor | BITS_DE[marca],
+                edicion: EDICION[marca],
+                en: [tabla.x + TIRA.x, tabla.y + TIRA.sube + 0.12, TIRA.z],
+                paso: PASO_DE_BIT,
+                lado: 1.6,
+              },
+              grupo,
+            ),
+            aparte: [0, 1 + (j % 3) * 0.7, 0],
+            turno: 0.4 + i * 0.05,
+          };
+        }),
       ),
       {
         id: 'ficha',
-        pieza: PIEZA_DEL_PASO[paso],
+        pieza,
         forma: 'caja',
-        en: ficha.en,
-        mide: [7, 0.2, 2.2],
-        giro: [50, 0, 0],
+        en,
+        mide: [texto.length * 0.9 + 1.4, 0.2, 2.2],
+        giro: pieza === 'direccion' ? DE_PIE : INCLINADO,
         material: 'papel',
         tono: 0.8,
-        impresos: [{ texto: ficha.texto, en: [0, 0], cuerpo: 1.4, tinta: 'acento', letra: 'codigo' }],
+        // Al abrirse la dirección, se va con ella.
+        aparte: pieza === 'direccion' ? [0, 2, -2] : [0, -2.5, 0],
+        turno: 0,
+        impresos: [{ texto, en: [0, 0], cuerpo: 1.4, tinta: 'acento', letra: 'codigo' }],
       },
     ],
   };
+}
+
+/** En una página estrecha se mira de cerca la tabla del paso, y en reposo, la primera con lo que la elige. */
+export function poseEstrecha(estado: Estado): Pose {
+  if (estado.paso === null) return { mira: [-26, 27, 0], distancia: 52, grados: -7, altura: 32 };
+  const [x, y, z] = fichaDe(estado).en;
+  const [lado, sube] = estado.recorrido === 'la-bajada' ? [-1, 2] : [-2.5, -1.5];
+  return { mira: [x + lado, y + sube, z / 2], distancia: 34, grados: -7, altura: 38 };
 }

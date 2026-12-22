@@ -81,16 +81,24 @@ describe('el montaje', () => {
     const ids = (estado: Estado): readonly string[] => montaje(estado).solidos.map(({ id }) => id);
     for (const estado of Object.values(PASOS).flat()) expect(ids(estado)).toEqual(ids(REPOSO));
   });
+  /** El tono de un campo encendido. Va aclarado para que, al despiezar, una sombra no parta la cifra. */
+  const ENCENDIDO = 0.25;
   /** Los campos con los tacos claros, sin repetir. */
   const claros = (estado: Estado): readonly string[] => [
     ...new Set(
       montaje(estado).solidos.flatMap(({ id, pieza = '', tono }) =>
-        id.includes('-bit-') && tono === 0 ? [pieza] : [],
+        id.includes('-bit-') && tono === ENCENDIDO ? [pieza] : [],
       ),
     ),
   ];
   it('en reposo se ven todos los campos igual', () => {
-    expect(montaje(REPOSO).solidos.filter(({ tono = 0 }) => tono !== 0)).toEqual([]);
+    const { solidos } = montaje(REPOSO);
+    const [bits, resto] = [true, false].map((esBit) =>
+      solidos.filter(({ id }) => id.includes('-bit-') === esBit),
+    );
+    expect(bits).toHaveLength(32 + 32 + 16);
+    expect(bits?.filter(({ tono }) => tono !== ENCENDIDO)).toEqual([]);
+    expect(resto?.filter(({ tono = 0 }) => tono !== 0)).toEqual([]);
   });
   it('al leer se van encendiendo, y al final está entera', () => {
     const deX86 = new Set(
@@ -107,7 +115,7 @@ describe('el montaje', () => {
         if (pieza === 'aarch64') expect(claros(estado).every((uno) => uno.startsWith('a-'))).toBe(true);
         else expect(claros(estado)).toContain(pieza);
         for (const { id: cual, tono, luz, impresos } of montaje(estado).solidos) {
-          if (cual.includes('-bit-')) expect(luz).toBe(tono === 0 ? Number(impresos?.[0]?.texto) : 0);
+          if (cual.includes('-bit-')) expect(luz).toBe(tono === ENCENDIDO ? Number(impresos?.[0]?.texto) : 0);
         }
       }
     }

@@ -103,7 +103,11 @@ const PAPELES: Readonly<Record<Isa, Readonly<Record<string, Papel>>>> = {
 
 const PASO = 1;
 const HUECO_DE_BYTE = 0.7;
-const TACO = { ancho: 0.86, fondo: 1.2, uno: 0.62, cero: 0.24 } as const;
+/**
+ * Los bits. Su papel va aclarado: al despiezar, la sombra del campo de al lado cae en el primero, y con el papel tal
+ * cual el motor escribe en blanco el trozo de cifra que queda a oscuras.
+ */
+const TACO = { ancho: 0.86, fondo: 1.2, uno: 0.62, cero: 0.24, claro: 0.25 } as const;
 const PEANA = 0.24;
 const BANDEJA = 0.14;
 /** Lo que se levanta un campo cuando se habla de él. */
@@ -238,7 +242,7 @@ function campos(fila: Fila, estado: Estado): readonly Solido[] {
             en: [xDelBit(fila, alto - lugar, lectura.largo), suelo + PEANA, fila.z],
             mide: [TACO.ancho, vale === '1' ? TACO.uno : TACO.cero, TACO.fondo],
             material: 'papel',
-            tono: seMira ? 0 : -0.35,
+            tono: seMira ? TACO.claro : -0.35,
             luz: seMira && vale === '1' ? 1 : 0,
             impresos: [{ texto: vale, en: [0, 0], cuerpo: 0.7, letra: 'codigo' }],
           };

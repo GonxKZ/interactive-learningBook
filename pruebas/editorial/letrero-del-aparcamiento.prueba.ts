@@ -46,6 +46,16 @@ describe('qué flecha se sigue', () => {
     expect(() => estadoDelPaso('otro', 0)).toThrow('«otro»');
   });
 
+  it('sin mirar la salida se sigue una flecha de más, y el letrero acaba un coche por delante', () => {
+    const estados = [0, 1, 2].map((i) => estadoDelPaso('sin-mirar-la-salida', i));
+    expect(estados.map(seSigue)).toEqual([[], ['sube-2'], []]);
+    expect(estados.map(({ coches }) => coches)).toEqual([2, 2, 3]);
+    for (const [i, { pieza }] of (lamina.recorridos[1]?.pasos ?? []).entries()) {
+      const suyo = estados[i];
+      if (suyo !== undefined) expect(montaje(suyo).solidos.map((uno) => uno.pieza)).toContain(pieza);
+    }
+  });
+
   it('con las guardas enteras, el número cambia lo mismo que los coches', () => {
     fc.assert(
       fc.property(estado, (uno) => {

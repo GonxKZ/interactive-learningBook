@@ -371,9 +371,21 @@ const MANANA: readonly Estado[] = [
   { ...REPOSO, coches: 1, entra: true },
 ];
 
-/** En qué estado está el dibujo en cada paso del recorrido. */
+/** Con 2 coches dentro y uno en cada puerta, si la guarda de la entrada no mira la salida. */
+const SIN_LA_SALIDA: Estado = { ...REPOSO, coches: 2, quitada: 'guarda-de-entrada/y-no-sale' };
+
+const PASOS: Readonly<Record<string, readonly Estado[]>> = {
+  'la-manana-del-letrero': MANANA,
+  'sin-mirar-la-salida': [
+    SIN_LA_SALIDA,
+    { ...SIN_LA_SALIDA, entra: true, sale: true },
+    { ...SIN_LA_SALIDA, coches: 3 },
+  ],
+};
+
+/** En qué estado está el dibujo en cada paso de los recorridos. */
 export function estadoDelPaso(recorrido: string, paso: number): Estado {
-  const estado = recorrido === 'la-manana-del-letrero' ? MANANA[paso] : undefined;
+  const estado = PASOS[recorrido]?.[paso];
   if (estado === undefined)
     throw new RangeError(`El montaje no conoce el paso ${String(paso + 1)} de «${recorrido}»`);
   return estado;

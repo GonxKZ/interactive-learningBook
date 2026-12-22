@@ -51,7 +51,8 @@ const lamina: Lamina = {
   pregunta:
     '¿Qué hace el letrero en cada situación, y qué parte del dibujo falla cuando entra un coche a la vez que sale otro?',
   omite: [
-    'No dibuja las cámaras, la barrera ni los coches. Solo lo que el letrero recuerda y lo que lo hace cambiar.',
+    'Cada burbuja es un peldaño con el aparcamiento encima. Las dos barreras de cartón son las guardas, y no la que se levanta para que pase un coche.',
+    'No dibuja las cámaras. Lo que ven en cada instante está en las solapas de las guardas.',
     'Las tres flechas que suben llevan la misma guarda, y las tres que bajan, también. Aquí cada una está escrita una sola vez.',
     'Quedarse en el mismo estado no se dibuja. Si ninguna guarda es cierta, la máquina no se mueve.',
   ],
@@ -210,6 +211,22 @@ const lamina: Lamina = {
         { pieza: 'baja-2', texto: 'Sale uno. De 2 a 1.' },
         { pieza: 'estado-1', texto: 'En el quinto instante no pasa nada y el letrero no se mueve.' },
         { pieza: 'sube-1', texto: 'Entra uno. De 1 a 2, y dentro hay 2.' },
+      ],
+    },
+    {
+      id: 'sin-mirar-la-salida',
+      titulo: 'Sin mirar la salida',
+      pasos: [
+        {
+          pieza: 'guarda-de-entrada',
+          texto: 'A la guarda de las que suben le falta «y no sale ninguno». Dentro hay 2 coches.',
+        },
+        {
+          pieza: 'sube-2',
+          texto:
+            'Entra uno y sale otro a la vez. Con la mitad que queda, la guarda ya es cierta, y se sigue la flecha.',
+        },
+        { pieza: 'estado-3', texto: 'El letrero dice COMPLETO, y dentro siguen siendo 2.' },
       ],
     },
   ],

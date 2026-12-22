@@ -71,8 +71,13 @@ const dibujar: Hojas['dibujar'] = async (mesa, cuales) => abiertas().dibujar(mes
 /** Momentos en los que se mira lo que más tarda. Con más, serían demasiados minutos para tantas mesas. */
 const CON_CUIDADO = 16;
 
+/** Las hojas ya elegidas: las usan varias pruebas, y elegir obliga a dibujar la mesa entera. */
+const yaElegidas = new Map<IdMotor, Awaited<ReturnType<Hojas['dibujar']>>>();
+
 /** La hoja con los momentos en los que es más fácil que algo falle, elegidos después de verlos todos colocados. */
 async function dibujarAlgunos(browser: Browser, mesa: IdMotor): ReturnType<Hojas['dibujar']> {
+  const ya = yaElegidas.get(mesa);
+  if (ya !== undefined) return ya;
   const { origen, pagina } = await dibujar(mesa);
   const enTelefono = await browser.newPage();
   await abrirComoPagina(enTelefono, `${origen}${pagina}`, { ancho: 310, alto: 480 });
@@ -88,7 +93,9 @@ async function dibujarAlgunos(browser: Browser, mesa: IdMotor): ReturnType<Hojas
     ({ rareza }) => rareza,
     ({ papel }) => papel,
   );
-  return dibujar(mesa, new Set(elegidos.map(({ lugar }) => lugar)));
+  const hoja = await dibujar(mesa, new Set(elegidos.map(({ lugar }) => lugar)));
+  yaElegidas.set(mesa, hoja);
+  return hoja;
 }
 
 const COLOCADO = 'position: absolute; inline-size: 40px; block-size: 20px;';
@@ -250,7 +257,8 @@ for (const [que, alto, estilo, dice] of [
   [
     'que se va a otra página sin su papel',
     370,
-    '.banco__hoja { break-inside: auto; padding-block-start: 10px } .banco__dibujo { break-inside: avoid }',
+    `.banco__hoja { break-inside: auto } .banco__hoja::before { content: ''; display: block; block-size: 5px }
+      .banco__dibujo { break-before: column }`,
     ['hay papel en una página y lo que va encima, en otra'],
   ],
   [
@@ -323,7 +331,7 @@ interface AvisoSinSitio extends Aviso {
 }
 
 interface Aviso {
-  /** La condición y la clase de defecto. */
+  /** La clase de defecto, o el ancho de la página. */
   readonly donde: string;
   readonly mensaje: string;
 }
@@ -343,24 +351,26 @@ function sinRepetir(avisos: readonly Aviso[]): readonly string[] {
 }
 
 for (const mesa of dibujadas) {
-  test(`${mesa}: nada se pisa, se corta ni se sale`, async ({ browser }) => {
-    const { origen, pagina } = await dibujarAlgunos(browser, mesa);
-    const avisos: AvisoSinSitio[] = [];
-    for (const condicion of CONDICIONES) {
+  // Una prueba por condición: en una mesa con muchas piezas, las cinco seguidas son varios minutos.
+  for (const condicion of CONDICIONES) {
+    test(`${mesa}: nada se pisa, se corta ni se sale (${condicion.nombre})`, async ({ browser }) => {
+      const { origen, pagina } = await dibujarAlgunos(browser, mesa);
       const { defectos } = await auditarCondicion(browser, pagina, condicion, {
         origen,
         excepciones: [],
         maximoDeRecortes: 0,
       });
-      for (const { clase, mensaje, implicados } of defectos) {
-        if (NO_ES_DEL_DIBUJO.includes(clase)) continue;
-        if (condicion.impresion && NO_ES_DEL_PAPEL.includes(clase)) continue;
-        const selectores = implicados.map(({ selector }) => selector);
-        avisos.push({ donde: `${condicion.nombre} · ${clase}`, mensaje, selectores });
-      }
-    }
-    expect(sinRepetir(await situar(browser, `${origen}${pagina}`, avisos))).toEqual([]);
-  });
+      const avisos = defectos
+        .filter(({ clase }) => !NO_ES_DEL_DIBUJO.includes(clase))
+        .filter(({ clase }) => !condicion.impresion || !NO_ES_DEL_PAPEL.includes(clase))
+        .map(({ clase, mensaje, implicados }) => ({
+          donde: clase,
+          mensaje,
+          selectores: implicados.map(({ selector }) => selector),
+        }));
+      expect(sinRepetir(await situar(browser, `${origen}${pagina}`, avisos))).toEqual([]);
+    });
+  }
 
   test(`${mesa}: toda pieza se ve, se puede tocar y se distingue si cambia`, async ({ browser, page }) => {
     const todos = await dibujar(mesa);

@@ -263,7 +263,7 @@ De lo que el lector puede elegir se dibujan 60 estados por escena; la historia q
 
 El sitio que hay para el dibujo está en `--alto-de-dibujo`, y cambia con la ventana y con la letra. Ponle a tu dibujo `max-block-size: var(--alto-de-dibujo)` y no midas nada en píxeles.
 
-Lo que no cabe se enseña por partes: el trozo que se mueve lleva la clase `banco__desliza` y la medida que le dé tu hoja. Al ir de pieza en pieza con el teclado, se desliza solo. Si dentro no hay piezas, ponle `tabIndex={0}`, `role="group"` y un `aria-label`. La cabecera de una tabla se queda arriba con `position: sticky; inset-block-start: 0` y un fondo opaco. En papel sale entero.
+Lo que no cabe se enseña por partes: el trozo que se mueve lleva la clase `banco__desliza` y la medida que le dé tu hoja. Al ir de pieza en pieza con el teclado, se desliza solo. Si dentro no hay piezas, ponle `tabIndex={0}`, `role="group"` y un `aria-label`. La cabecera de una tabla se queda arriba con `position: sticky; inset-block-start: 0` y un fondo opaco. Dale entonces al trozo un `scroll-padding-block-start` del alto de esa cabecera: sin él, tapa la pieza a la que se llega con el teclado. En papel sale entero.
 
 No se comprueba que el dibujo explique bien la idea, ni que un color signifique lo mismo en toda la mesa. Eso lo mira una persona.
 
@@ -276,7 +276,7 @@ pnpm pruebas pruebas/laboratorio/vistas.prueba.ts -t 'ins-turno '
 pnpm navegador vistas.navegador --grep 'ins-turno:' --workers=1
 ```
 
-La primera no abre el navegador y tarda alrededor de medio minuto: pásala cada vez que cambies la vista. La segunda hace cuatro pruebas y tarda uno o dos minutos. Para una mesa de laboratorio, pon su nombre entero: `'lab02/canal '` y `'lab02/canal:'`. El espacio y los dos puntos evitan que entren otras que empiezan igual.
+La primera no abre el navegador y tarda alrededor de medio minuto: pásala cada vez que cambies la vista. La segunda hace ocho pruebas y tarda uno o dos minutos. Para una mesa de laboratorio, pon su nombre entero: `'lab02/canal '` y `'lab02/canal:'`. El espacio y los dos puntos evitan que entren otras que empiezan igual.
 
 No construyen el sitio ni hay que registrar nada. Si la orden dice que no hay pruebas, la vista no está en su carpeta o el identificador no es ese.
 

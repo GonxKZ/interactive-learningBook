@@ -170,6 +170,99 @@ test('al pulsar Intro sale la película o, si aquí no se puede pintar, se llega
   await expect(page.locator('.escenario canvas')).toHaveCount(0);
 });
 
+declare global {
+  interface Window {
+    /** Lo que ha costado cada imagen desde que se abrió la página. */
+    imagenes?: { ahora: number; ms: number; llamadas: number }[];
+  }
+}
+
+/** Se ejecuta en la página, antes que nada: apunta el trabajo de cada imagen y las veces que se llama a la tarjeta. */
+function apuntarImagenes(): void {
+  const imagenes: { ahora: number; ms: number; llamadas: number }[] = [];
+  window.imagenes = imagenes;
+  let llamadas = 0;
+  const tarjeta = WebGL2RenderingContext.prototype;
+  for (const cual of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
+    const pinta: unknown = Reflect.get(tarjeta, cual);
+    if (typeof pinta !== 'function') continue;
+    const cuenta = new Proxy(pinta, {
+      apply(orden, quien, datos) {
+        llamadas += 1;
+        const resultado: unknown = Reflect.apply(orden, quien, datos);
+        return resultado;
+      },
+    });
+    Object.defineProperty(tarjeta, cual, { value: cuenta });
+  }
+  const pedir = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = (hacer) =>
+    pedir((ahora) => {
+      llamadas = 0;
+      const empieza = performance.now();
+      hacer(ahora);
+      const ms = performance.now() - empieza;
+      const ultima = imagenes.at(-1);
+      if (ultima?.ahora === ahora) {
+        ultima.ms += ms;
+        ultima.llamadas += llamadas;
+      } else imagenes.push({ ahora, ms, llamadas });
+    });
+}
+
+/**
+ * Lo que tarda esta máquina en lo que otra libre, a 4 GHz, hace en un milisegundo: un millón de multiplicaciones que
+ * esperan cada una a la anterior. Con esto la cuenta vale igual con el equipo cargado o con el reloj bajo.
+ */
+function unMilisegundo(): number {
+  const veces = Array.from({ length: 9 }, () => {
+    const empieza = performance.now();
+    let x = 1;
+    for (let i = 0; i < 1_000_000; i += 1) x = (Math.imul(x, 1_103_515_245) + 12_345) | 0;
+    return performance.now() - empieza + (x === 0 ? 1e-9 : 0);
+  });
+  return veces.sort((a, b) => a - b)[4] ?? 1;
+}
+
+const mediana = (valores: readonly number[]): number =>
+  valores.toSorted((a, b) => a - b)[Math.floor(valores.length / 2)] ?? 0;
+
+test('cada imagen de la película cuesta menos de ocho milisegundos de JavaScript', async ({ page }, info) => {
+  test.setTimeout(240_000);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.addInitScript(apuntarImagenes);
+  await page.goto(`${servidor.origen}#p1`);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(
+    () => document.documentElement.dataset['rodando'] !== undefined || location.hash === '#descenso',
+    null,
+    { timeout: 60_000 },
+  );
+  test.skip((await page.locator('html[data-rodando]').count()) === 0, 'aquí no se puede pintar en 3D');
+  const perfil = page.locator('.paginas [data-perfil]');
+  const medidas: { hasta: number; ms: number; llamadas: number }[] = [];
+  // De la sala a la placa, los chips, los vasos, el canal y la vuelta.
+  for (const hasta of [3, 6, 9, 12, 18, 24, 29]) {
+    await page.evaluate(() => window.imagenes?.splice(0));
+    await expect
+      .poll(async () => Number(await perfil.getAttribute('aria-valuenow')), { timeout: 90_000 })
+      .toBeGreaterThanOrEqual(hasta);
+    const imagenes = (await page.evaluate(() => window.imagenes)) ?? [];
+    const lento = await page.evaluate(unMilisegundo);
+    medidas.push({
+      hasta,
+      ms: mediana(imagenes.map(({ ms }) => ms)) / Math.max(1, lento),
+      llamadas: mediana(imagenes.map(({ llamadas }) => llamadas)),
+    });
+  }
+  await info.attach('coste por imagen', { body: JSON.stringify(medidas), contentType: 'application/json' });
+  for (const { hasta, ms, llamadas } of medidas) {
+    expect(llamadas, `llamadas a la tarjeta hasta el segundo ${hasta}`).toBeLessThan(400);
+    // En la CI no hay tarjeta gráfica, y lo que tarda no dice nada.
+    if (process.env['CI'] === undefined) expect(ms, `milisegundos hasta el segundo ${hasta}`).toBeLessThan(8);
+  }
+});
+
 /** Lleva un dedo de un sitio a otro. Playwright solo sabe dar toques. */
 async function arrastrar(pagina: Page, [x0, y0]: Punto, [x1, y1]: Punto): Promise<void> {
   const cdp = await pagina.context().newCDPSession(pagina);

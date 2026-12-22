@@ -120,6 +120,14 @@ fn f(b: Ent) {
     expect(lineas('sea a = 1;\nsea a = 2;\nsea a = 3;\nsea a = 4;')).toEqual([1, 1, 1]);
   });
 
+  it('avisa una vez en cada función del mismo nombre que no existe', () => {
+    const codigos = (fuente: string): readonly string[] =>
+      resolver(fuente).errores.map(({ codigo }) => codigo);
+    expect(codigos('fn f() { zz; zz; si zz {} fn() { zz; }; }')).toEqual(['sin-declarar', 'sin-declarar']);
+    expect(codigos('fn f() { zz; } fn g() { zz; zz; }')).toEqual(['sin-declarar', 'sin-declarar']);
+    expect(codigos('fn f() { zz; yy; zz; }')).toEqual(['sin-declarar', 'sin-declarar']);
+  });
+
   it('cada nombre repetido cuenta desde entonces', () => {
     expect(resolver('sea a = 1;\nsea a = 2;\nsea b = a;').usosDe('a')).toEqual(['2']);
   });

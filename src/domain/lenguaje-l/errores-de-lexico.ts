@@ -33,10 +33,11 @@ export function caracterInvisible(caracteres: string, tramo: Tramo): ErrorDeL {
     motivo: esMarca
       ? 'Unicode puede guardar la letra y su tilde por separado. Esta no hace pareja con ninguna letra de L.'
       : 'Es un carácter que no dibuja nada. Suele llegar al copiar el programa de una página web o de un chat.',
-    sugerencia:
-      'Bórralo. Como no se distingue, lo más rápido es borrar también las letras de los lados y volver a escribirlas.',
+    sugerencia: esMarca
+      ? 'Bórrala. Lo más rápido es borrar también la letra en la que está puesta y volver a escribirla.'
+      : 'Bórralo. Como no se distingue, lo más rápido es borrar también las letras de los lados y volver a escribirlas.',
     tramo,
-    arreglo: cambiar(tramo, '', 'Quitarlo'),
+    arreglo: cambiar(tramo, '', esMarca ? 'Quitarla' : 'Quitarlo'),
   });
 }
 

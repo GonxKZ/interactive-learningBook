@@ -2,7 +2,7 @@
 
 Todo lo que se puede usar dentro de un `.mdx` sin importarlo. Los ejemplos de esta página se compilan en las pruebas (`pnpm pruebas:construccion`), así que se pueden copiar tal cual.
 
-> **Qué se comprueba hoy.** La construcción se detiene con una fórmula mal escrita o con un enlace dentro, con unos dólares que no forman una fórmula clara, con una barra que parte la celda de una tabla, con una fórmula en un titular, con una marca sin cerrar en la pregunta de una predicción, con un capítulo fuera de su carpeta o guardado como `.md`, y con dos que se llaman igual. Que los identificadores existan y que no falte ninguna propiedad lo hará `pnpm contenido:comprobar`, que se está escribiendo en otra rama. Hasta que llegue, un identificador inventado se publica sin avisar.
+> **Qué se comprueba hoy.** La construcción se detiene con una fórmula mal escrita o con un enlace dentro, con unos dólares que no forman una fórmula clara, con una barra que parte la celda de una tabla, con una fórmula en un titular, con una marca sin cerrar en la pregunta de una predicción, con un capítulo fuera de su carpeta o guardado como `.md`, y con dos que se llaman igual. También con un identificador que no existe o una propiedad que falta: eso lo mira [`pnpm contenido:comprobar`](../comprobar-el-contenido.md), que puedes pasar mientras escribes.
 
 Los componentes que enseñan algo leen sus datos de un archivo con tipos, y en el texto solo se escribe el identificador. Así el contenido se comprueba, se reutiliza y se conecta con el resto del libro.
 
@@ -88,7 +88,7 @@ Una ampliación en el margen que se puede saltar sin perder el hilo.
 Una ilustración hecha de piezas que se exploran una a una. Con `pieza` se abre con esa pieza elegida; con `recorrido`, contando ese proceso. Qué tiene que llevar dentro lo explica el [ADR 0012](../../adr/0012-laminas-hechas-de-piezas.md).
 
 ```mdx
-<Lamina id="lam-cpu" pieza="tlb" />
+<Lamina id="lam-linea-de-cache" pieza="indice" />
 ```
 
 ### `<Diseccion id>`

@@ -1,0 +1,41 @@
+{
+  "id": "tipo-efectivo-y-aliasing/reutilizar",
+  "titulo": "Un trozo de memoria que cambia de tipo tres veces",
+  "archivos": [
+    "reutilizar.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar con -O2 y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 reutilizar.c -o r && ./r",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "como float: 2.5"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Lo mismo con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 reutilizar.c -o r && ./r",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "como unsigned: 40490fdb"
+        }
+      }
+    },
+    {
+      "id": "detectar",
+      "titulo": "Con TypeSanitizer",
+      "orden": "clang -std=c23 -g -fsanitize=type reutilizar.c -o t && ./t",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "WRITE of size 4"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -13,6 +13,7 @@ const ENCADENADOS = 100;
  */
 export function crearCanal(
   alFallar: (error: unknown) => void,
+  /** Si viene de fuera, como lo guardado en el dispositivo, se comprueba antes con `esLecturaActual`. */
   inicial: LecturaActual = LECTURA_INICIAL,
 ): CanalDeLectura {
   const oyentes = new Set<(lectura: LecturaActual, suceso: SucesoDeLectura) => void>();
@@ -47,18 +48,22 @@ export function crearCanal(
       if (repartiendo) return;
       repartiendo = true;
       let repartidos = 0;
-      for (let turno = pendientes.shift(); turno !== undefined; turno = pendientes.shift()) {
-        const actual = turno;
-        intentar(() => {
-          repartidos += 1;
-          if (repartidos > ENCADENADOS) {
-            pendientes = [];
-            throw new Error(`Los oyentes del canal de lectura se contestan sin fin con «${actual.tipo}»`);
-          }
-          repartir(actual);
-        });
+      // Si `alFallar` lanza, el error sale de aquí, pero el canal no puede quedarse repartiendo para siempre.
+      try {
+        for (let turno = pendientes.shift(); turno !== undefined; turno = pendientes.shift()) {
+          const actual = turno;
+          intentar(() => {
+            repartidos += 1;
+            if (repartidos > ENCADENADOS) {
+              pendientes = [];
+              throw new Error(`Los oyentes del canal de lectura se contestan sin fin con «${actual.tipo}»`);
+            }
+            repartir(actual);
+          });
+        }
+      } finally {
+        repartiendo = false;
       }
-      repartiendo = false;
     },
     escuchar: (oyente) => {
       // Cada alta es independiente: registrar dos veces la misma función son dos oyentes.

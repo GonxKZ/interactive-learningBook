@@ -180,6 +180,9 @@ test('lo que ya dice la lectura no se repite, y lo mismo se dice una sola vez', 
   expect(await revisar(texto, true)).toEqual([]);
 });
 
+/** Señales de que un componente se comprueba al dibujarse, o de que lo hace el que lo rodea. */
+const COMPRUEBA = /\balcanceDe\(|\bthrow\b|\b(?:comprobar|preparar)[A-Z]|\bdejarPieza\(/u;
+
 test('ningún componente de la página comprueba algo que la orden no mire', async () => {
   const leer = (ruta: string) => readFile(new URL(`../../src/ui/${ruta}`, import.meta.url), 'utf8');
   const registrados = [
@@ -188,7 +191,7 @@ test('ningún componente de la página comprueba algo que la orden no mire', asy
   const queComprueban = await Promise.all(
     registrados.map(async ([, nombre = '', archivo = '']) => {
       const [, guion = ''] = (await leer(archivo)).split(/^---$/mu);
-      return /\balcanceDe\(|\bthrow\b|\bpreparar[A-Z]|\bdejarPieza\(/u.test(guion) ? [nombre] : [];
+      return COMPRUEBA.test(guion) ? [nombre] : [];
     }),
   );
   // Las piezas y los recorridos de una lámina los comprueba la lectura del libro.

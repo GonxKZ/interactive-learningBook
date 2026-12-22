@@ -1,0 +1,19 @@
+{
+  "herramientas": {
+    "nvcc": "V13.4.92",
+    "controlador": "595.112.07",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "capacidad": "8.9"
+  },
+  "opciones": ["-O3", "-std=c++20", "-arch=sm_89"],
+  "huella": "c02bfc5cc8c6d20b61ce953027d8657d8cbf1a01d1ce0a981b72658a6c01aec9",
+  "choques": { "global": [1225, 0], "compartida": [1253, 0] },
+  "atomicos": [400, 0],
+  "ramas": {
+    "sin-nada": [387, 0, 0],
+    "con-atomico": [387, 0, 387],
+    "lee-volatil": [387, 0, 387],
+    "escribe-volatil": [387, 0, 387]
+  },
+  "vueltas": [680, 764, 874]
+}

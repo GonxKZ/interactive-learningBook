@@ -7,13 +7,20 @@ import {
   montaje,
 } from '#contenido/laminas/lam-una-entrada-de-tlb-tres-tamanos/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-una-entrada-de-tlb-tres-tamanos/montaje.ts';
-import type { Solido } from '#dominio/montaje/montaje.ts';
+import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
+import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 const ESTADOS: readonly Estado[] = [{ pagina: '4k' }, { pagina: '2m' }, { pagina: '1g' }];
 const buscar = (estado: Estado, id: string): Solido | undefined =>
   montaje(estado).solidos.find((uno) => uno.id === id);
 const cuantasCopias = (uno: Solido | undefined): number =>
   uno?.copias?.cuantas.reduce((producto, lado) => producto * lado, 1) ?? (uno === undefined ? 0 : 1);
+/** Lo que queda por debajo de la cara de arriba del tablero no se ve. */
+const estaGuardado = (estado: Estado, uno: Solido | undefined): boolean => {
+  const tablero = buscar(estado, 'tablero');
+  if (uno === undefined || tablero === undefined || !('mide' in uno) || !('mide' in tablero)) return false;
+  return uno.en[1] + uno.mide[1] < tablero.en[1] + tablero.mide[1];
+};
 const ancho = (uno: Solido | undefined): number => (uno !== undefined && 'mide' in uno ? uno.mide[0] : 0);
 
 describe.each(ESTADOS)('con páginas de $pagina', (estado) => {
@@ -58,10 +65,14 @@ describe('lo que cambia con el tamaño', () => {
     expect(anchos.map((uno) => uno / (anchos[0] ?? 1))).toEqual([1, 21 / 12, 30 / 12]);
   });
 
-  it('las tablas que ya no se recorren se bajan de la mesa', () => {
-    const alturas = (estado: Estado): readonly number[] =>
-      ['raiz', 'segunda', 'directorio', 'ultima'].map((id) => buscar(estado, `${id}-hoja`)?.en[1] ?? 0);
-    expect(ESTADOS.map((estado) => alturas(estado).map((alto) => alto < 0))).toEqual([
+  it('las tablas que ya no se recorren se guardan enteras dentro del tablero', () => {
+    const guardadas = (estado: Estado, parte: string): readonly boolean[] =>
+      ['raiz', 'segunda', 'directorio', 'ultima'].map((id) =>
+        estaGuardado(estado, buscar(estado, `${id}-${parte}`)),
+      );
+    const hojas = ESTADOS.map((estado) => guardadas(estado, 'hoja'));
+    expect(ESTADOS.map((estado) => guardadas(estado, 'elegida'))).toEqual(hojas);
+    expect(hojas).toEqual([
       [false, false, false, false],
       [false, false, false, true],
       [false, false, true, true],
@@ -72,7 +83,7 @@ describe('lo que cambia con el tamaño', () => {
     const bits = ESTADOS.map((estado) => buscar(estado, 'campo-bit-ps'));
     expect(bits.map((bit) => bit?.impresos?.[0]?.texto)).toEqual(['PS 0', 'PS 1', 'PS 0']);
     expect(bits.map((bit) => bit?.luz)).toEqual([0, 1, 0]);
-    expect(bits.map((bit) => (bit?.en[1] ?? 0) < 0)).toEqual([false, false, true]);
+    expect(bits.map((bit) => (bit?.en[2] ?? 0) > 0)).toEqual([false, false, true]);
   });
 
   it('el hilo acaba en el marco del tamaño que toca', () => {
@@ -93,5 +104,36 @@ describe('los recorridos', () => {
       'con-paginas-de-4-kib',
       'con-una-pagina-de-2-mib',
     ]);
+  });
+});
+
+describe('en la hoja', () => {
+  /** Las esquinas de cada sólido con cuerpo, y la de su última copia. */
+  const esquinas = (uno: Solido): readonly V3[] => {
+    if (!('mide' in uno)) return [];
+    const [ancho, alto, fondo] = uno.mide;
+    const { cuantas = [1, 1, 1], paso = [0, 0, 0] } = uno.copias ?? {};
+    const [x, y, z] = uno.en;
+    return [0, 1].flatMap((i) =>
+      [0, 1].flatMap((j) =>
+        [0, 1].map((k): V3 => [
+          x + i * (cuantas[0] - 1) * paso[0] + (i - 0.5) * ancho,
+          y + j * alto,
+          z + k * (cuantas[2] - 1) * paso[2] + (k - 0.5) * fondo,
+        ]),
+      ),
+    );
+  };
+
+  it.each(ESTADOS)('cabe entero, con %o', (estado) => {
+    const { pose, solidos } = montaje(estado);
+    const camara = camaraDe(pose, { ancho: 4, alto: 3 });
+    const fuera = solidos.filter((uno) =>
+      esquinas(uno).some((esquina) => {
+        const { x, y } = proyectar(camara, esquina);
+        return Math.min(x, y) < 0.03 || Math.max(x, y) > 0.97;
+      }),
+    );
+    expect(fuera.map(({ id }) => id)).toEqual([]);
   });
 });

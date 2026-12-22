@@ -3,8 +3,8 @@
  *
  * La dirección es una tira de papel de 48 bits y las tablas son hojas con sus 512 entradas. La TLB y la memoria
  * física son de silicio. Los tres marcos tienen dentro los marcos de 4 KiB que hay de verdad: 1, 512 y 262 144.
- * Al cambiar el tamaño de la página, el desplazamiento se alarga, las tablas que sobran se bajan de la mesa y el
- * hilo que sale de la última que se lee va a otro marco.
+ * Al cambiar el tamaño de la página, el desplazamiento se alarga, las tablas que sobran se guardan dentro del
+ * tablero y el hilo que sale de la última que se lee va a otro marco.
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
@@ -100,7 +100,8 @@ const TABLAS: readonly Tabla[] = [
   { id: 'ultima', pieza: 'tablas/ultima', x: 15, entrada: 449, cubre: '4 KiB' },
 ];
 const MESA = 0.6;
-const GUARDADA = -2.4;
+/** Dentro del tablero, sin asomar por ningún lado. */
+const GUARDADA = 0.05;
 const Z_TABLAS = 4;
 const LEIDAS = { '4k': 4, '2m': 3, '1g': 2 };
 
@@ -172,7 +173,7 @@ const TABLERO: Solido = {
   turno: 0.15,
 };
 
-/** La entrada 241 ampliada, tumbada entre las tablas y la memoria. Baja con el directorio si no se lee. */
+/** La entrada 241 ampliada, tumbada entre las tablas y la memoria. Si no se lee, se guarda con el directorio. */
 const CAMPOS = [
   { id: 'marco', ancho: 6.2, x: -1.7, rotulo: 'marco' },
   { id: 'bit-ps', ancho: 0.8, x: 1.9, rotulo: 'PS' },
@@ -182,13 +183,13 @@ const CAMPOS = [
 const AMPLIADA = { x: 5, z: -2.75 };
 
 const entradaAmpliada = ({ pagina }: Estado): readonly Solido[] => {
-  const y = pagina === '1g' ? GUARDADA : 0;
+  const [y, z] = pagina === '1g' ? [GUARDADA, Z_TABLAS] : [0, AMPLIADA.z];
   return [
     {
       id: 'entrada-ampliada',
       pieza: 'tablas/directorio/entrada',
       forma: 'caja',
-      en: [AMPLIADA.x, y, AMPLIADA.z],
+      en: [AMPLIADA.x, y, z],
       mide: [10.6, 0.15, 2.4],
       material: 'carton',
       turno: 0.55,
@@ -197,7 +198,7 @@ const entradaAmpliada = ({ pagina }: Estado): readonly Solido[] => {
       id: `campo-${id}`,
       pieza: `tablas/directorio/entrada/${id}`,
       forma: 'caja',
-      en: [AMPLIADA.x + x, y + 0.15, AMPLIADA.z],
+      en: [AMPLIADA.x + x, y + 0.15, z],
       mide: [ancho, 0.2, 1.7],
       material: 'papel',
       tono: 0.3 - orden * 0.15,
@@ -337,7 +338,7 @@ const entreTablas = ({ pagina }: Estado): readonly Solido[] =>
 
 export const montaje = (estado: Estado): Montaje => ({
   metros: 0.01,
-  pose: { mira: [0, 1, 1], distancia: 54, grados: -14, altura: 48 },
+  pose: { mira: [-0.5, 1, 4.5], distancia: 73, grados: -14, altura: 48 },
   solidos: [
     CARTON,
     ...indices(estado),

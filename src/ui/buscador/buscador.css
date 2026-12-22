@@ -1,0 +1,789 @@
+/*
+ * El buscador es el índice alfabético del libro: la doble página del final, compuesta en columnas, con el
+ * nombre de cada cosa, una línea de puntos y el lugar en el que está. En una pantalla estrecha, una página.
+ *
+ * La palabra que se busca se escribe en la cabecera, donde los diccionarios ponen la que abre la página. Por
+ * el borde de la derecha va el uñero, con las letras. La cinta cuelga del lomo: tirando de ella se vuelve a
+ * la página que se estaba leyendo.
+ */
+@layer componentes {
+  /*
+   * Los colores del libro como objeto. La mesa, el canto y la sombra los pone el libro abierto; en una página
+   * que todavía no lo tiene, salen del papel y de la tinta.
+   */
+  .buscador,
+  .pliego {
+    --i-mesa: var(--mesa, var(--papel-hundido));
+    --i-mesa-clara: var(--mesa-clara, var(--papel-hundido));
+    --i-canto: var(--canto, color-mix(in oklab, var(--papel-hundido), var(--tinta-tenue) 10%));
+    --i-canto-hondo: var(--canto-hondo, color-mix(in oklab, var(--papel-hundido), var(--tinta-tenue) 38%));
+    --i-sombra: var(--sombra, light-dark(var(--tinta), oklch(from var(--papel-hundido) calc(l * 0.45) c h)));
+  }
+
+  /* — Encima de lo que se lee ————————————————————————————————————————————— */
+  .buscador {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    background: radial-gradient(120% 90% at 50% 38%, var(--i-mesa-clara), var(--i-mesa)) var(--i-mesa);
+    color: var(--tinta);
+  }
+
+  .buscador[open] {
+    display: grid;
+    place-items: start;
+  }
+
+  /*
+   * — El libro abierto ————————————————————————————————————————————————————
+   * Las medidas de la hoja son las del libro, para que el índice caiga justo encima de la página que se leía:
+   * el libro es el mismo y lo que cambia es por dónde está abierto.
+   */
+  .pliego {
+    --hojas: 1;
+    --alto-ventana: var(--alto, 100svh);
+    --alto-hoja: max(20rem, var(--alto-ventana));
+    --ancho-hoja: calc(100vw - 6px);
+    --blanco: 1.375rem;
+    --arriba: 3.25rem;
+    --abajo: 2.25rem;
+    --cuerpo: 1.0625rem;
+    --caja-ancho: calc(var(--ancho-hoja) - 2 * var(--blanco));
+    --canto-izquierdo: 0px;
+    --canto-derecho: 6px;
+    /* De noche el acento es claro, y unas tapas así deslumbrarían. */
+    --tela: light-dark(
+      color-mix(in oklab, var(--acento) 72%, var(--i-sombra)),
+      color-mix(in oklab, var(--acento) 34%, var(--i-sombra))
+    );
+
+    position: relative;
+    /* Las tapas van debajo del canto sin salirse de debajo del libro. */
+    isolation: isolate;
+    inline-size: calc(var(--hojas) * var(--ancho-hoja));
+    block-size: var(--alto-hoja);
+    color: var(--tinta);
+    font: var(--cuerpo) / 1.35 var(--letra-prosa);
+  }
+
+  /* El canto de las hojas de cada lado, y las tapas por debajo. */
+  .pliego__tapas {
+    position: absolute;
+    inset: 0 calc(-1 * var(--canto-derecho)) 0 calc(-1 * var(--canto-izquierdo));
+    background: repeating-linear-gradient(90deg, var(--i-canto) 0 1px, var(--i-canto-hondo) 1px 2px);
+  }
+
+  .pliego__papel {
+    position: absolute;
+    inset: 0;
+    background: var(--papel);
+  }
+
+  .pliego__lomo {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--i-sombra) 16%, transparent),
+      color-mix(in oklab, var(--i-sombra) 4%, transparent) 3%,
+      transparent 9%
+    );
+  }
+
+  .pliego__cabecera {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: var(--blanco);
+    /* Con la letra muy grande, lo que no cabe en un renglón pasa a otro. */
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.2em;
+    align-content: end;
+    box-sizing: border-box;
+    block-size: var(--arriba);
+    /* A la derecha, la cinta. */
+    padding: 0 3rem calc(0.26 * var(--arriba)) 0;
+    color: var(--tinta-secundaria);
+    font: italic max(0.8125rem, calc(0.76 * var(--cuerpo))) / 1.3 var(--letra-prosa);
+    white-space: nowrap;
+  }
+
+  .pliego__cabecera p,
+  .pliego__nota p {
+    margin: 0;
+  }
+
+  .pliego__cuenta {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .pliego__cuenta b:empty {
+    display: none;
+  }
+
+  .pliego__cuenta b {
+    margin-inline-start: 0.6em;
+    color: var(--tinta);
+    font: 600 1em/1.3 var(--letra-interfaz);
+  }
+
+  .pliego__caja {
+    position: absolute;
+    inset: var(--arriba) var(--blanco) var(--abajo);
+    display: grid;
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+    container: indice / inline-size;
+  }
+
+  /* — La palabra que se busca ———————————————————————————————————————————— */
+  .pliego__palabra {
+    display: flex;
+    gap: var(--e3);
+    align-items: baseline;
+    margin-block-end: calc(1.1 * var(--cuerpo));
+    border-block-end: var(--trazo-firme) solid var(--tinta);
+  }
+
+  .pliego__palabra input {
+    flex: 1;
+    min-inline-size: 0;
+    block-size: max(2.75rem, calc(2.7 * var(--cuerpo)));
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--tinta);
+    caret-color: var(--acento);
+    font: var(--peso-fuerte) max(1.5rem, calc(1.75 * var(--cuerpo))) / 1.2 var(--letra-prosa);
+  }
+
+  .pliego__palabra input::placeholder {
+    color: var(--tinta-tenue);
+    font-style: italic;
+    font-weight: var(--peso-normal);
+    opacity: 1;
+  }
+
+  /* Se escribe siempre aquí: lo dicen el cursor y el filete, que toma la tinta del volumen. */
+  .pliego__palabra input:focus {
+    outline: 0;
+  }
+
+  .pliego__palabra:focus-within {
+    border-block-end-color: var(--acento);
+  }
+
+  .pliego__filtro {
+    flex: none;
+    display: inline-flex;
+    gap: var(--e2);
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--acento);
+    font: italic calc(1.05 * var(--cuerpo)) / 1.2 var(--letra-prosa);
+    cursor: pointer;
+  }
+
+  .pliego__filtro[hidden] {
+    display: none;
+  }
+
+  /* Un aspa de lápiz: se tacha para dejar de buscar solo ahí. */
+  .pliego__filtro::after {
+    content: '';
+    inline-size: 0.6rem;
+    block-size: 0.6rem;
+    background: currentColor;
+    clip-path: polygon(
+      10% 0,
+      50% 40%,
+      90% 0,
+      100% 10%,
+      60% 50%,
+      100% 90%,
+      90% 100%,
+      50% 60%,
+      10% 100%,
+      0 90%,
+      40% 50%,
+      0 10%
+    );
+  }
+
+  /* — Las columnas ——————————————————————————————————————————————————————— */
+  .pliego__columnas {
+    grid-area: 3 / 1;
+    box-sizing: border-box;
+    block-size: 100%;
+    columns: var(--hojas);
+    /* De una caja de texto a la siguiente: los márgenes de dentro de las dos páginas. */
+    column-gap: calc(2 * var(--blanco));
+    column-fill: auto;
+    overflow: auto hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .pliego__columnas[hidden] {
+    display: none;
+  }
+
+  .apartado {
+    margin-block-end: var(--e4);
+  }
+
+  .apartado__rotulo {
+    padding-block-end: var(--e1);
+    color: var(--acento);
+    font: italic 1em / 1.35 var(--letra-prosa);
+    break-after: avoid;
+  }
+
+  .renglon {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, max-content) minmax(1.25rem, 1fr) auto;
+    column-gap: 0.4em;
+    align-items: last baseline;
+    padding: 0.3125rem 0 0.3125rem 1.125rem;
+    color: inherit;
+    text-decoration: none;
+    break-inside: avoid;
+    cursor: pointer;
+  }
+
+  .renglon__nombre {
+    overflow-wrap: anywhere;
+    /* Lo que sigue en otra línea va sangrado, como en un índice impreso. */
+    padding-inline-start: 1em;
+    text-indent: -1em;
+  }
+
+  /* Los puntos que llevan la vista hasta el lugar. */
+  .renglon__puntos {
+    block-size: 0.35em;
+    background: radial-gradient(circle at 50% 75%, var(--linea-firme) 0.045em, transparent 0.085em) 0 0 /
+      0.42em 100% space no-repeat;
+  }
+
+  .renglon__lugar {
+    font-size: 0.94em;
+    font-variant-numeric: lining-nums tabular-nums;
+    white-space: nowrap;
+  }
+
+  .renglon__detalle {
+    grid-column: 1 / -1;
+    padding-inline: 1em 2rem;
+    color: var(--tinta-secundaria);
+    font-size: max(0.875rem, 0.86em);
+    font-style: italic;
+    overflow-wrap: anywhere;
+  }
+
+  .renglon mark {
+    background: none;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--acento);
+    text-decoration-thickness: var(--trazo-firme);
+    text-decoration-skip-ink: none;
+    text-underline-offset: 0.18em;
+  }
+
+  .renglon code {
+    font-family: var(--letra-codigo);
+    font-size: 0.88em;
+  }
+
+  .renglon kbd {
+    font: 0.86em / 1.2 var(--letra-interfaz);
+  }
+
+  /* Con la letra muy grande en una pantalla estrecha, el nombre no comparte renglón con su lugar. */
+  @container indice (max-width: 13em) {
+    .renglon {
+      grid-template-columns: minmax(1.25rem, 1fr) auto;
+    }
+
+    .renglon__nombre {
+      grid-column: 1 / -1;
+    }
+
+    .renglon__puntos {
+      margin-inline-start: 1em;
+    }
+  }
+
+  /* El elegido: una banderita de papel en el margen, y los puntos se vuelven el hilo que lleva a su página. */
+  .renglon[aria-selected='true'] .renglon__nombre,
+  .renglon[aria-selected='true'] .renglon__lugar {
+    color: var(--acento);
+  }
+
+  .renglon[aria-selected='true']::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0;
+    inline-size: 0.8125rem;
+    block-size: 0.6875rem;
+    background: var(--acento);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 0.3125rem) 50%, 100% 100%, 0 100%);
+  }
+
+  .renglon[aria-selected='true'] .renglon__puntos {
+    background: linear-gradient(var(--acento), var(--acento)) 0 100% / 100% var(--trazo-firme) no-repeat;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .renglon[aria-selected='true'] .renglon__puntos {
+      animation: pliego-tender 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .renglon[aria-selected='true']::before {
+      animation: pliego-poner 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+
+  @keyframes pliego-tender {
+    from {
+      background-size: 0 var(--trazo-firme);
+    }
+  }
+
+  @keyframes pliego-poner {
+    from {
+      translate: -0.5rem 0;
+    }
+  }
+
+  /* — El índice entero, por letras ——————————————————————————————————————— */
+  .indice-general__letra {
+    margin: 0 0 var(--e2);
+    color: var(--acento);
+    font: var(--peso-normal) 2.25rem / 1.1 var(--letra-prosa);
+    break-after: avoid;
+  }
+
+  .indice-general__renglones {
+    margin: 0 0 var(--e5);
+    padding: 0;
+    list-style: none;
+  }
+
+  .indice-general .renglon {
+    padding-inline-start: 0;
+  }
+
+  .indice-general .renglon:hover .renglon__nombre,
+  .indice-general .renglon:focus-visible .renglon__nombre {
+    color: var(--acento);
+  }
+
+  .indice-general__vease {
+    font-style: italic;
+  }
+
+  /* — Lo que se dice cuando no hay renglones ————————————————————————————— */
+  .pliego__nota {
+    grid-area: 2 / 1;
+    display: grid;
+    gap: var(--e2);
+    align-content: start;
+    justify-items: start;
+    margin-block-end: var(--e4);
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  .pliego__nota[hidden] {
+    display: none;
+  }
+
+  .pliego__nota p {
+    max-inline-size: 28em;
+    text-wrap: pretty;
+  }
+
+  .pliego__nota button {
+    min-block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--tinta);
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--acento);
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  .pliego__nota button[hidden] {
+    display: none;
+  }
+
+  /* Casi siempre llega antes de que dé tiempo a leerlo. */
+  .pliego__nota[data-esperando] {
+    animation: pliego-aparece 1ms 300ms backwards;
+  }
+
+  @keyframes pliego-aparece {
+    from {
+      visibility: hidden;
+    }
+  }
+
+  /*
+   * — Las esquinas ————————————————————————————————————————————————————————
+   * Donde sigue el índice, la esquina de la hoja está un poco levantada, y más al acercarse. Es lo que dice que
+   * ahí se tira.
+   */
+  .pliego__esquina {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    inline-size: max(2.75rem, calc(0.8 * var(--blanco)));
+    block-size: 5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .pliego__esquina--sigue {
+    inset-inline: auto 0;
+  }
+
+  .pliego__esquina[hidden] {
+    display: none;
+  }
+
+  .pliego__esquina::after {
+    --pliegue: 18px;
+
+    content: '';
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    inline-size: var(--pliegue);
+    block-size: var(--pliegue);
+    background: linear-gradient(
+      45deg,
+      var(--i-canto-hondo) 46%,
+      color-mix(in oklab, var(--i-sombra) 30%, transparent) 50%,
+      var(--papel-elevado) 54%,
+      var(--papel-hundido)
+    );
+    transition:
+      inline-size var(--cambio),
+      block-size var(--cambio);
+  }
+
+  .pliego__esquina--sigue::after {
+    inset-inline: auto 0;
+    background: linear-gradient(
+      315deg,
+      var(--i-canto-hondo) 46%,
+      color-mix(in oklab, var(--i-sombra) 30%, transparent) 50%,
+      var(--papel-elevado) 54%,
+      var(--papel-hundido)
+    );
+  }
+
+  .pliego__esquina:hover::after {
+    --pliegue: 38px;
+  }
+
+  /* — La cinta ——————————————————————————————————————————————————————————— */
+  .pliego__cinta {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: calc(var(--blanco) - 0.75rem);
+    inline-size: 2.75rem;
+    block-size: 3.25rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .pliego__cinta::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(50% - 0.5rem);
+    inline-size: 1rem;
+    block-size: calc(100% - 0.75rem);
+    background:
+      linear-gradient(
+        to right,
+        color-mix(in oklab, var(--i-sombra) 22%, transparent),
+        transparent 30% 70%,
+        color-mix(in oklab, var(--i-sombra) 22%, transparent)
+      ),
+      var(--acento);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.375rem), 0 100%);
+    transition: block-size var(--cambio);
+  }
+
+  .pliego__cinta:is(:hover, :focus-visible)::before {
+    block-size: 100%;
+  }
+
+  .pliego__cinta:focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+  }
+
+  /* — El uñero ——————————————————————————————————————————————————————————— */
+  .pliego__letras {
+    display: none;
+  }
+
+  /* — Las hojas que se pasan —————————————————————————————————————————————— */
+  .pliego__hojas {
+    position: absolute;
+    /* Con una página, el lomo está en su borde izquierdo y la hoja se va por ahí. */
+    inset: 0 0 0 -100%;
+    pointer-events: none;
+    perspective: calc(2.6 * var(--alto-hoja));
+  }
+
+  .pliego__hoja,
+  .pliego__hoja > div,
+  .pliego__hoja > div > div {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* El giro es de cada franja, y se mira con los ojos de quien tiene delante el libro. */
+  .pliego__hoja {
+    perspective: inherit;
+  }
+
+  /* Cada capa enseña las hojas en una de las dos páginas. En el aire sobresalen del libro. */
+  .pliego__hojas[data-mitad='derecha'] {
+    clip-path: inset(-50vh -50vw -50vh 50%);
+  }
+
+  .pliego__hojas[data-mitad='izquierda'] {
+    clip-path: inset(-50vh 50% -50vh -50vw);
+  }
+
+  .pliego__hoja > div {
+    inset-inline-start: 50%;
+    transform-origin: 0 0;
+    background: var(--papel);
+    will-change: transform;
+  }
+
+  .pliego__hoja > div[hidden] {
+    display: none;
+  }
+
+  .pliego__oculto {
+    position: absolute;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  /* — Con sitio para la mesa ————————————————————————————————————————————— */
+  @media (min-width: 40rem) {
+    .buscador[open] {
+      place-items: center;
+    }
+
+    .pliego {
+      --alto-hoja: max(20rem, round(down, calc(var(--alto-ventana) - 2.75rem), 1px));
+      --ancho-hoja: round(
+        down,
+        max(min(100vw - 5rem, 0.8 * var(--alto-hoja)), min(100vw - 5rem, 30rem)),
+        1px
+      );
+      --blanco: round(down, calc(0.11 * var(--ancho-hoja)), 1px);
+      --arriba: max(3rem, round(down, calc(0.085 * var(--alto-hoja)), 1px));
+      --abajo: max(1.75rem, round(down, calc(0.06 * var(--alto-hoja)), 1px));
+      --cuerpo: clamp(1rem, calc(var(--ancho-hoja) / 42), 1.5rem);
+      /* El índice está al final: casi todas las hojas han quedado a la izquierda. */
+      --canto-derecho: 4px;
+    }
+
+    .pliego__tapas::before {
+      content: '';
+      position: absolute;
+      inset: -7px -9px -9px 0;
+      z-index: -1;
+      border-radius: 0 5px 5px 0;
+      background: var(--tela);
+      box-shadow:
+        0 2px 3px color-mix(in oklab, var(--i-sombra) 35%, transparent),
+        0 34px 60px -24px color-mix(in oklab, var(--i-sombra) 65%, transparent);
+    }
+
+    .pliego__cabecera {
+      padding-inline-end: 0;
+      justify-content: space-between;
+    }
+
+    .pliego__cinta {
+      inset-inline-end: calc(0.5 * var(--blanco) - 1.375rem);
+    }
+  }
+
+  /* — Abierto por las dos páginas ————————————————————————————————————————— */
+  @media (min-width: 64rem) and (min-aspect-ratio: 6/5) {
+    .pliego {
+      --hojas: 2;
+      --ancho-hoja: round(down, min(50vw - 3.75rem, 0.86 * var(--alto-hoja)), 1px);
+      --canto-izquierdo: 16px;
+      --canto-derecho: 4px;
+    }
+
+    .pliego__tapas::before {
+      inset-inline-start: -9px;
+      border-radius: 5px;
+    }
+
+    .pliego__lomo {
+      background: linear-gradient(
+        90deg,
+        transparent 41%,
+        color-mix(in oklab, var(--i-sombra) 3%, transparent) 46%,
+        color-mix(in oklab, var(--i-sombra) 11%, transparent) 49.4%,
+        color-mix(in oklab, var(--i-sombra) 24%, transparent) 50%,
+        color-mix(in oklab, var(--i-sombra) 9%, transparent) 50.6%,
+        color-mix(in oklab, var(--i-sombra) 2%, transparent) 54%,
+        transparent 59%
+      );
+    }
+
+    /* La palabra encabeza la página de la izquierda; en la de la derecha, el filete la empareja. */
+    .pliego__palabra,
+    .pliego__nota {
+      inline-size: var(--caja-ancho);
+    }
+
+    .pliego__caja::after {
+      content: '';
+      grid-area: 1 / 1;
+      place-self: end;
+      inline-size: var(--caja-ancho);
+      margin-block-end: calc(1.1 * var(--cuerpo));
+      border-block-end: var(--trazo-firme) solid var(--tinta);
+      pointer-events: none;
+    }
+
+    .pliego__palabra {
+      grid-area: 1 / 1;
+    }
+
+    /* Aquí la caja son dos columnas y su medianil. */
+    @container indice (max-width: 29em) {
+      .renglon {
+        grid-template-columns: minmax(1.25rem, 1fr) auto;
+      }
+
+      .renglon__nombre {
+        grid-column: 1 / -1;
+      }
+
+      .renglon__puntos {
+        margin-inline-start: 1em;
+      }
+    }
+
+    /* La página de enfrente también se usa sin haber escrito nada. */
+    .apartado[data-apartado='cajones'] {
+      break-before: column;
+    }
+
+    /* Cuelga del lomo y asoma por debajo del libro. */
+    .pliego__cinta {
+      inset-block: auto -1.375rem;
+      inset-inline: calc(50% - 1.375rem) auto;
+      block-size: 4.5rem;
+    }
+
+    .pliego__hojas {
+      inset-inline-start: 0;
+    }
+
+    /* El uñero de los diccionarios: una muesca por letra en el borde de la hoja. */
+    .pliego__letras {
+      position: absolute;
+      inset-block: 5% 7%;
+      inset-inline-end: 0;
+      display: grid;
+      grid-auto-rows: 1fr;
+      inline-size: 1.5rem;
+    }
+
+    .pliego__letras > * {
+      display: grid;
+      place-items: center;
+      min-block-size: 0;
+      margin: 1px 0;
+      padding: 0 0 0 0.125rem;
+      border: 0;
+      border-radius: 99rem 0 0 99rem;
+      background:
+        radial-gradient(
+          120% 130% at 100% 50%,
+          transparent 55%,
+          color-mix(in oklab, var(--i-sombra) 26%, transparent)
+        ),
+        var(--una, var(--i-canto));
+      color: var(--tinta-secundaria);
+      font: 600 0.6875rem/1 var(--letra-interfaz);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .pliego__letras > :hover,
+    .pliego__letras > [data-abierta] {
+      --una: var(--acento-suave);
+
+      color: var(--tinta);
+    }
+  }
+
+  /* En una pantalla baja no caben las 27 letras con sitio para acertar. */
+  @media (max-height: 40rem) {
+    .pliego__letras {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .pliego__papel {
+      border: var(--trazo) solid;
+    }
+
+    .renglon[aria-selected='true'] {
+      outline: var(--trazo-firme) solid Highlight;
+    }
+  }
+
+  @media print {
+    .buscador {
+      display: none;
+    }
+  }
+}

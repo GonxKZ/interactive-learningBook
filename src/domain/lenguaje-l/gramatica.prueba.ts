@@ -9,7 +9,7 @@ import {
   type Gramatica,
 } from './gramatica.ts';
 
-const f = (clase: 'nombre' | 'entero' | '+' | '(' | ')' | 'y'): Ebnf => ({ tipo: 'ficha', clase });
+const f = (clase: 'nombre' | 'entero' | '+' | '(' | ')' | 'y' | 'o'): Ebnf => ({ tipo: 'ficha', clase });
 const r = (nombre: string): Ebnf => ({ tipo: 'regla', nombre });
 const sec = (...partes: readonly Ebnf[]): Ebnf => ({ tipo: 'secuencia', partes });
 const alt = (...opciones: readonly Ebnf[]): Ebnf => ({ tipo: 'alternativa', opciones });

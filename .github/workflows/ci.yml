@@ -66,6 +66,10 @@ jobs:
         env:
           EXPLORADOR_MEDIDAS: coverage/tiempos-del-explorador.json
         run: pnpm exec vitest run pruebas/explorador/medidas.prueba.ts
+      - name: Tiempo de la comprobación del contenido, sin nada más en marcha
+        env:
+          CONTENIDO_MEDIDAS: coverage/tiempo-del-contenido.json
+        run: pnpm exec vitest run pruebas/contenido/medidas.prueba.ts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -80,14 +84,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/preparar
+      - name: Ningún hilo suelto en el libro
+        run: pnpm contenido:comprobar
       - run: pnpm build
       - run: pnpm pruebas:construccion
       - run: pnpm navegador
 
   mutacion:
     name: Mutación de lo que cambia (${{ matrix.parte }} de ${{ strategy.job-total }})
-    # Sin pruebas en verde, Stryker no puede empezar. Un PR sin lógica nueva no ocupa ninguna máquina.
-    needs: [higiene, pruebas]
+    # Es lo que más máquinas ocupa. Si algo de lo demás falla, habrá que volver a subir, así que espera a todo.
+    # Un PR sin lógica nueva no ocupa ninguna.
+    needs: [higiene, calidad, pruebas, construccion]
     if: github.event_name == 'pull_request' && needs.higiene.outputs.partes-de-mutacion != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: 45

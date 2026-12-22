@@ -1,0 +1,50 @@
+{
+  "id": "datos-y-operaciones/primer-puntero",
+  "huella": "cd0721ad62381620a013f17fa2b68eed4fd80d2b0cf9afe030fc64e604bdca52",
+  "huellas": {
+    "manifiesto": "8dd5a92f90b8f6e70426a05f10495d376264a2c9da2dede155f008f9645c5e8b",
+    "archivos": [
+      {
+        "nombre": "elegir.c",
+        "huella": "8af326d4a54ad05d06eee5cae7ba38fce6cad44bfda4de268bb959fc4886af42"
+      },
+      {
+        "nombre": "tipos.c",
+        "huella": "d1ccbfff84d7fdc96976c9a908ecdcd51e99b0efa8289317d38b9e2751a3e89e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:58:20.773Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra elegir.c -o elegir && ./elegir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7.0\n12.0\n",
+      "errores": ""
+    },
+    {
+      "id": "llamadas",
+      "orden": "gcc -std=c23 -Og elegir.c -o elegir && objdump -d -M intel --no-show-raw-insn --disassemble=main elegir | grep -E 'suma|producto'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    1168:\tcall   1149 <suma>\n    1196:\tcall   114e <producto>\n",
+      "errores": ""
+    },
+    {
+      "id": "otro-tipo",
+      "orden": "gcc -std=c23 -Wall -Wextra tipos.c -lm -o tipos",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tipos.c: In function ‘main’:\ntipos.c:5:43: error: initialization of ‘double (*)(double,  double)’ from incompatible pointer type ‘double (*)(double)’ [-Wincompatible-pointer-types]\n    5 |     double (*operacion)(double, double) = sqrt;\n      |                                           ^~~~\nIn file included from /usr/include/features.h:539,\n                 from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,\n                 from /usr/include/math.h:27,\n                 from tipos.c:1:\n/usr/include/x86_64-linux-gnu/bits/mathcalls.h:180:1: note: ‘sqrt’ declared here\n  180 | __MATHCALL (sqrt,, (_Mdouble_ __x));\n      | ^~~~~~~~~~\n"
+    }
+  ]
+}

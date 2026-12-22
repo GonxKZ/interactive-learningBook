@@ -1,0 +1,26 @@
+{
+  "id": "leer-un-programa/argumentos",
+  "titulo": "Lo que se escribe detrás del nombre del programa",
+  "archivos": ["argumentos.c"],
+  "pasos": [
+    {
+      "id": "con-dos",
+      "titulo": "Con dos textos detrás",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 argumentos.c -o argumentos && ./argumentos 41 dos",
+      "espera": { "clase": "exito", "salida": { "contiene": "41 mas uno = 42" } }
+    },
+    {
+      "id": "sin-nada",
+      "titulo": "Sin nada detrás",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 argumentos.c -o argumentos && ./argumentos",
+      "espera": { "clase": "exito", "salida": { "contiene": "argc = 1" } }
+    },
+    {
+      "id": "con-una-palabra",
+      "titulo": "Con una palabra que no es un número",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 argumentos.c -o argumentos && ./argumentos hola",
+      "espera": { "clase": "exito", "salida": { "contiene": "0 mas uno = 1" } }
+    }
+  ],
+  "determinista": true
+}

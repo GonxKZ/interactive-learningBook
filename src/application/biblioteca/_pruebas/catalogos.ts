@@ -65,6 +65,7 @@ export const SEIS_OBRAS: CatalogoCompacto = {
   },
   obras: {
     ids: ['turing-1936', 'lamport-1978', 'herlihy-1991', 'ambito-2020', 'gof-1994', 'cuda-2007'],
+    carpetas: [0, 0, 1, 1, 2, 3],
     titulos: [
       'On Computable Numbers',
       'Time, Clocks, and the Ordering of Events',

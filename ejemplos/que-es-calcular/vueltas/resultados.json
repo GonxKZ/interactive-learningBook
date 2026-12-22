@@ -1,0 +1,38 @@
+{
+  "id": "que-es-calcular/vueltas",
+  "huella": "c7af1a2264baa0a90258304d9b65a1c940dc66c652bf60f12dcb3e81d1a2f93f",
+  "huellas": {
+    "manifiesto": "8ce02b74ebab88d10153e7f4f53be2b9a69c5838ef789d52e4d9c68c58812af1",
+    "archivos": [
+      {
+        "nombre": "vueltas.c",
+        "huella": "413ecc4fc30d2a2df1887f7cc694d557817cff1ce387d2c38e7eb01dca59743a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:48:07.971Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 vueltas.c -o vueltas && ./vueltas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a = 12200160415121876738, b = 7540113804746346429\na = 7540113804746346429, b = 4660046610375530309\na = 4660046610375530309, b = 2880067194370816120\nmcd: 1, en 91 vueltas\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 vueltas.c -o vueltas && ./vueltas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a = 12200160415121876738, b = 7540113804746346429\na = 7540113804746346429, b = 4660046610375530309\na = 4660046610375530309, b = 2880067194370816120\nmcd: 1, en 91 vueltas\n",
+      "errores": ""
+    }
+  ]
+}

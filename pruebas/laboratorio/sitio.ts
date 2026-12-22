@@ -10,7 +10,6 @@ import { createViteServer } from 'vitest/node';
 import { abrirBanco } from '../editorial/banco.ts';
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
-const HOJAS = ['src/ui/estilo/tokens.css', 'src/ui/laboratorio/banco.css'];
 const PAGINA = `
   body { margin: 0; background: var(--papel); color: var(--tinta); font: 1.125rem / 1.6 var(--letra-prosa); }
   main { box-sizing: border-box; max-inline-size: 60rem; margin: auto; padding: 1rem; }
@@ -24,7 +23,8 @@ export interface Sitio {
 async function dibujar(muestra: string): Promise<string> {
   const banco = await abrirBanco();
   try {
-    const hojas = await Promise.all(HOJAS.map((hoja) => readFile(`${RAIZ}${hoja}`, 'utf8')));
+    // Las hojas de las láminas ya van en la muestra, como en un capítulo.
+    const tokens = await readFile(`${RAIZ}src/ui/estilo/tokens.css`, 'utf8');
     // Los <script> de los componentes apuntan a otro servidor: aquí se carga el módulo a mano.
     const html = (await banco.dibujar(muestra)).replace(
       /<script\b(?![^>]*json)[^>]*>[\s\S]*?<\/script>/gu,
@@ -32,7 +32,7 @@ async function dibujar(muestra: string): Promise<string> {
     );
     return `<!doctype html><html lang="es" data-volumen="2"><head><meta charset="utf-8" />
       <meta name="viewport" content="width=device-width" /><title>Prueba</title><link rel="icon" href="data:," />
-      <style>${hojas.join('\n')}${PAGINA}</style></head><body><main>${html}</main>
+      <style>${tokens}${PAGINA}</style></head><body><main>${html}</main>
       <script type="module" src="/src/ui/laboratorio/cliente.ts"></script></body></html>`;
   } finally {
     await banco.cerrar();

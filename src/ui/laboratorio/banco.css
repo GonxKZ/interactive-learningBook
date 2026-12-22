@@ -1,55 +1,62 @@
 /*
- * El banco que rodea a cada simulación. Solo hay papel, tinta y la segunda tinta del volumen: lo que importa es
- * el dibujo, y los mandos se quedan en silencio hasta que hacen falta.
+ * Una simulación en la página: una lámina desplegable del libro, que funciona. Aquí se compone; de qué está hecha
+ * cada parte lo dice src/ui/libro/papel/papel.css, y cómo se ve cada simulación, su propia `vista.css`.
  *
- * Cómo se ve cada simulación está en su propia `vista.css`. Aquí, lo que es igual en todas: qué se enciende al
- * señalar, al elegir y al cambiar una pieza, y cómo es un dato mientras viaja.
+ * Las reglas que entran en el dibujo no pesan nada (`:where`): dentro de él manda siempre la hoja de la vista.
  */
 @layer componentes {
   .banco-marco {
     margin: var(--e6) 0;
     container: banco / inline-size;
-    font-family: var(--letra-interfaz);
-    font-size: var(--cuerpo-interfaz);
-    line-height: var(--interlinea-interfaz);
     color: var(--tinta);
+    font: calc(0.9 * var(--cuerpo-prosa)) / 1.45 var(--letra-prosa);
   }
 
-  /* Una simulación sin dibujar todavía no ocupa sitio. */
-  .banco-marco[data-sin-dibujo='true'] {
-    display: none;
-  }
-
-  .banco-marco :is(button, input, select, textarea) {
+  :where(.banco-marco) :where(button, input, select, textarea) {
     box-sizing: border-box;
   }
 
-  .banco {
-    display: grid;
-    gap: var(--e4);
-    grid-template-columns: minmax(0, 1fr);
-    padding-block: var(--e4);
-    border-block: var(--trazo) solid var(--linea-firme);
-  }
-
-  .banco :is(p, ul, ol, dl, dd, fieldset) {
+  :where(.banco, .banco-fotogramas)
+    :where(p, ul, ol, dl, dd, fieldset, legend):where(:not(.banco__dibujo *)) {
     margin: 0;
     padding: 0;
     border: 0;
   }
 
-  .banco :is(ul, ol) {
+  :where(.banco) :where(ul, ol):where(:not(.banco__dibujo *)) {
     list-style: none;
   }
 
-  .banco__titulo {
-    font-weight: var(--peso-fuerte);
-    font-size: 1.125rem;
+  /*
+   * El título y la pregunta, la hoja y su pie son tres trozos enteros: si no caben juntos, el libro pasa el siguiente
+   * a la otra página.
+   */
+  .banco {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: var(--e4) var(--e6);
+    grid-template: 'cabeza' auto 'hoja' auto 'pie' auto 'suelo' auto / minmax(0, 1fr);
+    align-content: start;
   }
 
-  .banco__invitacion {
-    max-inline-size: 60ch;
-    color: var(--tinta-secundaria);
+  .banco__cabeza {
+    grid-area: cabeza;
+    break-inside: avoid;
+  }
+
+  .banco__hoja {
+    grid-area: hoja;
+    break-inside: avoid;
+  }
+
+  .banco__pie {
+    grid-area: pie;
+    break-inside: avoid;
+  }
+
+  .banco__invariantes {
+    grid-area: suelo;
   }
 
   .banco-marco .solo-lector {
@@ -61,124 +68,52 @@
     white-space: nowrap;
   }
 
-  /* — Botones ——————————————————————————————————————————————————————— */
-
-  .banco-boton {
-    display: inline-grid;
-    align-items: center;
-    min-block-size: 2.75rem;
-    padding: var(--e1) var(--e3);
-    border: var(--trazo) solid var(--linea-firme);
-    border-radius: var(--radio);
-    background: var(--papel);
-    color: var(--tinta);
-    font: inherit;
-    text-align: start;
-    cursor: pointer;
-    transition:
-      background-color var(--cambio),
-      border-color var(--cambio);
-  }
-
-  .banco-boton:hover:not(:disabled, [aria-disabled='true']) {
-    border-color: var(--acento);
-    background: var(--acento-tenue);
-  }
-
-  .banco-boton--principal,
-  .banco-boton[aria-pressed='true'] {
-    border-color: var(--acento);
-    background: var(--acento-suave);
-  }
-
-  .banco-boton--discreto {
-    border-color: transparent;
-    background: none;
-    color: var(--tinta-secundaria);
-  }
-
-  .banco-boton:disabled {
-    border-style: dashed;
-    border-color: var(--linea);
-    background: none;
-    color: var(--tinta-tenue);
-    cursor: default;
-  }
-
-  .banco-boton--discreto:disabled {
-    border-color: transparent;
-  }
-
-  .banco-boton[aria-disabled='true'] {
-    cursor: default;
-  }
-
-  /* Rótulos que se turnan en el mismo botón: miden los dos, se ve uno. */
-  .banco-boton__turno {
-    grid-area: 1 / 1;
-    text-align: center;
-  }
-
-  .banco-boton__turno[data-oculto] {
-    visibility: hidden;
-  }
-
-  .banco-enlace {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-align: start;
-    text-decoration: underline;
-    text-decoration-color: var(--acento);
-    text-underline-offset: 0.2em;
-    cursor: pointer;
-  }
-
-  .banco :is(button, input, select, textarea, a, summary, [tabindex]):focus-visible {
+  .banco :is(button, input, textarea, a, summary, [tabindex]):focus-visible {
     outline: var(--trazo-firme) solid var(--foco);
     outline-offset: 2px;
   }
 
-  .banco-escenas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e2);
-    margin-block-end: var(--e4);
+  /* — Lo que se lee antes ——————————————————————————————————————————————— */
+
+  .banco__cabeza {
+    display: grid;
+    gap: var(--e3);
+    align-content: start;
   }
 
-  /* — La pregunta ———————————————————————————————————————————————————— */
+  .banco__titulo {
+    font-size: 1.25rem;
+    font-weight: var(--peso-fuerte);
+    line-height: var(--interlinea-titulo);
+  }
+
+  .banco__invitacion {
+    max-inline-size: 60ch;
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
 
   .banco-apuesta {
     display: grid;
-    gap: var(--e3);
-    justify-items: start;
-    padding-inline-start: var(--e4);
-    border-inline-start: var(--trazo-firme) solid var(--acento);
-  }
-
-  .banco-apuesta__pregunta {
-    font-family: var(--letra-prosa);
-    font-size: 1.0625rem;
-  }
-
-  .banco-apuesta__limite {
-    color: var(--tinta-secundaria);
+    gap: var(--e2);
+    max-inline-size: 38rem;
   }
 
   .banco-apuesta__opciones {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e2);
+    display: grid;
+    padding: 0;
+    list-style: none;
   }
 
-  .banco-boton[data-acierta] {
-    border: var(--trazo-firme) solid var(--acento);
-    font-weight: var(--peso-fuerte);
+  .banco-apuesta__limite,
+  .banco-apuesta__salida {
+    color: var(--tinta-secundaria);
   }
 
-  /* — Lo que se ajusta antes de empezar ——————————————————————————————— */
+  /* Ya no hace falta, pero conserva su renglón: lo de debajo no se mueve. */
+  .banco-apuesta__salida[data-gastada] {
+    visibility: hidden;
+  }
 
   .banco-ajustes {
     display: grid;
@@ -190,84 +125,139 @@
   .banco-ajuste {
     display: grid;
     gap: var(--e1) var(--e3);
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     min-inline-size: 0;
   }
 
-  .banco-ajuste > :is(input, textarea, legend, p, label:only-of-type) {
+  .banco-ajuste--numero {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .banco-ajuste--numero > :is(input, p) {
     grid-column: 1 / -1;
   }
 
-  .banco-ajuste--numero > label {
-    grid-column: 1;
-  }
-
-  .banco-ajuste--elegir,
-  .banco-ajuste--activar {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .banco-ajuste legend,
-  .banco-ajuste--numero > label,
-  .banco-ajuste--texto > label {
+  .banco-ajuste :is(legend, .banco-ajuste--numero > label, .banco-ajuste--texto > label) {
     font-weight: var(--peso-fuerte);
-  }
-
-  .banco-ajuste :is(input[type='radio'], input[type='checkbox']) {
-    inline-size: 1.125rem;
-    block-size: 1.125rem;
-    margin: 0;
-  }
-
-  .banco-ajuste :is(input, select) {
-    accent-color: var(--acento);
-  }
-
-  .banco-ajuste--elegir label,
-  .banco-ajuste--activar label {
-    display: flex;
-    gap: var(--e2);
-    align-items: center;
-    min-block-size: 2.25rem;
-    cursor: pointer;
-  }
-
-  .banco-ajuste input[type='range'] {
-    inline-size: 100%;
-    min-block-size: 2rem;
-    margin: 0;
   }
 
   .banco-ajuste output {
     font-family: var(--letra-codigo);
   }
 
+  /* Una tira pequeña, como la del tiempo. */
+  .banco-ajuste input[type='range'] {
+    inline-size: 100%;
+    block-size: 2.75rem;
+    margin: 0;
+    appearance: none;
+    background: linear-gradient(var(--sombra-de-papel), var(--papel-hundido) 4px) 50% 50% / 100% 0.875rem
+      no-repeat;
+    cursor: grab;
+  }
+
+  .banco-ajuste input[type='range']::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: 1.75rem;
+    block-size: 2rem;
+    border: 0;
+    border-radius: 0.3125rem;
+    background:
+      repeating-linear-gradient(90deg, var(--linea-firme) 0 1px, transparent 1px 5px) 50% 50% / 11px 0.875rem
+        no-repeat,
+      var(--papel-elevado);
+    box-shadow:
+      0 0 0 1px var(--sombra-leve),
+      0 3px 5px -2px var(--sombra-de-papel);
+  }
+
+  .banco-ajuste input[type='range']::-moz-range-thumb {
+    inline-size: 1.75rem;
+    block-size: 2rem;
+    border: 0;
+    border-radius: 0.3125rem;
+    background:
+      repeating-linear-gradient(90deg, var(--linea-firme) 0 1px, transparent 1px 5px) 50% 50% / 11px 0.875rem
+        no-repeat,
+      var(--papel-elevado);
+    box-shadow:
+      0 0 0 1px var(--sombra-leve),
+      0 3px 5px -2px var(--sombra-de-papel);
+  }
+
+  /* Un trozo de papel rayado en el que se escribe. */
   .banco-ajuste textarea {
-    padding: var(--e2);
-    border: var(--trazo) solid var(--linea-firme);
-    border-radius: var(--radio);
-    background: var(--papel-hundido);
+    inline-size: 100%;
+    padding: 0 var(--e3);
+    border: 0;
+    border-radius: 0;
+    background:
+      repeating-linear-gradient(transparent 0 calc(1.75em - 1px), var(--linea) calc(1.75em - 1px) 1.75em)
+        local,
+      var(--papel-elevado);
+    box-shadow: 0 0 0 1px var(--sombra-leve);
     color: var(--tinta);
-    font: 1rem / 1.5 var(--letra-codigo);
+    font: 1rem / 1.75 var(--letra-codigo);
     resize: vertical;
   }
 
   .banco-ajuste__ayuda {
     color: var(--tinta-secundaria);
+    font-size: 0.9375rem;
   }
 
   .banco-ajuste__error {
-    padding-inline-start: var(--e2);
-    border-inline-start: var(--trazo-firme) solid var(--tinta);
     font-weight: var(--peso-fuerte);
   }
 
-  /* — El dibujo y lo que se cuenta a su lado ——————————————————————————— */
+  .banco-marco .lenguetas:has(+ .banco) {
+    margin-block-end: var(--e4);
+  }
 
-  .banco__mesa,
+  /* — La hoja desplegada ————————————————————————————————————————————————— */
+
+  .banco__hoja {
+    position: relative;
+    display: grid;
+    gap: var(--e4);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    align-self: start;
+    min-inline-size: 0;
+    padding: var(--hueco);
+    --hueco: var(--e4);
+    /* Lo que puede medir el dibujo para que la lámina entera quepa en una página. */
+    --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 17rem);
+    background: var(--papel-elevado);
+    box-shadow:
+      0 0 0 1px var(--sombra-leve),
+      0 2px 3px -1px var(--sombra-leve);
+  }
+
+  /* Pegada por el centro, las dos esquinas de abajo se despegan un poco y hacen sombra. */
+  .banco__hoja::before,
+  .banco__hoja::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block-end: 0.75rem;
+    inline-size: 44%;
+    block-size: 1.25rem;
+    box-shadow: 0 0.75rem 0.75rem var(--sombra-de-papel);
+  }
+
+  .banco__hoja::before {
+    inset-inline-start: 0.5rem;
+    rotate: -2deg;
+  }
+
+  .banco__hoja::after {
+    inset-inline-end: 0.5rem;
+    rotate: 2deg;
+  }
+
   .banco__historias,
-  .banco__historia,
-  .banco__lado {
+  .banco__historia {
     display: grid;
     gap: var(--e4);
     grid-template-columns: minmax(0, 1fr);
@@ -283,75 +273,120 @@
     isolation: isolate;
     container: vista / inline-size;
     min-inline-size: 0;
-    border-radius: var(--radio);
+    border-radius: 2px;
   }
 
   .banco__rotulo {
     font-weight: var(--peso-fuerte);
   }
 
-  .banco__relatos,
-  .banco__relato {
-    display: grid;
-    gap: var(--e3);
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
+  /*
+   * En un teléfono, el pie pasa a la página siguiente y el dibujo solo comparte la suya con la tira. Si hay dos
+   * historias, cada una va entera en su página.
+   */
+  @container banco (max-width: 24rem) {
+    .banco__hoja {
+      --alto-de-dibujo: calc(var(--caja-alto, 30rem) - 7.5rem);
+    }
+
+    .banco__hoja:has(> .banco__historias[data-dos]) {
+      break-inside: auto;
+    }
+
+    .banco__historia {
+      break-inside: avoid;
+    }
+  }
+
+  /* Dos historias se comparan de un vistazo: una en cada cara, y el pliegue las separa. */
+  @container banco (min-width: 28rem) {
+    .banco__historias[data-dos] {
+      position: relative;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--pliegue);
+      --pliegue: var(--e5);
+    }
+
+    /* Una raya de sombra y otra de luz, que se pierden al llegar a la tira. */
+    .banco__historias[data-dos]::before {
+      content: '';
+      position: absolute;
+      inset-block: calc(-1 * var(--hueco)) 0;
+      inset-inline-start: calc(50% - var(--pliegue) / 2);
+      inline-size: var(--pliegue);
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--sombra-leve) calc(50% - 1px),
+        var(--brillo-de-papel) 50%,
+        transparent
+      );
+      mask: linear-gradient(#000 80%, transparent);
+    }
+  }
+
+  @container banco (min-width: 34rem) {
+    .banco__hoja {
+      --hueco: var(--e5);
+    }
   }
 
   /*
-   * Con sitio, lo que ocurre y la ficha van a la derecha: crecen sin mover los mandos, que se quedan bajo el
-   * dibujo. Con dos historias, el dibujo necesita todo el ancho y cada una lleva su relato debajo.
+   * A doble página, lo que se lee va al margen y el dibujo se lleva el resto, salvo que haya dos historias, que
+   * necesitan todo el ancho.
    */
   @container banco (min-width: 46rem) {
-    .banco__mesa:not([data-dos]) {
-      grid-template-columns: minmax(0, 1fr) 17rem;
-      grid-template-rows: auto 1fr;
-      column-gap: var(--e6);
+    .banco:not([data-dos]) {
+      grid-template: 'cabeza hoja' auto 'pie hoja' 1fr 'suelo hoja' auto / 17rem minmax(0, 1fr);
     }
 
-    .banco__mesa:not([data-dos]) > .banco__lado {
-      grid-column: 2;
-      grid-row: 1 / span 2;
+    .banco:not([data-dos]) > .nota {
+      inset-block: auto 0;
+      inset-inline: 0 auto;
+      inline-size: 17rem;
     }
 
-    .banco__mesa[data-dos] .banco__narracion {
-      min-block-size: 6lh;
+    .banco__historias[data-dos] {
+      --pliegue: var(--e7);
     }
 
-    .banco__historias[data-dos],
-    .banco__mesa[data-dos] .banco__relatos {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--e6);
+    /* Cada relato, debajo de su dibujo: al primero le quita sitio la rueda. */
+    .banco[data-dos] .banco__relatos {
+      grid-template-columns: minmax(0, 1fr) calc((100% + 6.25rem - var(--e7)) / 2);
+      column-gap: var(--e7);
     }
   }
 
-  .banco [data-pieza] {
+  /* — Las piezas del dibujo ——————————————————————————————————————————————— */
+
+  :where(.banco [data-pieza]) {
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
 
-  /*
-   * Lo común a cualquier pieza, sea HTML o SVG. Un contorno no mueve nada de sitio. Cada vista puede decirlo a
-   * su manera con los mismos atributos.
-   */
-  .banco [data-pieza][data-cambiada] {
-    outline: var(--trazo) solid var(--acento);
-    outline-offset: 2px;
+  /* El valor que acaba de llegar conserva el color de los datos hasta el paso siguiente. */
+  :where(
+    .banco [data-cambiada][data-valor],
+    .banco [data-cambiada] > [data-valor],
+    .banco [data-cambiada]:not(:has([data-pieza])) [data-valor]
+  ):where(:not([data-en-camino])) {
+    color: var(--acento);
   }
 
-  .banco [data-pieza][data-vecina] {
-    outline: var(--trazo) dashed var(--acento);
-    outline-offset: 2px;
+  :where(.banco [data-pieza][data-vecina]) {
+    outline: 1.5px dotted var(--tinta-secundaria);
+    outline-offset: 3px;
   }
 
-  .banco [data-pieza]:is([data-senalada], [data-elegida]) {
-    outline: var(--trazo-firme) solid var(--acento);
-    outline-offset: 2px;
+  :where(.banco [data-pieza]:is([data-senalada], [data-elegida])) {
+    outline: 1.5px solid var(--tinta);
+    outline-offset: 3px;
   }
 
   .banco__encima {
-    z-index: 2;
     position: absolute;
+    /* Más que piezas puede haber en movimiento: los datos van por encima de todas. */
+    z-index: 1000;
     inset: 0;
     pointer-events: none;
   }
@@ -363,9 +398,9 @@
     inset-inline-start: 0;
     padding: 0.1em 0.45em;
     border-radius: 1em;
-    /* Un filo de papel, para que no se confunda con el texto que cruza. */
-    box-shadow: 0 0 0 3px var(--papel);
     background: var(--acento);
+    /* Un filo de papel, para que no se confunda con lo que cruza. */
+    box-shadow: 0 0 0 3px var(--papel-elevado);
     color: var(--sobre-acento);
     font-family: var(--letra-codigo);
     font-weight: var(--peso-fuerte);
@@ -373,51 +408,61 @@
     transform: translate(-50%, -50%);
   }
 
-  .banco__acciones {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e2);
-  }
+  /* — El pie de la lámina ————————————————————————————————————————————————— */
 
-  .banco__narracion {
+  .banco__pie {
     display: grid;
-    gap: var(--e2);
-    justify-items: start;
+    gap: var(--e4);
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .banco__leyenda {
+    display: grid;
+    gap: var(--e1);
     align-content: start;
-    /* Sitio para lo que suele ocupar: al avanzar, lo de debajo no sube ni baja. */
-    min-block-size: 9lh;
+    /* Dos renglones para lo que ocurre, las casillas que pueda haber y otros dos para lo que se añada. */
+    min-block-size: calc(4lh + var(--e4) + min(var(--casillas), 4) * 2.25rem);
   }
 
-  .banco__paso {
+  .banco__leyenda .casilla {
+    min-block-size: 2.25rem;
+  }
+
+  .banco__paso,
+  .banco__cierre {
     color: var(--tinta-secundaria);
-    font-variant-numeric: tabular-nums;
+    font-style: italic;
   }
 
-  .banco__relatos {
-    inline-size: 100%;
+  .banco__relatos,
+  .banco__relato {
+    display: grid;
+    gap: var(--e1);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
   }
 
   .banco__relato[data-en-espera] > p {
     color: var(--tinta-secundaria);
   }
 
-  .banco__cierre {
-    color: var(--tinta-secundaria);
+  .banco__acciones {
+    display: grid;
+    justify-items: start;
   }
 
-  .banco__aviso {
-    padding-inline-start: var(--e2);
-    border-inline-start: var(--trazo-firme) solid var(--acento);
-  }
+  /* — Al pie, lo que no puede fallar —————————————————————————————————————— */
 
   .banco__invariantes {
     display: grid;
     gap: var(--e1);
+    align-content: end;
+    padding-block-start: var(--e2);
     color: var(--tinta-secundaria);
-  }
-
-  .banco__sello {
-    font-weight: var(--peso-fuerte);
+    font-size: 0.9em;
+    /* El filete corto de las notas al pie. */
+    background: linear-gradient(var(--linea-firme) 0 0) 0 0 / 5rem 1px no-repeat;
   }
 
   .banco__sello::after {
@@ -426,213 +471,76 @@
 
   .banco__invariantes [data-roto] {
     color: var(--tinta);
-    text-decoration: underline wavy var(--acento);
+    font-weight: var(--peso-fuerte);
+    text-decoration: underline wavy 1px;
     text-underline-offset: 0.3em;
   }
 
-  /* — La ficha ——————————————————————————————————————————————————————— */
+  /* — La nota de una pieza ————————————————————————————————————————————————— */
 
-  .banco-ficha {
+  /* Encima de la lámina, que no crece: el texto que viene detrás no se mueve. */
+  .banco > .nota {
+    position: absolute;
+    z-index: 3;
+    inset-block-start: var(--arriba, 0);
+    inset-inline-end: 0;
+    inline-size: min(100%, 26rem);
+  }
+
+  .ficha {
     display: grid;
     gap: var(--e2);
     align-content: start;
-    padding-block-start: var(--e3);
-    border-block-start: var(--trazo-firme) solid var(--acento);
     overflow-wrap: anywhere;
   }
 
-  .banco-ficha__cabeza {
-    display: flex;
-    gap: var(--e2);
-    justify-content: space-between;
-    align-items: start;
-  }
-
-  .banco-ficha__cabeza .banco-boton {
-    margin: calc(-1 * var(--e2)) calc(-1 * var(--e3)) 0 0;
-  }
-
-  .banco-ficha__nombre,
-  .banco-ficha__rotulo {
+  .ficha__nombre {
+    font-size: 1.15em;
     font-weight: var(--peso-fuerte);
+    line-height: var(--interlinea-titulo);
   }
 
-  .banco-ficha__ingles {
+  .ficha__ingles {
     display: block;
     color: var(--tinta-secundaria);
-    font-weight: var(--peso-normal);
+    font-size: 0.85em;
     font-style: italic;
+    font-weight: var(--peso-normal);
   }
 
-  .banco-ficha__valor {
+  .ficha__valor {
     font-family: var(--letra-codigo);
   }
 
-  .banco-ficha__otra,
-  .banco-ficha__clase,
-  .banco-ficha__cifras dt {
+  .ficha__menor,
+  .ficha__cifras dt {
     color: var(--tinta-secundaria);
   }
 
-  .banco-ficha__cifras > div {
+  .ficha__menor {
+    font-style: italic;
+  }
+
+  .ficha__cifras > div {
     display: flex;
-    justify-content: space-between;
     gap: var(--e3);
+    justify-content: space-between;
   }
 
-  .banco-ficha__lista {
+  .ficha__lista {
     display: grid;
     gap: var(--e2);
   }
 
-  .banco-ficha__lista [data-encendida] {
-    background: var(--acento-suave);
-  }
-
-  .banco-ficha summary {
-    cursor: pointer;
-    padding-block: var(--e1);
-  }
-
-  /* — Los mandos —————————————————————————————————————————————————————— */
-
-  .banco-mandos {
-    --mando: 1.25rem;
-    align-self: start;
-    display: grid;
-    gap: var(--e2);
-  }
-
-  .banco-tiempo {
-    position: relative;
-    block-size: 2.75rem;
-    /* El mando llega a los extremos sin salirse. */
-    margin-inline: calc(var(--mando) / 2);
-    cursor: grab;
-    touch-action: pan-y;
-  }
-
-  .banco-tiempo:active {
-    cursor: grabbing;
-  }
-
-  .banco-tiempo[data-apagada] {
-    cursor: default;
-  }
-
-  /* El raíl y, encima, la parte que ya ha pasado. */
-  .banco-tiempo::before,
-  .banco-tiempo::after {
-    content: '';
-    position: absolute;
-    inset-block-start: calc(50% - 1px);
-    inset-inline-start: 0;
-    block-size: 2px;
-    background: var(--linea-firme);
-  }
-
-  .banco-tiempo::before {
-    inline-size: 100%;
-  }
-
-  .banco-tiempo::after {
-    inline-size: calc(100% * var(--avance, 0));
-    background: var(--acento);
-  }
-
-  .banco-tiempo[data-apagada]::before {
-    background: var(--linea);
-  }
-
-  .banco-tiempo__rayas > span {
-    position: absolute;
-    inset-block-start: calc(50% - 5px);
-    inline-size: 1px;
-    block-size: 10px;
-    margin-inline-start: -0.5px;
-    background: var(--linea-firme);
-  }
-
-  .banco-tiempo__rayas > [data-pasada] {
-    background: var(--acento);
-  }
-
-  /* Donde decidió el lector, la raya es más alta y gruesa. */
-  .banco-tiempo__rayas > [data-propia] {
-    inset-block-start: calc(50% - 10px);
-    inline-size: 3px;
-    block-size: 20px;
-    margin-inline-start: -1.5px;
-  }
-
-  /* El `input` recibe el foco y las teclas; el dedo lo atiende la línea entera. */
-  .banco-tiempo > input {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    margin: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .banco-tiempo__mando {
-    box-sizing: border-box;
-    position: absolute;
-    inset-block-start: calc(50% - var(--mando) / 2);
-    inset-inline-start: calc(100% * var(--avance, 0) - var(--mando) / 2);
-    inline-size: var(--mando);
-    block-size: var(--mando);
-    border: var(--trazo-firme) solid var(--acento);
-    border-radius: 50%;
-    background: var(--papel);
-  }
-
-  .banco-tiempo:hover:not([data-apagada]) > .banco-tiempo__mando {
-    background: var(--acento-suave);
-  }
-
-  .banco-tiempo > input:focus-visible + .banco-tiempo__mando {
-    outline: var(--trazo-firme) solid var(--foco);
-    outline-offset: 3px;
-  }
-
-  .banco-tiempo[data-apagada] > .banco-tiempo__mando {
-    border-color: var(--linea-firme);
+  .ficha__lista [data-encendida] {
     background: var(--papel-hundido);
   }
 
-  .banco-mandos__botones,
-  .banco-mandos__aparte {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e2);
-    align-items: center;
+  .ficha__quien {
+    display: block;
   }
 
-  .banco-mandos__aparte {
-    margin-inline-start: auto;
-  }
-
-  .banco-mandos__velocidad {
-    display: flex;
-    gap: var(--e2);
-    align-items: center;
-    min-block-size: 2.75rem;
-    color: var(--tinta-secundaria);
-  }
-
-  .banco-mandos__velocidad select {
-    min-block-size: 2.25rem;
-    padding-inline: var(--e2);
-    border: var(--trazo) solid var(--linea-firme);
-    border-radius: var(--radio);
-    background: var(--papel);
-    color: var(--tinta);
-    font: inherit;
-  }
-
-  /* — En papel y sin JavaScript ————————————————————————————————————————— */
+  /* — En papel y sin JavaScript ————————————————————————————————————————————— */
 
   .banco-fotogramas {
     display: none;
@@ -676,7 +584,10 @@
     break-inside: avoid;
   }
 
-  .banco-fotogramas p {
-    margin: 0;
+  .banco-fotogramas .casilla {
+    display: grid;
+    min-block-size: 0;
+    padding-block: var(--e1);
+    cursor: auto;
   }
 }

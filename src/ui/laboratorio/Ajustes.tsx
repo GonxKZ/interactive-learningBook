@@ -1,5 +1,6 @@
 /** Lo que se puede cambiar antes de empezar. Cada cambio vuelve al paso 0 con la configuración nueva. */
 import { useId, useState } from 'react';
+import { Aspa } from '../libro/papel/Casilla.tsx';
 import type { Ajuste } from './vista.ts';
 
 interface PropsDeAjuste<Configuracion, Suyo> {
@@ -24,20 +25,22 @@ function Elegir<Configuracion>({
   return (
     <fieldset className="banco-ajuste banco-ajuste--elegir">
       <legend>{ajuste.rotulo}</legend>
-      {ajuste.opciones.map(({ valor, rotulo }) => (
-        <label key={valor}>
-          <input
-            type="radio"
-            name={grupo}
-            value={valor}
-            checked={valor === actual}
-            onChange={() => {
-              alCambiar((suya) => ajuste.poner(suya, valor));
-            }}
-          />
-          <span>{rotulo}</span>
-        </label>
-      ))}
+      <span className="lenguetas">
+        {ajuste.opciones.map(({ valor, rotulo }) => (
+          <label key={valor} className="lengueta">
+            <input
+              type="radio"
+              name={grupo}
+              value={valor}
+              checked={valor === actual}
+              onChange={() => {
+                alCambiar((suya) => ajuste.poner(suya, valor));
+              }}
+            />
+            <span>{rotulo}</span>
+          </label>
+        ))}
+      </span>
       {ajuste.ayuda !== undefined && <p className="banco-ajuste__ayuda">{ajuste.ayuda}</p>}
     </fieldset>
   );
@@ -80,7 +83,7 @@ function Activar<Configuracion>({
 }: PropsDeAjuste<Configuracion, DeClase<Configuracion, 'activar'>>) {
   return (
     <div className="banco-ajuste banco-ajuste--activar">
-      <label>
+      <label className="casilla">
         <input
           type="checkbox"
           checked={ajuste.leer(configuracion)}
@@ -89,6 +92,7 @@ function Activar<Configuracion>({
             alCambiar((suya) => ajuste.poner(suya, valor));
           }}
         />
+        <Aspa />
         <span>{ajuste.rotulo}</span>
       </label>
       {ajuste.ayuda !== undefined && <p className="banco-ajuste__ayuda">{ajuste.ayuda}</p>}
@@ -143,7 +147,7 @@ function Texto<Configuracion>({
           {error}
         </p>
       )}
-      <button type="submit" className="banco-boton">
+      <button type="submit" className="toque">
         Empezar con esto
       </button>
       {ajuste.ayuda !== undefined && <p className="banco-ajuste__ayuda">{ajuste.ayuda}</p>}

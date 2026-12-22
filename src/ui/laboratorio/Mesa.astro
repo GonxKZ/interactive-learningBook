@@ -6,7 +6,8 @@
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import type { IdMotor } from '#dominio/compartido/identificadores.ts';
-import './banco.css';
+import papel from '../libro/papel/papel.css?inline';
+import estilos from './banco.css?inline';
 import { Banco } from './Banco.tsx';
 import { hojaDe } from './estilos.ts';
 import { Fotogramas } from './Fotogramas.tsx';
@@ -22,22 +23,24 @@ interface Props {
 }
 const { mesa, escena, escenas = [escena] } = Astro.props;
 const registrada = await cargarVista(mesa);
-const { prefijo, primera } = situar(Astro.locals, mesa);
-const hoja = primera ? await hojaDe(mesa) : null;
+// Una sin dibujar no cuenta: no enseña nada y no lleva hojas.
+const sitio = registrada === null ? null : situar(Astro.locals, mesa);
+const suya = sitio?.hojaSuya === true ? await hojaDe(mesa) : null;
+const hojas = [...(sitio?.hojaComun === true ? [papel, estilos] : []), ...(suya === null ? [] : [suya])];
 const respuestas = registrada === null ? {} : respuestasDe(registrada, escenas);
 const pintado =
   registrada === null
     ? ''
     : renderToString(createElement(Banco, { registrada, escena, escenas, respuestas }), {
-        identifierPrefix: prefijo,
+        identifierPrefix: sitio?.prefijo ?? '',
       });
 ---
 
-{hoja !== null && <style is:inline set:html={hoja} />}
-<figure class="banco-marco" data-mesa={mesa} data-escena={escena} data-sin-dibujo={registrada === null}>
+{hojas.length > 0 && <style is:inline set:html={hojas.join('\n')} />}
+<figure class="banco-marco" data-mesa={mesa} data-escena={escena} hidden={registrada === null}>
   {registrada !== null && (
     <>
-      <estratos-banco data-mesa={mesa} data-escena={escena} data-prefijo={prefijo}>
+      <estratos-banco data-mesa={mesa} data-escena={escena} data-prefijo={sitio?.prefijo}>
         <div data-isla set:html={pintado} />
         <script
           is:inline

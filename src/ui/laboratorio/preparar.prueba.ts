@@ -47,11 +47,12 @@ describe('lo que se decide al construir', () => {
 });
 
 describe('las simulaciones de una página', () => {
-  it('llevan cada una su prefijo, y la hoja de estilos solo la primera de cada mesa', () => {
+  it('llevan cada una su prefijo; la hoja común, solo la primera, y la suya, la primera de cada mesa', () => {
     const pagina = {};
-    expect(situar(pagina, 'ins-turno')).toEqual({ prefijo: 'banco-1-', primera: true });
-    expect(situar(pagina, 'ins-turno')).toEqual({ prefijo: 'banco-2-', primera: false });
-    expect(situar(pagina, 'lab01/cuenta')).toEqual({ prefijo: 'banco-3-', primera: true });
-    expect(situar({}, 'ins-turno')).toEqual({ prefijo: 'banco-1-', primera: true });
+    const hojas = (comun: boolean, suya: boolean) => ({ hojaComun: comun, hojaSuya: suya });
+    expect(situar(pagina, 'ins-turno')).toEqual({ prefijo: 'banco-1-', ...hojas(true, true) });
+    expect(situar(pagina, 'ins-turno')).toEqual({ prefijo: 'banco-2-', ...hojas(false, false) });
+    expect(situar(pagina, 'lab01/cuenta')).toEqual({ prefijo: 'banco-3-', ...hojas(false, true) });
+    expect(situar({}, 'ins-turno')).toEqual({ prefijo: 'banco-1-', ...hojas(true, true) });
   });
 });

@@ -1,0 +1,29 @@
+{
+  "id": "error-numerico/kahan-que-resiste",
+  "huella": "cd99f4759244191751e6ec60e8e1a14a275d8262b5d5e7dd3c212808d5eae84f",
+  "huellas": {
+    "manifiesto": "5b9a41f95c99c8055c495d2292fb83f6c55d3efe88a967390a873a551fb12256",
+    "archivos": [
+      {
+        "nombre": "kahan.c",
+        "huella": "d1ed6cb0420a8378b90b3fbf31ce634c37b59bf8da8fda21fd7b69ac0c7b6c18"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:50:47.813Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -ffast-math kahan.c -o kahan -lm && ./kahan",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "volatile en t:            1087937.0000\nvolatile en t y llegado:  1000000.0625\n",
+      "errores": ""
+    }
+  ]
+}

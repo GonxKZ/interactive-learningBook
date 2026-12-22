@@ -1,0 +1,38 @@
+{
+  "id": "error-numerico/gpu",
+  "huella": "8621fff4a4ba634d83e0074e3d90196d37abea0066fa6fa27c13a79d8d3e26d0",
+  "huellas": {
+    "manifiesto": "3e9fe9aa147428442ae956a7e1a7668923cbcb2b494450e4bbab1ce6d94b35fe",
+    "archivos": [
+      {
+        "nombre": "suma.cu",
+        "huella": "86ee654029f1902691230246238617426949ce73855ca49e5023995ba0a44d6d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:46:33.920Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "normal",
+      "orden": "nvcc -std=c++20 -arch=sm_89 suma.cu -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x * x - 1: 0.0016006671\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-fma",
+      "orden": "nvcc -std=c++20 -arch=sm_89 --fmad=false suma.cu -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x * x - 1: 0.0016006231\n",
+      "errores": ""
+    }
+  ]
+}

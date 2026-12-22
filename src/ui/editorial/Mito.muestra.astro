@@ -1,0 +1,22 @@
+---
+/**
+ * Un mito entero, con el resultado de un programa que se ha ejecutado de verdad. El texto es de prueba: el
+ * mito 10 lo escribe el capítulo que lo desmiente.
+ */
+import { libroDePrueba } from '../../../pruebas/editorial/libro.ts';
+import { evidenciaDelRepositorio } from '../../../pruebas/editorial/mito.ts';
+import Editorial from './Editorial.astro';
+import Mito from './Mito.astro';
+---
+
+<section class="muestra-editorial" aria-labelledby="muestra-mito">
+  <h2 id="muestra-mito">Un mito</h2>
+  <Editorial
+    libro={libroDePrueba}
+    evidencia={evidenciaDelRepositorio}
+    capitulo="ambito-y-vida"
+    terminos="incrustados"
+  >
+    <Mito n={10} />
+  </Editorial>
+</section>

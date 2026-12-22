@@ -11,14 +11,14 @@ describe('las fichas que necesita una ficha', () => {
 
   it('un término lleva las obras que cita', () => {
     expect(dependenciasDe(libroDePrueba, ['termino:vida-util'])).toEqual([
-      'recurso:07-spec-2024-wg14-c23-n3220',
+      'recurso:04-especificacion-2024-wg14-c23-n3220',
       'recurso:07-spec-2023-wg21-cpp23-n4950',
     ]);
   });
 
   it('una obra no necesita nada más, y lo que ya se pidió no se repite', () => {
     expect(
-      dependenciasDe(libroDePrueba, ['recurso:07-spec-2024-wg14-c23-n3220', 'termino:vida-util']),
+      dependenciasDe(libroDePrueba, ['recurso:04-especificacion-2024-wg14-c23-n3220', 'termino:vida-util']),
     ).toEqual(['recurso:07-spec-2023-wg21-cpp23-n4950']);
   });
 });

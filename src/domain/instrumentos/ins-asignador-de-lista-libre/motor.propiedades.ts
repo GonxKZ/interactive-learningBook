@@ -1,8 +1,9 @@
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
+import { terminar } from '../../laboratorios/nucleo/_pruebas/terminar.ts';
 import { mesaDelAsignador } from './instrumento.ts';
-import type { Estado, Politica } from './motor.ts';
+import type { Politica } from './motor.ts';
 import { motor, redondear } from './motor.ts';
 
 const letra = fc.constantFrom(...Array.from('abcdefgh'));
@@ -20,14 +21,6 @@ probarAccionesDelLector(
 );
 
 const politica = fc.constantFrom<Politica>('primero', 'primero-por-direccion', 'siguiente', 'mejor', 'peor');
-
-function terminar(estado: Estado): Estado {
-  let actual = estado;
-  for (let accion = motor.siguiente(actual); accion !== null; accion = motor.siguiente(actual)) {
-    actual = motor.reducir(actual, accion).estado;
-  }
-  return actual;
-}
 
 /** Un asignador que solo sabe qué intervalos están ocupados. */
 type Referencia = Map<string, { readonly en: number; readonly mide: number }>;
@@ -51,7 +44,7 @@ test.prop([politica, fc.array(fc.tuple(letra, fc.integer({ min: 0, max: 200 })),
     for (const [nombre, bytes] of cosas) {
       const vivo = vivos.has(nombre);
       const habiaSitio = cabe(vivos, terreno, redondear(bytes));
-      estado = terminar({
+      estado = terminar(motor, {
         ...estado,
         programa: [vivo ? { tipo: 'liberar', nombre } : { tipo: 'pedir', nombre, bytes }],
       });
@@ -68,7 +61,7 @@ test.prop([politica, fc.array(fc.tuple(letra, fc.integer({ min: 0, max: 200 })),
       vivos.set(nombre, { en: puesto.en, mide: puesto.mide });
     }
     for (const nombre of vivos.keys()) {
-      estado = terminar({ ...estado, programa: [{ tipo: 'liberar', nombre }] });
+      estado = terminar(motor, { ...estado, programa: [{ tipo: 'liberar', nombre }] });
     }
     expect(estado.bloques).toEqual([{ en: 8, mide: terreno - 16, de: null, anteriorOcupado: true }]);
     expect(estado.lista).toEqual([8]);

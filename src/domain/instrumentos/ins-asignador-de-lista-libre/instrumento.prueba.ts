@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { terminar } from '../../laboratorios/nucleo/_pruebas/terminar.ts';
 import { mesaDelAsignador as MESA, programa } from './instrumento.ts';
 import type { Configuracion, Estado } from './motor.ts';
 import { motor } from './motor.ts';
@@ -8,13 +9,10 @@ interface Final {
   readonly terminada: boolean;
 }
 
-function final(configuracion: Configuracion): Final {
-  let estado = motor.iniciar(configuracion);
-  for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
-    estado = motor.reducir(estado, accion).estado;
-  }
-  return { estado, terminada: true };
-}
+const final = (configuracion: Configuracion): Final => ({
+  estado: terminar(motor, motor.iniciar(configuracion)),
+  terminada: true,
+});
 
 /** Lo que el lector lee como respuesta buena, y su explicación. Sin finales, los de la propia escena. */
 function respuesta(id: string, ...otros: readonly Final[]) {
@@ -39,8 +37,9 @@ function respuesta(id: string, ...otros: readonly Final[]) {
 const con = (escrito: string, cambios: Partial<Configuracion> = {}): Final =>
   final({ politica: 'primero', funde: true, terreno: 512, programa: programa(escrito), ...cambios });
 
-const CABE = con('a=100');
-const NO_CABE = con('a=100 b=2000');
+// Son funciones para que el motor solo trabaje dentro de una prueba, y no al cargar este archivo.
+const cabe = (): Final => con('a=100');
+const noCabe = (): Final => con('a=100 b=2000');
 
 describe('las respuestas de cada escena', () => {
   it('con un bloque vivo entre medias quedan dos huecos', () => {
@@ -62,7 +61,7 @@ describe('las respuestas de cada escena', () => {
     expect(opcion).toBe('Tres');
     expect(explicacion).toContain('Sin juntar quedan 3 huecos y 336 bytes libres');
     expect(explicacion).toContain('le sobran 128 bytes');
-    expect(respuesta('sin-juntar', CABE, CABE).opcion).toBe('Uno');
+    expect(respuesta('sin-juntar', cabe(), cabe()).opcion).toBe('Uno');
   });
 
   it('el primer ajuste pierde con dos peticiones y el mejor, con tres', () => {
@@ -75,7 +74,7 @@ describe('las respuestas de cada escena', () => {
 
   it('distingue si se quedan sin sitio las dos, una o ninguna', () => {
     const de = (una: Final, otra: Final) => respuesta('donde-gana-el-mejor', una, otra).opcion;
-    const leidas = [de(CABE, CABE), de(NO_CABE, CABE), de(CABE, NO_CABE), de(NO_CABE, NO_CABE)];
+    const leidas = [de(cabe(), cabe()), de(noCabe(), cabe()), de(cabe(), noCabe()), de(noCabe(), noCabe())];
     expect(new Set(leidas).size).toBe(4);
     expect(leidas).not.toContain(undefined);
   });

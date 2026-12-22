@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { terminar } from '../../laboratorios/nucleo/_pruebas/terminar.ts';
 import { mesaDeLaCima as MESA, programa } from './instrumento.ts';
 import type { Configuracion, Estado } from './motor.ts';
 import { motor } from './motor.ts';
@@ -8,13 +9,10 @@ interface Final {
   readonly terminada: boolean;
 }
 
-function final(configuracion: Configuracion): Final {
-  let estado = motor.iniciar(configuracion);
-  for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
-    estado = motor.reducir(estado, accion).estado;
-  }
-  return { estado, terminada: true };
-}
+const final = (configuracion: Configuracion): Final => ({
+  estado: terminar(motor, motor.iniciar(configuracion)),
+  terminada: true,
+});
 
 /** Lo que el lector lee como respuesta buena, y su explicación. Sin finales, los de la propia escena. */
 function respuesta(id: string, ...otros: readonly Final[]) {
@@ -39,8 +37,9 @@ function respuesta(id: string, ...otros: readonly Final[]) {
 const con = (escrito: string): Final => final({ programa: programa(escrito) });
 
 const LLENO = 'a=60000 b=60000 c=60000 d=60000';
-const BAJA = con(`${LLENO} -a -b -c -d`);
-const NO_BAJA = con(LLENO);
+// Son funciones para que el motor solo trabaje dentro de una prueba, y no al cargar este archivo.
+const baja = (): Final => con(`${LLENO} -a -b -c -d`);
+const noBaja = (): Final => con(LLENO);
 
 describe('las respuestas de cada escena', () => {
   it('sin free(malloc(1)), lo que queda arriba son las tablas de la caché', () => {
@@ -50,11 +49,11 @@ describe('las respuestas de cada escena', () => {
   });
 
   it.each([
-    [/^El bloque `d`/u, NO_BAJA],
-    [/^El bloque `p`/u, con('z=1 -z p=40 -p')],
-    [/^Nada/u, final({ programa: [] })],
+    [/^El bloque `d`/u, noBaja],
+    [/^El bloque `p`/u, () => con('z=1 -z p=40 -p')],
+    [/^Nada/u, () => final({ programa: [] })],
   ])('%s, si acabara de otra manera', (opcion, sin) => {
-    expect(respuesta('una-linea-de-mas', sin, BAJA).opcion).toMatch(opcion);
+    expect(respuesta('una-linea-de-mas', sin(), baja()).opcion).toMatch(opcion);
   });
 
   it('liberar en un orden o en otro deja el mismo montón, con distintas llamadas', () => {
@@ -67,8 +66,8 @@ describe('las respuestas de cada escena', () => {
   });
 
   it('gana la que acabe más abajo', () => {
-    expect(respuesta('de-arriba-abajo', BAJA, NO_BAJA).opcion).toBe('La que libera desde abajo');
-    expect(respuesta('de-arriba-abajo', NO_BAJA, BAJA).opcion).toBe('La que libera desde arriba');
+    expect(respuesta('de-arriba-abajo', baja(), noBaja()).opcion).toBe('La que libera desde abajo');
+    expect(respuesta('de-arriba-abajo', noBaja(), baja()).opcion).toBe('La que libera desde arriba');
   });
 
   it('con un bloque vivo encima, malloc_trim deja solo las dos páginas de las puntas', () => {
@@ -81,7 +80,7 @@ describe('las respuestas de cada escena', () => {
   it('sin malloc_trim, detrás de los cuatro sigue estando toda la memoria', () => {
     const sinRecortar = con(`z=1 -z ${LLENO} e=1000 -a -b -c -d`);
     expect(respuesta('uno-vivo-arriba', sinRecortar).opcion).toMatch(/^Sí, toda/u);
-    expect(respuesta('uno-vivo-arriba', NO_BAJA).opcion).toMatch(/^No/u);
+    expect(respuesta('uno-vivo-arriba', noBaja()).opcion).toMatch(/^No/u);
   });
 
   it('la segunda vez, los doscientos mil bytes se quedan en el montón', () => {

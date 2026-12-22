@@ -1,6 +1,7 @@
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
+import { terminar } from '../../laboratorios/nucleo/_pruebas/terminar.ts';
 import { mesaDeLaCima } from './instrumento.ts';
 import type { Estado, Operacion } from './motor.ts';
 import { motor } from './motor.ts';
@@ -21,13 +22,8 @@ probarAccionesDelLector(
   ),
 );
 
-function hacer(estado: Estado, operacion: Operacion): Estado {
-  let actual: Estado = { ...estado, programa: [operacion] };
-  for (let accion = motor.siguiente(actual); accion !== null; accion = motor.siguiente(actual)) {
-    actual = motor.reducir(actual, accion).estado;
-  }
-  return actual;
-}
+const hacer = (estado: Estado, operacion: Operacion): Estado =>
+  terminar(motor, { ...estado, programa: [operacion] });
 
 test.prop([fc.array(fc.tuple(letra, fc.integer({ min: 0, max: 200_000 })), { maxLength: 30 })])(
   'liberarlo todo y llamar a malloc_trim deja como mucho las páginas de lo que guarda la caché',

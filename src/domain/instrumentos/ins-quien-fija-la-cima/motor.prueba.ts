@@ -1,21 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { terminar } from '../../laboratorios/nucleo/_pruebas/terminar.ts';
 import { programa } from './instrumento.ts';
 import type { Accion, Estado } from './motor.ts';
 import { cimaEn, motor } from './motor.ts';
 
-const VACIO = motor.iniciar({ programa: [] });
+/** Una función, para que el motor solo trabaje dentro de una prueba, y no al cargar este archivo. */
+const vacio = (): Estado => motor.iniciar({ programa: [] });
 
-/** Da pasos hasta que no queda nada a medias. */
-function terminar(estado: Estado): Estado {
-  let actual = estado;
-  for (let accion = motor.siguiente(actual); accion !== null; accion = motor.siguiente(actual)) {
-    actual = motor.reducir(actual, accion).estado;
-  }
-  return actual;
-}
-
-const con = (escrito: string, antes = VACIO): Estado => terminar({ ...antes, programa: programa(escrito) });
+const con = (escrito: string, antes = vacio()): Estado =>
+  terminar(motor, { ...antes, programa: programa(escrito) });
 
 const paginas = ({ presentes }: Estado): number =>
   presentes.reduce((total, { desde, hasta }) => total + hasta - desde, 0);
@@ -70,7 +64,7 @@ describe('hace lo mismo que el malloc de glibc', () => {
     const todas = trazas(paso);
     expect(todas).toHaveLength(cuantas);
     for (const traza of todas) {
-      let estado = VACIO;
+      let estado = vacio();
       const nuestra = traza.map((linea) => {
         const orden = linea.split(' ')[0] ?? '';
         estado = con(orden, estado);
@@ -207,39 +201,41 @@ describe('lo que hace el lector', () => {
   });
 
   it('tiene que esperar a que acabe lo que está a medias', () => {
-    const { estado } = motor.reducir(VACIO, { tipo: 'pedir', bytes: 5 });
+    const { estado } = motor.reducir(vacio(), { tipo: 'pedir', bytes: 5 });
     expect(motor.reducir(estado, { tipo: 'recortar' }).estado).toBe(estado);
     expect(cuenta(estado, { tipo: 'liberar', nombre: 'a' })).toContain('a medias');
   });
 
   it.each([-1, 0.5, 33_554_433])('no puede pedir %d bytes', (bytes) => {
-    expect(motor.reducir(VACIO, { tipo: 'pedir', bytes }).estado).toBe(VACIO);
-    expect(cuenta(VACIO, { tipo: 'pedir', bytes })).toContain('entre 0 y 33\u202F554\u202F432');
+    const estado = vacio();
+    expect(motor.reducir(estado, { tipo: 'pedir', bytes }).estado).toBe(estado);
+    expect(cuenta(estado, { tipo: 'pedir', bytes })).toContain('entre 0 y 33\u202F554\u202F432');
   });
 
   it('puede pedir 0 bytes y 32 MiB', () => {
-    expect(terminar(motor.reducir(VACIO, { tipo: 'pedir', bytes: 0 }).estado).trozos).toHaveLength(1);
-    expect(terminar(motor.reducir(VACIO, { tipo: 'pedir', bytes: 33_554_432 }).estado).aparte).toHaveLength(
+    expect(terminar(motor, motor.reducir(vacio(), { tipo: 'pedir', bytes: 0 }).estado).trozos).toHaveLength(
       1,
     );
+    expect(
+      terminar(motor, motor.reducir(vacio(), { tipo: 'pedir', bytes: 33_554_432 }).estado).aparte,
+    ).toHaveLength(1);
   });
 
   it('se entera de que no hay nada que liberar o de que no quedan letras', () => {
     const lleno = con(Array.from('abcdefghijklmnopqrstuvwxyz', (letra) => `${letra}=1`).join(' '));
     expect(cuenta(con('a=1 -a'), { tipo: 'liberar', nombre: 'a' })).toContain('no tiene ningún bloque');
     expect(cuenta(lleno, { tipo: 'pedir', bytes: 1 })).toContain('por cada letra');
-    expect(cuenta(VACIO, { tipo: 'paso' })).toContain('ha terminado');
+    expect(cuenta(vacio(), { tipo: 'paso' })).toContain('ha terminado');
   });
 });
 
 /** Lo que se lee en cada paso de `escrito`, después de haber hecho `antes`. */
 function relato(antes: string, escrito: string): readonly string[] {
-  let estado: Estado = { ...(antes === '' ? VACIO : con(antes)), programa: programa(escrito) };
   const leido: string[] = [];
-  for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
+  const desde: Estado = { ...(antes === '' ? vacio() : con(antes)), programa: programa(escrito) };
+  terminar(motor, desde, (accion, estado) => {
     leido.push(`${motor.describir(accion, estado)}. ${cuenta(estado, accion)}`);
-    ({ estado } = motor.reducir(estado, accion));
-  }
+  });
   return leido.map((texto) => texto.replaceAll('\u202F', '_'));
 }
 
@@ -305,9 +301,9 @@ describe('cómo lo cuenta', () => {
   });
 
   it('llama lector a quien actúa por su cuenta', () => {
-    expect(motor.describir({ tipo: 'pedir', bytes: 1 }, VACIO)).toBe('El lector pide 1 byte');
-    expect(motor.describir({ tipo: 'recortar' }, VACIO)).toBe('El lector llama a `malloc_trim(0)`');
-    expect(motor.describir({ tipo: 'paso' }, VACIO)).toBe('No queda nada por hacer');
+    expect(motor.describir({ tipo: 'pedir', bytes: 1 }, vacio())).toBe('El lector pide 1 byte');
+    expect(motor.describir({ tipo: 'recortar' }, vacio())).toBe('El lector llama a `malloc_trim(0)`');
+    expect(motor.describir({ tipo: 'paso' }, vacio())).toBe('No queda nada por hacer');
   });
 });
 
@@ -349,7 +345,7 @@ describe('las piezas', () => {
   it.each(['trozo-1', 'aparte-z', 'memoria/otra', 'umbrales/otro', 'a-medias', 'nada'])(
     'no existe «%s»',
     (id) => {
-      expect(ver(VACIO, id)).toBeNull();
+      expect(ver(vacio(), id)).toBeNull();
     },
   );
 });

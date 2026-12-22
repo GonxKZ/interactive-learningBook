@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { terminar } from '../../laboratorios/nucleo/_pruebas/terminar.ts';
 import { programa } from './instrumento.ts';
 import type { Accion, Configuracion, Estado, Politica } from './motor.ts';
 import { motor, pintar, redondear } from './motor.ts';
@@ -13,17 +14,8 @@ const sinPrograma = (politica: Politica, terreno: number, funde = true): Configu
   programa: [],
 });
 
-/** Da pasos hasta que no queda nada a medias. */
-function terminar(estado: Estado): Estado {
-  let actual = estado;
-  for (let accion = motor.siguiente(actual); accion !== null; accion = motor.siguiente(actual)) {
-    actual = motor.reducir(actual, accion).estado;
-  }
-  return actual;
-}
-
 const con = (politica: Politica, terreno: number, escrito: string, funde = true): Estado =>
-  terminar(motor.iniciar({ ...sinPrograma(politica, terreno, funde), programa: programa(escrito) }));
+  terminar(motor, motor.iniciar({ ...sinPrograma(politica, terreno, funde), programa: programa(escrito) }));
 
 /** Los pasos que guardó la evidencia de un ejemplo de este capítulo. */
 function pasosDe(ejemplo: string): readonly Record<'id' | 'salida' | 'errores', string>[] {
@@ -91,7 +83,7 @@ describe('hace lo mismo que asignador.c', () => {
       }
       vivos += 1;
       const antes = estado.sinSitio.length;
-      estado = terminar({ ...estado, programa: programa(orden) });
+      estado = terminar(motor, { ...estado, programa: programa(orden) });
       expect(`${orden} ${enUnaLinea(pintar(estado))}`).toBe(`${orden} ${enUnaLinea(dibujo)}`);
       expect(estado.sinSitio.length > antes).toBe(partes['no'] !== undefined);
       miradas += 1;
@@ -115,7 +107,7 @@ describe('cómo se busca', () => {
   /** Los huecos que se miran al hacer la última cosa de `escrito`. */
   function mirados(politica: Politica, antes: string, pide: string): number {
     const estado = con(politica, 496, antes);
-    return terminar({ ...estado, programa: programa(pide) }).mirados - estado.mirados;
+    return terminar(motor, { ...estado, programa: programa(pide) }).mirados - estado.mirados;
   }
   const dosHuecos = 'a=230 b=24 c=160 d=24 -a -c';
 
@@ -179,10 +171,10 @@ describe('lo que hace el lector', () => {
 
   it('puede pedir 0 bytes y todos los del terreno', () => {
     const estado = con('primero', 512, 'a=10');
-    expect(terminar(hacer(estado, { tipo: 'pedir', bytes: 0 }).estado).bloques[1]).toMatchObject({
+    expect(terminar(motor, hacer(estado, { tipo: 'pedir', bytes: 0 }).estado).bloques[1]).toMatchObject({
       mide: 32,
     });
-    expect(terminar(hacer(estado, { tipo: 'pedir', bytes: 512 }).estado).sinSitio).toEqual(['b']);
+    expect(terminar(motor, hacer(estado, { tipo: 'pedir', bytes: 512 }).estado).sinSitio).toEqual(['b']);
   });
 
   it('se entera de que liberar dos veces es comportamiento indefinido', () => {
@@ -209,12 +201,11 @@ describe('lo que hace el lector', () => {
 describe('cómo lo cuenta', () => {
   /** Lo que se lee y cómo se llama cada paso, desde el principio hasta que acaba `escrito`. */
   function relato(politica: Politica, terreno: number, antes: string, escrito: string, funde = true) {
-    let estado: Estado = { ...con(politica, terreno, antes, funde), programa: programa(escrito) };
     const leido: string[] = [];
-    for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
+    const desde: Estado = { ...con(politica, terreno, antes, funde), programa: programa(escrito) };
+    terminar(motor, desde, (accion, estado) => {
       leido.push(`${motor.describir(accion, estado)}. ${cuenta(estado, accion)}`);
-      ({ estado } = motor.reducir(estado, accion));
-    }
+    });
     return leido;
   }
 
@@ -267,8 +258,9 @@ describe('cómo lo cuenta', () => {
 });
 
 describe('las piezas', () => {
-  const estado = con('primero-por-direccion', 496, 'a=230 b=24 c=160 d=24 -a');
-  const ver = (id: string, de = estado) => motor.examinar(de, id);
+  /** Una función, para que el motor solo trabaje dentro de una prueba, y no al cargar este archivo. */
+  const unHueco = (): Estado => con('primero-por-direccion', 496, 'a=230 b=24 c=160 d=24 -a');
+  const ver = (id: string, de = unHueco()) => motor.examinar(de, id);
 
   it('la etiqueta suma el tamaño y las dos marcas, como en bytes.c', () => {
     expect(ver('bloque-8/etiqueta')?.valor).toBe('242');
@@ -335,7 +327,7 @@ describe('las piezas', () => {
   });
 
   it('mientras se libera un bloque, sigue marcado como ocupado', () => {
-    const inicio = { ...estado, programa: programa('-b') };
+    const inicio = { ...unHueco(), programa: programa('-b') };
     const despues = motor.reducir(inicio, { tipo: 'paso' }).estado;
     expect(ver('bloque-248', despues)?.explicacion).toContain('Se está liberando');
     expect(ver('peticion', despues)).toMatchObject({

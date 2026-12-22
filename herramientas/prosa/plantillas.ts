@@ -4,7 +4,7 @@
  * su sitio y ninguna regla lo mira.
  */
 import type { Pieza } from '#dominio/prosa/documento.ts';
-import ts from 'typescript';
+import type ts from 'typescript';
 import { alinear } from './alinear.ts';
 import { piezasDeMarcado } from './piezas.ts';
 

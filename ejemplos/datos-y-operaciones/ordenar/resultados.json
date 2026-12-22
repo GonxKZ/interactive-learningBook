@@ -1,0 +1,29 @@
+{
+  "id": "datos-y-operaciones/ordenar",
+  "huella": "9bda696c6e09b3a765a7253acb2babfdce28aaa7595570677b2483ef626f6537",
+  "huellas": {
+    "manifiesto": "e30454fa5266738c3c72fb9e84b5ddf7d4ab1d9cefe108680ea35bb29d2e05b0",
+    "archivos": [
+      {
+        "nombre": "ordenar.c",
+        "huella": "817c052384ce5e53ab6a31860e31ec7299bc1bd9e52adbdeabe388bd3c74be4b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:37:24.584Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra ordenar.c -o ordenar && ./ordenar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por x: 2 3 1\npor edad: 3 1 2\n",
+      "errores": ""
+    }
+  ]
+}

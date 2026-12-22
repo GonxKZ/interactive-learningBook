@@ -1,0 +1,29 @@
+{
+  "id": "datos-y-operaciones/diez-millones",
+  "huella": "68dfb1d8618990eaab96d4c6fd5184eca10821b8e9ea25d4ea7b0676a3c5823b",
+  "huellas": {
+    "manifiesto": "230c1ae8aceaca4d32200328b9c4fdda5a98184bfdd5f529a8cb64312f4754be",
+    "archivos": [
+      {
+        "nombre": "ordenar.c",
+        "huella": "e2944460d4e3c4bb86a487e56319d223c2c9188c219a8aa57d4498b14327393a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:10:47.930Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 ordenar.c -o ordenar && taskset -c 2 ./ordenar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "qsort de la biblioteca    1.52 s\nla nuestra, con puntero   1.35 s\nla nuestra, en línea      0.83 s\n",
+      "errores": ""
+    }
+  ]
+}

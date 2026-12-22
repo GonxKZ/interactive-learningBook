@@ -1,0 +1,594 @@
+Este programa pide 1 GiB de una vez con `mmap`. Antes y después mira dos números que el <T id="nucleo-del-sistema-operativo">núcleo del sistema operativo</T> lleva de él. `VmSize` cuenta las direcciones que tiene, y `VmRSS`, la memoria de verdad que hay detrás de ellas.
+
+<Codigo ejemplo="fallos-de-pagina/un-gibibyte" archivo="pedir.c" resalta="31-32,36" />
+
+Al empezar tiene 2 MiB de direcciones y algo más de 1 MiB de RAM. Pedir el gigabyte ha tardado 7 microsegundos.
+
+<Predice
+  id="donde-esta-el-gibibyte"
+  pregunta="Nada más pedirlo, `VmSize` ha subido 1024 MiB. ¿Cuánto vale `VmRSS`?"
+  ejemplo="fallos-de-pagina/un-gibibyte"
+  paso="ejecutar"
+>
+  <Opcion salida="con 1 GiB pedido           VmSize  1026 MiB   VmRSS 1026 MiB">1026 MiB, porque esa memoria ya es del programa</Opcion>
+  <Opcion salida="con 1 GiB pedido           VmSize  1026 MiB   VmRSS  514 MiB">La mitad, porque el sistema va dando la memoria poco a poco</Opcion>
+  <Opcion salida="con 1 GiB pedido           VmSize  1026 MiB   VmRSS    2 MiB">2 MiB, casi lo mismo que antes</Opcion>
+  <Respuesta>
+
+El gigabyte no está todavía en ninguna parte.
+
+<Salida ejemplo="fallos-de-pagina/un-gibibyte" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Los 7 microsegundos ya daban una pista. Más abajo vas a ver que estrenar una página cuesta en esta máquina unos 2 microsegundos, y en 1 GiB hay 262 144. Preparar el gigabyte entero habría llevado medio segundo.
+
+Mira la tercera línea. Entre la segunda y la tercera, el programa ha escrito un byte en cada página de los primeros 100 MiB, y `VmRSS` ha subido justo 100. En ese bucle no hay ninguna llamada al sistema. Hay un `p[i] = 1` y nada más, y sin embargo alguien ha ido poniendo memoria debajo, página a página, a medida que hacía falta.
+
+## Una escritura que se queda a medias
+
+<Desarrolla tema="viaje-de-un-fallo" />
+
+En <C id="traducir-direcciones">Traducir una dirección a mano</C> bajaste por las tablas hasta una entrada con su marco. Ahora la bajada va a acabar en una entrada vacía. Esto es lo que ocurre cuando el bucle hace su primer `p[0] = 1`.
+
+1. La <T id="mmu">MMU</T> busca la página en la <T id="tlb">TLB</T> y no está. Baja por las tablas y encuentra una entrada con el bit de presente a cero.
+2. El procesador no puede terminar la instrucción, así que la deja como si no hubiera empezado. Apunta en el registro CR2 la dirección que ha fallado y prepara un código que dice qué se intentaba hacer. Después pasa a modo privilegiado y salta a una función del núcleo del sistema operativo <F id="intel-2026-sdm-vol3a" en="§5.7 y §7.15, interrupción 14" />.
+3. El núcleo lee la dirección y mira en sus notas a quién pertenece. Está dentro del gigabyte que concedió hace un momento, y ese gigabyte se puede escribir. Todo en orden.
+4. Coge un <T id="marco-de-pagina">marco de página</T> libre, lo llena de ceros y escribe su número en la entrada que estaba vacía, con permiso para leer y escribir.
+5. Vuelve. El procesador repite la misma instrucción desde el principio, y esta vez la traducción existe.
+
+A la <T id="excepcion-del-procesador">excepción</T> del segundo paso se la llama <Define id="fallo-de-pagina">fallo de página</Define>. El nombre viene de que el circuito no ha podido hacer su trabajo, y no dice nada de si el programa ha hecho algo mal. En este caso no ha hecho nada mal. Tampoco se ha enterado, porque para él `p[0] = 1` es una instrucción que ha tardado un poco más que las otras.
+
+<Lamina id="lam-viaje-de-un-fallo-de-pagina" />
+
+El cuarto paso tiene un detalle que parece un gasto inútil. El programa iba a escribir encima, y aun así el núcleo borra antes los 4096 bytes. Lo hace porque ese marco pudo ser de otro proceso hasta hace un momento, y si llegara sin borrar se podrían leer en él los datos del dueño anterior <F id="03-libro-2023-ostep-23-vm-complete" en="§23.1, p. 7" />.
+
+Que la instrucción se repita entera es la pieza que hace posible todo lo demás. El núcleo no tiene que entender qué quería hacer el programa ni terminarlo por él. Arregla la tabla y le deja intentarlo otra vez.
+
+## Las notas que dicen de quién es cada dirección
+
+<Desarrolla tema="regiones-del-proceso" />
+
+En el tercer paso el núcleo ha consultado algo que no son las tablas. Las tablas dicen qué páginas tienen marco *ahora*, y en ellas una página que aún no se ha estrenado y una que no es de nadie se ven igual, como un cero. Para distinguirlas, el núcleo guarda aparte una lista de las regiones del proceso.
+
+Cada región es un tramo de direcciones seguidas con los mismos permisos y el mismo origen, y en Linux se llama VMA, *virtual memory area* <F id="03-guia_curso-2009-duarte-kernel-mm" en="tercer y cuarto párrafos" />. Son las líneas de `/proc/self/maps` que leíste en <C id="memoria-virtual">Un espacio de direcciones para cada uno</C>. Cuando el programa llama a `mmap`, el núcleo añade una región a la lista y vuelve. Apuntar «desde aquí hasta aquí, leer y escribir, sin archivo» cuesta lo mismo para un megabyte que para un terabyte, y de ahí los 7 microsegundos.
+
+Las regiones son lo prometido y las tablas, lo que ya se ha dado. El fallo de página es el momento en que se comparan.
+
+<Comparativa titulo="Qué hace Linux con un fallo de página">
+
+| Qué dice la región | Qué hay en la entrada de la tabla | Qué hace el núcleo |
+|---|---|---|
+| No hay región en esa dirección | Nada | Envía `SIGSEGV`, con el motivo `SEGV_MAPERR` |
+| La hay, y no permite ese acceso | Cualquier cosa | Envía `SIGSEGV`, con el motivo `SEGV_ACCERR` |
+| Lo permite, y no hay archivo detrás | Nada | Pone un marco lleno de ceros |
+| Lo permite, y es parte de un archivo | Nada | Pone el marco del archivo, y si no está en la RAM lo lee antes |
+| Lo permite | En qué sitio del disco se guardó | Trae la página del <T id="espacio-de-intercambio" adelanto="el espacio del disco donde se guardan páginas que no caben en la RAM">espacio de intercambio</T> |
+| Permite escribir | Un marco, pero de solo lectura | Hace una copia para este proceso, o le devuelve el permiso |
+
+</Comparativa>
+
+Solo las dos primeras filas son errores del programa. Con ellas acaba en la <T id="senal">señal</T> que ya conoces, y el resto del capítulo son las otras cuatro.
+
+La primera fila tiene una excepción que usas todos los días. La pila empieza pequeña y crece cuando una función necesita más sitio, sin que nadie llame a `mmap`. Esta función necesita 1 MiB para su array, y la región de la pila mide 132 KiB cuando empieza el programa.
+
+<Codigo ejemplo="fallos-de-pagina/la-pila-crece" archivo="crecer.c" resalta="14-15" />
+
+`VmStk` es lo que mide la región de la pila. La línea del `__asm__` no hace nada, y está para que el compilador no quite un array que nadie lee.
+
+<Predice
+  id="la-pila-al-volver"
+  pregunta="Al entrar en `bajar`, la región pasa de 132 a 1028 KiB. ¿Cuánto mide cuando `bajar` ha terminado?"
+  ejemplo="fallos-de-pagina/la-pila-crece"
+  paso="ejecutar"
+>
+  <Opcion salida="al volver              la región de la pila mide  132 KiB">132 KiB, porque el array ya no existe</Opcion>
+  <Opcion salida="al volver              la región de la pila mide 1032 KiB">Lo mismo o un poco más, 1032 KiB</Opcion>
+  <Opcion salida="al volver              la región de la pila mide    4 KiB">Una página, la única que se está usando</Opcion>
+  <Respuesta>
+
+La región crece sola y no encoge.
+
+<Salida ejemplo="fallos-de-pagina/la-pila-crece" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+La región de la pila está marcada para crecer hacia abajo <F id="03-especificacion-2025-man-man2_mmap" en="MAP_GROWSDOWN" />. Cuando un fallo cae por debajo de ella, el núcleo la alarga hasta allí y sigue como si la dirección hubiera sido suya siempre. Tiene un tope, que se ve con `ulimit -s` y <Epi c="observacion">aquí es de 8 MiB</Epi>. Pasado el tope, es la primera fila sin excepciones. Al volver de la función nadie avisa al núcleo. El programa solo ha cambiado el valor de un registro, el puntero de pila, y las páginas se quedan con lo que tuvieran.
+
+<Laboratorio id="lab03" escena="fallos/escribir-donde-no-hay-nada" />
+
+## El marco llega cuando se toca
+
+<Desarrolla tema="paginacion-por-demanda" />
+
+Dar cada marco la primera vez que se usa su página se llama <Define id="paginacion-por-demanda">paginación por demanda</Define>. Vamos a verla fallo a fallo, con un programa que pide mil páginas y las recorre cuatro veces.
+
+<Codigo ejemplo="fallos-de-pagina/contar-fallos" archivo="contar.c" />
+
+Hay tres cosas nuevas que leer.
+
+`mmap` devuelve la dirección donde empieza la región. Como no sabe qué vas a guardar allí, la devuelve como `void *`, la dirección de algo sin tipo. Aquí se guarda en un `char *`, que es una dirección de bytes, y con eso C ya sabe contar. `p[i * 4096]` es el byte que está `i * 4096` posiciones más allá del primero, o sea, el primer byte de la página `i`. El `volatile` obliga al compilador a hacer todas las lecturas y escrituras que ve, aunque le parezcan inútiles.
+
+<Diseccion id="dis-tocar-cada-pagina" />
+
+`getrusage` pregunta al núcleo cuánto ha gastado el proceso hasta ahora. Contesta rellenando una estructura, y `ru_minflt` es el campo que cuenta los fallos que se han resuelto sin leer del disco <F id="03-especificacion-2025-man-man2_getrusage" en="ru_minflt" />. Se pregunta antes y después de cada vuelta y se resta.
+
+`madvise` con `MADV_NOHUGEPAGE` pide que no se usen páginas de 2 MiB, que cambiarían la cuenta y tienen su capítulo, <C id="paginas-enormes">Páginas enormes</C>.
+
+La primera vuelta lee un byte de cada página y provoca mil fallos. La segunda vuelve a leerlos y no provoca ninguno, porque las traducciones ya están puestas. La tercera escribe.
+
+<Predice
+  id="fallos-al-escribir"
+  pregunta="Todas las páginas se han leído ya dos veces. ¿Cuántos fallos provoca escribir en ellas?"
+  ejemplo="fallos-de-pagina/contar-fallos"
+  paso="ejecutar"
+>
+  <Opcion salida="escribir              0 fallos">Ninguno, porque las mil páginas ya están puestas</Opcion>
+  <Opcion salida="escribir              1 fallos">Uno, el de la primera escritura</Opcion>
+  <Opcion salida="escribir           1000 fallos">Otros mil</Opcion>
+  <Respuesta>
+
+Otros mil, y solo después de eso se acaban.
+
+<Salida ejemplo="fallos-de-pagina/contar-fallos" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Así que al leer se puso algo en la tabla, porque la segunda vuelta no falló, y ese algo no servía para escribir.
+
+La escritura que ha fallado mil veces es una sola instrucción del procesador. Aquí está en una función aparte, con lo que genera el compilador debajo.
+
+<RayosX id="rx-fallos-de-una-region-nueva" />
+
+## La misma página de ceros para todos
+
+<Desarrolla tema="pagina-de-ceros" />
+
+Una región recién pedida tiene que leerse como si estuviera llena de ceros. Para eso no hace falta gastar un marco por página. Linux tiene un marco lleno de ceros que no cambia nunca, y cuando un proceso lee una página que no ha estrenado, pone en su entrada el número de ese marco, sin permiso para escribir <F id="03-guia_curso-2024-mit-61810-l-pgfaults" en="«zero fill on demand»" />. Las mil entradas llevan al mismo sitio.
+
+Este programa lee 100 MiB y luego escribe en ellos, y en cada paso mira cuánta memoria tiene detrás.
+
+<Codigo ejemplo="fallos-de-pagina/leer-no-ocupa" archivo="ceros.c" resalta="23,26" />
+
+<Salida ejemplo="fallos-de-pagina/leer-no-ocupa" paso="ejecutar" />
+
+Ha leído las 25 600 páginas, todas valían cero y no ha gastado ni un marco. (Han crecido las tablas, que son 200 KiB y no entran en esta cuenta.) Con la primera escritura en cada página, la MMU encuentra una entrada presente y sin permiso, y hay otro fallo. El núcleo mira la región, ve que se puede escribir, coge un marco libre, lo llena de ceros y lo pone en lugar del compartido. Es la última fila de la tabla de antes.
+
+Un programa que pide un array enorme y usa cuatro posiciones paga por cuatro páginas. Uno que lo recorre leyendo, por ninguna. Y si vas a escribir en todo, la lectura previa solo ha servido para fallar dos veces.
+
+<Laboratorio id="lab03" escena="fallos/el-cero-compartido" />
+
+## Con disco y sin disco
+
+<Desarrolla tema="menor-y-mayor" />
+
+Todos los fallos que hemos contado se resuelven con cosas que están en la RAM, un marco libre o la página de ceros. A esos se los llama *fallos menores*. Si para resolverlo hay que esperar a que algo llegue del disco, el fallo es *mayor*, y `getrusage` lo cuenta en otro campo, `ru_majflt` <F id="03-especificacion-2025-man-man2_getrusage" en="ru_majflt" />.
+
+Para contarlos no hace falta escribir un programa. `/usr/bin/time` ejecuta el que le digas y, con las letras `%R` y `%F`, escribe los fallos menores y los mayores que ha tenido. Se lo pedimos con el programa más corto que hay en C.
+
+<Codigo ejemplo="fallos-de-pagina/programa-vacio" archivo="nada.c" />
+
+<Predice
+  id="programa-vacio"
+  pregunta="Este programa no hace nada. ¿Cuántos fallos menores tiene?"
+  ejemplo="fallos-de-pagina/programa-vacio"
+  paso="ejecutar"
+>
+  <Opcion salida="0 fallos menores, 0 fallos mayores">Ninguno, porque no toca la memoria</Opcion>
+  <Opcion salida="2 fallos menores, 0 fallos mayores">Dos, el de su código y el de su pila</Opcion>
+  <Opcion salida="74 fallos menores, 0 fallos mayores">74</Opcion>
+  <Respuesta>
+
+Setenta y cuatro, antes de haber hecho nada.
+
+<Salida ejemplo="fallos-de-pagina/programa-vacio" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Arrancar un programa también es paginación por demanda. El núcleo no copia el ejecutable a la memoria. Añade las regiones del archivo y salta a la primera instrucción, que falla porque su página no está puesta. Detrás vienen la pila, los datos y, sobre todo, el enlazador dinámico y la biblioteca de C, que se cargan antes de llegar a `main` y van estrenando páginas por el camino. Ninguno es mayor porque esos archivos ya estaban en la RAM. El ejecutable lo acababa de escribir el compilador, y la biblioteca de C la usa casi todo lo que está en marcha.
+
+«Menor» habla del disco y engaña sobre el precio. Escribir por primera vez en cada página de 100 MiB costó 2,03 microsegundos por página, y volver a escribir en ellas, 0,02. Es cien veces más. Entrar en el núcleo, buscar la región, conseguir un marco y borrar 4096 bytes no sale gratis, y un programa que pide y suelta memoria sin parar puede pasarse el rato en eso.
+
+## Copiar solo cuando alguien escribe
+
+<Desarrolla tema="copia-en-escritura" />
+
+Ya puedes entender `fork`. En <C id="procesos">Un programa en marcha</C> viste que crea un proceso igual al que la llama, con las mismas variables y los mismos valores, y que desde ese momento cada uno cambia las suyas sin que el otro lo note. Con un proceso de 100 MiB, la manera evidente de conseguirlo es copiar los 100 MiB.
+
+La mayoría de las veces sería tirar el trabajo. Un intérprete de órdenes hace `fork` para lanzar un programa, y lo primero que hace el hijo es `exec`, que cambia toda su memoria por la del programa nuevo. Copiar todo para borrarlo un momento después era lo que hacía lentos los primeros `fork`.
+
+El núcleo puede prometer la copia y no hacerla. Le da al hijo sus propias tablas con los mismos números de marco, y en las dos, en la del padre y en la del hijo, quita el permiso de escribir. Mientras los dos lean, un solo ejemplar vale para ambos. Cuando uno escribe, la MMU encuentra una entrada de solo lectura y hay un fallo. El núcleo mira la región, que sí permite escribir, y de ahí deduce que el permiso lo quitó él. Entonces copia esa página en un marco nuevo, se lo pone al que ha escrito, con permiso, y repite la instrucción. A esto se le llama <Define id="copia-en-escritura">copia en escritura</Define>, o copia al escribir, en inglés *copy-on-write* <F id="03-libro-2025-xv6-riscv-rev5" en="§5.3" />.
+
+<Secuencia id="sec-fork-y-la-primera-escritura" />
+
+La idea es bastante anterior a Linux. La usaba VMS en los VAX, y venía por lo menos de TENEX, un sistema para el PDP-10 de principios de los setenta <F id="03-libro-2023-ostep-23-vm-complete" en="§23.1, p. 8" />.
+
+El programa que viene lo mide. `recorrer` toca una vez cada una de las 25 600 páginas, para leer o para escribir, y cuenta los fallos y el tiempo.
+
+<Codigo ejemplo="fallos-de-pagina/copiar-al-escribir" archivo="copia.c" region="recorrer" />
+
+El padre escribe en todas y después se divide.
+
+<Codigo ejemplo="fallos-de-pagina/copiar-al-escribir" archivo="copia.c" region="fork" />
+
+El hijo lee las 25 600 páginas con 3 fallos, los de alguna variable suya. Los datos del padre los tiene delante sin haber copiado nada. Luego escribe y tiene 25 600, a 3,05 microsegundos cada uno, porque ahora sí hay que copiar los 4096 bytes. Después termina, y sus marcos quedan libres. Solo entonces empieza a escribir el padre, que está otra vez solo.
+
+<Predice
+  id="el-padre-despues"
+  pregunta="El hijo ya no existe y nadie más usa esas páginas. ¿Qué le pasa al padre al escribir en ellas?"
+  ejemplo="fallos-de-pagina/copiar-al-escribir"
+  paso="ejecutar"
+>
+  <Opcion salida="el padre escribe                        0 fallos   0.02 µs por página">Nada, porque las páginas vuelven a ser solo suyas</Opcion>
+  <Opcion salida="el padre escribe                    25600 fallos   3.05 µs por página">Falla en todas y las copia, igual que el hijo</Opcion>
+  <Opcion salida="el padre escribe                    25600 fallos   1.00 µs por página">Falla en todas, y cada fallo cuesta un tercio que los del hijo</Opcion>
+  <Respuesta>
+
+Los fallos siguen ahí. Lo que ya no hay es copia.
+
+<Salida ejemplo="fallos-de-pagina/copiar-al-escribir" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Cuando el hijo murió, nadie fue a la tabla del padre a devolver los permisos. Habría que recorrer 25 600 entradas por si acaso. Se quedan como estaban y se arreglan al tocarlas. Para eso, el núcleo lleva apuntado cuántos usan cada marco. En el fallo del padre mira la cuenta, ve que es el único, y en vez de copiar enciende el bit de escritura y vuelve. De los 3 microsegundos se ahorra los que cuesta conseguir otro marco y llenarlo.
+
+Vuelve ahora al principio de <C id="memoria-virtual">Un espacio de direcciones para cada uno</C>. El hijo escribió un 2 en `x`, y la `x` del padre siguió valiendo 1 en la misma dirección. Entre medias hubo un fallo de página que copió 4096 bytes para que cambiaran 4.
+
+Juega con pocas páginas y dos procesos. Fíjate en qué cambia en la tabla de cada uno y en cuántos usan cada marco.
+
+<Instrumento id="ins-contador-de-fallos" escena="fork-y-escribir" />
+
+El mismo mecanismo sirve para los archivos. Una proyección privada de un archivo, con `MAP_PRIVATE`, empieza usando los mismos marcos que tiene el núcleo con el contenido del archivo. Al escribir en ella se copia la página, y el archivo no cambia.
+
+<Codigo ejemplo="fallos-de-pagina/archivo-y-privada" archivo="privada.c" resalta="10-11" />
+
+<Salida ejemplo="fallos-de-pagina/archivo-y-privada" paso="ejecutar" />
+
+Es como están puestos los datos de cualquier programa. Los valores iniciales de sus variables se leen del ejecutable, y la primera vez que cambia una, su página deja de ser la del archivo.
+
+<Laboratorio id="lab03" escena="fallos/fork-sin-copiar" />
+
+## Lo que sigue costando `fork`
+
+<Desarrolla tema="fork-barato" />
+
+Con la copia en escritura, `fork` no copia los datos, pero tiene que copiar las tablas. El hijo necesita las suyas, y en las del padre hay que quitar un permiso en cada entrada. Ese trabajo crece con las páginas que tenga puestas el padre. Este programa escribe en unos cuantos MiB, hace `fork` once veces y se queda con la mediana de lo que ha tardado la llamada. El hijo termina sin hacer nada.
+
+<Codigo ejemplo="fallos-de-pagina/fork-segun-tamano" archivo="fork.c" resalta="36,38" />
+
+<Predice
+  id="fork-de-un-gibibyte"
+  pregunta="Con el padre recién empezado, `fork` tarda 80 µs. ¿Cuánto tarda si antes ha escrito en 1 GiB?"
+  ejemplo="fallos-de-pagina/fork-segun-tamano"
+  paso="ejecutar"
+>
+  <Opcion salida="        1024 MiB              80 µs">Los mismos 80 µs, porque no se copia nada</Opcion>
+  <Opcion salida="        1024 MiB             300 µs">Unos 300 µs</Opcion>
+  <Opcion salida="        1024 MiB           30686 µs">Unos 30 milisegundos, casi cuatrocientas veces más</Opcion>
+  <Respuesta>
+
+Treinta milisegundos para crear un proceso que no va a hacer nada.
+
+<Salida ejemplo="fallos-de-pagina/fork-segun-tamano" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Copiar además los datos, al precio que pagaba antes el hijo, habría llevado 0,8 segundos. Pero treinta milisegundos son mucho tiempo para un programa que tiene que contestar a alguien. La última fila menos la primera, repartida entre las 262 144 páginas, sale a unos 0,12 microsegundos por página.
+
+<Ecuacion id="ec-lo-que-tarda-fork" />
+
+En 2019, cuatro investigadores contaron que Chrome sufría retrasos de hasta 100 milisegundos en `fork`, y que había aplicaciones de Node.js que se quedaban paradas segundos enteros antes de poder lanzar otro programa <F id="03-paper-2019-baumann-fork-2019" en="§4, p. 3" />. Para lanzar programas existe `posix_spawn`, que crea el proceso y le pone el programa de una vez, sin pasar por la copia. En sus medidas tardaba siempre alrededor de medio milisegundo, tuviera el tamaño que tuviera el padre.
+
+El otro caso en que `fork` deja de ser barato es el que has visto con el hijo. Si después los dos siguen vivos y uno escribe en todo, acaban copiadas todas las páginas, y además se ha pagado un fallo por cada una.
+
+Y hay un gasto que no se ve en ninguna de estas medidas. Al quitar el permiso de escribir en las páginas del padre, las copias que tenga la TLB dejan de valer, y hay que invalidarlas en todos los núcleos donde esté corriendo algún hilo suyo, como en <C id="tlb">Una caché para las traducciones</C>.
+
+## Mientras llega el disco
+
+<Desarrolla tema="fallo-mayor" />
+
+Pon que la página está en un archivo y que ese archivo no está en la RAM. El núcleo encuentra la región, ve de qué archivo es y de qué parte, coge un marco y pide al disco que lo llene. A partir de ahí hay que esperar. En esta máquina, que tiene un disco rápido, son unos 20 microsegundos, y en ese tiempo un núcleo del procesador da decenas de miles de ciclos.
+
+No tiene sentido esperar mirando. El núcleo del sistema operativo marca el proceso como bloqueado y le da el procesador a otro, con el mismo <T id="cambio-de-contexto">cambio de contexto</T> de siempre. Cuando el disco termina, avisa con una <T id="interrupcion">interrupción</T>. El núcleo apunta el marco en la tabla y pone el proceso otra vez en la cola, y cuando le toque el turno repetirá la instrucción que falló <F id="03-libro-2023-ostep-21-vm-beyondphys" en="§21.3, p. 5" />.
+
+<Secuencia id="sec-fallo-mayor" />
+
+Para medirlo hace falta un archivo grande que el núcleo no tenga en la RAM. El programa usa uno de los tipos de letra del sistema, lo proyecta con `mmap` y lee un byte de cada una de sus primeras 2560 páginas. Con `posix_fadvise` le pide antes al núcleo que olvide lo que tenga de ese archivo.
+
+<Codigo ejemplo="fallos-de-pagina/archivo-sin-cache" archivo="leer.c" resalta="19-20,24,37-41" />
+
+`MADV_RANDOM` le dice al núcleo que las lecturas van a ir sin orden, y que no le va a servir de nada adelantarse <F id="03-especificacion-2025-man-man2_madvise" en="MADV_RANDOM" />. Con ese consejo, cada página que falta es una lectura del disco. Son 2560 fallos mayores y 57,9 milisegundos, unos 23 microsegundos por fallo. La última medida repite la primera sin el consejo.
+
+<Predice
+  id="mayores-de-verdad"
+  pregunta="El archivo vuelve a estar fuera de la RAM, y ahora el núcleo puede hacer lo que quiera. ¿Cuántos fallos mayores hay al leer las 2560 páginas en orden?"
+  ejemplo="fallos-de-pagina/archivo-sin-cache"
+  paso="ejecutar"
+>
+  <Opcion salida="del disco, como siempre               0 menores 2560 mayores    57.90 ms">2560, uno por página, porque hay que leerlas todas del disco</Opcion>
+  <Opcion salida="del disco, como siempre               0 menores 1280 mayores    30.00 ms">Más o menos la mitad</Opcion>
+  <Opcion salida="del disco, como siempre              83 menores    1 mayores     9.06 ms">Uno</Opcion>
+  <Respuesta>
+
+Uno, y todo el recorrido tarda seis veces menos.
+
+<Salida ejemplo="fallos-de-pagina/archivo-sin-cache" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Después del primer fallo, el núcleo supone que vas a seguir leyendo hacia delante y pide al disco bastante más de lo que ha hecho falta. Cuando el programa llega a esas páginas ya están en la RAM, y el fallo es menor. A eso se le llama *lectura adelantada*, y la verás en <C id="archivos-en-memoria">Archivos en la memoria</C>.
+
+La fila del medio esconde otro atajo. Con el archivo ya en la RAM no hay 2560 fallos menores. Hay 160, uno cada dieciséis páginas. Ya que ha entrado, el núcleo rellena también las entradas de las páginas de alrededor que tenga a mano.
+
+<Laboratorio id="lab03" escena="fallos/el-archivo-ya-estaba" />
+
+## Tres respuestas a cuánta memoria usa
+
+<Desarrolla tema="reservar-comprometer-residir" />
+
+Si pides 1 GiB y no lo tocas, el gigabyte existe en algunos sentidos y en otros no. Conviene tener un nombre para cada uno, porque cada herramienta cuenta una cosa y los números no se parecen.
+
+- Las direcciones *reservadas* son las que están en alguna región. Es lo que cuenta `VmSize`. No dicen nada de la RAM.
+- La <Define id="memoria-comprometida">memoria comprometida</Define> es la que el núcleo ha prometido poner si el programa llega a escribir en ella. Una región privada en la que se puede escribir cuenta entera, se haya tocado o no. Una de solo lectura no cuenta, porque o es un archivo, que se puede volver a leer, o son ceros <F id="03-especificacion-2025-kdoc-mm_overcommit_accounting" en="«How It Works»" />.
+- La <Define id="memoria-residente">memoria residente</Define> son las páginas que tienen un marco ahora. Es `VmRSS`.
+
+Linux da el total comprometido de toda la máquina en una línea de `/proc/meminfo`, `Committed_AS` <F id="03-especificacion-2025-man-man5_proc_meminfo" en="Committed_AS" />, y ahí se mezcla lo de todos los procesos. Para contar solo lo nuestro, este programa suma sus regiones en `/proc/self/smaps`, que es como `maps` pero con más detalle. Las que cuentan como promesa llevan la marca `ac` <F id="03-especificacion-2025-man-man5_proc_pid_smaps" en="VmFlags" />.
+
+<Codigo ejemplo="fallos-de-pagina/tres-cuentas" archivo="cuentas.c" region="contar" />
+
+Después pide dos regiones, `a` y `b`, y va anotando las tres cantidades en cada paso.
+
+<Codigo ejemplo="fallos-de-pagina/tres-cuentas" archivo="cuentas.c" region="pasos" />
+
+`PROT_NONE` significa que no se puede ni leer. `mprotect` cambia los permisos de una parte de una región, y `MADV_DONTNEED` le dice al núcleo que puede quedarse con los marcos. Antes de mirar la salida, intenta rellenar tú la tabla. Son siete filas y tres columnas.
+
+<Salida ejemplo="fallos-de-pagina/tres-cuentas" paso="ejecutar" />
+
+Cada columna se mueve por un motivo distinto. La primera cambia con `mmap` y `munmap`. La segunda, con los permisos, y por eso sube 512 MiB en un `mprotect` que no ha pedido ni una dirección nueva. La tercera, al tocar las páginas y al decir que ya no hacen falta.
+
+La penúltima fila es la que más confunde. `MADV_DONTNEED` ha soltado los 100 MiB de marcos y no ha cambiado la promesa. El programa puede volver a escribir ahí cuando quiera, y recibirá páginas llenas de ceros <F id="03-especificacion-2025-man-man2_madvise" en="MADV_DONTNEED" />.
+
+<RayosX id="rx-reservar-comprometer-residir" />
+
+En las instrucciones no queda rastro de nada de esto. Las cuatro operaciones son tres llamadas a la biblioteca y una escritura corriente. Lo que cambia está en las notas del núcleo.
+
+Reservar sin comprometer parece inútil y se usa mucho. Quien va a necesitar un array que crece puede apartar 64 GiB de direcciones seguidas con `PROT_NONE` y dar permisos a trozos, según haga falta, sin tener que mudarlo nunca. Cuál de las tres cantidades hay que mirar para saber si un programa gasta demasiado se decide en <C id="medir-la-memoria">Cuánta memoria usa esto</C>.
+
+<Laboratorio id="lab03" escena="fallos/reservar-no-es-tener" />
+
+## Una página puesta para fallar
+
+<Desarrolla tema="paginas-de-guarda" />
+
+Hasta aquí, los fallos servían para dar algo. También se pueden provocar a propósito para enterarse de un error. Este programa pide dos páginas, le quita todos los permisos a la segunda y escribe en un array que empieza en la primera, sin comprobar el final.
+
+<Codigo ejemplo="fallos-de-pagina/pagina-de-guarda" archivo="guarda.c" resalta="7,11" />
+
+<Salida ejemplo="fallos-de-pagina/pagina-de-guarda" paso="pasarse" />
+
+Muere en el byte 4096, en la primera escritura que se sale. En la tabla de antes es la segunda fila, hay una región y no permite ese acceso. La página prohibida se llama *página de guarda*, y ha convertido un error que habría estropeado otra cosa en silencio en uno que se para donde está. No gasta ningún marco, porque nunca llega a tener uno.
+
+Solo vigila los límites de página. Si el array midiera 4000 bytes, pasarse por 50 no lo notaría nadie.
+
+Donde más se usa es debajo de las pilas. La del primer hilo crece sola, pero la de cualquier otro es un trozo de memoria de tamaño fijo que la biblioteca de C pide con `mmap`. Si un hilo se mete en una recursión sin fin, su pila llega al final del trozo y sigue bajando por lo que haya después. Con `strace` se ve qué pide glibc al crear un hilo.
+
+<Codigo ejemplo="fallos-de-pagina/pagina-de-guarda" archivo="pila.c" resalta="11" />
+
+<Salida ejemplo="fallos-de-pagina/pagina-de-guarda" paso="pila-de-un-hilo" />
+
+Pide 8 392 704 bytes, que son 8 MiB y una página más. Esa página es la de abajo del todo, y en ella pone la guarda. <Epi c="implementacion">La glibc de esta máquina, la 2.43, usa una orden reciente, `MADV_GUARD_INSTALL`</Epi>, que está en Linux desde la versión 6.13 y sale más barata que `mprotect`, porque no hay que partir la región en dos <F id="03-especificacion-2025-man-man2_madvise" en="MADV_GUARD_INSTALL" />.
+
+Una función con un array local muy grande puede saltarse la guarda de un paso. Si baja el puntero de pila 100 000 bytes de golpe y escribe al fondo, no toca la página prohibida y cae más allá. Los compiladores saben evitarlo tocando la pila página a página al entrar en la función. En GCC es la opción `-fstack-clash-protection`, y <Epi c="implementacion">en el GCC de Ubuntu viene puesta</Epi>.
+
+## Un programa que atiende sus propios fallos
+
+<Desarrolla tema="fallos-atendidos-por-el-programa" />
+
+Si la gracia de un fallo está en que alguien puede hacer lo que quiera antes de que la instrucción se repita, ese alguien podría ser el propio programa. Linux lo permite con `userfaultfd`. Se le entrega una región, y desde entonces, cuando falta una página de ella, el núcleo no la pone. Deja parado al hilo que ha tropezado y manda un aviso por un descriptor, como si fuera un archivo <F id="03-especificacion-2025-kdoc-admin_mm_userfaultfd" en="«Design»" />. Otro hilo lo lee, prepara el contenido y se lo entrega.
+
+Este es ese otro hilo.
+
+<Codigo ejemplo="fallos-de-pagina/atender-a-mano" archivo="atender.c" region="atender" />
+
+`read` lo deja dormido hasta que hay un fallo. Cuando llega, calcula de qué página es, escribe en un búfer lo que esa página va a decir y se lo da al núcleo con `UFFDIO_COPY`, que la coloca y despierta al que esperaba. El programa principal lee las páginas 3, 9 y otra vez la 3, sin haber escrito en ninguna.
+
+<Salida ejemplo="fallos-de-pagina/atender-a-mano" paso="ejecutar" />
+
+Ha leído un texto que un momento antes no existía. La tercera lectura no avisa a nadie, porque la página ya estaba puesta.
+
+Con esto se puede mudar una máquina virtual de un ordenador a otro sin apagarla. QEMU la pone en marcha en el ordenador nuevo cuando todavía falta casi toda su memoria. Cada vez que toca una página que no ha llegado hay un fallo, y el hilo que lo atiende la pide por la red al ordenador viejo <F id="03-especificacion-2025-kdoc-admin_mm_userfaultfd" en="«QEMU/KVM»" />.
+
+Un programa corriente tiene que pedirlo con `UFFD_USER_MODE_ONLY`, que solo avisa de los fallos ocurridos en modo usuario. Poder dejar parado al núcleo a mitad de una operación, justo cuando toca una dirección del programa, es demasiado útil para quien ataca <F id="03-especificacion-2025-kdoc-admin_sysctl_vm" en="unprivileged_userfaultfd" />.
+
+## Prometer más de lo que hay
+
+<Desarrolla tema="sobrecompromiso" />
+
+La máquina del libro tiene 32 GB de RAM y 8 de espacio de intercambio. Este programa pide 40 GiB de una vez y después 200, de diez en diez, sin tocar nada.
+
+<Codigo ejemplo="fallos-de-pagina/prometer-de-mas" archivo="prometer.c" />
+
+`gib << 30` son `gib` por 2³⁰, los bytes de esos gibibytes. `mmap` devuelve `MAP_FAILED` si no le conceden la petición.
+
+<Predice
+  id="cuarenta-o-doscientos"
+  pregunta="¿Qué contesta el sistema?"
+  ejemplo="fallos-de-pagina/prometer-de-mas"
+  paso="ejecutar"
+>
+  <Opcion salida="de 10 en 10 GiB: 30 GiB concedidos">Niega los 40, y de diez en diez concede solo los que caben en la RAM</Opcion>
+  <Opcion salida="de 10 en 10 GiB: 200 GiB concedidos">Niega los 40 y concede los 200</Opcion>
+  <Opcion salida="40 GiB de una vez: concedidos">Lo concede todo, porque ninguna de esas páginas se ha tocado</Opcion>
+  <Respuesta>
+
+Cinco veces lo que acababa de negar.
+
+<Salida ejemplo="fallos-de-pagina/prometer-de-mas" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+A comprometer más memoria de la que hay se le llama <Define id="sobrecompromiso">sobrecompromiso</Define>, en inglés *overcommit*. Sale bien casi siempre, porque los programas piden mucho más de lo que usan. El programa del principio pidió un gigabyte y ocupó 102 MiB. Y sin sobrecompromiso, un proceso que ocupara más de la mitad de la memoria no podría hacer `fork` ni para lanzar `ls`, porque el sistema tendría que contar con que el hijo escribiera en todas las páginas <F id="03-paper-2019-baumann-fork-2019" en="§4, p. 3" />.
+
+Linux deja elegir cuánto se arriesga, con un número en `/proc/sys/vm/overcommit_memory` <F id="03-especificacion-2025-kdoc-admin_sysctl_vm" en="overcommit_memory" />.
+
+<Comparativa titulo="Los tres modos de overcommit_memory">
+
+| Valor | Qué se concede | Qué pasa con el programa de antes |
+|---|---|---|
+| 0, el que viene puesto | Cada petición se compara, ella sola, con toda la RAM más el espacio de intercambio. Si es mayor, se niega | Lo que has visto |
+| 1 | Todo | Se conceden los 240 GiB |
+| 2 | Lo comprometido entre todos los procesos no puede pasar del espacio de intercambio más un porcentaje de la RAM, el 50 % si no se cambia | El tope serían 23 GiB. Se niegan los 40, y de diez en diez caben dos como mucho |
+
+</Comparativa>
+
+En el modo 0 cada petición se mira por separado y nadie suma las anteriores. Por eso caben veinte de diez y no cabe una de cuarenta. La última columna de las otras dos filas la he deducido de la documentación. Para probarla hay que cambiar un ajuste de toda la máquina.
+
+Con `malloc` pasa lo mismo. Es la función de C que pide memoria y da su dirección, o `NULL` si no la hay, y la verás entera en <C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C>. Por debajo acaba en `mmap` o en otra llamada parecida, y hereda sus promesas. En el modo 0, que `malloc` dé una dirección no quiere decir que haya memoria. Y que casi nunca dé `NULL` no quiere decir que no pueda darlo. Una petición desmesurada se niega también en este modo, y en el 2 se niega en cuanto se llega al tope.
+
+Cuando la promesa no se puede cumplir, el programa se entera en el peor sitio. Ha pasado por `mmap`, ha comprobado el resultado, y el fallo llega en un `p[i] = 1`, que no tiene manera de devolver un error. Si el núcleo no consigue un marco ni echando páginas de otros, mata a un proceso para recuperar los suyos, y puede no ser el que ha escrito <F id="03-paper-2019-baumann-fork-2019" en="§4, p. 3" />.
+
+## Quién tiene la página
+
+<Desarrolla tema="otros-nucleos" />
+
+La pregunta del fallo es siempre la misma, dónde está el contenido de esta página. Cada sistema la contesta con una organización distinta.
+
+Linux mira la región, y si es de un archivo busca la página en la caché de páginas, donde están en común los trozos de archivo que hay en la RAM. Las páginas sin archivo se apuntan directamente en las tablas del proceso. Cuando `fork` promete una copia, lo único que queda escrito son las entradas sin permiso y la cuenta de cuántos usan cada marco.
+
+FreeBSD pone un *objeto* detrás de cada región, y es el objeto quien sabe qué páginas tiene y de dónde salen las que faltan. Para la copia en escritura no toca el objeto original. Coloca delante otro vacío, que lo tapa, y ahí van cayendo las páginas que se modifican. Al buscar una, se mira en el de delante, y si no está, en el de detrás <F id="03-especificacion-2025-freebsd-vm-design" en="§2" />. Tras un `fork`, el padre y el hijo estrenan cada uno el suyo delante del que compartían.
+
+Si el proceso vuelve a hacer `fork`, la fila crece. Cada fallo tiene que mirar en más objetos, y en los de atrás pueden quedar páginas que ya tapa alguien y que nadie volverá a leer. En 4.4BSD, el sistema del que viene esa organización, esas páginas perdidas podían acabar llenando el espacio de intercambio, y para evitarlo el sistema buscaba objetos que se pudieran juntar con el de delante <F id="03-paper-1999-cranor-uvm-1999" en="§1, p. 2" />. FreeBSD conserva los objetos, los junta en más casos y cuenta que sus filas casi nunca pasan de cuatro <F id="03-especificacion-2025-freebsd-vm-design" en="§2" />.
+
+UVM, el sistema que Charles Cranor y Gurudatta Parulkar escribieron para NetBSD, quitó las filas. Cada región tiene como mucho dos pisos. El de abajo es el archivo, y el de arriba, un mapa de las páginas cambiadas, en el que cada una lleva la cuenta de cuántos la usan. Cuando la cuenta de una página baja a cero se libera en el momento, y no queda nada tapado <F id="03-paper-1999-cranor-uvm-1999" en="§5.2" />. En ese detalle, el de contar usuarios página a página, se parece a Linux.
+
+## Cuando no quedan marcos
+
+Casi todos los viajes de este capítulo pasan por el mismo punto, en el que el núcleo coge un marco libre. Lo hemos dado por hecho cada vez.
+
+Con 200 GiB prometidos en una máquina de 32, basta con que los programas empiecen a usar lo que han pedido. Llega un fallo perfectamente legal, la región permite escribir, la entrada está vacía y no hay ningún marco que poner. Hay que quitarle uno a alguien, decidir a quién y guardar lo que tuviera. Es de lo que trata <C id="reemplazo-de-paginas">Cuando no cabe todo</C>.
+
+## Ejercicios
+
+<Ejercicio id="cuenta-a-mano" titulo="Cuatro megas, contados a mano" tipo="lapiz">
+
+Un proceso pide 4 MiB sin archivo, que son 1024 páginas. El núcleo pone una página en cada fallo. Di cuántos fallos menores hay en cada paso y cuántos marcos nuevos se gastan.
+
+1. Lee un byte de las 1024 páginas.
+2. Escribe en las 512 primeras.
+3. Hace `fork`, y el hijo escribe en 100 de esas 512.
+4. El hijo escribe en 50 de las que solo se habían leído.
+5. El hijo termina. El padre escribe en las 512 primeras.
+6. El padre escribe en las otras 512.
+
+<Pista>
+
+En cada paso hay dos preguntas. ¿Deja la entrada de la tabla hacer eso? Si no deja, ¿hace falta un marco o basta con cambiar el permiso?
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="fallos-de-pagina/cuenta-a-mano" paso="ejecutar" />
+
+| Paso | Fallos | Marcos nuevos | Por qué |
+|---|---|---|---|
+| 1 | 1024 | 0 | Todas las entradas llevan a la página de ceros |
+| 2 | 512 | 512 | Cada una deja la de ceros y estrena marco |
+| 3 | 100 | 100 | El padre está vivo, así que hay que copiar |
+| 4 | 50 | 50 | Llevaban a la página de ceros, también en la tabla del hijo |
+| 5 | 512 | 0 | Perdieron el permiso con `fork` y ya no las comparte nadie |
+| 6 | 512 | 512 | Siguen en la página de ceros |
+
+El paso 5 es donde más se falla. Es fácil acordarse de que el hijo ha muerto y contestar que cero fallos, o acordarse de los permisos y contestar que hay 512 copias. Y en las 100 que copió el hijo tampoco hay copia, porque el ejemplar que se quedó el padre es el original.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="menos-copias" titulo="Tres órdenes para la misma escritura" tipo="instrumento">
+
+En la escena libre del instrumento, el padre tiene cuatro páginas escritas y hace `fork`. Al final, los dos tienen que haber escrito en las cuatro. Prueba estos tres órdenes y apunta los fallos y las copias de cada proceso:
+
+1. El hijo escribe en todas y luego el padre.
+2. El padre escribe en todas y luego el hijo.
+3. Se van turnando, una página cada uno. El padre empieza por la primera y el hijo, por la última.
+
+¿Hay algún orden con menos de cuatro copias? ¿Y si el hijo termina antes de que el padre escriba?
+
+<Instrumento id="ins-contador-de-fallos" escena="libre" />
+
+<Pista>
+
+Fíjate en cuántos usan cada marco justo antes y justo después de una copia.
+
+</Pista>
+
+<Solucion>
+
+En los tres hay ocho fallos y cuatro copias. Copia el primero que escribe en cada página. Con esa copia el marco original se queda con un solo dueño, así que cuando le toca al otro solo hay que devolverle el permiso. En el primer orden copia siempre el hijo, en el segundo, siempre el padre, y en el tercero, dos cada uno.
+
+Con dos procesos no hay manera de bajar de una copia por página si los dos escriben, porque al final hay dos contenidos distintos y hacen falta dos marcos. Lo que sí cambia es quién paga. Si el hijo termina sin haber escrito, el padre tiene sus cuatro fallos y no hay ninguna copia.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="todas-de-golpe" titulo="Todas de una vez" tipo="codigo">
+
+`mmap` admite otra opción, `MAP_POPULATE`, que pide al núcleo que ponga todos los marcos antes de volver. Escribe un programa que pida 100 MiB con ella y sin ella, y que mida en los dos casos cuánto tarda `mmap`, cuánto tarda escribir en cada página y cuántos fallos hay. Antes de ejecutarlo, di qué suma va a salir menor y en qué programa usarías cada una.
+
+<Pista>
+
+El trabajo de borrar los marcos hay que hacerlo en los dos casos. ¿Qué parte del coste de un fallo se paga una vez por página y cuál no haría falta repetir?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="fallos-de-pagina/todas-de-golpe" archivo="poblar.c" resalta="24-31" />
+
+<Salida ejemplo="fallos-de-pagina/todas-de-golpe" paso="ejecutar" />
+
+La primera línea es para que todo lo demás esté en marcha. En las otras dos, `MAP_POPULATE` ahorra 25 600 viajes de ida y vuelta al núcleo, y la suma baja de unos 158 a unos 125 milisegundos. La mayor parte del tiempo se va en conseguir los marcos y borrarlos, y eso no se lo salta nadie. (La máquina estaba ocupada, y por eso cada página sale más cara que en las medidas del capítulo. Vale la comparación entre las dos filas.)
+
+Lo que de verdad cambia es cuándo se paga. Con ella, `mmap` tarda 124 milisegundos y después no hay sorpresas, que es lo que quiere un programa de sonido o uno que contesta peticiones con prisa. Sin ella se empieza al instante y solo se paga lo que se usa. Si el programa pide mucho y toca poco, `MAP_POPULATE` gasta marcos en páginas que nadie va a abrir.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-foto-de-diez-gigas" titulo="Una foto de diez gigas" tipo="diseno">
+
+Un almacén de datos guarda 10 GiB en la memoria y contesta peticiones que los leen y los cambian. Cada hora hay que guardar en el disco una copia de todo, tal como estaba en un instante, y esa copia tarda un minuto. Alguien propone hacer `fork` y que el hijo escriba los 10 GiB en el disco con calma, mientras el padre sigue contestando.
+
+Explica por qué funciona. Después calcula cuánto se queda parado el padre, cuánta memoria de más puede hacer falta y de qué depende, y propón un límite para que no se llene la máquina.
+
+<Pista>
+
+El hijo solo lee. ¿Quién escribe? Para la parada, usa los 0,12 microsegundos por página de este capítulo.
+
+</Pista>
+
+<Solucion>
+
+Funciona porque el hijo ve la memoria tal como estaba en el momento del `fork`. Cuando el padre cambia una página, se lleva la copia él y el hijo se queda con el original. No hace falta parar a nadie para tener una foto coherente.
+
+10 GiB son 2 621 440 páginas de 4 KiB. A 0,12 microsegundos por página, `fork` tarda unos 0,3 segundos, y en ese rato el padre no contesta. Las tablas del hijo son otros 20 MiB.
+
+La memoria de más depende de cuántas páginas *distintas* cambie el padre en ese minuto. Si cambia mil veces la misma, es una página. Si las peticiones se reparten por todo el almacén, puede acercarse a los 10 GiB, y ese es el peor caso. No depende de cuántos bytes se cambien, porque tocar uno copia 4096.
+
+Para limitarlo se puede medir cuánto se copia en cada foto y guardar ese margen, repartir la foto en trozos y hacer un `fork` por trozo si se admite que no sean del mismo instante, o frenar las escrituras cuando quede poca memoria libre. Con páginas de 2 MiB la parada sería mucho más corta, porque hay 512 veces menos entradas, pero cada cambio copiaría 2 MiB y el peor caso llegaría antes.
+
+Queda el sobrecompromiso. En el modo 2, este `fork` necesita que quepan otros 10 GiB en el tope, aunque luego se copien cien megas. Con la memoria justa se niega, y la foto de esa hora no se hace. Hay que comprobar lo que devuelve `fork` y avisar a alguien.
+
+</Solucion>
+
+</Ejercicio>

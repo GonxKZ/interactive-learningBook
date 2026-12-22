@@ -1,0 +1,26 @@
+{
+  "id": "leer-un-programa/sin-cero",
+  "titulo": "Un texto sin el cero del final",
+  "archivos": ["sin-cero.c"],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Compilar con GCC sin optimizar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 sin-cero.c -o sin-cero && ./sin-cero",
+      "espera": { "clase": "exito", "salida": { "contiene": "sin el cero: [" } }
+    },
+    {
+      "id": "gcc-optimizado",
+      "titulo": "Compilar con GCC optimizando y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 sin-cero.c -o sin-cero && ./sin-cero",
+      "espera": { "clase": "exito", "salida": { "contiene": "sin el cero: [" } }
+    },
+    {
+      "id": "clang-optimizado",
+      "titulo": "Compilar con Clang optimizando y ejecutar",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 sin-cero.c -o sin-cero && ./sin-cero",
+      "espera": { "clase": "exito", "salida": { "contiene": "sin el cero: [" } }
+    }
+  ],
+  "determinista": true
+}

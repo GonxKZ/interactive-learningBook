@@ -1,0 +1,32 @@
+{
+  "id": "que-es-calcular/collatz",
+  "titulo": "Los pasos de 27 hasta llegar a 1",
+  "archivos": [
+    "collatz.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Compilar con GCC y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 collatz.c -o collatz && ./collatz",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "desde 27: 111 pasos, el mayor valor fue 9232"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Compilar con Clang y ejecutar",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 collatz.c -o collatz && ./collatz",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "desde 27: 111 pasos, el mayor valor fue 9232"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

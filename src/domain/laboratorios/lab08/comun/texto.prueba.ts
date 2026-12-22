@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { conMayuscula, conMinuscula, cuantas, decimal, entero, enumerar, hex, tamano } from './texto.ts';
+import { conMayuscula, conMinuscula, cuantas, decimal, enumerar, hex, loPedido, tamano } from './texto.ts';
 
 describe('enumerar', () => {
   it('junta los dos últimos con «y» y los demás con comas', () => {
@@ -26,23 +26,16 @@ describe('hex', () => {
   });
 });
 
-describe('entero', () => {
-  it('separa los millares con un punto y deja en paz los números cortos', () => {
-    expect([0, 7, 512, 1000, 8192, 65_536, 1_048_576].map(entero)).toEqual([
-      '0',
-      '7',
-      '512',
-      '1.000',
-      '8.192',
-      '65.536',
-      '1.048.576',
-    ]);
+describe('loPedido', () => {
+  it('escribe el número como en el libro, o lo que haya llegado si no lo es', () => {
+    expect([4096, 65_536, -1, 0.5].map(loPedido)).toEqual(['4096', '65\u202F536', '−1', '0,5']);
+    expect([Number.NaN, Infinity].map(loPedido)).toEqual(['NaN', 'Infinity']);
   });
 });
 
 describe('decimal', () => {
   it('escribe una cifra detrás de la coma, y ninguna si sobra', () => {
-    expect([2, 1.5, 0.25, 0.04, 1.96, 1234.5].map(decimal)).toEqual(['2', '1,5', '0,3', '0', '2', '1.234,5']);
+    expect([2, 1.5, 0.25, 0.04, 1.96, 1234.5].map(decimal)).toEqual(['2', '1,5', '0,3', '0', '2', '1234,5']);
   });
 });
 
@@ -51,11 +44,11 @@ describe('tamano', () => {
     expect([1, 48, 1023, 1024, 1500, 32_768, 2_097_152].map(tamano)).toEqual([
       '1 byte',
       '48 bytes',
-      '1.023 bytes',
+      '1023 bytes',
       '1 KiB',
-      '1.500 bytes',
+      '1500 bytes',
       '32 KiB',
-      '2.048 KiB',
+      '2048 KiB',
     ]);
   });
 });

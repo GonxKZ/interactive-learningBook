@@ -1,7 +1,13 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
 import { capitulo, volumen } from './_pruebas/plan.ts';
-import { comprobarLectura, dependencias, PALABRAS_MINIMAS_POR_TEMA, prometidos } from './lectura.ts';
+import {
+  comprobarLectura,
+  dependencias,
+  PALABRAS_MINIMAS_POR_TEMA,
+  prometidos,
+  revisarLectura,
+} from './lectura.ts';
 import type { TextoDeCapitulo, Uso } from './lectura.ts';
 
 /** Para cada capítulo, cuántos términos construye y cuáles de los ya construidos usa. */
@@ -70,6 +76,38 @@ describe('lectura del libro entero', () => {
       const primeros = orden.flatMap((indice) => textos[indice] ?? []);
       const resto = textos.filter((texto) => !primeros.includes(texto));
       expect(comprobarLectura(plan, [...primeros, ...resto])).toEqual(comprobarLectura(plan, textos));
+    },
+  );
+});
+
+describe('el sitio de cada hueco', () => {
+  test.prop([libros, fc.array(fc.nat(), { maxLength: 30 }), fc.array(fc.nat({ max: 9 }), { maxLength: 4 })])(
+    'cada hueco de un uso señala uno que existe y nombra su término',
+    (receta, barajas, extranos) => {
+      const { plan, textos } = libroCorrecto(receta);
+      // Se barajan los usos de cada capítulo y se añaden términos que nadie construye: salen huecos.
+      const revueltos = textos.map((texto, cual): TextoDeCapitulo => {
+        const usos = [...texto.usos, ...extranos.map((n): Uso => ({ clase: 'usa', termino: `raro-${n}` }))];
+        for (const [paso, semilla] of barajas.entries()) {
+          const a = (semilla + cual) % Math.max(usos.length, 1);
+          const b = paso % Math.max(usos.length, 1);
+          const [x, y] = [usos[a], usos[b]];
+          if (x !== undefined && y !== undefined) [usos[a], usos[b]] = [y, x];
+        }
+        return { ...texto, usos };
+      });
+      const porCapitulo = new Map(revueltos.map((texto) => [texto.capitulo, texto] as const));
+      const { huecos } = revisarLectura(plan, revueltos);
+      expect(huecos.map(({ capitulo, que }) => `${capitulo} ${que}`)).toEqual(
+        comprobarLectura(plan, revueltos).huecos,
+      );
+      for (const { capitulo, que, arreglo, donde } of huecos) {
+        expect(arreglo).not.toBe('');
+        if (donde.en !== 'uso') continue;
+        const uso = porCapitulo.get(capitulo)?.usos[donde.indice];
+        expect(uso).toBeDefined();
+        expect(que).toContain(`«${uso?.clase === 'nombra' ? uso.palabra : (uso?.termino ?? '')}»`);
+      }
     },
   );
 });

@@ -2,11 +2,12 @@
 import type { Cifra } from '#dominio/anatomia/anatomia.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { rango } from '../comun/numeros.ts';
 import { accesosEn, cifrasDeAcceso } from '../comun/piezas.ts';
 import type { Tramo } from '../comun/piezas.ts';
 import type { Anatomia } from '../comun/taller.ts';
-import { cuantas, decimal, entero, hex } from '../comun/texto.ts';
+import { cuantas, decimal, hex } from '../comun/texto.ts';
 import type { Paso, Resultado } from './hechos.ts';
 import {
   CASILLA,
@@ -175,7 +176,7 @@ function examinarSitio(estado: Estado, zona: 'casillas' | 'cubos' | 'vieja', sit
     ...comun,
     nombre,
     ingles: 'slot',
-    valor: entero(clave),
+    valor: numeroEscrito(clave),
     explicacion:
       zona === 'vieja'
         ? suya
@@ -183,7 +184,7 @@ function examinarSitio(estado: Estado, zona: 'casillas' | 'cubos' | 'vieja', sit
           : 'Su clave ya está copiada en la tabla nueva.'
         : suya
           ? situar(datos, clave, sitio)
-          : `La ${entero(clave)} está también en otra casilla, y las búsquedas encuentran la otra.`,
+          : `La ${numeroEscrito(clave)} está también en otra casilla, y las búsquedas encuentran la otra.`,
     partes: suya ? [piezaDeClave(clave)] : [],
     relaciones: [],
   };
@@ -252,7 +253,7 @@ function examinarNodo(estado: Estado, direccion: number): PiezaViva | null {
     nombre: `Nodo de ${hex(direccion)}`,
     ingles: 'node',
     termino: 'encadenamiento',
-    valor: `La ${entero(clave)}${siguiente === NINGUNO ? ', la última' : ''}`,
+    valor: `La ${numeroEscrito(clave)}${siguiente === NINGUNO ? ', la última' : ''}`,
     explicacion:
       siguiente === NINGUNO
         ? 'Son dieciséis bytes: la clave y un puntero a cero, que dice que la lista acaba aquí.'
@@ -279,7 +280,7 @@ function examinarClave({ datos }: Estado, clave: number): PiezaViva | null {
   return {
     id: piezaDeClave(clave),
     padre,
-    nombre: `La clave ${entero(clave)}`,
+    nombre: `La clave ${numeroEscrito(clave)}`,
     ingles: 'key',
     valor: 'Dentro',
     explicacion: situar(datos, clave, casilla),
@@ -318,11 +319,11 @@ function examinarHuella(estado: Estado): PiezaViva | null {
   return {
     id: 'huella',
     padre: null,
-    nombre: `La huella de la clave ${entero(clave)}`,
+    nombre: `La huella de la clave ${numeroEscrito(clave)}`,
     ingles: 'hash',
     valor: `0x${huella.toString(16).padStart(8, '0')}`,
     explicacion: `La función hash mezcla la clave con una semilla y siempre da lo mismo. ${explicacion}`,
-    cifras: [{ nombre: 'La pide', valor: `la operación ${entero(orden)}`, categoria: 'ilustracion' }],
+    cifras: [{ nombre: 'La pide', valor: `la operación ${numeroEscrito(orden)}`, categoria: 'ilustracion' }],
     partes: [],
     relaciones: seVe ? [{ tipo: 'apunta', hacia, explicacion: 'Es donde hay que empezar a mirar.' }] : [],
   };
@@ -339,7 +340,7 @@ function examinarTabla({ datos }: Estado): PiezaViva {
     { nombre: 'Llena al', valor: `${decimal((n * 100) / tabla.capacidad)} %`, categoria: 'ilustracion' },
   ];
   if (forma.borrado === 'lapidas')
-    cifras.push({ nombre: 'Lápidas', valor: entero(lapidas), categoria: 'ilustracion' });
+    cifras.push({ nombre: 'Lápidas', valor: numeroEscrito(lapidas), categoria: 'ilustracion' });
   const sitios = forma.estrategia === 'listas' ? 'cubos' : 'casillas';
   return {
     id: 'tabla',

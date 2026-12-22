@@ -1,0 +1,26 @@
+{
+  "id": "datos-y-operaciones/protocolo",
+  "titulo": "El mismo protocolo como máquina de estados y como hilo",
+  "archivos": ["mensajes.h", "entregar.c", "estados.c", "hilo.c", "tabla.c"],
+  "pasos": [
+    {
+      "id": "estados",
+      "titulo": "Como máquina de estados",
+      "orden": "gcc -std=c23 -Wall -Wextra estados.c entregar.c -o estados && ./estados",
+      "espera": { "clase": "exito", "salida": { "patron": "^conexión 1: no\\nconexión 0: hola\\nconexión 0: sol\\nconexión 1: adios$" } }
+    },
+    {
+      "id": "hilo",
+      "titulo": "Con un hilo por conexión",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -pthread hilo.c entregar.c -o hilo && ./hilo",
+      "espera": { "clase": "exito", "salida": { "patron": "^conexión 1: no\\nconexión 0: hola\\nconexión 0: sol\\nconexión 1: adios$" } }
+    },
+    {
+      "id": "tabla",
+      "titulo": "Con el estado guardado en un puntero a función",
+      "orden": "gcc -std=c23 -Wall -Wextra tabla.c entregar.c -o tabla && ./tabla",
+      "espera": { "clase": "exito", "salida": { "patron": "^conexión 1: no\\nconexión 0: hola\\nconexión 0: sol\\nconexión 1: adios$" } }
+    }
+  ],
+  "determinista": true
+}

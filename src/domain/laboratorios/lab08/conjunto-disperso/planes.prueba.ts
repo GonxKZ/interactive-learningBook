@@ -208,9 +208,18 @@ describe('la tabla hash con sondeo lineal', () => {
   it('el 1 y el 22 caen en la casilla 9: el segundo sigue hasta la 10', () => {
     const estado = tras(tabla, [{ tipo: 'meter', valor: 1 }]);
     const { accesos, plan } = traza(estado, { tipo: 'meter', valor: 22 });
-    // n en 0x1000; las casillas desde 0x1040.
-    expect(direcciones(accesos)).toEqual(['L 1000', 'L 1064', 'L 1068', 'E 1068', 'E 1000']);
+    // n en 0x1000; las casillas desde 0x1040. Primero busca y solo si no está mira si cabe.
+    expect(direcciones(accesos)).toEqual(['L 1064', 'L 1068', 'L 1000', 'E 1068', 'E 1000']);
     expect(plan.resultado).toEqual({ tipo: 'metido' });
+  });
+
+  it('con quince elementos no cabe otro, pero meter uno que ya está sigue diciendo que está', () => {
+    const quince = Array.from({ length: 15 }, (_, valor): Operacion => ({ tipo: 'meter', valor }));
+    const llena = tras(tabla, quince);
+    expect(traza(llena, { tipo: 'meter', valor: 15 }).plan.resultado).toEqual({ tipo: 'llena' });
+    for (const repetido of quince)
+      expect(traza(llena, repetido).plan.resultado).toEqual({ tipo: 'ya-estaba' });
+    expect(tras(tabla, [...quince, { tipo: 'meter', valor: 15 }]).memoria.n).toBe(15);
   });
 
   it('quitar el 1 sube el 22 al hueco para que se siga encontrando', () => {

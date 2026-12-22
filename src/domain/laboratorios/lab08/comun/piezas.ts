@@ -8,11 +8,12 @@ import type { Matiz } from '#dominio/anatomia/relacion.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { conjuntosDe, lineasDe, ubicar } from '#dominio/laboratorios/lab02/comun/cache.ts';
 import type { ClaseDeFallo, Geometria } from '#dominio/laboratorios/lab02/comun/cache.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { configuracionDeCache, cuentasDeAhora, lineasEnCache } from './marcha.ts';
 import type { Marcha } from './marcha.ts';
 import { CUENTAS_A_CERO, lineasTocadas, sumarCuentas } from './memoria.ts';
 import type { Acceso, Cuentas } from './memoria.ts';
-import { cuantas, decimal, entero, enumerar, hex, tamano } from './texto.ts';
+import { cuantas, decimal, enumerar, hex, tamano } from './texto.ts';
 
 /** Unos bytes seguidos: dónde empiezan y cuántos son. */
 export interface Tramo {
@@ -69,7 +70,7 @@ export function cifrasDeAcceso<Datos, Operacion, Paso, Resultado>(
     { nombre: 'En esta operación', valor: enumerar(partes), categoria: 'ilustracion' },
     {
       nombre: 'Último acceso',
-      valor: `el ${entero(traza.lastIndexOf(ultimo) + 1)}.º de la operación ${entero(operacion)}`,
+      valor: `el ${numeroEscrito(traza.lastIndexOf(ultimo) + 1)}.º de la operación ${numeroEscrito(operacion)}`,
       categoria: 'ilustracion',
     },
   ];
@@ -121,17 +122,17 @@ function examinarCache<Datos, Operacion, Paso, Resultado>({
     padre: null,
     nombre: 'La caché',
     ingles: 'cache',
-    valor: `${cuantas(lineasEnCache(cache), 'línea', 'líneas')} de ${entero(lineasDe(geometria))}`,
+    valor: `${cuantas(lineasEnCache(cache), 'línea', 'líneas')} de ${numeroEscrito(lineasDe(geometria))}`,
     explicacion:
       `Guarda copias de las últimas líneas que se han usado: ${forma}` +
       `${esLaDeZen4(geometria) ? ', como la L1 de datos de un núcleo Zen 4' : ''}. ` +
       'Un acceso a una línea que está aquí no sale del núcleo.',
     termino: 'cache',
     cifras: [
-      { nombre: 'Aciertos', valor: entero(cuentas.aciertos), categoria: 'ilustracion' },
+      { nombre: 'Aciertos', valor: numeroEscrito(cuentas.aciertos), categoria: 'ilustracion' },
       ...(['primera-vez', 'capacidad', 'conflicto'] as const).map((clase): Cifra => ({
         nombre: NOMBRE_DE_CLASE[clase],
-        valor: entero(cuentas.porClase[clase]),
+        valor: numeroEscrito(cuentas.porClase[clase]),
         categoria: 'ilustracion',
       })),
     ],
@@ -207,7 +208,7 @@ function examinarMemoria<Datos, Operacion, Paso, Resultado>(
     padre: null,
     nombre: 'La memoria',
     ingles: 'memory',
-    valor: `${cuantas(lineas, 'línea tocada', 'líneas tocadas')} de ${entero(ocupadas)}`,
+    valor: `${cuantas(lineas, 'línea tocada', 'líneas tocadas')} de ${numeroEscrito(ocupadas)}`,
     explicacion:
       `La estructura ocupa ${cuantas(ocupadas, 'línea', 'líneas')} de ${bytesPorLinea} bytes. ` +
       'El procesador no trae bytes sueltos: cada vez que le falta uno trae la línea entera en la que está.',
@@ -275,14 +276,18 @@ function examinarContador<Datos, Operacion, Paso, Resultado>(
     id: `cuentas/${id}`,
     padre: 'cuentas',
     nombre,
-    valor: entero(valor(cuentasDeAhora(marcha))),
+    valor: numeroEscrito(valor(cuentasDeAhora(marcha))),
     explicacion,
     ...(termino === undefined ? {} : { termino }),
     cifras:
       terminadas.length === 0
         ? []
         : [
-            { nombre: 'En las operaciones terminadas', valor: entero(total), categoria: 'ilustracion' },
+            {
+              nombre: 'En las operaciones terminadas',
+              valor: numeroEscrito(total),
+              categoria: 'ilustracion',
+            },
             {
               nombre: 'De media en cada una',
               valor: decimal(total / terminadas.length),
@@ -308,7 +313,7 @@ function examinarCuentas<Datos, Operacion, Paso, Resultado>(
     explicacion:
       bytesTraidos === 0
         ? 'La operación aún no ha tocado la memoria.'
-        : `La operación usa ${cuantas(bytesUtiles, 'byte', 'bytes')} de los ${entero(bytesTraidos)} que hay en las líneas que toca.`,
+        : `La operación usa ${cuantas(bytesUtiles, 'byte', 'bytes')} de los ${numeroEscrito(bytesTraidos)} que hay en las líneas que toca.`,
     partes: IDS_DE_CONTADORES.map((id) => `cuentas/${id}`),
     relaciones: [],
   };

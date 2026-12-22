@@ -1,0 +1,34 @@
+{
+  "id": "llamadas-al-sistema/de-uno-en-uno",
+  "titulo": "Un millón de letras, con un millón de cruces o con unos pocos cientos",
+  "archivos": [
+    "escribir.c"
+  ],
+  "pasos": [
+    {
+      "id": "directo",
+      "titulo": "Una llamada por letra",
+      "orden": "gcc -std=c23 -O0 escribir.c -o escribir && export TIMEFORMAT='%R s' && time ./escribir",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "guardando",
+      "titulo": "Guardándolas en memoria",
+      "orden": "export TIMEFORMAT='%R s' && time ./escribir guardando",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Cuántas veces cruza la segunda",
+      "orden": "strace -o peticiones.txt -e trace=write ./escribir guardando && grep -c write peticiones.txt",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ],
+  "determinista": false
+}

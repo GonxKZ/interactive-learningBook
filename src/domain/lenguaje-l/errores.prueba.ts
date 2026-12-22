@@ -84,6 +84,16 @@ describe('las palabras de los mensajes', () => {
       'a y b',
       'a, b o c',
     ]);
+    expect(
+      [
+        ['x', '`y`'],
+        ['x', '`i`'],
+        ['a', 'hielo'],
+        ['a', 'yema'],
+        ['a', 'índice'],
+      ].map((p) => enumerar(p)),
+    ).toEqual(['x e `y`', 'x e `i`', 'a y hielo', 'a y yema', 'a e índice']);
+    expect([enumerar(['`(`', '`o`'], 'o'), enumerar(['a', 'b'], 'o')]).toEqual(['`(` u `o`', 'a o b']);
   });
 
   it('citan código aunque lleve un acento grave o esté vacío', () => {

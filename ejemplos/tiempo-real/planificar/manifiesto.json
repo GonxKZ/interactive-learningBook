@@ -1,0 +1,21 @@
+{
+  "id": "tiempo-real/planificar",
+  "titulo": "Dos tareas que usan el 97 % del procesador",
+  "archivos": [
+    "planificar.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con prioridades por frecuencia y con el plazo más cercano primero",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 planificar.c -o planificar && ./planificar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "B incumple su plazo del 7"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

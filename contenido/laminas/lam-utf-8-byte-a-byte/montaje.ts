@@ -176,7 +176,6 @@ function tarjetaDelBit(bit: Bit, { bytes, repartido }: EstadoDelReparto): Solido
   return {
     id: `bit-${bit.peso}`,
     pieza: piezaDelBit(bit),
-    ejemplar: String(bit.peso),
     forma: 'caja',
     en,
     mide: [TARJETA.ancho, TARJETA.alto, TARJETA.fondo],

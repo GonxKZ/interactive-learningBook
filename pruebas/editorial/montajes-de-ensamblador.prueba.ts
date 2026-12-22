@@ -4,7 +4,7 @@ import * as anatomia from '#contenido/laminas/lam-anatomia-de-una-instruccion/mo
 import * as banderas from '#contenido/laminas/lam-banderas-y-saltos/montaje.ts';
 import * as nucleos from '#contenido/laminas/lam-isa-frente-a-microarquitectura/montaje.ts';
 import * as pila from '#contenido/laminas/lam-pila-en-una-llamada/montaje.ts';
-import { camaraDe, PROPORCION, proyectar } from '#dominio/montaje/camara.ts';
+import { camaraDe, ejesDe, enElMontaje, LUZ, PROPORCION, proyectar } from '#dominio/montaje/camara.ts';
 import type { Camara } from '#dominio/montaje/camara.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
@@ -143,6 +143,8 @@ function letrasDe(solido: Solido, despiezado: boolean): readonly { texto: string
 
 /** El motor dibuja cada texto en una lámina de 2048 puntos, a 64 de alto: lo que pasa de aquí lo recorta. */
 const LETRAS_QUE_CABEN = 51;
+/** El flexo está tan lejos que sus rayos llegan paralelos. */
+const LEJOS = 1000;
 const COMO = [
   ['junto', false],
   ['despiezado', true],
@@ -297,5 +299,31 @@ describe.each(MONTAJES)('el montaje de %s', (_, montajes) => {
       ),
     );
     expect(pisados).toEqual([]);
+  });
+});
+
+describe('la luz en la pila', () => {
+  // Los bytes libres están oscurecidos: a la sombra, el motor los escribe en blanco, y en el borde, mitad y mitad.
+  it.each(COMO)('%s, ninguna sombra parte un texto por la mitad', (_como, despiezado) => {
+    const partidos = todos(pila.REPOSO, pila.PASOS, pila.montaje).flatMap(({ donde, solidos, pose }) => {
+      const [x, y, z] = enElMontaje(ejesDe(pose.grados, pose.altura), LUZ);
+      // La de un hilo no cuenta: es tan fina que no llega a oscurecer el papel.
+      const estorbos = solidos.flatMap((solido) =>
+        solido.forma === 'hilo' ? [] : [estorbo(solido, despiezado)],
+      );
+      return solidos.flatMap((solido) =>
+        letrasDe(solido, despiezado).flatMap(({ texto, puntos: suyos }) => {
+          const aOscuras = suyos.map((punto) => {
+            const flexo: V3 = [punto[0] + LEJOS * x, punto[1] + LEJOS * y, punto[2] + LEJOS * z];
+            return estorbos.find(({ id, tapa }) => id !== solido.id && tapa(flexo, punto))?.id;
+          });
+          const quien = aOscuras.find((id) => id !== undefined);
+          return quien === undefined || !aOscuras.includes(undefined)
+            ? []
+            : [`${donde}: la sombra de ${quien} parte «${texto}» en ${solido.id}`];
+        }),
+      );
+    });
+    expect(partidos).toEqual([]);
   });
 });

@@ -130,9 +130,14 @@ const ESCALON = 1.1;
 const subeEl = (marco: Marco, marcos: readonly Marco[]): number =>
   ESCALON * marcos.filter(({ numero }) => numero >= marco.numero).length;
 
+/**
+ * Cuánto se levantan los bytes libres y el marco abierto de la zona roja. Si se quedan en el tablero, el borde de la
+ * sombra del último marco les parte las cifras por la mitad.
+ */
+const SUBE_LO_LIBRE = { bytes: 1.3, zonaRoja: 1 } as const;
 /** Cuánto se levantan los bytes de una fila. Los de un marco, por encima de él. */
 const subenLosBytes = (marco: Marco | null, marcos: readonly Marco[]): number =>
-  marco === null ? 0 : subeEl(marco, marcos) + 0.8;
+  marco === null ? SUBE_LO_LIBRE.bytes : subeEl(marco, marcos) + 0.8;
 
 const comoTexto = (byte: number): string => byte.toString(16).padStart(2, '0');
 const esLetra = (byte: number): boolean => byte > 32 && byte < 127;
@@ -463,7 +468,7 @@ function zonaRoja(estado: Ejecucion): readonly Solido[] {
     en: [x, BANDEJA, z],
     mide: [ancho, 0.4, largo],
     material: 'tungsteno',
-    aparte: [0, 1.4, 0],
+    aparte: [0, SUBE_LO_LIBRE.zonaRoja, 0],
     turno: TURNOS.zona,
   });
   const alLado = 4 * FICHA.paso + 0.02 + LARGUERO / 2;

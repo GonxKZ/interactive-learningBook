@@ -69,9 +69,10 @@ export const LINEA_DE_FALLA = camino([
   [fallaEn(ALTO + 20), ALTO + 20],
 ]);
 
-/** Baja por la izquierda, toca el estrato del fondo y sube a tres dedos de donde empezó. */
-const POZO = { x: 262, ancho: 74, hondo: 930 } as const;
-export const SUPERFICIE: Punto = [POZO.x, techo(0, POZO.x)];
+/** Baja desde la tecla, toca el estrato del fondo y sube a donde espera el cursor. */
+const POZO = { x: 258, ancho: 96, hondo: 936 } as const;
+export const TECLA_EN: Punto = [POZO.x, techo(0, POZO.x)];
+export const CURSOR_EN: Punto = [POZO.x + POZO.ancho, techo(0, POZO.x + POZO.ancho)];
 export const HILO = (() => {
   const { x, ancho, hondo } = POZO;
   const radio = ancho / 2;

@@ -87,20 +87,25 @@ function pasar(
   return { estado: despues, sucesos: [...sucesos, fin] };
 }
 
+/** La dirección de vuelta que apila una llamada, y la que se pierde si la pila estaba llena. */
+function apilada({ predictor, recuerdos }: EstadoDePrediccion, sitio: Sitio, piezas: readonly string[]) {
+  const llena = recuerdos.pila.length === predictor.pila;
+  return {
+    tipo: 'llamada',
+    sitio,
+    vuelta: sitio.pc + 4,
+    pila: predictor.pila,
+    perdida: llena ? (recuerdos.pila[0] ?? null) : null,
+    piezas,
+  } as const;
+}
+
 function llamar(estado: EstadoDePrediccion, sitio: Sitio, salto: Salto): Paso {
   const { predictor, recuerdos } = estado;
   const apuesta = apostar(predictor, recuerdos, sitio, salto.destino);
   const despues = aprender(predictor, recuerdos, sitio, salto, apuesta).recuerdos;
-  const llena = recuerdos.pila.length === predictor.pila;
   return pasar({ ...estado, aprendido: null }, despues, null, [
-    {
-      tipo: 'llamada',
-      sitio,
-      vuelta: sitio.pc + 4,
-      pila: predictor.pila,
-      perdida: llena ? (recuerdos.pila[0] ?? null) : null,
-      piezas: [numeroDe(estado), 'pila'],
-    },
+    apilada(estado, sitio, [numeroDe(estado), 'pila']),
   ]);
 }
 
@@ -126,6 +131,7 @@ function resolver(estado: EstadoDePrediccion, sitio: Sitio, salto: Salto, apuest
   const { predictor, configuracion } = estado;
   const { recuerdos, aprendizaje } = aprender(predictor, estado.recuerdos, sitio, salto, apuesta);
   const acierto = acierta(apuesta, sitio, salto);
+  const tambienLlama = sitio.clase === 'llamada-indirecta';
   const sucesos: SucesoDePrediccion[] = [
     {
       tipo: 'resultado',
@@ -140,13 +146,14 @@ function resolver(estado: EstadoDePrediccion, sitio: Sitio, salto: Salto, apuest
         'apuesta',
         ...(apuesta.decide === null ? [] : [idDeLectura(apuesta.decide)]),
         'historia',
-        'pila',
+        ...(tambienLlama ? [] : ['pila']),
         'destinos',
         `sitio-${String(salto.sitio)}`,
         'cuentas',
       ],
     },
   ];
+  if (tambienLlama) sucesos.push(apilada(estado, sitio, ['pila']));
   const { estrena, sinSitio } = aprendizaje;
   if (estrena !== null)
     sucesos.push({

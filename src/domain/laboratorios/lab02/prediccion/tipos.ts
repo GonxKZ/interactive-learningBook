@@ -52,10 +52,11 @@ export interface ConfiguracionDePrediccion {
 }
 
 /**
- * `condicional` puede tomarse o no. `llamada` guarda la dirección de vuelta. `vuelta` e `indirecto` se
- * toman siempre, pero su destino está en un registro.
+ * `condicional` puede tomarse o no. Los demás se toman siempre. `llamada` y `llamada-indirecta` guardan la
+ * dirección de vuelta. El destino de `llamada` va escrito en el programa, y el de `llamada-indirecta`, `vuelta`
+ * e `indirecto` está en un registro.
  */
-export type ClaseDeSalto = 'condicional' | 'llamada' | 'vuelta' | 'indirecto';
+export type ClaseDeSalto = 'condicional' | 'llamada' | 'llamada-indirecta' | 'vuelta' | 'indirecto';
 
 /** Una instrucción de salto del programa. */
 export interface Sitio {

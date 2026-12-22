@@ -69,7 +69,9 @@ function porQue(
       suplente !== null && dice(predictor, suplente) !== dice(predictor, decide)
         ? ` Sin ella habría dicho lo contrario.`
         : '';
-    return `La tabla ${String(decide.tabla)} ya ha visto este salto después de los mismos ${String(longitud)} resultados, y su contador vale ${valor}.${otra}`;
+    const resultados =
+      longitud === 1 ? 'del último resultado' : `de los últimos ${String(longitud)} resultados`;
+    return `La tabla ${String(decide.tabla)} tiene apuntado un caso con la misma etiqueta, que sale de la dirección y ${resultados}. Su contador vale ${valor}.${otra}`;
   }
   const lugar = `el contador ${String(decide.entrada)}, que vale ${valor}: ${opinion(predictor, 0, decide.contador ?? 0)}`;
   switch (predictor.tipo) {

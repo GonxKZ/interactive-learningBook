@@ -23,7 +23,7 @@ const ficha: FichaDeMesa = {
   omite: [
     'El tiempo que tarda en saberse el resultado. Aquí el predictor aprende de un salto antes de apostar por el siguiente, y en un núcleo real hay varias apuestas pendientes a la vez.',
     'Reconocer que una instrucción es un salto y adónde va. El buffer de destinos solo aparece para los saltos que leen su destino de un registro.',
-    'El destino de una llamada a través de un registro, como `jalr a0`. En un núcleo real también hay que adivinarlo, y aquí se da por acertado.',
+    'Adónde van los saltos de una tira escrita a mano. Se da por hecho que todos van hacia atrás, así que la regla que solo se fija en eso apuesta siempre a que se toman.',
     'Tres detalles de TAGE: elige al azar entre dos tablas con sitio, olvida poco a poco las utilidades y desconfía de una entrada recién estrenada.',
     'El predictor de un procesador concreto. Los de verdad combinan varias ideas, y sus fabricantes cuentan solo una parte.',
   ],

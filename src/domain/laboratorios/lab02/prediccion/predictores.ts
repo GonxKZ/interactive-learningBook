@@ -230,14 +230,17 @@ function aprenderElDestino(
   { pc, clase }: Sitio,
   { destino }: Salto,
 ): Recuerdos {
-  if (clase === 'llamada')
-    return predictor.pila === 0
-      ? recuerdos
-      : { ...recuerdos, pila: [...recuerdos.pila, pc + 4].slice(-predictor.pila) };
+  const pila =
+    clase === 'vuelta'
+      ? recuerdos.pila.slice(0, -1)
+      : clase === 'indirecto' || predictor.pila === 0
+        ? recuerdos.pila
+        : [...recuerdos.pila, pc + 4].slice(-predictor.pila);
+  if (clase === 'llamada') return { ...recuerdos, pila };
   const destinos = [...recuerdos.destinos.filter((guardado) => guardado.pc !== pc), { pc, destino }]
     .slice(-DESTINOS_GUARDADOS)
     .toSorted((a, b) => a.pc - b.pc);
-  return { ...recuerdos, destinos, pila: clase === 'vuelta' ? recuerdos.pila.slice(0, -1) : recuerdos.pila };
+  return { ...recuerdos, destinos, pila };
 }
 
 /** Mueve el contador que ha decidido y, si hacía falta para acertar, su utilidad. */

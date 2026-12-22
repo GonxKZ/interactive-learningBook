@@ -125,4 +125,4 @@ tipo · El tipo de `a` = `int (*)[3]`
 ( ) Solo en `int (*a)[3]`
 ( ) En las dos
 ( ) En ninguna
-En la primera dice lo mismo que el compilador. En la segunda se salta los paréntesis y lee los corchetes antes que el `*`, así que da la misma frase para dos tipos distintos. La receta funciona mientras no haya paréntesis que agrupen, y como casi ninguna declaración los lleva, tarda en fallar.
+En la primera dice lo mismo que el compilador. En la segunda se salta los paréntesis y lee los corchetes antes que el `*`, así que da la misma frase para dos tipos distintos. De derecha a izquierda también se lee antes el corchete que está más lejos del nombre, así que la receta falla otra vez en `int m[2][3]`. En las declaraciones más corrientes no hay ni paréntesis que agrupen ni dos corchetes seguidos, y por eso parece que funciona.

@@ -13,6 +13,11 @@ function propios(nodo: Nodo): string {
   return Object.entries(nodo)
     .filter(([clave, valor]) => {
       if (['id', 'desde', 'hasta', 'simbolos', 'regla'].includes(clave) || valor === false) return false;
+      if (
+        ['bits', 'bases'].includes(clave) &&
+        (valor === null || (Array.isArray(valor) && valor.length === 0))
+      )
+        return false;
       if (Array.isArray(valor)) return !valor.some((uno) => hijos.has(uno));
       return !hijos.has(valor);
     })

@@ -21,6 +21,12 @@ const lista =
   (ejemplos: Readonly<Record<string, string>>): Ejemplo[] =>
     Object.entries(ejemplos).map(([que, texto]) => ({ que, texto, lenguaje, espera, enBloque }));
 
+/** Textos que se explican solos: el nombre de cada uno es él mismo. */
+export const textos =
+  (lenguaje: Lenguaje, espera: Espera, enBloque = false) =>
+  (cuales: readonly string[]): Ejemplo[] =>
+    cuales.map((texto) => ({ que: texto, texto, lenguaje, espera, enBloque }));
+
 const EN_CPP = lista(
   'cpp',
   'bien',
@@ -256,7 +262,6 @@ int a;`,
     typeid: `auto& a = typeid(int); int b;`,
     'la comprobación dentro de una clase': `struct S { static_assert(true); int n; }; int a;`,
     'los enlaces estructurados': `int v[2]; auto [a, b] = v; int c;`,
-    'los campos de bits': `struct S { int a : 3; int b; }; int c;`,
     'la guía de deducción': `template <class T> struct Caja { Caja(T); }; template <class T> Caja(T) -> Caja<T>; int a;`,
   }),
   ...lista('cpp', 'fuera', true)({ 'lanzar una excepción': `int a = 1; a ? throw 1 : 2; int b;` }),
@@ -266,7 +271,6 @@ int a;`,
   )({
     'la comprobación al compilar en C': `_Static_assert(1, "bien"); static_assert(1); int a;`,
     'la elección por tipo': `int a = _Generic(1, int: 2); int b;`,
-    'los campos de bits en C': `struct S { int a : 3; int b; }; int c;`,
   }),
 ];
 

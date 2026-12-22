@@ -18,14 +18,16 @@ import { escribirTipo } from '#dominio/laboratorios/lab05/comun/tipos.ts';
 import type { Lenguaje } from '#dominio/laboratorios/lab05/comun/lexico.ts';
 import { compilar, COMPILADORES, correr, porLotes } from '../declaraciones/compiladores.ts';
 import { CATALOGO, NUMEROS } from './catalogo.ts';
+import { SIN_MIRAR, SUELTAS } from './sueltas.ts';
 
 const HILOS = 4;
+const TODOS = [...CATALOGO, ...SUELTAS, ...SIN_MIRAR];
 const CABECERAS: Readonly<Record<Lenguaje, readonly string[]>> = {
   cpp: [
     ...['algorithm', 'array', 'concepts', 'cstdint', 'cstdio', 'functional', 'map', 'memory', 'string'],
     ...['typeinfo', 'vector'],
   ],
-  c: ['stddef.h'],
+  c: ['stddef.h', 'stdint.h'],
 };
 
 /** Una comprobación por nombre: que su tipo es el que escribe el motor. */
@@ -77,8 +79,8 @@ try {
       await correr(programa ?? '', [...preparar, cabecera, '-o', salida]);
     }
   }
-  const quejas = await porLotes(CATALOGO.length, HILOS, async (numero) => {
-    const ejemplo = CATALOGO[numero];
+  const quejas = await porLotes(TODOS.length, HILOS, async (numero) => {
+    const ejemplo = TODOS[numero];
     if (ejemplo === undefined) return null;
     const { que, texto, lenguaje, espera, enBloque } = ejemplo;
     const { errores, declarados } = entender(analizar(texto, lenguaje));
@@ -95,7 +97,8 @@ try {
     );
     const mesa = errores.length > 0;
     const deben = espera === 'mal';
-    if (mesa === (espera !== 'bien') && clang?.falla === deben && gcc?.falla === deben) return null;
+    const debeLaMesa = espera !== 'bien' && !SIN_MIRAR.includes(ejemplo);
+    if (mesa === debeLaMesa && clang?.falla === deben && gcc?.falla === deben) return null;
     const dicen = (suyos: Iterable<string> | undefined) =>
       [...(suyos ?? [])].slice(0, 3).join(' // ') || 'bien';
     return `[${espera}] ${que}
@@ -125,7 +128,7 @@ try {
   }
   const distintos = quejas.filter((queja) => queja !== null);
   process.stdout.write(
-    `${distintos.join('\n')}\n${CATALOGO.length} textos y los números: ${distintos.length} distintos\n`,
+    `${distintos.join('\n')}\n${TODOS.length} textos y los números: ${distintos.length} distintos\n`,
   );
   process.exitCode = distintos.length === 0 ? 0 : 1;
 } finally {

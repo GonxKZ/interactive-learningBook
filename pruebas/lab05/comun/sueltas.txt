@@ -1,0 +1,1164 @@
+c: [[deprecated]] int x [[maybe_unused]];
+  `x` es un `int` | int
+
+c: _Atomic int *p;
+  `p` es un puntero a `_Atomic int` | _Atomic(int) *
+
+c: _Atomic(int) x;
+  `x` es un `_Atomic(int)` | _Atomic(int)
+
+c: _BitInt(7) b;
+  `b` es un `_BitInt(7)` | _BitInt(7)
+
+c: _Bool b; bool c;
+  `b` es un `bool` | bool
+  `c` es un `bool` | bool
+
+c: _Noreturn void f(void);
+  `f` es una función que no recibe nada y no devuelve nada | void (void)
+
+c: alignas(16) int x;
+  `x` es un `int` | int
+
+c: auto x = 3;
+  `x` es algo de tipo deducido (`auto`) | auto
+
+c: char *(*(**foo[3][8])(void))[5];
+  `foo` es un array de 3 arrays de 8 punteros a punteros a funciones que no reciben nada y devuelven un puntero a un array de 5 punteros a `char` | char *(*(**[3][8])(void))[5]
+
+c: char *v[] = {"uno", "dos" "tres"};
+  `v` es un array (tan largo como su valor inicial) de punteros a `char` | char *[2]
+
+c: char s[] = "abc" "de";
+  `s` es un array (tan largo como su valor inicial) de `char` | char[6]
+
+c: char s[] = {"abc"};
+  `s` es un array (tan largo como su valor inicial) de `char` | char[4]
+
+c: char s[] = {'a', 'b'};
+  `s` es un array (tan largo como su valor inicial) de `char` | char[2]
+
+c: const const int x;
+  `x` es un `const int` | const int
+
+c: const int *const volatile p;
+  `p` es un puntero constante y volátil a `const int` | const int *const volatile
+
+c: const int const x;
+  `x` es un `const int` | const int
+
+c: const typeof(int *) p;
+  `p` es un `const typeof(int *)` | int *const
+
+c: constexpr int *const p = nullptr;
+  `p` es un puntero constante a `int` | int *const
+
+c: constexpr int *p = 0;
+  `p` es un puntero a `int`, y `p` es constante por ser `constexpr` | int *const
+
+c: constexpr int n = 3; int a[n];
+  `n` es un `int`, y `n` es constante por ser `constexpr` | const int
+  `a` es un array de 3 `int` | int[3]
+
+c: double d[2][3][4], *e[2][3], (*g)[3][4];
+  `d` es un array de 2 arrays de 3 arrays de 4 `double` | double[2][3][4]
+  `e` es un array de 2 arrays de 3 punteros a `double` | double *[2][3]
+  `g` es un puntero a un array de 3 arrays de 4 `double` | double (*)[3][4]
+
+c: enum E : short { A }; enum E e;
+  `e` es un `enum E` | enum E
+
+c: enum { N = 5 }; int a[N * 2 + 1];
+  `a` es un array de 11 `int` | int[11]
+
+c: int ((((x))));
+  `x` es un `int` | int
+
+c: int (*((*(p))[3]))(void);
+  `p` es un puntero a un array de 3 punteros a funciones que no reciben nada y devuelven un `int` | int (*(*)[3])(void)
+
+c: int (*(*(*f[2])(void))[3])(char);
+  `f` es un array de 2 punteros a funciones que no reciben nada y devuelven un puntero a un array de 3 punteros a funciones que reciben un `char` y devuelven un `int` | int (*(*(*[2])(void))[3])(char)
+
+c: int (*(*tabla[4])(int))[3];
+  `tabla` es un array de 4 punteros a funciones que reciben un `int` y devuelven un puntero a un array de 3 `int` | int (*(*[4])(int))[3]
+
+c: int (*a)[] = 0, b[3];
+  `a` es un puntero a un array (sin decir de cuántos) de `int` | int (*)[]
+  `b` es un array de 3 `int` | int[3]
+
+c: int (*a)[];
+  `a` es un puntero a un array (sin decir de cuántos) de `int` | int (*)[]
+
+c: int (*f(int a[const]))[3];
+  `f` es una función que recibe un puntero constante (escrito `[const]`) a `int` y devuelve un puntero a un array de 3 `int` | int (*(int *))[3]
+
+c: int (*signal(int, void (*)(int)))(int);
+  `signal` es una función que recibe un `int` y un puntero a una función que recibe un `int` y no devuelve nada, y devuelve un puntero a una función que recibe un `int` y devuelve un `int` | int (*(int, void (*)(int)))(int)
+
+c: int * const * volatile * restrict p;
+  `p` es un puntero `restrict` a un puntero volátil a un puntero constante a `int` | int *const *volatile *restrict
+
+c: int *(a)[3];
+  `a` es un array de 3 punteros a `int` | int *[3]
+
+c: int ***p;
+  `p` es un puntero a un puntero a un puntero a `int` | int ***
+
+c: int **const *p[2][3];
+  `p` es un array de 2 arrays de 3 punteros a punteros constantes a punteros a `int` | int **const *[2][3]
+
+c: int *_Atomic p;
+  `p` es un puntero atómico a `int` | _Atomic(int *)
+
+c: int *const *const const p;
+  `p` es un puntero constante a un puntero constante a `int` | int *const *const
+
+c: int *const const p;
+  `p` es un puntero constante a `int` | int *const
+
+c: int *f, g, h();
+  `f` es un puntero a `int` | int *
+  `g` es un `int` | int
+  `h` es una función que no recibe nada y devuelve un `int` | int (void)
+
+c: int *restrict a[3];
+  `a` es un array de 3 punteros `restrict` a `int` | int *restrict[3]
+
+c: int *volatile volatile p;
+  `p` es un puntero volátil a `int` | int *volatile
+
+c: int a['a'];
+  `a` es un array de 97 `int` | int[97]
+
+c: int a[(int)3.7];
+  `a` es un array de `(int)3.7` `int` | int[(int)3.7]
+
+c: int a[0x10], b[010], c[0b11], d[1'000], e[3u], f[3L];
+  `a` es un array de 16 `int` | int[16]
+  `b` es un array de 8 `int` | int[8]
+  `c` es un array de 3 `int` | int[3]
+  `d` es un array de 1000 `int` | int[1000]
+  `e` es un array de 3 `int` | int[3]
+  `f` es un array de 3 `int` | int[3]
+
+c: int a[(3)], b[+3], c[-(-3)], d[1 ? 2 : 3], e[7 / 2], g[~0 + 4], h[1 << 3], i['\n'], j[true + 2];
+  `a` es un array de 3 `int` | int[3]
+  `b` es un array de 3 `int` | int[3]
+  `c` es un array de 3 `int` | int[3]
+  `d` es un array de 2 `int` | int[2]
+  `e` es un array de 3 `int` | int[3]
+  `g` es un array de `~0 + 4` `int` | int[~0 + 4]
+  `h` es un array de 8 `int` | int[8]
+  `i` es un array de `'\n'` `int` | int['\n']
+  `j` es un array de 3 `int` | int[3]
+
+c: int a[1000000000000];
+  `a` es un array de 1000000000000 `int` | int[1000000000000]
+
+c: int a[5] = {}, *p = a, (*q)[5] = &a;
+  `a` es un array de 5 `int` | int[5]
+  `p` es un puntero a `int` | int *
+  `q` es un puntero a un array de 5 `int` | int (*)[5]
+
+c: int a[] = {[1] = 5, [0] = 3};
+  `a` es un array (tan largo como su valor inicial) de `int` | int[2]
+
+c: int a[] = {[2] = 5};
+  `a` es un array (tan largo como su valor inicial) de `int` | int[3]
+
+c: int a[] = {[5] = 1, 2};
+  `a` es un array (tan largo como su valor inicial) de `int` | int[7]
+
+c: int a[][3] = {{1}, {2}};
+  `a` es un array (tan largo como su valor inicial) de arrays de 3 `int` | int[2][3]
+
+c: int a[sizeof(int)];
+  `a` es un array de 4 `int` | int[4]
+
+c: int a[sizeof(int[4]) / sizeof(int)];
+  `a` es un array de 4 `int` | int[4]
+
+c: int alignas(8) *p;
+  `p` es un puntero a `int` | int *
+
+c: int año[3];
+  `año` es un array de 3 `int` | int[3]
+
+c: int const *const *restrict q;
+  `q` es un puntero `restrict` a un puntero constante a `const int` | const int *const *restrict
+
+c: int f();
+  `f` es una función que no recibe nada y devuelve un `int` | int (void)
+
+c: int f(...);
+  `f` es una función que recibe los argumentos que se quieran (`...`) y devuelve un `int` | int (...)
+
+c: int f(int (*)(int a[static 2]), ...);
+  `f` es una función que recibe un puntero a una función que recibe un puntero (escrito `[static 2]`) a `int` y devuelve un `int`, y los argumentos que se quieran (`...`), y devuelve un `int` | int (int (*)(int *), ...)
+
+c: int f(int [3]), g(int *), h(int (*)[3]);
+  `f` es una función que recibe un puntero (escrito `[3]`) a `int` y devuelve un `int` | int (int *)
+  `g` es una función que recibe un puntero a `int` y devuelve un `int` | int (int *)
+  `h` es una función que recibe un puntero a un array de 3 `int` y devuelve un `int` | int (int (*)[3])
+
+c: int f(int x) { return x; }
+  `f` es una función que recibe un `int` y devuelve un `int` | int (int)
+
+c: int f(int, ...);
+  `f` es una función que recibe un `int` y los argumentos que se quieran (`...`), y devuelve un `int` | int (int, ...)
+
+c: int long unsigned long x;
+  `x` es un `unsigned long long` | unsigned long long
+
+c: int m[][2] = {{1}, 2, 3};
+  `m` es un array (tan largo como su valor inicial) de arrays de 2 `int` | int[2][2]
+
+c: int m[][3] = {1, 2, 3, 4};
+  `m` es un array (tan largo como su valor inicial) de arrays de 3 `int` | int[2][3]
+
+c: int main(int argc, char *argv[]);
+  `main` es una función que recibe un `int` y un puntero (escrito `[]`) a un puntero a `char`, y devuelve un `int` | int (int, char **)
+
+c: int main(int argc, char *argv[static argc + 1]);
+  `main` es una función que recibe un `int` y un puntero (escrito `[static argc + 1]`) a un puntero a `char`, y devuelve un `int` | int (int, char **)
+
+c: int printf(const char *restrict formato, ...);
+  `printf` es una función que recibe un puntero `restrict` a `const char` y los argumentos que se quieran (`...`), y devuelve un `int` | int (const char *, ...)
+
+c: int x, *p = &x, **pp = &p;
+  `x` es un `int` | int
+  `p` es un puntero a `int` | int *
+  `pp` es un puntero a un puntero a `int` | int **
+
+c: int x, x;
+  `x` es un `int` | int
+  `x` es un `int` | int
+
+c: int x; typeof(x) *p; typeof(&x) q;
+  `x` es un `int` | int
+  `p` es un puntero a `typeof(x)` | int *
+  `q` es un `typeof(&x)` | typeof(&x)
+
+c: int ñ;
+  `ñ` es un `int` | int
+
+c: long double _Complex z;
+  `z` es un `_Complex long double` | _Complex long double
+
+c: long int unsigned *a, b(void), c[2];
+  `a` es un puntero a `unsigned long` | unsigned long *
+  `b` es una función que no recibe nada y devuelve un `unsigned long` | unsigned long (void)
+  `c` es un array de 2 `unsigned long` | unsigned long[2]
+
+c: static int f(int), g(void), *h;
+  `f` es una función que recibe un `int` y devuelve un `int` | int (int)
+  `g` es una función que no recibe nada y devuelve un `int` | int (void)
+  `h` es un puntero a `int` | int *
+
+c: struct P { int a, b; }; struct P v[] = {1, 2, 3};
+  `a` es un `int` | int
+  `b` es un `int` | int
+  `v` es un array (tan largo como su valor inicial) de `struct P` | struct P[2]
+
+c: struct S { const int k; }; extern struct S s;
+  `k` es un `const int` | const int
+  `s` es un `struct S` | struct S
+
+c: struct S { int a : 3; unsigned b : 1, : 0, c : 5; };
+  `a` es un `int` que ocupa 3 bits | int
+  `b` es un `unsigned int` que ocupa 1 bit | unsigned int
+  `c` es un `unsigned int` que ocupa 5 bits | unsigned int
+
+c: struct S { int n; int datos[]; };
+  `n` es un `int` | int
+  `datos` es un array (sin decir de cuántos) de `int` | int[]
+
+c: struct S { struct S *s; int d[]; } ;
+  `s` es un puntero a `struct S` | struct S *
+  `d` es un array (sin decir de cuántos) de `int` | int[]
+
+c: struct S { union { int i; float f; }; int k; };
+  `i` es un `int` | int
+  `f` es un `float` | float
+  `k` es un `int` | int
+
+c: struct particula *buscar(struct particula *caja, int n, int x);
+  `buscar` es una función que recibe un puntero a `struct particula`, un `int` y un `int`, y devuelve un puntero a `struct particula` | struct particula *(struct particula *, int, int)
+
+c: struct particula { int x; int vx; }; struct particula caja[4] = {{0, 1}, {9, -1}, {4, 1}, {7, -1}};
+  `x` es un `int` | int
+  `vx` es un `int` | int
+  `caja` es un array de 4 `struct particula` | struct particula[4]
+
+c: struct { int x; } a, *b;
+  `x` es un `int` | int
+  `a` es un `struct (sin nombre)` | struct (sin nombre)
+  `b` es un puntero a `struct (sin nombre)` | struct (sin nombre) *
+
+c: thread_local int x;
+  `x` es un `int` | int
+
+c: thread_local static int x;
+  `x` es un `int` | int
+
+c: typedef int *P;
+extern P const *restrict p;
+  `P` nombra el tipo puntero a `int` | int *
+  `p` es un puntero `restrict` a `const P` | int *const *restrict
+
+c: typedef int *P;
+extern const P p;
+  `P` nombra el tipo puntero a `int` | int *
+  `p` es un `const P` | int *const
+
+c: typedef int A[3];
+const A x = {1};
+  `A` nombra el tipo array de 3 `int` | int[3]
+  `x` es un `const A` | const int[3]
+
+c: typedef int A[3];
+extern A *const p;
+  `A` nombra el tipo array de 3 `int` | int[3]
+  `p` es un puntero constante a `A` | int (*const)[3]
+
+c: typedef int A[3];
+void f(const A x);
+  `A` nombra el tipo array de 3 `int` | int[3]
+  `f` es una función que recibe un `const A`, que como parámetro pasa a ser un puntero a `const int`, y no devuelve nada | void (const int *)
+
+c: typedef int F(int);
+F *f(F, F *);
+  `F` nombra el tipo función que recibe un `int` y devuelve un `int` | int (int)
+  `f` es una función que recibe un `F`, que como parámetro pasa a ser un puntero a esa función, y un puntero a `F`, y devuelve un puntero a `F` | int (*(int (*)(int), int (*)(int)))(int)
+
+c: typedef int F(int);
+F f, *g;
+  `F` nombra el tipo función que recibe un `int` y devuelve un `int` | int (int)
+  `f` es un `F` | int (int)
+  `g` es un puntero a `F` | int (*)(int)
+
+c: typedef int T;
+struct S { unsigned T : 4; const T : 3; T r : 2; };
+  `T` nombra el tipo `int` | int
+  `T` es un `unsigned int` que ocupa 4 bits | unsigned int
+  `r` es un `T` que ocupa 2 bits | int
+
+c: typedef int T;
+void f(T);
+  `T` nombra el tipo `int` | int
+  `f` es una función que recibe un `T` y no devuelve nada | void (int)
+
+c: typedef int T;
+void f(int (T));
+  `T` nombra el tipo `int` | int
+  `f` es una función que recibe un puntero (escrito como función) a una función que recibe un `T` y devuelve un `int`, y no devuelve nada | void (int (*)(int))
+
+c: typedef int T;
+void f(int T);
+  `T` nombra el tipo `int` | int
+  `f` es una función que recibe un `int` y no devuelve nada | void (int)
+
+c: typedef int T; void f(T T, int x);
+  `T` nombra el tipo `int` | int
+  `f` es una función que recibe un `T` y un `int`, y no devuelve nada | void (int, int)
+
+c: typedef struct particula particula; particula *p;
+  `particula` nombra el tipo `struct particula` | struct particula
+  `p` es un puntero a `particula` | struct particula *
+
+c: typeof(int *) a, b;
+  `a` es un `typeof(int *)` | int *
+  `b` es un `typeof(int *)` | int *
+
+c: typeof(int[3]) *p;
+  `p` es un puntero a `typeof(int[3])` | int (*)[3]
+
+c: typeof_unqual(const int) x;
+  `x` es un `typeof_unqual(const int)` | int
+
+c: union U { int a : 2; double d; } u;
+  `a` es un `int` que ocupa 2 bits | int
+  `d` es un `double` | double
+  `u` es un `union U` | union U
+
+c: union U { int i; float f; } u[3];
+  `i` es un `int` | int
+  `f` es un `float` | float
+  `u` es un array de 3 `union U` | union U[3]
+
+c: unsigned _BitInt(1) b;
+  `b` es un `unsigned _BitInt(1)` | unsigned _BitInt(1)
+
+c: void (*(*g)(void (*)(void), int (*)[2]))(void);
+  `g` es un puntero a una función que recibe un puntero a una función que no recibe nada y no devuelve nada, y un puntero a un array de 2 `int`, y devuelve un puntero a una función que no recibe nada y no devuelve nada | void (*(*)(void (*)(void), int (*)[2]))(void)
+
+c: void *bsearch(const void *k, const void *b, size_t n, size_t t, int (*c)(const void *, const void *));
+  `bsearch` es una función que recibe un puntero a `const void`, un puntero a `const void`, un `size_t`, un `size_t` y un puntero a una función que recibe un puntero a `const void` y un puntero a `const void`, y devuelve un `int`, y devuelve un puntero a `void` | void *(const void *, const void *, unsigned long, unsigned long, int (*)(const void *, const void *))
+
+c: void *restrict v;
+  `v` es un puntero `restrict` a `void` | void *restrict
+
+c: void f(char s[restrict]);
+  `f` es una función que recibe un puntero `restrict` (escrito `[restrict]`) a `char` y no devuelve nada | void (char *)
+
+c: void f(int [*]);
+  `f` es una función que recibe un puntero (escrito `[*]`) a `int` y no devuelve nada | void (int *)
+
+c: void f(int a[const restrict 5]);
+  `f` es una función que recibe un puntero constante y `restrict` (escrito `[const restrict 5]`) a `int` y no devuelve nada | void (int *)
+
+c: void f(int a[restrict static 3]);
+  `f` es una función que recibe un puntero `restrict` (escrito `[restrict static 3]`) a `int` y no devuelve nada | void (int *)
+
+c: void f(int a[static 0 + 3]);
+  `f` es una función que recibe un puntero (escrito `[static 0 + 3]`) a `int` y no devuelve nada | void (int *)
+
+c: void f(int a[static 3][4]);
+  `f` es una función que recibe un puntero (escrito `[static 3]`) a un array de 4 `int` y no devuelve nada | void (int (*)[4])
+
+c: void f(int a[volatile *]);
+  `f` es una función que recibe un puntero volátil (escrito `[volatile *]`) a `int` y no devuelve nada | void (int *)
+
+c: void f(int m[3][4], int (*n)[4], int k[][4]);
+  `f` es una función que recibe un puntero (escrito `[3]`) a un array de 4 `int`, un puntero a un array de 4 `int` y un puntero (escrito `[]`) a un array de 4 `int`, y no devuelve nada | void (int (*)[4], int (*)[4], int (*)[4])
+
+c: void f(int n, int [n]);
+  `f` es una función que recibe un `int` y un puntero (escrito `[n]`) a `int`, y no devuelve nada | void (int, int *)
+
+c: void f(int n, int a[*][*]);
+  `f` es una función que recibe un `int` y un puntero (escrito `[*]`) a un array de tamaño variable (`[*]`) de `int`, y no devuelve nada | void (int, int (*)[*])
+
+c: void f(int n, int a[static const restrict volatile 10]);
+  `f` es una función que recibe un `int` y un puntero constante, volátil y `restrict` (escrito `[static const restrict volatile 10]`) a `int`, y no devuelve nada | void (int, int *)
+
+c: void f(int n, int a[static n]);
+  `f` es una función que recibe un `int` y un puntero (escrito `[static n]`) a `int`, y no devuelve nada | void (int, int *)
+
+c: void f(int n, int m[n][n]);
+  `f` es una función que recibe un `int` y un puntero (escrito `[n]`) a un array de tamaño variable (`n`) de `int`, y no devuelve nada | void (int, int (*)[n])
+
+c: void f(register int x);
+  `f` es una función que recibe un `int` y no devuelve nada | void (int)
+
+c: void g(void) { const int n = 3; int a[n]; }
+  `g` es una función que no recibe nada y no devuelve nada | void (void)
+
+c: const int n = 3; int a[n];
+  `n` es un `const int` | const int
+  `a` es un array de tamaño variable (`n`) de `int`. `n` es `const`, y para C eso no basta: el tamaño solo sería fijo con `constexpr` | int[n]
+
+c: inline int f(void);
+  `f` es una función que no recibe nada y devuelve un `int` | int (void)
+
+c: int a, b; a * b;
+  `a` es un `int` | int
+  `b` es un `int` | int
+
+c: int a; sizeof(int) * a;
+  `a` es un `int` | int
+
+c: int n = 3; int a[n];
+  `n` es un `int` | int
+  `a` es un array de tamaño variable (`n`) de `int` | int[n]
+
+c: int x = 3, y[x];
+  `x` es un `int` | int
+  `y` es un array de tamaño variable (`x`) de `int` | int[x]
+
+c: register int x;
+  `x` es un `int` | int
+
+c: _Atomic(const int) x;
+  §6.7.3.5 ¶3 «_Atomic(const int)» Entre los paréntesis de `_Atomic` no puede ir un array, ni una función, ni un tipo con calificadores.
+
+c: _BitInt(1) b;
+  §6.7.3.1 ¶4 «_BitInt(1)» Un `_BitInt` con signo tiene al menos 2 bits: uno es para el signo.
+
+c: auto *x = "hola";
+  §6.7.10 ¶2 «x» En C, con `auto` se escribe el nombre a secas: sin `*`, sin corchetes y sin paréntesis de función.
+
+c: class C { };
+  sintaxis «class» `class` es de C++. En C se escribe `struct`, y dentro solo hay datos.
+
+c: const int n = 3; static int a[n];
+  §6.7.7.3 ¶2 «a» Lo que es `static` o `constexpr` tiene su sitio antes de que el programa empiece, y el tamaño `n` no se sabe hasta que el programa llega aquí.
+
+c: extern "C" int x;
+  sintaxis «int» `extern "C"` es de C++. Sirve para llamar desde C++ a lo que está compilado como C.
+
+c: extern int a[static 3];
+  §6.7.7.3 ¶1 «[static 3]» `static` entre los corchetes solo vale en un parámetro, y solo en el corchete más cercano al nombre. Ahí promete que quien llame dará al menos esos elementos.
+
+c: int &r;
+  sintaxis «&» En C no hay referencias: `&` solo puede ser aquí el operador «dirección de» o «y bit a bit».
+
+c: int (*(*p)(int))(int), (*q)[2](int);
+  §6.7.7.3 «[2]» No hay arrays de funciones, porque una función no tiene un tamaño que repetir. Un array de punteros a función sí existe: `(*a[3])(int)`.
+
+c: int (*a[3])(int)[2];
+  §6.7.7.4 «(int)» Una función no puede devolver un array. Puede devolver un puntero a uno, y entonces hacen falta paréntesis: `int (*f())[3]`.
+
+c: int (*f(int);
+  sintaxis «;» Falta el `)` que cierra el `(` de la línea 1, columna 5.
+
+c: int (*p)[static 3];
+  §6.7.7.3 ¶1 «[static 3]» `static` entre los corchetes solo vale en un parámetro, y solo en el corchete más cercano al nombre. Ahí promete que quien llame dará al menos esos elementos.
+
+c: int (*restrict f)(void);
+  §6.7.4.1 «*restrict» `restrict` promete que nadie más toca ese objeto, y una función no es un objeto.
+
+c: int (g(void))[3];
+  §6.7.7.4 «(void)» Una función no puede devolver un array. Puede devolver un puntero a uno, y entonces hacen falta paréntesis: `int (*f())[3]`.
+
+c: int 3x;
+  sintaxis «3x» `3x` no es un número: detrás de `3` no puede ir `x`.
+  sintaxis «3x» Aquí falta el nombre que se declara.
+
+c: int a : 3;
+  sintaxis «:» Los campos de bits, como `int a : 3;`, solo van dentro de una estructura o de una unión.
+
+c: int a b;
+  sintaxis «b» Falta el `;` que termina la declaración, o una `,` antes del nombre siguiente.
+
+c: int a[*];
+  §6.7.7.3 ¶4 «[*]» `[*]` dice que el tamaño se decidirá al ejecutar y no dice cuál es. Solo vale en los parámetros de una función que se anuncia.
+
+c: int a[-1];
+  §6.7.7.3 «[-1]» Un array tiene al menos un elemento, y aquí pone -1.
+
+c: int a[0];
+  §6.7.7.3 «[0]» Un array tiene al menos un elemento, y aquí pone 0.
+
+c: int a[2][];
+  §6.7.7.3 «[2]» Solo el primer corchete puede ir vacío: sin saber cuánto mide cada fila no se sabe dónde empieza la siguiente.
+
+c: int a[3.0];
+  §6.7.7.3 ¶1 «3.0» Un array tiene un número entero de elementos, y `3.0` no es un entero.
+
+c: int a[3;
+  sintaxis «;» Falta el `]` que cierra el `[` de la línea 1, columna 6.
+
+c: int a[3](int);
+  §6.7.7.3 «[3]» No hay arrays de funciones, porque una función no tiene un tamaño que repetir. Un array de punteros a función sí existe: `(*a[3])(int)`.
+
+c: int a[] = {[0 ... 3] = 1};
+  sintaxis «...» Dar el mismo valor a varios elementos con `...` no está en la norma: lo añade GCC.
+
+c: int a[] = {};
+  §6.7.11 ¶4 «= {}» Unas llaves vacías no tienen nada que contar, y el array tampoco dice cuántos elementos tiene.
+
+c: int a[const 3];
+  §6.7.7.3 ¶1 «[const 3]» `const` entre los corchetes solo vale en un parámetro, y solo en el corchete más cercano al nombre. Ahí califica al puntero en el que se convierte el parámetro.
+
+c: int a[static 3];
+  §6.7.7.3 ¶1 «[static 3]» `static` entre los corchetes solo vale en un parámetro, y solo en el corchete más cercano al nombre. Ahí promete que quien llame dará al menos esos elementos.
+
+c: int const;
+  sintaxis «;» Aquí falta el nombre que se declara.
+
+c: int dibujar(const struct particula caja[], int n, char fila[]);
+  §6.7.7.3 «[]» No se sabe cuánto ocupa `struct particula`, porque aquí todavía no está definido del todo: con eso no se puede hacer un array.
+
+c: int f(,int);
+  sintaxis «,» Delante de esta `,` falta un parámetro.
+
+c: int f(int, void);
+  §6.7.7.4 «void» Un parámetro no puede ser `void`. Para decir que no recibe nada se deja vacío, o `(void)` sin nada más.
+
+c: int f(int,);
+  sintaxis «)» Detrás de la última `,` falta un parámetro.
+
+c: int f(int...);
+  sintaxis «...» En C, delante de `...` va una coma: `int f(int a, ...)`.
+
+c: int f(x);
+  sintaxis «x» `x` no está declarado. Si es una estructura, en C se escribe `struct x`. Si es de la biblioteca, su nombre llega con una cabecera.
+
+c: int g(void)(int);
+  §6.7.7.4 «(void)» Una función no puede devolver otra función. Puede devolver un puntero a una: `int (*f())(int)`.
+
+c: int g(void)[3];
+  §6.7.7.4 «(void)» Una función no puede devolver un array. Puede devolver un puntero a uno, y entonces hacen falta paréntesis: `int (*f())[3]`.
+
+c: int int x;
+  §6.7.3.1 «int int» `int int` no es ningún tipo: esas palabras no se pueden juntar.
+
+c: int n = 3; extern int a[n];
+  §6.7.7.3 ¶2 «a» `a` se puede usar desde otros archivos, y el tamaño `n` no se sabe hasta que el programa llega aquí.
+
+c: int restrict x;
+  §6.7.4.1 ¶2 «int restrict» `restrict` solo puede calificar a un puntero a un objeto.
+
+c: int x
+  sintaxis «» Falta el `;` que termina la declaración, o una `,` antes del nombre siguiente.
+
+c: int x(3);
+  sintaxis «(» En C, los paréntesis que van detrás del nombre solo llevan parámetros. El valor inicial va detrás de un `=`.
+
+c: int(*)(int) p;
+  sintaxis «)» Aquí falta el nombre que se declara: detrás de `*` va un nombre o un `(`.
+
+c: int;
+  sintaxis «;» Aquí falta el nombre que se declara.
+
+c: int[3] a;
+  sintaxis «[» Aquí falta el nombre que se declara. Los corchetes van detrás de él, como en `int a[3]`.
+
+c: long long long x;
+  §6.7.3.1 «long long long» `long long long` no es ningún tipo: esas palabras no se pueden juntar.
+
+c: particula *p;
+  sintaxis «particula» `particula` no está declarado. Si es una estructura, en C se escribe `struct particula`. Si es de la biblioteca, su nombre llega con una cabecera.
+
+c: restrict int *p;
+  §6.7.4.1 ¶2 «restrict int» `restrict` solo puede calificar a un puntero a un objeto.
+
+c: short double x;
+  §6.7.3.1 «short double» `short double` no es ningún tipo: esas palabras no se pueden juntar.
+
+c: signed unsigned x;
+  §6.7.3.1 «signed unsigned» `signed unsigned` no es ningún tipo: esas palabras no se pueden juntar.
+
+c: struct S { _Bool b : 2; };
+  §6.7.3.2 ¶4 «2» Pide 2 bits y un `bool` tiene 1.
+
+c: struct S { double d : 3; };
+  §6.7.3.2 ¶5 «3» Un campo de bits guarda un entero o un `enum`, y de ningún otro tipo se puede coger un trozo.
+
+c: struct S { int *p : 3; };
+  §6.7.3.2 ¶5 «3» Un campo de bits guarda un entero o un `enum`, y de ningún otro tipo se puede coger un trozo.
+
+c: struct S { int a : 0; };
+  §6.7.3.2 ¶4 «0» Con 0 bits el campo no puede llevar nombre: solo sirve para que el siguiente empiece en otro sitio.
+
+c: struct S { int a : 33; };
+  §6.7.3.2 ¶4 «33» Pide 33 bits y un `int` tiene 32.
+
+c: struct S { int a[2] : 3; };
+  §6.7.3.2 ¶5 «3» Un campo de bits guarda un entero o un `enum`, y de ningún otro tipo se puede coger un trozo.
+
+c: struct S { int datos[]; int n; };
+  §6.7.3.2 ¶3 «datos[]» `datos` no dice cuántos elementos tiene, y eso solo se le deja al último miembro de una estructura: detrás de él no se sabría dónde empieza otro.
+
+c: struct S { int datos[]; };
+  §6.7.3.2 ¶3 «datos[]» `datos` no dice cuántos elementos tiene, y así la estructura no tendría ningún tamaño: hace falta otro miembro delante.
+
+c: struct S { int f(void); };
+  §6.7.3.2 ¶3 «f» Una estructura de C no tiene funciones dentro. Sí puede guardar un puntero a una: `int (*f)(void);`.
+
+c: struct S { struct S s; };
+  §6.7.1 «s» Un `struct S` no cabe dentro de otro `struct S`, porque llevaría otro dentro, y ese otro, sin acabar nunca. Lo que cabe es un puntero: `struct S *s;`.
+
+c: struct S { void v; };
+  §6.7.1 «v» `v` sería un miembro de tipo `void`, que no tiene valores ni ocupa nada. Un `void*` sí se puede declarar.
+
+c: struct S; struct S *p; struct S s;
+  §6.7.1 «s» `struct S` solo está anunciado: sin su definición no se sabe cuánto ocupa `s`.
+
+c: struct particula; particula *p;
+  sintaxis «particula» `particula` a secas no es un tipo. En C se escribe `struct particula`, o se le da nombre antes con `typedef struct particula particula;`.
+
+c: typedef int F(int);
+F a[3];
+  §6.7.7.3 «[3]» No hay arrays de funciones, porque una función no tiene un tamaño que repetir. Un array de punteros a función sí existe: `(*a[3])(int)`.
+
+c: typedef int F(int);
+F g(void);
+  §6.7.7.4 «(void)» Una función no puede devolver otra función. Puede devolver un puntero a una: `int (*f())(int)`.
+
+c: typedef int F(int);
+struct S { F f; };
+  §6.7.3.2 ¶3 «f» Una estructura de C no tiene funciones dentro. Sí puede guardar un puntero a una: `int (*f)(void);`.
+
+c: typedef int F(void);
+const F f;
+  §6.7.4.1 ¶10 «const F» Calificar una función con `const` no tiene ningún significado definido en C.
+
+c: typedef int T;
+struct S { const T; };
+  sintaxis «;» Aquí falta el nombre que se declara.
+
+c: typedef int T; void f(int T, T x);
+  sintaxis «T» `T` era un tipo, pero más adentro se ha declarado otra cosa con ese nombre y lo tapa.
+
+c: unsigned x, long y;
+  sintaxis «long» Detrás de la `,` va otro nombre, y todos comparten el tipo del principio. Para declarar algo de otro tipo hace falta terminar con `;` y empezar otra declaración.
+
+c: void (*v)[3];
+  §6.7.7.3 «[3]» No hay arrays de `void`: un `void` no ocupa nada.
+
+c: void f(const void);
+  §6.7.7.4 «const void» Un parámetro no puede ser `void`. Para decir que no recibe nada se deja vacío, o `(void)` sin nada más.
+
+c: void f(int (*a)[static 4]);
+  §6.7.7.3 ¶1 «[static 4]» `static` entre los corchetes solo vale en un parámetro, y solo en el corchete más cercano al nombre. Ahí promete que quien llame dará al menos esos elementos.
+
+c: void f(int a[3][static 4]);
+  §6.7.7.3 ¶1 «[static 4]» `static` entre los corchetes solo vale en un parámetro, y solo en el corchete más cercano al nombre. Ahí promete que quien llame dará al menos esos elementos.
+
+c: void f(int a[][const 4]);
+  §6.7.7.3 ¶1 «[const 4]» `const` entre los corchetes solo vale en un parámetro, y solo en el corchete más cercano al nombre. Ahí califica al puntero en el que se convierte el parámetro.
+
+c: void f(int a[static *]);
+  sintaxis «*» Detrás de `static` va un número, y `*` dice justo que el tamaño no se da.
+
+c: void f(int x = 3);
+  sintaxis «=» En C un parámetro no tiene valor por omisión: quien llama da siempre todos.
+
+c: void f(int) noexcept;
+  sintaxis «noexcept» `noexcept` es de C++. En C no hay excepciones, así que no hay nada que prometer.
+
+c: void f(static int x);
+  §6.7.7.4 ¶2 «static» `static` no va en un parámetro: es una variable de la función, que nace en cada llamada.
+
+c: void f(void x);
+  §6.7.7.4 «void x» Un parámetro no puede ser `void`. Para decir que no recibe nada se deja vacío, o `(void)` sin nada más.
+
+c: void f(void) const;
+  sintaxis «const» `const` detrás de los parámetros es de C++. Habla del objeto sobre el que se llama a la función, y en C una función no es de ningún objeto.
+
+c: void f(void, int);
+  §6.7.7.4 «void» Un parámetro no puede ser `void`. Para decir que no recibe nada se deja vacío, o `(void)` sin nada más.
+
+c: void v[3];
+  §6.7.7.3 «[3]» No hay arrays de `void`: un `void` no ocupa nada.
+
+c: #define ANCHO 10
+char fila[ANCHO + 1];
+  sintaxis «#define ANCHO 10» Las líneas que empiezan por «#» son del preprocesador, que actúa antes que el compilador: aquí no se leen.
+
+c: nullptr_t n;
+  sintaxis «nullptr_t» `nullptr_t` no está declarado. Si es una estructura, en C se escribe `struct nullptr_t`. Si es de la biblioteca, su nombre llega con una cabecera.
+
+c: static_assert(1);
+  sintaxis «static_assert» Las comprobaciones con `static_assert` no se analizan aquí: el laboratorio lee declaraciones.
+
+c: wchar_t w[] = L"abc";
+  sintaxis «wchar_t» `wchar_t` no está declarado. Si es una estructura, en C se escribe `struct wchar_t`. Si es de la biblioteca, su nombre llega con una cabecera.
+
+cpp: auto &&x = 3;
+  `x` es una referencia de reenvío (`&&`) a algo de tipo deducido (`auto`) | auto &&
+
+cpp: auto (*p)(int) -> int = nullptr;
+  `p` es un puntero a una función que recibe un `int` y devuelve un `int` | int (*)(int)
+
+cpp: auto f(int) -> auto;
+  `f` es una función que recibe un `int` y devuelve algo de tipo deducido (`auto`) | auto (int)
+
+cpp: auto f(int) -> int (*)[3];
+  `f` es una función que recibe un `int` y devuelve un puntero a un array de 3 `int` | int (*(int))[3]
+
+cpp: auto x = 1, *y = &x;
+  `x` es algo de tipo deducido (`auto`) | auto
+  `y` es un puntero a algo de tipo deducido (`auto`) | auto *
+
+cpp: char *const (*(*tabla[4])(int))[8];
+  `tabla` es un array de 4 punteros a funciones que reciben un `int` y devuelven un puntero a un array de 8 punteros constantes a `char` | char *const (*(*[4])(int))[8]
+
+cpp: char s[] = {"abc"};
+  `s` es un array (tan largo como su valor inicial) de `char` | char[4]
+
+cpp: const auto &x = 3;
+  `x` es una referencia (`&`) a algo de tipo deducido (`const auto`) | const auto &
+
+cpp: const int n = 3; int a[n];
+  `n` es un `const int` | const int
+  `a` es un array de 3 `int` | int[3]
+
+cpp: consteval int f(int);
+  `f` es una función que recibe un `int` y devuelve un `int` | int (int)
+
+cpp: constexpr double d = 3.0; int a[(int)d];
+  `d` es un `double`, y `d` es constante por ser `constexpr` | const double
+  `a` es un array de `(int)d` `int` | int[(int)d]
+
+cpp: constinit int x = 3;
+  `x` es un `int` | int
+
+cpp: decltype(auto) x = 3;
+  `x` es algo de tipo deducido (`decltype(auto)`) | decltype(auto)
+
+cpp: enum class E : int; E e;
+  `e` es un `E` | E
+
+cpp: extern int (&(*f)(int (&&)[2]))[3];
+  `f` es un puntero a una función que recibe una referencia a rvalue (`&&`) a un array de 2 `int` y devuelve una referencia (`&`) a un array de 3 `int` | int (&(*)(int (&&)[2]))[3]
+
+cpp: extern int (&a)[];
+  `a` es una referencia (`&`) a un array (sin decir de cuántos) de `int` | int (&)[]
+
+cpp: extern int *&&r;
+  `r` es una referencia a rvalue (`&&`) a un puntero a `int` | int *&&
+
+cpp: extern int a[][3];
+  `a` es un array (sin decir de cuántos) de arrays de 3 `int` | int[][3]
+
+cpp: inline int x = 3;
+  `x` es un `int` | int
+
+cpp: int (*(*(*tabla)[4])(int) noexcept)[3];
+  `tabla` es un puntero a un array de 4 punteros a funciones que reciben un `int`, prometen no lanzar excepciones (`noexcept`) y devuelven un puntero a un array de 3 `int` | int (*(*(*)[4])(int) noexcept)[3]
+
+cpp: int (x)(int);
+  `x` es una función que recibe un `int` y devuelve un `int` | int (int)
+
+cpp: int (x);
+  `x` es un `int` | int
+
+cpp: int *p(nullptr);
+  `p` es un puntero a `int` | int *
+
+cpp: int a = 2; int b(a);
+  `a` es un `int` | int
+  `b` es un `int` | int
+
+cpp: int a = 2; int b(int(a));
+  `a` es un `int` | int
+  `b` es una función que recibe un `int` y devuelve un `int` | int (int)
+
+cpp: int a [[deprecated]] [3];
+  `a` es un array de 3 `int` | int[3]
+
+cpp: int a[2][3];
+  `a` es un array de 2 arrays de 3 `int` | int[2][3]
+
+cpp: int a[] = {1, 2, 3}, b[] = {1};
+  `a` es un array (tan largo como su valor inicial) de `int` | int[3]
+  `b` es un array (tan largo como su valor inicial) de `int` | int[1]
+
+cpp: int const (*const *(&r)[2])(int) = *(int const (*const *(*)[2])(int))nullptr;
+  `r` es una referencia (`&`) a un array de 2 punteros a punteros constantes a funciones que reciben un `int` y devuelven un `const int` | const int (*const *(&)[2])(int)
+
+cpp: int f(const int), f(int);
+  `f` es una función que recibe un `const int` y devuelve un `int` | int (int)
+  `f` es una función que recibe un `int` y devuelve un `int` | int (int)
+
+cpp: int f(int a, int b = 3, ...);
+  `f` es una función que recibe un `int`, un `int` y los argumentos que se quieran (`...`), y devuelve un `int` | int (int, int, ...)
+
+cpp: int f(int) noexcept(false);
+  `f` es una función que recibe un `int` y devuelve un `int` | int (int)
+
+cpp: int f(int) noexcept(sizeof(int) == 4);
+  `f` es una función que recibe un `int`, no lanza excepciones si se cumple su `noexcept(sizeof(int) == 4)` y devuelve un `int` | int (int) noexcept(sizeof(int) == 4)
+
+cpp: int f(int), f(double);
+  `f` es una función que recibe un `int` y devuelve un `int` | int (int)
+  `f` es una función que recibe un `double` y devuelve un `int` | int (double)
+
+cpp: int f(int...);
+  `f` es una función que recibe un `int` y los argumentos que se quieran (`...`), y devuelve un `int` | int (int, ...)
+
+cpp: int m[][3] = {1, 2, 3, 4};
+  `m` es un array (tan largo como su valor inicial) de arrays de 3 `int` | int[2][3]
+
+cpp: int typedef *P, F(P);
+  `P` nombra el tipo puntero a `int` | int *
+  `F` nombra el tipo función que recibe un `P` y devuelve un `int` | int (int *)
+
+cpp: int typedef unsigned U;
+  `U` nombra el tipo `unsigned int` | unsigned int
+
+cpp: int x = 0; decltype(x)* const p = &x;
+  `x` es un `int` | int
+  `p` es un puntero constante a `decltype(x)` | int *const
+
+cpp: int x(3);
+  `x` es un `int` | int
+
+cpp: int x(int());
+  `x` es una función que recibe un puntero (escrito como función) a una función que no recibe nada y devuelve un `int`, y devuelve un `int` | int (int (*)())
+
+cpp: int x; decltype(x) a; decltype((x)) b = x;
+  `x` es un `int` | int
+  `a` es un `decltype(x)` | int
+  `b` es un `decltype((x))` | int &
+
+cpp: int x{3}, y = {4}, *z(&x);
+  `x` es un `int` | int
+  `y` es un `int` | int
+  `z` es un puntero a `int` | int *
+
+cpp: long const unsigned int volatile long x = 3;
+  `x` es un `const volatile unsigned long long` | const volatile unsigned long long
+
+cpp: size_t n[2];
+  `n` es un array de 2 `size_t` | unsigned long[2]
+
+cpp: static const int *const p = nullptr, q = 3;
+  `p` es un puntero constante a `const int` | const int *const
+  `q` es un `const int` | const int
+
+cpp: std::string s = "a", *p = &s;
+  `s` es un `std::string` | std::string
+  `p` es un puntero a `std::string` | std::string *
+
+cpp: std::vector<std::vector<int>> v;
+  `v` es un `std::vector<std::vector<int>>` | std::vector<std::vector<int>>
+
+cpp: struct A { struct B { int c; }; }; int A::B::*p;
+  `c` es un `int` | int
+  `p` es un puntero a un miembro de `A::B` que es un `int` | int A::B::*
+
+cpp: struct P { int a, b; }; P v[] = {1, 2, 3};
+  `a` es un `int` | int
+  `b` es un `int` | int
+  `v` es un array (tan largo como su valor inicial) de `P` | P[2]
+
+cpp: struct S final { int x; } s;
+  `x` es un `int` | int
+  `s` es un `S` | S
+
+cpp: struct S { const int k; int n; }; extern S s;
+  `k` es un `const int` | const int
+  `n` es un `int` | int
+  `s` es un `S` | S
+
+cpp: struct S { int &r; }; extern S s;
+  `r` es una referencia (`&`) a `int` | int &
+  `s` es un `S` | S
+
+cpp: struct S { int S; };
+  `S` es un `int` | int
+
+cpp: struct S { int a : 3; const int b : 2 = 1; unsigned : 0; };
+  `a` es un `int` que ocupa 3 bits | int
+  `b` es un `const int` que ocupa 2 bits | const int
+
+cpp: struct S { virtual int f() const = 0; };
+  `f` es una función miembro que no recibe nada, no modifica su objeto (`const`) y devuelve un `int` | int () const
+
+cpp: struct S {}; S operator+(const S &, S &&);
+  `operator+` es una función que recibe una referencia (`&`) a `const S` y una referencia a rvalue (`&&`) a `S`, y devuelve un `S` | S (const S &, S &&)
+
+cpp: struct S; int (S::*(*t[2])(void))(char) const volatile && noexcept;
+  `t` es un array de 2 punteros a funciones que no reciben nada y devuelven un puntero a una función miembro de `S` que recibe un `char`, no modifica su objeto (`const`), admite objetos `volatile`, solo se llama sobre un rvalue (`&&`), promete no lanzar excepciones (`noexcept`) y devuelve un `int` | int (S::*(*[2])())(char) const volatile && noexcept
+
+cpp: struct S; int S::*S::*p;
+  `p` es un puntero a un miembro de `S` que es un puntero a un miembro de `S` que es un `int` | int S::*S::*
+
+cpp: struct S; int S::*const *p = nullptr;
+  `p` es un puntero a un puntero constante a un miembro de `S` que es un `int` | int S::*const *
+
+cpp: struct S; int S::*p; int (S::*f)(int) const &;
+  `p` es un puntero a un miembro de `S` que es un `int` | int S::*
+  `f` es un puntero a una función miembro de `S` que recibe un `int`, no modifica su objeto (`const`), solo se llama sobre un lvalue (`&`) y devuelve un `int` | int (S::*)(int) const &
+
+cpp: struct T {}; T x(T(y));
+  `x` es una función que recibe un `T` y devuelve un `T` | T (T)
+
+cpp: struct T {}; int x(T());
+  `x` es una función que recibe un puntero (escrito como función) a una función que no recibe nada y devuelve un `T`, y devuelve un `int` | int (T (*)())
+
+cpp: struct x {}; int x; struct x y;
+  `x` es un `int` | int
+  `y` es un `x` | x
+
+cpp: template <class T, int N> void f(T (&a)[N]);
+  `f` es una función que recibe una referencia (`&`) a un array de `N` `T` y no devuelve nada | void (T (&)[N])
+
+cpp: template <class T> int T::*f(typename T::tipo);
+  `f` es una función que recibe un `typename T::tipo` y devuelve un puntero a un miembro de `T` que es un `int` | int T::*(typename T::tipo)
+
+cpp: template <class T> using P = T *; P<int> x[3];
+  `P` nombra el tipo puntero a `T` | T *
+  `x` es un array de 3 `P<int>` | P<int>[3]
+
+cpp: template <class T> void f(T (&)[3]);
+  `f` es una función que recibe una referencia (`&`) a un array de 3 `T` y no devuelve nada | void (T (&)[3])
+
+cpp: template <class T> void f(T *&&x);
+  `f` es una función que recibe una referencia a rvalue (`&&`) a un puntero a `T` y no devuelve nada | void (T *&&)
+
+cpp: template <class T> void f(const T &&x);
+  `f` es una función que recibe una referencia a rvalue (`&&`) a `const T` y no devuelve nada | void (const T &&)
+
+cpp: template <class... T> void f(T (&&...a)[3]);
+  `f` es una función que recibe un paquete de parámetros, cada uno una referencia a rvalue (`&&`) a un array de 3 `T` y no devuelve nada | void (T (&&...)[3])
+
+cpp: template <class... T> void f(T *...p);
+  `f` es una función que recibe un paquete de parámetros, cada uno un puntero a `T` y no devuelve nada | void (T *...)
+
+cpp: typedef int F() const;
+struct S { F f; };
+  `F` nombra el tipo función que no recibe nada, no modifica su objeto (`const`) y devuelve un `int` | int () const
+  `f` es un `F` | int () const
+
+cpp: typedef int F() const;
+struct S; F S::*p;
+  `F` nombra el tipo función que no recibe nada, no modifica su objeto (`const`) y devuelve un `int` | int () const
+  `p` es un puntero a un miembro de `S` que es un `F` | int (S::*)() const
+
+cpp: typedef int T;
+void f(T T, int y);
+  `T` nombra el tipo `int` | int
+  `f` es una función que recibe un `T` y un `int`, y no devuelve nada | void (int, int)
+
+cpp: typedef int T;
+void f(int(T));
+  `T` nombra el tipo `int` | int
+  `f` es una función que recibe un puntero (escrito como función) a una función que recibe un `T` y devuelve un `int`, y no devuelve nada | void (int (*)(int))
+
+cpp: typedef int X[]; X a = {1, 2}, b = {1};
+  `X` nombra el tipo array (sin decir de cuántos) de `int` | int[]
+  `a` es un `X` | int[2]
+  `b` es un `X` | int[1]
+
+cpp: using R = int&&;
+extern R& r;
+  `R` nombra el tipo referencia a rvalue (`&&`) a `int` | int &&
+  `r` es una referencia (`&`) a `R`, y como `R` ya es una referencia (`&&`), las dos se quedan en una: `int &` | int &
+
+cpp: using R = int&&;
+extern const R r;
+  `R` nombra el tipo referencia a rvalue (`&&`) a `int` | int &&
+  `r` es un `const R`, y ese `const` no hace nada, porque `R` es una referencia | int &&
+
+cpp: using R = int&;
+extern R&& r;
+  `R` nombra el tipo referencia (`&`) a `int` | int &
+  `r` es una referencia a rvalue (`&&`) a `R`, y como `R` ya es una referencia (`&`), las dos se quedan en una: `int &` | int &
+
+cpp: using R = int&; extern R&& r;
+  `R` nombra el tipo referencia (`&`) a `int` | int &
+  `r` es una referencia a rvalue (`&&`) a `R`, y como `R` ya es una referencia (`&`), las dos se quedan en una: `int &` | int &
+
+cpp: using X = struct { int y; };
+  `y` es un `int` | int
+  `X` nombra el tipo `(sin nombre)` | (sin nombre)
+
+cpp: void (*const volatile p)(void) = nullptr;
+  `p` es un puntero constante y volátil a una función que no recibe nada y no devuelve nada | void (*const volatile)()
+
+cpp: int x = 1, y = 2; x * y;
+  `x` es un `int` | int
+  `y` es un `int` | int
+
+cpp: _Atomic int x;
+  sintaxis «_Atomic» `_Atomic` es de C. En C++ se usa `std::atomic<int>`.
+
+cpp: auto *f(int) -> int;
+  sintaxis «->» El retorno final (`->`) solo puede ir tras los parámetros de lo que se declara, sin `*` ni `&` delante ni paréntesis alrededor.
+
+cpp: auto f() -> int[3];
+  [dcl.fct] ¶15 «() ->» Una función no puede devolver un array. Puede devolver un puntero o una referencia a uno, y entonces hacen falta paréntesis: `int (*f())[3]`.
+
+cpp: const const int x = 3;
+  sintaxis «const» `const` ya está escrito en esta misma capa: en C++ cada calificador va una vez como mucho.
+
+cpp: const decltype(auto) x = 3;
+  [dcl.type.auto.deduct] ¶4 «x» `decltype(auto)` va solo, sin `const`, `*` ni `&`: el tipo entero se copia del inicializador.
+
+cpp: const int const x = 3;
+  sintaxis «const» `const` ya está escrito en esta misma capa: en C++ cada calificador va una vez como mucho.
+
+cpp: constexpr int x;
+  [dcl.init.general] ¶8 «x» `x` es `const` y no tiene valor inicial: ya no habría manera de dárselo.
+
+cpp: int &&*p;
+  [dcl.ref] ¶5 «*» No hay punteros a referencias: una referencia no es un objeto, así que no tiene dirección propia que guardar.
+
+cpp: int &a[3];
+  [dcl.array] ¶4 «[3]» No hay arrays de referencias: los elementos de un array son objetos, y una referencia no lo es.
+
+cpp: int *const const p = nullptr;
+  sintaxis «const» `const` ya está escrito en esta misma capa: en C++ cada calificador va una vez como mucho.
+
+cpp: int *p[static 3];
+  sintaxis «static» `static` entre los corchetes es de C. En C++ ahí solo va el tamaño.
+
+cpp: int ::x;
+  sintaxis «::» Aquí falta el nombre que se declara.
+
+cpp: int a[-2];
+  [dcl.array] ¶1 «[-2]» Un array tiene al menos un elemento, y aquí pone -2.
+
+cpp: int a[0];
+  [dcl.array] ¶1 «[0]» Un array tiene al menos un elemento, y aquí pone 0.
+
+cpp: int a[2][];
+  [dcl.array] ¶4 «[2]» Solo el primer corchete puede ir vacío: sin saber cuánto mide cada fila no se sabe dónde empieza la siguiente.
+
+cpp: int a[] = {};
+  [dcl.init.aggr] ¶10 «= {}» Unas llaves vacías no tienen nada que contar, y el array tampoco dice cuántos elementos tiene.
+
+cpp: int bool x;
+  [dcl.type.simple] ¶3 «int bool» `int bool` no es ningún tipo: esas palabras no se pueden juntar.
+
+cpp: int f() const;
+  [dcl.fct] ¶10 «f» `f` no se llama sobre ningún objeto, así que no puede llevar `const` ni `&` detrás de sus parámetros: esas marcas hablan del objeto.
+
+cpp: int f(int) -> int;
+  [dcl.fct] ¶2 «(int) ->» Con retorno final (`->`), delante del nombre va `auto` y nada más: el tipo está detrás de la flecha.
+
+cpp: int f(void, int);
+  [dcl.fct] ¶4 «void» Un parámetro no puede ser `void`. Para decir que no recibe nada se deja vacío, o `(void)` sin nada más.
+
+cpp: int k = 3; const int n = k; int a[n];
+  [dcl.array] ¶1 «n» El tamaño de un array se fija al compilar, y `n` no es una constante que se conozca aquí.
+
+cpp: int n = 3; int a[n];
+  [dcl.array] ¶1 «n» El tamaño de un array se fija al compilar, y `n` no es una constante que se conozca aquí.
+
+cpp: int x = 0; auto [a, b] = x;
+  sintaxis «[» Los enlaces estructurados, como `auto [a, b] = …;`, no se analizan aquí.
+
+cpp: restrict int *p;
+  sintaxis «restrict» `restrict` es de C. En C++ no hay nada que haga lo mismo.
+
+cpp: std::unordered_set<int> s;
+  sintaxis «std» Esta mesa no conoce `std::unordered_set`: de la biblioteca solo sabe los nombres más corrientes, como `std::vector`.
+
+cpp: string s;
+  sintaxis «string» `string` no está declarado. El de la biblioteca se llama `std::string`.
+
+cpp: struct S { int f() : 3; };
+  sintaxis «3» Detrás de los `:` van los miembros a los que se da valor.
+
+cpp: struct S; int &S::*p;
+  [dcl.mptr] ¶4 «S::*» No hay punteros a un miembro que sea una referencia.
+
+cpp: struct S; void S::*p;
+  [dcl.mptr] ¶4 «S::*» No hay punteros a un miembro de tipo `void`: ninguna clase puede tener uno.
+
+cpp: struct x {}; int x; x y;
+  sintaxis «y» `x` es el nombre de una variable o de una función, y no un tipo: detrás no puede ir otro nombre. Si también hay una clase que se llama así, se escribe `struct x`.
+
+cpp: typedef int F() const;
+F *p;
+  [dcl.fct] ¶10 «*» Una función con `const` o `&` detrás es de una clase: para apuntarla hace falta un puntero a miembro, como `S::*`.
+
+cpp: typedef int T;
+void f(int T, T y);
+  sintaxis «T» `T` era un tipo, pero más adentro se ha declarado otra cosa con ese nombre y lo tapa.
+
+cpp: unsigned char const long x;
+  [dcl.type.simple] ¶3 «unsigned char const long» `unsigned char long` no es ningún tipo: esas palabras no se pueden juntar.
+
+cpp: using X = int x;
+  sintaxis «x» Falta el `;` que termina el alias.
+
+cpp: using X = int, Y = char;
+  sintaxis «,» Falta el `;` que termina el alias.
+
+cpp: void &r;
+  [dcl.ref] ¶1 «&» No hay referencias a `void`: una referencia nombra un objeto o una función, y `void` no es ninguna de las dos cosas.
+
+cpp: void f(int a[static 3]);
+  sintaxis «static» `static` entre los corchetes es de C. En C++ ahí solo va el tamaño.
+
+cpp: int *__restrict p;
+  sintaxis «p» `__restrict` no está en la norma: lo añaden los compiladores. Lo que sí está es `restrict`, y solo en C.
+
+cpp: int f(int) throw();
+  sintaxis «throw» `throw()` detrás de una función se quitó en C++20: hoy se escribe `noexcept`.
+
+cpp: namespace n { struct S; } n::S *p;
+  sintaxis «namespace» `namespace` no se analiza aquí: el laboratorio lee declaraciones y expresiones sencillas.
+
+cpp: struct S { S(int); ~S(); operator int() const; S &operator=(const S &) = delete; };
+  sintaxis «operator» Las funciones de conversión, como `operator int()`, no se analizan aquí.
+
+cpp: struct S {}; S operator""_s(unsigned long long);
+  sintaxis «""» Los operadores de literal, como `operator""_km`, no se analizan aquí.

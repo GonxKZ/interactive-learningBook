@@ -18,8 +18,26 @@ export function programa(escrito: string): readonly Operacion[] {
 const ocupa = ({ presentes }: Estado): number =>
   presentes.reduce((total, { desde, hasta }) => total + (hasta - desde) * 4, 0);
 
-/** Si el montón ha encogido alguna vez: lo que deja `brk` al recortar no llega a 256 KiB. */
-const haEncogido = ({ fin }: Estado): boolean => fin < 262_144;
+const QUE_TAPA = { vivo: 0, hueco: 0, tablas: 1, guardado: 2 } as const;
+
+/** Qué trozo va justo antes de la cima, como opción de la primera escena. */
+function queTapa({ trozos }: Estado): number {
+  const ultimo = trozos.at(-1);
+  return ultimo === undefined ? 3 : QUE_TAPA[ultimo.uso.tipo];
+}
+
+/** Cuántas páginas toca el primer hueco del montón, y cuántas de ellas siguen teniendo memoria. */
+function paginasDelHueco({ trozos, presentes }: Estado): { readonly toca: number; readonly quedan: number } {
+  const hueco = trozos.find(({ uso }) => uso.tipo === 'hueco');
+  if (hueco === undefined) return { toca: 0, quedan: 0 };
+  const primera = Math.floor(hueco.en / 4096);
+  const ultima = Math.ceil((hueco.en + hueco.mide) / 4096);
+  const quedan = presentes.reduce(
+    (total, { desde, hasta }) => total + Math.max(0, Math.min(hasta, ultima) - Math.max(desde, primera)),
+    0,
+  );
+  return { toca: ultima - primera, quedan };
+}
 
 const CUATRO = 'a=60000 b=60000 c=60000 d=60000';
 
@@ -36,7 +54,7 @@ export const mesaDeLaCima: Mesa<Configuracion, Estado, Accion, Suceso> = {
     ],
     omite: [
       'Los otros montones. Con varios hilos, glibc reparte las peticiones entre varias arenas, y las demás no crecen con `brk`.',
-      'En qué contenedor está apuntado cada hueco. Aquí se elige el más pequeño de los que llegan, que es lo que acaba haciendo glibc.',
+      'En qué contenedor está apuntado cada hueco. Se da el más pequeño de los que llegan. Lo que sobró de la última partición es una excepción, porque glibc lo prueba antes con las peticiones pequeñas.',
       'La memoria del resto del proceso, como el código, la pila y las bibliotecas.',
     ],
     fuentes: [
@@ -60,11 +78,15 @@ export const mesaDeLaCima: Mesa<Configuracion, Estado, Accion, Suceso> = {
       },
       prediccion: {
         pregunta:
-          '¿Cuál de las dos devuelve memoria al sistema, si al final no queda ningún bloque vivo en ninguna?',
-        opciones: ['Las dos', 'Ninguna', 'Solo la que no tiene la línea', 'Solo la que tiene la línea'],
+          'Al acabar la historia sin la línea no queda ningún bloque vivo. ¿Qué hay pegado al trozo superior?',
+        opciones: [
+          'El bloque `d`, que se ha liberado el último',
+          'Un trozo que no ha pedido el programa',
+          'El bloque `p`, guardado en la caché',
+          'Nada, porque el montón se ha quedado vacío',
+        ],
         segun: 'las-dos-historias',
-        correcta: ([sin, con]) =>
-          haEncogido(sin.estado) ? (haEncogido(con.estado) ? 0 : 2) : haEncogido(con.estado) ? 3 : 1,
+        correcta: ([sin]) => queTapa(sin.estado),
         explicacion: ([sin, con]) =>
           `Sin la línea, el montón acaba en ${numero(sin.estado.fin)} bytes, y con ella, en ${numero(con.estado.fin)}. Las tablas de la caché se crean con el primer \`free\` de un bloque pequeño. Si llega cuando el montón ya está lleno, quedan encima de todo. Si llega al principio, quedan en el fondo y no estorban.`,
       },
@@ -100,12 +122,21 @@ export const mesaDeLaCima: Mesa<Configuracion, Estado, Accion, Suceso> = {
       horizonte: 30,
       fotogramas: [0, 10, 17, 19],
       prediccion: {
-        pregunta: '¿Puede `malloc_trim` soltar la memoria de los cuatro bloques con `e` todavía vivo?',
-        opciones: ['No, hay que esperar a que se libere `e`', 'Sí, casi toda'],
+        pregunta: 'Después de `malloc_trim`, ¿queda memoria detrás de donde estaban los cuatro bloques?',
+        opciones: [
+          'No, se ha ido toda',
+          'Sí, la de las páginas que comparten con otros bloques',
+          'Sí, toda, hasta que se libere `e`',
+        ],
         segun: 'esta-historia',
-        correcta: ([{ estado }]) => (ocupa(estado) < 100 ? 1 : 0),
-        explicacion: ([{ estado }]) =>
-          `El montón sigue midiendo ${numero(estado.fin)} bytes y ocupa ${ocupa(estado)} KiB. Con \`e\` en medio no se puede bajar el final, pero \`madvise\` suelta las páginas de un hueco esté donde esté.`,
+        correcta: ([{ estado }]) => {
+          const { toca, quedan } = paginasDelHueco(estado);
+          return quedan === 0 ? 0 : quedan < toca ? 1 : 2;
+        },
+        explicacion: ([{ estado }]) => {
+          const { toca, quedan } = paginasDelHueco(estado);
+          return `Los cuatro bloques tocaban ${toca} páginas y quedan ${quedan}, la primera y la última, que también tienen dentro otros trozos. El montón sigue midiendo ${numero(estado.fin)} bytes y ocupa ${ocupa(estado)} KiB, porque \`madvise\` suelta páginas de un hueco esté donde esté.`;
+        },
       },
     },
     {

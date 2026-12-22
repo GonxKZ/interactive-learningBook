@@ -43,26 +43,26 @@ const CABE = con('a=100');
 const NO_CABE = con('a=100 b=2000');
 
 describe('las respuestas de cada escena', () => {
-  it('juntando vecinos queda un solo hueco', () => {
+  it('con un bloque vivo entre medias quedan dos huecos', () => {
     const { opcion, explicacion } = respuesta('partir-y-fundir');
-    expect(opcion).toBe('Uno');
-    expect(explicacion).toContain('un solo hueco, de 496 bytes');
+    expect(opcion).toBe('Dos');
+    expect(explicacion).toContain('Hay 448 bytes libres, repartidos en 2.');
   });
 
-  it('sin juntarlos quedarían cuatro o cinco', () => {
-    const sueltos = respuesta('partir-y-fundir', con('a=100 b=100 c=100 -a -b -c', { funde: false }));
-    expect(sueltos.opcion).toBe('Cuatro');
-    expect(sueltos.explicacion).toContain('4 huecos');
-    const cinco = con('a=60 b=60 c=60 d=60 -a -b -c -d', { funde: false });
-    expect(respuesta('partir-y-fundir', cinco).opcion).toBe('Cinco');
+  it.each([
+    ['Uno', 'a=100 -a', true],
+    ['Tres', 'a=100 b=100 -a -b', false],
+    ['Cuatro', 'a=100 b=100 c=100 -a -b -c', false],
+  ])('«%s», si acabara de otra manera', (opcion, escrito, funde) => {
+    expect(respuesta('partir-y-fundir', con(escrito, { funde })).opcion).toBe(opcion);
   });
 
-  it('la que no junta se queda sin sitio para 200 bytes', () => {
+  it('la que no junta tiene tres huecos y en ninguno caben 200 bytes', () => {
     const { opcion, explicacion } = respuesta('sin-juntar');
-    expect(opcion).toBe('No');
+    expect(opcion).toBe('Tres');
     expect(explicacion).toContain('Sin juntar quedan 3 huecos y 336 bytes libres');
     expect(explicacion).toContain('le sobran 128 bytes');
-    expect(respuesta('sin-juntar', NO_CABE, CABE).opcion).toBe('Sí');
+    expect(respuesta('sin-juntar', CABE, CABE).opcion).toBe('Uno');
   });
 
   it('el primer ajuste pierde con dos peticiones y el mejor, con tres', () => {

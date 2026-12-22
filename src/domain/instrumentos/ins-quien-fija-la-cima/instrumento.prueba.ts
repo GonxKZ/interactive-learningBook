@@ -43,18 +43,18 @@ const BAJA = con(`${LLENO} -a -b -c -d`);
 const NO_BAJA = con(LLENO);
 
 describe('las respuestas de cada escena', () => {
-  it('solo devuelve memoria la que empieza con free(malloc(1))', () => {
+  it('sin free(malloc(1)), lo que queda arriba son las tablas de la caché', () => {
     const { opcion, explicacion } = respuesta('una-linea-de-mas');
-    expect(opcion).toBe('Solo la que tiene la línea');
+    expect(opcion).toBe('Un trozo que no ha pedido el programa');
     expect(explicacion).toContain('Sin la línea, el montón acaba en 311_296 bytes, y con ella, en 135_168.');
   });
 
   it.each([
-    ['Las dos', BAJA, BAJA],
-    ['Ninguna', NO_BAJA, NO_BAJA],
-    ['Solo la que no tiene la línea', BAJA, NO_BAJA],
-  ])('«%s», si acabaran de otra manera', (opcion, sin, conElla) => {
-    expect(respuesta('una-linea-de-mas', sin, conElla).opcion).toBe(opcion);
+    [/^El bloque `d`/u, NO_BAJA],
+    [/^El bloque `p`/u, con('z=1 -z p=40 -p')],
+    [/^Nada/u, final({ programa: [] })],
+  ])('%s, si acabara de otra manera', (opcion, sin) => {
+    expect(respuesta('una-linea-de-mas', sin, BAJA).opcion).toMatch(opcion);
   });
 
   it('liberar en un orden o en otro deja el mismo montón, con distintas llamadas', () => {
@@ -71,10 +71,16 @@ describe('las respuestas de cada escena', () => {
     expect(respuesta('de-arriba-abajo', NO_BAJA, BAJA).opcion).toBe('La que libera desde arriba');
   });
 
-  it('con un bloque vivo encima, malloc_trim suelta casi toda la memoria', () => {
+  it('con un bloque vivo encima, malloc_trim deja solo las dos páginas de las puntas', () => {
     const { opcion, explicacion } = respuesta('uno-vivo-arriba');
-    expect(opcion).toBe('Sí, casi toda');
-    expect(explicacion).toMatch(/^El montón sigue midiendo \d{3}_\d{3} bytes y ocupa \d\d KiB\./u);
+    expect(opcion).toMatch(/^Sí, la de las páginas/u);
+    expect(explicacion).toMatch(/^Los cuatro bloques tocaban \d\d páginas y quedan 2,/u);
+    expect(explicacion).toMatch(/El montón sigue midiendo \d{3}_\d{3} bytes y ocupa \d\d KiB,/u);
+  });
+
+  it('sin malloc_trim, detrás de los cuatro sigue estando toda la memoria', () => {
+    const sinRecortar = con(`z=1 -z ${LLENO} e=1000 -a -b -c -d`);
+    expect(respuesta('uno-vivo-arriba', sinRecortar).opcion).toMatch(/^Sí, toda/u);
     expect(respuesta('uno-vivo-arriba', NO_BAJA).opcion).toMatch(/^No/u);
   });
 

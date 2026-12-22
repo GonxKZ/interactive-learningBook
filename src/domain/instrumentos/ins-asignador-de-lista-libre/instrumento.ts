@@ -70,29 +70,29 @@ export const mesaDelAsignador: Mesa<Configuracion, Estado, Accion, Suceso> = {
   escenarios: [
     {
       id: 'partir-y-fundir',
-      titulo: 'Tres bloques, uno más y ninguno',
+      titulo: 'Cuatro bloques y tres que se van',
       invitacion:
-        'El programa pide tres veces 100 bytes, libera el de en medio, pide 40 y después lo libera todo. Párate en cada `liberar` y mira a qué vecino pregunta.',
+        'El programa pide cuatro bloques y libera tres. El que estaba entre los otros dos se va el último. Párate en cada `liberar` y mira a qué vecino pregunta.',
       configuracion: {
         politica: 'primero',
         funde: true,
         terreno: 512,
-        programa: programa('a=100 b=100 c=100 -b d=40 -a -d -c'),
+        programa: programa('a=100 b=40 c=100 d=40 -a -c -b'),
       },
       horizonte: 40,
-      fotogramas: [0, 9, 13, 16, 28],
+      fotogramas: [0, 12, 16, 20, 24],
       prediccion: {
-        pregunta: '¿Cuántos huecos quedan cuando ya no hay ningún bloque vivo?',
-        opciones: ['Uno', 'Cuatro', 'Cinco'],
+        pregunta: '¿Cuántos huecos quedan cuando ya solo vive `d`?',
+        opciones: ['Uno', 'Dos', 'Tres', 'Cuatro'],
         segun: 'esta-historia',
-        correcta: ([{ estado }]) => [1, 4, 5].indexOf(huecos(estado)),
+        correcta: ([{ estado }]) => huecos(estado) - 1,
         explicacion: ([{ estado }]) =>
-          `Al acabar, la lista tiene ${huecos(estado) === 1 ? 'un solo hueco' : `${huecos(estado)} huecos`}, de ${libres(estado)} bytes. Cada \`liberar\` pregunta a sus dos vecinos y se junta con los que estén libres, así que el terreno vuelve a quedar como al principio.`,
+          `Hay ${libres(estado)} bytes libres, repartidos en ${huecos(estado)}. Cuando se libera \`b\`, sus dos vecinos ya están libres y los tres pasan a ser un solo hueco. El del final sigue aparte, porque entre medias está \`d\`.`,
       },
     },
     {
       id: 'sin-juntar',
-      titulo: 'Todo libre y no cabe',
+      titulo: 'Juntar o no juntar',
       invitacion:
         'Las dos historias piden y liberan lo mismo. En la segunda, nadie junta los huecos vecinos. Mira qué contesta cada una cuando al final se piden 200 bytes.',
       configuracion: {
@@ -113,10 +113,10 @@ export const mesaDelAsignador: Mesa<Configuracion, Estado, Accion, Suceso> = {
         },
       },
       prediccion: {
-        pregunta: '¿Encuentra sitio para los 200 bytes la que no junta los huecos?',
-        opciones: ['Sí', 'No'],
+        pregunta: '¿Cuántos huecos tiene la que no junta cuando llega la petición de 200?',
+        opciones: ['Uno', 'Tres', 'Cuatro'],
         segun: 'las-dos-historias',
-        correcta: ([, sinJuntar]) => (faltaSitio(sinJuntar) ? 1 : 0),
+        correcta: ([, sinJuntar]) => [1, 3, 4].indexOf(huecos(sinJuntar.estado)),
         explicacion: ([juntando, sinJuntar]) =>
           `Sin juntar quedan ${huecos(sinJuntar.estado)} huecos y ${libres(sinJuntar.estado)} bytes libres, pero ninguno de los huecos llega a 208. La que junta tenía un solo hueco, lo ha partido y le sobran ${libres(juntando.estado)} bytes.`,
       },

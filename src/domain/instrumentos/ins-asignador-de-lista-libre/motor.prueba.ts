@@ -140,16 +140,20 @@ describe('cómo se busca', () => {
   });
 });
 
+/** Lo primero que cuenta un paso. Un motor que da un paso y se calla está roto, y la prueba lo dice. */
+function cuenta(estado: Estado, accion: Accion): string {
+  const [suceso] = motor.reducir(estado, accion).sucesos;
+  if (suceso === undefined)
+    throw new Error(`El motor no ha contado nada al hacer «${motor.describir(accion, estado)}»`);
+  return motor.narrar(suceso).texto;
+}
+
 describe('lo que hace el lector', () => {
   const hacer = (estado: Estado, ...acciones: readonly Accion[]) =>
     acciones.reduce((ultimo, accion) => motor.reducir(ultimo.estado, accion), {
       estado,
       sucesos: motor.reducir(estado, { tipo: 'paso' }).sucesos,
     });
-  const cuenta = (estado: Estado, accion: Accion): string => {
-    const [suceso] = motor.reducir(estado, accion).sucesos;
-    return motor.narrar(suceso).texto;
-  };
 
   it('pide con la primera letra que no use nadie', () => {
     const { estado } = hacer(con('primero', 512, 'a=10 b=10 -a'), { tipo: 'pedir', bytes: 5 });
@@ -208,9 +212,8 @@ describe('cómo lo cuenta', () => {
     let estado: Estado = { ...con(politica, terreno, antes, funde), programa: programa(escrito) };
     const leido: string[] = [];
     for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
-      const paso = motor.reducir(estado, accion);
-      leido.push(`${motor.describir(accion, estado)}. ${motor.narrar(paso.sucesos[0]).texto}`);
-      estado = paso.estado;
+      leido.push(`${motor.describir(accion, estado)}. ${cuenta(estado, accion)}`);
+      ({ estado } = motor.reducir(estado, accion));
     }
     return leido;
   }

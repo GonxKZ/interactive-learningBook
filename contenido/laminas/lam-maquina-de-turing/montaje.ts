@@ -5,7 +5,8 @@
  * tabla, de pie, con una tira por fila, y delante, la ficha en la que se apunta la configuración completa.
  *
  * Lo que hay en cada casilla, dónde está la cabeza y qué fila toca lo calcula la máquina del instrumento, paso a
- * paso, con la misma tabla que usa el capítulo.
+ * paso, con la misma tabla que usa el capítulo. En la tabla se enciende la fila que se acaba de seguir, que es la que
+ * explica lo que se ve.
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
@@ -30,9 +31,13 @@ export const REPOSO: Estado = { paso: 0 };
 export const trasDar = ({ paso }: Estado): Ejecucion =>
   ejecutar(ceroUno, Math.min(Math.max(Math.trunc(paso), 0), PASOS));
 
-/** La fila de la tabla que toca ahora, por el estado en que está y lo que lee. */
+/** La fila que toca ahora, por el estado en que está y lo que lee. */
 export const filaQueToca = ({ maquina, estado, cinta, cabeza }: Ejecucion): Orden | undefined =>
   maquina.tabla.find((orden) => orden.estado === estado && orden.lee === mirar(cinta, cabeza));
+
+/** La fila que se cuenta: la que se acaba de seguir y, antes de empezar, la que toca. */
+export const filaQueSeCuenta = (ejecucion: Ejecucion): Orden | undefined =>
+  ejecucion.ultima === null ? filaQueToca(ejecucion) : ejecucion.maquina.tabla[ejecucion.ultima];
 
 const PASO = 3;
 const CINTA = { fondo: 3.4, grosor: 0.08, alto: 1.6 };
@@ -224,8 +229,8 @@ const alturaDeFila = (lugar: number): number => TABLA.abajo + TABLA.alto - 3.4 -
 
 const enTabla = (simbolo: string): string => (simbolo === BLANCO ? 'nada' : simbolo);
 
-function tabla(ejecucion: Ejecucion): readonly Solido[] {
-  const toca = filaQueToca(ejecucion);
+function tabla(ejecucion: Ejecucion, comparando: boolean): readonly Solido[] {
+  const contada = comparando ? undefined : filaQueSeCuenta(ejecucion);
   return [
     {
       id: 'tablero',
@@ -274,7 +279,7 @@ function tabla(ejecucion: Ejecucion): readonly Solido[] {
         grosor: 0.1,
         material: 'papel',
         tono: 0.25,
-        luz: orden === toca ? 1 : 0,
+        luz: orden === contada ? 1 : 0,
         aparte: [0, 4, 0.5 + lugar * 0.4],
         turno: 0.6,
       };
@@ -311,6 +316,7 @@ function configuracion({ cinta, cabeza: casilla, estado }: Ejecucion, comparando
 
 export function montaje(estado: Estado): Montaje {
   const ejecucion = trasDar(estado);
+  const comparando = estado.comparando === true;
   return {
     metros: 0.01,
     pose: { mira: [-0.7, 6.6, -2], distancia: 78, grados: -13, altura: 27 },
@@ -318,8 +324,8 @@ export function montaje(estado: Estado): Montaje {
       ...MESA,
       ...casillas(ejecucion),
       ...cabeza(ejecucion),
-      ...tabla(ejecucion),
-      configuracion(ejecucion, estado.comparando === true),
+      ...tabla(ejecucion, comparando),
+      configuracion(ejecucion, comparando),
     ],
   };
 }

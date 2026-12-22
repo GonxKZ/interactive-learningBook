@@ -53,11 +53,21 @@ describe('la máquina de Turing', () => {
     }
   });
 
-  it('enciende la fila que toca, la cifra recién escrita y, con menos luz, lo que se mira para elegirla', () => {
+  it('enciende la fila que se ha seguido, la cifra recién escrita y, con menos luz, lo que se mira para elegirla', () => {
     expect(encendidas(montaje({ paso: 0 }))).toEqual(['tabla/b']);
     expect(encendidas(montaje({ paso: 0 }), 0.3)).toEqual(['cabeza/lee', 'estado', 'tabla/b']);
-    expect(encendidas(montaje({ paso: 1 }))).toEqual(['cinta/cifra', 'tabla/c']);
-    expect(encendidas(montaje({ paso: 2 }))).toEqual(['tabla/e']);
+    expect(encendidas(montaje({ paso: 1 }))).toEqual(['cinta/cifra', 'tabla/b']);
+    expect(encendidas(montaje({ paso: 2 }))).toEqual(['tabla/c']);
+  });
+
+  it('en cada paso del recorrido está encendida la pieza de la que se habla, y ninguna otra fila', () => {
+    const pasos = lamina.recorridos.find(({ id }) => id === 'ocho-pasos')?.pasos ?? [];
+    for (const [i, { pieza }] of pasos.entries()) {
+      const luces = encendidas(montaje(estadoDelPaso('ocho-pasos', i)), i === 0 ? 0.6 : 1);
+      expect(luces).toContain(pieza);
+      const filas = luces.filter((una) => una.startsWith('tabla/'));
+      expect(filas).toEqual(i === 0 ? ['tabla/b'] : pieza.startsWith('tabla/') ? [pieza] : []);
+    }
   });
 
   it('la ficha dice lo mismo que se ve', () => {

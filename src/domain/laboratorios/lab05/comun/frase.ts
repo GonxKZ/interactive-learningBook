@@ -150,7 +150,11 @@ class Redactor {
           seguir('preposicion', false);
           return;
         }
-        this.decir(`${un('array', 'arrays')} ${cuantos(capa)}`, nodo, paso);
+        this.decir(
+          `${un('array', 'arrays')} ${cuantos(capa, desde === 0 && lectura.tipo?.clase === 'array' && lectura.tipo.limite !== null)}`,
+          nodo,
+          paso,
+        );
         seguir('preposicion', capa.limite !== 1);
         return;
       case 'funcion':
@@ -159,9 +163,12 @@ class Redactor {
     }
   }
 
-  /** Los corchetes de un parámetro, como se escribieron. */
-  private corchetes({ limite }: CapaArray): string {
-    return `[${limite ?? ''}]`;
+  /** Los corchetes de un parámetro, como se escribieron: `[static 3]`. */
+  private corchetes({ nodo }: CapaArray): string {
+    const { nodos, simbolos, texto } = this.analisis;
+    const propios = nodos[nodo]?.simbolos ?? [];
+    const [abre, cierra] = [propios[0], propios.at(-1)].map((indice) => simbolos[indice ?? -1]);
+    return texto.slice(abre?.desde ?? 0, cierra?.hasta ?? 0);
   }
 
   private claseDeReferencia(
@@ -281,8 +288,10 @@ class Redactor {
   }
 }
 
-function cuantos({ limite }: CapaArray): string {
-  if (limite === null) return 'sin tamaño de ';
+/** Cuántos elementos tiene. `contado` dice si el tamaño ha salido de su valor inicial ([dcl.array] ¶7). */
+function cuantos({ limite }: CapaArray, contado: boolean): string {
+  if (limite === null) return `(${contado ? 'tan largo como su valor inicial' : 'sin decir de cuántos'}) de `;
+  if (limite === '*') return 'de tamaño variable (`[*]`) de ';
   return typeof limite === 'number' ? `de ${limite} ` : `de \`${limite}\` `;
 }
 

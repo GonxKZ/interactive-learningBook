@@ -1,0 +1,57 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`lo que no se puede escribir > [{"clase":"array","limite":3},{"clase":"funcion","parametros":["int","char"]}] 1`] = `
+{
+  "mensaje": "No hay arrays de funciones, porque una función no tiene un tamaño que repetir. Un array de punteros a función sí existe: \`(*a[3])(int)\`.",
+  "regla": "[dcl.array] ¶4",
+}
+`;
+
+exports[`lo que no se puede escribir > [{"clase":"array","limite":3},{"clase":"referencia","valor":"lvalue"}] 1`] = `
+{
+  "mensaje": "No hay arrays de referencias: los elementos de un array son objetos, y una referencia no lo es.",
+  "regla": "[dcl.array] ¶4",
+}
+`;
+
+exports[`lo que no se puede escribir > [{"clase":"funcion","parametros":["int","char"]},{"clase":"array","limite":3}] 1`] = `
+{
+  "mensaje": "Una función no puede devolver un array. Puede devolver un puntero o una referencia a uno, y entonces hacen falta paréntesis: \`int (*f())[3]\`.",
+  "regla": "[dcl.fct] ¶15",
+}
+`;
+
+exports[`lo que no se puede escribir > [{"clase":"funcion","parametros":["int","char"]},{"clase":"funcion","parametros":["int","char"]}] 1`] = `
+{
+  "mensaje": "Una función no puede devolver otra función. Puede devolver un puntero a una: \`int (*f())(int)\`.",
+  "regla": "[dcl.fct] ¶15",
+}
+`;
+
+exports[`lo que no se puede escribir > [{"clase":"miembro","de":"S"},{"clase":"referencia","valor":"rvalue"}] 1`] = `
+{
+  "mensaje": "No hay punteros a un miembro que sea una referencia.",
+  "regla": "[dcl.mptr] ¶4",
+}
+`;
+
+exports[`lo que no se puede escribir > [{"clase":"puntero","cv":[]},{"clase":"referencia","valor":"lvalue"}] 1`] = `
+{
+  "mensaje": "No hay punteros a referencias: una referencia no es un objeto, así que no tiene dirección propia que guardar.",
+  "regla": "[dcl.ref] ¶5",
+}
+`;
+
+exports[`lo que no se puede escribir > [{"clase":"referencia","valor":"lvalue"},{"clase":"referencia","valor":"rvalue"}] 1`] = `
+{
+  "mensaje": "No hay referencias a referencias: una referencia ya nombra al objeto, y no queda nada más que nombrar.",
+  "regla": "[dcl.ref] ¶5",
+}
+`;
+
+exports[`lo que no se puede escribir > [{"clase":"referencia","valor":"rvalue"},{"clase":"referencia","valor":"lvalue"},{"clase":"puntero","cv":[]}] 1`] = `
+{
+  "mensaje": "No hay referencias a referencias: una referencia ya nombra al objeto, y no queda nada más que nombrar.",
+  "regla": "[dcl.ref] ¶5",
+}
+`;

@@ -29,6 +29,14 @@ describe('un programa en hojas', () => {
     },
   );
 
+  test.prop([cinta], { numRuns: 40 })('cada ficha es del trozo más pequeño que la abarca', (decisiones) => {
+    const programa = enHojas(decisiones);
+    const [trozo] = programa.hoja('fichas');
+    expect(trozo?.renglones.map(({ nodo }) => nodo)).toEqual(
+      programa.fichas.filter(({ clase }) => clase !== 'fin').map(({ tramo }) => nodoEn(programa, tramo)),
+    );
+  });
+
   test.prop([cinta, fc.nat()], { numRuns: 40 })(
     'lo que se saca de un trozo es suyo, o de lo que lo contiene',
     (decisiones, azar) => {

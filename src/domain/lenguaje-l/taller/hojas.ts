@@ -112,12 +112,27 @@ const TITULOS_DE_NODO: Readonly<Partial<Record<ClaseDeNodo, string>>> = {
   con: 'Una copia con algo cambiado.',
 };
 
+/** El nodo de cada ficha. Es el que daría `nodoEn`, sin recorrer el árbol entero para cada una. */
+function nodosDeFichas({ fichas, arbol }: Pick<ProgramaEnHojas, 'fichas' | 'arbol'>): readonly number[] {
+  const nodos = fichas.map(() => -1);
+  let primera = 0;
+  // El árbol va de fuera adentro y de izquierda a derecha: el último que pasa por una ficha es el más pequeño.
+  for (const [id, { nodo }] of arbol) {
+    const { inicio, fin } = nodo.tramo;
+    const empieza = (lugar: number): number => fichas[lugar]?.tramo.inicio.indice ?? Infinity;
+    while (empieza(primera) < inicio.indice) primera += 1;
+    for (let lugar = primera; empieza(lugar) < fin.indice; lugar += 1) nodos[lugar] = id;
+  }
+  return nodos;
+}
+
 function hojaDeFichas(programa: Pick<ProgramaEnHojas, 'fichas' | 'arbol'>): Hoja {
+  const nodos = nodosDeFichas(programa);
   const renglones = programa.fichas
     .filter(({ clase }) => clase !== 'fin')
     .map((ficha, lugar) => ({
       id: `ficha-${lugar}`,
-      nodo: nodoEn(programa, ficha.tramo),
+      nodo: nodos[lugar] ?? -1,
       texto: ficha.lexema,
       margen: `${ficha.tramo.inicio.linea}:${ficha.tramo.inicio.columna}`,
       glosa: CLASE_DE_FICHA[ficha.clase] ?? 'Una palabra o un signo de L, que siempre significa lo mismo.',

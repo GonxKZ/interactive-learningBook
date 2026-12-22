@@ -8,10 +8,12 @@ A un lado, un archivo de C. Al otro, el ejecutable y el proceso. Cada declaraci�
 - Lo que hace el optimizador. Con `-O2`, muchas locales no llegan a tener sitio en la memoria: viven en un registro o desaparecen.
 - El número de guarda que muchas distribuciones ponen debajo de la dirección de retorno para notar un desbordamiento. Aquí se compila con `-fno-stack-protector`, y sin eso el marco de una función con arrays sale distinto.
 - Las direcciones. El sistema las cambia en cada ejecución; lo que se mantiene es el orden de las zonas y la distancia dentro de cada una.
+- Los ejecutables que se cargan siempre en la misma dirección (`-no-pie`). En ellos la dirección de un texto se sabe al enlazar, y un puntero constante que la guarda va a `.rodata`.
+- El tope de la pila, que en Linux suele ser de 8 MiB. Aquí cabe un array local más grande; en un programa de verdad, usarlo lo mata.
 - Las bibliotecas compartidas, que se proyectan entre el montón y la pila con sus propios segmentos.
 
 ## donde-cae-cada-una: Dónde cae cada una
-Ocho declaraciones y ocho sitios que no se nombran en ninguna parte del código. Antes de cada paso, señala dónde crees que va a caer.
+Ocho declaraciones, y ninguna dice en qué sitio va a caer. Antes de cada paso, señala dónde crees que será.
 
 ¿Dónde acaba `fijo`, que es `const` y está declarada dentro de `main`?
   ( ) En `.rodata`, con las demás constantes
@@ -275,7 +277,7 @@ Sin valor inicial, el array va a `.bss` y el archivo solo apunta cuánto mide: o
   Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
   Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
     [segmento/cabeceras] Cabeceras: `r--`
-      Con ellas empieza el archivo, y el enlazador dinámico las lee para saber qué bibliotecas faltan.
+      Con ellas empieza el archivo. Van también los nombres que el enlazador dinámico tiene que buscar en las bibliotecas.
       Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
     [segmento/codigo] Código: `r-x`
       Se ejecuta y no se escribe.
@@ -379,7 +381,7 @@ Sin valor inicial, el array va a `.bss` y el archivo solo apunta cuánto mide: o
   Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
   Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
     [segmento/cabeceras] Cabeceras: `r--`
-      Con ellas empieza el archivo, y el enlazador dinámico las lee para saber qué bibliotecas faltan.
+      Con ellas empieza el archivo. Van también los nombres que el enlazador dinámico tiene que buscar en las bibliotecas.
       Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
     [segmento/codigo] Código: `r-x`
       Se ejecuta y no se escribe.
@@ -715,7 +717,7 @@ Hay 7 secciones con algo de este programa y 4 segmentos, contando el de las cabe
   Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
   Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
     [segmento/cabeceras] Cabeceras: `r--`
-      Con ellas empieza el archivo, y el enlazador dinámico las lee para saber qué bibliotecas faltan.
+      Con ellas empieza el archivo. Van también los nombres que el enlazador dinámico tiene que buscar en las bibliotecas.
       Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
     [segmento/codigo] Código: `r-x`
       Se ejecuta y no se escribe.
@@ -849,7 +851,7 @@ Hay 3 copias: el hilo principal también tiene la suya. En `.tdata` está ademá
   Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
   Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
     [segmento/cabeceras] Cabeceras: `r--`
-      Con ellas empieza el archivo, y el enlazador dinámico las lee para saber qué bibliotecas faltan.
+      Con ellas empieza el archivo. Van también los nombres que el enlazador dinámico tiene que buscar en las bibliotecas.
       Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
     [segmento/codigo] Código: `r-x`
       Se ejecuta y no se escribe.
@@ -895,7 +897,7 @@ Hay 3 copias: el hilo principal también tiene la suya. En `.tdata` está ademá
         [hilo/principal/intentos] `intentos` del hilo principal: Con el valor del molde
           Los demás hilos no la ven al usar ese nombre: cada uno llega a la suya contando desde `%fs`.
           Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
-          → copia objeto/intentos. Se copió al crear el hilo.
+          → copia objeto/intentos. Se copió al empezar el programa.
     [pila] La pila: 1 marco
       Está arriba del todo y crece hacia direcciones más bajas: cada llamada va debajo de la anterior.
       Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
@@ -1010,7 +1012,7 @@ Hay 3 copias: el hilo principal también tiene la suya. En `.tdata` está ademá
   Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
   Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
     [segmento/cabeceras] Cabeceras: `r--`
-      Con ellas empieza el archivo, y el enlazador dinámico las lee para saber qué bibliotecas faltan.
+      Con ellas empieza el archivo. Van también los nombres que el enlazador dinámico tiene que buscar en las bibliotecas.
       Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
     [segmento/codigo] Código: `r-x`
       Se ejecuta y no se escribe.
@@ -1171,7 +1173,7 @@ El ejecutable se puede cargar en cualquier dirección, y cambia de una ejecució
   Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
   Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
     [segmento/cabeceras] Cabeceras: `r--`
-      Con ellas empieza el archivo, y el enlazador dinámico las lee para saber qué bibliotecas faltan.
+      Con ellas empieza el archivo. Van también los nombres que el enlazador dinámico tiene que buscar en las bibliotecas.
       Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
     [segmento/codigo] Código: `r-x`
       Se ejecuta y no se escribe.
@@ -1669,7 +1671,7 @@ Pulsa una declaración y cámbiale el `static`, el `const`, el valor inicial o e
   Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
   Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
     [segmento/cabeceras] Cabeceras: `r--`
-      Con ellas empieza el archivo, y el enlazador dinámico las lee para saber qué bibliotecas faltan.
+      Con ellas empieza el archivo. Van también los nombres que el enlazador dinámico tiene que buscar en las bibliotecas.
       Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
     [segmento/codigo] Código: `r-x`
       Se ejecuta y no se escribe.

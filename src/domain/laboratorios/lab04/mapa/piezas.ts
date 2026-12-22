@@ -268,7 +268,7 @@ const QUE_ES_EL_SEGMENTO: Readonly<
   cabeceras: {
     nombre: 'Cabeceras',
     explicacion:
-      'Con ellas empieza el archivo, y el enlazador dinámico las lee para saber qué bibliotecas faltan.',
+      'Con ellas empieza el archivo. Van también los nombres que el enlazador dinámico tiene que buscar en las bibliotecas.',
   },
   codigo: { nombre: 'Código', explicacion: 'Se ejecuta y no se escribe.' },
   constantes: { nombre: 'Constantes', explicacion: 'Se lee. Escribir aquí mata el programa.' },
@@ -355,7 +355,13 @@ function piezasDeUnHilo(estado: EstadoDeMapa, nombre: string, esPrincipal: boole
       categoria: 'abi',
       cita: CITA_TLS,
       relaciones: conMolde
-        ? [relacion('copia', idDeObjeto(objeto.nombre), 'Se copió al crear el hilo.')]
+        ? [
+            relacion(
+              'copia',
+              idDeObjeto(objeto.nombre),
+              `Se copió al ${esPrincipal ? 'empezar el programa' : 'crear el hilo'}.`,
+            ),
+          ]
         : [relacion('necesita', idDeObjeto(objeto.nombre), 'De ahí sale cuánto mide.')],
     };
   });

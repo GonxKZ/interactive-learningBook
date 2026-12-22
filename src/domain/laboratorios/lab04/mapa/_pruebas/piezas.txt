@@ -230,7 +230,7 @@
   Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
   Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
     [segmento/cabeceras] Cabeceras: `r--`
-      Con ellas empieza el archivo, y el enlazador dinámico las lee para saber qué bibliotecas faltan.
+      Con ellas empieza el archivo. Van también los nombres que el enlazador dinámico tiene que buscar en las bibliotecas.
       Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
     [segmento/codigo] Código: `r-x`
       Se ejecuta y no se escribe.
@@ -269,7 +269,7 @@
         [hilo/principal/suya] `suya` del hilo principal: Con el valor del molde
           Los demás hilos no la ven al usar ese nombre: cada uno llega a la suya contando desde `%fs`.
           Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
-          → copia objeto/suya. Se copió al crear el hilo.
+          → copia objeto/suya. Se copió al empezar el programa.
     [pila] La pila: 2 marcos
       Está arriba del todo y crece hacia direcciones más bajas: cada llamada va debajo de la anterior.
       Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
@@ -417,7 +417,7 @@
   Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
   Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
     [segmento/cabeceras] Cabeceras: `r--`
-      Con ellas empieza el archivo, y el enlazador dinámico las lee para saber qué bibliotecas faltan.
+      Con ellas empieza el archivo. Van también los nombres que el enlazador dinámico tiene que buscar en las bibliotecas.
       Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
     [segmento/codigo] Código: `r-x`
       Se ejecuta y no se escribe.
@@ -456,7 +456,7 @@
         [hilo/principal/suya] `suya` del hilo principal: Con el valor del molde
           Los demás hilos no la ven al usar ese nombre: cada uno llega a la suya contando desde `%fs`.
           Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
-          → copia objeto/suya. Se copió al crear el hilo.
+          → copia objeto/suya. Se copió al empezar el programa.
     [pila] La pila: 1 marco
       Está arriba del todo y crece hacia direcciones más bajas: cada llamada va debajo de la anterior.
       Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3

@@ -165,7 +165,7 @@ export const escenariosDeMapa: readonly [Escena, ...Escena[]] = [
     id: 'donde-cae-cada-una',
     titulo: 'Dónde cae cada una',
     invitacion:
-      'Ocho declaraciones y ocho sitios que no se nombran en ninguna parte del código. Antes de cada paso, señala dónde crees que va a caer.',
+      'Ocho declaraciones, y ninguna dice en qué sitio va a caer. Antes de cada paso, señala dónde crees que será.',
     configuracion: compilar(DE_TODO, [...colocaTodo(DE_TODO), llama('main')]),
     horizonte: 7,
     fotogramas: [2, 4, 7],

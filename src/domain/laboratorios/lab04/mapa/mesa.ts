@@ -29,6 +29,8 @@ const ficha: FichaDeMesa = {
     'Lo que hace el optimizador. Con `-O2`, muchas locales no llegan a tener sitio en la memoria: viven en un registro o desaparecen.',
     'El número de guarda que muchas distribuciones ponen debajo de la dirección de retorno para notar un desbordamiento. Aquí se compila con `-fno-stack-protector`, y sin eso el marco de una función con arrays sale distinto.',
     'Las direcciones. El sistema las cambia en cada ejecución; lo que se mantiene es el orden de las zonas y la distancia dentro de cada una.',
+    'Los ejecutables que se cargan siempre en la misma dirección (`-no-pie`). En ellos la dirección de un texto se sabe al enlazar, y un puntero constante que la guarda va a `.rodata`.',
+    'El tope de la pila, que en Linux suele ser de 8 MiB. Aquí cabe un array local más grande; en un programa de verdad, usarlo lo mata.',
     'Las bibliotecas compartidas, que se proyectan entre el montón y la pila con sus propios segmentos.',
   ],
   fuentes: [CITA_SECCIONES, CITA_SEGMENTOS, CITA_EXEC, CITA_MARCO, CITA_TLS, CITA_RELRO, CITA_MAPAS],

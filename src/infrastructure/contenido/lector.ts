@@ -88,7 +88,8 @@ function valorDe(atributo: Extract<AtributoJsx, { type: 'mdxJsxAttribute' }>): V
   return sentencia?.type === 'ExpressionStatement' ? literal(sentencia.expression) : null;
 }
 
-function atributosDe(atributos: readonly AtributoJsx[]): Readonly<Record<string, ValorDeAtributo>> {
+/** Los atributos de un componente. `null` si alguno se calcula al ejecutarse y no se puede saber aquí. */
+export function atributosDe(atributos: readonly AtributoJsx[]): Readonly<Record<string, ValorDeAtributo>> {
   return Object.fromEntries(
     atributos.map((atributo) =>
       atributo.type === 'mdxJsxAttribute' ? [atributo.name, valorDe(atributo)] : ['{…}', null],

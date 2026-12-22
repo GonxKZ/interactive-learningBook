@@ -192,6 +192,61 @@ El nombre lleva una errata o el componente no existe.
 
 El identificador de un ejercicio o de una predicción acaba en la dirección de la página. Va en minúsculas, sin tildes, con cifras y guiones, y no se repite en el capítulo.
 
+## Lo que detendría la página
+
+La orden recorre el capítulo como lo dibuja la página y llama a las mismas funciones. Lo que rompería la construcción sale aquí, con las palabras que usaría ella y el componente delante.
+
+### `<Predice>`: ninguna opción acierta
+
+Una opción con `salida` acierta si ese texto aparece entero en lo que escribió el programa. El mensaje enseña las dos cosas: qué esperaban las opciones y qué escribió el paso. Suele pasar cuando se vuelve a ejecutar el ejemplo y su salida cambia.
+
+```text
+contenido/v1/enteros.mdx:120
+  <Predice id="vuelta">: ninguna opción acierta. Esperan «255», «256», y el paso «ejecutar» de «enteros/vuelta» escribió «0 ⏎ fin»
+  → Se esperaba en una opción una salida copiada de lo que escribe el programa.
+```
+
+```mdx
+Antes:   <Opcion salida="256">Da 256</Opcion>
+Después: <Opcion salida="0">Da la vuelta y sale 0</Opcion>
+```
+
+Una predicción lleva al menos dos opciones y una sola `<Respuesta>`. Dentro de una opción no caben enlaces, tampoco `<T>` ni `<F>`: toda ella es un botón.
+
+### `<Codigo>` y `<Salida>`: no tiene «archivo», no tiene el paso «x», la región «x»…
+
+El ejemplo existe y no tiene lo que le pides. El mensaje dice qué hay. Con `llamadas`, la lista de dentro explica cada una, en el mismo orden. Si el ejemplo ha cambiado y no se ha vuelto a ejecutar, pasa `pnpm ejemplos` y sube el resultado.
+
+### `<Ejercicio>`: no tiene enunciado, no tiene `<Solucion>`, una `<Pista>` se ha quedado dentro del párrafo
+
+Deja una línea en blanco antes y después de cada `<Pista>` y de la `<Solucion>`, o Markdown las mete en el párrafo de encima.
+
+```mdx
+Antes:   Cuenta los objetos.
+         <Pista>Empieza por los que tienen nombre.</Pista>
+
+Después: Cuenta los objetos.
+
+         <Pista>Empieza por los que tienen nombre.</Pista>
+```
+
+### `<Comparativa>`: no tiene ninguna tabla, hay texto fuera de la tabla
+
+Dentro va una tabla de Markdown y nada más.
+
+### «x» no es una fórmula clara. La fórmula «x» no se puede dibujar
+
+Unos dólares se han tomado por una fórmula, o KaTeX no la entiende. Escribe `\$` si es un precio o una variable de la terminal.
+
+```mdx
+Antes:   Las variables $HOME y $PATH.
+Después: Las variables `$HOME` y `$PATH`.
+```
+
+### `<Desarrolla>`: no va justo debajo de un titular
+
+Entre el titular del apartado y `<Desarrolla>` no puede haber texto.
+
 ## Titulares
 
 ### El capítulo tiene un titular de nivel 1

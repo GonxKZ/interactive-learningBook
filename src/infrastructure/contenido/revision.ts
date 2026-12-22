@@ -285,7 +285,8 @@ function terminosIncompletos({
   });
 }
 
-const porSitio = (uno: Hallazgo, otro: Hallazgo): number =>
+/** Por archivo y, dentro de él, por línea. */
+export const porSitio = (uno: Hallazgo, otro: Hallazgo): number =>
   uno.archivo === otro.archivo ? (uno.linea ?? 0) - (otro.linea ?? 0) : uno.archivo < otro.archivo ? -1 : 1;
 
 export function revisarContenido(lectura: Lectura, { recursos }: Pick<Biblioteca, 'recursos'>): Revision {

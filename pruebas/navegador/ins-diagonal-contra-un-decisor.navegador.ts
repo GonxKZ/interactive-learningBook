@@ -85,7 +85,7 @@ for (const ancho of [320, 390, 768, 1024]) {
   test(`a ${ancho} píxeles el código cabe entero y el hilo no cruza ninguna letra`, async ({ page }) => {
     const mesa = await abrir(page, 'elige-decisor', ancho);
     const medidas = await mesa.locator('.diagonal').evaluate((dibujo) => {
-      const caja = (cual: string) => dibujo.querySelector(cual)?.getBoundingClientRect() ?? new DOMRect();
+      const caja = (cual: string) => dibujo.querySelector(cual)?.getBoundingClientRect() ?? new DOMRect(NaN);
       const lineas = [...dibujo.querySelectorAll('.diagonal__programa > code')].map((linea) => {
         const letras = document.createRange();
         letras.selectNodeContents(linea);
@@ -96,7 +96,7 @@ for (const ancho of [320, 390, 768, 1024]) {
       return {
         delCodigoAlHilo: curva.left - Math.max(...lineas.map(({ right }) => right)),
         delNombreAlHilo: caja('.diagonal__hilo').left - caja('.diagonal__decisor > p').right,
-        porLaDerecha: caja('.diagonal').right - curva.right,
+        porLaDerecha: dibujo.getBoundingClientRect().right - curva.right,
         aLaAltura: Math.abs(curva.bottom - (segunda.top + segunda.bottom) / 2),
       };
     });

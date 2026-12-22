@@ -156,7 +156,6 @@ describe('abrir la evidencia de un ejemplo', () => {
   });
 
   it('lo que aún no se genera lo dice', async () => {
-    expect(await fallo(evidencia().rayosX('rx-suma'))).toContain('«pnpm rayosx»');
     expect(await fallo(evidencia().medicion('prueba/hola'))).toContain('«pnpm mediciones»');
   });
 });

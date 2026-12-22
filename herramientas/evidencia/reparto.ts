@@ -1,6 +1,6 @@
 /**
- * Lo que tienen en común las órdenes que generan evidencia: elegir ejemplos por su nombre, repartirlos y
- * contar en la terminal qué ha pasado con cada uno.
+ * Lo que tienen en común las órdenes que generan evidencia: elegir por su nombre lo que hay que generar,
+ * repartirlo y contar en la terminal qué ha pasado con cada cosa.
  */
 import { rm } from 'node:fs/promises';
 import { buscarEjemplos } from '#infra/evidencia/carpetas.ts';
@@ -20,28 +20,30 @@ export interface Encargo {
   readonly nombre: { readonly uno: string; readonly varios: string };
   /** Lo que tiene que pedir un ejemplo para que esta orden lo atienda: «que pide una ejecución». */
   readonly cuales?: string;
+  /** De dónde se elige. Por omisión, de los ejemplos del repositorio. */
+  readonly todos?: () => Promise<readonly string[]>;
+  /** Qué decir cuando no hay nada que generar, si no son ejemplos. */
+  readonly ninguno?: { readonly hay: string; readonly encaja: string };
   /** De los ejemplos que encajan con el filtro, los que tienen que ver con esta orden. */
   readonly elegir?: (ids: readonly string[]) => Promise<readonly string[]>;
   readonly generar: (entorno: Entorno, id: string, forzar: boolean) => Promise<Desenlace>;
 }
 
 export async function repartir(
-  { nombre, cuales, elegir, generar }: Encargo,
+  { nombre, cuales, todos, ninguno, elegir, generar }: Encargo,
   argumentos: readonly string[],
 ): Promise<void> {
   const forzar = argumentos.includes('--forzar');
   const filtros = argumentos.filter((argumento) => !argumento.startsWith('--'));
-  const { ejemplos } = await buscarEjemplos(process.cwd());
-  const encajan = ejemplos.filter(
-    (id) => filtros.length === 0 || filtros.some((filtro) => id.includes(filtro)),
-  );
+  const hay = todos === undefined ? (await buscarEjemplos(process.cwd())).ejemplos : await todos();
+  const encajan = hay.filter((id) => filtros.length === 0 || filtros.some((filtro) => id.includes(filtro)));
   const elegidos = elegir === undefined ? encajan : await elegir(encajan);
   if (elegidos.length === 0) {
     const deLos = cuales === undefined ? '' : ` ${cuales}`;
     console.error(
       filtros.length === 0
-        ? `No hay ningún ejemplo${deLos} en ejemplos/.`
-        : `Ningún ejemplo${deLos} encaja con «${filtros.join('», «')}».`,
+        ? (ninguno?.hay ?? `No hay ningún ejemplo${deLos} en ejemplos/.`)
+        : `${ninguno?.encaja ?? `Ningún ejemplo${deLos} encaja`} con «${filtros.join('», «')}».`,
     );
     process.exitCode = 1;
     return;

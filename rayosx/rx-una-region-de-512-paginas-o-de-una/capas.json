@@ -1,0 +1,35 @@
+{"id":"rx-una-region-de-512-paginas-o-de-una","huella":"11f48680bd6a01206550043fa9139b591d0f14c782f1e1ed09c9aac4de00e15e","huellas":{"manifiesto":"715f0d83ebf494091d56968b97810b4791a3c7ddb88e91c32befba986f5ff39a","archivos":[{"nombre":"tocar.c","huella":"848fe4df5a4f6be351a0447cb75a655771671a39520893011b3241e521227bdd"}]},"generado":"2026-12-22T09:29:05.457Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
+{"id":"x86-o1","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O1","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=gnu23 -O1 -S -o - tocar.c"},"lineas":[
+{"texto":"tocar:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":20}]},
+{"texto":"\tendbr64","origenes":[{"linea":3,"columna":21,"lineaFinal":3,"columnaFinal":22}]},
+{"texto":"\tleaq\t2097152(%rdi), %rax","origenes":[{"linea":4,"columna":24,"lineaFinal":4,"columnaFinal":35}]},
+{"texto":".L2:","origenes":[]},
+{"texto":"\tmovb\t$1, (%rdi)","origenes":[{"linea":5,"columna":9,"lineaFinal":5,"columnaFinal":17}]},
+{"texto":"\taddq\t$4096, %rdi","origenes":[{"linea":4,"columna":24,"lineaFinal":4,"columnaFinal":35}]},
+{"texto":"\tcmpq\t%rax, %rdi","origenes":[{"linea":4,"columna":24,"lineaFinal":4,"columnaFinal":35}]},
+{"texto":"\tjne\t.L2","origenes":[{"linea":4,"columna":24,"lineaFinal":4,"columnaFinal":35}]},
+{"texto":"\tret","origenes":[{"linea":6,"columna":1,"lineaFinal":6,"columnaFinal":2}]}
+]},
+{"id":"bytes-o1","profundidad":"bytes","variante":"x86-64 · GCC 15.2 · -O1","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=gnu23 -O1 -c -o tocar.o tocar.c && objdump -drw tocar.o"},"lineas":[
+{"texto":"0000000000000000 <tocar>:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":20}]},
+{"texto":"   0:\tf3 0f 1e fa          \tendbr64","origenes":[{"linea":3,"columna":21,"lineaFinal":3,"columnaFinal":22}]},
+{"texto":"   4:\t48 8d 87 00 00 20 00 \tlea    0x200000(%rdi),%rax","origenes":[{"linea":4,"columna":24,"lineaFinal":4,"columnaFinal":35}]},
+{"texto":"   b:\t0f 1f 44 00 00       \tnopl   0x0(%rax,%rax,1)","origenes":[]},
+{"texto":"  10:\tc6 07 01             \tmovb   $0x1,(%rdi)","origenes":[{"linea":5,"columna":9,"lineaFinal":5,"columnaFinal":17}]},
+{"texto":"  13:\t48 81 c7 00 10 00 00 \tadd    $0x1000,%rdi","origenes":[{"linea":4,"columna":24,"lineaFinal":4,"columnaFinal":35}]},
+{"texto":"  1a:\t48 39 c7             \tcmp    %rax,%rdi","origenes":[{"linea":4,"columna":24,"lineaFinal":4,"columnaFinal":35}]},
+{"texto":"  1d:\t75 f1                \tjne    10 <tocar+0x10>","origenes":[{"linea":4,"columna":24,"lineaFinal":4,"columnaFinal":35}]},
+{"texto":"  1f:\tc3                   \tret","origenes":[{"linea":6,"columna":1,"lineaFinal":6,"columnaFinal":2}]}
+]},
+{"id":"arm-o1","profundidad":"ensamblador","variante":"aarch64 · Clang 21.1 · -O1","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang --target=aarch64-linux-gnu -std=gnu23 -O1 -fno-verbose-asm -S -o - tocar.c"},"lineas":[
+{"texto":"tocar:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":20}]},
+{"texto":"\tmov\tx8, #-4096","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":20}]},
+{"texto":"\tmov\tw9, #1","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":20}]},
+{"texto":".LBB0_1:","origenes":[]},
+{"texto":"\tadd\tx8, x8, #1, lsl #12","origenes":[{"linea":4,"columna":24,"lineaFinal":4,"columnaFinal":35}]},
+{"texto":"\tcmp\tx8, #511, lsl #12","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":8}]},
+{"texto":"\tstrb\tw9, [x8, x0]","origenes":[{"linea":5,"columna":9,"lineaFinal":5,"columnaFinal":17}]},
+{"texto":"\tb.lo\t.LBB0_1","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":8}]},
+{"texto":"\tret","origenes":[{"linea":6,"columna":1,"lineaFinal":6,"columnaFinal":2}]}
+]}
+]}

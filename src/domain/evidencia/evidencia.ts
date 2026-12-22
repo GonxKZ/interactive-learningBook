@@ -465,7 +465,10 @@ export interface CapaGeneradaPedida {
   /** Nombre estable dentro de estos rayos X: «ensamblador-o2». Las notas lo usan para señalarla. */
   readonly id: string;
   readonly genera: CapaGenerable;
-  /** En C y C++, quién compila. Por omisión, GCC; el árbol, el LLVM IR y la disposición solo los da Clang. */
+  /**
+   * En C y C++, quién compila. Por omisión, GCC. El árbol, el LLVM IR, la disposición y todo lo que no es para
+   * x86-64 solo lo da Clang.
+   */
   readonly compilador?: 'gcc' | 'clang';
   /** Por omisión, x86-64. Solo cuenta en el LLVM IR, el ensamblador, el código máquina y la disposición. */
   readonly arquitectura?: Arquitectura;

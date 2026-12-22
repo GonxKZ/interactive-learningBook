@@ -78,6 +78,32 @@ describe('las instrucciones de un kernel', () => {
     ]);
   });
 
+  it('en una rama que acaba en `return`, los que se van antes tampoco cuentan', () => {
+    expect(
+      instrucciones('if (x) { if (x > 2) { if (x > 3) return; x = 1; } x = 2; return; } x = 3;'),
+    ).toEqual([
+      '0 int x = a[0] → 1',
+      '1 x → 2, no 8, cita 8',
+      '2 x > 2 → 3, no 6, cita 6',
+      '3 x > 3 → 4, no 5, cita 5',
+      '4 return; → 5',
+      '5 x = 1 → 6',
+      '6 x = 2 → 7',
+      '7 return; → 8',
+      '8 x = 3 → 9',
+    ]);
+  });
+
+  it('si la rama acaba en dos `return`, los que siguen se juntan en la condición que los reparte', () => {
+    const cuerpo = 'if (x) { if (x > 2) return; if (x > 3) return; else return; x = 1; } x = 3;';
+    expect(instrucciones(cuerpo).slice(1, 5)).toEqual([
+      '1 x → 2, no 8, cita 8',
+      '2 x > 2 → 3, no 4, cita 4',
+      '3 return; → 4',
+      '4 x > 3 → 5, no 6, cita null',
+    ]);
+  });
+
   it('no hay cita si ningún camino llega al final', () => {
     expect(instrucciones('for (;;) { if (x) return; }')).toEqual([
       '0 int x = a[0] → 1',

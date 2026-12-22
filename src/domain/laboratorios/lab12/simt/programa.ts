@@ -2,8 +2,9 @@
  * Convierte el árbol de un kernel en una lista de instrucciones y averigua dónde se vuelven a juntar los
  * carriles que se separan en cada salto.
  *
- * El sitio es el primero por el que pasan todos los caminos que salen del salto y llegan al final del
- * kernel; los que acaban en `return` no cuentan, salvo que acaben así todos.
+ * El sitio es el primero por el que pasan todos los caminos que salen del salto, sin contar los que se van
+ * antes con un `return`. Dentro de una rama que también acaba en `return`, se van antes los que no llegan
+ * al suyo.
  */
 import type { Condicion, Lugar, Sentencia, Simple } from './lenguaje/arbol.ts';
 
@@ -19,7 +20,8 @@ export type Operacion =
     }
   | { readonly tipo: 'romper' }
   | { readonly tipo: 'continuar' }
-  | { readonly tipo: 'volver' }
+  /** Cuanto mayor es `rango`, antes se va: 1 es el último `return` que se puede encontrar. */
+  | { readonly tipo: 'volver'; readonly rango: number }
   | { readonly tipo: 'barrera' };
 
 export interface Instruccion {
@@ -50,6 +52,13 @@ type Borrador =
       readonly lugar: Lugar;
     };
 
+/** Si ningún carril puede pasar a la sentencia de después. */
+const noDejaSeguir = (sentencia: Sentencia): boolean =>
+  sentencia.tipo === 'volver' ||
+  sentencia.tipo === 'romper' ||
+  sentencia.tipo === 'continuar' ||
+  (sentencia.tipo === 'si' && sentencia.entonces.some(noDejaSeguir) && sentencia.sino.some(noDejaSeguir));
+
 function escribirBorrador(cuerpo: readonly Sentencia[]): readonly Borrador[] {
   const pasos: Borrador[] = [];
   let etiquetas = 0;
@@ -63,29 +72,33 @@ function escribirBorrador(cuerpo: readonly Sentencia[]): readonly Borrador[] {
   const saltar = (condicion: Condicion, sino: number): void => {
     instruccion({ tipo: 'salto', condicion, sino, cita: null }, condicion.lugar);
   };
-  const lista = (sentencias: readonly Sentencia[], salidas: Salidas): void => {
-    for (const sentencia of sentencias) escribir(sentencia, salidas);
+  const lista = (sentencias: readonly Sentencia[], salidas: Salidas, rango: number): void => {
+    const corte = sentencias.findIndex(noDejaSeguir);
+    const ultima = corte === -1 ? sentencias.length - 1 : corte;
+    sentencias.forEach((sentencia, sitio) => {
+      escribir(sentencia, salidas, sitio === ultima ? rango : rango + 1);
+    });
   };
-  function escribir(sentencia: Sentencia, salidas: Salidas): void {
+  function escribir(sentencia: Sentencia, salidas: Salidas, rango: number): void {
     switch (sentencia.tipo) {
       case 'si': {
         const [sino, fin] = [etiqueta(), etiqueta()];
         saltar(sentencia.condicion, sino);
-        lista(sentencia.entonces, salidas);
+        lista(sentencia.entonces, salidas, rango);
         pasos.push({ tipo: 'ir', destino: fin });
         poner(sino);
-        lista(sentencia.sino, salidas);
+        lista(sentencia.sino, salidas, rango);
         poner(fin);
         return;
       }
       case 'bucle': {
         const [arriba, continuar, romper] = [etiqueta(), etiqueta(), etiqueta()];
-        lista(sentencia.inicio, salidas);
+        lista(sentencia.inicio, salidas, rango);
         poner(arriba);
         saltar(sentencia.condicion, romper);
-        lista(sentencia.cuerpo, { romper, continuar });
+        lista(sentencia.cuerpo, { romper, continuar }, rango);
         poner(continuar);
-        lista(sentencia.paso, salidas);
+        lista(sentencia.paso, salidas, rango);
         pasos.push({ tipo: 'ir', destino: arriba });
         poner(romper);
         return;
@@ -95,8 +108,10 @@ function escribirBorrador(cuerpo: readonly Sentencia[]): readonly Borrador[] {
         instruccion({ tipo: sentencia.tipo }, sentencia.lugar, salidas[sentencia.tipo]);
         return;
       case 'volver':
+        instruccion({ tipo: 'volver', rango }, sentencia.lugar);
+        return;
       case 'barrera':
-        instruccion({ tipo: sentencia.tipo }, sentencia.lugar);
+        instruccion({ tipo: 'barrera' }, sentencia.lugar);
         return;
       case 'asignar':
       case 'guardar':
@@ -105,7 +120,7 @@ function escribirBorrador(cuerpo: readonly Sentencia[]): readonly Borrador[] {
     }
   }
   // Fuera de un bucle no hay `break` ni `continue`: el analizador los rechaza.
-  lista(cuerpo, { romper: 0, continuar: 0 });
+  lista(cuerpo, { romper: 0, continuar: 0 }, 1);
   return pasos;
 }
 
@@ -148,26 +163,31 @@ export function destinosDe({ operacion, sigue }: Instruccion): readonly number[]
   return operacion.tipo === 'salto' ? [sigue, operacion.sino] : [sigue];
 }
 
-/** Las instrucciones desde las que se puede llegar al final del kernel sin pasar por un `return`. */
-function lasQueLlegan(programa: Programa): ReadonlySet<number> {
-  const llegan = new Set([programa.length]);
-  for (let antes = 0; antes !== llegan.size;) {
-    antes = llegan.size;
+/** La mejor salida a la que se puede llegar desde cada instrucción: 0 es el final del kernel, y luego va por rango. */
+function mejoresSalidas(programa: Programa): readonly number[] {
+  const salidas = programa.map(({ operacion }) => (operacion.tipo === 'volver' ? operacion.rango : Infinity));
+  salidas.push(0);
+  for (let cambia = true; cambia;) {
+    cambia = false;
     programa.forEach((instruccion, numero) => {
-      if (destinosDe(instruccion).some((destino) => llegan.has(destino))) llegan.add(numero);
+      for (const destino of destinosDe(instruccion)) {
+        const suya = salidas[destino] ?? Infinity;
+        if (suya >= (salidas[numero] ?? Infinity)) continue;
+        salidas[numero] = suya;
+        cambia = true;
+      }
     });
   }
-  return llegan;
+  return salidas;
 }
 
 /**
- * Para cada instrucción, por cuáles pasan sin remedio todos los caminos que salen de ella y llegan al
- * final del kernel o, si no llega ninguno, todos los que acaban en `return`. `null` si da vueltas para
- * siempre.
+ * Para cada instrucción, por cuáles pasan sin remedio todos los caminos que salen de ella y llegan a la
+ * mejor salida que tiene. `null` si da vueltas para siempre.
  */
 function pasosObligados(programa: Programa): readonly (ReadonlySet<number> | null)[] {
   const fin = programa.length;
-  const llegan = lasQueLlegan(programa);
+  const salidas = mejoresSalidas(programa);
   const obligados: (ReadonlySet<number> | null)[] = programa.map(({ operacion }, numero) =>
     operacion.tipo === 'volver' ? new Set([numero]) : null,
   );
@@ -176,7 +196,7 @@ function pasosObligados(programa: Programa): readonly (ReadonlySet<number> | nul
     cambia = false;
     programa.forEach((instruccion, numero) => {
       const conocidos = destinosDe(instruccion)
-        .filter((destino) => llegan.has(destino) || !llegan.has(numero))
+        .filter((destino) => salidas[destino] === salidas[numero])
         .flatMap((destino) => obligados[destino] ?? []);
       const [primero, ...resto] = conocidos;
       if (primero === undefined) return;

@@ -1,0 +1,37 @@
+{
+  "id": "datos-y-operaciones/numero-reutilizado",
+  "huella": "10f4830d979b580b6a5b74f7aad5bc7dc592fe80be3f048c0120fa4c9fa8f6de",
+  "huellas": {
+    "manifiesto": "f024f95d030017b97a34a224d08b0f34fa5f01d2b3960e8b3dbb5daaf3b9205f",
+    "archivos": [
+      {
+        "nombre": "cerrado.c",
+        "huella": "c6d33d133532111d9bb37b8c13f8f256a64ce4617c014b837e15ef581a0b0e2f"
+      },
+      {
+        "nombre": "cartas.txt",
+        "huella": "70118171d3495348c56d017244a7155f311b4be61f34c9d7ed0da42b840a789a"
+      },
+      {
+        "nombre": "facturas.txt",
+        "huella": "654f3bc630bd26486054272bf1a750005f8b0b4846242a2e84e4dfd4bc6a16c8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:01:06.914Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra cerrado.c -o cerrado && ./cerrado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leer del 3: Querida Ada:\nleer del 3: Bad file descriptor\nleer del 3: Total: 40 EUR\n",
+      "errores": ""
+    }
+  ]
+}

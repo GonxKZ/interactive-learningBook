@@ -1,0 +1,38 @@
+{
+  "id": "leer-ensamblador/bucles",
+  "huella": "066373cf1993073ed297d5d5844faba6eeeec8bb51eba4d7cf1ae06029f0a428",
+  "huellas": {
+    "manifiesto": "eec470e85823d58c4f8a8cf22500ce81e41cbddad2563e1c059b2b0c34c2ed9b",
+    "archivos": [
+      {
+        "nombre": "bucles.c",
+        "huella": "ca5dbedcbe830d525aacd7706078a4a6104a039fb2c21c8c1c2e148dc941c47a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:45:00.667Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "ensamblador",
+      "orden": "gcc -std=c23 -O1 -fcf-protection=none -ffunction-sections -c bucles.c -o bucles.o && llvm-objdump -d --no-show-raw-insn bucles.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nbucles.o:\tfile format elf64-x86-64\n\nDisassembly of section .text.con_while:\n\n0000000000000000 <con_while>:\n       0:      \tcmpb\t$0x0, (%rdi)\n       3:      \tje\t0x1b <con_while+0x1b>\n       5:      \tmovl\t$0x0, %eax\n       a:      \tnopw\t(%rax,%rax)\n      10:      \taddq\t$0x1, %rax\n      14:      \tcmpb\t$0x0, (%rdi,%rax)\n      18:      \tjne\t0x10 <con_while+0x10>\n      1a:      \tretq\n      1b:      \tmovl\t$0x0, %eax\n      20:      \tretq\n\nDisassembly of section .text.con_for:\n\n0000000000000000 <con_for>:\n       0:      \tcmpb\t$0x0, (%rdi)\n       3:      \tje\t0x1b <con_for+0x1b>\n       5:      \tmovl\t$0x0, %eax\n       a:      \tnopw\t(%rax,%rax)\n      10:      \taddq\t$0x1, %rax\n      14:      \tcmpb\t$0x0, (%rdi,%rax)\n      18:      \tjne\t0x10 <con_for+0x10>\n      1a:      \tretq\n      1b:      \tmovl\t$0x0, %eax\n      20:      \tretq\n\nDisassembly of section .text.con_goto:\n\n0000000000000000 <con_goto>:\n       0:      \tmovl\t$0x0, %eax\n       5:      \tcmpb\t$0x0, (%rdi)\n       8:      \tje\t0x1a <con_goto+0x1a>\n       a:      \tnopw\t(%rax,%rax)\n      10:      \taddq\t$0x1, %rax\n      14:      \tcmpb\t$0x0, (%rdi,%rax)\n      18:      \tjne\t0x10 <con_goto+0x10>\n      1a:      \tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "iguales",
+      "orden": "for f in con_while con_for; do objcopy -O binary -j .text.$f bucles.o $f.bin; done; cmp con_while.bin con_for.bin && echo iguales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "iguales\n",
+      "errores": ""
+    }
+  ]
+}

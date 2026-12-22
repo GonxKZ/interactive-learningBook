@@ -7,9 +7,9 @@ const EN_EL_EJEMPLO = 'en el ejemplo `arranque-sin-sistema/preparar`, con Clang 
 
 const lamina: Lamina = {
   id: 'lam-del-encendido-a-main',
-  titulo: 'Los 260 bytes que llegan hasta `main`',
+  titulo: 'Los 260 bytes que llegan hasta main',
   pregunta:
-    '¿Qué pasa en el chip desde que llega la corriente hasta que se ejecuta la primera línea de `main`?',
+    '¿Qué pasa en el chip desde que llega la corriente hasta que se ejecuta la primera línea de main?',
   omite: [
     'La flash mide 128 KiB y el programa ocupa 260 bytes. A la misma escala no se vería, así que se dibuja solo el trozo que está grabado.',
     'De la SRAM se dibujan las variables y el principio de la pila. Entre medias quedan más de 8000 bytes en los que no hay nada.',

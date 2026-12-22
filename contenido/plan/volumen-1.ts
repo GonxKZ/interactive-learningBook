@@ -2995,7 +2995,7 @@ const arranqueSinSistema = planificar({
   id: 'arranque-sin-sistema',
   titulo: 'Del botón de encendido a main',
   pregunta:
-    '¿Qué hace un microcontrolador desde que le llega corriente hasta que ejecuta la primera línea de `main`?',
+    '¿Qué hace un microcontrolador desde que le llega corriente hasta que ejecuta la primera línea de main?',
   promesa:
     'Sabrás leer la tabla de vectores de un binario para Cortex-M4, escribir un manejador de reinicio que prepare `.data` y `.bss`, explicar la diferencia entre la dirección donde se carga una sección y la dirección donde vive, y leer y escribir un guion de enlazado.',
   bloques: ['R'],

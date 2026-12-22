@@ -1,0 +1,158 @@
+@layer componentes {
+  .modelos {
+    display: grid;
+    gap: var(--e5);
+  }
+
+  .modelos-listado {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    counter-reset: renglon;
+    font-size: var(--cuerpo-interfaz);
+    list-style: none;
+  }
+
+  .modelos-listado li {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    padding: var(--e1) var(--e2);
+    border-inline-start: var(--trazo-firme) solid transparent;
+    color: var(--tinta-tenue);
+    counter-increment: renglon;
+  }
+
+  .modelos-listado li::before {
+    color: var(--tinta-tenue);
+    content: counter(renglon);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .modelos-listado li[data-hecho] {
+    color: var(--tinta);
+  }
+
+  .modelos-listado li[aria-current] {
+    border-inline-start-color: var(--acento);
+    background: var(--acento-tenue);
+  }
+
+  .modelos-listado code {
+    overflow-wrap: anywhere;
+  }
+
+  /* Cuatro hojas de papel, una por modelo, con el mismo programa visto de cuatro maneras. */
+  .modelos-hojas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--e4);
+  }
+
+  .modelos-hoja {
+    display: grid;
+    align-content: start;
+    gap: var(--e3);
+    padding: var(--e4);
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: var(--radio);
+    background: var(--papel-elevado);
+    box-shadow: var(--sombra-panel);
+  }
+
+  .modelos-nombre {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .modelos-memoria {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .modelos-casilla {
+    display: grid;
+    padding: var(--e2);
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-hundido);
+    font-family: var(--letra-codigo);
+  }
+
+  .modelos-casilla + .modelos-casilla {
+    border-inline-start-style: dashed;
+  }
+
+  .modelos-casilla small {
+    color: var(--tinta-tenue);
+    font-size: var(--cuerpo-nota);
+  }
+
+  .modelos-casilla b,
+  .modelos-expuestas b {
+    color: var(--acento);
+  }
+
+  .modelos-expuestas {
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-nota);
+  }
+
+  .modelos-tarjetas {
+    display: grid;
+    gap: var(--e1);
+  }
+
+  .modelos-tarjeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--e1) var(--e2);
+    padding: var(--e1) var(--e2);
+    border-block-end: var(--trazo) solid var(--linea);
+    font-family: var(--letra-codigo);
+    font-size: var(--cuerpo-interfaz);
+  }
+
+  /* El talón: de qué memoria viene. Las dos se distinguen por la letra y por el borde, no por el color. */
+  .modelos-talon {
+    padding-inline: var(--e2);
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: var(--radio);
+    font-family: var(--letra-interfaz);
+    font-size: var(--cuerpo-nota);
+  }
+
+  .modelos-talon[data-dudoso] {
+    border-style: dashed;
+  }
+
+  .modelos-talon[data-de='nadie'] {
+    border-color: transparent;
+    color: var(--tinta-tenue);
+  }
+
+  .modelos-veredicto {
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-nota);
+  }
+
+  .modelos-hoja[data-parado] {
+    border-style: double;
+    border-width: 4px;
+    background: var(--papel-hundido);
+  }
+
+  .modelos-hoja[data-parado] .modelos-veredicto {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  @container vista (min-width: 46rem) {
+    .modelos {
+      grid-template-columns: 15rem minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .modelos-hojas {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+}

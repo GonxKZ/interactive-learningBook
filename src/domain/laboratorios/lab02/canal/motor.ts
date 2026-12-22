@@ -6,12 +6,11 @@ import { haCambiado } from '../../nucleo/motor.ts';
 import type { Invariante, Motor, Transicion } from '../../nucleo/motor.ts';
 import { ensamblar } from '../comun/riscv/ensamblador.ts';
 import type { Programa } from '../comun/riscv/ensamblador.ts';
-import { claseDe, destinoDe, fuentesDe } from '../comun/riscv/instrucciones.ts';
-import type { Registro } from '../comun/riscv/instrucciones.ts';
+import { claseDe } from '../comun/riscv/instrucciones.ts';
 import { crearMaquina, ejecutar } from '../comun/riscv/maquina.ts';
-import type { OpcionesDeMaquina } from '../comun/riscv/maquina.ts';
 import { DIRECCION_DE_LOS_DATOS } from '../comun/riscv/memoria.ts';
-import { avanzarCiclo, codigoDe, enLaEtapa, idDeRegistro } from './cauce.ts';
+import { registrosNombrados } from '../comun/riscv/nombrados.ts';
+import { avanzarCiclo, codigoDe, enLaEtapa } from './cauce.ts';
 import { PIEZAS, examinar } from './piezas.ts';
 import { describir, narrar } from './relato.ts';
 import type { AccionDeCanal, ConfiguracionDeCanal, EstadoDeCanal, SucesoDeCanal } from './tipos.ts';
@@ -20,33 +19,10 @@ const PROGRAMA_VACIO: Programa = { instrucciones: [], etiquetas: [] };
 const PALABRAS_AL_EMPEZAR = 8;
 const CICLOS_DE_UN_LOTE = 400;
 
-const opcionesDe = ({ bytesDeDatos, datos, registros }: ConfiguracionDeCanal): OpcionesDeMaquina => ({
-  ...(bytesDeDatos === undefined ? {} : { bytesDeDatos }),
-  ...(datos === undefined ? {} : { datos }),
-  ...(registros === undefined ? {} : { registros }),
-});
-
-/** Los registros que nombra el programa, en orden, para que la lista no cambie mientras se ejecuta. */
-function registrosDe(
-  { instrucciones }: Programa,
-  { registros = [] }: ConfiguracionDeCanal,
-): readonly Registro[] {
-  const nombrados = new Map<string, Registro>();
-  const usados = instrucciones.flatMap(({ instruccion }) => {
-    const destino = destinoDe(instruccion);
-    return destino === null ? fuentesDe(instruccion) : [destino, ...fuentesDe(instruccion)];
-  });
-  for (const { banco, numero } of [...registros, ...usados])
-    if (banco === 'f' || numero !== 0) nombrados.set(idDeRegistro({ banco, numero }), { banco, numero });
-  return [...nombrados.values()].toSorted((a, b) =>
-    a.banco === b.banco ? a.numero - b.numero : a.banco === 'x' ? -1 : 1,
-  );
-}
-
 function iniciar(configuracion: ConfiguracionDeCanal): EstadoDeCanal {
   const ensamblado = ensamblar(configuracion.programa);
   const programa = ensamblado.correcto ? ensamblado.programa : PROGRAMA_VACIO;
-  const { pc, x, f, memoria, parada } = crearMaquina(programa, opcionesDe(configuracion));
+  const { pc, x, f, memoria, parada } = crearMaquina(programa, configuracion);
   const conDatos = Math.min(configuracion.datos?.length ?? 0, PALABRAS_AL_EMPEZAR, memoria.bytes / 4);
   return {
     configuracion,
@@ -70,7 +46,7 @@ function iniciar(configuracion: ConfiguracionDeCanal): EstadoDeCanal {
     },
     burbujas: [],
     filas: [],
-    registros: registrosDe(programa, configuracion),
+    registros: registrosNombrados(programa, configuracion.registros),
     palabras: Array.from({ length: conDatos }, (_, indice) => DIRECCION_DE_LOS_DATOS + 4 * indice),
   };
 }
@@ -141,7 +117,7 @@ const suma = (cuentas: Readonly<Record<string, number>>): number =>
 /** Los registros y la memoria son los de una máquina que ejecuta las instrucciones de una en una. */
 function comoEnOrden(estado: EstadoDeCanal): boolean {
   const { programa, configuracion, cuentas, parada, x, f, memoria } = estado;
-  const referencia = ejecutar(programa, crearMaquina(programa, opcionesDe(configuracion)), cuentas.retiradas);
+  const referencia = ejecutar(programa, crearMaquina(programa, configuracion), cuentas.retiradas);
   // Un almacenamiento escribe en MEM, un ciclo antes de terminar en WB.
   const enMem = enLaEtapa(estado.etapas, 'mem');
   const yaEscrito = enMem !== null && claseDe(codigoDe(estado, enMem.indice).operacion) === 'almacenamiento';

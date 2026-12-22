@@ -28,6 +28,12 @@ export type CausaDeParada =
   | 'almacenamiento-desalineado'
   | 'almacenamiento-fuera-de-memoria';
 
+/** La parada que provoca cada acceso a la memoria que no se puede hacer. */
+export const CAUSA_DEL_FALLO = {
+  carga: { desalineado: 'carga-desalineada', fuera: 'carga-fuera-de-memoria' },
+  almacenamiento: { desalineado: 'almacenamiento-desalineado', fuera: 'almacenamiento-fuera-de-memoria' },
+} as const;
+
 /** Por qué se paró la máquina, en qué instrucción y con qué dirección. */
 export interface Parada {
   readonly causa: CausaDeParada;
@@ -144,24 +150,13 @@ export function paso(
       break;
     case 'carga': {
       const fallo = falloDeAcceso(memoria, efecto.direccion, efecto.ancho);
-      if (fallo !== null) {
-        return parar(
-          maquina,
-          fallo === 'desalineado' ? 'carga-desalineada' : 'carga-fuera-de-memoria',
-          pc,
-          efecto.direccion,
-        );
-      }
+      if (fallo !== null) return parar(maquina, CAUSA_DEL_FALLO.carga[fallo], pc, efecto.direccion);
       resultado = leer(memoria, efecto.direccion, efecto.ancho, efecto.conSigno);
       break;
     }
     case 'almacenamiento': {
       const fallo = falloDeAcceso(memoria, efecto.direccion, efecto.ancho);
-      if (fallo !== null) {
-        const causa =
-          fallo === 'desalineado' ? 'almacenamiento-desalineado' : 'almacenamiento-fuera-de-memoria';
-        return parar(maquina, causa, pc, efecto.direccion);
-      }
+      if (fallo !== null) return parar(maquina, CAUSA_DEL_FALLO.almacenamiento[fallo], pc, efecto.direccion);
       memoria = escribir(memoria, efecto.direccion, efecto.ancho, efecto.valor);
       break;
     }

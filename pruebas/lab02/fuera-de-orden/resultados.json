@@ -1,0 +1,127 @@
+{
+  "orden": "node pruebas/lab02/fuera-de-orden/contrastar.ts",
+  "contra": "pruebas/lab02/riscv/interprete-independiente.ts",
+  "semilla": 20261222,
+  "casos": 1280,
+  "configuraciones": 64,
+  "instrucciones": 136537,
+  "tiradas": 52891,
+  "ciclos": 437323,
+  "distintos": [],
+  "cuadros": [
+    {
+      "fuente": "mutlu-eth-2021-lec15b-ooo, pág. 13, abajo",
+      "describe": "Cinco instrucciones que empiezan en cuanto tienen sus datos y se retiran en orden",
+      "diferencias": []
+    },
+    {
+      "fuente": "mutlu-eth-2021-lec15b-ooo, pág. 53",
+      "describe": "La simulación del algoritmo de Tomasulo, con sumas de 4 ciclos y productos de 6",
+      "diferencias": [],
+      "nota": "La máquina de la fuente no retira en orden: escribe el registro en cuanto tiene el resultado. Se compara ese ciclo con el nuestro en que el resultado queda disponible."
+    },
+    {
+      "fuente": "mutlu-eth-2021-lec15b-ooo, pág. 13, arriba",
+      "describe": "Las mismas cinco, sin que ninguna empiece antes que una más vieja",
+      "diferencias": [],
+      "nota": "La transparencia cuenta 16 ciclos porque dibuja cinco E en el segundo producto, y el primero tiene cuatro. Con cuatro en los dos son 15. En su dibujo la tercera instrucción se descodifica más tarde, porque espera en F y no en D; el ciclo en que empieza cada una es el mismo."
+    }
+  ],
+  "procesador": "AMD Ryzen 9 8945HS w/ Radeon 780M Graphics",
+  "llvm": "LLVM version 21.1.8",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "bucles": [
+    {
+      "id": "sumas-en-cadena",
+      "que": "Cuatro sumas, cada una con el resultado de la anterior",
+      "modelo": 4,
+      "llvm": 4,
+      "maquina": 4.01,
+      "seAparta": false
+    },
+    {
+      "id": "sumas-sueltas",
+      "que": "Ocho sumas que no se necesitan entre sí",
+      "modelo": 2.25,
+      "llvm": 2.5,
+      "maquina": 2.27,
+      "seAparta": true,
+      "porque": "`llvm-mca` no junta `test` y `jnz` en una sola operación, y a las cuatro ALU les llega una más en cada vuelta. Sin esa pareja le sale lo mismo que a nosotros."
+    },
+    {
+      "id": "productos-en-cadena",
+      "que": "Tres productos, cada uno con el resultado del anterior",
+      "modelo": 9,
+      "llvm": 9,
+      "maquina": 8.99,
+      "seAparta": false
+    },
+    {
+      "id": "productos-sueltos",
+      "que": "Cuatro productos que no se necesitan entre sí",
+      "modelo": 4,
+      "llvm": 4,
+      "maquina": 4.01,
+      "seAparta": false
+    },
+    {
+      "id": "flotantes-en-cadena",
+      "que": "Tres sumas de coma flotante en una sola cuenta",
+      "modelo": 9,
+      "llvm": 9,
+      "maquina": 8.99,
+      "seAparta": false
+    },
+    {
+      "id": "flotantes-en-seis-cuentas",
+      "que": "Seis sumas de coma flotante, cada una en su cuenta",
+      "modelo": 3,
+      "llvm": 3,
+      "maquina": 3.01,
+      "seAparta": false
+    },
+    {
+      "id": "producto-y-suma",
+      "que": "Dos cuentas de coma flotante que multiplican y luego suman",
+      "modelo": 6,
+      "llvm": 6,
+      "maquina": 6,
+      "seAparta": false
+    },
+    {
+      "id": "seguir-punteros",
+      "que": "Dos cargas, cada una en la dirección que ha leído la anterior",
+      "modelo": 8,
+      "llvm": 10,
+      "maquina": 7.99,
+      "seAparta": true,
+      "porque": "`llvm-mca` cuenta 5 ciclos por carga. AMD publica 4 si la dirección es un registro más un número pequeño (57647, pág. 40), y es lo que mide la máquina."
+    },
+    {
+      "id": "cargar-y-sumar",
+      "que": "Tres cargas de sitios fijos y tres sumas con lo cargado",
+      "modelo": 1.4,
+      "llvm": 1.5,
+      "maquina": 1.53,
+      "seAparta": false
+    },
+    {
+      "id": "guardar-y-leer",
+      "que": "Guardar un número, volver a leerlo y sumarle uno",
+      "modelo": 6,
+      "llvm": 1,
+      "maquina": 1.03,
+      "seAparta": true,
+      "porque": "Nosotros pasamos el dato por la cola: 1 ciclo del almacenamiento, 4 de la carga y 1 de la suma. Zen 4 reconoce que se lee lo que se acaba de guardar y da el registro directamente, sin esperar a la memoria (Agner Fog, «The microarchitecture of Intel, AMD, and VIA CPUs», pág. 253). `llvm-mca` supone que una carga y un almacenamiento no van nunca a la misma dirección, y no ve la dependencia."
+    },
+    {
+      "id": "divisiones-en-cadena",
+      "que": "Una división por 1, con el resultado de la anterior",
+      "modelo": 13,
+      "llvm": 15,
+      "maquina": 11.98,
+      "seAparta": true,
+      "porque": "La duración de una división depende del cociente: 8 ciclos y uno más por cada 9 bits (AMD, 57647, pág. 33). Nuestra cifra es la de un cociente de 32 bits, y aquí tiene 20."
+    }
+  ]
+}

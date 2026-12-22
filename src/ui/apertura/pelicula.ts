@@ -89,9 +89,12 @@ const PARADAS: readonly Parada[] = [
   { t: 16.75, nivel: 4, mira: [0.2, 0.8, 0.7], distancia: 10.5, grados: -9, altura: 74 },
   { t: 17.65, nivel: 5, mira: [TESELA_EN[0] - 1, 0, TESELA_EN[2]], distancia: 7.4, grados: -20, altura: 54 },
   { t: 18.4, nivel: 6, mira: [0, 0, 0], distancia: 26, grados: -26, altura: 42 },
-  { t: 19.2, nivel: 7, mira: LETRA_EN, distancia: 158, grados: -20, altura: 20, para: 1.7 },
+  { t: 19.2, nivel: 7, mira: LETRA_EN, distancia: 160, grados: -21, altura: 20 },
+  // Una deriva muy lenta: quieto del todo parecería una foto.
+  { t: 20.9, nivel: 7, mira: LETRA_EN, distancia: 148, grados: -18, altura: 19 },
   { t: 22, nivel: 7, mira: [VASO_EN[0], 2, VASO_EN[2] - 2], distancia: 24, grados: -62, altura: 12 },
-  { t: 23, nivel: 8, mira: [0, 0.1, 0], distancia: 13, grados: -82, altura: 8, para: 3.6 },
+  { t: 23, nivel: 8, mira: [0, 0.1, 0], distancia: 13.4, grados: -84, altura: 8 },
+  { t: 27, nivel: 8, mira: [0, -0.1, 0], distancia: 11.4, grados: -77, altura: 10, para: 0.1 },
 ];
 export const camara = filmar(ESCALERA, PARADAS);
 
@@ -170,7 +173,7 @@ export function cuadro(t: number): Cuadro {
     fila: tramo(T.cae - 0.2, T.cae + 0.5, t),
     // Al menos cuatro píxeles de una imagen de 1920.
     grosor: Math.max(ANCHO_REAL, (4 * ancho) / 1920),
-    corte: tramo(17.8, 18.6, t),
+    corte: tramo(18.25, 18.95, t),
     rodeo: tramo(21.2, 22, t),
     carga: t > T.abre ? carga : 1,
     bit: t > T.abre ? limitar(desvio * 2) : 0,

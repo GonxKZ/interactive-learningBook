@@ -208,15 +208,9 @@ export function banco({ fila, grosor }: EstadoDeLaMemoria): Nivel {
     b = x0 + 0.27;
   const deLejos = grosor >= DE_CERCA;
   const parteDeFila = (id: string, de: number, hasta: number): Solido =>
-    caja(
-      id,
-      [(de + hasta) / 2, T.alto * tramo(LEJOS, LEJOS * 2.2, grosor) + 0.0002, z0],
-      [hasta - de, 0.004, grosor * 1e4],
-      'dato',
-      {
-        luz: deLejos ? 0 : fila,
-      },
-    );
+    caja(id, [(de + hasta) / 2, T.alto + 0.0002, z0], [hasta - de, 0.004, grosor * 1e4], 'dato', {
+      luz: deLejos ? 0 : fila,
+    });
   return {
     metros: 1e-4,
     solidos: [
@@ -279,11 +273,11 @@ const LARGO = { x: N * PASO.x, z: N * PASO.z } as const;
 export function tesela({ fila, grosor }: EstadoDeLaMemoria): Nivel {
   const z = (FILA + 0.5) * PASO.z - LARGO.z / 2;
   // De lejos es una losa lisa, como sus vecinas. Al llegar se hunde y quedan a la vista las filas.
-  const losa = 2 * tramo(LEJOS, LEJOS * 2.2, grosor);
+  const losa = 2 * tramo(LEJOS * 1.5, LEJOS * 5, grosor);
   return {
     metros: 1e-6,
     solidos: [
-      ...(losa > 0.01
+      ...(losa > 0.002
         ? [
             caja('losa', [0, -0.5, 0], [LARGO.x, 0.5 + losa, LARGO.z - 1], 'silicio', {
               pieza: 'tesela',
@@ -342,6 +336,8 @@ export function celda({ fila, grosor, corte, carga, bit, rodeo }: EstadoDeLaMemo
     fondoDelante = N * C.z - frente;
   // Lo que hay delante de la fila se hunde, y la fila queda en el borde de un corte.
   const queda = 1 - corte;
+  // La luz de la letra sube en su vaso según se llega, y no aparece de golpe.
+  const asoma = 1 - tramo(LEJOS * 0.3, LEJOS, grosor);
   const hueco0 = (COLUMNA_DEL_VASO - 0.5) * C.x,
     hueco1 = hueco0 + C.x;
   const bloque = (
@@ -416,6 +412,39 @@ export function celda({ fila, grosor, corte, carga, bit, rodeo }: EstadoDeLaMemo
     solidos: [
       ...bloque('oblea', -50, 40, 'silicio', -0.35),
       // Alrededor de la celda en la que se entra no hay aislante, para poder verle el costado.
+      // La piel de encima es del mismo silicio que la losa que la tapaba: al retirarse no se nota.
+      caja(
+        'piel-izquierda',
+        [hueco0 / 2 - C.x, 0, frente - fondoDetras / 2],
+        [hueco0 + 2 * C.x, 0.12, fondoDetras],
+        'silicio',
+        { tono: 0.15 },
+      ),
+      caja(
+        'piel-derecha',
+        [(hueco1 + ancho) / 2, 0, frente - fondoDetras / 2],
+        [ancho - hueco1, 0.12, fondoDetras],
+        'silicio',
+        { tono: 0.15 },
+      ),
+      caja(
+        'piel-fondo',
+        [(hueco0 + hueco1) / 2, 0, (frente - 14) / 2],
+        [hueco1 - hueco0, 0.12, frente - 14],
+        'silicio',
+        { tono: 0.15 },
+      ),
+      ...(queda > 0.01
+        ? [
+            caja(
+              'piel-delante',
+              [cx, -corte * 52, frente + fondoDelante / 2],
+              [ancho, 0.12, fondoDelante],
+              'silicio',
+              { tono: 0.15 },
+            ),
+          ]
+        : []),
       caja(
         'aislante-izquierda',
         [hueco0 / 2 - C.x, -10, frente - fondoDetras / 2],
@@ -467,8 +496,8 @@ export function celda({ fila, grosor, corte, carga, bit, rodeo }: EstadoDeLaMemo
       }),
       ...(
         [
-          ['a', -C.x, hueco0 - rodeo * 6 * C.x],
-          ['b', hueco1, ancho],
+          ['a', -C.x, VASO_EN[0] - rodeo * 6.5 * C.x],
+          ['b', VASO_EN[0] + rodeo * 0.5 * C.x, ancho],
         ] as const
       ).map(([lado, x0, x1]) =>
         caja(
@@ -483,9 +512,9 @@ export function celda({ fila, grosor, corte, carga, bit, rodeo }: EstadoDeLaMemo
         copias: enFila([N, 1, 1], [C.x, 0, 0]),
         tono: -0.2,
       }),
-      ...(grosor > LEJOS ? [] : BITS).flatMap((uno, i): readonly Solido[] => {
+      ...(asoma === 0 ? [] : BITS).flatMap((uno, i): readonly Solido[] => {
         const x = (PRIMERA_COLUMNA + i) * C.x;
-        const lleno = uno === 1 ? carga : 0;
+        const lleno = uno === 1 ? carga * asoma : 0;
         return [
           {
             id: `vaso-${i}`,

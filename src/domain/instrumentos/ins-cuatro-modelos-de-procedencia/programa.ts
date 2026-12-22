@@ -28,7 +28,7 @@ export type Instruccion =
 
 export type Programa = { readonly instrucciones: readonly Instruccion[] } | { readonly error: string };
 
-export const MAXIMO_DE_LINEAS = 12;
+export const MAXIMO_DE_LINEAS = 8;
 
 const buscador =
   <T extends string>(nombres: readonly T[]) =>
@@ -101,7 +101,7 @@ export function leerPrograma(texto: string): Programa {
     .map((linea) => linea.replace(/;\s*$/u, '').trim().replace(/\s+/gu, ' '))
     .filter((linea) => linea !== '');
   if (lineas.length === 0) return { error: 'Falta el programa.' };
-  if (lineas.length > MAXIMO_DE_LINEAS) return { error: 'Caben doce renglones como mucho.' };
+  if (lineas.length > MAXIMO_DE_LINEAS) return { error: 'Caben ocho renglones como mucho.' };
   const instrucciones: Instruccion[] = [];
   for (const [indice, linea] of lineas.entries()) {
     const instruccion = leerInstruccion(linea);

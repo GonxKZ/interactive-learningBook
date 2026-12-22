@@ -16,6 +16,8 @@ export class Cabezal {
   #salida: EstadoDeResorte = { distancia: 0, velocidad: 0 };
   #desde = 0;
   #dura = 0;
+  /** Lo más tarde que se le ha preguntado. */
+  #reloj = 0;
 
   constructor(posicion = 0) {
     this.#destino = posicion;
@@ -26,16 +28,18 @@ export class Cabezal {
   }
 
   /** Dónde está en ese instante, en milisegundos. */
-  en(ahora: number): number {
+  en(instante: number): number {
+    const ahora = this.#sinVolver(instante);
     return this.quieto(ahora) ? this.#destino : this.#destino + this.#estado(ahora).distancia;
   }
 
-  quieto(ahora: number): boolean {
-    return (ahora - this.#desde) / 1000 >= this.#dura;
+  quieto(instante: number): boolean {
+    return (this.#sinVolver(instante) - this.#desde) / 1000 >= this.#dura;
   }
 
-  perseguir(destino: number, ahora: number): void {
+  perseguir(destino: number, instante: number): void {
     if (destino === this.#destino) return;
+    const ahora = this.#sinVolver(instante);
     const velocidad = this.quieto(ahora) ? 0 : this.#estado(ahora).velocidad;
     const distancia = this.en(ahora) - destino;
     // Si iba hacia el lado contrario, ese impulso la alejaría más: se para y vuelve.
@@ -50,6 +54,15 @@ export class Cabezal {
   fijar(posicion: number): void {
     this.#destino = posicion;
     this.#dura = 0;
+  }
+
+  /**
+   * `requestAnimationFrame` da la hora a la que empezó la imagen, y entre medias el dibujo ya se puede haber puesto al
+   * día con una hora posterior. Con la de antes daría un paso atrás.
+   */
+  #sinVolver(instante: number): number {
+    this.#reloj = Math.max(this.#reloj, instante);
+    return this.#reloj;
   }
 
   #estado(ahora: number): EstadoDeResorte {

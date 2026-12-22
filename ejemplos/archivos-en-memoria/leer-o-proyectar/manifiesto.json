@@ -1,0 +1,67 @@
+{
+  "id": "archivos-en-memoria/leer-o-proyectar",
+  "titulo": "Leer con read o con mmap, según lo que se haga",
+  "archivos": [
+    "sumar.c",
+    "saltar.c",
+    "pequeno.c"
+  ],
+  "pasos": [
+    {
+      "id": "preparar",
+      "titulo": "Crear un archivo de 128 MiB en un disco",
+      "orden": "stat -f -c %T . && head -c 128M /dev/urandom > datos && sync datos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ext2/ext3"
+        }
+      }
+    },
+    {
+      "id": "en-memoria",
+      "titulo": "Sumar el archivo entero con todas sus páginas en la caché",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 sumar.c -o sumar && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mmap"
+        }
+      }
+    },
+    {
+      "id": "en-disco",
+      "titulo": "Sumarlo después de sacarlo de la caché cada vez",
+      "orden": "./sumar disco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mmap"
+        }
+      }
+    },
+    {
+      "id": "a-saltos",
+      "titulo": "Leer un millón de números sueltos",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 saltar.c -o saltar && ./saltar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vuelta 2"
+        }
+      }
+    },
+    {
+      "id": "una-pagina",
+      "titulo": "Leer una sola página cada vez",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 pequeno.c -o pequeno && ./pequeno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "munmap"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

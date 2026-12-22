@@ -160,6 +160,12 @@ test('una comparativa con su tabla, y otra sin ella', async () => {
   ]);
 });
 
+test('una fórmula que no existe', async () => {
+  expect(await revisar('Uno.\n\n<Ecuacion id="ec-nada" />')).toEqual([
+    '3: <Ecuacion id="ec-nada">: no hay ninguna fórmula «ec-nada»',
+  ]);
+});
+
 test('unos dólares que no son una fórmula y una fórmula mal escrita', async () => {
   expect(await revisar('Mide $x^2$ metros.')).toEqual([]);
   expect((await revisar('Uno.\n\nLas variables $HOME y $PATH.')).join('\n')).toMatch(

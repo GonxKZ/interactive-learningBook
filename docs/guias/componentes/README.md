@@ -239,7 +239,7 @@ Con `id`, la tabla se toca. Cada celda abre su papel, con la causa y, si hay alg
 
 ### `<Predice id pregunta ejemplo? paso?>`, `<Opcion correcta? salida?>` y `<Respuesta>`
 
-El lector apuesta antes de ver la respuesta. `id` es único en el capítulo: con él se recuerda lo que contestó. La pregunta admite las mismas marcas que los datos, que se explican al final.
+El lector apuesta antes de ver la respuesta. `id` es único en el capítulo: con él se recuerda lo que contestó. Al imprimir sale siempre la respuesta, a diferencia de la solución de un ejercicio, porque el texto que sigue cuenta con ella. La pregunta admite las mismas marcas que los datos, que se explican al final.
 
 Cuando la pregunta trata de lo que hace un programa, la respuesta la da el programa. Acierta la opción cuya `salida` aparece en el resultado guardado de ese paso:
 
@@ -279,7 +279,7 @@ El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`.
 
 `tipo`: `lapiz`, `instrumento`, `codigo` o `diseno`. `id` es único en el capítulo. Deja una línea en blanco alrededor de cada bloque: sin ella, MDX mete unos dentro de otros y el resultado no es HTML válido.
 
-Primero va el enunciado, después las pistas que hagan falta y al final una sola solución. Cada pista aparece al abrir la anterior, así que ordénalas de la más vaga a la más concreta. Entre las pistas y la solución el lector tiene una caja para escribir su respuesta, y después de leer la solución dice si le había salido. Las dos cosas se guardan en su navegador con el `id`: si lo cambias, se pierden. Al imprimir salen solo las que el lector tenga abiertas, para que la solución no se lea debajo de la pregunta.
+Primero va el enunciado, después las pistas que hagan falta y al final una sola solución. Ordena las pistas de la más vaga a la más concreta: cada una va impresa bajo su solapa de papel, con su número, y la solución bajo otra. Lo de debajo ocupa su sitio desde el principio, así que levantar una solapa no mueve la página; una solución larga se parte sola entre dos páginas por donde acaba un párrafo. Debajo del enunciado hay unos renglones para que el lector escriba su respuesta, y con la solución a la vista marca si le había salido. Las dos cosas se guardan en su navegador con el `id`: si lo cambias, se pierden. Al imprimir salen solo las que el lector tenga abiertas, para que la solución no se lea debajo de la pregunta.
 
 ```mdx
 <Ejercicio id="cuantas-copias" titulo="¿Cuántas copias hacen falta?" tipo="lapiz">

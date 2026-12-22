@@ -15,17 +15,11 @@ import { anclaDe } from '#aplicacion/direcciones.ts';
 import { Marcado } from '#ui/texto/Marcado.tsx';
 import hojaDeFormulas from '#ui/estilo/formulas.css?url';
 import { aTextoPlano } from '#dominio/texto/marcado.ts';
-import { alcanceDe, esperado } from './alcance.ts';
+import { alcanceDe } from './alcance.ts';
 import { nombrador } from './consultas.ts';
 import { conUnidad, curvaDe, enFormula, junto, partible } from './ecuacion/dibujo.ts';
-import {
-  conValores,
-  dibujarFormula,
-  dibujarSimbolo,
-  medidasDe,
-  moldeDe,
-  RESULTADO,
-} from './ecuacion/formula.ts';
+import { conValores, dibujarSimbolo, medidasDe, moldeDe, RESULTADO } from './ecuacion/formula.ts';
+import { prepararEcuacion } from './ecuacion/preparar.ts';
 import F from './en-linea/F.astro';
 
 interface Props {
@@ -33,27 +27,8 @@ interface Props {
 }
 const { id } = Astro.props;
 const alcance = alcanceDe(Astro.locals);
-const ecuaciones = [...(alcance?.libro.contenido.ecuaciones.values() ?? [])];
-const ecuacion = ecuaciones.find((una) => una.id === id) ?? null;
-const anotar = (problema: string, que: string) => {
-  alcance?.anotar({ componente: 'Ecuacion', atributo: 'id', valor: id, problema, esperado: que });
-};
-if (ecuacion === null)
-  anotar(
-    `no hay ninguna fórmula «${id}»`,
-    esperado(
-      'el nombre de un archivo de contenido/ecuaciones/',
-      id,
-      ecuaciones.map((una) => una.id),
-    ),
-  );
-
-const dibujada = ecuacion === null ? null : dibujarFormula(ecuacion);
-if (dibujada !== null && dibujada.faltan.length > 0)
-  anotar(
-    `su fórmula no lleva ${dibujada.faltan.map((falta) => (falta === RESULTADO ? 'el resultado' : `el símbolo «${falta}»`)).join(', ')}`,
-    'Se esperaba el mismo `tex` en el símbolo y en la fórmula.',
-  );
+const preparada = alcance === null ? null : prepararEcuacion(alcance, id);
+const [ecuacion, dibujada] = [preparada?.ecuacion ?? null, preparada?.dibujada ?? null];
 
 const valores = ecuacion === null ? {} : inicialesDe(ecuacion);
 const resultado = ecuacion === null ? 0 : ecuacion.calcular(valores);

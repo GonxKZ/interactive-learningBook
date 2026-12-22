@@ -115,13 +115,49 @@ test('en los paréntesis el lector pide y devuelve, y el hueco se ve', async ({ 
   const una = escena(page, 'parentesis');
   // Empieza con los bloques de la pila, que no dejan huecos.
   await una.getByRole('radio', { name: 'De malloc' }).click();
-  // Lo primero solo puede ser pedir `a`.
-  await irAl(una, 1);
+  // Empieza `main`, y lo primero solo puede ser pedir `a`.
+  await irAl(una, 2);
   for (const accion of [/Se piden 16 bytes para b/u, /Se libera a/u])
     await una.getByRole('button', { name: accion }).click();
   await expect(una.locator('.tyt__libre')).toHaveAttribute('aria-label', /24 bytes libres/u);
   await una.getByRole('button', { name: /Se piden 8 bytes para c/u }).click();
   await expect(una.locator('.tyt__libre')).toHaveAttribute('aria-label', /16 bytes libres/u);
+});
+
+test('en los paréntesis, lo que se cuenta y lo que se ve van en el mismo paso', async ({ page }) => {
+  await abrir(page, ['parentesis']);
+  const una = escena(page, 'parentesis');
+  /** Qué parte de cada barra está dibujada. En reposo tienen que estar enteras: crecen con el paso que las trae. */
+  const dibujado = () =>
+    una.locator('.tyt__barra').evaluateAll((barras) =>
+      barras.map((barra) => {
+        const sitio = barra.querySelector('.tyt__sitio');
+        if (sitio === null) throw new Error('Una barra sin sitio');
+        return Math.round((100 * sitio.getBoundingClientRect().width) / barra.getBoundingClientRect().width);
+      }),
+    );
+  for (const [zona, pasos] of [
+    ['De la pila', 12],
+    ['De malloc', 9],
+  ] as const) {
+    await una.getByRole('radio', { name: zona }).click();
+    for (let paso = 1; paso <= pasos; paso += 1) {
+      await irAl(una, paso);
+      expect(Math.min(100, ...(await dibujado())), `${zona}, paso ${paso}`).toBeGreaterThan(95);
+    }
+  }
+  await irAl(una, 4);
+  await expect(una.locator('.banco__relato').first()).toContainText('free libera el bloque de la línea 5');
+  await expect(una.locator('.tyt__trozo:not(.tyt__trozo--devuelto)')).toHaveCount(1);
+});
+
+test('si no compila, se dice por qué sin tener que tocar nada', async ({ page }) => {
+  await abrir(page, ['libre']);
+  const una = escena(page, 'libre');
+  await una.getByRole('radio', { name: 'static int x', exact: true }).click();
+  await una.getByRole('radio', { name: /Consigo misma/u }).click();
+  await expect(una.locator('.tyt__diagnostico')).toBeVisible();
+  await expect(una.locator('.tyt__diagnostico')).toContainText(/^No compila\. En C, .*GCC/u);
 });
 
 /** Lo que está escrito en una caja más estrecha que ello. Un valor que no cabe se encoge hasta desaparecer: ese no. */

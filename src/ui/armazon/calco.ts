@@ -49,9 +49,15 @@ export function calcar(
   cara.className = 'cara';
   cara.inert = true;
   cara.ariaHidden = 'true';
-  const suyos = bloques.filter(({ desde, hasta }) => desde <= pagina && hasta >= pagina);
-  const primero = suyos[0];
+  const lugar = bloques.findIndex(({ desde, hasta }) => desde <= pagina && hasta >= pagina);
+  const primero = bloques[lugar];
   if (primero === undefined) return cara;
+  // Dónde acaba la página depende también de lo que viene detrás: un título, o la frase que presenta un
+  // listado, se van con él a la siguiente.
+  const detras = bloques.findIndex(
+    ({ elemento, desde }) => desde > pagina && getComputedStyle(elemento).breakAfter !== 'avoid',
+  );
+  const suyos = bloques.slice(lugar, detras === -1 ? undefined : detras + 1);
 
   const copia = document.createElement('div');
   copia.className = paginas.className;

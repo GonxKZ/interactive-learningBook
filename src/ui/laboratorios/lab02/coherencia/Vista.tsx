@@ -533,7 +533,7 @@ function Vista({ estado, anterior, paso, pieza, relacion }: Props) {
   const medidas: Medidas = { '--este-paso': paso, '--nucleos': programas.length };
   return (
     <div
-      className="coh"
+      className="coh banco__desliza"
       style={medidas}
       data-apilada={vaApilada(estado.configuracion) ? '' : undefined}
       data-nucleos={programas.length}

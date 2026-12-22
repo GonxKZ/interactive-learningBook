@@ -6,6 +6,7 @@
    * La letra crece con el dibujo y no con la página: con cuatro núcleos en un teléfono tiene que caber todo a la par.
    */
   .coh {
+    max-block-size: var(--alto-de-dibujo, none);
     --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
     /* De 0 a 1 en el último décimo del paso, que es cuando llega lo que viaja. */
     --llega: clamp(0, (var(--parte) - 0.9) * 10, 1);
@@ -614,13 +615,12 @@
    * En una pantalla baja, o con la letra al doble, no caben la máquina y la tabla una encima de otra: van una al lado
    * de otra y se pasa de una a otra con el dedo. La tabla asoma por el borde.
    */
+
   @container vista (max-width: 12rem) {
     .coh {
       grid-template-columns: 94% 94%;
       align-items: start;
-      overflow-x: auto;
       scroll-snap-type: x proximity;
-      scrollbar-width: thin;
     }
 
     .coh > * {
@@ -629,13 +629,11 @@
   }
 
   @media (max-height: 40rem) {
-    @container vista (max-width: 20rem) {
+    @container vista (max-width: 26rem) {
       .coh {
         grid-template-columns: 94% 94%;
         align-items: start;
-        overflow-x: auto;
         scroll-snap-type: x proximity;
-        scrollbar-width: thin;
       }
 
       .coh > * {

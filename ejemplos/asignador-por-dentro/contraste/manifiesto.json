@@ -1,0 +1,26 @@
+{
+  "id": "asignador-por-dentro/contraste",
+  "titulo": "El montón de glibc, contado cosa a cosa",
+  "archivos": [
+    "monton.c"
+  ],
+  "pasos": [
+    {
+      "id": "escenas",
+      "titulo": "Los repartos de la simulación, hechos con el malloc de esta máquina",
+      "orden": "gcc -std=gnu23 -Wall -Wextra monton.c -o monton && echo '# p=24 a=60000 b=60000 c=60000 d=60000 -p -a -b -c -d' >&2 && ./monton p=24 a=60000 b=60000 c=60000 d=60000 -p -a -b -c -d && echo '# z=1 -z p=24 a=60000 b=60000 c=60000 d=60000 -p -a -b -c -d' >&2 && ./monton z=1 -z p=24 a=60000 b=60000 c=60000 d=60000 -p -a -b -c -d && echo '# z=1 -z a=60000 b=60000 c=60000 d=60000 -d -c -b -a' >&2 && ./monton z=1 -z a=60000 b=60000 c=60000 d=60000 -d -c -b -a && echo '# z=1 -z a=60000 b=60000 c=60000 d=60000 -a -b -c -d' >&2 && ./monton z=1 -z a=60000 b=60000 c=60000 d=60000 -a -b -c -d && echo '# z=1 -z a=60000 b=60000 c=60000 d=60000 e=1000 -a -b -c -d trim' >&2 && ./monton z=1 -z a=60000 b=60000 c=60000 d=60000 e=1000 -a -b -c -d trim && echo '# a=200000 -a b=200000 -b' >&2 && ./monton a=200000 -a b=200000 -b",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "al-azar",
+      "titulo": "Cuarenta cosas al azar, con veinte semillas",
+      "orden": "for semilla in $(seq 1 20); do echo '# azar' >&2; ./monton azar $semilla; done",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,32 +1,83 @@
 {
   "id": "asignador-por-dentro/politicas",
   "titulo": "Las mismas peticiones con cinco maneras de elegir hueco",
-  "archivos": ["asignador.h", "asignador.c", "elegir.c", "apunta.c", "repite.c"],
+  "archivos": [
+    "asignador.h",
+    "asignador.c",
+    "elegir.c",
+    "apunta.c",
+    "repite.c",
+    "repartir.c"
+  ],
   "pasos": [
     {
       "id": "elegir",
       "titulo": "Una petición y tres huecos donde cabe",
       "orden": "gcc -std=gnu23 -Wall -Wextra asignador.c elegir.c -o elegir && ./elegir",
-      "espera": { "clase": "exito", "salida": { "contiene": "mejor ajuste" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mejor ajuste"
+        }
+      }
     },
     {
       "id": "apuntar",
       "titulo": "Apuntar todas las peticiones de GCC mientras compila el asignador",
       "orden": "gcc -std=gnu23 -Wall -Wextra -O2 -shared -fPIC apunta.c -o apunta.so && gcc -std=gnu23 -E asignador.c -o asignador.i && TRAZA=gcc.traza LD_PRELOAD=./apunta.so $(gcc -print-prog-name=cc1) -O2 -quiet -fpreprocessed asignador.i -o /dev/null && stat -c '%s bytes de traza' gcc.traza",
-      "espera": { "clase": "exito", "salida": { "contiene": "bytes de traza" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bytes de traza"
+        }
+      }
     },
     {
       "id": "repetir",
       "titulo": "Repetirlas con cada política",
       "orden": "gcc -std=gnu23 -Wall -Wextra -O2 asignador.c repite.c -o repite && ./repite gcc.traza",
-      "espera": { "clase": "exito", "salida": { "contiene": "glibc" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "glibc"
+        }
+      }
     },
     {
       "id": "barajar",
       "titulo": "Los mismos tamaños, muriendo al azar",
       "orden": "./repite gcc.traza barajada",
-      "espera": { "clase": "exito", "salida": { "contiene": "glibc" } },
-      "limites": { "segundos": 300 }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "glibc"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "escenas",
+      "titulo": "Los repartos de la simulación, hechos en C",
+      "orden": "gcc -std=gnu23 -Wall -Wextra asignador.c repartir.c -o repartir && for cual in 1 3; do echo \"política $cual\"; ./repartir $cual 496 a=230 b=24 c=160 d=24 -a -c e=150 f=230; ./repartir $cual 496 a=230 b=24 c=160 d=24 -a -c e=100 f=150 g=100; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "política 3"
+        }
+      }
+    },
+    {
+      "id": "al-azar",
+      "titulo": "Sesenta cosas al azar con cada política",
+      "orden": "./repartir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "política 4"
+        }
+      }
     }
   ],
   "determinista": false

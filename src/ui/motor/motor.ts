@@ -44,7 +44,7 @@ import { crearMallas } from './mallas.ts';
 import { armar, NivelVivo, POR_SOLIDO, subirMalla } from './nivel.ts';
 import type { Grupo, MallaArmada, MallaEnGpu, Taller, Vivo } from './nivel.ts';
 import * as sombreadores from './sombreadores.ts';
-import { FILAS_DE_MARGEN, SENAL_DESDE, SENAL_HASTA } from './sombreadores.ts';
+import { CAPAS, FILAS_DE_MARGEN, SENAL_DESDE, SENAL_HASTA } from './sombreadores.ts';
 import { alrededor, alrededorDe, loQueAsoma, planosDe } from './ventanas.ts';
 import type { Caja, Plano, Ventana } from './ventanas.ts';
 
@@ -65,7 +65,7 @@ const FOCOS = 16;
 /** Píxeles como mucho en el lienzo: en movimiento y en reposo. */
 const TOPE = { moviendo: 4.2e6, quieto: 8.3e6 } as const;
 const LUZ_DE_VIVO = 12;
-/** A partir de cuántas copias se deja de dibujar cada una y se pinta la superficie que forman. */
+/** A partir de cuántas copias, vistas de lejos, se deja de dibujar cada una y se pinta la superficie que forman. */
 const MUCHAS = 256;
 /**
  * Hasta cuántas se pintan todas de la misma manera: o cada una con su cuerpo o entre todas una superficie. Con estas, a
@@ -1469,7 +1469,6 @@ export class Motor {
       programa.entero('u_enCopias', 0);
       programa.entero('u_repite', 0);
       programa.entero('u_sinTapa', 0);
-      gl.uniform1f(en('u_azar'), (this.muestra * 0.618034) % 1);
       if (partido) gl.disable(gl.CULL_FACE);
       else gl.enable(gl.CULL_FACE);
       for (const { nivel, k, sitio, plano, grupos, propios } of tandas) {
@@ -1597,11 +1596,18 @@ export class Motor {
       programa.entero('u_sinTapa', 1);
     }
     programa.entero('u_repite', 0);
-    // Ni se da sombra a sí misma ni se la quita a las copias que tiene debajo.
-    if (conLosa && modo !== 'sombra') {
+    if (conLosa) {
       // La superficie que sigue más allá se desvanece donde están las que ya tienen cuerpo.
       gl.uniform4i(u('u_ventana'), ...ventana);
+      const deUnaVez = {
+        solido: CAPAS.opaca,
+        identidad: CAPAS.entera,
+        sombra: CAPAS.sombra,
+        papel: CAPAS.sombra,
+      };
+      programa.entero('u_capa', deUnaVez[modo]);
       this.dibujarLosa(programa, vivo, solido);
+      if (modo === 'solido' && radio[0] > 0) this.mezclarLosa(programa);
     }
     programa.entero('u_sinTapa', 0);
     programa.entero('u_conLuces', 0);
@@ -1661,6 +1667,24 @@ export class Motor {
     const todas: Ventana = [0, 0, copias.cuantas[0], copias.cuantas[2]];
     const masAdentro: Plano = [-a, -b, -c, hondo - d];
     return loQueAsoma(todas, caja, paso, [...limites, corte], masAdentro).map(({ ventana }) => ventana);
+  }
+
+  /**
+   * La parte que se desvanece, encima de las copias. Solo pone color: las marcas y la profundidad son las de las copias,
+   * que es lo que va a quedar.
+   */
+  private mezclarLosa(programa: Programa): void {
+    const { gl } = this;
+    programa.entero('u_capa', CAPAS.mezclada);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.NONE]);
+    gl.depthMask(false);
+    gl.enable(gl.BLEND);
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
+    this.lanzar(this.mallas.get('caja')?.cuantos ?? 0, 1);
+    gl.disable(gl.BLEND);
+    gl.depthMask(true);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+    programa.entero('u_capa', CAPAS.opaca);
   }
 
   /** De lejos, muchas copias iguales son una superficie con su dibujo encima. */

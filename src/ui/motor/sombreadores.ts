@@ -15,11 +15,22 @@ const N = MATERIALES.length;
 export const SENAL_DESDE = 0.2;
 export const SENAL_HASTA = 0.7;
 
+/** Qué parte de la superficie se dibuja en cada pasada. */
+export const CAPAS = {
+  /** La que tapa del todo. */
+  opaca: 0,
+  /** La que se está desvaneciendo: se mezcla con las copias, que ya están pintadas debajo. */
+  mezclada: 1,
+  /** Donde manda la superficie, para saber qué se toca. */
+  entera: 2,
+  /** Donde no hay copias con cuerpo que den sombra. */
+  sombra: 3,
+} as const;
 /** Las copias llegan más allá de donde se desvanece la superficie: por los huecos de las últimas se vería el fondo. */
 export const FILAS_DE_MARGEN = 10;
 /**
  * De lejos, una retícula es una superficie con su dibujo; de cerca, copias con cuerpo. En la frontera están las dos y la
- * superficie, que queda justo encima, se desvanece píxel a píxel. `u_borde` es ese óvalo, en copias.
+ * superficie, que queda justo encima, se desvanece. `u_borde` es ese óvalo, en copias.
  */
 const FRONTERA = `uniform vec4 u_borde;
 float enElOvalo(vec2 c, float menos){ return u_borde.z <= 0. ? 0. : length((c - u_borde.xy) / max(u_borde.zw - menos, 1.)); }`;
@@ -124,8 +135,8 @@ flat in vec3 v_semi; flat in vec4 v_hechura; flat in vec4 v_dato; flat in float 
 uniform vec4 u_corte;                  // plano visto desde el ojo; la normal mira hacia lo que se quita
 uniform mat4 u_vp;
 uniform vec4 u_rayo;                   // hacia la luz, con w = 1, al hacer su sombra; si no, los rayos salen del ojo
-uniform float u_azar; uniform float u_abre; uniform bool u_sinTapa; uniform vec3 u_paso; uniform ivec3 u_menos; uniform ivec4 u_ventana; uniform vec4 u_losa;   // en una losa: esquina x, esquina z, semiancho y semifondo (negativo si es redonda)
-vec3 g_p; vec3 g_n; bool g_tapa;
+uniform int u_capa; uniform float u_abre; uniform bool u_sinTapa; uniform vec3 u_paso; uniform ivec3 u_menos; uniform ivec4 u_ventana; uniform vec4 u_losa;   // en una losa: esquina x, esquina z, semiancho y semifondo (negativo si es redonda)
+vec3 g_p; vec3 g_n; bool g_tapa; float g_queda;
 /* Si un punto, en los ejes del sólido, cae en su materia. El hueco de un vaso no lo es. */
 bool dentro(vec3 q){
   vec3 b = v_semi * 1.0005;
@@ -137,13 +148,31 @@ bool dentro(vec3 q){
 }
 ${FRONTERA}
 vec2 enLosa(){ return (v_c.xz - u_losa.xy) / u_paso.xz; }
+float fueraDeLaCopia(vec2 e){ return u_losa.w < 0. ? length(e) - u_losa.z : max(abs(e.x) - u_losa.z, abs(e.y) - u_losa.w); }
+/* Si una superficie de copias para el rayo de luz que entra por aquí. Entre dos copias altas no pasa casi ninguno: se
+   mira en unos cuantos sitios de su camino. Las que son más finas que el mapa de sombras paran la luz o la dejan pasar
+   todas a la vez, según lo que tapan. */
+bool paraLaLuz(vec2 w){
+  if(u_rayo.w < .5 || v_nl.y < .7) return true;
+  vec2 baja = v_rayo.xz / max(v_rayo.y, .05) * v_semi.y * 2.; float menor = min(u_paso.x, u_paso.z);
+  if(max(w.x, w.y) > menor * .4){
+    float llena = (u_losa.w < 0. ? 3.1416 * u_losa.z * u_losa.z : 4. * u_losa.z * u_losa.w) / (u_paso.x * u_paso.z);
+    return llena * (1. + length(baja) / menor) > .5;
+  }
+  for(int i = 0; i < 6; i++){
+    vec2 r = enLosa() - baja / u_paso.xz * float(i) * .2; if(fueraDeLaCopia((fract(r) - .5) * u_paso.xz) < 0.) return true;
+  }
+  return false;
+}
 void cortar(){
+  g_queda = 1.;
   if(v_forma == 7){
-    vec2 c = enLosa() - .5; if(ivec2(floor(c + .5)) == u_menos.xz) discard;    // ahí está lo que se ha abierto
-    bool aqui = all(greaterThan(c, vec2(u_ventana.xy) - .5)) && all(lessThan(c, vec2(u_ventana.xy + u_ventana.zw) - .5));
-    if(aqui && u_borde.z > 0.){
-      float queda = max(1. - u_abre, smoothstep(.4, 1., enElOvalo(c, ${FILAS_DE_MARGEN}.))); float azar = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584))) + u_azar);
-      if(azar >= queda) discard;
+    vec2 w = fwidth(v_c.xz); vec2 c = enLosa() - .5; if(ivec2(floor(c + .5)) == u_menos.xz) discard;    // ahí está lo que se ha abierto
+    bool aqui = u_borde.z > 0. && all(greaterThan(c, vec2(u_ventana.xy) - .5)) && all(lessThan(c, vec2(u_ventana.xy + u_ventana.zw) - .5));
+    if(u_capa == 3){ if((aqui && enElOvalo(floor(c + .5), 0.) <= 1.) || !paraLaLuz(w)) discard; }
+    else {
+      if(aqui) g_queda = max(1. - u_abre, smoothstep(.4, 1., enElOvalo(c, ${FILAS_DE_MARGEN}.)));
+      if(u_capa == 0 ? g_queda < 1. : u_capa == 1 ? g_queda <= 0. || g_queda >= 1. : g_queda < .5) discard;
     }
   }
   g_p = v_rel; g_n = normalize(v_normal); g_tapa = false;
@@ -158,8 +187,9 @@ void cortar(){
   vec4 q = u_vp * vec4(g_p, 1.);
   // Dos sólidos encajados comparten el plano del corte: gana el que se declara después, que es el de dentro.
   float z = q.z / q.w * .5 + .5;
-  // Una superficie de copias queda por encima de ellas en todo el píxel, y no solo en su centro.
-  if(v_forma == 7) z -= fwidth(z) * .75;
+  // Una superficie de copias queda por encima de ellas en todo el píxel, y no solo en su centro. Al dar sombra, por
+  // debajo: si no, se la daría a sí misma.
+  if(v_forma == 7) z += fwidth(z) * (u_rayo.w > .5 ? 2. : -.75);
   gl_FragDepth = clamp(z - (g_tapa ? float(v_quien.x % 2048u) * 3e-7 : 0.), 0., 1.);
 #endif
 }`;
@@ -292,7 +322,7 @@ void main(){
   if(v_forma == 7 && arriba && v_nl.y > 0. && !g_tapa){          // miles de copias vistas desde arriba
     vec2 r = enLosa(); vec2 celda = floor(r); vec2 e = (fract(r) - .5) * u_paso.xz; float w = max(length(fwidth(v_c.xz)), 1e-9);
     int i = int(celda.y) * u_cuantas.x + int(celda.x); if(u_conLuces) luz = texelFetch(u_luces, ivec2(i % 1024, i / 1024), 0).r;
-    bool redonda = u_losa.w < 0.; vec2 semi = vec2(u_losa.z, abs(u_losa.w)); float d = redonda ? length(e) - semi.x : max(abs(e.x) - semi.x, abs(e.y) - semi.y);
+    bool redonda = u_losa.w < 0.; vec2 semi = vec2(u_losa.z, abs(u_losa.w)); float d = fueraDeLaCopia(e);
     float nitidez = clamp(1.8 - w / min(u_paso.x, u_paso.z) * 1.7, 0., 1.); float area = u_paso.x * u_paso.z; float llena = redonda ? 3.1416 * semi.x * semi.x / area : 4. * semi.x * semi.y / area;
     hueco = 1. - mix(llena, smoothstep(w, -w, d), nitidez);
     if(u_losa.w < 0. && v_hechura.y > 0.){                       // vasos: la pared, el hueco y, si se alcanza a ver, lo que hay dentro
@@ -364,7 +394,7 @@ void main(){
   // Lo suelto lleva contorno; lo que se repite mil veces, no, que se comería el papel.
   // Lo que se repite no lleva contorno: solo la mitad de su arista que cae por fuera. En materia, nada.
   float fuerza = v_copia > 0. ? min(.45, corto * .06 / u_densidad) / .85 * (1. - cuanto) : clamp(corto / (3. * u_densidad), .2, 1.);
-  o_color = vec4(c, 1.) * lejos; float pieza = v_dato.w; o_marca = vec4(v_resalte, (mod(pieza, 251.) + 4.) / 255., fuerza, fract(pieza * .618034) * .9 + .1);
+  o_color = vec4(c * lejos, u_capa == 1 ? g_queda : lejos); float pieza = v_dato.w; o_marca = vec4(v_resalte, (mod(pieza, 251.) + 4.) / 255., fuerza, fract(pieza * .618034) * .9 + .1);
 }`;
 
 export const PANTALLA = `#version 300 es

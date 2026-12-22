@@ -1,7 +1,7 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
 import { programaAlAzar } from './_pruebas/generador.ts';
-import { leerPalabra, tamanoDeBloque } from './glibc.ts';
+import { leerPalabra, octetosDe, tamanoDeBloque } from './glibc.ts';
 import { balance, comparten, ejecutar } from './maquina.ts';
 import type { Estado } from './maquina.ts';
 
@@ -36,4 +36,8 @@ describe('mientras el programa no comete ninguna falta', () => {
 
 test.prop([ejecuciones])('todas las direcciones que da son múltiplos de 16', (estados) => {
   for (const { objetos } of estados) for (const { en } of objetos) expect(en % 16).toBe(0);
+});
+
+test.prop([fc.string({ unit: 'binary' })])('un texto se copia en UTF-8 y con su cero', (texto) => {
+  expect(octetosDe(texto)).toEqual([...new TextEncoder().encode(texto), 0]);
 });

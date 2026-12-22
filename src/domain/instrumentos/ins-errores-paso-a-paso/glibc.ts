@@ -116,11 +116,17 @@ function escribirPalabra(monton: Monton, direccion: number, valor: bigint): Mont
   return escribir(monton, direccion, octetos, 'glibc');
 }
 
-const enUtf8 = new TextEncoder();
-
-/** Los bytes que copia `strcpy`: los del texto y un cero. */
+/** Los bytes que copia `strcpy`: los del texto en UTF-8 y un cero. Media letra suelta pasa a ser U+FFFD. */
 export function octetosDe(texto: string): readonly number[] {
-  return [...enUtf8.encode(texto), 0];
+  const deLetra = (letra: string): readonly number[] => {
+    const escapada = encodeURIComponent(letra);
+    if (!escapada.startsWith('%')) return [letra.charCodeAt(0)];
+    return escapada
+      .slice(1)
+      .split('%')
+      .map((cifras) => Number.parseInt(cifras, 16));
+  };
+  return [...[...texto.toWellFormed()].flatMap(deLetra), 0];
 }
 
 /** `strcpy`: escribe el texto y su cero final sin preguntar cuánto cabe. */

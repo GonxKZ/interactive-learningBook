@@ -57,7 +57,9 @@ try {
     fecha: new Date().toISOString().slice(0, 10),
     tandas: Array.from({ length: TANDAS }, (_, i) => grabarTanda(interprete, 1 + i * PROGRAMAS)),
   };
-  writeFileSync(path.join(import.meta.dirname, 'grabacion.json'), `${JSON.stringify(grabacion)}\n`);
+  const destino = path.join(import.meta.dirname, 'grabacion.json');
+  writeFileSync(destino, `${JSON.stringify(grabacion)}\n`);
+  execFileSync('pnpm', ['exec', 'prettier', '--write', destino], { stdio: 'inherit' });
   process.stdout.write(`Guardados ${String(TANDAS * PROGRAMAS)} programas.\n`);
 } finally {
   rmSync(carpeta, { recursive: true });

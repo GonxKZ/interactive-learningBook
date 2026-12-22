@@ -239,6 +239,7 @@ const COMENTARIO_DE_C = /\/\/[^\n\r]*|\/\*.*?\*\//suy;
 /** El que no se cierra ocupa solo su línea. Si llegara hasta el final, se llevaría el programa entero. */
 const COMENTARIO_SIN_CERRAR = /\/\*[^\n\r]*/uy;
 const ALGO_EN_LA_LINEA = /[^\S\n]*\S/uy;
+const DETRAS_DE_UN_VALOR = new RegExp(`[${LETRA}0-9)][ \\t]*$`, 'u');
 
 function leerComentarioDeC(texto: string, inicio: Posicion): Lectura | null {
   const cerrado = longitud(COMENTARIO_DE_C, texto, inicio.indice);
@@ -248,8 +249,10 @@ function leerComentarioDeC(texto: string, inicio: Posicion): Lectura | null {
   const fin = avanzar(inicio, escrito);
   const tramo = { inicio, fin };
   const sigue = longitud(ALGO_EN_LA_LINEA, texto, fin.indice) > 0;
-  const error = cerrado > 0 ? comentarioDeC(escrito, tramo, sigue) : comentarioSinCerrar(tramo);
-  return { ficha: null, errores: [error], fin, hueco: false };
+  // En `7 // 2;` se ha quedado dentro el `;`, y quizá no era un comentario.
+  const divide = DETRAS_DE_UN_VALOR.test(texto.slice(0, inicio.indice)) && /^\/\/.*;\s*$/u.test(escrito);
+  const error = cerrado > 0 ? comentarioDeC(escrito, tramo, { sigue, divide }) : comentarioSinCerrar(tramo);
+  return { ficha: null, errores: [error], fin, hueco: divide };
 }
 
 // Los números de otros lenguajes
@@ -360,6 +363,9 @@ const EN_PALABRAS = [
 /** Un texto entre comillas de imprenta. */
 const ENTRE_COMILLAS = /[“«\uFF02][^“”«»\uFF02"\n\r]*[”»\uFF02]/uy;
 
+/** Un texto que empieza por una comilla de imprenta y acaba con la del teclado. */
+const ABRE_DE_IMPRENTA = /[“«\uFF02][^“”«»\uFF02"\n\r;]*"/uy;
+
 /** Lo que ponen los procesadores de texto y las páginas web en lugar de los símbolos del teclado. */
 const DE_IMPRENTA = [
   ['−', '-'],
@@ -431,6 +437,12 @@ function leerLoQueNoEsDeL(texto: string, inicio: Posicion): Lectura {
   if (comillas > 0) {
     const lexema = texto.slice(en, en + comillas);
     return deTexto(lexema, (valor, tramo) => simboloDeImprenta(lexema, `"${valor}"`, tramo));
+  }
+  const mezcladas = longitud(ABRE_DE_IMPRENTA, texto, en);
+  if (mezcladas > 0) {
+    // Se cierra bien, así que lo único que hay que cambiar es la primera.
+    const abre = texto.charAt(en);
+    return deTexto(texto.slice(en, en + mezcladas), () => simboloDeImprenta(abre, '"', hasta(abre)));
   }
   const simples = longitud(/'[^'\n\r]*'/uy, texto, en);
   if (simples > 0) return deTexto(texto.slice(en, en + simples), comillaSimple);

@@ -1,0 +1,44 @@
+{
+  "id": "leer-otros-lenguajes/falta-una-pieza",
+  "titulo": "La partícula con una pieza de menos o de más",
+  "archivos": ["sin-mut.rs", "sin-sangria.py", "con-const.cpp", "con-espacios.sh", "Principal.java", "sin-this.ts"],
+  "pasos": [
+    {
+      "id": "rust",
+      "titulo": "let sin mut, en Rust",
+      "orden": "rustc --edition 2024 sin-mut.rs",
+      "espera": {"clase": "no-compila", "diagnostico": "error[E0596]"}
+    },
+    {
+      "id": "python",
+      "titulo": "El cuerpo del for sin sangrar, en Python",
+      "orden": "python3 sin-sangria.py",
+      "espera": {"clase": "no-compila", "diagnostico": "IndentationError"}
+    },
+    {
+      "id": "cpp",
+      "titulo": "Una partícula const, en C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-const.cpp -o con-const",
+      "espera": {"clase": "no-compila", "diagnostico": "discards qualifiers"}
+    },
+    {
+      "id": "bash",
+      "titulo": "x = 0 con espacios, en Bash",
+      "orden": "bash con-espacios.sh",
+      "espera": {"clase": "exito", "salida": {"contiene": "paso 3: x = 9"}}
+    },
+    {
+      "id": "java",
+      "titulo": "Sin new, en Java",
+      "orden": "javac Principal.java",
+      "espera": {"clase": "no-compila", "diagnostico": "cannot find symbol"}
+    },
+    {
+      "id": "typescript",
+      "titulo": "Sin this, en TypeScript",
+      "orden": "tsc --noEmit --target es2022 sin-this.ts",
+      "espera": {"clase": "no-compila", "diagnostico": "Did you mean the instance member 'this.x'?"}
+    }
+  ],
+  "determinista": true
+}

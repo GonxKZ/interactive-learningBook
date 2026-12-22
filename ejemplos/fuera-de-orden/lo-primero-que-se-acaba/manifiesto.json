@@ -1,0 +1,25 @@
+{
+  "id": "fuera-de-orden/lo-primero-que-se-acaba",
+  "titulo": "Qué se acaba antes en un Zen 4, según lo que haga el relleno",
+  "archivos": [
+    "relleno.s",
+    "relleno.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Rellenar con cuatro instrucciones distintas entre dos cadenas de raíces",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 relleno.c relleno.s -o relleno && ./relleno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^(.*\\n){2} +40 +(2\\d\\d|3[0-4]\\d) +(2\\d\\d|3[0-4]\\d) +(2\\d\\d|3[0-4]\\d) +(2\\d\\d|3[0-4]\\d)\\n +60 +(2\\d\\d|3[0-4]\\d) +(2\\d\\d|3[0-4]\\d) +(2\\d\\d|3[0-4]\\d) +(2\\d\\d|3[0-4]\\d)\\n +80 +(2\\d\\d|3[0-4]\\d) +(2\\d\\d|3[0-4]\\d) +(2\\d\\d|3[0-4]\\d) +(4[5-9]\\d|[5-9]\\d\\d)\\n +100 +(2\\d\\d|3[0-4]\\d) +(2\\d\\d|3[0-4]\\d) +(4[5-9]\\d|[5-9]\\d\\d) +(4[5-9]\\d|[5-9]\\d\\d)\\n +180 +(2\\d\\d|3[0-4]\\d) +(2\\d\\d|3[0-4]\\d) +(4[5-9]\\d|[5-9]\\d\\d) +(4[5-9]\\d|[5-9]\\d\\d)\\n +200 +(2\\d\\d|3[0-4]\\d) +(4[5-9]\\d|[5-9]\\d\\d) +(4[5-9]\\d|[5-9]\\d\\d) +(4[5-9]\\d|[5-9]\\d\\d)\\n +300 +(2\\d\\d|3[0-4]\\d) +(4[5-9]\\d|[5-9]\\d\\d) +(4[5-9]\\d|[5-9]\\d\\d) +(4[5-9]\\d|[5-9]\\d\\d)\\n +320 +(4[5-9]\\d|[5-9]\\d\\d) +(4[5-9]\\d|[5-9]\\d\\d) +(4[5-9]\\d|[5-9]\\d\\d) +(4[5-9]\\d|[5-9]\\d\\d)"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    }
+  ],
+  "determinista": false
+}

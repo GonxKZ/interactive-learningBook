@@ -1,0 +1,53 @@
+{
+  "id": "pedir-y-devolver-memoria/lista",
+  "huella": "0a936342ff5d516411e8caa0199036eeb7d37e0fea1b208cfc44c34739e22dba",
+  "huellas": {
+    "manifiesto": "fe19adf3cc6deb9a139c961d7e29a1e123203f8ce7c916ce7cb95c72a68f92d3",
+    "archivos": [
+      {
+        "nombre": "lista.h",
+        "huella": "d844ebe09a829cd16c753d0ac886ca53ffba45692081424c9a7604f74d1cd4ce"
+      },
+      {
+        "nombre": "pedir.h",
+        "huella": "bb43e33bc9cf466978d938475a2ab740073457df7a22f9afc9d57c47e80e96e1"
+      },
+      {
+        "nombre": "con-fugas.c",
+        "huella": "d328e6d3f635c249b128eb25c9056ee7f6d2ffd52a3c2ed124f8159ef5dbc87a"
+      },
+      {
+        "nombre": "sin-fugas.c",
+        "huella": "63e8c284452386c28479c16d19fac1c8358042d0900c9e0af35eb3fa423a15dc"
+      },
+      {
+        "nombre": "probar.c",
+        "huella": "3066a610346b0dd549ba1dc15076aef3e2f4f3aca5172f7e6eb60a30ba27d85c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:16:23.894Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "con-fugas",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address con-fugas.c probar.c -o con-fugas && ./con-fugas",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "falla falla falla falla falla falla leida falla \n\n=================================================================\n==‹pid›==ERROR: LeakSanitizer: detected memory leaks\n\nDirect leak of 112 byte(s) in 7 object(s) allocated from:\n    #0 ‹A› in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67\n    #1 ‹B› in pedir probar.c:9\n    #2 ‹B-0x26d› in leer con-fugas.c:20\n    #3 ‹B+0x12b› in probar probar.c:21\n    #4 ‹B+0x248› in main probar.c:29\n    #5 ‹C› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #6 ‹C+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #7 ‹B-0x487› in _start (con-fugas+0x1304) (BuildId: e802322a858949ed74e4d54943a20dbc9f3a70bd)\n\nDirect leak of 32 byte(s) in 2 object(s) allocated from:\n    #0 ‹A› in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67\n    #1 ‹B› in pedir probar.c:9\n    #2 ‹B-0x26d› in leer con-fugas.c:20\n    #3 ‹B+0x12b› in probar probar.c:21\n    #4 ‹B+0x266› in main probar.c:31\n    #5 ‹C› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #6 ‹C+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #7 ‹B-0x487› in _start (con-fugas+0x1304) (BuildId: e802322a858949ed74e4d54943a20dbc9f3a70bd)\n\nIndirect leak of 32 byte(s) in 2 object(s) allocated from:\n    #0 ‹A› in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67\n    #1 ‹B› in pedir probar.c:9\n    #2 ‹B-0x26d› in leer con-fugas.c:20\n    #3 ‹B+0x12b› in probar probar.c:21\n    #4 ‹B+0x248› in main probar.c:29\n    #5 ‹C› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #6 ‹C+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #7 ‹B-0x487› in _start (con-fugas+0x1304) (BuildId: e802322a858949ed74e4d54943a20dbc9f3a70bd)\n\nIndirect leak of 30 byte(s) in 6 object(s) allocated from:\n    #0 ‹A› in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67\n    #1 ‹B› in pedir probar.c:9\n    #2 ‹B-0x237› in leer con-fugas.c:24\n    #3 ‹B+0x12b› in probar probar.c:21\n    #4 ‹B+0x248› in main probar.c:29\n    #5 ‹C› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #6 ‹C+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #7 ‹B-0x487› in _start (con-fugas+0x1304) (BuildId: e802322a858949ed74e4d54943a20dbc9f3a70bd)\n\nIndirect leak of 11 byte(s) in 2 object(s) allocated from:\n    #0 ‹A› in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67\n    #1 ‹B› in pedir probar.c:9\n    #2 ‹B-0x237› in leer con-fugas.c:24\n    #3 ‹B+0x12b› in probar probar.c:21\n    #4 ‹B+0x266› in main probar.c:31\n    #5 ‹C› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #6 ‹C+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #7 ‹B-0x487› in _start (con-fugas+0x1304) (BuildId: e802322a858949ed74e4d54943a20dbc9f3a70bd)\n\nSUMMARY: AddressSanitizer: 217 byte(s) leaked in 19 allocation(s).\n"
+    },
+    {
+      "id": "sin-fugas",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address sin-fugas.c probar.c -o sin-fugas && ./sin-fugas 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "falla falla falla falla falla falla leida falla \n",
+      "errores": ""
+    }
+  ]
+}

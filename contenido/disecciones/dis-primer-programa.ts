@@ -935,7 +935,7 @@ const diseccion: Diseccion = {
       id: 'include/archivo',
       padre: 'include',
       nombre: '`<stdio.h>`',
-      categoria: 'norma',
+      categoria: 'implementacion',
       queEs: 'El archivo donde se presentan `printf` y las demás funciones de entrada y salida.',
       porQue:
         'Los ángulos dicen que se busque entre los archivos del sistema. Con comillas, GCC mira primero en la carpeta del programa.',
@@ -970,7 +970,7 @@ const diseccion: Diseccion = {
       categoria: 'norma',
       queEs: 'La orden de sustituir un nombre por un texto.',
       porQue:
-        'Actúa antes de compilar, así que sirve incluso donde C exige un número conocido, como entre los corchetes de la línea 21.',
+        'Actúa antes de compilar, así que en la línea 21 el compilador lee `10 + 1` y ya sabe cuánto mide `fila`. Con una variable compilaría igual, pero `fila` sería un array de longitud variable.',
       capitulo: 'unidades-de-traduccion',
     },
     {
@@ -1077,9 +1077,10 @@ const diseccion: Diseccion = {
       padre: 'programa',
       nombre: '`main`',
       categoria: 'norma',
-      queEs: 'El nombre de la función por la que empieza todo programa de C.',
+      queEs:
+        'El nombre de la función por la que empieza un programa de C en un ordenador con sistema operativo.',
       porQue:
-        'Alguien tiene que ser la primera, y C eligió este nombre para que el sistema sepa a quién llamar.',
+        'Alguien tiene que ser la primera. El código de arranque que viene con la biblioteca llama a la que tenga este nombre.',
       capitulo: 'del-archivo-al-proceso',
       cita: { recurso: C23, lugar: '§5.1.2.3.2' },
     },
@@ -1116,9 +1117,9 @@ const diseccion: Diseccion = {
       nombre: '`int`',
       categoria: 'norma',
       queEs: 'El tipo de los números enteros, que pueden ser negativos.',
-      porQue:
-        'El compilador necesita saber qué es cada cosa para guardarle sitio y para elegir la cuenta. Aquí cada `int` ocupa 4 bytes.',
+      porQue: 'El compilador necesita saber qué es cada cosa para guardarle sitio y para elegir la cuenta.',
       capitulo: 'enteros',
+      cita: { recurso: C23, lugar: '§6.2.5' },
     },
     {
       id: 'unsigned',
@@ -1290,7 +1291,7 @@ const diseccion: Diseccion = {
       id: 'main/cuantas',
       padre: 'main',
       nombre: 'Cuántas caben',
-      categoria: 'norma',
+      categoria: 'observacion',
       queEs: 'Lo que ocupa el array entero, 32 bytes, dividido entre lo que ocupa una partícula, 8. Salen 4.',
       porQue:
         'C no guarda en ninguna parte cuántos elementos tiene un array, pero el compilador sabe lo que ocupa.',
@@ -1881,7 +1882,8 @@ const diseccion: Diseccion = {
       nombre: '`%d`',
       categoria: 'norma',
       queEs: 'El hueco donde se escribe `t`, como un entero en decimal.',
-      porQue: 'El formato dice cómo escribir el dato, porque a `printf` le llegan solo sus bytes.',
+      porQue:
+        'Al lado de `t=` hace falta un número corriente. Con `%c` saldría la letra que tiene ese número, y las diez primeras no se ven en la pantalla.',
       capitulo: 'enteros',
     },
     {
@@ -1898,7 +1900,8 @@ const diseccion: Diseccion = {
       nombre: '`%s`',
       categoria: 'norma',
       queEs: 'El hueco donde se escribe un texto, letra a letra hasta que aparece el cero.',
-      porQue: 'El formato dice cómo escribir el dato, porque a `printf` le llegan solo sus bytes.',
+      porQue:
+        'Escribe toda la fila con un solo hueco. Con `%c` haría falta uno por casilla, y habría que cambiar esta línea cada vez que cambiara `ANCHO`.',
       capitulo: 'bytes-y-texto',
     },
     {
@@ -1916,7 +1919,8 @@ const diseccion: Diseccion = {
       nombre: '`%u`',
       categoria: 'norma',
       queEs: 'El hueco donde se escribe un `unsigned` en decimal.',
-      porQue: 'El formato dice cómo escribir el dato, porque a `printf` le llegan solo sus bytes.',
+      porQue:
+        'Lleva `u` porque `rebotes` es `unsigned`. Con `%d` saldría lo mismo mientras el número fuera pequeño, y negativo al pasar de 2 147 483 647.',
       capitulo: 'enteros',
     },
     {
@@ -1933,7 +1937,8 @@ const diseccion: Diseccion = {
       nombre: '`%x`',
       categoria: 'norma',
       queEs: 'El hueco donde se escribe un `unsigned` en hexadecimal.',
-      porQue: 'El formato dice cómo escribir el dato, porque a `printf` le llegan solo sus bytes.',
+      porQue:
+        'La huella solo sirve para compararla con otra, y en hexadecimal ocupa cinco letras. Con `%u` pondría 245087, que es el mismo número.',
       capitulo: 'enteros',
     },
     {
@@ -1950,7 +1955,8 @@ const diseccion: Diseccion = {
       nombre: '`%d`',
       categoria: 'norma',
       queEs: 'Dos huecos seguidos para el mismo dato, `suma`.',
-      porQue: 'El formato dice cómo escribir el dato, porque a `printf` le llegan solo sus bytes.',
+      porQue:
+        'El primero acompaña al nombre y el segundo empieza la frase de la división. `printf` no recuerda lo que ya ha escrito, así que para repetir un dato hay que dárselo dos veces.',
       capitulo: 'enteros',
     },
     {
@@ -1967,7 +1973,8 @@ const diseccion: Diseccion = {
       nombre: '`%d`',
       categoria: 'norma',
       queEs: 'El hueco donde se escribe `n`.',
-      porQue: 'El formato dice cómo escribir el dato, porque a `printf` le llegan solo sus bytes.',
+      porQue:
+        'Saca el divisor de `n` en vez de escribir un 4 en el texto. Si mañana hay cinco partículas, la frase seguirá diciendo la verdad.',
       capitulo: 'enteros',
     },
     {
@@ -1984,7 +1991,8 @@ const diseccion: Diseccion = {
       nombre: '`%d`',
       categoria: 'norma',
       queEs: 'El hueco donde se escribe el cociente.',
-      porQue: 'El formato dice cómo escribir el dato, porque a `printf` le llegan solo sus bytes.',
+      porQue:
+        '`suma / n` es una división entre enteros y da un `int`. Con `%f` el programa buscaría un `double` que nadie le ha dado y escribiría otra cosa.',
       capitulo: 'enteros',
     },
     {
@@ -2002,7 +2010,8 @@ const diseccion: Diseccion = {
       nombre: '`%d`',
       categoria: 'norma',
       queEs: 'El hueco donde se escribe el resto.',
-      porQue: 'El formato dice cómo escribir el dato, porque a `printf` le llegan solo sus bytes.',
+      porQue:
+        'Va el último porque su dato, `suma % n`, es el último de la lista. Si se cambiaran de orden los datos y no los huecos, diría que da 1 y sobran 4, y el compilador no podría avisar.',
       capitulo: 'enteros',
     },
     {
@@ -2020,7 +2029,8 @@ const diseccion: Diseccion = {
       nombre: '`%f`',
       categoria: 'norma',
       queEs: 'El hueco donde se escribe un `double`, con seis decimales si no se pide otra cosa.',
-      porQue: 'El formato dice cómo escribir el dato, porque a `printf` le llegan solo sus bytes.',
+      porQue:
+        'Es el que muestra los decimales que `%d` no puede enseñar. Escribe seis aunque sobren, y con `%.2f` pondría `4.25`.',
       capitulo: 'coma-flotante',
     },
     {
@@ -2037,7 +2047,8 @@ const diseccion: Diseccion = {
       nombre: '`%d`',
       categoria: 'norma',
       queEs: 'El hueco donde se escribe la media sin decimales.',
-      porQue: 'El formato dice cómo escribir el dato, porque a `printf` le llegan solo sus bytes.',
+      porQue:
+        'Está al lado del de la media para que se vean los decimales que se han perdido. Sin la conversión de `(int)` sería el error del programa que escribe tres números distintos.',
       capitulo: 'enteros',
     },
     {
@@ -2055,7 +2066,8 @@ const diseccion: Diseccion = {
       nombre: '`%d`',
       categoria: 'norma',
       queEs: 'El hueco donde se escribe la casilla en la que se ha buscado.',
-      porQue: 'El formato dice cómo escribir el dato, porque a `printf` le llegan solo sus bytes.',
+      porQue:
+        'El mensaje cambia según haya alguien o no, pero los dos dicen de qué casilla hablan. Así, si pruebas con otra, no hay que tocar el texto.',
       capitulo: 'enteros',
     },
     {
@@ -2072,7 +2084,7 @@ const diseccion: Diseccion = {
       nombre: '`%c`',
       categoria: 'norma',
       queEs: 'El hueco donde se escribe una letra sola.',
-      porQue: 'El formato dice cómo escribir el dato, porque a `printf` le llegan solo sus bytes.',
+      porQue: '`%c` escribe una letra. Con `%d` saldría el número de esa letra, 62 para `>` y 60 para `<`.',
       capitulo: 'bytes-y-texto',
     },
     {
@@ -2081,7 +2093,8 @@ const diseccion: Diseccion = {
       nombre: '`%p`',
       categoria: 'norma',
       queEs: 'El hueco donde se escribe una dirección.',
-      porQue: 'El formato dice cómo escribir el dato, porque a `printf` le llegan solo sus bytes.',
+      porQue:
+        'Con `%d` se perdería media dirección, porque aquí un puntero ocupa 8 bytes y un `int`, 4. `%p` la escribe entera y deja a la biblioteca que elija cómo.',
       capitulo: 'enteros',
     },
     {
@@ -2099,7 +2112,8 @@ const diseccion: Diseccion = {
       nombre: '`%d`',
       categoria: 'norma',
       queEs: 'El hueco donde se escribe la posición de A.',
-      porQue: 'El formato dice cómo escribir el dato, porque a `printf` le llegan solo sus bytes.',
+      porQue:
+        'Es la prueba de que la línea 51 ha hecho algo. El dato se lee por su nombre, `caja[0].x`, y no por el puntero, para que no pueda ser el puntero quien engañe.',
       capitulo: 'enteros',
     },
     {
@@ -2229,7 +2243,8 @@ const diseccion: Diseccion = {
       nombre: '`->`',
       categoria: 'norma',
       queEs: 'Sigue la dirección de una partícula y elige uno de sus miembros.',
-      porQue: '`p->x` es lo mismo que `(*p).x`, que se escribe tantas veces que C le dio un signo propio.',
+      porQue:
+        '`p->x` es lo mismo que `(*p).x`, sin los paréntesis que harían falta porque el punto se agarra más que el asterisco.',
       capitulo: 'structs-por-dentro',
       cita: { recurso: C23, lugar: '§6.5.3.4' },
     },
@@ -2479,7 +2494,8 @@ const diseccion: Diseccion = {
       nombre: '`(` y `)`, detrás de un nombre',
       categoria: 'norma',
       queEs: 'Al llamar, encierran los datos que se le dan a la función. Al declararla, los que recibirá.',
-      porQue: 'Un nombre con paréntesis detrás es una función. Sin ellos sería otra cosa.',
+      porQue:
+        'Un nombre con paréntesis detrás casi siempre es una función. También los llevan algunas macros, como `assert`. Sin paréntesis no se llama a nadie.',
       capitulo: 'funciones',
       cita: { recurso: C23, lugar: '§6.5.3.3' },
     },

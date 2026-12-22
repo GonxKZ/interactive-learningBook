@@ -35,7 +35,7 @@ export default definirTermino({
       como: 'Se llama al tipo como si fuera una función, `float(suma)`. Aquí ni siquiera hace falta, porque `/` ya da decimales.',
     },
     rust: {
-      como: 'Se escribe `suma as f64`. Si el número no cabe, se queda en el valor más cercano.',
+      como: 'Se escribe `suma as f64`. Un número con decimales que no cabe en el entero se queda en el valor más cercano. Entre enteros se recorta, y `300i32 as u8` da 44.',
     },
     cuda: {
       como: 'Las de C++. De `float` a `int` y de vuelta son instrucciones que la GPU tiene hechas.',

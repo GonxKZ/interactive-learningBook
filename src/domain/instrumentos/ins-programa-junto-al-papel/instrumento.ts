@@ -49,7 +49,7 @@ const escenarios: readonly [
   {
     id: 'de-un-tiron',
     titulo: 'El programa y la hoja',
-    invitacion: 'Pulsa «hasta el final» y mira la línea marcada y la hoja, que gana una fila cada vez.',
+    invitacion: 'Déjalo correr hasta el final y mira la línea marcada y la hoja, que gana una fila cada vez.',
     configuracion: DESDE_EL_PRINCIPIO,
     horizonte: ENTERO,
     fotogramas: [0, ENTERO],
@@ -111,19 +111,6 @@ const escenarios: readonly [
     },
     horizonte: 13,
     fotogramas: [0, 9, 10, 13],
-    prediccion: {
-      segun: 'las-dos-historias',
-      hastaElHorizonte: true,
-      pregunta: '¿Qué cambia si `caja[i].x != x` se pregunta antes que `i < n`?',
-      opciones: [
-        'Nada, porque `&&` pide que se cumplan las dos',
-        'Que mira una partícula que no existe',
-        'Que no encuentra a nadie aunque lo haya',
-      ],
-      correcta: ([, alReves]) => (alReves.estado.maquina.problema === null ? 0 : 1),
-      explicacion: ([, { estado }]) =>
-        `Con \`i\` igual a 4 ya no quedan partículas. En el orden del programa, \`i < n\` no se cumple y \`&&\` no llega a mirar el otro lado. Al revés, la línea ${String(estado.maquina.problema?.linea ?? 0)} lee \`caja[4].x\` antes de preguntar si existe.`,
-    },
   },
 ];
 

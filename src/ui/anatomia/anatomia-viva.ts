@@ -566,7 +566,11 @@ export class AnatomiaViva extends HTMLElement {
     const texto = panel.querySelector('.lamina__paso-texto');
     const escrito = pasos[paso.numero]?.innerHTML ?? '';
     // El lector de pantalla lo lee al cambiar: volver a escribir lo mismo lo haría repetirse.
-    if (texto !== null && texto.innerHTML !== escrito) texto.innerHTML = escrito;
+    if (texto !== null && texto.innerHTML !== escrito) {
+      texto.innerHTML = escrito;
+      // Quien había deslizado el texto anterior empieza este por el principio.
+      panel.scrollTop = 0;
+    }
     const numero = panel.querySelector('.lamina__paso-numero');
     if (numero !== null) {
       numero.textContent = `Paso ${String(paso.numero + 1)} de ${String(pasos.length)}`;

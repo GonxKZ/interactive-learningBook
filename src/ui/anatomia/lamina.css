@@ -322,7 +322,12 @@
     gap: var(--e2);
   }
 
+  .lamina__mando-del-paso > svg {
+    display: none;
+  }
+
   .lamina__paso-numero {
+    margin: 0;
     color: var(--tinta-secundaria);
     font-variant-numeric: tabular-nums;
   }
@@ -550,6 +555,7 @@
       order: 1;
       position: sticky;
       inset-block-end: 0;
+      container: paso / inline-size;
       max-block-size: 60dvh;
       overflow-y: auto;
       overscroll-behavior: contain;
@@ -561,13 +567,48 @@
       box-shadow: var(--sombra-panel);
     }
 
-    /* Con la letra grande el texto del paso no cabe y se desliza. Los botones se quedan a mano. */
+    /* Aparece y desaparece según el paso, y está encima del dibujo: lo movería cada vez. Aquí se sale con el paso. */
+    .lamina[data-viva][data-en-recorrido] [data-mando='salir'] {
+      display: none;
+    }
+
+    /* Con la letra grande el texto del paso no cabe y se desliza. Los botones se quedan a mano, siempre en una fila. */
     .lamina[data-viva][data-en-recorrido] .lamina__mandos-del-paso {
       position: sticky;
       inset-block-end: 0;
+      flex-wrap: nowrap;
       margin-block-start: calc(-1 * var(--e2));
-      padding-block: var(--e2) var(--e3);
+      padding-block: var(--e2);
       background: var(--papel);
+      border-block-start: var(--trazo) solid var(--linea);
+    }
+
+    .lamina[data-viva][data-en-recorrido] [data-mando='terminar'] {
+      margin-inline-start: auto;
+    }
+
+    /* Donde las palabras no caben en la fila, los botones llevan su dibujo, que no crece con la letra. */
+    @container paso (max-width: 32rem) {
+      .lamina[data-viva][data-en-recorrido] .lamina__mando-del-paso {
+        justify-content: center;
+        inline-size: 48px;
+        block-size: 44px;
+        min-block-size: 0;
+        padding: 0;
+      }
+
+      .lamina[data-viva][data-en-recorrido] .lamina__mando-del-paso > svg {
+        display: block;
+      }
+
+      .lamina[data-viva][data-en-recorrido] .lamina__mando-del-paso > span {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
     }
 
     .lamina__hoja-asa::before {

@@ -259,6 +259,27 @@ function seguirLosRecorridos(quieta: number): Promise<Seguido> {
       Math.min(innerHeight, panel?.getBoundingClientRect().top ?? innerHeight),
     );
   };
+  /** El texto del paso se lee desde el principio, y lo que no quepa sale al deslizar el panel. */
+  const mirarElTexto = (cuando: string): void => {
+    const texto = panel?.querySelector('.lamina__paso-texto');
+    const fila = panel?.querySelector('.lamina__mandos-del-paso');
+    if (!panel || !texto || !fila) return;
+    const [arriba, renglon] = [
+      panel.getBoundingClientRect().top,
+      parseFloat(getComputedStyle(texto).lineHeight),
+    ];
+    const seLee = (): readonly [number, number] => {
+      const { top, bottom } = texto.getBoundingClientRect();
+      return [top - arriba, fila.getBoundingClientRect().top - bottom];
+    };
+    const [empieza, sobra] = seLee();
+    if (empieza < 0) defectos.push(`${cuando} el texto empieza por la mitad`);
+    const { height } = texto.getBoundingClientRect();
+    if (height + Math.min(0, sobra) < Math.min(height, 2 * renglon) - 1)
+      defectos.push(`${cuando} no se ven ni dos renglones del texto`);
+    panel.scrollTop = panel.scrollHeight;
+    if (seLee()[1] < -1) defectos.push(`${cuando} no se llega al final del texto`);
+  };
   return (async () => {
     for (const empezar of figura.querySelectorAll<HTMLElement>('[data-mando="recorrer"]')) {
       empezar.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -273,6 +294,7 @@ function seguirLosRecorridos(quieta: number): Promise<Seguido> {
         mirarLaPieza(cuando);
         const botones = [...(panel?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
         for (const boton of botones) tocar(boton, cuando);
+        mirarElTexto(cuando);
         const siguiente = botones.find(({ dataset }) => dataset['mando'] === 'siguiente');
         sigue = siguiente !== undefined && !siguiente.disabled;
         siguiente?.click();
@@ -300,6 +322,8 @@ for (const id of conDibujo) {
       { ancho: 390, alto: 844, letra: 100 },
       { ancho: 320, alto: 568, letra: 100 },
       { ancho: 390, alto: 844, letra: 200 },
+      { ancho: 320, alto: 568, letra: 200 },
+      { ancho: 844, alto: 390, letra: 200 },
     ]) {
       await pagina.setViewportSize({ width: ancho, height: alto });
       await pagina.evaluate((tamano) => {
@@ -327,6 +351,79 @@ test('con la cámara viajando y la página deslizándose, al llegar se ve la pie
   const pagina = await contexto.newPage();
   await abrirLamina(pagina, 'lam-linea-de-cache', false);
   expect((await pagina.evaluate(seguirLosRecorridos, 400)).defectos).toEqual([]);
+  await contexto.close();
+});
+
+test('el dedo desliza el dibujo sin mover la página, y el texto del paso sin salirse de él', async ({
+  browser,
+}) => {
+  test.setTimeout(90_000);
+  const contexto = await browser.newContext({
+    hasTouch: true,
+    reducedMotion: 'reduce',
+    viewport: { width: 320, height: 568 },
+  });
+  const pagina = await contexto.newPage();
+  await abrirLamina(pagina, 'lam-linea-de-cache', false);
+  await pagina.addStyleTag({ content: 'html { font-size: 200%; } main { padding-block: 100vh; }' });
+  await pagina.locator('[data-mando="recorrer"]').first().tap();
+  await pagina.waitForTimeout(800);
+  const cdp = await contexto.newCDPSession(pagina);
+  const estado = () =>
+    pagina.evaluate(() => {
+      const de = (selector: string): Element => {
+        const uno = document.querySelector(selector);
+        if (uno === null) throw new Error(`Falta ${selector}`);
+        return uno;
+      };
+      return {
+        pagina: Math.round(scrollY),
+        deLado: Math.round(scrollX),
+        dibujo: Math.round(de('.lamina__dibujo').scrollLeft),
+        texto: Math.round(de('.lamina__paso').scrollTop),
+        paso: de('.lamina__paso-numero').textContent,
+      };
+    });
+  /** Un dedo de verdad: baja sobre el centro de lo que se ve de `selector` y recorre esa distancia. */
+  const arrastrar = async (selector: string, xDistance: number, yDistance: number) => {
+    const donde = await pagina.evaluate((cual) => {
+      const { left, right, top, bottom } =
+        document.querySelector(cual)?.getBoundingClientRect() ?? new DOMRect();
+      const panel = document.querySelector('.lamina__paso')?.getBoundingClientRect().top ?? innerHeight;
+      const hasta = cual === '.lamina__dibujo' ? panel : innerHeight;
+      return { x: (left + right) / 2, y: (Math.max(0, top) + Math.min(bottom, hasta)) / 2 };
+    }, selector);
+    const antes = await estado();
+    await cdp.send('Input.synthesizeScrollGesture', {
+      ...donde,
+      xDistance,
+      yDistance,
+      gestureSourceType: 'touch',
+      preventFling: true,
+      speed: 600,
+    });
+    await pagina.waitForTimeout(150);
+    return { antes, despues: await estado() };
+  };
+
+  const deLado = await arrastrar('.lamina__dibujo', (await estado()).dibujo > 60 ? 100 : -100, 0);
+  expect(Math.abs(deLado.despues.dibujo - deLado.antes.dibujo)).toBeGreaterThan(40);
+  expect(deLado.despues).toEqual({ ...deLado.antes, dibujo: deLado.despues.dibujo });
+
+  // Al llegar al borde del dibujo tampoco se mueve la página.
+  await arrastrar('.lamina__dibujo', 2_000, 0);
+  const enElBorde = await arrastrar('.lamina__dibujo', 120, 0);
+  expect(enElBorde.antes.dibujo).toBe(0);
+  expect(enElBorde.despues).toEqual(enElBorde.antes);
+
+  // De arriba abajo sí: quien pasa el dedo por el dibujo para seguir leyendo no se queda atrapado en él.
+  const haciaAbajo = await arrastrar('.lamina__dibujo', 0, -80);
+  expect(haciaAbajo.despues.pagina - haciaAbajo.antes.pagina).toBeGreaterThan(40);
+  expect(haciaAbajo.despues.dibujo).toBe(haciaAbajo.antes.dibujo);
+
+  const elTexto = await arrastrar('.lamina__paso-texto', 0, -60);
+  expect(elTexto.despues.texto - elTexto.antes.texto).toBeGreaterThan(20);
+  expect(elTexto.despues).toEqual({ ...elTexto.antes, texto: elTexto.despues.texto });
   await contexto.close();
 });
 

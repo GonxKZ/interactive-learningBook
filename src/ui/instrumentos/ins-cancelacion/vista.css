@@ -1,0 +1,104 @@
+@layer componentes {
+  .cancelacion {
+    display: grid;
+    gap: var(--e4);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cancelacion__datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e1) var(--e5);
+    margin: 0;
+  }
+
+  .cancelacion__datos span,
+  .cancelacion__exacto {
+    min-block-size: 1.75rem;
+  }
+
+  .cancelacion__cuenta {
+    display: grid;
+    gap: var(--e2) 0;
+    grid-template-columns: minmax(4rem, max-content) 1.25rem repeat(var(--columnas), minmax(0, 2.5rem));
+    justify-content: start;
+    font-family: var(--letra-codigo);
+  }
+
+  .cancelacion__renglon {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    min-block-size: 2.5rem;
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+
+  /* La raya de restar, entre los productos y el resultado. */
+  .cancelacion__renglon[data-cual='producto'] {
+    border-block-end: var(--trazo-firme) solid var(--tinta);
+  }
+
+  .cancelacion__renglon[data-cual='cuatro-a'] {
+    color: var(--tinta-secundaria);
+  }
+
+  .cancelacion__rotulo {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-size: 0.875em;
+  }
+
+  .cancelacion__signo {
+    text-align: end;
+  }
+
+  .cancelacion__cifra {
+    position: relative;
+    font-size: 1.35em;
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  /* La coma va entre las unidades y las décimas. */
+  .cancelacion__cifra[data-unidades]::after {
+    content: ',';
+    position: absolute;
+    inset-inline-end: -0.3em;
+    color: var(--tinta);
+  }
+
+  .cancelacion__cifra[data-anulada] {
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+    text-decoration-thickness: var(--trazo-firme);
+  }
+
+  .cancelacion__cifra[data-relleno] {
+    color: var(--tinta-tenue);
+  }
+
+  .cancelacion__renglon[data-cual='resta'] .cancelacion__cifra:not([data-relleno]) {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .cancelacion__exacto {
+    margin: 0;
+  }
+
+  /* Con la letra al doble en un teléfono, el nombre de cada renglón va encima de sus cifras. */
+  @container vista (max-width: 12rem) {
+    .cancelacion__cuenta {
+      grid-template-columns: 0.4rem repeat(var(--columnas), minmax(0, 1fr));
+    }
+
+    .cancelacion__rotulo {
+      grid-column: 1 / -1;
+    }
+
+    .cancelacion__cifra {
+      font-size: 1em;
+    }
+  }
+}

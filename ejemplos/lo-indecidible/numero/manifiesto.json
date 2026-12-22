@@ -1,0 +1,20 @@
+{
+  "id": "lo-indecidible/numero",
+  "titulo": "La máquina de Turing, convertida en un número",
+  "archivos": ["numero.c"],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Compilar con GCC y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 numero.c -o numero && ./numero",
+      "espera": { "clase": "exito", "salida": { "contiene": "31332531173113353111731113322531111731111335317" } }
+    },
+    {
+      "id": "clang",
+      "titulo": "Compilar con Clang y ejecutar",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 numero.c -o numero && ./numero",
+      "espera": { "clase": "exito", "salida": { "contiene": "31332531173113353111731113322531111731111335317" } }
+    }
+  ],
+  "determinista": true
+}

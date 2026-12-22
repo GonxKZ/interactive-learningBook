@@ -1,6 +1,6 @@
 import { Bloque, Celdas, Lienzo } from '#ui/dibujo/primitivas.tsx';
 
-/** Los seis registros, en el orden en que los toca el procesador al saltar. */
+/** Los cinco primeros los usa el procesador al saltar. El último es para que el núcleo deje algo un momento. */
 const REGISTROS = [
   { pieza: 'pc', rotulo: 'pc', detalle: 'por dónde va' },
   { pieza: 'sstatus', rotulo: 'sstatus', detalle: 'de qué nivel' },
@@ -23,7 +23,7 @@ export default function Dibujo() {
       ancho={960}
       alto={724}
       titulo="Cómo se entra en xv6 desde un programa y cómo se vuelve"
-      descripcion="Arriba, el programa, con una petición, un fallo y una suma cualquiera, y a su derecha el reloj y el disco. En medio, los seis registros en los que el procesador apunta lo que ha pasado. Abajo, el núcleo: a la izquierda el trampolín, con la rutina que guarda los registros y la que los repone; después el trapframe, donde se guardan, y la función que lee el motivo; a la derecha, las cuatro cosas que puede hacer y la función que prepara la vuelta."
+      descripcion="Arriba, el programa, con una petición, un fallo y una suma cualquiera, y a su derecha el reloj y el disco. En medio, los seis registros en los que el procesador apunta lo que ha pasado. Abajo, el núcleo: a la izquierda el trampolín, con la rutina que guarda los registros y la que los repone; después el trapframe, donde se guardan junto a la dirección de vuelta, y la función que lee el motivo; a la derecha, las cuatro cosas que puede hacer y la función que prepara la vuelta."
     >
       <Bloque
         pieza="programa"
@@ -58,7 +58,7 @@ export default function Dibujo() {
         ancho={880}
         alto={132}
         rotulo="Los registros del salto"
-        detalle="solo los ve el núcleo"
+        detalle="menos pc, solo del núcleo"
       >
         {REGISTROS.map(({ pieza, rotulo, detalle }, lugar) => (
           <Bloque
@@ -113,7 +113,16 @@ export default function Dibujo() {
           detalle="lee el motivo"
         />
         <Bloque pieza="trapframe" x={272} y={188} ancho={184} alto={96} rotulo="El trapframe">
-          <Celdas x={12} y={48} filas={2} columnas={16} ancho={10} alto={16} />
+          {/* 31 registros y, en la última celda, la dirección de vuelta. */}
+          <Celdas
+            x={12}
+            y={48}
+            filas={2}
+            columnas={16}
+            ancho={10}
+            alto={16}
+            trama={(fila, columna) => (fila === 1 && columna === 15 ? 'diagonal' : null)}
+          />
         </Bloque>
         {DESTINOS.map(({ pieza, rotulo, detalle }, lugar) => (
           <Bloque

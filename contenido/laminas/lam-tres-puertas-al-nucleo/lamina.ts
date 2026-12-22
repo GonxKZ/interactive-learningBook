@@ -11,7 +11,7 @@ const lamina: Lamina = {
     'Si una petición, un fallo y una interrupción entran en xv6 por la misma dirección, ¿cómo sabe el núcleo qué ha pasado y dónde tiene que volver?',
   omite: [
     'Solo dibuja lo que ocurre cuando el procesador estaba ejecutando un programa. Si estaba ya dentro del núcleo, `stvec` lleva a otra rutina, `kernelvec`, que guarda los registros en la pila.',
-    'No dibuja `satp`, el registro que dice qué mapa de memoria se usa. `uservec` lo cambia al entrar y `userret`, al salir.',
+    'No dibuja la pila del núcleo ni `satp`, el registro que dice qué mapa de memoria se usa. `uservec` pone los del núcleo al entrar, y `userret`, el mapa del programa al salir.',
     'Hay un procesador. Con varios, cada uno tiene sus propios registros y pueden estar todos entrando a la vez.',
     'Las interrupciones del reloj y del disco se dibujan juntas en `devintr`. Con la del reloj, `usertrap` puede además darle el procesador a otro programa.',
   ],
@@ -55,7 +55,7 @@ const lamina: Lamina = {
       porQue: 'El procesador no puede seguir como si nada ni sabe qué hacer. Le pregunta al núcleo.',
       sinElla: 'Una lectura imposible tendría que devolver cualquier cosa, y el programa seguiría con ella.',
       detalle: [
-        'Hay fallos con arreglo. xv6 no da la memoria cuando el programa la pide, espera a que la toque. La primera vez hay un fallo, el núcleo pone la página y la misma instrucción se repite, esta vez con éxito.',
+        'Hay fallos con arreglo. Un programa puede pedirle memoria a xv6 sin que se la dé todavía, con la opción `SBRK_LAZY`. La primera vez que la toca hay un fallo, el núcleo pone la página y la misma instrucción se repite, esta vez con éxito.',
         'Si el núcleo no puede arreglarlo, cierra el programa.',
       ],
       termino: 'excepcion-del-procesador',
@@ -130,10 +130,11 @@ const lamina: Lamina = {
       ingles: 'control registers',
       categoria: 'norma',
       queEs:
-        'Los registros en los que el procesador apunta lo que ha pasado. Un programa no puede leerlos ni cambiarlos.',
+        'Los registros que intervienen al entrar. Un programa cambia `pc` cada vez que salta. Los otros cinco no puede leerlos ni escribirlos.',
       porQue: 'El salto lo da el procesador solo, sin ejecutar ninguna instrucción que lo explique.',
       detalle: [
         'Aquí caben las respuestas a tres preguntas: por dónde iba el programa, en qué nivel estaba y qué ha pasado. Guardar los registros y cambiar de pila y de mapa ya son instrucciones de `uservec`.',
+        'Hay un juego de estos registros por procesador, y no uno por programa. Lo que apunta una entrada lo pisa la siguiente.',
       ],
       termino: 'trampa',
       cita: xv6('§4.1, págs. 44 y 45'),
@@ -174,6 +175,7 @@ const lamina: Lamina = {
       detalle: [
         'En una petición y en un fallo apunta a la instrucción que los ha provocado. En una interrupción, a la que iba a ejecutarse.',
         'Para un fallo arreglado es justo lo que hace falta, porque hay que repetirla. Para una petición hay que sumarle 4.',
+        'Dura poco aquí. Si otro programa entra en el núcleo, su dirección se escribe encima, y por eso `usertrap` guarda la de este en el trapframe nada más empezar.',
       ],
       cita: riscv('§4.1.7, pág. 69'),
     },
@@ -217,7 +219,7 @@ const lamina: Lamina = {
       sinElla: 'El núcleo no sabría si a quien ha interrumpido es un programa o él mismo.',
       detalle: [
         'El bit `SIE` se apaga al entrar. Vale para el núcleo. Mientras corre un programa, el procesador no lo mira, y las interrupciones entran aunque esté apagado.',
-        'El bit `SPP` guarda el nivel de antes, y `sret` lo usa para volver a él.',
+        'El bit `SPP` guarda el nivel de antes, y `sret` lo usa para volver a él. Antes de salir, `prepare_return` lo pone a 0, que es el nivel de los programas.',
       ],
       cita: riscv('§4.1.1'),
     },
@@ -271,10 +273,13 @@ const lamina: Lamina = {
       nombre: 'uservec',
       categoria: 'implementacion',
       queEs:
-        'Lo primero que se ejecuta. Guarda los registros del programa, cambia de mapa y salta a `usertrap`.',
+        'Lo primero que se ejecuta. Guarda los registros del programa, pone la pila y el mapa del núcleo y salta a `usertrap`.',
       porQue: 'Nada de lo que viene después puede tocar un registro hasta que estén todos a salvo.',
       sinElla: 'Cualquier función del núcleo borraría lo que el programa tenía a medias.',
-      detalle: ['Está en ensamblador porque en C no se puede decidir qué registros se tocan.'],
+      detalle: [
+        'Está en ensamblador porque en C no se puede decidir qué registros se tocan.',
+        'La pila del núcleo la saca del trapframe. La del programa no le sirve, porque puede estar llena o apuntar a cualquier sitio.',
+      ],
       cita: xv6('§4.2, págs. 46 y 47'),
     },
     {
@@ -293,12 +298,15 @@ const lamina: Lamina = {
       nombre: 'El trapframe',
       ingles: 'trapframe',
       categoria: 'implementacion',
-      cabida: [{ cuantos: 32, de: 'registros' }],
-      queEs: 'La página, una por proceso, en la que se guardan los 32 registros mientras trabaja el núcleo.',
-      porQue: 'El núcleo va a usar esos mismos registros.',
-      sinElla: 'No habría de dónde reponerlos, y el programa volvería roto.',
+      queEs:
+        'Una página por proceso. Mientras trabaja el núcleo guarda los 31 registros del programa y, en la celda rayada, su dirección de vuelta.',
+      porQue:
+        'El núcleo va a usar esos mismos registros. Y si entre medias entra otro programa, el procesador pisa `sepc` con la dirección de vuelta del otro.',
+      sinElla: 'El programa volvería con los registros del núcleo y quizá a la dirección de otro.',
       detalle: [
+        'RISC-V tiene 32 registros, y el libro de xv6 dice que se guardan los 32. En el código son 31, porque `x0` vale siempre cero.',
         'La respuesta a una petición se escribe aquí, en el hueco de `a0`. Cuando se reponen los registros, el programa la encuentra donde C deja lo que devuelve una función.',
+        'Lleva además cuatro datos del núcleo, que `uservec` necesita nada más entrar: su pila, su mapa, la dirección de `usertrap` y el número del procesador.',
       ],
       cifras: [
         {
@@ -316,7 +324,8 @@ const lamina: Lamina = {
       padre: 'nucleo',
       nombre: 'usertrap',
       categoria: 'implementacion',
-      queEs: 'La función en C que lee el motivo y llama a quien le toca.',
+      queEs:
+        'La función en C que pone a salvo la dirección de vuelta, mira el motivo y llama a quien le toca.',
       porQue:
         'Las tres entradas comparten todo lo de antes y todo lo de después. Solo esta parte es distinta.',
       sinElla: 'Haría falta repetir la entrada y la salida para cada motivo.',
@@ -329,7 +338,9 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Saca del trapframe el número de la petición y lo usa para elegir una función de una tabla.',
       porQue: 'El programa dice qué quiere y nunca dónde está el código que lo hace.',
-      detalle: ['Antes de llamarla, `usertrap` le suma 4 a la dirección de vuelta.'],
+      detalle: [
+        'Antes de llamarla, `usertrap` le suma 4 a la dirección de vuelta que ha guardado en el trapframe.',
+      ],
       termino: 'llamada-al-sistema',
       cita: xv6('§4.3, pág. 47'),
     },
@@ -338,19 +349,24 @@ const lamina: Lamina = {
       padre: 'nucleo',
       nombre: 'vmfault',
       categoria: 'implementacion',
-      queEs: 'Mira si la dirección que ha fallado es de memoria prometida al programa y, si lo es, se la da.',
-      porQue: 'Un programa suele pedir más memoria de la que acaba usando, y así solo se gasta la que toca.',
+      queEs:
+        'Mira si la dirección que ha fallado es de memoria que el programa pidió con `SBRK_LAZY` y, si lo es, se la da.',
+      porQue:
+        'Un programa no siempre sabe cuánta memoria va a usar. Así puede pedir para el peor caso, y solo se gasta la que toca.',
       detalle: ['No cambia la dirección de vuelta. La instrucción tiene que repetirse.'],
-      cita: xv6('§4.2, pág. 46, y cap. 5'),
+      cita: xv6('§5.1, págs. 51 y 52'),
     },
     {
       id: 'devintr',
       padre: 'nucleo',
       nombre: 'devintr',
       categoria: 'implementacion',
-      queEs: 'Averigua qué aparato ha sido y llama a su controlador.',
+      queEs: 'Mira si ha sido un aparato y cuál. Si lo ha sido, lo atiende.',
       porQue: 'Los programas no pueden tocar los aparatos, que son de todos.',
-      detalle: ['No cambia la dirección de vuelta. El programa sigue en la instrucción que le tocaba.'],
+      detalle: [
+        'El bit de interrupción de `scause` lo mira ella. Si vale 0, contesta que no ha sido ningún aparato y `usertrap` sigue buscando.',
+        'No cambia la dirección de vuelta. El programa sigue en la instrucción que le tocaba.',
+      ],
       cita: xv6('§4.2, pág. 46'),
     },
     {
@@ -370,7 +386,7 @@ const lamina: Lamina = {
       nombre: 'prepare_return',
       categoria: 'implementacion',
       queEs:
-        'Deja `stvec` y el trapframe listos para la próxima entrada y pone en `sepc` la dirección de vuelta.',
+        'Deja `stvec` y el trapframe listos para la próxima entrada y vuelve a poner en `sepc` la dirección de vuelta.',
       porQue:
         'Dentro del núcleo `stvec` llevaba a otra rutina. Quien salga tiene que dejar la puerta como estaba.',
       sinElla: 'La siguiente entrada caería en la rutina que atiende al propio núcleo.',
@@ -429,6 +445,18 @@ const lamina: Lamina = {
     },
     {
       tipo: 'necesita',
+      desde: 'programa',
+      hacia: 'pc',
+      explicacion: 'Se ejecuta la instrucción a la que apunta, y nada más.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'uservec',
+      hacia: 'stvec',
+      explicacion: 'Nadie la llama. Solo se llega a ella porque su dirección está en `stvec`.',
+    },
+    {
+      tipo: 'necesita',
       desde: 'uservec',
       hacia: 'sscratch',
       explicacion: 'Deja ahí `a0` para tener un registro libre con el que empezar.',
@@ -437,7 +465,7 @@ const lamina: Lamina = {
       tipo: 'necesita',
       desde: 'uservec',
       hacia: 'trapframe',
-      explicacion: 'Escribe en él los 32 registros del programa.',
+      explicacion: 'Escribe en él los 31 registros del programa y saca de él la pila y el mapa del núcleo.',
     },
     {
       tipo: 'necesita',
@@ -461,7 +489,26 @@ const lamina: Lamina = {
       tipo: 'precede',
       desde: 'uservec',
       hacia: 'usertrap',
-      explicacion: 'Con los registros a salvo y el mapa del núcleo puesto, ya se puede ejecutar C.',
+      explicacion:
+        'Con los registros a salvo, y la pila y el mapa del núcleo puestos, ya se puede ejecutar C.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'usertrap',
+      hacia: 'uservec',
+      explicacion: 'Está escrita en C. Usaría los registros del programa sin haberlos guardado nadie.',
+    },
+    {
+      tipo: 'copia',
+      desde: 'trapframe',
+      hacia: 'sepc',
+      explicacion: 'Lo primero que hace `usertrap` es copiar `sepc` aquí, antes de que otra entrada lo pise.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'usertrap',
+      hacia: 'trapframe',
+      explicacion: 'Guarda la dirección de vuelta. Si era una petición, le suma 4 ahí mismo.',
     },
     {
       tipo: 'necesita',
@@ -479,19 +526,31 @@ const lamina: Lamina = {
       tipo: 'controla',
       desde: 'usertrap',
       hacia: 'vmfault',
-      explicacion: 'La llama si ha fallado un acceso a la memoria.',
+      explicacion: 'La llama si no ha sido un aparato y el motivo es un 13 o un 15.',
     },
     {
       tipo: 'controla',
       desde: 'usertrap',
       hacia: 'devintr',
-      explicacion: 'La llama si el bit de interrupción está a 1.',
+      explicacion: 'La llama siempre que el motivo no sea un 8, y ella contesta si ha sido un aparato.',
     },
     {
       tipo: 'controla',
       desde: 'usertrap',
       hacia: 'cierre',
       explicacion: 'Con cualquier otro motivo, el programa se acaba aquí.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'syscall',
+      hacia: 'usertrap',
+      explicacion: 'Solo la llama ella, cuando ya ha visto el 8.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'usertrap',
+      hacia: 'preparar-vuelta',
+      explicacion: 'La llama al acabar, sea cual sea el motivo, si el programa sigue vivo.',
     },
     {
       tipo: 'alimenta',
@@ -503,7 +562,19 @@ const lamina: Lamina = {
       tipo: 'alimenta',
       desde: 'preparar-vuelta',
       hacia: 'sepc',
-      explicacion: 'Escribe la dirección de vuelta, con los 4 bytes de más si era una petición.',
+      explicacion: 'Vuelve a poner en él la dirección de vuelta de este programa.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'preparar-vuelta',
+      hacia: 'trapframe',
+      explicacion: 'De él saca la dirección de vuelta, y en él deja lo que `uservec` buscará la próxima vez.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'preparar-vuelta',
+      hacia: 'sstatus',
+      explicacion: 'Pone `SPP` a 0, para que `sret` baje al nivel de los programas.',
     },
     {
       tipo: 'alimenta',
@@ -526,12 +597,25 @@ const lamina: Lamina = {
         { pieza: 'peticion', texto: 'El programa ejecuta `ecall`, con el número de lo que quiere en `a7`.' },
         { pieza: 'sepc', texto: 'El procesador apunta la dirección de esa misma `ecall`.' },
         { pieza: 'scause', texto: 'Y el motivo, un 8.' },
-        { pieza: 'stvec', texto: 'Sube de nivel y salta a la dirección que hay aquí, todo a la vez.' },
-        { pieza: 'uservec', texto: 'Guarda los registros del programa y pone el mapa del núcleo.' },
-        { pieza: 'usertrap', texto: 'Lee el 8 y le suma 4 a la dirección de vuelta.' },
-        { pieza: 'syscall', texto: 'Busca el número en su tabla y llama a la función que toca.' },
-        { pieza: 'trapframe', texto: 'La respuesta se escribe en el hueco de `a0`.' },
-        { pieza: 'preparar-vuelta', texto: 'La puerta y la dirección de vuelta quedan listas.' },
+        {
+          pieza: 'sstatus',
+          texto: 'En `SPP` apunta que venía de un programa. Apaga `SIE` y sube de nivel.',
+        },
+        { pieza: 'stvec', texto: 'Y salta a la dirección que hay aquí. Todo eso lo hace de una vez.' },
+        { pieza: 'uservec', texto: 'Guarda los registros del programa y pone la pila y el mapa del núcleo.' },
+        { pieza: 'usertrap', texto: 'Lee el motivo. Es un 8, así que es una petición.' },
+        {
+          pieza: 'trapframe',
+          texto: 'La dirección de vuelta se guarda aquí, junto a los registros, y se le suman 4.',
+        },
+        {
+          pieza: 'syscall',
+          texto: 'Busca el número en su tabla, llama a la función y deja la respuesta en el hueco de `a0`.',
+        },
+        {
+          pieza: 'preparar-vuelta',
+          texto: 'La puerta queda lista, y la dirección de vuelta, otra vez en `sepc`.',
+        },
         {
           pieza: 'userret',
           texto:
@@ -545,12 +629,17 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'fallo',
-          texto: 'Lee una dirección de memoria que pidió, y que el núcleo todavía no le ha dado.',
+          texto:
+            'Lee una dirección de memoria que pidió con `SBRK_LAZY` y que el núcleo todavía no le ha dado.',
         },
         { pieza: 'sepc', texto: 'El procesador apunta la dirección de la lectura.' },
         { pieza: 'scause', texto: 'El motivo es un 13.' },
         { pieza: 'uservec', texto: 'La puerta es la misma, y los registros se guardan igual.' },
-        { pieza: 'usertrap', texto: 'Lee el 13 y no toca la dirección de vuelta.' },
+        {
+          pieza: 'usertrap',
+          texto:
+            'Guarda la dirección de vuelta sin sumarle nada. Mira el motivo, que es un 13, y llama a `vmfault`.',
+        },
         { pieza: 'vmfault', texto: 'Busca una página libre y la pone donde el programa la esperaba.' },
         {
           pieza: 'userret',
@@ -581,15 +670,26 @@ const lamina: Lamina = {
         { pieza: 'sepc', texto: 'Apunta la dirección de la suma, que aún no se ha hecho.' },
         { pieza: 'scause', texto: 'El motivo es un 5, con el bit de interrupción a 1.' },
         { pieza: 'uservec', texto: 'Se entra por la misma puerta.' },
-        { pieza: 'usertrap', texto: 'Ve el bit de interrupción y pregunta de quién ha sido.' },
+        {
+          pieza: 'usertrap',
+          texto: 'Guarda la dirección de vuelta. No es un 8, así que pregunta si ha sido un aparato.',
+        },
         {
           pieza: 'devintr',
           texto: 'Ha sido el reloj, así que el núcleo puede darle ahora el procesador a otro programa.',
         },
         {
-          pieza: 'userret',
+          pieza: 'trapframe',
           texto:
-            'Antes o después le vuelve a tocar a este. Se hace la suma, con todos los registros como estaban.',
+            'Cuando el otro entre en el núcleo pisará `sepc`. La dirección de este sigue aquí, porque cada proceso tiene su trapframe.',
+        },
+        {
+          pieza: 'preparar-vuelta',
+          texto: 'Antes o después le vuelve a tocar, y su dirección vuelve a `sepc`.',
+        },
+        {
+          pieza: 'userret',
+          texto: 'Se hace la suma, con todos los registros como estaban.',
         },
       ],
     },

@@ -71,6 +71,7 @@ type Marco = (typeof MARCOS)[keyof typeof MARCOS];
 
 function marco({ id, en, texto }: Marco, luz?: number): Solido {
   const esUnDato = texto.length === 1;
+  const estaLibre = id === MARCOS.libre.id;
   return {
     id,
     pieza: id,
@@ -78,15 +79,16 @@ function marco({ id, en, texto }: Marco, luz?: number): Solido {
     en,
     mide: MARCO,
     material: 'silicio',
-    tono: id === MARCOS.libre.id ? -0.5 : 0.3,
+    // Los que tienen algo, claros, y el libre, apagado.
+    tono: estaLibre ? -0.5 : 0.9,
     ...(luz === undefined ? {} : { luz }),
     impresos: [
       {
         texto,
         en: esUnDato ? [-0.9, 0.2] : [0, 0.9],
-        cuerpo: esUnDato ? 1.8 : 0.8,
+        cuerpo: esUnDato ? 1.8 : 0.88,
         letra: 'codigo',
-        tinta: luz === undefined ? 'claro' : 'tinta',
+        tinta: estaLibre ? 'claro' : 'tinta',
       },
     ],
   };
@@ -154,7 +156,7 @@ function tabla(quien: Quien): readonly Solido[] {
       giro: DE_PIE,
       material: 'papel',
       tono: cual === 'marco' ? 0.7 : -0.1,
-      impresos: impreso(texto, cual === 'marco' ? 0.62 : 0.95),
+      impresos: impreso(texto, cual === 'marco' ? 0.76 : 0.95),
     };
   };
   const sale = (alto: number): V3 => [x - fuera * 5.2, alto, 3.7];
@@ -178,12 +180,12 @@ function tabla(quien: Quien): readonly Solido[] {
       giro: DE_PIE,
       material: 'papel',
       tono: id === 'linea-vacia' ? -0.5 : 0.2,
-      impresos: impreso(texto, 0.92, [fuera * 2.35, 0]),
+      impresos: impreso(texto, 0.88, [fuera * 2.5, 0]),
     })),
     ...LINEAS.flatMap(({ id, permisos }) =>
       permisos === null
         ? []
-        : [campo(id, 'permisos', 1.55, 2.3, permisos[quien]), campo(id, 'marco', 3.95, 2.3, 'marco')],
+        : [campo(id, 'permisos', 1.25, 2.2, permisos[quien]), campo(id, 'marco', 3.8, 2.7, 'marco')],
     ),
     hilo(`${nombre}/hilo-codigo`, `${nombre}/linea-codigo`, sale(8), encimaDe(MARCOS.codigo)),
     hilo(`${nombre}/hilo-x`, `${nombre}/linea-x/marco`, sale(11.5), encimaDe(deX(quien))),
@@ -288,7 +290,7 @@ function loQueCambia({ pieza, turno, lee }: Momento, enReposo: boolean): readonl
   const { pagina, posicion } = LEE[lee];
   /** Encendido, lo que se está leyendo. En reposo, las dos `x`, que es lo que hay que ver. */
   const luzDeX = (quien: Quien): number => (enReposo || (lee === 'x' && quien === turno) ? 1 : 0.2);
-  const placa = (id: string, en: V3, ancho: number, texto: string, tono: number, lado: number): Solido => ({
+  const placa = (id: string, en: V3, ancho: number, texto: string, tono: number): Solido => ({
     id,
     pieza: id,
     forma: 'caja',
@@ -297,13 +299,13 @@ function loQueCambia({ pieza, turno, lee }: Momento, enReposo: boolean): readonl
     giro: DE_PIE,
     material: 'papel',
     tono,
-    aparte: [lado, 0, 2.4],
+    aparte: [0, 0, 1.6],
     turno: 0.66,
     impresos: impreso(texto, 0.85),
   });
   return [
-    placa('mmu/numero-de-pagina', [-1.5, 13.2, 3.4], 5.2, pagina, 0.2, -0.4),
-    placa('mmu/posicion', [2.75, 13.2, 3.4], 2.7, posicion, -0.3, 0.4),
+    placa('mmu/numero-de-pagina', [-1.5, 13.2, 3.4], 5.2, pagina, 0.2),
+    placa('mmu/posicion', [2.75, 13.2, 3.4], 2.7, posicion, -0.3),
     {
       id: 'mmu/raiz',
       pieza: 'mmu/raiz',
@@ -346,7 +348,7 @@ function loQueCambia({ pieza, turno, lee }: Momento, enReposo: boolean): readonl
 export function montaje(estado: Estado): Montaje {
   return {
     metros: 0.01,
-    pose: { mira: [0, 13.6, 5], distancia: 88, grados: -12, altura: 18 },
+    pose: { mira: [0, 13.6, 5], distancia: 88, grados: -6, altura: 18 },
     solidos: [...QUIETOS, ...loQueCambia(momento(estado), estado.paso === null)],
   };
 }
@@ -356,7 +358,7 @@ export function montaje(estado: Estado): Montaje {
  * en reposo, la mitad del padre.
  */
 export function poseEstrecha(estado: Estado): Pose {
-  if (estado.paso === null) return { mira: [-10, 13, 4], distancia: 46, grados: -8, altura: 16 };
+  if (estado.paso === null) return { mira: [-11.5, 13, 4], distancia: 50, grados: -8, altura: 16 };
   const { pieza, turno } = momento(estado);
   const [x, y, z] = sitio(pieza, turno);
   return { mira: [x * 0.85, Math.max(6, y), z], distancia: 36, grados: -8, altura: 16 };

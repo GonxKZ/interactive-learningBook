@@ -10,12 +10,14 @@ int main(void) {
         close(t[0]);
         close(t[1]);
         execlp("printf", "printf", "uno\ndos\n", nullptr);
+        _exit(127);
     }
     if (fork() == 0) {          // wc -l
         dup2(t[0], 0);
         close(t[0]);
         close(t[1]);
         execlp("wc", "wc", "-l", nullptr);
+        _exit(127);
     }
     close(t[0]);
     close(t[1]);

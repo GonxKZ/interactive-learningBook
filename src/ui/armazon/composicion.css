@@ -365,6 +365,63 @@
     }
   }
 
+  /* Con la ventana baja, más junto y con letra menor: la portadilla es una sola página. */
+  @media (max-height: 52rem) {
+    .portadilla__trama {
+      flex-basis: 1rem;
+      margin-block-start: calc(var(--renglon) / 2);
+    }
+
+    .portadilla__numero {
+      margin-block-start: calc(var(--renglon) * 0.75);
+      font-size: 2.4em;
+    }
+
+    .portadilla h1 {
+      font-size: clamp(1.6em, calc(0.09 * var(--caja-ancho)), 2.4em);
+    }
+
+    .portadilla__antes {
+      margin-block-start: calc(var(--renglon) * 0.6);
+    }
+  }
+
+  @media (max-height: 36rem) {
+    .portadilla__trama {
+      flex-basis: 0.5rem;
+    }
+
+    .portadilla__testigo {
+      flex-basis: 1.5rem;
+      margin-block: calc(var(--renglon) / 2);
+    }
+
+    .portadilla__numero {
+      margin-block-start: calc(var(--renglon) / 3);
+      font-size: 1.5em;
+    }
+
+    .portadilla h1 {
+      font-size: 1.45em;
+    }
+
+    .portadilla__pregunta {
+      margin-block-start: calc(var(--renglon) / 3);
+      font-size: 1.05em;
+    }
+
+    .portadilla__antes {
+      margin-block-start: calc(var(--renglon) / 3);
+      font-size: 0.8em;
+    }
+  }
+
+  @media (max-height: 24rem) {
+    .portadilla {
+      font-size: 0.86em;
+    }
+  }
+
   /* La primera letra del capítulo, a tres renglones. */
   @supports (initial-letter: 3) {
     .guion + p::first-letter {
@@ -404,6 +461,21 @@
   }
 
   /* — Los índices, que también son páginas ———————————————————————————————— */
+  /* Qué trae un volumen, encima de sus capítulos. */
+  .presentacion {
+    margin-block-end: calc(1.5 * var(--renglon));
+  }
+
+  .presentacion p {
+    margin: 0;
+  }
+
+  .presentacion .presentacion__cuantos {
+    margin-block-start: calc(var(--renglon) / 2);
+    color: var(--tinta-secundaria);
+    font-size: 0.86em;
+  }
+
   .temario {
     margin: 0;
     padding: 0;

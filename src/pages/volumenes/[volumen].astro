@@ -42,14 +42,16 @@ const [nombre = ficha.titulo, trae = ''] = ficha.titulo.split(/:\s*/u, 2);
       </p>
       <h1>{nombre}</h1>
       {trae !== '' && <p class="portadilla__pregunta">{`${trae[0]?.toUpperCase()}${trae.slice(1)}`}</p>}
-      <p class="portadilla__antes">{ficha.resumen}</p>
+    </header>
+    <div class="presentacion">
+      <p>{ficha.resumen}</p>
       {escritos < ficha.capitulos.length && (
-        <p class="portadilla__antes">
+        <p class="presentacion__cuantos">
           Hay {escritos === 1 ? '1 capítulo escrito' : `${escritos} capítulos escritos`} de{' '}
           {ficha.capitulos.length}. Los que faltan no tienen enlace.
         </p>
       )}
-    </header>
+    </div>
     <ol class="temario">
       {ficha.capitulos.map((capitulo) => (
         <li data-pendiente={capitulo.escrito ? undefined : ''}>

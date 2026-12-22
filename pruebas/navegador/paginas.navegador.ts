@@ -89,7 +89,13 @@ const medir = (page: Page, abrir: boolean): Promise<Medida> =>
   }, abrir);
 
 test('las portadas del índice y de cada volumen caben en su página', async ({ page }) => {
-  for (const ventana of VENTANAS) {
+  // 1366 × 641 es lo que deja libre el navegador en un portátil corriente.
+  for (const ventana of [
+    ...VENTANAS,
+    { width: 1366, height: 641 },
+    { width: 1440, height: 900 },
+    { width: 375, height: 667 },
+  ]) {
     await page.setViewportSize(ventana);
     for (const ruta of ['/volumenes/', ...VOLUMENES.map((numero) => `/volumenes/${numero}/`)]) {
       await page.goto(servidor.origen + ruta);

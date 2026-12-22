@@ -10,6 +10,7 @@ import { Aspa } from '../libro/papel/Casilla.tsx';
 import { Marcado } from '../texto/Marcado.tsx';
 import type { RespuestaDeEscena } from './Apuesta.tsx';
 import { repartir, SIN_ATENCION } from './atributos.ts';
+import { enElPaso } from './Lienzos.tsx';
 import { hastaElHorizonte, resultadoDeApuesta, rotuloDePaso, SIN_EMPEZAR } from './textos.ts';
 import type { Dibujo, VistaRegistrada } from './vista.ts';
 
@@ -73,7 +74,7 @@ function DeEscena<Configuracion, Estado, Accion, Suceso>({
                   return (
                     <div key={cual} className="banco__historia">
                       {rotulos !== undefined && <p className="banco__rotulo">{rotulos[cual]}</p>}
-                      <div className="banco__dibujo">
+                      <div className="banco__dibujo" style={enElPaso(instante.paso)}>
                         <Vista
                           estado={instante.estado}
                           configuracion={instante.configuracion}

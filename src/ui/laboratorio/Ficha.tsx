@@ -11,6 +11,7 @@ import { FICHAS_EPISTEMICAS } from '#dominio/epistemologia/categoria.ts';
 import type { Motor } from '#dominio/laboratorios/nucleo/motor.ts';
 import { Nota } from '../libro/papel/Nota.tsx';
 import { Marcado } from '../texto/Marcado.tsx';
+import { sinMarcas } from './atributos.ts';
 
 /** Lo que cabe en una cara sin que la nota tape media lámina. */
 const PARTES_POR_CARA = 6;
@@ -69,6 +70,7 @@ export function Ficha<Configuracion, Estado, Accion, Suceso>({
     return (
       <Nota
         ref={ref}
+        nombre="Ahora no existe"
         alQuitar={alCerrar}
         caras={[
           <div key="no-esta" className="ficha">
@@ -122,7 +124,7 @@ export function Ficha<Configuracion, Estado, Accion, Suceso>({
     </div>
   );
 
-  const caras = [
+  const deLaPieza = [
     cara(
       'que-es',
       <>
@@ -201,38 +203,49 @@ export function Ficha<Configuracion, Estado, Accion, Suceso>({
         </>,
       ),
     ),
-    ...enGrupos(vinculos, RELACIONES_POR_CARA).map((grupo, lugar) =>
-      cara(
-        `relaciones-${lugar}`,
-        <ul className="ficha__lista">
-          {grupo.map((vinculo) => (
-            <li
-              key={`${vinculo.sentido} ${vinculo.otra} ${vinculo.relacion.tipo} ${vinculo.relacion.matiz ?? ''}`}
-              data-encendida={vinculo.otra === resaltada ? '' : undefined}
-            >
-              <span className="ficha__quien">
-                {verbo(vinculo, matices)}{' '}
-                {vinculo.relacion.enLamina !== undefined ? (
-                  <a
-                    href={direccionDe(
-                      `pieza:${vinculo.relacion.enLamina}#${vinculo.otra}`,
-                      import.meta.env.BASE_URL,
-                    )}
-                  >
-                    la pieza de otra lámina
-                  </a>
-                ) : (
-                  enlace(vinculo.otra, vinculo.nombre ?? vinculo.otra)
-                )}
-              </span>{' '}
-              <Marcado texto={vinculo.relacion.explicacion} />
-            </li>
-          ))}
-        </ul>,
-      ),
-    ),
-    ...(padre === null ? [] : [cara('padre', <p>Es parte de {enlace(padre.id, padre.nombre)}</p>)]),
   ];
+  const deSusRelaciones = enGrupos(vinculos, RELACIONES_POR_CARA).map((grupo, lugar) =>
+    cara(
+      `relaciones-${lugar}`,
+      <ul className="ficha__lista">
+        {grupo.map((vinculo) => (
+          <li
+            key={`${vinculo.sentido} ${vinculo.otra} ${vinculo.relacion.tipo} ${vinculo.relacion.matiz ?? ''}`}
+            data-encendida={vinculo.otra === resaltada ? '' : undefined}
+          >
+            <span className="ficha__quien">
+              {verbo(vinculo, matices)}{' '}
+              {vinculo.relacion.enLamina !== undefined ? (
+                <a
+                  href={direccionDe(
+                    `pieza:${vinculo.relacion.enLamina}#${vinculo.otra}`,
+                    import.meta.env.BASE_URL,
+                  )}
+                >
+                  la pieza de otra lámina
+                </a>
+              ) : (
+                enlace(vinculo.otra, vinculo.nombre ?? vinculo.otra)
+              )}
+            </span>{' '}
+            <Marcado texto={vinculo.relacion.explicacion} />
+          </li>
+        ))}
+      </ul>,
+    ),
+  );
+  const deQuienEs =
+    padre === null ? [] : [cara('padre', <p>Es parte de {enlace(padre.id, padre.nombre)}</p>)];
+  // Si se ha tocado una flecha, lo que se quiere leer es esa relación.
+  const laTocada = vinculos.findIndex(({ otra: extremo }) => extremo === resaltada);
 
-  return <Nota ref={ref} caras={caras} alQuitar={alCerrar} />;
+  return (
+    <Nota
+      ref={ref}
+      nombre={sinMarcas(pieza.nombre)}
+      caras={[...deLaPieza, ...deSusRelaciones, ...deQuienEs]}
+      primera={laTocada === -1 ? 0 : deLaPieza.length + Math.floor(laTocada / RELACIONES_POR_CARA)}
+      alQuitar={alCerrar}
+    />
+  );
 }

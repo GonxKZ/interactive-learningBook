@@ -449,6 +449,13 @@ const lamina: Lamina = {
       explicacion: 'De él salen los bloques, las páginas y el tiempo.',
     },
     {
+      tipo: 'necesita',
+      desde: 'exo-biblioteca',
+      hacia: 'exo-nucleo',
+      explicacion:
+        'Le pide bloques y páginas por su número. Convertirlos en archivos y en memoria es cosa de ella.',
+    },
+    {
       tipo: 'controla',
       desde: 'exo-archivos',
       hacia: 'exo-comprobar',

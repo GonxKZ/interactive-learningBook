@@ -66,14 +66,14 @@ describe('las preguntas', () => {
     [
       'leer-lo-borrado',
       'Sí, si otro lo saca y lo libera entre medias',
-      'Pasa en 2 de los 6 finales posibles.',
+      'viene después de mirar qué hay detrás',
     ],
     [
       'todo-parece-igual',
       'No, encuentra la misma dirección y acierta',
       'deja en la cabeza B, que ya está liberado',
     ],
-    ['un-numero-de-mas', 'Solo con el contador', 'Al final quedan 3.'],
+    ['un-numero-de-mas', 'Solo con el contador', 'Lo que queda guardado es 3. Con otro reparto'],
     ['estoy-mirando-esto', 'Otra dirección', 'Le dan D.'],
     [
       'cuando-todos-hayan-pasado',
@@ -83,7 +83,7 @@ describe('las preguntas', () => {
     [
       'un-lector-dormido',
       'Con épocas los cuatro, y con punteros de peligro uno',
-      'Con épocas esperan 4 y con punteros de peligro, 1.',
+      'Con épocas esperan 4 y con punteros de peligro, 1. El hilo dormido no dice qué mira, solo que está dentro, y la época se queda en la 1.',
     ],
   ])('%s', (id, opcion, frase) => {
     const respuesta = responder(id);

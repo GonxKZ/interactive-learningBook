@@ -149,8 +149,8 @@ export const escenas: readonly [Escena, ...Escena[]] = [
       ],
       segun: 'todas-las-historias',
       correcta: (finales) => (finales.some(({ estado }) => estado.rotura !== null) ? 1 : 0),
-      explicacion: (finales) =>
-        `Pasa en ${finales.filter(({ estado }) => estado.rotura !== null).length} de los ${finales.length} finales posibles. Tener la dirección no impide que otro libere el nodo. El CAS se habría dado cuenta de que la cabeza ha cambiado, pero viene después de mirar qué hay detrás.`,
+      explicacion: () =>
+        'Tener la dirección no impide que otro libere el nodo. El CAS se habría dado cuenta de que la cabeza ha cambiado, pero viene después de mirar qué hay detrás. En un programa de verdad puede tardar mucho en verse, porque entre leer la cabeza y mirar detrás hay un par de instrucciones, y el otro hilo tiene que sacar y liberar justo ahí. Por eso cuesta tanto encontrarlo.',
     },
   },
   {
@@ -193,7 +193,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
         return cabezaPerdida(sinContar.estado) ? 0 : 1;
       },
       explicacion: ([contando]) =>
-        `La cabeza vuelve a tener la misma dirección, pero con otro número, y el CAS falla. Al final quedan ${lista(contenido(contando.estado))}. El hilo ha leído un nodo que ya estaba liberado, y eso solo se puede permitir porque aquí los nodos no vuelven nunca al sistema.`,
+        `La cabeza vuelve a tener la misma dirección, pero con otro número, y el CAS falla. Lo que queda guardado es ${lista(contenido(contando.estado))}. Con otro reparto, el hilo puede mirar detrás de un nodo ya liberado, y eso solo se puede permitir porque aquí los nodos no vuelven nunca al sistema.`,
     },
   },
   {
@@ -271,7 +271,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
         return 1;
       },
       explicacion: ([epocas, peligro]) =>
-        `Con épocas esperan ${epocas.estado.retirados.length} y con punteros de peligro, ${peligro.estado.retirados.length}. El hilo dormido no dice qué mira, solo que está dentro, y la época no avanza. Con punteros de peligro ha dicho cuál es el suyo, y los demás se liberan. A cambio, cada lectura tiene que anotar y volver a comprobar.`,
+        `Con épocas esperan ${epocas.estado.retirados.length} y con punteros de peligro, ${peligro.estado.retirados.length}. El hilo dormido no dice qué mira, solo que está dentro, y la época se queda en la ${epocas.estado.epoca}. Con punteros de peligro ha dicho cuál es el suyo, y los demás se liberan. A cambio, cada lectura tiene que anotar y volver a comprobar.`,
     },
   },
   {

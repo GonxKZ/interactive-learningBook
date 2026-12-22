@@ -15,7 +15,7 @@ const memoria: readonly Pieza[] = [
     ingles: 'storage',
     categoria: 'norma',
     termino: 'almacenamiento',
-    queEs: 'Veinticuatro bytes seguidos de la memoria de un programa. Cada casilla tiene su dirección.',
+    queEs: 'Diecinueve bytes seguidos de la memoria de un programa. Cada casilla tiene su dirección.',
     porQue: 'Un valor que hay que recordar tiene que estar en algún sitio.',
     sinElla: 'No habría dónde guardar nada, y cada resultado se perdería al terminar la cuenta.',
     detalle: [
@@ -29,10 +29,10 @@ const memoria: readonly Pieza[] = [
     padre: 'almacenamiento',
     nombre: 'Un sitio sin objeto',
     categoria: 'norma',
-    queEs: 'Ocho bytes en los que ahora mismo no hay ningún objeto de C++.',
+    queEs: 'Tres bytes en los que ahora mismo no hay ningún objeto de C++.',
     porQue:
       'El sitio puede estar antes que el objeto y quedarse después de él. Un vector tiene sitio así reservado.',
-    familia: { cuantas: 8, seDistinguenPor: 'su dirección' },
+    familia: { cuantas: 3, seDistinguenPor: 'su dirección' },
     detalle: [
       'En ellos hay bits, los que quedaron de otra cosa. Leerlos sin haber escrito antes no tiene sentido.',
       'Para la norma de C, un sitio reservado ya es un objeto. C++ espera a que se cree.',

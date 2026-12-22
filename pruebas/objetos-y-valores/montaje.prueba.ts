@@ -121,6 +121,17 @@ it('al soltarla, los bytes y los bits se levantan de su bandeja, y las plantilla
 });
 
 describe('las casillas', () => {
+  it('son las que dice la lámina', () => {
+    const tira = lamina.piezas.find(({ id }) => id === 'almacenamiento');
+    expect([CASILLAS, tira?.queEs.split(' ')[0]]).toEqual([19, 'Diecinueve']);
+  });
+
+  it('las libres son tantas como dice su pieza', () => {
+    const libre = lamina.piezas.find(({ id }) => id === 'libre');
+    const dibujadas = montaje(INICIAL).solidos.filter(({ pieza }) => pieza === 'libre').length;
+    expect([libre?.familia?.cuantas, libre?.queEs.split(' ')[0]]).toEqual([dibujadas, 'Tres']);
+  });
+
   const impreso = (estado: Estado, byte: number): string | undefined => {
     const casilla = montaje(estado).solidos.find(({ id }) => id === `byte-${String(byte)}`);
     return casilla?.impresos?.map(({ texto }) => texto).join('');

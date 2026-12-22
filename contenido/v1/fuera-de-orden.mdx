@@ -262,7 +262,9 @@ La otra versión es casi igual, pero su lectura usa el `rcx` de la vuelta anteri
 
 Zen 4 no espera. Aquí apuesta a que no van a chocar, lee y sigue. Los diez ciclos son los que piden diez multiplicaciones a un solo multiplicador. La segunda fila dice lo que habría costado ser prudente.
 
-Es una apuesta, como la de los saltos, y puede salir mal. Si al conocerse la dirección resulta que era la misma, hay que tirar la lectura con todo lo que se calculó a partir de ella y volver a empezar. Por eso hay núcleos que apuntan qué lecturas chocaron otras veces, y a esas las hacen esperar <F id="mutlu-eth-2022-lec16b-ooo-ldst" en="diaps. 5 y 7" />. En los manuales y en el laboratorio las lecturas se llaman cargas (*loads*) y las escrituras, almacenamientos (*stores*).
+Es una apuesta, como la de los saltos, y puede salir mal. Si al conocerse la dirección resulta que era la misma, hay que tirar la lectura con todo lo que se calculó a partir de ella y volver a empezar. Por eso hay núcleos que apuntan qué lecturas chocaron otras veces, y a esas las hacen esperar <F id="mutlu-eth-2022-lec16b-ooo-ldst" en="diaps. 5 y 7" />. <Epi c="observacion">Zen 4 también aprende cuáles chocan.</Epi> La tercera fila es la primera versión, pero escribiendo justo en el sitio que se lee. Choca en todas las vueltas y tarda 30 ciclos, los de las diez multiplicaciones en fila. Si el núcleo apostara cada vez y perdiera, habría que sumarles lo que cuesta tirar y repetir.
+
+En los manuales y en el laboratorio las lecturas se llaman cargas (*loads*) y las escrituras, almacenamientos (*stores*).
 
 Para vigilarlo, Zen 4 lleva dos listas. En una hay sitio para 88 lecturas terminadas y 48 sin terminar, y en la otra, para 64 escrituras que todavía no han llegado a la caché <F id="amd-2023-sog-zen4-57647" en="§2.12, pág. 39" />. Cada lectura, al conocer su dirección, busca en la lista de escrituras. Si encuentra una más antigua que contiene todos los bytes que quiere, se lleva el dato de allí, sin esperar a que pase por la caché. Es el adelanto de una escritura a una lectura, *store-to-load forwarding*.
 

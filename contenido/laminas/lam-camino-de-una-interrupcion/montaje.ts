@@ -27,6 +27,17 @@ export interface EstadoDelCamino {
   readonly marcos: number;
 }
 
+/**
+ * Hasta dónde ha llegado un aviso o una entrada que se cuenta en varios pasos. Las reglas la dan hecha de una vez, y el
+ * dibujo enseña solo lo que ya se ha contado: la bandera, el cable y el bit pendiente, sin pedir paso todavía; o el
+ * marco, la casilla que se lee y el número que queda en LR, con el manejador sin empezar.
+ */
+export type Parte = 'bandera' | 'cable' | 'apuntada' | 'marco' | 'casilla' | 'lr';
+
+export interface Momento extends EstadoDelCamino {
+  readonly parte?: Parte;
+}
+
 export const EN_CALMA: EstadoDelCamino = {
   banderas: [],
   pendientes: [],
@@ -92,52 +103,126 @@ export function salir(estado: EstadoDelCamino): EstadoDelCamino {
     : { ...fuera, pendientes: sin(fuera.pendientes, siguiente), activas: [...fuera.activas, siguiente] };
 }
 
-type Paso = (estado: EstadoDelCamino) => EstadoDelCamino;
+type Paso = (estado: EstadoDelCamino) => Momento;
 const igual: Paso = (estado) => estado;
-const llega = (fuente: Fuente): Paso => {
-  return (estado) => avisar(estado, fuente);
-};
 const puerta = (primask: 0 | 1): Paso => {
   return (estado) => ({ ...estado, primask });
 };
+const llega = (fuente: Fuente, parte?: Parte): Paso => {
+  return (estado) => hasta(avisar(estado, fuente), parte);
+};
+const hasta = (estado: EstadoDelCamino, parte?: Parte): Momento =>
+  parte === undefined ? estado : { ...estado, parte };
 
-const contar = (pasos: readonly Paso[], desde = EN_CALMA): readonly EstadoDelCamino[] => {
-  const estados: EstadoDelCamino[] = [];
-  for (const paso of pasos) estados.push(paso(estados.at(-1) ?? desde));
-  return estados;
+/** La misma entrada, contada en tantos pasos como partes. */
+const porPartes = (accion: Paso, partes: readonly Parte[]): readonly Paso[] =>
+  partes.map((parte, i) => (estado) => hasta(i === 0 ? accion(estado) : estado, parte));
+
+const contar = (pasos: readonly Paso[], desde = EN_CALMA): readonly Momento[] => {
+  const momentos: Momento[] = [];
+  let estado = desde;
+  for (const paso of pasos) {
+    const { parte, ...queda } = paso(estado);
+    estado = queda;
+    momentos.push(hasta(queda, parte));
+  }
+  return momentos;
 };
 
 /** Cómo está todo en cada paso de los recorridos de la lámina, con el mismo nombre y los mismos pasos. */
-export const HISTORIAS: Readonly<Record<string, readonly EstadoDelCamino[]>> = {
+export const HISTORIAS: Readonly<Record<string, readonly Momento[]>> = {
   'una-sola': contar([
-    llega('letra'),
-    ...[igual, igual, igual, igual, igual],
-    entrar,
+    ...porPartes(llega('letra'), ['bandera', 'cable', 'apuntada', 'apuntada']),
     ...[igual, igual],
+    ...porPartes(entrar, ['marco', 'casilla', 'lr']),
     atender,
     igual,
     salir,
     igual,
   ]),
   'otra-mas-urgente': contar(
-    [igual, llega('letra'), igual, entrar, igual, atender, salir, salir],
+    [igual, llega('letra'), igual, ...porPartes(entrar, ['marco', 'lr']), atender, salir, salir],
     atender(entrar(avisar(EN_CALMA, 'boton'))),
   ),
   'dos-seguidas': contar(
-    [igual, llega('boton'), igual, igual, salir, igual, atender, salir],
+    [
+      igual,
+      llega('boton', 'bandera'),
+      igual,
+      igual,
+      ...porPartes(salir, ['marco', 'casilla']),
+      atender,
+      salir,
+    ],
     atender(entrar(avisar(EN_CALMA, 'letra'))),
   ),
-  'puerta-cerrada': contar([puerta(1), llega('letra'), igual, igual, puerta(0), entrar]),
+  'puerta-cerrada': contar([puerta(1), llega('letra', 'bandera'), igual, igual, puerta(0), entrar]),
 };
+
+/** El montaje cuando nadie ha pedido nada. */
+export const INICIAL: Momento = EN_CALMA;
+
+/** Lo que enseña el dibujo en un momento, quitando lo que todavía no se ha contado. */
+interface Visto {
+  /** Las banderas cuya petición ha salido por el cable. */
+  readonly salen: readonly Fuente[];
+  readonly pendientes: readonly Fuente[];
+  /** Los manejadores que están en la mesa. */
+  readonly enLaMesa: readonly Fuente[];
+  /** Si el de arriba está corriendo. A mitad de una entrada no corre nadie. */
+  readonly corre: boolean;
+  /** De quién es la casilla que se ha leído de la tabla. */
+  readonly leida: Fuente | null;
+  /** Cuántos manejadores hay empezados según el número que lleva LR. */
+  readonly enLr: number;
+  readonly pide: boolean;
+}
+
+export function loQueSeVe({ parte, ...estado }: Momento): Visto {
+  const { banderas, pendientes, activas } = estado;
+  const ultima = activas.at(-1);
+  const sinLaUltima = pendientes.filter((una) => una !== banderas.at(-1));
+  const entero: Visto = {
+    salen: banderas,
+    pendientes,
+    enLaMesa: activas,
+    corre: true,
+    leida: ultima ?? null,
+    enLr: activas.length,
+    pide: laQueToca(estado) !== null,
+  };
+  if (parte === undefined) return entero;
+  switch (parte) {
+    case 'bandera':
+      return { ...entero, salen: banderas.slice(0, -1), pendientes: sinLaUltima, pide: false };
+    case 'cable':
+      return { ...entero, pendientes: sinLaUltima, pide: false };
+    case 'apuntada':
+      return { ...entero, pide: false };
+    case 'marco':
+    case 'casilla':
+    case 'lr':
+      return {
+        ...entero,
+        // El bit se apaga cuando el manejador empieza.
+        pendientes: ultima === undefined ? pendientes : con(pendientes, ultima),
+        enLaMesa: activas.slice(0, -1),
+        corre: false,
+        leida: parte === 'marco' ? null : entero.leida,
+        enLr: activas.length - (parte === 'lr' ? 0 : 1),
+        pide: false,
+      };
+  }
+}
 
 /* ---- El chip. Todo está apoyado en el silicio ---- */
 
 const SUELO = 0.6;
 const CARTON = 0.3;
 /** Dónde cae la primera hoja de la mesa del procesador. A su derecha queda sitio para LR. */
-const MESA: V3 = [9, SUELO + 0.8, -1.15];
-/** Cada hoja que se pone encima cae un poco más adelante, y así se lee el nombre de la de debajo. */
-const enLaMesa = (altura: number): V3 => [MESA[0], MESA[1] + altura * 0.25, MESA[2] + altura * 1.15];
+const MESA: V3 = [9, SUELO + 0.8, 1.3];
+/** Cada hoja que se pone encima cae un poco más atrás, y así se lee el nombre de la de debajo, que va en su borde. */
+const enLaMesa = (altura: number): V3 => [MESA[0], MESA[1] + altura * 0.25, MESA[2] - altura * 1.3];
 const PILA: readonly [x: number, z: number] = [18, -7];
 const CASILLA = 0.32;
 
@@ -217,10 +302,14 @@ function bits(id: string, pieza: string, z: number, encendidas: readonly Fuente[
 
 const PENDIENTES_Z = -4.6;
 
-function delPeriferico(estado: EstadoDelCamino, fuente: Fuente): readonly Solido[] {
+function delPeriferico(
+  banderas: readonly Fuente[],
+  salen: readonly Fuente[],
+  fuente: Fuente,
+): readonly Solido[] {
   const [x, z] = LUGAR[fuente];
   const [xBit, zBit] = sitioDelBit(NUMERO[fuente]);
-  const pide = estado.banderas.includes(fuente);
+  const levantada = banderas.includes(fuente);
   const pieza = fuente === 'letra' ? 'bandera' : 'boton';
   return [
     {
@@ -237,10 +326,10 @@ function delPeriferico(estado: EstadoDelCamino, fuente: Fuente): readonly Solido
       id: `bandera-${fuente}`,
       pieza,
       forma: 'caja',
-      en: [x - 1.1, SUELO + CARTON + (pide ? 2 : 0.2), z - 1],
+      en: [x - 1.1, SUELO + CARTON + (levantada ? 2 : 0.2), z - 1],
       mide: [1.6, 0.9, 0.08],
       material: 'papel',
-      luz: pide ? 1 : 0,
+      luz: levantada ? 1 : 0,
       aparte: [0, 3, 0],
       turno: 0,
     },
@@ -253,7 +342,7 @@ function delPeriferico(estado: EstadoDelCamino, fuente: Fuente): readonly Solido
       radio: 0.07,
       arco: 1.6,
       material: 'cobre',
-      luz: pide ? 1 : 0,
+      luz: salen.includes(fuente) ? 1 : 0,
       aparte: [0, 3, 0],
       turno: 0.1,
     },
@@ -299,28 +388,37 @@ const TAPA: Solido = {
 
 /** Las hojas, en su sitio cuando no corren y sobre la mesa cuando les toca. */
 type Hoja = 'programa' | Fuente;
+const GROSOR_DE_HOJA = 0.12;
 const HOJAS: Readonly<Record<Hoja, { readonly pieza: string; readonly rotulo: string; readonly en: V3 }>> = {
   programa: { pieza: 'programa', rotulo: 'main', en: [9, SUELO, 9] },
   letra: { pieza: 'manejador', rotulo: 'USART1_IRQHandler', en: [1, SUELO, 9] },
   boton: { pieza: 'otro-manejador', rotulo: 'EXTI0_IRQHandler', en: [-7, SUELO, 9] },
 };
 
-/** Quién está en la mesa, de abajo arriba: el programa y los manejadores que se han ido poniendo encima. */
-function hojas({ activas }: EstadoDelCamino): readonly Solido[] {
-  const puestas: readonly Hoja[] = ['programa', ...activas];
+/** De abajo arriba: el programa y los manejadores que se han ido poniendo encima. */
+const enOrden = ({ enLaMesa }: Visto): readonly Hoja[] => ['programa', ...enLaMesa];
+const alturaDe = (hoja: Hoja, visto: Visto): number => enOrden(visto).indexOf(hoja);
+const TURNO_DE_LAS_HOJAS = 0.5;
+/** Las de la mesa se separan entre ellas. La que espera en su sitio sube menos. */
+const subeLaHoja = (altura: number): V3 => [0, altura === -1 ? 4 : 5.5 + altura * 1.5, 0];
+const enSuSitio = (hoja: Hoja, visto: Visto): V3 => {
+  const altura = alturaDe(hoja, visto);
+  return altura === -1 ? HOJAS[hoja].en : enLaMesa(altura);
+};
+
+function hojas(visto: Visto): readonly Solido[] {
   return (['programa', 'letra', 'boton'] as const).map((hoja) => {
-    const { pieza, rotulo, en } = HOJAS[hoja];
-    const altura = puestas.indexOf(hoja);
+    const { pieza, rotulo } = HOJAS[hoja];
     return {
       id: `hoja-${hoja}`,
       pieza,
       forma: 'caja',
-      en: altura === -1 ? en : enLaMesa(altura),
-      mide: [7, 0.12, 4.6],
+      en: enSuSitio(hoja, visto),
+      mide: [7, GROSOR_DE_HOJA, 4.6],
       material: 'papel',
-      luz: hoja === puestas.at(-1) ? 0.6 : 0,
-      aparte: [0, 4 + Math.max(altura, 0) * 1.5, 0],
-      turno: 0.5,
+      luz: visto.corre && hoja === enOrden(visto).at(-1) ? 0.6 : 0,
+      aparte: subeLaHoja(alturaDe(hoja, visto)),
+      turno: TURNO_DE_LAS_HOJAS,
       impresos: [{ texto: rotulo, en: [0, 1.5], cuerpo: 0.62, letra: 'codigo' }],
     };
   });
@@ -340,7 +438,7 @@ const ROTULOS: Readonly<Record<(typeof PALABRAS)[number], string>> = {
 const HOJA_DE_PILA = 0.22;
 
 /** Un marco encima de otro. En cada uno, xPSR abajo y R0 arriba, que es donde queda el puntero de pila. */
-function marcos({ marcos: cuantos }: EstadoDelCamino): readonly Solido[] {
+function marcos(cuantos: number): readonly Solido[] {
   return Array.from({ length: cuantos }, (_, marco) =>
     PALABRAS.map((palabra, i): Solido => {
       const orden = marco * PALABRAS.length + i;
@@ -363,35 +461,69 @@ function marcos({ marcos: cuantos }: EstadoDelCamino): readonly Solido[] {
   ).flat();
 }
 
-/** El centro de una hoja de la mesa, por arriba. */
-const sobreLaHoja = (altura: number): V3 => {
-  const [x, y, z] = enLaMesa(altura);
-  return [x, y + 0.12, z];
-};
-
-/** Las 16 del núcleo y las interrupciones 0 a 37. La de la 37 se dibuja aparte. */
+/** Las 16 del núcleo y las interrupciones 0 a 37. */
 const CASILLAS = 54;
 const PASO_DE_LA_TABLA = 0.42;
 const xDeLaCasilla = (i: number): number => (i - (CASILLAS - 1) / 2) * PASO_DE_LA_TABLA;
+const casillaDe = (fuente: Fuente): number => 16 + NUMERO[fuente];
 
-const TABLA: readonly Solido[] = [
-  {
-    id: 'vectores',
-    pieza: 'tabla',
-    forma: 'caja',
-    en: [xDeLaCasilla(0), SUELO + CARTON, -11.1],
-    mide: [0.34, 0.22, 0.9],
-    material: 'papel',
-    copias: { cuantas: [CASILLAS, 1, 1], paso: [PASO_DE_LA_TABLA, 1, 1], menos: [CASILLAS - 1, 0, 0] },
-    aparte: [0, 3, 0],
-    turno: 0.8,
-  },
-];
+/** Las casillas de la tabla que hay entre dos, sin contarlas a ellas. */
+const casillasEntre = (una: number, otra: number): Solido => ({
+  id: `vectores-${una + 1}`,
+  pieza: 'tabla',
+  forma: 'caja',
+  en: [xDeLaCasilla(una + 1), SUELO + CARTON, -11.1],
+  mide: [0.34, 0.22, 0.9],
+  material: 'papel',
+  copias: { cuantas: [otra - una - 1, 1, 1], paso: [PASO_DE_LA_TABLA, 1, 1] },
+  aparte: [0, 3, 0],
+  turno: 0.8,
+});
 
-function procesador(estado: EstadoDelCamino): readonly Solido[] {
-  const dentro = estado.activas.length;
-  const corre = estado.activas.at(-1);
-  const pide = estado.pendientes.length > 0;
+/** La tabla, con las casillas de las dos fuentes aparte. La que se lee se enciende y se une con su manejador. */
+function tabla(visto: Visto): readonly Solido[] {
+  const [boton, letra] = [casillaDe('boton'), casillaDe('letra')];
+  const casillas = FUENTES.map((fuente): Solido => {
+    const leida = visto.leida === fuente;
+    return {
+      id: `casilla-${fuente}`,
+      pieza: fuente === 'letra' ? 'casilla' : 'tabla',
+      forma: 'caja',
+      en: [xDeLaCasilla(casillaDe(fuente)), SUELO + CARTON, -11.1],
+      mide: [0.34, 0.3, 0.9],
+      material: 'papel',
+      tono: 0.3,
+      luz: leida ? 1 : 0,
+      // Al abrir, sube con la hoja a la que lleva, y el hilo no se queda sin ninguno de sus dos extremos.
+      aparte: leida ? subeLaHoja(alturaDe(fuente, visto)) : [0, 3, 0],
+      turno: leida ? TURNO_DE_LAS_HOJAS : 0.8,
+    };
+  });
+  return [casillasEntre(-1, boton), casillasEntre(boton, letra), ...casillas, ...hiloAlManejador(visto)];
+}
+
+function hiloAlManejador(visto: Visto): readonly Solido[] {
+  const { leida } = visto;
+  if (leida === null) return [];
+  const [x, y, z] = enSuSitio(leida, visto);
+  return [
+    {
+      id: 'de-la-tabla-al-manejador',
+      pieza: leida === 'letra' ? 'casilla' : 'tabla',
+      forma: 'hilo',
+      en: [xDeLaCasilla(casillaDe(leida)), SUELO + CARTON + 0.3, -11.1],
+      hasta: [x, y + GROSOR_DE_HOJA, z],
+      radio: 0.05,
+      arco: 3,
+      material: 'papel',
+      luz: 1,
+      aparte: subeLaHoja(alturaDe(leida, visto)),
+      turno: TURNO_DE_LAS_HOJAS,
+    },
+  ];
+}
+
+function procesador(primask: 0 | 1, { enLr, pide }: Visto): readonly Solido[] {
   return [
     {
       id: 'mesa',
@@ -400,19 +532,20 @@ function procesador(estado: EstadoDelCamino): readonly Solido[] {
       en: [MESA[0] + 1.7, SUELO, 0],
       mide: [12, 0.8, 7.2],
       material: 'electrodo',
-      aparte: [0, 1.5, 0],
-      turno: 0.4,
+      aparte: [0, 3, 0],
+      // Sube después que las hojas que lleva encima.
+      turno: 0.6,
     },
     {
       id: 'puerta',
       pieza: 'primask',
       forma: 'caja',
-      // Cerrada se levanta entre el NVIC y la mesa. Abierta está hundida, y solo asoma el canto.
-      en: [3.6, estado.primask === 1 ? SUELO : SUELO - 2.6, 0],
-      mide: [0.4, 3, 7],
+      // Cerrada se levanta entre el NVIC y la mesa. Abierta es un listón en el suelo.
+      en: [3.6, SUELO, 0],
+      mide: [0.4, primask === 1 ? 3 : 0.4, 7],
       material: 'papel',
-      luz: estado.primask,
-      aparte: [0, estado.primask === 1 ? 3 : 5.6, 0],
+      luz: primask,
+      aparte: [0, 3, 0],
       turno: 0.3,
     },
     {
@@ -424,7 +557,7 @@ function procesador(estado: EstadoDelCamino): readonly Solido[] {
       radio: 0.09,
       arco: 0.8,
       material: 'cobre',
-      luz: pide && laQueToca(estado) !== null ? 1 : 0,
+      luz: pide ? 1 : 0,
       aparte: [0, 3, 0],
       turno: 0.3,
     },
@@ -436,71 +569,50 @@ function procesador(estado: EstadoDelCamino): readonly Solido[] {
       en: [MESA[0] + 5.6, MESA[1], 1.6],
       mide: [3.5, 0.15, 1],
       material: 'papel',
-      luz: dentro === 0 ? 0 : 1,
-      aparte: [0, 4, 0],
+      luz: enLr === 0 ? 0 : 1,
+      aparte: [0, 5.5, 0],
       turno: 0.55,
       impresos: [
         {
-          texto: dentro === 0 ? 'LR' : dentro === 1 ? '0xFFFFFFF9' : '0xFFFFFFF1',
+          texto: enLr === 0 ? 'LR' : enLr === 1 ? '0xFFFFFFF9' : '0xFFFFFFF1',
           en: [0, 0],
           cuerpo: 0.5,
           letra: 'codigo',
         },
       ],
     },
-    {
-      id: 'casilla-37',
-      pieza: 'casilla',
-      forma: 'caja',
-      en: [xDeLaCasilla(CASILLAS - 1), SUELO + CARTON, -11.1],
-      mide: [0.34, 0.3, 0.9],
-      material: 'papel',
-      tono: 0.3,
-      luz: corre === 'letra' ? 1 : 0,
-      aparte: [0, 4.4, 0],
-      turno: 0.8,
-    },
-    {
-      id: 'de-la-tabla-al-manejador',
-      pieza: 'casilla',
-      forma: 'hilo',
-      en: [xDeLaCasilla(CASILLAS - 1), SUELO + CARTON + 0.3, -11.1],
-      hasta: corre === 'letra' ? sobreLaHoja(dentro) : [1, SUELO + 0.2, 7],
-      radio: 0.05,
-      arco: 3,
-      material: 'papel',
-      luz: corre === 'letra' ? 1 : 0,
-      aparte: [0, 4.4, 0],
-      turno: 0.8,
-    },
   ];
 }
 
-export const montaje = (estado: EstadoDelCamino): Montaje => ({
-  metros: 1e-4,
-  pose: { mira: [0, 1.5, -0.5], distancia: 62, grados: -18, altura: 46 },
-  solidos: [
-    CRISTAL,
-    ...tarjetas,
-    ARMADO,
-    TAPA,
-    ...FUENTES.flatMap((fuente) => delPeriferico(estado, fuente)),
-    bits('pendientes', 'pendiente', PENDIENTES_Z, estado.pendientes),
-    bits('permisos', 'permiso-del-nvic', -2.4, FUENTES),
-    ...procesador(estado),
-    ...TABLA,
-    ...hojas(estado),
-    {
-      id: 'bandeja',
-      pieza: 'marco',
-      forma: 'caja',
-      en: [PILA[0], SUELO + CARTON, PILA[1]],
-      mide: [5.4, 0.1, 4.4],
-      material: 'carton',
-      tono: 0.2,
-      aparte: [0, 3, 0],
-      turno: 0.6,
-    },
-    ...marcos(estado),
-  ],
-});
+export const montaje = (momento: Momento): Montaje => {
+  const { banderas, primask, marcos: cuantos } = momento;
+  const visto = loQueSeVe(momento);
+  return {
+    metros: 1e-4,
+    pose: { mira: [0, 5, 4], distancia: 82, grados: -18, altura: 46 },
+    solidos: [
+      CRISTAL,
+      ...tarjetas,
+      ARMADO,
+      TAPA,
+      ...FUENTES.flatMap((fuente) => delPeriferico(banderas, visto.salen, fuente)),
+      bits('pendientes', 'pendiente', PENDIENTES_Z, visto.pendientes),
+      bits('permisos', 'permiso-del-nvic', -2.4, FUENTES),
+      ...procesador(primask, visto),
+      ...tabla(visto),
+      ...hojas(visto),
+      {
+        id: 'bandeja',
+        pieza: 'marco',
+        forma: 'caja',
+        en: [PILA[0], SUELO + CARTON, PILA[1]],
+        mide: [5.4, 0.1, 4.4],
+        material: 'carton',
+        tono: 0.2,
+        aparte: [0, 3, 0],
+        turno: 0.6,
+      },
+      ...marcos(cuantos),
+    ],
+  };
+};

@@ -6,23 +6,26 @@ import {
   EN_CALMA,
   entrar,
   HISTORIAS,
+  INICIAL,
   laQueToca,
+  loQueSeVe,
   montaje,
   NUMERO,
   salir,
 } from '#contenido/laminas/lam-camino-de-una-interrupcion/montaje.ts';
-import type { EstadoDelCamino } from '#contenido/laminas/lam-camino-de-una-interrupcion/montaje.ts';
-import type { Solido } from '#dominio/montaje/montaje.ts';
+import type { EstadoDelCamino, Momento } from '#contenido/laminas/lam-camino-de-una-interrupcion/montaje.ts';
+import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
+import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 const cerrada: EstadoDelCamino = { ...EN_CALMA, primask: 1 };
 const conLetra = entrar(avisar(EN_CALMA, 'letra'));
 const conBoton = entrar(avisar(EN_CALMA, 'boton'));
 const anidados = entrar(avisar(conBoton, 'letra'));
 
-const solido = (estado: EstadoDelCamino, id: string): Solido | undefined =>
+const solido = (estado: Momento, id: string): Solido | undefined =>
   montaje(estado).solidos.find((uno) => uno.id === id);
-const nombres = (estado: EstadoDelCamino): readonly string[] => montaje(estado).solidos.map(({ id }) => id);
-const historia = (id: string): readonly EstadoDelCamino[] => HISTORIAS[id] ?? [];
+const nombres = (estado: Momento): readonly string[] => montaje(estado).solidos.map(({ id }) => id);
+const historia = (id: string): readonly Momento[] => HISTORIAS[id] ?? [];
 
 describe('el camino de un aviso', () => {
   it('avisar dos veces deja lo mismo que avisar una', () => {
@@ -91,22 +94,149 @@ describe('las historias', () => {
   });
 });
 
+describe('lo que se ve en cada paso', () => {
+  /** Lo que está encendido, en las palabras del texto. */
+  const encendido = (momento: Momento): string => {
+    const { salen, pendientes, corre, leida, enLr, pide } = loQueSeVe(momento);
+    return [
+      momento.banderas.length > 0 && 'bandera',
+      salen.length > 0 && 'cable',
+      pendientes.length > 0 && 'pendiente',
+      pide && 'pide paso',
+      momento.marcos > 0 && `${momento.marcos} marco`,
+      leida !== null && `casilla ${16 + NUMERO[leida]}`,
+      enLr > 0 && 'lr',
+      !corre && 'nadie corre',
+    ]
+      .filter((algo) => algo !== false)
+      .join(', ');
+  };
+
+  it('«Llega una letra» no enciende nada antes de contarlo', () => {
+    const entera = '1 marco, casilla 53, lr';
+    expect(historia('una-sola').map(encendido)).toEqual([
+      'bandera',
+      'bandera, cable',
+      'bandera, cable, pendiente',
+      'bandera, cable, pendiente',
+      'bandera, cable, pendiente, pide paso',
+      'bandera, cable, pendiente, pide paso',
+      'bandera, cable, pendiente, 1 marco, nadie corre',
+      'bandera, cable, pendiente, 1 marco, casilla 53, nadie corre',
+      `bandera, cable, pendiente, ${entera}, nadie corre`,
+      entera,
+      entera,
+      '',
+      '',
+    ]);
+  });
+
+  it('«El botón espera» lee la casilla 22 con el marco del programa todavía en la pila', () => {
+    expect(historia('dos-seguidas').map(encendido)).toEqual([
+      '1 marco, casilla 53, lr',
+      'bandera, 1 marco, casilla 53, lr',
+      'bandera, cable, pendiente, 1 marco, casilla 53, lr',
+      'bandera, cable, pendiente, 1 marco, casilla 53, lr',
+      'bandera, cable, pendiente, 1 marco, nadie corre',
+      'bandera, cable, pendiente, 1 marco, casilla 22, nadie corre',
+      '1 marco, casilla 22, lr',
+      '',
+    ]);
+  });
+
+  it('con las interrupciones cerradas, la petición se apunta y no pide paso hasta que se abren', () => {
+    expect(historia('puerta-cerrada').map(encendido)).toEqual([
+      '',
+      'bandera',
+      'bandera, cable, pendiente',
+      'bandera, cable, pendiente',
+      'bandera, cable, pendiente, pide paso',
+      'bandera, cable, 1 marco, casilla 53, lr',
+    ]);
+  });
+
+  it('una petición que no ha salido del periférico no apaga la que ya estaba pendiente', () => {
+    const dos: Momento = { ...avisar(avisar(cerrada, 'boton'), 'letra'), parte: 'bandera' };
+    expect(loQueSeVe(dos)).toMatchObject({ salen: ['boton'], pendientes: ['boton'] });
+  });
+});
+
+/** Las esquinas de todo lo que tiene medidas, contando las copias, con la lámina abierta o cerrada. */
+function esquinas(
+  momento: Momento,
+  abierta: boolean,
+): readonly { readonly id: string; readonly donde: V3 }[] {
+  const ceroUno = [0, 1];
+  return montaje(momento).solidos.flatMap((uno) => {
+    if (!('mide' in uno)) return [];
+    const { id, en, mide, aparte = [0, 0, 0], copias } = uno;
+    const { cuantas, paso } = copias ?? { cuantas: [1, 1, 1], paso: [0, 0, 0] };
+    const lado = (eje: 0 | 1 | 2, extremo: number, base: number) =>
+      en[eje] +
+      (abierta ? aparte[eje] : 0) +
+      (extremo - base) * mide[eje] +
+      extremo * (cuantas[eje] - 1) * paso[eje];
+    return ceroUno.flatMap((x) =>
+      ceroUno.flatMap((y) =>
+        ceroUno.map((z) => ({ id, donde: [lado(0, x, 0.5), lado(1, y, 0), lado(2, z, 0.5)] as const })),
+      ),
+    );
+  });
+}
+
 describe('el montaje', () => {
   it('con un marco en la pila tiene un sólido de cada pieza de la lámina y ninguno de otra', () => {
     const montadas = new Set(montaje(conLetra).solidos.map(({ pieza }) => pieza));
     expect(montadas).toEqual(new Set(lamina.piezas.map(({ id }) => id)));
   });
 
+  it.each([
+    ['en reposo', INICIAL],
+    ['con un marco', conLetra],
+    ['con dos marcos', anidados],
+  ])('cabe entero en 4 × 3 %s, cerrado y abierto', (_, momento) => {
+    const camara = camaraDe(montaje(momento).pose, { ancho: 4, alto: 3 });
+    const fuera = [false, true].flatMap((abierta) =>
+      esquinas(momento, abierta).flatMap(({ id, donde }) => {
+        const { x, y } = proyectar(camara, donde);
+        return Math.min(x, y) < 0.03 || Math.max(x, y) > 0.97
+          ? [`${id} en ${x.toFixed(2)}, ${y.toFixed(2)}`]
+          : [];
+      }),
+    );
+    expect(fuera).toEqual([]);
+  });
+
+  it.each([
+    ['conLetra', conLetra, 'letra'],
+    ['conBoton', conBoton, 'boton'],
+    ['anidados', anidados, 'letra'],
+    ['mientras se lee', { ...conBoton, parte: 'casilla' } satisfies Momento, 'boton'],
+  ])('al abrir, el hilo de la tabla sube con su casilla y con su hoja: %s', (_, momento, fuente) => {
+    const suben = ['de-la-tabla-al-manejador', `casilla-${fuente}`, `hoja-${fuente}`].map((id) => {
+      const { aparte, turno } = solido(momento, id) ?? {};
+      return { aparte, turno };
+    });
+    expect(suben[0]?.aparte).toBeDefined();
+    expect(new Set(suben.map((uno) => JSON.stringify(uno))).size).toBe(1);
+  });
+
+  it('la mesa no se levanta hasta que han subido las hojas que lleva encima', () => {
+    const turno = (id: string) => solido(anidados, id)?.turno ?? 0;
+    for (const id of ['hoja-programa', 'hoja-boton', 'hoja-letra', 'etiqueta-de-lr'])
+      expect(turno('mesa')).toBeGreaterThan(turno(id));
+  });
+
   it('no repite nombres', () => {
     expect(new Set(nombres(anidados)).size).toBe(nombres(anidados).length);
   });
 
-  it('entre estados solo aparecen y desaparecen las palabras de la pila', () => {
-    const fijas = (estado: EstadoDelCamino) => nombres(estado).filter((id) => !/^marco-\d/u.test(id));
+  it('entre estados solo aparecen y desaparecen las palabras de la pila y el hilo de la casilla que se lee', () => {
+    const fijas = (estado: Momento) => nombres(estado).filter((id) => !/^marco-\d|^de-la-tabla/u.test(id));
     for (const estados of Object.values(HISTORIAS))
-      for (const estado of estados) expect(fijas(estado)).toEqual(nombres(EN_CALMA));
-    expect(nombres(conLetra).length - nombres(EN_CALMA).length).toBe(8);
-    expect(nombres(anidados).length - nombres(EN_CALMA).length).toBe(16);
+      for (const estado of estados) expect(fijas(estado)).toEqual(nombres(INICIAL));
+    const palabras = (estado: Momento) => nombres(estado).filter((id) => /^marco-\d/u.test(id)).length;
+    expect([INICIAL, conLetra, anidados].map(palabras)).toEqual([0, 8, 16]);
   });
 
   it('enciende la casilla del número de cada interrupción', () => {
@@ -132,13 +262,36 @@ describe('el montaje', () => {
     expect(altura('hoja-boton')).toBeGreaterThan(altura('hoja-programa'));
   });
 
+  it('la hoja que se pone encima deja a la vista el nombre de la de debajo', () => {
+    const [programa, boton, letra] = ['hoja-programa', 'hoja-boton', 'hoja-letra'].map((id) =>
+      solido(anidados, id),
+    );
+    for (const [debajo, encima] of [
+      [programa, boton],
+      [boton, letra],
+    ]) {
+      const nombre = debajo?.impresos?.[0];
+      const fondo = encima !== undefined && 'mide' in encima ? encima.mide[2] : Infinity;
+      const loQueTapa = (encima?.en[2] ?? 0) + fondo / 2;
+      expect((debajo?.en[2] ?? 0) + (nombre?.en[1] ?? 0) - (nombre?.cuerpo ?? 0) / 2).toBeGreaterThan(
+        loQueTapa,
+      );
+    }
+  });
+
   it('escribe en LR el número con el que se vuelve', () => {
     const enLr = (estado: EstadoDelCamino) => solido(estado, 'etiqueta-de-lr')?.impresos?.[0]?.texto;
     expect([EN_CALMA, conBoton, anidados].map(enLr)).toEqual(['LR', '0xFFFFFFF9', '0xFFFFFFF1']);
   });
 
-  it('levanta la puerta cuando PRIMASK vale 1', () => {
-    expect(solido(cerrada, 'puerta')?.en[1]).toBeGreaterThan(solido(EN_CALMA, 'puerta')?.en[1] ?? 0);
+  it('la puerta es más alta cuando PRIMASK vale 1, y no se mete en el silicio', () => {
+    const [alta, baja] = [cerrada, EN_CALMA].map((estado) => solido(estado, 'puerta'));
+    expect([alta, baja].map((puerta) => puerta !== undefined && 'mide' in puerta && puerta.mide)).toEqual([
+      [0.4, 3, 7],
+      [0.4, 0.4, 7],
+    ]);
+    expect(alta?.en).toEqual(baja?.en);
+    expect(baja?.en[1]).toBeGreaterThanOrEqual(0.6);
   });
 
   it('la petición llega a la mesa solo si puede entrar', () => {

@@ -3,14 +3,15 @@
  *
  * Lo que se puede tocar en una placa (la resina, las patas, el silicio, la pista, la luz) va en su material. Los
  * bloques y los registros son un esquema y no un plano, así que son de papel y están apoyados en el silicio. Dentro
- * del puerto C hay siete tiras de 32 casillas, una por bit. Las medidas de la placa y del encapsulado y el sitio de
- * cada bloque son ilustración: ninguna fuente nuestra las da.
+ * del puerto C hay siete tiras con una casilla por cada bit que se usa. El encapsulado tiene las medidas de la hoja
+ * de características del STM32F100xB, y la PC8 está en su sitio, la pata 39. Las medidas de la placa y el sitio de
+ * cada bloque en el silicio son ilustración.
  */
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 export interface EstadoDelPuerto {
-  /** El bit 4 de RCC_APB2ENR: si el puerto C tiene reloj. */
-  readonly conReloj: boolean;
+  /** Un bit por periférico. El 4 es el del puerto C. */
+  readonly apb2enr: number;
   readonly crl: number;
   readonly crh: number;
   readonly odr: number;
@@ -18,12 +19,12 @@ export interface EstadoDelPuerto {
   readonly bsrr: number;
   readonly brr: number;
   /** El acceso que va por el bus ahora mismo. */
-  readonly acceso: { readonly direccion: number; readonly dato: number } | null;
+  readonly acceso: { readonly direccion: number; readonly dato: number; readonly escribe: boolean } | null;
 }
 
 /** Lo que vale todo al arrancar: patas de entrada, sin reloj y sin nada en el bus. */
 export const AL_ARRANCAR: EstadoDelPuerto = {
-  conReloj: false,
+  apb2enr: 0,
   crl: 0x4444_4444,
   crh: 0x4444_4444,
   odr: 0,
@@ -32,26 +33,65 @@ export const AL_ARRANCAR: EstadoDelPuerto = {
   acceso: null,
 };
 
-const RCC_APB2ENR = 0x4002_1018;
+export const RCC_APB2ENR = 0x4002_1018;
+/** Los quince bits de APB2ENR que son de algún periférico. Los demás están reservados. */
+const CON_DUENO = 0x0007_5bfd;
 export const GPIOC = 0x4001_1000;
 const PATA = 8;
 
-/** Los cuatro bits de una pata en CRL o CRH. Los dos de abajo, si no son 0, la hacen salida. */
-export function esSalida({ crl, crh }: EstadoDelPuerto, pata: number): boolean {
-  const palabra = pata < 8 ? crl : crh;
-  return ((palabra >>> ((pata % 8) * 4)) & 0b11) !== 0;
+const conBit = (palabra: number, bit: number): boolean => ((palabra >>> bit) & 1) === 1;
+
+const conReloj = ({ apb2enr }: EstadoDelPuerto): boolean => conBit(apb2enr, 4);
+
+/** Qué transistor de la pata conduce: el de arriba la une a 3,3 V y el de abajo, a masa. */
+export type Etapa = 'arriba' | 'abajo' | 'ninguno';
+
+/**
+ * Los cuatro bits de la pata en CRL o CRH deciden. Los dos de abajo, si no son 0, la hacen salida. De los otros dos,
+ * el alto se la da a otro periférico y el bajo quita el transistor de arriba.
+ */
+export function etapa({ crl, crh, odr }: EstadoDelPuerto, pata: number): Etapa {
+  const cuatro = (pata < 8 ? crl : crh) >>> ((pata % 8) * 4);
+  const esSalida = (cuatro & 0b0011) !== 0;
+  const esDeOtro = conBit(cuatro, 3);
+  const drenadorAbierto = conBit(cuatro, 2);
+  if (!esSalida || esDeOtro) return 'ninguno';
+  if (!conBit(odr, pata)) return 'abajo';
+  return drenadorAbierto ? 'ninguno' : 'arriba';
 }
 
 /** Si por la pata 8 sale corriente hacia la luz. */
-export const luce = (estado: EstadoDelPuerto): boolean => esSalida(estado, PATA) && conBit(estado.odr, PATA);
+export const luce = (estado: EstadoDelPuerto): boolean => etapa(estado, PATA) === 'arriba';
 
-const conBit = (palabra: number, bit: number): boolean => ((palabra >>> bit) & 1) === 1;
+/** Lo que contesta el chip a una lectura. BSRR y BRR solo se escriben, y sin reloj el puerto da 0. */
+function loQueDa(estado: EstadoDelPuerto, direccion: number): number {
+  if (direccion === RCC_APB2ENR) return estado.apb2enr;
+  if (!conReloj(estado)) return 0;
+  switch (direccion - GPIOC) {
+    case 0x00:
+      return estado.crl;
+    case 0x04:
+      return estado.crh;
+    case 0x0c:
+      return estado.odr;
+    default:
+      return 0;
+  }
+}
+
+/** Una lectura de cualquiera de los registros cuyo valor se conoce. IDR depende de lo que haya fuera. */
+export const leer = (estado: EstadoDelPuerto, direccion: number): EstadoDelPuerto => ({
+  ...estado,
+  bsrr: 0,
+  brr: 0,
+  acceso: { direccion, dato: loQueDa(estado, direccion), escribe: false },
+});
 
 /** Lo que haría el puerto con una escritura. Sin reloj, nada. */
 export function escribir(estado: EstadoDelPuerto, direccion: number, dato: number): EstadoDelPuerto {
-  const despues = { ...estado, bsrr: 0, brr: 0, acceso: { direccion, dato } };
-  if (direccion === RCC_APB2ENR) return { ...despues, conReloj: conBit(dato, 4) };
-  if (!estado.conReloj) return despues;
+  const despues = { ...estado, bsrr: 0, brr: 0, acceso: { direccion, dato, escribe: true } };
+  if (direccion === RCC_APB2ENR) return { ...despues, apb2enr: dato & CON_DUENO };
+  if (!conReloj(estado)) return despues;
   switch (direccion - GPIOC) {
     case 0x00:
       return { ...despues, crl: dato };
@@ -68,15 +108,14 @@ export function escribir(estado: EstadoDelPuerto, direccion: number, dato: numbe
   }
 }
 
-/** Los accesos de `led.c`, uno por paso, y la luz al final. */
-export const ENCENDER: readonly EstadoDelPuerto[] = (
-  [
-    [RCC_APB2ENR, 1 << 4],
-    [GPIOC + 0x04, 0x4444_4411],
-    [GPIOC + 0x10, 1 << PATA],
-  ] as const
-).reduce<readonly EstadoDelPuerto[]>(
-  (pasos, [direccion, dato]) => [...pasos, escribir(pasos.at(-1) ?? AL_ARRANCAR, direccion, dato)],
+/** Los cuatro accesos de `led.c`, uno por paso, y la luz al final. El `|=` lee antes de escribir. */
+export const ENCENDER: readonly EstadoDelPuerto[] = [
+  (estado: EstadoDelPuerto) => leer(estado, RCC_APB2ENR),
+  (estado: EstadoDelPuerto) => escribir(estado, RCC_APB2ENR, estado.apb2enr | (1 << 4)),
+  (estado: EstadoDelPuerto) => escribir(estado, GPIOC + 0x04, 0x4444_4411),
+  (estado: EstadoDelPuerto) => escribir(estado, GPIOC + 0x10, 1 << PATA),
+].reduce<readonly EstadoDelPuerto[]>(
+  (pasos, acceder) => [...pasos, acceder(pasos.at(-1) ?? AL_ARRANCAR)],
   [AL_ARRANCAR],
 );
 
@@ -88,15 +127,16 @@ const RESINA = { lado: 10, alto: 0.65 } as const;
 const SILICIO_Y = CARA + 0.1 + RESINA.alto;
 const TARJETAS_Y = SILICIO_Y + 0.3;
 const LUZ_X = 11.5;
-/** Séptima pata del lado derecho, contando desde quien mira. */
+/** La pata 39. El lado derecho va de la 33, la más cercana a quien mira, a la 48. */
 const PATA_Z = 3.75 - 6 * 0.5;
 
 const TURNOS = { capsula: 0, etapas: 0.25, tarjetas: 0.5, silicio: 0.75, pata: 1 } as const;
 
 const FIJOS: readonly Solido[] = [
-  { id: 'placa', forma: 'caja', en: [0, 0, 0], mide: [30, CARA, 14], material: 'laca' },
+  { id: 'placa', pieza: 'placa', forma: 'caja', en: [0, 0, 0], mide: [30, CARA, 14], material: 'laca' },
   {
     id: 'resina-de-abajo',
+    pieza: 'encapsulado',
     forma: 'caja',
     en: [CHIP[0], CARA + 0.1, 0],
     mide: [RESINA.lado, RESINA.alto, RESINA.lado],
@@ -104,6 +144,7 @@ const FIJOS: readonly Solido[] = [
   },
   {
     id: 'capsula',
+    pieza: 'encapsulado',
     forma: 'caja',
     en: [CHIP[0], SILICIO_Y, 0],
     mide: [RESINA.lado, RESINA.alto, RESINA.lado],
@@ -115,6 +156,7 @@ const FIJOS: readonly Solido[] = [
   },
   {
     id: 'silicio',
+    pieza: 'silicio',
     forma: 'caja',
     en: [CHIP[0], SILICIO_Y, 0],
     mide: [7, 0.3, 7],
@@ -126,6 +168,7 @@ const FIJOS: readonly Solido[] = [
   ...([-1, 1] as const).flatMap((lado): Solido[] => [
     {
       id: `patas-x-${lado}`,
+      pieza: 'encapsulado',
       forma: 'caja',
       en: [CHIP[0] + lado * 5.6, CARA, -3.75],
       mide: [1.2, 0.15, 0.22],
@@ -138,6 +181,7 @@ const FIJOS: readonly Solido[] = [
     },
     {
       id: `patas-z-${lado}`,
+      pieza: 'encapsulado',
       forma: 'caja',
       en: [CHIP[0] - 3.75, CARA, lado * 5.6],
       mide: [0.22, 0.15, 1.2],
@@ -185,14 +229,27 @@ const tarjetas: readonly Solido[] = TARJETAS.map(
   }),
 );
 
-const bits = (palabra: number, cuantos: number): Uint8Array =>
-  Uint8Array.from({ length: cuantos }, (_, i) => (conBit(palabra, cuantos - 1 - i) ? 255 : 0));
+/** Lo que se enseña en una tira. Los bits `inciertos` no están ni a 0 ni a 1: dependen de lo que haya fuera. */
+interface Palabra {
+  readonly vale: number;
+  readonly inciertos?: number;
+}
+
+const A_MEDIA_LUZ = 128;
+
+function luces({ vale, inciertos = 0 }: Palabra, cuantas: number): Uint8Array {
+  return Uint8Array.from({ length: cuantas }, (_, i) => {
+    const bit = cuantas - 1 - i;
+    if (conBit(inciertos, bit)) return A_MEDIA_LUZ;
+    return conBit(vale, bit) ? 255 : 0;
+  });
+}
 
 /** Una tira de casillas, con el bit más alto a la izquierda. */
 function casillas(
   id: string,
   pieza: string,
-  palabra: number,
+  palabra: Palabra,
   cuantas: number,
   { en: [x, y, z], paso, mide }: { readonly en: V3; readonly paso: number; readonly mide: V3 },
 ): Solido {
@@ -203,14 +260,19 @@ function casillas(
     en: [x - (paso * (cuantas - 1)) / 2, y, z],
     mide,
     material: 'papel',
-    // El motor vuelve a leer las luces cuando cambia la edición: la palabra misma sirve de edición.
-    copias: { cuantas: [cuantas, 1, 1], paso: [paso, 1, 1], luces: bits(palabra, cuantas), edicion: palabra },
+    copias: {
+      cuantas: [cuantas, 1, 1],
+      paso: [paso, 1, 1],
+      luces: luces(palabra, cuantas),
+      // El motor vuelve a leer las luces cuando cambia la edición, y con otra palabra la edición es otra.
+      edicion: palabra.vale + (palabra.inciertos ?? 0) * 2 ** 16,
+    },
   };
 }
 
 function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
   const luz = luce(estado) ? 1 : 0;
-  const { direccion, dato } = estado.acceso ?? { direccion: 0, dato: 0 };
+  const { direccion, dato, escribe } = estado.acceso ?? { direccion: 0, dato: 0, escribe: false };
   const alto = TARJETAS_Y + 0.02;
   const delBus = { aparte: [0, 5.9, 0], turno: TURNOS.tarjetas } as const;
   return [
@@ -221,12 +283,22 @@ function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
       pieza: 'bus',
       forma: 'caja',
       en: [CHIP[0], alto, -0.75],
-      mide: [6.6, 0.03, 0.9],
+      mide: [6.9, 0.03, 0.9],
       material: 'papel',
       ...delBus,
     },
     {
-      ...casillas('direccion', 'linea-de-direccion', direccion, 32, {
+      id: 'lee-o-escribe',
+      pieza: 'bus',
+      forma: 'caja',
+      en: [CHIP[0] - 3.32, alto + 0.03, -0.75],
+      mide: [0.12, 0.04, 0.7],
+      material: 'papel',
+      luz: escribe ? 1 : 0,
+      ...delBus,
+    },
+    {
+      ...casillas('direccion', 'linea-de-direccion', { vale: direccion }, 32, {
         en: [CHIP[0], alto + 0.03, -0.95],
         paso: 0.2,
         mide: [0.17, 0.04, 0.3],
@@ -234,7 +306,7 @@ function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
       ...delBus,
     },
     {
-      ...casillas('dato', 'linea-de-dato', dato, 32, {
+      ...casillas('dato', 'linea-de-dato', { vale: dato }, 32, {
         en: [CHIP[0], alto + 0.03, -0.55],
         paso: 0.2,
         mide: [0.17, 0.04, 0.3],
@@ -242,7 +314,7 @@ function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
       ...delBus,
     },
     {
-      ...casillas('apb2enr', 'apb2enr', estado.conReloj ? 1 << 4 : 0, 32, {
+      ...casillas('apb2enr', 'apb2enr', { vale: estado.apb2enr }, 32, {
         en: [CHIP[0] - 2.1, TARJETAS_Y + 0.11, 2.1],
         paso: 0.07,
         mide: [0.058, 0.04, 0.34],
@@ -259,7 +331,7 @@ function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
       radio: 0.05,
       arco: 0.1,
       material: 'papel',
-      luz: estado.conReloj ? 1 : 0,
+      luz: conReloj(estado) ? 1 : 0,
       aparte: [0, 4.6, 0],
       turno: TURNOS.tarjetas,
     },
@@ -353,7 +425,10 @@ interface Tira {
   readonly pieza: string;
   readonly rotulo: string;
   readonly desplazamiento: number;
-  /** 32 en los de configuración y en BSRR; 16 en los que tienen un bit por pata; 17 en el cerrojo. */
+  /**
+   * Los bits que se usan: 32 en los de configuración y en BSRR, 16 en los que tienen un bit por pata y 17 en el
+   * cerrojo. Los demás, hasta 32, están reservados y no se dibujan.
+   */
   readonly cuantas: number;
 }
 
@@ -394,25 +469,30 @@ const aparteDe = (rotulo: string) => ({
 
 const enHexadecimal = (numero: number): string => `+0x${numero.toString(16).padStart(2, '0')}`;
 
-function valorDe(estado: EstadoDelPuerto, rotulo: string): number {
+/** El nivel de cada pata que maneja el puerto. Una pata que no maneja nadie de dentro no se sabe cómo está. */
+function enLasPatas(estado: EstadoDelPuerto): Palabra {
+  const patas = Array.from({ length: 16 }, (_, pata) => ({ bit: 1 << pata, conduce: etapa(estado, pata) }));
+  const juntar = (cual: Etapa): number =>
+    patas.reduce((palabra, { bit, conduce }) => (conduce === cual ? palabra | bit : palabra), 0);
+  return { vale: juntar('arriba'), inciertos: juntar('ninguno') };
+}
+
+function loQueEnsena(estado: EstadoDelPuerto, rotulo: string): Palabra {
   switch (rotulo) {
     case 'CRL':
-      return estado.crl;
+      return { vale: estado.crl };
     case 'CRH':
-      return estado.crh;
+      return { vale: estado.crh };
     case 'IDR':
-      // Una pata que nadie maneja no se sabe cómo está. Se enseñan las que pone el puerto.
-      return Array.from({ length: 16 }, (_, pata) => pata)
-        .filter((pata) => esSalida(estado, pata) && conBit(estado.odr, pata))
-        .reduce((palabra, pata) => palabra | (1 << pata), 0);
+      return enLasPatas(estado);
     case 'ODR':
-      return estado.odr;
+      return { vale: estado.odr };
     case 'BSRR':
-      return estado.bsrr;
+      return { vale: estado.bsrr };
     case 'BRR':
-      return estado.brr;
+      return { vale: estado.brr };
     default:
-      return 0;
+      return { vale: 0 };
   }
 }
 
@@ -450,8 +530,7 @@ function hiloEntre(id: string, pieza: string, deFila: number, aFila: number, luz
 const ETAPA_X = 58;
 
 function dentroDelPuerto(estado: EstadoDelPuerto): Montaje {
-  const salida = esSalida(estado, PATA);
-  const alta = conBit(estado.odr, PATA);
+  const conduce = etapa(estado, PATA);
   const ultimo = { turno: ORDEN.length / (ORDEN.length + 1) } as const;
   /** Los dos transistores: arriba, el que une la pata a 3,3 V; abajo, el que la une a masa. */
   const transistor = (id: string, z: number, conduce: boolean): readonly Solido[] => [
@@ -491,7 +570,7 @@ function dentroDelPuerto(estado: EstadoDelPuerto): Montaje {
       },
       ...BASES,
       ...TIRAS.map(({ pieza, rotulo, cuantas }, fila) => ({
-        ...casillas(`bits-${rotulo}`, pieza, valorDe(estado, rotulo), cuantas, {
+        ...casillas(`bits-${rotulo}`, pieza, loQueEnsena(estado, rotulo), cuantas, {
           en: [(xDelBit(0) + xDelBit(cuantas - 1)) / 2, 1.8, zDeLaFila(fila)],
           paso: CASILLA,
           mide: [CASILLA * 0.84, 0.7, 5.2],
@@ -500,8 +579,8 @@ function dentroDelPuerto(estado: EstadoDelPuerto): Montaje {
       })),
       hiloEntre('hilo-de-bsrr', 'bsrr', 4, 3, conBit(estado.bsrr, PATA) ? 1 : 0),
       hiloEntre('hilo-de-brr', 'brr', 5, 3, conBit(estado.brr, PATA) ? 1 : 0),
-      ...transistor('arriba', -16, salida && alta),
-      ...transistor('abajo', 16, salida && !alta),
+      ...transistor('arriba', -16, conduce === 'arriba'),
+      ...transistor('abajo', 16, conduce === 'abajo'),
       {
         id: 'linea-de-la-pata',
         pieza: 'etapa-de-salida',
@@ -509,7 +588,7 @@ function dentroDelPuerto(estado: EstadoDelPuerto): Montaje {
         en: [ETAPA_X + 8, 1, 0],
         mide: [1.2, 0.8, 40],
         material: 'cobre',
-        luz: salida && alta ? 1 : 0,
+        luz: conduce === 'arriba' ? 1 : 0,
         aparte: [0, 7, 0],
         ...ultimo,
       },
@@ -533,7 +612,7 @@ function dentroDelPuerto(estado: EstadoDelPuerto): Montaje {
         radio: 0.25,
         arco: 6,
         material: 'papel',
-        luz: alta ? 1 : 0,
+        luz: conBit(estado.odr, PATA) ? 1 : 0,
         aparte: JUNTO_A_ODR,
         turno: aparteDe('ODR').turno,
       },

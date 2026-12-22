@@ -4,14 +4,18 @@ import {
   AL_ARRANCAR,
   ENCENDER,
   escribir,
+  etapa,
   GPIOC,
+  leer,
   luce,
   montaje,
+  RCC_APB2ENR,
 } from '#contenido/laminas/lam-un-periferico-por-dentro/montaje.ts';
 import type { EstadoDelPuerto } from '#contenido/laminas/lam-un-periferico-por-dentro/montaje.ts';
 import { niveles } from '#dominio/montaje/montaje.ts';
 import type { Solido } from '#dominio/montaje/montaje.ts';
 
+const CRH = GPIOC + 0x04;
 const BSRR = GPIOC + 0x10;
 const BRR = GPIOC + 0x14;
 const encendida = ENCENDER.at(-1) ?? AL_ARRANCAR;
@@ -22,8 +26,56 @@ const solido = (estado: EstadoDelPuerto, id: string): Solido | undefined =>
   solidosDe(estado).find((uno) => uno.id === id);
 
 describe('el puerto C', () => {
-  it('enciende la luz con los tres accesos de led.c, y no antes', () => {
-    expect(ENCENDER.map(luce)).toEqual([false, false, false, true]);
+  it('hace los cuatro accesos de led.c, el primero de lectura, y la luz se enciende con el último', () => {
+    expect(ENCENDER.map(({ acceso }) => acceso)).toEqual([
+      null,
+      { direccion: RCC_APB2ENR, dato: 0, escribe: false },
+      { direccion: RCC_APB2ENR, dato: 1 << 4, escribe: true },
+      { direccion: CRH, dato: 0x4444_4411, escribe: true },
+      { direccion: BSRR, dato: 1 << 8, escribe: true },
+    ]);
+    expect(ENCENDER.map(luce)).toEqual([false, false, false, false, true]);
+  });
+
+  it('una lectura da lo que hay y no cambia ningún registro', () => {
+    const leidas = [
+      [RCC_APB2ENR, 1 << 4],
+      [GPIOC, 0x4444_4444],
+      [CRH, 0x4444_4411],
+      [GPIOC + 0x0c, 1 << 8],
+      [BSRR, 0],
+    ] as const;
+    for (const [direccion, dato] of leidas) {
+      const despues = leer(encendida, direccion);
+      expect(despues.acceso).toEqual({ direccion, dato, escribe: false });
+      expect({ ...despues, acceso: null }).toEqual({ ...encendida, acceso: null, bsrr: 0 });
+    }
+  });
+
+  it('sin reloj, leer da 0', () => {
+    expect(leer(AL_ARRANCAR, CRH).acceso?.dato).toBe(0);
+  });
+
+  it('APB2ENR se acuerda de los demás periféricos y deja a 0 los bits reservados', () => {
+    expect(escribir(AL_ARRANCAR, RCC_APB2ENR, 0x14).apb2enr).toBe(0x14);
+    expect(escribir(AL_ARRANCAR, RCC_APB2ENR, 0x04).apb2enr).toBe(0x04);
+    expect(escribir(AL_ARRANCAR, RCC_APB2ENR, 0xffff_ffff).apb2enr).toBe(0x0007_5bfd);
+    expect(escribir(escribir(AL_ARRANCAR, RCC_APB2ENR, 0x04), BSRR, 1 << 8).odr).toBe(0);
+  });
+
+  it.each([
+    ['empuja hacia los dos lados', 0x1, ['abajo', 'arriba']],
+    ['de drenador abierto', 0x5, ['abajo', 'ninguno']],
+    ['de otro periférico, que empuja', 0x9, ['ninguno', 'ninguno']],
+    ['de otro periférico, de drenador abierto', 0xd, ['ninguno', 'ninguno']],
+    ['de entrada', 0x4, ['ninguno', 'ninguno']],
+  ])('una pata %s', (_, cuatro, esperado) => {
+    const con = (odr: number) => {
+      const lista = escribir(escribir(AL_ARRANCAR, RCC_APB2ENR, 1 << 4), CRH, 0x4444_4440 + cuatro);
+      return escribir(lista, GPIOC + 0x0c, odr);
+    };
+    expect([con(0), con(1 << 8)].map((estado) => etapa(estado, 8))).toEqual(esperado);
+    expect(luce(con(1 << 8))).toBe(esperado[1] === 'arriba');
   });
 
   it('sin reloj no hace caso', () => {
@@ -65,6 +117,28 @@ describe('el montaje', () => {
     expect(solido(encendida, 'bits-ODR')?.copias?.luces?.[15 - 8]).toBe(255);
     expect(solido(encendida, 'luz')?.luz).toBe(1);
     expect(solido(AL_ARRANCAR, 'luz')?.luz).toBe(0);
+  });
+
+  it('en IDR deja a media luz las patas que no maneja el puerto', () => {
+    const deIdr = (estado: EstadoDelPuerto) => [...(solido(estado, 'bits-IDR')?.copias?.luces ?? [])];
+    expect(new Set(deIdr(AL_ARRANCAR))).toEqual(new Set([128]));
+    expect(deIdr(encendida).slice(6, 8)).toEqual([0, 255]);
+    expect(new Set([...deIdr(encendida).slice(0, 6), ...deIdr(encendida).slice(8)])).toEqual(new Set([128]));
+    expect(solido(encendida, 'bits-IDR')?.copias?.edicion).not.toBe(
+      solido(AL_ARRANCAR, 'bits-IDR')?.copias?.edicion,
+    );
+  });
+
+  it('enseña en el bus si se lee o se escribe', () => {
+    expect(ENCENDER.map((estado) => solido(estado, 'lee-o-escribe')?.luz)).toEqual([0, 0, 1, 1, 1]);
+  });
+
+  it('todo lo que se ve es de alguna pieza', () => {
+    expect(solidosDe(encendida).filter(({ pieza }) => pieza === undefined)).toEqual([]);
+  });
+
+  it('de cada pieza se dice qué pasaría sin ella', () => {
+    expect(lamina.piezas.filter(({ sinElla }) => sinElla === undefined)).toEqual([]);
   });
 
   it('conduce uno solo de los dos transistores, o ninguno si la pata es de entrada', () => {

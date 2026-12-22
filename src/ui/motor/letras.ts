@@ -41,9 +41,6 @@ interface Tramo {
 }
 
 const luzDe = ({ solido, ahora }: Vivo): number => (solido.material === 'dato' ? 1 : (ahora[LUZ] ?? 0));
-/** En la estampa, la serigrafía clara y la letra de lo encendido se leen por el hueco que dejan en el rayado. */
-const llevaHueco = ({ vivo, letrero }: Impresa): boolean =>
-  letrero.impreso.tinta === 'claro' || luzDe(vivo) > LUZ_CON_HUECO;
 
 export class Letras {
   readonly textura: WebGLTexture;
@@ -121,14 +118,16 @@ export class Letras {
     for (const corta of cortes) {
       const desde = datos.length / POR_VERTICE;
       const suyos = letreros.filter(({ vivo }) => (vivo.solido.corta ?? null) === corta);
-      // Primero los huecos que deja la letra en el rayado, para no tapar la tinta del de al lado.
-      for (const debajo of [true, false]) {
-        for (const suyo of suyos) {
-          if (debajo && !llevaHueco(suyo)) continue;
-          const vertices = this.cuadroDe(suyo, debajo);
+      // Primero, los huecos que dejan en el rayado la letra de lo encendido y la serigrafía clara, para no tapar la tinta
+      // del de al lado. Los de papel van encima de los otros, que son del color de su cara.
+      const claras = suyos.filter(({ letrero }) => letrero.impreso.tinta === 'claro');
+      const encendidas = suyos.filter((suyo) => !claras.includes(suyo) && luzDe(suyo.vivo) > LUZ_CON_HUECO);
+      const capas = [encendidas, claras, suyos] as const;
+      for (const [k, capa] of capas.entries())
+        for (const suyo of capa) {
+          const vertices = this.cuadroDe(suyo, k < 2);
           for (const i of [0, 1, 2, 0, 2, 3] as const) datos.push(...vertices[i]);
         }
-      }
       trozos.push({ desde, cuantos: datos.length / POR_VERTICE - desde, corta });
     }
     const buffer = ya?.buffer ?? gl.createBuffer();

@@ -1,0 +1,41 @@
+{
+  "id": "archivos-en-memoria/un-array-en-disco",
+  "huella": "1b01859b6a21eef4dbfe2083e132c729f8851fd1cb458c6a46ae6d849b8fbb11",
+  "huellas": {
+    "manifiesto": "60f5271a3099e0ed61ab91d10be09c65f58b0611408bd0183ca5e2cb91abd09f",
+    "archivos": [
+      {
+        "nombre": "guardar.c",
+        "huella": "2c74c83c79c60c154eb87abdfaa8ee3ee4bf63a61aa3305115321fe872861507"
+      },
+      {
+        "nombre": "mover.c",
+        "huella": "c26e1f7d83f4fc0680f5a5eb296afd2e6bc2738feff1afaa9edcb37659dc12f8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:10:05.893Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "guardar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra guardar.c -o guardar && ./guardar && od -A d -t d4 -w8 caja.bin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000           0           1\n0000008           3          -1\n0000016           7           1\n0000024           9          -1\n0000032\n",
+      "errores": ""
+    },
+    {
+      "id": "mover",
+      "orden": "gcc -std=gnu23 -Wall -Wextra mover.c -o mover && ./mover && od -A d -t d4 -w8 caja.bin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000           1           1\n0000008           2          -1\n0000016           8           1\n0000024           8          -1\n0000032\n",
+      "errores": ""
+    }
+  ]
+}

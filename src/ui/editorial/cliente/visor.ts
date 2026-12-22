@@ -417,6 +417,10 @@ function montar(anfitrion: HTMLElement): (() => void) | null {
   panel.addEventListener('click', alCopiar);
   volver.addEventListener('click', retroceder);
   const alCerrar = () => cerrarTodo(true);
+  // La palabra se va con su hoja, y la ficha con ella. El foco no vuelve: llevaría el libro atrás.
+  const alPasarLaHoja = () => cerrarTodo(false);
+  const libro = document.querySelector('[data-libro]');
+  libro?.addEventListener('libro:antes-de-pasar', alPasarLaHoja);
   cerrar.addEventListener('click', alCerrar);
 
   return () => {
@@ -433,6 +437,7 @@ function montar(anfitrion: HTMLElement): (() => void) | null {
     panel.removeEventListener('click', alCopiar);
     volver.removeEventListener('click', retroceder);
     cerrar.removeEventListener('click', alCerrar);
+    libro?.removeEventListener('libro:antes-de-pasar', alPasarLaHoja);
     if (panel.parentElement !== casa) casa.append(panel);
   };
 }

@@ -317,7 +317,7 @@ Con Clang:
 
 Cada compilador coloca las dos variables en la pila como le parece, y la norma no le dice en qué orden. Hay máquinas en las que una dirección son dos números, un segmento y un desplazamiento dentro de él <F id="04-especificacion-2003-wg14-c99-rationale" en="§6.5.6" />, y comparar los desplazamientos de dos objetos que están en segmentos distintos no dice nada. Si un programa necesita ordenar punteros de objetos distintos, por ejemplo para meterlos en un árbol, tiene que convertirlos antes a `uintptr_t`, un entero donde cabe una dirección, y comparar los enteros. Cómo se hace esa conversión lo decide cada implementación <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.3, párr. 6" />.
 
-Queda un caso raro. Si un array empieza justo donde acaba otro, el puntero que está uno más allá del final del primero y el que apunta al principio del segundo comparan iguales, y la norma lo cuenta entre las igualdades posibles <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.10, párr. 7" />. Aquí está ese caso, con una pregunta antes de empezar.
+Queda un caso raro. Si un array empieza justo donde acaba otro, el puntero que está uno más allá del final del primero y el que apunta al principio del segundo comparan iguales, y la norma lo cuenta entre las igualdades posibles <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.10, párr. 7" />. (GCC 15, con `-O2`, a veces contesta que son distintos, y ahí no cumple la norma.) Aquí está ese caso, con una pregunta antes de empezar.
 
 <Instrumento id="ins-aritmetica-de-punteros" escena="el-vecino" />
 

@@ -1,0 +1,31 @@
+{
+  "id": "del-archivo-al-proceso/escribir-en-la-got",
+  "titulo": "Escribir en una casilla de la GOT",
+  "archivos": [
+    "escribir.c",
+    "donde.h"
+  ],
+  "pasos": [
+    {
+      "id": "protegida",
+      "titulo": "Compilado como lo hace Ubuntu",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 escribir.c -o escribir && ./escribir",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "sin-proteger",
+      "titulo": "Sin RELRO",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -Wl,-z,norelro escribir.c -o escribir && ./escribir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "he podido escribir"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

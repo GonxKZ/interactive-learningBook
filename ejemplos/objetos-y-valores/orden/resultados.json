@@ -1,0 +1,29 @@
+{
+  "id": "objetos-y-valores/orden",
+  "huella": "df069fc79a72e3663d6f241805c0284692a6bedbfd8adea1954f30043560be65",
+  "huellas": {
+    "manifiesto": "0b364cf089d1518683e70e7762cf6da2c89cc850c59f626448bdfbc895e027f8",
+    "archivos": [
+      {
+        "nombre": "orden.cpp",
+        "huella": "74909e035597efdd595c6edd3b245b8c9e75bd1f333ec00f55f70f88a14b6dc4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:51:03.214Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nace la pared\nnace la partícula\nnace la caja\nmuere la caja\nmuere la partícula\nmuere la pared\n",
+      "errores": ""
+    }
+  ]
+}

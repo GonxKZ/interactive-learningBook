@@ -60,7 +60,17 @@
       --fila-de-ejes: 0.875rem;
       --fila-viva: auto;
       --bajo-el-renglon: 1.125rem;
+      --trazo-a: 1px;
       gap: var(--e1);
+    }
+
+    /* Los tres bloques y la memoria son lo que hay que ver: las cabeceras se quedan fuera. */
+    .tyt[data-clase='parentesis'] {
+      --fila-de-ejes: 1.625rem;
+      --fila-andamio: 0;
+      --fila-vacia: 0;
+      --se-ve-el-andamio: none;
+      --alto-del-plano: 18.5rem;
     }
 
     .tyt[data-alto] .tyt__eje {
@@ -72,7 +82,7 @@
     }
 
     .tyt[data-alto] .tyt__linea > code {
-      padding-block-end: 2px;
+      padding-block-end: 1px;
       padding-inline-end: 0;
     }
 
@@ -134,12 +144,13 @@
   .tyt__plano {
     display: grid;
     grid-template-columns: var(--pistas);
+    isolation: isolate;
   }
 
   /* Los bloques que aún no se han pedido guardan su sitio, a lo alto y a lo ancho. */
   .tyt[data-clase='parentesis'] .tyt__plano {
     align-content: start;
-    min-block-size: 20rem;
+    min-block-size: var(--alto-del-plano, 20.5rem);
   }
 
   .tyt[data-clase='parentesis'] .tyt__linea:first-of-type > code {
@@ -340,7 +351,7 @@
     grid-area: 1 / 1 / -1 / -1;
     grid-template-rows: subgrid;
     grid-template-columns: subgrid;
-    isolation: isolate;
+    z-index: -1;
     pointer-events: none;
   }
 
@@ -436,7 +447,7 @@
   /* El valor anterior acaba donde empieza el nuevo; el último tiene todo el futuro para escribirse. */
   .tyt__valor {
     overflow: clip;
-    padding-inline-start: 0.25rem;
+    padding-inline-start: 0.1875rem;
     border-inline-start: 1px solid var(--acento);
     font-size: 0.75rem;
     white-space: nowrap;
@@ -590,5 +601,26 @@
     border-inline-start: 2px solid var(--tinta);
     color: var(--tinta-secundaria);
     font: italic var(--cuerpo-nota) / 1 var(--letra-prosa);
+  }
+
+  /* Sin los colores del libro, la vida sigue siendo un relleno y el sitio, un contorno. */
+  @media (forced-colors: active) {
+    .tyt {
+      --tinta: CanvasText;
+      --tinta-secundaria: CanvasText;
+      --tinta-tenue: CanvasText;
+      --linea: CanvasText;
+      --linea-firme: CanvasText;
+      --papel-elevado: Canvas;
+      --papel-hundido: Canvas;
+      --acento: CanvasText;
+      --acento-suave: Highlight;
+      forced-color-adjust: none;
+    }
+
+    .tyt :is(.tyt__valor > b, .tyt__trozo) {
+      background: Canvas;
+      color: CanvasText;
+    }
   }
 }

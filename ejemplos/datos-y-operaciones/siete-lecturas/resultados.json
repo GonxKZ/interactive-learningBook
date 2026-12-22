@@ -1,0 +1,37 @@
+{
+  "id": "datos-y-operaciones/siete-lecturas",
+  "huella": "82da24cc0cebae390b51d705c78006bc325e0a863387c00ddbc38cbc1e050818",
+  "huellas": {
+    "manifiesto": "b8a28896547ced03f0c578c1a0b0875021cbf0d9c3556936398306c521907c25",
+    "archivos": [
+      {
+        "nombre": "leer.c",
+        "huella": "9cef35cb629294067f45a244fbb127eaa78daf9cd31c4e3dd91e38d2b027b326"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:03:04.617Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra leer.c -o leer && ./leer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "archivo   devuelve  8  23 69 6e 63 6c 75 64 65\ntubería   devuelve  4  68 6f 6c 61\nsocket    devuelve  4  68 6f 6c 61\n/dev/zero devuelve  8  00 00 00 00 00 00 00 00\n/dev/null devuelve  0 \ncontador  devuelve  8  05 00 00 00 00 00 00 00\ncarpeta   devuelve -1  Is a directory\n",
+      "errores": ""
+    },
+    {
+      "id": "donde",
+      "orden": "stat -f -c %T .",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tmpfs\n",
+      "errores": ""
+    }
+  ]
+}

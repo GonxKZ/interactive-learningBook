@@ -114,8 +114,10 @@ function sitioDe({ trozos, proyecciones }: EstadoDeGlibc, id: string): readonly 
   return [-1, aparte === undefined ? 0 : aparte.bytes - 24];
 }
 
-/** Lo que el modelo dice de cada operación, en el mismo formato que `ejecutar.c`. */
-export function predecir(historia: readonly Operacion[]): readonly string[] {
+/** El modelo después de cada operación, y el nombre del bloque que entrega, si entrega alguno. */
+function repetir(
+  historia: readonly Operacion[],
+): readonly { readonly estado: EstadoDeGlibc; readonly id: string }[] {
   let estado = crearGlibc();
   /** Qué nombre tiene en el modelo el bloque que entregó cada operación. */
   const nombres = new Map<number, string>();
@@ -135,7 +137,19 @@ export function predecir(historia: readonly Operacion[]): readonly string[] {
       }
     }
     if (id !== '') nombres.set(paso, id);
+    return { estado, id };
+  });
+}
+
+/** Lo que el modelo dice de cada operación, en el mismo formato que `ejecutar.c`. */
+export const predecir = (historia: readonly Operacion[]): readonly string[] =>
+  repetir(historia).map(({ estado, id }) => {
     const [donde, utilizables] = id === '' ? [-1, 0] : sitioDe(estado, id);
     return [donde, utilizables, finDelMonton(estado), bytesResidentes(estado) / PAGINA].join(',');
   });
+
+/** Las llamadas al sistema de la historia entera: `brk`, `mmap`, `munmap`, `mremap` y `madvise`. */
+export function llamadasDe(historia: readonly Operacion[]): string {
+  const { brk, mmap, munmap, mremap, madvise } = (repetir(historia).at(-1)?.estado ?? crearGlibc()).llamadas;
+  return [brk, mmap, munmap, mremap, madvise].join(',');
 }

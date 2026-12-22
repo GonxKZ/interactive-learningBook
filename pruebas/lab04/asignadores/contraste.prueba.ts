@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { generarHistoria, predecir } from './historias.ts';
+import { generarHistoria, llamadasDe, predecir } from './historias.ts';
 
 const CONTRASTE = z.object({
   semilla: z.number().int(),
@@ -15,6 +15,7 @@ const CONTRASTE = z.object({
   distintas: z.number().int(),
   glibc: z.string(),
   medidas: z.array(z.string()),
+  llamadas: z.array(z.string()),
 });
 
 describe('la mesa asignadores frente a glibc', () => {
@@ -33,6 +34,7 @@ describe('la mesa asignadores frente a glibc', () => {
     ({ indice, medida }) => {
       const historia = generarHistoria(contraste.semilla + indice, contraste.operaciones);
       expect(predecir(historia).join(' ')).toBe(medida);
+      expect(llamadasDe(historia)).toBe(contraste.llamadas[indice]);
     },
   );
 });

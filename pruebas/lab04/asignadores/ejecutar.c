@@ -11,7 +11,10 @@
  *
  * La posición se cuenta desde el principio del montón, y es -1 si el bloque está fuera de él. «utilizables»
  * es lo que dice malloc_usable_size; «montón», hasta dónde llega `brk`; «residentes», cuántas de sus páginas
- * están en memoria física, según mincore. Con `strace -f` se ven además las llamadas al sistema.
+ * están en memoria física, según mincore.
+ *
+ * Con el argumento `callado` no mira ni escribe nada, para poder contar con `strace -f` las llamadas al
+ * sistema que son de malloc.
  *
  * Cada historia corre en un proceso nuevo, que no ha pedido nada antes. El programa no usa stdio, porque
  * stdio también pide memoria.
@@ -31,6 +34,7 @@ static char salida[1 << 20];
 static size_t escrito;
 static unsigned char paginas[1 << 20];
 static void *bloques[MAXIMO];
+static int callado;
 
 static void vaciar(void) {
   if (write(1, salida, escrito) != (ssize_t)escrito) _exit(2);
@@ -58,7 +62,7 @@ static long leer(const char **p) {
 }
 
 static void historia(const char *p) {
-  char *principio = sbrk(0);
+  char *principio = callado ? NULL : sbrk(0);
   if ((unsigned long)principio % PAGINA != 0) _exit(3);
   for (int operacion = 0; *p != '\n'; operacion++) {
     char que = *p++;
@@ -80,6 +84,7 @@ static void historia(const char *p) {
     }
     bloques[operacion] = bloque;
     if (*p == ' ') p++;
+    if (callado) continue;
 
     char *fin = sbrk(0);
     long monton = fin - principio;
@@ -102,7 +107,8 @@ static void historia(const char *p) {
   vaciar();
 }
 
-int main(void) {
+int main(int cuantos, char **argumentos) {
+  callado = cuantos > 1 && strcmp(argumentos[1], "callado") == 0;
   size_t leido = 0;
   for (;;) {
     ssize_t n = read(0, entrada + leido, sizeof entrada - leido - 1);

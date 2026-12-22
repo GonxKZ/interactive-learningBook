@@ -74,8 +74,8 @@ export interface Flecha {
   readonly destino: number;
   readonly desde: number;
   readonly hasta: number;
-  /** Al otro lado ya no hay nada. */
-  readonly colgante: boolean;
+  /** La columna en la que se acaba lo que hay al otro lado; `null` si sigue ahí. */
+  readonly rotaDesde: number | null;
   /** Se separan un poco si salen varias a la vez. */
   readonly orden: number;
 }
@@ -274,7 +274,7 @@ export function disponer(maquina: Maquina): Plano {
       destino: destino.objeto.id,
       desde: carril,
       hasta: destino.carril,
-      colgante: !destino.abierta,
+      rotaDesde: destino.abierta ? null : destino.sitio.hasta,
       orden: flechas.length,
     });
   }

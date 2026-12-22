@@ -21,6 +21,8 @@
     --fila-vacia: 0.375rem;
     /* La columna que se está llenando, contando la que hay antes de empezar. */
     --ahora: (var(--paso, 0) + 1);
+    /* De 0 a 1, cuánto se ha roto el papel. Solo se rompe si la norma deja de decir qué ocurre. */
+    --roto: 0;
     /* Con poco ancho, el tiempo va al pie de cada renglón. */
     --pistas: [margen] calc(var(--franjas) * var(--ancho-de-ambito)) [numero] auto [texto tiempo]
       minmax(0, 1fr) [cola] var(--cola) [fin];
@@ -79,8 +81,12 @@
       display: none;
     }
 
-    .tyt[data-alto] .tyt__regla {
-      font-size: 0;
+    /* En ese renglón solo queda sitio a la izquierda del 0. */
+    .tyt[data-alto] .tyt__regla > i {
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline-end: calc(100% * (1 - 1 / var(--columnas)) + 1ch);
+      white-space: nowrap;
     }
 
     .tyt[data-alto] .tyt__linea > code {
@@ -132,6 +138,11 @@
       --tinta-que-cruza: var(--tinta);
       --fondo-de-llamada: var(--papel-hundido);
     }
+  }
+
+  /* Se rompe cuando el último paso llega a lo que está mal, y no cuando empieza. */
+  .tyt:is([data-final='indefinido'], [data-final='indeterminado']) {
+    --roto: clamp(0, (var(--ahora) - var(--fin) - 0.9) * 20, 1);
   }
 
   .tyt,
@@ -341,16 +352,25 @@
   }
 
   .tyt__ahora {
+    display: grid;
+    grid-template: 100% / 100%;
     justify-self: start;
-    inline-size: 0;
+    inline-size: 0.375rem;
+  }
+
+  .tyt__ahora::before {
+    content: '';
+    grid-area: 1 / 1;
     border-inline-start: 1px solid var(--linea-firme);
+    opacity: calc(1 - var(--roto));
   }
 
   /* Desde aquí la norma no dice qué ocurre: el papel está roto. */
-  .tyt:is([data-final='indefinido'], [data-final='indeterminado']) .tyt__ahora {
-    inline-size: 0.375rem;
-    border: 0;
+  .tyt:is([data-final='indefinido'], [data-final='indeterminado']) .tyt__ahora::after {
+    content: '';
+    grid-area: 1 / 1;
     background: var(--tinta);
+    opacity: var(--roto);
     mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%206%2010%22%3E%3Cpath%20d%3D%22M1%200L5%203L1%206L4%2010%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.25%22%2F%3E%3C%2Fsvg%3E')
       0 0 / 0.375rem 0.625rem repeat-y;
   }
@@ -478,6 +498,7 @@
    */
   .tyt__valor:not([data-ultimo]) {
     container-type: inline-size;
+    padding-inline-start: 1px;
   }
 
   .tyt__valor:not([data-ultimo]) > b,
@@ -499,12 +520,21 @@
     color: var(--tinta-secundaria);
   }
 
+  /* El número se lee aunque lo cruce un trazo: alrededor de cada cifra asoma el color de la barra. */
   .tyt__valor > b {
     color: var(--tinta-secundaria);
     font-weight: var(--peso-normal);
+    text-shadow:
+      1px 0 var(--acento-suave),
+      -1px 0 var(--acento-suave),
+      0 1px var(--acento-suave),
+      0 -1px var(--acento-suave);
   }
 
   .tyt__valor[data-ultimo] > b {
+    /* Recién nacido no cabe en su barra: pasa por encima de la línea del presente y de la punta de la flecha. */
+    position: relative;
+    z-index: 1;
     color: var(--acento);
     font-weight: var(--peso-fuerte);
   }
@@ -513,7 +543,8 @@
   .tyt__flecha {
     position: relative;
     grid-column: tiempo / fin;
-    inline-size: calc(0.5rem + var(--orden) * 0.25rem);
+    /* Si el papel se rompe, deja libre el borde roto. */
+    inline-size: min(0.5rem + var(--orden) * 0.25rem + var(--roto) * 0.375rem, var(--cola));
     margin-inline-start: calc((100% - var(--cola)) * var(--ahora) / var(--columnas));
     border: 1.5px solid var(--tinta);
     border-inline-start: 0;
@@ -541,6 +572,17 @@
     border-style: dashed;
   }
 
+  /* La misma flecha, sin cortes y encima de la discontinua, hasta que se acaba lo que señala. */
+  .tyt__entera {
+    position: absolute;
+    inset: -1.5px -1.5px -1.5px 0;
+    border: 1.5px solid var(--tinta);
+    border-inline-start: 0;
+    border-start-end-radius: inherit;
+    border-end-end-radius: inherit;
+    opacity: calc((var(--en) - var(--ahora)) * 20);
+  }
+
   /* Un poco más de sitio para el dedo que el ancho del trazo. */
   .tyt__flecha::after {
     content: '';
@@ -559,7 +601,14 @@
   .tyt__salida {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 1.5ch;
+    gap: 0 1ch;
+  }
+
+  /* En la terminal irían en renglones distintos. */
+  .tyt__salida > :not(.tyt__salida-rotulo) + span > b::before {
+    content: '· ';
+    content: '· ' / '';
+    color: var(--tinta-secundaria);
   }
 
   .tyt__salida-rotulo {

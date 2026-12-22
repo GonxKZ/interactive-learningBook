@@ -305,6 +305,45 @@ describe('lo que contesta cada pieza', () => {
     expect(acabada('recuerda')).toBe('Su sitio existe desde antes de `main` hasta que el programa termina.');
   });
 
+  it('cita la norma del lenguaje en el que está escrito el programa', () => {
+    const citas = (estado: Estado, ...ids: readonly string[]) =>
+      ids.map((id) => {
+        const { cita } = examinar(estado, id);
+        return `${cita?.recurso.includes('c23') === true ? 'C' : 'C++'} ${cita?.lugar ?? ''}`;
+      });
+    const enCpp = final(recorrer(programa('fuga')));
+    const dentro = (nombre: string): string => {
+      const una = enCpp.maquina.analisis.declaraciones.find((otra) => otra.nombre === nombre);
+      return `nombre/${una?.id ?? ''}`;
+    };
+    expect(citas(enCpp, dentro('nota'), dentro('codigo'))).toEqual([
+      'C++ §6.4.2, párr. 1, y §6.4.3',
+      'C++ §6.4.2, párr. 1, y §6.4.4',
+    ]);
+    const deArchivo = final(recorrer(programa('solar')));
+    expect(citas(deArchivo, 'nombre/archivo/0', 'objeto-1')).toEqual([
+      'C++ §6.4.2, párr. 1, y §6.4.6',
+      'C++ §6.7.3, §6.7.5 y §6.9.3.2, párr. 2',
+    ]);
+    const enC = final(recorrer(parentesis('dinamica'), [PASO, pide('a')]));
+    expect(citas(enC, 'nombre/main/0', 'objeto-1', 'objeto-2')).toEqual([
+      'C §6.2.1, párr. 4 y 7',
+      'C §6.2.4',
+      'C §6.2.4 y §7.24.3',
+    ]);
+  });
+
+  it('que nadie llegue a un bloque lo dice el modelo, no la norma', () => {
+    const estado = final(recorrer(programa('fuga')));
+    const cifras = estado.maquina.objetos
+      .filter(({ inalcanzableDesde }) => inalcanzableDesde !== null)
+      .map(({ id }) =>
+        examinar(estado, `objeto-${id}`).cifras?.find(({ nombre }) => nombre === 'Nadie llega a él'),
+      );
+    expect(cifras).toHaveLength(2);
+    expect(cifras.map((cifra) => cifra?.categoria)).toEqual(['ilustracion', 'ilustracion']);
+  });
+
   it('cuenta en qué lugar se imprime cada línea', () => {
     const { estado } = recorrer(programa('recuerda')).at(-1) ?? { estado: enElPaso('recuerda', 0) };
     expect([1, 2].map((lugar) => examinar(estado, `salida/${lugar}`).nombre)).toEqual([
@@ -329,7 +368,7 @@ describe('lo que contesta cada pieza', () => {
   it('la salida junta lo que se ha impreso', () => {
     expect(examinar(enElPaso('dos-llamadas', 1), 'salida').valor).toBe('nada todavía');
     const alFinal = enElPaso('dos-llamadas', 13);
-    expect(examinar(alFinal, 'salida')).toMatchObject({ valor: '1 1', partes: ['salida/1', 'salida/2'] });
+    expect(examinar(alFinal, 'salida')).toMatchObject({ valor: '1 · 1', partes: ['salida/1', 'salida/2'] });
     expect(examinar(alFinal, 'salida/2')).toMatchObject({ padre: 'salida', valor: '1' });
     expect(motor.examinar(alFinal, 'salida/3')).toBeNull();
   });

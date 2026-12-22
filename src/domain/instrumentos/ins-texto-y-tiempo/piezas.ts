@@ -9,7 +9,7 @@
 import type { Cifra } from '../../anatomia/anatomia.ts';
 import type { IdPieza } from '../../compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '../../laboratorios/nucleo/motor.ts';
-import type { DeclaracionAnalizada, Duracion, Enlace } from './analisis.ts';
+import type { DeclaracionAnalizada, Duracion, Enlace, Lugar } from './analisis.ts';
 import {
   esDelMonton,
   objetoDe,
@@ -67,6 +67,13 @@ const ENLACES: Readonly<Record<Enlace, string>> = {
 };
 
 const norma = (nombre: string, valor: string): Cifra => ({ nombre, valor, categoria: 'norma' });
+
+/** Dónde dice la norma de C++ hasta dónde llega un nombre, según dónde se declara. */
+const AMBITOS: Readonly<Record<Lugar, string>> = {
+  archivo: '§6.4.2, párr. 1, y §6.4.6',
+  bloque: '§6.4.2, párr. 1, y §6.4.3',
+  parametro: '§6.4.2, párr. 1, y §6.4.4',
+};
 
 const enPasos = ({ desde, hasta }: Intervalo): string =>
   hasta === null ? `desde el paso ${desde}` : `del paso ${desde} al ${hasta}`;
@@ -202,7 +209,10 @@ function nombre(maquina: Maquina, declaracion: DeclaracionAnalizada): PiezaViva 
       norma('Enlace', ENLACES[enlace]),
       norma('Duración del almacenamiento', DURACIONES[duracion]),
     ],
-    cita: { recurso: C23, lugar: '§6.2.1, párr. 4 y 7' },
+    cita:
+      maquina.programa.lenguaje === 'c'
+        ? { recurso: C23, lugar: '§6.2.1, párr. 4 y 7' }
+        : { recurso: CPP23, lugar: AMBITOS[declaracion.lugar] },
     partes: ambito.huecos.map((_, cual) => `${piezaDeNombre(id)}/hueco-${cual + 1}`),
     relaciones:
       objeto === undefined
@@ -218,7 +228,7 @@ function nombre(maquina: Maquina, declaracion: DeclaracionAnalizada): PiezaViva 
   };
 }
 
-function hueco(declaracion: DeclaracionAnalizada, cual: number): PiezaViva | null {
+function hueco(maquina: Maquina, declaracion: DeclaracionAnalizada, cual: number): PiezaViva | null {
   const suyo = declaracion.ambito.huecos[cual - 1];
   if (suyo === undefined) return null;
   return {
@@ -227,7 +237,10 @@ function hueco(declaracion: DeclaracionAnalizada, cual: number): PiezaViva | nul
     nombre: `Donde otra \`${declaracion.nombre}\` oculta a esta`,
     valor: enLineas(suyo.desde.linea, suyo.hasta),
     explicacion: 'En estas líneas el nombre se refiere a la de dentro. La de fuera sigue donde estaba.',
-    cita: { recurso: C23, lugar: '§6.2.1, párr. 4' },
+    cita:
+      maquina.programa.lenguaje === 'c'
+        ? { recurso: C23, lugar: '§6.2.1, párr. 4' }
+        : { recurso: CPP23, lugar: '§6.4.2, párr. 2' },
     partes: [],
     relaciones: [
       { tipo: 'apunta', hacia: piezaDeNombre(suyo.por), explicacion: 'La declaración que la oculta.' },
@@ -289,12 +302,26 @@ function objeto(maquina: Maquina, suyo: Objeto): PiezaViva {
       { nombre: 'Ocupa', valor: `${bytes} bytes`, categoria: 'abi', matiz: 'en x86-64 con Linux' },
       ...(inalcanzableDesde === null
         ? []
-        : [norma('Nadie llega a él', `desde el paso ${inalcanzableDesde}`)]),
+        : // Ninguna de las dos normas habla de llegar a un bloque: lo ha buscado el modelo.
+          [
+            {
+              nombre: 'Nadie llega a él',
+              valor: `desde el paso ${inalcanzableDesde}`,
+              categoria: 'ilustracion',
+            },
+          ]),
     ],
     cita:
       maquina.programa.lenguaje === 'c'
-        ? { recurso: C23, lugar: '§6.2.4' }
-        : { recurso: CPP23, lugar: '§6.7.3 y §6.7.5' },
+        ? { recurso: C23, lugar: esDelMonton(suyo) ? '§6.2.4 y §7.24.3' : '§6.2.4' }
+        : {
+            recurso: CPP23,
+            // El cero que tiene una variable estática antes de inicializarse se lo pone §6.9.3.2.
+            lugar:
+              duracion === 'estatica' || duracion === 'hilo'
+                ? '§6.7.3, §6.7.5 y §6.9.3.2, párr. 2'
+                : '§6.7.3 y §6.7.5',
+          },
     partes: [
       ...maquina.objetos.filter(({ dentroDe }) => dentroDe === id).map((otro) => piezaDeObjeto(otro.id)),
       ...(destino === null ? [] : [flechaDe(id)]),
@@ -385,8 +412,8 @@ function salida({ salida: lineas }: Maquina, id: IdPieza): PiezaViva | null {
     id,
     padre: null,
     nombre: 'Lo que imprime el programa',
-    valor: lineas.length === 0 ? 'nada todavía' : lineas.join(' '),
-    explicacion: 'Lo que se vería en la terminal, seguido y sin saltos de línea.',
+    valor: lineas.length === 0 ? 'nada todavía' : lineas.join(' · '),
+    explicacion: 'Lo que se vería en la terminal. Un punto separa cada línea de la siguiente.',
     partes: lineas.map((_, lugar) => piezaDeSalida(lugar + 1)),
     relaciones: [],
   };
@@ -481,7 +508,7 @@ function examinarSinContraer({ maquina, conMemoria }: Mirada, id: IdPieza): Piez
     const [, declaracion = '', cual] = /^nombre\/(.+?)(?:\/hueco-(\d+))?$/u.exec(id) ?? [];
     const suya = maquina.analisis.declaraciones.find((una) => una.id === declaracion);
     if (suya === undefined) return null;
-    return cual === undefined ? nombre(maquina, suya) : hueco(suya, Number(cual));
+    return cual === undefined ? nombre(maquina, suya) : hueco(maquina, suya, Number(cual));
   }
   const [, clase, numero = '', resto] = /^(linea|objeto|llamada)-([1-9]\d*)(\/flecha)?$/u.exec(id) ?? [];
   const cual = Number(numero);

@@ -98,8 +98,12 @@ describe('el plano de texto y tiempo', () => {
   it('la flecha sigue saliendo cuando al otro lado ya no hay nada', () => {
     const planos = planosDe(programa('colgante'));
     const [flecha] = planos.at(-1)?.flechas ?? [];
-    expect(flecha).toMatchObject({ colgante: true, desde: 9, hasta: 4 });
+    expect(flecha).toMatchObject({ rotaDesde: 5.5, desde: 9, hasta: 4 });
     expect(planos.at(-1)?.barras.find(({ objeto }) => objeto.id === flecha?.destino)?.abierta).toBe(false);
+    // Mientras lo que señala sigue ahí, no hay nada que romper.
+    const enFuga = planosDe(programa('fuga')).flatMap(({ flechas }) => flechas);
+    expect(enFuga.length).toBeGreaterThan(0);
+    expect(enFuga.every(({ rotaDesde }) => rotaDesde === null)).toBe(true);
   });
 
   it('lo que se pierde se marca justo donde acaba quien guardaba su dirección', () => {

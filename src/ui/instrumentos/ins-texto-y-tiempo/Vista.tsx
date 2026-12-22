@@ -158,18 +158,21 @@ function Puntero({
   pieza,
   relacion,
 }: Pick<Props, 'pieza' | 'relacion'> & { readonly flecha: Flecha }) {
-  const { objeto, destino, desde, hasta, colgante, orden } = flecha;
+  const { objeto, destino, desde, hasta, rotaDesde, orden } = flecha;
   const id = `${piezaDeObjeto(objeto)}/flecha`;
   return (
     <span
       className="tyt__flecha"
       data-sube={marca(hasta < desde)}
-      data-colgante={marca(colgante)}
+      data-colgante={marca(rotaDesde !== null)}
       // Del pie de una fila al pie de la otra: así da igual lo alta que sea cada una.
       style={con({ orden }, enFilas(Math.min(desde, hasta) + 1, Math.max(desde, hasta)))}
       {...relacion(id, piezaDeObjeto(destino))}
       {...pieza(id)}
-    />
+    >
+      {/* Hasta que se acabe lo que hay al otro lado, la flecha sigue entera. */}
+      {rotaDesde !== null && <span className="tyt__entera" style={con({ en: rotaDesde })} />}
+    </span>
   );
 }
 
@@ -301,7 +304,11 @@ function Vista({ estado, anterior, configuracion, pasos, pieza, relacion }: Prop
       data-largo={marca(plano.largo > CABE_AL_LADO)}
       data-alto={marca(plano.carriles > CABE_EN_UN_TELEFONO)}
       data-final={fin}
-      style={con({ columnas: Math.max(pasos, maquina.paso) + 1, franjas: plano.columnasDeFranjas })}
+      style={con({
+        columnas: Math.max(pasos, maquina.paso) + 1,
+        franjas: plano.columnasDeFranjas,
+        fin: maquina.paso,
+      })}
     >
       <div
         className="tyt__plano"
@@ -314,7 +321,7 @@ function Vista({ estado, anterior, configuracion, pasos, pieza, relacion }: Prop
           texto ↓
         </span>
         <span className="tyt__regla" aria-hidden="true">
-          tiempo →
+          <i>tiempo →</i>
           {numerosHasta(pasos).map((paso) => (
             <span key={paso} style={con({ a: paso })}>
               {paso}

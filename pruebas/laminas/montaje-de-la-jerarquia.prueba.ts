@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import lamina from '#contenido/laminas/lam-jerarquia-del-anfitrion/lamina.ts';
 import {
+  estadoDelPaso,
   montaje,
   PASOS,
   ranura,
+  REPOSO,
   sitioDeLaLinea,
   TACOS,
 } from '#contenido/laminas/lam-jerarquia-del-anfitrion/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-jerarquia-del-anfitrion/montaje.ts';
-import { encimadas, letrasQueSeSalen, piezasDibujadas } from './solidos.ts';
+import { encimadas, letrasQueSeSalen, loQueSeSale, piezasDibujadas } from './solidos.ts';
 
 const estados: readonly { readonly donde: string; readonly estado: Estado }[] = Object.entries(PASOS).flatMap(
   ([recorrido, pasos]) =>
@@ -35,10 +37,32 @@ describe('el montaje de la jerarquía', () => {
     expect(letrasQueSeSalen(solidos)).toEqual([]);
   });
 
+  it.each(estados)('$donde: cabe en un marco de 4:3, armada y desmontada', ({ estado }) => {
+    expect(loQueSeSale(montaje(estado))).toEqual([]);
+  });
+
   it('hay un estado por cada paso que cuenta la lámina', () => {
     expect(Object.fromEntries(Object.entries(PASOS).map(([id, pasos]) => [id, pasos.length]))).toEqual(
       Object.fromEntries(lamina.recorridos.map(({ id, pasos }) => [id, pasos.length])),
     );
+  });
+
+  it('en todos los pasos cambia algo que se ve', () => {
+    const quietos = Object.entries(PASOS).flatMap(([recorrido, pasos]) => {
+      const dibujos = [REPOSO, ...pasos].map((estado) => JSON.stringify(montaje(estado).solidos));
+      return pasos.flatMap((_, paso) =>
+        dibujos[paso] === dibujos[paso + 1] ? [`${recorrido}, paso ${String(paso + 1)}`] : [],
+      );
+    });
+    expect(quietos).toEqual([]);
+  });
+
+  it('un paso de más es un error, y un recorrido que no existe, también', () => {
+    for (const [recorrido, pasos] of Object.entries(PASOS)) {
+      expect(pasos.map((_, paso) => estadoDelPaso(recorrido, paso))).toEqual(pasos);
+      expect(() => estadoDelPaso(recorrido, pasos.length)).toThrow('no conoce el paso');
+    }
+    expect(() => estadoDelPaso('otro', 0)).toThrow('no conoce el recorrido');
   });
 
   it('el volumen de los tacos guarda la proporción de las cachés', () => {

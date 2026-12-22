@@ -9,6 +9,8 @@
  *
  * El encargo es una ficha que va de puerta en puerta. Lo que vuelve es la línea.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 /** Por dónde va el encargo. */
@@ -40,7 +42,7 @@ export interface Estado {
   readonly leidas: 0 | 3;
 }
 
-export const INICIAL: Estado = {
+export const REPOSO: Estado = {
   encargo: null,
   lineas: 1,
   traducida: false,
@@ -50,14 +52,14 @@ export const INICIAL: Estado = {
   leidas: 0,
 };
 
-const PEDIDA: Estado = { ...INICIAL, traducida: true };
+const PEDIDA: Estado = { ...REPOSO, traducida: true };
 const APUNTADA: Estado = { ...PEDIDA, apuntadas: true };
-const ADIVINADA: Estado = { ...INICIAL, lineas: 3, leidas: 3 };
+const ADIVINADA: Estado = { ...REPOSO, lineas: 3, leidas: 3 };
 
 /** Cómo está todo en cada paso de cada recorrido de la lámina. */
 export const PASOS = {
   'un-fallo-hasta-la-memoria': [
-    { ...INICIAL, encargo: 'registros' },
+    { ...REPOSO, encargo: 'registros' },
     { ...PEDIDA, encargo: 'tlb-l1' },
     { ...PEDIDA, encargo: 'l1-de-datos' },
     { ...APUNTADA, encargo: 'fallos-en-camino' },
@@ -77,6 +79,10 @@ export const PASOS = {
     { ...ADIVINADA, alcance: 'l1', enElRegistro: true },
   ],
 } as const satisfies Readonly<Record<string, readonly Estado[]>>;
+
+/** Cada paso de los recorridos de la lámina, contado desde 0. */
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<Estado>(PASOS[suRecorrido(PASOS, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;
 
 /* ---- Medidas ---- */
 
@@ -565,7 +571,7 @@ function lineas(estado: Estado): readonly Solido[] {
 export function montaje(estado: Estado): Montaje {
   return {
     metros: 0.01,
-    pose: { mira: [11, 2, -6], distancia: 174, grados: 6, altura: 37 },
+    pose: { mira: [13, 2, -2], distancia: 206, grados: 6, altura: 37 },
     solidos: [
       ...NUCLEOS,
       ...TACOS_EN_PIE,

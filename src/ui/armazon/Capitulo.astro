@@ -15,8 +15,10 @@ import katexTamano2 from 'katex/dist/fonts/KaTeX_Size2-Regular.woff2?url';
 import { direccionDe } from '#aplicacion/direcciones.ts';
 import type { FichaDeCapitulo, Vecino } from '#aplicacion/lectura/capitulo.ts';
 import { ROMANOS } from '#aplicacion/lectura/volumenes.ts';
+import { aTextoPlano } from '#dominio/texto/marcado.ts';
 import huecos from '#ui/estilo/huecos.css?inline';
 import prosa from '#ui/estilo/prosa.css?inline';
+import { Marcado } from '#ui/texto/Marcado.tsx';
 import capitulo from './capitulo.css?inline';
 import Documento from './Documento.astro';
 import { letrasDeKatex } from './formulas.ts';
@@ -63,7 +65,7 @@ const indice = apartados.flatMap((apartado, lugar) => {
 
 <Documento
   titulo={ficha.titulo}
-  descripcion={ficha.pregunta}
+  descripcion={aTextoPlano(ficha.pregunta, String)}
   volumen={ficha.volumen}
   capitulo={ficha.id}
   estilos={[huecos, prosa, capitulo]}
@@ -104,7 +106,11 @@ const indice = apartados.flatMap((apartado, lugar) => {
               : `Capítulo\u00a0${ficha.numeracion.etiqueta}`}
           </p>
           <h1>{ficha.titulo}</h1>
-          {ficha.pregunta !== '' && <p class="pregunta">{ficha.pregunta}</p>}
+          {ficha.pregunta !== '' && (
+            <p class="pregunta">
+              <Marcado texto={ficha.pregunta} />
+            </p>
+          )}
           <Otros
             clase="antes"
             entrada="Si llegas directamente aquí, conviene leer antes"

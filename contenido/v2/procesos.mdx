@@ -69,7 +69,7 @@ En Linux la ficha se llama `task_struct`. El propio núcleo lleva dentro una des
 
 Unas veintisiete veces más. Ahí caben los turnos, los permisos, los límites, las cuentas de lo que ha gastado y mucho de lo que verás en los capítulos siguientes. Aun así no está todo. La memoria, los archivos abiertos y las señales van en otros `struct`, y en la ficha hay solo punteros a ellos. Con un puntero, dos fichas pueden llevar al mismo sitio, y de eso trata <C id="hilos" />.
 
-Un proceso no puede leer su propia ficha, que está en memoria del núcleo. Tiene que preguntar con una <T id="llamada-al-sistema">llamada al sistema</T>, y `getpid` es una de ellas. Linux ofrece además las respuestas en forma de archivos de texto. En `/proc`, cada proceso tiene una carpeta con su número, y dentro el archivo `status` dice su estado, su dueño, su memoria y bastantes cosas más. Esos archivos no están en ningún disco, porque el núcleo los escribe cuando alguien los lee. Prueba con `cat /proc/self/status`, donde `self` es el proceso que pregunta.
+Un proceso no puede leer su propia ficha, que está en memoria del núcleo. Tiene que preguntar con una <T id="llamada-al-sistema" adelanto="la manera que tiene un programa de pedirle algo al núcleo">llamada al sistema</T>, y `getpid` es una de ellas. Linux ofrece además las respuestas en forma de archivos de texto. En `/proc`, cada proceso tiene una carpeta con su número, y dentro el archivo `status` dice su estado, su dueño, su memoria y bastantes cosas más. Esos archivos no están en ningún disco, porque el núcleo los escribe cuando alguien los lee. Prueba con `cat /proc/self/status`, donde `self` es el proceso que pregunta.
 
 ## Los dos vuelven de la misma llamada
 
@@ -380,7 +380,7 @@ Y esto, cuando escribe en un archivo:
 
 <Salida ejemplo="procesos/hola-y-fork" paso="traza-archivo" />
 
-En el segundo caso `write` va detrás de `clone`, y lo llaman los dos procesos. `printf` se había ejecutado mucho antes, pero no había sacado nada del programa. Pedir algo al núcleo cuesta, como mediste en <C id="llamadas-al-sistema" />, así que la biblioteca de C guarda lo que vas imprimiendo en un array de su memoria, el *búfer*, y lo manda todo junto cuando se llena, cuando se lo pides o cuando el programa termina.
+En el segundo caso `write` va detrás de `clone`, y lo llaman los dos procesos. `printf` se había ejecutado mucho antes, pero no había sacado nada del programa. Pedir algo al núcleo cuesta bastante más que escribir en la memoria, y <C id="llamadas-al-sistema" /> lo mide. Por eso la biblioteca de C guarda lo que vas imprimiendo en un array de su memoria, el *búfer*, y lo manda todo junto cuando se llena, cuando se lo pides o cuando el programa termina.
 
 Si la salida es una terminal hay alguien mirando, y glibc la vacía en cada salto de línea. Si es un archivo, espera a juntar 4096 bytes. La norma de C pone la condición. <Epi c="norma">La salida estándar solo puede esperar a llenarse si se sabe que no va a un aparato interactivo</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.23.3, párr. 7" />.
 

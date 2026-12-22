@@ -100,7 +100,8 @@ function soltar(estado: EstadoDeReemplazo, indice: number, marco: Marco): Paso {
  */
 function liberarFueraDeVentana(estado: EstadoDeReemplazo, nombre: string): Paso {
   const proceso = estado.procesos.find((uno) => uno.nombre === nombre);
-  if (proceso === undefined) return { estado, sucesos: [] };
+  if (proceso === undefined || estado.configuracion.politica !== 'conjunto-de-trabajo')
+    return { estado, sucesos: [] };
   const limite = proceso.tiempo - estado.ventana;
   return estado.marcos.reduce<Paso>(
     (paso, marco, indice) => {
@@ -119,26 +120,32 @@ function liberarFueraDeVentana(estado: EstadoDeReemplazo, nombre: string): Paso 
   );
 }
 
-/** Apunta la petición como atendida y, con el conjunto de trabajo, suelta lo que ha salido de la ventana. */
+/** Apunta la petición como atendida y cuántos marcos quedan ocupados. */
 function terminar(
   estado: EstadoDeReemplazo,
   atendida: Atendida,
   sucesos: readonly SucesoDeReemplazo[],
 ): Paso {
-  const conAtendida = { ...estado, atendidas: [...estado.atendidas, atendida] };
-  const liberado =
-    estado.configuracion.politica === 'conjunto-de-trabajo'
-      ? liberarFueraDeVentana(conAtendida, atendida.proceso)
-      : { estado: conAtendida, sucesos: [] };
-  const ocupados = liberado.estado.marcos.filter((marco) => marco !== null).length;
-  const { cuentas } = liberado.estado;
+  const ocupados = estado.marcos.filter((marco) => marco !== null).length;
+  const { cuentas } = estado;
   return {
-    estado: { ...liberado.estado, cuentas: { ...cuentas, ocupacion: cuentas.ocupacion + ocupados } },
-    sucesos: [...sucesos, ...liberado.sucesos],
+    estado: {
+      ...estado,
+      atendidas: [...estado.atendidas, atendida],
+      cuentas: { ...cuentas, ocupacion: cuentas.ocupacion + ocupados },
+    },
+    sucesos,
   };
 }
 
-/** Empieza una petición: si la página está en memoria es un acierto y se atiende entera. */
+/**
+ * Empieza una petición: si la página está en memoria es un acierto y se atiende entera.
+ *
+ * Con el conjunto de trabajo, contar la petición nueva puede sacar de la ventana una página del mismo
+ * proceso. En un fallo esa página se suelta antes de buscar marco: si no, la memoria parecería llena y se
+ * echaría una del conjunto de otro proceso, que es lo que Denning quiere evitar (p. 329). En un acierto se
+ * suelta después, porque la que sale de la ventana puede ser la misma que se está pidiendo.
+ */
 function empezar(estado: EstadoDeReemplazo, indice: number, peticion: PeticionEnCurso): Paso {
   const instante = estado.instante + 1;
   const procesos = estado.procesos.map((proceso, posicion) =>
@@ -180,19 +187,31 @@ function empezar(estado: EstadoDeReemplazo, indice: number, peticion: PeticionEn
         nsUtiles: cuentas.nsUtiles + configuracion.nsMemoria,
       },
     };
+    const liberado = liberarFueraDeVentana(atendido, peticion.proceso);
     return terminar(
-      atendido,
+      liberado.estado,
       { ...peticion, resultado: 'acierto', origen: 'memoria', expulsada: null, instante },
-      [{ tipo: 'acierto', pagina, orden: peticion.orden, marco: enMemoria, escritura: peticion.escritura }],
+      [
+        { tipo: 'acierto', pagina, orden: peticion.orden, marco: enMemoria, escritura: peticion.escritura },
+        ...liberado.sucesos,
+      ],
     );
   }
-  const libre = estado.marcos.indexOf(null);
+  const liberado = liberarFueraDeVentana(base, peticion.proceso);
+  const libre = liberado.estado.marcos.indexOf(null);
   const comun = { peticion, instante, vuelta: 1, examinados: 0, expulsada: null };
   const enCurso: FalloEnCurso =
     libre < 0 ? { ...comun, fase: 'elegir', marco: null } : { ...comun, fase: 'cargar', marco: libre };
   return {
-    estado: { ...base, enCurso, cuentas: { ...cuentas, fallos: cuentas.fallos + 1 } },
-    sucesos: [{ tipo: 'fallo', pagina, orden: peticion.orden, libre: libre < 0 ? null : libre }],
+    estado: {
+      ...liberado.estado,
+      enCurso,
+      cuentas: { ...liberado.estado.cuentas, fallos: cuentas.fallos + 1 },
+    },
+    sucesos: [
+      ...liberado.sucesos,
+      { tipo: 'fallo', pagina, orden: peticion.orden, libre: libre < 0 ? null : libre },
+    ],
   };
 }
 

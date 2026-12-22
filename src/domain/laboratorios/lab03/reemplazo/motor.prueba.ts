@@ -263,6 +263,26 @@ describe('varios procesos', () => {
 });
 
 describe('conjunto de trabajo, demanda de ceros, azar y bordes de acciones', () => {
+  it('si caben todos los conjuntos, un proceso suelta lo suyo antes de quitarle nada a otro', () => {
+    const configuracion = configurar({
+      politica: 'conjunto-de-trabajo',
+      marcos: 4,
+      ventana: 2,
+      turno: 3,
+      programas: [
+        { proceso: 'B', peticiones: cadena('1,2,1,2') },
+        { proceso: 'A', peticiones: cadena('1,2,3,2') },
+      ],
+      detalle: 'peticiones',
+    });
+    const { estado, sucesos } = hastaElFinal(configuracion);
+    expect(sucesos.filter(({ tipo }) => tipo === 'victima')).toEqual([]);
+    expect(estado.cuentas.fallos).toBe(5);
+    const suelta = sucesos.findIndex(({ tipo }) => tipo === 'liberada');
+    const loDeDespues = sucesos.slice(suelta, suelta + 4).map(({ tipo }) => tipo);
+    expect(loDeDespues).toEqual(['liberada', 'descartada', 'fallo', 'cargada']);
+  });
+
   it('suelta las páginas que salen de la ventana del proceso y respeta cambiar-ventana', () => {
     const conf = configurar({
       politica: 'conjunto-de-trabajo',

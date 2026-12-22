@@ -117,3 +117,15 @@ export function condicionesActivas(filtro: Filtro): readonly Condicion[] {
   if (filtro.anios !== null) condiciones.push({ tipo: 'anios' });
   return condiciones;
 }
+
+/** El mismo filtro sin esa condición. */
+export function quitar(filtro: Filtro, condicion: Condicion): Filtro {
+  switch (condicion.tipo) {
+    case 'texto':
+      return { ...filtro, texto: '' };
+    case 'anios':
+      return { ...filtro, anios: null };
+    case 'faceta':
+      return { ...filtro, selecciones: { ...filtro.selecciones, [condicion.faceta]: [] } };
+  }
+}

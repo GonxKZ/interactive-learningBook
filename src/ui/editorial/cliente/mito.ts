@@ -5,8 +5,10 @@
 import { recomponerTira, rasgarTira } from '../papel/tira.ts';
 import { prepararApuesta } from './apuesta.ts';
 
-/** Qué parte de la tira tiene que verse para que se rasgue. */
-const A_LA_VISTA = 0.75;
+/** Se rasga cuando se ve casi toda la tira o, si no cabe en la pantalla, cuando ocupa buena parte de ella. */
+const DE_LA_TIRA = 0.75;
+const DE_LA_PANTALLA = 0.6;
+const AVISOS = Array.from({ length: 21 }, (_, i) => i / 20);
 
 class Mito extends HTMLElement {
   #lista = false;
@@ -41,13 +43,15 @@ class Mito extends HTMLElement {
     const semilla = Number(this.dataset['mito']);
     const vigia = new IntersectionObserver(
       (vistas) => {
-        for (const { target, isIntersecting } of vistas) {
-          if (!isIntersecting || !(target instanceof HTMLElement)) continue;
+        for (const { target, intersectionRatio, intersectionRect } of vistas) {
+          const alaVista =
+            intersectionRatio >= DE_LA_TIRA || intersectionRect.height >= DE_LA_PANTALLA * innerHeight;
+          if (!alaVista || !(target instanceof HTMLElement)) continue;
           vigia.unobserve(target);
           rasgarTira(target, semilla, conMovimiento);
         }
       },
-      { threshold: A_LA_VISTA },
+      { threshold: AVISOS },
     );
     this.#vigia?.disconnect();
     this.#vigia = vigia;

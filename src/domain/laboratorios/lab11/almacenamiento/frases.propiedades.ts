@@ -5,6 +5,7 @@
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import type { Pagina } from './arbol.ts';
 import { REGLAS, buscarCelda } from './comun.ts';
 import type { Operacion } from './comun.ts';
 import { atiende, iniciar, visible } from './estado.ts';
@@ -81,6 +82,13 @@ function trasUnCorte(estado: EstadoDeAlmacen): EstadoDeAlmacen {
   return actual;
 }
 
+/** Si no hay luz, vuelve, y se rehace lo que quede por rehacer. */
+function alAcabarDeRecuperar(estado: EstadoDeAlmacen): EstadoDeAlmacen {
+  let actual = estado.luz ? estado : hacer(estado, { tipo: 'encender' });
+  while (actual.tarea?.tipo === 'recupera') actual = hacer(actual, { tipo: 'seguir' });
+  return actual;
+}
+
 /** Si al seguir leyendo el registro sale un cambio de esa clave más nuevo que el que se tiene. */
 function quedaPorLeer(estado: EstadoDeAlmacen, clave: number, version: number): boolean {
   let actual = estado.luz ? estado : hacer(estado, { tipo: 'encender' });
@@ -129,16 +137,28 @@ function juzgarCopia(estado: EstadoDeAlmacen, { id, valor, explicacion }: PiezaV
   if (explicacion.includes('no se le ha contestado')) return (confirmada?.version ?? 0) < version;
   const [, donde] = /la nueva está en (.+)\.$/u.exec(explicacion) ?? [];
   if (donde !== undefined) {
-    if (estado.datos.clase === 'lsm' || hay === null || hay <= version) return false;
-    const suyas = Object.values(estado.datos.disco).flatMap((pagina) =>
-      pagina?.tipo === 'hoja' && buscarCelda(pagina.celdas, suya)?.version === hay
-        ? `la página ${pagina.id}`
-        : [],
-    );
-    return donde === 'memoria' ? suyas.length === 0 : suyas.includes(donde);
+    const { datos } = estado;
+    if (datos.clase === 'lsm' || (atiende(estado) && (hay === null || hay <= version))) return false;
+    // A medio recuperar, la raíz puede estar rota: se mira en las hojas.
+    const enHojas = (paginas: readonly (Pagina | null)[]): readonly (readonly [string, number])[] =>
+      paginas.flatMap((pagina) => {
+        const celda = pagina?.tipo === 'hoja' ? buscarCelda(pagina.celdas, suya) : undefined;
+        return pagina === null || celda === undefined
+          ? []
+          : [[`la página ${pagina.id}`, celda.version] as const];
+      });
+    const enDisco = enHojas(Object.values(datos.disco));
+    const enCache = enHojas(datos.cache.map(({ pagina }) => pagina));
+    const ultima = hay ?? Math.max(0, ...[...enDisco, ...enCache].map(([, una]) => una));
+    const estaEn = (sitios: readonly (readonly [string, number])[], sitio?: string): boolean =>
+      sitios.some(([pagina, una]) => una === ultima && (sitio === undefined || pagina === sitio));
+    if (ultima <= version || (hay === null && ultima < (confirmada?.version ?? 0))) return false;
+    return donde === 'memoria' ? estaEn(enCache) && !estaEn(enDisco) : estaEn(enDisco, donde);
   }
   if (explicacion.includes('falta rehacerlo')) return quedaPorLeer(estado, suya, version);
-  if (explicacion.includes('no hay otra:')) return (confirmada?.version ?? 0) > version;
+  if (explicacion.includes('no hay otra:')) {
+    return (confirmada?.version ?? 0) > version && faltan(alAcabarDeRecuperar(estado)).includes(suya);
+  }
   if (!atiende(estado)) return true;
   if (explicacion.startsWith('Es la que vale')) return hay === version;
   if (explicacion.startsWith('Una lápida')) return hay === null;

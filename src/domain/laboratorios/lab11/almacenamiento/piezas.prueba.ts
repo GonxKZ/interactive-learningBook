@@ -684,6 +684,22 @@ describe('lo que dice cada ficha según lo que haya pasado', () => {
     expect(dice(uno, 'pagina-3-clave-50')).toContain('falta rehacerlo');
   });
 
+  it('una clave que ya se ha rehecho en memoria, aunque la raíz siga rota', () => {
+    const rehecho = hacer(hacer(hacer(pedir(arbol, pon(20), pon(50)), corte), encender), { tipo: 'seguir' });
+    if (rehecho.datos.clase === 'lsm') throw new Error('Tenía que ser un árbol');
+    expect(rehecho.tarea).toEqual({ tipo: 'recupera', apuntes: 1 });
+    const { cache, disco } = rehecho.datos;
+    const sinRaiz: EstadoDeAlmacen = {
+      ...rehecho,
+      datos: {
+        ...rehecho.datos,
+        cache: cache.filter(({ pagina }) => pagina.id !== 1),
+        disco: { ...disco, 1: null },
+      },
+    };
+    expect(dice(sinRaiz, 'pagina-2-clave-20')).toBe('Es una versión vieja: la nueva está en memoria.');
+  });
+
   it('en cuanto la lápida sale de la lista, la clave ya ha vuelto', () => {
     const escena = escenariosDeAlmacen.find(({ id }) => id === 'borrar-es-escribir');
     if (escena === undefined) throw new Error('Falta la escena');

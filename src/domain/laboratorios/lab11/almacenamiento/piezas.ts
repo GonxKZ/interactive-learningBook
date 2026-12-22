@@ -186,11 +186,24 @@ const porRehacer = (estado: EstadoDeAlmacen, { clave, version }: Escritura): boo
 const paginaCon = (arbol: Arbol, clave: number, version: number): number | null =>
   hojasCon(arbol, clave).find((una) => una.version === version)?.id ?? null;
 
+/** Lo último que hay de una clave en las hojas, valga o no la raíz. La copia de memoria tapa la del disco. */
+function enLasHojas({ cache, disco }: Arbol, clave: number): number {
+  const deMemoria = cache.map(({ pagina }) => pagina);
+  const delDisco = Object.values(disco).filter((una) => !deMemoria.some(({ id }) => id === una?.id));
+  const versiones = [...deMemoria, ...delDisco].flatMap((una) =>
+    una?.tipo === 'hoja' ? (buscarCelda(una.celdas, clave)?.version ?? []) : [],
+  );
+  return Math.max(0, ...versiones);
+}
+
 /** Si lo que dice una copia de una clave es lo último, y si no, dónde está lo último. */
 function comoEstaLaCopia(estado: EstadoDeAlmacen, arbol: Arbol, { clave, version }: Celda): string {
   const { tarea } = estado;
   const ultima = buscarCelda(estado.confirmadas, clave);
-  const ahora = buscarEnArbol(arbol, clave)?.version;
+  // A medio recuperar, la raíz puede seguir rota y no llevar a la hoja que ya tiene lo último.
+  const enHojas = atiende(estado) ? 0 : enLasHojas(arbol, clave);
+  const yaEsta = ultima !== undefined && enHojas >= ultima.version;
+  const ahora = buscarEnArbol(arbol, clave)?.version ?? (yaEsta ? enHojas : undefined);
   if (ahora !== undefined && ahora > version) {
     const otra = paginaCon(arbol, clave, ahora);
     return `Es una versión vieja: la nueva está en ${otra === null ? 'memoria' : `la página ${otra}`}.`;

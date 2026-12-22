@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { concurrente, grafoAlFinal, sembrar, semillas, vivosDe } from './_pruebas/referencia.ts';
 import type { Grafo } from './_pruebas/referencia.ts';
@@ -85,7 +86,9 @@ function terminar(configuracion: Configuracion, elecciones: readonly number[]): 
 const orden = fc.array(fc.nat({ max: 1 }), { maxLength: 40 });
 
 describe('con una barrera puesta', () => {
-  test.prop([semillas(8), orden, fc.constantFrom('insercion', 'borrado'), fc.boolean()], { numRuns: 400 })(
+  test.prop([semillas(8), orden, fc.constantFrom('insercion', 'borrado'), fc.boolean()], {
+    numRuns: casos(400),
+  })(
     'el recolector concurrente no libera nada que el programa alcance, y en el ciclo siguiente no se deja nada',
     (semilla, elecciones, barrera, compacta) => {
       const configuracion = concurrente(semilla, barrera, compacta);
@@ -123,7 +126,7 @@ function todosLosFinales(configuracion: Configuracion): readonly Estado[] {
 const seHaPerdidoAlgo = ({ liberados }: Estado): boolean => liberados.some(({ enUso }) => enUso);
 
 describe('recorriendo todas las intercalaciones de un programa pequeño', () => {
-  test.prop([semillas(4), fc.constantFrom('insercion', 'borrado')], { numRuns: 60 })(
+  test.prop([semillas(4), fc.constantFrom('insercion', 'borrado')], { numRuns: casos(60) })(
     'ninguna pierde nada si hay barrera',
     (semilla, barrera) => {
       expect(todosLosFinales(concurrente(semilla, barrera)).filter(seHaPerdidoAlgo)).toEqual([]);
@@ -135,7 +138,7 @@ const jovenes = { eden: 14, superviviente: 6, umbral: 2, tarjeta: 4, barreraDeTa
 
 describe('los cuatro recolectores con el programa parado', () => {
   test.prop([semillas(12), fc.constantFrom<Algoritmo>('marcar-y-barrer', 'marcar-y-compactar', 'copiar')], {
-    numRuns: 300,
+    numRuns: casos(300),
   })('dejan justo lo que el programa alcanza, con los mismos punteros', (semilla, algoritmo) => {
     const configuracion: Configuracion = {
       celdas: 128,
@@ -151,7 +154,7 @@ describe('los cuatro recolectores con el programa parado', () => {
     expect(porNombres(limpio).raices).toEqual(esperado.raices);
   });
 
-  test.prop([semillas(20)], { numRuns: 300 })(
+  test.prop([semillas(20)], { numRuns: casos(300) })(
     'por generaciones no se pierde nada que se alcance, aunque quede basura en la vieja',
     (semilla) => {
       const { objetos, raices, programa } = sembrar(semilla);

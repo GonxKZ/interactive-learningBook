@@ -25,6 +25,16 @@ const LIMITE_EN_LA_ARISTA: CorreccionDeContenido = {
   debeDecir: '[Libros abiertos] Hay que citar a la autora -> Un encargo escrito',
 };
 
+const SOLO_VECINOS: CorreccionDeContenido = {
+  id: 'e-001',
+  campo: 'type',
+  clase: 'contenido',
+  dice: 'problem_to_solution',
+  debeDecir: 'related_topic',
+  motivo: 'Van seguidos en la lista de su tema.',
+  fuentes: [],
+};
+
 describe('la ortografía del grafo', () => {
   it('sustituye cada texto por su versión con tildes', () => {
     const capas = ortografia({
@@ -192,6 +202,59 @@ describe('las correcciones de contenido', () => {
     const { problemas, correcciones } = corregirTextos(DATOS, NADA, [errata]);
     expect(problemas).toEqual([]);
     expect(correcciones.get('ms-1990-abierto')?.[0]?.clase).toBe('errata');
+  });
+
+  it('dicen que dos hitos solo van seguidos en una lista, y entonces no se lee una causa', () => {
+    const capas = ortografia({ 'ms-1990-abierto': { evolutionary_arc: 'Libros abiértos' } });
+    const { datos, correcciones, problemas } = corregirTextos(DATOS, capas, [SOLO_VECINOS]);
+    expect(problemas).toEqual([]);
+    expect(datos.aristas[0]?.type).toBe('related_topic');
+    expect(datos.aristas[0]?.rationale).toBe('Van seguidos en la lista «Libros abiértos».');
+    expect(datos.aristas[1]?.type).toBe('prerequisite');
+    expect(correcciones.get('e-001')).toEqual([
+      {
+        campo: 'tipo',
+        clase: 'contenido',
+        decia: 'problem_to_solution',
+        motivo: SOLO_VECINOS.motivo,
+        fuentes: [],
+      },
+    ]);
+  });
+
+  it('escriben la razón de los que sí son causa, y citan la obra que lo cuenta', () => {
+    const razon: CorreccionDeContenido = {
+      ...LIMITE_EN_LA_ARISTA,
+      debeDecir: 'El encargo sale de no poder compartir el libro',
+    };
+    const { datos, problemas } = corregirTextos(DATOS, NADA, [LIMITE, razon]);
+    expect(problemas).toEqual([]);
+    expect(datos.aristas[0]).toMatchObject({ type: 'problem_to_solution', rationale: razon.debeDecir });
+    expect(corregirTextos(DATOS, NADA, [{ ...razon, fuentes: [] }]).problemas).toEqual([
+      'La corrección de «e-001».rationale es de contenido y no cita la obra que lo demuestra.',
+    ]);
+  });
+
+  it('cualquier otro cambio de tipo cita su obra y usa un tipo que existe', () => {
+    const influencia = { ...SOLO_VECINOS, debeDecir: 'historical_influence' };
+    const escritaAMano = { ...SOLO_VECINOS, id: 'e-002', dice: 'prerequisite' };
+    expect(corregirTextos(DATOS, NADA, [influencia, escritaAMano]).problemas).toEqual([
+      'La corrección de «e-001».type es de contenido y no cita la obra que lo demuestra.',
+      'La corrección de «e-002».type es de contenido y no cita la obra que lo demuestra.',
+    ]);
+    const conObra = corregirTextos(DATOS, NADA, [{ ...influencia, fuentes: ['libro-abierto'] }]);
+    expect(conObra.problemas).toEqual([]);
+    expect(conObra.datos.aristas[0]?.type).toBe('historical_influence');
+    const inventado = { ...SOLO_VECINOS, debeDecir: 'vecinos' };
+    const deOtroTipo = { ...SOLO_VECINOS, dice: 'prerequisite' };
+    const deUnHito = { ...SOLO_VECINOS, id: 'ms-1990-abierto' };
+    expect(corregirTextos(DATOS, NADA, [inventado]).problemas[0]).toMatch(
+      /^La corrección de «e-001»\.type pone «vecinos», y los tipos son prerequisite, .*, related_topic\.$/u,
+    );
+    expect(corregirTextos(DATOS, NADA, [deOtroTipo, deUnHito]).problemas).toEqual([
+      'La corrección de «e-001».type ya no corresponde: el grafo dice «problem_to_solution».',
+      'La corrección de «ms-1990-abierto».type apunta a algo que no es un texto para el lector.',
+    ]);
   });
 
   it('no se repiten ni apuntan a lo que no existe', () => {

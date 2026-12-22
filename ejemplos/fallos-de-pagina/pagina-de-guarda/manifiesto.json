@@ -1,0 +1,31 @@
+{
+  "id": "fallos-de-pagina/pagina-de-guarda",
+  "titulo": "Una página prohibida detrás de un bloque, y la que ya hay debajo de cada pila",
+  "archivos": [
+    "guarda.c",
+    "pila.c"
+  ],
+  "pasos": [
+    {
+      "id": "pasarse",
+      "titulo": "Escribir de más en un bloque con guarda",
+      "orden": "gcc -std=gnu23 -Wall -O2 guarda.c -o guarda && ./guarda",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "pila-de-un-hilo",
+      "titulo": "Lo que pide pthread_create al sistema para la pila",
+      "orden": "gcc -std=gnu23 -Wall -O2 pila.c -o pila && strace -f -e trace=mmap,madvise -o llamadas.txt ./pila && grep -A1 MAP_STACK llamadas.txt | cut -d' ' -f2-",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "MADV_GUARD_INSTALL"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

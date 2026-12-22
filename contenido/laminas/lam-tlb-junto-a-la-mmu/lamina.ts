@@ -338,6 +338,20 @@ const lamina: Lamina = {
       explicacion: 'El número de marco dice en qué sitio de la memoria física está la página.',
     },
     {
+      tipo: 'describe',
+      desde: 'nucleo/tlb-1/entrada/espacio',
+      hacia: 'nucleo/tlb-1/entrada/etiqueta',
+      explicacion: 'Dice de qué proceso es ese número de página. Una entrada sirve si coinciden los dos.',
+      cita: intel('§5.10.1'),
+    },
+    {
+      tipo: 'protege',
+      desde: 'nucleo/tlb-1/entrada/global',
+      hacia: 'nucleo/tlb-1/entrada',
+      explicacion: 'Con el bit puesto, escribir en CR3 no borra la entrada.',
+      cita: intel('§5.10.4.1'),
+    },
+    {
       tipo: 'copia',
       desde: 'nucleo/tlb-1/entrada',
       hacia: 'memoria/tablas',

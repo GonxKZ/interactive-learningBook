@@ -3409,7 +3409,7 @@ const tiempoReal = planificar({
     {
       id: 'pathfinder',
       compromiso:
-        'Qué le pasó a la Mars Pathfinder en julio de 1997: aterrizó sin problemas y a los pocos días su ordenador empezó a reiniciarse solo, perdiendo datos cada vez.',
+        'Qué le pasó a la Mars Pathfinder en julio de 1997: aterrizó sin problemas y a los pocos días su ordenador empezó a reiniciarse solo, y cada vez se quedaba sin hacer lo que faltaba de ese día.',
     },
     {
       id: 'que-es-tiempo-real',
@@ -3454,7 +3454,7 @@ const tiempoReal = planificar({
     {
       id: 'inversion-de-prioridades',
       compromiso:
-        'Qué es la inversión de prioridades, paso a paso con el caso de la Pathfinder: una tarea de baja prioridad con un mutex, una de alta que lo espera y una de media que no deja correr a la baja, hasta que el perro guardián reinicia todo.',
+        'Qué es la inversión de prioridades, paso a paso con el caso de la Pathfinder: una tarea de baja prioridad con un mutex, una de alta que lo espera y unas de media que no dejan correr a la baja, hasta que la tarea que vigila el bus da el ciclo por perdido y reinicia el ordenador.',
     },
     {
       id: 'herencia-y-techo',
@@ -3474,7 +3474,7 @@ const tiempoReal = planificar({
     {
       id: 'linux-no-acota',
       compromiso:
-        'Por qué un sistema operativo de propósito general no acota sus retrasos: en el anfitrión, un programa que pide despertar cada milisegundo llega con 58 µs de retraso en la mediana y con 4,8 ms en el peor de 10 000 intentos.',
+        'Por qué un sistema operativo de propósito general no acota sus retrasos: en el anfitrión, un programa que pide despertar cada milisegundo llega con 82 µs de retraso en la mediana y con 6,9 ms en el peor de 10 000 intentos.',
     },
   ],
   prerrequisitos: ['rtos-por-dentro'],

@@ -10,10 +10,19 @@ const origenes = new WeakMap<HTMLElement, Comment>();
 const vieneDespues = (origen: Node, bloque: Node): boolean =>
   (origen.compareDocumentPosition(bloque) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 
+const esTitulo = ({ tagName }: Element): boolean => /^H[1-6]$/u.test(tagName);
+
+/** Viene detrás, aunque no siempre pegada: Astro escribe entre las dos el guion de la lámina. */
+function suOtraMitad(lamina: HTMLElement): HTMLElement | null {
+  for (let uno = lamina.nextElementSibling; uno !== null; uno = uno.nextElementSibling)
+    if (uno instanceof HTMLElement && uno.matches('.otra-mitad')) return uno;
+  return null;
+}
+
 export function ponerEnSuPliego(paginas: HTMLElement, ancho: number, hojas: number): void {
   for (const lamina of paginas.querySelectorAll<HTMLElement>(':scope > .levantable')) {
-    const otraMitad = lamina.nextElementSibling;
-    if (!(otraMitad instanceof HTMLElement) || !otraMitad.matches('.otra-mitad')) continue;
+    const otraMitad = suOtraMitad(lamina);
+    if (otraMitad === null) continue;
     let origen = origenes.get(lamina);
     if (origen === undefined) {
       origen = document.createComment('lámina');
@@ -27,9 +36,12 @@ export function ponerEnSuPliego(paginas: HTMLElement, ancho: number, hojas: numb
 
     const siguiente = bloques.findIndex(({ elemento }) => vieneDespues(origen, elemento));
     const desde = siguiente === -1 ? bloques.length : siguiente;
-    const sitio = bloques.find(({ hasta }, i) => {
-      const detras = bloques[i + 1];
-      return i >= desde - 1 && hasta % hojas === 0 && (detras === undefined || detras.hasta > hasta);
+    const sitio = bloques.find(({ elemento, hasta }, i) => {
+      const [detras, otro] = [bloques[i + 1], bloques[i + 2]];
+      if (i < desde - 1 || hasta % hojas !== 0 || esTitulo(elemento)) return false;
+      // El último que cabe en la página. Si detrás solo cabe un título, se va con lo que titula.
+      const ultimo = detras !== undefined && esTitulo(detras.elemento) ? otro : detras;
+      return ultimo === undefined || ultimo.hasta > hasta;
     });
     const elemento = (sitio ?? bloques.at(-1))?.elemento;
     if (elemento !== undefined && lamina.previousElementSibling !== elemento)

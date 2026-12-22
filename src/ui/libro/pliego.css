@@ -23,14 +23,17 @@
 
     html[data-js] .paginas > .otra-mitad {
       display: block;
+      /* Llena su página justa: con un margen de más, la siguiente saldría en blanco. */
       block-size: var(--caja-alto);
+      margin: 0;
       break-before: column;
-      break-after: column;
       pointer-events: none;
     }
   }
 
-  .a-la-lamina {
+  .paginas > .a-la-lamina {
+    margin-block: calc(var(--renglon) / 2);
+    text-indent: 0;
     font-style: italic;
   }
 

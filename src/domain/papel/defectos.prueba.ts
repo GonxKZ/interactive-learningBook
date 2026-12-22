@@ -139,6 +139,12 @@ describe('una carta en tres', () => {
     expect(resto).toEqual([]);
     expect(defecto?.que).toBe('el papel se atraviesa');
     expect(defecto?.cuanto).toBeCloseTo(1, 1);
+    // Lo señala en el paño quieto, que es donde cae el tercero.
+    const [x = NaN, z = NaN] = defecto?.en ?? [];
+    expect(x).toBeGreaterThan(3.9);
+    expect(x).toBeLessThan(6);
+    expect(z).toBeGreaterThan(0);
+    expect(z).toBeLessThan(4);
   });
   it('con el de dentro más estrecho, queda en medio de los otros dos', () => {
     expect(defectosDeHoja(carta(2.5), GROSOR)).toEqual([]);
@@ -175,11 +181,12 @@ describe('las ventanas', () => {
       { que: 'una ventana toca a otra o al borde', en, cuanto: 0 },
     ]);
   });
-  it.each<[string, Hoja]>([
-    ['hay una ventana fuera de la hoja', { contorno: HOJA, huecos: [rectangulo(7, 1, 8, 2)] }],
+  it.each<[string, Hoja, Plano]>([
+    ['hay una ventana fuera de la hoja', { contorno: HOJA, huecos: [rectangulo(7, 1, 8, 2)] }, [3, 2]],
     [
       'hay una ventana dentro de otra',
       { contorno: HOJA, huecos: [rectangulo(1, 1, 4, 3), rectangulo(2, 1.5, 3, 2)] },
+      [3, 2],
     ],
     [
       'el contorno se cruza consigo mismo',
@@ -191,9 +198,12 @@ describe('las ventanas', () => {
           [0, 3],
         ],
       },
+      [3, 1.75],
     ],
-  ])('avisa si %s', (_, hoja) => {
-    expect(que(hoja)).toEqual(['el papel no cubre el recorte']);
+  ])('avisa si %s, y señala el centro de la hoja', (_, hoja, en) => {
+    expect(defectosDeHoja(hoja, GROSOR).map((d) => [d.que, d.en])).toEqual([
+      ['el papel no cubre el recorte', en],
+    ]);
   });
   it('no avisa de dos que casi se tocan', () => {
     expect(que({ contorno: HOJA, huecos: [rectangulo(1, 1, 2, 2), rectangulo(2.001, 1, 3, 2)] })).toEqual([]);

@@ -266,7 +266,7 @@ function Vista(props: Props) {
   const { estado, paso } = props;
   const medidas: Medidas = { '--este': paso };
   return (
-    <div className="archivo" data-sin-luz={estado.luz ? undefined : ''} style={medidas}>
+    <div className="archivo banco__desliza" data-sin-luz={estado.luz ? undefined : ''} style={medidas}>
       <div className="archivo__lamina">
         <div className="archivo__procesos">
           {QUIENES.map((quien) => (

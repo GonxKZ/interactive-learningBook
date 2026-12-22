@@ -4,17 +4,14 @@
  */
 @layer componentes {
   .archivo {
-    max-block-size: max(9rem, var(--alto-de-dibujo, 30rem));
-    margin: -3px;
-    padding: 3px;
-    overflow: auto;
+    max-block-size: var(--alto-de-dibujo);
     font-size: 0.625rem;
     line-height: 1.2;
   }
 
   /* Los renglones crecen con la página, pero nunca bajan de lo que pide un dedo. */
   .archivo__lamina {
-    --renglon: clamp(1.5rem, calc((var(--alto-de-dibujo, 30rem) - 10.5rem) / 5), 2.5rem);
+    --renglon: clamp(1.5rem, calc((var(--alto-de-dibujo) - 10.75rem) / 5), 2.5rem);
     display: grid;
     min-inline-size: 13.5rem;
   }

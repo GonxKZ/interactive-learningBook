@@ -4,6 +4,7 @@
  * con sus hilos de caja a caja. Se devuelve al libro con Escape, con «atrás», con el botón o tocando fuera.
  *
  * Las palabras son las que haya en `contenido/ontologia`: se eligen por lo que sostienen, no por su nombre.
+ * También se mira la página de los mitos, que se construye con ella.
  */
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
@@ -279,4 +280,35 @@ test('sin JavaScript, cada palabra lleva a su página', async ({ browser }) => {
   await expect(lamina(pagina)).toBeHidden();
   await expect(pagina.getByText('Toca cualquiera')).toBeHidden();
   await contexto.close();
+});
+
+test('en la página de los mitos está rasgado el que ya se ha puesto a prueba, y cada tira cabe en su hoja', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`${servidor.origen}/mitos/`);
+  const [probado = '', ...otros] = await page
+    .locator('[data-mito]')
+    .evaluateAll((todos) => todos.map((uno) => uno.getAttribute('data-mito') ?? ''));
+  await expect(page.locator('[data-rota]')).toHaveCount(0);
+
+  await page.goto(`${servidor.origen}/mitos/${probado}/`);
+  const opcion = page.locator('.ed-apuesta-opcion').first();
+  // Está unas hojas más allá: aquí se prueba la apuesta y no el camino hasta ella.
+  await opcion.evaluate((boton: HTMLButtonElement) => {
+    boton.click();
+  });
+  await expect(opcion).toHaveAttribute('aria-pressed', 'true');
+
+  for (const ancho of [320, 1440]) {
+    await page.setViewportSize({ width: ancho, height: 800 });
+    await page.goto(`${servidor.origen}/mitos/`);
+    await expect(page.locator(`[data-mito="${probado}"] [data-rota]`)).toBeAttached();
+    await expect(page.locator('[data-rota]')).toHaveCount(1);
+    const partidas = await page
+      .locator('[data-mito] .ed-tira')
+      .evaluateAll((tiras) => tiras.filter((tira) => tira.getClientRects().length !== 1).length);
+    expect(partidas, `a ${String(ancho)} px`).toBe(0);
+  }
+  expect(otros.length).toBeGreaterThan(0);
 });

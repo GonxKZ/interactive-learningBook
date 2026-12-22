@@ -1,0 +1,29 @@
+{
+  "id": "patrones-empotrados/banderas",
+  "huella": "34e6b25a4b33d0b316a8695785266f969b7de12bd48abec75163cb10c9aa3d4e",
+  "huellas": {
+    "manifiesto": "72c418d23e5865168332b80b2315ba536620241da23fae4c9b4aeed2d282b3cd",
+    "archivos": [
+      {
+        "nombre": "banderas.c",
+        "huella": "e9238de7a3e2264729b3c35bbec5996014337c6d5fe991a5f528718d97cf3efd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:26:03.983Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 banderas.c -o banderas && ./banderas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar  verde\ntiempo      ámbar\navería      ámbar intermitente\ntiempo      ámbar intermitente\ntiempo      ámbar intermitente\nreparado    verde\n",
+      "errores": ""
+    }
+  ]
+}

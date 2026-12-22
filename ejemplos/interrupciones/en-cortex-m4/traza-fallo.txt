@@ -1,4 +1,0 @@
-0800013a  ldr r3, [r3]   lee una dirección en la que no hay nada
-motivo    = 0x00008200
-direccion = 0x60000000
-culpable  = 0x0800013a

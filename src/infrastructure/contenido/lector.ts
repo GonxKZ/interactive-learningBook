@@ -9,6 +9,7 @@ import { esNombreDeApartado } from '#aplicacion/direcciones.ts';
 import type { IdCapitulo, IdSeccion } from '#dominio/compartido/identificadores.ts';
 import type { Aparicion, DefectoDeTexto, ValorDeAtributo } from '#dominio/conexiones/capitulo.ts';
 import type { Seccion } from '#dominio/conexiones/sentidos.ts';
+import type { Prosa } from '#dominio/curriculo/vocabulario.ts';
 import { analizador } from './mdast.ts';
 import type { AtributoJsx, Frase, Nodo, Raiz, Titular as TitularMd } from './mdast.ts';
 import {
@@ -36,6 +37,11 @@ export interface Desarrollo {
   readonly linea: number;
 }
 
+/** Un trozo de prosa, y cuántos componentes han salido antes: así se sabe qué ha leído ya el lector. */
+export interface TrozoDeProsa extends Prosa {
+  readonly tras: number;
+}
+
 export interface CapituloLeido {
   /** Falso si el MDX no se puede leer. Entonces lo demás va vacío, salvo el defecto que lo explica. */
   readonly legible: boolean;
@@ -45,8 +51,16 @@ export interface CapituloLeido {
   readonly apariciones: readonly Aparicion[];
   /** Cada tema que el texto reclama, en orden. Solo los que tienen el tema escrito tal cual. */
   readonly desarrollos: readonly Desarrollo[];
+  /** Lo que se lee de corrido: sin titulares, código, citas ni lo que ya está enlazado. */
+  readonly prosa: readonly TrozoDeProsa[];
+  /** Lo que el autor deja sin enlazar a propósito, con `{/* sin enlazar: tipo nuevo *\/}`. */
+  readonly sinEnlazar: readonly string[];
   readonly defectos: readonly DefectoDeTexto[];
 }
+
+/** Dentro de estos, las palabras ya llevan a algún sitio o no las ha escrito el autor. */
+const NO_ES_PROSA: ReadonlySet<string> = new Set(['T', 'Define', 'C', 'F', 'Codigo', 'Salida', 'Bytes']);
+const SIN_ENLAZAR = /^\s*\/\*\s*sin enlazar:(.*)\*\/\s*$/su;
 
 /** Una palabra: letras o cifras, con guiones o apóstrofos dentro. */
 const PALABRA = /[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/gu;
@@ -88,7 +102,8 @@ function valorDe(atributo: Extract<AtributoJsx, { type: 'mdxJsxAttribute' }>): V
   return sentencia?.type === 'ExpressionStatement' ? literal(sentencia.expression) : null;
 }
 
-function atributosDe(atributos: readonly AtributoJsx[]): Readonly<Record<string, ValorDeAtributo>> {
+/** Los atributos de un componente. `null` si alguno se calcula al ejecutarse y no se puede saber aquí. */
+export function atributosDe(atributos: readonly AtributoJsx[]): Readonly<Record<string, ValorDeAtributo>> {
   return Object.fromEntries(
     atributos.map((atributo) =>
       atributo.type === 'mdxJsxAttribute' ? [atributo.name, valorDe(atributo)] : ['{…}', null],
@@ -191,6 +206,8 @@ export function leerCapitulo(id: IdCapitulo, fuente: string): CapituloLeido {
       secciones: [],
       apariciones: [],
       desarrollos: [],
+      prosa: [],
+      sinEnlazar: [],
       defectos: [
         { linea, que: `El MDX no se puede leer: ${motivo}`, arreglo: 'Corrige la sintaxis en esa línea' },
       ],
@@ -204,6 +221,8 @@ export function leerCapitulo(id: IdCapitulo, fuente: string): CapituloLeido {
   const defectos: DefectoDeTexto[] = [];
   let apartado: number | null = null;
   const desarrollos: Desarrollo[] = [];
+  const prosa: TrozoDeProsa[] = [];
+  const sinEnlazar: string[] = [];
   /** Los temas reclamados en el apartado en curso, que van sumando palabras hasta que se cierra. */
   let abiertos: { tema: string; palabras: number; linea: number }[] = [];
   const cerrarDesarrollos = (): void => {
@@ -264,6 +283,18 @@ export function leerCapitulo(id: IdCapitulo, fuente: string): CapituloLeido {
       const cuantas = nodo.value.match(PALABRA)?.length ?? 0;
       for (const abierto of abiertos) abierto.palabras += cuantas;
     }
+    if (
+      nodo.type === 'text' &&
+      contando &&
+      lugar.en !== 'cita' &&
+      !dentro.some((uno) => NO_ES_PROSA.has(uno))
+    ) {
+      prosa.push({ texto: nodo.value, linea: lineaDe(nodo), tras: apariciones.length });
+    }
+    if (nodo.type === 'mdxFlowExpression' || nodo.type === 'mdxTextExpression') {
+      const [, frases] = SIN_ENLAZAR.exec(nodo.value) ?? [];
+      if (frases !== undefined) sinEnlazar.push(...frases.split(',').map((frase) => frase.trim()));
+    }
     if ((nodo.type === 'mdxJsxFlowElement' || nodo.type === 'mdxJsxTextElement') && nodo.name !== null) {
       const { name: nombre } = nodo;
       const linea = lineaDe(nodo);
@@ -321,6 +352,8 @@ export function leerCapitulo(id: IdCapitulo, fuente: string): CapituloLeido {
     ),
     apariciones: apariciones.map(({ titular, ...resto }) => ({ ...resto, seccion: seccionDe(titular) })),
     desarrollos,
+    prosa,
+    sinEnlazar,
     defectos,
   };
 }

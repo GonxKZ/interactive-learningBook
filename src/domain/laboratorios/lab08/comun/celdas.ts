@@ -29,7 +29,7 @@ export type ContenidoInicial =
  * Mezcla de 32 bits de Chris Wellons («lowbias32»): cambia la mitad de los bits de la salida al cambiar
  * uno de la entrada. El programa en C++ del contraste usa la misma, para llenar su memoria igual.
  */
-function mezclar(entrada: number): number {
+export function mezclar(entrada: number): number {
   let x = entrada >>> 0;
   x = Math.imul(x ^ (x >>> 16), 0x7f_eb_35_2d);
   x = Math.imul(x ^ (x >>> 15), 0x84_6c_a6_8b);

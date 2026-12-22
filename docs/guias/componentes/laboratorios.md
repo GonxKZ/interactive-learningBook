@@ -230,6 +230,8 @@ probarAccionesDelLector(mesaDelTurno, fc.record({ hilo: fc.integer({ min: -1, ma
 
 Incluye acciones que no proceden (un hilo que no existe, un valor fuera de rango): `reducir` tiene que aceptarlas.
 
+Se prueban cien historias, o las que diga la mesa en `historias`. Si las pides con `CASOS=1000 pnpm pruebas <archivo>`, son mil en todas, y es lo que hace la CI con las propiedades que cambian en un PR.
+
 ### Las del dibujo
 
 Tampoco hay que pedirlas: en cuanto una mesa tiene su `Vista.tsx`, se dibujan los momentos de todas sus escenas y se comparan con lo que dice el motor. Las hacen `pruebas/laboratorio/vistas.prueba.ts`, sin navegador, y `pruebas/navegador/vistas.navegador.ts`, que mide en Chrome.

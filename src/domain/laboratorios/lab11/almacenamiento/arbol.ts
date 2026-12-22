@@ -344,6 +344,12 @@ export const sinApuntar = ({ porEscribir }: Arbol, id: number): readonly Apunte[
     apunte.tipo === 'cambio' ? apunte.pagina === id : apunte.paginas.some((pagina) => pagina.id === id),
   );
 
+/** Las páginas del disco que llevan un cambio que el registro no conoce. Con el registro por delante, ninguna. */
+export function adelantadas({ disco, registro, control }: Arbol): readonly Pagina[] {
+  const ultimo = registro.at(-1)?.lsn ?? control;
+  return Object.values(disco).flatMap((pagina) => (pagina !== null && pagina.lsn > ultimo ? [pagina] : []));
+}
+
 /** Las páginas de la caché con cambios que el disco no tiene. */
 export const sucias = ({ cache }: Arbol): readonly number[] =>
   cache.filter(({ sucia }) => sucia).map(({ pagina }) => pagina.id);
@@ -373,6 +379,19 @@ export function buscarEnArbol(arbol: Arbol, clave: number): Celda | undefined {
   }
   return pagina?.tipo === 'hoja' ? buscarCelda(pagina.celdas, clave) : undefined;
 }
+
+/**
+ * Las hojas del disco que tienen una clave. No basta con bajar desde la raíz: una hoja recién partida
+ * puede estar ya en el disco cuando todavía ninguna página del disco lleva a ella.
+ */
+export const hojasCon = (
+  { disco }: Arbol,
+  clave: number,
+): readonly { readonly id: number; readonly version: number }[] =>
+  Object.values(disco).flatMap((pagina) => {
+    const celda = pagina?.tipo === 'hoja' ? buscarCelda(pagina.celdas, clave) : undefined;
+    return pagina === null || celda === undefined ? [] : [{ id: pagina.id, version: celda.version }];
+  });
 
 export type Rehecho = 'aplicado' | 'ya-estaba' | 'pagina-rota';
 

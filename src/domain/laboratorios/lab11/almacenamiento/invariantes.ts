@@ -1,17 +1,14 @@
 /** Lo que tiene que cumplir un motor de almacenamiento, comprobado en cada estado en el que hay luz. */
 import type { Invariante } from '#dominio/laboratorios/nucleo/motor.ts';
-import { hojasDe } from './arbol.ts';
+import { adelantadas, hojasDe } from './arbol.ts';
 import type { Regla } from './comun.ts';
 import { atiende, incumplidas } from './estado.ts';
 import type { EstadoDeAlmacen } from './estado.ts';
 import { sePisan, tablasDe } from './lsm.ts';
 
 /** En el disco no hay ninguna página con un cambio que el registro no conozca. */
-function elRegistroVaDelante({ datos }: EstadoDeAlmacen): boolean {
-  if (datos.clase === 'lsm') return true;
-  const ultimo = datos.registro.at(-1)?.lsn ?? datos.control;
-  return Object.values(datos.disco).every((pagina) => pagina === null || pagina.lsn <= ultimo);
-}
+const elRegistroVaDelante = ({ datos }: EstadoDeAlmacen): boolean =>
+  datos.clase === 'lsm' || adelantadas(datos).length === 0;
 
 const crece = (claves: readonly number[]): boolean =>
   claves.every((clave, orden) => orden === 0 || (claves[orden - 1] ?? clave) < clave);

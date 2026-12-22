@@ -344,13 +344,15 @@ describe('se va la luz', () => {
       {
         tipo: 'se-va-la-luz',
         aMedias: null,
+        porDelante: 0,
         enMemoria: 1,
+        sinApuntar: [8],
         motor: 'arbol',
         sinContestar: { clave: 30, version: 8, borra: false },
       },
     ]);
     expect(contado(corte)).toBe(
-      'Se va la luz. Se borra la memoria, y con ella una página con cambios. Nadie había contestado todavía a quien pidió la clave 30.',
+      'Se va la luz. Se borra la memoria, y con ella una página con cambios y el apunte 8, que no había llegado al registro. Nadie había contestado todavía a quien pidió la clave 30.',
     );
     const vuelve = seguirHasta(hacer(corte.estado, encender).estado);
     expect(tipos(vuelve)).toEqual(['rehace']);
@@ -544,6 +546,97 @@ describe('lo que se dice de cada paso', () => {
     expect(texto(pon(11), pon(12))).toBe(
       'La clave 12, versión 8, se escribe en la página 2, donde ya no caben todas. Se parte por la mitad: nace la página 4, y con ella cambian 3 páginas en memoria.',
     );
+  });
+
+  it('al borrar algo que el disco no tiene, no dice que vaya a tenerlo', () => {
+    const recorrido = seguirHasta(configuracion({ pedidos: [pon(15), borra(15)] }));
+    expect(contado(recorrido)).toContain(
+      'La clave 15 se quita de la página 2, en memoria. En las páginas del disco no está.',
+    );
+  });
+
+  it('y si está en una hoja recién partida que el disco ya tiene, lo dice', () => {
+    const partida = seguirHasta(configuracion({ previas: [5, 10, 15, 20], pedidos: [pon(60)] })).estado;
+    const suelta = hacer(partida, { tipo: 'escribir-pagina', pagina: 3 }).estado;
+    const borrado = hacer(suelta, { tipo: 'pedir', operacion: borra(60) }, seguir, seguir, seguir);
+    expect(contado(borrado)).toContain(
+      'La clave 60 se quita de la página 3, en memoria. El disco todavía tiene la de antes.',
+    );
+  });
+
+  it('qué apuntes se borran con la memoria', () => {
+    const quitadas = ['apuntar-antes-de-escribir-la-pagina'] as const;
+    const partida = configuracion({ previas: [10, 20, 30], quitadas, pedidos: [pon(20)] });
+    const adelantada = hacer(partida, seguir, seguir, { tipo: 'escribir-pagina', pagina: RAIZ }).estado;
+    expect(contado(hacer(adelantada, cortar))).toBe(
+      'Se va la luz. Se borra la memoria, y con ella el apunte 4, que no había llegado al registro. Nadie había contestado todavía a quien pidió la clave 20.',
+    );
+    const sinApuntar = (...pedidos: readonly Operacion[]): string =>
+      contado(
+        hacer(
+          seguirHasta(configuracion({ quitadas: ['apuntar-antes-de-contestar'], pedidos })).estado,
+          cortar,
+        ),
+      );
+    expect(sinApuntar(pon(20), pon(10))).toBe(
+      'Se va la luz. Se borra la memoria, y con ella una página con cambios y los apuntes 7 y 8, que no habían llegado al registro.',
+    );
+    // La página que se rompe ya había hecho pasar delante los apuntes que faltaban.
+    const dos = configuracion({
+      quitadas: ['apuntar-antes-de-contestar'],
+      controlCada: 2,
+      pedidos: [pon(20), pon(50)],
+    });
+    const rompe = hacer(seguirHasta(dos, ({ version, tarea }) => version === 8 && tarea === null).estado, {
+      tipo: 'cortar-la-luz',
+      aMedias: true,
+    });
+    expect(contado(rompe)).toBe(
+      'Se va la luz. La página 2 se queda a medio escribir. Antes ha habido que llevar al registro 2 apuntes que faltaban. Se borra la memoria, y con ella 2 páginas con cambios.',
+    );
+    expect(sinApuntar(...[10, 20, 30, 10, 20, 30].map(pon))).toContain(
+      'los apuntes 7, 8, 9, 10, 11 y 12, que',
+    );
+    expect(sinApuntar(...[10, 20, 30, 10, 20, 30, 10].map(pon))).toContain(
+      'y 7 apuntes que no habían llegado',
+    );
+  });
+
+  it('por qué se vacía el registro, sin decir que todo se haya podido rehacer', () => {
+    const { estado } = seguirHasta(configuracion({ pedidos: [pon(20)] }));
+    const cerrar = (partida: EstadoDeAlmacen): string =>
+      contado(hacer(hacer(partida, { tipo: 'poner-al-dia' }).estado, seguir));
+    expect(cerrar(estado)).toBe(
+      'En memoria no queda ninguna página con cambios, así que el apunte del registro se tira.',
+    );
+    expect(cerrar(seguirHasta(configuracion({ pedidos: [pon(20), pon(10)] })).estado)).toBe(
+      'En memoria no queda ninguna página con cambios, así que los 2 apuntes del registro se tiran.',
+    );
+    const deGolpe = seguirHasta(configuracion({ controlCada: 2, deUnaVez: 5, pedidos: [pon(20), pon(50)] }));
+    expect(contado(deGolpe)).toContain(
+      'Punto de control: las páginas 2 y 3 pasan al disco. Los 2 apuntes del registro se tiran.',
+    );
+  });
+
+  it('una fusión en la que no queda nada no dice que lo haya copiado', () => {
+    const tira = (salen: readonly number[]): string =>
+      motorDeAlmacen.narrar({
+        tipo: 'tira',
+        obra: {
+          causa: 'fusion',
+          desde: 0,
+          hasta: 1,
+          entran: [1, 2],
+          salen,
+          escrituras: 0,
+          tiradas: 2,
+          lapidas: 1,
+          bytes: 0,
+          llena: false,
+        },
+      }).texto;
+    expect(tira([3])).toBe('Se borran las tablas 1 y 2. Lo que quedaba de ellas está en la tabla 3.');
+    expect(tira([])).toBe('Se borran las tablas 1 y 2. De ellas no ha quedado nada.');
   });
 
   it('un volcado que pide el lector no dice que la memoria se haya llenado', () => {

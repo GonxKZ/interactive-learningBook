@@ -269,7 +269,7 @@ describe('las páginas del árbol', () => {
       "pagina-3, dentro de datos
       implementacion | motor-de-almacenamiento | page | sin término
       Página 3: rota
-      Se fue la luz mientras se escribía. Una mitad es nueva y la otra es vieja, la suma de comprobación no cuadra y no se puede usar nada de ella.
+      Se fue la luz mientras se escribía y solo llegó una parte. La suma de comprobación no cuadra, y no se puede usar nada de ella.
       # Ocupa: 512 bytes | esté llena o no | ilustracion"
     `);
   });
@@ -294,7 +294,7 @@ describe('el registro', () => {
       "registro, dentro de disco
       implementacion | registro-y-recuperacion | write-ahead log | registro-de-escritura-anticipada
       Registro: 0 apuntes
-      Está vacío: todo lo que decía está ya en su sitio."
+      Está vacío: no hay nada que rehacer."
     `);
     expect(ver(dos, 'registro')).toMatchInlineSnapshot(`
       "registro, dentro de disco
@@ -506,7 +506,7 @@ describe('lo que dice cada ficha según lo que haya pasado', () => {
       'Está vacío. A los clientes se les contesta sin apuntar nada aquí, y lo que se borre de la memoria no se podrá rehacer.',
     );
     expect(dice(estado, 'clientes')).toBe(
-      'Se les contesta sin haber apuntado nada en el disco. Si se va la luz, lo último que se les confirmó se pierde.',
+      'Se les contesta sin haber apuntado nada en el disco. Si se va la luz, lo último que se les confirmó se puede perder.',
     );
     const vuelve = hacer(hacer(estado, corte), encender);
     expect(dice(vuelve, 'clientes')).toBe('Se ha perdido lo último que se les confirmó de la clave 20.');
@@ -580,16 +580,16 @@ describe('lo que dice cada ficha según lo que haya pasado', () => {
     ): string => dice(iniciar({ ...base, quitadas }), 'clientes');
     const nadaQuePerder = 'Lo que se les ha confirmado ya no se puede perder, aunque se vaya la luz.';
     expect(conReglas(arbol, 'apuntar-antes-de-escribir-la-pagina')).toBe(
-      'Una página puede llegar al disco antes que su apunte. Si entonces se va la luz, el número de ese apunte se vuelve a dar, y otro cambio que lo lleve se tomará por hecho sin estarlo.',
+      'Una página puede llegar al disco antes que su apunte. Si entonces se va la luz, el número de ese apunte se vuelve a dar, y otro cambio de la misma página puede darse por hecho sin estarlo. Y si la hoja se estaba partiendo, se puede perder la mitad que no llegó.',
     );
     expect(conReglas(arbol, 'guardar-la-pagina-entera')).toBe(
-      'Si se va la luz a mitad de escribir una página, se pierden todas las claves que tenía.',
+      'Si se va la luz a mitad de escribir una página, se pueden perder todas las claves que tenía.',
     );
     expect(conReglas(lsm, 'estrenar-antes-de-tirar')).toBe(
       'Las tablas viejas se borran antes de que valgan las nuevas. Si se va la luz entre una cosa y otra, se pierde lo que llevaban.',
     );
     expect(conReglas(lsm, 'guardar-las-lapidas')).toBe(
-      'Una lápida se puede tirar antes de tiempo, y entonces vuelve lo que estaba borrado.',
+      'Una lápida se puede tirar antes de tiempo, y entonces puede volver lo que estaba borrado.',
     );
     expect(conReglas(arbol, 'estrenar-antes-de-tirar', 'guardar-las-lapidas')).toBe(nadaQuePerder);
     expect(conReglas(lsm, 'apuntar-antes-de-escribir-la-pagina', 'guardar-la-pagina-entera')).toBe(
@@ -641,6 +641,69 @@ describe('lo que dice cada ficha según lo que haya pasado', () => {
     expect(dice(hacer(hacer(enElAire, corte), encender), 'clientes')).toBe(
       'Se ha perdido lo último que se les confirmó de las claves 10, 15, 20, 25, 30 y 35.',
     );
+  });
+
+  it('el registro, cuando una página del disco lleva un apunte que él no tiene', () => {
+    const quitadas = ['apuntar-antes-de-escribir-la-pagina'] as const;
+    const enMemoria = sinApuntar({ quitadas, pedidos: [pon(20)] });
+    const adelantada = hacer(enMemoria, escribir(2));
+    expect(dice(adelantada, 'registro')).toBe(
+      'Está vacío, y no sabe nada del apunte 7, que ya lleva la página 2.',
+    );
+    const vuelve = hacer(hacer(adelantada, corte), encender);
+    expect(dice(vuelve, 'registro')).toBe(
+      'Está vacío, y no sabe nada del apunte 7, que ya lleva la página 2.',
+    );
+    // El número se vuelve a dar, y entonces ya no se nota.
+    expect(dice(pedir({ ...arbol, quitadas }, pon(20)), 'registro')).not.toContain('no sabe nada');
+    const segundo = sinApuntar({ quitadas, previas: [10, 20, 30], pedidos: [pon(40), pon(50)] });
+    const partida = seguir(
+      segundo,
+      ({ tarea, datos }) => tarea?.tipo === 'confirma' && datos.registro.length === 1,
+    );
+    const dos = hacer(hacer(partida, escribir(2)), escribir(3));
+    expect(dice(dos, 'registro')).toBe(
+      'Se escribe siempre por el final, un apunte detrás de otro. Después de un corte se lee entero para rehacer lo que se perdió de la memoria. Ahora no sabe nada del apunte 5, que ya llevan las páginas 2 y 3.',
+    );
+    expect(dice(hacer(sinApuntar({ pedidos: [pon(20)] }), escribir(2)), 'registro')).not.toContain('no sabe');
+  });
+
+  it('una clave que ha cambiado de página al partirse la suya', () => {
+    const partida = hacer(pedir(arbol, pon(11), pon(12), pon(30)), escribir(4));
+    expect(dice(partida, 'pagina-2-clave-30')).toBe('Es una versión vieja: la nueva está en la página 4.');
+    expect(dice(partida, 'pagina-2-clave-20')).toBe('Es lo último que se ha escrito con esta clave.');
+  });
+
+  it('un borrado que ya se ha rehecho, aunque queden otros apuntes por leer', () => {
+    const apagado = hacer(pedir(arbol, borra(20), pon(50)), corte);
+    const uno = hacer(hacer(apagado, encender), { tipo: 'seguir' });
+    expect(uno.tarea).toEqual({ tipo: 'recupera', apuntes: 1 });
+    expect(dice(uno, 'pagina-2-clave-20')).toBe(
+      'Es una versión vieja: la clave se ha borrado, y el disco todavía la tiene.',
+    );
+    expect(dice(uno, 'pagina-3-clave-50')).toContain('falta rehacerlo');
+  });
+
+  it('en cuanto la lápida sale de la lista, la clave ya ha vuelto', () => {
+    const escena = escenariosDeAlmacen.find(({ id }) => id === 'borrar-es-escribir');
+    if (escena === undefined) throw new Error('Falta la escena');
+    const sinTirar = seguir(
+      iniciar(escena.configuracion),
+      (estado) =>
+        estado.tarea?.tipo === 'obra' &&
+        estado.tarea.hecho === 'estrenadas' &&
+        dice(estado, 'clientes').includes('20'),
+    );
+    expect(motorDeAlmacen.examinar(sinTirar, 'sueltas')?.partes).not.toEqual([]);
+    expect(dice(sinTirar, 'clientes')).toBe('Se había borrado la clave 20, y ha vuelto.');
+  });
+
+  it('un registro vacío no dice que lo suyo esté a salvo', () => {
+    const escena = escenariosDeAlmacen.find(({ id }) => id === 'media-pagina');
+    if (escena === undefined) throw new Error('Falta la escena');
+    const final = seguir(iniciar(escena.configuracion));
+    expect(dice(final, 'registro')).toBe('Está vacío: no hay nada que rehacer.');
+    expect(dice(final, 'clientes')).toContain('Se ha perdido lo último que se les confirmó');
   });
 
   it('la memoria del árbol, si se ha pasado de lo que cabe', () => {

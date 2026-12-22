@@ -118,6 +118,10 @@ export type SucesoDeAlmacen =
   | { readonly tipo: 'reordena'; readonly obra: ResumenDeObra }
   | {
       readonly tipo: 'se-va-la-luz';
+      /** Cuántos apuntes habían llegado al registro por delante de la página que se queda a medias. */
+      readonly porDelante: number;
+      /** Los números de los apuntes que estaban en memoria y no habían llegado al registro. */
+      readonly sinApuntar: readonly number[];
       /** La página que se ha quedado a medio escribir. */
       readonly aMedias: number | null;
       /** Páginas con cambios, o escrituras de la memtable, que solo estaban en memoria. */

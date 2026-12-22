@@ -18,7 +18,7 @@ import {
   haciaLaDerecha,
   hijoPara,
   paginaDe,
-  buscarEnArbol,
+  hojasCon,
   rehacer,
   sucias,
   visitar,
@@ -178,7 +178,7 @@ function bajar(estado: EstadoDeAlmacen, arbol: Arbol, tarea: Extract<Tarea, { ti
     escritura,
     hoja: pagina.id,
     estaba: buscarCelda(pagina.celdas, escritura.clave) !== undefined,
-    enDisco: buscarEnArbol({ ...arbol, cache: [] }, escritura.clave) !== undefined,
+    enDisco: hojasCon(arbol, escritura.clave).length > 0,
     cambiadas: cambio.cambiadas,
     nuevas: cambio.nuevas,
   };
@@ -633,20 +633,39 @@ function cortarLaLuz(estado: EstadoDeAlmacen, aMedias: boolean): Transicion {
   const { datos, tarea } = estado;
   let queda: Arbol | Lsm;
   let enMemoria: number;
+  let porDelante = 0;
+  let sinApuntar: readonly number[] = [];
   if (datos.clase === 'arbol') {
-    const sinGuardar = sucias(datos);
     const rota =
       enCurso === null ? datos : escribirPagina(datos, enCurso, estado.escena.quitadas, true).arbol;
     queda = apagarArbol(rota);
-    enMemoria = sinGuardar.length;
+    enMemoria = sucias(datos).length;
+    porDelante = datos.porEscribir.length - rota.porEscribir.length;
+    sinApuntar = rota.porEscribir.map(({ lsn }) => lsn);
   } else {
     queda = apagarLsm(datos);
     enMemoria = datos.memtable.length;
   }
   const sinContestar = tarea?.tipo === 'confirma' || tarea?.tipo === 'baja' ? tarea.escritura : null;
   return {
-    estado: { ...estado, datos: queda, luz: false, tarea: null, cortes: estado.cortes + 1 },
-    sucesos: [{ tipo: 'se-va-la-luz', aMedias: enCurso, enMemoria, motor: datos.clase, sinContestar }],
+    estado: {
+      ...estado,
+      datos: queda,
+      luz: false,
+      tarea: null,
+      cortes: estado.cortes + 1,
+    },
+    sucesos: [
+      {
+        tipo: 'se-va-la-luz',
+        aMedias: enCurso,
+        porDelante,
+        enMemoria,
+        sinApuntar,
+        motor: datos.clase,
+        sinContestar,
+      },
+    ],
   };
 }
 

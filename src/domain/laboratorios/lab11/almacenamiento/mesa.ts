@@ -18,7 +18,7 @@ const ficha: FichaDeMesa = {
     'Las tres cuentas, en bytes y en páginas, con cada escritura del registro, de las páginas y de las tablas.',
   ],
   omite: [
-    'Las páginas de casi todas las escenas son de 512 bytes, para que quepan en el dibujo. Lo normal es que sean de 4, 8 o 16 KiB. Un disco promete escribir enteros 512 bytes, así que una página como estas no se quedaría a medias: aquí se rompe para que se vea lo que les pasa a las grandes.',
+    'Las páginas de casi todas las escenas son de 512 bytes, para que quepan en el dibujo. Lo normal es que sean de 4, 8 o 16 KiB. Un disco promete escribir enteros 512 bytes, así que una página como estas no se quedaría a medias: aquí se rompe para que se vea lo que les pasa a las grandes. Lo que se estaba escribiendo al irse la luz no entra en las cuentas.',
     'Las hojas que se vacían no se juntan ni se reaprovechan. En un árbol con muchos borrados, eso lo hace otro proceso.',
     'Apuntar en el registro y contestar al cliente son aquí un solo paso. En un motor de verdad la luz se puede ir entre los dos: al volver, el cambio está guardado y el cliente no lo sabe. Si lo vuelve a pedir, se hace dos veces.',
     'Del registro se cuentan solo los bytes de cada apunte. Si cada escritura espera a su propio `fsync`, el disco escribe cada vez una página, y entonces el registro cuesta mucho más. Un motor de verdad junta en una los apuntes de varios clientes, y así se acerca a la cuenta de la mesa.',

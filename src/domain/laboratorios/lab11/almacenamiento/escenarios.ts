@@ -387,7 +387,7 @@ const registroDelante: EscenaDeAlmacen = {
     configuracion: conDosCortes([], 4),
   },
   horizonte: 20,
-  fotogramas: [0, 3, 5, 8, 11],
+  fotogramas: [0, 3, 5, 8, 11, 13],
   prediccion: {
     pregunta: '¿Qué se lee al final de la clave 30 si la primera página no esperó a su apunte?',
     opciones: [

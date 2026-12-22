@@ -2,7 +2,7 @@
 import type { Cifra } from '#dominio/anatomia/anatomia.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { cuantos, enumerar, numero } from '../comun/texto.ts';
-import { RAIZ, buscarEnArbol, bytesDe, paginaDe, sinApuntar } from './arbol.ts';
+import { RAIZ, adelantadas, buscarEnArbol, hojasCon, bytesDe, paginaDe, sinApuntar } from './arbol.ts';
 import type { Apunte, Arbol, Pagina } from './arbol.ts';
 import { filtroRecordado } from './bloom.ts';
 import { buscarCelda } from './comun.ts';
@@ -18,7 +18,7 @@ import {
 import type { EstadoDeAlmacen } from './estado.ts';
 import { bytesDeTabla, cabenEn, paginasDeTabla, porAntiguedad, rangoDe, sobrantes } from './lsm.ts';
 import type { Lsm, Tabla } from './lsm.ts';
-import { bytes } from './narracion.ts';
+import { bytes, lasPaginas } from './narracion.ts';
 
 const cifra = (nombre: string, valor: string, matiz?: string): Cifra => ({
   nombre,
@@ -90,7 +90,7 @@ function examinarPagina(estado: EstadoDeAlmacen, arbol: Arbol, id: number): Piez
     return {
       ...comun,
       valor: 'rota',
-      explicacion: `Se fue la luz mientras se escribía. Una mitad es nueva y la otra es vieja, la suma de comprobación no cuadra y no se puede usar nada de ella.${enMemoria?.sucia === true ? ` ${deDondeSaleLaDeMemoria}` : ''}`,
+      explicacion: `Se fue la luz mientras se escribía y solo llegó una parte. La suma de comprobación no cuadra, y no se puede usar nada de ella.${enMemoria?.sucia === true ? ` ${deDondeSaleLaDeMemoria}` : ''}`,
       partes: [],
     };
   }
@@ -174,21 +174,27 @@ function examinarMarco(estado: EstadoDeAlmacen, arbol: Arbol, id: number): Pieza
 /** Si lo último que se confirmó de una clave está en el registro, sin rehacer todavía. */
 const porRehacer = (estado: EstadoDeAlmacen, { clave, version }: Escritura): boolean => {
   const { registro }: { readonly registro: readonly (Apunte | Escritura)[] } = estado.datos;
-  return (
-    !atiende(estado) &&
-    registro.some((dato) => {
-      const escritura = 'lsn' in dato ? dato.escritura : dato;
-      return escritura.clave === clave && escritura.version === version;
-    })
-  );
+  if (atiende(estado)) return false;
+  const quedan = estado.tarea?.tipo === 'recupera' ? estado.tarea.apuntes : registro.length;
+  return registro.slice(registro.length - quedan).some((dato) => {
+    const escritura = 'lsn' in dato ? dato.escritura : dato;
+    return escritura.clave === clave && escritura.version === version;
+  });
 };
+
+/** En qué página del disco está ya una versión de una clave. Al partirse una hoja pueden cambiar de página. */
+const paginaCon = (arbol: Arbol, clave: number, version: number): number | null =>
+  hojasCon(arbol, clave).find((una) => una.version === version)?.id ?? null;
 
 /** Si lo que dice una copia de una clave es lo último, y si no, dónde está lo último. */
 function comoEstaLaCopia(estado: EstadoDeAlmacen, arbol: Arbol, { clave, version }: Celda): string {
   const { tarea } = estado;
   const ultima = buscarCelda(estado.confirmadas, clave);
   const ahora = buscarEnArbol(arbol, clave)?.version;
-  if (ahora !== undefined && ahora > version) return 'Es una versión vieja: la nueva está en memoria.';
+  if (ahora !== undefined && ahora > version) {
+    const otra = paginaCon(arbol, clave, ahora);
+    return `Es una versión vieja: la nueva está en ${otra === null ? 'memoria' : `la página ${otra}`}.`;
+  }
   if (ahora === undefined && tarea?.tipo === 'confirma' && tarea.escritura.clave === clave) {
     return 'En memoria ya se ha quitado, pero al disco no ha llegado nada de eso.';
   }
@@ -237,7 +243,27 @@ function estaVacio(estado: EstadoDeAlmacen): string {
   }
   return datos.clase === 'arbol' && datos.porEscribir.length > 0
     ? 'Está vacío. El último cambio está solo en memoria, y falta apuntarlo.'
-    : 'Está vacío: todo lo que decía está ya en su sitio.';
+    : 'Está vacío: no hay nada que rehacer.';
+}
+
+/** El último apunte que falta en el registro y que alguna página del disco ya lleva. Solo pasa sin su regla. */
+function loQueNoSabe({ datos }: EstadoDeAlmacen): string | null {
+  if (datos.clase === 'lsm') return null;
+  const paginas = adelantadas(datos);
+  if (paginas.length === 0) return null;
+  const ultimo = Math.max(...paginas.map(({ lsn }) => lsn));
+  const suyas = paginas.filter(({ lsn }) => lsn === ultimo).map(({ id }) => id);
+  return `no sabe nada del apunte ${ultimo}, que ya ${suyas.length === 1 ? 'lleva' : 'llevan'} ${lasPaginas(suyas)}`;
+}
+
+function comoEstaElRegistro(estado: EstadoDeAlmacen): string {
+  const falta = loQueNoSabe(estado);
+  if (estado.datos.registro.length === 0) {
+    return falta === null ? estaVacio(estado) : `Está vacío, y ${falta}.`;
+  }
+  const dice =
+    'Se escribe siempre por el final, un apunte detrás de otro. Después de un corte se lee entero para rehacer lo que se perdió de la memoria.';
+  return falta === null ? dice : `${dice} Ahora ${falta}.`;
 }
 
 function examinarApunte(estado: EstadoDeAlmacen, apunte: Apunte | Escritura): PiezaViva {
@@ -271,10 +297,7 @@ function examinarRegistro(estado: EstadoDeAlmacen): PiezaViva {
     ingles: 'write-ahead log',
     termino: 'registro-de-escritura-anticipada',
     valor: cuantos(registro.length, 'apunte'),
-    explicacion:
-      registro.length === 0
-        ? estaVacio(estado)
-        : 'Se escribe siempre por el final, un apunte detrás de otro. Después de un corte se lee entero para rehacer lo que se perdió de la memoria.',
+    explicacion: comoEstaElRegistro(estado),
     partes: registro.map(idDeApunte),
   };
 }
@@ -536,16 +559,16 @@ const SIN_ELLA: Readonly<
   'apuntar-antes-de-contestar': {
     motores: ['arbol', 'lsm'],
     riesgo:
-      'Se les contesta sin haber apuntado nada en el disco. Si se va la luz, lo último que se les confirmó se pierde.',
+      'Se les contesta sin haber apuntado nada en el disco. Si se va la luz, lo último que se les confirmó se puede perder.',
   },
   'apuntar-antes-de-escribir-la-pagina': {
     motores: ['arbol'],
     riesgo:
-      'Una página puede llegar al disco antes que su apunte. Si entonces se va la luz, el número de ese apunte se vuelve a dar, y otro cambio que lo lleve se tomará por hecho sin estarlo.',
+      'Una página puede llegar al disco antes que su apunte. Si entonces se va la luz, el número de ese apunte se vuelve a dar, y otro cambio de la misma página puede darse por hecho sin estarlo. Y si la hoja se estaba partiendo, se puede perder la mitad que no llegó.',
   },
   'guardar-la-pagina-entera': {
     motores: ['arbol'],
-    riesgo: 'Si se va la luz a mitad de escribir una página, se pierden todas las claves que tenía.',
+    riesgo: 'Si se va la luz a mitad de escribir una página, se pueden perder todas las claves que tenía.',
   },
   'estrenar-antes-de-tirar': {
     motores: ['lsm'],
@@ -554,7 +577,7 @@ const SIN_ELLA: Readonly<
   },
   'guardar-las-lapidas': {
     motores: ['lsm'],
-    riesgo: 'Una lápida se puede tirar antes de tiempo, y entonces vuelve lo que estaba borrado.',
+    riesgo: 'Una lápida se puede tirar antes de tiempo, y entonces puede volver lo que estaba borrado.',
   },
 };
 
@@ -566,12 +589,14 @@ const lasClaves = (escrituras: readonly Escritura[]): string =>
 
 /** Qué se puede prometer a los clientes, y qué se ha incumplido ya. */
 function loPrometido(estado: EstadoDeAlmacen): string {
-  const { datos, escena } = estado;
+  const { datos, escena, tarea } = estado;
   const faltan = incumplidas(estado);
-  // Mientras no cambia la lista de las que valen, lo que falta puede estar a salvo en una tabla suelta.
-  const sueltas =
-    datos.clase === 'lsm' ? sobrantes(datos).flatMap((id) => datos.archivos[id]?.celdas ?? []) : [];
-  const enElAire = faltan.filter((una) => sueltas.some(({ version }) => version === una.version));
+  // Si se borran las tablas viejas antes de tiempo, lo que falta puede estar en las nuevas, que van a valer.
+  const nuevas =
+    tarea?.tipo === 'obra' && tarea.hecho !== 'estrenadas'
+      ? tarea.plan.salen.flatMap(({ celdas }) => celdas)
+      : [];
+  const enElAire = faltan.filter((una) => nuevas.some(({ version }) => version === una.version));
   const perdidas = faltan.filter((una) => !una.borra && !enElAire.includes(una));
   const vuelven = faltan.filter((una) => una.borra && !enElAire.includes(una));
   const mal = [

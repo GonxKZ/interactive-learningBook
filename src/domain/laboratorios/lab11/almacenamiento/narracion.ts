@@ -1,7 +1,6 @@
 /** Cómo se cuenta lo que ocurre en la mesa `lab11/almacenamiento`. */
 import type { Narracion, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
 import { cuantos, enumerar, numero } from '../comun/texto.ts';
-import type { PaginaEscrita } from './arbol.ts';
 import type { Escritura, Operacion } from './comun.ts';
 import type { AccionDeAlmacen, EstadoDeAlmacen } from './estado.ts';
 import type { MotivoDeRechazo, ResumenDeObra, Salida, SucesoDeAlmacen } from './sucesos.ts';
@@ -13,7 +12,7 @@ const unas = (cantidad: number, singular: string, plural = `${singular}s`): stri
 const unos = (cantidad: number, singular: string, plural = `${singular}s`): string =>
   cantidad === 1 ? `un ${singular}` : cuantos(cantidad, singular, plural);
 const paginas = (cantidad: number): string => unas(cantidad, 'página');
-const lasPaginas = (ids: readonly number[]): string =>
+export const lasPaginas = (ids: readonly number[]): string =>
   ids.length === 1 ? `la página ${ids[0] ?? 0}` : `las páginas ${enumerar(ids.map(String))}`;
 const lasTablas = (ids: readonly number[]): string =>
   ids.length === 1 ? `la tabla ${ids[0] ?? 0}` : `las tablas ${enumerar(ids.map(String))}`;
@@ -21,18 +20,17 @@ const lasTablas = (ids: readonly number[]): string =>
 const queEs = ({ clave, borra }: Escritura): string =>
   borra ? `el borrado de ${clave}` : `la clave ${clave}`;
 
-function porqueSeApunta({ apuntes }: PaginaEscrita): string {
-  return apuntes.length === 0
+const porqueSeApunta = (apuntes: number): string =>
+  apuntes === 0
     ? ''
-    : ` Antes ha habido que llevar al registro ${unos(apuntes.length, 'apunte')} que ${apuntes.length === 1 ? 'faltaba' : 'faltaban'}.`;
-}
+    : ` Antes ha habido que llevar al registro ${unos(apuntes, 'apunte')} que ${apuntes === 1 ? 'faltaba' : 'faltaban'}.`;
 
 function contarSalidas(salen: readonly Salida[]): string {
   return salen
     .map(({ pagina, escrita }) =>
       escrita === null
         ? ` Para hacerle sitio sale la ${pagina}, que no tenía cambios.`
-        : ` Para hacerle sitio hay que escribir antes la ${pagina}, que tenía cambios.${porqueSeApunta(escrita)}`,
+        : ` Para hacerle sitio hay que escribir antes la ${pagina}, que tenía cambios.${porqueSeApunta(escrita.apuntes.length)}`,
     )
     .join('');
 }
@@ -65,7 +63,12 @@ function contarCambio({
     ? `La clave ${clave} se quita de la página ${hoja}`
     : `La clave ${clave}, versión ${version}, se escribe en la página ${hoja}`;
   if (nuevas.length === 0) {
-    return `${que}, en memoria. El disco todavía ${enDisco ? 'tiene la de antes' : 'no la tiene'}.`;
+    const elDisco = enDisco
+      ? 'El disco todavía tiene la de antes'
+      : borra
+        ? 'En las páginas del disco no está'
+        : 'El disco todavía no la tiene';
+    return `${que}, en memoria. ${elDisco}.`;
   }
   return `${que}, donde ya no caben todas. Se parte por la mitad: ${nuevas.length === 1 ? 'nace' : 'nacen'} ${lasPaginas(nuevas)}, y con ${nuevas.length === 1 ? 'ella' : 'ellas'} cambian ${paginas(cambiadas.length)} en memoria.`;
 }
@@ -213,21 +216,40 @@ function contarEstreno({ causa, hasta, entran, salen }: ResumenDeObra): string {
 
 const mayuscula = (frase: string): string => frase.charAt(0).toUpperCase() + frase.slice(1);
 
+const LOS_APUNTES = 6;
+
+function sinLlegarAlRegistro(apuntes: readonly number[]): string {
+  if (apuntes.length > LOS_APUNTES)
+    return `${numero(apuntes.length)} apuntes que no habían llegado al registro`;
+  return apuntes.length === 1
+    ? `el apunte ${apuntes[0] ?? 0}, que no había llegado al registro`
+    : `los apuntes ${enumerar(apuntes.map(String))}, que no habían llegado al registro`;
+}
+
 function contarCorte({
   aMedias,
+  porDelante,
   enMemoria,
+  sinApuntar,
   motor,
   sinContestar,
 }: Extract<SucesoDeAlmacen, { tipo: 'se-va-la-luz' }>): string {
-  const rota = aMedias === null ? '' : ` La página ${aMedias} se queda a medio escribir.`;
+  const rota =
+    aMedias === null ? '' : ` La página ${aMedias} se queda a medio escribir.${porqueSeApunta(porDelante)}`;
   const cliente =
     sinContestar === null ? '' : ` Nadie había contestado todavía a quien pidió ${queEs(sinContestar)}.`;
   const que =
     motor === 'arbol'
       ? `${paginas(enMemoria)} con cambios`
       : `${unas(enMemoria, 'escritura')} que no ${enMemoria === 1 ? 'está' : 'están'} en ninguna tabla de las que valen`;
+  const cosas = [
+    ...(enMemoria === 0 ? [] : [que]),
+    ...(sinApuntar.length === 0 ? [] : [sinLlegarAlRegistro(sinApuntar)]),
+  ];
   const memoria =
-    enMemoria === 0 ? ' En memoria no había nada que perder.' : ` Se borra la memoria, y con ella ${que}.`;
+    cosas.length === 0
+      ? ' En memoria no había nada que perder.'
+      : ` Se borra la memoria, y con ella ${enumerar(cosas)}.`;
   return `Se va la luz.${rota}${memoria}${cliente}`;
 }
 
@@ -235,7 +257,7 @@ const COMO_SE_REHACE = {
   aplicado: 'y se repite, porque la página no lo tenía',
   // Se decide solo por el número. Si el registro no va por delante de las páginas, el número puede engañar.
   'ya-estaba': 'y no se repite: por su número, la página ya lo lleva',
-  'pagina-rota': 'y no se puede repetir: la página está rota y no hay otra copia',
+  'pagina-rota': 'y no se puede repetir: la página está rota',
 } as const;
 
 const NO_PROCEDE: Readonly<Record<MotivoDeRechazo, string>> = {
@@ -269,12 +291,9 @@ function pedido(operacion: Operacion): string {
 const losApuntes = (cantidad: number): string =>
   cantidad === 1 ? 'el apunte' : `los ${cuantos(cantidad, 'apunte')}`;
 
-function loQueSeTira(apuntes: number): string {
-  if (apuntes === 0) return 'En el registro no había nada.';
-  return apuntes === 1
-    ? 'El apunte del registro ya no hace falta y se tira.'
-    : `Los ${cuantos(apuntes, 'apunte')} del registro ya no hacen falta y se tiran.`;
-}
+const seTira = (apuntes: number): string =>
+  `${losApuntes(apuntes)} del registro se ${apuntes === 1 ? 'tira' : 'tiran'}`;
+const SIN_APUNTES = 'En el registro no había nada.';
 
 export function contar(suceso: SucesoDeAlmacen): string {
   switch (suceso.tipo) {
@@ -299,19 +318,27 @@ export function contar(suceso: SucesoDeAlmacen): string {
     case 'escribe-pagina': {
       const { pagina, aMedias } = suceso.escrita;
       const como = aMedias ? 'se queda a medio escribir' : 'pasa entera al disco';
-      return `La página ${pagina} ${como}.${porqueSeApunta(suceso.escrita)}`;
+      return `La página ${pagina} ${como}.${porqueSeApunta(suceso.escrita.apuntes.length)}`;
     }
     case 'cierra-control':
-      return `En memoria no queda ninguna página con cambios. ${loQueSeTira(suceso.apuntes)}`;
+      return `En memoria no queda ninguna página con cambios${suceso.apuntes === 0 ? `. ${SIN_APUNTES}` : `, así que ${seTira(suceso.apuntes)}.`}`;
     case 'controla':
-      return `Punto de control: ${lasPaginas(suceso.paginas)} ${suceso.paginas.length === 1 ? 'pasa' : 'pasan'} al disco. ${loQueSeTira(suceso.apuntes)}`;
+      return `Punto de control: ${lasPaginas(suceso.paginas)} ${suceso.paginas.length === 1 ? 'pasa' : 'pasan'} al disco. ${suceso.apuntes === 0 ? SIN_APUNTES : `${mayuscula(seTira(suceso.apuntes))}.`}`;
     case 'escribe-tablas':
     case 'reordena':
       return contarEscritura(suceso.obra);
     case 'estrena':
       return contarEstreno(suceso.obra);
-    case 'tira':
-      return `Se ${suceso.obra.entran.length === 1 ? 'borra' : 'borran'} ${lasTablas(suceso.obra.entran)}, que ya ${suceso.obra.entran.length === 1 ? 'está copiada' : 'están copiadas'} en otro sitio.`;
+    case 'tira': {
+      const { entran, salen } = suceso.obra;
+      const una = entran.length === 1;
+      const ellas = una ? 'ella' : 'ellas';
+      const queda =
+        salen.length === 0
+          ? `De ${ellas} no ha quedado nada`
+          : `Lo que quedaba de ${ellas} está en ${lasTablas(salen)}`;
+      return `Se ${una ? 'borra' : 'borran'} ${lasTablas(entran)}. ${queda}.`;
+    }
     case 'se-va-la-luz':
       return contarCorte(suceso);
     case 'vuelve-la-luz': {

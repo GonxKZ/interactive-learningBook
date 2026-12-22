@@ -81,6 +81,23 @@ function trasUnCorte(estado: EstadoDeAlmacen): EstadoDeAlmacen {
   return actual;
 }
 
+/** Si al seguir leyendo el registro sale un cambio de esa clave más nuevo que el que se tiene. */
+function quedaPorLeer(estado: EstadoDeAlmacen, clave: number, version: number): boolean {
+  let actual = estado.luz ? estado : hacer(estado, { tipo: 'encender' });
+  while (actual.tarea?.tipo === 'recupera') {
+    const { estado: siguiente, sucesos } = motorDeAlmacen.reducir(actual, { tipo: 'seguir' });
+    if (
+      sucesos.some(
+        (uno) => uno.tipo === 'rehace' && uno.escritura.clave === clave && uno.escritura.version > version,
+      )
+    ) {
+      return true;
+    }
+    actual = siguiente;
+  }
+  return false;
+}
+
 /** Las claves de las que ahora no se encuentra lo que se confirmó. */
 const faltan = (estado: EstadoDeAlmacen): readonly number[] =>
   estado.confirmadas
@@ -110,7 +127,17 @@ function juzgarCopia(estado: EstadoDeAlmacen, { id, valor, explicacion }: PiezaV
   const confirmada = buscarCelda(estado.confirmadas, suya);
   if (explicacion.endsWith('esta clave.')) return confirmada?.version === version;
   if (explicacion.includes('no se le ha contestado')) return (confirmada?.version ?? 0) < version;
-  if (explicacion.includes('la nueva está en memoria')) return hay !== null && hay > version;
+  const [, donde] = /la nueva está en (.+)\.$/u.exec(explicacion) ?? [];
+  if (donde !== undefined) {
+    if (estado.datos.clase === 'lsm' || hay === null || hay <= version) return false;
+    const suyas = Object.values(estado.datos.disco).flatMap((pagina) =>
+      pagina?.tipo === 'hoja' && buscarCelda(pagina.celdas, suya)?.version === hay
+        ? `la página ${pagina.id}`
+        : [],
+    );
+    return donde === 'memoria' ? suyas.length === 0 : suyas.includes(donde);
+  }
+  if (explicacion.includes('falta rehacerlo')) return quedaPorLeer(estado, suya, version);
   if (explicacion.includes('no hay otra:')) return (confirmada?.version ?? 0) > version;
   if (!atiende(estado)) return true;
   if (explicacion.startsWith('Es la que vale')) return hay === version;
@@ -149,8 +176,20 @@ function juzgarFichas(estado: EstadoDeAlmacen): readonly string[] {
       exigir(/perdido|ha vuelto|han vuelto|no valen/u.test(explicacion) === faltan(estado).length > 0);
     }
     if (explicacion.includes('ya no se puede perder')) exigir(perdidas.length === 0);
-    if (explicacion.includes('todo lo que decía está ya en su sitio') && atiende(estado)) {
+    if (explicacion.includes('no hay nada que rehacer') && atiende(estado)) {
       exigir(estado.confirmadas.every((una) => visible(despues, una.clave) === visible(estado, una.clave)));
+    }
+    if (id === 'clientes' && explicacion.includes('todavía no valen')) {
+      let acabada = estado;
+      while (acabada.tarea?.tipo === 'obra') acabada = hacer(acabada, { tipo: 'seguir' });
+      exigir(perdidas.length > 0 && faltan(acabada).length < faltan(estado).length);
+    }
+    const [, apunte, llevan = ''] =
+      /no sabe nada del apunte (\d+), que ya llevan? las? páginas? (.+)\.$/u.exec(explicacion) ?? [];
+    if (apunte !== undefined && estado.datos.clase === 'arbol') {
+      const { disco, registro } = estado.datos;
+      exigir(!registro.some(({ lsn }) => lsn === Number(apunte)));
+      exigir((llevan.match(/\d+/gu) ?? []).every((una) => disco[Number(una)]?.lsn === Number(apunte)));
     }
     if (id.includes('-clave-') || id.startsWith('nueva-')) exigir(juzgarCopia(estado, pieza));
     if (explicacion.includes('no se pisan')) exigir(!sePisanEn(estado, Number(id.slice('nivel-'.length))));
@@ -183,16 +222,20 @@ function juzgarSuceso(suceso: SucesoDeAlmacen, antes: EstadoDeAlmacen): readonly
     if (texto.startsWith('La memoria se ha llenado')) {
       return datos.clase === 'lsm' && datos.memtable.length >= antes.escena.forma.enMemoria;
     }
-    if (datos.clase === 'lsm') return true;
+    if (datos.clase === 'lsm') return !texto.includes('nada que perder') || datos.memtable.length === 0;
     const enDisco = Object.values(datos.disco);
+    if (texto.includes('nada que perder')) {
+      return datos.porEscribir.length === 0 && !datos.cache.some(({ sucia }) => sucia);
+    }
     if (texto.includes('la página está rota')) return enDisco.includes(null);
     if (suceso.tipo !== 'cambia') return true;
     const { clave: una } = suceso.escritura;
     if (texto.includes('No hay nada que quitar')) return visible(antes, una) === null;
-    return (
-      !texto.includes('tiene la de antes') ||
-      enDisco.some((pagina) => pagina?.tipo === 'hoja' && buscarCelda(pagina.celdas, una) !== undefined)
+    const esta = enDisco.some(
+      (pagina) => pagina?.tipo === 'hoja' && buscarCelda(pagina.celdas, una) !== undefined,
     );
+    if (texto.includes('tiene la de antes')) return esta;
+    return !/todavía no la tiene|del disco no está/u.test(texto) || !esta;
   })();
   return cierto ? [] : [texto];
 }

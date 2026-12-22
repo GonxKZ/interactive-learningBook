@@ -1,0 +1,13 @@
+---
+/** Una frase escrita en una tira de papel. Con `rasgable`, un módulo de navegador puede partirla en dos. */
+interface Props {
+  rasgable?: boolean;
+}
+const { rasgable = false } = Astro.props;
+---
+
+<div class="ed-tira" data-tira={rasgable ? '' : undefined}>
+  <p class="ed-tira-frase" data-frase>
+    <slot />
+  </p>
+</div>

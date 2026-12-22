@@ -12,7 +12,7 @@ const ficha: FichaDeMesa = {
     'Un personaje que corre y salta, y cinco maneras de repartir el tiempo entre fotogramas. En algunas, el mismo salto llega o no llega según la pantalla.',
   representa: [
     'El bucle con acumulador, el tope y la interpolación son los del artículo de Fiedler, con sus operaciones y en su orden.',
-    'Las cuentas son de `double`. El mismo bucle y la misma física, compilados en C++, dan los mismos pasos y los mismos bits en mil máquinas al azar.',
+    'Las cuentas son de `double`. El mismo bucle y la misma física, compilados en C++, dan los mismos pasos y los mismos bits en mil partidas al azar.',
     'La pantalla cambia de imagen a intervalos iguales, y un fotograma que no llega a tiempo espera a la siguiente.',
   ],
   omite: [

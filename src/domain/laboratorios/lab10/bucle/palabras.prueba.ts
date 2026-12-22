@@ -127,6 +127,11 @@ describe('leer el reloj', () => {
     );
   });
 
+  it('si falta más, no le echa la culpa al redondeo', () => {
+    // Se escribe «10 ms» y faltan cincuenta microsegundos de verdad.
+    expect(texto({ ...LEIDO, acumulador: 0.00995, caben: 0 })).toContain('hay 10 ms: no llega para un paso.');
+  });
+
   it('cuenta el tiempo que tira el tope', () => {
     expect(texto({ ...LEIDO, lapso: 0.05, recortado: 0.07, acumulador: 0.05, caben: 5 })).toMatch(
       / Eran 120 ms, más que el tope, y 70 ms se tiran: la partida no los va a vivir\.$/u,

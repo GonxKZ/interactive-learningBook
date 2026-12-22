@@ -103,4 +103,4 @@ Con dos historias, los escenarios van uno encima de otro con la misma escala y e
 - con dos historias, un mismo instante cae en la misma columna;
 - la silueta de tinta está siempre entre las dos últimas huellas, o encima de una;
 - un paso que atraviesa el muro dibuja la raya, y uno que choca, no;
-- cada caso de este documento sale en algún paso de alguna escena.
+- cada caso de este documento sale en algún paso de alguna escena. El trozo de menos de 0,1 ms es la excepción: solo sale al cambiar los ajustes de la libre, por ejemplo con el semifijo, pasos de 10 ms y la pantalla a 50 Hz.

@@ -144,6 +144,12 @@ describe('la pantalla', () => {
   });
 });
 
+it('atado a una pantalla rápida, la partida va por delante del reloj', () => {
+  const pantalla = ver(tras(12, { politica: 'atado', paso: 1 / 60, hercios: 144 }), 'pantalla');
+  expect(cifraDe(pantalla, 'Va por delante del reloj')).toMatch(/^\d/u);
+  expect(cifraDe(pantalla, 'Va por detrás del reloj')).toBeUndefined();
+});
+
 describe('la tecla de saltar', () => {
   it('cuenta las que faltan y la próxima', () => {
     const teclado = ver(tras(0, { teclas: [30_000, 60_000] }), 'teclado');

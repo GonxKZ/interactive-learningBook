@@ -128,12 +128,13 @@ function pantalla(estado: Estado): PiezaViva {
     };
   }
   const { x, y, alfa, instante, visibleEn } = dibujo;
+  const retraso = leidoEn / MICROS - instante;
   return {
     ...base,
     valor: `Fotograma ${cifra(numero)}: x ${metros(x)}, y ${metros(y)}`,
     explicacion: `Enseña la partida en el instante ${enMilisegundos(instante)}. Cuando se leyó el reloj, marcaba ${enMilisegundos(leidoEn / MICROS)}.`,
     cifras: [
-      enNumero('Va por detrás del reloj', enMilisegundos(leidoEn / MICROS - instante)),
+      enNumero(`Va por ${retraso < 0 ? 'delante' : 'detrás'} del reloj`, enMilisegundos(Math.abs(retraso))),
       enNumero('Peso del último paso', `${cifra(Math.round(alfa * 100))} %`, 'el resto es del anterior'),
       enNumero('Se ve a los', enMilisegundos(visibleEn / MICROS)),
     ],
@@ -152,7 +153,7 @@ function teclado({ configuracion, teclasPulsadas, quiereSaltar }: Estado): Pieza
     nombre: 'La tecla de saltar',
     valor: quiereSaltar ? 'Pulsada, esperando a un paso' : 'Sin pulsar',
     explicacion:
-      'El bucle mira si se ha pulsado una vez por fotograma. Si ese fotograma no da ningún paso, la pulsación espera al siguiente.',
+      'Una vez por fotograma, el bucle mira si se ha pulsado. Si ese fotograma no da ningún paso, la pulsación espera al siguiente.',
     categoria: 'ilustracion',
     cifras: [
       enNumero('Pulsaciones que faltan', cifra(faltan.length)),

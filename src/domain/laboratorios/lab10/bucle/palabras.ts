@@ -43,6 +43,9 @@ export function describir(accion: Accion, estado: Estado): string {
   }
 }
 
+/** Un microsegundo. El redondeo se lleva muchísimo menos; lo que falte de más no es culpa suya. */
+const UNA_PIZCA = 1e-6;
+
 /**
  * Cuántos pasos caben. Restando décimas y centésimas en binario se pierde a veces una pizca, y entonces
  * hay «20 ms» que no llegan para dos pasos de 10. No es un fallo del dibujo: al bucle de verdad le pasa.
@@ -52,7 +55,7 @@ function loQueCabe(caben: number, acumulador: number, paso: number): string {
     caben === 0
       ? 'no llega para un paso'
       : `${caben === 1 ? 'cabe' : 'caben'} ${contar(caben, 'paso', 'pasos')}`;
-  const porPoco = enMilisegundos(acumulador - caben * paso) === enMilisegundos(paso);
+  const porPoco = paso - (acumulador - caben * paso) < UNA_PIZCA;
   return porPoco ? ` menos una pizca que se ha llevado el redondeo, y ${cuantos}` : `: ${cuantos}`;
 }
 

@@ -149,6 +149,25 @@ describe('un cortocircuito', () => {
     const { lecturas } = reposo(BIBLIOTECA.no.tablero, { a: ALTO / 2 });
     expect(lecturas['s']?.estado).toBe('en-corto');
   });
+
+  /** Con 1,9 V en un mando, el nMOS solo sube la salida hasta 1,2 V y el pMOS solo la baja hasta 2,6 V. */
+  it.each([
+    ['si ya estaba entre los dos topes, se queda donde estaba', 1500, 1500],
+    ['si estaba por debajo, sube hasta donde llega el nMOS', 0, 1200],
+    ['si estaba por encima, baja hasta donde llega el pMOS', ALTO, 2600],
+  ])('no lo hay si ninguno de los dos lados puede vencer al otro: %s', (_, antes, queda) => {
+    const red = aplanar(BIBLIOTECA['y-al-reves'].tablero, BIBLIOTECA);
+    const entradas = { a: 1900, b: ALTO };
+    const desde = { ...sinTension(red, entradas), s: { mv: antes, estado: 'alimentado' } } as const;
+    const { lecturas } = asentar(red, entradas, desde, 50);
+    expect(lecturas['s']).toEqual({ mv: queda, estado: 'al-aire' });
+    expect(gastaEnReposo(red, lecturas)).toBe(false);
+  });
+
+  it('ni se sabe qué queda si tampoco se sabía lo que había', () => {
+    const { lecturas } = reposo(BIBLIOTECA['y-al-reves'].tablero, { a: 1900, b: ALTO });
+    expect(lecturas['s']).toEqual({ mv: null, estado: 'al-aire' });
+  });
 });
 
 describe('una puerta que no se sabe qué hace', () => {

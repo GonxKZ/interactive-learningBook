@@ -1,6 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
-import { asentar, sinTension, TENSIONES, type Lecturas } from './conduccion.ts';
+import { asentar, gastaEnReposo, sinTension, TENSIONES, type Lecturas } from './conduccion.ts';
 import { aplanar, defectosDeTablero, terminalesDe, type Cable, type Tablero } from './red.ts';
 
 const CONTRARIA: Readonly<Record<string, string>> = {
@@ -78,6 +78,17 @@ describe('cualquier circuito de interruptores', () => {
           estado: una?.estado,
         });
       }
+    },
+  );
+
+  test.prop([circuitos, tension, tension])(
+    'si en algún punto hay un corto, pasa corriente aunque nada cambie',
+    (tablero, a, b) => {
+      // Un mando puede ir unido a la alimentación o a tierra, pero no una entrada: ya sería otra pila.
+      fc.pre(tablero.cables.every((cable) => !cable.some((extremo) => extremo === 'a' || extremo === 'b')));
+      const [lecturas, red] = seguir(tablero, a, b);
+      const enCorto = Object.values(lecturas).some(({ estado }) => estado === 'en-corto');
+      if (enCorto) expect(gastaEnReposo(red, lecturas)).toBe(true);
     },
   );
 

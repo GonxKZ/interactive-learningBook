@@ -1,0 +1,29 @@
+{
+  "id": "datos-y-operaciones/generador",
+  "huella": "103a6209e86a58f4c623b27142dec7ff72103547c260dcca10cf26f6f9c711c0",
+  "huellas": {
+    "manifiesto": "adce48371524fd456105079cc63c16411c1f4986a6254f7d4c7455bebaecd5ec",
+    "archivos": [
+      {
+        "nombre": "protocolo.py",
+        "huella": "a1d96f8017e8a8ff62356d322e3a493d16f19125997bdfe4fc69858d899c1532"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:01:53.493Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 protocolo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "esperando en la línea 6 con {'conexion': 0, 'letras': 4, 'texto': 'ho'}\nconexión 0: hola\n",
+      "errores": ""
+    }
+  ]
+}

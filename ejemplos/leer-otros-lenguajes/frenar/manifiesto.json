@@ -1,0 +1,26 @@
+{
+  "id": "leer-otros-lenguajes/frenar",
+  "titulo": "Una función suelta que cambia la partícula que recibe",
+  "archivos": ["frenar.rs", "Frenar.java", "frenar.py"],
+  "pasos": [
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 frenar.rs && ./frenar",
+      "espera": {"clase": "exito", "salida": {"contiene": "x = 0, v = 2"}}
+    },
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac Frenar.java && java Frenar",
+      "espera": {"clase": "exito", "salida": {"contiene": "x = 0, v = 2"}}
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 frenar.py",
+      "espera": {"clase": "exito", "salida": {"contiene": "x = 0, v = 2"}}
+    }
+  ],
+  "determinista": true
+}

@@ -1,1 +1,1 @@
-int es_positivo = -2147483648 > 0;
+int mitad = -2147483648 / 2;

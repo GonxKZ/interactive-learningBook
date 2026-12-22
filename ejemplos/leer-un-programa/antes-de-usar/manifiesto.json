@@ -1,0 +1,26 @@
+{
+  "id": "leer-un-programa/antes-de-usar",
+  "titulo": "Una función usada antes de que el compilador la conozca",
+  "archivos": ["sin-declarar.c", "declarada.c"],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Sin declarar, con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 sin-declarar.c -o doble",
+      "espera": { "clase": "no-compila", "diagnostico": "implicit declaration of function" }
+    },
+    {
+      "id": "clang",
+      "titulo": "Sin declarar, con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 sin-declarar.c -o doble",
+      "espera": { "clase": "no-compila", "diagnostico": "use of undeclared identifier 'doble'" }
+    },
+    {
+      "id": "declarada",
+      "titulo": "Declarada antes de main",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 declarada.c -o doble && ./doble",
+      "espera": { "clase": "exito", "salida": { "patron": "^42$" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,7 +1,7 @@
 import { definirMito } from '#dominio/mitos/mito.ts';
 
 const CPP23 = '07-spec-2023-wg21-cpp23-n4950';
-const C23 = '07-spec-2024-wg14-c23-n3220';
+const C23 = '04-especificacion-2024-wg14-c23-n3220';
 
 export default definirMito({
   id: 6,

@@ -140,7 +140,7 @@ const diseccion: Diseccion = {
       porQue:
         'Con `k` igual a 31, un `1` con signo tendría que llegar a 2 147 483 648, que no cabe en un `int` de 32 bits.',
       sinElla:
-        'Para `k` de 0 a 30 no cambia nada. Con 31, `1 << 31` es comportamiento indefinido, y es un error que casi nunca da la cara.',
+        'Para `k` de 0 a 30 no cambia nada. Con 31, `1 << 31` es comportamiento indefinido. GCC cuenta en su manual (§4.5) que no se aprovecha de ello, así que con él saldrá lo esperado y no te enterarás del error.',
       termino: 'entero-sin-signo',
       cita: { recurso: C23, lugar: '§6.5.8, párr. 4' },
     },

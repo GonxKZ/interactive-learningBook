@@ -1,16 +1,20 @@
 {
   "id": "enteros/promociones",
-  "huella": "1bda72edd965038c595e4f06f24581ae98e2d598538b25d76a26e6bfa515a449",
+  "huella": "4fe7b23da68df45f5198c124adf636067c0521e7a4fa87d0383b5fd3b18ff750",
   "huellas": {
-    "manifiesto": "28953a7741a7f92e029564895448dc5af076951390ea5d19dc2e5e0bd4ededeb",
+    "manifiesto": "7d070725e0a56b13e193d7d189de99256c4a7510d1d1db70deac033a3c6d0b21",
     "archivos": [
       {
         "nombre": "promociones.c",
         "huella": "3b5b959110ef21ba487e0dc2f9f98a345a5488ffe409569d336b102f976844c8"
+      },
+      {
+        "nombre": "aviso.c",
+        "huella": "e99e7ed15ff1c7234805d63a6c62f5ccf7aac5ed04d377296876491ccca92909"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:51:20.938Z",
+  "ejecutado": "2026-12-22T04:54:31.794Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -32,6 +36,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "a + 1 = 256\na = 0\n¿~b es 11110000? no\n~b = -16\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "gcc -std=c23 -Wall -Wextra aviso.c -o aviso && ./aviso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a + b < a: no avisa\nsuma < a:  avisa\n",
       "errores": ""
     }
   ]

@@ -1,0 +1,21 @@
+{
+  "id": "tipo-efectivo-y-aliasing/permitidos",
+  "titulo": "Dos accesos que la norma admite",
+  "archivos": [
+    "permitidos.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "GCC y Clang con -O2",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -O2 permitidos.c -o p && echo \"$c\" && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dentro de la struct: 2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

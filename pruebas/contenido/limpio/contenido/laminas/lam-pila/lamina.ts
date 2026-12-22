@@ -28,5 +28,14 @@ export default {
     },
   ],
   relaciones: [{ tipo: 'posee', desde: 'pila', hacia: 'marco', explicacion: 'La pila guarda los marcos.' }],
-  recorridos: [],
+  recorridos: [
+    {
+      id: 'llamar',
+      titulo: 'Una llamada',
+      pasos: [
+        { pieza: 'pila', texto: 'La pila tiene sitio libre encima.' },
+        { pieza: 'marco', texto: 'La llamada ocupa el suyo.' },
+      ],
+    },
+  ],
 } satisfies Lamina;

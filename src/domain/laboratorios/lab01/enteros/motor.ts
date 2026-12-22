@@ -7,7 +7,7 @@
  */
 import type { Motor, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
 import { bitDe, cabe, leerConSigno, leerLiteral, patronDe } from '../comun/bits.ts';
-import { piezasCambiadas } from '../comun/piezas.ts';
+import { anotarPiezas } from '../comun/piezas.ts';
 import {
   avanzar,
   empezar,
@@ -210,19 +210,6 @@ function actuar(estado: EstadoDeEnteros, accion: AccionDeEnteros): Paso {
   }
 }
 
-/** Apunta en el último suceso las piezas que han cambiado, para que cada una pueda decir qué paso la dejó así. */
-function reducir(antes: EstadoDeEnteros, accion: AccionDeEnteros): Paso {
-  const { estado, sucesos } = actuar(antes, accion);
-  if (estado === antes) return { estado, sucesos };
-  const piezas = piezasCambiadas(antes, estado, raices, examinar);
-  return {
-    estado,
-    sucesos: sucesos.map((suceso, indice) =>
-      indice === sucesos.length - 1 && piezas.length > 0 ? { ...suceso, piezas } : suceso,
-    ),
-  };
-}
-
 export const motorDeEnteros: Motor<
   ConfiguracionDeEnteros,
   EstadoDeEnteros,
@@ -231,7 +218,7 @@ export const motorDeEnteros: Motor<
 > = {
   id: 'lab01/enteros',
   iniciar,
-  reducir,
+  reducir: (antes, accion) => anotarPiezas(antes, actuar(antes, accion), raices, examinar),
   siguiente: ({ final }) => (final === null ? { tipo: 'paso' } : null),
   describir,
   narrar,

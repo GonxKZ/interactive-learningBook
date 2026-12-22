@@ -52,7 +52,7 @@ export function compararRacionales(a: Racional, b: Racional): -1 | 0 | 1 {
   return diferencia < 0n ? -1 : diferencia > 0n ? 1 : 0;
 }
 
-/** «−16.777.216,5»: todas las cifras, o `null` si no se acaban nunca, como en 1/3. */
+/** «−16 777 216,5»: todas las cifras, o `null` si no se acaban nunca, como en 1/3. */
 export function decimalCompleto({ num, den }: Racional): string | null {
   let resto = den;
   let [doses, cincos] = [0, 0];
@@ -100,15 +100,31 @@ export function cifrasSignificativas({ num, den }: Racional, cuantas: number): C
   return { cifras, exponente };
 }
 
+/**
+ * Un número que quepa en una frase: entero si es corto; si no, con `cuantas` cifras y sin potencia de diez
+ * mientras se lea bien («0,33333»); y en notación científica el muy grande o el muy pequeño.
+ */
+export function enPocasCifras(valor: Racional, cuantas: number): string {
+  if (valor.num === 0n) return '0';
+  const { cifras, exponente } = cifrasSignificativas(valorAbsoluto(valor), cuantas);
+  if (exponente < -5) return cientifica(valor, cuantas);
+  const completo = decimalCompleto(valor);
+  if (completo !== null && completo.length <= 4 * cuantas + 4) return completo;
+  if (exponente >= cuantas) return cientifica(valor, cuantas);
+  const detras = cifras.toString().length - 1 - exponente;
+  const cortado = { num: valor.num < 0n ? -cifras : cifras, den: 10n ** BigInt(Math.max(detras, 0)) };
+  return decimalCompleto(cortado) ?? cientifica(valor, cuantas);
+}
+
 /** «4,44 × 10⁻¹⁷», «10⁴», «0»: con `cuantas` cifras como mucho. */
 export function cientifica(valor: Racional, cuantas: number): string {
   if (valor.num === 0n) return '0';
   const { cifras, exponente } = cifrasSignificativas(valorAbsoluto(valor), cuantas);
   const texto = cifras.toString();
-  const mantisa = texto.length === 1 ? texto : `${texto.slice(0, 1)},${texto.slice(1)}`;
+  const numero = texto.length === 1 ? texto : `${texto.slice(0, 1)},${texto.slice(1)}`;
   const signo = valor.num < 0n ? '−' : '';
-  if (exponente === 0) return `${signo}${mantisa}`;
-  return mantisa === '1'
+  if (exponente === 0) return `${signo}${numero}`;
+  return numero === '1'
     ? `${signo}${potenciaDeDiez(exponente)}`
-    : `${signo}${mantisa} × ${potenciaDeDiez(exponente)}`;
+    : `${signo}${numero} × ${potenciaDeDiez(exponente)}`;
 }

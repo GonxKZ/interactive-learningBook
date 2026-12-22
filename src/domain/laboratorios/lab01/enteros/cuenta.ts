@@ -112,11 +112,10 @@ export type Movimiento =
       readonly hechas: number;
       readonly total: number;
       readonly sale: 0 | 1;
-      readonly entra: 0 | 1;
       readonly patron: bigint;
     }
   | { readonly tipo: 'no-mover'; readonly como: Giro }
-  | { readonly tipo: 'directa' };
+  | { readonly tipo: 'directa'; readonly operacion: OperacionDirecta };
 
 export interface Final {
   readonly resultado: bigint | null;
@@ -343,10 +342,9 @@ function avanzarGiro(cuenta: Cuenta & { readonly clase: 'desplazar' }, anchura: 
   const { valor, sale } =
     como === 'rol' || como === 'ror' ? rotarUna(anchura, patron, como) : desplazarUna(anchura, patron, como);
   const hechas = cuenta.hechas + 1;
-  const entra = bitDe(valor, como === 'shl' || como === 'rol' ? 0 : anchura - 1);
   return {
     cuenta: { ...cuenta, hechas, patron: valor, salido: sale },
-    movimiento: { tipo: 'desplazar', como, hechas, total, sale, entra, patron: valor },
+    movimiento: { tipo: 'desplazar', como, hechas, total, sale, patron: valor },
     final: hechas === total ? soloResultado(valor) : null,
   };
 }
@@ -363,7 +361,11 @@ export function avanzar(cuenta: Cuenta, anchura: AnchuraC): Paso {
     case 'desplazar':
       return avanzarGiro(cuenta, anchura);
     case 'directa':
-      return { cuenta, movimiento: { tipo: 'directa' }, final: soloResultado(cuenta.resultado) };
+      return {
+        cuenta,
+        movimiento: { tipo: 'directa', operacion: cuenta.operacion },
+        final: soloResultado(cuenta.resultado),
+      };
   }
 }
 

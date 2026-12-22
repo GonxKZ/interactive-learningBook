@@ -1,0 +1,50 @@
+{
+  "id": "tipo-efectivo-y-aliasing/bit-cast",
+  "titulo": "Reinterpretar bytes mientras se compila",
+  "archivos": [
+    "bits.cpp",
+    "tamanos.cpp",
+    "union.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar con GCC y ejecutar",
+      "orden": "g++ -std=c++23 -Wall bits.cpp -o bits && ./bits",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "80000000"
+        }
+      }
+    },
+    {
+      "id": "tamanos",
+      "titulo": "Pedirle cuatro bytes a un double",
+      "orden": "g++ -std=c++23 -c tamanos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to"
+      }
+    },
+    {
+      "id": "union-gcc",
+      "titulo": "La unión, evaluada al compilar con GCC",
+      "orden": "g++ -std=c++23 -c union.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "in constant expression"
+      }
+    },
+    {
+      "id": "union-clang",
+      "titulo": "La unión, evaluada al compilar con Clang",
+      "orden": "clang++ -std=c++23 -c union.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is not allowed in a constant expression"
+      }
+    }
+  ],
+  "determinista": true
+}

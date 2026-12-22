@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import { piezasCambiadas } from './piezas.ts';
+import { anotarPiezas, piezasCambiadas } from './piezas.ts';
 
 interface EstadoMinimo {
   readonly a: number;
@@ -59,5 +59,23 @@ describe('piezasCambiadas', () => {
     const despues: EstadoMinimo = { a: 3, b: 2, conHijo: true };
     expect(piezasCambiadas(antes, despues, raices, examinar)).toEqual(['caja-a', 'caja-a/hijo']);
     expect(piezasCambiadas(despues, antes, raices, examinar)).toEqual(['caja-a', 'caja-a/hijo']);
+  });
+});
+
+describe('anotarPiezas', () => {
+  const antes: EstadoMinimo = { a: 1, b: 2, conHijo: false };
+  const sucesos = [{ tipo: 'uno' }, { tipo: 'dos' }];
+
+  it('apunta en el último suceso, y solo en él, las piezas que han cambiado', () => {
+    const estado: EstadoMinimo = { a: 1, b: 5, conHijo: false };
+    expect(anotarPiezas(antes, { estado, sucesos }, raices, examinar)).toEqual({
+      estado,
+      sucesos: [{ tipo: 'uno' }, { tipo: 'dos', piezas: ['caja-b'] }],
+    });
+  });
+
+  it('si no ha cambiado ninguna, deja los sucesos sin apuntar nada', () => {
+    const paso = anotarPiezas(antes, { estado: { ...antes }, sucesos }, raices, examinar);
+    expect(paso.sucesos).toBe(sucesos);
   });
 });

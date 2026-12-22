@@ -11,13 +11,7 @@ import {
   type Modo,
   type NombreDeFormato,
 } from '../comun/flotante.ts';
-import {
-  cientifica,
-  decimalCompleto,
-  restarRacionales,
-  valorAbsoluto,
-  type Racional,
-} from '../comun/racional.ts';
+import { enPocasCifras, restarRacionales, valorAbsoluto, type Racional } from '../comun/racional.ts';
 import type { AccionDeFlotante, Contexto, EstadoDeFlotante, Linea, SucesoDeFlotante } from './estado.ts';
 import { mirarCuenta } from './programa.ts';
 
@@ -72,13 +66,6 @@ export const conBitsDeMas = (f: FormatoFlotante, registro: bigint): string =>
 
 const exponenteEnTexto = (e: number): string => decimal(BigInt(e));
 
-/** Una fracción que quepa en una frase: entera si es corta, y si no con unas pocas cifras. */
-export function enUnaFrase(valor: Racional, cifras = 5): string {
-  const completo = decimalCompleto(valor);
-  const seLeeBien = completo !== null && completo.length <= 24 && !/^−?0,0{5}/u.test(completo);
-  return seLeeBien ? completo : cientifica(valor, cifras);
-}
-
 /** Lo que vale la variable y cuánto se aparta de lo que valdría sin haber redondeado nunca. */
 function compararConExacto(
   f: FormatoFlotante,
@@ -91,8 +78,8 @@ function compararConExacto(
   if (valor === null || exacto === null) return `${vale}.`;
   const error = restarRacionales(valor, exacto);
   if (error.num === 0n) return `${vale}, lo mismo que sin redondear.`;
-  const cuanto = `${cientifica(valorAbsoluto(error), 3)} ${error.num > 0n ? 'de más' : 'de menos'}`;
-  const seria = enUnaFrase(exacto);
+  const cuanto = `${enPocasCifras(valorAbsoluto(error), 3)} ${error.num > 0n ? 'de más' : 'de menos'}`;
+  const seria = enPocasCifras(exacto, 5);
   return seria === suTexto
     ? `\`${nombre}\` se escribe ${suTexto}, igual que sin redondear, pero lo que guarda lleva ${cuanto}.`
     : `${vale}. Sin redondear nunca sería ${seria}, así que lleva ${cuanto}.`;
@@ -232,7 +219,7 @@ function contarRedondear({ modo, formato }: Contexto, etapa: Etapa & { etapa: 'r
     }
   })();
   const llena = seLlena
-    ? ` Todos los bits eran 1, así que al subir se pasa a la potencia de dos siguiente, con exponente ${exponenteEnTexto(exponente)}.`
+    ? ` Todos los bits eran 1, así que al subir se pasa a la ventana siguiente, con exponente ${exponenteEnTexto(exponente)}.`
     : '';
   return `${sobra} ${porque}.${llena} Queda \`${enBinario(significando, FORMATOS[formato].bitsFraccion)}\`.`;
 }
@@ -353,7 +340,7 @@ function compararConEscrito(f: FormatoFlotante, patron: bigint, exacto: Racional
   if (valor === null || exacto === null) return '';
   const error = restarRacionales(valor, exacto);
   if (error.num === 0n) return '';
-  return ` El número escrito no está en la regla, y el más cercano se separa ${cientifica(valorAbsoluto(error), 3)}.`;
+  return ` El número escrito no está en la regla, y el más cercano se separa ${enPocasCifras(valorAbsoluto(error), 3)}.`;
 }
 
 /* Las acciones ------------------------------------------------------------------------------------ */

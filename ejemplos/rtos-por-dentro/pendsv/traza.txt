@@ -1,0 +1,87 @@
+sha256 4a997a56c735ab46964434d30885572390562a299e493fc6c82eb518a2d1494c
+
+[tic 3] el procesador estaba en tarea_a+14. Apila ocho palabras y salta
+
+   dirección  instrucción                                    qué cambia
+SysTick_Handler:
+   08000040  movw r0, #0x10                                 r0=00000010
+   08000044  movt r0, #0x2000                               r0=20000010
+   08000048  ldr r1, [r0]                                   r1=00000002
+   0800004a  adds r1, #1                                    r1=00000003
+   0800004c  str r1, [r0]
+   0800004e  movw r0, #0xed04                               r0=0000ed04
+   08000052  movt r0, #0xe000                               r0=e000ed04
+   08000056  mov.w r1, #0x10000000                          r1=10000000
+   0800005a  str r1, [r0]
+   0800005c  bx lr
+[sale de SysTick_Handler y entra en PendSV_Handler]
+PendSV_Handler:
+   08000188  mrs r0, psp                                    r0=200000f8
+   0800018c  stmdb r0!, {r4, r5, r6, r7, r8, r9, r10, r11, lr} r0=200000d4
+   08000190  ldr r3, [pc, #0x18]                            r3=20000000
+   08000192  ldr r2, [r3]                                   r2=20000008
+   08000194  str r0, [r2]
+   08000196  bl #0x8000060                                  lr=0800019b
+elegir:
+   08000060  movw r0, #0x14                                 r0=00000014
+   08000064  movt r0, #0x2000                               r0=20000014
+   08000068  ldr r1, [r0]                                   r1=00000000
+   0800006a  movs r2, #1                                    r2=00000001
+   0800006c  bic.w r1, r2, r1                               r1=00000001
+   08000070  str r1, [r0]
+   08000072  movw r0, #8                                    r0=00000008
+   08000076  movt r0, #0x2000                               r0=20000008
+   0800007a  add.w r0, r0, r1, lsl #2                       r0=2000000c
+   0800007e  movw r1, #0                                    r1=00000000
+   08000082  movt r1, #0x2000                               r1=20000000
+   08000086  str r0, [r1]
+   08000088  bx lr
+   0800019a  ldr r3, [pc, #0x10]
+cargar:
+   0800019c  ldr r2, [r3]                                   r2=2000000c
+   0800019e  ldr r0, [r2]                                   r0=200001d4
+   080001a0  ldm.w r0!, {r4, r5, r6, r7, r8, r9, r10, r11, lr} r0=200001f8 lr=fffffffd
+   080001a4  msr psp, r0                                    psp=200001f8
+   080001a8  bx lr
+[sale de PendSV_Handler] ahora corre tarea_b+14, tras 35 instrucciones
+
+tarea_a, dormida: su cima es 200000d4
+      200000d4  r4    aaaa0004
+      200000d8  r5    aaaa0005
+      200000dc  r6    aaaa0006
+      200000e0  r7    aaaa0007
+      200000e4  r8    aaaa0008
+      200000e8  r9    aaaa0009
+      200000ec  r10   aaaa000a
+      200000f0  r11   aaaa000b
+      200000f4  lr    fffffffd
+      200000f8  r0    20000218
+      200000fc  r1    0000012b
+      20000100  r2    00000000
+      20000104  r3    00000000
+      20000108  r12   00000000
+      2000010c  lr    00000000
+      20000110  pc    08000172
+      20000114  xpsr  01000000
+
+tarea_b, recién despertada: su cima es 200001d4
+      200001d4  r4    bbbb0004
+      200001d8  r5    bbbb0005
+      200001dc  r6    bbbb0006
+      200001e0  r7    bbbb0007
+      200001e4  r8    bbbb0008
+      200001e8  r9    bbbb0009
+      200001ec  r10   bbbb000a
+      200001f0  r11   bbbb000b
+      200001f4  lr    fffffffd
+      200001f8  r0    20000218
+      200001fc  r1    000000f1
+      20000200  r2    00000000
+      20000204  r3    00000000
+      20000208  r12   00000000
+      2000020c  lr    00000000
+      20000210  pc    08000182
+      20000214  xpsr  01000000
+
+tras 1000035 instrucciones: 1000 tics
+tarea_a ha dado 120441 vueltas y tarea_b, 120624

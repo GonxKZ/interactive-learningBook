@@ -38,6 +38,10 @@ describe('un libro correcto', () => {
     const estilosDe = async (html: string) => (await Promise.all(hojasDe(html).map(leer))).join('\n');
     expect(await estilosDe(muestra)).toMatch(/\.katex \.katex-mathml\{[^}]*clip/u);
     expect(await estilosDe(await leer('libro/sin-formulas/index.html'))).not.toContain('.katex');
+    // Un componente que dibuja sus fórmulas la trae consigo.
+    expect(await estilosDe(await leer('formulas/ec-amdahl/index.html'))).toMatch(
+      /\.katex \.katex-mathml\{[^}]*clip/u,
+    );
     await expect(leer('libro/notas/index.html')).rejects.toThrow(/ENOENT/u);
   });
 

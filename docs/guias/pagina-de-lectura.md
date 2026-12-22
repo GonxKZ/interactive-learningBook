@@ -78,7 +78,7 @@ Pasada la última página se llega al capítulo siguiente. Con movimiento reduci
 
 ## Poner algo que se toca dentro de una página
 
-- `data-pieza` en lo que se arrastra o se maneja con flechas: ahí ni el dedo ni las teclas pasan la hoja. También vale `role="slider"`, `[popover]` y los campos de texto. Cualquier otro mando que use las flechas llama a `preventDefault()`.
+- `data-pieza` en lo que se arrastra o se maneja con flechas: ahí ni el dedo ni las teclas pasan la hoja. También vale `role="slider"`, `[popover]` y los campos de texto. Cualquier otro mando que use las flechas llama a `preventDefault()`. Con un `<dialog>` modal abierto, el libro no atiende ninguna tecla.
 - `data-caja` en una lámina que ya escribe sus fuentes: las citas de dentro no se repiten al pie de la página.
 - `data-a-sangre` en un bloque que ocupa la página entera: no lleva cabecera ni número encima.
 - El alto del texto de una página es `var(--caja-alto)` y el ancho, `var(--caja-ancho)`. Un bloque que no se parte y mide más se corta.
@@ -116,6 +116,7 @@ Una página que no se puede repartir en hojas, como un mapa ancho, no usa `Libro
 | `libro.ts` | Contar páginas, ir de una a otra y volver a componer |
 | `hoja.ts`, `calco.ts` | La hoja que se dobla y la copia de una página |
 | `gesto.ts`, `mandos.ts`, `foco.ts` | El dedo y el ratón; el teclado y la rueda; el tabulador |
+| `encima.ts` | Si hay un diálogo modal encima del libro |
 | `adornos.ts` | Las notas de cada página |
 
 Las cuentas que no necesitan navegador están en `#aplicacion/lectura/`: `paginas.ts`, `rueda.ts` para los empujones y `sitio.ts` para la dirección. La curva del papel y sus juntas están en `#dominio/papel/pasar.ts` y `juntas.ts`. Los cortes de renglón los evita `integraciones/renglones.ts` con las reglas de `#dominio/texto/uniones.ts`.

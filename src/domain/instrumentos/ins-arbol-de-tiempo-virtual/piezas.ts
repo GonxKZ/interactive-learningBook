@@ -98,7 +98,7 @@ function examinarTarea(estado: Estado, tarea: Tarea): PiezaViva {
     [nodo?.derecho, 'Su hijo derecho, con un número más alto o igual.'],
   ];
   const relaciones = hijos.flatMap(([hijo, explicacion]): readonly RelacionViva[] =>
-    hijo == null ? [] : [{ tipo: 'apunta', hacia: idDe(hijo.valor), explicacion }],
+    hijo === undefined || hijo === null ? [] : [{ tipo: 'apunta', hacia: idDe(hijo.valor), explicacion }],
   );
   const color = nodo === undefined ? '' : ` En el árbol es un nodo ${nodo.rojo ? 'rojo' : 'negro'}.`;
   return {

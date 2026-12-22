@@ -34,8 +34,8 @@ export interface Configuracion {
   /** En CFS, el rato en el que todas tienen que haber corrido, y lo mínimo que corre cada una. En ms. */
   readonly latencia: number;
   readonly minima: number;
-  /** Con qué tiempo virtual vuelve en CFS la que ha dormido. */
-  readonly alDespertar: 'minimo' | 'el-suyo';
+  /** Con qué tiempo virtual vuelve en CFS la que ha dormido. El margen es media latencia por detrás de las demás. */
+  readonly alDespertar: 'con-margen' | 'el-suyo';
 }
 
 export interface Tarea {
@@ -203,8 +203,11 @@ function alVolver(estado: Estado, tarea: Tarea): number {
   const despiertas = listas(estado);
   if (despiertas.length === 0) return tarea.virtual;
   if (estado.reglas.reparto === 'cfs')
-    return estado.reglas.alDespertar === 'minimo'
-      ? Math.max(tarea.virtual, Math.min(...despiertas.map(({ virtual }) => virtual)))
+    return estado.reglas.alDespertar === 'con-margen'
+      ? Math.max(
+          tarea.virtual,
+          Math.min(...despiertas.map(({ virtual }) => virtual)) - Math.round(estado.reglas.latencia / 2),
+        )
       : tarea.virtual;
   // Lo que se le debía se le sigue debiendo. Lo que había corrido de más se le perdona según avanza la media.
   const media = medio(despiertas);
@@ -236,7 +239,7 @@ function despertar(estado: Estado): { readonly estado: Estado; readonly sucesos:
 
 const anotar = (ratos: readonly Rato[], nuevo: Rato): readonly Rato[] => {
   const anterior = ratos.at(-1);
-  return anterior !== undefined && anterior.quien === nuevo.quien
+  return anterior?.quien === nuevo.quien
     ? [...ratos.slice(0, -1), { ...anterior, hasta: nuevo.hasta }]
     : [...ratos, nuevo];
 };

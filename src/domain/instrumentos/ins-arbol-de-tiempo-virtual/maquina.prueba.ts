@@ -16,7 +16,7 @@ import {
 } from './maquina.ts';
 import type { Configuracion, Encargo, Estado, Tarea } from './maquina.ts';
 
-const CFS: Configuracion = { reparto: 'cfs', tareas: [], latencia: 48, minima: 6, alDespertar: 'minimo' };
+const CFS: Configuracion = { reparto: 'cfs', tareas: [], latencia: 48, minima: 6, alDespertar: 'con-margen' };
 const tarea = (nombre: string, resto: Partial<Encargo> = {}): Encargo => ({
   nombre,
   nice: 0,
@@ -82,10 +82,17 @@ describe('CFS', () => {
 
   it('la que duerme mucho no vuelve a cobrar lo que no gastó', () => {
     const configuracion = cfs(tarea('A'), tarea('B', { despierta: 100 }));
-    const minimo = correr(configuracion, 6);
-    expect(cual(minimo, 'B').virtual).toBeGreaterThanOrEqual(100_000);
-    expect(tira(minimo)).toBe('A124 B24 A24');
+    // Con 48 ms de latencia, el margen son 24. B vuelve en el 76, y le basta un rato para alcanzar a A.
+    expect(cual(correr(configuracion, 3), 'B').virtual).toBe(76_000);
+    expect(tira(correr(configuracion, 7))).toBe('A100 B24 A24 B24 A24');
     expect(tira(correr({ ...configuracion, alDespertar: 'el-suyo' }, 9))).toBe('A100 B120 A24');
+  });
+
+  it('la que ha dormido poco se queda con su reloj', () => {
+    const configuracion = cfs(tarea('A'), tarea('B', { despierta: 20 }));
+    const { estado } = avanzar(iniciar(configuracion), { tipo: 'sigue' });
+    expect(cual(estado, 'A').virtual).toBe(20_000);
+    expect(cual(estado, 'B')).toMatchObject({ virtual: 0, despierta: null });
   });
 
   it('volver no hace retroceder a la que ya iba por delante', () => {
@@ -163,7 +170,7 @@ describe('dormir y despertar', () => {
 
   it('apunta lo que espera cada una desde que despierta', () => {
     const estado = correr(cfs(tarea('A'), tarea('B', { despierta: 10 }), tarea('C', { despierta: 10 })), 4);
-    expect(estado.tareas.map(({ esperas }) => esperas)).toEqual([[0], [16_000], [32_000]]);
+    expect(estado.tareas.map(({ esperas }) => esperas)).toEqual([[0], [0], [16_000]]);
   });
 
   it('dice por qué se para', () => {
@@ -178,7 +185,7 @@ describe('dormir y despertar', () => {
     };
     expect(
       motivos(cfs(tarea('A'), tarea('M', { despierta: 5, ritmo: { corre: 1, duerme: 100 } })), 3),
-    ).toEqual(['Adespiertan', 'Aporcion', 'Mduerme']);
+    ).toEqual(['Adespiertan', 'Mduerme', 'Aporcion']);
   });
 
   it('sin tareas no hay nada que hacer', () => {

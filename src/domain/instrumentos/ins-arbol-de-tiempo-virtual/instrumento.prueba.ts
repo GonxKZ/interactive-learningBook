@@ -33,8 +33,8 @@ const enEscena = (id: string, pasos: number, cambio: Partial<Configuracion> = {}
 describe('lo que se lee en cada paso', () => {
   it('con CFS', () => {
     expect(enEscena('amable', 2).lineas).toEqual([
-      'Corre A, que es la que lleva menos tiempo virtual → A corre 36,17 ms. Su reloj avanza lo mismo.',
-      'Corre B, que es la que lleva menos tiempo virtual → B corre 11,83 ms. Su reloj avanza 36,17 ms, porque su peso es 335.',
+      'Corre A, que es la que lleva menos tiempo virtual → A corre 18,08 ms. Su reloj avanza lo mismo.',
+      'Corre B, que es la que lleva menos tiempo virtual → B corre 5,92 ms. Su reloj avanza 18,08 ms, porque su peso es 335.',
     ]);
   });
 
@@ -84,7 +84,7 @@ describe('lo que se lee en cada paso', () => {
 
   it('el reloj es el tiempo que ha pasado', () => {
     const { estado } = enEscena('seis-iguales', 1);
-    expect(motor.reloj?.momento(estado)).toBe(8000);
+    expect(motor.reloj?.momento(estado)).toBe(4000);
     expect(motor.reloj?.describir(12_345)).toBe('12,35 ms');
   });
 });
@@ -116,7 +116,7 @@ describe('las piezas', () => {
     );
     expect(ver(estado, 'tarea-f')).toContain('En el árbol es un nodo rojo. |  | ');
     expect(ver(estado, 'procesador')).toBe(
-      'El procesador | - | Libre | La siguiente es A, durante 8 ms como mucho. |  | necesita tarea-a: Es la que toca según la regla.',
+      'El procesador | - | Libre | La siguiente es A, durante 4 ms como mucho. |  | necesita tarea-a: Es la que toca según la regla.',
     );
     expect(ver(estado, 'media')).toContain('La media del tiempo virtual | - | 0 ms | Por donde irían todas');
     expect(ver(estado, 'durmiendo')).toBe('no existe');
@@ -140,7 +140,7 @@ describe('las piezas', () => {
     const cifras = motor.examinar(enEscena('misma-distancia', 1).estado, 'tarea-a')?.cifras;
     expect(cifras?.map(({ nombre, valor }) => `${nombre}: ${valor}`)).toEqual([
       'Nice: −10',
-      'Ha corrido: 31,712 ms',
+      'Ha corrido: 15,856 ms',
     ]);
   });
 
@@ -170,13 +170,9 @@ describe('las piezas', () => {
 
 describe('lo que descubre cada escena', () => {
   it.each([
-    ['amable', 1, 'A se ha llevado el 75,4 % del procesador.'],
+    ['amable', 1, 'A tiene que llevarse el 75,3 % del procesador.'],
     ['misma-distancia', 1, 'El 66,1 % y el 66,3 %.'],
-    [
-      'dormilona',
-      2,
-      'Corre 216 ms y A no ve el procesador hasta que B la alcanza. Con el reloj más bajo de las despiertas son 24 ms.',
-    ],
+    ['dormilona', 2, 'Corre 204 ms y A no ve el procesador hasta que B la alcanza. Con el margen son 12 ms.'],
     ['porcion-corta', 1, 'C ha corrido 9 veces y A, 4. De procesador lleva el 33,3 %.'],
     ['musica', 1, 'Con la porción normal ha llegado a esperar 6,8 ms. Con la corta, 0,4 ms.'],
   ])('«%s» se contesta con la opción %i', (id, opcion, trozo) => {
@@ -204,13 +200,13 @@ describe('lo que descubre cada escena', () => {
       ...estado,
       tareas: estado.tareas.map((una) => ({ ...una, virtual: una.nombre === quien ? cuanto : 0 })),
     });
-    expect(contestar('amable', adelantar('A', 48_001))).toBe(0);
-    expect(contestar('amable', adelantar('A', 48_000))).toBe(1);
-    expect(contestar('amable', adelantar('B', 48_000))).toBe(1);
-    expect(contestar('amable', adelantar('B', 48_001))).toBe(2);
+    expect(contestar('amable', adelantar('A', 24_001))).toBe(0);
+    expect(contestar('amable', adelantar('A', 24_000))).toBe(1);
+    expect(contestar('amable', adelantar('B', 24_000))).toBe(1);
+    expect(contestar('amable', adelantar('B', 24_001))).toBe(2);
     expect(contestar('misma-distancia', conNice(0, 5), conNice(0, 0))).toBe(0);
     expect(contestar('misma-distancia', conNice(0, 0), conNice(0, 5))).toBe(2);
-    expect(contestar('dormilona', enEscena('dormilona', 20, { alDespertar: 'minimo' }).estado)).toBe(0);
+    expect(contestar('dormilona', enEscena('dormilona', 20, { alDespertar: 'con-margen' }).estado)).toBe(0);
     const medio = enEscena('dormilona', 20, {
       tareas: [
         { nombre: 'A', nice: 0, porcion: 3 },

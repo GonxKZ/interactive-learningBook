@@ -1,10 +1,11 @@
 import type { Mesa } from '../../laboratorios/nucleo/motor.ts';
+import { pesoTotal } from './maquina.ts';
 import type { Accion, Configuracion, Encargo, Estado, Suceso } from './maquina.ts';
 import { enMs, enTanto } from './textos.ts';
 
 type Escena = Mesa<Configuracion, Estado, Accion, Suceso>['escenarios'][number];
 
-const CFS = { reparto: 'cfs', latencia: 48, minima: 6, alDespertar: 'minimo' } as const;
+const CFS = { reparto: 'cfs', latencia: 24, minima: 3, alDespertar: 'con-margen' } as const;
 const EEVDF = { ...CFS, reparto: 'eevdf' } as const;
 const NORMAL = 2.8;
 
@@ -18,9 +19,12 @@ const tarea = (nombre: string, nice: number, resto: Partial<Encargo> = {}): Enca
 const deQuien = ({ tareas }: Estado, nombre: string) => tareas.find((una) => una.nombre === nombre);
 const parteDe = (estado: Estado, nombre: string): number =>
   (deQuien(estado, nombre)?.corrido ?? 0) / (estado.ahora || 1);
+/** Lo que le corresponde por su peso, sin los redondeos de cada rato. */
+const porPeso = (estado: Estado, nombre: string): number =>
+  (deQuien(estado, nombre)?.peso ?? 0) / pesoTotal(estado.tareas);
 const virtualDe = (estado: Estado, nombre: string): number => deQuien(estado, nombre)?.virtual ?? 0;
 /** Lo que puede adelantarse un reloj en un turno, en microsegundos: lo que dura el rato entero de CFS. */
-const UN_TURNO = 48_000;
+const UN_TURNO = 24_000;
 const ratosDe = ({ ratos }: Estado, nombre: string): readonly number[] =>
   ratos.filter(({ quien }) => quien === nombre).map(({ desde, hasta }) => hasta - desde);
 const peorEspera = (estado: Estado, nombre: string): number =>
@@ -54,7 +58,7 @@ const amable: Escena = {
       return ventaja > 0 ? 0 : 2;
     },
     explicacion: ([{ estado }]) =>
-      `El de A marca ${enMs(virtualDe(estado, 'A'))} y el de B, ${enMs(virtualDe(estado, 'B'))}. Corre siempre el más atrasado, así que ninguno se escapa. Para que los dos relojes avancen lo mismo, A se ha llevado el ${enTanto(parteDe(estado, 'A'))} del procesador.`,
+      `El de A marca ${enMs(virtualDe(estado, 'A'))} y el de B, ${enMs(virtualDe(estado, 'B'))}. Corre siempre el más atrasado, así que ninguno se escapa. Para que los dos relojes avancen lo mismo, A tiene que llevarse el ${enTanto(porPeso(estado, 'A'))} del procesador.`,
   },
 };
 
@@ -98,17 +102,17 @@ const dormilona: Escena = {
   id: 'dormilona',
   titulo: 'La que llevaba mucho rato dormida',
   invitacion:
-    'B ha dormido 200 ms mientras A corría sola. A la izquierda vuelve con el reloj que tenía al dormirse. A la derecha, con el más bajo de las que están despiertas.',
+    'B ha dormido 200 ms mientras A corría sola. A la izquierda vuelve con el reloj que tenía al dormirse. A la derecha, con el de A menos 12 ms.',
   configuracion: DORMILONA,
-  horizonte: 20,
+  horizonte: 32,
   fotogramas: [0, 5, 14],
   comparar: {
-    rotulos: ['Con su reloj', 'Con el más bajo'],
-    configuracion: { ...DORMILONA, alDespertar: 'minimo' },
+    rotulos: ['Con su reloj', 'Con un margen'],
+    configuracion: { ...DORMILONA, alDespertar: 'con-margen' },
   },
   prediccion: {
     pregunta: '¿Cuánto rato seguido corre B al despertar, si vuelve con su reloj?',
-    opciones: ['24 ms, una porción', 'Unos 50 ms', 'Unos 200 ms'],
+    opciones: ['12 ms, una porción', 'Unos 50 ms', 'Unos 200 ms'],
     segun: 'las-dos-historias',
     hastaElHorizonte: true,
     correcta: ([suyo]) => {
@@ -116,8 +120,8 @@ const dormilona: Escena = {
       if (primero <= 30_000) return 0;
       return primero <= 100_000 ? 1 : 2;
     },
-    explicacion: ([suyo, minimo]) =>
-      `Corre ${enMs(ratosDe(suyo.estado, 'B')[0] ?? 0)} y A no ve el procesador hasta que B la alcanza. Con el reloj más bajo de las despiertas son ${enMs(ratosDe(minimo.estado, 'B')[0] ?? 0)}. A cambio, B no recupera nada de lo que dejó pasar.`,
+    explicacion: ([suyo, margen]) =>
+      `Corre ${enMs(ratosDe(suyo.estado, 'B')[0] ?? 0)} y A no ve el procesador hasta que B la alcanza. Con el margen son ${enMs(ratosDe(margen.estado, 'B')[0] ?? 0)}. B pasa delante al despertar, y el resto de lo que durmió no lo recupera.`,
   },
 };
 

@@ -1,0 +1,46 @@
+{
+  "id": "llamadas-al-sistema/de-uno-en-uno",
+  "huella": "907f87d26877f7c6b68d90ec7609105c9a0c8f8190fe7b5e27056218dcda29d8",
+  "huellas": {
+    "manifiesto": "0933baa15e757741da211e481c1f671f1de85c6c6e6633c81ebe3cfde33407f0",
+    "archivos": [
+      {
+        "nombre": "escribir.c",
+        "huella": "90a484ce06e930131e77ef0322e10b82462e14bec025864ac27d1b411b482c18"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:16:52.102Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "directo",
+      "orden": "gcc -std=c23 -O0 escribir.c -o escribir && export TIMEFORMAT='%R s' && time ./escribir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "0.552 s\n"
+    },
+    {
+      "id": "guardando",
+      "orden": "export TIMEFORMAT='%R s' && time ./escribir guardando",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "0.007 s\n"
+    },
+    {
+      "id": "contar",
+      "orden": "strace -o peticiones.txt -e trace=write ./escribir guardando && grep -c write peticiones.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "245\n",
+      "errores": ""
+    }
+  ]
+}

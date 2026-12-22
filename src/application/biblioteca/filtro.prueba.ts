@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alternar, condicionesActivas, FILTRO_INICIAL, normalizar, SIN_SELECCION } from './filtro.ts';
+import { alternar, condicionesActivas, FILTRO_INICIAL, normalizar, quitar, SIN_SELECCION } from './filtro.ts';
 import type { Filtro, Universo } from './filtro.ts';
 
 const universo: Universo = {
@@ -112,5 +112,29 @@ describe('condiciones activas', () => {
 
   it('un texto en blanco no es una condición', () => {
     expect(condicionesActivas(con({ texto: '   ' }))).toEqual([]);
+  });
+});
+
+describe('quitar una condición', () => {
+  const lleno: Filtro = {
+    texto: 'lamport',
+    selecciones: { ...SIN_SELECCION, carpeta: ['12'], tipo: ['articulo'] },
+    anios: { desde: 1970, hasta: 1990 },
+    orden: 'titulo',
+  };
+
+  it('quita el texto, una faceta entera o los años, y deja lo demás como estaba', () => {
+    expect(quitar(lleno, { tipo: 'texto' })).toEqual({ ...lleno, texto: '' });
+    expect(quitar(lleno, { tipo: 'anios' })).toEqual({ ...lleno, anios: null });
+    expect(quitar(lleno, { tipo: 'faceta', faceta: 'carpeta' })).toEqual({
+      ...lleno,
+      selecciones: { ...lleno.selecciones, carpeta: [] },
+    });
+  });
+
+  it('quitar todas las condiciones activas deja el filtro sin ninguna, con su orden', () => {
+    const vacio = condicionesActivas(lleno).reduce(quitar, lleno);
+    expect(condicionesActivas(vacio)).toEqual([]);
+    expect(vacio.orden).toBe('titulo');
   });
 });

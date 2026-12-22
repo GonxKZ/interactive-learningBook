@@ -1,0 +1,41 @@
+{
+  "id": "datos-y-operaciones/primer-puntero",
+  "titulo": "Una variable que dice a qué función se llama",
+  "archivos": ["elegir.c", "tipos.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra elegir.c -o elegir && ./elegir",
+      "espera": { "clase": "exito", "salida": { "patron": "^7\\.0\\n12\\.0$" } }
+    },
+    {
+      "id": "llamadas",
+      "titulo": "Las llamadas de main, en ensamblador",
+      "orden": "gcc -std=c23 -Og elegir.c -o elegir && objdump -d -M intel --no-show-raw-insn --disassemble=main elegir | grep -E 'suma|producto'",
+      "espera": { "clase": "exito", "salida": { "contiene": "<suma>" } }
+    },
+    {
+      "id": "otro-tipo",
+      "titulo": "Guardar una función de otro tipo",
+      "orden": "gcc -std=c23 -Wall -Wextra tipos.c -lm -o tipos",
+      "espera": { "clase": "no-compila", "diagnostico": "incompatible pointer type" }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -g -O0 elegir.c -o elegir",
+    "programa": "./elegir",
+    "comentarios": [
+      {
+        "en": "double (*operacion)(double, double) = suma;",
+        "texto": "`operacion` es una variable de ocho bytes en la pila. Guarda la dirección de la primera instrucción de `suma`."
+      },
+      {
+        "en": "operacion = producto;",
+        "texto": "Cambian ocho bytes en la pila. Las dos funciones siguen donde estaban y nadie las toca."
+      }
+    ]
+  }
+}

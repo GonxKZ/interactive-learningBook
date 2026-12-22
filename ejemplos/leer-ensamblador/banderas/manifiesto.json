@@ -1,0 +1,22 @@
+{
+  "id": "leer-ensamblador/banderas",
+  "titulo": "Las banderas que deja una comparación",
+  "archivos": [
+    "comparar.s",
+    "banderas.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cinco comparaciones",
+      "orden": "gcc -std=c23 -Wall -Wextra banderas.c comparar.s -Wa,--noexecstack -o banderas && ./banderas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "OF=1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

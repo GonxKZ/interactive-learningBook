@@ -51,6 +51,20 @@ describe('el montaje del objeto y la lista', () => {
     }
   });
 
+  it('cada letrero cabe en su papel', () => {
+    const salidos = ESTADOS.flatMap((estado) =>
+      montaje(estado).solidos.flatMap((solido) => {
+        if (solido.forma !== 'hoja') return [];
+        const equis = solido.hoja.contorno.map(([x]) => x);
+        const ancho = Math.max(...equis) - Math.min(...equis);
+        const impresos = 'impresos' in solido.hoja ? solido.hoja.impresos : [];
+        // Una letra ocupa algo más de media vez su cuerpo.
+        return impresos.flatMap(({ texto, cuerpo }) => (texto.length * cuerpo * 0.52 > ancho ? [texto] : []));
+      }),
+    );
+    expect(salidos).toEqual([]);
+  });
+
   it('al separar las piezas no se mueve nada que tenga un hilo atado', () => {
     const atados = montaje(INICIAL).solidos.filter(
       ({ id, pieza, forma }) =>
@@ -76,7 +90,12 @@ describe('el camino de cada tarjeta', () => {
           camino.at(-1)?.map((eje) => Math.round(eje * 100)),
         );
         if (ventana !== undefined) expect(sitioDe(lector, norma, 0.5)[0]).toBeCloseTo(ventana.x);
-        else expect(sitioDe(lector, norma, 1)[2]).toBeGreaterThan(0);
+        else {
+          const [x, , z] = sitioDe(lector, norma, 1);
+          expect(z).toBeGreaterThan(1.5);
+          // Su hilo acaba en el cartón y no en una ventana, que mide 3,2.
+          for (const { x: centro } of VENTANAS[norma]) expect(Math.abs(x - centro)).toBeGreaterThan(1.6);
+        }
       }
     },
   );

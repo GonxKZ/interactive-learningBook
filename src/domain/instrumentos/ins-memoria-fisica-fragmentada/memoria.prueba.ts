@@ -3,6 +3,7 @@ import {
   bloquesLibres,
   dibujarMarcos,
   leerMarcos,
+  marcoParaUnaPequena,
   marcosLibres,
   primerBloqueLibre,
   siguienteMovimiento,
@@ -49,6 +50,39 @@ describe('contar huecos', () => {
     const vacia = leerMarcos('.'.repeat(48));
     expect(bloquesLibres(vacia, [0])).toEqual([1, 2]);
     expect(primerBloqueLibre(vacia, [0])).toBe(1);
+  });
+});
+
+describe('elegir el marco de una página pequeña', () => {
+  const libre = '.'.repeat(16);
+  const elegir = (texto: string, reservados: readonly number[] = []): number | null =>
+    marcoParaUnaPequena(leerMarcos(texto), reservados);
+
+  it('no rompe un bloque entero si hay otro empezado', () => {
+    expect(elegir(`${libre} m${libre.slice(1)}`)).toBe(17);
+  });
+
+  it('sale del hueco más pequeño, aunque esté más lejos', () => {
+    expect(elegir(`mm..${'....'.repeat(3)}`)).toBe(2);
+    expect(elegir(`m...mmmm${'mmm.'.repeat(2)}`)).toBe(1);
+    expect(elegir(`mm..mmmm${'mmm.'.repeat(2)}`)).toBe(11);
+  });
+
+  it('un hueco cuenta solo si empieza en un múltiplo de su tamaño', () => {
+    // Los marcos 1 y 2 están seguidos y no son pareja. El 1 lo es del 0 y el 2, del 3.
+    expect(elegir(`m..mmm..${'m'.repeat(8)}`)).toBe(1);
+    expect(elegir(`${'m'.repeat(6)}..m..m${'m'.repeat(4)}`)).toBe(9);
+  });
+
+  it('entre huecos iguales da el primero, y en una memoria vacía, el marco 0', () => {
+    expect(elegir(`${libre} ${libre}`)).toBe(0);
+    expect(elegir(`m.m.${'m'.repeat(12)}`)).toBe(1);
+  });
+
+  it('no toca lo reservado ni inventa un marco si no queda ninguno', () => {
+    expect(elegir(`${libre} ${libre}`, [0])).toBe(16);
+    expect(elegir(libre, [0])).toBeNull();
+    expect(elegir('m'.repeat(16))).toBeNull();
   });
 });
 

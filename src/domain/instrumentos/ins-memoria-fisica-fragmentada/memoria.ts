@@ -59,6 +59,31 @@ export function bloquesLibres(marcos: Marcos, reservados: readonly number[]): re
 export const primerBloqueLibre = (marcos: Marcos, reservados: readonly number[]): number | null =>
   bloquesLibres(marcos, reservados)[0] ?? null;
 
+/** Cuántos marcos tiene el mayor hueco libre, potencia de dos y en su múltiplo, en el que está este marco. */
+function huecoDe(marcos: Marcos, marco: number): number {
+  let mide = 1;
+  while (mide < MARCOS_POR_BLOQUE) {
+    const inicio = Math.floor(marco / (mide * 2)) * mide * 2;
+    if (marcos.slice(inicio, inicio + mide * 2).some((ocupante) => ocupante !== null)) break;
+    mide *= 2;
+  }
+  return mide;
+}
+
+/**
+ * El marco para una página pequeña: del hueco más pequeño que haya, como en un sistema buddy, para no romper un
+ * bloque entero mientras quede otro empezado. Entre huecos iguales, el primero.
+ */
+export function marcoParaUnaPequena(marcos: Marcos, reservados: readonly number[]): number | null {
+  let elegido: { readonly marco: number; readonly mide: number } | null = null;
+  for (const [marco, ocupante] of marcos.entries()) {
+    if (ocupante !== null || reservados.includes(bloqueDe(marco))) continue;
+    const mide = huecoDe(marcos, marco);
+    if (elegido === null || mide < elegido.mide) elegido = { marco, mide };
+  }
+  return elegido?.marco ?? null;
+}
+
 export interface Movimiento {
   readonly de: number;
   readonly a: number;

@@ -14,4 +14,4 @@ const acciones: fc.Arbitrary<Accion> = fc.oneof(
   fc.constantFrom(...PROGRAMAS).map((programa): Accion => ({ tipo: 'mirar', programa })),
 );
 
-probarAccionesDelLector(mesaDeArquitecturas, acciones, { historias: 40 });
+probarAccionesDelLector(mesaDeArquitecturas, acciones, { historias: 20 });

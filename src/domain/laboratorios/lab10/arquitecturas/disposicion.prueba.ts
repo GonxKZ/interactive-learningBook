@@ -177,6 +177,18 @@ describe('cualquier programa', () => {
     expect(hasta).toBeGreaterThanOrEqual(libre);
   });
 
+  it.each(PROGRAMAS)(
+    '%s pide lo que ocupan sus bloques, y no la cabecera de lo que venga después',
+    (programa) => {
+      const { bloques, base, hasta, pedida } = disponer(programa, { ...mundo, clases: 4, bytesFrios: 16 });
+      const trozos = bloques
+        .filter(({ direccion }) => direccion >= base)
+        .map(({ bytes }) => Math.max(32, Math.ceil((bytes + 8) / 16) * 16));
+      expect(pedida).toBe(trozos.reduce((suma, uno) => suma + uno, 0));
+      expect(hasta - base - pedida).toBe(16);
+    },
+  );
+
   it.each(PROGRAMAS)('%s no tiene nada que recorrer si no hay partículas', (programa) => {
     expect(disponer(programa, { ...mundo, cuantas: 0 }).visitas).toEqual([]);
   });

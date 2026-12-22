@@ -81,8 +81,13 @@ describe('narrar', () => {
       undefined,
     ],
     [
-      { tipo: 'puesto', indice: 3, componente: 'veneno', lugar: 2 },
+      { tipo: 'puesto', indice: 3, componente: 'veneno', lugar: 2, entra: false },
       'En los conjuntos, el veneno se escribe al final del suyo, en el lugar 2. No se mueve nada más.',
+      ['dispersos/veneno'],
+    ],
+    [
+      { tipo: 'puesto', indice: 3, componente: 'veneno', lugar: 2, entra: true },
+      'En los conjuntos, el veneno se escribe al final del suyo, en el lugar 2.',
       ['dispersos/veneno'],
     ],
     [
@@ -97,7 +102,7 @@ describe('narrar', () => {
     ],
     [
       { tipo: 'en-el-grupo', entra: true, indice: 3, cuantas: 1, bytes: 0 },
-      'Con esto la entidad 3 tiene todo lo del grupo. Pasa delante en cada conjunto, y ya estaba en su sitio. Es la primera.',
+      'Con esto la entidad 3 tiene todo lo del grupo. Ha quedado justo en su sitio, y no se copia nada. Es la primera.',
       ['grupo'],
     ],
     [
@@ -107,27 +112,72 @@ describe('narrar', () => {
     ],
     [
       { tipo: 'en-el-grupo', entra: false, indice: 3, cuantas: 2, bytes: 32 },
-      'La entidad 3 deja de tenerlo todo y sale del grupo: se cambia por la última que está dentro, y se copian 32 bytes. Dentro quedan 2.',
+      'La entidad 3 deja de tenerlo todo y sale del grupo. Se cambia por la última de dentro, y se copian 32 bytes. Dentro quedan 2.',
       ['grupo'],
     ],
     [
       { tipo: 'en-el-grupo', entra: false, indice: 3, cuantas: 1, bytes: 0 },
-      'La entidad 3 deja de tenerlo todo y sale del grupo: se cambia por la última que está dentro, y ya estaba en su sitio. Dentro queda una.',
+      'La entidad 3 deja de tenerlo todo y sale del grupo. Era la última de dentro, y no se copia nada. Dentro queda una.',
       ['grupo'],
     ],
     [
       { tipo: 'en-el-grupo', entra: false, indice: 3, cuantas: 0, bytes: 0 },
-      'La entidad 3 deja de tenerlo todo y sale del grupo: se cambia por la última que está dentro, y ya estaba en su sitio. Dentro no queda ninguna.',
+      'La entidad 3 deja de tenerlo todo y sale del grupo. Era la última de dentro, y no se copia nada. Dentro no queda ninguna.',
       ['grupo'],
     ],
     [
+      { tipo: 'en-los-conjuntos', orden: 'crear', cuantos: 3, bytes: 0, delGrupo: null },
+      'Se escribe al final de 3 conjuntos. No se mueve nada más.',
+      ['dispersos'],
+    ],
+    [
+      { tipo: 'en-los-conjuntos', orden: 'crear', cuantos: 3, bytes: 0, delGrupo: 0 },
+      'Se escribe al final de 3 conjuntos. Tiene todo lo del grupo y ha quedado justo en su sitio: no se copia nada.',
+      ['dispersos'],
+    ],
+    [
+      { tipo: 'en-los-conjuntos', orden: 'crear', cuantos: 3, bytes: 16, delGrupo: 16 },
+      'Se escribe al final de 3 conjuntos. Tiene todo lo del grupo, y para pasar delante se copian 16 bytes.',
+      ['dispersos'],
+    ],
+    [
+      { tipo: 'en-los-conjuntos', orden: 'destruir', cuantos: 4, bytes: 36, delGrupo: null },
+      'Hay que sacarla de 4 conjuntos. Para tapar los huecos con las últimas se copian 36 bytes.',
+      ['dispersos'],
+    ],
+    [
+      { tipo: 'en-los-conjuntos', orden: 'destruir', cuantos: 1, bytes: 8, delGrupo: null },
+      'Hay que sacarla de 1 conjunto. Para tapar el hueco con la última se copian 8 bytes.',
+      ['dispersos'],
+    ],
+    [
+      { tipo: 'en-los-conjuntos', orden: 'destruir', cuantos: 4, bytes: 60, delGrupo: 24 },
+      'Hay que sacarla de 4 conjuntos. Para salir del grupo y tapar los huecos con las últimas se copian 60 bytes.',
+      ['dispersos'],
+    ],
+    [
+      { tipo: 'en-los-conjuntos', orden: 'destruir', cuantos: 2, bytes: 24, delGrupo: 24 },
+      'Hay que sacarla de 2 conjuntos. Para salir del grupo se copian 24 bytes.',
+      ['dispersos'],
+    ],
+    [
+      { tipo: 'en-los-conjuntos', orden: 'destruir', cuantos: 2, bytes: 0, delGrupo: 0 },
+      'Hay que sacarla de 2 conjuntos. En todos era la última, y no se copia nada.',
+      ['dispersos'],
+    ],
+    [
+      { tipo: 'en-los-conjuntos', orden: 'destruir', cuantos: 1, bytes: 0, delGrupo: null },
+      'Hay que sacarla de 1 conjunto. Era la última, y no se copia nada.',
+      ['dispersos'],
+    ],
+    [
       { tipo: 'tabla-nueva', tabla: 4, componentes: ['posicion', 'vida'], encaja: false },
-      'Hasta ahora no había ninguna con solo la posición y la vida: se crea la tabla 4. La consulta guardada la mira y no le sirve.',
+      'Es la primera que tiene justo la posición y la vida: se crea la tabla 4. La consulta guardada la mira y no le sirve.',
       ['tabla-4'],
     ],
     [
       { tipo: 'tabla-nueva', tabla: 4, componentes: [], encaja: true },
-      'Hasta ahora no había ninguna entidad sin nada: se crea la tabla 4. La consulta guardada la mira y le sirve, y la añade a su lista.',
+      'Es la primera que no tiene nada: se crea la tabla 4. La consulta guardada la mira y le sirve, y la añade a su lista.',
       ['tabla-4'],
     ],
     [

@@ -90,6 +90,8 @@ export interface Disposicion {
   readonly base: number;
   /** Hasta dónde llega: un bloque puede usar los 8 primeros bytes de la cabecera del siguiente. */
   readonly hasta: number;
+  /** Bytes que gasta `malloc` en todos los bloques, con sus cabeceras y su relleno. */
+  readonly pedida: number;
   readonly bloques: readonly Bloque[];
   /** Una por partícula, por orden de identificador. */
   readonly fichas: readonly FichaDeParticula[];
@@ -441,6 +443,7 @@ export function disponer(programa: IdPrograma, mundo: Mundo): Disposicion {
     programa,
     base: BASE,
     hasta: obra.libre + CABECERA_DE_MALLOC,
+    pedida: obra.libre - BASE,
     bloques: obra.bloques,
     fichas: obra.fichas.sort((a, b) => a.particula - b.particula),
     visitas: obra.visitas,

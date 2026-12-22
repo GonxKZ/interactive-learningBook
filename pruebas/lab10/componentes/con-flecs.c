@@ -1,5 +1,5 @@
 // Le da a Flecs las órdenes de cada caso y, después de cada una, escribe en qué tabla y en qué fila ha
-// dejado a cada entidad. Los casos vienen escritos igual que para con-entt.cpp.
+// dejado a cada entidad, y cuánto ha copiado hasta entonces. Los casos vienen escritos igual que para con-entt.cpp.
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -9,6 +9,12 @@ enum { COMPONENTES = 5, INDICES = 256 };
 static const ecs_size_t BYTES[COMPONENTES] = {8, 8, 4, 16, 4};
 
 typedef struct {
+    const ecs_table_t *tabla; // NULL si la entidad no está viva
+    int fila;
+    int tiene;
+} sitio;
+
+typedef struct {
     ecs_world_t *mundo;
     ecs_entity_t componente[COMPONENTES];
     ecs_entity_t por_indice[INDICES];
@@ -16,6 +22,8 @@ typedef struct {
     int usados;
     ecs_query_t *consulta;
     uint32_t escritos;
+    sitio antes[INDICES];
+    long copias, bytes;
 } caso;
 
 static void poner(caso *c, ecs_entity_t e, int cual) {
@@ -40,6 +48,26 @@ static void crear(caso *c, int mascara) {
         if (mascara >> cual & 1) poner(c, e, cual);
 }
 
+static sitio donde_esta(const caso *c, int indice) {
+    const ecs_entity_t e = c->por_indice[indice];
+    if (!ecs_is_alive(c->mundo, e)) return (sitio){0};
+    sitio suyo = {.tabla = ecs_get_table(c->mundo, e)};
+    for (const ecs_entity_t *filas = ecs_table_entities(suyo.tabla); filas[suyo.fila] != e;) ++suyo.fila;
+    for (int cual = 0; cual < COMPONENTES; ++cual)
+        if (ecs_has_id(c->mundo, e, c->componente[cual])) suyo.tiene |= 1 << cual;
+    return suyo;
+}
+
+// Una fila que ha cambiado de tabla o de lugar se ha copiado: todo lo que tenía antes y sigue teniendo.
+static void contar_copias(caso *c) {
+    for (int indice = 0; indice < c->usados; ++indice) {
+        const sitio antes = c->antes[indice], ahora = c->antes[indice] = donde_esta(c, indice);
+        if (!antes.tabla || !ahora.tabla || (antes.tabla == ahora.tabla && antes.fila == ahora.fila)) continue;
+        for (int cual = 0; cual < COMPONENTES; ++cual)
+            if (antes.tiene & ahora.tiene & 1 << cual) ++c->copias, c->bytes += BYTES[cual];
+    }
+}
+
 static void contar(const caso *c) {
     for (int indice = 0; indice < c->usados; ++indice) {
         const ecs_entity_t e = c->por_indice[indice];
@@ -62,7 +90,7 @@ static void contar(const caso *c) {
     ecs_iter_t it = ecs_query_iter(c->mundo, c->consulta);
     while (ecs_query_next(&it))
         for (int k = 0; k < it.count; ++k) printf(" %u", (uint32_t)it.entities[k] - c->primera);
-    printf("\n");
+    printf("\ncopiado %ld %ld\n", c->copias, c->bytes);
 }
 
 static void empezar(caso *c, int mascara) {
@@ -97,6 +125,7 @@ int main(void) {
         if (orden == '-') ecs_remove_id(c.mundo, c.por_indice[uno], c.componente[otro]);
         if (orden == 'n') crear(&c, uno);
         if (orden == 'd') ecs_delete(c.mundo, c.por_indice[uno]);
+        contar_copias(&c);
         contar(&c);
     }
     puts("fin");

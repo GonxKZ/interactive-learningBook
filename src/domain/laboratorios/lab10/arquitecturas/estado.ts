@@ -92,7 +92,12 @@ export type Suceso =
       readonly deL2: number;
       readonly deMemoria: number;
     }
-  | (Recuento & { readonly tipo: 'mirado'; readonly bytes: number })
+  | (Recuento & {
+      readonly tipo: 'mirado';
+      readonly bytes: number;
+      /** Había un fotograma empezado, y se ha acabado antes de cambiar. */
+      readonly aMedias: boolean;
+    })
   | { readonly tipo: 'ya-se-mira'; readonly programa: IdPrograma }
   | { readonly tipo: 'no-esta'; readonly programa: IdPrograma }
   | {

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { nivelQueLaGuarda, pisada } from './pisada.ts';
+import { NIVELES_ZEN4 } from '../../lab02/comun/cache.ts';
+import { disponer } from './disposicion.ts';
 import type { Mundo } from './disposicion.ts';
+import { mesaDeArquitecturas } from './mesa.ts';
+import { BYTES_POR_LINEA, datosQueToca, nivelQueLaGuarda, pisada } from './pisada.ts';
 
 const mundo: Mundo = { cuantas: 1024, semilla: 1, clases: 3, bytesFrios: 0, barajados: false };
 
@@ -32,5 +35,30 @@ describe('las líneas que pisa un fotograma con muchas partículas', () => {
     [16_384 + 262_145, 'memoria'],
   ])('%i líneas caben como mucho en %s', (lineas, nivel) => {
     expect(nivelQueLaGuarda(lineas)).toBe(nivel);
+  });
+
+  it('la L1 de verdad empieza a echar líneas de los arrays con las partículas que dice la ficha', () => {
+    const [L1] = NIVELES_ZEN4;
+    const conjuntos = L1.bytes / L1.vias / BYTES_POR_LINEA;
+    /** Las líneas que le tocan al conjunto más cargado. */
+    const masCargado = (cuantas: number): number => {
+      const { fichas, visitas } = disponer('campos', { ...mundo, cuantas });
+      const lineas = new Set(
+        visitas.flatMap(({ particula, sistema }) => {
+          const ficha = fichas[particula];
+          return ficha === undefined
+            ? []
+            : datosQueToca(ficha, sistema).map(({ direccion }) => Math.floor(direccion / BYTES_POR_LINEA));
+        }),
+      );
+      return Math.max(
+        ...Array.from(
+          { length: conjuntos },
+          (_, conjunto) => [...lineas].filter((linea) => linea % conjuntos === conjunto).length,
+        ),
+      );
+    };
+    expect([masCargado(1014), masCargado(1015)]).toEqual([L1.vias, L1.vias + 1]);
+    expect(mesaDeArquitecturas.ficha.omite.join(' ')).toContain('desde 1015 partículas');
   });
 });

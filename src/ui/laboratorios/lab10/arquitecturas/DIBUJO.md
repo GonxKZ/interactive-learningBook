@@ -91,7 +91,7 @@ Viene hacia el lector, crece hasta 40 px y se le escriben al lado `x`, `y`, `vx`
 
 | Caso | Qué se ve |
 |---|---|
-| Normal | De 1 fila (la tabla, si cae bien) a 7 (los arrays por campo) |
+| Normal | De 1 fila (el variant) a 8 (el ECS) |
 | Un objeto partido entre dos filas | Se encienden las dos, y el sobre se ve cortado por el cambio de línea |
 | Dos partículas en la misma fila | La otra partícula se perfila a lápiz: «esta ha venido con ella» |
 | Su sistema no la toca (ECS, una chispa y `amortiguar`) | La luz pasa de largo y su tira se queda a oscuras |

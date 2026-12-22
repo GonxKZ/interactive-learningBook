@@ -1,4 +1,5 @@
-// Le da a EnTT las órdenes de cada caso y, después de cada una, escribe cómo ha dejado sus conjuntos.
+// Le da a EnTT las órdenes de cada caso y, después de cada una, escribe cómo ha dejado sus conjuntos y cuánto
+// ha copiado hasta entonces.
 //
 // Un caso empieza con «C grupo consulta» y sigue con una orden por línea: «+ índice componente»,
 // «- índice componente», «n componentes» (crear, con una máscara) y «d índice» (destruir).
@@ -13,19 +14,42 @@
 #include <vector>
 #include <entt.hpp>
 
+static long copias = 0, bytes = 0;
+
+// Los componentes apuntan ellos mismos cada vez que pasan de un sitio de su almacén a otro. EnTT los cambia con una
+// variable temporal: lo que sale de ella cuenta como venido de donde estaba, y volver al mismo sitio no es copiar.
+template <typename Suyo>
+struct Apunta {
+    Apunta() = default;
+    Apunta(const Apunta &) = default;
+    Apunta &operator=(const Apunta &) = default;
+    Apunta(Apunta &&otro) noexcept { temporal = this, origen = &otro; }
+    Apunta &operator=(Apunta &&otro) noexcept {
+        const Apunta *de = &otro == temporal ? origen : &otro;
+        if (&otro != this && de != this) ++copias, bytes += sizeof(Suyo);
+        return *this;
+    }
+    inline static const Apunta *temporal = nullptr, *origen = nullptr;
+};
+
 template <int Numero, int Bytes>
-struct Dato {
+struct Dato : Apunta<Dato<Numero, Bytes>> {
     std::uint32_t valor;
     std::array<std::byte, Bytes - 4> resto{};
+    explicit Dato(std::uint32_t v) : valor{v} {}
 };
 template <int Numero>
-struct Dato<Numero, 4> { std::uint32_t valor; };
+struct Dato<Numero, 4> : Apunta<Dato<Numero, 4>> {
+    std::uint32_t valor;
+    explicit Dato(std::uint32_t v) : valor{v} {}
+};
 
 using Posicion = Dato<0, 8>;
 using Velocidad = Dato<1, 8>;
 using Vida = Dato<2, 4>;
 using Dibujo = Dato<3, 16>;
 using Veneno = Dato<4, 4>;
+static_assert(sizeof(Posicion) == 8 && sizeof(Vida) == 4 && sizeof(Dibujo) == 16);
 
 template <typename F>
 static void con_el_componente(int cual, F &&hacer) {
@@ -92,6 +116,7 @@ struct Caso {
             }
         });
         std::println("");
+        std::println("copiado {} {}", copias, bytes);
     }
 };
 
@@ -105,6 +130,7 @@ int main() {
         if (orden == 'C') {
             if (caso) std::println("fin");
             caso = std::make_unique<Caso>();
+            copias = bytes = 0;
             caso->con_grupo = uno != 0;
             caso->consulta = otro;
             for (int cual = 0; cual < 5; ++cual)

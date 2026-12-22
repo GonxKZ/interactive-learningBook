@@ -31,6 +31,23 @@ const lazos = ({ relaciones }: PiezaViva): readonly string[] =>
 describe('las etapas y los registros que las separan', () => {
   const estado = avanzar(LEER_Y_GUARDAR, 3);
 
+  it('cada etapa cuenta lo que hace en este cauce, no en uno cualquiera', () => {
+    const hace = (etapa: string, cambios: Partial<ConfiguracionDeCanal>): string =>
+      enElCiclo(configurar('nop', cambios), 1, `etapa-${etapa}`).explicacion;
+    expect(hace('id', {})).toBe(
+      'Averigua qué instrucción es, lee sus registros en el banco y comprueba si alguno está pendiente.',
+    );
+    expect(hace('id', { detectaRiesgos: false, resolucionDeSalto: 'id' })).toBe(
+      'Averigua qué instrucción es y lee sus registros en el banco. Nadie comprueba si alguno está pendiente. Los saltos se deciden aquí.',
+    );
+    expect(hace('mem', {})).toBe(
+      'Las cargas leen aquí su dato y los almacenamientos lo escriben. Las demás instrucciones pasan sin hacer nada.',
+    );
+    expect(hace('mem', { resolucionDeSalto: 'mem' })).toBe(
+      'Las cargas leen aquí su dato y los almacenamientos lo escriben. Los saltos cambian aquí el contador de programa. Las demás instrucciones pasan sin hacer nada.',
+    );
+  });
+
   it('se llaman también como en los libros en inglés', () => {
     const enIngles = (id: string): string | undefined => ver(estado, id).ingles;
     expect(['if', 'id', 'ex', 'mem', 'wb'].map((etapa) => enIngles(`etapa-${etapa}`))).toEqual([
@@ -123,12 +140,13 @@ describe('una instrucción dentro del cauce', () => {
   it('su resultado dice si ya se conoce y dónde acabará', () => {
     expect(enElCiclo(LEER_Y_GUARDAR, 3, 'inst-1/resultado')).toMatchObject({
       valor: 'Aún en la memoria',
-      explicacion: 'La dirección ya está calculada. El dato llega cuando la carga pase por MEM.',
+      explicacion: 'La dirección ya está calculada. El dato llega cuando la carga pasa por MEM.',
     });
     const calculado = enElCiclo(LEER_Y_GUARDAR, 5, 'inst-2/resultado');
     expect(calculado).toMatchObject({
       valor: '42',
-      explicacion: 'El valor existe desde que se calculó, y se escribe en `t1` al llegar a WB.',
+      explicacion:
+        'El valor existe desde que se calculó, pero no se escribe en `t1` hasta que la instrucción pasa por WB.',
     });
     expect(lazos(calculado)).toEqual(['copia reg-x-6: Su sitio definitivo es `t1`.']);
     const perdido = enElCiclo(configurar(['addi zero, zero, 5', 'nop']), 3, 'inst-1/resultado');
@@ -191,6 +209,10 @@ describe('una instrucción que ya ha salido', () => {
     });
     const roto = correr(['nop', 'lw t0, 0(zero)', 'nop']);
     expect(ver(roto, 'inst-2')).toMatchObject({ padre: 'etapa-wb', valor: 'En WB, detenida' });
+    expect(ver(roto, 'inst-3')).toMatchObject({
+      valor: 'Tirada en el ciclo 6',
+      explicacion: 'Entró en el ciclo 3 detrás de una instrucción que ha fallado y no ha escrito nada.',
+    });
     expect(ver(roto, 'inst-1').valor).toBe('Terminada en el ciclo 5');
   });
 });
@@ -229,15 +251,18 @@ describe('el banco, la memoria y las cuentas', () => {
   it('un registro dice cuántas instrucciones lo van a cambiar', () => {
     const dos = configurar(['li t0, 1', 'li t0, 2', 'nop', 'nop', 'nop']);
     const alEmpezar = 'En hexadecimal, 0x0. ';
-    expect(enElCiclo(dos, 1, 'reg-x-5').explicacion).toBe(
-      `${alEmpezar}Ninguna instrucción de las que están dentro lo va a cambiar.`,
+    const unaDentro = enElCiclo(dos, 1, 'reg-x-5');
+    expect(unaDentro.explicacion).toBe(
+      `${alEmpezar}Hay una instrucción dentro del cauce que lo escribirá si llega a WB.`,
     );
+    expect(lazos(unaDentro)).toEqual(['espera inst-1: `li t0, 1` lo escribirá si llega a WB.']);
     expect(enElCiclo(dos, 2, 'reg-x-5').explicacion).toBe(
-      `${alEmpezar}Es un valor viejo: hay una instrucción dentro del cauce que lo va a escribir.`,
+      `${alEmpezar}Hay 2 instrucciones dentro del cauce que lo escribirán si llegan a WB.`,
     );
-    expect(enElCiclo(dos, 3, 'reg-x-5').explicacion).toBe(
-      `${alEmpezar}Es un valor viejo: hay 2 instrucciones dentro del cauce que lo van a escribir.`,
-    );
+    expect(enElCiclo(dos, 6, 'reg-x-5')).toMatchObject({
+      explicacion: 'En hexadecimal, 0x2. Ninguna instrucción de las que están dentro lo va a cambiar.',
+      relaciones: [],
+    });
     expect(enElCiclo(configurar('li t0, 1'), 1, 'banco').valor).toBe('1 registro en uso');
     expect(enElCiclo(LEER_Y_GUARDAR, 1, 'banco').valor).toBe('4 registros en uso');
   });
@@ -252,6 +277,13 @@ describe('el banco, la memoria y las cuentas', () => {
 
   it('las cuentas llegan a ciclos por instrucción con dos decimales', () => {
     expect(enElCiclo(LEER_Y_GUARDAR, 1, 'cuentas').valor).toBe('1 ciclo, ninguna instrucción terminada');
+    const tirado = configurar(['li t0, 1', 'beq zero, zero, fin', 'add t1, t0, t0', 'fin:', 'nop'], {
+      resolucionDeSalto: 'mem',
+    });
+    const aviso = 'Un valor que llegó por un atajo se cuenta aunque la instrucción se tirase después.';
+    expect(avanzar(tirado, 5).cuentas).toMatchObject({ atajos: 2, anuladas: 0 });
+    expect(enElCiclo(tirado, 5, 'cuentas').explicacion).not.toContain(aviso);
+    expect(enElCiclo(tirado, 6, 'cuentas').explicacion).toContain(aviso);
     expect(enElCiclo(LEER_Y_GUARDAR, 3, 'cuentas').valor).toBe('3 ciclos, ninguna instrucción terminada');
     expect(enElCiclo(LEER_Y_GUARDAR, 5, 'cuentas').valor).toBe(
       '5 ciclos entre 1 instrucción: 5 por instrucción',

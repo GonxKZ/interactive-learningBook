@@ -124,7 +124,8 @@ test('las hojas se pasan con las flechas, con la rueda y por la esquina, una cad
 
   // Un empujón de la rueda llega en muchos trozos y pasa una sola hoja.
   await page.locator('.hojas').hover();
-  for (let i = 0; i < 6; i += 1) await page.mouse.wheel(0, 60);
+  // Todos seguidos: esperando a cada uno, en una máquina cargada parecerían empujones distintos.
+  await Promise.all(Array.from({ length: 6 }, () => page.mouse.wheel(0, 60)));
   await expect(lugar(page)).toHaveText(/^Página 6 de/u);
 
   await page.getByRole('button', { name: 'Página anterior' }).click();

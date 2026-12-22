@@ -68,7 +68,7 @@ Los resortes se interrumpen si el lector da otro paso. Con movimiento reducido e
 
 ## Medidas
 
-**1440 px**, doble página con 1120 px útiles. A la izquierda, la hoja del proceso, de 560 px, con ventanas de 72 × 48 px y filas de hasta diez (de 48 px si pasa de siete). A la derecha, la bandeja, de 392 px, con tarjetas de 88 × 56 px en cuatro columnas: caben 16. El cuadernillo, de 136 px, va en el margen exterior. Con dos o tres procesos, las hojas se escalonan 40 px en diagonal, y tocar una pestaña trae la suya delante. En las comparaciones, una historia encima de otra con la misma escala.
+**1440 px**, doble página con 1120 px útiles. A la izquierda, la hoja del proceso, de 560 px, con ventanas de 72 × 48 px y filas de hasta diez (de 48 px si pasa de siete). A la derecha, la bandeja, de 392 px, con tarjetas de 88 × 56 px en cuatro columnas: caben 16. El cuadernillo, de 136 px, va en el margen exterior. Con varios procesos, las hojas se escalonan 40 px en diagonal, y tocar una pestaña trae la suya delante. En las comparaciones, una historia encima de otra con la misma escala.
 
 **320 px**, una página con 288 px útiles. La hoja ocupa el ancho, con ventanas de 52 × 44 px, cinco por fila, que es también la zona táctil. La bandeja va debajo, con cuatro tarjetas de 64 × 44 px por fila. El cuadernillo se queda plegado como una lengüeta de 44 px a la derecha y se abre al tocarlo o al empezar un fallo mayor. Con varios procesos se ve una hoja cada vez, y las pestañas de las otras asoman arriba. Los hilos solo se dibujan para la ventana o la tarjeta que se toca. Las comparaciones van una debajo de otra.
 
@@ -78,4 +78,4 @@ De una región de más de 64 páginas solo existen como piezas las que tienen al
 
 En reposo es un grabado de la hoja y la bandeja, con cada ventana en su estado. Puntos, corte y vegetal se distinguen en blanco y negro. El color solo dice de qué proceso es cada hoja, que además lleva su letra. Con teclado, las flechas recorren las ventanas, el tabulador pasa a la bandeja y al cuadernillo, e Intro abre la ficha. Quien no lo ve recibe los textos de `pruebas/lab03/fallos/relatos/`.
 
-Como mucho hay 16 ventanas por proceso, tres procesos, 16 tarjetas y 8 hojas de archivo: menos de 100 piezas.
+Como mucho hay 16 ventanas por proceso, cuatro procesos, 16 tarjetas y 8 hojas de archivo: menos de 100 piezas.

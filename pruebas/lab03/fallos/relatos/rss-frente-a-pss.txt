@@ -1,23 +1,27 @@
-TRES PROCESOS QUE DICEN OCUPAR CUATRO PÁGINAS
-A tiene cuatro páginas escritas y crea a B y a C. Después C escribe en una. Cada proceso dice cuántas páginas tiene en la memoria, y los tres dicen lo mismo.
+CUATRO PROCESOS QUE DICEN OCUPAR CUATRO PÁGINAS
+A tiene cuatro páginas escritas y crea a B, a C y a D. Después C escribe en una y D termina. Cada proceso dice cuántas páginas tiene en la memoria, y los tres que quedan dicen lo mismo. Mira cómo cambia la parte que le toca a cada uno.
 
-¿Cuánta memoria ocupan entre los tres?
+¿Cuánta memoria ocuparán al final entre los tres que quedan?
   · 4 páginas
   ✓ 5 páginas
   · 12 páginas
-Ocupan 5. Si sumas lo que dice cada uno salen 12, porque cada marco compartido se cuenta una vez por proceso. También se puede repartir cada marco entre los que lo usan: A, 1,5 páginas; B, 1,5 páginas; C, 2 páginas. Esas partes sí suman lo que se ocupa. Linux da las dos cuentas, y las llama Rss y Pss.
+Ocupan 5. Si sumas lo que dice cada uno salen 12, porque cada marco compartido se cuenta una vez por proceso. También se puede repartir cada marco entre los que lo usan: A, 1,5 páginas; B, 1,5 páginas; C, 2 páginas. Esas partes sí suman lo que se ocupa. Linux da las dos cuentas, y las llama Rss y Pss. Al terminar D ha subido la parte de los tres sin que ninguno haga nada, porque lo que le tocaba a él se reparte ahora entre menos.
 
 1. El proceso A crea al proceso B con `fork` (4 fallos)
   Nace el proceso B, con las mismas regiones que A. Los dos usan los mismos 4 marcos, y no se copia nada. A los dos se les quita el permiso de escribir en 4 páginas. [proceso-b]
 2. El proceso A crea al proceso C con `fork` (4 fallos)
   Nace el proceso C, con las mismas regiones que A. Los dos usan los mismos 4 marcos, y no se copia nada. [proceso-c]
-3. El proceso C escribe «cinco» en la página 0 de `datos` (5 fallos)
+3. El proceso A crea al proceso D con `fork` (4 fallos)
+  Nace el proceso D, con las mismas regiones que A. Los dos usan los mismos 4 marcos, y no se copia nada. [proceso-d]
+4. El proceso C escribe «cinco» en la página 0 de `datos` (5 fallos)
   El proceso C quiere escribir en la página 0 de `datos`. La tabla de páginas dice dónde está, pero no deja escribir. Es un fallo de página, y entra el sistema operativo.
   La dirección es de `datos` y el acceso está permitido. Ese marco lo usa alguien más, así que hay que copiarlo antes de escribir.
   El sistema operativo coge el marco 4 y copia en él lo que hay en el marco 0. [ram/marco-4]
   La tabla de páginas de C lleva ahora al marco 4, con permiso para escribir. Es un fallo menor, porque no ha hecho falta leer nada del disco. [cuentas, proceso-c, proceso-c/datos/pagina-0]
   El procesador repite la instrucción, y ahora el proceso C escribe «cinco» en la página 0 de `datos`, en el marco 4. [cuentas, ram/marco-4]
-— así está todo en el paso 3 —
+5. Termina el proceso D (5 fallos)
+  El proceso D termina y devuelve todo lo que tenía. Con eso no se vacía ningún marco. [proceso-d]
+— así está todo en el paso 5 —
   proceso-a · Proceso A: 4 páginas de direcciones, 4 en la memoria
     Tiene las direcciones que ha pedido. Los marcos llegan después, cuando las usa.
     Reservado: 4 páginas

@@ -125,12 +125,21 @@ describe('lo que dicen los textos de las escenas es lo que pasa', () => {
     const [sin, con] = lasDos('fork-sin-quitar-el-permiso');
     expect([sin, con].map(({ hechos }) => hechos.at(-1)?.contenido)).toEqual(['del hijo', 'del padre']);
   });
-  it('rss-frente-a-pss: cada uno dice 4, y las partes suman lo que se ocupa', () => {
+  it('rss-frente-a-pss: cada uno dice 4, y las partes suman lo que se ocupa y suben al terminar D', () => {
     const estado = final('rss-frente-a-pss');
-    const deTodos = (cuenta: typeof residentes) => ['A', 'B', 'C'].map((nombre) => cuenta(estado, nombre));
-    expect(deTodos(residentes)).toEqual([4, 4, 4]);
-    expect(deTodos(proporcional).map((parte) => Number(parte.toFixed(9)))).toEqual([1.5, 1.5, 2]);
-    expect(marcosEnUso(estado)).toBe(5);
+    const partes = (de: EstadoDeFallos, nombres: readonly string[]) =>
+      nombres.map((nombre) => Number(proporcional(de, nombre).toFixed(9)));
+    expect(['A', 'B', 'C'].map((nombre) => residentes(estado, nombre))).toEqual([4, 4, 4]);
+    expect(partes(estado, ['A', 'B', 'C'])).toEqual([1.5, 1.5, 2]);
+    expect([marcosEnUso(estado), estado.procesos.length]).toEqual([5, 3]);
+
+    const una = escena('rss-frente-a-pss');
+    let conD = partidaDe(motor, una);
+    for (let paso = 1; paso < una.horizonte; paso += 1) {
+      conD = motor.reducir(conD, motor.siguiente(conD) ?? { tipo: 'paso' }).estado;
+    }
+    expect(partes(conD, ['A', 'B', 'C', 'D'])).toEqual([1.083333333, 1.083333333, 1.75, 1.083333333]);
+    expect(marcosEnUso(conD)).toBe(5);
   });
   it('sobrecompromiso: la petición que no cabe se acepta y la paga otro; sin él, se rechaza', () => {
     const [con, sin] = lasDos('sobrecompromiso');

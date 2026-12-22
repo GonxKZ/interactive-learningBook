@@ -372,12 +372,13 @@ const forkSinQuitarElPermiso: EscenaDeFallos = {
   },
 };
 
+/** Los que quedan cuando termina D. */
 const NOMBRES = ['A', 'B', 'C'];
 const rssFrenteAPss: EscenaDeFallos = {
   id: 'rss-frente-a-pss',
-  titulo: 'Tres procesos que dicen ocupar cuatro páginas',
+  titulo: 'Cuatro procesos que dicen ocupar cuatro páginas',
   invitacion:
-    'A tiene cuatro páginas escritas y crea a B y a C. Después C escribe en una. Cada proceso dice cuántas páginas tiene en la memoria, y los tres dicen lo mismo.',
+    'A tiene cuatro páginas escritas y crea a B, a C y a D. Después C escribe en una y D termina. Cada proceso dice cuántas páginas tiene en la memoria, y los tres que quedan dicen lo mismo. Mira cómo cambia la parte que le toca a cada uno.',
   configuracion: configurar({
     ...conFork,
     guion: [
@@ -385,21 +386,23 @@ const rssFrenteAPss: EscenaDeFallos = {
       ...['uno', 'dos', 'tres', 'cuatro'].map((texto, indice) => escribir(datos, indice, texto)),
       fork('B'),
       fork('C'),
+      fork('D'),
       escribir(datos, 0, 'cinco', 'C'),
+      { tipo: 'terminar', proceso: 'D' },
     ],
   }),
   preparacion: enteras(5),
-  horizonte: 3,
-  fotogramas: [0, 1, 2, 3],
+  horizonte: 5,
+  fotogramas: [0, 1, 3, 4, 5],
   prediccion: {
-    pregunta: '¿Cuánta memoria ocupan entre los tres?',
+    pregunta: '¿Cuánta memoria ocuparán al final entre los tres que quedan?',
     opciones: ['4 páginas', '5 páginas', '12 páginas'],
     segun: 'esta-historia',
     correcta: ([{ estado }]) => [4, 5, 12].indexOf(marcosEnUso(estado)),
     explicacion: ([{ estado }]) => {
       const suma = NOMBRES.reduce((total, nombre) => total + residentes(estado, nombre), 0);
       const partes = NOMBRES.map((nombre) => `${nombre}, ${enPartes(proporcional(estado, nombre))}`);
-      return `Ocupan ${numeroEscrito(marcosEnUso(estado))}. Si sumas lo que dice cada uno salen ${numeroEscrito(suma)}, porque cada marco compartido se cuenta una vez por proceso. También se puede repartir cada marco entre los que lo usan: ${partes.join('; ')}. Esas partes sí suman lo que se ocupa. Linux da las dos cuentas, y las llama Rss y Pss.`;
+      return `Ocupan ${numeroEscrito(marcosEnUso(estado))}. Si sumas lo que dice cada uno salen ${numeroEscrito(suma)}, porque cada marco compartido se cuenta una vez por proceso. También se puede repartir cada marco entre los que lo usan: ${partes.join('; ')}. Esas partes sí suman lo que se ocupa. Linux da las dos cuentas, y las llama Rss y Pss. Al terminar D ha subido la parte de los tres sin que ninguno haga nada, porque lo que le tocaba a él se reparte ahora entre menos.`;
     },
   },
 };

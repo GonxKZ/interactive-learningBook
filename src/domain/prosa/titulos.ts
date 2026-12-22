@@ -16,9 +16,12 @@ const N_MANERAS = new RegExp(
   `^(?:${NUMERALES}|\\d+)\\s+(?:maneras|formas|modos|razones|claves|pasos|trucos|cosas|ideas|motivos)\\s+de(?![\\p{L}\\p{N}])`,
   'iu',
 );
-/** Un numeral o una cifra que no sea un año. */
-const CON_NUMERO = new RegExp(
-  `(?<![\\p{L}\\p{N}])(?:${NUMERALES}|(?!(?:1\\d|20)\\d{2}(?!\\d))\\d+)(?![\\p{L}\\p{N}])`,
+/**
+ * El título que empieza contando: «Dos contadores», «Las tres casillas malas». Un número más adentro suele
+ * ser un dato, y el título ya dice lo que se aprende: «De ocho vías en adelante se gana poco».
+ */
+const EMPIEZA_CONTANDO = new RegExp(
+  `^[¿¡«]?(?:(?:los|las|estos|estas|sus|otros|otras)\\s+)?(?:${NUMERALES}|(?!(?:1\\d|20)\\d{2}(?!\\d))\\d+)(?![\\p{L}\\p{N}])`,
   'iu',
 );
 
@@ -40,7 +43,7 @@ export const titularConNumero: Regla = {
   gravedad: 'aviso',
   familia: 'tipografia',
   detecta:
-    'Títulos con el molde inglés «N cosas, M cosas» («Dos archivos, un objeto») o la fórmula «N maneras de», y más de un título de cada cinco apoyado en un número.',
+    'Títulos con el molde inglés «N cosas, M cosas» («Dos archivos, un objeto») o la fórmula «N maneras de», y más de un título de cada cinco que empieza contando («Las tres casillas»).',
   porQue:
     'El número promete una lista y no dice qué se aprende. Repetido, todos los títulos suenan igual y el índice deja de orientar.',
   arreglo:
@@ -49,7 +52,7 @@ export const titularConNumero: Regla = {
     const titulos = titulosDe(bloques);
     const conNumero = titulos.filter((bloque) => {
       const texto = sinOrden(bloque);
-      return MOLDE_INGLES.test(texto) || N_MANERAS.test(texto) || CON_NUMERO.test(texto);
+      return MOLDE_INGLES.test(texto) || N_MANERAS.test(texto) || EMPIEZA_CONTANDO.test(texto);
     });
     const demasiados =
       seLeeDeCorrido(bloques) && conNumero.length >= 2 && conNumero.length * 5 > titulos.length;
@@ -69,7 +72,7 @@ export const titularConNumero: Regla = {
         {
           bloque,
           ...tramo,
-          mensaje: `«${cita}» se apoya en un número, como ${String(conNumero.length)} de los ${String(titulos.length)} títulos de este texto. Con más de uno de cada cinco, se nota el molde.`,
+          mensaje: `«${cita}» empieza contando, como ${String(conNumero.length)} de los ${String(titulos.length)} títulos de este texto. Con más de uno de cada cinco, se nota el molde.`,
         },
       ];
     });

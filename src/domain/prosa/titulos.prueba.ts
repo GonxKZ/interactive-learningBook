@@ -15,7 +15,9 @@ const fragmentosDe = (regla: Regla, ...titulos: readonly BloqueDePrueba[]): stri
 describe('títulos de un archivo de datos', () => {
   it('no se comparan, porque los pasos de un ejemplo no son un índice', () => {
     const pasos = ['Con dos hilos', 'Con tres hilos', 'Con seis hilos'].map((texto) => titulo(2, texto));
-    expect(hallazgosEn(titularConNumero, ...pasos, dato('Un campo.'))).toEqual([]);
+    const contados = ['Dos hilos', 'Tres hilos', 'Seis hilos'].map((texto) => titulo(2, texto));
+    expect(hallazgosEn(titularConNumero, ...contados, dato('Un campo.'))).toEqual([]);
+    expect(fragmentosDe(titularConNumero, ...contados)).toHaveLength(3);
     expect(hallazgosEn(titulosConLaMismaHechura, ...pasos, dato('Un campo.'))).toEqual([]);
     expect(fragmentosDe(titulosConLaMismaHechura, ...pasos)).toHaveLength(2);
   });
@@ -61,10 +63,22 @@ describe('títulos que se apoyan en un número', () => {
     ]);
   });
 
-  it('avisa de cada título con número cuando son más de uno de cada cinco', () => {
+  it('un número más adentro es un dato, o parte de un nombre', () => {
+    expect(
+      fragmentosDe(
+        titularConNumero,
+        titulo(2, 'De ocho vías en adelante se gana poco'),
+        titulo(2, 'Quien pide un byte recibe 64'),
+        titulo(2, 'Desmontar una instrucción de x86-64'),
+        titulo(2, '1972 fue un buen año'),
+      ),
+    ).toEqual([]);
+  });
+
+  it('avisa de cada título que empieza contando cuando son más de uno de cada cinco', () => {
     const hallazgos = hallazgosDe(
       titularConNumero,
-      titulo(2, 'Un dibujo con dos ejes'),
+      titulo(2, 'Dos ejes para un dibujo'),
       titulo(2, 'Las tres casillas malas'),
       titulo(2, 'La fuga'),
       titulo(2, 'El puntero colgante'),
@@ -75,12 +89,12 @@ describe('títulos que se apoyan en un número', () => {
     );
     expect(hallazgos.map(({ fragmento, mensaje }) => [fragmento, mensaje])).toEqual([
       [
-        'Un dibujo con dos ejes',
-        '«Un dibujo con dos ejes» se apoya en un número, como 2 de los 8 títulos de este texto. Con más de uno de cada cinco, se nota el molde.',
+        'Dos ejes para un dibujo',
+        '«Dos ejes para un dibujo» empieza contando, como 2 de los 8 títulos de este texto. Con más de uno de cada cinco, se nota el molde.',
       ],
       [
         'Las tres casillas malas',
-        '«Las tres casillas malas» se apoya en un número, como 2 de los 8 títulos de este texto. Con más de uno de cada cinco, se nota el molde.',
+        '«Las tres casillas malas» empieza contando, como 2 de los 8 títulos de este texto. Con más de uno de cada cinco, se nota el molde.',
       ],
     ]);
   });
@@ -113,7 +127,7 @@ describe('títulos que se apoyan en un número', () => {
     expect(
       fragmentosDe(
         titularConNumero,
-        titulo(2, 'Un dibujo con dos ejes'),
+        titulo(2, 'Dos ejes para un dibujo'),
         titulo(2, 'La fuga'),
         titulo(2, 'El puntero colgante'),
         titulo(2, 'Un falso amigo de 1967'),

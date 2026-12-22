@@ -292,7 +292,7 @@ Titulares con mayúscula en cada palabra: «Ventajas E Inconvenientes De La Pagi
 
 #### `titular-con-numero` (aviso)
 
-Los títulos «N cosas, M cosas», que son un molde del inglés, y «N maneras de». También cualquier título apoyado en un número cuando pasan de uno de cada cinco. Los años y el número de orden de un apartado no cuentan. En un archivo de datos solo mira los dos moldes, porque los pasos de un ejemplo o las escenas de un laboratorio no forman un índice.
+Los títulos «N cosas, M cosas», que son un molde del inglés, y «N maneras de». También los que empiezan contando («Las tres casillas malas»), cuando pasan de uno de cada cinco. Los años y el número de orden de un apartado no cuentan, ni un dato que va más adentro: «De ocho vías en adelante se gana poco» dice lo que se aprende. En un archivo de datos solo mira los dos moldes, porque los pasos de un ejemplo o las escenas de un laboratorio no forman un índice.
 
 > Dos archivos, un objeto
 
@@ -370,7 +370,7 @@ Mejor: «Al cambiar de un proceso a otro, el sistema operativo gasta tiempo en e
 
 ## El capítulo modelo y la revisión de oído
 
-El corrector de oído leyó entera la primera versión del capítulo modelo (commit `de338da`: `contenido/v2/ambito-y-vida.mdx` y `contenido/disecciones/dis-static.ts`) y contó los defectos uno a uno. Sobre los mismos archivos, `pnpm prosa` no da ningún error y sí 45 avisos, y casi todos señalan lo que él había anotado: ocho muletillas, nueve títulos con número, las preguntas que se contestan solas, los dos gerundios, las dos antítesis, los dos puntos, el ritmo y las palabras con dos sentidos. Uno es dudoso («no lo usa al ejecutarse; lo lee») y otro está bien como está, el de la lista de las tres clases de enlace.
+El corrector de oído leyó entera la primera versión del capítulo modelo (commit `de338da`: `contenido/v2/ambito-y-vida.mdx` y `contenido/disecciones/dis-static.ts`) y contó los defectos uno a uno. Sobre los mismos archivos, `pnpm prosa` no da ningún error y sí 44 avisos, y casi todos señalan lo que él había anotado: ocho muletillas, siete títulos que empiezan contando, las preguntas que se contestan solas, los dos gerundios, las dos antítesis, los dos puntos, el ritmo y las palabras con dos sentidos. Uno es dudoso («no lo usa al ejecutarse; lo lee») y otro está bien como está, el de la lista de las tres clases de enlace.
 
 La versión corregida (`be287fe`) tiene un aviso, y es un acierto: usa *marco* sin haber dicho que es de llamada.
 

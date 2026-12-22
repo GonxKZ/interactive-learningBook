@@ -46,6 +46,13 @@ const cuantosSalenEn = (configuracion: Configuracion): string =>
   numeroEscrito(finalesAlcanzables(configuracion).length);
 const cuantos = (finales: Finales<Estado>): string => numeroEscrito(distintos(finales).length);
 
+/** «el único final que solo sale con búferes», o «uno de los tres», contando los que sin ellos no salen. */
+function deLosQueSoloSalenConBuferes(finales: Finales<Estado>, configuracion: Configuracion): string {
+  const sin = finalesAlcanzables({ ...configuracion, modelo: 'sc' });
+  const solo = distintos(finales).filter((uno) => !sin.some((otro) => mismoFinal(uno, otro)));
+  return `${solo.length === 1 ? 'el único final que solo sale' : `uno de los ${numeroEscrito(solo.length)} finales que solo salen`} con búferes`;
+}
+
 /**
  * Cuántas veces ha salido cada cosa al ejecutar estos programas en un Ryzen 9 8945HS. Las cuentas están en
  * `pruebas/lab02/orden/maquina/resultados.json`, y una prueba comprueba que son estas.
@@ -219,7 +226,7 @@ const cuatro: Escena = {
     segun: 'todas-las-historias',
     correcta: (finales) => (seLlegaA(finales, [1, 0, 1, 0]) ? 0 : 1),
     explicacion: (finales) =>
-      `No, en un x86. Cuando una escritura sale de su búfer la ven a la vez todos los demás, y cada núcleo lee por orden. Si el 2 ve \`x\` y todavía no ve \`y\`, es que \`x\` llegó antes. Para que el 3 viera lo contrario tendría que haber llegado antes \`y\`. De los ${numeroEscrito(finalesImaginables(DOS_QUE_MIRAN).length)} finales que se pueden imaginar, ese es el que falta: salen ${cuantos(finales)}. ${EN_LA_MAQUINA} han aparecido los mismos, y ese no.`,
+      `No, en un x86. Cuando una escritura sale de su búfer la ven a la vez todos los demás, y cada núcleo lee por orden. Si el 2 ve \`x\` y todavía no ve \`y\`, es que \`x\` llegó antes. Para que el 3 viera lo contrario tendría que haber llegado antes \`y\`. De los ${numeroEscrito(finalesImaginables(DOS_QUE_MIRAN).length)} finales que se pueden imaginar, ese es el que falta: salen ${cuantos(finales)}. ${EN_LA_MAQUINA} han aparecido los mismos, y ese no. En un Arm o en un RISC-V está permitido, porque cada uno de los que miran puede cruzar sus dos lecturas.`,
   },
 };
 
@@ -274,7 +281,7 @@ const libre: Escena = {
     segun: 'todas-las-historias',
     correcta: (finales) => (seLlegaA(finales, [1, 0, 1]) ? 0 : 1),
     explicacion: (finales) =>
-      `Sí. El núcleo 0 lee su propio 1 en el búfer y encuentra \`y\` a 0. Luego salen las dos escrituras del otro, y la suya la última. En 2008 Paul Loewenstein dio con este caso, que sale en un Core 2 Duo y que las reglas publicadas por Intel el año anterior no permitían. En la revisión 29 de su manual ya cabe. ${EN_LA_MAQUINA} ha salido ${numeroEscrito(VISTO.loSuyoAntes)} veces. De los ${numeroEscrito(finalesImaginables(LO_SUYO_ANTES).length)} huecos se pueden llenar ${cuantos(finales)}.`,
+      `Sí. El núcleo 0 lee su propio 1 en el búfer y encuentra \`y\` a 0. Luego salen las dos escrituras del otro, y la suya la última. Es ${deLosQueSoloSalenConBuferes(finales, LO_SUYO_ANTES)}. En 2008 Paul Loewenstein dio con este caso, que sale en un Core 2 Duo y que las reglas publicadas por Intel el año anterior no permitían. En la revisión 29 de su manual ya cabe. ${EN_LA_MAQUINA} ha salido ${numeroEscrito(VISTO.loSuyoAntes)} veces.`,
   },
 };
 

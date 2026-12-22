@@ -6,7 +6,7 @@ El tablero tiene doce huecos. Consigue todos los que puedas. Después cambia los
   (x) Sí
   ( ) No
 
-Sí. El núcleo 0 lee su propio 1 en el búfer y encuentra `y` a 0. Luego salen las dos escrituras del otro, y la suya la última. En 2008 Paul Loewenstein dio con este caso, que sale en un Core 2 Duo y que las reglas publicadas por Intel el año anterior no permitían. En la revisión 29 de su manual ya cabe. En 20 millones de rondas en un Ryzen 9 8945HS ha salido 232 065 veces. De los 12 huecos se pueden llenar 5.
+Sí. El núcleo 0 lee su propio 1 en el búfer y encuentra `y` a 0. Luego salen las dos escrituras del otro, y la suya la última. Es el único final que solo sale con búferes. En 2008 Paul Loewenstein dio con este caso, que sale en un Core 2 Duo y que las reglas publicadas por Intel el año anterior no permitían. En la revisión 29 de su manual ya cabe. En 20 millones de rondas en un Ryzen 9 8945HS ha salido 232 065 veces.
 
 Historia (8 pasos)
 1. El núcleo 0 ejecuta `x = 1`

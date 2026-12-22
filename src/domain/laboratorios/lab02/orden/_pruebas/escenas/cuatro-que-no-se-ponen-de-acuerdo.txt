@@ -6,7 +6,7 @@ El núcleo 2 mira `x` y luego `y`. El 3, al revés. Busca que uno vea solo la es
   ( ) Sí
   (x) No
 
-No, en un x86. Cuando una escritura sale de su búfer la ven a la vez todos los demás, y cada núcleo lee por orden. Si el 2 ve `x` y todavía no ve `y`, es que `x` llegó antes. Para que el 3 viera lo contrario tendría que haber llegado antes `y`. De los 16 finales que se pueden imaginar, ese es el que falta: salen 15. En 20 millones de rondas en un Ryzen 9 8945HS han aparecido los mismos, y ese no.
+No, en un x86. Cuando una escritura sale de su búfer la ven a la vez todos los demás, y cada núcleo lee por orden. Si el 2 ve `x` y todavía no ve `y`, es que `x` llegó antes. Para que el 3 viera lo contrario tendría que haber llegado antes `y`. De los 16 finales que se pueden imaginar, ese es el que falta: salen 15. En 20 millones de rondas en un Ryzen 9 8945HS han aparecido los mismos, y ese no. En un Arm o en un RISC-V está permitido, porque cada uno de los que miran puede cruzar sus dos lecturas.
 
 Historia (8 pasos)
 1. El núcleo 0 ejecuta `x = 1`

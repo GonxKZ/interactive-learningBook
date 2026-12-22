@@ -1,0 +1,32 @@
+{
+  "id": "leer-ensamblador/si-no",
+  "titulo": "Un if con su else",
+  "archivos": [
+    "edad.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -c edad.c -o gcc.o && llvm-objdump -d --no-show-raw-insn gcc.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "jg"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang -std=c23 -O2 -c edad.c -o clang.o && llvm-objdump -d --no-show-raw-insn clang.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cmovgeq"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,64 @@
+{
+  "id": "tipo-efectivo-y-aliasing/leer-los-bits",
+  "titulo": "Cuatro maneras de leer los bits de un float",
+  "archivos": [
+    "bits.c",
+    "bits.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc-o2",
+      "titulo": "Lo que GCC escribe con -O2",
+      "orden": "gcc -std=c23 -O2 -Wall -c bits.c 2> /dev/null && objdump -d -M intel --no-show-raw-insn bits.o | tail -n +7",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movd   eax,xmm0"
+        }
+      }
+    },
+    {
+      "id": "clang-o2",
+      "titulo": "Lo que Clang escribe con -O2",
+      "orden": "clang -std=c23 -O2 -Wall -c bits.c && objdump -d -M intel --no-show-raw-insn bits.o | tail -n +7",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movd   eax,xmm0"
+        }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "Lo que dice GCC con -Wall",
+      "orden": "gcc -std=c23 -O2 -Wall -c bits.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "dereferencing type-punned pointer will break strict-aliasing rules"
+      }
+    },
+    {
+      "id": "cpp-gcc",
+      "titulo": "Las mismas en C++, con std::bit_cast, y GCC",
+      "orden": "g++ -std=c++23 -O2 -c bits.cpp && objdump -d -M intel --no-show-raw-insn bits.o | tail -n +7",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movd   eax,xmm0"
+        }
+      }
+    },
+    {
+      "id": "cpp-clang",
+      "titulo": "Las mismas en C++, con std::bit_cast, y Clang",
+      "orden": "clang++ -std=c++23 -O2 -c bits.cpp && objdump -d -M intel --no-show-raw-insn bits.o | tail -n +7",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movd   eax,xmm0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

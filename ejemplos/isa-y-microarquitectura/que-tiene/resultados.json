@@ -1,0 +1,49 @@
+{
+  "id": "isa-y-microarquitectura/que-tiene",
+  "huella": "d510903117944acf8f87cd610c623e3170cbfedaeb6a33e40b78757049435496",
+  "huellas": {
+    "manifiesto": "224aa6f6c038354f582fb808b0e8c37fa59fa646e92c4afb4d1c430dcec7faa6",
+    "archivos": [
+      {
+        "nombre": "preguntar.c",
+        "huella": "f8b395d581e89cf955b8b01baca7cb5eb3c4db3dc2e73005acf6bac71c625fcc"
+      },
+      {
+        "nombre": "sin-preguntar.s",
+        "huella": "65d86a7e20ed602bcc2314b8bce7a187eef803da7c97bb401253a5482d8644a9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:53:04.368Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "preguntar",
+      "orden": "gcc -std=c23 -Wall -Wextra preguntar.c -o preguntar && ./preguntar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sse2      sí\navx2      sí\navx512f   sí\namx-tile  no\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-preguntar",
+      "orden": "gcc sin-preguntar.s -o sin-preguntar && ./sin-preguntar",
+      "codigoDeSalida": null,
+      "senal": "SIGILL",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "microcodigo",
+      "orden": "grep -m 2 -E 'model name|microcode' /proc/cpuinfo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "model name\t: AMD Ryzen 9 8945HS w/ Radeon 780M Graphics\nmicrocode\t: 0xa705208\n",
+      "errores": ""
+    }
+  ]
+}

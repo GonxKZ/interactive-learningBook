@@ -83,7 +83,13 @@ const nombreDe = (participante: string): string =>
         <Marcado texto={secuencia.titulo} nombrar={nombrar} />
       </figcaption>
       {secuencia.unidadDeTiempo !== null && (
-        <p class="sec-unidad">A la izquierda, el tiempo en {secuencia.unidadDeTiempo}.</p>
+        <p class="sec-unidad">
+          {[
+            'A la izquierda, el tiempo en ',
+            <Marcado texto={secuencia.unidadDeTiempo} nombrar={nombrar} />,
+            '.',
+          ]}
+        </p>
       )}
       <svg class="sec-puntas" width="0" height="0" aria-hidden="true" focusable="false">
         <defs>

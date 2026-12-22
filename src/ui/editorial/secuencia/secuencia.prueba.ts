@@ -32,7 +32,8 @@ async function dibujar(id: string, secuencias = secuenciasDePrueba) {
 }
 const leido = (html: string) =>
   html
-    .replace(/<[^>]+>/gu, ' ')
+    .replace(/<\/(?:p|li|h\d|div|figcaption|button)>/gu, ' ')
+    .replace(/<[^>]+>/gu, '')
     .replace(/\s+/gu, ' ')
     .trim();
 const [modelo, larga] = secuenciasDePrueba;
@@ -53,6 +54,12 @@ describe('<Secuencia>', () => {
     const { html } = await dibujar(modelo.id);
     const descritos = [...html.matchAll(/aria-describedby="([^"]+)"/gu)].map(([, id]) => id);
     for (const id of descritos) expect(html).toContain(`<p id="${id}"`);
+  });
+
+  it('lo que va en código no enseña sus comillas invertidas', async () => {
+    const { html } = await dibujar(larga.id);
+    expect(html).not.toContain('`');
+    expect(html).toContain('<code>0x20000100</code>');
   });
 
   it('nada se puede tocar hasta que llega el módulo', async () => {

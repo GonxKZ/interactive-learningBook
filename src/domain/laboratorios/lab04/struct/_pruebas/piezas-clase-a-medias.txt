@@ -4,14 +4,14 @@
 };`
   En C++ los miembros van en memoria en el orden en que se escriben, y el compilador no puede cambiarlo.
   Fuente: 07-spec-2023-wg21-cpp23-n4950, §11.4.1, párr. 20, p. 273
-  → describe regla. De este texto sale la posición de cada byte.
+  → describe regla. De este texto y de la ABI sale la posición de cada byte.
     [codigo/otra] Declaración de `otra`: `[[no_unique_address]] Etiqueta otra;`
-      Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
-      Fuente: 07-spec-2023-wg21-cpp23-n4950, §11.4.1, párr. 20, p. 273
+      Dice el tipo. La ABI dice cuántos bytes le tocan a cada tipo y en qué múltiplos puede empezar.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, figuras 3.1 y 3.2
       → describe miembro/otra. Es lo que se coloca en la regla.
     [codigo/v] Declaración de `v`: `short v[2];`
-      Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
-      Fuente: 07-spec-2023-wg21-cpp23-n4950, §11.4.1, párr. 20, p. 273
+      Dice el tipo. La ABI dice cuántos bytes le tocan a cada tipo y en qué múltiplos puede empezar.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, figuras 3.1 y 3.2
       → describe miembro/v. Es lo que se coloca en la regla.
 [regla] `Hija` en la memoria: 8 bytes, a medio colocar
   Van puestos 2 de 4 componentes. El tamaño no se sabe hasta el final, cuando se redondea.

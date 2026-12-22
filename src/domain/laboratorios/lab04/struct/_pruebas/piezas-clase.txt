@@ -4,14 +4,14 @@
 };`
   En C++ los miembros van en memoria en el orden en que se escriben, y el compilador no puede cambiarlo.
   Fuente: 07-spec-2023-wg21-cpp23-n4950, §11.4.1, párr. 20, p. 273
-  → describe regla. De este texto sale la posición de cada byte.
+  → describe regla. De este texto y de la ABI sale la posición de cada byte.
     [codigo/otra] Declaración de `otra`: `[[no_unique_address]] Etiqueta otra;`
-      Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
-      Fuente: 07-spec-2023-wg21-cpp23-n4950, §11.4.1, párr. 20, p. 273
+      Dice el tipo. La ABI dice cuántos bytes le tocan a cada tipo y en qué múltiplos puede empezar.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, figuras 3.1 y 3.2
       → describe miembro/otra. Es lo que se coloca en la regla.
     [codigo/v] Declaración de `v`: `short v[2];`
-      Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
-      Fuente: 07-spec-2023-wg21-cpp23-n4950, §11.4.1, párr. 20, p. 273
+      Dice el tipo. La ABI dice cuántos bytes le tocan a cada tipo y en qué múltiplos puede empezar.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, figuras 3.1 y 3.2
       → describe miembro/v. Es lo que se coloca en la regla.
 [regla] `Hija` en la memoria: 16 bytes
   Ocupa 16 bytes. De ellos, 4 bytes son de relleno, y 3 bytes más ya venían dentro de sus miembros. Se alinea a 16 porque lo pide su declaración.
@@ -48,7 +48,7 @@
           Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
     [relleno-final] Relleno del final: Bytes 12 a 15: 4 bytes sin usar
       Redondea el tamaño a un múltiplo de 16. Sin él, el segundo elemento de un array empezaría donde no debe.
-      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
       → alimenta array. Deja alineado el siguiente elemento del array.
 [array] Array de 8: 128 bytes, 2 líneas de caché
   8 elementos de 16 bytes ocupan 128 bytes. Para leerlos todos hay que traer 2 líneas de 64 bytes.

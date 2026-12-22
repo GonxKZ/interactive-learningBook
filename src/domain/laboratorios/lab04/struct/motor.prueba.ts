@@ -157,6 +157,161 @@ describe('las demás maneras de cambiar la declaración', () => {
     expect(jugar(HUECOS, { tipo: 'alternar-empaquetado' }).texto).toContain('Queda 1 miembro desalineado.');
   });
 
+  it.each<[string, readonly Miembro[], string]>([
+    [
+      'un alignas',
+      [m('a', 'char'), m('b', 'char', { alinear: 8 })],
+      'Con `packed` quedan 14 bytes de relleno (el que pide un `alignas`), y `S` sigue ocupando 16 bytes. Ningún miembro queda desalineado.',
+    ],
+    [
+      'un campo de cero bits',
+      [m('a', 'char'), m('corte', 'int', { bits: 0, anonimo: true }), m('b', 'char')],
+      'Con `packed` quedan 3 bytes de relleno (el de un campo de cero bits), y `S` sigue ocupando 5 bytes. Ningún miembro queda desalineado.',
+    ],
+    [
+      'un byte a medias',
+      [m('a', 'char'), m('b', 'int', { bits: 7 })],
+      'Con `packed` queda 1 bit de relleno (lo que falta para acabar el último byte), y `S` pasa de 4 a 2 bytes. Ningún miembro queda desalineado.',
+    ],
+    [
+      'lo que hay dentro de un miembro',
+      [m('a', 'char'), m('b', 'Punto')],
+      'Con `packed` quedan 7 bytes de relleno (el que ya había dentro de sus miembros), y `S` pasa de 24 a 17 bytes. Queda 1 miembro desalineado.',
+    ],
+  ])('empaquetar no quita %s, y lo dice', (_, miembros, dicho) => {
+    const punto: Agregado = {
+      nombre: 'Punto',
+      clase: 'struct',
+      miembros: [m('x', 'double'), m('c', 'char')],
+    };
+    const conTipos = { ...conMiembros(...miembros), tipos: [punto] };
+    expect(jugar(conTipos, { tipo: 'alternar-empaquetado' }).texto).toBe(dicho);
+  });
+
+  it('si no había relleno, quitar `packed` no lo devuelve', () => {
+    const iguales = conMiembros(m('a', 'double'), m('b', 'double'));
+    const vuelta = jugar(iguales, { tipo: 'alternar-empaquetado' }, { tipo: 'alternar-empaquetado' });
+    expect(vuelta.texto).toBe(
+      'Sin `packed` no aparece más relleno, y `S` sigue ocupando 16 bytes. Ningún miembro queda desalineado.',
+    );
+  });
+
+  it('con un miembro flexible no hay array que valga', () => {
+    const flexible: Agregado = {
+      nombre: 'S',
+      clase: 'struct',
+      miembros: [m('n', 'int'), m('resto', 'char', { flexible: true })],
+    };
+    const cambia: AccionDeStruct = { tipo: 'cambiar-declaracion', agregado: flexible };
+    const { estado } = jugar(HUECOS, cambia);
+    expect(estado.elementosEnArray).toBe(1);
+    expect(motorDeStruct.piezas(estado)).toEqual(['codigo', 'regla']);
+    expect(motorDeStruct.piezas(iniciar(HUECOS))).toEqual(['codigo', 'regla', 'array']);
+    expect(examinar(estado, 'array')).toBeNull();
+    expect(examinar(estado, 'linea/0')).toBeNull();
+    expect(jugar(HUECOS, cambia, { tipo: 'cambiar-elementos', cuantos: 2 }).texto).toBe(
+      'C no deja hacer un array con una struct que acaba en un miembro flexible: no se sabría dónde empieza la siguiente.',
+    );
+  });
+
+  it('dice quién pide cada alineación: el tipo, un `alignas` o la struct entera', () => {
+    const con = conMiembros(m('a', 'char'), m('b', 'char', { alinear: 8 }));
+    const { texto, estado } = jugar(con, { tipo: 'colocar-siguiente' }, { tipo: 'colocar-siguiente' });
+    expect(texto).toBe(
+      '`b` lleva `alignas(8)` y solo puede empezar en un múltiplo de 8. Se saltan 7 bytes y ocupa el byte 8.',
+    );
+    expect(examinar(estado, 'miembro/b')?.explicacion).toBe(
+      'Es de tipo `char`. Tiene que empezar en un múltiplo de 8 por su `alignas(8)`, y el primero libre queda 7 bytes más allá.',
+    );
+    const junta = jugar(con, { tipo: 'alternar-empaquetado' }).estado;
+    expect(examinar(junta, 'regla')?.explicacion).toContain('Se alinea a 8, como el más exigente');
+    const suelta = jugar(HUECOS, { tipo: 'alternar-empaquetado' }).estado;
+    expect(examinar(suelta, 'regla')?.explicacion).toContain('Se alinea a 1, por ir empaquetada.');
+    expect(examinar(suelta, 'miembro/b')?.explicacion).toBe(
+      'Es de tipo `double`. Empieza en el primer sitio libre. Con `packed` le vale cualquiera. Queda desalineado: su tipo pide un múltiplo de 8.',
+    );
+  });
+
+  it('a una unión también le puede sobrar sitio', () => {
+    const union = (...miembros: Miembro[]): ConfiguracionDeStruct => ({
+      ...HUECOS,
+      agregado: { nombre: 'U', clase: 'union', miembros },
+    });
+    const sobra = union(m('a', 'double'), m('b', 'int', { cuantos: 3 }));
+    const pasos = Array.from({ length: 3 }, (): AccionDeStruct => ({ tipo: 'colocar-siguiente' }));
+    const { estado, texto } = jugar(sobra, ...pasos);
+    expect(texto).toBe(
+      '`U` mide 16 bytes: 12 bytes de su miembro mayor y 4 bytes de relleno para llegar a un múltiplo de 8.',
+    );
+    expect(examinar(estado, 'relleno-final')?.valor).toBe('Bytes 12 a 15: 4 bytes sin usar');
+    expect(jugar(union(m('a', 'double'), m('b', 'int')), ...pasos).texto).toBe(
+      '`U` mide 8 bytes, los que ocupa su miembro mayor.',
+    );
+  });
+
+  it('un campo sin nombre es siempre la misma pieza, venga la declaración de donde venga', () => {
+    const conBits = (...nombres: readonly string[]): Agregado => ({
+      nombre: 'S',
+      clase: 'struct',
+      miembros: [m('n', 'int'), ...nombres.map((nombre) => m(nombre, 'int', { bits: 3, anonimo: true }))],
+    });
+    const cambiar = (agregado: Agregado): readonly string[] =>
+      motorDeStruct
+        .examinar(jugar(HUECOS, { tipo: 'cambiar-declaracion', agregado }).estado, 'regla')
+        ?.partes.filter((id) => id.startsWith('miembro/')) ?? [];
+    expect(cambiar(conBits('corte', 'otro'))).toEqual([
+      'miembro/n',
+      'miembro/sin-nombre-1',
+      'miembro/sin-nombre-2',
+    ]);
+    expect(cambiar(conBits('m2'))).toEqual(['miembro/n', 'miembro/sin-nombre-1']);
+    const { estado } = jugar(HUECOS, { tipo: 'cambiar-declaracion', agregado: conBits('corte', 'otro') });
+    const nombres = ['miembro', 'codigo'].flatMap((clase) =>
+      [1, 2].map((cual) => examinar(estado, `${clase}/sin-nombre-${cual}`)?.nombre),
+    );
+    expect(nombres).toEqual([
+      'El campo sin nombre',
+      'El campo sin nombre n.º 2',
+      'Declaración del campo sin nombre',
+      'Declaración del campo sin nombre n.º 2',
+    ]);
+    const vacio = reducir(estado, { tipo: 'volver-a-empezar' }).estado;
+    expect(describir({ tipo: 'colocar-siguiente' }, vacio)).toBe('Colocar `n`');
+    const uno = reducir(vacio, { tipo: 'colocar-siguiente' }).estado;
+    expect(describir({ tipo: 'colocar-siguiente' }, uno)).toBe('Colocar el campo sin nombre');
+    const ocupado: Agregado = {
+      nombre: 'S',
+      clase: 'struct',
+      miembros: [m('sin_nombre_1', 'int'), m('m2', 'int', { bits: 3, anonimo: true })],
+    };
+    expect(cambiar(ocupado)).toEqual(['miembro/sin-nombre-1', 'miembro/sin-nombre-2']);
+  });
+
+  it('en una unión se pisan los miembros con nombre, que son en los que se puede escribir', () => {
+    const { estado } = jugar(
+      {
+        ...HUECOS,
+        agregado: {
+          nombre: 'U',
+          clase: 'union',
+          miembros: [m('a', 'int'), m('b', 'char'), m('nadie', 'int', { bits: 4, anonimo: true })],
+        },
+      },
+      { tipo: 'colocar-todo' },
+    );
+    expect(examinar(estado, 'miembro/a')?.relaciones).toEqual([
+      {
+        tipo: 'compite',
+        hacia: 'miembro/b',
+        explicacion: 'Usan los mismos bytes: escribir en `a` pisa lo que hubiera en `b`.',
+      },
+    ]);
+    expect(examinar(estado, 'miembro/nadie')).toMatchObject({
+      nombre: 'El campo sin nombre',
+      relaciones: [],
+    });
+  });
+
   it('admite otra declaración si se puede compilar', () => {
     const otra: Agregado = { nombre: 'S', clase: 'struct', miembros: [m('n', 'long')] };
     const { estado, texto } = jugar(HUECOS, { tipo: 'cambiar-declaracion', agregado: otra });

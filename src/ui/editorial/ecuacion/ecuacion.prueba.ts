@@ -47,7 +47,9 @@ describe('<Ecuacion>', () => {
   it('marca cada símbolo en la fórmula y escribe la misma con sus valores', async () => {
     const { html, alcance } = await dibujar('ec-amdahl');
     expect(alcance.informe()).toBeNull();
-    const marcados = [...html.matchAll(/class="enclosing[^"]*"[^>]*data-simbolo="([^"]+)"/gu)].map(([, id]) => id);
+    const marcados = [...html.matchAll(/class="enclosing[^"]*"[^>]*data-simbolo="([^"]+)"/gu)].map(
+      ([, id]) => id,
+    );
     expect(marcados.sort()).toEqual(['f', 'f', 'n', 'resultado']);
     expect(Object.fromEntries(valores(html))).toEqual({ f: '0,9', n: '9', resultado: '5' });
   });

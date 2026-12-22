@@ -52,7 +52,7 @@ const diseccion: Diseccion = {
       categoria: 'implementacion',
       queEs: 'Lo que hay que esperar entre la orden de abrir una fila y la de leer una de sus columnas.',
       porQue:
-        'Las celdas tienen que vaciarse en las líneas de bit y los amplificadores tienen que decidir qué había en cada una.',
+        'Las celdas tienen que repartir su carga con las líneas de bit, y los amplificadores tienen que decidir qué había en cada una.',
       sinElla: 'Se leería un dato que todavía no está decidido.',
       cita: { recurso: DREPPER, lugar: '§2.2.1, p. 8, y §2.2.2, p. 9' },
     },
@@ -76,7 +76,7 @@ const diseccion: Diseccion = {
       categoria: 'implementacion',
       queEs: 'El tiempo que la fila tiene que seguir abierta antes de que se pueda cerrar.',
       porQue:
-        'Leer ha vaciado las celdas. Mientras la fila sigue abierta, los amplificadores las vuelven a llenar.',
+        'Leer ha dejado las celdas a medias. Mientras la fila sigue abierta, los amplificadores las vuelven a escribir.',
       sinElla: 'La fila se cerraría con las celdas a medio cargar, y se perdería el dato.',
       detalle: [
         'En este ejemplo son 8 ciclos, y abrir, leer y cerrar solo suman 7. Si de la fila se quiere una única columna, hay que esperar un ciclo de más antes de cerrarla.',

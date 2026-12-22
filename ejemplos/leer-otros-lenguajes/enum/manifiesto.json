@@ -1,0 +1,20 @@
+{
+  "id": "leer-otros-lenguajes/enum",
+  "titulo": "Un enum de TypeScript, con Node y con tsc",
+  "archivos": ["color.ts"],
+  "pasos": [
+    {
+      "id": "node",
+      "titulo": "Con Node",
+      "orden": "node color.ts 2>&1 | grep -m1 SyntaxError",
+      "espera": {"clase": "exito", "salida": {"contiene": "enum is not supported"}}
+    },
+    {
+      "id": "tsc",
+      "titulo": "Con tsc y después Node",
+      "orden": "tsc --target es2022 color.ts && node color.js",
+      "espera": {"clase": "exito", "salida": {"contiene": "el azul es el 1"}}
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "hilos/sin-join",
+  "huella": "be5a304bc04be1b2d453503e887e4f1901bd1dfda3a9e7a25c018613313fb20c",
+  "huellas": {
+    "manifiesto": "ba63ef882eac7b1c5a25c09a3b238455deeb1809fed43a93372715257294f6b1",
+    "archivos": [
+      {
+        "nombre": "sin_join.c",
+        "huella": "e3475108e18e5e196cce5dc9525e374233f2322db7a1993bc44b0ae93496755e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:40:05.521Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra sin_join.c -o sin_join && for i in $(seq 200); do ./sin_join; done | wc -l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n",
+      "errores": ""
+    }
+  ]
+}

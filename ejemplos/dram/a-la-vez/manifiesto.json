@@ -12,7 +12,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^32 listas: "
+          "patron": "^32 listas: una línea cada +\\d\\.\\d ns"
         }
       }
     }

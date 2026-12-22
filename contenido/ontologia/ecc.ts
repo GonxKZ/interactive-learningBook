@@ -16,7 +16,7 @@ export default definirTermino({
   definicion:
     'Bits de más, calculados a partir de los datos, con los que se puede descubrir que alguno ha cambiado y a veces saber cuál. El habitual en la memoria de los servidores añade 8 a cada 64, corrige un bit y avisa de dos.',
   frontera:
-    'Con tres bits cambiados en la misma palabra no promete nada. Casi siempre los toma por uno solo, cambia un cuarto bit y da el resultado por bueno.',
+    'Con tres bits cambiados en la misma palabra no promete nada. Tres de cada cuatro veces los toma por uno solo, cambia un cuarto bit y da el resultado por bueno.',
   falsosAmigos: [
     {
       palabra: 'ECC',

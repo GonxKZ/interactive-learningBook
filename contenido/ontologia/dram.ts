@@ -8,7 +8,7 @@ export default definirTermino({
   necesidad:
     'Una celda de seis transistores por bit es demasiado cara para guardar gigabytes. Hacía falta una memoria mucho más densa, aunque fuera más lenta.',
   definicion:
-    'Memoria que guarda cada bit como carga en un condensador, al que se llega a través de un transistor. Al leerlo se descarga y hay que volver a escribirlo, y con el tiempo se vacía solo, así que se repasa cada pocos milisegundos.',
+    'Memoria que guarda cada bit como carga en un condensador, al que se llega a través de un transistor. Al leerlo pierde su valor y hay que volver a escribirlo, y con el tiempo se descarga solo, así que se repasa cada pocos milisegundos.',
   frontera:
     'Casi todos los ordenadores la usan como memoria principal, pero son dos cosas distintas. La memoria principal es un papel que se cumple, y la DRAM, una manera de fabricarla. Hay DRAM en las tarjetas gráficas, y hay microcontroladores cuya memoria principal es SRAM.',
   falsosAmigos: [

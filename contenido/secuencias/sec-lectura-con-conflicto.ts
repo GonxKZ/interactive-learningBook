@@ -109,7 +109,7 @@ const secuencia: Secuencia = {
       hasta: 32,
       texto: 'Abre la fila nueva (tRCD)',
       explicacion:
-        'Las celdas se vacían en sus líneas de bit y los amplificadores deciden si en cada una había un 1 o un 0.',
+        'Las celdas reparten su carga con las líneas de bit, y los amplificadores deciden si en cada una había un 1 o un 0.',
       espera: false,
     },
     {

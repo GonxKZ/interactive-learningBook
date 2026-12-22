@@ -4,8 +4,9 @@ import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor
 import { cantidad, enumerar, hexadecimal, numero } from '../comun/textos.ts';
 import { leerEntero } from './bytes.ts';
 import type { Bytes } from './bytes.ts';
+import { BYTES_DE_UNA_CAPACIDAD } from './capacidades.ts';
 import type { EstadoDeCapacidades } from './capacidades.ts';
-import { CABECERA, TERRENO, recorrerLista } from './confiado.ts';
+import { TERRENO, recorrerLista } from './confiado.ts';
 import type { Confiado } from './confiado.ts';
 import { CASILLA, vale } from './generaciones.ts';
 import type { EstadoDeGeneraciones } from './generaciones.ts';
@@ -159,8 +160,9 @@ const NULO = { valor: '`NULL`', explicacion: 'No lleva a ninguna parte.' } as co
 /** El terreno del asignador confiado: cada trozo con su cabecera y sus datos, y lo que queda sin cortar. */
 function piezasDelTerreno(
   clase: 'nada' | 'capacidades',
-  { memoria, cortes, cima }: Confiado,
+  { cabecera: ancho, memoria, cortes, cima }: Confiado,
   reparto: readonly Entregado[],
+  guardadas: EstadoDeCapacidades['guardadas'] = [],
 ): readonly Ficha[] {
   const padre = `${clase}/memoria`;
   const existe = (direccion: number): boolean => cortes.some((uno) => uno.direccion === direccion);
@@ -168,22 +170,26 @@ function piezasDelTerreno(
     const id = `${clase}/trozo/${direccion}`;
     const duenos = quienVive(reparto, direccion);
     const libre = duenos.length === 0;
-    const cabecera = leerEntero(memoria, direccion - CABECERA, CABECERA);
-    const siguiente = leerEntero(memoria, direccion, CABECERA);
-    const cuerpo = Array.from({ length: mide / CABECERA }, (_, lugar): Ficha => {
-      const desde = direccion + lugar * CABECERA;
-      const suyos = memoria.slice(desde, desde + CABECERA);
+    const cabecera = leerEntero(memoria, direccion - ancho, ancho);
+    const siguiente = leerEntero(memoria, direccion, GRANULO);
+    const cuerpo = Array.from({ length: mide / GRANULO }, (_, lugar): Ficha => {
+      const desde = direccion + lugar * GRANULO;
+      const suyos = memoria.slice(desde, desde + GRANULO);
       const enlaza = libre && lugar === 0;
+      const guardada = guardadas.find(({ en }) => en <= desde && desde < en + BYTES_DE_UNA_CAPACIDAD);
       return {
-        id: `${id}/${lugar * CABECERA}`,
+        id: `${id}/${lugar * GRANULO}`,
         padre: id,
-        nombre: entre(desde, CABECERA),
+        nombre: entre(desde, GRANULO),
         valor: `\`${enBytes(suyos)}\``,
-        explicacion: enlaza
-          ? 'En un bloque libre, aquí guarda el asignador dónde está el siguiente libre. Un cero es que no hay más.'
-          : libre
-            ? 'El bloque está libre, y estos bytes siguen como los dejó el último que escribió.'
-            : 'Datos del programa.',
+        explicacion:
+          guardada !== undefined
+            ? `Es ${desde === guardada.en ? 'la primera mitad' : 'la segunda mitad'} de un puntero guardado, que aquí mide 16 bytes. Su etiqueta va aparte, y ${guardada.capacidad.valida ? 'la tiene' : 'se la han quitado'}.`
+            : enlaza
+              ? 'En un bloque libre, aquí guarda el asignador dónde está el siguiente libre. Un cero es que no hay más.'
+              : libre
+                ? 'El bloque está libre, y estos bytes siguen como los dejó el último que escribió.'
+                : 'Datos del programa.',
         cifras: cifrasDe(suyos),
         relaciones:
           enlaza && existe(siguiente)
@@ -212,7 +218,7 @@ function piezasDelTerreno(
         cifras: [
           {
             nombre: 'Sus bytes',
-            valor: `\`${enBytes(memoria.slice(direccion - CABECERA, direccion))}\``,
+            valor: `\`${enBytes(memoria.slice(direccion - ancho, direccion))}\``,
             categoria: 'implementacion',
           },
         ],
@@ -554,7 +560,7 @@ function piezasDeGeneraciones(estado: EstadoDeGeneraciones): readonly Ficha[] {
 }
 
 function piezasDeCapacidades(estado: EstadoDeCapacidades): readonly Ficha[] {
-  const { asignador, variables, reparto, cuarentena, barrerCon } = estado;
+  const { asignador, variables, guardadas, reparto, cuarentena, barrerCon } = estado;
   return [
     ...piezasDeVariables(
       'capacidades',
@@ -573,7 +579,7 @@ function piezasDeCapacidades(estado: EstadoDeCapacidades): readonly Ficha[] {
         ? undefined
         : 'Liberar un bloque no cambia ninguna. El barrido sí: les quita la etiqueta a las que llevan a lo liberado.',
     ),
-    ...piezasDelTerreno('capacidades', asignador, reparto),
+    ...piezasDelTerreno('capacidades', asignador, reparto, guardadas),
     ...(barrerCon === null
       ? []
       : [

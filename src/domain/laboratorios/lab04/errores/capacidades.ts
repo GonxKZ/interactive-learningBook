@@ -7,15 +7,19 @@
  */
 import { bytesDeTexto, ceros, leerEntero, ponerBytes, trocear } from './bytes.ts';
 import type { Bytes } from './bytes.ts';
-import { CONFIADO_VACIO, liberar, pedir, redondearA8 } from './confiado.ts';
+import { confiadoVacio, liberar, pedir, redondear } from './confiado.ts';
 import type { Confiado } from './confiado.ts';
 import { SIGUE, moverVariable, seLibera } from './hechos.ts';
 import type { Hecho, Resultado } from './hechos.ts';
 import { ajenos } from './nada.ts';
 import type { Entregado } from './nada.ts';
+import { BYTES_DE_UN_PUNTERO } from './programa.ts';
 import type { Acceso, Instruccion, Sencilla } from './programa.ts';
 
-/** Una capacidad guardada en memoria ocupa 128 bits, sin contar su etiqueta, que va aparte. */
+/**
+ * Una capacidad guardada en memoria ocupa 128 bits, sin contar su etiqueta, que va aparte. Tiene que empezar
+ * en un múltiplo de eso (`04-paper-2019-watson-cheri-intro-2019`, p. 8), así que ahí empiezan los bloques.
+ */
 export const BYTES_DE_UNA_CAPACIDAD = 16;
 
 export interface Capacidad {
@@ -25,11 +29,20 @@ export interface Capacidad {
   readonly valida: boolean;
 }
 
+/** Una capacidad que el programa ha guardado dentro de un bloque. */
+interface Guardada {
+  /** El byte del montón en el que empieza. */
+  readonly en: number;
+  readonly capacidad: Capacidad;
+}
+
 export interface EstadoDeCapacidades {
   /** Bytes en cuarentena con los que se hace un barrido. Sin revocación, `null`. */
   readonly barrerCon: number | null;
   readonly asignador: Confiado;
   readonly variables: Readonly<Record<string, Capacidad | null>>;
+  /** Escribir cualquier otra cosa encima les quita la etiqueta, y entonces dejan de estar aquí. */
+  readonly guardadas: readonly Guardada[];
   readonly reparto: readonly Entregado[];
   /** Los bloques liberados que esperan al barrido. */
   readonly cuarentena: readonly string[];
@@ -37,8 +50,9 @@ export interface EstadoDeCapacidades {
 
 export const capacidadesVacias = (barrerCon: number | null): EstadoDeCapacidades => ({
   barrerCon,
-  asignador: CONFIADO_VACIO,
+  asignador: confiadoVacio(BYTES_DE_UNA_CAPACIDAD),
   variables: {},
+  guardadas: [],
   reparto: [],
   cuarentena: [],
 });
@@ -83,33 +97,47 @@ function pedirBloque(
   };
 }
 
-/** Lo que devuelve al asignador, y anula, todo lo que hay en cuarentena. */
+/** Las que siguen enteras después de escribir `bytes` bytes en `desde`. */
+const sinPisar = (guardadas: readonly Guardada[], desde: number, bytes: number): readonly Guardada[] =>
+  guardadas.filter(({ en }) => en + BYTES_DE_UNA_CAPACIDAD <= desde || en >= desde + bytes);
+
+/** El sitio vuelve a la lista de libres. Dentro, el asignador escribe su enlace. */
+function devolver(estado: EstadoDeCapacidades, direccion: number): EstadoDeCapacidades {
+  const liberado = liberar(estado.asignador, direccion);
+  if (liberado.clase !== 'a-la-lista') return estado;
+  return {
+    ...estado,
+    asignador: liberado.estado,
+    guardadas: sinPisar(estado.guardadas, direccion, BYTES_DE_UN_PUNTERO),
+  };
+}
+
+/** Anula todas las capacidades que llevan a la cuarentena, estén donde estén, y devuelve lo que hay en ella. */
 function barrer(estado: EstadoDeCapacidades): { estado: EstadoDeCapacidades; barrido: Hecho } {
   const salen = estado.reparto.filter(({ bloque }) => estado.cuarentena.includes(bloque));
-  const apunta = (capacidad: Capacidad | null): boolean =>
-    capacidad?.valida === true && salen.some(({ direccion }) => direccion === capacidad.direccion);
+  const llevaAlli = ({ valida, direccion }: Capacidad): boolean =>
+    valida && salen.some((uno) => uno.direccion === direccion);
+  const anular = (capacidad: Capacidad): Capacidad =>
+    llevaAlli(capacidad) ? { ...capacidad, valida: false } : capacidad;
   const variables = Object.entries(estado.variables);
-  let { asignador } = estado;
-  for (const { direccion } of salen) {
-    const liberado = liberar(asignador, direccion);
-    if (liberado.clase === 'a-la-lista') asignador = liberado.estado;
-  }
+  const dondeEsta = ({ en }: Guardada): string =>
+    estado.reparto.findLast(({ direccion, bytes }) => en >= direccion && en < direccion + bytes)?.bloque ??
+    '';
+  const limpio: EstadoDeCapacidades = {
+    ...estado,
+    cuarentena: [],
+    variables: Object.fromEntries(
+      variables.map(([nombre, suya]) => [nombre, suya === null ? null : anular(suya)]),
+    ),
+    guardadas: estado.guardadas.map((una) => ({ ...una, capacidad: anular(una.capacidad) })),
+  };
   return {
-    estado: {
-      ...estado,
-      asignador,
-      cuarentena: [],
-      variables: Object.fromEntries(
-        variables.map(([nombre, suya]) => [
-          nombre,
-          suya !== null && apunta(suya) ? { ...suya, valida: false } : suya,
-        ]),
-      ),
-    },
+    estado: salen.reduce((antes, { direccion }) => devolver(antes, direccion), limpio),
     barrido: {
       tipo: 'barrido',
       bloques: estado.cuarentena,
-      anuladas: variables.filter(([, suya]) => apunta(suya)).map(([nombre]) => nombre),
+      anuladas: variables.flatMap(([nombre, suya]) => (suya !== null && llevaAlli(suya) ? [nombre] : [])),
+      copiasEn: estado.guardadas.filter(({ capacidad }) => llevaAlli(capacidad)).map(dondeEsta),
     },
   };
 }
@@ -134,22 +162,13 @@ function liberarBloque(
   const sinEl = reparto.map((uno) => (uno === suyo ? { ...uno, vivo: false } : uno));
   const hecho = seLibera(variable, suyo?.bloque ?? null, propio);
   if (barrerCon === null || suyo === undefined) {
-    const liberado = liberar(estado.asignador, direccion);
-    return {
-      estado: {
-        ...estado,
-        asignador: liberado.clase === 'a-la-lista' ? liberado.estado : estado.asignador,
-        reparto: sinEl,
-      },
-      hechos: [hecho],
-      final: SIGUE,
-    };
+    return { estado: { ...devolver(estado, direccion), reparto: sinEl }, hechos: [hecho], final: SIGUE };
   }
   const esperando = { ...estado, reparto: sinEl, cuarentena: [...cuarentena, suyo.bloque] };
   const hechos: Hecho[] = [hecho, { tipo: 'cuarentena', variable, bloque: suyo.bloque }];
   const acumulado = reparto
     .filter(({ bloque }) => esperando.cuarentena.includes(bloque))
-    .reduce((suma, { bytes }) => suma + redondearA8(bytes), 0);
+    .reduce((suma, { bytes }) => suma + redondear(bytes, BYTES_DE_UNA_CAPACIDAD), 0);
   if (acumulado < barrerCon) return { estado: esperando, hechos, final: SIGUE };
   const { estado: limpio, barrido } = barrer(esperando);
   return { estado: limpio, hechos: [...hechos, barrido], final: SIGUE };
@@ -190,10 +209,16 @@ function tocar(
   const escritos = instruccion.tipo === 'texto' || caben === bytes ? nuevos.slice(0, caben) : [];
   const primero = capacidad.direccion + desde;
   const { asignador, reparto } = estado;
-  const conBytes =
+  const guardada = instruccion.tipo === 'enlazar' ? (estado.variables[instruccion.variable] ?? null) : null;
+  const intactas = sinPisar(estado.guardadas, primero, escritos.length);
+  const conBytes: EstadoDeCapacidades =
     escritos.length === 0
       ? estado
-      : { ...estado, asignador: { ...asignador, memoria: ponerBytes(asignador.memoria, primero, escritos) } };
+      : {
+          ...estado,
+          asignador: { ...asignador, memoria: ponerBytes(asignador.memoria, primero, escritos) },
+          guardadas: guardada === null ? intactas : [...intactas, { en: primero, capacidad: guardada }],
+        };
   if (caben < bytes) {
     const fuera = instruccion.tipo === 'texto' ? desde + caben : desde;
     const suyos = instruccion.tipo === 'texto' ? 1 : bytes;

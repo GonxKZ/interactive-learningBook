@@ -1241,18 +1241,18 @@ La sombra contesta si esa dirección se puede tocar, y se puede: es un byte de `
 1. Ejecutar `a = malloc(24);`
    Se ejecuta `a = malloc(24);`.
    (programa, programa/1)
-   `a` recibe 24 bytes en el byte 8 del montón: es el bloque a1.
-   (capacidades/variables, capacidades/memoria, capacidades/sin-cortar, capacidades/variable/a, capacidades/trozo/8, capacidades/trozo/8/cabecera, capacidades/trozo/8/0, capacidades/trozo/8/8, capacidades/trozo/8/16)
+   `a` recibe 24 bytes en el byte 16 del montón: es el bloque a1.
+   (capacidades/variables, capacidades/memoria, capacidades/sin-cortar, capacidades/variable/a, capacidades/trozo/16, capacidades/trozo/16/cabecera, capacidades/trozo/16/0, capacidades/trozo/16/8, capacidades/trozo/16/16, capacidades/trozo/16/24)
 2. Ejecutar `b = malloc(24);`
    Se ejecuta `b = malloc(24);`.
    (programa, programa/2)
-   `b` recibe 24 bytes en el byte 40 del montón: es el bloque b2.
-   (capacidades/variables, capacidades/memoria, capacidades/sin-cortar, capacidades/variable/b, capacidades/trozo/40, capacidades/trozo/40/cabecera, capacidades/trozo/40/0, capacidades/trozo/40/8, capacidades/trozo/40/16)
+   `b` recibe 24 bytes en el byte 64 del montón: es el bloque b2.
+   (capacidades/variables, capacidades/memoria, capacidades/sin-cortar, capacidades/variable/b, capacidades/trozo/64, capacidades/trozo/64/cabecera, capacidades/trozo/64/0, capacidades/trozo/64/8, capacidades/trozo/64/16, capacidades/trozo/64/24)
 3. Ejecutar `b[0] = 5;`
    Se ejecuta `b[0] = 5;`.
    (programa, programa/3)
    Escribe 1 byte a partir del byte 0 de `b`.
-   (capacidades/trozo/40/0)
+   (capacidades/trozo/64/0)
 4. Ejecutar `a[48] = 9;`
    Se ejecuta `a[48] = 9;`. Se sale del bloque de `a`: es un acceso fuera de límites.
    (programa, programa/4)
@@ -1301,56 +1301,64 @@ La sombra contesta si esa dirección se puede tocar, y se puede: es un byte de `
     [capacidades/variables] Las variables del programa: 2 variables
       Liberar un bloque no cambia ninguna: las copias de un puntero no se enteran.
       Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-        [capacidades/variable/a] `a`: Bytes 8 a 31, con etiqueta
+        [capacidades/variable/a] `a`: Bytes 16 a 39, con etiqueta
           El puntero lleva dentro dónde empieza su bloque y dónde acaba. El procesador no le deja salir de ahí.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-          → apunta capacidades/trozo/8. Es el trozo para el que se hizo.
-        [capacidades/variable/b] `b`: Bytes 40 a 63, con etiqueta
+          → apunta capacidades/trozo/16. Es el trozo para el que se hizo.
+        [capacidades/variable/b] `b`: Bytes 64 a 87, con etiqueta
           El puntero lleva dentro dónde empieza su bloque y dónde acaba. El procesador no le deja salir de ahí.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-          → apunta capacidades/trozo/40. Es el trozo para el que se hizo.
+          → apunta capacidades/trozo/64. Es el trozo para el que se hizo.
     [capacidades/memoria] El montón: 256 bytes
       Los trozos van seguidos, cada uno con su cabecera delante.
       Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-        [capacidades/trozo/8] Trozo del byte 8: Es de a1
-          Mide 24 bytes, sin contar su cabecera.
+        [capacidades/trozo/16] Trozo del byte 16: Es de a1
+          Mide 32 bytes, sin contar su cabecera.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-            [capacidades/trozo/8/cabecera] Cabecera: 24
+            [capacidades/trozo/16/cabecera] Cabecera: 32
               Es lo que mide el bloque. `free` lo lee para saber en qué lista ponerlo.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-              · Sus bytes: `18 00 00 00 00 00 00 00`
-            [capacidades/trozo/8/0] Bytes 8 a 15: `00 00 00 00 00 00 00 00`
+              · Sus bytes: `20 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00`
+            [capacidades/trozo/16/0] Bytes 16 a 23: `00 00 00 00 00 00 00 00`
               Datos del programa.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
               · Como texto: `········`
-            [capacidades/trozo/8/8] Bytes 16 a 23: `00 00 00 00 00 00 00 00`
+            [capacidades/trozo/16/8] Bytes 24 a 31: `00 00 00 00 00 00 00 00`
               Datos del programa.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
               · Como texto: `········`
-            [capacidades/trozo/8/16] Bytes 24 a 31: `00 00 00 00 00 00 00 00`
+            [capacidades/trozo/16/16] Bytes 32 a 39: `00 00 00 00 00 00 00 00`
               Datos del programa.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
               · Como texto: `········`
-        [capacidades/trozo/40] Trozo del byte 40: Es de b2
-          Mide 24 bytes, sin contar su cabecera.
+            [capacidades/trozo/16/24] Bytes 40 a 47: `00 00 00 00 00 00 00 00`
+              Datos del programa.
+              Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
+              · Como texto: `········`
+        [capacidades/trozo/64] Trozo del byte 64: Es de b2
+          Mide 32 bytes, sin contar su cabecera.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-            [capacidades/trozo/40/cabecera] Cabecera: 24
+            [capacidades/trozo/64/cabecera] Cabecera: 32
               Es lo que mide el bloque. `free` lo lee para saber en qué lista ponerlo.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-              · Sus bytes: `18 00 00 00 00 00 00 00`
-            [capacidades/trozo/40/0] Bytes 40 a 47: `05 00 00 00 00 00 00 00`
+              · Sus bytes: `20 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00`
+            [capacidades/trozo/64/0] Bytes 64 a 71: `05 00 00 00 00 00 00 00`
               Datos del programa.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
               · Como texto: `········`
-            [capacidades/trozo/40/8] Bytes 48 a 55: `00 00 00 00 00 00 00 00`
+            [capacidades/trozo/64/8] Bytes 72 a 79: `00 00 00 00 00 00 00 00`
               Datos del programa.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
               · Como texto: `········`
-            [capacidades/trozo/40/16] Bytes 56 a 63: `00 00 00 00 00 00 00 00`
+            [capacidades/trozo/64/16] Bytes 80 a 87: `00 00 00 00 00 00 00 00`
               Datos del programa.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
               · Como texto: `········`
-        [capacidades/sin-cortar] Sin repartir: 192 bytes
+            [capacidades/trozo/64/24] Bytes 88 a 95: `00 00 00 00 00 00 00 00`
+              Datos del programa.
+              Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
+              · Como texto: `········`
+        [capacidades/sin-cortar] Sin repartir: 160 bytes
           De aquí se corta un trozo nuevo cuando no hay ninguno libre de ese tamaño.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
 
@@ -3132,13 +3140,13 @@ Los límites dicen qué bytes puede tocar un puntero, y esos bytes son los mismo
 1. Ejecutar `p = malloc(16);`
    Se ejecuta `p = malloc(16);`.
    (programa, programa/1)
-   `p` recibe 16 bytes en el byte 8 del montón: es el bloque p1.
-   (capacidades/variables, capacidades/memoria, capacidades/sin-cortar, capacidades/variable/p, capacidades/trozo/8, capacidades/trozo/8/cabecera, capacidades/trozo/8/0, capacidades/trozo/8/8)
+   `p` recibe 16 bytes en el byte 16 del montón: es el bloque p1.
+   (capacidades/variables, capacidades/memoria, capacidades/sin-cortar, capacidades/variable/p, capacidades/trozo/16, capacidades/trozo/16/cabecera, capacidades/trozo/16/0, capacidades/trozo/16/8)
 2. Ejecutar `strcpy(p, "lo de p");`
    Se ejecuta `strcpy(p, "lo de p");`.
    (programa, programa/2)
    Escribe 8 bytes a partir del byte 0 de `p`.
-   (capacidades/trozo/8/0)
+   (capacidades/trozo/16/0)
 3. Ejecutar `viejo = p;`
    Se ejecuta `viejo = p;`.
    (programa, programa/3)
@@ -3148,17 +3156,17 @@ Los límites dicen qué bytes puede tocar un puntero, y esos bytes son los mismo
    Se ejecuta `free(p);`.
    (programa, programa/4)
    El bloque p1 queda libre, y `p` sigue guardando lo mismo que antes.
-   (capacidades/trozo/8, capacidades/trozo/8/0)
+   (capacidades/trozo/16, capacidades/trozo/16/0)
 5. Ejecutar `q = malloc(16);`
    Se ejecuta `q = malloc(16);`.
    (programa, programa/5)
-   `q` recibe 16 bytes en el byte 8 del montón: es el bloque q2. Ahí estuvo antes el bloque p1.
-   (capacidades/variables, capacidades/trozo/8, capacidades/variable/q)
+   `q` recibe 16 bytes en el byte 16 del montón: es el bloque q2. Ahí estuvo antes el bloque p1.
+   (capacidades/variables, capacidades/trozo/16, capacidades/variable/q)
 6. Ejecutar `strcpy(q, "ahora es de q");`
    Se ejecuta `strcpy(q, "ahora es de q");`.
    (programa, programa/6)
    Escribe 14 bytes a partir del byte 0 de `q`.
-   (capacidades/trozo/8/0, capacidades/trozo/8/8)
+   (capacidades/trozo/16/0, capacidades/trozo/16/8)
 7. Ejecutar `if (viejo[0]) puts("distinto de cero");`
    Se ejecuta `if (viejo[0]) puts("distinto de cero");`. El bloque de `viejo` ya estaba liberado, así que esto es un uso tras liberar.
    (programa, programa/7)
@@ -3168,7 +3176,7 @@ Los límites dicen qué bytes puede tocar un puntero, y esos bytes son los mismo
    Se ejecuta `free(q);`.
    (programa, programa/8)
    El bloque q2 queda libre, y `q` sigue guardando lo mismo que antes.
-   (capacidades/trozo/8, capacidades/trozo/8/0)
+   (capacidades/trozo/16, capacidades/trozo/16/0)
 9. Ejecutar `return 0;`
    Se ejecuta `return 0;`.
    (programa, programa/9)
@@ -3220,37 +3228,37 @@ Los límites dicen qué bytes puede tocar un puntero, y esos bytes son los mismo
     [capacidades/variables] Las variables del programa: 3 variables
       Liberar un bloque no cambia ninguna: las copias de un puntero no se enteran.
       Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-        [capacidades/variable/p] `p`: Bytes 8 a 23, con etiqueta
+        [capacidades/variable/p] `p`: Bytes 16 a 31, con etiqueta
           El puntero lleva dentro dónde empieza su bloque y dónde acaba. El procesador no le deja salir de ahí.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-          → apunta capacidades/trozo/8. Es el trozo para el que se hizo.
-        [capacidades/variable/viejo] `viejo`: Bytes 8 a 23, con etiqueta
+          → apunta capacidades/trozo/16. Es el trozo para el que se hizo.
+        [capacidades/variable/viejo] `viejo`: Bytes 16 a 31, con etiqueta
           El puntero lleva dentro dónde empieza su bloque y dónde acaba. El procesador no le deja salir de ahí.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-          → apunta capacidades/trozo/8. Es el trozo para el que se hizo.
-        [capacidades/variable/q] `q`: Bytes 8 a 23, con etiqueta
+          → apunta capacidades/trozo/16. Es el trozo para el que se hizo.
+        [capacidades/variable/q] `q`: Bytes 16 a 31, con etiqueta
           El puntero lleva dentro dónde empieza su bloque y dónde acaba. El procesador no le deja salir de ahí.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-          → apunta capacidades/trozo/8. Es el trozo para el que se hizo.
+          → apunta capacidades/trozo/16. Es el trozo para el que se hizo.
     [capacidades/memoria] El montón: 256 bytes
       Los trozos van seguidos, cada uno con su cabecera delante.
       Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-        [capacidades/trozo/8] Trozo del byte 8: Libre
+        [capacidades/trozo/16] Trozo del byte 16: Libre
           Mide 16 bytes, sin contar su cabecera.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-            [capacidades/trozo/8/cabecera] Cabecera: 16
+            [capacidades/trozo/16/cabecera] Cabecera: 16
               Es lo que mide el bloque. `free` lo lee para saber en qué lista ponerlo.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-              · Sus bytes: `10 00 00 00 00 00 00 00`
-            [capacidades/trozo/8/0] Bytes 8 a 15: `00 00 00 00 00 00 00 00`
+              · Sus bytes: `10 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00`
+            [capacidades/trozo/16/0] Bytes 16 a 23: `00 00 00 00 00 00 00 00`
               En un bloque libre, aquí guarda el asignador dónde está el siguiente libre. Un cero es que no hay más.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
               · Como texto: `········`
-            [capacidades/trozo/8/8] Bytes 16 a 23: `20 64 65 20 71 00 00 00`
+            [capacidades/trozo/16/8] Bytes 24 a 31: `20 64 65 20 71 00 00 00`
               El bloque está libre, y estos bytes siguen como los dejó el último que escribió.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
               · Como texto: `·de·q···`
-        [capacidades/sin-cortar] Sin repartir: 232 bytes
+        [capacidades/sin-cortar] Sin repartir: 224 bytes
           De aquí se corta un trozo nuevo cuando no hay ninguno libre de ese tamaño.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
 
@@ -3258,13 +3266,13 @@ Los límites dicen qué bytes puede tocar un puntero, y esos bytes son los mismo
 1. Ejecutar `p = malloc(16);`
    Se ejecuta `p = malloc(16);`.
    (programa, programa/1)
-   `p` recibe 16 bytes en el byte 8 del montón: es el bloque p1.
-   (capacidades/variables, capacidades/memoria, capacidades/sin-cortar, capacidades/variable/p, capacidades/trozo/8, capacidades/trozo/8/cabecera, capacidades/trozo/8/0, capacidades/trozo/8/8)
+   `p` recibe 16 bytes en el byte 16 del montón: es el bloque p1.
+   (capacidades/variables, capacidades/memoria, capacidades/sin-cortar, capacidades/variable/p, capacidades/trozo/16, capacidades/trozo/16/cabecera, capacidades/trozo/16/0, capacidades/trozo/16/8)
 2. Ejecutar `strcpy(p, "lo de p");`
    Se ejecuta `strcpy(p, "lo de p");`.
    (programa, programa/2)
    Escribe 8 bytes a partir del byte 0 de `p`.
-   (capacidades/trozo/8/0)
+   (capacidades/trozo/16/0)
 3. Ejecutar `viejo = p;`
    Se ejecuta `viejo = p;`.
    (programa, programa/3)
@@ -3274,17 +3282,17 @@ Los límites dicen qué bytes puede tocar un puntero, y esos bytes son los mismo
    Se ejecuta `free(p);`.
    (programa, programa/4)
    El bloque p1 queda libre, y `p` sigue guardando lo mismo que antes. Su sitio se queda en cuarentena: por ahora no se le da a nadie. Barre la memoria y le quita la etiqueta a `p` y `viejo`. Lo liberado ya se puede entregar.
-   (capacidades/variable/p, capacidades/variable/viejo, capacidades/trozo/8, capacidades/trozo/8/0)
+   (capacidades/variable/p, capacidades/variable/viejo, capacidades/trozo/16, capacidades/trozo/16/0)
 5. Ejecutar `q = malloc(16);`
    Se ejecuta `q = malloc(16);`.
    (programa, programa/5)
-   `q` recibe 16 bytes en el byte 8 del montón: es el bloque q2. Ahí estuvo antes el bloque p1.
-   (capacidades/variables, capacidades/trozo/8, capacidades/variable/q)
+   `q` recibe 16 bytes en el byte 16 del montón: es el bloque q2. Ahí estuvo antes el bloque p1.
+   (capacidades/variables, capacidades/trozo/16, capacidades/variable/q)
 6. Ejecutar `strcpy(q, "ahora es de q");`
    Se ejecuta `strcpy(q, "ahora es de q");`.
    (programa, programa/6)
    Escribe 14 bytes a partir del byte 0 de `q`.
-   (capacidades/trozo/8/0, capacidades/trozo/8/8)
+   (capacidades/trozo/16/0, capacidades/trozo/16/8)
 7. Ejecutar `if (viejo[0]) puts("distinto de cero");`
    Se ejecuta `if (viejo[0]) puts("distinto de cero");`. El bloque de `viejo` ya estaba liberado, así que esto es un uso tras liberar.
    (programa, programa/7)
@@ -3337,37 +3345,37 @@ Los límites dicen qué bytes puede tocar un puntero, y esos bytes son los mismo
     [capacidades/variables] Las variables del programa: 3 variables
       Liberar un bloque no cambia ninguna. El barrido sí: les quita la etiqueta a las que llevan a lo liberado.
       Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-        [capacidades/variable/p] `p`: Bytes 8 a 23, sin etiqueta
+        [capacidades/variable/p] `p`: Bytes 16 a 31, sin etiqueta
           El barrido le ha quitado la etiqueta. Sigue teniendo los mismos números, pero ya no sirve para acceder a nada.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-          → apunta capacidades/trozo/8. Es el trozo para el que se hizo.
-        [capacidades/variable/viejo] `viejo`: Bytes 8 a 23, sin etiqueta
+          → apunta capacidades/trozo/16. Es el trozo para el que se hizo.
+        [capacidades/variable/viejo] `viejo`: Bytes 16 a 31, sin etiqueta
           El barrido le ha quitado la etiqueta. Sigue teniendo los mismos números, pero ya no sirve para acceder a nada.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-          → apunta capacidades/trozo/8. Es el trozo para el que se hizo.
-        [capacidades/variable/q] `q`: Bytes 8 a 23, con etiqueta
+          → apunta capacidades/trozo/16. Es el trozo para el que se hizo.
+        [capacidades/variable/q] `q`: Bytes 16 a 31, con etiqueta
           El puntero lleva dentro dónde empieza su bloque y dónde acaba. El procesador no le deja salir de ahí.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-          → apunta capacidades/trozo/8. Es el trozo para el que se hizo.
+          → apunta capacidades/trozo/16. Es el trozo para el que se hizo.
     [capacidades/memoria] El montón: 256 bytes
       Los trozos van seguidos, cada uno con su cabecera delante.
       Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-        [capacidades/trozo/8] Trozo del byte 8: Es de q2
+        [capacidades/trozo/16] Trozo del byte 16: Es de q2
           Mide 16 bytes, sin contar su cabecera.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-            [capacidades/trozo/8/cabecera] Cabecera: 16
+            [capacidades/trozo/16/cabecera] Cabecera: 16
               Es lo que mide el bloque. `free` lo lee para saber en qué lista ponerlo.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-              · Sus bytes: `10 00 00 00 00 00 00 00`
-            [capacidades/trozo/8/0] Bytes 8 a 15: `61 68 6f 72 61 20 65 73`
+              · Sus bytes: `10 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00`
+            [capacidades/trozo/16/0] Bytes 16 a 23: `61 68 6f 72 61 20 65 73`
               Datos del programa.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
               · Como texto: `ahora·es`
-            [capacidades/trozo/8/8] Bytes 16 a 23: `20 64 65 20 71 00 00 00`
+            [capacidades/trozo/16/8] Bytes 24 a 31: `20 64 65 20 71 00 00 00`
               Datos del programa.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
               · Como texto: `·de·q···`
-        [capacidades/sin-cortar] Sin repartir: 232 bytes
+        [capacidades/sin-cortar] Sin repartir: 224 bytes
           De aquí se corta un trozo nuevo cuando no hay ninguno libre de ese tamaño.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
     [capacidades/cuarentena] La cuarentena: Vacía
@@ -3395,8 +3403,8 @@ Los errores están en las líneas 3, 5 y 7. El primero, decidir con un byte sin 
    (valores/variables, valores/memoria, valores/variable/a, valores/trozo/701000000000, valores/trozo/701000000000/0, valores/trozo/701000000000/8)
    Handles con generación. `a` recibe el hueco 0: es el bloque a1.
    (generaciones/variables, generaciones/hueco/0, generaciones/variable/a)
-   CHERI. `a` recibe 16 bytes en el byte 8 del montón: es el bloque a1.
-   (capacidades/variables, capacidades/memoria, capacidades/sin-cortar, capacidades/variable/a, capacidades/trozo/8, capacidades/trozo/8/cabecera, capacidades/trozo/8/0, capacidades/trozo/8/8)
+   CHERI. `a` recibe 16 bytes en el byte 16 del montón: es el bloque a1.
+   (capacidades/variables, capacidades/memoria, capacidades/sin-cortar, capacidades/variable/a, capacidades/trozo/16, capacidades/trozo/16/cabecera, capacidades/trozo/16/0, capacidades/trozo/16/8)
 2. Ejecutar `b = malloc(16);`
    Se ejecuta `b = malloc(16);`.
    (programa, programa/2)
@@ -3408,8 +3416,8 @@ Los errores están en las líneas 3, 5 y 7. El primero, decidir con un byte sin 
    (valores/variables, valores/memoria, valores/variable/b, valores/trozo/701000000010, valores/trozo/701000000010/0, valores/trozo/701000000010/8)
    Handles con generación. `b` recibe el hueco 1: es el bloque b2.
    (generaciones/variables, generaciones/hueco/1, generaciones/variable/b)
-   CHERI. `b` recibe 16 bytes en el byte 32 del montón: es el bloque b2.
-   (capacidades/variables, capacidades/memoria, capacidades/sin-cortar, capacidades/variable/b, capacidades/trozo/32, capacidades/trozo/32/cabecera, capacidades/trozo/32/0, capacidades/trozo/32/8)
+   CHERI. `b` recibe 16 bytes en el byte 48 del montón: es el bloque b2.
+   (capacidades/variables, capacidades/memoria, capacidades/sin-cortar, capacidades/variable/b, capacidades/trozo/48, capacidades/trozo/48/cabecera, capacidades/trozo/48/0, capacidades/trozo/48/8)
 3. Ejecutar `if (a[0]) puts("distinto de cero");`
    Se ejecuta `if (a[0]) puts("distinto de cero");`. Decide con bytes de `a` en los que nadie ha escrito: es una lectura sin inicializar.
    (programa, programa/3)
@@ -3433,7 +3441,7 @@ Los errores están en las líneas 3, 5 y 7. El primero, decidir con un byte sin 
    Handles con generación. Escribe 1 byte a partir del byte 0 de `a`.
    (generaciones/hueco/0/0)
    CHERI. Escribe 1 byte a partir del byte 0 de `a`.
-   (capacidades/trozo/8/0)
+   (capacidades/trozo/16/0)
 5. Ejecutar `a[16] = 66;`
    Se ejecuta `a[16] = 66;`. Se sale del bloque de `a`: es un acceso fuera de límites.
    (programa, programa/5)
@@ -3481,8 +3489,8 @@ Escribe tu propio programa, línea a línea, y mira quién se da cuenta. Prueba 
    (valores/variables, valores/memoria, valores/variable/a, valores/trozo/701000000000, valores/trozo/701000000000/0, valores/trozo/701000000000/8)
    Handles con generación. `a` recibe el hueco 0: es el bloque a1.
    (generaciones/variables, generaciones/hueco/0, generaciones/variable/a)
-   CHERI. `a` recibe 16 bytes en el byte 8 del montón: es el bloque a1.
-   (capacidades/variables, capacidades/memoria, capacidades/sin-cortar, capacidades/variable/a, capacidades/trozo/8, capacidades/trozo/8/cabecera, capacidades/trozo/8/0, capacidades/trozo/8/8)
+   CHERI. `a` recibe 16 bytes en el byte 16 del montón: es el bloque a1.
+   (capacidades/variables, capacidades/memoria, capacidades/sin-cortar, capacidades/variable/a, capacidades/trozo/16, capacidades/trozo/16/cabecera, capacidades/trozo/16/0, capacidades/trozo/16/8)
 2. Ejecutar `b = a;`
    Se ejecuta `b = a;`.
    (programa, programa/2)
@@ -3508,7 +3516,7 @@ Escribe tu propio programa, línea a línea, y mira quién se da cuenta. Prueba 
    Handles con generación. Escribe 1 byte a partir del byte 0 de `a`.
    (generaciones/hueco/0/0)
    CHERI. Escribe 1 byte a partir del byte 0 de `a`.
-   (capacidades/trozo/8/0)
+   (capacidades/trozo/16/0)
 4. Ejecutar `free(a);`
    Se ejecuta `free(a);`.
    (programa, programa/4)
@@ -3521,4 +3529,4 @@ Escribe tu propio programa, línea a línea, y mira quién se da cuenta. Prueba 
    Handles con generación. El bloque a1 queda libre, y `a` sigue guardando lo mismo que antes. El hueco 0 pasa a la generación 1.
    (generaciones/hueco/0)
    CHERI. El bloque a1 queda libre, y `a` sigue guardando lo mismo que antes. Su sitio se queda en cuarentena: por ahora no se le da a nadie. Barre la memoria y le quita la etiqueta a `a` y `b`. Lo liberado ya se puede entregar.
-   (capacidades/variable/a, capacidades/variable/b, capacidades/trozo/8, capacidades/trozo/8/0)
+   (capacidades/variable/a, capacidades/variable/b, capacidades/trozo/16, capacidades/trozo/16/0)

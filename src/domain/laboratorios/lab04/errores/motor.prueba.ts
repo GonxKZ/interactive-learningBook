@@ -160,7 +160,26 @@ describe('lo que lee el lector', () => {
       ['no cabe en la casilla', TABLA, pide('a', 40)],
       ['salirse con una capacidad', CHERI, pide('a'), escribe('a', 16)],
       ['una capacidad anulada', REVOCA, pide('a'), pide('b'), libera('a'), libera('b'), libera('a')],
-      ['un barrido sin nada que anular', REVOCA, pide('a', 32), copia('b', 'a'), olvida('a'), libera('b')],
+      [
+        'un barrido que encuentra una copia guardada',
+        REVOCA,
+        pide('a', 32),
+        pide('b', 32),
+        enlaza('a', 0, 'b'),
+        libera('b'),
+      ],
+      [
+        'y otro que encuentra dos en el mismo sitio',
+        REVOCA,
+        pide('a', 32),
+        pide('b', 32),
+        enlaza('a', 0, 'b'),
+        enlaza('a', 8, 'b'),
+        libera('b'),
+      ],
+      ['copiar un puntero que ya no vale', ASAN, pide('a'), libera('a'), copia('b', 'a')],
+      ['guardarlo en otro bloque', ASAN, pide('a'), pide('c'), libera('a'), enlaza('c', 0, 'a')],
+      ['un puntero de 16 bytes', CHERI, pide('a'), enlaza('a', 8, 'a')],
       ['acabar bien', NADA, pide('a'), libera('a'), ACABA],
     ];
     const lineas = casos.flatMap(([nombre, eleccion, ...programa]) => {

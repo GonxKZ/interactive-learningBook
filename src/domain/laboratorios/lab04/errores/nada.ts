@@ -4,7 +4,7 @@
  */
 import { bytesDeTexto, leerEntero, ponerBytes, trocear } from './bytes.ts';
 import type { Bytes } from './bytes.ts';
-import { CABECERA, CONFIADO_VACIO, cabeEn, liberar, pedir } from './confiado.ts';
+import { CABECERA, cabeEn, confiadoVacio, liberar, pedir } from './confiado.ts';
 import type { Confiado } from './confiado.ts';
 import { SIGUE, moverVariable, seLibera } from './hechos.ts';
 import type { Hecho, Resultado, Vecino } from './hechos.ts';
@@ -27,7 +27,7 @@ export interface EstadoDeNada {
 }
 
 export const NADA_VACIO: EstadoDeNada = {
-  asignador: CONFIADO_VACIO,
+  asignador: confiadoVacio(),
   variables: {},
   reparto: [],
 };

@@ -1,5 +1,6 @@
 /** Las frases con las que la mesa `errores` cuenta lo que pasa. */
 import { cantidad, enumerar, hexadecimal, numero } from '../comun/textos.ts';
+import { BYTES_DE_UNA_CAPACIDAD } from './capacidades.ts';
 import { CASILLA } from './generaciones.ts';
 import type { Aviso, Final, Hecho, Vecino } from './hechos.ts';
 import { escribirEnC } from './programa.ts';
@@ -110,6 +111,15 @@ function contarEntrega(clase: Clase, hecho: Extract<Hecho, { tipo: 'entrega' }>)
   return juntar(recibe, ultimo === undefined ? '' : `Ahí estuvo antes ${elBloque(ultimo)}.`);
 }
 
+function contarBarrido({ anuladas, copiasEn }: Extract<Hecho, { tipo: 'barrido' }>): string {
+  const copias = [...new Set(copiasEn)].map((bloque) => {
+    const suyas = copiasEn.filter((otro) => otro === bloque).length;
+    return `${suyas === 1 ? 'a la copia guardada' : `a las ${suyas} copias guardadas`} en ${elBloque(bloque)}`;
+  });
+  const quienes = [`a ${enumerar(anuladas.map((una) => `\`${una}\``))}`, ...copias];
+  return `Barre la memoria y le quita la etiqueta ${quienes.join(', y también ')}. Lo liberado ya se puede entregar.`;
+}
+
 /** Lo que ha pasado en la memoria de una protección, que hasta ahora se ha negado `negativas` veces. */
 export function contarHecho(clase: Clase, hecho: Hecho, negativas: number): string {
   switch (hecho.tipo) {
@@ -152,9 +162,7 @@ export function contarHecho(clase: Clase, hecho: Hecho, negativas: number): stri
     case 'retira-el-hueco':
       return `Su contador no tiene más números, así que el hueco ${numero(hecho.hueco)} no se vuelve a entregar.`;
     case 'barrido':
-      return hecho.anuladas.length === 0
-        ? 'Barre la memoria en busca de capacidades que lleven a la cuarentena y no encuentra ninguna. Lo liberado ya se puede entregar.'
-        : `Barre la memoria y le quita la etiqueta a ${enumerar(hecho.anuladas.map((una) => `\`${una}\``))}. Lo liberado ya se puede entregar.`;
+      return contarBarrido(hecho);
     case 'acaba':
       return negativas === 0
         ? 'El programa acaba y nadie ha avisado de nada.'
@@ -193,7 +201,7 @@ function contarAviso(aviso: Aviso): string {
     case 'sin-valor':
       return `${aviso.bytes.length === 1 ? `El byte ${numero(aviso.bytes[0] ?? 0)} no tiene` : `${cantidad(aviso.bytes.length, 'byte', 'bytes')} no tienen`} ningún valor, y de ${aviso.bytes.length === 1 ? 'él' : 'ellos'} depende la decisión. Para el programa y lo llama \`use-of-uninitialized-value\`.`;
     case 'limites':
-      return `El procesador compara el byte ${numero(aviso.desde)} con los límites que lleva el puntero, ve que cae fuera y no hace el acceso. El programa se para con una excepción.`;
+      return `El procesador compara el byte ${numero(aviso.desde)} con los límites que lleva el puntero, ve que cae fuera y no hace el acceso.${aviso.bytes === BYTES_DE_UNA_CAPACIDAD ? ' Aquí un puntero mide 16 bytes.' : ''} El programa se para con una excepción.`;
     case 'sin-etiqueta':
       return 'La capacidad no tiene etiqueta, y el procesador no deja usarla. El programa se para con una excepción.';
   }

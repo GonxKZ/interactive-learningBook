@@ -1,9 +1,9 @@
 Se ejecuta `a = malloc(13);`.
-`a` recibe 13 bytes en el byte 8 del montón: es el bloque a1.
+`a` recibe 13 bytes en el byte 16 del montón: es el bloque a1.
 Se ejecuta `b = malloc(16);`.
-`b` recibe 16 bytes en el byte 32 del montón: es el bloque b2.
+`b` recibe 16 bytes en el byte 48 del montón: es el bloque b2.
 Se ejecuta `c = malloc(16);`.
-`c` recibe 16 bytes en el byte 56 del montón: es el bloque c3.
+`c` recibe 16 bytes en el byte 80 del montón: es el bloque c3.
 Se ejecuta `strcpy(a, "hola");`.
 Escribe 5 bytes a partir del byte 0 de `a`.
 Se ejecuta `v = b;`.
@@ -11,7 +11,7 @@ Se ejecuta `v = b;`.
 Se ejecuta `((uint32_t *)b)[0] = 1;`.
 Escribe 4 bytes a partir del byte 0 de `b`.
 Se ejecuta `((char **)b)[1] = c;`.
-El procesador compara el byte 16 con los límites que lleva el puntero, ve que cae fuera y no hace el acceso. El programa se para con una excepción.
+El procesador compara el byte 16 con los límites que lleva el puntero, ve que cae fuera y no hace el acceso. Aquí un puntero mide 16 bytes. El programa se para con una excepción.
 
 [programa] El programa: 7 líneas ejecutadas de 10
   Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
@@ -58,76 +58,76 @@ El procesador compara el byte 16 con los límites que lleva el puntero, ve que c
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
       · Según C: Todavía no se ha ejecutado
 [capacidades] CHERI: Avisa y para en la línea 7
-  Cada puntero lleva sus límites y una etiqueta que ningún programa puede fabricar. El procesador mira las dos cosas en cada acceso. El procesador compara el byte 16 con los límites que lleva el puntero, ve que cae fuera y no hace el acceso. El programa se para con una excepción.
+  Cada puntero lleva sus límites y una etiqueta que ningún programa puede fabricar. El procesador mira las dos cosas en cada acceso. El procesador compara el byte 16 con los límites que lleva el puntero, ve que cae fuera y no hace el acceso. Aquí un puntero mide 16 bytes. El programa se para con una excepción.
   Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
     [capacidades/variables] Las variables del programa: 4 variables
       Liberar un bloque no cambia ninguna. El barrido sí: les quita la etiqueta a las que llevan a lo liberado.
       Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-        [capacidades/variable/a] `a`: Bytes 8 a 20, con etiqueta
+        [capacidades/variable/a] `a`: Bytes 16 a 28, con etiqueta
           El puntero lleva dentro dónde empieza su bloque y dónde acaba. El procesador no le deja salir de ahí.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-          → apunta capacidades/trozo/8. Es el trozo para el que se hizo.
-        [capacidades/variable/b] `b`: Bytes 32 a 47, con etiqueta
+          → apunta capacidades/trozo/16. Es el trozo para el que se hizo.
+        [capacidades/variable/b] `b`: Bytes 48 a 63, con etiqueta
           El puntero lleva dentro dónde empieza su bloque y dónde acaba. El procesador no le deja salir de ahí.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-          → apunta capacidades/trozo/32. Es el trozo para el que se hizo.
-        [capacidades/variable/c] `c`: Bytes 56 a 71, con etiqueta
+          → apunta capacidades/trozo/48. Es el trozo para el que se hizo.
+        [capacidades/variable/c] `c`: Bytes 80 a 95, con etiqueta
           El puntero lleva dentro dónde empieza su bloque y dónde acaba. El procesador no le deja salir de ahí.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-          → apunta capacidades/trozo/56. Es el trozo para el que se hizo.
-        [capacidades/variable/v] `v`: Bytes 32 a 47, con etiqueta
+          → apunta capacidades/trozo/80. Es el trozo para el que se hizo.
+        [capacidades/variable/v] `v`: Bytes 48 a 63, con etiqueta
           El puntero lleva dentro dónde empieza su bloque y dónde acaba. El procesador no le deja salir de ahí.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-          → apunta capacidades/trozo/32. Es el trozo para el que se hizo.
+          → apunta capacidades/trozo/48. Es el trozo para el que se hizo.
     [capacidades/memoria] El montón: 256 bytes
       Los trozos van seguidos, cada uno con su cabecera delante.
       Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-        [capacidades/trozo/8] Trozo del byte 8: Es de a1
+        [capacidades/trozo/16] Trozo del byte 16: Es de a1
           Mide 16 bytes, sin contar su cabecera.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-            [capacidades/trozo/8/cabecera] Cabecera: 16
+            [capacidades/trozo/16/cabecera] Cabecera: 16
               Es lo que mide el bloque. `free` lo lee para saber en qué lista ponerlo.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-              · Sus bytes: `10 00 00 00 00 00 00 00`
-            [capacidades/trozo/8/0] Bytes 8 a 15: `68 6f 6c 61 00 00 00 00`
+              · Sus bytes: `10 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00`
+            [capacidades/trozo/16/0] Bytes 16 a 23: `68 6f 6c 61 00 00 00 00`
               Datos del programa.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
               · Como texto: `hola····`
-            [capacidades/trozo/8/8] Bytes 16 a 23: `00 00 00 00 00 00 00 00`
+            [capacidades/trozo/16/8] Bytes 24 a 31: `00 00 00 00 00 00 00 00`
               Datos del programa.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
               · Como texto: `········`
-        [capacidades/trozo/32] Trozo del byte 32: Es de b2
+        [capacidades/trozo/48] Trozo del byte 48: Es de b2
           Mide 16 bytes, sin contar su cabecera.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-            [capacidades/trozo/32/cabecera] Cabecera: 16
+            [capacidades/trozo/48/cabecera] Cabecera: 16
               Es lo que mide el bloque. `free` lo lee para saber en qué lista ponerlo.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-              · Sus bytes: `10 00 00 00 00 00 00 00`
-            [capacidades/trozo/32/0] Bytes 32 a 39: `01 00 00 00 00 00 00 00`
+              · Sus bytes: `10 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00`
+            [capacidades/trozo/48/0] Bytes 48 a 55: `01 00 00 00 00 00 00 00`
               Datos del programa.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
               · Como texto: `········`
-            [capacidades/trozo/32/8] Bytes 40 a 47: `00 00 00 00 00 00 00 00`
+            [capacidades/trozo/48/8] Bytes 56 a 63: `00 00 00 00 00 00 00 00`
               Datos del programa.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
               · Como texto: `········`
-        [capacidades/trozo/56] Trozo del byte 56: Es de c3
+        [capacidades/trozo/80] Trozo del byte 80: Es de c3
           Mide 16 bytes, sin contar su cabecera.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-            [capacidades/trozo/56/cabecera] Cabecera: 16
+            [capacidades/trozo/80/cabecera] Cabecera: 16
               Es lo que mide el bloque. `free` lo lee para saber en qué lista ponerlo.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
-              · Sus bytes: `10 00 00 00 00 00 00 00`
-            [capacidades/trozo/56/0] Bytes 56 a 63: `00 00 00 00 00 00 00 00`
+              · Sus bytes: `10 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00`
+            [capacidades/trozo/80/0] Bytes 80 a 87: `00 00 00 00 00 00 00 00`
               Datos del programa.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
               · Como texto: `········`
-            [capacidades/trozo/56/8] Bytes 64 a 71: `00 00 00 00 00 00 00 00`
+            [capacidades/trozo/80/8] Bytes 88 a 95: `00 00 00 00 00 00 00 00`
               Datos del programa.
               Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
               · Como texto: `········`
-        [capacidades/sin-cortar] Sin repartir: 184 bytes
+        [capacidades/sin-cortar] Sin repartir: 160 bytes
           De aquí se corta un trozo nuevo cuando no hay ninguno libre de ese tamaño.
           Fuente: 04-paper-2019-watson-cheri-intro-2019, p. 8-9
     [capacidades/cuarentena] La cuarentena: Vacía

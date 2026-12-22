@@ -348,8 +348,8 @@ describe('las capacidades', () => {
     const { estado, final } = seguir(CHERI, pide('a', 5), texto('a', 'estratos'));
     expect(final).toEqual({ clase: 'avisa', aviso: { por: 'limites', desde: 5, bytes: 1 } });
     const memoria = estado.clase === 'capacidades' ? estado.estado.asignador.memoria : [];
-    expect(String.fromCharCode(...memoria.slice(8, 13))).toBe('estra');
-    expect(memoria[13]).toBe(0);
+    expect(String.fromCharCode(...memoria.slice(16, 21))).toBe('estra');
+    expect(memoria[21]).toBe(0);
   });
 
   it('sin revocación, el puntero viejo sigue valiendo', () => {
@@ -367,31 +367,71 @@ describe('las capacidades', () => {
       { tipo: 'libera', variable: 'a', bloque: 'a1' },
       { tipo: 'cuarentena', variable: 'a', bloque: 'a1' },
     ]);
-    expect(hechos(REVOCA, pide('a'), libera('a'), pide('b'))).toMatchObject([{ direccion: 32 }]);
+    expect(hechos(REVOCA, pide('a'), libera('a'), pide('b'))).toMatchObject([{ direccion: 48 }]);
     expect(hechos(REVOCA, pide('a'), pide('b', 9), copia('v', 'a'), libera('a'), libera('b'))).toEqual([
       { tipo: 'libera', variable: 'b', bloque: 'b2' },
       { tipo: 'cuarentena', variable: 'b', bloque: 'b2' },
-      { tipo: 'barrido', bloques: ['a1', 'b2'], anuladas: ['a', 'b', 'v'] },
+      { tipo: 'barrido', bloques: ['a1', 'b2'], anuladas: ['a', 'b', 'v'], copiasEn: [] },
     ]);
   });
 
   it('después del barrido, las que llevaban allí no sirven para nada y el sitio se reutiliza', () => {
     const barrido = [pide('a'), pide('b'), pide('c'), libera('a'), libera('b')];
-    expect(variable('a', ...barrido)).toEqual({ direccion: 8, bytes: 16, valida: false });
-    expect(variable('c', ...barrido)).toEqual({ direccion: 56, bytes: 16, valida: true });
+    expect(variable('a', ...barrido)).toEqual({ direccion: 16, bytes: 16, valida: false });
+    expect(variable('c', ...barrido)).toEqual({ direccion: 80, bytes: 16, valida: true });
     for (const una of [lee('a'), escribe('a'), libera('a')]) {
       expect(seguir(REVOCA, ...barrido, una).final).toEqual({
         clase: 'avisa',
         aviso: { por: 'sin-etiqueta' },
       });
     }
-    expect(hechos(REVOCA, ...barrido, pide('d'))).toMatchObject([{ direccion: 32, antesDe: ['b2'] }]);
+    expect(hechos(REVOCA, ...barrido, pide('d'))).toMatchObject([{ direccion: 48, antesDe: ['b2'] }]);
+  });
+
+  /** Lo que sigue guardado en memoria con su etiqueta, y sin ella. */
+  const guardadas = (...programa: readonly Instruccion[]): unknown => {
+    const { estado } = seguir(REVOCA, ...programa);
+    return estado.clase === 'capacidades'
+      ? estado.estado.guardadas.map(({ en, capacidad }) => [en, capacidad.direccion, capacidad.valida])
+      : null;
+  };
+
+  it('el barrido anula también las copias guardadas en otros bloques', () => {
+    const copiada = [pide('a', 32), pide('b', 32), enlaza('a', 0, 'b'), enlaza('a', 8, 'a')];
+    expect(guardadas(...copiada)).toEqual([
+      [16, 64, true],
+      [32, 16, true],
+    ]);
+    expect(hechos(REVOCA, ...copiada, libera('b')).at(-1)).toEqual({
+      tipo: 'barrido',
+      bloques: ['b2'],
+      anuladas: ['b'],
+      copiasEn: ['a1'],
+    });
+    expect(guardadas(...copiada, libera('b'))).toEqual([
+      [16, 64, false],
+      [32, 16, true],
+    ]);
+  });
+
+  it('escribir encima de una capacidad guardada le quita la etiqueta, aunque sea un byte', () => {
+    const copiada = [pide('a', 48), enlaza('a', 8, 'a')];
+    expect(guardadas(...copiada, escribe('a', 15))).toEqual([[32, 16, true]]);
+    expect(guardadas(...copiada, escribe('a', 16))).toEqual([]);
+    expect(guardadas(...copiada, escribe('a', 31))).toEqual([]);
+    expect(guardadas(...copiada, escribe('a', 32))).toEqual([[32, 16, true]]);
+    expect(guardadas(...copiada, pide('b'), olvida('b'), enlaza('a', 8, 'b'))).toEqual([]);
+  });
+
+  it('el asignador también escribe encima cuando apunta su enlace en un bloque libre', () => {
+    const copiada = [pide('a', 32), enlaza('a', 0, 'a'), enlaza('a', 8, 'a')];
+    expect(guardadas(...copiada, libera('a'))).toEqual([[32, 16, false]]);
   });
 
   it('una doble liberación antes del barrido se ve en la cuarentena', () => {
     expect(seguir(REVOCA, pide('a'), libera('a'), libera('a')).final).toEqual({
       clase: 'avisa',
-      aviso: { por: 'doble-liberacion', direccion: 8 },
+      aviso: { por: 'doble-liberacion', direccion: 16 },
     });
   });
 
@@ -402,7 +442,7 @@ describe('las capacidades', () => {
     });
     const { estado } = seguir(CHERI, pide('a', 16), pide('b', 5), enlaza('a', 0, 'b'));
     const memoria = estado.clase === 'capacidades' ? estado.estado.asignador.memoria : [];
-    expect(memoria.slice(8, 24)).toEqual([32, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0]);
+    expect(memoria.slice(16, 32)).toEqual([48, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0]);
     expect(seguir(CHERI, pide('a', 16), enlaza('a', 8, 'a')).final).toMatchObject({
       aviso: { por: 'limites' },
     });

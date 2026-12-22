@@ -179,7 +179,7 @@ function Historia({ estado: { memoria }, pieza, medio }: Props) {
 
 function Vista(props: Props) {
   return (
-    <div className="efectivo">
+    <div className="efectivo banco__desliza">
       <Objeto {...props} />
       <Accesos {...props} />
       <Historia {...props} />

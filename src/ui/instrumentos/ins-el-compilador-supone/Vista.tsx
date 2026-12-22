@@ -117,7 +117,7 @@ function Ejecucion({ estado: { linea, x, devuelve }, pieza }: Props) {
 
 function Vista(props: Props) {
   return (
-    <div className="supone">
+    <div className="supone banco__desliza">
       <Traduccion {...props} />
       <Nota {...props} />
       <Ejecucion {...props} />

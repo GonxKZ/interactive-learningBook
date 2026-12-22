@@ -1,5 +1,7 @@
 @layer componentes {
   .supone {
+    /* Lo que no cabe en la página se recorre por dentro. */
+    max-block-size: var(--alto-de-dibujo);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--e3);

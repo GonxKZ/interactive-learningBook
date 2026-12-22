@@ -1,0 +1,33 @@
+{
+  "id": "nucleo-y-privilegios/intentos",
+  "huella": "7ec50950bacc9e1ca192ce1b10299551e08478326cf04ffb76efe5f4ba070de5",
+  "huellas": {
+    "manifiesto": "1768bc6df7dc31fb5627babf1b0c246b8e26b5d7e36bdde84c3289c88eb13fbe",
+    "archivos": [
+      {
+        "nombre": "intentos.c",
+        "huella": "d7fef4aa8f86e7bb972226fa68011ad852729bbda28a540a1f3531bcdc1f5c96"
+      },
+      {
+        "nombre": "intentos.s",
+        "huella": "6770217356b934c390a08c19b90599a6034d3e3372d93da0b206c2b5c311e3d0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:17:27.498Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O1 intentos.c intentos.s -o intentos && ./intentos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cli                          señal 11, código 128, dirección (nil)\nsti                          señal 11, código 128, dirección (nil)\npopfq, bit 9 a cero          sigue, y el bit 9 vale 0x1\npopfq, bit 0 a uno           sigue, y el bit 0 vale 0x1\nlretq con cs = 0x30          señal 11, código 128, dirección (nil)\nlretq con cs = 0x33          sigue, y cs vale 0x33\nout al puerto 0x1f7          señal 11, código 128, dirección (nil)\nin del puerto 0x1f7          señal 11, código 128, dirección (nil)\nioperm del puerto 0x1f7      sigue, devuelve -1 con errno 1\nrdtsc                        sigue\nrdtsc tras pedir el bit      señal 11, código 128, dirección (nil)\nsidt                         sigue, y la tabla está en 0xffffffffffff0000\nabrir /etc/shadow            sigue, devuelve -1 con errno 13\nabrir /etc/passwd            sigue, y le han dicho que sí\npopfq, bits 12 y 13 a uno    sigue, y los bits valen 0\nsgdt                         sigue, y la tabla está en 0xfffffffffffe0000\nsldt                         sigue, y recibe 0\nstr                          sigue, y recibe 0x40\nsmsw                         sigue, y recibe 0x80050033\nabrir /etc/no-existe         sigue, devuelve -1 con errno 2\n",
+      "errores": ""
+    }
+  ]
+}

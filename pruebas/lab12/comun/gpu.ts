@@ -7,10 +7,11 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { loadavg, release, tmpdir, type } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { format, resolveConfig } from 'prettier';
 import type { EntornoDeMedicion } from '#dominio/evidencia/evidencia.ts';
 
 const CERROJO = '/tmp/estratos-gpu.lock';
@@ -73,6 +74,12 @@ export function entorno(versiones: Herramientas, opciones: string, aislamiento: 
     cargaInicial: Math.round((loadavg()[0] ?? 0) * 100) / 100,
     fecha: new Date().toISOString().slice(0, 10),
   };
+}
+
+/** Guarda en JSON con el formato del repositorio, para que volver a medir no cambie más que los datos. */
+export async function guardar(destino: URL, datos: unknown): Promise<void> {
+  const configuracion = (await resolveConfig(destino)) ?? {};
+  writeFileSync(destino, await format(JSON.stringify(datos), { ...configuracion, parser: 'json' }));
 }
 
 /** La mediana de unas repeticiones. */

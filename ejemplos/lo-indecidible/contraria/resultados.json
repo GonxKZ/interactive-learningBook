@@ -1,0 +1,38 @@
+{
+  "id": "lo-indecidible/contraria",
+  "huella": "8f5aa58911817cbbaa9ce9c21b8b523d7a7fd8c697ac155ed91b2d22279de907",
+  "huellas": {
+    "manifiesto": "206681d58b10217343c4032d8506d510553917f05f66d34db2b738cac648930e",
+    "archivos": [
+      {
+        "nombre": "contraria.c",
+        "huella": "9bd3bbd1832f0ca84180243d68934053b36fc2289ed5596b0e5eae618686e76c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:37:57.845Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 contraria.c -o contraria && ./contraria",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "límite    10: el decisor dice que no se para y se para en 12 pasos\nlímite   100: el decisor dice que no se para y se para en 102 pasos\nlímite  1000: el decisor dice que no se para y se para en 1002 pasos\nlímite 10000: el decisor dice que no se para y se para en 10002 pasos\n\nla contraria de         10      100     1000    10000\ndecisor de    10     falla    falla    falla    falla\ndecisor de   100   acierta    falla    falla    falla\ndecisor de  1000   acierta  acierta    falla    falla\ndecisor de 10000   acierta  acierta  acierta    falla\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 contraria.c -o contraria && ./contraria",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "límite    10: el decisor dice que no se para y se para en 12 pasos\nlímite   100: el decisor dice que no se para y se para en 102 pasos\nlímite  1000: el decisor dice que no se para y se para en 1002 pasos\nlímite 10000: el decisor dice que no se para y se para en 10002 pasos\n\nla contraria de         10      100     1000    10000\ndecisor de    10     falla    falla    falla    falla\ndecisor de   100   acierta    falla    falla    falla\ndecisor de  1000   acierta  acierta    falla    falla\ndecisor de 10000   acierta  acierta  acierta    falla\n",
+      "errores": ""
+    }
+  ]
+}

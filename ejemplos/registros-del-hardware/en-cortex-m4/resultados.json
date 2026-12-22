@@ -1,8 +1,8 @@
 {
   "id": "registros-del-hardware/en-cortex-m4",
-  "huella": "28fdaa7a4c471b0ac0e49d565b0ea8ff7327eefdc1fe1c1eee83b8c0845db9f8",
+  "huella": "9c9a4c1a6d97648267915447e5960fa1c9bb313e6ec4c8d51b47cc02194ff7ca",
   "huellas": {
-    "manifiesto": "e42fd8ccb356f3bb27297572e3137fc0bdca7d848308044f927e20190b9db8e6",
+    "manifiesto": "4b8310eccef9738f1f36d0a6738b6552f0c027a01c2f42d7a3f87b698b7bd1a6",
     "archivos": [
       {
         "nombre": "registros.h",
@@ -33,22 +33,15 @@
         "huella": "62ef94414e924c9733dc6a6f62973933bdf4803aff8c6fa4f5dc4524101b3b8e"
       },
       {
-        "nombre": "huellas.txt",
-        "huella": "0087a4fe843f4c2c144a7f9fefae10e4a7b1f03c05f1c6817b093b079f5c9fbb"
-      },
-      {
-        "nombre": "traza-led.txt",
-        "huella": "18a44aa5bab4c831a3f0973ea2aecd686b88e67049b9ba70a1a5b05337fa7419"
-      },
-      {
-        "nombre": "traza-esperar.txt",
-        "huella": "4f9f115ae0a8a41fc188ea3a94a3dc14fc0712a1b276b0483f3a628ac7cb4483"
+        "nombre": "trazar.py",
+        "huella": "6ecdfd0c79448d034375f5f2312b4cd8558c17988de126a7d85db445a85349a0"
       }
     ]
   },
-  "ejecutado": "2026-12-22T05:40:21.147Z",
+  "ejecutado": "2026-12-22T11:12:59.135Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "cortexm": "cortexm f712a22ceed9 (unicorn 2.1.4, capstone 5.0.9)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
     "llvm-objdump": "Ubuntu LLVM version 21.1.8"
@@ -56,15 +49,15 @@
   "pasos": [
     {
       "id": "compilar",
-      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld led.c arranque.c -o led.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld recibir.c esperar-sin.c arranque.c -o esperar-sin.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld recibir.c esperar-con.c arranque.c -o esperar-con.elf && sha256sum -c huellas.txt",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld led.c arranque.c -o led.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld recibir.c esperar-sin.c arranque.c -o esperar-sin.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld recibir.c esperar-con.c arranque.c -o esperar-con.elf",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "led.elf: OK\nesperar-sin.elf: OK\nesperar-con.elf: OK\n",
+      "salida": "",
       "errores": ""
     },
     {
       "id": "traza-led",
-      "orden": "sha256sum -c --quiet huellas.txt && cat traza-led.txt",
+      "orden": "cortexm trazar.py led",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "== led.elf: cada instrucción de main, y lo que sale por el bus\n08000008  movw   r0, #0x1018\n0800000c  movt   r0, #0x4002\n08000010  ldr    r1, [r0]              lee 0x40021018 y da 0x00000000\n08000012  mov.w  r2, #0x100\n08000016  orr    r1, r1, #0x10\n0800001a  str    r1, [r0]              escribe 0x00000010 en 0x40021018\n0800001c  movw   r1, #0x1004\n08000020  movw   r0, #0x4411\n08000024  movt   r1, #0x4001\n08000028  movt   r0, #0x4444\n0800002c  str    r0, [r1]              escribe 0x44444411 en 0x40011004\n0800002e  movs   r0, #0\n08000030  str    r2, [r1, #0xc]        escribe 0x00000100 en 0x40011010\n08000032  bx     lr\n",
@@ -72,10 +65,10 @@
     },
     {
       "id": "traza-esperar",
-      "orden": "sha256sum -c --quiet huellas.txt && cat traza-esperar.txt",
+      "orden": "cortexm trazar.py esperar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "== esperar-sin.elf: RXNE se pone a 1 cuando van 1000 instrucciones\nlecturas de USART1_SR: 1\ntras 101000 instrucciones sigue en 08000020: b #0x8000020\n\n== esperar-con.elf: RXNE se pone a 1 cuando van 1000 instrucciones\nlecturas de USART1_SR: 333\nesperar() vuelve en la instrucción 1005\n",
+      "salida": "== esperar-sin.elf: RXNE se pone a 1 cuando van 1000 instrucciones\nlecturas de USART1_SR: 1\ntras 101000 instrucciones sigue en 08000020: b #0x8000020\n\n== esperar-con.elf: RXNE se pone a 1 cuando van 1000 instrucciones\nlecturas de USART1_SR: 308\nesperar() vuelve en la instrucción 1006\n",
       "errores": ""
     },
     {

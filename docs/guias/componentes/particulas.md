@@ -84,10 +84,10 @@ Son cuatro partículas después de un paso, con la semilla 0. La huella es el SH
 | 4 | 0 | 2026 | `ab750ddf285c0af45effc95076d90c136ee07fdaf7691495beb1703c6426b212` |
 | 16 | 10 | 2026 | `4eed0e45b75b853451e4ed74e1ac148f271e8956f7eb5c8f60d19f0dbb39342b` |
 | 64 | 20 | 2026 | `b424599bc0337bca478f57242a747f36d6052875a6c3c4214c98d3fd9c91bba0` |
-| 4.096 | 100 | 2026 | `a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472` |
-| 16.384 | 100 | 2026 | `ed00f6d6784bc9cbbf54e72f40bb3d7ae24eb12314929dcc6546d0d12d79b6dd` |
+| 4096 | 100 | 2026 | `a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472` |
+| 16 384 | 100 | 2026 | `ed00f6d6784bc9cbbf54e72f40bb3d7ae24eb12314929dcc6546d0d12d79b6dd` |
 
-La de referencia es la de 4.096 partículas. Si el compilador junta multiplicación y suma, sale `0d29c14e…`.
+La de referencia es la de 4096 partículas. Si el compilador junta multiplicación y suma, sale `0d29c14e…`. A GCC hay que darle `-ffp-contract=fast` y decirle que el procesador tiene esa instrucción (`-march=znver4`). Sin `-march` no puede usarla, y sale la de referencia.
 
 ## Quién lo calcula
 
@@ -115,6 +115,45 @@ const bufer = crearBufer(crearEstadoInicial(10_000, 2026));
 avanzarBufer(bufer); // cambia el propio búfer
 particulasDelBufer(bufer);
 ```
+
+## Las versiones de CPU
+
+Están en `ejemplos/particulas/cpu/`. Cada una es un programa que cambia una sola cosa de la anterior, y todas se usan igual: `./p3 4096 100 2026`, con el número de hilos detrás en P8 y P9. Las demás no lo admiten.
+
+| Archivo | Qué cambia | Sus bits |
+|---|---|---|
+| `p0.cpp` | Todos contra todos. | Los suyos: nunca ordena, y suma los empujes en el orden en que nacieron las partículas. |
+| `p1.cpp` | Rejilla: cada partícula mira nueve celdas. | La referencia. |
+| `p1p.cpp` | Un desvío: cada partícula en su propio trozo de memoria. | Los de P1. |
+| `p2.cpp` | Lo que usa el cálculo (20 bytes) separado de lo que solo usa el dibujo (44). | Los de P1. |
+| `p3.cpp` | Un array por campo. | Los de P1. |
+| `p4.cpp` | Sin saltos: se calcula siempre, y lo que no vale se multiplica por cero. | Los de P1. |
+| `p5.cpp` | Vectorizada por el compilador, sobre las partículas de una celda. | Los de P1. |
+| `p6.cpp` | AVX-512 a mano. `p6-portable.cpp` usa `std::experimental::simd`. | Los de P1. |
+| `p7.cpp` | Bloques de dieciséis partículas. | Los de P1. |
+| `p8.cpp` | Entre varios hilos. | Los de P1, con cualquier número de hilos. |
+| `p9.cpp` | Entre varios hilos y con AVX-512. | Los de P1, con cualquier número de hilos. |
+| `p10.cpp` | Otro desvío: cada pareja se calcula una vez, y se miran cinco celdas en lugar de nueve. | Los de P1, con un hilo. |
+
+P5, P6, P7 y P9 llevan una partícula en cada carril y dejan quieta a la vecina, así que cada una suma sus empujes en el mismo orden que antes. Poner las vecinas en los carriles obligaría a sumar dieciséis números al final en otro orden, y los bits cambiarían.
+
+A cambio, casi todos los carriles van apagados. En una celda hay unas cuatro partículas, y son las que se calculan a la vez: de los dieciséis carriles, en P6 y P9 trabajan cuatro de media. En P7 son 3,4, porque una celda puede caer en dos bloques. GCC hace tres bucles para P5, de dieciséis, de ocho y de cuatro partículas, y el de dieciséis no llega a entrar: con 4096 partículas, la celda más llena de la partida tiene 11. Quien espere que P6 tarde dieciséis veces menos que P4 no lo va a ver.
+
+P4 se compila con `-fno-tree-vectorize`. Al quitar los saltos, GCC empieza a juntar cuentas en registros anchos, y no se sabría qué parte de la mejora es de cada cosa. Con la sintaxis `cuenta ? a : b` el salto no se va: GCC 15 lo vuelve a poner. En un predictor simulado (Cachegrind, 4096 partículas, 20 pasos), P3 falla 2 083 075 saltos y P4 802 637. Escrita con `?`, P4 fallaba 1 945 784.
+
+Lo que comparten está en `comun.hpp` (constantes, partida, volcado y reloj), `rejilla.hpp`, `columnas.hpp`, `avx512.hpp` y `en-paralelo.hpp`. Con `medir` como último argumento, cada programa escribe diez tiempos en nanosegundos por partícula y paso. Las diez tandas empiezan en la misma partida.
+
+## La versión de GPU
+
+`ejemplos/particulas/gpu/particulas.cu` da a cada partícula un hilo de CUDA. Cada paso tiene cinco fases: calcular la celda, ordenar por celda, reunir los datos en ese orden, buscar dónde empieza cada celda y, en la última, sumar fuerzas y mover. El orden de las vecinas es el de la CPU porque el radix sort de CUB es estable, igual que el reparto.
+
+Compilada con `--fmad=false` escribe los mismos bits que P1. Hacen falta dos cosas. La primera es que no se junten el producto y la suma. La segunda, que se conserven los números denormales, los que están pegados al cero, y eso lo hace `nvcc` si no se le pide `-ftz=true` ni `-use_fast_math`. Con las dos basta, porque los kernels solo suman, restan, multiplican y comparan, y la norma IEEE 754 fija el resultado de esas operaciones hasta el último bit.
+
+La segunda no la vigila la huella de la tabla. En las partidas normales no aparece ningún denormal, así que con `-ftz=true` sigue saliendo la misma. Quien revisó esta versión preparó noventa partidas extremas, contra la pared, fuera de la caja, muy rápidas o pegadas al cero, y con esa opción cambiaban treinta y cinco.
+
+Sin `--fmad=false`, la multiplicación y la suma se juntan en una instrucción que redondea una vez. Con 16 384 partículas y la semilla 2026, en el primer paso ya cambian 11 918, y en el paso 100 han cambiado todas. La huella de 4096 partículas sale `0d29c14e…`, la misma que da GCC con `-ffp-contract=fast -march=znver4`. Lo que va detrás de `-Xcompiler` es para la parte que corre en el procesador, que solo prepara la partida, y no cambia ningún bit.
+
+`comun.hpp` es una copia de la de CPU, y una prueba comprueba que siguen siendo iguales.
 
 ## Partículas con clase
 

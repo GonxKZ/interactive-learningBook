@@ -1,0 +1,41 @@
+{
+  "id": "procedencia-de-punteros/por-enteros",
+  "huella": "73745627b054a212cd5e401b87379de0992aae2e147d7f06c3daf05c26e10589",
+  "huellas": {
+    "manifiesto": "b32fa852d27ab56bd3eed04e2c37c9ae81b717273ab8aeec195bb5851a60f6d6",
+    "archivos": [
+      {
+        "nombre": "por-enteros.c",
+        "huella": "62f060ad8d1aec486bb397fdfbcd040230950f3c8874845a1118ea965a876c4a"
+      },
+      {
+        "nombre": "al-reves.c",
+        "huella": "9283fddc15940baface5b8e8cb3e3401c2f7d6fcd163c40e5fbea9410e55de4a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:26:36.343Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc-o2",
+      "orden": "gcc -std=c23 -O2 por-enteros.c -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "y=2 *p=11\n",
+      "errores": ""
+    },
+    {
+      "id": "niveles",
+      "orden": "for f in por-enteros al-reves; do for c in gcc clang; do for o in -O0 -O2; do $c -std=c23 $o -w $f.c -o p && echo \"$f.c, $c $o: $(./p)\"; done; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por-enteros.c, gcc -O0: no son vecinos\npor-enteros.c, gcc -O2: y=2 *p=11\npor-enteros.c, clang -O0: no son vecinos\npor-enteros.c, clang -O2: no son vecinos\nal-reves.c, gcc -O0: y=11 *p=11\nal-reves.c, gcc -O2: no son vecinos\nal-reves.c, clang -O0: y=11 *p=11\nal-reves.c, clang -O2: y=11 *p=11\n",
+      "errores": ""
+    }
+  ]
+}

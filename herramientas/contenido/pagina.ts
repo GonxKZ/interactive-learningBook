@@ -26,6 +26,7 @@ import type { Hallazgo } from '#infra/contenido/revision.ts';
 import { abrirAlcance } from '#ui/editorial/alcance.ts';
 import type { Alcance, Defecto } from '#ui/editorial/alcance.ts';
 import { aciertos } from '#ui/editorial/apuestas.ts';
+import { prepararBytes } from '#ui/editorial/bytes/preparar.ts';
 import {
   citarObra,
   clasificar,
@@ -74,6 +75,11 @@ function texto(atributos: Atributos, nombre: string): string {
 
 function textoOpcional(atributos: Atributos, nombre: string): string | undefined {
   return atributos[nombre] === undefined ? undefined : texto(atributos, nombre);
+}
+
+function numeroOTexto(atributos: Atributos, nombre: string): number | string | undefined {
+  const valor = atributos[nombre];
+  return typeof valor === 'number' ? valor : textoOpcional(atributos, nombre);
 }
 
 const enlace = (dentro: string): string => `<a>${dentro}</a>`;
@@ -183,6 +189,15 @@ export const DIBUJANTES: Readonly<Record<string, Dibujante>> = {
     elegirTrozo(await evidencia.ejemplo(idDeEjemplo(peticion.ejemplo)), peticion);
     comprobarLeyenda(peticion, vacio ? null : dentro);
     return `<figure>${dentro}</figure>`;
+  },
+  Bytes: ({ atributos, alcance }) => {
+    prepararBytes(alcance, {
+      valor: numeroOTexto(atributos, 'valor'),
+      bytes: textoOpcional(atributos, 'bytes'),
+      tipo: texto(atributos, 'tipo'),
+      orden: textoOpcional(atributos, 'orden'),
+    });
+    return '<figure></figure>';
   },
   Salida: async ({ atributos, evidencia }) => {
     const peticion = { ejemplo: texto(atributos, 'ejemplo'), paso: textoOpcional(atributos, 'paso') };

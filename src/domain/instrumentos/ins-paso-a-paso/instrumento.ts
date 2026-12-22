@@ -8,8 +8,15 @@ import type { Maquina, Zona } from './maquina.ts';
 import { aHex, comoDireccion, deHex } from './numeros.ts';
 import { examinarComun, PRIMERAS, piezasDistintas } from './piezas.ts';
 import type { Vista } from './piezas.ts';
-import { lineaEn, prepararPrograma, registrosEnJuego, zonaDeCodigo } from './programa.ts';
-import type { Programa } from './programa.ts';
+import {
+  idDeLinea,
+  lineaEn,
+  prepararPrograma,
+  registrosEnJuego,
+  renglonesDe,
+  zonaDeCodigo,
+} from './programa.ts';
+import type { Programa, Renglon } from './programa.ts';
 import { legible, relatar } from './relato.ts';
 
 /** Un registro y el número con el que empieza, escrito como lo escribiría una persona: «-1», «0x10». */
@@ -28,6 +35,8 @@ export interface Configuracion {
 export interface Estado extends Vista {
   readonly maquina: Maquina;
   readonly programa: Programa;
+  /** El número de la última línea que se ha ejecutado. */
+  readonly ultima: number | null;
 }
 
 export type Accion =
@@ -87,6 +96,30 @@ const porQueNoSigue = ({ programa, maquina }: Estado): string => {
     : 'El programa se ha acabado y ya no ejecuta nada.';
 };
 
+/** Los renglones que caben en una página: los del programa, los registros de dos en dos y el array, que ocupa tres. */
+const RENGLONES = 13;
+/**
+ * Lo que se ve del programa. Si no cabe entero, se pasa de página en las etiquetas, para que un bucle se vea sin saltos.
+ * Cuando la función ha vuelto, se queda en la página de su `ret`.
+ */
+export function aLaVista({ programa, maquina, enJuego, ultima }: Estado): readonly Renglon[] {
+  const renglones = renglonesDe(programa);
+  const delArray = maquina.zonas.some(({ id, bytes }) => id === 'v' && bytes.length > 0) ? 3 : 0;
+  const caben = RENGLONES - Math.ceil(enJuego.length / 2) - delArray;
+  const numero = lineaEn(programa, deHex(maquina.pc))?.numero ?? ultima;
+  const toca = Math.max(
+    0,
+    renglones.findIndex((renglon) => renglon.tipo === 'linea' && renglon.linea.numero === numero),
+  );
+  const etiqueta = Math.max(
+    0,
+    renglones.findLastIndex(({ tipo }, cual) => tipo === 'etiqueta' && cual <= toca),
+  );
+  const pagina = toca - ((toca - etiqueta) % caben);
+  const desde = Math.max(0, Math.min(pagina, renglones.length - caben));
+  return renglones.slice(desde, desde + caben);
+}
+
 /** El array, elemento a elemento. */
 function examinarDatos({ maquina, enJuego }: Estado, id: string): PiezaViva | null {
   const zona = maquina.zonas.find((una) => una.id === 'v');
@@ -127,8 +160,20 @@ const piezas = (estado: Estado): readonly string[] => [
   ...PRIMERAS,
   ...(examinarDatos(estado, 'v') === null ? [] : ['v']),
 ];
-const examinar = (estado: Estado, id: string): PiezaViva | null =>
-  examinarComun(estado, id) ?? examinarDatos(estado, id);
+function examinar(estado: Estado, id: string): PiezaViva | null {
+  const comun = examinarComun(estado, id);
+  if (comun === null) return examinarDatos(estado, id);
+  if (id !== 'programa') return comun;
+  const lineas = aLaVista(estado).flatMap((renglon) => (renglon.tipo === 'linea' ? [renglon.linea] : []));
+  return {
+    ...comun,
+    explicacion:
+      lineas.length === estado.programa.lineas.length
+        ? comun.explicacion
+        : `${comun.explicacion} Se ven las ${lineas.length} que rodean a la que toca.`,
+    partes: lineas.map(idDeLinea),
+  };
+}
 
 function darPaso(estado: Estado): { readonly estado: Estado; readonly sucesos: readonly Suceso[] } {
   if (seHaAcabado(estado)) {
@@ -136,7 +181,7 @@ function darPaso(estado: Estado): { readonly estado: Estado; readonly sucesos: r
   }
   const linea = lineaEn(estado.programa, deHex(estado.maquina.pc));
   const paso = ejecutar(estado.maquina);
-  const nuevo = { ...estado, maquina: paso.maquina };
+  const nuevo = { ...estado, maquina: paso.maquina, ultima: linea?.numero ?? estado.ultima };
   const siguiente = linea === null ? 0n : BigInt(linea.direccion + linea.bytes.length);
   return {
     estado: nuevo,
@@ -185,6 +230,7 @@ const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
         programa,
         registros.map(({ registro }) => registro),
       ),
+      ultima: null,
     };
   },
   reducir: (estado, accion) =>
@@ -279,7 +325,8 @@ ninguno:
     xorl  %eax, %eax
     ret
 tabla:
-    .quad suma, resta, producto, ninguno`;
+    .quad suma, resta
+    .quad producto, ninguno`;
 
 const LIBRE = `    cmpq  %rsi, %rdi
     seta  %al
@@ -403,7 +450,7 @@ export const mesaDePasoAPaso: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'saltar-por-una-tabla',
       titulo: 'Saltar por una tabla',
       invitacion:
-        'La función recibe un 2. Busca en la tabla qué dirección va a leer antes de ejecutar el salto.',
+        'La función recibe un 2. En `tabla` están, por este orden, las direcciones de `suma`, `resta`, `producto` y `ninguno`. Piensa a dónde lleva el salto antes de ejecutarlo.',
       configuracion: {
         programa: TABLA,
         registros: [

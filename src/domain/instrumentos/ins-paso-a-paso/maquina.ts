@@ -228,13 +228,13 @@ class Ejecucion {
     this.cambios.push({ tipo: 'memoria', direccion: aHex(direccion), antes, ahora: [...bytes] });
   }
 
-  leerMemoria(direccion: bigint, ancho: Ancho, porLaPila = false): bigint {
+  leerMemoria(direccion: bigint, ancho: Ancho, porLaPila: boolean): bigint {
     return this.leerBytes(direccion, ancho, porLaPila).reduce(
       (suma, byte, lugar) => suma + (BigInt(byte) << BigInt(8 * lugar)),
       0n,
     );
   }
-  escribirMemoria(direccion: bigint, ancho: Ancho, valor: bigint, porLaPila = false): void {
+  escribirMemoria(direccion: bigint, ancho: Ancho, valor: bigint, porLaPila: boolean): void {
     this.escribirBytes(
       direccion,
       Array.from({ length: ancho }, (_, lugar) => Number((valor >> BigInt(8 * lugar)) & 0xffn)),

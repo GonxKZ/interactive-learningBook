@@ -1,0 +1,14 @@
+{
+  "id": "errores-de-memoria/cabeceras",
+  "titulo": "Los ocho bytes que glibc guarda delante de cada bloque",
+  "archivos": ["cabeceras.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall cabeceras.c -o cabeceras && ./cabeceras",
+      "espera": { "clase": "exito", "salida": { "contiene": "0x25" } }
+    }
+  ],
+  "determinista": true
+}

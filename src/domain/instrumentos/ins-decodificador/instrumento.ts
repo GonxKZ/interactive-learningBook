@@ -14,7 +14,7 @@ export interface Configuracion {
 }
 
 /** Los bytes que se han leído de una vez, y lo que ha salido de ellos. */
-interface Trozo {
+export interface Trozo {
   readonly lugar: number;
   readonly largo: number;
   /** `null` si esos bytes no son ninguna instrucción que se sepa leer. */
@@ -136,7 +136,7 @@ function examinarByte(estado: Estado, lugar: number): PiezaViva | null {
     termino: 'byte',
     partes: [],
     relaciones:
-      suyo === null
+      suyo === null || !trozosALaVista(estado).includes(suyo)
         ? []
         : [
             {
@@ -146,6 +146,41 @@ function examinarByte(estado: Estado, lugar: number): PiezaViva | null {
             },
           ],
   };
+}
+
+/** Un campo de varios bytes enteros, como un número que va dentro de la instrucción. */
+export const esDeBytes = ({ bits }: Campo): boolean => bits.length > 8 && bits.length % 8 === 0;
+/**
+ * Los renglones que ocupan los campos de una instrucción. En RISC-V van todos en uno. En x86-64 cada byte tiene el suyo,
+ * y un campo de varios bytes, uno para todos.
+ */
+export function renglonesDeCampos(isa: Isa, { largo, campos }: Trozo): number {
+  if (campos.length === 0) return 0;
+  if (isa === 'riscv64') return 1;
+  if (isa === 'aarch64') return largo;
+  return campos.filter(esDeBytes).reduce((suma, { bits }) => suma - bits.length / 8 + 1, largo);
+}
+
+/** Los renglones que caben en una página debajo de los bytes. */
+export const RENGLONES = 8;
+/** Con más bytes que estos, solo se ve la lectura. */
+const POCOS_BYTES = 16;
+const seSeparan = ({ bytes }: Estado): boolean => bytes.length <= POCOS_BYTES;
+/** Los de la última instrucción leída. En RISC-V, los de todas, que se leen en columna. */
+export function camposALaVista(estado: Estado, trozo: Trozo): readonly Campo[] {
+  const { isa, trozos } = estado;
+  const toca = isa === 'riscv64' || trozo.lugar === trozos.at(-1)?.lugar;
+  const cabe = seSeparan(estado) && renglonesDeCampos(isa, trozo) < RENGLONES;
+  return toca && cabe ? trozo.campos : [];
+}
+/** Las últimas instrucciones leídas, tantas como quepan. */
+export function trozosALaVista(estado: Estado): readonly Trozo[] {
+  let quedan = RENGLONES;
+  const desde = estado.trozos.findLastIndex((trozo) => {
+    quedan -= 1 + (camposALaVista(estado, trozo).length === 0 ? 0 : renglonesDeCampos(estado.isa, trozo));
+    return quedan < 0;
+  });
+  return estado.trozos.slice(desde + 1);
 }
 
 const cuantasInstrucciones = (cuantas: number): string =>
@@ -159,14 +194,9 @@ const examinarLectura = (estado: Estado): PiezaViva => ({
   explicacion: quedanBytes(estado)
     ? `Lo siguiente empieza en el byte ${siguienteLugar(estado) + 1}.`
     : 'Ya no queda ningún byte por leer.',
-  partes: estado.trozos.map(idDeTrozo),
+  partes: trozosALaVista(estado).map(idDeTrozo),
   relaciones: [],
 });
-
-/** Hasta cuántos bytes caben en una página con los campos de cada instrucción. Con más, solo se ve la lectura. */
-const POCOS_BYTES = 16;
-export const camposALaVista = ({ bytes }: Estado, { campos }: Trozo): readonly Campo[] =>
-  bytes.length <= POCOS_BYTES ? campos : [];
 
 const examinarTrozo = (estado: Estado, trozo: Trozo): PiezaViva => ({
   id: idDeTrozo(trozo),
@@ -203,7 +233,7 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
   const trozo = estado.trozos.find((uno) => idDeTrozo(uno) === suyo);
   if (trozo === undefined || resto.length > 0) return null;
   if (deCampo === undefined) return examinarTrozo(estado, trozo);
-  const campo = camposALaVista(estado, trozo).find((uno) => uno.id === deCampo);
+  const campo = seSeparan(estado) ? trozo.campos.find((uno) => uno.id === deCampo) : undefined;
   return campo === undefined ? null : examinarCampo(trozo, campo);
 }
 
@@ -351,7 +381,7 @@ export const mesaDelDecodificador: Mesa<Configuracion, Estado, Accion, Suceso> =
     ],
     omite: [
       'Conoce las instrucciones corrientes de enteros, de memoria y de salto. De las vectoriales, las de números con coma y casi todas las del sistema dice que no las sabe leer, y eso no quiere decir que no existan.',
-      'Con más de 16 bytes dice qué instrucciones son, pero no separa sus campos.',
+      'Con más de 16 bytes dice qué instrucciones son, pero no separa sus campos. Se ven las últimas que ha leído.',
       'Cuando no entiende un byte sigue por el siguiente. Un procesador se detendría y avisaría al sistema operativo.',
     ],
     fuentes: [

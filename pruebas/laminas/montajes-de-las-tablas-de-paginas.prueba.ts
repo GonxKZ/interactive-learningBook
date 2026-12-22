@@ -64,7 +64,7 @@ describe('los montajes de las tablas de páginas', () => {
   });
 
   it('cada tabla enseña sus 512 líneas y los 64 bits de la que toca', () => {
-    const { solidos } = bajada.montaje(bajada.INICIAL);
+    const { solidos } = bajada.montaje(bajada.REPOSO);
     for (const tabla of ['pml4', 'pdpt', 'pd', 'pt']) {
       const otras = solidos.find(({ id }) => id === `${tabla}/otras`)?.copias;
       expect(otras?.cuantas.reduce((a, b) => a * b)).toBe(512);
@@ -100,7 +100,7 @@ describe('los montajes de las tablas de páginas', () => {
 
   it('en las dos entradas se levanta solo la tarjeta del paso, con sus bits', () => {
     const quietas = new Map(
-      entradas.montaje(entradas.INICIAL).solidos.map(({ id, en }) => [id, en[1]] as const),
+      entradas.montaje(entradas.REPOSO).solidos.map(({ id, en }) => [id, en[1]] as const),
     );
     for (const momento of DE_LAS_ENTRADAS) {
       const levantadas = entradas

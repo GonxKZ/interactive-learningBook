@@ -16,6 +16,12 @@
     "cargaInicial": 55.31,
     "fecha": "2026-12-22"
   },
+  "dentro": {
+    "huella": "25a2e791005c33c1dddc76a7e24da679db4fcfa3178fb298981777cf9ee4d3f0",
+    "caben": { "16": 6, "32": 6, "64": 4, "128": 2 },
+    "compartida": { "4": 2303, "8": 4502, "16": 4499 },
+    "unidades": { "float suma": 4526, "float fma": 8972, "double suma": 61, "double fma": 121 }
+  },
   "casos": [
     {
       "clave": "copia",

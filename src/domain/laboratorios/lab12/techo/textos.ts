@@ -64,7 +64,7 @@ const CABEN: Readonly<Record<Sitio, string>> = {
 };
 
 const A_LA_VEZ: Readonly<Record<Orden, string>> = {
-  disperso: 'teselas que no comparten ningún dato',
+  disperso: 'teselas repartidas por toda la matriz, que casi no comparten datos',
   filas: 'teselas de la misma fila, que comparten los datos de A',
   cuadro: 'cuadros de 6 × 6 teselas, que comparten los de A y los de B',
 };

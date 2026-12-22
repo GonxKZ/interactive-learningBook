@@ -6,7 +6,7 @@ export const JUGUETE: Maquina = {
   tejados: {
     gpu: 'GPU de juguete',
     l2: 800,
-    l1: 4000,
+    l1: { 4: 2000, 8: 4000 },
     unidades: { float: { suma: 4000, fma: 8000 }, double: { suma: 50, fma: 100 } },
   },
   momento: { mhz: 1000, memoria: 100 },

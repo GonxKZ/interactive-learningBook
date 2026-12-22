@@ -1,0 +1,561 @@
+Un semáforo da la vuelta de verde a ámbar y de ámbar a rojo cada cierto tiempo. Si algo falla se pone en avería, con el ámbar parpadeando, y al repararlo vuelve a funcionar. Alguien lo ha programado con una variable `bool` por cada cosa que puede pasar. A estas variables se las suele llamar banderas:
+
+<Codigo ejemplo="patrones-empotrados/banderas" archivo="banderas.c" region="eventos" />
+
+Cada función trata una de las cosas que ocurren. Lo pruebas con una avería en mitad de una vuelta, y la reparación llega dos ratos después:
+
+<Codigo ejemplo="patrones-empotrados/banderas" archivo="banderas.c" region="main" />
+
+<Predice
+  id="al-repararlo"
+  pregunta="¿Con qué luz vuelve a funcionar el semáforo al repararlo?"
+  ejemplo="patrones-empotrados/banderas"
+  paso="ejecutar"
+>
+  <Opcion salida="reparado    rojo">Rojo</Opcion>
+  <Opcion salida="reparado    ámbar">Ámbar</Opcion>
+  <Opcion salida="reparado    verde">Verde</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="patrones-empotrados/banderas" paso="ejecutar" />
+
+  Pasa de parpadear a verde sin avisar a nadie, con coches cruzando por la otra calle.
+
+  </Respuesta>
+</Predice>
+
+## Las banderas se contradicen entre ellas
+
+<Desarrolla tema="maquina-de-estados-como-programa" />
+
+`tiempo` no sabe que hay una avería. Durante el parpadeo siguió moviendo las otras tres banderas, que no se veían, y cuando `averia` se apagó apareció la que tocaba. El arreglo es fácil. Se añade `if (averia) return;` al principio de `tiempo` y se pone el rojo en `reparado`, sin olvidar quitar las otras dos luces.
+
+Funciona hasta la bandera siguiente. Cada función tiene que acordarse de todas las banderas, también de las que se inventen después. Con cuatro variables `bool` hay dieciséis combinaciones, y este semáforo solo puede estar de cuatro maneras. Sobran doce. Algunas no significan nada, como verde y rojo a la vez. Otras, como una avería con la verde puesta debajo, son la que acabas de ver. El programa puede caer en cualquiera sin que el compilador diga una palabra.
+
+No es cosa de principiantes. Miro Samek cuenta en su libro que Ian Horrocks probó durante una hora la calculadora que venía de ejemplo con Visual Basic y le encontró diez errores graves <F id="samek-2009-uml-statecharts-cpp-2ed" en="§2.1, p. 74 del PDF" />. Sumaba y restaba bien. Fallaba al pulsar el signo menos varias veces seguidas, porque ese botón quiere decir una cosa u otra según lo que se haya hecho antes, y lo que se había hecho antes estaba repartido en variables que cada botón consultaba a su manera.
+
+Lo que se ha hecho antes, resumido en lo mínimo para decidir lo siguiente, es el <T id="estado">estado</T> que viste en <C id="que-es-calcular">el primer capítulo</C>. Allí era un dibujo con burbujas y flechas. Aquí es una manera de programar. En lugar de cuatro banderas hay una sola variable, que dice en cuál de los cuatro estados está el semáforo, y no puede estar en dos:
+
+<Codigo ejemplo="patrones-empotrados/semaforo" archivo="semaforo.h" region="nombres" />
+
+Lo que llega de fuera (un rato que se acaba, una avería, una reparación) son los *eventos*. Una transición es a dónde se va desde un estado con un evento, y todas están en la misma función:
+
+<Codigo ejemplo="patrones-empotrados/semaforo" archivo="plana.c" region="siguiente" />
+
+Con los mismos eventos de antes y tres más, ahora vuelve en rojo:
+
+<Salida ejemplo="patrones-empotrados/semaforo" paso="con-switch" />
+
+En el estado `INTERMITENTE` no hay nada escrito para `TIEMPO`, así que no pasa nada. Nadie ha tenido que acordarse de poner un `if`. Quien quiera saber qué hace el semáforo con una avería la busca en un sitio, y quien quiera saber qué puede ocurrir en rojo, en otro. Con las banderas, las dos preguntas obligaban a leerlo todo.
+
+## La misma máquina en una tabla
+
+<Desarrolla tema="tabla-de-estados" />
+
+El `switch` es una forma de escribir una <T id="maquina-de-estados">máquina de estados</T>, y no la única. Lo que hace es buscar en qué fila y en qué columna estamos, y para eso ya existen las tablas:
+
+<Codigo ejemplo="patrones-empotrados/semaforo" archivo="tabla.c" region="tabla" />
+
+`[VERDE] = …` coloca esa fila en la posición `VERDE` del array, estén en el orden que estén. Cada una lleva lo que se ve en ese estado y, para cada evento, el estado siguiente. El programa se ha quedado en dos líneas que miran la tabla, y hace lo mismo que el otro.
+
+Valvano escribe así los semáforos en sus clases, con una estructura por estado que lleva las luces, el tiempo de espera y los estados siguientes, y todo guardado en la memoria de solo lectura <F id="valvano-2014-ebook-c10-fsm" en="§10.4, ejemplo 10.1" />. En un microcontrolador es una ventaja, porque suele haber mucha más flash que RAM. La otra ventaja se ve al repasarla. En un `switch`, un evento olvidado no deja rastro. En la tabla hay un hueco donde debería haber algo, y las doce casillas se pueden leer de una en una con quien encargó el semáforo, aunque no sepa programar. El hueco tienes que verlo tú. C rellena con ceros lo que falta al inicializar un array, y aquí el 0 es `VERDE`.
+
+La luz depende solo del estado, así que esta es una máquina de Moore. ¿Y si al estropearse tiene que mandar un aviso a la central? El aviso no es algo que se tenga mientras dura la avería. Se manda una vez, al pasar de una luz al parpadeo. Pertenece a la transición, y eso es una máquina de Mealy. En la tabla, cada casilla llevaría dos cosas:
+
+```c
+typedef struct {
+    Estado siguiente;
+    void (*accion)(void);      // qué se hace al pasar, o NULL
+} Casilla;
+```
+
+Las dos clases pueden hacer lo mismo, pero no cuestan igual en cada caso <F id="valvano-2014-ebook-c10-fsm" en="§10.4" />. En la práctica se mezclan. Lo que dura mientras se está en un estado se pone en el estado, y lo que ocurre una vez, en el paso.
+
+## La avería, escrita una vez por fila
+
+<Desarrolla tema="cuando-la-tabla-crece" />
+
+Mira la columna `AVERIA`. Las cuatro casillas dicen `INTERMITENTE`. El semáforo tiene una sola regla para las averías, que es «estés como estés, parpadea», y la tabla obliga a repetirla en cada estado. Con cuatro no molesta.
+
+<Predice id="modo-noche" pregunta="El ayuntamiento pide un modo de noche. Al anochecer, desde cualquier luz, el ámbar parpadea; al amanecer se vuelve a rojo. De noche también puede haber averías. ¿Cuántas transiciones nuevas hay que escribir en el switch?">
+  <Opcion>2</Opcion>
+  <Opcion>4</Opcion>
+  <Opcion correcta>5</Opcion>
+  <Respuesta>
+  «Anochece» desde cada una de las tres luces, «amanece» desde la noche y «avería» desde la noche. La que se suele olvidar es la última. El semáforo iría bien hasta la primera avería nocturna.
+
+  Aprovechar `INTERMITENTE` no vale, aunque la luz sea la misma. Un semáforo averiado volvería a funcionar solo al amanecer. Son dos estados porque hacen cosas distintas con lo que llega.
+  </Respuesta>
+</Predice>
+
+El semáforo tenía 7 transiciones escritas y ahora tiene 12. Cada estado nuevo tiene que repetir las reglas generales, y cada regla general nueva hay que repetirla en todos los estados. Con $n$ estados y $k$ reglas que valen para todos son $n \times k$ líneas que dicen $k$ cosas. Samek lo llama explosión de estados, y su queja es que la máquina crece mucho más deprisa que el comportamiento que describe <F id="samek-2009-uml-statecharts-cpp-2ed" en="§2.3, p. 85 del PDF" />.
+
+El problema de repetir una regla veinte veces no es teclearla. Un día cambia, alguien la corrige en diecinueve sitios, y el que falta aparece meses después.
+
+## Un estado que contiene a otros
+
+<Desarrolla tema="maquina-jerarquica" />
+
+En la conversación nadie repite. Se dice «si está funcionando y hay una avería, parpadea», y «funcionando» quiere decir verde, ámbar o rojo. Es un estado que contiene a otros tres. David Harel llevó esa idea al dibujo en los años ochenta, metiendo unas burbujas dentro de otras <F id="samek-2009-uml-statecharts-cpp-2ed" en="§2.3, p. 86 del PDF" />.
+
+Cuando el semáforo está en verde, está también en «funcionando». Por cada evento se pregunta primero al estado de más adentro. Si no tiene nada escrito para él, se pregunta al que lo contiene, y así hasta que alguno lo trata o ya no queda nadie. Una máquina que funciona así es una <Define id="maquina-de-estados-jerarquica">máquina de estados jerárquica</Define>.
+
+El dibujo de Harel no dice cómo se programa. Hay herramientas grandes que sacan el código del dibujo, y mucha gente cree que hacen falta. El libro de <Hito id="ms-2009-samek-embedded-statecharts">Miro Samek</Hito> enseña a escribirlo a mano en C y C++ para aparatos pequeños <F id="samek-2009-uml-statecharts-cpp-2ed" en="p. 56 del PDF" />. Nuestra versión es más corta que la suya y sigue la misma idea. Cada estado es una estructura que apunta a la que lo contiene:
+
+<Codigo ejemplo="patrones-empotrados/jerarquia" archivo="motor.h" region="estado" />
+
+`tratar` es un puntero a función. Recibe el evento y devuelve el estado al que hay que ir, o `NULL` si no es cosa suya. Buscar quién lo trata es subir por `madre`:
+
+<Codigo ejemplo="patrones-empotrados/jerarquia" archivo="motor.c" region="procesar" />
+
+Y las reglas del semáforo se quedan en cinco:
+
+<Codigo ejemplo="patrones-empotrados/jerarquia" archivo="semaforo.c" region="estados" />
+
+Los otros dos campos, `entrar` y `salir`, son lo que se hace al llegar a un estado y al dejarlo. La luz verde se enciende al entrar en «verde» y se apaga al salir, se vaya a donde se vaya. Es otra cosa que se escribe una vez. Con las acciones en las transiciones, cada flecha que saliera de «verde» tendría que apagarla.
+
+«Funcionando» también tiene las suyas. Al entrar arranca el reloj que va marcando los ratos, y al salir lo para.
+
+<Predice id="orden-de-salida" pregunta="El semáforo está en verde y llega una avería. ¿En qué orden se hacen las cosas?">
+  <Opcion>Para el reloj, apaga la verde, pone el ámbar a parpadear</Opcion>
+  <Opcion correcta>Apaga la verde, para el reloj, pone el ámbar a parpadear</Opcion>
+  <Opcion>Pone el ámbar a parpadear, apaga la verde, para el reloj</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="patrones-empotrados/jerarquia" paso="ejecutar" />
+
+  Se sale de dentro afuera y se entra de fuera adentro, como en las habitaciones de una casa. Para salir de la cocina a la calle pasas antes por el pasillo.
+
+  </Respuesta>
+</Predice>
+
+En la lámina puedes seguir esa misma avería, desde que llega hasta que el ámbar parpadea:
+
+<Lamina id="lam-maquina-jerarquica" recorrido="una-averia-en-verde" />
+
+La función que hace el cambio busca primero hasta dónde hay que salir, que es el primer estado que contenga también al destino:
+
+<Codigo ejemplo="patrones-empotrados/jerarquia" archivo="motor.c" region="ir" />
+
+`bajar` se llama a sí misma con el estado de fuera antes de entrar en el suyo, y así entra en orden. Y si el destino contiene a otros, hay que saber por cuál se empieza. Eso dice el campo `inicial`. Al reparar la avería se va a «funcionando», que empieza por «rojo», y ninguna luz ha tenido que saber cuál es la segura.
+
+## Cinco transiciones hacen lo que hacían siete
+
+<Desarrolla tema="un-semaforo-con-averia" />
+
+La versión plana tiene tres transiciones para la vuelta, tres para la avería (una por luz) y una para la reparación. Son siete. En la jerárquica, la avería se escribe una vez, en «funcionando», y son cinco. ¿Seguro que hacen lo mismo? Aquí están las dos con los mismos eventos. La versión plana la saca el instrumento a partir de la otra, preguntando a cada luz qué acabaría haciendo con cada evento:
+
+<Instrumento id="ins-maquina-de-estados-jerarquica" escena="averia" />
+
+Eso se puede hacer con cualquier máquina jerárquica, y por eso no permite nada que antes no se pudiera. Lo que cambia es cuántas veces se dice cada cosa. La diferencia crece con la máquina. Con el modo de noche eran 12 transiciones planas. En la jerárquica, «noche» se pone al lado de «funcionando» y los dos se meten en otro estado, «encendido». La avería se escribe una sola vez. Busca dónde:
+
+<Instrumento id="ins-maquina-de-estados-jerarquica" escena="noche" />
+
+Son siete transiciones, y la avería de noche no la ha escrito nadie.
+
+Queda un cabo suelto, y lo tienen las dos versiones. Si la avería llega de noche, al repararla el semáforo vuelve a «funcionando» y se pasa el resto de la noche dando vueltas, porque «averiado» no recuerda de dónde venía. Haría falta que lo recordase, y de eso trata el segundo ejercicio.
+
+Cuesta algo a cambio. Cada evento puede preguntar a varios estados antes de encontrar quien lo trate, y el código que sube, sale y entra ocupa sitio. En el sistema de Samek son unos 600 bytes en un Cortex-M3, frente a unos 120 de la versión plana, y se pagan una vez para todas las máquinas del programa <F id="samek-2009-uml-statecharts-cpp-2ed" en="§4.1, p. 166 del PDF" />. Un semáforo de cuatro estados no los necesita. Con treinta, sale barato.
+
+También se puede abusar. Un estado que contiene a otros se justifica cuando comparten alguna regla. Si solo sirve para agrupar, es una caja más que hay que atravesar al leer.
+
+## Un evento cada vez, y entero
+
+<Desarrolla tema="ejecutar-hasta-completar" />
+
+A este semáforo le han puesto un sensor que nota si la bombilla está fundida. Se comprueba al encenderla, así que la acción de entrar en «rojo» puede descubrir una avería:
+
+<Codigo ejemplo="patrones-empotrados/jerarquia" archivo="bombilla.c" region="rojo" />
+
+Lo natural es que `avisar` llame a `procesar`, que es la función que trata los eventos. Se acaba el rato de la verde, se entra en «rojo» y la roja está fundida.
+
+<Predice
+  id="evento-dentro"
+  pregunta="`avisar` llama directamente a `procesar(AVERIA)`. Al terminar, ¿en qué estado cree el programa que está?"
+  ejemplo="patrones-empotrados/jerarquia"
+  paso="de-golpe"
+>
+  <Opcion salida="el programa cree que está en averiado">Averiado</Opcion>
+  <Opcion salida="el programa cree que está en rojo">Rojo</Opcion>
+  <Opcion salida="el programa cree que está en verde">Verde</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="patrones-empotrados/jerarquia" paso="de-golpe" />
+
+  La verde se ha apagado dos veces, la roja ninguna y el ámbar parpadea. El reloj está parado, y como el programa cree que está en rojo, nadie lo va a arrancar. Un «reparado» tampoco lo saca de ahí, porque en rojo no quiere decir nada.
+
+  </Respuesta>
+</Predice>
+
+La segunda llamada empezó cuando la primera estaba a medias. Se había salido de «verde» y todavía no se había apuntado que estábamos en «rojo», así que para la máquina seguíamos en «verde», y salió de ahí otra vez. Al acabar la de dentro, la de fuera siguió por donde iba y apuntó «rojo» encima.
+
+Entre que se sale de un estado y se entra en otro, la máquina no está en ningún sitio, y no hay respuesta buena para un evento que llegue entonces. Lo que se hace es que no llegue. `avisar` lo deja en una cola, y de la cola se saca uno solo cuando se ha acabado con el anterior:
+
+<Codigo ejemplo="patrones-empotrados/jerarquia" archivo="bombilla.c" region="avisar" />
+
+<Salida ejemplo="patrones-empotrados/jerarquia" paso="por-cola" />
+
+Ahora la roja se enciende, se descubre que está fundida, se acaba de entrar en «rojo» y solo entonces se atiende la avería, desde un sitio conocido. Atender cada evento entero antes de empezar otro se llama <Define id="ejecucion-hasta-completar">ejecución hasta completar</Define>, y según Samek todas las formas de definir máquinas de estados lo dan por supuesto <F id="samek-2009-uml-statecharts-cpp-2ed" en="§2.2.8, p. 84 y 85 del PDF" />.
+
+Trae un regalo. Mientras se trata un evento, nadie más toca los datos de esa máquina, porque para tocarlos hay que mandarle otro evento y ese espera su turno. Las <T id="condicion-de-carrera" adelanto="un error que solo aparece si dos partes del programa se cruzan en el momento justo">carreras</T> dentro de la máquina desaparecen sin un solo <T id="mutex" adelanto="una ficha única que hay que tener para usar algo compartido y que se devuelve al acabar">mutex</T>.
+
+Y tiene un precio. Un evento urgente espera a que se acabe el que haya. Si alguno tarda 50 ms, a cualquiera le puede tocar esperar 50 ms. Las acciones tienen que ser cortas, y una espera dentro de una acción está prohibida.
+
+## «No nos llames, ya te llamaremos»
+
+<Desarrolla tema="principio-de-hollywood" />
+
+Prohibir las esperas cambia la forma del programa entero. Una tarea de <C id="rtos-por-dentro">un RTOS</C> se escribe como se cuenta. Espera a que pulsen el botón, enciende, duerme un rato, apaga. Mientras duerme, el punto por el que va y sus variables están en su pila. El programa manda, y llama a la biblioteca cuando necesita algo.
+
+En un programa dirigido por eventos es al revés. Hay un bucle que no escribes tú, que espera por todos y llama a tu función cuando hay algo para ella. Tu función hace lo suyo y vuelve enseguida. Se le suele llamar el principio de Hollywood, por lo que se les dice a los actores al salir de una prueba, «Don't call us, we'll call you» <F id="samek-2009-uml-statecharts-cpp-2ed" en="introducción, p. 14 del PDF" />. Al código que lleva el bucle y te llama se le dice *marco* (*framework*), y al que llamas tú, biblioteca.
+
+De ahí sale por qué estos programas necesitan máquinas de estados. Al volver de tu función se pierde lo que hubiera en la pila. Nada recuerda por dónde ibas, salvo lo que hayas dejado apuntado en una variable que sobreviva, y ese apunte es el estado. Lo que la tarea guardaba sin darse cuenta, aquí se escribe a propósito y con nombre.
+
+Ganas dos cosas. El bucle espera a la vez todo lo que pueda pasar, y una tarea dormida suele esperar una sola cosa. Y no hace falta una pila por actividad, que en un chip con 8 KiB de RAM se nota.
+
+## El tiempo también es un evento
+
+<Desarrolla tema="tiempo-como-evento" />
+
+Si no se puede dormir, ¿cómo se espera 20 ms? Se pide que te avisen. Cada máquina tiene un despertador que se pone con `despertar_en(quien, ms)`, y cuando suena llega un evento `TIEMPO` como cualquier otro.
+
+<Codigo ejemplo="patrones-empotrados/objetos" archivo="marco.c" region="despertador" />
+
+Hay un caso en el que se ve muy bien, y está en casi cualquier aparato. Un botón es un trozo de metal que choca con otro, y al chocar rebota. Durante unos milisegundos el contacto se abre y se cierra varias veces, y un procesador es bastante rápido para verlas todas. Este programa enciende y apaga una luz con cada pulsación:
+
+<Codigo ejemplo="patrones-empotrados/objetos" archivo="boton.c" region="boton" />
+
+Un *flanco* es un cambio en el cable, de 0 a 1 o de 1 a 0.
+
+<Predice
+  id="rebotes"
+  pregunta="El cable empieza suelto y cambia en los milisegundos 100, 101, 103, 104, 107, 350, 352, 353, 900, 902, 905 y 1100. ¿Cuántas veces cambia la luz?"
+  ejemplo="patrones-empotrados/objetos"
+  paso="boton"
+>
+  <Opcion salida=" 925 ms  la luz está apagada">2</Opcion>
+  <Opcion salida="1100 ms  la luz está encendida">4</Opcion>
+  <Opcion salida=" 101 ms  la luz está apagada">12</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="patrones-empotrados/objetos" paso="boton" />
+
+  Los doce cambios son dos pulsaciones completas, y soltar no cuenta. La luz cambia por primera vez en el 127, 20 ms después del último rebote, que fue en el 107.
+
+  </Respuesta>
+</Predice>
+
+Cada flanco vuelve a poner el despertador en 20 ms. Mientras el metal rebota no llega a sonar, porque siempre hay otro flanco antes. Cuando el cable lleva 20 ms quieto, suena, y solo entonces se da por bueno cómo ha quedado. Al soltar el botón también rebota, y tampoco se nota.
+
+Eso lo dice el último flanco, que lo trae en `dato`. Parece más fácil mirar el cable al sonar el despertador, pero el aviso pasa por la cola, y cuando se atiende el cable puede haberse movido otra vez. Con cambios en los milisegundos 100, 101, 121 y 122, un programa que lo mirase daría por buena una pulsación de 1 ms.
+
+Hay un descuido parecido. Volver a poner el despertador no retira un `TIEMPO` que ya esté en la cola. Aquí no puede pasar, porque la cola se vacía cada milisegundo. Donde pueda, el objeto tiene que apuntar para qué hora pidió el aviso y no hacer caso de los que lleguen antes.
+
+Un aviso que solo salta si nadie lo retrasa a tiempo sirve para más cosas. Dale la vuelta y tienes un guardián. Pones el despertador en 100 ms, lo retrasas cada vez que una tarea da señales de vida, y si llega a sonar es que algo se ha parado. Samek habla de ir haciéndole cosquillas (*tickled*) para que no salte <F id="samek-2009-uml-statecharts-cpp-2ed" en="§6.6.1, p. 305 del PDF" />. Pero este lo lleva el propio programa, y si el programa entero se atasca, el aviso se queda en la cola y nadie lo atiende. Un poco más abajo hay uno que no depende de él.
+
+## La interrupción deja un recado y se va
+
+<Desarrolla tema="eventos-desde-interrupciones" />
+
+¿De dónde salen los flancos? De una <T id="interrupcion">interrupción</T>. En el programa del botón, esto es todo lo que hace:
+
+<Codigo ejemplo="patrones-empotrados/objetos" archivo="boton.c" region="main" resalta="12" />
+
+Deja en la cola del botón un `FLANCO`, que lleva apuntado cómo ha quedado el cable, y vuelve. No mira si es un rebote, ni enciende la luz, ni llama a `tratar_boton`. Ya sabes por <C id="interrupciones">Que el hardware te avise</C> que un <T id="manejador-de-interrupcion">manejador</T> tiene que ser corto porque los demás esperan. Ahora hay otra razón. Una interrupción puede entrar en mitad de `tratar_boton`, y si llamara a esa misma función empezaría un evento con otro a medias. Sería lo de la bombilla, pero una vez cada muchas horas <F id="samek-2009-uml-statecharts-cpp-2ed" en="§4.7.9, p. 213 del PDF" />.
+
+Dejar un evento es copiar unos bytes y sumar uno:
+
+<Codigo ejemplo="patrones-empotrados/objetos" archivo="marco.c" region="publicar" />
+
+La cola es un array que se recorre en círculo. Al llegar al final se vuelve al principio, y de eso se encarga el resto de dividir por `SITIOS`. En un chip, meter en la cola y sacar de ella se hace con las interrupciones cerradas, porque la interrupción mete, el bucle saca y los dos cambian `hay`. Son unas pocas instrucciones cada vez, y el programa no necesita más <T id="seccion-critica">secciones críticas</T>.
+
+Si la cola se llena hay que decidir algo. Aquí se dice y se tira el evento. En un aparato, una cola llena suele querer decir que se ha calculado mal, y es mejor enterarse en las pruebas que perder avisos en silencio. Ese `printf` vale porque estamos en un ordenador. En una placa lo ejecutaría la interrupción, que no puede entretenerse tanto. Lo normal es sumar uno a un contador y mirarlo después.
+
+## Máquinas que solo se hablan por recados
+
+<Desarrolla tema="objetos-activos" />
+
+El botón y la luz son dos máquinas. El botón no enciende la luz, le manda un `PULSADO`, y no sabe si hay una bombilla, un relé o nadie. Cada una tiene lo mismo:
+
+<Codigo ejemplo="patrones-empotrados/objetos" archivo="marco.h" region="objeto" />
+
+Unos datos que nadie más toca, una cola, una función que trata los eventos de uno en uno y alguien que la llama. A eso se le llama <Define id="objeto-activo">objeto activo</Define> <F id="samek-2009-uml-statecharts-cpp-2ed" en="introducción, p. 15 del PDF" />. *Activo*, porque nadie lo llama por su nombre y espera la respuesta, como a un objeto corriente. Se le deja un recado y se sigue.
+
+Falta quién lo llama. Con esto basta:
+
+<Codigo ejemplo="patrones-empotrados/objetos" archivo="marco.c" region="atender" />
+
+Busca el objeto más urgente que tenga algo en la cola, le da un evento y vuelve a mirar. Samek llama *vanilla* a este repartidor, y dice que da la talla en una cantidad sorprendente de aplicaciones <F id="samek-2009-uml-statecharts-cpp-2ed" en="§1.8.1, p. 65 y 66 del PDF" />. Es un <T id="superbucle">superbucle</T>, pero no da vueltas preguntando a todos si les toca. Atiende a quien tiene algo y siempre empieza por el más urgente.
+
+El más urgente espera, como mucho, a que se acabe el evento que esté a medias, o sea, lo que dure el más largo. Los demás esperan eso y todo lo que se les vaya poniendo por delante, como en las cuentas del capítulo anterior. Si es demasiado, cada objeto puede ir en una tarea de un RTOS con su prioridad, y entonces el urgente interrumpe al otro a mitad. Sus máquinas ni se enteran, porque ninguna toca lo de la otra. El código de los objetos no cambia.
+
+Vuelve por un momento a <C id="tiempo-real">la Pathfinder</C>. `bc_dist` y `meteo` ya se pasaban los datos por una cola, una tubería de VxWorks. El mutex estaba dentro, en la parte de VxWorks que espera a que llegue algo por ella, y la <T id="inversion-de-prioridades">inversión de prioridades</T> salió de ahí, de un código que el equipo no había escrito <F id="reeves-1997-mars-pathfinder-jpl" en="«The failure»" />. Repartir el programa en objetos quita los mutex que pondrías tú. Queda proteger la cola, y por eso aquí se hace con las interrupciones cerradas y en unas pocas instrucciones. A mitad de ellas no puede entrar nadie.
+
+Tampoco es la solución a todo. Quien manda un recado no sabe cuándo lo leerán, y si necesita la respuesta para seguir, tiene que partir su trabajo en dos y recordar en su estado que la está esperando. Y dos objetos que se esperan el uno al otro se quedan parados igual que dos tareas.
+
+## Las partículas, en tres objetos
+
+<Desarrolla tema="particulas-con-objetos-activos" />
+
+La simulación de partículas en un aparato de mano tiene tres cosas que hacer. Leer un sensor de inclinación, mover las partículas hacia ese lado y mandar por radio dónde está la primera. Una es corta y frecuente, otra es larga y la tercera se pasa la vida esperando. En esta lámina está cada una con su cola, lo que se mandan y las interrupciones que las despiertan:
+
+<Lamina id="lam-objetos-activos" recorrido="una-inclinacion" />
+
+Los nombres de los eventos cuentan ya casi todo el programa:
+
+<Codigo ejemplo="patrones-empotrados/objetos" archivo="particulas.c" region="eventos" />
+
+El sensor pone en marcha una medida y no la espera. Cuando el circuito acaba, una interrupción le deja un `CONVERTIDO` con el número, y él se lo pasa al integrador:
+
+<Codigo ejemplo="patrones-empotrados/objetos" archivo="particulas.c" region="sensor" />
+
+El integrador es el dueño de las posiciones. Nadie más las lee ni las escribe, y por eso no hay que protegerlas. Cada dos pasos manda una `FOTO` con la copia de un número, así que da igual que un instante después la partícula ya esté en otro sitio:
+
+<Codigo ejemplo="patrones-empotrados/objetos" archivo="particulas.c" region="integrador" />
+
+La radio manda letra a letra, y entre letra y letra no hace nada. Tiene dos estados y necesita los dos, porque una `FOTO` quiere decir cosas distintas según esté libre o a medias de otra:
+
+<Codigo ejemplo="patrones-empotrados/objetos" archivo="particulas.c" region="radio" />
+
+<Salida ejemplo="patrones-empotrados/objetos" paso="particulas" />
+
+Cada envío dura 12 ms y sale uno cada 40, así que nunca se encuentra ocupada. Con veinte letras en vez de cuatro tardaría 60 ms, no daría tiempo y tiraría una foto de cada dos, y el integrador no se enteraría. Decidir qué se tira es de la radio, que es quien sabe lo que tarda.
+
+Casi todo lo que recuerdan la radio y el integrador está en variables `static` dentro de su función, donde ningún otro objeto puede tocarlo ni queriendo. Las posiciones y las velocidades están fuera solo para que `main` enseñe las primeras al final. `conversion` y `por_salir` también, porque hacen de registros del circuito, y esos los tocan el objeto y la interrupción.
+
+## El perro guardián solo ve si alguien lo toca
+
+<Desarrolla tema="perro-guardian" />
+
+Queda el día en que todo falla. Un error que no salió en las pruebas deja el programa dando vueltas en un bucle, y el aparato está en lo alto de un poste. Para eso los microcontroladores traen un <Define id="perro-guardian">perro guardián</Define>, un contador que baja solo, aparte del programa, y que reinicia el chip si llega a cero. El programa tiene que recargarlo cada cierto tiempo. Mientras lo haga, el perro no ladra.
+
+Recargarlo suele ser tocar un registro, y en <C id="registros-del-hardware">Hablar con el hardware</C> viste lo que Eide y Regehr descubrieron en 2008 con una función de una línea, `WATCHDOG = WATCHDOG`. Algunos compiladores la dejaban vacía aunque la variable fuera `volatile`, y el aparato se reiniciaba una y otra vez <F id="eide-regehr-2008-volatiles-miscompiled" en="§1, p. 1 y 2" />. El Clang de ahora la compila bien. Sin <T id="volatile">`volatile`</T> la quita entera, y ahí hace lo que debe:
+
+<Salida ejemplo="patrones-empotrados/recarga" paso="desensamblar" />
+
+¿Desde dónde se recarga? Parece un detalle, y decide si el perro sirve de algo. Este programa prueba tres formas en un aparato con un motor, una radio y una tarea que va la última. A los 500 ms se estropea algo. En la primera avería, el motor entra en un bucle sin fin. En la segunda, la radio se queda esperando para siempre un aviso que se ha perdido, y las demás siguen como si nada:
+
+<Codigo ejemplo="patrones-empotrados/perro" archivo="perro.c" region="tareas" />
+
+<Predice id="quien-recarga" pregunta="El perro aguanta 100 ms. ¿Qué forma de recargarlo se da cuenta de las dos averías?">
+  <Opcion>Recargarlo en la interrupción del tic, que entra cada milisegundo</Opcion>
+  <Opcion>Recargarlo en la tarea menos urgente, que solo corre si las demás la dejan</Opcion>
+  <Opcion correcta>Recargarlo solo cuando todas las tareas han dado parte</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="patrones-empotrados/perro" paso="ejecutar" />
+
+  La interrupción del tic entra aunque el motor esté atascado, así que recarga puntualmente un aparato muerto. La tarea menos urgente se queda sin correr con el bucle, y eso sí lo nota. Con la radio dormida corre igual y no ve nada raro.
+
+  </Respuesta>
+</Predice>
+
+En la tercera, cada tarea apunta que ha hecho su trabajo. La última recarga solo si han apuntado todas, y borra los apuntes para la ronda siguiente. Lo que se apunta es que se ha terminado algo útil. Un «estoy viva» puesto al principio de la función lo diría también una tarea que no avanza.
+
+En la Pathfinder, eso lo hacía `bc_sched`. Mike Jones contó que un perro guardián notó la avería <F id="jones-1997-mars-pathfinder" en="párrafo 7" />, y Reeves, que en cada ronda una tarea comprobaba si la otra había acabado su reparto <F id="reeves-1997-mars-pathfinder-jpl" en="«The software architecture»" />. Lo segundo ve mucho más. El procesador de la sonda trabajaba sin parar, y un perro recargado desde el tic no habría visto nada raro.
+
+Reiniciar no arregla el fallo. Deja el aparato en un punto conocido y le da otra oportunidad, y conviene que al arrancar quede escrito por qué se ha reiniciado. Los chips suelen tener un bit para eso. Un aparato que se reinicia una vez al día y nadie lo sabe parece que funciona.
+
+## Las partes de C que un coche no usa
+
+<Desarrolla tema="misra-c" />
+
+En C se puede escribir `if (averia = true)`, que no pregunta nada y enciende la avería. Se puede usar una variable sin haberle dado valor, o sumar hasta desbordar un entero con signo, y la norma no dice qué pasa entonces. En un programa que frena un coche, alguien tiene que haber decidido antes qué cosas no se escriben.
+
+Para eso hay una lista de reglas que en 1998 publicó la Motor Industry Software Reliability Association, una asociación de la industria del automóvil. Se conocen como <Define id="misra-c">MISRA C</Define>. Samek dice que su código cumple el 98 % de aquella versión, y que lo comprueba con un programa que analiza el código sin ejecutarlo <F id="samek-2009-uml-statecharts-cpp-2ed" en="§7.1.1, p. 322 del PDF" />.
+
+Aquí tengo que parar. El texto de las reglas no está entre las fuentes de este libro, y no voy a contar lo que dicen como si lo hubiera leído. Por el libro de Samek se sabe de dónde salen, para qué son y que hay herramientas que las comprueban. Si algún día trabajas en algo que las exija, pide el documento y léelo.
+
+La idea se puede aprovechar sin conocer las reglas, porque tu compilador ya trae una lista parecida. `-Wall` y `-Wextra` avisan del `=` dentro de un `if` y de muchas variables sin valor. También de un `switch` en el que falta un estado entero, siempre que no lleve `default`. El de `plana.c` lo lleva, y por eso ahí no dirían nada. Con `-Werror` un aviso impide que el programa se construya. Todos los programas de este capítulo se compilan con las dos primeras.
+
+Y el 98 % también dice algo. Cumplir una lista no es lo mismo que funcionar. El semáforo de las banderas no tiene ni un aviso.
+
+## Doce casos, y se prueban todos
+
+<Desarrolla tema="probar-sin-placa" />
+
+`siguiente` recibe un estado y un evento, y devuelve otro estado. No toca ninguna pata, no espera, no mira el reloj. Se puede ejecutar en tu ordenador, y se puede ejecutar mil veces por segundo. Con cuatro estados y tres eventos hay doce casos, así que no hace falta elegir cuáles probar:
+
+<Codigo ejemplo="patrones-empotrados/semaforo" archivo="probar.c" region="probar" />
+
+`vale` no repite la tabla. Dice lo que cualquier semáforo tiene que cumplir, esté escrito como esté. Una avería lleva siempre al parpadeo, del parpadeo solo se sale al rojo, un «reparado» sin avería no cambia nada y al verde solo se llega desde el rojo. La tabla pasa los doce:
+
+<Salida ejemplo="patrones-empotrados/semaforo" paso="probar" />
+
+Doce casos y ningún fallo quiere decir que cumple lo que hemos escrito en `vale`, y nada más. Un semáforo que pasara del verde al rojo sin ámbar también los pasaría, porque esa regla no la hemos escrito.
+
+Esta otra versión la ha escrito alguien con prisa, y en una demostración nadie le notaría nada:
+
+<Codigo ejemplo="patrones-empotrados/semaforo" archivo="con-prisas.c" region="siguiente" />
+
+<Predice
+  id="con-prisas"
+  pregunta="¿Cuántos de los doce casos fallan?"
+  ejemplo="patrones-empotrados/semaforo"
+  paso="probar-con-prisas"
+>
+  <Opcion salida="12 casos, 2 fallos">2</Opcion>
+  <Opcion salida="12 casos, 3 fallos">3</Opcion>
+  <Opcion salida="12 casos, 4 fallos">4</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="patrones-empotrados/semaforo" paso="probar-con-prisas" />
+
+  Dos se encuentran leyendo despacio. A los otros dos, un «reparado» sin que haya avería, cuesta más llegar. Basta un botón pulsado de más en la caja de control, y el semáforo se pone en verde cuando no le toca.
+
+  </Respuesta>
+</Predice>
+
+Esa es la otra razón para separar la decisión de lo que se hace con ella. La máquina se prueba entera en la mesa. Lo que queda para la placa es poco, que la pata sea la que es, que la luz se encienda y que los tiempos salgan. Si la máquina recuerda además números, como el contador de letras de la radio, los casos ya no son doce. Entonces se le mandan miles de eventos al azar y se comprueba después de cada uno que se sigue cumpliendo lo que no puede fallar. El instrumento de este capítulo está probado así. A máquinas inventadas al azar se les mandan eventos al azar, y la versión plana tiene que acabar siempre en el mismo sitio que la otra.
+
+## Dónde volverás a encontrarte esto
+
+<Desarrolla tema="parientes-de-otros-ambitos" />
+
+Nada de lo anterior es solo para aparatos. El personaje de un videojuego está quieto, corre, salta o cae, y lo que hace un botón depende de cuál de las cuatro. Quien lo programa con banderas acaba con un personaje que salta en el aire, y es el error del semáforo con otra ropa. En <C id="patrones-de-juegos">el volumen 7</C> verás sus máquinas, que además suelen repartir el tiempo entre cientos de personajes.
+
+Cambia las colas del bucle por colas entre hilos, o entre ordenadores, y los objetos activos son los de <C id="patrones-de-concurrencia">los patrones de concurrencia</C>. La regla sigue siendo la misma, que cada dato tenga un dueño y que los demás se lo pidan. Y un programa con ventanas es dirigido por eventos de arriba abajo. La calculadora de Horrocks lo era, y lo que le faltaba era el estado.
+
+Con este capítulo termina el volumen. Empezó con un interruptor y ha llegado a un aparato que atiende varias cosas a la vez, llega a tiempo y se levanta solo cuando se cae. Lo ha hecho con un pacto. Todas las tareas ven la misma memoria, y se confía en que ninguna toque lo de las demás. Algún chip lleva un circuito que vigila unos trozos, como viste en <C id="sin-sistema-operativo" />, y poco más. En tu ordenador hay programas de gente que no se conoce y que no ha pactado nada. El volumen siguiente trata de lo que hace falta para que convivan.
+
+## Ejercicios
+
+<Ejercicio id="aplanar-la-lavadora" titulo="Aplanar una lavadora" tipo="lapiz">
+
+Una lavadora tiene dos estados que contienen a otros. «Lavando» contiene a «llenando», «girando» y «vaciando», y empieza por «llenando». «Detenida» contiene a «en pausa» y «puerta abierta», y empieza por «en pausa». No termina nunca de lavar, pero para lo que vamos a hacer da igual. Sus transiciones son estas:
+
+| Desde | Evento | Hacia |
+|---|---|---|
+| llenando | lleno | girando |
+| girando | tiempo | vaciando |
+| vaciando | vacío | llenando |
+| lavando | pausa | detenida |
+| en pausa | abrir | puerta abierta |
+| puerta abierta | cerrar | en pausa |
+| detenida | seguir | lavando |
+
+1. Escribe la máquina plana, con los cinco estados de dentro. ¿Cuántas transiciones tiene?
+2. Al verlas todas juntas, hay una que no debería estar. ¿Cuál?
+3. Arréglalo en la máquina jerárquica con una sola transición más.
+
+<Pista>
+
+Para cada uno de los cinco estados y cada evento, pregunta como lo haría la máquina, primero a él y después al que lo contiene. Si no lo trata ninguno, no se escribe nada.
+
+</Pista>
+
+<Pista>
+
+Para la tercera, recuerda a quién se le pregunta primero.
+
+</Pista>
+
+<Solucion>
+
+1. Diez. Las cinco que ya eran de estados de dentro se copian igual. «Pausa» se reparte entre los tres estados de «lavando», y todas llevan a «en pausa», que es por donde empieza «detenida». «Seguir» se reparte entre los dos de «detenida», y llevan a «llenando». Son 5 + 3 + 2.
+2. «Puerta abierta», con «seguir», va a «llenando». La lavadora se pondría a echar agua con la puerta abierta. En la versión jerárquica no se ve, porque está escrito en «detenida», y pensando en la pausa parece correcto.
+3. Se añade en «puerta abierta» una transición con «seguir» que lleve a la propia «puerta abierta». Como se le pregunta antes que a «detenida», el evento queda tratado y no sube.
+
+Meter un estado dentro de otro es aceptar todas las reglas del de fuera, también las que se escriban el año que viene. Aplanar la máquina de vez en cuando, a mano o con un programa, enseña qué has aceptado sin querer.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="noche-sin-ayuda" titulo="Guardar el sitio de vuelta" tipo="instrumento">
+
+En la escena «Tu máquina» del instrumento está el semáforo. Ahora queremos que, al repararlo, vuelva a la luz en la que estaba cuando se averió, y no a la roja.
+
+1. Consíguelo añadiendo estados, sin que ninguno sea una variable aparte.
+2. ¿Cuántos has tenido que añadir? ¿Cuántos harían falta con diez luces?
+3. ¿Qué harías en un programa?
+
+<Instrumento id="ins-maquina-de-estados-jerarquica" escena="libre" />
+
+<Pista>
+
+Si la máquina tiene que recordar en qué luz estaba, tiene que haber un estado distinto por cada cosa que haya que recordar.
+
+</Pista>
+
+<Solucion>
+
+1. Se cambia «averiado» por tres estados, uno por luz: «averiado en verde», «averiado en ámbar» y «averiado en rojo». Cada luz tiene su propia transición con «avería» hacia el suyo, y cada uno vuelve a su luz con «reparado». Se pueden meter los tres dentro de «averiado» para que compartan lo que tengan en común, como el parpadeo.
+2. Dos más de los que había, o tres si «averiado» se queda para contenerlos. Con diez luces serían diez estados de avería en lugar de uno. «Funcionando» ya no puede tratar la avería por todas, porque cada luz va a un sitio distinto, y se ha perdido lo que se había ganado.
+3. Una variable que guarde la última luz al salir de «funcionando», y que al volver se consulte. La notación de Harel tiene una marca para eso, la *historia*, que hace que un estado recuerde por cuál de los de dentro iba. Si se le pone a «encendido», el semáforo que se avería de noche vuelve a «noche», y el que se avería de día, a «funcionando», que empieza por la roja. Si anochece durante la avería no sirve, porque «averiado» no hace caso de ese evento. Las cosas que hay que recordar y no cambian lo que se puede hacer van mejor en una variable. Las que cambian qué eventos valen son estados.
+
+De paso, piensa si lo que se pide es buena idea. Volver directamente al verde es lo que hacía el programa de las banderas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="pulsacion-larga" titulo="Pulsación corta y pulsación larga" tipo="codigo">
+
+El botón tiene que distinguir dos cosas. Si se suelta antes de un segundo es una pulsación corta, y se avisa en cuanto se sabe que se ha soltado. Si se mantiene un segundo es larga, y se avisa en ese momento, sin esperar a que se suelte. Los rebotes siguen ahí, el contacto puede temblar un instante con el dedo puesto, y el objeto solo tiene un despertador.
+
+Cambia `tratar_boton` en `boton.c`. Antes de escribir, dibuja los estados.
+
+<Pista>
+
+El mismo evento `TIEMPO` va a querer decir dos cosas, «han pasado 20 ms sin rebotes» y «ha pasado un segundo». ¿Cómo sabrás cuál de las dos es?
+
+</Pista>
+
+<Pista>
+
+Después de avisar de una larga, el botón sigue apretado. ¿Qué tiene que pasar cuando por fin se suelte?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="patrones-empotrados/objetos" archivo="larga.c" region="boton" />
+
+<Salida ejemplo="patrones-empotrados/objetos" paso="larga" />
+
+Hacen falta cinco estados. `TIEMPO` significa una cosa en `BAJANDO` y otra en `APRETADO`, y por eso basta un despertador. `YA_AVISADO` existe para que al soltar después de una larga no salga además una corta, que es el fallo más fácil de cometer y el que tienen muchos mandos.
+
+En `SUBIENDO` tampoco nos fiamos del primer flanco. Si a los 20 ms el cable ha vuelto a quedar apretado, era un temblor, y el despertador se pone con lo que falte para el segundo. Para saber cuánto falta está `larga`, que es una variable y no un estado. En la prueba, el cable tiembla en el 1400 y la larga sale a su hora.
+
+La larga salta en el 1925, un segundo después de darse por buena la pulsación, que fue en el 925. El usuario empezó a apretar en el 900. Esos 25 ms son los 20 de espera y los 5 que duraron los rebotes, así que cada vez serán otros. Si importan, hay que apuntar cuándo llegó el primer flanco y contar desde ahí.
+
+Una solución con `bool apretado, avisado, rebotando` también puede salir bien. Cuenta cuántas de sus ocho combinaciones no quieren decir nada.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="perro-de-las-particulas" titulo="Qué vigila el perro en las partículas" tipo="diseno">
+
+Quieres ponerle un perro guardián al aparato de las partículas, con sus tres objetos: el sensor (cada 10 ms), el integrador (cada 20) y la radio (cuando hay algo que mandar).
+
+Decide quién lo recarga, qué tiene que haber hecho cada objeto para dar parte y cuánto tiempo aguanta el perro. Di también una avería que tu diseño no vería.
+
+<Pista>
+
+La radio puede pasarse mucho rato sin nada que hacer, y eso no es un fallo. ¿Qué tendría que apuntar para que su silencio no reinicie el aparato, y que quedarse a medias de un envío sí?
+
+</Pista>
+
+<Pista>
+
+Si el perro aguanta menos que el objeto más lento, se reiniciará solo. Si aguanta diez segundos, serán diez segundos de aparato muerto.
+
+</Pista>
+
+<Solucion>
+
+Una posibilidad es un cuarto objeto, el menos urgente, con su despertador cada 50 ms. Es el único que toca el perro, y lo recarga solo si los tres han dado parte desde la última vez.
+
+Cada parte se da al terminar algo útil. El sensor, al entregar una medida, y no al pedirla. Si la conversión no acaba nunca, deja de dar parte aunque su despertador siga sonando. El integrador, al acabar un paso. La radio es distinta, porque estar libre es normal. Puede dar parte cada vez que termina un envío y también cuando el cuarto objeto le pregunta y está libre. Si está enviando, no contesta. Así, lo que la delata es quedarse a medias.
+
+El perro tiene que aguantar más que una ronda completa. Los objetos dan parte al menos cada 20 ms y la radio tarda 12 en un envío, así que en cada ronda de 50 ms cabe todo. Con 150 ms se perdonan un par de rondas malas, y un atasco dura poco.
+
+Lo que no se ve es un aparato que trabaja y se equivoca. Si el sensor devuelve siempre el mismo número porque se ha soltado un cable, los tres dan parte puntualmente y las partículas caen hacia un lado que no es. Para eso hay que mirar los datos. Una lectura que no cambia nada en diez segundos en un aparato que se lleva en la mano es sospechosa, y el sensor puede dejar de dar parte por eso también.
+
+Recargarlo desde la interrupción de 1 ms es el error que hay que evitar. Y pedirle a la radio un parte cada 20 ms sin más reiniciaría el aparato cada vez que no hubiera nada que mandar.
+
+</Solucion>
+
+</Ejercicio>

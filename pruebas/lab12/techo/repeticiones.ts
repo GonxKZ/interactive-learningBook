@@ -31,3 +31,18 @@ export const repeticionesDe = (
     mhz: mhz[i] ?? Number.NaN,
     escalon: escalonDe(memoria[i] ?? Number.NaN, laMasAlta),
   }));
+
+/** La del medio, o la primera de las dos del medio. */
+export function mediana(valores: readonly number[]): number {
+  const enOrden = [...valores].sort((a, b) => a - b);
+  return enOrden[Math.floor((enOrden.length - 1) / 2)] ?? Number.NaN;
+}
+
+/**
+ * Las que se hicieron con los SM cerca de un reloj, o todas si no hay ninguna. El caudal de la L2 no va del todo al
+ * paso de ese reloj, así que las que se hicieron a otro no se pueden pasar a este multiplicando.
+ */
+export function cercaDe(repeticiones: readonly Repeticion[], reloj: number): readonly Repeticion[] {
+  const cerca = repeticiones.filter(({ mhz }) => Math.abs(mhz / reloj - 1) < 0.03);
+  return cerca.length > 0 ? cerca : repeticiones;
+}

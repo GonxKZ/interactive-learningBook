@@ -58,22 +58,6 @@ en él, los álbumes son cuadernos cosidos y las fotos, cromos. La única luz es
 5. Con copias, el mismo hilo sigue hasta el segundo y el tercer servidor distinto. Si pasa por un punto de una
    máquina que ya tiene copia, se lo salta y deja escrito por qué.
 
-## De qué está hecho y en qué orden se descompone
-
-El reparto es una idea, así que es de papel: la corona es un disco recortado, los tramos son gajos sueltos encajados
-en él, los álbumes son cuadernos cosidos y las fotos, cromos. La única luz es la de las fotos que están viajando.
-
-1. **El disco se levanta** y se ve que son gajos. «Cada gajo va del punto anterior a este, y es del servidor que puso
-   el punto.»
-2. **Los gajos se separan por servidor**: los ocho de Lugo se apilan a un lado y se ve cuánto suman entre todos. «Uno
-   es ancho y otro estrecho. Sumados, se compensan.»
-3. **Se abre un punto**: sale la tira con su nombre, `lugo-3`, los dieciséis bytes de su MD5 y los cuatro primeros
-   recortados, que son su ángulo.
-4. **Se coge una foto**: sale su propia tira, `foto-17`, con sus cuatro bytes. Un hilo la une al primer punto que hay
-   detrás. Girar el disco con el dedo enseña que el hilo salta de punto cuando se llega al siguiente.
-5. **Con copias**, el mismo hilo sigue hasta el segundo y el tercer servidor distinto. Si pasa por un punto de una
-   máquina que ya tiene copia, se lo salta y deja escrito por qué.
-
 ## Lo que se toca
 
 Todo son piezas. Ninguna lleva escrito que se pueda tocar: asoma una pestaña, o se mueve un pelo al pasar por encima.

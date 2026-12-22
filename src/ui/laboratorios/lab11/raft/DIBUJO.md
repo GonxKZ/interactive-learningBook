@@ -30,29 +30,29 @@ El mandato se distingue por la trama de la ficha y por el número, nunca solo po
 
 ## En qué orden se descompone y qué se dice
 
-1. **El letrero se despega y se separa de su caja.** «Lo que se ve es lo que ha aplicado. Lo que recuerda está
+1. El letrero se despega y se separa de su caja. «Lo que se ve es lo que ha aplicado. Lo que recuerda está
    debajo.»
-2. **Sale el cajón.** «Está en el disco: mandato, voto y registro. Si se apaga, solo queda esto.» Al apagar un
+2. Sale el cajón. «Está en el disco: mandato, voto y registro. Si se apaga, solo queda esto.» Al apagar un
    servidor en esta posición, todo lo demás se dobla y cae, y el cajón se queda.
-3. **La tira del registro se desenrolla sobre la página**, ficha a ficha. Cada una dice en cuántos de los cinco está
+3. La tira del registro se desenrolla sobre la página, ficha a ficha. Cada una dice en cuántos de los cinco está
    y si este servidor sabe que está confirmada. Las cinco tiras quedan alineadas por posición: donde dos registros
    se separan, se ve el escalón.
-4. **La papeleta.** «Votó a S3 en el mandato 2. No puede votar a otro hasta que empiece el siguiente.»
-5. **Si es líder, sus cuatro reglas** se colocan sobre las tiras de los demás. Al recibir un no, la muesca retrocede
+4. La papeleta. «Votó a S3 en el mandato 2. No puede votar a otro hasta que empiece el siguiente.»
+5. Si es líder, sus cuatro reglas se colocan sobre las tiras de los demás. Al recibir un no, la muesca retrocede
    una posición delante del lector.
-6. **La nota abierta.** Tocar una en vuelo la detiene y la despliega: mandato, posición anterior, entradas,
+6. La nota abierta. Tocar una en vuelo la detiene y la despliega: mandato, posición anterior, entradas,
    confirmado. Cada campo señala la pieza de la que salió.
 
 ## Lo que se toca
 
-- **Coger una nota** y soltarla en su destino: `entregar`. Tirar de ella hacia atrás: `retrasar`, 1 ms por cada 2 px.
+- Coger una nota y soltarla en su destino: `entregar`. Tirar de ella hacia atrás: `retrasar`, 1 ms por cada 2 px.
   Sacarla del hilo: `perder`. Rasgarla en dos: `duplicar`.
-- **Pasar el dedo de través sobre un hilo**: `cortar`. Juntar los cabos: `reparar`. Dibujar una raya que separe unos
+- Pasar el dedo de través sobre un hilo: `cortar`. Juntar los cabos: `reparar`. Dibujar una raya que separe unos
   letreros de otros: `partir`.
-- **Tumbar un letrero**: `apagar`. Levantarlo: `encender`. Si antes se le vacía el cajón, vuelve con el disco vacío.
-- **Consumir la mecha con el dedo**: `adelantar`.
-- **Arrancar una comanda del taco y llevarla a un letrero**: `pedir`. Si no es el líder, se la devuelve.
-- **La hoja de las reglas** es una solapa en el margen con las nueve impresas. Tachar una con el lápiz la quita y
+- Tumbar un letrero: `apagar`. Levantarlo: `encender`. Si antes se le vacía el cajón, vuelve con el disco vacío.
+- Consumir la mecha con el dedo: `adelantar`.
+- Arrancar una comanda del taco y llevarla a un letrero: `pedir`. Si no es el líder, se la devuelve.
+- La hoja de las reglas es una solapa en el margen con las nueve impresas. Tachar una con el lápiz la quita y
   empieza la historia de nuevo. Al pie, «buscar la historia que lo rompe» recorre lo que cabe en cuatro mandatos y
   dice cuántas situaciones ha mirado.
 - Con teclado, las piezas se recorren en el orden de la lista de piezas y cada una ofrece sus acciones por su nombre.

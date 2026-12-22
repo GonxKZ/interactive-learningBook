@@ -1,0 +1,159 @@
+{
+  "limite": 20000000,
+  "recorridos": [
+    {
+      "estructura": "pila",
+      "recuperacion": "nunca",
+      "estados": 3248,
+      "finales": 7,
+      "enteros": true,
+      "fallos": {}
+    },
+    {
+      "estructura": "pila",
+      "recuperacion": "contador",
+      "estados": 6657,
+      "finales": 106,
+      "enteros": true,
+      "fallos": {
+        "no se libera un nodo que alguien puede estar mirando": 1425
+      }
+    },
+    {
+      "estructura": "pila",
+      "recuperacion": "peligro",
+      "estados": 59073,
+      "finales": 228,
+      "enteros": true,
+      "fallos": {}
+    },
+    {
+      "estructura": "pila",
+      "recuperacion": "epocas",
+      "estados": 155619,
+      "finales": 208,
+      "enteros": true,
+      "fallos": {}
+    },
+    {
+      "estructura": "pila",
+      "recuperacion": "rcu",
+      "estados": 61262,
+      "finales": 208,
+      "enteros": true,
+      "fallos": {}
+    },
+    {
+      "estructura": "pila",
+      "recuperacion": "inmediata",
+      "estados": 4775,
+      "finales": 510,
+      "enteros": true,
+      "fallos": {
+        "no se libera un nodo que alguien puede estar mirando": 1593,
+        "nadie sigue un puntero a memoria liberada": 436,
+        "ningún nodo en uso se queda sin nadie que llegue a él": 14,
+        "lo que han devuelto las operaciones se explica haciéndolas de una en una": 2
+      }
+    },
+    {
+      "estructura": "cola",
+      "recuperacion": "nunca",
+      "estados": 85617,
+      "finales": 4,
+      "enteros": true,
+      "fallos": {}
+    },
+    {
+      "estructura": "cola",
+      "recuperacion": "contador",
+      "estados": 112243,
+      "finales": 23,
+      "enteros": true,
+      "fallos": {
+        "no se libera un nodo que alguien puede estar mirando": 23962
+      }
+    },
+    {
+      "estructura": "cola",
+      "recuperacion": "peligro",
+      "estados": 718360,
+      "finales": 46,
+      "enteros": true,
+      "fallos": {}
+    },
+    {
+      "estructura": "cola",
+      "recuperacion": "epocas",
+      "estados": 1908844,
+      "finales": 37,
+      "enteros": true,
+      "fallos": {}
+    },
+    {
+      "estructura": "cola",
+      "recuperacion": "rcu",
+      "estados": 654972,
+      "finales": 37,
+      "enteros": true,
+      "fallos": {}
+    },
+    {
+      "estructura": "cola",
+      "recuperacion": "inmediata",
+      "estados": 116362,
+      "finales": 5276,
+      "enteros": true,
+      "fallos": {
+        "no se libera un nodo que alguien puede estar mirando": 28726,
+        "nadie sigue un puntero a memoria liberada": 5248,
+        "lo que han devuelto las operaciones se explica haciéndolas de una en una": 32,
+        "ningún nodo en uso se queda sin nadie que llegue a él": 28
+      }
+    },
+    {
+      "estructura": "publicado",
+      "recuperacion": "nunca",
+      "estados": 1433,
+      "finales": 4,
+      "enteros": true,
+      "fallos": {}
+    },
+    {
+      "estructura": "publicado",
+      "recuperacion": "peligro",
+      "estados": 33706,
+      "finales": 18,
+      "enteros": true,
+      "fallos": {}
+    },
+    {
+      "estructura": "publicado",
+      "recuperacion": "epocas",
+      "estados": 30483,
+      "finales": 12,
+      "enteros": true,
+      "fallos": {}
+    },
+    {
+      "estructura": "publicado",
+      "recuperacion": "rcu",
+      "estados": 12182,
+      "finales": 12,
+      "enteros": true,
+      "fallos": {}
+    },
+    {
+      "estructura": "publicado",
+      "recuperacion": "inmediata",
+      "estados": 2113,
+      "finales": 354,
+      "enteros": true,
+      "fallos": {
+        "no se libera un nodo que alguien puede estar mirando": 802,
+        "nadie sigue un puntero a memoria liberada": 344,
+        "lo que han devuelto las operaciones se explica haciéndolas de una en una": 85
+      }
+    }
+  ]
+}

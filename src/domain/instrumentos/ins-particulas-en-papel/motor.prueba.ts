@@ -191,7 +191,7 @@ describe('lo que se puede señalar', () => {
       'Va hacia la izquierda. Acaba de cambiar, porque 9 + 1 = 10 caía fuera de la caja.',
     );
     expect(pieza(tras([]), 'particula-c/v').explicacion).toBe(
-      'Va hacia la derecha y seguirá así mientras no se salga de la caja.',
+      'Va hacia la derecha y seguirá así hasta que el paso siguiente caiga fuera.',
     );
   });
 
@@ -292,19 +292,19 @@ describe('poner a prueba una frase', () => {
 
   it('«A no comparte casilla» falla en el segundo, con un estado al que esta caja no llega', () => {
     expect(prueba(2, 'a-sola')).toBe(
-      'Segundo paso. No la conserva. `o.o....o.o` la cumple y un paso después, en `.o......o.`, ya no. Esta caja no pasa nunca por ese estado, pero la frase no lo sabe.',
+      'Segundo paso. No la conserva. Pon a B en la 2 y deja las demás como están. La frase se cumple, y un paso después, en `.o......o.`, ya no. La caja que tenías no pasa nunca por ese estado, pero la frase no lo sabe.',
     );
   });
 
   it('«la suma es la del principio» falla en la propia caja', () => {
     expect(prueba(2, 'suma-fija')).toBe(
-      'Segundo paso. No la conserva. `.oo....o.o` la cumple y un paso después, en `o..o..o.o.`, ya no. Le pasa a esta misma caja, en t = 3.',
+      'Segundo paso. No la conserva. Le pasa a esta misma caja. En t = 2 se cumple, y en t = 3, en `o..o..o.o.`, ya no.',
     );
   });
 
   it('«la suma es impar» se conserva y se queda corta en el tercero', () => {
     expect(prueba(3, 'suma-impar')).toBe(
-      'Tercer paso. La frase se queda corta. `o.....o..o` la cumple, y en ese estado A está con B en la casilla 0.',
+      'Tercer paso. La frase se queda corta. Pon a B en la 0 y a C en la 6, y deja las demás como están. La frase se cumple, y A está con B en la casilla 0.',
     );
   });
 
@@ -356,6 +356,54 @@ describe('poner a prueba una frase', () => {
     expect(pieza(otra, 'frase').valor).toBe('La suma de las cuatro posiciones es impar');
     expect(pieza(otra, 'frase/conservar').valor).toBe('sin probar');
   });
+});
+
+describe('sin rebote, con las partículas donde las ponga el lector', () => {
+  const sinRebote = { rebote: false };
+  const aEnLaSiete: Accion = { tipo: 'poner', nombre: 'A', casilla: 7 };
+
+  it('dos que se han salido a la vez no están juntas en ninguna casilla', () => {
+    expect(contar([aEnLaSiete, ...pasos(3)], sinRebote)).toEqual([
+      'En t = 3 cada una ha avanzado una casilla.',
+      'A se ha salido de la caja. Le toca la casilla 10, que no existe.',
+      'C se ha salido de la caja. Le toca la casilla 10, que no existe.',
+    ]);
+  });
+
+  it('las letras que faltan son las de las que se han salido', () => {
+    const fila = (acciones: readonly Accion[], t: number) =>
+      pieza(tras(acciones, sinRebote), `hoja/t-${t}`).explicacion;
+    expect(fila(pasos(3), 3)).toBe(
+      'Están A en la 3, B en la 0, C en la 10 y D en la 6. Hay 3 letras para 4 partículas, porque C se ha salido.',
+    );
+    expect(fila([aEnLaSiete, ...pasos(3)], 3)).toBe(
+      'Están A en la 10, B en la 0, C en la 10 y D en la 6. Hay 2 letras para 4 partículas, porque A y C se han salido.',
+    );
+    expect(fila([{ tipo: 'poner', nombre: 'D', casilla: 3 }, aEnLaSiete, ...pasos(3)], 3)).toBe(
+      'Están A en la 10, B en la 0, C en la 10 y D en la 0. Hay 1 letra para 4 partículas, porque A y C se han salido y porque comparten casilla B y D.',
+    );
+    expect(fila(pasos(10), 10)).toBe(
+      'Están A en la 10, B en la −7, C en la 17 y D en la −1. No hay letras para 4 partículas, porque A, B, C y D se han salido.',
+    );
+  });
+
+  it('la caja avisa de que las que se han salido no se dibujan', () => {
+    expect(pieza(tras([], sinRebote), 'caja').explicacion).toMatch(/Las que se han salido no se dibujan\.$/u);
+    expect(pieza(tras([]), 'caja').explicacion).not.toContain('se han salido');
+  });
+});
+
+it('si vuelve un estado anterior y además el dibujo del principio, cuenta las dos cosas', () => {
+  const acciones: readonly Accion[] = [
+    { tipo: 'poner', nombre: 'B', casilla: 1 },
+    { tipo: 'poner', nombre: 'C', casilla: 5 },
+    { tipo: 'poner', nombre: 'D', casilla: 6 },
+    ...pasos(19),
+  ];
+  expect(contar(acciones).slice(-2)).toEqual([
+    'Todo está como en t = 1. Desde aquí se repite lo mismo cada 18 pasos.',
+    'El dibujo es el de t = 0, pero no el estado, porque en alguna casilla hay otra partícula.',
+  ]);
 });
 
 describe('quién se sale primero', () => {

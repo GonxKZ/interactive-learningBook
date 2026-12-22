@@ -36,12 +36,12 @@ const suelta = (
   ...pieza,
 });
 
-function examinarCaja({ ahora }: Estado): PiezaViva {
+function examinarCaja({ ahora, rebote }: Estado): PiezaViva {
   return suelta({
     id: 'caja',
     nombre: 'La caja',
     valor: dibujar(ahora),
-    explicacion: `Una fila de ${ahora.ancho} casillas, ${casillasDe(ahora)}, con una pared a cada lado. En el dibujo hay una letra \`o\` donde hay alguna partícula y un punto donde no hay ninguna.`,
+    explicacion: `Una fila de ${ahora.ancho} casillas, ${casillasDe(ahora)}, con una pared a cada lado. En el dibujo hay una letra \`o\` donde hay alguna partícula y un punto donde no hay ninguna.${rebote ? '' : ' Las que se han salido no se dibujan.'}`,
     categoria: 'ilustracion',
     partes: Array.from({ length: ahora.ancho }, (_, casilla) => `casilla-${casilla}`),
   });
@@ -124,7 +124,7 @@ function examinarVelocidad(estado: Estado, { nombre, x, v }: Particula): PiezaVi
       : rebote && seSaldria(x, v, ahora)
         ? `Va hacia ${haciaDonde(v)}. En el paso siguiente ${escribirCuenta(x, v)} cae fuera, así que cambiará a ${conSigno(contrario(v))}.`
         : rebote
-          ? `Va hacia ${haciaDonde(v)} y seguirá así mientras no se salga de la caja.`
+          ? `Va hacia ${haciaDonde(v)} y seguirá así hasta que el paso siguiente caiga fuera.`
           : `Va hacia ${haciaDonde(v)} y sin rebote no cambiará nunca.`;
   return suelta({
     id: `${id}/v`,
@@ -190,23 +190,32 @@ function examinarHoja({ t }: Estado): PiezaViva {
   });
 }
 
+/** Por qué en una fila hay menos letras que partículas. */
+function porQueFaltanLetras(caja: Caja): string {
+  const { particulas } = caja;
+  const letras = dibujar(caja).replaceAll('.', '').length;
+  const fuera = particulas.filter((una) => estaFuera(caja, una)).map(({ nombre }) => nombre);
+  const reunidas = juntas(caja).map(({ nombres }) => enumerar(nombres));
+  const razones = [
+    ...(fuera.length === 0 ? [] : [`${enumerar(fuera)} ${fuera.length === 1 ? 'se ha' : 'se han'} salido`]),
+    ...(reunidas.length === 0 ? [] : [`comparten casilla ${reunidas.join(', y también ')}`]),
+  ];
+  if (razones.length === 0) return '';
+  const hay = letras === 0 ? 'No hay letras' : letras === 1 ? 'Hay 1 letra' : `Hay ${letras} letras`;
+  return ` ${hay} para ${particulas.length} partículas, porque ${razones.join(' y porque ')}.`;
+}
+
 function examinarFila(estado: Estado, t: number): PiezaViva | null {
   const caja = hojaDe(estado)[t];
   if (caja === undefined) return null;
   const { particulas } = caja;
   const lugares = enumerar(particulas.map(({ nombre, x }) => `${nombre} en la ${escribirNumero(x)}`));
-  const letras = dibujar(caja).replaceAll('.', '').length;
-  const reunidas = juntas(caja).map(({ nombres }) => enumerar(nombres));
-  const porque =
-    reunidas.length === 0
-      ? ''
-      : ` ${letras === 1 ? 'Hay 1 letra' : `Hay ${letras} letras`} para ${particulas.length} partículas, porque comparten casilla ${reunidas.join(', y también ')}.`;
   return suelta({
     id: `hoja/t-${t}`,
     padre: 'hoja',
     nombre: `Fila de t = ${t}`,
     valor: dibujar(caja),
-    explicacion: `Están ${lugares}.${porque}`,
+    explicacion: `Están ${lugares}.${porQueFaltanLetras(caja)}`,
   });
 }
 

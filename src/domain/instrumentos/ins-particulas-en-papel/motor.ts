@@ -11,6 +11,7 @@ import {
   darPaso,
   dibujar,
   estaDentro,
+  huella,
   juntas,
   normalizar,
   seCruzan,
@@ -26,12 +27,11 @@ import { examinar, piezas } from './piezas.ts';
 function vueltas({ inicial, rebote }: Estado, ahora: Caja, t: number): readonly Suceso[] {
   if (!rebote) return [];
   const { empiezaEn, periodo } = buscarCiclo(inicial);
-  if (t > empiezaEn && (t - empiezaEn) % periodo === 0) {
-    return [{ tipo: 'se-repite', como: empiezaEn, periodo }];
-  }
-  if (dibujar(ahora) !== dibujar(inicial)) return [];
+  const seRepite: readonly Suceso[] =
+    t > empiezaEn && (t - empiezaEn) % periodo === 0 ? [{ tipo: 'se-repite', como: empiezaEn, periodo }] : [];
+  if (dibujar(ahora) !== dibujar(inicial) || huella(ahora) === huella(inicial)) return seRepite;
   const mismas = ahora.particulas.every(({ x }, i) => x === inicial.particulas[i]?.x);
-  return [{ tipo: 'mismo-dibujo', porque: mismas ? 'sentidos' : 'cambiadas' }];
+  return [...seRepite, { tipo: 'mismo-dibujo', porque: mismas ? 'sentidos' : 'cambiadas' }];
 }
 
 function avanzar(estado: Estado): { readonly estado: Estado; readonly sucesos: readonly Suceso[] } {
@@ -105,7 +105,9 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
       const paso = estado.probados + 1;
       return {
         estado: { ...estado, probados: paso },
-        sucesos: [{ tipo: 'probado', paso, examen, cuando: cuandoFalla(examen, estado) }],
+        sucesos: [
+          { tipo: 'probado', paso, inicial: estado.inicial, examen, cuando: cuandoFalla(examen, estado) },
+        ],
       };
     }
     const { nombre } = accion;

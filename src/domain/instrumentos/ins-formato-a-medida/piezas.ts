@@ -8,7 +8,7 @@ import type { Estado } from './lectura.ts';
 import { NOMBRE_DEL_MODO, enLaRecta } from './relato.ts';
 
 export type Campo = keyof Bits;
-export const CAMPOS: readonly Campo[] = ['signo', 'exponente', 'fraccion'];
+const CAMPOS: readonly Campo[] = ['signo', 'exponente', 'fraccion'];
 
 export const largoDe = (formato: Formato, campo: Campo): number => (campo === 'signo' ? 1 : formato[campo]);
 
@@ -206,3 +206,9 @@ const DE_PRIMER_NIVEL = ['numero', 'formato', 'ventana', 'vecino-de-abajo', 'vec
 
 export const piezas = (estado: Estado): readonly string[] =>
   DE_PRIMER_NIVEL.filter((id) => buscar(estado, id) !== null);
+
+/** Las de primer nivel y todo lo que llevan dentro. */
+export const todasLasPiezas = (estado: Estado): readonly string[] =>
+  piezas(estado).flatMap(function conSusPartes(id): string[] {
+    return [id, ...(buscar(estado, id)?.partes ?? []).flatMap(conSusPartes)];
+  });

@@ -1,0 +1,18 @@
+{
+  "id": "llamadas-al-sistema/interrupciones",
+  "titulo": "Quién ha interrumpido a la máquina en el último segundo",
+  "archivos": [
+    "interrupciones.sh"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Restar dos fotos de /proc/interrupts",
+      "orden": "bash interrupciones.sh",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ],
+  "determinista": false
+}

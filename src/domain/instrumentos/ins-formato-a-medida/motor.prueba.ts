@@ -313,6 +313,295 @@ describe('las piezas', () => {
   });
 });
 
+/** Lo que se lee de una pieza, sin lo que ya prueban otras: el valor, las partes y el padre. */
+const leer = (estado: Estado, id: string) => {
+  const pieza = motor.examinar(estado, id);
+  return (
+    pieza && {
+      nombre: pieza.nombre,
+      explicacion: pieza.explicacion,
+      cifras: pieza.cifras?.map(({ nombre, valor: suyo }) => `${nombre}: ${suyo}`) ?? [],
+      relaciones: pieza.relaciones.map(({ tipo, hacia, explicacion }) => `${tipo} ${hacia}: ${explicacion}`),
+    }
+  );
+};
+
+describe('lo que se lee en cada pieza', () => {
+  it.each([
+    [
+      '6,5',
+      true,
+      'Va de una potencia de dos a la siguiente. La elige el exponente, y dentro de ella los números están igual de separados.',
+      ['Distancia entre vecinos: 0,5'],
+    ],
+    [
+      '0,003',
+      true,
+      'El trozo de recta que queda por debajo del menor número normal.',
+      ['Distancia entre vecinos: 0,001953125'],
+    ],
+    ['0,003', false, 'El trozo de recta que queda por debajo del menor número normal.', []],
+    ['1000', true, 'El exponente que haría falta no cabe en el campo.', []],
+  ])('la ventana de %s, con subnormales: %s', (escrito, subnormales, explicacion, cifras) => {
+    expect(leer(final({ valor: escrito, subnormales }), 'ventana')).toEqual({
+      nombre: 'La ventana',
+      explicacion,
+      cifras,
+      relaciones: ['controla formato/exponente: Decide qué se escribe en ese campo.'],
+    });
+  });
+
+  it.each([
+    ['0,1', 'vecino-de-arriba', 'vecino-de-abajo'],
+    ['-0,1', 'vecino-de-abajo', 'vecino-de-arriba'],
+  ])('de los dos vecinos de %s, el elegido es el %s', (escrito, elegido, otro) => {
+    const estado = final({ valor: escrito });
+    expect(leer(estado, elegido)?.relaciones).toEqual(['transforma resultado: Es el que se guarda.']);
+    expect(leer(estado, otro)?.relaciones).toEqual([]);
+    expect(leer(estado, 'vecino-de-abajo')).toMatchObject({
+      nombre: 'El vecino de abajo',
+      explicacion:
+        'Uno de los dos números del formato entre los que está el escrito. En medio no hay ninguno más.',
+    });
+    expect(leer(estado, 'vecino-de-arriba')?.nombre).toBe('El vecino de arriba');
+  });
+
+  it('los vecinos tienen su valor antes de elegir, también en los negativos', () => {
+    const vecinos = (escrito: string) => {
+      const estado = hacer({ valor: escrito }, AVANZAR, AVANZAR, AVANZAR);
+      return [valor(estado, 'vecino-de-abajo'), valor(estado, 'vecino-de-arriba')];
+    };
+    expect(vecinos('0,1')).toEqual(['0,09375', '0,1015625']);
+    expect(vecinos('-0,1')).toEqual(['−0,1015625', '−0,09375']);
+    expect(vecinos('0')).toEqual(['0', undefined]);
+  });
+
+  it('si el número existe, solo hay uno', () => {
+    expect(leer(final({}), 'vecino-de-abajo')).toMatchObject({
+      nombre: 'El número del formato',
+      explicacion: 'El número escrito existe, así que no tiene que elegir entre dos.',
+    });
+  });
+
+  it.each([
+    ['al-par', 'al más cercano'],
+    ['hacia-cero', 'hacia cero'],
+    ['hacia-arriba', 'hacia arriba'],
+    ['hacia-abajo', 'hacia abajo'],
+  ] as const)('el resultado dice cómo se ha redondeado: %s', (modo, como) => {
+    const estado = final({ valor: '0,1', modo });
+    expect(leer(estado, 'resultado')).toMatchObject({
+      nombre: 'El número guardado',
+      relaciones: ['equivale formato: Los bits del formato son este número.'],
+    });
+    expect(leer(estado, 'resultado')?.explicacion).toContain(`Lo que queda después de redondear ${como}`);
+    expect(motor.examinar(estado, 'resultado')?.termino).toBe('redondeo');
+  });
+
+  it('un infinito no tiene error que medir', () => {
+    expect(leer(final({ valor: '1000' }), 'resultado')?.cifras).toEqual([]);
+  });
+
+  it.each([
+    ['signo', 'El signo', 'Un 0 si el número es positivo y un 1 si es negativo.', 'Tamaño: 1 bit'],
+    [
+      'exponente',
+      'El exponente',
+      'Elige la ventana, con 7 sumados. Los números normales van del exponente −6 al 7.',
+      'Tamaño: 4 bits',
+    ],
+    [
+      'fraccion',
+      'La fracción',
+      'Dice en qué paso de la ventana está el número. El 1 de delante de la coma no se guarda.',
+      'Tamaño: 3 bits',
+    ],
+  ])('el campo %s', (campo, nombre, explicacion, tamano) => {
+    expect(leer(hacer({}), `formato/${campo}`)).toEqual({
+      nombre,
+      explicacion,
+      cifras: [tamano],
+      relaciones: [],
+    });
+  });
+
+  it('los bits se escriben al final, y no cuando ya se sabe el resultado', () => {
+    const elegido = hacer({}, AVANZAR, AVANZAR, AVANZAR, AVANZAR);
+    expect(valor(elegido, 'resultado')).toBe('6,5');
+    expect(valor(elegido, 'formato/exponente')).toBe('sin escribir');
+    expect(leer(elegido, 'formato/fraccion/bit-2')).toMatchObject({
+      nombre: 'Bit 2 de la fracción',
+      explicacion: 'Todavía no se sabe qué va aquí.',
+    });
+    expect(valor(elegido, 'formato/fraccion/bit-2')).toBe('sin escribir');
+    expect(leer(final({}), 'formato/exponente/bit-0')).toMatchObject({
+      nombre: 'Bit 0 del exponente',
+      explicacion: 'Se puede cambiar, y el número guardado cambia con él.',
+    });
+    expect(leer(final({}), 'formato/signo/bit-0')?.nombre).toBe('El bit de signo');
+  });
+
+  it.each(['otro/formato/signo', 'formato/signo/bit-0/mas', 'formato/signo/bit-1', 'formato/'])(
+    '«%s» no es ninguna pieza',
+    (id) => {
+      expect(motor.examinar(final({}), id)).toBeNull();
+    },
+  );
+});
+
+describe('qué piezas señala cada paso', () => {
+  const senaladas = (estado: Estado, accion: Accion): readonly string[] | undefined => {
+    const [suceso] = motor.reducir(estado, accion).sucesos;
+    return suceso && motor.narrar(suceso).piezas;
+  };
+
+  it('desde el número escrito hasta los bits', () => {
+    let estado = hacer({ valor: '0,1' });
+    const pasos: (readonly string[] | undefined)[] = [];
+    for (let vez = 0; vez < 5; vez += 1) {
+      pasos.push(senaladas(estado, AVANZAR));
+      estado = motor.reducir(estado, AVANZAR).estado;
+    }
+    expect(pasos).toEqual([
+      ['ventana'],
+      undefined,
+      ['vecino-de-abajo', 'vecino-de-arriba'],
+      ['vecino-de-arriba', 'resultado'],
+      [
+        'formato/signo',
+        'formato/signo/bit-0',
+        ...['formato/exponente', 'formato/fraccion'].flatMap((campo) => [
+          campo,
+          ...(campo === 'formato/exponente' ? [3, 2, 1, 0] : [2, 1, 0]).map(
+            (lugar) => `${campo}/bit-${String(lugar)}`,
+          ),
+        ]),
+      ],
+    ]);
+  });
+
+  it('al cambiar un bit solo se señala lo que ha cambiado', () => {
+    expect(senaladas(final({}), { tipo: 'bit', campo: 'fraccion', lugar: 1 })).toEqual([
+      'numero',
+      'formato/fraccion',
+      'formato/fraccion/bit-1',
+      'vecino-de-abajo',
+      'resultado',
+    ]);
+    expect(senaladas(hacer({}), { tipo: 'escribir', texto: '7' })).toEqual(['numero']);
+  });
+
+  it('cuenta en qué se ha convertido', () => {
+    const contar = (estado: Estado, accion: Accion) =>
+      motor.reducir(estado, accion).sucesos.map((suceso) => motor.narrar(suceso).texto);
+    expect(contar(final({}), { tipo: 'bit', campo: 'fraccion', lugar: 1 })).toEqual([
+      'Ahora los bits son `0 1001 111`, que es 7,5.',
+    ]);
+    expect(contar(final({}), { tipo: 'bit', campo: 'fraccion', lugar: 0 })).toEqual([
+      'Ahora los bits son `0 1001 100`, que es 6.',
+    ]);
+    expect(contar(hacer({}), { tipo: 'escribir', texto: '0,1' })).toEqual([
+      'Ahora el número es 0,1. Falta guardarlo.',
+    ]);
+    expect(contar(hacer({}), { tipo: 'escribir', texto: 'patata' })).toEqual([
+      'Eso no se puede leer como un número. Escríbelo con cifras, como 6,5 o 1e-3.',
+    ]);
+  });
+});
+
+describe('los bordes', () => {
+  it('con el resultado elegido y sin guardar todavía no se tocan los bits', () => {
+    const elegido = hacer({}, AVANZAR, AVANZAR, AVANZAR, AVANZAR);
+    for (const accion of [
+      { tipo: 'vecino', hacia: 'arriba' },
+      { tipo: 'bit', campo: 'signo', lugar: 0 },
+    ] satisfies readonly Accion[])
+      expect(motor.reducir(elegido, accion).estado).toBe(elegido);
+  });
+
+  it.each([-1, 0.5, 3])('no hay ningún bit en el lugar %s de la fracción', (lugar) => {
+    const estado = final({});
+    expect(motor.reducir(estado, { tipo: 'bit', campo: 'fraccion', lugar }).estado).toBe(estado);
+  });
+
+  it('por debajo de −∞ tampoco hay nada', () => {
+    const infinito = final({ valor: '-1000' });
+    const [suceso] = motor.reducir(infinito, { tipo: 'vecino', hacia: 'abajo' }).sucesos;
+    expect(suceso?.texto).toBe('Más allá de −∞ no hay ningún número.');
+  });
+
+  it('sin subnormales, desde un patrón que se lee como cero se pasa al primer normal', () => {
+    const cero = final({ valor: '0', subnormales: false }, { tipo: 'bit', campo: 'fraccion', lugar: 0 });
+    expect(valor(cero, 'numero')).toBe('0');
+    expect(valor(motor.reducir(cero, { tipo: 'vecino', hacia: 'arriba' }).estado, 'resultado')).toBe(
+      '0,015625',
+    );
+  });
+
+  it('un infinito al que se llega por los bits no es ningún número escrito', () => {
+    const infinito = final({ valor: '240' }, { tipo: 'vecino', hacia: 'arriba' });
+    expect(infinito.exacto).toBeNull();
+    expect(valor(infinito, 'numero')).toBe('+∞');
+  });
+});
+
+describe('cómo se describe cada acción', () => {
+  it('avanzar dice qué viene', () => {
+    let estado = hacer({});
+    const nombres: string[] = [];
+    for (let vez = 0; vez < 6; vez += 1) {
+      nombres.push(motor.describir(AVANZAR, estado));
+      estado = motor.reducir(estado, AVANZAR).estado;
+    }
+    expect(new Set(nombres).size).toBe(6);
+    expect(nombres.at(-1)).toBe('Seguir');
+  });
+
+  it.each<[Accion, string]>([
+    [{ tipo: 'escribir', texto: ' 0,1 ' }, 'Escribir otro número, «0,1»'],
+    [{ tipo: 'escribir', texto: '  ' }, 'Escribir otro número, «vacío»'],
+    [{ tipo: 'vecino', hacia: 'arriba' }, 'Pasar al número siguiente'],
+    [{ tipo: 'vecino', hacia: 'abajo' }, 'Pasar al número anterior'],
+    [{ tipo: 'bit', campo: 'signo', lugar: 0 }, 'Cambiar el bit de signo'],
+    [{ tipo: 'bit', campo: 'exponente', lugar: 2 }, 'Cambiar en el exponente el bit 2'],
+    [{ tipo: 'bit', campo: 'fraccion', lugar: 0 }, 'Cambiar en la fracción el bit 0'],
+  ])('%o', (accion, esperado) => {
+    expect(motor.describir(accion, hacer({}))).toBe(esperado);
+  });
+});
+
+describe('los invariantes notan un estado roto', () => {
+  const [esVecino, mediaUlp, losBits] = motor.invariantes;
+  const bueno = final({ valor: '0,1' });
+  const guardado = bueno.resultado;
+  if (guardado === null) throw new Error('La historia ha terminado');
+
+  it('un resultado que no es ninguno de los dos vecinos', () => {
+    expect(esVecino?.seCumple(bueno)).toBe(true);
+    expect(esVecino?.seCumple({ ...bueno, resultado: { ...guardado, orden: '40' } })).toBe(false);
+    expect(esVecino?.seCumple({ ...bueno, vecinos: null })).toBe(false);
+  });
+
+  it('un error de más de media ulp, que solo se perdona sin subnormales o con otro modo', () => {
+    expect(mediaUlp?.seCumple(bueno)).toBe(true);
+    expect(mediaUlp?.seCumple({ ...bueno, resultado: { ...guardado, orden: '40' } })).toBe(false);
+    expect(mediaUlp?.exigible?.(bueno)).toBe(true);
+    expect(mediaUlp?.exigible?.({ ...bueno, modo: 'hacia-cero' })).toBe(false);
+    expect(mediaUlp?.exigible?.(final({ subnormales: false }))).toBe(false);
+  });
+
+  it('unos bits que no son los del resultado, o con el signo cambiado', () => {
+    const conBits = (cambios: Partial<typeof guardado.bits>): Estado => ({
+      ...bueno,
+      resultado: { ...guardado, bits: { ...guardado.bits, ...cambios } },
+    });
+    expect(losBits?.seCumple(bueno)).toBe(true);
+    expect(losBits?.seCumple(conBits({ fraccion: '111' }))).toBe(false);
+    expect(losBits?.seCumple(conBits({ signo: '1' }))).toBe(false);
+    expect(losBits?.seCumple(final({ valor: '-0,1' }))).toBe(true);
+  });
+});
+
 describe('leer lo escrito', () => {
   it('devuelve el valor exacto o nada', () => {
     expect(valorEscrito('0,1')).toBe('1/10');

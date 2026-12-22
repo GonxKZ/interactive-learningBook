@@ -146,3 +146,55 @@ describe('los invariantes', () => {
     );
   });
 });
+
+describe('lo que se dice antes de cada acción', () => {
+  const ENLAZAR: Accion = { tipo: 'enlazar' };
+  const decir = (accion: Accion, antes: readonly Accion[]): string =>
+    motor.describir(accion, seguir(con([1, 'int'], [2, 'texto']), antes).estado);
+
+  it('un paso compila la llamada que toca y, cuando no quedan, junta los archivos', () => {
+    expect(decir(PASO, [])).toBe('Se compila la llamada con `int` del archivo 1');
+    expect(decir(PASO, [PASO])).toBe('Se compila la llamada con textos del archivo 2');
+    expect(decir(PASO, [PASO, PASO])).toBe('Se juntan los archivos en un programa');
+    expect(decir(PASO, [PASO, PASO, ENLAZAR])).toBe('No queda nada que compilar');
+  });
+
+  it('avisa si se quiere hacer el programa antes de tiempo o ya está hecho', () => {
+    expect(decir(ENLAZAR, [PASO])).toBe('Se intenta hacer el programa con llamadas sin compilar');
+    expect(decir(ENLAZAR, [PASO, PASO])).toBe('Se juntan los archivos en un programa');
+    expect(decir(ENLAZAR, [PASO, PASO, ENLAZAR])).toBe('El programa ya está hecho');
+  });
+
+  it('dice qué llamada se va a escribir y dónde', () => {
+    expect(decir({ tipo: 'usar', archivo: 2, con: 'double' }, [])).toBe(
+      'Se escribe otra llamada, con `double`, en el archivo 2',
+    );
+  });
+});
+
+describe('lo que se cuenta cuando no se compila nada', () => {
+  const USAR: Accion = { tipo: 'usar', archivo: 2, con: 'float' };
+
+  it('dice si la llamada nueva deja sin valor el programa', () => {
+    const una = con([1, 'int']);
+    expect(seguir(una, [USAR]).textos).toEqual([
+      'Hay una llamada más en el archivo 2, con `float`. Falta compilarla.',
+    ]);
+    expect(seguir(una, [PASO, PASO, USAR]).textos).toEqual([
+      'Hay una llamada más en el archivo 2, con `float`. El programa de antes ya no vale: hay que compilarla y volver a juntarlo todo.',
+    ]);
+  });
+
+  it('explica por qué no se puede escribir otra o no queda nada que hacer', () => {
+    expect(seguir(con(), [{ ...USAR, archivo: 13 }]).textos).toEqual(['Los archivos van del 1 al 12.']);
+    const lleno = con(...Array.from({ length: 24 }, () => [1, 'int'] as const));
+    expect(seguir(lleno, [USAR]).textos).toEqual(['Ya hay 24 llamadas, y no caben más en la mesa.']);
+    expect(seguir(con([1, 'int']), [PASO, PASO, PASO]).textos).toEqual(['El programa ya está hecho.']);
+  });
+
+  it('sin llamadas no hay ninguna copia que juntar', () => {
+    expect(seguir(con(), [PASO]).textos[0]).toContain(
+      'En C++ no había ninguna copia. En Rust no había ninguna copia.',
+    );
+  });
+});

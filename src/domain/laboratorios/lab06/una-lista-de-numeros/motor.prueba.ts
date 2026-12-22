@@ -284,3 +284,40 @@ describe('una configuración imposible', () => {
     expect(motor.iniciar({ ...basica, numeros: muchos }).configuracion.numeros).toHaveLength(1000);
   });
 });
+
+describe('lo que se dice antes de cada acción', () => {
+  const decir = (accion: Accion, antes: readonly Accion[] = [], cambios: Partial<Configuracion> = {}) =>
+    motor.describir(accion, seguir({ ...basica, ...cambios }, antes).estado);
+  const UNO: Accion = { tipo: 'uno' };
+
+  it('nombra los números que se van a sumar, sin pasarse del último', () => {
+    expect(decir(PASO)).toBe('Se suma `lista[0]`');
+    expect(decir(PASO, [], { porPaso: 3 })).toBe('Se suman los números de `lista[0]` a `lista[2]`');
+    expect(decir(PASO, [UNO, UNO], { porPaso: 3 })).toBe('Se suman los números de `lista[2]` a `lista[3]`');
+    expect(decir(PASO, [PASO], { porPaso: 3 })).toBe('Se suma `lista[3]`');
+    expect(decir(UNO, [UNO], { porPaso: 3 })).toBe('Se suma `lista[1]`');
+  });
+
+  it('cuando están todos sumados, dice si queda algo por comparar', () => {
+    for (const accion of [PASO, UNO]) {
+      expect(decir(accion, [PASO], { porPaso: 4 })).toBe('No queda nada que sumar');
+      expect(decir(accion, [PASO], { porPaso: 4, parejas: [[0, 1]] })).toBe('La suma ya ha acabado');
+    }
+  });
+
+  it('dice qué se compara y qué se cambia, y si el puesto no está en la lista', () => {
+    expect(decir({ tipo: 'comparar', uno: 0, otro: 3 })).toBe('Se compara `lista[0]` con `lista[3]`');
+    for (const [uno, otro] of [
+      [0, 4],
+      [4, 0],
+    ] as const) {
+      expect(decir({ tipo: 'comparar', uno, otro })).toBe('Se compara un puesto que no está en la lista');
+    }
+    expect(decir({ tipo: 'cambiar', puesto: 3, numero: 7 })).toBe(
+      'Se crean otra vez las listas con 7 en `lista[3]`',
+    );
+    expect(decir({ tipo: 'cambiar', puesto: 4, numero: 7 })).toBe(
+      'Se cambia un puesto que no está en la lista',
+    );
+  });
+});

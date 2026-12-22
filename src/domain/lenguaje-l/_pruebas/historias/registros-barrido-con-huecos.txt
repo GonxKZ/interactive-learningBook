@@ -16,28 +16,28 @@ Mirar cuándo vive `i.cuenta.2`
   `i.cuenta.2` vive de 5 a 37 y de 41 a 44.
 Dar registro a `i.cuenta.2`
   `i.cuenta.2` va en `r3`, que está libre mientras vive.
-Mirar cuándo vive `t4`
-  `t4` vive de 9 a 11.
+Mirar cuándo vive `%4`
+  `%4` vive de 9 a 11.
 Quitarle el registro a `total.2`
-  No queda ninguno libre. `total.2` vive hasta más tarde que `t4`, así que `total.2` le deja `r2` y se va a la pila.
-Dar registro a `t4`
-  `t4` va en `r2`, que está libre mientras vive.
+  No queda ninguno libre. `total.2` vive hasta más tarde que `%4`, así que `total.2` le deja `r2` y se va a la pila.
+Dar registro a `%4`
+  `%4` va en `r2`, que está libre mientras vive.
 Mirar cuándo vive `i.1`
   `i.1` vive de 15 a 17.
 Dar registro a `i.1`
   `i.1` va en `r2`, que está libre mientras vive.
-Mirar cuándo vive `t6`
-  `t6` vive de 17 a 19.
-Dar registro a `t6`
-  `t6` va en `r2`, que está libre mientras vive.
-Mirar cuándo vive `t7`
-  `t7` vive de 19 a 21.
-Dar registro a `t7`
-  `t7` va en `r2`, que está libre mientras vive.
-Mirar cuándo vive `t8`
-  `t8` vive de 23 a 25.
-Dar registro a `t8`
-  `t8` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `%6`
+  `%6` vive de 17 a 19.
+Dar registro a `%6`
+  `%6` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `%7`
+  `%7` vive de 19 a 21.
+Dar registro a `%7`
+  `%7` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `%8`
+  `%8` vive de 23 a 25.
+Dar registro a `%8`
+  `%8` va en `r2`, que está libre mientras vive.
 Mirar cuándo vive `total.4`
   `total.4` vive de 25 a 27.
 Dar registro a `total.4`
@@ -54,14 +54,14 @@ Mirar cuándo vive `i.cuenta.3`
   `i.cuenta.3` vive de 37 a 41.
 Dar registro a `i.cuenta.3`
   `i.cuenta.3` va en `r3`, que está libre mientras vive.
-Mirar cuándo vive `t9`
-  `t9` vive de 45 a 47.
-Dar registro a `t9`
-  `t9` va en `r0`, que está libre mientras vive.
-Mirar cuándo vive `t10`
-  `t10` vive de 47 a 49.
-Dar registro a `t10`
-  `t10` va en `r0`, que está libre mientras vive.
+Mirar cuándo vive `%9`
+  `%9` vive de 45 a 47.
+Dar registro a `%9`
+  `%9` va en `r0`, que está libre mientras vive.
+Mirar cuándo vive `%10`
+  `%10` vive de 47 a 49.
+Dar registro a `%10`
+  `%10` va en `r0`, que está libre mientras vive.
 Mandar `total.2` a la pila
   No hay registro para `total.2`. Vivirá en el hueco 0 de la pila, y habrá que cargarlo y guardarlo cada vez.
 Volver a empezar con los derrames puestos
@@ -78,32 +78,32 @@ Mirar cuándo vive `i.cuenta.2`
   `i.cuenta.2` vive de 5 a 41 y de 45 a 48.
 Dar registro a `i.cuenta.2`
   `i.cuenta.2` va en `r2`, que está libre mientras vive.
-Mirar cuándo vive `t4`
-  `t4` vive de 9 a 11.
-Dar registro a `t4`
-  `t4` va en `r3`, que está libre mientras vive.
+Mirar cuándo vive `%4`
+  `%4` vive de 9 a 11.
+Dar registro a `%4`
+  `%4` va en `r3`, que está libre mientras vive.
 Mirar cuándo vive `i.1`
   `i.1` vive de 15 a 17.
 Dar registro a `i.1`
   `i.1` va en `r3`, que está libre mientras vive.
-Mirar cuándo vive `t6`
-  `t6` vive de 17 a 19.
-Dar registro a `t6`
-  `t6` va en `r3`, que está libre mientras vive.
-Mirar cuándo vive `t7`
-  `t7` vive de 19 a 21.
-Dar registro a `t7`
-  `t7` va en `r3`, que está libre mientras vive.
-Mirar cuándo vive `t8`
-  `t8` vive de 23 a 27.
-Dar registro a `t8`
-  `t8` va en `r3`, que está libre mientras vive.
-Mirar cuándo vive `t22`
-  `t22` vive de 25 a 27.
+Mirar cuándo vive `%6`
+  `%6` vive de 17 a 19.
+Dar registro a `%6`
+  `%6` va en `r3`, que está libre mientras vive.
+Mirar cuándo vive `%7`
+  `%7` vive de 19 a 21.
+Dar registro a `%7`
+  `%7` va en `r3`, que está libre mientras vive.
+Mirar cuándo vive `%8`
+  `%8` vive de 23 a 27.
+Dar registro a `%8`
+  `%8` va en `r3`, que está libre mientras vive.
+Mirar cuándo vive `%22`
+  `%22` vive de 25 a 27.
 Quitarle el registro a `tope.1`
-  No queda ninguno libre. `t22` es de una carga o de una guarda y no puede ir en la pila, así que `tope.1` le deja `r0` y se va a la pila.
-Dar registro a `t22`
-  `t22` va en `r0`, que está libre mientras vive.
+  No queda ninguno libre. `%22` es de una carga o de una guarda y no puede ir en la pila, así que `tope.1` le deja `r0` y se va a la pila.
+Dar registro a `%22`
+  `%22` va en `r0`, que está libre mientras vive.
 Mirar cuándo vive `total.4`
   `total.4` vive de 27 a 29.
 Dar registro a `total.4`
@@ -112,10 +112,10 @@ Mirar cuándo vive `total.5`
   `total.5` vive de 29 a 32 y de 37 a 43.
 Dar registro a `total.5`
   `total.5` va en `r0`, que está libre mientras vive.
-Mirar cuándo vive `t23`
-  `t23` vive de 33 a 35.
-Dar registro a `t23`
-  `t23` va en `r0`, que está libre mientras vive.
+Mirar cuándo vive `%23`
+  `%23` vive de 33 a 35.
+Dar registro a `%23`
+  `%23` va en `r0`, que está libre mientras vive.
 Mirar cuándo vive `total.3`
   `total.3` vive de 35 a 37.
 Dar registro a `total.3`
@@ -124,18 +124,18 @@ Mirar cuándo vive `i.cuenta.3`
   `i.cuenta.3` vive de 41 a 45.
 Dar registro a `i.cuenta.3`
   `i.cuenta.3` va en `r2`, que está libre mientras vive.
-Mirar cuándo vive `t9`
-  `t9` vive de 49 a 53.
-Dar registro a `t9`
-  `t9` va en `r0`, que está libre mientras vive.
-Mirar cuándo vive `t24`
-  `t24` vive de 51 a 53.
-Dar registro a `t24`
-  `t24` va en `r1`, que está libre mientras vive.
-Mirar cuándo vive `t10`
-  `t10` vive de 53 a 55.
-Dar registro a `t10`
-  `t10` va en `r0`, que está libre mientras vive.
+Mirar cuándo vive `%9`
+  `%9` vive de 49 a 53.
+Dar registro a `%9`
+  `%9` va en `r0`, que está libre mientras vive.
+Mirar cuándo vive `%24`
+  `%24` vive de 51 a 53.
+Dar registro a `%24`
+  `%24` va en `r1`, que está libre mientras vive.
+Mirar cuándo vive `%10`
+  `%10` vive de 53 a 55.
+Dar registro a `%10`
+  `%10` va en `r0`, que está libre mientras vive.
 Mandar `tope.1` a la pila
   No hay registro para `tope.1`. Vivirá en el hueco 1 de la pila, y habrá que cargarlo y guardarlo cada vez.
 Volver a empezar con los derrames puestos
@@ -148,34 +148,34 @@ Mirar cuándo vive `i.cuenta.2`
   `i.cuenta.2` vive de 5 a 43 y de 47 a 50.
 Dar registro a `i.cuenta.2`
   `i.cuenta.2` va en `r1`, que está libre mientras vive.
-Mirar cuándo vive `t4`
-  `t4` vive de 9 a 11.
-Dar registro a `t4`
-  `t4` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `%4`
+  `%4` vive de 9 a 11.
+Dar registro a `%4`
+  `%4` va en `r2`, que está libre mientras vive.
 Mirar cuándo vive `i.1`
   `i.1` vive de 15 a 17.
 Dar registro a `i.1`
   `i.1` va en `r2`, que está libre mientras vive.
-Mirar cuándo vive `t6`
-  `t6` vive de 17 a 19.
-Dar registro a `t6`
-  `t6` va en `r2`, que está libre mientras vive.
-Mirar cuándo vive `t7`
-  `t7` vive de 19 a 21.
-Dar registro a `t7`
-  `t7` va en `r2`, que está libre mientras vive.
-Mirar cuándo vive `t25`
-  `t25` vive de 23 a 25.
-Dar registro a `t25`
-  `t25` va en `r2`, que está libre mientras vive.
-Mirar cuándo vive `t8`
-  `t8` vive de 25 a 29.
-Dar registro a `t8`
-  `t8` va en `r2`, que está libre mientras vive.
-Mirar cuándo vive `t22`
-  `t22` vive de 27 a 29.
-Dar registro a `t22`
-  `t22` va en `r3`, que está libre mientras vive.
+Mirar cuándo vive `%6`
+  `%6` vive de 17 a 19.
+Dar registro a `%6`
+  `%6` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `%7`
+  `%7` vive de 19 a 21.
+Dar registro a `%7`
+  `%7` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `%25`
+  `%25` vive de 23 a 25.
+Dar registro a `%25`
+  `%25` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `%8`
+  `%8` vive de 25 a 29.
+Dar registro a `%8`
+  `%8` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `%22`
+  `%22` vive de 27 a 29.
+Dar registro a `%22`
+  `%22` va en `r3`, que está libre mientras vive.
 Mirar cuándo vive `total.4`
   `total.4` vive de 29 a 31.
 Dar registro a `total.4`
@@ -184,10 +184,10 @@ Mirar cuándo vive `total.5`
   `total.5` vive de 31 a 34 y de 39 a 45.
 Dar registro a `total.5`
   `total.5` va en `r2`, que está libre mientras vive.
-Mirar cuándo vive `t23`
-  `t23` vive de 35 a 37.
-Dar registro a `t23`
-  `t23` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `%23`
+  `%23` vive de 35 a 37.
+Dar registro a `%23`
+  `%23` va en `r2`, que está libre mientras vive.
 Mirar cuándo vive `total.3`
   `total.3` vive de 37 a 39.
 Dar registro a `total.3`
@@ -196,41 +196,41 @@ Mirar cuándo vive `i.cuenta.3`
   `i.cuenta.3` vive de 43 a 47.
 Dar registro a `i.cuenta.3`
   `i.cuenta.3` va en `r1`, que está libre mientras vive.
-Mirar cuándo vive `t26`
-  `t26` vive de 51 a 53.
-Dar registro a `t26`
-  `t26` va en `r0`, que está libre mientras vive.
-Mirar cuándo vive `t9`
-  `t9` vive de 53 a 57.
-Dar registro a `t9`
-  `t9` va en `r0`, que está libre mientras vive.
-Mirar cuándo vive `t24`
-  `t24` vive de 55 a 57.
-Dar registro a `t24`
-  `t24` va en `r1`, que está libre mientras vive.
-Mirar cuándo vive `t10`
-  `t10` vive de 57 a 59.
-Dar registro a `t10`
-  `t10` va en `r0`, que está libre mientras vive.
+Mirar cuándo vive `%26`
+  `%26` vive de 51 a 53.
+Dar registro a `%26`
+  `%26` va en `r0`, que está libre mientras vive.
+Mirar cuándo vive `%9`
+  `%9` vive de 53 a 57.
+Dar registro a `%9`
+  `%9` va en `r0`, que está libre mientras vive.
+Mirar cuándo vive `%24`
+  `%24` vive de 55 a 57.
+Dar registro a `%24`
+  `%24` va en `r1`, que está libre mientras vive.
+Mirar cuándo vive `%10`
+  `%10` vive de 57 a 59.
+Dar registro a `%10`
+  `%10` va en `r0`, que está libre mientras vive.
 Escribir la función con los registros de la máquina
   Todos tienen ya su registro. Se han añadido 6 cargas y 2 guardas.
 
-virtual-4: Registro virtual `t4` = `r2`
+virtual-4: Registro virtual `%4` = `r2`
   Va en `r2`. Vive de 9 a 11.
   [vecinos: 0]
-virtual-6: Registro virtual `t6` = `r2`
+virtual-6: Registro virtual `%6` = `r2`
   Va en `r2`. Vive de 17 a 19.
   [vecinos: 0]
-virtual-7: Registro virtual `t7` = `r2`
+virtual-7: Registro virtual `%7` = `r2`
   Va en `r2`. Vive de 19 a 21.
   [vecinos: 0]
-virtual-8: Registro virtual `t8` = `r2`
+virtual-8: Registro virtual `%8` = `r2`
   Va en `r2`. Vive de 25 a 29.
   [vecinos: 0]
-virtual-9: Registro virtual `t9` = `r0`
+virtual-9: Registro virtual `%9` = `r0`
   Va en `r0`. Vive de 53 a 57.
   [vecinos: 0]
-virtual-10: Registro virtual `t10` = `r0`
+virtual-10: Registro virtual `%10` = `r0`
   Va en `r0`. Vive de 57 a 59.
   [vecinos: 0]
 virtual-11: Registro virtual `tope.1` = sin registro
@@ -257,19 +257,19 @@ virtual-20: Registro virtual `total.5` = `r2`
 virtual-21: Registro virtual `i.cuenta.3` = `r1`
   Va en `r1`. Vive de 43 a 47.
   [vecinos: 0]
-virtual-22: Registro virtual `t22` = `r3`
+virtual-22: Registro virtual `%22` = `r3`
   Va en `r3`. Vive de 27 a 29.
   [vecinos: 0]
-virtual-23: Registro virtual `t23` = `r2`
+virtual-23: Registro virtual `%23` = `r2`
   Va en `r2`. Vive de 35 a 37.
   [vecinos: 0]
-virtual-24: Registro virtual `t24` = `r1`
+virtual-24: Registro virtual `%24` = `r1`
   Va en `r1`. Vive de 55 a 57.
   [vecinos: 0]
-virtual-25: Registro virtual `t25` = `r2`
+virtual-25: Registro virtual `%25` = `r2`
   Va en `r2`. Vive de 23 a 25.
   [vecinos: 0]
-virtual-26: Registro virtual `t26` = `r0`
+virtual-26: Registro virtual `%26` = `r0`
   Va en `r0`. Vive de 51 a 53.
   [vecinos: 0]
 hueco-0: Hueco 0 de la pila = `total.2`

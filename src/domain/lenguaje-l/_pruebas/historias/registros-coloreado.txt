@@ -40,56 +40,56 @@ Unir `i.limite.1` y `total.3`
   `i.limite.1` y `total.3` están vivos a la vez, así que no pueden compartir registro.
 Unir `i.limite.1` y `i.cuenta.3`
   `i.limite.1` y `i.cuenta.3` están vivos a la vez, así que no pueden compartir registro.
-Unir `t4` y `tope.1`
-  `t4` y `tope.1` están vivos a la vez, así que no pueden compartir registro.
-Unir `t4` y `i.limite.1`
-  `t4` y `i.limite.1` están vivos a la vez, así que no pueden compartir registro.
-Unir `t4` y `i.cuenta.2`
-  `t4` y `i.cuenta.2` están vivos a la vez, así que no pueden compartir registro.
-Unir `t4` y `total.2`
-  `t4` y `total.2` están vivos a la vez, así que no pueden compartir registro.
-Unir `t7` y `tope.1`
-  `t7` y `tope.1` están vivos a la vez, así que no pueden compartir registro.
-Unir `t7` y `i.limite.1`
-  `t7` y `i.limite.1` están vivos a la vez, así que no pueden compartir registro.
-Unir `t7` y `i.cuenta.2`
-  `t7` y `i.cuenta.2` están vivos a la vez, así que no pueden compartir registro.
-Unir `t7` y `total.2`
-  `t7` y `total.2` están vivos a la vez, así que no pueden compartir registro.
-Unir `t6` y `tope.1`
-  `t6` y `tope.1` están vivos a la vez, así que no pueden compartir registro.
-Unir `t6` y `i.limite.1`
-  `t6` y `i.limite.1` están vivos a la vez, así que no pueden compartir registro.
-Unir `t6` y `i.cuenta.2`
-  `t6` y `i.cuenta.2` están vivos a la vez, así que no pueden compartir registro.
-Unir `t6` y `total.2`
-  `t6` y `total.2` están vivos a la vez, así que no pueden compartir registro.
+Unir `%4` y `tope.1`
+  `%4` y `tope.1` están vivos a la vez, así que no pueden compartir registro.
+Unir `%4` y `i.limite.1`
+  `%4` y `i.limite.1` están vivos a la vez, así que no pueden compartir registro.
+Unir `%4` y `i.cuenta.2`
+  `%4` y `i.cuenta.2` están vivos a la vez, así que no pueden compartir registro.
+Unir `%4` y `total.2`
+  `%4` y `total.2` están vivos a la vez, así que no pueden compartir registro.
+Unir `%7` y `tope.1`
+  `%7` y `tope.1` están vivos a la vez, así que no pueden compartir registro.
+Unir `%7` y `i.limite.1`
+  `%7` y `i.limite.1` están vivos a la vez, así que no pueden compartir registro.
+Unir `%7` y `i.cuenta.2`
+  `%7` y `i.cuenta.2` están vivos a la vez, así que no pueden compartir registro.
+Unir `%7` y `total.2`
+  `%7` y `total.2` están vivos a la vez, así que no pueden compartir registro.
+Unir `%6` y `tope.1`
+  `%6` y `tope.1` están vivos a la vez, así que no pueden compartir registro.
+Unir `%6` y `i.limite.1`
+  `%6` y `i.limite.1` están vivos a la vez, así que no pueden compartir registro.
+Unir `%6` y `i.cuenta.2`
+  `%6` y `i.cuenta.2` están vivos a la vez, así que no pueden compartir registro.
+Unir `%6` y `total.2`
+  `%6` y `total.2` están vivos a la vez, así que no pueden compartir registro.
 Unir `total.5` y `i.cuenta.3`
   `total.5` y `i.cuenta.3` están vivos a la vez, así que no pueden compartir registro.
-Unir `t8` y `tope.1`
-  `t8` y `tope.1` están vivos a la vez, así que no pueden compartir registro.
-Unir `t8` y `i.limite.1`
-  `t8` y `i.limite.1` están vivos a la vez, así que no pueden compartir registro.
-Unir `t8` y `i.cuenta.2`
-  `t8` y `i.cuenta.2` están vivos a la vez, así que no pueden compartir registro.
-Unir `t8` y `total.2`
-  `t8` y `total.2` están vivos a la vez, así que no pueden compartir registro.
-Unir `t9` y `total.2`
-  `t9` y `total.2` están vivos a la vez, así que no pueden compartir registro.
-Apartar `t10`
-  `t10` tiene 0 vecinos y hay 4 registros. Siempre le quedará uno libre, así que se deja para el final.
-Apartar `t9`
-  `t9` tiene 1 vecino y hay 4 registros. Siempre le quedará uno libre, así que se deja para el final.
+Unir `%8` y `tope.1`
+  `%8` y `tope.1` están vivos a la vez, así que no pueden compartir registro.
+Unir `%8` y `i.limite.1`
+  `%8` y `i.limite.1` están vivos a la vez, así que no pueden compartir registro.
+Unir `%8` y `i.cuenta.2`
+  `%8` y `i.cuenta.2` están vivos a la vez, así que no pueden compartir registro.
+Unir `%8` y `total.2`
+  `%8` y `total.2` están vivos a la vez, así que no pueden compartir registro.
+Unir `%9` y `total.2`
+  `%9` y `total.2` están vivos a la vez, así que no pueden compartir registro.
+Apartar `%10`
+  `%10` tiene 0 vecinos y hay 4 registros. Siempre le quedará uno libre, así que se deja para el final.
+Apartar `%9`
+  `%9` tiene 1 vecino y hay 4 registros. Siempre le quedará uno libre, así que se deja para el final.
 Fundir `i.limite.1` y `tope.1`
   Una copia une `i.limite.1` y `tope.1`, y pueden ir en el mismo registro. La copia desaparece.
-Apartar `t4`
-  `t4` tiene 3 vecinos y hay 4 registros. Siempre le quedará uno libre, así que se deja para el final.
-Apartar `t7`
-  `t7` tiene 3 vecinos y hay 4 registros. Siempre le quedará uno libre, así que se deja para el final.
-Apartar `t6`
-  `t6` tiene 3 vecinos y hay 4 registros. Siempre le quedará uno libre, así que se deja para el final.
-Apartar `t8`
-  `t8` tiene 3 vecinos y hay 4 registros. Siempre le quedará uno libre, así que se deja para el final.
+Apartar `%4`
+  `%4` tiene 3 vecinos y hay 4 registros. Siempre le quedará uno libre, así que se deja para el final.
+Apartar `%7`
+  `%7` tiene 3 vecinos y hay 4 registros. Siempre le quedará uno libre, así que se deja para el final.
+Apartar `%6`
+  `%6` tiene 3 vecinos y hay 4 registros. Siempre le quedará uno libre, así que se deja para el final.
+Apartar `%8`
+  `%8` tiene 3 vecinos y hay 4 registros. Siempre le quedará uno libre, así que se deja para el final.
 Fundir `i.1` y `i.cuenta.2`
   Una copia une `i.1` y `i.cuenta.2`, y pueden ir en el mismo registro. La copia desaparece.
 Fundir `total.5` y `total.4`
@@ -112,54 +112,54 @@ Dar registro a `i.1`
   `i.1` va en `r1`, que está libre mientras vive.
 Dar registro a `i.limite.1`
   `i.limite.1` va en `r2`, que está libre mientras vive.
-Dar registro a `t8`
-  `t8` va en `r3`, que está libre mientras vive.
-Dar registro a `t6`
-  `t6` va en `r3`, que está libre mientras vive.
-Dar registro a `t7`
-  `t7` va en `r3`, que está libre mientras vive.
-Dar registro a `t4`
-  `t4` va en `r3`, que está libre mientras vive.
-Dar registro a `t9`
-  `t9` va en `r1`, que está libre mientras vive.
-Dar registro a `t10`
-  `t10` va en `r0`, que está libre mientras vive.
+Dar registro a `%8`
+  `%8` va en `r3`, que está libre mientras vive.
+Dar registro a `%6`
+  `%6` va en `r3`, que está libre mientras vive.
+Dar registro a `%7`
+  `%7` va en `r3`, que está libre mientras vive.
+Dar registro a `%4`
+  `%4` va en `r3`, que está libre mientras vive.
+Dar registro a `%9`
+  `%9` va en `r1`, que está libre mientras vive.
+Dar registro a `%10`
+  `%10` va en `r0`, que está libre mientras vive.
 Escribir la función con los registros de la máquina
   Todos tienen ya su registro. No ha hecho falta usar la pila.
 
-virtual-4: Registro virtual `t4` = `r3`
+virtual-4: Registro virtual `%4` = `r3`
   Va en `r3`.
   [vecinos: 4]
   compite -> virtual-11: Están vivos a la vez y no pueden compartir registro.
   compite -> virtual-14: Están vivos a la vez y no pueden compartir registro.
   compite -> virtual-16: Están vivos a la vez y no pueden compartir registro.
   compite -> virtual-15: Están vivos a la vez y no pueden compartir registro.
-virtual-6: Registro virtual `t6` = `r3`
+virtual-6: Registro virtual `%6` = `r3`
   Va en `r3`.
   [vecinos: 4]
   compite -> virtual-11: Están vivos a la vez y no pueden compartir registro.
   compite -> virtual-14: Están vivos a la vez y no pueden compartir registro.
   compite -> virtual-16: Están vivos a la vez y no pueden compartir registro.
   compite -> virtual-15: Están vivos a la vez y no pueden compartir registro.
-virtual-7: Registro virtual `t7` = `r3`
+virtual-7: Registro virtual `%7` = `r3`
   Va en `r3`.
   [vecinos: 4]
   compite -> virtual-11: Están vivos a la vez y no pueden compartir registro.
   compite -> virtual-14: Están vivos a la vez y no pueden compartir registro.
   compite -> virtual-16: Están vivos a la vez y no pueden compartir registro.
   compite -> virtual-15: Están vivos a la vez y no pueden compartir registro.
-virtual-8: Registro virtual `t8` = `r3`
+virtual-8: Registro virtual `%8` = `r3`
   Va en `r3`.
   [vecinos: 4]
   compite -> virtual-11: Están vivos a la vez y no pueden compartir registro.
   compite -> virtual-14: Están vivos a la vez y no pueden compartir registro.
   compite -> virtual-16: Están vivos a la vez y no pueden compartir registro.
   compite -> virtual-15: Están vivos a la vez y no pueden compartir registro.
-virtual-9: Registro virtual `t9` = `r1`
+virtual-9: Registro virtual `%9` = `r1`
   Va en `r1`.
   [vecinos: 1]
   compite -> virtual-15: Están vivos a la vez y no pueden compartir registro.
-virtual-10: Registro virtual `t10` = `r0`
+virtual-10: Registro virtual `%10` = `r0`
   Va en `r0`.
   [vecinos: 0]
 virtual-11: Registro virtual `tope.1` = `r2`

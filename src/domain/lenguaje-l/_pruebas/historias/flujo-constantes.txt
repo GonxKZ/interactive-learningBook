@@ -9,123 +9,123 @@ Pasar por `i.cuenta = copia 0`
 Pasar por `i.limite = copia tope`
   `i.limite = copia tope`. Añade `i.limite: varía`.
 Terminar con `entrada`
-  Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. Quedan por mirar `para.1.mira`, `para.1.fin`, `para.1.vuelta`, `si.1.falso`, `si.1.cierto` y `si.1.fin`.
+  No es lo que se suponía al empezar, y puede afectar a sus vecinos. Quedan por mirar `para.1.mira`, `para.1.fin`, `para.1.vuelta`, `si.1.falso`, `si.1.cierto` y `si.1.fin`.
 Mirar `para.1.mira`
   Al empezar `para.1.mira` se sabe esto: `tope: varía, total: 0, i.cuenta: 0, i.limite: varía`.
-Pasar por `t4 = menor_e i.cuenta, i.limite`
-  `t4 = menor_e i.cuenta, i.limite`. Añade `t4: varía`.
+Pasar por `%4 = menor_e i.cuenta, i.limite`
+  `%4 = menor_e i.cuenta, i.limite`. Añade `%4: varía`.
 Terminar con `para.1.mira`
-  Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. Quedan por mirar `para.1.fin`, `para.1.vuelta`, `si.1.falso`, `si.1.cierto` y `si.1.fin`.
+  No es lo que se suponía al empezar, y puede afectar a sus vecinos. Quedan por mirar `para.1.fin`, `para.1.vuelta`, `si.1.falso`, `si.1.cierto` y `si.1.fin`.
 Mirar `para.1.fin`
-  Al empezar `para.1.fin` se sabe esto: `tope: varía, total: 0, i.cuenta: 0, i.limite: varía, t4: varía`.
-Pasar por `t9 = mul_e tope, 2`
-  `t9 = mul_e tope, 2`. Añade `t9: varía`.
-Pasar por `t10 = suma_e total, t9`
-  `t10 = suma_e total, t9`. Añade `t10: varía`.
+  Al empezar `para.1.fin` se sabe esto: `tope: varía, total: 0, i.cuenta: 0, i.limite: varía, %4: varía`.
+Pasar por `%9 = mul_e tope, 2`
+  `%9 = mul_e tope, 2`. Añade `%9: varía`.
+Pasar por `%10 = suma_e total, %9`
+  `%10 = suma_e total, %9`. Añade `%10: varía`.
 Terminar con `para.1.fin`
-  Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. Quedan por mirar `para.1.vuelta`, `si.1.falso`, `si.1.cierto` y `si.1.fin`.
+  No es lo que se suponía al empezar, y puede afectar a sus vecinos. Quedan por mirar `para.1.vuelta`, `si.1.falso`, `si.1.cierto` y `si.1.fin`.
 Mirar `para.1.vuelta`
-  Al empezar `para.1.vuelta` se sabe esto: `tope: varía, total: 0, i.cuenta: 0, i.limite: varía, t4: varía`.
+  Al empezar `para.1.vuelta` se sabe esto: `tope: varía, total: 0, i.cuenta: 0, i.limite: varía, %4: varía`.
 Pasar por `gasta`
   `gasta`. No cambia nada.
 Pasar por `i = copia i.cuenta`
   `i = copia i.cuenta`. Añade `i: 0`.
-Pasar por `t6 = mod_e i, 2`
-  `t6 = mod_e i, 2`. Añade `t6: 0`.
-Pasar por `t7 = igual_e t6, 0`
-  `t7 = igual_e t6, 0`. Añade `t7: cierto`.
+Pasar por `%6 = mod_e i, 2`
+  `%6 = mod_e i, 2`. Añade `%6: 0`.
+Pasar por `%7 = igual_e %6, 0`
+  `%7 = igual_e %6, 0`. Añade `%7: cierto`.
 Terminar con `para.1.vuelta`
-  Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. Quedan por mirar `si.1.falso`, `si.1.cierto` y `si.1.fin`.
+  No es lo que se suponía al empezar, y puede afectar a sus vecinos. Quedan por mirar `si.1.falso`, `si.1.cierto` y `si.1.fin`.
 Mirar `si.1.falso`
   Al empezar `si.1.falso` se sabe esto: `no se ha llegado`.
 Pasar por `total = suma_e total, 1`
   `total = suma_e total, 1`. No cambia nada.
 Terminar con `si.1.falso`
-  Sale lo mismo que la última vez. Quedan por mirar `si.1.cierto` y `si.1.fin`.
+  Sale lo mismo que se suponía al empezar. Quedan por mirar `si.1.cierto` y `si.1.fin`.
 Mirar `si.1.cierto`
-  Al empezar `si.1.cierto` se sabe esto: `tope: varía, total: 0, i.cuenta: 0, i.limite: varía, t4: varía, i: 0, t6: 0, t7: cierto`.
-Pasar por `t8 = mul_e tope, 2`
-  `t8 = mul_e tope, 2`. Añade `t8: varía`.
-Pasar por `total = suma_e total, t8`
-  `total = suma_e total, t8`. Quita `total: 0`. Añade `total: varía`.
+  Al empezar `si.1.cierto` se sabe esto: `tope: varía, total: 0, i.cuenta: 0, i.limite: varía, %4: varía, i: 0, %6: 0, %7: cierto`.
+Pasar por `%8 = mul_e tope, 2`
+  `%8 = mul_e tope, 2`. Añade `%8: varía`.
+Pasar por `total = suma_e total, %8`
+  `total = suma_e total, %8`. Quita `total: 0`. Añade `total: varía`.
 Terminar con `si.1.cierto`
-  Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. Quedan por mirar `si.1.fin`.
+  No es lo que se suponía al empezar, y puede afectar a sus vecinos. Quedan por mirar `si.1.fin`.
 Mirar `si.1.fin`
-  Al empezar `si.1.fin` se sabe esto: `tope: varía, total: varía, i.cuenta: 0, i.limite: varía, t4: varía, i: 0, t6: 0, t7: cierto, t8: varía`.
+  Al empezar `si.1.fin` se sabe esto: `tope: varía, total: varía, i.cuenta: 0, i.limite: varía, %4: varía, i: 0, %6: 0, %7: cierto, %8: varía`.
 Pasar por `i.cuenta = suma_e i.cuenta, 1`
   `i.cuenta = suma_e i.cuenta, 1`. Quita `i.cuenta: 0`. Añade `i.cuenta: 1`.
 Terminar con `si.1.fin`
-  Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. Quedan por mirar `para.1.mira`.
+  No es lo que se suponía al empezar, y puede afectar a sus vecinos. Quedan por mirar `para.1.mira`.
 Mirar `para.1.mira`
-  Al empezar `para.1.mira` se sabe esto: `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: 0, t6: 0, t7: cierto, t8: varía`.
-Pasar por `t4 = menor_e i.cuenta, i.limite`
-  `t4 = menor_e i.cuenta, i.limite`. No cambia nada.
+  Al empezar `para.1.mira` se sabe esto: `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: 0, %6: 0, %7: cierto, %8: varía`.
+Pasar por `%4 = menor_e i.cuenta, i.limite`
+  `%4 = menor_e i.cuenta, i.limite`. No cambia nada.
 Terminar con `para.1.mira`
   Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. Quedan por mirar `para.1.vuelta` y `para.1.fin`.
 Mirar `para.1.vuelta`
-  Al empezar `para.1.vuelta` se sabe esto: `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: 0, t6: 0, t7: cierto, t8: varía`.
+  Al empezar `para.1.vuelta` se sabe esto: `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: 0, %6: 0, %7: cierto, %8: varía`.
 Pasar por `gasta`
   `gasta`. No cambia nada.
 Pasar por `i = copia i.cuenta`
   `i = copia i.cuenta`. Quita `i: 0`. Añade `i: varía`.
-Pasar por `t6 = mod_e i, 2`
-  `t6 = mod_e i, 2`. Quita `t6: 0`. Añade `t6: varía`.
-Pasar por `t7 = igual_e t6, 0`
-  `t7 = igual_e t6, 0`. Quita `t7: cierto`. Añade `t7: varía`.
+Pasar por `%6 = mod_e i, 2`
+  `%6 = mod_e i, 2`. Quita `%6: 0`. Añade `%6: varía`.
+Pasar por `%7 = igual_e %6, 0`
+  `%7 = igual_e %6, 0`. Quita `%7: cierto`. Añade `%7: varía`.
 Terminar con `para.1.vuelta`
   Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. Quedan por mirar `para.1.fin`, `si.1.cierto` y `si.1.falso`.
 Mirar `para.1.fin`
-  Al empezar `para.1.fin` se sabe esto: `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: 0, t6: 0, t7: cierto, t8: varía`.
-Pasar por `t9 = mul_e tope, 2`
-  `t9 = mul_e tope, 2`. Añade `t9: varía`.
-Pasar por `t10 = suma_e total, t9`
-  `t10 = suma_e total, t9`. Añade `t10: varía`.
+  Al empezar `para.1.fin` se sabe esto: `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: 0, %6: 0, %7: cierto, %8: varía`.
+Pasar por `%9 = mul_e tope, 2`
+  `%9 = mul_e tope, 2`. Añade `%9: varía`.
+Pasar por `%10 = suma_e total, %9`
+  `%10 = suma_e total, %9`. Añade `%10: varía`.
 Terminar con `para.1.fin`
   Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. Quedan por mirar `si.1.cierto` y `si.1.falso`.
 Mirar `si.1.cierto`
-  Al empezar `si.1.cierto` se sabe esto: `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía`.
-Pasar por `t8 = mul_e tope, 2`
-  `t8 = mul_e tope, 2`. No cambia nada.
-Pasar por `total = suma_e total, t8`
-  `total = suma_e total, t8`. No cambia nada.
+  Al empezar `si.1.cierto` se sabe esto: `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía`.
+Pasar por `%8 = mul_e tope, 2`
+  `%8 = mul_e tope, 2`. No cambia nada.
+Pasar por `total = suma_e total, %8`
+  `total = suma_e total, %8`. No cambia nada.
 Terminar con `si.1.cierto`
   Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. Quedan por mirar `si.1.falso` y `si.1.fin`.
 Mirar `si.1.falso`
-  Al empezar `si.1.falso` se sabe esto: `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía`.
+  Al empezar `si.1.falso` se sabe esto: `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía`.
 Pasar por `total = suma_e total, 1`
   `total = suma_e total, 1`. No cambia nada.
 Terminar con `si.1.falso`
   Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. Quedan por mirar `si.1.fin`.
 Mirar `si.1.fin`
-  Al empezar `si.1.fin` se sabe esto: `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía`.
+  Al empezar `si.1.fin` se sabe esto: `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía`.
 Pasar por `i.cuenta = suma_e i.cuenta, 1`
   `i.cuenta = suma_e i.cuenta, 1`. No cambia nada.
 Terminar con `si.1.fin`
   Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. Quedan por mirar `para.1.mira`.
 Mirar `para.1.mira`
-  Al empezar `para.1.mira` se sabe esto: `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía`.
-Pasar por `t4 = menor_e i.cuenta, i.limite`
-  `t4 = menor_e i.cuenta, i.limite`. No cambia nada.
+  Al empezar `para.1.mira` se sabe esto: `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía`.
+Pasar por `%4 = menor_e i.cuenta, i.limite`
+  `%4 = menor_e i.cuenta, i.limite`. No cambia nada.
 Terminar con `para.1.mira`
   Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. Quedan por mirar `para.1.vuelta` y `para.1.fin`.
 Mirar `para.1.vuelta`
-  Al empezar `para.1.vuelta` se sabe esto: `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía`.
+  Al empezar `para.1.vuelta` se sabe esto: `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía`.
 Pasar por `gasta`
   `gasta`. No cambia nada.
 Pasar por `i = copia i.cuenta`
   `i = copia i.cuenta`. No cambia nada.
-Pasar por `t6 = mod_e i, 2`
-  `t6 = mod_e i, 2`. No cambia nada.
-Pasar por `t7 = igual_e t6, 0`
-  `t7 = igual_e t6, 0`. No cambia nada.
+Pasar por `%6 = mod_e i, 2`
+  `%6 = mod_e i, 2`. No cambia nada.
+Pasar por `%7 = igual_e %6, 0`
+  `%7 = igual_e %6, 0`. No cambia nada.
 Terminar con `para.1.vuelta`
   Sale lo mismo que la última vez. Quedan por mirar `para.1.fin`.
 Mirar `para.1.fin`
-  Al empezar `para.1.fin` se sabe esto: `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía`.
-Pasar por `t9 = mul_e tope, 2`
-  `t9 = mul_e tope, 2`. Añade `t9: varía`.
-Pasar por `t10 = suma_e total, t9`
-  `t10 = suma_e total, t9`. Añade `t10: varía`.
+  Al empezar `para.1.fin` se sabe esto: `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía`.
+Pasar por `%9 = mul_e tope, 2`
+  `%9 = mul_e tope, 2`. Añade `%9: varía`.
+Pasar por `%10 = suma_e total, %9`
+  `%10 = suma_e total, %9`. Añade `%10: varía`.
 Terminar con `para.1.fin`
   Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. No queda ninguno por mirar.
 Dar el resultado por bueno
@@ -151,68 +151,68 @@ bloque-0: Bloque `entrada` = 4 líneas
       Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `para i en 0..tope { si i % 2 == 0 { tot…`.
       [sale de: línea 3, columna 3]
 bloque-1: Bloque `para.1.mira` = 2 líneas
-  Se llega desde `entrada` y `si.1.fin`. Al empezar se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía` y al acabar, `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía`.
+  Se llega desde `entrada` y `si.1.fin`. Al empezar se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía` y al acabar, `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía`.
   [veces mirado: 3]
   precede -> bloque-2: El programa puede seguir por ahí.
   precede -> bloque-3: El programa puede seguir por ahí.
-    instruccion-3: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `t4 = menor_e i.cuenta, i.limite`
-      `cierto` si el primero es menor, mirando el signo. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía`.
+    instruccion-3: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `%4 = menor_e i.cuenta, i.limite`
+      `cierto` si el primero es menor, mirando el signo. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía`.
       [sale de: línea 3, columna 3]
       necesita -> instruccion-1: Ahí recibe su valor `i.cuenta`.
       necesita -> instruccion-2: Ahí recibe su valor `i.limite`.
       necesita -> instruccion-11: Ahí recibe su valor `i.cuenta`.
-    final-1: Última línea del bloque = `si t4, para.1.vuelta, para.1.fin`
+    final-1: Última línea del bloque = `si %4, para.1.vuelta, para.1.fin`
       Aquí acaba el bloque. Elige por cuál de los dos sigue. Sale de `para i en 0..tope { si i % 2 == 0 { tot…`.
       [sale de: línea 3, columna 3]
-      necesita -> instruccion-3: Ahí recibe su valor `t4`.
+      necesita -> instruccion-3: Ahí recibe su valor `%4`.
 bloque-2: Bloque `para.1.vuelta` = 5 líneas
-  Se llega desde `para.1.mira`. Al empezar se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía` y al acabar, `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía`.
+  Se llega desde `para.1.mira`. Al empezar se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía` y al acabar, `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía`.
   [veces mirado: 3]
   precede -> bloque-4: El programa puede seguir por ahí.
   precede -> bloque-5: El programa puede seguir por ahí.
     instruccion-4: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `gasta`
-      Gasta una unidad de presupuesto por esta vuelta. Si no queda, para el programa. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía`.
+      Gasta una unidad de presupuesto por esta vuelta. Si no queda, para el programa. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía`.
       [sale de: línea 3, columna 3]
     instruccion-5: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `i = copia i.cuenta`
-      Lo mismo que vale `i.cuenta`. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía`.
+      Lo mismo que vale `i.cuenta`. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía`.
       [sale de: línea 3, columna 3]
       necesita -> instruccion-1: Ahí recibe su valor `i.cuenta`.
       necesita -> instruccion-11: Ahí recibe su valor `i.cuenta`.
-    instruccion-6: Instrucción de `i % 2` = `t6 = mod_e i, 2`
-      El resto de dividir, con el signo del primero. Para el programa si el divisor es cero. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía`.
+    instruccion-6: Instrucción de `i % 2` = `%6 = mod_e i, 2`
+      El resto de dividir, con el signo del primero. Para el programa si el divisor es cero. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía`.
       [sale de: línea 4, columna 8]
       necesita -> instruccion-5: Ahí recibe su valor `i`.
-    instruccion-7: Instrucción de `i % 2 == 0` = `t7 = igual_e t6, 0`
-      `cierto` si los dos enteros son iguales. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía`.
+    instruccion-7: Instrucción de `i % 2 == 0` = `%7 = igual_e %6, 0`
+      `cierto` si los dos enteros son iguales. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía`.
       [sale de: línea 4, columna 8]
-      necesita -> instruccion-6: Ahí recibe su valor `t6`.
-    final-2: Última línea del bloque = `si t7, si.1.cierto, si.1.falso`
+      necesita -> instruccion-6: Ahí recibe su valor `%6`.
+    final-2: Última línea del bloque = `si %7, si.1.cierto, si.1.falso`
       Aquí acaba el bloque. Elige por cuál de los dos sigue. Sale de `si i % 2 == 0 { total = total + tope * …`.
       [sale de: línea 4, columna 5]
-      necesita -> instruccion-7: Ahí recibe su valor `t7`.
+      necesita -> instruccion-7: Ahí recibe su valor `%7`.
 bloque-4: Bloque `si.1.cierto` = 3 líneas
-  Se llega desde `para.1.vuelta`. Al empezar se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía` y al acabar, `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía`.
+  Se llega desde `para.1.vuelta`. Al empezar se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía` y al acabar, `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía`.
   [veces mirado: 2]
   precede -> bloque-6: El programa puede seguir por ahí.
-    instruccion-8: Instrucción de `tope * 2` = `t8 = mul_e tope, 2`
-      Multiplica los dos enteros y para el programa si no cabe en 64 bits. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía`.
+    instruccion-8: Instrucción de `tope * 2` = `%8 = mul_e tope, 2`
+      Multiplica los dos enteros y para el programa si no cabe en 64 bits. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía`.
       [sale de: línea 4, columna 37]
-    instruccion-9: Instrucción de `total + tope * 2` = `total = suma_e total, t8`
-      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía`.
+    instruccion-9: Instrucción de `total + tope * 2` = `total = suma_e total, %8`
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía`.
       [sale de: línea 4, columna 29]
       necesita -> instruccion-0: Ahí recibe su valor `total`.
-      necesita -> instruccion-8: Ahí recibe su valor `t8`.
+      necesita -> instruccion-8: Ahí recibe su valor `%8`.
       necesita -> instruccion-9: Ahí recibe su valor `total`.
       necesita -> instruccion-10: Ahí recibe su valor `total`.
     final-4: Última línea del bloque = `salta si.1.fin`
       Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `si i % 2 == 0 { total = total + tope * …`.
       [sale de: línea 4, columna 5]
 bloque-5: Bloque `si.1.falso` = 2 líneas
-  Se llega desde `para.1.vuelta`. Al empezar se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía` y al acabar, `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía`.
+  Se llega desde `para.1.vuelta`. Al empezar se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía` y al acabar, `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía`.
   [veces mirado: 2]
   precede -> bloque-6: El programa puede seguir por ahí.
     instruccion-10: Instrucción de `total + 1` = `total = suma_e total, 1`
-      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía`.
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía`.
       [sale de: línea 4, columna 64]
       necesita -> instruccion-0: Ahí recibe su valor `total`.
       necesita -> instruccion-9: Ahí recibe su valor `total`.
@@ -221,11 +221,11 @@ bloque-5: Bloque `si.1.falso` = 2 líneas
       Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `si i % 2 == 0 { total = total + tope * …`.
       [sale de: línea 4, columna 5]
 bloque-6: Bloque `si.1.fin` = 2 líneas
-  Se llega desde `si.1.cierto` y `si.1.falso`. Al empezar se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía` y al acabar, `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía`.
+  Se llega desde `si.1.cierto` y `si.1.falso`. Al empezar se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía` y al acabar, `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía`.
   [veces mirado: 2]
   precede -> bloque-1: El programa puede seguir por ahí.
     instruccion-11: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `i.cuenta = suma_e i.cuenta, 1`
-      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits. Aquí no puede pasar. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía`.
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits. Aquí no puede pasar. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía`.
       [sale de: línea 3, columna 3]
       necesita -> instruccion-1: Ahí recibe su valor `i.cuenta`.
       necesita -> instruccion-11: Ahí recibe su valor `i.cuenta`.
@@ -233,19 +233,19 @@ bloque-6: Bloque `si.1.fin` = 2 líneas
       Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `para i en 0..tope { si i % 2 == 0 { tot…`.
       [sale de: línea 3, columna 3]
 bloque-3: Bloque `para.1.fin` = 3 líneas
-  Se llega desde `para.1.mira`. Al empezar se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía` y al acabar, `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía, t9: varía, t10: varía`.
+  Se llega desde `para.1.mira`. Al empezar se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía` y al acabar, `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía, %9: varía, %10: varía`.
   [veces mirado: 3]
-    instruccion-12: Instrucción de `tope * 2` = `t9 = mul_e tope, 2`
-      Multiplica los dos enteros y para el programa si no cabe en 64 bits. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía, t9: varía`.
+    instruccion-12: Instrucción de `tope * 2` = `%9 = mul_e tope, 2`
+      Multiplica los dos enteros y para el programa si no cabe en 64 bits. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía, %9: varía`.
       [sale de: línea 6, columna 20]
-    instruccion-13: Instrucción de `total + tope * 2` = `t10 = suma_e total, t9`
-      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, t4: varía, i: varía, t6: varía, t7: varía, t8: varía, t9: varía, t10: varía`.
+    instruccion-13: Instrucción de `total + tope * 2` = `%10 = suma_e total, %9`
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits. Después de ella se sabe `tope: varía, total: varía, i.cuenta: varía, i.limite: varía, %4: varía, i: varía, %6: varía, %7: varía, %8: varía, %9: varía, %10: varía`.
       [sale de: línea 6, columna 12]
       necesita -> instruccion-0: Ahí recibe su valor `total`.
       necesita -> instruccion-9: Ahí recibe su valor `total`.
       necesita -> instruccion-10: Ahí recibe su valor `total`.
-      necesita -> instruccion-12: Ahí recibe su valor `t9`.
-    final-3: Última línea del bloque = `devuelve t10`
+      necesita -> instruccion-12: Ahí recibe su valor `%9`.
+    final-3: Última línea del bloque = `devuelve %10`
       Aquí acaba la función. Sale de `devuelve total + tope * 2;`.
       [sale de: línea 6, columna 3]
-      necesita -> instruccion-13: Ahí recibe su valor `t10`.
+      necesita -> instruccion-13: Ahí recibe su valor `%10`.

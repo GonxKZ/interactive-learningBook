@@ -6,36 +6,52 @@ Quitar `x.2 = phi entrada: x.1, si.1.fin: x.3`
   Ya no está `x.2 = phi entrada: x.1, si.1.fin: x.3`.
 Quitar `i.cuenta.2 = phi entrada: i.cuenta.1, si.1.fin: i.cuenta.3`
   Ya no está `i.cuenta.2 = phi entrada: i.cuenta.1, si.1.fin: i.cuenta.3`.
+Quitar `salta para.1.mira`
+  Ya no está `salta para.1.mira`.
 Poner `abre[5]`
   Ahora está `abre[5]`.
-Poner `t26 = mul_e 2, 2`
-  Ahora está `t26 = mul_e 2, 2`.
-Poner `i.limite.1 = phi doble.1.entrada: t26`
-  Ahora está `i.limite.1 = phi doble.1.entrada: t26`.
+Poner `%26 = mul_e 2, 2`
+  Ahora está `%26 = mul_e 2, 2`.
+Poner `i.limite.1 = phi doble.1.entrada: %26`
+  Ahora está `i.limite.1 = phi doble.1.entrada: %26`.
 Poner `cierra[5]`
   Ahora está `cierra[5]`.
 Poner `x.2 = phi doble.1.vuelve: x.1, si.1.fin: x.3`
   Ahora está `x.2 = phi doble.1.vuelve: x.1, si.1.fin: x.3`.
 Poner `i.cuenta.2 = phi doble.1.vuelve: i.cuenta.1, si.1.fin: i.cuenta.3`
   Ahora está `i.cuenta.2 = phi doble.1.vuelve: i.cuenta.1, si.1.fin: i.cuenta.3`.
+Poner `salta doble.1.entrada`
+  Ahora está `salta doble.1.entrada`.
+Añadir `doble.1.entrada`
+  Hay un bloque nuevo, `doble.1.entrada`.
+Añadir `doble.1.vuelve`
+  Hay un bloque nuevo, `doble.1.vuelve`.
 Ejecutar el programa y comparar
   Quedan 24 instrucciones escritas y al ejecutar el programa se hacen 57. Antes eran 21 y 56. Escribe, falla y gasta lo mismo que antes.
 Simplificar caminos
   Quita los bloques a los que no se llega y junta los que van siempre seguidos.
-Quitar `i.limite.1 = phi doble.1.entrada: t26`
-  Ya no está `i.limite.1 = phi doble.1.entrada: t26`.
+Quitar `i.limite.1 = phi doble.1.entrada: %26`
+  Ya no está `i.limite.1 = phi doble.1.entrada: %26`.
 Quitar `x.2 = phi doble.1.vuelve: x.1, si.1.fin: x.3`
   Ya no está `x.2 = phi doble.1.vuelve: x.1, si.1.fin: x.3`.
 Quitar `i.cuenta.2 = phi doble.1.vuelve: i.cuenta.1, si.1.fin: i.cuenta.3`
   Ya no está `i.cuenta.2 = phi doble.1.vuelve: i.cuenta.1, si.1.fin: i.cuenta.3`.
-Quitar `t4 = menor_e i.cuenta.2, i.limite.1`
-  Ya no está `t4 = menor_e i.cuenta.2, i.limite.1`.
+Quitar `%4 = menor_e i.cuenta.2, i.limite.1`
+  Ya no está `%4 = menor_e i.cuenta.2, i.limite.1`.
+Quitar `salta doble.1.entrada`
+  Ya no está `salta doble.1.entrada`.
 Poner `x.2 = phi entrada: x.1, si.1.fin: x.3`
   Ahora está `x.2 = phi entrada: x.1, si.1.fin: x.3`.
 Poner `i.cuenta.2 = phi entrada: i.cuenta.1, si.1.fin: i.cuenta.3`
   Ahora está `i.cuenta.2 = phi entrada: i.cuenta.1, si.1.fin: i.cuenta.3`.
-Poner `t4 = menor_e i.cuenta.2, t26`
-  Ahora está `t4 = menor_e i.cuenta.2, t26`.
+Poner `%4 = menor_e i.cuenta.2, %26`
+  Ahora está `%4 = menor_e i.cuenta.2, %26`.
+Poner `salta para.1.mira`
+  Ahora está `salta para.1.mira`.
+Quitar `doble.1.entrada`
+  El bloque `doble.1.entrada` se ha juntado con `entrada`.
+Quitar `doble.1.vuelve`
+  El bloque `doble.1.vuelve` se ha juntado con `entrada`.
 Ejecutar el programa y comparar
   Quedan 23 instrucciones escritas y al ejecutar el programa se hacen 57. Antes eran 24 y 57. Escribe, falla y gasta lo mismo que antes.
 Propagar copias
@@ -54,52 +70,60 @@ Quitar `i.1 = copia i.cuenta.2`
   Ya no está `i.1 = copia i.cuenta.2`.
 Quitar `area.1 = mul_n lado.1, lado.1`
   Ya no está `area.1 = mul_n lado.1, lado.1`.
-Quitar `t8 = mul_n lado.1, lado.1`
-  Ya no está `t8 = mul_n lado.1, lado.1`.
+Quitar `%8 = mul_n lado.1, lado.1`
+  Ya no está `%8 = mul_n lado.1, lado.1`.
 Poner `x.2 = phi entrada: 0.5, si.1.fin: x.3`
   Ahora está `x.2 = phi entrada: 0.5, si.1.fin: x.3`.
 Poner `i.cuenta.2 = phi entrada: 0, si.1.fin: i.cuenta.3`
   Ahora está `i.cuenta.2 = phi entrada: 0, si.1.fin: i.cuenta.3`.
 Poner `area.1 = mul_n 2.0, 2.0`
   Ahora está `area.1 = mul_n 2.0, 2.0`.
-Poner `t8 = mul_n 2.0, 2.0`
-  Ahora está `t8 = mul_n 2.0, 2.0`.
+Poner `%8 = mul_n 2.0, 2.0`
+  Ahora está `%8 = mul_n 2.0, 2.0`.
 Ejecutar el programa y comparar
   Quedan 19 instrucciones escritas y al ejecutar el programa se hacen 50. Antes eran 23 y 57. Escribe, falla y gasta lo mismo que antes.
 Propagar constantes
   Calcula lo que siempre vale lo mismo y decide los `si` cuya condición ya se sabe.
-Quitar `t26 = mul_e 2, 2`
-  Ya no está `t26 = mul_e 2, 2`.
+Quitar `%26 = mul_e 2, 2`
+  Ya no está `%26 = mul_e 2, 2`.
 Quitar `x.2 = phi entrada: 0.5, si.1.fin: x.3`
   Ya no está `x.2 = phi entrada: 0.5, si.1.fin: x.3`.
 Quitar `i.cuenta.2 = phi entrada: 0, si.1.fin: i.cuenta.3`
   Ya no está `i.cuenta.2 = phi entrada: 0, si.1.fin: i.cuenta.3`.
-Quitar `t4 = menor_e i.cuenta.2, t26`
-  Ya no está `t4 = menor_e i.cuenta.2, t26`.
+Quitar `%4 = menor_e i.cuenta.2, %26`
+  Ya no está `%4 = menor_e i.cuenta.2, %26`.
 Quitar `area.1 = mul_n 2.0, 2.0`
   Ya no está `area.1 = mul_n 2.0, 2.0`.
-Quitar `t8 = mul_n 2.0, 2.0`
-  Ya no está `t8 = mul_n 2.0, 2.0`.
-Quitar `otra.1 = mul_n t8, 1.0`
-  Ya no está `otra.1 = mul_n t8, 1.0`.
-Quitar `t9 = mayor_e 1, 2`
-  Ya no está `t9 = mayor_e 1, 2`.
+Quitar `%8 = mul_n 2.0, 2.0`
+  Ya no está `%8 = mul_n 2.0, 2.0`.
+Quitar `otra.1 = mul_n %8, 1.0`
+  Ya no está `otra.1 = mul_n %8, 1.0`.
+Quitar `%9 = mayor_e 1, 2`
+  Ya no está `%9 = mayor_e 1, 2`.
 Quitar `escribe "nunca"`
   Ya no está `escribe "nunca"`.
-Quitar `t10 = div_n area.1, x.2`
-  Ya no está `t10 = div_n area.1, x.2`.
-Quitar `t12 = div_n otra.1, x.2`
-  Ya no está `t12 = div_n otra.1, x.2`.
+Quitar `%10 = div_n area.1, x.2`
+  Ya no está `%10 = div_n area.1, x.2`.
+Quitar `%12 = div_n otra.1, x.2`
+  Ya no está `%12 = div_n otra.1, x.2`.
+Quitar `si %9, si.1.cierto, si.1.fin`
+  Ya no está `si %9, si.1.cierto, si.1.fin`.
 Poner `x.2 = phi entrada: 0.5, para.1.vuelta: x.3`
   Ahora está `x.2 = phi entrada: 0.5, para.1.vuelta: x.3`.
 Poner `i.cuenta.2 = phi entrada: 0, para.1.vuelta: i.cuenta.3`
   Ahora está `i.cuenta.2 = phi entrada: 0, para.1.vuelta: i.cuenta.3`.
-Poner `t4 = menor_e i.cuenta.2, 4`
-  Ahora está `t4 = menor_e i.cuenta.2, 4`.
-Poner `t10 = div_n 4.0, x.2`
-  Ahora está `t10 = div_n 4.0, x.2`.
-Poner `t12 = div_n 4.0, x.2`
-  Ahora está `t12 = div_n 4.0, x.2`.
+Poner `%4 = menor_e i.cuenta.2, 4`
+  Ahora está `%4 = menor_e i.cuenta.2, 4`.
+Poner `%10 = div_n 4.0, x.2`
+  Ahora está `%10 = div_n 4.0, x.2`.
+Poner `%12 = div_n 4.0, x.2`
+  Ahora está `%12 = div_n 4.0, x.2`.
+Poner `salta para.1.mira`
+  Ahora está `salta para.1.mira`.
+Quitar `si.1.cierto`
+  Ya no está el bloque `si.1.cierto`.
+Quitar `si.1.fin`
+  El bloque `si.1.fin` se ha juntado con `para.1.vuelta`.
 Ejecutar el programa y comparar
   Quedan 13 instrucciones escritas y al ejecutar el programa se hacen 33. Antes eran 19 y 50. Escribe, falla y gasta lo mismo que antes.
 Simplificar cuentas
@@ -108,12 +132,12 @@ Ejecutar el programa y comparar
   Este pase no ha encontrado nada que cambiar en la función. Escribe, falla y gasta lo mismo que antes.
 Reutilizar cuentas
   Si una cuenta ya se ha hecho en un bloque por el que se pasa siempre, aprovecha su resultado.
-Quitar `t12 = div_n 4.0, x.2`
-  Ya no está `t12 = div_n 4.0, x.2`.
-Quitar `x.3 = suma_n t11, t12`
-  Ya no está `x.3 = suma_n t11, t12`.
-Poner `x.3 = suma_n t11, t10`
-  Ahora está `x.3 = suma_n t11, t10`.
+Quitar `%12 = div_n 4.0, x.2`
+  Ya no está `%12 = div_n 4.0, x.2`.
+Quitar `x.3 = suma_n %11, %12`
+  Ya no está `x.3 = suma_n %11, %12`.
+Poner `x.3 = suma_n %11, %10`
+  Ahora está `x.3 = suma_n %11, %10`.
 Ejecutar el programa y comparar
   Quedan 12 instrucciones escritas y al ejecutar el programa se hacen 29. Antes eran 13 y 33. Escribe, falla y gasta lo mismo que antes.
 Sacar cuentas de los bucles
@@ -193,34 +217,34 @@ bloque-1: Bloque `para.1.mira` = 4 líneas
       Vale `0` si se llega desde `entrada` y `i.cuenta.3` si se llega desde `para.1.vuelta`.
       [sale de: línea 5, columna 3]
       necesita -> instruccion-16: Ahí recibe su valor `i.cuenta.3`.
-    instruccion-4: Instrucción de `para i en 0..doble(2) { sea area = lado…` = `t4 = menor_e i.cuenta.2, 4`
+    instruccion-4: Instrucción de `para i en 0..doble(2) { sea area = lado…` = `%4 = menor_e i.cuenta.2, 4`
       `cierto` si el primero es menor, mirando el signo.
       [sale de: línea 5, columna 3]
       necesita -> instruccion-20: Ahí recibe su valor `i.cuenta.2`.
-    final-1: Última línea del bloque = `si t4, para.1.vuelta, para.1.fin`
+    final-1: Última línea del bloque = `si %4, para.1.vuelta, para.1.fin`
       Aquí acaba el bloque. Elige por cuál de los dos sigue. Sale de `para i en 0..doble(2) { sea area = lado…`.
       [sale de: línea 5, columna 3]
-      necesita -> instruccion-4: Ahí recibe su valor `t4`.
+      necesita -> instruccion-4: Ahí recibe su valor `%4`.
 bloque-2: Bloque `para.1.vuelta` = 6 líneas
   Se llega desde `para.1.mira`.
   precede -> bloque-1: El programa puede seguir por ahí.
     instruccion-5: Instrucción de `para i en 0..doble(2) { sea area = lado…` = `gasta`
       Gasta una unidad de presupuesto por esta vuelta. Si no queda, para el programa.
       [sale de: línea 5, columna 3]
-    instruccion-12: Instrucción de `area / x` = `t10 = div_n 4.0, x.2`
+    instruccion-12: Instrucción de `area / x` = `%10 = div_n 4.0, x.2`
       Divide y redondea. Entre cero da infinito o `nan`.
       [sale de: línea 9, columna 13]
       necesita -> instruccion-19: Ahí recibe su valor `x.2`.
-    instruccion-13: Instrucción de `x + area / x` = `t11 = suma_n x.2, t10`
+    instruccion-13: Instrucción de `x + area / x` = `%11 = suma_n x.2, %10`
       Suma los dos `Num` y redondea.
       [sale de: línea 9, columna 9]
       necesita -> instruccion-19: Ahí recibe su valor `x.2`.
-      necesita -> instruccion-12: Ahí recibe su valor `t10`.
-    instruccion-15: Instrucción de `x + area / x + otra / x` = `x.3 = suma_n t11, t10`
+      necesita -> instruccion-12: Ahí recibe su valor `%10`.
+    instruccion-15: Instrucción de `x + area / x + otra / x` = `x.3 = suma_n %11, %10`
       Suma los dos `Num` y redondea.
       [sale de: línea 9, columna 9]
-      necesita -> instruccion-12: Ahí recibe su valor `t10`.
-      necesita -> instruccion-13: Ahí recibe su valor `t11`.
+      necesita -> instruccion-12: Ahí recibe su valor `%10`.
+      necesita -> instruccion-13: Ahí recibe su valor `%11`.
     instruccion-16: Instrucción de `para i en 0..doble(2) { sea area = lado…` = `i.cuenta.3 = suma_e i.cuenta.2, 1`
       Suma los dos enteros y para el programa si el resultado no cabe en 64 bits. Aquí no puede pasar.
       [sale de: línea 5, columna 3]
@@ -230,14 +254,14 @@ bloque-2: Bloque `para.1.vuelta` = 6 líneas
       [sale de: línea 5, columna 3]
 bloque-3: Bloque `para.1.fin` = 3 líneas
   Se llega desde `para.1.mira`.
-    instruccion-17: Instrucción de `texto(x)` = `t13 = texto_n x.2`
+    instruccion-17: Instrucción de `texto(x)` = `%13 = texto_n x.2`
       El número con las cifras justas para que al leerlo salga el mismo.
       [sale de: línea 11, columna 11]
       necesita -> instruccion-19: Ahí recibe su valor `x.2`.
-    instruccion-18: Instrucción de `escribe(texto(x))` = `escribe t13`
+    instruccion-18: Instrucción de `escribe(texto(x))` = `escribe %13`
       Escribe una línea. Gasta presupuesto según lo larga que sea.
       [sale de: línea 11, columna 3]
-      necesita -> instruccion-17: Ahí recibe su valor `t13`.
+      necesita -> instruccion-17: Ahí recibe su valor `%13`.
     final-3: Última línea del bloque = `devuelve`
       Aquí acaba la función. Sale de `{ sea lado = 2.0; var x = 0.5; para i e…`.
       [sale de: línea 2, columna 16]

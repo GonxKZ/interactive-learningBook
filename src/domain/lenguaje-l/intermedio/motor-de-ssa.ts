@@ -128,7 +128,7 @@ function decirSuceso(
     case 'phi':
       return {
         anuncio: `Mirar la frontera de ${bloque(suceso.porque)}`,
-        relato: `${bloque(suceso.bloque)} está en la frontera de ${bloque(suceso.porque)}, así que ahí se juntan dos valores de ${registro(suceso.registro)}. ${
+        relato: `${bloque(suceso.bloque)} está en la frontera de ${bloque(suceso.porque)}: ahí se juntan dos caminos, y el que pasa por ${bloque(suceso.porque)} trae su propio valor de ${registro(suceso.registro)}. ${
           suceso.id === null
             ? 'Nadie va a leerla después, y no se pone ninguna `phi`.'
             : 'Hace falta una `phi`.'
@@ -379,7 +379,7 @@ function examinar(vista: VistaDeSsa, id: IdPieza): PiezaViva | null {
         ? 'Es lo que valía al llamar a la función.'
         : define === undefined
           ? 'Era de una `phi` que sobraba. Ya no la usa nadie.'
-          : 'Recibe su valor en una sola instrucción, y después no cambia nunca.',
+          : 'Solo hay una instrucción que le da valor. Si está en un bucle, le da uno en cada vuelta.',
       relaciones:
         define === undefined
           ? []

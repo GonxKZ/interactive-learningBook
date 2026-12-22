@@ -92,7 +92,7 @@ function decirSuceso(
     case 'arriesga':
       return {
         anuncio: `Apartar ${nombre(suceso.registro)} sin garantías`,
-        relato: `Todos los que quedan tienen ${registros} vecinos o más. Aparta ${nombre(suceso.registro)}, que es el que menos costaría tener en la pila, por si al final le queda sitio.`,
+        relato: `Todos los que quedan tienen ${registros} vecinos o más. Aparta ${nombre(suceso.registro)}: es el que menos cuesta tener en la pila por cada vecino al que deja sitio. Si al final cabe, tendrá su registro.`,
       };
     case 'intervalo':
       return {

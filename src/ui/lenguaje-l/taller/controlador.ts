@@ -157,7 +157,8 @@ export class Controlador {
   private medir(): void {
     const lado = Math.round(this.lienzo.clientWidth * devicePixelRatio);
     this.colores = null;
-    if (lado === 0 || this.lienzo.width === lado) return;
+    // Se miran las dos medidas: un lienzo recién puesto ya tiene 300 por 150, y 300 puede ser el lado que toca.
+    if (lado === 0 || (this.lienzo.width === lado && this.lienzo.height === lado)) return;
     this.lienzo.width = lado;
     this.lienzo.height = lado;
     this.pintar();

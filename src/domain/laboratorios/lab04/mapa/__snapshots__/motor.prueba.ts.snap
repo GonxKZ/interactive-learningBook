@@ -1,0 +1,23 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`escrito en C > no compila un array con decimales 1`] = `"un array con decimales: Un array de esta mesa tiene de 1 elemento a un mebi de ellos"`;
+
+exports[`escrito en C > no compila un array de punteros 1`] = `"un array de punteros: En esta mesa no hay arrays de punteros"`;
+
+exports[`escrito en C > no compila un array de textos 1`] = `"un array de textos: En esta mesa no hay arrays de punteros"`;
+
+exports[`escrito en C > no compila un array demasiado largo 1`] = `"un array demasiado largo: Un array de esta mesa tiene de 1 elemento a un mebi de ellos"`;
+
+exports[`escrito en C > no compila un array vacío 1`] = `"un array vacío: Un array de esta mesa tiene de 1 elemento a un mebi de ellos"`;
+
+exports[`escrito en C > no compila un malloc en una static 1`] = `"un malloc en una static: \`x\` tiene su sitio desde antes de que empiece el programa, y su valor inicial se tiene que saber al compilar. Lo que da \`malloc\` no se sabe hasta que se ejecuta"`;
+
+exports[`escrito en C > no compila un malloc fuera de una función 1`] = `"un malloc fuera de una función: \`x\` tiene su sitio desde antes de que empiece el programa, y su valor inicial se tiene que saber al compilar. Lo que da \`malloc\` no se sabe hasta que se ejecuta"`;
+
+exports[`escrito en C > no compila un parámetro con valor 1`] = `"un parámetro con valor: En C, un parámetro no lleva valor inicial: se lo da quien llama"`;
+
+exports[`escrito en C > no compila un parámetro fuera 1`] = `"un parámetro fuera: \`x\` no puede ser un parámetro fuera de una función"`;
+
+exports[`escrito en C > no compila un parámetro que es un array 1`] = `"un parámetro que es un array: Un parámetro no puede ser un array: C lo convierte en un puntero"`;
+
+exports[`escrito en C > no compila un parámetro static 1`] = `"un parámetro static: Un parámetro no puede ser \`static\` ni \`_Thread_local\`"`;

@@ -1,0 +1,1692 @@
+# Del código al proceso
+A un lado, un archivo de C. Al otro, el ejecutable y el proceso. Cada declaración cae en un sitio, y se puede cambiar para verla caer en otro.
++ La sección a la que va cada objeto con GCC 15 y con Clang 21 en Linux x86-64, según dónde esté escrito, si es `static`, `const` o de cada hilo, y con qué valor empieza.
++ El marco de cada función compilada sin optimizar: a qué distancia de `%rbp` queda cada parámetro y cada local, y cuánto separa un marco del siguiente.
++ Los segmentos que proyecta el cargador, sus permisos y el orden de las zonas del proceso.
++ Lo que ocupan en el archivo y en la memoria los datos del programa.
+- Lo que añaden la biblioteca de C y el enlazador, que es casi todo lo que hay en un ejecutable pequeño. Los tamaños de aquí son solo los de lo que se declara.
+- Lo que hace el optimizador. Con `-O2`, muchas locales no llegan a tener sitio en la memoria: viven en un registro o desaparecen.
+- El número de guarda que muchas distribuciones ponen debajo de la dirección de retorno para notar un desbordamiento. Aquí se compila con `-fno-stack-protector`, y sin eso el marco de una función con arrays sale distinto.
+- Las direcciones. El sistema las cambia en cada ejecución; lo que se mantiene es el orden de las zonas y la distancia dentro de cada una.
+- Las bibliotecas compartidas, que se proyectan entre el montón y la pila con sus propios segmentos.
+
+## donde-cae-cada-una: Dónde cae cada una
+Ocho declaraciones y ocho sitios que no se nombran en ninguna parte del código. Antes de cada paso, señala dónde crees que va a caer.
+
+¿Dónde acaba `fijo`, que es `const` y está declarada dentro de `main`?
+  ( ) En `.rodata`, con las demás constantes
+  (x) En la pila, con las demás de `main`
+Va a la pila. `const` dice que tú no vas a cambiarla. El sitio lo decide cuánto vive, y `fijo` vive lo que dura la llamada. `maximo` también es `const`, pero vive tanto como el programa, y está en `.rodata`.
+
+1. Buscarle sitio a `pedidos`
+   `pedidos` empieza a cero, y va a `.bss`. El archivo solo apunta cuánto mide: 4 bytes.
+   (codigo/pedidos, ejecutable, seccion/bss, objeto/pedidos)
+2. Buscarle sitio a `limite`
+   `limite` empieza con un valor que hay que guardar, y va a `.data` con 4 bytes.
+   (codigo/limite, ejecutable, seccion/data, objeto/limite)
+3. Buscarle sitio a `maximo`
+   `maximo` es constante y va a `.rodata`, que después nadie puede escribir.
+   (codigo/maximo, ejecutable, seccion/rodata, objeto/maximo)
+4. Buscarle sitio a `saludo`
+   `saludo` empieza con un valor que hay que guardar, y va a `.data` con 8 bytes. El texto «hola» va aparte, a `.rodata`: `saludo` solo guarda dónde está.
+   (codigo/saludo, ejecutable, seccion/rodata, seccion/data, objeto/saludo, literal/hola)
+5. Buscarle sitio a `main`
+   Las instrucciones de `main` van a `.text`, que se puede leer y ejecutar, y no escribir.
+   (codigo/main, ejecutable, seccion/text, objeto/main)
+6. Buscarle sitio a `veces`
+   `veces` empieza con un valor que hay que guardar, y va a `.data` con 4 bytes. Está dentro de una función, pero es `static`: solo hay uno y conserva su valor entre llamadas.
+   (codigo/veces, ejecutable, seccion/data, objeto/veces)
+7. Llamar a `main`
+   `main` estrena marco: la dirección de retorno, el `%rbp` de quien llama y 16 bytes para lo suyo. Quedan `total` en `-4(%rbp)`, `fijo` en `-8(%rbp)` y `copia` en `-16(%rbp)`. `malloc` da 64 bytes del montón a `copia`: el puntero está en la pila y el bloque, no.
+   (codigo/total, codigo/fijo, codigo/copia, proceso, monton, pila, bloque/1, marco/1, marco/1/retorno, marco/1/rbp, marco/1/total, marco/1/fijo, marco/1/copia)
+
+[codigo] El archivo de C: 8 declaraciones y 1 función
+  Cada declaración dice, sin nombrarlo, en qué sitio de la memoria va a vivir lo que declara.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [codigo/pedidos] `pedidos`: `int pedidos`
+      `pedidos` empieza a cero, y va a `.bss`. El archivo solo apunta cuánto mide: 4 bytes.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · Mide: 4 bytes
+      · Va a: `.bss`
+      → transforma objeto/pedidos. Es el sitio que le toca.
+    [codigo/limite] `limite`: `int limite = 1`
+      `limite` empieza con un valor que hay que guardar, y va a `.data` con 4 bytes.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · Mide: 4 bytes
+      · Va a: `.data`
+      → transforma objeto/limite. Es el sitio que le toca.
+    [codigo/maximo] `maximo`: `const int maximo = 1`
+      `maximo` es constante y va a `.rodata`, que después nadie puede escribir.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · Mide: 4 bytes
+      · Va a: `.rodata`
+      → transforma objeto/maximo. Es el sitio que le toca.
+    [codigo/saludo] `saludo`: `const char *saludo = "hola"`
+      `saludo` empieza con un valor que hay que guardar, y va a `.data` con 8 bytes.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · Mide: 8 bytes
+      · Va a: `.data`
+      → transforma objeto/saludo. Es el sitio que le toca.
+    [codigo/main] La función `main`: `int main(void)`
+      Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      → transforma objeto/main. El compilador la convierte en instrucciones.
+        [codigo/veces] `veces`: `static int veces = 1`
+          `veces` empieza con un valor que hay que guardar, y va a `.data` con 4 bytes. Está dentro de una función, pero es `static`: solo hay uno y conserva su valor entre llamadas.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+          · Mide: 4 bytes
+          · Va a: `.data`
+          → transforma objeto/veces. Es el sitio que le toca.
+        [codigo/total] `total`: `int total = 1`
+          `total` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `main`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 4 bytes
+          · Va a: la pila
+          → transforma marco/1/total. Es el sitio que tiene en esta llamada.
+        [codigo/fijo] `fijo`: `const int fijo = 1`
+          `fijo` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `main`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 4 bytes
+          · Va a: la pila
+          → transforma marco/1/fijo. Es el sitio que tiene en esta llamada.
+        [codigo/copia] `copia`: `char *copia = malloc(64)`
+          `copia` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `main`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 8 bytes
+          · Va a: la pila
+          → transforma marco/1/copia. Es el sitio que tiene en esta llamada.
+[ejecutable] El ejecutable: 4 secciones con algo de este programa
+  Está en el disco. Lo parten en secciones el compilador y el enlazador, y cada una junta lo que se va a tratar igual.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+  · Lo que ocupan los datos en el archivo: 25 bytes
+    [seccion/text] `.text`: 1 cosa
+      Las instrucciones. Se pueden leer y ejecutar, y nadie las escribe.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/main] `main`: Instrucciones
+          Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/rodata] `.rodata`: 2 cosas
+      Lo que no cambia: las constantes y los textos literales.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 9 bytes
+      · En la memoria: 9 bytes
+        [objeto/maximo] `maximo`: 4 bytes
+          `maximo` es constante y va a `.rodata`, que después nadie puede escribir.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [literal/hola] Texto literal: `"hola"`
+          Son 5 bytes, con el cero del final. Aunque lo usen varias declaraciones, aquí está una sola vez.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/tdata] `.tdata`: Vacía
+      El molde de las variables de hilo que empiezan con un valor. Cada hilo recibe una copia.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/tbss] `.tbss`: Vacía
+      Las variables de hilo que empiezan a cero. En el archivo solo está lo que miden.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/data-rel-ro] `.data.rel.ro`: Vacía
+      Constantes que valen una dirección. Se escriben una vez, al cargar el programa, y después quedan de solo lectura.
+      Fuente: 03-especificacion-2011-drepper-dsohowto, p. 32-33
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/data] `.data`: 3 cosas
+      Lo que empieza con un valor y puede cambiar.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 16 bytes
+      · En la memoria: 16 bytes
+        [objeto/limite] `limite`: 4 bytes
+          `limite` empieza con un valor que hay que guardar, y va a `.data` con 4 bytes.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/saludo] `saludo`: 8 bytes
+          `saludo` empieza con un valor que hay que guardar, y va a `.data` con 8 bytes.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+          → apunta literal/hola. Guarda la dirección del texto, y no el texto.
+        [objeto/veces] `veces`: 4 bytes
+          `veces` empieza con un valor que hay que guardar, y va a `.data` con 4 bytes. Está dentro de una función, pero es `static`: solo hay uno y conserva su valor entre llamadas.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/bss] `.bss`: 1 cosa
+      Lo que empieza a cero y puede cambiar. En el archivo solo está lo que mide.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 4 bytes
+        [objeto/pedidos] `pedidos`: 4 bytes
+          `pedidos` empieza a cero, y va a `.bss`. El archivo solo apunta cuánto mide: 4 bytes.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+[proceso] El proceso: De abajo arriba: el montón y la pila
+  Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
+  Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [monton] El montón: 1 bloque
+      De aquí salen los bloques de `malloc`. Crece hacia direcciones más altas.
+      Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+        [bloque/1] Bloque de `copia`: 64 bytes
+          Sigue aquí hasta que alguien lo libere, aunque vuelva la función que lo pidió.
+          Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [pila] La pila: 1 marco
+      Está arriba del todo y crece hacia direcciones más bajas: cada llamada va debajo de la anterior.
+      Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+        [marco/1] Marco de `main`: Arriba del todo
+          Llamada número 1. Ocupa 16 bytes por debajo de `%rbp`, con 16 bytes de datos y lo que hace falta para alinear.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/retorno] Dirección de retorno: En la biblioteca de C
+              La deja la instrucción `call`. `ret` la recoge para saber por dónde seguir.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/rbp] `%rbp` de quien llama: El que hubiera
+              Se guarda al entrar y se recupera al salir. Desde aquí se cuentan los sitios de este marco.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/total] `total`: `-4(%rbp)`
+              Tiene sitio mientras dure la llamada. Ocupa 4 bytes.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/fijo] `fijo`: `-8(%rbp)`
+              Tiene sitio mientras dure la llamada. Ocupa 4 bytes.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/copia] `copia`: `-16(%rbp)`
+              Tiene sitio mientras dure la llamada. Ocupa 8 bytes.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+              → apunta bloque/1. Es la dirección que devolvió `malloc`.
+
+## los-ceros-no-ocupan: Los ceros no ocupan
+Dos programas con el mismo array de un mebibyte. En el segundo, el primer elemento vale 1. Compara lo que ocupa cada ejecutable en el disco.
+
+¿Cuánto crecen los datos del archivo por poner un 1 en el primer elemento?
+  ( ) 1 byte
+  ( ) 4096 bytes, una página
+  (x) 1 MiB, el array entero
+Sin valor inicial, el array va a `.bss` y el archivo solo apunta cuánto mide: ocupa 0 bytes. Con un solo elemento distinto de cero va entero a `.data`, con todos sus ceros escritos: 1 MiB. En la memoria, los dos miden lo mismo.
+
+### Sin valor inicial
+1. Buscarle sitio a `tabla`
+   `tabla` empieza a cero, y va a `.bss`. El archivo solo apunta cuánto mide: 1 MiB.
+   (codigo/tabla, ejecutable, seccion/bss, objeto/tabla)
+2. Buscarle sitio a `main`
+   Las instrucciones de `main` van a `.text`, que se puede leer y ejecutar, y no escribir.
+   (codigo/main, ejecutable, seccion/text, objeto/main)
+3. Proyectar las cabeceras en la memoria
+   El cargador proyecta las cabeceras con permisos `r--`. Lleva la cabecera del ELF y las tablas que usa el enlazador dinámico.
+   (proceso, segmento/cabeceras)
+4. Proyectar el código en la memoria
+   El cargador proyecta el código con permisos `r-x`. Lleva `.text`.
+   (proceso, segmento/codigo)
+5. Proyectar las constantes en la memoria
+   El cargador proyecta las constantes con permisos `r--`. De este programa no lleva nada, solo lo que añade la biblioteca de C.
+   (proceso, segmento/constantes)
+6. Proyectar los datos en la memoria
+   El cargador proyecta los datos con permisos `rw-`. Lleva `.bss`. De `.bss` no hay nada que leer: son páginas a cero.
+   (proceso, segmento/datos)
+
+[codigo] El archivo de C: 1 declaración y 1 función
+  Cada declaración dice, sin nombrarlo, en qué sitio de la memoria va a vivir lo que declara.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [codigo/tabla] `tabla`: `char tabla[1048576]`
+      `tabla` empieza a cero, y va a `.bss`. El archivo solo apunta cuánto mide: 1 MiB.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · Mide: 1 MiB
+      · Va a: `.bss`
+      → transforma objeto/tabla. Es el sitio que le toca.
+    [codigo/main] La función `main`: `int main(void)`
+      Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      → transforma objeto/main. El compilador la convierte en instrucciones.
+[ejecutable] El ejecutable: 2 secciones con algo de este programa
+  Está en el disco. Lo parten en secciones el compilador y el enlazador, y cada una junta lo que se va a tratar igual.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+  · Lo que ocupan los datos en el archivo: 0 bytes
+    [seccion/text] `.text`: 1 cosa
+      Las instrucciones. Se pueden leer y ejecutar, y nadie las escribe.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/main] `main`: Instrucciones
+          Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/rodata] `.rodata`: Vacía
+      Lo que no cambia: las constantes y los textos literales.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/tdata] `.tdata`: Vacía
+      El molde de las variables de hilo que empiezan con un valor. Cada hilo recibe una copia.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/tbss] `.tbss`: Vacía
+      Las variables de hilo que empiezan a cero. En el archivo solo está lo que miden.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/data-rel-ro] `.data.rel.ro`: Vacía
+      Constantes que valen una dirección. Se escriben una vez, al cargar el programa, y después quedan de solo lectura.
+      Fuente: 03-especificacion-2011-drepper-dsohowto, p. 32-33
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/data] `.data`: Vacía
+      Lo que empieza con un valor y puede cambiar.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/bss] `.bss`: 1 cosa
+      Lo que empieza a cero y puede cambiar. En el archivo solo está lo que mide.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 1 MiB
+        [objeto/tabla] `tabla`: 1 MiB
+          `tabla` empieza a cero, y va a `.bss`. El archivo solo apunta cuánto mide: 1 MiB.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+[proceso] El proceso: De abajo arriba: Cabeceras, Código, Constantes, Datos, el montón y la pila
+  Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
+  Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [segmento/cabeceras] Cabeceras: `r--`
+      Con ellas empieza el archivo, y el enlazador dinámico las lee para saber qué bibliotecas faltan.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+    [segmento/codigo] Código: `r-x`
+      Se ejecuta y no se escribe.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+      → copia seccion/text. Sus bytes salen de esa sección.
+    [segmento/constantes] Constantes: `r--`
+      Se lee. Escribir aquí mata el programa.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+      → copia seccion/rodata. Sus bytes salen de esa sección.
+    [segmento/datos] Datos: `rw-`
+      Aquí van juntas todas las secciones que se escriben alguna vez. Las que solo se escriben al cargar quedan después de solo lectura.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+      → copia seccion/tdata. Sus bytes salen de esa sección.
+      → necesita seccion/tbss. De ahí sale cuántos ceros hacen falta.
+      → copia seccion/data-rel-ro. Sus bytes salen de esa sección.
+      → copia seccion/data. Sus bytes salen de esa sección.
+      → necesita seccion/bss. De ahí sale cuántos ceros hacen falta.
+    [monton] El montón: Vacío
+      De aquí salen los bloques de `malloc`. Crece hacia direcciones más altas.
+      Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [pila] La pila: Sin marcos
+      Está arriba del todo y crece hacia direcciones más bajas: cada llamada va debajo de la anterior.
+      Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+
+### Con un 1 al principio
+1. Buscarle sitio a `tabla`
+   `tabla` empieza con un valor que hay que guardar, y va a `.data` con 1 MiB.
+   (codigo/tabla, ejecutable, seccion/data, objeto/tabla)
+2. Buscarle sitio a `main`
+   Las instrucciones de `main` van a `.text`, que se puede leer y ejecutar, y no escribir.
+   (codigo/main, ejecutable, seccion/text, objeto/main)
+3. Proyectar las cabeceras en la memoria
+   El cargador proyecta las cabeceras con permisos `r--`. Lleva la cabecera del ELF y las tablas que usa el enlazador dinámico.
+   (proceso, segmento/cabeceras)
+4. Proyectar el código en la memoria
+   El cargador proyecta el código con permisos `r-x`. Lleva `.text`.
+   (proceso, segmento/codigo)
+5. Proyectar las constantes en la memoria
+   El cargador proyecta las constantes con permisos `r--`. De este programa no lleva nada, solo lo que añade la biblioteca de C.
+   (proceso, segmento/constantes)
+6. Proyectar los datos en la memoria
+   El cargador proyecta los datos con permisos `rw-`. Lleva `.data`.
+   (proceso, segmento/datos)
+
+[codigo] El archivo de C: 1 declaración y 1 función
+  Cada declaración dice, sin nombrarlo, en qué sitio de la memoria va a vivir lo que declara.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [codigo/tabla] `tabla`: `char tabla[1048576] = {1}`
+      `tabla` empieza con un valor que hay que guardar, y va a `.data` con 1 MiB.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · Mide: 1 MiB
+      · Va a: `.data`
+      → transforma objeto/tabla. Es el sitio que le toca.
+    [codigo/main] La función `main`: `int main(void)`
+      Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      → transforma objeto/main. El compilador la convierte en instrucciones.
+[ejecutable] El ejecutable: 2 secciones con algo de este programa
+  Está en el disco. Lo parten en secciones el compilador y el enlazador, y cada una junta lo que se va a tratar igual.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+  · Lo que ocupan los datos en el archivo: 1 MiB
+    [seccion/text] `.text`: 1 cosa
+      Las instrucciones. Se pueden leer y ejecutar, y nadie las escribe.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/main] `main`: Instrucciones
+          Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/rodata] `.rodata`: Vacía
+      Lo que no cambia: las constantes y los textos literales.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/tdata] `.tdata`: Vacía
+      El molde de las variables de hilo que empiezan con un valor. Cada hilo recibe una copia.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/tbss] `.tbss`: Vacía
+      Las variables de hilo que empiezan a cero. En el archivo solo está lo que miden.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/data-rel-ro] `.data.rel.ro`: Vacía
+      Constantes que valen una dirección. Se escriben una vez, al cargar el programa, y después quedan de solo lectura.
+      Fuente: 03-especificacion-2011-drepper-dsohowto, p. 32-33
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/data] `.data`: 1 cosa
+      Lo que empieza con un valor y puede cambiar.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 1 MiB
+      · En la memoria: 1 MiB
+        [objeto/tabla] `tabla`: 1 MiB
+          `tabla` empieza con un valor que hay que guardar, y va a `.data` con 1 MiB.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/bss] `.bss`: Vacía
+      Lo que empieza a cero y puede cambiar. En el archivo solo está lo que mide.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+[proceso] El proceso: De abajo arriba: Cabeceras, Código, Constantes, Datos, el montón y la pila
+  Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
+  Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [segmento/cabeceras] Cabeceras: `r--`
+      Con ellas empieza el archivo, y el enlazador dinámico las lee para saber qué bibliotecas faltan.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+    [segmento/codigo] Código: `r-x`
+      Se ejecuta y no se escribe.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+      → copia seccion/text. Sus bytes salen de esa sección.
+    [segmento/constantes] Constantes: `r--`
+      Se lee. Escribir aquí mata el programa.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+      → copia seccion/rodata. Sus bytes salen de esa sección.
+    [segmento/datos] Datos: `rw-`
+      Aquí van juntas todas las secciones que se escriben alguna vez. Las que solo se escriben al cargar quedan después de solo lectura.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+      → copia seccion/tdata. Sus bytes salen de esa sección.
+      → necesita seccion/tbss. De ahí sale cuántos ceros hacen falta.
+      → copia seccion/data-rel-ro. Sus bytes salen de esa sección.
+      → copia seccion/data. Sus bytes salen de esa sección.
+      → necesita seccion/bss. De ahí sale cuántos ceros hacen falta.
+    [monton] El montón: Vacío
+      De aquí salen los bloques de `malloc`. Crece hacia direcciones más altas.
+      Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [pila] La pila: Sin marcos
+      Está arriba del todo y crece hacia direcciones más bajas: cada llamada va debajo de la anterior.
+      Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+
+## tres-llamadas-en-la-pila: Tres llamadas en la pila
+`main` llama a `precio`, `precio` llama a `iva`, y después `main` llama a `iva` directamente. Mira qué hay debajo de cada marco y qué queda al volver.
+
+¿Dónde está `tasa` la segunda vez que se llama a `iva`?
+  ( ) En la misma dirección que la primera
+  ( ) En una más baja
+  (x) En una más alta
+La primera vez estaba 84 bytes por debajo del primer marco, y la segunda, 36. Una variable local no tiene una dirección propia: su sitio se cuenta desde el marco, y el marco depende de quién haya llamado antes. Esta vez no está `precio` en medio.
+
+1. Llamar a `main`
+   `main` estrena marco: la dirección de retorno, el `%rbp` de quien llama y 16 bytes para lo suyo. Quedan `cesta` en `-4(%rbp)`.
+   (codigo/cesta, proceso, pila, marco/1, marco/1/retorno, marco/1/rbp, marco/1/cesta)
+2. Llamar a `precio`
+   `precio` estrena marco debajo del de `main`: la dirección de retorno, el `%rbp` de quien llama y 32 bytes para lo suyo. Quedan `parcial` en `-8(%rbp)`, `unidades` en `-20(%rbp)` y `centimos` en `-32(%rbp)`.
+   (codigo/unidades, codigo/centimos, codigo/parcial, pila, marco/2, marco/2/retorno, marco/2/rbp, marco/2/parcial, marco/2/unidades, marco/2/centimos)
+3. Llamar a `iva`
+   `iva` estrena marco debajo del de `precio`: la dirección de retorno, el `%rbp` de quien llama y 24 bytes para lo suyo. Quedan `tasa` en `-4(%rbp)` y `base` en `-24(%rbp)`.
+   (codigo/base, codigo/tasa, pila, marco/3, marco/3/retorno, marco/3/rbp, marco/3/tasa, marco/3/base)
+4. Volver de la función
+   El marco deja de valer. Sus bytes siguen ahí hasta que otra función los pise. Sigue `precio`, con su `%rbp` recuperado.
+   (codigo/base, codigo/tasa, pila, marco/3, marco/3/retorno, marco/3/rbp, marco/3/tasa, marco/3/base)
+5. Volver de la función
+   El marco deja de valer. Sus bytes siguen ahí hasta que otra función los pise. Sigue `main`, con su `%rbp` recuperado.
+   (codigo/unidades, codigo/centimos, codigo/parcial, pila, marco/2, marco/2/retorno, marco/2/rbp, marco/2/parcial, marco/2/unidades, marco/2/centimos)
+6. Llamar a `iva`
+   `iva` estrena marco debajo del de `main`: la dirección de retorno, el `%rbp` de quien llama y 24 bytes para lo suyo. Quedan `tasa` en `-4(%rbp)` y `base` en `-24(%rbp)`.
+   (codigo/base, codigo/tasa, pila, marco/4, marco/4/retorno, marco/4/rbp, marco/4/tasa, marco/4/base)
+
+[codigo] El archivo de C: 6 declaraciones y 3 funciones
+  Cada declaración dice, sin nombrarlo, en qué sitio de la memoria va a vivir lo que declara.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [codigo/iva] La función `iva`: `void iva(long base)`
+      Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [codigo/base] `base`: `long base`
+          `base` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `iva`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 8 bytes
+          · Va a: la pila
+          → transforma marco/4/base. Es el sitio que tiene en esta llamada.
+        [codigo/tasa] `tasa`: `int tasa = 1`
+          `tasa` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `iva`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 4 bytes
+          · Va a: la pila
+          → transforma marco/4/tasa. Es el sitio que tiene en esta llamada.
+    [codigo/precio] La función `precio`: `void precio(int unidades, long centimos)`
+      Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [codigo/unidades] `unidades`: `int unidades`
+          `unidades` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `precio`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 4 bytes
+          · Va a: la pila
+        [codigo/centimos] `centimos`: `long centimos`
+          `centimos` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `precio`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 8 bytes
+          · Va a: la pila
+        [codigo/parcial] `parcial`: `long parcial = 1`
+          `parcial` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `precio`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 8 bytes
+          · Va a: la pila
+    [codigo/main] La función `main`: `int main(void)`
+      Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [codigo/cesta] `cesta`: `int cesta = 1`
+          `cesta` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `main`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 4 bytes
+          · Va a: la pila
+          → transforma marco/1/cesta. Es el sitio que tiene en esta llamada.
+[ejecutable] El ejecutable: 0 secciones con algo de este programa
+  Está en el disco. Lo parten en secciones el compilador y el enlazador, y cada una junta lo que se va a tratar igual.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+  · Lo que ocupan los datos en el archivo: 0 bytes
+    [seccion/text] `.text`: Vacía
+      Las instrucciones. Se pueden leer y ejecutar, y nadie las escribe.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/rodata] `.rodata`: Vacía
+      Lo que no cambia: las constantes y los textos literales.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/tdata] `.tdata`: Vacía
+      El molde de las variables de hilo que empiezan con un valor. Cada hilo recibe una copia.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/tbss] `.tbss`: Vacía
+      Las variables de hilo que empiezan a cero. En el archivo solo está lo que miden.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/data-rel-ro] `.data.rel.ro`: Vacía
+      Constantes que valen una dirección. Se escriben una vez, al cargar el programa, y después quedan de solo lectura.
+      Fuente: 03-especificacion-2011-drepper-dsohowto, p. 32-33
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/data] `.data`: Vacía
+      Lo que empieza con un valor y puede cambiar.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/bss] `.bss`: Vacía
+      Lo que empieza a cero y puede cambiar. En el archivo solo está lo que mide.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+[proceso] El proceso: De abajo arriba: el montón y la pila
+  Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
+  Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [monton] El montón: Vacío
+      De aquí salen los bloques de `malloc`. Crece hacia direcciones más altas.
+      Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [pila] La pila: 2 marcos
+      Está arriba del todo y crece hacia direcciones más bajas: cada llamada va debajo de la anterior.
+      Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+        [marco/1] Marco de `main`: Arriba del todo
+          Llamada número 1. Ocupa 16 bytes por debajo de `%rbp`, con 4 bytes de datos y lo que hace falta para alinear.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/retorno] Dirección de retorno: En la biblioteca de C
+              La deja la instrucción `call`. `ret` la recoge para saber por dónde seguir.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/rbp] `%rbp` de quien llama: El que hubiera
+              Se guarda al entrar y se recupera al salir. Desde aquí se cuentan los sitios de este marco.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/cesta] `cesta`: `-4(%rbp)`
+              Tiene sitio mientras dure la llamada. Ocupa 4 bytes.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+        [marco/4] Marco de `iva`: 32 bytes por debajo del primero
+          Llamada número 4. Ocupa 24 bytes por debajo de `%rbp`, con 12 bytes de datos y lo que hace falta para alinear.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/4/retorno] Dirección de retorno: Dentro de `main`
+              La deja la instrucción `call`. `ret` la recoge para saber por dónde seguir.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/4/rbp] `%rbp` de quien llama: El de `main`
+              Se guarda al entrar y se recupera al salir. Desde aquí se cuentan los sitios de este marco.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+              → apunta marco/1. Es el marco de quien llamó.
+            [marco/4/tasa] `tasa`: `-4(%rbp)`
+              Tiene sitio mientras dure la llamada. Ocupa 4 bytes.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/4/base] `base`: `-24(%rbp)`
+              Llegó en un registro y, sin optimizar, la función lo guarda aquí. Ocupa 8 bytes.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+
+## secciones-y-segmentos: Secciones en el disco, segmentos en la memoria
+Primero se reparte todo en secciones, que es lo que mira el enlazador. Después el cargador lo lleva a la memoria sin mirar ninguna: solo conoce segmentos.
+
+¿En cuántos segmentos llegan a la memoria las secciones de este programa?
+  ( ) En uno por sección
+  (x) En menos: van juntas las que tienen los mismos permisos
+  ( ) En uno solo
+Hay 7 secciones con algo de este programa y 4 segmentos, contando el de las cabeceras. Los permisos se ponen por páginas enteras, así que lo que pide los mismos permisos va junto. Entre los datos va también `.data.rel.ro`, porque alguien tiene que escribir en ella una vez.
+
+1. Buscarle sitio a `limite`
+   `limite` empieza con un valor que hay que guardar, y va a `.data` con 4 bytes.
+   (codigo/limite, ejecutable, seccion/data, objeto/limite)
+2. Buscarle sitio a `pedidos`
+   `pedidos` empieza a cero, y va a `.bss`. El archivo solo apunta cuánto mide: 8 bytes.
+   (codigo/pedidos, ejecutable, seccion/bss, objeto/pedidos)
+3. Buscarle sitio a `precio`
+   `precio` es constante y va a `.rodata`, que después nadie puede escribir.
+   (codigo/precio, ejecutable, seccion/rodata, objeto/precio)
+4. Buscarle sitio a `nombre`
+   `nombre` es constante, pero vale una dirección que no se sabe hasta que se carga el programa. Va a `.data.rel.ro`: el enlazador dinámico escribe ahí la dirección y después le quita el permiso de escritura. El texto «hola» va aparte, a `.rodata`: `nombre` solo guarda dónde está.
+   (codigo/nombre, ejecutable, seccion/rodata, seccion/data-rel-ro, objeto/nombre, literal/hola)
+5. Buscarle sitio a `intentos`
+   `intentos` es de cada hilo. En `.tdata` está el molde, con su valor inicial; cada hilo tendrá su copia.
+   (codigo/intentos, ejecutable, seccion/tdata, objeto/intentos)
+6. Buscarle sitio a `fallos`
+   `fallos` es de cada hilo y empieza a cero. En `.tbss` solo se apunta cuánto mide; cada hilo tendrá su copia.
+   (codigo/fallos, ejecutable, seccion/tbss, objeto/fallos)
+7. Buscarle sitio a `main`
+   Las instrucciones de `main` van a `.text`, que se puede leer y ejecutar, y no escribir.
+   (codigo/main, ejecutable, seccion/text, objeto/main)
+8. Proyectar las cabeceras en la memoria
+   El cargador proyecta las cabeceras con permisos `r--`. Lleva la cabecera del ELF y las tablas que usa el enlazador dinámico.
+   (proceso, segmento/cabeceras)
+9. Proyectar el código en la memoria
+   El cargador proyecta el código con permisos `r-x`. Lleva `.text`.
+   (proceso, segmento/codigo)
+10. Proyectar las constantes en la memoria
+   El cargador proyecta las constantes con permisos `r--`. Lleva `.rodata`.
+   (proceso, segmento/constantes)
+11. Proyectar los datos en la memoria
+   El cargador proyecta los datos con permisos `rw-`. Lleva `.tdata`, `.tbss`, `.data.rel.ro`, `.data` y `.bss`. De `.tbss` y `.bss` no hay nada que leer: son páginas a cero.
+   (proceso, segmento/datos)
+
+[codigo] El archivo de C: 6 declaraciones y 1 función
+  Cada declaración dice, sin nombrarlo, en qué sitio de la memoria va a vivir lo que declara.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [codigo/limite] `limite`: `int limite = 1`
+      `limite` empieza con un valor que hay que guardar, y va a `.data` con 4 bytes.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · Mide: 4 bytes
+      · Va a: `.data`
+      → transforma objeto/limite. Es el sitio que le toca.
+    [codigo/pedidos] `pedidos`: `long pedidos`
+      `pedidos` empieza a cero, y va a `.bss`. El archivo solo apunta cuánto mide: 8 bytes.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · Mide: 8 bytes
+      · Va a: `.bss`
+      → transforma objeto/pedidos. Es el sitio que le toca.
+    [codigo/precio] `precio`: `const double precio = 1`
+      `precio` es constante y va a `.rodata`, que después nadie puede escribir.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · Mide: 8 bytes
+      · Va a: `.rodata`
+      → transforma objeto/precio. Es el sitio que le toca.
+    [codigo/nombre] `nombre`: `const char *const nombre = "hola"`
+      `nombre` es constante, pero vale una dirección que no se sabe hasta que se carga el programa. Va a `.data.rel.ro`: el enlazador dinámico escribe ahí la dirección y después le quita el permiso de escritura.
+      Fuente: 03-especificacion-2011-drepper-dsohowto, p. 32-33
+      · Mide: 8 bytes
+      · Va a: `.data.rel.ro`
+      → transforma objeto/nombre. Es el sitio que le toca.
+    [codigo/intentos] `intentos`: `_Thread_local int intentos = 1`
+      `intentos` es de cada hilo. En `.tdata` está el molde, con su valor inicial; cada hilo tendrá su copia.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · Mide: 4 bytes
+      · Va a: `.tdata`
+      → transforma objeto/intentos. Es el sitio que le toca.
+    [codigo/fallos] `fallos`: `_Thread_local int fallos`
+      `fallos` es de cada hilo y empieza a cero. En `.tbss` solo se apunta cuánto mide; cada hilo tendrá su copia.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · Mide: 4 bytes
+      · Va a: `.tbss`
+      → transforma objeto/fallos. Es el sitio que le toca.
+    [codigo/main] La función `main`: `int main(void)`
+      Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      → transforma objeto/main. El compilador la convierte en instrucciones.
+[ejecutable] El ejecutable: 7 secciones con algo de este programa
+  Está en el disco. Lo parten en secciones el compilador y el enlazador, y cada una junta lo que se va a tratar igual.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+  · Lo que ocupan los datos en el archivo: 29 bytes
+    [seccion/text] `.text`: 1 cosa
+      Las instrucciones. Se pueden leer y ejecutar, y nadie las escribe.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/main] `main`: Instrucciones
+          Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/rodata] `.rodata`: 2 cosas
+      Lo que no cambia: las constantes y los textos literales.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 13 bytes
+      · En la memoria: 13 bytes
+        [objeto/precio] `precio`: 8 bytes
+          `precio` es constante y va a `.rodata`, que después nadie puede escribir.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [literal/hola] Texto literal: `"hola"`
+          Son 5 bytes, con el cero del final. Aunque lo usen varias declaraciones, aquí está una sola vez.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/tdata] `.tdata`: 1 cosa
+      El molde de las variables de hilo que empiezan con un valor. Cada hilo recibe una copia.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 4 bytes
+      · En la memoria: 4 bytes
+        [objeto/intentos] `intentos`: 4 bytes
+          `intentos` es de cada hilo. En `.tdata` está el molde, con su valor inicial; cada hilo tendrá su copia.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/tbss] `.tbss`: 1 cosa
+      Las variables de hilo que empiezan a cero. En el archivo solo está lo que miden.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 0 bytes
+      · En la memoria: 4 bytes
+        [objeto/fallos] `fallos`: 4 bytes
+          `fallos` es de cada hilo y empieza a cero. En `.tbss` solo se apunta cuánto mide; cada hilo tendrá su copia.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/data-rel-ro] `.data.rel.ro`: 1 cosa
+      Constantes que valen una dirección. Se escriben una vez, al cargar el programa, y después quedan de solo lectura.
+      Fuente: 03-especificacion-2011-drepper-dsohowto, p. 32-33
+      · En el archivo: 8 bytes
+      · En la memoria: 8 bytes
+        [objeto/nombre] `nombre`: 8 bytes
+          `nombre` es constante, pero vale una dirección que no se sabe hasta que se carga el programa. Va a `.data.rel.ro`: el enlazador dinámico escribe ahí la dirección y después le quita el permiso de escritura.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+          → apunta literal/hola. Guarda la dirección del texto, y no el texto.
+    [seccion/data] `.data`: 1 cosa
+      Lo que empieza con un valor y puede cambiar.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 4 bytes
+      · En la memoria: 4 bytes
+        [objeto/limite] `limite`: 4 bytes
+          `limite` empieza con un valor que hay que guardar, y va a `.data` con 4 bytes.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/bss] `.bss`: 1 cosa
+      Lo que empieza a cero y puede cambiar. En el archivo solo está lo que mide.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 8 bytes
+        [objeto/pedidos] `pedidos`: 8 bytes
+          `pedidos` empieza a cero, y va a `.bss`. El archivo solo apunta cuánto mide: 8 bytes.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+[proceso] El proceso: De abajo arriba: Cabeceras, Código, Constantes, Datos, el montón y la pila
+  Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
+  Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [segmento/cabeceras] Cabeceras: `r--`
+      Con ellas empieza el archivo, y el enlazador dinámico las lee para saber qué bibliotecas faltan.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+    [segmento/codigo] Código: `r-x`
+      Se ejecuta y no se escribe.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+      → copia seccion/text. Sus bytes salen de esa sección.
+    [segmento/constantes] Constantes: `r--`
+      Se lee. Escribir aquí mata el programa.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+      → copia seccion/rodata. Sus bytes salen de esa sección.
+    [segmento/datos] Datos: `rw-`
+      Aquí van juntas todas las secciones que se escriben alguna vez. Las que solo se escriben al cargar quedan después de solo lectura.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+      → copia seccion/tdata. Sus bytes salen de esa sección.
+      → necesita seccion/tbss. De ahí sale cuántos ceros hacen falta.
+      → copia seccion/data-rel-ro. Sus bytes salen de esa sección.
+      → copia seccion/data. Sus bytes salen de esa sección.
+      → necesita seccion/bss. De ahí sale cuántos ceros hacen falta.
+    [monton] El montón: Vacío
+      De aquí salen los bloques de `malloc`. Crece hacia direcciones más altas.
+      Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [pila] La pila: Sin marcos
+      Está arriba del todo y crece hacia direcciones más bajas: cada llamada va debajo de la anterior.
+      Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+
+## cada-hilo-la-suya: Cada hilo, la suya
+El programa crea dos hilos. Compara `intentos` cuando es de cada hilo y cuando es `static`, y fíjate en que `total` no cambia.
+
+¿Cuántas copias de `intentos` hay en la memoria cuando están los dos hilos en marcha?
+  ( ) Una
+  ( ) Dos
+  (x) Tres
+Hay 3 copias: el hilo principal también tiene la suya. En `.tdata` está además el molde del que salen todas, que no usa nadie. Con `static` habría una sola, y los tres hilos escribirían en el mismo sitio.
+
+### `_Thread_local`
+1. Buscarle sitio a `intentos`
+   `intentos` es de cada hilo. En `.tdata` está el molde, con su valor inicial; cada hilo tendrá su copia.
+   (codigo/intentos, ejecutable, seccion/tdata, objeto/intentos)
+2. Buscarle sitio a `total`
+   `total` empieza a cero, y va a `.bss`. El archivo solo apunta cuánto mide: 4 bytes.
+   (codigo/total, ejecutable, seccion/bss, objeto/total)
+3. Buscarle sitio a `main`
+   Las instrucciones de `main` van a `.text`, que se puede leer y ejecutar, y no escribir.
+   (codigo/main, ejecutable, seccion/text, objeto/main)
+4. Proyectar las cabeceras en la memoria
+   El cargador proyecta las cabeceras con permisos `r--`. Lleva la cabecera del ELF y las tablas que usa el enlazador dinámico.
+   (proceso, segmento/cabeceras)
+5. Proyectar el código en la memoria
+   El cargador proyecta el código con permisos `r-x`. Lleva `.text`.
+   (proceso, segmento/codigo)
+6. Proyectar las constantes en la memoria
+   El cargador proyecta las constantes con permisos `r--`. De este programa no lleva nada, solo lo que añade la biblioteca de C.
+   (proceso, segmento/constantes)
+7. Proyectar los datos en la memoria
+   El cargador proyecta los datos con permisos `rw-`. Lleva `.tdata` y `.bss`. De `.bss` no hay nada que leer: son páginas a cero.
+   (proceso, segmento/datos)
+8. Llamar a `main`
+   `main` estrena marco: la dirección de retorno, el `%rbp` de quien llama y 0 bytes para lo suyo.
+   (proceso, pila, hilo/principal, hilo/principal/intentos, marco/1, marco/1/retorno, marco/1/rbp)
+9. Crear el hilo a
+   El hilo a recibe una pila propia, en la zona de las proyecciones. Y estrena su copia de `intentos`, con el valor del molde.
+   (proceso, hilo/a, hilo/a/pila, hilo/a/intentos)
+10. Crear el hilo b
+   El hilo b recibe una pila propia, en la zona de las proyecciones. Y estrena su copia de `intentos`, con el valor del molde.
+   (proceso, hilo/b, hilo/b/pila, hilo/b/intentos)
+
+[codigo] El archivo de C: 2 declaraciones y 1 función
+  Cada declaración dice, sin nombrarlo, en qué sitio de la memoria va a vivir lo que declara.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [codigo/intentos] `intentos`: `_Thread_local int intentos = 1`
+      `intentos` es de cada hilo. En `.tdata` está el molde, con su valor inicial; cada hilo tendrá su copia.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · Mide: 4 bytes
+      · Va a: `.tdata`
+      → transforma objeto/intentos. Es el sitio que le toca.
+    [codigo/total] `total`: `int total`
+      `total` empieza a cero, y va a `.bss`. El archivo solo apunta cuánto mide: 4 bytes.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · Mide: 4 bytes
+      · Va a: `.bss`
+      → transforma objeto/total. Es el sitio que le toca.
+    [codigo/main] La función `main`: `int main(void)`
+      Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      → transforma objeto/main. El compilador la convierte en instrucciones.
+[ejecutable] El ejecutable: 3 secciones con algo de este programa
+  Está en el disco. Lo parten en secciones el compilador y el enlazador, y cada una junta lo que se va a tratar igual.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+  · Lo que ocupan los datos en el archivo: 4 bytes
+    [seccion/text] `.text`: 1 cosa
+      Las instrucciones. Se pueden leer y ejecutar, y nadie las escribe.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/main] `main`: Instrucciones
+          Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/rodata] `.rodata`: Vacía
+      Lo que no cambia: las constantes y los textos literales.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/tdata] `.tdata`: 1 cosa
+      El molde de las variables de hilo que empiezan con un valor. Cada hilo recibe una copia.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 4 bytes
+      · En la memoria: 4 bytes
+        [objeto/intentos] `intentos`: 4 bytes
+          `intentos` es de cada hilo. En `.tdata` está el molde, con su valor inicial; cada hilo tendrá su copia.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/tbss] `.tbss`: Vacía
+      Las variables de hilo que empiezan a cero. En el archivo solo está lo que miden.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/data-rel-ro] `.data.rel.ro`: Vacía
+      Constantes que valen una dirección. Se escriben una vez, al cargar el programa, y después quedan de solo lectura.
+      Fuente: 03-especificacion-2011-drepper-dsohowto, p. 32-33
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/data] `.data`: Vacía
+      Lo que empieza con un valor y puede cambiar.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/bss] `.bss`: 1 cosa
+      Lo que empieza a cero y puede cambiar. En el archivo solo está lo que mide.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 4 bytes
+        [objeto/total] `total`: 4 bytes
+          `total` empieza a cero, y va a `.bss`. El archivo solo apunta cuánto mide: 4 bytes.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+[proceso] El proceso: De abajo arriba: Cabeceras, Código, Constantes, Datos, el montón, Hilo b, Hilo a, Hilo principal y la pila
+  Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
+  Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [segmento/cabeceras] Cabeceras: `r--`
+      Con ellas empieza el archivo, y el enlazador dinámico las lee para saber qué bibliotecas faltan.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+    [segmento/codigo] Código: `r-x`
+      Se ejecuta y no se escribe.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+      → copia seccion/text. Sus bytes salen de esa sección.
+    [segmento/constantes] Constantes: `r--`
+      Se lee. Escribir aquí mata el programa.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+      → copia seccion/rodata. Sus bytes salen de esa sección.
+    [segmento/datos] Datos: `rw-`
+      Aquí van juntas todas las secciones que se escriben alguna vez. Las que solo se escriben al cargar quedan después de solo lectura.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+      → copia seccion/tdata. Sus bytes salen de esa sección.
+      → necesita seccion/tbss. De ahí sale cuántos ceros hacen falta.
+      → copia seccion/data-rel-ro. Sus bytes salen de esa sección.
+      → copia seccion/data. Sus bytes salen de esa sección.
+      → necesita seccion/bss. De ahí sale cuántos ceros hacen falta.
+    [monton] El montón: Vacío
+      De aquí salen los bloques de `malloc`. Crece hacia direcciones más altas.
+      Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [hilo/b] Hilo b: 1 variable propia
+      Comparte con los demás el código, los datos y el montón. Lo suyo es la pila y esto.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+        [hilo/b/pila] Pila del hilo b: Propia
+          La pide `pthread_create` al sistema con `mmap`, y por eso está entre las proyecciones y no donde la pila principal.
+          Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+        [hilo/b/intentos] `intentos` del hilo b: Con el valor del molde
+          Los demás hilos no la ven al usar ese nombre: cada uno llega a la suya contando desde `%fs`.
+          Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+          → copia objeto/intentos. Se copió al crear el hilo.
+    [hilo/a] Hilo a: 1 variable propia
+      Comparte con los demás el código, los datos y el montón. Lo suyo es la pila y esto.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+        [hilo/a/pila] Pila del hilo a: Propia
+          La pide `pthread_create` al sistema con `mmap`, y por eso está entre las proyecciones y no donde la pila principal.
+          Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+        [hilo/a/intentos] `intentos` del hilo a: Con el valor del molde
+          Los demás hilos no la ven al usar ese nombre: cada uno llega a la suya contando desde `%fs`.
+          Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+          → copia objeto/intentos. Se copió al crear el hilo.
+    [hilo/principal] Hilo principal: 1 variable propia
+      Comparte con los demás el código, los datos y el montón. Lo suyo es la pila y esto.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+        [hilo/principal/intentos] `intentos` del hilo principal: Con el valor del molde
+          Los demás hilos no la ven al usar ese nombre: cada uno llega a la suya contando desde `%fs`.
+          Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+          → copia objeto/intentos. Se copió al crear el hilo.
+    [pila] La pila: 1 marco
+      Está arriba del todo y crece hacia direcciones más bajas: cada llamada va debajo de la anterior.
+      Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+        [marco/1] Marco de `main`: Arriba del todo
+          Llamada número 1. Ocupa 0 bytes por debajo de `%rbp`, con 0 bytes de datos y lo que hace falta para alinear.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/retorno] Dirección de retorno: En la biblioteca de C
+              La deja la instrucción `call`. `ret` la recoge para saber por dónde seguir.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/rbp] `%rbp` de quien llama: El que hubiera
+              Se guarda al entrar y se recupera al salir. Desde aquí se cuentan los sitios de este marco.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+
+### `static`
+1. Buscarle sitio a `intentos`
+   `intentos` empieza con un valor que hay que guardar, y va a `.data` con 4 bytes.
+   (codigo/intentos, ejecutable, seccion/data, objeto/intentos)
+2. Buscarle sitio a `total`
+   `total` empieza a cero, y va a `.bss`. El archivo solo apunta cuánto mide: 4 bytes.
+   (codigo/total, ejecutable, seccion/bss, objeto/total)
+3. Buscarle sitio a `main`
+   Las instrucciones de `main` van a `.text`, que se puede leer y ejecutar, y no escribir.
+   (codigo/main, ejecutable, seccion/text, objeto/main)
+4. Proyectar las cabeceras en la memoria
+   El cargador proyecta las cabeceras con permisos `r--`. Lleva la cabecera del ELF y las tablas que usa el enlazador dinámico.
+   (proceso, segmento/cabeceras)
+5. Proyectar el código en la memoria
+   El cargador proyecta el código con permisos `r-x`. Lleva `.text`.
+   (proceso, segmento/codigo)
+6. Proyectar las constantes en la memoria
+   El cargador proyecta las constantes con permisos `r--`. De este programa no lleva nada, solo lo que añade la biblioteca de C.
+   (proceso, segmento/constantes)
+7. Proyectar los datos en la memoria
+   El cargador proyecta los datos con permisos `rw-`. Lleva `.data` y `.bss`. De `.bss` no hay nada que leer: son páginas a cero.
+   (proceso, segmento/datos)
+8. Llamar a `main`
+   `main` estrena marco: la dirección de retorno, el `%rbp` de quien llama y 0 bytes para lo suyo.
+   (pila, marco/1, marco/1/retorno, marco/1/rbp)
+9. Crear el hilo a
+   El hilo a recibe una pila propia, en la zona de las proyecciones. Todo lo demás lo comparte con los otros hilos.
+   (proceso, hilo/a, hilo/a/pila, hilo/principal)
+10. Crear el hilo b
+   El hilo b recibe una pila propia, en la zona de las proyecciones. Todo lo demás lo comparte con los otros hilos.
+   (proceso, hilo/b, hilo/b/pila)
+
+[codigo] El archivo de C: 2 declaraciones y 1 función
+  Cada declaración dice, sin nombrarlo, en qué sitio de la memoria va a vivir lo que declara.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [codigo/intentos] `intentos`: `static int intentos = 1`
+      `intentos` empieza con un valor que hay que guardar, y va a `.data` con 4 bytes.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · Mide: 4 bytes
+      · Va a: `.data`
+      → transforma objeto/intentos. Es el sitio que le toca.
+    [codigo/total] `total`: `int total`
+      `total` empieza a cero, y va a `.bss`. El archivo solo apunta cuánto mide: 4 bytes.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · Mide: 4 bytes
+      · Va a: `.bss`
+      → transforma objeto/total. Es el sitio que le toca.
+    [codigo/main] La función `main`: `int main(void)`
+      Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      → transforma objeto/main. El compilador la convierte en instrucciones.
+[ejecutable] El ejecutable: 3 secciones con algo de este programa
+  Está en el disco. Lo parten en secciones el compilador y el enlazador, y cada una junta lo que se va a tratar igual.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+  · Lo que ocupan los datos en el archivo: 4 bytes
+    [seccion/text] `.text`: 1 cosa
+      Las instrucciones. Se pueden leer y ejecutar, y nadie las escribe.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/main] `main`: Instrucciones
+          Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/rodata] `.rodata`: Vacía
+      Lo que no cambia: las constantes y los textos literales.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/tdata] `.tdata`: Vacía
+      El molde de las variables de hilo que empiezan con un valor. Cada hilo recibe una copia.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/tbss] `.tbss`: Vacía
+      Las variables de hilo que empiezan a cero. En el archivo solo está lo que miden.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/data-rel-ro] `.data.rel.ro`: Vacía
+      Constantes que valen una dirección. Se escriben una vez, al cargar el programa, y después quedan de solo lectura.
+      Fuente: 03-especificacion-2011-drepper-dsohowto, p. 32-33
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/data] `.data`: 1 cosa
+      Lo que empieza con un valor y puede cambiar.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 4 bytes
+      · En la memoria: 4 bytes
+        [objeto/intentos] `intentos`: 4 bytes
+          `intentos` empieza con un valor que hay que guardar, y va a `.data` con 4 bytes.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/bss] `.bss`: 1 cosa
+      Lo que empieza a cero y puede cambiar. En el archivo solo está lo que mide.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 4 bytes
+        [objeto/total] `total`: 4 bytes
+          `total` empieza a cero, y va a `.bss`. El archivo solo apunta cuánto mide: 4 bytes.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+[proceso] El proceso: De abajo arriba: Cabeceras, Código, Constantes, Datos, el montón, Hilo b, Hilo a, Hilo principal y la pila
+  Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
+  Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [segmento/cabeceras] Cabeceras: `r--`
+      Con ellas empieza el archivo, y el enlazador dinámico las lee para saber qué bibliotecas faltan.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+    [segmento/codigo] Código: `r-x`
+      Se ejecuta y no se escribe.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+      → copia seccion/text. Sus bytes salen de esa sección.
+    [segmento/constantes] Constantes: `r--`
+      Se lee. Escribir aquí mata el programa.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+      → copia seccion/rodata. Sus bytes salen de esa sección.
+    [segmento/datos] Datos: `rw-`
+      Aquí van juntas todas las secciones que se escriben alguna vez. Las que solo se escriben al cargar quedan después de solo lectura.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+      → copia seccion/tdata. Sus bytes salen de esa sección.
+      → necesita seccion/tbss. De ahí sale cuántos ceros hacen falta.
+      → copia seccion/data-rel-ro. Sus bytes salen de esa sección.
+      → copia seccion/data. Sus bytes salen de esa sección.
+      → necesita seccion/bss. De ahí sale cuántos ceros hacen falta.
+    [monton] El montón: Vacío
+      De aquí salen los bloques de `malloc`. Crece hacia direcciones más altas.
+      Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [hilo/b] Hilo b: 0 variables propias
+      Comparte con los demás el código, los datos y el montón. Lo suyo es la pila y esto.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+        [hilo/b/pila] Pila del hilo b: Propia
+          La pide `pthread_create` al sistema con `mmap`, y por eso está entre las proyecciones y no donde la pila principal.
+          Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [hilo/a] Hilo a: 0 variables propias
+      Comparte con los demás el código, los datos y el montón. Lo suyo es la pila y esto.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+        [hilo/a/pila] Pila del hilo a: Propia
+          La pide `pthread_create` al sistema con `mmap`, y por eso está entre las proyecciones y no donde la pila principal.
+          Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [hilo/principal] Hilo principal: 0 variables propias
+      Comparte con los demás el código, los datos y el montón. Lo suyo es la pila y esto.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+    [pila] La pila: 1 marco
+      Está arriba del todo y crece hacia direcciones más bajas: cada llamada va debajo de la anterior.
+      Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+        [marco/1] Marco de `main`: Arriba del todo
+          Llamada número 1. Ocupa 0 bytes por debajo de `%rbp`, con 0 bytes de datos y lo que hace falta para alinear.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/retorno] Dirección de retorno: En la biblioteca de C
+              La deja la instrucción `call`. `ret` la recoge para saber por dónde seguir.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/rbp] `%rbp` de quien llama: El que hubiera
+              Se guarda al entrar y se recupera al salir. Desde aquí se cuentan los sitios de este marco.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+
+## una-constante-que-se-escribe: Una constante que alguien tiene que escribir
+Las tres son `const` y las tres acaban en sitios distintos. En una de ellas escribe el enlazador dinámico antes de que empiece `main`.
+
+¿Por qué no puede estar `saludo` en `.rodata`, si es constante?
+  ( ) Porque ocupa más que `maximo`
+  (x) Porque la dirección que guarda no se sabe hasta que se carga el programa
+  ( ) Porque un puntero no puede ser constante
+El ejecutable se puede cargar en cualquier dirección, y cambia de una ejecución a otra. El texto sí está en `.rodata`, pero su dirección hay que calcularla y escribirla al cargar. Por eso `saludo` va a `.data.rel.ro`, que pasa a ser de solo lectura cuando se ha terminado de escribir.
+
+1. Buscarle sitio a `maximo`
+   `maximo` es constante y va a `.rodata`, que después nadie puede escribir.
+   (codigo/maximo, ejecutable, seccion/rodata, objeto/maximo)
+2. Buscarle sitio a `saludo`
+   `saludo` es constante, pero vale una dirección que no se sabe hasta que se carga el programa. Va a `.data.rel.ro`: el enlazador dinámico escribe ahí la dirección y después le quita el permiso de escritura. El texto «hola» va aparte, a `.rodata`: `saludo` solo guarda dónde está.
+   (codigo/saludo, ejecutable, seccion/rodata, seccion/data-rel-ro, objeto/saludo, literal/hola)
+3. Buscarle sitio a `main`
+   Las instrucciones de `main` van a `.text`, que se puede leer y ejecutar, y no escribir.
+   (codigo/main, ejecutable, seccion/text, objeto/main)
+4. Proyectar las cabeceras en la memoria
+   El cargador proyecta las cabeceras con permisos `r--`. Lleva la cabecera del ELF y las tablas que usa el enlazador dinámico.
+   (proceso, segmento/cabeceras)
+5. Proyectar el código en la memoria
+   El cargador proyecta el código con permisos `r-x`. Lleva `.text`.
+   (proceso, segmento/codigo)
+6. Proyectar las constantes en la memoria
+   El cargador proyecta las constantes con permisos `r--`. Lleva `.rodata`.
+   (proceso, segmento/constantes)
+7. Proyectar los datos en la memoria
+   El cargador proyecta los datos con permisos `rw-`. Lleva `.data.rel.ro`.
+   (proceso, segmento/datos)
+8. Llamar a `main`
+   `main` estrena marco: la dirección de retorno, el `%rbp` de quien llama y 16 bytes para lo suyo. Quedan `fijo` en `-4(%rbp)`.
+   (codigo/fijo, pila, marco/1, marco/1/retorno, marco/1/rbp, marco/1/fijo)
+
+[codigo] El archivo de C: 3 declaraciones y 1 función
+  Cada declaración dice, sin nombrarlo, en qué sitio de la memoria va a vivir lo que declara.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [codigo/maximo] `maximo`: `const int maximo = 1`
+      `maximo` es constante y va a `.rodata`, que después nadie puede escribir.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · Mide: 4 bytes
+      · Va a: `.rodata`
+      → transforma objeto/maximo. Es el sitio que le toca.
+    [codigo/saludo] `saludo`: `const char *const saludo = "hola"`
+      `saludo` es constante, pero vale una dirección que no se sabe hasta que se carga el programa. Va a `.data.rel.ro`: el enlazador dinámico escribe ahí la dirección y después le quita el permiso de escritura.
+      Fuente: 03-especificacion-2011-drepper-dsohowto, p. 32-33
+      · Mide: 8 bytes
+      · Va a: `.data.rel.ro`
+      → transforma objeto/saludo. Es el sitio que le toca.
+    [codigo/main] La función `main`: `int main(void)`
+      Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      → transforma objeto/main. El compilador la convierte en instrucciones.
+        [codigo/fijo] `fijo`: `const int fijo = 1`
+          `fijo` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `main`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 4 bytes
+          · Va a: la pila
+          → transforma marco/1/fijo. Es el sitio que tiene en esta llamada.
+[ejecutable] El ejecutable: 3 secciones con algo de este programa
+  Está en el disco. Lo parten en secciones el compilador y el enlazador, y cada una junta lo que se va a tratar igual.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+  · Lo que ocupan los datos en el archivo: 17 bytes
+    [seccion/text] `.text`: 1 cosa
+      Las instrucciones. Se pueden leer y ejecutar, y nadie las escribe.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/main] `main`: Instrucciones
+          Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/rodata] `.rodata`: 2 cosas
+      Lo que no cambia: las constantes y los textos literales.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 9 bytes
+      · En la memoria: 9 bytes
+        [objeto/maximo] `maximo`: 4 bytes
+          `maximo` es constante y va a `.rodata`, que después nadie puede escribir.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [literal/hola] Texto literal: `"hola"`
+          Son 5 bytes, con el cero del final. Aunque lo usen varias declaraciones, aquí está una sola vez.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/tdata] `.tdata`: Vacía
+      El molde de las variables de hilo que empiezan con un valor. Cada hilo recibe una copia.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/tbss] `.tbss`: Vacía
+      Las variables de hilo que empiezan a cero. En el archivo solo está lo que miden.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/data-rel-ro] `.data.rel.ro`: 1 cosa
+      Constantes que valen una dirección. Se escriben una vez, al cargar el programa, y después quedan de solo lectura.
+      Fuente: 03-especificacion-2011-drepper-dsohowto, p. 32-33
+      · En el archivo: 8 bytes
+      · En la memoria: 8 bytes
+        [objeto/saludo] `saludo`: 8 bytes
+          `saludo` es constante, pero vale una dirección que no se sabe hasta que se carga el programa. Va a `.data.rel.ro`: el enlazador dinámico escribe ahí la dirección y después le quita el permiso de escritura.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+          → apunta literal/hola. Guarda la dirección del texto, y no el texto.
+    [seccion/data] `.data`: Vacía
+      Lo que empieza con un valor y puede cambiar.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/bss] `.bss`: Vacía
+      Lo que empieza a cero y puede cambiar. En el archivo solo está lo que mide.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+[proceso] El proceso: De abajo arriba: Cabeceras, Código, Constantes, Datos, el montón y la pila
+  Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
+  Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [segmento/cabeceras] Cabeceras: `r--`
+      Con ellas empieza el archivo, y el enlazador dinámico las lee para saber qué bibliotecas faltan.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+    [segmento/codigo] Código: `r-x`
+      Se ejecuta y no se escribe.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+      → copia seccion/text. Sus bytes salen de esa sección.
+    [segmento/constantes] Constantes: `r--`
+      Se lee. Escribir aquí mata el programa.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+      → copia seccion/rodata. Sus bytes salen de esa sección.
+    [segmento/datos] Datos: `rw-`
+      Aquí van juntas todas las secciones que se escriben alguna vez. Las que solo se escriben al cargar quedan después de solo lectura.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+      → copia seccion/tdata. Sus bytes salen de esa sección.
+      → necesita seccion/tbss. De ahí sale cuántos ceros hacen falta.
+      → copia seccion/data-rel-ro. Sus bytes salen de esa sección.
+      → copia seccion/data. Sus bytes salen de esa sección.
+      → necesita seccion/bss. De ahí sale cuántos ceros hacen falta.
+    [monton] El montón: Vacío
+      De aquí salen los bloques de `malloc`. Crece hacia direcciones más altas.
+      Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [pila] La pila: 1 marco
+      Está arriba del todo y crece hacia direcciones más bajas: cada llamada va debajo de la anterior.
+      Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+        [marco/1] Marco de `main`: Arriba del todo
+          Llamada número 1. Ocupa 16 bytes por debajo de `%rbp`, con 4 bytes de datos y lo que hace falta para alinear.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/retorno] Dirección de retorno: En la biblioteca de C
+              La deja la instrucción `call`. `ret` la recoge para saber por dónde seguir.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/rbp] `%rbp` de quien llama: El que hubiera
+              Se guarda al entrar y se recupera al salir. Desde aquí se cuentan los sitios de este marco.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/fijo] `fijo`: `-4(%rbp)`
+              Tiene sitio mientras dure la llamada. Ocupa 4 bytes.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+
+## cada-compilador-a-su-manera: Cada compilador, a su manera
+La misma función compilada con GCC y con Clang, sin optimizar. Compara el sitio de cada nombre.
+
+¿Está `parcial` a la misma distancia de `%rbp` con los dos?
+  ( ) Sí, la fija el ABI
+  (x) No, cada uno la pone donde quiere
+GCC la pone en `-8(%rbp)` y Clang en `-24(%rbp)`, porque uno empieza por las locales y el otro por los parámetros. El ABI fija lo que tienen que compartir dos funciones que no se conocen, que es la dirección de retorno, los registros y la alineación de la pila. Lo de dentro del marco es asunto de cada uno.
+
+### GCC
+1. Llamar a `main`
+   `main` estrena marco: la dirección de retorno, el `%rbp` de quien llama y 16 bytes para lo suyo. Quedan `cesta` en `-4(%rbp)`.
+   (codigo/cesta, proceso, pila, marco/1, marco/1/retorno, marco/1/rbp, marco/1/cesta)
+2. Llamar a `precio`
+   `precio` estrena marco debajo del de `main`: la dirección de retorno, el `%rbp` de quien llama y 32 bytes para lo suyo. Quedan `parcial` en `-8(%rbp)`, `unidades` en `-20(%rbp)` y `centimos` en `-32(%rbp)`.
+   (codigo/unidades, codigo/centimos, codigo/parcial, pila, marco/2, marco/2/retorno, marco/2/rbp, marco/2/parcial, marco/2/unidades, marco/2/centimos)
+
+[codigo] El archivo de C: 6 declaraciones y 3 funciones
+  Cada declaración dice, sin nombrarlo, en qué sitio de la memoria va a vivir lo que declara.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [codigo/iva] La función `iva`: `void iva(long base)`
+      Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [codigo/base] `base`: `long base`
+          `base` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `iva`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 8 bytes
+          · Va a: la pila
+        [codigo/tasa] `tasa`: `int tasa = 1`
+          `tasa` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `iva`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 4 bytes
+          · Va a: la pila
+    [codigo/precio] La función `precio`: `void precio(int unidades, long centimos)`
+      Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [codigo/unidades] `unidades`: `int unidades`
+          `unidades` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `precio`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 4 bytes
+          · Va a: la pila
+          → transforma marco/2/unidades. Es el sitio que tiene en esta llamada.
+        [codigo/centimos] `centimos`: `long centimos`
+          `centimos` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `precio`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 8 bytes
+          · Va a: la pila
+          → transforma marco/2/centimos. Es el sitio que tiene en esta llamada.
+        [codigo/parcial] `parcial`: `long parcial = 1`
+          `parcial` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `precio`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 8 bytes
+          · Va a: la pila
+          → transforma marco/2/parcial. Es el sitio que tiene en esta llamada.
+    [codigo/main] La función `main`: `int main(void)`
+      Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [codigo/cesta] `cesta`: `int cesta = 1`
+          `cesta` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `main`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 4 bytes
+          · Va a: la pila
+          → transforma marco/1/cesta. Es el sitio que tiene en esta llamada.
+[ejecutable] El ejecutable: 0 secciones con algo de este programa
+  Está en el disco. Lo parten en secciones el compilador y el enlazador, y cada una junta lo que se va a tratar igual.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+  · Lo que ocupan los datos en el archivo: 0 bytes
+    [seccion/text] `.text`: Vacía
+      Las instrucciones. Se pueden leer y ejecutar, y nadie las escribe.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/rodata] `.rodata`: Vacía
+      Lo que no cambia: las constantes y los textos literales.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/tdata] `.tdata`: Vacía
+      El molde de las variables de hilo que empiezan con un valor. Cada hilo recibe una copia.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/tbss] `.tbss`: Vacía
+      Las variables de hilo que empiezan a cero. En el archivo solo está lo que miden.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/data-rel-ro] `.data.rel.ro`: Vacía
+      Constantes que valen una dirección. Se escriben una vez, al cargar el programa, y después quedan de solo lectura.
+      Fuente: 03-especificacion-2011-drepper-dsohowto, p. 32-33
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/data] `.data`: Vacía
+      Lo que empieza con un valor y puede cambiar.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/bss] `.bss`: Vacía
+      Lo que empieza a cero y puede cambiar. En el archivo solo está lo que mide.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+[proceso] El proceso: De abajo arriba: el montón y la pila
+  Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
+  Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [monton] El montón: Vacío
+      De aquí salen los bloques de `malloc`. Crece hacia direcciones más altas.
+      Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [pila] La pila: 2 marcos
+      Está arriba del todo y crece hacia direcciones más bajas: cada llamada va debajo de la anterior.
+      Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+        [marco/1] Marco de `main`: Arriba del todo
+          Llamada número 1. Ocupa 16 bytes por debajo de `%rbp`, con 4 bytes de datos y lo que hace falta para alinear.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/retorno] Dirección de retorno: En la biblioteca de C
+              La deja la instrucción `call`. `ret` la recoge para saber por dónde seguir.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/rbp] `%rbp` de quien llama: El que hubiera
+              Se guarda al entrar y se recupera al salir. Desde aquí se cuentan los sitios de este marco.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/cesta] `cesta`: `-4(%rbp)`
+              Tiene sitio mientras dure la llamada. Ocupa 4 bytes.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+        [marco/2] Marco de `precio`: 32 bytes por debajo del primero
+          Llamada número 2. Ocupa 32 bytes por debajo de `%rbp`, con 20 bytes de datos y lo que hace falta para alinear.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/2/retorno] Dirección de retorno: Dentro de `main`
+              La deja la instrucción `call`. `ret` la recoge para saber por dónde seguir.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/2/rbp] `%rbp` de quien llama: El de `main`
+              Se guarda al entrar y se recupera al salir. Desde aquí se cuentan los sitios de este marco.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+              → apunta marco/1. Es el marco de quien llamó.
+            [marco/2/parcial] `parcial`: `-8(%rbp)`
+              Tiene sitio mientras dure la llamada. Ocupa 8 bytes.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/2/unidades] `unidades`: `-20(%rbp)`
+              Llegó en un registro y, sin optimizar, la función lo guarda aquí. Ocupa 4 bytes.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/2/centimos] `centimos`: `-32(%rbp)`
+              Llegó en un registro y, sin optimizar, la función lo guarda aquí. Ocupa 8 bytes.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+
+### Clang
+1. Llamar a `main`
+   `main` estrena marco: la dirección de retorno, el `%rbp` de quien llama y 16 bytes para lo suyo. Quedan `cesta` en `-4(%rbp)`.
+   (codigo/cesta, proceso, pila, marco/1, marco/1/retorno, marco/1/rbp, marco/1/cesta)
+2. Llamar a `precio`
+   `precio` estrena marco debajo del de `main`: la dirección de retorno, el `%rbp` de quien llama y 32 bytes para lo suyo. Quedan `unidades` en `-4(%rbp)`, `centimos` en `-16(%rbp)` y `parcial` en `-24(%rbp)`.
+   (codigo/unidades, codigo/centimos, codigo/parcial, pila, marco/2, marco/2/retorno, marco/2/rbp, marco/2/unidades, marco/2/centimos, marco/2/parcial)
+
+[codigo] El archivo de C: 6 declaraciones y 3 funciones
+  Cada declaración dice, sin nombrarlo, en qué sitio de la memoria va a vivir lo que declara.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [codigo/iva] La función `iva`: `void iva(long base)`
+      Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [codigo/base] `base`: `long base`
+          `base` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `iva`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 8 bytes
+          · Va a: la pila
+        [codigo/tasa] `tasa`: `int tasa = 1`
+          `tasa` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `iva`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 4 bytes
+          · Va a: la pila
+    [codigo/precio] La función `precio`: `void precio(int unidades, long centimos)`
+      Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [codigo/unidades] `unidades`: `int unidades`
+          `unidades` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `precio`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 4 bytes
+          · Va a: la pila
+          → transforma marco/2/unidades. Es el sitio que tiene en esta llamada.
+        [codigo/centimos] `centimos`: `long centimos`
+          `centimos` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `precio`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 8 bytes
+          · Va a: la pila
+          → transforma marco/2/centimos. Es el sitio que tiene en esta llamada.
+        [codigo/parcial] `parcial`: `long parcial = 1`
+          `parcial` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `precio`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 8 bytes
+          · Va a: la pila
+          → transforma marco/2/parcial. Es el sitio que tiene en esta llamada.
+    [codigo/main] La función `main`: `int main(void)`
+      Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [codigo/cesta] `cesta`: `int cesta = 1`
+          `cesta` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `main`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 4 bytes
+          · Va a: la pila
+          → transforma marco/1/cesta. Es el sitio que tiene en esta llamada.
+[ejecutable] El ejecutable: 0 secciones con algo de este programa
+  Está en el disco. Lo parten en secciones el compilador y el enlazador, y cada una junta lo que se va a tratar igual.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+  · Lo que ocupan los datos en el archivo: 0 bytes
+    [seccion/text] `.text`: Vacía
+      Las instrucciones. Se pueden leer y ejecutar, y nadie las escribe.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/rodata] `.rodata`: Vacía
+      Lo que no cambia: las constantes y los textos literales.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/tdata] `.tdata`: Vacía
+      El molde de las variables de hilo que empiezan con un valor. Cada hilo recibe una copia.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/tbss] `.tbss`: Vacía
+      Las variables de hilo que empiezan a cero. En el archivo solo está lo que miden.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/data-rel-ro] `.data.rel.ro`: Vacía
+      Constantes que valen una dirección. Se escriben una vez, al cargar el programa, y después quedan de solo lectura.
+      Fuente: 03-especificacion-2011-drepper-dsohowto, p. 32-33
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/data] `.data`: Vacía
+      Lo que empieza con un valor y puede cambiar.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/bss] `.bss`: Vacía
+      Lo que empieza a cero y puede cambiar. En el archivo solo está lo que mide.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+[proceso] El proceso: De abajo arriba: el montón y la pila
+  Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
+  Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [monton] El montón: Vacío
+      De aquí salen los bloques de `malloc`. Crece hacia direcciones más altas.
+      Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [pila] La pila: 2 marcos
+      Está arriba del todo y crece hacia direcciones más bajas: cada llamada va debajo de la anterior.
+      Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+        [marco/1] Marco de `main`: Arriba del todo
+          Llamada número 1. Ocupa 16 bytes por debajo de `%rbp`, con 4 bytes de datos y lo que hace falta para alinear.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/retorno] Dirección de retorno: En la biblioteca de C
+              La deja la instrucción `call`. `ret` la recoge para saber por dónde seguir.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/rbp] `%rbp` de quien llama: El que hubiera
+              Se guarda al entrar y se recupera al salir. Desde aquí se cuentan los sitios de este marco.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/cesta] `cesta`: `-4(%rbp)`
+              Tiene sitio mientras dure la llamada. Ocupa 4 bytes.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+        [marco/2] Marco de `precio`: 32 bytes por debajo del primero
+          Llamada número 2. Ocupa 32 bytes por debajo de `%rbp`, con 20 bytes de datos y lo que hace falta para alinear.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/2/retorno] Dirección de retorno: Dentro de `main`
+              La deja la instrucción `call`. `ret` la recoge para saber por dónde seguir.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/2/rbp] `%rbp` de quien llama: El de `main`
+              Se guarda al entrar y se recupera al salir. Desde aquí se cuentan los sitios de este marco.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+              → apunta marco/1. Es el marco de quien llamó.
+            [marco/2/unidades] `unidades`: `-4(%rbp)`
+              Llegó en un registro y, sin optimizar, la función lo guarda aquí. Ocupa 4 bytes.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/2/centimos] `centimos`: `-16(%rbp)`
+              Llegó en un registro y, sin optimizar, la función lo guarda aquí. Ocupa 8 bytes.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/2/parcial] `parcial`: `-24(%rbp)`
+              Tiene sitio mientras dure la llamada. Ocupa 8 bytes.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+
+## libre: Libre
+Pulsa una declaración y cámbiale el `static`, el `const`, el valor inicial o el sitio donde está escrita. Todo se rehace al momento.
+
+1. Buscarle sitio a `limite`
+   `limite` empieza con un valor que hay que guardar, y va a `.data` con 4 bytes.
+   (codigo/limite, ejecutable, seccion/data, objeto/limite)
+2. Buscarle sitio a `suma`
+   `suma` empieza a cero, y va a `.bss`. El archivo solo apunta cuánto mide: 8 bytes.
+   (codigo/suma, ejecutable, seccion/bss, objeto/suma)
+3. Buscarle sitio a `saludo`
+   `saludo` empieza con un valor que hay que guardar, y va a `.data` con 8 bytes. El texto «hola» va aparte, a `.rodata`: `saludo` solo guarda dónde está.
+   (codigo/saludo, ejecutable, seccion/rodata, seccion/data, objeto/saludo, literal/hola)
+4. Buscarle sitio a `contar`
+   Las instrucciones de `contar` van a `.text`, que se puede leer y ejecutar, y no escribir.
+   (codigo/contar, ejecutable, seccion/text, objeto/contar)
+5. Buscarle sitio a `veces`
+   `veces` empieza con un valor que hay que guardar, y va a `.data` con 4 bytes. Está dentro de una función, pero es `static`: solo hay uno y conserva su valor entre llamadas.
+   (codigo/veces, ejecutable, seccion/data, objeto/veces)
+6. Buscarle sitio a `main`
+   Las instrucciones de `main` van a `.text`, que se puede leer y ejecutar, y no escribir.
+   (codigo/main, seccion/text, objeto/main)
+7. Proyectar las cabeceras en la memoria
+   El cargador proyecta las cabeceras con permisos `r--`. Lleva la cabecera del ELF y las tablas que usa el enlazador dinámico.
+   (proceso, segmento/cabeceras)
+8. Proyectar el código en la memoria
+   El cargador proyecta el código con permisos `r-x`. Lleva `.text`.
+   (proceso, segmento/codigo)
+9. Proyectar las constantes en la memoria
+   El cargador proyecta las constantes con permisos `r--`. De este programa no lleva nada, solo lo que añade la biblioteca de C.
+   (proceso, segmento/constantes)
+10. Proyectar los datos en la memoria
+   El cargador proyecta los datos con permisos `rw-`. Lleva `.data` y `.bss`. De `.bss` no hay nada que leer: son páginas a cero.
+   (proceso, segmento/datos)
+11. Llamar a `main`
+   `main` estrena marco: la dirección de retorno, el `%rbp` de quien llama y 64 bytes para lo suyo. Quedan `linea` en `-48(%rbp)` y `total` en `-52(%rbp)`.
+   (codigo/linea, codigo/total, pila, marco/1, marco/1/retorno, marco/1/rbp, marco/1/linea, marco/1/total)
+12. Llamar a `contar`
+   `contar` estrena marco debajo del de `main`: la dirección de retorno, el `%rbp` de quien llama y 32 bytes para lo suyo. Quedan `copia` en `-8(%rbp)` y `paso` en `-20(%rbp)`. `malloc` da 64 bytes del montón a `copia`: el puntero está en la pila y el bloque, no.
+   (codigo/paso, codigo/copia, monton, pila, bloque/1, marco/2, marco/2/retorno, marco/2/rbp, marco/2/copia, marco/2/paso)
+13. Crear el hilo a
+   El hilo a recibe una pila propia, en la zona de las proyecciones. Todo lo demás lo comparte con los otros hilos.
+   (proceso, hilo/a, hilo/a/pila, hilo/principal)
+14. Volver de la función
+   El marco deja de valer. Sus bytes siguen ahí hasta que otra función los pise. Sigue `main`, con su `%rbp` recuperado. En el montón queda un bloque que nadie ha liberado, y ya no hay puntero que lleve a él.
+   (codigo/paso, codigo/copia, pila, marco/2, marco/2/retorno, marco/2/rbp, marco/2/copia, marco/2/paso)
+
+[codigo] El archivo de C: 8 declaraciones y 2 funciones
+  Cada declaración dice, sin nombrarlo, en qué sitio de la memoria va a vivir lo que declara.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [codigo/limite] `limite`: `int limite = 1`
+      `limite` empieza con un valor que hay que guardar, y va a `.data` con 4 bytes.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · Mide: 4 bytes
+      · Va a: `.data`
+      → transforma objeto/limite. Es el sitio que le toca.
+    [codigo/suma] `suma`: `long suma`
+      `suma` empieza a cero, y va a `.bss`. El archivo solo apunta cuánto mide: 8 bytes.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · Mide: 8 bytes
+      · Va a: `.bss`
+      → transforma objeto/suma. Es el sitio que le toca.
+    [codigo/saludo] `saludo`: `const char *saludo = "hola"`
+      `saludo` empieza con un valor que hay que guardar, y va a `.data` con 8 bytes.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · Mide: 8 bytes
+      · Va a: `.data`
+      → transforma objeto/saludo. Es el sitio que le toca.
+    [codigo/contar] La función `contar`: `void contar(int paso)`
+      Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      → transforma objeto/contar. El compilador la convierte en instrucciones.
+        [codigo/paso] `paso`: `int paso`
+          `paso` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `contar`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 4 bytes
+          · Va a: la pila
+        [codigo/veces] `veces`: `static int veces = 1`
+          `veces` empieza con un valor que hay que guardar, y va a `.data` con 4 bytes. Está dentro de una función, pero es `static`: solo hay uno y conserva su valor entre llamadas.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+          · Mide: 4 bytes
+          · Va a: `.data`
+          → transforma objeto/veces. Es el sitio que le toca.
+        [codigo/copia] `copia`: `char *copia = malloc(64)`
+          `copia` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `contar`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 8 bytes
+          · Va a: la pila
+    [codigo/main] La función `main`: `int main(void)`
+      Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      → transforma objeto/main. El compilador la convierte en instrucciones.
+        [codigo/linea] `linea`: `char linea[40]`
+          `linea` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `main`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 40 bytes
+          · Va a: la pila
+          → transforma marco/1/linea. Es el sitio que tiene en esta llamada.
+        [codigo/total] `total`: `int total = 1`
+          `total` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `main`.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+          · Mide: 4 bytes
+          · Va a: la pila
+          → transforma marco/1/total. Es el sitio que tiene en esta llamada.
+[ejecutable] El ejecutable: 4 secciones con algo de este programa
+  Está en el disco. Lo parten en secciones el compilador y el enlazador, y cada una junta lo que se va a tratar igual.
+  Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+  · Lo que ocupan los datos en el archivo: 21 bytes
+    [seccion/text] `.text`: 2 cosas
+      Las instrucciones. Se pueden leer y ejecutar, y nadie las escribe.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/contar] `contar`: Instrucciones
+          Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/main] `main`: Instrucciones
+          Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/rodata] `.rodata`: 1 cosa
+      Lo que no cambia: las constantes y los textos literales.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 5 bytes
+      · En la memoria: 5 bytes
+        [literal/hola] Texto literal: `"hola"`
+          Son 5 bytes, con el cero del final. Aunque lo usen varias declaraciones, aquí está una sola vez.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/tdata] `.tdata`: Vacía
+      El molde de las variables de hilo que empiezan con un valor. Cada hilo recibe una copia.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/tbss] `.tbss`: Vacía
+      Las variables de hilo que empiezan a cero. En el archivo solo está lo que miden.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/data-rel-ro] `.data.rel.ro`: Vacía
+      Constantes que valen una dirección. Se escriben una vez, al cargar el programa, y después quedan de solo lectura.
+      Fuente: 03-especificacion-2011-drepper-dsohowto, p. 32-33
+      · En el archivo: 0 bytes
+      · En la memoria: 0 bytes
+    [seccion/data] `.data`: 3 cosas
+      Lo que empieza con un valor y puede cambiar.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 16 bytes
+      · En la memoria: 16 bytes
+        [objeto/limite] `limite`: 4 bytes
+          `limite` empieza con un valor que hay que guardar, y va a `.data` con 4 bytes.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/saludo] `saludo`: 8 bytes
+          `saludo` empieza con un valor que hay que guardar, y va a `.data` con 8 bytes.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+          → apunta literal/hola. Guarda la dirección del texto, y no el texto.
+        [objeto/veces] `veces`: 4 bytes
+          `veces` empieza con un valor que hay que guardar, y va a `.data` con 4 bytes. Está dentro de una función, pero es `static`: solo hay uno y conserva su valor entre llamadas.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+    [seccion/bss] `.bss`: 1 cosa
+      Lo que empieza a cero y puede cambiar. En el archivo solo está lo que mide.
+      Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      · En el archivo: 0 bytes
+      · En la memoria: 8 bytes
+        [objeto/suma] `suma`: 8 bytes
+          `suma` empieza a cero, y va a `.bss`. El archivo solo apunta cuánto mide: 8 bytes.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+[proceso] El proceso: De abajo arriba: Cabeceras, Código, Constantes, Datos, el montón, Hilo a, Hilo principal y la pila
+  Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
+  Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [segmento/cabeceras] Cabeceras: `r--`
+      Con ellas empieza el archivo, y el enlazador dinámico las lee para saber qué bibliotecas faltan.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+    [segmento/codigo] Código: `r-x`
+      Se ejecuta y no se escribe.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+      → copia seccion/text. Sus bytes salen de esa sección.
+    [segmento/constantes] Constantes: `r--`
+      Se lee. Escribir aquí mata el programa.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+      → copia seccion/rodata. Sus bytes salen de esa sección.
+    [segmento/datos] Datos: `rw-`
+      Aquí van juntas todas las secciones que se escriben alguna vez. Las que solo se escriben al cargar quedan después de solo lectura.
+      Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
+      → copia seccion/tdata. Sus bytes salen de esa sección.
+      → necesita seccion/tbss. De ahí sale cuántos ceros hacen falta.
+      → copia seccion/data-rel-ro. Sus bytes salen de esa sección.
+      → copia seccion/data. Sus bytes salen de esa sección.
+      → necesita seccion/bss. De ahí sale cuántos ceros hacen falta.
+    [monton] El montón: 1 bloque
+      De aquí salen los bloques de `malloc`. Crece hacia direcciones más altas.
+      Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+        [bloque/1] Bloque de `copia`: 64 bytes
+          La función que lo pidió ya ha vuelto, y su puntero ha desaparecido con ella. Es una fuga.
+          Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [hilo/a] Hilo a: 0 variables propias
+      Comparte con los demás el código, los datos y el montón. Lo suyo es la pila y esto.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+        [hilo/a/pila] Pila del hilo a: Propia
+          La pide `pthread_create` al sistema con `mmap`, y por eso está entre las proyecciones y no donde la pila principal.
+          Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
+    [hilo/principal] Hilo principal: 0 variables propias
+      Comparte con los demás el código, los datos y el montón. Lo suyo es la pila y esto.
+      Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
+    [pila] La pila: 1 marco
+      Está arriba del todo y crece hacia direcciones más bajas: cada llamada va debajo de la anterior.
+      Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+        [marco/1] Marco de `main`: Arriba del todo
+          Llamada número 1. Ocupa 64 bytes por debajo de `%rbp`, con 44 bytes de datos y lo que hace falta para alinear.
+          Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/retorno] Dirección de retorno: En la biblioteca de C
+              La deja la instrucción `call`. `ret` la recoge para saber por dónde seguir.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/rbp] `%rbp` de quien llama: El que hubiera
+              Se guarda al entrar y se recupera al salir. Desde aquí se cuentan los sitios de este marco.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/linea] `linea`: `-48(%rbp)`
+              Tiene sitio mientras dure la llamada. Ocupa 40 bytes.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
+            [marco/1/total] `total`: `-52(%rbp)`
+              Tiene sitio mientras dure la llamada. Ocupa 4 bytes.
+              Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3

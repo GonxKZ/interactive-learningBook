@@ -1,0 +1,29 @@
+{
+  "id": "structs-por-dentro/particula",
+  "huella": "e0380502463939309134e65833559317471f89243fc557aa315351fbe5f864fc",
+  "huellas": {
+    "manifiesto": "0750e994380445e2637a72c204ea32cb373cf0381bd7904b70157745a925a20b",
+    "archivos": [
+      {
+        "nombre": "particula.c",
+        "huella": "37190aa9793469dcc9a4323f53a152f3160b241b923eb379e60b02a49f4fe764"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:46:56.887Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 particula.c -o particula && ./particula",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "particula   20 bytes, y un millón son  312500 líneas\ncon_pintura 64 bytes, y un millón son 1000000 líneas\n",
+      "errores": ""
+    }
+  ]
+}

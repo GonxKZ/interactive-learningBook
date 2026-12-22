@@ -182,7 +182,11 @@ const lamina: Lamina = {
       id: 'soltar',
       titulo: 'Qué pasa al soltarlo',
       pasos: [
-        { pieza: 'bobina', texto: 'Se corta la corriente.' },
+        {
+          pieza: 'contacto-de-trabajo',
+          texto: 'El relé está accionado. La lámina toca el contacto de abajo, y por él sale la corriente.',
+        },
+        { pieza: 'bobina', texto: 'Se abre el interruptor y se corta la corriente.' },
         { pieza: 'nucleo', texto: 'El hierro deja de atraer.' },
         { pieza: 'muelle', texto: 'El muelle, que llevaba todo este tiempo tirando, sube la lámina.' },
         {

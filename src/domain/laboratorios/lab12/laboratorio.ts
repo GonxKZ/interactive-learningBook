@@ -1,8 +1,4 @@
-/**
- * Portada del laboratorio 12. Es de `lab12b`, que la completa con sus mesas: esta versión solo nombra
- * las que ya existen en esta rama, porque el registro no admite mesas sin portada ni portadas con
- * mesas que faltan.
- */
+/** Portada del laboratorio 12. Las mesas de `previstas` ya se pueden citar y llegan en otros cambios. */
 import type { Laboratorio } from '#dominio/laboratorios/nucleo/motor.ts';
 
 const laboratorio: Laboratorio = {
@@ -10,7 +6,8 @@ const laboratorio: Laboratorio = {
   titulo: 'La GPU por dentro',
   resumen:
     'Cómo avanzan juntos los 32 hilos de un warp y cómo se reparten la memoria compartida y la memoria global.',
-  mesas: ['bancos', 'accesos'],
+  mesas: ['simt', 'bancos', 'accesos'],
+  previstas: ['ocupacion', 'teselas', 'envios', 'techo'],
 };
 
 export default laboratorio;

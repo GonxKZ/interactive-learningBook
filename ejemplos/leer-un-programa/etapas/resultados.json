@@ -1,0 +1,54 @@
+{
+  "id": "leer-un-programa/etapas",
+  "huella": "971b5bac7d6be8921f6516d30064a46a4e8098783cabe8b589b034ada1514bf7",
+  "huellas": {
+    "manifiesto": "81ac79f0c17c3469e09e8658b96227537dbf971ea9bf33113dddf553f95a0920",
+    "archivos": [
+      {
+        "nombre": "particulas.c",
+        "huella": "289653430fb2d894086b67f1799a444f6b84ccc8203c58582a6ca8e1465d401a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:32:27.681Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "tamanos",
+      "orden": "gcc -std=c23 -O0 -E particulas.c -o particulas.i && gcc -std=c23 -O0 -S particulas.i -o particulas.s && gcc -c particulas.s -o particulas.o && gcc particulas.o -o particulas && wc -c particulas.c particulas.i particulas.s particulas.o particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 2614 particulas.c\n16955 particulas.i\n 6390 particulas.s\n 3352 particulas.o\n16104 particulas\n45415 total\n",
+      "errores": ""
+    },
+    {
+      "id": "printf",
+      "orden": "gcc -std=c23 -O0 -E particulas.c -o particulas.i && gcc -std=c23 -O0 -S particulas.i -o particulas.s && gcc -c particulas.s -o particulas.o && gcc particulas.o -o particulas && grep -bm1 'printf(' particulas.c && grep -b 'printf(' particulas.i | head -1 && grep -bm1 'call.*printf' particulas.s && objdump -dr particulas.o | grep -m1 -B1 'PLT32.*printf' && objdump -d particulas | grep -m1 'printf@plt>$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "761:    printf(\"t=%d %s\\n\", t, fila);\n15453:    printf(\"t=%d %s\\n\", t, fila);\n1200:\tcall\tprintf@PLT\n  9e:\te8 00 00 00 00       \tcall   a3 <main+0xa3>\n\t\t\t9f: R_X86_64_PLT32\tprintf-0x4\n    1207:\te8 64 fe ff ff       \tcall   1070 <printf@plt>\n",
+      "errores": ""
+    },
+    {
+      "id": "relleno",
+      "orden": "gcc -std=c23 -O0 particulas.c -o particulas && wc -c < particulas && tr -d '\\0' < particulas | wc -c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16104\n3390\n",
+      "errores": ""
+    },
+    {
+      "id": "programa-en-el-preprocesado",
+      "orden": "gcc -std=c23 -E particulas.c | grep -b '^struct particula {'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "14993:struct particula {\n",
+      "errores": ""
+    }
+  ]
+}

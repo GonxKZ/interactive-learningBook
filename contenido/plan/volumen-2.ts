@@ -2170,7 +2170,7 @@ const delArchivoAlProceso = planificar({
   laboratorios: ['lab04'],
   laminas: ['lam-de-secciones-a-segmentos'],
   instrumentos: ['ins-mapa-del-proceso'],
-  rayosx: ['rx-dos-ejecuciones-dos-mapas', 'rx-una-variable-por-hilo'],
+  rayosx: ['rx-codigo-en-cualquier-direccion', 'rx-una-variable-por-hilo'],
   terminos: [
     'cargador',
     'biblioteca-compartida',
@@ -3135,7 +3135,7 @@ const procedenciaDePunteros = planificar({
     {
       id: 'optimizaciones-que-chocan',
       compromiso:
-        'Seguir el ejemplo de Ralf Jung en el que tres optimizaciones correctas por separado producen juntas un programa que imprime lo que el original no podía imprimir.',
+        'Cambiar en un programa un entero por otro que vale lo mismo, ver que imprime otra cosa y explicar por qué dos optimizaciones que parecen correctas no pueden estar permitidas a la vez, como contó Ralf Jung.',
     },
     {
       id: 'procedencia-en-llvm',
@@ -3693,9 +3693,9 @@ export const escenasDelVolumen2: readonly EscenaDeLaboratorio[] = [
   {
     capitulo: 'del-archivo-al-proceso',
     laboratorio: 'lab04',
-    escena: 'mapa-del-proceso',
+    escena: 'mapa/donde-cae-cada-una',
     queEnsena:
-      'El mapa de memoria de un proceso con su código, sus datos, el TLS, la pila con sus marcos de llamada y el montón.',
+      'Variables de todas las clases y la región del mapa en la que cae cada una: código, datos, TLS, pila o montón.',
   },
   {
     capitulo: 'structs-por-dentro',

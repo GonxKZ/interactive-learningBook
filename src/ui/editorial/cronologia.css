@@ -1,0 +1,278 @@
+/*
+ * Una tira de tiempo plegada como un mapa: cada pliegue, un hito. A la izquierda, qué ocurrió; a la derecha,
+ * cuándo, a escala. Arriba, la forma; abajo, la tinta y el papel.
+ */
+@layer componentes {
+  /* — Forma ——————————————————————————————————————————————————————————————— */
+  ed-cronologia {
+    display: block;
+    container: cronologia / inline-size;
+    margin-block: var(--e6);
+  }
+  .ed-cronologia {
+    --que: 46%;
+    /* Lo que sobresale una marca a cada lado de su año. */
+    --aire: 1.1rem;
+
+    margin: 0 calc(-1 * 0.625rem);
+    font-size: 0.92em;
+    line-height: 1.4;
+    text-align: start;
+  }
+  .ed-cronologia p {
+    margin: 0;
+    text-align: start;
+    text-indent: 0;
+    hyphens: none;
+  }
+  .ed-crono-eje,
+  .ed-crono-fila,
+  .ed-crono-mientras {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--que) minmax(0, 1fr);
+    column-gap: var(--e3);
+    padding-inline: 0.625rem;
+    break-inside: avoid;
+  }
+  .ed-crono-eje {
+    height: 2rem;
+    break-after: avoid;
+  }
+  .ed-crono-filas {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Al desplegarse, el papel que viene hacia el lector se ve más ancho: sin margen que lo acoja, se corta. */
+  @media (width < 64rem) {
+    .ed-crono-filas {
+      overflow-x: clip;
+    }
+  }
+  .ed-crono-fila {
+    margin: 0;
+    transform-origin: 50% 0;
+  }
+  .ed-crono-que {
+    padding-block: var(--e3);
+  }
+  .ed-crono-cuando {
+    font: 0.86em / 1.35 var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+  }
+  .ed-crono-titulo {
+    text-wrap: pretty;
+  }
+  .ed-crono-titulo a {
+    font-weight: var(--peso-fuerte);
+    text-decoration: none;
+  }
+  .ed-crono-titulo a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--trazo);
+    text-underline-offset: 0.2em;
+  }
+  /* El tiempo: todo lo de dentro se pone en su año con --x. */
+  .ed-crono-tiempo {
+    position: relative;
+    grid-column: 2;
+    display: block;
+    margin-inline: var(--aire);
+  }
+  .ed-crono-tiempo > * {
+    position: absolute;
+  }
+  .ed-crono-anio {
+    inset: auto auto 0 var(--x);
+    font: 0.8em / 1.5 var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+    transform: translateX(-50%);
+  }
+  .ed-crono-raya {
+    inset: 0 auto 0 var(--x);
+    width: 0;
+    border-inline-start: 1px dotted;
+  }
+  .ed-crono-hilos {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .ed-crono-hilos path {
+    fill: none;
+    stroke-width: 1.25px;
+    vector-effect: non-scaling-stroke;
+  }
+  .ed-crono-tramo {
+    inset: calc(50% - 1px) auto auto var(--x);
+    width: calc(var(--hasta) - var(--x));
+    height: 2px;
+  }
+  .ed-crono-marca {
+    inset: 50% auto auto var(--x);
+    box-sizing: border-box;
+    width: 0.72rem;
+    height: 0.72rem;
+    border: 1.5px solid;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .ed-crono-marca[data-momento='norma'] {
+    border-radius: 0;
+  }
+  .ed-crono-marca[data-momento='popularizacion'] {
+    border-radius: 0;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  /* Lo demás que pasó, como el nivel de un sedimento: una barra por año, y debajo la escala otra vez. */
+  .ed-crono-otros {
+    inset: auto auto 1.5rem var(--x);
+    width: 3px;
+    height: min(calc(var(--cuantos) * 0.2rem), 100% - 1.75rem);
+    transform: translateX(-50%);
+  }
+  .ed-crono-mientras {
+    min-height: 3.75rem;
+    align-items: stretch;
+    break-before: avoid;
+  }
+  .ed-crono-nombrados {
+    grid-column: 1 / -1;
+    margin: 0 0 var(--e2);
+    padding: 0;
+    font-size: 0.9em;
+    list-style: none;
+  }
+  .ed-crono-nombrados li {
+    margin: 0;
+    padding-inline-start: 1.2em;
+    text-indent: -1.2em;
+    font-variant-numeric: tabular-nums;
+  }
+  .ed-crono-clave {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e1) var(--e4);
+    padding: var(--e2) 0.625rem 0;
+    font: 0.86em / 1.4 var(--letra-interfaz);
+  }
+  .ed-crono-clave > span {
+    display: inline-flex;
+    gap: 0.45em;
+    align-items: center;
+  }
+  .ed-crono-clave .ed-crono-marca {
+    position: static;
+    flex: none;
+    width: 0.62rem;
+    height: 0.62rem;
+    transform: none;
+  }
+  .ed-crono-clave .ed-crono-marca[data-momento='popularizacion'] {
+    transform: rotate(45deg);
+  }
+
+  /* En un teléfono, el tiempo va debajo de cada hito, a todo lo ancho. */
+  @container cronologia (width < 27rem) {
+    .ed-crono-eje,
+    .ed-crono-fila,
+    .ed-crono-mientras {
+      display: block;
+    }
+    .ed-crono-que {
+      padding-block: var(--e3) var(--e1);
+    }
+    .ed-crono-tiempo {
+      height: 1.75rem;
+    }
+    .ed-crono-eje .ed-crono-tiempo {
+      height: 100%;
+    }
+    .ed-crono-mientras .ed-crono-tiempo {
+      height: 3.5rem;
+    }
+    /* Los hilos cruzarían el texto. */
+    .ed-crono-hilos {
+      display: none;
+    }
+  }
+
+  /* — Tinta y papel ———————————————————————————————————————————————————————— */
+  .ed-crono-filas,
+  .ed-crono-mientras {
+    --pliegue: light-dark(oklch(0.3 0.03 80 / 0.07), oklch(1 0 0 / 0.05));
+  }
+  .ed-crono-fila,
+  .ed-crono-eje {
+    background: var(--papel-elevado);
+  }
+  .ed-crono-fila:nth-child(odd) {
+    background: linear-gradient(transparent calc(100% - 0.6rem), var(--pliegue)) var(--papel-elevado);
+  }
+  .ed-crono-fila:nth-child(even) {
+    background: linear-gradient(var(--pliegue), transparent 0.6rem) var(--papel-elevado);
+  }
+  .ed-crono-eje,
+  .ed-crono-fila {
+    box-shadow:
+      1px 0 0 var(--pliegue),
+      -1px 0 0 var(--pliegue);
+  }
+  .ed-crono-fila:last-child {
+    box-shadow:
+      1px 0 0 var(--pliegue),
+      -1px 0 0 var(--pliegue),
+      0 1px 2px light-dark(oklch(0.3 0.03 80 / 0.2), oklch(0 0 0 / 0.65)),
+      0 0.5rem 0.9rem -0.6rem light-dark(oklch(0.3 0.03 80 / 0.2), oklch(0 0 0 / 0.65));
+  }
+  .ed-crono-cuando,
+  .ed-crono-anio,
+  .ed-crono-mientras,
+  .ed-crono-clave {
+    color: var(--tinta-secundaria);
+  }
+  .ed-crono-titulo a {
+    color: var(--tinta);
+  }
+  .ed-crono-titulo a:focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+  .ed-crono-raya {
+    border-color: var(--linea);
+  }
+  .ed-crono-hilos path {
+    stroke: var(--linea-firme);
+  }
+  .ed-crono-tramo {
+    background: var(--acento);
+  }
+  .ed-crono-marca {
+    background: var(--acento);
+    border-color: var(--acento);
+  }
+  /* La idea todavía es un hueco: aún no hay nada que funcione. */
+  .ed-crono-marca[data-momento='invencion'] {
+    background: var(--papel-elevado);
+  }
+  .ed-crono-otros {
+    background: var(--linea-firme);
+  }
+
+  @media print {
+    .ed-crono-marca,
+    .ed-crono-tramo,
+    .ed-crono-otros {
+      print-color-adjust: exact;
+    }
+  }
+  @media (forced-colors: active) {
+    .ed-crono-marca,
+    .ed-crono-tramo,
+    .ed-crono-otros {
+      forced-color-adjust: none;
+    }
+  }
+}

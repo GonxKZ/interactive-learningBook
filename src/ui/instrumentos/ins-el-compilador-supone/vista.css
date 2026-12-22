@@ -1,0 +1,168 @@
+@layer componentes {
+  .supone {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e3);
+    font-family: var(--letra-interfaz);
+  }
+
+  /* Dos columnas: el programa, y enfrente de cada sentencia lo que sale de ella. */
+  .supone-traduccion {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--e2);
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.3;
+  }
+
+  .supone-rotulo {
+    padding-block-end: var(--e1);
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.3;
+  }
+
+  .supone-firma,
+  .supone-linea {
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .supone-firma {
+    grid-column: 1 / -1;
+    padding-block: var(--e1);
+  }
+
+  .supone-linea,
+  .supone-orden {
+    display: grid;
+    box-sizing: border-box;
+    align-content: center;
+    min-block-size: 2.75rem;
+    padding: var(--e1) var(--e2);
+  }
+
+  .supone-linea {
+    border-inline-start: var(--trazo-firme) solid transparent;
+  }
+
+  .supone-linea[data-ahora] {
+    border-inline-start-color: var(--acento);
+    background: var(--acento-tenue);
+  }
+
+  .supone-orden {
+    border: var(--trazo) solid var(--linea);
+    background: var(--papel-hundido);
+  }
+
+  .supone-orden + .supone-linea + .supone-orden {
+    border-block-start: 0;
+  }
+
+  .supone-orden[data-constante] {
+    background: var(--acento-tenue);
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .supone-orden[data-hueco] {
+    visibility: hidden;
+  }
+
+  /* La nota: un papel que se tacha y se queda a la vista, para que se note que hubo algo. */
+  .supone-papel {
+    display: flex;
+    box-sizing: border-box;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: baseline;
+    gap: 0 var(--e3);
+    min-block-size: 2.75rem;
+    padding: var(--e1) var(--e3);
+    border: var(--trazo) solid var(--linea-firme);
+    border-end-end-radius: var(--e4);
+    background: var(--papel-elevado);
+    box-shadow: var(--sombra-panel);
+    font-size: var(--cuerpo-interfaz);
+    line-height: 1.3;
+  }
+
+  .supone-papel s {
+    text-decoration: none;
+  }
+
+  .supone-papel[data-tachado] s {
+    color: var(--tinta-secundaria);
+    text-decoration: line-through var(--trazo-firme) var(--tinta);
+  }
+
+  .supone-papel[data-vacio] {
+    border-style: dashed;
+    background: none;
+    box-shadow: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .supone-ejecucion {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--e2);
+  }
+
+  .supone-dato {
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e2);
+    min-block-size: 2.75rem;
+    padding: var(--e1) var(--e2);
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: var(--radio);
+    background: var(--papel-elevado);
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.3;
+  }
+
+  .supone-dato b {
+    font-family: var(--letra-codigo);
+    font-size: 1.125rem;
+  }
+
+  .supone-dato[data-falta] {
+    border-style: dashed;
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .supone-dato[data-distinto] {
+    border-color: var(--acento);
+    box-shadow: inset 0 0 0 var(--trazo) var(--acento);
+  }
+
+  @container vista (min-width: 27rem) {
+    .supone {
+      gap: var(--e4);
+    }
+
+    .supone-traduccion,
+    .supone-dato {
+      font-size: var(--cuerpo-nota);
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, lo que se genera va debajo de su sentencia. */
+  @container vista (max-width: 13rem) {
+    .supone-traduccion,
+    .supone-ejecucion {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .supone-rotulo + .supone-rotulo {
+      display: none;
+    }
+  }
+}

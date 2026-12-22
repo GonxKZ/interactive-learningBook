@@ -59,7 +59,7 @@ Los once ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por lengu
 | El programa avanzando, con su memoria | la clave `ejecucion` ([paso a paso](#paso-a-paso)) | `<Ejecucion id="…" />` | `lista-enlazada`, `objeto-que-se-mueve` |
 | Cómo baja una construcción hasta la máquina | una carpeta `rayosx/rx-nombre/` ([rayos X](#rayos-x)) | `<RayosX id="rx-nombre" />` | |
 
-Para las siete primeras filas, después basta con `pnpm ejemplos <capítulo>/<nombre>` y subir la carpeta con lo que haya generado. Para seguir el programa paso a paso, además, `pnpm ejecuciones <capítulo>/<nombre>`. Los rayos X ya tienen formato y `pnpm evidencia:comprobar` lo revisa, así que puedes escribirlos ahora. La orden que los genera, `pnpm rayosx`, llega en la próxima entrega.
+Para las siete primeras filas, después basta con `pnpm ejemplos <capítulo>/<nombre>` y subir la carpeta con lo que haya generado. Para seguir el programa paso a paso, además, `pnpm ejecuciones <capítulo>/<nombre>`. Los rayos X van aparte, con `pnpm rayosx rx-<nombre>`.
 
 ## El manifiesto
 
@@ -262,7 +262,7 @@ Solo avanza un hilo cada vez, y los turnos son de una línea, así que la grabac
 
 ## Rayos X
 
-Unos rayos X enseñan una construcción a varias profundidades: el código, el árbol del compilador, la representación intermedia, el ensamblador y los bytes. Al señalar un trozo del código se ilumina lo que sale de él en cada capa, porque cada línea de cada capa guarda el tramo de código del que procede según la información de depuración del propio compilador.
+Unos rayos X enseñan una construcción a varias profundidades: el código, el árbol del compilador, la representación intermedia, el ensamblador y los bytes. Al señalar un trozo del código se ilumina lo que sale de él en cada capa, porque cada línea de cada capa guarda el trozo de código del que sale. Ese dato lo da el propio compilador en su información de depuración.
 
 Viven en su propia carpeta, `rayosx/rx-<nombre>/`, con un solo archivo de código y su manifiesto:
 
@@ -275,7 +275,7 @@ Viven en su propia carpeta, `rayosx/rx-<nombre>/`, con un solo archivo de códig
     { "id": "arbol", "genera": "arbol-clang" },
     { "id": "ir-o0", "genera": "llvm-ir", "opciones": "-O0" },
     { "id": "x86-o2", "genera": "ensamblador", "opciones": "-O2" },
-    { "id": "riscv-o2", "genera": "ensamblador", "compilador": "clang", "arquitectura": "riscv64", "opciones": "-O2" },
+    { "id": "riscv-o2", "genera": "ensamblador", "arquitectura": "riscv64", "opciones": "-O2" },
     { "id": "bytes-o2", "genera": "codigo-maquina", "opciones": "-O2" }
   ],
   "notas": [
@@ -284,7 +284,9 @@ Viven en su propia carpeta, `rayosx/rx-<nombre>/`, con un solo archivo de códig
 }
 ```
 
-`pnpm rayosx`, que genera `capas.json`, llega en una entrega posterior. El formato está fijado, y hasta entonces `pnpm evidencia:comprobar` revisa el manifiesto, la carpeta y que cada trozo de código aparezca una sola vez.
+Con `pnpm rayosx rx-suma` se genera `capas.json`, que se sube con lo demás. Mientras no esté, `pnpm evidencia:comprobar` avisa sin fallar y la página dice que está en obras. Hoy sabe hacer las capas de C y de C++; las de Rust, Java, Python y CUDA tienen el formato fijado y llegan después.
+
+Si una nota no encuentra su línea, la orden falla y te enseña las líneas que hay, pero deja escrito `capas.json`: corriges la nota y no hace falta volver a compilar. Cambiar un texto tampoco obliga a generar nada.
 
 | Campo | Qué es |
 |---|---|
@@ -302,9 +304,9 @@ Cada capa generada:
 |---|---|
 | `id` | Nombre estable. Con él la eligen el capítulo (`<RayosX id="rx-suma" capas={["x86-o2"]} />`) y las notas. `fuente` está reservado para la capa del propio código. |
 | `genera` | Qué capa (tabla siguiente). |
-| `compilador` | Solo en C y C++: `gcc`, que es el de omisión, o `clang`. El árbol, el LLVM IR y la disposición solo los da Clang. |
+| `compilador` | Solo en C y C++: `gcc`, que es el de omisión, o `clang`. El árbol, el LLVM IR, la disposición y todo lo que no es para x86-64 solo lo da Clang, y ahí no hace falta decirlo. |
 | `arquitectura` | `x86-64`, que es la de omisión, `aarch64` o `riscv64`. Solo cuenta en el LLVM IR, el ensamblador, el código máquina y la disposición. |
-| `opciones` | Lo que se añade a la orden: `-O2`, `-std=c++23 -O2 -march=x86-64-v3`. La información de depuración la pide la herramienta. |
+| `opciones` | Lo que se añade a la orden: `-O2`, `-std=c++23 -O2 -march=x86-64-v3`. Ni `-g`, ni `-S`, ni `-c`, ni `-o`: eso lo pone la herramienta según la capa. |
 
 | `genera` | Profundidad | Lenguajes |
 |---|---|---|
@@ -321,7 +323,24 @@ Cada capa generada:
 
 Cada capa explicada lleva `id`, `explica` (`gramatica`, `semantica` o `maquina`), `variante` (qué documento y qué parte), `categoria` (`norma`, `implementacion`, `abi`, `observacion` o `ilustracion`), `cita` (`{ "recurso": "<id del catálogo>", "lugar": "§6.5" }`) y `lineas`. Cada línea tiene su `texto` y, si quieres, `en`, el trozo del código del que habla, y `sigueEn`, los elementos por los que seguir leyendo: `termino:entero`, `seccion:…`.
 
-Una nota tampoco guarda números de línea: cambian con cada versión del compilador. Encuentra su línea así: de las que proceden del trozo `de`, la única que contiene `contiene`. En la capa `fuente`, `contiene` es el propio trozo de código. Si un compilador nuevo deja la nota sin línea, o con dos, la nota deja de valer y la comprobación lo dice; entonces lee la capa nueva y decide si la explicación sigue siendo cierta. Los trozos de código (`de`, `en`) se copian tal cual y tienen que aparecer una sola vez en el archivo. Si no, alárgalos.
+### De dónde sale cada línea
+
+La herramienta compila dos veces. Lo que se enseña es lo que escribe el compilador con tus opciones y nada más, para que quien copie la orden vea lo mismo. La segunda vez le pide además la información de depuración, que dice de qué línea y de qué columna sale cada instrucción. Si las dos veces no sale el mismo código, si los bytes del listado no son los del objeto o si el listado y el objeto dicen sitios distintos, la orden falla: no se enseña una correspondencia dudosa.
+
+El compilador señala un punto, como la línea 11, columna 11, donde está el `+=`. Con el árbol de Clang se busca la expresión más pequeña que lo contiene, `s += v[i]`, y ese es el origen. Conviene saber cuatro cosas antes de escribir una nota:
+
+- Si una función se ha integrado en otra, sus instrucciones tienen dos orígenes: la expresión de dentro y la llamada.
+- De un `for`, un `if` o una llave, el origen es solo esa palabra o esa llave.
+- Una instrucción no siempre sale de donde esperas. En `int saldo = 100;`, Clang con `-O2` no atribuye el 100 a la declaración, sino a la función entera. Mira la capa antes de decir en `de` de dónde sale algo, o no pongas `de`.
+- Hay líneas sin origen: las etiquetas de los saltos, los textos y los números que el compilador guarda aparte, y el relleno entre funciones.
+
+El ensamblador de x86 sale en la sintaxis de AT&T, que es la del libro. Si una capa tiene que ir en la de Intel, pon `-masm=intel` en sus `opciones`.
+
+Para AArch64 y RISC-V no hay biblioteca de C instalada, así que `#include <stdio.h>` falla. Declara tú la función que uses (`int puts(const char *);`), o pon `-ffreestanding` si te basta con las cabeceras del compilador, como `<stdint.h>` o `<stdatomic.h>`.
+
+### Las notas
+
+Una nota tampoco guarda números de línea: cambian con cada versión del compilador. Encuentra su línea así: de las que salen del trozo `de`, la única que contiene `contiene`. Los tabuladores del compilador cuentan como un espacio, así que se escribe `"movl $7, (%rsp)"`. En la capa `fuente`, `contiene` es el propio trozo de código. Si un compilador nuevo deja la nota sin línea, o con dos, la nota deja de valer y la comprobación lo dice; entonces lee la capa nueva y decide si la explicación sigue siendo cierta. Los trozos de código (`de`, `en`) se copian tal cual y tienen que aparecer una sola vez en el archivo. Si no, alárgalos.
 
 ## Los modelos
 
@@ -353,6 +372,9 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 | `el depurador no se ha parado en ninguna línea` | Falta `-g` en `preparar`, o el programa no pasa por las `funciones` o la `region` que pides. |
 | `el programa pasa de 500 instantes` | Nadie va a recorrer quinientos. Baja las vueltas de los bucles, mira solo una parte con `funciones` o `region`, o di con `instantes` dónde se corta. |
 | `con el depurador escribe…, y sin él…` | El programa se comporta de otra manera cuando lo siguen. Suele depender del tiempo o del orden de los hilos: pon `"determinista": false`. |
+| `la nota de «…» no encuentra su línea` | Detrás vienen las líneas que sí salen de ese trozo. O el compilador ha hecho otra cosa, y entonces cambia la explicación, o lo ha atribuido a otra parte del código, y entonces cambia `de`. |
+| `la nota de «…» puede ser de 2 líneas` | Copia más de la línea en `contiene`: `addq (%rdi)` en vez de `addq`. |
+| `genera otro código al pedirle información de depuración` | Es muy raro. Avisa a quien lleva esta herramienta con el archivo y las opciones. |
 | `alárgalo hasta que solo aparezca una` | Un trozo de código de una nota o de un comentario sale en varios sitios. Copia un poco más de la línea. |
 
 Un aviso que no es de esta herramienta, pero que vas a ver al pasar `pnpm verificar` antes de subir los ejemplos: si las pruebas de navegador fallan todas a la vez con `Socket path too long`, tu `TMPDIR` es demasiado largo. Chrome crea un socket dentro de esa carpeta y Linux no admite rutas de socket de más de 107 caracteres. Pásalo con el temporal por omisión: `env -u TMPDIR pnpm verificar`.

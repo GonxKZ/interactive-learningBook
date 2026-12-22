@@ -1,0 +1,54 @@
+{
+  "id": "leer-un-programa/etapas",
+  "titulo": "Las cinco formas del programa de las partículas",
+  "archivos": [
+    "particulas.c"
+  ],
+  "pasos": [
+    {
+      "id": "tamanos",
+      "titulo": "Una orden por etapa, y lo que ocupa cada archivo",
+      "orden": "gcc -std=c23 -O0 -E particulas.c -o particulas.i && gcc -std=c23 -O0 -S particulas.i -o particulas.s && gcc -c particulas.s -o particulas.o && gcc particulas.o -o particulas && wc -c particulas.c particulas.i particulas.s particulas.o particulas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "\\d+ particulas\\n"
+        }
+      }
+    },
+    {
+      "id": "printf",
+      "titulo": "La primera llamada a printf en cada archivo",
+      "orden": "gcc -std=c23 -O0 -E particulas.c -o particulas.i && gcc -std=c23 -O0 -S particulas.i -o particulas.s && gcc -c particulas.s -o particulas.o && gcc particulas.o -o particulas && grep -bm1 'printf(' particulas.c && grep -b 'printf(' particulas.i | head -1 && grep -bm1 'call.*printf' particulas.s && objdump -dr particulas.o | grep -m1 -B1 'PLT32.*printf' && objdump -d particulas | grep -m1 'printf@plt>$'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "R_X86_64_PLT32"
+        }
+      }
+    },
+    {
+      "id": "relleno",
+      "titulo": "Cuántos bytes del ejecutable no son ceros",
+      "orden": "gcc -std=c23 -O0 particulas.c -o particulas && wc -c < particulas && tr -d '\\0' < particulas | wc -c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^\\d+\\n\\d+$"
+        }
+      }
+    },
+    {
+      "id": "programa-en-el-preprocesado",
+      "titulo": "Dónde empieza el programa en el texto preprocesado",
+      "orden": "gcc -std=c23 -E particulas.c | grep -b '^struct particula {'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^\\d+:struct particula \\{$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

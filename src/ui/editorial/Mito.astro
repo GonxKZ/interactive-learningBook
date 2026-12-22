@@ -1,8 +1,124 @@
 ---
+/**
+ * Uno de los 21 mitos: la creencia, impresa en una tira de papel, por qué convence, un programa sobre el que
+ * apostar y, bajo una solapa, lo que hizo ese programa al ejecutarlo. Después, la idea correcta, en otra tira
+ * igual, y en qué punto se rompe la intuición.
+ *
+ * Los datos están en `contenido/mitos/`. Qué opción acierta lo decide el resultado guardado del programa.
+ * Sin JavaScript se lee todo y la solapa se levanta a mano; con él se apuesta, y la creencia se rasga.
+ */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import type { Elemento } from '#dominio/conexiones/conexiones.ts';
+import Codigo from '#ui/evidencia/Codigo.astro';
+import Salida from '#ui/evidencia/Salida.astro';
+import { Marcado } from '#ui/texto/Marcado.tsx';
+import { alcanceDe } from './alcance.ts';
+import { nombrador } from './consultas.ts';
+import Fuentes from './en-linea/Fuentes.astro';
+import { prepararMito } from './mitos.ts';
+import Desenlace from './papel/Desenlace.astro';
+import Opcion from './papel/Opcion.astro';
+import Tira from './papel/Tira.astro';
+
 interface Props {
   n: number;
 }
 const { n } = Astro.props;
+const alcance = alcanceDe(Astro.locals);
+const preparado = alcance === null ? null : await prepararMito(alcance, n);
+const elemento: Elemento = `mito:${n}`;
+const ancla = `mito-${n}`;
+const nombrar = alcance === null ? (termino: string) => termino : nombrador(alcance.libro);
+const evidencia = alcance?.evidencia ?? null;
+const contraejemplo = preparado?.mito.contraejemplo;
+// El programa se enseña entero: el primer archivo del ejemplo es el que importa.
+const archivo =
+  evidencia === null || contraejemplo === undefined
+    ? null
+    : await evidencia.ejemplo(contraejemplo.ejemplo).then(
+        ({ manifiesto }) => manifiesto.archivos[0],
+        () => null,
+      );
 ---
 
-<section data-mito={n}></section>
+{preparado === null ? (
+  <div class="ed-mito" id={ancla} data-elemento={elemento} />
+) : (
+  <ed-mito data-mito={n}>
+    <div
+      class="ed-mito"
+      role="group"
+      id={ancla}
+      data-elemento={elemento}
+      aria-labelledby={`${ancla}-rotulo ${ancla}-creencia`}
+    >
+      <p class="ed-mito-rotulo" id={`${ancla}-rotulo`}>
+        <a href={direccionDe(elemento, import.meta.env.BASE_URL)}>Mito {n}</a>
+      </p>
+      <div id={`${ancla}-creencia`}>
+        <Tira rasgable>
+          <Marcado texto={preparado.mito.creencia} nombrar={nombrar} />
+        </Tira>
+      </div>
+      <p>
+        <Marcado texto={preparado.mito.porQueConvence} nombrar={nombrar} abre />
+      </p>
+      <p>
+        <Marcado texto={preparado.mito.reto.situacion} nombrar={nombrar} abre />
+      </p>
+      {evidencia !== null && archivo !== null && archivo !== undefined && (
+        <Codigo ejemplo={preparado.mito.contraejemplo.ejemplo} archivo={archivo} evidencia={evidencia} />
+      )}
+      <p class="ed-apuesta-pregunta">
+        <Marcado texto={preparado.mito.reto.pregunta} nombrar={nombrar} abre />
+      </p>
+      <ul class="ed-apuesta-opciones">
+        {preparado.mito.reto.opciones.map((opcion, lugar) => (
+          <li>
+            <Opcion
+              de={`${elemento}/${lugar}`}
+              acierta={preparado.acierta === null ? undefined : preparado.acierta === lugar}
+            >
+              <Marcado texto={opcion.texto} nombrar={nombrar} />
+            </Opcion>
+          </li>
+        ))}
+      </ul>
+      <Desenlace rotulo="Lo que hace el programa">
+        {evidencia !== null && preparado.acierta !== null && (
+          <Salida
+            ejemplo={preparado.mito.contraejemplo.ejemplo}
+            paso={preparado.mito.contraejemplo.paso}
+            evidencia={evidencia}
+          />
+        )}
+        <p>
+          <Marcado texto={preparado.mito.queHaPasado} nombrar={nombrar} abre />
+        </p>
+        <dl class="ed-mito-razones">
+          {preparado.mito.reto.opciones.map((opcion, lugar) => (
+            <div data-razon={lugar}>
+              <dt>
+                <Marcado texto={opcion.texto} nombrar={nombrar} />
+              </dt>
+              <dd>
+                <Marcado texto={opcion.razonamiento} nombrar={nombrar} abre />
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <Tira>
+          <Marcado texto={preparado.mito.verdad} nombrar={nombrar} abre />
+        </Tira>
+        <p>
+          <Marcado texto={preparado.mito.dondeSeRompe} nombrar={nombrar} abre />
+        </p>
+        <Fuentes rotulo="Fuentes" citas={preparado.mito.citas} />
+      </Desenlace>
+    </div>
+  </ed-mito>
+)}
+
+<script>
+  import './cliente/mito.ts';
+</script>

@@ -9,7 +9,7 @@ import type { DatoEnMemoria } from '#dominio/evidencia/evidencia.ts';
 import { deCamino } from './expresiones.ts';
 import type { Fuente, Simbolo, Valor } from './expresiones.ts';
 import { INOCENTES } from './linea.ts';
-import type { Evaluada, Linea, Variante } from './linea.ts';
+import type { Evaluada, Linea } from './linea.ts';
 import { destinoDe, esTexto } from './memoria.ts';
 import { porComas } from './reparto.ts';
 import type { Tramo } from './reparto.ts';
@@ -23,15 +23,12 @@ export interface DatoImpreso {
 }
 
 /** Un trozo de lo que escribe la línea. `null` es algo que no se puede rehacer. */
-type Pieza = { readonly texto: string; readonly fuentes: readonly Fuente[] } | null;
+export type Pieza = { readonly texto: string; readonly fuentes: readonly Fuente[] } | null;
 /** Lo que se escribe de una vez: un `printf` entero o un hueco de `cout`. */
 type Unidad = readonly Pieza[];
 
 /** Con qué se lee cada argumento. */
-interface Lector {
-  readonly linea: Linea;
-  readonly variante: Variante | undefined;
-}
+export type Lector = Pick<Linea, 'simbolos' | 'evaluar' | 'intacto'>;
 
 const ESCAPES: Readonly<Record<string, string>> = {
   n: '\n',
@@ -95,12 +92,12 @@ function contenidoDe({ representacion, valor }: DatoEnMemoria, desde: number): s
 }
 
 /** Un puntero a un texto se escribe como ese texto, y de ahí es de donde sale. */
-function textoApuntado(linea: Linea, { resultado, memoria }: Evaluada): Pieza {
+function textoApuntado(lector: Lector, { resultado, memoria }: Evaluada): Pieza {
   const { valor, fuentes } = resultado;
   const destino =
     valor.clase === 'puntero' && valor.apuntaA !== null ? destinoDe(memoria, valor.apuntaA) : null;
   const dato = destino === null ? undefined : memoria.fichas.get(destino.id)?.dato;
-  if (destino === null || dato === undefined || !esTexto(dato) || !linea.intacto(dato.id)) return null;
+  if (destino === null || dato === undefined || !esTexto(dato) || !lector.intacto(dato.id)) return null;
   const texto = contenidoDe(dato, destino.byte);
   const id = destino.byte === 0 ? dato.id : `${dato.id}[${destino.byte}]`;
   return texto === null
@@ -136,8 +133,8 @@ function rellenar(texto: string, banderas: string, ancho: string): string {
 }
 
 /** Un `printf` entero, o una sola pieza que no se sabe si algo no se entiende. */
-function conPlantilla({ linea, variante }: Lector, plantilla: Tramo, argumentos: readonly Tramo[]): Unidad {
-  const formato = textoDeLiterales(linea.simbolos.slice(plantilla.desde, plantilla.hasta));
+function conPlantilla(lector: Lector, plantilla: Tramo, argumentos: readonly Tramo[]): Unidad {
+  const formato = textoDeLiterales(lector.simbolos.slice(plantilla.desde, plantilla.hasta));
   if (formato === null) return [null];
   const piezas: Pieza[] = [];
   const pendientes = [...argumentos];
@@ -153,14 +150,14 @@ function conPlantilla({ linea, variante }: Lector, plantilla: Tramo, argumentos:
     const argumento = pendientes.shift();
     // Con `*`, el ancho es otro argumento más.
     if (argumento === undefined || ancho === '*' || precision === '*') return [null];
-    const evaluada = linea.evaluar(argumento, variante);
+    const evaluada = lector.evaluar(argumento);
     if (evaluada === null) {
       piezas.push(null);
       continue;
     }
     const pieza =
       letra === 's' && precision === undefined
-        ? textoApuntado(linea, evaluada)
+        ? textoApuntado(lector, evaluada)
         : aPieza(conFormato(letra, precision, evaluada.resultado.valor), evaluada.resultado.fuentes);
     const conSigno = pieza !== null && letra !== 's' && /[+ #]/u.test(banderas);
     piezas.push(
@@ -196,8 +193,8 @@ const MENOS_QUE_ENTRAR = new Set([
 ]);
 
 /** Un hueco de `std::cout << … << …`. */
-function deFlujo({ linea, variante }: Lector, tramo: Tramo): Pieza {
-  const simbolos = linea.simbolos.slice(tramo.desde, tramo.hasta);
+export function deFlujo(lector: Lector, tramo: Tramo): Pieza {
+  const simbolos = lector.simbolos.slice(tramo.desde, tramo.hasta);
   const [primero] = simbolos;
   const sinEspacio =
     simbolos[0]?.texto === 'std' && simbolos[1]?.texto === '::' ? simbolos.slice(2) : simbolos;
@@ -206,10 +203,10 @@ function deFlujo({ linea, variante }: Lector, tramo: Tramo): Pieza {
   if (primero?.clase === 'texto') return aPieza(textoDeLiterales(simbolos), []);
   if (primero?.clase === 'caracter' && simbolos.length === 1)
     return aPieza(textoDeLiteral(primero.texto), []);
-  const evaluada = linea.evaluar(tramo, variante);
+  const evaluada = lector.evaluar(tramo);
   if (evaluada === null) return null;
   const { valor, fuentes } = evaluada.resultado;
-  if (valor.clase === 'puntero') return textoApuntado(linea, evaluada);
+  if (valor.clase === 'puntero') return textoApuntado(lector, evaluada);
   // Un `char` se escribe como letra; en una cuenta ya es un número.
   const directas = fuentes.filter((fuente) => fuente.clase !== 'dato' || !fuente.camino);
   const deLetra = fuentes.some((fuente) => {
@@ -223,7 +220,7 @@ function deFlujo({ linea, variante }: Lector, tramo: Tramo): Pieza {
   return aPieza(/^-?\d{1,6}(?:\.\d+)?$/u.test(corto) ? corto : null, fuentes);
 }
 
-function huecosDeFlujo(simbolos: readonly Simbolo[], desde: number): readonly Tramo[] | null {
+export function huecosDeFlujo(simbolos: readonly Simbolo[], desde: number): readonly Tramo[] | null {
   const huecos: Tramo[] = [];
   let abiertos = 0;
   let inicio = desde;
@@ -242,13 +239,14 @@ function huecosDeFlujo(simbolos: readonly Simbolo[], desde: number): readonly Tr
   return null;
 }
 
-const DE_LIBRERIA = new Set(['printf', 'fprintf', 'puts', 'putchar', 'fputs', 'fputc', 'putc']);
+/** Las que escriben en la pantalla. */
+export const DE_LIBRERIA = new Set(['printf', 'fprintf', 'puts', 'putchar', 'fputs', 'fputc', 'putc']);
 
 /** Salen por la misma pantalla que `stdout`, pero sin esperar al salto de línea. */
 const FLUJOS = new Set(['cerr', 'clog', 'stderr']);
 
 /** La línea escribe en otro sitio que no es la pantalla, o en los dos: no se sabe cuál llega antes. */
-function vaAOtroSitio(linea: Linea): boolean {
+export function vaAOtroSitio(linea: Linea): boolean {
   return (
     linea.simbolos.some(({ clase, texto }) => clase === 'nombre' && FLUJOS.has(texto)) ||
     linea.llamadas().some(({ funcion, argumentos }) => {
@@ -278,13 +276,13 @@ export function puedeEscribir(linea: Linea): boolean {
 /** Lo último que escribe la línea es un salto: en un terminal, todo lo suyo se ha visto ya. */
 export function acabaEnSalto(linea: Linea): boolean {
   if (!linea.seguida || vaAOtroSitio(linea)) return false;
-  const ultima = unidadesDe({ linea, variante: undefined })?.flat().at(-1);
+  const ultima = unidadesDe(linea)?.flat().at(-1);
   return ultima?.texto.endsWith('\n') === true;
 }
 
 /** Todo lo que la línea manda a la pantalla, por orden, o `null` si hay algo que no se sabe ordenar. */
 function unidadesDe(lector: Lector): readonly Unidad[] | null {
-  const { simbolos } = lector.linea;
+  const { simbolos } = lector;
   const unidades: Unidad[] = [];
   let ocupado = 0;
   for (const [lugar, { clase, texto }] of simbolos.entries()) {
@@ -307,22 +305,21 @@ function unidadesDe(lector: Lector): readonly Unidad[] | null {
   return unidades;
 }
 
-function deLibreria(lector: Lector, funcion: string, argumentos: readonly Tramo[]): readonly Unidad[] {
-  const { linea, variante } = lector;
+export function deLibreria(lector: Lector, funcion: string, argumentos: readonly Tramo[]): readonly Unidad[] {
   const [primero, segundo] = argumentos;
   if (primero === undefined) return [[null]];
   if (funcion === 'printf') return [conPlantilla(lector, primero, argumentos.slice(1))];
   if (funcion === 'fprintf')
     return segundo === undefined ? [[null]] : [conPlantilla(lector, segundo, argumentos.slice(2))];
-  const evaluada = linea.evaluar(primero, variante);
-  const literal = textoDeLiterales(linea.simbolos.slice(primero.desde, primero.hasta));
+  const evaluada = lector.evaluar(primero);
+  const literal = textoDeLiterales(lector.simbolos.slice(primero.desde, primero.hasta));
   const pieza =
     literal !== null
       ? { texto: literal, fuentes: [] }
       : evaluada === null
         ? null
         : evaluada.resultado.valor.clase === 'puntero'
-          ? textoApuntado(linea, evaluada)
+          ? textoApuntado(lector, evaluada)
           : aPieza(caracter(evaluada.resultado.valor.numero), evaluada.resultado.fuentes);
   return [funcion === 'puts' ? [pieza, { texto: '\n', fuentes: [] }] : [pieza]];
 }
@@ -401,14 +398,12 @@ export function datosImpresos(
   ];
   const anterior: Unidad = pendiente ? [null] : [];
   const casadas = new Map<string, readonly DatoImpreso[]>();
-  for (const variante of linea.variantes.length === 0 ? [undefined] : linea.variantes) {
-    const unidades = unidadesDe({ linea, variante });
-    if (unidades === null) return [];
-    for (let desde = 0; desde < (completaPorDelante ? 1 : unidades.length); desde++) {
-      for (let hasta = completaPorDetras ? unidades.length : desde + 1; hasta <= unidades.length; hasta++) {
-        const datos = casar([...anterior, ...unidades.slice(desde, hasta).flat()], texto);
-        if (datos !== null) casadas.set(JSON.stringify(datos), datos);
-      }
+  const unidades = unidadesDe(linea);
+  if (unidades === null) return [];
+  for (let desde = 0; desde < (completaPorDelante ? 1 : unidades.length); desde++) {
+    for (let hasta = completaPorDetras ? unidades.length : desde + 1; hasta <= unidades.length; hasta++) {
+      const datos = casar([...anterior, ...unidades.slice(desde, hasta).flat()], texto);
+      if (datos !== null) casadas.set(JSON.stringify(datos), datos);
     }
   }
   const [unica] = casadas.values();

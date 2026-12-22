@@ -1,17 +1,42 @@
 ---
-import '#ui/estilo/tokens.css';
+/** La tapa y el primer pliego: el libro empieza por aquí. Pasando la página se llega al índice general. */
+import Derecha from '#ui/apertura/Derecha.astro';
+import Descenso from '#ui/apertura/Descenso.astro';
+import Izquierda from '#ui/apertura/Izquierda.astro';
+import { NOMBRES } from '#ui/apertura/nombres.ts';
+import Tapa from '#ui/apertura/Tapa.astro';
+import Documento from '#ui/armazon/Documento.astro';
+import Libro from '#ui/armazon/Libro.astro';
+import '#ui/apertura/apertura.css';
 ---
 
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>Estratos: un libro vivo de sistemas, del silicio a la GPU</title>
-  </head>
-  <body>
-    <main>
-      <h1>Estratos</h1>
-    </main>
-  </body>
-</html>
+<Documento
+  titulo="Del silicio a la GPU"
+  descripcion="Un libro para aprender sistemas de verdad: de los electrones de una celda de memoria a la GPU, en ocho volúmenes con láminas que se tocan y se desmontan."
+>
+  <script is:inline>
+    // Quien vuelve, o llega con la dirección de una página, encuentra el libro abierto. Antes de pintar nada.
+    try {
+      if (location.hash !== '' || sessionStorage.getItem('estratos:abierto') !== null)
+        document.documentElement.dataset.abierto = '';
+    } catch {
+      // No deja leer lo guardado: se abre por la tapa.
+    }
+  </script>
+  <Libro
+    leido={0}
+    cabeceras={['Estratos', 'Una sola tecla']}
+    siguiente={`${import.meta.env.BASE_URL}volumenes/`}
+  >
+    <Izquierda />
+    <Derecha />
+    <Descenso />
+  </Libro>
+  <Tapa />
+  <div class="escenario" data-escenario data-solo-js></div>
+  <script type="application/json" data-nombres set:html={JSON.stringify(NOMBRES)} />
+</Documento>
+
+<script>
+  import '#ui/apertura/apertura.ts';
+</script>

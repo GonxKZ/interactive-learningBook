@@ -3,7 +3,7 @@
  * código que señalan las notas. Lo que depende de las capas generadas se mira al leer `capas.json`.
  */
 import { esNombreEstable } from '../compartido/identificadores.ts';
-import type { CapaGenerable, ManifiestoDeRayosX } from './evidencia.ts';
+import type { CapaGenerable, CapaGeneradaPedida, ManifiestoDeRayosX } from './evidencia.ts';
 import { analizarRegiones } from './region.ts';
 import { buscarTrozo, describirHallazgo } from './trozo.ts';
 
@@ -58,6 +58,13 @@ const SEGUN_ARQUITECTURA: ReadonlySet<CapaGenerable> = new Set([
   'disposicion',
 ]);
 
+/** Qué se genera y con cuánta depuración lo decide la clase de la capa. */
+const LAS_PONE_LA_HERRAMIENTA = /^(?:-[cSEo]|-g.*|-emit-llvm|--target=.*|-target|-fsyntax-only)$/u;
+
+/** Quién compila una capa de C o de C++. */
+export const compiladorDe = ({ genera, compilador, arquitectura }: CapaGeneradaPedida): 'gcc' | 'clang' =>
+  compilador ?? (SOLO_CLANG.has(genera) || (arquitectura ?? 'x86-64') !== 'x86-64' ? 'clang' : 'gcc');
+
 export const ARCHIVOS_DE_RAYOSX = ['manifiesto.json', 'capas.json'] as const;
 /** La capa que muestra el propio código. Siempre existe y nadie la pide. */
 export const CAPA_DEL_CODIGO = 'fuente';
@@ -98,6 +105,19 @@ function defectosDeLasCapas(manifiesto: ManifiestoDeRayosX, lenguaje: LenguajeDe
     } else if (capa.compilador === 'gcc' && SOLO_CLANG.has(capa.genera)) {
       defectos.push(
         `la capa «${capa.id}» pide «${capa.genera}» a GCC, pero solo lo da Clang: quita «compilador»`,
+      );
+    }
+    if (capa.compilador === 'gcc' && (capa.arquitectura ?? 'x86-64') !== 'x86-64') {
+      defectos.push(
+        `la capa «${capa.id}» pide GCC para ${String(capa.arquitectura)}, y solo Clang sabe compilar para otra arquitectura: quita «compilador»`,
+      );
+    }
+    const propias = (capa.opciones ?? '')
+      .split(/\s+/u)
+      .filter((opcion) => LAS_PONE_LA_HERRAMIENTA.test(opcion));
+    if (propias.length > 0) {
+      defectos.push(
+        `la capa «${capa.id}» pasa ${enumerar(propias, 'y')}, y eso lo decide la herramienta según la capa: quítalo de «opciones»`,
       );
     }
     if (capa.arquitectura !== undefined && !SEGUN_ARQUITECTURA.has(capa.genera)) {

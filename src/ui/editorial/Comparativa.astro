@@ -8,6 +8,8 @@
  * Con `id`, la tabla se toca: cada fila y las celdas que lo merecen abren un papel con su porqué, escrito en
  * `contenido/tablas/<id>.ts`.
  */
+import { Marcado } from '#ui/texto/Marcado.tsx';
+import { sinMarcas } from './copiados.ts';
 import { papelesDe } from '#dominio/explicaciones/tabla.ts';
 import type { TablaExplicada } from '#dominio/explicaciones/tabla.ts';
 import { alcanceDe } from './alcance.ts';
@@ -40,13 +42,15 @@ const columnas = primeraFila.match(/<t[hd]\b/giu)?.length ?? 0;
 
 <ed-comparativa>
   <figure class="ed-comparativa">
-    <figcaption class="ed-comparativa-titulo">{titulo}</figcaption>
+    <figcaption class="ed-comparativa-titulo">
+      <Marcado texto={titulo} />
+    </figcaption>
     {columnas >= 3 && (
       <button type="button" class="ed-comparativa-diferencias" aria-pressed="false" data-diferencias hidden>
         Solo las diferencias
       </button>
     )}
-    <div class="ed-comparativa-marco" role="region" aria-label={titulo} tabindex="0" set:html={tabla} />
+    <div class="ed-comparativa-marco" role="region" aria-label={sinMarcas(titulo)} tabindex="0" set:html={tabla} />
     {papeles.map((papel) => (
       <Papel papel={papel} papeles={papeles} ids={ids} />
     ))}

@@ -1,0 +1,746 @@
+/*
+ * La caja de partículas, como una lámina a doble página: a la izquierda la caja y a la derecha su memoria.
+ *
+ * Todo se dibuja a dos tintas. La segunda es solo para el dato que se sigue y para lo que ha cambiado por su
+ * culpa. No hay botones: hay una manivela, lengüetas de papel, números rodeados a lápiz y agujeros en una tira.
+ */
+@layer componentes {
+  caja-de-particulas {
+    display: block;
+    color: var(--tinta);
+    font: var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-prosa);
+  }
+
+  caja-de-particulas figure {
+    margin: 0;
+    container: caja-de-particulas / inline-size;
+  }
+
+  caja-de-particulas :is(p, ul, fieldset) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+
+  caja-de-particulas button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  /* Dos veces el atributo, para ganar a las reglas de más abajo que ponen un `display`. */
+  caja-de-particulas [hidden][hidden] {
+    display: none;
+  }
+
+  caja-de-particulas :is(input[type='radio'], input[type='checkbox']) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    opacity: 0;
+  }
+
+  caja-de-particulas label {
+    position: relative;
+    cursor: pointer;
+  }
+
+  caja-de-particulas :is(button, .caja):focus-visible,
+  caja-de-particulas input:focus-visible + span {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+
+  caja-de-particulas legend,
+  caja-de-particulas .anuncio {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* — La doble página ———————————————————————————————————————————————————————————————————————— */
+
+  caja-de-particulas .escena {
+    position: relative;
+    display: grid;
+    gap: var(--e6) var(--e7);
+  }
+
+  caja-de-particulas canvas {
+    display: none;
+    position: absolute;
+    /* Sobresale un poco, para que quepa entera la partícula que está pegada a la pared. En píxeles, como ella. */
+    inset: -12px;
+    inline-size: calc(100% + 24px);
+    block-size: calc(100% + 24px);
+    pointer-events: none;
+  }
+
+  caja-de-particulas[data-viva] canvas {
+    display: block;
+  }
+
+  /* La estampa sigue en su sitio, para imprimirla y para que nada cambie de tamaño. */
+  caja-de-particulas[data-viva] svg:not(.manivela svg) {
+    visibility: hidden;
+  }
+
+  caja-de-particulas .lado-de-la-caja,
+  caja-de-particulas .lado-de-la-memoria {
+    min-inline-size: 0;
+  }
+
+  caja-de-particulas figcaption {
+    margin-block-end: var(--e4);
+    font-size: var(--cuerpo-prosa);
+    font-style: italic;
+  }
+
+  @container caja-de-particulas (min-width: 46rem) {
+    caja-de-particulas .escena:has(.lado-de-la-memoria),
+    caja-de-particulas .lado-de-la-caja:only-of-type {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Sin la memoria enfrente, lo que se cuenta de la partícula ocupa su lugar. */
+    caja-de-particulas .lado-de-la-caja:only-of-type {
+      column-gap: var(--e7);
+    }
+
+    caja-de-particulas .lado-de-la-caja:only-of-type > * {
+      grid-column: 1;
+    }
+
+    caja-de-particulas .lado-de-la-caja:only-of-type > .causas {
+      grid-column: 2;
+      grid-row: 2;
+      margin-block-start: 0;
+    }
+
+    caja-de-particulas .lado-de-la-caja:only-of-type > :is(.contagio, .borrar) {
+      grid-column: 2;
+      justify-self: start;
+    }
+  }
+
+  /* — La caja —————————————————————————————————————————————————————————————————————————————————— */
+
+  /* Las esquinas de las hojas transparentes que asoman por arriba. */
+  caja-de-particulas .hojas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0 var(--e1);
+    padding-inline: var(--e2);
+  }
+
+  caja-de-particulas .hojas span {
+    display: block;
+    padding: var(--e1) var(--e3);
+    border: var(--trazo) dashed var(--linea-firme);
+    border-block-end: 0;
+    border-radius: var(--radio) var(--radio) 0 0;
+    color: var(--tinta-secundaria);
+    font-style: italic;
+    transition: background-color var(--cambio);
+  }
+
+  caja-de-particulas .hojas input:checked + span {
+    border-style: solid;
+    border-color: var(--tinta);
+    background: var(--acento-suave);
+    color: var(--tinta);
+  }
+
+  caja-de-particulas .caja {
+    position: relative;
+    aspect-ratio: 1;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  caja-de-particulas .caja[data-hay] {
+    cursor: grab;
+  }
+
+  caja-de-particulas .caja[data-cogida] {
+    cursor: grabbing;
+  }
+
+  caja-de-particulas .estampa,
+  caja-de-particulas .estampa-de-la-memoria,
+  caja-de-particulas .caja svg,
+  caja-de-particulas .plano svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  caja-de-particulas .rotulo {
+    position: absolute;
+    /* Encima del lienzo. */
+    z-index: 1;
+    inset-inline-start: calc(var(--x) * 100%);
+    inset-block-end: calc(var(--y) * 100%);
+    padding-inline: var(--e1);
+    background: var(--papel-elevado);
+    font-size: var(--cuerpo-nota);
+    font-style: italic;
+    line-height: 1.25;
+    white-space: nowrap;
+    pointer-events: none;
+    translate: 0.75rem -0.6rem;
+  }
+
+  caja-de-particulas .rotulo[data-a-la-izquierda] {
+    translate: calc(-100% - 0.75rem) -0.6rem;
+  }
+
+  caja-de-particulas .rotulo[data-debajo] {
+    translate: 0.75rem calc(100% + 0.6rem);
+  }
+
+  caja-de-particulas .rotulo[data-debajo][data-a-la-izquierda] {
+    translate: calc(-100% - 0.75rem) calc(100% + 0.6rem);
+  }
+
+  /* — Al pie de la caja: la manivela, el paso y cuántas partículas hay ———————————————————————— */
+
+  caja-de-particulas .al-pie {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--e2) var(--e3);
+    margin-block-start: var(--e3);
+  }
+
+  caja-de-particulas .manivela {
+    inline-size: 4rem;
+    block-size: 4rem;
+    border-radius: 50%;
+    touch-action: none;
+  }
+
+  caja-de-particulas .manivela svg {
+    display: block;
+    fill: var(--papel-elevado);
+    stroke: var(--tinta);
+    stroke-width: 1.5;
+  }
+
+  /* Dieciséis marcas en el canto: ocho pasos de una a otra. */
+  caja-de-particulas .manivela .marcas {
+    stroke-width: 4;
+    stroke-dasharray: 1 9.6029;
+  }
+
+  caja-de-particulas .manivela .brazo {
+    rotate: var(--giro);
+  }
+
+  caja-de-particulas .manivela :is(.brazo circle, .eje) {
+    fill: var(--tinta);
+  }
+
+  caja-de-particulas .manivela:hover .brazo circle,
+  caja-de-particulas[data-en-marcha] .manivela .brazo circle {
+    fill: var(--acento);
+  }
+
+  caja-de-particulas .paso {
+    font-style: italic;
+  }
+
+  caja-de-particulas .paso span {
+    color: var(--tinta-secundaria);
+  }
+
+  caja-de-particulas output {
+    font-variant-numeric: tabular-nums;
+  }
+
+  caja-de-particulas :is(.cantidades, .principio) {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    align-items: center;
+  }
+
+  caja-de-particulas .cantidades::after {
+    content: 'partículas';
+    padding-inline-start: var(--e1);
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  caja-de-particulas .cantidades span,
+  caja-de-particulas .principio input + span {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-inline-size: 1.75rem;
+    min-block-size: 1.75rem;
+    padding-inline: var(--e2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Rodeado a lápiz: un óvalo que no acaba de cerrar. */
+  caja-de-particulas :is(.cantidades, .principio) input:checked + span::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid var(--acento);
+    border-radius: 48% 52% 55% 45% / 55% 48% 52% 45%;
+    rotate: -3deg;
+  }
+
+  caja-de-particulas .principio {
+    gap: 0 var(--e1);
+    margin-block-start: var(--e2);
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-nota);
+    font-style: italic;
+  }
+
+  caja-de-particulas .principio input + span {
+    color: var(--tinta);
+    font-style: normal;
+  }
+
+  caja-de-particulas .principio input:disabled + span {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  /* — Quién la empuja ———————————————————————————————————————————————————————————————————————— */
+
+  caja-de-particulas .causas,
+  caja-de-particulas .contagio,
+  caja-de-particulas .lectura {
+    margin-block-start: var(--e3);
+  }
+
+  caja-de-particulas .quienes {
+    margin-block-start: var(--e2);
+    list-style: none;
+  }
+
+  caja-de-particulas .quienes li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--e1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  caja-de-particulas .quienes button,
+  caja-de-particulas .borrar {
+    min-block-size: 1.5rem;
+    color: var(--acento);
+    font-style: italic;
+    text-decoration: underline;
+    text-decoration-thickness: var(--trazo);
+    text-underline-offset: 0.2em;
+  }
+
+  caja-de-particulas .contagio:not([hidden]) {
+    padding-inline-start: var(--e3);
+    border-inline-start: var(--trazo-firme) solid var(--acento);
+  }
+
+  /* — La hoja de la memoria —————————————————————————————————————————————————————————————————— */
+
+  caja-de-particulas .lenguetas {
+    display: flex;
+    flex-wrap: wrap;
+    padding-inline: var(--e2);
+  }
+
+  /* Las doce caben en una fila desde 21 rem. Si no caben, dos filas de seis. */
+  caja-de-particulas .lenguetas label {
+    flex: 1 1 1.625rem;
+  }
+
+  @container caja-de-particulas (max-width: 20.99rem) {
+    caja-de-particulas .lenguetas label {
+      flex-basis: 15%;
+    }
+  }
+
+  caja-de-particulas .lenguetas span {
+    display: block;
+    margin-block-start: 0.375rem;
+    padding: var(--e1) 0;
+    border: var(--trazo) solid var(--linea-firme);
+    border-block-end: 0;
+    border-radius: var(--radio) var(--radio) 0 0;
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+    text-align: center;
+  }
+
+  caja-de-particulas .lenguetas label:hover span {
+    margin-block-start: 0.1875rem;
+    padding-block-end: 0.4375rem;
+  }
+
+  /* La elegida es la misma hoja: sube un poco y tapa la raya de abajo. */
+  caja-de-particulas .lenguetas input:checked + span {
+    position: relative;
+    margin-block: 0 -1px;
+    padding-block-end: calc(0.625rem + 1px);
+    border-color: var(--tinta);
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  caja-de-particulas .hoja {
+    padding: var(--e3);
+    border: var(--trazo) solid var(--tinta);
+    background: var(--papel-elevado);
+  }
+
+  caja-de-particulas .cambio {
+    /* Dos renglones y el título: la frase más larga cabe, y el dibujo no salta al cambiar de versión. */
+    min-block-size: calc(3 * var(--interlinea-interfaz) * 1em);
+    margin-block-end: var(--e3);
+  }
+
+  caja-de-particulas .cambio em {
+    display: block;
+    font-weight: var(--peso-fuerte);
+  }
+
+  caja-de-particulas .plano {
+    position: relative;
+    aspect-ratio: 1;
+    cursor: pointer;
+  }
+
+  /* Cada rayado, con el campo que representa. Una raya de medio píxel es una de uno con la mitad de tinta. */
+  caja-de-particulas .campos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e4);
+    margin-block-start: var(--e2);
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-nota);
+    font-style: italic;
+  }
+
+  caja-de-particulas .campos span:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: var(--e1);
+  }
+
+  caja-de-particulas .campos span::before {
+    content: '';
+    inline-size: 1.5rem;
+    block-size: 0.625rem;
+    background: repeating-linear-gradient(
+        to right,
+        color-mix(in srgb, var(--tinta) min(var(--raya) * 100%, 100%), transparent) 0
+          calc(max(var(--raya), 1) * 1px),
+        transparent 0 calc((var(--raya) + var(--hueco)) * 1px)
+      )
+      var(--papel-hundido);
+  }
+
+  /* — Las tiras de bits —————————————————————————————————————————————————————————————————————— */
+
+  caja-de-particulas .numeros {
+    display: grid;
+    gap: var(--e2);
+    margin-block-start: var(--e4);
+  }
+
+  caja-de-particulas .numero {
+    display: grid;
+    grid-template-columns: 7.5em minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--e2);
+  }
+
+  caja-de-particulas .nombre output {
+    padding-inline-start: var(--e1);
+  }
+
+  caja-de-particulas .tira {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  caja-de-particulas .ocho {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    border-block: var(--trazo) solid var(--tinta);
+    background: var(--papel-elevado);
+  }
+
+  caja-de-particulas .byte:first-child .ocho {
+    border-inline-start: var(--trazo) solid var(--tinta);
+  }
+
+  caja-de-particulas .byte:last-child .ocho {
+    border-inline-end: var(--trazo) solid var(--tinta);
+  }
+
+  caja-de-particulas .byte + .byte .ocho {
+    border-inline-start: var(--trazo) dashed var(--linea-firme);
+  }
+
+  caja-de-particulas .ocho button {
+    display: grid;
+    place-items: center;
+    min-block-size: 1.5rem;
+  }
+
+  caja-de-particulas .ocho button::before {
+    content: '';
+    inline-size: min(72%, 0.875rem);
+    aspect-ratio: 1;
+    box-sizing: border-box;
+    border: var(--trazo) solid var(--linea);
+    border-radius: 50%;
+  }
+
+  caja-de-particulas .ocho button:hover::before {
+    border-color: var(--tinta);
+  }
+
+  caja-de-particulas .ocho button[aria-pressed='true']::before {
+    border-color: var(--acento);
+    background: var(--acento);
+  }
+
+  /* El exponente va sobre otro papel, para ver de un vistazo dónde empieza y dónde acaba. */
+  caja-de-particulas .ocho .exponente {
+    background: var(--papel-hundido);
+  }
+
+  caja-de-particulas .donde {
+    display: flex;
+    justify-content: center;
+    gap: var(--e2);
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+    font-variant-numeric: tabular-nums;
+  }
+
+  caja-de-particulas code {
+    font-family: var(--letra-codigo);
+  }
+
+  caja-de-particulas .leyenda {
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-nota);
+  }
+
+  caja-de-particulas .rechazo:not(:empty) {
+    margin-block-start: var(--e2);
+    padding-inline-start: var(--e3);
+    border-inline-start: var(--trazo-firme) solid var(--acento);
+  }
+
+  caja-de-particulas .huella {
+    margin-block-start: var(--e5);
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-nota);
+  }
+
+  caja-de-particulas .huella code {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  caja-de-particulas .huella[data-en-blanco] {
+    visibility: hidden;
+  }
+
+  /* En una columna estrecha se ve la tira de un número cada vez, cortada en sus cuatro bytes. */
+  @container caja-de-particulas (max-width: 45.99rem) {
+    caja-de-particulas .hojas span {
+      padding-inline: var(--e2);
+      font-size: var(--cuerpo-nota);
+    }
+
+    caja-de-particulas .numero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    caja-de-particulas .nombre span {
+      display: block;
+      padding-block: var(--e2);
+      border-block-end: var(--trazo) solid var(--linea);
+    }
+
+    caja-de-particulas .nombre input:checked + span {
+      border-block-end-color: var(--tinta);
+      font-weight: var(--peso-fuerte);
+    }
+
+    caja-de-particulas .numero:not(:has(.nombre input:checked)) .tira {
+      display: none;
+    }
+
+    caja-de-particulas .tira {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--e2);
+      margin-block: var(--e3) var(--e2);
+    }
+
+    caja-de-particulas .byte {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 5.5em;
+      align-items: center;
+    }
+
+    caja-de-particulas .byte .ocho {
+      border-inline: var(--trazo) solid var(--tinta);
+    }
+
+    caja-de-particulas .byte + .byte .ocho {
+      border-inline-start: var(--trazo) solid var(--tinta);
+    }
+
+    caja-de-particulas .ocho button {
+      min-block-size: 2rem;
+    }
+
+    caja-de-particulas .ocho button::before {
+      inline-size: min(70%, 1.125rem);
+    }
+  }
+
+  @container caja-de-particulas (min-width: 46rem) {
+    caja-de-particulas .nombre {
+      padding-block-start: var(--e1);
+      pointer-events: none;
+    }
+  }
+
+  /* — La estampa: las mismas formas del lienzo ————————————————————————————————————————————————— */
+
+  caja-de-particulas :is(.estampa, .plano) path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  caja-de-particulas .estampa > svg {
+    /* La partícula pegada a la pared sobresale, como en el lienzo. */
+    overflow: visible;
+    background: var(--papel-elevado);
+  }
+
+  caja-de-particulas .estampa .celdas {
+    fill: var(--acento-suave);
+  }
+
+  caja-de-particulas .estampa .rayas {
+    fill: var(--tinta);
+  }
+
+  caja-de-particulas .estampa .cercos {
+    stroke: var(--papel-elevado);
+  }
+
+  caja-de-particulas .estampa .puntos {
+    stroke: var(--tinta);
+  }
+
+  caja-de-particulas .estampa :is(.estela, .orden) {
+    stroke: var(--acento);
+  }
+
+  caja-de-particulas .estampa .estela {
+    opacity: 0.5;
+  }
+
+  caja-de-particulas .estampa .alcance {
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 1.25;
+    stroke-dasharray: 5 4;
+  }
+
+  caja-de-particulas .estampa .empujes {
+    stroke: var(--acento);
+    stroke-width: 1.5;
+  }
+
+  caja-de-particulas .estampa .empujes.papel {
+    stroke: var(--papel-elevado);
+    stroke-width: 4;
+  }
+
+  caja-de-particulas .estampa .seguida {
+    fill: var(--acento);
+    stroke: var(--papel-elevado);
+    stroke-width: 2;
+  }
+
+  caja-de-particulas .estampa .pared {
+    stroke: var(--tinta);
+    stroke-width: 3;
+  }
+
+  caja-de-particulas .plano .renglones {
+    stroke: var(--linea-firme);
+    opacity: 0.4;
+  }
+
+  caja-de-particulas .plano .lineas {
+    stroke: var(--papel-hundido);
+  }
+
+  caja-de-particulas .plano :is(.renglones, .lineas, .campo) {
+    stroke-linecap: butt;
+  }
+
+  caja-de-particulas .plano .campo {
+    stroke: var(--tinta);
+  }
+
+  caja-de-particulas .plano .leidas {
+    fill: var(--acento);
+    opacity: 0.22;
+  }
+
+  caja-de-particulas .plano .leidos {
+    fill: var(--acento);
+  }
+
+  caja-de-particulas .plano .suyos {
+    fill: var(--acento);
+    stroke: var(--tinta);
+  }
+
+  @media print {
+    caja-de-particulas[data-viva] canvas,
+    caja-de-particulas .manivela,
+    caja-de-particulas .borrar {
+      display: none;
+    }
+
+    caja-de-particulas[data-viva] svg:not(.manivela svg) {
+      visibility: visible;
+    }
+
+    caja-de-particulas .escena {
+      break-inside: avoid;
+    }
+  }
+}

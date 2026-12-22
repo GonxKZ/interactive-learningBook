@@ -93,7 +93,7 @@ Una ilustración hecha de piezas que se exploran una a una. Con `pieza` se abre 
 
 ### `<Diseccion id>`
 
-Una declaración, una instrucción o una fórmula desmontada símbolo a símbolo, con sus relaciones. Los datos están en `contenido/disecciones/<id>.ts`.
+Un programa corto, una declaración o una instrucción que se toca pieza a pieza: qué es cada trozo, por qué está, qué pasa si falta y con cuáles está unido. Los datos están en `contenido/disecciones/<id>.ts` y se escriben como dice [disecciones.md](disecciones.md).
 
 ```mdx
 <Diseccion id="dis-static" />
@@ -123,6 +123,14 @@ Simulaciones que controla el lector. Un laboratorio es un sistema completo y se 
 <Laboratorio id="lab03" escena="fallo-de-pagina" />
 
 <Instrumento id="ins-texto-y-tiempo" escena="ocultar" />
+```
+
+### `<CajaDeParticulas titulo version? cuantas? pasos? seguida?>`
+
+La caja de partículas del libro y, enfrente, dónde está cada byte de la que se sigue. El lector la mueve con una manivela, coge una partícula, le cambia un bit o cambia de versión. Todas sus propiedades están en [su guía](particulas.md#la-caja-que-se-ve).
+
+```mdx
+<CajaDeParticulas titulo="Sesenta y cuatro partículas, y los bytes de una" pasos={1} seguida={37} />
 ```
 
 ### `<Secuencia id>`
@@ -162,7 +170,7 @@ Entre dólares solo va una fórmula, con cada dólar pegado a ella por dentro y 
 
 ### `<Cronologia hitos>`
 
-Una línea temporal pequeña con los hitos indicados y lo que pasó entre ellos.
+Una tira de tiempo plegada en la página, con los hitos indicados puestos a escala. Cada uno abre su ficha. Los hilos van de una causa a su efecto y salen solos del grafo de la historia, y las marcas distinguen cuándo se inventó algo, cuándo funcionó, cuándo se hizo norma y cuándo llegó a todo el mundo, si el hito tiene esas fechas. Al final va lo demás que pasó en esos años, por su nombre si es poco. Da igual el orden en que los escribas. Entre dos y ocho hitos cuentan una historia; con más, reparte.
 
 ```mdx
 <Cronologia hitos={['ms-1968-denning-working-set', 'ms-1974-ritchie-thompson-unix']} />
@@ -253,7 +261,7 @@ Si no hay un programa detrás, la buena se marca con `correcta`:
 
 ### `<Mito n>`
 
-El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`.
+El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`. La creencia va en una tira de papel, y se rasga cuando el lector apuesta. Acierta la opción que describe lo que hizo de verdad su contraejemplo: si no la describe ninguna, o la describen dos, la construcción se detiene. Escribe la creencia como se oye y en una sola frase, porque se rasga entre dos de sus palabras. Cada mito tiene además su página, en `/mitos/6/`, y sale en el muro de `/mitos/`.
 
 ```mdx
 <Mito n={6} />
@@ -287,4 +295,4 @@ Las que nadie ha tocado se siguen compartiendo.
 
 ## Texto dentro de los datos
 
-Las fichas, relaciones, términos y mitos admiten un marcado mínimo: `` `código` ``, `*énfasis*`, `**fuerza**` y `[[linea-de-cache|las líneas]]` para enlazar con la ontología. Para escribir una de esas marcas tal cual se le pone delante una barra invertida.
+Las fichas, relaciones, términos y mitos admiten un marcado mínimo: `` `código` ``, `*énfasis*`, `**fuerza**` y `[[linea-de-cache|las líneas]]` para enlazar con la ontología. Los vínculos `presupone` y `es-un` de un término dicen también en qué estrato del glosario va: cada palabra descansa sobre las que declara así. Para escribir una de esas marcas tal cual se le pone delante una barra invertida.

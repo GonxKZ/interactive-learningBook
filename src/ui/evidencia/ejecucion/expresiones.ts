@@ -10,6 +10,7 @@
 import type { DatoEnMemoria } from '#dominio/evidencia/evidencia.ts';
 import { destinoDe, esTexto, mismoSitio } from './memoria.ts';
 import type { Memoria } from './memoria.ts';
+import { ASIGNACIONES } from './reparto.ts';
 
 export interface Simbolo {
   readonly clase: 'nombre' | 'numero' | 'caracter' | 'texto' | 'signo';
@@ -148,6 +149,8 @@ type Parcial =
   | { readonly clase: 'nada' };
 
 const NADA: Parcial = { clase: 'nada' };
+/** Lo que llevan dentro no se hace: solo se mira de qué tipo es. */
+const SIN_HACER = new Set(['sizeof', 'alignof', 'decltype']);
 const PRECEDENCIA: Readonly<Record<string, number>> = {
   '||': 1,
   '&&': 2,
@@ -264,17 +267,48 @@ function porNombre({ memoria, marco }: Ambito, nombre: string): DatoEnMemoria | 
   return globales.length === 1 ? (globales[0] ?? null) : null;
 }
 
+/** Quien hace de verdad lo que dice una expresión, en vez de solo calcular lo que vale. */
+export interface Mano {
+  escribir(id: string, resultado: Resultado): void;
+  /** Lo que devuelve una función, o `null` si no se sabe. `lugar` es el de su nombre en la expresión. */
+  llamar(funcion: string, argumentos: readonly (Resultado | null)[], lugar: number): Resultado | null;
+}
+
+/** La expresión hace algo que aquí no se sabe hacer, o que C deja sin definir. */
+export class NoSeSabe extends Error {}
+
+/** Lo leído y lo escrito sin que C diga qué va antes. */
+interface SinOrden {
+  readonly leidos: ReadonlyMap<string, number>;
+  readonly escritos: ReadonlySet<string>;
+}
+const NINGUNO: SinOrden = { leidos: new Map(), escritos: new Set() };
+
+const esCierto = (valor: Valor): boolean => (valor.clase === 'numero' ? valor.numero !== 0 : !esNulo(valor));
+
+const UNO: Resultado = { valor: { clase: 'numero', numero: 1 }, fuentes: [] };
+
 class Lector {
   readonly #simbolos: readonly Simbolo[];
   readonly #ambito: Ambito;
+  readonly #mano: Mano | undefined;
+  /** Dentro de lo que no se llega a hacer: la rama de un `?` que no toca, lo que un `&&` se salta. */
+  #saltado = 0;
+  #sinOrden = NINGUNO;
   /** Los datos que ha habido que mirar y cuántas veces, y los nombres que no ha encontrado. */
   readonly leidos = new Map<string, number>();
   readonly desconocidos = new Set<string>();
   #lugar = 0;
 
-  constructor(simbolos: readonly Simbolo[], ambito: Ambito) {
+  constructor(simbolos: readonly Simbolo[], ambito: Ambito, mano?: Mano) {
     this.#simbolos = simbolos;
     this.#ambito = ambito;
+    this.#mano = mano;
+  }
+
+  /** Lo que se lee ahora se hace. */
+  get #enMarcha(): boolean {
+    return this.#mano !== undefined && this.#saltado === 0;
   }
 
   get acabado(): boolean {
@@ -306,7 +340,7 @@ class Lector {
     if (dato === undefined) return null;
     // Un array se usa por su dirección, que no cambia: nadie lee lo que guarda.
     const porDireccion = dato.partes.length > 0 || (esTexto(dato) && destino?.id === parcial.id);
-    if (!porDireccion) this.leidos.set(parcial.id, (this.leidos.get(parcial.id) ?? 0) + 1);
+    if (!porDireccion && this.#saltado === 0) this.#apuntar(parcial.id);
     const fuentes: readonly Fuente[] = [...parcial.fuentes, { clase: 'dato', id: parcial.id, camino: false }];
     if (esTexto(dato)) {
       // Un carácter de un texto, o el texto entero, que se usa por su dirección.
@@ -327,6 +361,14 @@ class Lector {
     }
     const valor = dato.estado === 'sin-inicializar' ? null : valorDeDato(dato);
     return valor === null ? null : { valor, fuentes };
+  }
+
+  #apuntar(id: string): void {
+    this.leidos.set(id, (this.leidos.get(id) ?? 0) + 1);
+    if (this.#mano === undefined) return;
+    const { leidos, escritos } = this.#sinOrden;
+    if (escritos.has(id)) throw new NoSeSabe();
+    this.#sinOrden = { leidos: new Map(leidos).set(id, (leidos.get(id) ?? 0) + 1), escritos };
   }
 
   /** Aquello a lo que apunta un puntero, `desplazados` elementos más allá. */
@@ -446,8 +488,19 @@ class Lector {
 
   /** Salta los argumentos de una llamada. Vale lo que ha devuelto, si es la que acaba de volver. */
   #llamada(funcion: string): Parcial {
+    const lugar = this.#lugar - 1;
     this.#lugar++;
+    if (this.#mano !== undefined && this.#enMarcha && !SIN_HACER.has(funcion)) {
+      const argumentos: (Resultado | null)[] = [];
+      while (!this.#tomar(')')) {
+        argumentos.push(this.leer(this.expresion(0)));
+        if (!this.#tomar(',') && !this.#es(')')) throw new NoSeSabe();
+      }
+      const resultado = this.#mano.llamar(funcion, argumentos, lugar);
+      return resultado === null ? NADA : { clase: 'valor', ...resultado };
+    }
     this.#saltar();
+    if (this.#mano !== undefined) return NADA;
     const { devuelto } = this.#ambito;
     return devuelto?.funcion === funcion
       ? { clase: 'valor', valor: devuelto.valor, fuentes: [{ clase: 'devuelto' }] }
@@ -468,16 +521,20 @@ class Lector {
         if (nombre?.clase !== 'nombre') return NADA;
         this.#lugar++;
         if (this.#es('(')) {
+          if (this.#enMarcha) throw new NoSeSabe();
           actual = this.#llamada(nombre.texto);
           continue;
         }
         actual = this.#campo(flecha ? this.#seguir(this.leer(actual)) : actual, nombre.texto);
       } else if (this.#es('(')) {
+        if (this.#enMarcha) throw new NoSeSabe();
         this.#lugar++;
         this.#saltar();
         actual = NADA;
       } else if (this.#es('++') || this.#es('--')) {
+        const signo = this.#es('++') ? '+' : '-';
         this.#lugar++;
+        if (this.#enMarcha) actual = this.#contar(actual, signo).antes;
       } else {
         return actual;
       }
@@ -485,6 +542,22 @@ class Lector {
   }
 
   #unario(): Parcial {
+    if (this.#mano !== undefined) {
+      if (this.#tomar('!')) {
+        const negado = this.leer(this.#unario());
+        if (negado === null) return NADA;
+        return {
+          clase: 'valor',
+          valor: cifra(esCierto(negado.valor) ? 0 : 1, false),
+          fuentes: negado.fuentes,
+        };
+      }
+      const signo = this.#tomar('++') ? '+' : this.#tomar('--') ? '-' : null;
+      if (signo !== null) {
+        const sitio = this.#unario();
+        return this.#enMarcha ? this.#contar(sitio, signo).despues : NADA;
+      }
+    }
     if (this.#tomar('*')) return this.#seguir(this.leer(this.#unario()));
     if (this.#tomar('&')) {
       const sitio = this.#unario();
@@ -509,11 +582,99 @@ class Lector {
     return this.#sufijos(this.#primario());
   }
 
+  // — Hacer, además de calcular ———————————————————————————————————————————————————————————
+
+  /** Guarda en un sitio. Si alguien lo ha leído o escrito sin que haya un orden, C no dice qué pasa. */
+  #guardar(id: string, resultado: Resultado, choca: boolean): Parcial {
+    const { leidos, escritos } = this.#sinOrden;
+    if (choca || escritos.has(id)) throw new NoSeSabe();
+    this.#sinOrden = { leidos, escritos: new Set(escritos).add(id) };
+    this.#mano?.escribir(id, resultado);
+    return { clase: 'valor', ...resultado };
+  }
+
+  /** `x++` y `++x`: lo que valía y lo que vale. El 1 no está escrito: sale solo de `x`. */
+  #contar(sitio: Parcial, signo: string): { readonly antes: Parcial; readonly despues: Parcial } {
+    const habia = this.leer(sitio);
+    const total = this.leer(this.#combinar(signo, habia, UNO));
+    if (sitio.clase !== 'sitio' || habia === null || total === null) throw new NoSeSabe();
+    const choca = (this.#sinOrden.leidos.get(sitio.id) ?? 0) > 1;
+    const despues = this.#guardar(sitio.id, { valor: total.valor, fuentes: habia.fuentes }, choca);
+    return { antes: { clase: 'valor', ...habia }, despues };
+  }
+
+  /** `x = …`, `x += …`. `previas` es lo que ya se había leído fuera de esta asignación. */
+  #asignar(sitio: Parcial, previas: SinOrden): Parcial {
+    const signo = this.#mirar()?.texto ?? '';
+    this.#lugar++;
+    const derecha = this.leer(this.expresion(0));
+    if (!this.#enMarcha) return NADA;
+    const valor =
+      signo === '=' ? derecha : this.leer(this.#combinar(signo.slice(0, -1), this.leer(sitio), derecha));
+    if (sitio.clase !== 'sitio' || valor === null) throw new NoSeSabe();
+    return this.#guardar(sitio.id, valor, previas.leidos.has(sitio.id));
+  }
+
+  /** Hace lo de la derecha sabiendo que lo de la izquierda ya está hecho: entre las dos sí hay un orden. */
+  #despuesDe(previas: SinOrden, hacer: () => Resultado | null): Parcial {
+    const hecho = this.#sinOrden;
+    this.#sinOrden = previas;
+    const resultado = hacer();
+    const { leidos, escritos } = this.#sinOrden;
+    this.#sinOrden = {
+      leidos: new Map([...hecho.leidos, ...leidos]),
+      escritos: new Set([...hecho.escritos, ...escritos]),
+    };
+    return resultado === null ? NADA : { clase: 'valor', ...resultado };
+  }
+
+  #saltandoSi(salta: boolean, hacer: () => Parcial): Resultado | null {
+    this.#saltado += salta ? 1 : 0;
+    const resultado = this.leer(hacer());
+    this.#saltado -= salta ? 1 : 0;
+    return resultado;
+  }
+
+  /** `a && b` y `a || b`: si `a` ya decide, `b` no se hace. */
+  #perezosa(signo: string, a: Resultado | null, precedencia: number, previas: SinOrden): Parcial {
+    if (this.#enMarcha && a === null) throw new NoSeSabe();
+    const basta = a !== null && esCierto(a.valor) === (signo === '||');
+    const derecha = this.#despuesDe(previas, () =>
+      this.#saltandoSi(basta, () => this.#operaciones(precedencia + 1)),
+    );
+    if (a === null) return NADA;
+    if (basta) return { clase: 'valor', valor: cifra(esCierto(a.valor) ? 1 : 0, false), fuentes: a.fuentes };
+    const b = this.leer(derecha);
+    if (b === null) return NADA;
+    return {
+      clase: 'valor',
+      valor: cifra(esCierto(b.valor) ? 1 : 0, false),
+      fuentes: [...a.fuentes, ...b.fuentes],
+    };
+  }
+
+  #elegir(condicion: Resultado | null, previas: SinOrden): Parcial {
+    if (this.#enMarcha && condicion === null) throw new NoSeSabe();
+    const cumple = condicion !== null && esCierto(condicion.valor);
+    return this.#despuesDe(previas, () => {
+      const si = this.#saltandoSi(!cumple, () => this.expresion(0));
+      if (!this.#tomar(':')) throw new NoSeSabe();
+      const no = this.#saltandoSi(cumple, () => this.expresion(0));
+      return cumple ? si : no;
+    });
+  }
+
   /** Con precedencia 0, también `condición ? esto : lo otro`. */
   expresion(minima: number): Parcial {
+    const previas = this.#sinOrden;
     const izquierda = this.#operaciones(minima);
+    const siguiente = this.#mirar();
+    if (this.#mano !== undefined && siguiente?.clase === 'signo' && ASIGNACIONES.has(siguiente.texto)) {
+      return this.#asignar(izquierda, previas);
+    }
     if (minima > 0 || !this.#tomar('?')) return izquierda;
     const condicion = this.leer(izquierda);
+    if (this.#mano !== undefined) return this.#elegir(condicion, previas);
     const si = this.expresion(0);
     if (!this.#tomar(':')) return NADA;
     const no = this.expresion(0);
@@ -522,12 +683,17 @@ class Lector {
   }
 
   #operaciones(minima: number): Parcial {
+    const previas = this.#sinOrden;
     let izquierda = this.#unario();
     for (;;) {
       const simbolo = this.#mirar();
       const precedencia = simbolo?.clase === 'signo' ? PRECEDENCIA[simbolo.texto] : undefined;
       if (simbolo === undefined || precedencia === undefined || precedencia < minima) return izquierda;
       this.#lugar++;
+      if (this.#mano !== undefined && (simbolo.texto === '&&' || simbolo.texto === '||')) {
+        izquierda = this.#perezosa(simbolo.texto, this.leer(izquierda), precedencia, previas);
+        continue;
+      }
       const derecha = this.leer(this.#operaciones(precedencia + 1));
       izquierda = this.#combinar(simbolo.texto, this.leer(izquierda), derecha);
     }
@@ -584,6 +750,17 @@ export interface Lectura {
 export function leerExpresion(simbolos: readonly Simbolo[], ambito: Ambito): Lectura {
   const lector = new Lector(simbolos, ambito);
   const resultado = simbolos.length === 0 ? null : lector.valor();
+  return { resultado, leidos: lector.leidos, desconocidos: lector.desconocidos };
+}
+
+/**
+ * Hace una expresión entera: escribe donde escribe y llama a lo que llama, en el orden de C. Si algo no se
+ * entiende o C no lo define, lanza `NoSeSabe`.
+ */
+export function hacerExpresion(simbolos: readonly Simbolo[], ambito: Ambito, mano: Mano): Lectura {
+  const lector = new Lector(simbolos, ambito, mano);
+  const resultado = lector.valor();
+  if (!lector.acabado) throw new NoSeSabe();
   return { resultado, leidos: lector.leidos, desconocidos: lector.desconocidos };
 }
 

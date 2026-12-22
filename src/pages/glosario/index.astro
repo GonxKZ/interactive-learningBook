@@ -1,0 +1,45 @@
+---
+/** El glosario: todas las palabras del libro, primero como se sostienen unas a otras y después por orden. */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import Documento from '#ui/armazon/Documento.astro';
+import volumenesCss from '#ui/armazon/volumenes.css?inline';
+import { abrirLibro, redDe } from '#ui/composicion/libro.ts';
+import Estratos from '#ui/glosario/Estratos.astro';
+import glosarioCss from '#ui/glosario/glosario.css?inline';
+
+const { contenido } = await abrirLibro();
+const { terminos, plan } = contenido;
+const red = redDe(contenido);
+const ingles = (id: string): string => terminos.get(id)?.ingles ?? '';
+---
+
+<Documento
+  titulo="Glosario"
+  descripcion={`Las ${red.palabras.length} palabras de Estratos y cuáles hacen falta para entender cada una.`}
+  estilos={[volumenesCss, glosarioCss]}
+>
+  <main id="texto" class="hoja" tabindex="-1">
+    <header class="portadilla">
+      <h1>Las palabras y lo que las sostiene</h1>
+      <p class="resumen">
+        Cada palabra descansa sobre las que hacen falta para entenderla. Abajo del todo están las que se
+        entienden solas. Cuanto más grande está escrita una, más palabras se vendrían abajo sin ella. Toca
+        cualquiera para ver las suyas.
+      </p>
+    </header>
+    <Estratos red={red} plan={plan} />
+    <section aria-labelledby="alfabetico">
+      <h2 id="alfabetico" class="glo-titulo">
+        Por orden alfabético
+      </h2>
+      <ul class="glo-alfabetico">
+        {red.palabras.map((id) => (
+          <li>
+            <a href={direccionDe(`termino:${id}`, import.meta.env.BASE_URL)}>{red.nombre(id)}</a>{' '}
+            <i lang="en">{ingles(id)}</i>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+</Documento>

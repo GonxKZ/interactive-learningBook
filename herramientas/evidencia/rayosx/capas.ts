@@ -1,0 +1,370 @@
+/** De lo que pide el manifiesto a las capas, cada línea con el código del que sale. */
+import { readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { PROFUNDIDAD_DE_CAPA } from '#dominio/evidencia/evidencia.ts';
+import type {
+  Arquitectura,
+  CapaDeRayosX,
+  CapaGeneradaPedida,
+  LineaDeCapa,
+  ManifiestoDeRayosX,
+  Tramo,
+} from '#dominio/evidencia/evidencia.ts';
+import { origenesDe } from '#dominio/evidencia/origenes.ts';
+import type { Operacion, Origenes } from '#dominio/evidencia/origenes.ts';
+import { compiladorDe, lenguajeDeRayosX } from '#dominio/evidencia/rayosx.ts';
+import { analizarRegiones } from '#dominio/evidencia/region.ts';
+import { seTocan } from '#dominio/evidencia/radiografia.ts';
+import type { Entorno } from '../aislamiento.ts';
+import { leerArbol, lineasDelArbol } from './arbol.ts';
+import type { Declaracion } from './arbol.ts';
+import { compilar, enElTaller, NoSePuedeRadiografiar } from './compilar.ts';
+import type { Compilado, LineaCompilada, Taller } from './compilar.ts';
+import { leerDisposicion } from './disposicion.ts';
+import { leerIntermedia } from './intermedia.ts';
+import type { PuntoDeUnArchivo } from './intermedia.ts';
+
+const TRIPLES: Readonly<Record<Arquitectura, string>> = {
+  'x86-64': 'x86_64-linux-gnu',
+  aarch64: 'aarch64-linux-gnu',
+  riscv64: 'riscv64-linux-gnu',
+};
+function gramaticaDe({ genera, arquitectura }: CapaGeneradaPedida): string {
+  if (genera === 'llvm-ir') return 'llvm';
+  if (genera !== 'ensamblador' && genera !== 'codigo-maquina') return 'texto';
+  return arquitectura === 'riscv64' ? 'riscv' : 'asm';
+}
+/** Una instrucción que llama a otra función o que salta a ella para no volver. */
+const LLAMA =
+  /^\s*(?:(?:notrack|bnd)\s+)?(?:(?:callq?|bl|blr|jalr?|tail)\b|(?:jmpq?|b|br|jr)\s+(?!\.L))/u;
+/** Una instrucción que trae algo de la memoria: en la sintaxis de AT&T, en la de Intel, en AArch64 y en RISC-V. */
+const LEE =
+  /^\s*(?:v?mov\w*\s+(?:\S*\([^)]*\),\s*%|[^,[(]+,[^[]*\[)|ld\w+\s|f?l[bhwdq]u?\s)/u;
+
+export const queHace = (instruccion: string): Operacion => {
+  if (LLAMA.test(instruccion)) return 'llama';
+  return LEE.test(instruccion) ? 'lee' : 'otra';
+};
+
+/** Lo que cambia el significado del código, y no solo cómo se compila. */
+const DEL_LENGUAJE = /^(?:-std=.*|-[DUI].*|-ffreestanding|-fopenmp.*|-pthread|-m(?!tune).*)$/u;
+
+type LineaDeCapaGenerada = Pick<LineaDeCapa, 'texto' | 'origenes'>;
+
+const palabras = (opciones: string | undefined): readonly string[] =>
+  (opciones ?? '').split(/\s+/u).filter((opcion) => opcion !== '');
+
+export interface Orden {
+  /** El programa y sus opciones, sin decirle qué escribir. */
+  readonly compilador: string;
+  /** La orden completa que escribe lo que se enseña. */
+  readonly completa: string;
+  readonly programa: string;
+  readonly arquitectura: Arquitectura;
+  readonly desensamblador: string;
+}
+
+export function ordenDe(capa: CapaGeneradaPedida, archivo: string): Orden {
+  const enCMasMas = lenguajeDeRayosX(archivo)?.nombre === 'C++';
+  const quien = compiladorDe(capa);
+  const programa = quien === 'gcc' ? (enCMasMas ? 'g++' : 'gcc') : enCMasMas ? 'clang++' : 'clang';
+  const arquitectura = capa.arquitectura ?? 'x86-64';
+  const compilador = [
+    programa,
+    ...(arquitectura === 'x86-64' ? [] : [`--target=${TRIPLES[arquitectura]}`]),
+    ...palabras(capa.opciones),
+  ].join(' ');
+  const objeto = archivo.replace(/\.\w+$/u, '.o');
+  const intel = palabras(capa.opciones).includes('-masm=intel') ? ' -M intel' : '';
+  const desensamblador = arquitectura === 'x86-64' ? `objdump -drw${intel}` : 'llvm-objdump -dr';
+  const completa = ((): string => {
+    switch (capa.genera) {
+      case 'arbol-clang':
+        return `${compilador} -fsyntax-only -Xclang -ast-dump ${archivo}`;
+      case 'llvm-ir':
+        return `${compilador} -fno-discard-value-names -S -emit-llvm -o - ${archivo}`;
+      case 'ensamblador':
+        return `${compilador}${quien === 'clang' ? ' -fno-verbose-asm' : ''} -S -o - ${archivo}`;
+      case 'codigo-maquina':
+        return `${compilador} -c -o ${objeto} ${archivo} && ${desensamblador} ${objeto}`;
+      case 'disposicion':
+        return `${compilador} -fsyntax-only -Xclang -fdump-record-layouts-complete ${archivo}`;
+      case 'mir':
+      case 'bytecode-jvm':
+      case 'bytecode-cpython':
+      case 'ptx':
+      case 'sass':
+        throw new NoSePuedeRadiografiar(
+          `la capa «${capa.id}» pide «${capa.genera}», que todavía no se sabe generar`,
+        );
+    }
+  })();
+  return { compilador, completa, programa, arquitectura, desensamblador };
+}
+
+/** «GCC 15.2», de la línea en la que el compilador dice su versión. */
+export function nombreDelCompilador(programa: string, version: string | undefined): string {
+  const numero = /(\d+\.\d+)(?:\.\d+)?(?!.*\d+\.\d+\.\d+)/u.exec(version ?? '')?.[1] ?? '';
+  return `${programa.startsWith('clang') ? 'Clang' : 'GCC'} ${numero}`.trim();
+}
+
+/** Lo que distingue a una capa de las demás: la norma del lenguaje solo se dice si no es la misma en todas. */
+export function varianteDe(
+  capa: CapaGeneradaPedida,
+  todas: readonly CapaGeneradaPedida[],
+  compilador: string,
+): string {
+  const norma = ({ opciones }: CapaGeneradaPedida): string =>
+    palabras(opciones).find((opcion) => opcion.startsWith('-std=')) ?? '';
+  const laMisma = todas.every((una) => norma(una) === norma(capa));
+  const opciones = palabras(capa.opciones).filter((opcion) => !(laMisma && opcion.startsWith('-std=')));
+  const arquitectura = capa.arquitectura ?? 'x86-64';
+  const cuenta = !['arbol-clang', 'llvm-ir'].includes(capa.genera) || arquitectura !== 'x86-64';
+  return [...(cuenta ? [arquitectura] : []), compilador, ...(opciones.length > 0 ? [opciones.join(' ')] : [])].join(
+    ' · ',
+  );
+}
+
+/** Une los orígenes de una línea: el de la propia instrucción y, si venía de otra función, los de quien la llama. */
+function origenesDeLosPuntos(
+  { delPunto }: Origenes,
+  puntos: readonly PuntoDeUnArchivo[],
+  archivo: string,
+  hace: Operacion,
+): readonly Tramo[] {
+  const tramos = puntos.flatMap((punto, indice) => {
+    if (punto.archivo !== archivo) return [];
+    const tramo = delPunto(punto, indice > 0 ? 'llama' : hace);
+    return tramo === null ? [] : [tramo];
+  });
+  return tramos.filter(
+    (uno, indice) => tramos.findIndex((otro) => JSON.stringify(otro) === JSON.stringify(uno)) === indice,
+  );
+}
+
+const deUnSimbolo = ({ delSimbolo }: Origenes, simbolo: string | null): readonly Tramo[] => {
+  const tramo = simbolo === null ? null : delSimbolo(simbolo);
+  return tramo === null ? [] : [tramo];
+};
+
+const VACIA: LineaDeCapaGenerada = { texto: '', origenes: [] };
+
+function capaDeEnsamblador(
+  { listado }: Compilado,
+  origenes: Origenes,
+  archivo: string,
+): readonly LineaDeCapaGenerada[] {
+  // Los datos de una etiqueta salen de donde salga ella.
+  let deLaEtiqueta: readonly Tramo[] = [];
+  return listado.flatMap(({ linea: { clase, texto, simbolo }, puntos }, indice) => {
+    if (clase === 'instruccion') {
+      return [{ texto, origenes: origenesDeLosPuntos(origenes, puntos, archivo, queHace(texto)) }];
+    }
+    if (simbolo !== null) deLaEtiqueta = deUnSimbolo(origenes, simbolo);
+    const propia = clase === 'etiqueta' && simbolo?.startsWith('.L') !== true;
+    return [...(propia && indice > 0 ? [VACIA] : []), { texto, origenes: deLaEtiqueta }];
+  });
+}
+
+function capaDeCodigoMaquina(
+  { listado, objeto, bases }: Compilado,
+  origenes: Origenes,
+  archivo: string,
+): readonly LineaDeCapaGenerada[] {
+  const situadas = listado
+    .filter((una): una is LineaCompilada & { direccion: number } => una.direccion !== null)
+    .sort((una, otra) => una.direccion - otra.direccion);
+  const deLaDireccion = (direccion: number): readonly Tramo[] => {
+    // Una línea del listado puede dar varias instrucciones, como «call» en RISC-V.
+    const suya = situadas.findLast((una) => una.direccion <= direccion);
+    if (suya === undefined) return [];
+    return origenesDeLosPuntos(origenes, suya.puntos, archivo, queHace(suya.linea.texto));
+  };
+  const marcadas = new Set(situadas.map(({ direccion }) => direccion));
+  return objeto.flatMap(({ clase, texto, seccion, direccion, simbolo, relleno }, indice) => {
+    if (clase === 'funcion') {
+      return [...(indice > 0 ? [VACIA] : []), { texto, origenes: deUnSimbolo(origenes, simbolo) }];
+    }
+    const absoluta = (bases.get(seccion) ?? 0) + direccion;
+    const esRelleno = relleno && !marcadas.has(absoluta);
+    return [{ texto, origenes: esRelleno ? [] : deLaDireccion(absoluta) }];
+  });
+}
+
+const ARBOL = fileURLToPath(new URL('arbol.py', import.meta.url));
+
+/** El árbol del archivo, para saber qué expresión hay en cada punto. */
+async function pedirArbol(
+  taller: Taller,
+  { compilador, archivo, codigo, conTexto }: PeticionDeArbol,
+): Promise<readonly Declaracion[]> {
+  return enElTaller(taller, async (ejecutar, ruta) => {
+    await writeFile(ruta('arbol.py'), await readFile(ARBOL));
+    await ejecutar(
+      `python3 -I $T/arbol.py ${archivo} $T/arbol.json ${conTexto ? '--con-texto ' : ''}-- ${compilador} ${archivo}`,
+      `leer el árbol de «${compilador} ${archivo}»`,
+    );
+    return leerArbol(await readFile(ruta('arbol.json'), 'utf8'), codigo);
+  });
+}
+
+interface PeticionDeArbol {
+  readonly compilador: string;
+  readonly archivo: string;
+  readonly codigo: string;
+  readonly conTexto: boolean;
+}
+
+export interface Radiografiable {
+  readonly manifiesto: ManifiestoDeRayosX;
+  readonly codigo: string;
+  /** La versión de cada programa, tal como la dice él. */
+  readonly herramientas: Readonly<Record<string, string>>;
+}
+
+/** Los programas que hacen falta para unas capas: sus versiones se guardan con el resultado. */
+export function programasDe({ capas, archivo }: ManifiestoDeRayosX): readonly string[] {
+  const deLasCapas = capas.flatMap((capa) => {
+    const { programa, desensamblador } = ordenDe(capa, archivo);
+    const [desensambla = ''] = desensamblador.split(' ');
+    return capa.genera === 'codigo-maquina' ? [programa, desensambla] : [programa];
+  });
+  return [...new Set(deLasCapas)];
+}
+
+async function lineasDe(
+  taller: Taller,
+  capa: CapaGeneradaPedida,
+  { manifiesto: { archivo }, codigo }: Radiografiable,
+): Promise<readonly LineaDeCapaGenerada[]> {
+  const orden = ordenDe(capa, archivo);
+  const triple = `--target=${TRIPLES[orden.arquitectura]}`;
+  const clang = lenguajeDeRayosX(archivo)?.nombre === 'C++' ? 'clang++' : 'clang';
+  // El árbol lo lee siempre Clang, aunque compile GCC, con las opciones que cambian lo que dice el código.
+  const paraElArbol = [clang, triple, ...palabras(capa.opciones).filter((una) => DEL_LENGUAJE.test(una))];
+  const conTexto = capa.genera === 'arbol-clang';
+  const declaraciones = await pedirArbol(taller, {
+    compilador: conTexto ? orden.compilador : paraElArbol.join(' '),
+    archivo,
+    codigo,
+    conTexto,
+  }).catch((error: unknown) => {
+    // Hay extensiones de GCC que Clang no entiende: sin árbol, el origen es el símbolo que señala el compilador.
+    if (orden.programa.startsWith('g') && error instanceof NoSePuedeRadiografiar) return [];
+    throw error;
+  });
+  const arbol = declaraciones.map(({ nodo }) => nodo);
+  const origenes = origenesDe(codigo, arbol);
+  const delNodo = (nodo: (typeof arbol)[number] | null): readonly Tramo[] => {
+    const tramo = nodo === null ? null : origenes.delNodo(nodo);
+    return tramo === null ? [] : [tramo];
+  };
+
+  switch (capa.genera) {
+    case 'arbol-clang':
+      return lineasDelArbol(declaraciones).map(({ texto, nodo }) => ({ texto, origenes: delNodo(nodo) }));
+    case 'disposicion':
+      return enElTaller(taller, async (ejecutar, ruta) => {
+        await ejecutar(`${orden.completa} > $T/disposicion.txt`, `«${orden.completa}»`);
+        return leerDisposicion(await readFile(ruta('disposicion.txt'), 'utf8'), arbol).map(
+          ({ texto, nodo }) => ({ texto, origenes: delNodo(nodo) }),
+        );
+      });
+    case 'llvm-ir':
+      return enElTaller(taller, async (ejecutar, ruta) => {
+        const comun = `${orden.compilador} -fno-discard-value-names -S -emit-llvm`;
+        await ejecutar(
+          `${comun} -o $T/limpio.ll ${archivo}\n${comun} -g -o $T/depurado.ll ${archivo} 2>/dev/null`,
+          `«${orden.completa}»`,
+        );
+        const limpio = leerIntermedia(await readFile(ruta('limpio.ll'), 'utf8'));
+        const depurado = leerIntermedia(await readFile(ruta('depurado.ll'), 'utf8'));
+        const distinta = limpio.findIndex(({ texto }, indice) => texto !== depurado[indice]?.texto);
+        if (distinta !== -1 || limpio.length !== depurado.length) {
+          throw new NoSePuedeRadiografiar(
+            `«${orden.compilador}» genera otro código al pedirle información de depuración («${limpio[distinta]?.texto ?? 'nada'}» y «${depurado[distinta]?.texto ?? 'nada'}»), así que no se sabe de dónde sale cada línea`,
+          );
+        }
+        return depurado.map(({ texto, simbolo, puntos, hace }) => ({
+          texto,
+          origenes:
+            simbolo === null
+              ? origenesDeLosPuntos(origenes, puntos, archivo, hace)
+              : deUnSimbolo(origenes, simbolo.replace(/^(?:struct|class|union)\./u, '')),
+        }));
+      });
+    case 'ensamblador':
+    case 'codigo-maquina': {
+      const compilado = await compilar(taller, {
+        compilador: `${orden.compilador}${orden.programa.startsWith('clang') ? ' -fno-verbose-asm' : ''}`,
+        archivo,
+        desensamblador: orden.desensamblador,
+      });
+      return capa.genera === 'ensamblador'
+        ? capaDeEnsamblador(compilado, origenes, archivo)
+        : capaDeCodigoMaquina(compilado, origenes, archivo);
+    }
+    case 'mir':
+    case 'bytecode-jvm':
+    case 'bytecode-cpython':
+    case 'ptx':
+    case 'sass':
+      // No llega aquí: `ordenDe` ya ha dicho que no se sabe generar.
+      return [];
+  }
+}
+
+/** La biblioteca de C instalada es la de x86-64, y con sus cabeceras los tipos de otra arquitectura saldrían mal. */
+const pistaDeCabeceras = (mensaje: string, arquitectura: Arquitectura): string =>
+  arquitectura !== 'x86-64' && mensaje.includes('file not found')
+    ? `\nPara ${arquitectura} no hay biblioteca de C: declara tú la función que uses, o pon «-ffreestanding» si te bastan las cabeceras del compilador, como <stdint.h>`
+    : '';
+
+/** De una capa, lo que sale de la región: sus líneas y la cabecera de la función en que están. */
+function soloDeLaRegion(
+  lineas: readonly LineaDeCapaGenerada[],
+  codigo: string,
+  nombre: string | undefined,
+): readonly LineaDeCapaGenerada[] {
+  const region = nombre === undefined ? undefined : analizarRegiones(codigo).regiones.get(nombre)?.lineas;
+  if (region === undefined) return lineas;
+  const suyo: Tramo = {
+    linea: region[0].numero,
+    columna: 1,
+    lineaFinal: (region.at(-1) ?? region[0]).numero + 1,
+    columnaFinal: 1,
+  };
+  return lineas.filter(({ origenes }) => origenes.some((origen) => seTocan(origen, suyo)));
+}
+
+export async function generarCapas(
+  entorno: Entorno,
+  carpeta: string,
+  pedido: Radiografiable,
+): Promise<readonly CapaDeRayosX[]> {
+  const { manifiesto, codigo, herramientas } = pedido;
+  const capas: CapaDeRayosX[] = [];
+  for (const capa of manifiesto.capas) {
+    const { completa, programa, arquitectura } = ordenDe(capa, manifiesto.archivo);
+    const lineas = soloDeLaRegion(
+      await lineasDe({ entorno, carpeta }, capa, pedido).catch((error: unknown) => {
+        if (error instanceof NoSePuedeRadiografiar)
+          throw new NoSePuedeRadiografiar(
+            `la capa «${capa.id}»: ${error.message}${pistaDeCabeceras(error.message, arquitectura)}`,
+          );
+        throw error;
+      }),
+      codigo,
+      manifiesto.region,
+    );
+    capas.push({
+      id: capa.id,
+      profundidad: PROFUNDIDAD_DE_CAPA[capa.genera],
+      variante: varianteDe(capa, manifiesto.capas, nombreDelCompilador(programa, herramientas[programa])),
+      gramatica: gramaticaDe(capa),
+      procedencia: { clase: 'generada', orden: completa },
+      lineas: lineas.map(({ texto, origenes }) => ({ texto, origenes })),
+    });
+  }
+  return capas;
+}

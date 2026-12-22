@@ -23,7 +23,12 @@ export function medirBloques(paginas: HTMLElement, anchoDeHoja: number): readonl
     const trozos = [...elemento.getClientRects()].filter(({ width, height }) => width > 0 && height > 0);
     const primero = trozos[0];
     if (primero === undefined) return [];
-    const suyas = trozos.map(({ left }) => paginaDe(left));
+    // Una lámina de lado a lado del libro está en dos páginas, aunque sea un solo trozo.
+    const doble = elemento.dataset['caja'] === 'doble';
+    const suyas = trozos.flatMap(({ left, right }) => [
+      paginaDe(left),
+      ...(doble ? [paginaDe(right - 1)] : []),
+    ]);
     return [
       {
         elemento,
@@ -124,7 +129,7 @@ function huecoDe(previo: Element | null): HTMLElement {
 }
 
 /** Un título va con lo que titula, y un listado, con la frase que lo presenta: el corte no cae entre los dos. */
-function vaConElSiguiente(elemento: Element): boolean {
+export function vaConElSiguiente(elemento: Element): boolean {
   if (getComputedStyle(elemento).breakAfter === 'avoid') return true;
   let sigue = elemento.nextElementSibling;
   while (sigue?.getClientRects().length === 0) sigue = sigue.nextElementSibling;

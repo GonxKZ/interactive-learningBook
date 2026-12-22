@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import lamina from '#contenido/laminas/lam-una-entrada-de-tlb-tres-tamanos/lamina.ts';
 import {
-  INICIAL,
+  REPOSO,
   estadoDelPaso,
   montaje,
 } from '#contenido/laminas/lam-una-entrada-de-tlb-tres-tamanos/montaje.ts';
@@ -39,21 +39,21 @@ describe.each(ESTADOS)('con páginas de $pagina', (estado) => {
 describe('las cantidades', () => {
   it('cada tabla tiene 512 entradas y la elegida se enseña aparte', () => {
     for (const tabla of ['raiz', 'segunda', 'directorio', 'ultima']) {
-      expect(cuantasCopias(buscar(INICIAL, `${tabla}-entradas`))).toBe(512);
-      expect(buscar(INICIAL, `${tabla}-entradas`)?.copias?.menos).toBeDefined();
+      expect(cuantasCopias(buscar(REPOSO, `${tabla}-entradas`))).toBe(512);
+      expect(buscar(REPOSO, `${tabla}-entradas`)?.copias?.menos).toBeDefined();
     }
   });
 
   it('la entrada elegida es la 255, la 501, la 241 y la 449', () => {
     const elegida = (tabla: string): number => {
-      const [columna = 0, , fila = 0] = buscar(INICIAL, `${tabla}-entradas`)?.copias?.menos ?? [];
+      const [columna = 0, , fila = 0] = buscar(REPOSO, `${tabla}-entradas`)?.copias?.menos ?? [];
       return fila * 16 + columna;
     };
     expect(['raiz', 'segunda', 'directorio', 'ultima'].map(elegida)).toEqual([255, 501, 241, 449]);
   });
 
   it('los marcos son 1, 512 y 262 144', () => {
-    expect(['marco-4k', 'marcos-2m', 'marcos-1g'].map((id) => cuantasCopias(buscar(INICIAL, id)))).toEqual([
+    expect(['marco-4k', 'marcos-2m', 'marcos-1g'].map((id) => cuantasCopias(buscar(REPOSO, id)))).toEqual([
       1, 512, 262_144,
     ]);
   });
@@ -129,13 +129,45 @@ describe.each(ESTADOS)('al descomponerlo con páginas de $pagina', (estado) => {
 });
 
 describe('los recorridos', () => {
-  it('cada uno usa su tamaño de página', () => {
-    expect(estadoDelPaso('con-paginas-de-4-kib')).toEqual({ pagina: '4k' });
-    expect(estadoDelPaso('con-una-pagina-de-2-mib')).toEqual({ pagina: '2m' });
-    expect(lamina.recorridos.map(({ id }) => id)).toEqual([
-      'con-paginas-de-4-kib',
-      'con-una-pagina-de-2-mib',
+  const encendidos = (recorrido: string): readonly (readonly string[])[] =>
+    (lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? []).map((_, paso) =>
+      montaje(estadoDelPaso(recorrido, paso)).solidos.flatMap(({ id, luz = 0 }) =>
+        luz > 0 && id !== 'desplazamiento' ? [id] : [],
+      ),
+    );
+
+  it('con páginas de 4 KiB se leen las cuatro tablas, una por paso, y al final se guarda la traducción', () => {
+    const leidas = ['raiz-elegida', 'segunda-elegida', 'directorio-elegida', 'ultima-elegida'];
+    expect(encendidos('con-paginas-de-4-kib')).toEqual([
+      [],
+      leidas.slice(0, 1),
+      [...leidas.slice(0, 2), 'hacia-segunda'],
+      [...leidas.slice(0, 3), 'hacia-directorio'],
+      [...leidas, 'hacia-ultima'],
+      [...leidas, 'al-marco'],
+      [...leidas, 'tlb-entrada-4k', 'al-marco'],
     ]);
+  });
+
+  it('con una de 2 MiB, el bit PS se ve al leer el directorio y la última tabla no se lee', () => {
+    const leidas = ['raiz-elegida', 'segunda-elegida', 'directorio-elegida', 'campo-bit-ps'];
+    expect(encendidos('con-una-pagina-de-2-mib')).toEqual([
+      leidas.slice(0, 1),
+      [...leidas.slice(0, 2), 'hacia-segunda'],
+      [...leidas, 'hacia-directorio'],
+      leidas,
+      [...leidas, 'al-marco'],
+      [...leidas, 'tlb-entrada-2m', 'al-marco'],
+    ]);
+  });
+
+  it('con una de 2 MiB, los nueve bits se unen al desplazamiento cuando ya se ha visto el bit PS', () => {
+    const anchos = [0, 1, 2, 3, 4, 5].map((paso) => {
+      const { solidos } = montaje(estadoDelPaso('con-una-pagina-de-2-mib', paso));
+      const suyo = solidos.find(({ id }) => id === 'desplazamiento');
+      return suyo?.forma === 'caja' ? suyo.mide[0] / 0.6 : 0;
+    });
+    expect(anchos.map(Math.round)).toEqual([12, 12, 12, 21, 21, 21]);
   });
 });
 

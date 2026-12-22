@@ -1,6 +1,6 @@
 # Cómo se hace una lámina
 
-Una lámina es una ilustración hecha de piezas con nombre. El lector señala una pieza para ver con qué se relaciona, abre su ficha, entra en sus partes, sigue un proceso paso a paso o la quita para ver qué deja de funcionar. Sin JavaScript y en papel se lee entera: el dibujo lleva números y debajo está la leyenda completa.
+Una lámina es una ilustración hecha de piezas con nombre. El lector señala una pieza para ver con qué se relaciona, lee lo que se sabe de ella, entra en sus partes, sigue un proceso paso a paso o la quita para ver qué deja de funcionar. Sin JavaScript y en papel se lee entera: el dibujo lleva números y debajo está la leyenda completa.
 
 Tú escribes los **datos**: qué piezas hay, qué es cada una y cómo se relacionan. El dibujo va aparte y puede llegar después, porque los datos no dependen de él. Por qué está hecho así lo cuenta el [ADR 0012](../../adr/0012-laminas-hechas-de-piezas.md).
 
@@ -18,7 +18,7 @@ La carpeta se llama como la lámina y no hay que darla de alta en ningún sitio.
 <Lamina id="lam-linea-de-cache" pieza="indice" />
 ```
 
-`pieza` la abre con esa ficha; `recorrido`, contando ese proceso. Cada pieza tiene su dirección: `/laminas/lam-linea-de-cache/#indice`.
+`pieza` la abre con esa pieza elegida; `recorrido`, contando ese proceso. Cada pieza tiene su dirección: `/laminas/lam-linea-de-cache/#indice`.
 
 Un capítulo puede nombrar una lámina antes de que esté hecha:
 
@@ -65,9 +65,31 @@ Contesta a esto en un papel. Si algo no sale, falta leer.
 | `porQue` | Qué problema obligó a inventarla |
 | `sinElla` | Qué deja de funcionar, o cuánto empeora. Obligatorio si otra pieza la necesita |
 | `detalle` | Lo demás que merece la pena, un párrafo por entrada |
+| `casos` | Qué ocurre en cada situación: está llena, falta el dato, el acceso cruza dos líneas |
 | `cifras` | Cada número con su clase de verdad, su matiz («en Zen 4», «con páginas de 4 KiB») y su cita |
 | `termino`, `capitulo`, `hito` | Dónde se define, dónde se explica a fondo y cuándo apareció |
 | `abre` | La lámina que la enseña por dentro. Si las dos dicen cuánto miden en `metros`, la de dentro no puede ser mayor |
+
+### Casos
+
+Una pieza se entiende cuando se sabe qué hace en cada situación. Cada caso dice cuándo se da y qué pasa entonces:
+
+```ts
+casos: [
+  {
+    cuando: 'La fila ya estaba abierta',
+    pasa: 'El primer dato sale en 13,75 ns.',
+    cita: guia('§2.2, p. 3'),
+    recorrido: 'leer-de-la-fila-abierta',
+  },
+],
+```
+
+`recorrido` es opcional. Nombra uno de los recorridos de la lámina, y entonces el lector toca el caso y lo ve ocurrir. Pon los casos normales y también los raros: qué pasa cuando no cabe, cuando llega tarde o cuando no hay.
+
+### Lo que se lee de ella
+
+Con esos campos se compone lo que el lector ve al llegar a la pieza, en este orden: qué es, por qué está, qué ocurre en cada caso, con qué está unida, sus cifras y qué pasaría si faltara. Lo hace `relatoDe`, en `src/domain/anatomia/relato.ts`. Si una pieza pide que se cuente mejor, se le escribe un relato a mano y sustituye al compuesto. Sus marcas están explicadas en ese archivo.
 
 ### Cantidades
 
@@ -101,7 +123,7 @@ Las direcciones de memoria van en hexadecimal y entre comillas: `desde: '0x7ffff
 }
 ```
 
-Hay dieciséis verbos y están en `src/domain/anatomia/relacion.ts`. Cada uno se lee desde los dos lados: «entrega datos a» y «recibe datos de». La `explicacion` dice qué viaja o qué se rompe; repetir el verbo no explica nada. Si en tu materia hay un nombre más preciso, como *synchronizes-with*, va en `matices`.
+Hay dieciséis verbos y están en `src/domain/anatomia/relacion.ts`. Cada uno se lee desde los dos lados: «entrega datos a» y «recibe datos de». La `explicacion` dice qué viaja o qué se rompe. Repetir el verbo no explica nada. Si en tu materia hay un nombre más preciso, como *synchronizes-with*, va en `matices`.
 
 `necesita` tiene efectos. Cuando el lector quita una pieza, cae todo lo que la necesita, y lo que necesitaba a eso. Una caché que falta no estropea nada: el programa va más lento. Eso se cuenta en `sinElla`, sin `necesita`. Si algo aguanta mientras queden dos de tres, díselo con `quorum: { grupo: 'réplicas', minimo: 2 }` en cada una de las tres relaciones.
 
@@ -139,6 +161,7 @@ La construcción se para, y dice por qué, si:
 - una cabida no es un número entero o no dice de qué;
 - un trozo se sale del de su madre, o pisa el de una hermana en la misma regla;
 - no hay recorridos, o alguno pasa por una pieza que no existe;
+- un caso está repetido, a medio escribir o pide un recorrido que no existe;
 - `abre` lleva a una lámina que no existe, que es mayor o que acaba volviendo a esta.
 
 Con dibujo se comprueba además que estén todas las piezas, que cada una esté dentro de su madre y que ningún rótulo pise a otro. Luego `pruebas/navegador/laminas.navegador.ts` abre la lámina en Chrome, elige cada pieza, entra en cada una y da cada paso, en seis anchos y en los dos temas.
@@ -147,7 +170,7 @@ Con dibujo se comprueba además que estén todas las piezas, que cada una esté 
 
 El más grave es una cifra sin fuente. Si no está en la biblioteca, no se pone, y `omite` dice que no se sabe. Le sigue la cita que no dice eso: quien vaya a ese apartado y a esa página tiene que encontrar allí el número.
 
-Mezclar modelos también engaña. «Un núcleo moderno» no tiene 320 entradas de nada; las tiene el de Zen 4. Escoge uno y nómbralo.
+Mezclar modelos también engaña. «Un núcleo moderno» no tiene 320 entradas de nada. Las tiene el de Zen 4. Escoge uno y nómbralo.
 
 Si una pieza no sale en ningún recorrido ni en ninguna relación, sobra o falta contar para qué está. Y si `queEs` suena a índice de manual, léelo en voz alta e imagina que se lo cuentas a alguien que no sabe del tema.
 
@@ -156,9 +179,9 @@ Si una pieza no sale en ningún recorrido ni en ninguna relación, sobra o falta
 El que se imprime y se ve sin JavaScript está en `dibujo.tsx` y se compone con `src/ui/dibujo/primitivas.tsx`:
 
 - `<Lienzo ancho alto titulo descripcion>` fija las medidas y lo que oye quien no ve el dibujo.
-- `<Bloque pieza x y ancho alto rotulo detalle>` es una caja. Lo que va dentro se coloca respecto a ella, y con `pieza` se une a su ficha.
+- `<Bloque pieza x y ancho alto rotulo detalle>` es una caja. Lo que va dentro se coloca respecto a ella, y con `pieza` se une a su texto.
 - `<Celdas>`, `<Bus>`, `<Flecha>`, `<Cota>`, `<Rotulo>` y `<Capa>` son las rejillas, los caminos con su anchura, los trazos, las medidas y las notas.
 
-Los vínculos los traza el programa al construir, y rodea con ellos las piezas y los rótulos. Deja 20 unidades libres entre las que se unen. Los colores y los tamaños de letra salen de los tokens. Si un rótulo no cabe, ensancha su bloque o lleva el detalle a la ficha.
+Los vínculos los traza el programa al construir, y rodea con ellos las piezas y los rótulos. Deja 20 unidades libres entre las que se unen. Los colores y los tamaños de letra salen de los tokens. Si un rótulo no cabe, ensancha su bloque o lleva el detalle a su texto.
 
 Quien dibuje de otra manera, por ejemplo en un lienzo, tiene en `src/ui/anatomia/dibujante.ts` lo que el controlador le va a pedir, y en `src/ui/anatomia/_pruebas/lienzo.ts` el ejemplo más corto que lo cumple.

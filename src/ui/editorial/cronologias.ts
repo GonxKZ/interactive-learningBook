@@ -1,0 +1,145 @@
+/**
+ * Lo que `<Cronologia>` sabe antes de dibujarse: los hitos que se le piden, puestos a escala, los hilos que
+ * van de causa a efecto según el grafo de la historia y cuánto más pasó en esos años.
+ */
+import { indexarHistoria } from '#dominio/hipergrafo/consultas.ts';
+import type { HistoriaIndexada } from '#dominio/hipergrafo/consultas.ts';
+import { MOMENTOS } from '#dominio/hipergrafo/hipergrafo.ts';
+import type { Hipergrafo, Hito, Momento } from '#dominio/hipergrafo/hipergrafo.ts';
+import { esperado } from './alcance.ts';
+import type { Alcance } from './alcance.ts';
+
+/** Un año en la escala: 0 es donde empieza la tira y 1, donde acaba. */
+export interface Anio {
+  readonly anio: number;
+  readonly x: number;
+}
+export interface Marca extends Anio {
+  /** `null` si solo se sabe el año con el que se sitúa. */
+  readonly momento: Momento | null;
+}
+/** Un trozo del hilo que une una causa con su efecto, dentro de una fila. */
+export interface Hilo {
+  readonly desde: number;
+  readonly hasta: number;
+  readonly tramo: 'sale' | 'pasa' | 'llega';
+}
+export interface Fila {
+  readonly hito: Hito;
+  readonly marcas: readonly Marca[];
+  readonly hilos: readonly Hilo[];
+}
+export interface Cronologia {
+  readonly desde: number;
+  readonly hasta: number;
+  /** Los años redondos que se escriben arriba. */
+  readonly anios: readonly Anio[];
+  readonly filas: readonly Fila[];
+  /** Lo demás que pasó en esos años, año por año. */
+  readonly otros: readonly (Anio & { readonly hitos: readonly Hito[] })[];
+}
+
+const PASOS = [1, 2, 5, 10, 20, 50, 100] as const;
+const ANIOS_ESCRITOS = 5;
+
+/** De qué año a qué año va la tira y qué años redondos se escriben en ella. */
+export function escalaDeAnios(
+  primero: number,
+  ultimo: number,
+): { readonly desde: number; readonly hasta: number; readonly redondos: readonly number[] } {
+  const [desde, hasta] = primero === ultimo ? [primero - 1, ultimo + 1] : [primero, ultimo];
+  const escritos = PASOS.map((paso) => {
+    const inicial = Math.ceil(desde / paso) * paso;
+    return Array.from({ length: Math.floor((hasta - inicial) / paso) + 1 }, (_, i) => inicial + i * paso);
+  });
+  return { desde, hasta, redondos: escritos.find(({ length }) => length <= ANIOS_ESCRITOS) ?? [] };
+}
+
+export function componerCronologia(pedidos: readonly Hito[], historia: HistoriaIndexada): Cronologia {
+  const hitos = [...new Set(pedidos)].sort((a, b) => historia.posicion(a.id) - historia.posicion(b.id));
+  const fechados = hitos.map((hito) => {
+    const fechas = MOMENTOS.flatMap((momento) => {
+      const fecha = hito.fechas[momento];
+      return fecha === undefined ? [] : [{ momento, anio: fecha.anio }];
+    });
+    return { hito, fechas: fechas.length > 0 ? fechas : [{ momento: null, anio: hito.anio }] };
+  });
+  const todos = fechados.flatMap(({ fechas }) => fechas.map(({ anio }) => anio));
+  const { desde, hasta, redondos } = escalaDeAnios(Math.min(...todos), Math.max(...todos));
+  const x = (anio: number): number => (anio - desde) / (hasta - desde);
+  /** De dónde salen y adónde llegan sus hilos: de la marca más cercana al año con el que se sitúa. */
+  const sitios = fechados.map(({ hito, fechas }) => {
+    const lejos = ({ anio }: { readonly anio: number }): number => Math.abs(anio - hito.anio);
+    return x(fechas.reduce((mejor, otra) => (lejos(otra) < lejos(mejor) ? otra : mejor)).anio);
+  });
+
+  const lugares = new Map(hitos.map((hito, lugar) => [hito.id, lugar]));
+  const causas = hitos.flatMap((hito, efecto) =>
+    [...new Set(historia.llegan(hito.id).map((vinculo) => vinculo.desde.id))].flatMap((id) => {
+      const causa = lugares.get(id);
+      return causa === undefined || causa >= efecto ? [] : [{ causa, efecto }];
+    }),
+  );
+  const filas = fechados.map(({ hito, fechas }, lugar): Fila => {
+    const hilos = causas.flatMap(({ causa, efecto }): readonly Hilo[] => {
+      const recto = sitios[causa] ?? 0;
+      if (lugar < causa || lugar > efecto) return [];
+      if (lugar === efecto) return [{ desde: recto, hasta: sitios[efecto] ?? recto, tramo: 'llega' }];
+      return [{ desde: recto, hasta: recto, tramo: lugar === causa ? 'sale' : 'pasa' }];
+    });
+    return {
+      hito,
+      marcas: fechas.map((fecha) => ({ ...fecha, x: x(fecha.anio) })),
+      hilos: sinRepetir(hilos),
+    };
+  });
+
+  const demas = historia.hitos.filter(({ id, anio }) => !lugares.has(id) && anio >= desde && anio <= hasta);
+  return {
+    desde,
+    hasta,
+    anios: redondos.map((anio) => ({ anio, x: x(anio) })),
+    filas,
+    otros: [...new Set(demas.map(({ anio }) => anio))].map((anio) => ({
+      anio,
+      x: x(anio),
+      hitos: demas.filter((otro) => otro.anio === anio),
+    })),
+  };
+}
+
+/** Dos hilos que salen del mismo hito bajan por el mismo sitio: se dibuja uno. */
+const sinRepetir = (hilos: readonly Hilo[]): readonly Hilo[] => [
+  ...new Map(hilos.map((hilo) => [`${hilo.desde} ${hilo.hasta} ${hilo.tramo}`, hilo])).values(),
+];
+
+const historias = new WeakMap<Hipergrafo, HistoriaIndexada>();
+function historiaDe(grafo: Hipergrafo): HistoriaIndexada {
+  const hecha = historias.get(grafo) ?? indexarHistoria(grafo);
+  historias.set(grafo, hecha);
+  return hecha;
+}
+
+/** La cronología de estos hitos. `null` si no queda ninguno que exista. */
+export function prepararCronologia(alcance: Alcance, ids: readonly string[]): Cronologia | null {
+  const historia = historiaDe(alcance.libro.biblioteca.hipergrafo);
+  const anotar = (valor: string, problema: string, que: string): void => {
+    alcance.anotar({ componente: 'Cronologia', atributo: 'hitos', valor, problema, esperado: que });
+  };
+  if (ids.length === 0) {
+    anotar('', 'no tiene ningún hito', 'Se esperaban dos o más, como «ms-1960-algol60-bnf-blocks».');
+  }
+  const vistos = new Set<string>();
+  const hitos = ids.flatMap((id) => {
+    const hito = historia.hito(id);
+    if (vistos.has(id)) anotar(id, 'ese hito está dos veces', 'Se esperaba una sola vez.');
+    vistos.add(id);
+    if (hito !== null) return [hito];
+    const existentes = historia.hitos.map((uno) => uno.id);
+    anotar(id, `no hay ningún hito «${id}»`, esperado('el identificador de un hito', id, existentes));
+    return [];
+  });
+  if (hitos.length === 0) return null;
+  const cronologia = componerCronologia(hitos, historia);
+  return cronologia;
+}

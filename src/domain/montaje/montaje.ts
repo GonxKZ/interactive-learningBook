@@ -36,6 +36,8 @@ interface DeSolido {
   readonly id: string;
   /** Pieza de la anatomía a la que pertenece. Varios sólidos pueden ser la misma pieza. */
   readonly pieza?: IdPieza;
+  /** Cuál de ellas, si hay varias iguales: el chip 4 de ocho. Se señala como `chip#4`, y todo lo suyo, como `#4`. */
+  readonly ejemplar?: string;
   readonly en: V3;
   readonly material: Material;
   /** Grados alrededor de x, de y y de z, en ese orden, sobre el centro de la base. */
@@ -44,6 +46,10 @@ interface DeSolido {
   readonly tono?: number;
   /** Radio del canto. Sin él, un 4 % del lado menor: el canto es lo que recoge la luz. */
   readonly canto?: number;
+  /** Píxeles que mide como poco, por lejos que esté. Para lo que no hay que perder de vista al bajar. */
+  readonly minimo?: number;
+  /** No es la cosa, sino una señal de dónde está. Con `minimo`: se apaga cuando la cosa ya se ve de su tamaño. */
+  readonly senal?: boolean;
   /** De 0 a 1: cuánto dato lleva encima. Es la única luz propia del libro. */
   readonly luz?: number;
   /** Hacia dónde se aparta en el despiece. Sin él se queda en su sitio (véase `despiezar`). */
@@ -101,18 +107,37 @@ export interface Copias {
   readonly menos?: V3;
 }
 
+export interface Pliegue {
+  /** Dos puntos distintos de la recta. Mirando de uno a otro, gira lo que queda a la izquierda. */
+  readonly de: readonly [x: number, z: number];
+  readonly a: readonly [x: number, z: number];
+  /** De −180 a 180. Con más, el papel atravesaría la mesa. */
+  readonly grados: number;
+  /**
+   * Lo que ocupa el doblez en el plano, en grosores del papel; 5 si no se dice. Al enrollar una hoja sobre sí misma, el
+   * doblez de dentro tiene que ser más estrecho que el de fuera: en una carta en tres, 5 el primero y 2,5 el segundo.
+   */
+  readonly ancho?: number;
+}
+
 /** Un recorte de papel en su plano (x, z), con sus pliegues. */
 export interface Hoja {
   /** Contorno cerrado, en el sentido de las agujas del reloj. */
   readonly contorno: readonly (readonly [x: number, z: number])[];
+  /** Ventanas. No pueden tocarse entre ellas ni llegar al borde: dos con un lado común se escriben como una sola. */
   readonly huecos?: readonly (readonly (readonly [x: number, z: number])[])[];
-  /** Por cada recta, cuántos grados gira lo que queda a su izquierda. Se doblan por orden. */
-  readonly pliegues?: readonly {
-    readonly de: readonly [x: number, z: number];
-    readonly a: readonly [x: number, z: number];
-    readonly grados: number;
-  }[];
-  /** Se doblan con la hoja. En coordenadas de la hoja. */
+  /**
+   * Se escriben desde el paño que se queda en la mesa hacia fuera: cada uno levanta lo que tiene a su izquierda con los
+   * pliegues que ya haya allí. Al revés, el papel se estira.
+   *
+   * Un pliegue es una recta entera, aunque se dé con dos puntos, y ocupa una franja de `ancho`. Donde dos franjas se
+   * pisan el papel también se estira. Por eso en una caja se quita de cada esquina de la base un cuadradito de medio
+   * `ancho` por cada lado, tanto de la base como de las paredes.
+   *
+   * `defectosDeHoja` dice si una hoja incumple algo de esto, y dónde.
+   */
+  readonly pliegues?: readonly Pliegue[];
+  /** Cada texto va entero con el paño en el que cae su centro, así que no puede cruzar un pliegue. */
   readonly impresos?: readonly Impreso[];
 }
 
@@ -130,6 +155,8 @@ export interface Corte {
   readonly pasaPor: V3;
   /** Recorrido a un lado y a otro de ese eje. */
   readonly recorrido: number;
+  /** Lo que hay del eje al borde de la pieza, si es más que el recorrido. Sin él, al empezar a cortar da un salto. */
+  readonly borde?: number;
   /** Dónde está de partida: 0 no quita nada, 0,5 pasa por el eje, 1 lo quita todo. */
   readonly parte: number;
   /** Grados que ha tomado al llegar al interior. */
@@ -159,8 +186,11 @@ export interface Montaje {
 
 export interface Interior {
   readonly pieza: IdPieza;
+  readonly ejemplar?: string;
   /** Dónde cae el origen del interior, en unidades de fuera. */
   readonly en: V3;
+  /** El sólido de fuera al que releva: el motor deja de pintarlo, porque en su sitio está esto. */
+  readonly releva?: string;
   /** Grados que hay que girarlo para encajarlo, como en `Solido.giro`. */
   readonly giro?: V3;
   readonly montaje: Montaje;

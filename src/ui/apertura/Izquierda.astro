@@ -1,0 +1,36 @@
+---
+/** La página izquierda del primer pliego: el título, de qué va el libro y la letra pequeña. */
+import Plancha from './Plancha.astro';
+
+interface Props {
+  /** La que lleva pegada la tapa mientras se abre. Es la misma página, repetida para que se vea girar. */
+  readonly copia?: boolean;
+}
+const { copia = false } = Astro.props;
+const Titulo = copia ? 'p' : 'h1';
+---
+
+<section class="pliego" data-a-sangre data-lado="izquierda">
+  <div class="pliego__lamina" aria-hidden="true">
+    <Plancha lado="izquierda" />
+  </div>
+  <header class="pliego__titulo">
+    <Titulo class="pliego__nombre">Estratos</Titulo>
+    <p class="pliego__lema">Del silicio a la GPU</p>
+    <p class="pliego__entrada">
+      Alguien ha escrito una línea de C y le falta una tecla. Debajo de esa tecla hay un cable, una placa,
+      ocho chips y, en el fondo, un puñado de electrones que son la letra H. Este libro baja hasta ellos y
+      vuelve a subir, capa a capa.
+    </p>
+  </header>
+  <div class="pliego__pie letra-pequena">
+    <p>
+      Los chips tardan 32,5 milmillonésimas de segundo en dar 64 letras. Para leerlas, 65&#8239;536
+      condensadores pierden lo que guardaban, y lo recuperan.
+    </p>
+    <p>
+      Los ocho bits de la H se han dibujado juntos, y la luz, más ancha de lo que es. A la vuelta de la hoja
+      está todo lo que se ha cambiado para poder verlo.
+    </p>
+  </div>
+</section>

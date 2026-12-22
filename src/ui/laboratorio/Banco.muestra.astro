@@ -1,0 +1,11 @@
+---
+/** El banco con todo lo que ofrece: una pregunta con alternativas, dos historias a la vez y ajustes. */
+import Mesa from './Mesa.astro';
+---
+
+<section aria-labelledby="muestra-banco">
+  <h2 id="muestra-banco">El banco de las simulaciones</h2>
+  <Mesa mesa="ins-muestra" escena="elige-el-orden" />
+  <Mesa mesa="ins-muestra" escena="con-y-sin" />
+  <Mesa mesa="ins-muestra" escena="elige-el-orden" escenas={['elige-el-orden', 'con-y-sin', 'libre']} />
+</section>

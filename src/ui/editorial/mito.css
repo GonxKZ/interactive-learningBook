@@ -1,0 +1,165 @@
+/*
+ * Los mitos y las tiras de papel: en una va escrita la creencia y en otra, bajo la solapa, lo que es cierto.
+ * La apuesta está en apuesta.css. Arriba, la forma; abajo, la tinta y el papel.
+ */
+@layer componentes {
+  /* — Forma: la tira ———————————————————————————————————————————————————————— */
+  .ed-tira {
+    position: relative;
+    box-sizing: border-box;
+    width: fit-content;
+    /* Al rasgarse, los pedazos se apartan unos píxeles por los lados y por abajo. */
+    max-width: calc(100% - var(--e1) - var(--e3));
+    margin: var(--e2) var(--e3) var(--e5) var(--e1);
+    break-inside: avoid;
+  }
+  .ed-tira-frase {
+    margin: 0;
+    padding: 0.7em 0.9em;
+    font: 400 1.3em / 1.3 var(--letra-prosa);
+    text-align: start;
+    text-indent: 0;
+    /* Se rasga entre dos palabras: ninguna puede ir partida en dos líneas. */
+    hyphens: none;
+    text-wrap: pretty;
+  }
+  .ed-tira-palabra {
+    display: inline-block;
+    text-indent: 0;
+  }
+  .ed-tira-papel {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .ed-tira[data-rota] .ed-tira-frase {
+    position: relative;
+  }
+  .ed-tira-fibra {
+    fill: none;
+    stroke-width: 2.5px;
+    stroke-linejoin: round;
+  }
+
+  /* — Forma: el mito ———————————————————————————————————————————————————————— */
+  ed-mito {
+    display: block;
+    margin-block: var(--e6);
+  }
+  .ed-mito > * {
+    margin-block: 0 var(--e4);
+  }
+  .ed-mito p {
+    text-indent: 0;
+  }
+  /* Un programa corto se lee entero en una página. */
+  .ed-mito figure {
+    break-inside: avoid;
+  }
+  .ed-mito > .ed-mito-rotulo {
+    margin-block-end: 0;
+    font: italic 1em / 1.4 var(--letra-prosa);
+    break-after: avoid;
+  }
+  .ed-mito-rotulo a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+  .ed-mito-rotulo a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  /* Cada opción y lo que hay detrás de ella, seguido, como en un glosario. */
+  .ed-mito-razones {
+    margin-block: var(--e4);
+  }
+  .ed-mito-razones > div {
+    position: relative;
+  }
+  .ed-mito-razones > div + div {
+    margin-block-start: var(--e2);
+  }
+  .ed-mito-razones :is(dt, dd) {
+    display: inline;
+    margin: 0;
+  }
+  .ed-mito-razones dt {
+    margin-inline-end: 0.35em;
+    font-weight: var(--peso-fuerte);
+  }
+  /* Una raya a lápiz al lado de la que ha marcado el lector. */
+  .ed-mito-razones > [data-elegida]::before {
+    content: '';
+    position: absolute;
+    inset-block: 0.3em;
+    inset-inline-start: -0.45rem;
+    width: 0.4rem;
+    border: solid;
+    border-width: 0 0 0 2px;
+    border-start-start-radius: 40% 6px;
+    border-end-start-radius: 30% 9px;
+  }
+
+  /* — Tinta y papel —————————————————————————————————————————————————————————— */
+  .ed-tira {
+    --sombra-de-tira: light-dark(oklch(0.3 0.03 80 / 0.2), oklch(0 0 0 / 0.65));
+
+    background: var(--papel-elevado);
+    border-radius: 1px;
+    box-shadow:
+      0 0 0 1px light-dark(oklch(0.3 0.03 80 / 0.07), oklch(1 0 0 / 0.06)),
+      0 1px 2px var(--sombra-de-tira),
+      0 0.5rem 0.9rem -0.55rem var(--sombra-de-tira);
+  }
+  .ed-tira[data-rota] {
+    background: none;
+    box-shadow: none;
+  }
+  .ed-tira-pedazo {
+    filter: drop-shadow(0 1px 1px var(--sombra-de-tira)) drop-shadow(0 5px 6px var(--sombra-de-tira));
+  }
+  .ed-tira-cara {
+    fill: var(--papel-elevado);
+  }
+  /* El papel roto enseña la fibra de dentro, más clara o más gris que la cara. */
+  .ed-tira-fibra {
+    stroke: light-dark(oklch(1 0 0), oklch(0.36 0.01 265));
+  }
+  .ed-tira-frase {
+    color: var(--tinta);
+  }
+  .ed-tira[data-rota] .ed-tira-frase {
+    color: var(--tinta-secundaria);
+  }
+  /* Lo cierto va en la tinta del volumen. */
+  .ed-desenlace .ed-tira-frase {
+    color: var(--acento);
+  }
+  .ed-mito-razones > [data-elegida]::before {
+    border-color: var(--grafito);
+  }
+  .ed-mito-rotulo a {
+    color: var(--acento);
+  }
+  .ed-mito-rotulo a:focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+
+  @media print {
+    .ed-tira {
+      border: var(--trazo) solid var(--linea-firme);
+      box-shadow: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .ed-tira:not([data-rota]) {
+      border: var(--trazo) solid CanvasText;
+    }
+  }
+}

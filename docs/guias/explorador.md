@@ -1,12 +1,12 @@
 # El explorador de la biblioteca
 
-El explorador es la página `/biblioteca/`: todas las obras en una lista, con filtros que se combinan, búsqueda mientras se escribe y una gráfica de los noventa años en que se publicaron. Esta guía explica tanto la parte lógica (cómo se prepara el catálogo, cómo se filtra y qué se guarda en la dirección) como las páginas construidas (`/biblioteca/`, `/biblioteca/<obra>/` y `/biblioteca/carpetas/<carpeta>/`). El código de aplicación está en `src/application/biblioteca/`, los componentes en `src/ui/biblioteca/`, las páginas en `src/pages/biblioteca/` y las medidas en `pruebas/explorador/` y `pruebas/navegador/explorador/`.
+El explorador es la página `/biblioteca/`: un mapa con todas las obras, que cuenta quién respondió a quién, y debajo la lista, con filtros que se combinan y búsqueda mientras se escribe. Esta guía explica tanto la parte lógica (cómo se prepara el catálogo, cómo se filtra y qué se guarda en la dirección) como las páginas construidas (`/biblioteca/`, `/biblioteca/<obra>/` y `/biblioteca/carpetas/<carpeta>/`). El código de aplicación está en `src/application/biblioteca/`, los componentes en `src/ui/biblioteca/`, las páginas en `src/pages/biblioteca/` y las medidas en `pruebas/explorador/` y `pruebas/navegador/explorador/`.
 
 ## Del catálogo a la lista
 
 El trabajo se reparte en tres momentos, para que el navegador haga lo mínimo:
 
-1. **Al construir el sitio**, `compactar(biblioteca)` reduce el catálogo a un JSON con lo que hace falta para filtrar y pintar cada fila: identificador, título, autores y años de cada obra, y las obras de cada opción de cada faceta. Nada más: el resumen, la licencia completa o los requisitos están en la página de cada obra.
+1. **Al construir el sitio**, `compactar(biblioteca, plan)` reduce el catálogo a un JSON con lo que hace falta para filtrar y pintar cada fila: identificador, título, autores y años de cada obra, y las obras de cada opción de cada faceta. Nada más: el resumen, la licencia completa o los requisitos están en la página de cada obra.
 2. **Al recibir ese JSON**, `indexar(compacto)` prepara el índice: el texto de cada obra ya plegado para buscar, un conjunto de bits por opción, otro por año acumulado y las obras colocadas en cada orden. Con el catálogo real tarda unos 9 ms y se hace una vez.
 3. **Con cada cambio del lector**, `explorar(indice, filtro)` cruza conjuntos y cuenta. No vuelve a mirar las obras una a una salvo para buscar texto.
 
@@ -28,11 +28,11 @@ Las copias siguen teniendo su página, `/biblioteca/<id-de-la-copia>/`, porque o
 
 ## El año de una obra
 
-Los filtros, la gráfica y el orden por años usan el **año en que se publicó por primera vez** (`anioOriginal`), que es lo que cuenta para la historia: «The Art of Computer Programming» empezó a publicarse en 1968, aunque la biblioteca lo guarde en su edición de 2022. Cuando la edición guardada es de otro año, la fila lo dice aparte.
+Los filtros, el mapa y el orden por años usan el **año en que se publicó por primera vez** (`anioOriginal`), que es lo que cuenta para la historia: «The Art of Computer Programming» empezó a publicarse en 1968, aunque la biblioteca lo guarde en su edición de 2022. Cuando la edición guardada es de otro año, la fila lo dice aparte.
 
 ## Facetas
 
-Hay siete: carpeta, tipo, nivel, acceso, licencia, tema y ruta. **Dentro de una faceta basta con cumplir una de las opciones elegidas; entre facetas hay que cumplirlas todas.** Si se marcan «Artículo» y «Libro» y la carpeta 12, salen los artículos y los libros de la carpeta 12. A eso se suman las palabras buscadas y el intervalo de años.
+Hay ocho: carpeta, tipo, nivel, acceso, licencia, tema, ruta y capítulo. **Dentro de una faceta basta con cumplir una de las opciones elegidas; entre facetas hay que cumplirlas todas.** Si se marcan «Artículo» y «Libro» y la carpeta 12, salen los artículos y los libros de la carpeta 12. A eso se suman las palabras buscadas y el intervalo de años.
 
 Solo se ofrecen opciones que tienen alguna obra, y siempre en el mismo orden:
 
@@ -45,7 +45,9 @@ Solo se ofrecen opciones que tienen alguna obra, y siempre en el mismo orden:
 | licencia | propia: `mit`, `cc-by`, `permiso-del-autor`… | de la más libre a la más cerrada | en castellano (`nombres.ts`) |
 | tema | el identificador sin `he-`: `concurrency-and-memory-models` | el del hipergrafo | el título del tema |
 | ruta | el número: `5` | el del hipergrafo | el título sin «Ruta 5 —» delante |
+| capítulo | el identificador del capítulo: `tlb` | el del plan | la pregunta que responde |
 
+Las obras de un capítulo son sus fuentes y las lecturas que propone. No tiene lista de casillas: son 292, y se eligen con el buscador de preguntas del mapa.
 Una familia de licencias que `nombres.ts` no conoce se enseña tal cual, al final, con una clave hecha de sus letras.
 
 ## Cuántas quedarían
@@ -61,7 +63,43 @@ Cada `Recuento` trae también `con`, las obras de la opción que cumplen el rest
 
 Cuando no queda ninguna obra, `sinCadaCondicion` dice cuántas volverían al quitar cada condición (el texto, cada faceta, los años), para que la página proponga la salida más útil en vez de un «sin resultados».
 
-La gráfica dibuja `porAnio`: lo que cumple todo **menos los años**. Así, mientras el lector arrastra sobre la gráfica, sigue viendo lo que hay fuera del intervalo elegido. `indice.totalPorAnio` es la biblioteca entera, para el fondo.
+## El mapa
+
+Cada obra es una hoja y cada año, una fila: 2026 arriba y 1936 abajo. Todo lo que decide el mapa está en `src/application/biblioteca/mapa/`, sin navegador:
+
+| Módulo | Qué decide |
+|---|---|
+| `disposicion.ts` | Dónde va cada hoja, qué obra hay bajo el puntero o el dedo y a cuál se llega con cada flecha |
+| `respuestas.ts` | Qué momentos de la historia hay, cuál respondió a cuál y cuál solo va detrás |
+| `hilo.ts` | La cadena de respuestas que pasa por una obra |
+| `ficha.ts` | Lo que se cuenta de una obra, de una pregunta o de una selección |
+| `arcos.ts` | Las curvas |
+| `alinear.ts` | A qué altura va cada paso para quedar junto a su año sin pisar al anterior |
+| `datos.ts`, `leer-datos.ts` | El JSON que se manda al navegador y su comprobación al llegar |
+
+En cada fila, las obras de silicio van en el centro y las demás capas las envuelven, hasta la GPU. La fila más ancha es 2014, y lo es porque dos libros están guardados capítulo a capítulo: *Operating Systems: Three Easy Pieces* y *Game Programming Patterns*. La página lo dice.
+
+Junto al nombre de cada capa va cuántas obras quedan al pulsarla, como en las casillas. Son algunas más que sus hojas (en Silicio, 146 y 143): una obra con copias está en las carpetas de todas, pero su hoja va en la capa del original.
+
+### Responder y suceder
+
+El grafo une unos hitos con otros mediante 224 aristas, y casi todas llevan el mismo tipo, `problem_to_solution`. Por dentro son cosas distintas:
+
+- **54 son respuestas** (`e-042` a `e-095`). Las escribió una persona y cuentan qué quedaba por resolver y cómo se resolvió, o de dónde salió la idea. En el mapa van con línea continua. Su texto para el lector está en `datos/textos/respuestas.json`.
+- **158 son sucesiones** (`e-121` a `e-278`). Unen cada hito con el siguiente de su mismo arco por orden de años, y su texto lo compuso un programa con el límite de uno y el mecanismo del otro. Van con puntos, por el lado contrario, y la leyenda y la ficha dicen que ir detrás no es responder. De algunos momentos la biblioteca no tiene ninguna obra de su año: van en un aro, fuera de las hojas de ese año. Las sucesiones entre años vecinos quedan bajo las hojas; al elegir una de sus obras, se dibujan por encima.
+- **12 no se dibujan** (`e-096` a `e-107`): comparan lenguajes o unen memoria y hardware, sin decir que una cosa llevara a la otra.
+
+Para distinguirlas no se mira el identificador: una arista es sucesión si su texto es exactamente el que saldría de `componer`. Si alguien reescribe una a mano, pasa a pedir su texto en `respuestas.json`. `pruebas/explorador/mapa-real.prueba.ts` comprueba las tres cuentas con la biblioteca de verdad y que a cada respuesta le corresponde un texto.
+
+### Cómo se recorre
+
+- **Por época**: arrastrando por el eje de los años, tocando uno para quedarse con su década o con los dos mandos que hay para el teclado.
+- **Por problema**: escribiendo una pregunta del libro. Al pasar por cada resultado se encienden sus obras, y al elegirla se filtra la lista.
+- **Por parentesco**: tocando una obra. Sale el hilo de respuestas que pasa por ella, paso a paso, y los capítulos que la usan.
+
+Con el teclado, el mapa es un solo punto de parada: las flechas van de hoja en hoja y de año en año, Intro elige y Escape suelta.
+
+Las hojas se dibujan con un `path` por capa y no con 1753 elementos. Qué obra hay debajo del puntero se calcula con la disposición. Con el dedo vale la más cercana a donde se posó, y su nota sigue a la vista al levantarlo: en un teléfono la ficha queda debajo del mapa.
 
 ## Búsqueda
 
@@ -69,7 +107,7 @@ Se busca en el título, los autores, el año de primera publicación y el de la 
 
 ## Órdenes
 
-- `anio`, el de partida: de lo más antiguo a lo más reciente. Recorre la historia desde Turing y casa con la gráfica.
+- `anio`, el de partida: de lo más antiguo a lo más reciente. Recorre la historia desde Turing.
 - `anio-desc`: al revés.
 - `titulo`: alfabético en castellano, con los números en su orden («Ch. 9» antes que «Ch. 10»).
 - `lectura`: el orden recomendado (abajo).
@@ -95,6 +133,8 @@ El filtro entero vive en la dirección, para poder guardarlo, compartirlo y volv
 ```
 /biblioteca/?q=lamport+1978&carpeta=12,16&tipo=articulo&ruta=5&desde=1970&hasta=1990&orden=titulo
 ```
+
+La obra que se mira en el mapa va aparte, en `obra=<id>`, y no filtra la lista: `/biblioteca/?obra=lamport-1978-time-clocks`.
 
 - Los parámetros salen siempre en ese orden y solo si dicen algo: el filtro inicial es `/biblioteca/`.
 - Los valores de una faceta van separados por comas, en el orden de sus opciones. Un parámetro repetido se junta con el anterior, como lo envía un formulario con casillas (la versión sin JavaScript).
@@ -137,11 +177,12 @@ La búsqueda más cara que se ha encontrado a propósito, 78 palabras distintas 
 
 ## Las páginas de la biblioteca
 
-El sitio construye cuatro rutas a partir de `abrirBiblioteca()`:
+El sitio construye cinco rutas. Las que necesitan el mapa lo piden a `src/pages/biblioteca/_mapa.ts`, que lo prepara una sola vez:
 
-- `/biblioteca/`: dibuja al construir las siete facetas con sus recuentos, la gráfica de noventa años, las primeras 40 obras y el índice de las 17 carpetas. En pantallas estrechas el panel de filtros empieza plegado. Sin JavaScript, los enlaces a las 17 carpetas permiten recorrer toda la biblioteca.
+- `/biblioteca/`: dibuja al construir el mapa con un hilo ya contado (el de Shannon a Meltdown, que pasa por Tomasulo), siete facetas con sus recuentos, las primeras 40 obras y el índice de las 17 carpetas. En pantallas estrechas el panel de filtros empieza plegado. Sin JavaScript, los enlaces a las 17 carpetas permiten recorrer toda la biblioteca.
 - `/biblioteca/catalogo.json`: el índice compacto. El navegador no lo descarga al abrir `/biblioteca/` sin filtros; solo lo pide la primera vez que el lector busca, filtra, ordena, llega con parámetros en la dirección o se acerca al final de las 40 filas iniciales.
-- `/biblioteca/<obra>/`: la ficha de cada una de las 1838 obras publicables, con lista completa de autores, años, acceso legal y licencia, requisitos previos, obras relacionadas, momentos de la historia, temas, rutas y citas en el libro. Las obras comerciales llevan marca y aviso propio y nunca ofrecen botón de apertura local.
+- `/biblioteca/mapa.json`: los capítulos, los momentos, las respuestas y las sucesiones. Se pide al acercarse al mapa, y cuando algo elegido fuera de él tiene que verse encendido.
+- `/biblioteca/<obra>/`: la ficha de cada una de las 1838 obras publicables, con los capítulos que la usan, un enlace a su sitio en el mapa, lista completa de autores, años, acceso legal y licencia, requisitos previos, obras relacionadas, momentos de la historia, temas, rutas y citas en el libro. «Por qué abrirla» y «De qué trata» usan el marcado mínimo del libro (`*cursiva*` y código entre comillas invertidas) y se dibujan con `Marcado`; el título, los autores y la licencia no lo admiten. Las obras comerciales llevan marca y aviso propio y nunca ofrecen botón de apertura local.
 - `/biblioteca/carpetas/<carpeta>/`: las 17 carpetas publicables en orden de lectura, con puntos de entrada, dependencias y listado completo.
 
 Los hitos, los temas y las rutas tienen su página en la historia del libro. `src/ui/biblioteca/enlaces.ts` mira si esas páginas están en el sitio: mientras no estén, un tema y una ruta llevan a sus obras en el explorador (`?tema=…`, `?ruta=…&orden=lectura`) y un hito se queda en texto. Una prueba recorre las 1857 páginas y comprueba que ningún enlace interno se pierde.

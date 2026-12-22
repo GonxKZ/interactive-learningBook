@@ -1,0 +1,422 @@
+import { describe, expect, it } from 'vitest';
+import type { NodoDelCodigo } from '#dominio/evidencia/origenes.ts';
+import { leerArbol, lineasDelArbol, limpiarLinea } from './arbol.ts';
+import { queHace } from './capas.ts';
+import { leerDisposicion } from './disposicion.ts';
+import { leerIntermedia } from './intermedia.ts';
+import { basesDe, guionDeEnlace, leerListado, marcar, sinNumerar } from './listado.ts';
+import { contenidoDe, leerObjeto } from './objeto.ts';
+
+const DE_GCC = `	.file	"a.c"
+	.text
+.Ltext0:
+	.p2align 4
+	.globl	suma
+	.type	suma, @function
+suma:
+.LVL0:
+.LFB13:
+	.loc 1 8 31 view -0
+	.cfi_startproc
+	testl	%esi, %esi
+	jle	.L4
+.L3:
+	addl	(%rdi), %eax
+	jne	.L3
+#APP
+# 4 "a.c" 1
+	cli
+# 0 "" 2
+#NO_APP
+	ret
+.L4:
+	xorl	%eax, %eax
+	ret
+	.size	suma, .-suma
+	.section	.rodata.str1.1,"aMS",@progbits,1
+.LC0:
+	.string	"%d; .L9 # no\\n"
+	.section	.text.startup,"ax",@progbits
+	.globl	main
+main:
+	leaq	.LC0(%rip), %rdi
+	call	printf@PLT
+	.data
+	.type	tabla, @object
+tabla:
+	.long	1
+	.quad	.L3
+	.local	total
+	.comm	total,4,4
+	.section	.debug_info,"",@progbits
+.Ldebug_info0:
+	.long	0x1fe
+	.ident	"GCC"
+	.section	.note.GNU-stack,"",@progbits
+`;
+
+describe('el listado del compilador', () => {
+  const listado = leerListado(DE_GCC);
+
+  it('se queda con las instrucciones, los datos y las etiquetas que alguien usa', () => {
+    expect(listado.lineas.map(({ texto }) => texto)).toEqual([
+      'suma:',
+      '\ttestl\t%esi, %esi',
+      '\tjle\t.L4',
+      '.L3:',
+      '\taddl\t(%rdi), %eax',
+      '\tjne\t.L3',
+      '\tcli',
+      '\tret',
+      '.L4:',
+      '\txorl\t%eax, %eax',
+      '\tret',
+      '.LC0:',
+      '\t.string\t"%d; .L9 # no\\n"',
+      'main:',
+      '\tleaq\t.LC0(%rip), %rdi',
+      '\tcall\tprintf@PLT',
+      'tabla:',
+      '\t.long\t1',
+      '\t.quad\t.L3',
+      '\t.comm\ttotal,4,4',
+    ]);
+  });
+
+  it('sabe qué se define en cada línea y en qué sección', () => {
+    expect(listado.conCodigo).toEqual(['.text', '.text.startup']);
+    const definidas = listado.lineas.filter(({ simbolo }) => simbolo !== null);
+    expect(definidas.map(({ simbolo, seccion, clase }) => [simbolo, seccion, clase])).toEqual([
+      ['suma', '.text', 'etiqueta'],
+      ['.L3', '.text', 'etiqueta'],
+      ['.L4', '.text', 'etiqueta'],
+      ['.LC0', '.rodata.str1.1', 'etiqueta'],
+      ['main', '.text.startup', 'etiqueta'],
+      ['tabla', '.data', 'etiqueta'],
+      ['total', '.bss', 'dato'],
+    ]);
+  });
+
+  it('sabe qué sitio del código dice «.loc» para cada instrucción', () => {
+    const puntos = listado.lineas.map(({ punto }) => punto);
+    expect(puntos[1]).toEqual({ linea: 8, columna: 31 });
+    expect(puntos[7]).toEqual({ linea: 8, columna: 31 });
+    // Una etiqueta no es una instrucción, y en otra sección se empieza de nuevo.
+    expect(puntos[0]).toBeNull();
+    expect(puntos[14]).toBeNull();
+  });
+
+  it('marca cada instrucción sin tocar ninguna otra línea', () => {
+    const marcado = marcar(DE_GCC, listado).split('\n');
+    const marcas = marcado.filter((linea) => linea.startsWith('estratos_linea_'));
+    expect(marcas).toHaveLength(10);
+    expect(marcado.filter((linea) => !linea.startsWith('estratos_linea_')).join('\n')).toBe(DE_GCC);
+    expect(marcado[marcado.indexOf('\tcli') - 1]).toBe('estratos_linea_18:');
+  });
+
+  it('dos listados con otra numeración son el mismo', () => {
+    const otro = DE_GCC.replaceAll('.L3', '.L30').replaceAll('.LC0', '.LC7');
+    expect(sinNumerar(leerListado(otro))).toEqual(sinNumerar(listado));
+    expect(sinNumerar(leerListado(DE_GCC.replace('jne\t.L3', 'jne\t.L4')))).not.toEqual(sinNumerar(listado));
+  });
+
+  it('las secciones que se apilan y las que vuelven a la anterior', () => {
+    const { lineas } = leerListado(
+      ['\t.pushsection .init,"ax"', '\tnop', '\t.popsection', '\thlt', '\t.data', '\t.previous', '\tret'].join('\n'),
+    );
+    expect(lineas.map(({ seccion }) => seccion)).toEqual(['.init', '.text', '.text']);
+  });
+
+  it('un nombre entre comillas se guarda sin ellas', () => {
+    expect(leerListado('"a b":\n\tret').lineas[0]).toMatchObject({ simbolo: 'a b', texto: '"a b":' });
+  });
+
+  it('cada sección va a su sitio', () => {
+    expect([...basesDe(['.text', '.text.startup'])]).toEqual([
+      ['.text', 0x1000000],
+      ['.text.startup', 0x1100000],
+    ]);
+    expect(guionDeEnlace(['.text'])).toBe('SECTIONS {\n  ".text" 0x1000000 : { *(".text") }\n}\n');
+  });
+});
+
+describe('el objeto desensamblado', () => {
+  const lineas = leerObjeto(`
+a.o:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000000000 <suma>:
+   0:	f3 0f 1e fa          	endbr64
+   4:	c3                   	ret
+   5:	66 66 2e 0f 1f 84 00 00 00 00 00 	data16 cs nopw 0x0(%rax,%rax,1)
+
+Disassembly of section .text.startup:
+
+0000000000000000 <main>:
+   0:	e8 00 00 00 00       	call   5 <main+0x5>	1: R_X86_64_PLT32	puts-0x4
+			1: R_X86_64_PLT32	puts-0x4
+       8: d65f03c0     	ret
+	...
+`);
+
+  it('cada instrucción, con su sección, su dirección y sus bytes', () => {
+    expect(lineas.map(({ clase, seccion, direccion, bytes }) => [clase, seccion, direccion, bytes])).toEqual([
+      ['funcion', '.text', 0, ''],
+      ['instruccion', '.text', 0, 'f30f1efa'],
+      ['instruccion', '.text', 4, 'c3'],
+      ['instruccion', '.text', 5, '66662e0f1f840000000000'],
+      ['funcion', '.text.startup', 0, ''],
+      ['instruccion', '.text.startup', 0, 'e800000000'],
+      ['reubicacion', '.text.startup', 1, ''],
+      ['instruccion', '.text.startup', 8, 'd65f03c0'],
+    ]);
+    expect(lineas[4]?.simbolo).toBe('main');
+  });
+
+  it('el relleno entre funciones no cuenta al comparar', () => {
+    expect(lineas.filter(({ relleno }) => relleno).map(({ direccion }) => direccion)).toEqual([5]);
+    expect(contenidoDe(lineas)).toEqual([
+      '.text+0 f30f1efa',
+      '.text+4 c3',
+      '.text.startup+0 e800000000',
+      '.text.startup+8 d65f03c0',
+    ]);
+  });
+});
+
+describe('el LLVM IR', () => {
+  const lineas = leerIntermedia(`; ModuleID = 'a.c'
+source_filename = "a.c"
+target triple = "x86_64-pc-linux-gnu"
+
+%struct.nodo = type { i32, ptr }
+
+@total = global i32 0, align 4, !dbg !0
+@.str = private unnamed_addr constant [9 x i8] c"!dbg !7 #1", align 1
+
+; Function Attrs: nounwind
+define dso_local i32 @suma(ptr noundef %v) local_unnamed_addr #0 !dbg !10 {
+entry:
+    #dbg_value(ptr %v, !16, !DIExpression(), !20)
+  %div = sdiv i32 %x, 2, !dbg !21
+  %call = tail call i32 (ptr, ...) @printf(ptr noundef @.str, i32 %div) #3, !dbg !22, !srcloc !9
+  br label %for, !dbg !23, !llvm.loop !24
+
+
+}
+
+declare i32 @printf(ptr noundef, ...) #1
+
+attributes #0 = { nounwind }
+!llvm.dbg.cu = !{!2}
+!1 = !DIFile(filename: "a.c", directory: "/tmp/ejemplo")
+!3 = !DIFile(filename: "/usr/include/x.h", directory: "")
+!10 = distinct !DISubprogram(name: "suma", scope: !1, file: !1, line: 8, type: !11)
+!12 = distinct !DISubprogram(name: "mitad, \\"x\\"", scope: !3, file: !3, line: 4)
+!13 = distinct !DILexicalBlock(scope: !10, file: !1, line: 10, column: 5)
+!21 = !DILocation(line: 5, column: 14, scope: !12, inlinedAt: !25)
+!22 = !DILocation(line: 14, column: 5, scope: !10)
+!23 = !DILocation(line: 0, scope: !13)
+!25 = distinct !DILocation(line: 14, column: 12, scope: !13)
+`);
+
+  it('se queda con el código, sin las referencias a tablas que no se enseñan', () => {
+    expect(lineas.map(({ texto }) => texto)).toEqual([
+      '%struct.nodo = type { i32, ptr }',
+      '',
+      '@total = global i32 0, align 4',
+      '@.str = private unnamed_addr constant [9 x i8] c"!dbg !7 #1", align 1',
+      '',
+      'define dso_local i32 @suma(ptr noundef %v) local_unnamed_addr {',
+      'entry:',
+      '  %div = sdiv i32 %x, 2',
+      '  %call = tail call i32 (ptr, ...) @printf(ptr noundef @.str, i32 %div)',
+      '  br label %for',
+      '',
+      '}',
+      '',
+      'declare i32 @printf(ptr noundef, ...)',
+    ]);
+  });
+
+  it('sabe qué define cada línea', () => {
+    expect(lineas.map(({ simbolo }) => simbolo).filter((uno) => uno !== null)).toEqual([
+      'struct.nodo',
+      'total',
+      '.str',
+      'suma',
+      'printf',
+    ]);
+  });
+
+  it('sigue el rastro de una función integrada hasta quien la llama', () => {
+    expect(lineas[7]?.puntos).toEqual([
+      { archivo: '/usr/include/x.h', linea: 5, columna: 14 },
+      { archivo: 'a.c', linea: 14, columna: 12 },
+    ]);
+    expect(lineas[8]).toMatchObject({ hace: 'llama', puntos: [{ archivo: 'a.c', linea: 14, columna: 5 }] });
+    expect(lineas[9]).toMatchObject({ hace: 'otra', puntos: [{ archivo: 'a.c', linea: 0, columna: 0 }] });
+  });
+});
+
+describe('el árbol de Clang', () => {
+  it.each([
+    [
+      "FunctionDecl 0x5b2bb4f51e40 <line:17:1, line:21:1> line:17:5 used main 'int (void)' static",
+      "FunctionDecl used main 'int (void)' static",
+    ],
+    [
+      "| |-ImplicitCastExpr 0x5a856eeca860 <col:21> 'int' <LValueToRValue>",
+      "| |-ImplicitCastExpr 'int' <LValueToRValue>",
+    ],
+    [
+      "| `-DeclRefExpr 0x5a856eeca820 <<scratch space>:3:1, line:2:9> 'int' lvalue Var 0x5a856eeca780 'i' 'int'",
+      "| `-DeclRefExpr 'int' lvalue Var 'i' 'int'",
+    ],
+    ['|-<<<NULL>>>', '|-<<<NULL>>>'],
+    [
+      "FunctionDecl 0x55aa00112233 prev 0x55aa00112200 <a.c:1:1, col:9> col:5 f 'int ()'",
+      "FunctionDecl f 'int ()'",
+    ],
+    [
+      "`-StringLiteral 0x5a856eeca820 <<invalid sloc>, col:9> 'char[13]' lvalue \"ve a 0x5a856eeca780 y <col:21>\"",
+      "`-StringLiteral 'char[13]' lvalue \"ve a 0x5a856eeca780 y <col:21>\"",
+    ],
+    [
+      "  |-array_filler: ImplicitValueInitExpr 0x5a856eeca820 <<invalid sloc>> 'int'",
+      "  |-array_filler: ImplicitValueInitExpr 'int'",
+    ],
+  ])('de «%s» quita las direcciones y los sitios', (cruda, limpia) => {
+    expect(limpiarLinea(cruda)).toBe(limpia);
+  });
+
+  const codigo = 'int año = M(1);';
+  const crudo = (clase: string, desde: number, hasta: number, resto: object = {}): object => ({
+    clase,
+    simbolo: '',
+    nombra: null,
+    lugar: null,
+    tramo: { desde, hasta, macro: false },
+    hijos: [],
+    ...resto,
+  });
+  const declaracion = crudo('VarDecl', 0, 12, {
+    simbolo: 'año',
+    lugar: 4,
+    tramo: { desde: 0, hasta: 12, macro: true },
+    hijos: [crudo('', 0, 0, { tramo: null }), crudo('IntegerLiteral', 13, 14)],
+  });
+  const texto = [
+    "VarDecl 0x5a856eeca820 <a.c:1:1, col:12> col:5 año 'int' cinit",
+    '|-<<<NULL>>>',
+    "|-NestedNameSpecifier Namespace 0x5a856eeca820 'std'",
+    "`-IntegerLiteral 0x5a856eeca820 <col:14> 'int' 1",
+  ];
+
+  it('pasa los bytes a letras y extiende las macros hasta sus argumentos', () => {
+    const nodo = leerArbol(JSON.stringify([{ nodo: declaracion }]), codigo)[0]?.nodo;
+    expect(nodo).toMatchObject({ simbolo: 'año', lugar: 4, tramo: { desde: 0, hasta: 14 } });
+    expect(nodo?.hijos[1]?.tramo).toEqual({ desde: 12, hasta: 13 });
+  });
+
+  it('casa cada línea con su nodo y deja sin él las que no lo son', () => {
+    const lineas = lineasDelArbol(leerArbol(JSON.stringify([{ nodo: declaracion, texto }]), codigo));
+    expect(lineas.map(({ nodo }) => nodo?.clase ?? null)).toEqual(['VarDecl', '', null, 'IntegerLiteral']);
+    expect(lineas.map((linea) => linea.texto)).toEqual([
+      "VarDecl año 'int' cinit",
+      '|-<<<NULL>>>',
+      "|-NestedNameSpecifier Namespace 'std'",
+      "`-IntegerLiteral 'int' 1",
+    ]);
+  });
+
+  it('si sobra algún nodo, no se fía', () => {
+    const corto = JSON.stringify([{ nodo: declaracion, texto: texto.slice(0, 2) }]);
+    expect(() => lineasDelArbol(leerArbol(corto, codigo))).toThrow('sobra IntegerLiteral');
+  });
+});
+
+describe('la disposición de los tipos', () => {
+  const hoja = (clase: string, simbolo: string, hijos: readonly NodoDelCodigo[] = []): NodoDelCodigo => ({
+    clase,
+    simbolo,
+    nombra: null,
+    lugar: null,
+    tramo: { desde: 0, hasta: 1 },
+    hijos,
+  });
+  const par = hoja('RecordDecl', 'par', [hoja('FieldDecl', 'x'), hoja('FieldDecl', 'y')]);
+  const nodo = hoja('RecordDecl', 'nodo', [hoja('FieldDecl', 'clave'), hoja('FieldDecl', 'p')]);
+  const lineas = leerDisposicion(
+    `
+*** Dumping AST Record Layout
+         0 | struct __va_list_tag
+         0 |   unsigned int gp_offset
+           | [sizeof=24, align=8]
+
+*** Dumping AST Record Layout
+         0 | struct nodo
+     0:0-2 |   unsigned int clave
+         4 |   struct par p
+         4 |     int x
+         8 |     int y
+           | [sizeof=12, align=4]
+
+*** Dumping AST Record Layout
+         0 | struct par
+         0 |   int x
+         4 |   int y
+           | [sizeof=8, align=4]
+`,
+    [par, nodo],
+  );
+
+  it('solo los tipos del archivo, separados', () => {
+    expect(lineas.map(({ texto }) => texto)).toEqual([
+      '         0 | struct nodo',
+      '     0:0-2 |   unsigned int clave',
+      '         4 |   struct par p',
+      '         4 |     int x',
+      '         8 |     int y',
+      '           | [sizeof=12, align=4]',
+      '',
+      '         0 | struct par',
+      '         0 |   int x',
+      '         4 |   int y',
+      '           | [sizeof=8, align=4]',
+    ]);
+  });
+
+  it('cada campo se declara en su tipo, también el que está dentro de otro', () => {
+    const campos = lineas.slice(0, 6).map((linea) => linea.nodo);
+    expect(campos).toEqual([nodo, nodo.hijos[0], nodo.hijos[1], par.hijos[0], par.hijos[1], null]);
+  });
+});
+
+describe('qué hace una instrucción', () => {
+  it.each([
+    ['\tcall\tprintf@PLT', 'llama'],
+    ['\tcallq\t*8(%rax)', 'llama'],
+    ['\tjmp\tputs@PLT', 'llama'],
+    ['\tjmp\t.L4', 'otra'],
+    ['\tbl\tputs', 'llama'],
+    ['\tblt\ta1, a0, .LBB0_2', 'otra'],
+    ['\tb\t.LBB0_1', 'otra'],
+    ['\tmovq\t-24(%rbp), %rax', 'lee'],
+    ['\tmovl\t(%rdi,%rsi,4), %eax', 'lee'],
+    ['\tmovq\t%rax, -24(%rbp)', 'otra'],
+    ['\tmovl\t$1, (%rax)', 'otra'],
+    ['\tcmovgq\t%rdi, %rax', 'otra'],
+    ['\tmovzx\tesi, BYTE PTR [rax]', 'lee'],
+    ['\tmov\tDWORD PTR [rax], esi', 'otra'],
+    ['\tldr\tx0, [sp, #8]', 'lee'],
+    ['\tlw\ta0, 0(a1)', 'lee'],
+    ['\tfld\tfa0, 0(a1)', 'lee'],
+    ['\tlui\ta0, %tprel_hi(mia)', 'otra'],
+    ['\tleaq\t(%rdi), %rax', 'otra'],
+  ])('«%s»: %s', (instruccion, esperado) => {
+    expect(queHace(instruccion)).toBe(esperado);
+  });
+});

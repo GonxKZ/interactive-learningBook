@@ -11,6 +11,7 @@ const universo: Universo = {
     licencia: ['mit', 'cc-by'],
     tema: ['concurrencia'],
     ruta: ['1', '5'],
+    capitulo: ['cache', 'tlb'],
   },
   anios: { desde: 1936, hasta: 2026 },
 };

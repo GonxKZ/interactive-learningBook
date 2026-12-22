@@ -169,7 +169,7 @@ for (const [nombre, ventana] of [
 ] as const) {
   test(`la hoja que se dobla lleva las mismas líneas que la página, ${nombre}`, async ({ page }) => {
     await abrir(page, ventana);
-    const { miradas, distintas } = await page.evaluate(async () => {
+    const { miradas, distintas, total, partidos } = await page.evaluate(async () => {
       const paginas = document.querySelector('.hojas > .paginas');
       const caja = document.querySelector('[data-libro]');
       if (paginas === null || caja === null) throw new Error('No hay libro');
@@ -203,8 +203,13 @@ for (const [nombre, ventana] of [
 
       const marco = paginas.getBoundingClientRect();
       const todas = lineasDe(paginas, marco.left - paginas.scrollLeft, marco.top);
+      const total = Math.ceil(Math.max(...todas.map(([, x]) => x)) / ancho);
+      // Qué clases de bloque han quedado partidas entre dos páginas.
+      const partidos = [...paginas.children]
+        .filter((bloque) => new Set([...bloque.getClientRects()].map(({ left }) => left)).size > 1)
+        .map(({ className, tagName }) => (className === '' ? tagName : (className.split(' ')[0] ?? '')));
       const distintas: string[] = [];
-      let miradas = 0;
+      const miradas = new Set<number>();
       for (;;) {
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
         const vuelo = document.querySelector('.vuelo');
@@ -224,17 +229,20 @@ for (const [nombre, ventana] of [
           const buenas = todas
             .filter(([, x]) => Math.floor(x / ancho) === cual)
             .map(([texto, x, y]): Linea => [texto, x - cual * ancho, y]);
-          miradas += 1;
+          miradas.add(cual + 1);
           for (const [texto] of [...faltan(buenas, suyas), ...faltan(suyas, buenas)])
             distintas.push(`página ${cual + 2}: ${texto}`);
         }
         while (document.querySelector('.vuelo') !== null)
           await new Promise((listo) => requestAnimationFrame(listo));
       }
-      return { miradas, distintas };
+      return { miradas: miradas.size, distintas, total, partidos };
     });
-    expect(miradas).toBeGreaterThan(4);
     expect(distintas).toEqual([]);
+    expect(miradas, 'de la primera a la última').toBe(total);
+    // Lo difícil es una página que empieza a mitad de algo: sin estos cortes, la prueba no diría nada.
+    expect(partidos).toEqual(expect.arrayContaining(['P', 'astro-code']));
+    if (ventana.width >= 640) expect(partidos).toContain('tabla');
   });
 }
 
@@ -303,6 +311,43 @@ test('nada se sale de su página, tampoco con la letra al 200 %', async ({ page 
       expect(await seSalen(), `${ruta} a ${width} px y 200 %`).toEqual([]);
     }
   }
+});
+
+test('en un teléfono de 320 px ni el código corto ni una cifra con su unidad se parten en dos', async ({
+  page,
+}) => {
+  await abrir(page, { width: 320, height: 640 });
+  const trozos = await page.evaluate(() => {
+    const renglones = (tramo: Range): number =>
+      new Set(
+        [...tramo.getClientRects()].map(({ left, bottom }) => `${Math.floor(left / innerWidth)}·${bottom}`),
+      ).size;
+    const codigos = [...document.querySelectorAll('.paginas .entero > code')].map((codigo) => {
+      const tramo = document.createRange();
+      tramo.selectNodeContents(codigo);
+      return [codigo.textContent, renglones(tramo)] as const;
+    });
+    const cifras: (readonly [string, number])[] = [];
+    const textos = document.createTreeWalker(
+      document.querySelector('main') ?? document,
+      NodeFilter.SHOW_TEXT,
+    );
+    while (textos.nextNode() !== null) {
+      const nodo = textos.currentNode;
+      for (const { 0: cifra, index } of (nodo.textContent ?? '').matchAll(/\d+\u00A0\p{L}+/gu)) {
+        const tramo = document.createRange();
+        tramo.setStart(nodo, index);
+        tramo.setEnd(nodo, index + cifra.length);
+        cifras.push([cifra, renglones(tramo)]);
+      }
+    }
+    return { codigos, cifras };
+  });
+  expect(trozos.codigos.map(([codigo]) => codigo)).toContain('xor eax, eax');
+  expect(trozos.cifras.map(([cifra]) => cifra)).toEqual(
+    expect.arrayContaining(['4\u00A0KiB', '0\u00A0ciclos']),
+  );
+  expect([...trozos.codigos, ...trozos.cifras].filter(([, cuantos]) => cuantos > 1)).toEqual([]);
 });
 
 test('en papel sale el capítulo entero, sin el libro alrededor', async ({ page }) => {

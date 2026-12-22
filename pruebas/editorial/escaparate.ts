@@ -15,6 +15,7 @@ const HOJAS = [
   'src/ui/editorial/papel/solapa.css',
   'src/ui/editorial/apuesta.css',
   'src/ui/editorial/ejercicio.css',
+  'src/ui/editorial/mito.css',
   'src/ui/editorial/bytes/bytes.css',
 ];
 const MODULOS = [
@@ -22,6 +23,7 @@ const MODULOS = [
   '#ui/editorial/cliente/predice.ts',
   '#ui/editorial/cliente/comparativa.ts',
   '#ui/editorial/cliente/ejercicio.ts',
+  '#ui/editorial/cliente/mito.ts',
   '#ui/editorial/cliente/bytes.ts',
 ];
 

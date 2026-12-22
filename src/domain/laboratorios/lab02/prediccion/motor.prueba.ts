@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { responderEscena } from '#aplicacion/laboratorio/respuestas.ts';
 import type { PiezaViva } from '../../nucleo/motor.ts';
+import {
+  APOSTAR,
+  RESOLVER,
+  SALTO,
+  configurar,
+  decidir,
+  programa,
+  tras,
+  varios,
+  ver,
+} from './_pruebas/predictor.ts';
 import * as escenarios from './escenarios.ts';
 import type { EscenaDePrediccion } from './escenarios.ts';
 import { motorDePrediccion } from './motor.ts';
@@ -14,43 +25,10 @@ import type {
 
 const { iniciar, reducir, examinar, narrar, piezas, siguiente } = motorDePrediccion;
 
-const PREDICTOR: ConfiguracionDelPredictor = {
-  tipo: 'dos-bits',
-  contadores: 8,
-  bitsDeHistoria: 3,
-  historias: [2, 4],
-  entradasPorTabla: 8,
-  bitsDeEtiqueta: 6,
-  pila: 2,
-};
-
-const configurar = (
-  tira: Tira | string,
-  cambios: Partial<ConfiguracionDelPredictor> = {},
-): ConfiguracionDePrediccion => ({
-  tira: typeof tira === 'string' ? { tipo: 'escrita', filas: tira, repeticiones: 1 } : tira,
-  predictor: { ...PREDICTOR, ...cambios },
-  ciclosPorFallo: 13,
-});
-const programa = (...lineas: readonly string[]): Tira => ({ tipo: 'programa', programa: lineas.join('\n') });
-
-const tras = (configuracion: ConfiguracionDePrediccion, ...acciones: readonly AccionDePrediccion[]) =>
-  acciones.reduce((estado, accion) => reducir(estado, accion).estado, iniciar(configuracion));
 const relato = (estado: EstadoDePrediccion, accion: AccionDePrediccion): readonly string[] =>
   reducir(estado, accion).sucesos.map((suceso) => narrar(suceso).texto);
-const ver = (estado: EstadoDePrediccion, id: string): PiezaViva => {
-  const pieza = examinar(estado, id);
-  if (pieza === null) throw new Error(`No existe «${id}»`);
-  return pieza;
-};
 const cifra = ({ cifras = [] }: PiezaViva, nombre: string): string | undefined =>
   cifras.find((una) => una.nombre === nombre)?.valor;
-
-const APOSTAR = { tipo: 'apostar' } as const;
-const RESOLVER = { tipo: 'resolver' } as const;
-const SALTO = { tipo: 'salto' } as const;
-const varios = (cuantos: number): AccionDePrediccion => ({ tipo: 'varios', cuantos });
-const decidir = (tomado: boolean): AccionDePrediccion => ({ tipo: 'decidir', tomado });
 
 describe('lo que se cuenta de cada apuesta', () => {
   it('las reglas fijas dicen su regla', () => {

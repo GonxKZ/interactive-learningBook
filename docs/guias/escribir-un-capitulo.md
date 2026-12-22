@@ -185,7 +185,7 @@ El intento se descuenta, pero del otro `intentos`.
 </Predice>
 ```
 
-Acierta la opción cuya `salida` aparece en lo que el programa escribió. Si no aparece ninguna, la construcción se detiene. Si aparecen dos, las dos se dan por buenas y nadie te avisa: pasa cuando la salida de una opción falsa está dentro de la buena, como «antiguo» en «antiguo,clave». A esa opción quítale `salida`, y contará como falsa. Cuando no hay un programa detrás, la buena se marca con `correcta`.
+Acierta la opción cuya `salida` aparece en lo que el programa escribió, por la salida normal o por la de errores. Si no aparece ninguna o aparecen dos, la construcción se detiene. Aparecen dos cuando la salida de una opción falsa está dentro de la buena, como «antiguo» en «antiguo,clave»: quítale `salida`, y contará como falsa. Cuando no hay un programa detrás, la buena se marca con `correcta`.
 
 ### Predicciones que no se destripan
 

@@ -192,13 +192,19 @@ test.describe('con el dedo', () => {
   /** Dedos de verdad: Chrome recibe los toques y decide él qué es un gesto, un clic o una ampliación. */
   async function ponerDedos(pagina: Page) {
     const chrome = await pagina.context().newCDPSession(pagina);
+    // Cada aviso lleva su hora, 8 ms después del anterior. Si la pusiera Chrome al atenderlo, en una máquina cargada
+    // pasaría un rato antes de levantar el dedo, y para el libro se habría parado.
+    let hora = 0;
     const mandar =
       (type: 'touchStart' | 'touchMove' | 'touchEnd') =>
-      (...dedos: readonly Punto[]): Promise<unknown> =>
-        chrome.send('Input.dispatchTouchEvent', {
+      (...dedos: readonly Punto[]): Promise<unknown> => {
+        hora = Math.max(hora + 0.008, type === 'touchStart' ? Date.now() / 1000 : 0);
+        return chrome.send('Input.dispatchTouchEvent', {
           type,
           touchPoints: dedos.map((dedo, id) => ({ ...dedo, id })),
+          timestamp: hora,
         });
+      };
     const [posar, mover, levantar] = [mandar('touchStart'), mandar('touchMove'), mandar('touchEnd')];
     /** Despacio y parándose antes de levantarlo, para que no cuente el impulso. */
     const arrastrar = async (de: Punto, a: Punto): Promise<void> => {

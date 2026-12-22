@@ -155,10 +155,19 @@ describe('los recorridos', () => {
       leidas.slice(0, 1),
       [...leidas.slice(0, 2), 'hacia-segunda'],
       [...leidas, 'hacia-directorio'],
-      [...leidas, 'hacia-directorio'],
+      leidas,
       [...leidas, 'al-marco'],
       [...leidas, 'tlb-entrada-2m', 'al-marco'],
     ]);
+  });
+
+  it('con una de 2 MiB, los nueve bits se unen al desplazamiento cuando ya se ha visto el bit PS', () => {
+    const anchos = [0, 1, 2, 3, 4, 5].map((paso) => {
+      const { solidos } = montaje(estadoDelPaso('con-una-pagina-de-2-mib', paso));
+      const suyo = solidos.find(({ id }) => id === 'desplazamiento');
+      return suyo?.forma === 'caja' ? suyo.mide[0] / 0.6 : 0;
+    });
+    expect(anchos.map(Math.round)).toEqual([12, 12, 12, 21, 21, 21]);
   });
 });
 

@@ -7,7 +7,7 @@
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
-import { suRecorrido } from '#dominio/montaje/contrato.ts';
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
@@ -246,7 +246,5 @@ const PASOS = {
 } as const satisfies Readonly<Record<string, readonly Estado[]>>;
 
 /** En qué estado está el dibujo en cada paso de los recorridos de la lámina. */
-export const estadoDelPaso = ((recorrido, paso) => {
-  const pasos: readonly Estado[] = PASOS[suRecorrido(PASOS, recorrido)];
-  return pasos[paso] ?? REPOSO;
-}) satisfies EstadoDelPaso<Estado>;
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<Estado>(PASOS[suRecorrido(PASOS, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;

@@ -13,6 +13,9 @@ export const piezaDeNombre = (declaracion: string): IdPieza => `nombre/${declara
 /** La clave de una aparición es «main/2#0», y en un identificador no caben almohadillas. */
 export const piezaDeUso = (clave: string): IdPieza => `uso/${clave.replace('#', '/')}`;
 
+/** Cada cosa que imprime el programa, contando desde 1. */
+export const piezaDeSalida = (numero: number): IdPieza => `salida/${numero}`;
+
 /** Cuántas veces se llamará a una función. Sin bucles ni recursión se sabe leyendo el programa. */
 export function vecesQueSeLlama(programa: Programa, funcion: string): number {
   if (funcion === 'main') return 1;

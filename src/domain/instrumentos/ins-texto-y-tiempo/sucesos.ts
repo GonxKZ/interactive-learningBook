@@ -10,6 +10,7 @@ import {
   nombreDeObjeto,
   piezaDeLlamada,
   piezaDeObjeto,
+  piezaDeSalida,
   valorEnFrase,
 } from './rotulos.ts';
 
@@ -141,7 +142,11 @@ function traducir(maquina: Maquina, suceso: SucesoDeMaquina): Suceso | null {
         piezas: piezas(suceso.objeto),
       };
     case 'imprime':
-      return { tipo: 'imprime', texto: suceso.texto, piezas: ['salida'] };
+      return {
+        tipo: 'imprime',
+        texto: suceso.texto,
+        piezas: ['salida', piezaDeSalida(maquina.salida.length)],
+      };
     case 'mueren':
       return { tipo: 'se-acaban', nombres: suceso.objetos.map(objeto), piezas: piezas(...suceso.objetos) };
     case 'reserva':

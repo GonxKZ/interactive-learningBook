@@ -297,7 +297,10 @@ describe('lo que contesta cada pieza', () => {
 
   it('la salida junta lo que se ha impreso', () => {
     expect(examinar(enElPaso('dos-llamadas', 1), 'salida').valor).toBe('nada todavía');
-    expect(examinar(enElPaso('dos-llamadas', 13), 'salida').valor).toBe('1 1');
+    const alFinal = enElPaso('dos-llamadas', 13);
+    expect(examinar(alFinal, 'salida')).toMatchObject({ valor: '1 1', partes: ['salida/1', 'salida/2'] });
+    expect(examinar(alFinal, 'salida/2')).toMatchObject({ padre: 'salida', valor: '1' });
+    expect(motor.examinar(alFinal, 'salida/3')).toBeNull();
   });
 });
 

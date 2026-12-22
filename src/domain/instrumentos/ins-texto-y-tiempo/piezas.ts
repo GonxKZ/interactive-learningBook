@@ -31,6 +31,7 @@ import {
   piezaDeLlamada,
   piezaDeNombre,
   piezaDeObjeto,
+  piezaDeSalida,
   piezaDeUso,
   valorEnRotulo,
 } from './rotulos.ts';
@@ -356,14 +357,27 @@ function llamada(maquina: Maquina, suya: Llamada): PiezaViva {
   };
 }
 
-function salida({ salida: lineas }: Maquina): PiezaViva {
+function salida({ salida: lineas }: Maquina, id: IdPieza): PiezaViva | null {
+  const cual = lineas.findIndex((_, lugar) => piezaDeSalida(lugar + 1) === id);
+  if (cual !== -1)
+    return {
+      id,
+      padre: 'salida',
+      nombre: `Lo que se imprime en ${cual + 1}.º lugar`,
+      valor: lineas[cual] ?? '',
+      explicacion:
+        'Una copia que sale del programa. Aunque la variable cambie después, esto se queda como está.',
+      partes: [],
+      relaciones: [],
+    };
+  if (id !== 'salida') return null;
   return {
-    id: 'salida',
+    id,
     padre: null,
     nombre: 'Lo que ha impreso el programa',
     valor: lineas.length === 0 ? 'nada todavía' : lineas.join(' '),
     explicacion: 'Lo que se vería en la terminal, seguido y sin saltos de línea.',
-    partes: [],
+    partes: lineas.map((_, lugar) => piezaDeSalida(lugar + 1)),
     relaciones: [],
   };
 }
@@ -450,7 +464,7 @@ export function piezas({ maquina, conMemoria }: Mirada): readonly IdPieza[] {
 
 function examinarSinContraer({ maquina, conMemoria }: Mirada, id: IdPieza): PiezaViva | null {
   if (id === 'texto') return texto(maquina);
-  if (id === 'salida') return conMemoria ? null : salida(maquina);
+  if (id.startsWith('salida')) return conMemoria ? null : salida(maquina, id);
   if (id.startsWith('memoria')) return conMemoria ? memoria(maquina, id) : null;
   if (id.startsWith('uso/')) return uso(maquina, id);
   if (id.startsWith('nombre/')) {

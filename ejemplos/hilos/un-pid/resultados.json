@@ -1,0 +1,29 @@
+{
+  "id": "hilos/un-pid",
+  "huella": "ccd5a0ec595e513afeb9b51b2da2e2c02b7ba9009f0b0b62c1ac50c92122283e",
+  "huellas": {
+    "manifiesto": "30bfc0243c520ebc846141ea0a154e426a0bcb3ca2838acb14869ef0cede51aa",
+    "archivos": [
+      {
+        "nombre": "gira.c",
+        "huella": "a8c0224279441aa813d02923ccb00f3e3d6dd09788815fba051dd7c30bbe7453"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:07:04.362Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ps",
+      "orden": "gcc -std=gnu23 -Wall -Wextra gira.c -o gira && (./gira & sleep 1.7; ps -o pid,pcpu,comm -C gira; echo; ps -L -o pid,lwp,pcpu,comm -C gira; wait)",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    PID %CPU COMMAND\n     10  267 gira\n\n    PID     LWP %CPU COMMAND\n     10      10  0.0 gira\n     10      12 78.8 gira\n     10      13 96.5 gira\n     10      14 90.2 gira\n",
+      "errores": ""
+    }
+  ]
+}

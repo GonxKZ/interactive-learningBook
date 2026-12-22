@@ -1,12 +1,16 @@
 {
   "id": "enteros/comprobar",
-  "huella": "05aeed3e9d424e2577172a20a3ae1e22d2d499d24dbaa8b14ee4d52732d2a907",
+  "huella": "2aec87d2b2308e4993a68387aa90f7d0fe3b47e15633fe6eb483010d1e992ab1",
   "huellas": {
-    "manifiesto": "3ab2c2450a9e01a1d278be0b80201f0e23407ebbfca91c845c475a769a59598f",
+    "manifiesto": "7810ba290ddb2b1fa13a823f88be738e24fa874a156dddc727c9e64fd5803d38",
     "archivos": [
       {
         "nombre": "tarde.c",
         "huella": "261b08f31b15e9b23b8a7769fbf7d79beabc7b87b33fc138de4697febf89821f"
+      },
+      {
+        "nombre": "directa.c",
+        "huella": "b29c57c3a868803e17a8b7c5feb4fc04c9940e3ff546e14867e881c44cf13545"
       },
       {
         "nombre": "antes.c",
@@ -14,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:51:19.048Z",
+  "ejecutado": "2026-12-22T04:54:25.002Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -36,6 +40,22 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "5 + 100 = 105\n2147483647 + 100 no cabe\n",
+      "errores": ""
+    },
+    {
+      "id": "tarde-gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 tarde.c -o tarde && ./tarde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 + 100 = 105\n2147483647 + 100 no cabe\n",
+      "errores": ""
+    },
+    {
+      "id": "directa",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 directa.c -o directa && ./directa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 + 100 = 105\n2147483647 + 100 = -2147483549\n",
       "errores": ""
     },
     {

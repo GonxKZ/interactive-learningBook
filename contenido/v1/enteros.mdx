@@ -654,7 +654,11 @@ Con enteros sin signo la comprobación era buena. Con `int`, `x + 100 < x` solo 
   </Respuesta>
 </Predice>
 
-Es la misma idea del informe de 2007. Quien la probara sin optimizar no vería nada raro, porque con `-O0` los dos compiladores la respetan y el programa avisa. Para cazarla está el detector de comportamiento indefinido que llevan los dos. Con `-fsanitize=undefined`, el compilador añade comprobaciones propias a estas operaciones y el programa se queja en cuanto una se pasa (de paso, GCC deja de borrar el `if`, y por eso aquí sí sale «no cabe»):
+Es la misma idea del informe de 2007. Sin optimizar, este programa avisa con los dos compiladores, y quien lo pruebe así se quedará tranquilo. Se salva por poco. La suma pasa por la variable `suma`, y con `-O0` GCC ya no recuerda de dónde salió cuando llega a la comparación. Escrita de un tirón, `if (x + 100 < x)`, la borra también sin optimizar:
+
+<Salida ejemplo="enteros/comprobar" paso="directa" />
+
+Para cazarla está el detector de comportamiento indefinido que llevan los dos. Con `-fsanitize=undefined`, el compilador añade comprobaciones propias a estas operaciones y el programa se queja en cuanto una se pasa (de paso, GCC deja de borrar el `if`, y por eso aquí sí sale «no cabe»):
 
 <Salida ejemplo="enteros/comprobar" paso="vigilar" />
 

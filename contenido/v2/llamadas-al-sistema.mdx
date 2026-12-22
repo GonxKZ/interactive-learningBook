@@ -12,7 +12,7 @@ El `1` de las dos últimas es la salida corriente, el <T id="descriptor-de-archi
   <Opcion correcta>Tres escrituras idénticas, letra por letra</Opcion>
   <Opcion>Dos, las de la biblioteca. La nuestra no lleva nombre y `strace` no sabe qué es</Opcion>
   <Respuesta>
-  Desde el núcleo no se distinguen. Le llegan un número, el 1, que es el de `write`, y tres datos. De qué función venían no lo sabe nadie al otro lado.
+  Desde el núcleo no se distinguen. Le llegan un número, el 1, que es el de `write`, y tres datos. De qué función venían no lo pregunta nadie al otro lado.
 
   <Salida ejemplo="llamadas-al-sistema/tres-hola" paso="strace" />
   </Respuesta>
@@ -26,7 +26,7 @@ Para escribir en la terminal, abrir un archivo, mandar algo por la red o pedir m
 
 Llamar a una función es barato y anárquico. El programa pone los argumentos en los registros, ejecuta `call` con la dirección que quiera y el procesador salta allí. Si la dirección cae en mitad de otra función, se ejecuta desde la mitad.
 
-Con el núcleo eso sería un desastre, y se ve mejor con un caso concreto. Antes de escribir nada, el código de `write` mira si ese descriptor está abierto y si se abrió para escribir. Luego comprueba que los bytes que le has señalado sean memoria tuya. Supón que un programa pudiera saltar a la línea de después. Le daría una dirección del propio núcleo, y el núcleo, obediente, sacaría por la terminal sus claves, sus tablas y la memoria de los demás programas.
+Con el núcleo eso sería un desastre, y se ve mejor con un caso concreto. Antes de escribir nada, el código de `write` mira si ese descriptor está abierto y si se abrió para escribir. Luego comprueba que la dirección que le has dado no sea de la memoria del núcleo. Supón que un programa pudiera saltar a la línea de después. Le daría una dirección del propio núcleo, y el núcleo, obediente, sacaría por la terminal sus claves, sus tablas y la memoria de los demás programas.
 
 Una <Define id="llamada-al-sistema">llamada al sistema</Define> es una petición al núcleo hecha con una instrucción que entra siempre por el mismo sitio. El programa no dice a dónde quiere ir. Deja en un registro el número de lo que pide y en otros los datos, y el núcleo decide qué hacer con ellos. En C parece una función corriente porque la biblioteca trae, para casi cada petición, una función pequeña que mueve los datos a su registro, ejecuta la instrucción y traduce la respuesta.
 
@@ -41,12 +41,12 @@ Pedir es solo una de las maneras de acabar dentro del núcleo. Las otras dos no 
 | | Quién la provoca | Cuándo llega | Después |
 |---|---|---|---|
 | **Llamada al sistema** | El programa, a propósito | Al ejecutar `syscall` o `ecall` | Sigue en la instrucción siguiente, con una respuesta |
-| **Excepción** | Una instrucción del programa que el procesador no puede acabar | Al ejecutar esa instrucción | Si el núcleo lo arregla, se repite la instrucción. Si no, el programa suele morir |
+| **Excepción** | Una instrucción del programa que el procesador no puede acabar, o que pide pararse | Al ejecutar esa instrucción | Si el núcleo arregla el motivo, la instrucción se repite. Si no, el programa suele morir |
 | **Interrupción** | Un dispositivo o el reloj | Entre dos instrucciones cualesquiera | Sigue donde estaba, sin enterarse |
 
 </Comparativa>
 
-Las dos primeras son *síncronas*, que quiere decir que las causa la instrucción que se está ejecutando. Repite el programa con los mismos datos y volverán a ocurrir en el mismo punto. La <T id="interrupcion">interrupción</T> es *asíncrona*. No tiene nada que ver con lo que el programa estuviera haciendo, y llega cuando le toca al disco, al reloj o a la persona que pulsa una tecla.
+Las dos primeras son *síncronas*, que quiere decir que las causa la instrucción que se está ejecutando. Repite el programa con los mismos datos y la memoria en el mismo estado, y volverán a ocurrir en el mismo punto. La <T id="interrupcion">interrupción</T> es *asíncrona*. No tiene nada que ver con lo que el programa estuviera haciendo, y llega cuando le toca al disco, al reloj o a la persona que pulsa una tecla.
 
 Lo cómodo es que el procesador usa el mismo mecanismo para las tres. Deja lo que estaba haciendo, sube de nivel y salta a una dirección que fijó el núcleo. A ese salto lo llamaremos <Define id="trampa">trampa</Define>, como el libro de xv6 <F id="03-libro-2025-xv6-riscv-rev5" en="cap. 4, pág. 43" />.
 
@@ -62,7 +62,9 @@ OSTEP llama así sobre todo a la instrucción que hace la petición. Intel la us
 
 <Desarrolla tema="la-trampa" />
 
-Muy poco, y es a propósito. En RISC-V son unos cuantos pasos que el procesador da de una vez <F id="03-libro-2025-xv6-riscv-rev5" en="§4.1, pág. 44" />. Apaga las interrupciones. Copia el <T id="contador-de-programa">contador de programa</T> en un registro, `sepc`, para saber a dónde volver. Apunta de qué nivel venía. Escribe en `scause` un número que dice el motivo. Y a la vez que sube de nivel, carga en el contador de programa lo que hay en `stvec`, la dirección que fijó el núcleo.
+Muy poco, y es a propósito. Después del salto, el núcleo tendrá que saber tres cosas de lo que ha interrumpido, y el procesador le deja apuntada cada una en un registro. En RISC-V, la dirección a la que hay que volver queda en `sepc`, que es una copia del <T id="contador-de-programa">contador de programa</T>. El nivel al que hay que volver, en un bit de `sstatus`. El motivo, en `scause`, con un número <F id="03-libro-2025-xv6-riscv-rev5" en="§4.1, pág. 44" />.
+
+El destino no hace falta apuntarlo, porque ya lo estaba. Es la dirección que el núcleo dejó en `stvec`, y el procesador la carga a la vez que sube de nivel. Queda un detalle. Si en ese momento llegara una interrupción, sería otro salto, y sus tres apuntes caerían encima de los primeros. Por eso el procesador apaga las interrupciones, y el núcleo no las vuelve a encender hasta que ha terminado con esos registros.
 
 `syscall` en x86-64 hace casi lo mismo con otros registros <F id="intel-2026-sdm-vol3a" en="§6.8.8, pág. 6-22" />:
 
@@ -88,7 +90,7 @@ La columna de x86-64 tiene una consecuencia curiosa. Si el procesador guarda la 
 
 `rdx` sobrevive. `rcx` trae la dirección de la instrucción que va detrás de `syscall`, a la que el código puso el nombre `vuelta`. En `r11` están las banderas del programa. El 2 de `0x206` es el bit 9, el de las interrupciones, que seguía encendido.
 
-Más llamativo es lo que el procesador no hace. No guarda los demás registros, no cambia de pila y no cambia el mapa de la memoria. Todo eso queda para el núcleo, que así puede hacer solo lo que necesite <F id="03-libro-2025-xv6-riscv-rev5" en="§4.1, pág. 45" />. El precio es que las primeras instrucciones del núcleo son las más delicadas que tiene. Se ejecutan con todos los permisos, con los registros llenos de cosas de otro y sin un sitio donde guardar nada.
+Que `rdx` siga valiendo 7 no se lo debes al procesador. Lo guardó el núcleo, con instrucciones corrientes, y lo repuso antes de volver. También es cosa del núcleo cambiar de pila y de mapa de la memoria, en x86-64 y en RISC-V <F id="03-libro-2025-xv6-riscv-rev5" en="§4.1, pág. 45" />. Si en alguna entrada no le hace falta, se lo ahorra. A cambio, sus primeras instrucciones son las más delicadas que hay. Se ejecutan con todos los permisos, con los registros llenos de cosas de otro y sin un sitio donde guardar nada.
 
 ## write en xv6, de una punta a la otra
 
@@ -107,19 +109,23 @@ El programa escribe `write(1, "hola\n", 5)`. El compilador ha dejado los tres ar
 
 <Secuencia id="sec-write-en-xv6" />
 
-La primera parada del núcleo es `uservec`, unas líneas de ensamblador en `trampoline.S`. Tiene un problema de los que solo existen aquí. Para guardar los 32 registros del programa necesita saber dónde, y para tener esa dirección necesita un registro libre, y no hay ninguno. RISC-V le deja uno de reserva, `sscratch`. Guarda ahí `a0`, usa `a0` para apuntar al sitio y va dejando los demás en una estructura que cada proceso tiene para eso, el *trapframe* <F id="03-libro-2025-xv6-riscv-rev5" en="§4.2, pág. 46" />.
+Cuando el núcleo empieza a correr, en `a0` hay un 1, en `a1` la dirección de `hola`, en `a2` un 5 y en `a7` un 16. En los demás registros está todo lo que el programa tuviera entre manos. Cualquiera que pises se pierde, así que lo primero es copiarlos a la memoria. Intenta escribir la instrucción que copia `a1`. Necesita la dirección de destino en otro registro, y para ponerla ahí hay que pisar uno de los que querías salvar.
 
-Queda cambiar de mapa. El programa ve unas direcciones y el núcleo ve otras, así que en algún momento hay que cambiar el registro que dice cuál se usa, `satp`. En cuanto se cambia, la dirección de la instrucción siguiente puede dejar de querer decir lo mismo. xv6 lo resuelve poniendo esa página de código, el *trampolín*, en el mismo sitio de los dos mapas, `0x3ffffff000`. El mapa cambia y la instrucción siguiente sigue en su sitio <F id="03-libro-2025-xv6-riscv-rev5" en="§4.2, pág. 46" />.
+`uservec`, el código que hay detrás de la puerta, sale del apuro con `sscratch`, un registro que los programas no pueden tocar. Deja en él el 1. Con `a0` ya libre, apunta a una página que cada proceso tiene para esto, el *trapframe*, y va copiando en ella los demás <F id="03-libro-2025-xv6-riscv-rev5" en="§4.2, pág. 46" />. El 1 va el último.
 
-Lo demás ya es C. `usertrap` mira `scause`. Si dice que es una llamada, le suma 4 a la dirección de vuelta, porque `sepc` apunta a la propia `ecall` y volver a ella la repetiría para siempre. `syscall` saca el número del trapframe, lo usa como índice de una tabla de funciones y llama a la que toca, `sys_write`. Lo que devuelve se guarda en el sitio de `a0` en el trapframe. Al restaurar los registros, el programa se encuentra la respuesta donde C deja siempre lo que devuelve una función <F id="03-libro-2025-xv6-riscv-rev5" en="§4.3, pág. 47" />.
+Ahora hay que cambiar de mapa, porque el que está puesto es el del programa y lo que viene después está en el del núcleo. Cambiarlo es una instrucción que escribe en `satp`. Lo raro es la siguiente. El procesador va a buscarla cuatro bytes más allá, y esa dirección la traduce ya el mapa nuevo. Si allí hubiera otra cosa, ejecutaría otra cosa. Por eso la página de este código, el *trampolín*, está en la dirección `0x3ffffff000` en el mapa del núcleo y en los de todos los programas <F id="03-libro-2025-xv6-riscv-rev5" en="§4.2, pág. 46" />.
+
+Lo demás ya es C. `usertrap` mira `scause` y encuentra un 8, que es el número de una `ecall` hecha desde un programa. Antes de atenderla arregla la vuelta. `sepc` apunta a la propia `ecall`, y volver a ella escribiría «hola» otra vez, y otra, sin fin. Le suma 4, que es lo que ocupa la instrucción. Luego `syscall` va al puesto 16 de una tabla de funciones y llama a la que encuentra, `sys_write` <F id="03-libro-2025-xv6-riscv-rev5" en="§4.3, pág. 47" />.
+
+`sys_write` devuelve 5, y `syscall` lo escribe en el trapframe, en el hueco en el que estaba el 1. No hay que hacer nada más para contestar. A la salida, el núcleo copia el trapframe en los registros, y `write` se encuentra un 5 en `a0`.
 
 Para verlo con tus ojos, el curso del MIT tiene una práctica sobre este mismo código. Hay que añadirle a xv6 una alarma que haga saltar al programa a otra función cada cierto número de tics y lo devuelva después adonde estaba, y para eso hay que tocar el trapframe a mano <F id="03-guia_curso-2024-mit-6.1810-traps" en="«Alarm»" />.
 
 ### Una dirección en la que no se puede confiar
 
-`sys_write` tiene dos números y una dirección, y la dirección es peligrosa por dos motivos. Puede ser mala, por un fallo o a propósito, y además está escrita en el mapa del programa, que ya no es el que se está usando. Por eso el núcleo no la usa directamente. `copyin` la busca a mano en el mapa del programa, comprueba que esté entre las suyas y solo entonces copia los bytes <F id="03-libro-2025-xv6-riscv-rev5" en="§4.4, pág. 48" />.
+`sys_write` recibe el 1, el 5 y la dirección de las letras. Con los números puede trabajar tal cual. La dirección la escribió el programa contando con su mapa, y ahora está puesto el del núcleo, así que en ese sitio habrá otra cosa o no habrá nada. xv6 hace entonces a mano lo que haría el procesador. `copyin` busca la dirección en el mapa del programa, averigua a qué trozo de la memoria de verdad corresponde y copia las letras desde él. La búsqueda sirve además de control. Si el programa no tiene nada ahí, o lo que hay es del núcleo, `copyin` se niega y no se copia ninguna letra <F id="03-libro-2025-xv6-riscv-rev5" en="§4.4, pág. 48" />. En la terminal, `write` contesta entonces un 0, las letras que ha llegado a escribir. Se ve en `consolewrite`, en `kernel/console.c`.
 
-Si la salida es la terminal, los bytes acaban en `uartputc`, que los deja en un trozo de memoria del núcleo, pone a transmitir el primero y vuelve. `write` contesta «cinco» cuando el aparato puede no haber mandado todavía la segunda letra. Del resto se encargan las interrupciones, como verás más abajo <F id="03-libro-2025-xv6-riscv-rev5" en="§6.2, pág. 58" />.
+Si la dirección es buena, los bytes acaban en `uartputc`, que en la versión del libro los deja en un trozo de memoria del núcleo, pone a transmitir el primero y vuelve. `write` contesta «cinco» cuando el aparato puede no haber mandado todavía la segunda letra. Del resto se encargan las interrupciones, como verás más abajo <F id="03-libro-2025-xv6-riscv-rev5" en="§6.2, pág. 58" />. Si abres el código que hay hoy en su repositorio verás otra cosa. `uartwrite` manda una letra y duerme al proceso hasta que el aparato avisa de que puede con la siguiente.
 
 ## En qué registro va cada cosa
 
@@ -160,9 +166,9 @@ La excepción es el cuarto argumento en x86-64. Una función lo recibe en `rcx`,
 
 El programa pierde esos dos registros y la respuesta ocupa un tercero. Los demás vuelven como estaban, porque el núcleo los guardó al entrar.
 
-En este instrumento eliges la petición y sus datos y la sigues registro a registro, desde las instrucciones del programa hasta la respuesta. Prueba a pedir la número 9999.
+En este instrumento eliges la petición y sus datos y la sigues registro a registro, desde las instrucciones del programa hasta la respuesta. Empieza con todo mal a la vez. La petición es la 9999, que no existe, el descriptor no lo ha abierto nadie y en la dirección no hay nada.
 
-<Instrumento id="ins-anatomia-de-una-llamada" escena="saluda" />
+<Instrumento id="ins-anatomia-de-una-llamada" escena="numero-que-no-existe" />
 
 ## Un error es un número negativo
 
@@ -174,11 +180,11 @@ El núcleo contesta en un solo registro, y por él tienen que salir los resultad
 
 <Salida ejemplo="llamadas-al-sistema/errores" paso="ejecutar" />
 
-El núcleo ha dicho −9. El 9 es `EBADF`, descriptor equivocado, y el signo quiere decir que es un error. La biblioteca convierte ese −9 en lo que se espera en C, un −1 y el número en la variable `errno`. Se ve en su código:
+El núcleo ha dicho −9. El 9 es `EBADF`, descriptor equivocado, y el signo quiere decir que es un error. La biblioteca convierte ese −9 en lo que se espera en C, un −1 y el número en la variable `errno`. Se ve en el código de `__write_nocancel`, la versión de `write` que la biblioteca usa por dentro. La otra no lleva dentro la instrucción `syscall`. Se la encarga a una función más, `__syscall_cancel`, para que otro hilo la pueda cancelar mientras espera. La respuesta la traducen igual:
 
 <Salida ejemplo="llamadas-al-sistema/tres-hola" paso="glibc" />
 
-Tras `syscall` compara la respuesta con `0xfffffffffffff000`, que leído con signo es −4096. Si es mayor, sin signo, está entre −4095 y −1, y eso es un error. `neg` le quita el signo, la línea siguiente lo guarda en `errno`, que es distinta para cada hilo y por eso se busca a través del registro `%fs`, y en `rax` queda un −1. Cualquier otro valor es un resultado y sale por el primer `ret`, sin tocar nada. Una dirección muy alta, leída con signo, también sería negativa, y por eso el límite está en −4095 y no en cero.
+Tras `syscall` compara la respuesta con `0xfffffffffffff000`, que leído con signo es −4096. Si es mayor, sin signo, está entre −4095 y −1, y eso es un error. `neg` le quita el signo, la línea siguiente lo guarda en `errno`, que es distinta para cada hilo y por eso se busca a través del registro `%fs`, y en `rax` queda un −1. Cualquier otro valor es un resultado y sale por el primer `ret`, sin tocar nada. El límite está en −4095 y no en cero porque en los sistemas de 32 bits un resultado bueno puede ser negativo. `mmap` contesta con una dirección, y las que pasan de los dos gigabytes, leídas con signo, lo son.
 
 De aquí sale una costumbre que parece manía. `errno` solo dice algo si la función ha devuelto un error. Cuando todo va bien, nadie la pone a cero, y conserva lo que tuviera de antes.
 
@@ -186,24 +192,34 @@ Con una dirección equivocada el error es más interesante. En la 8 no hay nada.
 
 <Codigo ejemplo="llamadas-al-sistema/puntero-malo" archivo="puntero.c" />
 
-<Predice id="puntero-malo" pregunta="¿En qué línea muere?" ejemplo="llamadas-al-sistema/puntero-malo" paso="ejecutar">
-  <Opcion>En `write`, porque es el primero que usa la dirección</Opcion>
-  <Opcion correcta>En la última, al leer `*malo`</Opcion>
-  <Opcion>No muere. Las dos veces recibe un error y sigue</Opcion>
+<Predice id="puntero-malo" pregunta="¿Hasta qué línea llega?" ejemplo="llamadas-al-sistema/puntero-malo" paso="ejecutar">
+  <Opcion>Muere en `write`, que es quien usa la dirección primero</Opcion>
+  <Opcion correcta>Escribe la segunda y muere en la tercera, al leer `*malo`</Opcion>
+  <Opcion>Llega a la cuarta. Las dos veces recibe un error y sigue</Opcion>
   <Respuesta>
-  El núcleo comprueba la dirección antes de fiarse de ella, y contesta con un error, `EFAULT`, que `perror` escribe como *Bad address*. Nadie hace esa comprobación cuando la dirección la usa el programa. Ahí el procesador da una excepción y el sistema lo cierra.
+  El núcleo contesta con un error, `EFAULT`, que `perror` escribe como *Bad address*. Cuando la dirección la usa el programa no hay nadie que conteste. El procesador da una excepción y el sistema lo cierra.
 
   <Salida ejemplo="llamadas-al-sistema/puntero-malo" paso="ejecutar" />
   </Respuesta>
 </Predice>
 
-La misma dirección mala da un error amable o una muerte según quién la use. Si el núcleo la usara sin mirar, el que se estrellaría sería él.
+La misma dirección mala da un error amable o una muerte según quién la use. xv6 evita el golpe mirando antes, con `copyin`. Linux no mira. El 7.0, el de estas pruebas, solo comprueba que la dirección no caiga en la mitad del mapa que es del núcleo. Si no cae ahí, empieza a copiar, y con la 8 es a él a quien el procesador le da una excepción.
+
+La estaba esperando. El núcleo lleva una tabla con las instrucciones suyas que tienen permiso para fallar así, y al lado de cada una, por dónde hay que seguir. Aquí se sigue por un camino que acaba en `EFAULT`. Si la dirección mala la usara cualquier otra instrucción del núcleo, el fallo sería suyo y no habría `EFAULT` que contestar.
+
+Las versiones antiguas de Linux sí buscaban antes la dirección. Se quitó porque costaba tiempo en todas las peticiones y casi nunca encontraba nada, y el procesador hace esa misma comprobación gratis cada vez que se usa la memoria. Está contado en la documentación del propio núcleo, en `Documentation/arch/x86/exception-tables.rst`. Que no mira se puede ver desde fuera:
+
+<Codigo ejemplo="llamadas-al-sistema/sin-mirar" archivo="mirar.c" region="probar" />
+
+<Salida ejemplo="llamadas-al-sistema/sin-mirar" paso="ejecutar" />
+
+`/dev/null` tira lo que le mandan sin leerlo. Nadie llega a usar la dirección 8, así que `write` contesta que ha escrito cinco bytes de un sitio en el que no hay nada. La dirección del núcleo la rechaza igual, porque eso sí lo mira. Y en la última línea el error ni siquiera sale. De los 5000 bytes solo había 4096, el núcleo copia los que puede y contesta cuántos han sido.
 
 ## Cuando es la instrucción la que falla
 
 <Desarrolla tema="excepciones-del-procesador" />
 
-Una <Define id="excepcion-del-procesador">excepción del procesador</Define> es el salto al núcleo que provoca una instrucción que no se puede terminar tal como está. Se llama igual que las excepciones de Java o de C++ y no se parece en nada. Aquellas las lanza y las recoge el propio programa, y el procesador no sabe que existen.
+Una <Define id="excepcion-del-procesador">excepción del procesador</Define> es el salto al núcleo que provoca una instrucción cuando no se puede terminar tal como está, o cuando pide pararse. Se llama igual que las excepciones de Java o de C++ y no se parece en nada. Aquellas las lanza y las recoge el propio programa, y el procesador no sabe que existen.
 
 Cada motivo tiene un número. Los 32 primeros los reserva la arquitectura <F id="intel-2026-sdm-vol3a" en="§7.2 y tabla 7-1, págs. 7-1 y 7-2" />. Este programa recibe uno y hace lo necesario para provocarlo:
 
@@ -215,7 +231,7 @@ Cada motivo tiene un número. Los 32 primeros los reserva la arquitectura <F id=
 
 El procesador solo sabe que la excepción es la 0. Que eso se convierta en una <T id="senal">señal</T> llamada `SIGFPE` es cosa del núcleo, y el nombre es malo, porque habla de coma flotante y esto es una división de enteros.
 
-<Comparativa id="tab-cinco-excepciones" titulo="Cinco excepciones y lo que hace Linux con ellas">
+<Comparativa id="tab-cinco-excepciones" titulo="Cinco excepciones de x86-64 y lo que hace Linux con ellas">
 
 | Número | Motivo | Cómo se provoca aquí | Lo que recibe el programa |
 |---|---|---|---|
@@ -227,6 +243,8 @@ El procesador solo sabe que la excepción es la 0. Que eso se convierta en una <
 
 </Comparativa>
 
+Los números y los motivos cambian con el procesador. En RISC-V, dividir enteros entre cero no es ninguna excepción. El cociente sale con todos los bits a uno y el programa sigue <F id="riscv-2026-isa-spec" en="tabla 22" />.
+
 La última fila esconde el caso más corriente de todos, el que sí tiene arreglo. Este programa pide un millón de bytes y escribe uno de cada 4096. `getrusage` le dice cuántas excepciones de fallo de página ha resuelto el núcleo por él:
 
 <Codigo ejemplo="llamadas-al-sistema/sin-culpa" archivo="tocar.c" />
@@ -235,7 +253,7 @@ La última fila esconde el caso más corriente de todos, el que sí tiene arregl
 
 El núcleo había prometido la memoria sin darla. Las escrituras son 245 y las excepciones, 244, porque la primera página ya la había tocado `malloc` para apuntar cuánto mide el trozo. Cada primera visita a un trozo de 4096 bytes es una excepción, el núcleo pone el trozo, y la instrucción se repite y esta vez funciona. No hay ningún error en el programa. En un ordenador en marcha ocurre miles de veces por segundo, y le dedicamos un capítulo entero, <C id="fallos-de-pagina" />.
 
-Repetir la instrucción es lo que separa los dos casos. En una llamada, la vuelta es a la instrucción siguiente, porque el trabajo está hecho. En un fallo de página es a la misma, porque ahora sí se puede hacer.
+Repetir la instrucción es lo que separa los dos casos. En una llamada, la vuelta es a la instrucción siguiente, porque el trabajo está hecho. En un fallo de página es a la misma, porque ahora sí se puede hacer. `int3` se parece en esto a una llamada. Lo suyo era pararse, ya lo ha hecho, y la vuelta es a la siguiente.
 
 ## Cuando llama un dispositivo
 
@@ -251,9 +269,11 @@ Linux lleva la cuenta en `/proc/interrupts`. Este guion hace dos fotos con un se
 
 La primera es el reloj, unas mil veces por segundo en cada uno de los 16 procesadores. `nvme0q7` es una de las colas del disco y `mt7921e`, la tarjeta wifi. Las otras tres no vienen de ningún aparato. Son avisos que se mandan unos procesadores a otros, para que hagan algo, para que cambien de programa o para que olviden una traducción de direcciones, y de esa última se ocupa <C id="tlb" />.
 
-El manejador se ejecuta en medio de un programa que no tiene nada que ver con el aviso, y mientras dura, otras interrupciones pueden estar esperando. Por eso trabaja lo mínimo. Recoge del aparato lo que se perdería si tardara, despierta a quien lo estaba esperando y se va. El trabajo largo lo hace después otra parte del controlador, que se ejecuta como un programa más y puede pararse cuando haga falta <F id="03-guia_curso-2024-mit-61810-l-interrupt" en="«top-half and bottom-half»" />.
+El manejador se ejecuta en medio de un programa que no tiene nada que ver con el aviso, y mientras dura, otras interrupciones pueden estar esperando. Por eso trabaja lo mínimo. Recoge del aparato lo que se perdería si tardara, despierta a quien lo estaba esperando y se va.
 
-En el `write` de xv6 están las dos mitades. La de arriba dejó cinco letras en la memoria del núcleo y volvió. Cada vez que el aparato acaba de mandar una, interrumpe, y la de abajo le da la siguiente. El programa que saludó puede llevar un rato haciendo otra cosa, o haber terminado.
+Un controlador queda así partido en dos mitades que no se llaman la una a la otra. La de arriba se ejecuta cuando un programa pide algo, con `read` o con `write`. La de abajo es el manejador. Lo que comparten es un trozo de memoria <F id="03-guia_curso-2024-mit-61810-l-interrupt" en="«top-half and bottom-half»" />. En el `write` que cuenta el libro de xv6, la de arriba dejó cinco letras en esa memoria y volvió. Cada vez que el aparato acaba de mandar una, interrumpe, y la de abajo le da la siguiente. El programa que saludó puede llevar un rato haciendo otra cosa, o haber terminado.
+
+Linux parte en dos también el trabajo del manejador. Lo que puede esperar un poco, como procesar los paquetes que han llegado, lo hace nada más salir de él, con las interrupciones encendidas otra vez. Esa segunda parte sigue sin ser de ningún programa, así que no puede quedarse dormida esperando nada. Si un trabajo tiene que esperar, se le encarga a un hilo del núcleo, al que se le dan turnos como a un programa. Y cuidado con los nombres, porque en Linux la mitad de arriba es el manejador, y la de abajo, lo que se deja para después.
 
 ## Preguntar o esperar a que avisen
 
@@ -265,7 +285,7 @@ Haz los números de dos casos. Una persona rápida pulsa diez teclas por segundo
 
 Se sale de tres maneras, y se combinan. Una es que el aparato espere un poco y avise una sola vez de varios paquetes. Cuesta algo de retraso. Otra, que tras la primera interrupción el núcleo apague las de ese aparato y pase a preguntarle, mientras siga habiendo trabajo. La tercera, que el aparato deje los datos en la memoria por su cuenta, con <T id="dma">DMA</T>, para que cada visita recoja todo lo acumulado.
 
-En este instrumento, el trabajo útil es lo que queda para los programas. Sube el ritmo de llegada con cada estrategia y busca el punto en el que se queda a cero.
+En este instrumento, el trabajo útil es lo que queda para los programas. Empieza con el millón de paquetes, en una máquina que avisa por cada uno y en otra que combina las dos primeras salidas. Después cambia el ritmo de llegada y busca el punto en el que el trabajo útil se queda a cero.
 
 <Instrumento id="ins-sondeo-o-interrupcion" escena="avalancha" />
 
@@ -295,13 +315,13 @@ Una cifra así no dice nada sin la máquina. Esta es de un Ryzen 9 8945HS con Li
 
 <Salida ejemplo="llamadas-al-sistema/medir" paso="defensas" />
 
-Este procesador no sufre Meltdown y se libra de la defensa más cara, de la que hablaremos enseguida. En los otros cuatro sí hay algo puesto. Los archivos no dicen cuánto cuesta cada una, y para saberlo habría que arrancar el núcleo con ellas apagadas (`mitigations=off`) y repetir la medida, cosa que no conviene hacer en una máquina que use nadie.
+Este procesador no sufre Meltdown y se libra de su defensa, de la que hablaremos enseguida. En los otros cuatro sí hay algo puesto. Los archivos no dicen cuánto cuesta cada una, y para saberlo habría que arrancar el núcleo con ellas apagadas (`mitigations=off`) y repetir la medida, cosa que no conviene hacer en una máquina que use nadie.
 
 Los 383 ns son entre 1500 y 2000 ciclos, según la frecuencia a la que fuera el procesador. El salto en sí es una parte pequeña. En 2010, Livio Soares y Michael Stumm midieron en un Core i7 una llamada que no hacía nada y les salieron 150 ciclos entre la ida y la vuelta <F id="03-paper-2010-soares-flexsc-2010" en="§2.1, pág. 3" />. No es la misma máquina ni el mismo núcleo, y las defensas de hoy no existían.
 
 Ellos buscaban otro coste, uno que no sale en esta medida. Mientras corre, el núcleo usa las mismas cachés que tu programa y echa de ellas lo tuyo. Un `pwrite` les vació más de la mitad de la caché de datos de primer nivel. Al volver, el programa iba más despacio y tardaba hasta 14 000 ciclos en recuperar su ritmo <F id="03-paper-2010-soares-flexsc-2010" en="§1, fig. 1 y tabla 1" />. Lo que se mide con un bucle de `getppid` es lo más barato que puede ser un cruce.
 
-## Preguntar la hora sin entrar
+## Mil veces la hora
 
 <Desarrolla tema="vdso" />
 
@@ -324,7 +344,11 @@ Ese código lo pone el núcleo. Al empezar cada programa le coloca en la memoria
 
 <Salida ejemplo="llamadas-al-sistema/la-hora" paso="mapa" />
 
-El truco sirve para muy pocas peticiones. El manual da las razones con la hora como ejemplo. Se pide muchísimo, no es un secreto y la respuesta es igual para todos <F id="03-especificacion-2025-man-man7_vdso" en="«Example background»" />. Leer un archivo no cumple ninguna de las tres. En x86-64 el vDSO de Linux da la hora de varias formas y dice en qué procesador estás <F id="03-especificacion-2025-man-man7_vdso" en="«x86-64 functions»" />.
+El truco sirve para muy pocas peticiones. El manual da las razones con la hora como ejemplo. Se pide muchísimo, no es un secreto y la respuesta es igual para todos <F id="03-especificacion-2025-man-man7_vdso" en="«Example background»" />. Leer un archivo no cumple ninguna de las tres. El manual, para x86-64, solo nombra funciones que dan la hora de varias formas o que dicen en qué procesador estás <F id="03-especificacion-2025-man-man7_vdso" en="«x86-64 functions»" />. El vDSO del núcleo de estas pruebas trae más:
+
+<Salida ejemplo="llamadas-al-sistema/la-hora" paso="funciones" />
+
+`getrandom` da números al azar, que son secretos y distintos para cada programa, así que se salta dos de las razones. Lo hace de otra manera. De vez en cuando entra de verdad y le pide al núcleo una semilla, y con ella fabrica todos los números que hagan falta sin volver a entrar. Lo que comparte con la hora es que el núcleo no tiene nada que decidir en cada petición. `sgx_enter_enclave` es otra cosa. Sirve para una función que solo tienen algunos procesadores de Intel, y este es de AMD.
 
 ## Cruzar una vez para muchas cosas
 
@@ -370,13 +394,15 @@ No se puede leer lo que no está. La defensa consiste en tener dos mapas por pro
 
 Es lo mismo que hace xv6 con `satp` y su trampolín, y ahora se entiende lo que cuesta. Cada entrada y cada salida, sea una llamada, una excepción o una interrupción, lleva una escritura en el registro del mapa, `cr3`, del orden de cien ciclos <F id="03-especificacion-2025-kdoc-x86_pti" en="§23.3" />. En los procesadores que no saben poner etiquetas a la <T id="tlb" adelanto="una caché del procesador que recuerda las últimas direcciones traducidas">TLB</T>, cada una de esas escrituras borra además todas las traducciones guardadas, y hay que volver a buscarlas.
 
-Cuánto se nota depende de cuánto cruce tu programa. Los autores de KAISER midieron un 0,28 % <F id="03-paper-2017-gruss-kaiser-2017" en="resumen" />, y cuando entró en Linux se hablaba de un 5 % <F id="03-guia_curso-2017-lwn-pti" en="«KPTI comes with a measurable run-time cost»" />. No se contradicen. Un programa que solo calcula no paga nada, y uno que se pasa el día pidiendo cosas pequeñas paga en cada una. Por eso, antes de creerte una medida de llamadas al sistema, mira qué dice el archivo `meltdown` de esa máquina.
+Cuánto se nota depende de cuánto cruce tu programa. Los autores de KAISER midieron un 0,28 % <F id="03-paper-2017-gruss-kaiser-2017" en="resumen" />, y cuando entró en Linux se hablaba de un 5 % <F id="03-guia_curso-2017-lwn-pti" en="«KPTI comes with a measurable run-time cost»" />. No se contradicen. Un programa que solo calcula apenas paga lo que entra el reloj, y uno que se pasa el día pidiendo cosas pequeñas paga en cada una. Por eso, antes de creerte una medida de llamadas al sistema, mira qué dice el archivo `meltdown` de esa máquina.
 
 ## Un salto que el procesador no adivina
 
 <Desarrolla tema="retpolines" />
 
-La otra factura es de <T id="spectre">Spectre</T>. En la tabla de llamadas del núcleo, la función que toca sale de un número, así que el código salta a una dirección que está en un registro. Es una llamada *indirecta*. El procesador no espera a conocerla y adivina el destino por lo que pasó otras veces. Un atacante puede entrenarlo para que, dentro del núcleo, adivine una dirección elegida por él y ejecute allí unas cuantas instrucciones antes de darse cuenta del error.
+La otra factura es de <T id="spectre">Spectre</T>. Hasta 2024, Linux repartía las peticiones en x86-64 como lo hace xv6, con una tabla que tiene la dirección de cada función. El código saca una con el número de la petición y salta a ella. Es una llamada *indirecta*, porque la dirección está en un registro y no escrita en la instrucción. El procesador no espera a conocerla y adivina el destino por lo que pasó otras veces. Un atacante puede entrenarlo para que, dentro del núcleo, adivine una dirección elegida por él y ejecute allí unas cuantas instrucciones antes de darse cuenta del error.
+
+El 7.0 de estas pruebas ya no salta así. Tiene un `switch` con una rama por petición, en `arch/x86/entry/syscall_64.c`, y el compilador lo convierte en comparaciones y saltos a direcciones fijas. El procesador sigue adivinando, pero lo peor que le puede pasar es empezar otra petición que no era. Con eso se arregla una sola llamada indirecta, la más fácil de provocar. En el núcleo quedan muchas más, porque cada controlador y cada sistema de archivos se usa a través de una dirección guardada.
 
 La defensa de los compiladores se llama *retpolina*, de *return* y trampolín. En C hay una llamada indirecta cada vez que se usa un puntero a función:
 
@@ -390,7 +416,7 @@ Con `-mindirect-branch=thunk`, GCC da un rodeo:
 
 <Salida ejemplo="llamadas-al-sistema/retpolina" paso="retpolina" />
 
-Síguelo despacio. El primer `call` del rodeo guarda en la pila su dirección de vuelta, la de `pause`, y salta a la penúltima línea. Esa línea la sobrescribe en la pila con el destino de verdad, el de `rax`, y `ret` vuelve a él. Para el programa, el efecto es el de la llamada original. La diferencia está en lo que adivina el procesador. Los retornos los predice con una pila propia, donde guardó la dirección de `pause`, y lo que ejecuta por adelantado es ese bucle de `pause`, `lfence` y `jmp`, en el que no hay nada que robar <F id="03-paper-2019-amit-abis-2019" en="§2.1 y fig. 1, pág. 4 del PDF" />.
+Síguelo despacio. En `llamar` hay un `call f` que parece ir a la línea siguiente. Es un hueco. El archivo está sin enlazar, y el enlazador pondrá ahí la dirección del rodeo. El primer `call` del rodeo guarda en la pila su dirección de vuelta, la de `pause`, y salta a la penúltima línea. Esa línea la sobrescribe en la pila con el destino de verdad, el de `rax`, y `ret` vuelve a él. Para el programa, el efecto es el de la llamada original. La diferencia está en lo que adivina el procesador. Los retornos los predice con una pila propia, donde guardó la dirección de `pause`, y lo que ejecuta por adelantado es ese bucle de `pause`, `lfence` y `jmp`, en el que no hay nada que robar <F id="03-paper-2019-amit-abis-2019" en="§2.1 y fig. 1, pág. 4 del PDF" />.
 
 El precio es que el procesador se equivoca siempre, a propósito:
 
@@ -408,7 +434,7 @@ Hemos supuesto que el núcleo siempre tiene con qué contestar. Con `read` sobre
 
 Di qué clase de entrada en el núcleo provoca cada suceso, o si no provoca ninguna. Después marca las síncronas y, para esas, si la vuelta es a la misma instrucción o a la siguiente.
 
-1. `x / y` con `y` igual a cero, entre enteros.
+1. `x / y` con `y` igual a cero, entre enteros, en x86-64.
 2. Alguien mueve el ratón.
 3. `read(0, letra, 1)`.
 4. La primera escritura en una página recién pedida con `malloc`.
@@ -458,11 +484,11 @@ Hay cuatro datos, contando el número de la petición. Para el último, piensa e
 
 <Solucion>
 
-Con un número de petición que no existe, se para en la tabla y contesta −38, `ENOSYS`. No llega a mirar los demás registros. Con un descriptor que nadie ha abierto, −9, `EBADF`, antes de tocar el texto. Con una dirección que no es del programa, −14, `EFAULT`, al ir a copiar.
+Con un número de petición que no existe, se para en la tabla y contesta −38, `ENOSYS`. No llega a mirar los demás registros. Con un descriptor que nadie ha abierto, −9, `EBADF`, antes de tocar el texto. Con una dirección en la que no hay nada, −14, `EFAULT`, al ir a copiar.
 
 El orden se aprovecha para averiguar cosas. Si estropeas a la vez el descriptor y la dirección, sale −9, y eso dice cuál se comprueba primero.
 
-El dato que se puede estropear es la cuenta. Con 3, escribe `hol` y contesta 3, y con 50, escribe las cinco letras y lo que haya detrás. El núcleo no sabe cuánto mide tu texto. Solo puede comprobar que los bytes que pides sean tuyos, y leer 45 bytes de más de tu propia memoria es legal. Así se escapan datos en programas que confían en una longitud que les da otro.
+El dato que se puede estropear es la cuenta. Con 3, escribe `hol` y contesta 3, y con 50, escribe las cinco letras y lo que haya detrás. El núcleo no sabe cuánto mide tu texto. Copia los bytes que pides mientras haya memoria tuya, y leer 45 de más de tu propia memoria es legal. Así se escapan datos en programas que confían en una longitud que les da otro.
 
 </Solucion>
 

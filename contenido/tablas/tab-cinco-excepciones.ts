@@ -336,7 +336,7 @@ const tabla: TablaExplicada = {
             {
               cuando: 'Le da una dirección así al núcleo, dentro de una petición',
               pasa: 'No hay señal. El núcleo contesta con un error y el programa sigue vivo.',
-              visto: { ejemplo: 'llamadas-al-sistema/puntero-malo', linea: 'ha devuelto -1 y sigo vivo' },
+              visto: { ejemplo: 'llamadas-al-sistema/puntero-malo', linea: 'segunda: write ha devuelto -1' },
             },
           ],
         },

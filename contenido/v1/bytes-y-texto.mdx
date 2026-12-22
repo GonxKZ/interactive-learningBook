@@ -463,13 +463,13 @@ Hasta aquí todo tiene arreglo, porque solo se ha mirado. Pero si el programa gu
 
 <Salida ejemplo="bytes-y-texto/cafe" paso="ver-roto" />
 
-El archivo ha pasado de cinco bytes a siete. Ahora es un texto UTF-8 correcto que dice «cafÃ©», y ningún programa puede saber que aquello era un café. Si le vuelve a pasar, crece otra vez:
+El archivo ha pasado de cinco bytes a siete. Ahora es un texto UTF-8 correcto que dice «cafÃ©», y ningún programa puede saber que aquello era un café. Si le vuelve a pasar, crece otra vez, a once. En esta segunda vuelta el programa que se equivoca es de Windows y usa la página 1252, que es casi Latin-1. En los números del 128 al 159, donde Latin-1 tiene códigos de control que no se ven, Microsoft puso signos como el del euro o las comillas curvas, y por eso el `83` se convierte en «ƒ»:
 
 <Salida ejemplo="bytes-y-texto/cafe" paso="romper-dos-veces" />
 
 Cuando veas una «Ã» o una «Â» donde debería haber una sola letra con tilde, sospecha de esto. En las letras con acento del español, y en la eñe, el primer byte en UTF-8 es siempre `c3`, y `c3` en Latin-1 es «Ã». En «¿» y «¡» es `c2`, que da la «Â».
 
-Se deshace andando el camino hacia atrás. Se pasa el texto roto a Latin-1, con lo que la «Ã» y el «©» vuelven a ser `c3` y `a9`, y esos dos bytes se leen como UTF-8. Una vez por cada vez que se rompió:
+Se deshace andando el camino hacia atrás. Se pasa el texto roto a Latin-1, con lo que la «Ã» y el «©» vuelven a ser `c3` y `a9`, y esos dos bytes se leen como UTF-8. Hay que hacerlo una vez por cada vez que se rompió, y con la misma página con la que se rompió:
 
 <Salida ejemplo="bytes-y-texto/cafe" paso="arreglar" />
 

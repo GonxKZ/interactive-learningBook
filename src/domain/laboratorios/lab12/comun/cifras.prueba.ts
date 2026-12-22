@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bytes, caudal, decimal, porcentaje, tiempo } from './cifras.ts';
+import { bytes, caudal, decimal, operaciones, porcentaje, tiempo } from './cifras.ts';
 
 /** Espacio fino que no parte la línea: separa los millares y el número de su unidad. */
 const FINO = ' ';
@@ -59,6 +59,19 @@ describe('caudal', () => {
     expect(caudal(13.46)).toBe(`13,5${FINO}GB/s`);
     expect(caudal(0.5)).toBe(`0,5${FINO}GB/s`);
     expect(caudal(220.8)).toBe(`221${FINO}GB/s`);
+    expect(caudal(999)).toBe(`999${FINO}GB/s`);
+    expect(caudal(1000)).toBe(`1,00${FINO}TB/s`);
+    expect(caudal(10_640)).toBe(`10,6${FINO}TB/s`);
+  });
+});
+
+describe('operaciones', () => {
+  it('pasa de operaciones por nanosegundo a miles de millones por segundo', () => {
+    expect(operaciones(0)).toBe(`0${FINO}GFLOP/s`);
+    expect(operaciones(31.25)).toBe(`31,3${FINO}GFLOP/s`);
+    expect(operaciones(999)).toBe(`999${FINO}GFLOP/s`);
+    expect(operaciones(1000)).toBe(`1,00${FINO}TFLOP/s`);
+    expect(operaciones(20_640)).toBe(`20,6${FINO}TFLOP/s`);
   });
 });
 

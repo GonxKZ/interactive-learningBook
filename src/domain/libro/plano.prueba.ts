@@ -1,0 +1,205 @@
+import { describe, expect, it } from 'vitest';
+import { camaraDeEstampa } from '../grabado/geometria.ts';
+import type { Montaje, Solido, V3 } from '../montaje/montaje.ts';
+import { conSuMontaje, esPlano } from './con-su-montaje.ts';
+import type { Dibujo } from './estados.ts';
+import { PAPELES } from './estampas.ts';
+import type { Tamano } from './estampas.ts';
+import { esquinasDe, miradaDe } from './llamadas.ts';
+import { planoDe } from './plano.ts';
+
+const caja = (pieza: string, en: V3, mide: V3, mas: Partial<Pick<Solido, 'aparte'>> = {}): Solido => ({
+  id: pieza,
+  pieza,
+  forma: 'caja',
+  en,
+  mide,
+  material: 'resina',
+  ...mas,
+});
+const FUERA: readonly Solido[] = [
+  caja('placa', [0, 0, 0], [40, 1, 12]),
+  caja('chip', [-10, 1, 0], [8, 2, 8], { aparte: [0, 12, 0] }),
+  caja('cristal', [10, 1, 0], [3, 1, 3], { aparte: [0, 5, 0] }),
+];
+const DENTRO: readonly Solido[] = [caja('celda', [2, 0, 1], [1, 3, 1])];
+const montaje: Montaje = {
+  metros: 0.001,
+  solidos: FUERA,
+  pose: { mira: [0, 0, 0], distancia: 90, grados: -20, altura: 40 },
+  dentro: {
+    pieza: 'chip',
+    en: [-10, 1, 0],
+    montaje: {
+      metros: 1e-6,
+      solidos: [caja('suelo', [0, -1, 0], [30, 1, 30]), ...DENTRO],
+      pose: { mira: [0, 0, 0], distancia: 60, grados: 10, altura: 30 },
+    },
+  },
+};
+const otro: Montaje = { ...montaje, metros: 0.002 };
+const dibujo: Dibujo = {
+  enReposo: montaje,
+  cambian: new Set(['leer']),
+  enElPaso: (_, paso) => (paso === 0 ? montaje : otro),
+};
+const pieza = (id: string, padre: string | null, nombre = id) => ({ id, padre, nombre });
+const lamina = {
+  piezas: [
+    pieza('placa', null),
+    pieza('chip', 'placa'),
+    pieza('celda', 'chip'),
+    pieza('cristal', 'placa'),
+    pieza('nota', 'chip'),
+    pieza('aparte-de-todo', null),
+  ],
+  recorridos: [
+    {
+      id: 'leer',
+      titulo: 'Leer',
+      pasos: [
+        { pieza: 'chip', texto: '' },
+        { pieza: 'celda', texto: '' },
+      ],
+    },
+  ],
+} as const;
+const plano = planoDe(lamina, dibujo);
+const parada = (id: string) => plano.paradas.find((una) => una.pieza === id);
+
+/** La caja que ocupan unos puntos, en partes del papel. */
+function enElPapel(puntos: readonly V3[], pose: Montaje['pose'], tamano: Tamano) {
+  const { ancho, alto } = PAPELES[tamano];
+  const { proyector } = miradaDe(camaraDeEstampa(pose, ancho, alto));
+  const vistos = puntos.map(proyector);
+  return {
+    izquierda: Math.min(...vistos.map(({ x }) => x)) / ancho,
+    derecha: Math.max(...vistos.map(({ x }) => x)) / ancho,
+    arriba: Math.min(...vistos.map(({ y }) => y)) / alto,
+    abajo: Math.max(...vistos.map(({ y }) => y)) / alto,
+  };
+}
+const puntosDe = (solidos: readonly Solido[], despiece: number, cual?: string): readonly V3[] =>
+  esquinasDe(solidos, despiece).flatMap(({ solido, puntos }) =>
+    cual === undefined || solido.pieza === cual ? puntos : [],
+  );
+
+describe('planoDe', () => {
+  it.each(['ancho', 'estrecho'] as const)('la lámina entera cabe en el papel %s', (tamano) => {
+    const caja = enElPapel(puntosDe(FUERA, 0), plano.reposo[tamano], tamano);
+    expect(Math.min(caja.izquierda, caja.arriba)).toBeGreaterThan(0);
+    expect(Math.max(caja.derecha, caja.abajo)).toBeLessThan(1);
+    // Y lo aprovecha: llega al borde de lo que se le deja, a lo ancho o a lo alto.
+    expect(Math.max(caja.derecha - caja.izquierda, caja.abajo - caja.arriba)).toBeGreaterThan(0.6);
+  });
+
+  it('en una página estrecha se gira lo que es mucho más largo que alto', () => {
+    expect(plano.reposo.ancho.grados).toBe(-20);
+    expect(plano.reposo.estrecho.grados).toBe(-52);
+    const cubo: Montaje = { metros: 1, pose: montaje.pose, solidos: [caja('placa', [0, 0, 0], [9, 9, 9])] };
+    expect(planoDe(lamina, { ...dibujo, enReposo: cubo }).reposo.estrecho.grados).toBe(-20);
+  });
+
+  it('empieza por la lámina entera y sin separar, y después las separa', () => {
+    expect(plano.paradas[0]).toMatchObject({ pieza: 'placa', nivel: 0, despiece: 0 });
+    expect(plano.paradas[0]?.pose).toBeUndefined();
+    expect(parada('chip')).toMatchObject({ nivel: 0, despiece: 1 });
+  });
+
+  it('hay una parada para cada pieza que se explica, en su orden', () => {
+    expect(plano.paradas.map((una) => una.pieza)).toEqual(lamina.piezas.map(({ id }) => id));
+  });
+
+  it('cada pieza se ve entera al ir a ella, ya apartada de las demás', () => {
+    for (const cual of ['chip', 'cristal']) {
+      const pose = parada(cual)?.pose;
+      if (pose === undefined) throw new Error(`«${cual}» no tiene cámara`);
+      const caja = enElPapel(puntosDe(FUERA, 1, cual), pose, 'ancho');
+      expect(Math.min(caja.izquierda, caja.arriba)).toBeGreaterThan(0.1);
+      expect(Math.max(caja.derecha, caja.abajo)).toBeLessThan(0.9);
+      expect(pose.distancia).toBeLessThan(plano.reposo.ancho.distancia);
+    }
+  });
+
+  it('a lo que está dentro de otra pieza se baja', () => {
+    expect(parada('celda')).toMatchObject({ nivel: 1 });
+    expect(parada('celda')?.pose?.grados).toBe(10);
+  });
+
+  it('lo que no está dibujado se cuenta mirando lo que lo contiene, sin ponerle nombre a otra cosa', () => {
+    const { pose, ancla, suelta } = parada('nota') ?? {};
+    expect(pose).toEqual(parada('chip')?.pose);
+    expect(ancla).toBeUndefined();
+    expect(suelta).toBeUndefined();
+    expect(parada('nota')?.enElHilo).toBe(false);
+    // Y lo que no está en ninguna parte, con la lámina entera delante.
+    expect(parada('aparte-de-todo')).toMatchObject({ nivel: 0, despiece: 1, enElHilo: false });
+    expect(parada('aparte-de-todo')?.pose).toBeUndefined();
+  });
+
+  it('el nombre cuelga de un punto de la pieza', () => {
+    const ancla = parada('cristal')?.ancla;
+    expect(ancla?.[1]).toBeCloseTo(1 + 5 + 1, 3);
+    expect(ancla?.[0]).toBeGreaterThan(8);
+    expect(ancla?.[0]).toBeLessThan(12);
+  });
+
+  it('una pieza se coge con la mano y se lleva lo que tiene dentro; la lámina entera, no', () => {
+    expect(parada('chip')?.suelta).toEqual({ celda: 1, nota: 1 });
+    expect(parada('cristal')?.suelta).toEqual({});
+    expect(parada('placa')?.suelta).toBeUndefined();
+  });
+
+  it('nombra en la estampa lo que se ve de fuera, si el nombre cabe', () => {
+    expect(parada('chip')?.enLaEstampa).toBe('siempre');
+    expect(parada('celda')?.enLaEstampa).toBeUndefined();
+    const largo = 'un nombre que no cabe en ninguna página del libro';
+    const conLargo = { ...lamina, piezas: [pieza('placa', null, largo), pieza('chip', 'placa')] };
+    const [placa, chip] = planoDe({ ...conLargo, recorridos: [] }, dibujo).paradas;
+    expect(placa?.enLaEstampa).toBeUndefined();
+    expect(chip?.enLaEstampa).toBe('siempre');
+  });
+
+  it('en el hilo no caben todas: van las de fuera, y antes las grandes', () => {
+    const muchas = Array.from({ length: 30 }, (_, i) => `letra-${String(i)}`);
+    const solidos = [
+      ...FUERA,
+      ...muchas.map((id, i) => caja(id, [i - 15, 1, 5], [0.5, 0.5, i < 10 ? 2 : 0.5])),
+    ];
+    const piezas = [...lamina.piezas, ...muchas.map((id) => pieza(id, 'chip'))];
+    const suyas = planoDe({ ...lamina, piezas }, { ...dibujo, enReposo: { ...montaje, solidos } }).paradas;
+    const delHilo = suyas.filter(({ enElHilo }) => enElHilo !== false).map((una) => una.pieza);
+    expect(delHilo).toHaveLength(16);
+    expect(delHilo).toEqual(expect.arrayContaining(['placa', 'chip', 'cristal', ...muchas.slice(0, 10)]));
+  });
+
+  it('en un recorrido las piezas están juntas y no se cogen', () => {
+    expect(plano.casos['leer']).toHaveLength(2);
+    expect(plano.casos['leer']?.[0]).toMatchObject({ pieza: 'chip', despiece: 0 });
+    expect(plano.casos['leer']?.[0]?.suelta).toBeUndefined();
+    expect(plano.casos['leer']?.[1]).toMatchObject({ pieza: 'celda', nivel: 1 });
+  });
+
+  it('se puede escribir en la página y volver a leer', () => {
+    expect(JSON.parse(JSON.stringify(plano))).toEqual(plano);
+  });
+});
+
+describe('conSuMontaje', () => {
+  const guion = conSuMontaje(plano, dibujo);
+
+  it('entre piezas no cambia nada, y en un recorrido cambia a mitad de camino', () => {
+    expect(guion.montajeEn(3.4)).toBe(montaje);
+    const leer = guion.casos['leer'];
+    expect(leer?.aSaltos).toBe(true);
+    expect([0, 0.4, 0.6, 1].map((avance) => leer?.montajeEn(avance))).toEqual([montaje, montaje, otro, otro]);
+    expect(leer?.montajeEn(-1)).toBe(montaje);
+    expect(leer?.montajeEn(9)).toBe(otro);
+  });
+
+  it('reconoce un plano leído de la página', () => {
+    expect(esPlano(plano)).toBe(true);
+    for (const malo of [null, 3, {}, { reposo: {}, paradas: 1, casos: {} }, { reposo: {}, paradas: [] }])
+      expect(esPlano(malo)).toBe(false);
+  });
+});

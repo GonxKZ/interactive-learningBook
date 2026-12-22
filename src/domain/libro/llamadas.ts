@@ -32,6 +32,8 @@ export interface Bulto {
 export interface Ancla {
   readonly quien: string;
   readonly en: Punto;
+  /** El mismo punto, en el montaje. */
+  readonly lugar?: V3;
   /** Cuánto peor es que las demás: con 1, se prefiere una línea tres renglones más larga. */
   readonly peor?: number;
 }
@@ -143,6 +145,16 @@ function ponerlos(solidos: readonly Solido[], despiece: number): readonly Puesto
 }
 
 const enElMontaje = ({ en, giro }: Puesto, p: V3): V3 => suma(en, giro === null ? p : girar(p, giro));
+
+/** Las esquinas de lo que ocupa cada sólido, donde haya quedado al apartarse. Una nube de puntos no tiene. */
+export const esquinasDe = (
+  solidos: readonly Solido[],
+  despiece: number,
+): readonly { readonly solido: Solido; readonly puntos: readonly V3[] }[] =>
+  ponerlos(solidos, despiece).map((puesto) => ({
+    solido: puesto.solido,
+    puntos: puesto.hueco.map((p) => enElMontaje(puesto, p)),
+  }));
 
 /** Dónde cae un punto del montaje en la lámina, y a cuánto está del ojo. */
 export type Proyector = (p: V3) => { readonly x: number; readonly y: number; readonly fondo: number };
@@ -273,7 +285,7 @@ export function anclasDe(
       const p = enElMontaje(puesto, local);
       if (puestos.some((otro) => otro !== puesto && tapado(ojo, p, otro))) return [];
       const { x, y } = proyector(p);
-      return [{ quien: quienEs(puesto.solido), en: [x, y], peor: i / 20 + (1 - mide / mayor) / 2 }];
+      return [{ quien: quienEs(puesto.solido), en: [x, y], lugar: p, peor: i / 20 + (1 - mide / mayor) / 2 }];
     }),
   );
 }

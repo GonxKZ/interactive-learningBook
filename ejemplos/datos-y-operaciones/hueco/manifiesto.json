@@ -1,0 +1,27 @@
+{
+  "id": "datos-y-operaciones/hueco",
+  "titulo": "Una tabla con una operación sin rellenar",
+  "archivos": [
+    "hueco.c",
+    "prudente.c"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar con todos los avisos",
+      "orden": "gcc -std=c23 -Wall -Wextra -c hueco.c",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "prudente",
+      "titulo": "Mirar el hueco antes de llamar",
+      "orden": "gcc -std=c23 -Wall -Wextra prudente.c -o prudente && ./prudente",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ],
+  "determinista": true
+}

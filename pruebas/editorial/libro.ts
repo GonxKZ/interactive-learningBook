@@ -21,7 +21,7 @@ import type { Hito } from '#dominio/hipergrafo/hipergrafo.ts';
 import type { Termino } from '#dominio/ontologia/termino.ts';
 import { OBRAS } from './obras.ts';
 
-const C23 = '07-spec-2024-wg14-c23-n3220';
+const C23 = '04-especificacion-2024-wg14-c23-n3220';
 const CPP23 = '07-spec-2023-wg21-cpp23-n4950';
 const MCCARTHY = '05-1979-mccarthy-hopl1-history-of-lisp';
 
@@ -123,7 +123,7 @@ export const PLAN: readonly PlanDeVolumen[] = [
     carpetas: ['01_fundamentos_calculo_y_maquina'],
     capitulos: [
       capitulo({ id: 'coma-flotante', titulo: 'Números con coma' }),
-      capitulo({ id: 'llamadas-y-pila', titulo: 'Llamar y volver' }),
+      capitulo({ id: 'llamadas-y-pila', titulo: 'Llamar y volver', terminos: ['marco-de-llamada'] }),
     ],
   },
   {

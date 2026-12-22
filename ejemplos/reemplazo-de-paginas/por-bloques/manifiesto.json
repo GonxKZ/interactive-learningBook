@@ -1,0 +1,36 @@
+{
+  "id": "reemplazo-de-paginas/por-bloques",
+  "titulo": "Las mismas tres pasadas, terminando cada trozo antes de seguir",
+  "archivos": [
+    "bloques.c"
+  ],
+  "pasos": [
+    {
+      "id": "preparar",
+      "titulo": "Compilar y crear un archivo de 144 MiB en un disco",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 bloques.c -o bloques && stat -f -c %T . && head -c 144M /dev/urandom > datos && sync datos && dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ext2/ext3"
+        }
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Tres pasadas por bloques de 16 MiB con un límite de 128 MiB",
+      "orden": "./bloques",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "110592 accesos"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 128
+      }
+    }
+  ],
+  "determinista": false
+}

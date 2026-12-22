@@ -51,6 +51,8 @@ export interface Alcance {
   readonly libro: Libro;
   readonly evidencia: Evidencia | null;
   readonly capitulo: IdCapitulo | null;
+  /** El texto del que sale la página, para quien necesite saber qué viene después. */
+  readonly fuente: FuenteDelContenido | null;
   readonly rotular: (elemento: Elemento) => Rotulo | null;
   readonly terminos: 'incrustados' | 'en-el-glosario';
   /** Número de cada obra citada, por orden de primera cita en la página. */
@@ -137,6 +139,7 @@ function crearAlcance(direccion: string, datos: DatosDeEditorial): Alcance {
     libro: datos.libro,
     evidencia: datos.evidencia ?? null,
     capitulo: datos.capitulo ?? null,
+    fuente,
     rotular: rotuladorDe(datos.libro),
     terminos: datos.terminos ?? 'en-el-glosario',
     numeros,

@@ -1,0 +1,14 @@
+{
+  "id": "datos-y-operaciones/generador",
+  "titulo": "Una función de Python que se detiene y guarda por dónde iba",
+  "archivos": ["protocolo.py"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "python3 protocolo.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "conexión 0: hola" } }
+    }
+  ],
+  "determinista": true
+}

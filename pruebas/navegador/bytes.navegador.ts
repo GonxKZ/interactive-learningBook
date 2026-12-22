@@ -62,6 +62,43 @@ test('marcar una casilla cambia el valor, y arrastrar pinta varias', async ({ pa
   await expect(tira.locator('.by-hex')).toHaveText(['1', 'f']);
 });
 
+test.describe('con el dedo', () => {
+  test.use({ hasTouch: true });
+
+  test('el primer arrastre pinta, aunque empiece antes de que lleguen las cuentas', async ({ page }) => {
+    const PESADO = /\/bytes\/montar\.ts$/u;
+    const tira = (await abrir(page)).nth(1);
+    const { promise: permiso, resolve: dejarPasar } = Promise.withResolvers<undefined>();
+    await page.route(PESADO, async (peticion) => {
+      await permiso;
+      await peticion.fallback();
+    });
+    const chrome = await page.context().newCDPSession(page);
+    const dedo = async (type: 'touchStart' | 'touchMove', bit: number) => {
+      const caja = await tira.locator(`[data-bit="${String(bit)}"]`).boundingBox();
+      const touchPoints = caja === null ? [] : [{ x: caja.x + caja.width / 2, y: caja.y + caja.height / 2 }];
+      await chrome.send('Input.dispatchTouchEvent', { type, touchPoints });
+    };
+
+    await tira.scrollIntoViewIfNeeded();
+    const pedido = page.waitForRequest(PESADO);
+    await dedo('touchStart', 7);
+    await pedido;
+    dejarPasar(undefined);
+    await expect(async () => {
+      await dedo('touchMove', 6);
+      await dedo('touchMove', 7);
+      expect(await bits(tira)).toBe('00111110');
+    }).toPass();
+    await dedo('touchMove', 5);
+    await expect.poll(() => bits(tira)).toBe('00011110');
+    await chrome.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+
+    await tira.locator('[data-bit="0"]').tap();
+    await expect.poll(() => bits(tira)).toBe('00011111');
+  });
+});
+
 test('con el teclado se recorre la tira por filas y se marca, sin perder el foco', async ({ page }) => {
   const tira = (await abrir(page, 480)).nth(0);
   await valor(tira).focus();

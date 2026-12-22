@@ -98,7 +98,9 @@ export function aLaVista({ maquina, funciones, marcos }: Estado): Funcion {
   const desde = lugar - (lugar % A_LA_VISTA);
   return { nombre: funcion.nombre, lineas: funcion.lineas.slice(desde, desde + A_LA_VISTA) };
 }
-const seVe = (estado: Estado, linea: Linea): boolean => aLaVista(estado).lineas.includes(linea);
+/** Por su número: en un estado copiado, la misma línea es otro objeto. */
+const seVe = (estado: Estado, { numero }: Linea): boolean =>
+  aLaVista(estado).lineas.some((linea) => linea.numero === numero);
 
 const cimaDe = ({ maquina }: Vista): number => Number(valorDe(maquina, RSP));
 const enLaPila = (direccion: number): boolean => direccion >= BASE && direccion < TECHO;
@@ -291,7 +293,8 @@ const examinar = (estado: Estado, id: string): PiezaViva | null =>
 function sinCambios(anterior: Estado, siguiente: Estado, id: string): boolean {
   const { maquina: antes } = anterior;
   const { maquina: ahora } = siguiente;
-  if (id === 'programa') return aLaVista(anterior).lineas[0] === aLaVista(siguiente).lineas[0];
+  if (id === 'programa')
+    return aLaVista(anterior).lineas[0]?.numero === aLaVista(siguiente).lineas[0]?.numero;
   const numero = /^palabra-(\d+)$/u.exec(id)?.[1];
   if (numero === undefined) return false;
   const direccion = direccionDePalabra(Number(numero));

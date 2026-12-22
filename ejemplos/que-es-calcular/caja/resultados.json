@@ -1,0 +1,38 @@
+{
+  "id": "que-es-calcular/caja",
+  "huella": "75dcc1479d125ed4b9686e49abe28116e5aed80100659b8c79ec872064924577",
+  "huellas": {
+    "manifiesto": "6345996a32ab832a581125bd1b627ec23269d16a784756ddcd9df611593d430c",
+    "archivos": [
+      {
+        "nombre": "caja.c",
+        "huella": "db520f1c6543b9b7b634908840a4b4aefbc4f5f0555f3aa9e1b5cf01361ae7ed"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:48:06.593Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 caja.c -o caja && ./caja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "estados a los que no lleva ningún paso: (0, +1) (9, -1)\nt = 18: o..o...o.o, el dibujo de t = 0, pero no su estado\nt = 19: el mismo estado que en t = 1\nt = 36: o..o...o.o, el dibujo de t = 0, pero no su estado\nt = 37: el mismo estado que en t = 1\nveces que cada una comparte casilla en 1001 filas: 0 222 223 223\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 caja.c -o caja && ./caja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "estados a los que no lleva ningún paso: (0, +1) (9, -1)\nt = 18: o..o...o.o, el dibujo de t = 0, pero no su estado\nt = 19: el mismo estado que en t = 1\nt = 36: o..o...o.o, el dibujo de t = 0, pero no su estado\nt = 37: el mismo estado que en t = 1\nveces que cada una comparte casilla en 1001 filas: 0 222 223 223\n",
+      "errores": ""
+    }
+  ]
+}

@@ -315,7 +315,9 @@ export type Desenlace =
   | { readonly clase: 'termina'; readonly codigo: number }
   | { readonly clase: 'muere-por'; readonly senal: string }
   /** El programa seguía: se llegó al máximo de instantes. */
-  | { readonly clase: 'se-corta' };
+  | { readonly clase: 'se-corta' }
+  /** Todos los hilos esperan a otro y ninguno puede seguir: el último instante es el del interbloqueo. */
+  | { readonly clase: 'se-bloquea' };
 
 export interface Ejecucion {
   readonly id: IdEjemplo;

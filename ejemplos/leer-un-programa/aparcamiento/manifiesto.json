@@ -1,0 +1,50 @@
+{
+  "id": "leer-un-programa/aparcamiento",
+  "titulo": "El contador del aparcamiento escrito en C",
+  "archivos": ["aparcamiento.c", "aparcamiento-sin-break.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 aparcamiento.c -o aparcamiento && ./aparcamiento",
+      "espera": { "clase": "termina-con", "codigo": 2, "salida": { "contiene": "suceso 1 -> 2 coches" } }
+    },
+    {
+      "id": "preguntar",
+      "titulo": "Preguntar a la terminal con qué número terminó",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 aparcamiento.c -o aparcamiento && ./aparcamiento > /dev/null; echo $?",
+      "espera": { "clase": "exito", "salida": { "patron": "^2$" } }
+    },
+    {
+      "id": "sin-break",
+      "titulo": "Sin el primer break, con GCC y avisos",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 aparcamiento-sin-break.c -o sin-break && ./sin-break",
+      "espera": { "clase": "avisa", "diagnostico": "[-Wimplicit-fallthrough=]" }
+    },
+    {
+      "id": "sin-break-solo-wall",
+      "titulo": "Sin el primer break, con GCC y solo -Wall",
+      "orden": "gcc -std=c23 -Wall -O0 aparcamiento-sin-break.c -o sin-break",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "sin-break-clang",
+      "titulo": "Sin el primer break, con Clang, -Wall y -Wextra",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 aparcamiento-sin-break.c -o sin-break",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "sin-break-clang-pidiendolo",
+      "titulo": "Sin el primer break, con Clang y el aviso pedido por su nombre",
+      "orden": "clang -std=c23 -Wall -Wextra -Wimplicit-fallthrough -O0 aparcamiento-sin-break.c -o sin-break",
+      "espera": { "clase": "avisa", "diagnostico": "[-Wimplicit-fallthrough]" }
+    },
+    {
+      "id": "sin-conversion",
+      "titulo": "Sin el (int) del for, con GCC y avisos",
+      "orden": "sed 's/i < (int)(sizeof dia \\/ sizeof dia\\[0\\])/i < sizeof dia \\/ sizeof dia[0]/' aparcamiento.c > sin-conversion.c && grep -n 'for (' sin-conversion.c && gcc -std=c23 -Wall -Wextra -O0 sin-conversion.c -o sin-conversion",
+      "espera": { "clase": "avisa", "diagnostico": "[-Wsign-compare]" }
+    }
+  ],
+  "determinista": true
+}

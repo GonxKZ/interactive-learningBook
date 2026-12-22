@@ -3,7 +3,11 @@ import Documento from '#ui/armazon/Documento.astro';
 import Libro from '#ui/armazon/Libro.astro';
 import { datosDeLamina } from '#ui/anatomia/registro.ts';
 import Entrada from '#ui/indice-de-laminas/Entrada.astro';
+import { FRONTISPICIO } from '#ui/indice-de-laminas/grabado-pequeno.ts';
+import Grabado from '#ui/indice-de-laminas/Grabado.astro';
 import { laminasPorCapitulo } from '#ui/indice-de-laminas/reunir.ts';
+import { levantadaDe } from '#ui/libro/guiones.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
 import { titularHtml } from '#ui/texto/titular.ts';
 import '#ui/dibujo/dibujo.css';
 import '#ui/libro/estampa.css';
@@ -16,6 +20,15 @@ const cuantas = volumenes
   .flatMap(({ capitulos }) => capitulos)
   .reduce((suma, { laminas }) => suma + laminas.length, 0);
 const raiz = import.meta.env.BASE_URL;
+/** La de la portadilla, si está en el índice: al tocarla se pasan las hojas hasta su sitio y se levanta allí. */
+const [frontispicio] = volumenes
+  .flatMap(({ capitulos }) => capitulos)
+  .flatMap(({ laminas }) => laminas)
+  .filter(({ id }) => id === FRONTISPICIO.id)
+  .map(({ id }) => {
+    const lamina = datosDeLamina(id);
+    return { id, titulo: lamina.titulo, pieza: levantadaDe(lamina)?.guion.paradas[0]?.pieza };
+  });
 ---
 
 <Documento
@@ -27,11 +40,19 @@ const raiz = import.meta.env.BASE_URL;
       <p class="portadilla__volumen">
         <a href={`${raiz}volumenes/`}>Estratos. Índice general</a>
       </p>
-      <div class="portadilla__testigo" aria-hidden="true">
-        {volumenes.map(({ numero }) => (
-          <div data-trama data-volumen={numero} />
-        ))}
-      </div>
+      {frontispicio !== undefined && (
+        <a
+          class="frontispicio"
+          href={`#${frontispicio.id}`}
+          data-senala={frontispicio.pieza}
+          data-de-lamina={frontispicio.id}
+        >
+          <Grabado nombre="frontispicio" mide={FRONTISPICIO} />
+          <span>
+            <Marcado texto={frontispicio.titulo} />
+          </span>
+        </a>
+      )}
       <h1>Índice de láminas</h1>
       <p class="portadilla__pregunta">
         {cuantas} dibujos, en el orden en que salen en los capítulos. Cada uno lleva la pregunta que responde.
@@ -41,8 +62,8 @@ const raiz = import.meta.env.BASE_URL;
       <>
         <header class="tomo" data-volumen={numero}>
           <div data-trama aria-hidden="true" />
-          <h2>{nombre}</h2>
           <p>Volumen {romano}</p>
+          <h2>{nombre}</h2>
         </header>
         {capitulos.flatMap(({ etiqueta, titulo, href, laminas }) =>
           laminas.map((entrada, i) => (

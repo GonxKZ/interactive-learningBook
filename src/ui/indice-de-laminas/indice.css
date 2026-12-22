@@ -5,6 +5,11 @@
  * Lo que pasa cuando una se levanta está en `ui/libro/levantable.css`. Aquí solo cambia dónde va cada cosa.
  */
 @layer componentes {
+  /* Aquí no hay notas al pie: su sitio es para las láminas. */
+  .libro:has(.tomo) {
+    --notas: 2;
+  }
+
   .paginas {
     --por-pagina: 3;
     --fila: round(down, calc(var(--caja-alto) / var(--por-pagina)), 1px);
@@ -16,6 +21,32 @@
     block-size: var(--fila);
     margin: 0;
     break-inside: avoid;
+  }
+
+  /* — La portadilla ——————————————————————————————————————————————————————— */
+  .portadilla .frontispicio {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+    margin-block: var(--renglon);
+    color: var(--tinta-secundaria);
+    font: italic 0.86em / 1.4 var(--letra-prosa);
+    text-align: center;
+    text-decoration: none;
+  }
+
+  /* Ocupa lo que le deja el título: su tamaño no puede empujar la página. */
+  .frontispicio img {
+    flex: 1;
+    inline-size: 100%;
+    block-size: 0;
+    min-block-size: 0;
+    object-fit: contain;
+  }
+
+  .frontispicio:is(:hover, :focus-visible) {
+    color: var(--acento);
   }
 
   /* — El volumen, en la cabeza de su página ————————————————————————————— */
@@ -34,13 +65,13 @@
   }
 
   .paginas .tomo h2 {
-    margin: calc(var(--renglon) * 0.6) 0 0;
+    margin: 0.1em 0 0;
     font: 600 1.75em / 1.1 var(--letra-prosa);
     text-wrap: balance;
   }
 
-  .tomo p {
-    margin: 0;
+  .paginas .tomo p {
+    margin: calc(var(--renglon) * 0.6) 0 0;
     color: var(--acento);
     font: 600 max(0.75rem, 0.78em) / 1.3 var(--letra-interfaz);
   }
@@ -76,17 +107,23 @@
     container: lamina / size;
   }
 
-  .fila .entrada figure {
+  /* Más arriba en la escala que las reglas de una lámina en su pliego, que es otra composición. */
+  .paginas .fila .entrada figure {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: 50% minmax(0, 1fr);
     column-gap: 1.1em;
     block-size: 100%;
     margin: 0;
   }
 
+  /* El grabado es lo grande que deje el texto. */
+  .entrada .plancha {
+    container-type: size;
+  }
+
   .fila .entrada .vista {
     --proporcion: calc(4 / 3);
-    --alto: min(50cqi / var(--proporcion), 100cqb);
+    --alto: min(100cqi / var(--proporcion), 100cqb);
     display: block;
     block-size: var(--alto);
     inline-size: calc(var(--alto) * var(--proporcion));
@@ -109,25 +146,25 @@
     pointer-events: none;
   }
 
-  .entrada [data-papel='oscuro'] {
+  .paginas [data-papel='oscuro'] {
     display: none;
   }
 
   @media (prefers-color-scheme: dark) {
-    :root:not([data-tema='claro']) .entrada [data-papel='oscuro'] {
+    :root:not([data-tema='claro']) .paginas [data-papel='oscuro'] {
       display: block;
     }
 
-    :root:not([data-tema='claro']) .entrada [data-papel='claro'] {
+    :root:not([data-tema='claro']) .paginas [data-papel='claro'] {
       display: none;
     }
   }
 
-  :root[data-tema='oscuro'] .entrada [data-papel='oscuro'] {
+  :root[data-tema='oscuro'] .paginas [data-papel='oscuro'] {
     display: block;
   }
 
-  :root[data-tema='oscuro'] .entrada [data-papel='claro'] {
+  :root[data-tema='oscuro'] .paginas [data-papel='claro'] {
     display: none;
   }
 
@@ -186,8 +223,7 @@
     text-decoration-color: var(--linea-firme);
   }
 
-  .entrada .relatos,
-  .entrada .hilo-de-paradas {
+  .entrada__piezas {
     display: none;
   }
 
@@ -196,14 +232,24 @@
     visibility: hidden;
   }
 
-  :root[data-js] .entrada[data-contando] .relatos {
+  .entrada[data-contando] .entrada__piezas {
     position: absolute;
     inset: 0;
-    display: block;
+    display: flex;
+    flex-direction: column;
   }
 
-  .entrada[data-contando] .hilo-de-paradas {
-    display: block;
+  .entrada__piezas .relatos {
+    flex: 1;
+    min-block-size: 0;
+  }
+
+  .paginas .entrada .relato p {
+    margin: 0;
+    text-indent: 0;
+  }
+
+  .paginas .entrada .hilo-de-paradas {
     flex: none;
     margin: 0;
     padding: 0;
@@ -211,29 +257,33 @@
     list-style: none;
   }
 
-  /* — Dos por página ———————————————————————————————————————————————————— */
-  @media (max-width: 39.99rem) or (max-height: 44rem) {
+  /* — Dos o una por página ————————————————————————————————————————————— */
+  @media (max-width: 39.99rem) or (max-height: 52rem) {
     .paginas {
       --por-pagina: 2;
     }
   }
 
-  /* En una hoja estrecha, el grabado va encima y a todo lo ancho. */
+  @media (max-height: 32rem), (max-width: 39.99rem) and (max-height: 42rem) {
+    .paginas {
+      --por-pagina: 1;
+    }
+  }
+
+  /* En una hoja estrecha, el grabado va encima del texto. */
   @media (max-width: 39.99rem) {
-    .fila .entrada figure {
-      grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    .paginas .fila .entrada figure {
+      grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
       row-gap: 0.5em;
     }
 
     .fila .entrada .vista {
-      --alto: min(100cqi / var(--proporcion), 56cqb);
       margin-inline: auto;
     }
-  }
 
-  @media (max-height: 30rem) {
-    .paginas {
-      --por-pagina: 1;
+    /* Aunque la pregunta sea corta, aquí se leerá después lo que es cada pieza. */
+    .entrada__lectura {
+      min-block-size: 5.6em;
     }
   }
 
@@ -251,16 +301,23 @@
       container-type: inline-size;
     }
 
+    .paginas .fila .entrada figure {
+      grid-template: auto / 40% minmax(0, 1fr);
+    }
+
+    .entrada .plancha {
+      container-type: inline-size;
+    }
+
     .fila .entrada .vista {
-      --alto: calc(40cqi / var(--proporcion));
+      --alto: calc(100cqi / var(--proporcion));
     }
 
     .paginas .entrada .entrada__pregunta {
       visibility: visible;
     }
 
-    :root[data-js] .entrada .relatos,
-    .entrada .hilo-de-paradas {
+    .entrada[data-contando] .entrada__piezas {
       display: none;
     }
   }

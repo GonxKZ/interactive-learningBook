@@ -1,0 +1,24 @@
+---
+/** Un grabado del índice en sus dos papeles. Se ve el que toca (`indice.css`), y el otro no se pide. */
+import { PAPELES_DEL_LIBRO } from './grabado-pequeno.ts';
+
+interface Props {
+  readonly nombre: string;
+  readonly mide: { readonly ancho: number; readonly alto: number };
+}
+
+const { nombre, mide } = Astro.props;
+---
+
+{PAPELES_DEL_LIBRO.map((papel) => (
+  <img
+    src={`${import.meta.env.BASE_URL}laminas/grabados/${nombre}-${papel}.svg`}
+    data-papel={papel}
+    width={mide.ancho}
+    height={mide.alto}
+    alt=""
+    loading="lazy"
+    decoding="async"
+    draggable="false"
+  />
+))}

@@ -1,0 +1,29 @@
+{
+  "id": "ambito-y-vida/nombres-en-python",
+  "huella": "2fbaf99e3a132b0e83b8df8ed778502b20cf5e8a9fc677408bf366d6608fadc9",
+  "huellas": {
+    "manifiesto": "b03c7334cd1f26b59b07030d6b167fd91afc68ef1f0171511172aefe02df29f4",
+    "archivos": [
+      {
+        "nombre": "nombres.py",
+        "huella": "0e772395034110af95ca26c1185269ffa942591ff5e4fff5544a51097c9ddac7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:24:41.560Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 nombres.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(2, 4)\n[1, 2, 3]\nNameError: name 'a' is not defined\n",
+      "errores": ""
+    }
+  ]
+}

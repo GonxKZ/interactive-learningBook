@@ -1,0 +1,41 @@
+{
+  "id": "nucleo-y-privilegios/dentro-y-fuera",
+  "huella": "da317bfa99434a014dff27796d43b9abac5e596211525031efda07d02e412bed",
+  "huellas": {
+    "manifiesto": "08b2ab352cebe679a7c28981ec5a3eaf5d74275d0749da2bafe208894bc52acf",
+    "archivos": [
+      {
+        "nombre": "calcular.c",
+        "huella": "c8d9e906f653886965d4d95d907f9a0d555bfa8d081e27f0fdd0479de17528a7"
+      },
+      {
+        "nombre": "leer.c",
+        "huella": "9a7497c47e0857774510314bb48d1f08ca1c8c32374e9d19a691913922100af5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:56:53.153Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "calcular",
+      "orden": "gcc -std=c23 -O2 calcular.c -o calcular && export TIMEFORMAT='tu código %U s, el sistema %S s' && time ./calcular",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "540334593\n",
+      "errores": "tu código 1.030 s, el sistema 0.000 s\n"
+    },
+    {
+      "id": "leer",
+      "orden": "gcc -std=c23 -O2 leer.c -o leer && export TIMEFORMAT='tu código %U s, el sistema %S s' && time ./leer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6553600000 bytes\n",
+      "errores": "tu código 0.038 s, el sistema 0.127 s\n"
+    }
+  ]
+}

@@ -4,7 +4,7 @@ Antes de empezar, recuerda qué es la <T id="memoria">memoria</T>.
 
 <Desarrolla tema="ocultacion" />
 
-Cada llamada guarda sus variables en la <Define id="pila">pila</Define> <F id="r-cpp23" en="§6.7.5.4" />.
+Cada llamada guarda sus variables en la <Define id="pila">pila</Define> <F id="r-cpp23" en="§6.7.5.4" />. Un nombre declarado dentro de unas llaves solo vale desde ahí hasta la llave que las cierra <F id="r-c23" en="§6.2.1" />. Si dentro de esas llaves se declara otro igual, el de dentro tapa al de fuera, que sigue en su sitio con su valor aunque nadie pueda nombrarlo. Al salir, el nombre vuelve a referirse a la variable de siempre. Por eso un programa con dos variables que se llaman igual puede sumar en una y enseñar la otra, y el compilador no protesta si no se le pide que avise.
 
 <Secuencia id="sec-llamada" />
 

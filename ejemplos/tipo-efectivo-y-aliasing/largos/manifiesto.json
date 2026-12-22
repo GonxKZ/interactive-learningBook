@@ -1,0 +1,43 @@
+{
+  "id": "tipo-efectivo-y-aliasing/largos",
+  "titulo": "Dos tipos de ocho bytes que no son el mismo",
+  "archivos": [
+    "largos.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc-o0",
+      "titulo": "GCC sin optimizar",
+      "orden": "gcc -std=c23 -O0 largos.c -o largos && ./largos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "f devuelve 2 y x vale 2"
+        }
+      }
+    },
+    {
+      "id": "gcc-o2",
+      "titulo": "GCC con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 largos.c -o largos && ./largos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "f devuelve 1 y x vale 2"
+        }
+      }
+    },
+    {
+      "id": "clang-o2",
+      "titulo": "Clang con -O2",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 largos.c -o largos && ./largos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "f devuelve 1 y x vale 2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

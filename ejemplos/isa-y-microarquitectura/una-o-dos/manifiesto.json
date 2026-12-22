@@ -1,0 +1,20 @@
+{
+  "id": "isa-y-microarquitectura/una-o-dos",
+  "titulo": "Una instrucción compleja frente a dos sencillas",
+  "archivos": ["entrar.s", "medir.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Medir las dos formas",
+      "orden": "gcc -std=gnu23 -O1 -Wall -Wextra medir.c entrar.s -o medir && ./medir",
+      "espera": { "clase": "exito", "salida": { "contiene": "enter y leave" } }
+    },
+    {
+      "id": "en-bash",
+      "titulo": "Cuántas veces sale enter en bash",
+      "orden": "objdump -d /usr/bin/bash | grep -cw enter",
+      "espera": { "clase": "termina-con", "codigo": 1, "salida": { "contiene": "0" } }
+    }
+  ],
+  "determinista": false
+}

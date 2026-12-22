@@ -110,10 +110,10 @@ export interface Juicio {
   readonly veredicto: 'acierta' | 'falla' | 'no-contesta';
 }
 
-/** Compara lo que dice el decisor con lo que hace el programa. */
-export function juzgar(decisor: Decisor, programa: Programa): Juicio {
-  const respuesta = decidir(decisor, programa, PACIENCIA);
-  const deVerdad = ejecutar(programa, 2 * PACIENCIA);
+/** Compara lo que dice el decisor con lo que hace el programa, al que se espera el doble que a él. */
+export function juzgar(decisor: Decisor, programa: Programa, paciencia = PACIENCIA): Juicio {
+  const respuesta = decidir(decisor, programa, paciencia);
+  const deVerdad = ejecutar(programa, 2 * paciencia);
   const veredicto =
     respuesta === null
       ? 'no-contesta'

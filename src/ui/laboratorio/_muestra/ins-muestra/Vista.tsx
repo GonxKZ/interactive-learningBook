@@ -34,7 +34,7 @@ function HiloDibujado({ estado, pieza, cual }: Pick<Props, 'estado' | 'pieza'> &
 
 function Vista({ estado, pieza }: Props) {
   return (
-    <div className="muestra-hilos">
+    <div className="muestra-hilos banco__desliza">
       <HiloDibujado estado={estado} pieza={pieza} cual={0} />
       <div className="muestra-memoria">
         <p className="muestra-dato" {...pieza('cuenta')}>

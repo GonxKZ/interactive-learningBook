@@ -1,71 +1,49 @@
 /**
- * El ritmo del texto entero: frases de la misma medida una detrás de otra, y el razonamiento que se va a
- * los dos puntos en vez de a las conjunciones. Las dos reglas cuentan en todo el documento.
+ * El ritmo del texto entero: si faltan frases largas, y si el razonamiento se va a los dos puntos en vez de
+ * a las conjunciones. Las dos reglas cuentan en todo el documento.
  */
 import { coincidencias } from './buscar.ts';
 import type { ClaseDeBloque } from './documento.ts';
 import { expresion } from './expresiones.ts';
 import { palabras } from './frases.ts';
 import type { Tramo } from './lectura.ts';
-import type { BloqueLeido, Contexto, Marca, Regla } from './regla.ts';
-import { dentroDeAlguno, tramosDeTerminos } from './terminos.ts';
+import type { BloqueLeido, Regla } from './regla.ts';
 
-const CORTA = 8;
-const LARGA = 20;
-const RACHA = 6;
+const LARGA = 30;
+/** Con menos frases, un par de largas cambian la cuenta por casualidad. */
+const MINIMO_DE_FRASES = 100;
+/** Una de cada treinta. De dónde sale la cifra está en docs/guias/revision-de-estilo.md. */
+const UNA_DE_CADA = 30;
 
-interface FraseMedida {
-  readonly bloque: BloqueLeido;
-  readonly frase: Tramo;
-  readonly largo: number;
-}
+/** Las palabras que se leen en cada frase de un párrafo, con las que van en código o entre comillas. */
+const largosDe = ({ frases, original }: BloqueLeido): number[] =>
+  frases.map(({ inicio, fin }) => palabras(original.slice(inicio, fin)).length);
 
-/** Las palabras de cada frase de un párrafo, sin el código ni los nombres de la ontología. */
-function medidas(bloque: BloqueLeido, contexto: Contexto): FraseMedida[] {
-  const terminos = tramosDeTerminos(bloque.voz, contexto.terminos);
-  const cuentan = palabras(bloque.voz).filter((palabra) => !dentroDeAlguno(palabra, terminos));
-  return bloque.frases.map((frase) => ({
-    bloque,
-    frase,
-    largo: cuentan.filter((palabra) => frase.inicio <= palabra.inicio && palabra.fin <= frase.fin).length,
-  }));
-}
-
-export const ritmoDeMetronomo: Regla = {
-  id: 'ritmo-de-metronomo',
+export const faltanFrasesLargas: Regla = {
+  id: 'faltan-frases-largas',
   gravedad: 'aviso',
   familia: 'ritmo',
   detecta:
-    'Seis o más frases seguidas de entre 8 y 20 palabras, sin un titular en medio. Las listas no cortan la racha, y el código y los nombres de la ontología no cuentan.',
+    'Un texto de cien frases o más en el que menos de una de cada treinta pasa de 30 palabras. Sale una vez, al principio.',
   porQue:
-    'Frases de la misma medida, una tras otra, suenan a metrónomo, y el lector deja de oír dónde está lo importante. Suelen faltar las largas que llevan su porqué dentro.',
+    'Un razonamiento con su causa, su condición y su consecuencia no cabe en doce palabras. Si todo va en frases cortas, el lector tiene que adivinar qué relación hay entre una y la siguiente.',
   arreglo:
-    'Junta dos frases con su «porque» o su «así que», o deja una corta donde haga falta un golpe. No se trata de contar palabras: la medida tiene que seguir a lo que se dice.',
-  buscar: (bloques, contexto) => {
-    const marcas: Marca[] = [];
-    let racha: FraseMedida[] = [];
-    const cerrar = (): void => {
-      const [primera] = racha;
-      if (primera !== undefined && racha.length >= RACHA) {
-        marcas.push({
-          bloque: primera.bloque,
-          ...primera.frase,
-          mensaje: `Empiezan ${String(racha.length)} frases seguidas de entre ${String(CORTA)} y ${String(LARGA)} palabras: suenan a metrónomo.`,
-        });
-      }
-      racha = [];
-    };
-    for (const bloque of bloques) {
-      if (bloque.bloque.clase === 'titulo') cerrar();
-      if (bloque.bloque.clase !== 'parrafo') continue;
-      for (const medida of medidas(bloque, contexto)) {
-        if (medida.largo === 0) continue;
-        if (medida.largo >= CORTA && medida.largo <= LARGA) racha.push(medida);
-        else cerrar();
-      }
-    }
-    cerrar();
-    return marcas;
+    'Busca dos o tres frases seguidas que sean causa y efecto y júntalas con su «porque», su «así que» o su «aunque». No alargues ninguna por alargarla.',
+  buscar: (bloques) => {
+    const parrafos = bloques.filter(({ bloque, frases }) => bloque.clase === 'parrafo' && frases.length > 0);
+    const largos = parrafos.flatMap(largosDe);
+    const largas = largos.filter((largo) => largo > LARGA).length;
+    const [bloque] = parrafos;
+    const [frase] = bloque?.frases ?? [];
+    if (bloque === undefined || frase === undefined) return [];
+    if (largos.length < MINIMO_DE_FRASES || largas * UNA_DE_CADA >= largos.length) return [];
+    return [
+      {
+        bloque,
+        ...frase,
+        mensaje: `Solo ${String(largas)} de las ${String(largos.length)} frases de este texto pasan de ${String(LARGA)} palabras: faltan las que llevan su porqué dentro.`,
+      },
+    ];
   },
 };
 
@@ -120,4 +98,4 @@ export const dosPuntos: Regla = {
   },
 };
 
-export const RITMO: readonly Regla[] = [ritmoDeMetronomo, dosPuntos];
+export const RITMO: readonly Regla[] = [faltanFrasesLargas, dosPuntos];

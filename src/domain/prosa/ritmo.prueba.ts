@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { dato, documento, elemento, titulo } from './_pruebas/documentos.ts';
+import { dato, elemento, titulo } from './_pruebas/documentos.ts';
+import type { BloqueDePrueba } from './_pruebas/documentos.ts';
 import { fragmentosDe, hallazgosDe } from './_pruebas/revision.ts';
-import { revisar } from './revisar.ts';
-import { dosPuntos, ritmoDeMetronomo } from './ritmo.ts';
+import { dosPuntos, faltanFrasesLargas } from './ritmo.ts';
 
 /** Una frase de `n` palabras que empieza por `primera`. */
 const frase = (primera: string, n: number): string =>
@@ -11,58 +11,43 @@ const frase = (primera: string, n: number): string =>
 const frasesDe = (cuantas: number, n: number, desde = 1): string =>
   Array.from({ length: cuantas }, (_, indice) => frase(`F${String(desde + indice)}`, n)).join(' ');
 
-describe('ritmo de metrónomo', () => {
-  it('avisa de seis frases seguidas de entre 8 y 20 palabras, en la primera de ellas', () => {
-    const hallazgos = hallazgosDe(ritmoDeMetronomo, frasesDe(6, 10));
+describe('faltan frases largas', () => {
+  const avisa = (...bloques: readonly (string | BloqueDePrueba)[]): string[] =>
+    hallazgosDe(faltanFrasesLargas, ...bloques).map(({ mensaje }) => mensaje);
+
+  it('avisa una vez, en la primera frase, si menos de una de cada treinta pasa de 30 palabras', () => {
+    const hallazgos = hallazgosDe(faltanFrasesLargas, frasesDe(60, 12), frasesDe(40, 30, 61));
     expect(hallazgos.map(({ fragmento, mensaje, gravedad }) => [fragmento, mensaje, gravedad])).toEqual([
-      [frase('F1', 10), 'Empiezan 6 frases seguidas de entre 8 y 20 palabras: suenan a metrónomo.', 'aviso'],
+      [
+        frase('F1', 12),
+        'Solo 0 de las 100 frases de este texto pasan de 30 palabras: faltan las que llevan su porqué dentro.',
+        'aviso',
+      ],
     ]);
   });
 
-  it('cuenta la racha entera y la sigue de un párrafo a otro y por encima de las listas', () => {
-    expect(
-      hallazgosDe(ritmoDeMetronomo, frasesDe(4, 8), elemento('un punto de la lista'), frasesDe(5, 20, 5)).map(
-        ({ mensaje }) => mensaje,
-      ),
-    ).toEqual(['Empiezan 9 frases seguidas de entre 8 y 20 palabras: suenan a metrónomo.']);
-  });
-
-  it('calla si una frase se sale de la medida o si un titular corta la racha', () => {
-    expect(fragmentosDe(ritmoDeMetronomo, frasesDe(5, 10))).toEqual([]);
-    expect(
-      fragmentosDe(ritmoDeMetronomo, `${frasesDe(3, 10)} ${frase('Larga', 21)} ${frasesDe(3, 10)}`),
-    ).toEqual([]);
-    expect(
-      fragmentosDe(
-        ritmoDeMetronomo,
-        `${frasesDe(3, 10)} Corta de siete palabras aquí y ya. ${frasesDe(3, 10)}`,
-      ),
-    ).toEqual([]);
-    expect(
-      fragmentosDe(ritmoDeMetronomo, frasesDe(3, 10), titulo(2, 'Otro apartado'), frasesDe(3, 10)),
-    ).toEqual([]);
-  });
-
-  it('una frase que es solo código o un nombre de la ontología no corta la racha ni suma', () => {
-    const texto = `${frasesDe(3, 10)} Memoria caché. ${frasesDe(3, 10)}`;
-    const hallazgos = revisar(documento(texto), {
-      reglas: [ritmoDeMetronomo],
-      terminos: new Set(['memoria caché']),
-    });
-    expect(hallazgos.map(({ mensaje }) => mensaje)).toEqual([
-      'Empiezan 6 frases seguidas de entre 8 y 20 palabras: suenan a metrónomo.',
+  it('calla con una de cada treinta, y avisa con una menos', () => {
+    expect(avisa(frasesDe(116, 12), frasesDe(4, 31, 117))).toEqual([]);
+    expect(avisa(frasesDe(117, 12), frasesDe(4, 31, 118))).toEqual([
+      'Solo 4 de las 121 frases de este texto pasan de 30 palabras: faltan las que llevan su porqué dentro.',
     ]);
   });
 
-  it('no cuenta el código ni los nombres de la ontología al medir una frase', () => {
-    const conCodigo = 'Esta frase tiene siete palabras y además `una llamada larga con muchos argumentos`.';
-    expect(fragmentosDe(ritmoDeMetronomo, `${frasesDe(3, 10)} ${conCodigo} ${frasesDe(3, 10)}`)).toEqual([]);
-    const conTermino = 'La memoria caché guarda una copia de los datos.';
-    const texto = `${frasesDe(3, 10)} ${conTermino} ${frasesDe(3, 10)}`;
-    expect(revisar(documento(texto), { reglas: [ritmoDeMetronomo] })).toHaveLength(1);
-    expect(
-      revisar(documento(texto), { reglas: [ritmoDeMetronomo], terminos: new Set(['memoria caché']) }),
-    ).toEqual([]);
+  it('con menos de cien frases no se puede saber', () => {
+    expect(avisa(frasesDe(99, 12))).toEqual([]);
+    expect(avisa(frasesDe(100, 12))).toHaveLength(1);
+  });
+
+  it('cuenta lo que se lee, también el código y las citas', () => {
+    const llamada = `Una ${'uno '.repeat(12)}\`${'dos '.repeat(12)}\` «${'tres '.repeat(12)}».`;
+    expect(avisa(frasesDe(100, 12), Array<string>(5).fill(llamada).join(' '))).toEqual([]);
+  });
+
+  it('solo mira los párrafos: ni títulos, ni listas, ni archivos de datos', () => {
+    const largas = frasesDe(20, 40);
+    expect(avisa(elemento(largas), titulo(2, largas), frasesDe(100, 12))).toHaveLength(1);
+    expect(avisa(dato(frasesDe(200, 12)))).toEqual([]);
+    expect(avisa('`codigo`', frasesDe(100, 12))).toHaveLength(1);
   });
 });
 

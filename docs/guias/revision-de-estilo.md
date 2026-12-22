@@ -350,9 +350,15 @@ Una tabla de cuatro celdas o menos, cabecera incluida. Dos datos se cuentan en u
 
 ### Ritmo
 
-#### `ritmo-de-metronomo` (aviso)
+#### `faltan-frases-largas` (aviso)
 
-Seis o más frases seguidas de entre 8 y 20 palabras, sin un titular en medio. El código y los nombres de la ontología no cuentan. Suelen faltar las frases largas, las que llevan su porqué dentro. El arreglo no es contar palabras: junta dos con su «porque» o su «así que», o deja una corta donde haga falta un golpe.
+Un texto de cien frases o más en el que menos de una de cada treinta pasa de 30 palabras. Sale una sola vez, con la cuenta. Cuentan las frases de los párrafos, con todo lo que se lee en ellas: también el código y lo que va entre comillas.
+
+> Solo 7 de las 423 frases de este texto pasan de 30 palabras: faltan las que llevan su porqué dentro.
+
+La cifra sale de medir. En los 17 textos de personas que tienen sesenta frases o más, las largas nunca bajan del 9,9 %. En los 34 capítulos de `main` va del 1,7 al 9 %. Pedir lo de los primeros marcaría el libro entero, y el límite está donde se quedan los cuatro más bajos.
+
+El arreglo no es contar palabras. Busca dos o tres frases seguidas que sean causa y efecto y júntalas con su «porque», su «así que» o su «aunque».
 
 ### Jerga
 

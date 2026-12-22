@@ -128,3 +128,28 @@ export function corregirObras(
   }
   return { obras: [...corregidas.values()], anotaciones, problemas };
 }
+
+/**
+ * Lo que una corrección puede romper: una edición anterior a la primera, o un archivo que se quita de una
+ * obra y sigue en su copia. Los defectos que ya trae el catálogo los señala `coherencia.ts`.
+ */
+export function defectosTrasCorregir({ obras, anotaciones }: ObrasCorregidas): readonly string[] {
+  const porId = new Map(obras.map((obra) => [obra.id, obra]));
+  return obras.flatMap((obra) => {
+    if (!anotaciones.has(obra.id)) return [];
+    const defectos: string[] = [];
+    if (obra.first_year > obra.year) {
+      defectos.push(
+        `Tras corregirla, «${obra.id}» es de ${obra.year} y se publicó por primera vez en ${obra.first_year}.`,
+      );
+    }
+    if (obra.local_path === null) {
+      for (const id of obra.shared_sha256_ids) {
+        if (typeof porId.get(id)?.local_path === 'string') {
+          defectos.push(`«${obra.id}» se queda sin archivo y «${id}», que tiene el mismo, no.`);
+        }
+      }
+    }
+    return defectos;
+  });
+}

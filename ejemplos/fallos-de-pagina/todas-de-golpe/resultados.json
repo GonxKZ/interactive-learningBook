@@ -1,0 +1,29 @@
+{
+  "id": "fallos-de-pagina/todas-de-golpe",
+  "huella": "381e3eb071ca954429a3a4443a556944200260b09f41d82a6b44a52fcb8217a0",
+  "huellas": {
+    "manifiesto": "c85512c95296ba7615981c4881627cd55f3654cbf55b022f8ad04e3d362d0ad4",
+    "archivos": [
+      {
+        "nombre": "poblar.c",
+        "huella": "35b44f9cd8fb9ee56ed35ade3563fdef82cf71531429b6f6d94b8b9de8a95abc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:55:19.446Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 poblar.c -o poblar && ./poblar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(calentar)         mmap   0.01 ms   escribir 182.70 ms   25600 fallos\na demanda          mmap   0.01 ms   escribir 157.69 ms   25600 fallos\ncon MAP_POPULATE   mmap 123.74 ms   escribir   0.80 ms       0 fallos\n",
+      "errores": ""
+    }
+  ]
+}

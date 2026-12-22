@@ -1,0 +1,14 @@
+{
+  "id": "fallos-de-pagina/leer-no-ocupa",
+  "titulo": "Leer 100 MiB recién pedidos no gasta marcos",
+  "archivos": ["ceros.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 ceros.c -o ceros && ./ceros",
+      "espera": { "clase": "exito", "salida": { "contiene": "100 MiB más" } }
+    }
+  ],
+  "determinista": true
+}

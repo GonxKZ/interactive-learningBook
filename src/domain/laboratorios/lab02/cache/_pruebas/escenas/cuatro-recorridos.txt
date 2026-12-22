@@ -1,0 +1,93 @@
+Cuatro maneras de recorrer lo mismo
+
+Cuatro núcleos leen los mismos 512 bytes, cada uno en su orden, y el reloj corre igual para todos. Mira hasta dónde llega cada uno.
+
+¿Cuántas líneas pide a la memoria el peor por cada una que pide el mejor, si los cuatro leen una vez los mismos 64 datos?
+  ( ) Una, porque los datos son los mismos
+  ( ) Dos
+  ( ) Cuatro
+  (x) Ocho
+
+Por filas se traen 8 líneas; de cuatro en cuatro, 32; siguiendo punteros, 36; por columnas, 64, una por cada número. El modelo cobra lo mismo por cada línea que trae. Un núcleo de verdad se adelanta y pide las que puede prever, y con punteros barajados no hay nada que prever. En un Pentium 4, Drepper midió unos 9 ciclos por nodo con la lista en orden y más de 450 con ella barajada.
+
+Historia (256 pasos)
+1. Por filas: el núcleo lee `a[0][0]`
+   Por filas: el núcleo lee `a[0][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 0 entera. Son 240 ciclos.
+2. De cuatro en cuatro: el núcleo lee `a[0]`
+   De cuatro en cuatro: el núcleo lee `a[0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 0 entera. Son 240 ciclos.
+3. Por columnas: el núcleo lee `a[0][0]`
+   Por columnas: el núcleo lee `a[0][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 0 entera. Son 240 ciclos.
+4. Siguiendo punteros: el núcleo lee `n[0].siguiente`
+   Siguiendo punteros: el núcleo lee `n[0].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 0 entera. Son 240 ciclos.
+5. Por filas: el núcleo lee `a[0][1]`
+   Por filas: el núcleo lee `a[0][1]`. Está en la L1d: 3 ciclos.
+6. De cuatro en cuatro: el núcleo lee `a[4]`
+   De cuatro en cuatro: el núcleo lee `a[4]`. Está en la L1d: 3 ciclos.
+7. Por columnas: el núcleo lee `a[1][0]`
+   Por columnas: el núcleo lee `a[1][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 1 entera. Son 240 ciclos.
+8. Siguiendo punteros: el núcleo lee `n[15].siguiente`
+   Siguiendo punteros: el núcleo lee `n[15].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 1 entera. Son 240 ciclos.
+9. Por filas: el núcleo lee `a[0][2]`
+   Por filas: el núcleo lee `a[0][2]`. Está en la L1d: 3 ciclos.
+10. De cuatro en cuatro: el núcleo lee `a[8]`
+   De cuatro en cuatro: el núcleo lee `a[8]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 1 entera. Son 240 ciclos.
+11. Por filas: el núcleo lee `a[0][3]`
+   Por filas: el núcleo lee `a[0][3]`. Está en la L1d: 3 ciclos.
+12. Por filas: el núcleo lee `a[0][4]`
+   Por filas: el núcleo lee `a[0][4]`. Está en la L1d: 3 ciclos.
+13. Por filas: el núcleo lee `a[0][5]`
+   Por filas: el núcleo lee `a[0][5]`. Está en la L1d: 3 ciclos.
+14. Por filas: el núcleo lee `a[0][6]`
+   Por filas: el núcleo lee `a[0][6]`. Está en la L1d: 3 ciclos.
+15. Por filas: el núcleo lee `a[0][7]`
+   Por filas: el núcleo lee `a[0][7]`. Está en la L1d: 3 ciclos.
+16. Por filas: el núcleo lee `a[1][0]`
+   Por filas: el núcleo lee `a[1][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 1 entera. Son 240 ciclos.
+17. Por columnas: el núcleo lee `a[2][0]`
+   Por columnas: el núcleo lee `a[2][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 2 entera, que ocupa el sitio de la 0. Son 240 ciclos.
+18. Siguiendo punteros: el núcleo lee `n[9].siguiente`
+   Siguiendo punteros: el núcleo lee `n[9].siguiente`. Está en la L1d: 3 ciclos.
+19. De cuatro en cuatro: el núcleo lee `a[12]`
+   De cuatro en cuatro: el núcleo lee `a[12]`. Está en la L1d: 3 ciclos.
+20. Siguiendo punteros: el núcleo lee `n[20].siguiente`
+   Siguiendo punteros: el núcleo lee `n[20].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 2 entera, que ocupa el sitio de la 0. Son 240 ciclos.
+21. De cuatro en cuatro: el núcleo lee `a[16]`
+   De cuatro en cuatro: el núcleo lee `a[16]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 2 entera, que ocupa el sitio de la 0. Son 240 ciclos.
+22. Por filas: el núcleo lee `a[1][1]`
+   Por filas: el núcleo lee `a[1][1]`. Está en la L1d: 3 ciclos.
+23. Por filas: el núcleo lee `a[1][2]`
+   Por filas: el núcleo lee `a[1][2]`. Está en la L1d: 3 ciclos.
+24. Por filas: el núcleo lee `a[1][3]`
+   Por filas: el núcleo lee `a[1][3]`. Está en la L1d: 3 ciclos.
+25. Por filas: el núcleo lee `a[1][4]`
+   Por filas: el núcleo lee `a[1][4]`. Está en la L1d: 3 ciclos.
+26. Por filas: el núcleo lee `a[1][5]`
+   Por filas: el núcleo lee `a[1][5]`. Está en la L1d: 3 ciclos.
+27. Por filas: el núcleo lee `a[1][6]`
+   Por filas: el núcleo lee `a[1][6]`. Está en la L1d: 3 ciclos.
+28. Por filas: el núcleo lee `a[1][7]`
+   Por filas: el núcleo lee `a[1][7]`. Está en la L1d: 3 ciclos.
+29. Por filas: el núcleo lee `a[2][0]`
+   Por filas: el núcleo lee `a[2][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 2 entera, que ocupa el sitio de la 0. Son 240 ciclos.
+30. Por columnas: el núcleo lee `a[3][0]`
+   Por columnas: el núcleo lee `a[3][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 3 entera, que ocupa el sitio de la 1. Son 240 ciclos.
+31. Siguiendo punteros: el núcleo lee `n[58].siguiente`
+   Siguiendo punteros: el núcleo lee `n[58].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 7 entera, que ocupa el sitio de la 1. Son 240 ciclos.
+32. De cuatro en cuatro: el núcleo lee `a[20]`
+   De cuatro en cuatro: el núcleo lee `a[20]`. Está en la L1d: 3 ciclos.
+33. De cuatro en cuatro: el núcleo lee `a[24]`
+   De cuatro en cuatro: el núcleo lee `a[24]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 3 entera, que ocupa el sitio de la 1. Son 240 ciclos.
+34. Por filas: el núcleo lee `a[2][1]`
+   Por filas: el núcleo lee `a[2][1]`. Está en la L1d: 3 ciclos.
+35. Por filas: el núcleo lee `a[2][2]`
+   Por filas: el núcleo lee `a[2][2]`. Está en la L1d: 3 ciclos.
+36. Por filas: el núcleo lee `a[2][3]`
+   Por filas: el núcleo lee `a[2][3]`. Está en la L1d: 3 ciclos.
+37. Por filas: el núcleo lee `a[2][4]`
+   Por filas: el núcleo lee `a[2][4]`. Está en la L1d: 3 ciclos.
+38. Por filas: el núcleo lee `a[2][5]`
+   Por filas: el núcleo lee `a[2][5]`. Está en la L1d: 3 ciclos.
+39. Por filas: el núcleo lee `a[2][6]`
+   Por filas: el núcleo lee `a[2][6]`. Está en la L1d: 3 ciclos.
+40. Por filas: el núcleo lee `a[2][7]`
+   Por filas: el núcleo lee `a[2][7]`. Está en la L1d: 3 ciclos.

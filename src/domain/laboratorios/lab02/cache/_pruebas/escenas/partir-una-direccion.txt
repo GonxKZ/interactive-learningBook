@@ -1,0 +1,73 @@
+Una dirección partida en tres
+
+Para buscar un dato, la caché corta su dirección por los bits. Sigue los tres trozos hasta el conjunto, la vía y el byte.
+
+¿Cuántas de las seis lecturas encuentran su dato en la caché, si `a[5]` se pide dos veces?
+  ( ) Ninguna
+  (x) Una
+  ( ) Dos
+  ( ) Tres o más
+
+En 6 lecturas hay 1 acierto. La primera vez, `a[5]` está porque vino con `a[3]`, en la misma línea. La segunda ya no: `a[35]` y `a[66]` van al mismo conjunto que `a[5]`, que solo tiene dos vías, y la echaron. Es un fallo de conflicto, con sitio libre en otros conjuntos.
+
+Historia (30 pasos)
+1. El núcleo lee `a[3]`
+   El núcleo pide `a[3]`, en la dirección `0x018`. Es el byte 24 de la línea 0, y esa línea solo puede estar en el conjunto 0.
+2. La L1d busca la línea 0
+   En el conjunto 0 de la L1d no está la línea 0. Fallo forzoso: es la primera vez que alguien pide esa línea.
+3. La L1d elige una vía
+   En el conjunto 0 de la L1d está libre la vía 0, y ahí irá la línea.
+4. La línea 0 entra en la L1d
+   Llega de la memoria la línea 0 entera, 64 bytes, a la vía 0 de la L1d: de `a[0]` a `a[7]`.
+5. El núcleo recibe el dato
+   El núcleo recibe `a[3]`, que vale 3. Son 240 ciclos, porque el dato estaba en la memoria.
+6. El núcleo lee `a[5]`
+   El núcleo pide `a[5]`, en la dirección `0x028`. Es el byte 40 de la línea 0, y esa línea solo puede estar en el conjunto 0.
+7. La L1d busca la línea 0
+   Está: la vía 0 del conjunto 0 de la L1d guarda la línea 0. Acierto.
+8. El núcleo recibe el dato
+   El núcleo recibe `a[5]`, que vale 5. Son 3 ciclos, porque el dato estaba en la L1d.
+9. El núcleo lee `a[35]`
+   El núcleo pide `a[35]`, en la dirección `0x118`. Es el byte 24 de la línea 4, y esa línea solo puede estar en el conjunto 0.
+10. La L1d busca la línea 4
+   En el conjunto 0 de la L1d no está la línea 4. Fallo forzoso: es la primera vez que alguien pide esa línea.
+11. La L1d elige una vía
+   En el conjunto 0 de la L1d está libre la vía 1, y ahí irá la línea.
+12. La línea 4 entra en la L1d
+   Llega de la memoria la línea 4 entera, 64 bytes, a la vía 1 de la L1d: de `a[32]` a `a[39]`.
+13. El núcleo recibe el dato
+   El núcleo recibe `a[35]`, que vale 35. Son 240 ciclos, porque el dato estaba en la memoria.
+14. El núcleo lee `a[10]`
+   El núcleo pide `a[10]`, en la dirección `0x050`. Es el byte 16 de la línea 1, y esa línea solo puede estar en el conjunto 1.
+15. La L1d busca la línea 1
+   En el conjunto 1 de la L1d no está la línea 1. Fallo forzoso: es la primera vez que alguien pide esa línea.
+16. La L1d elige una vía
+   En el conjunto 1 de la L1d está libre la vía 0, y ahí irá la línea.
+17. La línea 1 entra en la L1d
+   Llega de la memoria la línea 1 entera, 64 bytes, a la vía 0 de la L1d: de `a[8]` a `a[15]`.
+18. El núcleo recibe el dato
+   El núcleo recibe `a[10]`, que vale 10. Son 240 ciclos, porque el dato estaba en la memoria.
+19. El núcleo lee `a[66]`
+   El núcleo pide `a[66]`, en la dirección `0x210`. Es el byte 16 de la línea 8, y esa línea solo puede estar en el conjunto 0.
+20. La L1d busca la línea 8
+   En el conjunto 0 de la L1d no está la línea 8. Fallo forzoso: es la primera vez que alguien pide esa línea.
+21. La L1d elige una vía
+   En el conjunto 0 de la L1d no queda sitio. Le toca salir a la vía 0, la que lleva más tiempo sin usarse.
+22. La línea 0 sale de la L1d
+   La línea 0 sale de la L1d. Nadie ha escrito en ella, así que basta con olvidarla: la memoria tiene lo mismo.
+23. La línea 8 entra en la L1d
+   Llega de la memoria la línea 8 entera, 64 bytes, a la vía 0 de la L1d: de `a[64]` a `a[71]`.
+24. El núcleo recibe el dato
+   El núcleo recibe `a[66]`, que vale 66. Son 240 ciclos, porque el dato estaba en la memoria.
+25. El núcleo lee `a[5]`
+   El núcleo pide `a[5]`, en la dirección `0x028`. Es el byte 40 de la línea 0, y esa línea solo puede estar en el conjunto 0.
+26. La L1d busca la línea 0
+   En el conjunto 0 de la L1d no está la línea 0. Fallo de conflicto: estuvo aquí y la echó otra de su mismo conjunto. Si pudiera ponerse en cualquier hueco, seguiría dentro.
+27. La L1d elige una vía
+   En el conjunto 0 de la L1d no queda sitio. Le toca salir a la vía 1, la que lleva más tiempo sin usarse.
+28. La línea 4 sale de la L1d
+   La línea 4 sale de la L1d. Nadie ha escrito en ella, así que basta con olvidarla: la memoria tiene lo mismo.
+29. La línea 0 entra en la L1d
+   Llega de la memoria la línea 0 entera, 64 bytes, a la vía 1 de la L1d: de `a[0]` a `a[7]`.
+30. El núcleo recibe el dato
+   El núcleo recibe `a[5]`, que vale 5. Son 240 ciclos, porque el dato estaba en la memoria.

@@ -1,0 +1,117 @@
+Nueve que no caben donde caben quinientas
+
+La L1d es la de un Ryzen 9 8945HS a tamaño real, con 512 huecos. El programa da vueltas por nueve direcciones separadas 4096 bytes.
+
+¿Cuántas lecturas fallan en la L1d a partir de la segunda vuelta, si caben 512 líneas y el programa usa nueve?
+  ( ) Ninguna
+  ( ) Una por vuelta
+  ( ) La mitad
+  (x) Todas
+
+Las nueve direcciones tienen iguales los bits que eligen el conjunto, así que van todas al mismo, que tiene 8 vías. Cada una echa justo a la que hará falta después, y salen 18 fallos de conflicto con 504 huecos libres. Lo que evita un desastre es la L2, que conserva las nueve.
+
+Nueve direcciones (27 pasos)
+1. El núcleo lee `a[0]`
+   El núcleo lee `a[0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 0 entera. Son 240 ciclos.
+2. El núcleo lee `a[4096]`
+   El núcleo lee `a[4096]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 64 entera. Son 240 ciclos.
+3. El núcleo lee `a[8192]`
+   El núcleo lee `a[8192]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 128 entera. Son 240 ciclos.
+4. El núcleo lee `a[12288]`
+   El núcleo lee `a[12288]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 192 entera. Son 240 ciclos.
+5. El núcleo lee `a[16384]`
+   El núcleo lee `a[16384]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 256 entera. Son 240 ciclos.
+6. El núcleo lee `a[20480]`
+   El núcleo lee `a[20480]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 320 entera. Son 240 ciclos.
+7. El núcleo lee `a[24576]`
+   El núcleo lee `a[24576]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 384 entera. Son 240 ciclos.
+8. El núcleo lee `a[28672]`
+   El núcleo lee `a[28672]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 448 entera. Son 240 ciclos.
+9. El núcleo lee `a[32768]`
+   El núcleo lee `a[32768]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 512 entera, que ocupa el sitio de la 0. Son 240 ciclos.
+10. El núcleo lee `a[0]`
+   El núcleo lee `a[0]`. No está en la L1d (fallo de conflicto). De la L2 llega la línea 0 entera, que ocupa el sitio de la 64. Son 14 ciclos.
+11. El núcleo lee `a[4096]`
+   El núcleo lee `a[4096]`. No está en la L1d (fallo de conflicto). De la L2 llega la línea 64 entera, que ocupa el sitio de la 128. Son 14 ciclos.
+12. El núcleo lee `a[8192]`
+   El núcleo lee `a[8192]`. No está en la L1d (fallo de conflicto). De la L2 llega la línea 128 entera, que ocupa el sitio de la 192. Son 14 ciclos.
+13. El núcleo lee `a[12288]`
+   El núcleo lee `a[12288]`. No está en la L1d (fallo de conflicto). De la L2 llega la línea 192 entera, que ocupa el sitio de la 256. Son 14 ciclos.
+14. El núcleo lee `a[16384]`
+   El núcleo lee `a[16384]`. No está en la L1d (fallo de conflicto). De la L2 llega la línea 256 entera, que ocupa el sitio de la 320. Son 14 ciclos.
+15. El núcleo lee `a[20480]`
+   El núcleo lee `a[20480]`. No está en la L1d (fallo de conflicto). De la L2 llega la línea 320 entera, que ocupa el sitio de la 384. Son 14 ciclos.
+16. El núcleo lee `a[24576]`
+   El núcleo lee `a[24576]`. No está en la L1d (fallo de conflicto). De la L2 llega la línea 384 entera, que ocupa el sitio de la 448. Son 14 ciclos.
+17. El núcleo lee `a[28672]`
+   El núcleo lee `a[28672]`. No está en la L1d (fallo de conflicto). De la L2 llega la línea 448 entera, que ocupa el sitio de la 512. Son 14 ciclos.
+18. El núcleo lee `a[32768]`
+   El núcleo lee `a[32768]`. No está en la L1d (fallo de conflicto). De la L2 llega la línea 512 entera, que ocupa el sitio de la 0. Son 14 ciclos.
+19. El núcleo lee `a[0]`
+   El núcleo lee `a[0]`. No está en la L1d (fallo de conflicto). De la L2 llega la línea 0 entera, que ocupa el sitio de la 64. Son 14 ciclos.
+20. El núcleo lee `a[4096]`
+   El núcleo lee `a[4096]`. No está en la L1d (fallo de conflicto). De la L2 llega la línea 64 entera, que ocupa el sitio de la 128. Son 14 ciclos.
+21. El núcleo lee `a[8192]`
+   El núcleo lee `a[8192]`. No está en la L1d (fallo de conflicto). De la L2 llega la línea 128 entera, que ocupa el sitio de la 192. Son 14 ciclos.
+22. El núcleo lee `a[12288]`
+   El núcleo lee `a[12288]`. No está en la L1d (fallo de conflicto). De la L2 llega la línea 192 entera, que ocupa el sitio de la 256. Son 14 ciclos.
+23. El núcleo lee `a[16384]`
+   El núcleo lee `a[16384]`. No está en la L1d (fallo de conflicto). De la L2 llega la línea 256 entera, que ocupa el sitio de la 320. Son 14 ciclos.
+24. El núcleo lee `a[20480]`
+   El núcleo lee `a[20480]`. No está en la L1d (fallo de conflicto). De la L2 llega la línea 320 entera, que ocupa el sitio de la 384. Son 14 ciclos.
+25. El núcleo lee `a[24576]`
+   El núcleo lee `a[24576]`. No está en la L1d (fallo de conflicto). De la L2 llega la línea 384 entera, que ocupa el sitio de la 448. Son 14 ciclos.
+26. El núcleo lee `a[28672]`
+   El núcleo lee `a[28672]`. No está en la L1d (fallo de conflicto). De la L2 llega la línea 448 entera, que ocupa el sitio de la 512. Son 14 ciclos.
+27. El núcleo lee `a[32768]`
+   El núcleo lee `a[32768]`. No está en la L1d (fallo de conflicto). De la L2 llega la línea 512 entera, que ocupa el sitio de la 0. Son 14 ciclos.
+
+Ocho direcciones (24 pasos)
+1. El núcleo lee `a[0]`
+   El núcleo lee `a[0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 0 entera. Son 240 ciclos.
+2. El núcleo lee `a[4096]`
+   El núcleo lee `a[4096]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 64 entera. Son 240 ciclos.
+3. El núcleo lee `a[8192]`
+   El núcleo lee `a[8192]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 128 entera. Son 240 ciclos.
+4. El núcleo lee `a[12288]`
+   El núcleo lee `a[12288]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 192 entera. Son 240 ciclos.
+5. El núcleo lee `a[16384]`
+   El núcleo lee `a[16384]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 256 entera. Son 240 ciclos.
+6. El núcleo lee `a[20480]`
+   El núcleo lee `a[20480]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 320 entera. Son 240 ciclos.
+7. El núcleo lee `a[24576]`
+   El núcleo lee `a[24576]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 384 entera. Son 240 ciclos.
+8. El núcleo lee `a[28672]`
+   El núcleo lee `a[28672]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 448 entera. Son 240 ciclos.
+9. El núcleo lee `a[0]`
+   El núcleo lee `a[0]`. Está en la L1d: 3 ciclos.
+10. El núcleo lee `a[4096]`
+   El núcleo lee `a[4096]`. Está en la L1d: 3 ciclos.
+11. El núcleo lee `a[8192]`
+   El núcleo lee `a[8192]`. Está en la L1d: 3 ciclos.
+12. El núcleo lee `a[12288]`
+   El núcleo lee `a[12288]`. Está en la L1d: 3 ciclos.
+13. El núcleo lee `a[16384]`
+   El núcleo lee `a[16384]`. Está en la L1d: 3 ciclos.
+14. El núcleo lee `a[20480]`
+   El núcleo lee `a[20480]`. Está en la L1d: 3 ciclos.
+15. El núcleo lee `a[24576]`
+   El núcleo lee `a[24576]`. Está en la L1d: 3 ciclos.
+16. El núcleo lee `a[28672]`
+   El núcleo lee `a[28672]`. Está en la L1d: 3 ciclos.
+17. El núcleo lee `a[0]`
+   El núcleo lee `a[0]`. Está en la L1d: 3 ciclos.
+18. El núcleo lee `a[4096]`
+   El núcleo lee `a[4096]`. Está en la L1d: 3 ciclos.
+19. El núcleo lee `a[8192]`
+   El núcleo lee `a[8192]`. Está en la L1d: 3 ciclos.
+20. El núcleo lee `a[12288]`
+   El núcleo lee `a[12288]`. Está en la L1d: 3 ciclos.
+21. El núcleo lee `a[16384]`
+   El núcleo lee `a[16384]`. Está en la L1d: 3 ciclos.
+22. El núcleo lee `a[20480]`
+   El núcleo lee `a[20480]`. Está en la L1d: 3 ciclos.
+23. El núcleo lee `a[24576]`
+   El núcleo lee `a[24576]`. Está en la L1d: 3 ciclos.
+24. El núcleo lee `a[28672]`
+   El núcleo lee `a[28672]`. Está en la L1d: 3 ciclos.

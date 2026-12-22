@@ -1,0 +1,175 @@
+Multiplicar matrices por bloques
+
+Los dos programas hacen las mismas 512 multiplicaciones. Mira cuántas veces se usa cada línea de `b` antes de que salga de la caché.
+
+¿Quién trae más líneas de la memoria, si por bloques hay más accesos porque cada suma se deja a medias y se retoma?
+  ( ) El de los bloques
+  ( ) Los dos igual
+  ( ) El otro, unas dos veces más
+  (x) El otro, unas ocho veces más
+
+Fila por columna trae 584 líneas con 1088 accesos, y por bloques 72 con 1280. Una columna de `b` toca ocho líneas y en la caché caben ocho en total, contando las de `a` y `c`, así que al empezar la columna siguiente ya no están. Un bloque de 4 por 4 toca cuatro, y ahí siguen hasta que se han usado con las ocho filas de `a`. Drepper multiplicó en 2007 dos matrices de 1000 por 1000, y por bloques tardó el 17,3 % de lo que tardaba sin ellos.
+
+Fila por columna (64 pasos)
+1. Toca calcular `c[0][0]`
+   Para calcular `c[0][0]` ha hecho 17 accesos en 2421 ciclos, con 10 fallos.
+2. Toca calcular `c[0][1]`
+   Para calcular `c[0][1]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+3. Toca calcular `c[0][2]`
+   Para calcular `c[0][2]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+4. Toca calcular `c[0][3]`
+   Para calcular `c[0][3]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+5. Toca calcular `c[0][4]`
+   Para calcular `c[0][4]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+6. Toca calcular `c[0][5]`
+   Para calcular `c[0][5]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+7. Toca calcular `c[0][6]`
+   Para calcular `c[0][6]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+8. Toca calcular `c[0][7]`
+   Para calcular `c[0][7]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+9. Toca calcular `c[1][0]`
+   Para calcular `c[1][0]` ha hecho 17 accesos en 2421 ciclos, con 10 fallos.
+10. Toca calcular `c[1][1]`
+   Para calcular `c[1][1]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+11. Toca calcular `c[1][2]`
+   Para calcular `c[1][2]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+12. Toca calcular `c[1][3]`
+   Para calcular `c[1][3]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+13. Toca calcular `c[1][4]`
+   Para calcular `c[1][4]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+14. Toca calcular `c[1][5]`
+   Para calcular `c[1][5]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+15. Toca calcular `c[1][6]`
+   Para calcular `c[1][6]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+16. Toca calcular `c[1][7]`
+   Para calcular `c[1][7]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+17. Toca calcular `c[2][0]`
+   Para calcular `c[2][0]` ha hecho 17 accesos en 2421 ciclos, con 10 fallos.
+18. Toca calcular `c[2][1]`
+   Para calcular `c[2][1]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+19. Toca calcular `c[2][2]`
+   Para calcular `c[2][2]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+20. Toca calcular `c[2][3]`
+   Para calcular `c[2][3]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+21. Toca calcular `c[2][4]`
+   Para calcular `c[2][4]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+22. Toca calcular `c[2][5]`
+   Para calcular `c[2][5]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+23. Toca calcular `c[2][6]`
+   Para calcular `c[2][6]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+24. Toca calcular `c[2][7]`
+   Para calcular `c[2][7]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+25. Toca calcular `c[3][0]`
+   Para calcular `c[3][0]` ha hecho 17 accesos en 2421 ciclos, con 10 fallos.
+26. Toca calcular `c[3][1]`
+   Para calcular `c[3][1]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+27. Toca calcular `c[3][2]`
+   Para calcular `c[3][2]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+28. Toca calcular `c[3][3]`
+   Para calcular `c[3][3]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+29. Toca calcular `c[3][4]`
+   Para calcular `c[3][4]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+30. Toca calcular `c[3][5]`
+   Para calcular `c[3][5]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+31. Toca calcular `c[3][6]`
+   Para calcular `c[3][6]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+32. Toca calcular `c[3][7]`
+   Para calcular `c[3][7]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+33. Toca calcular `c[4][0]`
+   Para calcular `c[4][0]` ha hecho 17 accesos en 2421 ciclos, con 10 fallos.
+34. Toca calcular `c[4][1]`
+   Para calcular `c[4][1]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+35. Toca calcular `c[4][2]`
+   Para calcular `c[4][2]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+36. Toca calcular `c[4][3]`
+   Para calcular `c[4][3]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+37. Toca calcular `c[4][4]`
+   Para calcular `c[4][4]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+38. Toca calcular `c[4][5]`
+   Para calcular `c[4][5]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+39. Toca calcular `c[4][6]`
+   Para calcular `c[4][6]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+40. Toca calcular `c[4][7]`
+   Para calcular `c[4][7]` ha hecho 17 accesos en 2184 ciclos, con 9 fallos.
+
+Por bloques de 4 (128 pasos)
+1. Toca avanzar en `c[0][0]`
+   Para avanzar en `c[0][0]` ha hecho 10 accesos en 1452 ciclos, con 6 fallos.
+2. Toca avanzar en `c[0][1]`
+   Para avanzar en `c[0][1]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+3. Toca avanzar en `c[0][2]`
+   Para avanzar en `c[0][2]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+4. Toca avanzar en `c[0][3]`
+   Para avanzar en `c[0][3]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+5. Toca avanzar en `c[1][0]`
+   Para avanzar en `c[1][0]` ha hecho 10 accesos en 504 ciclos, con 2 fallos, en `c[1][0]` y `a[1][0]`.
+6. Toca avanzar en `c[1][1]`
+   Para avanzar en `c[1][1]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+7. Toca avanzar en `c[1][2]`
+   Para avanzar en `c[1][2]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+8. Toca avanzar en `c[1][3]`
+   Para avanzar en `c[1][3]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+9. Toca avanzar en `c[2][0]`
+   Para avanzar en `c[2][0]` ha hecho 10 accesos en 504 ciclos, con 2 fallos, en `c[2][0]` y `a[2][0]`.
+10. Toca avanzar en `c[2][1]`
+   Para avanzar en `c[2][1]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+11. Toca avanzar en `c[2][2]`
+   Para avanzar en `c[2][2]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+12. Toca avanzar en `c[2][3]`
+   Para avanzar en `c[2][3]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+13. Toca avanzar en `c[3][0]`
+   Para avanzar en `c[3][0]` ha hecho 10 accesos en 504 ciclos, con 2 fallos, en `c[3][0]` y `a[3][0]`.
+14. Toca avanzar en `c[3][1]`
+   Para avanzar en `c[3][1]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+15. Toca avanzar en `c[3][2]`
+   Para avanzar en `c[3][2]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+16. Toca avanzar en `c[3][3]`
+   Para avanzar en `c[3][3]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+17. Toca avanzar en `c[4][0]`
+   Para avanzar en `c[4][0]` ha hecho 10 accesos en 504 ciclos, con 2 fallos, en `c[4][0]` y `a[4][0]`.
+18. Toca avanzar en `c[4][1]`
+   Para avanzar en `c[4][1]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+19. Toca avanzar en `c[4][2]`
+   Para avanzar en `c[4][2]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+20. Toca avanzar en `c[4][3]`
+   Para avanzar en `c[4][3]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+21. Toca avanzar en `c[5][0]`
+   Para avanzar en `c[5][0]` ha hecho 10 accesos en 504 ciclos, con 2 fallos, en `c[5][0]` y `a[5][0]`.
+22. Toca avanzar en `c[5][1]`
+   Para avanzar en `c[5][1]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+23. Toca avanzar en `c[5][2]`
+   Para avanzar en `c[5][2]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+24. Toca avanzar en `c[5][3]`
+   Para avanzar en `c[5][3]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+25. Toca avanzar en `c[6][0]`
+   Para avanzar en `c[6][0]` ha hecho 10 accesos en 504 ciclos, con 2 fallos, en `c[6][0]` y `a[6][0]`.
+26. Toca avanzar en `c[6][1]`
+   Para avanzar en `c[6][1]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+27. Toca avanzar en `c[6][2]`
+   Para avanzar en `c[6][2]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+28. Toca avanzar en `c[6][3]`
+   Para avanzar en `c[6][3]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+29. Toca avanzar en `c[7][0]`
+   Para avanzar en `c[7][0]` ha hecho 10 accesos en 504 ciclos, con 2 fallos, en `c[7][0]` y `a[7][0]`.
+30. Toca avanzar en `c[7][1]`
+   Para avanzar en `c[7][1]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+31. Toca avanzar en `c[7][2]`
+   Para avanzar en `c[7][2]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+32. Toca avanzar en `c[7][3]`
+   Para avanzar en `c[7][3]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+33. Toca avanzar en `c[0][4]`
+   Para avanzar en `c[0][4]` ha hecho 10 accesos en 504 ciclos, con 2 fallos, en `c[0][4]` y `a[0][0]`.
+34. Toca avanzar en `c[0][5]`
+   Para avanzar en `c[0][5]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+35. Toca avanzar en `c[0][6]`
+   Para avanzar en `c[0][6]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+36. Toca avanzar en `c[0][7]`
+   Para avanzar en `c[0][7]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+37. Toca avanzar en `c[1][4]`
+   Para avanzar en `c[1][4]` ha hecho 10 accesos en 504 ciclos, con 2 fallos, en `c[1][4]` y `a[1][0]`.
+38. Toca avanzar en `c[1][5]`
+   Para avanzar en `c[1][5]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+39. Toca avanzar en `c[1][6]`
+   Para avanzar en `c[1][6]` ha hecho 10 accesos en 30 ciclos, todos aciertos.
+40. Toca avanzar en `c[1][7]`
+   Para avanzar en `c[1][7]` ha hecho 10 accesos en 30 ciclos, todos aciertos.

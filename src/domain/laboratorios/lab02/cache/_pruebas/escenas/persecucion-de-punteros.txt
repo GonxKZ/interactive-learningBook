@@ -1,0 +1,142 @@
+Una lista enlazada y un array
+
+Los dos visitan 32 elementos. En la lista, cada nodo dice dónde está el siguiente, y puede ser en cualquier sitio.
+
+¿Cuántos fallos tiene la lista por cada uno que tiene el array?
+  ( ) Uno
+  ( ) Cuatro
+  (x) Dieciséis
+
+La lista falla 32 veces, una por nodo, y el array 2: cada nodo ocupa una línea entera, y del array caben 16 números en una. Además, con la lista el núcleo no puede adelantar trabajo, porque hasta que no llega un nodo no sabe dónde está el siguiente. Los 240 ciclos que cuesta aquí la memoria se midieron así, siguiendo una cadena de punteros.
+
+Lista enlazada (32 pasos)
+1. El núcleo lee `n[0].siguiente`
+   El núcleo lee `n[0].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 0 entera. Son 240 ciclos.
+2. El núcleo lee `n[28].siguiente`
+   El núcleo lee `n[28].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 28 entera. Son 240 ciclos.
+3. El núcleo lee `n[2].siguiente`
+   El núcleo lee `n[2].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 2 entera, que ocupa el sitio de la 0. Son 240 ciclos.
+4. El núcleo lee `n[11].siguiente`
+   El núcleo lee `n[11].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 11 entera. Son 240 ciclos.
+5. El núcleo lee `n[5].siguiente`
+   El núcleo lee `n[5].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 5 entera. Son 240 ciclos.
+6. El núcleo lee `n[16].siguiente`
+   El núcleo lee `n[16].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 16 entera, que ocupa el sitio de la 28. Son 240 ciclos.
+7. El núcleo lee `n[14].siguiente`
+   El núcleo lee `n[14].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 14 entera, que ocupa el sitio de la 2. Son 240 ciclos.
+8. El núcleo lee `n[9].siguiente`
+   El núcleo lee `n[9].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 9 entera, que ocupa el sitio de la 11. Son 240 ciclos.
+9. El núcleo lee `n[15].siguiente`
+   El núcleo lee `n[15].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 15 entera, que ocupa el sitio de la 5. Son 240 ciclos.
+10. El núcleo lee `n[21].siguiente`
+   El núcleo lee `n[21].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 21 entera, que ocupa el sitio de la 9. Son 240 ciclos.
+11. El núcleo lee `n[4].siguiente`
+   El núcleo lee `n[4].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 4 entera, que ocupa el sitio de la 16. Son 240 ciclos.
+12. El núcleo lee `n[17].siguiente`
+   El núcleo lee `n[17].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 17 entera, que ocupa el sitio de la 15. Son 240 ciclos.
+13. El núcleo lee `n[19].siguiente`
+   El núcleo lee `n[19].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 19 entera, que ocupa el sitio de la 21. Son 240 ciclos.
+14. El núcleo lee `n[29].siguiente`
+   El núcleo lee `n[29].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 29 entera, que ocupa el sitio de la 17. Son 240 ciclos.
+15. El núcleo lee `n[13].siguiente`
+   El núcleo lee `n[13].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 13 entera, que ocupa el sitio de la 19. Son 240 ciclos.
+16. El núcleo lee `n[24].siguiente`
+   El núcleo lee `n[24].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 24 entera, que ocupa el sitio de la 14. Son 240 ciclos.
+17. El núcleo lee `n[3].siguiente`
+   El núcleo lee `n[3].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 3 entera, que ocupa el sitio de la 29. Son 240 ciclos.
+18. El núcleo lee `n[7].siguiente`
+   El núcleo lee `n[7].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 7 entera, que ocupa el sitio de la 13. Son 240 ciclos.
+19. El núcleo lee `n[23].siguiente`
+   El núcleo lee `n[23].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 23 entera, que ocupa el sitio de la 3. Son 240 ciclos.
+20. El núcleo lee `n[6].siguiente`
+   El núcleo lee `n[6].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 6 entera, que ocupa el sitio de la 4. Son 240 ciclos.
+21. El núcleo lee `n[27].siguiente`
+   El núcleo lee `n[27].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 27 entera, que ocupa el sitio de la 7. Son 240 ciclos.
+22. El núcleo lee `n[20].siguiente`
+   El núcleo lee `n[20].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 20 entera, que ocupa el sitio de la 24. Son 240 ciclos.
+23. El núcleo lee `n[30].siguiente`
+   El núcleo lee `n[30].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 30 entera, que ocupa el sitio de la 6. Son 240 ciclos.
+24. El núcleo lee `n[1].siguiente`
+   El núcleo lee `n[1].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 1 entera, que ocupa el sitio de la 23. Son 240 ciclos.
+25. El núcleo lee `n[10].siguiente`
+   El núcleo lee `n[10].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 10 entera, que ocupa el sitio de la 20. Son 240 ciclos.
+26. El núcleo lee `n[31].siguiente`
+   El núcleo lee `n[31].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 31 entera, que ocupa el sitio de la 27. Son 240 ciclos.
+27. El núcleo lee `n[22].siguiente`
+   El núcleo lee `n[22].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 22 entera, que ocupa el sitio de la 30. Son 240 ciclos.
+28. El núcleo lee `n[25].siguiente`
+   El núcleo lee `n[25].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 25 entera, que ocupa el sitio de la 1. Son 240 ciclos.
+29. El núcleo lee `n[26].siguiente`
+   El núcleo lee `n[26].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 26 entera, que ocupa el sitio de la 10. Son 240 ciclos.
+30. El núcleo lee `n[12].siguiente`
+   El núcleo lee `n[12].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 12 entera, que ocupa el sitio de la 22. Son 240 ciclos.
+31. El núcleo lee `n[18].siguiente`
+   El núcleo lee `n[18].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 18 entera, que ocupa el sitio de la 26. Son 240 ciclos.
+32. El núcleo lee `n[8].siguiente`
+   El núcleo lee `n[8].siguiente`. No está en la L1d (fallo forzoso). De la memoria llega la línea 8 entera, que ocupa el sitio de la 12. Son 240 ciclos.
+
+Array (32 pasos)
+1. El núcleo lee `a[0]`
+   El núcleo lee `a[0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 0 entera. Son 240 ciclos.
+2. El núcleo lee `a[1]`
+   El núcleo lee `a[1]`. Está en la L1d: 3 ciclos.
+3. El núcleo lee `a[2]`
+   El núcleo lee `a[2]`. Está en la L1d: 3 ciclos.
+4. El núcleo lee `a[3]`
+   El núcleo lee `a[3]`. Está en la L1d: 3 ciclos.
+5. El núcleo lee `a[4]`
+   El núcleo lee `a[4]`. Está en la L1d: 3 ciclos.
+6. El núcleo lee `a[5]`
+   El núcleo lee `a[5]`. Está en la L1d: 3 ciclos.
+7. El núcleo lee `a[6]`
+   El núcleo lee `a[6]`. Está en la L1d: 3 ciclos.
+8. El núcleo lee `a[7]`
+   El núcleo lee `a[7]`. Está en la L1d: 3 ciclos.
+9. El núcleo lee `a[8]`
+   El núcleo lee `a[8]`. Está en la L1d: 3 ciclos.
+10. El núcleo lee `a[9]`
+   El núcleo lee `a[9]`. Está en la L1d: 3 ciclos.
+11. El núcleo lee `a[10]`
+   El núcleo lee `a[10]`. Está en la L1d: 3 ciclos.
+12. El núcleo lee `a[11]`
+   El núcleo lee `a[11]`. Está en la L1d: 3 ciclos.
+13. El núcleo lee `a[12]`
+   El núcleo lee `a[12]`. Está en la L1d: 3 ciclos.
+14. El núcleo lee `a[13]`
+   El núcleo lee `a[13]`. Está en la L1d: 3 ciclos.
+15. El núcleo lee `a[14]`
+   El núcleo lee `a[14]`. Está en la L1d: 3 ciclos.
+16. El núcleo lee `a[15]`
+   El núcleo lee `a[15]`. Está en la L1d: 3 ciclos.
+17. El núcleo lee `a[16]`
+   El núcleo lee `a[16]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 1 entera. Son 240 ciclos.
+18. El núcleo lee `a[17]`
+   El núcleo lee `a[17]`. Está en la L1d: 3 ciclos.
+19. El núcleo lee `a[18]`
+   El núcleo lee `a[18]`. Está en la L1d: 3 ciclos.
+20. El núcleo lee `a[19]`
+   El núcleo lee `a[19]`. Está en la L1d: 3 ciclos.
+21. El núcleo lee `a[20]`
+   El núcleo lee `a[20]`. Está en la L1d: 3 ciclos.
+22. El núcleo lee `a[21]`
+   El núcleo lee `a[21]`. Está en la L1d: 3 ciclos.
+23. El núcleo lee `a[22]`
+   El núcleo lee `a[22]`. Está en la L1d: 3 ciclos.
+24. El núcleo lee `a[23]`
+   El núcleo lee `a[23]`. Está en la L1d: 3 ciclos.
+25. El núcleo lee `a[24]`
+   El núcleo lee `a[24]`. Está en la L1d: 3 ciclos.
+26. El núcleo lee `a[25]`
+   El núcleo lee `a[25]`. Está en la L1d: 3 ciclos.
+27. El núcleo lee `a[26]`
+   El núcleo lee `a[26]`. Está en la L1d: 3 ciclos.
+28. El núcleo lee `a[27]`
+   El núcleo lee `a[27]`. Está en la L1d: 3 ciclos.
+29. El núcleo lee `a[28]`
+   El núcleo lee `a[28]`. Está en la L1d: 3 ciclos.
+30. El núcleo lee `a[29]`
+   El núcleo lee `a[29]`. Está en la L1d: 3 ciclos.
+31. El núcleo lee `a[30]`
+   El núcleo lee `a[30]`. Está en la L1d: 3 ciclos.
+32. El núcleo lee `a[31]`
+   El núcleo lee `a[31]`. Está en la L1d: 3 ciclos.

@@ -111,7 +111,7 @@
     text-decoration: none;
   }
 
-  .levantable button {
+  :where(.levantable) button {
     padding: 0;
     border: 0;
     background: none;
@@ -159,13 +159,39 @@
   }
 
   /* Con el dibujo en el aire manda el lienzo. La estampa sigue ahí para quien imprima. */
-  .levantable[data-levantada] :is(.estampa, .plancha .lineas, .plancha .nombre) {
-    visibility: hidden;
+  @media not print {
+    .levantable[data-levantada] :is(.estampa, .plancha .lineas, .plancha .nombre) {
+      visibility: hidden;
+    }
+
+    .levantable[data-levantada] :is(.plancha .lineas, .plancha .nombre) {
+      opacity: 0;
+    }
+  }
+
+  /* El grabado y la primera imagen del motor están en el mismo sitio. Uno se funde en el otro y no se ve el cambio. */
+  .capa-de-lamina .marco {
+    animation: entintar 150ms linear;
+  }
+
+  .levantable[data-levantada] .estampa {
+    transition: visibility 0s 150ms;
+  }
+
+  .levantable :is(.plancha .lineas, .plancha .nombre) {
+    transition:
+      opacity 150ms,
+      visibility 0s;
+  }
+
+  .levantable[data-levantada] :is(.plancha .lineas, .plancha .nombre) {
+    transition-delay: 0s, 150ms;
   }
 
   .levantable[data-levantada] .plancha {
     cursor: grab;
-    touch-action: none;
+    /* De lado, el dedo es de la lámina. De arriba abajo, de la página. */
+    touch-action: pan-y pinch-zoom;
   }
 
   .levantable[data-en-mano] .plancha {
@@ -214,15 +240,9 @@
 
   .levantable .plancha .nombre {
     position: absolute;
-    translate: -50% -100%;
-    padding: 0.35em 0.5em 0.15em;
-    font: italic var(--cuerpo-prosa) / 1.1 var(--letra-prosa);
+    padding: 0.2em 0.4em;
+    font: italic min(var(--cuerpo-prosa), calc(var(--alto) * var(--letra))) / 1.1 var(--letra-prosa);
     white-space: nowrap;
-  }
-
-  .levantable .plancha .nombre.abajo {
-    translate: -50% 0;
-    padding-block: 0.15em 0.35em;
   }
 
   .levantable .nombre:is(:hover, :focus-visible) {
@@ -243,8 +263,12 @@
     list-style: none;
   }
 
-  .levantable .titulo b {
+  .levantable .entera {
     font-weight: var(--peso-fuerte);
+  }
+
+  .levantable .entera:is(:hover, :focus-visible) {
+    color: var(--acento);
   }
 
   .levantable .casos {
@@ -344,6 +368,15 @@
     margin-block-start: 0;
   }
 
+  /* Uno detrás de otro, en papel y sin JavaScript. */
+  .relato + .relato {
+    margin-block-start: 1.8em;
+  }
+
+  :root:not([data-js]) .levantable .relatos {
+    margin-block-start: 1.2em;
+  }
+
   /* De dónde sale, al pie de cada relato, como en cualquier página del libro. */
   .relato .notas {
     margin-block-start: 0.9em;
@@ -423,20 +456,46 @@
   /* Con JavaScript se lee uno cada vez, en columnas del alto que haya. Lo que no cabe, a la vuelta. */
   :root[data-js] .levantable .relatos {
     position: relative;
+    /* En una sola página está encima del texto del capítulo, y las palabras de debajo también se tocan. */
+    pointer-events: none;
   }
 
-  :root[data-js] .levantable .relato {
-    position: absolute;
-    inset: 0;
-    columns: var(--columnas);
-    column-gap: var(--medianil);
-    column-fill: auto;
-    overflow: hidden;
-    visibility: hidden;
+  :root[data-js] .levantable .relatos > * {
+    pointer-events: auto;
   }
 
-  :root[data-js] .levantable .relato[data-presente] {
-    visibility: visible;
+  @media not print {
+    :root[data-js] .levantable .relato {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      visibility: hidden;
+    }
+
+    :root[data-js] .levantable .relato[data-presente] {
+      visibility: visible;
+    }
+
+    @container lamina (inline-size < 720px) {
+      :root[data-js] .levantable[data-contando] .texto,
+      :root[data-js] .levantable:not([data-contando]):has(.texto) .relato[data-presente] {
+        visibility: hidden;
+      }
+
+      /* Del hilo se ven la pieza en la que se está, la de antes y la de después. */
+      :root[data-js] .hilo-de-paradas li:not(:has([aria-current]), :has(+ li [aria-current])) {
+        display: none;
+      }
+
+      :root[data-js] .hilo-de-paradas li:has([aria-current]) + li {
+        display: inline;
+      }
+
+      /* Los casos se ofrecen en el papel. Con una pieza delante, el sitio es para leerla. */
+      :root[data-js] .levantable[data-contando] .casos {
+        display: none;
+      }
+    }
   }
 
   @container lamina (inline-size < 720px) {
@@ -449,11 +508,6 @@
 
     :root[data-js] .levantable[data-sigue] .texto {
       margin-block-end: 1.5em;
-    }
-
-    :root[data-js] .levantable[data-contando] .texto,
-    :root[data-js] .levantable:not([data-contando]):has(.texto) .relato[data-presente] {
-      visibility: hidden;
     }
   }
 
@@ -469,19 +523,6 @@
   /* Si no cabe todo, la última línea es para decirlo. */
   :root[data-js] .levantable[data-sigue] .relato {
     inset-block-end: 1.5em;
-  }
-
-  .levantable .vuelta {
-    position: absolute;
-    inset-block-end: 0;
-    inset-inline-end: 0;
-    color: var(--acento);
-    font: italic var(--letra-de-relato) / 1.42 var(--letra-prosa);
-  }
-
-  .levantable .vuelta:is(:hover, :focus-visible) {
-    text-decoration: underline 1px;
-    text-underline-offset: 0.18em;
   }
 
   /* — En el aire —————————————————————————————————————————————— */
@@ -541,37 +582,20 @@
     .levantable figcaption {
       display: block;
     }
-
-    /* Del hilo se ven la pieza en la que se está, la de antes y la de después. */
-    :root[data-js] .hilo-de-paradas li:not(:has([aria-current]), :has(+ li [aria-current])) {
-      display: none;
-    }
-
-    :root[data-js] .hilo-de-paradas li:has([aria-current]) + li {
-      display: inline;
-    }
-
-    /* Los casos se ofrecen en el papel. Con una pieza delante, el sitio es para leerla. */
-    :root[data-js] .levantable[data-contando] .casos {
-      display: none;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .levantable .estampa g[data-pieza],
-    .capa-de-lamina :is(.lineas, .rotulo) {
+    .levantable :is(.estampa, .plancha .lineas, .plancha .nombre),
+    .capa-de-lamina :is(.marco, .lineas, .rotulo) {
+      animation: none;
       transition: none;
     }
   }
 
   @media print {
-    .capa-de-lamina,
-    .levantable .vuelta {
+    .capa-de-lamina {
       display: none;
-    }
-
-    .levantable :is(.estampa, .plancha .lineas, .plancha .nombre) {
-      visibility: visible;
     }
 
     :root[data-js] .levantable {
@@ -582,14 +606,19 @@
       display: block;
     }
 
-    :root[data-js] .levantable :is(.texto, .relato) {
-      position: static;
-      visibility: visible;
-      overflow: visible;
+    .levantable .relatos {
+      margin-block-start: 1.2em;
     }
 
-    :root[data-js] .hilo-de-paradas li:not(.nunca) {
-      display: inline;
+    :root[data-js] .levantable .texto {
+      columns: auto;
+      overflow: visible;
     }
+  }
+}
+
+@keyframes entintar {
+  from {
+    opacity: 0;
   }
 }

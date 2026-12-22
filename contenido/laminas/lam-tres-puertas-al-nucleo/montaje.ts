@@ -402,9 +402,17 @@ function instrucciones({ instruccion, pedida }: Estado): readonly Solido[] {
     hilo(
       'lo-que-lee',
       'fallo',
-      [[x, y, z], pedida ? [HUECO_DE_LA_PAGINA[0] - 2.2, TERRAZA + 0.2, -12] : [x - 3, 4.4, -18.6]],
+      pedida
+        ? [
+            [x, y, z],
+            [HUECO_DE_LA_PAGINA[0] - 2.2, TERRAZA + 0.2, -12],
+          ]
+        : [
+            [x - 2, y, z],
+            [x - 1, 4.4, -18.6],
+          ],
       {
-        arco: 1.4,
+        arco: 0.3,
         radio: 0.09,
         luz: instruccion === 'fallo' ? 0.6 : 0,
       },
@@ -650,12 +658,39 @@ function papelitos(estado: Estado): readonly Solido[] {
 
 const estaDentro = ({ va }: Estado): boolean => va !== 'instruccion' && va !== 'la-de-despues';
 
+/**
+ * De qué esquina de `pc` sale su hilo y cuánto se levanta. Tiene que salvar el muro sin cruzar por delante de ningún
+ * nombre, y eso cambia con el sitio al que va.
+ */
+function vueloDe({ va, instruccion }: Estado): { readonly lado: -1 | 1; readonly arco: number } {
+  switch (va) {
+    case 'instruccion':
+      return { lado: instruccion === 'cualquiera' ? -1 : 1, arco: 0.8 };
+    case 'la-de-despues':
+      return { lado: 1, arco: 0.8 };
+    // El trampolín está en el hueco del muro: no hay que pasar por encima.
+    case 'uservec':
+      return { lado: -1, arco: 0.5 };
+    case 'usertrap':
+    case 'cierre':
+      return { lado: 1, arco: 2.4 };
+    case 'syscall':
+      return { lado: 1, arco: 2 };
+    case 'preparar-vuelta':
+      return { lado: -1, arco: 3.3 };
+    case 'vmfault':
+    case 'devintr':
+      return { lado: -1, arco: 2.6 };
+  }
+}
+
 /** La bola, su permiso y los tres hilos: por dónde va el procesador, adónde volverá y por dónde se entra. */
 function porDondeVa(estado: Estado): readonly Solido[] {
   const { instruccion, sepc, nivel, puerta, va } = estado;
   const dentro = estaDentro(estado);
   const [x, y, z] = sitioDe(estado);
   const apunta = sepc === 'copiada' || sepc === 'repuesta';
+  const { lado, arco } = vueloDe(estado);
   const alVolver = sepc === 'repuesta' && instruccion === 'peticion' ? 6.6 : 2.4;
   return [
     // El permiso para tocarlo todo: un aro de oro que se pone la bola al subir de nivel.
@@ -678,8 +713,8 @@ function porDondeVa(estado: Estado): readonly Solido[] {
       aparte: [0, VUELO, 0],
       turno: 0.4,
     },
-    hilo('hilo-de-pc', 'pc', [enLaEsquina('pc', 1, dentro), [x, y + 1, z]], {
-      arco: dentro ? 2.4 : 1.2,
+    hilo('hilo-de-pc', 'pc', [enLaEsquina('pc', lado, dentro), [x, y + 1, z]], {
+      arco,
       radio: 0.09,
       luz: 0.7,
       material: 'oro',
@@ -693,7 +728,7 @@ function porDondeVa(estado: Estado): readonly Solido[] {
             [INSTRUCCION_X[instruccion] + alVolver, TERRAZA + 0.45, FILA_DE_INSTRUCCIONES + 1.4],
           ]
         : recogido(enLaEsquina('sepc', 1)),
-      { arco: apunta ? 1 : 0, luz: 0.3 },
+      { arco: apunta ? 2 : 0, luz: 0.3 },
     ),
     hilo(
       'hilo-de-stvec',
@@ -704,7 +739,7 @@ function porDondeVa(estado: Estado): readonly Solido[] {
           ? [TRAMPOLIN.x + 3.2, SUELO + 0.8, 4.2]
           : [registroX('stvec') - 3.6, MURO.alto, MURO.z],
       ],
-      { arco: puerta === 'uservec' ? 2.2 : 0.6, luz: va === 'uservec' ? 0.6 : 0 },
+      { arco: puerta === 'uservec' ? 0.8 : 0.6, luz: va === 'uservec' ? 0.6 : 0 },
     ),
   ];
 }

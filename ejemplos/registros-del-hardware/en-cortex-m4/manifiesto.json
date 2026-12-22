@@ -1,0 +1,63 @@
+{
+  "id": "registros-del-hardware/en-cortex-m4",
+  "titulo": "El mismo código, ejecutado como lo haría un Cortex-M4",
+  "archivos": [
+    "registros.h",
+    "led.c",
+    "recibir.c",
+    "esperar-sin.c",
+    "esperar-con.c",
+    "arranque.c",
+    "enlazado.ld",
+    "huellas.txt",
+    "traza-led.txt",
+    "traza-esperar.txt"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar para Cortex-M4 y comprobar que son los binarios de las trazas",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld led.c arranque.c -o led.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld recibir.c esperar-sin.c arranque.c -o esperar-sin.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld recibir.c esperar-con.c arranque.c -o esperar-con.elf && sha256sum -c huellas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "esperar-con.elf: OK"
+        }
+      }
+    },
+    {
+      "id": "traza-led",
+      "titulo": "Lo que ejecutó el emulador al encender la luz",
+      "orden": "sha256sum -c --quiet huellas.txt && cat traza-led.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "escribe 0x00000100 en 0x40011010"
+        }
+      }
+    },
+    {
+      "id": "traza-esperar",
+      "titulo": "Lo que ejecutó el emulador al esperar un byte",
+      "orden": "sha256sum -c --quiet huellas.txt && cat traza-esperar.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lecturas de USART1_SR: 1"
+        }
+      }
+    },
+    {
+      "id": "en-cortex-m3",
+      "titulo": "Los mismos programas, compilados también para Cortex-M3",
+      "orden": "for programa in led esperar-sin esperar-con; do for nucleo in m3 m4; do clang --target=thumbv7m-none-eabi -mcpu=cortex-$nucleo -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -c $programa.c -o $nucleo.o && llvm-objdump -d $nucleo.o | tail -n +3 > $nucleo.txt; done; cmp m3.txt m4.txt && echo \"$programa.c: las mismas instrucciones\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "esperar-con.c: las mismas instrucciones"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

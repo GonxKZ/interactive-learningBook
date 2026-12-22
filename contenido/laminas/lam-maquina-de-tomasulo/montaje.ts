@@ -2,8 +2,8 @@
  * La unidad de coma flotante del Model 91 sobre la mesa.
  *
  * Los números de las chapas son los del artículo de Tomasulo: 1 a 6 para los búferes de carga, 8 y 9 para las
- * estaciones de multiplicar y 10 a 12 para las de sumar. El bus pasa por debajo de todo lo que puede escuchar, y
- * lo que viaja por él es una chapa con su número.
+ * estaciones de multiplicar y 10 a 12 para las de sumar. El bus llega a todo lo que pone o recoge valores, y cada uno
+ * viaja por él al lado de una chapa con su número.
  */
 import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
@@ -116,6 +116,9 @@ const GUARDADO: Casillero = {
   turno: 0.75,
 };
 
+/** Por dónde pasa el cable del búfer de guardado, a la derecha de todo. */
+const AL_MARGEN = 21.7;
+
 const PROGRAMA = ['LD F0', 'DD F0', 'STD F0', 'LD F0', 'AD F0'];
 const PILA = { x: -14, z: -11 };
 
@@ -197,20 +200,49 @@ const MAQUINA: readonly Solido[] = [
   },
 ];
 
-/** Cada una sale de la esquina derecha de su bandeja. */
-const BAJADAS: readonly Solido[] = [CARGA, REGISTROS, SUMAR, MULTIPLICAR].map(
-  ({ x, ancho }, lugar): Solido => ({
-    id: `bajada-${String(lugar)}`,
+const cable = (id: string, pieza: string, x: number, desde: number, hasta: number): Solido => ({
+  id,
+  pieza,
+  forma: 'caja',
+  en: [x, 0, (desde + hasta) / 2],
+  mide: [0.5, 0.3, hasta - desde],
+  material: 'cobre',
+  tono: -0.2,
+  aparte: [0, 0.8, 0],
+  turno: 0.87,
+});
+
+const bordeDe = ({ z, etiquetas }: Casillero): number => z + (etiquetas.length * FILA + 0.8) / 2;
+const DELANTE_DEL_BUS = BUS_Z - 0.9;
+const DERECHA_DEL_GUARDADO = GUARDADO.x + GUARDADO.ancho / 2;
+
+/** Lo que une el bus con cada bandeja: sale de su esquina derecha. La de guardado pasa por fuera de las demás. */
+const BAJADAS: readonly Solido[] = [
+  ...[CARGA, REGISTROS, SUMAR, MULTIPLICAR].map((cual) =>
+    cable(`bajada-${cual.pieza}`, 'bus', cual.x + cual.ancho / 2 - 0.4, bordeDe(cual), DELANTE_DEL_BUS),
+  ),
+  cable(`bajada-${GUARDADO.pieza}`, 'bus', AL_MARGEN, GUARDADO.z + 0.25, DELANTE_DEL_BUS),
+  {
+    id: 'codo-del-guardado',
     pieza: 'bus',
     forma: 'caja',
-    en: [x + ancho / 2 - 0.4, 0, 7],
-    mide: [0.5, 0.3, 11],
+    en: [(DERECHA_DEL_GUARDADO + AL_MARGEN + 0.25) / 2, 0, GUARDADO.z],
+    mide: [AL_MARGEN - DERECHA_DEL_GUARDADO + 0.25, 0.3, 0.5],
     material: 'cobre',
     tono: -0.2,
     aparte: [0, 0.8, 0],
     turno: 0.87,
-  }),
-);
+  },
+];
+
+/** De las estaciones a su unidad y de la unidad al bus, por donde entran los operandos y sale el resultado. */
+const UNIDADES: readonly Solido[] = [
+  { cual: SUMAR, unidad: 'sumador' },
+  { cual: MULTIPLICAR, unidad: 'multiplicador' },
+].flatMap(({ cual, unidad }) => [
+  cable(`entra-en-${unidad}`, unidad, cual.x, bordeDe(cual), 3),
+  cable(`sale-de-${unidad}`, unidad, cual.x, 7, DELANTE_DEL_BUS),
+]);
 
 /** Las que quedan por salir. En cada uno de los cinco primeros pasos sale una y pasa por el decodificador. */
 const pila = (ahora: number): readonly Solido[] =>
@@ -255,7 +287,7 @@ function chapa(id: string, pieza: string, texto: string, en: V3, luz?: number): 
 
 const enHueco = (cual: Casillero, lugar: number, aLaDerecha: number): V3 => [
   cual.x + aLaDerecha,
-  SUELO + 0.25,
+  SUELO + (cual === SUMAR ? 0.35 : 0.25),
   zDe(cual, lugar),
 ];
 
@@ -281,7 +313,7 @@ function f0(ahora: number): readonly Solido[] {
       forma: 'esfera',
       en: enHueco(REGISTROS, 0, 2.2),
       mide: [0.8, 0.8, 0.8],
-      material: 'vidrio',
+      material: ocupado ? 'dato' : 'papel',
       ...(ocupado ? { luz: 0.8 } : {}),
       aparte: [0, 2.8, 0],
       turno: 0.36,
@@ -292,6 +324,9 @@ function f0(ahora: number): readonly Solido[] {
     },
   ];
 }
+
+/** El punto del bus que queda debajo de la bandeja de los registros. */
+const DELANTE_DE_F0 = REGISTROS.x;
 
 /** Quién espera a quién: la chapa está en el hueco de quien espera, y su número dice de quién. */
 function esperas(ahora: number): readonly Solido[] {
@@ -329,17 +364,24 @@ function esperas(ahora: number): readonly Solido[] {
           ),
         ]
       : []),
+    ...(ahora === PASO.acabaLaSuma
+      ? [chapa('sale-la-suma', 'bus', '10', enElBus(DELANTE_DE_F0 + 2.2), 1)]
+      : []),
+    ...(ahora === PASO.acabaLaDivision
+      ? [chapa('sale-la-division', 'bus', '8', enElBus(DELANTE_DE_F0 + 2.2), 1)]
+      : []),
   ];
 }
 
-const dato = (id: string, pieza: string, en: V3): Solido => ({
+/** Un valor. Mientras no llega, su sitio está reservado y vacío. */
+const dato = (id: string, pieza: string, en: V3, ha: 'llegado' | 'de-llegar' = 'llegado'): Solido => ({
   id,
   pieza,
   forma: 'caja',
   en,
   mide: [2, 0.5, 1.1],
-  material: 'dato',
-  luz: 1,
+  material: ha === 'llegado' ? 'dato' : 'papel',
+  ...(ha === 'llegado' ? { luz: 1 } : {}),
   aparte: [0, 3.4, 0],
   turno: 0.55,
 });
@@ -354,6 +396,7 @@ function valores(ahora: number): readonly Solido[] {
             'dividendo',
             llegado ? 'estaciones-de-multiplicar' : 'bufer-de-carga',
             llegado ? enHueco(MULTIPLICAR, 0, 0.6) : enHueco(CARGA, 0, 1.2),
+            llegado ? 'llegado' : 'de-llegar',
           ),
         ]
       : []),
@@ -363,12 +406,17 @@ function valores(ahora: number): readonly Solido[] {
             'sumando',
             llegado ? 'operando' : 'bufer-de-carga',
             llegado ? enHueco(SUMAR, 0, 0.6) : enHueco(CARGA, 2, 1.2),
+            llegado ? 'llegado' : 'de-llegar',
           ),
         ]
       : []),
-    ...(ahora === PASO.acabaLaSuma ? [dato('suma', 'bus', [SUMAR.x + 4, 0.5, BUS_Z])] : []),
+    ...(ahora === PASO.acabaLaSuma ? [dato('suma', 'bus', [DELANTE_DE_F0, 0.5, BUS_Z])] : []),
     ...(ahora >= PASO.acabaLaDivision
-      ? [dato('cociente', 'bufer-de-guardado', enHueco(GUARDADO, 0, -0.2))]
+      ? [
+          // En el bus se ve pasar por delante de F0, y en el búfer de guardado, ya recogido.
+          dato('cociente-en-el-bus', 'bus', [DELANTE_DE_F0, 0.5, BUS_Z]),
+          dato('cociente', 'bufer-de-guardado', enHueco(GUARDADO, 0, -0.2)),
+        ]
       : []),
   ];
 }
@@ -396,6 +444,7 @@ export function montaje(estado: Estado): Montaje {
     solidos: [
       ...MAQUINA,
       ...BAJADAS,
+      ...UNIDADES,
       ...pila(ahora),
       ...f0(ahora),
       ...esperas(ahora),

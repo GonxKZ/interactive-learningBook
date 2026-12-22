@@ -91,6 +91,14 @@ describe('`std::function`', () => {
     expect(franja(estado, 'cpp').areas).toEqual([Math.PI, 6]);
   });
 
+  it('recibe la dirección del elemento, aunque la figura esté fuera', () => {
+    let estado = motor.iniciar(conId);
+    for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
+      ({ estado } = motor.reducir(estado, accion));
+      expect(motor.invariantes.filter(({ seCumple }) => !seCumple(estado))).toEqual([]);
+    }
+  });
+
   it('mira si está vacía, y eso no toca ningún registro', () => {
     const { estado, sucesos } = seguir(dentro, [PASO]);
     expect(Object.keys(franja(estado, 'cpp').registros).toSorted()).toEqual(['rdi', 'rip']);

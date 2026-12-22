@@ -187,12 +187,14 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
         }),
     },
     {
-      nombre: 'cada función de C++ recibe la dirección del principio de su objeto',
+      nombre: 'cada función de C++ recibe la dirección que espera',
       seCumple: ({ franjas, llamada }) =>
         franjas.every(({ modo, mundo, funcion, registros }) => {
           const actual = mundo.funciones.find(({ id }) => id === funcion);
           if (modo.lenguaje !== 'cpp' || actual?.papel !== 'funcion') return true;
-          return registros['rdi'] === mundo.visitas[llamada]?.principio;
+          const visita = mundo.visitas[llamada];
+          // Una `std::function` se pasa ella misma: su función sabe si la figura está dentro o fuera.
+          return registros['rdi'] === (modo.llamada === 'function' ? visita?.elemento : visita?.principio);
         }),
       exigible: ajusteEnSuSitio,
     },

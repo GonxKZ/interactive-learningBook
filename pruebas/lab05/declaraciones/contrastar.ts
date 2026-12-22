@@ -13,29 +13,21 @@
  * El resumen y una muestra de los casos quedan en `contraste.json`, para que la CI compruebe el motor
  * sin tener los compiladores.
  */
-import { execFile } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
 import { analizar } from '#dominio/laboratorios/lab05/comun/analizador.ts';
 import { entender } from '#dominio/laboratorios/lab05/comun/significado.ts';
 import type { Declarado } from '#dominio/laboratorios/lab05/comun/significado.ts';
 import { bytesDe, esDeMiembro, escribirTipo, esVoid } from '#dominio/laboratorios/lab05/comun/tipos.ts';
 import type { Tipo } from '#dominio/laboratorios/lab05/comun/tipos.ts';
 import type { Lenguaje } from '#dominio/laboratorios/lab05/comun/lexico.ts';
+import { compilar, COMPILADORES, porLotes, version } from './compiladores.ts';
 import { CABECERA, generar } from './generador.ts';
 import type { Caso } from './generador.ts';
 
-const correr = promisify(execFile);
 const POR_ARCHIVO = 500;
 const HILOS = 4;
-
-const COMPILADORES = {
-  cpp: { clang: ['clang++', '-std=c++23'], gcc: ['g++', '-std=c++23', '-fmax-errors=0'] },
-  c: { clang: ['clang', '-x', 'c', '-std=c23'], gcc: ['gcc', '-x', 'c', '-std=c23', '-fmax-errors=0'] },
-} as const;
-const AVISOS = ['-pedantic-errors', '-fsyntax-only'];
 
 interface Leido {
   readonly caso: Caso;
@@ -59,39 +51,6 @@ function leer(caso: Caso, lenguaje: Lenguaje): Leido {
     declarado,
     errores: errores.map(({ mensaje, regla }) => `${regla ?? 'sintaxis'}: ${mensaje}`),
   };
-}
-
-/**
- * Compila y devuelve los errores por línea. No le importa que falle: es lo que se mide. Cuando construye
- * algunos tipos imposibles, GCC se queda sin saber la línea y solo dice el nombre: se busca por él.
- */
-async function compilar(
-  orden: readonly string[],
-  extra: readonly string[],
-  archivo: string,
-): Promise<{ salida: string; errores: Map<number | string, string> }> {
-  const [programa = '', ...opciones] = orden;
-  const argumentos = [...opciones, ...AVISOS, ...extra, archivo];
-  const { stdout, stderr } = await correr(programa, argumentos, {
-    maxBuffer: 2 ** 30,
-    env: { ...process.env, LC_ALL: 'C' },
-  }).catch((error: unknown) => {
-    if (error instanceof Error && 'stdout' in error && 'stderr' in error) {
-      return { stdout: String(error.stdout), stderr: String(error.stderr) };
-    }
-    throw error;
-  });
-  const errores = new Map<number | string, string>();
-  for (const [, mensaje = ''] of stderr.matchAll(/^cc1(?:plus)?: error: (.*)$/gmu)) {
-    const nombre = /'(d\d+)'/u.exec(mensaje)?.[1];
-    if (nombre !== undefined) errores.set(nombre, mensaje);
-  }
-  for (const [, linea = '0', mensaje = ''] of stderr.matchAll(
-    /^[^\n:]+:(\d+):\d+: (?:fatal )?error: (.*)$/gmu,
-  )) {
-    if (!errores.has(Number(linea))) errores.set(Number(linea), mensaje);
-  }
-  return { salida: stdout, errores };
 }
 
 const esObjeto = (dato: unknown): dato is Record<string, unknown> =>
@@ -119,6 +78,8 @@ interface Resultado {
   readonly rechazadas: number;
   /** De las rechazadas, las que Clang también rechaza y GCC no: ver `esElFalloDeGcc` y `esVoidProvisional`. */
   readonly soloGcc: number;
+  /** Las que no cuadraban en su archivo y se han vuelto a juzgar solas. */
+  readonly aSolas: number;
   readonly textoComparado: number;
   readonly reescritas: number;
   readonly tamanos: number;
@@ -209,6 +170,7 @@ async function lote(
   const diferencias: Diferencia[] = [];
   const buenas: { leido: Leido; tipo: Tipo }[] = [];
   const muestra: Muestra[] = [];
+  const dudosas: { texto: string; motor: string; acepta: boolean }[] = [];
   let rechazadas = 0;
   let textoComparado = 0;
   let soloGcc = 0;
@@ -227,13 +189,9 @@ async function lote(
       muestra.push({ texto, nombre, tipo: null });
       return;
     }
-    for (const [juez, error] of [
-      ['Clang', deClang],
-      ['GCC', deGcc],
-    ] as const) {
-      if (acepta !== (error === undefined)) {
-        diferencias.push({ texto, que: `aceptación en ${juez}`, motor, juez: error ?? 'acepta' });
-      }
+    if (acepta !== (deClang === undefined) || acepta !== (deGcc === undefined)) {
+      dudosas.push({ texto, motor, acepta });
+      if (acepta) return;
     }
     muestra.push({
       texto,
@@ -258,6 +216,22 @@ async function lote(
     if (caso.forma !== 'using' && escrito !== suyo)
       diferencias.push({ texto, que: 'tipo en el AST de Clang', motor: escrito, juez: suyo });
   });
+  // Un error puede arrastrar a las líneas de abajo, y a veces GCC no dice en qué línea está. Lo que no
+  // cuadra se vuelve a juzgar solo, en un archivo donde no hay nada más.
+  for (const [posicion, { texto, motor, acepta }] of dudosas.entries()) {
+    const solo = join(carpeta, `${lenguaje}-${numero}-solo-${posicion}.${extension}`);
+    await writeFile(solo, `${cabecera}\n${texto}\n`);
+    for (const [juez, orden] of [
+      ['Clang', clang],
+      ['GCC', gcc],
+    ] as const) {
+      const { errores, falla } = await compilar(orden, [], solo);
+      if (acepta === falla) {
+        const suyo = [...errores.values()][0] ?? (falla ? 'rechaza' : 'acepta');
+        diferencias.push({ texto, que: `aceptación en ${juez}`, motor, juez: suyo });
+      }
+    }
+  }
   const reescrito = join(carpeta, `${lenguaje}-${numero}-reescrito.${extension}`);
   await writeFile(
     reescrito,
@@ -284,17 +258,13 @@ async function lote(
     aceptadas: buenas.length,
     rechazadas,
     soloGcc,
+    aSolas: dudosas.length,
     textoComparado,
     reescritas: buenas.length,
     tamanos: buenas.filter(({ tipo }) => bytesDe(tipo) !== null).length,
     diferencias,
     muestra,
   };
-}
-
-async function version(programa: string): Promise<string> {
-  const { stdout } = await correr(programa, ['--version']);
-  return stdout.split('\n')[0] ?? '';
 }
 
 async function contrastar(
@@ -307,24 +277,15 @@ async function contrastar(
   const lotes = Array.from({ length: Math.ceil(cuantos / POR_ARCHIVO) }, (_, i) =>
     casos.slice(i * POR_ARCHIVO, (i + 1) * POR_ARCHIVO),
   );
-  const resultados: Resultado[] = [];
-  let siguiente = 0;
-  await Promise.all(
-    Array.from({ length: HILOS / 2 }, async () => {
-      for (;;) {
-        const numero = siguiente;
-        siguiente += 1;
-        const suyo = lotes[numero];
-        if (suyo === undefined) return;
-        resultados[numero] = await lote(suyo, lenguaje, carpeta, numero);
-      }
-    }),
+  const resultados = await porLotes(lotes.length, HILOS / 2, (numero) =>
+    lote(lotes[numero] ?? [], lenguaje, carpeta, numero),
   );
   const sumar = (de: (uno: Resultado) => number) => resultados.reduce((suma, uno) => suma + de(uno), 0);
   return {
     aceptadas: sumar((uno) => uno.aceptadas),
     rechazadas: sumar((uno) => uno.rechazadas),
     soloGcc: sumar((uno) => uno.soloGcc),
+    aSolas: sumar((uno) => uno.aSolas),
     textoComparado: sumar((uno) => uno.textoComparado),
     reescritas: sumar((uno) => uno.reescritas),
     tamanos: sumar((uno) => uno.tamanos),

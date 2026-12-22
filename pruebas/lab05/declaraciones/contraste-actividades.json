@@ -1,0 +1,25 @@
+{
+  "orden": "node pruebas/lab05/declaraciones/contrastar-actividades.ts 12000 20261222",
+  "semilla": 20261222,
+  "versiones": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0"
+  },
+  "escribir": {
+    "casos": 12000,
+    "compilan": 7568
+  },
+  "asignarEnCpp": {
+    "casos": 13431,
+    "compilan": 7758
+  },
+  "asignarEnC": {
+    "casos": 22427,
+    "compilan": 13151
+  },
+  "quitar": {
+    "casos": 17674,
+    "cambian": 4531
+  },
+  "diferencias": 0
+}

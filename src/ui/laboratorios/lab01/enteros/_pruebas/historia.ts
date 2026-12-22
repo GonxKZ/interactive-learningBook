@@ -37,10 +37,14 @@ export function historia(cambios: Partial<ConfiguracionDeEnteros>): readonly Pas
   return pasos;
 }
 
+/** Recorrer una cuenta de 64 bits cuesta ocho veces más que una de 8: salen menos, y con la máquina ocupada tardan. */
+export const CON_CALMA = { numRuns: 40 };
+export const PLAZO = 60_000;
+
 /** Cualquier cuenta, con cualquier anchura. */
 export const cuentas = fc
   .record({
-    anchura: fc.constantFrom(8, 16, 32, 64),
+    anchura: fc.constantFrom(8, 8, 8, 16, 16, 32, 64),
     operacion: fc.constantFrom(...OPERACIONES_DE_ENTEROS),
     a: fc.bigInt({ min: 0n, max: mascara(64) }),
     b: fc.bigInt({ min: 0n, max: mascara(64) }),

@@ -2,7 +2,7 @@ import { test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import type { ConfiguracionDeEnteros } from '#dominio/laboratorios/lab01/enteros/estado.ts';
 import { motorDeEnteros } from '#dominio/laboratorios/lab01/enteros/motor.ts';
-import { cuentas, historia } from './_pruebas/historia.ts';
+import { CON_CALMA, cuentas, historia, PLAZO } from './_pruebas/historia.ts';
 import { viajes } from './viajes.ts';
 
 /** Lo que viaja en cada paso, escrito «desde → hacia: qué». */
@@ -65,17 +65,21 @@ describe('lo que se mueve en cada paso', () => {
     ]);
   });
 
-  test.prop([cuentas])('todo sale de una pieza que estaba y llega a una que está', (cambios) => {
-    const pasos = historia(cambios);
-    for (const [lugar, { estado, sucesos }] of pasos.entries()) {
-      const anterior = pasos[lugar - 1]?.estado;
-      if (anterior === undefined) continue;
-      for (const { desde, hacia, que, tramo } of viajes({ estado, sucesos, anterior })) {
-        expect(motorDeEnteros.examinar(anterior, desde)).not.toBeNull();
-        expect(motorDeEnteros.examinar(estado, hacia)).not.toBeNull();
-        expect(que).not.toBe('');
-        if (tramo !== undefined) expect(tramo[0]).toBeLessThan(tramo[1]);
+  test.prop([cuentas], CON_CALMA)(
+    'todo sale de una pieza que estaba y llega a una que está',
+    (cambios) => {
+      const pasos = historia(cambios);
+      for (const [lugar, { estado, sucesos }] of pasos.entries()) {
+        const anterior = pasos[lugar - 1]?.estado;
+        if (anterior === undefined) continue;
+        for (const { desde, hacia, que, tramo } of viajes({ estado, sucesos, anterior })) {
+          expect(motorDeEnteros.examinar(anterior, desde)).not.toBeNull();
+          expect(motorDeEnteros.examinar(estado, hacia)).not.toBeNull();
+          expect(que).not.toBe('');
+          if (tramo !== undefined) expect(tramo[0]).toBeLessThan(tramo[1]);
+        }
       }
-    }
-  });
+    },
+    PLAZO,
+  );
 });

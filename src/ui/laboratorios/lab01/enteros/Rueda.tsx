@@ -110,8 +110,8 @@ export function Rueda({ estado, anterior, paso, pieza, relacion }: Props) {
             radio={RADIO.fuera}
             rangoDe={(giro) => {
               if (giro % 0.25 !== 0) return 'octavo';
-              if (anchura === 8 || giro === 0.5) return 'siempre';
-              return giro === 0.25 ? 'medio' : 'cuarto';
+              if (giro === 0.5) return 'siempre';
+              return anchura === 8 || giro === 0.25 ? 'medio' : 'cuarto';
             }}
           />
           <Numeros

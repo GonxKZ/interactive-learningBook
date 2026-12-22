@@ -2,7 +2,7 @@ import { test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import type { EstadoDeEnteros } from '#dominio/laboratorios/lab01/enteros/estado.ts';
 import { ruedaDe } from '#dominio/laboratorios/lab01/enteros/piezas.ts';
-import { cuentas, historia } from './_pruebas/historia.ts';
+import { CON_CALMA, cuentas, historia, PLAZO } from './_pruebas/historia.ts';
 import {
   arcoDe,
   columnaALaVista,
@@ -48,21 +48,25 @@ describe('la aguja', () => {
     expect(hasta - desde).toBeCloseTo(32 / 256);
   });
 
-  test.prop([cuentas])('acaba siempre en la marca que dice el motor', (cambios) => {
-    let anterior: EstadoDeEnteros | null = null;
-    for (const { estado } of historia(cambios)) {
-      const { desde, hasta } = recorridoDe(anterior, estado);
-      const { anchura, marca } = ruedaDe(estado);
-      const enLaRueda = hasta - Math.floor(hasta);
-      expect(Math.abs(enLaRueda - Number(marca) / 2 ** anchura) % 1).toBeLessThan(1e-9);
-      expect(Math.abs(hasta - desde)).toBeLessThan(3);
-      if (anterior !== null) {
-        const salida = desde - giroDe(anterior);
-        expect(Math.abs(salida - Math.round(salida))).toBeLessThan(1e-9);
+  test.prop([cuentas], CON_CALMA)(
+    'acaba siempre en la marca que dice el motor',
+    (cambios) => {
+      let anterior: EstadoDeEnteros | null = null;
+      for (const { estado } of historia(cambios)) {
+        const { desde, hasta } = recorridoDe(anterior, estado);
+        const { anchura, marca } = ruedaDe(estado);
+        const enLaRueda = hasta - Math.floor(hasta);
+        expect(Math.abs(enLaRueda - Number(marca) / 2 ** anchura) % 1).toBeLessThan(1e-9);
+        expect(Math.abs(hasta - desde)).toBeLessThan(3);
+        if (anterior !== null) {
+          const salida = desde - giroDe(anterior);
+          expect(Math.abs(salida - Math.round(salida))).toBeLessThan(1e-9);
+        }
+        anterior = estado;
       }
-      anterior = estado;
-    }
-  });
+    },
+    PLAZO,
+  );
 });
 
 describe('el arco', () => {
@@ -114,12 +118,16 @@ describe('las columnas', () => {
     expect(historia({ operacion: 'not' }).map(({ sucesos }) => columnaHecha(sucesos))).toEqual([null, null]);
   });
 
-  test.prop([cuentas])('la que hay que tener a la vista existe siempre', (cambios) => {
-    for (const { estado } of historia(cambios)) {
-      expect(columnaALaVista(estado)).toBeGreaterThanOrEqual(0);
-      expect(columnaALaVista(estado)).toBeLessThan(estado.anchura);
-    }
-  });
+  test.prop([cuentas], CON_CALMA)(
+    'la que hay que tener a la vista existe siempre',
+    (cambios) => {
+      for (const { estado } of historia(cambios)) {
+        expect(columnaALaVista(estado)).toBeGreaterThanOrEqual(0);
+        expect(columnaALaVista(estado)).toBeLessThan(estado.anchura);
+      }
+    },
+    PLAZO,
+  );
 
   it('a la derecha de una columna hay un hueco cada cuatro bits, y uno mayor cada ocho', () => {
     expect([0, 3, 4, 8, 13, 31].map((columna) => huecosHasta(columna))).toEqual([

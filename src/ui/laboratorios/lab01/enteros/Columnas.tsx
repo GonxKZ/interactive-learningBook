@@ -126,20 +126,33 @@ function Juntos({
   );
 }
 
-function Pesos({ anchura }: { readonly anchura: number }) {
+interface PropsDePesos {
+  readonly anchura: number;
+  /** La columna que tiene encima el papelito de lo que se lleva. */
+  readonly tapada: number | null;
+  /** Qué es ese papelito. */
+  readonly rotulo: string;
+}
+
+function Pesos({ anchura, tapada, rotulo }: PropsDePesos) {
   return (
     <div className="enteros__fila enteros__pesos" aria-hidden="true">
-      <span className="enteros__nombre" />
+      <span className="enteros__nombre">
+        <small>{rotulo}</small>
+      </span>
       <span className="enteros__juntos">
         {Array.from({ length: anchura / 8 }, (_, cual) => anchura / 8 - 1 - cual).map((byte) => (
           <span key={byte} className="enteros__byte">
             {[1, 0].map((mitad) => (
               <span key={mitad} className="enteros__cuarteto">
-                {[3, 2, 1, 0].map((lugar) => (
-                  <span key={lugar} className="enteros__peso">
-                    {pesoEnLasDos(8 * byte + 4 * mitad + lugar, anchura)}
-                  </span>
-                ))}
+                {[3, 2, 1, 0].map((lugar) => {
+                  const posicion = 8 * byte + 4 * mitad + lugar;
+                  return (
+                    <span key={lugar} className="enteros__peso">
+                      {posicion !== tapada && pesoEnLasDos(posicion, anchura)}
+                    </span>
+                  );
+                })}
               </span>
             ))}
           </span>
@@ -149,43 +162,36 @@ function Pesos({ anchura }: { readonly anchura: number }) {
   );
 }
 
-/** Lo que se lleva, o el bit que se sale: un papelito que va de columna en columna. */
-function Suelto({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
-  const { cuenta, anchura } = estado;
-  if (cuenta.clase === 'sumar') {
-    const { columna, acarreo } = cuenta;
-    return (
-      <div className="enteros__carril">
-        <span className="enteros__nombre" aria-hidden="true">
-          {columna < anchura ? 'lleva' : ''}
-        </span>
-        <span
-          className="enteros__suelto"
-          data-bit={acarreo}
-          style={enColumna(columna)}
-          {...pieza('cuenta/acarreo')}
-        >
-          <b data-valor>{acarreo}</b>
-        </span>
-      </div>
-    );
-  }
+interface PropsDeSuelto extends Pick<Props, 'estado' | 'pieza'> {
+  readonly columna: number;
+}
+
+/** Encima de qué columna está el papelito, si la cuenta tiene uno. */
+function dondeVaElSuelto({ cuenta, anchura }: EstadoDeEnteros): number | null {
+  if (cuenta.clase === 'sumar') return cuenta.columna;
   if (cuenta.clase !== 'desplazar') return null;
-  const porLaIzquierda = cuenta.como === 'shl' || cuenta.como === 'rol';
+  return cuenta.como === 'shl' || cuenta.como === 'rol' ? anchura - 1 : 0;
+}
+
+const rotuloDelSuelto = ({ cuenta, anchura }: EstadoDeEnteros): string => {
+  // Al acabar, el papelito está en ese mismo sitio, fuera de las columnas.
+  if (cuenta.clase === 'sumar') return cuenta.columna < anchura ? 'lleva' : '';
+  return cuenta.clase === 'desplazar' ? 'sale' : '';
+};
+
+/** Lo que se lleva, o el bit que se sale: un papelito que va de columna en columna. */
+function Suelto({ estado: { cuenta }, pieza, columna }: PropsDeSuelto) {
+  const lleva = cuenta.clase === 'sumar';
+  const bit = lleva ? cuenta.acarreo : cuenta.clase === 'desplazar' ? cuenta.salido : null;
   return (
-    <div className="enteros__carril">
-      <span className="enteros__nombre" aria-hidden="true">
-        sale
-      </span>
-      <span
-        className="enteros__suelto"
-        data-bit={cuenta.salido ?? 'vacio'}
-        style={enColumna(porLaIzquierda ? anchura - 1 : 0)}
-        {...pieza('cuenta/bit-que-sale')}
-      >
-        <b data-valor>{cuenta.salido ?? '·'}</b>
-      </span>
-    </div>
+    <span
+      className="enteros__suelto"
+      data-bit={bit ?? 'vacio'}
+      style={enColumna(columna)}
+      {...pieza(lleva ? 'cuenta/acarreo' : 'cuenta/bit-que-sale')}
+    >
+      <b data-valor>{bit ?? '·'}</b>
+    </span>
   );
 }
 
@@ -304,17 +310,25 @@ export function Columnas({ estado, anterior, sucesos, escena, paso, medio, pieza
       {...(enCinta || ancho === 8 ? { forma: 'cinta' } : {})}
     />
   );
-  const hecha = columnaHecha(sucesos);
+  const [hecha, suelto] = [columnaHecha(sucesos), dondeVaElSuelto(estado)];
   const [producto, division] = [cuenta.clase === 'multiplicar', cuenta.clase === 'dividir'];
   const signo = cuenta.clase === 'sumar' && !cuenta.resta ? 'cuenta/segundo-sumando' : null;
 
   return (
     <div className="enteros__columnas" data-doblada={enCinta ? undefined : ''}>
-      <div className="enteros__ventana" ref={ventana} data-larga={enCinta && mayor > 8 ? '' : undefined}>
+      <div
+        className="enteros__ventana banco__desliza"
+        ref={ventana}
+        data-larga={enCinta && mayor > 8 ? '' : undefined}
+      >
         <div className="enteros__cinta">
-          {enCinta && <Pesos anchura={mayor} />}
+          {(enCinta || suelto !== null) && (
+            <div className="enteros__carril">
+              {enCinta && <Pesos anchura={mayor} tapada={suelto} rotulo={rotuloDelSuelto(estado)} />}
+              {suelto !== null && <Suelto estado={estado} pieza={pieza} columna={suelto} />}
+            </div>
+          )}
           {enCinta && hecha !== null && <span className="enteros__banda" style={enColumna(hecha)} />}
-          <Suelto estado={estado} pieza={pieza} />
           <Fila nombre="A" rotulo={`A, ${String(anchura)} bits`} anchura={anchura} suya={pieza('operando-a')}>
             {tira('operando-a', anchura, alTocar('a'))}
           </Fila>

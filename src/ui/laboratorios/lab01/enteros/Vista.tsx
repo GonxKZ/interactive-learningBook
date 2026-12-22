@@ -63,7 +63,12 @@ function Vista(props: Props) {
   const { cuenta, veredicto, final } = estado;
   const dicho = mesaDeEnteros.motor.examinar(estado, 'cuenta')?.valor ?? '';
   return (
-    <div className="enteros" data-clase={cuenta.clase} data-se-lee-en={anchura} data-medio={props.medio}>
+    <div
+      className="enteros banco__desliza"
+      data-clase={cuenta.clase}
+      data-se-lee-en={anchura}
+      data-medio={props.medio}
+    >
       <Rueda {...props} />
       <p className="enteros__cuenta" {...pieza('cuenta')}>
         <b data-valor>{dicho}</b>

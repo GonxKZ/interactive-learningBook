@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-  bitsDe,
+  bfloat16,
+  binary16,
   binary32,
   binary64,
+  bitsDe,
+  e4m3,
+  e5m2,
   esValido,
   exponenteMayor,
   exponenteMenor,
@@ -16,7 +20,7 @@ import {
   ventanaDe,
 } from './formato.ts';
 import type { Formato } from './formato.ts';
-import { deTexto, racional } from './racional.ts';
+import { CERO, deTexto, escribir, racional } from './racional.ts';
 import type { Racional } from './racional.ts';
 
 const leer = (texto: string): Racional => {
@@ -179,5 +183,42 @@ describe('los bits', () => {
 
   it('y se vuelven a leer', () => {
     expect(ordenDeBits({ signo: '1', exponente: '1001', fraccion: '101' })).toBe(77n);
+  });
+});
+
+describe('los formatos pequeños de las redes neuronales', () => {
+  const mayor = (formato: Formato): string =>
+    escribir(valorDeOrden(formato, ordenInfinito(formato) - 1n) ?? CERO, 12);
+
+  it('E4M3 usa para números los bits del infinito y llega a 448', () => {
+    expect(mayor(e4m3)).toBe('448');
+    expect(ordenInfinito(e4m3)).toBe(0x7fn);
+    expect(valorDeOrden(e4m3, 0x7fn)).toBeNull();
+    expect(ventanaDe(e4m3, leer('300'))).toEqual({ exponente: 8, clase: 'normal' });
+    expect(ventanaDe(e4m3, leer('512'))).toEqual({ exponente: 9, clase: 'fuera' });
+  });
+
+  it('E5M2 y bfloat16 siguen las reglas de los grandes', () => {
+    expect(mayor(e5m2)).toBe('57\u202F344');
+    expect(mayor(binary16)).toBe('65\u202F504');
+    expect(sesgoDe(bfloat16)).toBe(sesgoDe(binary32));
+  });
+
+  it.each([
+    ['460', '448'],
+    ['463,9', '448'],
+    // A 464 hay un empate con el que sería el siguiente, y gana el 448, que acaba en 0.
+    ['464', '448'],
+    ['464,1', null],
+    ['480', null],
+    ['9000', null],
+  ])('en E4M3, %s se guarda como %s', (escrito, esperado) => {
+    const valor = valorDeOrden(e4m3, redondear(e4m3, leer(escrito), 'al-par').orden);
+    expect(valor === null ? null : escribir(valor, 12)).toBe(esperado);
+  });
+
+  it('en E4M3, hacia cero nunca se pasa del mayor', () => {
+    expect(redondear(e4m3, leer('9000'), 'hacia-cero').orden).toBe(0x7en);
+    expect(vecinosDe(e4m3, leer('500'))).toEqual({ abajo: 0x7en, arriba: 0x7fn });
   });
 });

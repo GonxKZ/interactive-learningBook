@@ -292,7 +292,7 @@
 
   @container vista (min-width: 26rem) {
     .cdc {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+      grid-template-columns: minmax(0, 4.2fr) minmax(0, 5fr);
       gap: 1em;
       align-items: start;
       font-size: min(2.3cqi, 0.9375rem);

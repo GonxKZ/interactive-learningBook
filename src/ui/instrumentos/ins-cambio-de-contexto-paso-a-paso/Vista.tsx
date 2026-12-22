@@ -34,7 +34,10 @@ const Sello = ({ de, pid }: { readonly de: Dueno; readonly pid: number }) => (
   <span className="cdc-sello" data-de={de} data-pid={de === 'proceso' ? pid : undefined} />
 );
 
-/** Lo que lleva un registro. De quién es se dice arriba, y donde no cabe entero no se repite. */
+/** Los signos que caben en un registro con las carpetas al lado. */
+const CABEN = 21;
+
+/** Lo que lleva un registro. De quién es ya se dice arriba, y donde no cabe entero no se repite. */
 function Llevado({
   valor,
   nombre,
@@ -44,7 +47,7 @@ function Llevado({
   readonly nombre: string;
   readonly marca: ReturnType<typeof datoDe>;
 }) {
-  const corto = sinDueno(valor, nombre);
+  const corto = valor.length > CABEN ? sinDueno(valor, nombre) : valor;
   return (
     <b {...marca}>
       {corto}

@@ -24,7 +24,7 @@ export default definirTermino({
       como: 'Se llama así a un objeto declarado con un nombre. La norma casi no usa la palabra y habla de objetos e identificadores.',
     },
     cpp: {
-      como: 'La introduce la declaración de un objeto, o la de una referencia que no sea miembro de una clase.',
+      como: 'La introduce la declaración de un objeto o la de una referencia. Una referencia que es miembro no estático de una clase no cuenta.',
       codigo: 'int x = 0;      // variable y objeto\nint& y = x;     // variable, y no un objeto nuevo',
     },
     java: {

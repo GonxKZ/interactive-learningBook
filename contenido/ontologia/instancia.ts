@@ -43,7 +43,7 @@ export default definirTermino({
       termino: 'objeto',
       vinculo: 'es-un',
       explicacion:
-        'Toda instancia es un objeto. La palabra no añade nada a lo que hay en la memoria, solo dice desde dónde se mira.',
+        'Una instancia de una clase es un objeto. La palabra no añade nada a lo que hay en la memoria, solo dice desde dónde se mira.',
     },
     {
       termino: 'tipo',

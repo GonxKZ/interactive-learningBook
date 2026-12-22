@@ -82,7 +82,7 @@ const memoria: readonly Pieza[] = [
     familia: { cuantas: 3, seDistinguenPor: 'su distancia al principio de `p`, de 1 a 3' },
     detalle: [
       'La norma no dice cuánto valen, y pueden cambiar cuando se escribe un miembro.',
-      'Hay 16 777 216 combinaciones posibles de estos tres bytes, y con todas ellas la partícula es la misma.',
+      'Hay 16 777 216 combinaciones posibles de estos tres bytes, y con todas ellas la partícula es la misma.',
     ],
     cita: c23('§6.2.6.1, párr. 6'),
   },
@@ -237,7 +237,7 @@ const preguntas: readonly Pieza[] = [
     porQue: 'Sirve para saber si dos trozos de memoria guardan lo mismo sin conocer su tipo.',
     detalle: [
       'Le llegan todos los bytes, también los tres del relleno.',
-      'Se para en la primera pareja que no coincide.',
+      'Decide en la primera pareja que no coincide.',
     ],
     cita: c23('§7.26.4, párr. 1'),
   },

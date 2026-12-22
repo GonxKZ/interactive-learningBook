@@ -8,7 +8,7 @@ export default definirTermino({
   necesidad:
     'Un programa maneja datos que no tienen nombre, como cada casilla de un array o lo que devuelve `malloc`, y nombres que en cada llamada a una función designan un dato distinto. Hace falta una palabra para el dato mismo, el que ocupa sitio en la memoria, sin pasar por cómo se llama.',
   definicion:
-    'Zona de almacenamiento de un programa en marcha cuyo contenido representa un valor. Cómo se leen sus bytes lo dice su tipo, y solo existe mientras dura su [[vida-util|vida útil]].',
+    'Zona de almacenamiento de un programa en marcha cuyo contenido puede representar un valor. Cómo se leen sus bytes lo dice su tipo, y solo existe mientras dura su [[vida-util|vida útil]].',
   frontera:
     'Esta es la definición de C y C++, y vale igual para un `int` suelto que para una estructura enorme. Java la estrecha: allí solo son objetos las instancias de clases y los arrays, y un `int` guardado en una variable no lo es. Python la ensancha: todo dato es un objeto, también los números y las funciones.',
   falsosAmigos: [

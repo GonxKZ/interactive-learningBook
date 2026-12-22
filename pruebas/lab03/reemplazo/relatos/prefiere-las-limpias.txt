@@ -1,0 +1,157 @@
+ECHAR UNA SUCIA CUESTA EL DOBLE
+Se ha escrito en la página 1 y las otras dos están como llegaron del disco. Al pedir la 4, una tiene que salir. Sigue a la manecilla y mira cuánto se espera al disco.
+
+¿Qué página echará cada manecilla para hacer sitio a la 4?
+  · Las dos echan la 1, que es la primera que miran
+  ✓ La que mira el bit de modificada echa la 2; la otra, la 1
+  · Las dos echan la 2, porque está limpia
+  · Otra cosa
+La que mira el bit de modificada echa la 2, que sale sin escribir nada. La otra echa la 1 y tiene que guardarla antes en el disco. Al final una ha esperado 50 ms y la otra, 70 ms. No es una ventaja segura: si después se pide la página limpia que salió, hay que volver a leerla, y esa lectura cuesta lo mismo que la escritura que se evitó.
+
+== Mira también el bit de modificada ==
+1. Pide la página 4 (30 ms)
+  La página 4 no está en memoria: fallo de página. No queda ningún marco libre, así que otra página tiene que salir. [cuentas, proceso-a/peticion-4]
+2. La manecilla mira el marco 0 (30 ms)
+  La página 1, en el marco 0, se ha usado hace poco y está sucia: la manecilla pasa de largo sin tocar nada. [manecilla]
+3. La manecilla mira el marco 1 (30 ms)
+  La página 2, en el marco 1, se ha usado hace poco: la manecilla pasa de largo sin tocar nada. [manecilla]
+4. La manecilla mira el marco 2 (30 ms)
+  La página 3, en el marco 2, se ha usado hace poco: la manecilla pasa de largo sin tocar nada. [manecilla]
+5. La manecilla mira el marco 0 (30 ms)
+  La página 1, en el marco 0, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-0]
+6. La manecilla mira el marco 1 (30 ms)
+  La página 2, en el marco 1, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-1]
+7. La manecilla mira el marco 2 (30 ms)
+  La página 3, en el marco 2, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-2]
+8. La manecilla mira el marco 0 (30 ms)
+  La página 1, en el marco 0, está sucia, y antes se busca una limpia: la manecilla pasa de largo sin tocar nada. [manecilla]
+9. La manecilla mira el marco 1 (30 ms)
+  La página 2, en el marco 1, ni se ha usado desde la última pasada ni está sucia: la manecilla la elige. [memoria/marco-1]
+  La página 2 está limpia: el disco ya tiene una copia igual, así que el marco 1 queda libre sin escribir nada. [memoria/marco-1]
+— así está todo en el paso 9 —
+  politica · Política de reemplazo: El reloj con bit de modificada
+    Es el reloj, pero prefiere echar páginas limpias: una página sucia hay que escribirla en el disco antes de que deje su marco.
+    controla → memoria: Decide qué página sale de la memoria cuando no queda ningún marco libre.
+    (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
+  memoria · Memoria principal: 2 de 3 marcos ocupados
+    Tiene 3 marcos de página, y cada uno guarda una página entera. Cuando están todos ocupados, traer una página obliga a echar otra.
+    memoria/marco-0 · Marco 0: Página 1
+      Guarda la página 1, que llegó en la petición 1 y se usó por última vez en la 1. Está sucia: si sale, antes hay que escribirla en el disco.
+      Bit de uso: 0
+      Bit de modificada: 1
+      Llegó en la petición: 1
+      Se usó por última vez en la petición: 1
+      memoria/marco-0/bit-de-uso · Bit de uso del marco 0: 0
+        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
+        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
+      memoria/marco-0/bit-de-modificada · Bit de modificada del marco 0: 1
+        Alguien ha escrito en la página desde que llegó, así que el disco tiene una copia vieja.
+        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
+    memoria/marco-1 · Marco 1: Libre
+      Está vacío. Las páginas que faltan ocupan primero los marcos libres, sin echar a nadie.
+    memoria/marco-2 · Marco 2: Página 3
+      Guarda la página 3, que llegó en la petición 3 y se usó por última vez en la 3. Está limpia: el disco tiene una copia igual y puede salir sin escribir nada.
+      Bit de uso: 0
+      Bit de modificada: 0
+      Llegó en la petición: 3
+      Se usó por última vez en la petición: 3
+      copia → disco/a-3: Lo que guarda es copia de lo que tiene el disco para esta página.
+      memoria/marco-2/bit-de-uso · Bit de uso del marco 2: 0
+        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
+        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
+      memoria/marco-2/bit-de-modificada · Bit de modificada del marco 2: 0
+        Nadie ha escrito en la página desde que llegó. El procesador lo encenderá con la primera escritura.
+        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
+  manecilla · Manecilla del reloj: Marco 1
+    Recorre los marcos en círculo cuando hay que echar una página. En la primera vuelta busca una que ni se haya usado ni esté sucia, sin tocar nada; si no la encuentra, en la segunda acepta una sucia y apaga a su paso los bits de uso.
+    apunta → memoria/marco-1: La próxima búsqueda empezará por este marco.
+  disco · Disco: 3 lecturas y 0 escrituras
+    Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 10 ms, y un acceso a memoria, 100 ns.
+    Leer o escribir una página: 10 ms
+    disco/a-1 · Copia de la página 1: Le falta 1 escritura
+      Lo último que se ha escrito en la página solo está en el marco 0. Llegará aquí cuando la página salga de él.
+    disco/a-2 · Copia de la página 2: Al día
+      Tiene todo lo que se ha escrito en la página.
+    disco/a-3 · Copia de la página 3: Al día
+      Tiene todo lo que se ha escrito en la página.
+    disco/a-4 · Copia de la página 4: Al día
+      Tiene todo lo que se ha escrito en la página.
+  proceso-a · Proceso A: Espera su página, 4 de 6 peticiones
+    Las próximas páginas que pedirá son la 1 y la 2.
+    posee → memoria/marco-0: Su página 1 está en este marco.
+    posee → memoria/marco-2: Su página 3 está en este marco.
+    proceso-a/conjunto-de-trabajo · Conjunto de trabajo de A: 4 páginas: 1, 2, 3 y 4
+      Las páginas distintas que A ha pedido en sus últimas 4 peticiones. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.
+      Tamaño: 4
+      (03-paper-1968-denning-ws-1968, pp. 324 y 326)
+    proceso-a/peticion-1 · Petición 1: Página 1, para escribir: fallo
+      Ahora mismo la página 1 está en el marco 0: pedirla sería un acierto.
+      necesita → memoria/marco-0: La página está en este marco.
+    proceso-a/peticion-2 · Petición 2: Página 2: fallo
+      Ahora mismo la página 2 no está en la memoria: pedirla sería un fallo.
+      necesita → disco/a-2: La página solo está en el disco.
+    proceso-a/peticion-3 · Petición 3: Página 3: fallo
+      Ahora mismo la página 3 está en el marco 2: pedirla sería un acierto.
+      necesita → memoria/marco-2: La página está en este marco.
+    proceso-a/peticion-4 · Petición 4: Página 4: en curso
+      Ahora mismo la página 4 no está en la memoria: pedirla sería un fallo.
+      necesita → disco/a-4: La página solo está en el disco.
+    proceso-a/peticion-5 · Petición 5: Página 1: pendiente
+      Ahora mismo la página 1 está en el marco 0: pedirla sería un acierto.
+      necesita → memoria/marco-0: La página está en este marco.
+    proceso-a/peticion-6 · Petición 6: Página 2: pendiente
+      Ahora mismo la página 2 no está en la memoria: pedirla sería un fallo.
+      necesita → disco/a-2: La página solo está en el disco.
+  peticion · Petición en curso: Página 4
+    Ha fallado y la página llegará del disco al marco 1.
+    espera → disco: Espera a que el disco entregue la página.
+  cuentas · Cuentas: 4 fallos en 4 peticiones
+    Un acierto cuesta un acceso a memoria. En un fallo, además, hay que leer la página si está en el disco y guardar la que sale si está sucia. Hasta ahora, casi todo el tiempo se ha ido en esperar al disco.
+    Peticiones atendidas: 3
+    Aciertos: 0
+    Fallos de página: 4
+    Lecturas del disco: 3
+    Escrituras en el disco: 0
+    Tiempo total: 30 ms
+    Tiempo esperando al disco: 30 ms
+    Marcos ocupados de media: 2,0
+10. Trae la página 4 al marco 1 (40 ms)
+  La página 4 llega del disco al marco 1. [memoria/marco-1, cuentas, disco, proceso-a/peticion-4]
+11. Pide la página 1 (40 ms)
+  La página 1 está en el marco 0: acierto. [memoria/marco-0, cuentas, proceso-a/peticion-5]
+12. Pide la página 2 (40 ms)
+  La página 2 no está en memoria: fallo de página. No queda ningún marco libre, así que otra página tiene que salir. [cuentas, proceso-a/peticion-6]
+13. La manecilla mira el marco 2 (40 ms)
+  La página 3, en el marco 2, ni se ha usado desde la última pasada ni está sucia: la manecilla la elige. [memoria/marco-2]
+  La página 3 está limpia: el disco ya tiene una copia igual, así que el marco 2 queda libre sin escribir nada. [memoria/marco-2]
+14. Trae la página 2 al marco 2 (50 ms)
+  La página 2 llega del disco al marco 2. [memoria/marco-2, cuentas, disco, proceso-a/peticion-6]
+
+== Solo mira el bit de uso ==
+1. Pide la página 4 (30 ms)
+  La página 4 no está en memoria: fallo de página. No queda ningún marco libre, así que otra página tiene que salir. [cuentas, proceso-a/peticion-4]
+2. La manecilla mira el marco 0 (30 ms)
+  La página 1, en el marco 0, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-0]
+3. La manecilla mira el marco 1 (30 ms)
+  La página 2, en el marco 1, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-1]
+4. La manecilla mira el marco 2 (30 ms)
+  La página 3, en el marco 2, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-2]
+5. La manecilla mira el marco 0 (40 ms)
+  La página 1, en el marco 0, tiene el bit de uso apagado: la manecilla la elige. [memoria/marco-0]
+  La página 1 está sucia: se escribe en el disco antes de dejar libre el marco 0. [memoria/marco-0, disco/a-1, disco, cuentas]
+6. Trae la página 4 al marco 0 (50 ms)
+  La página 4 llega del disco al marco 0. [memoria/marco-0, cuentas, disco, proceso-a/peticion-4]
+7. Pide la página 1 (50 ms)
+  La página 1 no está en memoria: fallo de página. No queda ningún marco libre, así que otra página tiene que salir. [cuentas, proceso-a/peticion-5]
+8. La manecilla mira el marco 1 (50 ms)
+  La página 2, en el marco 1, tiene el bit de uso apagado: la manecilla la elige. [memoria/marco-1]
+  La página 2 está limpia: el disco ya tiene una copia igual, así que el marco 1 queda libre sin escribir nada. [memoria/marco-1]
+9. Trae la página 1 al marco 1 (60 ms)
+  La página 1 llega del disco al marco 1. [memoria/marco-1, cuentas, disco, proceso-a/peticion-5]
+10. Pide la página 2 (60 ms)
+  La página 2 no está en memoria: fallo de página. No queda ningún marco libre, así que otra página tiene que salir. [cuentas, proceso-a/peticion-6]
+11. La manecilla mira el marco 2 (60 ms)
+  La página 3, en el marco 2, tiene el bit de uso apagado: la manecilla la elige. [memoria/marco-2]
+  La página 3 está limpia: el disco ya tiene una copia igual, así que el marco 2 queda libre sin escribir nada. [memoria/marco-2]
+12. Trae la página 2 al marco 2 (70 ms)
+  La página 2 llega del disco al marco 2. [memoria/marco-2, cuentas, disco, proceso-a/peticion-6]

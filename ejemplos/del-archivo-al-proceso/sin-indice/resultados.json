@@ -1,0 +1,45 @@
+{
+  "id": "del-archivo-al-proceso/sin-indice",
+  "huella": "826c72a88633849c3476d5137f6cf98e1c08576009271cc964135b0f21858e4d",
+  "huellas": {
+    "manifiesto": "ffc11f79d2825085fdb5acf29a79cb69ee9e218863afc7cac0e38ea94c97a1e4",
+    "archivos": [
+      {
+        "nombre": "hola.c",
+        "huella": "cc5762211c66b18978bc9fe4e89f62cd15350ee8c02c53842ceb0f7a0f47accf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:59:29.351Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "secciones",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 hola.c -o hola && printf '\\0\\0' | dd of=hola bs=1 seek=60 conv=notrunc status=none && ./hola",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\n",
+      "errores": ""
+    },
+    {
+      "id": "segmentos",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 hola.c -o hola && printf '\\0\\0' | dd of=hola bs=1 seek=56 conv=notrunc status=none && ./hola",
+      "codigoDeSalida": 126,
+      "senal": null,
+      "salida": "",
+      "errores": "bash: line 1: ./hola: cannot execute binary file: Exec format error\n"
+    },
+    {
+      "id": "enlazar",
+      "orden": "gcc -std=c23 -c hola.c -o hola.o && printf '\\0\\0' | dd of=hola.o bs=1 seek=60 conv=notrunc status=none && gcc hola.o -o hola",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "hola.o: file not recognized: file format not recognized\ncollect2: error: ld returned 1 exit status\n"
+    }
+  ]
+}

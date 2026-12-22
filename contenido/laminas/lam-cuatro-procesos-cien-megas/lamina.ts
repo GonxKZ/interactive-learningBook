@@ -286,17 +286,17 @@ const lamina: Lamina = {
           texto: 'La proporcional divide cada marco entre cuatro. Al padre le tocan 25\u202f671 kB.',
         },
         {
-          pieza: 'hijo-1',
+          pieza: 'cuentas/grupo',
           texto:
             'Muere el primer hijo. Se sueltan sus páginas propias y sus tablas, y la cuenta del grupo baja 400 kB. La tabla no se ha movido.',
         },
         {
-          pieza: 'hijo-2',
+          pieza: 'cuentas/proporcional',
           texto:
             'Muere el segundo. Quedan dos para repartir, y la proporcional del padre sube a 51\u202f287 kB.',
         },
         {
-          pieza: 'hijo-3',
+          pieza: 'tabla/marco',
           texto: 'Muere el tercero. Ahora cada marco de la tabla lo señala una sola entrada.',
         },
         {

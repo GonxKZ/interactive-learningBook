@@ -2170,7 +2170,7 @@ const delArchivoAlProceso = planificar({
   laboratorios: ['lab04'],
   laminas: ['lam-de-secciones-a-segmentos'],
   instrumentos: ['ins-mapa-del-proceso'],
-  rayosx: ['rx-dos-ejecuciones-dos-mapas', 'rx-una-variable-por-hilo'],
+  rayosx: ['rx-codigo-en-cualquier-direccion', 'rx-una-variable-por-hilo'],
   terminos: [
     'cargador',
     'biblioteca-compartida',
@@ -3693,9 +3693,9 @@ export const escenasDelVolumen2: readonly EscenaDeLaboratorio[] = [
   {
     capitulo: 'del-archivo-al-proceso',
     laboratorio: 'lab04',
-    escena: 'mapa-del-proceso',
+    escena: 'mapa/donde-cae-cada-una',
     queEnsena:
-      'El mapa de memoria de un proceso con su código, sus datos, el TLS, la pila con sus marcos de llamada y el montón.',
+      'Variables de todas las clases y la región del mapa en la que cae cada una: código, datos, TLS, pila o montón.',
   },
   {
     capitulo: 'structs-por-dentro',

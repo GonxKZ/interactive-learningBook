@@ -256,7 +256,7 @@ const lamina: Lamina = {
       tipo: 'alimenta',
       desde: 'preprocesador',
       hacia: 'preprocesado',
-      explicacion: 'Escribe un texto más de seis veces mayor, casi todo de la biblioteca.',
+      explicacion: 'Escribe un texto más de seis veces mayor, casi todo declaraciones de la biblioteca.',
     },
     {
       tipo: 'alimenta',
@@ -395,7 +395,7 @@ const lamina: Lamina = {
       titulo: 'Los cinco archivos, por su tamaño',
       pasos: [
         { pieza: 'fuente', texto: 'El texto ocupa 2614 bytes, con comentarios y todo.' },
-        { pieza: 'preprocesado', texto: 'Al traer la biblioteca pasa a 16\u202F955.' },
+        { pieza: 'preprocesado', texto: 'Al traer las declaraciones de la biblioteca pasa a 16\u202F955.' },
         { pieza: 'ensamblador', texto: 'Las instrucciones escritas con letras ocupan 6390.' },
         { pieza: 'objeto', texto: 'En bytes caben en 3352, contando la lista de huecos.' },
         {

@@ -221,7 +221,7 @@ const lamina: Lamina = {
       ingles: 'expression',
       categoria: 'norma',
       queEs:
-        'Algo que se calcula y da un valor. `suma / n`, `t < pasos` y `i++` lo son, y también una asignación.',
+        'Algo que se calcula, y casi siempre da un valor. `suma / n`, `t < pasos` y `i++` lo son, y también una asignación.',
       porQue: 'Es donde se hacen las cuentas. Todo lo demás decide cuáles y cuándo.',
       sinElla: 'No habría condiciones que mirar ni valores que guardar.',
       cita: c23('§6.5.1'),

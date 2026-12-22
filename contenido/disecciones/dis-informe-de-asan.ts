@@ -214,6 +214,13 @@ const diseccion: Diseccion = {
       hacia: 'pedido',
       explicacion: 'La línea 7 copia en lo que pidió la 6.',
     },
+    { tipo: 'precede', desde: 'en-main', hacia: 'en-strcpy', explicacion: 'Es quien la llama.' },
+    {
+      tipo: 'describe',
+      desde: 'registros',
+      hacia: 'en-strcpy',
+      explicacion: 'Dicen en qué instrucción de esa función estaba el programa.',
+    },
     {
       tipo: 'describe',
       desde: 'region',

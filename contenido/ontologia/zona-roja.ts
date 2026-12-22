@@ -49,6 +49,6 @@ export default definirTermino({
   ],
   citas: [
     { recurso: '04-paper-2012-serebryany-asan-2012', lugar: '§3.3 y §3.4, pág. 4' },
-    { recurso: '06-2025-sysv-amd64-psabi', lugar: '§3.2.2' },
+    { recurso: 'system-v-2025-amd64-psabi', lugar: '§3.2.2' },
   ],
 });

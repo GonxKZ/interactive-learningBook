@@ -5,7 +5,7 @@ import {
   BYTES,
   CONJUNTOS,
   HISTORIAS,
-  INICIAL,
+  REPOSO,
   SITIOS_DE_LA_COLA,
   VIAS,
   momento,
@@ -20,7 +20,7 @@ import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 const RECORRIDOS = ['dos-contadores', 'leer-y-escribir-a-solas', 'leer-los-dos'] as const;
 const estados: readonly Estado[] = [
-  INICIAL,
+  REPOSO,
   ...RECORRIDOS.flatMap((recorrido) => HISTORIAS[recorrido].map((_, paso) => ({ recorrido, paso }))),
 ];
 
@@ -81,18 +81,18 @@ describe('los pasos', () => {
 describe('los sólidos', () => {
   test('en reposo se ven todas las piezas, y en ningún momento sale una que no exista', () => {
     const piezas = new Set(lamina.piezas.map(({ id }) => id));
-    expect(new Set(montaje(INICIAL).solidos.map(({ pieza }) => pieza))).toEqual(piezas);
+    expect(new Set(montaje(REPOSO).solidos.map(({ pieza }) => pieza))).toEqual(piezas);
     for (const estado of estados)
       for (const { pieza } of montaje(estado).solidos) expect(piezas).toContain(pieza);
   });
 
   test('son siempre los mismos, así que nada aparece de la nada', () => {
     const ids = (estado: Estado): readonly string[] => montaje(estado).solidos.map(({ id }) => id);
-    expect(new Set(ids(INICIAL)).size).toBe(ids(INICIAL).length);
-    for (const estado of estados) expect(ids(estado)).toEqual(ids(INICIAL));
+    expect(new Set(ids(REPOSO)).size).toBe(ids(REPOSO).length);
+    for (const estado of estados) expect(ids(estado)).toEqual(ids(REPOSO));
   });
 
-  const solido = (id: string, estado: Estado = INICIAL): Solido | undefined =>
+  const solido = (id: string, estado: Estado = REPOSO): Solido | undefined =>
     montaje(estado).solidos.find((uno) => uno.id === id);
 
   test('las cantidades son las de Zen 4', () => {
@@ -108,7 +108,7 @@ describe('los sólidos', () => {
 
   // A partir de 256 copias, el motor pinta una superficie y solo da volumen a un trozo: se ve la costura.
   test('ninguna retícula es tan grande que el motor la dibuje a medias', () => {
-    const copias = montaje(INICIAL).solidos.map((uno) =>
+    const copias = montaje(REPOSO).solidos.map((uno) =>
       (uno.copias?.cuantas ?? [1]).reduce((total, cuantas) => total * cuantas, 1),
     );
     expect(Math.max(...copias)).toBeLessThanOrEqual(256);

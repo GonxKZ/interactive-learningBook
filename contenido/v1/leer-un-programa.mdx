@@ -92,7 +92,7 @@ Compilar y ejecutar son dos momentos distintos, y conviene no mezclarlos, porque
   </Respuesta>
 </Predice>
 
-<Epi c="observacion">El archivo `particulas` ocupa 16 104 <T id="byte" adelanto="la unidad en que se cuenta la memoria, con sitio para 256 valores distintos">bytes</T> en esta máquina</Epi>, varias veces más que el texto. También pasa al revés. Si cambias una línea del código fuente y no vuelves a compilar, el ejecutable sigue haciendo lo de antes, y todo el que programa ha perdido alguna vez media hora por eso.
+<Epi c="observacion">El archivo `particulas` ocupa 16 104 <T id="byte" adelanto="la unidad en que se cuenta la memoria, con sitio para 256 valores distintos">bytes</T> en esta máquina</Epi>, varias veces más que el texto. También pasa al revés. Si cambias una línea del código fuente y no vuelves a compilar, el ejecutable sigue haciendo lo de antes, y todo el que programa ha perdido alguna vez media hora por eso.
 
 <Lamina id="lam-del-texto-al-programa" />
 
@@ -784,9 +784,9 @@ Por eso el programa de las diez vueltas termina en un estado que no se ve en nin
 | A | 8 | 0 · 31 + 8 | 8 |
 | B | 7 | 8 · 31 + 7 | 255 |
 | C | 1 | 255 · 31 + 1 | 7906 |
-| D | 1 | 7906 · 31 + 1 | 245 087 |
+| D | 1 | 7906 · 31 + 1 | 245 087 |
 
-Y 245 087 en hexadecimal se escribe `3bd5f`, lo que imprimió la máquina. Es un truco conocido. Cuando escribes 8711 estás haciendo lo mismo con 10 en lugar de 31, y dos números con cifras distintas son números distintos. Como las posiciones van de 0 a 9 y no llegan a 31, cada una es una «cifra», así que dos finales distintos no pueden dar la misma huella. Con siete partículas o más, el número puede dejar de caber en un `unsigned` y ya no se podría asegurar. La huella tampoco mira las velocidades, y por eso el instrumento enseña las dos cosas.
+Y 245 087 en hexadecimal se escribe `3bd5f`, lo que imprimió la máquina. Es un truco conocido. Cuando escribes 8711 estás haciendo lo mismo con 10 en lugar de 31, y dos números con cifras distintas son números distintos. Como las posiciones van de 0 a 9 y no llegan a 31, cada una es una «cifra», así que dos finales distintos no pueden dar la misma huella. Con siete partículas o más, el número puede dejar de caber en un `unsigned` y ya no se podría asegurar. La huella tampoco mira las velocidades, y por eso el instrumento enseña las dos cosas.
 
 ## Dónde se desmonta cada cosa
 

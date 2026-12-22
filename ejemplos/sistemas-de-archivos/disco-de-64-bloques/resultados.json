@@ -1,0 +1,138 @@
+{
+  "id": "sistemas-de-archivos/disco-de-64-bloques",
+  "huella": "c05f08294d2bae7b18f2706cd345b03b0ad6d55fe0f34f3fb6404654a112a87b",
+  "huellas": {
+    "manifiesto": "b4406bd9ceb949e9cde2a80e1a37f4cd079e62f9d4ec482c45effddf6676d8f5",
+    "archivos": [
+      {
+        "nombre": "fabricar.sh",
+        "huella": "f7421ca4546724d18cf019c263696dec730287fdad37f0c759556439d2fad1f1"
+      },
+      {
+        "nombre": "camino.c",
+        "huella": "e1052faef12ad90a36ff7356644e63d6543f4432d15b2acd7bf1b83a655ec4d2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:20:21.482Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "fabricar",
+      "orden": "bash fabricar.sh && ls -l disco.img | cut -d' ' -f5",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "262144\n",
+      "errores": ""
+    },
+    {
+      "id": "buscar",
+      "orden": "grep -abo -e nota.txt -e hola disco.img",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "45088:nota.txt\n49152:hola\n",
+      "errores": ""
+    },
+    {
+      "id": "disposicion",
+      "orden": "dumpe2fs disco.img 2>/dev/null | tail -n 9",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nGroup 0: (Blocks 0-63)\n  Primary superblock at 0, Group descriptors at 1-1\n  Block bitmap at 2 (+2)\n  Inode bitmap at 3 (+3)\n  Inode table at 4-5 (+4)\n  33 free blocks, 18 free inodes, 3 directories\n  Free blocks: 31-63\n  Free inodes: 15-32\n",
+      "errores": ""
+    },
+    {
+      "id": "superbloque",
+      "orden": "dumpe2fs -h disco.img 2>/dev/null | grep -E 'magic|^Inode count|^Block count|^Free|^Block size|^Inode size'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Filesystem magic number:  0xEF53\nInode count:              32\nBlock count:              64\nFree blocks:              33\nFree inodes:              18\nBlock size:               4096\nInode size:               256\n",
+      "errores": ""
+    },
+    {
+      "id": "inodo",
+      "orden": "od -A d -t x1 -j $((4 * 4096 + 12 * 256)) -N 64 disco.img",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0019456 a4 81 e8 03 05 00 00 00 00 f1 53 65 00 f1 53 65\n0019472 00 f1 53 65 00 00 00 00 e8 03 01 00 08 00 00 00\n0019488 00 00 00 00 00 00 00 00 0c 00 00 00 00 00 00 00\n0019504 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n0019520\n",
+      "errores": ""
+    },
+    {
+      "id": "directorio",
+      "orden": "od -A d -t x1z -j $((11 * 4096)) -N 64 disco.img",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0045056 0c 00 00 00 0c 00 01 02 2e 00 00 00 02 00 00 00  >................<\n0045072 0c 00 02 02 2e 2e 00 00 0d 00 00 00 10 00 08 01  >................<\n0045088 6e 6f 74 61 2e 74 78 74 0e 00 00 00 d8 0f 0b 01  >nota.txt........<\n0045104 6e 75 6d 65 72 6f 73 2e 74 78 74 00 00 00 00 00  >numeros.txt.....<\n0045120\n",
+      "errores": ""
+    },
+    {
+      "id": "camino",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 camino.c -o camino && ./camino apuntes nota.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "/ es el inodo 2 y su primer bloque es el 6\napuntes es el inodo 12 y su primer bloque es el 11\nnota.txt es el inodo 13 y su primer bloque es el 12\nel primer byte está en 49152 y es 'h'\n",
+      "errores": ""
+    },
+    {
+      "id": "camino-de-numeros",
+      "orden": "./camino apuntes numeros.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "/ es el inodo 2 y su primer bloque es el 6\napuntes es el inodo 12 y su primer bloque es el 11\nnumeros.txt es el inodo 14 y su primer bloque es el 13\nel primer byte está en 53248 y es '1'\n",
+      "errores": ""
+    },
+    {
+      "id": "no-existe",
+      "orden": "./camino apuntes carta.txt",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "/ es el inodo 2 y su primer bloque es el 6\napuntes es el inodo 12 y su primer bloque es el 11\ncarta.txt no está en ese bloque\n",
+      "errores": ""
+    },
+    {
+      "id": "numeros",
+      "orden": "debugfs -R 'stat /apuntes/numeros.txt' disco.img 2>/dev/null | tail -n 4",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "BLOCKS:\n(0-11):13-24, (IND):25, (12-16):26-30\nTOTAL: 18\n\n",
+      "errores": ""
+    },
+    {
+      "id": "indirecto",
+      "orden": "od -A d -t u4 -j $((25 * 4096)) -N 32 disco.img",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0102400         26         27         28         29\n0102416         30          0          0          0\n0102432\n",
+      "errores": ""
+    },
+    {
+      "id": "huella",
+      "orden": "sha256sum disco.img",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "33eecb4f6a6db349ff167ba7b1b91b97dd1e5005f7ea31ad7151404147b02c1c  disco.img\n",
+      "errores": ""
+    },
+    {
+      "id": "borrar",
+      "orden": "cp disco.img borrado.img && debugfs -w -R 'rm /apuntes/nota.txt' borrado.img 2>/dev/null; od -A d -t x1z -j $((11 * 4096)) -N 64 borrado.img",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\n0045056 0c 00 00 00 0c 00 01 02 2e 00 00 00 02 00 00 00  >................<\n0045072 1c 00 02 02 2e 2e 00 00 0d 00 00 00 10 00 08 01  >................<\n0045088 6e 6f 74 61 2e 74 78 74 0e 00 00 00 d8 0f 0b 01  >nota.txt........<\n0045104 6e 75 6d 65 72 6f 73 2e 74 78 74 00 00 00 00 00  >numeros.txt.....<\n0045120\n",
+      "errores": ""
+    },
+    {
+      "id": "sigue-ahi",
+      "orden": "grep -abo -e nota.txt -e hola borrado.img",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "45088:nota.txt\n49152:hola\n",
+      "errores": ""
+    }
+  ]
+}

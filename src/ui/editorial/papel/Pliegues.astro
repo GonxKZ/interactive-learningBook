@@ -1,0 +1,23 @@
+---
+/** Los pliegues de una hoja, cada uno colgado del anterior: `vuelve` distingue los que van de los que vuelven. */
+interface Props {
+  cuantos: number;
+  vuelve?: boolean;
+  esquina: boolean;
+}
+const { cuantos, vuelve = true, esquina } = Astro.props;
+const ultimo = cuantos <= 1;
+---
+
+<span
+  class="ed-pliegue"
+  data-vuelve={vuelve ? '' : undefined}
+  data-esquina={ultimo && esquina ? '' : undefined}
+>
+  <span class="ed-trama" />
+  {ultimo ? (
+    esquina && <span class="ed-esquina" />
+  ) : (
+    <Astro.self cuantos={cuantos - 1} vuelve={!vuelve} esquina={esquina} />
+  )}
+</span>

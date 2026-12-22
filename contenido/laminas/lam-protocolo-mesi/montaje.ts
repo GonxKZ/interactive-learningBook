@@ -10,6 +10,8 @@
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
+import { suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
 
@@ -65,12 +67,18 @@ export interface Estado {
   readonly paso: number | null;
 }
 
-export const INICIAL: Estado = { recorrido: 'dos-contadores', paso: null };
+export const REPOSO: Estado = { recorrido: 'dos-contadores', paso: null };
+
+/** Cada paso de los recorridos de la lámina, contado desde 0. */
+export const estadoDelPaso = ((recorrido, paso) => ({
+  recorrido: suRecorrido(HISTORIAS, recorrido),
+  paso,
+})) satisfies EstadoDelPaso<Estado>;
 
 export type Momento = Required<Suceso>;
 
 /** En reposo, la línea va de camino del núcleo 0 al 1, que es cuando se ven todas las piezas. */
-const REPOSO: Momento = {
+const SIN_EMPEZAR: Momento = {
   letras: ['I', 'I'],
   pide: { que: 'GetM', quien: 1 },
   viaja: { de: 0, a: 1 },
@@ -79,7 +87,7 @@ const REPOSO: Momento = {
 const VACIO: Momento = { letras: ['I', 'I'], pide: null, viaja: null, esperan: [0, 0] };
 
 export function momento({ recorrido, paso }: Estado): Momento {
-  if (paso === null) return REPOSO;
+  if (paso === null) return SIN_EMPEZAR;
   const historia: readonly Suceso[] = HISTORIAS[recorrido];
   return historia.slice(0, paso + 1).reduce<Momento>((antes, suceso) => ({ ...antes, ...suceso }), VACIO);
 }
@@ -100,6 +108,10 @@ const primeraRanura = (nucleo: Nucleo): number => centroDe(nucleo) - ((SITIOS_DE
 export const CONJUNTOS = 64;
 export const VIAS = 8;
 const ENTRE_VIAS = 0.68;
+
+/** La mitad de las vías. El motor solo da volumen a todas las copias de una retícula si no pasan de 256. */
+const VIAS_POR_BANDA = VIAS / 2;
+const BANDAS = [0, 1] as const;
 
 /** La línea ampliada: etiqueta, estado y 64 bytes, a tercio de centímetro por byte. */
 export const BYTES = 64;
@@ -192,18 +204,26 @@ function circuitos(nucleo: Nucleo): readonly Solido[] {
       aparte: [0, 1.4, -0.6],
       turno: 0.2,
     },
-    {
-      id: `${este}-lineas`,
+    ...BANDAS.map((banda): Solido => ({
+      id: `${este}-lineas-${banda}`,
       pieza: `${este}/cache`,
       forma: 'caja',
-      en: [x - ((CONJUNTOS - 1) * RANURA) / 2, SUELO + 0.3, FILA.cache - ((VIAS - 1) * ENTRE_VIAS) / 2],
+      en: [
+        x - ((CONJUNTOS - 1) * RANURA) / 2,
+        SUELO + 0.3,
+        FILA.cache + (banda * VIAS_POR_BANDA - (VIAS - 1) / 2) * ENTRE_VIAS,
+      ],
       mide: [0.2, 0.35, 0.5],
       material: 'papel',
-      // El hueco es el de la línea ampliada.
-      copias: { cuantas: [CONJUNTOS, 1, VIAS], paso: [RANURA, 0, ENTRE_VIAS], menos: [0, 0, VIAS - 1] },
+      copias: {
+        cuantas: [CONJUNTOS, 1, VIAS_POR_BANDA],
+        paso: [RANURA, 0, ENTRE_VIAS],
+        // El hueco es el de la línea ampliada.
+        ...(banda === 1 && { menos: [0, 0, VIAS_POR_BANDA - 1] as const }),
+      },
       aparte: [0, 2.6, -0.6],
       turno: 0.25,
-    },
+    })),
     {
       id: `${este}-linea`,
       pieza: `${este}/linea`,

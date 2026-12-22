@@ -436,7 +436,7 @@ Lo que acabas de hacer con la mano lo hicieron Peter Sewell y otros con un progr
 
 <Desarrolla tema="un-modelo-para-varias-arquitecturas" />
 
-El núcleo de Linux funciona en x86, en Arm, en RISC-V, en Power y en unas cuantas máquinas más. No se puede escribir una vez para cada tabla. Se escribe para una máquina inventada, más permisiva que todas las de verdad, y un documento del propio núcleo explica qué se puede esperar de ella <F id="12-linux-2026-memory-barriers" en="«Abstract memory access model»" />.
+El núcleo de Linux funciona en x86, en Arm, en RISC-V, en Power y en unas cuantas máquinas más. No se puede escribir una vez para cada tabla. Se escribe para una máquina inventada, que permite todo lo que pueda permitir cualquiera de las de verdad, y un documento del propio núcleo explica qué se puede esperar de ella <F id="12-linux-2026-memory-barriers" en="«Abstract memory access model»" />.
 
 Pon nuestro aviso en esa máquina. Las dos escrituras se pueden cruzar, las dos lecturas también, y el compilador tiene los mismos permisos. Se arregla una sola vez, con `smp_wmb()` entre las escrituras de quien avisa y `smp_rmb()` entre las lecturas de quien mira. (Para atar todo con todo está `smp_mb()`.) Después, cada arquitectura pone la instrucción que necesite, o ninguna si ya da ese orden sin que se lo pidan, como el x86 de nuestra salida <F id="12-linux-2026-memory-barriers" en="«Disclaimer»" />.
 

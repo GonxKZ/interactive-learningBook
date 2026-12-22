@@ -1,0 +1,28 @@
+{
+  "id": "procedencia-de-punteros/pagina",
+  "huella": "2d16fa3302fbb67ceef77e50159d682dd6120fc5ea033132179caac07dddf0c5",
+  "huellas": {
+    "manifiesto": "db6756f5425498416df9f72bb5721ff4a20a509bbc63408c8852c7678352f1eb",
+    "archivos": [
+      {
+        "nombre": "pagina.c",
+        "huella": "b94ebbd3f267426c73a71ebf0da9f444e952601ab11d05dcfeac70c5eca84e8b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T11:56:27.143Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "niveles",
+      "orden": "for f in pagina; do for c in gcc clang; do for o in -O0 -O2; do $c -std=c23 $o -w $f.c -o p && echo \"$f.c, $c $o: $(./p)\"; done; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pagina.c, gcc -O0: a mide 32, b mide 256\npagina.c, gcc -O2: a mide 32, b mide 256\npagina.c, clang -O0: a mide 32, b mide 256\npagina.c, clang -O2: a mide 32, b mide 256\n",
+      "errores": ""
+    }
+  ]
+}

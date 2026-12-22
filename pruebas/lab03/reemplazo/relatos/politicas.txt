@@ -1,0 +1,194 @@
+politica · Política de reemplazo: FIFO
+  Echa la página que entró antes, se use mucho o poco.
+  controla → memoria: Decide qué página sale de la memoria cuando no queda ningún marco libre.
+  (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.3)
+memoria · Memoria principal: 0 de 1 marco ocupado
+  Tiene 1 marco de página, y cada uno guarda una página entera. Cuando están todos ocupados, traer una página obliga a echar otra.
+  memoria/marco-0 · Marco 0: Libre
+    Está vacío. Las páginas que faltan ocupan primero los marcos libres, sin echar a nadie.
+disco · Disco: 0 lecturas y 0 escrituras
+  Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 50 µs, y un acceso a memoria, 80 ns.
+  Leer o escribir una página: 50 µs
+proceso-a · Proceso A: No tiene nada que pedir
+  Su programa no hace ninguna petición.
+  proceso-a/conjunto-de-trabajo · Conjunto de trabajo de A: Vacío
+    Las páginas distintas que A ha pedido en sus últimas 4 peticiones. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.
+    Tamaño: 0
+    (03-paper-1968-denning-ws-1968, pp. 324 y 326)
+cuentas · Cuentas: 0 fallos en 0 peticiones
+  Un acierto cuesta un acceso a memoria. En un fallo, además, hay que leer la página si está en el disco y guardar la que sale si está sucia.
+  Peticiones atendidas: 0
+  Aciertos: 0
+  Fallos de página: 0
+  Lecturas del disco: 0
+  Escrituras en el disco: 0
+  Tiempo total: 0 ns
+  Tiempo esperando al disco: 0 ns
+
+politica · Política de reemplazo: LRU
+  Echa la página que lleva más tiempo sin usarse. Hacerlo exacto obliga a apuntar cuándo se usa cada página en cada acceso, y por eso los sistemas reales lo aproximan.
+  controla → memoria: Decide qué página sale de la memoria cuando no queda ningún marco libre.
+  (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.5 y §22.7)
+memoria · Memoria principal: 0 de 1 marco ocupado
+  Tiene 1 marco de página, y cada uno guarda una página entera. Cuando están todos ocupados, traer una página obliga a echar otra.
+  memoria/marco-0 · Marco 0: Libre
+    Está vacío. Las páginas que faltan ocupan primero los marcos libres, sin echar a nadie.
+disco · Disco: 0 lecturas y 0 escrituras
+  Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 50 µs, y un acceso a memoria, 80 ns.
+  Leer o escribir una página: 50 µs
+proceso-a · Proceso A: No tiene nada que pedir
+  Su programa no hace ninguna petición.
+  proceso-a/conjunto-de-trabajo · Conjunto de trabajo de A: Vacío
+    Las páginas distintas que A ha pedido en sus últimas 4 peticiones. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.
+    Tamaño: 0
+    (03-paper-1968-denning-ws-1968, pp. 324 y 326)
+cuentas · Cuentas: 0 fallos en 0 peticiones
+  Un acierto cuesta un acceso a memoria. En un fallo, además, hay que leer la página si está en el disco y guardar la que sale si está sucia.
+  Peticiones atendidas: 0
+  Aciertos: 0
+  Fallos de página: 0
+  Lecturas del disco: 0
+  Escrituras en el disco: 0
+  Tiempo total: 0 ns
+  Tiempo esperando al disco: 0 ns
+
+politica · Política de reemplazo: La óptima
+  Echa la página que más tarda en volver a pedirse. Necesita conocer el futuro, así que ningún sistema puede usarla de verdad, pero sirve de vara de medir para las demás.
+  controla → memoria: Decide qué página sale de la memoria cuando no queda ningún marco libre.
+  (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.2)
+memoria · Memoria principal: 0 de 1 marco ocupado
+  Tiene 1 marco de página, y cada uno guarda una página entera. Cuando están todos ocupados, traer una página obliga a echar otra.
+  memoria/marco-0 · Marco 0: Libre
+    Está vacío. Las páginas que faltan ocupan primero los marcos libres, sin echar a nadie.
+disco · Disco: 0 lecturas y 0 escrituras
+  Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 50 µs, y un acceso a memoria, 80 ns.
+  Leer o escribir una página: 50 µs
+proceso-a · Proceso A: No tiene nada que pedir
+  Su programa no hace ninguna petición.
+  proceso-a/conjunto-de-trabajo · Conjunto de trabajo de A: Vacío
+    Las páginas distintas que A ha pedido en sus últimas 4 peticiones. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.
+    Tamaño: 0
+    (03-paper-1968-denning-ws-1968, pp. 324 y 326)
+cuentas · Cuentas: 0 fallos en 0 peticiones
+  Un acierto cuesta un acceso a memoria. En un fallo, además, hay que leer la página si está en el disco y guardar la que sale si está sucia.
+  Peticiones atendidas: 0
+  Aciertos: 0
+  Fallos de página: 0
+  Lecturas del disco: 0
+  Escrituras en el disco: 0
+  Tiempo total: 0 ns
+  Tiempo esperando al disco: 0 ns
+
+politica · Política de reemplazo: Al azar
+  Echa una página cualquiera, elegida al azar.
+  controla → memoria: Decide qué página sale de la memoria cuando no queda ningún marco libre.
+  (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.4)
+memoria · Memoria principal: 0 de 1 marco ocupado
+  Tiene 1 marco de página, y cada uno guarda una página entera. Cuando están todos ocupados, traer una página obliga a echar otra.
+  memoria/marco-0 · Marco 0: Libre
+    Está vacío. Las páginas que faltan ocupan primero los marcos libres, sin echar a nadie.
+disco · Disco: 0 lecturas y 0 escrituras
+  Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 50 µs, y un acceso a memoria, 80 ns.
+  Leer o escribir una página: 50 µs
+proceso-a · Proceso A: No tiene nada que pedir
+  Su programa no hace ninguna petición.
+  proceso-a/conjunto-de-trabajo · Conjunto de trabajo de A: Vacío
+    Las páginas distintas que A ha pedido en sus últimas 4 peticiones. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.
+    Tamaño: 0
+    (03-paper-1968-denning-ws-1968, pp. 324 y 326)
+cuentas · Cuentas: 0 fallos en 0 peticiones
+  Un acierto cuesta un acceso a memoria. En un fallo, además, hay que leer la página si está en el disco y guardar la que sale si está sucia.
+  Peticiones atendidas: 0
+  Aciertos: 0
+  Fallos de página: 0
+  Lecturas del disco: 0
+  Escrituras en el disco: 0
+  Tiempo total: 0 ns
+  Tiempo esperando al disco: 0 ns
+
+politica · Política de reemplazo: El reloj
+  Aproxima LRU con el bit de uso: una manecilla recorre los marcos en círculo y echa la primera página que encuentra con el bit apagado.
+  controla → memoria: Decide qué página sale de la memoria cuando no queda ningún marco libre.
+  (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
+memoria · Memoria principal: 0 de 1 marco ocupado
+  Tiene 1 marco de página, y cada uno guarda una página entera. Cuando están todos ocupados, traer una página obliga a echar otra.
+  memoria/marco-0 · Marco 0: Libre
+    Está vacío. Las páginas que faltan ocupan primero los marcos libres, sin echar a nadie.
+manecilla · Manecilla del reloj: Marco 0
+  Recorre los marcos en círculo cuando hay que echar una página. Si la que mira tiene el bit de uso encendido, se lo apaga y pasa a la siguiente; si lo tiene apagado, la elige.
+  apunta → memoria/marco-0: La próxima búsqueda empezará por este marco.
+disco · Disco: 0 lecturas y 0 escrituras
+  Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 50 µs, y un acceso a memoria, 80 ns.
+  Leer o escribir una página: 50 µs
+proceso-a · Proceso A: No tiene nada que pedir
+  Su programa no hace ninguna petición.
+  proceso-a/conjunto-de-trabajo · Conjunto de trabajo de A: Vacío
+    Las páginas distintas que A ha pedido en sus últimas 4 peticiones. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.
+    Tamaño: 0
+    (03-paper-1968-denning-ws-1968, pp. 324 y 326)
+cuentas · Cuentas: 0 fallos en 0 peticiones
+  Un acierto cuesta un acceso a memoria. En un fallo, además, hay que leer la página si está en el disco y guardar la que sale si está sucia.
+  Peticiones atendidas: 0
+  Aciertos: 0
+  Fallos de página: 0
+  Lecturas del disco: 0
+  Escrituras en el disco: 0
+  Tiempo total: 0 ns
+  Tiempo esperando al disco: 0 ns
+
+politica · Política de reemplazo: El reloj con bit de modificada
+  Es el reloj, pero prefiere echar páginas limpias: una página sucia hay que escribirla en el disco antes de que deje su marco.
+  controla → memoria: Decide qué página sale de la memoria cuando no queda ningún marco libre.
+  (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
+memoria · Memoria principal: 0 de 1 marco ocupado
+  Tiene 1 marco de página, y cada uno guarda una página entera. Cuando están todos ocupados, traer una página obliga a echar otra.
+  memoria/marco-0 · Marco 0: Libre
+    Está vacío. Las páginas que faltan ocupan primero los marcos libres, sin echar a nadie.
+manecilla · Manecilla del reloj: Marco 0
+  Recorre los marcos en círculo cuando hay que echar una página. En la primera vuelta busca una que ni se haya usado ni esté sucia, sin tocar nada; si no la encuentra, en la segunda acepta una sucia y apaga a su paso los bits de uso.
+  apunta → memoria/marco-0: La próxima búsqueda empezará por este marco.
+disco · Disco: 0 lecturas y 0 escrituras
+  Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 50 µs, y un acceso a memoria, 80 ns.
+  Leer o escribir una página: 50 µs
+proceso-a · Proceso A: No tiene nada que pedir
+  Su programa no hace ninguna petición.
+  proceso-a/conjunto-de-trabajo · Conjunto de trabajo de A: Vacío
+    Las páginas distintas que A ha pedido en sus últimas 4 peticiones. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.
+    Tamaño: 0
+    (03-paper-1968-denning-ws-1968, pp. 324 y 326)
+cuentas · Cuentas: 0 fallos en 0 peticiones
+  Un acierto cuesta un acceso a memoria. En un fallo, además, hay que leer la página si está en el disco y guardar la que sale si está sucia.
+  Peticiones atendidas: 0
+  Aciertos: 0
+  Fallos de página: 0
+  Lecturas del disco: 0
+  Escrituras en el disco: 0
+  Tiempo total: 0 ns
+  Tiempo esperando al disco: 0 ns
+
+politica · Política de reemplazo: El conjunto de trabajo
+  Cada proceso guarda en memoria solo las páginas que ha usado en sus últimas peticiones; las demás salen aunque sobren marcos. Si aun así falta sitio, sale la página que lleva más tiempo sin usarse.
+  controla → memoria: Decide qué página sale de la memoria cuando no queda ningún marco libre.
+  (03-paper-1968-denning-ws-1968, pp. 326 y 329)
+memoria · Memoria principal: 0 de 1 marco ocupado
+  Tiene 1 marco de página, y cada uno guarda una página entera. Cuando están todos ocupados, traer una página obliga a echar otra.
+  memoria/marco-0 · Marco 0: Libre
+    Está vacío. Las páginas que faltan ocupan primero los marcos libres, sin echar a nadie.
+disco · Disco: 0 lecturas y 0 escrituras
+  Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 50 µs, y un acceso a memoria, 80 ns.
+  Leer o escribir una página: 50 µs
+proceso-a · Proceso A: No tiene nada que pedir
+  Su programa no hace ninguna petición.
+  proceso-a/conjunto-de-trabajo · Conjunto de trabajo de A: Vacío
+    Las páginas distintas que A ha pedido en sus últimas 4 peticiones. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.
+    Tamaño: 0
+    (03-paper-1968-denning-ws-1968, pp. 324 y 326)
+cuentas · Cuentas: 0 fallos en 0 peticiones
+  Un acierto cuesta un acceso a memoria. En un fallo, además, hay que leer la página si está en el disco y guardar la que sale si está sucia.
+  Peticiones atendidas: 0
+  Aciertos: 0
+  Fallos de página: 0
+  Lecturas del disco: 0
+  Escrituras en el disco: 0
+  Tiempo total: 0 ns
+  Tiempo esperando al disco: 0 ns

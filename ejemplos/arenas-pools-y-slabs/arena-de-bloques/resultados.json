@@ -1,0 +1,29 @@
+{
+  "id": "arenas-pools-y-slabs/arena-de-bloques",
+  "huella": "a3c7fb38de48d12b0ca7dbf5e4186bb209a86dd43ccf1300bf242c1a2ca1ff01",
+  "huellas": {
+    "manifiesto": "084963eb62da117b827314d761ad41bd82405338035fe0d9bb7e3ea1060bd1c2",
+    "archivos": [
+      {
+        "nombre": "arena.c",
+        "huella": "4478df009c0c7fdf5c7f1ba29588e4211a43d922989e47b42e3433da740ec6e2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:12:48.968Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra arena.c -o arena && ./arena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mil peticiones de 90 bytes   10 bloques en uso de 10,  576 bytes perdidos en los saltos\ntras vaciarla                 1 bloques en uso de 10,    0 bytes perdidos en los saltos\ntrescientas de 90 bytes       3 bloques en uso de 10,  128 bytes perdidos en los saltos\ny una de 50 000 bytes        11 bloques en uso de 11, 73600 bytes perdidos en los saltos\n",
+      "errores": ""
+    }
+  ]
+}

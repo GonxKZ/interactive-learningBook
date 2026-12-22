@@ -8,11 +8,11 @@
 import type { V3 } from '../montaje/montaje.ts';
 import { atravesar, partir } from './convexos.ts';
 import type { Convexo, Semiespacio } from './convexos.ts';
+import { Cuadricula, juntarEn } from './cuadricula.ts';
+import type { Caja } from './cuadricula.ts';
 import type { Cuerpo } from './cuerpos.ts';
 import { area, envolvente, proyectar, rayo, recortar } from './geometria.ts';
 import type { Camara, Punto } from './geometria.ts';
-
-type Caja = readonly [x0: number, y0: number, x1: number, y1: number];
 
 /** Un cuerpo en la estampa, o lo que asoma de él por un lado de otro. */
 export interface Trozo {
@@ -54,9 +54,6 @@ export function trozoDe(
   };
 }
 
-const sePisan = (a: Trozo, b: Trozo): boolean =>
-  a.caja[0] < b.caja[2] && b.caja[0] < a.caja[2] && a.caja[1] < b.caja[3] && b.caja[1] < a.caja[3];
-
 /** Lo que dos cuerpos comparten en un rayo sin que uno atraviese al otro: están apoyados. En partes de la distancia. */
 const APOYO = 2e-5;
 /** Por debajo de esta parte de lo que ocupa el más pequeño, dos cuerpos se rozan y no se tapan. */
@@ -72,19 +69,17 @@ function muestras(zona: readonly Punto[]): readonly Punto[] {
   return [centro, ...zona.map((p): Punto => [x + (p[0] - x) * 0.85, y + (p[1] - y) * 0.85])];
 }
 
-/** Quién va delante, cuánto se pisan y si alguno atraviesa al otro. `null` si no se tapan. */
-function comparar(
-  c: Camara,
-  a: Trozo,
-  b: Trozo,
-): {
+interface Comparacion {
   readonly pisa: number;
   readonly antesA: number;
   readonly antesB: number;
   /** En cuántos sitios se atraviesan, y en cuántos de ellos empieza antes `a`. */
   readonly cruces: number;
   readonly asomaA: number;
-} | null {
+}
+
+/** Quién va delante, cuánto se pisan y si alguno atraviesa al otro. `null` si no se tapan. */
+function comparar(c: Camara, a: Trozo, b: Trozo): Comparacion | null {
   let [pisa, antesA, antesB, cruces, asomaA] = [0, 0, 0, 0, 0];
   a.convexos.forEach((deA, i) => {
     b.convexos.forEach((deB, j) => {
@@ -150,43 +145,8 @@ function asomar(c: Camara, uno: Trozo, otro: Trozo): readonly Trozo[] | null {
 /** Trozos que puede dar un solo cuerpo antes de darlo por imposible. */
 const TROZOS_COMO_MUCHO = 60;
 
-/** Parte lo que se atraviesa, hasta que cada pareja tiene un orden. De dos que se cruzan, se parte el que menos ocupa. */
-function separar(c: Camara, todos: readonly Trozo[]): readonly Trozo[] {
-  const cola = [...todos].sort((a, b) => a.area - b.area);
-  const hechos = new Set<Trozo>();
-  const cuantos = new Map<Cuerpo, number>();
-  const cruzar = (uno: Trozo, otro: Trozo): readonly Trozo[] | null => {
-    const van = cuantos.get(uno.cuerpo) ?? 1;
-    if (van > TROZOS_COMO_MUCHO) return null;
-    const partes = asomar(c, uno, otro);
-    if (partes !== null) cuantos.set(uno.cuerpo, van + partes.length - 1);
-    return partes;
-  };
-  /** Lo compara con los que ya están. Da sus trozos si hay que partirlo, y `null` si se queda como está. */
-  const encajar = (uno: Trozo): readonly Trozo[] | null => {
-    for (const otro of hechos) {
-      if (otro.cuerpo === uno.cuerpo || !sePisan(uno, otro)) continue;
-      // El vidrio no tapa lo que tiene dentro: se dibuja entero, detrás.
-      if (uno.cuerpo.material === 'vidrio' || otro.cuerpo.material === 'vidrio') continue;
-      const orden = comparar(c, uno, otro);
-      if (orden === null || (orden.cruces === 0 && (orden.antesA === 0 || orden.antesB === 0))) continue;
-      const suyo = cruzar(uno, otro);
-      if (suyo !== null) return suyo;
-      const ajeno = cruzar(otro, uno);
-      if (ajeno !== null) {
-        hechos.delete(otro);
-        cola.push(...ajeno);
-      }
-    }
-    return null;
-  };
-  for (let uno = cola.pop(); uno !== undefined; uno = cola.pop()) {
-    const trozos = encajar(uno);
-    if (trozos === null) hechos.add(uno);
-    else cola.push(...trozos);
-  }
-  return [...hechos];
-}
+/** Lo que ya se ha comparado: cada uno, con los que estaban antes que él. */
+type Sabidas = WeakMap<Trozo, Map<Trozo, Comparacion | null>>;
 
 /** Si uno queda detrás de otro del todo. Lo que tapa un papel con entrantes es la suma de sus trozos. */
 const tapado = ({ delante, detras }: Relacion): boolean =>
@@ -197,9 +157,87 @@ const tapado = ({ delante, detras }: Relacion): boolean =>
     return cubre >= falta && falta > 0;
   });
 
-function relacionar(c: Camara, a: Trozo, b: Trozo): Relacion | null {
-  if (b.cuerpo.material === 'vidrio' && a.cuerpo.material !== 'vidrio') return relacionar(c, b, a);
-  const orden = comparar(c, a, b);
+/** Un trozo que falta por colocar: los números menores que `desde` ya se han mirado con el cuerpo del que sale. */
+interface PorColocar {
+  readonly trozo: Trozo;
+  readonly desde: number;
+}
+
+/**
+ * Parte lo que se atraviesa, hasta que cada pareja tiene un orden. De dos que se cruzan, se parte el que menos ocupa. Lo
+ * que no cruzaba al cuerpo entero no cruza a sus trozos: cada uno sigue comparándose por donde iba.
+ */
+function separar(c: Camara, todos: readonly Trozo[], sabidas: Sabidas): readonly Trozo[] {
+  const cola = [...todos].sort((a, b) => a.area - b.area).map((trozo): PorColocar => ({ trozo, desde: 0 }));
+  const hechos = new Set<Trozo>();
+  const enSuSitio = new Cuadricula<Trozo>(c);
+  const cuantos = new Map<Cuerpo, number>();
+  const cruzar = (uno: Trozo, otro: Trozo): readonly Trozo[] | null => {
+    const van = cuantos.get(uno.cuerpo) ?? 1;
+    if (van > TROZOS_COMO_MUCHO) return null;
+    const partes = asomar(c, uno, otro);
+    if (partes !== null) cuantos.set(uno.cuerpo, van + partes.length - 1);
+    return partes;
+  };
+  const comparados = (uno: Trozo, otro: Trozo): Comparacion | null => {
+    const suyas = sabidas.get(uno) ?? new Map<Trozo, Comparacion | null>();
+    const sabida = suyas.get(otro);
+    if (sabida !== undefined) return sabida;
+    const orden = comparar(c, uno, otro);
+    sabidas.set(uno, suyas.set(otro, orden));
+    return orden;
+  };
+  /** Si algo que ya está lo tapa entero, sin atravesarlo. */
+  const loTapa = (uno: Trozo, otro: Trozo): boolean => {
+    const [[x0, y0, x1, y1], [a0, b0, a1, b1]] = [uno.caja, otro.caja];
+    if (x0 < a0 || y0 < b0 || x1 > a1 || y1 > b1) return false;
+    const orden = comparados(uno, otro);
+    if (orden === null || orden.cruces > 0 || orden.antesA > 0 || orden.antesB === 0) return false;
+    return tapado({ delante: otro, detras: uno, pisa: orden.pisa });
+  };
+  /**
+   * Lo compara con los que ya están. Da sus trozos si hay que partirlo, ninguno si no se ve, y `null` si se queda como
+   * está.
+   */
+  const encajar = ({ trozo: uno, desde }: PorColocar): readonly PorColocar[] | null => {
+    // El vidrio no tapa lo que tiene dentro: se dibuja entero, detrás.
+    if (uno.cuerpo.material === 'vidrio') return null;
+    const cerca = enSuSitio
+      .cercaDe(uno)
+      .filter(([, { cuerpo }]) => cuerpo !== uno.cuerpo && cuerpo.material !== 'vidrio');
+    // Antes de partir nada: debajo de un chip hay cientos de contactos que no se ven. También puede tapar a un trozo lo
+    // mismo que lo ha partido.
+    if (cerca.some(([, otro]) => loTapa(uno, otro))) return [];
+    for (const [numero, otro] of cerca) {
+      if (numero < desde) continue;
+      const orden = comparados(uno, otro);
+      if (orden === null || (orden.cruces === 0 && (orden.antesA === 0 || orden.antesB === 0))) continue;
+      const suyos = cruzar(uno, otro);
+      if (suyos !== null) return suyos.map((trozo) => ({ trozo, desde: numero + 1 }));
+      const ajenos = cruzar(otro, uno);
+      if (ajenos !== null) {
+        hechos.delete(otro);
+        enSuSitio.quitar(otro);
+        cola.push(...ajenos.map((trozo) => ({ trozo, desde: enSuSitio.cuantos })));
+      }
+    }
+    return null;
+  };
+  for (let uno = cola.pop(); uno !== undefined; uno = cola.pop()) {
+    const trozos = encajar(uno);
+    if (trozos === null) {
+      hechos.add(uno.trozo);
+      enSuSitio.poner(uno.trozo);
+    } else cola.push(...trozos);
+  }
+  return [...hechos];
+}
+
+function relacionar(c: Camara, a: Trozo, b: Trozo, sabidas: Sabidas): Relacion | null {
+  if (b.cuerpo.material === 'vidrio' && a.cuerpo.material !== 'vidrio') return relacionar(c, b, a, sabidas);
+  if (sabidas.get(b)?.has(a) === true) return relacionar(c, b, a, sabidas);
+  const sabida = sabidas.get(a)?.get(b);
+  const orden = sabida === undefined ? comparar(c, a, b) : sabida;
   if (orden === null) return null;
   const { pisa, antesA, antesB, cruces, asomaA } = orden;
   if (cruces > 0 && a.cuerpo.material === 'vidrio' && b.cuerpo.material !== 'vidrio') {
@@ -235,20 +273,21 @@ function rueda(
  * se pisan, y el orden de los demás no cambia.
  */
 export function capas(c: Camara, cuerpos: readonly Cuerpo[]): readonly (readonly Trozo[])[] {
+  const sabidas: Sabidas = new WeakMap();
   const trozos = separar(
     c,
     cuerpos.flatMap((cuerpo) => trozoDe(c, cuerpo) ?? []),
+    sabidas,
   );
-  // Por dónde empieza cada uno a lo ancho: solo se comparan los que pueden pisarse.
   const orden = [...trozos].sort((a, b) => a.caja[0] - b.caja[0]);
+  const enSuSitio = new Cuadricula<Trozo>(c);
+  for (const trozo of orden) enSuSitio.poner(trozo);
   const relaciones: Relacion[] = [];
   const tapados = new Set<Trozo>();
   orden.forEach((a, i) => {
-    for (let j = i + 1; j < orden.length; j += 1) {
-      const b = orden[j];
-      if (b === undefined || b.caja[0] >= a.caja[2]) break;
-      if (b.cuerpo === a.cuerpo || !sePisan(a, b)) continue;
-      const relacion = relacionar(c, a, b);
+    for (const [, b] of enSuSitio.cercaDe(a, i + 1)) {
+      if (b.cuerpo === a.cuerpo) continue;
+      const relacion = relacionar(c, a, b, sabidas);
       if (relacion === null) continue;
       relaciones.push(relacion);
       if (tapado(relacion)) tapados.add(relacion.detras);
@@ -256,28 +295,48 @@ export function capas(c: Camara, cuerpos: readonly Cuerpo[]): readonly (readonly
   });
 
   const quedan = new Set(trozos.filter((trozo) => !tapados.has(trozo)));
-  const hacia = new Map<Trozo, Relacion[]>([...quedan].map((trozo) => [trozo, []]));
-  for (const relacion of relaciones)
-    if (quedan.has(relacion.detras)) hacia.get(relacion.delante)?.push(relacion);
+  const [hacia, encima] = [new Map<Trozo, Relacion[]>(), new Map<Trozo, Trozo[]>()];
+  for (const relacion of relaciones) {
+    const { delante, detras } = relacion;
+    if (!quedan.has(delante) || !quedan.has(detras)) continue;
+    juntarEn(hacia, delante, relacion);
+    juntarEn(encima, detras, delante);
+  }
 
+  const puesto = new Map([...quedan].map((trozo, i) => [trozo, i]));
+  /** De los que tapa cada uno, cuántos quedan por colocar. */
+  const faltan = new Map([...quedan].map((trozo) => [trozo, hacia.get(trozo)?.length ?? 0]));
+  /** Uno menos por colocar debajo de este. Si era el último, ya le toca. */
+  const descontar = (trozo: Trozo): readonly Trozo[] => {
+    const quedanDebajo = (faltan.get(trozo) ?? 0) - 1;
+    faltan.set(trozo, quedanDebajo);
+    return quedanDebajo === 0 ? [trozo] : [];
+  };
   const nivel = new Map<Trozo, number>();
   const salida: Trozo[][] = [];
+  let listos: readonly Trozo[] = [...quedan].filter((trozo) => faltan.get(trozo) === 0);
   while (quedan.size > 0) {
-    const listos = [...quedan].filter((trozo) => !hacia.get(trozo)?.some(({ detras }) => quedan.has(detras)));
+    if (listos.length === 0) {
+      const [primera, ...resto] = rueda(quedan, hacia);
+      if (primera === undefined) throw new Error('Quedan cuerpos por ordenar y no se tapan en rueda');
+      const floja = resto.reduce((peor, una) => (una.pisa < peor.pisa ? una : peor), primera);
+      const { delante } = floja;
+      hacia.set(
+        delante,
+        (hacia.get(delante) ?? []).filter((una) => una !== floja),
+      );
+      listos = descontar(delante);
+      continue;
+    }
     for (const trozo of listos) {
       const suyo = Math.max(-1, ...(hacia.get(trozo) ?? []).map(({ detras }) => nivel.get(detras) ?? -1)) + 1;
       nivel.set(trozo, suyo);
       (salida[suyo] ??= []).push(trozo);
       quedan.delete(trozo);
     }
-    if (listos.length > 0) continue;
-    const [primera, ...resto] = rueda(quedan, hacia);
-    if (primera === undefined) throw new Error('Quedan cuerpos por ordenar y no se tapan en rueda');
-    const floja = resto.reduce((peor, una) => (una.pisa < peor.pisa ? una : peor), primera);
-    hacia.set(
-      floja.delante,
-      (hacia.get(floja.delante) ?? []).filter((una) => una !== floja),
-    );
+    listos = listos
+      .flatMap((trozo) => (encima.get(trozo) ?? []).flatMap(descontar))
+      .sort((a, b) => (puesto.get(a) ?? 0) - (puesto.get(b) ?? 0));
   }
   return salida;
 }

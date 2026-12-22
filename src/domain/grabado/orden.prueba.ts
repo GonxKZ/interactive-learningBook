@@ -180,3 +180,28 @@ it('la sombra de un marco de papel deja pasar la luz por la ventana', () => {
   const penumbra = leer(/<path class="p" d="([^"]*)"/u.exec(svg)?.[1] ?? '');
   expect(penumbra.length).toBeGreaterThan(1);
 });
+
+it('de los contactos que hay debajo de un chip no se dibuja ninguno, y no cuesta un minuto saberlo', () => {
+  const pose = desde(50, 20);
+  // Cada bola atraviesa su contacto, y cada contacto, el chip. Partirlos todos para luego no enseñarlos era lo que
+  // tenía parada la construcción de la lámina de la memoria.
+  const debajo = Array.from({ length: 200 }, (_, i): readonly Solido[] => {
+    const [x, z] = [((i % 20) - 9.5) * 0.5, (Math.floor(i / 20) - 4.5) * 0.5];
+    return [
+      solido(`bola-${i}`, 'esfera', [x, -0.1, z], [0.5, 1, 0.5]),
+      solido(`contacto-${i}`, 'cilindro', [x, 0.3, z], [0.3, 1.1, 0.3]),
+    ];
+  }).flat();
+  const svg = grabado(
+    [
+      ...debajo,
+      solido('placa', 'caja', [0, -1, 0], [40, 1, 30]),
+      solido('chip', 'caja', [0, 1.2, 0], [22, 3, 14]),
+    ],
+    pose,
+  );
+  expect(seVeEn(svg, pose, [0, 4.2, 0])).toBe('chip');
+  expect(new Set([...svg.matchAll(/data-pieza="([^"]*)"/gu)].map(([, pieza]) => pieza))).toEqual(
+    new Set(['placa', 'chip']),
+  );
+}, 30_000);

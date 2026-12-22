@@ -20,6 +20,7 @@ const marcaDe = (indice: number): string => `<${String(indice)}>`;
 function programaCon(datos: readonly Hueco[], final: string, delReves: boolean): Programa {
   const calladas = datos.map(({ por }, indice): Callada => ({
     id: `callada-${String(indice)}`,
+    nombre: '',
     operacion: 'sumar',
     queHace: '',
     seComprueba: '',

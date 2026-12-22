@@ -300,12 +300,17 @@ Cada capa explicada lleva `id`, `explica` (`gramatica`, `semantica` o `maquina`)
 
 La herramienta compila dos veces. Lo que se enseña es lo que escribe el compilador con tus opciones y nada más, para que quien copie la orden vea lo mismo. La segunda vez le pide además la información de depuración, que dice de qué línea y de qué columna sale cada instrucción. Si las dos veces no sale el mismo código, si los bytes del listado no son los del objeto o si el listado y el objeto dicen sitios distintos, la orden falla: no se enseña una correspondencia dudosa.
 
-El compilador señala un punto, como la línea 11, columna 11, donde está el `+=`. Con el árbol de Clang se busca la expresión más pequeña que lo contiene, `s += v[i]`, y ese es el origen. Conviene saber cuatro cosas antes de escribir una nota:
+El compilador señala un punto, como la línea 11, columna 11, donde está el `+=`. Con el árbol de Clang se busca la expresión más pequeña que lo contiene, `s += v[i]`, y ese es el origen. Conviene saber algunas cosas antes de escribir una nota:
 
 - Si una función se ha integrado en otra, sus instrucciones tienen dos orígenes: la expresión de dentro y la llamada.
 - De un `for`, un `if` o una llave, el origen es solo esa palabra o esa llave.
+- En `p->t->area(p)`, Clang sitúa en la primera `p` todo lo que hace falta para llamar. De ahí solo se sabe que una lectura busca a quién llamar, y sale de `p->t->area`. Lo demás sale de la llamada entera.
+- Si dos ramas acaban en lo mismo, el compilador las junta. GCC dice entonces que sale de la primera, y Clang, que de ninguna: quien señale la segunda no verá nada encendido.
 - Una instrucción no siempre sale de donde esperas. En `int saldo = 100;`, Clang con `-O2` no atribuye el 100 a la declaración, sino a la función entera. Mira la capa antes de decir en `de` de dónde sale algo, o no pongas `de`.
-- Hay líneas sin origen: las etiquetas de los saltos, los textos y los números que el compilador guarda aparte, y el relleno entre funciones.
+- Hay líneas sin origen: las etiquetas de los saltos, los textos y los números que el compilador guarda aparte, el relleno entre funciones y un `__asm__` escrito fuera de ellas.
+- Con `-O2` hay además instrucciones que el compilador no sabe de dónde salen, porque las ha creado él al mover o al juntar cuentas. Un depurador diría que son de la línea anterior. Aquí se quedan sin origen. Una nota sobre una de ellas no puede llevar `de`.
+
+El código no puede llevar la directiva `#line`, porque con ella el compilador cuenta otras líneas. Tampoco vale `-march=native`: compila para el procesador de tu máquina, y quien copie la orden vería otra cosa. Di cuál, como `-march=x86-64-v4`.
 
 El ensamblador de x86 sale en la sintaxis de AT&T, que es la del libro. Si una capa tiene que ir en la de Intel, pon `-masm=intel` en sus `opciones`.
 
@@ -313,7 +318,7 @@ Para AArch64 y RISC-V no hay biblioteca de C instalada, así que `#include <stdi
 
 ### Las notas
 
-Una nota tampoco guarda números de línea: cambian con cada versión del compilador. Encuentra su línea así: de las que salen del trozo `de`, la única que contiene `contiene`. Los tabuladores del compilador cuentan como un espacio, así que se escribe `"movl $7, (%rsp)"`. En la capa `fuente`, `contiene` es el propio trozo de código. Si un compilador nuevo deja la nota sin línea, o con dos, la nota deja de valer y la comprobación lo dice; entonces lee la capa nueva y decide si la explicación sigue siendo cierta. Los trozos de código (`de`, `en`) se copian tal cual y tienen que aparecer una sola vez en el archivo. Si no, alárgalos.
+Una nota tampoco guarda números de línea: cambian con cada versión del compilador. Encuentra su línea así: de las que salen del trozo `de`, la única que contiene `contiene`. Los tabuladores del compilador cuentan como un espacio, así que se escribe `"movl $7, (%rsp)"`. Puedes dejar una palabra a medias, y `mov` encuentra `movslq`, pero no un número: `addl $1` no encuentra `addl $12`. En la capa `fuente`, `contiene` es el propio trozo de código. Si un compilador nuevo deja la nota sin línea, o con dos, la nota deja de valer y la comprobación lo dice; entonces lee la capa nueva y decide si la explicación sigue siendo cierta. Los trozos de código (`de`, `en`) se copian tal cual y tienen que aparecer una sola vez en el archivo. Si no, alárgalos.
 
 ## Los modelos
 
@@ -344,6 +349,7 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 | `el programa pasa de 500 instantes` | Nadie va a recorrer quinientos. Baja las vueltas de los bucles, mira solo una parte con `funciones` o `region`, o di con `instantes` dónde se corta. |
 | `con el depurador escribe…, y sin él…` | El programa se comporta de otra manera cuando lo siguen. Suele depender del tiempo o del orden de los hilos: pon `"determinista": false`. |
 | `la nota de «…» no encuentra su línea` | Detrás vienen las líneas que sí salen de ese trozo. O el compilador ha hecho otra cosa, y entonces cambia la explicación, o lo ha atribuido a otra parte del código, y entonces cambia `de`. |
+| `la capa «…» sale vacía` | El compilador ha quitado todo lo que pedías enseñar. Baja la optimización, usa el resultado en el programa o quita la `region`. |
 | `la nota de «…» puede ser de 2 líneas` | Copia más de la línea en `contiene`: `addq (%rdi)` en vez de `addq`. |
 | `genera otro código al pedirle información de depuración` | Es muy raro. Avisa a quien lleva esta herramienta con el archivo y las opciones. |
 | `alárgalo hasta que solo aparezca una` | Un trozo de código de una nota o de un comentario sale en varios sitios. Copia un poco más de la línea. |

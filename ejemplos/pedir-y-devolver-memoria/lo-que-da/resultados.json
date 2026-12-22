@@ -1,0 +1,29 @@
+{
+  "id": "pedir-y-devolver-memoria/lo-que-da",
+  "huella": "9246722787affd093b440a0f30f8f7be7c01847a15b04cb14dcb0969832e296b",
+  "huellas": {
+    "manifiesto": "26b27128c07e56144c566a03a29994df7c515b33aac0b3b3e17e3c2cf857a616",
+    "archivos": [
+      {
+        "nombre": "lo-que-da.c",
+        "huella": "ecd43a5cc81e2a9bb80c50a75ad503a58787cf2ac664c4a2fa3fd2ff0bde15ce"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:53:19.115Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra lo-que-da.c -o lo-que-da && ./lo-que-da",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pido   0, caben  24, direccion % 16 = 0\npido   1, caben  24, direccion % 16 = 0\npido  24, caben  24, direccion % 16 = 0\npido  25, caben  40, direccion % 16 = 0\npido  40, caben  40, direccion % 16 = 0\npido  41, caben  56, direccion % 16 = 0\npido 100, caben 104, direccion % 16 = 0\n",
+      "errores": ""
+    }
+  ]
+}

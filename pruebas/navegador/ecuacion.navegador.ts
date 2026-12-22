@@ -138,6 +138,47 @@ test('en todos los anchos cada símbolo tiene su nombre, y nada se sale ni se pi
   }
 });
 
+test('compuesta en páginas, ninguna pieza se parte y los nombres siguen junto a su fórmula', async ({
+  page,
+}) => {
+  await abrir(page, 1440);
+  for (const alto of [520, 600, 680]) {
+    await page.evaluate((altura) => {
+      const hoja = document.querySelector<HTMLElement>('.muestra-editorial');
+      if (hoja === null) throw new Error('No está la muestra');
+      hoja.style.cssText = `position: absolute; inset: 0 auto auto 0; width: 1380px; max-width: none; height: ${altura}px; columns: 3 420px; column-gap: 60px; column-fill: auto;`;
+    }, alto);
+    const fallos = () =>
+      page.evaluate(() => {
+        const partidas = [...document.querySelectorAll('.ec-lamina, .ec-tira, .ec-resultado, .ec-caso')]
+          .filter((pieza) => pieza.getClientRects().length > 1)
+          .map((pieza) => `se parte ${pieza.className}`);
+        const lejos = [...document.querySelectorAll('.ec-lamina')].flatMap((lamina) => {
+          const { left, right, top, bottom } = lamina.getBoundingClientRect();
+          return [...lamina.querySelectorAll('.ec-rotulo')]
+            .filter((rotulo) => {
+              const caja = rotulo.getBoundingClientRect();
+              return (
+                caja.left < left - 1 ||
+                caja.right > right + 1 ||
+                caja.top < top - 1 ||
+                caja.bottom > bottom + 1
+              );
+            })
+            .map((rotulo) => `«${rotulo.textContent}» está fuera de su fórmula`);
+        });
+        return [...partidas, ...lejos];
+      });
+    await expect.poll(fallos, `con páginas de ${alto} px`).toEqual([]);
+  }
+  // En una página que no es la primera también se tira de un símbolo.
+  const ultima = page.locator('ed-ecuacion').last();
+  await ultima.getByRole('slider').first().focus();
+  const antes = await salida(ultima).textContent();
+  await page.keyboard.press('End');
+  await expect(salida(ultima)).not.toHaveText(antes ?? '');
+});
+
 test('mover un símbolo de punta a punta no cambia nada de sitio', async ({ page }) => {
   test.setTimeout(120_000);
   /** Dónde está cada parte, cuánto mide la letra de los números y cuántos trozos se salen de la hoja. */

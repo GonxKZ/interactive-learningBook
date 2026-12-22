@@ -17,6 +17,8 @@ después les pone nombre y las quita. La configuración es un JSON:
     registro    ruta de registro.so, que apunta lo que hacen malloc y free
     relleno     el byte con el que se llena la memoria sin inicializar, en hexadecimal, o null
     alineacion  el resto al que tiene que caer la pila, el que dio la primera pasada, o null
+    vidas       en Rust, en qué línea deja de valer cada variable, según el compilador; si no, null
+    objeto      en Rust, el objeto del programa sin la biblioteca, con el nombre de sus tipos; si no, null
     salida      archivo en el que el programa escribe
     resultado   archivo en el que queda la grabación
 
@@ -30,11 +32,13 @@ otro en un futex (un cerrojo, un join) pierde el turno hasta que cambie la palab
 grabación sale igual cada vez.
 """
 
+import functools
 import json
 import os
 import re
 import signal
 import subprocess
+import sys
 import threading
 import time
 
@@ -43,6 +47,10 @@ import gdb
 with open(os.environ['ESTRATOS_OBSERVAR'], encoding='utf-8') as _archivo:
     CONFIGURACION = json.load(_archivo)
 
+sys.path.insert(0, os.path.dirname(os.environ['ESTRATOS_OBSERVAR']))
+import rust_en_gdb as rust
+
+EN_RUST = CONFIGURACION['lenguaje'] == 'rust'
 CARPETA = os.getcwd()
 ARCHIVOS = {os.path.normpath(os.path.join(CARPETA, uno)): uno for uno in CONFIGURACION['archivos']}
 FUNCIONES = set(CONFIGURACION['funciones'])
@@ -91,7 +99,9 @@ def nombre_de(marco):
 
 
 def es_nuestro(marco):
-    return archivo_de(marco.find_sal()) is not None and not DEL_COMPILADOR.match(nombre_de(marco))
+    if archivo_de(marco.find_sal()) is None or DEL_COMPILADOR.match(nombre_de(marco)):
+        return False
+    return marco.function() is None or not es_derivada(marco.function())
 
 
 def nombre_completo(simbolo):
@@ -112,6 +122,11 @@ def texto_de_linea(tabla, linea):
             TEXTOS[ruta] = fuente.read().split('\n')
     lineas = TEXTOS[ruta]
     return lineas[linea - 1] if linea is not None and 0 < linea <= len(lineas) else ''
+
+
+def es_derivada(funcion):
+    """Lo que escribe el compilador de Rust al ver «#[derive(PartialEq)]» está en esa línea."""
+    return EN_RUST and 'derive(' in texto_de_linea(funcion.symtab, funcion.line)
 
 
 class Funcion:
@@ -166,6 +181,8 @@ def funciones_del_ejemplo():
                     bloque = bloque.superblock
                 if bloque is None or bloque.start in funciones or DEL_COMPILADOR.match(bloque.function.name):
                     continue
+                if es_derivada(bloque.function):
+                    continue
                 funciones[bloque.start] = Funcion(bloque, lugar.symtab.linetable())
     return funciones
 
@@ -176,6 +193,8 @@ def globales_del_ejemplo(funciones):
 
     def mirar(bloque, funcion):
         for simbolo in bloque:
+            if simbolo.name.endswith('::{vtable}'):
+                continue  # la tabla de un «dyn» de Rust, que no ha escrito nadie
             if simbolo.is_variable and simbolo.symtab is not None and archivo_de_simbolo(simbolo) is not None:
                 if simbolo.addr_class == gdb.SYMBOL_LOC_STATIC or (funcion is None and simbolo.addr_class == gdb.SYMBOL_LOC_COMPUTED):
                     encontradas.setdefault((simbolo.name, simbolo.line, simbolo.symtab.filename), (simbolo, funcion))
@@ -204,6 +223,20 @@ def archivo_de_simbolo(simbolo):
 
 def vivo():
     return gdb.selected_inferior().pid != 0
+
+
+def evaluar(expresion):
+    """Lo que vale una expresión de C, sea cual sea el lenguaje del programa."""
+    gdb.execute('set language c', to_string=True)
+    try:
+        return gdb.parse_and_eval(expresion)
+    finally:
+        gdb.execute('set language auto', to_string=True)
+
+
+@functools.cache
+def letra_de_c():
+    return evaluar('(char)0').type
 
 
 def leer(direccion, bytes_):
@@ -457,15 +490,19 @@ class Anotador:
         self.quedan = 0
         self.nodo = None
         self.hasta = None
+        # En Rust, cuántos elementos hay puestos a partir de una dirección: los de un Vec o las letras de un String.
+        self.largos = {}
 
-    def variable(self, nombre, valor, estado='vivo', hasta=None):
+    def variable(self, nombre, valor, estado='vivo', hasta=None, escrito=None):
         """«hasta» es donde acaba el bloque del dato: hasta ahí llega un array sin tamaño."""
         self.quedan = PARTES_DE_UNA_VARIABLE
         self.nodo = None
         self.hasta = hasta
-        return self.dato(nombre, valor, estado)
+        return self.dato_de_rust(nombre, valor, estado, escrito) if EN_RUST else self.dato(nombre, valor, estado)
 
     def dato(self, nombre, valor, estado, dentro_de_la_biblioteca=False):
+        if EN_RUST:
+            return self.dato_de_rust(nombre, valor, estado)
         tipo = valor.type
         limpio = tipo.strip_typedefs()
         direccion = sitio_de(valor)
@@ -515,6 +552,55 @@ class Anotador:
             self.suelto(dato, valor, limpio)
         return dato
 
+    def dato_de_rust(self, nombre, valor, estado, escrito=None):
+        escrito = escrito or rust.nombre_de_tipo(valor.type)
+        valor, vista = rust.mirar(valor, letra_de_c(), leer)
+        tipo = valor.type.strip_typedefs()
+        if tipo.code == ARRAY and es_letra(tipo.target()):
+            escrito = f'[u8; {tipo.sizeof}]'  # se lee como texto, pero son bytes: un `char` de Rust ocupa cuatro
+        direccion = sitio_de(valor)
+        dato = {
+            'nombre': nombre,
+            'tipo': escrito,
+            'direccion': direccion,
+            'bytes': tipo.sizeof,
+            'valor': '()' if tipo.sizeof == 0 and vista is None else '',
+            'contenido': None,
+            'partes': [],
+            'puntero': None,
+            'texto': tipo.code == ARRAY and es_letra(tipo.target()),
+            'estado': estado,
+        }
+        if direccion is not None:
+            self.copiar(dato, direccion)
+        if vista is not None:
+            if estado != 'sin-inicializar':
+                dato['valor'] = vista.texto
+            if not vista.partes:
+                # Lo que no tiene partes, como un None, deja bytes sin escribir, y no se sabe cuáles.
+                dato['contenido'] = None
+            if vista.largo is not None:
+                self.largos[vista.largo[0]] = max(vista.largo[1], self.largos.get(vista.largo[0], 0))
+            for suyo, contenido, tipo_escrito in vista.partes:
+                if self.quedan > 0:
+                    self.quedan -= 1
+                    dato['partes'].append(self.dato_de_rust(suyo, contenido, estado, tipo_escrito))
+            if vista.tabla is not None:
+                tabla, de = vista.tabla
+                parte = self.tabla_virtual('vtable', tabla, estado)
+                parte['puntero']['funcion'] = de
+                dato['partes'].append(parte)
+        elif tipo.code == PUNTERO:
+            self.apuntar(dato, int(valor), tipo.target())
+        elif tipo.code == ARRAY:
+            if not dato['texto']:
+                self.array(dato, valor, tipo, estado)
+        elif tipo.sizeof > 0:
+            dato['valor'] = rust.escribir(valor, tipo) or ''
+            if dato['valor'] == '':
+                self.suelto(dato, valor, tipo)
+        return dato
+
     def copiar(self, dato, direccion):
         if 0 < dato['bytes'] <= BYTES_DE_UN_DATO:
             try:
@@ -556,6 +642,8 @@ class Anotador:
             bloque = gdb.block_for_pc(direccion)
             en_bloque = bloque.function.name if bloque is not None and bloque.function is not None else None
             funcion = en_bloque or simbolo_en(direccion)
+            if EN_RUST and funcion is not None:
+                funcion = rust.nombre_de_funcion(funcion)
         con_tamano = destino.code not in (gdb.TYPE_CODE_VOID, gdb.TYPE_CODE_FUNC)
         dato['puntero'] = {
             'a': direccion,
@@ -593,7 +681,7 @@ class Anotador:
         tabla = int(valor)
         parte = {
             'nombre': nombre,
-            'tipo': 'vtable *',
+            'tipo': '*const vtable' if EN_RUST else 'vtable *',
             'direccion': direccion,
             'bytes': valor.type.sizeof,
             'valor': '',
@@ -677,6 +765,8 @@ class Bloque:
         self.tipo = None
         self.cuantos = 0
         self.desfase = 0
+        # En Rust, cuántos de los elementos están puestos, según el último Vec o String que lo ha tenido.
+        self.puestos = None
 
     def tomar_tipo(self, tipo, desfase):
         self.tipo, self.desfase = tipo, desfase
@@ -720,9 +810,9 @@ class Dinamica:
 
     def ponerse_al_dia(self):
         if self.apuntes is None:
-            self.apuntes = int(gdb.parse_and_eval('(unsigned long)&estratos_apuntes'))
-            self.cuantos = int(gdb.parse_and_eval('(unsigned long)&estratos_cuantos'))
-            self.caben = int(gdb.parse_and_eval('sizeof(estratos_apuntes) / 32'))
+            self.apuntes = int(evaluar('(unsigned long)&estratos_apuntes'))
+            self.cuantos = int(evaluar('(unsigned long)&estratos_cuantos'))
+            self.caben = int(evaluar('sizeof(estratos_apuntes) / 32'))
         hay = int.from_bytes(leer(self.cuantos, 4), 'little')
         if hay > self.caben:
             raise RuntimeError(f'el programa pide y libera memoria más de {self.caben} veces; observa solo una parte')
@@ -735,7 +825,8 @@ class Dinamica:
             if liberado in self.vivos:
                 self.vivos.pop(liberado).estado = 'liberado'
             if pedido != 0:
-                bloque = Bloque(pedido, bytes_, ZONAS.es_del_programa(quien))
+                # La biblioteca de Rust va dentro del ejecutable, así que no se distingue quién pide.
+                bloque = Bloque(pedido, bytes_, not EN_RUST and ZONAS.es_del_programa(quien))
                 self.vivos[pedido] = bloque
                 self.marcas.olvidar(pedido, bytes_)
                 if bloque.lo_pide_el_programa:
@@ -757,12 +848,17 @@ class Dinamica:
         while pendientes or seguidos < len(anotador.punteros):
             while pendientes:
                 bloque = pendientes.pop()
-                contenidos[bloque.direccion] = anotador.variable('', bloque.valor(), hasta=bloque.direccion + bloque.bytes)
+                contenido = anotador.variable('', bloque.valor(), hasta=bloque.direccion + bloque.bytes)
+                contenidos[bloque.direccion] = contenido
             nuevos, seguidos = anotador.punteros[seguidos:], len(anotador.punteros)
             for direccion, apuntado in nuevos:
                 bloque = self.dar_tipo(direccion, apuntado)
                 if bloque is not None:
                     pendientes.append(bloque)
+        for bloque in self.vivos.values():
+            bloque.puestos = anotador.largos.get(bloque.direccion, bloque.puestos)
+            if bloque.puestos is not None and bloque.direccion in contenidos:
+                contenidos[bloque.direccion] = solo_los_puestos(contenidos[bloque.direccion], bloque.puestos)
         return contenidos
 
     def dar_tipo(self, direccion, apuntado):
@@ -808,6 +904,22 @@ CON_RECURSOS = re.compile(
     r'^std::(__cxx11::)?(basic_string|vector|unique_ptr|shared_ptr|weak_ptr|map|set|multimap|multiset|list|forward_list|'
     r'deque|unordered_\w+|optional|variant|function|move_only_function|thread|jthread|future|promise|packaged_task|unique_lock)<?'
 )
+
+
+def solo_los_puestos(contenido, puestos):
+    """De lo que cabe en un Vec o en un String, solo vale lo que dice su longitud: lo demás no es de nadie."""
+    if contenido['texto']:
+        crudo = contenido['contenido']
+        if RELLENO is None or crudo is None:
+            return contenido
+        return {**contenido, 'contenido': (crudo[: 2 * puestos] + RELLENO.hex() * (len(crudo) // 2 - puestos))}
+    partes = [
+        parte if cual < puestos else {**parte, 'estado': 'sin-inicializar', 'partes': [], 'puntero': None}
+        for cual, parte in enumerate(contenido['partes'])
+    ]
+    if contenido['partes'] and contenido['partes'][0]['nombre'] == '[0]':
+        return {**contenido, 'partes': partes}
+    return contenido if puestos > 0 else {**contenido, 'estado': 'sin-inicializar', 'partes': [], 'puntero': None}
 
 
 def partir_metodo(firma):
@@ -957,6 +1069,48 @@ class Activacion:
         self.vistas = {}
         self.guardados = None
         self.espera_su_vuelta = False
+        # En Rust: qué variables (o qué partes de ellas) ya no valen, y la línea en la que está el marco.
+        self.movidas = {}
+        self.linea = None
+
+
+class Vidas:
+    """Cuándo deja de valer cada variable de Rust, según el compilador, y cuáles empiezan sin valor."""
+
+    def __init__(self, vidas):
+        self.por_linea = {}
+        for traspaso in vidas['traspasos']:
+            self.por_linea.setdefault((traspaso['archivo'], traspaso['linea']), []).append(traspaso)
+        self.sin_valor = {(una['archivo'], una['variable'], una['declarada']) for una in vidas['sinValor']}
+
+    def pasar(self, activacion, archivo, linea, entera):
+        """
+        El programa ha hecho lo de una línea. Si solo ha llegado a una llamada que hay en ella, los argumentos ya
+        se han entregado y lo que la llamada devuelva todavía no.
+        """
+        for traspaso in self.por_linea.get((archivo, linea), []):
+            clave = traspaso['variable'], traspaso['declarada']
+            if traspaso['hace'] == 'mueve':
+                activacion.movidas.setdefault(clave, set()).add(tuple(traspaso['parte']))
+            elif entera:
+                activacion.movidas[clave] = set()
+
+    def estado(self, activacion, archivo, simbolo):
+        partes = activacion.movidas.get((simbolo.name, simbolo.line))
+        if partes is None:
+            return 'sin-inicializar' if (archivo, simbolo.name, simbolo.line) in self.sin_valor else 'vivo'
+        return 'movido' if () in partes else 'vivo'
+
+    def quitar_lo_movido(self, activacion, simbolo, dato):
+        """Los bytes siguen ahí, pero el programa ya no puede usarlos: ni se leen ni se siguen sus punteros."""
+        for parte in activacion.movidas.get((simbolo.name, simbolo.line), ()):
+            suyo = dato
+            for cual in parte:
+                suyo = suyo['partes'][cual] if cual < len(suyo['partes']) else None
+                if suyo is None:
+                    break
+            if suyo is not None:
+                suyo.update({'estado': 'movido', 'valor': '', 'contenido': None, 'partes': [], 'puntero': None})
 
 
 class Pilas:
@@ -974,7 +1128,8 @@ class Pilas:
 
     def nombre_de(self, marco):
         funcion = self.funciones.get(inicio_de(marco))
-        return funcion.nombre if funcion is not None else nombre_de(marco)
+        nombre = funcion.nombre if funcion is not None else nombre_de(marco)
+        return rust.nombre_de_funcion(nombre, tipo_de_self(marco)) if EN_RUST else nombre
 
     def marcos(self):
         """Los del hilo actual, del más antiguo al más reciente, con su CFA."""
@@ -1002,6 +1157,8 @@ class Pilas:
         la declara. Hasta entonces GCC puede usar ese sitio para otra cosa. En la segunda pasada se rellena al
         nacer, y lo que siga sin inicializar se sabe después mirando qué conserva el relleno.
         """
+        if EN_RUST:
+            return self.variables_de_rust(marco, activacion)
         pc = marco.pc()
         linea = marco.find_sal().line
         # Solo al comienzo de una línea se sabe que la línea no ha escrito nada todavía.
@@ -1050,6 +1207,48 @@ class Pilas:
         encontradas.sort(key=lambda visto: (not visto[0].is_argument, visto[0].line))
         return encontradas
 
+    def variables_de_rust(self, marco, activacion):
+        """
+        En Rust, una variable no está a la vista hasta que tiene valor, salvo las que se declaran sin él. Lo que
+        hay que saber es cuándo lo pierde.
+        """
+        lugar = marco.find_sal()
+        archivo = archivo_de(lugar)
+        antes, activacion.linea = activacion.linea, (archivo, lugar.line, marco.pc())
+        # Dentro de una línea se avanza; si se vuelve atrás, es que empieza otra vez.
+        if antes is not None and (antes[:2] != activacion.linea[:2] or marco.pc() < antes[2]):
+            VIDAS.pasar(activacion, *antes[:2], True)
+        if marco != gdb.newest_frame():
+            VIDAS.pasar(activacion, archivo, lugar.line, False)
+        a_medias = marco != gdb.newest_frame() or not self.al_comienzo
+        encontradas = []
+        presentes = set()
+        bloque = marco.block()
+        while bloque is not None:
+            for simbolo in bloque:
+                if not (simbolo.is_variable or simbolo.is_argument) or simbolo.addr_class == gdb.SYMBOL_LOC_STATIC:
+                    continue
+                # Un bucle «for» y una macro como println! añaden variables que no están escritas en el programa.
+                if simbolo.type is None or archivo_de_simbolo(simbolo) is None:
+                    continue
+                escrita = re.search(rf'\b{re.escape(simbolo.name)}\b(?P<detras>.*)', texto_de_linea(simbolo.symtab, simbolo.line))
+                if escrita is None:
+                    continue
+                presentes.add((simbolo.name, simbolo.line))
+                # La de un «while let» o un «for» está a la vista en su propia línea, antes de tener valor. La de un
+                # caso de un «match» también, y lo tiene ya cuando se ejecuta lo que hay detrás de la flecha.
+                con_valor = simbolo.is_argument or (a_medias and '=>' in escrita['detras'])
+                sin_llegar = simbolo.line == lugar.line and not con_valor
+                estado = 'sin-inicializar' if sin_llegar else VIDAS.estado(activacion, archivo, simbolo)
+                encontradas.append((simbolo, estado, True))
+            if bloque.function is not None:
+                break
+            bloque = bloque.superblock
+        for clave in [clave for clave in activacion.movidas if clave not in presentes]:
+            del activacion.movidas[clave]
+        encontradas.sort(key=lambda visto: (not visto[0].is_argument, visto[0].line))
+        return encontradas
+
     def es_del_marco(self, simbolo, marco):
         direccion = sitio_de(simbolo.value(marco))
         return direccion is None or int(marco.read_register('rsp')) - 128 <= direccion < cfa_de(marco)
@@ -1084,9 +1283,12 @@ class Pilas:
                     # Un array de longitud variable no tiene tamaño hasta que se pasa por su declaración.
                     continue
                 try:
-                    dato = anotador.variable(simbolo.name, simbolo.value(marco), estado)
+                    escrito = rust.PUNTEROS.variable(simbolo) if EN_RUST else None
+                    dato = anotador.variable(simbolo.name, simbolo.value(marco), estado, escrito=escrito)
                 except (gdb.error, gdb.MemoryError):
                     continue
+                if EN_RUST:
+                    VIDAS.quitar_lo_movido(activacion, simbolo, dato)
                 datos.append({**dato, 'linea': simbolo.line, 'nacida': ha_nacido})
             if activacion.guardados is None:
                 activacion.guardados = registros_guardados(marco)
@@ -1228,6 +1430,7 @@ class Grabacion:
         self.ultima_senal = None
         self.devuelto = None
         self.acaba_de_volver = False
+        self.anterior = None
 
     def preparar(self):
         for orden in (
@@ -1296,6 +1499,9 @@ class Grabacion:
             enlazado = next(int(linea.split()[0], 16) for linea in listado.split('\n') if linea.endswith(' _start'))
             for direccion, clase, hecho in metodos_que_marcan(inicio - enlazado):
                 AlEntrar(direccion, self.marcas.al_entrar(clase, hecho))
+        if EN_RUST and CONFIGURACION['objeto'] is not None:
+            orden = ['readelf', '--debug-dump=info', CONFIGURACION['objeto']]
+            rust.PUNTEROS = rust.Punteros(subprocess.run(orden, capture_output=True, text=True, check=True).stdout)
         gdb.execute('set scheduler-locking on', to_string=True)
 
     # Avanzar
@@ -1411,6 +1617,9 @@ class Grabacion:
             if not self.avanzar(hilo) or not vivo():
                 continue
             marco = gdb.newest_frame()
+            if EN_RUST and es_nuestro(marco) and self.sigue_en_la_linea(marco):
+                self.seguir()
+                continue
             if es_nuestro(marco) and not self.se_pide(marco):
                 self.seguir()
                 self.esperar_su_vuelta()
@@ -1424,6 +1633,15 @@ class Grabacion:
             gdb.execute('kill', to_string=True)
         self.guardar()
 
+    def sigue_en_la_linea(self, marco):
+        """
+        rustc anota por separado cada trozo de una línea, y «next» se para en ellos. Si el programa avanza dentro
+        de la misma, no hay nada nuevo que enseñar; si ha vuelto atrás, es otra vuelta de un bucle.
+        """
+        ahora = cfa_de(marco), marco.find_sal().line, marco.pc()
+        antes, self.anterior = self.anterior, ahora
+        return antes is not None and antes[:2] == ahora[:2] and antes[2] < ahora[2] and not self.acaba_de_volver
+
     def esperar_su_vuelta(self):
         """La primera vez que se ve una llamada, prepara la recogida de lo que devuelva."""
         marco = gdb.newest_frame()
@@ -1436,7 +1654,7 @@ class Grabacion:
 
         def recoger(valor):
             self.acaba_de_volver = True
-            if valor is None:
+            if valor is None or (EN_RUST and not rust.se_sabe_lo_que_devuelve(valor.type)):
                 return
             try:
                 dato = Anotador(self.marcas).variable('', valor)
@@ -1524,7 +1742,8 @@ class Grabacion:
             direccion = sitio_de(valor)
             if direccion is None or valor.type.sizeof == 0:
                 return None
-            return {**anotador.variable(simbolo.name, valor), 'funcion': funcion, 'constante': False}
+            nombre = simbolo.name.split('::')[-1] if EN_RUST else simbolo.name
+            return {**anotador.variable(nombre, valor), 'funcion': None if EN_RUST else funcion, 'constante': False}
         except (gdb.error, gdb.MemoryError):
             return None
 
@@ -1567,12 +1786,20 @@ class Grabacion:
             return regiones
         inicio, fin = self.secciones['.rodata']
         textos = {}
+        letra = letra_de_c()
         for direccion, apuntado in list(anotador.punteros):
             if not inicio <= direccion < fin or not es_letra(apuntado) or direccion in textos:
                 continue
-            letra = gdb.lookup_type('char')
-            texto = gdb.Value(direccion).cast(letra.pointer()).string('utf-8', 'replace')
-            largo = len(texto.encode('utf-8'))
+            if EN_RUST:
+                # Un texto de Rust no acaba en cero: cuánto mide lo dice quien apunta a él.
+                largo = anotador.largos.get(direccion, 0)
+                if not 0 < largo <= LETRAS_DE_UN_TEXTO:
+                    continue
+                texto = leer(direccion, largo).decode('utf-8', 'replace')
+                largo -= 1
+            else:
+                texto = gdb.Value(direccion).cast(letra.pointer()).string('utf-8', 'replace')
+                largo = len(texto.encode('utf-8'))
             valor = gdb.Value(direccion).cast(letra.array(largo).pointer()).dereference()
             textos[direccion] = {**anotador.variable(json.dumps(texto, ensure_ascii=False), valor), 'funcion': None, 'constante': True}
         if not textos:
@@ -1605,6 +1832,15 @@ def empieza_linea_tras_llamar(marco):
     return gdb.find_pc_line(marco.pc() - 1).line != marco.find_sal().line
 
 
+def tipo_de_self(marco):
+    """El tipo de `self`, si la función es un método de Rust que lo recibe."""
+    try:
+        tipo = marco.read_var('self').type
+        return tipo.target() if tipo.code == PUNTERO else tipo
+    except ValueError:
+        return None
+
+
 def linea_de_la_funcion(marco):
     funcion = marco.function()
     return 0 if funcion is None else funcion.line
@@ -1633,5 +1869,6 @@ def caminar(marco):
         marco = marco.older()
 
 
+VIDAS = Vidas(CONFIGURACION['vidas'] or {'traspasos': [], 'sinValor': []})
 VIGILANTE = Vigilante()
 Grabacion().grabar()

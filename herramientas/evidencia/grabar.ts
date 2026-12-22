@@ -24,6 +24,7 @@ import { programasDeUnaOrden } from '#dominio/evidencia/juicio.ts';
 import { limpiarEscrito } from '#dominio/evidencia/limpieza.ts';
 import type { MaquinaDeEjecucion } from '#dominio/evidencia/limpieza.ts';
 import { sustituirDirecciones } from '#dominio/evidencia/direcciones.ts';
+import { leerTraspasos } from '#dominio/evidencia/traspasos.ts';
 import { BYTE_DE_RELLENO, compararInstantes, componerInstantes } from '#dominio/evidencia/observacion.ts';
 import { carpetaDeEjemplo, identidadDeEstaMaquina } from '#infra/evidencia/carpetas.ts';
 import { leerEjecucion } from '#infra/evidencia/ejecuciones.ts';
@@ -40,6 +41,20 @@ const SEGUNDOS = 120;
 /** La guardia de publicación no deja pasar un archivo de más de 4 MiB. */
 const MAYOR_ARCHIVO = 3.5 * 1024 * 1024;
 const APOYO = fileURLToPath(new URL('.', import.meta.url));
+
+/** Lo que rustc deja además del programa: su forma intermedia y el objeto sin la biblioteca. */
+const MIR = '.estratos.mir';
+const OBJETO = '.estratos.o';
+/**
+ * Rust guarda en la información de depuración dónde está cada variable, pero no cuándo deja de valer. Se le pide
+ * además el MIR con su línea y su columna, que solo da con las opciones de desarrollo abiertas.
+ */
+const CON_MIR = [
+  'rustc() {',
+  '  command rustc "$@" &&',
+  `    RUSTC_BOOTSTRAP=1 command rustc "$@" -Awarnings -Ccodegen-units=1 -Zmir-include-spans=on --emit=mir=${CARPETA_DENTRO}/${MIR},obj=${CARPETA_DENTRO}/${OBJETO};`,
+  '}',
+].join('\n');
 
 /** Un fallo que se le cuenta al autor tal cual. */
 class NoSePuedeGrabar extends Error {}
@@ -75,7 +90,9 @@ async function observar(
   try {
     await cp(compilado, carpeta, { recursive: true });
     await cp(registro, join(taller, 'registro.so'));
-    await cp(join(APOYO, 'observar_gdb.py'), join(taller, 'observar_gdb.py'));
+    for (const guion of ['observar_gdb.py', 'rust_en_gdb.py'])
+      await cp(join(APOYO, guion), join(taller, guion));
+    const mir = await readFile(join(compilado, MIR), 'utf8').catch(() => null);
     await writeFile(
       join(taller, 'configuracion.json'),
       JSON.stringify({
@@ -88,6 +105,8 @@ async function observar(
         segundos: SEGUNDOS,
         relleno: primera === null ? null : BYTE_DE_RELLENO,
         alineacion: primera?.alineacion ?? null,
+        vidas: mir === null ? null : leerTraspasos(mir, fuentes),
+        objeto: mir === null ? null : `${CARPETA_DENTRO}/${OBJETO}`,
         registro: `${TALLER_DENTRO}/registro.so`,
         salida: `${TALLER_DENTRO}/salida.txt`,
         resultado: `${TALLER_DENTRO}/resultado.json`,
@@ -118,7 +137,7 @@ async function compilar(
   entorno: Entorno,
   origen: string,
   archivos: readonly string[],
-  orden: string | undefined,
+  { lenguaje, preparar: orden }: ConfiguracionDeEjecucion,
 ): Promise<string> {
   const copia = await mkdtemp(join(tmpdir(), 'estratos-ejemplo-'));
   for (const archivo of archivos) {
@@ -128,7 +147,7 @@ async function compilar(
   if (orden === undefined) return copia;
   const { codigo, errores, salida } = await ejecutarAislado(entorno, {
     carpeta: copia,
-    orden,
+    orden: lenguaje === 'rust' ? `${CON_MIR}\n${orden}` : orden,
     segundos: SEGUNDOS,
     memoriaMiB: LIMITE_DE_MEMORIA.omision,
     gpu: false,
@@ -194,7 +213,7 @@ export async function grabarEjecucion(
   const maquina = { carpeta: CARPETA_DENTRO, casas: entorno.casas, ...identidadDeEstaMaquina() };
   let compilado: string | null = null;
   try {
-    compilado = await compilar(entorno, origen, manifiesto.archivos, configuracion.preparar);
+    compilado = await compilar(entorno, origen, manifiesto.archivos, configuracion);
     const vista = await observar(taller, compilado, carpeta, configuracion, null);
     const rellena = await observar(taller, compilado, carpeta, configuracion, vista);
     const instantes = componerInstantes(vista, rellena, maquina);

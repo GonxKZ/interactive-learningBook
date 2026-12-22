@@ -231,6 +231,79 @@ describe.skipIf(!disponible)('grabar una ejecución', () => {
     PACIENCIA,
   );
 
+  describe.skipIf(!hay('rustc', '--version'))('en Rust', () => {
+    const enRust: Partial<ConfiguracionDeEjecucion> = {
+      lenguaje: 'rust',
+      preparar: 'rustc --edition 2024 -g prueba.rs',
+    };
+
+    it(
+      'lo que se mueve deja de valer, y el bloque cambia de dueño',
+      async () => {
+        const codigo = [
+          'fn main() {',
+          '    let saludo = String::from("hola");',
+          '    let otro = saludo;',
+          '    let vista = &otro;',
+          '    println!("{vista}");',
+          '    drop(otro);',
+          '    println!("fin");',
+          '}',
+        ].join('\n');
+        expect(await grabar('duenos', 'prueba.rs', codigo, enRust)).toMatchObject({ clase: 'guardado' });
+        const grabada = await leer('duenos');
+        expect(lineas(grabada)).toEqual([2, 3, 4, 5, 6, 7, 8]);
+        expect(enLaLinea(grabada, 3, 'marco-1/saludo:2')).toMatchObject({ estado: 'vivo', tipo: 'String' });
+        expect(enLaLinea(grabada, 3, 'marco-1/saludo:2.ptr')).toMatchObject({ apuntaA: 'bloque-1' });
+        expect(enLaLinea(grabada, 4, 'marco-1/saludo:2')).toMatchObject({ estado: 'movido', partes: [] });
+        expect(enLaLinea(grabada, 4, 'marco-1/otro:3.ptr')).toMatchObject({ apuntaA: 'bloque-1' });
+        expect(enLaLinea(grabada, 5, 'marco-1/vista:4')).toMatchObject({
+          tipo: '&String',
+          apuntaA: 'marco-1/otro:3',
+        });
+        expect(enLaLinea(grabada, 7, 'marco-1/otro:3')).toMatchObject({ estado: 'movido' });
+        expect(grabada.instantes.at(-1)?.dinamica).toMatchObject([{ id: 'bloque-1', estado: 'liberado' }]);
+      },
+      PACIENCIA,
+    );
+
+    it(
+      'un Vec enseña los elementos que tiene y no los que le caben, y un enum su variante',
+      async () => {
+        const codigo = [
+          'enum Turno {',
+          '    Libre,',
+          '    De(i32),',
+          '}',
+          'fn main() {',
+          '    let mut notas = Vec::with_capacity(3);',
+          '    notas.push(7);',
+          '    let turno = Turno::De(4);',
+          '    let nadie = Turno::Libre;',
+          '    if let (Turno::De(n), Turno::Libre) = (&turno, &nadie) {',
+          '        println!("{} {n}", notas[0]);',
+          '    }',
+          '}',
+        ].join('\n');
+        expect(await grabar('elementos', 'prueba.rs', codigo, enRust)).toMatchObject({ clase: 'guardado' });
+        const grabada = await leer('elementos');
+        expect(enLaLinea(grabada, 8, 'marco-1/notas:6.len')).toMatchObject({ valor: '1' });
+        expect(enLaLinea(grabada, 8, 'bloque-1/0[0]')).toMatchObject({ valor: '7', estado: 'vivo' });
+        expect(enLaLinea(grabada, 8, 'bloque-1/0[1]')).toMatchObject({
+          valor: '',
+          estado: 'sin-inicializar',
+        });
+        expect(enLaLinea(grabada, 10, 'marco-1/turno:8')).toMatchObject({ valor: 'Turno::De' });
+        expect(enLaLinea(grabada, 10, 'marco-1/turno:8.0')).toMatchObject({ valor: '4' });
+        expect(enLaLinea(grabada, 10, 'marco-1/nadie:9')).toMatchObject({
+          valor: 'Turno::Libre',
+          partes: [],
+        });
+      },
+      PACIENCIA,
+    );
+  });
+
   it(
     'si el autor dice cuántos instantes quiere, se corta ahí y lo cuenta',
     async () => {

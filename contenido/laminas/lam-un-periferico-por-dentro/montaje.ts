@@ -87,14 +87,14 @@ const CHIP: V3 = [-8, CARA, 0];
 const RESINA = { lado: 10, alto: 0.65 } as const;
 const SILICIO_Y = CARA + 0.1 + RESINA.alto;
 const TARJETAS_Y = SILICIO_Y + 0.3;
-const LUZ_X = 11;
+const LUZ_X = 11.5;
 /** Séptima pata del lado derecho, contando desde quien mira. */
 const PATA_Z = 3.75 - 6 * 0.5;
 
 const TURNOS = { capsula: 0, etapas: 0.25, tarjetas: 0.5, silicio: 0.75, pata: 1 } as const;
 
 const FIJOS: readonly Solido[] = [
-  { id: 'placa', forma: 'caja', en: [0, 0, 0], mide: [36, CARA, 18], material: 'laca' },
+  { id: 'placa', forma: 'caja', en: [0, 0, 0], mide: [30, CARA, 14], material: 'laca' },
   {
     id: 'resina-de-abajo',
     forma: 'caja',
@@ -109,7 +109,7 @@ const FIJOS: readonly Solido[] = [
     mide: [RESINA.lado, RESINA.alto, RESINA.lado],
     material: 'resina',
     tono: 0.15,
-    aparte: [0, 17, 0],
+    aparte: [0, 14, 0],
     turno: TURNOS.capsula,
     impresos: [{ texto: 'STM32F100', en: [0, 0], cuerpo: 1.1, tinta: 'claro', letra: 'codigo' }],
   },
@@ -119,7 +119,7 @@ const FIJOS: readonly Solido[] = [
     en: [CHIP[0], SILICIO_Y, 0],
     mide: [7, 0.3, 7],
     material: 'silicio',
-    aparte: [0, 3, 0],
+    aparte: [0, 1.8, 0],
     turno: TURNOS.silicio,
   },
   // Las 64 patas, 16 por lado. La PC8 se dibuja aparte y su hueco se deja libre.
@@ -165,10 +165,10 @@ interface Tarjeta {
 }
 
 const TARJETAS: readonly Tarjeta[] = [
-  { pieza: 'procesador', rotulo: 'Procesador', en: [-2.1, -2.1], mide: [2.4, 2.4], sube: 11 },
-  { pieza: 'decodificador', rotulo: 'Decodificador', en: [0.7, -2.4], mide: [2.4, 1.4], sube: 11 },
-  { pieza: 'rcc', rotulo: 'RCC', en: [-2.1, 2.1], mide: [2.4, 2.2], sube: 7.5 },
-  { pieza: 'puerto-c', rotulo: 'Puerto C', en: [0.9, 1.3], mide: [2.7, 3.6], sube: 7.5 },
+  { pieza: 'procesador', rotulo: 'Procesador', en: [-2.1, -2.1], mide: [2.4, 2.4], sube: 7.4 },
+  { pieza: 'decodificador', rotulo: 'Decodificador', en: [0.7, -2.4], mide: [2.4, 1.4], sube: 7.4 },
+  { pieza: 'rcc', rotulo: 'RCC', en: [-2.1, 2.1], mide: [2.4, 2.2], sube: 4.6 },
+  { pieza: 'puerto-c', rotulo: 'Puerto C', en: [0.85, 1.3], mide: [3.1, 2.4], sube: 4.6 },
 ];
 
 const tarjetas: readonly Solido[] = TARJETAS.map(
@@ -181,7 +181,7 @@ const tarjetas: readonly Solido[] = TARJETAS.map(
     material: 'carton',
     aparte: [0, sube, 0],
     turno: TURNOS.tarjetas,
-    impresos: [{ texto: rotulo, en: [0, -fondo / 2 + 0.3], cuerpo: 0.3 }],
+    impresos: [{ texto: rotulo, en: [0, -fondo / 2 + 0.3], cuerpo: 0.24 }],
   }),
 );
 
@@ -212,7 +212,7 @@ function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
   const luz = luce(estado) ? 1 : 0;
   const { direccion, dato } = estado.acceso ?? { direccion: 0, dato: 0 };
   const alto = TARJETAS_Y + 0.02;
-  const delBus = { aparte: [0, 9.2, 0], turno: TURNOS.tarjetas } as const;
+  const delBus = { aparte: [0, 5.9, 0], turno: TURNOS.tarjetas } as const;
   return [
     ...FIJOS,
     ...tarjetas,
@@ -247,7 +247,7 @@ function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
         paso: 0.07,
         mide: [0.058, 0.04, 0.34],
       }),
-      aparte: [0, 7.5, 0],
+      aparte: [0, 4.6, 0],
       turno: TURNOS.tarjetas,
     },
     {
@@ -257,10 +257,10 @@ function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
       en: [CHIP[0] - 1, TARJETAS_Y + 0.13, 2.6],
       hasta: [CHIP[0] - 0.4, TARJETAS_Y + 0.13, 2.6],
       radio: 0.05,
-      arco: 0.25,
+      arco: 0.1,
       material: 'papel',
       luz: estado.conReloj ? 1 : 0,
-      aparte: [0, 7.5, 0],
+      aparte: [0, 4.6, 0],
       turno: TURNOS.tarjetas,
     },
     {
@@ -271,7 +271,7 @@ function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
       mide: [0.5, 0.08, 0.5],
       material: 'electrodo',
       luz,
-      aparte: [2.6, 5.2, 0],
+      aparte: [1.6, 3, 0],
       turno: TURNOS.etapas,
     },
     {
@@ -282,7 +282,7 @@ function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
       mide: [0.5, 0.08, 0.35],
       material: 'electrodo',
       tono: -0.3,
-      aparte: [2.6, 5.2, 1.2],
+      aparte: [1.6, 3, 1.2],
       turno: TURNOS.etapas,
     },
     {
@@ -336,8 +336,9 @@ function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
       en: [LUZ_X, CARA + 0.4, PATA_Z],
       mide: [1.5, 0.45, 1.1],
       material: 'vidrio',
+      tono: 0.6,
       luz,
-      aparte: [0, 3, 0],
+      aparte: [0, 2, 0],
       turno: TURNOS.pata,
     },
   ];
@@ -372,8 +373,22 @@ const ORDEN = ['CRL', 'CRH', 'ODR', 'BSRR', 'BRR', 'IDR', 'LCKR'] as const;
 
 const xDelBit = (bit: number): number => (15.5 - bit) * CASILLA;
 const zDeLaFila = (fila: number): number => (fila - 3) * FILA;
-const aparteDe = (rotulo: string, fila: number) => ({
-  aparte: [0, 4 + (6 - fila) * 6, 0] as const,
+/**
+ * Cuánto sube cada tira. ODR, BSRR y BRR acaban a la misma altura, porque sus hilos las unen: escribir en las dos
+ * últimas es otra manera de cambiar la primera.
+ */
+const ALTURAS: Readonly<Record<string, number>> = {
+  CRL: 30,
+  CRH: 25,
+  IDR: 19,
+  ODR: 12,
+  BSRR: 12,
+  BRR: 12,
+  LCKR: 4,
+};
+const JUNTO_A_ODR: V3 = [0, 12, 0];
+const aparteDe = (rotulo: string) => ({
+  aparte: [0, ALTURAS[rotulo] ?? 0, 0] as const,
   turno: ORDEN.findIndex((nombre) => nombre === rotulo) / (ORDEN.length + 1),
 });
 
@@ -408,7 +423,7 @@ const BASES: readonly Solido[] = TIRAS.map(({ pieza, rotulo, desplazamiento }, f
   en: [-6, 1, zDeLaFila(fila)],
   mide: [86, 0.8, 8],
   material: 'carton',
-  ...aparteDe(rotulo, fila),
+  ...aparteDe(rotulo),
   impresos: [
     { texto: rotulo, en: [-37.5, -1.2], cuerpo: 3, letra: 'codigo' },
     { texto: enHexadecimal(desplazamiento), en: [-37.5, 2.2], cuerpo: 2, letra: 'codigo' },
@@ -427,6 +442,8 @@ function hiloEntre(id: string, pieza: string, deFila: number, aFila: number, luz
     arco: 3,
     material: 'papel',
     luz,
+    aparte: JUNTO_A_ODR,
+    turno: aparteDe(pieza.toUpperCase()).turno,
   };
 }
 
@@ -446,7 +463,7 @@ function dentroDelPuerto(estado: EstadoDelPuerto): Montaje {
       mide: [6, 1.2, 8],
       material: 'silicio',
       luz: conduce ? 1 : 0,
-      aparte: [10, 6, 0],
+      aparte: [0, 7, 0],
       ...ultimo,
     },
     {
@@ -456,7 +473,7 @@ function dentroDelPuerto(estado: EstadoDelPuerto): Montaje {
       en: [ETAPA_X, 2.4, z],
       mide: [7, 0.9, 2.4],
       material: 'electrodo',
-      aparte: [10, 12, 0],
+      aparte: JUNTO_A_ODR,
       ...ultimo,
     },
   ];
@@ -479,7 +496,7 @@ function dentroDelPuerto(estado: EstadoDelPuerto): Montaje {
           paso: CASILLA,
           mide: [CASILLA * 0.84, 0.7, 5.2],
         }),
-        ...aparteDe(rotulo, fila),
+        ...aparteDe(rotulo),
       })),
       hiloEntre('hilo-de-bsrr', 'bsrr', 4, 3, conBit(estado.bsrr, PATA) ? 1 : 0),
       hiloEntre('hilo-de-brr', 'brr', 5, 3, conBit(estado.brr, PATA) ? 1 : 0),
@@ -493,7 +510,7 @@ function dentroDelPuerto(estado: EstadoDelPuerto): Montaje {
         mide: [1.2, 0.8, 40],
         material: 'cobre',
         luz: salida && alta ? 1 : 0,
-        aparte: [16, 6, 0],
+        aparte: [0, 7, 0],
         ...ultimo,
       },
       {
@@ -504,7 +521,7 @@ function dentroDelPuerto(estado: EstadoDelPuerto): Montaje {
         mide: [5, 1.4, 5],
         material: 'silicio',
         tono: 0.2,
-        aparte: [10, 3, 0],
+        aparte: [0, 7, 0],
         ...ultimo,
       },
       {
@@ -517,6 +534,8 @@ function dentroDelPuerto(estado: EstadoDelPuerto): Montaje {
         arco: 6,
         material: 'papel',
         luz: alta ? 1 : 0,
+        aparte: JUNTO_A_ODR,
+        turno: aparteDe('ODR').turno,
       },
     ],
   };
@@ -524,11 +543,11 @@ function dentroDelPuerto(estado: EstadoDelPuerto): Montaje {
 
 export const montaje = (estado: EstadoDelPuerto): Montaje => ({
   metros: 1e-3,
-  pose: { mira: [0, 1, 0], distancia: 52, grados: -24, altura: 38 },
+  pose: { mira: [0, 5, 0], distancia: 54, grados: -24, altura: 36 },
   solidos: enLaPlaca(estado),
   dentro: {
     pieza: 'puerto-c',
-    en: [CHIP[0] + 0.9, TARJETAS_Y + 0.11, 1.3],
+    en: [CHIP[0] + 0.7, TARJETAS_Y + 0.11, 1.45],
     montaje: dentroDelPuerto(estado),
   },
 });

@@ -11,6 +11,7 @@ const lamina: Lamina = {
     'Dibuja por dentro una sola pata, la 8. Las otras quince del puerto son iguales.',
     'No dibuja las resistencias internas que tiran de una entrada hacia arriba o hacia abajo, ni las funciones alternativas con las que una pata pasa a manejarla otro periférico.',
     'El camino por dentro del bloque es un esquema, no el circuito de ST. Tampoco se ve que entre el procesador y el puerto hay un puente entre dos buses.',
+    'El tamaño del chip y de la placa, qué pata del encapsulado es la PC8 y dónde cae cada bloque en el silicio son ilustración. Ninguna de las fuentes citadas lo dice.',
   ],
   fuentes: [brown('p. 41 a 45, 57 y 61 a 67'), valvano('§6.2 y §6.3')],
   piezas: [

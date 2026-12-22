@@ -276,7 +276,7 @@ function notaDeNormal(tipo: TipoFlotante, bits: bigint): string {
   const deLado = (sentido: 1 | -1) => {
     const patron = vecino(bits, formato, sentido);
     const otro = patron === null ? null : decodificar(patron, formato);
-    return otro === null || otro.clase === 'infinito' ? null : otro;
+    return otro?.clase === 'infinito' ? null : otro;
   };
   const siguiente = deLado(1);
   if (siguiente === null) return `Es el mayor que cabe en ${tipo}. El siguiente patrón ya es infinito.`;

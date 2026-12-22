@@ -30,7 +30,7 @@ describe('el hueco hasta el siguiente', () => {
       const siguiente = vecino(bits, formato, 1);
       fc.pre(decodificar(bits, formato).clase === 'normal' && siguiente !== null);
       const { nota } = leerPatron('float16', { bits, anchura: 16 });
-      if (siguiente === null || decodificar(siguiente, formato).clase === 'infinito')
+      if (decodificar(siguiente, formato).clase === 'infinito')
         expect(nota).toContain('Es el mayor que cabe');
       else if (vecino(bits, formato, -1) === 0xfc00n) expect(nota).toContain('Es el menor que cabe');
       else

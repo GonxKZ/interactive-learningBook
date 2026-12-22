@@ -17,20 +17,25 @@ describe('antítesis de adorno', () => {
   const eliptica =
     'Una variable local desaparece al cerrar su bloque. El objeto que señalaba, no: sigue vivo.';
 
-  it('deja pasar una sola: puede ayudar a recordar algo', () => {
+  it('deja pasar una o dos: pueden ayudar a recordar algo', () => {
     calla(antitesisDeAdorno, [quiasmo, eliptica]);
+    expect(fragmentosDe(antitesisDeAdorno, quiasmo, eliptica)).toEqual([]);
   });
 
-  it('avisa de todas cuando hay dos o más en el mismo texto', () => {
-    const hallazgos = hallazgosDe(antitesisDeAdorno, quiasmo, eliptica);
+  it('avisa de todas cuando hay tres o más en el mismo texto', () => {
+    const hallazgos = hallazgosDe(antitesisDeAdorno, quiasmo, eliptica, 'El nombre, no.');
     expect(hallazgos.map(({ fragmento, mensaje }) => [fragmento, mensaje])).toEqual([
       [
         'una dirección sin objeto y un objeto sin dirección',
-        '«una dirección sin objeto y un objeto sin dirección» es una antítesis de adorno, y en este texto hay 2: una ayuda a recordar, varias suenan a eslogan.',
+        '«una dirección sin objeto y un objeto sin dirección» es una antítesis de adorno, y en este texto hay 3: una ayuda a recordar, varias suenan a eslogan.',
       ],
       [
         'El objeto que señalaba, no',
-        '«El objeto que señalaba, no» es una antítesis de adorno, y en este texto hay 2: una ayuda a recordar, varias suenan a eslogan.',
+        '«El objeto que señalaba, no» es una antítesis de adorno, y en este texto hay 3: una ayuda a recordar, varias suenan a eslogan.',
+      ],
+      [
+        'El nombre, no',
+        '«El nombre, no» es una antítesis de adorno, y en este texto hay 3: una ayuda a recordar, varias suenan a eslogan.',
       ],
     ]);
   });
@@ -40,13 +45,34 @@ describe('antítesis de adorno', () => {
       fragmentosDe(
         antitesisDeAdorno,
         'El objeto, no. Queda una dirección sin objeto y un objeto sin dirección.',
+        'El nombre, no.',
       ),
-    ).toEqual(['El objeto, no', 'una dirección sin objeto y un objeto sin dirección']);
+    ).toEqual(['El objeto, no', 'una dirección sin objeto y un objeto sin dirección', 'El nombre, no']);
   });
 
   it('no suma las de los campos de un archivo de datos, que no se leen seguidos', () => {
-    expect(fragmentosDe(antitesisDeAdorno, dato(quiasmo), dato(eliptica))).toEqual([]);
-    expect(fragmentosDe(antitesisDeAdorno, quiasmo, dato(eliptica))).toHaveLength(2);
+    expect(fragmentosDe(antitesisDeAdorno, dato(quiasmo), dato(eliptica), dato(eliptica))).toEqual([]);
+    expect(fragmentosDe(antitesisDeAdorno, quiasmo, dato(eliptica), dato(eliptica))).toHaveLength(3);
+  });
+
+  it('en un texto largo no se oyen si no pasan de una cada dos mil palabras', () => {
+    const tres = [quiasmo, eliptica, 'El nombre, no.'];
+    const palabrasDe = (textos: readonly string[]): number => textos.join(' ').split(/\s+/u).length;
+    const relleno = (total: number): string => Array<string>(total).fill('pala').join(' ');
+    expect(fragmentosDe(antitesisDeAdorno, ...tres, relleno(5999 - palabrasDe(tres)))).toHaveLength(3);
+    expect(fragmentosDe(antitesisDeAdorno, ...tres, relleno(6000 - palabrasDe(tres)))).toEqual([]);
+  });
+
+  it('decir a quién le toca no es un adorno', () => {
+    expect(
+      fragmentosDe(
+        antitesisDeAdorno,
+        'El que lee espera. El que escribe, no.',
+        'Quien llama, no.',
+        'Los que esperan, no.',
+        'La que falta, no.',
+      ),
+    ).toEqual([]);
   });
 
   it('no confunde un quiasmo ni una antítesis con frases que solo se les parecen', () => {
@@ -55,12 +81,17 @@ describe('antítesis de adorno', () => {
         antitesisDeAdorno,
         quiasmo,
         eliptica,
+        'El nombre, no.',
         'Una dirección sin objeto y un objeto con dirección.',
         'Un archivo de texto y otro de datos.',
         '¿Funciona? No.',
         '¿Lo libera? Si el puntero es nulo, no.',
       ),
-    ).toEqual(['una dirección sin objeto y un objeto sin dirección', 'El objeto que señalaba, no']);
+    ).toEqual([
+      'una dirección sin objeto y un objeto sin dirección',
+      'El objeto que señalaba, no',
+      'El nombre, no',
+    ]);
   });
 });
 
@@ -112,7 +143,7 @@ describe('gerundio como adjetivo o como nombre', () => {
 
 describe('muletillas de énfasis', () => {
   it('deja pasar una o dos', () => {
-    calla(muletillaDeEnfasis, ['Ese nombre vale en ese trozo y nada más. Y no hay ni un solo error.']);
+    calla(muletillaDeEnfasis, ['Ese nombre vale en ese trozo y a ningún otro. Y no hay ni un solo error.']);
   });
 
   it('avisa de todas cuando hay tres o más en el mismo texto', () => {
@@ -120,13 +151,13 @@ describe('muletillas de énfasis', () => {
       muletillaDeEnfasis,
       'Vale en ese trozo y a ningún otro.',
       'Funciona para cualquier nombre de cualquier archivo, sin un solo cambio.',
-      dato('Lo usa esa función y nada más.'),
+      dato('Lo usa esa función y a nadie más.'),
     );
     expect(hallazgos.map(({ fragmento }) => fragmento)).toEqual([
       'y a ningún otro',
       'cualquier nombre de cualquier',
       'sin un solo',
-      'y nada más',
+      'y a nadie más',
     ]);
     expect(hallazgos[0]?.mensaje).toBe(
       '«y a ningún otro»: hay 4 muletillas de énfasis en este texto. Una vale; varias se oyen.',
@@ -134,13 +165,12 @@ describe('muletillas de énfasis', () => {
   });
 
   it('no suma las de los campos de un archivo de datos, que no se leen seguidos', () => {
-    const campo = dato('Lo usa esa función y nada más.');
+    const campo = dato('Vale en ese trozo y a ningún otro.');
     expect(fragmentosDe(muletillaDeEnfasis, campo, campo, campo)).toEqual([]);
   });
 
   it('conoce todas las hechuras, y con tres ya avisa', () => {
     for (const muletilla of [
-      'y nada más',
       'y a ningún otro',
       'y a ninguna otra',
       'y a nadie más',
@@ -161,8 +191,20 @@ describe('muletillas de énfasis', () => {
   });
 
   it('no suma las de los títulos ni las de los rótulos', () => {
-    const texto = 'Vale en ese trozo y nada más.';
+    const texto = 'Vale en ese trozo y a ningún otro.';
     expect(fragmentosDe(muletillaDeEnfasis, texto, texto, titulo(2, texto), rotulo(texto))).toEqual([]);
+  });
+
+  it('«y nada más» casi siempre es lo que se quiere decir', () => {
+    const texto = 'El código en C hace eso y nada más.';
+    expect(fragmentosDe(muletillaDeEnfasis, texto, texto, texto)).toEqual([]);
+  });
+
+  it('en un texto largo no se oyen si no pasan de una cada dos mil palabras', () => {
+    const tres = 'Uno sin un solo dos. '.repeat(3);
+    const relleno = (total: number): string => Array<string>(total).fill('pala').join(' ');
+    expect(fragmentosDe(muletillaDeEnfasis, tres, relleno(5984))).toHaveLength(3);
+    expect(fragmentosDe(muletillaDeEnfasis, tres, relleno(5985))).toEqual([]);
   });
 
   it('no confunde los usos que no enfatizan', () => {

@@ -6,20 +6,26 @@
 import { citar, coincidencias, reglaPorBloque, seLeeDeCorrido } from './buscar.ts';
 import type { ClaseDeBloque } from './documento.ts';
 import { expresion } from './expresiones.ts';
+import { palabras } from './frases.ts';
 import type { Tramo } from './lectura.ts';
-import type { BloqueLeido, Marca, Regla } from './regla.ts';
+import type { BloqueLeido, Regla } from './regla.ts';
 
 const CON_PROSA: readonly ClaseDeBloque[] = ['parrafo', 'elemento', 'dato', 'celda'];
 
-/** Lo que se encuentra en los bloques con prosa de un texto que se lee de corrido. */
-function enElDocumento(
+const MINIMO = 3;
+/** Dos en un capítulo no se oyen; una cada dos mil palabras, sí. */
+const UNA_CADA = 2000;
+
+/** Lo que se repite tanto que se oye, en los bloques con prosa de un texto que se lee de corrido. */
+function repetidas(
   bloques: readonly BloqueLeido[],
   buscar: (bloque: BloqueLeido) => readonly Tramo[],
 ): { readonly bloque: BloqueLeido; readonly tramo: Tramo }[] {
   if (!seLeeDeCorrido(bloques)) return [];
-  return bloques
-    .filter((bloque) => CON_PROSA.includes(bloque.bloque.clase))
-    .flatMap((bloque) => buscar(bloque).map((tramo) => ({ bloque, tramo })));
+  const conProsa = bloques.filter((bloque) => CON_PROSA.includes(bloque.bloque.clase));
+  const encontradas = conProsa.flatMap((bloque) => buscar(bloque).map((tramo) => ({ bloque, tramo })));
+  const largo = conProsa.reduce((suma, { original }) => suma + palabras(original).length, 0);
+  return encontradas.length >= MINIMO && encontradas.length * UNA_CADA > largo ? encontradas : [];
 }
 
 const ARTICULO = '(?:(?:un|una|el|la|los|las)\\s+)?';
@@ -28,33 +34,32 @@ const QUIASMO = new RegExp(
   `(?<![\\p{L}\\p{N}])${ARTICULO}(\\p{L}{3,})\\s+(sin|con|de|para|por|en)\\s+${ARTICULO}(\\p{L}{3,})\\s+y\\s+${ARTICULO}\\3\\s+\\2\\s+${ARTICULO}\\1(?![\\p{L}\\p{N}])`,
   'giu',
 );
-/** «El objeto que señalaba, no.»: la segunda mitad de una antítesis que se calla la primera. */
+/**
+ * «El objeto que señalaba, no.»: la segunda mitad de una antítesis que se calla la primera. «El que
+ * escribe, no» dice a quién le toca, y no es un adorno.
+ */
 const ELIPTICA =
-  /(?<=^|[.;:!?]\s+)(?!(?:si|cuando|porque|aunque|mientras|como)\s)[^.;:!?¿¡,]{3,80},\s+no(?=\s*[.:;])/giu;
-const MINIMO_DE_ANTITESIS = 2;
+  /(?<=^|[.;:!?]\s+)(?!(?:si|cuando|porque|aunque|mientras|como|quien|quienes|(?:el|la|los|las)\s+que)\s)[^.;:!?¿¡,]{3,80},\s+no(?=\s*[.:;])/giu;
 
 export const antitesisDeAdorno: Regla = {
   id: 'antitesis-de-adorno',
   gravedad: 'aviso',
   familia: 'construcciones',
   detecta:
-    'Dos o más antítesis de adorno en el mismo texto: el quiasmo («una dirección sin objeto y un objeto sin dirección») y la que se calla la mitad («El objeto que señalaba, no»).',
+    'Tres o más antítesis de adorno en el mismo texto, si pasan de una cada dos mil palabras: el quiasmo («una dirección sin objeto y un objeto sin dirección») y la que se calla la mitad («El objeto que señalaba, no»).',
   porQue:
     'Una en un capítulo puede ayudar a recordar algo. Si salen al final de cada apartado, suenan a eslogan.',
   arreglo:
     'Quédate con la que más ayude a recordar y cuenta las demás en una frase normal, con su porqué: «el objeto sigue vivo aunque la variable haya desaparecido».',
-  buscar: (bloques) => {
-    const encontradas = enElDocumento(bloques, (bloque) => [
+  buscar: (bloques) =>
+    repetidas(bloques, (bloque) => [
       ...coincidencias(QUIASMO, bloque.voz),
       ...coincidencias(ELIPTICA, bloque.voz),
-    ]);
-    if (encontradas.length < MINIMO_DE_ANTITESIS) return [];
-    return encontradas.map(({ bloque, tramo }) => ({
+    ]).map(({ bloque, tramo }, _, todas) => ({
       bloque,
       ...tramo,
-      mensaje: `«${citar(bloque, tramo)}» es una antítesis de adorno, y en este texto hay ${String(encontradas.length)}: una ayuda a recordar, varias suenan a eslogan.`,
-    }));
-  },
+      mensaje: `«${citar(bloque, tramo)}» es una antítesis de adorno, y en este texto hay ${String(todas.length)}: una ayuda a recordar, varias suenan a eslogan.`,
+    })),
 };
 
 /** Palabras que acaban como un gerundio y no lo son. */
@@ -103,35 +108,33 @@ export const gerundioComoAdjetivo: Regla = reglaPorBloque(
   CON_PROSA,
 );
 
+/** «Y nada más» no está: casi siempre dice justo eso, como en «el código en C hace eso y nada más». */
 const MULETILLAS = expresion([
-  'y nada más',
   'y a ningún otro',
   'y a ninguna otra',
   'y a nadie más',
   '(ni|sin) (un solo|una sola)',
   'cualquier \\p{L}+( \\p{L}+)? de cualquier',
 ]);
-const MINIMO_DE_MULETILLAS = 3;
 
 export const muletillaDeEnfasis: Regla = {
   id: 'muletilla-de-enfasis',
   gravedad: 'aviso',
   familia: 'vocabulario',
   detecta:
-    'Tres o más muletillas de énfasis en el mismo texto: «y nada más», «y a ningún otro», «ni un solo», «sin un solo», «cualquier X de cualquier Y».',
+    'Tres o más muletillas de énfasis en el mismo texto, si pasan de una cada dos mil palabras: «y a ningún otro», «ni un solo», «sin un solo», «cualquier X de cualquier Y».',
   porQue:
     'Una vale para subrayar algo. Seis en un capítulo se oyen como un tic, y el subrayado deja de servir.',
   arreglo:
     'Quita las que no añaden nada: «vale en ese trozo» dice lo mismo que «vale en ese trozo y a ningún otro». Deja la que de verdad corrige una idea del lector.',
-  buscar: (bloques) => {
-    const encontradas = enElDocumento(bloques, (bloque) => coincidencias(MULETILLAS, bloque.voz));
-    if (encontradas.length < MINIMO_DE_MULETILLAS) return [];
-    return encontradas.map(({ bloque, tramo }): Marca => ({
-      bloque,
-      ...tramo,
-      mensaje: `«${citar(bloque, tramo)}»: hay ${String(encontradas.length)} muletillas de énfasis en este texto. Una vale; varias se oyen.`,
-    }));
-  },
+  buscar: (bloques) =>
+    repetidas(bloques, (bloque) => coincidencias(MULETILLAS, bloque.voz)).map(
+      ({ bloque, tramo }, _, todas) => ({
+        bloque,
+        ...tramo,
+        mensaje: `«${citar(bloque, tramo)}»: hay ${String(todas.length)} muletillas de énfasis en este texto. Una vale; varias se oyen.`,
+      }),
+    ),
 };
 
 export const FIGURAS: readonly Regla[] = [antitesisDeAdorno, gerundioComoAdjetivo, muletillaDeEnfasis];

@@ -62,12 +62,11 @@ describe('las reglas de las tablas', () => {
       const { datos } = estado;
       const { tabla } = datos.cabecera;
       const libres = rango(0, 16).filter((una) => claveEn(datos.memoria, tabla, una) === null);
-      const cambios = Object.fromEntries(
-        libres.flatMap((una, orden) => [
-          [direccionDeCasilla(tabla, una), 1000 + orden],
-          ...(tabla.control === null ? [] : [[tabla.control + una, etiquetaDe(datos.forma, 1000 + orden)]]),
-        ]),
-      );
+      const cambios: Record<number, number> = {};
+      for (const [orden, una] of libres.entries()) {
+        cambios[direccionDeCasilla(tabla, una)] = 1000 + orden;
+        if (tabla.control !== null) cambios[tabla.control + una] = etiquetaDe(datos.forma, 1000 + orden);
+      }
       expect(rotas(con(estado, { cambios }))).toContain(SITIO);
     },
   );

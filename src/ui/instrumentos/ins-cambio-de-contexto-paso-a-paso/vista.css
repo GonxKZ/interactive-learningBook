@@ -6,21 +6,22 @@
    */
   .cdc {
     --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
-    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.1em;
+    max-block-size: var(--alto-de-dibujo, none);
     font-size: min(4.2cqi, clamp(0.5625rem, 0.38rem + 1.35cqi, 0.9375rem));
     line-height: 1.2;
     font-family: var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
   }
 
-  .cdc-lamina {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.1em;
+  .cdc-sitio {
+    position: relative;
   }
 
   /* Lo de antes tapa a lo nuevo hasta que llega el último registro. Con el paso acabado no se ve nunca. */
-  .cdc-lamina--antes {
+  .cdc-antes {
     position: absolute;
     inset: 0;
     background: var(--papel-elevado);
@@ -88,7 +89,7 @@
     --patillas: var(--tinta-secundaria) 0 0.3em, transparent 0.3em 0.85em;
     position: relative;
     z-index: 0;
-    margin: 0.45em;
+    margin: 0.5em;
     display: grid;
     gap: 0.4em;
     align-content: start;
@@ -291,13 +292,10 @@
 
   @container vista (min-width: 26rem) {
     .cdc {
-      font-size: min(2.3cqi, 0.9375rem);
-    }
-
-    .cdc-lamina {
       grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
       gap: 1em;
       align-items: start;
+      font-size: min(2.3cqi, 0.9375rem);
     }
 
     .cdc-de {
@@ -311,19 +309,30 @@
   }
 
   /* Con la letra al doble, la memoria va al lado y se pasa con el dedo. */
+
   @container vista (max-width: 12rem) {
-    .cdc-lamina {
+    .cdc {
       grid-template-columns: 94% 94%;
       align-items: start;
-      overflow-x: auto;
       scroll-snap-type: x proximity;
-      scrollbar-width: thin;
     }
 
-    .cdc-lamina > * {
-      max-block-size: var(--alto-de-dibujo, none);
-      overflow-y: auto;
+    .cdc > * {
       scroll-snap-align: start;
+    }
+  }
+
+  @media (max-height: 40rem) {
+    @container vista (max-width: 26rem) {
+      .cdc {
+        grid-template-columns: 94% 94%;
+        align-items: start;
+        scroll-snap-type: x proximity;
+      }
+
+      .cdc > * {
+        scroll-snap-align: start;
+      }
     }
   }
 }

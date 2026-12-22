@@ -214,25 +214,21 @@ function Planificador({ estado, mudanza, pieza }: ParaDibujar & { readonly mudan
   );
 }
 
-function Lamina({
+/** La carpeta de cada proceso y, la última, la del planificador. */
+const Memoria = ({
   estado,
   mudanza,
   pieza,
 }: ParaDibujar & {
   readonly mudanza: Mudanza | null;
-}) {
-  return (
-    <>
-      <Procesador estado={estado} pieza={pieza} />
-      <div className="cdc-memoria">
-        {estado.procesos.map((proceso) => (
-          <UnProceso key={proceso.pid} estado={estado} proceso={proceso} mudanza={mudanza} pieza={pieza} />
-        ))}
-        <Planificador estado={estado} mudanza={mudanza} pieza={pieza} />
-      </div>
-    </>
-  );
-}
+}) => (
+  <div className="cdc-memoria">
+    {estado.procesos.map((proceso) => (
+      <UnProceso key={proceso.pid} estado={estado} proceso={proceso} mudanza={mudanza} pieza={pieza} />
+    ))}
+    <Planificador estado={estado} mudanza={mudanza} pieza={pieza} />
+  </div>
+);
 
 /** Cuándo se da el cambio: al llegar el último registro o, si no se muda ninguno, a la mitad del paso. */
 const AL_LLEGAR = 0.95;
@@ -240,20 +236,29 @@ const A_MEDIAS = 0.5;
 
 function Vista({ estado, anterior, paso, medio, pieza }: Props) {
   const mudanza = mudanzaDe(anterior, estado);
+  // Mientras los registros van de camino, cada sitio sigue teniendo lo suyo.
+  const deAntes = medio === 'pantalla' ? anterior : null;
   return (
     <div
-      className="cdc"
+      className="cdc banco__desliza"
       style={con({ '--este-paso': paso, '--hasta': mudanza === null ? A_MEDIAS : AL_LLEGAR })}
     >
-      <div className="cdc-lamina">
-        <Lamina estado={estado} mudanza={mudanza} pieza={pieza} />
+      <div className="cdc-sitio">
+        <Procesador estado={estado} pieza={pieza} />
+        {deAntes !== null && (
+          <div className="cdc-antes" aria-hidden>
+            <Procesador estado={deAntes} pieza={INERTE} />
+          </div>
+        )}
       </div>
-      {/* Mientras los registros van de camino, cada sitio sigue teniendo lo suyo. */}
-      {anterior !== null && medio === 'pantalla' && (
-        <div className="cdc-lamina cdc-lamina--antes" aria-hidden>
-          <Lamina estado={anterior} mudanza={mudanza} pieza={INERTE} />
-        </div>
-      )}
+      <div className="cdc-sitio">
+        <Memoria estado={estado} mudanza={mudanza} pieza={pieza} />
+        {deAntes !== null && (
+          <div className="cdc-antes" aria-hidden>
+            <Memoria estado={deAntes} mudanza={mudanza} pieza={INERTE} />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

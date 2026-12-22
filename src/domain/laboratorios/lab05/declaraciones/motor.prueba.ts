@@ -28,6 +28,17 @@ describe('los invariantes de la mesa', () => {
     }
   });
 
+  it('un estado de otra actividad no rompe los de esta', () => {
+    expect(rotos({ actividad: 'quitar', lenguaje: 'cpp', texto, probadas: [] })).toEqual([]);
+    expect(rotos({ actividad: 'asignar', lenguaje: 'cpp', texto, probados: [] })).toEqual([]);
+  });
+
+  it('no se leen más capas de las que hay', () => {
+    expect(
+      rotos({ actividad: 'leer', lenguaje: 'cpp', texto: '', recetas: false, leidas: ['nombre'] }),
+    ).toEqual([HACIA_FUERA]);
+  });
+
   it('las capas se leen del nombre hacia fuera, sin repetir y sin inventar', () => {
     let estado = motor.iniciar({ actividad: 'leer', lenguaje: 'cpp', texto, recetas: false });
     for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {

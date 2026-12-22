@@ -1,0 +1,46 @@
+{
+  "id": "isa-y-microarquitectura/medir-bash",
+  "huella": "33ffadae0b68e8e846e55a30825b0d3f08b82c5d2b6cd530c882f0874ff89356",
+  "huellas": {
+    "manifiesto": "21f65a8f23ade22974c2e6f5ca8463b7e2551779e0553b47dba0d471cec85990",
+    "archivos": [
+      {
+        "nombre": "contar.py",
+        "huella": "91808147389d9bd8ce41c2ea80059451d51670baf36b3aef69f1fd32aa1c14b7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:53:02.637Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "version",
+      "orden": "bash --version | head -n 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)\n",
+      "errores": ""
+    },
+    {
+      "id": "longitudes",
+      "orden": "python3 contar.py /usr/bin/bash longitudes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "251204 instrucciones\n 1 bytes  11406   4.5 %\n 2 bytes  42918  17.1 %\n 3 bytes  56190  22.4 %\n 4 bytes  36104  14.4 %\n 5 bytes  40680  16.2 %\n 6 bytes  27969  11.1 %\n 7 bytes  25590  10.2 %\n 8 bytes   2814   1.1 %\n 9 bytes   1775   0.7 %\n10 bytes   3170   1.3 %\n11 bytes   2587   1.0 %\n12 bytes      1   0.0 %\n",
+      "errores": ""
+    },
+    {
+      "id": "nombres",
+      "orden": "python3 contar.py /usr/bin/bash nombres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "142 nombres distintos\n 1 mov      76604  van 30.5 %\n 2 call     19448  van 38.2 %\n 3 test     16947  van 45.0 %\n 4 je       16605  van 51.6 %\n 5 lea      12216  van 56.5 %\n 6 jmp      12022  van 61.2 %\n 7 cmp       9169  van 64.9 %\n 8 jne       9057  van 68.5 %\n 9 xor       7532  van 71.5 %\n10 pop       7060  van 74.3 %\n20 movslq    2007  van 89.0 %\n30 leave      868  van 94.3 %\n",
+      "errores": ""
+    }
+  ]
+}

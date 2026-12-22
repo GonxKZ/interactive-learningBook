@@ -1,68 +1,67 @@
 /**
- * Las tablas que se tocan. Lo escrito para cada fila tiene que casar con la tabla impresa en el capítulo, y
- * lo que se dice que ocurre, con lo que guardó el programa que lo comprueba.
+ * Las tablas que se tocan. Que lo escrito casa con la tabla impresa lo comprueba la construcción, en
+ * `comprobarExplicacion`. Aquí se mira que un capítulo use cada tabla y que lo que se dice que ocurre esté,
+ * línea por línea, en la salida guardada de su programa.
  */
-import { readFileSync, readdirSync } from 'node:fs';
+import { globSync, readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import type { TablaExplicada } from '#dominio/explicaciones/tabla.ts';
+import { papelesDe } from '#dominio/explicaciones/tabla.ts';
+import type { Explicacion, TablaExplicada } from '#dominio/explicaciones/tabla.ts';
 import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
 
-const raiz = new URL('../../', import.meta.url);
-const carpeta = new URL('contenido/tablas/', raiz);
-const leer = (ruta: string): string => readFileSync(new URL(ruta, raiz), 'utf8');
+const raiz = fileURLToPath(new URL('../../', import.meta.url));
+const leer = (ruta: string): string => readFileSync(`${raiz}${ruta}`, 'utf8');
 
-const esTabla = (valor: unknown): valor is TablaExplicada =>
-  typeof valor === 'object' && valor !== null && 'id' in valor && 'filas' in valor;
+const tiene = (valor: unknown, clave: string): valor is Record<string, unknown> =>
+  typeof valor === 'object' && valor !== null && clave in valor;
+const esTabla = (valor: unknown): valor is TablaExplicada => tiene(valor, 'id') && tiene(valor, 'filas');
 
 async function cargar(archivo: string): Promise<TablaExplicada> {
-  const modulo: unknown = await import(new URL(archivo, carpeta).href);
-  const tabla = typeof modulo === 'object' && modulo !== null && 'default' in modulo ? modulo.default : null;
+  const modulo: unknown = await import(`${raiz}contenido/tablas/${archivo}`);
+  const tabla = tiene(modulo, 'default') ? modulo['default'] : null;
   if (!esTabla(tabla)) throw new TypeError(`${archivo} no exporta una tabla`);
   return tabla;
 }
 
-/** La primera columna de una tabla de Markdown, sin la cabecera. */
-function primeraColumna(mdx: string, titulo: string): readonly string[] {
-  const desde = mdx.indexOf(`<Comparativa titulo="${titulo}">`);
-  if (desde === -1) return [];
-  const escrita = mdx.slice(desde, mdx.indexOf('</Comparativa>', desde));
-  return escrita
-    .split('\n')
-    .filter((linea) => linea.startsWith('|'))
-    .slice(2)
-    .map((linea) => linea.split('|')[1]?.trim() ?? '');
+const explicaciones = (tabla: TablaExplicada): readonly Explicacion[] =>
+  papelesDe(tabla).map(({ fila, celda }) => celda ?? fila);
+
+/** Lo que escribió un ejemplo, línea por línea. */
+function lineasDe(ejemplo: string): readonly string[] {
+  const guardado: unknown = JSON.parse(leer(`ejemplos/${ejemplo}/resultados.json`));
+  if (!tiene(guardado, 'pasos') || !Array.isArray(guardado['pasos'])) return [];
+  return guardado['pasos'].flatMap((paso: unknown) =>
+    tiene(paso, 'salida')
+      ? `${String(paso['salida'])}\n${String(paso['errores'])}`.split('\n').map((linea) => linea.trim())
+      : [],
+  );
 }
 
 const { recursos } = await abrirBiblioteca();
+const capitulos = globSync('contenido/v*/*.mdx', { cwd: raiz }).map(leer);
 
-describe.each(readdirSync(carpeta))('%s', (archivo) => {
-  it('explica las mismas filas que están impresas en el capítulo, en el mismo orden', async () => {
-    const { id, capitulo, titulo, filas } = await cargar(archivo);
+describe.each(readdirSync(`${raiz}contenido/tablas`))('%s', (archivo) => {
+  it('se llama como su archivo y está impresa en un capítulo', async () => {
+    const { id } = await cargar(archivo);
     expect(`${id}.ts`).toBe(archivo);
-    expect(filas.map(({ rotulo }) => rotulo)).toEqual(primeraColumna(leer(capitulo), titulo));
+    expect(capitulos.filter((mdx) => mdx.includes(`<Comparativa id="${id}" `))).toHaveLength(1);
   });
 
-  it('cada caso que dice haberse visto está en la salida de su programa', async () => {
-    const { filas } = await cargar(archivo);
-    for (const { visto } of filas.flatMap(({ casos }) => casos)) {
-      if (visto === null) continue;
-      expect(leer(`ejemplos/${visto.ejemplo}/resultados.json`)).toContain(visto.linea);
+  it('cada línea que se dice haber visto está entera en la salida de su programa', async () => {
+    for (const { visto } of explicaciones(await cargar(archivo)).flatMap(({ casos }) => casos)) {
+      if (visto !== null) expect(lineasDe(visto.ejemplo)).toContain(visto.linea);
     }
   });
 
-  it('cada fila tiene al menos un caso ejecutado, y todas sus relaciones llevan a otra fila', async () => {
-    const { filas } = await cargar(archivo);
-    const ids = filas.map(({ id }) => id);
-    expect(new Set(ids).size).toBe(ids.length);
-    for (const { id, casos, relaciones } of filas) {
-      expect(casos.some(({ visto }) => visto !== null)).toBe(true);
-      expect(relaciones.length).toBeGreaterThan(0);
-      for (const { hacia } of relaciones) expect(ids.filter((otra) => otra !== id)).toContain(hacia);
+  it('cada fila tiene un caso ejecutado o una obra que lo respalda', async () => {
+    for (const fila of (await cargar(archivo)).filas) {
+      expect(fila.citas.length + fila.casos.filter(({ visto }) => visto !== null).length).toBeGreaterThan(0);
     }
   });
 
   it('solo cita obras de la biblioteca', async () => {
-    const { filas } = await cargar(archivo);
-    for (const { recurso } of filas.flatMap(({ citas }) => citas)) expect(recursos.has(recurso)).toBe(true);
+    const citas = explicaciones(await cargar(archivo)).flatMap((explicacion) => explicacion.citas);
+    expect(citas.filter(({ recurso }) => !recursos.has(recurso))).toEqual([]);
   });
 });

@@ -13,14 +13,13 @@ const LO_CIERRAN = [
 
 const tabla: TablaExplicada = {
   id: 'tab-quien-para-cada-intento',
-  capitulo: 'contenido/v2/nucleo-y-privilegios.mdx',
-  titulo: 'Quién para cada intento, en Linux sobre x86-64',
   filas: [
     {
       id: 'cli',
       rotulo: 'Apagar las interrupciones con `cli`',
-      provoca:
+      causa:
         'El procesador compara dos números. El programa corre en el nivel 3 y el IOPL, el nivel hasta el que se consiente la instrucción, vale 0. Como 3 es mayor que 0, se niega.',
+      cuando: 'Al ejecutarla, todas las veces. Da igual que las interrupciones ya estuvieran apagadas.',
       despues: LO_CIERRAN,
       sinEllo:
         'Las interrupciones quedarían apagadas en ese procesador. Al programa le bastaría un bucle vacío para quedárselo, porque el reloj saltaría y nadie lo oiría.',
@@ -48,22 +47,52 @@ const tabla: TablaExplicada = {
       ],
       relaciones: [
         {
-          hacia: 'popfq',
+          con: 'popfq',
           explicacion:
             'Intenta cambiar el mismo bit y depende de la misma comparación. Una protesta y la otra calla.',
         },
-        { hacia: 'out', explicacion: 'También se decide con el IOPL.' },
+        { con: 'out', explicacion: 'También se decide con el IOPL.' },
       ],
       citas: [
         { recurso: SDM, lugar: '§7.8.1, pág. 7-8, y tabla 7-1, pág. 7-2' },
         { recurso: 'intel-2025-sdm-vol2a', lugar: '«CLI», tabla 3-7' },
       ],
+      celdas: [
+        {
+          columna: 'Lo que ve el programa',
+          causa:
+            'El procesador ha dicho «13, protección general». El núcleo tiene que convertirlo en una de sus señales y usa la misma que para una dirección mala, `SIGSEGV`. Por eso el mensaje habla de una violación de segmento y aquí nadie ha tocado la memoria.',
+          cuando: 'Cuando el núcleo no tiene otra respuesta para esa instrucción y el programa no atiende la señal.',
+          casos: [
+            {
+              cuando: 'No la atiende',
+              pasa: 'Muere. El código 128 dice que la señal viene del núcleo, y la dirección está vacía.',
+              visto: intento('cli                          señal 11, código 128, dirección (nil)'),
+            },
+            {
+              cuando: 'La atiende y se salta la instrucción',
+              pasa: 'Ve que sigue vivo, y nada le dice que las interrupciones siguen encendidas.',
+              visto: { ejemplo: 'nucleo-y-privilegios/enganar', linea: 'tras cli, encendidas = 0' },
+            },
+          ],
+          relaciones: [
+            {
+              con: 'shadow/Lo que ve el programa',
+              explicacion: 'La otra manera de decir que no, con un número que se puede leer.',
+            },
+            { con: 'sidt', explicacion: 'La misma excepción, contestada con una mentira.' },
+          ],
+          citas: [{ recurso: SDM, lugar: '«Event 13», págs. 7-44 y 7-45' }],
+        },
+      ],
     },
     {
       id: 'popfq',
       rotulo: 'Apagarlas con `popfq`',
-      provoca:
+      causa:
         'La instrucción carga todas las banderas de golpe, y casi todas son del programa. El procesador hace la misma comparación que con `cli`, pero aquí el resultado es dejar el bit 9 como estaba y cargar los demás.',
+      cuando:
+        'Cada vez que un programa carga las banderas enteras. Si el bit 9 que carga es el que ya había, no hay ninguna diferencia que notar.',
       despues: [
         'La instrucción termina con normalidad. No hay excepción y el núcleo no se entera de nada.',
         'El programa sigue en la línea siguiente. Solo descubre que no ha funcionado si vuelve a leer las banderas.',
@@ -88,9 +117,9 @@ const tabla: TablaExplicada = {
         },
       ],
       relaciones: [
-        { hacia: 'cli', explicacion: 'El mismo bit, con una negativa que sí se nota.' },
+        { con: 'cli', explicacion: 'El mismo bit, con una negativa que sí se nota.' },
         {
-          hacia: 'sidt',
+          con: 'sidt',
           explicacion:
             'En las dos el programa sigue con una idea falsa. Aquí la deja el procesador, y allí la escribe el núcleo.',
         },
@@ -103,8 +132,10 @@ const tabla: TablaExplicada = {
     {
       id: 'lretq',
       rotulo: 'Ponerse el nivel 0 con `lretq`',
-      provoca:
+      causa:
         'El `cs` que saca de la pila pide el nivel 0 en sus dos bits bajos y el programa está en el 3. Una vuelta de este tipo puede dejar el número igual o subirlo, y este lo baja.',
+      cuando:
+        'Al sacar `cs` de la pila, antes de saltar. El programa muere en esa instrucción y no llega a la siguiente.',
       despues: LO_CIERRAN,
       sinEllo:
         'La línea siguiente del programa se ejecutaría en el nivel 0. A partir de ahí no lo pararía ninguna de las demás filas, porque podría apagar las interrupciones, dar órdenes al disco y leer cualquier archivo sin preguntar.',
@@ -126,16 +157,18 @@ const tabla: TablaExplicada = {
         },
       ],
       relaciones: [
-        { hacia: 'cli', explicacion: 'Si este intento saliera bien, `cli` dejaría de fallar.' },
-        { hacia: 'shadow', explicacion: 'Y con el nivel 0 ya no haría falta pedir los archivos.' },
+        { con: 'cli', explicacion: 'Si este intento saliera bien, `cli` dejaría de fallar.' },
+        { con: 'shadow', explicacion: 'Y con el nivel 0 ya no haría falta pedir los archivos.' },
       ],
       citas: [{ recurso: SDM, lugar: '§6.8.6, pág. 6-20, y §8.5.2, pág. 8-20' }],
     },
     {
       id: 'out',
       rotulo: 'Mandar una orden a un puerto con `out`',
-      provoca:
+      causa:
         'Primero la comparación de siempre, el nivel 3 contra un IOPL de 0. Como no pasa, el procesador mira un mapa que ha dejado el núcleo, con un bit por puerto. El de `0x1f7` dice que no.',
+      cuando:
+        'Antes de que la orden salga del procesador. El aparato no se entera de que alguien lo ha intentado.',
       despues: LO_CIERRAN,
       sinEllo:
         'En un PC con un controlador de disco en ese puerto, le llegaría la orden de escribir, y el controlador no sabe quién se la da. Un programa cualquiera podría escribir encima de cualquier archivo sin que nadie mirase sus permisos.',
@@ -158,11 +191,11 @@ const tabla: TablaExplicada = {
       ],
       relaciones: [
         {
-          hacia: 'cli',
+          con: 'cli',
           explicacion: 'La primera comparación es la misma. Esta tiene además un mapa, puerto por puerto.',
         },
         {
-          hacia: 'shadow',
+          con: 'shadow',
           explicacion: 'Es el mismo objetivo, llegar a unos datos del disco, y aquí lo impide el procesador.',
         },
       ],
@@ -171,8 +204,10 @@ const tabla: TablaExplicada = {
     {
       id: 'rdtsc',
       rotulo: 'Leer el contador con `rdtsc`',
-      provoca:
+      causa:
         'Depende de un bit del registro `cr4`, el TSD. Con el bit a cero la puede ejecutar cualquiera, y con el bit a uno, solo el nivel 0. Linux lo deja a cero mientras el programa no pida otra cosa.',
+      cuando:
+        'Solo si el bit está a uno. Es un permiso de cada programa, y el núcleo lo cambia al pasar de uno que lo ha pedido a otro que no.',
       despues: [
         'Con el bit a cero, el procesador deja el contador en dos registros y el programa sigue.',
         'Con el bit a uno entra en el núcleo por la puerta 13, y el programa recibe la señal 11.',
@@ -183,7 +218,7 @@ const tabla: TablaExplicada = {
         {
           cuando: 'El programa no ha pedido nada',
           pasa: 'Lee el contador y sigue.',
-          visto: intento('rdtsc                        sigue\\n'),
+          visto: intento('rdtsc                        sigue'),
         },
         {
           cuando: 'Ha pedido con `prctl` que se lo prohíban',
@@ -193,7 +228,7 @@ const tabla: TablaExplicada = {
       ],
       relaciones: [
         {
-          hacia: 'sidt',
+          con: 'sidt',
           explicacion:
             'A las dos las prohíbe un bit de `cr4` que elige el núcleo. A una se la suele dejar libre y a la otra no.',
         },
@@ -203,8 +238,10 @@ const tabla: TablaExplicada = {
     {
       id: 'sidt',
       rotulo: 'Leer con `sidt` dónde está la tabla del núcleo',
-      provoca:
+      causa:
         'Otro bit de `cr4`, el UMIP. Linux lo pone al arrancar, y con él puesto la instrucción solo funciona en el nivel 0.',
+      cuando:
+        'Cada vez que la ejecuta un programa en un procesador que tenga ese bit. En los que no lo tienen, la instrucción funciona y enseña la dirección verdadera.',
       despues: [
         'El procesador se niega y entra en el núcleo por la puerta 13, igual que con `cli`.',
         'El núcleo mira qué instrucción ha sido. La reconoce y, en lugar de mandar la señal, escribe en la memoria del programa una dirección inventada.',
@@ -221,7 +258,7 @@ const tabla: TablaExplicada = {
         {
           cuando: 'Mide lo que tarda',
           pasa: 'Le cuesta decenas de veces más que guardar `cs`, porque por medio ha pasado el núcleo.',
-          visto: { ejemplo: 'nucleo-y-privilegios/tabla-inventada', linea: 'guardar la tabla cuesta' },
+          visto: { ejemplo: 'nucleo-y-privilegios/tabla-inventada', linea: 'guardar la tabla cuesta 2880' },
         },
         {
           cuando: 'Usa una de sus hermanas: `sgdt`, `sldt`, `smsw` o `str`',
@@ -231,12 +268,12 @@ const tabla: TablaExplicada = {
       ],
       relaciones: [
         {
-          hacia: 'cli',
+          con: 'cli',
           explicacion:
             'El procesador se niega de la misma manera y entra por la misma puerta. Lo que cambia es lo que decide el núcleo.',
         },
         {
-          hacia: 'rdtsc',
+          con: 'rdtsc',
           explicacion: 'El contador es lo que le permite al programa sospechar que le han mentido.',
         },
       ],
@@ -245,8 +282,10 @@ const tabla: TablaExplicada = {
     {
       id: 'shadow',
       rotulo: 'Abrir `/etc/shadow`',
-      provoca:
+      causa:
         'Una comparación escrita en C dentro del núcleo. Mira qué usuario lo pide, de quién es el archivo y qué permisos tiene. El procesador no participa, porque el programa no ha ejecutado nada prohibido.',
+      cuando:
+        'Al abrirlo, y solo entonces. Con el archivo ya abierto no se vuelve a preguntar, aunque alguien cambie los permisos.',
       despues: [
         'El programa entra en el núcleo por la puerta de las peticiones, como haría para abrir cualquier otro archivo.',
         'El núcleo encuentra el archivo, mira sus permisos y contesta −13, `EACCES`.',
@@ -278,17 +317,44 @@ const tabla: TablaExplicada = {
       ],
       relaciones: [
         {
-          hacia: 'out',
+          con: 'out',
           explicacion:
             'El otro camino hacia el mismo disco. Si `out` funcionara, esta comparación no serviría de nada.',
         },
         {
-          hacia: 'cli',
+          con: 'cli',
           explicacion:
             'Allí el programa muere y aquí recibe una respuesta. La diferencia es quién ha dicho que no.',
         },
       ],
       citas: [{ recurso: '03-paper-1974-ritchie-unix-1974', lugar: '§3.5' }],
+      celdas: [
+        {
+          columna: 'Lo que ve el programa',
+          causa:
+            'El núcleo contesta −13. La biblioteca de C mira si la respuesta es negativa, guarda el 13 en `errno` y le devuelve al programa un −1.',
+          cuando: 'En cada petición que sale mal, sea cual sea. El número cambia y el −1 es siempre el mismo.',
+          casos: [
+            {
+              cuando: 'No tiene permiso',
+              pasa: '`errno` vale 13, `EACCES`.',
+              visto: intento('abrir /etc/shadow            sigue, devuelve -1 con errno 13'),
+            },
+            {
+              cuando: 'El archivo no existe',
+              pasa: '`errno` vale 2, `ENOENT`. Quien solo mire el −1 no puede distinguirlos.',
+              visto: intento('abrir /etc/no-existe         sigue, devuelve -1 con errno 2'),
+            },
+          ],
+          relaciones: [
+            {
+              con: 'cli/Lo que ve el programa',
+              explicacion: 'Allí no hay respuesta que mirar, porque no había ninguna petición.',
+            },
+          ],
+          citas: [],
+        },
+      ],
     },
   ],
 };

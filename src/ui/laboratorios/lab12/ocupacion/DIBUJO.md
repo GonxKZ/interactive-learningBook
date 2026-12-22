@@ -17,7 +17,7 @@ Los textos y las cifras salen de `motor.piezas(estado)` y `motor.examinar(estado
 | `resultado-…` | En unas cadenas, una bolita dentro del cajón por cada resultado. Si no ha llegado, es un aro vacío con los ciclos que le faltan | Dentro del warp |
 | `resultados-…` | En una tesela, la cuadrícula de sus resultados. Los que no caben asoman por fuera del cajón | Dentro del warp |
 | `numeros-…` | Dos tiras finas al borde de la cuadrícula, la fila de A y la columna de B. Los que vienen de camino están calados | Dentro del warp |
-| `memoria` | Un mostrador debajo de los cuatro cuerpos, con una fila de papeletas: las peticiones pendientes. Su largo es lo que le queda por hacer | Izquierda, abajo |
+| `memoria` | Un mostrador debajo de los cuatro cuerpos, con una fila de papeletas: las peticiones pendientes. Su largo es lo que le queda por hacer. La que guarda un resultado que no cabía es casi cuatro veces más larga, y al atenderla sale por debajo, fuera del SM | Izquierda, abajo |
 | `fuera` | Los bloques que esperan, en una pila de cuatro en cuatro junto a la puerta | Izquierda, al borde |
 | `hechos` | Una regla vertical. Cada lanzamiento acabado deja su tira enrollada a la altura de los ciclos que ha tardado | Derecha, al borde |
 
@@ -84,7 +84,7 @@ Cada uno tiene su prueba en `src/domain/laboratorios/lab12/ocupacion/`.
 4. Las cuatro maneras de perder un ciclo, y las cuatro clases de instrucción.
 5. Un bloque que acaba sin nadie fuera, con uno fuera y con varios, y dos que acaban a la vez.
 6. Un warp que ha acabado y espera a los otros tres de su bloque.
-7. Un warp que está listo y tiene a otro más antiguo delante.
+7. Un warp que está listo y tiene delante a otro de un bloque que entró antes.
 8. Los once kernels, uno a uno, con los bloques que caben y con doce.
 9. Los resultados que no caben, cuando van, cuando vuelven y cuando están.
 10. Un kernel con tope al que se le piden más registros, uno al que se le quitan los que necesita y un número de bloques imposible.

@@ -127,7 +127,7 @@ Las tres obligan a respetar el orden, pero no por lo mismo. En la verdadera viaj
 
 Dos lecturas seguidas del mismo registro no estorban a nadie, y por eso no tienen fila.
 
-Onur Mutlu, que da clase de arquitectura de computadores en la ETH de Zúrich, explica de dónde salen las dos últimas. Un mismo registro nombra valores que no tienen nada que ver entre sí, y eso ocurre «due to lack of register ID's (i.e. names) in the ISA», porque a la ISA le faltan nombres de registro <F id="mutlu-eth-2021-lec15b-ooo" en="diap. 6" />.
+En el ejemplo hay dos productos que guardar, y el compilador los ha llamado `rax` a los dos. No es un descuido. Con dieciséis nombres para todo el programa, tarde o temprano hay que repetir. Onur Mutlu, que da clase de arquitectura de computadores en la ETH de Zúrich, lo resume en media línea: las dos últimas están ahí «due to lack of register ID's (i.e. names) in the ISA» <F id="mutlu-eth-2021-lec15b-ooo" en="diap. 6" />.
 
 ### Lo que el compilador no puede repartir
 
@@ -254,27 +254,24 @@ En enero de 1967 la revista de investigación de IBM publicó un artículo de nu
 
 El Model 91 tenía un sumador y un multiplicador que podían trabajar a la vez. Una suma tardaba dos ciclos, una multiplicación, tres, y una división, doce <F id="tomasulo-1967-multiple-arithmetic-units" en="pág. 25, nota al pie" />. Para tenerlos ocupados hacía falta encontrar instrucciones que no dependieran unas de otras. Y la arquitectura System/360 definía cuatro registros de coma flotante <F id="tomasulo-1967-multiple-arithmetic-units" en="pág. 26" />. Con cuatro nombres, casi todo choca.
 
-La primera protección que describe el artículo es un **bit de ocupado** por registro. Se enciende cuando sale una instrucción que va a escribir en él y se apaga cuando llega el resultado. Mientras esté encendido, no puede salir otra que escriba en el mismo registro <F id="tomasulo-1967-multiple-arithmetic-units" en="pág. 28" />. Es seguro, porque impide de golpe todos los cruces, los que estropean algo y los que solo repiten un nombre.
-
-Tomasulo enseña con un bucle lo que cuesta. Cada vuelta calcula A + B + C + D × E con los elementos número *i* de cinco arrays:
+¿Cómo le habría ido allí a nuestro segundo bucle? Con sus instrucciones, y con F0 en el papel de `rax`, dos copias seguidas quedan así. `LD` carga y `MD` multiplica:
 
 ```txt
-LOOP 1   LD   F0, E(i)       F0 = E(i)
-         MD   F0, D(i)       F0 = F0 × D(i)
-         AD   F0, C(i)       F0 = F0 + C(i)
-         AD   F0, B(i)       F0 = F0 + B(i)
-         AD   F0, A(i)       F0 = F0 + A(i)
-         STD  F0, F(i)       F(i) = F0
-         BXH  i, -1, 0, LOOP 1
+1   LD   F0, tres       F0 = 3
+2   MD   F0, F2         F0 = F0 × F2
+3   LD   F0, tres       F0 = 3
+4   MD   F0, F2         F0 = F0 × F2
 ```
 
-La columna de la derecha es nuestra. `BXH` resta uno a *i* y salta si aún queda. Las vueltas no se pasan ningún dato, pero todas usan F0, y con el bit de ocupado van de una en una. La salida era escribir el bucle doble, con una vuelta en F0 y la siguiente en F2, que ocupa el doble y ejecuta dos vueltas a la vez <F id="tomasulo-1967-multiple-arithmetic-units" en="págs. 29 y 30" />. Es el mismo desenrollado de antes, hecho a mano por quien programa.
+La 3 no necesita nada de la 2. Pero si deja su 3 en F0 antes de que salga el producto, el producto le cae encima, igual que pasaba con la fila de `rax`. El remedio más simple es poner una marca en F0 mientras alguien le deba un valor, y no dejar salir a nadie más que quiera escribir en él. El artículo empieza por ahí, y a la marca la llama **bit de ocupado** <F id="tomasulo-1967-multiple-arithmetic-units" en="pág. 28" />. El resultado es siempre bueno, y nuestro bucle no gana nada. La 3 espera en la puerta a que acabe la 2, aunque lo que trae sea un número nuevo.
 
-Entonces señala la primera línea. Una carga, dice, «launches a new, independent string», lanza una cadena nueva e independiente, porque le ordena al ordenador destruir lo que había en el registro <F id="tomasulo-1967-multiple-arithmetic-units" en="págs. 29 y 30" />. Es el `mov rax, 3` de nuestro segundo bucle, con casi sesenta años de adelanto. El bit de ocupado no lo aprovecha, y Tomasulo explica por qué: solo dice que alguien va a escribir, y lo que hace falta es saber *quién*.
+Quien tuviera prisa podía repartir los registros a mano y escribir una copia con F0 y otra con F4 <F id="tomasulo-1967-multiple-arithmetic-units" en="págs. 29 y 30" />. Es el desenrollado de antes, y con cuatro nombres se acaba enseguida.
 
-La única cosa propia de cada instrucción en marcha es el lugar en el que está esperando a ejecutarse, así que ese lugar le dio nombre. Delante de las unidades puso unos cuantos juegos de registros, tres para el sumador y dos para el multiplicador, y a cada juego lo llamó <Define id="estacion-de-reserva">estación de reserva</Define> <F id="tomasulo-1967-multiple-arithmetic-units" en="pág. 29" />. Una instrucción decodificada ocupa una estación y espera allí con su operación y sus dos operandos. De cada operando, la estación guarda el valor, si ya se conoce, o el nombre de quien lo va a producir.
+Un bit dice que falta un valor, y no dice cuál. Ese es todo el problema. Si en la marca de F0 pusiera «lo trae la multiplicación de la 2», la 3 podría tacharlo y escribir «lo traigo yo». Cuando apareciera el producto, nadie lo tomaría por el valor nuevo. Tomasulo se había fijado en lo que tienen de especial las cargas. Cada una, escribe, «launches a new, independent string», empieza una cadena que no le debe nada a la anterior <F id="tomasulo-1967-multiple-arithmetic-units" en="págs. 29 y 30" />. Es lo que hace `mov rax, 3` en nuestro bucle, casi sesenta años después.
 
-Ese nombre es un número de 4 bits, la **etiqueta** (*tag*). Hay once sitios de los que puede salir un valor (seis búferes que reciben lo que llega de memoria y las cinco estaciones), y con 4 bits se pueden numerar hasta dieciséis <F id="tomasulo-1967-multiple-arithmetic-units" en="pág. 30" />. Al lado de cada registro va otra etiqueta, que dice quién va a escribir en él. Los cuatro registros con sus cuatro etiquetas son la tabla de renombrado de 1967.
+Falta decidir qué se escribe en la marca. Un nombre en condiciones tiene que ser distinto para cada instrucción que esté a medias, y el Model 91 no tenía más registros que repartir. Pero sí tenía sitios donde esperar. Delante de las unidades hay unos puestos en los que una instrucción aguarda sus operandos, las <Define id="estacion-de-reserva">estaciones de reserva</Define>, tres para sumar y dos para multiplicar y dividir <F id="tomasulo-1967-multiple-arithmetic-units" en="pág. 29" />. En un puesto no caben dos instrucciones a la vez, así que su número sirve de nombre.
+
+Ese número es la **etiqueta** (*tag*). También puede faltar un valor que viene de memoria, y por eso se numeran igual los seis búferes a los que llega. Once números en total, que caben en 4 bits <F id="tomasulo-1967-multiple-arithmetic-units" en="pág. 30" />. La etiqueta de quien debe un valor se apunta en todos los sitios que lo esperan, que son el registro y, en las estaciones, el hueco de cada operando que aún no ha llegado. Los cuatro registros con sus cuatro etiquetas son la tabla de renombrado de 1967.
 
 <Lamina id="lam-maquina-de-tomasulo" />
 
@@ -295,9 +292,9 @@ Busca en la lámina las diecisiete etiquetas. Hay una por registro, dos por esta
 
 <Desarrolla tema="esperar-escuchando-el-bus" />
 
-¿Cómo se entera una estación de que ha llegado lo que le faltaba? Todos los que producen valores los envían por el mismo camino, el **bus común de datos** (*common data bus*, CDB). Junto al valor viaja la etiqueta de quien lo ha producido. Las estaciones y los registros escuchan todo lo que pasa y cada uno lo compara con la etiqueta que espera. Si coincide, se queda el valor <F id="tomasulo-1967-multiple-arithmetic-units" en="págs. 30 y 31" />.
+Con la etiqueta apuntada en todas partes, avisar es fácil. Una unidad que acaba no tiene que averiguar quién necesitaba su resultado. Lo pone en un cable que llega a todos, el **bus común de datos** (*common data bus*, CDB), y con él pone su etiqueta <F id="tomasulo-1967-multiple-arithmetic-units" en="págs. 30 y 31" />. Quien tenga ese número apuntado se queda el valor y borra la nota, sea un registro o una estación. Los demás lo dejan pasar.
 
-Uno de los ejemplos del artículo cabe en cinco líneas. `B1` a `B4` son los búferes en los que caen los números que vienen de memoria:
+Uno de los ejemplos del artículo cabe en cinco líneas <F id="tomasulo-1967-multiple-arithmetic-units" en="pág. 32" />. `B1` a `B4` son los búferes en los que caen los números que vienen de memoria:
 
 ```txt
 1   LD   F0, B1       F0 = B1
@@ -331,7 +328,7 @@ Vuelve al ejemplo y pon un cero en B2. Supón que la unidad tarda unos ciclos en
 
 Alguien tiene que atender ese fallo, y lo razonable es que encuentre la máquina como la dejaría el programa si se hubiera parado justo en la línea 2, con la 1 hecha y la 3, la 4 y la 5 sin empezar. En ese punto F0 debería valer B1. Pero F0 no llegó a guardar nunca ese número, porque la etiqueta cambió antes de que apareciera por el bus. Lo tuvo la estación 8, y nadie más. No hay forma de volver a ese punto del programa.
 
-La máquina de 1967 no intentaba resolverlo. Según Mutlu, esa es la gran diferencia con los procesadores de hoy, que sí dan <T id="excepcion-precisa" adelanto="cuando una instrucción falla, se ve el estado exacto que había antes de ella, con todas las anteriores hechas y ninguna posterior empezada">excepciones precisas</T>. Las juntaron con la idea de Tomasulo Yale Patt, Wen-mei Hwu y Michael Shebanow en 1985, en un diseño llamado HPS, y de ahí pasaron a procesadores de PC como el Pentium Pro de Intel y el K5 de AMD <F id="mutlu-eth-2021-lec15b-ooo" en="diap. 15" />.
+La máquina de 1967 lo dejaba así. Dieciocho años después, Yale Patt, Wen-mei Hwu y Michael Shebanow publicaron un diseño, HPS, que por dentro ejecuta en desorden y por fuera da <T id="excepcion-precisa" adelanto="cuando una instrucción falla, se ve el estado exacto que había antes de ella, con todas las anteriores hechas y ninguna posterior empezada">excepciones precisas</T>. A los ordenadores personales llegó esa mezcla con el Pentium Pro de Intel y el K5 de AMD <F id="mutlu-eth-2021-lec15b-ooo" en="diap. 15" />.
 
 En un núcleo de hoy también acaban unas instrucciones antes que otras, y la tabla de renombrado se sigue cambiando antes de saber si todo irá bien. Lo que se ha añadido es una lista con el orden del programa y la manera de volver atrás. Es la mitad de <C id="fuera-de-orden">Ejecutar fuera de orden</C>.
 
@@ -395,7 +392,7 @@ Tomasulo ya se había dado cuenta. En su máquina, copiar un registro en otro qu
 
 <Salida ejemplo="renombrado-de-registros/solo-un-trozo" paso="ejecutar" />
 
-Cinco ciclos contra uno. <Epi c="implementacion">Zen 4 guarda juntas todas las partes de un registro, y una instrucción que escribe solo una tiene una dependencia falsa de la escritura anterior</Epi>, como dice Agner Fog <F id="agner-fog-2026-microarchitecture" en="§24.13, pág. 251" />. El núcleo lee el `rax` viejo, le cambia ocho bits y escribe el resultado en un registro nuevo. La cadena es el `mov` a `al`, el `movzx` y el `imul`, que tardan uno, uno y tres.
+Cinco ciclos contra uno. <Epi c="implementacion">En Zen 4, `al` no se renombra por su cuenta.</Epi> Quien lo escribe depende del último que escribió cualquier parte de `rax`, como también vio Agner Fog <F id="agner-fog-2026-microarchitecture" en="§24.13, pág. 251" />. El núcleo lee el `rax` viejo, le cambia ocho bits y escribe el resultado en un registro nuevo. La cadena es el `mov` a `al`, el `movzx` y el `imul`, que tardan uno, uno y tres.
 
 Con `eax` no ocurre, aunque también sea un trozo. <Epi c="norma">En x86-64, una instrucción que escribe los 32 bits bajos pone a cero los 32 altos</Epi> <F id="intel-2026-sdm-vol1" en="§3.4.1.1, pág. 3-13" />. Como no queda nada que conservar, el registro es nuevo entero y no hay que esperar a nadie.
 
@@ -487,7 +484,7 @@ Cada `lea` gasta un registro físico, aunque todos escriban en `r8`. Si los 38 e
 
 <Salida ejemplo="renombrado-de-registros/cuando-se-acaban" paso="ejecutar" />
 
-<Epi c="observacion">Con 190 instrucciones de relleno la vuelta tarda 184 ns, y con 200, 272.</Epi> Entre esas dos filas se ha vaciado la lista de libres. Hemos contado, con un cronómetro, unas piezas que ningún programa puede nombrar, y sale lo que dice el manual.
+Mira la última columna. Divide el tiempo con `lea` entre el de un relleno que no gasta registros, el de la columna de al lado. <Epi c="observacion">Hasta 190 instrucciones de relleno no llega a una vez y media, y con 200 es el doble.</Epi> Entre esas dos filas se ha vaciado la lista de libres. <Epi c="observacion">Aquí el procesador iba a 1,4 GHz, en modo de ahorro. A 4 GHz los nanosegundos son menos, y el salto cae entre las mismas dos filas.</Epi> Hemos contado, con un cronómetro, unas piezas que ningún programa puede nombrar, y sale lo que dice el manual.
 
   </Respuesta>
 </Predice>
@@ -604,7 +601,7 @@ Hazte la misma pregunta con las cinco: para saber cuánto va a valer `rax`, ¿ha
 
 <Salida ejemplo="renombrado-de-registros/que-corta-la-cadena" paso="ejecutar" />
 
-La carga es la de Tomasulo. Destruye lo que había en el registro y empieza una cadena nueva. Leer de memoria tarda más que un `mov` con un número, pero las cargas no se esperan unas a otras y no se nota. `lea rax, [rsi + 3]` tampoco mira el `rax` viejo. `sub rax, rax` lo lee, pero es uno de los modismos que el núcleo reconoce.
+La carga trae un valor entero de fuera y no mira el que había. Leer de memoria tarda más que un `mov` con un número, pero las cargas no se esperan unas a otras y no se nota. `lea rax, [rsi + 3]` tampoco mira el `rax` viejo. `sub rax, rax` lo lee, pero es uno de los modismos que el núcleo reconoce.
 
 Las otras dos sí arrastran el pasado. `lea rax, [rax + 3]` suma 3 a lo que hubiera, y la cadena es de tres ciclos más uno. `mov ax, 3` parece tan nueva como `mov rax, 3`, pero escribe 16 bits y tiene que conservar los otros 48.
 

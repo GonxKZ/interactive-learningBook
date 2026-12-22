@@ -1,0 +1,307 @@
+@layer componentes {
+  /* Todo mide lo mismo en el primer paso y en el último: lo que está por llegar ya tiene su sitio. */
+  .efectivo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e3);
+    font-family: var(--letra-interfaz);
+  }
+
+  .efectivo code {
+    padding: 0;
+    background: none;
+    font-size: inherit;
+  }
+
+  /* El objeto: una tira de papel con cuatro casillas, y su etiqueta atada con un hilo. */
+  .efectivo-objeto {
+    display: grid;
+    grid-template-columns: auto minmax(var(--e2), 1fr) auto;
+    align-items: center;
+  }
+
+  .efectivo-tira {
+    display: grid;
+    gap: var(--e1);
+    padding: var(--e1) var(--e2) var(--e2);
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: var(--radio);
+    background: var(--papel-elevado);
+    box-shadow: var(--sombra-panel);
+  }
+
+  .efectivo-nombre {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .efectivo-bytes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 2.5rem));
+  }
+
+  .efectivo-byte {
+    display: grid;
+    place-items: center;
+    min-block-size: 2.75rem;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--acento-tenue);
+    font-family: var(--letra-codigo);
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .efectivo-byte + .efectivo-byte {
+    border-inline-start-style: dashed;
+  }
+
+  .efectivo-byte[data-vacio] {
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+  }
+
+  .efectivo-hilo {
+    border-block-start: var(--trazo) solid var(--linea-firme);
+  }
+
+  .efectivo-hilo[data-encendida] {
+    border-block-start: var(--trazo-firme) solid var(--acento);
+  }
+
+  .efectivo-etiqueta {
+    display: grid;
+    box-sizing: border-box;
+    align-content: center;
+    justify-items: center;
+    inline-size: 5.5rem;
+    min-block-size: 4.5rem;
+    padding: var(--e1) var(--e2);
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: var(--radio-panel) var(--radio) var(--radio) var(--radio-panel);
+    background: var(--papel-elevado);
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .efectivo-etiqueta b {
+    color: var(--acento);
+    font-family: var(--letra-codigo);
+    font-size: 0.875rem;
+  }
+
+  .efectivo-tabla {
+    align-self: start;
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.25;
+    table-layout: fixed;
+  }
+
+  .efectivo-tabla :is(th, td) {
+    padding: 0;
+    border: 0;
+    border-block-end: var(--trazo) solid var(--linea);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .efectivo-tabla thead th {
+    padding-inline-start: var(--e1);
+    color: var(--tinta-secundaria);
+    font-weight: var(--peso-normal);
+  }
+
+  .efectivo-tabla th:first-child {
+    inline-size: 23%;
+    padding-inline-start: 0;
+  }
+
+  .efectivo-tabla th:nth-child(2) {
+    inline-size: 31%;
+  }
+
+  .efectivo-casilla {
+    display: grid;
+    position: relative;
+    box-sizing: border-box;
+    align-content: center;
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding: 0 var(--e1);
+    border: var(--trazo) solid transparent;
+    border-radius: var(--radio);
+    background: none;
+    color: var(--tinta);
+    font-family: var(--letra-codigo);
+    font-size: inherit;
+    line-height: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .efectivo-casilla:hover:enabled {
+    border-color: var(--acento);
+    background: var(--acento-tenue);
+  }
+
+  .efectivo-casilla:disabled {
+    cursor: default;
+  }
+
+  .efectivo-dicho {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .efectivo-leer :is(.efectivo-leido, small) {
+    display: block;
+  }
+
+  .efectivo-leido {
+    font-family: var(--letra-codigo);
+    white-space: nowrap;
+  }
+
+  .efectivo-leer small {
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+  }
+
+  /* Lo prohibido se tacha además de decirlo: no depende del color. */
+  .efectivo-tabla tr:not([data-permitido]) .efectivo-leido {
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  .efectivo-tabla tr:not([data-permitido]) .efectivo-leer small {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .efectivo-rollo {
+    display: flex;
+    flex-direction: column-reverse;
+    box-sizing: content-box;
+    block-size: 3rem;
+    overflow-y: auto;
+    border-block: var(--trazo) dashed var(--linea-firme);
+    background: var(--papel-elevado);
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.3;
+  }
+
+  .efectivo-historia {
+    display: grid;
+    flex: none;
+    align-content: start;
+    min-block-size: 100%;
+  }
+
+  .efectivo-vacio {
+    padding: var(--e1) var(--e2);
+    color: var(--tinta-secundaria);
+  }
+
+  .efectivo-acceso {
+    display: grid;
+    box-sizing: border-box;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--e2);
+    /* Al subir por el rollo, lo último que se pierde de un acceso es si estaba permitido. */
+    align-items: end;
+    min-block-size: 1.5rem;
+    padding: 2px var(--e2);
+    border-inline-start: var(--trazo-firme) solid var(--linea-firme);
+  }
+
+  .efectivo-acceso code {
+    overflow-wrap: anywhere;
+  }
+
+  .efectivo-acceso span {
+    color: var(--tinta-secundaria);
+  }
+
+  .efectivo-acceso[data-prohibido] {
+    border-inline-start: 6px double var(--linea-firme);
+    background: var(--papel-hundido);
+  }
+
+  .efectivo-acceso[data-prohibido] span {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* En una página ancha, el rollo cuelga al lado y mide lo que el objeto y su tabla juntos. */
+  @container vista (min-width: 27rem) {
+    .efectivo {
+      grid-template-columns: minmax(0, 1fr) 10rem;
+      gap: var(--e4) var(--e3);
+    }
+
+    .efectivo-rollo {
+      grid-row: 1 / 3;
+      grid-column: 2;
+      block-size: auto;
+      contain: size;
+    }
+
+    .efectivo-acceso {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: var(--e1);
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, cada cosa va en su renglón. */
+  @container vista (max-width: 15rem) {
+    .efectivo-objeto {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+    }
+
+    .efectivo-hilo {
+      block-size: var(--e3);
+      border-block-start: 0;
+      border-inline-start: var(--trazo) solid var(--linea-firme);
+    }
+
+    .efectivo-etiqueta {
+      inline-size: auto;
+    }
+
+    .efectivo-tabla thead {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .efectivo-tabla :is(tbody, tr, tbody th, td) {
+      display: block;
+      inline-size: auto;
+    }
+
+    .efectivo-tabla td + td {
+      border-block-end-style: dashed;
+    }
+  }
+
+  /* En papel no se puede subir por el rollo, y sale entero. */
+  @media print {
+    .efectivo-rollo {
+      block-size: auto;
+      min-block-size: 3rem;
+      overflow: visible;
+      contain: none;
+    }
+  }
+}

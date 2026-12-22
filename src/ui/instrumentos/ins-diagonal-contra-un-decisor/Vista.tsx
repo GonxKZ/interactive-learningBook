@@ -256,6 +256,7 @@ export default registrarVista(mesaDeLaDiagonal, {
       disponible: ({ decisor }) => decisor.tipo === 'limite',
       leer: ({ decisor }) => (decisor.tipo === 'limite' ? numeroEscrito(decisor.pasos) : ''),
       poner: (configuracion, escrito) => {
+        if (configuracion.decisor.tipo !== 'limite') return configuracion;
         const pasos = leerPasos(escrito, 1);
         return typeof pasos === 'number' ? cambiarDecisor(configuracion, { tipo: 'limite', pasos }) : pasos;
       },
@@ -279,6 +280,7 @@ export default registrarVista(mesaDeLaDiagonal, {
       disponible: ({ programa }) => programa.tipo === 'cuenta',
       leer: ({ programa }) => (programa.tipo === 'cuenta' ? numeroEscrito(programa.hasta) : ''),
       poner: (configuracion, escrito) => {
+        if (configuracion.programa.tipo !== 'cuenta') return configuracion;
         const hasta = leerPasos(escrito, 0);
         return typeof hasta === 'number' ? { ...configuracion, programa: cuentaHasta(hasta) } : hasta;
       },

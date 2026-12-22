@@ -15,7 +15,7 @@
     );
     --renglon-de-codigo: 1.375rem;
     /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desplaza por dentro. */
-    --tope: max(var(--alto-de-dibujo, 100rem), min(calc(var(--caja-alto, 100rem) - 7.5rem), 14rem), 6rem);
+    --tope: var(--alto-de-dibujo, 100rem);
     display: grid;
     gap: var(--e2);
     grid-template-columns: minmax(0, 1fr);

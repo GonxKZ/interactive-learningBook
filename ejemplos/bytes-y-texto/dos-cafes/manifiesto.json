@@ -1,0 +1,33 @@
+{
+  "id": "bytes-y-texto/dos-cafes",
+  "titulo": "Dos nombres que se ven iguales",
+  "archivos": [
+    "dos.py",
+    "carpeta.sh"
+  ],
+  "pasos": [
+    {
+      "id": "comparar",
+      "titulo": "Compararlos en Python",
+      "orden": "python3 dos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "café café False"
+        }
+      }
+    },
+    {
+      "id": "carpeta",
+      "titulo": "Crear dos archivos y pedir la lista",
+      "orden": "LC_ALL=C.UTF-8 bash carpeta.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "café.txt\ncafé.txt"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -7,9 +7,9 @@ import { describe, expect, it } from 'vitest';
 import { compactar } from '#aplicacion/biblioteca/catalogo.ts';
 import { indexar } from '#aplicacion/biblioteca/indice.ts';
 import { prepararDatosDelMapa } from '#aplicacion/biblioteca/mapa/datos.ts';
-import { fichaDeObra } from '#aplicacion/biblioteca/mapa/ficha.ts';
+import { buscarPreguntas, fichaDeObra, sinMarcas } from '#aplicacion/biblioteca/mapa/ficha.ts';
 import { leerDatosDelMapa } from '#aplicacion/biblioteca/mapa/leer-datos.ts';
-import { prepararMapa } from '#aplicacion/biblioteca/mapa/mapa.ts';
+import { capasDelMapa, enVariasCapas, prepararMapa } from '#aplicacion/biblioteca/mapa/mapa.ts';
 import { leerRespuestas } from '#aplicacion/biblioteca/mapa/respuestas.ts';
 import textos from '#datos/textos/respuestas.json' with { type: 'json' };
 import { componer } from '#dominio/hipergrafo/textos.ts';
@@ -76,6 +76,34 @@ describe('el mapa de verdad', () => {
     for (const { y } of mapa.marcas) {
       expect(y).toBeGreaterThan(0);
       expect(y).toBeLessThan(filas);
+    }
+  });
+
+  it('las capas suman las obras de la biblioteca, y las que salen de más están guardadas en varias', () => {
+    const capas = capasDelMapa(mapa, plan);
+    const total = catalogo.obras.ids.length;
+    // Cada obra, una vez y en una sola capa: lo que dice la página y las hojas que se dibujan.
+    expect(capas.flatMap(({ obras }) => obras).sort((a, b) => a - b)).toEqual([...catalogo.obras.ids.keys()]);
+    for (const { nombre, obras, alPulsarla } of capas)
+      expect(new Set(obras).difference(new Set(alPulsarla)), nombre).toEqual(new Set());
+
+    // Las 85 copias del catálogo son de 81 obras: 77 están en dos capas y cuatro, en tres.
+    const enCuantas = catalogo.obras.ids.map(
+      (_, p) => capas.filter(({ alPulsarla }) => alPulsarla.includes(p)).length,
+    );
+    const veces = (cuantas: number): number => enCuantas.filter((una) => una === cuantas).length;
+    expect([veces(1), veces(2), veces(3)]).toEqual([total - 81, 77, 4]);
+    expect(enVariasCapas(capas)).toBe(81);
+  });
+
+  it('las preguntas con código se encuentran y se leen sin sus comillas invertidas', () => {
+    const todas = buscarPreguntas(mapa, '');
+    const conCodigo = todas.filter(({ pregunta }) => pregunta.includes('`'));
+    expect(conCodigo.length).toBeGreaterThan(10);
+    for (const { id, pregunta } of conCodigo) {
+      const llana = sinMarcas(pregunta);
+      expect(llana, id).not.toMatch(/`|\[\[|\]\]/u);
+      expect(buscarPreguntas(mapa, llana).map((una) => una.id)).toContain(id);
     }
   });
 

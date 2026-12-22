@@ -436,15 +436,59 @@ test('los años se eligen arrastrando por el eje y también con sus mandos', asy
   expect(sesion.errores).toEqual([]);
 });
 
+test('las cuentas de las capas suman las obras que dice el título y las hojas que se ven', async ({
+  page,
+}) => {
+  await abrir(page, { ruta: '/biblioteca/', ancho: 1280 });
+  const numeros = (texto: string): readonly number[] => (texto.match(/\d+/gu) ?? []).map(Number);
+  const [total = 0] = numeros((await page.locator('.biblioteca__subtitulo').textContent()) ?? '');
+  const capas = (await page.locator('.capa__cuenta').allTextContents()).map(Number);
+  const hojas = await page
+    .locator('.mapa__hojas path')
+    .evaluateAll((trazos) => trazos.map((trazo) => (trazo.getAttribute('d') ?? '').split('M').length - 1));
+  expect(capas).toEqual(hojas);
+  expect(capas.reduce((suma, una) => suma + una, 0)).toBe(total);
+  expect(numeros((await page.locator('.mapa__cuentas').textContent()) ?? '')[0]).toBe(total);
+});
+
+test('el código de una pregunta se ve como código, y sin comillas en el anuncio', async ({ page }) => {
+  await abrir(page, { ruta: '/biblioteca/', ancho: 1280 });
+  await page
+    .getByRole('combobox', { name: 'Buscar por pregunta del libro' })
+    .fill('declara un puntero y un int');
+  const opcion = page.getByRole('option');
+  await expect(opcion).toHaveCount(1);
+  await expect(opcion.locator('code').first()).toHaveText('int* a, b;');
+  await opcion.click();
+  const titulo = page.locator('[data-ficha] h3');
+  await expect(titulo.locator('code').first()).toHaveText('int* a, b;');
+  for (const sitio of [titulo, page.locator('[data-voz]'), page.locator('[data-ficha]')]) {
+    await expect(sitio).toContainText('int* a, b;');
+    await expect(sitio).not.toContainText('`');
+  }
+  // El botón que lleva a esa pregunta desde una de sus obras, y la ficha de la obra.
+  await page.locator('[data-pasos] [data-obra]').first().click();
+  await expect(page.locator('.mapa__pregunta code').first()).toBeVisible();
+  await page.locator('[data-ficha] h3 a').click();
+  await expect(page.locator('.ficha__pregunta code').first()).toBeVisible();
+  expect((await page.locator('.ficha__pregunta').allTextContents()).join('\n')).not.toContain('`');
+});
+
 test('pulsar una capa deja sus carpetas y volver a pulsarla las quita', async ({ page }) => {
   await abrir(page, { ruta: '/biblioteca/', ancho: 1280 });
   const silicio = page.getByRole('button', { name: /^Silicio/u });
   await silicio.click();
   await expect(silicio).toHaveAttribute('aria-pressed', 'true');
   await expect(page).toHaveURL(/\?carpeta=01,02,14$/u);
-  // La capa dice cuántas obras quedan al pulsarla, como las casillas.
-  const anunciadas = await silicio.locator('.capa__cuenta').textContent();
-  await expect(page.locator('[data-estado]')).toHaveText(`${anunciadas ?? ''} obras`);
+  // Quedan las suyas y las de otras capas que también están guardadas en sus carpetas, y todas se encienden.
+  const propias = Number(await silicio.locator('.capa__cuenta').textContent());
+  const encendidas = await page
+    .locator('.mapa__encendidas path')
+    .evaluateAll((trazos) => trazos.map((trazo) => (trazo.getAttribute('d') ?? '').split('M').length - 1));
+  expect(encendidas[0]).toBe(propias);
+  await expect(page.locator('[data-estado]')).toHaveText(
+    `${String(encendidas.reduce((suma, una) => suma + una, 0))} obras`,
+  );
   await silicio.click();
   await expect(silicio).toHaveAttribute('aria-pressed', 'false');
   await expect(page).toHaveURL(/\/biblioteca\/$/u);
@@ -526,6 +570,36 @@ test.describe('con el dedo, en un teléfono', () => {
     if (caja === null) throw new Error(`No se ve ${zona}`);
     await page.touchscreen.tap(caja.x + caja.width / 2 + alLado, caja.y + caja.height * lugar);
   }
+
+  test('la nota no tapa el hilo que enciende, ni se sale de la pantalla, ni corta el título', async ({
+    page,
+  }) => {
+    await abrir(page, { ruta: '/biblioteca/', ancho: 390 });
+    await tocarElAnio(page, '.mapa__lienzo', 1967, -3);
+    await expect(page).toHaveURL(new RegExp(`\\?obra=${TOMASULO}$`, 'u'));
+    await expect(page.locator('.mapa__nota')).toBeVisible();
+    const { tapados, fuera, cortado } = await page.locator('.mapa__nota').evaluate((nota) => {
+      const caja = nota.getBoundingClientRect();
+      const puntos = [...document.querySelectorAll<SVGPathElement>('.mapa__hilo path')].flatMap((curva) => {
+        const aLaPantalla = curva.getScreenCTM();
+        return Array.from({ length: 200 }, (_, k) =>
+          curva
+            .getPointAtLength((curva.getTotalLength() * k) / 199)
+            .matrixTransform(aLaPantalla ?? undefined),
+        );
+      });
+      const titulo = nota.querySelector('.mapa__nota-titulo');
+      return {
+        tapados: puntos.filter(
+          ({ x, y }) => x > caja.left && x < caja.right && y > caja.top && y < caja.bottom,
+        ).length,
+        fuera:
+          caja.left < 0 || caja.right > window.innerWidth || caja.top < 0 || caja.bottom > window.innerHeight,
+        cortado: titulo === null || titulo.scrollHeight > titulo.clientHeight + 1,
+      };
+    });
+    expect({ tapados, fuera, cortado }).toEqual({ tapados: 0, fuera: false, cortado: false });
+  });
 
   test('elige la obra más cercana, y su nota sigue a la vista al levantarlo', async ({ page }) => {
     const sesion = await abrir(page, { ruta: '/biblioteca/', ancho: 390 });

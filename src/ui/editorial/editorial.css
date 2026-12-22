@@ -65,8 +65,9 @@
     line-height: 0;
     vertical-align: super;
   }
+  /* La coma va pegada al número de antes, que ya trae su aire. */
   .ed-f-coma {
-    margin-inline: 0.15em 0.2em;
+    margin-inline: -0.06em 0.06em;
     color: var(--acento);
     font-family: var(--letra-interfaz);
   }

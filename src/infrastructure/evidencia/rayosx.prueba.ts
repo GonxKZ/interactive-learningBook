@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { EvidenciaPendiente } from '#aplicacion/libro/evidencia-pendiente.ts';
 import type { RayosX } from '#dominio/evidencia/evidencia.ts';
 import { abrirEvidencia, EvidenciaInservible } from './evidencia.ts';
 import { buscarRayosX, leerRayosX, rayosXSinGenerar, revisarRayosX } from './rayosx.ts';
@@ -191,9 +192,10 @@ describe('abrir unos rayos X', () => {
 
   it('se niega si algo no cuadra, y dice qué es', async () => {
     await rm(join(raiz, 'rayosx/rx-suma/capas.json'));
-    await expect(abrir()).rejects.toThrow(EvidenciaInservible);
-    await expect(abrir()).rejects.toThrow('falta capas.json: genéralo con «pnpm rayosx rx-suma»');
+    await expect(abrir()).rejects.toThrow(EvidenciaPendiente);
+    await expect(abrir()).rejects.toThrow('todavía no tiene sus capas: genéralas con «pnpm rayosx rx-suma»');
     await rm(join(raiz, 'rayosx/rx-suma'), { recursive: true });
+    await expect(abrir()).rejects.toThrow(EvidenciaInservible);
     await expect(abrir()).rejects.toThrow('no hay ningunos rayos X «rx-suma»');
   });
 });

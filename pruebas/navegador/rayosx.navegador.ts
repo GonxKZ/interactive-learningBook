@@ -175,7 +175,7 @@ test('en una página del libro el corte cabe entero, y ninguna hoja se parte', a
       const trozos = await una
         .locator('.rx-fuente, .rx-fondo, .rx-pie')
         .evaluateAll((nodos) =>
-          nodos.map((nodo) => ({ que: nodo.className, partes: nodo.getClientRects().length })),
+          nodos.map((nodo) => ({ que: nodo.getAttribute('class'), partes: nodo.getClientRects().length })),
         );
       expect(
         trozos.filter(({ partes }) => partes !== 1),

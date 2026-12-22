@@ -48,6 +48,9 @@ const dibujos = series.map((serie, i) => {
   };
 });
 const varias = series.length > 1;
+const debajo = eje.doblando ? `${variable}. Cada marca es el doble que la anterior` : variable;
+/** Los trozos impares llevan guion, como «-O2» o «7.0.0-48-generic», y no se parten por él. */
+const condicionesEnTrozos = condiciones.split(/(\S*-\S+)/u);
 const conIntervalo = columnas.some(({ puntos }) => puntos.some(({ resumen }) => resumen.intervalo !== null));
 const leyenda = conIntervalo
   ? 'Cada punto pequeño es una medida. La línea une las medianas, y la barra ancha dice entre qué valores está la de verdad.'
@@ -126,17 +129,14 @@ const leyenda = conIntervalo
         ))}
       </div>
     </div>
-    <p class="md-variable">
-      {variable}
-      {eje.doblando && '. Cada marca es el doble que la anterior'}
-    </p>
+    <p class="md-variable">{debajo}</p>
     <figcaption>
       <p class="md-frase" data-lo-que-dice aria-live="polite">
         {leyenda} <span class="md-invita">Toca una columna para abrirla.</span>
       </p>
       <p class="md-condiciones">
         <b title={FICHAS_EPISTEMICAS.observacion.noSignifica}>{FICHAS_EPISTEMICAS.observacion.etiqueta}.</b>{' '}
-        {condiciones}
+        {condicionesEnTrozos.map((trozo, i) => (i % 2 === 0 ? trozo : <span class="md-junto">{trozo}</span>))}
       </p>
     </figcaption>
     <details class="md-detalle">
@@ -151,15 +151,17 @@ const leyenda = conIntervalo
     </details>
     <details class="md-detalle">
       <summary>Las {numeroEscrito(repeticiones)} medidas, una a una</summary>
-      <div class="md-tabla" tabindex="0" role="region" aria-label={`${magnitud}, todas las medidas`}>
-        <table>
+      <div class="md-tabla">
+        <table aria-label={`${magnitud}, todas las medidas`} style={`--columnas:${varias ? 4 : 3}`}>
           <thead>
             <tr>
               <th scope="col">{variable}</th>
               {varias && <th scope="col">Serie</th>}
               <th scope="col">Mediana ({unidad})</th>
               <th scope="col">Está entre</th>
-              <th scope="col">Medidas, en el orden en que se guardaron</th>
+              <th scope="col" class="md-todas">
+                Medidas, en el orden en que se guardaron
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -174,7 +176,7 @@ const leyenda = conIntervalo
                       ? 'hay muy pocas'
                       : `${redondeado(resumen.intervalo.desde)} y ${redondeado(resumen.intervalo.hasta)}`}
                   </td>
-                  <td class="md-todas">{todas.map((una) => numeroEscrito(una)).join(' · ')}</td>
+                  <td class="md-todas">{todas.map((una) => numeroEscrito(una)).join('\u00a0· ')}</td>
                 </tr>
               )),
             )}

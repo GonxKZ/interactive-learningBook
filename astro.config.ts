@@ -7,6 +7,8 @@ import { biblioteca } from './integraciones/biblioteca.ts';
 import { cifrasSinPartir } from './integraciones/cifras-sin-partir.ts';
 import { contenido } from './integraciones/contenido.ts';
 import { formulas } from './integraciones/formulas.ts';
+import { renglones } from './integraciones/renglones.ts';
+import { tablasEstrechas } from './integraciones/tablas.ts';
 import { salidasDeTerminal } from './integraciones/salidas-de-terminal.ts';
 
 export default defineConfig({
@@ -19,7 +21,7 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath],
-      rehypePlugins: [rehypeHeadingIds, cifrasSinPartir, formulas],
+      rehypePlugins: [rehypeHeadingIds, tablasEstrechas, cifrasSinPartir, renglones, formulas],
       // Convertiría el `--` de `--frozen-lockfile` en una raya. Las comillas ya se escriben bien a mano.
       smartypants: false,
     }),

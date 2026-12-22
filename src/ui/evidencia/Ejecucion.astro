@@ -6,6 +6,7 @@
  */
 import { anclaDe } from '#aplicacion/direcciones.ts';
 import type { Evidencia } from '#aplicacion/libro/libro.ts';
+import EnObras from '#ui/texto/EnObras.astro';
 import { evidenciaSiEntregada } from './almacen.ts';
 import { idDeEjemplo } from './codigo/preparar.ts';
 import { prepararEjecucion } from './ejecucion/preparar.ts';
@@ -30,7 +31,12 @@ const ejecucion = fuente === null ? null : await prepararEjecucion(fuente, { id,
 ---
 
 {ejecucion === null ? (
-  <figure data-ejecucion={id} data-desde={desde} data-hasta={hasta} />
+  <EnObras
+    frase="Aquí irá este programa, para seguirlo línea a línea."
+    data-ejecucion={id}
+    data-desde={desde}
+    data-hasta={hasta}
+  />
 ) : (
   <VistaDeEjecucion
     ejecucion={ejecucion}

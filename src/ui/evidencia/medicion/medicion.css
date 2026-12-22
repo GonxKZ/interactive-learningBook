@@ -98,12 +98,14 @@
     white-space: nowrap;
     translate: -50% 0;
   }
-  .md-rotulos span:not([data-estrecha]) {
-    display: none;
+  @container medicion (width < 30rem) {
+    .md-rotulos span:not([data-estrecha]) {
+      display: none;
+    }
   }
   @container medicion (width >= 30rem) {
-    .md-rotulos span[data-ancha] {
-      display: inline;
+    .md-rotulos span:not([data-ancha]) {
+      display: none;
     }
   }
   .medicion .md-frase {
@@ -139,10 +141,6 @@
     padding-inline-start: 1.25em;
     font: 0.94em / var(--interlinea-prosa) var(--letra-prosa);
   }
-  .md-tabla {
-    position: relative;
-    overflow-x: auto;
-  }
   .md-tabla table {
     width: 100%;
     border-collapse: collapse;
@@ -160,8 +158,25 @@
     white-space: normal;
   }
   .md-tabla .md-todas {
-    min-width: 16rem;
+    width: 100%;
     white-space: normal;
+  }
+  /* En una página estrecha las medidas van debajo de su fila. Así no hay que desplazar la tabla. */
+  @container medicion (width < 30rem) {
+    .md-tabla tr {
+      display: grid;
+      grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    }
+    .md-tabla :is(th, td) {
+      white-space: normal;
+    }
+    .md-tabla .md-todas {
+      grid-column: 1 / -1;
+      padding-block-start: 0;
+    }
+  }
+  .md-junto {
+    white-space: nowrap;
   }
   @media (scripting: none) {
     .md-invita {
@@ -247,7 +262,7 @@
     stroke-opacity: 0.6;
     stroke-width: 1px;
   }
-  .medicion :is(summary, .md-tabla, [role='button']):focus-visible {
+  .medicion :is(summary, [role='button']):focus-visible {
     outline: var(--trazo-firme) solid var(--foco);
     outline-offset: 2px;
   }
@@ -275,9 +290,6 @@
     .md-detalle::details-content {
       content-visibility: visible;
       block-size: auto;
-    }
-    .md-tabla {
-      overflow: visible;
     }
   }
 }

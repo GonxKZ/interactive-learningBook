@@ -32,15 +32,14 @@ test.prop([linea])('partir una línea no pierde ni cambia una letra', ({ trozos,
 
 test.prop([linea])('cada letra lleva el trozo más corto de los que la contienen', ({ trozos, simbolos }) => {
   const texto = trozos.map((trozo) => trozo.texto).join('');
-  let posicion = 0;
-  for (const trozo of repartir({ numero: 1, texto }, trozos, simbolos)) {
-    for (let i = 0; i < trozo.texto.length; i++) {
-      const dentro = simbolos.filter(({ desde, hasta }) => posicion >= desde && posicion < hasta);
-      const menor = Math.min(...dentro.map(({ desde, hasta }) => hasta - desde));
-      const suyo = trozo.simbolo === null ? null : simbolos[trozo.simbolo];
-      expect(suyo === null || suyo === undefined ? Infinity : suyo.hasta - suyo.desde).toBe(menor);
-      posicion += 1;
-    }
+  const deCadaLetra = repartir({ numero: 1, texto }, trozos, simbolos).flatMap((trozo) =>
+    Array.from({ length: trozo.texto.length }, () => trozo.simbolo),
+  );
+  for (const [posicion, simbolo] of deCadaLetra.entries()) {
+    const dentro = simbolos.filter(({ desde, hasta }) => posicion >= desde && posicion < hasta);
+    const menor = Math.min(...dentro.map(({ desde, hasta }) => hasta - desde));
+    const suyo = simbolo === null ? undefined : simbolos[simbolo];
+    expect(suyo === undefined ? Infinity : suyo.hasta - suyo.desde).toBe(menor);
   }
 });
 

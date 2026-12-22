@@ -1,0 +1,46 @@
+{
+  "id": "cache/mil-o-mil-veinticuatro",
+  "huella": "510d79e5c0598e803bd9aabbb884cb060ffa81695d269611fdd98d37df16c792",
+  "huellas": {
+    "manifiesto": "1b7db97db7e935576dce906f72ac9520ec1bad6961bdde61a4a09400378c80ac",
+    "archivos": [
+      {
+        "nombre": "matriz.c",
+        "huella": "1c476895593305ef3111f3b3a8755d288c60e98d5b4a5bbdb81f8e4833245cc3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:29:50.537Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "pasos": [
+    {
+      "id": "tiempos",
+      "orden": "gcc -Wall -Wextra -O2 matriz.c -o matriz && ./matriz 1000 columnas 200 && ./matriz 1024 columnas 200",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000 × 1000 por columnas: suma 1000000, 1.40 ms\n1024 × 1024 por columnas: suma 1048576, 4.66 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "fallos-1000",
+      "orden": "valgrind --tool=cachegrind --cache-sim=yes --cachegrind-out-file=/dev/null --I1=32768,8,64 --D1=32768,8,64 --LL=1048576,8,64 ./matriz 1000 columnas 20 2>&1 | sed -n 's/^==[0-9]*== \\([DL].*miss rate.*\\)/\\1/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "LLi miss rate:        0.00%\nD1  miss rate:        95.3% (      99.8%     +       6.2%  )\nLLd miss rate:         6.2% (       6.2%     +       6.2%  )\nLL miss rate:          0.9% (       0.8%     +       6.2%  )\n",
+      "errores": ""
+    },
+    {
+      "id": "fallos-1024",
+      "orden": "valgrind --tool=cachegrind --cache-sim=yes --cachegrind-out-file=/dev/null --I1=32768,8,64 --D1=32768,8,64 --LL=1048576,8,64 ./matriz 1024 columnas 20 2>&1 | sed -n 's/^==[0-9]*== \\([DL].*miss rate.*\\)/\\1/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "LLi miss rate:        0.00%\nD1  miss rate:        95.3% (      99.9%     +       6.2%  )\nLLd miss rate:        95.3% (      99.9%     +       6.2%  )\nLL miss rate:         13.1% (      13.1%     +       6.2%  )\n",
+      "errores": ""
+    }
+  ]
+}

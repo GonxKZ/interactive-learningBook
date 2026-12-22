@@ -23,6 +23,8 @@ El programa mide la vuelta con una, dos, cuatro y ocho cadenas, y al final repit
 
 <Salida ejemplo="fuera-de-orden/ocho-sumas" paso="ejecutar" />
 
+El procesador iba ese día a 1,4 GHz, en modo de ahorro, y a su velocidad normal los nanosegundos serían menos. Fíjate en los ciclos, que no cambian con la frecuencia.
+
   </Respuesta>
 </Predice>
 
@@ -334,9 +336,11 @@ Las dos primeras filas se confunden a menudo. Un bucle a una instrucción por ci
 
 <Desarrolla tema="contar-instrucciones-por-ciclo" />
 
-El número que resume todo esto es el <T id="ipc">IPC</T>. Se puede calcular sin herramientas, con el tiempo, la frecuencia y un desensamblado. En el bucle de cuatro cadenas hay diez instrucciones por vuelta, las ocho sumas, el `sub` y el `jnz`. Según la medida del principio, la vuelta tarda 1,64 ns. Un ciclo duraba 0,716 ns, así que son 2,29 ciclos. Diez entre 2,29 son 4,4 instrucciones por ciclo.
+El número que resume todo esto es el <T id="ipc">IPC</T>. Se puede calcular sin herramientas, con un cronómetro y un desensamblado.
 
-Quizá te haya extrañado ese ciclo, porque en el capítulo anterior duraba 0,253 ns. Aquel día el reloj del portátil iba a 4 GHz, y el día de esta medida estaba en el modo de bajo consumo, a 1,4. Los nanosegundos cambian casi al triple y los ciclos por vuelta son los mismos. Lo que ocurre dentro del núcleo se cuenta mejor en ciclos. (Con la memoria principal no funciona, porque no va al paso de ese reloj.)
+Lo primero es saber cuánto dura un ciclo. Una cadena de ocho sumas tarda ocho, así que basta con cronometrarla y dividir entre ocho. El programa del principio usa ese ciclo como regla para medir las demás versiones, y la de cuatro cadenas le sale a 2,29 ciclos por vuelta. En su bucle hay diez instrucciones, las ocho sumas, el `sub` y el `jnz`. Diez entre 2,29 son 4,4 instrucciones por ciclo.
+
+Lo que ocurre dentro del núcleo se cuenta mejor así. Si el reloj va más despacio, una vuelta dura más nanosegundos y los mismos ciclos. (Con la memoria principal no funciona, porque no va al paso de ese reloj.)
 
 La versión de una cadena tarda ocho ciclos con las mismas diez instrucciones, 1,25 por ciclo. Los dos bucles hacen la misma cantidad de sumas, y como la cuenta de instrucciones no cambia, el IPC dice cuál va mejor. Entre programas distintos hay que andarse con ojo, porque uno que dé vueltas esperando a otro puede tener un IPC altísimo sin hacer nada útil <F id="02-bakhvalov-2024-perf-book-2ed" en="§6.1" />.
 
@@ -482,6 +486,8 @@ Latencia por caudal son las operaciones que puede haber en marcha a la vez.
 <Solucion>
 
 <Salida ejemplo="fuera-de-orden/multiplicar-en-paralelo" paso="ejecutar" />
+
+(Medido también a 1,4 GHz. Las cuentas se hacen con los ciclos.)
 
 Una multiplicación tarda tres ciclos y puede empezar una por ciclo, así que caben tres en marcha. Con una cadena se aprovecha un tercio, con dos, dos tercios, y con tres ya estaría lleno. Entre cuatro y ocho no hay diferencia.
 

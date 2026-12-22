@@ -1,0 +1,29 @@
+{
+  "id": "pedir-y-devolver-memoria/elegida",
+  "huella": "3c2b03d900f6ceb1fe417494dfb9f857bcbb4fdaea296b7a67c7d334c22ba0e0",
+  "huellas": {
+    "manifiesto": "3dae4e53f05783010cce20a16e46cb8ca15d00d456e26086296cb97f285ca652",
+    "archivos": [
+      {
+        "nombre": "elegida.c",
+        "huella": "69f6df23c4fbbd899ad7f3d0e95b251d3a4a7fee3e699efe18402c93a33856da"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:40:47.351Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 elegida.c -o elegida && ./elegida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la elegida esta en la casilla 3\ncaja[0].x = 3\n",
+      "errores": ""
+    }
+  ]
+}

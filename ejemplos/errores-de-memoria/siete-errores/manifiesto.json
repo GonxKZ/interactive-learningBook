@@ -1,0 +1,54 @@
+{
+  "id": "errores-de-memoria/siete-errores",
+  "titulo": "Siete programas cortos, con un error de malloc o de free en cada uno",
+  "archivos": [
+    "de-menos.c",
+    "no-liberar.c",
+    "sin-valor.c",
+    "antes-de-tiempo.c",
+    "dos-veces.c",
+    "olvidar.c",
+    "lo-que-no-toca.c",
+    "avisos.sh",
+    "correr.sh"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Qué avisa GCC sin pedirle nada",
+      "orden": "./avisos.sh gcc",
+      "espera": { "clase": "exito", "salida": { "contiene": "-Wfree-nonheap-object" } }
+    },
+    {
+      "id": "clang",
+      "titulo": "Qué avisa Clang sin pedirle nada",
+      "orden": "./avisos.sh clang",
+      "espera": { "clase": "exito", "salida": { "patron": "^lo-que-no-toca +\\(nada\\)$" } }
+    },
+    {
+      "id": "gcc-wall",
+      "titulo": "Qué avisa GCC con -Wall",
+      "orden": "./avisos.sh gcc -Wall",
+      "espera": { "clase": "exito", "salida": { "patron": "^de-menos +\\(nada\\)$" } }
+    },
+    {
+      "id": "clang-wall",
+      "titulo": "Qué avisa Clang con -Wall",
+      "orden": "./avisos.sh clang -Wall",
+      "espera": { "clase": "exito", "salida": { "contiene": "-Wuninitialized" } }
+    },
+    {
+      "id": "analizador",
+      "titulo": "Qué avisa el analizador de GCC",
+      "orden": "./avisos.sh gcc -fanalyzer",
+      "espera": { "clase": "exito", "salida": { "contiene": "-Wanalyzer-malloc-leak" } }
+    },
+    {
+      "id": "correr",
+      "titulo": "Cómo termina cada uno al ejecutarlo",
+      "orden": "./correr.sh",
+      "espera": { "clase": "exito", "salida": { "patron": "^de-menos +termina con 0$" } }
+    }
+  ],
+  "determinista": true
+}

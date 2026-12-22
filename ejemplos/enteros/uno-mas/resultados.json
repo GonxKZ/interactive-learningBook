@@ -1,0 +1,78 @@
+{
+  "id": "enteros/uno-mas",
+  "huella": "50c8f4c6fc7cb797fbfe766225a977cae8e947320a16e1366aef3caaf24110d7",
+  "huellas": {
+    "manifiesto": "8649a6e27fa37325a3df2eba71f012498f8d21912e6dcdb06e1808f507636577",
+    "archivos": [
+      {
+        "nombre": "uno_mas.c",
+        "huella": "a1645baa9f5d8a1ca1170bb79c80ce4c3ca06cc1634a398317706e6b1600420b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:16:00.381Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 uno_mas.c -o uno_mas && ./uno_mas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "41 + 1 = 42, ¿es mayor? sí\n2147483647 + 1 = -2147483648, ¿es mayor? sí\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-sin-optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 uno_mas.c -o uno_mas && ./uno_mas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "41 + 1 = 42, ¿es mayor? sí\n2147483647 + 1 = -2147483648, ¿es mayor? sí\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-sin-optimizar",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 uno_mas.c -o uno_mas && ./uno_mas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "41 + 1 = 42, ¿es mayor? sí\n2147483647 + 1 = -2147483648, ¿es mayor? no\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 uno_mas.c -o uno_mas && ./uno_mas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "41 + 1 = 42, ¿es mayor? sí\n2147483647 + 1 = -2147483648, ¿es mayor? sí\n",
+      "errores": ""
+    },
+    {
+      "id": "fwrapv",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fwrapv uno_mas.c -o uno_mas && ./uno_mas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "41 + 1 = 42, ¿es mayor? sí\n2147483647 + 1 = -2147483648, ¿es mayor? no\n",
+      "errores": ""
+    },
+    {
+      "id": "buscar-el-no",
+      "orden": "gcc -std=c23 -O2 -S uno_mas.c -o gcc.s && clang -std=c23 -O0 -S uno_mas.c -o clang.s && grep -c '\"no\"' gcc.s clang.s",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc.s:0\nclang.s:1\n",
+      "errores": ""
+    },
+    {
+      "id": "buscar-el-no-fwrapv",
+      "orden": "gcc -std=c23 -O2 -fwrapv -S uno_mas.c -o fwrapv.s && grep -cH '\"no\"' fwrapv.s",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fwrapv.s:1\n",
+      "errores": ""
+    }
+  ]
+}

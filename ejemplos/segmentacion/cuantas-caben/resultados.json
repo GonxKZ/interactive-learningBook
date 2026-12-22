@@ -1,0 +1,37 @@
+{
+  "id": "segmentacion/cuantas-caben",
+  "huella": "5bf30669e110bc0a02e80c263f50c30b33bc57f39e826dcadb27ded66f4f8e62",
+  "huellas": {
+    "manifiesto": "2c7c599792379d2865e9ab7dd57aceaf1cfd766fbe94d2a58e48449e599d3cf6",
+    "archivos": [
+      {
+        "nombre": "cadenas.c",
+        "huella": "79e4a75deba8a03e04c7b0a1ed9e6b1cd846e6b5c993efb66ee26b6c63ddb956"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:03:19.552Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "gcc -std=c23 -Wall -O1 -DNUMERO=uint64_t '-DOP=*' cadenas.c -o multiplicar && gcc -std=c23 -Wall -O1 -DNUMERO=double -DOP=+ cadenas.c -o sumar && gcc -std=c23 -Wall -O1 -DNUMERO=double -DOP=/ cadenas.c -o dividir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "echo 'cadenas          1     2     3     4     6     8' && ./multiplicar multiplicar && ./sumar sumar && ./dividir dividir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cadenas          1     2     3     4     6     8\nmultiplicar   0.76  0.39  0.26  0.27  0.26  0.26\nsumar         0.76  0.38  0.26  0.19  0.14  0.14\ndividir       3.32  1.74  1.24  1.17  1.17  1.17\n",
+      "errores": ""
+    }
+  ]
+}

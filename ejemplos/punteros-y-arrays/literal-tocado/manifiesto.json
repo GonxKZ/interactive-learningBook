@@ -1,0 +1,56 @@
+{
+  "id": "punteros-y-arrays/literal-tocado",
+  "titulo": "Escribir encima de un literal",
+  "archivos": [
+    "literal.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC sin optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 literal.c -o literal && ./literal",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "gcc-optimizado",
+      "titulo": "GCC con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 literal.c -o literal && ./literal",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "clang-optimizado",
+      "titulo": "Clang con -O2",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 literal.c -o literal && ./literal",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "donde",
+      "titulo": "En qué sección del archivo está el literal",
+      "orden": "gcc -std=c23 -O0 -c literal.c && objdump -s -j .rodata literal.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola"
+        }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "El aviso que hay que pedir",
+      "orden": "gcc -std=c23 -Wwrite-strings -c literal.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "discards"
+      }
+    }
+  ],
+  "determinista": true
+}

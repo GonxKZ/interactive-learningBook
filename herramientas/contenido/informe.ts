@@ -67,9 +67,12 @@ export function informar({ hallazgos, sinEscribir }: Revision, { elegidos, publi
   const deClase = (clase: Hallazgo['clase']): readonly Hallazgo[] =>
     vistos.filter((hallazgo) => hallazgo.clase === clase);
 
-  const errores = publicar ? [...vistos, ...porEscribir.map(sinTexto)] : deClase('error');
+  const errores = publicar
+    ? [...vistos.filter(({ clase }) => clase !== 'repasar'), ...porEscribir.map(sinTexto)]
+    : deClase('error');
   const porHacer = publicar ? [] : deClase('por-hacer');
   const enEspera = publicar ? [] : deClase('en-espera');
+  const consejos = deClase('repasar');
 
   const partes: string[] = errores.map(detallar);
   // En el libro entero serían cientos de líneas que nadie leería: basta con la cuenta.
@@ -78,6 +81,15 @@ export function informar({ hallazgos, sinEscribir }: Revision, { elegidos, publi
       [
         'Por hacer en este capítulo. No impide entregar el texto:',
         ...porHacer.map((uno) => `  ${sitio(uno)}  ${uno.que}. ${uno.arreglo}`),
+      ].join('\n'),
+    );
+  }
+  if (elegidos !== null && consejos.length > 0) {
+    partes.push(
+      [
+        'Para que lo mires tú. No impide entregar:',
+        ...consejos.map((uno) => `  ${sitio(uno)}  ${uno.que}  ${uno.arreglo}`),
+        '  Si ahí no es el término, dilo en el capítulo: {/* sin enlazar: esas palabras */}',
       ].join('\n'),
     );
   }
@@ -98,6 +110,7 @@ export function informar({ hallazgos, sinEscribir }: Revision, { elegidos, publi
       ? [`✗ ${cuantos(errores.length, 'hilo suelto', 'hilos sueltos')}`]
       : ['✓ Ningún hilo suelto']),
     ...(porHacer.length > 0 ? [`${porHacer.length} por hacer`] : []),
+    ...(consejos.length > 0 ? [`${consejos.length} para mirar`] : []),
     ...(enEspera.length > 0 ? [`${enEspera.length} a la espera de otros`] : []),
     ...(elegidos === null && !publicar && porEscribir.length > 0
       ? [cuantos(porEscribir.length, 'capítulo sin escribir', 'capítulos sin escribir')]

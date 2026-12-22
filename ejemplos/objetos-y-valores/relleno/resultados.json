@@ -1,0 +1,29 @@
+{
+  "id": "objetos-y-valores/relleno",
+  "huella": "be3afea08343277b2593db5719105e039815852a14b4587d6ca5cadd941bba51",
+  "huellas": {
+    "manifiesto": "623fcc8ed83787753f29cdfb78e17102604d55bd5a9f30b1a3af740aafe6222c",
+    "archivos": [
+      {
+        "nombre": "relleno.c",
+        "huella": "92898659e03ab59b896ce5cd1abc66b572204181afbd9c42c26988407d867d80"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:53:08.588Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra relleno.c -o relleno && ./relleno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sizeof: 8\na: 72 00 00 00 07 00 00 00\nb: 72 aa aa aa 07 00 00 00\nmismos miembros: 1\nmismos bytes: 0\n",
+      "errores": ""
+    }
+  ]
+}

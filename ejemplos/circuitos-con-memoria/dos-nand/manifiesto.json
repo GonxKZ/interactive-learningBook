@@ -1,0 +1,14 @@
+{
+  "id": "circuitos-con-memoria/dos-nand",
+  "titulo": "Dos NAND cruzadas: poner, guardar, quitar y soltar las dos a la vez",
+  "archivos": ["dos-nand.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra dos-nand.c -o dos-nand && ./dos-nand",
+      "espera": { "clase": "exito", "salida": { "contiene": "mandos 1 1   Q: 0 1 0 1 0 1" } }
+    }
+  ],
+  "determinista": true
+}

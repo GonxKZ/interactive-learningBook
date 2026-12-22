@@ -1,0 +1,63 @@
+{
+  "id": "errores-de-memoria/luz",
+  "huella": "76870e66d118ddb1eafef41515739e233559718fe7a0d9dbe82e5d091d6a2765",
+  "huellas": {
+    "manifiesto": "3a89689cf04ab4a089a61e651b995708610ae7364aa76cc3ba952f3b1c97591b",
+    "archivos": [
+      {
+        "nombre": "luz.c",
+        "huella": "a899f1d1a938f62d99c760f24dcbd901caaf993f1b8db7ecd7b42af432c88f36"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:56:00.778Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 luz.c -o luz && ./luz",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la luz está apagada\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-o2",
+      "orden": "clang -std=c23 -O2 luz.c -o luz && ./luz",
+      "codigoDeSalida": 232,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "simbolos",
+      "orden": "nm luz | grep -E ' (main|_fini)$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000001130 T _fini\n0000000000001130 T main\n",
+      "errores": ""
+    },
+    {
+      "id": "avisos",
+      "orden": "clang -std=c23 -Wall luz.c -o luz",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "luz.c:5:9: warning: variable 'encendida' is uninitialized when used here [-Wuninitialized]\n    5 |     if (encendida)\n      |         ^~~~~~~~~\nluz.c:4:19: note: initialize the variable 'encendida' to silence this warning\n    4 |     bool encendida;\n      |                   ^\n      |                    = 0\n1 warning generated.\n"
+    },
+    {
+      "id": "con-detector",
+      "orden": "clang -std=c23 -g -fsanitize=memory luz.c -o vigilada && ./vigilada 2>&1 | grep -E 'WARNING|luz.c' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 ‹A› in main luz.c:5:9\nSUMMARY: MemorySanitizer: use-of-uninitialized-value luz.c:5:9 in main\n"
+    }
+  ]
+}

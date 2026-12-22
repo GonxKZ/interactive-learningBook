@@ -1,0 +1,29 @@
+{
+  "id": "enteros/a-binario",
+  "huella": "a05f5d44fb2583c41fbd3cfadec965d62b939e7457feec00d7886e8d47686539",
+  "huellas": {
+    "manifiesto": "d402c41a2bf722d2f608a85133580f103a727be5a948865af714a252633abe99",
+    "archivos": [
+      {
+        "nombre": "a_binario.c",
+        "huella": "74b385e9665ef8a72ad816d9c6afd7f0b4e0de1e445d8deb90c4f328f4538133"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:50:23.590Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra a_binario.c -o a_binario && ./a_binario",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "01001101\n",
+      "errores": ""
+    }
+  ]
+}

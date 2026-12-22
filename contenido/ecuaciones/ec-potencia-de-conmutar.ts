@@ -1,0 +1,100 @@
+import type { Ecuacion } from '#dominio/explicaciones/ecuacion.ts';
+
+const ecuacion: Ecuacion = {
+  id: 'ec-potencia-de-conmutar',
+  titulo: 'Los vatios que gasta un chip cambiando de estado',
+  tex: 'P = \\alpha \\cdot N \\cdot C \\cdot V^2 \\cdot f',
+  seLee:
+    'La potencia es la parte de los hilos que cambia en cada ciclo, por el número de hilos, por la capacidad de cada uno, por la tensión al cuadrado y por la frecuencia.',
+  simbolos: [
+    {
+      id: 'alfa',
+      tex: '\\alpha',
+      nombre: 'actividad',
+      seLee: 'alfa',
+      queEs:
+        'Qué parte de los hilos se carga y se descarga en cada ciclo. Con 1 cambiarían todos; los que no se usan no cuentan.',
+      unidad: null,
+      minimo: 0.0001,
+      maximo: 1,
+      paso: 0.0001,
+      inicial: 0.001,
+      escala: 'logaritmica',
+    },
+    {
+      id: 'N',
+      tex: 'N',
+      nombre: 'número de hilos',
+      seLee: 'ene',
+      queEs: 'Cuántos hilos puede haber cambiando, en miles de millones.',
+      unidad: '10⁹',
+      minimo: 0.1,
+      maximo: 100,
+      paso: 0.1,
+      inicial: 28,
+      escala: 'logaritmica',
+    },
+    {
+      id: 'C',
+      tex: 'C',
+      nombre: 'capacidad de un hilo',
+      seLee: 'ce',
+      queEs: 'La carga que pide cada hilo por cada voltio.',
+      unidad: 'fF',
+      minimo: 0.1,
+      maximo: 10,
+      paso: 0.1,
+      inicial: 1,
+      escala: 'logaritmica',
+    },
+    {
+      id: 'V',
+      tex: 'V',
+      nombre: 'tensión',
+      seLee: 'uve',
+      queEs: 'La de la alimentación. Va al cuadrado: con la mitad de tensión se gasta la cuarta parte.',
+      unidad: 'V',
+      minimo: 0.5,
+      maximo: 3.3,
+      paso: 0.05,
+      inicial: 1,
+      escala: 'lineal',
+    },
+    {
+      id: 'f',
+      tex: 'f',
+      nombre: 'frecuencia',
+      seLee: 'efe',
+      queEs: 'Cuántas veces por segundo puede cambiar cada hilo, en miles de millones.',
+      unidad: 'GHz',
+      minimo: 0.1,
+      maximo: 6,
+      paso: 0.1,
+      inicial: 4,
+      escala: 'lineal',
+    },
+  ],
+  resultado: {
+    tex: 'P',
+    nombre: 'potencia',
+    seLee: 'pe',
+    unidad: 'W',
+    queEs: 'La energía que se convierte en calor cada segundo, y que alguien tiene que sacar del chip.',
+  },
+  // 10⁹ hilos · 10⁻¹⁵ F · 10⁹ Hz deja un factor de mil.
+  calcular: ({ alfa = 0, N = 0, C = 0, V = 0, f = 0 }) => alfa * N * C * V * V * f * 1000,
+  ejemplo: {
+    valores: { alfa: 0.001, N: 28, C: 1, V: 1, f: 4 },
+    desarrollo: [
+      '0,001 · 28 · 10⁹ · 1 · 10⁻¹⁵ · 1² · 4 · 10⁹',
+      '28 millones de hilos que cambian, a 1 fJ cada uno, son 28 nJ por ciclo',
+      '28 · 10⁻⁹ · 4 · 10⁹',
+      '112 W',
+    ],
+  },
+  limites:
+    'Cuenta solo lo que se gasta al cambiar. Falta la fuga, que se gasta aunque no cambie nada, y la corriente que pasa mientras los dos transistores de una puerta conducen a la vez.',
+  cita: { recurso: '17-2025-eijkhout-intro-hpc-vol1', lugar: '§1.7.1.1, ecuación 1.1' },
+};
+
+export default ecuacion;

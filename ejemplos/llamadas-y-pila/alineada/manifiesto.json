@@ -1,0 +1,30 @@
+{
+  "id": "llamadas-y-pila/alineada",
+  "titulo": "Llamar a printf con la pila mal puesta",
+  "archivos": [
+    "escribe.S"
+  ],
+  "pasos": [
+    {
+      "id": "mal",
+      "titulo": "Sin tocar la pila",
+      "orden": "gcc escribe.S -o mal && ./mal",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "bien",
+      "titulo": "Bajando antes ocho bytes",
+      "orden": "gcc -DALINEAR escribe.S -o bien && ./bien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1.5"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "transistores-y-puertas/nand-minimo",
+  "huella": "c78bcd04ceaa3c1f4b24972821541026af1b2d96e95ac958f4011db1bee5746a",
+  "huellas": {
+    "manifiesto": "df5df1937dd6e0796b120f1db267427e274e7c3b50dbca70d49460c23ee593a7",
+    "archivos": [
+      {
+        "nombre": "minimo.c",
+        "huella": "6a941bbbf86668c1df96057f192e65776b352ea5fec46bfa19338892f93bd22c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:23:18.891Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra minimo.c -o minimo && ./minimo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con 1 NAND:    3 circuitos, 0 hacen la O exclusiva\ncon 2 NAND:   18 circuitos, 0 hacen la O exclusiva\ncon 3 NAND:  180 circuitos, 0 hacen la O exclusiva\ncon 4 NAND: 2700 circuitos, 2 hacen la O exclusiva\n",
+      "errores": ""
+    }
+  ]
+}

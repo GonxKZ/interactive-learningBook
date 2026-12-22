@@ -1,0 +1,37 @@
+{
+  "id": "sistemas-de-archivos/cuantos-bloques",
+  "huella": "f80f3649791f4f9801ef3850fec478bd05cf7a2ade5f81de2dfca2dc5f270dc6",
+  "huellas": {
+    "manifiesto": "b5789ff830c25d074bc16f6c91cd36ae7f814c215c6708569899376db2aa362f",
+    "archivos": [
+      {
+        "nombre": "contar.sh",
+        "huella": "63e49b5b734bfff4cd9561a33609fd8c8460f159ed8299ba73581c1a7309506a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:56:45.563Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "de-1024",
+      "orden": "bash contar.sh 1024 0 1 1024 1025 12288 12289 13312 274432 274433 275456 536576 536577 1000000 67383296 67383297 70000000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 bytes: 0 bloques\n1 bytes: 1 bloques\n1024 bytes: 1 bloques\n1025 bytes: 2 bloques\n12288 bytes: 12 bloques\n12289 bytes: 14 bloques\n13312 bytes: 14 bloques\n274432 bytes: 269 bloques\n274433 bytes: 272 bloques\n275456 bytes: 272 bloques\n536576 bytes: 527 bloques\n536577 bytes: 529 bloques\n1000000 bytes: 982 bloques\n67383296 bytes: 66062 bloques\n67383297 bytes: 66066 bloques\n70000000 bytes: 68630 bloques\n",
+      "errores": ""
+    },
+    {
+      "id": "de-4096",
+      "orden": "bash contar.sh 4096 0 1 4096 4097 49152 49153 66894 4243456 4243457 8437760 8437761 50000000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 bytes: 0 bloques\n1 bytes: 1 bloques\n4096 bytes: 1 bloques\n4097 bytes: 2 bloques\n49152 bytes: 12 bloques\n49153 bytes: 14 bloques\n66894 bytes: 18 bloques\n4243456 bytes: 1037 bloques\n4243457 bytes: 1040 bloques\n8437760 bytes: 2063 bloques\n8437761 bytes: 2065 bloques\n50000000 bytes: 12221 bloques\n",
+      "errores": ""
+    }
+  ]
+}

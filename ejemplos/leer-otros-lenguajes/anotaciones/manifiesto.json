@@ -1,0 +1,14 @@
+{
+  "id": "leer-otros-lenguajes/anotaciones",
+  "titulo": "Una clase de Python con sus tipos anotados",
+  "archivos": ["anotada.py"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "python3 anotada.py",
+      "espera": {"clase": "exito", "salida": {"contiene": "x = 03"}}
+    }
+  ],
+  "determinista": true
+}

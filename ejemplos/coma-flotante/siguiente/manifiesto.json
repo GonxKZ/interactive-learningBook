@@ -1,0 +1,21 @@
+{
+  "id": "coma-flotante/siguiente",
+  "titulo": "El número siguiente, sumando 1 a sus bits",
+  "archivos": [
+    "siguiente.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 siguiente.c -o siguiente -lm && ./siguiente",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1.7976931348623157e+308 -> inf coincide"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,41 @@
+{
+  "id": "leer-otros-lenguajes/division",
+  "huella": "1d8946972a556778e9a2a16cde92d87bc234b17aaff252cd4abb61bd86aeefed",
+  "huellas": {
+    "manifiesto": "2b1e047bd175e6962bbeb514f91cf1c3d53d5ad73c1bd8078e86fe4c3c1c17bc",
+    "archivos": [
+      {
+        "nombre": "enteros.cpp",
+        "huella": "4b303a4c7f69dcf2253cf3595e700ca56fe552d51fb37a4970c26e93eb3071ef"
+      },
+      {
+        "nombre": "negativas.cpp",
+        "huella": "2ebf2481f95f80ff0a5261a77e0cfc30c398dc0adc93d3ea887f9edaf988cef8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:34:16.610Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "enteros",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wconversion -Wsign-conversion enteros.cpp -o enteros && ./enteros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "media 4\n",
+      "errores": ""
+    },
+    {
+      "id": "negativas",
+      "orden": "g++ -std=c++23 -Wall -Wextra negativas.cpp -o negativas && ./negativas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "media 4611686018427387904\n",
+      "errores": ""
+    }
+  ]
+}

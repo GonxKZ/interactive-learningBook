@@ -6,9 +6,9 @@
  * en el nombre de la prueba y Stryker elige por nombre qué pruebas ejecutar contra cada mutante, así
  * que con semillas cambiantes las propiedades no se ejecutarían nunca y los mutantes sobrevivirían.
  *
- * En un PR la semilla es su número: si una propiedad de otro equipo falla con un caso raro, no tumba por
- * sorpresa un cambio que no la toca. Las propiedades que el PR añade o cambia se prueban aparte con muchos
- * casos al azar, y en `main` todas siguen explorando casos nuevos.
+ * En todos los PR la semilla es esa misma: un fallo que ya estaba en `main` no puede tumbar un cambio que no
+ * lo toca. Las propiedades que el PR añade o cambia se prueban aparte con muchos casos al azar, y en `main`
+ * todas siguen explorando casos nuevos: ahí es donde salen los fallos escondidos.
  *
  * Para repetir un fallo concreto: SEMILLA=12345 pnpm pruebas
  * Para buscar más a fondo: CASOS=1000 pnpm pruebas src/domain/papel

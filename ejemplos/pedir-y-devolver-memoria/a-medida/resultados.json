@@ -1,0 +1,29 @@
+{
+  "id": "pedir-y-devolver-memoria/a-medida",
+  "huella": "6876ac70c03fad1277d98ea340c6d379e67c3ae64d0ed4374961129466647572",
+  "huellas": {
+    "manifiesto": "3433031bb9d205104fe63513cfbb77162476eb67c57d7f5254feb08a0d70839b",
+    "archivos": [
+      {
+        "nombre": "a-medida.c",
+        "huella": "758ade0be844828ab4f68c1b4d42120125869610ac29ae27aadb7eaeb726568b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:57:44.886Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra a-medida.c -o a-medida && ./a-medida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "aligned_alloc(64, 128): resto 0\naligned_alloc(48, 96):  nulo\nposix_memalign con 4:   Invalid argument\n",
+      "errores": ""
+    }
+  ]
+}

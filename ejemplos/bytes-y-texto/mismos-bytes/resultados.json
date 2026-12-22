@@ -1,0 +1,38 @@
+{
+  "id": "bytes-y-texto/mismos-bytes",
+  "huella": "0b7af57e3eb50f00267b61039b434def7399eb9d7e6cc87aca77f26f0b036c75",
+  "huellas": {
+    "manifiesto": "83a0a6ca40418498e36d10e7f0c63f28304500cef0e5f644c6b4ae812995ccd6",
+    "archivos": [
+      {
+        "nombre": "leer.c",
+        "huella": "c736192d7e6ca528dbb75ba05e44adcb55e01cef1719e254cfdd2fc21f3cffa0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:26:33.829Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra leer.c -o leer && ./leer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "como texto:    hola\ncomo uint32_t: 1634496360\ncomo float:    2.72591e+20\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra leer.c -o leer && ./leer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "como texto:    hola\ncomo uint32_t: 1634496360\ncomo float:    2.72591e+20\n",
+      "errores": ""
+    }
+  ]
+}

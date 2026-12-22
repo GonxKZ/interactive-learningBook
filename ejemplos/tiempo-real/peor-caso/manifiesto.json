@@ -1,0 +1,21 @@
+{
+  "id": "tiempo-real/peor-caso",
+  "titulo": "Un millón de pruebas y el peor caso sin aparecer",
+  "archivos": [
+    "ordenar.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ordenar doce números un millón de veces",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 ordenar.c -o ordenar && ./ordenar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con los datos del revés mueve 66"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

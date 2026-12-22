@@ -1,0 +1,29 @@
+{
+  "id": "pedir-y-devolver-memoria/nacer",
+  "huella": "fd72a70eba3aaec40ea7812a6100c60fc08004cda5b653ab961d8dac384c4f10",
+  "huellas": {
+    "manifiesto": "708fec57e837fc41ddee5d73134107b5761a94ca8bf153a941a4d1bbbdf6c21e",
+    "archivos": [
+      {
+        "nombre": "nacer.c",
+        "huella": "cd8153c0ca82b4feeb2824c36057f629555d9c5b5256484883c2ac0491f71c8b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:53:22.188Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra nacer.c -o nacer && ./nacer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n",
+      "errores": ""
+    }
+  ]
+}

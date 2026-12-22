@@ -1,0 +1,21 @@
+{
+  "id": "coste-y-complejidad/ordenar",
+  "titulo": "Ordenar por inserción y por mezcla, contando comparaciones",
+  "archivos": [
+    "ordenar.c"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Compilar y contar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 ordenar.c -o ordenar && ./ordenar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ 32000 +31999 +\\d+ +511984000 +\\d+$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

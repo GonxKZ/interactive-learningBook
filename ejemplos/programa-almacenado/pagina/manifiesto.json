@@ -1,0 +1,14 @@
+{
+  "id": "programa-almacenado/pagina",
+  "titulo": "Cuatro números que se guardan como datos y se llaman como función",
+  "archivos": ["pagina.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Pide la página, escribe en ella, cambia el permiso y la llama",
+      "orden": "gcc -std=gnu23 -Wall -Wextra pagina.c -o pagina && ./pagina",
+      "espera": { "clase": "exito", "salida": { "contiene": "con 21 devuelve 42" } }
+    }
+  ],
+  "determinista": true
+}

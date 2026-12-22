@@ -1,0 +1,47 @@
+{
+  "id": "transistores-y-puertas/xor-con-nand",
+  "huella": "49ffdf1ec3bf0ef86bb3ba7df092196857e34fe596203e7db9ac3ea6e575d5f8",
+  "huellas": {
+    "manifiesto": "eef8169aec6e88e0c96998ba49622754c8574d04adf6405bda3c2ab8b6b9267f",
+    "archivos": [
+      {
+        "nombre": "xor.c",
+        "huella": "c5c7f633cd315fe770e8ad8e9b62da89cd90d608b32ef7a0733f9e24524db0fb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:23:38.396Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra xor.c -o xor && ./xor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con cuatro NAND: fedc45677654cdef\ncon a ^ b:       fedc45677654cdef\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -O2 -c xor.c -o gcc.o && objdump -d -j .text -M intel --no-show-raw-insn --disassemble=distintos gcc.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <distintos>:\n   0:\tendbr64\n   4:\tmov    rax,rdi\n   7:\txor    rax,rsi\n   a:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -O2 -c xor.c -o clang.o && objdump -d -j .text -M intel --no-show-raw-insn --disassemble=distintos clang.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <distintos>:\n   0:\tmov    rax,rdi\n   3:\txor    rax,rsi\n   6:\tret\n",
+      "errores": ""
+    }
+  ]
+}

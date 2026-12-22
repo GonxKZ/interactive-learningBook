@@ -1,0 +1,32 @@
+{
+  "id": "planificacion/nice",
+  "titulo": "Dos programas en el mismo procesador, con distinto nice",
+  "archivos": ["gira.c"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 gira.c -o gira",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "iguales",
+      "titulo": "Los dos con nice 0",
+      "orden": "taskset -c 3 ./gira A & taskset -c 3 ./gira B & wait",
+      "espera": { "clase": "exito", "salida": { "contiene": "s de procesador" } }
+    },
+    {
+      "id": "cinco",
+      "titulo": "B, con nice 5",
+      "orden": "taskset -c 3 ./gira A & nice -n 5 taskset -c 3 ./gira B & wait",
+      "espera": { "clase": "exito", "salida": { "contiene": "s de procesador" } }
+    },
+    {
+      "id": "diez",
+      "titulo": "B, con nice 10",
+      "orden": "taskset -c 3 ./gira A & nice -n 10 taskset -c 3 ./gira B & wait",
+      "espera": { "clase": "exito", "salida": { "contiene": "s de procesador" } }
+    }
+  ],
+  "determinista": false
+}

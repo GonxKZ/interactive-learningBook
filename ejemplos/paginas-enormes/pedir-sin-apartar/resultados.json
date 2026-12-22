@@ -1,0 +1,37 @@
+{
+  "id": "paginas-enormes/pedir-sin-apartar",
+  "huella": "c4d47c7bfaa84388c61f32030358db39689cd8dfeefd86cd2044a01f0e36a00f",
+  "huellas": {
+    "manifiesto": "653fd7c853d8a13e05e2a76f56004e1e1b3f2d0ee20aa0a0c54ba6f507cf1e6c",
+    "archivos": [
+      {
+        "nombre": "hugetlb.c",
+        "huella": "b98a084448af8a2134bc7dac7f890c837c8d7f9f2642f2013b66dc54e0eb5574"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:07:52.480Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "apartadas",
+      "orden": "grep -i hugepages_ /proc/meminfo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "HugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra hugetlb.c -o hugetlb && ./hugetlb",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "mmap con MAP_HUGETLB: Cannot allocate memory\n"
+    }
+  ]
+}

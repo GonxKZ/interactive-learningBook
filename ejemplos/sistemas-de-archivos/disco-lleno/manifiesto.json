@@ -1,0 +1,14 @@
+{
+  "id": "sistemas-de-archivos/disco-lleno",
+  "titulo": "Borrar un archivo grande y que no quede más sitio",
+  "archivos": ["lleno.sh"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Borrarlo mientras un proceso lo tiene abierto",
+      "orden": "bash lleno.sh",
+      "espera": { "clase": "exito", "salida": { "patron": "^después de rm:\\s+64M$" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,37 @@
+{
+  "id": "punteros-y-arrays/nombre-sin-cero",
+  "huella": "4a47e29e46a4cbafc29f0e76520c3bad1cca75b568c08fff29365cbd995546ea",
+  "huellas": {
+    "manifiesto": "f2c51e4b1d002842bbe655774529e6dde993f66720af8032a2727b5e6754ae55",
+    "archivos": [
+      {
+        "nombre": "catorce.c",
+        "huella": "775aaa2dbf9537cde93824916d3e312c4cae2e73fc6f10051c1277bf50fd1bf8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:50.518Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 catorce.c -o catorce 2> avisos.txt; ./catorce",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[particulas.outABcaja.c]\n[particulas.out]\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "gcc -std=c23 -Wextra -c catorce.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "catorce.c: In function ‘main’:\ncatorce.c:11:12: warning: initializer-string for array of ‘char’ truncates NUL terminator but destination lacks ‘nonstring’ attribute (15 chars into 14 available) [-Wunterminated-string-initialization]\n   11 |       {41, \"particulas.out\"},\n      |            ^~~~~~~~~~~~~~~~\n"
+    }
+  ]
+}

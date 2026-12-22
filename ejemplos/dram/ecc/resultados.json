@@ -1,0 +1,29 @@
+{
+  "id": "dram/ecc",
+  "huella": "e2ce6feeaf85474ecc4d00c26b499d61370119da3b0bf7153d8ab81aec043b43",
+  "huellas": {
+    "manifiesto": "1ca4c346b0c5c25264f98734f0d3b453b9fee8ebe4fa5f04df76b04c54ca5828",
+    "archivos": [
+      {
+        "nombre": "ecc.c",
+        "huella": "d96e604e92d93c3d750ff69c159187db32dc7c832358189d366945dd93e82f3d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:46:08.552Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 ecc.c -o ecc && ./ecc",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bits cambiados  arreglado  avisado  mal sin avisar\n             1         72        0               0\n             2          0     2556               0\n             3          0    14336           45304\n             4          0  1017464           11326\n",
+      "errores": ""
+    }
+  ]
+}

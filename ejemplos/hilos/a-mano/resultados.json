@@ -1,0 +1,54 @@
+{
+  "id": "hilos/a-mano",
+  "huella": "eef0a6f06b777d62ece80c4c6a35b8b6f4aa5e001b35527c36b35d050c4a06ec",
+  "huellas": {
+    "manifiesto": "8835d97069300b266a42a41e02312a4b39de695f2c0a0c2ada85f9c1c5b4c7ec",
+    "archivos": [
+      {
+        "nombre": "cambia.S",
+        "huella": "8ff5056cbe98130db5e69660080ccb359a5e85a0cc59882ff9dac5db72984f7f"
+      },
+      {
+        "nombre": "dos.c",
+        "huella": "30adaa01884c837aa82666b4eebbe1a7ffefc45b844697eab525aafdcaf2196b"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "c9700be853b8b20b9f6b8344982752e6d2e24a1bb5aee6a533163e9a634b742d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:20:22.670Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra dos.c cambia.S -o dos && ./dos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno, vuelta 1\n        dos, vuelta 1\nuno, vuelta 2\n        dos, vuelta 2\nuno, vuelta 3\n        dos, vuelta 3\nuno, vuelta 4\nmain otra vez\n",
+      "errores": ""
+    },
+    {
+      "id": "traza",
+      "orden": "strace -o traza.txt ./dos > salida.txt; sed -n '/^write/,$p' traza.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "write(1, \"uno, vuelta 1\\n        dos, vuelt\"..., 136) = 136\nexit_group(0)                           = ?\n+++ exited with 0 +++\n",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 medir.c cambia.S -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "22.8 ns por cambio\n",
+      "errores": ""
+    }
+  ]
+}

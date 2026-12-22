@@ -240,7 +240,28 @@ La segunda pareja no lee nada de la primera. Su `mov` ha recibido un registro nu
 
 No pone dos porque no tiene dónde. <Epi c="implementacion">En Zen 4 solo una de las cuatro unidades de enteros sabe multiplicar</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.10.2, pág. 33" />. Quitadas las esperas por el nombre, y sin esperas por datos, lo que frena ahora es el número de unidades.
 
-Hay otras dependencias que la tabla no ve, y son las que pasan por la memoria. En el trozo de los dos productos, si `y` empezara justo donde está `x[1]`, la línea 3 escribiría lo que va a leer la 4, y adelantarla cambiaría el resultado. La tabla compara nombres de registros, y `[rdx]` y `[rdi + 8]` no se parecen en nada aunque lleven al mismo sitio. De vigilar las direcciones se encarga otra parte del núcleo, que se cuenta en <C id="fuera-de-orden" a="cargas-y-almacenamientos">Ejecutar fuera de orden</C>.
+Con una sola unidad de multiplicar, quitar esperas puede incluso alargar un programa. En estas cinco líneas hay dos cuentas que no se tocan, la de `rax` y la de `rcx`:
+
+```asm
+1   mov   rax, 3
+2   mov   rax, 7
+3   imul  rax, rax
+4   imul  rcx, rcx
+5   imul  rcx, rcx
+```
+
+En el núcleo del instrumento de abajo entran dos instrucciones por ciclo. Un `mov` tarda uno y un `imul` tarda tres. El multiplicador puede empezar uno en cada ciclo, y se lo lleva la más antigua de las que están listas. Con esas reglas, cada línea empieza en este ciclo:
+
+| Línea | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| Sin renombrado | 1 | 2 | 3 | 2 | 5 |
+| Con renombrado | 1 | 1 | 2 | 3 | 6 |
+
+Sin renombrado, la 2 espera a la 1 por el nombre, la 3 llega tarde y la 4 coge el multiplicador. Con renombrado, la 3 y la 4 están listas a la vez y pasa la 3. La 4 empieza un ciclo después, y la 5, que la necesita, también. La 5 tiene el resultado a los tres ciclos de empezar y se retira en el siguiente. Salen 9 ciclos sin renombrado y 10 con él.
+
+La espera que se ha quitado estaba dejando pasar primero a la que tenía a otra detrás. Aquí se pierde un ciclo. Cuesta encontrar un programa al que le pase, pero los hay.
+
+Hay otras dependencias que la tabla no ve, y son las que pasan por la memoria. En el trozo de los dos productos, si `y` empezara justo donde está `x[1]`, la línea 3 escribiría lo que va a leer la 4, y adelantarla cambiaría el resultado. La tabla compara nombres de registros, y `[rdx]` y `[rdi + 8]` no se parecen en nada aunque lleven al mismo sitio. De vigilar las direcciones se encarga otra parte del núcleo, que se cuenta en <C id="fuera-de-orden" a="lecturas-que-adelantan-a-escrituras">Ejecutar fuera de orden</C>.
 
 <Instrumento id="ins-renombrador" escena="dos-bucles" />
 
@@ -456,7 +477,7 @@ Aquí hay ocho registros físicos para cuatro nombres. La lista de libres se vac
 
 ### Contar los registros desde fuera
 
-¿Se nota eso en un procesador de verdad? Con 224 registros parece difícil quedarse sin ninguno, pero basta con que una instrucción tarde mucho y bloquee a las demás. Una lectura que tiene que ir hasta la memoria principal tarda unos 100 ns, casi 400 ciclos. Hasta que no llegue, nada de lo que va detrás se retira y nadie suelta un registro.
+¿Se nota eso en un procesador de verdad? Con 224 registros parece difícil quedarse sin ninguno, pero basta con que una instrucción tarde mucho y bloquee a las demás. Una lectura que tiene que ir hasta la memoria principal tarda unos 100 ns <F id="02-bakhvalov-2024-perf-book-2ed" en="§4.7, pág. 83" />, casi 400 ciclos. Hasta que no llegue, nada de lo que va detrás se retira y nadie suelta un registro.
 
 Con eso se puede hacer un experimento. El programa repite esta secuencia, con dos lecturas lentas que no dependen una de otra y *n* instrucciones de relleno detrás de cada una:
 

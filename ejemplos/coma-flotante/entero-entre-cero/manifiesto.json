@@ -1,0 +1,27 @@
+{
+  "id": "coma-flotante/entero-entre-cero",
+  "titulo": "Dividir entre cero con double y con int",
+  "archivos": [
+    "entre-cero.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar sin optimizar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 entre-cero.c -o entre-cero && ./entre-cero",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGFPE"
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "Compilar con -O2 y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 entre-cero.c -o entre-cero && ./entre-cero",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ],
+  "determinista": true
+}

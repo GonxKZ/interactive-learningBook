@@ -1,0 +1,29 @@
+{
+  "id": "arenas-pools-y-slabs/buddyinfo",
+  "huella": "976450294912142ef3b563c2f9876cb4802d6a4176bb19f1061ac52a4624bd43",
+  "huellas": {
+    "manifiesto": "893d3004c38c9957dc7533c2372002877c2ee7c7232afdaa15f6e8a18f75b0dd",
+    "archivos": [
+      {
+        "nombre": "leer.c",
+        "huella": "b474dc74d0a45b94420fabf41836fc7d96891a5eb9cf0f380030774aa48e1d04"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:31:56.658Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ver",
+      "orden": "gcc -std=c23 -Wall -Wextra leer.c -o leer && cat /proc/buddyinfo > foto && cat foto && ./leer foto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Node 0, zone      DMA      0      0      0      0      0      0      0      0      1      1      2 \nNode 0, zone    DMA32   5193   3590   2573   2145   1413   1146    667    382    219     74      6 \nNode 0, zone   Normal  10400  10447    179    472    567    855    319     68     14     24      3 \nDMA        11 MiB libres,   10 MiB en bloques de 2 MiB o más\nDMA32    1135 MiB libres,  172 MiB en bloques de 2 MiB o más\nNormal    469 MiB libres,   60 MiB en bloques de 2 MiB o más\n",
+      "errores": ""
+    }
+  ]
+}

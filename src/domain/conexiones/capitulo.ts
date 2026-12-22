@@ -70,13 +70,28 @@ const opcional = (clase: ClaseDeValor = 'texto', extra: Partial<Atributo> = {}):
 
 /** Los componentes del libro y lo que admite cada uno. Es el contrato de docs/guias/componentes/README.md. */
 export const COMPONENTES: Readonly<Record<string, Readonly<Record<string, Atributo>>>> = {
+  // Uno de los dos, `valor` o `bytes`: lo comprueba el propio componente al construir.
   Bytes: {
-    valor: obligatorio('texto-o-numero'),
+    valor: opcional('texto-o-numero'),
+    bytes: opcional(),
     tipo: obligatorio(),
     orden: opcional('texto', { valores: ['little', 'big'] }),
     editable: opcional('logico'),
   },
   C: { id: obligatorio(), a: opcional() },
+  CajaDeParticulas: {
+    titulo: obligatorio(),
+    version: opcional(),
+    cuantas: opcional('numero'),
+    semilla: opcional('numero'),
+    pasos: opcional('numero'),
+    seguida: opcional('numero'),
+    capas: opcional('lista'),
+    memoria: opcional('logico'),
+    bits: opcional('logico'),
+    versiones: opcional('lista'),
+    cantidades: opcional('lista'),
+  },
   Codigo: {
     ejemplo: obligatorio(),
     archivo: obligatorio(),
@@ -86,7 +101,7 @@ export const COMPONENTES: Readonly<Record<string, Readonly<Record<string, Atribu
     compara: opcional(),
     sinDesenlace: opcional('logico'),
   },
-  Comparativa: { titulo: obligatorio() },
+  Comparativa: { id: opcional(), titulo: obligatorio() },
   Cronologia: { hitos: obligatorio('lista') },
   Define: { id: obligatorio() },
   Desarrolla: { tema: obligatorio() },

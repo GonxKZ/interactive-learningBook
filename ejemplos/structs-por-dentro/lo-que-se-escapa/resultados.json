@@ -1,0 +1,29 @@
+{
+  "id": "structs-por-dentro/lo-que-se-escapa",
+  "huella": "0a051a9a600d0d4cb7ec998316c22ce53d23d434adb571bc6daf54af9d98fa29",
+  "huellas": {
+    "manifiesto": "ddb9e1bfbf9276641ab02ee4a401de485d277596a877d02f5f3a9b0e5480366c",
+    "archivos": [
+      {
+        "nombre": "notas.c",
+        "huella": "e76148abde6214b03ed825e0b03b75a7d9e2125166b1365f78496722ed3b4dba"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:46:56.008Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 notas.c -o notas && ./notas && xxd notas.dat",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000: 416b 6b6b 6b6b 6b6b 0000 0000 0000 1e40  Akkkkkkk.......@\n",
+      "errores": "clave de 64 letras\n"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "llamadas-y-pila/al-reves",
+  "titulo": "Apilar dos registros y recogerlos cambiados",
+  "archivos": [
+    "resta.s",
+    "principal.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Restar 3 a 10",
+      "orden": "gcc -std=c23 -Wall -Wextra principal.c resta.s -Wa,--noexecstack -o resta && ./resta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-7"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

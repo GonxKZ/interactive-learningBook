@@ -1,0 +1,20 @@
+{
+  "id": "enteros/desplazar-de-mas",
+  "titulo": "Desplazar 32 lugares un entero de 32 bits",
+  "archivos": ["de_mas.c"],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC, optimizando",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 de_mas.c -o de_mas && ./de_mas",
+      "espera": { "clase": "exito", "salida": { "contiene": "0\n1" } }
+    },
+    {
+      "id": "vigilar",
+      "titulo": "Con el detector de comportamiento indefinido",
+      "orden": "gcc -std=c23 -O2 -fsanitize=undefined de_mas.c -o de_mas && ./de_mas",
+      "espera": { "clase": "detectado-por", "herramienta": "undefined", "aviso": "shift exponent 32 is too large" }
+    }
+  ],
+  "determinista": true
+}

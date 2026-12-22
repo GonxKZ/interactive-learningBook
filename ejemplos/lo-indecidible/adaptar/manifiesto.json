@@ -1,0 +1,32 @@
+{
+  "id": "lo-indecidible/adaptar",
+  "titulo": "Un programa callado que anuncia que ha acabado",
+  "archivos": [
+    "adaptado.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Compilar con GCC y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 adaptado.c -o adaptado && ./adaptado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se ha parado"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Compilar con Clang y ejecutar",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 adaptado.c -o adaptado && ./adaptado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se ha parado"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

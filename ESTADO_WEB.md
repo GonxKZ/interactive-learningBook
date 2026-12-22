@@ -10,19 +10,30 @@ Aquí solo figura como terminado lo que está fusionado y comprobado. Cada cifra
 |---|---|---|
 | 0 | Decisiones de arquitectura, tipos compartidos, calidad automática, esqueleto de la aplicación | Terminada |
 | 1 | Biblioteca, lectura, láminas, núcleo de los laboratorios, evidencia, componentes del texto, historia, explorador, buscador, auditorías | Casi todo está en `main`. Falta el libro con páginas que se pasan y el motor que levanta las láminas |
-| 2 | Los ocho volúmenes y los doce laboratorios | 4 capítulos de 292 en `main` y 33 en PR abiertos, todos de los volúmenes 1 y 2 |
+| 2 | Los ocho volúmenes y los doce laboratorios | 15 capítulos de 292 en `main` y unos 30 en PR abiertos, todos de los volúmenes 1 y 2 |
 | 3 | Auditorías técnica, visual y de rendimiento del libro entero | Sin empezar |
 
 ## Qué se puede leer hoy
 
-| Capítulo | PR |
-|---|---|
-| Qué es calcular | [#74](https://github.com/GonxKZ/interactive-learningBook/pull/74), [#114](https://github.com/GonxKZ/interactive-learningBook/pull/114) |
-| Cuatro preguntas sobre un nombre | [#5](https://github.com/GonxKZ/interactive-learningBook/pull/5) |
-| Alguien tiene que repartir | [#59](https://github.com/GonxKZ/interactive-learningBook/pull/59) |
-| Cruzar al núcleo | [#68](https://github.com/GonxKZ/interactive-learningBook/pull/68) |
+| Volumen | Capítulo | PR |
+|---|---|---|
+| 1 | Qué es calcular | [#74](https://github.com/GonxKZ/interactive-learningBook/pull/74), [#114](https://github.com/GonxKZ/interactive-learningBook/pull/114) |
+| 1 | Leer un programa en C | [#81](https://github.com/GonxKZ/interactive-learningBook/pull/81) |
+| 1 | El contrato entre software y hardware | [#103](https://github.com/GonxKZ/interactive-learningBook/pull/103) |
+| 1 | Leer ensamblador | [#111](https://github.com/GonxKZ/interactive-learningBook/pull/111) |
+| 1 | Muchos registros con el mismo nombre | [#99](https://github.com/GonxKZ/interactive-learningBook/pull/99) |
+| 1 | El muro de memoria | [#105](https://github.com/GonxKZ/interactive-learningBook/pull/105) |
+| 1 | Un sistema operativo de bolsillo | [#95](https://github.com/GonxKZ/interactive-learningBook/pull/95) |
+| 2 | Alguien tiene que repartir | [#59](https://github.com/GonxKZ/interactive-learningBook/pull/59) |
+| 2 | Cruzar al núcleo | [#68](https://github.com/GonxKZ/interactive-learningBook/pull/68) |
+| 2 | Un espacio de direcciones para cada uno | [#94](https://github.com/GonxKZ/interactive-learningBook/pull/94) |
+| 2 | Traducir una dirección a mano | [#102](https://github.com/GonxKZ/interactive-learningBook/pull/102) |
+| 2 | Cuando no cabe todo | [#108](https://github.com/GonxKZ/interactive-learningBook/pull/108) |
+| 2 | Cuatro preguntas sobre un nombre | [#5](https://github.com/GonxKZ/interactive-learningBook/pull/5) |
+| 2 | Datos y operaciones | [#89](https://github.com/GonxKZ/interactive-learningBook/pull/89) |
+| 2 | Qué puede apuntar a qué | [#98](https://github.com/GonxKZ/interactive-learningBook/pull/98) |
 
-El texto, las citas, los programas y los ejercicios están completos. **Sus figuras interactivas todavía no**: los instrumentos, los programas que se tocan, las secuencias y los rayos X ocupan su sitio en la página, pero no se ven. Las láminas sin dibujo enseñan sus piezas en texto.
+El texto, las citas, los programas y los ejercicios están completos. Sus figuras interactivas todavía no: los instrumentos, los programas que se tocan, las secuencias y los rayos X ocupan su sitio en la página, pero no se ven. Las láminas sin dibujo enseñan sus piezas en texto.
 
 ## Qué hay en `main`
 
@@ -44,7 +55,7 @@ El texto, las citas, los programas y los ejercicios están completos. **Sus figu
 | Buscador: 128 consultas reales de prueba e índice en tres partes | [#29](https://github.com/GonxKZ/interactive-learningBook/pull/29), [#49](https://github.com/GonxKZ/interactive-learningBook/pull/49), [#66](https://github.com/GonxKZ/interactive-learningBook/pull/66) |
 | Revisión automática del estilo y auditoría visual | [#25](https://github.com/GonxKZ/interactive-learningBook/pull/25), [#38](https://github.com/GonxKZ/interactive-learningBook/pull/38) |
 
-Con lo que había el 22 de diciembre a las 05:20, la construcción terminaba con 1931 páginas y no quedaban errores de tipos ni de estilo de código. En cada PR, la integración continua pasa además las pruebas, las de navegador y la mutación de lo que cambia.
+El 22 de diciembre a las 07:10, `main` junto con los PR [#75](https://github.com/GonxKZ/interactive-learningBook/pull/75), [#160](https://github.com/GonxKZ/interactive-learningBook/pull/160), [#174](https://github.com/GonxKZ/interactive-learningBook/pull/174), [#179](https://github.com/GonxKZ/interactive-learningBook/pull/179) y [#181](https://github.com/GonxKZ/interactive-learningBook/pull/181) se construía entero, con 2087 páginas, y pasaban las 1805 pruebas de esa tanda. En cada PR, la integración continua pasa además las pruebas, las de navegador y la mutación de lo que cambia.
 
 ## Cómo se revisa
 
@@ -52,27 +63,26 @@ Cada capítulo y cada laboratorio lo lee quien ha escrito el tema de al lado, qu
 
 Lo que se fusionó sin pasar por ahí y queda por releer:
 
-- Los cuatro capítulos que ya están en `main`. «Cuatro preguntas sobre un nombre» tuvo revisión propia; los otros tres los leyó solo quien coordina.
-- Los PR 1, 33, 37, 50, 54, 55, 60, 62, 65 y 71.
+- «Qué es calcular», «Alguien tiene que repartir» y «Cruzar al núcleo», que solo leyó quien coordina. Ya tienen revisor.
+- Los PR 1, 33, 37, 50, 54, 55, 60, 62, 65, 71, 119, 122, 125, 136, 153, 160, 170, 176, 180 y 188. Son herramientas, arreglos y documentación que solo leyó quien coordina, o que escribió.
 - 23 PR de planes y fichas que revisó la misma herramienta que los corrigió. Se auditará una muestra con otros ojos.
 
 ## Qué está en marcha
+
+La lista completa, siempre al día, son los [PR abiertos](https://github.com/GonxKZ/interactive-learningBook/pulls). Lo que más cambia el libro:
 
 | Trabajo | PR |
 |---|---|
 | El libro con páginas que se pasan | [#130](https://github.com/GonxKZ/interactive-learningBook/pull/130) |
 | Láminas impresas que se levantan y se descomponen, y su dibujo | [#128](https://github.com/GonxKZ/interactive-learningBook/pull/128), [#135](https://github.com/GonxKZ/interactive-learningBook/pull/135) |
-| Banco común de las simulaciones y teclado en todo lo que se toca | [#53](https://github.com/GonxKZ/interactive-learningBook/pull/53), [#122](https://github.com/GonxKZ/interactive-learningBook/pull/122) |
-| Los doce laboratorios | [#52](https://github.com/GonxKZ/interactive-learningBook/pull/52), [#56](https://github.com/GonxKZ/interactive-learningBook/pull/56), [#57](https://github.com/GonxKZ/interactive-learningBook/pull/57), [#63](https://github.com/GonxKZ/interactive-learningBook/pull/63), [#73](https://github.com/GonxKZ/interactive-learningBook/pull/73), [#76](https://github.com/GonxKZ/interactive-learningBook/pull/76), [#100](https://github.com/GonxKZ/interactive-learningBook/pull/100), [#110](https://github.com/GonxKZ/interactive-learningBook/pull/110), [#117](https://github.com/GonxKZ/interactive-learningBook/pull/117), [#118](https://github.com/GonxKZ/interactive-learningBook/pull/118), [#121](https://github.com/GonxKZ/interactive-learningBook/pull/121), [#131](https://github.com/GonxKZ/interactive-learningBook/pull/131), [#141](https://github.com/GonxKZ/interactive-learningBook/pull/141) |
-| Instrumentos de los capítulos | [#34](https://github.com/GonxKZ/interactive-learningBook/pull/34), [#61](https://github.com/GonxKZ/interactive-learningBook/pull/61), [#70](https://github.com/GonxKZ/interactive-learningBook/pull/70), [#83](https://github.com/GonxKZ/interactive-learningBook/pull/83), [#107](https://github.com/GonxKZ/interactive-learningBook/pull/107), [#112](https://github.com/GonxKZ/interactive-learningBook/pull/112), [#116](https://github.com/GonxKZ/interactive-learningBook/pull/116), [#123](https://github.com/GonxKZ/interactive-learningBook/pull/123), [#126](https://github.com/GonxKZ/interactive-learningBook/pull/126), [#133](https://github.com/GonxKZ/interactive-learningBook/pull/133) |
-| Capítulos del volumen 1 | [#72](https://github.com/GonxKZ/interactive-learningBook/pull/72), [#81](https://github.com/GonxKZ/interactive-learningBook/pull/81), [#82](https://github.com/GonxKZ/interactive-learningBook/pull/82), [#84](https://github.com/GonxKZ/interactive-learningBook/pull/84), [#85](https://github.com/GonxKZ/interactive-learningBook/pull/85), [#90](https://github.com/GonxKZ/interactive-learningBook/pull/90), [#91](https://github.com/GonxKZ/interactive-learningBook/pull/91), [#95](https://github.com/GonxKZ/interactive-learningBook/pull/95), [#99](https://github.com/GonxKZ/interactive-learningBook/pull/99), [#103](https://github.com/GonxKZ/interactive-learningBook/pull/103), [#105](https://github.com/GonxKZ/interactive-learningBook/pull/105), [#106](https://github.com/GonxKZ/interactive-learningBook/pull/106), [#109](https://github.com/GonxKZ/interactive-learningBook/pull/109), [#111](https://github.com/GonxKZ/interactive-learningBook/pull/111), [#124](https://github.com/GonxKZ/interactive-learningBook/pull/124), [#137](https://github.com/GonxKZ/interactive-learningBook/pull/137) |
-| Capítulos del volumen 2 | [#67](https://github.com/GonxKZ/interactive-learningBook/pull/67), [#75](https://github.com/GonxKZ/interactive-learningBook/pull/75), [#78](https://github.com/GonxKZ/interactive-learningBook/pull/78), [#86](https://github.com/GonxKZ/interactive-learningBook/pull/86), [#87](https://github.com/GonxKZ/interactive-learningBook/pull/87), [#88](https://github.com/GonxKZ/interactive-learningBook/pull/88), [#89](https://github.com/GonxKZ/interactive-learningBook/pull/89), [#92](https://github.com/GonxKZ/interactive-learningBook/pull/92), [#94](https://github.com/GonxKZ/interactive-learningBook/pull/94), [#98](https://github.com/GonxKZ/interactive-learningBook/pull/98), [#102](https://github.com/GonxKZ/interactive-learningBook/pull/102), [#108](https://github.com/GonxKZ/interactive-learningBook/pull/108), [#113](https://github.com/GonxKZ/interactive-learningBook/pull/113), [#129](https://github.com/GonxKZ/interactive-learningBook/pull/129), [#134](https://github.com/GonxKZ/interactive-learningBook/pull/134), [#139](https://github.com/GonxKZ/interactive-learningBook/pull/139), [#140](https://github.com/GonxKZ/interactive-learningBook/pull/140) |
-| Avisos de lo que queda suelto entre capítulos, más reglas de estilo y comprobaciones más rápidas | [#41](https://github.com/GonxKZ/interactive-learningBook/pull/41), [#43](https://github.com/GonxKZ/interactive-learningBook/pull/43), [#44](https://github.com/GonxKZ/interactive-learningBook/pull/44) |
-| Tablas que se tocan, tira de bits y solapas de los ejercicios | [#104](https://github.com/GonxKZ/interactive-learningBook/pull/104), [#120](https://github.com/GonxKZ/interactive-learningBook/pull/120), [#138](https://github.com/GonxKZ/interactive-learningBook/pull/138) |
-| Visor de programas paso a paso | [#45](https://github.com/GonxKZ/interactive-learningBook/pull/45) |
-| Versiones de las partículas para CPU y GPU, y el lenguaje L | [#64](https://github.com/GonxKZ/interactive-learningBook/pull/64), [#69](https://github.com/GonxKZ/interactive-learningBook/pull/69), [#127](https://github.com/GonxKZ/interactive-learningBook/pull/127) |
-| Abrir en local los documentos de la biblioteca | [#96](https://github.com/GonxKZ/interactive-learningBook/pull/96) |
-| Portada, que se rehace con la nueva dirección visual | [#42](https://github.com/GonxKZ/interactive-learningBook/pull/42) |
+| El programa impreso que se toca palabra a palabra | [#142](https://github.com/GonxKZ/interactive-learningBook/pull/142) |
+| El programa que se ejecuta paso a paso y dice de dónde sale cada valor | [#45](https://github.com/GonxKZ/interactive-learningBook/pull/45) |
+| Tablas que se tocan, tira de bits, y casillas y solapas de los ejercicios | [#104](https://github.com/GonxKZ/interactive-learningBook/pull/104), [#120](https://github.com/GonxKZ/interactive-learningBook/pull/120), [#138](https://github.com/GonxKZ/interactive-learningBook/pull/138) |
+| Banco común de los laboratorios | [#53](https://github.com/GonxKZ/interactive-learningBook/pull/53) |
+| Mapa de la biblioteca, y abrir en local sus documentos | [#156](https://github.com/GonxKZ/interactive-learningBook/pull/156), [#96](https://github.com/GonxKZ/interactive-learningBook/pull/96) |
+| Versiones de las partículas para CPU y GPU, y el lenguaje L | [#64](https://github.com/GonxKZ/interactive-learningBook/pull/64), [#69](https://github.com/GonxKZ/interactive-learningBook/pull/69), [#127](https://github.com/GonxKZ/interactive-learningBook/pull/127), [#163](https://github.com/GonxKZ/interactive-learningBook/pull/163) |
+
+La portada se rehace para que sea la tapa del libro. Todavía no tiene PR.
 
 ## Presupuestos
 

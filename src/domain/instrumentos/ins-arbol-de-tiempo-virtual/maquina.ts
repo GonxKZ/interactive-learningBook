@@ -2,8 +2,8 @@
  * El reparto por tiempo virtual, con las dos reglas que ha tenido Linux para elegir: CFS y EEVDF. Un procesador. El
  * tiempo se lleva en microsegundos enteros, para que las cuentas salgan exactas.
  */
-import { insertar } from './arbol.ts';
-import type { Arbol } from './arbol.ts';
+import { enOrden, insertar, quitar } from './arbol.ts';
+import type { Arbol, Retoque } from './arbol.ts';
 
 /** Peso de cada valor de `nice`, de −20 a 19: la tabla `prio_to_weight` de Linux (OSTEP, §9.7). */
 const PESOS = [
@@ -38,6 +38,14 @@ export interface Configuracion {
   readonly alDespertar: 'con-margen' | 'el-suyo';
 }
 
+/** Un trozo del reloj de una tarea: lo que avanzó corriendo con un peso, o lo que se le adelantó al despertar. */
+export interface TramoDelReloj {
+  readonly desde: number;
+  readonly hasta: number;
+  /** `null` si no corrió: se lo pusieron en hora. */
+  readonly peso: number | null;
+}
+
 export interface Tarea {
   readonly nombre: string;
   readonly nice: number;
@@ -48,6 +56,7 @@ export interface Tarea {
   readonly despierta: number | null;
   readonly virtual: number;
   readonly plazo: number;
+  readonly reloj: readonly TramoDelReloj[];
   /** Lo que se le debía al dormirse, en tiempo virtual, y por dónde iba entonces la media. */
   readonly deuda: number;
   readonly mediaAlDormir: number;
@@ -59,10 +68,27 @@ export interface Tarea {
   readonly esperas: readonly number[];
 }
 
+/** Lo que se miró para elegir, tal como estaba en ese momento. */
+export interface Eleccion {
+  readonly cuando: number;
+  readonly media: number;
+  /** Las despiertas, en el orden del árbol. */
+  readonly candidatas: readonly {
+    readonly nombre: string;
+    readonly virtual: number;
+    readonly plazo: number;
+    readonly puede: boolean;
+  }[];
+}
+
 export interface Rato {
   readonly quien: string | null;
   readonly desde: number;
   readonly hasta: number;
+  /** Lo que avanzó el reloj de quien corría. */
+  readonly avanza: number;
+  /** Por qué fue suyo. Si siguió la misma, también las veces que pudo haber sido otra. */
+  readonly elecciones: readonly Eleccion[];
 }
 
 export interface Estado {
@@ -70,6 +96,10 @@ export interface Estado {
   readonly ahora: number;
   readonly tareas: readonly Tarea[];
   readonly ratos: readonly Rato[];
+  /** Las que quieren correr, por su tiempo virtual en CFS y por su plazo en EEVDF. */
+  readonly arbol: Arbol<string>;
+  /** Por dónde ha pasado el árbol en el último paso, en orden. */
+  readonly retoques: readonly Retoque<string>[];
 }
 
 export type Accion =
@@ -107,8 +137,23 @@ export const aVirtual = (micros: number, peso: number): number => Math.round((mi
 /** Los microsegundos justos para que ese reloj llegue a avanzar tanto, contando con que se redondea. */
 const aReal = (virtual: number, peso: number): number => Math.ceil(((virtual - 0.5) * peso) / PESO_DE_CERO);
 
+/* — El árbol ——————————————————————————————————————————————————————————————— */
+
+const claveDe = ({ reglas }: Pick<Estado, 'reglas'>, { virtual, plazo }: Tarea): number =>
+  reglas.reparto === 'cfs' ? virtual : plazo;
+
+const retocar = (estado: Estado, retoques: readonly Retoque<string>[]): Estado => {
+  const ultimo = retoques.at(-1);
+  return ultimo === undefined
+    ? estado
+    : { ...estado, arbol: ultimo.arbol, retoques: [...estado.retoques, ...retoques] };
+};
+const meter = (estado: Estado, tarea: Tarea): Estado =>
+  retocar(estado, insertar(estado.arbol, claveDe(estado, tarea), tarea.nombre));
+const sacar = (estado: Estado, { nombre }: Tarea): Estado => retocar(estado, quitar(estado.arbol, nombre));
+
 export function iniciar({ tareas, ...reglas }: Configuracion): Estado {
-  return {
+  const vacio: Estado = {
     reglas: {
       ...reglas,
       latencia: enMicros(reglas.latencia, 1),
@@ -116,6 +161,8 @@ export function iniciar({ tareas, ...reglas }: Configuracion): Estado {
     },
     ahora: 0,
     ratos: [],
+    arbol: null,
+    retoques: [],
     tareas: tareas.slice(0, 12).map((encargo): Tarea => {
       const peso = pesoDe(encargo.nice);
       const porcion = enMicros(encargo.porcion, 0.1);
@@ -132,6 +179,7 @@ export function iniciar({ tareas, ...reglas }: Configuracion): Estado {
         despierta: dormida ? enMicros(encargo.despierta, 0) : null,
         virtual: 0,
         plazo: aVirtual(porcion, peso),
+        reloj: [],
         deuda: 0,
         mediaAlDormir: 0,
         corrido: 0,
@@ -141,6 +189,8 @@ export function iniciar({ tareas, ...reglas }: Configuracion): Estado {
       };
     }),
   };
+  // Cómo se ha llegado al primer árbol no es parte de la historia.
+  return { ...listas(vacio).reduce(meter, vacio), retoques: [] };
 }
 
 export const listas = ({ tareas }: Estado): readonly Tarea[] =>
@@ -159,20 +209,14 @@ export function puedeElegirse(tareas: readonly Tarea[], tarea: Tarea): boolean {
   return tareas.reduce((suma, { virtual, peso }) => suma + (virtual - tarea.virtual) * peso, 0) >= 0;
 }
 
-const laMenor = (tareas: readonly Tarea[], medida: (tarea: Tarea) => number): Tarea | undefined =>
-  tareas.reduce<Tarea | undefined>(
-    (mejor, otra) => (mejor === undefined || medida(otra) < medida(mejor) ? otra : mejor),
-    undefined,
-  );
+/** Las que quieren correr, de izquierda a derecha en el árbol. */
+export const porOrden = ({ arbol, tareas }: Estado): readonly Tarea[] =>
+  enOrden(arbol).flatMap(({ valor }) => tareas.find(({ nombre }) => nombre === valor) ?? []);
 
+/** La de más a la izquierda. En EEVDF, la de más a la izquierda de las que pueden elegirse. */
 export function leToca(estado: Estado): Tarea | undefined {
-  const candidatas = listas(estado);
-  return estado.reglas.reparto === 'cfs'
-    ? laMenor(candidatas, ({ virtual }) => virtual)
-    : laMenor(
-        candidatas.filter((tarea) => puedeElegirse(candidatas, tarea)),
-        ({ plazo }) => plazo,
-      );
+  const candidatas = porOrden(estado);
+  return candidatas.find((tarea) => estado.reglas.reparto === 'cfs' || puedeElegirse(candidatas, tarea));
 }
 
 /** En CFS, la parte de la latencia que le toca por su peso, sin bajar del mínimo. En EEVDF, lo que le queda de lo pedido. */
@@ -183,13 +227,6 @@ export function lePertenece(estado: Estado, { peso, plazo, virtual }: Tarea): nu
     : Math.max(1, aReal(plazo - virtual, peso));
 }
 
-/** Las que quieren correr, colocadas en un árbol. En CFS por su tiempo virtual, y en EEVDF por su plazo. */
-export const enArbol = (estado: Estado): Arbol<Tarea> =>
-  listas(estado).reduce<Arbol<Tarea>>(
-    (arbol, tarea) => insertar(arbol, estado.reglas.reparto === 'cfs' ? tarea.virtual : tarea.plazo, tarea),
-    null,
-  );
-
 const proximoDespertar = ({ tareas }: Estado): number =>
   Math.min(...tareas.map(({ despierta }) => despierta ?? Infinity));
 
@@ -197,6 +234,14 @@ const poner = (estado: Estado, nueva: Tarea): Estado => ({
   ...estado,
   tareas: estado.tareas.map((tarea) => (tarea.nombre === nueva.nombre ? nueva : tarea)),
 });
+
+const alargar = (reloj: readonly TramoDelReloj[], nuevo: TramoDelReloj): readonly TramoDelReloj[] => {
+  if (nuevo.hasta <= nuevo.desde) return reloj;
+  const ultimo = reloj.at(-1);
+  return ultimo?.peso === nuevo.peso && ultimo.hasta === nuevo.desde
+    ? [...reloj.slice(0, -1), { ...ultimo, hasta: nuevo.hasta }]
+    : [...reloj, nuevo];
+};
 
 /** Con qué tiempo virtual vuelve a la cola la que estaba dormida. */
 function alVolver(estado: Estado, tarea: Tarea): number {
@@ -226,23 +271,50 @@ function despertar(estado: Estado): { readonly estado: Estado; readonly sucesos:
     if (tarea === undefined || tarea.despierta === null || tarea.despierta > estado.ahora) continue;
     const virtual = alVolver(actual, tarea);
     sucesos.push({ tipo: 'despierta', quien: nombre, cuando: tarea.despierta, virtual });
-    actual = poner(actual, {
+    const despierta: Tarea = {
       ...tarea,
       despierta: null,
       listaDesde: tarea.despierta,
       virtual,
       plazo: virtual + aVirtual(tarea.porcion, tarea.peso),
-    });
+      reloj: alargar(tarea.reloj, { desde: tarea.virtual, hasta: virtual, peso: null }),
+    };
+    actual = meter(poner(actual, despierta), despierta);
   }
   return { estado: actual, sucesos };
 }
 
 const anotar = (ratos: readonly Rato[], nuevo: Rato): readonly Rato[] => {
   const anterior = ratos.at(-1);
-  return anterior?.quien === nuevo.quien
-    ? [...ratos.slice(0, -1), { ...anterior, hasta: nuevo.hasta }]
-    : [...ratos, nuevo];
+  if (anterior?.quien !== nuevo.quien) return [...ratos, nuevo];
+  return [
+    ...ratos.slice(0, -1),
+    {
+      ...anterior,
+      hasta: nuevo.hasta,
+      avanza: anterior.avanza + nuevo.avanza,
+      // Si no había nadie más, no hubo nada que decidir.
+      elecciones: [
+        ...anterior.elecciones,
+        ...nuevo.elecciones.filter(({ candidatas }) => candidatas.length > 1),
+      ],
+    },
+  ];
 };
+
+function mirar(estado: Estado): Eleccion {
+  const candidatas = porOrden(estado);
+  return {
+    cuando: estado.ahora,
+    media: medio(candidatas),
+    candidatas: candidatas.map((tarea) => ({
+      nombre: tarea.nombre,
+      virtual: tarea.virtual,
+      plazo: tarea.plazo,
+      puede: estado.reglas.reparto === 'cfs' || puedeElegirse(candidatas, tarea),
+    })),
+  };
+}
 
 function correr(
   estado: Estado,
@@ -258,16 +330,24 @@ function correr(
   const corrida: Tarea = {
     ...tarea,
     virtual,
+    reloj: alargar(tarea.reloj, { desde: tarea.virtual, hasta: virtual, peso: tarea.peso }),
     plazo: virtual >= tarea.plazo ? virtual + aVirtual(tarea.porcion, tarea.peso) : tarea.plazo,
     corrido: tarea.corrido + micros,
     deRacha: tarea.deRacha + micros,
     listaDesde: null,
     esperas: tarea.listaDesde === null ? tarea.esperas : [...tarea.esperas, ahora - tarea.listaDesde],
   };
+  // Mientras corre no está en el árbol: sale para entrar en el procesador, y vuelve con el reloj que tenga entonces.
   const despues: Estado = {
-    ...poner(estado, corrida),
+    ...poner(sacar(estado, tarea), corrida),
     ahora: hasta,
-    ratos: anotar(estado.ratos, { quien: tarea.nombre, desde: ahora, hasta }),
+    ratos: anotar(estado.ratos, {
+      quien: tarea.nombre,
+      desde: ahora,
+      hasta,
+      avanza,
+      elecciones: [mirar(estado)],
+    }),
   };
   const seDuerme = tarea.ritmo !== null && micros === racha;
   const parado = seDuerme
@@ -278,7 +358,7 @@ function correr(
         deuda: medio(listas(despues)) - corrida.virtual,
         mediaAlDormir: medio(listas(despues)),
       })
-    : despues;
+    : meter(despues, corrida);
   const { estado: final, sucesos } = despertar(parado);
   return {
     estado: final,
@@ -304,7 +384,10 @@ function cambiarNice(estado: Estado, quien: string, valor: number): ReturnType<t
   const peso = pesoDe(nice);
   const quedaba = aReal(tarea.plazo - tarea.virtual, tarea.peso);
   const cambiada = { ...tarea, nice, peso, plazo: tarea.virtual + aVirtual(quedaba, peso) };
-  const despues = nice === tarea.nice ? estado : poner(estado, cambiada);
+  // En CFS no cambia de sitio, porque el tiempo que lleva es el mismo. En EEVDF sí, porque su plazo es otro.
+  const seMueve = tarea.despierta === null && claveDe(estado, cambiada) !== claveDe(estado, tarea);
+  const conSuPeso = nice === tarea.nice ? estado : poner(estado, cambiada);
+  const despues = seMueve ? meter(sacar(conSuPeso, tarea), cambiada) : conSuPeso;
   const parte = peso / pesoTotal(despues.tareas);
   return { estado: despues, sucesos: [{ tipo: 'nice', quien, valor: nice, peso, parte }] };
 }
@@ -313,7 +396,8 @@ export function siguiente(estado: Estado): Accion | null {
   return listas(estado).length > 0 || Number.isFinite(proximoDespertar(estado)) ? { tipo: 'sigue' } : null;
 }
 
-export function avanzar(estado: Estado, accion: Accion): ReturnType<typeof correr> {
+export function avanzar(desde: Estado, accion: Accion): ReturnType<typeof correr> {
+  const estado: Estado = { ...desde, retoques: [] };
   if (accion.tipo === 'nice') return cambiarNice(estado, accion.quien, accion.valor);
   const tarea = leToca(estado);
   if (tarea !== undefined) return correr(estado, tarea);
@@ -322,7 +406,7 @@ export function avanzar(estado: Estado, accion: Accion): ReturnType<typeof corre
   const { estado: despues, sucesos } = despertar({
     ...estado,
     ahora: hasta,
-    ratos: anotar(estado.ratos, { quien: null, desde: estado.ahora, hasta }),
+    ratos: anotar(estado.ratos, { quien: null, desde: estado.ahora, hasta, avanza: 0, elecciones: [] }),
   });
   return { estado: despues, sucesos: [{ tipo: 'parado', desde: estado.ahora, hasta }, ...sucesos] };
 }

@@ -1,25 +1,26 @@
 /** Las piezas del árbol del tiempo virtual y lo que valen en cada momento. */
 import type { PiezaViva, RelacionViva } from '../../laboratorios/nucleo/motor.ts';
-import { enOrden } from './arbol.ts';
+import { altura, enOrden } from './arbol.ts';
 import type { Arbol, Nodo } from './arbol.ts';
-import { enArbol, lePertenece, leToca, listas, medio, pesoTotal, puedeElegirse } from './maquina.ts';
-import type { Estado, Suceso, Tarea } from './maquina.ts';
-import { conSigno, deNice, enMs, enTanto, justo, peso } from './textos.ts';
+import { lePertenece, leToca, listas, medio, pesoTotal, PESO_DE_CERO, puedeElegirse } from './maquina.ts';
+import type { Estado, Rato, Suceso, Tarea } from './maquina.ts';
+import { conSigno, deNice, enMs, enTanto, justo, peso, porQueFue, velocidad } from './textos.ts';
 
-const idDe = ({ nombre }: Pick<Tarea, 'nombre'>): string => `tarea-${nombre.toLowerCase()}`;
+export const idDe = ({ nombre }: Pick<Tarea, 'nombre'>): string => `tarea-${nombre.toLowerCase()}`;
+/** Un rato se llama por cuándo empieza, que no cambia aunque siga creciendo. */
+export const idDeRato = ({ desde }: Pick<Rato, 'desde'>): string => `procesador/desde-${String(desde)}`;
+export const idDeReloj = ({ nombre }: Pick<Tarea, 'nombre'>): string => `relojes/de-${nombre.toLowerCase()}`;
 
 export const piezas = ({ tareas }: Estado): readonly string[] => [
   'procesador',
   'arbol',
   ...(tareas.some(({ ritmo, despierta }) => ritmo !== null || despierta !== null) ? ['durmiendo'] : []),
+  'relojes',
   'media',
 ];
 
-const altura = (arbol: Arbol<Tarea>): number =>
-  arbol === null ? 0 : 1 + Math.max(altura(arbol.izquierdo), altura(arbol.derecho));
-
-function buscar(arbol: Arbol<Tarea>, nombre: string): Nodo<Tarea> | undefined {
-  return enOrden(arbol).find(({ valor }) => valor.nombre === nombre);
+function buscar(arbol: Arbol<string>, nombre: string): Nodo<string> | undefined {
+  return enOrden(arbol).find(({ valor }) => valor === nombre);
 }
 
 function examinarProcesador(estado: Estado): PiezaViva {
@@ -37,7 +38,7 @@ function examinarProcesador(estado: Estado): PiezaViva {
       sigue === undefined
         ? 'No hay nadie que quiera correr.'
         : `La siguiente es ${sigue.nombre}, durante ${enMs(lePertenece(estado, sigue))} como mucho.`,
-    partes: [],
+    partes: estado.ratos.map(idDeRato),
     relaciones:
       sigue === undefined
         ? []
@@ -46,7 +47,7 @@ function examinarProcesador(estado: Estado): PiezaViva {
 }
 
 function examinarArbol(estado: Estado): PiezaViva {
-  const arbol = enArbol(estado);
+  const { arbol } = estado;
   const nodos = enOrden(arbol);
   return {
     id: 'arbol',
@@ -57,7 +58,7 @@ function examinarArbol(estado: Estado): PiezaViva {
       arbol === null
         ? 'Está vacío, porque duermen todas.'
         : `Ordenado por ${estado.reglas.reparto === 'cfs' ? 'tiempo virtual' : 'plazo'}, de izquierda a derecha. Para llegar a cualquiera hay que mirar ${altura(arbol)} como mucho.`,
-    partes: nodos.map(({ valor }) => idDe(valor)),
+    partes: nodos.map(({ valor }) => idDe({ nombre: valor })),
     relaciones: [],
   };
 }
@@ -92,13 +93,15 @@ function comoVa(estado: Estado, tarea: Tarea): string {
 }
 
 function examinarTarea(estado: Estado, tarea: Tarea): PiezaViva {
-  const nodo = buscar(enArbol(estado), tarea.nombre);
-  const hijos: readonly (readonly [Arbol<Tarea> | undefined, string])[] = [
+  const nodo = buscar(estado.arbol, tarea.nombre);
+  const hijos: readonly (readonly [Arbol<string> | undefined, string])[] = [
     [nodo?.izquierdo, 'Su hijo izquierdo, con un número más bajo o igual.'],
     [nodo?.derecho, 'Su hijo derecho, con un número más alto o igual.'],
   ];
   const relaciones = hijos.flatMap(([hijo, explicacion]): readonly RelacionViva[] =>
-    hijo === undefined || hijo === null ? [] : [{ tipo: 'apunta', hacia: idDe(hijo.valor), explicacion }],
+    hijo === undefined || hijo === null
+      ? []
+      : [{ tipo: 'apunta', hacia: idDe({ nombre: hijo.valor }), explicacion }],
   );
   const color = nodo === undefined ? '' : ` En el árbol es un nodo ${nodo.rojo ? 'rojo' : 'negro'}.`;
   return {
@@ -119,11 +122,75 @@ function examinarTarea(estado: Estado, tarea: Tarea): PiezaViva {
   };
 }
 
+function examinarRato(estado: Estado, rato: Rato): PiezaViva {
+  const { quien, desde, hasta } = rato;
+  const comun = { id: idDeRato(rato), padre: 'procesador', valor: `de ${justo(desde)} a ${justo(hasta)}` };
+  if (quien === null)
+    return {
+      ...comun,
+      nombre: 'Parado',
+      explicacion: 'Dormían todas, y no había a quién poner.',
+      partes: [],
+      relaciones: [],
+    };
+  const rivales = new Set(
+    rato.elecciones.flatMap(({ candidatas }) => candidatas.map(({ nombre }) => nombre)),
+  );
+  rivales.delete(quien);
+  return {
+    ...comun,
+    nombre: `Corre ${quien}`,
+    explicacion: porQueFue(estado.reglas.reparto, rato),
+    partes: [],
+    relaciones: [
+      { tipo: 'posee', hacia: idDe({ nombre: quien }), explicacion: 'Era quien tenía el procesador.' },
+      ...[...rivales].map((nombre) => ({
+        tipo: 'compite' as const,
+        hacia: idDe({ nombre }),
+        explicacion: 'También quería correr, y se quedó esperando.',
+      })),
+    ],
+  };
+}
+
+function examinarReloj(tarea: Tarea): PiezaViva {
+  const { nombre, reloj, virtual, corrido, nice } = tarea;
+  const puesto = reloj
+    .filter((tramo) => tramo.peso === null)
+    .reduce((suma, { desde, hasta }) => suma + hasta - desde, 0);
+  const saltos = puesto === 0 ? '' : ` Al despertar se lo adelantaron ${enMs(puesto)}, que no ha corrido.`;
+  return {
+    id: idDeReloj(tarea),
+    padre: 'relojes',
+    nombre: `El reloj de ${nombre}`,
+    valor: enMs(virtual),
+    explicacion: `Con ${deNice(nice)}, ${velocidad(tarea.peso)}. Ha corrido ${enMs(corrido)} de verdad.${saltos}`,
+    partes: [],
+    relaciones: [
+      { tipo: 'describe', hacia: idDe(tarea), explicacion: 'Es lo que se mira para ordenarla en el árbol.' },
+    ],
+  };
+}
+
 export function examinar(estado: Estado, id: string): PiezaViva | null {
   if (!piezas(estado).includes(id)) {
     const tarea = estado.tareas.find((candidata) => idDe(candidata) === id);
-    return tarea === undefined ? null : examinarTarea(estado, tarea);
+    if (tarea !== undefined) return examinarTarea(estado, tarea);
+    const conReloj = estado.tareas.find((candidata) => idDeReloj(candidata) === id);
+    if (conReloj !== undefined) return examinarReloj(conReloj);
+    const rato = estado.ratos.find((candidato) => idDeRato(candidato) === id);
+    return rato === undefined ? null : examinarRato(estado, rato);
   }
+  if (id === 'relojes')
+    return {
+      id,
+      padre: null,
+      nombre: 'Los relojes',
+      valor: `Van ${justo(estado.ahora)} de verdad`,
+      explicacion: `Cada uno mide el tiempo virtual de una tarea. Solo avanza mientras corre, y con ${String(PESO_DE_CERO)} de peso va a la hora.`,
+      partes: estado.tareas.map(idDeReloj),
+      relaciones: [],
+    };
   if (id === 'procesador') return examinarProcesador(estado);
   if (id === 'arbol') return examinarArbol(estado);
   if (id === 'media') return examinarMedia(estado);

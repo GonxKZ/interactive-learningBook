@@ -61,7 +61,7 @@ const ecuacion: Ecuacion = {
     desarrollo: ['16 + 0,001 · 34 000', '16 + 34', '50'],
   },
   limites:
-    'Supone que mientras se espera al disco no se hace nada más. Si el sistema pide varias páginas a la vez o las adelanta, la espera se reparte y la media baja. Tampoco cuenta lo que tarda el sistema operativo en atender el fallo ni en elegir a quién echa.',
+    'Supone que mientras se espera al disco no se hace nada más. Si el sistema pide varias páginas a la vez o las adelanta, la espera se reparte y la media baja. Con un tiempo sacado de la ficha de un disco faltaría sumar lo que tarda el sistema operativo en atender el fallo. Los 34 000 ns de `vueltas.c` ya lo llevan dentro.',
   cita: { recurso: '03-libro-2023-ostep-22-vm-beyondphys-policy', lugar: '§22.1' },
 };
 

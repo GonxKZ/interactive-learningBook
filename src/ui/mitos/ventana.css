@@ -1,0 +1,183 @@
+/*
+ * La tabla de sumas tapada de la portadilla de los mitos. La mesa es cuadrada y manda ella: tan alta como el
+ * hueco que deja el texto, sin pasar de algo más de media hoja de ancho. Al lado va lo que se lee.
+ */
+@layer componentes {
+  .mit-ventana {
+    container: ventana / size;
+    display: block;
+    flex: 1 1 0;
+    min-block-size: 0;
+    margin-block-start: var(--renglon);
+  }
+  .mit-ventana__todo {
+    --regla: 1.5rem;
+    --lado: min(100cqb - var(--regla), 58cqi - var(--regla));
+
+    display: grid;
+    grid-template-columns: calc(var(--lado) + var(--regla)) 1fr;
+    gap: 1rem;
+    align-items: end;
+    block-size: 100%;
+  }
+  .mit-ventana__mesa {
+    position: relative;
+    inline-size: var(--lado);
+    block-size: var(--lado);
+    margin: 0 0 var(--regla) var(--regla);
+    cursor: grab;
+    touch-action: none;
+  }
+  .mit-ventana__mesa:active {
+    cursor: grabbing;
+  }
+  .mit-ventana__mesa svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+  .mit-ventana__mesa path,
+  .mit-ventana__mesa rect {
+    vector-effect: non-scaling-stroke;
+  }
+  /* Las dos reglas por las que corre la ventana: abajo el primer número y a la izquierda el segundo. */
+  .mit-ventana__regla {
+    position: absolute;
+    inset: 100% 0 auto;
+    inline-size: 100%;
+    block-size: var(--regla);
+    margin: 0;
+    background: none;
+    cursor: ew-resize;
+    appearance: none;
+  }
+  .mit-ventana__regla--alta {
+    inset: 0 100% auto auto;
+    inline-size: var(--regla);
+    block-size: 100%;
+    writing-mode: vertical-lr;
+    direction: rtl;
+    cursor: ns-resize;
+  }
+  .mit-ventana__regla::-webkit-slider-runnable-track {
+    block-size: 100%;
+  }
+  .mit-ventana__regla::-webkit-slider-thumb {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border: 0;
+    background: var(--acento);
+    clip-path: polygon(50% 12%, 82% 74%, 18% 74%);
+    appearance: none;
+  }
+  .mit-ventana__regla--alta::-webkit-slider-thumb {
+    clip-path: polygon(88% 50%, 26% 82%, 26% 18%);
+  }
+  .mit-ventana__regla::-moz-range-thumb {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--acento);
+    clip-path: polygon(50% 12%, 82% 74%, 18% 74%);
+  }
+  .mit-ventana__regla--alta::-moz-range-thumb {
+    clip-path: polygon(88% 50%, 26% 82%, 26% 18%);
+  }
+  .mit-ventana__texto {
+    display: grid;
+    gap: 0.4rem;
+    align-content: end;
+    min-block-size: 100%;
+    padding-block-end: var(--regla);
+    box-sizing: border-box;
+  }
+  .mit-ventana__texto > * {
+    margin: 0;
+  }
+  .mit-ventana__creencia {
+    font: italic 0.94em / 1.3 var(--letra-prosa);
+    text-wrap: balance;
+  }
+  .mit-ventana__suma {
+    font: 400 1.35em / 1.2 var(--letra-prosa);
+    font-variant-numeric: lining-nums tabular-nums;
+    white-space: nowrap;
+  }
+  /* Lo que se lee cambia de largo: su sitio no. */
+  .mit-ventana__juicio {
+    min-block-size: calc(4 * 1.4em);
+    font-size: 0.82em;
+    line-height: 1.4;
+  }
+  .mit-ventana__quitar {
+    justify-self: start;
+    min-block-size: 2.25rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: italic 0.94em / 1.3 var(--letra-prosa);
+    text-align: start;
+    cursor: pointer;
+  }
+  @container ventana (height < 9rem) {
+    .mit-ventana__todo {
+      display: none;
+    }
+  }
+
+  /* — Tinta y papel ———————————————————————————————————————————————————————— */
+  .mit-ventana__tabla {
+    fill: var(--papel-hundido);
+    stroke: var(--linea-firme);
+    stroke-width: 1px;
+  }
+  .mit-ventana__puntos {
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.4px;
+    stroke-linecap: round;
+  }
+  .mit-ventana__rayas {
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 1.1px;
+  }
+  .mit-ventana__diagonal {
+    stroke: var(--acento);
+    stroke-width: 1.6px;
+  }
+  .mit-ventana__papel {
+    filter: drop-shadow(0 1px 1px light-dark(oklch(0.3 0.03 80 / 0.35), oklch(0 0 0 / 0.8)))
+      drop-shadow(0 0.4rem 0.6rem light-dark(oklch(0.3 0.03 80 / 0.18), oklch(0 0 0 / 0.5)));
+  }
+  .mit-ventana__papel > path {
+    fill: var(--papel-elevado);
+  }
+  .mit-ventana__canto,
+  .mit-ventana__luz {
+    fill: none;
+    stroke-width: 1px;
+  }
+  .mit-ventana__canto {
+    stroke: light-dark(oklch(0.3 0.03 80 / 0.55), oklch(0 0 0 / 0.9));
+  }
+  .mit-ventana__luz {
+    stroke: light-dark(oklch(1 0 0 / 0.9), oklch(1 0 0 / 0.25));
+  }
+  .mit-ventana__creencia,
+  .mit-ventana__suma {
+    color: var(--tinta);
+  }
+  .mit-ventana__juicio {
+    color: var(--tinta-secundaria);
+  }
+  .mit-ventana__quitar {
+    color: var(--acento);
+  }
+  .mit-ventana :is(input, button):focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 1px;
+  }
+}

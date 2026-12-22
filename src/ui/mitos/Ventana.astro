@@ -1,0 +1,78 @@
+---
+/**
+ * El grabado de la portadilla de los mitos: una tabla con todas las sumas de un byte, tapada por un papel con
+ * una ventana. Está puesta donde los números son pequeños, y ahí la creencia siempre acierta.
+ */
+import {
+  escribirSuma,
+  juzgar,
+  LADO,
+  MAYOR,
+  papelCon,
+  rayasDeLosFallos,
+  VENTANA,
+  ventanaEn,
+} from './sumas.ts';
+import './ventana.css';
+
+const [a, b] = [30, 20];
+const { x, y } = ventanaEn(a, b);
+const puntos = Array.from({ length: 15 }, (_, i) =>
+  Array.from({ length: 15 - i }, (__, j) => `M${16 * (j + 1)} ${16 * (i + j + 1)}h0`).join(''),
+).join('');
+---
+
+<mit-ventana class="mit-ventana" data-solo-js>
+  <div class="mit-ventana__todo">
+    <div class="mit-ventana__mesa" data-mesa>
+      <svg viewBox={`0 0 ${LADO} ${LADO}`} aria-hidden="true">
+        <rect class="mit-ventana__tabla" width={LADO} height={LADO}></rect>
+        <path class="mit-ventana__puntos" d={puntos}></path>
+        <path class="mit-ventana__rayas" d={rayasDeLosFallos()}></path>
+        <path class="mit-ventana__diagonal" d={`M0 0L${LADO} ${LADO}`}></path>
+      </svg>
+      <svg class="mit-ventana__papel" viewBox={`0 0 ${LADO} ${LADO}`} aria-hidden="true" data-papel>
+        <path fill-rule="evenodd" d={papelCon(a, b)}></path>
+        <g transform={`translate(${x} ${y})`}>
+          <path class="mit-ventana__canto" d={`M0 ${VENTANA}V0H${VENTANA}`}></path>
+          <path class="mit-ventana__luz" d={`M${VENTANA} 0V${VENTANA}H0`}></path>
+        </g>
+      </svg>
+      <input
+        class="mit-ventana__regla"
+        type="range"
+        min="0"
+        max={MAYOR}
+        value={a}
+        aria-label="El primer número"
+        data-numero="a"
+      />
+      <input
+        class="mit-ventana__regla mit-ventana__regla--alta"
+        type="range"
+        min="0"
+        max={MAYOR}
+        value={b}
+        aria-label="El segundo número"
+        aria-orientation="vertical"
+        data-numero="b"
+      />
+    </div>
+    <div class="mit-ventana__texto">
+      <p class="mit-ventana__creencia">La suma de dos números nunca es menor que ellos.</p>
+      <p class="mit-ventana__suma" data-suma>
+        {escribirSuma(a, b)}
+      </p>
+      <p class="mit-ventana__juicio" role="status" data-juicio>
+        {juzgar(a, b)} Mueve la ventana y prueba con otros.
+      </p>
+      <button type="button" class="mit-ventana__quitar" aria-pressed="false" data-quitar>
+        Quitar el papel
+      </button>
+    </div>
+  </div>
+</mit-ventana>
+
+<script>
+  import './ventana.ts';
+</script>

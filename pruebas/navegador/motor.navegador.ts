@@ -210,6 +210,74 @@ test('una retícula de cientos de copias se pinta entera de una manera, sin cost
   expect(repartos.at(-1)?.copias).toEqual([]);
 });
 
+test('cuando se mueve una pieza, a la tarjeta solo va esa', async ({ page }) => {
+  await abrir(page);
+  const subidos = await page.evaluate(() => {
+    const { gl } = window.motor;
+    window.escena.retirar();
+    const PIEZAS = 40;
+    const NUMEROS = 25;
+    const montaje = (alto: number): Montaje => ({
+      metros: 1e-3,
+      pose: { mira: [0, 1, 0], distancia: 60, grados: -20, altura: 40 },
+      solidos: [
+        ...Array.from({ length: PIEZAS }, (_, i) => ({
+          id: `caja-${String(i)}`,
+          forma: 'caja' as const,
+          en: [i - PIEZAS / 2, i === 7 ? alto : 0, 0] as const,
+          mide: [0.8, 1, 0.8] as const,
+          material: 'cobre' as const,
+        })),
+        {
+          id: 'chip',
+          forma: 'caja',
+          en: [0, 0, 5],
+          mide: [6, 1, 6],
+          material: 'resina',
+          impresos: [{ texto: 'CHIP', en: [0, 0], cuerpo: 0.9, tinta: 'claro' }],
+        },
+      ],
+    });
+    const escena = window.motor.montar(document.querySelector('figure') ?? document.body, montaje(0));
+    escena.fijar({ levanta: 1, materia: 1, sombra: 0 });
+    escena.pintar({ muestras: 1 });
+    const contar = (hacer: () => void): { numeros: number; imagenes: number; letras: number } => {
+      const cuentas = { numeros: 0, imagenes: 0, letras: 0 };
+      const trozo = gl.bufferSubData.bind(gl);
+      const imagen = gl.texSubImage2D.bind(gl);
+      const entero = gl.bufferData.bind(gl);
+      gl.bufferSubData = (...dado: unknown[]) => {
+        cuentas.numeros += Number(dado[4]) / NUMEROS;
+        Reflect.apply(trozo, gl, dado);
+      };
+      gl.texSubImage2D = (...dado: unknown[]) => {
+        cuentas.imagenes += 1;
+        Reflect.apply(imagen, gl, dado);
+      };
+      gl.bufferData = (...dado: unknown[]) => {
+        cuentas.letras += 1;
+        Reflect.apply(entero, gl, dado);
+      };
+      hacer();
+      Object.assign(gl, { bufferSubData: trozo, texSubImage2D: imagen, bufferData: entero });
+      return cuentas;
+    };
+    return {
+      nada: contar(() => {
+        escena.pintar({ muestras: 1 });
+      }),
+      una: contar(() => {
+        escena.poner(montaje(2), 'de-golpe');
+        escena.pintar({ muestras: 1 });
+      }),
+    };
+  });
+  expect(subidos).toEqual({
+    nada: { numeros: 0, imagenes: 0, letras: 0 },
+    una: { numeros: 1, imagenes: 0, letras: 0 },
+  });
+});
+
 test('quieto deja de dibujar', async ({ page }) => {
   await abrir(page);
   await expect.poll(() => page.evaluate(() => window.motor.enReposo), { timeout: 60_000 }).toBe(true);

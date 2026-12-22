@@ -211,6 +211,7 @@ export class Escena {
   private readonly porNivel: { despiece: Movil; corte: Movil; gradosDeCorte: Movil; pose: Movil[] }[] = [];
   readonly piezas = new Map<string, number>();
   private readonly datosDePiezas = new Float32Array(PIEZAS * 2 * 4);
+  private piezasSucias = true;
   private readonly quienes: { vivo: Vivo; nivel: NivelVivo }[] = [];
   private destacadas: ReadonlySet<number> = new Set();
   private readonly manos = new Map<
@@ -469,7 +470,7 @@ export class Escena {
     for (const [i, { ejes, resorte }] of this.manos) {
       ejes.forEach((movil, eje) => {
         mover(movil, resorte);
-        this.datosDePiezas[(PIEZAS + i) * 4 + eje] = movil.valor;
+        this.anotar((PIEZAS + i) * 4 + eje, movil.valor);
       });
       if (ejes.every(({ valor, destino, velocidad }) => valor === 0 && destino === 0 && velocidad === 0))
         this.manos.delete(i);
@@ -479,15 +480,23 @@ export class Escena {
       const ahora = this.datosDePiezas[i * 4] ?? 0;
       if (ahora === meta) continue;
       const paso = this.motor.sinMovimiento ? 1 : dt * 7;
-      this.datosDePiezas[i * 4] = limitar(ahora + Math.sign(meta - ahora) * paso);
+      this.anotar(i * 4, limitar(ahora + Math.sign(meta - ahora) * paso));
       vivo = true;
     }
     this.situacion = this.situar();
     return vivo;
   }
 
-  get tablaDePiezas(): Float32Array {
+  /** Lo que se le ha hecho a cada pieza, o `null` si es lo mismo que la última vez que se pidió. */
+  cambiosDePiezas(todo: boolean): Float32Array | null {
+    if (!todo && !this.piezasSucias) return null;
+    this.piezasSucias = false;
     return this.datosDePiezas;
+  }
+  private anotar(sitio: number, valor: number): void {
+    const antes = this.datosDePiezas[sitio];
+    this.datosDePiezas[sitio] = valor;
+    if (this.datosDePiezas[sitio] !== antes) this.piezasSucias = true;
   }
   get hayDestacadas(): boolean {
     return (
@@ -648,7 +657,7 @@ export class Escena {
         if (!deGolpe) return;
         movil.valor = movil.destino;
         movil.velocidad = 0;
-        this.datosDePiezas[(PIEZAS + i) * 4 + eje] = movil.valor;
+        this.anotar((PIEZAS + i) * 4 + eje, movil.valor);
       });
       this.manos.set(i, mano);
     }
@@ -911,6 +920,8 @@ export class Motor {
   private readonly reajuste: ResizeObserver;
   /** La última escena a la que se le ha tomado la medida, y el estilo con el que ha quedado el lienzo. */
   private tomada: Escena | null = null;
+  /** La última que se ha dibujado: su tabla de piezas es la que está en la tarjeta. */
+  private ultima: Escena | null = null;
   private estilo = '';
   private readonly cercania: IntersectionObserver;
   private lienzos: Lienzos | null = null;
@@ -1810,14 +1821,8 @@ export class Motor {
 
   private dibujarLetras(escena: Escena, comun: (programa: Programa) => void): void {
     const { gl } = this;
-    if (
-      !escena.vivos.some((nivel) =>
-        [...nivel.vivos.values()].some(
-          ({ solido, propio }) => solido.impresos !== undefined || (propio?.letreros.length ?? 0) > 0,
-        ),
-      )
-    )
-      return;
+    const impresas = this.letras.deTodos(escena.vivos);
+    if (impresas.every((tramos) => tramos.length === 0)) return;
     const programa = this.usar('letra');
     comun(programa);
     this.poner(SITIO_DEL_ATLAS, this.letras.textura);
@@ -1826,11 +1831,12 @@ export class Motor {
     gl.uniform1i(programa.u('u_piezas'), 0);
     escena.vivos.forEach((nivel, k) => {
       const sitio = escena.situacion.niveles[k];
-      if (sitio === undefined || !escena.seVe(k)) return;
+      const tramos = impresas[k] ?? [];
+      if (sitio === undefined || tramos.length === 0 || !escena.seVe(k)) return;
       gl.uniform4f(programa.u('u_nivel'), ...sitio.d, sitio.s);
       gl.uniform4f(programa.u('u_encaje'), ...sitio.q);
       gl.uniform2f(programa.u('u_despiece'), escena.despieceDe(k), nivel.turnos);
-      for (const { vao, desde, cuantos, corta } of this.letras.de(nivel)) {
+      for (const { vao, desde, cuantos, corta } of tramos) {
         const plano = corta === null ? null : escena.plano(k, corta);
         gl.uniform1f(programa.u('u_conCorte'), plano === null ? 0 : 1);
         if (plano !== null) gl.uniform4f(programa.u('u_corte'), ...plano);
@@ -1877,9 +1883,12 @@ export class Motor {
 
   private subirCambios(escena: Escena): void {
     const { gl } = this;
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, this.texturaDePiezas);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, PIEZAS, 2, gl.RGBA, gl.FLOAT, escena.tablaDePiezas);
+    const piezas = escena.cambiosDePiezas(this.ultima !== escena);
+    this.ultima = escena;
+    if (piezas !== null) {
+      this.poner(0, this.texturaDePiezas);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, PIEZAS, 2, gl.RGBA, gl.FLOAT, piezas);
+    }
     for (const nivel of escena.vivos) nivel.subir();
   }
 

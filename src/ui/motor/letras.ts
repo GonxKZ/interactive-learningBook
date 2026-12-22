@@ -18,6 +18,7 @@ const LETRAS = {
   interfaz: [600, '"Estratos Interfaz", "Helvetica Neue", Arial, sans-serif'],
   codigo: [500, '"Estratos Código", ui-monospace, Menlo, Consolas, monospace'],
 } as const;
+const SIN_SITIO = [0, 0, 0] as const;
 const TINTAS = { tinta: 0, acento: 1, claro: 2 } as const;
 
 type Cuadro = readonly [readonly number[], readonly number[], readonly number[], readonly number[]];
@@ -40,12 +41,18 @@ export class Letras {
   >();
   private x = 2;
   private y = 2;
+  private readonly pincel: CanvasRenderingContext2D | null;
+  /** Lo que se ha escrito en la lámina y todavía no está en la tarjeta. */
+  private recientes: (readonly [x: number, y: number, ancho: number])[] = [];
+  private enBlanco = true;
+  private llena = false;
 
   constructor(gl: Gl) {
     this.gl = gl;
     this.lamina = document.createElement('canvas');
     this.lamina.width = LADO;
     this.lamina.height = LADO;
+    this.pincel = this.lamina.getContext('2d', { willReadFrequently: true });
     this.textura = crearTextura(gl, gl.LINEAR);
     // Si la letra del libro llega después, se vuelve a imprimir todo.
     void document.fonts.ready.then(() => this.olvidar());
@@ -55,11 +62,25 @@ export class Letras {
     this.sitios.clear();
     this.x = 2;
     this.y = 2;
-    this.lamina.getContext('2d')?.clearRect(0, 0, LADO, LADO);
+    this.pincel?.clearRect(0, 0, LADO, LADO);
+    this.recientes = [];
+    this.enBlanco = true;
     this.tramos = new WeakMap();
   }
 
-  de(nivel: NivelVivo): readonly Tramo[] {
+  /**
+   * Los textos de cada nivel, listos para dibujar. Un contador que cambia sin parar acaba llenando la lámina: entonces
+   * se empieza una nueva con los que se ven ahora.
+   */
+  deTodos(niveles: readonly NivelVivo[]): readonly (readonly Tramo[])[] {
+    const tramos = niveles.map((nivel) => this.de(nivel));
+    if (!this.llena) return tramos;
+    this.olvidar();
+    this.llena = false;
+    return niveles.map((nivel) => this.de(nivel));
+  }
+
+  private de(nivel: NivelVivo): readonly Tramo[] {
     const ya = this.tramos.get(nivel);
     if (ya !== undefined && !nivel.letrasSucias) return ya.tramos;
     nivel.letrasSucias = false;
@@ -68,7 +89,6 @@ export class Letras {
     const cortes = [...new Set(letreros.map(({ vivo }) => vivo.solido.corta ?? null))];
     const datos: number[] = [];
     const trozos: Omit<Tramo, 'vao'>[] = [];
-    const antes = this.sitios.size;
     for (const corta of cortes) {
       const desde = datos.length / POR_VERTICE;
       const suyos = letreros.filter(({ vivo }) => (vivo.solido.corta ?? null) === corta);
@@ -94,7 +114,7 @@ export class Letras {
       inicio += cuantos;
     }
     gl.bindVertexArray(null);
-    if (this.sitios.size !== antes || ya === undefined) this.subir();
+    if (this.recientes.length > 0) this.subir();
     const tramos = trozos.map((trozo) => ({ ...trozo, vao }));
     this.tramos.set(nivel, { tramos, buffer, vao });
     return tramos;
@@ -147,10 +167,15 @@ export class Letras {
       this.x = 2;
       this.y += ALTO + 6;
     }
+    if (this.y + ALTO > LADO) {
+      this.llena = true;
+      return SIN_SITIO;
+    }
     const sitio = [this.x, this.y, ancho] as const;
     this.x += ancho + 6;
     this.sitios.set(clave, sitio);
-    const pincel = this.lamina.getContext('2d');
+    this.recientes.push(sitio);
+    const { pincel } = this;
     if (pincel !== null) {
       pincel.font = `${LETRAS[letra][0]} ${ALTO * 0.86}px ${LETRAS[letra][1]}`;
       pincel.textAlign = 'center';
@@ -166,7 +191,23 @@ export class Letras {
     // En su sitio, y no en el que esté puesto: ahí hay otra textura que se va a leer a continuación.
     gl.activeTexture(gl.TEXTURE0 + SITIO_DEL_ATLAS);
     gl.bindTexture(gl.TEXTURE_2D, this.textura);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, this.lamina);
+    const { pincel, recientes } = this;
+    // La lámina entera solo la primera vez: después, cada texto nuevo por su cuenta, que es mil veces menos.
+    if (this.enBlanco || pincel === null)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, this.lamina);
+    else
+      for (const [x, y, ancho] of recientes)
+        gl.texSubImage2D(
+          gl.TEXTURE_2D,
+          0,
+          x,
+          y,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          pincel.getImageData(x, y, Math.min(ancho, LADO - x), ALTO),
+        );
+    this.enBlanco = false;
+    this.recientes = [];
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     // Un texto tumbado se encoge más de alto que de ancho: sin esto se emborrona por igual en los dos sentidos.

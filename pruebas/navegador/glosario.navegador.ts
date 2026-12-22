@@ -59,9 +59,17 @@ const defectos = (pagina: Page) =>
         return toca ? [] : [`el hilo de ${id ?? '?'} acaba en el aire`];
       });
     });
-    return { sobra: document.documentElement.scrollWidth - innerWidth, pisan, sueltos };
+    // Un hilo puede pasar por detrás de una palabra o de un rótulo, nunca por delante.
+    const rotulos = [...document.querySelectorAll<HTMLElement>('[data-estrato] h2')].filter(
+      (uno) => uno.offsetHeight > 0,
+    );
+    const tapados = rotulos.flatMap((uno) => {
+      const { zIndex, backgroundColor } = getComputedStyle(uno);
+      return Number(zIndex) > 1 && backgroundColor !== 'rgba(0, 0, 0, 0)' ? [] : [uno.textContent.trim()];
+    });
+    return { sobra: document.documentElement.scrollWidth - innerWidth, pisan, sueltos, tapados };
   });
-const NINGUNO = { sobra: 0, pisan: [], sueltos: [] };
+const NINGUNO = { sobra: 0, pisan: [], sueltos: [], tapados: [] };
 
 test('al tocar una quedan ella, las que hay que saber antes y las que descansan sobre ella', async ({
   page,
@@ -78,8 +86,11 @@ test('al tocar una quedan ella, las que hay que saber antes y las que descansan 
   await expect(palabra(page, 'palabra-6')).toHaveAttribute('aria-current', 'true');
   expect(new URL(page.url()).hash).toBe('#palabra-palabra-6');
 
+  // Al reordenarse no se pierde el foco: quien usa el teclado sigue donde estaba.
+  await expect(palabra(page, 'palabra-6')).toBeFocused();
   await page.keyboard.press('Escape');
   expect(await visibles(page)).toHaveLength(todas);
+  await expect(palabra(page, 'palabra-6')).toBeFocused();
   await expect(page.locator('[data-hilos] path')).toHaveCount(0);
 });
 

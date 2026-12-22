@@ -29,6 +29,8 @@ class Estratos extends HTMLElement {
   #palabras = new Map<string, Palabra>();
   #papeles = new Map<string, Papel>();
   #centro: string | null = null;
+  /** La última que se miró: ahí vuelve el foco al salir de ella. */
+  #ultima: string | null = null;
   #medidor = new ResizeObserver(() => {
     this.#tender(false);
   });
@@ -119,6 +121,7 @@ class Estratos extends HTMLElement {
       this.#contar(id);
     };
     this.#centro = id;
+    this.#ultima = id ?? this.#ultima;
     this.#papeles = despues;
     this.querySelector('[data-hilos]')?.replaceChildren();
     if (!conMovimiento || prefiereMenosMovimiento() || !('startViewTransition' in document)) {
@@ -143,6 +146,8 @@ class Estratos extends HTMLElement {
   }
 
   #colocar(id: string | null, papeles: ReadonlyMap<string, Papel>): void {
+    // Cambiar una palabra de sitio le quita el foco: se le devuelve al acabar.
+    const foco = this.contains(document.activeElement) ? this.#ultima : null;
     this.toggleAttribute('data-mirando', id !== null);
     // Vuelven a su orden de siempre y, si se mira una, las suyas pasan delante en el orden que menos enreda.
     for (const palabra of this.#red.palabras) {
@@ -169,6 +174,7 @@ class Estratos extends HTMLElement {
       if (otra === id) enlace.setAttribute('aria-current', 'true');
       else enlace.removeAttribute('aria-current');
     }
+    if (foco !== null) this.#palabras.get(foco)?.enlace.focus({ preventScroll: true });
     if (id !== null) this.#palabras.get(id)?.sitio.scrollIntoView({ block: 'nearest' });
   }
 

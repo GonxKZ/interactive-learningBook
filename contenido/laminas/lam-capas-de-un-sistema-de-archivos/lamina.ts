@@ -279,7 +279,11 @@ const lamina: Lamina = {
         { pieza: 'cache', texto: 'Ese trozo no está en la memoria todavía.' },
         { pieza: 'bloques', texto: 'ext4 mira en qué bloque está y lo pide por su número.' },
         { pieza: 'aparato', texto: 'El disco lo entrega. El proceso lleva todo este rato dormido.' },
-        { pieza: 'cache', texto: 'El bloque queda en una página, y de ahí se copian los bytes al programa.' },
+        { pieza: 'cache', texto: 'El bloque queda en una página, y de ahí se copian los bytes al búfer.' },
+        {
+          pieza: 'proceso/descriptor',
+          texto: '`read` vuelve y dice cuántos bytes ha dejado en el búfer. El programa sigue.',
+        },
       ],
     },
     {
@@ -289,7 +293,11 @@ const lamina: Lamina = {
         { pieza: 'proceso/descriptor', texto: 'Es la misma llamada, quizá desde otro programa.' },
         { pieza: 'comun/abierto', texto: 'El archivo abierto lleva a la misma tabla.' },
         { pieza: 'concretos/ext4', texto: 'ext4 busca el trozo en la memoria antes que en el disco.' },
-        { pieza: 'cache', texto: 'Está. Se copia y se vuelve, sin tocar las dos capas de abajo.' },
+        { pieza: 'cache', texto: 'Está. Se copia al búfer, sin tocar las dos capas de abajo.' },
+        {
+          pieza: 'proceso/descriptor',
+          texto: '`read` vuelve con lo mismo que la primera vez, y mucho antes.',
+        },
       ],
     },
     {
@@ -303,6 +311,7 @@ const lamina: Lamina = {
           pieza: 'concretos/proc',
           texto: 'La función escribe la versión del núcleo en el búfer. No ha habido ni caché ni disco.',
         },
+        { pieza: 'proceso/descriptor', texto: '`read` vuelve, y el programa no sabe de dónde ha salido.' },
       ],
     },
   ],

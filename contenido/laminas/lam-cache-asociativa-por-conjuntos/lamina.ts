@@ -12,7 +12,7 @@ const lamina: Lamina = {
   omite: [
     'Dibuja el camino de una lectura como lo cuentan los libros, con las ocho vías leídas a la vez. El Zen 4 predice cuál es la buena y casi siempre lee una sola. Esa predicción está en la lámina, en su propia pieza.',
     'No dibuja la traducción de la dirección, que ocurre mientras se lee el conjunto, ni las copias que hacen falta para atender tres accesos en el mismo ciclo.',
-    'No está a escala. AMD no publica la forma ni el tamaño de estas piezas, así que el dibujo respeta las cantidades y no las medidas.',
+    'No está a escala. AMD no publica la forma ni el tamaño de estas piezas, así que el dibujo respeta las cantidades y no las medidas. La caché de detrás está recortada.',
   ],
   fuentes: [amd('§2.6.2, §2.6.2.3 y §2.12, pp. 17 a 19 y 40'), clase('pp. 79 a 90 y 113 a 115')],
   piezas: [

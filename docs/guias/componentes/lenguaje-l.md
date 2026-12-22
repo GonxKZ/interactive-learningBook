@@ -109,6 +109,48 @@ doble:
 
 La primera columna es el byte y la segunda, la línea del programa.
 
+## Traducir un programa a LLVM IR
+
+`emitirIr` traduce un programa comprobado y `escribirModuloDeIr` lo pone en texto. La función `doble` de antes queda así:
+
+```llvm
+define internal i64 @f.doble(ptr %entorno, i64 %n.arg) {
+  %n = alloca i64
+  store i64 %n.arg, ptr %n
+  %1 = load i64, ptr %n
+  %2 = call { i64, i1 } @llvm.smul.with.overflow.i64(i64 %1, i64 2)
+  %3 = extractvalue { i64, i1 } %2, 1
+  br i1 %3, label %mul.1.no_cabe, label %mul.1.cabe
+mul.1.cabe:
+  %4 = extractvalue { i64, i1 } %2, 0
+  ret i64 %4
+mul.1.no_cabe:
+  call void @l_error(i32 1, i32 1, i32 38)
+  unreachable
+}
+```
+
+Cada instrucción de `funciones[…].bloques[…].instrucciones` lleva además su `glosa`, que dice qué hace en una frase, y el `nodo` del programa del que sale. Con eso se puede encender a la vez una línea de L y todo lo que ha dado.
+
+Para que compile hay que poner delante `PRELUDIO_DE_IR` y enlazarlo con el anfitrión en C. En `ejemplos/lenguaje-l/hasta-la-maquina/` están los dos juntos, con seis programas de referencia traducidos y lo que escriben al ejecutarlos:
+
+| Paso | Qué enseña |
+| --- | --- |
+| `hola`, `contador`, `reglas` | Compilar con Clang y ejecutar |
+| `en-caliente` | Lo mismo con `lli`, que compila en memoria |
+| `sin-huecos`, `con-phi` | Lo que hace `mem2reg` con los huecos de la pila |
+| `optimizado` | Lo que queda de `principal` con `-O2` |
+| `desborda`, `justo`, `agotado` | Los programas que fallan y los que están a punto |
+
+Un capítulo los enseña como cualquier otra [evidencia](../evidencia.md). En los `.ll`, cada función es una región con su nombre, y las que no tienen nombre llevan delante el de la función en la que están: `contador-1`.
+
+El emisor, el preludio y el anfitrión en C se han probado con mil programas al azar, comparando con el intérprete la salida, el fallo, su sitio y el presupuesto que se gasta. Si cambias alguno de los tres hay que repetirlo, y una prueba lo recuerda:
+
+```sh
+node pruebas/lenguaje-l/comparar-con-llvm.ts 1000
+pnpm ejemplos lenguaje-l/hasta-la-maquina
+```
+
 ## Recorrer una etapa paso a paso
 
 Cada motor sigue el contrato de los [laboratorios](../../adr/0006-contrato-de-laboratorio.md): hace el trabajo de verdad al empezar y después lo repite suceso a suceso.
@@ -122,6 +164,7 @@ Cada motor sigue el contrato de los [laboratorios](../../adr/0006-contrato-de-la
 | `ins-comprobador-de-tipos-de-l` | `motorDeTipos` | Los nombres que ya tienen tipo, los trozos que esperan y cada regla aplicada con sus premisas |
 | `ins-interprete-de-l` | `motorDeInterprete` | Las llamadas abiertas con sus variables, lo que queda por hacer en cada una y los valores que ya se saben |
 | `ins-maquina-virtual-de-l` | `motorDeMaquina` | La instrucción que toca, la pila con el nombre de cada hueco, los marcos y las variables capturadas |
+| `ins-emisor-llvm-de-l` | `motorDeLlvm` | Los bloques de cada función según se llenan, los trozos a medio traducir y los valores que esperan a que alguien los use |
 
 ```ts
 import { FUERZAS_DE_L, motorPratt } from '#dominio/lenguaje-l/index.ts';
@@ -139,9 +182,9 @@ for (let accion = motorPratt.siguiente(estado); accion !== null; accion = motorP
 console.log(estado.vista.nodos.at(-1)?.rotulo); // `*`: ahora la raíz es el producto
 ```
 
-En los cinco primeros el lector tiene dos acciones. `'paso'` aplica el suceso siguiente, y `'salir'` avanza hasta que termina lo último que se ha abierto: una regla, un ámbito, un trozo. `motorLexico` solo tiene `'paso'`, porque cada ficha es una sola cosa.
+En los que analizan y en `motorDeLlvm` el lector tiene dos acciones. `'paso'` aplica el suceso siguiente, y `'salir'` avanza hasta que termina lo último que se ha abierto: una regla, un ámbito, un trozo. `motorLexico` solo tiene `'paso'`, porque cada ficha es una sola cosa.
 
-Los motores de nombres y de tipos necesitan un árbol completo. Si el programa está mal escrito enseñan esos errores y no dan ningún paso. Los dos que ejecutan necesitan un programa sin ningún error, y si lo tiene hacen lo mismo.
+Los motores de nombres y de tipos necesitan un árbol completo. Si el programa está mal escrito enseñan esos errores y no dan ningún paso. Los dos que ejecutan y el que traduce necesitan un programa sin ningún error, y si lo tiene hacen lo mismo.
 
 ### Los dos que ejecutan
 

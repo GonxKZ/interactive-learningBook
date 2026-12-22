@@ -17,6 +17,7 @@ import {
 import {
   conMayuscula,
   contarFreno,
+  contarLecturas,
   cuantos,
   describir,
   enumerar,
@@ -83,7 +84,12 @@ function examinarHilo(estado: Estado, hilo: number): PiezaViva | null {
     padre: null,
     nombre: `Hilo ${hilo}`,
     ingles: 'thread',
-    valor: estaDentro ? 'Dentro' : freno === null ? `En la línea ${suyo.linea}` : COMO_VA[freno.tipo],
+    valor: (() => {
+      if (estaDentro) return 'Dentro';
+      if (freno === null) return `En la línea ${suyo.linea}`;
+      const comoVa = COMO_VA[freno.tipo];
+      return freno.tipo === 'girando' ? `${comoVa}, lee ${contarLecturas(freno.lecturas)}` : comoVa;
+    })(),
     explicacion: (() => {
       if (estaDentro) return 'Está en la sección crítica, y sigue ahí hasta que dé el paso siguiente.';
       return freno === null ? 'Puede avanzar en cuanto le toque.' : `${conMayuscula(contarFreno(freno))}.`;

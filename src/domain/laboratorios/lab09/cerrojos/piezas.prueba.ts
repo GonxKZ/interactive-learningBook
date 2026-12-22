@@ -125,7 +125,7 @@ describe('un hilo', () => {
     expect(explicacion(uno, 'hilo-1')).toBe(
       'Está en la sección crítica, y sigue ahí hasta que dé el paso siguiente.',
     );
-    expect(valor(uno, 'hilo-2')).toBe('Dando vueltas');
+    expect(valor(uno, 'hilo-2')).toBe('Dando vueltas, lee 1 en `echado`');
     expect(explicacion(uno, 'hilo-2')).toBe('Da vueltas leyendo 1 en `echado`.');
     expect(valor(jugar(giratorio(2), [1, 1, 1]), 'hilo-1')).toBe('Ha acabado');
   });

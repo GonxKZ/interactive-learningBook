@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { haCambiado } from '../../nucleo/motor.ts';
 import {
   banderas,
   comprobar,
@@ -11,6 +12,7 @@ import {
   panaderia,
   peterson,
 } from './algoritmos.ts';
+import { escenas } from './escenas.ts';
 import { motor } from './motor.ts';
 import type { Algoritmo } from './programa.ts';
 import type { Accion, Estado, Memoria, Meta, Suceso } from './tipos.ts';
@@ -65,7 +67,7 @@ describe('entrar dos a la vez', () => {
     const antes = hacer(empezar(comprobar), avanzar(1), avanzar(2), avanzar(1));
     expect(seRompen(antes)).toEqual([]);
     expect(motor.reducir(antes, avanzar(2)).sucesos).toEqual([
-      { tipo: 'escribe', hilo: 2, lugar: 'echado', valor: 1, enElBufer: null, releen: [] },
+      { tipo: 'escribe', hilo: 2, lugar: 'echado', valor: 1, antes: 1, enElBufer: null, releen: [] },
       { tipo: 'entra', hilo: 2, con: [1], choca: true },
     ]);
     expect(loQueCuenta(antes, avanzar(2))).toEqual([
@@ -387,24 +389,61 @@ describe('las piezas que señala cada suceso', () => {
   const senala = (estado: Estado, accion: Accion): readonly (readonly string[] | undefined)[] =>
     motor.reducir(estado, accion).sucesos.map((suceso) => motor.narrar(suceso).piezas);
 
-  it('el hilo, la variable y los que la releen', () => {
+  it('el hilo, la variable y los que la releen, si cambia lo que hay en ella', () => {
     const gira = hacer(empezar(giratorio(2)), avanzar(1), avanzar(1));
     expect(senala(gira, avanzar(1))).toEqual([['hilo-1', 'lugar-echado', 'hilo-2'], ['hilo-1']]);
     expect(senala(empezar(panaderia(2)), avanzar(2))).toEqual([['hilo-2', 'lugar-eligiendo-2']]);
-    const eligiendo = hacer(empezar(panaderia(2)), avanzar(2));
-    expect(senala(eligiendo, avanzar(2))).toEqual([['hilo-2', 'lugar-numero-1']]);
+    expect(senala(empezar(mutexConFutex(2)), avanzar(1))).toEqual([
+      ['hilo-1', 'lugar-val'],
+      ['hilo-1', 'dentro'],
+    ]);
   });
 
-  it('los cerrojos, los parados y el que despierta', () => {
+  it('no la variable que solo se lee, ni la que se queda como estaba', () => {
+    const eligiendo = hacer(empezar(panaderia(2)), avanzar(2));
+    expect(senala(eligiendo, avanzar(2))).toEqual([['hilo-2']]);
+    expect(senala(empezar(comprobar), avanzar(1))).toEqual([['hilo-1']]);
+    const losDosHanMirado = hacer(empezar(comprobar), avanzar(1), avanzar(2), avanzar(1));
+    expect(senala(losDosHanMirado, avanzar(2))).toEqual([['hilo-2'], ['hilo-2', 'dentro']]);
+    const conElCerrojoCogido = hacer(empezar(mutexConFutex(2)), avanzar(1));
+    expect(senala(conElCerrojoCogido, avanzar(2))).toEqual([['hilo-2']]);
+  });
+
+  it('el búfer que se llena o se vacía y, cuando llega algo nuevo, la variable', () => {
+    expect(senala(empezar(peterson('acq_rel'), 'x86'), avanzar(1))).toEqual([['hilo-1', 'hilo-1/bufer']]);
+    const pendiente = hacer(empezar(peterson('acq_rel'), 'x86'), avanzar(1), avanzar(1));
+    expect(senala(pendiente, vaciar(1))).toEqual([['hilo-1/bufer', 'lugar-quiere-1']]);
+    const elMismoTurno = hacer(empezar(peterson('acq_rel'), 'x86'), avanzar(2), avanzar(2), vaciar(2));
+    expect(elMismoTurno.maquina.memoria['turno']).toBe(1);
+    expect(senala(elMismoTurno, vaciar(2))).toEqual([['hilo-2/bufer']]);
+  });
+
+  it('los cerrojos, los que duermen, el que despierta y el atasco', () => {
     const uno = hacer(empezar(dosCerrojos(false)), avanzar(1));
-    expect(senala(uno, avanzar(2))).toEqual([
-      ['hilo-2', 'cerrojo-b'],
-      ['hilo-1', 'hilo-2'],
-    ]);
+    expect(senala(uno, avanzar(2))).toEqual([['hilo-2', 'cerrojo-b'], ['meta-atasco']]);
+    const vaADormir = hacer(empezar(esperarAviso(true)), avanzar(1), avanzar(1));
+    expect(senala(vaADormir, avanzar(1))).toEqual([['hilo-1', 'dormidos', 'cerrojo-m']]);
     const dormido = hacer(empezar(esperarAviso(true)), ...[1, 1, 1, 2, 2].map(avanzar));
     expect(senala(dormido, avanzar(2))).toEqual([['hilo-2', 'hilo-1']]);
     const sinDormir = hacer(empezar(esperarAviso(false)), avanzar(2));
     expect(senala(sinDormir, avanzar(2))).toEqual([['hilo-2'], ['hilo-2']]);
+  });
+
+  it('de lo que señalan, todo ha cambiado', () => {
+    for (const { configuracion, comparar } of escenas) {
+      for (const una of comparar === undefined ? [configuracion] : [configuracion, comparar.configuracion]) {
+        let estado = motor.iniciar(una);
+        for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
+          const { estado: despues, sucesos } = motor.reducir(estado, accion);
+          const antes = estado;
+          const iguales = sucesos
+            .flatMap((suceso) => motor.narrar(suceso).piezas ?? [])
+            .filter((id) => !haCambiado(motor.examinar(antes, id), motor.examinar(despues, id)));
+          expect(iguales, `${una.algoritmo.nombre}: ${motor.describir(accion, estado)}`).toEqual([]);
+          estado = despues;
+        }
+      }
+    }
   });
 });
 

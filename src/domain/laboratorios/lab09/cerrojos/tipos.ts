@@ -88,6 +88,8 @@ export type Suceso =
       readonly hilo: number;
       readonly lugar: string;
       readonly valor: number;
+      /** Lo que leía ahí este hilo. */
+      readonly antes: number;
       /** Lo que sigue habiendo en la memoria, si se ha quedado en el búfer. */
       readonly enElBufer: number | null;
       readonly releen: readonly number[];
@@ -151,6 +153,8 @@ export type Suceso =
       readonly hilo: number;
       readonly lugar: string;
       readonly valor: number;
+      /** Lo que había en la memoria. */
+      readonly antes: number;
       /** Los que siguen leyendo otra cosa en su propio búfer. */
       readonly salvo: readonly LecturaPropia[];
       readonly releen: readonly number[];

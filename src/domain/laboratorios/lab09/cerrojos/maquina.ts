@@ -2,9 +2,9 @@
  * La máquina que ejecuta los algoritmos: hilos con sus registros, una memoria, un búfer de escrituras por
  * núcleo si es x86, los cerrojos de la biblioteca y los que duermen en el núcleo.
  *
- * Con `en-orden` cada escritura llega en
- * el acto. Con `x86`, como en x86-TSO (Sewell y otros, 2010), espera en el búfer, el hilo que la hizo la ve antes que nadie, y las operaciones
- * indivisibles no se hacen hasta que el búfer está vacío.
+ * Con `en-orden` cada escritura llega en el acto. Con `x86`, como en x86-TSO (Sewell y otros, 2010), espera
+ * en el búfer, el hilo que la hizo la ve antes que nadie, y las operaciones indivisibles no se hacen hasta
+ * que el búfer está vacío.
  */
 import {
   cumple,
@@ -191,18 +191,19 @@ function ejecutar(
     case 'escribir': {
       const lugar = resolver(registros, linea.lugar);
       const valor = evaluar(registros, linea.valor);
+      const antes = ver(maquina, hilo, lugar);
       if (memoria === 'x86' && linea.orden !== 'seq_cst') {
         const bufer = [...(maquina.hilos[hilo - 1]?.bufer ?? []), { lugar, valor }];
         const enElBufer = maquina.memoria[lugar] ?? 0;
         return {
           maquina: conHilo(maquina, hilo, { bufer }),
-          sucesos: [{ tipo: 'escribe', hilo, lugar, valor, enElBufer, releen: [] }],
+          sucesos: [{ tipo: 'escribe', hilo, lugar, valor, antes, enElBufer, releen: [] }],
         };
       }
       const releen = losQueGiran(algoritmo, maquina, lugar);
       return {
         maquina: conMemoria(maquina, lugar, valor),
-        sucesos: [{ tipo: 'escribe', hilo, lugar, valor, enElBufer: null, releen }],
+        sucesos: [{ tipo: 'escribe', hilo, lugar, valor, antes, enElBufer: null, releen }],
       };
     }
     case 'leer': {
@@ -323,6 +324,7 @@ export function vaciar(algoritmo: Algoritmo, maquina: Maquina, hilo: number): Av
         hilo,
         lugar,
         valor,
+        antes: maquina.memoria[lugar] ?? 0,
         salvo: losQueLeenOtra(llegada, lugar),
         releen: losQueGiran(algoritmo, maquina, lugar),
       },

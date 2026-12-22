@@ -1,7 +1,17 @@
 /** Cómo se cuenta lo que pasa en la mesa `cerrojos`. */
 import type { Narracion } from '../../nucleo/motor.ts';
 import { escribirLinea } from './programa.ts';
-import type { Accion, Estado, Freno, LecturaPropia, Memoria, Meta, Motivo, Suceso } from './tipos.ts';
+import type {
+  Accion,
+  Escritura,
+  Estado,
+  Freno,
+  LecturaPropia,
+  Memoria,
+  Meta,
+  Motivo,
+  Suceso,
+} from './tipos.ts';
 import { frenoDe, lineaDe } from './maquina.ts';
 
 export const conMayuscula = (texto: string): string => texto.charAt(0).toUpperCase() + texto.slice(1);
@@ -25,13 +35,16 @@ export const idDeLugar = (lugar: string): string =>
   `lugar-${lugar.replace(/\[(\d+)\]/u, '-$1').toLowerCase()}`;
 export const idDeCerrojo = (cerrojo: string): string => `cerrojo-${cerrojo}`;
 const idDeHilo = (hilo: number): string => `hilo-${hilo}`;
+const idDeBufer = (hilo: number): string => `${idDeHilo(hilo)}/bufer`;
+
+/** «1 en `turno`»: lo que lee un hilo en cada vuelta de su bucle. */
+export const contarLecturas = (lecturas: readonly Escritura[]): string =>
+  enumerar(lecturas.map(({ lugar, valor }) => `${valor} en \`${lugar}\``));
 
 const ESPERA_A: Readonly<Record<Freno['tipo'], (freno: Freno) => string>> = {
   terminado: () => 'ya ha acabado',
   girando: (freno) =>
-    freno.tipo === 'girando'
-      ? `da vueltas leyendo ${enumerar(freno.lecturas.map(({ lugar, valor }) => `${valor} en \`${lugar}\``))}`
-      : '',
+    freno.tipo === 'girando' ? `da vueltas leyendo ${contarLecturas(freno.lecturas)}` : '',
   dormido: (freno) => (freno.tipo === 'dormido' ? `duerme en \`${freno.en}\`` : ''),
   'cerrojo-ocupado': (freno) =>
     freno.tipo === 'cerrojo-ocupado' ? `espera \`${freno.cerrojo}\`, que tiene el hilo ${freno.dueno}` : '',
@@ -159,34 +172,59 @@ function contar(suceso: Suceso): string {
   }
 }
 
-/** Las piezas que cambian con un suceso. */
+/** El lugar y los que daban vueltas leyéndolo, si se escribe un valor distinto del que había. */
+const loEscrito = (
+  lugar: string,
+  antes: number,
+  ahora: number,
+  releen: readonly number[],
+): readonly string[] => (antes === ahora ? [] : [idDeLugar(lugar), ...releen.map(idDeHilo)]);
+
+/**
+ * Las piezas que cambian con un suceso. No están las que solo se leen, ni los hilos que ya estaban parados
+ * cuando llega el atasco: en esas no hay nada nuevo que mirar.
+ */
 function piezasDe(suceso: Suceso): readonly string[] {
-  const hilo = 'hilo' in suceso ? [idDeHilo(suceso.hilo)] : [];
   switch (suceso.tipo) {
     case 'no-procede':
     case 'busca':
       return [];
     case 'atasco':
-      return suceso.frenos.map((uno) => idDeHilo(uno.hilo));
-    case 'escribe':
-    case 'cambia':
-    case 'llega':
-    case 'sale-del-bucle':
-      return [...hilo, idDeLugar(suceso.lugar), ...suceso.releen.map(idDeHilo)];
-    case 'lee':
-      return [...hilo, idDeLugar(suceso.lugar)];
+      return ['meta-atasco'];
+    case 'escribe': {
+      const { hilo, lugar, antes, valor, enElBufer, releen } = suceso;
+      if (enElBufer !== null) return [idDeHilo(hilo), idDeBufer(hilo)];
+      return [idDeHilo(hilo), ...loEscrito(lugar, antes, valor, releen)];
+    }
+    case 'llega': {
+      const { hilo, lugar, antes, valor, releen } = suceso;
+      return [idDeBufer(hilo), ...loEscrito(lugar, antes, valor, releen)];
+    }
+    case 'cambia': {
+      const { hilo, lugar, antes, despues, releen } = suceso;
+      return [idDeHilo(hilo), ...loEscrito(lugar, antes, despues, releen)];
+    }
+    case 'sale-del-bucle': {
+      const { hilo, lugar, valor, deja, releen } = suceso;
+      return [idDeHilo(hilo), ...loEscrito(lugar, valor, deja ?? valor, releen)];
+    }
     case 'toma':
     case 'suelta':
-      return [...hilo, idDeCerrojo(suceso.cerrojo)];
+      return [idDeHilo(suceso.hilo), idDeCerrojo(suceso.cerrojo)];
     case 'avisa':
-      return suceso.a === null ? hilo : [...hilo, idDeHilo(suceso.a)];
-    case 'duerme':
-    case 'no-duerme':
+      return [suceso.hilo, ...(suceso.a === null ? [] : [suceso.a])].map(idDeHilo);
+    case 'duerme': {
+      const { hilo, suelta } = suceso;
+      return [idDeHilo(hilo), 'dormidos', ...(suelta === null ? [] : [idDeCerrojo(suelta)])];
+    }
     case 'entra':
     case 'sale':
+      return [idDeHilo(suceso.hilo), 'dentro'];
+    case 'lee':
+    case 'no-duerme':
     case 'valla':
     case 'termina':
-      return hilo;
+      return [idDeHilo(suceso.hilo)];
   }
 }
 

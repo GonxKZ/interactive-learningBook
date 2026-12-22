@@ -45,7 +45,7 @@ function apunte(modelo: Modelo, estado: EstadoDeModelo, nombre: Nombre): string 
   if (modelo === 'concreto') return enHexadecimal(valor.direccion);
   if (puntero === undefined && modelo !== 'por-los-enteros') return 'número';
   const suyas = duenos(estado, valor.procedencia);
-  if (suyas.length === 0) return 'de nadie';
+  if (suyas.length === 0) return 'nadie';
   return suyas.length === 1 ? `de ${suyas.join('')}` : `¿${suyas.join(' o ')}?`;
 }
 
@@ -121,7 +121,7 @@ function Vista(props: Props) {
                     {...pieza(`modelo-${modelo}`)}
                   >
                     {NOMBRES[modelo]}
-                    <small data-valor>{sigue ? 'definido' : 'indefinido'}</small>
+                    <small data-valor>{sigue ? 'vale' : 'no vale'}</small>
                   </div>
                 </th>
               );
@@ -158,7 +158,7 @@ function Vista(props: Props) {
               key={variable}
               titulo={
                 <>
-                  en la memoria, <code>{variable}</code>
+                  <code>{variable}</code> vale
                 </>
               }
               casilla={(modelo) => (

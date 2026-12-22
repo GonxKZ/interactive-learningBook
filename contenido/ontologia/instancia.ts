@@ -4,62 +4,56 @@ export default definirTermino({
   id: 'instancia',
   nombre: 'instancia',
   ingles: 'instance',
-  variantes: ['instance', 'instancias'],
+  variantes: ['instancias', 'instance'],
   necesidad:
-    'Un programa describe una sola vez cómo es una partícula y después crea dos mil. Hace falta distinguir la descripción de cada una de las que se han creado con ella.',
+    'Al hablar de una clase hay que separar lo que está una sola vez, como el código de `mover`, de lo que se repite en cada partícula, como su posición. Hace falta una palabra para cada uno de los ejemplares.',
   definicion:
-    'Un [[objeto]] visto como un ejemplar de su [[tipo]]. Decir «una instancia de `Particula`» es decir «un objeto cuyo tipo es `Particula`».',
+    'Un [[objeto|objeto]] visto como ejemplar de un [[tipo|tipo]]. Decir que `p` es una instancia de `Particula` señala el tipo del que sale y que puede haber otras como ella.',
   frontera:
-    'La palabra no añade nada al objeto, solo el punto de vista. Se usa sobre todo con clases, pero un `int` de C es tan objeto como la instancia de cualquier clase.',
+    'En C++, un objeto de una clase que hereda de otra contiene un objeto de la clase base, y se dice que es instancia de las dos. Y la palabra se usa también fuera de los objetos. Al rellenar los huecos de una plantilla se obtiene una instancia de la plantilla, que es una función o una clase.',
   falsosAmigos: [
     {
-      palabra: 'instancia',
-      idioma: 'es',
-      aclaracion:
-        'En el lenguaje corriente es una solicitud por escrito. Aquí viene del inglés *instance*, que quiere decir ejemplo o caso concreto.',
-    },
-    {
-      palabra: 'template instance',
+      palabra: 'instance',
       idioma: 'en',
       aclaracion:
-        'En C++, lo que sale de una plantilla al darle sus argumentos, como `vector<int>`. Es un tipo o una función, y los objetos vienen después.',
+        'En inglés *for instance* quiere decir «por ejemplo», y *instance* es también un caso de algo. En la nube, una *instance* es una máquina virtual alquilada.',
     },
   ],
   lenguajes: {
     c: {
-      como: 'La norma no usa la palabra para los objetos de un tipo: dice, por ejemplo, «un objeto de tipo `struct punto`».',
+      como: 'La norma no usa la palabra para los objetos. Un `int` o una `struct` son objetos, y nada más.',
     },
     cpp: {
-      como: 'Se dice de los objetos de una clase. También se habla de instancias de una plantilla, que son otra cosa.',
+      como: 'La norma prefiere decir «objeto de tipo `T`». En los libros, «instancia de `T`» suele querer decir eso mismo cuando `T` es una clase.',
     },
     java: {
-      como: 'Un objeto es una instancia de una clase o un array. Se crean con `new` y a veces sin escribirlo, como con un texto entre comillas.',
-      codigo: 'Point p = new Point();   // una instancia de Point; p guarda una referencia a ella',
+      como: 'Un objeto es una instancia de una clase o un array. `instanceof` pregunta si un objeto se puede usar como uno de cierto tipo.',
+      codigo: 'Particula p = new Particula(0, 3);\np instanceof Object   // true',
     },
     python: {
-      como: 'Se obtiene llamando a la clase. `isinstance(x, C)` pregunta si `x` lo es de `C` o de una clase derivada de ella.',
+      como: 'Todo objeto lo es de su tipo, también los números. `isinstance(3, int)` da `True`.',
     },
     rust: {
-      como: 'Se habla más bien de valores de un tipo. *Instance* aparece al hablar de una `struct` ya rellena.',
+      como: 'Se dice de los valores de una `struct`, aunque la palabra corriente es «valor de tipo `T`».',
     },
-    cuda: {
-      como: 'La guía usa la palabra para lo que se ejecuta: una rejilla de hilos es la instancia de un lanzamiento de *kernel*.',
-    },
+    cuda: { como: 'La de C++.' },
   },
   vecinos: [
     {
       termino: 'objeto',
       vinculo: 'es-un',
-      explicacion: 'Toda instancia es un objeto; la palabra subraya de qué tipo es.',
+      explicacion:
+        'Una instancia de una clase es un objeto. La palabra no añade nada a lo que hay en la memoria, solo dice desde dónde se mira.',
     },
     {
       termino: 'tipo',
       vinculo: 'presupone',
-      explicacion: 'Siempre se es instancia de algo.',
+      explicacion: 'Se es instancia de un tipo.',
     },
   ],
   citas: [
-    { recurso: '09-2026-jls27', lugar: '§4.3.1 y §12.5' },
-    { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§6.7.2, párr. 1' },
+    { recurso: '09-2026-jls27', lugar: '§4.3.1' },
+    { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§6.7.2, párr. 1 y 2' },
+    { recurso: '08-guide-2026-python-datamodel', lugar: '§3.1' },
   ],
 });

@@ -1,8 +1,8 @@
 {
   "id": "leer-un-programa/etapas",
-  "huella": "971b5bac7d6be8921f6516d30064a46a4e8098783cabe8b589b034ada1514bf7",
+  "huella": "d1acc721286b47277b68c3592a67785ade1faf2d913c7e16b8378ceaeca0e398",
   "huellas": {
-    "manifiesto": "81ac79f0c17c3469e09e8658b96227537dbf971ea9bf33113dddf553f95a0920",
+    "manifiesto": "ab663a4f88bd704d688779d3f59c229225b2cab2b1fb3ce7cc3489809701c664",
     "archivos": [
       {
         "nombre": "particulas.c",
@@ -10,12 +10,13 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T05:32:27.681Z",
+  "ejecutado": "2026-12-22T13:30:32.097Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
-    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
   },
   "pasos": [
     {
@@ -35,11 +36,19 @@
       "errores": ""
     },
     {
-      "id": "relleno",
-      "orden": "gcc -std=c23 -O0 particulas.c -o particulas && wc -c < particulas && tr -d '\\0' < particulas | wc -c",
+      "id": "trozos",
+      "orden": "gcc -std=c23 -O0 particulas.c -o particulas && readelf -lW particulas | grep LOAD",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "16104\n3390\n",
+      "salida": "  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x000668 0x000668 R   0x1000\n  LOAD           0x001000 0x0000000000001000 0x0000000000001000 0x00053d 0x00053d R E 0x1000\n  LOAD           0x002000 0x0000000000002000 0x0000000000002000 0x0002b0 0x0002b0 R   0x1000\n  LOAD           0x002db0 0x0000000000003db0 0x0000000000003db0 0x000260 0x000268 RW  0x1000\n",
+      "errores": ""
+    },
+    {
+      "id": "sitios",
+      "orden": "gcc -std=c23 -O0 -E particulas.c -o particulas.i && gcc -std=c23 -O0 -S particulas.i -o particulas.s && gcc -c particulas.s -o particulas.o && gcc particulas.o -o particulas && readelf -SW particulas.o | grep -F ' .rela.text' && readelf -SW particulas | grep -E ' \\.(plt|text) '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  [ 2] .rela.text        RELA            0000000000000000 000710 0001b0 18   I 11   1  8\n  [11] .plt              PROGBITS        0000000000001020 001020 000030 10  AX  0   0 16\n  [14] .text             PROGBITS        0000000000001080 001080 0004ad 00  AX  0   0 16\n",
       "errores": ""
     },
     {

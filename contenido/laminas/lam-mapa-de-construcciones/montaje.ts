@@ -17,8 +17,8 @@ export const LINEAS = {
   4: ['define'],
   6: ['tipo-nuevo'],
   12: ['prototipo'],
-  17: ['tipo', 'declarador', 'inicial', 'constante'],
-  23: ['repetir', 'tipo', 'declarador', 'inicial', 'expresion', 'operador', 'constante', 'bloque'],
+  17: ['tipo', 'declarador', 'inicial', 'operador', 'constante'],
+  23: ['repetir', 'tipo', 'declarador', 'inicial', 'operador', 'constante', 'bloque'],
   25: ['llamada', 'constante'],
   27: ['operador', 'llamada', 'puntero', 'acceso'],
   35: ['operador', 'acceso', 'constante'],
@@ -30,9 +30,11 @@ export const LINEAS = {
 
 export interface Estado {
   readonly linea: keyof typeof LINEAS | null;
+  /** En un recorrido, las que ya se han contado. Se encienden una a una. */
+  readonly contadas?: readonly string[];
 }
 
-export const INICIAL: Estado = { linea: 27 };
+export const REPOSO: Estado = { linea: 27 };
 
 const MARGEN = 0.6;
 const CABECERA = 1.7;
@@ -116,17 +118,28 @@ function bandeja(caja: Caja, encendidas: readonly string[], fuera: Pick<Caja, 'a
   };
 }
 
-export function montaje({ linea }: Estado): Montaje {
-  const encendidas: readonly string[] = linea === null ? [] : LINEAS[linea];
+export function montaje({ linea, contadas }: Estado): Montaje {
+  const encendidas: readonly string[] = contadas ?? (linea === null ? [] : LINEAS[linea]);
   const fuera = CAJAS[0] ?? { ancho: 1, fondo: 1 };
   return {
     metros: 0.01,
     pose: {
-      mira: [0, 1, fuera.fondo * 0.06],
-      distancia: Math.max(fuera.ancho, fuera.fondo) * 2.05,
+      mira: [0.5, 0.4, fuera.fondo * 0.09],
+      distancia: Math.max(fuera.ancho, fuera.fondo) * 2.24,
       grados: -12,
       altura: 52,
     },
     solidos: CAJAS.map((caja) => bandeja(caja, encendidas, fuera)),
+  };
+}
+
+/** En cada paso de los recorridos se enciende una construcción más, la que se está contando. */
+export function estadoDelPaso(recorrido: string, paso: number): Estado {
+  const pasos = lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
+  if (pasos[paso] === undefined)
+    throw new RangeError(`El montaje no conoce el paso ${String(paso + 1)} de «${recorrido}»`);
+  return {
+    linea: recorrido === 'linea-23' ? 23 : 27,
+    contadas: pasos.slice(0, paso + 1).map(({ pieza }) => pieza),
   };
 }

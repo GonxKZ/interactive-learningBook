@@ -165,7 +165,7 @@ const lamina: Lamina = {
       padre: 'plazos',
       nombre: 'Un día',
       categoria: 'ilustracion',
-      queEs: 'A casi 14 centímetros. Entre un segundo y un día solo hay cinco rayas.',
+      queEs: 'A casi 14 centímetros. Entre un segundo y un día no llega a haber cinco rayas.',
       porQue: 'Es lo que se deja un programa trabajando hasta mañana.',
     },
     {
@@ -241,7 +241,7 @@ const lamina: Lamina = {
       tipo: 'precede',
       desde: 'plazos/segundo',
       hacia: 'plazos/dia',
-      explicacion: 'Un día son 86 400 segundos, cinco rayas más arriba.',
+      explicacion: 'Un día son 86 400 segundos, casi cinco rayas más arriba.',
     },
     {
       tipo: 'precede',

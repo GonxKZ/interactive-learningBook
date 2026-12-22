@@ -5,7 +5,7 @@
 import { NoSeSabe } from './expresiones.ts';
 import type { Simbolo } from './expresiones.ts';
 import { DE_LIBRERIA, huecosDeFlujo } from './impresion.ts';
-import { ABRE, ASIGNACIONES, CIERRA, hastaElFinal, pareja } from './reparto.ts';
+import { ABRE, ASIGNACIONES, CIERRA, hastaElFinal, pareja, RESERVADAS } from './reparto.ts';
 import type { Tramo } from './reparto.ts';
 
 export type Orden =
@@ -29,6 +29,7 @@ const NO_SE_SIGUEN = new Set(
   ),
 );
 const DE_TIPO = new Set(['*', '::', '<', '>']);
+const TRAS_LA_CABECERA = new Set(['const', 'noexcept', 'override', 'final']);
 
 class Lectura {
   readonly #simbolos: readonly Simbolo[];
@@ -41,11 +42,26 @@ class Lectura {
   }
 
   todas(): readonly Orden[] {
+    this.#saltarCabecera();
     while (this.#lugar < this.#simbolos.length && this.#texto() !== '}') this.#sentencia();
     // Lo que se cierra al final se abrió en otra línea.
     while (this.#tomar('}'));
     if (this.#lugar < this.#simbolos.length) throw new NoSeSabe();
     return this.#ordenes;
+  }
+
+  /** Una función escrita entera en la línea: `int suma(int n) { … }`. Lo que se hace empieza en su llave. */
+  #saltarCabecera(): void {
+    const abre = this.#simbolos.findIndex(({ texto }) => texto === '(');
+    const delante = this.#simbolos.slice(0, Math.max(0, abre));
+    const deTipo = delante.every(
+      ({ clase, texto }) => clase === 'nombre' || DE_TIPO.has(texto) || texto === '&',
+    );
+    const nombres = delante.filter(({ clase }) => clase === 'nombre');
+    if (!deTipo || nombres.length < 2 || nombres.some(({ texto }) => RESERVADAS.has(texto))) return;
+    let llave = pareja(this.#simbolos, abre, 1) + 1;
+    while (TRAS_LA_CABECERA.has(this.#texto(llave))) llave++;
+    if (this.#texto(llave) === '{') this.#lugar = llave + 1;
   }
 
   #texto(lugar = this.#lugar): string {

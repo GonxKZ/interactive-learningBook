@@ -49,10 +49,12 @@ async function abrir(
   await pagina.waitForFunction(() => customElements.get('diseccion-viva') !== undefined);
 }
 
-/** Espera a que la nota acabe de desplegarse. */
+/** Espera a que nada se mueva ni cambie de color: la nota al desplegarse, o un fondo al cambiar de tema. */
 const quieta = (pagina: Page) =>
   pagina.evaluate(async () => {
-    await Promise.all(document.getAnimations().map(({ finished }) => finished));
+    const enMarcha = () => document.getAnimations().filter(({ playState }) => playState === 'running');
+    for (let una = enMarcha(); una.length > 0; una = enMarcha())
+      await Promise.allSettled(una.map(({ finished }) => finished));
   });
 
 const abierto = (pagina: Page) => pagina.locator('.papelito:popover-open');
@@ -225,6 +227,7 @@ for (const id of DISECCIONES) {
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
       const revisar = () => new AxeBuilder({ page }).include('.diseccion').analyze();
+      await quieta(page);
       expect((await revisar()).violations).toEqual([]);
       await page.locator('.trozo:not([data-repetida])').last().click();
       await expect(abierto(page)).toHaveCount(1);

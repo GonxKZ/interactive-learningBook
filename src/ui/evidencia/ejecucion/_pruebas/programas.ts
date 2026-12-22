@@ -1,70 +1,12 @@
 /** Programas al azar, y lo que el visor dice de ellos contra lo que pasó de verdad. */
 import { fc } from '@fast-check/vitest';
 import { PUNTEROS, Programa, VARIABLES } from './verdad.ts';
-import type { Bucle, Expr, Orden, Renglon, Sitio } from './verdad.ts';
+import type { Bucle, Expr, Orden, Renglon, Sitio, Tipo, Tipos } from './verdad.ts';
 import { Historia } from '../cambios.ts';
 
-const variable = fc.constantFrom(...VARIABLES).map((n) => ({ t: 'var', n }) as const);
 const puntero = fc.constantFrom(...PUNTEROS);
-
-const { expr, sitio } = fc.letrec<{ expr: Expr; hoja: Expr; sitio: Sitio }>((atar) => ({
-  sitio: fc.oneof(
-    { weight: 4, arbitrary: variable },
-    { weight: 1, arbitrary: atar('hoja').map((e) => ({ t: 'casilla', e }) as const) },
-    { weight: 1, arbitrary: puntero.map((p) => ({ t: 'sigue', p }) as const) },
-  ),
-  hoja: fc.oneof(
-    fc.nat(2).map((n) => ({ t: 'num', n }) as const),
-    variable,
-  ),
-  expr: fc.oneof(
-    { maxDepth: 2, depthSize: 'small' },
-    atar('hoja'),
-    atar('sitio'),
-    fc
-      .tuple(fc.constantFrom('+', '-', '*', '%', '<', '==', '&&', '||'), atar('expr'), atar('expr'))
-      .map(([op, a, b]) => ({ t: 'op', op, a, b }) as const),
-    fc.tuple(atar('expr'), atar('expr'), atar('expr')).map(([c, a, b]) => ({ t: 'elige', c, a, b }) as const),
-    fc.constantFrom('++' as const, '--' as const).map((op) => ({ t: 'cuenta', n: 'i', op }) as const),
-    atar('expr').map((a) => ({ t: 'llama', a }) as const),
-  ),
-}));
-
-const { orden } = fc.letrec<{ orden: Orden }>((atar) => ({
-  orden: fc.oneof(
-    { maxDepth: 1, depthSize: 'small' },
-    fc
-      .tuple(sitio, fc.constantFrom('=', '=', '=', '+=', '-='), expr)
-      .map(([en, op, e]) => ({ t: 'pon', en, op, e }) as const),
-    fc
-      .tuple(sitio, fc.constantFrom('++' as const, '--' as const), fc.boolean())
-      .map(([en, op, delante]) => ({ t: 'suma', en, op, delante }) as const),
-    fc
-      .tuple(
-        puntero,
-        fc.oneof(
-          puntero.map((n) => ({ t: 'ptr', n }) as const),
-          sitio.map((de) => ({ t: 'dir', de }) as const),
-        ),
-      )
-      .map(([n, e]) => ({ t: 'apunta', n, e }) as const),
-    fc
-      .tuple(
-        fc.array(fc.constantFrom('', ' ', '1', '0 ', '2: '), { minLength: 1, maxLength: 3 }),
-        fc.array(expr, { maxLength: 2 }),
-        fc.boolean(),
-        fc.constantFrom(0, 0, 3),
-        fc.boolean(),
-      )
-      .map(([textos, es, flujo, ancho, salto]) => {
-        const huecos = es.slice(0, textos.length);
-        return { t: 'imprime', textos, es: huecos, flujo, ancho, salto } as const;
-      }),
-    fc
-      .tuple(expr, atar('orden'), fc.option(atar('orden')))
-      .map(([c, a, b]) => ({ t: 'si', c, a, b }) as const),
-  ),
-}));
+const enteros = fc.nat(2).map((n) => ({ t: 'num', n }) as const);
+const variables = fc.constantFrom(...VARIABLES).map((n) => ({ t: 'var', n }) as const);
 
 /** Los nodos de una expresión, sin entrar en las órdenes que lleve dentro. */
 function* nodos(e: Expr): Generator<Expr> {
@@ -99,7 +41,6 @@ function definida(orden: Orden): boolean {
   }
 }
 
-const bien = orden.filter(definida);
 const conI = { t: 'var', n: 'i' } as const;
 const uno = { t: 'num', n: 1 } as const;
 const paso = fc.oneof(
@@ -113,38 +54,139 @@ const paso = fc.oneof(
   }),
   fc.constant(0).map((): Orden => ({ t: 'pon', en: conI, op: '+=', e: { ...uno } })),
 );
-const bucle = fc
-  .record({
-    declara: fc.boolean(),
-    desde: fc.nat(2).map((n): Expr => ({ t: 'num', n })),
-    tope: fc.integer({ min: 1, max: 3 }),
-    paso,
-    cuerpo: fc.array(bien, { minLength: 1, maxLength: 2 }),
-    enUna: fc.constantFrom('no' as const, 'nunca' as const, 'cada-vuelta' as const, 'cada-cuerpo' as const),
-  })
-  .map((resto): Bucle => ({ t: 'para', ...resto }));
-const renglon = fc.oneof(
-  {
-    weight: 3,
-    arbitrary: fc
-      .array(bien, { minLength: 1, maxLength: 3 })
-      .map((ordenes): Renglon => ({ t: 'ordenes', ordenes })),
-  },
-  { weight: 2, arbitrary: bucle },
+/** Las órdenes que se pueden escribir con esos números, esos nombres y esas cuentas. */
+function gramatica(
+  numero: fc.Arbitrary<Expr>,
+  nombre: fc.Arbitrary<Sitio>,
+  cuentas: readonly string[],
+): fc.Arbitrary<Renglon> {
+  const { expr, sitio } = fc.letrec<{ expr: Expr; hoja: Expr; sitio: Sitio }>((atar) => ({
+    sitio: fc.oneof(
+      { weight: 4, arbitrary: nombre },
+      { weight: 1, arbitrary: atar('hoja').map((e) => ({ t: 'casilla', e }) as const) },
+      { weight: 1, arbitrary: puntero.map((p) => ({ t: 'sigue', p }) as const) },
+    ),
+    hoja: fc.oneof(numero, nombre),
+    expr: fc.oneof(
+      { maxDepth: 2, depthSize: 'small' },
+      atar('hoja'),
+      atar('sitio'),
+      fc
+        .tuple(fc.constantFrom(...cuentas), atar('expr'), atar('expr'))
+        .map(([op, a, b]) => ({ t: 'op', op, a, b }) as const),
+      fc
+        .tuple(atar('expr'), atar('expr'), atar('expr'))
+        .map(([c, a, b]) => ({ t: 'elige', c, a, b }) as const),
+      fc.constantFrom('++' as const, '--' as const).map((op) => ({ t: 'cuenta', n: 'i', op }) as const),
+      atar('expr').map((a) => ({ t: 'llama', a }) as const),
+    ),
+  }));
+
+  const { orden } = fc.letrec<{ orden: Orden }>((atar) => ({
+    orden: fc.oneof(
+      { maxDepth: 1, depthSize: 'small' },
+      fc
+        .tuple(sitio, fc.constantFrom('=', '=', '=', '+=', '-='), expr)
+        .map(([en, op, e]) => ({ t: 'pon', en, op, e }) as const),
+      fc
+        .tuple(sitio, fc.constantFrom('++' as const, '--' as const), fc.boolean())
+        .map(([en, op, delante]) => ({ t: 'suma', en, op, delante }) as const),
+      fc
+        .tuple(
+          puntero,
+          fc.oneof(
+            puntero.map((n) => ({ t: 'ptr', n }) as const),
+            sitio.map((de) => ({ t: 'dir', de }) as const),
+          ),
+        )
+        .map(([n, e]) => ({ t: 'apunta', n, e }) as const),
+      fc
+        .tuple(
+          fc.array(fc.constantFrom('', ' ', '1', '0 ', '2: '), { minLength: 1, maxLength: 3 }),
+          fc.array(expr, { maxLength: 2 }),
+          fc.boolean(),
+          fc.constantFrom(0, 0, 3),
+          fc.boolean(),
+        )
+        .map(([textos, es, flujo, ancho, salto]) => {
+          const huecos = es.slice(0, textos.length);
+          return { t: 'imprime', textos, es: huecos, flujo, ancho, salto } as const;
+        }),
+      fc
+        .tuple(expr, atar('orden'), fc.option(atar('orden')))
+        .map(([c, a, b]) => ({ t: 'si', c, a, b }) as const),
+    ),
+  }));
+
+  const bien = orden.filter(definida);
+  const bucle = fc
+    .record({
+      declara: fc.boolean(),
+      desde: fc.nat(2).map((n): Expr => ({ t: 'num', n })),
+      tope: fc.integer({ min: 1, max: 3 }),
+      paso,
+      cuerpo: fc.array(bien, { minLength: 1, maxLength: 2 }),
+      enUna: fc.constantFrom('no' as const, 'nunca' as const, 'cada-vuelta' as const, 'cada-cuerpo' as const),
+    })
+    .map((resto): Bucle => ({ t: 'para', ...resto }));
+  return fc.oneof(
+    {
+      weight: 3,
+      arbitrary: fc
+        .array(bien, { minLength: 1, maxLength: 3 })
+        .map((ordenes): Renglon => ({ t: 'ordenes', ordenes })),
+    },
+    { weight: 2, arbitrary: bucle },
+  );
+}
+
+/** Programas con esos renglones y esos tipos de variables. */
+function deRenglones(renglon: fc.Arbitrary<Renglon>, tipos: fc.Arbitrary<Tipos>): fc.Arbitrary<Programa> {
+  return (
+    fc
+      .record({
+        renglones: fc.array(renglon, { minLength: 1, maxLength: 4 }),
+        valores: fc.array(fc.nat(2), { minLength: 6, maxLength: 6 }),
+        alReves: fc.boolean(),
+        conBufer: fc.boolean(),
+        tipos,
+      })
+      // Cada número tiene que ser un objeto distinto, para saber dónde está escrito.
+      .map(({ renglones, valores, ...como }) => new Programa(structuredClone(renglones), valores, como))
+  );
+}
+
+export const programas = deRenglones(
+  gramatica(enteros, variables, ['+', '-', '*', '%', '<', '==', '&&', '||']),
+  fc.constant({}),
 );
 
-export const programas = fc
-  .record({
-    renglones: fc.array(renglon, { minLength: 1, maxLength: 4 }),
-    valores: fc.array(fc.nat(2), { minLength: 6, maxLength: 6 }),
-    alReves: fc.boolean(),
-    conBufer: fc.boolean(),
-  })
-  // Cada número tiene que ser un objeto distinto, para saber dónde está escrito.
+/**
+ * Con variables de otros tipos, números `unsigned`, `float` y `double`, y una referencia: lo que da una cuenta, y por
+ * dónde va un programa, depende de a qué tipo la lleva C.
+ */
+const TIPOS: readonly Tipo[] = ['int', 'unsigned int', 'float', 'double'];
+const deOtroTipo = fc
+  .record({ n: fc.constantFrom(0, 1, 2), mas: fc.constantFrom(0, 0.5, 0.1), tipo: fc.constantFrom(...TIPOS) })
   .map(
-    ({ renglones, valores, alReves, conBufer }) =>
-      new Programa(structuredClone(renglones), valores, { alReves, conBufer }),
+    ({ n, mas, tipo }) =>
+      ({ t: 'num', n: tipo === 'float' || tipo === 'double' ? n + mas : n, tipo }) as const,
   );
+export const mezclas = deRenglones(
+  gramatica(
+    fc.oneof(enteros, deOtroTipo),
+    fc.oneof(
+      { weight: 3, arbitrary: variables },
+      { weight: 1, arbitrary: fc.constant({ t: 'refe' } as const) },
+    ),
+    ['+', '-', '*', '/', '%', '<', '<', '==', '&&', '||'],
+  ),
+  fc.record({
+    b: fc.constantFrom(...TIPOS),
+    c: fc.constantFrom(...TIPOS),
+    r: fc.constantFrom('a' as const, 'b' as const, 'c' as const),
+  }),
+);
 
 /** Un valor que no sale de ninguna función, con números que coinciden a menudo. */
 const sinLlamar: fc.Arbitrary<Expr> = fc.oneof(

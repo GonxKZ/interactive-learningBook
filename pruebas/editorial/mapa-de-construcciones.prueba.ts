@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import lamina from '#contenido/laminas/lam-mapa-de-construcciones/lamina.ts';
-import { CAJAS, LINEAS, montaje } from '#contenido/laminas/lam-mapa-de-construcciones/montaje.ts';
+import {
+  CAJAS,
+  estadoDelPaso,
+  LINEAS,
+  montaje,
+} from '#contenido/laminas/lam-mapa-de-construcciones/montaje.ts';
 
 const programa = readFileSync(
   new URL('../../ejemplos/leer-un-programa/particulas/particulas.c', import.meta.url),
@@ -62,6 +67,7 @@ describe('las líneas que se pueden encender', () => {
       acceso: /\]|->|\.\w/u,
       puntero: /&\w|\*\w/u,
       inicial: / = /u,
+      operador: /[-+*/%<>?]|==|&&|!=/u,
       llamada: /\b(?!for|while|if|switch|return)\w+\(/u,
     };
     for (const [linea, construcciones] of Object.entries(LINEAS)) {
@@ -78,5 +84,20 @@ describe('las líneas que se pueden encender', () => {
       .solidos.filter(({ luz }) => luz === 1)
       .map(({ id }) => id);
     expect(encendidas.toSorted()).toEqual([...LINEAS[27]].toSorted());
+  });
+});
+
+describe('los recorridos', () => {
+  it('en cada paso se enciende una construcción más, la que se cuenta', () => {
+    for (const { id, pasos } of lamina.recorridos)
+      for (const paso of pasos.keys()) {
+        const encendidas = montaje(estadoDelPaso(id, paso)).solidos.filter(({ luz = 0 }) => luz > 0);
+        expect(encendidas).toHaveLength(paso + 1);
+        expect(encendidas.map(({ pieza }) => pieza)).toContain(pasos[paso]?.pieza);
+      }
+  });
+
+  it('cada uno enciende la línea de la que habla', () => {
+    for (const { id } of lamina.recorridos) expect(`linea-${String(estadoDelPaso(id, 0).linea)}`).toBe(id);
   });
 });

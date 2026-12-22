@@ -221,7 +221,7 @@ const lamina: Lamina = {
       ingles: 'expression',
       categoria: 'norma',
       queEs:
-        'Algo que se calcula y da un valor. `suma / n`, `t < pasos` y `i++` lo son, y también una asignación.',
+        'Algo que se calcula, y casi siempre da un valor. `suma / n`, `t < pasos` y `i++` lo son, y también una asignación.',
       porQue: 'Es donde se hacen las cuentas. Todo lo demás decide cuáles y cuándo.',
       sinElla: 'No habría condiciones que mirar ni valores que guardar.',
       cita: c23('§6.5.1'),
@@ -232,7 +232,8 @@ const lamina: Lamina = {
       nombre: 'Operadores',
       ingles: 'operators',
       categoria: 'norma',
-      queEs: '`+`, `/`, `%`, `<`, `==`, `&&`, `=` y los demás. Cada uno coge uno o dos valores y da otro.',
+      queEs:
+        '`+`, `/`, `%`, `<`, `==`, `&&`, `=` y los demás. Casi todos cogen uno o dos valores y dan otro. El de la línea 45, `?:`, coge tres.',
       porQue: 'La tabla de precedencias dice cuáles van primero cuando hay varios.',
       capitulo: 'conversiones',
       cita: c23('§6.5.4 a §6.5.17'),

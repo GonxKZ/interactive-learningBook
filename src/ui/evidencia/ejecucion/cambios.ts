@@ -183,7 +183,8 @@ export class Historia {
     const simbolos = this.#simbolos(indice);
     const memoria = this.memoria(indice);
     const devuelto = this.#devuelto(indice, simbolos);
-    const antes = { memoria, marco: memoria.activo?.id ?? '', devuelto };
+    const { linea } = hiloActivo(memoria.instante);
+    const antes = { memoria, marco: memoria.activo?.id ?? '', linea, devuelto };
     return new Linea({
       simbolos,
       antes,
@@ -319,6 +320,7 @@ export class Historia {
       antes,
       despues,
       marco: antes.activo.id,
+      linea: hiloActivo(antes.instante).linea,
       propias: this.#propias,
       arranque,
       final,
@@ -343,6 +345,11 @@ export class Historia {
     }
     if (!previa.contenedores.has(marco)) return { clase: 'principio' };
     const parada = this.#paradaAnterior(indice);
+    // Una función que no devuelve nada acaba con la línea que la llamó: se está ya en la siguiente.
+    const desde = parada < 0 ? null : hiloActivo(this.memoria(parada).instante);
+    if (desde !== null && (desde.linea !== hilo.linea || desde.archivo !== hilo.archivo)) {
+      return { clase: 'principio' };
+    }
     const alEntrar = this.memoria(parada + 1);
     if (parada < 0 || alEntrar.activo === null || hiloActivo(alEntrar.instante).id !== hilo.id) return null;
     const { devuelto } = memoria.instante;

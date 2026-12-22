@@ -9,7 +9,7 @@
  */
 import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
-export const TAMANOS = [10, 20, 50, 100, 1000, 1_000_000] as const;
+export const TAMANOS = [10, 20, 50, 60, 100, 1000, 1_000_000] as const;
 export const VELOCIDADES = [1, 1000] as const;
 
 export interface Estado {
@@ -18,7 +18,7 @@ export interface Estado {
   readonly velocidad: (typeof VELOCIDADES)[number];
 }
 
-export const INICIAL: Estado = { n: 50, velocidad: 1 };
+export const REPOSO: Estado = { n: 50, velocidad: 1 };
 
 export const ORDENES = ['log-n', 'n', 'n-log-n', 'n-cuadrado', 'dos-elevado-a-n'] as const;
 export type Orden = (typeof ORDENES)[number];
@@ -64,7 +64,7 @@ export const alturaDelPlazo = (segundos: number, velocidad: number): number =>
 export const TECHO = 24;
 const ENTRE_TORRES = 5;
 const LADO = 2.6;
-const FONDO_DE_LA_REGLA = -3.4;
+const FONDO_DE_LA_REGLA = -1.5;
 const ANCHO = ORDENES.length * ENTRE_TORRES + 3;
 
 /** Un letrero de pie, de cara a quien mira. Gira por su mitad, así que `en` es su centro. */
@@ -240,7 +240,7 @@ function plazo(
 export function montaje({ n, velocidad }: Estado): Montaje {
   return {
     metros: 0.01,
-    pose: { mira: [0, 10.5, 0], distancia: 70, grados: -20, altura: 18 },
+    pose: { mira: [0.9, 10, 0], distancia: 77, grados: -20, altura: 18 },
     solidos: [
       PEANA,
       ...REGLA,
@@ -279,4 +279,26 @@ export function montaje({ n, velocidad }: Estado): Montaje {
       },
     ],
   };
+}
+
+const PASOS: Readonly<Record<string, readonly Estado[]>> = {
+  'de-diez-a-un-millon': ([10, 100, 100, 1_000_000, 1_000_000, 1_000_000] as const).map((n) => ({
+    n,
+    velocidad: 1,
+  })),
+  'una-maquina-mil-veces-mejor': [
+    { n: 1_000_000, velocidad: 1000 },
+    { n: 1_000_000, velocidad: 1000 },
+    { n: 1_000_000, velocidad: 1000 },
+    { n: 60, velocidad: 1000 },
+    { n: 1_000_000, velocidad: 1 },
+  ],
+};
+
+/** En qué estado está el dibujo en cada paso de los recorridos de la lámina. */
+export function estadoDelPaso(recorrido: string, paso: number): Estado {
+  const estado = PASOS[recorrido]?.[paso];
+  if (estado === undefined)
+    throw new RangeError(`El montaje no conoce el paso ${String(paso + 1)} de «${recorrido}»`);
+  return estado;
 }

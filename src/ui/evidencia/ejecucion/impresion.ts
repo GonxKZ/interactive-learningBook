@@ -275,9 +275,35 @@ export function puedeEscribir(linea: Linea): boolean {
 
 /** Lo último que escribe la línea es un salto: en un terminal, todo lo suyo se ha visto ya. */
 export function acabaEnSalto(linea: Linea): boolean {
-  if (!linea.seguida || vaAOtroSitio(linea)) return false;
+  if (vaAOtroSitio(linea)) return false;
+  if (!linea.seguida) return siempreAcabaEnSalto(linea);
   const ultima = unidadesDe(linea)?.flat().at(-1);
   return ultima?.texto.endsWith('\n') === true;
+}
+
+/** Con bucles o condiciones no se sabe qué es lo último que se escribe, pero sí que todo acaba en un salto. */
+function siempreAcabaEnSalto({ simbolos }: Linea): boolean {
+  const finales = simbolos.flatMap(({ clase, texto }, lugar): readonly boolean[] => {
+    if (clase !== 'nombre') return [];
+    if (texto === 'cout') {
+      const ultimo = huecosDeFlujo(simbolos, lugar + 2)?.at(-1);
+      return [ultimo !== undefined && acabaElHuecoEnSalto(simbolos.slice(ultimo.desde, ultimo.hasta))];
+    }
+    if (!DE_LIBRERIA.has(texto) || simbolos[lugar + 1]?.texto !== '(') return [];
+    if (texto === 'puts') return [true];
+    const [formato] = porComas(simbolos, lugar + 1);
+    return [
+      texto === 'printf' &&
+        formato !== undefined &&
+        textoDeLiterales(simbolos.slice(formato.desde, formato.hasta))?.endsWith('\n') === true,
+    ];
+  });
+  return finales.length > 0 && finales.every((acaba) => acaba);
+}
+
+function acabaElHuecoEnSalto(simbolos: readonly Simbolo[]): boolean {
+  if (simbolos.at(-1)?.texto === 'endl' || simbolos[0]?.texto === String.raw`'\n'`) return true;
+  return textoDeLiterales(simbolos)?.endsWith('\n') === true;
 }
 
 /** Todo lo que la línea manda a la pantalla, por orden, o `null` si hay algo que no se sabe ordenar. */

@@ -1,11 +1,11 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
-import { bucles, mentiras, programas } from './_pruebas/programas.ts';
+import { bucles, mentiras, mezclas, programas } from './_pruebas/programas.ts';
 import { Programa } from './_pruebas/verdad.ts';
 import type { Bucle, Expr, Orden, Renglon, Sitio } from './_pruebas/verdad.ts';
 
 /** Cada caso es un programa entero, con todos sus pasos: en una máquina cargada tardan. */
-const MUCHO = 90_000;
+const MUCHO = 240_000;
 
 describe('el visor no miente', () => {
   test.prop([programas])(
@@ -18,6 +18,14 @@ describe('el visor no miente', () => {
 
   test.prop([bucles])(
     'tampoco cuando un paso da varias vueltas, cada una por un camino',
+    (uno) => {
+      expect(mentiras(uno).falsas).toEqual([]);
+    },
+    MUCHO,
+  );
+
+  test.prop([mezclas])(
+    'ni cuando hay referencias, `unsigned` y números con decimales',
     (uno) => {
       expect(mentiras(uno).falsas).toEqual([]);
     },
@@ -139,6 +147,24 @@ describe('el visor no miente', () => {
         ],
         [0, 0, 0, 0, 0, 0],
       ],
+      [
+        'for (i = 0; i < 1; i++) { printf("%d", i--); printf("%d", i++); }',
+        [
+          {
+            ...para('cada-vuelta', 0, subeI, subeI),
+            tope: 1,
+            cuerpo: (['--', '++'] as const).map((op): Orden => ({
+              t: 'imprime',
+              textos: [''],
+              es: [{ t: 'cuenta', n: 'i', op }],
+              flujo: false,
+              ancho: 0,
+              salto: false,
+            })),
+          },
+        ],
+        [0, 0, 0, 0, 0, 0],
+      ],
     ])('%s', (linea, renglones, valores) => {
       const programa = new Programa(renglones, valores, { alReves: false, conBufer: false });
       expect(programa.lineas).toContain(linea);
@@ -149,6 +175,7 @@ describe('el visor no miente', () => {
   it.each([
     ['los programas', programas, 0.5],
     ['los bucles de una línea', bucles, 0.4],
+    ['los que mezclan tipos', mezclas, 0.4],
   ] as const)(
     'y no se calla: en %s sabe decir el origen de buena parte de lo que cambia',
     (_, cuales, parte) => {

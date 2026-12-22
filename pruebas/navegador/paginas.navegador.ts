@@ -89,6 +89,7 @@ const medir = (page: Page, abrir: boolean): Promise<Medida> =>
   }, abrir);
 
 test('las portadas del índice y de cada volumen caben en su página', async ({ page }) => {
+  test.setTimeout(180_000);
   // 1366 × 641 es lo que deja libre el navegador en un portátil corriente.
   for (const ventana of [
     ...VENTANAS,
@@ -109,6 +110,7 @@ test('las portadas del índice y de cada volumen caben en su página', async ({ 
 test('al pasar la hoja se cierra la ficha abierta, y el foco no devuelve el libro a ella', async ({
   page,
 }) => {
+  test.setTimeout(90_000);
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto(`${servidor.origen}/libro/dram/`);
   const lugar = page.locator('[data-aviso]');

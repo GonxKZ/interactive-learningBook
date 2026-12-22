@@ -6,6 +6,7 @@ const laboratorio: Laboratorio = {
   resumen:
     'Entre un núcleo y sus datos hay copias, y cada copia tiene sus reglas. Aquí se ve qué guarda una caché, cuándo falla, y qué se dicen varias cachés para que nadie lea un valor viejo.',
   mesas: ['cache', 'coherencia'],
+  previstas: ['orden', 'canal', 'prediccion', 'fuera-de-orden'],
 };
 
 export default laboratorio;

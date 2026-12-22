@@ -42,7 +42,7 @@ Si todo va bien, aparece `resultados.json` en la carpeta. Léelo: es exactamente
 <Salida ejemplo="memoria-virtual/copia-en-escritura" paso="ejecutar" />
 ```
 
-Los once ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por lenguaje y por cada forma de fallar, y dos que se siguen paso a paso.
+Los trece ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por lenguaje y por cada forma de fallar, y cinco que se siguen paso a paso.
 
 ## Qué escribo para conseguir esto
 
@@ -56,7 +56,7 @@ Los once ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por lengu
 | Que muere por una señal | `{ "clase": "muere-por", "senal": "SIGSEGV" }` | `<Salida … />` | `trampa-en-llvm` |
 | Que lo descubre un detector | `-fsanitize=thread` en la orden y `{ "clase": "detectado-por", "herramienta": "thread", "aviso": "data race" }` | `<Salida … />` | `carrera-entre-hilos` |
 | Un trozo del código | `// region: nombre` y `// endregion` en el archivo | `<Codigo ejemplo="…" archivo="…" region="nombre" />` | |
-| El programa avanzando, con su memoria | la clave `ejecucion` ([paso a paso](#paso-a-paso)) | `<Ejecucion id="…" />` | `lista-enlazada`, `objeto-que-se-mueve` |
+| El programa avanzando, con su memoria | la clave `ejecucion` ([paso a paso](#paso-a-paso)) | `<Ejecucion id="…" />` | `lista-enlazada`, `objeto-que-se-mueve`, `duenos-en-rust`, `nombres-en-python`, `referencias-en-java` |
 | Cómo baja una construcción hasta la máquina | una carpeta `rayosx/rx-nombre/` ([rayos X](#rayos-x)) | `<RayosX id="rx-nombre" />` | |
 
 Para las siete primeras filas, después basta con `pnpm ejemplos <capítulo>/<nombre>` y subir la carpeta con lo que haya generado. Para seguir el programa paso a paso, además, `pnpm ejecuciones <capítulo>/<nombre>`. Los rayos X ya tienen formato y `pnpm evidencia:comprobar` lo revisa, así que puedes escribirlos ahora. La orden que los genera, `pnpm rayosx`, llega en la próxima entrega.
@@ -209,7 +209,7 @@ Para que el lector vea avanzar el programa línea a línea, con sus pilas, su me
 pnpm ejecuciones memoria-virtual/copia-en-escritura
 ```
 
-La orden lo sigue con un depurador, guarda `ejecucion.json` junto a `resultados.json` y tarda unos segundos. Funciona con C, C++ y Rust. Python y Java llegan en una entrega posterior, y hasta entonces `pnpm evidencia:comprobar` revisa que la clave esté bien escrita. En el capítulo se enseña con `<Ejecucion id="memoria-virtual/copia-en-escritura" />`.
+La orden sigue el programa, guarda `ejecucion.json` junto a `resultados.json` y tarda unos segundos. Funciona con C, C++, Rust, Python y Java. En el capítulo se enseña con `<Ejecucion id="memoria-virtual/copia-en-escritura" />`.
 
 ```json
 "ejecucion": {
@@ -226,7 +226,7 @@ La orden lo sigue con un depurador, guarda `ejecucion.json` junto a `resultados.
 |---|---|
 | `lenguaje` | `c`, `cpp`, `rust`, `python` o `java`. |
 | `preparar` | Opcional. La orden que compila con información de depuración: `-g -O0` en GCC y Clang, `-g` en `rustc` y en `javac`. |
-| `programa` | Lo que se observa: `./ocultar` en C, C++ y Rust; `nombres.py` en Python; la clase principal en Java. |
+| `programa` | La orden que lanza lo que se observa: `./ocultar` en C, C++ y Rust; `python3 nombres.py` en Python; `java Paso` en Java. |
 | `funciones` | Opcional. Solo se para dentro de estas funciones. Por omisión, en todas las de los archivos del ejemplo. |
 | `region` | Opcional. Solo se para en las líneas de esa región. |
 | `instantes` | Opcional. Cuántos instantes se guardan como mucho, entre 1 y 5.000. Por omisión, 500. |
@@ -255,6 +255,23 @@ De un puntero se guarda a qué apunta, por su nombre, y no la dirección, que ca
 El programa se sigue dos veces. La primera, tal cual. La segunda, con las direcciones cambiadas de sitio y con cada variable y cada bloque llenos de un byte de relleno justo antes de nacer. Lo que conserva el relleno no lo ha escrito nadie, y se guarda sin valor. Así el lector no ve la basura que hubiera ahí.
 
 Si el manifiesto dice `"determinista": true`, todo lo demás tiene que ser igual las dos veces. Un programa que lee memoria sin inicializar o que depende de una dirección no pasa, y el mensaje dice en qué instante y en qué variable se nota. Además se ejecuta una tercera vez sin depurador, y tiene que escribir lo mismo.
+
+### Python y Java
+
+En estos lenguajes una variable no es un trozo de memoria: es un nombre que lleva a un objeto, y el lenguaje no dice dónde está ni cuánto ocupa. La grabación tiene el mismo formato que las demás, con estas diferencias:
+
+- cada objeto es un bloque de la memoria dinámica, y cada variable que lleva a él lo señala con `apuntaA`. Los tamaños y los desplazamientos valen 0, y no hay `representacion`;
+- las partes de un bloque son los elementos o los atributos del objeto. Un elemento se llama por su índice o por su clave, como `[0]` o `['ana']`. Los de un conjunto, que no tienen orden, van ordenados por su valor;
+- después de la última línea hay un instante más, con `linea` a `null`, que enseña cómo ha quedado todo. En Java solo está si cambia algo respecto a la llave de `main`. Si pides `funciones` o `region`, no está;
+- solo se sigue un hilo. Con más, la orden falla y lo dice.
+
+Mirar un objeto no llama a ninguno de sus métodos, así que un `__repr__` o un `toString` que escriban algo no estropean la salida.
+
+En **Python**, los valores que no cambian y no llevan a nada más (números, textos, `None`, fechas) se escriben en la propia variable, sin bloque aparte. Que dos nombres lleven al mismo número no se ve. Un objeto pasa a `liberado` en el instante en que el intérprete lo destruye, también cuando es el recolector el que deshace un ciclo. Hace falta CPython 3.13 o posterior. No se enseñan los módulos importados ni lo que llega con un `import`, pero sí las variables de los otros módulos del ejemplo.
+
+En **Java**, compila con `javac -g`: sin esa opción no se guardan los nombres de las variables. Todo lo que no es primitivo es un bloque, también un `String` o un `Integer`, y así se ve cuándo dos variables llevan al mismo. Un objeto al que ya no lleva nadie sigue `reservado`, porque sigue en la memoria hasta que pasa el recolector. Las variables `static` van en una región por clase. De la biblioteca se enseñan por dentro las listas, los mapas, los conjuntos, las colas, `StringBuilder`, `Optional` y el mensaje de una excepción; de cualquier otra clase, solo su nombre. Lo que recuerda una lambda se ve cuando se ejecuta.
+
+La segunda pasada cambia el reparto de los textos en los conjuntos de Python y los números con los que Java identifica sus objetos. Un programa que escribe `{"uno", "dos"}` o `new Object()` no sale igual las dos veces, y no se puede guardar como determinista.
 
 ### Varios hilos
 
@@ -330,7 +347,7 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 | `_modelos/suma-en-ensamblador` | C y ensamblador x86-64 | `termina-con` y `no-enlaza` |
 | `_modelos/carrera-entre-hilos` | C++ con hilos | `exito` con `patron`, y `detectado-por` ThreadSanitizer, en un ejemplo que no es determinista |
 | `_modelos/prestamo-que-no-compila` | Rust | `no-compila` y la versión arreglada |
-| `_modelos/referencias-en-java` | Java | `exito` con `contiene` |
+| `_modelos/referencias-en-java` | Java | `exito` con `contiene`, y una `ejecucion` con dos referencias al mismo objeto |
 | `_modelos/identidad-en-python` | Python | `avisa`, y `no-compila` con los avisos convertidos en errores |
 | `_modelos/precision-en-typescript` | TypeScript con Node | `exito` con `contiene` |
 | `_modelos/suma-en-la-gpu` | CUDA | `exito` en la tarjeta gráfica |
@@ -338,6 +355,8 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 | `_modelos/arranque-en-cortex-m4` | C sin sistema operativo | `exito` con `contiene`, seguido con `cortexm` |
 | `_modelos/lista-enlazada` | C | una `ejecucion` con `malloc`, punteros y `free` |
 | `_modelos/objeto-que-se-mueve` | C++ | una `ejecucion` con constructores, un movimiento y destructores |
+| `_modelos/duenos-en-rust` | Rust | una `ejecucion` con dueños, préstamos y un traspaso |
+| `_modelos/nombres-en-python` | Python | una `ejecucion` con dos nombres para un objeto, que desaparece con el último |
 
 ## Cuando protesta
 

@@ -87,8 +87,27 @@ describe('de la tabla al circuito', () => {
       'producto-11x',
       'producto-1xx',
     ]);
-    const enLaOtraVuelta = sigue({ entradas: ['a', 'b', 'c'], columna: [1, 0, 0, 0, 0, 0, 1, 1] }, 3);
-    expect(motor.piezas(enLaOtraVuelta)).toEqual(['tabla', 'producto-000', 'producto-11x']);
+  });
+
+  it('con cuatro entradas hay tres vueltas, y lo que se quedó suelto en la segunda sigue ahí en la tercera', () => {
+    const casiSoloLaA: Configuracion = {
+      entradas: ['a', 'b', 'c', 'd'],
+      columna: [1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1],
+    };
+    const juntarLasDosUltimas = contadoConPiezas(casiSoloLaA).at(-3);
+    expect(juntarLasDosUltimas?.[0]).toBe(
+      '`a` Y NO `b` y `a` Y `b` solo se diferencian en `b`. Juntos son `a`, que no la mira. En ese producto caben también `a` Y NO `c`, `a` Y NO `d`, `a` Y `d` y `a` Y `c`.',
+    );
+    const enLaTercera = sigue(casiSoloLaA, 21);
+    expect(motor.piezas(enLaTercera)).toEqual([
+      'tabla',
+      'producto-x000',
+      ...['10xx', '1x0x', '1xx0', '1xx1', '1x1x', '11xx'].map((patron) => `producto-${patron}`),
+      'producto-1xxx',
+    ]);
+    expect(motor.examinar(enLaTercera, 'producto-x000')?.explicacion).toBe('Vale 1 en 2 filas de la tabla.');
+    expect(motor.examinar(enLaTercera, 'tabla')?.valor).toBe('9 de 16 filas dan 1');
+    expect(motor.examinar(enLaTercera, 'tabla/fila-12')?.nombre).toBe('Fila 12');
   });
 
   it('se queda con los que bastan, aunque sobren otros que tampoco se podían juntar', () => {

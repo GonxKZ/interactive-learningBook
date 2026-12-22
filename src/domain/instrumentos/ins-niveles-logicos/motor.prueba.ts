@@ -202,6 +202,41 @@ describe('lo que se lee al tocar cada pieza', () => {
     });
   });
 
+  it('el cable dice cuánto se ha cruzado y cuánto ruido hay', () => {
+    const estado = hacer(motor.iniciar({ ...CON, tramos: 3 }), { tipo: 'tramo' });
+    expect(motor.examinar(estado, 'cable')).toEqual({
+      id: 'cable',
+      padre: null,
+      nombre: 'Cable',
+      valor: '1 de 3 tramos cruzados',
+      explicacion: 'En cada tramo, a cada cifra se le suman o se le quitan hasta 0,4 V al azar.',
+      partes: ['tramo-1', 'tramo-2', 'tramo-3'],
+      relaciones: [],
+    });
+  });
+
+  it('el receptor pone una x donde no se puede leer', () => {
+    expect(motor.examinar(conLlegadas([1, 1, 0], 2400, 1600, 400), 'receptor')).toEqual({
+      id: 'receptor',
+      padre: null,
+      nombre: 'Receptor',
+      valor: '1 x 0',
+      explicacion: 'Lo que leería quien recogiera el mensaje aquí. Coinciden 2 de 3 cifras.',
+      partes: [],
+      relaciones: [],
+    });
+  });
+
+  it('se pueden tocar los dos extremos, el cable y cada cifra', () => {
+    expect(motor.piezas(motor.iniciar({ ...CON, mensaje: [1, 0] }))).toEqual([
+      'emisor',
+      'cable',
+      'cifra-1',
+      'cifra-2',
+      'receptor',
+    ]);
+  });
+
   it.each(['tramo-0', 'tramo-13', 'cifra-0', 'otro-tramo-1', 'tramo-1b', 'nada'])('%s no está', (id) => {
     expect(motor.examinar(motor.iniciar(CON), id)).toBeNull();
   });
@@ -223,6 +258,35 @@ describe('las cuentas de lo que se lee bien', () => {
     ],
   ])('%i de 8, con puertas %s', (bien, puertas, texto) => {
     expect(cruza(bien, puertas)).toBe(`El mensaje cruza el tramo 3 de 12. ${texto}`);
+  });
+
+  it.each<readonly [Accion, string, string]>([
+    [
+      { tipo: 'ruido', mv: 900 },
+      'Pone el ruido en 0,9 V por tramo',
+      'En los tramos que quedan, el ruido puede sumar o quitar hasta 0,9 V.',
+    ],
+    [
+      { tipo: 'puertas', hay: false },
+      'Quita las puertas del cable',
+      'Se quitan las puertas: lo que llegue al final de un tramo entra tal cual en el siguiente.',
+    ],
+  ])('%j se anuncia y se cuenta', (accion, anuncio, texto) => {
+    const estado = motor.iniciar(CON);
+    expect(motor.describir(accion, estado)).toBe(anuncio);
+    expect(contar(estado, accion)).toBe(texto);
+  });
+
+  it('las puertas se pueden volver a poner, pero no quitar dos veces', () => {
+    const sin = hacer(motor.iniciar(CON), { tipo: 'puertas', hay: false });
+    expect(sin.puertas).toBe(false);
+    expect(contar(sin, { tipo: 'puertas', hay: false })).toBe('Ya no hay ninguna puerta en el cable.');
+    expect(motor.describir({ tipo: 'puertas', hay: true }, sin)).toBe(
+      'Pone una puerta al final de cada tramo',
+    );
+    expect(contar(sin, { tipo: 'puertas', hay: true })).toBe(
+      'Al final de cada tramo que queda hay ahora una puerta que lee la cifra y la vuelve a escribir.',
+    );
   });
 
   it('cada botón dice lo que va a pasar', () => {

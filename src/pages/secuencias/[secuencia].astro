@@ -1,8 +1,9 @@
 ---
 /** Una secuencia a solas: el mismo dibujo que en su capítulo, y los apartados en los que se explica. */
+import { direccionDe } from '#aplicacion/direcciones.ts';
 import { aTextoPlano } from '#dominio/texto/marcado.ts';
 import Documento from '#ui/armazon/Documento.astro';
-import volumenesCss from '#ui/armazon/volumenes.css?inline';
+import Libro from '#ui/armazon/Libro.astro';
 import { abrirLibro } from '#ui/composicion/libro.ts';
 import DondeSale from '#ui/editorial/DondeSale.astro';
 import Editorial from '#ui/editorial/Editorial.astro';
@@ -15,20 +16,35 @@ export async function getStaticPaths() {
 
 const { secuencia: id } = Astro.params;
 const libro = await abrirLibro();
-const secuencia = [...libro.contenido.secuencias.values()].find((una) => una.id === id);
+const todas = [...libro.contenido.secuencias.values()].sort((una, otra) =>
+  una.titulo.localeCompare(otra.titulo, 'es'),
+);
+const lugar = todas.findIndex((una) => una.id === id);
+const secuencia = todas[lugar];
 if (secuencia === undefined) throw new Error(`No hay ninguna secuencia «${id}».`);
 const titulo = aTextoPlano(
   secuencia.titulo,
   (termino) => libro.contenido.terminos.get(termino)?.nombre ?? termino,
 );
+const raiz = import.meta.env.BASE_URL;
+/** Se pasa la hoja y se llega a la siguiente secuencia, en el orden de la lista. */
+const vecina = (paso: 1 | -1): string | null => {
+  const otra = todas[lugar + paso];
+  return otra === undefined ? null : direccionDe(`secuencia:${otra.id}`, raiz);
+};
 ---
 
-<Documento titulo={titulo} descripcion={`${titulo}, paso a paso.`} estilos={[volumenesCss]}>
-  <main id="texto" class="hoja" tabindex="-1">
+<Documento titulo={titulo} descripcion={`${titulo}, paso a paso.`}>
+  <Libro
+    leido={1}
+    cabeceras={['Secuencias', titulo]}
+    anterior={vecina(-1) ?? `${raiz}secuencias/`}
+    siguiente={vecina(1)}
+  >
     <h1 class="solo-lectores">{titulo}</h1>
     <Editorial libro={libro}>
       <Secuencia id={secuencia.id} />
       <DondeSale elemento={`secuencia:${secuencia.id}`} />
     </Editorial>
-  </main>
+  </Libro>
 </Documento>

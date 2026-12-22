@@ -1,5 +1,5 @@
 """
-Sigue con GDB un programa de C, C++ o Rust y anota, en cada línea que va a ejecutar, lo que hay en su
+Sigue con GDB un programa de C o de C++ y anota, en cada línea que va a ejecutar, lo que hay en su
 memoria: los marcos de cada hilo, las variables globales, los bloques dinámicos y lo que ha escrito.
 
     ESTRATOS_OBSERVAR=configuracion.json gdb -q -batch -nx -x observar_gdb.py
@@ -7,7 +7,7 @@ memoria: los marcos de cada hilo, las variables globales, los bloques dinámicos
 Anota lo que ve, con direcciones de verdad. El formato es el de `src/domain/evidencia/observacion.ts`, que
 después les pone nombre y las quita. La configuración es un JSON:
 
-    lenguaje    «c», «cpp» o «rust»
+    lenguaje    «c» o «cpp»
     programa    lo que se ejecuta, con sus argumentos: «./lista 3»
     archivos    los del ejemplo: solo se para en su código
     funciones   si no está vacía, solo se para dentro de estas

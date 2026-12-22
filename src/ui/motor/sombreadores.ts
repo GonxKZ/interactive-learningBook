@@ -38,7 +38,12 @@ uniform sampler2D u_luces;
 uniform vec3 u_centro;
 uniform vec3 u_haciaLuz;
 uniform vec4 u_desde;                  // punto del que sale la materia, y hasta dónde llega (0: entra por el lado de la luz)
-out vec3 v_rel; out vec3 v_c; out vec3 v_normal; out vec3 v_nl; out float v_fase;
+out vec3 v_rel; out vec3 v_c; out vec3 v_normal; out vec3 v_nl; out float v_fase; out vec3 v_rayo;
+uniform vec4 u_rayo;
+uniform float u_bisel;                 // canto mínimo para que recoja luz, en unidades del nivel
+#ifdef PAPEL
+uniform vec4 u_caida;                  // sombra en la página: hacia dónde cae por cada altura, altura de partida y cuánto cuenta lo que asoma
+#endif
 flat out vec3 v_semi; flat out vec4 v_hechura; flat out vec4 v_dato; flat out float v_resalte; flat out int v_forma; flat out uvec2 v_quien;
 vec3 girar(vec3 v, vec4 q){ return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 float apartado(){ float t = clamp(u_despiece.x * u_despiece.y - i_aparte.w, 0., 1.); return t * t * (3. - 2. * t); }
@@ -63,7 +68,7 @@ void main(){
     semi = vec3(i_semi.x * i_punto.w); p = i_punto.xyz + a_signo.xyz * semi; v_c = a_signo.xyz * semi; if(i_punto.w <= 0.) falta = true;
   } else if(u_forma == 5){ p = a_signo.xyz; v_c = p; }
   else {
-    semi *= i_dato.z; canto = min(canto, min(semi.x, min(semi.y, semi.z)));
+    semi *= i_dato.z; float menor = min(semi.x, min(semi.y, semi.z)); canto = min(max(canto, min(u_bisel, menor * .3)), menor);
     vec3 s = a_signo.xyz; float base = 0.;
     if(u_forma == 8){                // lo que llena un vaso: una columna hasta su nivel
       float pared = i_hechura.y; float alto = max(0., (semi.y * 2. - pared * 1.6) * lleno); if(lleno < .004) falta = true;
@@ -77,20 +82,34 @@ void main(){
   p = girar(p, i_giro) + en; n = girar(n, i_giro);
   p += i_aparte.xyz * apartado() + mano;
   n = girar(n, u_encaje); v_nl = nl; v_normal = n; v_semi = semi; v_rel = girar(p, u_encaje) * u_nivel.w + u_nivel.xyz;
+  // El rayo que pasa por aquí, en los ejes del sólido: con él se sabe qué punto del corte cae dentro.
+  v_rayo = girar(girar(u_rayo.w > .5 ? u_rayo.xyz : -v_rel, vec4(-u_encaje.xyz, u_encaje.w)), vec4(-i_giro.xyz, i_giro.w)) / u_nivel.w;
   v_fase = u_desde.w > 0. ? clamp(length(v_rel - u_desde.xyz) / u_desde.w, 0., 1.) : .5 - .5 * clamp(dot(v_rel - u_centro, u_haciaLuz) / .3, -1., 1.);
   v_hechura = i_hechura; v_dato = vec4(luz, lleno, i_dato.zw); v_resalte = pieza.x; v_forma = u_forma; v_quien = uvec2(uint(i_quien + .5) + 1u, copia);
   gl_Position = falta ? vec4(2., 2., 2., 1.) : u_vp * vec4(v_rel, 1.);
+#ifdef PAPEL
+  gl_Position.xy += u_caida.xy * (u_caida.z + u_caida.w * max(1.3 - gl_Position.w, 0.)) * gl_Position.w;
+#endif
 }`;
 
 const COMUN = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DShadow; precision highp sampler2D;
-in vec3 v_rel; in vec3 v_c; in vec3 v_normal; in vec3 v_nl; in float v_fase;
+in vec3 v_rel; in vec3 v_c; in vec3 v_normal; in vec3 v_nl; in float v_fase; in vec3 v_rayo;
 flat in vec3 v_semi; flat in vec4 v_hechura; flat in vec4 v_dato; flat in float v_resalte; flat in int v_forma; flat in uvec2 v_quien;
 uniform vec4 u_corte;                  // plano visto desde el ojo; la normal mira hacia lo que se quita
 uniform mat4 u_vp;
 uniform vec4 u_rayo;                   // hacia la luz, con w = 1, al hacer su sombra; si no, los rayos salen del ojo
 uniform vec3 u_paso; uniform ivec4 u_ventana; uniform vec4 u_losa;   // en una losa: esquina x, esquina z, semiancho y semifondo (negativo si es redonda)
 vec3 g_p; vec3 g_n; bool g_tapa;
+/* Si un punto, en los ejes del sólido, cae en su materia. El hueco de un vaso no lo es. */
+bool dentro(vec3 q){
+  vec3 b = v_semi * 1.0005;
+  if(v_forma == 0 || v_forma == 7) return all(lessThanEqual(abs(q), b));
+  if(v_forma == 2) return length(q / b) <= 1.;
+  if(v_forma != 1 && v_forma != 3 && v_forma != 8) return true;
+  if(abs(q.y) > b.y || length(q.xz / b.xz) > 1.) return false;
+  return v_forma != 3 || q.y < v_hechura.y - v_semi.y || length(q.xz / (v_semi.xz - v_hechura.y)) >= 1.;
+}
 vec2 enLosa(){ return (v_c.xz - u_losa.xy) / u_paso.xz; }
 void cortar(){
   if(v_forma == 7){
@@ -103,7 +122,7 @@ void cortar(){
   if(!gl_FrontFacing){
     vec3 rayo = u_rayo.w > .5 ? u_rayo.xyz : -v_rel;
     float t = -(dot(u_corte.xyz, v_rel) + u_corte.w) / dot(u_corte.xyz, rayo);
-    g_tapa = true; g_p = v_rel + rayo * t; g_n = u_corte.xyz;
+    if(dentro(v_c + v_rayo * t)){ g_tapa = true; g_p = v_rel + rayo * t; g_n = u_corte.xyz; }
   }
   vec4 q = u_vp * vec4(g_p, 1.);
   // Dos sólidos encajados comparten el plano del corte: gana el que se declara después, que es el de dentro.
@@ -113,6 +132,16 @@ void cortar(){
 
 export const SOMBRA = `${COMUN}
 void main(){ cortar(); }`;
+
+/** Lo que tapa la luz a la página. Se pinta visto de frente y corrido hacia donde cae la sombra. */
+export const SILUETA = `${COMUN}
+layout(location=0) out float o_tapa;
+void main(){ cortar(); o_tapa = 1.; }`;
+
+export const DIFUMINAR = `#version 300 es
+precision highp float;
+in vec2 v_uv; uniform sampler2D u_tapa; uniform vec2 u_salto; out float o;
+void main(){ float t = 0., w = 0.; for(int i = -7; i <= 7; i++){ float x = float(i) / 7., g = exp(-3.2 * x * x); t += g * texture(u_tapa, v_uv + u_salto * x).r; w += g; } o = t / w; }`;
 
 export const IDENTIDAD = `${COMUN}
 layout(location=0) out uvec4 o_quien;
@@ -147,7 +176,7 @@ ${LUZ}
 uniform vec4 u_mat[${3 * N}];          // color y metal; rugosidad, rayado de sección, irisado y palidez; oscuridad y trazo en tinta
 uniform mat3 u_vista; uniform sampler2D u_luces; uniform bool u_conLuces; uniform ivec3 u_cuantas;
 uniform vec3 u_dato; uniform vec3 u_acento; uniform vec3 u_seccion; uniform vec3 u_papel; uniform vec3 u_tinta;
-uniform float u_pixel; uniform vec4 u_nivel; uniform vec2 u_niebla; uniform float u_materia; uniform float u_foco; uniform float u_densidad; uniform bool u_oscuro;
+uniform float u_pixel; uniform float u_mm; uniform vec4 u_nivel; uniform vec2 u_niebla; uniform float u_materia; uniform float u_foco; uniform float u_densidad; uniform bool u_oscuro; uniform bool u_enCopias; uniform int u_cuantosFocos; uniform vec4 u_focos[16];
 layout(location=0) out vec4 o_color; layout(location=1) out vec4 o_marca;
 float luminancia(vec3 c){ return dot(c, vec3(.2126, .7152, .0722)); }
 float azar(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -165,16 +194,20 @@ float rayar(float v, float a, float px, float tono){
 }
 float porUnidad(float v){ return 1. / max(length(vec2(dFdx(v), dFdy(v))), 1e-9); }
 
-/* ---- Lo que se refleja en un metal ---- */
+/* ---- Lo que se refleja: una ventana grande arriba a la izquierda y un listón de luz al otro lado ---- */
 float panel(vec3 d, vec3 eje, vec3 lado, vec2 semi, float r){
   float a = dot(d, eje); if(a <= .02) return 0.; vec2 q = vec2(dot(d, lado), dot(d, cross(eje, lado))) / a; vec2 b = smoothstep(semi + .06 + r, semi - .02 - r * .8, abs(q)); return b.x * b.y;
 }
 vec3 estudio(vec3 d, float r){
-  vec3 c = mix(u_rebote * .7, u_cielo * .66, smoothstep(-.35 - r, .55 + r, d.y * .8 + d.z * .4));
-  c += u_solLuz * 1.1 * panel(d, normalize(vec3(-.5, .72, .5)), normalize(vec3(.8, .1, .6)), vec2(.66, .36), r * .9);
-  c += u_solLuz * .5 * panel(d, normalize(vec3(.8, .3, .1)), normalize(vec3(.2, 0., .9)), vec2(.14, .85), r * .8);
-  c += u_solLuz * .34 * panel(d, normalize(vec3(0., .8, -.6)), vec3(1., 0., 0.), vec2(1.2, .1), r * .8);
+  vec3 c = mix(u_rebote * .6, u_cielo * .8, smoothstep(-.35 - r, .55 + r, d.y * .8 + d.z * .4));
+  c += u_solLuz * 2.1 * panel(d, normalize(vec3(-.62, .74, .24)), normalize(vec3(.76, .64, .1)), vec2(.58, .8), r * 1.1 + .16);
+  c += u_solLuz * .7 * panel(d, normalize(vec3(.72, .6, .34)), normalize(vec3(-.3, .1, .95)), vec2(.07, 1.1), r + .03);
+  c += u_cielo * .9 * panel(d, normalize(vec3(.1, .3, 1.)), vec3(1., 0., 0.), vec2(1.3, .16), r);
   return c;
+}
+/* Grano que se ve igual de fino a cualquier distancia. */
+float grano(vec2 q, float px){
+  float o = log2(px * 2.4); float b = exp2(floor(o)), f = fract(o); return mix(ruido(q / b), ruido(q / b * .5 + 17.), f) - .5;
 }
 /* Rayado de una sección, con el paso fijo en pantalla: cambia por octavas y no se nota. */
 float rayas(vec2 q, int tipo, float px){
@@ -202,7 +235,13 @@ void main(){
     int i = int(celda.y) * u_cuantas.x + int(celda.x); if(u_conLuces) luz = texelFetch(u_luces, ivec2(i % 1024, i / 1024), 0).r;
     bool redonda = u_losa.w < 0.; vec2 semi = vec2(u_losa.z, abs(u_losa.w)); float d = redonda ? length(e) - semi.x : max(abs(e.x) - semi.x, abs(e.y) - semi.y);
     float nitidez = clamp(1.8 - w / min(u_paso.x, u_paso.z) * 1.7, 0., 1.); float area = u_paso.x * u_paso.z; float llena = redonda ? 3.1416 * semi.x * semi.x / area : 4. * semi.x * semi.y / area;
-    hueco = 1. - mix(llena, smoothstep(w, -w, d), nitidez); if(redonda) luz *= mix(.62, smoothstep(w, -w, d + semi.x * .2), nitidez);
+    hueco = 1. - mix(llena, smoothstep(w, -w, d), nitidez);
+    if(u_losa.w < 0. && v_hechura.y > 0.){                       // vasos: la pared, el hueco y, si se alcanza a ver, lo que hay dentro
+      float seno = max(dot(normalize(v_normal), -normalize(v_rel)), .05); float hondo = (1. - luz) * v_semi.y * 2. + v_hechura.y;
+      float boca = semi.x - v_hechura.y; float alcanza = clamp(1.15 - hondo * sqrt(1. - seno * seno) / seno / (boca * 2.), 0., 1.) * step(.004, luz);
+      float dentro3 = mix(boca * boca / (semi.x * semi.x), smoothstep(w, -w, length(e) - boca), nitidez) * (1. - hueco);
+      luz = alcanza * dentro3; color *= (1. - .5 * dentro3 * (1. - alcanza)) * (.22 + .62 * seno);
+    } else if(redonda) luz *= mix(.62, smoothstep(w, -w, d + semi.x * .2), nitidez);
   }
 
   /* ---- En materia ---- */
@@ -214,19 +253,27 @@ void main(){
     vec3 tinta = luminancia(fondo) > .22 ? fondo * .3 : mix(fondo, vec3(.8), .42);
     materia = mix(fondo, tinta, r * .85) * (u_solLuz * .36 + ambiente(g_p, u_alto) * .6 + u_solLuz * .14 * s);
   } else {
-    float grano = m == 0 || m == 1 ? .06 * (ruido(gl_FragCoord.xy * .9) - .5) : m == 2 ? .2 * (azar(floor(v_c.xz / max(v_semi.x, 1e-9) * 150.)) - .5) : 0.; color *= 1. + grano;
+    vec2 en = arriba ? v_c.xz : an.z > an.x ? v_c.xy : v_c.zy; float pu = px / u_nivel.w; float g = grano(en, pu);
+    if(m == 0 || m == 1) color *= 1. + .1 * g;
+    else if(m == 2){ color *= 1. + .9 * g; rug = clamp(rug + .25 * g, .2, 1.); }
+    else if(m == 3 && arriba){                                   // la fibra de vidrio se adivina bajo la máscara
+      vec2 mm = v_c.xz * u_mm; float w = max(fwidth(mm.x), fwidth(mm.y)); float se = smoothstep(.55, .12, w / .5);
+      color *= 1. + .16 * se * (sin(mm.x * 12.6) * sin(mm.y * 12.6)) + .12 * g;
+    } else color *= 1. + .05 * g;
     color = mix(color, u_dato, luz); metal *= 1. - luz; rug = mix(rug, .5, luz); color *= 1. - hueco * .86; metal *= 1. - hueco;
     vec3 amb = ambiente(g_p, n); vec3 r = reflect(-v, n); float nv = max(dot(n, v), 0.); vec3 rv = vec3(dot(r, u_vista[0]), dot(r, u_vista[1]), dot(r, u_vista[2]));
     vec3 f0 = mix(vec3(.04), color, metal); vec3 f = f0 + (max(vec3(1. - rug), f0) - f0) * pow(1. - nv, 5.);
     if(irisa > 0. && luz < .5){
-      vec3 arco = .5 + .5 * cos(6.2832 * (dot(rv, vec3(.9, 1.3, .7)) + nv * .5 + aclara + vec3(0., .33, .67)));
-      f *= mix(vec3(1.), arco * 1.8, irisa); f += arco * irisa * .03;
+      vec3 arco = .5 + .5 * cos(6.2832 * (dot(rv, vec3(1.1, .9, .7)) + nv * .6 + aclara * .8 + vec3(.02, .3, .52))); arco = mix(vec3(luminancia(arco)), arco, .62);
+      f *= mix(vec3(1.), arco * 1.7, irisa); f += arco * irisa * .03;
     }
-    vec3 difusa = color * (1. - metal) * (u_solLuz * nl * s * .92 + amb * .78);
+    vec3 difusa = color * (1. - metal) * (u_solLuz * nl * s + amb * .8);
     float a2 = rug * rug * rug * rug + 1e-4; float nh = max(dot(n, normalize(v + u_solDir)), 0.); float dd = nh * nh * (a2 - 1.) + 1.;
     float brillo = min(a2 / (3.1416 * dd * dd) * nl * s * .22, 6.);
-    materia = difusa + f * (estudio(rv, rug * .55) * (.6 + .4 * s) + u_solLuz * brillo) + metal * color * amb * .24;
+    materia = difusa + f * (estudio(rv, rug * .6) * mix(mix(1.35, .5, smoothstep(.34, .6, rug)), .62, metal) * (.45 + .55 * s) + u_solLuz * brillo) + metal * color * amb * .3;
   }
+  // El dato alumbra lo que tiene al lado.
+  for(int i = 0; i < u_cuantosFocos; i++){ vec3 h = u_focos[i].xyz - g_p; float d2 = dot(h, h); materia += u_dato * color * (1. - luz) * u_focos[i].w * (.25 + max(dot(n, h) / sqrt(d2 + 1e-9), 0.)) * 9. / (d2 + u_focos[i].w * .6 + 1e-6) * .12; }
   materia += u_dato * luz * .5 * (1. - hueco); materia = aPantalla(neutro(materia));
 
   /* ---- En tinta ---- */
@@ -258,24 +305,9 @@ void main(){
   vec3 c = mix(grabado, materia, cuanto);
   c = mix(c, mix(u_papel, vec3(luminancia(c)), .3), u_foco * .72 * (1. - v_resalte));
   float lejos = 1. - smoothstep(u_niebla.x, u_niebla.y, length(g_p));
-  vec2 nv2 = vec2(dot(n, u_vista[0]), dot(n, u_vista[1])) * .5 + .5;
-  o_color = vec4(c, 1.) * lejos; o_marca = vec4(v_resalte, fract(float(v_quien.x) * .381966) * .9 + .1, nv2);
-}`;
-
-/** La página. No se pinta: recoge la sombra de lo que se ha levantado, y debajo se sigue leyendo. */
-export const PAGINA_VERTICES = `#version 300 es
-precision highp float;
-uniform mat4 u_vp; uniform mat3 u_vista; uniform float u_fondo; out vec3 v_rel;
-void main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 6. - 3.; v_rel = u_vista[0] * p.x + u_vista[1] * p.y - u_vista[2] * u_fondo; gl_Position = u_vp * vec4(v_rel, 1.); }`;
-export const PAGINA = `#version 300 es
-precision highp float; precision highp sampler2DShadow;
-in vec3 v_rel; uniform mat3 u_vista; uniform float u_fuerza; uniform vec3 u_colorSombra;
-${LUZ}
-layout(location=0) out vec4 o_color; layout(location=1) out vec4 o_marca;
-void main(){
-  vec3 n = u_vista[2]; float libre = directa(v_rel, n);
-  float falta = u_revela > .5 ? .62 * (1. - libre) + .38 * (1. - mirar(u_domo, u_domoVp, v_rel + n * u_sesgoDomo, 1.)) : .72 * (1. - libre);
-  o_color = vec4(u_colorSombra, 1.) * falta * u_fuerza; o_marca = vec4(0.);
+  // Lo suelto lleva contorno; lo que se repite mil veces, no, que se comería el papel.
+  float fuerza = u_enCopias ? 0. : clamp(corto / (3. * u_densidad), .2, 1.);
+  o_color = vec4(c, 1.) * lejos; o_marca = vec4(v_resalte, float(v_quien.x % 251u) / 255. + 4. / 255., fuerza, fract(float(v_quien.x) * .618034) * .9 + .1);
 }`;
 
 export const PANTALLA = `#version 300 es
@@ -298,11 +330,11 @@ void main(){
   o_ao = clamp(1. - total / 10. * 1.8, 0., 1.);
 }`;
 
-/** Une color, rincones, contornos y perfil de lo señalado. Mientras nada se mueve, va sumando muestras. */
+/** Une color, rincones, contornos, el perfil de lo señalado y la sombra sobre la página. En reposo va sumando muestras. */
 export const REUNIR = `#version 300 es
 precision highp float; precision highp sampler2D;
-in vec2 v_uv; uniform sampler2D u_color; uniform sampler2D u_marca; uniform sampler2D u_fondo; uniform sampler2D u_ao;
-uniform vec4 u_lente; uniform float u_conAo; uniform vec3 u_tinta; uniform vec3 u_resalte; uniform float u_perfil; uniform float u_materia; uniform float u_densidad; uniform vec2 u_borde;
+in vec2 v_uv; uniform sampler2D u_color; uniform sampler2D u_marca; uniform sampler2D u_fondo; uniform sampler2D u_ao; uniform sampler2D u_tapa;
+uniform vec4 u_lente; uniform float u_conAo; uniform vec3 u_tinta; uniform vec3 u_resalte; uniform float u_perfil; uniform float u_materia; uniform float u_densidad; uniform vec2 u_borde; uniform vec4 u_sombra; uniform vec4 u_papel;
 out vec4 o;
 ivec2 tope;
 float prof(ivec2 q){ return u_lente.w / (texelFetch(u_fondo, clamp(q, ivec2(0), tope), 0).r * 2. - 1. + u_lente.z); }
@@ -310,22 +342,22 @@ vec4 marca(ivec2 q){ return texelFetch(u_marca, clamp(q, ivec2(0), tope), 0); }
 void main(){
   ivec2 q = ivec2(gl_FragCoord.xy); tope = textureSize(u_fondo, 0) - 1; vec4 c = texelFetch(u_color, q, 0); float ao = 1.;
   if(u_conAo > .001){ vec2 t = 1. / vec2(textureSize(u_ao, 0)); ao = 0.; for(int y = -1; y <= 1; y++) for(int x = -1; x <= 1; x++) ao += texture(u_ao, v_uv + vec2(x, y) * t * 1.1).r; ao /= 9.; }
-  c.rgb *= mix(1., mix(1., ao, .55), u_conAo);
-  vec4 aqui = marca(q); float d = prof(q); float contorno = 0.; int r = max(1, int(u_densidad * .8 + .3));
-  for(int i = 0; i < 4; i++){
-    ivec2 paso = i == 0 ? ivec2(r, 0) : i == 1 ? ivec2(-r, 0) : i == 2 ? ivec2(0, r) : ivec2(0, -r);
-    float otra = prof(q + paso), enfrente = prof(q - paso); vec4 m = marca(q + paso);
-    float salto = smoothstep(.0016, .006, (otra - d) / d - max(d - enfrente, 0.) / d * 1.5);
-    float vecino = step(.04, abs(m.g - aqui.g)) * step(d, otra * 1.0006) * .7;
-    contorno = max(contorno, max(salto, vecino) * step(.05, aqui.g));
+  c.rgb *= mix(1., mix(1., ao, .8), u_conAo);
+  // Cada cuerpo lleva su contorno por fuera, encima de lo que tiene detrás: como en la estampa.
+  vec4 aqui = marca(q); float d = prof(q), contorno = 0., cerca = 0.; float ancho = .85 * u_densidad, g = u_perfil * u_densidad;
+  for(int i = 0; i < 16; i++){
+    float a = float(i) * .3927; vec2 dir = vec2(cos(a), sin(a));
+    for(int j = 0; j < 2; j++){
+      ivec2 paso = ivec2(round(dir * (ancho + (j == 0 ? -.45 : .45)))); if(paso == ivec2(0)) continue; vec4 m = marca(q + paso);
+      float otro = step(.002, abs(m.g - aqui.g) + abs(m.a - aqui.a)); contorno = max(contorno, m.b * otro * step(prof(q + paso), d * 1.0004) * (j == 0 ? 1. : .5));
+    }
+    if(u_perfil > 0.){ vec4 m = marca(q + ivec2(round(dir * g))); cerca = max(cerca, m.r * m.b); }
   }
-  c.rgb = mix(c.rgb, u_tinta * c.a, contorno * mix(1., .34, u_materia));
-  if(u_perfil > 0.){
-    float dentro = aqui.r, cerca = 0.; float g = u_perfil * u_densidad;
-    for(int i = 0; i < 16; i++){ float a = float(i) * .3927; cerca = max(cerca, marca(q + ivec2(round(vec2(cos(a), sin(a)) * g))).r); }
-    c = mix(c, vec4(u_resalte, 1.), clamp(cerca - dentro, 0., 1.));
-  }
-  vec2 e = min(v_uv, 1. - v_uv) / u_borde; c *= smoothstep(0., 1., min(e.x, 1.)) * smoothstep(0., 1., min(e.y, 1.));
+  contorno *= mix(1., .16, u_materia); c = c * (1. - contorno) + vec4(u_tinta, 1.) * contorno * mix(1., max(c.a, .35), u_materia);
+  if(u_perfil > 0.) c = mix(c, vec4(u_resalte, 1.), clamp(cerca - aqui.r, 0., 1.));
+  if(u_sombra.a > 0.) c += vec4(u_sombra.rgb, 1.) * u_sombra.a * texture(u_tapa, v_uv).r * (1. - c.a);
+  c += vec4(u_papel.rgb, 1.) * u_papel.a * (1. - c.a);           // al bajar no se transparenta el texto de la página
+  if(u_borde.x > 0.){ vec2 e = min(v_uv, 1. - v_uv) / u_borde; c *= smoothstep(0., 1., min(e.x, 1.)) * smoothstep(0., 1., min(e.y, 1.)); }
   o = c;
 }`;
 

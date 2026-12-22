@@ -80,7 +80,7 @@ export interface Grupo {
 export interface Taller {
   readonly gl: Gl;
   readonly mallas: ReadonlyMap<string, MallaEnGpu>;
-  readonly piezaDe: (nombre: string | undefined) => number;
+  readonly piezaDe: (solido: Pick<Solido, 'pieza' | 'ejemplar'>) => number;
   readonly numerar: (vivo: Vivo, nivel: NivelVivo) => void;
   siguiente: number;
 }
@@ -282,7 +282,8 @@ export class NivelVivo {
   /** Los números de un sólido tal como los lee la tarjeta. */
   escribir(vivo: Vivo, datos: Float32Array, desde: number): void {
     const n = vivo.ahora;
-    const v = (i: number): number => n[i] ?? 0;
+    const relevado = vivo.solido.id === this.montaje.dentro?.releva;
+    const v = (i: number): number => (relevado && i === PRESENCIA ? 0 : (n[i] ?? 0));
     datos.set([v(EN), v(EN + 1), v(EN + 2), v(SEMI), v(SEMI + 1), v(SEMI + 2)], desde);
     datos.set(cuaternion([v(GIRO), v(GIRO + 1), v(GIRO + 2)]), desde + 6);
     datos.set([v(CANTO), v(PARED), MATERIALES.indexOf(vivo.solido.material), v(TONO)], desde + 10);
@@ -421,6 +422,7 @@ export class NivelVivo {
       antes.forma === solido.forma &&
       antes.corta === solido.corta &&
       antes.pieza === solido.pieza &&
+      antes.ejemplar === solido.ejemplar &&
       seDibujaAparte(antes) === seDibujaAparte(solido) &&
       (antes.copias?.luces === undefined) === (solido.copias?.luces === undefined)
     );
@@ -433,7 +435,7 @@ export class NivelVivo {
     const vivo: Vivo = {
       solido,
       quien: this.taller.siguiente,
-      pieza: this.taller.piezaDe(solido.pieza),
+      pieza: this.taller.piezaDe(solido),
       ahora,
       destino,
       velocidad: new Float64Array(VIVOS),

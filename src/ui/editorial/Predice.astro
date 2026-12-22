@@ -38,7 +38,9 @@ const salida =
     ? await salidaDelPaso(alcance, ejemplo, paso)
     : null;
 const acierta = aciertos(opciones, salida);
-if (alcance !== null) comprobarPrediccion(alcance, { id, ejemplo, paso, piezas, sobra, aciertos: acierta });
+if (alcance !== null) {
+  comprobarPrediccion(alcance, { id, ejemplo, paso, piezas, sobra, aciertos: acierta, salida });
+}
 
 // Sin `<Editorial>`, el capítulo sale de la dirección: «/libro/ambito-y-vida/».
 const capitulo = alcance?.capitulo ?? /\/libro\/([^/]+)\//u.exec(Astro.url.pathname)?.[1] ?? 'libro';

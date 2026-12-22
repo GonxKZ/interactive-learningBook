@@ -70,6 +70,10 @@
     text-decoration-color: var(--linea-firme);
   }
 
+  .muestra-hilo__falta {
+    visibility: hidden;
+  }
+
   /* Sin negrita: ensancharía el renglón, y al partirse cambiaría el alto del dibujo. */
   .muestra-hilo__programa [data-ahora] {
     color: var(--tinta);

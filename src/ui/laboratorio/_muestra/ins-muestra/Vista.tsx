@@ -1,6 +1,7 @@
+import { Molde } from '../../Molde.tsx';
 import { registrarVista } from '../../vista.ts';
 import type { PropsDeVista } from '../../vista.ts';
-import { conCerrojoDe, INSTRUCCIONES, mesaDeMuestra } from './mesa.ts';
+import { CON, conCerrojoDe, INSTRUCCIONES, mesaDeMuestra } from './mesa.ts';
 
 type Props = PropsDeVista<typeof mesaDeMuestra>;
 
@@ -19,6 +20,12 @@ function HiloDibujado({ estado, pieza, cual }: Pick<Props, 'estado' | 'pieza'> &
             data-ahora={lugar === hilo.hechas ? '' : undefined}
           >
             {INSTRUCCIONES[que]}
+          </li>
+        ))}
+        {/* Con cerrojo hay dos renglones más: su sitio está siempre, para que al quitarlo no se mueva la página. */}
+        {CON.filter((que) => !programa.includes(que)).map((que) => (
+          <li key={que} className="muestra-hilo__falta" aria-hidden="true">
+            <Molde texto={INSTRUCCIONES[que]} />
           </li>
         ))}
       </ol>

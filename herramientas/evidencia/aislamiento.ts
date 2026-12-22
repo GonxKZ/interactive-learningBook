@@ -28,6 +28,7 @@ export const USUARIO_DENTRO = 'usuario';
 export const MAQUINA_DENTRO = 'estratos';
 const HERRAMIENTAS_DENTRO = `${CASA_DENTRO}/.herramientas`;
 const SUPERVISOR_DENTRO = '/run/estratos/supervisor.py';
+export const TALLER_DENTRO = '/run/estratos/taller';
 const SUPERVISOR = fileURLToPath(new URL('supervisor.py', import.meta.url));
 /** El que ejecuta programas de Cortex-M4 con Unicorn. Es del repositorio, pero sus bibliotecas se instalan aparte. */
 const CORTEXM = fileURLToPath(new URL('cortexm/cortexm', import.meta.url));
@@ -127,6 +128,8 @@ export interface Peticion {
   readonly segundos: number;
   readonly memoriaMiB: number;
   readonly gpu: boolean;
+  /** Otra carpeta, con lo que necesita quien observa el programa. Se ve en TALLER_DENTRO y se puede escribir. */
+  readonly taller?: string;
 }
 
 export interface Desenlace {
@@ -220,6 +223,7 @@ export function argumentos(entorno: Entorno, peticion: Peticion, unidad: string)
       '--bind',
       peticion.carpeta,
       CARPETA_DENTRO,
+      ...(peticion.taller === undefined ? [] : ['--bind', peticion.taller, TALLER_DENTRO]),
       '--chdir',
       CARPETA_DENTRO,
     ],

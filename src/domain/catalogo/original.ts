@@ -39,7 +39,14 @@ export const FAMILIAS_DE_LICENCIA = [
   'Official Standards / Vendor Docs',
   'Proprietary / Copyrighted (Official Free or Reference)',
 ] as const;
-export type FamiliaDeLicencia = (typeof FAMILIAS_DE_LICENCIA)[number];
+
+/**
+ * Las que faltan en el catálogo y solo puede poner una corrección. «Otra licencia abierta» reúne las que
+ * tienen pocas obras (la de Python, MPL, Boost, W3C…): cuál es lo dice `license`.
+ */
+export const FAMILIAS_ANADIDAS = ['Creative Commons BY-ND', 'Otra licencia abierta'] as const;
+
+export type FamiliaDeLicencia = (typeof FAMILIAS_DE_LICENCIA)[number] | (typeof FAMILIAS_ANADIDAS)[number];
 
 /** Formatos con los que el catálogo marca una obra sin archivo: está a la venta y solo hay su ficha. */
 export const FORMATOS_SIN_ARCHIVO = [

@@ -76,9 +76,7 @@ function Linea({ fila, maquina, pieza }: Repartir & { readonly fila: Fila; reado
       style={con({ sangria: sangria / 4 }, enFilas(carril, carril))}
       {...(clase === 'viva' ? pieza(piezaDeLinea(numero)) : {})}
     >
-      <span className="tyt__numero" aria-hidden="true">
-        {numero}
-      </span>
+      <span className="tyt__numero" data-numero={numero} />
       <code>
         {trozos.map(({ texto, clase: suya, ocurrencia }, lugar) => (
           <span
@@ -120,26 +118,35 @@ const dentroDe = (barra: Barra, trozo: Trozo, cifras = 0): CSSProperties =>
 
 function Objeto({ barra, pieza }: Repartir & { readonly barra: Barra }) {
   const { objeto, carril, sitio, abierta, vida, perdida, valores } = barra;
+  const atributos = pieza(piezaDeObjeto(objeto.id));
+  const nombre = atributos['aria-label'];
+  const escritos = valores.flatMap(({ texto }) => (texto === '' ? [] : [texto]));
   return (
     <span
       className="tyt__barra"
       data-abierta={marca(abierta)}
       data-dentro={marca(objeto.dentroDe !== null)}
       style={con({ a: sitio.desde, w: largoDe(sitio) }, enFilas(carril, carril))}
-      {...pieza(piezaDeObjeto(objeto.id))}
+      {...atributos}
+      aria-label={
+        nombre !== undefined && escritos.length > 1
+          ? `${nombre} · ha ido valiendo ${escritos.join(', ')}`
+          : nombre
+      }
     >
       <span className="tyt__sitio" style={dentroDe(barra, sitio)} />
       {vida !== null && <span className="tyt__vida" style={dentroDe(barra, vida)} />}
       {perdida !== null && <span className="tyt__perdida" style={dentroDe(barra, perdida)} />}
       {valores.map((valor) => (
-        <span
-          key={valor.desde}
-          className="tyt__valor"
-          data-ultimo={marca(valor.ultimo)}
-          style={dentroDe(barra, valor, valor.texto.length)}
-        >
-          {valor.texto !== '' && <b data-valor={marca(valor.ultimo)}>{valor.texto}</b>}
-        </span>
+        <Fragment key={valor.desde}>
+          <span
+            className="tyt__valor"
+            data-ultimo={marca(valor.ultimo)}
+            style={dentroDe(barra, valor, valor.texto.length)}
+          >
+            {valor.texto !== '' && <b data-valor={marca(valor.ultimo)}>{valor.texto}</b>}
+          </span>{' '}
+        </Fragment>
       ))}
     </span>
   );

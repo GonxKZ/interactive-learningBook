@@ -185,6 +185,8 @@ Pon al lado de la vista un `Vista.muestra.astro` con todas las escenas, una detr
 
 **Dar por bueno lo que solo se ha visto en una pantalla grande.** Las líneas largas, las dos historias a la vez y el teléfono son tres dibujos distintos. El visor pone el tiempo a la derecha del texto si los renglones son cortos y al pie de cada uno si no caben.
 
+**Dejar fuera del nombre lo que se lee en la pieza.** Quien usa un lector de pantalla oye el nombre y el valor de una pieza sin partes, y no lo que hay escrito dentro. Las líneas del visor se llamaban «La línea 9: nadie la ejecuta ahora» y nunca decían su código. Lo que se lee en la pieza tiene que estar en su nombre o en su valor.
+
 **Explicar en la leyenda lo que no se entiende en el dibujo.** Si hace falta una leyenda, falta algo en el dibujo.
 
 ## Antes de darlo por terminado

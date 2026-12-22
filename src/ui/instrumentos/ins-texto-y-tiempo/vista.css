@@ -257,6 +257,12 @@
   }
 
   /* El número de la línea en la que está la ejecución va en negativo; el de la que espera, recuadrado. */
+  /* No es parte del programa: ni se copia con él ni lo lee el lector de pantalla, que ya dice qué línea es. */
+  .tyt__numero::before {
+    content: attr(data-numero);
+    content: attr(data-numero) / '';
+  }
+
   .tyt__linea[data-espera] > .tyt__numero {
     box-shadow: inset 0 0 0 1px var(--linea-firme);
     color: var(--tinta);

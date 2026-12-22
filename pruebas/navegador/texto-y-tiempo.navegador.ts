@@ -113,6 +113,8 @@ test('la flecha del puntero colgante llega hasta el presente y allí no hay barr
 test('en los paréntesis el lector pide y devuelve, y el hueco se ve', async ({ page }) => {
   await abrir(page, ['parentesis']);
   const una = escena(page, 'parentesis');
+  // Empieza con los bloques de la pila, que no dejan huecos.
+  await una.getByRole('radio', { name: 'De malloc' }).click();
   for (const accion of [/Se piden 24 bytes para a/u, /Se piden 16 bytes para b/u, /Se libera a/u])
     await una.getByRole('button', { name: accion }).click();
   await expect(una.locator('.tyt__libre')).toHaveAttribute('aria-label', /24 bytes libres/u);

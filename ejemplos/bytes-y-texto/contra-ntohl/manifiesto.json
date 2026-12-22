@@ -3,7 +3,8 @@
   "titulo": "Comparar la lectura con desplazamientos con la de la biblioteca",
   "archivos": [
     "leer.c",
-    "comparar.c"
+    "comparar.c",
+    "sin_convertir.c"
   ],
   "pasos": [
     {
@@ -15,6 +16,16 @@
         "salida": {
           "contiene": "un millón de muestras, 0 distintas"
         }
+      }
+    },
+    {
+      "id": "sin-convertir",
+      "titulo": "La misma lectura sin convertir, con el detector",
+      "orden": "gcc -std=c23 -Wall -Wextra -fsanitize=undefined sin_convertir.c -o sin_convertir && ./sin_convertir",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "undefined",
+        "aviso": "left shift of 128 by 24 places cannot be represented in type 'int'"
       }
     }
   ],

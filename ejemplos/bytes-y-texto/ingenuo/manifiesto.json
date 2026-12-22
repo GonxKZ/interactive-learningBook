@@ -23,7 +23,10 @@
       "orden": "python3 estricto.py",
       "espera": {
         "clase": "termina-con",
-        "codigo": 1
+        "codigo": 1,
+        "salida": {
+          "contiene": "5 � al mes\n����/claves.txt"
+        }
       }
     }
   ],

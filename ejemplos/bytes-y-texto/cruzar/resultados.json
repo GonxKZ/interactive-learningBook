@@ -1,0 +1,29 @@
+{
+  "id": "bytes-y-texto/cruzar",
+  "huella": "46fe0dfa6a217ed83ce3a92ae9df7be946eb663d5f397f505cd55e4becb072bf",
+  "huellas": {
+    "manifiesto": "746ab914734f41c9a48c1a2cb58a24fe38a3ed3a23056a85b204c3bf3f212633",
+    "archivos": [
+      {
+        "nombre": "cruzar.c",
+        "huella": "e9ff7a203a52a6aac96e1fc120d91f6c1663b5848d5464f892fc03c59364cdb2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:04:56.658Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 cruzar.c -o cruzar && ./cruzar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "desde el byte  0: 0.28 ns\ndesde el byte  1: 0.28 ns\ndesde el byte 50: 0.29 ns\ndesde el byte 56: 0.29 ns\ndesde el byte 60: 0.53 ns\n",
+      "errores": ""
+    }
+  ]
+}

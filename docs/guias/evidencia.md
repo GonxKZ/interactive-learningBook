@@ -182,7 +182,7 @@ Para que el lector vea avanzar el programa línea a línea, con sus pilas, su me
 pnpm ejecuciones memoria-virtual/copia-en-escritura
 ```
 
-La orden lo sigue con un depurador, guarda `ejecucion.json` junto a `resultados.json` y tarda unos segundos. Funciona con C y C++. Rust, Python y Java llegan en una entrega posterior, y hasta entonces `pnpm evidencia:comprobar` revisa que la clave esté bien escrita. En el capítulo se enseña con `<Ejecucion id="memoria-virtual/copia-en-escritura" />`.
+La orden lo sigue con un depurador, guarda `ejecucion.json` junto a `resultados.json` y tarda unos segundos. Funciona con C, C++ y Rust. Python y Java llegan en una entrega posterior, y hasta entonces `pnpm evidencia:comprobar` revisa que la clave esté bien escrita. En el capítulo se enseña con `<Ejecucion id="memoria-virtual/copia-en-escritura" />`.
 
 ```json
 "ejecucion": {

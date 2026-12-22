@@ -220,11 +220,11 @@ La diferencia está en el momento. Este es el letrero de la mañana del principi
 
 El de Moore copia siempre el estado al empezar. El de Mealy mira además lo que pasa, y con las dos cosas ya puede dar el número del final. Por eso la columna de Moore es la de Mealy bajada una fila. El letrero de Moore va siempre un instante por detrás del aparcamiento, y el de Mealy se pone al día en el acto. Solo enseñan lo mismo cuando el número no cambia, en los instantes 3 y 5.
 
-De ahí que Lee y Seshia digan que toda máquina de Moore se puede convertir en una de Mealy equivalente, y que al revés solo sale una «casi equivalente», que da cada salida un instante más tarde.
+De ahí que Lee y Seshia digan que toda máquina de Moore se puede convertir en una de Mealy equivalente, y que al revés solo sale una «casi equivalente», que da cada salida un instante más tarde <F id="lee-seshia-2025-embedded-systems-2ed" en="§3.3.3, recuadro «Moore Machines and Mealy Machines», p. 58" />.
 
 Jonathan Valvano, en su curso de microcontroladores, dice sin reservas que las dos clases se pueden convertir una en otra <F id="valvano-2014-ebook-c10-fsm" en="§10.4" />. No se contradicen. Si solo te importa qué salidas da la máquina y en qué orden, son equivalentes. Si te importa también cuándo, la de Moore llega tarde.
 
-Para elegir, piensa en quién espera la salida. El cartel lo lee alguien desde la calle, un instante de retraso no se nota y conviene que no parpadee cada vez que una cámara ve algo, así que le va bien una máquina de Moore. La barrera tiene un coche delante y tiene que responder ya, y para eso hace falta una de Mealy. Lee y Seshia prefieren las de Mealy, entre otras cosas, porque suelen necesitar menos estados para hacer lo mismo. Volverás a elegir entre las dos en <C id="patrones-empotrados">Programas empotrados que no se enredan</C>.
+Para elegir, piensa en quién espera la salida. El cartel lo lee alguien desde la calle, un instante de retraso no se nota y conviene que no parpadee cada vez que una cámara ve algo, así que le va bien una máquina de Moore. La barrera tiene un coche delante y tiene que responder ya, y para eso hace falta una de Mealy. Lee y Seshia prefieren las de Mealy, entre otras cosas, porque suelen necesitar menos estados para hacer lo mismo <F id="lee-seshia-2025-embedded-systems-2ed" en="§3.3.3, recuadro «Moore Machines and Mealy Machines», p. 58" />. Volverás a elegir entre las dos en <C id="patrones-empotrados">Programas empotrados que no se enredan</C>.
 
 ## Una burbuja que lleva la cuenta
 
@@ -284,7 +284,7 @@ En Euclides, lo que falta es corto. En cada vuelta, `b` se cambia por el resto d
 
 Esa es la forma de demostrar la <Define id="terminacion">terminación</Define> de un bucle. Se busca una cantidad entera que baje en cada vuelta y que tenga un suelo por debajo del cual no pueda pasar. En inglés la llaman *loop variant*, y aquí, variante <F id="cornell-cs2112-2021-loop-invariants" en="«Using loop invariants to show code is correct»" />. Es también la manera de Robert Floyd, que en 1967 describía esa cantidad como algo que «no puede disminuir indefinidamente» <F id="06-1967-floyd-assigning-meanings-to-programs" en="introducción, p. 19" />.
 
-Para ver qué pasa cuando esa cantidad falta, cambia un poco la receta. En vez de dividir, resta. Mientras los dos números sean distintos, quítale el menor al mayor, y cuando sean iguales, ese número es la respuesta. En el suelo sería cortar los cuadrados de uno en uno. Con 1071 y 462 da 21 en 11 vueltas, ocho más que antes. Con otra pareja de números pasa algo distinto.
+Ahora cambia un poco la receta. En vez de dividir, resta. Mientras los dos números sean distintos, quítale el menor al mayor, y cuando sean iguales, ese número es la respuesta. En el suelo sería cortar los cuadrados de uno en uno. Con 1071 y 462 da 21 en 11 vueltas, ocho más que antes. Prueba ahora con otra pareja.
 
 <Predice id="cinco-y-cero" pregunta="¿Qué hace la receta de las restas si empieza con 5 y 0?" ejemplo="que-es-calcular/restas" paso="gcc">
   <Opcion salida="a = 5, b = 5">Acaba con 5 y 5, y la respuesta es 5</Opcion>
@@ -376,7 +376,7 @@ La potencia se puede calcular también con un estado fijo. Lleva dos números, e
 
 <Desarrolla tema="funcion-frente-a-asignacion" />
 
-En matemáticas, `mcd(1071, 462)` y 21 son lo mismo. Donde ponga uno puedes escribir el otro y no cambia nada. Es lo que has hecho al razonar sobre la receta recursiva, cambiar igual por igual. Con un programa se puede hacer lo mismo mientras no le dé nunca un valor nuevo a una variable. Entonces, con los mismos datos da siempre el mismo resultado, y lo que calcula es una función en el sentido matemático <F id="06-1996-abelson-sussman-sicp-2ed" en="§3.1.3, pp. 311 y 312" />. Programar así se llama programación funcional, y poder cambiar igual por igual, <T id="transparencia-referencial" adelanto="la propiedad de una expresión que se puede cambiar por su valor sin que el programa haga nada distinto">transparencia referencial</T> <F id="06-1996-abelson-sussman-sicp-2ed" en="§3.1.3, p. 315" />.
+En matemáticas, `mcd(1071, 462)` y 21 son lo mismo. Donde ponga uno puedes escribir el otro y no cambia nada. Es lo que has hecho al razonar sobre la receta recursiva, cambiar igual por igual. Con un programa se puede hacer lo mismo mientras no le dé un valor nuevo a ninguna variable ni le pregunte nada a nadie, como la hora o qué tecla has pulsado. Entonces, con los mismos datos da siempre el mismo resultado, y lo que calcula es una función en el sentido matemático <F id="06-1996-abelson-sussman-sicp-2ed" en="§3.1.3, pp. 311 y 312" />. Programar así se llama programación funcional, y poder cambiar igual por igual, <T id="transparencia-referencial" adelanto="la propiedad de una expresión que se puede cambiar por su valor sin que el programa haga nada distinto">transparencia referencial</T> <F id="06-1996-abelson-sussman-sicp-2ed" en="§3.1.3, p. 315" />.
 
 El bucle de Euclides no es así. Su línea `a = b;` no afirma que las dos sean iguales. Ordena que, a partir de ese momento, `a` valga lo que ahora vale `b`. Es una <T id="asignacion" adelanto="la orden que le da a una variable un valor nuevo y borra el que tenía">asignación</T>. En la primera vuelta, `a` vale 1071 antes de esa línea y 462 después, así que `a` ya no es otra forma de escribir un número. Es el nombre de un sitio en el que se guarda un número, y ese número cambia.
 
@@ -445,7 +445,7 @@ Mira la hoja por columnas. La posición de A es 0, 1, 2, 3, 4… Una vez par, ot
 
 A empieza en la 0, que es par. B, C y D empiezan en la 3, la 7 y la 9, que son impares. Después de un paso, A está en una casilla impar y las otras tres en casillas pares. Después de otro, al revés. Siempre están en bandos contrarios, y ninguna casilla es par e impar a la vez. Así que A no se junta nunca con ninguna.
 
-Eso no quita que se crucen. Sigue a A por la hoja. Entre t = 1 y t = 2 se cruza con B, entre t = 4 y t = 5 con D y entre t = 5 y t = 6 con C. Las tres veces, las dos se cambian la casilla y en ningún instante coinciden. Es lo que les pasa a dos que vienen de frente cuando entre ellas hay un número par de casillas, o ninguna. Si queda una en medio, caen las dos en ella.
+Eso no quita que se crucen. Sigue a A por la hoja. Entre t = 1 y t = 2 se cruza con B, entre t = 4 y t = 5 con D y entre t = 5 y t = 6 con C. Las tres veces, las dos se cambian la casilla y en ningún instante coinciden. Es lo que les pasa a dos que vienen de frente cuando entre ellas hay un número par de casillas, contando el cero. Si el número es impar, caen las dos en la de en medio.
 
 Esas son las tres líneas que faltaban. Cuando cambiaste a A de casilla, las que la juntaban con las demás eran la 1, la 3, la 5, la 7 y la 9.
 

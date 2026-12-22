@@ -24,6 +24,7 @@ import {
   vecinos,
 } from './bytes/dibujo.ts';
 import { escritoDe } from './bytes/escrito.ts';
+import { explicacionMasLarga } from './bytes/sitio.ts';
 
 interface Props {
   /** El número o el texto que se guarda. */
@@ -144,7 +145,7 @@ const lectura = estado === null ? null : leerPatron(estado.tipo, estado.patron);
       </div>
       <p class="by-error" role="alert" data-error></p>
       <div class="by-tira" role="group" aria-label="Los bits" data-tira set:html={tira(estado, lectura)} />
-      <div class="by-renglon">
+      <div class="by-renglon" data-mas-larga={explicacionMasLarga(estado)}>
         <p class="by-pie-de-tira" data-pie set:html={pie(estado)} />
         <p class="by-del-bit" role="status" data-del-bit></p>
       </div>

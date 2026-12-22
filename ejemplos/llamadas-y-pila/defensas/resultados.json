@@ -1,0 +1,49 @@
+{
+  "id": "llamadas-y-pila/defensas",
+  "huella": "7764dfe648dda9af5e7d453b735facb3db1cee6fc0da9b86bdfb1230109e4d75",
+  "huellas": {
+    "manifiesto": "3bcc7bc26d9e70b4169b66c4fc98457fbe873f405792e6dfb123a50c6451d087",
+    "archivos": [
+      {
+        "nombre": "saluda.c",
+        "huella": "52aa4b8eb4eece7ca490259d57a33447db834a374b9ad59c5bbb70cc4acb96c3"
+      },
+      {
+        "nombre": "donde.c",
+        "huella": "923ba0a4d0b04e3cfcf25c9eece2c7ecaeef51f168a2c056b7acb1bbbcf0a970"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:33:56.670Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "canario",
+      "orden": "gcc -std=c23 -O0 -fstack-protector-strong saluda.c -o saluda && echo AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA > largo.txt && exec ./saluda < largo.txt",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "antes de leer\n  dirección de vuelta  ‹A›\n  rbp guardado         ‹B›\n  canario              a487e7f37a8f3b00\n  relleno              0000000000000000\n  nombre[8] a [15]     0000000000000000\n  nombre[0] a [7]      0000000000000000\ndespués de leer\n  dirección de vuelta  ‹A›\n  rbp guardado         ‹B›\n  canario              4141414141414141\n  relleno              4141414141414141\n  nombre[8] a [15]     4141414141414141\n  nombre[0] a [7]      4141414141414141\n",
+      "errores": "*** stack smashing detected ***: terminated\n"
+    },
+    {
+      "id": "no-ejecutable",
+      "orden": "llvm-readelf -lW saluda | grep GNU_STACK",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x10\n",
+      "errores": ""
+    },
+    {
+      "id": "al-azar",
+      "orden": "gcc -std=c23 -Wall -Wextra donde.c -o donde && ./donde && ./donde && ./donde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "main ‹A›   local ‹B›\nmain ‹C›   local ‹D›\nmain ‹E›   local ‹F›\n",
+      "errores": ""
+    }
+  ]
+}

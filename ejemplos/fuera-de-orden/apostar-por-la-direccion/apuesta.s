@@ -1,6 +1,6 @@
         .intel_syntax noprefix
         .text
-        .globl  otro_sitio, esperando, suma
+        .globl  otro_sitio, esperando, donde_se_lee, suma
 
 # region: apuesta
 otro_sitio:                             # rdi: vueltas; rsi: dirección de un 0; rdx: un 1
@@ -30,6 +30,18 @@ otra_esperando:
         jnz     otra_esperando
         ret
 # endregion
+
+donde_se_lee:                           # igual que la primera, pero escribe en el sitio que se lee
+        .p2align 6
+otra_donde_se_lee:
+        mov     rcx, [rsi]
+        .rept   10
+        imul    rcx, rdx
+        .endr
+        mov     [rsi + rcx], rcx
+        sub     rdi, 1
+        jnz     otra_donde_se_lee
+        ret
 
 suma:                                   # ocho sumas encadenadas: ocho ciclos
         xor     eax, eax

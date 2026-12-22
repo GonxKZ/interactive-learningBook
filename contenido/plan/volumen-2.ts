@@ -1494,10 +1494,10 @@ const sistemasDeArchivos = planificar({
   dialogaCon: ['procesos', 'sobrevivir-a-un-apagon', 'motor-de-almacenamiento'],
   hiperaristas: ['he-distributed-systems-and-system-design'],
   laminas: ['lam-capas-de-un-sistema-de-archivos'],
-  instrumentos: ['ins-inodo-y-sus-punteros'],
-  rayosx: ['rx-archivo-borrado-pero-abierto'],
+  instrumentos: ['ins-del-nombre-al-byte', 'ins-inodo-y-sus-punteros', 'ins-memoria-flash'],
   terminos: ['sistema-de-archivos', 'inodo'],
   fuentes: [
+    '03-paper-1974-ritchie-unix-1974',
     '03-libro-2023-ostep-37-file-disks',
     '03-libro-2023-ostep-39-file-intro',
     '03-libro-2023-ostep-40-file-implementation',
@@ -2814,7 +2814,7 @@ const arenasPoolsYSlabs = planificar({
     {
       id: 'cinco-asignadores-una-secuencia',
       compromiso:
-        'Comparar una arena, un pool, un slab, un buddy y unas listas segregadas sobre la misma secuencia de peticiones, por fragmentación interna, fragmentación externa y tiempo.',
+        'Comparar una arena, un pool, un slab, un buddy y unas listas segregadas sobre la misma secuencia de peticiones, por fragmentación interna, fragmentación externa y páginas ocupadas.',
     },
   ],
   prerrequisitos: ['asignador-por-dentro'],
@@ -3278,7 +3278,11 @@ const erroresDeMemoria = planificar({
   laboratorios: ['lab04'],
   laminas: ['lam-mapa-de-errores-de-memoria', 'lam-la-misma-direccion-otro-objeto'],
   instrumentos: ['ins-errores-paso-a-paso'],
-  rayosx: ['rx-uso-tras-liberar-lee-otro-dueno', 'rx-desbordamiento-con-mensaje-enganoso'],
+  rayosx: [
+    'rx-uso-tras-liberar-lee-otro-dueno',
+    'rx-desbordamiento-con-mensaje-enganoso',
+    'rx-luz-sin-valor',
+  ],
   terminos: [
     'error-espacial',
     'error-temporal',

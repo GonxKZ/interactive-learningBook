@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { enEstrecho, loMasLargo } from './tablas.ts';
+import { enEstrecho, esAncha, loMasLargo } from './tablas.ts';
 
 describe('una tabla en un teléfono', () => {
   it('lo que no se parte es una palabra, o un código corto entero', () => {
@@ -18,5 +18,11 @@ describe('una tabla en un teléfono', () => {
     expect(enEstrecho([11, 20])).toBe('fichas');
     expect(enEstrecho([1, 1, 1])).toBe('fichas');
     expect(enEstrecho([12])).toBe('cabe');
+  });
+
+  it('en una página ancha caben hasta 70 letras, contando el aire', () => {
+    expect(esAncha([10, 20, 34])).toBe(false);
+    expect(esAncha([10, 20, 35])).toBe(true);
+    expect(esAncha([])).toBe(false);
   });
 });

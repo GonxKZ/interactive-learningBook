@@ -197,17 +197,20 @@ const MAQUINA: readonly Solido[] = [
   },
 ];
 
-const BAJADAS: readonly Solido[] = [CARGA.x, REGISTROS.x, SUMAR.x, MULTIPLICAR.x].map((x, lugar): Solido => ({
-  id: `bajada-${String(lugar)}`,
-  pieza: 'bus',
-  forma: 'caja',
-  en: [x + 4.1, 0, 7],
-  mide: [0.5, 0.3, 11],
-  material: 'cobre',
-  tono: -0.2,
-  aparte: [0, 0.8, 0],
-  turno: 0.87,
-}));
+/** Cada una sale de la esquina derecha de su bandeja. */
+const BAJADAS: readonly Solido[] = [CARGA, REGISTROS, SUMAR, MULTIPLICAR].map(
+  ({ x, ancho }, lugar): Solido => ({
+    id: `bajada-${String(lugar)}`,
+    pieza: 'bus',
+    forma: 'caja',
+    en: [x + ancho / 2 - 0.4, 0, 7],
+    mide: [0.5, 0.3, 11],
+    material: 'cobre',
+    tono: -0.2,
+    aparte: [0, 0.8, 0],
+    turno: 0.87,
+  }),
+);
 
 /** Las que quedan por salir. En cada uno de los cinco primeros pasos sale una y pasa por el decodificador. */
 const pila = (ahora: number): readonly Solido[] =>

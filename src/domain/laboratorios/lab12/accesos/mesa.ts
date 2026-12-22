@@ -59,7 +59,7 @@ const deCuatroEnCuatro: EscenaDeAccesos = {
   id: 'de-cuatro-en-cuatro',
   titulo: 'De cuatro en cuatro',
   invitacion:
-    'Ahora el carril c lee el elemento 4·c. Los warps leen los mismos 128 bytes que antes, pero más separados. Fíjate en lo que sobra de cada sector.',
+    'Ahora el carril c lee el elemento 4·c. El warp lee otra vez 128 bytes, pero más separados. Fíjate en lo que sobra de cada sector.',
   configuracion: con(paso(4)),
   comparar: { rotulos: ['De cuatro en cuatro', 'Seguidos'], configuracion: con(paso(1)) },
   horizonte: 40,
@@ -78,9 +78,9 @@ const deCuatroEnCuatro: EscenaDeAccesos = {
   },
 };
 
-const masLejosNoEsPeor: EscenaDeAccesos = {
-  id: 'mas-lejos-no-es-peor',
-  titulo: 'Más lejos ya no es peor',
+const ochoYSesentaYCuatro: EscenaDeAccesos = {
+  id: 'ocho-y-sesenta-y-cuatro',
+  titulo: 'Paso 8 y paso 64',
   invitacion:
     'Con paso 8, cada carril estrena sector. La otra historia lee con paso 64: los datos están ocho veces más separados.',
   configuracion: con(paso(8)),
@@ -93,7 +93,7 @@ const masLejosNoEsPeor: EscenaDeAccesos = {
     segun: 'las-dos-historias',
     correcta: ([cerca, lejos]) => comparar(viajes(cerca), viajes(lejos)),
     explicacion: ([cerca, lejos]) =>
-      `Paso 8: ${enViajes(viajes(cerca))}. Paso 64: ${enViajes(viajes(lejos))}. En cuanto dos carriles vecinos están a 32 bytes, cada uno tiene su propio sector, y peor que un viaje por carril no se puede hacer. En la RTX 4070, el paso 8 y el 64 tardan lo mismo, con un 2 % de diferencia. Entre los dos hay algo que este modelo no explica: desde el paso 36, más o menos, el tiempo vuelve a subir, y con paso 63 llega a un 25 % más.`,
+      `Paso 8: ${enViajes(viajes(cerca))}. Paso 64: ${enViajes(viajes(lejos))}. En cuanto dos carriles vecinos están a 32 bytes, cada uno tiene su propio sector, y más de un viaje por carril no se puede hacer. Que los viajes sean los mismos no quiere decir que siempre se tarde lo mismo. En la RTX 4070 Laptop, el paso 8 y el 64 tardan igual, con un 2 % de diferencia, pero con paso 63 se tarda un 25 % más. Con un sector cada 512 bytes son 1,6 veces más, y con uno cada 1 KiB, casi el triple. Lo hemos medido y no sabemos la causa.`,
   },
 };
 
@@ -141,7 +141,7 @@ const laStructEntera: EscenaDeAccesos = {
     segun: 'las-dos-historias',
     correcta: ([structs, vectores]) => comparar(viajes(structs), viajes(vectores)),
     explicacion: ([structs, vectores]) =>
-      `Structs: ${enViajes(viajes(structs))}. Vectores: ${enViajes(viajes(vectores))}. Con structs, la x cuesta un sector por carril, pero ese sector trae los otros siete campos, y las siete cargas siguientes los encuentran en la L2. Un vector por campo ahorra viajes solo cuando el bucle deja campos sin leer.`,
+      `Structs: ${enViajes(viajes(structs))}. Vectores: ${enViajes(viajes(vectores))}. Con structs, la x cuesta un sector por carril, pero ese sector trae los otros siete campos, y las siete cargas siguientes ya no salen a la memoria: están en la L1 de su SM. Un vector por campo ahorra viajes cuando el bucle deja campos sin leer, o cuando la struct lleva relleno.`,
   },
 };
 
@@ -160,7 +160,7 @@ const desalineado: EscenaDeAccesos = {
     segun: 'las-dos-historias',
     correcta: ([corrido, alineado]) => Math.min(viajes(corrido) - viajes(alineado), 2),
     explicacion: ([corrido, alineado]) =>
-      `Cada warp toca cinco sectores en lugar de cuatro, y entre los cuatro piden ${corrido.estado.pedidos} frente a ${alineado.estado.pedidos}. Pero el quinto sector de un warp es el primero del siguiente, que ya lo encuentra en la L2. Viajan ${viajes(corrido)} frente a ${viajes(alineado)}. En un vector de millones de datos, ese sector de más no se nota: así ha salido también en la RTX 4070 con este desplazamiento.`,
+      `Cada warp toca cinco sectores en lugar de cuatro, y entre los cuatro piden ${corrido.estado.pedidos} frente a ${alineado.estado.pedidos}. Pero el quinto sector de un warp es el primero del siguiente, que ya no tiene que salir a buscarlo: está en la L1 si los dos warps comparten SM, y si no, en la L2. Viajan ${viajes(corrido)} frente a ${viajes(alineado)}. En un vector de millones de datos, ese sector de más no se nota. En la RTX 4070 Laptop, los 32 desplazamientos posibles tardan lo mismo, con menos de un 4 % entre el que más y el que menos. En la guía de NVIDIA, una V100 que copia un vector corrido pierde alrededor de un 10 %.`,
   },
 };
 
@@ -187,7 +187,7 @@ const unaTablaPequena: EscenaDeAccesos = {
       return ahorro < 0.6 ? 1 : 2;
     },
     explicacion: ([pequena, grande]) =>
-      `Para que nadie coincidiera, 32 carriles al azar tendrían que repartirse uno por sector, y eso no pasa casi nunca. En esta tirada bastan ${enViajes(viajes(pequena))}. En la tabla de 64 KiB hay 2048 sectores y las coincidencias desaparecen: ${enViajes(viajes(grande))}. La media de muchas tiradas en la tabla pequeña es de unos 20.`,
+      `Para que nadie coincidiera, 32 carriles al azar tendrían que repartirse uno por sector, y eso no pasa casi nunca. En esta tirada bastan ${enViajes(viajes(pequena))}. En la tabla de 64 KiB hay 2048 sectores y las coincidencias casi desaparecen: ${enViajes(viajes(grande))}. La media de muchas tiradas en la tabla pequeña es de unos 20.`,
   },
 };
 
@@ -212,13 +212,14 @@ export const mesaDeAccesos: Mesa<ConfiguracionDeAccesos, EstadoDeAccesos, Accion
         'La memoria global se mueve en sectores de 32 bytes, y el warp junta las lecturas de sus 32 carriles en los sectores distintos que tocan.',
         'Cuatro sectores seguidos son una línea de 128 bytes de la L1 y de la L2, y puede viajar un sector sin los otros tres.',
         'Un sector que ya ha traído un warp está en la L2 para los demás, y no vuelve a viajar.',
-        'En la RTX 4070 de la máquina del libro, un sector ocupa el bus de memoria 1,04 ciclos. De las 2146 lecturas medidas con dos sectores o más por warp, 1921 tardan lo que sale de contar sectores, con menos de un 5 % de diferencia.',
+        'En la RTX 4070 Laptop de la máquina del libro, un sector ocupa el bus de memoria 1,04 ciclos. De las 2146 lecturas medidas con dos sectores o más por warp, 1921 tardan lo que sale de contar sectores, con menos de un 5 % de diferencia.',
       ],
       omite: [
+        'La L1 de cada SM. Un warp mira primero ahí, y lo que ya trajo él u otro warp de su SM no llega a pedirse a la L2. Aquí todo lo que ha viajado se cuenta en la L2. Los viajes a la memoria son los mismos.',
         'El orden de los viajes y su solapamiento: aquí van de uno en uno y en la GPU hay miles en vuelo. Se cuentan sectores, y de ellos sale el caudal, pero no lo que tarda en llegar cada uno.',
         'La L2 real tiene 32 MiB y acaba echando lo que hace tiempo que no se usa. La del modelo no olvida nada, porque lo que se lee aquí no pasa de 128 KiB.',
-        'Un warp que pide pocos sectores tarda más de lo que dice el modelo en la RTX 4070: con dos, hasta un 39 % más, y con uno solo, casi la mitad más.',
-        'Cuando entre un sector y el siguiente hay más de 140 bytes y menos de 256, la RTX 4070 tarda hasta un 31 % más de lo que dice el modelo. Con 256 justos vuelve a coincidir, con 512 tarda 1,6 veces más y con 1 KiB, casi el triple. Lo hemos medido, pero no sabemos la causa.',
+        'Un warp que pide pocos sectores tarda más de lo que dice el modelo en la RTX 4070 Laptop: con dos, hasta un 39 % más, y con uno solo, casi la mitad más.',
+        'Cuando entre un sector y el siguiente hay más de 140 bytes y menos de 256, la RTX 4070 Laptop tarda hasta un 31 % más de lo que dice el modelo. Con 256 justos vuelve a coincidir, con 512 tarda 1,6 veces más y con 1 KiB, casi el triple. Lo hemos medido, pero no sabemos la causa.',
         'Las escrituras, que también viajan en sectores, y los atómicos.',
       ],
       fuentes: [
@@ -226,14 +227,14 @@ export const mesaDeAccesos: Mesa<ConfiguracionDeAccesos, EstadoDeAccesos, Accion
         { recurso: '17-2026-nvidia-cuda-best-practices-13-5', lugar: '§10.2.1, p. 43' },
         { recurso: '17-2026-nvidia-nsight-kernel-profiling-guide', lugar: 'p. 35, «sector» y «tag»' },
         { recurso: '17-2013-harris-global-memory-coalescing', lugar: '«Misaligned Data Accesses»' },
-        { recurso: '17-2022-mao-coalesced-memory', lugar: '«Coalesced Memory Access»' },
+        { recurso: '17-2022-mao-coalesced-memory', lugar: '«Introduction»' },
       ],
     },
     motor: motorDeAccesos,
     escenarios: [
       todosEnUnaLinea,
       deCuatroEnCuatro,
-      masLejosNoEsPeor,
+      ochoYSesentaYCuatro,
       laStructQueSaleCara,
       laStructEntera,
       desalineado,

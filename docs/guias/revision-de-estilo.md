@@ -361,7 +361,7 @@ Un texto de cien frases o más en el que menos de una de cada treinta pasa de 30
 
 > Solo 7 de las 423 frases de este texto pasan de 30 palabras: faltan las que llevan su porqué dentro.
 
-La cifra sale de medir. En los 17 textos de personas que tienen sesenta frases o más, las largas nunca bajan del 9,9 %. En los 34 capítulos de `main` va del 1,7 al 9 %. Pedir lo de los primeros marcaría el libro entero, y el límite está donde se quedan los cuatro más bajos.
+La cifra sale de medir. En los 17 textos de personas que tienen sesenta frases o más, las largas nunca bajan del 9,9 %. En los 34 primeros capítulos del libro va del 1,7 al 9 %. Pedir lo de los primeros marcaría el libro entero, y el límite está donde se quedan los cuatro más bajos.
 
 El arreglo no es contar palabras. Busca dos o tres frases seguidas que sean causa y efecto y júntalas con su «porque», su «así que» o su «aunque».
 
@@ -397,7 +397,7 @@ Una herramienta que se queja de lo que está bien acaba ignorada, así que lo pr
 |---|---|---|---|
 | Los ocho planes y la ontología | 0 | 8 | Dos, en la misma frase: «No reserva memoria ni un turno en la unidad», que aclara un nombre que engaña |
 | Las 1838 fichas de las obras | 0 | 3 | Ninguno claro |
-| Los 34 capítulos que hay en `main` el 22 de diciembre | 28 | 36 | Un aviso: «es la óptima mirando al pasado». Los errores son números que podían partirse entre dos líneas |
+| Los 41 capítulos que hay en `main` el 22 de diciembre | 4 | 38 | Uno dudoso: «es el aviso saliendo por la terminal». Los errores son números que podían partirse entre dos líneas, o de cuatro cifras separadas |
 | Láminas, disecciones, ecuaciones y demás datos de `contenido/` | 14 | 3 | Ninguno. Los errores son también números |
 | 70 archivos de textos de laboratorios e instrumentos y 618 manifiestos, de las ramas del 22 de diciembre | 5 | 21 | 4 avisos: «Con GCC, optimizando» |
 | El capítulo modelo ya corregido | 0 | 1 | Ninguno |

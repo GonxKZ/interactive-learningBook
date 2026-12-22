@@ -787,6 +787,12 @@
     --casilla: 1.75rem;
   }
 
+  /* Seguida, con las casillas de quien la coloca: así dos cintas se suman columna a columna. */
+  .bits[data-forma='cinta'] {
+    --casilla: var(--casilla-de-cinta, 1.5rem);
+    container-type: normal;
+  }
+
   .bits__grupos {
     display: flex;
     flex-wrap: wrap;
@@ -822,7 +828,7 @@
 
   .bits__octeto {
     display: flex;
-    gap: var(--e1);
+    gap: 3px;
     align-items: center;
     max-inline-size: 100%;
   }
@@ -830,7 +836,7 @@
   /* Lo que vale el primero de cada ocho. */
   .bits__desde {
     flex: none;
-    inline-size: 2.125rem;
+    inline-size: 1.75rem;
     color: var(--tinta-secundaria);
     font: 0.75rem / 1.3 var(--letra-interfaz);
     text-align: end;
@@ -942,9 +948,16 @@
     font-size: 0.75rem;
   }
 
+  .bits[data-forma='cinta'] :is(.bits__grupos, .bits__filas) {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    max-inline-size: none;
+  }
+
   /* Con sitio, dos o cuatro bytes por renglón: nunca tres, que descuadran las filas. */
   @container (inline-size >= 30.25rem) {
-    .bits__filas:has(> :nth-child(2)) {
+    .bits:not([data-forma='cinta']) .bits__filas:has(> :nth-child(2)) {
       --casilla: 1.5rem;
       grid-template-columns: repeat(2, minmax(0, max-content));
     }
@@ -963,7 +976,7 @@
   }
 
   @container (inline-size >= 62rem) {
-    .bits__filas:has(> :nth-child(4)) {
+    .bits:not([data-forma='cinta']) .bits__filas:has(> :nth-child(4)) {
       grid-template-columns: repeat(4, minmax(0, max-content));
     }
   }

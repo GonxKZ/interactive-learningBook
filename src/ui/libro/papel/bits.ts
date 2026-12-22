@@ -48,7 +48,7 @@ export function potenciaEscrita(k: number): string {
 export const pesoDe = (posicion: number, anchura: number, conSigno: boolean): string =>
   `${conSigno && posicion === anchura - 1 ? '−' : ''}${potenciaEscrita(posicion)}`;
 
-export type Forma = 'corta' | 'larga' | 'por-bytes';
+export type Forma = 'corta' | 'larga' | 'por-bytes' | 'cinta';
 
 /**
  * Cómo se reparte. Una corta cabe en un renglón con lo que vale cada sitio debajo. Una larga se dobla de ocho en

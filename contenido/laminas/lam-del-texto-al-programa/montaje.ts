@@ -149,10 +149,12 @@ function hoja({ pieza, nombre, bytes, llamada, trozos }: Archivo, lugar: number)
   ];
 }
 
+const SALE: V3 = [0, 0, 6];
+
 /** Dos patas y un dintel de cartón. El papel entra por la izquierda y sale por la derecha. */
 function arco({ pieza, rotulo }: (typeof PROGRAMAS)[number], lugar: number): readonly Solido[] {
   const x = (xDe(lugar) + xDe(lugar + 1)) / 2;
-  const comun = { pieza, material: 'carton', aparte: [0, 0, 6] as V3, turno: turnoDe(lugar) + 0.12 } as const;
+  const comun = { pieza, material: 'carton', aparte: SALE, turno: turnoDe(lugar) + 0.12 } as const;
   const pata = (lado: 1 | -1): Solido => ({
     ...comun,
     id: `${pieza}-pata-${lado === 1 ? 'delante' : 'detras'}`,
@@ -236,7 +238,7 @@ export function montaje({ hechas }: Estado): Montaje {
   const hojas = Math.min(ARCHIVOS.length, hechas + 1);
   return {
     metros: 0.01,
-    pose: { mira: [1, 0, -3], distancia: 58, grados: -8, altura: 44 },
+    pose: { mira: [2, 0, -3], distancia: 75, grados: -8, altura: 44 },
     solidos: [
       ...ARCHIVOS.slice(0, hojas).flatMap(hoja),
       ...PROGRAMAS.flatMap(arco),

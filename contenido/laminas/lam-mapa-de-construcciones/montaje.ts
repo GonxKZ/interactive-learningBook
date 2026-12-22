@@ -121,7 +121,12 @@ export function montaje({ linea }: Estado): Montaje {
   const fuera = CAJAS[0] ?? { ancho: 1, fondo: 1 };
   return {
     metros: 0.01,
-    pose: { mira: [0, 1, 0], distancia: Math.max(fuera.ancho, fuera.fondo) * 1.7, grados: -12, altura: 52 },
+    pose: {
+      mira: [0, 1, fuera.fondo * 0.06],
+      distancia: Math.max(fuera.ancho, fuera.fondo) * 2.05,
+      grados: -12,
+      altura: 52,
+    },
     solidos: CAJAS.map((caja) => bandeja(caja, encendidas, fuera)),
   };
 }

@@ -97,6 +97,9 @@ test('cabe en todos los anchos, y con la letra al doble', async ({ page }) => {
     [1280, '<style>html { font-size: 200%; }</style>'],
   ] as const) {
     await abrir(page, ancho, extra);
+    await page.locator('.md-detalle > summary').evaluateAll((todos) => {
+      for (const uno of todos) if (uno instanceof HTMLElement) uno.click();
+    });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
     for (const rotulos of await page.locator('.md-rotulos').all()) {
       const cajas = await rotulos.locator('span:visible').evaluateAll((todos) =>

@@ -47,20 +47,21 @@ export function ejeVertical(mayor: number): readonly number[] {
 }
 
 /**
- * Qué valores se escriben debajo del eje: todos si caben y, si no, uno de cada tantos, sin saltarse el primero.
- * `anchoDeLetra` es lo que ocupa una cifra, en la misma medida que el eje.
+ * Qué valores se escriben debajo del eje: todos si caben y, si no, uno de cada dos, de cada tres… siempre a la misma
+ * distancia y empezando por el primero. `anchoDeLetra` es lo que ocupa una cifra, en la misma medida que el eje.
  */
 export function rotulosQueCaben(
   rotulos: readonly { readonly sitio: number; readonly texto: string }[],
   anchoDeLetra: number,
 ): ReadonlySet<number> {
-  const caben = new Set<number>();
-  let hasta = -Infinity;
-  for (const [lugar, { sitio, texto }] of rotulos.entries()) {
-    const medio = ((texto.length + 1.5) * anchoDeLetra) / 2;
-    if (sitio - medio < hasta) continue;
-    caben.add(lugar);
-    hasta = sitio + medio;
+  const mitad = ({ texto }: { readonly texto: string }): number => ((texto.length + 1.5) * anchoDeLetra) / 2;
+  for (let cada = 1; cada < rotulos.length; cada++) {
+    const puestos = rotulos.filter((_, lugar) => lugar % cada === 0);
+    const sePisan = puestos.some((uno, i) => {
+      const anterior = puestos[i - 1];
+      return anterior !== undefined && uno.sitio - mitad(uno) < anterior.sitio + mitad(anterior);
+    });
+    if (!sePisan) return new Set(rotulos.keys().filter((lugar) => lugar % cada === 0));
   }
-  return caben;
+  return new Set(rotulos.length === 0 ? [] : [0]);
 }

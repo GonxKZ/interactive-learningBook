@@ -144,7 +144,7 @@ Un índice que lleva a otra partícula es un fallo peor que el del principio. Al
 
 ### Un número que solo entiende quien lo dio
 
-Lo que falta es poder preguntar si en esa casilla sigue la misma. Un <Define id="handle">handle</Define> es un número opaco, que se guarda, se pasa de un lado a otro y se presenta a quien lo dio para que busque el objeto. Con él no se hacen cuentas, y qué lleva dentro no es asunto de quien lo guarda. El <T id="descriptor-de-archivo" adelanto="el número con el que un programa se refiere a un archivo que ha abierto">descriptor</T> que da `open` es uno. El 3 no es la dirección de ningún archivo, y el núcleo del sistema operativo sabe a cuál se refiere.
+Lo que falta es poder preguntar si en esa casilla sigue la misma. Un <Define id="handle">handle</Define> es un número opaco, que se guarda, se pasa de un lado a otro y se presenta a quien lo dio para que busque el objeto. Con él no se hacen cuentas, y qué lleva dentro no es asunto de quien lo guarda. El <T id="descriptor-de-archivo">descriptor</T> que da `open` es uno. El 3 no es la dirección de ningún archivo, y el núcleo del sistema operativo sabe a cuál se refiere.
 
 Uno que reconozca a su partícula puede llevar dos números, el lugar en que está y la generación, que cuenta cuántas veces se ha vaciado ese lugar:
 
@@ -159,6 +159,10 @@ Uno que reconozca a su partícula puede llevar dos números, el lugar en que est
 <Salida ejemplo="formas-de-llegar-a-un-objeto/handle" paso="ejecutar" />
 
 El de `a` se ha quedado sin partícula y lo dice, que es justo lo que no podían hacer la dirección ni el índice. La idea del contador por lugar está en un artículo de 2018 que recomienda dar handles en lugar de punteros a quien use una biblioteca. Quien guarda los objetos los puede mudar sin avisar a nadie, porque nadie más sabe dónde están <F id="04-guia_curso-2018-floooh-handles" en="«Public index-handles instead of pointers» y la nota del 28 de noviembre" />.
+
+Prueba a usar un handle viejo cuando su lugar ya es de otro.
+
+<Laboratorio id="lab04" escena="errores/el-numero-de-generacion" />
 
 En este programa cada partícula se queda en su lugar, y al irse una queda un hueco. Recorrerlas todas obliga a saltarse los huecos. También se puede tener las partículas juntas, como en la caja, y aparte una tabla que diga en qué casilla está la de cada lugar. Así se recorren deprisa. A cambio, llegar a una con su handle cuesta una lectura más, y cada vez que se mueve una hay que corregir su fila de la tabla. En <C id="defensas-de-memoria">Que el hardware compruebe cada puntero</C> se usa la misma idea para cazar errores.
 

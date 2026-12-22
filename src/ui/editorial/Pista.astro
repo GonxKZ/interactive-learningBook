@@ -1,7 +1,9 @@
 ---
+/** Una pista de `<Ejercicio>`. No dibuja nada por su cuenta: el ejercicio la pone en su sitio. */
+import { dejarPieza, enBloque } from './piezas.ts';
+
+const contenido = enBloque(Astro.slots.has('default') ? await Astro.slots.render('default') : '');
+const marca = dejarPieza(Astro.locals, { clase: 'pista', contenido });
 ---
 
-<details>
-  <summary>Pista</summary>
-  <slot />
-</details>
+{marca}

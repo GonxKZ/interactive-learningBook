@@ -1,0 +1,37 @@
+{
+  "id": "enteros/area",
+  "huella": "dba6a7012538e30d2b269e4f8000e935f806cd45740c86975db23cff6ca4cd93",
+  "huellas": {
+    "manifiesto": "6621edfda9433a3f0a210a205f22b08225cc7bc57905fe748d31ab2a06cf0428",
+    "archivos": [
+      {
+        "nombre": "area.c",
+        "huella": "4c6746a73dc5f9890913f2835fca59da4a5ccfc8ebd4fc6e672433e1ba441a11"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:51:18.377Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra area.c -o area && ./area",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4294836225\n",
+      "errores": ""
+    },
+    {
+      "id": "vigilar",
+      "orden": "gcc -std=c23 -fsanitize=undefined area.c -o area && ./area",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4294836225\n",
+      "errores": "area.c:5:18: runtime error: signed integer overflow: 65535 * 65535 cannot be represented in type 'int'\n"
+    }
+  ]
+}

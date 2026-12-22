@@ -1,0 +1,32 @@
+{
+  "id": "datos-y-operaciones/cola-opaca",
+  "titulo": "Cambiar la cola por dentro sin tocar a quien la usa",
+  "archivos": ["cola.h", "fija.c", "enlazada.c", "usa.c", "fisgona.c"],
+  "pasos": [
+    {
+      "id": "primera",
+      "titulo": "La cola fija en una biblioteca, y el programa que la usa",
+      "orden": "gcc -std=c23 -Wall -Wextra -shared -fPIC fija.c -o libcola.so && gcc -std=c23 -Wall -Wextra usa.c -L. -lcola -Wl,-rpath,'$ORIGIN' -o usa && sha256sum usa | cut -c1-16 && ./usa",
+      "espera": { "clase": "exito", "salida": { "contiene": "han entrado 4: 0 10 20 30" } }
+    },
+    {
+      "id": "segunda",
+      "titulo": "Se cambia la biblioteca por la cola enlazada. El programa es el mismo archivo",
+      "orden": "gcc -std=c23 -Wall -Wextra -shared -fPIC enlazada.c -o libcola.so && sha256sum usa | cut -c1-16 && ./usa",
+      "espera": { "clase": "exito", "salida": { "contiene": "han entrado 6: 0 10 20 30 40 50" } }
+    },
+    {
+      "id": "fisgona",
+      "titulo": "Intentar mirar dentro",
+      "orden": "gcc -std=c23 -Wall -Wextra -c fisgona.c",
+      "espera": { "clase": "no-compila", "diagnostico": "incomplete type" }
+    },
+    {
+      "id": "simbolos",
+      "titulo": "Lo que ofrece y lo que esconde fija.o",
+      "orden": "gcc -std=c23 -Wall -Wextra -c fija.c && nm fija.o",
+      "espera": { "clase": "exito", "salida": { "contiene": "t lugar" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,26 @@
+{
+  "id": "isa-y-microarquitectura/que-tiene",
+  "titulo": "Preguntar qué extensiones hay, y no preguntar",
+  "archivos": ["preguntar.c", "sin-preguntar.s"],
+  "pasos": [
+    {
+      "id": "preguntar",
+      "titulo": "Preguntar antes",
+      "orden": "gcc -std=c23 -Wall -Wextra preguntar.c -o preguntar && ./preguntar",
+      "espera": { "clase": "exito", "salida": { "patron": "^amx-tile  no$" } }
+    },
+    {
+      "id": "sin-preguntar",
+      "titulo": "Usar AMX sin preguntar",
+      "orden": "gcc sin-preguntar.s -o sin-preguntar && ./sin-preguntar",
+      "espera": { "clase": "muere-por", "senal": "SIGILL" }
+    },
+    {
+      "id": "microcodigo",
+      "titulo": "La revisión del microcódigo que está cargada",
+      "orden": "grep -m 2 -E 'model name|microcode' /proc/cpuinfo",
+      "espera": { "clase": "exito", "salida": { "contiene": "microcode" } }
+    }
+  ],
+  "determinista": true
+}

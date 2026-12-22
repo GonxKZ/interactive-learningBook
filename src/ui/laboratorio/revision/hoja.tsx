@@ -153,6 +153,13 @@ function Hoja({
   );
 }
 
+/** Las escenas de una mesa con dibujo, en el orden en que las da. */
+export async function escenasDe(id: IdMotor): Promise<readonly string[]> {
+  const registrada = await cargarVista(id);
+  if (registrada === null) throw new Error(`«${id}» no tiene dibujo`);
+  return registrada.usar(({ escenarios }) => escenarios.map((escena) => escena.id));
+}
+
 /**
  * La página, lista para guardarla, con todos los momentos o solo con los que se piden por el lugar que ocupan entre
  * todos. Las letras se piden a `/fuentes/`.

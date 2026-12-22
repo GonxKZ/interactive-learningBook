@@ -10,11 +10,11 @@ Dentro de esas cuatro cajas hay NAND como las que montaste en <C id="transistore
 
 <Desarrolla tema="sumador-de-shannon" />
 
-El artículo de 1938 en el que <Hito id="ms-1938-shannon-boolean-circuits">Shannon</Hito> convirtió los circuitos en ecuaciones termina con varios diseños, y el último es un «sumador eléctrico en base dos» hecho de relés <F id="shannon-1938-relay-switching" en="p. 494" />. Los relés no obligan a usar esa base. Podría haber diseñado uno que sumara cifras del 0 al 9, y contando casos se ve lo que le habría costado.
+El artículo de 1938 en el que <Hito id="ms-1938-shannon-boolean-circuits">Shannon</Hito> convirtió los circuitos en ecuaciones termina con varios diseños, y el último es un «sumador eléctrico en base dos» hecho de relés <F id="shannon-1938-relay-switching" en="p. 494" />. Él mismo dice que valdría cualquier base, y que eligió esa porque simplifica mucho el circuito. Contando casos se ve cuánto.
 
 Cuando sumas a mano, en cada columna juntas la cifra de arriba, la de abajo y lo que te llevas de la columna anterior. En decimal hay diez cifras posibles arriba, diez abajo, y te llevas cero o una. Son $10 \cdot 10 \cdot 2 = 200$ casos, y el circuito tiene que acertar en todos. Además, para escribir una cifra decimal con hilos que solo llevan un bit hacen falta cuatro hilos, y seis de sus dieciséis combinaciones sobran, porque no son ninguna cifra. En base dos hay dos cifras posibles arriba, dos abajo, y te llevas cero o una. Son ocho casos, cada cifra es un hilo y no sobra ninguna combinación.
 
-Shannon describió la columna con dos frases. La cifra del resultado vale 1 si lo vale solo una de las tres que llegan o si lo valen las tres. Lo que se lleva vale 1 si lo valen dos o las tres <F id="shannon-1938-relay-switching" en="p. 495" />. Cada columna tenía dos relés, uno para cada frase, y el de lo que se lleva movía contactos en la columna siguiente. Los relés han desaparecido, y esas dos frases siguen describiendo el sumador de tu procesador.
+Shannon describió la columna con dos frases. La cifra del resultado vale uno «si solo una» de las tres que llegan «vale uno, o si las tres valen uno». Lo que se lleva vale uno «si dos o si tres de ellas valen uno» <F id="shannon-1938-relay-switching" en="p. 495" />. Cada columna tenía dos relés, uno para cada frase, y el de lo que se lleva movía contactos en la columna siguiente. Los relés han desaparecido, y esas dos frases siguen describiendo el sumador de tu procesador.
 
 ## Sumar una columna es contar unos
 
@@ -89,7 +89,7 @@ Queda la duda de si se podría hacer con menos. El programa que buscaba la O exc
 
 <Salida ejemplo="sumar-con-puertas/nueve-nand" paso="ejecutar" />
 
-Con ocho no hay ninguno. Los tres que salen con nueve son el mismo, con las puertas puestas en distinto orden.
+Con ocho no hay ninguno. Los tres que salen con nueve son el mismo montaje, y solo cambia qué dos entradas se suman primero. A la tabla le da igual, y a la espera no. La entrada que se deja para el final está a dos puertas del acarreo que sale, y las otras dos, a cinco. Conviene que esa sea la del acarreo que llega.
 
 ## El acarreo pasa de una caja a la siguiente
 
@@ -105,7 +105,7 @@ El programa hace lo mismo que una cascada de ocho columnas, puerta a puerta. Cad
 
 200 y 100 son 300, y en ocho bits caben números hasta el 255. En las ocho salidas queda un 44, y por la izquierda sale un acarreo que ya no tiene columna. El circuito ha hecho bien la cuenta, porque ese acarreo pesa 256 y $256 + 44 = 300$. Lo que falta es alguien que lo recoja.
 
-Un procesador lo guarda en un bit aparte, que las instrucciones siguientes pueden mirar. A los bits que una cuenta deja además de su resultado se les llama <Define id="bandera">banderas</Define>, y la del acarreo es la primera que te encuentras. Sirve para saber que una suma sin signo no ha cabido, y también para sumar números más grandes que el procesador. Se suman primero las mitades de abajo, y el acarreo que sale entra por la derecha en la suma de las mitades de arriba. x86 tiene una instrucción para eso, `adc`, que suma dos números y la bandera <F id="intel-2026-sdm-vol1" en="§3.4.3.1" />.
+Un procesador lo guarda en un bit aparte, que las instrucciones siguientes pueden mirar. Los bits que una cuenta deja además de su resultado son las <Define id="bandera">banderas</Define>. La del acarreo la viste encenderse en <C id="enteros">Cómo se guarda un entero</C>, y este es el hilo del que sale. Sirve para saber que una suma sin signo no ha cabido, y también para sumar números más grandes que el procesador. Se suman primero las mitades de abajo, y el acarreo que sale entra por la derecha en la suma de las mitades de arriba. x86 tiene una instrucción para eso, `adc`, que suma dos números y la bandera <F id="intel-2026-sdm-vol1" en="§3.4.3.1" />.
 
 ## Hay que esperar al acarreo que más tarda
 
@@ -123,7 +123,7 @@ La cadena de puertas más lenta que hay entre las entradas y las salidas de un c
 
 <Ecuacion id="ec-espera-de-la-cascada" />
 
-Para cuatro columnas la fórmula da 12, y el 7 y el 1 estuvieron listos en 8. El camino crítico se busca en el dibujo, sin mirar qué números van a llegar, y muchas sumas no lo recorren entero.
+Para cuatro columnas la fórmula da 12, y el 7 y el 1 estuvieron listos en 8. El camino crítico se busca en el dibujo, sin mirar qué números van a llegar, y muchas sumas no lo recorren entero. Para ver las doce, vuelve a la mesa de la primera página, pon `entra` a 1 y suma 15 y 15. Cuando todo se haya parado, cambia el segundo 15 por un 0.
 
 Con 64 columnas salen 132 puertas. Si cada una tarda los 10 ps que usamos para echar cuentas en el capítulo anterior, son 1320 ps, y un procesador de 4 GHz tiene 250 ps para cada ciclo <Epi c="ilustracion">(las cifras son redondas, y no las de ningún chip)</Epi>. Tendría que ir cinco veces más despacio solo para poder sumar.
 
@@ -223,7 +223,7 @@ Entre uno y otro hay soluciones intermedias. La más corriente de explicar agrup
 
 <Instrumento id="ins-carrera-del-acarreo" escena="por-bloques" />
 
-El acarreo anticipado se paga en puertas. Estas son las cuentas de los tres sumadores del instrumento con 64 columnas, <Epi c="ilustracion">hechos con inversores y con NAND y NOR de dos entradas</Epi>:
+El acarreo anticipado se paga en puertas. Estas son las cuentas de los tres sumadores del instrumento con 64 columnas, <Epi c="ilustracion">hechos con inversores y con NAND de dos entradas</Epi>:
 
 |                   | Puertas | Transistores | Puertas en fila | Entradas que mueve la más cargada |
 | ----------------- | ------- | ------------ | --------------- | --------------------------------- |
@@ -231,13 +231,13 @@ El acarreo anticipado se paga en puertas. Estas son las cuentas de los tres suma
 | Bloques de cuatro | 1088    | 3840         | 42              | 6                                 |
 | En árbol          | 1539    | 5258         | 18              | 34                                |
 
-El árbol tiene más del doble de transistores y su camino es siete veces más corto. La diferencia crece con el tamaño. Al pasar de 32 a 64 columnas, la cascada añade 64 puertas a la fila y el árbol, dos. En general, uno crece como el número de columnas y el otro, como su logaritmo <F id="dpv-2006-ch01" en="ejercicio 1.30, p. 50" />.
+El árbol tiene más del doble de transistores y su camino es siete veces más corto. Con los 10 ps por puerta de antes, la cascada tarda 1320 ps; los bloques, 420, y el árbol, 180. Es el único que cabe en los 250 ps de aquel ciclo. La diferencia crece con el tamaño. Al pasar de 32 a 64 columnas, la cascada añade 64 puertas a la fila y el árbol, dos. En general, uno crece como el número de columnas y el otro, como su logaritmo <F id="dpv-2006-ch01" en="ejercicio 1.30, p. 50" />.
 
-La última columna de la tabla le quita parte del mérito. En el árbol, una sola puerta tiene que cargar las entradas de otras 34, y ya sabes que una puerta tarda más cuantas más alimenta. Contar puertas dice cuál va a ganar y no por cuánto. En un chip se intercalan puertas que solo sirven para dar fuerza a la señal, o se reparte el árbol de otra manera.
+La última columna de la tabla le quita parte del mérito. En el árbol, una sola puerta tiene que cargar las entradas de otras 34, y ya sabes que una puerta tarda más cuantas más alimenta. Contar puertas dice cuál va a ganar y no por cuánto. En un chip se intercalan puertas que solo sirven para dar fuerza a la señal, o se reparte el árbol de otra manera. El programa de antes junta más grupos en cada ronda, y a cambio ninguna columna tiene que contestar a más de dos.
 
 <Nota titulo="Un procesador que entregaba la suma por mitades">
 
-Hay otra manera de no esperar a la última columna, y es entregar la suma por trozos. El Pentium 4 sacaba primero los 16 bits de abajo y, medio ciclo después, los 16 de arriba. Si la instrucción siguiente era otra suma con ese resultado, podía ponerse en marcha enseguida, porque también ella empieza por la derecha. Lo contó la propia Intel en un artículo. Agner Fog, que lo recoge en su manual, avisa de que él no ha conseguido verlo en sus medidas <F id="agner-fog-2026-microarchitecture" en="p. 58" />.
+Dos cascadas puestas una detrás de otra no tardan el doble que una. Las cifras de abajo salen primero, y son las primeras que necesita la suma siguiente, así que las dos trabajan casi a la vez. La cuenta está en uno de los ejercicios. Según Intel, el Pentium 4 lo aprovechaba partiendo cada suma en dos mitades. Agner Fog, que se dedica a medir procesadores, no ha conseguido verlo <F id="agner-fog-2026-microarchitecture" en="p. 58" />.
 
 </Nota>
 
@@ -388,13 +388,11 @@ El sumador sigue dando 9 aunque le hayan pedido la Y, porque nada lo apaga. Es l
 
 Hacer cuentas que nadie va a mirar parece un derroche, y en parte lo es, porque cada hilo que cambia gasta. La alternativa es poner puertas que dejen quietas las entradas del sumador cuando no le toca, y esas puertas también ocupan, también gastan y añaden espera al camino más largo de todos. Según para qué sea el chip compensa una cosa o la otra.
 
-Las banderas salen a la vez que el resultado. La del acarreo y la del desbordamiento ya las tienes. La de cero es una NOR de todas las cifras del resultado, como la del comparador, y la de signo es la cifra de la izquierda, sin ninguna puerta. Con eso se resuelve una pregunta como `if (a == b)`. El procesador resta, mira si la bandera de cero está encendida y, según eso, sigue por un sitio o por otro. Cómo se escribe eso en instrucciones está en <C id="leer-ensamblador" />.
+Las banderas salen de la misma cuenta. La del acarreo y la del desbordamiento ya las tienes, y la de signo es la cifra de la izquierda, sin ninguna puerta. La de cero es una NOR de todas las cifras del resultado, como la del comparador, así que no puede contestar hasta que está la última. En nuestra ALU son tres puertas más, y el camino crítico acaba en ella. Con esa bandera se resuelve una pregunta como `if (a == b)`. El procesador resta, mira si está encendida y, según eso, sigue por un sitio o por otro. Si la mirara antes de tiempo se equivocaría. Al pasar de 8 − 7 a 7 − 7, el resultado ya es `0000` en la puerta 15, y la bandera no se enciende hasta la 18. Cómo se escribe eso en instrucciones está en <C id="leer-ensamblador" />.
 
-Cuenta lo que has construido. La ALU de cuatro bits tiene 454 transistores, 106 en cada columna y 30 para las banderas. Cuando la montas no piensas en ellos. Piensas en cuatro columnas iguales, y en cada columna, en un sumador, dos puertas y un multiplexor. Aun así están ahí. Vuelve a la mesa, abre `cifra-1`, dentro abre `suma`, dentro `m1` y dentro cualquiera de sus NAND, y verás conducir al mismo transistor que en el capítulo anterior ponías tú con la mano.
+Cuenta lo que has construido. La ALU de cuatro bits tiene 454 transistores, 106 en cada columna y 30 para las banderas. Cuando la montas no piensas en ellos. Piensas en cuatro columnas iguales, y en cada columna, en un sumador con su O exclusiva delante, dos puertas y un multiplexor. Aun así están ahí. Vuelve a la mesa, abre `cifra-1`, dentro abre `suma`, dentro `m1` y dentro cualquiera de sus NAND, y verás conducir al mismo transistor que en el capítulo anterior ponías tú con la mano.
 
-## Un resultado que se borra al cambiar las entradas
-
-Pon un 5 y un 3 en la ALU y saldrá un 8. Si ahora quieres sumarle un 1, el 8 tiene que pasar de la salida a una de las entradas, y en cuanto quitas el 5 para hacerle sitio, el 8 deja de estar.
+## Estos circuitos no se acuerdan de nada
 
 Todo lo que has visto aquí es combinacional. Su salida depende de lo que hay ahora en las entradas, y esa ha sido su mayor virtud, porque se puede comprobar con una tabla y no hay que preguntarse qué pasó antes. También es su límite. Una máquina hecha solo de estos circuitos calcula todo lo que se le pregunte y no se acuerda de nada. Le falta un sitio donde dejar un resultado, y algo que diga cuándo está listo para guardarlo, porque ya has visto lo que se lee si uno se adelanta. De las dos cosas trata <C id="circuitos-con-memoria">Circuitos que recuerdan</C>.
 
@@ -421,7 +419,7 @@ Empieza por la derecha. Una columna con dos unos genera, y con uno solo, propaga
 
 El acarreo nace en la columna de la derecha, la única que genera. Las seis siguientes propagan, así que lo dejan pasar, y en todas queda un 0, porque el acarreo se suma al 1 que había. En la última hay dos ceros. Ahí el acarreo se queda, y pone el 1 del resultado.
 
-La última en enterarse es la columna 7, y en cascada el acarreo tiene que cruzar las siete anteriores. En árbol bastan tres rondas. En la primera se sabe qué hace cada pareja de columnas, en la segunda, cada grupo de cuatro, y en la tercera, cada grupo de ocho.
+La última en enterarse es la columna 7, y en cascada el acarreo tiene que nacer en la primera y cruzar las seis que propagan. En árbol bastan tres rondas. En la primera se sabe qué hace cada pareja de columnas, en la segunda, cada grupo de cuatro, y en la tercera, cada grupo de ocho.
 
 El error más probable es creer que las columnas que propagan generan también, porque de todas ellas acaba saliendo un acarreo. Sale porque les ha llegado uno. Cambia el 1 de la derecha de uno de los dos números por un 0 y no saldrá de ninguna.
 
@@ -469,7 +467,7 @@ En decimal, cada fila es el primer número por una cifra del segundo, corrida un
 
 <Salida ejemplo="sumar-con-puertas/multiplicar" paso="ejecutar" />
 
-Hay una suma por cada 1 del segundo número. Para multiplicar por 1024 basta una, porque solo tiene un 1, y con todos los bits a 1 hacen falta 32. El resultado puede ocupar 64 bits, y por eso `fila` y `total` son el doble de anchos. Si los declaras de 32, los productos grandes pierden la mitad de arriba.
+Hay una suma por cada 1 del segundo número. Si es 0 no hace ninguna, para multiplicar por 1024 basta una, y con todos los bits a 1 hacen falta 32. El resultado puede ocupar 64 bits, y por eso `fila` y `total` son el doble de anchos. Si los declaras de 32, los productos grandes pierden la mitad de arriba, y las cuatro millones de parejas pequeñas del programa no lo notan. Por eso prueba también con números cercanos al mayor.
 
 Un procesador no hace las sumas de una en una. Puede preparar las 32 filas a la vez, porque cada una es la Y del primer número con un bit del segundo, y lo que le queda es sumar 32 números. El ejercicio siguiente explica cómo se hace esperando a un solo acarreo largo.
 
@@ -501,9 +499,9 @@ El truco viene como ejercicio en el libro de Dasgupta, Papadimitriou y Vazirani,
 
 </Ejercicio>
 
-<Ejercicio id="menor-sin-signo" titulo="La bandera que dice cuál es menor" tipo="lapiz">
+<Ejercicio id="menor-sin-signo" titulo="El acarreo de una resta, en Intel y en Arm" tipo="lapiz">
 
-En la ALU de cuatro bits se pide la resta de `a` y `b`, dos números sin signo. Averigua qué vale el acarreo final cuando $a$ es mayor, cuando son iguales y cuando $a$ es menor. Hazlo primero con tres ejemplos y después explica por qué tiene que salir así.
+En <C id="enteros">Cómo se guarda un entero</C> viste que Intel y Arm guardan al revés el acarreo de una resta. ¿Cuál de los dos guarda lo mismo que sale por el último acarreo de nuestra ALU? Prueba con tres restas de cuatro bits sin signo, una con $a$ mayor que $b$, otra con los dos iguales y otra con $a$ menor, y después explica por qué tiene que salir así.
 
 <Pista>
 
@@ -513,11 +511,11 @@ Invertir los cuatro bits de $b$ da $15 - b$.
 
 <Solucion>
 
-Con 5 − 3 se suman 0101, 1100 y 1, que dan `1 0010`, y sale acarreo. Con 3 − 3 se suman 0011, 1100 y 1, que dan `1 0000`, y también sale. Con 3 − 5 se suman 0011, 1010 y 1, que dan `0 1110`, y no sale.
+Con 5 − 3 se suman 0101, 1100 y 1, que dan `1 0010`, y sale acarreo. Con 3 − 3 se suman 0011, 1100 y 1, que dan `1 0000`, y también sale. Con 4 − 9 se suman 0100, 0110 y 1, que dan `0 1011`, y no sale.
 
 Lo que calcula el sumador es $a + (15 - b) + 1$, que es $16 + (a - b)$. El acarreo final pesa 16 y vale 1 cuando esa suma llega a 16, es decir, cuando $a - b$ es cero o más. De modo que el acarreo a 1 quiere decir que $a$ no es menor que $b$.
 
-Es fácil esperar lo contrario, porque en una resta a mano «me llevo una» cuando el de arriba es menor. Ese es el convenio que sigue x86, que le da la vuelta al bit antes de guardarlo <F id="intel-2026-sdm-vol1" en="§3.4.3.1" />. Arm lo guarda tal como sale del sumador <F id="arm-2010-cortex-m4-dgug" en="§3.3.7, p. 3-19" />.
+Es lo que guarda Arm <F id="arm-2010-cortex-m4-dgug" en="§3.3.7, p. 3-19" />. Intel le da la vuelta, y así su bandera se enciende cuando hay que llevarse una, como al restar a mano <F id="intel-2026-sdm-vol1" en="§3.4.3.1" />.
 
 </Solucion>
 

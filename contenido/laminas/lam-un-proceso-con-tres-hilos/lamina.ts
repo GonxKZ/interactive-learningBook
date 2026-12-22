@@ -228,6 +228,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Qué función atiende cada señal. Lo que diga uno vale para todos.',
       porQue: 'Son funciones del programa, y el programa es uno.',
+      sinElla: 'Lo que haría una señal dependería de qué hilo la recibiera, y eso lo decide el núcleo.',
       termino: 'senal',
       cita: { recurso: CLONE, lugar: '«CLONE_SIGHAND»' },
     },
@@ -238,6 +239,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'También es una. Si A llama a `chdir`, se mueven los tres.',
       porQue: 'Viene de cuando un proceso tenía un solo hilo, y se dejó como estaba.',
+      sinElla: 'La ruta `datos.txt` sería un archivo distinto en cada hilo.',
       cita: { recurso: CLONE, lugar: '«CLONE_FS»' },
     },
     {

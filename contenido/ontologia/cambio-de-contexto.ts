@@ -55,10 +55,10 @@ export default definirTermino({
         'La del reloj suele ser la que lo provoca, pero la mayoría de las interrupciones acaban y devuelven el procesador al mismo hilo.',
     },
     {
-      termino: 'tlb',
-      vinculo: 'causa',
+      termino: 'llamada-al-sistema',
+      vinculo: 'se-distingue-de',
       explicacion:
-        'Al cambiar de proceso dejan de servir las traducciones del anterior, y el que entra tiene que volver a llenarla.',
+        'Una llamada entra en el núcleo y vuelve al mismo hilo. Hay cambio de contexto cuando el que vuelve es otro.',
     },
   ],
   citas: [

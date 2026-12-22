@@ -64,9 +64,10 @@ export default definirTermino({
         'Cada hilo está a mitad de unas llamadas distintas, y necesita su propia pila para saber por dónde se vuelve.',
     },
     {
-      termino: 'cambio-de-contexto',
-      vinculo: 'causa',
-      explicacion: 'Con más hilos que procesadores, el núcleo tiene que ir pasando de unos a otros.',
+      termino: 'nucleo-de-procesador',
+      vinculo: 'se-distingue-de',
+      explicacion:
+        'Los fabricantes llaman también hilo a cada juego de registros de un núcleo del procesador. Los de este término los crea el programa, y puede haber miles.',
     },
   ],
   citas: [

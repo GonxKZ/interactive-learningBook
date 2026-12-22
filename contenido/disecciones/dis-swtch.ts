@@ -174,7 +174,7 @@ const diseccion: Diseccion = {
       porQue:
         'Quien llamó a `swtch` cuenta con encontrarlos igual. Los demás los daba por perdidos desde que hizo la llamada, y el compilador ya los ha puesto en la pila si le hacían falta.',
       sinElla: 'A la vuelta, alguna variable de la función que llamó tendría un valor de otro hilo.',
-      detalle: ['No están `a0` a `a7` ni `t0` a `t6`. Son quince registros que no hay que guardar.'],
+      detalle: ['Los quince que faltan, `a0` a `a7` y `t0` a `t6`, no hay que guardarlos.'],
       termino: 'registro-preservado',
       cita: { recurso: XV6, lugar: '§8.3, pág. 76' },
     },

@@ -117,6 +117,13 @@ const lamina: Lamina = {
     },
   ],
   relaciones: [
+    {
+      tipo: 'apunta',
+      desde: 'm/orden',
+      hacia: 'm/numero',
+      explicacion: 'Trece de sus cifras dicen en qué sitio de la memoria está el número.',
+    },
+    { tipo: 'controla', desde: 'm/orden', hacia: 'cc', explicacion: 'Le dice qué toca hacer ahora.' },
     { tipo: 'alimenta', desde: 'r', hacia: 'i', explicacion: 'Lo que hay en la cinta o en las tarjetas.' },
     { tipo: 'alimenta', desde: 'i', hacia: 'm', explicacion: 'El programa y los datos entran por aquí.' },
     { tipo: 'alimenta', desde: 'm', hacia: 'cc', explicacion: 'Las órdenes, una detrás de otra.' },

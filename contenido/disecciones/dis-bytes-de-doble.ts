@@ -102,6 +102,12 @@ const diseccion: Diseccion = {
   ],
   relaciones: [
     {
+      tipo: 'precede',
+      desde: 'entrada',
+      hacia: 'suma',
+      explicacion: 'Quien llama llega a la marca, y de ahí se sigue por el byte de al lado.',
+    },
+    {
       tipo: 'describe',
       desde: 'suma/codigo',
       hacia: 'suma/destino',
@@ -122,7 +128,35 @@ const diseccion: Diseccion = {
         'El contador de programa pasa de una a otra sin que nadie se lo diga, porque están seguidas.',
     },
   ],
-  recorridos: [],
+  recorridos: [
+    {
+      id: 'leer-los-bytes',
+      titulo: 'Cómo los lee el procesador',
+      pasos: [
+        {
+          pieza: 'entrada',
+          texto:
+            'El contador señala el f3. Los cuatro primeros bytes son la marca y no cambian ningún registro.',
+        },
+        {
+          pieza: 'suma/codigo',
+          texto: 'El siguiente es 8d. Es un LEA, y detrás tiene que venir al menos un byte más.',
+        },
+        {
+          pieza: 'suma/destino',
+          texto: 'Llega el 04. El resultado irá a eax, y el 100 del final pide otro byte.',
+        },
+        {
+          pieza: 'suma/sumandos',
+          texto: 'El 3f nombra a rdi dos veces. Ya está todo, y eax pasa a valer 2 · rdi.',
+        },
+        {
+          pieza: 'vuelta',
+          texto: 'Queda el c3. El contador cambia de golpe y sigue por donde iba quien llamó.',
+        },
+      ],
+    },
+  ],
   fuentes: [{ recurso: INTEL, lugar: '§2.1' }],
 };
 

@@ -1,0 +1,607 @@
+/*
+ * Una simulación en la página: una lámina desplegable del libro, que funciona. Aquí se compone; de qué está hecha
+ * cada parte lo dice src/ui/libro/papel/papel.css, y cómo se ve cada simulación, su propia `vista.css`.
+ *
+ * Las reglas que entran en el dibujo no pesan nada (`:where`): dentro de él manda siempre la hoja de la vista.
+ */
+@layer componentes {
+  .banco-marco {
+    margin: var(--e6) 0;
+    container: banco / inline-size;
+    color: var(--tinta);
+    font: calc(0.9 * var(--cuerpo-prosa)) / 1.45 var(--letra-prosa);
+  }
+
+  :where(.banco-marco) :where(button, input, select, textarea) {
+    box-sizing: border-box;
+  }
+
+  :where(.banco, .banco-fotogramas)
+    :where(p, ul, ol, dl, dd, fieldset, legend):where(:not(.banco__dibujo *)) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  :where(.banco) :where(ul, ol):where(:not(.banco__dibujo *)) {
+    list-style: none;
+  }
+
+  /*
+   * El título y la pregunta, la hoja y su pie son tres trozos enteros: si no caben juntos, el libro pasa el siguiente
+   * a la otra página.
+   */
+  .banco {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: var(--e4) var(--e6);
+    grid-template: 'cabeza' auto 'hoja' auto 'pie' auto 'suelo' auto / minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .banco__cabeza {
+    grid-area: cabeza;
+    break-inside: avoid;
+  }
+
+  .banco__hoja {
+    grid-area: hoja;
+    break-inside: avoid;
+  }
+
+  .banco__pie {
+    grid-area: pie;
+    break-inside: avoid;
+  }
+
+  .banco__invariantes {
+    grid-area: suelo;
+  }
+
+  .banco-marco .solo-lector {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .banco :is(button, input, textarea, a, summary, [tabindex]):focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+
+  /* — Lo que se lee antes ——————————————————————————————————————————————— */
+
+  .banco__cabeza {
+    display: grid;
+    gap: var(--e3);
+    align-content: start;
+  }
+
+  .banco__titulo {
+    font-size: 1.25rem;
+    font-weight: var(--peso-fuerte);
+    line-height: var(--interlinea-titulo);
+  }
+
+  .banco__invitacion {
+    max-inline-size: 60ch;
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  .banco-apuesta {
+    display: grid;
+    gap: var(--e2);
+    max-inline-size: 38rem;
+  }
+
+  .banco-apuesta__opciones {
+    display: grid;
+    padding: 0;
+    list-style: none;
+  }
+
+  .banco-apuesta__limite,
+  .banco-apuesta__salida {
+    color: var(--tinta-secundaria);
+  }
+
+  /* Ya no hace falta, pero conserva su renglón: lo de debajo no se mueve. */
+  .banco-apuesta__salida[data-gastada] {
+    visibility: hidden;
+  }
+
+  .banco-ajustes {
+    display: grid;
+    gap: var(--e4) var(--e5);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    align-items: start;
+  }
+
+  .banco-ajuste {
+    display: grid;
+    gap: var(--e1) var(--e3);
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+  }
+
+  .banco-ajuste--numero {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .banco-ajuste--numero > :is(input, p) {
+    grid-column: 1 / -1;
+  }
+
+  .banco-ajuste :is(legend, .banco-ajuste--numero > label, .banco-ajuste--texto > label) {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .banco-ajuste output {
+    font-family: var(--letra-codigo);
+  }
+
+  /* Una tira pequeña, como la del tiempo. */
+  .banco-ajuste input[type='range'] {
+    inline-size: 100%;
+    block-size: 2.75rem;
+    margin: 0;
+    appearance: none;
+    background: linear-gradient(var(--sombra-de-papel), var(--papel-hundido) 4px) 50% 50% / 100% 0.875rem
+      no-repeat;
+    cursor: grab;
+  }
+
+  .banco-ajuste input[type='range']::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: 1.75rem;
+    block-size: 2rem;
+    border: 0;
+    border-radius: 0.3125rem;
+    background:
+      repeating-linear-gradient(90deg, var(--linea-firme) 0 1px, transparent 1px 5px) 50% 50% / 11px 0.875rem
+        no-repeat,
+      var(--papel-elevado);
+    box-shadow:
+      0 0 0 1px var(--sombra-leve),
+      0 3px 5px -2px var(--sombra-de-papel);
+  }
+
+  .banco-ajuste input[type='range']::-moz-range-thumb {
+    inline-size: 1.75rem;
+    block-size: 2rem;
+    border: 0;
+    border-radius: 0.3125rem;
+    background:
+      repeating-linear-gradient(90deg, var(--linea-firme) 0 1px, transparent 1px 5px) 50% 50% / 11px 0.875rem
+        no-repeat,
+      var(--papel-elevado);
+    box-shadow:
+      0 0 0 1px var(--sombra-leve),
+      0 3px 5px -2px var(--sombra-de-papel);
+  }
+
+  /* Un trozo de papel rayado en el que se escribe. */
+  .banco-ajuste textarea {
+    inline-size: 100%;
+    padding: 0 var(--e3);
+    border: 0;
+    border-radius: 0;
+    background:
+      repeating-linear-gradient(transparent 0 calc(1.75em - 1px), var(--linea) calc(1.75em - 1px) 1.75em)
+        local,
+      var(--papel-elevado);
+    box-shadow: 0 0 0 1px var(--sombra-leve);
+    color: var(--tinta);
+    font: 1rem / 1.75 var(--letra-codigo);
+    resize: vertical;
+  }
+
+  .banco-ajuste__ayuda {
+    color: var(--tinta-secundaria);
+    font-size: 0.9375rem;
+  }
+
+  .banco-ajuste__error {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .banco-marco .lenguetas:has(+ .banco) {
+    margin-block-end: var(--e4);
+  }
+
+  /* — La hoja desplegada ————————————————————————————————————————————————— */
+
+  .banco__hoja {
+    position: relative;
+    display: grid;
+    gap: var(--e4);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    align-self: start;
+    min-inline-size: 0;
+    padding: var(--hueco);
+    --hueco: var(--e4);
+    /* Lo que puede medir el dibujo para que la lámina entera quepa en una página. */
+    --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 17rem);
+    background: var(--papel-elevado);
+    box-shadow:
+      0 0 0 1px var(--sombra-leve),
+      0 2px 3px -1px var(--sombra-leve);
+  }
+
+  /* Pegada por el centro, las dos esquinas de abajo se despegan un poco y hacen sombra. */
+  .banco__hoja::before,
+  .banco__hoja::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block-end: 0.75rem;
+    inline-size: 44%;
+    block-size: 1.25rem;
+    box-shadow: 0 0.75rem 0.75rem var(--sombra-de-papel);
+  }
+
+  .banco__hoja::before {
+    inset-inline-start: 0.5rem;
+    rotate: -2deg;
+  }
+
+  .banco__hoja::after {
+    inset-inline-end: 0.5rem;
+    rotate: 2deg;
+  }
+
+  .banco__historias,
+  .banco__historia {
+    display: grid;
+    gap: var(--e4);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .banco__historia {
+    gap: var(--e3);
+  }
+
+  .banco__dibujo {
+    position: relative;
+    isolation: isolate;
+    container: vista / inline-size;
+    min-inline-size: 0;
+    border-radius: 2px;
+  }
+
+  .banco__rotulo {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /*
+   * En un teléfono, el pie pasa a la página siguiente y el dibujo solo comparte la suya con la tira. Si hay dos
+   * historias, cada una va entera en su página.
+   */
+  @container banco (max-width: 24rem) {
+    .banco__hoja {
+      --alto-de-dibujo: calc(var(--caja-alto, 30rem) - 7.5rem);
+    }
+
+    .banco__hoja:has(> .banco__historias[data-dos]) {
+      break-inside: auto;
+    }
+
+    .banco__historia {
+      break-inside: avoid;
+    }
+  }
+
+  /* Dos historias se comparan de un vistazo: una en cada cara, y el pliegue las separa. */
+  @container banco (min-width: 28rem) {
+    .banco__historias[data-dos] {
+      position: relative;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--pliegue);
+      --pliegue: var(--e5);
+    }
+
+    /* Una raya de sombra y otra de luz, que se pierden al llegar a la tira. */
+    .banco__historias[data-dos]::before {
+      content: '';
+      position: absolute;
+      inset-block: calc(-1 * var(--hueco)) 0;
+      inset-inline-start: calc(50% - var(--pliegue) / 2);
+      inline-size: var(--pliegue);
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--sombra-leve) calc(50% - 1px),
+        var(--brillo-de-papel) 50%,
+        transparent
+      );
+      mask: linear-gradient(#000 80%, transparent);
+    }
+  }
+
+  @container banco (min-width: 34rem) {
+    .banco__hoja {
+      --hueco: var(--e5);
+    }
+  }
+
+  /*
+   * A doble página, lo que se lee va al margen y el dibujo se lleva el resto, salvo que haya dos historias, que
+   * necesitan todo el ancho.
+   */
+  @container banco (min-width: 46rem) {
+    .banco:not([data-dos]) {
+      grid-template: 'cabeza hoja' auto 'pie hoja' 1fr 'suelo hoja' auto / 17rem minmax(0, 1fr);
+    }
+
+    /* La cabeza y el pie están al margen: el dibujo tiene toda la página, menos la tira. */
+    .banco:not([data-dos]) .banco__hoja {
+      --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 8.5rem);
+    }
+
+    /* En la columna estrecha cada frase ocupa un renglón más. Lo ponen las casillas de la pregunta. */
+    .banco:not([data-dos]) .banco__leyenda {
+      min-block-size: calc(5lh + var(--e4) + min(var(--casillas), 4) * 2.25rem);
+    }
+
+    .banco:not([data-dos]) .banco-apuesta .casilla {
+      min-block-size: 2.25rem;
+    }
+
+    .banco:not([data-dos]) > .nota {
+      inset-block: auto 0;
+      inset-inline: 0 auto;
+      inline-size: 17rem;
+    }
+
+    .banco__historias[data-dos] {
+      --pliegue: var(--e7);
+    }
+
+    /* Cada relato, debajo de su dibujo: al primero le quita sitio la rueda. */
+    .banco[data-dos] .banco__relatos {
+      grid-template-columns: minmax(0, 1fr) calc((100% + 6.25rem - var(--e7)) / 2);
+      column-gap: var(--e7);
+    }
+  }
+
+  /* — Las piezas del dibujo ——————————————————————————————————————————————— */
+
+  :where(.banco [data-pieza]) {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* El valor que acaba de llegar conserva el color de los datos hasta el paso siguiente. */
+  :where(
+    .banco [data-cambiada][data-valor],
+    .banco [data-cambiada] > [data-valor],
+    .banco [data-cambiada]:not(:has([data-pieza])) [data-valor]
+  ):where(:not([data-en-camino])) {
+    color: var(--acento);
+  }
+
+  :where(.banco [data-pieza][data-vecina]) {
+    outline: 1.5px dotted var(--tinta-secundaria);
+    outline-offset: 3px;
+  }
+
+  :where(.banco [data-pieza]:is([data-senalada], [data-elegida])) {
+    outline: 1.5px solid var(--tinta);
+    outline-offset: 3px;
+  }
+
+  .banco__encima {
+    position: absolute;
+    /* Más que piezas puede haber en movimiento: los datos van por encima de todas. */
+    z-index: 1000;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Un dato en camino: lo único del libro con luz propia. Se centra en el punto al que lo lleva la película. */
+  .banco-dato {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    padding: 0.1em 0.45em;
+    border-radius: 1em;
+    background: var(--acento);
+    /* Un filo de papel, para que no se confunda con lo que cruza. */
+    box-shadow: 0 0 0 3px var(--papel-elevado);
+    color: var(--sobre-acento);
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+  }
+
+  /* — El pie de la lámina ————————————————————————————————————————————————— */
+
+  .banco__pie {
+    display: grid;
+    gap: var(--e4);
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .banco__leyenda {
+    display: grid;
+    gap: var(--e1);
+    align-content: start;
+    /* Dos renglones para lo que ocurre, las casillas que pueda haber y otros dos para lo que se añada. */
+    min-block-size: calc(4lh + var(--e4) + min(var(--casillas), 4) * 2.25rem);
+  }
+
+  .banco__leyenda .casilla {
+    min-block-size: 2.25rem;
+  }
+
+  .banco__paso,
+  .banco__cierre {
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  .banco__relatos,
+  .banco__relato {
+    display: grid;
+    gap: var(--e1);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .banco__relato[data-en-espera] > p {
+    color: var(--tinta-secundaria);
+  }
+
+  .banco__acciones {
+    display: grid;
+    justify-items: start;
+  }
+
+  /* — Al pie, lo que no puede fallar —————————————————————————————————————— */
+
+  .banco__invariantes {
+    display: grid;
+    gap: var(--e1);
+    align-content: end;
+    padding-block-start: var(--e2);
+    color: var(--tinta-secundaria);
+    font-size: 0.9em;
+    /* El filete corto de las notas al pie. */
+    background: linear-gradient(var(--linea-firme) 0 0) 0 0 / 5rem 1px no-repeat;
+  }
+
+  .banco__sello::after {
+    content: ':';
+  }
+
+  .banco__invariantes [data-roto] {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+    text-decoration: underline wavy 1px;
+    text-underline-offset: 0.3em;
+  }
+
+  /* — La nota de una pieza ————————————————————————————————————————————————— */
+
+  /* Encima de la lámina, que no crece: el texto que viene detrás no se mueve. */
+  .banco > .nota {
+    position: absolute;
+    z-index: 3;
+    inset-block-start: var(--arriba, 0);
+    inset-inline-end: 0;
+    inline-size: min(100%, 26rem);
+  }
+
+  .ficha {
+    display: grid;
+    gap: var(--e2);
+    align-content: start;
+    overflow-wrap: anywhere;
+  }
+
+  .ficha__nombre {
+    font-size: 1.15em;
+    font-weight: var(--peso-fuerte);
+    line-height: var(--interlinea-titulo);
+  }
+
+  .ficha__ingles {
+    display: block;
+    color: var(--tinta-secundaria);
+    font-size: 0.85em;
+    font-style: italic;
+    font-weight: var(--peso-normal);
+  }
+
+  .ficha__valor {
+    font-family: var(--letra-codigo);
+  }
+
+  .ficha__menor,
+  .ficha__cifras dt {
+    color: var(--tinta-secundaria);
+  }
+
+  .ficha__menor {
+    font-style: italic;
+  }
+
+  .ficha__cifras > div {
+    display: flex;
+    gap: var(--e3);
+    justify-content: space-between;
+  }
+
+  .ficha__lista {
+    display: grid;
+    gap: var(--e2);
+  }
+
+  .ficha__lista [data-encendida] {
+    background: var(--papel-hundido);
+  }
+
+  .ficha__quien {
+    display: block;
+  }
+
+  /* — En papel y sin JavaScript ————————————————————————————————————————————— */
+
+  .banco-fotogramas {
+    display: none;
+  }
+
+  @media (scripting: none) {
+    .banco-marco > estratos-banco {
+      display: none;
+    }
+
+    .banco-fotogramas {
+      display: grid;
+      gap: var(--e4);
+    }
+  }
+
+  @media print {
+    .banco-marco > estratos-banco {
+      display: none;
+    }
+
+    .banco-fotogramas {
+      display: grid;
+      gap: var(--e4);
+    }
+  }
+
+  .banco-fotogramas__lista {
+    display: grid;
+    gap: var(--e5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .banco-fotograma {
+    display: grid;
+    gap: var(--e2);
+    padding-block-start: var(--e2);
+    border-block-start: var(--trazo) solid var(--linea-firme);
+    break-inside: avoid;
+  }
+
+  .banco-fotogramas .casilla {
+    display: grid;
+    min-block-size: 0;
+    padding-block: var(--e1);
+    cursor: auto;
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "rx-que-fija-la-cima-del-monton",
+  "titulo": "La línea que GCC borra al optimizar",
+  "archivo": "llenar.c",
+  "capas": [
+    {
+      "id": "x86-o0",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=gnu23 -O0"
+    },
+    {
+      "id": "x86-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=gnu23 -O2"
+    },
+    {
+      "id": "ir-o2",
+      "genera": "llvm-ir",
+      "compilador": "clang",
+      "opciones": "-std=gnu23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o0",
+      "de": "free(malloc(1));",
+      "contiene": "malloc",
+      "texto": "Sin optimizar, la línea se traduce tal cual. Pide un byte y le pasa a `free` la dirección que recibe."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "bloques[i] = malloc(MIDE)",
+      "contiene": "malloc",
+      "texto": "Es la única llamada a `malloc` que queda, la del bucle. De la primera línea no hay ni rastro."
+    }
+  ]
+}

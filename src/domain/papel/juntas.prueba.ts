@@ -113,7 +113,7 @@ describe('la silueta', () => {
     ]);
   });
 
-  it('en el perfil se mete por los dos lados; entre franjas de la misma cara, no', () => {
+  it('en el perfil se mete por los dos lados; entre franjas de la misma cara, se solapan', () => {
     const [una, otra, tercera] = siluetaDe(
       [
         franja(tira(0, 0.4)),
@@ -126,7 +126,8 @@ describe('la silueta', () => {
       ...new Set(redonda(poligono).map(([x]) => x)),
     ];
     expect(equis(una)).toEqual([0, 39]);
-    expect(equis(otra)).toEqual([41, 60]);
+    // El píxel y medio que se mete en la siguiente.
+    expect(equis(otra)).toEqual([41, 61.5]);
     expect(equis(tercera)).toEqual([60, 99]);
   });
 

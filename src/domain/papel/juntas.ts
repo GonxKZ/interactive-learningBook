@@ -83,10 +83,13 @@ export function siluetaDe(franjas: readonly Franja[], medidas: DeQueHoja): reado
     const pelo = enAnchos(RIBETE, franja, medidas);
     const { lomo, fuera } = filosDe(franja.recorte);
     const [antes, despues] = [franjas[i - 1], franjas[i + 1]];
-    // El perfil, donde la hoja se da la vuelta, también es borde.
-    let recorte = franja.recorte;
-    if (despues !== undefined && despues.cara !== franja.cara) recorte = correr(recorte, fuera, -pelo);
-    else if (antes !== undefined && antes.cara !== franja.cara) recorte = correr(recorte, lomo, pelo);
+    // En las juntas cada franja se mete en la siguiente, o entre las dos quedaría medio píxel sin tapar. El
+    // perfil, donde la hoja se da la vuelta, es borde por los dos lados.
+    let recorte =
+      despues === undefined || despues.cara === franja.cara
+        ? solapar(franja, despues, medidas)
+        : correr(franja.recorte, fuera, -pelo);
+    if (antes !== undefined && antes.cara !== franja.cara) recorte = correr(recorte, lomo, pelo);
     const enPantalla = recorte.map(([x, y]): Plano => {
       const [px, py, pz] = llevar(franja.matriz, [
         Math.min(x, 1 - pelo) * ancho,

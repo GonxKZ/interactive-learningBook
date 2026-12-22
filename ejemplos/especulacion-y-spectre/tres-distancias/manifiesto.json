@@ -1,0 +1,15 @@
+{
+  "id": "especulacion-y-spectre/tres-distancias",
+  "titulo": "La misma lectura con el dato cada vez más lejos",
+  "archivos": ["distancias.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Medir una lectura y dieciséis encadenadas",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 distancias.c -o distancias && ./distancias",
+      "espera": { "clase": "exito", "salida": { "patron": "^recién leída +\\d+ +\\d+\\n.* +\\d+ +\\d+\\n.* +\\d+ +\\d+\\ntras clflush +\\d+ +\\d{4,}$" } },
+      "limites": { "segundos": 120 }
+    }
+  ],
+  "determinista": false
+}

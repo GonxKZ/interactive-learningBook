@@ -1,0 +1,29 @@
+{
+  "id": "especulacion-y-spectre/tres-distancias",
+  "huella": "2b6e6d9243a90053b788a6f1b1ce1791ce5810a683cdd6ba3a0c69703ad47280",
+  "huellas": {
+    "manifiesto": "6cce03cfdac27da3b104cc066323455d5435a85ec7ac1a97e8f8cda011db8ae8",
+    "archivos": [
+      {
+        "nombre": "distancias.c",
+        "huella": "cc7d56094398c3c07b555c8389de4a301dc25fe386273c46c244cd22dbcd6f7b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:50:12.044Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 distancias.c -o distancias && ./distancias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                           una lectura   dieciséis en cadena\nrecién leída                   200               280\ntras leer otros 256 KiB          200               840\ntras leer otros 2 MiB            320              1800\ntras clflush                     920              9880\n",
+      "errores": ""
+    }
+  ]
+}

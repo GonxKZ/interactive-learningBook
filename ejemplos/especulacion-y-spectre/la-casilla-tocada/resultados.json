@@ -1,0 +1,29 @@
+{
+  "id": "especulacion-y-spectre/la-casilla-tocada",
+  "huella": "65cdb87b253b01a1d3f0fc35b13aab98b0d23a3ddaf0f77b9116b82f952c8caf",
+  "huellas": {
+    "manifiesto": "8c02e87cddbab29757aaa854ffdb3e8569c9a749044dcf3db9d85c3f382b7361",
+    "archivos": [
+      {
+        "nombre": "casillas.c",
+        "huella": "17ae4dbaf8e5e5ef6de4f3acb1fb28967c84a474bcfa35f84d68c975e063e61c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:50:06.243Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 casillas.c -o casillas && ./casillas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "umbral: 460 ciclos\ncasilla   mediana   veces por debajo del umbral\n      0       920           0 de 1001\n      1       920           0 de 1001\n      2       920           0 de 1001\n      3       920           0 de 1001\n      4       920           0 de 1001\n      5       920           0 de 1001\n      6       920           0 de 1001\n      7       920           0 de 1001\n      8       920           0 de 1001\n      9       920           0 de 1001\n     10       920           0 de 1001\n     11       200        1000 de 1001\n     12       920           0 de 1001\n     13       920           0 de 1001\n     14       920           0 de 1001\n     15       920           0 de 1001\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,435 @@
+Esta función lee un byte de un tablero y lo tira. No devuelve nada, no escribe en ningún sitio y no avisa a nadie.
+
+<Codigo ejemplo="especulacion-y-spectre/la-casilla-tocada" archivo="casillas.c" region="apuntar" />
+
+El tablero tiene dieciséis casillas, separadas 4096 bytes unas de otras. Alguien llama a la función con un número del 0 al 15. Después, otro trozo del programa, que no sabe el número, intenta averiguarlo sin preguntar.
+
+<Predice
+  id="que-numero-era"
+  pregunta="La función ya ha terminado. ¿Se puede saber con qué número la llamaron?"
+  ejemplo="especulacion-y-spectre/la-casilla-tocada"
+  paso="ejecutar"
+>
+  <Opcion>No, porque no ha dejado nada escrito en ningún registro ni en la memoria</Opcion>
+  <Opcion correcta>Sí, mirando cuánto se tarda en leer cada casilla</Opcion>
+  <Opcion>Solo si se mira el ensamblador de quien la llamó</Opcion>
+  <Respuesta>
+
+El programa cronometra una lectura de cada casilla, y repite todo mil una veces.
+
+<Salida ejemplo="especulacion-y-spectre/la-casilla-tocada" paso="ejecutar" />
+
+La 11 tarda casi cinco veces menos que las otras quince. La habían llamado con un 11.
+
+  </Respuesta>
+</Predice>
+
+El procesador guarda cerca lo que se acaba de leer, en una memoria pequeña que se llama <T id="cache" adelanto="una memoria pequeña y rápida que guarda copias de lo último que se ha leído">caché</T>, por si hace falta otra vez. Una lectura que encuentra allí su dato es mucho más rápida que una que tiene que ir a la memoria principal. La función no ha dejado nada en los registros ni en la memoria, pero ha dejado una línea en la caché, y con un reloj eso se ve.
+
+Hasta aquí es una curiosidad. En el capítulo anterior, el procesador ejecutaba caminos enteros que luego tiraba. Si lo que se ejecuta y se tira también deja esa huella, hay un problema.
+
+## Dos ataques contra programas sin errores
+
+<Desarrolla tema="enero-de-2018" />
+
+En los primeros días de enero de 2018 se publicaron dos ataques con nombre propio, <Hito id="ms-2018-meltdown-spectre">Meltdown y Spectre</Hito>. Con el primero, un programa cualquiera leía la memoria del sistema operativo. Con el segundo, conseguía que otro programa le dejara ver la suya.
+
+Hasta entonces, un ataque así solía empezar por un fallo de programación. Un array se escribe más allá de su final, un bloque de memoria se usa después de liberarlo, y por ahí se entra. Se corrige el fallo y se acabó. Estos dos no necesitaban ninguno. Los autores de Spectre escriben que sus técnicas no requieren ningún defecto en los programas atacados, y que permiten leer memoria privada de otros procesos <F id="kocher-2019-spectre" en="§VIII, pág. 13" />.
+
+Tampoco había un fallo en el sentido corriente en el procesador. Daba los resultados que promete su manual. Lo que usaban los ataques era el funcionamiento normal de un núcleo rápido, el mismo que llevas tres capítulos viendo: adivina los saltos, ejecuta fuera de orden y deshace lo que sobra. Lo comprobaron en procesadores de Intel, de AMD y en varios de Arm para teléfonos <F id="kocher-2019-spectre" en="§I.C, pág. 3" />.
+
+Este capítulo explica cómo funcionan y cómo nos defendemos de ellos. Los programas que vas a ver miden una memoria que es suya. El ataque lo recorremos sobre una lámina y en un simulador.
+
+## Lo que se deshace y lo que se queda
+
+<Desarrolla tema="lo-que-se-deshace" />
+
+En <C id="fuera-de-orden" a="ejecutar-lo-predicho">Ejecutar fuera de orden</C> quedó una frase sin explicar del todo. Cuando un salto se predice mal, el núcleo descarta lo que había detrás, y el programa no puede saber que esas instrucciones existieron. A eso, ejecutar un trabajo antes de saber si hará falta y tirarlo si no, se le llama <Define id="ejecucion-especulativa">ejecución especulativa</Define> (*speculative execution*) <F id="agner-fog-2026-microarchitecture" en="§3, pág. 14" />.
+
+Hay que mirar con cuidado qué se tira:
+
+<Comparativa titulo="Qué pasa con lo que toca una instrucción que se ejecuta y se descarta">
+
+| Lo que toca | Al descartarla | Quién puede notarlo |
+| --- | --- | --- |
+| Los registros | Vuelven a como estaban | Nadie |
+| Las escrituras en memoria | No llegan a salir del núcleo | Nadie |
+| La caché | La línea que trajo se queda | Quien mida el tiempo |
+| Los predictores | Siguen con lo que aprendieron | Quien mida el tiempo |
+| La <T id="tlb" adelanto="una tabla que recuerda a qué dirección física corresponde cada página usada hace poco">TLB</T> | La traducción que buscó se queda | Quien mida el tiempo |
+
+</Comparativa>
+
+Las dos primeras filas son lo que promete el manual. Si no se cumplieran, los programas darían resultados equivocados. De las otras tres el manual no promete nada, porque no cambian ningún resultado. Una línea de más en la caché solo hace que una lectura futura vaya más deprisa, y devolver la caché a como estaba costaría tiempo y circuitos. Durante décadas nadie vio motivo para hacerlo. En el artículo de Spectre se dice así: como el procesador deshacía los resultados de lo que ejecutaba por error, se había dado por supuesto que era seguro <F id="kocher-2019-spectre" en="§I, pág. 1" />.
+
+A las instrucciones que se ejecutan por equivocación y dejan rastro, el artículo las llama *transitorias* <F id="kocher-2019-spectre" en="§II.B, pág. 3" />. Pasan por las unidades, usan datos, piden líneas a la memoria, y no se retiran nunca.
+
+<Laboratorio id="lab02" escena="fuera-de-orden/lo-que-se-tira" />
+
+Avanza hasta que se resuelva el salto y compara los registros con los de antes. Luego mira la caché. Ahí hay una línea que ninguna instrucción retirada ha pedido.
+
+## Información que sale por donde nadie mira
+
+<Desarrolla tema="canal-lateral" />
+
+Imagina que quieres saber si hay alguien en una casa y no te abren. Miras el contador de la luz, y gira deprisa. Nadie te ha dicho nada, y la casa no ha hecho nada mal. El consumo es una consecuencia de lo que pasa dentro, y está a la vista de cualquiera.
+
+En informática, a una salida así se le llama <Define id="canal-lateral">canal lateral</Define> (*side channel*). Es información que se escapa por el tiempo que tarda algo, por la electricidad que gasta o por el ruido que hace, y no por los datos que el programa entrega. Se estudian desde finales de los noventa. Se han sacado claves de cifrado midiendo el consumo, las ondas de radio que emite un aparato y hasta el sonido que hace al calcular <F id="kocher-2019-spectre" en="§I, pág. 1" />. Uno de los primeros trabajos, de 1996, sacaba claves midiendo solo el tiempo. Lo firmaba Paul Kocher, el mismo que encabeza el artículo de Spectre.
+
+La caché es un canal lateral muy cómodo, por dos razones. Se puede leer con un programa, sin acercarse a la máquina. Y la comparten todos los que usan el mismo procesador. Si dos programas tienen en su memoria el mismo trozo de una biblioteca, lo normal es que haya una sola copia en la memoria física, y una sola en la caché. Cuando uno la lee, la acerca también para el otro.
+
+## Cronometrar una lectura
+
+<Desarrolla tema="flush-y-reload" />
+
+Para medir la huella hacen falta dos cosas, borrar la caché y un reloj muy fino. x86-64 tiene instrucciones para las dos, y las puede usar cualquier programa.
+
+`clflush` echa una línea de todas las cachés del procesador. La siguiente lectura tendrá que ir a la memoria principal. `rdtscp` lee el **contador de tiempo** (*time-stamp counter*, TSC), un registro que sube sin parar desde que se enciende la máquina.
+
+<Codigo ejemplo="especulacion-y-spectre/en-la-cache-o-fuera" archivo="huella.c" region="reloj" />
+
+Los nombres que empiezan por `_mm_` y por `__` son **funciones intrínsecas**. Parecen funciones, y el compilador pone en su lugar una instrucción concreta. `volatile` obliga a que la lectura se haga de verdad, aunque nadie use el valor. Y `(void)*p` lee el byte y lo tira.
+
+Lo más delicado son las barreras. Ya sabes que el núcleo adelanta instrucciones, y un cronómetro que se pone en marcha antes o después de lo que debería no sirve de nada. `mfence` espera a que terminen los accesos anteriores. `rdtscp` espera a que se hayan ejecutado las instrucciones de delante y sus lecturas tengan el dato <F id="intel-2026-sdm-vol3a" en="§2.8.9" />, así que la segunda no se lee hasta que el byte ha llegado. Y detrás de un `lfence` no empieza nada hasta que ha terminado todo lo de delante <F id="intel-2025-sdm-vol2a" en="entrada «LFENCE»" />.
+
+El programa mide primero un byte recién leído y luego el mismo byte recién expulsado:
+
+<Codigo ejemplo="especulacion-y-spectre/en-la-cache-o-fuera" archivo="huella.c" region="medir" />
+
+<Salida ejemplo="especulacion-y-spectre/en-la-cache-o-fuera" paso="ejecutar" />
+
+Los dos intervalos no se tocan. Con una sola medida, casi siempre se acierta.
+
+Las cifras son ciclos del contador, que en este ordenador va siempre al mismo ritmo, aunque el núcleo cambie de frecuencia. Hoy el portátil está en el modo de bajo consumo y el núcleo va despacio. Otro día, con el reloj a 4 GHz, la misma medida dio 120 y 480. Lo que no cambia es que hay una lectura rápida y una lenta, y sitio de sobra entre las dos para poner una raya.
+
+Con esto está completa la técnica que se usó al principio del capítulo. Se llama **Flush+Reload**, vaciar y volver a leer, y tiene tres pasos <F id="kocher-2019-spectre" en="§II.E, págs. 4 y 5" />. Se echa de la caché una línea que se comparte con la víctima. Se deja que la víctima trabaje. Se cronometra una lectura de la línea. Si es rápida, la víctima la ha tocado.
+
+<Instrumento id="ins-flush-and-reload" escena="una-ronda" />
+
+Prueba a medir dos veces la misma línea. La segunda sale rápida, la leyera la víctima o no, porque la primera medida la ha traído. Quien mira cambia lo que mira, y por eso hay que vaciar otra vez antes de cada ronda.
+
+<Instrumento id="ins-flush-and-reload" escena="sin-vaciar" />
+
+## Una comprobación correcta que llega tarde
+
+<Desarrolla tema="spectre-variante-1" />
+
+Estas dos líneas son el ejemplo del artículo, y conviene leerlas como las leería quien revisa un programa <F id="kocher-2019-spectre" en="§IV, pág. 5" />:
+
+```c
+if (x < array1_size)
+    y = array2[array1[x] * 4096];
+```
+
+`x` viene de fuera, y puede valer cualquier cosa. La primera línea lo comprueba, y si se sale del array no se lee nada. Está bien. Ninguna revisión le encontraría un fallo.
+
+Ahora piensa como el núcleo. Para saber si `x < array1_size` necesita `array1_size`. Si no está en la caché, tardará cientos de ciclos en llegar. Mientras tanto hay un salto sin resolver, y lo que hace con los saltos sin resolver es preguntar al <T id="prediccion-de-saltos">predictor</T>. Si las últimas veces la comprobación se ha pasado, el predictor dirá que se pasa. Y el núcleo ejecuta la segunda línea con el valor de `x` que le hayan dado.
+
+<Lamina id="lam-ataque-spectre-v1" recorrido="cuatro-tiempos" />
+
+Sigue el recorrido con calma. Quien ataca llama a la función muchas veces con índices buenos, y luego una con un índice que cae, desde el principio de `array1`, justo encima de un byte secreto de la víctima. La comprobación lo va a rechazar, pero todavía no lo sabe nadie.
+
+La primera lectura, `array1[x]`, trae el byte secreto a un registro. Ese registro se va a deshacer, así que con eso solo no se gana nada. Lo que hace daño es la segunda. `array2[… * 4096]` usa el byte como posición. Si el secreto vale 65, se lee la casilla 65, y la línea de la casilla 65 viene a la caché.
+
+Llega `array1_size`, la comparación da falso y el núcleo lo tira todo. `y` no ha cambiado. La función contesta que ese índice no vale. En la caché hay una línea más, y su posición es el secreto. Falta cronometrar las 256 casillas de `array2`, una por cada valor que puede tener un byte, y ver cuál es la rápida.
+
+Eso es <Define id="spectre">Spectre</Define> en su variante 1. La víctima ha leído un dato al que tenía derecho, porque es suyo. El procesador no ha dejado a nadie leer nada prohibido. Y quien ataca ha acabado sabiendo el byte.
+
+El rato que hay para hacer todo eso lo mide el <T id="bufer-de-reordenacion">búfer de reordenación</T>. Los autores probaron a meter instrucciones entre el `if` y las lecturas, y en un Haswell, que tiene 192 entradas, seguía funcionando con 188 <F id="kocher-2019-spectre" en="§IV.A, pág. 6" />. Su programa de demostración, sin afinar, leía unos 10 KB por segundo con menos de un error cada diez mil bytes <F id="kocher-2019-spectre" en="§IV.B, pág. 6" />.
+
+El 4096 no es casual. Si las casillas estuvieran juntas, varias caerían en la misma línea y no se podrían distinguir, y la precarga, que trae líneas vecinas por si acaso, encendería otras.
+
+Hacen falta varias coincidencias. La función tiene que existir en la víctima, quien ataca tiene que poder elegir el índice, `array1_size` tiene que estar lejos y las líneas de `array2` tienen que poder cronometrarse desde fuera. En un programa pequeño es raro que se junten. Un sistema operativo es muchísimo más grande, y está lleno de funciones que reciben un índice de fuera.
+
+## Elegir por dónde se equivoca
+
+<Desarrolla tema="spectre-variante-2" />
+
+La variante 1 aprovecha un salto que solo tiene dos salidas. Otros tienen muchas. Una llamada a través de un puntero a función, o a un método que se decide al ejecutar, salta a la dirección que haya en un registro. Es un **salto indirecto**, y para esos el predictor guarda la última dirección a la que fueron, en una tabla llamada BTB (*branch target buffer*).
+
+La tabla es del núcleo, y la usan por turnos todos los programas que pasan por él. Para ahorrar sitio no apunta la dirección completa del salto, solo una parte. Dos saltos de dos programas distintos pueden caer en la misma entrada.
+
+La variante 2 juega con eso. El atacante ejecuta en su propio programa saltos que caen en la misma entrada que uno de la víctima, y los manda siempre al mismo sitio. Cuando a la víctima le toca saltar y la dirección buena tarda en llegar, el núcleo consulta la tabla y se va, por adelantado, a la dirección que dejó puesta el otro <F id="kocher-2019-spectre" en="§I.B, págs. 2 y 3" />.
+
+En esa dirección, dentro de la memoria de la víctima, se elige de antemano un trozo de código suyo que lea algo y lo use para traer una línea a la caché. Al trozo lo llaman *gadget*, artilugio. No hace falta que la víctima lo use nunca, ni que sea una función entera. Basta con que esos bytes estén ahí.
+
+Es peor que la primera por una razón. En la variante 1 había que encontrar un `if` con la forma adecuada. Aquí cualquier salto indirecto sirve de entrada, y quien ataca escoge a qué parte del programa se va el núcleo mientras dura la equivocación. Los autores comprobaron además que el envenenamiento funciona entre programas distintos si comparten núcleo, y que deja de funcionar si están en núcleos separados <F id="kocher-2019-spectre" en="§V.A, págs. 8 y 9" />.
+
+## Leer la memoria del navegador desde una página
+
+<Desarrolla tema="desde-el-navegador" />
+
+Hasta aquí, el atacante es un programa que ya se ejecuta en tu ordenador. Pero ejecutas programas de desconocidos cada vez que abres una página. Es JavaScript, y lo que lo hace tolerable es que el navegador lo encierra. Un programa de JavaScript no tiene punteros. Cada acceso a un array lleva su comprobación de límites, y solo ve sus propios datos.
+
+Una comprobación de límites es justo lo que se salta la variante 1. El artículo cuenta un programa de JavaScript que leía, en Chrome 62, memoria del proceso del navegador en el que se ejecutaba <F id="kocher-2019-spectre" en="§IV.C, pág. 7" />. En ese proceso podía haber datos de otras páginas abiertas.
+
+Los obstáculos que encontraron, y cómo los rodearon, dicen mucho de lo difícil que es tapar un canal lateral. En JavaScript no hay `clflush`. Para echar una línea leían muchas otras, hasta que no cabía. Tampoco hay `rdtscp`, y los navegadores ya daban la hora con poca precisión a propósito, para estorbar a este tipo de ataques. Lo que hicieron fue poner a otro hilo a cambiar un contador sin parar, en una memoria compartida. Mirar por dónde iba el contador era mirar un reloj.
+
+Por eso los navegadores quitaron durante un tiempo esa memoria compartida, `SharedArrayBuffer`, y empeoraron todavía más sus relojes <F id="kocher-2019-spectre" en="§VII.D, pág. 13" />. Ayuda, y no lo resuelve. Con un reloj malo hay que repetir más veces, y se tarda más en sacar lo mismo. La solución de fondo fue otra. Chrome ejecuta cada sitio web en su propio proceso, de manera que en la memoria que se pueda llegar a leer no haya nada de nadie más <F id="kocher-2019-spectre" en="§VII.B, pág. 12" />.
+
+## Leer antes de que digan que no
+
+<Desarrolla tema="meltdown" />
+
+El otro ataque de enero no usa la predicción de saltos. Para entenderlo hace falta un dato del sistema operativo que se verá en <C id="nucleo-y-privilegios">el volumen 2</C>. Su parte central, que en español también se llama <T id="nucleo-del-sistema-operativo" adelanto="la parte del sistema operativo que manda sobre la máquina y se ejecuta con todos los permisos">núcleo</T>, tiene sus datos en la misma memoria que los demás. Para que un programa no los lea, cada página de memoria lleva una marca que dice si se puede tocar sin privilegios. Hasta 2018, las páginas del sistema operativo estaban puestas en el mapa de cada programa, con la marca de prohibido. Así, entrar y salir de él era rápido.
+
+Si un programa corriente lee una de esas direcciones, el procesador mira la marca y la instrucción falla. Es una <T id="excepcion-precisa">excepción precisa</T>, y ya sabes lo que quiere decir. La instrucción que falla no deja nada, ni las que van detrás. Pero el fallo no se atiende cuando se descubre. Se apunta, y se atiende cuando a la instrucción le toca retirarse.
+
+En ese intervalo está <Define id="meltdown">Meltdown</Define>. En los procesadores afectados, el dato prohibido llegaba a las instrucciones siguientes antes de que el fallo las parase. Con el dato en la mano, hacían lo mismo que en Spectre, usarlo como posición para leer una casilla de un array. Luego llegaba el fallo y se tiraba todo, menos la línea. Los autores lo describen como una carrera entre traer el dato de la memoria y comprobar su permiso <F id="lipp-2018-meltdown" en="§7.1, pág. 14" />.
+
+El resultado era peor que una fuga pequeña. En Linux y en macOS, el mapa del sistema operativo incluía toda la memoria física, así que un programa sin permisos podía leerla entera, con los datos de los demás, a velocidades de entre 3,2 y 503 KB por segundo <F id="lipp-2018-meltdown" en="§1, pág. 2" />.
+
+¿Por qué en unos procesadores sí y en otros no? Funcionó en los Core y los Xeon de Intel, y en un núcleo de Samsung para teléfonos. No lo consiguieron en ningún AMD, ni en otros de Arm como el Cortex-A53 <F id="lipp-2018-meltdown" en="§6.1 y §6.3, págs. 11 a 13" />. En los demás, el dato no se entrega hasta que se ha mirado el permiso, o eso suponen los autores, porque los fabricantes no publican ese detalle. Las dos maneras de hacerlo cumplen el manual. Una es más rápida.
+
+Spectre y Meltdown se confunden mucho, porque salieron el mismo día y comparten el final:
+
+<Comparativa titulo="En qué se parecen y en qué no los dos ataques">
+
+| | Spectre | Meltdown |
+| --- | --- | --- |
+| Qué aprovecha | Un salto que se predice mal | Lo que se ejecuta detrás de una lectura que falla |
+| Quién hace la lectura | La víctima, con sus permisos | El atacante, sin permiso |
+| Qué se lee | Memoria de otro programa, o del mismo si está encerrado | Memoria del sistema operativo |
+| A quién afecta | Casi a cualquier procesador que especule | A muchos de Intel y a algunos de Arm |
+| Cómo se corrige | Programa a programa, y con ayuda del procesador | Cambiando el sistema operativo |
+| Cómo sale el dato | Por la caché | Por la caché |
+
+</Comparativa>
+
+## Las defensas y lo que cuesta cada una
+
+<Desarrolla tema="mitigaciones" />
+
+Un ataque de estos es una cadena. Hay que conseguir que el núcleo se adelante, que lea el secreto, que ese valor cambie la caché y que alguien pueda medir el cambio. Las defensas cortan por un eslabón o por otro, y todas quitan algo que estaba ahí para ir deprisa.
+
+**Tablas de páginas separadas.** Contra Meltdown, la solución fue sacar del mapa de los programas las páginas del sistema operativo. Si no hay dirección que leer, no hay carrera que ganar. La técnica se había propuesto en 2017 con el nombre de KAISER, para otro ataque más leve, y Linux la adoptó como KPTI. A partir de entonces, en cada llamada al sistema hay que cambiar de mapa al entrar y al salir. Los autores de KAISER midieron un coste medio del 0,28 % <F id="03-paper-2017-gruss-kaiser-2017" en="resumen, pág. 1" />, y en LWN, la revista que sigue de cerca el desarrollo de Linux, se hablaba de un 5 % <F id="03-guia_curso-2017-lwn-pti" en="20 de diciembre de 2017" />. Depende de cuántas veces por segundo entre el programa en el sistema.
+
+**Barreras.** Contra la variante 1 se puede poner un `lfence` detrás de la comprobación. Intel y AMD lo recomiendan <F id="kocher-2019-spectre" en="§VII.A, pág. 12" />. Nada de lo que hay detrás empieza hasta que lo de delante ha terminado, así que cuando se hace la lectura ya se sabe si el índice era bueno.
+
+<Codigo ejemplo="especulacion-y-spectre/lo-que-cuesta-la-barrera" archivo="leer.c" region="barrera" />
+
+**Sanear el índice.** También se puede dejar que el núcleo se adelante y procurar que no encuentre nada. Antes de leer, el índice se combina con una máscara que vale todo unos si es bueno y todo ceros si no. Con un índice malo, la lectura adelantada cae en la posición 0. La máscara sale de una resta, y el núcleo no adivina el resultado de las restas. Las espera.
+
+<Codigo ejemplo="especulacion-y-spectre/lo-que-cuesta-la-barrera" archivo="leer.c" region="mascara" />
+
+`asm` mete dentro del C dos instrucciones escritas a mano. `cmp` resta y enciende el acarreo si `x` es menor que `tam`. `sbb m, m` le resta a `m` ella misma y el acarreo, y da 0 o −1, que en binario es todo unos. Se escribe así para que el compilador no la convierta en un salto, que es lo que se quería evitar.
+
+Este programa hace mil lecturas con índices al azar, todos buenos, y mide cuánto añade cada defensa:
+
+<Predice
+  id="coste-de-la-barrera"
+  pregunta="Leer comprobando el límite cuesta menos de dos ciclos por lectura. ¿Y con un `lfence` detrás del `if`?"
+  ejemplo="especulacion-y-spectre/lo-que-cuesta-la-barrera"
+  paso="ejecutar"
+>
+  <Opcion>Un ciclo más, el de la instrucción que se añade</Opcion>
+  <Opcion>El doble</Opcion>
+  <Opcion correcta>Más de diez veces más</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="especulacion-y-spectre/lo-que-cuesta-la-barrera" paso="ejecutar" />
+
+`lfence` hace poco por sí misma. Lo caro es lo que impide. Sin ella, el núcleo tenía en marcha decenas de vueltas del bucle a la vez. Con ella, cada lectura espera a que se vacíe todo lo anterior, y se pierde lo que se ganó en los tres capítulos anteriores. La máscara añade menos de dos ciclos. Son tres instrucciones más en cada vuelta, y no paran a nadie.
+
+  </Respuesta>
+</Predice>
+
+Los autores de Spectre probaron a poner barreras en las dos salidas de cada salto de un programa. Escriben que eso equivale a apagar la predicción, y que el rendimiento se hunde <F id="kocher-2019-spectre" en="§VII.A, pág. 12" />. Por eso se ponen solo donde hace falta, y para saber dónde hay que revisar el código.
+
+El compilador puede encargarse. Clang tiene una opción, `-mspeculative-load-hardening`, que protege todas las lecturas de un programa sin barreras.
+
+<RayosX id="rx-barrera-de-especulacion" />
+
+Compara las dos versiones de la misma función. En la protegida, un registro lleva la cuenta de si el núcleo va por un camino equivocado. `cmovae` lo pone a unos cuando la comprobación y el camino no coinciden, y como no es un salto, no se adivina. El `or` del final mezcla ese registro con el byte leído, de modo que por un camino equivocado sale un 255 sea cual sea el secreto.
+
+**Separar los predictores.** Contra la variante 2 hacía falta ayuda de los fabricantes, que añadieron tres controles con una actualización <F id="kocher-2019-spectre" en="§VII.E, pág. 13" />:
+
+- IBRS (*indirect branch restricted speculation*) hace que los saltos indirectos del sistema operativo no se dejen llevar por lo que aprendió el predictor con programas sin privilegios.
+- STIBP (*single thread indirect branch prediction*) evita que lo que aprende un hilo influya en el otro hilo del mismo núcleo.
+- IBPB (*indirect branch predictor barrier*) borra lo aprendido. Se usa al pasar de un programa a otro que no se fía de él.
+
+El artículo resume lo que cuestan con una horquilla muy ancha, desde unos pocos puntos por ciento hasta ir cuatro veces más lento o peor, según cuáles se usen y en cuánto código. Google propuso otra salida solo con programa, los *retpolines*, que cambian cada salto indirecto por un retorno preparado para que el predictor no tenga nada útil que decir.
+
+Fíjate en que ninguna sirve para todo. KPTI no hace nada contra Spectre, y las defensas contra Spectre no hacen nada contra Meltdown <F id="lipp-2018-meltdown" en="§1, pág. 2, y §7.1, pág. 14" />. Y los propios autores avisan de que son parches, porque ningún manual dice qué puede dejar ver un procesador <F id="kocher-2019-spectre" en="§VIII, pág. 13" />.
+
+## Preguntarle a Linux por tu máquina
+
+<Desarrolla tema="lo-que-dice-el-anfitrion" />
+
+Desde 2018, Linux tiene una carpeta con un archivo por cada ataque de esta familia. Dentro pone si la máquina está afectada y qué se ha hecho. Cualquier usuario puede leerlos:
+
+<Codigo ejemplo="especulacion-y-spectre/que-dice-linux" archivo="mirar.sh" />
+
+En el ordenador del libro, con un Ryzen de 2023, sale esto:
+
+<Salida ejemplo="especulacion-y-spectre/que-dice-linux" paso="ejecutar" />
+
+«Not affected» quiere decir que ese procesador no tiene el problema, y «Mitigation», que lo tiene y hay una defensa puesta. Si pusiera «Vulnerable», no habría ninguna.
+
+En la línea de `meltdown` pone que no le afecta. Es de AMD, así que en esta máquina las tablas de páginas no se separan y no se paga ese coste. En la de `spectre_v1` pone lo que ya conoces, barreras en unos sitios concretos y punteros saneados cuando vienen de un programa. No hay nada que activar en el procesador, porque esa variante se arregla en el código. Y en la de `spectre_v2` están las siglas de la sección anterior. IBRS está puesto, STIBP también, siempre, e IBPB se usa solo en algunos cambios de programa.
+
+La lista es más larga de lo que promete el título del capítulo. Los demás nombres son de ataques que se han ido publicando después, y la carpeta crece con las versiones de Linux. En `tsa` y en `vmscape` pone «Mitigation», así que a este procesador le afectan, y se empezó a vender cinco años después de que se conociera Spectre.
+
+## Guardar el secreto hasta que haya arreglo
+
+<Desarrolla tema="divulgacion-coordinada" />
+
+¿Qué haces si descubres que casi todos los ordenadores dejan leer su memoria? Si lo cuentas, cualquiera puede usarlo antes de que exista una defensa. Si te callas, quizá otro lo encuentre y no avise.
+
+Lo habitual es la **divulgación coordinada**. Se avisa en privado a quien puede arreglarlo, se acuerda una fecha y hasta entonces nadie publica nada. A ese silencio se le llama embargo. En este caso hubo que avisar a varios fabricantes de procesadores y a otras empresas afectadas, entre ellas las que hacen los sistemas operativos. Varios grupos habían encontrado lo mismo por separado, y cada uno había avisado a algunos <F id="kocher-2019-spectre" en="§I.C, pág. 3, y §IX, pág. 13" />.
+
+Los arreglos de un sistema de código abierto se escriben a la vista de todos, y quien los lee puede atar cabos. A finales de octubre de 2017 se propusieron los cambios que separaban las tablas de páginas en Linux. Eran 51 parches que tocaban lo más delicado del sistema y le costaban rendimiento, y avanzaban a toda prisa. El 20 de diciembre, Jonathan Corbet escribió en LWN que aquello tenía todo el aspecto de un parche de seguridad preparado contra reloj <F id="03-guia_curso-2017-lwn-pti" en="20 de diciembre de 2017" />. Acertó. Dos semanas después se publicaron los dos ataques.
+
+Un embargo tiene límites. Protege mientras lo conoce poca gente, y aquí eran muchos. También deja fuera a alguien. Quien no estaba en la lista de avisados se enteró el mismo día que los atacantes. A cambio, cuando se hizo público, los tres sistemas operativos principales tenían ya preparada su defensa contra Meltdown <F id="lipp-2018-meltdown" en="§1, pág. 2" />.
+
+## Lo que el manual no dice
+
+<Desarrolla tema="el-tiempo-filtra" />
+
+La <T id="isa">ISA</T> es un contrato. Dice qué resultado da cada instrucción, y los procesadores de este capítulo lo cumplieron en todo momento. No dice cuánto tarda. Durante cincuenta años se consideró una virtud, porque deja a quien diseña el procesador libertad para hacerlo más rápido. El hueco era ese. Lo que tarda una operación depende de los datos, y si quien mira no debería conocerlos, el tiempo se los cuenta.
+
+No hace falta un procesador que especule para caer en ello. Mira esta función, que compara una clave con la que ha escrito alguien:
+
+<Codigo ejemplo="especulacion-y-spectre/comparar-a-ciegas" archivo="comparar.c" region="deprisa" />
+
+Es correcta, y es como la escribiría casi cualquiera. En cuanto encuentra una letra distinta, contesta que no.
+
+<Predice
+  id="cuanto-tarda-en-decir-que-no"
+  pregunta="Dos intentos fallan. Uno se equivoca en la primera letra y el otro acierta veinticuatro antes de equivocarse. ¿Qué nota quien los hace, aparte del «no»?"
+>
+  <Opcion>Nada, porque la respuesta es la misma</Opcion>
+  <Opcion correcta>Que el segundo tarda bastante más en contestar</Opcion>
+  <Opcion>Que el segundo tarda más, pero mucho menos de lo que se podría medir</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="especulacion-y-spectre/comparar-a-ciegas" paso="ejecutar" />
+
+El tiempo dice cuántas letras del principio están bien. Con eso, una clave de 32 letras deja de ser un problema imposible. Se prueba la primera hasta que tarde un poco más, luego la segunda, y así una a una. En vez de todas las combinaciones, menos de cien intentos por letra.
+
+  </Respuesta>
+</Predice>
+
+La otra columna es de esta versión, que mira todas las letras aunque ya sepa la respuesta:
+
+<Codigo ejemplo="especulacion-y-spectre/comparar-a-ciegas" archivo="comparar.c" region="siempre" />
+
+Hace más trabajo del necesario, y ahí está la gracia. A esta manera de programar se la llama **en tiempo constante**. No quiere decir que tarde siempre lo mismo hasta el último nanosegundo, porque la máquina tiene su propio ruido. Quiere decir que ni los saltos ni las direcciones que se leen dependen del secreto. Las bibliotecas de cifrado se escriben así, y no hay que hacerlo a mano. Ya traen su función de comparar.
+
+Para el resto de programas, el tiempo de una operación no es un secreto, y sería absurdo renunciar a que vaya deprisa. La pregunta que queda es quién está mirando y qué puede deducir.
+
+## Para practicar
+
+<Ejercicio id="donde-poner-la-raya" titulo="Dónde se pone la raya" tipo="lapiz">
+
+En una máquina, una lectura que está en la caché tarda 120 ciclos y una que no, 480. A cada medida se le suma o se le resta un ruido de 60 como mucho. ¿Entre qué valores puedes poner el umbral para no equivocarte nunca? ¿Cuántas medidas necesitas para saber cuál de 256 casillas se ha leído?
+
+Luego empeora el reloj, que ahora se equivoca hasta en 250 ciclos arriba o abajo. ¿Qué se puede hacer?
+
+<Pista>
+
+Escribe el intervalo en el que puede caer cada clase de lectura, y mira si se tocan.
+
+</Pista>
+
+<Solucion>
+
+Las rápidas salen entre 60 y 180, y las lentas, entre 420 y 540. Cualquier umbral por encima de 180 y hasta 420 las separa sin error. Con una medida por casilla basta, y ni siquiera hacen falta las 256. En el peor caso, si las primeras 255 han salido lentas, es la que queda.
+
+Con un ruido de 250, las rápidas van de −130 a 370 y las lentas, de 230 a 730. Entre 230 y 370 puede haber de las dos, y una medida sola no decide. Se repite la ronda y se hace la media de cada casilla. Los errores van unas veces hacia arriba y otras hacia abajo, y al promediar se compensan, mientras que la diferencia de 360 sigue ahí. Es lo que hacen los ataques cuando el navegador empeora el reloj, y por eso empeorarlo los frena sin pararlos.
+
+El fallo típico es poner el umbral pegado al tiempo rápido, en 130 por ejemplo. Entonces muchas lecturas que estaban en la caché se dan por lentas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cual-es-la-de-siempre" titulo="La que se repite" tipo="instrumento">
+
+En esta escena hay otro programa que usa algunas de las mismas líneas, y el reloj tiene ruido. Tienes tres rondas. Averigua qué línea lee la víctima con las menos medidas que puedas.
+
+<Instrumento id="ins-flush-and-reload" escena="con-gente-alrededor" />
+
+<Pista>
+
+En la segunda ronda no hace falta volver a medirlo todo.
+
+</Pista>
+
+<Solucion>
+
+Es la 6. En la primera ronda se miden las dieciséis y salen rápidas tres, la 2, la 6 y la 13. En la segunda basta con medir esas tres, porque la víctima lee siempre la misma y tiene que ser una de ellas. Caen la 6 y la 13. En la tercera se mide la 6, sale rápida, y como la 2 ya estaba descartada solo queda comprobar la 13, que sale lenta. En total, 16 + 3 + 2 = 21 medidas en vez de 48.
+
+Se puede apurar una. Si en la tercera ronda la 13 sale lenta, la 6 tiene que ser la buena y no hace falta medirla. Quedan veinte.
+
+El error más común es quedarse con la primera línea que sale rápida. La 2 lo es en la primera ronda, y la ha leído otro.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuatro-distancias" titulo="El mismo dato, cada vez más lejos" tipo="codigo">
+
+Entre «en la caché» y «en la memoria» hay más sitios, porque hay varias cachés, cada una más grande y más lenta que la anterior. En este procesador, la primera tiene 32 KiB por núcleo para los datos y la segunda, 1 MiB <F id="amd-2023-sog-zen4-57647" en="§2.1, pág. 12" />.
+
+Cambia el programa que mide una lectura para que, en vez de `clflush`, recorra antes un array de 256 KiB, y luego uno de 2 MiB. Así empujas tu línea a la segunda caché o más allá. Ordena los cuatro tiempos. ¿Se distinguen todos?
+
+<Pista>
+
+El contador de este ordenador no sube de uno en uno. Mira de cuánto en cuánto van tus medidas. Si dos sitios se llevan menos que eso, mide varias lecturas encadenadas de una vez.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="especulacion-y-spectre/tres-distancias" archivo="distancias.c" region="reloj" />
+
+<Salida ejemplo="especulacion-y-spectre/tres-distancias" paso="ejecutar" />
+
+Con una sola lectura, las dos primeras filas no se distinguen. Las medidas de este contador van de 40 en 40, y la diferencia entre la primera caché y la segunda es menor.
+
+En la otra columna se leen dieciséis líneas en cadena, cada una con la dirección de la siguiente, para que el núcleo no pueda pedirlas a la vez. Las diferencias se suman dieciséis veces y aparecen los cuatro escalones.
+
+El error más fácil de cometer es leer las dieciséis sin encadenarlas. El núcleo las pediría a la vez, como viste en el capítulo anterior, y el total ya no se podría repartir entre dieciséis.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-if-que-no-filtre" titulo="Una consulta que no enseñe nada de más" tipo="diseno">
+
+Un servidor tiene una tabla de 200 mensajes y una función que recibe un número por la red y devuelve el mensaje que toca. Detrás de la tabla, en la misma memoria, hay una clave. Escribe la función de manera que un índice malo no pueda alcanzar la clave ni por adelantado. Explica qué has elegido, qué cuesta y cómo comprobarías que el compilador no te lo ha deshecho.
+
+<Pista>
+
+Separa dos preguntas: qué contesta la función cuando el índice es malo y qué dirección se lee mientras no se sabe que lo es.
+
+</Pista>
+
+<Solucion>
+
+La comprobación se queda, porque es la que da la respuesta correcta. Lo que se añade es que la dirección dependa de la comprobación por un camino que no se adivine:
+
+```c
+const char *mensaje(size_t x) {
+    if (x >= 200) return nullptr;
+    x &= mascara(x, 200);       // la de este capítulo
+    return tabla[x];
+}
+```
+
+Si el núcleo se adelanta con un índice malo, la máscara vale cero y se lee el primer mensaje, que es público. Cuesta un par de ciclos por consulta. Una barrera `lfence` también valdría y es más fácil de revisar, y para una función que se llama una vez por petición de red los veinte ciclos no se notan. Dentro de un bucle que recorre la tabla entera, elegiría la máscara.
+
+Otra solución es que la tabla tenga 256 entradas, con las que sobran apuntando a un mensaje vacío, y hacer `x & 255`. Siempre cae dentro, y no hay ninguna condición que adivinar.
+
+Para comprobarlo se mira el ensamblador, con `objdump -d` o con los rayos X de antes. Entre la comparación y la lectura tiene que haber un `sbb` y un `and`, y ningún salto que los rodee. Si la máscara se escribe en C corriente, por ejemplo con `x < 200 ? x : 0`, el compilador puede ver que después del `if` siempre se cumple y quitarla. Tendría razón según las reglas del lenguaje, que no hablan de lo que se ejecuta por adelantado. Por eso la del capítulo está en ensamblador.
+
+También se puede mover la clave a otro proceso. Es la solución más cara de escribir y la única que no depende de acordarse de poner la máscara en cada función.
+
+</Solucion>
+
+</Ejercicio>
+
+## Una memoria que se acuerda
+
+En todo el capítulo hemos usado la caché como si fuera una luz que se enciende al leer. Hemos dicho que guarda líneas, que hay varias, que se llenan y que lo que no cabe se va, y no hemos explicado nada de eso. Una lectura que encuentra su dato allí tarda casi cinco veces menos que una que no. Merece más que un cronómetro. Por qué hace falta y cómo decide qué guarda es el asunto de <C id="cache">El muro de memoria</C>.

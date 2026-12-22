@@ -1,0 +1,14 @@
+{
+  "id": "especulacion-y-spectre/que-dice-linux",
+  "titulo": "Lo que dice Linux de los ataques conocidos y de esta máquina",
+  "archivos": ["mirar.sh"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Leer los archivos de /sys",
+      "orden": "sh mirar.sh",
+      "espera": { "clase": "exito", "salida": { "patron": "^meltdown: .*\\n(.*\\n)*spectre_v1: .*\\nspectre_v2: .*$" } }
+    }
+  ],
+  "determinista": false
+}

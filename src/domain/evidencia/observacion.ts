@@ -322,6 +322,35 @@ function crearPieza(
 /** Cómo se guarda un byte de un texto en el que no ha escrito nadie. */
 const SIN_ESCRIBIR = '__';
 
+/** Cuántos bytes ocupa en UTF-8 la letra que empieza por este. */
+function largoDeLetra(byte: string): number {
+  const primero = Number.parseInt(byte, 16);
+  if (primero >= 0xf0) return 4;
+  if (primero >= 0xe0) return 3;
+  return primero >= 0xc0 ? 2 : 1;
+}
+
+function letraDe(bytes: readonly string[]): string | null {
+  try {
+    return decodeURIComponent(`%${bytes.join('%')}`);
+  } catch {
+    return null;
+  }
+}
+
+/** Lee UTF-8. Un byte que no forma parte de ninguna letra, como el de una cortada, se lee como «\uFFFD». */
+function leerUtf8(bytes: readonly string[]): string {
+  let texto = '';
+  let cual = 0;
+  for (let byte = bytes[cual]; byte !== undefined; byte = bytes[cual]) {
+    const suyos = bytes.slice(cual, cual + largoDeLetra(byte));
+    const letra = letraDe(suyos);
+    texto += letra ?? '\uFFFD';
+    cual += letra === null ? 1 : suyos.length;
+  }
+  return texto;
+}
+
 /** Un texto se lee hasta su cero o hasta el primer byte que nadie ha escrito. */
 function leerTexto({ dato, sinEscribir }: Pieza): { readonly valor: string; readonly bytes: string } {
   const bytes = bytesDe(dato.contenido).map((byte, cual) =>
@@ -329,8 +358,7 @@ function leerTexto({ dato, sinEscribir }: Pieza): { readonly valor: string; read
   );
   const fin = bytes.findIndex((byte) => byte === '00' || byte === SIN_ESCRIBIR);
   const escritos = fin === -1 ? bytes : bytes.slice(0, fin);
-  const letras = new TextDecoder().decode(Uint8Array.from(escritos, (byte) => Number.parseInt(byte, 16)));
-  return { valor: JSON.stringify(letras), bytes: bytes.join('') };
+  return { valor: JSON.stringify(leerUtf8(escritos)), bytes: bytes.join('') };
 }
 
 function* todas(piezas: readonly Pieza[]): Generator<Pieza> {

@@ -341,6 +341,19 @@ describe('un array de char es un texto', () => {
     expect(texto).toMatchObject({ valor: '"ho"', representacion: '686f________' });
   });
 
+  it.each([
+    ['letras de uno, dos, tres y cuatro bytes', '61c3b1e282acf09f8eb500', 'añ€🎵'],
+    ['una letra cortada por la mitad', '61c300', 'a\uFFFD'],
+    ['una letra cortada con otra detrás', 'e2826100', '\uFFFD\uFFFDa'],
+    ['bytes que no son UTF-8', '61ff80c0af6200', 'a\uFFFD\uFFFD\uFFFD\uFFFDb'],
+  ])('%s', (_caso, contenido, esperado) => {
+    const bytes = contenido.length / 2;
+    const [texto] = datosDeMain(
+      observar(instante([variable({ tipo: 'char [n]', bytes, valor: '', contenido, texto: true })])),
+    );
+    expect(texto?.valor).toBe(JSON.stringify(esperado));
+  });
+
   it('está sin inicializar si nadie ha escrito ningún byte', () => {
     const [texto] = datosDeMain(
       observar(instante([saludo('686f6c610000')])),

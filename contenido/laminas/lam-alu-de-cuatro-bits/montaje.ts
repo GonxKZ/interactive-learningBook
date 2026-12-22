@@ -116,8 +116,11 @@ const SUELO = 0.5;
 const CABLE = 1.25;
 const PUENTE = 3.1;
 /** Por encima de los demás puentes: `b` rodea su XOR sin taparla ni tocar el hilo del código. */
-const ALTO = 4;
-const CODIGO_A_LAS_XOR = -9.7;
+const ALTO = 3.6;
+const CODIGO_A_LAS_XOR = -9.2;
+/** Los tres hilos que cruzan por encima de las cajas pasan por donde no tapan ni el nombre ni el valor. */
+const ACARREO = 0.45;
+const CODIGO_A_ELEGIR = { op0: 10.2, op1: 10.9 } as const;
 const ANCHO = 12.6;
 const DERECHA = 17;
 /** Dónde está cada fila, del fondo hacia quien mira. */
@@ -222,8 +225,8 @@ function columna(lugar: number, ve: Columna, { op0, op1 }: { readonly op0: Bit; 
     ),
     ...hilo('a-a-y', porEncima([deA, -5.2], [x + 1, -2.7]), ve.a, de('', HILOS)),
     ...hilo('a-a-o', porEncima([deA, -5.2], [x + 4, -2.7]), ve.a, de('', HILOS)),
-    ...hilo('b-a-y', rodeando([deB, -10.6], x + 3.9, [x + 2.2, -2.7]), ve.b, de('', HILOS)),
-    ...hilo('b-a-o', rodeando([deB, -10.6], x + 4.9, [x + 5.2, -2.7]), ve.b, de('', HILOS)),
+    ...hilo('b-a-y', rodeando([deB, -9.9], x + 3.9, [x + 2.2, -2.7]), ve.b, de('', HILOS)),
+    ...hilo('b-a-o', rodeando([deB, -9.9], x + 4.9, [x + 5.2, -2.7]), ve.b, de('', HILOS)),
     ...hilo('suma-a-elige', alRas([x - 2.8, 1.7], [x - 2.2, 6]), ve.suma, de('sumador', HILOS)),
     ...hilo('y-a-elige', alRas([x + 1.6, 1.7], [x + 0.6, 6]), ve.y, de('hace-y', HILOS)),
     ...hilo('o-a-elige', alRas([x + 4.6, 1.7], [x + 2.6, 6]), ve.o, de('hace-o', HILOS)),
@@ -241,7 +244,7 @@ function columna(lugar: number, ve: Columna, { op0, op1 }: { readonly op0: Bit; 
     ...cable(
       `op0-a-elige-${lugar}`,
       [
-        [x + 2.4, PUENTE, 9.6],
+        [x + 2.4, PUENTE, CODIGO_A_ELEGIR.op0],
         [x + 2.4, CABLE, 9],
       ],
       op0,
@@ -250,7 +253,7 @@ function columna(lugar: number, ve: Columna, { op0, op1 }: { readonly op0: Bit; 
     ...cable(
       `op1-a-elige-${lugar}`,
       [
-        [x - 2.4, PUENTE, 10.3],
+        [x - 2.4, PUENTE, CODIGO_A_ELEGIR.op1],
         [x - 2.4, CABLE, 9],
       ],
       op1,
@@ -284,8 +287,18 @@ function codigo({ op1, op0 }: { readonly op1: Bit; readonly op0: Bit }): readonl
       op0,
       DEL_CODIGO,
     ),
-    ...cable('op0-sale', [[CODIGO_EN - 1.7, CABLE, 4.6], ...altos(9.6, IZQUIERDA + 2.4)], op0, DEL_CODIGO),
-    ...cable('op1-sale', [[CODIGO_EN - 1.7, CABLE, 10.3], ...altos(10.3, IZQUIERDA - 2.4)], op1, DEL_CODIGO),
+    ...cable(
+      'op0-sale',
+      [[CODIGO_EN - 1.7, CABLE, 4.6], ...altos(CODIGO_A_ELEGIR.op0, IZQUIERDA + 2.4)],
+      op0,
+      DEL_CODIGO,
+    ),
+    ...cable(
+      'op1-sale',
+      [[CODIGO_EN - 1.7, CABLE, 10.3], ...altos(CODIGO_A_ELEGIR.op1, IZQUIERDA - 2.4)],
+      op1,
+      DEL_CODIGO,
+    ),
     ...cable(
       'op0-entra-de-acarreo',
       [
@@ -305,7 +318,7 @@ function acarreos(columnas: readonly Columna[]): readonly Solido[] {
   return columnas.slice(0, -1).flatMap(({ sale }, lugar) => {
     const desde = DERECHA - ANCHO * lugar - 5.1;
     const hasta = DERECHA - ANCHO * (lugar + 1) - 0.5;
-    return cable(`acarreo-${lugar}`, porEncima([desde, -0.5], [hasta, -0.5]), sale, {
+    return cable(`acarreo-${lugar}`, porEncima([desde, ACARREO], [hasta, ACARREO]), sale, {
       pieza: `cifra-${lugar}/sumador`,
       ...HILOS,
     });
@@ -338,7 +351,7 @@ function banderas(ve: ReturnType<typeof alu>): readonly Solido[] {
     ...cable(
       'entra-al-aviso',
       [
-        [IZQUIERDA - 0.5, PUENTE, -0.5],
+        [IZQUIERDA - 0.5, PUENTE, ACARREO],
         [IZQUIERDA - 0.5, PUENTE, 2.6],
         [BANDERAS_EN + 3.5, PUENTE, 2.6],
         [BANDERAS_EN + 3.5, CABLE, 0.6],
@@ -367,9 +380,9 @@ export function montaje(estado: Estado): Montaje {
   const ve = seVe(estado);
   return {
     metros: 0.004,
-    pose: { mira: [-2, 1, 0], distancia: 92, grados: -16, altura: 52 },
+    pose: { mira: [-1.6, 1, 0.2], distancia: 125, grados: -16, altura: 52 },
     solidos: [
-      { id: 'cartulina', forma: 'caja', en: [-3, -0.4, 0.8], mide: [72, 0.4, 37], material: 'papel' },
+      { id: 'cartulina', forma: 'caja', en: [-2.4, -0.4, 0.8], mide: [68, 0.4, 35], material: 'papel' },
       ...ve.columnas.flatMap((una, lugar) => columna(lugar, una, ve)),
       ...codigo(ve),
       ...acarreos(ve.columnas),

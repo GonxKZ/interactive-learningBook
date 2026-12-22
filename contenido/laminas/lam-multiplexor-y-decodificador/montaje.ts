@@ -285,7 +285,7 @@ function elDecodificador({ decodificador: { antes, ahora, frente } }: Estado): r
 export function montaje(estado: Estado): Montaje {
   return {
     metros: 0.004,
-    pose: { mira: [0, 1, 0], distancia: 88, grados: -18, altura: 50 },
+    pose: { mira: [0, 1, 0], distancia: 120, grados: -18, altura: 50 },
     solidos: [...elMultiplexor(estado), ...elDecodificador(estado)],
   };
 }

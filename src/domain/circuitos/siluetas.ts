@@ -92,8 +92,8 @@ export function caja(
     material: 'papel',
     luz: vale === 1 ? 1 : 0,
     impresos: [
-      { texto: rotulo, en: [0, -fondo * 0.22], cuerpo: Math.min(1, (ancho * 1.5) / rotulo.length) },
-      { texto: String(vale), en: [0, fondo * 0.24], cuerpo: 1.1, tinta: 'acento', letra: 'codigo' },
+      { texto: rotulo, en: [0, -fondo * 0.22], cuerpo: Math.min(1.25, (ancho * 1.5) / rotulo.length) },
+      { texto: String(vale), en: [0, fondo * 0.24], cuerpo: 1.4, tinta: 'acento', letra: 'codigo' },
     ],
   };
 }

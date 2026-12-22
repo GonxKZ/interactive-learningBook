@@ -125,7 +125,7 @@ describe('multiplicar en dos mitades', () => {
     });
   });
 
-  it('con 32 bits, 65.536 × 65.536 deja cero abajo y un uno arriba', () => {
+  it('con 32 bits, 65 536 × 65 536 deja cero abajo y un uno arriba', () => {
     expect(ejecutar('mul', 32, 65_536n, 65_536n, APAGADAS)).toMatchObject({ resultado: 0n, alto: 1n });
     expect(ejecutar('imul', 32, 65_536n, 65_536n, APAGADAS)).toMatchObject({
       resultado: 0n,

@@ -6,8 +6,8 @@
  * sin redondear, `racional.ts`.
  */
 import type { Motor, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
-import { patronDeTexto, redondear } from '../comun/flotante.ts';
-import { piezasCambiadas } from '../comun/piezas.ts';
+import { compararFlotantes, patronDeTexto, redondear, type FormatoFlotante } from '../comun/flotante.ts';
+import { anotarPiezas } from '../comun/piezas.ts';
 import type {
   AccionDeFlotante,
   ConfiguracionDeFlotante,
@@ -15,16 +15,19 @@ import type {
   EstadoDeFlotante,
   SucesoDeFlotante,
 } from './estado.ts';
-import { eligeUnVecino, examinar, raices, reglaDe } from './piezas.ts';
+import { examinar, raices } from './piezas.ts';
 import {
   avanzar,
   bitsDe,
   censoHasta,
   empezar,
   formatoDe,
+  huecoDe,
+  mirarCuenta,
   recorrido,
   variable,
   type Avance,
+  type Hueco,
 } from './programa.ts';
 import { describir, enHexadecimal, narrar } from './textos.ts';
 
@@ -152,18 +155,16 @@ function actuar(estado: EstadoDeFlotante, accion: AccionDeFlotante): Paso {
   }
 }
 
-/** Apunta en el último suceso las piezas que han cambiado, para que cada una pueda decir qué paso la dejó así. */
-function reducir(antes: EstadoDeFlotante, accion: AccionDeFlotante): Paso {
-  const { estado, sucesos } = actuar(antes, accion);
-  if (estado === antes) return { estado, sucesos };
-  const piezas = piezasCambiadas(antes, estado, raices, examinar);
-  return {
-    estado,
-    sucesos: sucesos.map((suceso, indice) =>
-      indice === sucesos.length - 1 && piezas.length > 0 ? { ...suceso, piezas } : suceso,
-    ),
-  };
+/** El número que acaba de guardar una cuenta, con el hueco en el que cayó; `null` si no viene de ahí. */
+function recienGuardado(estado: EstadoDeFlotante): { readonly patron: bigint; readonly hueco: Hueco } | null {
+  const [mirada, hueco] = [mirarCuenta(estado), huecoDe(estado)];
+  if (mirada === null || hueco === null || estado.cuenta?.linea !== estado.linea - 1) return null;
+  return { patron: bitsDe(estado, mirada.linea.en), hueco };
 }
+
+/** Dos patrones que se escriben igual o que valen lo mismo, como 0 y −0. */
+const sonElMismo = (f: FormatoFlotante, a: bigint, b: bigint): boolean =>
+  a === b || compararFlotantes(f, a, b) === 'igual';
 
 export const motorDeFlotante: Motor<
   ConfiguracionDeFlotante,
@@ -173,7 +174,7 @@ export const motorDeFlotante: Motor<
 > = {
   id: 'lab01/coma-flotante',
   iniciar: empezar,
-  reducir,
+  reducir: (antes, accion) => anotarPiezas(antes, actuar(antes, accion), raices, examinar),
   siguiente: ({ linea, lineas }) => (linea < lineas.length ? { tipo: 'paso' } : null),
   describir,
   narrar,
@@ -181,15 +182,22 @@ export const motorDeFlotante: Motor<
   examinar,
   invariantes: [
     {
-      nombre: 'el resultado es siempre una de las dos marcas entre las que cae el exacto',
-      seCumple: eligeUnVecino,
+      nombre: 'lo que se guarda es una de las dos marcas entre las que cae el resultado exacto',
+      seCumple: (estado) => {
+        const recien = recienGuardado(estado);
+        if (recien === null) return true;
+        const { patron, hueco } = recien;
+        return [hueco.abajo, hueco.arriba].some((marca) => sonElMismo(formatoDe(estado), patron, marca));
+      },
     },
     {
-      nombre: 'el camino del circuito llega al mismo número que redondear la fracción exacta',
+      nombre: 'el camino del circuito guarda lo mismo que redondear la fracción exacta',
       seCumple: (estado) => {
-        const regla = reglaDe(estado);
-        if (regla === null || regla.elegido === null || regla.exacto.num === 0n) return true;
-        return regla.elegido === redondear(formatoDe(estado), regla.exacto, estado.modo, estado.subnormales);
+        const recien = recienGuardado(estado);
+        if (recien === null) return true;
+        const f = formatoDe(estado);
+        const { exacto } = recien.hueco;
+        return sonElMismo(f, recien.patron, redondear(f, exacto, estado.modo, estado.subnormales));
       },
     },
     {

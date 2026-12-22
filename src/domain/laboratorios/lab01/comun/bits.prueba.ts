@@ -76,14 +76,17 @@ describe('cómo se escriben', () => {
     expect(hexadecimal(1n, 64)).toBe('0x0000 0000 0000 0001');
   });
 
-  it('en decimal, con punto para los millares y el signo menos de verdad', () => {
+  it('en decimal, con espacio fino desde cinco cifras y el signo menos de verdad', () => {
     expect(decimal(0n)).toBe('0');
     expect(decimal(127n)).toBe('127');
-    expect(decimal(1024n)).toBe('1.024');
-    expect(decimal(65_536n)).toBe('65.536');
-    expect(decimal(2_147_483_648n)).toBe('2.147.483.648');
+    expect(decimal(1024n)).toBe('1024');
+    expect(decimal(9999n)).toBe('9999');
+    expect(decimal(10_000n)).toBe('10\u202F000');
+    expect(decimal(65_536n)).toBe('65\u202F536');
+    expect(decimal(2_147_483_648n)).toBe('2\u202F147\u202F483\u202F648');
     expect(decimal(-5n)).toBe('−5');
-    expect(decimal(-2_147_483_648n)).toBe('−2.147.483.648');
+    expect(decimal(-2_147_483_648n)).toBe('−2\u202F147\u202F483\u202F648');
+    expect(decimal(-4096n)).toBe('−4096');
   });
 });
 
@@ -104,11 +107,35 @@ describe('leer lo que escribe el lector', () => {
     expect(leerLiteral('0b1111 1011')).toBe(251n);
     expect(leerLiteral('0xFFFF FFFF')).toBe(4_294_967_295n);
     expect(leerLiteral('2.147.483.648')).toBe(2_147_483_648n);
+    expect(leerLiteral('2 147 483 648')).toBe(2_147_483_648n);
+    expect(leerLiteral('2\u202F147\u202F483\u202F648')).toBe(2_147_483_648n);
+    expect(leerLiteral('−65\u00A0536')).toBe(-65_536n);
     expect(leerLiteral('1_000')).toBe(1000n);
   });
 
   it('rechaza lo que no es un entero', () => {
-    for (const texto of ['', ' ', 'hola', '1,5', '0x', '0b2', '--1', '12a', '0xG', '.5', '5.', '1..2']) {
+    for (const texto of [
+      '',
+      ' ',
+      'hola',
+      '1,5',
+      '0x',
+      '0b2',
+      '--1',
+      '12a',
+      '0xG',
+      '.5',
+      '5.',
+      '1..2',
+      '1234.567',
+      '1.234 567',
+      '12 34',
+      '1.000x',
+      'x0x1',
+      '0x7F y',
+      'x0b1',
+      '0b1 y',
+    ]) {
       expect(leerLiteral(texto), texto).toBeNull();
     }
   });

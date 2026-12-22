@@ -57,11 +57,11 @@ Dentro de una columna hay otra lámina. Al abrirla se despliega una tira con las
 
 El disco mide 100 unidades de diámetro y 1,2 de grueso, y cada corona, 0,6. Las fichas son de 9 × 11 × 0,8. Con 16 bits o más no caben las marcas: el disco conserva los dos cortes y los cuartos, y una lupa de cartulina junto a la aguja enseña las cinco marcas vecinas con sus dos números. El ángulo de la aguja es siempre el exacto.
 
-A 1.440 px el libro se ve a doble página y la figura ocupa las dos, 1.120 px. El lomo cae entre la cuenta y el disco. El disco tiene 520 px, con 6,4 px entre marca y marca y número en las múltiplos de 16. Las fichas miden 44 × 52 px, ocho por fila. Los rótulos van a la derecha del disco.
+A 1440 px el libro se ve a doble página y la figura ocupa las dos, 1120 px. El lomo cae entre la cuenta y el disco. El disco tiene 520 px, con 6,4 px entre marca y marca y número en las múltiplos de 16. Las fichas miden 44 × 52 px, ocho por fila. Los rótulos van a la derecha del disco.
 
 A 320 px hay una sola página. El disco tiene 288 px y va arriba. Se graban las marcas pares y llevan número las múltiplos de 32. Las fichas van debajo, de 34 × 42 px, ocho por fila (272 px en total). Los números de más de 8 bits se parten en filas de ocho, con el peso del primer bit a la izquierda. En el despiece los pisos se separan en vertical y se enseña un solo rótulo cada vez, debajo del dibujo.
 
-Al comparar, a 1.440 px hay dos discos de 400 px. A 320 px hay un disco con dos agujas, una maciza y otra calada, y las dos cuentas una debajo de otra.
+Al comparar, a 1440 px hay dos discos de 400 px. A 320 px hay un disco con dos agujas, una maciza y otra calada, y las dos cuentas una debajo de otra.
 
 ## Tocar
 

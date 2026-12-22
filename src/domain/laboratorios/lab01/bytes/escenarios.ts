@@ -125,7 +125,7 @@ const elPaqueteQueLlegoAlReves: EscenarioDeBytes = {
     pregunta: '¿A qué puerto llega cada paquete?',
     opciones: [
       'Al 80 los dos',
-      'Al 20.480 el primero y al 80 el segundo',
+      'Al 20\u202F480 el primero y al 80 el segundo',
       'Al 8 el primero y al 80 el segundo',
     ],
     segun: 'las-dos-historias',

@@ -73,9 +73,9 @@ describe('el motor de la mesa `enteros`', () => {
       { tipo: 'completar' },
     );
     expect(trasInvertir.banderas).toEqual(trasSumar.banderas);
-    expect(hacer(trasSumar, { tipo: 'alternar-bit', operando: 'a', posicion: 0 }).banderas).toEqual(
-      trasSumar.banderas,
-    );
+    const conOtroBit = hacer(trasSumar, { tipo: 'alternar-bit', operando: 'a', posicion: 0 });
+    expect(conOtroBit.a).toBe(0xfen);
+    expect(conOtroBit.banderas).toEqual(trasSumar.banderas);
   });
 
   it('volver a empezar deja la cuenta como estaba, también las banderas', () => {
@@ -86,6 +86,7 @@ describe('el motor de la mesa `enteros`', () => {
   it('cambiar el tipo de C no mueve la cuenta, y cambia lo que dice C', () => {
     const a = terminar(con('cmp', 0xffff_ffffn, 0n, 32));
     const b = hacer(a, { tipo: 'cambiar-signo', operando: 'b', signo: 'sin-signo' });
+    expect([b.signoA, b.signoB]).toEqual(['con-signo', 'sin-signo']);
     expect(b.final).toBe(a.final);
     expect(b.banderas).toBe(a.banderas);
     expect([a.veredicto.valor, b.veredicto.valor]).toEqual([1n, 0n]);
@@ -112,10 +113,15 @@ describe('el motor de la mesa `enteros`', () => {
       expect(narracion(estado, accion)).toContain(motivo);
     }
     const acabada = hacer(estado, { tipo: 'completar' });
-    for (const accion of [{ tipo: 'paso' }, { tipo: 'completar' }] as const) {
+    const terminadas: readonly [AccionDeEnteros, string][] = [
+      [{ tipo: 'paso' }, 'La cuenta ya ha terminado. Cambia un bit o elige otra operación para hacer otra.'],
+      [{ tipo: 'completar' }, 'La cuenta ya ha terminado: no quedan pasos.'],
+    ];
+    for (const [accion, motivo] of terminadas) {
       expect(motor.reducir(acabada, accion).estado).toBe(acabada);
-      expect(narracion(acabada, accion)).toContain('ya ha terminado');
+      expect(narracion(acabada, accion)).toBe(motivo);
     }
+    expect(motor.describir({ tipo: 'paso' }, acabada)).toBe('Seguir con una cuenta que ya ha terminado');
   });
 
   it('avisa si el número escrito no cabe, y acepta tanto 255 como −128 en 8 bits', () => {
@@ -128,6 +134,43 @@ describe('el motor de la mesa `enteros`', () => {
     expect(narracion(estado, escribir('255'))).toBe('B es `0xFF` y vale 255 sin signo y −1 con signo.');
     expect(narracion(estado, escribir('-128'))).toBe('B es `0x80` y vale 128 sin signo y −128 con signo.');
     expect(narracion(estado, escribir('-129'))).toContain('no cabe');
+  });
+
+  it('solo NEG, NOT y las que ensanchan o recortan operan con un único número', () => {
+    const conUno = OPERACIONES_DE_ENTEROS.filter(
+      (operacion) => !motor.piezas(motor.iniciar(con(operacion, 1n, 1n, 16))).includes('operando-b'),
+    );
+    expect([...conUno].sort()).toEqual(['movsx', 'movzx', 'neg', 'not', 'truncar']);
+  });
+
+  it('cuenta por qué se queda sin moverse: seis bits de la cuenta con 64 y cinco con los demás', () => {
+    const paso: AccionDeEnteros = { tipo: 'paso' };
+    const texto = (anchura: AnchuraC, b: bigint): string =>
+      narracion(motor.iniciar(con('shl', 1n, b, anchura)), paso);
+    expect(texto(64, 64n)).toContain('los seis bits de abajo de B, así que no se mueve nada');
+    expect(texto(32, 32n)).toContain('los cinco bits de abajo de B, así que no se mueve nada');
+  });
+
+  it('dice antes de darlo qué paso toca al dividir y al desplazar', () => {
+    const toca = (operacion: OperacionDeEnteros, a: bigint, b: bigint): string =>
+      motor.describir({ tipo: 'paso' }, motor.iniciar(con(operacion, a, b)));
+    expect(toca('idiv', 5n, 0n)).toBe('Dividir entre cero');
+    expect(toca('idiv', 0xf9n, 2n)).toBe('Quitar los signos antes de dividir');
+    expect(toca('idiv', 0n, 5n)).toBe('Bajar el bit 7 de A');
+    expect(toca('shl', 1n, 0n)).toBe('Desplazar cero posiciones');
+  });
+
+  it('sumar cero con cero no es negativo', () => {
+    const contar = (operacion: OperacionDeEnteros, a: bigint, b: bigint): string =>
+      narracion(motor.iniciar(con(operacion, a, b)), { tipo: 'completar' });
+    expect(contar('add', 0n, 0n)).toContain('porque sin signo la cuenta es 0, que cabe');
+    expect(contar('sub', 0n, 1n)).toContain('porque sin signo el resultado sería negativo');
+  });
+
+  it('quita los acentos graves de lo que se escribe, también en medio', () => {
+    const estado = motor.iniciar(con('add', 1n, 1n));
+    const escribir: AccionDeEnteros = { tipo: 'escribir', operando: 'a', texto: ' `1`2` ' };
+    expect(motor.describir(escribir, estado)).toBe('Escribir `12` en A');
   });
 
   it('quien opera con un solo número no tiene operando B', () => {

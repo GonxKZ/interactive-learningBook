@@ -6,7 +6,7 @@
  * la anatomía y las narraciones en las cuatro mesas del laboratorio 1.
  */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
-import { haCambiado, type PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import { haCambiado, type PiezaViva, type Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
 
 function recolectar<Estado>(
   estado: Estado,
@@ -38,4 +38,20 @@ export function piezasCambiadas<Estado>(
     if (haCambiado(mapaAntes.get(id) ?? null, mapaDespues.get(id) ?? null)) cambiadas.push(id);
   }
   return cambiadas;
+}
+
+/** Apunta en el último suceso las piezas que han cambiado, para que cada una pueda decir qué paso la dejó así. */
+export function anotarPiezas<Estado, Suceso extends object>(
+  antes: Estado,
+  { estado, sucesos }: Transicion<Estado, Suceso>,
+  raices: (estado: Estado) => readonly IdPieza[],
+  examinar: (estado: Estado, id: IdPieza) => PiezaViva | null,
+): Transicion<Estado, Suceso & { readonly piezas?: readonly IdPieza[] }> {
+  const piezas = piezasCambiadas(antes, estado, raices, examinar);
+  if (piezas.length === 0) return { estado, sucesos };
+  const ultimo = sucesos.length - 1;
+  return {
+    estado,
+    sucesos: sucesos.map((suceso, indice) => (indice === ultimo ? { ...suceso, piezas } : suceso)),
+  };
 }

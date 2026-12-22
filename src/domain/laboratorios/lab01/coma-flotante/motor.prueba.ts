@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { guionDeLaMesa } from '../comun/_pruebas/guion.ts';
 import type { Operacion } from '../comun/camino.ts';
-import { MODOS, NOMBRES_DE_FORMATO, type NombreDeFormato } from '../comun/flotante.ts';
+import {
+  FORMATOS,
+  MODOS,
+  NOMBRES_DE_FORMATO,
+  patronDeTexto,
+  type NombreDeFormato,
+} from '../comun/flotante.ts';
 import type { AccionDeFlotante, ConfiguracionDeFlotante, EstadoDeFlotante, Linea } from './estado.ts';
 import { mesaDeFlotante } from './mesa.ts';
 import { motorDeFlotante as motor } from './motor.ts';
 import { lugarEnElHueco } from './piezas.ts';
-import { bitsDe } from './programa.ts';
+import { avanzar, bitsDe } from './programa.ts';
 
 const cuenta = (operacion: Operacion, en = 's', a = 'a', b = 'b'): Linea => ({
   clase: 'cuenta',
@@ -160,10 +166,10 @@ describe('la regla con los números que existen', () => {
     expect(visto).toEqual([
       `${sin} | ${sin} | ${sin}`,
       `${sin} | ${sin} | ${sin}`,
-      `0,3 | 0,30000003 | ${sin}`,
-      `0,3 | 0,30000003 | ${sin}`,
-      `0,3 | 0,30000003 | ${sin}`,
-      '0,3 | 0,30000003 | 0,3',
+      `0,29999998 | 0,3 | ${sin}`,
+      `0,29999998 | 0,3 | ${sin}`,
+      `0,29999998 | 0,3 | ${sin}`,
+      '0,29999998 | 0,3 | 0,3',
     ]);
   });
 
@@ -181,14 +187,14 @@ describe('la regla con los números que existen', () => {
     expect(pieza(estado, 'regla')).toBe('cae justo en 2');
     expect(motor.examinar(estado, 'regla')?.cifras).toEqual([]);
     expect(motor.examinar(acabar(con('16777216', 'sumar', '1')), 'regla')?.cifras).toEqual([
-      { nombre: 'Ancho del hueco', valor: '2' },
+      { nombre: 'Ancho del hueco', valor: '2', categoria: 'norma' },
     ]);
   });
 
   it('sin subnormales, entre el cero y el primer número normal no hay ninguna marca', () => {
     const resta = (a: string, b: string, subnormales: boolean): string =>
       pieza(acabar(con(a, 'restar', b, { subnormales })), 'regla');
-    expect(resta('1.2e-38', '1.18e-38', true)).toBe('cae entre 1,99999 × 10⁻⁴⁰ y 2,00001 × 10⁻⁴⁰');
+    expect(resta('1.2e-38', '1.18e-38', true)).toBe('cae justo en 2 × 10⁻⁴⁰');
     expect(resta('1.2e-38', '1.18e-38', false)).toBe('cae entre 0 y 1,1754944 × 10⁻³⁸');
     expect(resta('1.18e-38', '1.2e-38', false)).toBe('cae entre −1,1754944 × 10⁻³⁸ y −0');
     expect(resta('2.3509887e-38', '1.17549435e-38', false)).toBe('cae justo en 1,1754944 × 10⁻³⁸');
@@ -199,11 +205,11 @@ describe('las piezas', () => {
   it('los bits de cada campo, uno a uno, solo si se mira por dentro', () => {
     const dentro = con('0.1', 'sumar', '0.2');
     expect(pieza(dentro, 'var-a/exponente/bit-23')).toBe('1');
-    expect(pieza(dentro, 'var-a/significando/bit-0')).toBe('1');
-    expect(pieza(dentro, 'var-s/significando/bit-0')).toBe('sin calcular');
+    expect(pieza(dentro, 'var-a/fraccion/bit-0')).toBe('1');
+    expect(pieza(dentro, 'var-s/fraccion/bit-0')).toBe('sin calcular');
     for (const id of [
       'var-a/exponente/bit-22',
-      'var-a/significando/bit-23',
+      'var-a/fraccion/bit-23',
       'var-a/signo/bit-31',
       'var-a/exponente/bit-31',
       'var-a/exponente/bit-023',
@@ -250,7 +256,7 @@ describe('las piezas', () => {
       '1',
       '1',
     ]);
-    expect(pieza(fin, 'censo')).toBe('2.139.095.042 de 4.294.967.296 patrones vistos');
+    expect(pieza(fin, 'censo')).toBe('2\u202F139\u202F095\u202F042 de 4\u202F294\u202F967\u202F296 patrones vistos');
     const vuelta = acabar(
       con('0xFFFFFFFF', 'sumar', '0', { lineas: [{ clase: 'siguiente', en: 'a', veces: 1 }] }),
     );
@@ -271,18 +277,34 @@ describe('los invariantes', () => {
           for (const operacion of ['sumar', 'restar', 'multiplicar', 'dividir'] as const)
             for (const a of numeros)
               for (const b of ['-0', '0.3', '1e-45', '3.4028235e38', '-inf']) {
-                const fin = acabar(con(a, operacion, b, { formato, modo, subnormales, porDentro: false }));
+                // Sin pasar por `reducir`, que además mira qué piezas cambian: son 7200 cuentas.
+                const inicio = con(a, operacion, b, { formato, modo, subnormales, porDentro: false });
+                const fin = avanzar(inicio)?.estado ?? inicio;
                 expect(fallan(fin), `${a} ${operacion} ${b} en ${formato}, ${modo}`).toEqual([]);
               }
   });
 
-  it('avisan si el resultado no es el que toca', () => {
+  it('avisan si se guarda otro número: la otra marca, o una de fuera del hueco', () => {
     const estado = acabar(con('0.1', 'sumar', '0.2'));
-    const { cuenta: viva } = estado;
-    if (viva === null) throw new Error('no hay ninguna cuenta a la vista');
-    expect(fallan(estado)).toEqual([]);
-    const recorre = acabar(con('0', 'sumar', '0', { lineas: [{ clase: 'siguiente', en: 'a', veces: 9 }] }));
-    expect(fallan(recorre)).toEqual([]);
+    const guardando = (texto: string, de = estado): EstadoDeFlotante => ({
+      ...de,
+      variables: de.variables.map((una) =>
+        una.nombre === 's' ? { ...una, patron: patronDeTexto(FORMATOS.binary32, texto) } : una,
+      ),
+    });
+    expect(fallan(guardando('0.3'))).toEqual([]);
+    expect(fallan(guardando('0.29999998'))).toEqual([1]);
+    expect(fallan(guardando('0.5'))).toEqual([0, 1]);
+    // El signo del cero no cuenta, y a medias todavía no se ha guardado nada.
+    expect(fallan(guardando('-0', acabar(con('3', 'restar', '3'))))).toEqual([]);
+    expect(fallan(guardando('0.5', hacer(con('0.1', 'sumar', '0.2'), PASO)))).toEqual([]);
+  });
+
+  it('el recuento solo se mira si el programa recorre los patrones, y entonces cuadra', () => {
+    const recorre = con('0', 'sumar', '0', { lineas: [{ clase: 'siguiente', en: 'a', veces: 9 }] });
+    expect(fallan(acabar(recorre))).toEqual([]);
+    const fuera = { ...recorre, variables: recorre.variables.map((una) => ({ ...una, patron: 1n << 33n })) };
+    expect(fallan(fuera)).toEqual([2]);
   });
 });
 
@@ -348,7 +370,7 @@ describe('lo que se cuenta', () => {
       const mirar = [
         'var-s',
         'var-s/exponente',
-        'var-s/significando',
+        'var-s/fraccion',
         'camino/a',
         'camino/b',
         'camino/exponente',

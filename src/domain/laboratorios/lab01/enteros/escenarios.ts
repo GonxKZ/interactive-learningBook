@@ -201,7 +201,7 @@ const multiplicarSinSitio: EscenarioDeEnteros = {
   prediccion: {
     pregunta: '¿En qué se distinguen los dos productos?',
     opciones: [
-      'En los dos registros: 60.960 y 32 no se parecen en nada',
+      'En los dos registros: 60\u202F960 y 32 no se parecen en nada',
       'Solo en la mitad alta; la baja es la misma',
       'En nada: con los mismos bits sale lo mismo',
     ],
@@ -250,7 +250,7 @@ const menosElMinimo: EscenarioDeEnteros = {
   id: 'menos-el-minimo',
   titulo: 'El número que no tiene opuesto',
   invitacion:
-    'El menor `int` es −2.147.483.648 y no hay ningún +2.147.483.648. Cámbiale el signo. Al lado, lo mismo con el menor `signed char`, −128.',
+    'El menor `int` es −2\u202F147\u202F483\u202F648 y no hay ningún +2\u202F147\u202F483\u202F648. Cámbiale el signo. Al lado, lo mismo con el menor `signed char`, −128.',
   configuracion: conSignos('con-signo', { anchura: 32, operacion: 'neg', a: 0x8000_0000n, b: 0n }),
   comparar: {
     rotulos: ['El menor int', 'El menor signed char'],

@@ -1,10 +1,12 @@
 /** Las piezas de la mesa `coma-flotante`: qué es cada cosa que se ve, cuánto vale y con qué se relaciona. */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
+import type { Cifra } from '#dominio/anatomia/anatomia.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { bitDe, decimal, mascara, potenciaDeDos } from '../comun/bits.ts';
 import { BITS_DE_MAS, type Avisos, type Etapa, type Separado } from '../comun/camino.ts';
 import {
   decodificar,
+  FORMATOS,
   masCorto,
   siguienteEnLaRegla,
   valorDe,
@@ -12,9 +14,9 @@ import {
 } from '../comun/flotante.ts';
 import {
   cientifica,
-  compararRacionales,
   decimalCompleto,
   dividirRacionales,
+  enPocasCifras,
   porPotenciaDeDos,
   restarRacionales,
   type Racional,
@@ -63,6 +65,13 @@ const relacion = (tipo: RelacionViva['tipo'], hacia: IdPieza, explicacion: strin
 
 const SIN_CALCULAR = 'sin calcular';
 
+/** Una cifra de un número. Los formatos de 8 bits y bfloat16 siguen las reglas de la norma, pero no están en ella. */
+const cifra = (f: FormatoFlotante, nombre: string, valor: string): Cifra => ({
+  nombre,
+  valor,
+  categoria: f === FORMATOS.bfloat16 || f === FORMATOS['ocho-bits'] ? 'implementacion' : 'norma',
+});
+
 const hayCuentas = ({ lineas }: EstadoDeFlotante): boolean => lineas.some(({ clase }) => clase === 'cuenta');
 
 export function raices(estado: EstadoDeFlotante): readonly IdPieza[] {
@@ -89,7 +98,7 @@ function programa({ lineas, linea }: EstadoDeFlotante): PiezaViva {
     'Programa',
     actual === undefined ? 'terminado' : `en \`${escribirLinea(actual)}\``,
     'Las líneas se ejecutan de arriba abajo, y cada resultado se redondea antes de usarlo en la siguiente.',
-    { partes: lineas.map((_, numero) => lineaDe(numero)), categoria: 'Código' },
+    { partes: lineas.map((_, numero) => lineaDe(numero)) },
   );
 }
 
@@ -159,13 +168,13 @@ function todasLasCifras(valor: Racional): string {
   return `${cientifica(valor, 20)}… (${cuantas} cifras)`;
 }
 
-const enSeco = (valor: Racional): string => enUnaFrase(valor, 3);
+const enSeco = (valor: Racional): string => enPocasCifras(valor, 3);
 
 function cifrasDeVariable(
   f: FormatoFlotante,
   { escrito, patron, exacto }: VariableViva,
 ): PiezaViva['cifras'] {
-  const escritas = escrito === null ? [] : [{ nombre: 'Se escribió', valor: escrito.replace('.', ',') }];
+  const escritas = escrito === null ? [] : [cifra(f, 'Se escribió', escrito.replace('.', ','))];
   if (patron === null) return escritas;
   const valor = valorDe(f, patron);
   if (valor === null) return escritas;
@@ -174,21 +183,21 @@ function cifrasDeVariable(
   const otro = vecino === null ? null : valorDe(f, vecino);
   return [
     ...escritas,
-    { nombre: 'Se guarda exactamente', valor: todasLasCifras(valor) },
+    cifra(f, 'Se guarda exactamente', todasLasCifras(valor)),
     ...(exacto === null
       ? []
       : [
-          { nombre: 'Sin redondear nunca', valor: enSeco(exacto) },
-          { nombre: 'Error acumulado', valor: enSeco(restarRacionales(valor, exacto)) },
+          cifra(f, 'Sin redondear nunca', enSeco(exacto)),
+          cifra(f, 'Error acumulado', enSeco(restarRacionales(valor, exacto))),
         ]),
     ...(suyo === null || otro === null
       ? []
-      : [{ nombre: 'Hasta el siguiente número', valor: enSeco(restarRacionales(otro, suyo)) }]),
+      : [cifra(f, 'Hasta el siguiente número', enSeco(restarRacionales(otro, suyo)))]),
   ];
 }
 
-type Campo = 'signo' | 'exponente' | 'significando';
-const CAMPOS: readonly Campo[] = ['signo', 'exponente', 'significando'];
+type Campo = 'signo' | 'exponente' | 'fraccion';
+const CAMPOS: readonly Campo[] = ['signo', 'exponente', 'fraccion'];
 
 /** Qué bits son de cada campo: desde el más bajo, y cuántos. */
 function lugarDe(
@@ -201,13 +210,13 @@ function lugarDe(
 
 function examinarVariable(estado: EstadoDeFlotante, id: IdPieza): PiezaViva | null {
   const [, nombre = '', campo, posicion] =
-    /^var-([a-z0-9]+)(?:\/(signo|exponente|significando)(?:\/bit-(0|[1-9]\d?))?)?$/u.exec(id) ?? [];
+    /^var-([a-z0-9]+)(?:\/(signo|exponente|fraccion)(?:\/bit-(0|[1-9]\d?))?)?$/u.exec(id) ?? [];
   const una = variable(estado, nombre);
   if (una === undefined) return null;
   const f = formatoDe(estado);
   const raiz = `var-${nombre}`;
   if (campo === undefined) return laVariable(estado, f, raiz, una);
-  if (campo !== 'signo' && campo !== 'exponente' && campo !== 'significando') return null;
+  if (campo !== 'signo' && campo !== 'exponente' && campo !== 'fraccion') return null;
   const [desde, cuantos] = lugarDe(f, campo);
   const bits = una.patron === null ? null : (una.patron >> BigInt(desde)) & mascara(cuantos);
   if (posicion === undefined) return elCampo(estado, f, `${raiz}/${campo}`, raiz, campo, una.patron, bits);
@@ -229,7 +238,6 @@ function laVariable(estado: EstadoDeFlotante, f: FormatoFlotante, id: IdPieza, u
     {
       partes: CAMPOS.map((campo) => `${id}/${campo}`),
       cifras: cifrasDeVariable(f, una) ?? [],
-      categoria: 'Memoria',
       relaciones: estado.lineas.flatMap((linea, numero) =>
         (linea.clase === 'cuenta' || linea.clase === 'compara') && (linea.a === nombre || linea.b === nombre)
           ? [relacion('alimenta', lineaDe(numero), `La línea \`${escribirLinea(linea)}\` la usa.`)]
@@ -277,22 +285,22 @@ function elCampo(
         'Exponente',
         escritos,
         suyo === null
-          ? 'Dice en qué potencia de dos está el número.'
+          ? 'Dice en qué ventana, entre dos potencias de dos, está el número.'
           : explicarExponente(f, suyo.clase, suyo.escrito, suyo.exponente),
         { partes, termino: 'exponente-sesgado' },
       );
     }
-    case 'significando': {
+    case 'fraccion': {
       const suyo = patron === null ? null : decodificar(f, patron);
       const conUno = suyo?.clase === 'normal';
       return pieza(
         id,
         padre,
-        'Significando',
+        'Fracción',
         escritos,
         suyo === null || suyo.clase === 'infinito' || suyo.clase === 'nan'
-          ? 'Las cifras del número, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.'
-          : `Las cifras del número. Con ${conUno ? 'el 1 que no se guarda' : 'un 0 delante, porque no es normal'}, se lee ${enBinario(suyo.significando, f.bitsFraccion)} en binario.`,
+          ? 'Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.'
+          : `Las cifras de detrás de la coma. Con ${conUno ? 'el 1 que no se guarda' : 'un 0 delante, porque no es normal'} forman el significando, que es ${enBinario(suyo.significando, f.bitsFraccion)} en binario.`,
         { partes, termino: 'significando' },
       );
     }
@@ -311,7 +319,7 @@ function elBit(
   f: FormatoFlotante,
   id: IdPieza,
   padre: IdPieza,
-  campo: 'exponente' | 'significando',
+  campo: 'exponente' | 'fraccion',
   posicion: number,
   patron: bigint | null,
 ): PiezaViva {
@@ -363,7 +371,7 @@ function camino(mirada: CuentaMirada | null): PiezaViva {
       ? 'sin empezar'
       : `\`${escribirLinea(mirada.linea)}\`: ${TITULOS[ultima.etapa]}`,
     'Lo que hace el circuito: separar los campos, alinear, operar con enteros, normalizar, redondear y juntar.',
-    { partes: PARTES_DEL_CAMINO, categoria: 'Unidad de coma flotante' },
+    { partes: PARTES_DEL_CAMINO, categoria: 'ilustracion' },
   );
 }
 
@@ -521,11 +529,10 @@ function laRegla(estado: EstadoDeFlotante): PiezaViva {
   const f = formatoDe(estado);
   const partes = ['regla/abajo', 'regla/exacto', 'regla/arriba', 'regla/elegido'];
   const explicacion =
-    'Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada potencia de dos.';
+    'Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.';
   if (regla === null)
     return pieza('regla', null, 'Regla', SIN_CALCULAR, explicacion, {
       partes,
-      categoria: 'Números que existen',
     });
   const [abajo, arriba] = [valorDe(f, regla.abajo), valorDe(f, regla.arriba)];
   const justo = regla.abajo === regla.arriba;
@@ -539,11 +546,10 @@ function laRegla(estado: EstadoDeFlotante): PiezaViva {
     explicacion,
     {
       partes,
-      categoria: 'Números que existen',
       cifras:
         justo || abajo === null || arriba === null
           ? []
-          : [{ nombre: 'Ancho del hueco', valor: enSeco(restarRacionales(arriba, abajo)) }],
+          : [cifra(f, 'Ancho del hueco', enSeco(restarRacionales(arriba, abajo)))],
     },
   );
 }
@@ -590,7 +596,7 @@ function enLaRegla(estado: EstadoDeFlotante, id: IdPieza): PiezaViva | null {
         'Número que se queda',
         patron,
         `Se redondea ${NOMBRES_DE_MODO[estado.modo]}. Lo que se pierde en esta cuenta es la distancia hasta el exacto.`,
-        error === null ? {} : { cifras: [{ nombre: 'Se ha movido', valor: enSeco(error) }] },
+        error === null ? {} : { cifras: [cifra(f, 'Se ha movido', enSeco(error))] },
       );
     }
     default:
@@ -645,8 +651,8 @@ function avisos({ avisos: suyos }: EstadoDeFlotante): PiezaViva {
     null,
     'Avisos',
     encendidos.length === 0 ? 'ninguno' : encendidos.join(', '),
-    'El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga, y casi nadie los mira.',
-    { partes: AVISOS.map(([id]) => id), categoria: 'Registro MXCSR' },
+    'El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.',
+    { partes: AVISOS.map(([id]) => id), categoria: 'norma' },
   );
 }
 
@@ -654,11 +660,11 @@ const ZONAS_CON_NOMBRE: Readonly<Record<Zona, readonly [string, string]>> = {
   cero: ['Cero', 'Todos los bits a 0. El otro cero, −0, está entre los negativos.'],
   'entre-cero-y-uno': [
     'Entre 0 y 1',
-    'Todas las potencias de dos con exponente negativo, y los subnormales.',
+    'Todas las ventanas de exponente negativo, y los subnormales.',
   ],
   'de-uno-a-dos': [
     'Desde 1 hasta 2',
-    'Una sola potencia de dos. En cada una hay los mismos números: tantos como fracciones distintas.',
+    'Una sola ventana. En cada una hay los mismos números: tantos como fracciones distintas.',
   ],
   'desde-dos': ['Desde 2', 'Hasta el mayor número, cada vez más separados.'],
   infinito: ['Infinito', 'Un solo patrón: el exponente a unos y la fracción a cero.'],
@@ -674,7 +680,7 @@ function censo(estado: EstadoDeFlotante, hasta: bigint): PiezaViva {
     'Recuento',
     `${decimal(hasta + 1n)} de ${decimal(1n << BigInt(f.anchura))} patrones vistos`,
     'Cuántos patrones han caído en cada zona de la regla.',
-    { partes: ZONAS.map((zona): IdPieza => `censo/${zona}`), categoria: 'Números que existen' },
+    { partes: ZONAS.map((zona): IdPieza => `censo/${zona}`) },
   );
 }
 
@@ -696,10 +702,10 @@ function formato(estado: EstadoDeFlotante): PiezaViva {
     `1 bit de signo, ${f.bitsExponente} de exponente y ${f.bitsFraccion} de fracción. Con el 1 que no se guarda, ${f.precision} cifras binarias. Se redondea ${NOMBRES_DE_MODO[estado.modo]}${estado.subnormales ? '' : ', con los subnormales apagados'}.`,
     {
       cifras: [
-        ...(mayor === null ? [] : [{ nombre: 'Mayor número', valor: enSeco(mayor) }]),
-        { nombre: 'Menor normal', valor: enSeco(porPotenciaDeDos(1n, f.eMin)) },
-        ...(menor === null ? [] : [{ nombre: 'Menor subnormal', valor: enSeco(menor) }]),
-        { nombre: 'Del 1 al siguiente', valor: enSeco(porPotenciaDeDos(1n, -f.bitsFraccion)) },
+        ...(mayor === null ? [] : [cifra(f, 'Mayor número', enSeco(mayor))]),
+        cifra(f, 'Menor normal', enSeco(porPotenciaDeDos(1n, f.eMin))),
+        ...(menor === null ? [] : [cifra(f, 'Menor subnormal', enSeco(menor))]),
+        cifra(f, 'Del 1 al siguiente', enSeco(porPotenciaDeDos(1n, -f.bitsFraccion))),
       ],
       termino: 'coma-flotante',
     },
@@ -747,17 +753,4 @@ function examinarCamino(mirada: CuentaMirada | null, id: IdPieza): PiezaViva | n
       return cual === undefined ? null : bitDeMas(hechasDe(mirada), cual);
     }
   }
-}
-
-/** Si el número que se ha quedado es uno de los dos vecinos del exacto. */
-export function eligeUnVecino(estado: EstadoDeFlotante): boolean {
-  const regla = reglaDe(estado);
-  if (regla === null || regla.elegido === null) return true;
-  const f = formatoDe(estado);
-  const elegido = valorDe(f, regla.elegido);
-  return [regla.abajo, regla.arriba].some((patron) => {
-    const valor = valorDe(f, patron);
-    if (elegido === null || valor === null) return regla.elegido === patron;
-    return compararRacionales(elegido, valor) === 0;
-  });
 }

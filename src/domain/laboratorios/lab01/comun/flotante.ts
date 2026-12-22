@@ -150,11 +150,12 @@ function exponenteDe({ num, den }: Racional): number {
 }
 
 /**
- * El número del formato que le toca a una fracción distinta de cero. Es la definición de redondear, hecha
- * con una división exacta. `camino.ts` llega al mismo sitio como lo hace un circuito, y las dos cuentas se
+ * El número del formato que le toca a una fracción. Es la definición de redondear, hecha con una división
+ * exacta. Una fracción no distingue 0 de −0, así que del cero sale +0. `camino.ts` llega al mismo sitio como lo hace un circuito, y las dos cuentas se
  * comparan en cada paso.
  */
 export function redondear(f: FormatoFlotante, valor: Racional, modo: Modo, subnormales = true): bigint {
+  if (valor.num === 0n) return 0n;
   const signo = valor.num < 0n ? 1 : 0;
   const { num, den } = valorAbsoluto(valor);
   const suyo = exponenteDe({ num, den });
@@ -298,7 +299,7 @@ function cifrasMasCortas(f: FormatoFlotante, magnitud: bigint): { cifras: bigint
 const diez = (e: number): Racional =>
   e >= 0 ? { num: 10n ** BigInt(e), den: 1n } : { num: 1n, den: 10n ** BigInt(-e) };
 
-/** «0,1», «16.777.216», «5 × 10⁻³²⁴»: el decimal con menos cifras que, al leerlo, vuelve al mismo patrón. */
+/** «0,1», «16 777 216», «5 × 10⁻³²⁴»: el decimal con menos cifras que, al leerlo, vuelve al mismo patrón. */
 export function masCorto(f: FormatoFlotante, patron: bigint): string {
   const { clase, signo } = decodificar(f, patron);
   const menos = signo === 1 ? '−' : '';

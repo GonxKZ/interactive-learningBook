@@ -10,6 +10,12 @@ describe('plegar', () => {
     ['Über', 'uber'],
     ['Façade', 'facade'],
     ['ﬁchero', 'fichero'],
+    ['Weiß', 'weiss'],
+    ['WEIẞ', 'weiss'],
+    ['ısı', 'isi'],
+    ['İstanbul', 'istanbul'],
+    ['ΟΔΟΣ', 'οδοσ'],
+    ['οδός', 'οδοσ'],
   ])('«%s» se compara como «%s»', (texto, plegado) => {
     expect(plegar(texto)).toBe(plegado);
   });
@@ -38,6 +44,8 @@ describe('palabras de un texto', () => {
 
   it('el genitivo sajón no deja una «s» suelta y el apóstrofo no parte la palabra', () => {
     expect(formas("Belady's anomaly")).toEqual(['belady', 'anomaly']);
+    expect(formas("BELADY'S ANOMALY")).toEqual(['belady', 'anomaly']);
+    expect(formas('BELADY’S')).toEqual(['belady']);
     expect(formas('O’Hearn')).toEqual(['ohearn']);
     expect(formas("d'souza")).toEqual(['dsouza']);
   });

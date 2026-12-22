@@ -16,6 +16,7 @@ const HOJAS = [
   'src/ui/editorial/apuesta.css',
   'src/ui/editorial/ejercicio.css',
   'src/ui/editorial/mito.css',
+  'src/ui/editorial/bytes/bytes.css',
 ];
 const MODULOS = [
   '#ui/editorial/cliente/visor.ts',
@@ -23,6 +24,7 @@ const MODULOS = [
   '#ui/editorial/cliente/comparativa.ts',
   '#ui/editorial/cliente/ejercicio.ts',
   '#ui/editorial/cliente/mito.ts',
+  '#ui/editorial/cliente/bytes.ts',
 ];
 
 /** Lo que hace en la muestra la página de lectura, que todavía no existe en esta rama. */

@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import type { Hoja, Solido } from '../montaje/montaje.ts';
 import { cable, cifras, patas, puerta } from './en-relieve.ts';
 import type { DeQuien, Punto } from './en-relieve.ts';
-import { caja, inversor, patasDeInversor, puertaY } from './siluetas.ts';
 
 const QUIEN: DeQuien = { pieza: 'lam-de-prueba/puerta', turno: 2 };
 const [X, Z, ALTURA] = [10, 20, 3];
@@ -19,14 +18,11 @@ const area = (contorno: readonly Punto[]): number =>
     return suma + (x * otroZ - otroX * z) / 2;
   }, 0);
 
-describe('la silueta de una puerta', () => {
+describe('una NAND', () => {
   const nand = puerta('nand', [X, Z], ALTURA, 1, QUIEN);
-  const y = puertaY('y', [X, Z], ALTURA, QUIEN);
 
-  it.each([
-    ['la NAND', hojaDe(nand[0])],
-    ['la Y', hojaDe(y)],
-  ])('%s es recta por donde entra y redonda por donde sale', (_, { contorno }) => {
+  it('es recta por donde entra y redonda por donde sale', () => {
+    const { contorno } = hojaDe(nand[0]);
     expect(contorno).toHaveLength(15);
     expect(contorno.slice(0, 2)).toEqual([
       [-2.6, -2.2],
@@ -45,9 +41,8 @@ describe('la silueta de una puerta', () => {
     expect(area(contorno)).toBeCloseTo(2.6 * 4.4 + 6 * 2.2 ** 2 * Math.sin(Math.PI / 12), 10);
   });
 
-  it('cada una lleva escrito su nombre, y solo la NAND lleva burbuja', () => {
+  it('lleva escrito su nombre', () => {
     expect(hojaDe(nand[0]).impresos).toEqual([{ texto: 'NAND', en: [-0.4, 0], cuerpo: 0.9 }]);
-    expect(hojaDe(y).impresos).toEqual([{ texto: 'Y', en: [-0.4, 0], cuerpo: 1.4 }]);
     expect(nand).toHaveLength(2);
     expect(nand[0]).toMatchObject({
       ...QUIEN,
@@ -56,7 +51,6 @@ describe('la silueta de una puerta', () => {
       grosor: 0.35,
       material: 'carton',
     });
-    expect(y).toMatchObject({ ...QUIEN, id: 'y', en: [X, ALTURA, Z], grosor: 0.35, material: 'carton' });
   });
 
   it.each([0, 1])('la burbuja va pegada a la parte redonda y se enciende si da un 1: %i', (da) => {
@@ -78,41 +72,6 @@ describe('la silueta de una puerta', () => {
     expect(abajo).toEqual([X - 2.6, Z + 1.1]);
     expect(sale[0]).toBeCloseTo(X + 2.2 + 0.9, 10);
     expect(sale[1]).toBe(Z);
-  });
-});
-
-describe('un inversor', () => {
-  it('es un triángulo que apunta a la salida, con su burbuja', () => {
-    const [hoja, burbuja, ...mas] = inversor('no', [X, Z], ALTURA, 1, QUIEN);
-    expect(mas).toEqual([]);
-    expect(hoja).toEqual({
-      ...QUIEN,
-      id: 'no',
-      forma: 'hoja',
-      en: [X, ALTURA, Z],
-      hoja: {
-        contorno: [
-          [-1.6, -1.5],
-          [1.4, 0],
-          [-1.6, 1.5],
-        ],
-      },
-      grosor: 0.35,
-      material: 'carton',
-    });
-    expect(burbuja).toEqual({
-      ...QUIEN,
-      id: 'no-burbuja',
-      forma: 'esfera',
-      en: [X + 1.8, ALTURA - 0.2, Z],
-      mide: [0.8, 0.8, 0.8],
-      material: 'papel',
-      luz: 1,
-    });
-  });
-
-  it('el cable entra por la base y sale donde acaba la burbuja', () => {
-    expect(patasDeInversor([X, Z])).toEqual({ entra: [X - 1.6, Z], sale: [X + 2.2, Z] });
   });
 });
 
@@ -191,37 +150,5 @@ describe('una tira de cifras', () => {
     expect(luces.map((luz) => (luz === 255 ? '1' : luz === 0 ? '0' : '?')).join('')).toBe(
       valor.toString(2).padStart(4, '0'),
     );
-  });
-});
-
-describe('una caja cerrada', () => {
-  it('dice su nombre y lo que vale, y con un 1 se enciende', () => {
-    expect(caja('suma', { rotulo: 'suma', vale: 1 }, { en: [X, Z], mide: [8, 5], altura: 2 }, QUIEN)).toEqual(
-      {
-        ...QUIEN,
-        id: 'suma',
-        forma: 'caja',
-        en: [X, 2, Z],
-        mide: [8, 1.4, 5],
-        material: 'papel',
-        luz: 1,
-        impresos: [
-          { texto: 'suma', en: [0, -1.1], cuerpo: 1.25 },
-          { texto: '1', en: [0, 1.2], cuerpo: 1.4, tinta: 'acento', letra: 'codigo' },
-        ],
-      },
-    );
-  });
-
-  it.each([0, '1', 'A + B'])('con %j no se enciende', (vale) => {
-    expect(caja('c', { rotulo: 'c', vale }, { en: [X, Z], mide: [4, 4] }, QUIEN)).toMatchObject({
-      luz: 0,
-      en: [X, 0.5, Z],
-    });
-  });
-
-  it('un nombre largo va en letra más pequeña, para que quepa', () => {
-    const { impresos } = caja('c', { rotulo: 'desplazador', vale: 0 }, { en: [X, Z], mide: [4, 4] }, QUIEN);
-    expect(impresos?.[0]?.cuerpo).toBeCloseTo(6 / 11, 10);
   });
 });

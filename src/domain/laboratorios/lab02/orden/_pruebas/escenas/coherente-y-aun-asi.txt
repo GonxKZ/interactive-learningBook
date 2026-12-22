@@ -2,7 +2,7 @@ Las banderas, con las cachés a la vista
 
 Es el mismo programa, y ahora se ve qué línea tiene cada caché y en qué estado. Busca un momento en el que dos cachés den valores distintos de la misma variable.
 
-Si las cachés son coherentes, ¿pueden leer un 0 los dos?
+¿Pueden leer un 0 los dos, si las cachés son coherentes?
   (x) Sí
   ( ) No: en cuanto un núcleo escribe, los demás dejan de ver el valor viejo
 

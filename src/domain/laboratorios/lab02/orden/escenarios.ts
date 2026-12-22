@@ -237,7 +237,7 @@ const coherenteYAunAsi: Escena = {
   horizonte: 60,
   fotogramas: [0, 2, 4, 6],
   prediccion: {
-    pregunta: 'Si las cachés son coherentes, ¿pueden leer un 0 los dos?',
+    pregunta: '¿Pueden leer un 0 los dos, si las cachés son coherentes?',
     opciones: ['Sí', 'No: en cuanto un núcleo escribe, los demás dejan de ver el valor viejo'],
     segun: 'todas-las-historias',
     correcta: (finales) => (seLlegaA(finales, DOS_CEROS) ? 0 : 1),

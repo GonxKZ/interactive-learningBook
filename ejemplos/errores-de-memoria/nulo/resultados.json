@@ -1,8 +1,8 @@
 {
   "id": "errores-de-memoria/nulo",
-  "huella": "de0a37de04541d68ecccaa74aa7e0b711892d4c648fe6b58820ec3e6e0e01189",
+  "huella": "7c27bfa813769b0ba972f7b92f9c661859e1497aa4b958c9136dfcc3ad954b7d",
   "huellas": {
-    "manifiesto": "24d050a13243d0493c33bd073d060008fbce62148300690032bf56abc397b0fd",
+    "manifiesto": "a17b62d8774ab1691a4632058760aa01d84b9230e97b37b837ae2c20b39db543",
     "archivos": [
       {
         "nombre": "buscar.c",
@@ -10,8 +10,9 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T04:41:37.231Z",
+  "ejecutado": "2026-12-22T05:37:21.743Z",
   "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -40,6 +41,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "Program received signal SIGSEGV, Segmentation fault.\n20\t    printf(\"%d puntos\\n\", buscar(argv[1])->puntos);\n$1 = (struct jugador *) 0x0\n$2 = (void *) 0x10\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-o2",
+      "orden": "clang -std=c23 -O2 buscar.c -o rapido && ./rapido Luz",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 puntos\n",
       "errores": ""
     },
     {

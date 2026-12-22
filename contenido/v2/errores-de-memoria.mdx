@@ -171,7 +171,25 @@ Un puntero nulo no lleva a ningún sitio, y <Epi c="norma">usarlo para llegar a 
 
 Es la `0x10`, o sea, la 16. El campo `puntos` va detrás de los 16 bytes del apodo, y esa distancia se ha contado desde cero. Cuando un fallo te hable de una dirección así de baja, busca un puntero nulo y el campo que esté a esa distancia.
 
-De todos los errores del capítulo es el que menos cuesta encontrar, porque el programa se para en la línea que falla y no le ha dado tiempo a estropear nada. Hay dos excepciones. Con un índice enorme, `tabla[i]` puede caer más allá de esas primeras direcciones aunque `tabla` sea nulo, y encontrarse con memoria de verdad. Y si lees `j->puntos` y en la línea siguiente preguntas si `j` era nulo, un compilador que optimiza puede borrar la pregunta, porque después de la lectura ya da por hecho que no lo era (<C id="comportamiento-indefinido">Comportamiento indefinido</C>).
+De todos los errores del capítulo es el que menos cuesta encontrar, porque el programa se para en la línea que falla y no le ha dado tiempo a estropear nada. Eso, si no se optimiza. Este es el mismo archivo, compilado con Clang y `-O2`.
+
+<Predice
+  id="los-puntos-de-luz"
+  pregunta="Luz sigue sin estar en el equipo. ¿Qué escribe ahora?"
+  ejemplo="errores-de-memoria/nulo"
+  paso="clang-o2"
+>
+  <Opcion salida="SIGSEGV">Nada. Muere igual</Opcion>
+  <Opcion salida="12 puntos">`12 puntos`</Opcion>
+  <Opcion salida="7 puntos">`7 puntos`</Opcion>
+  <Respuesta>
+  Los puntos de Eva, y termina con código 0. Un programa correcto no pasaría por un puntero nulo, así que Clang da por hecho que `buscar` siempre encuentra a alguien. Con eso le basta con comparar una vez. Si no es Ana, tiene que ser Eva.
+
+  <Salida ejemplo="errores-de-memoria/nulo" paso="clang-o2" />
+  </Respuesta>
+</Predice>
+
+Ni siquiera sin optimizar está garantizado que muera. Con un índice enorme, `tabla[i]` puede caer más allá de esas primeras direcciones aunque `tabla` sea nulo, y encontrarse con memoria de verdad. Y preguntar si el puntero era nulo después de haberlo usado no arregla nada, porque un compilador que optimiza puede borrar la pregunta por la misma razón (<C id="comportamiento-indefinido">Comportamiento indefinido</C>).
 
 ## En la pila, el vecino puede ser el contador del bucle
 

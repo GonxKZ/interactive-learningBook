@@ -1,0 +1,619 @@
+Un `char` ocupa un byte y un `double`, ocho. Una `struct` con dos `char` y un `double` guarda, por tanto, diez bytes de datos. Este programa declara tres que llevan lo mismo y pregunta al compilador cuánto mide cada una y en qué byte empieza cada miembro.
+
+<Codigo ejemplo="structs-por-dentro/tres" archivo="tres.c" />
+
+La primera, `como_salio`, mide 24 bytes, catorce más que sus datos. La segunda tiene los mismos tres miembros en otro orden.
+
+<Predice id="el-double-delante" pregunta="En `ordenada`, el `double` va el primero. ¿Cuánto mide?" ejemplo="structs-por-dentro/tres" paso="ejecutar">
+  <Opcion salida="ordenada    10 bytes">10 bytes</Opcion>
+  <Opcion salida="ordenada    16 bytes">16 bytes</Opcion>
+  <Opcion salida="ordenada    18 bytes">18 bytes</Opcion>
+  <Opcion salida="ordenada    24 bytes">24 bytes</Opcion>
+  <Respuesta>
+
+Con solo cambiar el orden baja de 24 a 16. La tercera, que lleva el atributo `packed`, sí mide 10.
+
+<Salida ejemplo="structs-por-dentro/tres" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Aquí está `como_salio` con cada byte en su casilla. Toca los huecos y las marcas de la regla.
+
+<Lamina id="lam-struct-en-bytes" />
+
+Hay catorce bytes que no son de ningún miembro, siete delante de `b` y otros siete al final. Los ha puesto el compilador y se llaman <Define id="relleno">relleno</Define>, *padding* en inglés. Para saber por qué están ahí hay que separar dos cosas que casi siempre se cuentan juntas: lo que manda C y lo que manda cada máquina.
+
+<Nota titulo="Cómo pregunta el programa">
+
+`offsetof`, de `stddef.h`, da el byte en el que empieza un miembro, contando desde el principio de la `struct`. En la macro `MIRA`, `#que` convierte el argumento en un texto entre comillas.
+
+</Nota>
+
+## Lo que manda C y lo que deja sin decidir
+
+<Desarrolla tema="lo-que-dice-la-norma" />
+
+La norma de C dice cuatro cosas sobre dónde van los miembros:
+
+- Los miembros están en direcciones que crecen en el orden en que se declaran <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 17" />.
+- Delante del primero no hay nada. La dirección de la `struct` y la de su primer miembro son la misma, y se puede convertir un puntero a una en un puntero al otro <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 17" />.
+- Entre dos miembros y al final puede haber relleno <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 17 y 19" />.
+- Cada miembro que no sea un campo de bits se alinea de una manera «adecuada a su tipo», que decide la implementación <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 16" />.
+
+El primer punto explica por qué `c` no se ha metido en el hueco que hay delante de `b`. Un compilador de C no puede cambiar el orden de los miembros, aunque vea sitio libre. El último punto deja la puerta abierta. <Epi c="norma">En ninguna parte de la norma pone que entre un `char` y un `double` haya siete bytes.</Epi>
+
+Ese siete sale de la <T id="abi">ABI</T>, el acuerdo entre todos los que compilan para una misma plataforma. Si dos compiladores no pusieran `b` en el mismo sitio, una biblioteca compilada con uno no entendería las `struct` que le pasa un programa compilado con el otro. En Linux con x86-64 ese acuerdo es la ABI de System V, y las demás plataformas tienen el suyo.
+
+Este archivo guarda los tamaños en un array, y así se pueden leer sin ejecutar nada. Clang lo compila para cinco máquinas.
+
+<Codigo ejemplo="structs-por-dentro/en-cada-maquina" archivo="medidas.c" />
+
+<Predice id="en-otra-maquina" pregunta="En x86-64 mide 24. ¿Y en un x86 de 32 bits, con el mismo `double` de 8 bytes?" ejemplo="structs-por-dentro/en-cada-maquina" paso="medir">
+  <Opcion salida="i386-linux-gnu        10">10 bytes</Opcion>
+  <Opcion salida="i386-linux-gnu        12">12 bytes</Opcion>
+  <Opcion salida="i386-linux-gnu        16">16 bytes</Opcion>
+  <Opcion salida="i386-linux-gnu        24">24 bytes</Opcion>
+  <Respuesta>
+
+El `double` mide lo mismo, pero en la ABI de Linux para 32 bits se conforma con empezar en un múltiplo de 4. El hueco de en medio baja de siete bytes a tres, y el del final también.
+
+<Salida ejemplo="structs-por-dentro/en-cada-maquina" paso="medir" />
+
+`msp430` y `avr` son microcontroladores. En el AVR nada necesita relleno, y Clang hace allí los `double` de 4 bytes.
+
+  </Respuesta>
+</Predice>
+
+La misma línea de C da 24, 16, 12 y 6 bytes, y en los cinco casos se cumple la norma. Por eso en el resto del capítulo los números llevan apellido: son los de x86-64 con la ABI de System V.
+
+### Un lenguaje que sí cambia el orden
+
+Rust no promete nada sobre el orden de los campos, y su compilador lo aprovecha. Esta es la misma `struct` de dos maneras, como la dejaría Rust y con `#[repr(C)]`, que pide las reglas de C.
+
+<Codigo ejemplo="structs-por-dentro/rust" archivo="orden.rs" />
+
+<Salida ejemplo="structs-por-dentro/rust" paso="ejecutar" />
+
+<Epi c="observacion">`rustc` 1.98 ha puesto `b` en el byte 0, delante de `a`, y la `struct` mide 16.</Epi> A cambio, nadie que no sea ese compilador puede saber dónde está cada campo. Para hablar con una biblioteca escrita en C hay que escribir `repr(C)` y volver a ocuparse del orden.
+
+## Dónde puede empezar cada tipo
+
+<Desarrolla tema="alineacion" />
+
+La <T id="alineacion">alineación</T> de un tipo es un número. Un objeto de ese tipo solo puede empezar en una dirección que sea múltiplo de él. La norma habla de alineación, dice que es siempre una potencia de dos y deja que cada implementación elija cuál le toca a cada tipo <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.8" />. La lista de x86-64 está en la figura 3.1 de su ABI <F id="system-v-2025-amd64-psabi" en="fig. 3.1, p. 17" />:
+
+<Comparativa titulo="Tamaño y alineación en la ABI de System V para x86-64">
+
+| Tipo | Bytes | Alineación |
+|---|---|---|
+| `char`, `bool` | 1 | 1 |
+| `short` | 2 | 2 |
+| `int`, `float` | 4 | 4 |
+| `long`, `double`, los punteros | 8 | 8 |
+| `long double` | 16 | 16 |
+
+</Comparativa>
+
+En esa tabla los dos números coinciden siempre. En otras ABI no. Una nota al pie del mismo documento avisa de que en la de 32 bits el `double` mide 8 y se alinea a 4, y por eso allí la `struct` del principio se queda en 16 bytes. En C se pregunta con `alignof(double)`.
+
+La razón está en el hardware. La memoria no viaja byte a byte, sino en <T id="linea-de-cache" adelanto="el trozo de 64 bytes que se trae de una vez a la caché">líneas de caché</T> de 64 bytes. Un `double` que empieza en un múltiplo de 8 cabe entero en una línea, porque 64 es múltiplo de 8. Uno que empieza en el byte 60 tiene cuatro bytes en una y cuatro en la siguiente, y para leerlo hay que traer las dos.
+
+Lo que pasa entonces depende del procesador. <Epi c="abi">En x86-64 casi todas las instrucciones admiten datos desalineados.</Epi> Su ABI dice que esos accesos son más lentos y por lo demás iguales, salvo con los tipos vectoriales de 16 bytes o más, que tienen que estar alineados siempre <F id="system-v-2025-amd64-psabi" en="p. 18" />. En muchos procesadores RISC, en cambio, todos los accesos tenían que estar alineados <F id="drepper-2007-memory" en="§6.2.1, p. 53" />.
+
+Drepper midió en 2007 cuánto se perdía. Sumaba uno a los elementos de una lista, primero bien alineados y después mal a propósito. Mientras la lista cabía en la caché L2, el recorrido en orden era alrededor de un 300 % más lento con los datos mal puestos. Con listas mucho mayores que la caché, entre un 20 y un 30 % <F id="drepper-2007-memory" en="§6.2.1, fig. 6.4, p. 53" />. Son cifras de procesadores de hace casi veinte años. Que un dato partido toca dos líneas sigue siendo cierto en los de ahora.
+
+## Calcularla a mano, miembro a miembro
+
+<Desarrolla tema="calcular-una-struct" />
+
+La ABI resuelve las `struct` en un párrafo <F id="system-v-2025-amd64-psabi" en="§3.1.2, «Aggregates and Unions», p. 19" />. Puesto en forma de receta:
+
+1. Coloca cada miembro en el primer byte libre que sea múltiplo de su alineación.
+2. La alineación de la `struct` es la mayor de las de sus miembros.
+3. El tamaño se redondea hacia arriba hasta un múltiplo de esa alineación.
+
+Con `como_salio` se hace en cuatro líneas:
+
+| Qué | Primer byte libre | Alineación | Empieza en | Acaba en |
+|---|---|---|---|---|
+| `char a` | 0 | 1 | 0 | 0 |
+| `double b` | 1 | 8 | 8 | 15 |
+| `char c` | 16 | 1 | 16 | 16 |
+| el final | 17 | 8 | 24 | |
+
+La cuenta que se repite es siempre la misma, cuánto falta para el siguiente múltiplo:
+
+<Ecuacion id="ec-relleno-hasta-un-multiplo" />
+
+En el laboratorio hay una `struct` de seis miembros que no has visto. Colócalos uno a uno y, antes de cada paso, di en qué byte va a caer el siguiente. Cuando los tengas todos, arrastra alguno a otro sitio y vuelve a hacer la cuenta.
+
+<Laboratorio id="lab04" escena="struct/libre" />
+
+No hace falta hacer esta cuenta cada vez. `offsetof` y `sizeof` la dan hecha, y con `static_assert(sizeof(struct como_salio) == 24)` el programa deja de compilar el día que alguien cambie un miembro. GCC avisa además de cada hueco si se lo pides con `-Wpadded`:
+
+<Salida ejemplo="structs-por-dentro/tres" paso="avisa" />
+
+De los siete bytes de en medio dice que son para alinear `b`. De los del final solo dice cuántos son. En `ordenada` hay un único aviso, el de los seis del final.
+
+## Para qué sirve el relleno del final
+
+<Desarrolla tema="de-donde-sale-el-relleno" />
+
+El hueco de en medio se entiende enseguida, porque detrás viene un `double`. Detrás del último miembro no viene nadie, y aun así hay siete bytes.
+
+Los pide el array. La norma lo describe como una serie de objetos «contiguos» <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.5, párr. 25" />, así que en `struct como_salio v[2]` el segundo empieza justo donde acaba el primero, sin nada en medio. Si la `struct` midiera 17 bytes, `v[1]` empezaría en el byte 17 y su `b`, en el 25, que no es múltiplo de 8. Con 24, cada `b` cae bien: en el 8, en el 32, en el 56. El relleno que necesita el elemento siguiente va dentro del anterior.
+
+Eso tiene una consecuencia cuando una `struct` va dentro de otra. `punto` lleva un `double` y un `char`, así que mide 16 bytes y sus siete últimos están vacíos.
+
+<Codigo ejemplo="structs-por-dentro/una-dentro-de-otra" archivo="dentro.c" />
+
+<Predice id="marca-en-el-hueco" pregunta="`marca` solo necesita un byte y en `punto` sobran siete. ¿Dónde la pone el compilador?" ejemplo="structs-por-dentro/una-dentro-de-otra" paso="ejecutar">
+  <Opcion salida="con marca en 9
+suelto">En el byte 9, dentro del hueco de `punto`</Opcion>
+  <Opcion salida="con marca en 15
+suelto">En el byte 15, el último de `punto`</Opcion>
+  <Opcion salida="con marca en 16
+suelto">En el byte 16, detrás de `punto` entero</Opcion>
+  <Respuesta>
+
+Detrás, y `marcado` sube a 24 bytes para guardar diez.
+
+<Salida ejemplo="structs-por-dentro/una-dentro-de-otra" paso="ejecutar" />
+
+Esos siete bytes forman parte de `punto`. Quien copie un `struct punto` entero, con una asignación o con `memcpy`, puede escribir en los 16, y se llevaría por delante lo que hubiera ahí.
+
+  </Respuesta>
+</Predice>
+
+`marcado` mide 24 bytes. Con los mismos miembros sueltos, sin la `struct` de dentro, todo cabe en 16. Agrupar los datos en tipos pequeños puede salir caro cuando hay millones, y conviene saberlo antes de decidir.
+
+### Lo que hay dentro de esos bytes
+
+La norma dice que, al guardar un valor en una `struct` o en uno de sus miembros, los bytes de relleno toman valores no especificados <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.1, párr. 6" />. Pueden quedarse como estaban o cambiar. Aquí hay dos fichas con los mismos valores en los mismos campos. Antes de rellenarlas, el programa ensucia su memoria con `0x11` en una y con `0x22` en la otra, que hacen el papel de lo que hubiera allí antes.
+
+<Codigo ejemplo="structs-por-dentro/copias-con-relleno" archivo="iguales.c" />
+
+<Predice id="dos-fichas-iguales" pregunta="Las dos fichas tienen la misma letra y la misma nota. ¿Qué dice `memcmp`, que compara los 16 bytes?" ejemplo="structs-por-dentro/copias-con-relleno" paso="ejecutar">
+  <Opcion salida="con memcmp, iguales">Que son iguales</Opcion>
+  <Opcion salida="con memcmp, distintas">Que son distintas</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="structs-por-dentro/copias-con-relleno" paso="ejecutar" />
+
+Los bytes 1 a 7 de cada línea son el relleno, y ahí siguen los restos de lo que había. `41` es la letra y los ocho últimos son 7,5.
+
+  </Respuesta>
+</Predice>
+
+En C no se puede escribir `una == otra` con dos `struct`, y mucha gente recurre a `memcmp`. Con relleno no sirve. Lo mismo pasa con una tabla *hash* que calcule la clave a partir de los bytes de una `struct`: dos claves iguales pueden acabar en casillas distintas. Hay que comparar campo a campo. Vaciar la memoria con `memset` antes de rellenar los campos funciona a menudo, pero la norma no asegura que esos ceros sigan ahí después de asignar un miembro.
+
+## Los mismos datos en menos sitio
+
+<Desarrolla tema="ordenar-campos" />
+
+Si el relleno sale de poner un miembro pequeño delante de uno exigente, se quita poniendo primero los más exigentes. En x86-64 la alineación de los tipos básicos es siempre una potencia de dos igual a su tamaño, así que ordenarlos de mayor a menor no deja ningún hueco en medio. Cuando acabas con los de 8 bytes estás en un múltiplo de 8, que también lo es de 4, y así hasta los `char`. Solo puede quedar el hueco del final.
+
+Ocho bytes en una `struct` no son nada. En un array de un millón se notan:
+
+<Laboratorio id="lab04" escena="struct/un-millon-de-estas" />
+
+En una `struct` de tres miembros se ve a ojo. En una de treinta, escrita entre varias personas a lo largo de años, no. Para eso existe `pahole`, un programa que lee la información que deja `gcc -g` y dibuja lo que ha hecho el compilador. Drepper lo recomienda en su guía sobre la memoria <F id="drepper-2007-memory" en="§6.2.1, p. 51 y 52" />. Le damos una `struct` con los campos en el orden en que se le fueron ocurriendo a alguien:
+
+<Codigo ejemplo="structs-por-dentro/huecos" archivo="huecos.c" />
+
+<Diseccion id="dis-salida-de-pahole" />
+
+De los 40 bytes, 18 están vacíos. Con la opción `--reorganize` propone un orden mejor:
+
+<Salida ejemplo="structs-por-dentro/huecos" paso="ordenar" />
+
+No ha puesto los `double` primero, y aun así ha llegado a 24, lo mismo que se consigue de mayor a menor. Suele haber varios órdenes igual de buenos, y más adelante veremos con qué criterio elegir entre ellos.
+
+Antes de tocar una `struct` que ya existe, mira quién más la conoce. Si está en la cabecera de una biblioteca, cambiar el orden cambia dónde busca cada campo quien la usa, y todos los programas que la incluyan tienen que volver a compilarse. Los que no se recompilen seguirán leyendo los bytes de antes, sin ningún aviso.
+
+## Quitar el relleno a la fuerza
+
+<Desarrolla tema="empaquetar" />
+
+GCC y Clang tienen un atributo que rebaja la alineación de todos los miembros a un byte <F id="04-especificacion-2025-gcc-type-attrs" en="`packed`" />. Se escribe `[[gnu::packed]]` o, a la antigua, `__attribute__((packed))`, y no forma parte de la norma. En `apretada`, la tercera `struct` del principio, `b` pasa al byte 1, `c` al 9, y el total se queda en 10 porque ya no hay ninguna alineación que respetar. En un array que empiece en una dirección par, todos los `double` empiezan en una impar.
+
+Mientras escribas `v.b`, el compilador sabe que ese miembro puede estar mal puesto y elige instrucciones que lo admitan. Estos rayos X leen el mismo miembro del cuarto elemento de las tres `struct`. Fíjate en la distancia desde el principio del array, que en la de 24 bytes es 80, en la de 16 es 48 y en la empaquetada es 31.
+
+<RayosX id="rx-tres-tamanos-de-struct" />
+
+En x86-64 las tres lecturas son la misma instrucción con otro número. En otros procesadores no. Clang no da por hecho que un RISC-V sepa leer un dato desalineado, así que con la empaquetada trae los ocho bytes de uno en uno y los junta. Este programa cuenta las instrucciones de cada lectura:
+
+<Salida ejemplo="structs-por-dentro/mal-puesto" paso="cuantas" />
+
+El peligro empieza al tomar la dirección. Un `double *` no lleva escrito que apunta a un miembro empaquetado, y quien lo recibe da por hecho que está alineado. En este programa, `vertice` lleva una marca de un byte y un color que pide un múltiplo de 16. Como está empaquetada, el color acaba en el byte 1. La función que lo aclara está en otro archivo y no sabe nada de eso.
+
+<Codigo ejemplo="structs-por-dentro/empaquetar" archivo="vertice.c" />
+
+<Codigo ejemplo="structs-por-dentro/empaquetar" archivo="color.c" />
+
+Con GCC y `-O2` el programa funciona y escribe que el rojo pasa de 0,1 a 0,2.
+
+<Predice id="el-vertice-con-clang" pregunta="Lo compilamos con Clang, sin cambiar ni una letra y con la misma `-O2`. ¿Qué pasa al ejecutarlo?">
+  <Opcion>Escribe lo mismo que con GCC</Opcion>
+  <Opcion>Escribe otro número</Opcion>
+  <Opcion correcta>Muere antes de escribir el rojo</Opcion>
+  <Respuesta>
+
+Escribe la primera línea y muere con una violación de segmento.
+
+<Salida ejemplo="structs-por-dentro/empaquetar" paso="clang" />
+
+`aclarar` recibe un puntero a un `struct color`, cuya alineación es 16. Clang se fía y lee los 16 bytes de golpe con `movaps`, una instrucción que exige esa alineación.
+
+<Salida ejemplo="structs-por-dentro/empaquetar" paso="instruccion" />
+
+  </Respuesta>
+</Predice>
+
+Clang copia el color con una instrucción que exige un múltiplo de 16, y el programa muere en ella. <Epi c="observacion">GCC 15.2 elige otra que tolera datos desalineados.</Epi> Los dos tienen derecho a hacer lo que hacen, porque convertir una dirección en un puntero a un tipo que ahí no puede estar es <T id="comportamiento-indefinido" adelanto="algo que la norma no permite y ante lo que el compilador puede hacer cualquier cosa">comportamiento indefinido</T>. El programa estaba mal con los dos. Con GCC no se notaba.
+
+GCC había avisado al compilar, aunque lo hayamos callado para el experimento:
+
+<Salida ejemplo="structs-por-dentro/empaquetar" paso="aviso" />
+
+Y con `-fsanitize=undefined` el programa lo dice en marcha, también cuando parece que funciona.
+
+`packed` tiene sentido para describir bytes que ya vienen dispuestos por otro, como la cabecera de un protocolo o un registro del hardware, y para nada más que leerlos y copiarlos a una `struct` corriente. Para ahorrar memoria casi siempre basta con cambiar el orden.
+
+## Pedir más alineación de la necesaria
+
+<Desarrolla tema="pedir-mas-alineacion" />
+
+A veces interesa lo contrario, que un objeto empiece en un sitio más redondo de lo que su tipo exige. El caso más corriente es que ocupe él solo una línea de caché, para que dos hilos que trabajan con dos objetos distintos no se quiten la línea el uno al otro. De ese problema se ocupa <C id="coherencia" />.
+
+`alignas(64)` pide que el miembro empiece en un múltiplo de 64. La norma permite subir la alineación de un tipo y prohíbe bajarla <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.6, párr. 5" />. Como la `struct` hereda la alineación de su miembro más exigente y su tamaño es múltiplo de ella, un contador de 8 bytes pasa a ocupar 64. El atributo `aligned` de GCC hace lo mismo y es anterior a la palabra de la norma.
+
+<Codigo ejemplo="structs-por-dentro/alinear" archivo="alinear.c" />
+
+El programa crea cuatro contadores de tres maneras y mira a cuántos bytes está cada uno del múltiplo de 64 anterior. Si está bien puesto, sale 0.
+
+<Salida ejemplo="structs-por-dentro/alinear" paso="ejecutar" />
+
+En la pila se ocupa el compilador. `malloc` no recibe el tipo, solo un número de bytes, y no puede saber que ese objeto quería otra cosa. Devuelve direcciones que valen para cualquier tipo de alineación corriente, que en x86-64 son los múltiplos de 16. Uno de los cuatro ha caído en un múltiplo de 64 por casualidad, y con eso basta para que el error pase desapercibido en las pruebas. Para un tipo con más alineación hay que usar `aligned_alloc`, que la recibe como primer argumento.
+
+## Miembros que miden menos de un byte
+
+<Desarrolla tema="campos-de-bits" />
+
+Un `bool` guarda un sí o un no y gasta ocho bits. Si un objeto lleva media docena, o si un registro del hardware mete tres ajustes en un mismo byte, conviene decir cuántos bits tiene cada cosa. En C se escribe con dos puntos y un número:
+
+<Codigo ejemplo="structs-por-dentro/bits" archivo="bits.c" />
+
+Cada uno de esos miembros es un <Define id="campo-de-bits">campo de bits</Define>. Se usan como cualquier otro, con `d.y = 9`, y el compilador se encarga de buscar los bits. Entre los tres suman nueve, y la `struct` mide cuatro bytes, porque están declarados con `unsigned` y comparten uno.
+
+<Salida ejemplo="structs-por-dentro/bits" paso="ejecutar" />
+
+Para leerlo hay que ir de derecha a izquierda en el primer byte, `10001101`. Los tres últimos bits, `101`, son `x`, que vale 5. Los cinco que quedan, `10001`, son `y`, 17. El noveno bit es el último del segundo byte. Juntos forman el número 397:
+
+<Bytes valor={397} tipo="uint32" editable />
+
+Ese orden lo decide otra vez la ABI. La de System V dice que los campos se reparten «de derecha a izquierda», o sea, empezando por los bits de menos peso <F id="system-v-2025-amd64-psabi" en="§3.1.2, «Bit-Fields», p. 20" />. La norma lo deja abierto. El orden dentro de la palabra lo define cada implementación, y también qué pasa con un campo que no cabe en lo que queda <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 13" />. En un PowerPC que guarda delante el byte de más peso, los mismos tres campos son estos bytes:
+
+<Salida ejemplo="structs-por-dentro/bits" paso="powerpc" />
+
+`b1` es `10110001`. Ahí `x` está al principio, y `z`, en el primer bit del segundo byte, que vale `80`.
+
+Los campos de bits no tienen dirección, porque una dirección señala un byte. `&d.y` no compila. Y para cambiar uno hay que hacer más de lo que parece.
+
+<Instrumento id="ins-campos-de-bits" escena="cambiar-un-campo" />
+
+GCC con `-O2` hace lo mismo que el dibujo con una sola diferencia, que le basta con traer un byte:
+
+<Salida ejemplo="structs-por-dentro/bits" paso="poner" />
+
+La primera línea desplaza el valor nuevo tres sitios, porque multiplicar por 8 es lo mismo. La segunda trae el byte, la tercera se queda con los tres bits de `x`, la cuarta junta las dos cosas y la quinta lo guarda.
+
+### Dos hilos en la misma palabra
+
+Entre la lectura y la escritura pasa un rato, y ahí está el problema más raro de este capítulo. En este programa hay dos hilos. Uno cambia `par` cinco millones de veces, y el otro suma uno a `vueltas` otros cinco millones. Ninguno toca el campo del otro.
+
+<Codigo ejemplo="structs-por-dentro/bits-e-hilos" archivo="vueltas.c" />
+
+<Predice id="cinco-millones-de-vueltas" pregunta="Lo ejecutamos tres veces, tal como está. ¿Qué dice de `vueltas`?">
+  <Opcion>5 000 000 las tres veces</Opcion>
+  <Opcion>5 000 000 o algo menos, nunca más</Opcion>
+  <Opcion correcta>Unas veces menos de 5 000 000 y otras más</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="structs-por-dentro/bits-e-hilos" paso="ejecutar" />
+
+En unas ejecuciones faltan vueltas. En otras hay más de las que se han dado.
+
+  </Respuesta>
+</Predice>
+
+Aquí puedes elegir tú qué hilo avanza en cada momento e intentar que se pierda algo.
+
+<Instrumento id="ins-campos-de-bits" escena="dos-hilos" />
+
+En el dibujo, cuando el hilo de `par` guarda la palabra, devuelve también a la memoria el `vueltas` que había cuando la leyó. Si entretanto el otro hilo ha sumado diez, esas diez se borran.
+
+En el programa de verdad salen además números de más. Se entienden mirando qué instrucciones tocan la palabra, que aquí se llama `<e>`:
+
+<Salida ejemplo="structs-por-dentro/bits-e-hilos" paso="accesos" />
+
+<Epi c="observacion">Con `-O0`, GCC usa un byte para cambiar `par` y los cuatro para `vueltas`.</Epi> En ese byte están también los siete bits más bajos de `vueltas`. Supón que valen 127 cuando el primer hilo los lee. El otro suma uno, los siete pasan a cero y la que se lleva va a los de arriba. Si ahora el primer hilo guarda su byte, vuelve a poner 127 abajo, y `vueltas` ha saltado 127 hacia delante.
+
+La norma lo prohíbe con todas las letras. Dos campos de bits seguidos son una sola *posición de memoria*, y no es seguro que dos hilos los cambien a la vez <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.17" />. Es una <T id="carrera-de-datos" adelanto="dos hilos que usan el mismo sitio de la memoria sin ponerse de acuerdo, y al menos uno escribe">carrera de datos</T>, y un detector como el de `-fsanitize=thread` la encuentra. La misma nota da la salida: un campo sin nombre de cero bits separa los de un lado y los del otro. Con `unsigned : 0;` entre los dos, el programa acierta siempre, y la `struct` mide el doble.
+
+<Instrumento id="ins-campos-de-bits" escena="separados" />
+
+## Varios miembros en el mismo sitio
+
+<Desarrolla tema="uniones" />
+
+Un programa de dibujo guarda círculos y cajas en la misma lista. Un círculo tiene un radio. Una caja, un ancho y un alto. Ninguna figura necesita los tres números. Una <Define id="union">unión</Define> se declara como una `struct`, y todos sus miembros empiezan en el mismo byte. Mide lo que el mayor, redondeado a la alineación del más exigente, y la norma dice que solo guarda el valor de uno a la vez <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 18" />.
+
+<Codigo ejemplo="structs-por-dentro/forma" archivo="forma.c" />
+
+La unión va dentro de `forma` sin nombre propio, y por eso se escribe `f.radio` directamente. Cada figura mide 24 bytes: cuatro de la etiqueta, cuatro de relleno y dieciséis de la unión. Con una `struct` en lugar de una unión serían 32.
+
+La unión no apunta en ningún sitio cuál de sus miembros se escribió. De eso se encarga `clase`, la etiqueta, y nadie comprueba que diga la verdad.
+
+<Predice id="la-etiqueta-miente" pregunta="Al final, a la pared de 3 por 4 se le cambia solo la etiqueta. ¿Qué área calcula `area`?" ejemplo="structs-por-dentro/forma" paso="ejecutar">
+  <Opcion salida="ahora la pared mide 0.00">0,00</Opcion>
+  <Opcion salida="ahora la pared mide 12.00">12,00</Opcion>
+  <Opcion salida="ahora la pared mide 28.27">28,27</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="structs-por-dentro/forma" paso="ejecutar" />
+
+`radio` y `ancho` son los mismos ocho bytes. La pared se ha convertido en un círculo de radio 3.
+
+  </Respuesta>
+</Predice>
+
+El programa no avisa ni falla, y el número tiene buen aspecto. Otros lenguajes meten la etiqueta en el propio tipo y no dejan leer el miembro equivocado, como los `enum` de Rust o `std::variant` en C++. En C hay que acordarse de cambiar las dos cosas a la vez, y lo mejor es hacerlo en una sola función.
+
+Las uniones sirven también para mirar los bytes de un valor como si fueran de otro tipo. C lo permite y C++ no. De cuándo se puede y cuándo el compilador te lo tira se encarga <C id="tipo-efectivo-y-aliasing" />.
+
+<Laboratorio id="lab04" escena="struct/la-union" />
+
+## Un array que no cuenta en sizeof
+
+<Desarrolla tema="miembro-flexible" />
+
+Un mensaje lleva una longitud, un tipo y un texto. El texto unas veces tiene cinco letras y otras, cinco mil. Con un puntero habría que pedir memoria dos veces, una para el mensaje y otra para el texto, y acordarse de liberar las dos. Desde C99 el último miembro de una `struct` puede ser un array con los corchetes vacíos, un <Define id="miembro-de-array-flexible">miembro de array flexible</Define> <F id="04-libro-2026-beej-c" en="§6.6.4, nota 9, y §20.4" />. El texto va entonces detrás de la cabecera, en la misma petición.
+
+<Codigo ejemplo="structs-por-dentro/flexible" archivo="mensaje.c" />
+
+<Predice id="sizeof-del-mensaje" pregunta="`largo` ocupa 8 bytes y `tipo`, uno. ¿Qué dice la primera línea del programa?" ejemplo="structs-por-dentro/flexible" paso="ejecutar">
+  <Opcion salida="sizeof dice 9 y el texto empieza en el byte 9">`sizeof` dice 9 y el texto empieza en el byte 9</Opcion>
+  <Opcion salida="sizeof dice 16 y el texto empieza en el byte 9">`sizeof` dice 16 y el texto empieza en el byte 9</Opcion>
+  <Opcion salida="sizeof dice 16 y el texto empieza en el byte 16">`sizeof` dice 16 y el texto empieza en el byte 16</Opcion>
+  <Opcion salida="sizeof dice 24 y el texto empieza en el byte 16">`sizeof` dice 24 y el texto empieza en el byte 16</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="structs-por-dentro/flexible" paso="ejecutar" />
+
+Un `char` puede empezar en cualquier sitio, así que el array aprovecha el relleno del final. La última línea enseña la otra trampa. Copiar `*m` con una asignación copia los 16 bytes de la `struct` y deja fuera el resto del texto.
+
+  </Respuesta>
+</Predice>
+
+<Epi c="norma">El tamaño de la `struct` es el que tendría sin el array, salvo que puede llevar más relleno al final</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 20" />. Por eso hay que sumar el texto al pedir la memoria, `sizeof *m + largo`. Con esta `struct` sobran siete bytes en cada mensaje, que se podrían ahorrar pidiendo `offsetof(struct mensaje, texto) + largo`. La norma usa la primera forma en su ejemplo, y es la que menos disgustos da.
+
+El programa no sabe cuántos elementos tiene el array, y `largo` es solo un acuerdo entre personas. GCC 15 y Clang aceptan un atributo que lo convierte en algo que el compilador entiende <F id="04-especificacion-2025-gcc-type-attrs" en="`counted_by`" />:
+
+<Codigo ejemplo="structs-por-dentro/flexible" archivo="pasarse.c" />
+
+El bucle da una vuelta de más. Con `-fsanitize=bounds`, el programa mira en `cuantas` y lo descubre:
+
+<Salida ejemplo="structs-por-dentro/flexible" paso="contado" />
+
+## Qué campos conviene que vayan juntos
+
+<Desarrolla tema="pensar-en-la-cache" />
+
+Ordenar de mayor a menor deja la `struct` pequeña. Hay otro criterio, que mira cómo se usa. La memoria llega en líneas de 64 bytes, y cuando pides un campo vienen con él sus vecinos. Si los vecinos son los que vas a usar después, ya están ahí. Si son cosas que casi nadie mira, has traído bytes para nada.
+
+Drepper da dos reglas <F id="drepper-2007-memory" en="§6.2.1, p. 52 y 53" />. La primera es poner al principio el campo que más probablemente se vaya a pedir antes. La segunda, si puedes elegir, recorrer los campos en el orden en que están declarados. Para una `struct` mayor que una línea, las reglas se aplican a cada trozo de 64 bytes. Y nada de esto sirve si el objeto no empieza al principio de una línea, que es para lo que estaba `alignas`.
+
+El efecto más grande se consigue sacando de la `struct` lo que no hace falta. Este programa compara la partícula del simulador con otra que lleva además todo lo necesario para pintarla.
+
+<Codigo ejemplo="structs-por-dentro/particula" archivo="particula.c" />
+
+<Salida ejemplo="structs-por-dentro/particula" paso="ejecutar" />
+
+`con_pintura` está perfectamente ordenada y no tiene ni un byte de relleno. Para mover un millón de partículas hay que traer una línea por cada una, y de esos 64 bytes se usan 16. Con la otra se traen menos de la tercera parte de las líneas. El color y la textura pueden vivir en otro array, con el mismo índice, y ya los buscará quien vaya a pintar. De cuánto se gana en tiempo, y de separar los campos hasta el final, se ocupa <C id="datos-y-cache" />.
+
+## Una struct no es un formato de archivo
+
+<Desarrolla tema="no-volcar-structs" />
+
+`fwrite(&p, sizeof p, 1, archivo)` guarda una `struct` entera en una línea. Funciona, y al leerla con el mismo programa vuelve intacta. Lo que se ha escrito, sin embargo, es la disposición que eligió un compilador para una máquina. Aquí está el mismo `struct punto {char color; double x; long id;}`, con los mismos valores, tal como lo guarda cada una:
+
+<Salida ejemplo="structs-por-dentro/volcar" paso="volcados" />
+
+La primera y la segunda son del mismo ordenador. La segunda se ha compilado para 32 bits, donde `long` mide 4 y el `double` se alinea a 4. La tercera, `s390x`, es la de los grandes ordenadores de IBM. Coloca todo como la primera y guarda los bytes de cada número al revés, un orden que ya viste en <C id="bytes-y-texto" />.
+
+<Instrumento id="ins-leida-en-otra-maquina" escena="de-64-a-32" />
+
+El archivo no dice qué es cada byte, así que quien lee saca tres valores igualmente y no salta ningún error. Prueba ahora con una máquina en la que todos los campos están en el mismo sitio.
+
+<Instrumento id="ins-leida-en-otra-maquina" escena="al-reves" />
+
+### Los bytes que se escapan
+
+Hay otro motivo, y este afecta aunque nunca cambies de máquina. Este programa tiene en la memoria una clave de 64 letras. Después, otra función guarda en un archivo una ficha con dos campos, `A` y 7,5.
+
+<Codigo ejemplo="structs-por-dentro/lo-que-se-escapa" archivo="notas.c" />
+
+<Predice id="lo-que-hay-en-el-archivo" pregunta="El archivo mide 16 bytes, y entre la `A` y el 7,5 hay siete de relleno. ¿Qué llevan?">
+  <Opcion>Ceros</Opcion>
+  <Opcion>Bytes sin ninguna relación con el programa</Opcion>
+  <Opcion correcta>Siete letras de la clave</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="structs-por-dentro/lo-que-se-escapa" paso="ejecutar" />
+
+Las `k` son de la clave. `f` ha caído en el mismo trozo de pila donde estuvo ella, y nadie ha escrito en los bytes de relleno.
+
+  </Respuesta>
+</Predice>
+
+<Epi c="observacion">Está compilado con GCC 15.2 y `-O0`.</Epi> Con otro compilador o con otras opciones los restos serán otros. Si el archivo se manda por la red, van con él. En un núcleo del sistema operativo el error es grave, porque una `struct` que se copia al programa puede llevarle memoria del núcleo.
+
+La solución a las dos cosas es la misma: decidir un formato, byte a byte, y escribir y leer cada campo por separado.
+
+<Codigo ejemplo="structs-por-dentro/volcar" archivo="portatil.c" />
+
+<Salida ejemplo="structs-por-dentro/volcar" paso="campo-a-campo" />
+
+Hay un remedio a medias para la fuga. Desde C23, `struct ficha f = {};` pone a cero también el relleno <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.11, párr. 11" />, aunque al asignar después un campo la norma deja de responder de esos bytes. Con el formato propio ni siquiera se escriben. Son 17 bytes en lugar de 24, y serán los mismos en cualquier máquina que guarde los `double` en binario64. `int64_t` fija el tamaño, los desplazamientos fijan el orden y el relleno no llega a salir. Comprueba que ahora se entienden todas.
+
+<Instrumento id="ins-leida-en-otra-maquina" escena="campo-a-campo" />
+
+Escribir esas funciones a mano es pesado, y por eso hay herramientas que las generan a partir de una descripción del formato. Las verás en <C id="serializacion" />.
+
+## La partícula del simulador, byte a byte
+
+<Desarrolla tema="la-particula-en-bytes" />
+
+Con todo esto se puede leer la `struct` que usa el simulador de partículas del libro y decir por qué es así:
+
+```c
+struct particula {
+    uint32_t id;
+    float x, y;
+    float vx, vy;
+};
+```
+
+Los cinco miembros miden 4 bytes y se alinean a 4. Van en los bytes 0, 4, 8, 12 y 16, no hay ningún hueco y el total es 20, que ya es múltiplo de 4. Cualquier otro orden daría el mismo tamaño, así que el orden se elige por el uso. `x` y `y` van juntos porque se leen siempre a la vez, al buscar qué partículas están cerca. La velocidad va detrás porque solo hace falta cuando ya se sabe la fuerza.
+
+El identificador podría ser un `size_t`, y sería un error caro. Con 8 bytes de alineación la partícula subiría a 24. Con `uint32_t` caben más de cuatro mil millones de partículas, y el modelo no pasa de 16 777 216. Con las coordenadas en `double`, cada partícula mediría 40 bytes, contando los cuatro de relleno que harían falta detrás del identificador.
+
+Queda una decisión que no es evidente. Veinte no divide a 64. En cada grupo de cinco líneas caben dieciséis partículas justas, y cuatro de ellas quedan repartidas entre dos líneas. Sin el identificador medirían 16 y cabrían exactamente cuatro por línea. El simulador lo necesita porque en cada paso cambia las partículas de sitio, para que las vecinas queden cerca en la memoria, y tiene que seguir sabiendo cuál es cuál. Las versiones rápidas del simulador parten la `struct` en varios arrays, y empiezan justo por ahí.
+
+## Ejercicios
+
+<Ejercicio id="cinco-miembros-a-mano" titulo="Cinco miembros en papel" tipo="lapiz">
+
+Calcula, sin compilar, en qué byte empieza cada miembro y cuánto mide en x86-64:
+
+```c
+struct { short s; char c; long l; char d; int i; };
+```
+
+Después ordénalos para que ocupe lo menos posible y di cuánto queda de relleno. ¿Se puede llegar a 16?
+
+<Pista>
+
+Los datos suman 2 + 1 + 8 + 1 + 4 bytes. Compara esa suma con el múltiplo de 8 más cercano.
+
+</Pista>
+
+<Solucion>
+
+`s` va en el 0 y `c` en el 2. `l` necesita un múltiplo de 8, así que salta del 3 al 8 y deja cinco bytes vacíos. `d` va en el 16. `i` salta del 17 al 20 y deja tres. Acaba en el 23, y 24 ya es múltiplo de 8. Son 24 bytes, con ocho de relleno.
+
+De mayor a menor quedan `l`, `i`, `s`, `c`, `d`, en los bytes 0, 8, 12, 14 y 15. El total es 16, y los datos suman 16. No sobra ni un byte, así que ningún orden puede mejorarlo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="perder-las-dos" titulo="El orden que pierde una vuelta" tipo="instrumento">
+
+En la escena «Dos hilos y dos campos» del instrumento de campos de bits, busca un orden en el que `par` acabe a 1 y `vueltas` siga en 41. Escribe el orden más corto en el que ya no hay remedio, es decir, el momento a partir del cual da igual quién avance. ¿Se pueden perder las dos escrituras?
+
+<Pista>
+
+Una escritura se pierde cuando otro guarda una copia que hizo antes. Mira qué tiene que haber leído ya cada hilo.
+
+</Pista>
+
+<Solucion>
+
+El primer hilo trae la palabra, el segundo la trae también, y a partir de ahí ya se va a perder una. Bastan dos pasos. Para que sea la de `vueltas`, el segundo hilo tiene que guardar antes que el primero. Por ejemplo, el segundo da sus tres pasos que quedan y luego el primero los suyos.
+
+Las dos no se pueden perder. El último en guardar deja siempre su propio valor en la memoria, y nadie escribe después.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="leer-diecisiete-bytes" titulo="El viaje de vuelta" tipo="codigo">
+
+`portatil.c` escribe un `struct punto` en 17 bytes. Escribe la función contraria, `static void leer(struct punto *p, const unsigned char b[static 17])`, sin usar `packed` ni convertir `b` en un puntero a otra cosa. ¿Por qué no vale `*(double *)(b + 1)`, si en tu ordenador funciona?
+
+<Pista>
+
+Reconstruye primero un `uint64_t` con ocho bytes y ocho desplazamientos. Para pasar de ese entero a un `double` haz lo mismo que `empaquetar`, al revés.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="structs-por-dentro/ida-y-vuelta" archivo="vuelta.c" region="leer" />
+
+<Salida ejemplo="structs-por-dentro/ida-y-vuelta" paso="ejecutar" />
+
+`*(double *)(b + 1)` falla por dos motivos. `b + 1` puede no ser múltiplo de 8, y ya has visto lo que hace `movaps` con un puntero así. Y en una máquina con el otro orden de bytes daría otro número. `memcpy` no pide ninguna alineación, y el bucle fija el orden.
+
+Convertir el entero en `int64_t` cuando no cabe lo define la implementación. GCC y Clang se quedan con los mismos bits, que es lo que hace falta aquí.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-byte-que-falta" titulo="Un campo nuevo sin gastar nada" tipo="codigo">
+
+Una biblioteca publicó hace años esta `struct` y hay miles de programas compilados con ella:
+
+```c
+struct ajustes { int version; double escala; char modo; };
+```
+
+Hay que añadir un `short` sin que cambie el tamaño ni el sitio de los campos que ya estaban. ¿Dónde cabe? Escribe las comprobaciones que harían fallar la compilación si alguien lo pone mal. ¿Puede la biblioteca nueva fiarse de lo que lea en ese campo si quien la llama es un programa antiguo?
+
+<Pista>
+
+Dibuja los 24 bytes. Hay dos huecos, y en los dos cabe un `short`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="structs-por-dentro/campo-nuevo" archivo="ajustes.c" />
+
+<Salida ejemplo="structs-por-dentro/campo-nuevo" paso="ejecutar" />
+
+`version` acaba en el byte 3 y `escala` empieza en el 8, así que del 4 al 7 está libre. Otra posibilidad es detrás de `modo`, en el 18. Los `static_assert` comprueban lo que se ha prometido.
+
+De un programa antiguo no se puede fiar. Para él esos bytes eran relleno y pueden llevar cualquier cosa. Por eso está `version`, que dice si quien llama sabía que el campo existía. Muchas interfaces dejan desde el principio unos bytes reservados con nombre y exigen que lleguen a cero.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mil-millones-de-eventos" titulo="Mil millones de eventos" tipo="diseno">
+
+Un programa guarda en memoria mil millones de eventos. Cada uno lleva el instante en microsegundos desde que empezó el día, el número de sensor (hay 900), una medida entre −40 y 85 grados con un decimal, y si la medida es de fiar. Diseña la `struct`. Di cuántos bytes ocupa cada evento, cuántos caben en una línea de caché y qué cambiarías si cuatro hilos fueran marcando a la vez las medidas que no son de fiar.
+
+<Pista>
+
+Un día tiene 86 400 000 000 microsegundos. ¿Cuántos bits hacen falta para contarlos? Haz la misma cuenta con los otros tres.
+
+</Pista>
+
+<Solucion>
+
+El instante necesita 37 bits, porque 2³⁶ son unos 68 700 millones y se queda corto. Los 900 sensores caben en 10 bits. La medida, contada en décimas, va de −400 a 850, 1251 valores, y cabe en 11. Con el bit de fiabilidad son 59. En GCC y Clang se puede escribir `uint64_t instante : 37;` y los demás detrás, y cada evento mide 8 bytes. Caben ocho por línea, y todos ocupan 8 GB.
+
+Con miembros corrientes serían un `uint64_t`, dos de 16 bits y un `bool`, 16 bytes contando el relleno. Es el doble, y a cambio cada campo se lee y se escribe sin máscaras.
+
+Si cuatro hilos marcan medidas a la vez, los campos de bits dejan de servir. Dos hilos con eventos distintos no chocan, porque cada evento es su propia palabra. Pero si otro hilo está cambiando algo del mismo evento, se pisan. La marca puede ir en un array aparte, con un byte por evento. Un bit por evento volvería a juntar los de ocho vecinos en el mismo byte, con el mismo problema que `par` y `vueltas`.
+
+No hay una única respuesta buena. Si los eventos llegan en orden, se puede guardar solo la diferencia con el anterior, y entonces cambian todas las cuentas.
+
+</Solucion>
+
+</Ejercicio>

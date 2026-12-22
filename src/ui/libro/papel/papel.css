@@ -210,6 +210,28 @@
     translate: -50% 0;
   }
 
+  .tira__regla {
+    container: regla / inline-size;
+  }
+
+  @container regla (width >= 18rem) {
+    .tira__regla > span:not([data-reglas~='larga']) {
+      display: none;
+    }
+  }
+
+  @container regla (10rem <= width < 18rem) {
+    .tira__regla > span:not([data-reglas~='media']) {
+      display: none;
+    }
+  }
+
+  @container regla (width < 10rem) {
+    .tira__regla > span:not([data-reglas~='corta']) {
+      display: none;
+    }
+  }
+
   .tira__regla > span::before {
     content: '';
     position: absolute;
@@ -534,13 +556,77 @@
 
   /* — Las lengüetas del borde ——————————————————————————————————————————— */
 
+  /*
+   * Salen del borde de arriba de la hoja. Si no caben en un renglón, salen del canto, una debajo de otra, como las de
+   * un índice. `--al-canto` es el interruptor: vacío, valen las variables que lo nombran; con `initial`, ninguna, y
+   * cada propiedad se queda con su segundo valor.
+   */
   .lenguetas {
+    --al-canto: initial;
+    --hacia: var(--al-canto) column;
+    --pegadas: var(--al-canto) start;
+    --separadas: var(--al-canto) 0.1875rem 0;
+    --orillas: var(--al-canto) var(--e1) 0;
+    --filo: var(--al-canto) 0 0 0 1px;
+    --esquinas: var(--al-canto) 0 0.5rem 0.5rem 0;
+    --recorte: var(--al-canto) inset(-2px -0.5rem -2px 0);
+    --sombra: var(--al-canto) 90deg;
+    --solapada: var(--al-canto) 0 0 0 -1px;
+    --metida: var(--al-canto) -3px 0;
+
     display: flex;
-    flex-wrap: wrap;
-    gap: 0 0.125rem;
-    align-items: end;
-    padding-inline: var(--e2);
-    border-block-end: 1px solid var(--linea);
+    flex-flow: var(--hacia, row) wrap;
+    gap: var(--separadas, 0 0.125rem);
+    align-items: var(--pegadas, end);
+    padding: var(--orillas, 0 var(--e2));
+    border: solid var(--linea);
+    border-width: var(--filo, 0 0 1px);
+  }
+
+  .lenguetas[data-piden='nunca'] {
+    --al-canto: ;
+  }
+
+  @container (width < 12rem) {
+    .lenguetas[data-piden='12'] {
+      --al-canto: ;
+    }
+  }
+
+  @container (width < 16rem) {
+    .lenguetas[data-piden='16'] {
+      --al-canto: ;
+    }
+  }
+
+  @container (width < 20rem) {
+    .lenguetas[data-piden='20'] {
+      --al-canto: ;
+    }
+  }
+
+  @container (width < 24rem) {
+    .lenguetas[data-piden='24'] {
+      --al-canto: ;
+    }
+  }
+
+  @container (width < 28rem) {
+    .lenguetas[data-piden='28'] {
+      --al-canto: ;
+    }
+  }
+
+  @container (width < 34rem) {
+    .lenguetas[data-piden='34'] {
+      --al-canto: ;
+    }
+  }
+
+  @container (width < 42rem) {
+    .lenguetas[data-piden='42'] {
+      --al-canto: ;
+    }
   }
 
   .lengueta {
@@ -551,19 +637,20 @@
     min-inline-size: 2.75rem;
     padding: var(--e1) var(--e3);
     border: 0;
-    border-radius: 0.5rem 0.5rem 0 0;
-    background: linear-gradient(transparent 60%, var(--sombra-leve)), var(--papel-hundido);
+    border-radius: var(--esquinas, 0.5rem 0.5rem 0 0);
+    background:
+      linear-gradient(var(--sombra, 0deg), var(--sombra-leve), transparent 40%), var(--papel-hundido);
     box-shadow: 0 0 0 1px var(--linea);
     color: var(--tinta-secundaria);
     font: inherit;
     text-align: center;
     cursor: pointer;
-    clip-path: inset(-0.5rem -2px 0 -2px);
+    clip-path: var(--recorte, inset(-0.5rem -2px 0 -2px));
   }
 
   .lengueta:is([aria-pressed='true'], :has(:checked)) {
     z-index: 1;
-    margin-block-end: -1px;
+    margin: var(--solapada, 0 0 -1px);
     background: linear-gradient(var(--brillo-de-papel), transparent 40%), var(--papel-elevado);
     color: var(--tinta);
     font-weight: var(--peso-fuerte);
@@ -585,7 +672,7 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .lengueta:not([aria-pressed='true'], :has(:checked)) {
-      translate: 0 3px;
+      translate: var(--metida, 0 3px);
       transition: translate 160ms ease-out;
     }
 

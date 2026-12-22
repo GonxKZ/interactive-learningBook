@@ -18,13 +18,10 @@ import { hojaDe } from '../estilos.ts';
 import { enElPaso } from '../Lienzos.tsx';
 import type { VistaRegistrada } from '../vista.ts';
 import { cargarVista } from '../vistas.ts';
-import { elegirRepresentativos } from './elegir.ts';
 import { momentosDe } from './momentos.ts';
 
 /** Estados que se miran en cada historia para elegir entre ellos. */
 const ESTADOS = 60;
-/** Momentos que se dibujan. Con más, medirlos en Chrome tarda demasiado para tantas mesas. */
-const DIBUJADOS = 16;
 
 const DE_LA_HOJA = `
   body { margin: 0; background: var(--papel); color: var(--tinta); font: var(--cuerpo-prosa) / 1.6 var(--letra-prosa); }
@@ -156,16 +153,14 @@ function Hoja({
   );
 }
 
-/** La página entera, lista para guardarla. Las letras se piden a `/fuentes/`. */
-export async function hojaDeMomentos(id: IdMotor): Promise<string> {
+/**
+ * La página, lista para guardarla, con todos los momentos o solo con los que se piden por el lugar que ocupan entre
+ * todos. Las letras se piden a `/fuentes/`.
+ */
+export async function hojaDeMomentos(id: IdMotor, cuales?: ReadonlySet<number>): Promise<string> {
   const registrada = await cargarVista(id);
   if (registrada === null) throw new Error(`«${id}» no tiene dibujo`);
-  const todos = dibujar(registrada);
-  const momentos = elegirRepresentativos(
-    todos,
-    DIBUJADOS,
-    ({ pantalla }) => pantalla.replace(/<[^>]*>/gu, '').length,
-  );
+  const momentos = dibujar(registrada).filter((_, lugar) => cuales?.has(lugar) ?? true);
   const estilos = [tokens, letra, huecos, lineas, prosa, papel, banco, (await hojaDe(id)) ?? '', DE_LA_HOJA];
   const cuerpo = renderToStaticMarkup(<Hoja titulo={registrada.ficha.titulo} momentos={momentos} />);
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${id}</title><style>${estilos.join('\n')}</style></head><body>${cuerpo}</body></html>`;

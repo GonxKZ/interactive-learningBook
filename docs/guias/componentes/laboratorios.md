@@ -118,7 +118,7 @@ Qué hace una acción en ese estado, en pocas palabras, empezando en mayúscula 
 
 ### `narrar(suceso)` [narracion, determinismo]
 
-Una frase completa, con su punto, que se entiende sin mirar el dibujo. `piezas` nombra las que afecta el suceso; tienen que existir antes o después del paso. Si un paso cambia piezas (`haCambiado`) y sus narraciones rellenan `piezas`, el arnés señala cuando queda una pieza cambiada sin citar mientras se cita otra que no cambió. La narración no cambia de una vez a otra.
+Una frase completa, con su punto, que se entiende sin mirar el dibujo. `piezas` nombra las que afecta el suceso; tienen que existir antes o después del paso. Si un paso cambia piezas (`haCambiado`) y sus narraciones rellenan `piezas`, el arnés señala cuando queda una pieza cambiada sin citar mientras se cita otra que no cambió. La narración no cambia de una vez a otra. La lámina guarda desde el principio el sitio del paso que más texto lleva, para que nada se mueva al avanzar. Si uno solo se alarga mucho más que los otros, todos tendrán un hueco debajo.
 
 Los textos que genera un motor (`narrar`, `describir`, `examinar`, `reloj.describir`, `explicacion`) pasan por `faltasDeTexto`, que también señala `undefined`, `NaN`, `Infinity` y `[object Object]` fuera del código. Si necesitas nombrar `NaN` en un laboratorio de coma flotante, escríbelo como código (`` `NaN` ``) y usa `+∞` o `−∞` para los infinitos.
 
@@ -240,14 +240,14 @@ Tampoco hay que pedirlas: en cuanto una mesa tiene su `Vista.tsx`, se dibujan lo
 | `piezas` | Cada pieza que existe, también las partes, está en un elemento y solo en uno, con todos los atributos de `pieza(id)`. No se dibuja ninguna que no exista. Una pieza que lleva dentro otra, o un mando, declara sus `partes`: si no, con el teclado no se llega a lo de dentro. |
 | `relaciones` | Cada flecha es una relación que declara la pieza de la que sale. |
 | `cambios` | Dos estados en los que alguna pieza está distinta no se dibujan igual, ni en pantalla ni en papel. El número del paso no cuenta. |
-| `valores` | Hay como mucho un `data-valor` por pieza, y empieza por un texto. |
+| `valores` | Hay como mucho un `data-valor` por pieza, y empieza por un texto. Si el valor de la pieza ha cambiado, ella se dibuja de otra manera: no basta con que cambie el resto. |
 | `viajes` | El dato sale de una pieza que existía en el paso anterior, llega a una que existe y dice qué es. |
 | `identificadores` | Ningún `id` está escrito a mano: la vista sale varias veces en la misma página. Se hacen con `useId`. |
 | `papel`, `controles` | En papel no queda ningún botón, campo ni enlace. En pantalla, todos los botones dicen qué hacen. |
-| `ajustes` | Salen en alguna escena, se leen como se ponen y, con cada valor que admiten, la mesa funciona y se dibuja. |
+| `ajustes` | Salen en alguna escena, se leen como se ponen y, con cada valor que admiten, la mesa funciona y se dibuja. De un número con más de 33 valores se prueban 33 repartidos. |
 | `acciones` | Lo que se ofrece en un botón cambia algo. |
 
-En Chrome se miran hasta 16 momentos de cada mesa: los que más texto llevan, que son los que se salen de su sitio, y otros repartidos. Cada dibujo se mide en el sitio que le deja el banco: la hoja entera o, si la escena compara dos historias y hay ancho, la mitad.
+En Chrome se mira en todos los momentos que quepa, que no cambie de alto y que se vea y se pueda tocar cada pieza. Lo que más tarda (los rótulos, los colores, la accesibilidad y si dos momentos se distinguen) se mira en 16: los que más texto llevan, los que tienen algo donde no está en ningún otro, y otros repartidos. Cada fallo dice en qué momento está. Cada dibujo se mide en el sitio que le deja el banco: la hoja entera o, si la escena compara dos historias y hay ancho, la mitad.
 
 - **Cabe en su página.** En una página de 516 × 670 px y en la de un teléfono, de 310 × 480, el dibujo no pasa del ancho ni de `--alto-de-dibujo`. Tampoco cambia de alto de un paso a otro de la misma historia, porque movería lo que hay debajo.
 - **Se lee.** A 320, 768 y 1280 px, con la letra al doble y en papel, ningún rótulo pisa a otro, se corta ni se sale.
@@ -255,6 +255,8 @@ En Chrome se miran hasta 16 momentos de cada mesa: los que más texto llevan, qu
 - **Se distingue.** Dos momentos distintos no se ven iguales. Un `data-fase` que la hoja de estilos no usa pasa la revisión sin navegador, y aquí falla.
 
 Los mandos pueden ir en el propio dibujo. Lo que se toca es un `<button>` o una pieza con `{...pieza(id)}`, y ESLint rechaza un `onClick` en cualquier otro sitio. Una tira que se desliza va en su propio `<input type="range">` con su `aria-label`, al lado de la pieza que mueve y no dentro. En papel, las dos cosas son solo tinta.
+
+De lo que el lector puede elegir se dibujan 60 estados por escena; la historia que se cuenta sola, entera. En Chrome se mide el dibujo tal como sale del servidor, sin tocar nada: no se ve un fallo de un `useEffect` ni una pieza que al tocarla crece y se sale.
 
 No se comprueba que el dibujo explique bien la idea, ni que un color signifique lo mismo en toda la mesa. Eso lo mira una persona.
 

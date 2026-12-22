@@ -71,6 +71,26 @@ const quieto = (donde: Locator) =>
     )
     .toBe(0);
 
+type Caja = NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>;
+
+/** Cuánto tapa un papel de otra cosa, en píxeles cuadrados. */
+function loQueTapa(papel: Caja, otra: Caja): number {
+  const ancho = Math.min(papel.x + papel.width, otra.x + otra.width) - Math.max(papel.x, otra.x);
+  const alto = Math.min(papel.y + papel.height, otra.y + otra.height) - Math.max(papel.y, otra.y);
+  return ancho > 0.5 && alto > 0.5 ? ancho * alto : 0;
+}
+
+/** El dibujo ha llegado a ese paso. Sin esperarlo, «quieto» puede ser que aún no ha empezado a moverse. */
+const enLaMarca = (donde: Locator, paso: number) =>
+  expect
+    .poll(() =>
+      donde
+        .locator('.banco__dibujo')
+        .first()
+        .evaluate((dibujo) => getComputedStyle(dibujo).getPropertyValue('--paso')),
+    )
+    .toBe(String(paso));
+
 test('arranca sobre lo pintado al construir, sin errores ni avisos', async ({ page }) => {
   const errores = await abrir(page);
   await expect(banco(page, 1).locator('.banco__paso')).toHaveText('Paso 0 de 10');
@@ -242,15 +262,114 @@ test('la respuesta está debajo de una solapa que no mueve la página', async ({
   expect((await uno.boundingBox())?.height).toBe(antes?.height);
 });
 
-test('la lámina mide lo mismo en toda la historia', async ({ page }) => {
+for (const ancho of [320, 390, 516, 548, 1024, 1440]) {
+  test(`a ${ancho} píxeles la lámina mide lo mismo en todos los pasos de cada escena`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await abrir(page, ancho);
+    for (const [cual, pasos] of [
+      [0, 6],
+      [1, 10],
+    ] as const) {
+      const lamina = banco(page, cual);
+      const altos = [(await lamina.boundingBox())?.height];
+      if (cual === 0) await boton(lamina, 'Prefiero mirar sin apostar').click();
+      const tira = lamina.getByRole('slider');
+      for (let paso = 1; paso <= pasos; paso += 1) {
+        await tira.press('ArrowRight');
+        await expect(lamina.locator('.banco__paso')).toHaveText(`Paso ${paso} de ${pasos}`);
+        altos.push((await lamina.boundingBox())?.height);
+      }
+      expect(new Set(altos).size, `escena ${cual}: ${altos.join(', ')}`).toBe(1);
+    }
+  });
+}
+
+test('decidir otra cosa y volver a la historia del libro no mueve lo que viene detrás', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await abrir(page, 548);
   const uno = banco(page, 0);
   const alto = (await uno.boundingBox())?.height;
   await boton(uno, 'Prefiero mirar sin apostar').click();
-  for (const paso of [1, 2, 3, 4, 5, 6]) {
-    await tocarLaTira(page, uno, paso / 6);
-    await expect(uno.locator('.banco__paso')).toHaveText(`Paso ${paso} de 6`);
-    expect((await uno.boundingBox())?.height).toBe(alto);
+  await boton(uno, 'El hilo 2 lee la cuenta').click();
+  await expect(uno.getByText('Desde aquí la historia sigue de otra manera.')).toBeVisible();
+  expect((await uno.boundingBox())?.height).toBe(alto);
+  await boton(uno, 'Borra lo último').click();
+  await expect(boton(uno, 'Borra lo último')).toHaveCount(0);
+  expect((await uno.boundingBox())?.height).toBe(alto);
+});
+
+test('desplazar la página con el dedo encima de la tira no cambia de paso', async ({ browser }) => {
+  const contexto = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 700 } });
+  const pagina = await contexto.newPage();
+  await pagina.goto(sitio?.url ?? '');
+  const comparado = banco(pagina, 1);
+  await comparado.locator('.tira').scrollIntoViewIfNeeded();
+  await expect(comparado).toHaveAttribute('data-viva', '', { timeout: 30_000 });
+  const cdp = await contexto.newCDPSession(pagina);
+  for (const [parte, sentido] of [
+    [0.5, -1],
+    [0.8, 1],
+  ] as const) {
+    const caja = await comparado.locator('.tira__cuerpo').boundingBox();
+    if (caja === null) throw new Error('La tira no se ve');
+    const antes = await pagina.evaluate(() => window.scrollY);
+    const [x, y] = [caja.x + caja.width * parte, caja.y + caja.height / 2];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let tramo = 1; tramo <= 12; tramo += 1)
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x: x + tramo / 4, y: y + sentido * tramo * 12 }],
+      });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect.poll(() => pagina.evaluate(() => window.scrollY)).not.toBe(antes);
+    await expect(comparado.locator('.banco__paso')).toHaveText('Paso 0 de 10');
+  }
+  // Un toque sin mover el dedo sí lleva a ese paso.
+  const caja = await comparado.locator('.tira__cuerpo').boundingBox();
+  if (caja === null) throw new Error('La tira no se ve');
+  await pagina.touchscreen.tap(caja.x + caja.width * 0.5, caja.y + caja.height / 2);
+  await expect(comparado.locator('.banco__paso')).toHaveText('Paso 5 de 10');
+  await contexto.close();
+});
+
+test('con el teclado no se pierde el sitio al contestar, al levantar la solapa ni al elegir', async ({
+  page,
+}) => {
+  await abrir(page);
+  const uno = banco(page, 0);
+  await boton(uno, 'Prefiero mirar sin apostar').press('Enter');
+  await expect(uno.getByRole('slider')).toBeFocused();
+  const dondeEstoy = () =>
+    page.evaluate(() => document.activeElement?.closest('.banco__relatos, .tira')?.className ?? 'fuera');
+  for (const eleccion of ['El hilo 2 lee la cuenta', 'El hilo 1 lee la cuenta']) {
+    await boton(uno, eleccion).press('Enter');
+    await expect(boton(uno, eleccion)).toHaveCount(0);
+    await expect.poll(dondeEstoy).toBe('banco__relatos');
+  }
+  await uno.getByRole('button', { name: /levanta la solapa/u }).press('Enter');
+  await expect(uno.locator('.solapa__debajo')).toBeFocused();
+});
+
+test('las lengüetas van todas en un renglón o todas en el canto', async ({ page }) => {
+  for (const [ancho, enElCanto] of [
+    [390, true],
+    [516, true],
+    [1024, false],
+  ] as const) {
+    await abrir(page, ancho);
+    const lados = await banco(page, 2)
+      .locator('.lengueta')
+      .evaluateAll(
+        (todas, canto) =>
+          todas.map((una) => {
+            const { x, bottom } = una.getBoundingClientRect();
+            return canto ? x : bottom;
+          }),
+        enElCanto,
+      );
+    expect(lados).toHaveLength(3);
+    // La elegida sale tres píxeles más que las otras.
+    expect(Math.max(...lados) - Math.min(...lados), `a ${ancho}`).toBeLessThan(5);
   }
 });
 
@@ -339,7 +458,7 @@ test('la nota no mueve la lámina ni tapa su pieza, y se quita tirando de la cin
     expect(await uno.boundingBox()).toEqual(antes);
     const [suya, papel] = await Promise.all([pieza(uno, id).boundingBox(), nota.boundingBox()]);
     if (suya === null || papel === null) throw new Error('Falta la pieza o su nota');
-    expect(suya.y + suya.height <= papel.y || papel.y + papel.height <= suya.y).toBe(true);
+    expect(loQueTapa(papel, suya)).toBe(0);
     await boton(uno, 'Quitar la nota').click();
     await expect(nota).toHaveCount(0);
   }
@@ -353,11 +472,87 @@ test('la nota sigue sin tapar su pieza cuando la pieza cambia de sitio', async (
   const nota = comparado.locator('.nota');
   for (const paso of [1, 5, 6, 10]) {
     await tocarLaTira(page, comparado, paso / 10);
+    await expect(comparado.getByRole('slider')).toHaveValue(String(paso));
+    await enLaMarca(comparado, paso);
     await quieto(comparado);
     const [suya, papel] = await Promise.all([cerrojo.boundingBox(), nota.boundingBox()]);
     if (suya === null || papel === null) throw new Error('Falta la pieza o su nota');
-    expect(suya.y + suya.height <= papel.y || papel.y + papel.height <= suya.y).toBe(true);
+    expect(loQueTapa(papel, suya)).toBe(0);
   }
+});
+
+for (const [ancho, alto] of [
+  [1024, 768],
+  [1440, 900],
+  [548, 900],
+  [390, 900],
+] as const)
+  test(`a ${ancho} × ${alto} la nota sale entera y deja libres su pieza, la tira y la rueda`, async ({
+    page,
+  }) => {
+    await abrir(page, ancho);
+    await page.setViewportSize({ width: ancho, height: alto });
+    const uno = banco(page, 0);
+    await boton(uno, 'Prefiero mirar sin apostar').click();
+    for (const id of ['cuenta', 'hilo-1/copia', 'hilo-2/copia']) {
+      await pieza(uno, id).evaluate((suya) => {
+        suya.scrollIntoView({ block: 'center' });
+      });
+      await pieza(uno, id).click();
+      const nota = uno.locator('.nota');
+      await nota.evaluate((elemento) =>
+        Promise.all(elemento.getAnimations().map(({ finished }) => finished)),
+      );
+      const papel = await nota.boundingBox();
+      if (papel === null) throw new Error('La nota no se ve');
+      expect(papel.y, id).toBeGreaterThanOrEqual(-1);
+      expect(papel.y + papel.height, id).toBeLessThanOrEqual(alto + 1);
+      for (const otra of [pieza(uno, id), uno.locator('.tira'), uno.locator('.rueda')]) {
+        const suya = await otra.boundingBox();
+        if (suya === null) throw new Error('Falta algo que la nota no puede tapar');
+        expect(loQueTapa(papel, suya), `${id}: ${String(await otra.getAttribute('class'))}`).toBe(0);
+      }
+      await boton(uno, 'Quitar la nota').click();
+    }
+  });
+
+test('en un teléfono la nota sale en la pantalla en la que se ha tocado', async ({ page }) => {
+  await abrir(page, 390);
+  await page.setViewportSize({ width: 390, height: 700 });
+  const comparado = banco(page, 1);
+  for (const cual of [0, 1]) {
+    const suya = pieza(comparado.locator('.banco__historia').nth(cual), 'cuenta');
+    await suya.scrollIntoViewIfNeeded();
+    await suya.click();
+    const nota = comparado.locator('.nota');
+    await nota.evaluate((elemento) => Promise.all(elemento.getAnimations().map(({ finished }) => finished)));
+    const papel = await nota.boundingBox();
+    if (papel === null) throw new Error('La nota no se ve');
+    expect(papel.y).toBeGreaterThanOrEqual(-1);
+    expect(papel.y + papel.height).toBeLessThanOrEqual(701);
+    await boton(comparado, 'Quitar la nota').click();
+  }
+});
+
+test('con la letra al doble en un teléfono estrecho no se sale nada', async ({ page }) => {
+  await abrir(page, 320);
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  const seSalen = await page
+    .locator('.banco-marco')
+    .evaluateAll((marcos) =>
+      marcos.flatMap((marco) =>
+        [...marco.querySelectorAll<HTMLElement>('*')]
+          .filter(
+            (parte) =>
+              parte.checkVisibility({ visibilityProperty: true }) &&
+              parte.closest('.tira__cauce, .solo-lector, svg') === null &&
+              parte.getBoundingClientRect().right > document.documentElement.clientWidth + 1,
+          )
+          .map((parte) => `${parte.tagName} ${parte.className} ${parte.textContent.slice(0, 30)}`),
+      ),
+    );
+  expect(seSalen).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
 
 test('lo que no cabe en una cara de la nota sigue a la vuelta', async ({ page }) => {

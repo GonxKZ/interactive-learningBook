@@ -120,6 +120,23 @@ const enLaSeccion = (algo: React.ReactNode): VistaRegistrada =>
     ),
   });
 
+const cuantosDentro = ({ hilos }: Props['estado']) => hilos.filter((fase) => fase === 'dentro').length;
+
+/** Todo está escrito fuera de las piezas, y la sección enseña además un dato. */
+const conUnDato = (dato: (props: Props) => React.ReactNode): VistaRegistrada =>
+  con({
+    Vista: (props) => (
+      <>
+        {JSON.stringify(props.estado)}
+        <p {...props.pieza('seccion')}>
+          Hay <b data-valor>{dato(props)}</b>
+        </p>
+        <p {...props.pieza('hilo-1')} />
+        <p {...props.pieza('hilo-2')} />
+      </>
+    ),
+  });
+
 export const vistaDelTurno = con({
   viajes: ({ sucesos }) =>
     sucesos.flatMap((suceso) =>
@@ -128,8 +145,8 @@ export const vistaDelTurno = con({
 });
 
 /**
- * Tres maneras de poner los mandos en el propio dibujo, como los pone el libro: una pieza que hace algo al tocarla,
- * una pieza que es un botón y una tira que se desliza al lado de lo que mueve.
+ * Maneras de poner los mandos en el propio dibujo, como los pone el libro: una pieza que hace algo al tocarla, una
+ * pieza que es un botón, botones con un icono y una tira que se desliza al lado de lo que mueve.
  */
 export const CON_LOS_MANDOS_EN_EL_DIBUJO: readonly (readonly [que: string, vista: VistaRegistrada])[] = [
   [
@@ -167,6 +184,27 @@ export const CON_LOS_MANDOS_EN_EL_DIBUJO: readonly (readonly [que: string, vista
           </>
         );
       },
+    }),
+  ],
+  [
+    'botones que dicen lo que hacen sin escribirlo',
+    con({
+      Vista: (props) => (
+        <>
+          <Turno {...props} />
+          {props.medio === 'pantalla' && (
+            <>
+              <button type="button">
+                <img src="avanza.svg" alt="Avanza" />
+              </button>
+              <button type="button" title="Avanza" />
+              <button type="button" aria-label="">
+                Avanza
+              </button>
+            </>
+          )}
+        </>
+      ),
     }),
   ],
   [
@@ -289,6 +327,19 @@ export const DEFECTUOSAS: readonly (readonly [
     }),
   ],
   [
+    'no deja que se encienda lo que toca el lector',
+    'piezas',
+    /«hilo-1» no conserva lo que reparte pieza\('hilo-1'\): data-elegida, data-senalada$/mu,
+    con({
+      Vista: (props) => (
+        <Turno
+          {...props}
+          pieza={(id) => ({ ...props.pieza(id), 'data-elegida': undefined, 'data-senalada': undefined })}
+        />
+      ),
+    }),
+  ],
+  [
     'mete una pieza dentro de otra que no la declara',
     'piezas',
     /Dentro de «hilo-1», que no tiene partes, está «hilo-2»: no se llega con el teclado/u,
@@ -349,6 +400,18 @@ export const DEFECTUOSAS: readonly (readonly [
         <i>4</i>
       </b>,
     ),
+  ],
+  [
+    'enseña un dato que no cambia, aunque cambie lo demás',
+    'valores',
+    /paso 1, en pantalla: El dato de «seccion» se ve igual que en escena .*, paso 0, y ha pasado de «vacía» a «1 dentro»/u,
+    conUnDato(() => 0),
+  ],
+  [
+    'enseña un dato con un paso de retraso',
+    'valores',
+    /El dato de «seccion» se ve igual que en/u,
+    conUnDato(({ estado, anterior }) => cuantosDentro(anterior ?? estado)),
   ],
   [
     'hace salir un dato de una pieza que no existe',

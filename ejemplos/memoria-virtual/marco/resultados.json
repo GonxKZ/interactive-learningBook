@@ -1,0 +1,29 @@
+{
+  "id": "memoria-virtual/marco",
+  "huella": "5900b2d06d67840dd998b48933f057e129d2e84852fc4ae3e861b291d86fe6fd",
+  "huellas": {
+    "manifiesto": "5fa5bc9d7803889054ad666566418e0e756212f6f4d0242208206ba446ed223d",
+    "archivos": [
+      {
+        "nombre": "marco.c",
+        "huella": "8490a8a90f385e29e15bd8211e34cc332d13c4d25595fad6a1e8daab0afd71f3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:54:53.694Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall marco.c -o marco && ./marco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x              en RAM: 1  solo mía: 1  marco: 0\nmain           en RAM: 1  solo mía: 1  marco: 0\nprintf         en RAM: 1  solo mía: 0  marco: 0\ngrande, antes  en RAM: 0  solo mía: 0  marco: 0\ngrande, luego  en RAM: 1  solo mía: 1  marco: 0\n",
+      "errores": ""
+    }
+  ]
+}

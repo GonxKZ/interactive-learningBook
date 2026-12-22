@@ -15,10 +15,10 @@ import type { Aportacion } from './datos.ts';
 import type { Seccion } from './sentidos.ts';
 
 /**
- * Valor de un atributo tal como se ha escrito: texto, número, sí o no, o lista de textos.
+ * Valor de un atributo tal como se ha escrito: texto, número, sí o no, o lista de textos y números.
  * `null` si es una expresión que solo se sabe ejecutando el capítulo.
  */
-export type ValorDeAtributo = string | number | boolean | readonly string[] | null;
+export type ValorDeAtributo = string | number | boolean | readonly (string | number)[] | null;
 
 /** Un componente escrito en un capítulo. */
 export interface Aparicion {
@@ -77,7 +77,15 @@ export const COMPONENTES: Readonly<Record<string, Readonly<Record<string, Atribu
     editable: opcional('logico'),
   },
   C: { id: obligatorio(), a: opcional() },
-  Codigo: { ejemplo: obligatorio(), archivo: obligatorio(), region: opcional(), resalta: opcional() },
+  Codigo: {
+    ejemplo: obligatorio(),
+    archivo: obligatorio(),
+    region: opcional(),
+    resalta: opcional(),
+    llamadas: opcional('lista'),
+    compara: opcional(),
+    sinDesenlace: opcional('logico'),
+  },
   Comparativa: { titulo: obligatorio() },
   Cronologia: { hitos: obligatorio('lista') },
   Define: { id: obligatorio() },
@@ -236,7 +244,7 @@ function destinosDe(
       return id === null ? [] : [hito(id)];
     case 'Cronologia': {
       const hitos = atributos['hitos'];
-      return Array.isArray(hitos) ? hitos.map(hito) : [];
+      return Array.isArray(hitos) ? hitos.map((cual) => hito(String(cual))) : [];
     }
     case 'Lamina': {
       const pieza = texto(atributos, 'pieza');

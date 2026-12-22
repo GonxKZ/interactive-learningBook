@@ -180,7 +180,8 @@ export function hojaAlPasar(avance: number, agarre: number, { ancho, alto }: DeQ
     let girado = 0;
     cortes.slice(0, -1).forEach((desde, i) => {
       const hasta = cortes[i + 1] ?? 1;
-      const total = angulo((desde + hasta) / 2);
+      // La media de los giros de sus dos bordes: así el quiebro con la vecina es el reparto justo.
+      const total = (angulo(desde) + angulo(hasta)) / 2;
       const q = desde * ancho;
       const inclina = -Math.sign(tuerce) * q * cerca;
       const largo = Math.hypot(inclina, 1);

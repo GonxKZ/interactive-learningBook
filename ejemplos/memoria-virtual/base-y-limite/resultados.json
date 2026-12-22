@@ -1,0 +1,29 @@
+{
+  "id": "memoria-virtual/base-y-limite",
+  "huella": "9cbadb061bc3f672d9910f7cef684167ecfd4248c371814b2e3be8935e3e558f",
+  "huellas": {
+    "manifiesto": "11e6162e78530b6e0ea678ab54ee4f16d26fea101f424e8612683a5a4349ecaa",
+    "archivos": [
+      {
+        "nombre": "base.c",
+        "huella": "465fd2fb53faa8445cf5203af721c2976f905b46e77932ba4d9f1331bdd0cb79"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:54:39.274Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra base.c -o base && ./base",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100, 4 bytes: va a la 32868\n16380, 4 bytes: va a la 49148\n16381, 4 bytes: no\n4294967294, 4 bytes: no\n",
+      "errores": ""
+    }
+  ]
+}

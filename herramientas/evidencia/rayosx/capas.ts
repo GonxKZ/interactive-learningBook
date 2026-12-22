@@ -368,3 +368,9 @@ export async function generarCapas(
   }
   return capas;
 }
+    if (lineas.every(({ texto }) => texto === '')) {
+      const deDonde = manifiesto.region === undefined ? manifiesto.archivo : `la región «${manifiesto.region}»`;
+      throw new NoSePuedeRadiografiar(
+        `la capa «${capa.id}» sale vacía: de ${deDonde} no queda nada con «${completa}»`,
+      );
+    }

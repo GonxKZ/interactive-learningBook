@@ -102,7 +102,7 @@ const base = (id: string, x: number, ancho: number): Solido => ({
   mide: [ancho, SUELO, 21],
   material: 'papel',
   tono: -0.2,
-  impresos: [{ texto: id, en: [0, 9.3], cuerpo: 1.3 }],
+  impresos: [{ texto: id, en: [-9, 9.3], cuerpo: 1.3 }],
 });
 
 const PASO_A: Punto = [-16, -5];

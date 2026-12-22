@@ -115,6 +115,9 @@ export function seVe({ antes, ahora, frente }: Estado): ReturnType<typeof alu> {
 const SUELO = 0.5;
 const CABLE = 1.25;
 const PUENTE = 3.1;
+/** Por encima de los demás puentes: `b` rodea su XOR sin taparla ni tocar el hilo del código. */
+const ALTO = 4;
+const CODIGO_A_LAS_XOR = -9.7;
 const ANCHO = 12.6;
 const DERECHA = 17;
 /** Dónde está cada fila, del fondo hacia quien mira. */
@@ -129,6 +132,15 @@ const porEncima = ([x0, z0]: Punto, [x1, z1]: Punto): readonly V3[] => [
   [x0, CABLE, z0],
   [x0, PUENTE, z0],
   [x1, PUENTE, z1],
+  [x1, CABLE, z1],
+];
+
+/** Sube, se aparta hasta ese carril, avanza por él y baja donde tiene que llegar. */
+const rodeando = ([x0, z0]: Punto, carril: number, [x1, z1]: Punto): readonly V3[] => [
+  [x0, CABLE, z0],
+  [x0, ALTO, z0],
+  [carril, ALTO, z0],
+  [carril, ALTO, z1 - 1.6],
   [x1, CABLE, z1],
 ];
 
@@ -210,8 +222,8 @@ function columna(lugar: number, ve: Columna, { op0, op1 }: { readonly op0: Bit; 
     ),
     ...hilo('a-a-y', porEncima([deA, -5.2], [x + 1, -2.7]), ve.a, de('', HILOS)),
     ...hilo('a-a-o', porEncima([deA, -5.2], [x + 4, -2.7]), ve.a, de('', HILOS)),
-    ...hilo('b-a-y', porEncima([deB, -10.4], [x + 2.2, -2.7]), ve.b, de('', HILOS)),
-    ...hilo('b-a-o', porEncima([deB, -10.4], [x + 5.2, -2.7]), ve.b, de('', HILOS)),
+    ...hilo('b-a-y', rodeando([deB, -10.6], x + 3.9, [x + 2.2, -2.7]), ve.b, de('', HILOS)),
+    ...hilo('b-a-o', rodeando([deB, -10.6], x + 4.9, [x + 5.2, -2.7]), ve.b, de('', HILOS)),
     ...hilo('suma-a-elige', alRas([x - 2.8, 1.7], [x - 2.2, 6]), ve.suma, de('sumador', HILOS)),
     ...hilo('y-a-elige', alRas([x + 1.6, 1.7], [x + 0.6, 6]), ve.y, de('hace-y', HILOS)),
     ...hilo('o-a-elige', alRas([x + 4.6, 1.7], [x + 2.6, 6]), ve.o, de('hace-o', HILOS)),
@@ -219,7 +231,10 @@ function columna(lugar: number, ve: Columna, { op0, op1 }: { readonly op0: Bit; 
     // El código llega por encima, de derecha a izquierda, y baja en cada columna.
     ...cable(
       `op0-baja-${lugar}`,
-      porEncima([x + 5.4, FILA.invierte], [deB + 1.7, FILA.invierte]).slice(1),
+      [
+        [deB + 1.1, PUENTE, CODIGO_A_LAS_XOR],
+        [deB + 1.1, CABLE, -9],
+      ],
       op0,
       DEL_CODIGO,
     ),
@@ -263,8 +278,8 @@ function codigo({ op1, op0 }: { readonly op1: Bit; readonly op0: Bit }): readonl
       'op0-a-las-xor',
       [
         [CODIGO_EN - 1.7, CABLE, 4.6],
-        [CODIGO_EN - 3, PUENTE, FILA.invierte],
-        [IZQUIERDA + 5.4, PUENTE, FILA.invierte],
+        [CODIGO_EN - 3, PUENTE, CODIGO_A_LAS_XOR],
+        [IZQUIERDA + 2.7, PUENTE, CODIGO_A_LAS_XOR],
       ],
       op0,
       DEL_CODIGO,
@@ -275,9 +290,9 @@ function codigo({ op1, op0 }: { readonly op1: Bit; readonly op0: Bit }): readonl
       'op0-entra-de-acarreo',
       [
         [CODIGO_EN - 1.7, CABLE, 4.6],
-        [CODIGO_EN - 3, PUENTE, 1.2],
-        [DERECHA - 0.5, PUENTE, 1.2],
-        [DERECHA - 0.5, CABLE, 0.6],
+        [CODIGO_EN - 3, PUENTE, 2.7],
+        [DERECHA - 1.1, PUENTE, 2.7],
+        [DERECHA - 1.1, CABLE, 1.7],
       ],
       op0,
       DEL_CODIGO,

@@ -1,0 +1,19 @@
+{
+  "id": "pedir-y-devolver-memoria/ignorar",
+  "titulo": "Pedir una partícula y no recogerla",
+  "archivos": [
+    "ignorar.c"
+  ],
+  "pasos": [
+    {
+      "id": "aviso",
+      "titulo": "El aviso por no recoger lo que se entrega",
+      "orden": "gcc -std=c23 -c ignorar.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "nadie la va a liberar"
+      }
+    }
+  ],
+  "determinista": true
+}

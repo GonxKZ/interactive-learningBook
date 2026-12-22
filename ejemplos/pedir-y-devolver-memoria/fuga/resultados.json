@@ -1,0 +1,54 @@
+{
+  "id": "pedir-y-devolver-memoria/fuga",
+  "huella": "795390986cd376c93cd04e887fb025245aebeb02cc5bf5d8ea6b96e60cc9a4ae",
+  "huellas": {
+    "manifiesto": "837f240dfa00c2acbd2d75398a1264211031297ad1a174f16a551d1150f03555",
+    "archivos": [
+      {
+        "nombre": "fuga.c",
+        "huella": "e0c88cf92491fae1d98a77f523bdcebba9365c9c9d793691572036c4ae3708b7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T08:28:53.195Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra fuga.c -o fuga && ./fuga",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "particula en la casilla 3\nparticula en la casilla 5\n",
+      "errores": ""
+    },
+    {
+      "id": "detectar",
+      "orden": "gcc -std=c23 -g -fsanitize=address fuga.c -o fuga && ./fuga",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "\n=================================================================\n==‹pid›==ERROR: LeakSanitizer: detected memory leaks\n\nDirect leak of 40 byte(s) in 1 object(s) allocated from:\n    #0 ‹A› in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67\n    #1 ‹B› in avisar fuga.c:12\n    #2 ‹B+0x13a› in main fuga.c:23\n    #3 ‹C› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #4 ‹C+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #5 ‹B-0x167› in _start (fuga+0x11a4) (BuildId: c0786564b5edd3b8a7d9e69f1818fcbe33a6d72f)\n\nDirect leak of 40 byte(s) in 1 object(s) allocated from:\n    #0 ‹A› in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67\n    #1 ‹B› in avisar fuga.c:12\n    #2 ‹B+0x10c› in main fuga.c:22\n    #3 ‹C› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #4 ‹C+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #5 ‹B-0x167› in _start (fuga+0x11a4) (BuildId: c0786564b5edd3b8a7d9e69f1818fcbe33a6d72f)\n\nSUMMARY: AddressSanitizer: 80 byte(s) leaked in 2 allocation(s).\n"
+    },
+    {
+      "id": "con-clang",
+      "orden": "clang -std=c23 -g -fsanitize=address fuga.c -o fuga && ./fuga",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "\n=================================================================\n==‹pid›==ERROR: LeakSanitizer: detected memory leaks\n\nDirect leak of 40 byte(s) in 1 object(s) allocated from:\n    #0 ‹A› in malloc (fuga+0xd1908) (BuildId: 68cc1d0d2468a2149e09e1ba5b251565de08a14b)\n    #1 ‹B› in avisar fuga.c:12:17\n    #2 ‹B+0x70› in main fuga.c:22:3\n    #3 ‹C› in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:59:16\n    #4 ‹C+0x117› in __libc_start_main csu/../csu/libc-start.c:360:3\n    #5 ‹D› in _start (fuga+0x2c364) (BuildId: 68cc1d0d2468a2149e09e1ba5b251565de08a14b)\n\nSUMMARY: AddressSanitizer: 40 byte(s) leaked in 1 allocation(s).\n"
+    },
+    {
+      "id": "sin-mirar-la-pila",
+      "orden": "LSAN_OPTIONS=use_stacks=0 ./fuga",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "\n=================================================================\n==‹pid›==ERROR: LeakSanitizer: detected memory leaks\n\nDirect leak of 40 byte(s) in 1 object(s) allocated from:\n    #0 ‹A› in malloc (fuga+0xd1908) (BuildId: 68cc1d0d2468a2149e09e1ba5b251565de08a14b)\n    #1 ‹B› in avisar fuga.c:12:17\n    #2 ‹B+0x87› in main fuga.c:23:3\n    #3 ‹C› in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:59:16\n    #4 ‹C+0x117› in __libc_start_main csu/../csu/libc-start.c:360:3\n    #5 ‹D› in _start (fuga+0x2c364) (BuildId: 68cc1d0d2468a2149e09e1ba5b251565de08a14b)\n\nDirect leak of 40 byte(s) in 1 object(s) allocated from:\n    #0 ‹A› in malloc (fuga+0xd1908) (BuildId: 68cc1d0d2468a2149e09e1ba5b251565de08a14b)\n    #1 ‹B› in avisar fuga.c:12:17\n    #2 ‹B+0x70› in main fuga.c:22:3\n    #3 ‹C› in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:59:16\n    #4 ‹C+0x117› in __libc_start_main csu/../csu/libc-start.c:360:3\n    #5 ‹D› in _start (fuga+0x2c364) (BuildId: 68cc1d0d2468a2149e09e1ba5b251565de08a14b)\n\nSUMMARY: AddressSanitizer: 80 byte(s) leaked in 2 allocation(s).\n"
+    }
+  ]
+}

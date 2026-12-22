@@ -70,6 +70,9 @@ const pieza = (
 function politica(estado: EstadoDeReemplazo): PiezaViva {
   const { politica: cual } = estado.configuracion;
   return pieza('politica', null, 'Política de reemplazo', nombreDePolitica(cual), QUE_HACE[cual], {
+    ...(cual === 'conjunto-de-trabajo'
+      ? { cifras: [cifra('Peticiones de cada proceso que mira', numeroEscrito(estado.ventana))] }
+      : {}),
     cita: CITAS_DE_POLITICA[cual],
     relaciones: [
       {
@@ -289,7 +292,7 @@ export function paginasConocidas({
 }
 
 /** Lo que se ha escrito en una página y no está en el disco: lo que sigue en su marco y lo que ya no está. */
-function loQueFalta(
+export function loQueFalta(
   { marcos, disco, escrituras }: EstadoDeReemplazo,
   clave: string,
 ): { readonly marco: number | null; readonly pendientes: number; readonly perdidas: number } {

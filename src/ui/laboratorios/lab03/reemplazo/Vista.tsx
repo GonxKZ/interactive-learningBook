@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { duracion } from '#dominio/laboratorios/lab03/comun/numeros.ts';
-import { esReloj } from '#dominio/laboratorios/lab03/reemplazo/atender.ts';
+import { esReloj, tieneCopia } from '#dominio/laboratorios/lab03/reemplazo/atender.ts';
 import { mesaDeReemplazo } from '#dominio/laboratorios/lab03/reemplazo/mesa.ts';
+import { loQueFalta } from '#dominio/laboratorios/lab03/reemplazo/piezas.ts';
 import {
   idDeConjunto,
   idDeCopia,
@@ -53,10 +54,11 @@ function Politica({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
 
 /** Los fallos y un taco por cada espera al disco. Lo que se tarda en llegar a la memoria no se ve a esa escala. */
 function Cuentas({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
-  const { fallos, lecturasDeDisco, escriturasEnDisco, ns } = estado.cuentas;
+  const { configuracion, cuentas, instante } = estado;
+  const { fallos, lecturasDeDisco, escriturasEnDisco, escriturasPerdidas, ns } = cuentas;
   return (
     <span className="reem-cuentas" {...pieza('cuentas')}>
-      <b data-valor>{`${fallos} ${fallos === 1 ? 'fallo' : 'fallos'}`}</b>
+      <b data-valor>{`${fallos} ${fallos === 1 ? 'fallo' : 'fallos'} de ${instante}`}</b>
       <span className="reem-esperas" aria-hidden="true">
         {Array.from({ length: lecturasDeDisco }, (_, cual) => (
           <i key={`lee-${cual}`} />
@@ -66,6 +68,9 @@ function Cuentas({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
         ))}
       </span>
       <span>{duracion(ns)}</span>
+      {!configuracion.escribirSucias && (
+        <span>{`${escriturasPerdidas} ${escriturasPerdidas === 1 ? 'escritura perdida' : 'escrituras perdidas'}`}</span>
+      )}
     </span>
   );
 }
@@ -113,12 +118,16 @@ function Conjunto({
 
 // ── El disco ──
 
-type ComoEstaLaCopia = 'al-dia' | 'sin-copia' | 'vieja' | 'perdida';
-
-function comoEsta(valor: string): ComoEstaLaCopia {
-  if (valor === 'Al día') return 'al-dia';
-  if (valor === 'Sin copia') return 'sin-copia';
-  return valor.startsWith('Ha perdido') ? 'perdida' : 'vieja';
+/** Cómo está la copia que guarda el disco y cuántas escrituras le faltan. */
+function laCopia(
+  estado: Props['estado'],
+  clave: string,
+): { readonly como: 'al-dia' | 'sin-copia' | 'vieja' | 'perdida'; readonly faltan: number } {
+  const { pendientes, perdidas } = loQueFalta(estado, clave);
+  const faltan = pendientes + perdidas;
+  if (perdidas > 0) return { como: 'perdida', faltan };
+  if (!tieneCopia(estado, clave)) return { como: 'sin-copia', faltan };
+  return { como: faltan === 0 ? 'al-dia' : 'vieja', faltan };
 }
 
 /** Un carrete por página: de él sale su hilo. */
@@ -130,7 +139,7 @@ function Carrete({
   actuar,
 }: { readonly columna: Columna; readonly lugar: number } & Pick<Props, 'estado' | 'pieza' | 'actuar'>) {
   const id = idDeCopia(columna);
-  const valor = motor.examinar(estado, id)?.valor ?? '';
+  const { como, faltan } = laCopia(estado, columna.clave);
   const pedirla =
     actuar === null || !estado.configuracion.sePide
       ? undefined
@@ -141,13 +150,20 @@ function Carrete({
   return (
     <span
       className="reem-carrete"
-      data-copia={comoEsta(valor)}
+      data-copia={como}
       data-par={si(lugar % 2 === 1)}
       style={conVariables({ '--columna': lugar })}
       onClick={pedirla}
       {...pieza(id)}
     >
       <b data-valor>{columna.pagina}</b>
+      {faltan > 0 && (
+        <span className="reem-faltan" aria-hidden="true">
+          {Array.from({ length: faltan }, (_, cual) => (
+            <i key={cual} />
+          ))}
+        </span>
+      )}
     </span>
   );
 }
@@ -226,10 +242,10 @@ function useSeguirElAhora(estado: Props['estado']) {
       elemento.scrollTop = 0;
       return;
     }
-    const alto = elemento.clientHeight;
-    const pie = ahora.offsetTop + ahora.offsetHeight;
-    // Debajo del ahora quedan a la vista, si caben, las tres peticiones siguientes.
-    elemento.scrollTop = Math.max(0, pie + 3 * ahora.offsetHeight - alto);
+    const memoria = elemento.querySelector('.reem-abajo')?.getBoundingClientRect().top;
+    const { bottom, height } = ahora.getBoundingClientRect();
+    // Debajo del ahora quedan a la vista las tres peticiones siguientes.
+    if (memoria !== undefined) elemento.scrollTop += bottom + 3 * height - memoria;
   }, [estado]);
   return rollo;
 }
@@ -340,103 +356,104 @@ function Vista({ estado, anterior, sucesos, paso, pieza, actuar }: Props) {
   const { configuracion, enCurso, manecilla } = estado;
   return (
     <div
-      className="reem"
+      className="reem banco__desliza"
+      ref={rollo}
       data-apretada={si(columnas.length > 6)}
       data-avanza={si(anterior !== null && anterior.instante < estado.instante)}
       style={conVariables({ '--columnas': columnas.length, '--filas': filas.length, '--este': paso })}
     >
-      <div className="reem-cabeza">
-        <Politica estado={estado} pieza={pieza} />
-        {conEtiqueta.length === 0 &&
-          estado.procesos.map(({ nombre }) => (
-            <Proceso key={nombre} estado={estado} proceso={nombre} pieza={pieza} />
-          ))}
-        <Cuentas estado={estado} pieza={pieza} />
-      </div>
-      {filas.length > MUCHAS_FILAS && (
-        <Miniatura tiras={tiras} filas={filas} columnas={columnas.length} ahora={ahora} />
-      )}
-      <div className="reem-historia" ref={rollo}>
-        <div className="reem-origen">
-          {conEtiqueta.length > 0 && (
-            <div className="reem-procesos">
-              {conEtiqueta.map(({ proceso, desde, cuantas }) => (
-                <span
-                  key={proceso}
-                  className="reem-grupo"
-                  style={conVariables({ '--columna': desde, '--cuantas': Math.max(1, cuantas) })}
-                >
-                  <Proceso estado={estado} proceso={proceso} pieza={pieza} />
-                  <Conjunto estado={estado} proceso={proceso} pieza={pieza} />
-                </span>
-              ))}
-            </div>
-          )}
-          <div className="reem-disco" {...pieza('disco')}>
-            <span className="reem-rotulo">disco</span>
-            {columnas.map((columna, lugar) => (
-              <Carrete key={columna.clave} {...{ columna, lugar, estado, pieza, actuar }} />
+      <div className="reem-arriba">
+        <div className="reem-cabeza">
+          <Politica estado={estado} pieza={pieza} />
+          {conEtiqueta.length === 0 &&
+            estado.procesos.map(({ nombre }) => (
+              <Proceso key={nombre} estado={estado} proceso={nombre} pieza={pieza} />
+            ))}
+          <Cuentas estado={estado} pieza={pieza} />
+        </div>
+        {filas.length > MUCHAS_FILAS && (
+          <Miniatura tiras={tiras} filas={filas} columnas={columnas.length} ahora={ahora} />
+        )}
+        {conEtiqueta.length > 0 && (
+          <div className="reem-procesos">
+            {conEtiqueta.map(({ proceso, desde, cuantas }) => (
+              <span
+                key={proceso}
+                className="reem-grupo"
+                style={conVariables({ '--columna': desde, '--cuantas': Math.max(1, cuantas) })}
+              >
+                <Proceso estado={estado} proceso={proceso} pieza={pieza} />
+                <Conjunto estado={estado} proceso={proceso} pieza={pieza} />
+              </span>
             ))}
           </div>
-        </div>
-        <div className="reem-pautado">
-          {columnas.map(({ clave }, lugar) => (
-            <i key={clave} className="reem-hilo" style={conVariables({ '--columna': lugar })} />
-          ))}
-          {velosDe(estado, grupos, filas).map(({ grupo, desde, hasta }) => (
-            <i
-              key={grupo.proceso}
-              className="reem-velo"
-              style={conVariables({
-                '--columna': grupo.desde,
-                '--cuantas': grupo.cuantas,
-                '--desde': desde,
-                '--hasta': hasta,
-              })}
-            />
-          ))}
-          {tiras.map((tira) => (
-            <LaTira key={tira.clave} tira={tira} ahora={ahora} />
-          ))}
-          {medidas
-            .filter(({ desde, hasta }) => hasta > desde)
-            .map(({ columna, desde, hasta, sale, cuantas }) => (
-              <i
-                key={columna}
-                className="reem-medida"
-                data-sale={si(sale === true)}
-                data-sin-fin={si(cuantas === null)}
-                style={conVariables({ '--columna': columna, '--desde': desde, '--hasta': hasta })}
-              />
-            ))}
-          {filas.map((fila, lugar) => (
-            <LaFila
-              key={fila.clave}
-              fila={fila}
-              lugar={lugar + 1}
-              ahora={ahora}
-              estado={estado}
-              medidas={lugar + 1 === ahora ? medidas : []}
-              pieza={pieza}
-            />
+        )}
+        <div className="reem-disco" {...pieza('disco')}>
+          <span className="reem-rotulo">disco</span>
+          {columnas.map((columna, lugar) => (
+            <Carrete key={columna.clave} {...{ columna, lugar, estado, pieza, actuar }} />
           ))}
         </div>
       </div>
-      {(configuracion.detalle === 'pasos' || enCurso !== null) && (
-        <LoQueFalta estado={estado} pieza={pieza} />
-      )}
+      <div className="reem-pautado">
+        {columnas.map(({ clave }, lugar) => (
+          <i key={clave} className="reem-hilo" style={conVariables({ '--columna': lugar })} />
+        ))}
+        {velosDe(estado, grupos, filas).map(({ grupo, desde, hasta }) => (
+          <i
+            key={grupo.proceso}
+            className="reem-velo"
+            style={conVariables({
+              '--columna': grupo.desde,
+              '--cuantas': grupo.cuantas,
+              '--desde': desde,
+              '--hasta': hasta,
+            })}
+          />
+        ))}
+        {tiras.map((tira) => (
+          <LaTira key={tira.clave} tira={tira} ahora={ahora} />
+        ))}
+        {medidas
+          .filter(({ desde, hasta }) => hasta > desde)
+          .map(({ columna, desde, hasta, sale, cuantas }) => (
+            <i
+              key={columna}
+              className="reem-medida"
+              data-sale={si(sale === true)}
+              data-sin-fin={si(cuantas === null)}
+              style={conVariables({ '--columna': columna, '--desde': desde, '--hasta': hasta })}
+            />
+          ))}
+        {filas.map((fila, lugar) => (
+          <LaFila
+            key={fila.clave}
+            fila={fila}
+            lugar={lugar + 1}
+            ahora={ahora}
+            estado={estado}
+            medidas={lugar + 1 === ahora ? medidas : []}
+            pieza={pieza}
+          />
+        ))}
+      </div>
       <div className="reem-abajo">
-        <Memoria estado={estado} pieza={pieza} />
-        {esReloj(configuracion.politica) && (
-          <span
-            className="reem-aguja"
-            data-busca={si(enCurso?.fase === 'elegir')}
-            style={conVariables({ '--donde': manecilla, '--marcos': estado.marcos.length })}
-            {...pieza('manecilla')}
-          >
-            <span aria-hidden="true" />
-          </span>
+        {(configuracion.detalle === 'pasos' || enCurso !== null) && (
+          <LoQueFalta estado={estado} pieza={pieza} />
         )}
+        <div className="reem-marcos">
+          <Memoria estado={estado} pieza={pieza} />
+          {esReloj(configuracion.politica) && (
+            <span
+              className="reem-aguja"
+              data-busca={si(enCurso?.fase === 'elegir')}
+              style={conVariables({ '--donde': manecilla, '--marcos': estado.marcos.length })}
+              {...pieza('manecilla')}
+            >
+              <span aria-hidden="true" />
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );

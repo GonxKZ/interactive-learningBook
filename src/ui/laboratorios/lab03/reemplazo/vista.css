@@ -11,11 +11,37 @@
     /* Cuánto va del paso, de cero a uno. Quieto, uno. */
     --t: clamp(0, var(--paso, 9999) - var(--este) + 1, 1);
 
+    font: 0.75rem / 1.2 var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Si no cabe entera, se recorre la historia: el disco se queda arriba y la memoria, abajo. */
+  .reem.banco__desliza {
+    max-block-size: calc(var(--alto-de-dibujo) + 2 * var(--contorno));
+    scroll-padding-block: 6rem;
+  }
+
+  .reem :is(.reem-arriba, .reem-abajo) {
+    position: sticky;
+    z-index: 3;
     display: grid;
     gap: var(--e1);
     grid-template-columns: minmax(0, 1fr);
-    font: 0.75rem / 1.2 var(--letra-interfaz);
-    font-variant-numeric: tabular-nums;
+    background: var(--papel-elevado);
+  }
+
+  .reem-arriba {
+    inset-block-start: 0;
+    border-block-end: var(--trazo) solid var(--linea-firme);
+  }
+
+  .reem-abajo {
+    inset-block-end: 0;
+    padding-block-start: var(--e1);
+  }
+
+  .reem-marcos {
+    position: relative;
   }
 
   .reem[data-apretada] {
@@ -30,21 +56,6 @@
 
   .reem [data-pieza]:is([data-senalada], [data-elegida], [data-vecina]) {
     outline-offset: -1.5px;
-  }
-
-  @media screen {
-    .reem {
-      display: flex;
-      flex-direction: column;
-      max-block-size: var(--alto-de-dibujo);
-    }
-
-    .reem-historia {
-      flex: 0 1 auto;
-      min-block-size: 0;
-      overflow: hidden auto;
-      scrollbar-width: none;
-    }
   }
 
   /* — La regla y las cuentas ——————————————————————————————————————————————— */
@@ -101,7 +112,6 @@
   }
 
   .reem-miniatura {
-    flex: none;
     inline-size: 100%;
     block-size: 2rem;
     background: var(--papel-hundido);
@@ -116,18 +126,6 @@
   }
 
   /* — Los carretes ————————————————————————————————————————————————————————— */
-
-  .reem-historia {
-    position: relative;
-  }
-
-  .reem-origen {
-    position: sticky;
-    z-index: 3;
-    inset-block-start: 0;
-    background: var(--papel-elevado);
-    border-block-end: var(--trazo) solid var(--linea-firme);
-  }
 
   .reem-procesos {
     position: relative;
@@ -231,6 +229,21 @@
       var(--tinta) calc(50% - 1px) calc(50% + 1px),
       transparent calc(50% + 1px)
     );
+  }
+
+  /* Una raya a lápiz por cada escritura que le falta. */
+  .reem-faltan {
+    position: absolute;
+    inset: auto 1px 1px;
+    display: flex;
+    gap: 1px;
+    justify-content: center;
+  }
+
+  .reem-faltan > i {
+    flex: 0 1 3px;
+    block-size: 3px;
+    background: var(--tinta);
   }
 
   .reem-carrete > b {
@@ -413,10 +426,6 @@
     font-weight: var(--peso-fuerte);
   }
 
-  .reem-abajo {
-    position: relative;
-  }
-
   .reem-memoria {
     display: grid;
     grid-template-columns: repeat(var(--por-fila), minmax(0, 1fr));
@@ -529,16 +538,7 @@
   /* — Con la letra muy grande, se corre la lámina entera ————————————————————— */
 
   @container vista (max-width: 13rem) {
-    .reem {
-      overflow: hidden auto;
-    }
-
-    .reem-historia {
-      flex: none;
-      overflow: visible;
-    }
-
-    .reem-origen {
+    .reem :is(.reem-arriba, .reem-abajo) {
       position: static;
     }
 

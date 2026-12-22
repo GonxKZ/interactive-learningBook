@@ -240,6 +240,18 @@ La segunda pareja no lee nada de la primera. Su `mov` ha recibido un registro nu
 
 No pone dos porque no tiene dónde. <Epi c="implementacion">En Zen 4 solo una de las cuatro unidades de enteros sabe multiplicar</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.10.2, pág. 33" />. Quitadas las esperas por el nombre, y sin esperas por datos, lo que frena ahora es el número de unidades.
 
+Con una sola unidad de multiplicar, quitar esperas puede incluso alargar un programa. En estas cinco líneas hay dos cuentas que no se tocan, la de `rax` y la de `rcx`:
+
+```asm
+1   mov   rax, 3
+2   mov   rax, 7
+3   imul  rax, rax
+4   imul  rcx, rcx
+5   imul  rcx, rcx
+```
+
+El núcleo del instrumento de abajo da el multiplicador a la más antigua de las que están listas. En él, estas líneas tardan 9 ciclos sin renombrado y 10 con él. Sin renombrado, la 2 espera a la 1 por el nombre, la 3 llega tarde y la 4 coge el multiplicador. Con renombrado, la 3 y la 4 están listas a la vez y pasa la 3. La 4 empieza un ciclo después, y la 5, que la necesita, también. La espera que se ha quitado estaba dejando pasar primero a la que tenía a otra detrás. Es un ciclo y hay que buscarlo, pero ocurre.
+
 Hay otras dependencias que la tabla no ve, y son las que pasan por la memoria. En el trozo de los dos productos, si `y` empezara justo donde está `x[1]`, la línea 3 escribiría lo que va a leer la 4, y adelantarla cambiaría el resultado. La tabla compara nombres de registros, y `[rdx]` y `[rdi + 8]` no se parecen en nada aunque lleven al mismo sitio. De vigilar las direcciones se encarga otra parte del núcleo, que se cuenta en <C id="fuera-de-orden" a="cargas-y-almacenamientos">Ejecutar fuera de orden</C>.
 
 <Instrumento id="ins-renombrador" escena="dos-bucles" />

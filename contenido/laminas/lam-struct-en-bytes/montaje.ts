@@ -66,9 +66,10 @@ export const DISPOSICIONES: Readonly<
 
 /** Los múltiplos de 8 a los que llega el dibujo: ahí puede empezar un `double`. */
 const MULTIPLOS = [0, 8, 16, 24] as const;
-const LARGO = 34;
+/** Los 24 bytes de la más larga y tres más: cabe entera la `a` de la que va detrás en un array. */
+const LARGO = 27;
 const ORIGEN = -LARGO / 2;
-const FONDO = 5;
+const FONDO = 6;
 const ALTO_DE_REGLA = 0.3;
 const RENDIJA = 0.08;
 
@@ -99,11 +100,11 @@ const REGLA: readonly Solido[] = [
     id: `numero-${String(byte)}`,
     pieza: 'regla/multiplos',
     forma: 'caja',
-    en: [ORIGEN + byte + 0.9, ALTO_DE_REGLA, FONDO / 2 + 0.7],
-    mide: [1.4, 0.06, 0.9],
+    en: [ORIGEN + byte + 1.2, ALTO_DE_REGLA, FONDO / 2 + 0.6],
+    mide: [2, 0.06, 1.2],
     material: 'papel',
     tono: 0.3,
-    impresos: [{ texto: String(byte), en: [0, 0], cuerpo: 0.7, letra: 'codigo' }],
+    impresos: [{ texto: String(byte), en: [0, 0], cuerpo: 1.1, letra: 'codigo' }],
     aparte: [0, 0, 1.6],
     turno: 0.1,
   })),
@@ -112,12 +113,15 @@ const REGLA: readonly Solido[] = [
 const ALTO: Readonly<Record<Miembro, number>> = { a: 1.6, b: 2.4, c: 1.6 };
 const TONO: Readonly<Record<Miembro, number>> = { a: 0.35, b: 0, c: -0.35 };
 
-function taco(miembro: Miembro, desde: number, puesto: boolean, lugar: number): Solido {
+function taco(
+  miembro: Miembro,
+  { desde, puesto, lugar, espera }: { desde: number; puesto: boolean; lugar: number; espera: number },
+): Solido {
   const bytes = TAMANOS[miembro];
   const alto = ALTO[miembro];
   const enSuSitio: V3 = [centroDe(desde, bytes), ALTO_DE_REGLA, 0];
   // Los que esperan turno están delante de la regla, a la izquierda y en fila.
-  const esperando: V3 = [ORIGEN + 2 + lugar * 6 + bytes / 2, 0, FONDO + 3];
+  const esperando: V3 = [centroDe(espera, bytes), 0, FONDO + 4];
   return {
     id: `miembro-${miembro}`,
     pieza: `struct/${miembro}`,
@@ -128,10 +132,10 @@ function taco(miembro: Miembro, desde: number, puesto: boolean, lugar: number): 
     tono: TONO[miembro],
     luz: puesto ? 0.5 : 0,
     impresos: [
-      { texto: miembro, en: [0, -0.7], cuerpo: bytes === 1 ? 0.8 : 1.4, letra: 'codigo' },
+      { texto: miembro, en: [0, -0.7], cuerpo: bytes === 1 ? 1.3 : 1.8, letra: 'codigo' },
       ...(bytes === 1
         ? []
-        : [{ texto: TIPOS[miembro], en: [0, 1] as const, cuerpo: 0.9, letra: 'codigo' as const }]),
+        : [{ texto: TIPOS[miembro], en: [0, 1.1] as const, cuerpo: 1.3, letra: 'codigo' as const }]),
     ],
     aparte: [0, 2.4 + 0.8 * lugar, 0],
     turno: 0.3 + 0.15 * lugar,
@@ -168,8 +172,8 @@ function siguiente({ orden, bytes }: (typeof DISPOSICIONES)[Declaracion]): reado
         mide: [caben - RENDIJA, 0.5, FONDO - 0.6],
         material: 'papel',
         tono: TONO[miembro],
-        impresos: [{ texto: miembro, en: [0, 0], cuerpo: 0.8, letra: 'codigo' }],
-        aparte: [3, 0, 0],
+        impresos: [{ texto: miembro, en: [0, 0], cuerpo: 1.3, letra: 'codigo' }],
+        aparte: [1, 0, 0],
         turno: 0.9,
       },
     ];
@@ -189,10 +193,17 @@ export function montaje({ declaracion, puestos, enArray }: Estado): Montaje {
   );
   return {
     metros: 0.01,
-    pose: { mira: [0, 1, 1], distancia: 44, grados: -12, altura: 40 },
+    pose: { mira: [-1, 1, 4.7], distancia: 48, grados: -12, altura: 44 },
     solidos: [
       ...REGLA,
-      ...enOrden.map(({ miembro, desde }, lugar) => taco(miembro, desde, lugar < puestos, lugar)),
+      ...enOrden.map(({ miembro, desde }, lugar) =>
+        taco(miembro, {
+          desde,
+          lugar,
+          puesto: lugar < puestos,
+          espera: enOrden.slice(0, lugar).reduce((ocupado, otro) => ocupado + TAMANOS[otro.miembro] + 2, 2),
+        }),
+      ),
       ...huecos.map((tramo) => {
         const cual = tramo.desde + tramo.bytes === disposicion.bytes ? 'final' : 'entre-medias';
         return hueco(`relleno-${cual}`, `struct/relleno-${cual}`, tramo);

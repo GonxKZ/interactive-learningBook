@@ -16,7 +16,7 @@ const VUELTA = 1.1;
 const limitar = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 const suave = (u: number): number => u * u * (3 - 2 * u);
 
-export const pedirRodaje = (): Promise<typeof import('./rodaje.ts')> => import('./rodaje.ts');
+export const pedirRodaje = () => import('./rodaje.ts');
 
 interface Vuelta {
   readonly pintar: (parte: number) => void;

@@ -5,17 +5,11 @@
 @layer componentes {
   .libro {
     /* La lámina ocupa el pliego de lado a lado y deja abajo el sitio del pie. */
-    --alto-lamina: round(down, calc(0.79 * var(--alto-hoja)), 1px);
+    --alto-lamina: round(down, min(0.79 * var(--alto-hoja), var(--alto-hoja) - 12rem), 1px);
     --ancho-plancha: max(calc(2 * var(--ancho-hoja)), calc(2.15 * var(--alto-lamina)));
   }
 
-  /* En un teléfono bajo, el pie necesita su sitio, y debajo del texto de entrada ya no cabe la taza. */
-  @media (max-width: 39.99rem) {
-    .libro {
-      --alto-lamina: round(down, min(0.79 * var(--alto-hoja), var(--alto-hoja) - 12rem), 1px);
-    }
-  }
-
+  /* En un teléfono bajo, debajo del texto de entrada ya no cabe la taza. */
   @media (max-width: 39.99rem) and (max-height: 44rem) {
     .plancha[data-lado='izquierda'] {
       display: none;
@@ -60,14 +54,26 @@
   /* El dibujo se desvanece hacia los bordes, como un grabado sin marco. Los números, los de `lamina.ts`. */
   .grabado {
     --vineta: radial-gradient(42% 60% at 72% 52%, #000 56%, transparent 100%);
+    --junto-x: linear-gradient(#000 0 0);
+    --junto-y: linear-gradient(#000 0 0);
 
     position: absolute;
     inset: 0;
     background: var(--tinta);
     mask:
       var(--dibujo) 0 0 / 100% 100% no-repeat luminance intersect,
-      var(--vineta) 0 0 / 100% 100% no-repeat alpha;
+      var(--vineta) 0 0 / 100% 100% no-repeat alpha intersect,
+      var(--junto-x) 0 0 / 100% 100% no-repeat alpha add,
+      var(--junto-y) 0 0 / 100% 100% no-repeat alpha;
     print-color-adjust: exact;
+  }
+
+  /* Al lado del texto de entrada no llega el dibujo. Por debajo sí: ahí están la taza y la hoja. */
+  @media (min-width: 64rem) and (min-aspect-ratio: 6/5) {
+    .grabado {
+      --junto-x: linear-gradient(90deg, transparent 41%, #000 48%);
+      --junto-y: linear-gradient(transparent 46%, #000 49.5%);
+    }
   }
 
   .plancha[data-cual='ancha'] {
@@ -114,7 +120,7 @@
 
     /* En la primera página solo quedan la taza y la hoja, debajo del texto. */
     .plancha[data-lado='izquierda'] .grabado {
-      --vineta: linear-gradient(transparent 47%, #000 51%);
+      --vineta: linear-gradient(transparent 48.5%, #000 50.5%);
     }
 
     .plancha[data-cual='de-pie'] .grabado {
@@ -368,7 +374,7 @@
 
   .perfil__parada[data-tramo='fondo'] {
     inset-inline-start: var(--x);
-    translate: -50% -115%;
+    translate: -50% -150%;
   }
 
   .perfil__parada[data-tramo='sube'] {
@@ -426,30 +432,112 @@
   }
 
   /* — A la vuelta: los seis grabados —————————————————————————————————————— */
-  .paginas > .parada {
-    display: grid;
-    grid-template-columns: 1.35fr 1fr;
-    gap: 0 1.2em;
-    align-items: center;
-    margin: 0 0 calc(0.75 * var(--renglon));
-    break-inside: avoid;
+  /* Uno por página, con el dibujo hasta los dos bordes y el texto debajo. */
+  .paginas > #descenso {
+    margin: 0 0 calc(0.5 * var(--renglon));
   }
 
-  .parada[data-lado='derecha'] > figcaption {
-    order: -1;
+  .paginas > .parada {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9em;
+    block-size: var(--caja-alto);
+    margin: 0;
+    break-inside: avoid;
+    break-after: column;
+  }
+
+  .paginas > #descenso + .parada {
+    block-size: calc(var(--caja-alto) - 3 * var(--renglon));
+  }
+
+  .parada__grabado {
+    --claro: var(--grande-claro);
+    --oscuro: var(--grande-oscuro);
+
+    flex: 1 1 0;
+    margin-inline: calc(-1 * var(--blanco));
+    background: var(--claro) 50% 50% / cover no-repeat;
+    print-color-adjust: exact;
   }
 
   .parada > figcaption {
     margin: 0;
-    font: calc(0.9 * var(--cuerpo-prosa)) / 1.42 var(--letra-prosa);
+    font: max(0.8125rem, min(0.94 * var(--cuerpo-prosa), 0.034 * var(--caja-alto))) / 1.42 var(--letra-prosa);
     color: var(--tinta);
     text-align: start;
+    hyphens: auto;
   }
 
-  .parada__grabado {
-    aspect-ratio: 16 / 9;
-    background: var(--claro) 50% 50% / cover no-repeat;
-    print-color-adjust: exact;
+  .parada > figcaption > h3 {
+    margin: 0 0 0.3em;
+    font: 600 1.16em / 1.2 var(--letra-prosa);
+  }
+
+  .parada > figcaption > p {
+    margin: 0;
+    text-indent: 0;
+  }
+
+  .parada > figcaption > p + p {
+    margin-block-start: 0.45em;
+  }
+
+  /* Con altura de sobra se ven los seis a la vez, tres por página: el dibujo por fuera y el texto hacia el lomo. */
+  @media (min-width: 64rem) and (min-aspect-ratio: 6/5) and (min-height: 55rem) {
+    .paginas > #descenso {
+      block-size: calc(1.5 * var(--renglon));
+    }
+
+    .paginas > .parada {
+      --entre: calc(0.75 * var(--renglon));
+
+      display: grid;
+      grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr);
+      gap: 1.4em;
+      align-items: center;
+      block-size: calc((var(--caja-alto) - 2 * var(--entre)) / 3 - 1px);
+      margin: 0 0 var(--entre);
+      break-after: auto;
+    }
+
+    .paginas > #descenso + .parada,
+    .paginas > .parada[data-lado='izquierda'] {
+      block-size: calc((var(--caja-alto) - 2 * var(--renglon) - 2 * var(--entre)) / 3 - 1px);
+    }
+
+    .paginas > .parada[data-lado='derecha'] {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.5fr);
+    }
+
+    .paginas > .parada[data-acaba] {
+      margin-block-end: 0;
+      break-after: column;
+    }
+
+    .parada__grabado {
+      --claro: var(--chico-claro);
+      --oscuro: var(--chico-oscuro);
+
+      align-self: stretch;
+      margin-inline: calc(-1 * var(--blanco)) 0;
+    }
+
+    .parada[data-lado='derecha'] > .parada__grabado {
+      order: 1;
+      margin-inline: 0 calc(-1 * var(--blanco));
+    }
+
+    .parada > figcaption {
+      font: min(0.78 * var(--cuerpo-prosa), 0.0208 * var(--caja-alto)) / 1.38 var(--letra-prosa);
+    }
+  }
+
+  /* A su tamaño exacto: al encogerlas, las rayas tan juntas harían aguas. */
+  @media (min-width: 64rem) and (min-aspect-ratio: 6/5) and (min-height: 55rem) and (max-height: 71rem) {
+    .parada__grabado {
+      background-size: 336px 252px;
+    }
   }
 
   @media screen and (prefers-color-scheme: dark) {
@@ -464,16 +552,6 @@
     }
   }
 
-  @media (max-width: 39.99rem) {
-    .paginas > .parada {
-      grid-template-columns: 1fr;
-    }
-
-    .parada[data-lado='derecha'] > figcaption {
-      order: 0;
-    }
-  }
-
   /* — El aire: donde se pinta la película ————————————————————————————————— */
   .escenario {
     position: fixed;
@@ -481,15 +559,49 @@
     z-index: 6;
     visibility: hidden;
     pointer-events: none;
-    /* Al empezar es del tamaño del pliego y se desvanece como el grabado; suelto, llega a los bordes de la ventana. */
-    clip-path: inset(var(--recorte, 0));
+    /* No sale de la doble página. Al empezar se desvanece como el grabado; luego la llena. */
+    clip-path: inset(
+      var(--hoja-arriba, 0) var(--hoja-derecha, 0) var(--hoja-abajo, 0) var(--hoja-izquierda, 0)
+    );
     mask:
-      radial-gradient(var(--radios) at var(--centro), #000 var(--firme, 46%), transparent 100%),
-      linear-gradient(rgb(0 0 0 / var(--suelta, 0)) 0 0);
+      linear-gradient(rgb(0 0 0 / var(--suelta, 0)) 0 0) add,
+      radial-gradient(var(--radios) at var(--centro), #000 var(--firme, 46%), transparent 100%) intersect,
+      var(--junto-x, linear-gradient(#000 0 0)) add,
+      var(--junto-y, linear-gradient(#000 0 0));
+  }
+
+  .escenario[data-llena] {
+    mask: none;
   }
 
   .escenario__lamina {
     position: absolute;
+  }
+
+  /* El lomo se hunde también en la película: está en estas dos páginas, no encima de ellas. */
+  .escenario::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: var(--hoja-arriba, 0) var(--hoja-derecha, 0) var(--hoja-abajo, 0) var(--hoja-izquierda, 0);
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 0.22), transparent 1.6%, transparent 98.4%, rgb(0 0 0 / 0.16)),
+      var(--pliegue, none);
+    opacity: var(--suelta, 0);
+    pointer-events: none;
+  }
+
+  @media (min-width: 64rem) and (min-aspect-ratio: 6/5) {
+    .escenario {
+      --pliegue: linear-gradient(
+        90deg,
+        transparent 45%,
+        rgb(0 0 0 / 0.1) 48%,
+        rgb(0 0 0 / 0.38) 50%,
+        rgb(0 0 0 / 0.1) 51.4%,
+        transparent 54%
+      );
+    }
   }
 
   html[data-rodando] .escenario {
@@ -553,6 +665,30 @@
     }
   }
 
+  /* Cerrado, la tapa monta sobre las uñas: los números salen cuando ya caben enteros. */
+  .unas a {
+    transition: color 300ms;
+  }
+
+  html[data-js]:not([data-abierto]) .unas a {
+    color: transparent;
+  }
+
+  /* La sombra del libro cerrado en la mesa, igual por los dos lados. La del libro abierto se cortaría en el lomo. */
+  html[data-js]:not([data-abierto]) .libro:not(.tapa) .tapas {
+    box-shadow: none;
+  }
+
+  .tapa__mesa {
+    position: absolute;
+    inset: -7px calc(-9px - var(--canto-derecho)) -9px auto;
+    inline-size: calc(var(--ancho-hoja) + 9px + var(--canto-derecho));
+    border-radius: 5px;
+    box-shadow:
+      0 2px 3px color-mix(in oklab, var(--sombra) 35%, transparent),
+      0 34px 60px -24px color-mix(in oklab, var(--sombra) 65%, transparent);
+  }
+
   .tapa__tabla {
     position: absolute;
     inset-block: -7px -9px;
@@ -589,9 +725,6 @@
     text-align: start;
     cursor: grab;
     touch-action: pan-y;
-    box-shadow:
-      0 2px 3px color-mix(in oklab, var(--sombra) 35%, transparent),
-      0 34px 60px -24px color-mix(in oklab, var(--sombra) 65%, transparent);
   }
 
   .tapa__fuera:focus-visible {
@@ -689,6 +822,7 @@
   .tapa__dentro {
     border-radius: 6px 3px 3px 6px;
     background: var(--tela);
+    box-shadow: 0 34px 60px -24px color-mix(in oklab, var(--sombra) 65%, transparent);
     transform: rotateY(180deg);
   }
 

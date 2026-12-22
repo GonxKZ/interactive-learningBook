@@ -2,7 +2,6 @@
  * El primer pliego, vivo: se abre la tapa, se pulsa la tecla Intro del dibujo y la película sale de la lámina. Aquí
  * solo se reparte lo que hace la mano; el pase está en `pase.ts` y la tapa, en `tapa.ts`.
  */
-import type { DetalleAntesDePasar } from '#ui/armazon/libro.ts';
 import { Pase, pedirRodaje } from './pase.ts';
 import { prepararTapa } from './tapa.ts';
 
@@ -115,11 +114,6 @@ function atenderPerfil(perfil: HTMLElement, pase: Pase): void {
   });
 }
 
-/** Con la película en el aire no se pasa la página: primero se posa. */
-function recogerAntes({ detail }: CustomEvent<DetalleAntesDePasar>, pase: Pase): void {
-  detail.esperar(pase.posar(AL_PASAR));
-}
-
 function prepararPliego(): void {
   const aire = document.querySelector<HTMLElement>('[data-escenario]');
   const perfil = document.querySelector<HTMLElement>('.paginas [data-perfil]');
@@ -128,9 +122,12 @@ function prepararPliego(): void {
   atenderIntro(pase);
   atenderAire(aire, pase);
   atenderPerfil(perfil, pase);
-  document.querySelector('[data-libro]')?.addEventListener('libro:antes-de-pasar', (evento) => {
-    if (pase.enMarcha && evento instanceof CustomEvent) recogerAntes(evento, pase);
-  });
+  // Con la película en el aire no se pasa la página: primero se posa.
+  document
+    .querySelector<HTMLElement>('[data-libro]')
+    ?.addEventListener('libro:antes-de-pasar', ({ detail }) => {
+      if (pase.enMarcha) detail.esperar(pase.posar(AL_PASAR));
+    });
   window.addEventListener('resize', () => {
     pase.medir();
   });

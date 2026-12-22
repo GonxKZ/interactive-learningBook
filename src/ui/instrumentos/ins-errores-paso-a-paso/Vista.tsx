@@ -3,6 +3,7 @@ import { mesaDeErrores } from '#dominio/instrumentos/ins-errores-paso-a-paso/ins
 import { textoDe } from '#dominio/instrumentos/ins-errores-paso-a-paso/programa.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
+import { useALaVista } from './a-la-vista.ts';
 import { montonDe, tiempoDe } from './geometria.ts';
 import type { Bloque, Byte, Monton, Tiempo, Vida } from './geometria.ts';
 import { lecturaDe } from './historia.ts';
@@ -42,7 +43,7 @@ function Regla({ tiempo, pieza }: { readonly tiempo: Tiempo } & ConPieza) {
         <span
           key={id}
           className="errores-linea"
-          data-momento={momento}
+          data-cuando={momento}
           style={conNumeros({ '--desde': numero })}
           {...pieza(id)}
         >
@@ -149,8 +150,9 @@ function Listado({
   irA,
   llega,
 }: Pick<Props, 'estado' | 'irA'> & { readonly tiempo: Tiempo; readonly llega: number }) {
+  const trozo = useALaVista<HTMLOListElement>('[data-cuando="ahora"]', hechas);
   return (
-    <ol className="errores-listado">
+    <ol className="errores-listado banco__desliza" ref={trozo}>
       {textoDe(programa).map((codigo, i) => {
         const numero = i + 1;
         const marca = tiempo.lineas[i]?.marca ?? null;
@@ -162,7 +164,7 @@ function Listado({
           </>
         );
         return (
-          <li key={numero} data-momento={tiempo.lineas[i]?.momento}>
+          <li key={numero} data-cuando={tiempo.lineas[i]?.momento}>
             {irA === null || numero > llega ? (
               <span className="errores-orden">{dentro}</span>
             ) : (
@@ -251,11 +253,17 @@ const enSitio = (sitio: number) =>
     '--fila-estrecha': sitio,
   });
 
-function MontonDibujado({ monton, pieza }: { readonly monton: Monton } & ConPieza) {
+function MontonDibujado({
+  monton,
+  hechas,
+  pieza,
+}: { readonly monton: Monton; readonly hechas: number } & ConPieza) {
   const { bloques, tabla, cima, punteros, filas, filasEstrechas } = monton;
+  const trozo = useALaVista<HTMLDivElement>('[data-nuevo]', hechas);
   return (
     <div
-      className="errores-memoria"
+      ref={trozo}
+      className="errores-memoria banco__desliza"
       style={conNumeros({ '--filas': filas, '--filas-estrechas': filasEstrechas })}
     >
       <div className="errores-punteros" {...pieza('punteros')}>
@@ -305,11 +313,11 @@ function Vista({ estado, anterior, pieza, irA, medio }: Props) {
   const tiempo = tiempoDe(programa, hechas);
   const monton = montonDe(programa, hechas, anterior !== null);
   return (
-    <div className="errores">
+    <div className="errores banco__desliza">
       <Tiempos tiempo={tiempo} pieza={pieza} />
       <Renglon estado={estado} />
       <Listado estado={estado} tiempo={tiempo} irA={medio === 'papel' ? null : irA} llega={programa.length} />
-      {monton !== null && <MontonDibujado monton={monton} pieza={pieza} />}
+      {monton !== null && <MontonDibujado monton={monton} hechas={hechas} pieza={pieza} />}
     </div>
   );
 }

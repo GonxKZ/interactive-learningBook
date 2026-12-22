@@ -53,8 +53,6 @@
         'tiempo tiempo' auto 'renglon renglon' auto 'listado monton' minmax(6rem, 1fr)
         / minmax(0, 1fr) minmax(0, 17.5rem);
       row-gap: 0.5rem;
-      /* El programa entero pide algo más de alto, y en una página ancha lo hay. */
-      max-block-size: calc(var(--alto-de-dibujo) + 3.5rem);
     }
 
     /* La línea ya se ve en el listado. */
@@ -69,8 +67,6 @@
     .errores-listado {
       grid-area: listado;
       display: block;
-      min-block-size: 0;
-      overflow-y: auto;
     }
   }
 
@@ -97,11 +93,11 @@
     border-block-end: var(--trazo) solid var(--linea-firme);
   }
 
-  .errores-linea[data-momento='hecha'] {
+  .errores-linea[data-cuando='hecha'] {
     color: var(--tinta);
   }
 
-  .errores-linea[data-momento='ahora'] {
+  .errores-linea[data-cuando='ahora'] {
     background: var(--tinta);
     color: var(--papel-elevado);
     font-weight: var(--peso-fuerte);
@@ -272,16 +268,16 @@
     color: var(--tinta-tenue);
   }
 
-  .errores-listado [data-momento='pendiente'] {
+  .errores-listado [data-cuando='pendiente'] {
     color: var(--tinta-tenue);
   }
 
-  .errores-listado [data-momento='ahora'] {
+  .errores-listado [data-cuando='ahora'] {
     background: var(--papel-hundido);
     box-shadow: inset 0.1875rem 0 0 var(--tinta);
   }
 
-  .errores-listado [data-momento='ahora'] .errores-numero {
+  .errores-listado [data-cuando='ahora'] .errores-numero {
     color: inherit;
   }
 
@@ -292,9 +288,6 @@
     display: grid;
     grid-template-columns: var(--margen) minmax(0, 1fr);
     align-content: start;
-    min-block-size: 0;
-    overflow-y: auto;
-    scrollbar-width: thin;
   }
 
   .errores-punteros,
@@ -510,12 +503,11 @@
     /* Aquí no caben a la vez el tiempo y el montón: se desplaza el dibujo entero. */
     .errores {
       grid-template-rows: auto auto auto;
-      overflow-y: auto;
-      scrollbar-width: thin;
     }
 
-    .errores-memoria {
-      overflow-y: visible;
+    .errores .errores-memoria {
+      overflow: visible;
+      background: none;
     }
 
     .errores-renglon {

@@ -13,6 +13,7 @@ import { registro } from '#ui/laboratorio/registro.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { Ajuste, VistaRegistrada } from '#ui/laboratorio/vista.ts';
 import { cargarVista } from '#ui/laboratorio/vistas.ts';
+import { sePrueba } from './afectadas.ts';
 
 /** Dibuja muchos estados, y con la máquina ocupada tarda. */
 const PLAZO = 120_000;
@@ -77,6 +78,7 @@ const conOtraConfiguracion = ({ usar }: VistaRegistrada): readonly (readonly [st
 
 describe('se pinta sin una marca mal puesta', () => {
   it.for(mesas)('%s', { timeout: PLAZO }, async (id, { skip }) => {
+    if (!sePrueba(id)) return skip('No puede notar lo que se muta');
     const vista = await cargarVista(id);
     if (vista === null) return skip('Todavía no tiene dibujo');
     const escenas = vista.usar(({ escenarios }) => escenarios.map((escena) => escena.id));

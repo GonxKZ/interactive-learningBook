@@ -41,24 +41,24 @@ export function Rueda({ enMarcha, alFinal, velocidad, apagada, ref, alGirar, alC
       <button
         type="button"
         className="rueda__disco"
-        aria-label={`Velocidad ${ESCRITAS[velocidad][1]}. Cambiar a ${ESCRITAS[siguiente][1]}`}
+        aria-label={`Velocidad ${ESCRITAS[velocidad][1]}. Ponerla ${ESCRITAS[siguiente][1]}`}
         disabled={apagada}
         onClick={() => {
           alCambiar(siguiente);
         }}
-      >
-        <span className="rueda__cifras" style={{ rotate: `${-lugar * VUELTA}deg` }}>
-          {VELOCIDADES.map((una, cual) => (
-            <span
-              key={una}
-              data-puesta={una === velocidad ? '' : undefined}
-              style={{ rotate: `${cual * VUELTA}deg` }}
-            >
-              {ESCRITAS[una][0]}
-            </span>
-          ))}
-        </span>
-      </button>
+      />
+      {/* Fuera del botón: son la escala impresa en el disco, no su nombre. */}
+      <span className="rueda__cifras" style={{ rotate: `${-lugar * VUELTA}deg` }} aria-hidden="true">
+        {VELOCIDADES.map((una, cual) => (
+          <span
+            key={una}
+            data-puesta={una === velocidad ? '' : undefined}
+            style={{ rotate: `${cual * VUELTA}deg` }}
+          >
+            {ESCRITAS[una][0]}
+          </span>
+        ))}
+      </span>
       <button
         type="button"
         className="rueda__eje"

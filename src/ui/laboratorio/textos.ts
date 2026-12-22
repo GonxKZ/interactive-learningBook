@@ -17,14 +17,20 @@ export const CIERRES = {
 
 export const SIN_EMPEZAR = 'Todavía no ha ocurrido nada.';
 
+const citada = (opciones: readonly string[], cual: number): string => `«${opciones[cual] ?? ''}»`;
+
+/** El resultado más largo de los tres: la solapa reserva sitio para él antes de saber cuál saldrá. */
+export const noEsEsa = (opciones: readonly string[], correcta: number): string =>
+  `No es esa: acierta ${citada(opciones, correcta)}.`;
+
 export function resultadoDeApuesta(
   opciones: readonly string[],
   apostada: number | 'pasada',
   correcta: number,
 ): string {
-  const buena = `«${opciones[correcta] ?? ''}»`;
+  const buena = citada(opciones, correcta);
   if (apostada === 'pasada') return `La respuesta es ${buena}.`;
-  return apostada === correcta ? `Aciertas: ${buena}.` : `No es esa: acierta ${buena}.`;
+  return apostada === correcta ? `Aciertas: ${buena}.` : noEsEsa(opciones, correcta);
 }
 
 export const hastaElHorizonte = (pasos: number): string =>

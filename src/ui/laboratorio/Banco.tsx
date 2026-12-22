@@ -58,6 +58,8 @@ interface Eleccion {
   readonly id: IdPieza;
   /** El otro extremo, si lo que se ha tocado es una flecha. */
   readonly hacia: IdPieza | null;
+  /** Se ha llegado con el teclado o desde otra nota: quien lee tiene que estar dentro de esta. */
+  readonly entrar: boolean;
 }
 
 interface PropsDeEscena<Configuracion, Estado, Accion, Suceso> {
@@ -67,18 +69,22 @@ interface PropsDeEscena<Configuracion, Estado, Accion, Suceso> {
   readonly respuesta: RespuestaDeEscena | null;
 }
 
+const piezaEn = (lamina: HTMLElement | null, { pista, id }: Eleccion): HTMLElement | SVGElement | null =>
+  lamina
+    ?.querySelectorAll('.banco__dibujo')
+    [pista]?.querySelector<HTMLElement | SVGElement>(`[data-pieza="${CSS.escape(id)}"]`) ?? null;
+
 /** Pega la nota donde no tape su pieza. Con sitio al margen, la hoja de estilos la pone allí y esto no cuenta. */
-function colocarNota(lamina: HTMLElement | null, nota: HTMLElement | null, { pista, id }: Eleccion): void {
+function colocarNota(lamina: HTMLElement | null, nota: HTMLElement | null, eleccion: Eleccion): void {
   const hoja = lamina?.querySelector('.banco__hoja');
-  const dibujo = lamina?.querySelectorAll('.banco__dibujo')[pista];
-  const pieza = dibujo?.querySelector(`[data-pieza="${CSS.escape(id)}"]`);
+  const pieza = piezaEn(lamina, eleccion);
   if (lamina === null || nota === null || hoja === null || hoja === undefined) return;
   const { y: borde, height: alto } = lamina.getBoundingClientRect();
   const tramoDe = (elemento: Element) => {
     const { top, bottom } = elemento.getBoundingClientRect();
     return { desde: top - borde, hasta: bottom - borde };
   };
-  const suya = pieza === null || pieza === undefined ? { desde: 0, hasta: 0 } : tramoDe(pieza);
+  const suya = pieza === null ? { desde: 0, hasta: 0 } : tramoDe(pieza);
   const arriba = sitioDeLaNota({ alto, hoja: tramoDe(hoja), nota: nota.offsetHeight, pieza: suya });
   nota.style.setProperty('--arriba', `${arriba}px`);
 }
@@ -180,8 +186,20 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
 
   // La nota se coloca al abrirse, cuando ya se sabe lo que mide y dónde está la pieza.
   useEfectoDeDibujo(() => {
-    if (eleccion !== null) colocarNota(lamina.current, nota.current, eleccion);
+    if (eleccion === null) return;
+    colocarNota(lamina.current, nota.current, eleccion);
+    if (eleccion.entrar) nota.current?.focus({ preventScroll: true });
   }, [eleccion]);
+
+  /** Quien estaba leyendo la nota vuelve a la pieza de la que hablaba. */
+  const quitarNota = (): void => {
+    if (eleccion !== null && nota.current?.contains(document.activeElement) === true) {
+      const pieza = piezaEn(lamina.current, eleccion);
+      const dibujo = lamina.current?.querySelectorAll<HTMLElement>('.banco__dibujo')[eleccion.pista];
+      (pieza ?? dibujo)?.focus({ preventScroll: true });
+    }
+    elegir(null);
+  };
 
   const alTocar = (cual: number, evento: MouseEvent<HTMLElement>): void => {
     // La vista ya ha hecho algo con ese toque y no quiere que además se abra la nota.
@@ -191,7 +209,8 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
     if (id === null) return;
     const hacia = tocada?.getAttribute('data-hacia') ?? null;
     const laMisma = eleccion?.id === id && eleccion.pista === cual && eleccion.hacia === hacia;
-    elegir(laMisma ? null : { pista: cual, id, hacia });
+    // Un clic que no viene del dedo ni del ratón no cuenta pulsaciones.
+    elegir(laMisma ? null : { pista: cual, id, hacia, entrar: evento.detail === 0 });
   };
 
   const alPasar = (evento: PointerEvent<HTMLElement>): void => {
@@ -237,7 +256,7 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
       return;
     if (evento.key === ',') ordenar({ tipo: 'atras' });
     else if (evento.key === '.') ordenar({ tipo: 'adelante' });
-    else if (evento.key === 'Escape' && eleccion !== null) elegir(null);
+    else if (evento.key === 'Escape' && eleccion !== null) quitarNota();
     else return;
     evento.preventDefault();
     evento.stopPropagation();
@@ -383,6 +402,8 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
           alMover={(posicion) => {
             rueda.current?.style.setProperty('--posicion', String(posicion));
             tira.current?.style.setProperty('--avance', String(total === 0 ? 0 : posicion / total));
+            // Ya está todo quieto en la marca elegida: la pieza de la nota puede haber cambiado de sitio.
+            if (posicion === marca && eleccion !== null) colocarNota(lamina.current, nota.current, eleccion);
           }}
         />
         <Tira
@@ -507,7 +528,7 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
       </div>
       {eleccion !== null && elegida !== null && pistaElegida !== undefined && (
         <Ficha
-          key={`${eleccion.pista} ${eleccion.id}`}
+          key={`${eleccion.pista} ${eleccion.id} ${eleccion.hacia ?? ''}`}
           ref={nota}
           id={eleccion.id}
           motor={motor}
@@ -523,16 +544,14 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
           }
           resaltada={eleccion.hacia}
           alElegir={(id) => {
-            elegir({ pista: eleccion.pista, id, hacia: null });
+            elegir({ pista: eleccion.pista, id, hacia: null, entrar: true });
           }}
           alSenalar={senalar}
           alIr={(paso) => {
             const destino = marcas.findIndex((lugares) => lugares[eleccion.pista] === paso);
             ordenar({ tipo: 'ir', marca: destino });
           }}
-          alCerrar={() => {
-            elegir(null);
-          }}
+          alCerrar={quitarNota}
         />
       )}
       {/* Mientras se reproduce no se lee cada paso: taparía al siguiente. Al parar, se lee dónde ha quedado. */}

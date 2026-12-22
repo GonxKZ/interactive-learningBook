@@ -4,7 +4,7 @@ import type { Apuesta as LoApostado } from '#aplicacion/laboratorio/reproductor.
 import { Casilla } from '../libro/papel/Casilla.tsx';
 import { Solapa } from '../libro/papel/Solapa.tsx';
 import { Marcado } from '../texto/Marcado.tsx';
-import { hastaElHorizonte, resultadoDeApuesta } from './textos.ts';
+import { hastaElHorizonte, noEsEsa, resultadoDeApuesta } from './textos.ts';
 
 export interface RespuestaDeEscena {
   readonly opcion: number;
@@ -22,6 +22,17 @@ interface Props {
   readonly abierta: boolean;
   readonly alApostar: (opcion: number | null) => void;
   readonly alAbrir: () => void;
+}
+
+function Resultado({ texto, explicacion }: { readonly texto: string; readonly explicacion: string }) {
+  return (
+    <p>
+      <strong>
+        <Marcado texto={texto} />
+      </strong>{' '}
+      <Marcado texto={explicacion} />
+    </p>
+  );
 }
 
 export function Apuesta({
@@ -76,13 +87,12 @@ export function Apuesta({
         sellada={pendiente}
         levantada={!pendiente && abierta}
         alLevantar={alAbrir}
+        hueco={<Resultado texto={noEsEsa(opciones, respuesta.opcion)} explicacion={respuesta.explicacion} />}
       >
-        <p>
-          <strong>
-            <Marcado texto={resultadoDeApuesta(opciones, pendiente ? 'pasada' : apuesta, respuesta.opcion)} />
-          </strong>{' '}
-          <Marcado texto={respuesta.explicacion} />
-        </p>
+        <Resultado
+          texto={resultadoDeApuesta(opciones, pendiente ? 'pasada' : apuesta, respuesta.opcion)}
+          explicacion={respuesta.explicacion}
+        />
       </Solapa>
     </div>
   );

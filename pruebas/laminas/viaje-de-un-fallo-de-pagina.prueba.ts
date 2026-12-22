@@ -79,7 +79,7 @@ describe('su montaje', () => {
   it('cabe entero en la página, del disco al núcleo del sistema operativo', () => {
     for (const estado of [INICIAL, ...PASOS]) {
       const { pose, solidos } = montaje(estado);
-      expect(sinSitio(pose, { ancho: 4, alto: 3 }, solidos)).toEqual([]);
+      expect(sinSitio(pose, { ancho: 3, alto: 2 }, solidos)).toEqual([]);
     }
   });
 

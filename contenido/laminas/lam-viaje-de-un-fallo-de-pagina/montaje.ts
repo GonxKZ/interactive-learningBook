@@ -74,7 +74,7 @@ const PROCESADOR: readonly Solido[] = [
     tono: 0.7,
     aparte: [0, 1.8, 0],
     turno: 0.2,
-    impresos: impreso('CR2', 0.9, [-3.6, 0]),
+    impresos: impreso('CR2', 1.05, [-3.4, 0]),
   },
   {
     id: 'codigo-de-error',
@@ -86,7 +86,7 @@ const PROCESADOR: readonly Solido[] = [
     tono: 0.55,
     aparte: [0, 1.8, 0],
     turno: 0.24,
-    impresos: impreso('código', 0.9, [-2.9, 0]),
+    impresos: impreso('código', 1.05, [-2.7, 0]),
   },
   {
     id: 'direccion-de-vuelta',
@@ -98,7 +98,7 @@ const PROCESADOR: readonly Solido[] = [
     tono: 0.4,
     aparte: [0, 1.8, 0],
     turno: 0.28,
-    impresos: impreso('volver a', 0.9, [-2.4, 0]),
+    impresos: impreso('volver a', 0.95, [-2.5, 0]),
   },
 ];
 
@@ -115,8 +115,8 @@ const NUCLEO: readonly Solido[] = [
     id: 'carpeta',
     pieza: 'nucleo',
     forma: 'caja',
-    en: [X_DEL_NUCLEO + 1, 0, 4.5],
-    mide: [15, 0.3, 26],
+    en: [X_DEL_NUCLEO + 1, 0, 5],
+    mide: [15, 0.3, 25],
     material: 'carton',
     turno: 0.32,
   },
@@ -152,17 +152,17 @@ const NUCLEO: readonly Solido[] = [
     tono: lugar % 2 === 0 ? 0.3 : -0.2,
     aparte: [0, 2.4 + lugar * 0.6, 0],
     turno: 0.42 + 0.02 * lugar,
-    impresos: impreso(texto, 0.85),
+    impresos: impreso(texto, 1.02),
   })),
   {
     id: 'aviso',
     pieza: 'nucleo/senal',
     forma: 'caja',
-    en: [X_DEL_NUCLEO + 1, 0.3, -7],
+    en: [X_DEL_NUCLEO + 1, 0.3, -5.6],
     mide: [10, 0.2, 2.6],
     material: 'papel',
     tono: -0.5,
-    aparte: [0, 1.4, 0],
+    aparte: [0, 4.6, -1],
     turno: 0.5,
     impresos: impreso('SIGSEGV', 1.1),
   },
@@ -224,7 +224,17 @@ const MEMORIA: readonly Solido[] = [
     tono: -0.4,
     aparte: [0, -2, 0],
     turno: 0.7,
-    impresos: [{ texto: 'RAM', en: [-19, LETREROS - FONDO - 1], cuerpo: 1.6, tinta: 'claro' }],
+  },
+  {
+    id: 'nombre-de-la-ram',
+    pieza: 'memoria',
+    forma: 'caja',
+    en: [1.4, 0.5, LETREROS],
+    mide: [4.6, 0.15, 1.9],
+    material: 'papel',
+    aparte: [0, -2, 0],
+    turno: 0.7,
+    impresos: [{ texto: 'RAM', en: [0, 0], cuerpo: 1.3 }],
   },
   {
     id: 'reserva',
@@ -529,12 +539,12 @@ function apuntesDelProcesador({ fallo, fallado }: Situacion): readonly Solido[] 
     id,
     pieza,
     forma: 'caja',
-    en: [9.8, SUELO + 0.5, z],
-    mide: [4.6, 0.15, 1.5],
+    en: [9.85, SUELO + 0.5, z],
+    mide: [4.9, 0.15, 1.5],
     material: 'papel',
     aparte: [0, 2.6, 0],
     turno,
-    ...(fallado ? { impresos: impreso(texto, 0.85) } : {}),
+    ...(fallado ? { impresos: impreso(texto, 0.95) } : {}),
   }));
 }
 
@@ -555,7 +565,7 @@ function luces({ recorrido, paso }: Estado): ReadonlyMap<string, number> {
   return new Map(recorridas.map(({ pieza }, lugar) => [pieza, lugar === paso ? 1 : 0.25]));
 }
 
-const POSE: Pose = { mira: [0.2, 0, 0.5], distancia: 114, grados: -10, altura: 46 };
+const POSE: Pose = { mira: [0.2, 0, 0.5], distancia: 102, grados: -10, altura: 46 };
 
 export function montaje(estado: Estado): Montaje {
   const situacion = situacionDe(estado);
@@ -585,8 +595,8 @@ export function montaje(estado: Estado): Montaje {
  */
 const DE_CERCA: Readonly<Record<string, Pick<Pose, 'mira' | 'distancia'>>> = {
   programa: { mira: [-16, 0, 9], distancia: 48 },
-  procesador: { mira: [3, 0, 10], distancia: 56 },
-  nucleo: { mira: [22, 0, 3], distancia: 62 },
+  procesador: { mira: [3, 0, 10], distancia: 50 },
+  nucleo: { mira: [22, 0, 4], distancia: 54 },
   tabla: { mira: [-14, 1, -6], distancia: 50 },
   memoria: { mira: [-8, 0, -11], distancia: 54 },
   disco: { mira: [-24, 0, -11], distancia: 50 },

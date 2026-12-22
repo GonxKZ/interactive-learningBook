@@ -118,6 +118,31 @@ Cada ejecución empieza en una copia nueva de los archivos declarados, montada e
 - tiene como mucho 120 s de reloj, 2.048 MiB de memoria (contando lo que escriba en `/tmp`), 512 procesos, archivos de 256 MiB y 1 MiB de salida por canal. Lo que se pase se corta y el paso falla, sin guardar nada;
 - si usa la tarjeta gráfica (un `.cu`, o `nvcc`, `compute-sanitizer` o `nvidia-smi` en una orden), espera su turno en `/tmp/estratos-gpu.lock`. La espera no cuenta en el límite.
 
+## Programas para una placa que no tienes
+
+Un programa sin sistema operativo no se puede lanzar con `./programa`. Los de Cortex-M4 se siguen con `cortexm`, que ejecuta un guion de Python y le da un procesador al que preguntar: qué instrucción toca, qué hay en cada registro, qué se ha escrito y dónde. Cada instrucción la ejecuta [Unicorn](https://www.unicorn-engine.org/), que lleva dentro el código de QEMU.
+
+Se instala una vez, y sirve para todas las copias del repositorio que tengas:
+
+```sh
+herramientas/evidencia/cortexm/cortexm --instalar
+```
+
+La versión está fijada en `herramientas/evidencia/cortexm/requisitos.txt` con la huella de cada paquete, y se guarda en `~/.cache/estratos`. Si no lo tienes y un ejemplo lo pide, `pnpm ejemplos` te lo dice antes de ejecutar nada.
+
+En el manifiesto se usa como cualquier otro programa. El guion y el archivo de enlazado son archivos del ejemplo:
+
+```json
+{ "id": "seguir", "titulo": "Seguirlo instrucción a instrucción", "orden": "cortexm seguir.py programa.elf",
+  "espera": { "clase": "exito", "salida": { "contiene": "al llegar a main: latidos = 0x3" } } }
+```
+
+`_modelos/arranque-en-cortex-m4` es un ejemplo entero, y lo que sabe hacer el procesador está al principio de `cortexm.py`. Para probar un guion fuera de `pnpm ejemplos`, llama a `herramientas/evidencia/cortexm/cortexm` con los mismos argumentos.
+
+Al contar un resultado, di quién ha hecho cada parte. Unicorn ejecuta las instrucciones. El arranque, SysTick y la entrada y la salida de las interrupciones los pone `cortexm.py`, que es un modelo nuestro escrito siguiendo el manual: enseña lo que dice el manual, y no demuestra cómo se porta un chip. Tampoco hay tiempo, porque se cuentan instrucciones y no ciclos.
+
+Dos tropiezos conocidos. Con `-O1`, si `main` está en el mismo archivo que el arranque, Clang la mete dentro y nadie salta a ella: ponlas en archivos distintos. Y la memoria empieza llena de ruido, como en una placa: si el arranque no pone a cero `.bss`, se nota.
+
 ## Dos ejecuciones, y qué se guarda
 
 `pnpm ejemplos` ejecuta cada ejemplo dos veces, cada una en su copia. Lo que espera cada paso se tiene que cumplir las dos veces; si se cumple solo una, el paso falla con «solo a veces». Si el manifiesto dice `"determinista": true`, las dos ejecuciones tienen que escribir lo mismo y, si no, te dice la primera línea que cambia. Si dice `false`, se guarda la primera. Para enseñar que cada vez sale una cosa distinta, ejecuta el programa varias veces dentro del mismo paso, como en `for i in 1 2 3; do ./carrera; done`: lo guardado tendrá las tres salidas.
@@ -274,6 +299,7 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 | `_modelos/precision-en-typescript` | TypeScript con Node | `exito` con `contiene` |
 | `_modelos/suma-en-la-gpu` | CUDA | `exito` en la tarjeta gráfica |
 | `_modelos/trampa-en-llvm` | LLVM IR | `muere-por` `SIGILL` |
+| `_modelos/arranque-en-cortex-m4` | C sin sistema operativo | `exito` con `contiene`, seguido con `cortexm` |
 
 ## Cuando protesta
 
@@ -283,6 +309,7 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 | `solo a veces` | El resultado depende del azar. Haz el ejemplo más robusto o cambia lo que esperas por algo que se cumpla siempre. |
 | `dice que el ejemplo es determinista, pero…` | Si el cambio es del programa (hilos, tiempos, `rand`), pon `"determinista": false`. Si es una dirección que no se ha reconocido, imprímela con `%p`. Si es el tiempo que tardó la herramienta, como «Finished … in 0.16s» de cargo o «Configuring done (0.3s)» de CMake, haz que calle (`cargo run -q`, `cmake -S . -B build > /dev/null`) y deja el ejemplo como determinista. |
 | `se cortó porque tardó más de…` | Sube `limites.segundos` solo si el ejemplo de verdad lo necesita. |
+| `usa «cortexm»… y aquí no está instalado` | Instálalo con la orden que da el mensaje ([programas para una placa](#programas-para-una-placa-que-no-tienes)). |
 | `está en la carpeta, pero el manifiesto no lo nombra` | Suele ser un ejecutable que compilaste a mano. Bórralo. |
 | `guardaría una ruta de esta máquina` | El programa escribe una ruta que la limpieza no conoce. Haz que escriba rutas relativas. |
 | `alárgalo hasta que solo aparezca una` | Un trozo de código de una nota o de un comentario sale en varios sitios. Copia un poco más de la línea. |

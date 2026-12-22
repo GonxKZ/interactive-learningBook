@@ -1181,8 +1181,6 @@ class Analizador {
   private expresionSuelta(): Sentencia {
     return this.regla('expresion-suelta', () => {
       const expresion = this.expresion();
-      const dudosa = this.viene(';') ? this.palabraDudosa() : null;
-      if (dudosa !== null) this.abandonar(dudosa);
       if (this.viene('=')) this.darValorAUnCampo(expresion);
       const tramo = unirTramos(expresion.tramo, this.exigirPuntoYComa());
       return this.anadir({ clase: 'expresion', id: this.numero(), expresion, tramo });

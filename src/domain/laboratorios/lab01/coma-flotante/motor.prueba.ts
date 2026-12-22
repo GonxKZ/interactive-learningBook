@@ -310,6 +310,45 @@ describe('los invariantes', () => {
   });
 });
 
+describe('los números escritos dentro de una línea', () => {
+  it('no se pueden cambiar en ninguna escena, y los demás datos sí', () => {
+    const vistos = { fijos: 0, sueltos: 0 };
+    const configuraciones = mesaDeFlotante.escenarios.flatMap(({ configuracion, comparar }) => [
+      configuracion,
+      ...(comparar === undefined ? [] : [comparar.configuracion]),
+    ]);
+    for (const configuracion of configuraciones) {
+      const estado = motor.iniciar(configuracion);
+      for (const { nombre } of configuracion.datos) {
+        const fijo = /^[0-9]/u.test(nombre);
+        vistos[fijo ? 'fijos' : 'sueltos'] += 1;
+        const cambios: readonly AccionDeFlotante[] = [
+          { tipo: 'escribir', nombre, texto: '5' },
+          { tipo: 'alternar-bit', nombre, posicion: 0 },
+        ];
+        for (const cambio of cambios) {
+          expect(hacer(estado, cambio) === estado, `${nombre} ${cambio.tipo}`).toBe(fijo);
+          if (fijo) expect(narracion(estado, cambio)).toContain(`Ese ${nombre} está escrito en la línea`);
+        }
+      }
+    }
+    expect(vistos.fijos).toBeGreaterThan(5);
+    expect(vistos.sueltos).toBeGreaterThan(20);
+  });
+
+  it('si hay otro número que cambiar, se dice cuál', () => {
+    const uno = { lineas: [cuenta('sumar', 's', 'x', '1')], datos: [{ nombre: '1', texto: '1' }] };
+    const cambio: AccionDeFlotante = { tipo: 'escribir', nombre: '1', texto: '5' };
+    expect(narracion(con('0', 'sumar', '0', uno), cambio)).toBe(
+      'Ese 1 está escrito en la línea y vale siempre lo mismo.',
+    );
+    const conEquis = { ...uno, datos: [...uno.datos, { nombre: 'x', texto: '7' }] };
+    expect(narracion(con('0', 'sumar', '0', conEquis), cambio)).toBe(
+      'Ese 1 está escrito en la línea y vale siempre lo mismo. Cambia `x`.',
+    );
+  });
+});
+
 describe('lo que se cuenta', () => {
   it('las escenas se leen de corrido', async () => {
     const mostrar = (id: string): boolean => !id.includes('/bit-') || /\/bit-(?:0|23|31|52)$/u.test(id);

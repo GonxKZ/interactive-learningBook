@@ -62,6 +62,9 @@ function variableDe(f: FormatoFlotante, { nombre, texto }: Dato): VariableViva {
   return { nombre, escrito: texto, patron, exacto };
 }
 
+/** Un número escrito dentro de una línea, como el 1 de `s = x + 1`. Se llama como lo que vale. */
+export const esConstante = (nombre: string): boolean => /^\d/u.test(nombre);
+
 const asignadasPor = (linea: Linea): readonly string[] => (linea.clase === 'compara' ? [] : [linea.en]);
 
 export function empezar(configuracion: ConfiguracionDeFlotante): EstadoDeFlotante {

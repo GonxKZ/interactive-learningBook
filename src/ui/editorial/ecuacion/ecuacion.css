@@ -180,6 +180,9 @@
   .ec-valor::after {
     content: attr(data-mas-largo);
   }
+  .ec-tira .ec-valor {
+    align-items: center;
+  }
   .ec .ec-resultado {
     align-items: baseline;
   }

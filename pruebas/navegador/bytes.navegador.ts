@@ -241,6 +241,8 @@ test('compuesta en páginas, ningún byte se parte entre dos', async ({ page }) 
 });
 
 test('sin fallos de accesibilidad, en los dos temas', async ({ page }) => {
+  // Son cientos de casillas, y axe las mira todas dos veces.
+  test.setTimeout(120_000);
   for (const tema of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: tema });
     const tiras = await abrir(page, 480);

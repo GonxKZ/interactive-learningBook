@@ -279,6 +279,8 @@
   .by-renglon {
     display: grid;
     margin-block-start: var(--e1);
+    /* Lo que se leería puede ser una palabra larga, o una fila de «�». */
+    overflow-wrap: anywhere;
   }
   .by-renglon > *,
   .by-renglon::after {

@@ -1,8 +1,8 @@
 #include <stdio.h>
 
 const unsigned char programa[16] = {
-    0x7A, 0x66, 0x39, 0x29, 0x80, 0x50, 0x00,
-    0, 0, 0, 5, 3, 1, 4, 2, 0,
+    0x7A, 0x65, 0x39, 0x29, 0x50, 0x00,
+    0, 0, 0, 0, 5, 3, 1, 4, 2, 0,
 };
 
 int main(void) {
@@ -29,8 +29,10 @@ int main(void) {
         case 3: acumulador = (acumulador + memoria[direccion]) & 255; break;
         case 5: contador = direccion; break;
         case 6: if (acumulador == 0) contador = direccion; break;
-        case 7: acumulador = memoria[(direccion + indice) & 15]; break;
-        case 8: indice = (indice + 1) & 15; break;
+        case 7:
+            acumulador = memoria[(direccion + indice) & 15];
+            indice = (indice + 1) & 15;
+            break;
         default: printf("ninguna orden tiene el código %d\n", codigo); return 1;
         }
     }

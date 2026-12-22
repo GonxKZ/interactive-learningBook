@@ -35,14 +35,14 @@ pnpm ejemplos memoria-virtual/copia-en-escritura
 
 Si todo va bien, aparece `resultados.json` en la carpeta. Léelo: es exactamente lo que verá el lector.
 
-**5. Úsalo en el capítulo** y sube la carpeta entera, con `resultados.json`:
+**5. Úsalo** en el capítulo y sube la carpeta entera, con `resultados.json`:
 
 ```mdx
 <Codigo ejemplo="memoria-virtual/copia-en-escritura" archivo="copia.c" region="hijo" />
 <Salida ejemplo="memoria-virtual/copia-en-escritura" paso="ejecutar" />
 ```
 
-Los ocho ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por lenguaje y por cada forma de fallar.
+Los diez ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por lenguaje y por cada forma de fallar, y dos que se siguen paso a paso.
 
 ## Qué escribo para conseguir esto
 
@@ -56,10 +56,10 @@ Los ocho ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por lengu
 | Que muere por una señal | `{ "clase": "muere-por", "senal": "SIGSEGV" }` | `<Salida … />` | `trampa-en-llvm` |
 | Que lo descubre un detector | `-fsanitize=thread` en la orden y `{ "clase": "detectado-por", "herramienta": "thread", "aviso": "data race" }` | `<Salida … />` | `carrera-entre-hilos` |
 | Un trozo del código | `// region: nombre` y `// endregion` en el archivo | `<Codigo ejemplo="…" archivo="…" region="nombre" />` | |
-| El programa avanzando, con su memoria | la clave `ejecucion` ([paso a paso](#paso-a-paso)) | `<Ejecucion id="…" />` | |
+| El programa avanzando, con su memoria | la clave `ejecucion` ([paso a paso](#paso-a-paso)) | `<Ejecucion id="…" />` | `lista-enlazada`, `objeto-que-se-mueve` |
 | Cómo baja una construcción hasta la máquina | una carpeta `rayosx/rx-nombre/` ([rayos X](#rayos-x)) | `<RayosX id="rx-nombre" />` | |
 
-Para las siete primeras filas, después basta con `pnpm ejemplos <capítulo>/<nombre>` y subir la carpeta con lo que haya generado. Las dos últimas ya tienen formato y `pnpm evidencia:comprobar` lo revisa, así que puedes escribirlas ahora; las órdenes que las generan, `pnpm ejecuciones` y `pnpm rayosx`, llegan en las próximas entregas.
+Para las siete primeras filas, después basta con `pnpm ejemplos <capítulo>/<nombre>` y subir la carpeta con lo que haya generado. Para seguir el programa paso a paso, además, `pnpm ejecuciones <capítulo>/<nombre>`. Los rayos X ya tienen formato y `pnpm evidencia:comprobar` lo revisa, así que puedes escribirlos ahora. La orden que los genera, `pnpm rayosx`, llega en la próxima entrega.
 
 ## El manifiesto
 
@@ -174,7 +174,13 @@ Los títulos no forman parte de la huella: corregir una frase no obliga a ejecut
 
 ## Paso a paso
 
-Para que el lector vea avanzar el programa línea a línea, con sus pilas, su memoria dinámica y sus punteros, añade al manifiesto del ejemplo la clave `ejecucion`. `pnpm ejecuciones` lo seguirá con un depurador (GDB en C, C++ y Rust; `sys.settrace` en Python; JDI en Java) y guardará `ejecucion.json` junto a `resultados.json`. El formato está fijado; la orden llega en la próxima entrega. Hasta entonces, `pnpm evidencia:comprobar` revisa que la clave esté bien escrita.
+Para que el lector vea avanzar el programa línea a línea, con sus pilas, su memoria dinámica y sus punteros, añade al manifiesto del ejemplo la clave `ejecucion` y pide que se grabe:
+
+```sh
+pnpm ejecuciones memoria-virtual/copia-en-escritura
+```
+
+La orden lo sigue con un depurador, guarda `ejecucion.json` junto a `resultados.json` y tarda unos segundos. Funciona con C y C++. Rust, Python y Java llegan en una entrega posterior, y hasta entonces `pnpm evidencia:comprobar` revisa que la clave esté bien escrita. En el capítulo se enseña con `<Ejecucion id="memoria-virtual/copia-en-escritura" />`.
 
 ```json
 "ejecucion": {
@@ -198,6 +204,32 @@ Para que el lector vea avanzar el programa línea a línea, con sus pilas, su me
 | `comentarios` | Opcional. Lo que el libro dice mientras el programa está en una línea. |
 
 Un comentario no lleva número de línea, porque cambiaría en cuanto alguien añadiese otra por encima. `en` es un trozo del texto de su línea, copiado tal cual, que no puede estar en ninguna otra línea del ejemplo; si el ejemplo tiene varios archivos, `archivo` dice en cuál buscarla. El comentario aparece en todos los instantes en que el programa está en esa línea.
+
+Los comentarios se leen del manifiesto cada vez que se construye el libro, así que corregir uno no obliga a grabar otra vez. Cambiar el código o cualquier otra cosa de la clave, sí.
+
+### Qué se graba
+
+Hay un instante cada vez que el programa va a ejecutar una línea de los archivos del ejemplo. La línea señalada todavía no se ha ejecutado, y la memoria es la que hay justo antes. Un bucle escrito en una sola línea tiene un instante por vuelta. También se ven las funciones del ejemplo a las que llama una biblioteca, como el comparador de `qsort`, un manejador de señal o un destructor al salir de su bloque.
+
+En cada instante están:
+
+- los marcos de la pila, con sus variables, dónde ha guardado cada uno los registros y hasta dónde llega;
+- los bloques que ha pedido el programa con `malloc` o con `new`, y los que ya ha liberado;
+- las variables globales y las estáticas, agrupadas por la sección en la que viven, y los textos entre comillas a los que apunta algún puntero;
+- los demás hilos, cada uno con su pila;
+- lo que ha devuelto la función que acaba de terminar, y todo lo que se ha escrito hasta entonces.
+
+De un puntero se guarda a qué apunta, por su nombre, y no la dirección, que cambia en cada ejecución. Los tipos de la biblioteca estándar se enseñan como son por dentro: un `std::string` tiene su puntero, su longitud y su búfer, y un `std::map` es un árbol de nodos, cada uno en su bloque.
+
+### Cómo sabe qué está sin inicializar
+
+El programa se sigue dos veces. La primera, tal cual. La segunda, con las direcciones cambiadas de sitio y con cada variable y cada bloque llenos de un byte de relleno justo antes de nacer. Lo que conserva el relleno no lo ha escrito nadie, y se guarda sin valor. Así el lector no ve la basura que hubiera ahí.
+
+Si el manifiesto dice `"determinista": true`, todo lo demás tiene que ser igual las dos veces. Un programa que lee memoria sin inicializar o que depende de una dirección no pasa, y el mensaje dice en qué instante y en qué variable se nota. Además se ejecuta una tercera vez sin depurador, y tiene que escribir lo mismo.
+
+### Varios hilos
+
+Solo avanza un hilo cada vez, y los turnos son de una línea, así que la grabación sale siempre igual. Es un orden posible entre muchos. Si un hilo espera un cerrojo que tiene otro, pierde el turno hasta que se lo devuelvan, y se ve parado. Si todos esperan a otro, la grabación acaba ahí y cuenta que se han bloqueado: es la manera de enseñar un interbloqueo.
 
 ## Rayos X
 
@@ -274,6 +306,8 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 | `_modelos/precision-en-typescript` | TypeScript con Node | `exito` con `contiene` |
 | `_modelos/suma-en-la-gpu` | CUDA | `exito` en la tarjeta gráfica |
 | `_modelos/trampa-en-llvm` | LLVM IR | `muere-por` `SIGILL` |
+| `_modelos/lista-enlazada` | C | una `ejecucion` con `malloc`, punteros y `free` |
+| `_modelos/objeto-que-se-mueve` | C++ | una `ejecucion` con constructores, un movimiento y destructores |
 
 ## Cuando protesta
 
@@ -285,6 +319,9 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 | `se cortó porque tardó más de…` | Sube `limites.segundos` solo si el ejemplo de verdad lo necesita. |
 | `está en la carpeta, pero el manifiesto no lo nombra` | Suele ser un ejecutable que compilaste a mano. Bórralo. |
 | `guardaría una ruta de esta máquina` | El programa escribe una ruta que la limpieza no conoce. Haz que escriba rutas relativas. |
+| `el depurador no se ha parado en ninguna línea` | Falta `-g` en `preparar`, o el programa no pasa por las `funciones` o la `region` que pides. |
+| `el programa pasa de 500 instantes` | Nadie va a recorrer quinientos. Baja las vueltas de los bucles, mira solo una parte con `funciones` o `region`, o di con `instantes` dónde se corta. |
+| `con el depurador escribe…, y sin él…` | El programa se comporta de otra manera cuando lo siguen. Suele depender del tiempo o del orden de los hilos: pon `"determinista": false`. |
 | `alárgalo hasta que solo aparezca una` | Un trozo de código de una nota o de un comentario sale en varios sitios. Copia un poco más de la línea. |
 
 Un aviso que no es de esta herramienta, pero que vas a ver al pasar `pnpm verificar` antes de subir los ejemplos: si las pruebas de navegador fallan todas a la vez con `Socket path too long`, tu `TMPDIR` es demasiado largo. Chrome crea un socket dentro de esa carpeta y Linux no admite rutas de socket de más de 107 caracteres. Pásalo con el temporal por omisión: `env -u TMPDIR pnpm verificar`.

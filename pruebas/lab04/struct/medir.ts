@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { escribirDeclaraciones } from '#dominio/laboratorios/lab04/comun/codigo.ts';
 import { generarCasos } from '#dominio/laboratorios/lab04/comun/_pruebas/generador.ts';
 import type { Caso } from '#dominio/laboratorios/lab04/comun/_pruebas/generador.ts';
@@ -276,6 +277,7 @@ try {
 
   const destino = new URL('contraste.json', import.meta.url);
   writeFileSync(destino, `${JSON.stringify(resumen, null, 2)}\n`, 'utf8');
+  execFileSync('pnpm', ['exec', 'prettier', '--write', fileURLToPath(destino)]);
   process.stdout.write(
     `Contraste struct: ${casos.length} casos · GCC dif=${diferencias['gcc']} · Clang dif=${diferencias['clang']} · GCC vs Clang=${difEntreCompiladores} · pahole=${pahole.ejemplosComprobados}/3\n`,
   );

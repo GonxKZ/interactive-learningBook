@@ -2,7 +2,8 @@
 
 /**
  * Un montaje se vuelve a escribir entero en cada estado, y casi todo sale igual que estaba. Las listas de bytes no se
- * miran por dentro: son largas, y para decir que han cambiado está `edicion`, que se compara como lo demás.
+ * miran por dentro: son largas, y para decir que han cambiado está `edicion`, que se compara como lo demás. En un montaje
+ * no hay `Map`, ni `Set`, ni fechas, y aquí no se distinguen.
  */
 export function dicenLoMismo(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true;

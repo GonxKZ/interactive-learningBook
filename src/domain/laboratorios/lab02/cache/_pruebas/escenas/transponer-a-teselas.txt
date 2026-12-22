@@ -7,7 +7,7 @@ Si `a` se lee por filas, `b` se escribe por columnas, y al revés. Mira qué cam
   (x) Dos y pico
   ( ) Cuatro o más
 
-Fila a fila hay 72 fallos y con teselas 30. Una tesela de 4 por 4 toca cuatro líneas de `a` y cuatro de `b`, que son las ocho que caben, y ninguna sale hasta que se ha copiado entera.
+Fila a fila hay 72 fallos y con teselas 30. Una tesela de 4 por 4 toca cuatro líneas de `a` y cuatro de `b`, que son las ocho que caben. La primera falla 8 veces. La segunda usa las mismas filas de `a`, pero al entrar las de `b` salen tres antes de que les toque, y falla 7 en vez de 4.
 
 Fila a fila (128 pasos)
 1. El núcleo lee `a[0][0]`

@@ -308,7 +308,7 @@ const escribirSinPrisa: Escena = {
     correcta: ([diferida]) => tramo(balance(diferida.estado).escrituras, [1, 2]),
     explicacion: ([diferida, directa]) => {
       const [una, otra] = [balance(diferida.estado).escrituras, balance(directa.estado).escrituras];
-      return `Llega ${una === 1 ? 'una sola' : numeroEscrito(una)}, al final, porque \`c\` necesitaba el sitio de \`total\`. Hasta ese momento la memoria decía que el total era 0. Con escritura directa llegan ${numeroEscrito(otra)}, una por vuelta: la memoria está siempre al día y, a cambio, cada escritura ocupa el camino hasta ella.`;
+      return `Llega ${una === 1 ? 'una sola' : numeroEscrito(una)}, al final, porque \`c\` necesitaba el sitio de \`total\`. Hasta ese momento la memoria decía que el total era 0. Con escritura directa llegan ${numeroEscrito(otra)}, una por vuelta: la memoria está siempre al día y, a cambio, cada escritura ocupa el camino hasta ella. Este reloj no lo cobra, y por eso los dos acaban a la vez.`;
     },
   },
 };
@@ -371,12 +371,15 @@ const persecucionDePunteros: Escena = {
     correcta: ([cadena, array]) =>
       tramo(balance(cadena.estado).fallos / balance(array.estado).fallos, [4, 16]),
     explicacion: ([cadena, array]) =>
-      `La lista falla ${numeroEscrito(balance(cadena.estado).fallos)} veces, una por nodo, y el array ${numeroEscrito(balance(array.estado).fallos)}: cada nodo ocupa una línea entera, y del array caben 16 números en una. Además, con la lista el núcleo no puede adelantar trabajo, porque hasta que no llega un nodo no sabe dónde está el siguiente. Los ${numeroEscrito(MEMORIA)} ciclos que cuesta aquí la memoria se midieron así, siguiendo una cadena de punteros.`,
+      `La lista falla ${numeroEscrito(balance(cadena.estado).fallos)} veces, una por nodo, y el array ${numeroEscrito(balance(array.estado).fallos)}: cada nodo ocupa una línea entera, y del array caben 16 números en una. Además, con la lista el núcleo no puede adelantar trabajo, porque hasta que no llega un nodo no sabe dónde está el siguiente.`,
   },
 };
 
 const transponiendo = (bloque: number | null): ConfiguracionDeMesa =>
   uno({ tipo: 'transponer', lado: LADO, bloque }, { cache: OCHO_VIAS });
+
+/** Cada número se lee de `a` y se escribe en `b`. */
+const ACCESOS_POR_TESELA = 2 * 4 * 4;
 
 const transponerATeselas: Escena = {
   id: 'transponer-a-teselas',
@@ -394,8 +397,16 @@ const transponerATeselas: Escena = {
     segun: 'las-dos-historias',
     correcta: ([entero, teselas]) =>
       tramo(balance(entero.estado).fallos / balance(teselas.estado).fallos, [2, 4]),
-    explicacion: ([entero, teselas]) =>
-      `Fila a fila hay ${contar(balance(entero.estado).fallos, 'fallo')} y con teselas ${numeroEscrito(balance(teselas.estado).fallos)}. Una tesela de 4 por 4 toca cuatro líneas de \`a\` y cuatro de \`b\`, que son las ocho que caben, y ninguna sale hasta que se ha copiado entera.`,
+    explicacion: ([entero, teselas]) => {
+      const { fallos, marcas } = balance(teselas.estado);
+      const enLa = (tesela: number): string =>
+        numeroEscrito(
+          marcas
+            .slice(tesela * ACCESOS_POR_TESELA, (tesela + 1) * ACCESOS_POR_TESELA)
+            .filter((marca) => marca !== 'acierto').length,
+        );
+      return `Fila a fila hay ${contar(balance(entero.estado).fallos, 'fallo')} y con teselas ${numeroEscrito(fallos)}. Una tesela de 4 por 4 toca cuatro líneas de \`a\` y cuatro de \`b\`, que son las ocho que caben. La primera falla ${enLa(0)} veces. La segunda usa las mismas filas de \`a\`, pero al entrar las de \`b\` salen tres antes de que les toque, y falla ${enLa(1)} en vez de 4.`;
+    },
   },
 };
 

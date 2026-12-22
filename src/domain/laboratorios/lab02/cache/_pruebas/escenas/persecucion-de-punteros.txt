@@ -7,7 +7,7 @@ Los dos visitan 32 elementos. En la lista, cada nodo dice dónde está el siguie
   ( ) Cuatro
   (x) Dieciséis
 
-La lista falla 32 veces, una por nodo, y el array 2: cada nodo ocupa una línea entera, y del array caben 16 números en una. Además, con la lista el núcleo no puede adelantar trabajo, porque hasta que no llega un nodo no sabe dónde está el siguiente. Los 240 ciclos que cuesta aquí la memoria se midieron así, siguiendo una cadena de punteros.
+La lista falla 32 veces, una por nodo, y el array 2: cada nodo ocupa una línea entera, y del array caben 16 números en una. Además, con la lista el núcleo no puede adelantar trabajo, porque hasta que no llega un nodo no sabe dónde está el siguiente.
 
 Lista enlazada (32 pasos)
 1. El núcleo lee `n[0].siguiente`

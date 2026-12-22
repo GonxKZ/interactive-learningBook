@@ -161,11 +161,11 @@ function examinarRegla({ ahora, rebote }: Estado): PiezaViva {
   });
 }
 
-function examinarNota({ ahora }: Estado): PiezaViva {
+function examinarNota({ ahora, t }: Estado): PiezaViva {
   const { particulas } = ahora;
   return suelta({
     id: 'nota',
-    nombre: 'La nota',
+    nombre: `La nota de t = ${t}`,
     valor: particulas.map(({ nombre, x, v }) => `${nombre} ${escribirNumero(x)} ${conSigno(v)}`).join(', '),
     explicacion: `La posición y la velocidad de cada una. Con estos ${2 * particulas.length} números y la regla, otra persona puede seguir desde aquí sin saber nada más.`,
     termino: 'estado',
@@ -245,7 +245,7 @@ function examinarFrase(estado: Estado, id: string): PiezaViva | null {
       pasa: examen.contraejemplo === null,
     },
     {
-      nombre: 'Con ella basta',
+      nombre: 'Con ella basta para A',
       pregunta: 'De la frase tiene que salir que A no comparte casilla con nadie.',
       pasa: examen.basta,
     },

@@ -1,0 +1,543 @@
+/*
+ * La caja y la hoja comparten columnas: lo que está en la casilla 3 cae justo encima de la columna 3 de la hoja.
+ * Todo se mide con el ancho de una casilla, así que cabe igual en un teléfono que en media página.
+ */
+@layer componentes {
+  .caja-papel {
+    --canal: 1.75rem;
+    --pared: 0.625rem;
+    --celda: calc((100cqi - var(--canal) - var(--pared)) / var(--columnas));
+    --alto-caja: 4.75rem;
+    --fila: clamp(1.5rem, calc((var(--alto-de-dibujo, 30rem) - 14rem) / 10), 1.75rem);
+    display: grid;
+    gap: var(--e2);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .caja-papel :is(p, ol) {
+    margin: 0;
+    padding: 0;
+  }
+
+  .caja-papel__regla {
+    justify-self: start;
+    color: var(--tinta-secundaria);
+  }
+
+  /* — La caja ————————————————————————————————————————————————————————— */
+
+  .caja-papel__marco {
+    padding-block-end: 1.125rem;
+    padding-inline: var(--canal) var(--pared);
+  }
+
+  .caja-papel__caja {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    block-size: var(--alto-caja);
+  }
+
+  .caja-papel__casilla {
+    position: relative;
+    grid-row: 1;
+    border-block-end: var(--trazo-firme) solid var(--tinta);
+    box-shadow: inset 1px 0 0 var(--linea);
+  }
+
+  .caja-papel__casilla[data-impar] {
+    background: repeating-linear-gradient(135deg, var(--linea) 0 1px, transparent 1px 5px);
+  }
+
+  /* El sitio donde caerá la que va en la mano se hunde un poco. */
+  .caja-papel__casilla[data-destino] {
+    background: var(--papel-hundido);
+    box-shadow: inset 0 3px 6px var(--sombra-de-papel);
+  }
+
+  .caja-papel__numero {
+    position: absolute;
+    inset-block-start: calc(100% + 0.3125rem);
+    inset-inline: 0;
+    color: var(--tinta-secundaria);
+    font: 0.75rem / 1 var(--letra-codigo);
+    text-align: center;
+  }
+
+  /* Rayada como una pared cortada en un plano. Si se quita, queda la línea de puntos de donde estaba. */
+  .caja-papel__pared {
+    --borde: calc(var(--margen) * var(--celda) - var(--pared));
+    position: absolute;
+    inset-block: 0;
+    inline-size: var(--pared);
+    background: repeating-linear-gradient(135deg, var(--tinta) 0 1px, transparent 1px 4px);
+    print-color-adjust: exact;
+  }
+
+  .caja-papel__pared[data-lado='izquierda'] {
+    inset-inline-start: var(--borde);
+    border-inline-end: var(--trazo-firme) solid var(--tinta);
+  }
+
+  .caja-papel__pared[data-lado='derecha'] {
+    inset-inline-end: var(--borde);
+    border-inline-start: var(--trazo-firme) solid var(--tinta);
+  }
+
+  .caja-papel__pared[data-quitada] {
+    border-color: var(--linea-firme);
+    border-style: dotted;
+    background: none;
+  }
+
+  /* — Las partículas ———————————————————————————————————————————————————— */
+
+  .caja-papel__particula {
+    --cuerpo: var(--tinta);
+    --letra: var(--papel-elevado);
+    --disco: min(2.125rem, calc(var(--celda) * 0.86), calc((var(--alto-caja) - 0.375rem) / var(--juntas)));
+    position: relative;
+    display: grid;
+    grid-row: 1;
+    align-self: end;
+    justify-self: center;
+    place-items: center;
+    inline-size: var(--disco);
+    block-size: var(--disco);
+    margin-block-end: calc(var(--trazo-firme) + var(--nivel) * var(--disco));
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 34% 28%,
+      color-mix(in oklab, var(--cuerpo) 66%, var(--letra)),
+      var(--cuerpo) 60%
+    );
+    box-shadow: 0 2px 3px -1px var(--sombra-de-papel);
+    color: var(--letra);
+    font: var(--peso-fuerte) calc(var(--disco) * 0.54) / 1 var(--letra-interfaz);
+    user-select: none;
+    print-color-adjust: exact;
+  }
+
+  /* A es la que hay que seguir. Lleva la segunda tinta aquí, en la nota y en la hoja. */
+  .caja-papel__particula[data-nombre='A'] {
+    --cuerpo: var(--acento);
+    --letra: var(--sobre-acento);
+  }
+
+  /* La punta dice hacia dónde va. */
+  .caja-papel__particula::after {
+    content: '';
+    position: absolute;
+    inset-block: 32%;
+    inline-size: calc(var(--disco) * 0.2);
+    background: var(--cuerpo);
+  }
+
+  .caja-papel__particula[data-hacia='derecha']::after {
+    inset-inline-start: 97%;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .caja-papel__particula[data-hacia='izquierda']::after {
+    inset-inline-end: 97%;
+    clip-path: polygon(100% 0, 0 50%, 100% 100%);
+  }
+
+  .caja-papel__particula[data-fuera] {
+    outline: 1px dashed var(--linea-firme);
+    outline-offset: 2px;
+    opacity: 0.7;
+  }
+
+  .caja-papel__particula[data-se-coge] {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .caja-papel__particula[data-en-la-mano] {
+    z-index: 2;
+    box-shadow: 0 0.875rem 0.75rem -0.375rem var(--sombra-de-papel);
+    cursor: grabbing;
+  }
+
+  /* — La nota ——————————————————————————————————————————————————————————— */
+
+  .caja-papel__nota,
+  .caja-papel__hoja {
+    background: var(--papel);
+    box-shadow:
+      0 0 0 1px var(--sombra-leve),
+      0 2px 4px -2px var(--sombra-de-papel);
+  }
+
+  .caja-papel__nota {
+    position: relative;
+    display: grid;
+    grid-template: 1.5rem 1.5rem 1.5rem / 3rem repeat(var(--cuantas), minmax(0, 1fr));
+    align-items: center;
+    justify-items: start;
+    padding-inline: var(--e2);
+    font-family: var(--letra-codigo);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .caja-papel__nota > :not(.caja-papel__apunte) {
+    grid-column: 1;
+    color: var(--tinta-secundaria);
+  }
+
+  /* Se toca por cualquier sitio, aunque su nombre esté en una esquina. */
+  .caja-papel__entera::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .caja-papel__entera:is([data-senalada], [data-elegida]) {
+    outline: none;
+  }
+
+  .caja-papel__entera:is([data-senalada], [data-elegida])::after {
+    outline: 2px solid var(--tinta);
+    outline-offset: 1px;
+  }
+
+  .caja-papel__nota > .caja-papel__apunte,
+  .caja-papel__fila > .caja-papel__letra {
+    pointer-events: none;
+  }
+
+  .caja-papel__apunte :is(button, [data-pieza]) {
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
+  }
+
+  .caja-papel__apunte {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+    align-items: center;
+    justify-items: start;
+  }
+
+  .caja-papel__apunte[data-de='A'] > b {
+    color: var(--acento);
+  }
+
+  .caja-papel__sentido {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+  }
+
+  .caja-papel__girar {
+    display: grid;
+    place-items: center;
+    min-inline-size: 1.75rem;
+    min-block-size: 1.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .caja-papel__flecha {
+    display: block;
+    inline-size: 1.25rem;
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .caja-papel__flecha[data-hacia='izquierda'] {
+    scale: -1 1;
+  }
+
+  .caja-papel__girar:hover > .caja-papel__flecha {
+    stroke: var(--tinta);
+  }
+
+  /* — La hoja ——————————————————————————————————————————————————————————— */
+
+  .caja-papel__hoja {
+    position: relative;
+    display: grid;
+    padding-block: var(--e1);
+    font-family: var(--letra-codigo);
+  }
+
+  .caja-papel__fila {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--canal) repeat(var(--columnas), minmax(0, 1fr));
+    align-items: center;
+    min-block-size: var(--fila);
+    padding-inline-end: var(--pared);
+    border-block-end: 1px solid color-mix(in oklab, var(--linea) 60%, transparent);
+    text-align: center;
+  }
+
+  .caja-papel__fila:last-child {
+    border-block-end-color: transparent;
+  }
+
+  .caja-papel__renglon {
+    grid-column: 1;
+    color: var(--tinta-secundaria);
+    font-size: 0.75rem;
+  }
+
+  [data-en-blanco] > .caja-papel__renglon {
+    color: var(--linea-firme);
+  }
+
+  .caja-papel__letra {
+    position: relative;
+    grid-row: 1;
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  /* Un filo de papel alrededor de la letra, para que el camino no la tache. */
+  .caja-papel__letra:not([data-vacia]) {
+    paint-order: stroke;
+    -webkit-text-stroke: 4px var(--papel);
+  }
+
+  .caja-papel__letra[data-de='A'] {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .caja-papel__letra[data-varias] {
+    text-decoration: underline double 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  /* De la mitad de la fila de antes a la mitad de esta. */
+  .caja-papel__caminos {
+    position: absolute;
+    inset-block: -50% 50%;
+    inset-inline: var(--canal) var(--pared);
+    inline-size: calc(100% - var(--canal) - var(--pared));
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  .caja-papel__caminos > path {
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 3 4;
+  }
+
+  .caja-papel__caminos > [data-de='A'] {
+    stroke: var(--acento);
+    stroke-dasharray: none;
+  }
+
+  .caja-papel__siguiente {
+    z-index: 1;
+    inline-size: 100%;
+    margin: 0;
+    padding-block: 0;
+    padding-inline-start: 0;
+    border-width: 0 0 1px;
+    border-block-end-color: var(--linea-firme);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .caja-papel__lapiz {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: calc(var(--canal) + 0.25rem);
+    inline-size: min(8.25rem, 55%);
+    overflow: visible;
+    transform-origin: 0 50%;
+    rotate: 4deg;
+    stroke: var(--tinta);
+    stroke-width: 0.8;
+    stroke-linejoin: round;
+    filter: drop-shadow(1px 3px 1.5px var(--sombra-de-papel));
+  }
+
+  .caja-papel__madera {
+    fill: var(--papel-hundido);
+  }
+
+  .caja-papel__mina {
+    fill: var(--tinta);
+  }
+
+  .caja-papel__barniz {
+    fill: color-mix(in oklab, var(--tinta) 72%, var(--papel));
+  }
+
+  .caja-papel__arista {
+    fill: none;
+    stroke: var(--papel);
+    opacity: 0.45;
+  }
+
+  .caja-papel__virola {
+    fill: var(--papel-elevado);
+  }
+
+  .caja-papel__goma {
+    fill: var(--linea);
+  }
+
+  /* — La frase a prueba ————————————————————————————————————————————————— */
+
+  .caja-papel__frases {
+    display: grid;
+    justify-items: start;
+  }
+
+  .caja-papel__frases > .casilla {
+    min-block-size: 1.625rem;
+  }
+
+  .caja-papel__frases > [data-marcada] .casilla__cuadro > path {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  .caja-papel__pruebas {
+    display: grid;
+    list-style: none;
+    counter-reset: prueba;
+  }
+
+  .caja-papel__pruebas > li {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+    align-items: center;
+    min-block-size: 1.625rem;
+    border-block-end: 1px solid var(--linea);
+    counter-increment: prueba;
+  }
+
+  .caja-papel__pruebas > li::before {
+    content: counter(prueba);
+    color: var(--tinta-secundaria);
+  }
+
+  .caja-papel__prueba {
+    display: flex;
+    gap: var(--e2);
+    align-items: center;
+    min-block-size: 1.5rem;
+  }
+
+  .caja-papel__pruebas .toque {
+    min-block-size: 1.5rem;
+    font-style: italic;
+  }
+
+  /* Sitio para las tres filas desde el principio: al aparecer no mueven nada. */
+  .caja-papel__hoja[data-casos] {
+    align-content: start;
+    min-block-size: calc(3 * 1.5rem + 2 * var(--e1));
+  }
+
+  [data-casos] > .caja-papel__fila {
+    grid-template-columns: 0.5rem repeat(var(--columnas), 1.125rem) minmax(0, 1fr);
+    min-block-size: 1.5rem;
+    padding-inline-end: var(--e2);
+  }
+
+  [data-casos] .caja-papel__letra[data-varias] {
+    font-size: 0.8125rem;
+    letter-spacing: -0.04em;
+  }
+
+  .caja-papel__rotulo {
+    grid-column: -2 / -1;
+    margin-inline-start: var(--e3);
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-prosa);
+    font-style: italic;
+    text-align: start;
+  }
+
+  @container vista (max-width: 25rem) {
+    .caja-papel {
+      --canal: 1.375rem;
+      --pared: 0.375rem;
+    }
+
+    .caja-papel__nota {
+      grid-template-columns: 2.75rem repeat(var(--cuantas), minmax(0, 1fr));
+      font-size: 0.8125rem;
+    }
+
+    .caja-papel__sentido {
+      gap: 0;
+    }
+
+    .caja-papel__girar {
+      min-inline-size: 1.5rem;
+    }
+
+    .caja-papel__flecha {
+      inline-size: 1rem;
+    }
+
+    [data-casos] > .caja-papel__fila {
+      padding-block-end: var(--e1);
+    }
+
+    .caja-papel__rotulo {
+      grid-column: 2 / -1;
+      margin-inline-start: 0;
+    }
+
+    .caja-papel__hoja[data-casos] {
+      min-block-size: calc(3 * 2.75rem + 2 * var(--e1));
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* La que se suelta en su sitio vuelve; las demás las mueve la película. */
+    .caja-papel__particula:not([data-en-la-mano]) {
+      transition:
+        transform 180ms cubic-bezier(0.3, 1.2, 0.5, 1),
+        box-shadow 180ms ease-out;
+    }
+
+    .caja-papel__particula[data-se-coge]:hover:not([data-en-la-mano]) {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 5px -2px var(--sombra-de-papel);
+    }
+
+    .caja-papel__flecha {
+      transition: scale 180ms ease-out;
+    }
+
+    .caja-papel__girar:hover > .caja-papel__flecha {
+      translate: 1px 0;
+    }
+
+    .caja-papel__lapiz {
+      transition: translate 160ms ease-out;
+    }
+
+    .caja-papel__siguiente:hover > .caja-papel__lapiz {
+      translate: 4px -2px;
+    }
+  }
+}

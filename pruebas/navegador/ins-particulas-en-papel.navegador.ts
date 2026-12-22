@@ -1,0 +1,193 @@
+/** La caja de partículas en Chrome: cogerlas, escribir la hoja y poner a prueba una frase. */
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+import { servirMuestra } from '../laboratorio/sitio.ts';
+import type { Sitio } from '../laboratorio/sitio.ts';
+
+// La muestra levanta un servidor de Vite: uno para todo el archivo, y las pruebas en fila.
+test.describe.configure({ mode: 'default' });
+let sitio: Sitio | null = null;
+test.beforeAll(async () => {
+  test.setTimeout(120_000);
+  sitio = await servirMuestra('/src/ui/instrumentos/ins-particulas-en-papel/Vista.muestra.astro');
+});
+test.afterAll(async () => {
+  await sitio?.cerrar();
+});
+
+type Escena = 'la-caja' | 'diez-filas' | 'sin-rebote' | 'tu-invariante';
+const lamina = (pagina: Page, escena: Escena) => pagina.locator(`estratos-banco[data-escena="${escena}"]`);
+const pieza = (donde: Locator, id: string) => donde.locator(`[data-pieza="${id}"]`);
+const fila = (donde: Locator, t: number) =>
+  donde.locator('.caja-papel__fila').filter({ has: donde.page().locator(`[data-pieza="hoja/t-${t}"]`) });
+const siguiente = (donde: Locator) => donde.getByRole('button', { name: /^Escribe la fila de t = /u });
+
+async function abrir(pagina: Page, escena: Escena, ancho = 1024): Promise<Locator> {
+  await pagina.setViewportSize({ width: ancho, height: 900 });
+  await pagina.goto(sitio?.url ?? '');
+  const suya = lamina(pagina, escena);
+  await suya.scrollIntoViewIfNeeded();
+  await expect(suya).toHaveAttribute('data-viva', '', { timeout: 30_000 });
+  return suya;
+}
+
+async function centro(donde: Locator): Promise<{ readonly x: number; readonly y: number }> {
+  const caja = await donde.boundingBox();
+  if (caja === null) throw new Error('No se ve');
+  return { x: caja.x + caja.width / 2, y: caja.y + caja.height / 2 };
+}
+
+/** Coge una partícula y la lleva encima de una casilla. No la suelta. */
+async function llevar(pagina: Page, donde: Locator, nombre: string, casilla: number): Promise<void> {
+  await pieza(donde, 'caja').scrollIntoViewIfNeeded();
+  const desde = await centro(pieza(donde, `particula-${nombre}`));
+  const hasta = await centro(pieza(donde, `casilla-${casilla}`));
+  await pagina.mouse.move(desde.x, desde.y);
+  await pagina.mouse.down();
+  await pagina.mouse.move(hasta.x, hasta.y, { steps: 6 });
+}
+
+/** En qué casilla está dibujada. */
+const enLaCasilla = async (donde: Locator, nombre: string, casilla: number): Promise<void> => {
+  const suya = await centro(pieza(donde, `casilla-${casilla}`));
+  await expect
+    .poll(async () => Math.abs((await centro(pieza(donde, `particula-${nombre}`))).x - suya.x))
+    .toBeLessThan(1);
+};
+
+test('una partícula se coge, se lleva y se queda donde se suelta', async ({ page }) => {
+  const caja = await abrir(page, 'la-caja');
+  await llevar(page, caja, 'a', 4);
+  await expect(pieza(caja, 'casilla-4')).toHaveAttribute('data-destino', '');
+  await page.mouse.up();
+  await enLaCasilla(caja, 'a', 4);
+  await expect(caja.locator('[data-destino], [data-en-la-mano]')).toHaveCount(0);
+  await expect(pieza(caja, 'particula-a/x')).toHaveText('4');
+  await expect(caja.locator('.banco__relatos')).toContainText('A sale ahora de la casilla 4');
+  await expect(fila(caja, 0)).toHaveText('0...oo..o.o');
+  // Soltarla no es tocarla.
+  await expect(caja.locator('.nota')).toHaveCount(0);
+});
+
+test('entre la mano y su casilla no salta', async ({ page }) => {
+  const caja = await abrir(page, 'la-caja');
+  await llevar(page, caja, 'a', 6);
+  const particula = pieza(caja, 'particula-a');
+  const alSoltar = await centro(particula);
+  await particula.evaluate((elemento) => {
+    const vistos: number[] = [];
+    const mirar = () => {
+      vistos.push(Math.round(elemento.getBoundingClientRect().x));
+      elemento.setAttribute('data-vistos', vistos.join(' '));
+      if (vistos.length < 40) requestAnimationFrame(mirar);
+    };
+    requestAnimationFrame(mirar);
+  });
+  await page.mouse.up();
+  await enLaCasilla(caja, 'a', 6);
+  const vistos = ((await particula.getAttribute('data-vistos')) ?? '').split(' ').map(Number);
+  const casilla = await pieza(caja, 'casilla-6').boundingBox();
+  // Se suelta en el centro de la 6 y ahí se queda: en ningún cuadro ha vuelto hacia la 0.
+  expect(Math.min(...vistos)).toBeGreaterThan(alSoltar.x - (casilla?.width ?? 0));
+});
+
+test('si se suelta donde estaba, no pasa nada', async ({ page }) => {
+  const caja = await abrir(page, 'la-caja');
+  await llevar(page, caja, 'b', 5);
+  const vuelta = await centro(pieza(caja, 'casilla-3'));
+  await page.mouse.move(vuelta.x, vuelta.y, { steps: 4 });
+  await page.mouse.up();
+  await enLaCasilla(caja, 'b', 3);
+  await expect(caja.locator('.banco__paso')).toHaveText('Paso 0 de 40');
+});
+
+test('tocarla cuenta de dónde viene, y su camino se dibuja en la hoja', async ({ page }) => {
+  const caja = await abrir(page, 'la-caja');
+  for (const t of [1, 2, 3]) {
+    await siguiente(caja).click();
+    await expect(pieza(caja, `hoja/t-${t}`)).toBeVisible();
+  }
+  await expect(caja.locator('.caja-papel__caminos [data-de="C"]')).toHaveCount(0);
+  await pieza(caja, 'particula-c').click();
+  await expect(caja.locator('.nota')).toContainText('salió de la casilla 7 hacia la derecha');
+  await expect(caja.locator('.caja-papel__caminos [data-de="C"]')).toHaveCount(3);
+});
+
+test('la hoja se escribe a la vez que avanza la caja', async ({ page }) => {
+  const hoja = await abrir(page, 'diez-filas');
+  const filas = ['o..o...o.o', '.oo.....o.', '.oo....o.o'];
+  await expect(fila(hoja, 0)).toHaveText(`0${filas[0] ?? ''}`);
+  await siguiente(hoja).click();
+  await expect(fila(hoja, 1)).toHaveText(`1${filas[1] ?? ''}`);
+  await enLaCasilla(hoja, 'a', 1);
+  await expect(hoja.locator('.banco__relatos')).toContainText('C y D están juntas en la casilla 8');
+  for (let t = 2; t <= 9; t += 1) {
+    await siguiente(hoja).click();
+    await expect(pieza(hoja, `hoja/t-${t}`)).toBeVisible();
+  }
+  // La hoja del capítulo tiene diez filas, y ya están todas.
+  await expect(siguiente(hoja)).toHaveCount(0);
+});
+
+test('con el teclado se hace lo mismo que con la mano', async ({ page }) => {
+  const caja = await abrir(page, 'la-caja');
+  await pieza(caja, 'particula-a').focus();
+  await page.keyboard.press('Shift+ArrowRight');
+  await expect(pieza(caja, 'particula-a/x')).toHaveText('1');
+  await expect(pieza(caja, 'particula-a')).toBeFocused();
+  await page.keyboard.press('Shift+ArrowUp');
+  await expect(pieza(caja, 'particula-a/v')).toHaveText('−1');
+  await caja.getByRole('button', { name: 'Que A salga hacia la derecha' }).click();
+  await expect(pieza(caja, 'particula-a/v')).toHaveText('+1');
+});
+
+test('una frase se pone a prueba y enseña el estado que la hace fallar', async ({ page }) => {
+  const prueba = await abrir(page, 'tu-invariante');
+  await prueba.getByRole('button', { name: 'La suma de las cuatro posiciones es impar' }).click();
+  for (const paso of [1, 2, 3]) {
+    await prueba.getByRole('button', { name: 'compruébalo' }).click();
+    await expect(prueba.locator('.caja-papel__pruebas b')).toHaveCount(paso === 3 ? 3 : 2);
+  }
+  await expect(prueba.locator('[data-casos] .caja-papel__fila').last()).toContainText('A no está sola');
+});
+
+for (const ancho of [320, 390, 768, 1024, 1440, 1920]) {
+  test(`a ${ancho} píxeles nada se sale ni es demasiado pequeño para el dedo`, async ({ page }) => {
+    await abrir(page, 'la-caja', ancho);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    ).toBe(0);
+    const mal = await page.locator('.caja-papel').evaluateAll((dibujos: HTMLElement[]) =>
+      dibujos.flatMap((dibujo) => {
+        const { right } = dibujo.getBoundingClientRect();
+        return [...dibujo.querySelectorAll<HTMLElement>('*')]
+          .filter((parte) => {
+            const caja = parte.getBoundingClientRect();
+            const pequeno = parte.matches('button:not(.toque)') && Math.min(caja.width, caja.height) < 24;
+            return pequeno || caja.right > right + 1;
+          })
+          .map(({ className, textContent }) => `${className} ${textContent}`);
+      }),
+    );
+    expect(mal).toEqual([]);
+  });
+}
+
+for (const tema of ['light', 'dark'] as const) {
+  test(`es accesible con el tema ${tema === 'light' ? 'claro' : 'oscuro'}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: tema });
+    await abrir(page, 'la-caja');
+    const { violations } = await new AxeBuilder({ page }).include('main').analyze();
+    expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
+  });
+}
+
+test('en papel no queda nada que tocar', async ({ browser }) => {
+  const sinGuiones = await browser.newContext({ javaScriptEnabled: false });
+  const quieta = await sinGuiones.newPage();
+  await quieta.goto(sitio?.url ?? '');
+  await expect(quieta.locator('.banco-fotograma .caja-papel').first()).toBeVisible();
+  await expect(quieta.getByRole('button')).toHaveCount(0);
+  await sinGuiones.close();
+});

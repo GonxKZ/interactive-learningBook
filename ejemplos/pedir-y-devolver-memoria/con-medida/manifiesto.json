@@ -1,0 +1,21 @@
+{
+  "id": "pedir-y-devolver-memoria/con-medida",
+  "titulo": "Liberar diciendo la medida",
+  "archivos": [
+    "con-medida.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "`free_sized` con glibc 2.43",
+      "orden": "gcc -std=c23 -Wall -Wextra con-medida.c -o con-medida && ./con-medida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "liberado"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

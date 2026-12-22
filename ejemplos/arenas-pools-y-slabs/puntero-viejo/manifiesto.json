@@ -1,0 +1,66 @@
+{
+  "id": "arenas-pools-y-slabs/puntero-viejo",
+  "titulo": "Un puntero que sobrevive a la arena",
+  "archivos": [
+    "arena.h",
+    "arena.c",
+    "tarde.c",
+    "malloc.c"
+  ],
+  "pasos": [
+    {
+      "id": "arena",
+      "titulo": "La arena, sin ayuda",
+      "orden": "gcc -std=c23 -Wall -Wextra arena.c -o arena && ./arena",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vida = 7"
+        }
+      }
+    },
+    {
+      "id": "arena-asan",
+      "titulo": "La arena, con AddressSanitizer",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address arena.c -o arena && ./arena",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vida = 7"
+        }
+      }
+    },
+    {
+      "id": "malloc",
+      "titulo": "Lo mismo con malloc y free",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address malloc.c -o malloc && ./malloc",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-use-after-free"
+      }
+    },
+    {
+      "id": "arena-avisa",
+      "titulo": "La arena que avisa a AddressSanitizer",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -DAVISAR -fsanitize=address arena.c -o arena && ./arena",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "use-after-poison"
+      }
+    },
+    {
+      "id": "tarde",
+      "titulo": "La misma arena, cuando ya hay otro dueño",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -DAVISAR -fsanitize=address tarde.c -o tarde && ./tarde",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vida = 7"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -49,9 +49,9 @@ La gran diferencia es lo que cuesta fallar.
 
 <Ecuacion id="ec-acceso-medio-con-disco" />
 
-Con los números de ejemplo de *Operating Systems: Three Easy Pieces*, 100 nanosegundos la memoria y 10 milisegundos un disco de los que giran, fallar una vez de cada mil deja el acceso medio en 10,1 microsegundos, cien veces peor que no fallar nunca <F id="03-libro-2023-ostep-22-vm-beyondphys-policy" en="§22.1" />. Mueve la proporción de fallos y mira cuánto hay que bajarla para que el disco deje de notarse.
+Ponle los números de `vueltas.c`. Tocar una página que ya estaba costaba 16 nanosegundos, y cada fallo de la tercera vuelta ha salido a 34 microsegundos, unas dos mil veces más. Con un fallo de cada mil accesos, la media ya sube a 50 nanosegundos, el triple que sin fallos. Mueve la proporción y mira cuánto hay que bajarla para que el disco deje de notarse. Luego prueba con uno de los que giran, que tarda unos 10 milisegundos <F id="03-libro-2023-ostep-22-vm-beyondphys-policy" en="§22.1" />.
 
-En nuestras pruebas el disco es un SSD, y cada fallo de la tercera vuelta ha salido a 34 microsegundos. En <C id="archivos-en-memoria">Archivos en la memoria</C> costaban 128, porque allí las páginas se pedían al azar y aquí van seguidas. Sigue siendo mucho. Tocar una página que ya estaba costaba 16 nanosegundos, unas dos mil veces menos.
+Los 34 microsegundos son de un SSD, con las páginas pedidas en orden. En <C id="archivos-en-memoria">Archivos en la memoria</C> se pedían al azar, y cada una costaba 128.
 
 Con esa diferencia compensa pensar bien a quién se echa. Un error al elegir cuesta decenas de microsegundos, y en ese tiempo el procesador podría haber hecho cien mil operaciones. La regla para elegir se llama *política de reemplazo*.
 
@@ -59,11 +59,13 @@ Con esa diferencia compensa pensar bien a quién se echa. Un error al elegir cue
 
 <Desarrolla tema="optima-de-belady" />
 
-En el laboratorio, al llegar la página 3 había que echar la 0, la 1 o la 2. Conviene echar la 2, porque las otras dos se vuelven a pedir antes. Esa es la política óptima que describió László Bélády en 1966, echar la página que más va a tardar en volver a pedirse <F id="03-libro-2023-ostep-22-vm-beyondphys-policy" en="§22.2" />. Ninguna otra puede tener menos fallos con la misma lista de peticiones y los mismos marcos.
+En el laboratorio tenías la lista entera delante. Para no equivocarte bastaba con mirar cuál de las tres páginas iba a tardar más en volver a pedirse, y echar esa. Es la política óptima, la que describió László Bélády en 1966, y con la misma lista y los mismos marcos ninguna otra falla menos <F id="03-libro-2023-ostep-22-vm-beyondphys-policy" en="§22.2" />.
 
-Con la lista del laboratorio, 0, 1, 2, 0, 1, 3, 0, 3, 1, 2, 1, y tres marcos, la óptima falla cinco veces. Cuatro eran inevitables, porque hay cuatro páginas distintas y la primera vez que se pide cada una no puede estar. A esos se les llama fallos *obligados*, o en frío.
+Aplicada a `vueltas.c` da una respuesta rara. El bucle acaba de usar una página y no volverá a ella hasta dentro de una vuelta entera. Ninguna otra va a tardar tanto, así que hay que echar siempre la última que se ha usado. Las demás se quedan quietas y aciertan en cada vuelta.
 
-Un sistema operativo no conoce la lista. Pide la página un programa que aún no ha decidido qué hará después. La óptima no se puede usar en marcha, pero sí se puede calcular más tarde, con la lista ya apuntada, y sirve para saber cuánto margen queda. Si tu política falla siete veces y la óptima cinco, hay dos fallos que ganar. Si las dos fallan cinco, puedes dejar de buscar una política mejor. Queda añadir memoria, o cambiar el orden en que el programa pide las cosas, que es uno de los ejercicios.
+La primera vuelta no tiene remedio, porque una página que nadie ha pedido todavía no puede estar. Esos fallos se llaman *obligados*, o en frío. En las siguientes, la óptima fallaría unos pocos miles de veces, más o menos las páginas que no caben. Es la primera respuesta de la pregunta del principio, la que parecía de sentido común.
+
+Linux no podía saberlo. Veía llegar las peticiones de una en una, y nada le decía que detrás de la última página venía otra vez la primera. La cuenta de la óptima se hace después, con la lista ya apuntada, y sirve para repartir las culpas. De los 36 000 fallos de cada vuelta, unos pocos miles son de la memoria, que es pequeña, y más de treinta mil, de haber elegido mal. Para los primeros no hay política que valga. Queda añadir memoria, o cambiar el orden en que el programa pide las cosas, que es uno de los ejercicios.
 
 ## Echar la que entró primero
 
@@ -83,31 +85,35 @@ El programa que lo cuenta cabe en una pantalla:
 
 Con tres marcos, 9 fallos. Con cuatro, 10. Darle más memoria ha empeorado las cosas, y en estas doce peticiones no hay ningún truco. Con cuatro marcos, la página 5 llega justo cuando la cola tiene a la 1 delante, la echa y la siguiente petición es la 1. A partir de ahí cada página sale un momento antes de que la pidan.
 
-Bélády lo publicó en 1969 con dos compañeros, Nelson y Shedler, y desde entonces se conoce como la *anomalía de Bélády* <F id="03-libro-2023-ostep-22-vm-beyondphys-policy" en="§22.3, recuadro de la p. 5" />. No les pasa a todas las políticas. En las que se libran, lo que guardan con cuatro marcos incluye siempre lo que guardarían con tres, y entonces un marco más no puede hacer daño. A eso se le llama *propiedad de pila*. La política del apartado siguiente la tiene. FIFO no, porque el orden de su cola depende de cuándo entró cada página, y eso cambia con el número de marcos.
+Mira qué hay guardado justo después de que llegue la 5. En la memoria de tres están la 1, la 2 y la 5. En la de cuatro, la 2, la 3, la 4 y la 5. La grande tiene más páginas y le falta la que viene ahora. La pequeña había echado la 1 y tuvo que traerla otra vez, así que allí es de las recién llegadas. En la grande no había salido nunca, y era la más vieja.
+
+Si lo que guarda la grande incluye siempre lo que guarda la pequeña, más memoria no puede dar más fallos. Eso se llama *propiedad de pila*. FIFO no la tiene, como acabas de ver, y la política del apartado siguiente sí. Bélády publicó esta lista en 1969 con Nelson y Shedler, y lo que pasa con ella lleva su nombre, la *anomalía de Bélády* <F id="03-libro-2023-ostep-22-vm-beyondphys-policy" en="§22.3, recuadro de la p. 5" />.
 
 ## Echar la que lleva más tiempo sin usarse
 
 <Desarrolla tema="lru" />
 
-Si no se conoce el futuro, queda el pasado. Los programas tienden a repetir. Lo que se ha usado hace poco se volverá a usar pronto, y lo que lleva mucho tiempo quieto seguramente seguirá quieto. Echar la página que lleva más tiempo sin usarse se llama LRU, de *least recently used*, y es la óptima mirando hacia atrás en vez de hacia delante.
+Piensa en una base de datos que busca con un índice de tres niveles. Arriba hay una página, la raíz. Debajo hay ocho, y al final 64. Cada búsqueda lee la raíz, baja a una de las ocho y acaba en una de las 64. En mil búsquedas, la raíz se lee mil veces y cada página del final, unas quince. FIFO no nota la diferencia. Cuando a la raíz le toca salir, sale, y la búsqueda siguiente la vuelve a traer.
 
-Con la lista del laboratorio, LRU falla cinco veces, tantas como la óptima. Con otra más larga se separan. El programa `politicas.c` hace diez mil peticiones a cien páginas, y ocho de cada diez van a las mismas veinte. Cada columna es un número de marcos, 10, 20, 40, 60, 80 y 100.
+Basta con echar la página que lleva más tiempo sin usarse. La raíz se ha usado en la búsqueda anterior, así que nunca es ella. Esa política se llama LRU, de *least recently used*. Cuenta con que lo que se acaba de usar se volverá a usar pronto, y eso lo sabe mirando hacia atrás, sin conocer el futuro.
+
+El programa `politicas.c` hace tres mil búsquedas en ese índice, que son nueve mil peticiones, y cuenta los fallos con distintos números de marcos.
 
 <Salida ejemplo="reemplazo-de-paginas/politicas" paso="ejecutar" />
 
-En el tercer cuadro, LRU gana a FIFO y al azar en todas las columnas menos en la última, donde ya cabe todo. Acierta porque sabe algo que las otras dos no miran, qué páginas se están usando.
+En el primer cuadro, LRU falla menos que FIFO y que el azar en todas las columnas menos en la última, donde ya cabe todo. Con cuatro marcos, FIFO falla 1340 veces más, y vienen a ser las veces que echa la raíz y la tiene que volver a traer. LRU la trae una vez y ya no la suelta.
 
-El segundo cuadro enseña lo contrario. Es un bucle, cincuenta páginas pedidas una detrás de otra y vuelta a empezar, que es justo lo que hace `vueltas.c`. Con 49 marcos, LRU falla en las diez mil peticiones, y elegir a ciegas falla en 462. Cuando llega la página 50 y falta un marco, la que lleva más tiempo sin usarse es la 1, que es la próxima que se va a pedir. Al echarla, la 1 falla y echa a la 2. LRU va siempre un paso por delante del programa, deshaciéndole el camino.
+El segundo cuadro enseña lo contrario. Son 36 páginas pedidas una detrás de otra y vuelta a empezar, como en `vueltas.c`. Con 32 marcos, que es la proporción de los 144 MiB y los 128, LRU falla en las nueve mil peticiones. Con 35, también. Cuando llega la página 36 y falta un marco, la que lleva más tiempo sin usarse es la 1, que es la próxima que se va a pedir. Al echarla, la 1 falla y echa a la 2. LRU va siempre un paso por delante del programa, deshaciéndole el camino.
 
 <Laboratorio id="lab03" escena="reemplazo/falta-un-solo-marco" />
 
-Por eso un programa que iba bien se vuelve cientos de veces más lento de un día para otro. Sus datos han crecido un poco y han pasado la raya. En los otros patrones los fallos bajan poco a poco al añadir memoria. En un bucle, con LRU no baja ninguno hasta que cabe entero.
+Por eso un programa que iba bien se vuelve cientos de veces más lento de un día para otro. Sus datos han crecido un poco y han pasado la raya. En el índice, los fallos bajan poco a poco al añadir memoria. En un bucle, con LRU no baja ninguno hasta que cabe entero.
 
-LRU tiene además un problema práctico. Para saber cuál lleva más tiempo sin usarse hay que apuntar algo en cada acceso a la memoria, y los accesos los hace el procesador, miles de millones por segundo, sin avisar a nadie. En una máquina con 4 GiB hay un millón de páginas, y buscar entre todas la más vieja cada vez que falta un marco también sale caro <F id="03-libro-2023-ostep-22-vm-beyondphys-policy" en="§22.7" />. Los sistemas operativos de uso general se conforman con algo parecido.
+LRU tiene además un problema práctico. En la vuelta que cabía, `vueltas.c` tocaba una página cada 16 nanosegundos sin que Linux se enterase de nada. Para saber cuál lleva más tiempo sin usarse, cada uno de esos accesos tendría que sacar su página de una lista y ponerla la primera, y eso son varias escrituras más en la memoria. Costaría más apuntar el acceso que hacerlo <F id="03-libro-2023-ostep-22-vm-beyondphys-policy" en="§22.7" />. Los sistemas operativos de uso general se conforman con algo parecido.
 
 <Nota titulo="Acertar tirando un dado">
 
-El azar no tiene casos malos fijos. En el bucle de 50 páginas con 49 marcos echa casi siempre una página que no es la siguiente. A cambio, tampoco aprovecha nada de lo que pasa, y en el tercer cuadro queda como FIFO.
+En el bucle de 36 páginas con 35 marcos, el azar falla 538 veces de 9000, y la cuenta se puede hacer sin programa. Siempre falta una sola página. La que echa el dado puede ser la siguiente que se pide o la que más va a tardar, y de media quedan 18 peticiones hasta que vuelve a tocar. Un fallo de cada 18 son 500, más los 36 del principio. En el índice, donde unas páginas valen más que otras, el dado no las distingue y se queda cerca de FIFO.
 
 </Nota>
 
@@ -115,9 +121,9 @@ El azar no tiene casos malos fijos. En el bucle de 50 páginas con 49 marcos ech
 
 <Desarrolla tema="reloj" />
 
-El procesador no lleva la cuenta de cuándo se usó cada página, pero sí deja una pista. Cada entrada de la <T id="tabla-de-paginas">tabla de páginas</T> tiene un bit que, en x86, el propio procesador pone a 1 cuando alguien usa la página. Nunca lo pone a 0. De eso se ocupa el sistema operativo, y es lo que le permite saber qué se ha usado desde la última vez que miró. El primer sistema con paginación, el Atlas de Mánchester, ya tenía ese bit <F id="03-libro-2023-ostep-22-vm-beyondphys-policy" en="§22.8" />.
+Hay algo que se puede apuntar casi gratis. Cuando la traducción de una dirección no está en la <C id="tlb">TLB</C>, el procesador tiene que leer su entrada de la <T id="tabla-de-paginas">tabla de páginas</T>, y aprovecha para poner a 1 un bit que quiere decir «usada». Quitarlo no es cosa suya. Lo pone a 0 el sistema operativo cuando le conviene, y si más tarde lo encuentra otra vez a 1, sabe que alguien ha pasado por esa página en ese rato. No sabe cuándo, ni cuántas veces <F id="03-libro-2023-ostep-22-vm-beyondphys-policy" en="§22.8" />.
 
-Con un solo bit no se puede ordenar un millón de páginas, pero sí separarlas en dos grupos. Fernando Corbató propuso en 1969 colocar los marcos en círculo, con una manecilla que los va señalando. Cuando hace falta un marco, se mira el que señala.
+Con un solo bit no se pueden ordenar las páginas por antigüedad, pero sí separarlas en dos grupos. Fernando Corbató propuso en 1969 colocar los marcos en círculo, con una manecilla que los va señalando. Cuando hace falta un marco, se mira el que señala.
 
 1. Si su bit está a 1, la página se ha usado hace poco. Se le pone a 0 y la manecilla pasa al siguiente.
 2. Si está a 0, nadie la ha usado desde la última vuelta. Sale ella.
@@ -126,7 +132,7 @@ Es FIFO con una segunda oportunidad. Una página que se usa a menudo tiene siemp
 
 <Laboratorio id="lab03" escena="reemplazo/el-reloj" />
 
-En la entrada hay otro bit que ayuda a elegir, el de página modificada. Si la página está sucia, su marco no se puede vaciar sin escribirla antes en el disco. Entre dos páginas que nadie usa, conviene echar la limpia, que sale gratis. El reloj puede buscar primero las que tienen los dos bits a 0 y conformarse con las otras solo si no encuentra ninguna <F id="03-libro-2023-ostep-22-vm-beyondphys-policy" en="§22.9" />.
+Vaciar un marco de `vueltas.c` no costaba nada, porque el programa solo lee y el disco ya tiene sus páginas. Si escribiera en ellas, cada fallo serían dos viajes, uno para guardar la que sale y otro para traer la que entra. De eso también avisa la entrada de la tabla, con un segundo bit que se pone a 1 al escribir. El reloj puede mirar los dos y dejar las páginas sucias para cuando no encuentre otra cosa <F id="03-libro-2023-ostep-22-vm-beyondphys-policy" en="§22.9" />.
 
 <Laboratorio id="lab03" escena="reemplazo/prefiere-las-limpias" />
 
@@ -150,7 +156,7 @@ Tras la novena, el conjunto de trabajo es {1, 2, 3}. Tras la décima, {2, 3, 4}.
 
 Elegir τ es lo delicado. Con una ventana de dos peticiones, la memoria de la escena suelta cada página un momento antes de que vuelva a hacer falta y el programa falla siempre. Con una demasiado grande se guardan páginas que ya no sirven. Denning demostró que el tamaño del conjunto crece con τ, cada vez más despacio <F id="03-paper-1968-denning-ws-1968" en="pp. 326 y 327" />, y propuso medirlo por muestreo. Cada cierto tiempo se miran los bits de uso, se apuntan y se ponen a cero, y una página sigue en el conjunto si tuvo el bit puesto en alguna de las últimas muestras <F id="03-paper-1968-denning-ws-1968" en="p. 328" />.
 
-Descartó también pedirle el dato al programador o al compilador. Los programas se construyen con piezas de muchas manos, y cuánta memoria usarán depende de los datos que les lleguen <F id="03-paper-1968-denning-ws-1968" en="p. 323" />.
+Descartó también preguntárselo al programador o al compilador. Con `vueltas.c` no habría servido de nada. Que necesite 96 MiB o 144 depende del número que alguien escriba detrás al ejecutarlo, y al compilarlo no se sabía <F id="03-paper-1968-denning-ws-1968" en="p. 323" />.
 
 De ahí sacó una regla, que un programa no debería ponerse en marcha si no hay sitio en la memoria para su conjunto de trabajo <F id="03-paper-1968-denning-ws-1968" en="p. 329" />. Suena prudente, y lo que pasa cuando nadie la sigue está en el apartado siguiente.
 
@@ -164,7 +170,7 @@ Cuatro procesos usan cuatro páginas cada uno y la memoria tiene doce marcos. Ca
 
 Cuando a un proceso le toca el procesador, los demás ya le han quitado sus páginas. Falla, espera al disco, y para traer lo suyo echa lo de otro, que fallará cuando le toque a él. Todos trabajan y ninguno avanza. Es la <Define id="hiperpaginacion">hiperpaginación</Define>, que en inglés se llama *thrashing*, algo así como revolverse sin ir a ningún sitio. Denning ya usaba la palabra en 1968, para lo que pasa cuando hay demasiados conjuntos de trabajo en la memoria y cada uno «va desplazando las páginas de otro» para tener delante las suyas <F id="03-paper-1968-denning-ws-1968" en="p. 332" />.
 
-El procesador está casi parado, y eso despista. Un sistema que mire solo cuánto se usa el procesador lo verá libre, pondrá en marcha otro proceso para aprovecharlo y lo empeorará todo. Denning recomendaba equilibrar primero la memoria y después el procesador.
+El procesador está casi parado, y eso despista. Quien mire solo ese dato pensará que le sobra procesador y meterá un quinto proceso. Denning recomendaba equilibrar primero la memoria y después el procesador.
 
 La salida es la que parece peor. En la escena, si uno de los cuatro espera su turno, los otros tres caben enteros, acaban enseguida y luego corre él. Los cuatro terminan antes que corriendo a la vez. A decidir cuántos entran se le llama *control de admisión* <F id="03-libro-2023-ostep-22-vm-beyondphys-policy" en="§22.11" />. En tu ordenador lo haces tú, al cerrar pestañas.
 
@@ -178,23 +184,23 @@ Las páginas de `vueltas.c` venían de un archivo. Para vaciar su marco no habí
 
 El <Define id="espacio-de-intercambio">espacio de intercambio</Define>, o *swap*, es una zona del disco, un archivo o una partición, donde se guardan <F id="03-libro-2023-ostep-21-vm-beyondphys" en="§21.1" />. Cuando el sistema echa una página anónima la escribe ahí y apunta en la entrada de la tabla dónde la ha dejado. Si el programa la toca, hay un fallo mayor, se lee, y el programa sigue sin enterarse. El código de los programas y los archivos que están en un disco no pasan por ahí, porque vuelven a su propio archivo. Los de `tmpfs`, el sistema de archivos que vive en la memoria y que muchas distribuciones ponen en `/tmp`, sí, porque no tienen otro sitio al que ir.
 
-Mucha gente lo quita. Si es memoria lenta para emergencias, y la máquina tiene memoria de sobra, parece que no hace falta. Chris Down, del grupo de Facebook que trabajaba en la memoria de Linux, publicó en 2018 un artículo para discutir la primera mitad de esa frase. El intercambio sirve para que las páginas anónimas se puedan echar como las demás, y no para tener más memoria <F id="03-guia_curso-2018-down-swap" en="On the nature of swap" />.
+Mucha gente lo quita. Con 30 GiB de RAM, ¿para qué sirve una memoria tan lenta? Vuelve al grupo de 128 MiB y a `vueltas 96`, que cabía, y mete a su lado otro programa con 50 MiB en el montón que nadie ha mirado desde ayer. Sin intercambio, esos 50 MiB no tienen adónde ir. Para el archivo quedan 78 y mide 96, así que `vueltas` cae en el caso malo por culpa de unas páginas que no usa nadie. El disco no para, y el intercambio se había quitado para no usarlo.
 
-Piensa en un programa que al arrancar prepara 200 MiB de datos y no los vuelve a mirar. Con intercambio, esos 200 MiB pueden irse al disco una vez, y sus marcos sirven para los archivos que sí se usan. Sin él se quedan en la RAM hasta que el programa acabe. El día que falte memoria habrá que echar páginas de archivo que se están usando, entre ellas el propio código de los programas, y volver a leerlas al momento. El disco trabaja lo mismo o más <F id="03-guia_curso-2018-down-swap" en="Under moderate/high memory contention" />.
+Con intercambio, esos 50 MiB sí tienen adónde ir. Si Linux los elige, salen una vez y el archivo vuelve a caber. La memoria del grupo sigue siendo la misma. Lo que ha cambiado es que ahora también se pueden echar las anónimas, y por eso Chris Down, que trabaja en la memoria de Linux, publicó en 2018 un artículo en defensa del intercambio <F id="03-guia_curso-2018-down-swap" en="On the nature of swap" />.
 
-No todo son ventajas, y el mismo artículo lo dice. Con intercambio, una máquina a la que le falta memoria de verdad puede pasar más tiempo arrastrándose antes de que el sistema se rinda y mate algo. Su ejemplo es un programa que saca trabajos de una cola, al que le puede convenir morir pronto <F id="03-guia_curso-2018-down-swap" en="Under temporary spikes in memory usage" />.
+También tiene un coste. Imagina que el programa de los 50 MiB tiene un error y llena memoria sin parar. Sin intercambio ocupa todo el grupo y muere enseguida. Con intercambio tiene que llenarlo también, y mientras tanto todos los que comparten esa memoria van al paso del disco. Quien prefiera caer pronto y volver a arrancar vive mejor sin él <F id="03-guia_curso-2018-down-swap" en="Under temporary spikes in memory usage" />.
 
 ## Lo que hace Linux para elegir
 
 <Desarrolla tema="que-expulsa-linux" />
 
-Linux no espera a que la memoria se acabe. Cuando la libre baja de una marca, despierta a un hilo suyo, `kswapd`, que va vaciando marcos mientras los programas siguen. Si aun así baja hasta una segunda marca, el programa que pide memoria se tiene que parar a vaciarlos él <F id="03-especificacion-2025-linux-mm-concepts" en="Reclaim" />. En el primer caso no notas nada. En el segundo, el programa se atasca.
+Vaciar un marco lleva su tiempo, y si se deja para cuando alguien lo pide, ese alguien espera. Linux procura tener siempre unos cuantos vacíos. Se encarga un hilo suyo, `kswapd`, que duerme mientras hay bastantes y se pone a trabajar cuando bajan de una marca. Los programas no lo notan, salvo que pidan más deprisa de lo que él vacía. Entonces se cruza otra marca más baja, y al que pide le toca vaciar marcos antes de seguir <F id="03-especificacion-2025-linux-mm-concepts" en="Reclaim" />.
 
-Para escoger, durante muchos años ha tenido dos listas, las páginas *activas* y las *inactivas*. Una página entra en la inactiva, sube a la activa si se vuelve a usar y se echa por el final de la inactiva. La intención es que en la activa quede el conjunto de trabajo de todos los procesos juntos <F id="03-libro-2004-gorman-understand" en="§10.1, p. 154" />. Los sistemas recientes traen otra versión, MGLRU, *multi-generational LRU*, que reparte las páginas en más de dos grupos según cuánto hace que se usaron, las *generaciones*. Se vacía la más vieja, y las dos más jóvenes no se tocan porque equivalen a la lista activa <F id="03-especificacion-2025-kdoc-mglru" en="Proactive reclaim" />. En esta máquina está puesta, y se ve con `cat /sys/kernel/mm/lru_gen/enabled`, que <Epi c="observacion">contesta `0x0007`</Epi>.
+Falta decidir cuáles. Durante muchos años, Linux ha puesto a prueba las páginas de archivo nuevas en una lista de *inactivas*. La que se vuelve a usar antes de llegar al final sube a otra lista, la de *activas*, y la que no, sale. Un archivo que se lee una vez y no se vuelve a mirar pasa entero por la primera, y las páginas que los programas usan a cada rato siguen en la segunda <F id="03-libro-2004-gorman-understand" en="§10.1, p. 154" />. Los sistemas recientes traen otra versión, MGLRU, *multi-generational LRU*, que reparte las páginas en más de dos grupos según cuánto hace que se usaron, las *generaciones*. Se vacía la más vieja, y las dos más jóvenes no se tocan porque equivalen a la lista activa <F id="03-especificacion-2025-kdoc-mglru" en="Proactive reclaim" />. En esta máquina está puesta, y se ve con `cat /sys/kernel/mm/lru_gen/enabled`, que <Epi c="observacion">contesta `0x0007`</Epi>.
 
 <Lamina id="lam-memoria-como-cache-de-paginas" recorrido="falta-un-marco" />
 
-Mucha gente dice que Linux usa LRU. Mel Gorman, en su libro sobre la memoria de Linux, avisaba ya en 2004 de que en sentido estricto no es verdad. Las listas no se mantienen ordenadas por uso, y las diferencias son demasiadas para que conserve la propiedad de pila <F id="03-libro-2004-gorman-understand" en="§10.1, p. 154" />. Se puede comprobar con un programa. Si el programa recorre el archivo unas veces hacia delante y otras hacia atrás, al dar la vuelta empieza por las páginas que acaba de usar, y con LRU exacto solo fallarían las que no caben. Hacemos cuatro vueltas alternando el sentido, con el mismo límite de 128 MiB:
+Mucha gente dice que Linux usa LRU. Mel Gorman avisaba ya en 2004, en su libro sobre la memoria de Linux, de que «no es cierto en sentido estricto» <F id="03-libro-2004-gorman-understand" en="§10.1, p. 154" />. Se puede comprobar con un programa. Si recorre el archivo unas veces hacia delante y otras hacia atrás, al dar la vuelta empieza por las páginas que acaba de usar, y con LRU exacto solo fallarían las que no caben. Hacemos cuatro vueltas alternando el sentido, con el mismo límite de 128 MiB:
 
 <Salida ejemplo="reemplazo-de-paginas/ida-y-vuelta" paso="ida-y-vuelta" />
 
@@ -204,19 +210,19 @@ En la segunda vuelta han fallado unas 5800 páginas. La tercera debería ser igu
 
 Lo que ha hecho Linux se parece a la segunda fila. En la vuelta de regreso el programa usó 31 000 páginas que ya estaban en la memoria, y el sistema operativo no lo tuvo en cuenta al elegir. Cada uso puso a 1 un bit en la tabla de páginas, sin llamar a nadie, y Linux solo mira esos bits de vez en cuando y por tandas <F id="03-especificacion-2025-kdoc-mglru" en="Kill switch" />. Con un solo uso desde que entró, <Epi c="observacion">en esta prueba</Epi> la página se fue como si nadie la hubiera tocado. No es una regla general. Con páginas que se usan muchas veces, los bits sí le dan tiempo a distinguirlas.
 
-A quién se lo quita también se decide. Un ajuste, `swappiness`, le dice cuánto cuesta usar el intercambio comparado con volver a leer archivos, de 0 a 200. Con 100 cuestan lo mismo. Con 60, que es lo que viene puesto, el intercambio se considera más caro y se echan antes páginas de archivo <F id="03-especificacion-2025-kdoc-admin_sysctl_vm" en="swappiness" />. No es un porcentaje de memoria ocupada a partir del cual se empiece a usar el intercambio, aunque se lea a menudo.
+Queda elegir entre una página de archivo y una anónima, y ahí entra un ajuste que se suele explicar mal, `swappiness`. Viene puesto a 60, y eso no quiere decir que el intercambio se empiece a usar con el 60 % de la memoria ocupada. Con él se le dice a Linux cuánto cuesta el intercambio al lado de volver a leer un archivo, y va al revés de lo que parece. Cuanto más bajo, más caro. Va de 0 a 200, en 100 cuestan lo mismo, y con 60 Linux prefiere echar archivos <F id="03-especificacion-2025-kdoc-admin_sysctl_vm" en="swappiness" />.
 
 ## Comprimir una página antes de mandarla al disco
 
 <Desarrolla tema="comprimir-antes-de-escribir" />
 
-Muchas páginas anónimas están llenas de ceros, de punteros que se parecen entre sí o de texto. Una página así cabe en menos sitio. `zswap` se pone delante del intercambio y, cuando una página va camino del disco, intenta comprimirla y guardarla en una zona de la propia RAM. Si luego hace falta, se descomprime y se ahorra el viaje al disco. Cuando esa zona se llena, las páginas que llevan más tiempo en ella salen hacia el intercambio de verdad <F id="03-especificacion-2025-kdoc-zswap" en="Overview" />.
+Una página con un contador al principio y ceros detrás ocupa en el disco lo mismo que una llena. Comprimida se queda en casi nada, y entonces quizá no haga falta llevarla al disco. Eso es lo que prueba `zswap`. Comprime las páginas que iban al intercambio y las deja en un rincón de la RAM. Si el programa las pide pronto, se descomprimen y no ha habido viaje. El rincón tiene un tope, y al llenarse salen al disco las que llevan más tiempo en él <F id="03-especificacion-2025-kdoc-zswap" en="Overview" />.
 
 Lo que se gana depende de lo que haya dentro. Estas son tres páginas de 4096 bytes, comprimidas con `zstd -1`. Es uno de los compresores que puede usar `zswap`, y <Epi c="observacion">en esta máquina</Epi> el elegido es otro, `lzo`, así que mira las proporciones y no los bytes.
 
 <Salida ejemplo="reemplazo-de-paginas/comprimir" paso="ejecutar" />
 
-La de ceros casi desaparece. La de instrucciones se queda en menos de la mitad, y en el sitio de una caben dos. La de números al azar ocupa más que antes. Una página de fotos JPEG o de datos cifrados se comporta como la tercera, porque ya no le queda nada que se repita, y con ella solo se pierde tiempo de procesador. Ese es el trato, gastar procesador para ahorrar disco. Compensa si el disco es lento o se desgasta y al procesador le sobra tiempo. Si el procesador ya está al límite, no.
+La de ceros casi desaparece. La de instrucciones se queda en menos de la mitad, y en el sitio de una caben dos. La de números al azar ocupa más que antes. Una página de fotos JPEG o de datos cifrados se comporta como la tercera, porque ya no le queda nada que se repita. Con ella el procesador ha trabajado para nada. Con las otras dos, su trabajo quita viajes al disco, y vale la pena mientras le sobre tiempo.
 
 ## Traer ocho páginas cuando se pide una
 
@@ -224,7 +230,7 @@ La de ceros casi desaparece. La de instrucciones se queda en menos de la mitad, 
 
 Traer una página del intercambio cuesta casi lo mismo que traer ocho seguidas. Con un disco que gira, mover el cabezal hasta el sitio es lo que más tarda, y con un SSD cada petición tiene su coste fijo. Linux lee de más por si acaso, igual que hace con los archivos. El número está en `/proc/sys/vm/page-cluster` y es un exponente. Vale 3, y $2^3$ son ocho páginas <F id="03-especificacion-2025-kdoc-admin_sysctl_vm" en="page-cluster" />.
 
-Se nota en las cuentas. `anonimas.c` pide 128 MiB sin archivo y escribe tres veces en cada una de sus 32 768 páginas.
+Se nota en las cuentas. `anonimas.c` pide 128 MiB sin archivo y escribe tres veces en cada una de sus 32 768 páginas.
 
 <Codigo ejemplo="reemplazo-de-paginas/sin-archivo" archivo="anonimas.c" region="vueltas" />
 
@@ -238,9 +244,9 @@ Para que use el intercambio hay que ponerlo en un grupo donde solo quepa la mita
 systemd-run --user --scope -p MemoryMax=64M -p MemorySwapMax=256M ./anonimas
 ```
 
-Ahora ninguna página aguanta hasta la vuelta siguiente. En <Epi c="observacion">esta máquina</Epi>, la segunda y la tercera tuvieron unos 4100 fallos mayores cada una, y cada fallo trajo ocho páginas. Ocho por 4096 son 32 768.
+Ahora ninguna página aguanta hasta la vuelta siguiente. En <Epi c="observacion">esta máquina</Epi>, la segunda y la tercera tuvieron unos 4100 fallos mayores cada una, y cada fallo trajo ocho páginas. Ocho por 4096 son 32 768.
 
-Que las páginas sean vecinas en el intercambio no quiere decir que lo sean en el programa. Lo son si salieron de la memoria a la vez. En un recorrido en orden coincide, y por cada fallo llegan siete páginas que van a hacer falta enseguida. Si el programa salta de un lado a otro, llegan siete que nadie quiere, y para dejarles sitio hay que echar otras siete. Con `page-cluster` a 0 cada fallo trae una y espera menos. Puede convenir cuando el intercambio está en la propia memoria, comprimido, porque ahí no hay ningún viaje que aprovechar.
+En `anonimas.c`, las siete de más son justo las que vienen después, porque el programa va en orden. En uno que salte de un lado a otro, al principio llegan siete que nadie quiere, y para dejarles sitio hay que echar otras siete. <Epi c="implementacion">Linux lo nota</Epi> y va trayendo menos. Con `page-cluster` a 0 cada fallo trae una desde el principio y espera menos. Puede convenir cuando el intercambio está en la propia memoria, comprimido, porque ahí no hay ningún viaje que aprovechar.
 
 ## Medir si falta memoria por el tiempo que se espera
 
@@ -269,7 +275,7 @@ El número ya viene en las unidades que preocupan. Un `full` del 20 % significa 
 
 <Desarrolla tema="sin-memoria" />
 
-Hay un punto en que no se puede liberar más. Los archivos ya están fuera, el intercambio está lleno o no existe, y alguien pide otro marco. Linux elige un proceso y lo mata. A esa parte del sistema se la llama *OOM killer*, el asesino por falta de memoria (*out of memory*), y el criterio es sacrificar uno para que los demás sigan <F id="03-especificacion-2025-linux-mm-concepts" en="OOM killer" />.
+Hay un punto en que no se puede liberar más. Los archivos ya están fuera, el intercambio está lleno o no existe, y alguien pide otro marco. Linux elige un proceso y lo mata. A esa parte del sistema se la llama *OOM killer*, el asesino por falta de memoria (*out of memory*). Con los marcos que deja el muerto siguen los demás <F id="03-especificacion-2025-linux-mm-concepts" en="OOM killer" />.
 
 El que muere no ve ningún error. `malloc` le había dicho que sí mucho antes, cuando <T id="sobrecompromiso">nadie le había dado todavía los marcos</T>. Puede estar tocando una página nueva o no estar haciendo nada. Muere igual, con una señal que no se puede capturar. Si a la orden de `anonimas.c` se le cambia `MemorySwapMax=256M` por un 0, no tiene adónde mandar sus páginas, y <Epi c="observacion">el terminal solo dice</Epi> «Terminado (killed)», y `echo $?` da 137, que es 128 más 9, el número de `SIGKILL`. La explicación queda en el registro del sistema, y se busca con `journalctl -k`. Muchos programas que «se cierran solos» han acabado así.
 
@@ -289,7 +295,7 @@ En Java, en Python o en C#, un <T id="recoleccion-de-basura" adelanto="buscar lo
 
 Mientras cabe en la RAM, no pasa nada. Si parte del montón ha salido al intercambio, salió porque nadie la usaba, y entonces llega el recolector y la toca toda. Cada página que falta es un fallo mayor. Para traerlas echa otras que el programa sí usaba, y la siguiente recolección se encuentra otra vez medio montón fuera. Es el bucle del principio, dado por el propio lenguaje.
 
-Ting Yang, Emery Berger, Scott Kaplan y Eliot Moss lo midieron en 2006. Con ráfagas de presión de memoria, una máquina virtual de Java de entonces perdía hasta un 94 % de su rendimiento <F id="03-paper-2006-yang-cramm-2006" en="p. 1" />. Había un tira y afloja. Un montón grande hace que se recolecte menos veces y el programa vaya más rápido, y si se pasa de la raya todo se hunde. Y la raya se mueve, porque depende de lo que estén haciendo los demás programas.
+Ting Yang, Emery Berger, Scott Kaplan y Eliot Moss lo midieron en 2006 con una máquina virtual de Java de entonces. Cuando otro programa le quitaba memoria a ratos, llegaba a perder un 94 % de su rendimiento <F id="03-paper-2006-yang-cramm-2006" en="p. 1" />. Elegir bien el tamaño del montón no basta, porque el tamaño bueno cambia. Un montón de 2 GiB que por la mañana cabía de sobra puede dejar de caber en cuanto alguien abre el navegador, y el programa de Java no se entera.
 
 Su propuesta, <Hito id="ms-2006-cramm-vm-gc-cooperation">CRAMM</Hito>, fue que los dos se hablaran. El sistema operativo medía el conjunto de trabajo de cada proceso, con un histograma parecido a la cuenta de LRU, por alrededor de un 1 % de coste. El recolector usaba ese dato para calcular cuánto montón cabía sin paginar, y lo encogía o lo estiraba. Era un Linux modificado con una máquina virtual de investigación, Jikes RVM. En una corriente te toca hacerlo a mano. Con `-Xmx` se le pone al montón un tamaño máximo, menor que el límite del grupo de control, para dejar hueco a lo demás. En <C id="recolectar-basura">Recolectar la basura</C> están los recolectores que evitan recorrerlo todo de una vez.
 
@@ -304,14 +310,14 @@ La pregunta de 1968 sigue siendo la buena, cuánta memoria está usando de verda
 Una memoria de tres marcos, vacía al empezar, recibe estas diez peticiones:
 
 ```txt
-7 0 1 2 0 3 0 4 2 3
+1 2 3 1 4 1 3 5 3 4
 ```
 
 Cuenta los fallos con la óptima, con FIFO y con LRU. Dibuja una columna por petición con lo que hay en los marcos.
 
 <Pista>
 
-Seis páginas distintas dan seis fallos que nadie puede evitar. ¿Cuál de las tres políticas puede quedarse en seis?
+Cinco páginas distintas dan cinco fallos que nadie puede evitar. ¿Cuál de las tres políticas puede quedarse en cinco?
 
 </Pista>
 
@@ -319,11 +325,11 @@ Seis páginas distintas dan seis fallos que nadie puede evitar. ¿Cuál de las t
 
 <Salida ejemplo="reemplazo-de-paginas/politicas" paso="ejercicio" />
 
-La óptima falla seis veces, el mínimo. Al llegar la 2 echa la 7, que no vuelve. Al llegar la 3, la 1, que tampoco. Al llegar la 4, la 0, que ya se ha pedido por última vez, y la 2 y la 3 del final aciertan.
+La óptima falla cinco veces, el mínimo. Al llegar la 4 echa la 2, que no vuelve, y al llegar la 5, la 1, que ya se ha pedido por última vez. La 3 y la 4 del final aciertan.
 
-FIFO falla nueve. Solo acierta en la segunda petición de la 0, y al llegar la 3 la echa por ser la más antigua, justo antes de que la pidan otra vez.
+LRU falla seis. Al llegar la 4 hace lo mismo que la óptima, y al llegar la 5 echa la 4, que era la que más tiempo llevaba quieta. Es la última que se pide.
 
-LRU falla ocho. Conserva la 0, porque se usa a menudo, y al llegar la 4 echa la 2, que se pide a continuación.
+FIFO falla ocho. Al llegar la 4 echa la 1, por ser la más antigua, justo antes de que la pidan. Con la 5 echa la 3, y pasa lo mismo. Desde ahí va siempre una por detrás.
 
 El error más común es tratar un acierto como si no hubiera pasado nada en LRU. Usar una página que ya está la convierte en la más reciente, y hay que cambiarla de sitio en la fila. Si se te olvida, estás haciendo FIFO.
 

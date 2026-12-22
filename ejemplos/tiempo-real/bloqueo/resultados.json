@@ -1,0 +1,29 @@
+{
+  "id": "tiempo-real/bloqueo",
+  "huella": "543f876eb781fc90ad0932fe247f6387480647026fbfa0215a3f132d92fca64d",
+  "huellas": {
+    "manifiesto": "280c15ba18ea574462849fd538ccb44c8e5fcc33ab6871e3637bf00cdff264bb",
+    "archivos": [
+      {
+        "nombre": "bloqueo.c",
+        "huella": "9bc6b99bcfd52c6cfe37186ad9236a77d0444c89440e98d9f73b185f32a43802"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:20:26.741Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 bloqueo.c -o bloqueo && ./bloqueo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la pantalla tiene el mutex   motor   sensor   pantalla\n                    0 ms      1 sí     3 sí    40 sí  \n                    1 ms      2 sí     4 sí    40 sí  \n                    2 ms      3 sí     5 sí    40 sí  \n                    3 ms      4 sí     7 sí    40 sí  \n                    4 ms      5 sí     8 NO    40 sí  \n                    5 ms      6 NO     9 NO    40 sí  \n",
+      "errores": ""
+    }
+  ]
+}

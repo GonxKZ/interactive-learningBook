@@ -1,8 +1,8 @@
 {
   "id": "punteros-y-arrays/literal",
-  "huella": "931140a5b79577afcaf4c047674e180af7ce6d55eab48fd5076d71e39c1beb2e",
+  "huella": "721cdda5e3b8d85903cfc23f9e8ac33d00decaa5379209368c7dea9e69a1213e",
   "huellas": {
-    "manifiesto": "382f1dfce318b535928d0fcdcd640820717a0935c7e06ed4c25bbe2878cae60a",
+    "manifiesto": "8de7c841f971e873decc69ed265b1edf6ff57699c74e0b3a3cabe81cc5396591",
     "archivos": [
       {
         "nombre": "literal.c",
@@ -10,54 +10,21 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:52:49.989Z",
+  "ejecutado": "2026-12-22T04:04:56.390Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
-    "linux": "Linux 7.0.0-48-generic",
-    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+    "linux": "Linux 7.0.0-48-generic"
   },
   "pasos": [
     {
-      "id": "gcc",
-      "orden": "gcc -std=c23 -Wall -Wextra -O0 literal.c -o literal && ./literal",
-      "codigoDeSalida": null,
-      "senal": "SIGSEGV",
-      "salida": "",
-      "errores": "Hola\n"
-    },
-    {
-      "id": "gcc-optimizado",
-      "orden": "gcc -std=c23 -Wall -Wextra -O2 literal.c -o literal && ./literal",
-      "codigoDeSalida": null,
-      "senal": "SIGSEGV",
-      "salida": "",
-      "errores": "Hola\n"
-    },
-    {
-      "id": "clang-optimizado",
-      "orden": "clang -std=c23 -Wall -Wextra -O2 literal.c -o literal && ./literal",
+      "id": "compilar",
+      "orden": "gcc -std=c23 -Wall -Wextra -c literal.c && clang -std=c23 -Wall -Wextra -c literal.c && echo 'compila sin un aviso'",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "",
-      "errores": "Hola\nhola\n"
-    },
-    {
-      "id": "donde",
-      "orden": "gcc -std=c23 -O0 -c literal.c && objdump -s -j .rodata literal.o",
-      "codigoDeSalida": 0,
-      "senal": null,
-      "salida": "\nliteral.o:     file format elf64-x86-64\n\nContents of section .rodata:\n 0000 25730a00 686f6c61 00                 %s..hola.       \n",
+      "salida": "compila sin un aviso\n",
       "errores": ""
-    },
-    {
-      "id": "aviso",
-      "orden": "gcc -std=c23 -Wwrite-strings -c literal.c",
-      "codigoDeSalida": 0,
-      "senal": null,
-      "salida": "",
-      "errores": "literal.c: In function ‘main’:\nliteral.c:9:19: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]\n    9 |   char *directo = \"hola\";\n      |                   ^~~~~~\n"
     }
   ]
 }

@@ -258,7 +258,7 @@ Sin optimizar parece que funciona:
 <Predice
   id="uno-de-mas-optimizado"
   pregunta="Se compila otra vez con `-O2`. ¿Qué dice ahora de la casilla 5, que está vacía?"
-  ejemplo="punteros-y-arrays/uno-de-mas"
+  ejemplo="punteros-y-arrays/uno-de-mas-optimizado"
   paso="optimizado"
 >
   <Opcion salida="casilla 5: vacia">`vacia`, igual que antes</Opcion>
@@ -267,24 +267,24 @@ Sin optimizar parece que funciona:
   <Respuesta>
   Dice `ocupada`, y lo diría de cualquier casilla que le preguntaras.
 
-<Salida ejemplo="punteros-y-arrays/uno-de-mas" paso="optimizado" />
+<Salida ejemplo="punteros-y-arrays/uno-de-mas-optimizado" paso="optimizado" />
 
   </Respuesta>
 </Predice>
 
 Esto es todo lo que ha quedado de la función:
 
-<Salida ejemplo="punteros-y-arrays/uno-de-mas" paso="ensamblador" />
+<Salida ejemplo="punteros-y-arrays/uno-de-mas-optimizado" paso="ensamblador" />
 
 No recorre nada, pone un 1 y vuelve. (`endbr64` es una marca de seguridad y no calcula nada.) GCC ha razonado así. En la sexta vuelta se leería `casillas[5]`, que es comportamiento indefinido, de modo que puede suponer que la sexta vuelta nunca llega. Si nunca llega, la función ha vuelto antes, y antes solo se vuelve por el `return 1`. Así que la respuesta es siempre 1, y no hace falta mirar el array para darla.
 
 <Epi c="observacion">Con `-O1` el mismo GCC 15.2 se queda a mitad de camino.</Epi> Quita la comparación que ponía fin al bucle, porque también da por hecho que no hace falta, y conserva la búsqueda. Si la casilla no está, el programa sigue leyendo memoria más allá del array hasta que se topa con una página que no es suya. No llega a verse ni la línea de la casilla 4, que estaba esperando en el búfer de `printf`:
 
-<Salida ejemplo="punteros-y-arrays/uno-de-mas" paso="a-medias" />
+<Salida ejemplo="punteros-y-arrays/uno-de-mas-optimizado" paso="a-medias" />
 
 En ninguna de las tres compilaciones ha habido un aviso, y eso que llevaban `-Wall -Wextra`. Lo encuentra un detector que se activa con `-fsanitize=undefined` y que coloca una comprobación delante de cada operación sospechosa. Se llama UndefinedBehaviorSanitizer y lo conocerás en <C id="detectores-de-memoria">Detectarlos</C>. En su informe, la primera línea es la que importa, con el archivo, la línea y la columna, y el índice 5 en un array de cinco:
 
-<Salida ejemplo="punteros-y-arrays/uno-de-mas" paso="detectar" />
+<Salida ejemplo="punteros-y-arrays/uno-de-mas-optimizado" paso="detectar" />
 
 ### Más lejos ni siquiera se puede calcular
 
@@ -419,7 +419,7 @@ Los enteros están seguidos, así que parece que `m[0][5]` tendría que ser `m[1
 
 <Salida ejemplo="punteros-y-arrays/matriz" paso="quinta" />
 
-La norma lo pone como ejemplo de comportamiento indefinido, con un `a[1][7]` en una matriz de cinco columnas, aunque el objeto parezca accesible <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo J.2, punto 46" />. `m[0]` es un array de cuatro, y su quinto índice se sale de él. El detector lo señala:
+La norma lo pone como ejemplo de comportamiento indefinido, con un `a[1][7]` en una matriz de cinco columnas, aunque el objeto parezca accesible <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo J.2, punto 46" />. `m[0]` es un array de cuatro, y el índice 5 se sale de él. El detector lo señala:
 
 <Salida ejemplo="punteros-y-arrays/matriz" paso="quinta-detectada" />
 
@@ -526,18 +526,18 @@ En la línea 5, el literal da valor a un array. Es uno de los cuatro casos sin c
 
 Con GCC:
 
-<Salida ejemplo="punteros-y-arrays/literal" paso="gcc-optimizado" />
+<Salida ejemplo="punteros-y-arrays/literal-tocado" paso="gcc-optimizado" />
 
 Con Clang:
 
-<Salida ejemplo="punteros-y-arrays/literal" paso="clang-optimizado" />
+<Salida ejemplo="punteros-y-arrays/literal-tocado" paso="clang-optimizado" />
 
   </Respuesta>
 </Predice>
 
 Modificar un literal es comportamiento indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4.5, párr. 7" />, y cada compilador ha hecho una cosa. GCC deja la escritura, que cae en una página de solo lectura y le cuesta la vida al programa. Clang la quita, porque no puede ocurrir en un programa correcto, y lo que imprime es el texto intacto. Los literales están en `.rodata`, la sección de datos que no se modifican:
 
-<Salida ejemplo="punteros-y-arrays/literal" paso="donde" />
+<Salida ejemplo="punteros-y-arrays/literal-tocado" paso="donde" />
 
 <RayosX id="rx-escribir-en-un-literal" />
 
@@ -545,7 +545,7 @@ Compara en el ensamblador las dos mitades de `main`. En la primera, las letras s
 
 El tipo de `"hola"` es `char[5]`, sin `const`, y por eso el compilador no se queja. El comité lo dejó así para no estropear los programas que ya pasaban literales a funciones con parámetros `char *` <F id="04-especificacion-2003-wg14-c99-rationale" en="§6.4.5" />. La protección hay que pedirla. Con `-Wwrite-strings`, GCC trata los literales como constantes:
 
-<Salida ejemplo="punteros-y-arrays/literal" paso="aviso" />
+<Salida ejemplo="punteros-y-arrays/literal-tocado" paso="aviso" />
 
 Y si declaras `const char *directo = "hola";`, el intento de escribir no compila. Escríbelo siempre así.
 

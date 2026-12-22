@@ -45,7 +45,10 @@ class Secuencia extends HTMLElement {
     const quien = this.#quienEn(target);
     if (paso !== null) {
       this.#ir(paso, true);
-      this.#textos[paso]?.focus();
+      // Quien toca la espera donde sigue, en la página de después, no quiere volver a la de antes.
+      const texto = this.#textos[paso];
+      const suTramo = target instanceof Element ? target.closest('.sec-tramo') : null;
+      if (suTramo?.contains(texto ?? null) === true) texto?.focus({ preventScroll: true });
     } else if (quien !== null) this.#ensenar(this.#actual, quien);
   };
 
@@ -95,15 +98,13 @@ class Secuencia extends HTMLElement {
     }
     for (const tramo of this.querySelectorAll('.sec-tramo')) {
       const explicaciones = [...tramo.querySelectorAll<HTMLElement>('.sec-pie > p')];
-      const deEste = explicaciones.filter(({ dataset }) => dataset['de'] !== undefined);
-      const lugares = deEste.map(({ dataset }) =>
-        this.#textos.findIndex((texto) => texto.dataset['paso'] === dataset['de']),
-      );
-      // En los otros tramos se ve lo más cercano: el principio de los que siguen y el final de los de antes.
-      const cercano = Math.min(Math.max(paso, lugares.at(0) ?? 0), lugares.at(-1) ?? 0);
+      const empiezan = explicaciones.filter((una) => una.matches('[data-de]:not(.sec-ya-dicho)'));
+      const primero = this.#textos.findIndex((texto) => texto.dataset['paso'] === empiezan[0]?.dataset['de']);
+      // Donde el paso no se ve, lo más cercano: el principio en los tramos que siguen y el final en los de antes.
+      const cercana = paso < primero ? empiezan.at(0) : empiezan.at(-1);
       const visto =
         quien === null
-          ? deEste[lugares.indexOf(cercano)]
+          ? (explicaciones.find(({ dataset }) => dataset['de'] === id) ?? cercana)
           : explicaciones.find(({ dataset }) => dataset['del'] === quien);
       for (const una of explicaciones) una.toggleAttribute('data-visto', una === visto);
     }

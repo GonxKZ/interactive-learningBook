@@ -21,7 +21,8 @@ async function abrir(pagina: Page, ancho = 480): Promise<Locator> {
   await expect(pagina.locator('.sec-viva')).toHaveCount(2);
   return pagina.locator('ed-secuencia');
 }
-const dicho = (figura: Locator) => figura.locator('.sec-pie > [data-visto]');
+/** Lo que se lee al pie de un tramo. */
+const dicho = (figura: Locator, tramo = 0) => figura.locator('.sec-pie').nth(tramo).locator('[data-visto]');
 const texto = (figura: Locator, paso: string) => figura.locator(`button[data-paso="${paso}"]`);
 
 test('empieza contando el primer paso, y al tocar otro cuenta ese', async ({ page }) => {
@@ -40,10 +41,11 @@ test('la flecha, la espera y el nombre también se tocan', async ({ page }) => {
   if (flecha === null) throw new Error('No se ve la flecha');
   await page.mouse.click(flecha.x + flecha.width / 2, flecha.y + flecha.height / 2);
   await expect(dicho(figura)).toContainText('fallo de página');
+  // La espera sigue en el segundo tramo. Tocada allí, se explica allí.
   await figura.locator('.sec-espera[data-paso="parado"]').last().click();
-  await expect(dicho(figura)).toContainText('se queda parado');
-  await figura.getByRole('button', { name: 'Disco', exact: true }).click();
-  await expect(dicho(figura)).toContainText('Guarda las páginas');
+  for (const tramo of [0, 1]) await expect(dicho(figura, tramo)).toContainText('se queda parado');
+  await figura.getByRole('button', { name: 'Disco', exact: true }).last().click();
+  for (const tramo of [0, 1]) await expect(dicho(figura, tramo)).toContainText('Guarda las páginas');
 });
 
 test('con las flechas del teclado se anda hacia delante y hacia atrás', async ({ page }) => {
@@ -66,8 +68,9 @@ test('en la que ocupa dos páginas, cada una cuenta lo suyo', async ({ page }) =
   const tramos = figura.locator('.sec-tramo');
   expect(await tramos.count()).toBeGreaterThan(1);
   await texto(figura, 'm10').click();
-  await expect(dicho(tramos.last())).toContainText('un mensaje corto');
-  for (const tramo of await tramos.all()) await expect(dicho(tramo)).toHaveCount(1);
+  await expect(dicho(figura, 1)).toContainText('un mensaje corto');
+  for (let tramo = 0; tramo < (await tramos.count()); tramo += 1)
+    await expect(dicho(figura, tramo)).toHaveCount(1);
 });
 
 test('en todos los anchos los textos caben, no se pisan y recorrerla no mueve nada', async ({ page }) => {

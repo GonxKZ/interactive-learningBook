@@ -163,6 +163,8 @@
     padding: 0 0.25rem;
     line-height: var(--fila);
     pointer-events: auto;
+    /* El fondo aparta las líneas del texto y acaba antes que él: una flecha horizontal pasa justo por debajo. */
+    background: linear-gradient(var(--fondo), var(--fondo)) 0 0 / 100% calc(100% - 2px) no-repeat;
   }
   .sec .sec-al-reves .sec-texto {
     margin-inline: 0 0.625rem;
@@ -319,7 +321,7 @@
     stroke-width: 2px;
   }
   .sec .sec-texto {
-    background: var(--papel);
+    --fondo: var(--papel);
   }
   .sec-numero,
   .sec-tiempo,
@@ -333,7 +335,7 @@
     color: var(--acento);
   }
   .sec .sec-texto[data-luz] {
-    background: var(--acento-tenue);
+    --fondo: var(--acento-tenue);
   }
   .sec-flecha[data-luz] {
     stroke: var(--acento);

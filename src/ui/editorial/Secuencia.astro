@@ -44,10 +44,17 @@ const participantes = secuencia?.participantes ?? [];
 const columnas = [...(secuencia === null ? new Map<string, number>() : columnasDe(secuencia))];
 const pasos = new Map((secuencia === null ? [] : pasosDe(secuencia)).map((paso) => [paso.dato.id, paso]));
 const tramos = (secuencia === null ? [] : tramosDe(bandasDe(secuencia, MEDIDAS), MEDIDAS.pagina)).map(
-  (bandas) => ({
-    bandas,
-    pasos: bandas.flatMap((banda) => banda.pasos),
-  }),
+  (bandas) => {
+    const empiezan = bandas.flatMap((banda) => banda.pasos);
+    const dibujados = new Set(
+      bandas.flatMap(({ escrito, hueco }) => [...escrito, ...hueco]).map(({ paso }) => paso),
+    );
+    // Lo que viene de la página anterior se toca también aquí, así que aquí se explica otra vez.
+    const vienen = [...pasos.values()].filter(
+      (paso) => dibujados.has(paso.dato.id) && !empiezan.includes(paso),
+    );
+    return { bandas, explicados: [...vienen, ...empiezan], vienen: new Set(vienen) };
+  },
 );
 const partes = (trozos: readonly Trozo[]) =>
   trozos.flatMap((trozo) => {
@@ -122,7 +129,7 @@ const nombreDe = (participante: string): string =>
           </marker>
         </defs>
       </svg>
-      {tramos.map(({ bandas, pasos: suyos }, tramo) => (
+      {tramos.map(({ bandas, explicados, vienen }, tramo) => (
         <div class="sec-tramo" data-tramo={tramo}>
           <div class="sec-plano">
             <ul class="sec-nombres" aria-label="Participantes">
@@ -220,8 +227,12 @@ const nombreDe = (participante: string): string =>
             </ol>
           </div>
           <div class="sec-pie">
-            {suyos.map((paso) => (
-              <p id={`${secuencia.id}-${paso.dato.id}`} data-de={paso.dato.id}>
+            {explicados.map((paso) => (
+              <p
+                id={vienen.has(paso) ? undefined : `${secuencia.id}-${paso.dato.id}`}
+                data-de={paso.dato.id}
+                class:list={[vienen.has(paso) && 'sec-ya-dicho']}
+              >
                 {/* En una lista: entre dos trozos sueltos, un salto de línea al dar formato se vería como un espacio. */}
                 <b>
                   {[

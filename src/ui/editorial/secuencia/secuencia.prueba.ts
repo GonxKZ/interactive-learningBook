@@ -69,6 +69,14 @@ describe('<Secuencia>', () => {
     expect(botones.filter((boton) => !/\sdisabled[\s>]/u.test(boton))).toEqual([]);
   });
 
+  it('lo que sigue en la página siguiente se explica también allí, sin repetirse en papel', async () => {
+    const { html } = await dibujar(modelo.id);
+    const segundo = html.split('class="sec-tramo"')[2] ?? '';
+    expect([...segundo.matchAll(/<p data-de="([^"]+)" class="sec-ya-dicho"/gu)].map(([, id]) => id)).toEqual([
+      'parado',
+    ]);
+  });
+
   it('la que no cabe en una página repite los nombres, y cada participante se explica una vez en papel', async () => {
     const { html } = await dibujar(larga.id);
     const tramos = html.match(/class="sec-tramo"/gu)?.length ?? 0;

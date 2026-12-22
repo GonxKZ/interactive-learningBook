@@ -156,9 +156,11 @@ describe('acceder con una base y un límite', () => {
 
   it('un programa sin cargar no puede pedir nada, y una dirección tiene 16 bits', () => {
     expect(motor.reducir(cargado, leer('reloj', 0)).sucesos).toMatchObject([{ motivo: 'sin-cargar' }]);
-    expect(motor.reducir(cargado, leer('editor', 65536)).sucesos).toMatchObject([{ motivo: 'direccion' }]);
-    expect(motor.reducir(cargado, leer('editor', 1.5)).sucesos).toMatchObject([{ motivo: 'direccion' }]);
-    expect(motor.reducir(cargado, leer('editor', -1)).sucesos).toMatchObject([{ motivo: 'direccion' }]);
+    for (const imposible of [65536, 1.5, -1, Infinity, -Infinity, Number.NaN])
+      expect(motor.reducir(cargado, leer('editor', imposible))).toMatchObject({
+        estado: cargado,
+        sucesos: [{ motivo: 'direccion' }],
+      });
   });
 
   it('mientras una operación está a medias no empieza otra', () => {

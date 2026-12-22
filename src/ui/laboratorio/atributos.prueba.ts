@@ -118,5 +118,6 @@ describe('un texto sin sus marcas', () => {
       'El valor de x es otro: la TLB y tlb',
     );
     expect(sinMarcas(String.raw`\*p vale 3`)).toBe('*p vale 3');
+    expect(sinMarcas('La línea 2: `int *p = &x;`')).toBe('La línea 2: int *p = &x;');
   });
 });

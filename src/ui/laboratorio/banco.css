@@ -163,12 +163,22 @@
     container-type: inline-size;
   }
 
+  /* El valor va a la derecha del rótulo y, con la letra muy grande, debajo. */
   .banco-ajuste--numero {
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .banco-ajuste--numero > label {
+    flex: 1 1 min-content;
+  }
+
+  .banco-ajuste--numero > output {
+    margin-inline-start: auto;
   }
 
   .banco-ajuste--numero > :is(input, p) {
-    grid-column: 1 / -1;
+    flex: 1 1 100%;
   }
 
   .banco-ajuste :is(legend, .banco-ajuste--numero > label, .banco-ajuste--texto > label) {
@@ -389,7 +399,6 @@
     }
 
     .banco:not([data-dos]) > .nota {
-      inset-block-start: var(--al-margen, 0);
       inset-inline: 0 auto;
       inline-size: 17rem;
     }

@@ -10,7 +10,7 @@ const lamina: Lamina = {
     '¿Por qué puertas pasa una lectura, desde el núcleo que la pide hasta el chip de memoria que tiene el dato, y quién le ahorra el viaje?',
   omite: [
     'Dibuja un núcleo por dentro. Los otros siete son iguales y tienen sus propias L1 y L2.',
-    'No está a escala. AMD no publica la forma ni el sitio de estas piezas, y la memoria es dos mil veces mayor que la L3.',
+    'De las medidas solo guarda la proporción entre las tres cachés, que es la de su capacidad. AMD no publica la forma ni el sitio de estas piezas, y la memoria, dos mil veces mayor que la L3, no cabría.',
     'No dibuja la caché de microoperaciones ni el predictor de saltos, que también guardan cosas para no repetir trabajo y no están en el camino de un dato.',
     'De la memoria principal dibuja un bloque. Lo que hay dentro de sus chips se cuenta en el capítulo de la DRAM.',
   ],

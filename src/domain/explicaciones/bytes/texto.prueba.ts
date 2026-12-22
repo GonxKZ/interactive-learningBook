@@ -28,17 +28,17 @@ describe('bytesDeTexto', () => {
 describe('tramos', () => {
   test('cada carácter, con los bits que marcan dónde empieza y los que lo nombran', () => {
     expect(tramos('utf8', bytes('41c3b1e282acf09f9880'))).toEqual([
-      { desde: 0, cuantos: 1, codigo: 0x41, marcas: [0x80] },
-      { desde: 1, cuantos: 2, codigo: 0xf1, marcas: [0xe0, 0xc0] },
-      { desde: 3, cuantos: 3, codigo: 0x20ac, marcas: [0xf0, 0xc0, 0xc0] },
-      { desde: 6, cuantos: 4, codigo: 0x1f600, marcas: [0xf8, 0xc0, 0xc0, 0xc0] },
+      { desde: 0, cuantos: 1, codigo: 0x41, motivo: null, marcas: [0x80] },
+      { desde: 1, cuantos: 2, codigo: 0xf1, motivo: null, marcas: [0xe0, 0xc0] },
+      { desde: 3, cuantos: 3, codigo: 0x20ac, motivo: null, marcas: [0xf0, 0xc0, 0xc0] },
+      { desde: 6, cuantos: 4, codigo: 0x1f600, motivo: null, marcas: [0xf8, 0xc0, 0xc0, 0xc0] },
     ]);
   });
 
   test('en UTF-16 solo llevan marca las parejas', () => {
     expect(tramos('utf16', bytes('20acd83dde00'))).toEqual([
-      { desde: 0, cuantos: 2, codigo: 0x20ac, marcas: [0, 0] },
-      { desde: 2, cuantos: 4, codigo: 0x1f600, marcas: [0xfc, 0, 0xfc, 0] },
+      { desde: 0, cuantos: 2, codigo: 0x20ac, motivo: null, marcas: [0, 0] },
+      { desde: 2, cuantos: 4, codigo: 0x1f600, motivo: null, marcas: [0xfc, 0, 0xfc, 0] },
     ]);
   });
 
@@ -76,5 +76,38 @@ describe('tramos', () => {
     ]);
     expect(tramos('utf16', bytes('de00d83d'))).toMatchObject([{ codigo: null }, { codigo: null }]);
     expect(tramos('utf16', bytes('dbffdfff'))).toMatchObject([{ codigo: 0x10ffff }]);
+  });
+});
+
+describe('por qué unos bytes no forman ningún carácter', () => {
+  test.each([
+    ['80', 'continuacion-suelta'],
+    ['bf', 'continuacion-suelta'],
+    ['c0ae', 'demasiado-largo'],
+    ['c1bf', 'demasiado-largo'],
+    ['e09fbf', 'demasiado-largo'],
+    ['f08fbfbf', 'demasiado-largo'],
+    ['c3', 'incompleto'],
+    ['c341', 'incompleto'],
+    ['c3c3', 'incompleto'],
+    ['e0a041', 'incompleto'],
+    ['ed9f', 'incompleto'],
+    ['f09080', 'incompleto'],
+    ['f48f', 'incompleto'],
+    ['eda080', 'sustituto'],
+    ['f4908080', 'fuera-de-unicode'],
+    ['f5808080', 'fuera-de-unicode'],
+    ['f7bfbfbf', 'fuera-de-unicode'],
+    ['f8', 'no-empieza-nada'],
+    ['ff', 'no-empieza-nada'],
+  ])('%s: %s', (hexadecimal, motivo) => {
+    expect(tramos('utf8', bytes(hexadecimal))[0]?.motivo).toBe(motivo);
+  });
+
+  test('en UTF-16, por qué lado se ha quedado suelta la pareja', () => {
+    expect(tramos('utf16', bytes('de00d83d')).map(({ motivo }) => motivo)).toEqual([
+      'segunda-suelta',
+      'primera-suelta',
+    ]);
   });
 });

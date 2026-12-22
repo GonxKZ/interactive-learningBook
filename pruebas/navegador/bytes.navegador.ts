@@ -35,7 +35,7 @@ test('señalar un bit cuenta qué es y enciende lo que sale de él', async ({ pa
   const tira = (await abrir(page)).nth(0);
   await tira.locator('[data-bit="26"]').hover();
   await expect(tira.locator('.by-del-bit')).toHaveText(
-    'Bit 26, del exponente. Pesa 8. Si fuera 0, el valor sería 0,000390625.',
+    'Bit 26, del exponente. Pesa 8, que es 2³. Si fuera 0, el valor sería 0,000390625.',
   );
   await expect(tira.locator('.by-termino[data-luz]')).toHaveCount(1);
   await expect(tira.locator('.by-termino[data-luz]')).toContainText('exponente');
@@ -59,7 +59,7 @@ test('marcar una casilla cambia el valor, y arrastrar pinta varias', async ({ pa
   await page.mouse.up();
   await expect.poll(() => bits(tira)).toBe('00011111');
   await expect(valor(tira)).toHaveValue('31');
-  await expect(tira.locator('.by-hex')).toHaveText(['1', 'F']);
+  await expect(tira.locator('.by-hex')).toHaveText(['1', 'f']);
 });
 
 test('con el teclado se recorre la tira por filas y se marca, sin perder el foco', async ({ page }) => {
@@ -83,6 +83,36 @@ test('con el teclado se recorre la tira por filas y se marca, sin perder el foco
   await page.keyboard.press('Enter');
   await expect(tira.getByRole('button', { name: 'big-endian' })).toBeFocused();
   await expect(tira.locator('.by-direccion')).toHaveText(['+0', '+1', '+2', '+3']);
+});
+
+test('en un texto con dos bytes por fila, la flecha baja recta', async ({ page }) => {
+  const tira = (await abrir(page, 1440)).nth(3);
+  await page.addStyleTag({ content: 'main { max-width: none !important; }' });
+  // «año 😀»: la ñ y el emoji llenan sus filas, y los demás caracteres ocupan media.
+  await tira.locator('[data-bit="63"]').focus();
+  for (const bit of [47, 39, 31, 15]) {
+    await page.keyboard.press('ArrowDown');
+    await expect(tira.locator(`[data-bit="${bit}"]`)).toBeFocused();
+  }
+  await page.keyboard.press('ArrowDown');
+  await expect(tira.locator('[data-bit="15"]')).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(tira.locator('[data-bit="31"]')).toBeFocused();
+});
+
+test('al romper un carácter se sigue leyendo el bit que se ha tocado', async ({ page }) => {
+  for (const ancho of [320, 1440]) {
+    const tira = (await abrir(page, ancho)).nth(3);
+    await tira.locator('[data-bit="55"]').click();
+    await expect(tira.locator('.by-caracter[data-campo="roto"]')).toHaveCount(2);
+    await expect(tira.locator('.by-del-bit')).toContainText('Bit 7 del byte +2');
+  }
+  // Las palabras que tapa la explicación vuelven al acercarse a ellas.
+  const numero = page.locator('ed-bytes').nth(0);
+  await numero.locator('[data-bit="0"]').click();
+  await expect(numero.locator('.by-del-bit')).not.toBeEmpty();
+  await numero.getByRole('button', { name: 'little-endian' }).hover();
+  await expect(numero.locator('.by-del-bit')).toBeEmpty();
 });
 
 test('la tira se lee con otro tipo, se dobla y se desdobla, y vuelve como estaba', async ({ page }) => {
@@ -154,12 +184,22 @@ test('en un texto, un bit cambiado puede romper un carácter, y se ve cuál', as
   await expect(tira.locator('.by-dibujo')).toHaveText(['a', 'b']);
 });
 
-test('cabe en todos los anchos y leer un bit no mueve nada', async ({ page }) => {
-  test.setTimeout(120_000);
-  for (const ancho of [320, 390, 480, 768, 1024, 1440, 1920]) {
+test('cabe en todos los anchos, también con la letra al doble, y leer un bit no mueve nada', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const vistas = [
+    ...[320, 390, 480, 768, 1024, 1440, 1920].map((ancho) => ({ ancho, letra: '100%' })),
+    ...[320, 480, 1024].map((ancho) => ({ ancho, letra: '200%' })),
+  ];
+  for (const { ancho, letra } of vistas) {
+    const donde = `a ${ancho} px, con la letra al ${letra}`;
     const tiras = await abrir(page, ancho);
+    await page.evaluate((cuerpo) => {
+      document.documentElement.style.fontSize = cuerpo;
+    }, letra);
     const sobra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    expect(sobra, `a ${ancho} px`).toBeLessThanOrEqual(0);
+    expect(sobra, donde).toBeLessThanOrEqual(0);
     // Las cuentas llegan al acercarse. Hasta entonces no se escribe nada, y no habría nada que comprobar.
     for (const tira of await tiras.all()) {
       await tira.locator('[data-bit]').first().focus();
@@ -175,11 +215,11 @@ test('cabe en todos los anchos y leer un bit no mueve nada', async ({ page }) =>
         return cambian.length;
       }),
     );
-    expect(alturas, `a ${ancho} px`).toEqual(alturas.map(() => 0));
+    expect(alturas, donde).toEqual(alturas.map(() => 0));
     const menor = await page
       .locator('[data-bit]')
       .evaluateAll((todas) => Math.min(...todas.map((una) => una.getBoundingClientRect().width)));
-    expect(menor, `a ${ancho} px`).toBeGreaterThanOrEqual(24);
+    expect(menor, donde).toBeGreaterThanOrEqual(24);
   }
 });
 

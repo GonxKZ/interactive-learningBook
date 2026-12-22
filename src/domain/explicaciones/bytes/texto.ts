@@ -5,12 +5,24 @@
  */
 import type { TipoDeTexto } from './formatos.ts';
 
+/** Por qué unos bytes no forman ningún carácter. */
+export type Motivo =
+  | 'continuacion-suelta'
+  | 'incompleto'
+  | 'demasiado-largo'
+  | 'sustituto'
+  | 'fuera-de-unicode'
+  | 'no-empieza-nada'
+  | 'segunda-suelta'
+  | 'primera-suelta';
+
 export interface Tramo {
   /** El primer byte y cuántos son, contando el de más peso de cada unidad delante. */
   readonly desde: number;
   readonly cuantos: number;
   /** El punto de código, o `null` si estos bytes no forman ningún carácter. */
   readonly codigo: number | null;
+  readonly motivo: Motivo | null;
   /** Por cada byte, los bits que solo marcan. Los demás son los del punto de código. */
   readonly marcas: readonly number[];
 }
@@ -39,6 +51,18 @@ export function bytesDeTexto(tipo: TipoDeTexto, texto: string): readonly number[
   return codigos.some(esMitad) ? null : codigos.flatMap(tipo === 'utf8' ? enUtf8 : enUtf16);
 }
 
+/** Por qué no vale lo que empieza por `primero`, si detrás va `segundo`. */
+function motivoUtf8(primero: number, segundo: number | undefined): Motivo {
+  if (primero < 0xc0) return 'continuacion-suelta';
+  if (primero < 0xc2) return 'demasiado-largo';
+  if (primero > 0xf7) return 'no-empieza-nada';
+  if (primero > 0xf4) return 'fuera-de-unicode';
+  if (segundo === undefined || segundo >> 6 !== 2) return 'incompleto';
+  if ((primero === 0xe0 && segundo < 0xa0) || (primero === 0xf0 && segundo < 0x90)) return 'demasiado-largo';
+  if (primero === 0xed && segundo >= 0xa0) return 'sustituto';
+  return primero === 0xf4 && segundo >= 0x90 ? 'fuera-de-unicode' : 'incompleto';
+}
+
 function tramoUtf8(bytes: readonly number[], desde: number): Tramo {
   const primero = bytes[desde] ?? 0;
   const esperados =
@@ -62,6 +86,7 @@ function tramoUtf8(bytes: readonly number[], desde: number): Tramo {
     desde,
     cuantos,
     codigo: valido ? codigo : null,
+    motivo: valido ? null : motivoUtf8(primero, bytes[desde + 1]),
     marcas: Array.from({ length: cuantos }, (_, lugar) =>
       !valido ? 0 : lugar > 0 ? 0xc0 : esperados === 1 ? 0x80 : (0x7f80 >> esperados) & 0xff,
     ),
@@ -71,11 +96,14 @@ function tramoUtf8(bytes: readonly number[], desde: number): Tramo {
 function tramoUtf16(bytes: readonly number[], desde: number): Tramo {
   const unidad = (lugar: number) => ((bytes[lugar] ?? 0) << 8) | (bytes[lugar + 1] ?? 0);
   const primera = unidad(desde);
-  if (!esMitad(primera)) return { desde, cuantos: 2, codigo: primera, marcas: [0, 0] };
+  if (!esMitad(primera)) return { desde, cuantos: 2, codigo: primera, motivo: null, marcas: [0, 0] };
   const segunda = unidad(desde + 2);
-  if (primera >= 0xdc00 || segunda >> 10 !== 0x37) return { desde, cuantos: 2, codigo: null, marcas: [0, 0] };
+  if (primera >= 0xdc00 || segunda >> 10 !== 0x37) {
+    const motivo = primera >= 0xdc00 ? 'segunda-suelta' : 'primera-suelta';
+    return { desde, cuantos: 2, codigo: null, motivo, marcas: [0, 0] };
+  }
   const codigo = 0x10000 + ((primera & 0x3ff) << 10) + (segunda & 0x3ff);
-  return { desde, cuantos: 4, codigo, marcas: [0xfc, 0, 0xfc, 0] };
+  return { desde, cuantos: 4, codigo, motivo: null, marcas: [0xfc, 0, 0xfc, 0] };
 }
 
 /** Reparte los bytes entre los caracteres que forman. */

@@ -257,7 +257,8 @@ function cartela(una: Cartela, { orden, abierta }: EstadoDeLaFila): readonly Sol
   const esta = abierta === una.cosa;
   const centro = xDe(desde) + ((cuantas - 1) * PASO) / 2;
   const base: V3 = [centro, MESA + 0.27 + (esta ? SUBE : 0), zDe(desde) - 0.72];
-  const apartada = { aparte: [0, 1.6, 0] as const, turno: TURNOS.cartelas };
+  // Poco, para que ninguna cartela tape los bytes que tiene detrás.
+  const apartada = { aparte: [0, 0.4, 0] as const, turno: TURNOS.cartelas };
   const letra = { cuerpo: 0.42, tinta: 'tinta', letra: 'codigo' } as const;
   const impresos: readonly Impreso[] = esta
     ? cuando.abierta.map((texto, i) => ({ ...letra, texto, en: [(i - (cuantas - 1) / 2) * PASO, 0] }))
@@ -384,7 +385,7 @@ function tarjeta({ id, pieza, direccion, valor }: Casilla, { lectura, abierta }:
     material: 'papel',
     tono: pieza === 'relleno' ? -0.4 : 0.2,
     luz: leida || suya ? 1 : 0.15,
-    aparte: [0, 0.5, 0],
+    aparte: [0, 0.25, 0],
     turno: TURNOS.bytes,
     impresos: [{ texto: enHexadecimal(valor), en: [0, 0], cuerpo: 0.5, letra: 'codigo' }],
   };

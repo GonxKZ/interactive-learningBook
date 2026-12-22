@@ -1,0 +1,33 @@
+{
+  "id": "fuera-de-orden/multiplicar-en-paralelo",
+  "huella": "43fea54410ccb5588f22eb8387aa3d0cd3beaf773ba21d30e4ce62af0f2ed57d",
+  "huellas": {
+    "manifiesto": "977d2a0429656604e333d24db2b506cbc84e6b619779ec2dc652f3a592f3458f",
+    "archivos": [
+      {
+        "nombre": "productos.s",
+        "huella": "eae8f56ba05089c8c833579c15e8c1cb382a945e932f40e4220b19081c8f521f"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "078a4eda0078dc333cf28abc2a930ed124006f0da82f5a4eb5f11a2502ecaef6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:22:59.879Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 medir.c productos.s -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una cadena      17.18 ns, 24.00 ciclos, 0.33 productos por ciclo\ndos cadenas      8.59 ns, 12.00 ciclos, 0.67 productos por ciclo\ncuatro cadenas   5.73 ns,  8.01 ciclos, 1.00 productos por ciclo\nocho cadenas     5.73 ns,  8.01 ciclos, 1.00 productos por ciclo\n",
+      "errores": ""
+    }
+  ]
+}

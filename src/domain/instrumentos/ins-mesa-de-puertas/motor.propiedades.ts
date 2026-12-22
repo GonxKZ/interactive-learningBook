@@ -48,4 +48,6 @@ probarAccionesDelLector(
       averia: fc.constantFrom('abierto', 'cerrado', null),
     }),
   ),
+  // La mitad de las historias de costumbre: una escena tiene los 454 transistores de la ALU.
+  { historias: 50 },
 );

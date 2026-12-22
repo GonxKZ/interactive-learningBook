@@ -974,7 +974,7 @@ Copiar los bytes deja que el orden lo ponga la máquina: `copiado` vale 3 137�
 Historia: Little-endian
   Fotograma 0
     [programa] Programa: en la línea 1. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
-      [programa/linea-1] Línea 1: `memcpy(p, (uint8_t[]){0x00, 0x00, 0x01, 0xBB}, 4);`: es la que toca. Copia unos bytes que ya están ordenados. El orden de la máquina no cuenta.
+      [programa/linea-1] Línea 1: `memcpy(p, (uint8_t[]){0x00, 0x00, 0x01, 0xbb}, 4);`: es la que toca. Copia unos bytes que ya están ordenados. El orden de la máquina no cuenta.
           alimenta → memoria. Escribe 4 bytes en la tira.
       [programa/linea-2] Línea 2: `uint32_t copiado; memcpy(&copiado, p, sizeof copiado);`: pendiente. Forma un número con unos bytes de la tira.
           alimenta → var-copiado. Da valor a `copiado`.
@@ -1107,10 +1107,10 @@ Historia: Little-endian
   3. Copiar el byte 3 de 4
      En `0x1002` se escribe `0x01`.
   4. Copiar el byte 4 de 4
-     En `0x1003` se escribe `0xBB`.
+     En `0x1003` se escribe `0xbb`.
   Fotograma 4
     [programa] Programa: en la línea 2. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
-      [programa/linea-1] Línea 1: `memcpy(p, (uint8_t[]){0x00, 0x00, 0x01, 0xBB}, 4);`: hecha. Copia unos bytes que ya están ordenados. El orden de la máquina no cuenta.
+      [programa/linea-1] Línea 1: `memcpy(p, (uint8_t[]){0x00, 0x00, 0x01, 0xbb}, 4);`: hecha. Copia unos bytes que ya están ordenados. El orden de la máquina no cuenta.
           alimenta → memoria. Escribe 4 bytes en la tira.
       [programa/linea-2] Línea 2: `uint32_t copiado; memcpy(&copiado, p, sizeof copiado);`: es la que toca. Forma un número con unos bytes de la tira.
           alimenta → var-copiado. Da valor a `copiado`.
@@ -1127,7 +1127,7 @@ Historia: Little-endian
           En decimal: 1
           En binario: 0000 0001
           En ASCII: .
-      [memoria/byte-3] Byte 3: `0xBB` en `0x1003`. Se copió como parte de unos bytes sueltos que empiezan en `0x1000`.
+      [memoria/byte-3] Byte 3: `0xbb` en `0x1003`. Se copió como parte de unos bytes sueltos que empiezan en `0x1000`.
           En decimal: 187
           En binario: 1011 1011
           En ASCII: .
@@ -1164,8 +1164,8 @@ Historia: Little-endian
   7. Leer el byte 3 de 4 de `copiado`
      En `0x1002` hay `0x01`. Para una máquina little-endian es el que pesa 2¹⁶ de `copiado`.
   8. Leer el byte 4 de 4 de `copiado`
-     En `0x1003` hay `0xBB`. Para una máquina little-endian es el más importante de `copiado`.
-     `copiado` es `0xBB01 0000`, y como `uint32_t` vale 3 137 404 928.
+     En `0x1003` hay `0xbb`. Para una máquina little-endian es el más importante de `copiado`.
+     `copiado` es `0xbb01 0000`, y como `uint32_t` vale 3 137 404 928.
      C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
   Fotograma 8
     [programa] Programa: en la línea 3. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
@@ -1175,8 +1175,8 @@ Historia: Little-endian
       [programa/linea-3] Línea 3: `uint32_t armado = (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3];`: es la que toca. Forma un número con unos bytes de la tira.
           alimenta → var-armado. Da valor a `armado`.
           describe → memoria. Lee 4 bytes de la tira.
-    [var-copiado] Variable copiado: `0xBB01 0000`, que como `uint32_t` vale 3 137 404 928. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
-      [var-copiado/byte-3] Byte 3 de copiado: `0xBB`. Es el más importante: se multiplica por 2²⁴.
+    [var-copiado] Variable copiado: `0xbb01 0000`, que como `uint32_t` vale 3 137 404 928. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-copiado/byte-3] Byte 3 de copiado: `0xbb`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
       [var-copiado/byte-2] Byte 2 de copiado: `0x01`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
@@ -1193,22 +1193,22 @@ Historia: Little-endian
   11. Leer el byte 3 de 4 de `armado`
      En `0x1002` hay `0x01`. En esta cuenta es el que pesa 2⁸ de `armado`.
   12. Leer el byte 4 de 4 de `armado`
-     En `0x1003` hay `0xBB`. En esta cuenta es el menos importante de `armado`.
-     `armado` es `0x0000 01BB`, y como `uint32_t` vale 443.
+     En `0x1003` hay `0xbb`. En esta cuenta es el menos importante de `armado`.
+     `armado` es `0x0000 01bb`, y como `uint32_t` vale 443.
      C lo define siempre, porque los bytes se leen de uno en uno, y cualquier objeto se puede leer así.
   Fotograma 12
     [programa] Programa: terminado. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
       [programa/linea-3] Línea 3: `uint32_t armado = (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3];`: hecha. Forma un número con unos bytes de la tira.
           alimenta → var-armado. Da valor a `armado`.
           describe → memoria. Lee 4 bytes de la tira.
-    [var-armado] Variable armado: `0x0000 01BB`, que como `uint32_t` vale 443. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+    [var-armado] Variable armado: `0x0000 01bb`, que como `uint32_t` vale 443. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-armado/byte-3] Byte 3 de armado: `0x00`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
       [var-armado/byte-2] Byte 2 de armado: `0x00`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
       [var-armado/byte-1] Byte 1 de armado: `0x01`. Está en medio: se multiplica por 2⁸.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
-      [var-armado/byte-0] Byte 0 de armado: `0xBB`. Es el menos importante: se multiplica por 2⁰.
+      [var-armado/byte-0] Byte 0 de armado: `0xbb`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
     [norma] Lo que dice C: línea 3: definido. Cualquier objeto se puede leer y escribir byte a byte, con `unsigned char`.
         describe → programa/linea-3. Se refiere a esta línea.
@@ -1216,7 +1216,7 @@ Historia: Little-endian
 Al lado: Big-endian
   Fotograma 0
     [programa] Programa: en la línea 1. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
-      [programa/linea-1] Línea 1: `memcpy(p, (uint8_t[]){0x00, 0x00, 0x01, 0xBB}, 4);`: es la que toca. Copia unos bytes que ya están ordenados. El orden de la máquina no cuenta.
+      [programa/linea-1] Línea 1: `memcpy(p, (uint8_t[]){0x00, 0x00, 0x01, 0xbb}, 4);`: es la que toca. Copia unos bytes que ya están ordenados. El orden de la máquina no cuenta.
           alimenta → memoria. Escribe 4 bytes en la tira.
       [programa/linea-2] Línea 2: `uint32_t copiado; memcpy(&copiado, p, sizeof copiado);`: pendiente. Forma un número con unos bytes de la tira.
           alimenta → var-copiado. Da valor a `copiado`.
@@ -1349,10 +1349,10 @@ Al lado: Big-endian
   3. Copiar el byte 3 de 4
      En `0x1002` se escribe `0x01`.
   4. Copiar el byte 4 de 4
-     En `0x1003` se escribe `0xBB`.
+     En `0x1003` se escribe `0xbb`.
   Fotograma 4
     [programa] Programa: en la línea 2. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
-      [programa/linea-1] Línea 1: `memcpy(p, (uint8_t[]){0x00, 0x00, 0x01, 0xBB}, 4);`: hecha. Copia unos bytes que ya están ordenados. El orden de la máquina no cuenta.
+      [programa/linea-1] Línea 1: `memcpy(p, (uint8_t[]){0x00, 0x00, 0x01, 0xbb}, 4);`: hecha. Copia unos bytes que ya están ordenados. El orden de la máquina no cuenta.
           alimenta → memoria. Escribe 4 bytes en la tira.
       [programa/linea-2] Línea 2: `uint32_t copiado; memcpy(&copiado, p, sizeof copiado);`: es la que toca. Forma un número con unos bytes de la tira.
           alimenta → var-copiado. Da valor a `copiado`.
@@ -1369,7 +1369,7 @@ Al lado: Big-endian
           En decimal: 1
           En binario: 0000 0001
           En ASCII: .
-      [memoria/byte-3] Byte 3: `0xBB` en `0x1003`. Se copió como parte de unos bytes sueltos que empiezan en `0x1000`.
+      [memoria/byte-3] Byte 3: `0xbb` en `0x1003`. Se copió como parte de unos bytes sueltos que empiezan en `0x1000`.
           En decimal: 187
           En binario: 1011 1011
           En ASCII: .
@@ -1406,8 +1406,8 @@ Al lado: Big-endian
   7. Leer el byte 3 de 4 de `copiado`
      En `0x1002` hay `0x01`. Para una máquina big-endian es el que pesa 2⁸ de `copiado`.
   8. Leer el byte 4 de 4 de `copiado`
-     En `0x1003` hay `0xBB`. Para una máquina big-endian es el menos importante de `copiado`.
-     `copiado` es `0x0000 01BB`, y como `uint32_t` vale 443.
+     En `0x1003` hay `0xbb`. Para una máquina big-endian es el menos importante de `copiado`.
+     `copiado` es `0x0000 01bb`, y como `uint32_t` vale 443.
      C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
   Fotograma 8
     [programa] Programa: en la línea 3. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
@@ -1417,14 +1417,14 @@ Al lado: Big-endian
       [programa/linea-3] Línea 3: `uint32_t armado = (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3];`: es la que toca. Forma un número con unos bytes de la tira.
           alimenta → var-armado. Da valor a `armado`.
           describe → memoria. Lee 4 bytes de la tira.
-    [var-copiado] Variable copiado: `0x0000 01BB`, que como `uint32_t` vale 443. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+    [var-copiado] Variable copiado: `0x0000 01bb`, que como `uint32_t` vale 443. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-copiado/byte-3] Byte 3 de copiado: `0x00`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
       [var-copiado/byte-2] Byte 2 de copiado: `0x00`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
       [var-copiado/byte-1] Byte 1 de copiado: `0x01`. Está en medio: se multiplica por 2⁸.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
-      [var-copiado/byte-0] Byte 0 de copiado: `0xBB`. Es el menos importante: se multiplica por 2⁰.
+      [var-copiado/byte-0] Byte 0 de copiado: `0xbb`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
     [norma] Lo que dice C: línea 2: definido. `memcpy` copia los bytes sin mirar de qué tipo son ni dónde empiezan.
         describe → programa/linea-2. Se refiere a esta línea.
@@ -1435,22 +1435,22 @@ Al lado: Big-endian
   11. Leer el byte 3 de 4 de `armado`
      En `0x1002` hay `0x01`. En esta cuenta es el que pesa 2⁸ de `armado`.
   12. Leer el byte 4 de 4 de `armado`
-     En `0x1003` hay `0xBB`. En esta cuenta es el menos importante de `armado`.
-     `armado` es `0x0000 01BB`, y como `uint32_t` vale 443.
+     En `0x1003` hay `0xbb`. En esta cuenta es el menos importante de `armado`.
+     `armado` es `0x0000 01bb`, y como `uint32_t` vale 443.
      C lo define siempre, porque los bytes se leen de uno en uno, y cualquier objeto se puede leer así.
   Fotograma 12
     [programa] Programa: terminado. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
       [programa/linea-3] Línea 3: `uint32_t armado = (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3];`: hecha. Forma un número con unos bytes de la tira.
           alimenta → var-armado. Da valor a `armado`.
           describe → memoria. Lee 4 bytes de la tira.
-    [var-armado] Variable armado: `0x0000 01BB`, que como `uint32_t` vale 443. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+    [var-armado] Variable armado: `0x0000 01bb`, que como `uint32_t` vale 443. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-armado/byte-3] Byte 3 de armado: `0x00`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
       [var-armado/byte-2] Byte 2 de armado: `0x00`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
       [var-armado/byte-1] Byte 1 de armado: `0x01`. Está en medio: se multiplica por 2⁸.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
-      [var-armado/byte-0] Byte 0 de armado: `0xBB`. Es el menos importante: se multiplica por 2⁰.
+      [var-armado/byte-0] Byte 0 de armado: `0xbb`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
     [norma] Lo que dice C: línea 3: definido. Cualquier objeto se puede leer y escribir byte a byte, con `unsigned char`.
         describe → programa/linea-3. Se refiere a esta línea.
@@ -1596,9 +1596,9 @@ Historia: Con memcpy
   1. Copiar el byte 1 de 4
      En `0x1000` se escribe `0x48`, la «H».
   2. Copiar el byte 2 de 4
-     En `0x1001` se escribe `0x4F`, la «O».
+     En `0x1001` se escribe `0x4f`, la «O».
   3. Copiar el byte 3 de 4
-     En `0x1002` se escribe `0x4C`, la «L».
+     En `0x1002` se escribe `0x4c`, la «L».
   4. Copiar el byte 4 de 4
      En `0x1003` se escribe `0x41`, la «A».
   Fotograma 4
@@ -1612,11 +1612,11 @@ Historia: Con memcpy
           En decimal: 72
           En binario: 0100 1000
           En ASCII: H
-      [memoria/byte-1] Byte 1: `0x4F` en `0x1001`. Se copió como parte de un texto que empieza en `0x1000`.
+      [memoria/byte-1] Byte 1: `0x4f` en `0x1001`. Se copió como parte de un texto que empieza en `0x1000`.
           En decimal: 79
           En binario: 0100 1111
           En ASCII: O
-      [memoria/byte-2] Byte 2: `0x4C` en `0x1002`. Se copió como parte de un texto que empieza en `0x1000`.
+      [memoria/byte-2] Byte 2: `0x4c` en `0x1002`. Se copió como parte de un texto que empieza en `0x1000`.
           En decimal: 76
           En binario: 0100 1100
           En ASCII: L
@@ -1667,12 +1667,12 @@ Historia: Con memcpy
   5. Leer el byte 1 de 4 de `n`
      En `0x1000` hay `0x48`. Para una máquina little-endian es el menos importante de `n`.
   6. Leer el byte 2 de 4 de `n`
-     En `0x1001` hay `0x4F`. Para una máquina little-endian es el que pesa 2⁸ de `n`.
+     En `0x1001` hay `0x4f`. Para una máquina little-endian es el que pesa 2⁸ de `n`.
   7. Leer el byte 3 de 4 de `n`
-     En `0x1002` hay `0x4C`. Para una máquina little-endian es el que pesa 2¹⁶ de `n`.
+     En `0x1002` hay `0x4c`. Para una máquina little-endian es el que pesa 2¹⁶ de `n`.
   8. Leer el byte 4 de 4 de `n`
      En `0x1003` hay `0x41`. Para una máquina little-endian es el más importante de `n`.
-     `n` es `0x414C 4F48`, y como `uint32_t` vale 1 095 520 072.
+     `n` es `0x414c 4f48`, y como `uint32_t` vale 1 095 520 072.
      C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
   Fotograma 8
     [programa] Programa: en la línea 3. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
@@ -1682,12 +1682,12 @@ Historia: Con memcpy
       [programa/linea-3] Línea 3: `float f; memcpy(&f, p, sizeof f);`: es la que toca. Forma un número con unos bytes de la tira.
           alimenta → var-f. Da valor a `f`.
           describe → memoria. Lee 4 bytes de la tira.
-    [var-n] Variable n: `0x414C 4F48`, que como `uint32_t` vale 1 095 520 072. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+    [var-n] Variable n: `0x414c 4f48`, que como `uint32_t` vale 1 095 520 072. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-n/byte-3] Byte 3 de n: `0x41`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
-      [var-n/byte-2] Byte 2 de n: `0x4C`. Está en medio: se multiplica por 2¹⁶.
+      [var-n/byte-2] Byte 2 de n: `0x4c`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
-      [var-n/byte-1] Byte 1 de n: `0x4F`. Está en medio: se multiplica por 2⁸.
+      [var-n/byte-1] Byte 1 de n: `0x4f`. Está en medio: se multiplica por 2⁸.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
       [var-n/byte-0] Byte 0 de n: `0x48`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
@@ -1696,24 +1696,24 @@ Historia: Con memcpy
   9. Leer el byte 1 de 4 de `f`
      En `0x1000` hay `0x48`. Para una máquina little-endian es el menos importante de `f`.
   10. Leer el byte 2 de 4 de `f`
-     En `0x1001` hay `0x4F`. Para una máquina little-endian es el que lleva los bits 8 a 15 de `f`.
+     En `0x1001` hay `0x4f`. Para una máquina little-endian es el que lleva los bits 8 a 15 de `f`.
   11. Leer el byte 3 de 4 de `f`
-     En `0x1002` hay `0x4C`. Para una máquina little-endian es el que lleva los bits 16 a 23 de `f`.
+     En `0x1002` hay `0x4c`. Para una máquina little-endian es el que lleva los bits 16 a 23 de `f`.
   12. Leer el byte 4 de 4 de `f`
      En `0x1003` hay `0x41`. Para una máquina little-endian es el más importante de `f`.
-     `f` es `0x414C 4F48`, y como `float` vale 12,769356.
+     `f` es `0x414c 4f48`, y como `float` vale 12,769356.
      C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
   Fotograma 12
     [programa] Programa: terminado. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
       [programa/linea-3] Línea 3: `float f; memcpy(&f, p, sizeof f);`: hecha. Forma un número con unos bytes de la tira.
           alimenta → var-f. Da valor a `f`.
           describe → memoria. Lee 4 bytes de la tira.
-    [var-f] Variable f: `0x414C 4F48`, que como `float` vale 12,769356. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+    [var-f] Variable f: `0x414c 4f48`, que como `float` vale 12,769356. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-f/byte-3] Byte 3 de f: `0x41`. Es el más importante: lleva los bits 24 a 31 del patrón.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
-      [var-f/byte-2] Byte 2 de f: `0x4C`. Está en medio: lleva los bits 16 a 23 del patrón.
+      [var-f/byte-2] Byte 2 de f: `0x4c`. Está en medio: lleva los bits 16 a 23 del patrón.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
-      [var-f/byte-1] Byte 1 de f: `0x4F`. Está en medio: lleva los bits 8 a 15 del patrón.
+      [var-f/byte-1] Byte 1 de f: `0x4f`. Está en medio: lleva los bits 8 a 15 del patrón.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
       [var-f/byte-0] Byte 0 de f: `0x48`. Es el menos importante: lleva los bits 0 a 7 del patrón.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
@@ -1852,9 +1852,9 @@ Al lado: Con punteros
   1. Copiar el byte 1 de 4
      En `0x1000` se escribe `0x48`, la «H».
   2. Copiar el byte 2 de 4
-     En `0x1001` se escribe `0x4F`, la «O».
+     En `0x1001` se escribe `0x4f`, la «O».
   3. Copiar el byte 3 de 4
-     En `0x1002` se escribe `0x4C`, la «L».
+     En `0x1002` se escribe `0x4c`, la «L».
   4. Copiar el byte 4 de 4
      En `0x1003` se escribe `0x41`, la «A».
   Fotograma 4
@@ -1868,11 +1868,11 @@ Al lado: Con punteros
           En decimal: 72
           En binario: 0100 1000
           En ASCII: H
-      [memoria/byte-1] Byte 1: `0x4F` en `0x1001`. Se copió como parte de un texto que empieza en `0x1000`.
+      [memoria/byte-1] Byte 1: `0x4f` en `0x1001`. Se copió como parte de un texto que empieza en `0x1000`.
           En decimal: 79
           En binario: 0100 1111
           En ASCII: O
-      [memoria/byte-2] Byte 2: `0x4C` en `0x1002`. Se copió como parte de un texto que empieza en `0x1000`.
+      [memoria/byte-2] Byte 2: `0x4c` en `0x1002`. Se copió como parte de un texto que empieza en `0x1000`.
           En decimal: 76
           En binario: 0100 1100
           En ASCII: L
@@ -1923,12 +1923,12 @@ Al lado: Con punteros
   5. Leer el byte 1 de 4 de `n`
      En `0x1000` hay `0x48`. Para una máquina little-endian es el menos importante de `n`.
   6. Leer el byte 2 de 4 de `n`
-     En `0x1001` hay `0x4F`. Para una máquina little-endian es el que pesa 2⁸ de `n`.
+     En `0x1001` hay `0x4f`. Para una máquina little-endian es el que pesa 2⁸ de `n`.
   7. Leer el byte 3 de 4 de `n`
-     En `0x1002` hay `0x4C`. Para una máquina little-endian es el que pesa 2¹⁶ de `n`.
+     En `0x1002` hay `0x4c`. Para una máquina little-endian es el que pesa 2¹⁶ de `n`.
   8. Leer el byte 4 de 4 de `n`
      En `0x1003` hay `0x41`. Para una máquina little-endian es el más importante de `n`.
-     `n` es `0x414C 4F48`, y como `uint32_t` vale 1 095 520 072.
+     `n` es `0x414c 4f48`, y como `uint32_t` vale 1 095 520 072.
      Para C es comportamiento indefinido. Ahí se había escrito un texto, un array de `char`, y no se puede leer con `uint32_t` a través de un puntero. El número que se ve es el que dan los bytes. El compilador puede dar otro.
   Fotograma 8
     [programa] Programa: en la línea 3. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
@@ -1938,12 +1938,12 @@ Al lado: Con punteros
       [programa/linea-3] Línea 3: `float f = *(float *)p;`: es la que toca. Forma un número con unos bytes de la tira.
           alimenta → var-f. Da valor a `f`.
           describe → memoria. Lee 4 bytes de la tira.
-    [var-n] Variable n: `0x414C 4F48`, que como `uint32_t` vale 1 095 520 072. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+    [var-n] Variable n: `0x414c 4f48`, que como `uint32_t` vale 1 095 520 072. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-n/byte-3] Byte 3 de n: `0x41`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
-      [var-n/byte-2] Byte 2 de n: `0x4C`. Está en medio: se multiplica por 2¹⁶.
+      [var-n/byte-2] Byte 2 de n: `0x4c`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
-      [var-n/byte-1] Byte 1 de n: `0x4F`. Está en medio: se multiplica por 2⁸.
+      [var-n/byte-1] Byte 1 de n: `0x4f`. Está en medio: se multiplica por 2⁸.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
       [var-n/byte-0] Byte 0 de n: `0x48`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
@@ -1952,24 +1952,24 @@ Al lado: Con punteros
   9. Leer el byte 1 de 4 de `f`
      En `0x1000` hay `0x48`. Para una máquina little-endian es el menos importante de `f`.
   10. Leer el byte 2 de 4 de `f`
-     En `0x1001` hay `0x4F`. Para una máquina little-endian es el que lleva los bits 8 a 15 de `f`.
+     En `0x1001` hay `0x4f`. Para una máquina little-endian es el que lleva los bits 8 a 15 de `f`.
   11. Leer el byte 3 de 4 de `f`
-     En `0x1002` hay `0x4C`. Para una máquina little-endian es el que lleva los bits 16 a 23 de `f`.
+     En `0x1002` hay `0x4c`. Para una máquina little-endian es el que lleva los bits 16 a 23 de `f`.
   12. Leer el byte 4 de 4 de `f`
      En `0x1003` hay `0x41`. Para una máquina little-endian es el más importante de `f`.
-     `f` es `0x414C 4F48`, y como `float` vale 12,769356.
+     `f` es `0x414c 4f48`, y como `float` vale 12,769356.
      Para C es comportamiento indefinido. Ahí se había escrito un texto, un array de `char`, y no se puede leer con `float` a través de un puntero. El número que se ve es el que dan los bytes. El compilador puede dar otro.
   Fotograma 12
     [programa] Programa: terminado. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
       [programa/linea-3] Línea 3: `float f = *(float *)p;`: hecha. Forma un número con unos bytes de la tira.
           alimenta → var-f. Da valor a `f`.
           describe → memoria. Lee 4 bytes de la tira.
-    [var-f] Variable f: `0x414C 4F48`, que como `float` vale 12,769356. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+    [var-f] Variable f: `0x414c 4f48`, que como `float` vale 12,769356. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-f/byte-3] Byte 3 de f: `0x41`. Es el más importante: lleva los bits 24 a 31 del patrón.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
-      [var-f/byte-2] Byte 2 de f: `0x4C`. Está en medio: lleva los bits 16 a 23 del patrón.
+      [var-f/byte-2] Byte 2 de f: `0x4c`. Está en medio: lleva los bits 16 a 23 del patrón.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
-      [var-f/byte-1] Byte 1 de f: `0x4F`. Está en medio: lleva los bits 8 a 15 del patrón.
+      [var-f/byte-1] Byte 1 de f: `0x4f`. Está en medio: lleva los bits 8 a 15 del patrón.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
       [var-f/byte-0] Byte 0 de f: `0x48`. Es el menos importante: lleva los bits 0 a 7 del patrón.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
@@ -2592,7 +2592,7 @@ Historia
     [maquina] Orden de la máquina: little-endian. Al guardar un número de varios bytes, pone el menos importante en la dirección más baja. Así lo hace x86-64.
     [norma] Lo que dice C: sin decidir. Todavía no se ha tocado la tira.
   1. Dar su valor a `x`
-     `x` vale 1, que en bits es `0x3F80 0000`. Como número, sus bytes no tienen orden. El orden aparece al guardarlo en la memoria.
+     `x` vale 1, que en bits es `0x3f80 0000`. Como número, sus bytes no tienen orden. El orden aparece al guardarlo en la memoria.
   2. Guardar el byte 1 de 4 de `x`
      En `0x1000` se escribe `0x00`, el menos importante de `x`.
   3. Guardar el byte 2 de 4 de `x`
@@ -2600,7 +2600,7 @@ Historia
   4. Guardar el byte 3 de 4 de `x`
      En `0x1002` se escribe `0x80`, el que lleva los bits 16 a 23 de `x`.
   5. Guardar el byte 4 de 4 de `x`
-     En `0x1003` se escribe `0x3F`, el más importante de `x`.
+     En `0x1003` se escribe `0x3f`, el más importante de `x`.
      C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
   6. Leer el byte 1 de 4 de `y`
      En `0x1000` hay `0x00`. Para una máquina little-endian es el menos importante de `y`.
@@ -2609,8 +2609,8 @@ Historia
   8. Leer el byte 3 de 4 de `y`
      En `0x1002` hay `0x80`. Para una máquina little-endian es el que pesa 2¹⁶ de `y`.
   9. Leer el byte 4 de 4 de `y`
-     En `0x1003` hay `0x3F`. Para una máquina little-endian es el más importante de `y`.
-     `y` es `0x3F80 0000`, y como `uint32_t` vale 1 065 353 216.
+     En `0x1003` hay `0x3f`. Para una máquina little-endian es el más importante de `y`.
+     `y` es `0x3f80 0000`, y como `uint32_t` vale 1 065 353 216.
      C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
   Fotograma 9
     [programa] Programa: terminado. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
@@ -2622,8 +2622,8 @@ Historia
       [programa/linea-3] Línea 3: `uint32_t y; memcpy(&y, p, sizeof y);`: hecha. Forma un número con unos bytes de la tira.
           alimenta → var-y. Da valor a `y`.
           describe → memoria. Lee 4 bytes de la tira.
-    [var-x] Variable x: `0x3F80 0000`, que como `float` vale 1. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
-      [var-x/byte-3] Byte 3 de x: `0x3F`. Es el más importante: lleva los bits 24 a 31 del patrón.
+    [var-x] Variable x: `0x3f80 0000`, que como `float` vale 1. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-x/byte-3] Byte 3 de x: `0x3f`. Es el más importante: lleva los bits 24 a 31 del patrón.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
       [var-x/byte-2] Byte 2 de x: `0x80`. Está en medio: lleva los bits 16 a 23 del patrón.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
@@ -2631,8 +2631,8 @@ Historia
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
       [var-x/byte-0] Byte 0 de x: `0x00`. Es el menos importante: lleva los bits 0 a 7 del patrón.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
-    [var-y] Variable y: `0x3F80 0000`, que como `uint32_t` vale 1 065 353 216. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
-      [var-y/byte-3] Byte 3 de y: `0x3F`. Es el más importante: se multiplica por 2²⁴.
+    [var-y] Variable y: `0x3f80 0000`, que como `uint32_t` vale 1 065 353 216. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-y/byte-3] Byte 3 de y: `0x3f`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
       [var-y/byte-2] Byte 2 de y: `0x80`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
@@ -2652,7 +2652,7 @@ Historia
           En decimal: 128
           En binario: 1000 0000
           En ASCII: .
-      [memoria/byte-3] Byte 3: `0x3F` en `0x1003`. Es parte de un `float` que empieza en `0x1000`.
+      [memoria/byte-3] Byte 3: `0x3f` en `0x1003`. Es parte de un `float` que empieza en `0x1000`.
           En decimal: 63
           En binario: 0011 1111
           En ASCII: ?

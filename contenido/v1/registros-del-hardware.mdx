@@ -127,7 +127,7 @@ Brown lo cuenta como ejemplo de por qué un depurador no basta con estas cosas: 
 
 `BSRR` parece un rodeo. Hay otro registro, `ODR`, que guarda directamente el nivel de las 16 patas, y encender la luz azul se podría escribir `GPIOC->ODR |= 1u << 8`. Funciona. Es lo que hemos hecho con el registro del reloj, que no tiene un `BSRR` al lado.
 
-El problema está en lo que ese `|=` hace por dentro. Lee los 32 bits, cambia uno en un registro del procesador y escribe los 32 de vuelta. A esa secuencia se la llama <Define id="leer-modificar-escribir">leer, modificar y escribir</Define>. Entre la lectura y la escritura pasa un rato muy corto, dos o tres instrucciones, y en ese rato el registro puede cambiar por otro lado.
+El problema está en lo que ese `|=` hace por dentro. Lee los 32 bits, cambia uno en un registro del procesador y escribe los 32 de vuelta. A esa secuencia se la llama <Define id="leer-modificar-escribir">leer, modificar y escribir</Define>. Entre la lectura y la escritura pasa un rato muy corto, dos o tres instrucciones, y en ese rato el registro puede cambiar por otro lado. Es lo que le pasó a la palabra de la lavadora cuando <C id="sin-sistema-operativo" a="un-bit-con-dirección-propia">se perdió una bandera</C>. Con un periférico al otro lado, se ve en la placa.
 
 Pongamos que el programa principal enciende la luz azul y que otra parte del programa, que puede ejecutarse en cualquier momento, enciende la verde. Quién es esa otra parte lo cuenta <C id="interrupciones">el capítulo siguiente</C>. Aquí basta con saber que el procesador puede dejar lo que está haciendo entre dos instrucciones, atender otra cosa y volver.
 

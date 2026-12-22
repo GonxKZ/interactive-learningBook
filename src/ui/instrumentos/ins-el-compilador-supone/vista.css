@@ -1,0 +1,120 @@
+@layer componentes {
+  .supone {
+    display: grid;
+    gap: var(--e5) var(--e4);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .supone p {
+    margin: 0;
+  }
+
+  .supone-columna {
+    display: grid;
+    gap: var(--e1);
+    align-content: start;
+  }
+
+  .supone-rotulo {
+    padding-block-end: var(--e1);
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-nota);
+  }
+
+  .supone-linea {
+    display: block;
+    padding: var(--e1) var(--e2);
+    border-inline-start: var(--trazo-firme) solid transparent;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: var(--cuerpo-interfaz);
+    overflow-wrap: anywhere;
+  }
+
+  .supone-linea[data-dentro] {
+    padding-inline-start: var(--e5);
+  }
+
+  .supone-linea[data-ahora] {
+    border-inline-start-color: var(--acento);
+    background: var(--acento-tenue);
+  }
+
+  /* La nota: un papel que se tacha y se queda a la vista, para que se note que hubo algo. */
+  .supone-papel {
+    display: grid;
+    gap: var(--e1);
+    justify-self: start;
+    min-inline-size: 9rem;
+    padding: var(--e4) var(--e4) var(--e5);
+    border: var(--trazo) solid var(--linea-firme);
+    border-end-end-radius: var(--e5);
+    background: var(--papel-elevado);
+    box-shadow: var(--sombra-panel);
+    font-size: var(--cuerpo-prosa);
+  }
+
+  .supone-papel s {
+    text-decoration: none;
+  }
+
+  .supone-papel[data-tachado] s {
+    color: var(--tinta-tenue);
+    text-decoration: line-through var(--trazo-firme) var(--tinta);
+  }
+
+  .supone-papel[data-vacio] {
+    border-style: dashed;
+    background: none;
+    box-shadow: none;
+    color: var(--tinta-tenue);
+  }
+
+  .supone-orden {
+    padding: var(--e2) var(--e3);
+    border: var(--trazo) solid var(--linea);
+    border-radius: var(--radio);
+    background: var(--papel-hundido);
+    font-size: var(--cuerpo-interfaz);
+  }
+
+  .supone-orden[data-constante] {
+    border-color: var(--acento);
+    background: var(--acento-tenue);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .supone-ejecucion {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e3);
+    padding-block-start: var(--e4);
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .supone-dato {
+    padding: var(--e2) var(--e3);
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: var(--radio);
+    background: var(--papel-elevado);
+  }
+
+  .supone-dato b {
+    font-family: var(--letra-codigo);
+    font-size: var(--titulo-3);
+  }
+
+  .supone-dato[data-distinto] {
+    border: var(--trazo-firme) solid var(--acento);
+  }
+
+  @container vista (min-width: 44rem) {
+    .supone {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 1.1fr);
+    }
+
+    .supone-ejecucion {
+      grid-column: 1 / -1;
+    }
+  }
+}

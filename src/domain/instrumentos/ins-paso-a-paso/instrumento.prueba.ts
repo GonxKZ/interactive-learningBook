@@ -76,6 +76,15 @@ describe('lo que cuenta cada paso', () => {
   it('dice qué hace la instrucción y qué ha cambiado', () => {
     expect(contar(con('movq $5, %rax\nret'))).toBe('`movq $5, %rax`. Pone 5 en rax. `rax` pasa de 0 a 5.');
   });
+  it('si solo se escribe una parte del registro, el resto se ve en hexadecimal', () => {
+    const lleno = (texto: string, rdi: string) => contar(con(texto, [{ registro: 'rdi', valor: rdi }]));
+    expect(lleno('movb $7, %dil', '-1')).toMatch(/`rdi` pasa de 0xffffffffffffffff a 0xffffffffffffff07\.$/u);
+    expect(lleno('movw $7, %di', '0x12345')).toMatch(/`rdi` pasa de 0x12345 a 0x10007\.$/u);
+    // Si por encima no hay nada, y si se escribe el registro entero, el número es el que se lee.
+    expect(lleno('movb $7, %dil', '255')).toMatch(/`rdi` pasa de 255 a 7\.$/u);
+    expect(lleno('movl $7, %edi', '-1')).toMatch(/`rdi` pasa de −1 a 7\.$/u);
+    expect(lleno('decq %rdi', '-1')).toMatch(/`rdi` pasa de −1 a −2\. /u);
+  });
   it('dice que la función ha terminado cuando vuelve a quien la llamó', () => {
     const vuelta = con('ret');
     expect(contar(vuelta)).toMatch(/Vuelve a 0x400100\..*La función ha terminado\.$/u);
@@ -113,6 +122,20 @@ describe('poner un número en un registro', () => {
     expect(contar(partida, poner('rax', '0x10'))).toBe('Has puesto 16 en `rax`.');
     expect(contar(partida, poner('rdi', 'v'))).toBe('Has puesto 0x404000 en `rdi`.');
     expect(motor.describir(poner('rdi', 'v'), partida)).toBe('Pone v en `rdi`');
+  });
+  it('admite el signo menos del libro, que no es el guion del teclado', () => {
+    expect(contar(partida, poner('rdi', '−1'))).toBe('Has puesto −1 en `rdi`.');
+    expect(valor(con('incq %rdi', [{ registro: 'rdi', valor: '−7' }]), 'rdi')).toBe('−7');
+  });
+  it('no recorta un número que no cabe en 64 bits', () => {
+    const maximo = String(2n ** 64n - 1n);
+    const minimo = String(-(2n ** 63n));
+    expect(contar(partida, poner('rdi', maximo))).toBe('Has puesto −1 en `rdi`.');
+    expect(contar(partida, poner('rdi', minimo))).toBe('Has puesto 0x8000000000000000 en `rdi`.');
+    for (const escrito of [String(2n ** 64n), String(-(2n ** 63n) - 1n)]) {
+      expect(contar(partida, poner('rdi', escrito))).toBe(`El número ${escrito} no cabe en 64 bits.`);
+      expect(motor.reducir(partida, poner('rdi', escrito)).estado).toBe(partida);
+    }
   });
   it('explica lo que no puede hacer y deja todo como estaba', () => {
     expect(contar(partida, poner('r9', '1'))).toBe('El registro «r9» no lo usa este programa.');
@@ -189,6 +212,23 @@ describe('las piezas', () => {
     expect(['zf', 'sf', 'cf', 'of'].map((cual) => valor(cero, cual))).toEqual(['1', '0', '0', '0']);
     expect(motor.examinar(cero, 'zf')?.nombre).toBe('ZF, cero');
   });
+  it('CF se explica también para una resta, que se sale por abajo', () => {
+    expect(motor.examinar(con('nop'), 'cf')?.explicacion).toBe(
+      'Vale 1 si la última cuenta se ha salido, leída sin signo: una suma que no cabe o una resta que daría menos que cero.',
+    );
+  });
+  it('dice qué registros tiene que devolver una función como los encontró', () => {
+    const todos = 'rax rcx rdx rbx rsp rbp rsi rdi r8 r9 r10 r11 r12 r13 r14 r15'.split(' ');
+    const conTodos = con(
+      'nop',
+      todos.map((registro) => ({ registro, valor: '0' })),
+    );
+    const devueltos = todos.filter((registro) =>
+      motor.examinar(conTodos, registro)?.explicacion.endsWith('tiene que devolverlo como lo encontró.'),
+    );
+    expect(devueltos).toEqual(['rbx', 'rbp', 'r12', 'r13', 'r14', 'r15']);
+    expect(motor.examinar(conTodos, 'r10')?.explicacion).toBe('Un registro corriente.');
+  });
   it('un paso nombra lo que ha cambiado y nada más', () => {
     const [suceso] = motor.reducir(con('movq $5, %rax\nret'), EJECUTAR).sucesos;
     expect(suceso === undefined ? [] : motor.narrar(suceso).piezas).toEqual(['contador', 'rax']);
@@ -241,7 +281,7 @@ describe('lo que se ve del programa', () => {
 });
 
 describe('los invariantes', () => {
-  const [codigo, contador] = motor.invariantes;
+  const [codigo] = motor.invariantes;
   const partida = con('nop\nret');
   it('notan que alguien ha tocado el programa', () => {
     const { maquina } = partida;
@@ -251,9 +291,12 @@ describe('los invariantes', () => {
     expect(codigo?.seCumple(partida)).toBe(true);
     expect(codigo?.seCumple({ ...partida, maquina: { ...maquina, zonas: tocada } })).toBe(false);
   });
-  it('notan un contador que señala el medio de una instrucción', () => {
-    expect(contador?.seCumple(partida)).toBe(true);
-    const { maquina } = partida;
-    expect(contador?.seCumple({ ...partida, maquina: { ...maquina, pc: '00000000deadbeef' } })).toBe(false);
+  it('se cumplen también en un programa que se sale por el final o que salta a cualquier sitio', () => {
+    for (const texto of ['nop', 'jmp *%rdi']) {
+      for (let pasos = 0; pasos < 3; pasos += 1) {
+        const estado = hastaElFinal(con(texto), pasos);
+        expect(motor.invariantes.every(({ seCumple }) => seCumple(estado))).toBe(true);
+      }
+    }
   });
 });

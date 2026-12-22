@@ -84,10 +84,42 @@ describe('ensamblar', () => {
     ['a: nop\na: ret', 'La etiqueta «a» ya está puesta en otra línea.'],
     ['.word 3', 'No conozco la directiva .word.'],
     ['movq , %rax', 'Falta un operando.'],
+    ['movq a, a\na: ret', 'Una instrucción no puede tener dos operandos en la memoria.'],
+    ['movq nada, %rax', 'No hay ninguna etiqueta «nada».'],
   ])('explica qué hay mal en «%s»', (texto, motivo) => {
     const ensamblado = ensamblar(texto, 0);
     expect(ensamblado.tipo === 'con-errores' ? ensamblado.errores.map((uno) => uno.motivo) : []).toEqual([
       motivo,
+    ]);
+  });
+
+  // Con REX delante, los bits de ah, ch, dh y bh quieren decir spl, bpl, sil y dil. GNU también se niega.
+  it.each([
+    ['movb %ah, %sil', '%ah'],
+    ['addb %sil, %ch', '%ch'],
+    ['movzbq %dh, %rax', '%dh'],
+    ['movb %bh, %r8b', '%bh'],
+    ['movb %ah, (%r8)', '%ah'],
+    ['movb %ah, (%rax,%r9)', '%ah'],
+    ['movb (%r8), %ah', '%ah'],
+  ])('no deja escribir «%s», que saldría otra instrucción', (texto, viejo) => {
+    expect(bytesDe(texto)).toEqual([
+      `1: ${viejo} no se puede juntar con un registro de 64 bits, con %sil, %dil, %spl o %bpl, ni con los de %r8 en adelante.`,
+    ]);
+  });
+  it('sin REX, ah, ch, dh y bh son los que dicen ser', () => {
+    expect(bytesDe('movb %ah, (%rax)\nmovb %bh, %cl\nmovzbl %dh, %eax\naddb $1, %ch')).toEqual([
+      '88 20',
+      '88 f9',
+      '0f b6 c6',
+      '80 c5 01',
+    ]);
+  });
+
+  it('una etiqueta sin paréntesis es el sitio de la memoria que lleva ese nombre', () => {
+    expect(bytesDe('movq tabla, %rax\naddl $1, tabla\ntabla: .quad 1').slice(0, 2)).toEqual([
+      '48 8b 04 25 10 10 40 00',
+      '83 04 25 10 10 40 00 01',
     ]);
   });
 

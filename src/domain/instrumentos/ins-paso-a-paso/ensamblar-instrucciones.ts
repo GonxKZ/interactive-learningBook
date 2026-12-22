@@ -396,8 +396,22 @@ function conCondicion(nombre: string, operandos: readonly OperandoEscrito[]): Le
     : { error: 'cmov copia en un registro de 2, 4 u 8 bytes lo que hay en otro o en la memoria.' };
 }
 
-/** `operandos`, con el destino primero. */
-export function darForma(nombre: string, operandos: readonly OperandoEscrito[]): Leido<Forma | Salto> {
+/** Fuera de un salto, una etiqueta sola es el sitio de la memoria que lleva ese nombre. */
+const enLaMemoria = (operando: OperandoEscrito): OperandoEscrito =>
+  operando.tipo === 'etiqueta'
+    ? {
+        tipo: 'memoria',
+        segmento: null,
+        base: null,
+        indice: null,
+        escala: 1,
+        desplazamiento: 0,
+        etiqueta: operando.nombre,
+        desdeElPc: false,
+      }
+    : operando;
+
+function sinSalto(nombre: string, operandos: readonly OperandoEscrito[]): Leido<Forma> {
   const sola = SOLAS.get(nombre);
   if (sola !== undefined) {
     return operandos.length === 0 ? forma(sola) : { error: `${nombre} se escribe sin operandos.` };
@@ -426,7 +440,10 @@ export function darForma(nombre: string, operandos: readonly OperandoEscrito[]):
   const partes = separar(nombre);
   if (partes !== null) return conTamano(...partes, operandos);
   return (
-    conCondicion(nombre, operandos) ??
-    saltar(nombre, operandos) ?? { error: `No conozco ninguna instrucción que se llame «${nombre}».` }
+    conCondicion(nombre, operandos) ?? { error: `No conozco ninguna instrucción que se llame «${nombre}».` }
   );
 }
+
+/** `operandos`, con el destino primero. */
+export const darForma = (nombre: string, operandos: readonly OperandoEscrito[]): Leido<Forma | Salto> =>
+  saltar(nombre, operandos) ?? sinSalto(nombre, operandos.map(enLaMemoria));

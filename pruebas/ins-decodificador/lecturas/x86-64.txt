@@ -404,15 +404,17 @@ f30fbcc7  tzcntl %edi, %eax
 f6050000000010  testb $16, (%rip)
   Hace la Y lógica del byte que hay en la dirección 0x100007 y 16, y solo anota en las banderas cómo ha salido.
 ffd0  callq *%rax
+  Guarda en la pila la dirección de la instrucción siguiente y salta a la dirección que hay en rax.
   reg, «Más código de operación», 010: Elige call.
 ffe0  jmpq *%rax
+  Salta a la dirección que hay en rax.
   reg, «Más código de operación», 100: Elige jmp.
 0f00f8470149d5cd6f373da14ae6
   No es ninguna de las que sabe leer este decodificador, que en x86-64 llega a las cuentas con enteros, los saltos, la memoria y la pila.
 43a84a  testb $74, %al
   codigo, «Código de operación», 10101000: Es test con el acumulador y un inmediato.
 2e652904ed35421963  subl %eax, %gs:1662599733(,%rbp,8)
-  Resta eax a los 4 bytes que hay en la dirección gs + 8·rbp + 1662599733.
+  Resta eax a los 4 bytes que hay en la dirección gs + 0x63194235 + 8·rbp.
   prefijo-2, «Prefijo de segmento», 01100101: Suma a la dirección lo que guarda el registro gs.
   base, «Base», 101: Con este modo, 101 quiere decir que no hay base.
 664d0b73d6  orq -42(%r11), %r14
@@ -537,8 +539,8 @@ d3d1  rcll %cl, %ecx
 4f3800  cmpb %r8b, (%r8)
   Compara el byte que hay en la dirección r8 con r8b: los resta, tira el resultado y anota en las banderas cómo ha salido.
 0f86b4bfc325  jbe 0x25d3bfba
-  Salta a la dirección 0x25d3bfba si CF o ZF valen 1 (menor o igual, sin signo).
-  condicion, «Condición», 0110: Se cumple si CF o ZF valen 1 (menor o igual, sin signo).
+  Salta a la dirección 0x25d3bfba si CF o ZF vale 1 (menor o igual, sin signo).
+  condicion, «Condición», 0110: Se cumple si CF o ZF vale 1 (menor o igual, sin signo).
 6645135a90  adcw -112(%r10), %r11w
   Suma los 2 bytes que hay en la dirección r10 − 112 a r11w, y uno más si había acarreo (CF = 1).
 66830d25839324fc  orw $-4, 613647141(%rip)
@@ -588,14 +590,14 @@ d05cc97a  rcrb 122(%rcx,%rcx,8)
 640f958275061a07  setne %fs:119146101(%rdx)
   Pone un 1 en el byte que hay en la dirección fs + rdx + 119146101 si la bandera ZF vale 0 (no son iguales), y un 0 si no.
 0f4619  cmovbel (%rcx), %ebx
-  Copia en ebx los 4 bytes que hay en la dirección rcx si CF o ZF valen 1 (menor o igual, sin signo).
+  Copia en ebx los 4 bytes que hay en la dirección rcx si CF o ZF vale 1 (menor o igual, sin signo).
 6635bbc1  xorw $49595, %ax
   codigo, «Código de operación», 00110101: Es xor, con el acumulador y un inmediato.
 66471b5779  sbbw 121(%r15), %r10w
   Resta los 2 bytes que hay en la dirección r15 + 121 a r10w, y uno más si quedaba algo por restar (CF = 1).
   codigo, «Código de operación», 00011011: Es sbb, con el registro de destino.
 0f966a84  setbe -124(%rdx)
-  Pone un 1 en el byte que hay en la dirección rdx − 124 si CF o ZF valen 1 (menor o igual, sin signo), y un 0 si no.
+  Pone un 1 en el byte que hay en la dirección rdx − 124 si CF o ZF vale 1 (menor o igual, sin signo), y un 0 si no.
 4c0196e99c2c06  addq %r10, 103587049(%rsi)
   Suma r10 a los 8 bytes que hay en la dirección rsi + 103587049.
 4dc9  leave
@@ -677,7 +679,7 @@ d013  rclb (%rbx)
 2f50566ca052ad6bbde450d651
   El byte 2F era una instrucción en los x86 de 32 bits y en el modo de 64 dejó de serlo.
 64ff54e841  callq *%fs:65(%rax,%rbp,8)
-  Guarda en la pila la dirección de la instrucción siguiente y salta a los 8 bytes que hay en la dirección fs + rax + 8·rbp + 65.
+  Guarda en la pila la dirección de la instrucción siguiente y salta a donde dicen los 8 bytes que hay en la dirección fs + rax + 8·rbp + 65.
 299d34a7e2c4  subl %ebx, -991779020(%rbp)
   Resta ebx a los 4 bytes que hay en la dirección rbp − 991779020.
 0203  addb (%rbx), %al

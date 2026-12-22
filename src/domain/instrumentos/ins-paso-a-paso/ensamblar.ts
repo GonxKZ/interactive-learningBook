@@ -1,3 +1,4 @@
+import { nombreDeRegistro } from '../ins-decodificador/x86-nombres.ts';
 import type { EnRegistro } from '../ins-decodificador/x86-tipos.ts';
 import { darForma } from './ensamblar-instrucciones.ts';
 import type { Forma, Salto } from './ensamblar-instrucciones.ts';
@@ -88,23 +89,39 @@ function bytesDeModrm(
     : [conModo(modo, 4), sib, ...suyos];
 }
 
-type Buscar = (etiqueta: string) => number | null;
+/** Los registros que hacen de operando. Los que van entre paréntesis no están. */
+const operandosDe = ({ enElCodigo, modrm }: Forma): readonly EnRegistro[] =>
+  [enElCodigo, modrm?.reg, modrm?.rm].filter(
+    (uno): uno is EnRegistro => typeof uno === 'object' && uno?.tipo === 'registro',
+  );
 
-function bytesDeForma(forma: Forma, direccion: number, buscar: Buscar): readonly number[] {
-  const { corta, grande, codigo, enElCodigo, modrm, inmediato } = forma;
+/** El prefijo REX, si hace falta: por el tamaño, por un registro de r8 en adelante o por spl, bpl, sil o dil. */
+function rexDe(forma: Forma): readonly number[] {
+  const { grande, enElCodigo, modrm } = forma;
   const rm = modrm?.rm ?? null;
   const reg = modrm === null ? 0 : bitsDe(modrm.reg);
   const base = enElCodigo?.numero ?? (rm?.tipo === 'registro' ? rm.numero : (rm?.base ?? 0));
   const indice = rm?.tipo === 'memoria' ? (rm.indice ?? 0) : 0;
-  const registros = [enElCodigo, modrm?.reg, rm].filter(
-    (uno): uno is EnRegistro => typeof uno === 'object' && uno?.tipo === 'registro',
-  );
-  const w = grande ? 8 : 0;
-  const bits = w | (reg > 7 ? 4 : 0) | (indice > 7 ? 2 : 0) | (base > 7 ? 1 : 0);
+  const bits = (grande ? 8 : 0) | (reg > 7 ? 4 : 0) | (indice > 7 ? 2 : 0) | (base > 7 ? 1 : 0);
+  return bits !== 0 || operandosDe(forma).some(necesitaRex) ? [0x40 | bits] : [];
+}
+
+/** Con REX delante, los bits de ah, ch, dh y bh quieren decir spl, bpl, sil y dil. */
+function queNoVaConRex(forma: Forma): EnRegistro | null {
+  const viejo = operandosDe(forma).find(({ segundoByte }) => segundoByte);
+  return viejo === undefined || rexDe(forma).length === 0 ? null : viejo;
+}
+
+type Buscar = (etiqueta: string) => number | null;
+
+function bytesDeForma(forma: Forma, direccion: number, buscar: Buscar): readonly number[] {
+  const { corta, codigo, enElCodigo, modrm, inmediato } = forma;
+  const rm = modrm?.rm ?? null;
+  const reg = modrm === null ? 0 : bitsDe(modrm.reg);
   const prefijos = [
     ...(rm?.tipo === 'memoria' && rm.segmento !== null ? [rm.segmento === 'fs' ? 0x64 : 0x65] : []),
     ...(corta ? [0x66] : []),
-    ...(bits !== 0 || registros.some(necesitaRex) ? [0x40 | bits] : []),
+    ...rexDe(forma),
   ];
   const ultimo = codigo.at(-1) ?? 0;
   const conRegistro =
@@ -192,9 +209,11 @@ function leerLinea(resto: string): Contenido | string | null {
   }
   const forma = darForma(nombre.toLowerCase(), operandos);
   if ('error' in forma) return forma.error;
-  return 'etiqueta' in forma.valor
-    ? { tipo: 'salto', salto: forma.valor }
-    : { tipo: 'forma', forma: forma.valor };
+  if ('etiqueta' in forma.valor) return { tipo: 'salto', salto: forma.valor };
+  const viejo = queNoVaConRex(forma.valor);
+  return viejo === null
+    ? { tipo: 'forma', forma: forma.valor }
+    : `%${nombreDeRegistro(viejo)} no se puede juntar con un registro de 64 bits, con %sil, %dil, %spl o %bpl, ni con los de %r8 en adelante.`;
 }
 
 /** Las etiquetas que nombra una pieza. */

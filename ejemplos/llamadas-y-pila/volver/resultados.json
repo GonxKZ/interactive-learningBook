@@ -1,0 +1,38 @@
+{
+  "id": "llamadas-y-pila/volver",
+  "huella": "73565913cf82f69682db6d6028f107a1cc67123f6731d6a443890a4e4b6a6435",
+  "huellas": {
+    "manifiesto": "772cfcda251052916fdd1fc4b568b7ae669d9be21b3bc4376cf6ae11c99531a8",
+    "archivos": [
+      {
+        "nombre": "volver.c",
+        "huella": "35a18ae7fa5af607078f8de9b3c20803586feadf3758b65be76a2fdb71f1182a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:06:40.288Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O1 -fno-pie -no-pie -fcf-protection=none volver.c -o volver && ./volver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "volveré a 0x401156\nvolveré a 0x401163\n8 10\n",
+      "errores": ""
+    },
+    {
+      "id": "main",
+      "orden": "llvm-objdump -d --no-show-raw-insn --disassemble-symbols=main volver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nvolver:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n000000000040114b <main>:\n  40114b:      \tpushq\t%rbx\n  40114c:      \tmovl\t$0x4, %edi\n  401151:      \tcallq\t0x401126 <doble>\n  401156:      \tmovq\t%rax, %rbx\n  401159:      \tmovl\t$0x5, %edi\n  40115e:      \tcallq\t0x401126 <doble>\n  401163:      \tmovq\t%rax, %rcx\n  401166:      \tmovq\t%rbx, %rdx\n  401169:      \tmovl\t$0x402013, %esi         # imm = 0x402013\n  40116e:      \tmovl\t$0x2, %edi\n  401173:      \tmovl\t$0x0, %eax\n  401178:      \tcallq\t0x401030 <__printf_chk@plt>\n  40117d:      \tmovl\t$0x0, %eax\n  401182:      \tpopq\t%rbx\n  401183:      \tretq\n",
+      "errores": ""
+    }
+  ]
+}

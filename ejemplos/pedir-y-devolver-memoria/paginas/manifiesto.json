@@ -1,0 +1,21 @@
+{
+  "id": "pedir-y-devolver-memoria/paginas",
+  "titulo": "Cuándo llega la memoria y cuándo se va",
+  "archivos": [
+    "paginas.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "La memoria física en cada paso",
+      "orden": "gcc -std=c23 -Wall -Wextra paginas.c -o paginas && ./paginas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "liberados todos menos uno     101 MiB"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

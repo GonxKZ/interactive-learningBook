@@ -1,0 +1,111 @@
+/**
+ * Compila los algoritmos de la mesa con GCC, los ejecuta en esta máquina y mira si pasa lo que la mesa dice:
+ *
+ *   node pruebas/lab09/cerrojos/ejecutar.ts --vueltas 1000000
+ *
+ * - Donde la mesa dice que no pueden entrar dos, no pueden entrar dos en ninguna de las vueltas. Donde dice
+ *   que sí, se insiste hasta verlo.
+ * - Donde dice que nadie se queda esperando para siempre, el programa acaba. Donde dice que sí, se insiste
+ *   hasta que se quede parado.
+ * - ThreadSanitizer no puede avisar de una carrera en los que funcionan con las reglas de C++.
+ *
+ * Deja el resumen en `resultados/ejecuciones.json`.
+ */
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpus, tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { parseArgs } from 'node:util';
+import { z } from 'zod';
+import {
+  CATALOGO,
+  filosofos,
+  giratorio,
+  mcs,
+  panaderia,
+  promesaDe,
+} from '#dominio/laboratorios/lab09/cerrojos/algoritmos.ts';
+import { esDeUnoEnUno, type Algoritmo } from '#dominio/laboratorios/lab09/cerrojos/programa.ts';
+import { generar } from './generar.ts';
+
+const { values } = parseArgs({
+  options: { vueltas: { type: 'string', default: '1000000' }, intentos: { type: 'string', default: '20' } },
+});
+const VUELTAS = Number(values.vueltas);
+const INTENTOS = Number(values.intentos);
+const VUELTAS_CON_TSAN = 3000;
+
+const salidaDelPrograma = z.object({
+  atasco: z.boolean(),
+  entradas: z.number(),
+  choques: z.number(),
+  perdidas: z.number(),
+});
+
+/** Los que hay que empezar juntos en cada vuelta, porque cada hilo hace un papel distinto. */
+const aLaPar = ({ hilos }: Algoritmo): boolean => !hilos.flat().some(({ tipo }) => tipo === 'dentro');
+
+const carpeta = mkdtempSync(join(tmpdir(), 'cerrojos-'));
+try {
+  const programas = [
+    ...CATALOGO,
+    giratorio(4),
+    panaderia(3),
+    mcs(4),
+    filosofos(5, false),
+    filosofos(5, true),
+  ];
+  const resultados = programas.map((algoritmo, numero) => {
+    const fuente = join(carpeta, `${numero}.cpp`);
+    writeFileSync(fuente, generar(algoritmo, aLaPar(algoritmo)));
+    const compilar = (nombre: string, opciones: readonly string[]): string => {
+      const binario = join(carpeta, `${numero}-${nombre}`);
+      execFileSync('g++', ['-std=c++20', '-Wall', '-Wextra', '-pthread', ...opciones, fuente, '-o', binario]);
+      return binario;
+    };
+    const nativo = compilar('nativo', ['-O2']);
+    const { exclusion, avance } = promesaDe(algoritmo, 'x86');
+    const cumpleSiempre = exclusion && avance;
+    const total = { vueltas: 0, choques: 0, atascos: 0, perdidas: 0 };
+    for (let intento = 0; intento < (cumpleSiempre ? 1 : INTENTOS); intento += 1) {
+      const { stdout } = spawnSync(nativo, [String(VUELTAS)], { encoding: 'utf8', timeout: 240_000 });
+      const { atasco, choques, perdidas } = salidaDelPrograma.parse(JSON.parse(stdout));
+      total.vueltas += VUELTAS;
+      total.choques += choques;
+      total.perdidas += perdidas;
+      total.atascos += Number(atasco);
+      if ((exclusion || total.choques > 0) && (avance || total.atascos > 0)) break;
+    }
+    // ThreadSanitizer no puede seguir los que se paran: solo se le dan los que acaban.
+    const conTsan = avance
+      ? spawnSync(compilar('tsan', ['-O1', '-g', '-fsanitize=thread']), [String(VUELTAS_CON_TSAN)], {
+          encoding: 'utf8',
+          timeout: 240_000,
+        }).stderr.includes('data race')
+      : null;
+    const linea = {
+      nombre: algoritmo.nombre,
+      hilos: algoritmo.hilos.length,
+      deUnoEnUno: esDeUnoEnUno(algoritmo),
+      promete: { exclusion, avance },
+      ...total,
+      avisaThreadSanitizer: conTsan,
+    };
+    process.stdout.write(`${JSON.stringify(linea)}\n`);
+    return linea;
+  });
+  const resumen = {
+    compilador: execFileSync('g++', ['--version'], { encoding: 'utf8' }).split('\n')[0],
+    procesador: cpus()[0]?.model.trim(),
+    vueltasPorHilo: VUELTAS,
+    intentosComoMucho: INTENTOS,
+    vueltasConThreadSanitizer: VUELTAS_CON_TSAN,
+    algoritmos: resultados,
+  };
+  writeFileSync(
+    new URL('resultados/ejecuciones.json', import.meta.url),
+    `${JSON.stringify(resumen, null, 2)}\n`,
+  );
+} finally {
+  rmSync(carpeta, { recursive: true, force: true });
+}

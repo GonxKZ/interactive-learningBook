@@ -1,0 +1,32 @@
+/** Qué reproduce la mesa `cerrojos`, qué deja fuera y de dónde sale. */
+import type { FichaDeMesa } from '../../nucleo/motor.ts';
+
+export const ficha: FichaDeMesa = {
+  id: 'lab09/cerrojos',
+  titulo: 'De uno en uno',
+  resumen:
+    'Varios hilos quieren usar lo mismo y solo puede hacerlo uno cada vez. Busca un orden en el que entren dos o en el que no entre nadie, y la mesa te dice si existe y cuál es el más corto.',
+  representa: [
+    'Los algoritmos de Dekker, Peterson y la panadería de Lamport, los cerrojos giratorios con `exchange` y con turno, el de Mellor-Crummey y Scott, y el `mutex` sobre `futex` de Drepper, con un acceso a la memoria en cada paso.',
+    'Todos los órdenes posibles. La mesa los recorre enteros antes de decir que algo no puede pasar.',
+    'El búfer de escrituras de x86-64, según x86-TSO. Un `store` que no es `seq_cst` tarda en llegar a los demás.',
+    'El interbloqueo, con dos cerrojos y con los filósofos de Dijkstra.',
+    'La variable de condición y `futex`, que se duermen y sueltan o comprueban en un solo paso.',
+  ],
+  omite: [
+    'Cada hilo entra una sola vez. Las pruebas comprueban lo mismo dejándolos volver sin fin, pero aquí la historia no acabaría nunca.',
+    'Las vueltas de un bucle de espera que no salen. No cambian nada, y solo se cuenta la lectura con la que el hilo sale.',
+    'ARMv8 y los demás órdenes que C++ permite.',
+    'Lo que tarda cada cosa y a quién le da procesador el sistema. Un cerrojo giratorio va muy mal si el que lo tiene se queda sin núcleo, y aquí no se nota.',
+    'Los despertares sin aviso, que POSIX permite. Por eso hay que volver a mirar la condición al despertar, como hace el bucle.',
+    '`futex` no promete a quién despierta. Aquí es siempre al que lleva más tiempo dormido.',
+  ],
+  fuentes: [
+    { recurso: 'dijkstra-1965-ewd123', lugar: '§2.1 y §2.2' },
+    { recurso: 'ostep-2023-ch28', lugar: '§28.7, recuadro sobre Dekker y Peterson' },
+    { recurso: 'lamport-1974-bakery', lugar: 'pp. 453 y 454' },
+    { recurso: 'mellor-crummey-scott-1991-mcs', lugar: '§2.1 a §2.4' },
+    { recurso: 'drepper-2011-futexes', lugar: '§5 y §6' },
+    { recurso: 'sewell-2010-x86tso', lugar: '§3' },
+  ],
+};

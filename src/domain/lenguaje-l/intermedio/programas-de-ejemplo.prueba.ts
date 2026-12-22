@@ -3,6 +3,7 @@ import { comprobar } from '../_pruebas/implementaciones.ts';
 import { ejecutar } from '../anfitrion.ts';
 import { interpretar } from '../interprete.ts';
 import { bajar } from './bajar.ts';
+import { ejecutarIr } from './ejecutar-ir.ts';
 import type { FuncionIr, ProgramaIr } from './ir.ts';
 import { enSsa, optimizar, type NombreDePase } from './pases.ts';
 import { CON_HUECOS, IMPORTA_EL_ORDEN, PHI_DE_SOBRA } from './programas-de-ejemplo.ts';
@@ -61,5 +62,19 @@ describe('buscar cuentas repetidas', () => {
 fn principal() { une("b"); }`;
     const programa = optimizar(enSsa(bajar(comprobar(fuente))), ['repetidas']);
     expect(cuantas(funcionDe(programa, 'une'), 'UNE')).toBe(2);
+  });
+
+  it('ni dos funciones con el nombre igual de largo', () => {
+    const [uno, dos] = [`${'f'.repeat(210)}uno`, `${'f'.repeat(210)}dos`];
+    const comprobado = comprobar(`estructura S { h: fn(Ent) -> Ent }
+fn ${uno}(x: Ent) -> Ent { devuelve x + 1; }
+fn ${dos}(x: Ent) -> Ent { devuelve x + 2; }
+fn principal() {
+  sea a = S { h: ${uno} };
+  sea b = S { h: ${dos} };
+  escribe(texto(a.h(0)) ++ texto(b.h(0)));
+}`);
+    const programa = optimizar(enSsa(bajar(comprobado)), ['repetidas']);
+    expect(ejecutar(ejecutarIr(programa), comprobado).salida).toEqual(['12']);
   });
 });

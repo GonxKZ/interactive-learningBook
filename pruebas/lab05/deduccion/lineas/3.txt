@@ -90,7 +90,7 @@ f({1, 2, 3});
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] Todas las parejas que hablan de `T` dicen lo mismo: `int`.
-  [Decidir `N`] De `N` solo habla una pareja, y dice `3`.
+  [Decidir `N`] `N` es `3`: son los elementos que hay en la lista.
   [Escribir la función que sale] Con `T = int` y `N = 3`, los parámetros quedan así: `f(const int (&)[3])`.
   [Pasar `{1, 2, 3}`] `{1, 2, 3}` llena `const int (&)[3]` elemento a elemento.
 
@@ -197,20 +197,20 @@ f(g);
   => sale: void
   [Preparar la pareja `R (*x)(A)` sobre `g`] Se pide un valor, y las funciones no se copian: llega un puntero, `int (*)(double)`. Lo dice `[temp.deduct.call]` ¶2.2.
   [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
-  [Apoyar `(A)` sobre `(double)`] `(A)` sobre `(double)`. Las dos son funciones y tienen los mismos parámetros. Se compara lo que devuelven y lo que recibe cada una.
+  [Apoyar `(A)` sobre `(double)`] `(A)` sobre `(double)`. Las dos son funciones. Se compara lo que devuelve y lo que recibe cada una.
   [Apoyar `R` sobre `int`] `R` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Apoyar `A` sobre `double`] `A` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `R`] De `R` solo habla una pareja, y dice `int`.
   [Decidir `A`] De `A` solo habla una pareja, y dice `double`.
   [Escribir la función que sale] Con `R = int` y `A = double`, los parámetros quedan así: `f(int (*)(double))`.
-  [Pasar `g`] `g` llega a `int (*)(double)` tal como es.
+  [Pasar `g`] De `g` llega un puntero: `int (*)(double)`.
 
 extern int (*pg)(double);
 template <class R, class A> void f(R (*x)(A));
 f(pg);
   => sale: void
   [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
-  [Apoyar `(A)` sobre `(double)`] `(A)` sobre `(double)`. Las dos son funciones y tienen los mismos parámetros. Se compara lo que devuelven y lo que recibe cada una.
+  [Apoyar `(A)` sobre `(double)`] `(A)` sobre `(double)`. Las dos son funciones. Se compara lo que devuelve y lo que recibe cada una.
   [Apoyar `R` sobre `int`] `R` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Apoyar `A` sobre `double`] `A` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `R`] De `R` solo habla una pareja, y dice `int`.
@@ -224,13 +224,13 @@ f(h);
   => sale: void
   [Preparar la pareja `R (*x)(A)` sobre `h`] Se pide un valor, y las funciones no se copian: llega un puntero, `int (*)(int) noexcept`. Lo dice `[temp.deduct.call]` ¶2.2.
   [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
-  [Apoyar `(A)` sobre `(int)`] `(A)` sobre `(int)`. Las dos son funciones y tienen los mismos parámetros. Se compara lo que devuelven y lo que recibe cada una.
+  [Apoyar `(A)` sobre `(int)`] `(A)` sobre `(int)`. Las dos son funciones. Se compara lo que devuelve y lo que recibe cada una.
   [Apoyar `R` sobre `int`] `R` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Apoyar `A` sobre `int`] `A` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `R`] De `R` solo habla una pareja, y dice `int`.
   [Decidir `A`] De `A` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `R = int` y `A = int`, los parámetros quedan así: `f(int (*)(int))`.
-  [Pasar `h`] `h` llega a `int (*)(int)`, que además promete no cambiar lo que hay detrás.
+  [Pasar `h`] De `h` llega un puntero: `int (*)(int)`.
 
 extern int i;
 template <class R, class A> void f(R (*x)(A));
@@ -253,13 +253,13 @@ f(g);
   => sale: void
   [Preparar la pareja `R (*x)(As...)` sobre `g`] Se pide un valor, y las funciones no se copian: llega un puntero, `int (*)(double)`. Lo dice `[temp.deduct.call]` ¶2.2.
   [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
-  [Apoyar `(As...)` sobre `(double)`] `(As...)` sobre `(double)`. Las dos son funciones y tienen los mismos parámetros. Se compara lo que devuelven y lo que recibe cada una.
+  [Apoyar `(As...)` sobre `(double)`] `(As...)` sobre `(double)`. Las dos son funciones. Se compara lo que devuelve y lo que recibe cada una.
   [Apoyar `R` sobre `int`] `R` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Apoyar `As` sobre `double`] `As` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `R`] De `R` solo habla una pareja, y dice `int`.
-  [Decidir `As`] De `As` solo habla una pareja, y dice `<double>`.
+  [Decidir `As`] En el paquete `As` va, por orden, lo que se ha dicho de él: `<double>`.
   [Escribir la función que sale] Con `R = int` y `As = <double>`, los parámetros quedan así: `f(int (*)(double))`.
-  [Pasar `g`] `g` llega a `int (*)(double)` tal como es.
+  [Pasar `g`] De `g` llega un puntero: `int (*)(double)`.
 
 int h(int) noexcept;
 template <class R, class... As> void f(R (*x)(As...));
@@ -267,13 +267,13 @@ f(h);
   => sale: void
   [Preparar la pareja `R (*x)(As...)` sobre `h`] Se pide un valor, y las funciones no se copian: llega un puntero, `int (*)(int) noexcept`. Lo dice `[temp.deduct.call]` ¶2.2.
   [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
-  [Apoyar `(As...)` sobre `(int)`] `(As...)` sobre `(int)`. Las dos son funciones y tienen los mismos parámetros. Se compara lo que devuelven y lo que recibe cada una.
+  [Apoyar `(As...)` sobre `(int)`] `(As...)` sobre `(int)`. Las dos son funciones. Se compara lo que devuelve y lo que recibe cada una.
   [Apoyar `R` sobre `int`] `R` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Apoyar `As` sobre `int`] `As` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `R`] De `R` solo habla una pareja, y dice `int`.
-  [Decidir `As`] De `As` solo habla una pareja, y dice `<int>`.
+  [Decidir `As`] En el paquete `As` va, por orden, lo que se ha dicho de él: `<int>`.
   [Escribir la función que sale] Con `R = int` y `As = <int>`, los parámetros quedan así: `f(int (*)(int))`.
-  [Pasar `h`] `h` llega a `int (*)(int)`, que además promete no cambiar lo que hay detrás.
+  [Pasar `h`] De `h` llega un puntero: `int (*)(int)`.
 
 int g(double);
 template <class A> void f(int (*x)(A, A));
@@ -389,8 +389,8 @@ f("ab", "abc");
   [Apoyar `T` sobre `const char *`] `T` sobre `const char *`. El hueco se queda con lo que hay debajo: `const char *`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] Todas las parejas que hablan de `T` dicen lo mismo: `const char *`.
   [Escribir la función que sale] Con `T = const char *`, los parámetros quedan así: `f(const char *, const char *)`.
-  [Pasar `"ab"`] `"ab"` llega a `const char *` tal como es.
-  [Pasar `"abc"`] `"abc"` llega a `const char *` tal como es.
+  [Pasar `"ab"`] De `"ab"` llega un puntero a su primer elemento: `const char *`.
+  [Pasar `"abc"`] De `"abc"` llega un puntero a su primer elemento: `const char *`.
 
 extern int *p;
 extern int a[3];
@@ -402,7 +402,7 @@ f(a, p);
   [Apoyar `T` sobre `int *`] `T` sobre `int *`. El hueco se queda con lo que hay debajo: `int *`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] Todas las parejas que hablan de `T` dicen lo mismo: `int *`.
   [Escribir la función que sale] Con `T = int *`, los parámetros quedan así: `f(int *, int *)`.
-  [Pasar `a`] `a` llega a `int *` tal como es.
+  [Pasar `a`] De `a` llega un puntero a su primer elemento: `int *`.
   [Pasar `p`] `p` llega a `int *` tal como es.
 
 template <class T> void f(const T &a, const T &b);

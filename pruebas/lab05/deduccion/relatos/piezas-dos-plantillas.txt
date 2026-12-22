@@ -6,8 +6,11 @@ linea · La línea = 0 de 11 pasos
   `f(pc);`. El compilador compara cada parámetro con su argumento para saber qué va en los huecos de la plantilla.
   molde-1 · `template <class T> void f(T *x)` = 0 de 5 pasos
     Tiene un hueco: `T`.
+    → compite molde-2: Se llama igual y también se mira para esta línea.
     pareja-1-1 · `T *x` sobre `pc` = Sin encajar
       `pc` es un lvalue de tipo `const int *`. Se pone `T *` encima de `const int *`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
       capa-1-1-1 · `*` sobre `*` = Sin apoyar
         El molde todavía no ha llegado a esta capa.
         capa-1-1-2 · `T` sobre `const int` = Sin apoyar
@@ -17,13 +20,16 @@ linea · La línea = 0 de 11 pasos
     funcion-1 · Lo que sale del molde = Sin escribir
       Con los huecos llenos, la plantilla se convierte en una función de verdad.
       → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
-    llegada-1-1 · `pc` en `const int *` = Sin pasar
+    llegada-1-1 · `pc` en `T *x` = Sin pasar
       Se mira cuando la función ya tiene sus tipos.
       → necesita funcion-1: El parámetro es uno de los de esta función.
   molde-2 · `template <class T> void f(const T &x)` = 0 de 5 pasos
     Tiene un hueco: `T`.
+    → compite molde-1: Se llama igual y también se mira para esta línea.
     pareja-2-1 · `const T &x` sobre `pc` = Sin encajar
       `pc` es un lvalue de tipo `const int *`.
+      → habla hueco-2-1: El parámetro nombra este hueco.
+      → precede llegada-2-1: Primero se deduce, y después se mira si el argumento llega.
       capa-2-1-1 · `const T` sobre `const int *` = Sin apoyar
         El molde todavía no ha llegado a esta capa.
     hueco-2-1 · El hueco `T` = Vacío
@@ -31,7 +37,7 @@ linea · La línea = 0 de 11 pasos
     funcion-2 · Lo que sale del molde = Sin escribir
       Con los huecos llenos, la plantilla se convierte en una función de verdad.
       → necesita hueco-2-1: Lleva puesto lo que hay en este hueco.
-    llegada-2-1 · `pc` en `const int *const &` = Sin pasar
+    llegada-2-1 · `pc` en `const T &x` = Sin pasar
       Se mira cuando la función ya tiene sus tipos.
       → necesita funcion-2: El parámetro es uno de los de esta función.
   eleccion · La que se queda con la llamada = Por elegir
@@ -43,8 +49,11 @@ linea · La línea = 5 de 11 pasos
   `f(pc);`. El compilador compara cada parámetro con su argumento para saber qué va en los huecos de la plantilla.
   molde-1 · `template <class T> void f(T *x)` = Vale
     Tiene un hueco: `T`.
+    → compite molde-2: Se llama igual y también se mira para esta línea.
     pareja-1-1 · `T *x` sobre `pc` = Encaja
       `pc` es un lvalue de tipo `const int *`. Se pone `T *` encima de `const int *`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
       capa-1-1-1 · `*` sobre `*` = Coinciden
         `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
         capa-1-1-2 · `T` sobre `const int` = `T = const int`
@@ -55,13 +64,16 @@ linea · La línea = 5 de 11 pasos
     funcion-1 · Lo que sale del molde = `f(const int *)`
       Con `T = const int`, los parámetros quedan así: `f(const int *)`.
       → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
-    llegada-1-1 · `pc` en `const int *` = Llega
+    llegada-1-1 · `pc` en `T *x` = Llega
       `pc` llega a `const int *` tal como es.
       → necesita funcion-1: El parámetro es uno de los de esta función.
   molde-2 · `template <class T> void f(const T &x)` = 0 de 5 pasos
     Tiene un hueco: `T`.
+    → compite molde-1: Se llama igual y también se mira para esta línea.
     pareja-2-1 · `const T &x` sobre `pc` = Sin encajar
       `pc` es un lvalue de tipo `const int *`.
+      → habla hueco-2-1: El parámetro nombra este hueco.
+      → precede llegada-2-1: Primero se deduce, y después se mira si el argumento llega.
       capa-2-1-1 · `const T` sobre `const int *` = Sin apoyar
         El molde todavía no ha llegado a esta capa.
     hueco-2-1 · El hueco `T` = Vacío
@@ -69,7 +81,7 @@ linea · La línea = 5 de 11 pasos
     funcion-2 · Lo que sale del molde = Sin escribir
       Con los huecos llenos, la plantilla se convierte en una función de verdad.
       → necesita hueco-2-1: Lleva puesto lo que hay en este hueco.
-    llegada-2-1 · `pc` en `const int *const &` = Sin pasar
+    llegada-2-1 · `pc` en `const T &x` = Sin pasar
       Se mira cuando la función ya tiene sus tipos.
       → necesita funcion-2: El parámetro es uno de los de esta función.
   eleccion · La que se queda con la llamada = Por elegir
@@ -81,8 +93,11 @@ linea · La línea = Compila
   `f(pc);`. El compilador compara cada parámetro con su argumento para saber qué va en los huecos de la plantilla.
   molde-1 · `template <class T> void f(T *x)` = Vale
     Tiene un hueco: `T`.
+    → compite molde-2: Se llama igual y también se mira para esta línea.
     pareja-1-1 · `T *x` sobre `pc` = Encaja
       `pc` es un lvalue de tipo `const int *`. Se pone `T *` encima de `const int *`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
       capa-1-1-1 · `*` sobre `*` = Coinciden
         `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
         capa-1-1-2 · `T` sobre `const int` = `T = const int`
@@ -93,13 +108,16 @@ linea · La línea = Compila
     funcion-1 · Lo que sale del molde = `f(const int *)`
       Con `T = const int`, los parámetros quedan así: `f(const int *)`.
       → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
-    llegada-1-1 · `pc` en `const int *` = Llega
+    llegada-1-1 · `pc` en `T *x` = Llega
       `pc` llega a `const int *` tal como es.
       → necesita funcion-1: El parámetro es uno de los de esta función.
   molde-2 · `template <class T> void f(const T &x)` = Vale
     Tiene un hueco: `T`.
+    → compite molde-1: Se llama igual y también se mira para esta línea.
     pareja-2-1 · `const T &x` sobre `pc` = Encaja
       `pc` es un lvalue de tipo `const int *`. Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3. Se pone `const T` encima de `const int *`.
+      → habla hueco-2-1: El parámetro nombra este hueco.
+      → precede llegada-2-1: Primero se deduce, y después se mira si el argumento llega.
       capa-2-1-1 · `const T` sobre `const int *` = `T = const int *`
         `const T` sobre `const int *`. El hueco se queda con lo que hay debajo: `const int *`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
         → dice hueco-2-1: De aquí sale lo que va en ese hueco.
@@ -108,9 +126,9 @@ linea · La línea = Compila
     funcion-2 · Lo que sale del molde = `f(const int *const &)`
       Con `T = const int *`, los parámetros quedan así: `f(const int *const &)`.
       → necesita hueco-2-1: Lleva puesto lo que hay en este hueco.
-    llegada-2-1 · `pc` en `const int *const &` = Llega
+    llegada-2-1 · `pc` en `const T &x` = Llega
       `const int *const &` se liga a `pc`, sin copiar nada.
       → necesita funcion-2: El parámetro es uno de los de esta función.
   eleccion · La que se queda con la llamada = `template <class T> void f(T *x)`
-    Se queda con la llamada `template <class T> void f(T *x)`. Reciben el argumento igual de bien, y esta es más concreta: su molde admite menos tipos. Lo dice `[over.match.best.general]` ¶2.5.
+    Se queda con la llamada `template <class T> void f(T *x)`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
     → necesita molde-1: Es la que se llama.

@@ -4,7 +4,7 @@ Los paréntesis que cuentan
 ── `decltype(auto) a = i;`
 1. [Mirar `i`] `i` es un nombre escrito sin paréntesis. Vale el tipo con el que se declaró: `int`.
      · expresion linea
-2. [Escribir el tipo de `a`] Con `decltype(auto)` no hay molde que valga: `a` es de tipo `int`, sin quitar ni poner nada. Lo dice `[dcl.type.auto.deduct]` ¶5.
+2. [Escribir el tipo de `a`] Con `decltype(auto)` no hay molde que valga: `a` es de tipo `int`, como se declaró. Lo dice `[dcl.type.auto.deduct]` ¶4.
      · variable linea
 
 linea · La línea = Compila
@@ -12,13 +12,13 @@ linea · La línea = Compila
   expresion · `i` = lvalue de tipo `int`
     `i` es un nombre escrito sin paréntesis. Vale el tipo con el que se declaró: `int`.
   variable · La variable `a` = `int a`
-    Con `decltype(auto)` no hay molde que valga: `a` es de tipo `int`, sin quitar ni poner nada. Lo dice `[dcl.type.auto.deduct]` ¶5.
+    Con `decltype(auto)` no hay molde que valga: `a` es de tipo `int`, como se declaró. Lo dice `[dcl.type.auto.deduct]` ¶4.
     → necesita expresion: Su tipo es el de esta expresión.
 
 ── `decltype(auto) a = (i);`
 1. [Mirar `(i)`] `(i)` es un lvalue de tipo `int`. Los lvalues llevan un `&`.
      · expresion linea
-2. [Escribir el tipo de `a`] Con `decltype(auto)` no hay molde que valga: `a` es de tipo `int &`, sin quitar ni poner nada. Lo dice `[dcl.type.auto.deduct]` ¶5.
+2. [Escribir el tipo de `a`] Con `decltype(auto)` no hay molde que valga: `a` es de tipo `int &`, con el signo de su categoría puesto. Lo dice `[dcl.type.auto.deduct]` ¶4.
      · variable linea
 
 linea · La línea = Compila
@@ -26,7 +26,7 @@ linea · La línea = Compila
   expresion · `(i)` = lvalue de tipo `int`
     `(i)` es un lvalue de tipo `int`. Los lvalues llevan un `&`.
   variable · La variable `a` = `int &a`
-    Con `decltype(auto)` no hay molde que valga: `a` es de tipo `int &`, sin quitar ni poner nada. Lo dice `[dcl.type.auto.deduct]` ¶5.
+    Con `decltype(auto)` no hay molde que valga: `a` es de tipo `int &`, con el signo de su categoría puesto. Lo dice `[dcl.type.auto.deduct]` ¶4.
     → necesita expresion: Su tipo es el de esta expresión.
 
 ── La pregunta

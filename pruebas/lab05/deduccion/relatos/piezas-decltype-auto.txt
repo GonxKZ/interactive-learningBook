@@ -26,5 +26,5 @@ linea · La línea = Compila
   expresion · `(i)` = lvalue de tipo `int`
     `(i)` es un lvalue de tipo `int`. Los lvalues llevan un `&`.
   variable · La variable `x` = `int &x`
-    Con `decltype(auto)` no hay molde que valga: `x` es de tipo `int &`, sin quitar ni poner nada. Lo dice `[dcl.type.auto.deduct]` ¶5.
+    Con `decltype(auto)` no hay molde que valga: `x` es de tipo `int &`, con el signo de su categoría puesto. Lo dice `[dcl.type.auto.deduct]` ¶4.
     → necesita expresion: Su tipo es el de esta expresión.

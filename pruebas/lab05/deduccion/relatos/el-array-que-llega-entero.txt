@@ -10,7 +10,7 @@ El array que llega entero
      · hueco-1-1 linea
 4. [Escribir la función que sale] Con `T = int *`, los parámetros quedan así: `f(int *)`.
      · funcion-1 linea
-5. [Pasar `dias`] `dias` llega a `int *` tal como es.
+5. [Pasar `dias`] De `dias` llega un puntero a su primer elemento: `int *`.
      · llegada-1-1 linea
 
 linea · La línea = Compila
@@ -19,6 +19,8 @@ linea · La línea = Compila
     Tiene un hueco: `T`.
     pareja-1-1 · `T x` sobre `dias` = Encaja
       `dias` es un lvalue de tipo `int[7]`. Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `int *`. Lo dice `[temp.deduct.call]` ¶2.1. Se pone `T` encima de `int *`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
       capa-1-1-1 · `T` sobre `int *` = `T = int *`
         `T` sobre `int *`. El hueco se queda con lo que hay debajo: `int *`. Lo dice `[temp.deduct.type]` ¶8.
         → dice hueco-1-1: De aquí sale lo que va en ese hueco.
@@ -27,8 +29,8 @@ linea · La línea = Compila
     funcion-1 · Lo que sale del molde = `f(int *)`
       Con `T = int *`, los parámetros quedan así: `f(int *)`.
       → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
-    llegada-1-1 · `dias` en `int *` = Llega
-      `dias` llega a `int *` tal como es.
+    llegada-1-1 · `dias` en `T x` = Llega
+      De `dias` llega un puntero a su primer elemento: `int *`.
       → necesita funcion-1: El parámetro es uno de los de esta función.
 
 ── `void f(T (&x)[N])`
@@ -55,6 +57,9 @@ linea · La línea = Compila
     Tiene 2 huecos: `T`, `N`.
     pareja-1-1 · `T (&x)[N]` sobre `dias` = Encaja
       `dias` es un lvalue de tipo `int[7]`. Se pide una referencia. Se compara `T[N]`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3. Se pone `T[N]` encima de `int[7]`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → habla hueco-1-2: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
       capa-1-1-1 · `[N]` sobre `[7]` = Coinciden
         `[N]` sobre `[7]`. Los dos son arrays. Se compara cuántos elementos tienen y de qué son.
         capa-1-1-2 · `N` sobre `7` = `N = 7`
@@ -71,7 +76,7 @@ linea · La línea = Compila
       Con `T = int` y `N = 7`, los parámetros quedan así: `f(int (&)[7])`.
       → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
       → necesita hueco-1-2: Lleva puesto lo que hay en este hueco.
-    llegada-1-1 · `dias` en `int (&)[7]` = Llega
+    llegada-1-1 · `dias` en `T (&x)[N]` = Llega
       `int (&)[7]` se liga a `dias`, sin copiar nada.
       → necesita funcion-1: El parámetro es uno de los de esta función.
 

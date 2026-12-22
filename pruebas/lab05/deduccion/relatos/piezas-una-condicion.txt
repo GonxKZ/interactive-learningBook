@@ -8,12 +8,14 @@ linea · La línea = 0 de 8 pasos
     Tiene un hueco: `T`.
     pareja-1-1 · `T x` sobre `i` = Sin encajar
       `i` es un lvalue de tipo `int`. Se pone `T` encima de `int`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
       capa-1-1-1 · `T` sobre `int` = Sin apoyar
         El molde todavía no ha llegado a esta capa.
     hueco-1-1 · El hueco `T` = Vacío
       Es un tipo que hay que averiguar. Se decide cuando han hablado todas las parejas.
     condicion-1-1 · `Suma<T>` = Sin comprobar
       Se comprueba cuando todos los huecos tienen su valor.
+      → necesita hueco-1-1: Pregunta por lo que hay en este hueco.
       condicion-1-2 · `requires (T a) { … }` = Sin comprobar
         Se comprueba cuando todos los huecos tienen su valor.
         condicion-1-3 · `a + a;` = Sin comprobar
@@ -31,6 +33,7 @@ linea · La línea = 4 de 8 pasos
     Tiene un hueco: `T`.
     pareja-1-1 · `T x` sobre `i` = Encaja
       `i` es un lvalue de tipo `int`. Se pone `T` encima de `int`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
       capa-1-1-1 · `T` sobre `int` = `T = int`
         `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
         → dice hueco-1-1: De aquí sale lo que va en ese hueco.
@@ -38,8 +41,9 @@ linea · La línea = 4 de 8 pasos
       De `T` solo habla una pareja, y dice `int`.
     condicion-1-1 · `Suma<T>` = Se mira por dentro
       `Suma<T>`. `Suma` pide `requires (T a) { a + a; requires sizeof(T) == 8; }`, aquí con `T = int`.
+      → necesita hueco-1-1: Pregunta por lo que hay en este hueco.
       condicion-1-2 · `requires (T a) { … }` = Se mira por dentro
-        `requires (T a) { … }`. Vale `true` si todo lo que pide compila. Nada de esto se ejecuta.
+        `requires (T a) { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
         condicion-1-3 · `a + a;` = Sin comprobar
           Se comprueba cuando todos los huecos tienen su valor.
         condicion-1-4 · `requires sizeof(T) == 8;` = Sin comprobar
@@ -55,6 +59,7 @@ linea · La línea = No compila
     Tiene un hueco: `T`. Los tipos se deducen, y la plantilla no los admite. No se cumple `Suma<T>`, por `sizeof(T) == 8`. Con `T = int`, es falso.
     pareja-1-1 · `T x` sobre `i` = Encaja
       `i` es un lvalue de tipo `int`. Se pone `T` encima de `int`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
       capa-1-1-1 · `T` sobre `int` = `T = int`
         `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
         → dice hueco-1-1: De aquí sale lo que va en ese hueco.
@@ -62,8 +67,9 @@ linea · La línea = No compila
       De `T` solo habla una pareja, y dice `int`.
     condicion-1-1 · `Suma<T>` = No se cumple
       `Suma<T>`. `Suma` pide `requires (T a) { a + a; requires sizeof(T) == 8; }`, aquí con `T = int`.
+      → necesita hueco-1-1: Pregunta por lo que hay en este hueco.
       condicion-1-2 · `requires (T a) { … }` = No se cumple
-        `requires (T a) { … }`. Vale `true` si todo lo que pide compila. Nada de esto se ejecuta.
+        `requires (T a) { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
         condicion-1-3 · `a + a;` = Se cumple
           `a + a;`. Con `T = int`, `a + a` compila. Se cumple. Lo dice `[expr.prim.req.simple]` ¶1.
         condicion-1-4 · `requires sizeof(T) == 8;` = No se cumple

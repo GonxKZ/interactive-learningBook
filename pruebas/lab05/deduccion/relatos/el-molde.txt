@@ -21,6 +21,8 @@ linea · La línea = Compila
     Tiene un hueco: `T`.
     pareja-1-1 · `const T *x` sobre `nombre` = Encaja
       `nombre` es un lvalue de tipo `const char *const`. Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3. Se pone `const T *` encima de `const char *`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
       capa-1-1-1 · `*` sobre `*` = Coinciden
         `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
         capa-1-1-2 · `const T` sobre `const char` = `T = char`
@@ -31,7 +33,7 @@ linea · La línea = Compila
     funcion-1 · Lo que sale del molde = `f(const char *)`
       Con `T = char`, los parámetros quedan así: `f(const char *)`.
       → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
-    llegada-1-1 · `nombre` en `const char *` = Llega
+    llegada-1-1 · `nombre` en `const T *x` = Llega
       `nombre` llega a `const char *` tal como es.
       → necesita funcion-1: El parámetro es uno de los de esta función.
 

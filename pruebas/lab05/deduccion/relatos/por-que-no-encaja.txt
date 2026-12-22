@@ -10,13 +10,13 @@ La letra que no se puede sumar
      · hueco-1-1 linea
 4. [Comprobar `Sumable<T>`] `Sumable<T>`. `Sumable` pide `requires (T a, T b) { { a + b } -> std::same_as<T>; }`, aquí con `T = char`.
      · condicion-1-1 linea
-5. [Comprobar `requires (T a, T b) { … }`] `requires (T a, T b) { … }`. Vale `true` si todo lo que pide compila. Nada de esto se ejecuta.
+5. [Comprobar `requires (T a, T b) { … }`] `requires (T a, T b) { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
      · condicion-1-2 linea
 6. [Comprobar `{ a + b } -> std::same_as<T>;`] `{ a + b } -> std::same_as<T>;`. `a + b` compila y da `int`. Eso tiene que cumplir `std::same_as<T>`.
      · condicion-1-3 linea
-7. [Comprobar `std::same_as<int, char>`] `std::same_as<int, char>`. `int` y `char` son tipos distintos. No se cumple. Lo dice `[concepts.lang]`.
+7. [Comprobar `std::same_as<decltype((a + b)), T>`] `std::same_as<int, char>`. `int` y `char` son tipos distintos. No se cumple. Lo dice `[concepts.lang]`.
      · condicion-1-4 condicion-1-3 condicion-1-2 condicion-1-1 linea
-8. [Descartar `template <class T> T suma(T a, T b)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Sumable<T>`, por `std::same_as<int, char>`. `int` y `char` son tipos distintos. Lo dice `[temp.constr.decl]` ¶3.
+8. [Descartar `template <class T> T suma(T a, T b)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Sumable<T>`, por `std::same_as<int, char>`. `int` y `char` son tipos distintos. Lo dice `[temp.deduct.general]` ¶5.
      · molde-1 linea
 
 linea · La línea = No compila
@@ -25,11 +25,13 @@ linea · La línea = No compila
     Tiene un hueco: `T`. Los tipos se deducen, y la plantilla no los admite. No se cumple `Sumable<T>`, por `std::same_as<int, char>`. `int` y `char` son tipos distintos.
     pareja-1-1 · `T a` sobre `'a'` = Encaja
       `'a'` es un prvalue de tipo `char`. Se pone `T` encima de `char`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
       capa-1-1-1 · `T` sobre `char` = `T = char`
         `T` sobre `char`. El hueco se queda con lo que hay debajo: `char`. Lo dice `[temp.deduct.type]` ¶8.
         → dice hueco-1-1: De aquí sale lo que va en ese hueco.
     pareja-1-2 · `T b` sobre `'b'` = Encaja
       `'b'` es un prvalue de tipo `char`. Se pone `T` encima de `char`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
       capa-1-2-1 · `T` sobre `char` = `T = char`
         `T` sobre `char`. El hueco se queda con lo que hay debajo: `char`. Lo dice `[temp.deduct.type]` ¶8.
         → dice hueco-1-1: De aquí sale lo que va en ese hueco.
@@ -37,11 +39,12 @@ linea · La línea = No compila
       Todas las parejas que hablan de `T` dicen lo mismo: `char`.
     condicion-1-1 · `Sumable<T>` = No se cumple
       `Sumable<T>`. `Sumable` pide `requires (T a, T b) { { a + b } -> std::same_as<T>; }`, aquí con `T = char`.
+      → necesita hueco-1-1: Pregunta por lo que hay en este hueco.
       condicion-1-2 · `requires (T a, T b) { … }` = No se cumple
-        `requires (T a, T b) { … }`. Vale `true` si todo lo que pide compila. Nada de esto se ejecuta.
+        `requires (T a, T b) { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
         condicion-1-3 · `{ a + b } -> std::same_as<T>;` = No se cumple
           `{ a + b } -> std::same_as<T>;`. `a + b` compila y da `int`. Eso tiene que cumplir `std::same_as<T>`.
-          condicion-1-4 · `std::same_as<int, char>` = No se cumple
+          condicion-1-4 · `std::same_as<decltype((a + b)), T>` = No se cumple
             `std::same_as<int, char>`. `int` y `char` son tipos distintos. No se cumple. Lo dice `[concepts.lang]`.
 
 ── La pregunta

@@ -21,11 +21,15 @@ linea · La línea = Compila
     Tiene un hueco: `T`.
     pareja-1-1 · `T a` sobre `2.5` = Encaja
       `2.5` es un prvalue de tipo `double`. Se pone `T` encima de `double`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
       capa-1-1-1 · `T` sobre `double` = `T = double`
         `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
         → dice hueco-1-1: De aquí sale lo que va en ese hueco.
     pareja-1-2 · `std::type_identity_t<T> b` sobre `1` = Encaja
       `1` es un prvalue de tipo `int`. Se pone `std::type_identity_t<T>` encima de `int`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-2: Primero se deduce, y después se mira si el argumento llega.
       capa-1-2-1 · `std::type_identity_t<T>` sobre `int` = De aquí no se deduce
         `std::type_identity_t<T>` sobre `int`. Muchos argumentos distintos podrían acabar dando `int`. El compilador no va hacia atrás para buscarlos. Lo dice `[temp.deduct.type]` ¶5.1.
     hueco-1-1 · El hueco `T` = `double`
@@ -33,10 +37,10 @@ linea · La línea = Compila
     funcion-1 · Lo que sale del molde = `poner(double, double)`
       Con `T = double`, los parámetros quedan así: `poner(double, double)`.
       → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
-    llegada-1-1 · `2.5` en `double` = Llega
+    llegada-1-1 · `2.5` en `T a` = Llega
       `2.5` llega a `double` tal como es.
       → necesita funcion-1: El parámetro es uno de los de esta función.
-    llegada-1-2 · `1` en `double` = Llega
+    llegada-1-2 · `1` en `std::type_identity_t<T> b` = Llega
       `1` se convierte en `double`.
       → necesita funcion-1: El parámetro es uno de los de esta función.
 
@@ -54,11 +58,13 @@ linea · La línea = No compila
     Tiene un hueco: `T`. De `T` se dicen dos cosas: `double` y `int`. El compilador no busca un tipo que valga para las dos.
     pareja-1-1 · `T a` sobre `2.5` = Encaja
       `2.5` es un prvalue de tipo `double`. Se pone `T` encima de `double`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
       capa-1-1-1 · `T` sobre `double` = `T = double`
         `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
         → dice hueco-1-1: De aquí sale lo que va en ese hueco.
     pareja-1-2 · `T b` sobre `1` = Encaja
       `1` es un prvalue de tipo `int`. Se pone `T` encima de `int`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
       capa-1-2-1 · `T` sobre `int` = `T = int`
         `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
         → dice hueco-1-1: De aquí sale lo que va en ese hueco.
@@ -71,4 +77,4 @@ linea · La línea = No compila
 (x) Solo la de `std::type_identity_t<T>`
 ( ) Solo la de `T b`
 ( ) Ninguna
-Solo la primera, con `T = double`. Desde fuera no se puede saber de qué `T` ha salido un alias, así que de ahí no se deduce nada. Decide el primer argumento y el segundo se convierte. Sirve para elegir qué argumento manda.
+Solo la primera, con `T = double`. Por dentro, `std::type_identity_t<T>` es `std::type_identity<T>::type`, y el compilador no va hacia atrás para buscar qué `T` da ese tipo. De ahí no se deduce nada. Decide el primer argumento y el segundo se convierte. Sirve para elegir qué argumento manda.

@@ -7,6 +7,7 @@ linea · La línea = 0 de 3 pasos
     Tiene 2 huecos: `T`, `U`.
     pareja-1-1 · `T x` sobre `i` = Sin encajar
       `i` es un lvalue de tipo `int`. Se pone `T` encima de `int`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
       capa-1-1-1 · `T` sobre `int` = Sin apoyar
         El molde todavía no ha llegado a esta capa.
     hueco-1-1 · El hueco `T` = Vacío
@@ -22,6 +23,7 @@ linea · La línea = 1 de 3 pasos
     Tiene 2 huecos: `T`, `U`.
     pareja-1-1 · `T x` sobre `i` = Encaja
       `i` es un lvalue de tipo `int`. Se pone `T` encima de `int`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
       capa-1-1-1 · `T` sobre `int` = `T = int`
         `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
         → dice hueco-1-1: De aquí sale lo que va en ese hueco.
@@ -38,6 +40,7 @@ linea · La línea = No compila
     Tiene 2 huecos: `T`, `U`. `U` no sale en ningún parámetro, así que ningún argumento habla de él. Hay que escribirlo entre `<` y `>`.
     pareja-1-1 · `T x` sobre `i` = Encaja
       `i` es un lvalue de tipo `int`. Se pone `T` encima de `int`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
       capa-1-1-1 · `T` sobre `int` = `T = int`
         `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
         → dice hueco-1-1: De aquí sale lo que va en ese hueco.

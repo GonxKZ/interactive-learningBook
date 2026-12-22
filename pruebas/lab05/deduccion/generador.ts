@@ -5,6 +5,9 @@
  * le cambia algo para que deje de encajar. Así compilan muchas, y las que no compilan fallan por una sola cosa.
  * Hay llamadas de uno y de dos argumentos, con paquetes, con varias plantillas entre las que elegir, con
  * condiciones, con el objeto como parámetro, variables con `auto` y clases sin sus argumentos.
+ *
+ * `escribirCaso` escribe lo que se ve más. `escribirCasoRaro`, lo que hay alrededor: alias, paquetes que no van al
+ * final o que se empiezan a mano, `...`, condiciones que nombran los parámetros, listas y varias variables.
  */
 import { Dados } from '../categorias/dados.ts';
 
@@ -223,6 +226,8 @@ export const COMUN = [
   'struct S { int n; }; enum class E { uno, dos };',
   'template <class A> struct Vec { A a; }; template <class A, class B> struct Par { A a; B b; };',
   'template <int N> struct Num { };',
+  'template <class A> using Lejos = const A *; template <class A> using Igual = A; template <class A, class B> using Vuelta = Par<B, A>;',
+  'template <class... As> using Junta = Par<As...>; template <class A, class B = A *> using Doble = Par<A, B>;',
   'template <class... Ts> struct Dice { static const char *nombre() { return __PRETTY_FUNCTION__; } };',
   'template <class A> concept Pequeno = sizeof(A) <= 4;',
   'template <class A> concept Suma = requires (A a, A b) { { a + b } -> std::same_as<A>; };',
@@ -359,4 +364,209 @@ export function escribirCaso(semilla: number): Caso {
     linea: `K${s} k${s}(${textos(lista)});`,
     que: 'clase',
   };
+}
+
+// ─── Lo que se ve menos ─────────────────────────────────────────────────────────────────────────
+
+const PATRONES = [
+  'Lejos<T> x',
+  'const Lejos<T> &x',
+  'Igual<T> x',
+  'Igual<T> &x',
+  'Igual<T &&> x',
+  'const Igual<T> &x',
+  'Igual<T *> x',
+  'Vec<Igual<T>> x',
+  'Lejos<Igual<T>> x',
+  'Vuelta<T, U> x',
+  'const Vuelta<T, int> &x',
+  'Junta<T, U> x',
+  'Doble<T> x',
+  'Doble<T, U> x',
+  'std::type_identity_t<T> x',
+  'Vec<std::type_identity_t<T>> x',
+];
+const DE_ALIAS = [
+  'const int *',
+  'int *',
+  'const char *',
+  'Vec<int>',
+  'Vec<long>',
+  'Par<int, char>',
+  'Par<char, int>',
+  'Par<int, int *>',
+  'const Par<long, long *>',
+  'int',
+  'const double',
+  'S',
+];
+const DE_SIEMPRE = ['int', 'int', 'char', 'long', 'double', 'const int', 'int *', 'const int *', 'S', 'bool'];
+const FORMAS = ['Ts', 'Ts', 'Ts &', 'const Ts &', 'Ts &&', 'Ts *'];
+const CON_EL_PARAMETRO = [
+  'requires { x + 1; }',
+  'requires { x.n; }',
+  'requires { *x; }',
+  'requires { { x + x } -> std::same_as<T>; }',
+  'requires { { *x } -> std::same_as<int &>; }',
+  'requires (T y) { y + x; }',
+  '(!requires { x + 1; })',
+  '(!requires { *x; })',
+  '(requires { *x; } || requires { x.n; })',
+  '(sizeof(x) > 4)',
+  'std::is_same_v<decltype(x), int>',
+  'std::is_same_v<decltype(x), const int &>',
+  'std::is_same_v<decltype((x)), int &>',
+  'std::integral<decltype(x + x)>',
+  '(!std::integral<T> && sizeof(T) >= 4)',
+];
+
+interface Variable {
+  readonly nombre: string;
+  readonly declara: string;
+}
+
+/** Declara una variable de uno de esos tipos. */
+const variable = (dados: Dados, numero: string, tipos: readonly string[]): Variable => {
+  const nombre = `v${numero}`;
+  return { nombre, declara: `extern ${dados.uno(tipos)} ${nombre};` };
+};
+
+const RAROS = [
+  'alias',
+  'paquetes',
+  'paquetes',
+  'medio',
+  'puntos',
+  'condicion',
+  'lista',
+  'variables',
+] as const;
+
+export function escribirCasoRaro(semilla: number): Caso {
+  const dados = new Dados(semilla);
+  const s = String(semilla);
+  const variables = (cuantas: number, tipos = DE_SIEMPRE): readonly Variable[] =>
+    Array.from({ length: cuantas }, (_, i) => variable(dados, `${s}_${i}`, tipos));
+  const textos = (lista: readonly Variable[]) =>
+    lista.map(({ nombre }) => (dados.sale(12) ? dados.uno(['3', '2.5', "'x'", '7L']) : nombre)).join(', ');
+  const con = (lista: readonly Variable[], plantillas: readonly string[], linea: string): Caso => ({
+    cabecera: [...lista.map(({ declara }) => declara), ...plantillas],
+    linea,
+    que: 'llamada',
+  });
+  const f = `f${s}`;
+  switch (dados.uno(RAROS)) {
+    case 'alias': {
+      const lista = variables(1, DE_ALIAS);
+      const patrones = dados.sale(35) ? [dados.uno(PATRONES), dados.uno(PATRONES)] : [dados.uno(PATRONES)];
+      const una = (patron: string, cual: number): string => {
+        const conU = /\bU\b/u.test(patron);
+        return `template <class T${conU ? ', class U' : ''}> Dice<Num<${cual}>, T${conU ? ', U' : ''}> ${f}(${patron});`;
+      };
+      const escrito = dados.sale(15) ? `<${dados.uno(['int', 'char'])}>` : '';
+      return con(lista, [...new Set(patrones)].map(una), `${f}${escrito}(${textos(lista)});`);
+    }
+    case 'paquetes': {
+      const lista = variables(dados.entero(0, 3));
+      const una = (_: unknown, cual: number): string => {
+        const fijos = ['T', 'U'].slice(0, dados.entero(0, 2));
+        const conPaquete = fijos.length === 0 || dados.sale(75);
+        const parametros = [
+          ...fijos.map((n) => `${dados.uno([n, n, `${n} *`, `const ${n} &`, `${n} &&`])} ${n.toLowerCase()}`),
+          ...(conPaquete ? [`${dados.uno(FORMAS)}... xs`] : []),
+        ];
+        const huecos = [...fijos.map((n) => `class ${n}`), ...(conPaquete ? ['class... Ts'] : [])];
+        const dicho = [`Num<${cual}>`, ...fijos, ...(conPaquete ? ['Ts...'] : [])];
+        return `template <${huecos.join(', ')}> Dice<${dicho.join(', ')}> ${f}(${parametros.join(', ')});`;
+      };
+      const escritos = Array.from({ length: dados.sale(30) ? dados.entero(1, 3) : 0 }, () =>
+        dados.uno(['int', 'double', 'long', 'const int *']),
+      );
+      const escrito = escritos.length === 0 ? '' : `<${escritos.join(', ')}>`;
+      return con(lista, Array.from({ length: dados.entero(1, 3) }, una), `${f}${escrito}(${textos(lista)});`);
+    }
+    case 'medio': {
+      const lista = variables(dados.entero(1, 3));
+      const [ultimo, hueco] = dados.uno([
+        ['int y', ''],
+        ['double y', ''],
+        ['U y', 'class U, '],
+        ['U *y', 'class U, '],
+      ] as const);
+      const antes = dados.sale(30) ? 'T x, ' : '';
+      const huecos = `${antes === '' ? '' : 'class T, '}${hueco}class... Ts`;
+      const dicho = [antes === '' ? '' : 'T', hueco === '' ? '' : 'U', 'Ts...'].filter((uno) => uno !== '');
+      const escrito = dados.sale(35)
+        ? `<${dados.uno(['int', 'char', 'int, int', 'int, double', 'int, char, long'])}>`
+        : '';
+      return con(
+        lista,
+        [
+          `template <${huecos}> Dice<${dicho.join(', ')}> ${f}(${antes}${dados.uno(FORMAS)}... xs, ${ultimo});`,
+        ],
+        `${f}${escrito}(${textos(lista)});`,
+      );
+    }
+    case 'puntos': {
+      const lista = variables(dados.entero(1, 2));
+      const de = (cual: number, parametros: string): string =>
+        parametros.includes('T')
+          ? `template <class T> Dice<Num<${cual}>, T> ${f}(${parametros});`
+          : `Dice<Num<${cual}>> ${f}(${parametros});`;
+      const parametros = [
+        dados.uno(['...', 'T x, ...', 'int x, ...']),
+        dados.uno(['T x', 'T *x', 'const T &x', 'T x, T y', 'T x, int y', 'double x', 'T x, double y']),
+      ];
+      return con(
+        lista,
+        parametros.map((uno, cual) => de(cual, uno)),
+        `${f}(${textos(lista)});`,
+      );
+    }
+    case 'condicion': {
+      const lista = variables(1);
+      const patron = dados.uno(['T x', 'T x', 'T &x', 'const T &x', 'T *x', 'T &&x']);
+      return con(
+        lista,
+        [`template <class T> Dice<T> ${f}(${patron}) requires ${dados.uno(CON_EL_PARAMETRO)};`],
+        `${f}(${textos(lista)});`,
+      );
+    }
+    case 'lista': {
+      const elemento = (): string => dados.uno(['1', '2', '2.5', "'a'", '3L', '4', '5']);
+      const lista = (cuantos: number): string => `{${Array.from({ length: cuantos }, elemento).join(', ')}}`;
+      const [parametro, dentro] = dados.uno([
+        ['std::initializer_list<T> x', false],
+        ['std::initializer_list<const T *> x', false],
+        ['const T (&x)[N]', false],
+        ['T (&&x)[N]', false],
+        ['const T (&x)[2]', false],
+        ['std::initializer_list<std::initializer_list<T>> x', true],
+        ['const T (&x)[N][2]', true],
+        ['T x', false],
+      ] as const);
+      const conN = parametro.includes('N');
+      const dado = dentro
+        ? `{${Array.from({ length: dados.entero(1, 2) }, () => lista(dados.entero(1, 2))).join(', ')}}`
+        : lista(dados.entero(1, 3));
+      const [otro, suyo] = dados.sale(35) ? [', T y', `, ${elemento()}`] : ['', ''];
+      return con(
+        [],
+        [
+          `template <class T${conN ? ', int N' : ''}> Dice<T${conN ? ', Num<N>' : ''}> ${f}(${parametro}${otro});`,
+        ],
+        `${f}(${dado}${suyo});`,
+      );
+    }
+    case 'variables': {
+      const lista = variables(2, DE_SIEMPRE);
+      const uno = ({ nombre }: Variable, cual: number): string =>
+        `${dados.uno(['', '', '&', '*', '&&', '*const '])}x${s}${cual === 0 ? '' : `_${cual}`} = ${dados.sale(15) ? dados.uno(['3', '2.5', '{1, 2}', '{3}']) : nombre}`;
+      return {
+        cabecera: lista.map(({ declara }) => declara),
+        linea: `${dados.sale(25) ? 'const ' : ''}auto ${lista.map(uno).join(', ')};`,
+        que: 'variable',
+      };
+    }
+  }
 }

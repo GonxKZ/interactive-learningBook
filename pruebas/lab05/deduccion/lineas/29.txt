@@ -1,0 +1,362 @@
+struct A; extern A n; template <class T> void f(T x);
+f(&n);
+  => sale: void
+  [Apoyar `T` sobre `A *`] `T` sobre `A *`. El hueco se queda con lo que hay debajo: `A *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `A *`.
+  [Escribir la función que sale] Con `T = A *`, los parámetros quedan así: `f(A *)`.
+  [Pasar `&n`] `&n` llega a `A *` tal como es.
+
+struct A; extern A n; template <class T> void f(T x);
+auto x = n;
+  => error: `A` está declarada y no definida. No puede haber una variable de ese tipo.
+  [Apoyar `auto` sobre `A`] `auto` sobre `A`. El hueco se queda con lo que hay debajo: `A`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `auto`] De `auto` solo habla una pareja, y dice `A`.
+  [Escribir el tipo que sale] Con `auto = A`, `x` es de tipo `A`.
+  [Pasar `n`] `n` llega a `A` tal como es.
+  [Usar la que se ha elegido] `A` está declarada y no definida. No puede haber una variable de ese tipo. Lo dice `[basic.def]` ¶5.
+
+struct A; extern A n; template <class T> void f(T x);
+auto &x = n;
+  => sale: A &
+  [Preparar la pareja `auto &x` sobre `n`] Se pide una referencia. Se compara `auto`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `auto` sobre `A`] `auto` sobre `A`. El hueco se queda con lo que hay debajo: `A`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `auto`] De `auto` solo habla una pareja, y dice `A`.
+  [Escribir el tipo que sale] Con `auto = A`, `x` es de tipo `A &`.
+  [Pasar `n`] `A &` se liga a `n`, sin copiar nada.
+
+struct A; extern A n; template <class T> void f(T &x);
+f(n);
+  => sale: void
+  [Preparar la pareja `T &x` sobre `n`] Se pide una referencia. Se compara `T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `A`] `T` sobre `A`. El hueco se queda con lo que hay debajo: `A`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `A`.
+  [Escribir la función que sale] Con `T = A`, los parámetros quedan así: `f(A &)`.
+  [Pasar `n`] `A &` se liga a `n`, sin copiar nada.
+
+struct A; extern A n; template <class T> T f(T &x);
+f(n);
+  => error: `A` está declarada y no definida. No se puede llamar a una función que la devuelve por valor.
+  [Preparar la pareja `T &x` sobre `n`] Se pide una referencia. Se compara `T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `A`] `T` sobre `A`. El hueco se queda con lo que hay debajo: `A`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `A`.
+  [Escribir la función que sale] Con `T = A`, los parámetros quedan así: `f(A &)`.
+  [Pasar `n`] `A &` se liga a `n`, sin copiar nada.
+  [Usar la que se ha elegido] `A` está declarada y no definida. No se puede llamar a una función que la devuelve por valor. Lo dice `[basic.lval]` ¶9.
+
+struct A; extern A n; template <class T> void f(T x) requires (sizeof(T) > 1);
+f(n);
+  => limite: No se sabe si se cumple `(sizeof(T) > 1)`. Esta mesa no sabe comprobarlo.
+  [Apoyar `T` sobre `A`] `T` sobre `A`. El hueco se queda con lo que hay debajo: `A`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `A`.
+  [Comprobar `(sizeof(T) > 1)`] `(sizeof(T) > 1)`. Esta mesa no sabe comprobarlo.
+  [Descartar `template <class T> void f(T x)`] No se sabe si se cumple `(sizeof(T) > 1)`. Esta mesa no sabe comprobarlo.
+
+struct S { int n; S &yo() &; };
+extern volatile S vs; template <class T> void f(T x);
+f(vs);
+  => error: `vs` es un lvalue de tipo `volatile S`, y no se convierte en `S`.
+  [Preparar la pareja `T x` sobre `vs`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `volatile` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `S`] `T` sobre `S`. El hueco se queda con lo que hay debajo: `S`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `S`.
+  [Escribir la función que sale] Con `T = S`, los parámetros quedan así: `f(S)`.
+  [Pasar `vs`] `vs` es un lvalue de tipo `volatile S`, y no se convierte en `S`. Lo dice `[over.match.viable]` ¶4.
+
+extern volatile int vi;
+extern volatile int vi; template <class T> void f(T x);
+f(vi);
+  => sale: void
+  [Preparar la pareja `T x` sobre `vi`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `volatile` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `vi`] `vi` llega a `int` tal como es.
+
+extern volatile int vi;
+extern volatile int vi; template <class T> void f(T x);
+auto x = vi;
+  => sale: int
+  [Preparar la pareja `auto x` sobre `vi`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `volatile` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `auto` sobre `int`] `auto` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `auto`] De `auto` solo habla una pareja, y dice `int`.
+  [Escribir el tipo que sale] Con `auto = int`, `x` es de tipo `int`.
+  [Pasar `vi`] `vi` llega a `int` tal como es.
+
+struct B { unsigned b : 3; int n; }; extern B b; template <class T> void f(T &x);
+f(b.b);
+  => error: Un campo de bits no tiene dirección, y `unsigned int &` necesita un objeto al que ligarse.
+  [Preparar la pareja `T &x` sobre `b.b`] Se pide una referencia. Se compara `T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `unsigned int`] `T` sobre `unsigned int`. El hueco se queda con lo que hay debajo: `unsigned int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `unsigned int`.
+  [Escribir la función que sale] Con `T = unsigned int`, los parámetros quedan así: `f(unsigned int &)`.
+  [Pasar `b.b`] `unsigned int &` se liga a `b.b`, sin copiar nada.
+  [Usar la que se ha elegido] Un campo de bits no tiene dirección, y `unsigned int &` necesita un objeto al que ligarse. Lo dice `[class.bit]` ¶3.
+
+struct B { unsigned b : 3; int n; }; extern B b; template <class T> void f(T &x);
+f(b.n);
+  => sale: void
+  [Preparar la pareja `T &x` sobre `b.n`] Se pide una referencia. Se compara `T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int &)`.
+  [Pasar `b.n`] `int &` se liga a `b.n`, sin copiar nada.
+
+struct B { unsigned b : 3; int n; }; extern B b; template <class T> void f(T &x);
+auto &x = b.b;
+  => error: Un campo de bits no tiene dirección, y `unsigned int &` necesita un objeto al que ligarse.
+  [Preparar la pareja `auto &x` sobre `b.b`] Se pide una referencia. Se compara `auto`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `auto` sobre `unsigned int`] `auto` sobre `unsigned int`. El hueco se queda con lo que hay debajo: `unsigned int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `auto`] De `auto` solo habla una pareja, y dice `unsigned int`.
+  [Escribir el tipo que sale] Con `auto = unsigned int`, `x` es de tipo `unsigned int &`.
+  [Pasar `b.b`] `unsigned int &` se liga a `b.b`, sin copiar nada.
+  [Usar la que se ha elegido] Un campo de bits no tiene dirección, y `unsigned int &` necesita un objeto al que ligarse. Lo dice `[class.bit]` ¶3.
+
+struct B { unsigned b : 3; int n; }; extern B b; template <class T> void f(T &x);
+auto x = b.b;
+  => sale: unsigned int
+  [Apoyar `auto` sobre `unsigned int`] `auto` sobre `unsigned int`. El hueco se queda con lo que hay debajo: `unsigned int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `auto`] De `auto` solo habla una pareja, y dice `unsigned int`.
+  [Escribir el tipo que sale] Con `auto = unsigned int`, `x` es de tipo `unsigned int`.
+  [Pasar `b.b`] `b.b` llega a `unsigned int` tal como es.
+
+struct B { unsigned b : 3; int n; }; extern B b; template <class T> void f(T &x);
+auto &&x = b.b;
+  => error: Un campo de bits no tiene dirección, y `unsigned int &` necesita un objeto al que ligarse.
+  [Preparar la pareja `auto &&x` sobre `b.b`] Se pide una referencia. Se compara `auto`, sin el `&&`, y al argumento no se le quita nada. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `unsigned int &` en lugar de con `unsigned int`. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `auto` sobre `unsigned int &`] `auto` sobre `unsigned int &`. El hueco se queda con lo que hay debajo: `unsigned int &`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `auto`] De `auto` solo habla una pareja, y dice `unsigned int &`.
+  [Escribir el tipo que sale] Con `auto = unsigned int &`, `x` es de tipo `unsigned int &`.
+  [Pasar `b.b`] `unsigned int &` se liga a `b.b`, sin copiar nada.
+  [Usar la que se ha elegido] Un campo de bits no tiene dirección, y `unsigned int &` necesita un objeto al que ligarse. Lo dice `[class.bit]` ¶3.
+
+struct B { unsigned b : 3; int n; }; extern B b; template <class T> void f(const T &x);
+f(b.b);
+  => sale: void
+  [Preparar la pareja `const T &x` sobre `b.b`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `const T` sobre `unsigned int`] `const T` sobre `unsigned int`. El hueco se queda con lo que hay debajo: `unsigned int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `unsigned int`.
+  [Escribir la función que sale] Con `T = unsigned int`, los parámetros quedan así: `f(const unsigned int &)`.
+  [Pasar `b.b`] `const unsigned int &` se liga a `b.b`, sin copiar nada.
+
+struct B { unsigned b : 3; int n; }; extern B b; template <class T> void f(T &&x);
+f(b.b);
+  => error: Un campo de bits no tiene dirección, y `unsigned int &` necesita un objeto al que ligarse.
+  [Preparar la pareja `T &&x` sobre `b.b`] Se pide una referencia. Se compara `T`, sin el `&&`, y al argumento no se le quita nada. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `unsigned int &` en lugar de con `unsigned int`. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `unsigned int &`] `T` sobre `unsigned int &`. El hueco se queda con lo que hay debajo: `unsigned int &`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `unsigned int &`.
+  [Escribir la función que sale] Con `T = unsigned int &`, los parámetros quedan así: `f(unsigned int &)`.
+  [Pasar `b.b`] `unsigned int &` se liga a `b.b`, sin copiar nada.
+  [Usar la que se ha elegido] Un campo de bits no tiene dirección, y `unsigned int &` necesita un objeto al que ligarse. Lo dice `[class.bit]` ¶3.
+
+struct B { unsigned b : 3; int n; }; extern B b; template <class T> void f(T &&x);
+f(b.b + 1);
+  => sale: void
+  [Preparar la pareja `T &&x` sobre `b.b + 1`] Se pide una referencia. Se compara `T`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int &&)`.
+  [Pasar `b.b + 1`] `int &&` se liga a un temporal en el que se guarda `b.b + 1`.
+
+struct B { unsigned b : 3; int n; }; extern B b; template <class T> void f(T x); template <class T> long f(T &x);
+f(b.b);
+  => error: Empatan.
+  [Apoyar `T` sobre `unsigned int`] `T` sobre `unsigned int`. El hueco se queda con lo que hay debajo: `unsigned int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `unsigned int`.
+  [Escribir la función que sale] Con `T = unsigned int`, los parámetros quedan así: `f(unsigned int)`.
+  [Pasar `b.b`] `b.b` llega a `unsigned int` tal como es.
+  [Preparar la pareja `T &x` sobre `b.b`] Se pide una referencia. Se compara `T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `unsigned int`] `T` sobre `unsigned int`. El hueco se queda con lo que hay debajo: `unsigned int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `unsigned int`.
+  [Escribir la función que sale] Con `T = unsigned int`, los parámetros quedan así: `f(unsigned int &)`.
+  [Pasar `b.b`] `unsigned int &` se liga a `b.b`, sin copiar nada.
+  [Elegir entre las que valen] `template <class T> void f(T x)` y `template <class T> long f(T &x)` empatan. Reciben los argumentos igual de bien, y ninguna es más concreta: el molde de cada una encaja sobre el de la otra. El compilador no elige por ti, y la línea no compila. Lo dice `[over.match.best.general]` ¶3.
+
+extern std::unique_ptr<int> u; template <class T> void f(T x);
+f(u);
+  => error: Un `std::unique_ptr<int>` no se puede copiar. Solo se puede mover, con `std::move`.
+  [Apoyar `T` sobre `std::unique_ptr<int>`] `T` sobre `std::unique_ptr<int>`. El hueco se queda con lo que hay debajo: `std::unique_ptr<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `std::unique_ptr<int>`.
+  [Escribir la función que sale] Con `T = std::unique_ptr<int>`, los parámetros quedan así: `f(std::unique_ptr<int>)`.
+  [Pasar `u`] `u` llega a `std::unique_ptr<int>` tal como es.
+  [Usar la que se ha elegido] Un `std::unique_ptr<int>` no se puede copiar. Solo se puede mover, con `std::move`.
+
+extern std::unique_ptr<int> u; template <class T> void f(T x);
+f(std::move(u));
+  => sale: void
+  [Apoyar `T` sobre `std::unique_ptr<int>`] `T` sobre `std::unique_ptr<int>`. El hueco se queda con lo que hay debajo: `std::unique_ptr<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `std::unique_ptr<int>`.
+  [Escribir la función que sale] Con `T = std::unique_ptr<int>`, los parámetros quedan así: `f(std::unique_ptr<int>)`.
+  [Pasar `std::move(u)`] `std::move(u)` llega a `std::unique_ptr<int>` tal como es.
+
+extern std::unique_ptr<int> u; template <class T> void f(T x);
+auto x = u;
+  => error: Un `std::unique_ptr<int>` no se puede copiar. Solo se puede mover, con `std::move`.
+  [Apoyar `auto` sobre `std::unique_ptr<int>`] `auto` sobre `std::unique_ptr<int>`. El hueco se queda con lo que hay debajo: `std::unique_ptr<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `auto`] De `auto` solo habla una pareja, y dice `std::unique_ptr<int>`.
+  [Escribir el tipo que sale] Con `auto = std::unique_ptr<int>`, `x` es de tipo `std::unique_ptr<int>`.
+  [Pasar `u`] `u` llega a `std::unique_ptr<int>` tal como es.
+  [Usar la que se ha elegido] Un `std::unique_ptr<int>` no se puede copiar. Solo se puede mover, con `std::move`.
+
+extern std::unique_ptr<int> u; template <class T> void f(T x);
+auto x = std::move(u);
+  => sale: std::unique_ptr<int>
+  [Apoyar `auto` sobre `std::unique_ptr<int>`] `auto` sobre `std::unique_ptr<int>`. El hueco se queda con lo que hay debajo: `std::unique_ptr<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `auto`] De `auto` solo habla una pareja, y dice `std::unique_ptr<int>`.
+  [Escribir el tipo que sale] Con `auto = std::unique_ptr<int>`, `x` es de tipo `std::unique_ptr<int>`.
+  [Pasar `std::move(u)`] `std::move(u)` llega a `std::unique_ptr<int>` tal como es.
+
+extern std::unique_ptr<int> u; template <class T> void f(T x);
+auto &x = u;
+  => sale: std::unique_ptr<int> &
+  [Preparar la pareja `auto &x` sobre `u`] Se pide una referencia. Se compara `auto`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `auto` sobre `std::unique_ptr<int>`] `auto` sobre `std::unique_ptr<int>`. El hueco se queda con lo que hay debajo: `std::unique_ptr<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `auto`] De `auto` solo habla una pareja, y dice `std::unique_ptr<int>`.
+  [Escribir el tipo que sale] Con `auto = std::unique_ptr<int>`, `x` es de tipo `std::unique_ptr<int> &`.
+  [Pasar `u`] `std::unique_ptr<int> &` se liga a `u`, sin copiar nada.
+
+extern std::vector<std::unique_ptr<int>> u; template <class T> void f(T x);
+f(u);
+  => limite: Esta mesa no sabe si un `std::vector<std::unique_ptr<int>>` se puede copiar: depende de lo que lleva dentro.
+  [Apoyar `T` sobre `std::vector<std::unique_ptr<int>>`] `T` sobre `std::vector<std::unique_ptr<int>>`. El hueco se queda con lo que hay debajo: `std::vector<std::unique_ptr<int>>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `std::vector<std::unique_ptr<int>>`.
+  [Escribir la función que sale] Con `T = std::vector<std::unique_ptr<int>>`, los parámetros quedan así: `f(std::vector<std::unique_ptr<int>>)`.
+  [Pasar `u`] `u` llega a `std::vector<std::unique_ptr<int>>` tal como es.
+  [Usar la que se ha elegido] Esta mesa no sabe si un `std::vector<std::unique_ptr<int>>` se puede copiar: depende de lo que lleva dentro.
+
+extern std::vector<std::unique_ptr<int>> u; template <class T> void f(T x);
+f(std::move(u));
+  => limite: Esta mesa no sabe si un `std::vector<std::unique_ptr<int>>` se puede copiar: depende de lo que lleva dentro.
+  [Apoyar `T` sobre `std::vector<std::unique_ptr<int>>`] `T` sobre `std::vector<std::unique_ptr<int>>`. El hueco se queda con lo que hay debajo: `std::vector<std::unique_ptr<int>>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `std::vector<std::unique_ptr<int>>`.
+  [Escribir la función que sale] Con `T = std::vector<std::unique_ptr<int>>`, los parámetros quedan así: `f(std::vector<std::unique_ptr<int>>)`.
+  [Pasar `std::move(u)`] `std::move(u)` llega a `std::vector<std::unique_ptr<int>>` tal como es.
+  [Usar la que se ha elegido] Esta mesa no sabe si un `std::vector<std::unique_ptr<int>>` se puede copiar: depende de lo que lleva dentro.
+
+struct B { int n; void m(); }; struct D : B { }; extern D d2; template <class T> void f(T x);
+f(d2.n);
+  => limite: `D` hereda de `B`, y la herencia no se sigue en esta mesa.
+  [Leer la línea] `D` hereda de `B`, y la herencia no se sigue en esta mesa.
+
+struct B { int n; void m(); }; struct D : B { }; extern D d2; template <class T> void f(T x);
+f(d2);
+  => limite: El constructor de `D` que hace falta depende de lo que haya dentro de otra clase, y esa no se sigue en esta mesa.
+  [Apoyar `T` sobre `D`] `T` sobre `D`. El hueco se queda con lo que hay debajo: `D`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `D`.
+  [Escribir la función que sale] Con `T = D`, los parámetros quedan así: `f(D)`.
+  [Pasar `d2`] `d2` llega a `D` tal como es.
+  [Usar la que se ha elegido] El constructor de `D` que hace falta depende de lo que haya dentro de otra clase, y esa no se sigue en esta mesa.
+
+struct B { int n; void m(); }; struct D : B { }; extern D d2; template <class T> void f(T x);
+f(&d2);
+  => sale: void
+  [Apoyar `T` sobre `D *`] `T` sobre `D *`. El hueco se queda con lo que hay debajo: `D *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `D *`.
+  [Escribir la función que sale] Con `T = D *`, los parámetros quedan así: `f(D *)`.
+  [Pasar `&d2`] `&d2` llega a `D *` tal como es.
+
+struct B { int n; void m(); }; struct D : B { }; extern D d2; template <class T> void f(T x) requires requires { x.n; };
+f(d2);
+  => limite: No se sabe si se cumple `requires { x.n; }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+  [Apoyar `T` sobre `D`] `T` sobre `D`. El hueco se queda con lo que hay debajo: `D`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `D`.
+  [Comprobar `requires { … }`] `requires { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+  [Comprobar `x.n;`] `x.n;`. `D` hereda de `B`, y la herencia no se sigue en esta mesa.
+  [Descartar `template <class T> void f(T x)`] No se sabe si se cumple `requires { x.n; }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+
+struct B { int n; void m(); }; struct D : B { }; extern D d2; template <class T> void f(T x) requires requires { x.m(); };
+f(d2);
+  => limite: No se sabe si se cumple `requires { x.m(); }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+  [Apoyar `T` sobre `D`] `T` sobre `D`. El hueco se queda con lo que hay debajo: `D`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `D`.
+  [Comprobar `requires { … }`] `requires { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+  [Comprobar `x.m();`] `x.m();`. `D` hereda de `B`, y la herencia no se sigue en esta mesa.
+  [Descartar `template <class T> void f(T x)`] No se sabe si se cumple `requires { x.m(); }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+
+struct B { using tipo = int; }; struct D : B { }; extern D d2; template <class T> void f(T x, typename T::tipo y);
+f(d2, 3);
+  => limite: Esta mesa no sabe si un `int` se convierte en `typename D::tipo`.
+  [Apoyar `T` sobre `D`] `T` sobre `D`. El hueco se queda con lo que hay debajo: `D`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `typename T::tipo` sobre `int`] `typename T::tipo` sobre `int`. Muchos argumentos distintos podrían acabar dando `int`. El compilador no va hacia atrás para buscarlos. Lo dice `[temp.deduct.type]` ¶5.1.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `D`.
+  [Escribir la función que sale] Con `T = D`, los parámetros quedan así: `f(D, typename D::tipo)`.
+  [Pasar `d2`] `d2` llega a `D` tal como es.
+  [Pasar `3`] Esta mesa no sabe si un `int` se convierte en `typename D::tipo`.
+
+struct B { using tipo = int; }; struct D : B { }; extern D d2; template <class T> void f(T x) requires requires { typename T::tipo; };
+f(d2);
+  => limite: No se sabe si se cumple `requires { typename T::tipo; }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+  [Apoyar `T` sobre `D`] `T` sobre `D`. El hueco se queda con lo que hay debajo: `D`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `D`.
+  [Comprobar `requires { … }`] `requires { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+  [Comprobar `typename T::tipo;`] `typename T::tipo;`. Esta mesa no sabe comprobarlo.
+  [Descartar `template <class T> void f(T x)`] No se sabe si se cumple `requires { typename T::tipo; }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+
+struct B { }; struct D : B { }; extern D d2; extern B b2; template <class T> void f(T x, const B &y);
+f(3, d2);
+  => limite: Esta mesa no sabe si un `D` se convierte en `const B`.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Preparar la pareja `const B &y` sobre `d2`] Se pide una referencia. Se compara `const B`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Mirar la pareja `const B &y` sobre `d2`] En `const B &y` no queda ningún hueco, así que de `d2` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, const B &)`.
+  [Pasar `3`] `3` llega a `int` tal como es.
+  [Pasar `d2`] Esta mesa no sabe si un `D` se convierte en `const B`.
+
+struct B { }; struct D : B { }; extern D d2; extern B b2; template <class T> void f(T x, const B &y);
+f(3, b2);
+  => sale: void
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Preparar la pareja `const B &y` sobre `b2`] Se pide una referencia. Se compara `const B`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Mirar la pareja `const B &y` sobre `b2`] En `const B &y` no queda ningún hueco, así que de `b2` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, const B &)`.
+  [Pasar `3`] `3` llega a `int` tal como es.
+  [Pasar `b2`] `const B &` se liga a `b2`, sin copiar nada.
+
+struct B { }; struct D : B { }; extern D *pd; extern B *pb; template <class T> void f(T x, const B *y);
+f(3, pd);
+  => limite: Esta mesa no sabe si un `D *` se convierte en `const B *`.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Mirar la pareja `const B *y` sobre `pd`] En `const B *y` no queda ningún hueco, así que de `pd` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, const B *)`.
+  [Pasar `3`] `3` llega a `int` tal como es.
+  [Pasar `pd`] Esta mesa no sabe si un `D *` se convierte en `const B *`.
+
+struct B { }; struct D : B { }; extern D *pd; extern B *pb; template <class T> void f(T x, const B *y);
+f(3, pb);
+  => sale: void
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Mirar la pareja `const B *y` sobre `pb`] En `const B *y` no queda ningún hueco, así que de `pb` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, const B *)`.
+  [Pasar `3`] `3` llega a `int` tal como es.
+  [Pasar `pb`] `pb` llega a `const B *`, que además promete no cambiar lo que hay detrás.
+
+struct B { }; struct D : B { }; extern D *pd; template <class T> void f(T x) requires std::convertible_to<T, B *>;
+f(pd);
+  => limite: No se sabe si se cumple `std::convertible_to<T, B *>`. Esta mesa no sabe comprobarlo.
+  [Apoyar `T` sobre `D *`] `T` sobre `D *`. El hueco se queda con lo que hay debajo: `D *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `D *`.
+  [Comprobar `std::convertible_to<T, B *>`] `std::convertible_to<T, B *>`. Esta mesa no sabe comprobarlo.
+  [Descartar `template <class T> void f(T x)`] No se sabe si se cumple `std::convertible_to<T, B *>`. Esta mesa no sabe comprobarlo.
+
+template <class T> struct B { }; struct D : B<int> { }; extern D d2; template <class T> void f(B<T> x);
+f(d2);
+  => limite: `D` hereda de otra clase. Puede que encaje por ahí, y esta mesa no sigue la herencia.
+  [Apoyar `B<T>` sobre `D`] `B<T>` sobre `D`. `D` hereda de otra clase. Puede que encaje por ahí, y esta mesa no sigue la herencia.
+  [Dejar `template <class T> void f(B<T> x)`] `D` hereda de otra clase. Puede que encaje por ahí, y esta mesa no sigue la herencia.
+
+struct S { int n; S &yo() &; };
+extern S s;
+template <class T> struct B { }; struct D : B<int> { }; extern D d2; template <class T> void f(B<T> x);
+f(s);
+  => error: `B<T> x` no encaja sobre `s`. El molde pide un `B` con algo dentro, y debajo hay `S`.
+  [Apoyar `B<T>` sobre `S`] `B<T>` sobre `S`. El molde pide un `B` con algo dentro, y debajo hay `S`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T> void f(B<T> x)`] `template <class T> void f(B<T> x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+
+template <class T> struct B { }; struct D : B<int> { }; extern D *pd; template <class T> void f(B<T> *x);
+f(pd);
+  => limite: `D` hereda de otra clase. Puede que encaje por ahí, y esta mesa no sigue la herencia.
+  [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `B<T>` sobre `D`] `B<T>` sobre `D`. `D` hereda de otra clase. Puede que encaje por ahí, y esta mesa no sigue la herencia.
+  [Dejar `template <class T> void f(B<T> *x)`] `D` hereda de otra clase. Puede que encaje por ahí, y esta mesa no sigue la herencia.

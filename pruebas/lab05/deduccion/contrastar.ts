@@ -12,12 +12,19 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { compilar, COMPILADORES, correr, version } from '../declaraciones/compiladores.ts';
-import { COMUN, escribirCaso } from './generador.ts';
+import { COMUN, escribirCaso, escribirCasoRaro } from './generador.ts';
 import type { Caso } from './generador.ts';
 import { contestar } from './contestar.ts';
 import type { Respuesta } from './contestar.ts';
 import { LINEAS } from './lineas.ts';
 
+/**
+ * Si algo se estrecha entre llaves y no es una constante, GCC solo avisa, y la norma pide que no compile
+ * ([dcl.init.list] ¶7).
+ */
+const DE_GCC = ['-Werror=narrowing'];
+/** Con un `char *` que recibe `"hola"`, que es de `const char`, el que solo avisa es Clang. */
+const DE_CLANG = ['-ferror-limit=0', '-Werror=writable-strings'];
 const POR_ARCHIVO = 300;
 const EN_LA_MUESTRA = 300;
 
@@ -27,6 +34,20 @@ interface Juzgado {
   readonly numero: number;
 }
 
+/** Los parámetros de cada plantilla que hay en la cabecera, y en qué sitio empieza su paquete. */
+function hayPaqueteFrenteAUnoSuelto(cabecera: readonly string[]): boolean {
+  const formas = cabecera
+    .flatMap((una) => una.split(/;\s*/u))
+    .filter((una) => una.startsWith('template'))
+    .map((una) => {
+      const parametros = (/\bf\d*\((.*)\)/u.exec(una)?.[1] ?? '').split(', ');
+      return { cuantos: parametros.length, paquete: parametros.findIndex((uno) => uno.includes('...')) };
+    });
+  return formas.some(({ paquete }) =>
+    formas.some((otra) => paquete >= 0 && otra.cuantos > paquete && otra.paquete !== paquete),
+  );
+}
+
 /**
  * Donde un compilador no sigue la norma, y el otro y la mesa sí. Se cuentan aparte.
  *
@@ -34,6 +55,12 @@ interface Juzgado {
  * `int*` encaje en `const T* const (&)[3]` ([temp.deduct.call] ¶4.2). Clang 21, si hay una
  * función corriente que recibe el argumento sin cambiarle nada, deja de mirar las plantillas y también deja de
  * ver que otra función corriente empata con ella ([over.match.best.general] ¶2).
+ *
+ * GCC también desempata cuando enfrente del paquete de una plantilla hay un parámetro suelto de la otra. La norma
+ * no: de un paquete no se deduce un parámetro suelto ([temp.deduct.type] ¶10), y el ¶11 de [temp.deduct.partial]
+ * pide que enfrente del paquete no haya nada. Y en `auto x = a, &&y = b;` deja que `auto` sea `int` en una
+ * variable e `int&` en la otra ([dcl.spec.auto.general] ¶7). Clang 21 deja llamar a una función que devuelve por
+ * valor una clase abstracta ([basic.lval] ¶9).
  */
 const RAREZAS: readonly {
   readonly juez: 'Clang' | 'GCC';
@@ -41,13 +68,34 @@ const RAREZAS: readonly {
 }[] = [
   {
     juez: 'GCC',
-    vale: ({ respuesta }, error) =>
+    vale: ({ caso: { cabecera, linea }, respuesta }, error) =>
       respuesta.tipo !== null &&
-      /^binding reference of type .*\*.*&&' to .* discards qualifiers$/u.test(error),
+      (/^binding reference of type .*\*.*&&' to .* discards qualifiers$/u.test(error) ||
+        (error.startsWith('no matching function') &&
+          linea.includes('std::move') &&
+          cabecera.some((una) => /const \w+ \* ?&&/u.test(una)))),
   },
   {
     juez: 'GCC',
     vale: ({ respuesta }) => respuesta.mensaje.includes('los que hay dentro de un array no se convierten'),
+  },
+  {
+    juez: 'GCC',
+    vale: ({ caso: { cabecera }, respuesta }, error) =>
+      respuesta.mensaje === 'Empatan.' && error === 'la acepta' && hayPaqueteFrenteAUnoSuelto(cabecera),
+  },
+  {
+    juez: 'GCC',
+    vale: ({ caso: { que, linea }, respuesta }, error) =>
+      que === 'variable' &&
+      error === 'la acepta' &&
+      linea.includes('&&') &&
+      respuesta.mensaje.startsWith('De `auto` se dicen dos cosas'),
+  },
+  {
+    juez: 'Clang',
+    vale: ({ respuesta }, error) =>
+      error === 'la acepta' && /es abstracta.*la devuelve por valor/u.test(respuesta.mensaje),
   },
   {
     juez: 'Clang',
@@ -59,17 +107,22 @@ const RAREZAS: readonly {
   },
 ];
 
+const esRareza = (uno: Juzgado, juez: string, error: string): boolean =>
+  RAREZAS.some((una) => una.juez === juez && una.vale(uno, error));
+
 const llamada = ({ linea }: Caso): string => linea.replace(/;$/u, '');
 
 /** El nombre de lo que se declara en la línea: lo primero que hay detrás de `auto` o de la clase. */
 const loDeclarado = (linea: string): string =>
-  /(?:\bauto\b|^[A-Z]\w*)(?:\W|\bconst\b|\bS::)*(\w+)/u.exec(linea)?.[1] ?? '';
+  /(?:\bauto\b|^(?:const )?[A-Z]\w*)(?:\W|\bconst\b|\bS::)*(\w+)/u.exec(linea)?.[1] ?? '';
 
 function comprobar({ caso, respuesta: { tipo } }: Pick<Juzgado, 'caso' | 'respuesta'>): string {
   if (tipo === null) return caso.que === 'llamada' ? `(void)${caso.linea}` : caso.linea;
   if (caso.que === 'llamada')
     return `static_assert(__is_same(decltype(${llamada(caso)}), ${tipo})); (void)${caso.linea}`;
-  return `${caso.linea} static_assert(__is_same(decltype(${loDeclarado(caso.linea)}), ${tipo}));`;
+  // De una clase se dice cuál sale. El `const` de `const Caja c(3);` ya está a la vista.
+  const suyo = `decltype(${loDeclarado(caso.linea)})`;
+  return `${caso.linea} static_assert(__is_same(${caso.que === 'clase' ? `std::remove_cv_t<${suyo}>` : suyo}, ${tipo}));`;
 }
 
 /** Las líneas escogidas, cada una en su espacio de nombres para que no choquen. */
@@ -81,6 +134,7 @@ async function lasEscogidas(
     '#include <array>',
     '#include <concepts>',
     '#include <initializer_list>',
+    '#include <memory>',
     '#include <string>',
     '#include <type_traits>',
     '#include <utility>',
@@ -92,15 +146,13 @@ async function lasEscogidas(
       `namespace n${numero} { ${una.caso.cabecera.join(' ').replaceAll('\n', ' ')} void prueba() { ${comprobar(una)} } }`,
   );
   await writeFile(archivo, `${[...inicio, ...lineas].join('\n')}\n`);
-  const jueces = await Promise.all([
-    compilar(clang, ['-ferror-limit=0', '-w'], archivo),
-    compilar(gcc, ['-w'], archivo),
-  ]);
+  const jueces = await Promise.all([compilar(clang, DE_CLANG, archivo), compilar(gcc, DE_GCC, archivo)]);
   const distintas = juzgadas.flatMap(({ caso, respuesta }, numero) => {
     if (respuesta.clase === 'limite') return [];
     return jueces.flatMap(({ errores }, cual) => {
       const error = errores.get(inicio.length + 1 + numero);
-      return (error === undefined) === (respuesta.tipo !== null)
+      return (error === undefined) === (respuesta.tipo !== null) ||
+        esRareza({ caso, respuesta, numero }, cual === 0 ? 'Clang' : 'GCC', error ?? 'la acepta')
         ? []
         : [
             `${caso.cabecera.join('\n')}\n${caso.linea}\n  mesa: ${respuesta.tipo ?? respuesta.mensaje}\n  ${cual === 0 ? 'Clang' : 'GCC'}: ${error ?? 'la acepta'}`,
@@ -140,7 +192,8 @@ try {
   for (let desde = 0; desde < Number(pedidos); desde += POR_ARCHIVO) {
     const cuantos = Math.min(POR_ARCHIVO, Number(pedidos) - desde);
     const juzgados = Array.from({ length: cuantos }, (_, i): Juzgado => {
-      const caso = escribirCaso(Number(escrita) + desde + i);
+      const semilla = Number(escrita) + desde + i;
+      const caso = i % 3 === 2 ? escribirCasoRaro(semilla) : escribirCaso(semilla);
       return { caso, respuesta: contestar(caso), numero: desde + i };
     });
     const lineas = COMUN.split('\n');
@@ -151,10 +204,7 @@ try {
     for (const uno of juzgados) deLinea.set(lineas.push(`void t${uno.numero}() { ${comprobar(uno)} }`), uno);
     const archivo = join(carpeta, 'casos.cpp');
     await writeFile(archivo, `${lineas.join('\n')}\n`);
-    const jueces = await Promise.all([
-      compilar(clang, ['-ferror-limit=0', '-w'], archivo),
-      compilar(gcc, ['-w'], archivo),
-    ]);
+    const jueces = await Promise.all([compilar(clang, DE_CLANG, archivo), compilar(gcc, DE_GCC, archivo)]);
     // Si lo que se declara antes no compila, el caso no enseña nada.
     const malos = new Set(
       jueces.flatMap(({ errores }) =>
@@ -180,16 +230,18 @@ try {
         const error = errores.get(linea);
         return (error === undefined) === (respuesta.tipo !== null)
           ? []
-          : [`${cual === 0 ? 'Clang' : 'GCC'}: ${error ?? 'la acepta'}`];
+          : [{ juez: cual === 0 ? 'Clang' : 'GCC', error: error ?? 'la acepta' }];
       });
-      const [unico = '', otro] = distintos;
-      const esRareza =
-        otro === undefined &&
-        RAREZAS.some(({ juez, vale }) => unico.startsWith(juez) && vale(uno, unico.slice(juez.length + 2)));
-      if (esRareza) cifras.rarezas += 1;
+      const [unico] = distintos;
+      if (distintos.length === 1 && unico !== undefined && esRareza(uno, unico.juez, unico.error))
+        cifras.rarezas += 1;
       else
-        for (const juez of distintos)
-          diferencias.push({ caso, mesa: respuesta.tipo ?? respuesta.mensaje, juez });
+        for (const { juez, error } of distintos)
+          diferencias.push({
+            caso,
+            mesa: respuesta.tipo ?? respuesta.mensaje,
+            juez: `${juez}: ${error}`,
+          });
       if (distintos.length === 0 && respuesta.tipo !== null && caso.que === 'llamada') buenos.push(uno);
       if (muestra.length < EN_LA_MUESTRA && uno.numero % Math.ceil(Number(pedidos) / EN_LA_MUESTRA) === 0)
         muestra.push({ cabecera: caso.cabecera.join('\n'), linea: caso.linea, tipo: respuesta.tipo });

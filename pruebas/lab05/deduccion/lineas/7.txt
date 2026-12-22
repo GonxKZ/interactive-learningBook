@@ -5,7 +5,7 @@ f(i);
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Comprobar `std::is_enum_v<T>`] `std::is_enum_v<T>`. `int` no es un `enum`. No se cumple. Lo dice `[meta.unary]`.
-  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `std::is_enum_v<T>`. `int` no es un `enum`. Lo dice `[temp.constr.decl]` ¶3.
+  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `std::is_enum_v<T>`. `int` no es un `enum`. Lo dice `[temp.deduct.general]` ¶5.
 
 enum Suelto { alfa };
 template <class T> void f(T x) requires std::is_enum_v<T>;
@@ -34,7 +34,7 @@ f(p);
   [Apoyar `T` sobre `int *`] `T` sobre `int *`. El hueco se queda con lo que hay debajo: `int *`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int *`.
   [Comprobar `std::is_arithmetic_v<T>`] `std::is_arithmetic_v<T>`. `int *` no es un número. No se cumple. Lo dice `[meta.unary]`.
-  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `std::is_arithmetic_v<T>`. `int *` no es un número. Lo dice `[temp.constr.decl]` ¶3.
+  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `std::is_arithmetic_v<T>`. `int *` no es un número. Lo dice `[temp.deduct.general]` ¶5.
 
 extern double d;
 template <class T> void f(T x) requires std::is_arithmetic_v<T>;
@@ -69,7 +69,7 @@ f(i, d);
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Decidir `U`] De `U` solo habla una pareja, y dice `double`.
   [Comprobar `std::is_same_v<T, U>`] `std::is_same_v<T, U>`. `int` y `double` son tipos distintos. No se cumple. Lo dice `[meta.unary]`.
-  [Descartar `template <class T, class U> void f(T a, U b)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `std::is_same_v<T, U>`. `int` y `double` son tipos distintos. Lo dice `[temp.constr.decl]` ¶3.
+  [Descartar `template <class T, class U> void f(T a, U b)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `std::is_same_v<T, U>`. `int` y `double` son tipos distintos. Lo dice `[temp.deduct.general]` ¶5.
 
 extern int i;
 template <std::equality_comparable T> void f(T x);
@@ -100,7 +100,7 @@ f(g);
   [Decidir `T`] De `T` solo habla una pareja, y dice `int (*)(double)`.
   [Comprobar `std::equality_comparable<T>`] `std::equality_comparable<T>`. Dos `int (*)(double)` se pueden comparar. Se cumple. Lo dice `[concepts.lang]`.
   [Escribir la función que sale] Con `T = int (*)(double)`, los parámetros quedan así: `f(int (*)(double))`.
-  [Pasar `g`] `g` llega a `int (*)(double)` tal como es.
+  [Pasar `g`] De `g` llega un puntero: `int (*)(double)`.
 
 extern int i;
 template <std::totally_ordered T> void f(T x);
@@ -120,7 +120,7 @@ f(pm);
   [Apoyar `T` sobre `int S::*`] `T` sobre `int S::*`. El hueco se queda con lo que hay debajo: `int S::*`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int S::*`.
   [Comprobar `std::totally_ordered<T>`] `std::totally_ordered<T>`. Dos `int S::*` no se pueden comparar. No se cumple. Lo dice `[concepts.lang]`.
-  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `std::totally_ordered<T>`. Dos `int S::*` no se pueden comparar. Lo dice `[temp.constr.decl]` ¶3.
+  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `std::totally_ordered<T>`. Dos `int S::*` no se pueden comparar. Lo dice `[temp.deduct.general]` ¶5.
 
 extern int i;
 template <std::signed_integral T> void f(T x);
@@ -138,7 +138,7 @@ f(3u);
   [Apoyar `T` sobre `unsigned int`] `T` sobre `unsigned int`. El hueco se queda con lo que hay debajo: `unsigned int`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `unsigned int`.
   [Comprobar `std::signed_integral<T>`] `std::signed_integral<T>`. `unsigned int` no es un entero con signo. No se cumple. Lo dice `[concepts.lang]`.
-  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `std::signed_integral<T>`. `unsigned int` no es un entero con signo. Lo dice `[temp.constr.decl]` ¶3.
+  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `std::signed_integral<T>`. `unsigned int` no es un entero con signo. Lo dice `[temp.deduct.general]` ¶5.
 
 extern int i;
 template <std::unsigned_integral T> void f(T x);
@@ -147,7 +147,7 @@ f(i);
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Comprobar `std::unsigned_integral<T>`] `std::unsigned_integral<T>`. `int` no es un entero sin signo. No se cumple. Lo dice `[concepts.lang]`.
-  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `std::unsigned_integral<T>`. `int` no es un entero sin signo. Lo dice `[temp.constr.decl]` ¶3.
+  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `std::unsigned_integral<T>`. `int` no es un entero sin signo. Lo dice `[temp.deduct.general]` ¶5.
 
 template <std::unsigned_integral T> void f(T x);
 f(3u);
@@ -165,7 +165,7 @@ f(i);
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Comprobar `Suma<T>`] `Suma<T>`. `Suma` pide `requires (T a, T b) { a + b; }`, aquí con `T = int`.
-  [Comprobar `requires (T a, T b) { … }`] `requires (T a, T b) { … }`. Vale `true` si todo lo que pide compila. Nada de esto se ejecuta.
+  [Comprobar `requires (T a, T b) { … }`] `requires (T a, T b) { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
   [Comprobar `a + b;`] `a + b;`. Con `T = int`, `a + b` compila. Se cumple. Lo dice `[expr.prim.req.simple]` ¶1.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
   [Pasar `i`] `i` llega a `int` tal como es.
@@ -178,9 +178,9 @@ f(s);
   [Apoyar `T` sobre `S`] `T` sobre `S`. El hueco se queda con lo que hay debajo: `S`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `S`.
   [Comprobar `Suma<T>`] `Suma<T>`. `Suma` pide `requires (T a, T b) { a + b; }`, aquí con `T = S`.
-  [Comprobar `requires (T a, T b) { … }`] `requires (T a, T b) { … }`. Vale `true` si todo lo que pide compila. Nada de esto se ejecuta.
+  [Comprobar `requires (T a, T b) { … }`] `requires (T a, T b) { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
   [Comprobar `a + b;`] `a + b;`. Con `T = S`, `a + b` no compila. Nadie ha escrito un `operator+` para eso. No se cumple. Lo dice `[over.match.oper]` ¶2.
-  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Suma<T>`, por `a + b;`. Con `T = S`, `a + b` no compila. Nadie ha escrito un `operator+` para eso. Lo dice `[temp.constr.decl]` ¶3.
+  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Suma<T>`, por `a + b;`. Con `T = S`, `a + b` no compila. Nadie ha escrito un `operator+` para eso. Lo dice `[temp.deduct.general]` ¶5.
 
 extern int *p;
 template <class T> concept Suma = requires (T a, T b) { a + b; }; template <Suma T> void f(T x);
@@ -189,9 +189,9 @@ f(p);
   [Apoyar `T` sobre `int *`] `T` sobre `int *`. El hueco se queda con lo que hay debajo: `int *`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int *`.
   [Comprobar `Suma<T>`] `Suma<T>`. `Suma` pide `requires (T a, T b) { a + b; }`, aquí con `T = int *`.
-  [Comprobar `requires (T a, T b) { … }`] `requires (T a, T b) { … }`. Vale `true` si todo lo que pide compila. Nada de esto se ejecuta.
+  [Comprobar `requires (T a, T b) { … }`] `requires (T a, T b) { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
   [Comprobar `a + b;`] `a + b;`. Con `T = int *`, `a + b` no compila. `+` no se puede aplicar a `int *` y `int *`. No se cumple. Lo dice `[expr.add]` ¶1.
-  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Suma<T>`, por `a + b;`. Con `T = int *`, `a + b` no compila. `+` no se puede aplicar a `int *` y `int *`. Lo dice `[temp.constr.decl]` ¶3.
+  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Suma<T>`, por `a + b;`. Con `T = int *`, `a + b` no compila. `+` no se puede aplicar a `int *` y `int *`. Lo dice `[temp.deduct.general]` ¶5.
 
 extern int i;
 template <class T> concept Suma = requires (T a, T b) { { a + b } -> std::same_as<T>; }; template <Suma T> void f(T x);
@@ -200,9 +200,9 @@ f(i);
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Comprobar `Suma<T>`] `Suma<T>`. `Suma` pide `requires (T a, T b) { { a + b } -> std::same_as<T>; }`, aquí con `T = int`.
-  [Comprobar `requires (T a, T b) { … }`] `requires (T a, T b) { … }`. Vale `true` si todo lo que pide compila. Nada de esto se ejecuta.
+  [Comprobar `requires (T a, T b) { … }`] `requires (T a, T b) { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
   [Comprobar `{ a + b } -> std::same_as<T>;`] `{ a + b } -> std::same_as<T>;`. `a + b` compila y da `int`. Eso tiene que cumplir `std::same_as<T>`.
-  [Comprobar `std::same_as<int, int>`] `std::same_as<int, int>`. `int` y `int` son el mismo tipo. Se cumple. Lo dice `[concepts.lang]`.
+  [Comprobar `std::same_as<decltype((a + b)), T>`] `std::same_as<int, int>`. `int` y `int` son el mismo tipo. Se cumple. Lo dice `[concepts.lang]`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
   [Pasar `i`] `i` llega a `int` tal como es.
 
@@ -212,10 +212,10 @@ f('x');
   [Apoyar `T` sobre `char`] `T` sobre `char`. El hueco se queda con lo que hay debajo: `char`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `char`.
   [Comprobar `Suma<T>`] `Suma<T>`. `Suma` pide `requires (T a, T b) { { a + b } -> std::same_as<T>; }`, aquí con `T = char`.
-  [Comprobar `requires (T a, T b) { … }`] `requires (T a, T b) { … }`. Vale `true` si todo lo que pide compila. Nada de esto se ejecuta.
+  [Comprobar `requires (T a, T b) { … }`] `requires (T a, T b) { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
   [Comprobar `{ a + b } -> std::same_as<T>;`] `{ a + b } -> std::same_as<T>;`. `a + b` compila y da `int`. Eso tiene que cumplir `std::same_as<T>`.
-  [Comprobar `std::same_as<int, char>`] `std::same_as<int, char>`. `int` y `char` son tipos distintos. No se cumple. Lo dice `[concepts.lang]`.
-  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Suma<T>`, por `std::same_as<int, char>`. `int` y `char` son tipos distintos. Lo dice `[temp.constr.decl]` ¶3.
+  [Comprobar `std::same_as<decltype((a + b)), T>`] `std::same_as<int, char>`. `int` y `char` son tipos distintos. No se cumple. Lo dice `[concepts.lang]`.
+  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Suma<T>`, por `std::same_as<int, char>`. `int` y `char` son tipos distintos. Lo dice `[temp.deduct.general]` ¶5.
 
 struct S { int n; S &yo() &; };
 extern S s;
@@ -225,9 +225,9 @@ f(s);
   [Apoyar `T` sobre `S`] `T` sobre `S`. El hueco se queda con lo que hay debajo: `S`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `S`.
   [Comprobar `Tiene<T>`] `Tiene<T>`. `Tiene` pide `requires { typename T::tipo; }`, aquí con `T = S`.
-  [Comprobar `requires { … }`] `requires { … }`. Vale `true` si todo lo que pide compila. Nada de esto se ejecuta.
+  [Comprobar `requires { … }`] `requires { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
   [Comprobar `typename T::tipo;`] `typename T::tipo;`. Con `T = S`, ese tipo no existe. No se cumple. Lo dice `[expr.prim.req.type]` ¶1.
-  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Tiene<T>`, por `typename T::tipo;`. Con `T = S`, ese tipo no existe. Lo dice `[temp.constr.decl]` ¶3.
+  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Tiene<T>`, por `typename T::tipo;`. Con `T = S`, ese tipo no existe. Lo dice `[temp.deduct.general]` ¶5.
 
 template <class T> concept Tiene = requires { typename T::tipo; }; struct Con { using tipo = int; }; template <Tiene T> void f(T x);
 f(Con{});
@@ -235,7 +235,7 @@ f(Con{});
   [Apoyar `T` sobre `Con`] `T` sobre `Con`. El hueco se queda con lo que hay debajo: `Con`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `Con`.
   [Comprobar `Tiene<T>`] `Tiene<T>`. `Tiene` pide `requires { typename T::tipo; }`, aquí con `T = Con`.
-  [Comprobar `requires { … }`] `requires { … }`. Vale `true` si todo lo que pide compila. Nada de esto se ejecuta.
+  [Comprobar `requires { … }`] `requires { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
   [Comprobar `typename T::tipo;`] `typename T::tipo;`. Existe, y es `int`. Se cumple. Lo dice `[expr.prim.req.type]` ¶1.
   [Escribir la función que sale] Con `T = Con`, los parámetros quedan así: `f(Con)`.
   [Pasar `Con{}`] `Con{}` llega a `Con` tal como es.
@@ -247,9 +247,9 @@ f(i);
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Comprobar `Tiene<T>`] `Tiene<T>`. `Tiene` pide `requires { typename T::tipo; }`, aquí con `T = int`.
-  [Comprobar `requires { … }`] `requires { … }`. Vale `true` si todo lo que pide compila. Nada de esto se ejecuta.
+  [Comprobar `requires { … }`] `requires { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
   [Comprobar `typename T::tipo;`] `typename T::tipo;`. Con `T = int`, ese tipo no existe. No se cumple. Lo dice `[expr.prim.req.type]` ¶1.
-  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Tiene<T>`, por `typename T::tipo;`. Con `T = int`, ese tipo no existe. Lo dice `[temp.constr.decl]` ¶3.
+  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Tiene<T>`, por `typename T::tipo;`. Con `T = int`, ese tipo no existe. Lo dice `[temp.deduct.general]` ¶5.
 
 extern int *p;
 template <class T> concept Apunta = requires (T t) { { *t } -> std::same_as<int &>; }; template <Apunta T> void f(T x);
@@ -258,9 +258,9 @@ f(p);
   [Apoyar `T` sobre `int *`] `T` sobre `int *`. El hueco se queda con lo que hay debajo: `int *`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int *`.
   [Comprobar `Apunta<T>`] `Apunta<T>`. `Apunta` pide `requires (T t) { { *t } -> std::same_as<int &>; }`, aquí con `T = int *`.
-  [Comprobar `requires (T t) { … }`] `requires (T t) { … }`. Vale `true` si todo lo que pide compila. Nada de esto se ejecuta.
+  [Comprobar `requires (T t) { … }`] `requires (T t) { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
   [Comprobar `{ *t } -> std::same_as<int &>;`] `{ *t } -> std::same_as<int &>;`. `*t` compila y da `int &`. Eso tiene que cumplir `std::same_as<int &>`.
-  [Comprobar `std::same_as<int &, int &>`] `std::same_as<int &, int &>`. `int &` y `int &` son el mismo tipo. Se cumple. Lo dice `[concepts.lang]`.
+  [Comprobar `std::same_as<decltype((*t)), int &>`] `std::same_as<int &, int &>`. `int &` y `int &` son el mismo tipo. Se cumple. Lo dice `[concepts.lang]`.
   [Escribir la función que sale] Con `T = int *`, los parámetros quedan así: `f(int *)`.
   [Pasar `p`] `p` llega a `int *` tal como es.
 
@@ -271,10 +271,10 @@ f(pc);
   [Apoyar `T` sobre `const int *`] `T` sobre `const int *`. El hueco se queda con lo que hay debajo: `const int *`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `const int *`.
   [Comprobar `Apunta<T>`] `Apunta<T>`. `Apunta` pide `requires (T t) { { *t } -> std::same_as<int &>; }`, aquí con `T = const int *`.
-  [Comprobar `requires (T t) { … }`] `requires (T t) { … }`. Vale `true` si todo lo que pide compila. Nada de esto se ejecuta.
+  [Comprobar `requires (T t) { … }`] `requires (T t) { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
   [Comprobar `{ *t } -> std::same_as<int &>;`] `{ *t } -> std::same_as<int &>;`. `*t` compila y da `const int &`. Eso tiene que cumplir `std::same_as<int &>`.
-  [Comprobar `std::same_as<const int &, int &>`] `std::same_as<const int &, int &>`. `const int &` y `int &` son tipos distintos. No se cumple. Lo dice `[concepts.lang]`.
-  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Apunta<T>`, por `std::same_as<const int &, int &>`. `const int &` y `int &` son tipos distintos. Lo dice `[temp.constr.decl]` ¶3.
+  [Comprobar `std::same_as<decltype((*t)), int &>`] `std::same_as<const int &, int &>`. `const int &` y `int &` son tipos distintos. No se cumple. Lo dice `[concepts.lang]`.
+  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Apunta<T>`, por `std::same_as<const int &, int &>`. `const int &` y `int &` son tipos distintos. Lo dice `[temp.deduct.general]` ¶5.
 
 extern int i;
 template <class T> concept Apunta = requires (T t) { { *t } -> std::same_as<int &>; }; template <Apunta T> void f(T x);
@@ -283,9 +283,9 @@ f(i);
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Comprobar `Apunta<T>`] `Apunta<T>`. `Apunta` pide `requires (T t) { { *t } -> std::same_as<int &>; }`, aquí con `T = int`.
-  [Comprobar `requires (T t) { … }`] `requires (T t) { … }`. Vale `true` si todo lo que pide compila. Nada de esto se ejecuta.
+  [Comprobar `requires (T t) { … }`] `requires (T t) { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
   [Comprobar `{ *t } -> std::same_as<int &>;`] `{ *t } -> std::same_as<int &>;`. Con `T = int`, `*t` no compila. `*` va delante de un puntero, y `t` es de tipo `int`. No se cumple. Lo dice `[expr.unary.op]` ¶1.
-  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Apunta<T>`, por `{ *t } -> std::same_as<int &>;`. Con `T = int`, `*t` no compila. `*` va delante de un puntero, y `t` es de tipo `int`. Lo dice `[temp.constr.decl]` ¶3.
+  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Apunta<T>`, por `{ *t } -> std::same_as<int &>;`. Con `T = int`, `*t` no compila. `*` va delante de un puntero, y `t` es de tipo `int`. Lo dice `[temp.deduct.general]` ¶5.
 
 struct S { int n; S &yo() &; };
 extern S s;
@@ -295,7 +295,7 @@ f(s);
   [Apoyar `T` sobre `S`] `T` sobre `S`. El hueco se queda con lo que hay debajo: `S`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `S`.
   [Comprobar `Guarda<T>`] `Guarda<T>`. `Guarda` pide `requires (T t) { t.n; }`, aquí con `T = S`.
-  [Comprobar `requires (T t) { … }`] `requires (T t) { … }`. Vale `true` si todo lo que pide compila. Nada de esto se ejecuta.
+  [Comprobar `requires (T t) { … }`] `requires (T t) { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
   [Comprobar `t.n;`] `t.n;`. Con `T = S`, `t.n` compila. Se cumple. Lo dice `[expr.prim.req.simple]` ¶1.
   [Escribir la función que sale] Con `T = S`, los parámetros quedan así: `f(S)`.
   [Pasar `s`] `s` llega a `S` tal como es.
@@ -307,9 +307,9 @@ f(i);
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Comprobar `Guarda<T>`] `Guarda<T>`. `Guarda` pide `requires (T t) { t.n; }`, aquí con `T = int`.
-  [Comprobar `requires (T t) { … }`] `requires (T t) { … }`. Vale `true` si todo lo que pide compila. Nada de esto se ejecuta.
+  [Comprobar `requires (T t) { … }`] `requires (T t) { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
   [Comprobar `t.n;`] `t.n;`. Con `T = int`, `t.n` no compila. `t` es de tipo `int`, y eso no tiene miembros. No se cumple. Lo dice `[expr.ref]` ¶4.
-  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Guarda<T>`, por `t.n;`. Con `T = int`, `t.n` no compila. `t` es de tipo `int`, y eso no tiene miembros. Lo dice `[temp.constr.decl]` ¶3.
+  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Guarda<T>`, por `t.n;`. Con `T = int`, `t.n` no compila. `t` es de tipo `int`, y eso no tiene miembros. Lo dice `[temp.deduct.general]` ¶5.
 
 int g(double);
 template <class T> concept Llama = requires (T t) { { t(3) } noexcept; }; template <Llama T> void f(T x);
@@ -319,7 +319,7 @@ f(g);
   [Apoyar `T` sobre `int (*)(double)`] `T` sobre `int (*)(double)`. El hueco se queda con lo que hay debajo: `int (*)(double)`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int (*)(double)`.
   [Comprobar `Llama<T>`] `Llama<T>`. `Llama` pide `requires (T t) { { t(3) } noexcept; }`, aquí con `T = int (*)(double)`.
-  [Comprobar `requires (T t) { … }`] `requires (T t) { … }`. Vale `true` si todo lo que pide compila. Nada de esto se ejecuta.
+  [Comprobar `requires (T t) { … }`] `requires (T t) { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
   [Comprobar `{ t(3) } noexcept;`] `{ t(3) } noexcept;`. Esta mesa no sabe si algo puede lanzar una excepción.
   [Descartar `template <class T> void f(T x)`] No se sabe si se cumple `Llama<T>`. `Llama` pide `requires (T t) { { t(3) } noexcept; }`, aquí con `T = int (*)(double)`.
 
@@ -330,7 +330,7 @@ f(d);
   [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `double`.
   [Comprobar `Doble<T>`] `Doble<T>`. `Doble` pide `requires (T t) { requires sizeof(T) == 8; }`, aquí con `T = double`.
-  [Comprobar `requires (T t) { … }`] `requires (T t) { … }`. Vale `true` si todo lo que pide compila. Nada de esto se ejecuta.
+  [Comprobar `requires (T t) { … }`] `requires (T t) { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
   [Comprobar `requires sizeof(T) == 8;`] `requires sizeof(T) == 8;`. Dentro hay otra condición, y tiene que cumplirse.
   [Comprobar `sizeof(T) == 8`] `sizeof(T) == 8`. Con `T = double`, es cierto. Se cumple. Lo dice `[temp.constr.atomic]` ¶3.
   [Escribir la función que sale] Con `T = double`, los parámetros quedan así: `f(double)`.
@@ -343,10 +343,10 @@ f(i);
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Comprobar `Doble<T>`] `Doble<T>`. `Doble` pide `requires (T t) { requires sizeof(T) == 8; }`, aquí con `T = int`.
-  [Comprobar `requires (T t) { … }`] `requires (T t) { … }`. Vale `true` si todo lo que pide compila. Nada de esto se ejecuta.
+  [Comprobar `requires (T t) { … }`] `requires (T t) { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
   [Comprobar `requires sizeof(T) == 8;`] `requires sizeof(T) == 8;`. Dentro hay otra condición, y tiene que cumplirse.
   [Comprobar `sizeof(T) == 8`] `sizeof(T) == 8`. Con `T = int`, es falso. No se cumple. Lo dice `[temp.constr.atomic]` ¶3.
-  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Doble<T>`, por `sizeof(T) == 8`. Con `T = int`, es falso. Lo dice `[temp.constr.decl]` ¶3.
+  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Doble<T>`, por `sizeof(T) == 8`. Con `T = int`, es falso. Lo dice `[temp.deduct.general]` ¶5.
 
 extern int i;
 extern double d;
@@ -374,7 +374,7 @@ f(i, d);
   [Decidir `T`] De `T` solo habla una pareja, y dice `double`.
   [Comprobar `Cabe<T, U>`] `Cabe<T, U>`. `Cabe` pide `sizeof(T) <= sizeof(U)`, aquí con `T = double` y `U = int`.
   [Comprobar `sizeof(T) <= sizeof(U)`] `sizeof(T) <= sizeof(U)`. Con `T = double` y `U = int`, es falso. No se cumple. Lo dice `[temp.constr.atomic]` ¶3.
-  [Descartar `template <class U, class T> void f(U a, T b)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Cabe<T, U>`, por `sizeof(T) <= sizeof(U)`. Con `T = double` y `U = int`, es falso. Lo dice `[temp.constr.decl]` ¶3.
+  [Descartar `template <class U, class T> void f(U a, T b)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Cabe<T, U>`, por `sizeof(T) <= sizeof(U)`. Con `T = double` y `U = int`, es falso. Lo dice `[temp.deduct.general]` ¶5.
 
 template <class T> concept Entero = std::integral<T>; template <class T> concept Corto = Entero<T> && sizeof(T) < 4; template <Corto T> void f(T x);
 f('x');
@@ -400,7 +400,7 @@ f(i);
   [Comprobar `Entero<T>`] `Entero<T>`. `Entero` pide `std::integral<T>`, aquí con `T = int`.
   [Comprobar `std::integral<T>`] `std::integral<T>`. `int` es un tipo entero. Se cumple. Lo dice `[concepts.lang]`.
   [Comprobar `sizeof(T) < 4`] `sizeof(T) < 4`. Con `T = int`, es falso. No se cumple. Lo dice `[temp.constr.atomic]` ¶3.
-  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Corto<T>`, por `sizeof(T) < 4`. Con `T = int`, es falso. Lo dice `[temp.constr.decl]` ¶3.
+  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Corto<T>`, por `sizeof(T) < 4`. Con `T = int`, es falso. Lo dice `[temp.deduct.general]` ¶5.
 
 extern double d;
 template <class T> concept Entero = std::integral<T>; template <class T> concept Corto = Entero<T> && sizeof(T) < 4; template <Corto T> void f(T x);
@@ -412,8 +412,8 @@ f(d);
   [Comprobar `Entero<T> && sizeof(T) < 4`] `Entero<T> && sizeof(T) < 4`. Tienen que cumplirse las dos.
   [Comprobar `Entero<T>`] `Entero<T>`. `Entero` pide `std::integral<T>`, aquí con `T = double`.
   [Comprobar `std::integral<T>`] `std::integral<T>`. `double` no es un tipo entero. No se cumple. Lo dice `[concepts.lang]`.
-  [Comprobar `sizeof(T) < 4`] `sizeof(T) < 4`. La primera ya ha fallado. Esta no llega a mirarse. Ya no hace falta mirarla.
-  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Corto<T>`, por `std::integral<T>`. `double` no es un tipo entero. Lo dice `[temp.constr.decl]` ¶3.
+  [Comprobar `sizeof(T) < 4`] `sizeof(T) < 4`. La primera ya ha fallado. Ya no hace falta mirarla.
+  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Corto<T>`, por `std::integral<T>`. `double` no es un tipo entero. Lo dice `[temp.deduct.general]` ¶5.
 
 extern int i;
 extern double d;

@@ -26,7 +26,7 @@ export function contestar(
   const estudiada = estudiarLinea(antes.join('\n'), linea);
   if (estudiada.clase === 'fallo') return no(estudiada.fallo.clase, estudiada.fallo.mensaje);
   if (estudiada.clase === 'copia') return { clase: 'sale', tipo: escribirTipo(estudiada.tipo), mensaje: '' };
-  const { candidatas, eleccion, que, construccion } = estudiada;
+  const { candidatas, eleccion, que, construccion, uso } = estudiada;
   // Una candidata que no se sabe si vale podría ganar a las demás.
   const dudosa = candidatas.find(({ fallo }) => fallo?.clase === 'limite');
   if (dudosa !== undefined) return no('limite', dudosa.fallo?.mensaje ?? '');
@@ -38,12 +38,14 @@ export function contestar(
       eleccion.clase === 'ambigua' ? 'Empatan.' : (unica?.fallo?.mensaje ?? 'Ninguna vale.'),
     );
   }
+  if (uso !== null) return no(uso.clase, uso.mensaje);
   if (construccion !== null && construccion.clase !== 'sale')
     return no(construccion.clase, construccion.mensaje);
   const elegida = candidatas[eleccion.cual];
   if (elegida === undefined) return no('limite', 'No se sabe cuál se elige.');
   const suyo = que === 'variable' ? tiposDeLosParametros(elegida)[0] : elegida.tipo?.devuelve;
-  return suyo === null || suyo === undefined
+  // Con `auto` y sin retorno final, lo que devuelve sale de su cuerpo.
+  return suyo === null || suyo === undefined || ['marcador', 'expresion'].includes(suyo.clase)
     ? no('limite', 'No se sabe qué devuelve.')
     : { clase: 'sale', tipo: escribirTipo(suyo), mensaje: '' };
 }

@@ -543,8 +543,698 @@ const DE_CONDICIONES: readonly (readonly [string, readonly string[]])[] = [
   ],
 ];
 
+/** Lo que no salía bien antes de una revisión, y situaciones como las que la norma pone de ejemplo. */
+const DE_LA_REVISION: readonly (readonly [string, readonly string[]])[] = [
+  [
+    'template <class... Ts> void f(Ts... xs, int y);',
+    ['f(3);', 'f(1, 2);', 'f();', 'f<int>(1, 2);', 'f<int>(1);'],
+  ],
+  [
+    'template <class U, class... Ts> void f(Ts... xs, U y);',
+    ['f(i);', 'f(i, d);', 'f<int, char, long>(1, 2, 3);'],
+  ],
+  [
+    'template <class... Ts> void f(Ts... xs);',
+    [
+      'f<int, double>(1, 2, 3);',
+      'f<double>(1);',
+      'f<int, char>(1);',
+      'f<int *, int *>(0, 0, 0);',
+      'f<3>(1);',
+    ],
+  ],
+  [
+    'template <class T, class... Ts> T f(T x, Ts... xs);',
+    ['f<double>(1, 2);', 'f<double, double>(1, 2, 3);', 'f<double, int *>(1, 2);'],
+  ],
+  ['template <class... Ts> void f(std::pair<Ts, int>... xs);', ['f<int>(par);', 'f<int>(3);']],
+  ['template <class... As, class... Bs> void f(std::pair<As, Bs>... xs);', ['f<int>(par);']],
+  [
+    'template <class... Ts> int f(Ts... xs); template <class T, class... Ts> long f(T x, Ts... xs); template <class T, class U> char f(T x, U y);',
+    ['f();', 'f(1);', 'f(1, 2);', 'f(1, 2, 3);'],
+  ],
+  [
+    'template <class T, class... Ts> int f(T *x, Ts... xs); template <class T, class... Ts> long f(T x, Ts... xs);',
+    ['f(p);', 'f(p, 3);', 'f(3);'],
+  ],
+  [
+    'template <class T, class... Ts> int f(T *x, Ts... xs); template <class T> long f(T x);',
+    ['f(p);', 'f(3);'],
+  ],
+  [
+    'template <class T, class... Ts> int f(T x, Ts... xs); template <class T> long f(T x);',
+    ['f(p);', 'f(p, 3);'],
+  ],
+  [
+    'template <class T, class... Ts> int f(T x, Ts... xs); template <class T> long f(T x, int y = 0);',
+    ['f(3);', 'f(3, 4);', 'f(3, 4.5);'],
+  ],
+  ['template <class T> int f(T x); long f(...);', ['f(3);', 'f(s);', 'f(a);']],
+  ['template <class T> int f(T *x); long f(...);', ['f(p);', 'f(3);', 'f({1});']],
+  ['template <class T> int f(T x, ...);', ['f(3);', 'f(3, 4.5, p);', 'f();']],
+  [
+    'template <class T> int f(T x, ...); template <class T> long f(T x, int y);',
+    ['f(3, 4);', "f(3, 'a');", 'f(3, p);'],
+  ],
+  [
+    'template <class T> int f(T x); template <class T> long f(std::type_identity_t<T> x);',
+    ['f<int>(i);', 'f(i);'],
+  ],
+  ['template <class T> int f(T *x); template <class T> long f(std::type_identity_t<T> *x);', ['f<int>(p);']],
+  [
+    'template <class T> int f(T x, std::type_identity_t<T> y); template <class T> long f(T x, T y);',
+    ['f(i, i);', 'f(i, d);'],
+  ],
+  ['template <class T> int f(T x); template <class U> int f(U x);', ['f(i);']],
+  ['template <class T> int f(const T x); template <class T> int f(T x);', ['f(i);']],
+  ['template <class T> int f(T x); template <class T> long f(T x);', ['f(i);']],
+  ['int f(double x); int f(double x); template <class T> long f(T *x);', ['f(d);', 'f(p);']],
+  ['long f(double x); template <class T> int f(T x);', ['f(d);', 'f(3);', "f('a');"]],
+  ['long f(const int *x); template <class T> int f(T *x);', ['f(p);', 'f(pc);']],
+  ['long f(const int &x); template <class T> int f(T &x);', ['f(i);', 'f(ci);', 'f(3);']],
+  ['template <class T> int f(T &x); template <class T> long f(T &&x);', ['f(i);', 'f(3);', 'f(g);']],
+  ['template <class T> long f(const T &x); template <class T> int f(T &&x);', ['f(i);', 'f(3);', 'f(ci);']],
+  ['long f(int x, double y); long f(double x, int y); template <class T> int f(T *x);', ['f(1, 2);']],
+  [
+    'template <class T> long f(int x, T y); template <class T> long f(T x, double y);',
+    ['f(1, 2.5);', 'f(1, 2);'],
+  ],
+  ['template <class T> void f(T x) requires requires { x + 1; };', ['f(i);', 'f(p);', 'f(s);', 'f(a);']],
+  ['template <class T> void f(T x) requires requires { x.n; };', ['f(s);', 'f(i);']],
+  ['template <class T> void f(T &x) requires requires { *x; };', ['f(p);', 'f(i);', 'f(a);']],
+  ['template <class T> void f(T x) requires (!requires { x + 1; });', ['f(i);', 'f(s);']],
+  [
+    'template <class T> void f(T x) requires requires { { x + x } -> std::same_as<T>; };',
+    ['f(i);', "f('a');"],
+  ],
+  ['template <class T> void f(T x) requires requires (int *x) { *x; };', ['f(i);']],
+  ['template <class T> void f(T x) requires requires (decltype(x) y) { y + x; };', ['f(i);', 'f(p);']],
+  ['template <class T> void f(T x) requires std::is_same_v<decltype(x), int>;', ['f(i);', 'f(ci);', 'f(d);']],
+  ['template <class T> void f(T &&x) requires std::is_same_v<decltype(x), int &>;', ['f(i);', 'f(3);']],
+  ['template <class T> void f(T x) requires std::is_same_v<decltype(x + 1), double>;', ['f(d);', 'f(i);']],
+  ['template <class T> void f(T x) requires std::is_same_v<decltype((x)), int &>;', ['f(i);', 'f(d);']],
+  [
+    'template <class T> void f(T x) requires std::is_pointer_v<std::remove_reference_t<decltype(*x)>>;',
+    ['f(&p);', 'f(p);', 'f(i);'],
+  ],
+  ['template <class T> void f(T x) requires (sizeof(x) == 4);', ['f(i);', 'f(d);']],
+  ['template <class T> void f(T x) requires (sizeof(T));', ['f(i);']],
+  [
+    'template <class T> void f(T x) requires (!std::same_as<typename T::tipo, int>); struct Con { using tipo = char; };',
+    ['f(i);', 'f(Con{});'],
+  ],
+  [
+    'template <class T> void f(T x) requires (!(std::integral<T> && std::same_as<typename T::tipo, int>)); struct Con { using tipo = char; };',
+    ['f(d);', 'f(Con{});'],
+  ],
+  ['template <class T> void f(T x) requires std::same_as<std::common_type_t<T, int>, int>;', ['f(i);']],
+  ['template <class T> void f(T x) requires std::three_way_comparable<T>;', ['f(i);']],
+  ['template <class T> std::enable_if_t<std::is_integral_v<T>, T> f(T x);', ['f(i);']],
+  ['template <class T, short N> void f(std::array<T, N> x);', ['f(cuatro);']],
+  ['template <class T, int N> void f(std::array<T, N> x);', ['f(cuatro);']],
+  ['template <class T, unsigned long N> void f(std::array<T, N> x);', ['f(cuatro);']],
+  ['template <class T, T N> void f(int (&x)[N]);', ['f(a);']],
+  ['template <class T, bool B> void f(T (*x)(double) noexcept(B));', ['f(g);']],
+  [
+    'template <int N> struct Num { }; template <short N> void f(Num<N> x); extern Num<3> tres3;',
+    ['f(tres3);', 'f<3>(tres3);'],
+  ],
+  [
+    'template <short N> struct Num { }; template <short N> void f(Num<N> x); extern Num<3> tres3;',
+    ['f(tres3);'],
+  ],
+  [
+    'template <class T> void f(std::initializer_list<std::initializer_list<T>> x);',
+    ['f({{1, 2}, {3}});', 'f({{1, 2}, {2.5}});', 'f({1, 2});', 'f({{1}, {}});'],
+  ],
+  ['template <class T> void f(T (&&x)[2][2]);', ['f({{1, 2}, {3, 4}});', 'f({{1, 2}, {3, 4}, {5, 6}});']],
+  [
+    'template <int M, int N> void f(const int (&x)[M][N]);',
+    ['f({{1, 2}, {3, 4}});', 'f({{1, 2}, {3}});', 'f(m);'],
+  ],
+  ['template <class T, int N> void f(const T (&x)[N], T y);', ['f({1, 2}, 3);', 'f({1, 2}, 3.5);']],
+  [
+    'template <class T, int N> void f(const T (&x)[N], const T (&y)[N]);',
+    ['f({1, 2}, {3, 4});', 'f({1, 2}, {3});', 'f({1, 2}, ca);'],
+  ],
+  [
+    'template <class T> void f(T x, std::initializer_list<T> y);',
+    ['f(1, {2, 3});', 'f(1.5, {2, 3});', 'f(1.5, {});'],
+  ],
+  [
+    'template <class T> void f(const std::type_identity_t<T> (&x)[2], T y);',
+    ['f({1, 2}, 3.5);', 'f({i, 2}, 3.5);', 'f({1.5, 2}, 3);', "f({'a', 2}, 3L);", 'f({300, 2}, true);'],
+  ],
+  [
+    '',
+    [
+      'auto x = 5, y = {1, 2};',
+      'auto x = {1}, y = {2};',
+      'auto x = {1}, y = {2.5};',
+      'auto x = i, &y = i, &&z = 3;',
+      'auto x = i, y = ci;',
+      'auto &x = i, &y = ci;',
+      'decltype(auto) x = a;',
+      'decltype(auto) x = (a);',
+      'decltype(auto) x = g;',
+      'decltype(auto) x = (g);',
+      'decltype(auto) x = i, y = (i);',
+      'decltype(auto) x = s.n;',
+      'decltype(auto) x = (s.n);',
+      'auto x = ri;',
+      'auto &&x = rri;',
+      'auto &x = ri;',
+    ],
+  ],
+  [
+    'template <class T> struct Caja { Caja(T); };',
+    ['Caja c(1), k(2.0);', 'Caja c(1), k(2);', 'Caja c(1, );'],
+  ],
+  [
+    'template <class T> struct Caja { T x; }; template <class T> Caja(T) -> Caja<T>;',
+    ['Caja c{3};', 'Caja c(3);', 'Caja c = {3};', 'Caja c{};'],
+  ],
+  [
+    'template <class T> struct Caja { T x; int y; };',
+    [
+      'Caja c{3, 4.5};',
+      'Caja c{3, d};',
+      'Caja c{3, 4};',
+      "Caja c{3, 'a'};",
+      'Caja c{3, i};',
+      'Caja c{3, 4L};',
+      'Caja c{3};',
+    ],
+  ],
+  [
+    'template <class T> struct Caja { T x; double y; };',
+    ['Caja c{3, 4};', 'Caja c{3, i};', 'Caja c{3, 2.5f};', 'Caja c(3, i);'],
+  ],
+  [
+    'template <class T> struct Caja { T x; char y; };',
+    ['Caja c{3, 4};', 'Caja c{3, 400};', 'Caja c{3, i};', 'Caja c(3, 400);'],
+  ],
+  ['template <class T> struct Caja { T x; bool y; };', ['Caja c{3, p};', 'Caja c{3, 1};', 'Caja c(3, p);']],
+  ['template <class T> struct Caja { T x[2]; };', ['Caja c{1, 2};', 'Caja c{{1, 2}};']],
+  ['template <class T> struct Caja { T x; S y; };', ['Caja c{1, s};', 'Caja c{1, 2};']],
+  ['template <class T> class Caja { T x; };', ['Caja c{3};']],
+  [
+    'template <class T> struct Caja { Caja(T, int); };',
+    ['Caja c{3, 4.5};', 'Caja c(3, 4.5);', 'Caja c{3, 4};', 'Caja c{3, d};'],
+  ],
+  [
+    'template <class T> struct Caja { Caja(T, T, int); template <class U> Caja(int, T, U); };',
+    ['Caja c(1, 2, 3);', 'Caja c(1, 2.5, 3);'],
+  ],
+  [
+    'template <class T> struct Caja { Caja(T); template <class U> Caja(U *); };',
+    ['Caja c(3);', 'Caja c(p);'],
+  ],
+  ['template <class T> struct Caja { Caja(T); }; Caja(int) -> Caja<double>;', ['Caja c(3);', 'Caja c(3L);']],
+  ['template <class T> struct Caja { explicit Caja(T); Caja(double); };', ['Caja c = 3;', 'Caja c(3);']],
+  [
+    'template <class T> struct Caja { Caja(T); };',
+    [
+      'Caja c(S{1});',
+      'Caja c(int{});',
+      'Caja c(int(3));',
+      'Caja c(double(i + 1));',
+      'Caja c(std::vector<int>{1, 2});',
+    ],
+  ],
+  [
+    'template <class T> void f(T x);',
+    ['f(i, );', 'f<int>(i);', 'f<int, >(i);', 'f(std::vector<int>{1, 2});'],
+  ],
+  // Un paquete frente a un parámetro suelto, y dos que no empiezan en el mismo sitio.
+  [
+    'template <class T, class... Ts> int f(T &&x, Ts &&...xs); template <class... Ts> long f(Ts &...xs);',
+    ['f(i);', 'f(i, d);', 'f(3, d);'],
+  ],
+  [
+    'template <class T, class... Ts> int f(T &&x, Ts *...xs); template <class... Ts> long f(Ts *...xs);',
+    ['f(p);', 'f(p, p);', 'f(3);'],
+  ],
+  ['std::vector<int> f(auto x, auto y);', ['f(i, d);']],
+  ['std::pair<int, double> f(auto x, std::integral auto y);', ['f(d, i);', 'f(d, d);']],
+];
+
+/** Lo que queda en los bordes: lo que se escribe a mano, lo que se convierte y lo que casi encaja. */
+const DE_LOS_BORDES: readonly (readonly [string, readonly string[]])[] = [
+  [
+    'template <class T> int f(T x, bool y); template <class T> long f(T x, const void *y);',
+    ['f(i, p);', 'f(i, 3);'],
+  ],
+  [
+    'template <class T> int f(T x, bool y); template <class T> long f(T x, int y);',
+    ['f(i, p);', "f(i, 'a');", 'f(i, true);'],
+  ],
+  [
+    'struct De { De(int); explicit De(double); }; template <class T> void f(T x, De y);',
+    ['f(i, 3);', 'f(i, 2.5);', 'f(i, p);'],
+  ],
+  [
+    'struct De { De(int); }; template <class T> int f(T x, De y); template <class T> long f(T x, double y);',
+    ['f(i, 3);'],
+  ],
+  [
+    'struct De { De(int); }; template <class T> int f(T x, De y); template <class T> long f(T x, ...);',
+    ['f(i, 3);', 'f(i, p);'],
+  ],
+  [
+    'template <class T> int f(T x, int (&y)(double)); template <class T> long f(T x, int (&&y)(double));',
+    ['f(i, g);'],
+  ],
+  [
+    'template <class T> int f(T x, std::initializer_list<int> y); template <class T> long f(T x, std::initializer_list<double> y);',
+    ['f(i, {1, 2});'],
+  ],
+  [
+    'template <class T> int f(T *x, std::initializer_list<int> y); template <class T> long f(T x, std::initializer_list<int> y);',
+    ['f(p, {1, 2});'],
+  ],
+  ['void h1(int &&); void k1(int &); template <class T> void f(void (*x)(T &));', ['f(h1);', 'f(k1);']],
+  ['void h1(int &&); void k1(int &); template <class T> void f(void (*x)(T &&));', ['f(h1);', 'f(k1);']],
+  ['struct Otra { int n; }; template <class T> void f(T S::*x);', ['f(&S::n);', 'f(&Otra::n);', 'f(p);']],
+  [
+    'struct Otra { int n; }; template <class T, class U> void f(T U::*x);',
+    ['f(&S::n);', 'f(&Otra::n);', 'f(p);'],
+  ],
+  ['int muchos(int, ...); template <class R, class A> void f(R (*x)(A));', ['f(muchos);', 'f(g);']],
+  ['int muchos(int, ...); template <class R, class A> void f(R (*x)(A, ...));', ['f(muchos);', 'f(g);']],
+  ['int s1(); int s2() noexcept; template <class T> void f(T (*x)() noexcept);', ['f(s1);', 'f(s2);']],
+  ['int s1(); int s2() noexcept; template <class T> void f(T (*x)());', ['f(s1);', 'f(s2);']],
+  ['int s1(); int s2() noexcept; template <class T> void f(T (&x)());', ['f(s1);', 'f(s2);']],
+  [
+    'enum class E { uno }; template <class T> void f(std::vector<T> x);',
+    ['f(E::uno);', 'f(s);', 'f(nullptr);', 'f(par);'],
+  ],
+  ['template <class T> void f(T (&x)[4]);', ['f(a);', 'f(ca);']],
+  [
+    'template <int N> struct Num { }; extern Num<3> tres3; template <int N> void f(Num<N + 1> x);',
+    ['f(tres3);', 'f<2>(tres3);'],
+  ],
+  [
+    'template <int N> struct Num { }; extern Num<3> tres3; template <int N> void f(Num<N> x);',
+    ['f<4>(tres3);', 'f<3>(tres3);', 'f(tres3);', 'f<int>(tres3);'],
+  ],
+  [
+    'template <int N> struct Num { }; extern Num<3> tres3; template <class T> void f(T x, Num<3> y);',
+    ['f(i, tres3);'],
+  ],
+  [
+    'template <int N> struct Num { }; extern Num<3> tres3; template <class T> void f(T x, Num<4> y);',
+    ['f(i, tres3);'],
+  ],
+  ['template <class T> void f(T x = 3);', ['f();', 'f<int>();', 'f(2.5);']],
+  ['template <class T = int> void f(T x = 3);', ['f();', 'f(2.5);', 'f<double>();']],
+  ['template <class T, class U = T *> void f(T x, U y = nullptr);', ['f(i);', 'f(i, p);', 'f(i, d);']],
+  ['template <class T, class U = typename T::tipo> void f(T x);', ['f(i);']],
+  [
+    'template <class U, class T> U f(T x);',
+    ['f<double>(i);', 'f(i);', 'f<int, double>(i);', 'f<int, double, char>(i);'],
+  ],
+  [
+    'template <class T> void f(T x);',
+    [
+      'f<int &>(i);',
+      'f<int &>(3);',
+      'f<int &&>(3);',
+      'f<const int>(3);',
+      'f<int[3]>(a);',
+      'f<int (double)>(g);',
+      'f<void>(i);',
+      'f<int *>(0);',
+      'f<int *>(3);',
+    ],
+  ],
+  ['template <class T> T f(T x);', ['f<int[3]>(a);', 'f<int (double)>(g);', 'f<int &>(i);']],
+  [
+    'template <class T> void f(T &x);',
+    ['f<const int>(3);', 'f<int>(3);', 'f<void>(i);', 'f<int &&>(i);', 'f<const int>(i);', 'f<int>(ci);'],
+  ],
+  ['template <class T> void f(T &&x);', ['f<int>(i);', 'f<int &>(i);', 'f<int>(3);', 'f<const int &>(i);']],
+  [
+    'template <class T> void f(T *x);',
+    [
+      'f<int &>(p);',
+      'f<void>(p);',
+      'f(0);',
+      'f(nullptr);',
+      'f<int>(nullptr);',
+      'f<int>(0);',
+      'f<const int>(p);',
+      'f(g);',
+      'f<int>(pc);',
+    ],
+  ],
+  ['template <class T, int N = 3> void f(T (&x)[N]);', ['f(a);']],
+  ['template <class T, int N = 3> void f(T x);', ['f(a);', 'f<int *, 5>(a);']],
+  ['template <class T, int N> void f(T (*x)[N]);', ['f(&a);', 'f(m);', 'f(a);']],
+  ['template <class T> void f(T x, T *y);', ['f(i, p);', 'f(i, &ci);', 'f(ci, &ci);', 'f(i, &d);']],
+  ['template <class T> void f(T (*x)(T));', ['f(g);']],
+  ['double q(double); template <class T> void f(T (*x)(T));', ['f(q);']],
+  ['template <class T> void f(T **x);', ['f(&p);', 'f(p);', 'f(&pc);']],
+  ['template <class T> void f(const T **x);', ['f(&p);', 'f(&pc);']],
+  ['template <class T> void f(const T *const *x);', ['f(&p);', 'f(&pc);']],
+  ['template <class T> void f(volatile T *x);', ['f(p);', 'f(pc);']],
+  ['template <class T> void f(T *const x);', ['f(p);', 'f(cp);']],
+  ['template <class T> void f(T *const &x);', ['f(p);', 'f(cp);', 'f(a);']],
+  ['template <class T> void f(T *&x);', ['f(p);', 'f(cp);', 'f(a);', 'f(&i);']],
+  ['template <class T> void f(const T x);', ['f(i);', 'f(cp);']],
+  ['void f(auto *x, auto y);', ['f(p, i);', 'f(i, i);']],
+  ['void f(const auto &x, auto &&...xs);', ['f(i);', 'f(i, d, 3);']],
+  ['void f(std::integral auto... xs);', ['f(i, 3L);', 'f(i, d);', 'f();']],
+  ['void f(std::same_as<int> auto x);', ['f(i);', 'f(d);']],
+  ['auto f(auto x) { return x; }', ['f(i);']],
+  ['template <class T> auto f(T x) -> decltype(x + 1);', ['f(i);', 'f(d);', 'f(s);', 'f(p);']],
+  ['template <class T> auto f(T x) -> T *;', ['f(i);', 'f<int &>(i);']],
+  ['template <class T> decltype(*T()) f(T x);', ['f(p);', 'f(i);']],
+  [
+    'template <class T> void f(T x) requires requires (typename T::tipo y) { y; }; struct Con { using tipo = char; };',
+    ['f(i);', 'f(Con{});'],
+  ],
+  ['template <class T> void f(T x) requires requires (T &y) { y = 3; };', ['f(i);', 'f(p);']],
+  [
+    'template <class T> concept Nada = true; template <Nada T> int f(T x); template <class T> long f(T x);',
+    ['f(i);'],
+  ],
+  [
+    'template <class T> concept Nunca = false; template <Nunca T> int f(T x); template <class T> long f(T x);',
+    ['f(i);'],
+  ],
+  [
+    'template <class T, class U> concept Mismo = std::same_as<T, U>; template <class T, Mismo<T> U> void f(T x, U y);',
+    ['f(i, i);', 'f(i, d);'],
+  ],
+  [
+    '',
+    [
+      'auto x;',
+      'auto x(3, 4);',
+      'auto x{1, 2};',
+      'auto x{};',
+      'auto x();',
+      'auto x = {1, 2.5};',
+      'auto x = {};',
+      'auto x = nadie;',
+      'auto x = g;',
+      'auto &x = g;',
+      'auto x[2] = {1, 2};',
+      'auto x = s.n;',
+      'auto &x = s.n;',
+      'auto &x = 3;',
+      'const auto &x = 3;',
+      'auto &&x = 3;',
+      'auto *x = &i;',
+      'auto *x = i;',
+      'auto *x = a;',
+      'auto x = a;',
+      'auto &x = a;',
+      'auto (*x)(double) = g;',
+      'auto (&x)[3] = a;',
+      'decltype(auto) x = 3;',
+      'decltype(auto) &x = i;',
+      'const decltype(auto) x = i;',
+      'decltype(auto) x = {1};',
+      'decltype(auto) x = std::move(i);',
+      'decltype(auto) x = a[0];',
+      'decltype(auto) x = *p;',
+      'decltype(auto) x = i + 1;',
+      'decltype(auto) x = ri;',
+      'std::integral auto x = 3;',
+      'std::integral auto x = d;',
+      'std::integral auto &x = i;',
+      'std::same_as<int> decltype(auto) x = i;',
+    ],
+  ],
+  [
+    'template <class T> struct Caja { Caja(T); };',
+    [
+      'Caja c;',
+      'Caja c = 3;',
+      'Caja c{3};',
+      'Caja c = {3};',
+      'Caja c(3, 4);',
+      'Caja c = nadie;',
+      'const Caja c(3);',
+      'Caja *c = nullptr;',
+      'Caja &c = i;',
+      'Caja<int> c(3);',
+    ],
+  ],
+  ['template <class T = int> struct Caja { Caja(); Caja(T); };', ['Caja c;', 'Caja c{};', 'Caja c(2.5);']],
+  ['template <class T> struct Caja { explicit Caja(T); };', ['Caja c = 3;', 'Caja c = {3};', 'Caja c{3};']],
+  [
+    'template <class T> struct Caja { Caja(T *); }; template <class T> Caja(T) -> Caja<T>;',
+    ['Caja c(3);', 'Caja c(p);'],
+  ],
+  [
+    'template <class T, int N> struct Caja { T x[N]; }; template <class T, class... Ts> Caja(T, Ts...) -> Caja<T, 1 + sizeof...(Ts)>;',
+    ['Caja c{1, 2};'],
+  ],
+  [
+    'template <class T> struct Caja { Caja(std::initializer_list<T>); Caja(T); };',
+    ['Caja c{3};', 'Caja c(3);', 'Caja c{3, 4};'],
+  ],
+  [
+    'template <class T, class U> struct Dos { T x; U y; };',
+    ['Dos c{1, 2.5};', 'Dos c{1};', 'Dos c(1, 2.5);', 'Dos c{1, a};'],
+  ],
+  ['', ['std::pair x(1, 2.5);', 'std::vector x{1, 2};', 'std::array x{1, 2, 3};', 'std::vector<int> x{1};']],
+];
+
+/** Clases que heredan, que no se dejan copiar o que no se pueden usar, y métodos. */
+const DE_CLASES: readonly (readonly [string, readonly string[]])[] = [
+  ...[
+    'class Caja { Caja(const Caja &); T x; }',
+    'struct Caja { Caja(const Caja &); T x; }',
+    'struct Caja { Caja(const Caja<T> &); T x; }',
+    'struct Caja { Caja(const Caja<T> &) = delete; T x; }',
+    'struct Caja { Caja(Caja &&); T x; }',
+    'struct Caja { Caja(Caja &); T x; }',
+    'struct Caja { explicit Caja(const Caja &); T x; }',
+    'struct Caja { Caja(const volatile Caja &); T x; }',
+    'struct Caja { Caja<T> *otra; T x; }',
+    'struct Caja { Caja &operator=(Caja &&); T x; }',
+    'struct Caja { Caja &operator=(const Caja &); T x; }',
+  ].map(
+    (clase) =>
+      [
+        `template <class T> ${clase}; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);`,
+        ['f(k);', 'f(ck);', 'f(vk);', 'f(std::move(k));'],
+      ] as const,
+  ),
+  ...['V(const V &);', 'V(const volatile V &);', 'V(volatile V &);', 'explicit V(const V &);', 'int n;'].map(
+    (dentro) =>
+      [
+        `struct V { ${dentro} }; extern V k; extern volatile V vk; template <class T> void f(T x);`,
+        ['f(k);', 'f(vk);'],
+      ] as const,
+  ),
+  ['template <class T> void f(T x); void f(int x) = delete;', ['f(3);', 'f(2.5);', "f('a');"]],
+  ['template <class T> void f(T x) = delete; void f(int x);', ['f(3);', 'f(2.5);', "f('a');"]],
+  ['template <class T> void f(T x) = delete;', ['f(3);']],
+  ['template <class T> void f(T x) = delete; template <class T> void f(T *x);', ['f(3);', 'f(p);']],
+  [
+    'struct N { N(const N &) = delete; }; extern N n; template <class T> void f(T x);',
+    [
+      'f(n);',
+      'f(std::move(n));',
+      'f<N &>(n);',
+      'f(&n);',
+      'auto x = n;',
+      'auto &x = n;',
+      'decltype(auto) x = n;',
+      'decltype(auto) x = (n);',
+    ],
+  ],
+  [
+    'struct N { N(const N &) = delete; }; extern N n; template <class T> void f(const T &x);',
+    ['f(n);', 'f(std::move(n));'],
+  ],
+  [
+    'struct N { N(const N &) = delete; }; struct Con { N n; }; extern Con n; template <class T> void f(T x);',
+    ['f(n);', 'f(n.n);'],
+  ],
+  [
+    'struct N { N(const N &) = delete; }; extern N n; template <class T> void f(T x); void f(const N &x);',
+    ['f(n);'],
+  ],
+  ['struct N { N(const N &) = delete; }; extern N n; template <class T> void f(T x, N y);', ['f(3, n);']],
+  [
+    'struct M { M(M &&); }; extern M m1; extern const M cm; template <class T> void f(T x);',
+    ['f(m1);', 'f(std::move(m1));', 'f(std::move(cm));', 'auto x = m1;', 'auto x = std::move(m1);'],
+  ],
+  [
+    'struct M { M(M &); }; extern M m1; extern const M cm; template <class T> void f(T x);',
+    ['f(m1);', 'f(std::move(m1));', 'f(cm);'],
+  ],
+  [
+    'struct M { M(const M &); }; extern M m1; extern const M cm; template <class T> void f(T x);',
+    ['f(m1);', 'f(std::move(m1));', 'f(cm);'],
+  ],
+  ['struct M { ~M() = delete; }; extern M m1; template <class T> void f(T x);', ['f(m1);', 'f(&m1);']],
+  ['class M { M(const M &); }; extern M m1; template <class T> void f(T x);', ['f(m1);']],
+  ['class M { ~M(); }; extern M m1; template <class T> void f(T x);', ['f(m1);']],
+  [
+    'struct A { virtual void m() = 0; }; extern A &n; template <class T> void f(T x);',
+    ['f(n);', 'f(&n);', 'auto x = n;', 'auto &x = n;'],
+  ],
+  ['struct A { virtual void m() = 0; }; extern A &n; template <class T> T f(T &x);', ['f(n);']],
+  [
+    'struct A; extern A n; template <class T> void f(T x);',
+    ['f(n);', 'f(&n);', 'auto x = n;', 'auto &x = n;'],
+  ],
+  ['struct A; extern A n; template <class T> void f(T &x);', ['f(n);']],
+  ['struct A; extern A n; template <class T> T f(T &x);', ['f(n);']],
+  ['struct A; extern A n; template <class T> void f(T x) requires (sizeof(T) > 1);', ['f(n);']],
+  ['extern volatile S vs; template <class T> void f(T x);', ['f(vs);']],
+  ['extern volatile int vi; template <class T> void f(T x);', ['f(vi);', 'auto x = vi;']],
+  [
+    'struct B { unsigned b : 3; int n; }; extern B b; template <class T> void f(T &x);',
+    ['f(b.b);', 'f(b.n);', 'auto &x = b.b;', 'auto x = b.b;', 'auto &&x = b.b;'],
+  ],
+  ['struct B { unsigned b : 3; int n; }; extern B b; template <class T> void f(const T &x);', ['f(b.b);']],
+  [
+    'struct B { unsigned b : 3; int n; }; extern B b; template <class T> void f(T &&x);',
+    ['f(b.b);', 'f(b.b + 1);'],
+  ],
+  [
+    'struct B { unsigned b : 3; int n; }; extern B b; template <class T> void f(T x); template <class T> long f(T &x);',
+    ['f(b.b);'],
+  ],
+  [
+    'extern std::unique_ptr<int> u; template <class T> void f(T x);',
+    ['f(u);', 'f(std::move(u));', 'auto x = u;', 'auto x = std::move(u);', 'auto &x = u;'],
+  ],
+  [
+    'extern std::vector<std::unique_ptr<int>> u; template <class T> void f(T x);',
+    ['f(u);', 'f(std::move(u));'],
+  ],
+  [
+    'struct B { int n; void m(); }; struct D : B { }; extern D d2; template <class T> void f(T x);',
+    ['f(d2.n);', 'f(d2);', 'f(&d2);'],
+  ],
+  [
+    'struct B { int n; void m(); }; struct D : B { }; extern D d2; template <class T> void f(T x) requires requires { x.n; };',
+    ['f(d2);'],
+  ],
+  [
+    'struct B { int n; void m(); }; struct D : B { }; extern D d2; template <class T> void f(T x) requires requires { x.m(); };',
+    ['f(d2);'],
+  ],
+  [
+    'struct B { using tipo = int; }; struct D : B { }; extern D d2; template <class T> void f(T x, typename T::tipo y);',
+    ['f(d2, 3);'],
+  ],
+  [
+    'struct B { using tipo = int; }; struct D : B { }; extern D d2; template <class T> void f(T x) requires requires { typename T::tipo; };',
+    ['f(d2);'],
+  ],
+  [
+    'struct B { }; struct D : B { }; extern D d2; extern B b2; template <class T> void f(T x, const B &y);',
+    ['f(3, d2);', 'f(3, b2);'],
+  ],
+  [
+    'struct B { }; struct D : B { }; extern D *pd; extern B *pb; template <class T> void f(T x, const B *y);',
+    ['f(3, pd);', 'f(3, pb);'],
+  ],
+  [
+    'struct B { }; struct D : B { }; extern D *pd; template <class T> void f(T x) requires std::convertible_to<T, B *>;',
+    ['f(pd);'],
+  ],
+  [
+    'template <class T> struct B { }; struct D : B<int> { }; extern D d2; template <class T> void f(B<T> x);',
+    ['f(d2);', 'f(s);'],
+  ],
+  [
+    'template <class T> struct B { }; struct D : B<int> { }; extern D *pd; template <class T> void f(B<T> *x);',
+    ['f(pd);', 'f(p);'],
+  ],
+  [
+    'template <class T> struct B { }; template <class T> struct D : B<T> { }; extern D<int> d2; template <class T> void f(const B<T> &x);',
+    ['f(d2);'],
+  ],
+  [
+    'template <class T> struct B { }; struct D : B<int> { }; extern std::vector<D> d2; template <class T> void f(std::vector<B<T>> x);',
+    ['f(d2);'],
+  ],
+  ['struct M { template <class T> void f(T x); };', ['i.f(3);', 'M{}.g(3);', 'M{}.f(3);']],
+  ['template <class T> void f(T x);', ['v.push_back(3);', 'v.nada(3);']],
+  [
+    'template <class U> struct Caja { template <class T> void f(T x, U y); }; extern Caja<int> k;',
+    ['k.f(3, 4);'],
+  ],
+  ['struct B { template <class T> void f(T x); }; struct D : B { }; extern D d2;', ['d2.f(3);']],
+  ['class M { template <class Yo> void yo(this Yo &&yo); }; extern M m1;', ['m1.yo();']],
+  ['struct M { template <class Yo> void yo(this Yo &&yo) = delete; }; extern M m1;', ['m1.yo();']],
+  [
+    'struct M { template <class Yo> void yo(this Yo yo); M(const M &) = delete; }; extern M m1;',
+    ['m1.yo();'],
+  ],
+  ['template <class T> struct Caja { Caja(T) = delete; };', ['Caja c(3);']],
+  ['template <class T> class Caja { Caja(T); };', ['Caja c(3);']],
+  [
+    'struct N { N(const N &) = delete; }; extern N n; template <class T> struct Caja { Caja(T); };',
+    ['Caja c(n);', 'Caja c(&n);'],
+  ],
+  [
+    'struct N { N(const N &) = delete; }; extern N n; template <class T> struct Caja { Caja(const T &); };',
+    ['Caja c(n);'],
+  ],
+  [
+    'template <class T> struct Caja { Caja(const Caja &) = delete; Caja(T); }; extern Caja<int> k; template <class T> void f(T x);',
+    ['f(k);', 'f(std::move(k));', 'Caja c(k);', 'Caja c(3);'],
+  ],
+  [
+    'template <class T> struct Caja { T x; }; struct N { N(const N &) = delete; }; extern Caja<int> k; extern Caja<N> kn; template <class T> void f(T x);',
+    ['f(k);', 'f(kn);'],
+  ],
+  [
+    'template <class T> struct Caja; template <class T> void f(T x); extern Caja<int> k;',
+    ['f(k);', 'f(&k);'],
+  ],
+  [
+    'template <class T, class U = T *> struct Caja { }; template <class T, class U> void f(Caja<T, U> x); extern Caja<int> k;',
+    ['f(k);'],
+  ],
+  [
+    'template <class T, class U = T *> struct Caja { }; template <class T> void f(Caja<T> x); extern Caja<int> k; extern Caja<int, int> k2;',
+    ['f(k);', 'f(k2);'],
+  ],
+  ['template <class T, class A> void f(std::vector<T, A> x);', ['f(v);']],
+  ['template <class C> void f(std::basic_string<C> x);', ['f(t);']],
+  ['template <class T> void f(T x) requires requires { x.size(); };', ['f(v);', 'f(i);']],
+  [
+    'template <class T> void f(T x) requires requires { typename T::value_type; };',
+    ['f(v);', 'f(i);', 'f(s);'],
+  ],
+  ['template <class T> void f(T x, typename T::value_type y);', ['f(v, 3);', 'f(i, 3);']],
+  [
+    'struct P { int n; bool operator==(const P &) const = default; }; extern P n; template <std::equality_comparable T> void f(T x);',
+    ['f(n);', 'f(s);'],
+  ],
+  ['class P { int n; }; extern P n; template <class T> void f(T x) requires requires { x.n; };', ['f(n);']],
+  [
+    'template <class T> struct Caja { using tipo = T; }; template <class T> struct Caja<T *> { using tipo = long; }; template <class T> void f(T x, typename Caja<T>::tipo y);',
+    ['f(p, 3L);', 'f(3, 4);'],
+  ],
+  ['extern int suelto[]; template <class T, int N> void f(T (&x)[N]);', ['f(suelto);']],
+  ['extern int suelto[]; template <class T> void f(T (&x)[]);', ['f(suelto);', 'f(a);']],
+  [
+    'template <class T> void f(const T &x, const T &y);',
+    ['f("a", "bc");', 'f("ab", "bc");', "f('a', L'a');", 'f(L"a", L"b");', 'f(u8"a", "a");'],
+  ],
+  [
+    'enum Suelto { rojo }; enum class Junto : char { uno }; template <class T> void f(T x, int y);',
+    ['f(rojo, rojo);', 'f(Junto::uno, Junto::uno);', 'f(rojo + 1, 3);'],
+  ],
+  ['template <class T> T f(T x);', ['f(f(3));', 'auto x = f(3);']],
+];
+
 const queEs = (linea: string): Caso['que'] =>
-  /^[A-Z]\w* c\b/u.test(linea) ? 'clase' : /\bauto\b/u.test(linea) ? 'variable' : 'llamada';
+  /^(?:const )?[A-Z]\w* c\b/u.test(linea) ? 'clase' : /\bauto\b/u.test(linea) ? 'variable' : 'llamada';
 
 const deUnGrupo = ([cabecera, lineas]: readonly [string, readonly string[]]): readonly Caso[] =>
   lineas.map((linea) => ({
@@ -566,6 +1256,9 @@ export const LINEAS: readonly Caso[] = [
     ),
   ),
   ...DE_CONDICIONES.flatMap(deUnGrupo),
+  ...DE_LA_REVISION.flatMap(deUnGrupo),
+  ...DE_LOS_BORDES.flatMap(deUnGrupo),
+  ...DE_CLASES.flatMap(deUnGrupo),
 ];
 
 /** Una línea suelta con lo que necesita, para probarla aparte. */

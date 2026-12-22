@@ -6,7 +6,7 @@
 import type { Cifra } from '#dominio/anatomia/anatomia.ts';
 import type { Cita, IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import { conComa, conPuntos, duracion, enumerar } from '../comun/numeros.ts';
+import { conComa, enCifras, duracion, enumerar } from '../comun/numeros.ts';
 import { claveDePagina, esReloj } from './atender.ts';
 import { futuro, quienPide } from './planificador.ts';
 import type { Atendida, EstadoDeReemplazo, Marco, Pagina, Politica, Proceso } from './tipos.ts';
@@ -54,7 +54,7 @@ const QUE_HACE: Readonly<Record<Politica, string>> = {
 const cifra = (nombre: string, valor: string): Cifra => ({ nombre, valor, categoria: 'ilustracion' });
 
 const unaOVarias = (cuantas: number, singular: string, plural: string): string =>
-  `${conPuntos(cuantas)} ${cuantas === 1 ? singular : plural}`;
+  `${enCifras(cuantas)} ${cuantas === 1 ? singular : plural}`;
 
 const variosProcesos = (estado: EstadoDeReemplazo): boolean => estado.procesos.length > 1;
 
@@ -140,8 +140,8 @@ function marcoDeMemoria(estado: EstadoDeReemplazo, indice: number): PiezaViva | 
   const cifras: Cifra[] = [
     cifra('Bit de uso', bit(marco.uso)),
     cifra('Bit de modificada', bit(marco.sucia)),
-    cifra('Llegó en la petición', conPuntos(marco.cargadaEn)),
-    cifra('Se usó por última vez en la petición', conPuntos(marco.usadaEn)),
+    cifra('Llegó en la petición', enCifras(marco.cargadaEn)),
+    cifra('Se usó por última vez en la petición', enCifras(marco.usadaEn)),
     ...(estado.configuracion.politica === 'optima' ? [cuandoVuelve(estado, marco)] : []),
   ];
   return pieza(
@@ -149,7 +149,7 @@ function marcoDeMemoria(estado: EstadoDeReemplazo, indice: number): PiezaViva | 
     'memoria',
     `Marco ${indice}`,
     `Página ${marco.pagina}${variosProcesos(estado) ? ` de ${marco.proceso}` : ''}`,
-    `Guarda ${pagina}, que llegó en la petición ${conPuntos(marco.cargadaEn)} y se usó por última vez en la ${conPuntos(marco.usadaEn)}. ${estadoDeLaPagina}`,
+    `Guarda ${pagina}, que llegó en la petición ${enCifras(marco.cargadaEn)} y se usó por última vez en la ${enCifras(marco.usadaEn)}. ${estadoDeLaPagina}`,
     { cifras, relaciones, partes: [idDeUso(indice), idDeModificada(indice)] },
   );
 }
@@ -289,7 +289,7 @@ function copiaEnElDisco(estado: EstadoDeReemplazo, id: IdPieza): PiezaViva | nul
 
 function estadoDeProceso(estado: EstadoDeReemplazo, indice: number, proceso: Proceso, total: number): string {
   if (proceso.hechas >= total) return `Ha terminado sus ${unaOVarias(total, 'petición', 'peticiones')}`;
-  const cuenta = `${conPuntos(proceso.hechas)} de ${unaOVarias(total, 'petición', 'peticiones')}`;
+  const cuenta = `${enCifras(proceso.hechas)} de ${unaOVarias(total, 'petición', 'peticiones')}`;
   if (proceso.suspendido) return `Suspendido, ${cuenta}`;
   return quienPide(estado)?.indice === indice ? `Le toca, ${cuenta}` : `Esperando, ${cuenta}`;
 }
@@ -395,7 +395,7 @@ function conjuntoDeTrabajo(estado: EstadoDeReemplazo, nombre: string): PiezaViva
     `Las páginas distintas que ${nombre} ha pedido en ${susUltimas(estado.ventana)}. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.`,
     {
       cita: { recurso: DENNING, lugar: 'pp. 324 y 326' },
-      cifras: [cifra('Tamaño', conPuntos(paginas.length))],
+      cifras: [cifra('Tamaño', enCifras(paginas.length))],
     },
   );
 }
@@ -444,17 +444,17 @@ function cuentas(estado: EstadoDeReemplazo): PiezaViva {
   const atendidasYa = atendidas.length;
   const enDisco = hechas.ns - hechas.nsUtiles;
   const cifras: Cifra[] = [
-    cifra('Peticiones atendidas', conPuntos(atendidasYa)),
-    cifra('Aciertos', conPuntos(hechas.aciertos)),
-    cifra('Fallos de página', conPuntos(hechas.fallos)),
-    cifra('Lecturas del disco', conPuntos(hechas.lecturasDeDisco)),
+    cifra('Peticiones atendidas', enCifras(atendidasYa)),
+    cifra('Aciertos', enCifras(hechas.aciertos)),
+    cifra('Fallos de página', enCifras(hechas.fallos)),
+    cifra('Lecturas del disco', enCifras(hechas.lecturasDeDisco)),
     ...(configuracion.primeraVez === 'ceros'
-      ? [cifra('Páginas llenadas de ceros', conPuntos(hechas.paginasACero))]
+      ? [cifra('Páginas llenadas de ceros', enCifras(hechas.paginasACero))]
       : []),
-    cifra('Escrituras en el disco', conPuntos(hechas.escriturasEnDisco)),
+    cifra('Escrituras en el disco', enCifras(hechas.escriturasEnDisco)),
     ...(configuracion.escribirSucias
       ? []
-      : [cifra('Escrituras perdidas', conPuntos(hechas.escriturasPerdidas))]),
+      : [cifra('Escrituras perdidas', enCifras(hechas.escriturasPerdidas))]),
     cifra('Tiempo total', duracion(hechas.ns)),
     cifra('Tiempo esperando al disco', duracion(enDisco)),
     ...(atendidasYa === 0

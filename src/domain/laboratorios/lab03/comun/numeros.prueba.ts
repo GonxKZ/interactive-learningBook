@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { conComa, conPuntos, duracion, enumerar } from './numeros.ts';
+import { conComa, enCifras, duracion, enumerar } from './numeros.ts';
 
-describe('conPuntos', () => {
-  it('separa los millares con punto, también en los números de cuatro cifras', () => {
-    expect(conPuntos(0)).toBe('0');
-    expect(conPuntos(999)).toBe('999');
-    expect(conPuntos(1024)).toBe('1.024');
-    expect(conPuntos(25_600)).toBe('25.600');
-    expect(conPuntos(1_234_567)).toBe('1.234.567');
-    expect(conPuntos(-1500)).toBe('-1.500');
+describe('enCifras', () => {
+  it('deja juntas las cuatro cifras y, desde cinco, separa los millares con un espacio fino', () => {
+    expect(enCifras(0)).toBe('0');
+    expect(enCifras(999)).toBe('999');
+    expect(enCifras(1024)).toBe('1024');
+    expect(enCifras(25_600)).toBe('25\u202F600');
+    expect(enCifras(1_234_567)).toBe('1\u202F234\u202F567');
+    expect(enCifras(-1500)).toBe('-1500');
+    expect(enCifras(-15_000)).toBe('-15\u202F000');
   });
 });
 
@@ -16,7 +17,7 @@ describe('conComa', () => {
   it('escribe los decimales con coma y redondea a las cifras pedidas', () => {
     expect(conComa(10.1, 1)).toBe('10,1');
     expect(conComa(1, 1)).toBe('1,0');
-    expect(conComa(1234.5, 1)).toBe('1.234,5');
+    expect(conComa(1234.5, 1)).toBe('1234,5');
     expect(conComa(0.256, 2)).toBe('0,26');
     expect(conComa(7, 0)).toBe('7');
   });
@@ -32,7 +33,7 @@ describe('duracion', () => {
     expect(duracion(1_000_100)).toBe('1 ms');
     expect(duracion(10_000_000)).toBe('10 ms');
     expect(duracion(2_300_000_000)).toBe('2,3 s');
-    expect(duracion(12_345_000_000_000)).toBe('12.345 s');
+    expect(duracion(12_345_000_000_000)).toBe('12\u202F345 s');
   });
 });
 

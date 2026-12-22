@@ -29,15 +29,19 @@ test.beforeAll(async () => {
   const capitulo = PROGRAMAS.map(
     (id, cual) => `${PARRAFO.repeat(1 + ((cual * 5) % 9))}\n\n<Diseccion id="${id}" />\n`,
   ).join('\n');
-  const { bien, avisos } = await construir('programas', { 'v2/procesos.mdx': capitulo });
+  const { bien, avisos } = await construir('programas', {
+    'v2/procesos.mdx': capitulo,
+    // Uno solo, para lo que obliga a componer el libro muchas veces.
+    'v2/hilos.mdx': `${PARRAFO.repeat(3)}\n\n<Diseccion id="dis-primer-programa" />\n\n${PARRAFO.repeat(9)}\n`,
+  });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(fileURLToPath(new URL('.cache/construccion/programas/dist/', RAIZ)));
 });
 test.afterAll(() => servidor.cerrar());
 
-async function abrir(pagina: Page, ventana: ViewportSize): Promise<void> {
+async function abrir(pagina: Page, ventana: ViewportSize, capitulo = 'procesos'): Promise<void> {
   await pagina.setViewportSize(ventana);
-  await pagina.goto(`${servidor.origen}/libro/procesos/`);
+  await pagina.goto(`${servidor.origen}/libro/${capitulo}/`);
   await pagina.evaluate(() => document.fonts.ready);
   await expect(pagina.locator('[data-aviso]')).toHaveText(/^Página/u);
 }
@@ -216,9 +220,9 @@ test('al girar el teléfono con una nota abierta, su pieza se sigue viendo o la 
   test.slow();
   const vertical = { width: 390, height: 844 };
   const tumbado = { width: 844, height: 390 };
-  await abrir(page, vertical);
+  await abrir(page, vertical, 'hilos');
   const trozos = page.locator('diseccion-viva').first().locator('.trozo:not([data-repetida])');
-  const cuantos = Math.min(4, await trozos.count());
+  const cuantos = Math.min(8, await trozos.count());
   for (let i = 0; i < cuantos; i += 1) {
     await page.setViewportSize(vertical);
     const trozo = trozos.nth(i);

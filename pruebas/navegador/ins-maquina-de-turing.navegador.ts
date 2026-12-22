@@ -77,6 +77,21 @@ test('la casilla que se lee está siempre debajo de la cabeza', async ({ page })
   }
 });
 
+test('la fila encendida es la que cuenta el texto', async ({ page }) => {
+  const maquina = await abrir(page, 'cero-uno');
+  const encendida = maquina.locator('.turing__fila[data-se-cuenta]');
+  const primera = maquina.locator('.turing__fila').first();
+  await expect(encendida).toHaveCount(1);
+  await expect(primera).toHaveAttribute('data-se-cuenta', '');
+  await maquina.getByRole('slider').focus();
+  for (const fila of [1, 2, 3]) {
+    await page.keyboard.press('ArrowRight');
+    await expect(maquina.getByRole('status').filter({ hasText: `La fila ${fila} dice` })).toHaveCount(1);
+    await expect(encendida).toHaveCount(1);
+    await expect(maquina.locator('.turing__fila').nth(fila - 1)).toHaveAttribute('data-se-cuenta', '');
+  }
+});
+
 test.describe('con el dedo', () => {
   test.use({ hasTouch: true });
 

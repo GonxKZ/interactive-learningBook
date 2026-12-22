@@ -5,7 +5,7 @@
 import type { CSSProperties, KeyboardEvent } from 'react';
 import { ajustarNumero, mesaDeTuring } from '#dominio/instrumentos/ins-maquina-de-turing/instrumento.ts';
 import { BLANCO, mirar, SE_PARA } from '#dominio/instrumentos/ins-maquina-de-turing/maquina.ts';
-import type { Orden } from '#dominio/instrumentos/ins-maquina-de-turing/maquina.ts';
+import type { Ejecucion, Orden } from '#dominio/instrumentos/ins-maquina-de-turing/maquina.ts';
 import {
   ALREDEDOR,
   filaQueToca,
@@ -56,16 +56,23 @@ function Cabeza({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   );
 }
 
+/** La fila de la que habla el texto: la que se acaba de seguir y, antes del primer paso, la que toca. */
+function filaQueSeCuenta(ejecucion: Ejecucion): number | null {
+  const { fin, ultima } = ejecucion;
+  if (fin?.tipo === 'se-para' && fin.porque === 'sin-fila') return null;
+  return ultima ?? filaQueToca(ejecucion);
+}
+
 const enTabla = (simbolo: string): string => (simbolo === BLANCO ? 'nada' : simbolo);
 
 function Fila({
   orden,
   numero,
-  toca,
+  seCuenta,
   pieza,
-}: Pick<Props, 'pieza'> & { readonly orden: Orden; readonly numero: number; readonly toca: boolean }) {
+}: Pick<Props, 'pieza'> & { readonly orden: Orden; readonly numero: number; readonly seCuenta: boolean }) {
   return (
-    <div className="turing__fila" data-toca={toca ? '' : undefined}>
+    <div className="turing__fila" data-se-cuenta={seCuenta ? '' : undefined}>
       <b className="turing__entera" {...pieza(idDeFila(numero))}>
         {orden.estado}
       </b>
@@ -80,7 +87,7 @@ function Fila({
 }
 
 function Tabla({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
-  const toca = filaQueToca(estado);
+  const contada = filaQueSeCuenta(estado);
   return (
     <div className="turing__tabla" {...pieza('tabla')}>
       <div className="turing__cabecera" aria-hidden="true">
@@ -95,7 +102,7 @@ function Tabla({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
           key={`${orden.estado} ${orden.lee}`}
           orden={orden}
           numero={lugar + 1}
-          toca={toca === lugar}
+          seCuenta={contada === lugar}
           pieza={pieza}
         />
       ))}

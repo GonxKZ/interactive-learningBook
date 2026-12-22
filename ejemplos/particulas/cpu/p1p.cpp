@@ -21,7 +21,8 @@ class Caja {
 public:
     Caja(const std::vector<Movil>& todas, float lado, int)
         : lado_{lado}, rejilla_(todas.size(), lado), otra_(todas.size()), fx_(todas.size()), fy_(todas.size()) {
-        for (const auto& [id, x, y, vx, vy] : todas) 
+        p_.reserve(todas.size());  // si el array creciera por medio, dejaría huecos entre las partículas
+        for (const auto& [id, x, y, vx, vy] : todas)
             p_.push_back(std::make_unique<Particula>(id, x, y, vx, vy));
     }
 

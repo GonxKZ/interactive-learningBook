@@ -1,5 +1,8 @@
-// P4 · Sin saltos. Las cuentas se hacen siempre, y al final se elige entre el resultado nuevo y el que
-// había. Con densidad 4, unas dos de cada tres comparaciones de la rejilla son para nada.
+// P4 · Sin saltos. Las cuentas se hacen siempre, y las que no valen se multiplican por cero antes de
+// sumarlas. Con densidad 4, unas dos de cada tres comparaciones de la rejilla son para nada.
+//
+// Escribirlo como «cuenta ? fx + f * dx : fx» no quita el salto: GCC 15 lo vuelve a poner. Y sumar un cero
+// no cambia ningún bit, porque fx empieza en +0 y una suma solo da −0 si los dos sumandos lo son.
 #include "rejilla.hpp"
 
 struct Particulas {
@@ -8,13 +11,18 @@ struct Particulas {
 };
 
 // region: rebotar
+// Cambia el signo si se cumple la condición: el bit de más arriba de un float es su signo.
+inline float cambiar_signo(float a, bool donde) {
+    return std::bit_cast<float>(std::bit_cast<std::uint32_t>(a) ^ (std::uint32_t{donde} << 31));
+}
+
 inline void rebotar_sin_saltos(float& x, float& v, float lado) {
     bool antes = x < 0.0f;
-    x = antes ? -x : x;
-    v = antes ? -v : v;
+    x = cambiar_signo(x, antes);
+    v = cambiar_signo(v, antes);
     bool despues = x > lado;
-    x = despues ? (lado + lado) - x : x;
-    v = despues ? -v : v;
+    x = std::min(x, (lado + lado) - x);  // si no ha pasado de la pared, la reflejada está más lejos
+    v = cambiar_signo(v, despues);
 }
 // endregion
 
@@ -76,9 +84,9 @@ private:
                     float r2 = dx * dx + dy * dy;
                     float w = 1.0f - r2;
                     float f = RIGIDEZ * w * w;
-                    bool cuenta = (r2 < 1.0f) & (j != i);
-                    fx = cuenta ? fx + f * dx : fx;
-                    fy = cuenta ? fy + f * dy : fy;
+                    float cuenta = (r2 < 1.0f) & (j != i);  // uno o cero
+                    fx = fx + cuenta * (f * dx);
+                    fy = fy + cuenta * (f * dy);
                 });
                 fx_[i] = fx;
                 fy_[i] = fy;

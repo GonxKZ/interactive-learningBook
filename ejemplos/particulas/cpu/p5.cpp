@@ -2,7 +2,9 @@
 // quieta a la vecina j. Así cada carril del registro lleva una partícula distinta, y cada una suma
 // sus fuerzas en el mismo orden que antes.
 //
-// Con -fopt-info-vec-optimized, GCC dice qué bucles ha vectorizado y con cuántos bytes.
+// Con -fopt-info-vec-optimized, GCC dice qué bucles ha vectorizado y con cuántos bytes. Del de las fuerzas
+// hace tres, de dieciséis, de ocho y de cuatro partículas, y al ejecutar usa los que quepan. En una celda
+// hay unas cuatro, y con esta densidad casi nunca dieciséis: el más ancho no llega a entrar.
 #include "columnas.hpp"
 #include "rejilla.hpp"
 
@@ -19,7 +21,9 @@ inline void rebotar_sin_saltos(float& x, float& v, float lado) {
 
 // region: vecina
 // Lo que la partícula j empuja a las que van de desde a hasta - 1. Con __restrict__ prometemos que las
-// cuatro columnas no se pisan; sin esa promesa, escribir en fx podría cambiar x.
+// cuatro columnas no se pisan. Sin esa promesa, escribir en fx podría cambiar x, y GCC lo comprueba cada vez
+// que entra. fx[i] se lee antes de elegir: si se lee solo en una de las dos ramas, GCC 15 no se fía y también
+// lo comprueba.
 static void empujar(int j, int desde, int hasta, const float* __restrict__ x, const float* __restrict__ y,
                     float* __restrict__ fx, float* __restrict__ fy) {
     float xj = x[j], yj = y[j];
@@ -29,8 +33,9 @@ static void empujar(int j, int desde, int hasta, const float* __restrict__ x, co
         float w = 1.0f - r2;
         float f = RIGIDEZ * w * w;
         bool cuenta = (r2 < 1.0f) & (i != j);
-        fx[i] = cuenta ? fx[i] + f * dx : fx[i];
-        fy[i] = cuenta ? fy[i] + f * dy : fy[i];
+        float fxi = fx[i], fyi = fy[i];
+        fx[i] = cuenta ? fxi + f * dx : fxi;
+        fy[i] = cuenta ? fyi + f * dy : fyi;
     }
 }
 // endregion

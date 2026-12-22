@@ -1,5 +1,9 @@
 // P8 · Entre varios hilos. En cada fase, cada hilo escribe solo en su parte, y todos se esperan antes de
 // empezar la siguiente.
+//
+// Los hilos se crean al empezar a avanzar, y al medir se cuenta lo que cuesta. Dónde corre cada uno lo decide
+// el sistema. Y donde acaba la parte de uno y empieza la del siguiente, los dos pueden escribir en la misma
+// línea de caché: los bits no cambian, pero la línea va y viene.
 #include "en-paralelo.hpp"
 
 class Caja {
@@ -72,4 +76,4 @@ private:
     }
 };
 
-int main(int argc, char** argv) { return principal<Caja>(argc, argv); }
+int main(int argc, char** argv) { return principal<Caja>(argc, argv, 256); }

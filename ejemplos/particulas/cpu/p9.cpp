@@ -1,4 +1,4 @@
-// P9 · Entre varios hilos y de dieciséis en dieciséis. El reparto de P8 con las cuentas de P6.
+// P9 · Entre varios hilos y con AVX-512. El reparto de P8 con las cuentas de P6.
 #include "avx512.hpp"
 #include "en-paralelo.hpp"
 
@@ -43,4 +43,4 @@ public:
     std::vector<Movil> moviles() const { return p_.moviles(); }
 };
 
-int main(int argc, char** argv) { return principal<Caja>(argc, argv); }
+int main(int argc, char** argv) { return principal<Caja>(argc, argv, 256); }

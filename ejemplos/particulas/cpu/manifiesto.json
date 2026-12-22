@@ -80,7 +80,7 @@
     {
       "id": "p4",
       "titulo": "P4, sin saltos",
-      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p4.cpp -o p4 && ./p4 4096 100 2026 | sha256sum",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fno-tree-vectorize p4.cpp -o p4 && ./p4 4096 100 2026 | sha256sum",
       "espera": {
         "clase": "exito",
         "salida": {
@@ -171,6 +171,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472"
+        }
+      }
+    },
+    {
+      "id": "otros-tamanos",
+      "titulo": "Todas, de P1 a P10, con 1, 33 y 1000 partículas",
+      "orden": "for p in p1 p1p p2 p3 p4 p5 p6 p6-portable p7 p8 p9 p10; do for partida in '1 500' '33 3000' '1000 300'; do ./$p $partida 2026; done | sha256sum; done | sort | uniq -c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^\\s*12 5558fb8c8279fc9d54cdbead33b64a286a05c63a882a015ada4359355b457670  -\\n$"
         }
       }
     }

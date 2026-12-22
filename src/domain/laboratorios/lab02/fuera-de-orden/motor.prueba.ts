@@ -506,7 +506,7 @@ describe('las piezas', () => {
     const [lazo] = lazos(ver(avanzar(sinSaber, 5), 'inst-3'));
     expect(ver(avanzar(sinSaber, 5), 'inst-3').valor).toBe('Espera a un almacenamiento');
     expect(lazo).toBe(
-      'espera inst-2: Aún no se sabe dónde va a escribir `sw a0, 0(t0)`, y podría ser justo aquí.',
+      'espera inst-2: `sw a0, 0(t0)` aún no ha calculado dónde va a escribir, y podría ser justo aquí.',
     );
     const unTrozo = configurar(['sb a0, 0(s0)', 'lw t1, 0(s0)'], { registros: REGISTROS });
     expect(lazos(ver(avanzar(unTrozo, 4), 'inst-2'))).toEqual([
@@ -574,7 +574,7 @@ describe('las piezas', () => {
       nombre: 'Almacenamiento de la instrucción 4',
       valor: 'Sin dirección',
       explicacion:
-        'Aún no se sabe a qué dirección va `sw t2, 0(s0)`. Las cargas que vienen detrás tienen que esperar a saberlo.',
+        '`sw t2, 0(s0)` aún no ha calculado su dirección. Las cargas que vienen detrás tienen que esperar a que lo haga.',
     });
     expect(ver(avanzar(DIVIDIR, 6), 'cola-4')).toMatchObject({ valor: 'Escribirá 61 en 0x2000' });
     expect(ver(avanzar(DIVIDIR, 6), 'cola')).toMatchObject({
@@ -597,7 +597,7 @@ describe('las piezas', () => {
       'describe inst-3: Guarda su dirección y su dato.',
       'copia cola-2: Su dato ha salido de este almacenamiento, sin pasar por la memoria.',
     ]);
-    expect(ver(dado, 'cola-4').explicacion).toBe('Aún no se sabe a qué dirección va `lw t2, 0(t0)`.');
+    expect(ver(dado, 'cola-4').explicacion).toBe('`lw t2, 0(t0)` aún no ha calculado su dirección.');
     expect(examinar(dado, 'cola-1')).toBeNull();
   });
 

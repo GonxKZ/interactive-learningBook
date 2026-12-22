@@ -181,6 +181,18 @@ describe('la cola de cargas y almacenamientos', () => {
     expect(estado.cuentas.reenvios).toBe(0);
   });
 
+  it('un almacenamiento no calcula su dirección hasta que tiene el dato, y la carga lo espera', () => {
+    const empieza = (dato: string) => {
+      const estado = correr(['div t0, a0, a1', `sw ${dato}, 0(s0)`, 'lw t1, 8(s0)'], {
+        registros: [...DIVIDENDO, ...S0],
+      });
+      return ejecuciones(estado).map(([desde]) => desde);
+    };
+    expect(empieza('a0')).toEqual([3, 3, 4]);
+    // El dato es el de la división, que acaba en el 14.
+    expect(empieza('t0')).toEqual([3, 15, 16]);
+  });
+
   it('si el almacenamiento solo tiene un trozo, espera a que se retire', () => {
     const estado = correr(['sb a1, 0(s0)', 'lw t1, 0(s0)'], {
       registros: [...DIVIDENDO, ...S0],
@@ -301,6 +313,11 @@ describe('la previsión de los saltos', () => {
     const estado = correr(programa, { prevision: 'no-se-toma' });
     expect(estado.cuentas).toMatchObject({ fallos: 0, tiradas: 0 });
     expect([x(estado, 6), x(estado, 7)]).toEqual([0, 1]);
+    const llamar = ['li a0, 1', 'jal f', 'jal f', 'jal f', 'j fin', 'f:', 'addi a0, a0, 1', 'ret', 'fin:'];
+    const [sinPila, conTodo] = [correr(llamar, { prevision: 'dos-bits' }), correr(llamar)];
+    expect([x(sinPila, 10), sinPila.cuentas.fallos]).toEqual([4, 0]);
+    // Cada una de las tres vueltas deja la búsqueda parada dos ciclos.
+    expect([conTodo.ciclo, sinPila.ciclo]).toEqual([11, 17]);
     // Quien acierta siempre también sabe adónde va este.
     expect(correr(programa).ciclo).toBeLessThan(estado.ciclo);
   });

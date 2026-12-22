@@ -16,8 +16,9 @@
  * ciclos después de acabar. Son las cuentas de los cuadros de Mutlu («Digital Design and Computer
  * Architecture», primavera de 2021, clase 15b), que el contraste repite.
  *
- * Una carga espera a que todos los almacenamientos anteriores tengan dirección. Los núcleos de verdad
- * apuestan a que no chocan, y este no: de esa apuesta se ocupa otra parte del libro.
+ * Una carga espera a que todos los almacenamientos anteriores hayan calculado su dirección, y ninguno la
+ * calcula hasta que tiene también el dato. Los núcleos de verdad hacen las dos cosas por separado y apuestan
+ * a que no chocan. Este no: de esa apuesta se ocupa otra parte del libro.
  */
 import { acceder } from '../comun/cache.ts';
 import type { EstadoDeCache } from '../comun/cache.ts';

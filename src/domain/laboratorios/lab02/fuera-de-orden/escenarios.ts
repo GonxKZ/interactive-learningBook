@@ -151,7 +151,7 @@ export const seRetiraEnOrden: EscenaDeNucleo = {
   id: 'se-retira-en-orden',
   titulo: 'Terminar pronto no es salir pronto',
   invitacion:
-    '`lw` lee en la dirección 0, donde no hay memoria, y el núcleo se entera en el ciclo 3. Mira cuánto tarda en hacer algo al respecto y qué ha sido de `li t2, 7`, que ya había terminado.',
+    '`lw` lee en la dirección 0, donde no hay memoria, y el núcleo se entera enseguida. Mira cuánto tarda en hacer algo al respecto y qué ha sido de `li t2, 7`, que ya había terminado.',
   configuracion: { ...NUCLEO_PEQUENO, programa: FALLA_LA_DE_EN_MEDIO, registros: SESENTA_Y_DOS },
   prediccion: {
     pregunta: '¿Qué queda en `t2`, si `li t2, 7` termina mucho antes de que se atienda el fallo de la carga?',

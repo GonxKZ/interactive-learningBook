@@ -18,7 +18,9 @@ const ficha: FichaDeMesa = {
     'La caché, que las instrucciones tiradas también cambian.',
   ],
   omite: [
-    'Las cargas esperan a que todos los almacenamientos de delante tengan dirección. Los núcleos reales suelen apostar por que no chocan y repiten la carga si se equivocan.',
+    'Un almacenamiento no calcula su dirección hasta que tiene también el dato, y las cargas de detrás esperan a que la calcule. Los núcleos reales hacen las dos cosas por separado. Además suelen apostar por que la carga y el almacenamiento no chocan, y repiten la carga si se equivocan.',
+    'Las vueltas de función y los demás saltos a un registro no se adivinan. La búsqueda espera a que se ejecute cada `ret`, y las cuentas no lo apuntan como fallo. Un núcleo real tiene una pila de direcciones de vuelta, como la de la mesa `prediccion`.',
+    'Zen 4 resuelve al renombrar las copias de un registro a otro y las puestas a cero, sin gastar un puerto. Aquí son una suma más.',
     'En Zen 4 cada grupo de puertos tiene sus propias estaciones. Aquí solo están separadas las de enteros y las de coma flotante, y por eso una instrucción nunca espera en la cola equivocada.',
     'En Zen 4 solo dos de las tres cargas de un ciclo pueden ser de coma flotante, y uno de los dos almacenamientos. Aquí no se distinguen.',
     'Zen 4 reconoce muchas veces que una carga lee lo que se acaba de guardar, y le da el registro sin pasar por la cola. Aquí el dato siempre pasa por ella y tarda unos seis ciclos.',

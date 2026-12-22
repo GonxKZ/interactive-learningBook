@@ -95,7 +95,7 @@ function espera(
             tipo: 'espera',
             hacia: idDeInstruccion(quien),
             explicacion: sinDireccion
-              ? `Aún no se sabe dónde va a escribir \`${quien.texto}\`, y podría ser justo aquí.`
+              ? `\`${quien.texto}\` aún no ha calculado dónde va a escribir, y podría ser justo aquí.`
               : `\`${quien.texto}\` va a escribir solo una parte de lo que se quiere leer. Hay que esperar a que esté en la memoria.`,
           },
         ],
@@ -658,7 +658,7 @@ function piezaDeAcceso(estado: EstadoDeNucleo, id: number): PiezaViva | null {
       parada !== null
         ? `\`${texto}\` ha fallado. El programa se detendrá si le llega el turno de retirarse.`
         : efecto === null
-          ? `Aún no se sabe a qué dirección va \`${texto}\`.${esCarga ? '' : ' Las cargas que vienen detrás tienen que esperar a saberlo.'}`
+          ? `\`${texto}\` aún no ha calculado su dirección.${esCarga ? '' : ' Las cargas que vienen detrás tienen que esperar a que lo haga.'}`
           : esCarga
             ? `\`${texto}\` ya ha pedido su dato.`
             : `\`${texto}\` ya tiene dirección y valor, pero no escribe en la memoria hasta que se retire.`,

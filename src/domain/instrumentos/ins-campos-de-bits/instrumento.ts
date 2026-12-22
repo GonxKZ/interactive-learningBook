@@ -47,6 +47,8 @@ export interface Estado {
   readonly hilos: readonly Hilo[];
   /** Lecturas y escrituras de memoria que han hecho los hilos. */
   readonly accesos: number;
+  /** Si el lector ha puesto algún valor por su cuenta. */
+  readonly aMano: boolean;
 }
 
 export type Accion =
@@ -90,6 +92,7 @@ function iniciar({ campos: declarados, tareas }: Configuracion): Estado {
     memoria,
     hilos: tareas.map((tarea) => ({ tarea, hechos: 0, registro: null, nuevo: null })),
     accesos: 0,
+    aMano: false,
   };
 }
 
@@ -166,7 +169,7 @@ function poner(estado: Estado, nombre: string, pedido: number): Hecho {
   const queda = pedido % cabenEn(campo);
   const palabra = colocar(vaciar(estado.memoria[campo.palabra] ?? 0, campo), campo, queda);
   return {
-    estado: { ...estado, memoria: conPalabra(estado, campo.palabra, palabra) },
+    estado: { ...estado, memoria: conPalabra(estado, campo.palabra, palabra), aMano: true },
     sucesos: [{ tipo: 'puesto', campo, pedido, queda }],
   };
 }
@@ -238,7 +241,7 @@ function contarPaso({
       );
       return perdidos.length === 0
         ? `${quien} guarda la palabra. \`${campo.nombre}\` vale ${nuevo} y el resto queda como estaba.`
-        : `${quien} guarda la palabra, y con ella lo que había en los demás campos cuando la trajo. ${perdidos.join('; ')}. Se ha perdido lo que escribió el otro hilo.`;
+        : `${quien} guarda la palabra, y con ella lo que había en los demás campos cuando la trajo. ${perdidos.join('; ')}. Se ha perdido lo que se había escrito ahí mientras tanto.`;
     }
   }
 }
@@ -326,7 +329,7 @@ function examinarHilo(estado: Estado, cual: number, hilo: Hilo): PiezaViva {
     nombre: `Hilo ${cual + 1}`,
     valor: `\`${enC(hilo.tarea)}\`, ${hilo.hechos} de ${PASOS.length} pasos`,
     explicacion:
-      'En C es una sola línea. El procesador la hace en cuatro pasos, y entre uno y otro puede colarse el otro hilo.',
+      'En C es una sola línea. El procesador la hace en cuatro pasos, y entre uno y otro la memoria puede cambiar.',
     partes: [`hilo-${cual}/registro`],
     relaciones: relacionesDelHilo(estado, hilo),
   };
@@ -403,7 +406,7 @@ const invariantes: readonly Invariante<Estado>[] = [
   {
     nombre: 'cada hilo encuentra al final lo que escribió',
     seCumple: (estado) => !todosHanAcabado(estado) || perdidas(estado).length === 0,
-    exigible: cadaUnoLaSuya,
+    exigible: (estado) => !estado.aMano && cadaUnoLaSuya(estado),
   },
   {
     nombre: 'ningún campo se sale de su palabra',
@@ -566,7 +569,7 @@ const escenarios: Mesa<Configuracion, Estado, Accion, Suceso>['escenarios'] = [
     titulo: 'Tus valores',
     invitacion: 'Pon en cada campo el número que quieras y mira los bytes. Prueba con uno que no quepa.',
     configuracion: { campos: DATO, tareas: [{ campo: 'z', que: 'pon', cuanto: 0 }] },
-    horizonte: 4,
+    horizonte: 40,
     fotogramas: [0, 4],
   },
 ];

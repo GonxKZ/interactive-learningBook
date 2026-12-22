@@ -159,6 +159,28 @@ describe('poner un valor a mano', () => {
     expect(contar(hecho)).toMatch(/13 no cabe.+del 0 al 7.+queda un 5/u);
   });
 
+  const poner = (campo: string, cuanto: number): Accion => ({ tipo: 'poner', campo, valor: cuanto });
+  const exigidos = (estado: Estado): readonly string[] =>
+    motor.invariantes.filter(({ exigible }) => exigible?.(estado) ?? true).map(({ nombre }) => nombre);
+
+  test('da tiempo a poner los tres campos y a ver acabar al hilo', () => {
+    const jugada = [poner('x', 1), poner('y', 2), poner('z', 0), ...hilos(0, 0, 0, 0)];
+    expect(escena('libre').horizonte).toBeGreaterThan(jugada.length);
+  });
+
+  test('si el hilo ya tenía la palabra, al guardarla borra lo que has puesto, y no habla de otro hilo', () => {
+    const hecho = dar(inicial, ...hilos(0), poner('x', 3), ...hilos(0, 0, 0));
+    expect(valor(hecho.estado, 'x')).toBe(5);
+    expect(contar(hecho)).toMatch(/`x` valía 3 y vuelve a valer 5\. Se ha perdido lo que se había escrito/u);
+    expect(contar(hecho)).not.toMatch(/otro hilo/u);
+  });
+
+  test('si cambias tú el campo del hilo, ya no se le exige que encuentre lo que escribió', () => {
+    const despues = dar(inicial, ...hilos(0, 0, 0, 0)).estado;
+    expect(exigidos(despues)).toHaveLength(2);
+    expect(exigidos(dar(despues, poner('z', 1)).estado)).toEqual(['ningún campo se sale de su palabra']);
+  });
+
   test.each([-1, 1.5, Number.NaN, 2 ** 40])('%d no se puede poner', (malo) => {
     const hecho = dar(inicial, { tipo: 'poner', campo: 'x', valor: malo });
     expect(hecho.estado).toBe(inicial);

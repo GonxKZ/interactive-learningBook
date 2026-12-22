@@ -458,7 +458,7 @@ const escenarios: Mesa<Configuracion, Estado, Accion, Suceso>['escenarios'] = [
     invitacion:
       'Escribe el programa de 32 bits. Cambia de máquina a quien lee, todas las veces que quieras, sin tocar el archivo.',
     configuracion: { escribe: 'i386', lee: 'x86-64', manera: 'volcada' },
-    horizonte: 7,
+    horizonte: 40,
     fotogramas: [4, 7],
   },
 ];

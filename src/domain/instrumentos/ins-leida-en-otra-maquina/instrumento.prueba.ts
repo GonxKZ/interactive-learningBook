@@ -32,6 +32,24 @@ function pieza(estado: Estado, id: string): PiezaViva {
 
 const DE_64_A_32: Configuracion = { escribe: 'x86-64', lee: 'i386', manera: 'volcada' };
 
+test('la escena libre da tiempo a leer el archivo con tres máquinas', () => {
+  const libre = escenarios.find(({ id }) => id === 'libre');
+  if (libre === undefined) throw new Error('falta la escena');
+  const leer = Array.from({ length: 3 }, () => AVANZAR);
+  const jugada: readonly Accion[] = [
+    ...Array.from({ length: 4 }, () => AVANZAR),
+    ...leer,
+    { tipo: 'leer-con', maquina: 'i386' },
+    ...leer,
+    { tipo: 'leer-con', maquina: 's390x' },
+    ...leer,
+  ];
+  const { estado } = dar(motor.iniciar(libre.configuracion), ...jugada);
+  expect(estado.lee).toBe('s390x');
+  expect(motor.siguiente(estado)).toBeNull();
+  expect(libre.horizonte).toBeGreaterThanOrEqual(jugada.length);
+});
+
 test('se registra con su ficha', () => {
   expect(registrado.ficha).toBe(ficha);
   expect(ficha.id).toBe('ins-leida-en-otra-maquina');

@@ -61,6 +61,9 @@ class Lector:
     def __init__(self, archivo):
         self.archivo = archivo
         self.ultimo = None
+        # De cada tipo y de cada espacio de nombres, su nombre completo; y los que hay abiertos.
+        self.completos = {}
+        self.abiertos = []
 
     def lugar(self, dato):
         """(byte, longitud) si el sitio está en el archivo del autor; None si no."""
@@ -84,14 +87,37 @@ class Lector:
         propio = self.extremo(dato.get("loc", {}))
         rango = dato.get("range", {})
         inicio, final = self.extremo(rango.get("begin", {})), self.extremo(rango.get("end", {}))
+        clase = dato.get("kind", "")
+        simbolo = dato.get("mangledName", dato.get("name", ""))
+        contiene = clase == "NamespaceDecl" or clase.endswith(("RecordDecl", "SpecializationDecl"))
+        if contiene:
+            simbolo = self.abrir(dato, simbolo)
+        hijos = [self.nodo(hijo) for hijo in dato.get("inner", [])]
+        if contiene:
+            self.abiertos.pop()
         return {
-            "clase": dato.get("kind", ""),
-            "simbolo": dato.get("mangledName", dato.get("name", "")),
+            "clase": clase,
+            "simbolo": simbolo,
             "nombra": self.nombra(dato),
             "lugar": propio["expandido"] and propio["expandido"][0],
             "tramo": self.tramo(inicio, final),
-            "hijos": [self.nodo(hijo) for hijo in dato.get("inner", [])],
+            "hijos": hijos,
         }
+
+    def abrir(self, dato, nombre):
+        """Entra en un tipo o en un espacio de nombres. Contesta su nombre, como lo escribe Clang en la disposición."""
+        if dato["kind"] == "NamespaceDecl" and not nombre:
+            nombre = "(anonymous namespace)"
+        # Lo que hay en un espacio «inline» se llama como si estuviera fuera.
+        dentro = [] if dato.get("isInline") else [nombre]
+        # «struct Clase::Datos {…}», escrito fuera de «Clase», no está dentro de ella en el árbol.
+        dueno = self.completos.get(dato.get("parentDeclContextId"))
+        camino = [*(self.abiertos[-1] if self.abiertos else []), *dentro] if dueno is None else [*dueno, *dentro]
+        self.completos[dato.get("id")] = camino
+        self.abiertos.append(camino)
+        if not dentro:
+            return ""
+        return nombre if dueno is None else "::".join(camino)
 
     @staticmethod
     def nombra(dato):

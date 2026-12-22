@@ -15,6 +15,7 @@ import type { Operacion, Origenes } from '#dominio/evidencia/origenes.ts';
 import { compiladorDe, lenguajeDeRayosX } from '#dominio/evidencia/rayosx.ts';
 import { analizarRegiones } from '#dominio/evidencia/region.ts';
 import { seTocan } from '#dominio/evidencia/radiografia.ts';
+import { elUnico, tiposDe } from '#dominio/evidencia/tipos.ts';
 import type { Entorno } from '../aislamiento.ts';
 import { leerArbol, lineasDelArbol } from './arbol.ts';
 import type { Declaracion } from './arbol.ts';
@@ -264,9 +265,10 @@ async function lineasDe(
     case 'arbol-clang':
       return lineasDelArbol(declaraciones).map(({ texto, nodo }) => ({ texto, origenes: delNodo(nodo) }));
     case 'disposicion':
+  const tipos = tiposDe(codigo, archivo, arbol);
       return enElTaller(taller, async (ejecutar, ruta) => {
         await ejecutar(`${orden.completa} > $T/disposicion.txt`, `«${orden.completa}»`);
-        return leerDisposicion(await readFile(ruta('disposicion.txt'), 'utf8'), arbol).map(
+        return leerDisposicion(await readFile(ruta('disposicion.txt'), 'utf8'), tipos).map(
           ({ texto, nodo }) => ({ texto, origenes: delNodo(nodo) }),
         );
       });
@@ -285,13 +287,24 @@ async function lineasDe(
             `«${orden.compilador}» genera otro código al pedirle información de depuración («${limpio[distinta]?.texto ?? 'nada'}» y «${depurado[distinta]?.texto ?? 'nada'}»), así que no se sabe de dónde sale cada línea`,
           );
         }
-        return depurado.map(({ texto, simbolo, puntos, hace }) => ({
-          texto,
-          origenes:
-            simbolo === null
-              ? origenesDeLosPuntos(origenes, puntos, archivo, hace)
-              : deUnSimbolo(origenes, simbolo.replace(/^(?:struct|class|union)\./u, '')),
-        }));
+        const nombresDeTipo = depurado.map(({ simbolo }) => TIPO_DE_LLVM.exec(simbolo ?? '') ?? []);
+        const numerados = new Set(nombresDeTipo.flatMap(([, tipo, numero]) => (numero ? [tipo] : [])));
+        return depurado.map(({ texto, simbolo, puntos, hace }, indice) => {
+          const tipo = nombresDeTipo[indice]?.[1];
+          if (tipo !== undefined) {
+            const suyos = tipos(tipo);
+            // Si hay dos y el archivo solo declara uno, el otro es de una cabecera, y no se sabe cuál es cada uno.
+            const seSabe = tipo !== 'anon' && !(numerados.has(tipo) && suyos.length < 2);
+            return { texto, origenes: delNodo(seSabe ? elUnico(suyos) : null) };
+          }
+          return {
+            texto,
+            origenes:
+              simbolo === null
+                ? origenesDeLosPuntos(origenes, puntos, archivo, hace)
+                : deUnSimbolo(origenes, simbolo),
+          };
+        });
       });
     case 'ensamblador':
     case 'codigo-maquina': {
@@ -320,7 +333,10 @@ const pistaDeCabeceras = (mensaje: string, arquitectura: Arquitectura): string =
     ? `\nPara ${arquitectura} no hay biblioteca de C: declara tú la función que uses, o pon «-ffreestanding» si te bastan las cabeceras del compilador, como <stdint.h>`
     : '';
 
-/** De una capa, lo que sale de la región: sus líneas y la cabecera de la función en que están. */
+/** Clang numera los tipos que se llaman igual, «struct.P» y «struct.P.0», y a los que no tienen nombre los llama «anon». */
+const TIPO_DE_LLVM = /^(?:struct|class|union)\.(.+?)(\.\d+)?$/u;
+
+/** De una capa, las líneas que salen de la región. */
 function soloDeLaRegion(
   lineas: readonly LineaDeCapaGenerada[],
   codigo: string,

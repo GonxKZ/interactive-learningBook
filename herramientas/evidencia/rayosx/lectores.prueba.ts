@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NodoDelCodigo } from '#dominio/evidencia/origenes.ts';
+import { tiposDe } from '#dominio/evidencia/tipos.ts';
 import { leerArbol, lineasDelArbol, limpiarLinea } from './arbol.ts';
 import { queHace } from './capas.ts';
 import { leerDisposicion } from './disposicion.ts';
@@ -370,7 +371,7 @@ describe('la disposición de los tipos', () => {
          4 |   int y
            | [sizeof=8, align=4]
 `,
-    [par, nodo],
+    tiposDe('', 'a.c', [par, nodo]),
   );
 
   it('solo los tipos del archivo, separados', () => {
@@ -420,3 +421,117 @@ describe('qué hace una instrucción', () => {
     expect(queHace(instruccion)).toBe(esperado);
   });
 });
+describe('dos tipos que se llaman igual', () => {
+  const codigo = `namespace a { struct P { int x; int y; }; }
+struct P { char c; double y; };
+struct fuera { char c; union { int i; float f; }; };
+struct /*ñ*/ caja { struct { int lado; } dentro; };
+`;
+  const campo = (escrito: string): NodoDelCodigo => {
+    const desde = codigo.indexOf(escrito);
+    return {
+      clase: 'FieldDecl',
+      simbolo: escrito.split(' ').at(-1) ?? '',
+      nombra: null,
+      lugar: null,
+      tramo: { desde, hasta: desde + escrito.length },
+      hijos: [],
+    };
+  };
+  const tipo = (clase: string, simbolo: string, desde: string, hijos: readonly NodoDelCodigo[]) => ({
+    ...campo(desde),
+    clase,
+    simbolo,
+    hijos,
+  });
+  const deA = tipo('CXXRecordDecl', 'P', 'struct P { int', [campo('int x'), campo('int y')]);
+  const suelto = tipo('CXXRecordDecl', 'P', 'struct P { char', [campo('char c'), campo('double y')]);
+  const union = tipo('CXXRecordDecl', '', 'union', [campo('int i'), campo('float f')]);
+  const anonimo = { ...campo('union'), simbolo: '' };
+  const fuera = tipo('CXXRecordDecl', 'fuera', 'struct fuera', [campo('char c'), union, anonimo]);
+  const lado = tipo('CXXRecordDecl', '', 'struct { int lado', [campo('int lado')]);
+  const caja = tipo('CXXRecordDecl', 'caja', 'struct /*', [lado, campo('struct { int lado; } dentro')]);
+  const arbol = [tipo('NamespaceDecl', 'a', 'namespace', [deA]), suelto, fuera, caja];
+  const leer = (texto: string, deQue: readonly NodoDelCodigo[] = arbol) =>
+    leerDisposicion(`*** Dumping AST Record Layout\n${texto}`, tiposDe(codigo, 'p.cpp', deQue)).map(
+      ({ nodo }) => nodo && codigo.slice(nodo.tramo?.desde, nodo.tramo?.hasta),
+    );
+
+  it('se distinguen por su nombre completo', () => {
+    expect(leer(' 0 | struct a::P\n 0 |   int x\n 4 |   int y')).toEqual(['struct P { int', 'int x', 'int y']);
+    expect(leer(' 0 | struct P\n 0 |   char c\n 8 |   double y')).toEqual([
+      'struct P { char',
+      'char c',
+      'double y',
+    ]);
+  });
+
+  it('uno de una cabecera que se llama como uno del archivo tiene otros campos, y no se enseña', () => {
+    expect(leer(' 0 | struct P\n 0 |   long z')).toEqual([]);
+    expect(leer(' 0 | struct std::P\n 0 |   char c\n 8 |   double y')).toEqual([]);
+  });
+
+  it('si aun así puede ser cualquiera de los dos, se enseña sin origen', () => {
+    const otro = tipo('CXXRecordDecl', 'P', 'struct fuera', [campo('char c'), campo('double y')]);
+    const funcion = tipo('FunctionDecl', 'f', 'struct', [otro]);
+    expect(leer(' 0 | struct P\n 0 |   char c\n 8 |   double y', [...arbol, funcion])).toEqual([null, null, null]);
+    // Con otros campos, el que está dentro de una función ya no se confunde.
+    const corto = tipo('CXXRecordDecl', 'P', 'struct fuera', [campo('int x')]);
+    expect(leer(' 0 | struct P\n 0 |   int x', [...arbol, { ...funcion, hijos: [corto] }])).toEqual([
+      'struct fuera',
+      'int x',
+    ]);
+  });
+
+  it('las versiones de una plantilla salen del mismo código', () => {
+    const hasta = suelto.tramo?.hasta ?? 0;
+    // Clang sitúa el principio de una versión en «template», y el de la plantilla, en «struct».
+    const version = {
+      ...suelto,
+      clase: 'ClassTemplateSpecializationDecl',
+      tramo: { desde: hasta - 1, hasta },
+    };
+    expect(leer(' 0 | struct P<struct a::P>\n 0 |   char c\n 8 |   double y', [suelto, version])).toEqual([
+      'struct P { char',
+      'char c',
+      'double y',
+    ]);
+  });
+
+  it('los que no tienen nombre se buscan por su sitio, que el compilador cuenta en bytes', () => {
+    expect(
+      leer(
+        [
+          ' 0 | struct fuera',
+          ' 0 |   char c',
+          ' 4 |   union fuera::(anonymous at p.cpp:3:24) ',
+          ' 4 |     int i',
+          ' 4 |     float f',
+          '   | [sizeof=8]',
+        ].join('\n'),
+      ),
+    ).toEqual(['struct fuera', 'char c', 'union', 'int i', 'float f', null]);
+    expect(
+      leer(' 0 | struct caja\n 0 |   struct caja::(unnamed at p.cpp:4:22) dentro\n 0 |     int lado'),
+    ).toEqual(['struct /*', 'struct { int lado; } dentro', 'int lado']);
+    expect(leer(' 0 | union fuera::(unnamed at otro.h:3:24)\n 0 |   int i\n 0 |   float f')).toEqual([]);
+  });
+
+  it('de quien hereda no es un campo, y los suyos se buscan en la base', () => {
+    const hija = tipo('CXXRecordDecl', 'hija', 'struct fuera', [campo('int lado')]);
+    expect(
+      leer(
+        [
+          ' 0 | struct hija',
+          ' 0 |   (hija vtable pointer)',
+          ' 8 |   struct a::P (base)',
+          ' 8 |     int x',
+          '12 |     int y',
+          '16 |   int lado',
+        ].join('\n'),
+        [...arbol, hija],
+      ),
+    ).toEqual(['struct fuera', null, null, 'int x', 'int y', 'int lado']);
+  });
+});
+

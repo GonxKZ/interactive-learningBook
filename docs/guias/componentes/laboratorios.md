@@ -1,6 +1,6 @@
 # Laboratorios e instrumentos
 
-Esta guía es para quien construye una simulación del libro. Con ella se hace un instrumento en una tarde: el motor, las escenas y las pruebas. Cómo se dibuja se contará en el PR del banco, el componente que pone la simulación en la página.
+Esta guía es para quien construye una simulación del libro. Con ella se hace un instrumento en una tarde: el motor, las escenas y las pruebas. Lo que hace falta para dibujarlo está explicado en `src/ui/laboratorio/vista.ts`, y hay un dibujo entero en `src/ui/laboratorio/_muestra/ins-muestra/`.
 
 Si es tu primera mesa, empieza por el final: ahí hay una [entera](#un-instrumento-mínimo-entero), con su cerrojo, sus dos historias y su pregunta. Cópiala y cámbiala.
 
@@ -226,6 +226,34 @@ probarAccionesDelLector(mesaDelTurno, fc.record({ hilo: fc.integer({ min: -1, ma
 ```
 
 Incluye acciones que no proceden (un hilo que no existe, un valor fuera de rango): `reducir` tiene que aceptarlas.
+
+### Las del dibujo
+
+Tampoco hay que pedirlas: en cuanto una mesa tiene su `Vista.tsx`, se dibujan los momentos de todas sus escenas y se comparan con lo que dice el motor. Las hacen `pruebas/laboratorio/vistas.prueba.ts`, sin navegador, y `pruebas/navegador/vistas.navegador.ts`, que mide en Chrome.
+
+| Regla | Qué se exige |
+|---|---|
+| `dibujo` | Se dibuja en cualquier estado, también si es el de partida o si la pregunta está sin contestar, y siempre igual. No cambia lo que recibe. |
+| `piezas` | Cada pieza que existe, también las partes, está en un elemento y solo en uno, con todos los atributos de `pieza(id)`. No se dibuja ninguna que no exista. Una pieza que lleva dentro otra, o un mando, declara sus `partes`: si no, con el teclado no se llega a lo de dentro. |
+| `relaciones` | Cada flecha es una relación que declara la pieza de la que sale. |
+| `cambios` | Dos estados en los que alguna pieza está distinta no se dibujan igual, ni en pantalla ni en papel. El número del paso no cuenta. |
+| `valores` | Hay como mucho un `data-valor` por pieza, y empieza por un texto. |
+| `viajes` | El dato sale de una pieza que existía en el paso anterior, llega a una que existe y dice qué es. |
+| `identificadores` | Ningún `id` está escrito a mano: la vista sale varias veces en la misma página. Se hacen con `useId`. |
+| `papel`, `controles` | En papel no queda ningún botón, campo ni enlace. En pantalla, todos los botones dicen qué hacen. |
+| `ajustes` | Salen en alguna escena, se leen como se ponen y, con cada valor que admiten, la mesa funciona y se dibuja. |
+| `acciones` | Lo que se ofrece en un botón cambia algo. |
+
+En Chrome se miran hasta 16 momentos de cada mesa: los que más texto llevan, que son los que se salen de su sitio, y otros repartidos. Cada dibujo se mide en el sitio que le deja el banco: la hoja entera o, si la escena compara dos historias y hay ancho, la mitad.
+
+- **Cabe en su página.** En una página de 516 × 670 px y en la de un teléfono, de 310 × 480, el dibujo no pasa del ancho ni de `--alto-de-dibujo`. Tampoco cambia de alto de un paso a otro de la misma historia, porque movería lo que hay debajo.
+- **Se lee.** A 320, 768 y 1280 px, con la letra al doble y en papel, ningún rótulo pisa a otro, se corta ni se sale.
+- **Se toca.** Toda pieza se ve y responde al dedo, y axe no encuentra fallos de accesibilidad.
+- **Se distingue.** Dos momentos distintos no se ven iguales. Un `data-fase` que la hoja de estilos no usa pasa la revisión sin navegador, y aquí falla.
+
+Los mandos pueden ir en el propio dibujo. Lo que se toca es un `<button>` o una pieza con `{...pieza(id)}`, y ESLint rechaza un `onClick` en cualquier otro sitio. Una tira que se desliza va en su propio `<input type="range">` con su `aria-label`, al lado de la pieza que mueve y no dentro. En papel, las dos cosas son solo tinta.
+
+No se comprueba que el dibujo explique bien la idea, ni que un color signifique lo mismo en toda la mesa. Eso lo mira una persona.
 
 ### Cómo se lee un fallo
 

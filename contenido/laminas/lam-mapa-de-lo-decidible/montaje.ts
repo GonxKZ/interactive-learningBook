@@ -14,11 +14,11 @@ import lamina from './lamina.ts';
 export type Respuesta = 'si' | 'no';
 
 export interface Estado {
-  /** La respuesta que se quiere ver confirmada, o `null` si no se ha elegido. */
-  readonly respuesta: Respuesta | null;
+  /** La respuesta que se quiere ver confirmada, o `null` si no se ha elegido. Con las dos, las que se contestan siempre. */
+  readonly respuesta: Respuesta | 'las-dos' | null;
 }
 
-export const INICIAL: Estado = { respuesta: null };
+export const REPOSO: Estado = { respuesta: null };
 
 const TERRENOS = ['decidible', 'semidecidible', 'ni-eso'] as const;
 type Terreno = (typeof TERRENOS)[number];
@@ -197,7 +197,7 @@ function cartel({ id, terreno, renglones, seConfirma }: Pregunta, { respuesta }:
         },
         material: 'papel',
         tono: abierta ? 0.35 : -0.35,
-        luz: abierta && respuesta === cual ? 1 : 0,
+        luz: (respuesta === 'las-dos' ? seConfirma.length === 2 : abierta && respuesta === cual) ? 1 : 0,
         aparte: [aparte[0], aparte[1], aparte[2] + 1.6],
         turno: 0.5,
       };
@@ -247,6 +247,19 @@ const BANCALES = TERRENOS.flatMap(bancal);
 
 export const montaje = (estado: Estado): Montaje => ({
   metros: 0.01,
-  pose: { mira: [1, 4.6, 1.5], distancia: 72, grados: -12, altura: 33 },
+  pose: { mira: [1, 5, 1.5], distancia: 90, grados: -12, altura: 33 },
   solidos: [...BANCALES, ...PREGUNTAS.flatMap((una) => cartel(una, estado)), ...HILOS],
 });
+
+const RESPUESTAS: Readonly<Record<string, readonly Estado['respuesta'][]>> = {
+  'de-arriba-abajo': ['las-dos', 'si', 'no'],
+  'del-compilador': ['si', 'no'],
+};
+
+/** En qué estado está el dibujo en cada paso de los recorridos: levantada, la respuesta que acaba llegando. */
+export function estadoDelPaso(recorrido: string, paso: number): Estado {
+  const respuesta = RESPUESTAS[recorrido]?.[paso];
+  if (respuesta === undefined)
+    throw new RangeError(`El montaje no conoce el paso ${String(paso + 1)} de «${recorrido}»`);
+  return { respuesta };
+}

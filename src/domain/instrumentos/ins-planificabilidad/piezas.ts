@@ -1,0 +1,204 @@
+/** Lo que se puede señalar: el reloj, el procesador, la cuenta hecha de antemano y cada tarea. */
+import type { Cifra } from '#dominio/anatomia/anatomia.ts';
+import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import { cota, tiempoDeRespuesta, utilizacion } from './cuentas.ts';
+import { elegida, plazoDe, type Estado, type TareaViva } from './simulacion.ts';
+
+export const idDeTarea = (tarea: number): string => `tarea-${tarea + 1}`;
+
+export const porcentaje = (parte: number): string => `${(parte * 100).toFixed(1).replace('.', ',')}\u00a0%`;
+
+/** Las fracciones no suman uno exacto: 1/3 + 2/3 se queda a un pelo. */
+const pasaDe = (uso: number, tope: number): boolean => uso > tope + 1e-9;
+
+/** ¿Dice la cuenta que todas llegarán siempre a tiempo? */
+export function caben({ regla, tareas }: Estado): boolean {
+  if (pasaDe(utilizacion(tareas), 1)) return false;
+  return regla === 'edf' || tareas.every((_, i) => tiempoDeRespuesta(tareas, i).cabe);
+}
+
+const cifra = (nombre: string, valor: string): Cifra => ({ nombre, valor, categoria: 'ilustracion' });
+
+const suelta = { padre: null, partes: [], relaciones: [] } as const;
+
+export const piezas = ({ tareas }: Estado): readonly string[] => [
+  'reloj',
+  'procesador',
+  'cuentas',
+  ...tareas.map((_, i) => idDeTarea(i)),
+];
+
+const reloj = ({ ahora, hasta }: Estado): PiezaViva => ({
+  ...suelta,
+  id: 'reloj',
+  nombre: 'El reloj',
+  valor: `${ahora} ms`,
+  explicacion: `En el ${hasta} vuelven a llegar todas a la vez, y desde ahí se repite todo.`,
+});
+
+const MANDA = { rm: 'el periodo más corto', edf: 'el plazo más cercano' } as const;
+
+function procesador(estado: Estado): PiezaViva {
+  const quien = elegida(estado);
+  return {
+    ...suelta,
+    id: 'procesador',
+    nombre: 'El procesador',
+    valor: quien === null ? 'libre' : `le toca a «${estado.tareas[quien]?.nombre ?? ''}»`,
+    explicacion: `Se lo queda la tarea con trabajo que tenga ${MANDA[estado.regla]}, y se lo quita a la que esté corriendo.`,
+    cifras: [cifra('Tiempo sin hacer nada', `${estado.ocioso} ms`)],
+  };
+}
+
+function porQueCaben(estado: Estado): string {
+  const uso = utilizacion(estado.tareas);
+  if (pasaDe(uso, 1)) {
+    return 'Piden más del 100 % del procesador, así que no hay ninguna regla con la que quepan.';
+  }
+  if (estado.regla === 'edf') {
+    return 'Con esta regla caben siempre que no pidan más del 100 % del procesador.';
+  }
+  if (!pasaDe(uso, cota(estado.tareas.length))) return 'La utilización no llega a la cota, y con eso basta.';
+  return `La cota no lo asegura, así que hay que calcular la respuesta de cada tarea. ${caben(estado) ? 'Ninguna' : 'Alguna'} pasa de su plazo.`;
+}
+
+const cuentas = (estado: Estado): PiezaViva => ({
+  ...suelta,
+  id: 'cuentas',
+  nombre: 'La cuenta hecha antes de empezar',
+  valor: caben(estado) ? 'caben' : 'no caben',
+  explicacion: porQueCaben(estado),
+  partes: estado.regla === 'rm' ? ['cuentas/uso', 'cuentas/cota'] : ['cuentas/uso'],
+});
+
+const uso = ({ tareas }: Estado): PiezaViva => ({
+  ...suelta,
+  id: 'cuentas/uso',
+  padre: 'cuentas',
+  nombre: 'Utilización',
+  valor: porcentaje(utilizacion(tareas)),
+  explicacion: `La parte del procesador que piden entre todas: ${tareas.map(({ computo, periodo }) => `${computo}/${periodo}`).join(' + ')}.`,
+  termino: 'utilizacion-del-procesador',
+});
+
+const cotaDeRm = ({ tareas }: Estado): PiezaViva => ({
+  ...suelta,
+  id: 'cuentas/cota',
+  padre: 'cuentas',
+  nombre: 'Cota de Liu y Layland',
+  valor: porcentaje(cota(tareas.length)),
+  explicacion: `Con ${tareas.length} tareas y prioridades por frecuencia, hasta aquí caben siempre. Por encima puede que sí o puede que no.`,
+  termino: 'prioridad-por-frecuencia',
+});
+
+const falta = (queda: number): string => (queda === 1 ? 'le falta 1 ms' : `le faltan ${queda} ms`);
+
+function porQueEspera({ regla }: Estado, esta: TareaViva, otra: TareaViva): string {
+  return regla === 'rm'
+    ? `A «${otra.nombre}» le llega trabajo cada ${otra.periodo} ms y a esta, cada ${esta.periodo}.`
+    : `El plazo de «${otra.nombre}» vence en el ${plazoDe(otra)} y el de esta, en el ${plazoDe(esta)}.`;
+}
+
+function ficha(estado: Estado, tarea: TareaViva, cual: number): PiezaViva {
+  const id = idDeTarea(cual);
+  const leToca = elegida(estado);
+  const otra = leToca === null || leToca === cual ? undefined : estado.tareas[leToca];
+  const espera = tarea.queda > 0 && leToca !== null && otra !== undefined;
+  const como = tarea.queda === 0 ? 'ha acabado' : `${espera ? 'espera' : 'le toca'}, y ${falta(tarea.queda)}`;
+  return {
+    id,
+    padre: null,
+    nombre: `Tarea «${tarea.nombre}»`,
+    valor: como,
+    explicacion: `Llega un trabajo cada ${tarea.periodo} ms y necesita ${tarea.computo} ms de procesador.`,
+    termino: 'tarea-periodica',
+    cifras: [
+      cifra('Trabajos acabados', String(tarea.hechos)),
+      cifra('Plazos incumplidos', String(tarea.incumplidos)),
+      cifra('Lo más que ha tardado', tarea.hechos === 0 ? 'todavía nada' : `${tarea.peorRespuesta} ms`),
+    ],
+    partes: [`${id}/trabajo`, `${id}/plazo`, ...(estado.regla === 'rm' ? [`${id}/respuesta`] : [])],
+    relaciones: espera
+      ? [{ tipo: 'espera', hacia: idDeTarea(leToca), explicacion: porQueEspera(estado, tarea, otra) }]
+      : [],
+  };
+}
+
+const trabajo = (tarea: TareaViva, padre: string): PiezaViva => ({
+  ...suelta,
+  id: `${padre}/trabajo`,
+  padre,
+  nombre: 'Trabajo entre manos',
+  valor: tarea.queda === 0 ? 'acabado' : `faltan ${tarea.queda} de ${tarea.computo} ms`,
+  explicacion:
+    tarea.queda === 0
+      ? `Llegó en el ${tarea.llego}. El siguiente llega en el ${plazoDe(tarea)}.`
+      : `Llegó en el ${tarea.llego}. Si vence el plazo antes de que acabe, lo que falte se tira.`,
+});
+
+const plazo = (tarea: TareaViva, padre: string): PiezaViva => ({
+  ...suelta,
+  id: `${padre}/plazo`,
+  padre,
+  nombre: 'Plazo',
+  valor: `el ${plazoDe(tarea)}`,
+  explicacion: 'Es el momento en que le llega el trabajo siguiente. Lo que esté hecho después no vale.',
+  termino: 'plazo',
+});
+
+function comoSale({ periodo }: TareaViva, pasos: readonly number[], cabe: boolean): string {
+  if (pasos.length === 1) return 'Ninguna llega más a menudo que ella, así que tarda lo que necesita.';
+  const final = pasos.at(-1) ?? 0;
+  const acaba = cabe
+    ? `Deja de crecer en ${final} ms, y su plazo son ${periodo}.`
+    : `Con ${final} ya se ha pasado de su plazo, que son ${periodo} ms.`;
+  return `Empieza por lo que necesita ella y suma lo que le quitan en ese rato las que llegan más a menudo. ${acaba}`;
+}
+
+function respuesta({ tareas }: Estado, tarea: TareaViva, cual: number, padre: string): PiezaViva {
+  const { pasos, cabe } = tiempoDeRespuesta(tareas, cual);
+  return {
+    ...suelta,
+    id: `${padre}/respuesta`,
+    padre,
+    nombre: 'Respuesta en el peor caso',
+    valor: pasos.join(' → '),
+    explicacion: comoSale(tarea, pasos, cabe),
+    termino: 'analisis-de-tiempo-de-respuesta',
+  };
+}
+
+export function examinar(estado: Estado, id: string): PiezaViva | null {
+  switch (id) {
+    case 'reloj':
+      return reloj(estado);
+    case 'procesador':
+      return procesador(estado);
+    case 'cuentas':
+      return cuentas(estado);
+    case 'cuentas/uso':
+      return uso(estado);
+    case 'cuentas/cota':
+      return estado.regla === 'rm' ? cotaDeRm(estado) : null;
+    default:
+      return examinarTarea(estado, id);
+  }
+}
+
+function examinarTarea(estado: Estado, id: string): PiezaViva | null {
+  const [, numero, parte] = /^tarea-([1-9]\d*)(?:\/(trabajo|plazo|respuesta))?$/u.exec(id) ?? [];
+  const cual = Number(numero) - 1;
+  const tarea = estado.tareas[cual];
+  if (tarea === undefined) return null;
+  const suya = idDeTarea(cual);
+  switch (parte) {
+    case undefined:
+      return ficha(estado, tarea, cual);
+    case 'trabajo':
+      return trabajo(tarea, suya);
+    case 'plazo':
+      return plazo(tarea, suya);
+    default:
+      return estado.regla === 'rm' ? respuesta(estado, tarea, cual, suya) : null;
+  }
+}

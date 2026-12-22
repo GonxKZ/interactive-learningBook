@@ -313,11 +313,17 @@ test('al copiar el programa sale como está escrito, sin los saltos de donde se 
   expect(copiado.trimEnd()).toBe(escrito.trimEnd());
 });
 
-test('una pieza escrita en dos líneas se llama como las dos y se marca entera', async ({ page }) => {
+test('una pieza escrita en dos líneas se llama como empieza, se oye entera y se marca entera', async ({
+  page,
+}) => {
   await abrir(page, { sola: 'dis-mmap' });
   const llamada = page.locator('.trozo[data-pieza="llamada"]');
   await expect(llamada).toHaveCount(2);
-  await expect(llamada.first()).toHaveAccessibleName(/mmap\(NULL, .+, .+\)/u);
+  // Se llama como se ve donde se toca, y lo de la línea siguiente se oye detrás.
+  await expect(llamada.first()).toHaveAccessibleName('La llamada: mmap(NULL, 4 * sizeof(struct particula),');
+  await expect(llamada.first()).toHaveAccessibleDescription(
+    /^.*PROT_READ \| PROT_WRITE.*MAP_SHARED.*fd.*0\) .+/u,
+  );
   await llamada.first().focus();
   await page.keyboard.press('Enter');
   await expect(abierto(page)).toHaveAttribute('data-nota', 'llamada');

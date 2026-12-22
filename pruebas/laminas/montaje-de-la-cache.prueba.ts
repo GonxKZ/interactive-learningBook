@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import lamina from '#contenido/laminas/lam-cache-asociativa-por-conjuntos/lamina.ts';
 import {
   CONJUNTOS,
+  estadoDelPaso,
   GUIONES,
   montaje,
   PASOS,
+  REPOSO,
   sitioDelByte,
   VIAS,
 } from '#contenido/laminas/lam-cache-asociativa-por-conjuntos/montaje.ts';
@@ -51,6 +53,25 @@ describe('el montaje de la caché asociativa', () => {
     expect(Object.fromEntries(Object.entries(PASOS).map(([id, pasos]) => [id, pasos.length]))).toEqual(
       Object.fromEntries(lamina.recorridos.map(({ id, pasos }) => [id, pasos.length])),
     );
+  });
+
+  // Contar algo es verlo ocurrir: el contrato pide que cambie algo en cada recorrido, y aquí, en cada paso.
+  it('en todos los pasos cambia algo que se ve', () => {
+    const quietos = Object.entries(PASOS).flatMap(([recorrido, pasos]) => {
+      const dibujos = [REPOSO, ...pasos].map((estado) => JSON.stringify(montaje(estado).solidos));
+      return pasos.flatMap((_, paso) =>
+        dibujos[paso] === dibujos[paso + 1] ? [`${recorrido}, paso ${String(paso + 1)}`] : [],
+      );
+    });
+    expect(quietos).toEqual([]);
+  });
+
+  it('un paso de más es un error, y un recorrido que no existe, también', () => {
+    for (const [recorrido, pasos] of Object.entries(PASOS)) {
+      expect(pasos.map((_, paso) => estadoDelPaso(recorrido, paso))).toEqual(pasos);
+      expect(() => estadoDelPaso(recorrido, pasos.length)).toThrow('no conoce el paso');
+    }
+    expect(() => estadoDelPaso('otro', 0)).toThrow('no conoce el recorrido');
   });
 
   it.each(estados)('$donde: están los 64 conjuntos de ocho vías, con el abierto', ({ estado }) => {

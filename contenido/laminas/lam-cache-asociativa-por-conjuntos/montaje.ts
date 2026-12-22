@@ -8,6 +8,8 @@
  *
  * Los cuatro bytes que pide el programa son siempre los mismos cuatro sólidos, y por eso se les ve viajar.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 export type Historia = 'acierto' | 'fallo' | 'novena';
@@ -89,7 +91,8 @@ export const GUIONES: Readonly<Record<Historia, Guion>> = {
   },
 };
 
-export const INICIAL: Estado = {
+export /** En el papel, antes de tocarla: el conjunto 63 lleno y cerrado. */
+const REPOSO: Estado = {
   historia: 'acierto',
   trozo: null,
   cable: false,
@@ -103,20 +106,20 @@ export const INICIAL: Estado = {
   sitio: 'guardados',
 };
 
-const ABIERTA: Estado = { ...INICIAL, cable: true, abierta: true };
+const ABIERTA: Estado = { ...REPOSO, cable: true, abierta: true };
 const COMPARADA: Estado = { ...ABIERTA, comparando: true };
 const ACERTADA: Estado = { ...COMPARADA, sabido: true };
 const FALLADA: Estado = { ...ACERTADA, historia: 'fallo' };
 const PEDIDA_DETRAS: Estado = { ...FALLADA, apuntado: true };
 const HALLADA: Estado = { ...PEDIDA_DETRAS, encontrada: true };
-const NOVENA: Estado = { ...INICIAL, historia: 'novena', abierta: true };
+const NOVENA: Estado = { ...REPOSO, historia: 'novena', abierta: true };
 
 /** Cómo está todo en cada paso de cada recorrido de la lámina. */
 export const PASOS = {
   'un-acierto': [
-    { ...INICIAL, trozo: 'direccion' },
-    { ...INICIAL, trozo: 'indice' },
-    { ...INICIAL, trozo: 'indice', cable: true },
+    { ...REPOSO, trozo: 'direccion' },
+    { ...REPOSO, trozo: 'indice' },
+    { ...REPOSO, trozo: 'indice', cable: true },
     ABIERTA,
     COMPARADA,
     ACERTADA,
@@ -142,6 +145,10 @@ export const PASOS = {
     { ...NOVENA, repuesta: true },
   ],
 } as const satisfies Readonly<Record<string, readonly Estado[]>>;
+
+/** Cada paso de los recorridos de la lámina, contado desde 0. */
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<Estado>(PASOS[suRecorrido(PASOS, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;
 
 /* ---- Medidas ---- */
 

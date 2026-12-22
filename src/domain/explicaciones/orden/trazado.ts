@@ -54,7 +54,10 @@ export function pasosDe({
   intercambios,
   actividades,
 }: Pick<Secuencia, 'intercambios' | 'actividades'>): readonly Paso[] {
-  type SinNumero = { readonly cuando: number; readonly con: (numero: number) => Paso };
+  interface SinNumero {
+    readonly cuando: number;
+    readonly con: (numero: number) => Paso;
+  }
   const todos: SinNumero[] = [
     ...actividades.map((dato) => ({
       cuando: dato.desde,

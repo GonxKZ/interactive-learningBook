@@ -144,6 +144,7 @@ describe('tramosDe', () => {
       y2: 0,
       desde: 0.5,
       hasta: 1,
+      ...suelta,
     })),
   });
   const cortes = (bandas: readonly Banda[], pagina: number) =>

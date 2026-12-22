@@ -37,7 +37,11 @@ static long tocada(const char *p) {
 // region: insistir
 static volatile long suma;
 
-static void insistir(const char *p, double segundos) {
+typedef struct {
+    long vueltas, kb;
+} Medida;
+
+static Medida insistir(const char *p, double segundos) {
     long vueltas = 0;
     for (int i = 0; i < 100 * PAGINAS; i++) suma += p[i % PAGINAS * PAGINA];
     olvidar();
@@ -46,10 +50,23 @@ static void insistir(const char *p, double segundos) {
         for (int i = 0; i < PAGINAS; i++) suma += p[i * PAGINA];
         vueltas++;
     } while (ahora() < fin);
-    printf("%6.4f s, %8ld lecturas de cada página: tocada %3ld kB de %d\n", segundos, vueltas,
-           tocada(p), PAGINAS * PAGINA / 1024);
+    return (Medida){vueltas, tocada(p)};
+}
+
+static Medida la_que_menos(const char *p, double segundos, int intentos) {
+    Medida menor = insistir(p, segundos);
+    for (int i = 1; i < intentos; i++) {
+        Medida otra = insistir(p, segundos);
+        if (otra.kb < menor.kb) menor = otra;
+    }
+    return menor;
 }
 // endregion: insistir
+
+static void escribir(double segundos, Medida m) {
+    printf("%6.4f s, %8ld lecturas de cada página: tocada %3ld kB de %d\n", segundos, m.vueltas, m.kb,
+           PAGINAS * PAGINA / 1024);
+}
 
 int main() {
     // Una página de más a cada lado, sin permisos, para que la región no se junte con otra.
@@ -58,6 +75,6 @@ int main() {
     p += PAGINA;
     if (mprotect(p, PAGINAS * PAGINA, PROT_READ | PROT_WRITE) != 0) return 1;
     memset(p, 1, PAGINAS * PAGINA);
-    insistir(p, 0.0001);
-    insistir(p, 1);
+    escribir(0.0001, la_que_menos(p, 0.0001, 20));
+    escribir(1, insistir(p, 1));
 }

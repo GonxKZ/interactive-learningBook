@@ -381,7 +381,7 @@ Borrar una copia es una <Define id="invalidacion-de-tlb">invalidación de TLB</D
 
 </Comparativa>
 
-En RISC-V, un `SFENCE.VMA` sin operandos es además la orden que hace que las escrituras anteriores en las tablas cuenten para las traducciones que vengan <F id="03-especificacion-2021-riscv-priv" en="§4.2.1" />. En x86 escribir en CR3 sirve para vaciar casi todo de una vez <F id="intel-2026-sdm-vol3a" en="§5.10.4.1" />. <Epi c="inferencia">Cuando son muchas páginas sale mejor que ir una por una</Epi>, porque cuesta una sola instrucción. A cambio, hay un fallo de TLB por cada página que se vuelva a usar.
+En RISC-V, un `SFENCE.VMA` sin operandos es además la orden que hace que las escrituras anteriores en las tablas cuenten para las traducciones que vengan <F id="03-especificacion-2021-riscv-priv" en="§4.2.1" />. En x86 escribir en CR3 sirve para vaciar casi todo de una vez <F id="intel-2026-sdm-vol3a" en="§5.10.4.1" />. Con muchas páginas es de esperar que salga mejor que ir una por una, porque es una sola instrucción. A cambio, hay un fallo de TLB por cada página que se vuelva a usar.
 
 No todos los cambios de una tabla obligan a invalidar. Importa hacia dónde se cambie. Si se quita la página o se quita un permiso, la copia vieja deja hacer lo que ya no se puede, y hay que borrarla. Si se da un permiso, la copia vieja prohíbe algo que ya está permitido. El programa tropezará con un fallo de página que no tenía motivo, y en x86 el propio fallo borra las entradas de esa dirección, así que al repetir la instrucción todo va bien. Intel lo cuenta entre los casos en los que se puede no invalidar <F id="intel-2026-sdm-vol3a" en="§5.10.4.3" />. Y para poner una página donde no había nada, en x86 tampoco hace falta, porque de lo que no existe no se guarda copia.
 
@@ -431,7 +431,7 @@ Casi tres. Los hilos que no tenían nada que ver pagan igual.
   </Respuesta>
 </Predice>
 
-Mira en qué columnas están. En las de los núcleos 2, 3 y 4, los tres en los que giran los hilos. <Epi c="inferencia">Las que faltan para llegar a tres por `munmap` son de los ratos en que el sistema había puesto otro programa</Epi> en alguno de esos núcleos, y cuanto más ocupada está la máquina, más faltan.
+Mira en qué columnas están. En las de los núcleos 2, 3 y 4, los tres en los que giran los hilos. No llegan a tres por `munmap`. De que falten más cuanto más ocupada está la máquina se deduce que son los ratos en que el sistema había puesto otro programa en alguno de esos núcleos.
 
 El motivo por el que se les interrumpe está en el hardware. El procesador rellena la TLB por su cuenta y no le dice a nadie lo que hay dentro. Linux sabe qué núcleos están usando las tablas de este proceso, y no sabe cuáles tienen esta página. Podría estar en los tres. Podría haberla leído uno de ellos por <T id="ejecucion-especulativa">especulación</T>, sin que el programa la pidiera. Como equivocarse sería dejar leer memoria ajena, se avisa a todos. Los autores de RadixVM lo escribieron así en 2013, hablando de los sistemas operativos de x86: la mayoría manda interrupciones a todos los núcleos que ejecutan la aplicación, por prudencia <F id="03-paper-2013-clements-radixvm-2013" en="§2" />.
 

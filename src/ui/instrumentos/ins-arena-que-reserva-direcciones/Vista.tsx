@@ -116,6 +116,8 @@ function Objetos({ estado: { objetos, avance, marca }, pieza }: Props) {
       <b data-valor>{marca === null ? '–' : cifra(marca)}</b>
     </span>
   );
+  // Una pieza sin partes es un botón, y dentro de un botón no se llega a nada: sin objetos, la marca va a su lado.
+  const dentro = marca !== null && objetos.length > 0;
   const conMarcaDelante = ({ inicio }: Objeto): boolean => inicio === marca;
   const papeletas: ReactNode[] = objetos.flatMap((objeto) => [
     ...(conMarcaDelante(objeto) ? [laMarca] : []),
@@ -131,14 +133,21 @@ function Objetos({ estado: { objetos, avance, marca }, pieza }: Props) {
     </span>,
   ]);
   return (
-    <div ref={papel} className="arena__objetos" onKeyDown={conSusFlechas} {...pieza('objetos')}>
-      {papeletas}
-      {!objetos.some(conMarcaDelante) && marca !== null && laMarca}
-      <span className="arena__siguiente" data-ultima="">
-        <span>{avance === RESERVA ? 'no cabe más' : 'el siguiente'}</span>
-        <small>{cifra(avance)}</small>
-      </span>
-      {marca === null && laMarca}
+    <div className="arena__fila">
+      <div
+        ref={papel}
+        className="arena__objetos banco__desliza"
+        onKeyDown={conSusFlechas}
+        {...pieza('objetos')}
+      >
+        {papeletas}
+        {dentro && !objetos.some(conMarcaDelante) && laMarca}
+        <span className="arena__siguiente" data-ultima="">
+          <span>{avance === RESERVA ? 'no cabe más' : 'el siguiente'}</span>
+          <small>{cifra(avance)}</small>
+        </span>
+      </div>
+      {!dentro && laMarca}
     </div>
   );
 }
@@ -200,7 +209,12 @@ function Reserva(props: Props) {
   const mirado = objetoMirado(props);
   const abiertos = comprometido / TRAMO;
   return (
-    <div ref={papel} className="arena__reserva" onKeyDown={conSusFlechas} {...pieza('reserva')}>
+    <div
+      ref={papel}
+      className="arena__reserva banco__desliza"
+      onKeyDown={conSusFlechas}
+      {...pieza('reserva')}
+    >
       {Array.from({ length: TRAMOS }, (_, numero) => {
         const abierto = numero < abiertos;
         return (

@@ -1,0 +1,82 @@
+{
+  "id": "leer-un-programa/aparcamiento",
+  "huella": "be8735e211825b70281d22e0dc7468a0c8b91a70b73648e4f84f09f316fb109a",
+  "huellas": {
+    "manifiesto": "04083c097a739ef78d0f16e0b87f30c13792f529c01d15cef88957d1ea709724",
+    "archivos": [
+      {
+        "nombre": "aparcamiento.c",
+        "huella": "d0f2bb064a7fcba70a75efa719656ff17f306cdca8e3f641da655b39682487e3"
+      },
+      {
+        "nombre": "aparcamiento-sin-break.c",
+        "huella": "d756a9634f3d593c9c4c08148c69ce4de9baf1bd072fc4b47f9f8088db0fb98a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:07:38.612Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 aparcamiento.c -o aparcamiento && ./aparcamiento",
+      "codigoDeSalida": 2,
+      "senal": null,
+      "salida": "suceso 1 -> 1 coches\nsuceso 1 -> 2 coches\nsuceso 3 -> 2 coches\nsuceso 2 -> 1 coches\nsuceso 0 -> 1 coches\nsuceso 1 -> 2 coches\n",
+      "errores": ""
+    },
+    {
+      "id": "preguntar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 aparcamiento.c -o aparcamiento && ./aparcamiento > /dev/null; echo $?",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-break",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 aparcamiento-sin-break.c -o sin-break && ./sin-break",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suceso 1 -> 0 coches\nsuceso 1 -> 0 coches\nsuceso 3 -> 0 coches\nsuceso 2 -> 0 coches\nsuceso 0 -> 0 coches\nsuceso 1 -> 0 coches\n",
+      "errores": "aparcamiento-sin-break.c: In function ‘contar’:\naparcamiento-sin-break.c:9:8: warning: this statement may fall through [-Wimplicit-fallthrough=]\n    9 |     if (coches < plazas) {\n      |        ^\naparcamiento-sin-break.c:12:3: note: here\n   12 |   case SALE:\n      |   ^~~~\n"
+    },
+    {
+      "id": "sin-break-solo-wall",
+      "orden": "gcc -std=c23 -Wall -O0 aparcamiento-sin-break.c -o sin-break",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "sin-break-clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 aparcamiento-sin-break.c -o sin-break",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "sin-break-clang-pidiendolo",
+      "orden": "clang -std=c23 -Wall -Wextra -Wimplicit-fallthrough -O0 aparcamiento-sin-break.c -o sin-break",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "aparcamiento-sin-break.c:12:3: warning: unannotated fall-through between switch labels [-Wimplicit-fallthrough]\n   12 |   case SALE:\n      |   ^\naparcamiento-sin-break.c:12:3: note: insert '[[fallthrough]];' to silence this warning\n   12 |   case SALE:\n      |   ^\n      |   [[fallthrough]]; \naparcamiento-sin-break.c:12:3: note: insert 'break;' to avoid fall-through\n   12 |   case SALE:\n      |   ^\n      |   break; \n1 warning generated.\n"
+    },
+    {
+      "id": "sin-conversion",
+      "orden": "sed 's/i < (int)(sizeof dia \\/ sizeof dia\\[0\\])/i < sizeof dia \\/ sizeof dia[0]/' aparcamiento.c > sin-conversion.c && grep -n 'for (' sin-conversion.c && gcc -std=c23 -Wall -Wextra -O0 sin-conversion.c -o sin-conversion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "28:  for (int i = 0; i < sizeof dia / sizeof dia[0]; i++) {\n",
+      "errores": "sin-conversion.c: In function ‘main’:\nsin-conversion.c:28:21: warning: comparison of integer expressions of different signedness: ‘int’ and ‘long unsigned int’ [-Wsign-compare]\n   28 |   for (int i = 0; i < sizeof dia / sizeof dia[0]; i++) {\n      |                     ^\n"
+    }
+  ]
+}

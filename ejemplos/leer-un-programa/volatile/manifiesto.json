@@ -1,0 +1,20 @@
+{
+  "id": "leer-un-programa/volatile",
+  "titulo": "Mil sumas, con volatile y sin él",
+  "archivos": ["sin-volatile.c", "con-volatile.c"],
+  "pasos": [
+    {
+      "id": "sin-volatile",
+      "titulo": "Las instrucciones de main sin volatile, con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -c sin-volatile.c && objdump -d --no-show-raw-insn --disassemble=main sin-volatile.o",
+      "espera": { "clase": "exito", "salida": { "contiene": "<main>:" } }
+    },
+    {
+      "id": "con-volatile",
+      "titulo": "Las instrucciones de main con volatile, con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -c con-volatile.c && objdump -d --no-show-raw-insn --disassemble=main con-volatile.o",
+      "espera": { "clase": "exito", "salida": { "contiene": "<main>:" } }
+    }
+  ],
+  "determinista": true
+}

@@ -7,13 +7,15 @@
  * manifiesto y los trozos de código que señala. No necesita compiladores.
  */
 import { revisarEjemplos } from '#infra/evidencia/carpetas.ts';
+import { revisarEjecuciones } from '#infra/evidencia/ejecuciones.ts';
 import { revisarRayosX } from '#infra/evidencia/rayosx.ts';
 
-const [deEjemplos, deRayosX] = await Promise.all([
+const [deEjemplos, deEjecuciones, deRayosX] = await Promise.all([
   revisarEjemplos(process.cwd()),
+  revisarEjecuciones(process.cwd()),
   revisarRayosX(process.cwd()),
 ]);
-const problemas = [...deEjemplos, ...deRayosX];
+const problemas = [...deEjemplos, ...deEjecuciones, ...deRayosX];
 if (problemas.length === 0) {
   console.log('La evidencia está al día.');
 } else {

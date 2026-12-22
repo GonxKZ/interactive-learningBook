@@ -18,8 +18,8 @@ import T from './T.astro';
 <section class="muestra-editorial" aria-labelledby="muestra-en-linea">
 <h2 id="muestra-en-linea">Dentro de una frase</h2>
 <Editorial libro={libroDePrueba} capitulo="ambito-y-vida" terminos="incrustados">
-<p>Un <T id="nombre">nombre</T> no es lo que nombra. La misma palabra puede señalar a dos <T id="objeto">objetos</T> distintos en dos partes del programa, y lo que decide a cuál se refiere es su <T id="ambito">ámbito</T><F id="07-spec-2024-wg14-c23-n3220" en="§6.2.1, párr. 2 a 4" /><F id="07-spec-2023-wg21-cpp23-n4950" en="§6.4.1" />.</p>
-<p>Lo que dura el almacenamiento de un objeto se llama su <Define id="duracion-de-almacenamiento">duración de almacenamiento</Define><F id="07-spec-2024-wg14-c23-n3220" en="§6.2.4, párr. 1" />. Su <T id="vida-util" /> es el tramo de la ejecución en el que existe de verdad<F id="07-spec-2024-wg14-c23-n3220" en="§6.2.4, párr. 2" /><F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.3, párr. 1" />, y casi nunca coincide con la <T id="duracion-de-almacenamiento" />.</p>
+<p>Un <T id="nombre">nombre</T> no es lo que nombra. La misma palabra puede señalar a dos <T id="objeto">objetos</T> distintos en dos partes del programa, y lo que decide a cuál se refiere es su <T id="ambito">ámbito</T><F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.1, párr. 2 a 4" /><F id="07-spec-2023-wg21-cpp23-n4950" en="§6.4.1" />.</p>
+<p>Lo que dura el almacenamiento de un objeto se llama su <Define id="duracion-de-almacenamiento">duración de almacenamiento</Define><F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.4, párr. 1" />. Su <T id="vida-util" /> es el tramo de la ejecución en el que existe de verdad<F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.4, párr. 2" /><F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.3, párr. 1" />, y casi nunca coincide con la <T id="duracion-de-almacenamiento" />.</p>
 <p><Epi c="norma">Al salir del bloque en el que se declaró, un objeto con duración automática deja de existir.</Epi> <Epi c="implementacion">Sin optimizar, GCC le hace un hueco en el marco de llamada.</Epi> <Epi c="abi">En x86-64 con System V, el primer argumento entero viaja en el registro <code>rdi</code>.</Epi> <Epi c="observacion">En la máquina en la que se escribió esta muestra, con GCC 15.2, <code>sizeof(int)</code> vale 4.</Epi> <Epi c="ilustracion">Piensa en el ámbito como en la parte del texto desde la que se lee un cartel.</Epi></p>
 <ul>
 <li>McCarthy cuenta el primer tropiezo de Lisp con las variables libres<F id="05-1979-mccarthy-hopl1-history-of-lisp" en="«Free variables»" />.</li>
@@ -27,7 +27,7 @@ import T from './T.astro';
 </ul>
 <p>Los bloques llegaron con <Hito id="ms-1960-algol60-bnf-blocks">ALGOL 60</Hito>, y el almacenamiento que se recoge solo, con <Hito id="ms-1960-mccarthy-lisp-gc">Lisp</Hito>. Los cuentan <C id="algol-y-bloques" /> y <C id="lisp" />. La vida útil se cuenta entera en <C id="ambito-y-vida" a="vida-util">el apartado que la estudia</C>.</p>
 <Nota titulo="Una nota con título largo, para ver cómo se parte en una pantalla estrecha">
-<p>Una nota va aparte del hilo principal. Puede llevar <T id="objeto">términos</T> y llamadas<F id="07-spec-2024-wg14-c23-n3220" en="§3.18" /> como cualquier párrafo.</p>
+<p>Una nota va aparte del hilo principal. Puede llevar <T id="objeto">términos</T> y llamadas<F id="04-especificacion-2024-wg14-c23-n3220" en="§3.18" /> como cualquier párrafo.</p>
 </Nota>
 <Nota>
 <p>Sin título, la nota se anuncia como «Nota».</p>

@@ -36,6 +36,20 @@ describe('catálogo compacto del explorador', () => {
     expect(compacto.miembros.carpeta).toEqual([[0], [0]]);
     expect(compacto.miembros.tema).toEqual([[0]]);
     expect(compacto.miembros.ruta).toEqual([[0]]);
+    expect(compacto.obras.carpetas).toEqual([0]);
+  });
+
+  it('cada obra apunta a la carpeta de su original, aunque la copia salga antes', () => {
+    const compacto = compactar(
+      biblioteca([
+        obra({ id: 'b', carpeta: DOCE }),
+        obra({ id: 'b-en-01', copiaDe: 'b', carpeta: UNO }),
+        obra({ id: 'c', carpeta: UNO }),
+      ]),
+    );
+    expect(compacto.obras.ids).toEqual(['c', 'b']);
+    expect(claves(compacto.opciones.carpeta)).toEqual(['01', '12']);
+    expect(compacto.obras.carpetas).toEqual([0, 1]);
   });
 
   it('lo que solo puede tener un valor lo pone el original', () => {

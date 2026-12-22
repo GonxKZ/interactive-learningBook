@@ -5,4 +5,5 @@
 pnpm-lock.yaml linguist-generated=true -diff
 datos/instantanea/** linguist-generated=true
 ejemplos/**/resultados.json linguist-generated=true
+ejemplos/**/ejecucion.json linguist-generated=true
 rayosx/**/capas.json linguist-generated=true

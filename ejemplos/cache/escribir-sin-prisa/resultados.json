@@ -1,0 +1,29 @@
+{
+  "id": "cache/escribir-sin-prisa",
+  "huella": "e7ad5995a8a0b26d46bb4f47a1eef0c7515642adaa00f342bcd4f8fa2990e3d8",
+  "huellas": {
+    "manifiesto": "08dd82c67fe8567851c6ff9d083bfd71cdf82be3f0ea7006368a1dcee81f6338",
+    "archivos": [
+      {
+        "nombre": "escribir.c",
+        "huella": "58e34b0a47c2e2d930d2efe876bc76403f3fe5ef7bc0f34ce32784d463f37248"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:24:06.036Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -Wall -Wextra -O2 escribir.c -o escribir && for i in 1 2 3 4 5; do ./escribir; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0.24 ns por escritura; en el contador queda 99999999\n0.25 ns por escritura; en el contador queda 99999999\n0.24 ns por escritura; en el contador queda 99999999\n0.25 ns por escritura; en el contador queda 99999999\n0.24 ns por escritura; en el contador queda 99999999\n",
+      "errores": ""
+    }
+  ]
+}

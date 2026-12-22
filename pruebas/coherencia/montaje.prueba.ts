@@ -15,6 +15,7 @@ import type { Estado, Recorrido } from '#contenido/laminas/lam-protocolo-mesi/mo
 import { defectosDeAnatomia } from '#dominio/anatomia/defectos.ts';
 import { empezar, interpretar } from '#dominio/instrumentos/ins-protocolo-de-coherencia/protocolo.ts';
 import type { Acceso } from '#dominio/instrumentos/ins-protocolo-de-coherencia/protocolo.ts';
+import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
 import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 const RECORRIDOS = ['dos-contadores', 'leer-y-escribir-a-solas', 'leer-los-dos'] as const;
@@ -130,6 +131,8 @@ describe('los sólidos', () => {
       [x + ancho / 2 + (nx - 1) * px, y + alto + (ny - 1) * py, z + fondo / 2 + (nz - 1) * pz],
     ];
   }
+  const esquinas = ([[x0, y0, z0], [x1, y1, z1]]: readonly [V3, V3]): readonly V3[] =>
+    [x0, x1].flatMap((x) => [y0, y1].flatMap((y) => [z0, z1].map((z): V3 => [x, y, z])));
   const EJES = [0, 1, 2] as const;
   const seCortan = (una: Extract<Solido, { mide: V3 }>, otra: Extract<Solido, { mide: V3 }>): boolean => {
     const [[a0, a1], [b0, b1]] = [bulto(una), bulto(otra)];
@@ -137,6 +140,42 @@ describe('los sólidos', () => {
   };
   /** Las escrituras están entre las ranuras de su cola: sus filas se cruzan, y ninguna pisa a otra. */
   const entreRanuras = (id: string): boolean => /ranuras|esperan/.test(id);
+
+  test('cabe entera en el marco con cualquier paso, también al levantarse', () => {
+    for (const estado of estados) {
+      const { pose, solidos } = montaje(estado);
+      // Al levantarse del papel, el motor se acerca un 5 %.
+      for (const distancia of [pose.distancia, pose.distancia * 0.95]) {
+        const camara = camaraDe({ ...pose, distancia }, { ancho: 4, alto: 3 });
+        const fuera = solidos.flatMap((uno) => {
+          if (uno.forma !== 'caja' || uno.giro !== undefined) return [];
+          const seSale = esquinas(bulto(uno)).some((esquina) => {
+            const { x, y } = proyectar(camara, esquina);
+            return Math.min(x, y) < 0 || Math.max(x, y) > 1;
+          });
+          return seSale ? [uno.id] : [];
+        });
+        expect(fuera).toEqual([]);
+      }
+    }
+  });
+
+  test('ninguna letra clara sobre un dato, que encendido tampoco es oscuro', () => {
+    const ilegibles = estados.flatMap((estado) =>
+      montaje(estado).solidos.filter(
+        ({ material, impresos = [] }) =>
+          material === 'dato' && impresos.some(({ tinta }) => tinta === 'claro'),
+      ),
+    );
+    expect(ilegibles).toEqual([]);
+  });
+
+  test('una copia inválida se distingue de una buena sin leer la letra', () => {
+    const material = (nucleo: 0 | 1, estado: Estado) => solido(`linea-${nucleo}-a`, estado)?.material;
+    const alAcabar: Estado = { recorrido: 'dos-contadores', paso: 5 };
+    expect(momento(alAcabar).letras).toEqual(['I', 'M']);
+    expect([material(0, alAcabar), material(1, alAcabar)]).toEqual(['carton', 'papel']);
+  });
 
   test('ninguna caja se mete dentro de otra', () => {
     for (const estado of estados) {

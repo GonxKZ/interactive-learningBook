@@ -125,15 +125,16 @@ function campos(nucleo: Nucleo, letra: Letra): readonly Solido[] {
     const centro = borde + ancho / 2;
     borde += ancho;
     const esContador = nombre === 'a' || nombre === 'b';
+    const caducado = letra === 'I' && nombre !== 'estado';
     return {
       id: `linea-${nucleo}-${nombre}`,
       pieza: `nucleo-${nucleo}/linea/${nombre}`,
       forma: 'caja',
       en: [centro, ALTURA_DE_LA_LINEA + 0.2, FILA.linea],
       mide: [ancho - 0.1, 0.25, 2],
-      material: 'papel',
-      // Una copia inválida sigue ahí, apagada: los bytes no se borran.
-      tono: letra === 'I' && nombre !== 'estado' ? -0.5 : lugar % 2 === 0 ? 0.2 : -0.1,
+      // Una copia inválida sigue ahí, sin su color de papel: los bytes no se borran.
+      material: caducado ? 'carton' : 'papel',
+      tono: caducado ? -0.35 : lugar % 2 === 0 ? 0.2 : -0.1,
       aparte: [(lugar - 2) * 0.4, 2 + 0.5 * lugar, 0],
       turno: 0.34 + 0.02 * lugar,
       ...(nombre === 'estado' && { impresos: impreso(letra, 1.3) }),
@@ -329,7 +330,7 @@ function regleta(letras: readonly [Letra, Letra]): readonly Solido[] {
 const enLaRed = (quien: Quien): number => (quien === 'l3' ? -2 : centroDe(quien));
 const SOBRE_LOS_CABLES = BARRA.y + BARRA.alto;
 
-/** Los dos mensajes. Cuando no hay ninguno, esperan en un extremo de la red con el papel en blanco. */
+/** Los dos mensajes. Cuando no hay ninguno, esperan apagados en un extremo de la red. */
 function mensajes({ pide, viaja }: Momento): readonly Solido[] {
   const aparte: V3 = [0, 2.4, 0];
   return [
@@ -343,7 +344,7 @@ function mensajes({ pide, viaja }: Momento): readonly Solido[] {
       luz: pide === null ? 0 : 1,
       aparte,
       turno: 0.6,
-      impresos: impreso(pide?.que ?? '', 1),
+      impresos: pide === null ? [{ texto: 'sin petición', en: [0, 0], cuerpo: 0.6 }] : impreso(pide.que, 1),
     },
     {
       id: 'en-camino',
@@ -378,7 +379,7 @@ export function montaje(estado: Estado): Montaje {
   };
   return {
     metros: 0.01,
-    pose: { mira: [0, 1, 0], distancia: 82, grados: -16, altura: 46 },
+    pose: { mira: [-0.5, 1, 5], distancia: 99, grados: -16, altura: 46 },
     solidos: [
       ...QUIETOS,
       ...NUCLEOS.flatMap((nucleo) => [

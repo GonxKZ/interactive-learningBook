@@ -4,34 +4,61 @@
  * Qué bits son de cada campo no lo dice esta lámina: lo dice el decodificador, que está comprobado contra LLVM. Un 1
  * es un taco alto y con luz, y un 0, uno bajo. El material dice para qué sirve el campo, y es el mismo en las tres:
  * cobre para los registros, oro para los números, aluminio para los modos y los tamaños, y tungsteno para la
- * operación.
+ * operación. Al contar un recorrido, los campos de los que no se habla se oscurecen.
  */
 import { decodificar } from '#dominio/instrumentos/ins-decodificador/decodificar.ts';
 import { registro } from '#dominio/instrumentos/ins-decodificador/riscv-escribir.ts';
 import type { Campo, Isa, Leida } from '#dominio/instrumentos/ins-decodificador/tipos.ts';
 import { registro64 } from '#dominio/instrumentos/ins-decodificador/x86-nombres.ts';
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Material, Montaje, Solido } from '#dominio/montaje/montaje.ts';
 
 export interface Estado {
   /** El primer byte de la instrucción de x86-64. */
   readonly rex: number;
+  /** Las piezas de las que se está hablando. `null` si son todas. */
+  readonly mirados: readonly string[] | null;
 }
 
-export const DE_PARTIDA: Estado = { rex: 0x48 };
+export const REPOSO: Estado = { rex: 0x48, mirados: null };
 
 /** Los cuatro bits de REX que se pueden cambiar. Con cualquiera sigue siendo una instrucción de cuatro bytes. */
-export const alternar = ({ rex }: Estado, cual: 'w' | 'r' | 'x' | 'b'): Estado => ({
-  rex: rex ^ { w: 8, r: 4, x: 2, b: 1 }[cual],
+export const alternar = (estado: Estado, cual: 'w' | 'r' | 'x' | 'b'): Estado => ({
+  ...estado,
+  rex: estado.rex ^ { w: 8, r: 4, x: 2, b: 1 }[cual],
 });
 
-const CON_B = alternar(DE_PARTIDA, 'b');
+const mirando = (...mirados: readonly string[]): Estado => ({ ...REPOSO, mirados });
+/** En qué orden se lee la de x86-64, con el cuarto bit de cada registro al lado de los otros tres. */
+const LECTURA = [
+  ['marca'],
+  ['w'],
+  ['codigo'],
+  ['r', 'reg'],
+  ['mod', 'rm'],
+  ['b', 'base'],
+  ['x', 'indice'],
+  ['escala'],
+] as const;
+const DE_AARCH64 = ['a-tamano', 'a-codigo', 'a-opc', 'a-inmediato', 'a-modo', 'a-rn', 'a-rd'] as const;
+
 /** Un estado por cada paso de cada recorrido de la lámina. */
-export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
-  leer: Array.from({ length: 8 }, () => DE_PARTIDA),
-  quince: [DE_PARTIDA, CON_B, CON_B],
-  'mismo-papel': Array.from({ length: 3 }, () => DE_PARTIDA),
-  'cuanto-mide': Array.from({ length: 5 }, () => DE_PARTIDA),
-};
+export const PASOS = {
+  // Lo ya leído se queda encendido.
+  leer: LECTURA.map((_, paso) => mirando(...LECTURA.slice(0, paso + 1).flat())),
+  quince: [mirando('base'), alternar(mirando('b'), 'b'), alternar(mirando('b', 'base'), 'b')],
+  'mismo-papel': [mirando('b', 'base'), mirando('a-rn'), mirando('r-rs1')],
+  'cuanto-mide': [
+    mirando('r-opcode'),
+    mirando(...DE_AARCH64),
+    mirando('marca', 'w', 'r', 'x', 'b'),
+    mirando('codigo'),
+    mirando('mod', 'rm'),
+  ],
+} as const satisfies Readonly<Record<string, readonly Estado[]>>;
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<Estado>(PASOS[suRecorrido(PASOS, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;
 
 interface Papel {
   readonly pieza: string;
@@ -168,6 +195,7 @@ function campos(fila: Fila, estado: Estado): readonly Solido[] {
       turno: puesto / Math.max(1, enOrden.length - 1),
     };
     const nombre = nombreDelRegistro(fila, campo.id, enOrden);
+    const seMira = estado.mirados === null || estado.mirados.includes(papel.pieza);
     return campo.tramos.flatMap(({ alto, bajo }, trozo): readonly Solido[] => {
       const izquierda = xDelBit(fila, alto, lectura.largo);
       const derecha = xDelBit(fila, bajo, lectura.largo);
@@ -207,7 +235,8 @@ function campos(fila: Fila, estado: Estado): readonly Solido[] {
             en: [xDelBit(fila, alto - lugar, lectura.largo), BANDEJA + PEANA, fila.z],
             mide: [TACO.ancho, vale === '1' ? TACO.uno : TACO.cero, TACO.fondo],
             material: 'papel',
-            luz: vale === '1' ? 1 : 0,
+            tono: seMira ? 0 : -0.35,
+            luz: seMira && vale === '1' ? 1 : 0,
             impresos: [{ texto: vale, en: [0, 0], cuerpo: 0.7, letra: 'codigo' }],
           };
         }),

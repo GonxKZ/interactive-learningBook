@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import lamina from '#contenido/laminas/lam-anatomia-de-una-instruccion/lamina.ts';
 import {
   alternar,
-  DE_PARTIDA,
+  estadoDelPaso,
   FILAS,
   leida,
   montaje,
   PASOS,
+  REPOSO,
 } from '#contenido/laminas/lam-anatomia-de-una-instruccion/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-anatomia-de-una-instruccion/montaje.ts';
 import type { Solido } from '#dominio/montaje/montaje.ts';
@@ -18,7 +19,7 @@ const textos = (estado: Estado): readonly string[] => FILAS.map((fila) => leida(
 
 describe('las tres instrucciones', () => {
   it('son las del capítulo', () => {
-    expect(textos(DE_PARTIDA)).toEqual(['addq (%rdi,%rcx,8), %rax', 'ldr x9, [x0], #8', 'ld a3, 0(a0)']);
+    expect(textos(REPOSO)).toEqual(['addq (%rdi,%rcx,8), %rax', 'ldr x9, [x0], #8', 'ld a3, 0(a0)']);
   });
   it.each([
     ['b', 0x49, 'addq (%r15,%rcx,8), %rax'],
@@ -26,21 +27,21 @@ describe('las tres instrucciones', () => {
     ['r', 0x4c, 'addq (%rdi,%rcx,8), %r8'],
     ['w', 0x40, 'addl (%rdi,%rcx,8), %eax'],
   ] as const)('con el bit %s cambiado, el primer byte es %i', (cual, rex, texto) => {
-    const cambiada = alternar(DE_PARTIDA, cual);
+    const cambiada = alternar(REPOSO, cual);
     expect(cambiada.rex).toBe(rex);
     expect(textos(cambiada)[0]).toBe(texto);
-    expect(alternar(cambiada, cual)).toEqual(DE_PARTIDA);
+    expect(alternar(cambiada, cual)).toEqual(REPOSO);
   });
 });
 
 describe('el montaje', () => {
   it('tiene algún sólido de cada pieza de la lámina y ninguno de otra', () => {
-    expect(new Set(montaje(DE_PARTIDA).solidos.map(({ pieza }) => pieza))).toEqual(
+    expect(new Set(montaje(REPOSO).solidos.map(({ pieza }) => pieza))).toEqual(
       new Set(lamina.piezas.map(({ id }) => id)),
     );
   });
   it('tiene un taco por cada bit, y ningún nombre repetido', () => {
-    const ids = montaje(DE_PARTIDA).solidos.map(({ id }) => id);
+    const ids = montaje(REPOSO).solidos.map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const [pieza, cuantos] of [
       ['x86', 32],
@@ -55,29 +56,60 @@ describe('el montaje', () => {
     ['aarch64', '11111000010000001000010000001001'],
     ['riscv', '0110000100010100'],
   ])('los tacos de %s se leen de izquierda a derecha', (pieza, bits) => {
-    const tacos = montaje(DE_PARTIDA)
+    const tacos = montaje(REPOSO)
       .solidos.filter(({ id }) => id.startsWith(`${pieza}-bit-`))
       .toSorted((uno, otro) => uno.en[0] - otro.en[0]);
     expect(tacos.map(({ impresos }) => impresos?.[0]?.texto).join('')).toBe(bits);
     for (const { luz, impresos } of tacos) expect(luz).toBe(Number(impresos?.[0]?.texto));
   });
   it('los campos llevan el nombre de su registro, con el cuarto bit de REX', () => {
-    expect(impreso(DE_PARTIDA, 'x86-base-0-nombre')).toBe('rdi');
-    expect(impreso(alternar(DE_PARTIDA, 'b'), 'x86-base-0-nombre')).toBe('r15');
-    expect(impreso(DE_PARTIDA, 'x86-indice-0-nombre')).toBe('rcx');
-    expect(impreso(DE_PARTIDA, 'x86-reg-0-nombre')).toBe('rax');
-    expect(impreso(DE_PARTIDA, 'aarch64-rn-0-nombre')).toBe('x0');
-    expect(impreso(DE_PARTIDA, 'aarch64-rd-0-nombre')).toBe('x9');
-    expect(impreso(DE_PARTIDA, 'riscv-rs1-0-nombre')).toBe('a0');
-    expect(impreso(DE_PARTIDA, 'riscv-rd-0-nombre')).toBe('a3');
-    expect(solido(DE_PARTIDA, 'x86-mod-0-nombre')).toBeUndefined();
+    expect(impreso(REPOSO, 'x86-base-0-nombre')).toBe('rdi');
+    expect(impreso(alternar(REPOSO, 'b'), 'x86-base-0-nombre')).toBe('r15');
+    expect(impreso(REPOSO, 'x86-indice-0-nombre')).toBe('rcx');
+    expect(impreso(REPOSO, 'x86-reg-0-nombre')).toBe('rax');
+    expect(impreso(REPOSO, 'aarch64-rn-0-nombre')).toBe('x0');
+    expect(impreso(REPOSO, 'aarch64-rd-0-nombre')).toBe('x9');
+    expect(impreso(REPOSO, 'riscv-rs1-0-nombre')).toBe('a0');
+    expect(impreso(REPOSO, 'riscv-rd-0-nombre')).toBe('a3');
+    expect(solido(REPOSO, 'x86-mod-0-nombre')).toBeUndefined();
   });
   it('conserva los sólidos al cambiar un bit, para que se muevan y no aparezcan', () => {
     const ids = (estado: Estado): readonly string[] => montaje(estado).solidos.map(({ id }) => id);
-    for (const estado of Object.values(PASOS).flat()) expect(ids(estado)).toEqual(ids(DE_PARTIDA));
+    for (const estado of Object.values(PASOS).flat()) expect(ids(estado)).toEqual(ids(REPOSO));
+  });
+  /** Los campos con los tacos claros, sin repetir. */
+  const claros = (estado: Estado): readonly string[] => [
+    ...new Set(
+      montaje(estado).solidos.flatMap(({ id, pieza = '', tono }) =>
+        id.includes('-bit-') && tono === 0 ? [pieza] : [],
+      ),
+    ),
+  ];
+  it('en reposo se ven todos los campos igual', () => {
+    expect(montaje(REPOSO).solidos.filter(({ tono = 0 }) => tono !== 0)).toEqual([]);
+  });
+  it('al leer se van encendiendo, y al final está entera', () => {
+    const deX86 = new Set(
+      montaje(REPOSO).solidos.flatMap(({ id, pieza = '' }) => (id.startsWith('x86-bit-') ? [pieza] : [])),
+    );
+    expect(PASOS.leer.map((estado) => claros(estado).length)).toEqual([1, 2, 3, 5, 7, 9, 11, 12]);
+    expect(new Set(claros(PASOS.leer.at(-1) ?? REPOSO))).toEqual(deX86);
+  });
+  it('en cada paso está encendida la pieza que se nombra, y los ceros no dan luz', () => {
+    for (const { id, pasos } of lamina.recorridos) {
+      for (const [paso, { pieza }] of pasos.entries()) {
+        const estado = estadoDelPaso(id, paso);
+        // La de AArch64 se nombra entera: se encienden todos sus campos.
+        if (pieza === 'aarch64') expect(claros(estado).every((uno) => uno.startsWith('a-'))).toBe(true);
+        else expect(claros(estado)).toContain(pieza);
+        for (const { id: cual, tono, luz, impresos } of montaje(estado).solidos) {
+          if (cual.includes('-bit-')) expect(luz).toBe(tono === 0 ? Number(impresos?.[0]?.texto) : 0);
+        }
+      }
+    }
   });
   it('dos campos vecinos suben a alturas distintas', () => {
-    const altura = (id: string): number | undefined => solido(DE_PARTIDA, id)?.aparte?.[1];
+    const altura = (id: string): number | undefined => solido(REPOSO, id)?.aparte?.[1];
     expect(altura('x86-indice-0')).not.toBe(altura('x86-base-0'));
     expect(altura('x86-escala-0')).not.toBe(altura('x86-indice-0'));
   });

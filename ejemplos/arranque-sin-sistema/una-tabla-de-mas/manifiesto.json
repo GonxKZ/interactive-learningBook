@@ -1,0 +1,51 @@
+{
+  "id": "arranque-sin-sistema/una-tabla-de-mas",
+  "titulo": "Un arranque que supone dónde está la copia de las variables",
+  "archivos": [
+    "caja.c",
+    "caja-con-paredes.c",
+    "caja.h",
+    "main.c",
+    "arranque.c",
+    "enlazado.ld",
+    "emular.py",
+    "traza.txt",
+    "traza-con-paredes.txt"
+  ],
+  "pasos": [
+    {
+      "id": "sin-paredes",
+      "titulo": "Con los límites escritos en la función",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld caja.c main.c arranque.c -o programa.elf && head -n 1 traza.txt | sha256sum --check --quiet && tail -n +2 traza.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "huella = 0x3bd5f"
+        }
+      }
+    },
+    {
+      "id": "con-paredes",
+      "titulo": "Con los límites en una tabla",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld caja-con-paredes.c main.c arranque.c -o con-paredes.elf && head -n 1 traza-con-paredes.txt | sha256sum --check --quiet && tail -n +2 traza-con-paredes.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "huella = 0x1ee2"
+        }
+      }
+    },
+    {
+      "id": "vecinos",
+      "titulo": "Qué hay al final de las instrucciones y dónde está la copia de las variables",
+      "orden": "llvm-nm -n con-paredes.elf | grep -E \"fin_del_texto|paredes\" && llvm-readelf --segments con-paredes.elf | grep -E \"VirtAddr|0x20000000\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fin_del_texto"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

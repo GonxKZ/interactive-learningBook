@@ -1,0 +1,38 @@
+{
+  "id": "arranque-sin-sistema/si-main-vuelve",
+  "titulo": "Un main que termina en un chip en el que no hay nadie",
+  "archivos": [
+    "caja.c",
+    "caja.h",
+    "main.c",
+    "arranque.c",
+    "enlazado.ld",
+    "emular.py",
+    "traza.txt"
+  ],
+  "pasos": [
+    {
+      "id": "chip",
+      "titulo": "En un Cortex-M4 emulado, tres encendidos",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld caja.c main.c arranque.c -o programa.elf && head -n 1 traza.txt | sha256sum --check --quiet && tail -n +2 traza.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fallo en 0xfffffffe"
+        }
+      }
+    },
+    {
+      "id": "instrucciones",
+      "titulo": "El final de arrancar",
+      "orden": "llvm-objdump -d --no-show-raw-insn --disassemble-symbols=arrancar programa.elf | tail -n 4",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "b.w"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

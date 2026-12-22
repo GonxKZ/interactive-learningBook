@@ -274,7 +274,7 @@ const caminos = (uno: Estado): readonly Solido[] => {
 export function montaje(uno: Estado): Montaje {
   return {
     metros: 0.01,
-    pose: { mira: [2, 0, -1.4], distancia: 85, grados: -6, altura: 54 },
+    pose: { mira: [2, 0, -1.4], distancia: 90, grados: -6, altura: 54 },
     solidos: [
       ...fichas(uno),
       ...fila({

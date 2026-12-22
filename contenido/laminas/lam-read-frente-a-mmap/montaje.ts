@@ -3,7 +3,8 @@
  *
  * Al fondo está el disco, delante la caché de páginas y, más cerca, los dos procesos. Todo lo que es una página es
  * una hoja de papel del mismo tamaño, esté donde esté, y así se cuentan de un vistazo cuántas veces está la misma.
- * El disco y la memoria tienen cuerpo; los procesos no, y van sobre cartón. Una tabla lleva a una página por un hilo.
+ * Un marco de la memoria es de silicio y la hoja va encima, así que se puede levantar. Los hilos van cogidos al
+ * marco, que no se mueve. Los procesos van sobre cartón.
  *
  * Se levanta en el orden en que viaja un byte: disco, caché, la copia de `read` y su búfer, y luego la proyección.
  *
@@ -88,19 +89,24 @@ const columna = (pagina: number): number => (pagina - 1) * ENTRE_HOJAS;
 
 const DISCO = { z: -14, alto: 1.4 };
 const CACHE = { z: -4, alto: 0.6 };
-const LECTOR: V3 = [-13, 0, 9];
-const PROYECTOR: V3 = [12, 0, 9];
+const LECTOR: V3 = [-11, 0, 8];
+const PROYECTOR: V3 = [11, 0, 8];
 const CARTON = 0.4;
+/** Un marco suelto, de los que no están en la bandeja de la caché. */
+const MARCO: V3 = [5, 0.3, 5];
+/** Del centro de una hoja a la orilla de su marco, donde se coge el hilo. */
+const ORILLA = 2.35;
 
 const enElDisco = (pagina: number): V3 => [columna(pagina), DISCO.alto, DISCO.z];
 const enLaCache = (pagina: number): V3 => [columna(pagina), CACHE.alto, CACHE.z];
 const EN_EL_BUFER: V3 = [LECTOR[0], CARTON, LECTOR[2]];
-const DE_CAMINO: V3 = [-10.5, 3.6, 2.6];
-const COPIA_PRIVADA: V3 = [PROYECTOR[0] + 10, 0, -1.5];
+const DE_CAMINO: V3 = [-9.5, 3.6, 2.4];
+const COPIA_PRIVADA: V3 = [PROYECTOR[0] + 7, 0, -1.5];
 
-const encima = ([x, y, z]: V3, cuanto = HOJA[1]): V3 => [x, y + cuanto, z];
+const encima = ([x, y, z]: V3, cuanto: number): V3 => [x, y + cuanto, z];
+const alLado = ([x, y, z]: V3, enX: number, enZ: number): V3 => [x + enX, y, z + enZ];
 
-const rotulo = (texto: string, cuerpo: number, z = 0): readonly Impreso[] => [{ texto, en: [0, z], cuerpo }];
+const rotulo = (texto: string, cuerpo: number): readonly Impreso[] => [{ texto, en: [0, 0], cuerpo }];
 
 const contenido = (pagina: number, escrita: boolean): readonly Impreso[] => [
   { texto: `página ${String(pagina)}`, en: [0, -1.3], cuerpo: 0.7 },
@@ -128,7 +134,7 @@ const QUIETOS: readonly Solido[] = [
     mide: [19, DISCO.alto, 6],
     material: 'aluminio',
     turno: 0,
-    impresos: rotulo('disco', 0.9, 2.55),
+    impresos: [{ texto: 'disco', en: [-7.3, 2.6], cuerpo: 0.8 }],
   },
   {
     id: 'bandeja-de-la-cache',
@@ -138,7 +144,7 @@ const QUIETOS: readonly Solido[] = [
     mide: [19, CACHE.alto, 6.4],
     material: 'silicio',
     turno: 0.2,
-    impresos: [{ texto: 'caché de páginas', en: [0, 2.7], cuerpo: 0.7, tinta: 'claro' }],
+    impresos: [{ texto: 'caché', en: [-7.3, 2.7], cuerpo: 0.8, tinta: 'claro' }],
   },
   {
     id: 'base-del-lector',
@@ -151,30 +157,42 @@ const QUIETOS: readonly Solido[] = [
     impresos: [{ texto: 'read', en: [0, 3.3], cuerpo: 1, letra: 'codigo' }],
   },
   {
-    // El hueco del búfer existe aunque no tenga nada dentro.
-    id: 'hueco-del-bufer',
+    // El búfer tiene su marco aunque todavía no haya nada en él.
+    id: 'marco-del-bufer',
     pieza: 'lector/bufer',
     forma: 'caja',
     en: EN_EL_BUFER,
-    mide: [5, 0.08, 5],
-    material: 'carton',
-    tono: -0.4,
+    mide: MARCO,
+    material: 'silicio',
     turno: 0.6,
   },
   {
     id: 'tarjeta-de-copiar',
     pieza: 'copiar',
     forma: 'caja',
-    en: [-16.5, 0, 0.5],
+    en: [-14.5, 0, 0.2],
     mide: [5, 0.2, 2],
     material: 'papel',
     tono: 0.3,
-    aparte: [-2.5, 1.5, 0],
     turno: 0.45,
     impresos: rotulo('copiar', 0.9),
   },
-  hilo('hilo-hasta-la-copia', 'copiar', enLaCache(0), [-14, 0.2, 0.5], 1.5, 0.45),
-  hilo('hilo-hasta-el-bufer', 'copiar', [-16.5, 0.2, 1.5], EN_EL_BUFER, 1.5, 0.45),
+  hilo(
+    'hilo-hasta-la-copia',
+    'copiar',
+    alLado(enLaCache(0), -ORILLA - 0.4, 0),
+    [-13.5, 0.2, -0.6],
+    1.5,
+    0.45,
+  ),
+  hilo(
+    'hilo-hasta-el-bufer',
+    'copiar',
+    [-14.5, 0.2, 1],
+    alLado(encima(EN_EL_BUFER, MARCO[1]), -1.5, -ORILLA),
+    1.2,
+    0.45,
+  ),
   {
     id: 'base-del-proyector',
     pieza: 'proyector',
@@ -193,12 +211,25 @@ const QUIETOS: readonly Solido[] = [
     mide: [6, 0.2, 2],
     material: 'papel',
     tono: -0.2,
-    aparte: [2.5, 1.5, 0],
     turno: 0.95,
     impresos: rotulo('cada 5 s', 0.9),
   },
-  hilo('hilo-hasta-el-repaso', 'repaso', enLaCache(LA_QUE_SE_ESCRIBE), [11, 0.2, -9], 2, 0.95),
-  hilo('hilo-hasta-el-disco', 'repaso', [11, 0.2, -9.6], enElDisco(LA_QUE_SE_ESCRIBE), 2.5, 0.95),
+  hilo(
+    'hilo-hasta-el-repaso',
+    'repaso',
+    alLado(enLaCache(LA_QUE_SE_ESCRIBE), 0, -ORILLA - 0.4),
+    [11.3, 0.2, -8.7],
+    2,
+    0.95,
+  ),
+  hilo(
+    'hilo-hasta-el-disco',
+    'repaso',
+    [11.3, 0.2, -9.3],
+    alLado(enElDisco(LA_QUE_SE_ESCRIBE), 0, ORILLA + 0.3),
+    2,
+    0.95,
+  ),
 ];
 
 const casilla = (pagina: number, z: number): V3 => [
@@ -227,6 +258,7 @@ function solidosDelReparto(reparto: Reparto): readonly Solido[] {
     mide: HOJA,
     material: 'papel',
     tono: reparto.sucia === pagina ? -0.5 : 0,
+    aparte: [0, 2.5, 0],
     turno: 0.25,
     impresos: contenido(pagina, reparto.escritaEnCache === pagina),
   }));
@@ -238,7 +270,7 @@ function solidosDelReparto(reparto: Reparto): readonly Solido[] {
             id: 'copia-de-read',
             pieza: 'lector/bufer',
             forma: 'caja',
-            en: reparto.copiaDeRead === 'de-camino' ? DE_CAMINO : encima(EN_EL_BUFER, 0.08),
+            en: reparto.copiaDeRead === 'de-camino' ? DE_CAMINO : encima(EN_EL_BUFER, MARCO[1]),
             mide: HOJA,
             material: 'papel',
             aparte: [0, 2.5, 0],
@@ -269,7 +301,13 @@ function solidosDelReparto(reparto: Reparto): readonly Solido[] {
       material: 'papel',
       tono: lleva === null ? -0.6 : -0.1,
       turno: 0.8,
-      impresos: rotulo(lleva === null ? 'vacía' : lleva === 'copia' ? 'leer y escribir' : lleva, 0.5),
+      impresos:
+        lleva === null || lleva === 'leer'
+          ? rotulo(lleva ?? 'vacía', 0.7)
+          : [
+              { texto: 'leer y', en: [0, -0.4], cuerpo: 0.65 },
+              { texto: 'escribir', en: [0, 0.4], cuerpo: 0.65 },
+            ],
     };
     const desdeElTramo = hilo(
       `hilo-del-tramo-${String(pagina)}`,
@@ -280,7 +318,10 @@ function solidosDelReparto(reparto: Reparto): readonly Solido[] {
       0.75,
     );
     if (lleva === null) return [entrada, desdeElTramo];
-    const hasta = lleva === 'copia' ? encima(COPIA_PRIVADA) : encima(enLaCache(pagina));
+    const hasta =
+      lleva === 'copia'
+        ? alLado(encima(COPIA_PRIVADA, MARCO[1]), 0, ORILLA)
+        : alLado(enLaCache(pagina), 1.6, ORILLA + 0.4);
     const alMarco = hilo(
       `hilo-de-la-entrada-${String(pagina)}`,
       'proyector/tabla',
@@ -291,18 +332,30 @@ function solidosDelReparto(reparto: Reparto): readonly Solido[] {
     );
     return [entrada, desdeElTramo, alMarco];
   });
-  const copiaPrivada = PAGINAS.filter((pagina) => reparto.tabla[pagina] === 'copia').map(
-    (pagina): Solido => ({
-      id: 'copia-privada',
-      pieza: 'proyector/copia',
-      forma: 'caja',
-      en: COPIA_PRIVADA,
-      mide: HOJA,
-      material: 'papel',
-      tono: 0.4,
-      turno: 0.9,
-      impresos: contenido(pagina, false),
-    }),
+  const copiaPrivada = PAGINAS.filter((pagina) => reparto.tabla[pagina] === 'copia').flatMap(
+    (pagina): readonly Solido[] => [
+      {
+        id: 'marco-de-la-copia',
+        pieza: 'proyector/copia',
+        forma: 'caja',
+        en: COPIA_PRIVADA,
+        mide: MARCO,
+        material: 'silicio',
+        turno: 0.9,
+      },
+      {
+        id: 'copia-privada',
+        pieza: 'proyector/copia',
+        forma: 'caja',
+        en: encima(COPIA_PRIVADA, MARCO[1]),
+        mide: HOJA,
+        material: 'papel',
+        tono: 0.4,
+        aparte: [0, 2.5, 0],
+        turno: 0.9,
+        impresos: contenido(pagina, false),
+      },
+    ],
   );
   return [...enDisco, ...enCache, ...copiaDeRead, ...tramo, ...tabla, ...copiaPrivada];
 }
@@ -322,7 +375,7 @@ export function montaje(estado: Estado): Montaje {
   };
   return {
     metros: 0.01,
-    pose: { mira: [1, 1, -1], distancia: 62, grados: -18, altura: 42 },
+    pose: { mira: [2.4, 1, 0.8], distancia: 74, grados: -16, altura: 46 },
     solidos: [...QUIETOS, ...solidosDelReparto(repartoDe(estado))].map(conLuz),
   };
 }

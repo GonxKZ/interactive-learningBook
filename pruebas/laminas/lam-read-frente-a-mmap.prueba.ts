@@ -3,6 +3,7 @@ import type { Solido } from '#dominio/montaje/montaje.ts';
 import lamina from '#contenido/laminas/lam-read-frente-a-mmap/lamina.ts';
 import { INICIAL, montaje } from '#contenido/laminas/lam-read-frente-a-mmap/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-read-frente-a-mmap/montaje.ts';
+import { hilosSueltos, letrerosQueNoCaben, seSalen } from './sobre-la-hoja.ts';
 
 const RECORRIDOS: readonly Estado['recorrido'][] = ['con-read', 'con-mmap', 'escribir'];
 const pasosDe = (recorrido: string) => lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
@@ -24,6 +25,13 @@ describe('el montaje de `read` frente a `mmap`', () => {
     expect(new Set(solidos.map(({ id }) => id)).size).toBe(solidos.length);
     const piezas = new Set(lamina.piezas.map(({ id }) => id));
     expect(solidos.filter(({ pieza }) => pieza === undefined || !piezas.has(pieza))).toEqual([]);
+  });
+
+  it.each(ESTADOS)('cabe en su hoja, sin hilos sueltos ni letreros cortados: %o', (estado) => {
+    const dibujo = montaje(estado);
+    expect(seSalen(dibujo)).toEqual([]);
+    expect(hilosSueltos(dibujo)).toEqual([]);
+    expect(letrerosQueNoCaben(dibujo)).toEqual([]);
   });
 
   it('en reposo se ven todas las piezas, y ninguna lleva luz', () => {
@@ -55,13 +63,16 @@ describe('el montaje de `read` frente a `mmap`', () => {
     expect(buscar(estado(1), 'hilo-de-la-entrada-0')).toBeUndefined();
     const hilo = buscar(estado(2), 'hilo-de-la-entrada-0');
     const hoja = buscar(estado(2), 'cache-0');
-    expect(hilo?.forma === 'hilo' ? [hilo.hasta[0], hilo.hasta[2]] : []).toEqual([hoja?.en[0], hoja?.en[2]]);
+    // El hilo se coge a la bandeja, en la columna de la hoja y por delante de ella.
+    const punta = hilo?.forma === 'hilo' ? hilo.hasta : null;
+    expect(Math.abs((punta?.[0] ?? 99) - (hoja?.en[0] ?? 0))).toBeLessThan(2.2);
+    expect((punta?.[2] ?? 0) - (hoja?.en[2] ?? 0)).toBeCloseTo(2.75);
   });
 
   it('al escribir, el permiso dura lo que la página está sucia, y el 7 llega al disco el último', () => {
     const estado = (paso: number): Estado => ({ recorrido: 'escribir', paso });
     const pasos = [0, 1, 2, 3, 4];
-    expect(pasos.map((paso) => texto(buscar(estado(paso), 'entrada-1'))[0])).toEqual([
+    expect(pasos.map((paso) => texto(buscar(estado(paso), 'entrada-1')).join(' '))).toEqual([
       'leer',
       'leer y escribir',
       'leer y escribir',

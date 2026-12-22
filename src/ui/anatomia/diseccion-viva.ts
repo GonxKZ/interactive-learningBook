@@ -326,7 +326,7 @@ export class DiseccionViva extends HTMLElement {
     const destinos: Readonly<Record<string, HTMLElement | null | undefined>> = {
       ArrowDown: this.#orden[lugar + 1],
       ArrowUp: this.#orden[Math.max(0, lugar - 1)],
-      ArrowLeft: trozo.parentElement?.closest<HTMLElement>('.trozo'),
+      ArrowLeft: trozo.parentElement?.closest<HTMLElement>('.trozo:not([data-repetida])'),
       ArrowRight: trozo.querySelector<HTMLElement>('.trozo:not([data-repetida])'),
       Home: this.#orden[0],
       End: this.#orden.at(-1),

@@ -1,9 +1,11 @@
 /**
- * Parte el texto de una disección en trozos que encajan unos dentro de otros, como sus piezas.
+ * Parte el texto de una disección en trozos que encajan unos dentro de otros.
  *
- * Al elegir una pieza se marca su trozo, y al tocar un carácter se elige la pieza más honda que lo
- * contiene. Las dos cosas solo salen bien si cada trozo está entero dentro del de su madre. Aquí se
- * comprueba, y lo que no encaja se cuenta con el nombre de las piezas.
+ * Al elegir una pieza se marcan todos sus trozos, y al tocar un carácter se elige la más pequeña que lo
+ * contiene. Qué trozo está dentro de cuál lo dice el texto, y no hace falta que sea lo mismo que dice el
+ * árbol de las piezas: `int` sale en medio de otras veinte. Lo que no puede ser es que dos se crucen, ni
+ * que una parte no aparezca nunca dentro de su madre. Las dos cosas se comprueban aquí, y lo que no encaja
+ * se cuenta con el nombre de las piezas.
  */
 import type { IdPieza } from '../compartido/identificadores.ts';
 import type { Tramo } from '../evidencia/evidencia.ts';
@@ -50,7 +52,6 @@ interface Sitio {
   readonly padre: IdPieza | null;
   readonly hondura: number;
   readonly tramo: Tramo;
-  readonly repetida: boolean;
   readonly desde: number;
   readonly hasta: number;
 }
@@ -82,6 +83,7 @@ export function trocear({ texto, piezas, tramos }: Texto): Troceado {
   const lineas = texto.split('\n');
   const { ancestros } = indexarAnatomia({ piezas, relaciones: [], recorridos: [] });
   const conocidas = new Set(piezas.map(({ id }) => id));
+  const conMadre = new Set<IdPieza>();
   const defectos = Object.keys(tramos)
     .filter((id) => !conocidas.has(id))
     .map((id) => `Hay un tramo para «${id}», que no es ninguna pieza`);
@@ -92,14 +94,14 @@ export function trocear({ texto, piezas, tramos }: Texto): Troceado {
       defectos.push(`«${id}» no dice dónde está en el texto`);
       return [];
     }
-    return suyos.flatMap((tramo, veces) => {
+    return suyos.flatMap((tramo) => {
       const desde = posicion(lineas, tramo.linea, tramo.columna);
       const hasta = posicion(lineas, tramo.lineaFinal, tramo.columnaFinal);
       if (desde === null || hasta === null || hasta <= desde) {
         defectos.push(`«${id}» señala un sitio que no está en el texto (línea ${tramo.linea})`);
         return [];
       }
-      return [{ id, padre, tramo, desde, hasta, hondura: ancestros(id).length, repetida: veces > 0 }];
+      return [{ id, padre, tramo, desde, hasta, hondura: ancestros(id).length }];
     });
   });
   // De fuera adentro: si dos empiezan y acaban igual, primero la que contiene a la otra.
@@ -122,19 +124,17 @@ export function trocear({ texto, piezas, tramos }: Texto): Troceado {
     }
     return cima ?? todo;
   };
-  for (const { id, padre, tramo, desde, hasta, repetida } of enOrden) {
+  const vistas = new Set<IdPieza>();
+  for (const { id, padre, tramo, desde, hasta } of enOrden) {
     const cima = cerrarHasta(desde);
     if (hasta > cima.hasta) {
       defectos.push(`«${cima.id ?? ''}» y «${id}» se cruzan en la línea ${tramo.linea}`);
       continue;
     }
-    if (cima.id !== padre) {
-      const donde = cima.id === null ? 'suelta' : `dentro de «${cima.id}»`;
-      const deberia = padre === null ? 'suelta' : `dentro de «${padre}»`;
-      defectos.push(`«${id}» está ${donde} en la línea ${tramo.linea} y tendría que estar ${deberia}`);
-      continue;
-    }
+    if (abiertos.some((fuera) => fuera.id === padre)) conMadre.add(id);
     contar(cima, desde);
+    const repetida = vistas.has(id);
+    vistas.add(id);
     const dentro: Trozo[] = [];
     cima.dentro.push({
       clase: 'pieza',
@@ -150,6 +150,11 @@ export function trocear({ texto, piezas, tramos }: Texto): Troceado {
   }
   cerrarHasta(texto.length);
   contar(todo, texto.length);
+  for (const { id, padre } of piezas) {
+    if (padre !== null && vistas.has(id) && !conMadre.has(id)) {
+      defectos.push(`«${id}» no aparece nunca dentro de «${padre}», que es su madre`);
+    }
+  }
   return { trozos: todo.dentro, defectos };
 }
 

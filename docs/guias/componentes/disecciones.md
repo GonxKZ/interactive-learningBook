@@ -59,7 +59,10 @@ Todo lo que se comprueba en una lámina y, además, que el programa y las piezas
 
 - una pieza no tiene sitio en el texto, o hay un sitio para una pieza que no existe;
 - un tramo cae fuera del texto o está vacío;
-- dos piezas se cruzan, o una no está dentro de su madre.
+- dos piezas se cruzan, porque una empieza dentro de otra y acaba fuera;
+- una parte no aparece ni una vez dentro de su madre.
+
+Una pieza puede salir dentro de otra que no es su madre. En `f(x)`, la `x` está dentro de la llamada aunque en el árbol sea una pieza suelta. Al tocar una letra se abre la pieza más pequeña que la contiene.
 
 Para verlo sin construir el sitio:
 

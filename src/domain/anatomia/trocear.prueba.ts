@@ -103,21 +103,53 @@ describe('trocear', () => {
     expect(defectos).toEqual(['«una» y «dos» se cruzan en la línea 1']);
   });
 
-  it('avisa de una pieza fuera de su madre, dentro de otra o metida donde no toca', () => {
-    const tres = [SI, PREGUNTA, pieza('otra')];
+  it('una pieza puede salir dentro de otra que no es su madre', () => {
+    const { arbol, defectos } = partir([SI, PREGUNTA, pieza('a')], {
+      si: [tramo(1, 1, 3, 2)],
+      'si/pregunta': [tramo(1, 4, 1, 11)],
+      a: [tramo(1, 5, 1, 6), tramo(2, 3, 2, 4)],
+    });
+    expect(defectos).toEqual([]);
+    expect(arbol).toBe('‹si:si ‹si/pregunta:(‹a:a› < b)› {\n  ‹a*:a› = b;\n}›\n');
+  });
+
+  it('entre la madre y su parte puede haber otra pieza', () => {
+    const { arbol, defectos } = partir([SI, pieza('si/a', 'si'), pieza('parentesis')], {
+      si: [tramo(1, 1, 3, 2)],
+      'si/a': [tramo(1, 5, 1, 6)],
+      parentesis: [tramo(1, 4, 1, 11)],
+    });
+    expect(defectos).toEqual([]);
+    expect(arbol).toBe('‹si:si ‹parentesis:(‹si/a:a› < b)› {\n  a = b;\n}›\n');
+  });
+
+  it('la primera es la que antes se lee, se escriban como se escriban sus tramos', () => {
+    const { arbol } = partir([pieza('b')], { b: [tramo(2, 7, 2, 8), tramo(1, 9, 1, 10)] });
+    expect(arbol).toBe('si (a < ‹b:b›) {\n  a = ‹b*:b›;\n}\n');
+  });
+
+  it('a una parte le basta con estar una vez dentro de su madre', () => {
+    const { defectos } = partir([PREGUNTA, SI], {
+      si: [tramo(1, 1, 1, 11)],
+      'si/pregunta': [tramo(1, 5, 1, 6), tramo(2, 3, 2, 4)],
+    });
+    expect(defectos).toEqual([]);
+  });
+
+  it('avisa de una parte que no está nunca dentro de su madre', () => {
     expect(
-      partir([SI, PREGUNTA], { si: [tramo(1, 1, 1, 3)], 'si/pregunta': [tramo(1, 4, 1, 11)] }).defectos,
-    ).toEqual(['«si/pregunta» está suelta en la línea 1 y tendría que estar dentro de «si»']);
-    expect(
-      partir(tres, {
+      partir([SI, PREGUNTA, pieza('otra')], {
         si: [tramo(1, 1, 1, 3)],
         otra: [tramo(2, 1, 2, 9)],
-        'si/pregunta': [tramo(2, 3, 2, 4)],
+        'si/pregunta': [tramo(1, 4, 1, 11), tramo(2, 3, 2, 4)],
       }).defectos,
-    ).toEqual(['«si/pregunta» está dentro de «otra» en la línea 2 y tendría que estar dentro de «si»']);
-    expect(
-      partir([SI, pieza('otra')], { si: [tramo(1, 1, 3, 2)], otra: [tramo(2, 3, 2, 4)] }).defectos,
-    ).toEqual(['«otra» está dentro de «si» en la línea 2 y tendría que estar suelta']);
+    ).toEqual(['«si/pregunta» no aparece nunca dentro de «si», que es su madre']);
+  });
+
+  it('de una parte que no está en el texto solo dice eso', () => {
+    expect(partir([SI, PREGUNTA], { si: [tramo(1, 1, 1, 3)] }).defectos).toEqual([
+      '«si/pregunta» no dice dónde está en el texto',
+    ]);
   });
 });
 

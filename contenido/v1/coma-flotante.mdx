@@ -55,9 +55,9 @@ Los enteros tienen además un problema de finura. La distancia entre un entero y
 
 <Desarrolla tema="coma-fija" />
 
-En 1993 solo los PC más caros, los que llevaban un 486DX, tenían dentro una unidad de coma flotante, la parte del procesador que calcula con decimales. *Doom* salió ese año y tenía que dibujar en cualquier PC un edificio visto en primera persona, con paredes a distancias que rara vez son un número entero. Lo hizo con enteros de 32 bits de los que 16 cuentan unidades y 16 cuentan fracciones, un tipo que su código llama `fixed_t` <F id="15_gui_2010_sanglard_doom_classic_renderer" en="«Walls», nota sobre el FPU" />.
+Para guardar decimales no hace falta ningún invento. Coge un entero de 32 bits y acuerda que los 16 de abajo cuentan fracciones. Eso es la <Define id="coma-fija">coma fija</Define>: un entero corriente y un acuerdo sobre cuánto vale cada uno de sus pasos.
 
-Eso es la <Define id="coma-fija">coma fija</Define>: un entero corriente y un acuerdo sobre cuánto vale cada uno de sus pasos. En el formato de *Doom*, cada paso vale 1/65 536. El 1,5 se guarda como 98 304, que son 65 536 y la mitad. El sumador del procesador suma enteros, como siempre, y no sabe que hay una coma. Solo lo sabe quien escribe el programa.
+*Doom*, en 1993, guardaba así los números que no eran enteros. Su código llama `fixed_t` a ese tipo. Tenía que funcionar también en los PC que no llevaban una unidad de coma flotante, la parte del procesador que calcula con decimales <F id="15_gui_2010_sanglard_doom_classic_renderer" en="«Walls», nota sobre el FPU" />. En el formato de *Doom*, cada paso vale 1/65 536. El 1,5 se guarda como 98 304, que son 65 536 y la mitad. El sumador del procesador suma enteros, como siempre, y no sabe que hay una coma. Solo lo sabe quien escribe el programa.
 
 <Codigo ejemplo="coma-flotante/coma-fija" archivo="fija.c" />
 
@@ -114,9 +114,9 @@ Prueba a quitarle un bit de fracción sin cambiar nada más. El 6,5 deja de exis
 
 <Desarrolla tema="formatos-de-ieee-754" />
 
-Hacia 1977, según William Kahan, se vendían máquinas con más de una docena de aritméticas distintas, cada una con sus anchuras, su manera de redondear y su manera de pasarse del máximo, y llevar un programa de una a otra salía carísimo <F id="kahan-1997-ieee754-status" en="p. 1" />. La norma IEEE 754 lo dejó escrito en 1985: qué bits tiene cada formato y qué resultado tiene que dar cada operación <F id="17-2025-eijkhout-intro-hpc-vol1" en="§3.4, p. 167" />.
+El formato de dieciséis números ha salido de dos decisiones nuestras, cuántas cifras tiene el significando y hasta dónde llega el exponente. Durante años, cada fabricante tomó las suyas. Un programa que acertaba en una máquina daba otra cosa en la de al lado, y hacia 1977 William Kahan contaba más de una docena de aritméticas en venta <F id="kahan-1997-ieee754-status" en="p. 1" />. La norma IEEE 754 las sustituyó por una en 1985. Dice qué bits tiene cada formato y qué resultado tiene que dar cada operación <F id="17-2025-eijkhout-intro-hpc-vol1" en="§3.4, p. 167" />.
 
-Dos de sus formatos están en todas partes. El de 32 bits se llama binary32 y el de 64, binary64. <Epi c="abi">En x86-64, el `float` de C es el primero y el `double` es el segundo</Epi> <F id="system-v-2025-amd64-psabi" en="§3.1.2, figura 3.1" />. <Epi c="norma">La norma de C exige menos: describe los tipos de coma flotante con una base, una precisión y un exponente, y deja que cada implementación ponga los valores</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.2.5.3.3" />.
+Dos de sus formatos están en todas partes. El de 32 bits se llama binary32 y el de 64, binary64. <Epi c="abi">En x86-64, el `float` de C es el primero y el `double` es el segundo</Epi> <F id="system-v-2025-amd64-psabi" en="§3.1.2, figura 3.1" />. <Epi c="norma">La norma de C exige menos: describe los tipos de coma flotante con una base, una precisión y un exponente, y deja que cada implementación ponga los valores</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.2.5.3.3" />. <Epi c="norma">También deja hacer las cuentas intermedias con más cifras que las del tipo</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.2.5.3.3, párr. 26" />. Si le pides a GCC que use la unidad x87, la más antigua de las que llevan los procesadores x86, el primer programa del capítulo contesta que 0,1 + 0,2 es igual a 0,3. En <C id="error-numerico">Cuando sumar está mal</C> verás otro programa que cambia así.
 
 <Comparativa titulo="Los dos formatos que más se usan">
 
@@ -165,7 +165,7 @@ Y ahora, con los bits de verdad:
 
 Prueba tres cambios. Enciende el bit de más a la derecha y el número crece menos de una millonésima. Cambia los dos últimos bits del exponente, de 01 a 10, que es sumarle 1, y pasas de 6,5 a 13. Enciende el primero de todos y el número se vuelve negativo sin que cambie ningún otro bit, porque el signo va aparte.
 
-Un `double` es lo mismo con más sitio en cada campo. La lámina lo abre bit a bit.
+Un `double` es lo mismo con más sitio para el exponente y para la fracción. La lámina lo abre bit a bit.
 
 <Lamina id="lam-anatomia-de-un-double" recorrido="uno-y-medio" />
 
@@ -184,7 +184,7 @@ Un `double` es lo mismo con más sitio en cada campo. La lámina lo abre bit a b
   <Opcion salida="de 1000000 a 2000000 hay 8388608 pasos">Hay los mismos</Opcion>
   <Respuesta>
 
-Los mismos, 8 388 608. Al doblar un número normal, su exponente sube en 1 y su fracción se queda igual. Por eso entre un número y su doble hay siempre los mismos pasos, estés donde estés.
+Los mismos, 8 388 608. Al doblar un número normal, su exponente sube en 1 y su fracción se queda igual. Por eso entre un número normal y su doble hay siempre los mismos pasos, estés donde estés.
 
 <Salida ejemplo="coma-flotante/cuantos-hay" paso="ejecutar" />
 
@@ -267,7 +267,7 @@ En la sexta fila vuelve a quedar 0,2, que ya había salido en la segunda. Desde 
   <Opcion salida="son 90 de 100">90</Opcion>
   <Respuesta>
 
-Cuatro, los que no tienen céntimos sueltos o tienen 25, 50 o 75. De los demás se guarda otro número que se les parece mucho. Por eso las cuentas de dinero se suelen llevar en céntimos enteros.
+Cuatro, los que no tienen céntimos sueltos o tienen 25, 50 o 75. De los demás se guarda otro número que se les parece mucho. Por eso conviene llevar las cuentas de dinero en céntimos enteros.
 
 <Salida ejemplo="coma-flotante/precios" paso="ejecutar" />
 
@@ -278,7 +278,7 @@ El programa dobla y tira la parte entera, igual que la tabla, con el resto en c�
 
 <Codigo ejemplo="coma-flotante/precios" archivo="precios.c" />
 
-Hay una regla para saberlo de un vistazo. Medio es 0,5, un cuarto es 0,25 y un octavo es 0,125. Al partir por la mitad un decimal que acaba en 5 sale otro que acaba en 5. Así que, si un número tiene decimales y el último no es un 5, en binario no se acaba. Si el último es un 5 hay que mirarlo, porque 0,15 acaba en 5 y tampoco se puede.
+Hay una regla para saberlo de un vistazo. Medio es 0,5, un cuarto es 0,25 y un octavo es 0,125. Al partir por la mitad un decimal que acaba en 5 sale otro que acaba en 5. Así que, si quitas los ceros del final y el último decimal no es un 5, el número no se acaba en binario. Si el último es un 5 hay que mirarlo, porque 0,15 acaba en 5 y tampoco se puede.
 
 Un `double` tiene 53 cifras binarias y las de 0,1 no terminan. Hay que cortar, y queda el número más cercano de los que existen. Los `double` valen siempre un entero partido por una potencia de dos, de modo que en decimal se pueden escribir enteros, sin puntos suspensivos. Esto es lo que hay de verdad en la memoria:
 
@@ -288,13 +288,13 @@ Un `double` tiene 53 cifras binarias y las de 0,1 no terminan. Hay que cortar, y
 
 `%016lx` escribe los 64 bits en <T id="hexadecimal">hexadecimal</T> y `%.55f` pide 55 decimales, que son los que tiene el `double` de 0,1. En la primera línea, donde escribiste 0.1 hay un número un poco mayor, y la diferencia aparece en el decimoctavo decimal. En el hexadecimal se ve el corte. Tras el signo y el exponente, `3fb`, viene una ristra de nueves, que es el grupo 1001 repetido, y acaba en `a` porque el último trozo se redondeó hacia arriba.
 
-La segunda línea es el mismo 0,1 escrito como `0.1f`, que en C es un `float`. Al guardarlo en un `double` no recupera lo que perdió, y por eso acaba en siete ceros. Solo tiene bien los ocho primeros decimales.
+La segunda línea es el mismo 0,1 escrito como `0.1f`, que en C es un `float`. Al guardarlo en un `double` no recupera lo que perdió, y por eso su hexadecimal acaba en siete ceros. Solo tiene bien los ocho primeros decimales.
 
-Las dos últimas líneas son la respuesta a la pregunta del principio. El `double` de 0,1 + 0,2 acaba en `4` y el de 0,3 acaba en `3`. Son vecinos, uno justo detrás del otro. Para `==`, dos números que se llevan un bit son dos números distintos.
+Las dos últimas líneas son la respuesta a la pregunta del principio. El `double` de 0,1 + 0,2 acaba en `4` y el de 0,3 acaba en `3`. Son vecinos, uno justo detrás del otro. Para `==`, dos vecinos son dos números distintos.
 
 ### Por qué casi siempre escribe 0.1
 
-Lo guardado es 0,1000000000000000055… y, sin embargo, `print(0.1)` escribe 0.1 en Python. El lenguaje busca el texto más corto que, al leerlo de vuelta, da el mismo `double`. En C se puede imitar probando con una cifra, con dos, con tres:
+Lo guardado es 0,1000000000000000055… y, sin embargo, `print(0.1)` escribe 0.1 en Python. El lenguaje busca el texto más corto que, al leerlo de vuelta, da el mismo `double`. En C se puede imitar casi siempre probando con una cifra, con dos, con tres:
 
 <Codigo ejemplo="coma-flotante/mas-corto" archivo="corto.c" />
 
@@ -302,7 +302,7 @@ Lo guardado es 0,1000000000000000055… y, sin embargo, `print(0.1)` escribe 0.1
 
 <Salida ejemplo="coma-flotante/mas-corto" paso="ejecutar" />
 
-Al `double` de 0,1 le basta una cifra para que nadie lo confunda con otro. El que sale de sumar 0,1 y 0,2 tiene al lado al de 0,3, así que el texto `0.3` ya está cogido y hacen falta las diecisiete cifras para distinguirlo. Diecisiete son suficientes para cualquier `double` y nueve para cualquier `float` <F id="goldberg-1991-floating-point" en="p. 237" />.
+Al `double` de 0,1 le basta una cifra para que nadie lo confunda con otro. El que sale de sumar 0,1 y 0,2 tiene al lado al de 0,3, así que el texto `0.3` ya está cogido y hacen falta las diecisiete cifras para distinguirlo. Con $2^{-44}$, en cambio, Python se arregla con dieciséis y este programa usa diecisiete. `%.16g` da el texto de dieciséis cifras más cercano, que se lee como otro número, y Python encuentra uno algo más lejano que sí vuelve al de partida. Diecisiete son suficientes para cualquier `double` y nueve para cualquier `float` <F id="goldberg-1991-floating-point" en="p. 237" />.
 
 ## El redondeo elige entre dos vecinos
 
@@ -338,9 +338,9 @@ Con el `0.1 + 0.3 == 0.4` del principio pasa lo mismo. También es un empate, y 
 
 ### Por qué al par
 
-En el colegio se redondean las mitades hacia arriba. Aquí tendría un defecto que se nota cuando un programa da muchas vueltas. Goldberg lo enseña con tres cifras decimales <F id="goldberg-1991-floating-point" en="teorema 5, p. 186" />. Empieza en 1,00, suma 0,555 y réstalo después. Si las mitades van siempre hacia arriba, 1,555 se redondea a 1,56 y, al restar, 1,005 se redondea a 1,01. Has sumado y restado lo mismo y tienes una centésima más. Repítelo y sigue subiendo, de centésima en centésima, hasta 9,45. Con la regla del par, 1,555 va a 1,56, 1,005 va a 1,00 y el número no se mueve por muchas veces que lo hagas.
+En el colegio se redondean las mitades hacia arriba, y para una cuenta suelta da igual. Piensa ahora en un contador con tres cifras decimales al que un programa le suma 0,125 y se lo quita después, una y otra vez. Está en 3,00. Subiendo las mitades, 3,125 se guarda como 3,13, y al quitarle 0,125 quedan 3,005, que se guardan como 3,01. Cada ida y vuelta deja una centésima de más. Con la regla del par, 3,125 se guarda como 3,12 y 2,995, como 3,00. El contador vuelve a su sitio. Goldberg recoge un teorema que lo asegura para cualquier pareja de números: después de la primera ida y vuelta, el valor ya no se mueve más <F id="goldberg-1991-floating-point" en="teorema 5, p. 186" />.
 
-`printf` redondea igual al quitar decimales, y sorprende la primera vez:
+<Epi c="implementacion">En glibc, la biblioteca de C con la que están hechos estos ejemplos, `printf` redondea igual al quitar decimales</Epi>. <Epi c="norma">C lo recomienda y no lo exige</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.23.6.1, párr. 13" />. Sorprende la primera vez:
 
 <Codigo ejemplo="coma-flotante/empates" archivo="empates.c" />
 
@@ -354,15 +354,27 @@ El programa puede pedir otra regla. La norma define, además del más cercano, r
 
 <Codigo ejemplo="coma-flotante/modos" archivo="modos.c" />
 
-Los nombres que empiezan por `FE_` son las constantes que esperan esos modos. `a` y `b` son `volatile` para que la suma se haga de verdad en cada vuelta y no la calcule el compilador por su cuenta, una sola vez y con el modo de siempre. Antes de imprimir se vuelve al modo normal, porque `printf` también redondea.
+Los nombres que empiezan por `FE_` son las constantes que esperan esos modos. `a`, `b` y `c` son `volatile` para que las sumas se hagan de verdad en cada vuelta y no las calcule el compilador por su cuenta, una sola vez y con el modo de siempre. Antes de imprimir se vuelve al modo normal, porque `printf` también redondea.
+
+Al compilador hay que avisarlo además de que el modo va a cambiar. <Epi c="norma">En C se avisa con la línea `#pragma STDC FENV_ACCESS ON`, y sin ella no hay nada prometido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.6.1, párr. 2" />. <Epi c="implementacion">GCC todavía no hace caso de esa línea y tiene en su lugar la opción `-frounding-math`, que su manual llama experimental</Epi> <F id="06-2026-gcc-using-gnu-compiler-collection" en="`-frounding-math`, p. 259 del PDF" />. Con ella están compilados este programa y el siguiente.
 
 <Salida ejemplo="coma-flotante/modos" paso="ejecutar" />
 
-Redondeando hacia cero, 0,1 + 0,2 sí es igual a 0,3. A cambio, 0,1 + 0,3 deja de ser 0,4. Ningún modo arregla todas las sumas, porque el 0,1 sigue sin existir. Los modos hacia arriba y hacia abajo tienen un uso mejor: si haces la misma cuenta dos veces, una con cada uno, el resultado exacto queda atrapado entre los dos. Eso se llama aritmética de intervalos <F id="kahan-1997-ieee754-status" en="p. 19" />.
+Redondeando hacia cero, 0,1 + 0,2 sí es igual a 0,3. A cambio, 0,1 + 0,3 deja de ser 0,4. Ningún modo arregla todas las sumas, porque el 0,1 sigue sin existir.
+
+Los modos hacia arriba y hacia abajo tienen un uso mejor. De cada cantidad se guardan dos números, uno que no llega y otro que se pasa, y cada operación da otro par. El resultado exacto queda siempre dentro. Eso se llama aritmética de intervalos <F id="goldberg-1991-floating-point" en="«Rounding Modes», p. 209" />.
+
+Repetir la cuenta entera dos veces, una con cada modo, no vale. Este programa calcula 0,9 · 0,9 − 0,3 · 2,7 de las dos maneras:
+
+<Codigo ejemplo="coma-flotante/intervalo" archivo="intervalo.c" />
+
+<Salida ejemplo="coma-flotante/intervalo" paso="ejecutar" />
+
+Con los `double` que hay guardados, el resultado exacto es $1{,}7 \cdot 10^{-17}$. Las dos primeras líneas lo dejan fuera, porque las dos son un cero. El de la primera sale con signo menos, que es lo que da la norma al restar dos números iguales redondeando hacia abajo <F id="kahan-1997-ieee754-status" en="p. 19" />. Al redondear hacia arriba suben los dos productos, y lo que han subido se va en la resta. Con los pares se cruza, y del extremo de abajo del primero se quita el de arriba del segundo.
 
 <Nota titulo="Un quinto modo">
 
-La norma C23 recoge además `FE_TONEARESTFROMZERO`, que va al más cercano y manda los empates lejos del cero, como en el colegio <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.6" />. RISC-V también lo tiene en sus instrucciones, con el nombre RMM <F id="riscv-2026-isa-spec" en="§6.1.2, tabla 26" />.
+La norma C23 recoge además `FE_TONEARESTFROMZERO`, que va al más cercano y manda los empates lejos del cero, como en el colegio. Es opcional <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.6, párr. 13" />, y el `<fenv.h>` de glibc 2.43 para x86-64 no lo trae. RISC-V también lo tiene en sus instrucciones, con el nombre RMM <F id="riscv-2026-isa-spec" en="§6.1.2, tabla 26" />.
 
 </Nota>
 
@@ -380,7 +392,7 @@ Un `double` llega hasta $1{,}8 \cdot 10^{308}$. ¿Qué hace la máquina si le pi
 
 Mira las tres primeras líneas. El doble del máximo es `inf`. En cambio, el máximo más 1 es otra vez el máximo, porque allí arriba la distancia entre vecinos es de unos $2 \cdot 10^{292}$ y un 1 no se nota.
 
-Otra salida sería devolver el mayor número posible cuando algo se pasa. Goldberg explica qué tiene de malo con un formato de tres cifras decimales que llega a $9{,}99 \cdot 10^{98}$ <F id="goldberg-1991-floating-point" en="«Infinity», p. 199 y 200" />. La distancia al origen de un punto que está en $3 \cdot 10^{70}$ y $4 \cdot 10^{70}$ es $5 \cdot 10^{70}$, que cabe de sobra. Pero los cuadrados no caben. Si cada uno se queda en $9{,}99 \cdot 10^{98}$ y su suma también, la raíz da $3{,}16 \cdot 10^{49}$, un número con muy buen aspecto que se equivoca en veintiún órdenes de magnitud. Con infinitos sale infinito, y al menos sabes que ha pasado algo.
+Otra salida sería quedarse en el mayor número cuando algo se pasa. Es lo que hace el modo de redondear hacia cero. Prueba a calcular con él la media de dos números iguales, $1{,}5 \cdot 10^{308}$ y $1{,}5 \cdot 10^{308}$. La suma no cabe y se queda en $1{,}8 \cdot 10^{308}$. Al partirla por dos sale $9 \cdot 10^{307}$, una media con muy buen aspecto que es menor que los dos números. Con el modo de siempre sale infinito, y al menos sabes que ha pasado algo. Goldberg defiende el infinito por el mismo motivo <F id="goldberg-1991-floating-point" en="«Infinity», p. 199 y 200" />.
 
 Falta decidir dónde está la raya. El mayor número de un formato de ocho bits es el 240. Guarda en él un 247 y un 250.
 
@@ -388,7 +400,7 @@ Falta decidir dónde está la raya. El mayor número de un formato de ocho bits 
 
 Las líneas cuarta y quinta dividen 1 entre cero. El resultado es infinito, que es adonde va 1/x cuando x se acerca a 0. IEEE 754 lo trata como un resultado y el programa sigue. <Epi c="norma">C por sí solo no llega a tanto. Su norma deja sin definir la división entre cero con cualquier tipo, y el infinito lo promete el anexo F, que adopta IEEE 754 para los compiladores que declaran seguirlo</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.6, párr. 6, y anexo F, §F.1" />.
 
-<Nota titulo="Con enteros, el programa muere">
+<Nota titulo="Con enteros puede morir">
 
 El mismo `1 / 0` con `int` no tiene un valor al que recurrir. <Epi c="norma">En C es <T id="comportamiento-indefinido" adelanto="lo que la norma deja sin definir, de modo que puede pasar cualquier cosa">comportamiento indefinido</T></Epi>, y en x86-64 la instrucción de dividir enteros provoca una <T id="excepcion-del-procesador" adelanto="una interrupción de la marcha normal que el procesador lanza cuando no puede completar una instrucción">excepción del procesador</T>. Este programa divide primero con `double` y luego con `int`:
 
@@ -396,7 +408,13 @@ El mismo `1 / 0` con `int` no tiene un valor al que recurrir. <Epi c="norma">En 
 
 <Salida ejemplo="coma-flotante/entero-entre-cero" paso="ejecutar" />
 
-Linux lo mata con la señal `SIGFPE`, que quiere decir *floating-point exception*. La de coma flotante era la división que ha funcionado.
+Linux lo mata con un aviso que se llama `SIGFPE`, por *floating-point exception*. La de coma flotante era la división que ha funcionado.
+
+Lo he compilado con `-O0`, sin optimizar. Con `-O2`, el mismo programa no muere:
+
+<Salida ejemplo="coma-flotante/entero-entre-cero" paso="optimizado" />
+
+El compilador da por hecho que nadie divide enteros entre cero. Entonces 1 entre un entero solo puede dar 1, −1 o 0, y para saber cuál no hace falta dividir. Con un 0, que no contaba con ver, le sale 0. La norma permite las dos cosas.
 
 </Nota>
 
@@ -418,9 +436,9 @@ Kahan enumera las siete operaciones que lo producen cuando sus datos son número
 
 <Salida ejemplo="coma-flotante/sin-resultado" paso="gcc" />
 
-El `NaN` se contagia. En la quinta línea se le suma 1 y sigue siendo `NaN`, y así llega hasta el final de una cuenta larga, donde alguien puede verlo. Es una idea vieja. Zuse probó algo parecido a finales de los años treinta y Seymour Cray puso valores «indefinidos» en la CDC 6600 de 1963, pero aquellos paraban la máquina en cuanto los tocabas y nadie los usaba <F id="kahan-1997-ieee754-status" en="p. 7" />.
+El `NaN` se contagia. En la quinta línea se le suma 1 y sigue siendo `NaN`, y así llega hasta el final de una cuenta larga, donde alguien puede verlo. No todas las máquinas lo han hecho así. La CDC 6600, de 1963, ya tenía unos valores «indefinidos», y el programa se paraba en cuanto tocaba uno <F id="kahan-1997-ieee754-status" en="p. 7" />.
 
-Las tres últimas líneas son la parte rara. Un `NaN` no es igual a nada, ni siquiera a sí mismo, así que `x == x` es falso y `x != x` es verdadero. Es la única clase de valor a la que le ocurre, y por eso `x != x` sirve para detectarlo en cualquier lenguaje que siga la norma <F id="kahan-1997-ieee754-status" en="p. 8" />. En C está además `isnan`, que se lee mejor. Y como todas las comparaciones de orden dan falso, `x < 1` y `x >= 1` son falsas a la vez. Con un `NaN` de por medio, negar «menor que» no da «mayor o igual que».
+Las tres últimas líneas son la parte rara. Un `NaN` no es igual a nada, ni siquiera a sí mismo, así que `x == x` es falso y `x != x` es verdadero. Es la única clase de valor a la que le ocurre, y por eso `x != x` sirve para detectarlo en cualquier lenguaje que siga la norma <F id="kahan-1997-ieee754-status" en="p. 8" />. En C está además `isnan`, que se lee mejor. Ninguna de las dos funciona si se compila con `-ffast-math`, una opción con la que prometes que no habrá ningún `NaN`. Lo verás fallar en <C id="error-numerico">Cuando sumar está mal</C>. Y como todas las comparaciones de orden dan falso, `x < 1` y `x >= 1` son falsas a la vez. Con un `NaN` de por medio, negar «menor que» no da «mayor o igual que».
 
 <Nota titulo="El signo menos de la salida">
 
@@ -428,11 +446,11 @@ GCC ha escrito `-nan` en las cinco líneas. Compilado con Clang, el mismo progra
 
 <Salida ejemplo="coma-flotante/sin-resultado" paso="clang" />
 
-El bit de signo de un `NaN` no significa nada. <Epi c="implementacion">Cuando el resultado lo produce un procesador x86, pone siempre el mismo patrón, que tiene ese bit a 1</Epi> <F id="intel-2026-sdm-vol1" en="§4.8.3.7 y tabla 4-3" />. Clang ha hecho todas las cuentas al compilar menos la raíz, y sus `NaN` lo tienen a 0. Hay muchísimos `NaN`: con un `double`, cualquiera de los 9 007 199 254 740 990 patrones con el exponente a unos y la fracción distinta de cero.
+El bit de signo de un `NaN` no significa nada. <Epi c="implementacion">Cuando un procesador x86 saca un `NaN` de una cuenta entre números, pone siempre el mismo patrón, que tiene ese bit a 1. Si uno de los datos ya era un `NaN`, lo copia</Epi> <F id="intel-2026-sdm-vol1" en="§4.8.3.5, tabla 4-8, y §4.8.3.7" />. Clang ha hecho todas las cuentas al compilar menos la raíz, y sus `NaN` lo tienen a 0. Hay muchísimos `NaN`: con un `double`, cualquiera de los 9 007 199 254 740 990 patrones con el exponente a unos y la fracción distinta de cero.
 
 </Nota>
 
-Lo que sigue es el error que casi todos cometemos con ellos. Esta función busca el mayor de una lista, y está escrita como la escribiría cualquiera:
+Lo que sigue es un error muy fácil de cometer con ellos. Esta función busca el mayor de una lista, y a primera vista está bien:
 
 <Codigo ejemplo="coma-flotante/maximo" archivo="maximo.c" />
 
@@ -466,17 +484,17 @@ En el laboratorio puedes provocar un `NaN` y seguirlo por los cálculos siguient
 
 Vuelve al formato de los dieciséis números. El menor es 0,5 y el siguiente, 0,625. Entre ellos hay 0,125, y sin embargo entre el 0 y el 0,5 no hay nada. Después de una fila de números cada vez más juntos, un hueco cuatro veces mayor.
 
-Ese hueco rompe una costumbre muy razonable. Antes de dividir entre una resta, uno comprueba que los dos números sean distintos:
+Ese hueco rompe una costumbre muy razonable. Antes de dividir entre una resta, uno comprueba que los dos números sean distintos <F id="goldberg-1991-floating-point" en="p. 203" />:
 
 ```c
 if (x != y) z = 1 / (x - y);
 ```
 
-En el formato de juguete, con x = 0,625 e y = 0,5, la resta vale 0,125, que cae en el hueco y se redondea a 0. Los números son distintos, su resta es cero y acabas de dividir entre cero. En un `float` de verdad pasa lo mismo cerca de $10^{-38}$:
+En el formato de juguete, con x = 0,625 e y = 0,5, la resta vale 0,125, que cae en el hueco y se redondea a 0. Los números son distintos, su resta es cero y acabas de dividir entre cero. A un `float` le pasaría lo mismo cerca de $10^{-38}$, y en un PC se puede provocar:
 
 <Codigo ejemplo="coma-flotante/hueco" archivo="hueco.c" />
 
-La primera llamada a `probar` usa la máquina tal como arranca. Después, `_MM_SET_FLUSH_ZERO_MODE` cambia un ajuste del procesador para que todo resultado que caiga en el hueco se convierta en 0.
+La primera llamada a `probar` usa la máquina tal como arranca. Después, `_MM_SET_FLUSH_ZERO_MODE` cambia un ajuste del procesador para que todo resultado que caiga en el hueco se convierta en 0, aunque le quede más cerca el menor número normal. `resta` es `volatile` para que la calcule el procesador, con ese ajuste, y no el compilador.
 
 <Salida ejemplo="coma-flotante/hueco" paso="ejecutar" />
 
@@ -488,7 +506,7 @@ El hueco existe porque el bit oculto obliga a empezar por 1. La solución es ret
 
 Con los subnormales, dos números distintos nunca dan 0 al restarlos <F id="kahan-1997-ieee754-status" en="p. 15" />. El precio es que se va perdiendo precisión. Un `float` normal tiene siempre 24 cifras de significando. Un subnormal tiene las que queden después de los ceros de delante, hasta que solo queda una. El más pequeño de los `double`, $4{,}94 \cdot 10^{-324}$, es un único bit a 1, el último, y su mitad ya es 0. A este irse apagando poco a poco se le llama desbordamiento gradual hacia cero, *gradual underflow* en inglés.
 
-Fue la parte más discutida de IEEE 754 y, según Goldberg, probablemente la causa de que la norma tardara tanto en aprobarse, porque muchos fabricantes de máquinas rápidas no querían ponerla en el circuito <F id="goldberg-1991-floating-point" en="p. 203" />.
+Fue la parte más discutida de IEEE 754 y, según Goldberg, probablemente la causa de que la norma tardara tanto en aprobarse. En 1991, cuando lo escribió, la mayoría de las máquinas rápidas que decían cumplirla se paraban al encontrar un subnormal y dejaban la cuenta a un programa <F id="goldberg-1991-floating-point" en="p. 203" />.
 
 <Laboratorio id="lab01" escena="coma-flotante/cerca-del-cero" />
 
@@ -502,7 +520,7 @@ La discusión era sobre velocidad, así que vamos a medirla. El programa multipl
 
 <Codigo ejemplo="coma-flotante/coste-subnormales" archivo="coste.c" />
 
-`timespec_get` da la hora en segundos y nanosegundos. `mejor` repite la medida cincuenta veces y se queda con la más rápida, porque lo que hacen los demás programas de la máquina solo puede retrasar.
+`timespec_get`, con `TIME_MONOTONIC`, da los segundos y nanosegundos de un reloj que nunca retrocede. `mejor` repite la medida cincuenta veces y se queda con la más rápida, porque lo que hacen los demás programas de la máquina solo puede retrasar.
 
 <Salida ejemplo="coma-flotante/coste-subnormales" paso="ejecutar" />
 
@@ -510,7 +528,15 @@ La discusión era sobre velocidad, así que vamos a medirla. El programa multipl
 
 La tercera línea repite la medida con dos ajustes que ofrece x86. FTZ (*flush to zero*) convierte en 0 los resultados subnormales, y es el que usaba el programa del apartado anterior. DAZ (*denormals are zero*) trata como 0 los datos que ya venían subnormales. Con los dos se recuperan los tres ciclos, a cambio de volver a abrir el hueco. El manual de Intel avisa de que FTZ no cumple IEEE 754 <F id="intel-2026-sdm-vol1" en="§10.2.3.3" />.
 
-Kahan cuenta de dónde salen muchos subnormales con el ejemplo del calor que se extiende por una placa <F id="kahan-1997-ieee754-status" en="p. 16 y 17" />. Si el programa empieza con casi todas las temperaturas a cero, en cada paso los puntos vecinos de uno caliente reciben una fracción muy pequeña, y la fracción de una fracción acaba en el hueco. Cuando un programa así servía para comparar ordenadores, escribe Kahan, encender FTZ era una tentación a la que ningún jefe de ventas se resistía. Él proponía mirar los datos. El cero exacto apenas se da en la naturaleza, y si sumas $10^{-30}$ grados a todas las temperaturas del principio, el resultado significa lo mismo y casi no aparecen subnormales.
+¿De dónde salen los subnormales en un programa corriente? De algo que se va apagando. Este número pierde una décima parte en cada paso:
+
+<Codigo ejemplo="coma-flotante/amortiguar" archivo="amortiguar.c" />
+
+<Salida ejemplo="coma-flotante/amortiguar" paso="ejecutar" />
+
+`DBL_MIN` es el menor `double` normal. Por debajo de él, el número sigue bajando unos cientos de pasos más y se queda quieto antes de llegar al 0, en cinco veces el `double` más pequeño que existe. Nueve décimas de cinco son cuatro y media, y como el `double` de 0,9 se pasa un poco, al redondear vuelve a salir cinco. A partir de ahí, cada vuelta paga un producto lento y no cambia nada.
+
+Antes que encender FTZ, Kahan aconseja mirar los datos. En su ejemplo, una simulación del calor en una placa, sobra con empezar $10^{-30}$ grados más arriba. El resultado significa lo mismo y casi no aparecen subnormales <F id="kahan-1997-ieee754-status" en="p. 16 y 17" />.
 
 ## El orden ya está en los bits
 
@@ -526,7 +552,7 @@ La columna de la izquierda también está ordenada. El exponente ocupa los bits 
 
 Del último número de una ventana al primero de la siguiente también se pasa sumando 1. La fracción está toda a unos, el <T id="acarreo">acarreo</T> la pone a cero y sube al campo del exponente, que es exactamente lo que hay que hacer. Y si le sumas 1 al patrón del mayor `double`, sale el de infinito.
 
-Así que la resta de dos patrones de números positivos cuenta los pasos que hay entre ellos, y sumar 1 lleva al siguiente. Kahan lo recomienda para ordenar y buscar en listas de números sin tocar la unidad de coma flotante <F id="kahan-1997-ieee754-status" en="p. 3" />.
+Así que la resta de dos patrones de números positivos cuenta los pasos que hay entre ellos, y sumar 1 lleva al siguiente. Kahan señala que así un procesador puede ordenar listas de números y buscar en ellas sin tener unidad de coma flotante <F id="kahan-1997-ieee754-status" en="p. 3" />.
 
 Cuidado con los negativos. Su bit de signo está encendido, así que como enteros sin signo quedan por encima de todos los positivos, y entre ellos el orden es el contrario, porque un número más negativo tiene más valor absoluto. El −0 y el 0 son iguales y sus patrones no lo son. Y a los `NaN` les toca un lugar detrás del infinito que no quiere decir nada.
 
@@ -548,7 +574,7 @@ En C hay enteros de 64 bits y puedes evitarlo. En JavaScript, los números corri
 
 <Salida ejemplo="coma-flotante/enteros-grandes" paso="en-javascript" />
 
-El último dígito ha cambiado y no ha habido ningún error. Por eso muchos servicios mandan los identificadores largos como texto.
+El último dígito ha cambiado y no ha habido ningún error. Por eso conviene mandar los identificadores largos como texto.
 
 ## Los números de ocho bits, todos a la vista
 
@@ -566,7 +592,7 @@ Cuando te sepas el de ocho bits, cambia de formato y haz lo mismo con un `double
 
 ## Sumar 0,1 diez veces
 
-Cada operación de este capítulo se equivoca como mucho en media ulp, y ese es el menor error posible para quien tiene que elegir entre los números que hay. Parece poca cosa. Prueba a hacer diez seguidas:
+Con el modo de siempre, cada operación de este capítulo se equivoca como mucho en media ulp, y ese es el menor error posible para quien tiene que elegir entre los números que hay. Parece poca cosa. Prueba a hacer diez seguidas:
 
 <Codigo ejemplo="coma-flotante/diez-decimos" archivo="diez.c" />
 
@@ -596,7 +622,7 @@ Escribe primero 6,25 en binario, con la coma. Un cuarto es la segunda cifra detr
 
 Queda `1 10000001 10010000000000000000000`. En grupos de cuatro, 1100 0000 1100 1000 y dieciséis ceros: `c0c80000`.
 
-Los dos errores más corrientes son guardar el 1 de delante, que se da por sabido, y poner 2 en el exponente sin sumarle 127. Puedes comprobarlo en el editor de bits de más arriba.
+Hay dos errores fáciles de cometer, guardar el 1 de delante, que se da por sabido, y poner 2 en el exponente sin sumarle 127. Puedes comprobarlo en el editor de bits de más arriba.
 
 </Solucion>
 
@@ -622,7 +648,7 @@ La fracción la decide el 999, que en binario es 1111100111, diez cifras. Con el
 
 El exponente lo decide el tamaño. 1000 está en la ventana que va de 512 a 1024, así que su exponente es 9. Con cuatro bits el sesgo es 7 y el mayor exponente también es 7, demasiado poco. Con cinco, el sesgo es 15 y sobra.
 
-Quien se olvida del bit oculto contesta diez y nueve bits indistintamente, y quien solo mira el mayor número se olvida de los impares de más arriba.
+Quien se olvida del bit oculto contesta diez bits de fracción. Quien solo mira el 1000, que en binario es $1{,}111101 \cdot 2^9$, contesta seis y no se da cuenta de que con seis el 999 se guarda como 1000.
 
 </Solucion>
 
@@ -630,7 +656,7 @@ Quien se olvida del bit oculto contesta diez y nueve bits indistintamente, y qui
 
 <Ejercicio id="el-siguiente" titulo="El double que viene después" tipo="codigo">
 
-Escribe en C una función `double siguiente(double x)` que devuelva el `double` que va justo detrás de `x`, para `x` mayor o igual que 0 y finito, sin usar `nextafter`. Compruébala después con `nextafter`, de `<math.h>`, en 0, en 0,1, en 1, en 1024 y en el mayor `double`.
+Escribe en C una función `double siguiente(double x)` que devuelva el `double` que va justo detrás de `x`, para `x` finito y positivo, y también para el 0 sin signo, sin usar `nextafter`. Compruébala después con `nextafter`, de `<math.h>`, en 0, en 0,1, en 1, en 1024 y en el mayor `double`.
 
 <Pista>
 
@@ -646,7 +672,7 @@ Copia los bits a un `uint64_t` con `memcpy`. El orden ya está hecho.
 
 Sumar 1 al patrón vale en todos los casos, también en los que cambian de ventana y en los dos extremos: detrás del 0 está el menor subnormal y detrás del mayor número está el infinito. Con negativos habría que restar 1, porque su orden va al revés, y −0 hay que tratarlo aparte.
 
-El error más probable es escribir `uint64_t bits = x;`, que convierte el valor. Con `x` igual a 0,1 daría 0.
+No vale escribir `uint64_t bits = x;`, que convierte el valor. Con `x` igual a 0,1 daría 0.
 
 </Solucion>
 
@@ -684,11 +710,11 @@ Este otro programa prueba tres arreglos con la partícula lejana, que tendría q
 
 El primero guarda en un entero la celda de un metro en la que está la partícula y, en un `float`, lo que lleva recorrido dentro de ella. Ese segundo número es pequeño y sus vecinos están muy juntos. Al cabo de los cien segundos se equivoca en una décima de milímetro, y la caja puede crecer hasta donde llegue el entero.
 
-El segundo usa `double`. Es el más fácil de escribir y el que menos se equivoca, a cambio de ocupar el doble.
+El segundo usa `double`. Ocupa 8 bytes, lo mismo que la celda y el resto juntos, y es el más fácil de escribir y el que menos se equivoca.
 
 El tercero, la coma fija de 32 bits, sale mal. Su paso de 1/65 536 de metro sirve de sobra para decir dónde está la partícula, pero el avance vale 25,6 pasos, se guarda como 26 y ese poco de más se repite 12 800 veces. Al final son casi ocho centímetros.
 
-El error más probable es comprobar que la posición cabe con la precisión pedida y olvidarse del avance. Se puede cometer con cualquiera de los tres formatos.
+Es fácil comprobar que la posición cabe con la precisión pedida y olvidarse del avance. Pasa con cualquiera de los tres formatos.
 
 </Solucion>
 

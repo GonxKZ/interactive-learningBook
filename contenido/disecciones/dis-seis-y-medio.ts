@@ -14,7 +14,7 @@ const diseccion: Diseccion = {
   gramatica: 'txt',
   texto,
   seLee:
-    'Arriba, lo que hay en la memoria. El primer bit es 0, así que el número es positivo. Los ocho siguientes son 129 y, quitando el sesgo de 127, el exponente es 2. La fracción empieza por 101. Abajo, lo que quieren decir esos bits: más, dos al cuadrado por 1,101 en binario, o sea, 4 por 1,625, que son 6,5.',
+    'Arriba, los 32 bits del número, del que más pesa al que menos. El primero es 0, así que el número es positivo. Los ocho siguientes son 129 y, quitando el sesgo de 127, el exponente es 2. La fracción empieza por 101. Abajo, lo que quieren decir esos bits: más, dos al cuadrado por 1,101 en binario, o sea, 4 por 1,625, que son 6,5.',
   tramos: {
     'los-bits': [{ linea: 1, columna: 1, lineaFinal: 1, columnaFinal: 35 }],
     'los-bits/signo': [{ linea: 1, columna: 1, lineaFinal: 1, columnaFinal: 2 }],

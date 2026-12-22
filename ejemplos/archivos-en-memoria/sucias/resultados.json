@@ -1,0 +1,49 @@
+{
+  "id": "archivos-en-memoria/sucias",
+  "huella": "dbf0fdb2104cd715ab55396e967a61782fd494a3c74e07e5f6aa18a1dac74b9e",
+  "huellas": {
+    "manifiesto": "622585d544f65bd9bf286324ad6879db34a707acb4f2f371bee6f2cd4d96a829",
+    "archivos": [
+      {
+        "nombre": "proyectadas.c",
+        "huella": "25a2f86219b8b75a43ba489d7366f3a4f54754d637b9c6bfaf4a8fafe6270a14"
+      },
+      {
+        "nombre": "tiempos.c",
+        "huella": "60c55d0fdae54dfb8c26d3203e91304fe80a1a0926a29443aac7678257e726c0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:10:05.048Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra proyectadas.c -o proyectadas && ./proyectadas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000 páginas de un archivo\nescritas: 4000 kB sucios\ntras msync: 0 kB sucios\notro byte: 4 kB sucios\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-sitio",
+      "orden": "head -c 4M /dev/urandom > reciente && /usr/sbin/filefrag -e reciente | sed 1d && sync reciente && /usr/sbin/filefrag -e reciente | sed 1d",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "File size of reciente is 4194304 (1024 blocks of 4096 bytes)\n ext:     logical_offset:        physical_offset: length:   expected: flags:\n   0:        0..    1023:          0..         0:      0:             last,unknown_loc,delalloc,eof\nreciente: 1 extent found\nFile size of reciente is 4194304 (1024 blocks of 4096 bytes)\n ext:     logical_offset:        physical_offset: length:   expected: flags:\n   0:        0..    1023:  158413824.. 158414847:   1024:             last,eof\nreciente: 1 extent found\n",
+      "errores": ""
+    },
+    {
+      "id": "tiempos",
+      "orden": "gcc -std=gnu23 -Wall -Wextra tiempos.c -o tiempos && ./tiempos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "página 1: write 22 us, fsync 1969 us\npágina 2: write 34 us, fsync 3566 us\npágina 3: write 58 us, fsync 2900 us\n",
+      "errores": ""
+    }
+  ]
+}

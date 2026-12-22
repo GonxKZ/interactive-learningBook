@@ -1,6 +1,8 @@
 /*
- * Una solapa: papel que tapa un trozo de página y se levanta. Lo de debajo ya tiene su sitio, así que al
- * levantarla no se mueve ni una línea del libro. El papel se recoge como un acordeón hacia su lengüeta.
+ * Una solapa: papel que tapa un trozo de página y se levanta. Lo de debajo ya tiene su sitio, así que lo que
+ * hay encima no se mueve al levantarla. El papel se recoge como un acordeón hacia su lengüeta. Dentro del
+ * libro, una que ocupa muchos pliegues enseña cerrada solo los primeros y al abrirse empuja lo que sigue
+ * (`armazon/composicion.css`).
  *
  * Es un `<details>`: funciona sin JavaScript. Donde no se pueda dar sitio a un `<details>` cerrado
  * (`::details-content`), se queda en un desplegable corriente.

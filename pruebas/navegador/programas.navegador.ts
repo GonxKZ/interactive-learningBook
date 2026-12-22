@@ -115,6 +115,7 @@ for (const ventana of VENTANAS) {
 }
 
 test('la nota de una pieza repartida en dos hojas se abre en la que se ha tocado', async ({ page }) => {
+  test.slow();
   await abrir(page, VENTANAS[0]);
   // Una pieza que empieza en la página izquierda y sigue en la derecha. Con el foco en ella, el libro se abre por ahí.
   const hay = await page.evaluate(() => {

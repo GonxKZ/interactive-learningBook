@@ -77,7 +77,7 @@ describe('el montaje', () => {
   it.each(TODOS)('en %j cabe entera en el marco más estrecho, cerrada y abierta', (estado) => {
     const { pose, solidos } = montaje(estado);
     // En un marco más estrecho que 4:3 la cámara abre el campo, y en uno más ancho sobra sitio. Al levantarse del
-    // papel, el motor acerca la lámina un 5 % (`situar`, en src/ui/motor/motor.ts).
+    // papel, la lámina se acerca un 5 %.
     const cerca = { ...pose, distancia: pose.distancia * 0.95 };
     const camara = camaraDe(cerca, { ancho: 1200, alto: 900 });
     const seSale = (solido: Solido, abierta: boolean): boolean =>

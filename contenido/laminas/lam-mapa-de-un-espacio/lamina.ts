@@ -44,10 +44,13 @@ const lamina: Lamina = {
       sinElla:
         'Leer a través de un puntero nulo daría un valor cualquiera, y el programa seguiría adelante con él.',
       casos: [
-        { ...caso(
-          'Escribes a través de un puntero nulo',
-          'El procesador no encuentra la página, el núcleo ve que esa dirección no es de nadie y el proceso recibe `SIGSEGV`.',
-        ), recorrido: 'puntero-nulo' },
+        {
+          ...caso(
+            'Escribes a través de un puntero nulo',
+            'El procesador no encuentra la página, el núcleo ve que esa dirección no es de nadie y el proceso recibe `SIGSEGV`.',
+          ),
+          recorrido: 'puntero-nulo',
+        },
         caso(
           'Pides a `mmap` que ponga algo aquí',
           'Se niega. En esta máquina, un programa corriente no puede usar nada por debajo de la dirección 65536.',
@@ -237,11 +240,14 @@ const lamina: Lamina = {
           'El asignador mueve el final hacia arriba con `brk`, y lo que queda en medio pasa a valer.',
           en('brk', '«DESCRIPTION»'),
         ),
-        { ...caso(
-          'Pides mucho de una vez',
-          'No sale de aquí. A partir de 128 KiB, glibc pide una zona aparte con `mmap`.',
-          en('mallopt', 'M_MMAP_THRESHOLD'),
-        ), recorrido: 'malloc-pequeno-y-grande' },
+        {
+          ...caso(
+            'Pides mucho de una vez',
+            'Si no cabe en lo que queda y llega a 128 KiB, glibc no agranda el montón. Pide una zona aparte con `mmap`.',
+            en('mallopt', 'M_MMAP_THRESHOLD'),
+          ),
+          recorrido: 'malloc-pequeno-y-grande',
+        },
         caso(
           'Intentas ejecutar algo que has escrito aquí',
           'Llega `SIGSEGV`: esta zona se puede leer y escribir, y no se puede ejecutar.',
@@ -268,14 +274,15 @@ const lamina: Lamina = {
       porQue: 'Es la memoria que has pedido, y dura hasta que la devuelvas con `free`.',
       casos: [
         caso(
-          'Escribes un byte de más',
-          'La dirección sigue siendo del montón, así que el procesador no protesta. Has estropeado lo que el asignador tenía apuntado al lado, y el fallo saldrá más tarde y en otro sitio.',
+          'Escribes unos bytes de más',
+          'Los ocho primeros caen en un hueco que sobraba y no estropean nada. El noveno pisa lo que el asignador tiene apuntado del bloque siguiente. El procesador no protesta, porque la dirección sigue siendo del montón, y el fallo saldrá más tarde y en otro sitio.',
         ),
         caso(
           'Lo usas después de `free`',
           'Tampoco protesta nadie, porque la página sigue ahí. Lees lo que haya dejado el asignador o el siguiente que lo haya recibido.',
         ),
       ],
+      cifras: [medido('Lo que cabe de verdad', '40 bytes', 'con glibc 2.43, aunque se hayan pedido 32')],
       cita: en('malloc', '«DESCRIPTION»'),
     },
     {
@@ -408,8 +415,8 @@ const lamina: Lamina = {
           'La zona desaparece. Si la usas después, el proceso recibe `SIGSEGV` en el acto, cosa que con un bloque pequeño no pasa.',
         ),
         caso(
-          'Pides 127 KiB y luego 128',
-          'Lo primero sale del montón y lo segundo de aquí. El límite puede subir solo si vas devolviendo bloques grandes.',
+          'Pides 128 KiB y en el montón todavía caben',
+          'Salen del montón. El tamaño solo se mira cuando falta sitio. Además, el límite sube él solo si vas devolviendo bloques grandes.',
           en('mallopt', 'M_MMAP_THRESHOLD'),
         ),
       ],
@@ -559,11 +566,14 @@ const lamina: Lamina = {
           'Toca justo debajo de la zona, el núcleo reconoce la pila y la agranda. El programa no se entera.',
           en('vma', '«Virtual Memory Areas»'),
         ),
-        { ...caso(
-          'Una función se llama a sí misma sin parar',
-          'La pila crece hasta su límite y el proceso recibe `SIGSEGV`.',
-          en('getrlimit', 'RLIMIT_STACK'),
-        ), recorrido: 'desbordar-la-pila' },
+        {
+          ...caso(
+            'Una función se llama a sí misma sin parar',
+            'La pila crece hasta su límite y el proceso recibe `SIGSEGV`.',
+            en('getrlimit', 'RLIMIT_STACK'),
+          ),
+          recorrido: 'desbordar-la-pila',
+        },
         caso(
           'Ejecutas algo que has escrito aquí',
           'Falla. Las pilas no son ejecutables, porque durante años fue la manera más fácil de colar código en un programa.',

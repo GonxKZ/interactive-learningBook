@@ -71,7 +71,8 @@ export const recorridos: readonly [Recorrido, ...Recorrido[]] = [
     pasos: [
       {
         pieza: 'zona-de-mmap/libc/codigo',
-        texto: '`malloc(32)` es una función de la biblioteca de C. De momento, el núcleo no se entera de nada.',
+        texto:
+          '`malloc(32)` es una función de la biblioteca de C. De momento, el núcleo no se entera de nada.',
       },
       {
         pieza: 'monton/por-repartir',
@@ -84,7 +85,7 @@ export const recorridos: readonly [Recorrido, ...Recorrido[]] = [
       {
         pieza: 'zona-de-mmap/reserva-grande',
         texto:
-          'Con 1 MiB hace otra cosa. Pasa de 128 KiB, así que pide una zona nueva con `mmap` y te da casi su principio.',
+          'Con 1 MiB hace otra cosa. No cabe en lo que queda y pasa de 128 KiB, así que pide una zona nueva con `mmap` y te da casi su principio.',
       },
       {
         pieza: 'nucleo/zonas',

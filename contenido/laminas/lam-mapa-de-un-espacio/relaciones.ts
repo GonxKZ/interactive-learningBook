@@ -147,7 +147,8 @@ export const relaciones: readonly Relacion[] = [
     tipo: 'compite',
     desde: 'zona-de-mmap/reserva-grande',
     hacia: 'monton',
-    explicacion: 'Según el tamaño, `malloc` sale de uno o de otro. La raya está en 128 KiB al empezar.',
+    explicacion:
+      'Cuando en el montón no queda sitio, decide el tamaño. Por debajo de 128 KiB se agranda el montón. Desde ahí se pide una zona aparte.',
     cita: en('mallopt', 'M_MMAP_THRESHOLD'),
   },
   {

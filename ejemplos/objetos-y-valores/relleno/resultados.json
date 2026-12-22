@@ -1,16 +1,16 @@
 {
   "id": "objetos-y-valores/relleno",
-  "huella": "9420fecd962ae32d7c31c05be64280802274f71da3281a907e698e3a6f8504fe",
+  "huella": "be3afea08343277b2593db5719105e039815852a14b4587d6ca5cadd941bba51",
   "huellas": {
     "manifiesto": "623fcc8ed83787753f29cdfb78e17102604d55bd5a9f30b1a3af740aafe6222c",
     "archivos": [
       {
         "nombre": "relleno.c",
-        "huella": "1755523eafbd37463ded9d3ea081fa6688ab0e5eb77a8d2d9516fc00643cf01f"
+        "huella": "92898659e03ab59b896ce5cd1abc66b572204181afbd9c42c26988407d867d80"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:51:04.849Z",
+  "ejecutado": "2026-12-22T05:53:08.588Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

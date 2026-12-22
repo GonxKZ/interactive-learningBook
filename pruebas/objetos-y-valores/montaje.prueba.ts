@@ -34,8 +34,7 @@ describe.each(ESTADOS)('el montaje con %j', (estado) => {
 describe('las casillas', () => {
   const impreso = (estado: Estado, byte: number): string | undefined => {
     const casilla = montaje(estado).solidos.find(({ id }) => id === `byte-${String(byte)}`);
-    if (casilla === undefined || !('impresos' in casilla)) return undefined;
-    return casilla.impresos.map(({ texto }: { readonly texto: string }) => texto).join('');
+    return casilla?.impresos?.map(({ texto }) => texto).join('');
   };
 
   it('llevan escrito lo que guarda cada byte', () => {
@@ -55,16 +54,13 @@ describe('los bits', () => {
   /** Dónde está cada bit de los dos objetos y si tiene luz, según el sitio en que se dibuja. */
   const encendidos = (estado: Estado): ReadonlyMap<string, number> => {
     const vistos = new Map<string, number>();
-    for (const { id, en, copias } of montaje(estado).solidos.map((solido) => ({
-      copias: undefined,
-      ...solido,
-    }))) {
+    for (const { id, en, copias } of montaje(estado).solidos) {
       if (!id.startsWith('bits-') || copias === undefined) continue;
       Array.from({ length: copias.cuantas[0] }, (_, copia) => {
         const lugar = Math.round((en[0] + copia * copias.paso[0] - xDelBit(0, 7)) / copias.paso[0]);
         const clave = String(lugar + 24 * (8 / ANCHO_DE_CASILLA));
         expect(vistos.has(clave), clave).toBe(false);
-        vistos.set(clave, copias.luces[copia] ?? -1);
+        vistos.set(clave, copias.luces?.[copia] ?? -1);
       });
     }
     return vistos;

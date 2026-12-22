@@ -16,6 +16,7 @@ import {
   TIPOS,
 } from '#dominio/instrumentos/ins-bytes-de-un-valor/representacion.ts';
 import type { PapelDeUnBit } from '#dominio/instrumentos/ins-bytes-de-un-valor/representacion.ts';
+import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 export interface Estado {
   /** Si `v` es −0 o 0. */
@@ -28,7 +29,6 @@ export interface Estado {
 
 export const INICIAL: Estado = { negativo: true, relleno: 0xaa, bajada: 0 };
 
-type Punto = readonly [x: number, y: number, z: number];
 type TipoDibujado = 'particula' | 'double';
 
 export const ANCHO_DE_CASILLA = 2;
@@ -113,7 +113,7 @@ const rectangulo = (
 
 const enHexadecimal = (byte: number): string => byte.toString(16).padStart(2, '0');
 
-const TIRA = [
+const TIRA: readonly Solido[] = [
   {
     id: 'tira',
     pieza: 'almacenamiento',
@@ -123,12 +123,12 @@ const TIRA = [
     material: 'carton',
     turno: 0,
   },
-] as const;
+];
 
 const NOMBRE = { particula: 'p', double: 'v' } as const;
 
 /** La bandeja de un objeto, sus ocho casillas y sus 64 bits. */
-function objeto(tipo: TipoDibujado, sitio: readonly number[]) {
+function objeto(tipo: TipoDibujado, sitio: readonly number[]): readonly Solido[] {
   const izquierda = EMPIEZA[tipo];
   const pieza = NOMBRE[tipo];
   const primeraCasilla = tipo === 'particula' ? 0 : BYTES_DE_OBJETO;
@@ -136,56 +136,54 @@ function objeto(tipo: TipoDibujado, sitio: readonly number[]) {
     {
       id: `bandeja-${pieza}`,
       pieza,
-      forma: 'caja' as const,
-      en: [izquierda + ANCHO_DE_OBJETO / 2, 0.3, 0] as const,
-      mide: [ANCHO_DE_OBJETO - 0.1, 0.15, 3.4] as const,
-      material: 'papel' as const,
+      forma: 'caja',
+      en: [izquierda + ANCHO_DE_OBJETO / 2, 0.3, 0],
+      mide: [ANCHO_DE_OBJETO - 0.1, 0.15, 3.4],
+      material: 'papel',
       tono: tipo === 'particula' ? -0.2 : -0.5,
-      aparte: [0, 1, 0] as const,
+      aparte: [0, 1, 0],
       turno: 0.2,
     },
-    ...sitio.map((byte, lugar) => ({
+    ...sitio.map((byte, lugar): Solido => ({
       id: `byte-${String(primeraCasilla + lugar)}`,
       pieza: tipo === 'particula' ? piezaDelBit(tipo, lugar, 0) : 'v',
-      forma: 'caja' as const,
-      en: [izquierda + (lugar + 0.5) * ANCHO_DE_CASILLA, 0.45, 0] as const,
-      mide: [ANCHO_DE_CASILLA * 0.95, 0.4, 2.8] as const,
-      material: 'papel' as const,
+      forma: 'caja',
+      en: [izquierda + (lugar + 0.5) * ANCHO_DE_CASILLA, 0.45, 0],
+      mide: [ANCHO_DE_CASILLA * 0.95, 0.4, 2.8],
+      material: 'papel',
       tono: papelDelBit(tipo, lugar, 0) === 'relleno' ? -0.6 : 0.2,
-      impresos: [
-        { texto: enHexadecimal(byte), en: [0, FILA_DE_CIFRAS] as const, cuerpo: 1, letra: 'codigo' as const },
-      ],
-      aparte: [0, 2.2, 0] as const,
+      impresos: [{ texto: enHexadecimal(byte), en: [0, FILA_DE_CIFRAS], cuerpo: 1, letra: 'codigo' }],
+      aparte: [0, 2.2, 0],
       turno: 0.35,
     })),
-    ...grupos(tipo).map((grupo, lugar) => {
+    ...grupos(tipo).map((grupo, lugar): Solido => {
       const primero = grupo.bits[0] ?? { byte: 0, bit: 7 };
       return {
         id: `bits-${pieza}-${String(lugar)}`,
         pieza: grupo.pieza,
-        forma: 'caja' as const,
-        en: [izquierda + xDelBit(primero.byte, primero.bit), 0.85, FILA_DE_BITS] as const,
-        mide: [ANCHO_DE_BIT * 0.7, 0.2, 0.7] as const,
-        material: 'papel' as const,
+        forma: 'caja',
+        en: [izquierda + xDelBit(primero.byte, primero.bit), 0.85, FILA_DE_BITS],
+        mide: [ANCHO_DE_BIT * 0.7, 0.2, 0.7],
+        material: 'papel',
         copias: {
-          cuantas: [grupo.bits.length, 1, 1] as const,
-          paso: [ANCHO_DE_BIT, 0, 0] as const,
+          cuantas: [grupo.bits.length, 1, 1],
+          paso: [ANCHO_DE_BIT, 0, 0],
           luces: Uint8Array.from(grupo.bits, ({ byte, bit }) => (((sitio[byte] ?? 0) >> bit) & 1) * 255),
         },
-        aparte: [0, 3.4, 0] as const,
+        aparte: [0, 3.4, 0],
         turno: 0.5,
       };
     }),
   ];
 }
 
-const LIBRES = Array.from({ length: CASILLAS - 2 * BYTES_DE_OBJETO }, (_, lugar) => ({
+const LIBRES = Array.from({ length: CASILLAS - 2 * BYTES_DE_OBJETO }, (_, lugar): Solido => ({
   id: `byte-${String(2 * BYTES_DE_OBJETO + lugar)}`,
   pieza: 'libre',
-  forma: 'caja' as const,
-  en: [(lugar + 0.5) * ANCHO_DE_CASILLA + CASILLAS - ANCHO_DE_OBJETO, 0.3, 0] as const,
-  mide: [ANCHO_DE_CASILLA * 0.95, 0.15, 2.8] as const,
-  material: 'carton' as const,
+  forma: 'caja',
+  en: [(lugar + 0.5) * ANCHO_DE_CASILLA + CASILLAS - ANCHO_DE_OBJETO, 0.3, 0],
+  mide: [ANCHO_DE_CASILLA * 0.95, 0.15, 2.8],
+  material: 'carton',
   tono: 0.3,
   impresos: [],
   turno: 0.35,
@@ -203,18 +201,18 @@ const PLANTILLA = { particula: 'tipo-de-p', double: 'tipo-de-v' } as const;
 const VALOR = { particula: 'valor-de-p', double: 'valor-de-v' } as const;
 
 /** La hoja de un tipo, a la altura que le toca, y la tarjeta con lo que se lee por sus ventanas. */
-function lectura(tipo: TipoDibujado, sitio: readonly number[], bajada: number) {
+function lectura(tipo: TipoDibujado, sitio: readonly number[], bajada: number): readonly Solido[] {
   const izquierda = EMPIEZA[tipo];
   const centro = izquierda + ANCHO_DE_OBJETO / 2;
   const altura = ARRIBA + (ABAJO - ARRIBA) * Math.min(Math.max(bajada, 0), 1);
   const ventanas = ventanasSobre(tipo);
-  const mira: Punto = [centro, 4.5, -7];
+  const mira: V3 = [centro, 4.5, -7];
   return [
     {
       id: PLANTILLA[tipo],
       pieza: PLANTILLA[tipo],
-      forma: 'hoja' as const,
-      en: [izquierda, altura, 0] as const,
+      forma: 'hoja',
+      en: [izquierda, altura, 0],
       hoja: {
         contorno: rectangulo(0, ANCHO_DE_OBJETO, -1.8, 2.2),
         huecos: ventanas.map(({ desde, hasta }) =>
@@ -223,66 +221,64 @@ function lectura(tipo: TipoDibujado, sitio: readonly number[], bajada: number) {
         impresos: [
           ...ventanas
             .filter(({ desde, hasta, pieza }) => hasta - desde > 1.5 || pieza === 'signo')
-            .map(({ desde, hasta, pieza }) => ({
+            .map(({ desde, hasta, pieza }): Impreso => ({
               texto: ROTULOS[pieza] ?? pieza,
-              en: [(desde + hasta) / 2, 0.2] as const,
+              en: [(desde + hasta) / 2, 0.2],
               cuerpo: 0.55,
-              letra: 'codigo' as const,
+              letra: 'codigo',
             })),
           {
             texto: tipo === 'particula' ? 'struct particula' : 'double',
-            en: [ANCHO_DE_OBJETO / 2, 1.5] as const,
+            en: [ANCHO_DE_OBJETO / 2, 1.5],
             cuerpo: 0.9,
-            letra: 'codigo' as const,
+            letra: 'codigo',
           },
         ],
       },
-      material: 'papel' as const,
+      material: 'papel',
       tono: tipo === 'particula' ? 0.3 : 0.5,
-      aparte: [0, 4.5, 0] as const,
+      aparte: [0, 4.5, 0],
       turno: 0.65,
     },
     {
       id: VALOR[tipo],
       pieza: VALOR[tipo],
-      forma: 'hoja' as const,
-      en: [centro, 2.5, -7] as const,
-      giro: [90, 0, 0] as const,
+      forma: 'hoja',
+      en: [centro, 2.5, -7],
+      giro: [90, 0, 0],
       hoja: {
         contorno: rectangulo(-5, 5, -4, 0),
-        impresos: [
-          { texto: comoTexto(tipo, sitio), en: [0, -2] as const, cuerpo: tipo === 'double' ? 2.2 : 1.3 },
-        ],
+        impresos: [{ texto: comoTexto(tipo, sitio), en: [0, -2], cuerpo: tipo === 'double' ? 2.2 : 1.3 }],
       },
-      material: 'papel' as const,
-      aparte: [0, 5, -3] as const,
+      material: 'papel',
+      aparte: [0, 5, -3],
       turno: 0.8,
     },
     {
       id: `hilo-${VALOR[tipo]}`,
       pieza: VALOR[tipo],
-      forma: 'hilo' as const,
-      en: [centro, altura, -1.8] as const,
+      forma: 'hilo',
+      en: [centro, altura, -1.8],
       hasta: mira,
       radio: 0.06,
       arco: 0.5,
-      material: 'papel' as const,
+      material: 'papel',
       turno: 0.8,
     },
   ];
 }
 
 /** Una etiqueta atada con un hilo a la bandeja de su objeto. */
-function nombre(tipo: TipoDibujado) {
+function nombre(tipo: TipoDibujado): readonly Solido[] {
   const x = EMPIEZA[tipo] + 1.6;
   const letra = NOMBRE[tipo];
   return [
     {
       id: `nombre-${letra}`,
       pieza: `nombre-${letra}`,
-      forma: 'hoja' as const,
-      en: [x, 0, 5.4] as const,
-      giro: [90, 0, 0] as const,
+      forma: 'hoja',
+      en: [x, 0, 5.4],
+      giro: [90, 0, 0],
       hoja: {
         contorno: [
           [-1.3, 0],
@@ -291,52 +287,52 @@ function nombre(tipo: TipoDibujado) {
           [0.7, -2.6],
           [1.3, -1.9],
           [1.3, 0],
-        ] as const,
+        ],
         huecos: [rectangulo(-0.15, 0.15, -2.35, -2.05)],
-        impresos: [{ texto: letra, en: [0, -0.95] as const, cuerpo: 1.4, letra: 'codigo' as const }],
+        impresos: [{ texto: letra, en: [0, -0.95], cuerpo: 1.4, letra: 'codigo' }],
       },
-      material: 'papel' as const,
-      aparte: [-1, 0, 3] as const,
+      material: 'papel',
+      aparte: [-1, 0, 3],
       turno: 0.1,
     },
     {
       id: `hilo-de-${letra}`,
       pieza: `nombre-${letra}`,
-      forma: 'hilo' as const,
-      en: [x, 2.2, 5.4] as const,
-      hasta: [x, 0.45, 1.7] as const,
+      forma: 'hilo',
+      en: [x, 2.2, 5.4],
+      hasta: [x, 0.45, 1.7],
       radio: 0.05,
       arco: 0.4,
-      material: 'papel' as const,
+      material: 'papel',
       turno: 0.1,
     },
   ];
 }
 
-const tarjeta = (id: 'memcmp' | 'igual', texto: string, en: Punto, aparte: Punto) => ({
+const tarjeta = (id: 'memcmp' | 'igual', texto: string, en: V3, aparte: V3): Solido => ({
   id,
   pieza: id,
-  forma: 'hoja' as const,
+  forma: 'hoja',
   en,
-  giro: [90, 0, 0] as const,
+  giro: [90, 0, 0],
   hoja: {
     contorno: rectangulo(-2.8, 2.8, -2.4, 0),
-    impresos: [{ texto, en: [0, -1.2] as const, cuerpo: 1.1, letra: 'codigo' as const }],
+    impresos: [{ texto, en: [0, -1.2], cuerpo: 1.1, letra: 'codigo' }],
   },
-  material: 'carton' as const,
+  material: 'carton',
   aparte,
   turno: 0.95,
 });
 
-const hiloDe = (id: 'memcmp' | 'igual', numero: number, en: Punto, hasta: Punto) => ({
+const hiloDe = (id: 'memcmp' | 'igual', numero: number, en: V3, hasta: V3): Solido => ({
   id: `hilo-${id}-${String(numero)}`,
   pieza: id,
-  forma: 'hilo' as const,
+  forma: 'hilo',
   en,
   hasta,
   radio: 0.06,
   arco: 0.8,
-  material: 'papel' as const,
+  material: 'papel',
   turno: 0.95,
 });
 
@@ -359,11 +355,11 @@ function bytes({ negativo, relleno }: Estado) {
   };
 }
 
-export function montaje(estado: Estado) {
+export function montaje(estado: Estado): Montaje {
   const { particula, double } = bytes(estado);
   return {
     metros: 0.01,
-    pose: { mira: [0, 2, -1] as const, distancia: 62, grados: -22, altura: 34 },
+    pose: { mira: [0, 2, -1], distancia: 62, grados: -22, altura: 34 },
     solidos: [
       ...TIRA,
       ...objeto('particula', particula),

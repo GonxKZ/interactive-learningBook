@@ -9,7 +9,7 @@ struct particula {
 };
 
 // region: huella
-static uint32_t mezclar(uint32_t huella, const void *donde, size_t cuantos) {
+uint32_t mezclar(uint32_t huella, const void *donde, size_t cuantos) {
     const unsigned char *byte = donde;
     for (size_t i = 0; i < cuantos; i++) {
         huella = huella * 31u + byte[i];
@@ -17,14 +17,14 @@ static uint32_t mezclar(uint32_t huella, const void *donde, size_t cuantos) {
     return huella;
 }
 
-static uint32_t mezclar_real(uint32_t huella, double valor) {
+uint32_t mezclar_real(uint32_t huella, double valor) {
     if (valor == 0.0) {
         valor = 0.0;
     }
     return mezclar(huella, &valor, sizeof valor);
 }
 
-static uint32_t huella_de(const struct particula *p) {
+uint32_t huella_de(const struct particula *p) {
     uint32_t huella = mezclar(7u, &p->color, sizeof p->color);
     huella = mezclar_real(huella, p->x);
     return mezclar_real(huella, p->v);

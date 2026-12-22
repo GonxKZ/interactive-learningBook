@@ -13,5 +13,6 @@ int main(void) {
 
     printf("misma x: %d\n", despues.x == antes.x);
     printf("misma v: %d\n", despues.v == antes.v);
-    printf("mismos bytes: %d\n", memcmp(&despues, &antes, sizeof antes) == 0);
+    int diferencia = memcmp(&despues, &antes, sizeof antes);
+    printf("mismos bytes: %d\n", diferencia == 0);
 }

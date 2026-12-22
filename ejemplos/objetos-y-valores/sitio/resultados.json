@@ -1,16 +1,16 @@
 {
   "id": "objetos-y-valores/sitio",
-  "huella": "326d203cd470b4fa638609d283da2e9ea34baca293a538a7618d37c4d0d59626",
+  "huella": "cc7b487f282d731f117bddca327c5bc1fd9b2a00e9c92f6fbdaa4eadb3170a05",
   "huellas": {
     "manifiesto": "3ffd9b3498a9d28420168480ade360cb6ad2f40704a2eba7eaf33158a9e9ff7d",
     "archivos": [
       {
         "nombre": "sitio.cpp",
-        "huella": "e29cfc484df0bc7c264779f03b57ae8d27f33851be03cba428ca12a8eeab2e5f"
+        "huella": "e2c1c979566dfad8c2ceb719d261d16a7d1061ec16c7c39df15369345a89dfb0"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:51:15.279Z",
+  "ejecutado": "2026-12-22T05:53:21.566Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

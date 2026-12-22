@@ -1,16 +1,16 @@
 {
   "id": "objetos-y-valores/cuatro-bytes",
-  "huella": "d1713b8dbbe67af7b516eb96be86957746e2d67009a9d167293de66f9fe68f51",
+  "huella": "ba21a0e69fb0ffcea5dd825779455619c7c17973e955ab74c28acfabc31ffeb9",
   "huellas": {
     "manifiesto": "dd61367eefc76821b67148a7113cac4de5c7c8d7012e5e259f742aac7063e652",
     "archivos": [
       {
         "nombre": "cuatro.c",
-        "huella": "fb7889b828a8d10c21e12f3539444ceac0c22477e176188f9429bc67dd29a470"
+        "huella": "d1f451dd364b2b3957e65d8424a82fb26f68f15fc9e01bb1ca60e1f9d5c219e3"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:50:41.315Z",
+  "ejecutado": "2026-12-22T05:52:39.736Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

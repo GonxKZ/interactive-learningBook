@@ -1,16 +1,16 @@
 {
   "id": "objetos-y-valores/otro-nombre",
-  "huella": "ebaa9df79dc243ec8710ac3c5f6e16c2163936031276921cfecc13bce3805176",
+  "huella": "7faae02e3e193eb4d2f59aee968ae7c4edcaf55388b84ec8934912bfe57ef73e",
   "huellas": {
     "manifiesto": "22c5e002e1addfc5eb984ebb3420c8e74fae6761996ceddc7dee36e6b1aa6dcb",
     "archivos": [
       {
         "nombre": "otro-nombre.cpp",
-        "huella": "989cd900c9944d29d0a9a83b4d8a17fdfe72c2a1f2fc1424d7f3fed7c9c036b2"
+        "huella": "46c98298573dabe680a0e4a6fef0a538d9d7841abab6afb54938ca6dcb54358f"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:51:05.258Z",
+  "ejecutado": "2026-12-22T05:53:11.569Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

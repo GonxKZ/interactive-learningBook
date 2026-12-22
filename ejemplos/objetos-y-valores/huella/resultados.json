@@ -1,16 +1,16 @@
 {
   "id": "objetos-y-valores/huella",
-  "huella": "543cab730f9fe4630b264f7ffca838c5bbb269f76d71df384646db3301306656",
+  "huella": "cdb125300e6acc0a61435f22146bad65b827812ade3938ade280a6d5b3d79651",
   "huellas": {
     "manifiesto": "ee5ba1c47405ef34ae43d9ff6516481551fb81d8dee1149a82c58a0ab90656c8",
     "archivos": [
       {
         "nombre": "huella.c",
-        "huella": "c88f6779736c6be8f5b17411eedcd2a9d8eb0d6330b2c831b20c53923f3fd482"
+        "huella": "455ccc9f377621aa51bc0eca4d00bd93d7ed97ddc6ab90e53e0586cafdfe533a"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:50:44.471Z",
+  "ejecutado": "2026-12-22T05:52:42.754Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

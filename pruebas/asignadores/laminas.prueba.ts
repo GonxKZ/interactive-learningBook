@@ -99,10 +99,10 @@ describe('los slabs con colores', () => {
 describe('los cinco asignadores', () => {
   test('las cifras son las que dio el programa', () => {
     const lineas = (pasos[0]?.salida ?? '').split('\n').slice(2, 7);
-    const medidos = lineas.map((linea) => (linea.match(/\d+(?:\.\d+)?/gu) ?? []).slice(-5).map(Number));
+    const medidos = lineas.map((linea) => (linea.match(/\d+/gu) ?? []).slice(-4).map(Number));
     expect(medidos).toHaveLength(5);
     expect(
-      ASIGNADORES.map(({ vivo, dentro, fuera, ns }) => [vivo, dentro, fuera, vivo + dentro + fuera, ns]),
+      ASIGNADORES.map(({ vivo, dentro, fuera }) => [vivo, dentro, fuera, vivo + dentro + fuera]),
     ).toEqual(medidos);
   });
 

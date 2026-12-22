@@ -583,7 +583,7 @@ Lo que ellos proponían era una mezcla, el *reap*, una región que además deja 
 
 <Desarrolla tema="cinco-asignadores-una-secuencia" />
 
-Falta ponerlos juntos. Este programa se inventa una lista de 5724 pasos, cada uno una petición o una liberación, con seis tamaños de 24 a 500 bytes y con objetos que casi todos viven poco. Se la da sin cambiar nada a una arena, a un pool de casillas de 512 bytes, a unos slabs con una caché por tamaño, a un sistema buddy y al `malloc` de glibc, que aquí representa a las listas separadas por tamaños.
+Falta ponerlos juntos. Este programa se inventa una lista de 5724 pasos, cada uno una petición o una liberación, con seis tamaños de 24 a 500 bytes y con objetos que casi todos viven poco. Se la da sin cambiar nada a una arena, a un pool de casillas de 512 bytes, a unos slabs con una caché por tamaño, a un sistema buddy y al `malloc` de glibc, que aquí representa a las listas separadas por tamaños. Solo compara la memoria, porque el tiempo ya lo hemos medido con la cuadrícula.
 
 <Salida ejemplo="arenas-pools-y-slabs/cinco" paso="ejecutar" />
 
@@ -591,7 +591,7 @@ Las columnas son bytes, en el momento en que había más objetos vivos. `vivo` e
 
 La arena está aquí fuera de su terreno, a propósito. Como no puede liberar nada suelto y nadie la vacía, ocupa once veces lo que el programa necesita. El pool pierde por dentro lo que la arena pierde por fuera, porque mete 24 bytes en una casilla de 512. Los slabs pierden en cada objeto lo mismo que la arena, el redondeo a 16, y aparte lo que sobra en las páginas a medio llenar. El buddy redondea cada petición a una potencia de dos y pierde por los dos lados.
 
-El `malloc` de glibc se ha arreglado con nueve páginas, menos que ninguno. Al sistema le había pedido bastante más, porque de entrada toma 132 KiB de direcciones y los va estrenando según hacen falta. En tiempo van por delante la arena y el pool, que casi no tienen nada que decidir, y `malloc` y el buddy se quedan atrás. <Epi c="observacion">Los nanosegundos salen altos porque el portátil estaba en modo de ahorro, con el procesador a 1,4 GHz.</Epi> Con otra lista de peticiones el orden cambiaría, y por eso conviene mirarlo paso a paso y no solo en la foto final.
+El `malloc` de glibc se ha arreglado con nueve páginas, menos que ninguno. Al sistema le había pedido bastante más, porque de entrada toma 132 KiB de direcciones y los va estrenando según hacen falta. Con otra lista de peticiones el orden cambiaría, y por eso conviene mirarlo paso a paso y no solo en la foto final.
 
 <Lamina id="lam-cinco-asignadores-una-secuencia" />
 

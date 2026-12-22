@@ -5,7 +5,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
-#include <time.h>
 #include <unistd.h>
 
 // region: lista
@@ -272,25 +271,6 @@ static struct foto recorrer(const struct asignador *a) {
     return mayor;
 }
 
-static double cronometrar(const struct asignador *a) {
-    static void *p[NOMBRES];
-    double mejor = 1e18;
-    for (int vez = 0; vez < 400; vez++) {
-        a->empezar();
-        struct timespec x, y;
-        clock_gettime(CLOCK_THREAD_CPUTIME_ID, &x);
-        for (int i = 0; i < pasos; i++) {
-            int c = lista[i].cual;
-            if (lista[i].bytes == 0) a->liberar(p[c]);
-            else *(char *)(p[c] = a->pedir((size_t)lista[i].bytes)) = 1;
-        }
-        clock_gettime(CLOCK_THREAD_CPUTIME_ID, &y);
-        double ns = (y.tv_sec - x.tv_sec) * 1e9 + (y.tv_nsec - x.tv_nsec);
-        if (ns < mejor) mejor = ns;
-    }
-    return mejor / pasos;
-}
-
 int main(void) {
     static char para_printf[4096];
     setvbuf(stdout, para_printf, _IOFBF, sizeof para_printf);   // que printf no use el montón de glibc
@@ -298,11 +278,9 @@ int main(void) {
     terreno = mmap(nullptr, TERRENO, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (terreno == MAP_FAILED) return 1;
     preparar_lista();
-    printf("%d pasos\n%-16s %8s %8s %8s %8s %10s\n", pasos, "", "vivo", "dentro", "fuera", "ocupa",
-           "ns/paso");
+    printf("%d pasos\n%-16s %8s %8s %8s %8s\n", pasos, "", "vivo", "dentro", "fuera", "ocupa");
     for (int i = 0; i < 5; i++) {
         struct foto f = recorrer(&CINCO[i]);
-        printf("%-16s %8zu %8zu %8zu %8zu %10.1f\n", CINCO[i].nombre, f.vivo, f.dentro, f.fuera, f.ocupa,
-               cronometrar(&CINCO[i]));
+        printf("%-16s %8zu %8zu %8zu %8zu\n", CINCO[i].nombre, f.vivo, f.dentro, f.fuera, f.ocupa);
     }
 }

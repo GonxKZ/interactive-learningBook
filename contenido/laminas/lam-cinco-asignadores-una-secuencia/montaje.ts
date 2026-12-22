@@ -16,17 +16,15 @@ export interface Medida {
   readonly dentro: number;
   /** Bytes sin usar de las páginas que ya tienen marco. */
   readonly fuera: number;
-  /** Nanosegundos por paso. */
-  readonly ns: number;
 }
 
 /** La salida de `arenas-pools-y-slabs/cinco`. Una prueba comprueba que son los mismos números. */
 export const ASIGNADORES: readonly Medida[] = [
-  { id: 'arena', nombre: 'arena', vivo: 29_788, dentro: 1892, fuera: 300_096, ns: 7.8 },
-  { id: 'pool', nombre: 'pool', vivo: 29_788, dentro: 91_044, fuera: 6144, ns: 6.5 },
-  { id: 'slabs', nombre: 'slabs', vivo: 29_788, dentro: 1892, fuera: 13_376, ns: 9.0 },
-  { id: 'buddy', nombre: 'buddy', vivo: 29_788, dentro: 4228, fuera: 15_136, ns: 15.3 },
-  { id: 'malloc', nombre: 'malloc', vivo: 29_788, dentro: 2372, fuera: 4704, ns: 16.0 },
+  { id: 'arena', nombre: 'arena', vivo: 29_788, dentro: 1892, fuera: 300_096 },
+  { id: 'pool', nombre: 'pool', vivo: 29_788, dentro: 91_044, fuera: 6144 },
+  { id: 'slabs', nombre: 'slabs', vivo: 29_788, dentro: 1892, fuera: 13_376 },
+  { id: 'buddy', nombre: 'buddy', vivo: 29_788, dentro: 4228, fuera: 15_136 },
+  { id: 'malloc', nombre: 'malloc', vivo: 29_788, dentro: 2372, fuera: 4704 },
 ];
 
 export const PASOS = 5724;

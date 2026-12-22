@@ -68,7 +68,7 @@ const PALABRAS: Readonly<Record<string, Palabras>> = {
   },
 };
 
-function delAsignador({ id, vivo, dentro, fuera, ns }: (typeof ASIGNADORES)[number]): readonly Pieza[] {
+function delAsignador({ id, vivo, dentro, fuera }: (typeof ASIGNADORES)[number]): readonly Pieza[] {
   const palabras = PALABRAS[id];
   if (palabras === undefined) return [];
   const bytes = (cuantos: number): Pick<Pieza, 'cifras'> => ({
@@ -83,15 +83,7 @@ function delAsignador({ id, vivo, dentro, fuera, ns }: (typeof ASIGNADORES)[numb
       queEs: palabras.queEs,
       porQue: palabras.porQue,
       ...(palabras.termino === undefined ? {} : { termino: palabras.termino }),
-      cifras: [
-        { nombre: 'Ocupa', valor: `${cifra(vivo + dentro + fuera)} bytes`, categoria: 'observacion' },
-        {
-          nombre: 'Tarda',
-          valor: `${ns.toFixed(1).replace('.', ',')} ns por paso`,
-          categoria: 'observacion',
-          matiz: 'en un Ryzen 9 8945HS en modo de ahorro, a 1,4 GHz',
-        },
-      ],
+      cifras: [{ nombre: 'Ocupa', valor: `${cifra(vivo + dentro + fuera)} bytes`, categoria: 'observacion' }],
     },
     {
       id: `${id}/vivo`,
@@ -204,7 +196,7 @@ const lamina: Lamina = {
         {
           pieza: 'malloc',
           texto:
-            'Con listas por tamaños, cortes y uniones, `malloc` se queda en nueve páginas, 36\u202F864 bytes. En tiempo es de los más lentos.',
+            'Con listas por tamaños, cortes y uniones, `malloc` se queda en nueve páginas, 36\u202F864 bytes.',
         },
       ],
     },

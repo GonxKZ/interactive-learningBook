@@ -76,7 +76,7 @@ describe('un acceso, movimiento a movimiento', () => {
     const { textos } = hacer(inicio, ...veces(5, 'movimiento'));
     expect(textos).toEqual([
       'El núcleo pide `a[0][0]`, en la dirección `0x000`. Es el byte 0 de la línea 0, y esa línea solo puede estar en el conjunto 0.',
-      'En el conjunto 0 de la L1d no está la línea 0. Fallo obligatorio: es la primera vez que alguien pide esa línea.',
+      'En el conjunto 0 de la L1d no está la línea 0. Fallo obligatorio: esa línea no ha estado nunca aquí.',
       'En el conjunto 0 de la L1d está libre la vía 0, y ahí irá la línea.',
       'Llega de la memoria la línea 0 entera, 64 bytes, a la vía 0 de la L1d: de `a[0][0]` a `a[0][7]`.',
       'El núcleo recibe `a[0][0]`, que vale 0, y la suma llega a 0. Son 100 ciclos, porque el dato estaba en la memoria.',
@@ -184,6 +184,24 @@ describe('las escrituras', () => {
     expect(alFinal.carriles[0]?.cache.cuentas.escriturasEnMemoria).toBe(1);
   });
 
+  it('si la línea sale limpia, la frase dice quién tiene lo mismo', () => {
+    const olvidos = (configuracion: ConfiguracionDeMesa, ...acciones: readonly AccionDeMesa[]): string[] =>
+      hacer(motorDeCache.iniciar(configuracion), ...acciones).textos.filter((texto) =>
+        texto.includes('Basta con olvidarla'),
+      );
+    // La línea 0 baja escrita a la L2, vuelve limpia a la L1d y sale otra vez: la memoria sigue atrasada.
+    const L2: NivelDeAbajo = { ...NIVEL, nombre: 'L2', bytes: 1024, vias: 4, inclusion: 'inclusiva' };
+    const columnas: Programa = { tipo: 'sumar-matriz', orden: 'columnas', filas: 8, columnas: 8 };
+    const conL2 = mesa(columnas, { ...conCache({}, L2), latencias: [4, 14, 100] });
+    const escribir = { tipo: 'escribir', carril: 0, direccion: 0, valor: 77 } as const;
+    const frases = olvidos(conL2, escribir, ...veces(1, 'acceso'), ...veces(120, 'movimiento'));
+    expect(frases).toContain('La línea 0 sale de la L1d. Basta con olvidarla, porque la L2 tiene lo mismo.');
+    expect(frases.join(' ')).not.toContain('la memoria');
+    expect(new Set(olvidos(mesa(columnas), ...veces(60, 'movimiento')))).toContain(
+      'La línea 0 sale de la L1d. Basta con olvidarla, porque la memoria tiene lo mismo.',
+    );
+  });
+
   it('con escritura directa llegan a la memoria en el acto', () => {
     const inicio = motorDeCache.iniciar(mesa(ACUMULAR, conCache({ escritura: 'inmediata' })));
     const { estado, textos } = hacer(inicio, ...veces(3, 'acceso'));
@@ -204,6 +222,38 @@ describe('las escrituras', () => {
     ]);
     expect(valorDe(estado, 'memoria/linea-0/dato-1')).toBe('70');
     expect(valorDe(estado, 'nivel-1')).toBe('0 de 4 líneas');
+  });
+});
+
+describe('por qué falla cada acceso', () => {
+  /** Los porqués que se leen al pedir unas líneas, en una caché de cuatro líneas sin conjuntos. */
+  const porques = (reemplazo: Nivel['reemplazo'], ...lineas: readonly number[]): readonly string[] => {
+    const programa: Programa = {
+      tipo: 'leer-estos',
+      elementos: 5 * 16,
+      indices: lineas.map((linea) => linea * 16),
+    };
+    const inicio = motorDeCache.iniciar(mesa(programa, conCache({ vias: 4, reemplazo })));
+    return hacer(inicio, ...veces(6 * lineas.length, 'movimiento')).textos.flatMap(
+      (texto) => /Fallo .*$/u.exec(texto) ?? [],
+    );
+  };
+
+  it('sin LRU, un conflicto puede ser culpa de a quién se echa y no de los conjuntos', () => {
+    expect(porques('fifo', 0, 1, 2, 3, 0, 4, 0).at(-1)).toBe(
+      'Fallo de conflicto: estuvo aquí y salió antes de tiempo. En una caché sin conjuntos que echara siempre la que lleva más tiempo sin usarse, seguiría dentro.',
+    );
+    expect(porques('lru', 0, 1, 2, 3, 0, 4, 0)).toHaveLength(5);
+  });
+
+  it('la falta de sitio se explica con la caché que se usa para comparar', () => {
+    const seguidas = [0, 1, 2, 3, 4, 0];
+    expect(porques('lru', ...seguidas).at(-1)).toBe(
+      'Fallo de capacidad: estuvo aquí, pero desde entonces han pasado más líneas de las que caben, y habría salido aunque pudiera ponerse en cualquier hueco.',
+    );
+    expect(porques('fifo', ...seguidas).at(-1)).toBe(
+      'Fallo de capacidad: estuvo aquí, pero desde entonces han pasado más líneas de las que caben. También habría salido de una caché sin conjuntos que echara siempre la que lleva más tiempo sin usarse.',
+    );
   });
 });
 
@@ -268,6 +318,23 @@ describe('las peticiones del lector', () => {
     const { estado, textos } = hacer(inicio, accion);
     expect(estado).toBe(inicio);
     expect(textos).toEqual([texto]);
+  });
+
+  it('no guardan en un `int` un número que no cabe en sus 4 bytes', () => {
+    const conInt = motorDeCache.iniciar(
+      mesa({ tipo: 'sumar-uno-de-cada', elementos: 16, cada: 1 }, { ritmo: 'acceso' }),
+    );
+    const [menor, mayor] = [-(2 ** 31), 2 ** 31 - 1];
+    for (const valor of [menor - 1, mayor + 1]) {
+      const { estado, textos } = hacer(conInt, escribir(0, valor));
+      expect(estado).toBe(conInt);
+      expect(textos).toEqual([
+        'En 4 bytes no cabe ese número: van de −2\u202F147\u202F483\u202F648 a 2\u202F147\u202F483\u202F647.',
+      ]);
+    }
+    for (const valor of [menor, mayor]) {
+      expect(hacer(conInt, escribir(0, valor)).estado.carriles[0]?.escrito[0]).toBe(valor);
+    }
   });
 
   it('no cambian un puntero, que llevaría al programa donde no debe', () => {

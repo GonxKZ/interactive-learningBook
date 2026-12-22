@@ -30,6 +30,7 @@ import { copiaDe, datosPorLinea } from './datos.ts';
 import type { Viaje } from './datos.ts';
 import { prepararPrograma } from './programas.ts';
 import type { ProgramaPreparado } from './programas.ts';
+import { DREPPER } from './publicado.ts';
 import {
   NOMBRE_DE_MARCA,
   cifrasDe,
@@ -347,6 +348,16 @@ const POLITICA: Readonly<Record<Nivel['reemplazo'], string>> = {
   azar: 'Si está lleno, la línea que sale se elige por sorteo.',
 };
 
+/** Lo que se tarda en contestar. Si no es un número publicado, se dice que es de ejemplo. */
+function loQueTarda(ciclos: number, publicado: number | undefined): Cifra {
+  const cifra = { nombre: 'Lo que tarda en contestar', valor: contar(ciclos, 'ciclo') };
+  return ciclos === publicado
+    ? { ...cifra, categoria: 'observacion', matiz: 'En un Pentium M, según Intel' }
+    : { ...cifra, categoria: 'ilustracion', matiz: 'De ejemplo' };
+}
+
+const PUBLICADO_DE_CADA_NIVEL: readonly number[] = [DREPPER.latencias.l1, DREPPER.latencias.l2];
+
 function elNivel(vista: Vista, indice: number): PiezaViva | null {
   const { prefijo, padre, configurado, carril, latencias } = vista;
   const nivel = configurado.cache.niveles[indice];
@@ -363,12 +374,7 @@ function elNivel(vista: Vista, indice: number): PiezaViva | null {
   const cifras: Cifra[] = [
     { nombre: 'Consultas', valor: numeroEscrito(consultas), categoria: 'ilustracion' },
     { nombre: 'Fallos', valor: numeroEscrito(fallos), categoria: 'ilustracion' },
-    {
-      nombre: 'Lo que tarda en contestar',
-      valor: contar(latencias[indice] ?? 0, 'ciclo'),
-      categoria: 'observacion',
-      matiz: 'En Zen 4',
-    },
+    loQueTarda(latencias[indice] ?? 0, PUBLICADO_DE_CADA_NIVEL[indice]),
   ];
   return {
     id,
@@ -484,6 +490,10 @@ function laCopia(vista: Vista, indice: number, linea: number, dato: number | nul
     };
   }
   const datos = datosDeLaLinea(configurado, linea);
+  const vieja = celdas.some((celda, posicion) => {
+    const valor = valores[posicion] ?? null;
+    return valor !== null && valor !== enLaMemoria(vista, celda);
+  });
   return {
     id,
     padre:
@@ -504,10 +514,9 @@ function laCopia(vista: Vista, indice: number, linea: number, dato: number | nul
             {
               tipo: 'copia',
               hacia: `${prefijo}memoria/linea-${linea}`,
-              explicacion:
-                (sitio?.sucia ?? viaje?.sentido === 'baja')
-                  ? 'Se copió de ahí, y desde entonces se ha escrito en ella.'
-                  : 'Tiene lo mismo que la original.',
+              explicacion: vieja
+                ? 'Se copió de ahí, y desde entonces el programa ha escrito valores que ahí no han llegado.'
+                : 'Tiene lo mismo que la original.',
             },
           ],
   };
@@ -618,12 +627,7 @@ function laMemoria(vista: Vista, linea: number | null, dato: number | null): Pie
       valor: `${contar(lineas.length, 'línea')} con datos del programa`,
       explicacion: `Aquí están todos los datos. La caché la ve partida en líneas de ${bytesPorLinea} bytes, y nunca trae menos de una.`,
       cifras: [
-        {
-          nombre: 'Lo que tarda en contestar',
-          valor: contar(latencias.at(-1) ?? 0, 'ciclo'),
-          categoria: 'observacion',
-          matiz: 'En un Pentium M, según Intel',
-        },
+        loQueTarda(latencias.at(-1) ?? 0, DREPPER.latencias.memoria),
         {
           nombre: 'Líneas que ha entregado',
           valor: numeroEscrito(carril.cache.cuentas.lineasDeMemoria),
@@ -710,8 +714,11 @@ function laGemela(vista: Vista, resto: string): PiezaViva | null {
       padre,
       nombre: 'La misma caché sin conjuntos',
       valor: `${dentro.length} de ${contar(lineasDe(nivel), 'línea')}`,
-      explicacion:
-        'Recibe las mismas peticiones y le caben las mismas líneas, pero cada una puede ir a cualquier hueco. Si aquí habría sido un acierto y en la de verdad es un fallo, la culpa es del reparto en conjuntos.',
+      explicacion: `Recibe las mismas peticiones y le caben las mismas líneas, pero cada una puede ir a cualquier hueco, y sale siempre la que lleva más tiempo sin usarse. Si aquí habría sido un acierto y en la de verdad es un fallo, la culpa es ${
+        nivel.reemplazo === 'lru'
+          ? 'del reparto en conjuntos'
+          : 'del reparto en conjuntos o de cómo se elige la que sale'
+      }.`,
       partes: dentro.map((linea) => `${id}/linea-${linea}`),
       relaciones: [
         {

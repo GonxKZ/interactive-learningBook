@@ -138,6 +138,44 @@ describe('lo que se puede señalar', () => {
     ]);
   });
 
+  it('una copia dice si la memoria sigue atrasada, aunque haya vuelto limpia de la L2', () => {
+    const cuatro: Nivel = { ...L1, bytes: 256, vias: 2 };
+    const debajo: NivelDeAbajo = { ...cuatro, nombre: 'L2', bytes: 1024, vias: 4, inclusion: 'inclusiva' };
+    const deOcho: Programa = { ...MATRIZ, filas: 8 };
+    const vuelta = hacer(
+      iniciar(deOcho, [cuatro, debajo]),
+      { tipo: 'escribir', carril: 0, direccion: 0, valor: 77 },
+      // Acaba la escritura, baja la primera columna y vuelve a por la línea 0.
+      ...pasos(10, 'acceso'),
+    );
+    const deLaCopia = (linea: number): string | undefined =>
+      examinar(vuelta, `nivel-1/copia-${linea}`)?.relaciones[0]?.explicacion;
+    expect(deLaCopia(0)).toBe(
+      'Se copió de ahí, y desde entonces el programa ha escrito valores que ahí no han llegado.',
+    );
+    expect(deLaCopia(6)).toBe('Tiene lo mismo que la original.');
+  });
+
+  it.each([
+    { latencias: [3, 240] as const, matiz: 'En un Pentium M, según Intel', categoria: 'observacion' },
+    { latencias: [4, 100] as const, matiz: 'De ejemplo', categoria: 'ilustracion' },
+  ])('con $latencias ciclos, dice de dónde sale el número', ({ latencias, matiz, categoria }) => {
+    const { configuracion } = iniciar(MATRIZ);
+    const inicio = motorDeCache.iniciar({ ...configuracion, latencias });
+    for (const pieza of ['nivel-1', 'memoria']) {
+      expect(examinar(inicio, pieza)?.cifras).toContainEqual(
+        expect.objectContaining({ nombre: 'Lo que tarda en contestar', matiz, categoria }),
+      );
+    }
+  });
+
+  it('la caché sin conjuntos culpa también al reemplazo si no es LRU', () => {
+    const culpa = (reemplazo: Nivel['reemplazo']): string | undefined =>
+      examinar(iniciar(MATRIZ, [{ ...L1, reemplazo }]), 'gemela')?.explicacion;
+    expect(culpa('lru')).toMatch(/la culpa es del reparto en conjuntos\.$/u);
+    expect(culpa('fifo')).toMatch(/la culpa es del reparto en conjuntos o de cómo se elige la que sale\.$/u);
+  });
+
   it('la caché sin conjuntos ordena sus líneas por la última vez que se usaron', () => {
     expect(examinar(estado, 'gemela')?.partes).toEqual(['gemela/linea-2', 'gemela/linea-1']);
     expect(valores(estado, 'gemela/linea-2', 'gemela/linea-1')).toEqual([

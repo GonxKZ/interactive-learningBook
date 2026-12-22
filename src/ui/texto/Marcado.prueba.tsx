@@ -29,6 +29,14 @@ describe('texto con marcas', () => {
     );
   });
 
+  it('un nombre con guion no se parte, salvo en el código', () => {
+    const entero = (nombre: string) => `<span class="sin-partir">${nombre}</span>`;
+    expect(renderToStaticMarkup(<Marcado texto="en x86-64, *RISC-V*, [[utf-8|UTF-8]] y `gcc -O2`" />)).toBe(
+      `en ${entero('x86-64')}, <em>${entero('RISC-V')}</em>, ` +
+        `<a href="/glosario/utf-8/" data-elemento="termino:utf-8">${entero('UTF-8')}</a> y <code>gcc -O2</code>`,
+    );
+  });
+
   it('lo que parece HTML se lee como texto', () => {
     expect(renderToStaticMarkup(<Marcado texto="`vector<int>` & <b>" />)).toBe(
       '<code>vector&lt;int&gt;</code> &amp; &lt;b&gt;',

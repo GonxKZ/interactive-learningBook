@@ -243,6 +243,11 @@
     font-style: normal;
   }
 
+  /* Un nombre con guion, como «x86-64». Lo envuelven los capítulos y `Marcado`, así que va con lo común. */
+  .sin-partir {
+    white-space: nowrap;
+  }
+
   /* En papel, siempre el tema claro: tinta oscura sobre blanco, elija el lector lo que elija en pantalla. */
   @media print {
     :root,

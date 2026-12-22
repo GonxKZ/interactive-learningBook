@@ -13,6 +13,7 @@ import { construir } from '../construccion/construir.ts';
 
 const RAIZ = new URL('../../', import.meta.url);
 const CAPITULO = '/libro/procesos/';
+const CON_NOMBRES = 'Un procesador x86-64 lee UTF-8, igual que uno RISC-V o un Cortex-M4. '.repeat(8).trim();
 const ANCHOS = [320, 390, 768, 1024, 1440, 1920] as const;
 
 // Construir el sitio tarda unos segundos: una vez, y las pruebas en fila.
@@ -22,7 +23,7 @@ test.beforeAll(async () => {
   test.setTimeout(180_000);
   const { bien, avisos } = await construir('lectura', {
     'v2/procesos.mdx': await readFile(new URL('pruebas/pagina/v2/procesos.mdx', RAIZ), 'utf8'),
-    'v2/hilos.mdx': 'Un proceso puede tener varios hilos.',
+    'v2/hilos.mdx': `Un proceso puede tener varios hilos.\n\n${CON_NOMBRES}\n\n| Con guion |\n|---|\n| ${CON_NOMBRES} |`,
   });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(fileURLToPath(new URL('.cache/construccion/lectura/dist/', RAIZ)));
@@ -55,6 +56,30 @@ test('sin JavaScript se lee, se navega y no queda ningún botón que no haga nad
   await expect(pagina).toHaveURL(/\/volumenes\/2\/$/u);
   await expect(pagina.getByRole('link', { name: 'Un programa en marcha' })).toBeVisible();
   await contexto.close();
+});
+
+test('un nombre con guion no queda partido entre dos líneas, y se busca y se copia con su guion', async ({
+  page,
+}) => {
+  const partidos = () =>
+    page
+      .locator('.sin-partir')
+      .evaluateAll((nombres) => nombres.filter((nombre) => nombre.getClientRects().length > 1).length);
+  let seHabrianPartido = 0;
+  for (const ancho of ANCHOS) {
+    await abrir(page, ancho, '/libro/hilos/');
+    await expect(page.locator('.sin-partir')).toHaveCount(64);
+    expect(await partidos(), `a ${ancho} px`).toBe(0);
+    expect(await seDesborda(page), `a ${ancho} px`).toBe(false);
+    await page.addStyleTag({ content: '.sin-partir { white-space: normal !important }' });
+    seHabrianPartido += await partidos();
+  }
+  // Si no se partiera ninguno sin la regla, lo de arriba no probaría nada.
+  expect(seHabrianPartido).toBeGreaterThan(0);
+
+  // Lo que hace Ctrl+F, y lo que se llevaría quien copiase lo encontrado.
+  expect(await page.evaluate<unknown>("window.find('procesador x86-64 lee')")).toBe(true);
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe('procesador x86-64 lee');
 });
 
 test('el tema elegido se recuerda y se pone antes de pintar', async ({ page }) => {

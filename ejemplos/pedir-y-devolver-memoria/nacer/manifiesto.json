@@ -17,5 +17,24 @@
       }
     }
   ],
-  "determinista": true
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -g -O0 nacer.c -o nacer",
+    "programa": "./nacer",
+    "comentarios": [
+      {
+        "en": "struct particula *p = malloc(sizeof *p);",
+        "texto": "El trozo va a aparecer fuera de la pila. Lo que traiga dentro no vale nada todavía."
+      },
+      {
+        "en": "return p;",
+        "texto": "Al volver desaparece el marco de `nacer`, con su variable `p`. El trozo se queda donde está, y su dirección pasa a quien llamó."
+      },
+      {
+        "en": "free(p);",
+        "texto": "Después de esta línea el trozo estará liberado, y `p` seguirá guardando su dirección."
+      }
+    ]
+  }
 }

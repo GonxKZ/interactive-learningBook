@@ -1,0 +1,29 @@
+{
+  "id": "leer-un-programa/cuantas",
+  "huella": "061248cecebbd05039dd39eb02c1cffefc1b488cada9b7f5b841135c3d2b7609",
+  "huellas": {
+    "manifiesto": "289156834eb944027d923b235e7b7752905321b11976e0ace840245c8781b1c3",
+    "archivos": [
+      {
+        "nombre": "cuantas.c",
+        "huella": "e2fdf677b6b74543515643e0d8efeedb0fc74f828f03f57798f1f30cd6cde69f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:49:41.438Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 cuantas.c -o cuantas && ./cuantas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".2.....11.\n",
+      "errores": ""
+    }
+  ]
+}

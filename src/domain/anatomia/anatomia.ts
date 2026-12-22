@@ -53,6 +53,23 @@ export interface Familia {
   readonly seDistinguenPor: string;
 }
 
+/** «64 conjuntos», «320 entradas»: cuántas cosas iguales y cómo se llaman, en plural. */
+export interface Cuantos {
+  readonly cuantos: number;
+  readonly de: string;
+}
+
+/** Un sitio en algo que se mide: un bit, un byte, o una dirección escrita en hexadecimal. */
+export type Lugar = number | `0x${string}`;
+
+/** El trozo que ocupa una pieza de algo que se mide. Los dos extremos están dentro. */
+export interface Tramo {
+  /** Qué se mide: «bits de la dirección», «direcciones del proceso». Las piezas que lo comparten van en la misma regla. */
+  readonly regla: string;
+  readonly desde: Lugar;
+  readonly hasta: Lugar;
+}
+
 export interface Pieza extends FichaDePieza {
   readonly categoria: CategoriaEpistemica;
   /** Qué es, en una frase que entienda quien nunca ha oído el nombre. */
@@ -64,6 +81,13 @@ export interface Pieza extends FichaDePieza {
   /** Todo lo demás que merece la pena saber, párrafo a párrafo. */
   readonly detalle?: readonly string[];
   readonly familia?: Familia;
+  /**
+   * Lo que cabe en ella, de fuera adentro: 64 conjuntos, de 8 vías, de 64 bytes. El dibujo enseña las que
+   * son de verdad, una por una si hace falta.
+   */
+  readonly cabida?: readonly [Cuantos, ...Cuantos[]];
+  /** Qué trozo ocupa de lo que la contiene: los bits 6 a 11, o de una dirección a otra. Se dibuja a escala. */
+  readonly ocupa?: Tramo;
 }
 
 export interface PasoDeRecorrido {
@@ -102,42 +126,12 @@ export interface IndiceDeAnatomia {
   /** Piezas que la contienen, de la más cercana a la más externa. */
   readonly ancestros: (id: IdPieza) => readonly Pieza[];
   readonly vinculos: (id: IdPieza) => readonly Vinculo[];
-  /**
-   * Qué deja de funcionar si se quitan estas piezas: sus partes, lo que no puede prescindir de ellas y, en
-   * cadena, lo que no puede prescindir de esto último. Es la respuesta a «¿y si no existiera?». Varias a
-   * la vez no es lo mismo que una tras otra: un grupo de cinco réplicas aguanta cualquier caída, pero no tres.
-   */
-  readonly sin: (...quitadas: readonly IdPieza[]) => ReadonlySet<IdPieza>;
-}
-
-/** Piezas de las que otra depende juntas: cae cuando quedan en pie menos de `minimo`. */
-interface Apoyo {
-  readonly dependiente: IdPieza;
-  readonly minimo: number;
-  miembros: number;
 }
 
 function anotar<C, V>(mapa: Map<C, V[]>, clave: C, valor: V): void {
   const lista = mapa.get(clave);
   if (lista === undefined) mapa.set(clave, [valor]);
   else lista.push(valor);
-}
-
-/** Para cada pieza, los apoyos en los que participa. */
-function apoyosPorPieza(relaciones: readonly Relacion[]): ReadonlyMap<IdPieza, readonly Apoyo[]> {
-  const compartidos = new Map<string, Apoyo>();
-  const apoyos = new Map<IdPieza, Apoyo[]>();
-  for (const { tipo, desde, hacia, enLamina, quorum } of relaciones) {
-    const fuera = enLamina !== undefined;
-    if (tipo !== 'necesita' || (fuera && quorum === undefined)) continue;
-    const clave = JSON.stringify(quorum === undefined ? [desde, null, hacia] : [desde, quorum.grupo]);
-    const apoyo = compartidos.get(clave) ?? { dependiente: desde, minimo: quorum?.minimo ?? 1, miembros: 0 };
-    apoyo.miembros += 1;
-    compartidos.set(clave, apoyo);
-    // Lo que está en otra lámina no se puede quitar desde esta: siempre sigue en pie.
-    if (!fuera) anotar(apoyos, hacia, apoyo);
-  }
-  return apoyos;
 }
 
 export function indexarAnatomia(anatomia: Anatomia): IndiceDeAnatomia {
@@ -152,7 +146,6 @@ export function indexarAnatomia(anatomia: Anatomia): IndiceDeAnatomia {
       anotar(vinculos, hacia, { relacion, otra: desde, lamina: null, sentido: 'llega' });
     }
   }
-  const apoyos = apoyosPorPieza(anatomia.relaciones);
 
   return {
     pieza: (id) => piezas.get(id) ?? null,
@@ -166,21 +159,6 @@ export function indexarAnatomia(anatomia: Anatomia): IndiceDeAnatomia {
         actual = piezas.get(actual.padre ?? '');
       }
       return [...camino];
-    },
-    sin: (...quitadas) => {
-      const caidas = new Set<IdPieza>(quitadas);
-      const perdidos = new Map<Apoyo, number>();
-      // Un conjunto que crece mientras se recorre: cada pieza caída se visita una sola vez.
-      for (const caida of caidas) {
-        for (const parte of hijas.get(caida) ?? []) caidas.add(parte.id);
-        for (const apoyo of apoyos.get(caida) ?? []) {
-          const faltan = (perdidos.get(apoyo) ?? 0) + 1;
-          perdidos.set(apoyo, faltan);
-          if (apoyo.miembros - faltan < apoyo.minimo) caidas.add(apoyo.dependiente);
-        }
-      }
-      for (const quitada of quitadas) caidas.delete(quitada);
-      return caidas;
     },
   };
 }

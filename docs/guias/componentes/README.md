@@ -202,6 +202,14 @@ Con `id`, la tabla se toca. Cada fila, y las celdas que tengan algo propio que c
 
 ```mdx
 <Comparativa id="tab-tres-maneras-de-entrar" titulo="Las tres maneras de entrar en el núcleo">
+
+| | Quién la provoca | Cuándo llega | Después |
+|---|---|---|---|
+| **Llamada al sistema** | El programa, a propósito | Al ejecutar `syscall` o `ecall` | Sigue en la instrucción siguiente, con una respuesta |
+| **Excepción** | Una instrucción del programa que el procesador no puede acabar | Al ejecutar esa instrucción | Si el núcleo lo arregla, se repite la instrucción. Si no, el programa suele morir |
+| **Interrupción** | Un dispositivo o el reloj | Entre dos instrucciones cualesquiera | Sigue donde estaba, sin enterarse |
+
+</Comparativa>
 ```
 
 ## Para aprender haciendo

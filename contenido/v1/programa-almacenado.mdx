@@ -449,7 +449,7 @@ El bucle principal hace siempre lo mismo. Lee `memoria[contador]`, avanza el con
 
 Los números son los del instrumento, 43 órdenes y 31 datos, y en la celda 0 ha quedado 0x1F, LOAD 15.
 
-Acabas de escribir una máquina de programa almacenado dentro de otra. Para tu procesador, el array `memoria` son datos. Para el `switch`, la mitad son órdenes. Los intérpretes de muchos lenguajes tienen por dentro un bucle como este (<C id="interprete">El intérprete</C>).
+Acabas de escribir una máquina de programa almacenado dentro de otra. Para tu procesador, el array `memoria` son datos. Para el `switch`, la mitad son órdenes. Los intérpretes de muchos lenguajes tienen por dentro un bucle como este (<C id="interprete">Un intérprete que recorre el árbol</C>).
 
 Es fácil olvidar el `& 255` de la suma. En C la cuenta se hace con `int`, que tiene más de ocho cifras, y el acumulador podría valer 256, un número que en la máquina no existe. Con ese valor, JZ no saltaría.
 

@@ -1,0 +1,46 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/sin-sitio",
+  "titulo": "Una partícula que no llega a la memoria",
+  "archivos": [
+    "pasos.c",
+    "registro.c",
+    "mirada.c",
+    "resto.c"
+  ],
+  "pasos": [
+    {
+      "id": "o2",
+      "titulo": "Compilar con -O2 y desensamblar",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -fno-stack-protector -c pasos.c && objdump -d -j .text -M intel --no-show-raw-insn --no-addresses --disassemble=tres_pasos pasos.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mov    eax,0x9"
+        }
+      }
+    },
+    {
+      "id": "registro",
+      "titulo": "Una variable en un registro",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -fno-stack-protector -c registro.c && objdump -d -j .text -M intel --no-show-raw-insn --no-addresses --disassemble=siguiente registro.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cmp    eax,0x64"
+        }
+      }
+    },
+    {
+      "id": "mirada",
+      "titulo": "Lo mismo cuando alguien la mira",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -fno-stack-protector mirada.c resto.c -o mirada && objdump -d -j .text -M intel --no-show-raw-insn --no-addresses --disassemble=tres_pasos mirada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "<mirar>"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

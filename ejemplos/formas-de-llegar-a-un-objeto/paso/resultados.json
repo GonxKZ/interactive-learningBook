@@ -1,0 +1,29 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/paso",
+  "huella": "93410185aa470a32f4d1a2cc51ad53140e6956f92995416d76be3ee672a81d8e",
+  "huellas": {
+    "manifiesto": "68cdce4453d703b8a95cd051802cb2cb1377498fbf867cac1dddbddea1e303a1",
+    "archivos": [
+      {
+        "nombre": "paso.c",
+        "huella": "349074da7666d7e2acdbd08623c36835669d3325874429a6bfcf8a296b9e16b1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T08:03:52.942Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra paso.c -o paso && ./paso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p + 1 está 8 bytes más allá\nbyte + 1, 1\nnumero + 1, 1\n",
+      "errores": ""
+    }
+  ]
+}

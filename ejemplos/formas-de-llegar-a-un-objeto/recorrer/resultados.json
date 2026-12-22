@@ -1,0 +1,29 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/recorrer",
+  "huella": "7117dfc2fcb7dbe5b3f8144f0c903bf311a7e0fd4ae44be56d64172d9b4012c8",
+  "huellas": {
+    "manifiesto": "1a562b796167b2145e660e49c6c9509f0d78b89cd2e940a4a50f3ec3a38e3a0b",
+    "archivos": [
+      {
+        "nombre": "recorrer.c",
+        "huella": "7ae394b9c127dc0c3f411192ec71603a5951babeb94b5d2761f7ceaab8f54411"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T08:03:53.861Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra recorrer.c -o recorrer && ./recorrer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la 2 está quieta en 20\n",
+      "errores": ""
+    }
+  ]
+}

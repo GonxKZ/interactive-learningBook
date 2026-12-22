@@ -1,0 +1,14 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/paso",
+  "titulo": "Cuánto avanza al sumarle 1",
+  "archivos": ["paso.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra paso.c -o paso && ./paso",
+      "espera": {"clase": "exito", "salida": {"contiene": "p + 1 está 8 bytes más allá"}}
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,19 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/hash",
+  "titulo": "Partículas iguales que no caben en un conjunto",
+  "archivos": [
+    "hash.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "python3 hash.py",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    }
+  ],
+  "determinista": true
+}

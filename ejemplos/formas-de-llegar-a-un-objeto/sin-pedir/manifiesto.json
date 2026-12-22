@@ -1,0 +1,26 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/sin-pedir",
+  "titulo": "Quién pide memoria y quién no",
+  "archivos": ["pedir.cpp", "pedir.rs"],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "C++ sin optimizar",
+      "orden": "g++ -std=c++23 -Wall -Wextra pedir.cpp -o pedir && ./pedir",
+      "espera": {"clase": "exito", "salida": {"patron": "^un int\\nuna Particula\\nnew Particula\\n  piden 8 bytes$"}}
+    },
+    {
+      "id": "cpp-o2",
+      "titulo": "C++ con -O2",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 pedir.cpp -o pedir && ./pedir",
+      "espera": {"clase": "exito", "salida": {"patron": "^un int\\nuna Particula\\nnew Particula$"}}
+    },
+    {
+      "id": "rust",
+      "titulo": "Rust",
+      "orden": "rustc --edition 2024 pedir.rs && ./pedir",
+      "espera": {"clase": "exito", "salida": {"contiene": "con let:      0"}}
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/mil",
+  "huella": "c05e9f3c1f841d440cb16d486e866777627b307003bb099fbcbf0c337b4a43d5",
+  "huellas": {
+    "manifiesto": "c71de6c5c0378d30ec54abcdfb82138dc86f8924ca7c63aecc40b3f42ec39b31",
+    "archivos": [
+      {
+        "nombre": "mil.c",
+        "huella": "7290f710b05613954ab03ff6436acfab0034942202ecc494f19f68864dc98b9e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T08:03:51.983Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra mil.c -o mil && ./mil",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "crece a 8\ncrece a 16\ncrece a 32\ncrece a 64\ncrece a 128\ncrece a 256\ncrece a 512\ncrece a 1024\nsiguen valiendo 488 direcciones de 1000\n",
+      "errores": ""
+    }
+  ]
+}

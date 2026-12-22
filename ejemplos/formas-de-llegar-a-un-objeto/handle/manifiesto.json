@@ -1,0 +1,14 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/handle",
+  "titulo": "Un handle con lugar y generación",
+  "archivos": ["handle.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra handle.c -o handle && ./handle",
+      "espera": {"clase": "exito", "salida": {"contiene": "vieja (lugar 0, generación 0): no está"}}
+    }
+  ],
+  "determinista": true
+}

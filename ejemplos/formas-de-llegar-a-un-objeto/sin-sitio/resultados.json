@@ -1,0 +1,58 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/sin-sitio",
+  "huella": "151be6dccd986efdbe909372cf67f8dfab61c70295cad541f0b29138961a3204",
+  "huellas": {
+    "manifiesto": "9b98c1c90753bf01513011b08b7ce06d3824081617c719868f14880d08bd2ed4",
+    "archivos": [
+      {
+        "nombre": "pasos.c",
+        "huella": "476a6865935c4dec7bf9ee3510750dc00064b34caec97fbdfb12cd0169065309"
+      },
+      {
+        "nombre": "registro.c",
+        "huella": "11c2757e760a2a3a53f71e6417b80e5e2a0776be6a5026f880340035da4cdb43"
+      },
+      {
+        "nombre": "mirada.c",
+        "huella": "3e9ed34d9fbf6637088209283275cf213cd613343b141bd48edbb87b64438031"
+      },
+      {
+        "nombre": "resto.c",
+        "huella": "1e0caf1bf057a7f5a861d29913a01dd9f3eae8bc10326c8d2e4db75c46c38f6a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T08:03:57.256Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "o2",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -fno-stack-protector -c pasos.c && objdump -d -j .text -M intel --no-show-raw-insn --no-addresses --disassemble=tres_pasos pasos.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\npasos.o:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n<tres_pasos>:\n\tmov    eax,0x9\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "registro",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -fno-stack-protector -c registro.c && objdump -d -j .text -M intel --no-show-raw-insn --no-addresses --disassemble=siguiente registro.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nregistro.o:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n<siguiente>:\n\tlea    eax,[rdi+rsi*1]\n\txor    edx,edx\n\tcmp    eax,0x64\n\tcmovge eax,edx\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "mirada",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -fno-stack-protector mirada.c resto.c -o mirada && objdump -d -j .text -M intel --no-show-raw-insn --no-addresses --disassemble=tres_pasos mirada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nmirada:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n<tres_pasos>:\n\tsub    rsp,0x18\n\tmov    rax,QWORD PTR [rip+0xead]        # <_IO_stdin_used+0x8>\n\tlea    rdi,[rsp+0x8]\n\tmov    QWORD PTR [rsp+0x8],rax\n\tcall   <mirar>\n\tmov    eax,DWORD PTR [rsp+0x8]\n\tadd    rsp,0x18\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/indice",
+  "huella": "f2ebf3034193924542fe0663b92cc6942d65bc7f7ca4f7e3394e38bbcd949bd2",
+  "huellas": {
+    "manifiesto": "ee4c280f2ef778f2d74faf9f02bb1b4b580df520e3379e6bfb4ed17697259083",
+    "archivos": [
+      {
+        "nombre": "indice.c",
+        "huella": "592a11eb837cf19045d24f26f45b904505d2bd7c84bcc7eafd9a14a041434474"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T08:03:51.445Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra indice.c -o indice && ./indice",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "d va a 3\nb va a 3\nc va a 3\ne va a 0\n",
+      "errores": ""
+    }
+  ]
+}

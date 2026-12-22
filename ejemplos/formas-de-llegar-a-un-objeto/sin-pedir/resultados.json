@@ -1,0 +1,50 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/sin-pedir",
+  "huella": "baa309a96a9dc5ddd51ee33a78f8e4e403f16da008c810ecf33f82dab13674e7",
+  "huellas": {
+    "manifiesto": "fd83bfa94c27adf79ef979fee5309361aca6d0b765eb6659fc491fedf24a32a5",
+    "archivos": [
+      {
+        "nombre": "pedir.cpp",
+        "huella": "7e0e50adb13880904c8bea88eb17e14a46cf50e9f046c5e29c7eb245d7a4446a"
+      },
+      {
+        "nombre": "pedir.rs",
+        "huella": "2c05c5ab9d50a4f8e931febc71c6034bd86b775a2905de864d6332991fcd3537"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T08:03:58.010Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra pedir.cpp -o pedir && ./pedir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un int\nuna Particula\nnew Particula\n  piden 8 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp-o2",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 pedir.cpp -o pedir && ./pedir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un int\nuna Particula\nnew Particula\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 pedir.rs && ./pedir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con let:      0\ncon Box::new: 1\nsuman 6\n",
+      "errores": ""
+    }
+  ]
+}

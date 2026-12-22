@@ -1,0 +1,43 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/enteros",
+  "huella": "34b637abe7b9182d25cc2fc0ac033e645c6b3d9a64cd93128414fd79ad587dad",
+  "huellas": {
+    "manifiesto": "917f2165672997935381c9d20310bf2dffd23ba3cda3790bedebc640cd61d7c7",
+    "archivos": [
+      {
+        "nombre": "enteros.py",
+        "huella": "e91ffb04071ed69fc9357ec60ab21760e86ba4ce002f5114726a9b86326b0b45"
+      },
+      {
+        "nombre": "Enteros.java",
+        "huella": "487cbc9df2ec31e46ec572318cbdcc822d24b574b2415841149718b47fe6caa6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T08:03:50.793Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "python",
+      "orden": "python3 enteros.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "256 == True is True\n257 == True is False\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Enteros.java && java Enteros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "127 equals true == true\n128 equals true == false\n",
+      "errores": ""
+    }
+  ]
+}

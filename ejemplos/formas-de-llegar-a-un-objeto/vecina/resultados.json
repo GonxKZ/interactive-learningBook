@@ -1,0 +1,29 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/vecina",
+  "huella": "608e53f088f574282d0308babe181375b2044923e25dd6faa9bc85e4d9a04d7b",
+  "huellas": {
+    "manifiesto": "b22e8689801c3d85cf82b77ea84c8a09760f96a5f752c483c0eb50bc030fd72b",
+    "archivos": [
+      {
+        "nombre": "vecina.c",
+        "huella": "101ffa2405a0dd582002dc6a188bd7addeb12e84135fb37251060508e824f9bc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T08:03:58.972Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra vecina.c -o vecina && ./vecina",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con puntero: 16 bytes\ncon índice:  12 bytes\n",
+      "errores": ""
+    }
+  ]
+}

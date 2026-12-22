@@ -14,14 +14,17 @@ type Pendientes = readonly (readonly [ruta: string, clave: string])[];
 const rutasDe = (pendientes: Pendientes): readonly string[] => pendientes.map(([ruta]) => ruta);
 
 export function formato(proyecto: Proyecto, memoria: Memoria): Tarea {
-  const pendientes = [...clavesDeFormato(proyecto)].filter(([, clave]) => !memoria.vale(clave));
+  const todos = [...clavesDeFormato(proyecto)];
+  const pendientes = todos.filter(([, clave]) => !memoria.vale(clave));
   return {
     nombre: 'formato:comprobar',
     detalle: contar(pendientes.length, 'archivo', 'archivos'),
     hecha: pendientes.length === 0,
     hacer: async () => {
       const opciones = ['--check', '--ignore-unknown', '--no-error-on-unmatched-pattern'];
-      const { bien, texto } = await ejecutar([PRETTIER, ...opciones, '--', ...rutasDe(pendientes)]);
+      // Buscar miles de rutas de una en una le cuesta a Prettier más que revisarlas.
+      const cuales = pendientes.length === todos.length ? ['.'] : rutasDe(pendientes);
+      const { bien, texto } = await ejecutar([PRETTIER, ...opciones, '--', ...cuales]);
       return {
         bien,
         texto,

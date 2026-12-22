@@ -38,8 +38,8 @@ function lanzar(carpeta: string, orden: string, argumentos: readonly string[]): 
     cwd: carpeta,
     encoding: 'utf8',
     maxBuffer: 256 * 1024 * 1024,
-    // La misma semilla para las dos: si no, una prueba de propiedades podría fallar solo en una.
-    env: { ...process.env, SEMILLA: process.env['SEMILLA'] ?? '20261222' },
+    // La misma semilla para las dos, porque si no una prueba de propiedades podría fallar solo en una. Es la de los PR.
+    env: { ...process.env, SEMILLA: process.env['SEMILLA'] ?? '20261216' },
   });
   return { bien: status === 0, texto: `${stdout}${stderr}` };
 }

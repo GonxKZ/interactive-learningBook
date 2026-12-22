@@ -5,7 +5,7 @@ import deNavegador from '../../playwright.config.ts';
 import unitarias from '../../vitest.config.ts';
 import deConstruccion from '../../vitest.construccion.config.ts';
 import { formatearDuracion } from './rapido.ts';
-import { FILAS } from './rapido/pasos.ts';
+import { enCuantasFilas, FILAS } from './rapido/pasos.ts';
 
 const guiones = new Map<string, string>(Object.entries(paquete.scripts));
 
@@ -23,6 +23,11 @@ describe('hace todo lo que hace la comprobación entera', () => {
     expect([...FILAS.flat()].sort()).toEqual(
       [...desplegar('verificar'), 'contenido:comprobar', 'build'].sort(),
     );
+  });
+
+  it('y los mismos si van en una sola fila, porque hay pocos procesadores', () => {
+    expect(enCuantasFilas(4)).toHaveLength(1);
+    expect(enCuantasFilas(4).flat()).toEqual(enCuantasFilas(16).flat());
   });
 
   // Si esta falla, cambia también cómo lo hace `pnpm rapido`: lanza las herramientas sin pasar por aquí.

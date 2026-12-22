@@ -7,9 +7,11 @@
  *   pnpm rapido --plan         dice qué comprobaría
  *   pnpm rapido --arreglar     da formato antes de empezar
  *   pnpm rapido --sin-memoria  lo comprueba todo, y lo anota
+ *   pnpm rapido --sin-libro    deja sin hacer lo que construye páginas, dice qué falta y sale con 2
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +22,7 @@ import { navegador, pruebas } from './rapido/con-pruebas.ts';
 import { ASTRO, ejecutar, PRETTIER, RAIZ, TEMPORAL, TSC, VITEST } from './rapido/ejecutar.ts';
 import { abrirMemoria } from './rapido/memoria.ts';
 import type { Memoria } from './rapido/memoria.ts';
-import { FILAS } from './rapido/pasos.ts';
+import { DEL_LIBRO, enCuantasFilas } from './rapido/pasos.ts';
 import type { Paso } from './rapido/pasos.ts';
 import { estilo, formato } from './rapido/por-archivos.ts';
 import {
@@ -170,19 +172,21 @@ function memoriaCompartida(): Memoria {
   return abrirMemoria(join(comun.trim(), 'estratos-comprobado'));
 }
 
-async function principal(): Promise<boolean> {
+/** Con qué sale: 0 si todo está en verde, 1 si algo falla y 2 si lo hecho está bien y falta algo por comprobar. */
+async function principal(): Promise<0 | 1 | 2> {
   const { values: opciones } = parseArgs({
     options: {
       plan: { type: 'boolean', default: false },
       arreglar: { type: 'boolean', default: false },
       'sin-memoria': { type: 'boolean', default: false },
+      'sin-libro': { type: 'boolean', default: false },
     },
   });
   const inicio = performance.now();
   mkdirSync(TEMPORAL, { recursive: true });
   const leer = (): Proyecto => leerProyecto(leerArbol(RAIZ), paquete.imports);
   if (opciones.arreglar) await ejecutar([PRETTIER, '--write', '--log-level=warn', '.']);
-  if (!opciones.plan && !(await sincronizar(leer()))) return false;
+  if (!opciones.plan && !(await sincronizar(leer()))) return 1;
 
   const guardada = memoriaCompartida();
   const memoria = opciones['sin-memoria'] ? { ...guardada, vale: () => false, trazas: () => [] } : guardada;
@@ -193,24 +197,32 @@ async function principal(): Promise<boolean> {
     for (const { nombre, detalle, hecha } of Object.values(tareas)) {
       console.log(hecha ? `· ${nombre}: nada` : `→ ${nombre}: ${detalle}`);
     }
-    return true;
+    return 0;
   }
+  const aparte = [...(opciones['sin-libro'] ? DEL_LIBRO : [])].filter((paso) => !tareas[paso].hecha);
   const resultados = await Promise.all(
-    FILAS.map((fila) =>
+    enCuantasFilas(availableParallelism()).map((fila) =>
       recorrer(
         proyecto,
         desde,
         memoria,
-        fila.map((paso) => tareas[paso]),
+        fila.filter((paso) => !aparte.includes(paso)).map((paso) => tareas[paso]),
       ),
     ),
   );
   const bien = resultados.every((resultado) => resultado);
   memoria.podar();
   const tiempo = formatearDuracion(performance.now() - inicio);
-  if (bien) console.log(`✓ Todo en verde (${tiempo})`);
-  else console.error(`✗ Hay algo que arreglar (${tiempo})`);
-  return bien;
+  if (!bien) {
+    console.error(`✗ Hay algo que arreglar (${tiempo})`);
+    return 1;
+  }
+  if (aparte.length > 0) {
+    console.error(`Falta por comprobar ${aparte.join(', ')}. Lo demás está en verde (${tiempo}).`);
+    return 2;
+  }
+  console.log(`✓ Todo en verde (${tiempo})`);
+  return 0;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) process.exitCode = (await principal()) ? 0 : 1;
+if (process.argv[1] === fileURLToPath(import.meta.url)) process.exitCode = await principal();

@@ -53,6 +53,7 @@ La autoría es única: no se admiten tráileres `Co-Authored-By` ni firmas de he
 - `pnpm rapido --plan` dice qué repetiría, sin hacerlo.
 - `pnpm rapido --arreglar` da formato antes de empezar.
 - `pnpm rapido --sin-memoria` lo comprueba todo otra vez.
+- `pnpm rapido --sin-libro` deja sin hacer lo que construye páginas, que tarda minutos y depende de casi todo el libro. Dice qué falta y sale con 2, porque eso está sin comprobar.
 
 No sabe nada del reloj ni del azar. Una prueba de propiedades que pasó no se repite con otra semilla hasta que cambie algo de lo que lee. Con semillas nuevas prueban `pnpm verificar` y la CI.
 

@@ -1,0 +1,29 @@
+{
+  "id": "ambito-y-vida/solar",
+  "huella": "3db749a2ff29ea91191ccd478239f8e6e9e3fe853f9f676b141a593872b6f3dd",
+  "huellas": {
+    "manifiesto": "e5f7c59004d2b63ff7a5f1fd0a91c2fcaeb6aeef62bbe367d1fd265c5ddd9e41",
+    "archivos": [
+      {
+        "nombre": "solar.cpp",
+        "huella": "91578ec8b374e6d7b248082ed9a44380a3876ef25c3593778b466039f30e4bf9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:16:20.407Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra solar.cpp -o solar && ./solar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hay solar y no hay faro\n  se enciende el primero\n  se apaga el primero\nel solar sigue ahí, vacío\n  se enciende el segundo\n  ¿misma dirección? sí\n  se apaga el segundo\n",
+      "errores": ""
+    }
+  ]
+}

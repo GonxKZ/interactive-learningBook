@@ -1,0 +1,37 @@
+{
+  "id": "llamadas-al-sistema/medir",
+  "huella": "83f32386f7a429a2cfdc954eb0a688fa8b7b9a5aa0df6abf8ebe0af43c0b598d",
+  "huellas": {
+    "manifiesto": "4cd150a4673a9856e415f7d11fcfa8128fc47fa09abcb45c6dfd384c06079f81",
+    "archivos": [
+      {
+        "nombre": "medir.c",
+        "huella": "37243f6e3eedb4b962cd8620560b249d8bc37ff1f9349c18008c28541ed98a3a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:15:01.169Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -O2 medir.c -o medir && taskset -c 6 ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   1.2 ns  una función vacía\n 383.1 ns  getppid\n  21.6 ns  clock_gettime\n 465.5 ns  clock_gettime, obligándolo a entrar\n",
+      "errores": ""
+    },
+    {
+      "id": "defensas",
+      "orden": "cd /sys/devices/system/cpu/vulnerabilities && grep . meltdown spectre_v2 spec_rstack_overflow tsa vmscape",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "meltdown:Not affected\nspectre_v2:Mitigation: Enhanced / Automatic IBRS; IBPB: conditional; STIBP: always-on; PBRSB-eIBRS: Not affected; BHI: Not affected\nspec_rstack_overflow:Mitigation: Safe RET\ntsa:Mitigation: Clear CPU buffers\nvmscape:Mitigation: IBPB before exit to userspace\n",
+      "errores": ""
+    }
+  ]
+}

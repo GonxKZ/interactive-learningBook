@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { crearAzar, tirarEntero } from '#dominio/azar/azar.ts';
+import { ejecutarEnElGrafo, vivosDe } from '#dominio/laboratorios/lab07/tres-colores/_pruebas/referencia.ts';
+import type { Grafo } from '#dominio/laboratorios/lab07/tres-colores/_pruebas/referencia.ts';
 import { motorDeTresColores as motor } from '#dominio/laboratorios/lab07/tres-colores/motor.ts';
 import type { Accion, Configuracion, Estado } from '#dominio/laboratorios/lab07/tres-colores/tipos.ts';
 import { crearHistoria, RAICES, SEMILLA } from './historias.ts';
@@ -39,6 +41,7 @@ const recogidos = ({ liberados, recolector: { ciclos } }: Estado): string =>
 function terminar(
   configuracion: Configuracion,
   elegir: (cuantas: number) => number | null = () => null,
+  alLiberar: (objeto: string, instruccionesHechas: number) => void = () => undefined,
 ): Estado {
   let estado = motor.iniciar(configuracion);
   for (;;) {
@@ -46,8 +49,26 @@ function terminar(
     const elegida = posibles.length < 2 ? null : elegir(posibles.length);
     const accion: Accion | null | undefined = elegida === null ? motor.siguiente(estado) : posibles[elegida];
     if (accion === null || accion === undefined) return estado;
-    ({ estado } = motor.reducir(estado, accion));
+    const paso = motor.reducir(estado, accion);
+    ({ estado } = paso);
+    for (const suceso of paso.sucesos) {
+      if (suceso.tipo === 'libera') alLiberar(suceso.objeto, estado.programa.siguiente);
+    }
   }
+}
+
+/** Lo que el programa alcanza después de cada instrucción, contado por nombres y sin usar el motor. */
+function vivosTrasCadaInstruccion({
+  programa,
+}: ReturnType<typeof crearHistoria>): readonly ReadonlySet<string>[] {
+  let grafo: Grafo = { campos: new Map(), raices: new Map(RAICES.map((nombre) => [nombre, null])) };
+  return [
+    new Set<string>(),
+    ...programa.map((instruccion) => {
+      grafo = ejecutarEnElGrafo(grafo, instruccion);
+      return new Set(vivosDe(grafo));
+    }),
+  ];
 }
 
 const cada = (
@@ -91,13 +112,19 @@ describe('lo que recoge el motor y lo que recoge la JVM', () => {
           ({ azar } = tirada);
           return tirada.valor;
         };
+        const historia = crearHistoria(numero);
+        const vivos = vivosTrasCadaInstruccion(historia);
+        const antesDeTiempo: string[] = [];
         const final = terminar(
-          { ...comun, algoritmo: 'marcar-y-barrer', modo: 'concurrente', barrera, ...crearHistoria(numero) },
+          { ...comun, algoritmo: 'marcar-y-barrer', modo: 'concurrente', barrera, ...historia },
           alAzar,
+          (objeto, hechas) => {
+            if (vivos[hechas]?.has(objeto) !== false) antesDeTiempo.push(objeto);
+          },
         );
         const limpio = motor.reducir(final, { tipo: 'completar' }).estado;
         const juntos = (texto: string): string => Array.from(texto.replaceAll('.', '')).sort().join('');
-        return !final.liberados.some(({ enUso }) => enUso) && juntos(recogidos(limpio)) === juntos(respuesta);
+        return antesDeTiempo.length === 0 && juntos(recogidos(limpio)) === juntos(respuesta);
       });
       expect(distintas).toEqual([]);
     },

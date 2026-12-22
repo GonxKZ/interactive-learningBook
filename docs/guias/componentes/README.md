@@ -88,7 +88,7 @@ Una ampliación en el margen que se puede saltar sin perder el hilo.
 Una ilustración hecha de piezas que se exploran una a una. Con `pieza` se abre con esa pieza elegida; con `recorrido`, contando ese proceso. Qué tiene que llevar dentro lo explica el [ADR 0012](../../adr/0012-laminas-hechas-de-piezas.md).
 
 ```mdx
-<Lamina id="lam-cpu" pieza="tlb" />
+<Lamina id="lam-linea-de-cache" pieza="indice" />
 ```
 
 ### `<Diseccion id>`

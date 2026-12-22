@@ -146,14 +146,13 @@ describe('de estructura', () => {
     );
   });
 
-  it('<Nota> es un aparte con su título', async () => {
-    const html = await dibujar('Nota', {
-      props: { titulo: 'Un detalle' },
-      slots: { default: '<p>Texto.</p>' },
-    });
-    expect(html).toBe(
-      '<aside class="ed-nota" aria-label="Nota: Un detalle"> <p class="ed-nota-titulo">Un detalle</p> <p>Texto.</p> </aside>',
+  it('<Nota> es un aparte con su título, al margen si es corta', async () => {
+    const nota = (texto: string) =>
+      dibujar('Nota', { props: { titulo: 'Un detalle' }, slots: { default: texto } });
+    expect(await nota('<p>Texto.</p>')).toBe(
+      '<aside class="ed-nota" data-hueco="margen" aria-label="Nota: Un detalle"> <p class="ed-nota-titulo">Un detalle</p> <p>Texto.</p> </aside>',
     );
+    expect(await nota('<pre>int x;</pre>')).not.toContain('data-hueco');
   });
 });
 
@@ -443,6 +442,20 @@ describe('<Editorial>', () => {
     ).rejects.toThrow(
       'contenido/v2/prueba.mdx:3: <T id="vida-utl">: no hay ningún término «vida-utl». Se esperaba el identificador de un término. El más parecido es «vida-util».',
     );
+  });
+
+  it('en un borrador, las referencias rotas se listan encima del texto y la página se dibuja', async () => {
+    const locals = {};
+    const datos = { libro: libroDePrueba, borrador: true };
+    await banco.abrirAlcance(locals, '/libro/prueba/', datos);
+    const llamada = await dibujar('en-linea/T', { locals, props: { id: 'vida-utl' } });
+    const html = await dibujar('Editorial', {
+      locals,
+      props: datos,
+      slots: { default: `<p>${llamada}</p>` },
+    });
+    expect(html).toMatch(/<pre class="ed-borrador">La página [^<]* no se puede construir[^<]*vida-utl/u);
+    expect(html).toContain('<p><a class="ed-t"');
   });
 
   it('un tema reclamado lejos de su titular se señala', async () => {

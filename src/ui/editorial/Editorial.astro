@@ -35,8 +35,10 @@ interface Props {
   fuente?: FuenteDelContenido;
   /** Las muestras, que no tienen glosario, llevan todas las fichas de términos en la página. */
   terminos?: 'incrustados' | 'en-el-glosario';
+  /** Mientras se escribe: las referencias rotas se listan encima del texto y no detienen la construcción. */
+  borrador?: boolean;
 }
-const { libro, evidencia, capitulo, fuente, terminos } = Astro.props;
+const { libro, evidencia, capitulo, fuente, terminos, borrador = false } = Astro.props;
 const alcance = abrirAlcance(Astro.locals, Astro.url.pathname, {
   libro,
   evidencia,
@@ -52,6 +54,7 @@ let html = await dibujado.finally(() => {
 });
 
 let elementos: readonly Elemento[] = [];
+let pendiente: string | null = null;
 if (exterior) {
   html = pegarLlamadas(html);
   if (alcance.capitulo !== null) {
@@ -66,7 +69,8 @@ if (exterior) {
     }
   }
   const informe = alcance.informe();
-  if (informe !== null) throw new Error(informe);
+  if (informe !== null && !borrador) throw new Error(informe);
+  pendiente = informe;
 
   if (alcance.terminos === 'incrustados') {
     for (const id of libro.contenido.terminos.keys()) alcance.incluir(`termino:${id}`);
@@ -83,6 +87,7 @@ const conLista = exterior && alcance.capitulo !== null && alcance.estrenar('obra
 const conVisor = exterior && alcance.estrenar('visor');
 ---
 
+{pendiente !== null && <pre class="ed-borrador">{pendiente}</pre>}
 <Fragment set:html={html} />
 {conLista && <ObrasCitadas />}
 {exterior && <Fichero elementos={elementos} categorias={categorias} adelantos={adelantos} />}

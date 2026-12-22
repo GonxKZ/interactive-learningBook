@@ -6,7 +6,7 @@ import { VOLUMENES } from '#dominio/compartido/identificadores.ts';
 import type { NumeroDeVolumen } from '#dominio/compartido/identificadores.ts';
 import Capitulo from '#ui/armazon/Capitulo.astro';
 import { componentes } from '#ui/composicion/componentes.ts';
-import { abrirLibro, evidencia, plan } from '#ui/composicion/libro.ts';
+import { abrirLibro, evidencia } from '#ui/composicion/libro.ts';
 import Editorial from '#ui/editorial/Editorial.astro';
 import Tabla from '#ui/editorial/Tabla.astro';
 
@@ -41,7 +41,8 @@ const sinPlan = (id: string, numero: NumeroDeVolumen): FichaDeCapitulo => ({
 });
 
 const dePrueba = process.env['ESTRATOS_CAPITULOS'] !== undefined;
-const planeada = fichaDeCapitulo(plan, entrada.id, escritos);
+const libro = await abrirLibro();
+const planeada = fichaDeCapitulo(libro.contenido.plan, entrada.id, escritos);
 if (planeada === null && !dePrueba) {
   throw new Error(
     `«${entrada.id}» está en contenido/v${volumen}/ pero no en el plan: añádelo a contenido/plan/volumen-${volumen}.ts`,
@@ -65,7 +66,7 @@ const fuente = { archivo: entrada.filePath ?? entrada.id, texto: entrada.body ??
     <Content components={piezas} />
   ) : (
     <Editorial
-      libro={await abrirLibro()}
+      libro={libro}
       evidencia={evidencia}
       capitulo={entrada.id}
       fuente={fuente}

@@ -46,7 +46,7 @@ describe('las piezas grandes', () => {
       'Los saltos en el orden en que se ejecutan. Los que faltan no se ven, y el predictor tampoco los conoce. Un predictor no lee el programa. Solo ve pasar saltos y sus resultados.',
     );
     expect(explica(estado, 'programa')).toBe(
-      'Las instrucciones que saltan. Cada una pasa por la tira tantas veces como se ejecuta. Mirando los fallos de cada una se ve cuál es la difícil. Casi siempre son una o dos.',
+      'Las instrucciones que saltan. Cada una pasa por la tira tantas veces como se ejecuta. Mirando los fallos de cada una se ve cuál es la difícil.',
     );
     expect(explica(estado, 'apuesta')).toBe(
       'Lo que dice el predictor antes de saber qué hará el salto. Dos bits por salto. Buscar la instrucción siguiente no puede esperar a que se resuelva el salto. Si la apuesta sale bien, no se pierde ni un ciclo.',
@@ -113,8 +113,8 @@ describe('un salto', () => {
   });
 
   it('cada instrucción de salto cuenta lo que hace según su clase', () => {
-    const cola =
-      'El predictor reconoce los saltos por su dirección, que es lo único que sabe de ellos cuando apuesta.';
+    const adonde =
+      'Salta siempre. Lo que el predictor tiene que acertar es adónde, y no puede esperar a leer el registro.';
     const deTodo = iniciar(
       configurar(programa('li a0, 0x1010', 'jal f', 'jr a0', 'beqz zero, fin', 'f:', 'ret', 'fin:')),
     );
@@ -124,14 +124,26 @@ describe('un salto', () => {
       return `${nombre}. ${explicacion}`;
     });
     expect(lineas.toSorted()).toEqual([
-      `Salto de 0x1008: jal f. Salta a una función y guarda en un registro la dirección a la que hay que volver. ${cola}`,
-      `Salto de 0x100c: jr a0. Salta a la dirección que hay en un registro. ${cola}`,
-      `Salto de 0x1010: beqz zero, fin. Compara dos registros y salta o sigue según lo que salga. ${cola}`,
-      `Salto de 0x1014: ret. Vuelve de una función a la dirección que guardó la llamada. ${cola}`,
+      `Salto de 0x1008: jal f. Salta a una función y guarda en un registro la dirección a la que hay que volver. Salta siempre y su destino se da por sabido, así que no hay nada que adivinar.`,
+      `Salto de 0x100c: jr a0. Salta a la dirección que hay en un registro. ${adonde}`,
+      `Salto de 0x1010: beqz zero, fin. Compara dos registros y salta o sigue según lo que salga. El predictor no mira los registros. Reconoce el salto por su dirección y con ella busca lo que ha aprendido.`,
+      `Salto de 0x1014: ret. Vuelve de una función a la dirección que guardó la llamada. ${adonde}`,
     ]);
     expect(cifras(ver(tras(configurar('S'), SALTO), 'sitio-0'))).toEqual([
       'Veces que se ha tomado: 1 (ilustracion)',
     ]);
+  });
+});
+
+describe('en qué se fija el predictor', () => {
+  it.each([
+    ['se-toma', 'Este predictor dice lo mismo de todos los saltos.'],
+    ['no-se-toma', 'Este predictor dice lo mismo de todos los saltos.'],
+    ['hacia-atras', 'Este predictor solo mira si el destino queda detrás o delante.'],
+    ['un-bit', 'con ella busca lo que ha aprendido.'],
+    ['tage', 'con ella busca lo que ha aprendido.'],
+  ] as const)('%s', (tipo, esperado) => {
+    expect(explica(iniciar(configurar('S', { tipo })), 'sitio-0')).toContain(esperado);
   });
 });
 

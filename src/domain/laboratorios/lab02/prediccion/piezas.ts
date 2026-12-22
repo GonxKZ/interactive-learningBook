@@ -5,7 +5,14 @@ import { escritor, numeroEscrito } from '../../../texto/numeros.ts';
 import { contar, hexadecimal } from '../comun/textos.ts';
 import { alEmpezar, contadorEn, dice, ultimos } from './predictores.ts';
 import { NOMBRE_DEL_PREDICTOR, historiaEnLetras, opinion } from './relato.ts';
-import type { Apuesta, CuentaDeSitio, EstadoDePrediccion, Lectura } from './tipos.ts';
+import type {
+  Apuesta,
+  ClaseDeSalto,
+  CuentaDeSitio,
+  EstadoDePrediccion,
+  Lectura,
+  TipoDePredictor,
+} from './tipos.ts';
 
 export const PIEZAS_FIJAS = ['tira', 'programa', 'apuesta', 'cuentas'] as const;
 
@@ -119,6 +126,17 @@ function examinarSalto(estado: EstadoDePrediccion, numero: number): PiezaViva | 
   };
 }
 
+/** De todo lo que se podría saber de un salto, lo que mira el predictor. */
+function enQueSeFija(clase: ClaseDeSalto, tipo: TipoDePredictor): string {
+  if (clase === 'llamada')
+    return 'Salta siempre y su destino se da por sabido, así que no hay nada que adivinar.';
+  if (clase !== 'condicional')
+    return 'Salta siempre. Lo que el predictor tiene que acertar es adónde, y no puede esperar a leer el registro.';
+  if (tipo === 'se-toma' || tipo === 'no-se-toma') return 'Este predictor dice lo mismo de todos los saltos.';
+  if (tipo === 'hacia-atras') return 'Este predictor solo mira si el destino queda detrás o delante.';
+  return 'El predictor no mira los registros. Reconoce el salto por su dirección y con ella busca lo que ha aprendido.';
+}
+
 function examinarSitio(estado: EstadoDePrediccion, orden: number): PiezaViva | null {
   const sitio = estado.sitios[orden];
   const cuenta = estado.cuentas[orden];
@@ -140,10 +158,7 @@ function examinarSitio(estado: EstadoDePrediccion, orden: number): PiezaViva | n
         : veces === 0
           ? 'Aún no ha pasado'
           : `${contar(fallos, 'fallo', 'fallos')} en ${contar(veces, 'vez', 'veces')}`,
-    explicacion: juntar(
-      queHace,
-      'El predictor reconoce los saltos por su dirección, que es lo único que sabe de ellos cuando apuesta.',
-    ),
+    explicacion: juntar(queHace, enQueSeFija(sitio.clase, estado.configuracion.predictor.tipo)),
     partes: [],
     relaciones: [],
     cifras:
@@ -474,7 +489,7 @@ export function examinar(estado: EstadoDePrediccion, id: string): PiezaViva | nu
         valor: contar(estado.sitios.length, 'instrucción de salto', 'instrucciones de salto'),
         explicacion: juntar(
           'Las instrucciones que saltan. Cada una pasa por la tira tantas veces como se ejecuta.',
-          'Mirando los fallos de cada una se ve cuál es la difícil. Casi siempre son una o dos.',
+          'Mirando los fallos de cada una se ve cuál es la difícil.',
         ),
         partes: estado.sitios.map((_, orden) => `sitio-${String(orden)}`),
         relaciones: [],

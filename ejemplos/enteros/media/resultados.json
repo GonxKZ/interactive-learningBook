@@ -1,0 +1,29 @@
+{
+  "id": "enteros/media",
+  "huella": "17c27253176d6545a6fc975b7c7c0b77af2b10fe51da488019205ac671a05cdb",
+  "huellas": {
+    "manifiesto": "3bfb929aed73664d6d7b627867f06b89f668753cf3d14ae11e147658bb2b015e",
+    "archivos": [
+      {
+        "nombre": "media.c",
+        "huella": "c62388849400add07a53a6f389bb9b13ffb2240ff0263cb7d2ad31fba3ed7278"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:59:37.910Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra media.c -o media && ./media",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "150\n352516352\n2500000000\n",
+      "errores": ""
+    }
+  ]
+}

@@ -22,10 +22,12 @@ const KIB_POR_PAGINA = 4;
 export type ClaseDeRuido = 'un-menor-de-mas' | 'pss-mayor' | 'faltan-del-archivo';
 
 /** Qué páginas dice el campo `cache`, que lleva un bit por cada una. */
-const paginasDe = (cache: string): readonly number[] =>
-  [...Number.parseInt(cache, 16).toString(2)]
-    .toReversed()
-    .flatMap((bit, pagina) => (bit === '1' ? [pagina] : []));
+const paginasDe = (cache: string): readonly number[] => {
+  const bits = Number.parseInt(cache, 16).toString(2);
+  return Array.from({ length: bits.length }, (_, pagina) => pagina).filter(
+    (pagina) => bits.at(-1 - pagina) === '1',
+  );
+};
 
 export function claseDeRuido(linux: string, mesa: string): ClaseDeRuido | null {
   const [suyos, nuestros] = [linux.split(' '), mesa.split(' ')];

@@ -367,6 +367,16 @@ export function comprobarPrediccion(alcance: Alcance, prediccion: Prediccion): v
     } else {
       anotar('ninguna opción lleva correcta', 'Se esperaba correcta en la opción que acierta.');
     }
+  } else if (aciertos !== null) {
+    const queAparecen = opciones.flatMap(({ salida: esperada }, lugar) =>
+      esperada !== undefined && aciertos[lugar] === true ? [`«${muestra(esperada)}»`] : [],
+    );
+    if (queAparecen.length > 1) {
+      anotar(
+        `aciertan ${queAparecen.length} opciones, porque en lo que escribió el programa aparecen ${queAparecen.join(' y ')}`,
+        'Se esperaba una sola. Quítale salida a la que es falsa: sin ella, no acierta.',
+      );
+    }
   }
 }
 

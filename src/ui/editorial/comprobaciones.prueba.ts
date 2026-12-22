@@ -277,6 +277,28 @@ describe('<Predice>', () => {
     ]);
   });
 
+  it('si la salida de una opción falsa está dentro de la buena, aciertan dos y se señala', () => {
+    const alcance = enCapitulo('ambito-y-vida');
+    const piezas = [
+      opcion('a', { salida: 'datos: antiguo' }),
+      opcion('b', { salida: 'datos: antiguo,clave' }),
+      opcion('c', { salida: 'datos: ceros' }),
+      respuesta,
+    ];
+    comprobarPrediccion(alcance, {
+      id: 'p',
+      ejemplo: 'prueba/eco',
+      paso: 'ejecutar',
+      piezas,
+      sobra: '',
+      aciertos: [true, true, false],
+      salida: 'datos: antiguo,clave\n',
+    });
+    expect(problemas(alcance)).toEqual([
+      '<Predice id="p">: aciertan 2 opciones, porque en lo que escribió el programa aparecen «datos: antiguo» y «datos: antiguo,clave». Se esperaba una sola. Quítale salida a la que es falsa: sin ella, no acierta.',
+    ]);
+  });
+
   it('si el programa no escribió nada, lo dice', () => {
     const alcance = enCapitulo('ambito-y-vida');
     const piezas = [opcion('a', { salida: 'x' }), opcion('b', { salida: 'y' }), respuesta];

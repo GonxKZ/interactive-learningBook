@@ -220,9 +220,9 @@ El identificador de un ejercicio o de una predicción acaba en la dirección de 
 
 La orden recorre el capítulo como lo dibuja la página y llama a las mismas funciones. Lo que rompería la construcción sale aquí, con las palabras que usaría ella y el componente delante.
 
-### `<Predice>`: ninguna opción acierta
+### `<Predice>`: ninguna opción acierta, o aciertan dos
 
-Una opción con `salida` acierta si ese texto aparece entero en lo que escribió el programa. El mensaje enseña las dos cosas: qué esperaban las opciones y qué escribió el paso. Suele pasar cuando se vuelve a ejecutar el ejemplo y su salida cambia.
+Una opción con `salida` acierta si ese texto aparece entero en lo que escribió el programa, por la salida normal o por la de errores. El mensaje enseña las dos cosas: qué esperaban las opciones y qué escribió el paso. Suele pasar cuando se vuelve a ejecutar el ejemplo y su salida cambia.
 
 ```text
 contenido/v1/enteros.mdx:120
@@ -233,6 +233,15 @@ contenido/v1/enteros.mdx:120
 ```mdx
 Antes:   <Opcion salida="256">Da 256</Opcion>
 Después: <Opcion salida="0">Da la vuelta y sale 0</Opcion>
+```
+
+Aciertan dos cuando la salida de una opción falsa está dentro de la buena, como «antiguo» en «antiguo,clave». Quítale `salida` a la falsa: sin ella, cuenta como falsa.
+
+```mdx
+Antes:   <Opcion salida="antiguo">La nota de antes</Opcion>
+         <Opcion salida="antiguo,clave">La nota y la carta</Opcion>
+Después: <Opcion>La nota de antes</Opcion>
+         <Opcion salida="antiguo,clave">La nota y la carta</Opcion>
 ```
 
 Una predicción lleva al menos dos opciones y una sola `<Respuesta>`. Dentro de una opción no caben enlaces, tampoco `<T>` ni `<F>`: toda ella es un botón.

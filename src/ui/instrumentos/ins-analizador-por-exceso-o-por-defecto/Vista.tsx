@@ -51,7 +51,8 @@ function Codigo({ estado, pieza, actuar }: Pick<Props, 'estado' | 'pieza' | 'act
             }
             {...pieza(`${idDeFuncion(funcion.id)}/linea-${lugar + 1}`)}
           >
-            {linea}
+            {linea.slice(0, linea.length - linea.trimStart().length)}
+            <span>{linea.trimStart()}</span>
           </code>
         ))}
       </pre>

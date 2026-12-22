@@ -8,7 +8,6 @@ import { contrariaDe } from '#dominio/instrumentos/ins-diagonal-contra-un-deciso
 import { mesaDeLaDiagonal } from '#dominio/instrumentos/ins-diagonal-contra-un-decisor/instrumento.ts';
 import { cambiarDecisor, TOPE } from '#dominio/instrumentos/ins-diagonal-contra-un-decisor/motor.ts';
 import {
-  conMillares,
   dondeSeQueda,
   enPalabras,
   lineasDe,
@@ -16,6 +15,7 @@ import {
   tantosPasos,
 } from '#dominio/instrumentos/ins-diagonal-contra-un-decisor/texto.ts';
 import { mismoDato } from '#dominio/laboratorios/nucleo/datos.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista } from '../../laboratorio/vista.ts';
 import { enLaRegla, MARCAS } from './regla.ts';
@@ -72,7 +72,7 @@ function Regla({ estado: { juicio, vistos } }: Pick<Props, 'estado'>) {
       <div className="diagonal__marcas">
         {MARCAS.map((pasos, lugar) => (
           <span key={pasos} data-larga={lugar % 3 === 0 ? '' : undefined}>
-            {lugar % 3 === 0 && conMillares(pasos)}
+            {lugar % 3 === 0 && numeroEscrito(pasos)}
           </span>
         ))}
       </div>
@@ -180,7 +180,7 @@ const leerPasos = (escrito: string, minimo: number): number | { readonly error: 
   const numero = Number(escrito.replaceAll(/[\s\u202f]/gu, ''));
   return /^[\d\s\u202f]+$/u.test(escrito) && numero >= minimo && numero <= TOPE
     ? numero
-    : { error: `Escribe un número de ${minimo} a ${conMillares(TOPE)}.` };
+    : { error: `Escribe un número de ${minimo} a ${numeroEscrito(TOPE)}.` };
 };
 
 export default registrarVista(mesaDeLaDiagonal, {
@@ -217,7 +217,7 @@ export default registrarVista(mesaDeLaDiagonal, {
       rotulo: 'Los pasos que espera',
       renglones: 1,
       disponible: ({ decisor }) => decisor.tipo === 'limite',
-      leer: ({ decisor }) => (decisor.tipo === 'limite' ? conMillares(decisor.pasos) : ''),
+      leer: ({ decisor }) => (decisor.tipo === 'limite' ? numeroEscrito(decisor.pasos) : ''),
       poner: (configuracion, escrito) => {
         const pasos = leerPasos(escrito, 1);
         return typeof pasos === 'number' ? cambiarDecisor(configuracion, { tipo: 'limite', pasos }) : pasos;
@@ -240,7 +240,7 @@ export default registrarVista(mesaDeLaDiagonal, {
       rotulo: 'Hasta cuánto cuenta',
       renglones: 1,
       disponible: ({ programa }) => programa.tipo === 'cuenta',
-      leer: ({ programa }) => (programa.tipo === 'cuenta' ? conMillares(programa.hasta) : ''),
+      leer: ({ programa }) => (programa.tipo === 'cuenta' ? numeroEscrito(programa.hasta) : ''),
       poner: (configuracion, escrito) => {
         const hasta = leerPasos(escrito, 0);
         return typeof hasta === 'number' ? { ...configuracion, programa: cuentaHasta(hasta) } : hasta;

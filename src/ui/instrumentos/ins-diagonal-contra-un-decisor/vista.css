@@ -144,7 +144,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr);
     gap: var(--e2);
-    align-items: center;
+    align-items: stretch;
     min-block-size: 6.5rem;
   }
 
@@ -165,6 +165,7 @@
   }
 
   .diagonal__signo {
+    align-self: center;
     inline-size: 2.5rem;
     fill: none;
     stroke: var(--tinta);

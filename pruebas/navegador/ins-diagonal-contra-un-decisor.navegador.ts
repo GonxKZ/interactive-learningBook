@@ -25,8 +25,8 @@ async function abrir(pagina: Page, escena: string, ancho = 1024): Promise<Locato
 }
 const pieza = (donde: Locator, id: string): Locator => donde.locator(`.diagonal [data-pieza="${id}"]`);
 
-test('el decisor de mil pasos falla, y en la regla se ve por qué', async ({ page }) => {
-  const mesa = await abrir(page, 'mil-pasos');
+test('el decisor de mil pasos falla con su contraria, y en la regla se ve por qué', async ({ page }) => {
+  const mesa = await abrir(page, 'elige-decisor');
   await expect(pieza(mesa, 'respuesta')).toHaveText('todavía nada');
   await expect(mesa.locator('.diagonal__barra:not([data-vacia])')).toHaveCount(0);
   await mesa.getByRole('slider').focus();
@@ -43,7 +43,7 @@ test('el decisor de mil pasos falla, y en la regla se ve por qué', async ({ pag
 
 test('al cambiar de decisor, el programa sigue siendo su contraria', async ({ page }) => {
   const mesa = await abrir(page, 'elige-decisor');
-  await mesa.getByText('Decir siempre que se para', { exact: true }).click();
+  await mesa.getByRole('radio', { name: 'Decir siempre que se para' }).click();
   await expect(pieza(mesa, 'decisor')).toHaveText('siempre dice que se para');
   await mesa.getByRole('slider').focus();
   await page.keyboard.press('End');
@@ -52,17 +52,32 @@ test('al cambiar de decisor, el programa sigue siendo su contraria', async ({ pa
   await expect(pieza(mesa, 'programa/linea-3')).toHaveAttribute('data-aqui', '');
 });
 
+test('se le engaña escribiendo un número más grande', async ({ page }) => {
+  const mesa = await abrir(page, 'mil-pasos');
+  const correr = async () => {
+    await mesa.getByRole('slider').focus();
+    await page.keyboard.press('End');
+  };
+  await correr();
+  await expect(pieza(mesa, 'veredicto')).toHaveText('acierta');
+  await mesa.getByRole('textbox', { name: 'Hasta cuánto cuenta' }).fill('1000');
+  await mesa.getByRole('button', { name: 'Empezar con esto' }).last().click();
+  await correr();
+  await expect(pieza(mesa, 'ejecucion')).toHaveText('se para en 1001 pasos');
+  await expect(pieza(mesa, 'veredicto')).toHaveText('falla');
+});
+
 test.describe('con el dedo', () => {
   test.use({ hasTouch: true });
 
   test('una línea del programa cuenta qué hace', async ({ page }) => {
-    const mesa = await abrir(page, 'mil-pasos', 390);
+    const mesa = await abrir(page, 'elige-decisor', 390);
     const linea = pieza(mesa, 'programa/linea-2');
     await linea.scrollIntoViewIfNeeded();
     const caja = await linea.boundingBox();
     if (caja === null) throw new Error('no se ve');
     await page.touchscreen.tap(caja.x + caja.width / 2, caja.y + caja.height / 2);
-    await expect(mesa.locator('.nota')).toContainText('Le pregunta al decisor qué hará ella misma');
+    await expect(mesa.locator('.nota')).toContainText('qué hará ella misma');
   });
 });
 

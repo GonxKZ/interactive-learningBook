@@ -34,7 +34,7 @@
   }
 
   /* Aquí se usa sin valor con alguna entrada. */
-  .analizador__codigo > [data-sin-valor] {
+  .analizador__codigo > [data-sin-valor] > span {
     text-decoration: underline wavy var(--tinta) 1px;
     text-underline-offset: 0.25em;
   }
@@ -131,7 +131,8 @@
   .analizador__lado {
     display: grid;
     gap: 0.375rem;
-    padding-inline: 0.5rem;
+    min-inline-size: 0;
+    padding-inline: 0.375rem;
   }
 
   .analizador__lado[data-lado='exceso'] {
@@ -154,7 +155,7 @@
   }
 
   .analizador__pesas > i {
-    inline-size: 0.8125rem;
+    inline-size: 0.6875rem;
     block-size: 1.25rem;
     border: 1px solid var(--linea-firme);
   }

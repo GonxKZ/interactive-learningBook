@@ -1,6 +1,6 @@
 /** Lo que cuenta el instrumento: qué va a pasar, qué ha pasado y cómo se lee cada número. */
 import type { Forma } from './archivos.ts';
-import { hexadecimal } from './memoria.ts';
+import { PAGINA, hexadecimal } from './memoria.ts';
 import type { Region } from './memoria.ts';
 import { kib } from './nombres.ts';
 import type { IdPaso } from './pasos.ts';
@@ -58,8 +58,9 @@ function enElEstatico(paso: IdPaso, tamano: string): string | null {
 
 function datosDelEjecutable(regiones: readonly Region[], donde: string): string {
   const ceros = regiones.find(({ archivo }) => archivo === null);
+  const enUna = regiones.every(({ desde, hasta }) => hasta - desde === PAGINA);
   return ceros === undefined
-    ? `Los datos se pueden escribir. Empiezan en \`${donde}\`, y sus pocos bytes tocan dos páginas.`
+    ? `Los datos se pueden escribir. Empiezan en \`${donde}\`, y sus pocos bytes ${enUna ? 'caben en una página' : 'tocan dos páginas'}.`
     : `Los datos se pueden escribir y empiezan en \`${donde}\`. Detrás van ${kib(ceros)} de ceros que no están en el archivo.`;
 }
 
@@ -100,7 +101,7 @@ export function contarPaso({ paso, forma, regiones }: PasoDado): string {
     case 'encima-ceros':
       return `Los ${tamano} de \`.bss\` que faltan no están en el archivo, y los pide como memoria anónima. De la reserva solo queda el principio.`;
     case 'hilo':
-      return `Pide ${tamano} para el hilo principal y hace que el registro \`%fs\` apunte ahí. Desde ahora funcionan las variables \`thread_local\`.`;
+      return `Pide ${tamano} para el hilo principal y hace que el registro \`%fs\` apunte ahí. Los valores iniciales de sus variables \`thread_local\` llegarán antes de \`main\`.`;
     case 'cerrar-biblioteca':
       return 'Las tablas de `libc.so.6` ya tienen todas sus direcciones. `mprotect` les quita el permiso de escritura, y la región de datos se parte en dos.';
     case 'cerrar-programa':

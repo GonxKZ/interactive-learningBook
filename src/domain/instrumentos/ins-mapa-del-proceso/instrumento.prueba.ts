@@ -85,7 +85,7 @@ describe('lo que se cuenta', () => {
     ['encima-1', /dirección fija.+KiB de código/],
     ['encima-2', /también las constantes, \d+ KiB/],
     ['encima-3', /^Y los datos, \d+ KiB/],
-    ['hilo', /12 KiB para el hilo principal.+`%fs`/],
+    ['hilo', /12 KiB para el hilo principal.+`%fs`.+antes de `main`/],
     ['cerrar-biblioteca', /^Las tablas de `libc\.so\.6`.+`mprotect`/],
     ['soltar-cache', /`munmap`.+se llega a `main`/],
     ['pila', /132 KiB.+`execve` ha terminado.+enlazador dinámico/],
@@ -98,6 +98,13 @@ describe('lo que se cuenta', () => {
     ['monton', /`fopen`.+`brk`/],
   ])('en %s', (id, texto) => {
     expect(tras(id)).toMatch(texto);
+  });
+
+  test('sin GNU_RELRO, los datos caben en una página, y la región que se dibuja también', () => {
+    const sinRelro: Configuracion = { ...FIJO, forma: 'sin-relro' };
+    expect(tras('segmento-3', sinRelro)).toMatch(/Empiezan en `555555557000`.+caben en una página\.$/);
+    const datos = solo(sinRelro, 4).estado.regiones.find(({ id }) => id === 'programa-3');
+    expect(datos?.hasta).toBe(0x555555558000);
   });
 
   test('en un ejecutable estático lo hace todo el propio programa', () => {

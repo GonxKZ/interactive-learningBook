@@ -90,14 +90,18 @@ for (const [que, otra, dice] of [
 const enPagina = (...altos: readonly string[]): string =>
   `<style>* { margin: 0 } .mide-el-alto { position: absolute; block-size: 200px }</style>${altos
     .map(
-      (estilo, paso) => `<div><span class="mide-el-alto"></span>
+      (estilo, paso) => `<div class="banco__hoja"><span class="mide-el-alto"></span>
         <div data-momento="paso ${paso}" data-escena="libre"><p style="${estilo}">dibujo</p></div></div>`,
     )
     .join('')}`;
 
 for (const [que, dibujos, dice] of [
   ['que cabe y no cambia de alto', ['block-size: 200px', 'block-size: 200px'], []],
-  ['más alto que la página', ['block-size: 260px', 'block-size: 260px'], ['paso 0: mide 260 px de alto y en la página caben 200 px']],
+  [
+    'más alto que la página',
+    ['block-size: 260px', 'block-size: 260px'],
+    ['paso 0: mide 260 px de alto y en la página caben 200 px'],
+  ],
   [
     'que se desborda por abajo',
     ['block-size: 100px; margin-block-end: -80px; position: relative; inset-block-start: 180px'],
@@ -159,7 +163,8 @@ for (const mesa of dibujadas) {
       });
       avisos.push(...defectos.map(({ clase, mensaje }) => `${condicion.nombre} · ${clase} · ${mensaje}`));
     }
-    expect(avisos).toEqual([]);
+    // El mismo defecto suele salir en todos los momentos: con una vez basta.
+    expect([...new Set(avisos)]).toEqual([]);
   });
 
   test(`${mesa}: toda pieza se ve, se puede tocar y se distingue si cambia`, async ({ page }) => {

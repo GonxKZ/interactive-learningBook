@@ -38,6 +38,8 @@ type Medio = 'pantalla' | 'papel';
 
 interface MomentoDibujado {
   readonly escena: string;
+  /** La escena compara dos historias, y a cada una le toca la mitad de la hoja. */
+  readonly comparada: boolean;
   readonly lugar: string;
   readonly pantalla: string;
   readonly papel: string;
@@ -51,13 +53,14 @@ function dibujar({ usar }: VistaRegistrada): readonly MomentoDibujado[] {
     const examinador = crearExaminador(motor);
     const distintos = new Map<string, MomentoDibujado>();
     for (const escena of escenarios) {
+      const comparada = escena.comparar !== undefined;
       for (const { lugar, instante } of momentosDe(motor, escena, (de) => acciones?.(de) ?? [], ESTADOS)) {
         const { configuracion, estado, anterior, sucesos, paso, pasos } = instante;
         const piezas = examinador.todas(estado).map(({ explicacion: _, relaciones, ...pieza }) => ({
           ...pieza,
           relaciones: relaciones.map(({ tipo, hacia, enLamina, matiz }) => [tipo, hacia, enLamina, matiz]),
         }));
-        const comoEsta = JSON.stringify(piezas);
+        const comoEsta = JSON.stringify([comparada, piezas]);
         if (distintos.has(comoEsta)) continue;
         const pintar = (medio: Medio): string => {
           const manda = medio === 'pantalla' ? sinHacerNada : null;
@@ -71,6 +74,7 @@ function dibujar({ usar }: VistaRegistrada): readonly MomentoDibujado[] {
         };
         distintos.set(comoEsta, {
           escena: escena.id,
+          comparada,
           lugar,
           pantalla: pintar('pantalla'),
           papel: pintar('papel'),
@@ -81,7 +85,32 @@ function dibujar({ usar }: VistaRegistrada): readonly MomentoDibujado[] {
   });
 }
 
-/** Cada dibujo va en la misma hoja desplegada en que lo pone el banco, para que tenga su mismo sitio. */
+/** El sitio que el banco le deja a un dibujo: la hoja entera o, si se comparan dos historias, una de sus mitades. */
+function EnSuSitio({
+  momento: { escena, comparada, lugar },
+  dibujo,
+}: {
+  readonly momento: MomentoDibujado;
+  readonly dibujo: string;
+}) {
+  const dos = comparada ? '' : undefined;
+  return (
+    <div className="banco__historias" data-dos={dos}>
+      <div className="banco__historia">
+        <div
+          className="banco__dibujo"
+          data-momento={lugar}
+          data-escena={escena}
+          data-comparada={dos}
+          dangerouslySetInnerHTML={{ __html: dibujo }}
+        />
+      </div>
+      {comparada && <div className="banco__historia" />}
+    </div>
+  );
+}
+
+/** Cada dibujo va en la misma hoja desplegada en que lo pone el banco. */
 function Hoja({
   titulo,
   momentos,
@@ -92,25 +121,22 @@ function Hoja({
   return (
     <main className="hoja">
       <h1>{titulo}</h1>
-      {momentos.map(({ escena, lugar, pantalla, papel }) => {
-        const suyo = { className: 'banco__dibujo', 'data-momento': lugar, 'data-escena': escena };
-        return (
-          <section key={lugar}>
-            <h2>{lugar}</h2>
-            <div className="banco-marco" data-medio="pantalla">
-              <div className="banco">
-                <div className="banco__hoja">
-                  <span className="mide-el-alto" />
-                  <div {...suyo} dangerouslySetInnerHTML={{ __html: pantalla }} />
-                </div>
+      {momentos.map((momento) => (
+        <section key={momento.lugar}>
+          <h2>{momento.lugar}</h2>
+          <div className="banco-marco" data-medio="pantalla">
+            <div className="banco" data-dos={momento.comparada ? '' : undefined}>
+              <div className="banco__hoja">
+                <span className="mide-el-alto" />
+                <EnSuSitio momento={momento} dibujo={momento.pantalla} />
               </div>
             </div>
-            <div className="banco-marco" data-medio="papel">
-              <div {...suyo} dangerouslySetInnerHTML={{ __html: papel }} />
-            </div>
-          </section>
-        );
-      })}
+          </div>
+          <div className="banco-marco" data-medio="papel">
+            <EnSuSitio momento={momento} dibujo={momento.papel} />
+          </div>
+        </section>
+      ))}
     </main>
   );
 }

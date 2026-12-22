@@ -101,7 +101,7 @@ export function dibujosFueraDePagina(): readonly string[] {
   }
   const escenas = new Map<string, Medido[]>();
   for (const dibujo of document.querySelectorAll('[data-momento]')) {
-    const tope = dibujo.parentElement?.querySelector('.mide-el-alto')?.getBoundingClientRect().height;
+    const tope = dibujo.closest('.banco__hoja')?.querySelector('.mide-el-alto')?.getBoundingClientRect().height;
     if (!dibujo.checkVisibility() || tope === undefined) continue;
     const caja = dibujo.getBoundingClientRect().height;
     const escena = dibujo.getAttribute('data-escena') ?? '';
@@ -125,7 +125,9 @@ export function dibujosFueraDePagina(): readonly string[] {
     const [menor, mayor] = [porCaja[0], porCaja.at(-1)];
     const defectos: string[] = [];
     if (masAlto !== undefined && masAlto.alto > masAlto.cabeDeAlto + MARGEN) {
-      defectos.push(`${masAlto.momento}: mide ${px(masAlto.alto)} de alto y en la página caben ${px(masAlto.cabeDeAlto)}`);
+      defectos.push(
+        `${masAlto.momento}: mide ${px(masAlto.alto)} de alto y en la página caben ${px(masAlto.cabeDeAlto)}`,
+      );
     }
     if (masAncho !== undefined && masAncho.ancho > masAncho.cabeDeAncho + MARGEN) {
       defectos.push(
@@ -133,7 +135,9 @@ export function dibujosFueraDePagina(): readonly string[] {
       );
     }
     if (menor !== undefined && mayor !== undefined && mayor.caja - menor.caja > MARGEN) {
-      defectos.push(`${mayor.momento}: mide ${px(mayor.caja)} de alto, y ${menor.momento}, ${px(menor.caja)}`);
+      defectos.push(
+        `${mayor.momento}: mide ${px(mayor.caja)} de alto, y ${menor.momento}, ${px(menor.caja)}`,
+      );
     }
     return defectos;
   });
@@ -141,7 +145,8 @@ export function dibujosFueraDePagina(): readonly string[] {
 
 /**
  * Momentos que se ven iguales. La hoja solo lleva momentos en los que alguna pieza está de otra manera, así que
- * no puede haber dos. Se miran como en papel, donde no están las marcas que pone el banco.
+ * no puede haber dos. Un estado que sale en una escena sola y en una comparada sí se dibuja dos veces, a distinto
+ * ancho, y esas dos no se comparan. Se miran como en papel, donde no están las marcas que pone el banco.
  */
 export async function momentosQueSeVenIguales(pagina: Page): Promise<readonly string[]> {
   await pagina.emulateMedia({ media: 'print' });
@@ -149,7 +154,9 @@ export async function momentosQueSeVenIguales(pagina: Page): Promise<readonly st
   const iguales: string[] = [];
   for (const dibujo of await pagina.locator('[data-momento]:visible').all()) {
     const momento = (await dibujo.getAttribute('data-momento')) ?? '';
-    const imagen = (await dibujo.screenshot({ animations: 'disabled' })).toString('base64');
+    const comparada = (await dibujo.getAttribute('data-comparada')) !== null;
+    const captura = (await dibujo.screenshot({ animations: 'disabled' })).toString('base64');
+    const imagen = `${comparada ? 'comparada' : 'sola'} ${captura}`;
     const otro = vistos.get(imagen);
     if (otro === undefined) vistos.set(imagen, momento);
     else iguales.push(`${momento} se ve igual que ${otro}, y alguna pieza ha cambiado`);

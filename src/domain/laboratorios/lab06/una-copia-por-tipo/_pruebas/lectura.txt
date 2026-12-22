@@ -8,7 +8,7 @@ La misma función genérica, `maximo`, compilada en C++, Rust y Java. Se ve qué
 - La JVM también compila a código de máquina, más tarde y solo lo que se usa mucho, y entonces puede ahorrarse las cajas de estas llamadas. Aquí se ve lo que escribe `javac`.
 - `rustc` parte el proyecto en trozos para compilarlos a la vez. Si un proyecto usa genéricos de otro, cada uno puede acabar con sus copias.
 - `rustc` deja una sola función para dos tipos que dan las mismas instrucciones, como `i64` e `isize`. Con los siete de la mesa no ocurre.
-- Con −0,0 y con los NaN, Java puede elegir otro número, porque `compareTo` los pone en orden y `<` no.
+- Con −0,0 y con lo que no es un número, como el resultado de `0.0 / 0.0`, Java puede elegir el otro argumento: `compareTo` los pone en orden y `<` no.
 - En C++, `extern template` evita que un archivo escriba copias que ya hace otro, y los módulos cambian el reparto.
 
 ## tres-tipos-tres-copias: Tres tipos, tres copias

@@ -1,0 +1,21 @@
+{
+  "id": "traducir-direcciones/sv39",
+  "titulo": "Los #define de xv6 que cortan una dirección de RISC-V",
+  "archivos": [
+    "walk.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra walk.c -o walk && ./walk",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pa 87f3d000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

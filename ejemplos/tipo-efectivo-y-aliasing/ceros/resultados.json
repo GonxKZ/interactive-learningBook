@@ -1,0 +1,47 @@
+{
+  "id": "tipo-efectivo-y-aliasing/ceros",
+  "huella": "e32ccb911014513445be3e34e08c28c79ba0e5088bcefa094d2ce789bcce3ace",
+  "huellas": {
+    "manifiesto": "00dddfa7f8cf6e284630bc4df60f0d0bf9d6a673dec27df7dcdcd314d4e72be0",
+    "archivos": [
+      {
+        "nombre": "ceros.c",
+        "huella": "fab8df7baa8b3a3b3e5629e3e6cf985d890779f58ca42d88af8676050373f4c6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:59:46.899Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "con-regla",
+      "orden": "gcc -std=c23 -O2 -c ceros.c && objdump -d -M intel --no-show-raw-insn -r ceros.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <poner_a_cero>:\n   0:\tendbr64\n   4:\tmov    rdi,QWORD PTR [rip+0x0]        # b <poner_a_cero+0xb>\n\t\t\t7: R_X86_64_PC32\tP-0x4\n   b:\tmov    edx,0x9c40\n  10:\txor    esi,esi\n  12:\tjmp    17 <poner_a_cero+0x17>\n\t\t\t13: R_X86_64_PLT32\tmemset-0x4\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-regla",
+      "orden": "gcc -std=c23 -O2 -fno-strict-aliasing -c ceros.c && objdump -d -M intel --no-show-raw-insn -r ceros.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <poner_a_cero>:\n   0:\tendbr64\n   4:\txor    eax,eax\n   6:\tnop    DWORD PTR [rax+0x0]\n   a:\tdata16 cs nop WORD PTR [rax+rax*1+0x0]\n  15:\tdata16 cs nop WORD PTR [rax+rax*1+0x0]\n  20:\tmov    rdx,QWORD PTR [rip+0x0]        # 27 <poner_a_cero+0x27>\n\t\t\t23: R_X86_64_PC32\tP-0x4\n  27:\tmov    DWORD PTR [rdx+rax*1],0x0\n  2e:\tadd    rax,0x4\n  32:\tcmp    rax,0x9c40\n  38:\tjne    20 <poner_a_cero+0x20>\n  3a:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-con-regla",
+      "orden": "clang -std=c23 -O2 -c ceros.c && objdump -d -M intel --no-show-raw-insn -r ceros.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <poner_a_cero>:\n   0:\tmov    rdi,QWORD PTR [rip+0x0]        # 7 <poner_a_cero+0x7>\n\t\t\t3: R_X86_64_PC32\tP-0x4\n   7:\tmov    edx,0x9c40\n   c:\txor    esi,esi\n   e:\tjmp    13 <poner_a_cero+0x13>\n\t\t\tf: R_X86_64_PLT32\tmemset-0x4\n",
+      "errores": ""
+    }
+  ]
+}

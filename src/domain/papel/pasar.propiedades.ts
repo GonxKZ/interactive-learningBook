@@ -98,6 +98,12 @@ describe('la curva', () => {
           expect(Math.acos(Math.min(1, coseno))).toBeLessThan(Math.PI / n + 1e-3);
         });
       }),
+      {
+        examples: [
+          [{ avance: 0.40048166121299317, agarre: 0, n: 3 }],
+          [{ avance: 0.54, agarre: 0.5, n: 20 }],
+        ],
+      },
     );
   });
 

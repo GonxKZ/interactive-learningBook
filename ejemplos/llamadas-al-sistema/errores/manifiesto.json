@@ -1,0 +1,22 @@
+{
+  "id": "llamadas-al-sistema/errores",
+  "titulo": "El mismo error, visto desde los dos lados de la biblioteca",
+  "archivos": [
+    "errores.c",
+    "mi_write.s"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -O2 errores.c mi_write.s -o errores && ./errores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mi_write devuelve -9"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

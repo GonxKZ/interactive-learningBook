@@ -1,16 +1,24 @@
 {
   "id": "tipo-efectivo-y-aliasing/ceros",
-  "huella": "e32ccb911014513445be3e34e08c28c79ba0e5088bcefa094d2ce789bcce3ace",
+  "huella": "359e70795cbadce06a6f97e85dc5e9b0ca905431e1a11dff5f00a59e9b397ef2",
   "huellas": {
-    "manifiesto": "00dddfa7f8cf6e284630bc4df60f0d0bf9d6a673dec27df7dcdcd314d4e72be0",
+    "manifiesto": "c1d64eeaaf4a22be4fea714c57eb8a88a8a0f16abd5c93c6412d7fb0915c0a7f",
     "archivos": [
       {
-        "nombre": "ceros.c",
-        "huella": "fab8df7baa8b3a3b3e5629e3e6cf985d890779f58ca42d88af8676050373f4c6"
+        "nombre": "pista.h",
+        "huella": "9d9d782d9d85dd9d5298446c1081ace43640f7a94b6c92ff2a23e2baf44a1cbe"
+      },
+      {
+        "nombre": "pista.c",
+        "huella": "031b77729c5e3de8e2a06101a345667e067c7399930123ef80f2b56cc77cf51a"
+      },
+      {
+        "nombre": "encima.c",
+        "huella": "6deee2ab5d5aca0b7b6a4398bc5bbed64d3509abdeebf3943631812304f5a937"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:59:46.899Z",
+  "ejecutado": "2026-12-22T07:15:30.259Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -21,26 +29,34 @@
   "pasos": [
     {
       "id": "con-regla",
-      "orden": "gcc -std=c23 -O2 -c ceros.c && objdump -d -M intel --no-show-raw-insn -r ceros.o | tail -n +7",
+      "orden": "gcc -std=c23 -O2 -c pista.c && objdump -d -M intel --no-show-raw-insn -r pista.o | tail -n +7",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "0000000000000000 <poner_a_cero>:\n   0:\tendbr64\n   4:\tmov    rdi,QWORD PTR [rip+0x0]        # b <poner_a_cero+0xb>\n\t\t\t7: R_X86_64_PC32\tP-0x4\n   b:\tmov    edx,0x9c40\n  10:\txor    esi,esi\n  12:\tjmp    17 <poner_a_cero+0x17>\n\t\t\t13: R_X86_64_PLT32\tmemset-0x4\n",
+      "salida": "0000000000000000 <silenciar>:\n   0:\tendbr64\n   4:\tmov    edx,DWORD PTR [rdi+0x8]\n   7:\ttest   edx,edx\n   9:\tjle    20 <silenciar+0x20>\n   b:\tmov    rdi,QWORD PTR [rdi]\n   e:\tshl    rdx,0x2\n  12:\txor    esi,esi\n  14:\tjmp    19 <silenciar+0x19>\n\t\t\t15: R_X86_64_PLT32\tmemset-0x4\n  19:\tnop    DWORD PTR [rax+0x0]\n  20:\tret\n",
       "errores": ""
     },
     {
       "id": "sin-regla",
-      "orden": "gcc -std=c23 -O2 -fno-strict-aliasing -c ceros.c && objdump -d -M intel --no-show-raw-insn -r ceros.o | tail -n +7",
+      "orden": "gcc -std=c23 -O2 -fno-strict-aliasing -c pista.c && objdump -d -M intel --no-show-raw-insn -r pista.o | tail -n +7",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "0000000000000000 <poner_a_cero>:\n   0:\tendbr64\n   4:\txor    eax,eax\n   6:\tnop    DWORD PTR [rax+0x0]\n   a:\tdata16 cs nop WORD PTR [rax+rax*1+0x0]\n  15:\tdata16 cs nop WORD PTR [rax+rax*1+0x0]\n  20:\tmov    rdx,QWORD PTR [rip+0x0]        # 27 <poner_a_cero+0x27>\n\t\t\t23: R_X86_64_PC32\tP-0x4\n  27:\tmov    DWORD PTR [rdx+rax*1],0x0\n  2e:\tadd    rax,0x4\n  32:\tcmp    rax,0x9c40\n  38:\tjne    20 <poner_a_cero+0x20>\n  3a:\tret\n",
+      "salida": "0000000000000000 <silenciar>:\n   0:\tendbr64\n   4:\tmov    eax,DWORD PTR [rdi+0x8]\n   7:\ttest   eax,eax\n   9:\tjle    33 <silenciar+0x33>\n   b:\txor    eax,eax\n   d:\tnop    DWORD PTR [rax+rax*1+0x0]\n  15:\tdata16 cs nop WORD PTR [rax+rax*1+0x0]\n  20:\tmov    rdx,QWORD PTR [rdi]\n  23:\tmov    DWORD PTR [rdx+rax*4],0x0\n  2a:\tadd    rax,0x1\n  2e:\tcmp    DWORD PTR [rdi+0x8],eax\n  31:\tjg     20 <silenciar+0x20>\n  33:\tret\n",
       "errores": ""
     },
     {
       "id": "clang-con-regla",
-      "orden": "clang -std=c23 -O2 -c ceros.c && objdump -d -M intel --no-show-raw-insn -r ceros.o | tail -n +7",
+      "orden": "clang -std=c23 -O2 -c pista.c && objdump -d -M intel --no-show-raw-insn -r pista.o | tail -n +7",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "0000000000000000 <poner_a_cero>:\n   0:\tmov    rdi,QWORD PTR [rip+0x0]        # 7 <poner_a_cero+0x7>\n\t\t\t3: R_X86_64_PC32\tP-0x4\n   7:\tmov    edx,0x9c40\n   c:\txor    esi,esi\n   e:\tjmp    13 <poner_a_cero+0x13>\n\t\t\tf: R_X86_64_PLT32\tmemset-0x4\n",
+      "salida": "0000000000000000 <silenciar>:\n   0:\tmovsxd rdx,DWORD PTR [rdi+0x8]\n   4:\ttest   rdx,rdx\n   7:\tjle    17 <silenciar+0x17>\n   9:\tmov    rdi,QWORD PTR [rdi]\n   c:\tshl    rdx,0x2\n  10:\txor    esi,esi\n  12:\tjmp    17 <silenciar+0x17>\n\t\t\t13: R_X86_64_PLT32\tmemset-0x4\n  17:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "encima",
+      "orden": "gcc -std=c23 -O2 pista.c encima.c -o con && gcc -std=c23 -O2 -fno-strict-aliasing pista.c encima.c -o sin && echo \"con la regla\" && ./con && echo \"sin ella\" && ./sin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con la regla\nborrados detrás de la pista: 4 de 4\nsin ella\nborrados detrás de la pista: 0 de 4\n",
       "errores": ""
     }
   ]

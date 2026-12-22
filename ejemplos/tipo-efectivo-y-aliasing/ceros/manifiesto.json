@@ -1,14 +1,16 @@
 {
   "id": "tipo-efectivo-y-aliasing/ceros",
-  "titulo": "Diez mil ceros",
+  "titulo": "Silenciar una pista de audio",
   "archivos": [
-    "ceros.c"
+    "pista.h",
+    "pista.c",
+    "encima.c"
   ],
   "pasos": [
     {
       "id": "con-regla",
       "titulo": "GCC con -O2",
-      "orden": "gcc -std=c23 -O2 -c ceros.c && objdump -d -M intel --no-show-raw-insn -r ceros.o | tail -n +7",
+      "orden": "gcc -std=c23 -O2 -c pista.c && objdump -d -M intel --no-show-raw-insn -r pista.o | tail -n +7",
       "espera": {
         "clase": "exito",
         "salida": {
@@ -19,22 +21,33 @@
     {
       "id": "sin-regla",
       "titulo": "GCC con -O2 -fno-strict-aliasing",
-      "orden": "gcc -std=c23 -O2 -fno-strict-aliasing -c ceros.c && objdump -d -M intel --no-show-raw-insn -r ceros.o | tail -n +7",
+      "orden": "gcc -std=c23 -O2 -fno-strict-aliasing -c pista.c && objdump -d -M intel --no-show-raw-insn -r pista.o | tail -n +7",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "cmp    rax,0x9c40"
+          "contiene": "cmp    DWORD PTR [rdi+0x8],eax"
         }
       }
     },
     {
       "id": "clang-con-regla",
       "titulo": "Clang con -O2",
-      "orden": "clang -std=c23 -O2 -c ceros.c && objdump -d -M intel --no-show-raw-insn -r ceros.o | tail -n +7",
+      "orden": "clang -std=c23 -O2 -c pista.c && objdump -d -M intel --no-show-raw-insn -r pista.o | tail -n +7",
       "espera": {
         "clase": "exito",
         "salida": {
           "contiene": "memset"
+        }
+      }
+    },
+    {
+      "id": "encima",
+      "titulo": "GCC con -O2, con la regla y sin ella",
+      "orden": "gcc -std=c23 -O2 pista.c encima.c -o con && gcc -std=c23 -O2 -fno-strict-aliasing pista.c encima.c -o sin && echo \"con la regla\" && ./con && echo \"sin ella\" && ./sin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin ella\nborrados detrás de la pista: 0 de 4"
         }
       }
     }

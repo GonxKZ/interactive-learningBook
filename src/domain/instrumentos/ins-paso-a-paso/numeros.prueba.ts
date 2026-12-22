@@ -1,6 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
-import { aHex, comoDireccion, conMenos, deHex, enDecimal, enUtf8 } from './numeros.ts';
+import { aHex, comoDireccion, conMenos, deHex, enDecimal, enPocoSitio, enUtf8 } from './numeros.ts';
 
 describe('los números de 64 bits', () => {
   it('van y vuelven de sus 16 cifras', () => {
@@ -12,6 +12,12 @@ describe('los números de 64 bits', () => {
     expect(enDecimal(deHex('fffffffffffffffd'))).toBe('−3');
     expect(conMenos(3n)).toBe('3');
     expect(comoDireccion(0x401000)).toBe('0x401000');
+  });
+  it('en poco sitio, de los largos quedan las cuatro primeras cifras y las cuatro últimas', () => {
+    expect(enPocoSitio('0x7fffffffdfb0')).toBe('0x7fff…dfb0');
+    expect(enPocoSitio('0x123456789')).toBe('0x1234…6789');
+    expect(enPocoSitio('0x12345678')).toBe('0x12345678');
+    expect(enPocoSitio('−1234567890')).toBe('−1234567890');
   });
 });
 

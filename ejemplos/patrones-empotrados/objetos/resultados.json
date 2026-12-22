@@ -1,0 +1,61 @@
+{
+  "id": "patrones-empotrados/objetos",
+  "huella": "9c486ed4944f5639abe72836a89ca0e162a10d5c978aea58133f5e58e964f7e8",
+  "huellas": {
+    "manifiesto": "f79d0fa5389d4eb481de13507723f2dc55ab25f0aa2f9291a4445b695e00406e",
+    "archivos": [
+      {
+        "nombre": "marco.h",
+        "huella": "d6d14c6107beed6aa7bf5a43b79a06a4a1b8d6a95a6a5cc2293d5205b80c30b0"
+      },
+      {
+        "nombre": "marco.c",
+        "huella": "b10ad44d3a429fd5afd619746e37d198f17521703da87060884f2df8e53157c7"
+      },
+      {
+        "nombre": "boton.c",
+        "huella": "f803f265639c6e303b6bd629706c4ad20ef4f127c075736af65aee000bffc2c2"
+      },
+      {
+        "nombre": "larga.c",
+        "huella": "3f1db2927c7e7f4663bb71a924f2d0ffc37fd8d63d670f6ab99657acfb77ac30"
+      },
+      {
+        "nombre": "particulas.c",
+        "huella": "419e3ff13f36192f3b0680bc1faec600a5ef6e9df6cb726b96c75fe613e33e8a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T10:52:59.268Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "boton",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 boton.c marco.c -o boton && ./boton",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 127 ms  la luz está encendida\n 925 ms  la luz está apagada\nel cable ha cambiado 12 veces\n",
+      "errores": ""
+    },
+    {
+      "id": "larga",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 larga.c marco.c -o larga && ./larga",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 373 ms  pulsación corta\n1925 ms  pulsación larga\n",
+      "errores": ""
+    },
+    {
+      "id": "particulas",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 particulas.c marco.c -o particulas && ./particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  25 ms  la radio empieza a mandar x = 109\n  37 ms  la radio ha terminado\n  65 ms  la radio empieza a mandar x = 124\n  77 ms  la radio ha terminado\n 105 ms  la radio empieza a mandar x = 127\n 117 ms  la radio ha terminado\nal final  x = 124 224 324 424\n",
+      "errores": ""
+    }
+  ]
+}

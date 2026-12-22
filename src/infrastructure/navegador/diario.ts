@@ -29,6 +29,12 @@ export function crearDiario(abrir: () => Storage): Diario {
       clave.startsWith(PREFIJO),
     );
   return {
+    sirve: () =>
+      conCaja((caja) => {
+        caja.setItem(PREFIJO, '');
+        caja.removeItem(PREFIJO);
+        return true;
+      }, false),
     apuntar: (apunte) =>
       conCaja((caja) => {
         caja.setItem(claveDe(apunte), JSON.stringify(apunte));

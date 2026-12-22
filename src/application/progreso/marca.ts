@@ -76,7 +76,12 @@ export function esMarca(valor: unknown): valor is Marca {
     case 'leido':
       return esElemento(elemento, SECCION);
     case 'posicion':
-      return esElemento(elemento, CAPITULO) && esApartado(valor['apartado']);
+      return (
+        esElemento(elemento, CAPITULO) &&
+        esApartado(valor['apartado']) &&
+        (valor['titulo'] === undefined || esApartado(valor['titulo'])) &&
+        (valor['tras'] === undefined || Number.isSafeInteger(valor['tras']))
+      );
     case 'apuesta': {
       const opcion = valor['opcion'];
       return (

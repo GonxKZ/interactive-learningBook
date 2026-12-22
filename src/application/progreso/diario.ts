@@ -14,10 +14,13 @@ export interface Quitada {
   readonly elemento: Elemento;
   readonly quitada: true;
 }
-export type Apunte = Marca | Quitada;
+/** `aCiegas`: es una respuesta escrita sin haber podido leer la de otros días. */
+export type Apunte = (Marca | Quitada) & { readonly aCiegas?: true };
 
 /** Hay como mucho un apunte de cada clase por elemento: el último. */
 export interface Diario {
+  /** Si el navegador deja escribir en él. */
+  readonly sirve: () => boolean;
   /** Lo deja escrito antes de volver. Falso si el navegador no deja. */
   readonly apuntar: (apunte: Apunte) => boolean;
   /** Lo borra, si en su lugar no se ha apuntado otra cosa. */
@@ -39,20 +42,28 @@ export interface Piezas {
   /** Se cumple cuando la página ya no tiene prisa. Lo guardado no se lee antes. */
   readonly alRato: Promise<unknown>;
   /** Algo se va a perder al salir de la página: no lo tienen ni el almacén ni el diario. */
-  readonly alPerderse: () => void;
+  readonly alPerderse: (marca: Marca) => void;
 }
 
 export function crearAlmacenConDiario({ diario, abrir, alRato, alPerderse }: Piezas): AlmacenDeProgreso {
   let abierto: Promise<AlmacenQueDura> | null = null;
-  const traer = (): Promise<AlmacenQueDura> => (abierto ??= abrir());
+  /** El almacén no ha dejado leer lo de otros días. */
+  let ciego = false;
+  const traer = (): Promise<AlmacenQueDura> =>
+    (abierto ??= abrir().then(async (almacen) => {
+      ciego = !(await almacen.completo());
+      return almacen;
+    }));
   /** El último apunte de cada marca. Dos iguales con otro en medio no son el mismo. */
   const ultimos = new Map<string, Apunte>();
 
   /** Apunta, y dice si queda guardado en algún sitio cuando el almacén termina. */
   async function hacer(
-    apunte: Apunte,
+    cambio: Marca | Quitada,
     operacion: (almacen: AlmacenQueDura) => Promise<void>,
   ): Promise<boolean> {
+    // Un objeto nuevo cada vez: quien llama puede guardar dos veces el mismo.
+    const apunte: Apunte = ciego && cambio.clase === 'nota' ? { ...cambio, aCiegas: true } : { ...cambio };
     const clave = `${apunte.clase} ${apunte.elemento}`;
     ultimos.set(clave, apunte);
     const apuntado = diario.apuntar(apunte);
@@ -69,8 +80,7 @@ export function crearAlmacenConDiario({ diario, abrir, alRato, alPerderse }: Pie
       return (await traer()).todas();
     },
     guardar: async (marca) => {
-      // Una copia: quien llama puede guardar dos veces el mismo objeto.
-      if (!(await hacer({ ...marca }, (almacen) => almacen.guardar(marca)))) alPerderse();
+      if (!(await hacer(marca, (almacen) => almacen.guardar(marca)))) alPerderse(marca);
     },
     quitar: async (clase, elemento) => {
       await hacer({ clase, elemento, quitada: true }, (almacen) => almacen.quitar(clase, elemento));
@@ -79,5 +89,7 @@ export function crearAlmacenConDiario({ diario, abrir, alRato, alPerderse }: Pie
       diario.vaciar();
       await (await traer()).vaciar();
     },
+    // Si ni el diario deja escribir, el navegador lo tiene todo cerrado y no hay nada guardado que leer.
+    completo: async () => (await traer()).completo().then((si) => si || !diario.sirve()),
   };
 }

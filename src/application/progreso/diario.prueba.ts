@@ -12,6 +12,7 @@ function diarioDePrueba(deja = true) {
   const apuntes = new Map<string, unknown>();
   const clave = ({ clase, elemento }: Apunte): string => `${clase} ${elemento}`;
   const diario: Diario = {
+    sirve: () => deja,
     apuntar: (apunte) => {
       if (deja) apuntes.set(clave(apunte), structuredClone(apunte));
       return deja;
@@ -29,7 +30,12 @@ function diarioDePrueba(deja = true) {
 }
 
 /** Lo que hay en disco, visto desde una página que se cierra después de `turnos` operaciones. */
-function almacenQueSeCierra(disco: AlmacenDeProgreso, turnos: number, dura = true): AlmacenQueDura {
+function almacenQueSeCierra(
+  disco: AlmacenDeProgreso,
+  turnos: number,
+  dura = true,
+  completo = true,
+): AlmacenQueDura {
   let quedan = turnos;
   let ultima: Promise<unknown> = Promise.resolve();
   const enCola = <T>(operacion: () => Promise<T>): Promise<T> => {
@@ -43,6 +49,7 @@ function almacenQueSeCierra(disco: AlmacenDeProgreso, turnos: number, dura = tru
     quitar: (clase, elemento) => enCola(() => disco.quitar(clase, elemento)),
     vaciar: () => enCola(() => disco.vaciar()),
     persistente: () => enCola(() => Promise.resolve(dura)),
+    completo: () => enCola(() => Promise.resolve(completo)),
   };
 }
 
@@ -136,6 +143,20 @@ describe('almacén con diario', () => {
     expect([...apuntes.values()]).toEqual([MARCA]);
   });
 
+  it('sabe si está todo, salvo que el navegador lo tenga todo cerrado y no haya nada que leer', async () => {
+    const estaTodo = (completo: boolean, deja: boolean): Promise<boolean> =>
+      crearAlmacenConDiario({
+        diario: diarioDePrueba(deja).diario,
+        abrir: () =>
+          Promise.resolve(almacenQueSeCierra(crearAlmacenEnMemoria(), SIN_FIN, completo, completo)),
+        alRato: Promise.resolve(),
+        alPerderse: () => undefined,
+      }).completo();
+    expect(await estaTodo(true, true)).toBe(true);
+    expect(await estaTodo(false, true)).toBe(false);
+    expect(await estaTodo(false, false)).toBe(true);
+  });
+
   it('vaciar borra también lo apuntado', async () => {
     const { diario, apuntes } = diarioDePrueba();
     diario.apuntar(MARCA);
@@ -158,6 +179,7 @@ describe('recuperar', () => {
     const tachar = vi.fn();
     const disco = crearAlmacenEnMemoria();
     await recuperar(almacenQueSeCierra(disco, SIN_FIN), {
+      sirve: () => true,
       apuntar: () => true,
       tachar,
       pendientes: () => [...raros, MARCA],
@@ -165,5 +187,98 @@ describe('recuperar', () => {
     });
     expect(tachar.mock.calls).toEqual([[MARCA]]);
     expect(await disco.todas()).toEqual([MARCA]);
+  });
+
+  const nota = (texto: string, cuando: number): Marca => ({
+    clase: 'nota',
+    elemento: 'ejercicio:pila',
+    texto,
+    cuando,
+  });
+  /** Una visita en la que el almacén no llega: se escribe esto, sin ver lo que hay en el disco. */
+  async function visitaACiegas(diario: Diario, textos: readonly string[]): Promise<void> {
+    const suplente = almacenQueSeCierra(crearAlmacenEnMemoria(), SIN_FIN, false, false);
+    await recuperar(suplente, diario);
+    const pagina = crearAlmacenConDiario({
+      diario,
+      abrir: () => Promise.resolve(suplente),
+      alRato: Promise.resolve(),
+      alPerderse: () => undefined,
+    });
+    await pagina.todas();
+    for (const [i, texto] of textos.entries()) {
+      if (texto === '') await pagina.quitar('nota', 'ejercicio:pila');
+      else await pagina.guardar(nota(texto, 100 + i));
+    }
+  }
+  const respuesta = async (disco: AlmacenDeProgreso): Promise<string | null> => {
+    const suya = (await disco.todas()).find(({ clase }) => clase === 'nota');
+    return suya?.clase === 'nota' ? suya.texto : null;
+  };
+
+  it('lo escrito sin poder leer lo de otros días se pone detrás, y no encima', async () => {
+    const disco = crearAlmacenEnMemoria([nota('Lo de ayer', 1)]);
+    const { diario, apuntes } = diarioDePrueba();
+    await visitaACiegas(diario, ['h', 'hola']);
+    // Otra visita igual sigue donde se quedó esta.
+    await visitaACiegas(diario, ['hola y adiós']);
+    await recuperar(almacenQueSeCierra(disco, SIN_FIN), diario);
+    expect(await disco.todas()).toEqual([nota('Lo de ayer\n\nhola y adiós', 100)]);
+    expect(apuntes.size).toBe(0);
+  });
+
+  it('vaciar una caja sin ver lo de otros días no lo borra', async () => {
+    const disco = crearAlmacenEnMemoria([nota('Lo de ayer', 1)]);
+    const { diario, apuntes } = diarioDePrueba();
+    await visitaACiegas(diario, ['hola', '']);
+    await recuperar(almacenQueSeCierra(disco, SIN_FIN), diario);
+    expect(await respuesta(disco)).toBe('Lo de ayer');
+    expect(apuntes.size).toBe(0);
+  });
+
+  it('si no había nada de otros días, queda lo escrito', async () => {
+    const disco = crearAlmacenEnMemoria();
+    const { diario } = diarioDePrueba();
+    await visitaACiegas(diario, ['hola']);
+    await recuperar(almacenQueSeCierra(disco, SIN_FIN), diario);
+    expect(await disco.todas()).toEqual([nota('hola', 100)]);
+  });
+
+  test.prop([
+    fc.array(fc.string({ maxLength: 12 }), { maxLength: 4 }),
+    fc.array(fc.array(fc.string({ maxLength: 12 }), { maxLength: 4 }), { maxLength: 4 }),
+  ])('ninguna visita a ciegas borra lo que se había escrito', async (deAntes, visitas) => {
+    const antes = deAntes.join(' ').trim();
+    const disco = crearAlmacenEnMemoria(antes === '' ? [] : [nota(antes, 1)]);
+    const { diario } = diarioDePrueba();
+    for (const textos of visitas) await visitaACiegas(diario, textos);
+    await recuperar(almacenQueSeCierra(disco, SIN_FIN), diario);
+    expect((await respuesta(disco)) ?? '').toContain(antes);
+  });
+
+  it('abre el almacén antes de mirar lo pendiente: otra pestaña puede haberlo pasado ya', async () => {
+    const { diario } = diarioDePrueba();
+    diario.apuntar(nota('vieja', 1));
+    const disco = crearAlmacenEnMemoria();
+    const lento: AlmacenQueDura = {
+      ...almacenQueSeCierra(disco, SIN_FIN),
+      persistente: async () => {
+        // Mientras se abre, la otra pestaña pasa lo suyo.
+        diario.tachar(nota('vieja', 1));
+        await disco.guardar(nota('nueva', 2));
+        return true;
+      },
+    };
+    await recuperar(lento, diario);
+    expect(await respuesta(disco)).toBe('nueva');
+  });
+
+  it('se para si ya no lo espera nadie', async () => {
+    const { diario, apuntes } = diarioDePrueba();
+    diario.apuntar(MARCA);
+    const disco = crearAlmacenEnMemoria();
+    await recuperar(almacenQueSeCierra(disco, SIN_FIN), diario, () => false);
+    expect(await disco.todas()).toEqual([]);
+    expect(apuntes.size).toBe(1);
   });
 });

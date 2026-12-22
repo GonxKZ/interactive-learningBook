@@ -1,7 +1,7 @@
-/** El papelito que dice que el navegador no deja guardar nada. Sale una vez por visita. */
+/** El papelito que dice que el navegador no deja guardar nada. Sale al contestar algo, una vez por visita. */
 const CLAVE = 'estratos:avisado';
 const DICE =
-  'Tu navegador no deja que este libro guarde nada. Puedes leer y contestar igual, pero lo que hagas se perderá al cambiar de capítulo o al cerrarlo.';
+  'Tu navegador no deja guardar nada. Lo que contestes se perderá al cambiar de capítulo o al cerrarlo.';
 
 /** Cierto la primera vez. Si tampoco deja apuntar esto, lo es una vez en cada capítulo. */
 let dicho = false;

@@ -212,6 +212,7 @@ export class Motor implements Pintor {
       { signal },
     );
     lienzo.addEventListener('webglcontextlost', () => this.cerrar(undefined), { signal });
+    this.agendar();
   }
 
   /** Levanta un montaje de esta ilustración. Si había otra levantada, la suelta. */
@@ -239,6 +240,7 @@ export class Motor implements Pintor {
     this.reajuste.unobserve(escena.figura);
     this.lienzo.remove();
     this.escena = null;
+    this.detenida = false;
   }
 
   /**
@@ -335,16 +337,23 @@ export class Motor implements Pintor {
   /* ---- El reloj ---- */
 
   private agendar(): void {
-    if (this.pendiente !== 0 || this.escena === null || this.detenida || !this.visible) return;
+    if (this.pendiente !== 0 || this.vida.signal.aborted) return;
+    if (this.escena === null ? this.programas.estan(false) : this.detenida || !this.visible) return;
     this.pendiente = requestAnimationFrame(this.paso);
   }
 
   private readonly paso = (ahora: number): void => {
     this.pendiente = 0;
     const { escena, gl } = this;
-    const seVe = this.visible && document.visibilityState === 'visible';
-    if (escena === null || this.detenida || !seVe || gl.isContextLost()) {
+    const seVe = document.visibilityState === 'visible' && (escena === null || this.visible);
+    if (this.detenida || !seVe || gl.isContextLost()) {
       this.antes = 0;
+      return;
+    }
+    if (escena === null) {
+      // Abierto y sin nada levantado: compila, para que la primera imagen no tenga que esperar.
+      this.compilar(false);
+      this.agendar();
       return;
     }
     if (this.faltaCompilar(escena) || this.vaConRetraso(ahora)) {
@@ -556,6 +565,7 @@ export class Motor implements Pintor {
       gl.uniform3fv(u('u_papel'), ambiente.papel);
       gl.uniform3fv(u('u_tinta'), ambiente.tinta);
       gl.uniform3fv(u('u_acento'), ambiente.acento);
+      gl.uniform3fv(u('u_sobre'), ambiente.sobre);
       gl.uniform3fv(u('u_dato'), ambiente.dato);
       gl.uniform1f(u('u_materia'), materia);
       gl.uniform1f(u('u_foco'), escena.valor('foco'));
@@ -1138,7 +1148,7 @@ export class Motor implements Pintor {
     gl.vertexAttrib4f(5, v(10), v(11), v(12), v(13));
     gl.vertexAttrib4f(6, v(14), v(15), v(16), v(17));
     gl.vertexAttrib4f(7, v(18), v(19), v(20), v(21));
-    gl.vertexAttrib3f(8, v(22), v(23), v(24));
+    gl.vertexAttrib4f(8, v(22), v(23), v(24), v(25));
   }
 
   private lanzarMalla(malla: MallaArmada | undefined, copias: number): void {

@@ -207,7 +207,7 @@ export class Escena {
   readonly piezas = new Map<string, number>();
   private readonly datosDePiezas = new Float32Array(PIEZAS * 2 * 4);
   private piezasSucias = true;
-  private readonly quienes: { vivo: Vivo; nivel: NivelVivo }[] = [];
+  private readonly quienes = new Map<number, { vivo: Vivo; nivel: NivelVivo }>();
   private destacadas: ReadonlySet<number> = new Set();
   private readonly manos = new Map<
     number,
@@ -243,7 +243,10 @@ export class Escena {
       siguiente: 0,
       piezaDe: (solido) => this.numeroDePieza(solido),
       numerar: (vivo, nivel) => {
-        this.quienes[vivo.quien] = { vivo, nivel };
+        this.quienes.set(vivo.quien, { vivo, nivel });
+      },
+      olvidar: ({ quien }) => {
+        this.quienes.delete(quien);
       },
     };
     const { width, height } = figura.getBoundingClientRect();
@@ -342,7 +345,7 @@ export class Escena {
   piezaEn(x: number, y: number): Hallazgo | null {
     const huella = this.motor.pisar(this, x, y);
     if (huella === null) return null;
-    const quien = this.quienes[huella.quien];
+    const quien = this.quienes.get(huella.quien);
     if (quien === undefined) return null;
     const { pieza, ejemplar, id } = quien.vivo.solido;
     return {
@@ -606,7 +609,7 @@ export class Escena {
     const camino = nivelesDe(montaje);
     camino.forEach((m, k) => {
       const nivel = this.niveles[k];
-      if (nivel === undefined) this.niveles[k] = new NivelVivo(this.taller, m);
+      if (nivel === undefined) this.niveles[k] = new NivelVivo(this.taller, m, k);
       else if (nivel.montaje !== m) nivel.poner(m, deGolpe);
       const pose = enLista(m.pose);
       const suyo = (this.porNivel[k] ??= {
@@ -783,7 +786,7 @@ export class Escena {
       const dentro = nivel?.montaje.dentro;
       if (nivel === undefined || dentro === undefined) return [0, 0, 0];
       return this.conMano(
-        suma(dentro.en, nivel.desvioDe(dentro.pieza, this.despieceDe(k))),
+        suma(dentro.en, nivel.desvioDe(dentro, this.despieceDe(k))),
         this.numeroDePieza(dentro),
       );
     };

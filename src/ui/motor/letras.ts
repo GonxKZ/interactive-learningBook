@@ -1,29 +1,37 @@
 /** La letra impresa sobre las piezas: una lámina con todos los textos y un cuadro por cada uno. */
+import { LETRAS, LINEA_BASE, PARTE_DE_LETRA } from '#dominio/grabado/letra.ts';
 import { limitar, por, resta, suma } from '#dominio/montaje/algebra.ts';
 import { anchoDeLetra } from '#dominio/montaje/camara.ts';
 import type { Corta } from '#dominio/montaje/montaje.ts';
 import { crearTextura } from './gpu.ts';
 import type { Gl } from './gpu.ts';
+import { LUZ } from './nivel.ts';
 import type { Impresa, NivelVivo } from './nivel.ts';
 import { DEBAJO, HOLGURA_DE_LETRA } from './sombreadores.ts';
 
 const LADO = 2048;
 /** Unidad de textura en la que se lee la lámina de letras. */
 export const SITIO_DEL_ATLAS = 8;
+/** Píxeles del alto de un renglón en la lámina, y los menos que puede medir para que quepan todos los que se ven. */
 const ALTO = 64;
-/** Píxeles en blanco alrededor de cada texto, para que de lejos no se mezcle con el de al lado. */
-const HUECO = 2;
+const ALTO_MINIMO = 8;
+/** Lo que se deja en blanco alrededor de cada renglón. Ahí asoman la tilde de una mayúscula y el rabo de una cedilla. */
+const HUECO = 6;
 /** Sitio, letra, apartado, pieza, tinta y de quién es, lo que hay desde el centro del texto, ese centro, y su derecha y su alto. */
-const REPARTO = [3, 2, 4, 3, 4, 3, 3, 3] as const;
+const REPARTO = [3, 2, 4, 4, 4, 3, 3, 3] as const;
 const POR_VERTICE = REPARTO.reduce((total, cuantos) => total + cuantos, 0);
-const LETRAS = {
-  interfaz: [600, '"Estratos Interfaz", "Helvetica Neue", Arial, sans-serif'],
-  codigo: [500, '"Estratos Código", ui-monospace, Menlo, Consolas, monospace'],
-} as const;
-const SIN_SITIO = [0, 0, 0] as const;
+/** Dónde está un renglón en la lámina, y lo que ocupa a lo ancho. */
+type Sitio = readonly [x: number, y: number, ancho: number];
+const SIN_SITIO: Sitio = [0, 0, 0];
 const TINTAS = { tinta: 0, acento: 1, claro: 2 } as const;
 
 type Cuadro = readonly [readonly number[], readonly number[], readonly number[], readonly number[]];
+
+interface Impresos {
+  readonly tramos: readonly Tramo[];
+  readonly buffer: WebGLBuffer;
+  readonly vao: WebGLVertexArrayObject;
+}
 
 interface Tramo {
   readonly vao: WebGLVertexArrayObject;
@@ -36,16 +44,14 @@ export class Letras {
   readonly textura: WebGLTexture;
   private readonly gl: Gl;
   private readonly lamina: HTMLCanvasElement;
-  private readonly sitios = new Map<string, readonly [number, number, number]>();
-  private tramos = new WeakMap<
-    NivelVivo,
-    { tramos: Tramo[]; buffer: WebGLBuffer; vao: WebGLVertexArrayObject }
-  >();
+  private readonly sitios = new Map<string, Sitio>();
+  private readonly impresos = new Map<NivelVivo, Impresos>();
+  private alto = ALTO;
   private x = HUECO;
   private y = HUECO;
   private readonly pincel: CanvasRenderingContext2D | null;
   /** Lo que se ha escrito en la lámina y todavía no está en la tarjeta. */
-  private recientes: (readonly [x: number, y: number, ancho: number])[] = [];
+  private recientes: Sitio[] = [];
   private llena = false;
 
   constructor(gl: Gl) {
@@ -63,29 +69,43 @@ export class Letras {
     if (alSesgo !== null) gl.texParameterf(gl.TEXTURE_2D, alSesgo.TEXTURE_MAX_ANISOTROPY_EXT, 8);
   }
 
+  /** Empieza una lámina en blanco, con la letra a su tamaño. */
   olvidar(): void {
+    this.alto = ALTO;
+    this.vaciar();
+  }
+
+  private vaciar(): void {
+    const { gl } = this;
+    for (const { buffer, vao } of this.impresos.values()) {
+      gl.deleteBuffer(buffer);
+      gl.deleteVertexArray(vao);
+    }
+    this.impresos.clear();
     this.sitios.clear();
     this.x = HUECO;
     this.y = HUECO;
     this.pincel?.clearRect(0, 0, LADO, LADO);
     this.recientes = [];
-    this.tramos = new WeakMap();
+    this.llena = false;
   }
 
   /**
    * Los textos de cada nivel, listos para dibujar. Un contador que cambia sin parar acaba llenando la lámina: entonces
-   * se empieza una nueva con los que se ven ahora.
+   * se empieza otra con los que se ven ahora. Si ni así caben, la letra se imprime a la mitad, y así se queda.
    */
   deTodos(niveles: readonly NivelVivo[]): readonly (readonly Tramo[])[] {
-    const tramos = niveles.map((nivel) => this.de(nivel));
-    if (!this.llena) return tramos;
-    this.olvidar();
-    this.llena = false;
-    return niveles.map((nivel) => this.de(nivel));
+    let tramos = niveles.map((nivel) => this.de(nivel));
+    for (let otra = false; this.llena && this.alto >= ALTO_MINIMO; otra = true) {
+      if (otra) this.alto /= 2;
+      this.vaciar();
+      tramos = niveles.map((nivel) => this.de(nivel));
+    }
+    return tramos;
   }
 
   private de(nivel: NivelVivo): readonly Tramo[] {
-    const ya = this.tramos.get(nivel);
+    const ya = this.impresos.get(nivel);
     if (ya !== undefined && !nivel.letrasSucias) return ya.tramos;
     nivel.letrasSucias = false;
     const { gl } = this;
@@ -120,7 +140,7 @@ export class Letras {
     gl.bindVertexArray(null);
     if (this.recientes.length > 0) this.subir();
     const tramos = trozos.map((trozo) => ({ ...trozo, vao }));
-    this.tramos.set(nivel, { tramos, buffer, vao });
+    this.impresos.set(nivel, { tramos, buffer, vao });
     return tramos;
   }
 
@@ -130,14 +150,17 @@ export class Letras {
     const [x, y, ancho] = this.imprimir(texto, letra);
     const medio = anchoDeLetra(texto, cuerpo) / cuerpo / 2;
     const [izquierda, derecha, abajo, arriba] = letrero.sobra ?? [0, 0, 0, 0];
-    const holgura = (sobra: number): number => (debajo ? limitar(sobra / cuerpo, 0, HOLGURA_DE_LETRA) : 0);
+    const asoma = HUECO / 2 / this.alto;
+    const holgura = (sobra: number): number =>
+      debajo ? limitar(sobra / cuerpo, 0, HOLGURA_DE_LETRA) : asoma;
     const [origen, alLado, enfrente, encima] = letrero.esquinas;
     const comunes = [
       ...(vivo.solido.aparte ?? [0, 0, 0]),
       vivo.puesto,
       vivo.pieza,
       TINTAS[tinta] + (debajo ? DEBAJO : 0),
-      vivo.quien,
+      vivo.orden,
+      vivo.solido.material === 'dato' ? 1 : (vivo.ahora[LUZ] ?? 0),
     ];
     const entero = [
       ...por(suma(origen, enfrente), 0.5),
@@ -149,7 +172,7 @@ export class Letras {
       return [
         ...suma(origen, suma(por(resta(alLado, origen), s), por(resta(encima, origen), t))),
         (x + ancho * s) / LADO,
-        (y + ALTO * (1 - t)) / LADO,
+        (y + this.alto * (1 - t)) / LADO,
         ...comunes,
         a,
         b,
@@ -163,30 +186,32 @@ export class Letras {
     return [esquina(x0, y0), esquina(x1, y0), esquina(x1, y1), esquina(x0, y1)];
   }
 
-  private imprimir(texto: string, letra: 'interfaz' | 'codigo'): readonly [number, number, number] {
+  private imprimir(texto: string, letra: 'interfaz' | 'codigo'): Sitio {
     const clave = `${letra}/${texto}`;
     const ya = this.sitios.get(clave);
     if (ya !== undefined) return ya;
-    const ancho = Math.ceil(anchoDeLetra(texto, ALTO));
+    const { pincel, alto } = this;
+    const ancho = Math.ceil(anchoDeLetra(texto, alto));
     if (this.x + ancho + HUECO > LADO) {
       this.x = HUECO;
-      this.y += ALTO + HUECO * 3;
+      this.y += alto + HUECO * 2;
     }
-    if (this.y + ALTO > LADO) {
+    if (this.y + alto + HUECO > LADO || ancho + HUECO * 2 > LADO) {
       this.llena = true;
       return SIN_SITIO;
     }
-    const sitio = [this.x, this.y, ancho] as const;
-    this.x += ancho + HUECO * 3;
+    const sitio: Sitio = [this.x, this.y, ancho];
+    this.x += ancho + HUECO * 2;
     this.sitios.set(clave, sitio);
     this.recientes.push(sitio);
-    const { pincel } = this;
     if (pincel !== null) {
-      pincel.font = `${LETRAS[letra][0]} ${ALTO * 0.86}px ${LETRAS[letra][1]}`;
+      const { token, peso } = LETRAS[letra];
+      const familia = getComputedStyle(document.documentElement).getPropertyValue(token) || 'sans-serif';
+      pincel.font = `${String(peso)} ${String(alto * PARTE_DE_LETRA)}px ${familia}`;
       pincel.textAlign = 'center';
       pincel.textBaseline = 'alphabetic';
       pincel.fillStyle = '#fff';
-      pincel.fillText(texto, sitio[0] + ancho / 2, sitio[1] + ALTO * 0.79, ancho);
+      pincel.fillText(texto, sitio[0] + ancho / 2, sitio[1] + alto * (0.5 + LINEA_BASE), ancho);
     }
     return sitio;
   }
@@ -200,13 +225,9 @@ export class Letras {
     // Cada texto por su cuenta: la lámina entera son 16 MB, casi todos en blanco. Va con el hueco que lo rodea, por si
     // ahí queda algo de la lámina anterior.
     for (const [x, y, ancho] of recientes) {
-      const [w, h] = [
-        Math.min(ancho + HUECO * 2, LADO - x + HUECO),
-        Math.min(ALTO + HUECO * 2, LADO - y + HUECO),
-      ];
-      const trozo = pincel?.getImageData(x - HUECO, y - HUECO, w, h);
-      if (trozo !== undefined)
-        gl.texSubImage2D(gl.TEXTURE_2D, 0, x - HUECO, y - HUECO, gl.RGBA, gl.UNSIGNED_BYTE, trozo);
+      const [enX, enY] = [x - HUECO, y - HUECO];
+      const trozo = pincel?.getImageData(enX, enY, ancho + HUECO * 2, this.alto + HUECO * 2);
+      if (trozo !== undefined) gl.texSubImage2D(gl.TEXTURE_2D, 0, enX, enY, gl.RGBA, gl.UNSIGNED_BYTE, trozo);
     }
     this.recientes = [];
     gl.generateMipmap(gl.TEXTURE_2D);

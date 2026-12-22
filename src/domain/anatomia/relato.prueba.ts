@@ -41,6 +41,20 @@ describe('partir', () => {
     ]);
   });
 
+  it('en las palabras de un enlace, los corchetes del código no lo cierran', () => {
+    expect(partir('Lleva a [`v[i]` y `*p`](lee-bytes).')).toEqual([
+      { clase: 'texto', texto: 'Lleva a ' },
+      { clase: 'pieza', texto: 'v[i] y *p', id: 'lee-bytes' },
+      { clase: 'texto', texto: '.' },
+    ]);
+  });
+
+  it('una obra puede llevar un punto en su nombre', () => {
+    expect(partir('{mit-6.1810-pgtbl §3}')).toEqual([
+      { clase: 'cita', obra: 'mit-6.1810-pgtbl', lugar: '§3' },
+    ]);
+  });
+
   it('una marca a medias es un error de quien escribe, y se dice cuál', () => {
     expect(() => partir('Lo elige el [descodificador]')).toThrow('descodificador');
     expect(() => partir('Una cita {salp}')).toThrow('salp');
@@ -56,7 +70,7 @@ it('destinosDe reúne a dónde se puede ir desde un relato', () => {
 describe('relatoDe', () => {
   const cita = { recurso: 'la-guia', lugar: '§2, p. 3' };
   const cola = pieza('cola', null, {
-    nombre: 'La cola, `rob`',
+    nombre: 'La *cola*, `rob`',
     queEs: 'Guarda lo que espera.',
     porQue: 'Se llena a rachas.',
     detalle: ['Es circular.'],
@@ -130,9 +144,9 @@ describe('relatoDe', () => {
     });
   });
 
-  it('el nombre de la otra pieza va sin sus marcas, que no caben en un enlace', () => {
+  it('el nombre de la otra pieza conserva su código y pierde las demás marcas, que no caben en un enlace', () => {
     const parrafos = relatoDe(pieza('nucleo'), indice).apartados.flatMap((uno) => uno.parrafos);
-    expect(parrafos).toContain('Recibe datos de [La cola, rob](cola). Le da trabajo.{la-guia §2, p. 3}');
+    expect(parrafos).toContain('Recibe datos de [La cola, `rob`](cola). Le da trabajo.{la-guia §2, p. 3}');
   });
 
   it('todo lo que compone se puede partir y lleva a sitios que existen', () => {

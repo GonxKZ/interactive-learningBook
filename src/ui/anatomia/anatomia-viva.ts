@@ -323,6 +323,10 @@ export class AnatomiaViva extends HTMLElement {
 
   #escuchar(figura: HTMLElement, sitio: HTMLElement): void {
     let punto: Punto | null = null;
+    let dedo: Punto | null = null;
+    sitio.addEventListener('pointerdown', ({ pointerType, clientX, clientY }) => {
+      dedo = pointerType === 'touch' ? { x: clientX, y: clientY } : null;
+    });
     sitio.addEventListener('pointermove', ({ pointerType, buttons, clientX, clientY }) => {
       // Con un botón apretado se está arrastrando el dibujo, no señalando nada.
       if (pointerType !== 'mouse' || buttons !== 0) return;
@@ -334,7 +338,9 @@ export class AnatomiaViva extends HTMLElement {
       }
       punto = { x: clientX, y: clientY };
     });
-    sitio.addEventListener('pointerleave', () => {
+    sitio.addEventListener('pointerleave', ({ pointerType }) => {
+      // Un dedo «sale» del dibujo al levantarlo, justo antes del clic.
+      if (pointerType !== 'mouse') return;
       punto = null;
       this.#hacer({ tipo: 'tocar-relacion', relacion: null });
       if (!sitio.contains(document.activeElement)) this.#hacer({ tipo: 'senalar', pieza: null });
@@ -348,7 +354,9 @@ export class AnatomiaViva extends HTMLElement {
         return;
       }
       const aqui = { x: evento.clientX, y: evento.clientY };
-      const relacion = this.#montaje?.dibujante.relacionEn(aqui) ?? null;
+      // El navegador corrige la puntería del dedo hacia el botón más cercano, y una línea no lo es. Un vínculo se
+      // busca donde se tocó de verdad.
+      const relacion = this.#montaje?.dibujante.relacionEn(dedo ?? aqui) ?? null;
       if (relacion !== null) this.#seguirRelacion(relacion);
       else this.#activar(this.#elegible(this.#montaje?.dibujante.piezasEn(aqui) ?? []));
     });
@@ -423,7 +431,7 @@ export class AnatomiaViva extends HTMLElement {
         const id = mando.closest<HTMLElement>('.hilo')?.dataset['recorrido'] ?? null;
         const paso = Number(parada);
         // Tocar la parada en la que ya se está es dejar el hilo.
-        if (recorrido?.id === id && recorrido?.paso === paso)
+        if (recorrido?.id === id && recorrido.paso === paso)
           this.#hacer({ tipo: 'recorrer', recorrido: null });
         else this.#hacer({ tipo: 'recorrer', recorrido: id }, { tipo: 'paso', paso });
         break;

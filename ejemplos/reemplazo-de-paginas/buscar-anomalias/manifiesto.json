@@ -1,0 +1,21 @@
+{
+  "id": "reemplazo-de-paginas/buscar-anomalias",
+  "titulo": "Todas las listas de hasta doce peticiones con las que FIFO empeora",
+  "archivos": [
+    "anomalias.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y probarlas todas",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 anomalias.c -o anomalias && ./anomalias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5034584 listas, y en 8 un marco más empeora"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,17 +1,22 @@
 ---
 import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
 import '#ui/estilo/tokens.css';
+import Diseccion from '#ui/anatomia/Diseccion.astro';
+import { disecciones } from '#ui/anatomia/disecciones.ts';
 import Lamina from '#ui/anatomia/Lamina.astro';
 import { direccionDe } from '#aplicacion/direcciones.ts';
 import { abrirLibro } from '#ui/composicion/libro.ts';
 import { datosDeLamina, idsDeLaminas, laminasQueLlevanA } from '#ui/anatomia/registro.ts';
+import { enLlano } from '#ui/anatomia/en-llano.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
 
 export function getStaticPaths() {
-  return idsDeLaminas().map((id) => ({ params: { id } }));
+  return [...idsDeLaminas(), ...disecciones.keys()].map((id) => ({ params: { id } }));
 }
 
 const { id = '' } = Astro.params;
-const lamina = datosDeLamina(id);
+const diseccion = disecciones.get(id);
+const { titulo, pregunta } = diseccion ?? datosDeLamina(id);
 const raiz = import.meta.env.BASE_URL;
 const madres = laminasQueLlevanA(id);
 const { biblioteca } = await abrirLibro();
@@ -23,8 +28,8 @@ const { biblioteca } = await abrirLibro();
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <PrecargaDeLetra />
-    <title>{lamina.titulo} · Láminas de Estratos</title>
-    <meta name="description" content={lamina.pregunta} />
+    <title>{enLlano(titulo)} · Láminas de Estratos</title>
+    <meta name="description" content={enLlano(pregunta)} />
   </head>
   <body>
     <main class="pagina">
@@ -32,11 +37,17 @@ const { biblioteca } = await abrirLibro();
         <a href={`${raiz}laminas/`}>Todas las láminas</a>
         {madres.map(({ lamina: madre, pieza }) => (
           <a href={direccionDe(`pieza:${madre.id}#${pieza.id}`, raiz)} data-desde={madre.id}>
-            {madre.titulo}: {pieza.nombre}
+            <Marcado texto={`${madre.titulo}: ${pieza.nombre}`} />
           </a>
         ))}
       </nav>
-      <Lamina id={id} modo="pagina" obras={biblioteca.recursos} />
+      {diseccion === undefined ? (
+        <Lamina id={id} modo="pagina" obras={biblioteca.recursos} />
+      ) : (
+        <div class="pagina__programa">
+          <Diseccion id={id} modo="pagina" />
+        </div>
+      )}
     </main>
   </body>
 </html>
@@ -61,6 +72,11 @@ const { biblioteca } = await abrirLibro();
     max-inline-size: 90rem;
     margin-inline: auto;
     padding: var(--e4) clamp(var(--e3), 3vw, var(--e6)) var(--e8);
+  }
+
+  .pagina__programa {
+    max-inline-size: var(--ancho-prosa);
+    margin-inline: auto;
   }
 
   .pagina__camino {

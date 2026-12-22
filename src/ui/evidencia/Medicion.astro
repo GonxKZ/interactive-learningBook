@@ -1,8 +1,10 @@
 ---
+import EnObras from '#ui/texto/EnObras.astro';
+
 interface Props {
   id: string;
 }
 const { id } = Astro.props;
 ---
 
-<figure data-medicion={id}></figure>
+<EnObras frase="Aquí irá una medida que todavía se está preparando." data-medicion={id} />

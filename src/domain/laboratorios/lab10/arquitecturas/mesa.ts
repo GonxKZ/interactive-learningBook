@@ -32,7 +32,7 @@ const ficha: FichaDeMesa = {
       lugar: 'p. 26-36, el rediseño por campos',
     },
     { recurso: '15_lib_2018_fabian_dodbook_04_component_based_objects', lugar: '§ There is no entity' },
-    { recurso: '07-spec-2026-itanium-cxx-abi', lugar: '§ 2.5 Virtual Table Layout' },
+    { recurso: '06-2026-itanium-cxx-abi', lugar: '§ 2.5 Virtual Table Layout' },
     { recurso: 'amd-2023-sog-zen4-57647', lugar: '§ 2.6.2 a § 2.6.4, las cachés L1, L2 y L3' },
   ],
 };

@@ -61,9 +61,9 @@ const ficha: FichaDeMesa = {
     'El sorteo sale de una semilla fija, para que la misma escena dé siempre el mismo resultado.',
   ],
   fuentes: [
-    { recurso: '03-libro-2023-ostep-07-cpu-sched', lugar: '§7.2 a §7.8, figuras 7.1 a 7.9' },
-    { recurso: '03-libro-2023-ostep-08-cpu-sched-mlfq', lugar: '§8.1 a §8.4, figuras 8.2 a 8.5' },
-    { recurso: '03-libro-2023-ostep-09-cpu-sched-lottery', lugar: '§9.1, §9.4 y §9.6, figura 9.3' },
+    { recurso: '03-libro-2023-ostep-07-cpu-sched', lugar: '§7.2 a §7.8' },
+    { recurso: '03-libro-2023-ostep-08-cpu-sched-mlfq', lugar: '§8.1 a §8.4' },
+    { recurso: '03-libro-2023-ostep-09-cpu-sched-lottery', lugar: '§9.1, §9.4 y §9.6' },
   ],
 };
 

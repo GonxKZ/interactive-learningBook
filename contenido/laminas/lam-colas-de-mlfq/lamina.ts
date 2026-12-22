@@ -33,8 +33,7 @@ const lamina: Lamina = {
       nombre: 'La cola de arriba',
       categoria: 'implementacion',
       queEs: 'Donde entran todos. Mientras haya alguien aquí, las otras dos esperan.',
-      porQue:
-        'De un trabajo nuevo no se sabe nada. Se le trata como si fuera corto, y si lo es, acaba enseguida.',
+      porQue: 'Aquí van delante los que menos han corrido, y uno que acaba de llegar no ha corrido nada.',
       sinElla: 'Un trabajo de un milisegundo esperaría detrás de los largos.',
       cita: { recurso: OSTEP, lugar: '§8.1 y §8.2, reglas 1 y 3' },
     },
@@ -163,10 +162,10 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Cada cierto tiempo, todos los trabajos vuelven a la cola de arriba.',
       porQue:
-        'Asegura que los de abajo corran alguna vez. También perdona a los que han cambiado de costumbres.',
-      sinElla: 'Con bastantes trabajos interactivos, los de abajo no correrían nunca.',
+        'Asegura que los de abajo corran alguna vez. Y a un editor de texto, que gasta muy poco cada vez, le borra la cuenta antes de que se le llene.',
+      sinElla: 'Una compilación que lance un proceso detrás de otro dejaría a los de abajo sin correr.',
       detalle: [
-        'Cada cuánto hay que hacerlo no tiene una respuesta general. Si es muy a menudo, las colas no sirven de nada, y si es muy de tarde en tarde, los largos pasan hambre.',
+        'Si llegara antes de que nadie gaste lo que se da arriba, no bajaría ningún trabajo y daría igual tener tres colas que una.',
       ],
       cita: { recurso: OSTEP, lugar: '§8.3, regla 5' },
     },

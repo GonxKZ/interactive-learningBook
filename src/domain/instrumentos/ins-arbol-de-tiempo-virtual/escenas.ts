@@ -26,12 +26,12 @@ const ratosDe = ({ ratos }: Estado, nombre: string): readonly number[] =>
 const peorEspera = (estado: Estado, nombre: string): number =>
   Math.max(0, ...(deQuien(estado, nombre)?.esperas ?? []));
 
-const cuatroIguales: Escena = {
-  id: 'cuatro-iguales',
-  titulo: 'Cuatro que lo quieren todo',
+const seisIguales: Escena = {
+  id: 'seis-iguales',
+  titulo: 'Seis que lo quieren todo',
   invitacion:
-    'Las cuatro pesan lo mismo. En cada paso corre la de más a la izquierda, su reloj avanza y vuelve a entrar en el árbol. Fíjate en dónde.',
-  configuracion: { ...CFS, tareas: ['A', 'B', 'C', 'D'].map((nombre) => tarea(nombre, 0)) },
+    'Las seis pesan lo mismo. En cada paso corre la de más a la izquierda, su reloj avanza y vuelve a entrar en el árbol. Fíjate en dónde.',
+  configuracion: { ...CFS, tareas: ['A', 'B', 'C', 'D', 'E', 'F'].map((nombre) => tarea(nombre, 0)) },
   horizonte: 12,
   fotogramas: [0, 1, 4],
 };
@@ -58,23 +58,23 @@ const amable: Escena = {
   },
 };
 
-const MISMA_DISTANCIA: Configuracion = { ...CFS, tareas: [tarea('A', -5), tarea('B', 0)] };
+const MISMA_DISTANCIA: Configuracion = { ...CFS, tareas: [tarea('A', -10), tarea('B', -7)] };
 const mismaDistancia: Escena = {
   id: 'misma-distancia',
-  titulo: 'De −5 a 0 y de 5 a 10',
-  invitacion: 'En los dos lados hay cinco puntos de nice entre una y otra. Compara los pesos y los repartos.',
+  titulo: 'Tres puntos en dos sitios de la tabla',
+  invitacion: 'En los dos lados hay tres puntos de nice entre una y otra. Compara los pesos y los repartos.',
   configuracion: MISMA_DISTANCIA,
   horizonte: 12,
   fotogramas: [0, 12],
   comparar: {
-    rotulos: ['Nice −5 y 0', 'Nice 5 y 10'],
-    configuracion: { ...CFS, tareas: [tarea('A', 5), tarea('B', 10)] },
+    rotulos: ['Nice −10 y −7', 'Nice 10 y 13'],
+    configuracion: { ...CFS, tareas: [tarea('A', 10), tarea('B', 13)] },
   },
   prediccion: {
     pregunta: '¿En cuál de los dos lados se lleva A una parte mayor?',
     opciones: [
       'En el de la izquierda, que tiene más prioridad',
-      'En los dos la misma',
+      'En los dos, casi la misma',
       'En el de la derecha',
     ],
     segun: 'las-dos-historias',
@@ -107,7 +107,7 @@ const dormilona: Escena = {
     configuracion: { ...DORMILONA, alDespertar: 'minimo' },
   },
   prediccion: {
-    pregunta: 'Si vuelve con su reloj, ¿cuánto rato seguido corre B al despertar?',
+    pregunta: '¿Cuánto rato seguido corre B al despertar, si vuelve con su reloj?',
     opciones: ['24 ms, una porción', 'Unos 50 ms', 'Unos 200 ms'],
     segun: 'las-dos-historias',
     hastaElHorizonte: true,
@@ -207,7 +207,7 @@ const libre: Escena = {
 };
 
 export const escenarios = [
-  cuatroIguales,
+  seisIguales,
   amable,
   mismaDistancia,
   dormilona,

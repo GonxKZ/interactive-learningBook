@@ -1,9 +1,9 @@
 /** Lo que se lee del simulador: cada paso, antes y después de darlo. */
+import { escritor } from '#dominio/texto/numeros.ts';
 import { COLA_ALTA, leToca, listos } from './maquina.ts';
 import type { Accion, Estado, Politica, Suceso } from './maquina.ts';
 
-export const conComa = (numero: number, decimales = 1): string =>
-  String(Math.round(numero * 10 ** decimales) / 10 ** decimales).replace('.', ',');
+export const conComa = escritor({ maximumFractionDigits: 1 });
 
 export const enMs = (numero: number): string => `${conComa(numero)} ms`;
 

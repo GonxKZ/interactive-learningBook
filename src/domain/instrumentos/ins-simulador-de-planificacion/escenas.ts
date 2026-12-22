@@ -1,5 +1,5 @@
 import type { Mesa } from '../../laboratorios/nucleo/motor.ts';
-import { mayorAusencia, media, respuesta, retorno } from './maquina.ts';
+import { COLA_ALTA, mayorAusencia, media, respuesta, retorno } from './maquina.ts';
 import type { Accion, Configuracion, Encargo, Estado, Suceso } from './maquina.ts';
 import { conComa, enMs } from './textos.ts';
 
@@ -21,6 +21,16 @@ const ausenciaDe = (estado: Estado, nombre: string): number => {
   const trabajo = estado.trabajos.find((candidato) => candidato.nombre === nombre);
   return trabajo === undefined ? 0 : mayorAusencia(estado, trabajo);
 };
+const colaDe = ({ trabajos }: Estado, nombre: string): number =>
+  trabajos.find((candidato) => candidato.nombre === nombre)?.nivel ?? COLA_ALTA;
+/** Lo que un trabajo necesitaba todavía en un momento dado. */
+const leFaltaba = ({ trabajos, tramos }: Estado, nombre: string, cuando: number): number =>
+  tramos
+    .filter(({ clase, quien, desde }) => clase === 'corre' && quien === nombre && desde < cuando)
+    .reduce(
+      (falta, { desde, hasta }) => falta - (Math.min(hasta, cuando) - desde),
+      trabajos.find((candidato) => candidato.nombre === nombre)?.dura ?? 0,
+    );
 /** Parte del procesador que se ha llevado un trabajo entre que llegó y acabó, en tanto por ciento. */
 const parteDe = ({ trabajos, ahora }: Estado, nombre: string): number => {
   const trabajo = trabajos.find((candidato) => candidato.nombre === nombre);
@@ -30,27 +40,28 @@ const parteDe = ({ trabajos, ahora }: Estado, nombre: string): number => {
 const corrido = ({ trabajos }: Estado): string =>
   trabajos.map(({ nombre, hecho }) => `${nombre}, ${enMs(hecho)}`).join('; ');
 
-const UNO_LARGO: readonly Encargo[] = [
-  { nombre: 'A', llega: 0, dura: 100 },
-  { nombre: 'B', llega: 0, dura: 10 },
-  { nombre: 'C', llega: 0, dura: 10 },
+/** Pasar una foto a otro formato, revisar la ortografía de una página y pintar una letra. */
+const FOTO_PAGINA_LETRA: readonly Encargo[] = [
+  { nombre: 'A', llega: 0, dura: 60 },
+  { nombre: 'B', llega: 0, dura: 30 },
+  { nombre: 'C', llega: 0, dura: 6 },
 ];
 
 const convoy: Escena = {
   id: 'convoy',
-  titulo: 'Uno largo y dos cortos',
+  titulo: 'Una foto, una página y una letra',
   invitacion:
-    'Los tres llegan a la vez y A se ha puesto el primero. Mira en qué momento acaba cada uno, y cuánto de ese tiempo estaba trabajando.',
-  configuracion: { ...BASE, politica: 'fifo', encargos: UNO_LARGO },
+    'Los tres han llegado a la vez y se atienden en el orden de la lista. Mira en qué momento acaba cada uno, y cuánto de ese tiempo estaba trabajando.',
+  configuracion: { ...BASE, politica: 'fifo', encargos: FOTO_PAGINA_LETRA },
   horizonte: 3,
   fotogramas: [0, 1, 2, 3],
   prediccion: {
     pregunta: '¿Cuánto pasa de media entre que un trabajo llega y acaba?',
-    opciones: ['40 ms', '50 ms', '110 ms'],
+    opciones: ['32 ms', '46 ms', '82 ms'],
     segun: 'esta-historia',
-    correcta: ([{ estado }]) => ['40', '50', '110'].indexOf(conComa(retornoMedio(estado))),
+    correcta: ([{ estado }]) => ['32', '46', '82'].indexOf(conComa(retornoMedio(estado))),
     explicacion: ([{ estado }]) =>
-      `Son ${enMs(retornoMedio(estado))}. Los 40 serían la media de lo que dura cada trabajo, y eso no cuenta la espera. B y C necesitan 10 ms y acaban después de cien.`,
+      `Son ${enMs(retornoMedio(estado))}. Los 32 serían la media de lo que dura cada trabajo, y ahí falta la espera. A la letra le bastan 6 ms y aparece en el ${estado.ahora}.`,
   },
 };
 
@@ -58,88 +69,95 @@ const elMejorOrden: Escena = {
   id: 'el-mejor-orden',
   titulo: 'Los mismos tres, y eliges tú',
   invitacion: 'Busca el orden que deje el retorno medio más bajo. Hay seis.',
-  configuracion: { ...BASE, politica: 'a-mano', encargos: UNO_LARGO },
+  configuracion: { ...BASE, politica: 'a-mano', encargos: FOTO_PAGINA_LETRA },
   horizonte: 3,
   fotogramas: [0, 3],
   prediccion: {
     pregunta: '¿Hasta cuánto se puede bajar la media sin quitarle trabajo a nadie?',
-    opciones: ['Hasta 50 ms', 'Hasta 80 ms', 'No baja de 110 ms, porque el trabajo es el mismo'],
+    opciones: ['Hasta 46 ms', 'Hasta 64 ms', 'No baja de 82 ms, porque el trabajo es el mismo'],
     segun: 'todas-las-historias',
     correcta: (finales) => {
       const mejor = Math.min(...finales.map(({ estado }) => retornoMedio(estado)));
-      return mejor === 50 ? 0 : mejor === 80 ? 1 : 2;
+      if (mejor <= 46) return 0;
+      return mejor <= 64 ? 1 : 2;
     },
     explicacion: (finales) => {
       const medias = [...new Set(finales.map(({ estado }) => retornoMedio(estado)))].sort((a, b) => a - b);
-      return `De los seis órdenes salen tres medias: ${medias.map(enMs).join(', ')}. La mejor deja A para el final. A pierde 20 ms, y B y C ganan cien cada uno.`;
+      return `Las medias posibles son ${medias.map(enMs).join(', ')}. La más baja sale con la letra delante y la foto al final. Comparado con el orden de la lista, la foto se retrasa 36 ms, la página gana 54 y la letra, 90.`;
     },
   },
 };
 
-const LLEGA_TARDE: Configuracion = {
+const LLEGAN_SUELTOS: Configuracion = {
   ...BASE,
   politica: 'sjf',
   encargos: [
-    { nombre: 'A', llega: 0, dura: 100 },
-    { nombre: 'B', llega: 10, dura: 10 },
-    { nombre: 'C', llega: 10, dura: 10 },
+    { nombre: 'A', llega: 0, dura: 60 },
+    { nombre: 'B', llega: 45, dura: 30 },
+    { nombre: 'C', llega: 20, dura: 6 },
   ],
 };
 
 const llegaTarde: Escena = {
   id: 'llega-tarde',
-  titulo: 'Los cortos llegan un poco después',
+  titulo: 'Cada uno llega cuando le parece',
   invitacion:
-    'Ahora B y C llegan cuando A lleva 10 ms corriendo. A la izquierda no se le puede quitar el procesador; a la derecha, sí.',
-  configuracion: LLEGA_TARDE,
+    'A, de 60 ms, está solo hasta que llegan C, de 6, en el 20, y B, de 30, en el 45. A la izquierda nadie le puede quitar el procesador; a la derecha, sí.',
+  configuracion: LLEGAN_SUELTOS,
   horizonte: 6,
   fotogramas: [0, 1, 3],
   comparar: {
     rotulos: ['Hasta que acabe', 'Quitándoselo'],
-    configuracion: { ...LLEGA_TARDE, politica: 'stcf' },
+    configuracion: { ...LLEGAN_SUELTOS, politica: 'stcf' },
   },
   prediccion: {
-    pregunta: '¿Cuánto mejora el retorno medio si A puede perder el procesador?',
-    opciones: ['Nada', 'Baja un poco', 'Baja a la mitad o menos'],
+    pregunta: '¿Qué pasa a la derecha cuando llega B?',
+    opciones: [
+      'A pierde el procesador, porque B es más corto',
+      'A sigue, porque ya le queda menos que a B',
+      'A sigue, porque llegó antes',
+    ],
     segun: 'las-dos-historias',
-    correcta: ([sin, con]) => {
-      const queda = retornoMedio(con.estado) / retornoMedio(sin.estado);
-      if (queda >= 1) return 0;
-      return queda > 0.5 ? 1 : 2;
+    correcta: ([, con]) => {
+      const de = (nombre: string) => con.estado.trabajos.find((trabajo) => trabajo.nombre === nombre);
+      const [largo, corto] = [de('A'), de('B')];
+      if (largo === undefined || corto === undefined) return 0;
+      if ((corto.empezo ?? 0) < (largo.acabo ?? Infinity)) return 0;
+      return leFaltaba(con.estado, 'A', corto.llega) <= corto.dura ? 1 : 2;
     },
     explicacion: ([sin, con]) =>
-      `Pasa de ${enMs(retornoMedio(sin.estado))} a ${enMs(retornoMedio(con.estado))}. Elegir bien no sirve de nada si solo se puede elegir cuando el largo ha acabado.`,
+      `En el 45, a A le quedan ${enMs(leFaltaba(con.estado, 'A', 45))} y sigue. C sí se lo había quitado, en el 20. Con ese único cambio, el retorno medio pasa de ${enMs(retornoMedio(sin.estado))} a ${enMs(retornoMedio(con.estado))}.`,
   },
 };
 
 const TURNOS: Configuracion = {
   ...BASE,
   politica: 'turnos',
-  cuanto: 1,
-  encargos: [
-    { nombre: 'A', llega: 0, dura: 5 },
-    { nombre: 'B', llega: 0, dura: 5 },
-    { nombre: 'C', llega: 0, dura: 5 },
-  ],
+  cuanto: 6,
+  encargos: FOTO_PAGINA_LETRA,
 };
 
 const turnos: Escena = {
   id: 'turnos',
-  titulo: 'Un poco a cada uno',
+  titulo: 'Uno que no sabe nada contra uno que lo sabe todo',
   invitacion:
-    'Tres trabajos iguales. A la izquierda se turnan cada milisegundo; a la derecha cada uno corre de un tirón. Fíjate en las dos medidas.',
+    'Otra vez la foto, la página y la letra. A la izquierda se turnan cada 6 ms. A la derecha se sabe cuánto dura cada una, y va delante la más corta.',
   configuracion: TURNOS,
-  horizonte: 15,
-  fotogramas: [0, 3, 15],
-  comparar: { rotulos: ['Por turnos', 'De un tirón'], configuracion: { ...TURNOS, politica: 'fifo' } },
+  horizonte: 16,
+  fotogramas: [0, 3, 16],
+  comparar: {
+    rotulos: ['Por turnos', 'La más corta primero'],
+    configuracion: { ...TURNOS, politica: 'sjf' },
+  },
   prediccion: {
-    pregunta: '¿Qué pasa con el retorno medio al repartir por turnos?',
-    opciones: ['Mejora', 'Se queda igual', 'Empeora'],
+    pregunta: '¿En qué medida gana el que se turna, que no sabe cuánto dura nadie?',
+    opciones: ['En ninguna', 'Solo en el retorno', 'Solo en la respuesta', 'En las dos'],
     segun: 'las-dos-historias',
-    correcta: ([porTurnos, seguidos]) =>
-      1 + Math.sign(retornoMedio(porTurnos.estado) - retornoMedio(seguidos.estado)),
-    explicacion: ([porTurnos, seguidos]) =>
-      `El retorno medio sube de ${enMs(retornoMedio(seguidos.estado))} a ${enMs(retornoMedio(porTurnos.estado))}. La respuesta baja de ${enMs(respuestaMedia(seguidos.estado))} a ${enMs(respuestaMedia(porTurnos.estado))}. Todos empiezan antes y casi todos acaban más tarde.`,
+    correcta: ([porTurnos, sabiendo]) =>
+      (retornoMedio(porTurnos.estado) < retornoMedio(sabiendo.estado) ? 1 : 0) +
+      (respuestaMedia(porTurnos.estado) < respuestaMedia(sabiendo.estado) ? 2 : 0),
+    explicacion: ([porTurnos, sabiendo]) =>
+      `La respuesta media es de ${enMs(respuestaMedia(porTurnos.estado))} contra ${enMs(respuestaMedia(sabiendo.estado))}, porque la foto no espera a las otras dos para empezar. El retorno medio es peor, ${enMs(retornoMedio(porTurnos.estado))} contra ${enMs(retornoMedio(sabiendo.estado))}.`,
   },
 };
 
@@ -166,7 +184,7 @@ const turnosCortos: Escena = {
     configuracion: { ...TURNOS_CORTOS, cuanto: 10 },
   },
   prediccion: {
-    pregunta: 'Los tres necesitan 60 ms entre todos. ¿Cuándo acaba el último con turnos de 2 ms?',
+    pregunta: '¿Cuándo acaba el último con turnos de 2 ms, si entre los tres necesitan 60?',
     opciones: ['Hacia los 60 ms', 'Hacia los 65 ms', 'Hacia los 90 ms'],
     segun: 'las-dos-historias',
     correcta: ([cortos]) => (cortos.estado.ahora <= 62 ? 0 : cortos.estado.ahora <= 70 ? 1 : 2),
@@ -180,8 +198,8 @@ const SOLAPAR: Configuracion = {
   politica: 'stcf',
   retiene: true,
   encargos: [
-    { nombre: 'A', llega: 0, dura: 50, disco: { cada: 10, tarda: 10 } },
-    { nombre: 'B', llega: 0, dura: 50 },
+    { nombre: 'A', llega: 0, dura: 24, disco: { cada: 6, tarda: 14 } },
+    { nombre: 'B', llega: 0, dura: 40 },
   ],
 };
 
@@ -189,79 +207,75 @@ const solapar: Escena = {
   id: 'solapar',
   titulo: 'Mientras el disco contesta',
   invitacion:
-    'A corre 10 ms, espera otros 10 al disco y vuelve a empezar. B solo calcula. A la izquierda, A no suelta el procesador mientras espera.',
+    'A es la copia de seguridad. Comprime durante 6 ms, espera 14 al disco y sigue con el trozo siguiente, hasta cuatro. B solo calcula. A la izquierda, A no suelta el procesador mientras espera.',
   configuracion: SOLAPAR,
   horizonte: 12,
-  fotogramas: [0, 2, 10],
+  fotogramas: [0, 2, 7],
   comparar: { rotulos: ['Sin soltarlo', 'Soltándolo'], configuracion: { ...SOLAPAR, retiene: false } },
   prediccion: {
     pregunta: '¿Cuánto se adelanta el final si A suelta el procesador al esperar?',
-    opciones: ['Nada', '40 ms', '50 ms'],
+    opciones: ['Nada', '14 ms, lo que dura una espera', '40 ms, lo que dura B'],
     segun: 'las-dos-historias',
-    correcta: ([sin, con]) => [0, 40, 50].indexOf(sin.estado.ahora - con.estado.ahora),
+    correcta: ([sin, con]) => [0, 14, 40].indexOf(sin.estado.ahora - con.estado.ahora),
     explicacion: ([sin, con]) =>
-      `Los dos acaban en el ${con.estado.ahora} y no en el ${sin.estado.ahora}. B ha corrido en los huecos. Los dos han hecho el mismo trabajo, y el procesador no ha estado parado nunca.`,
+      `Todo acaba en el ${con.estado.ahora} y no en el ${sin.estado.ahora}. Las tres esperas de A suman 42 ms, y B ha cabido entero dentro de ellas.`,
   },
 };
 
 const aprende: Escena = {
   id: 'aprende',
-  titulo: 'Tres colas y nadie dice cuánto dura',
+  titulo: 'Tres trabajos y nadie dice cuánto duran',
   invitacion:
-    'A lleva un rato corriendo cuando llega B, que es corto. El planificador no sabe cuál es cuál. Mira por qué cola va cada uno.',
+    'En cada cola se pueden gastar 10 ms. A lleva un rato corriendo cuando llega B, que necesita 8 ms, y más tarde C, que necesita 18. Mira por qué colas pasa cada uno.',
   configuracion: {
     ...BASE,
     politica: 'mlfq',
     encargos: [
-      { nombre: 'A', llega: 0, dura: 120 },
-      { nombre: 'B', llega: 60, dura: 20 },
+      { nombre: 'A', llega: 0, dura: 110 },
+      { nombre: 'B', llega: 44, dura: 8 },
+      { nombre: 'C', llega: 70, dura: 18 },
     ],
   },
   horizonte: 20,
-  fotogramas: [0, 2, 6, 8],
+  fotogramas: [0, 2, 6, 11],
   prediccion: {
-    pregunta: 'B necesita 20 ms. ¿Cuánto tarda en acabar desde que llega?',
-    opciones: ['20 ms', 'Unos 40 ms, porque se turna con A', '80 ms, porque A estaba antes'],
+    pregunta: '¿En qué cola estará C cuando acabe?',
+    opciones: ['En la de arriba', 'En la de en medio', 'En la de abajo, con A'],
     segun: 'esta-historia',
-    correcta: ([{ estado }]) => {
-      const tarda = retorno(estado.trabajos[1] ?? { llega: 0, acabo: 0 }) ?? 0;
-      return tarda <= 20 ? 0 : tarda <= 50 ? 1 : 2;
-    },
+    correcta: ([{ estado }]) => COLA_ALTA - colaDe(estado, 'C'),
     explicacion: () =>
-      'Tarda 20 ms, como si no hubiera nadie más. A ya había demostrado que era largo y estaba abajo. B ha acabado antes de bajar del todo.',
+      'En la de en medio. Ha gastado arriba los 10 ms y ha bajado con 8 por hacer. B se fue sin bajar, y A sigue en la última. Cada uno se ha quedado a la altura de lo que ha corrido.',
   },
 };
 
-const HABLADORES: readonly Encargo[] = ['B', 'C'].map((nombre) => ({
+/** Una compilación, que lanza un proceso por cada archivo. */
+const COMPILACION: readonly Encargo[] = ['B', 'C', 'D', 'E', 'F'].map((nombre, lugar) => ({
   nombre,
-  llega: 40,
-  dura: 60,
-  disco: { cada: 5, tarda: 5 },
+  llega: 30 + 10 * lugar,
+  dura: 10,
 }));
 
 const HAMBRE: Configuracion = {
   ...BASE,
   politica: 'mlfq',
-  cupo: 10,
-  olvida: true,
-  encargos: [{ nombre: 'A', llega: 0, dura: 100 }, ...HABLADORES],
+  encargos: [{ nombre: 'A', llega: 0, dura: 90 }, ...COMPILACION],
 };
 
 const hambre: Escena = {
   id: 'hambre',
-  titulo: 'El de abajo no come',
+  titulo: 'Un proceso detrás de otro',
   invitacion:
-    'A es largo. B y C corren 5 ms, esperan 5 y vuelven. A la derecha, cada 30 ms suben todos a la cola de arriba.',
+    'A está ya en la cola de abajo cuando empieza una compilación. Lanza un proceso por archivo, de B a F. Cada uno necesita 10 ms y llega 10 ms después del anterior. A la derecha, cada 25 ms suben todos a la cola de arriba.',
   configuracion: HAMBRE,
-  horizonte: 60,
-  fotogramas: [0, 4, 16],
+  horizonte: 30,
+  fotogramas: [0, 3, 8],
   comparar: {
-    rotulos: ['Sin impulso', 'Con un impulso cada 30 ms'],
-    configuracion: { ...HAMBRE, impulso: 30 },
+    rotulos: ['Sin impulso', 'Con un impulso cada 25 ms'],
+    configuracion: { ...HAMBRE, impulso: 25 },
   },
   prediccion: {
-    pregunta: 'Sin el impulso, ¿cuánto rato seguido se queda A sin correr?',
-    opciones: ['5 ms, lo que corre uno de ellos', 'Unos 30 ms', 'Todo lo que duren B y C'],
+    pregunta: '¿Cuánto rato seguido se queda A sin correr si no hay impulso?',
+    opciones: ['10 ms, lo que dura uno de ellos', 'Unos 20 ms', '50 ms, hasta que acaba el último'],
     segun: 'las-dos-historias',
     correcta: ([sin]) => {
       const ausencia = ausenciaDe(sin.estado, 'A');
@@ -269,7 +283,7 @@ const hambre: Escena = {
       return ausencia <= 40 ? 1 : 2;
     },
     explicacion: ([sin, con]) =>
-      `Son ${enMs(ausenciaDe(sin.estado, 'A'))}. Cuando B espera corre C, y al revés, y en la cola de arriba siempre hay alguien. Con el impulso, lo más que espera A son ${enMs(ausenciaDe(con.estado, 'A'))}.`,
+      `Son ${enMs(ausenciaDe(sin.estado, 'A'))}. Cuando termina uno ya ha llegado el siguiente, y al ser nuevo entra arriba. Con cien archivos habría sido un segundo. Con el impulso, lo más que espera A son ${enMs(ausenciaDe(con.estado, 'A'))}.`,
   },
 };
 
@@ -296,7 +310,7 @@ const tramposo: Escena = {
     configuracion: { ...TRAMPOSO, olvida: false },
   },
   prediccion: {
-    pregunta: 'Hacen el mismo trabajo. ¿Qué parte del procesador se lleva B mientras está?',
+    pregunta: '¿Qué parte del procesador se lleva B mientras está, si los dos hacen el mismo trabajo?',
     opciones: ['La mitad', 'Unas tres cuartas partes', 'Más del 80 %'],
     segun: 'las-dos-historias',
     correcta: ([perdona]) => {
@@ -310,9 +324,9 @@ const tramposo: Escena = {
 };
 
 const CON_BILLETES: readonly Encargo[] = [
-  { nombre: 'A', llega: 0, dura: 1000, billetes: 100 },
-  { nombre: 'B', llega: 0, dura: 1000, billetes: 50 },
-  { nombre: 'C', llega: 0, dura: 1000, billetes: 250 },
+  { nombre: 'A', llega: 0, dura: 1000, billetes: 50 },
+  { nombre: 'B', llega: 0, dura: 1000, billetes: 30 },
+  { nombre: 'C', llega: 0, dura: 1000, billetes: 20 },
 ];
 
 const BILLETES: Configuracion = { ...BASE, politica: 'loteria', encargos: CON_BILLETES };
@@ -321,19 +335,19 @@ const billetes: Escena = {
   id: 'billetes',
   titulo: 'Repartir según los billetes',
   invitacion:
-    'A tiene 100 billetes, B tiene 50 y C, 250. A la izquierda se sortea cada turno; a la derecha corre siempre el del recuento más bajo.',
+    'A tiene 50 billetes, B tiene 30 y C, 20. A la izquierda se sortea cada turno; a la derecha corre siempre el del recuento más bajo.',
   configuracion: BILLETES,
-  horizonte: 8,
-  fotogramas: [0, 4, 8],
+  horizonte: 10,
+  fotogramas: [0, 5, 10],
   comparar: { rotulos: ['Por sorteo', 'Por pasos'], configuracion: { ...BILLETES, politica: 'pasos' } },
   prediccion: {
-    pregunta: '¿Cuál de los dos da en ocho turnos dos para A, uno para B y cinco para C?',
+    pregunta: '¿Cuál de los dos da en diez turnos cinco para A, tres para B y dos para C?',
     opciones: ['Los dos', 'Solo el sorteo', 'Solo el recuento', 'Ninguno'],
     segun: 'las-dos-historias',
     hastaElHorizonte: true,
     correcta: ([sorteo, recuento]) => {
       const justo = ({ trabajos }: Estado): boolean =>
-        trabajos.map(({ hecho }) => hecho).join() === '20,10,50';
+        trabajos.map(({ hecho }) => hecho).join() === '50,30,20';
       if (justo(sorteo.estado)) return justo(recuento.estado) ? 0 : 1;
       return justo(recuento.estado) ? 2 : 3;
     },

@@ -83,8 +83,8 @@ describe('lo que se lee en cada paso', () => {
   });
 
   it('el reloj es el tiempo que ha pasado', () => {
-    const { estado } = enEscena('cuatro-iguales', 1);
-    expect(motor.reloj?.momento(estado)).toBe(12_000);
+    const { estado } = enEscena('seis-iguales', 1);
+    expect(motor.reloj?.momento(estado)).toBe(8000);
     expect(motor.reloj?.describir(12_345)).toBe('12,35 ms');
   });
 });
@@ -107,16 +107,16 @@ describe('las piezas', () => {
   });
 
   it('el árbol y sus nodos, con CFS', () => {
-    const estado = motor.iniciar(escena('cuatro-iguales').configuracion);
+    const estado = motor.iniciar(escena('seis-iguales').configuracion);
     expect(ver(estado, 'arbol')).toBe(
-      'El árbol | - | 4 tareas | Ordenado por tiempo virtual, de izquierda a derecha. Para llegar a cualquiera hay que mirar 3 como mucho. | tarea-a tarea-b tarea-c tarea-d | ',
+      'El árbol | - | 6 tareas | Ordenado por tiempo virtual, de izquierda a derecha. Para llegar a cualquiera hay que mirar 4 como mucho. | tarea-a tarea-b tarea-c tarea-d tarea-e tarea-f | ',
     );
     expect(ver(estado, 'tarea-b')).toBe(
-      'Tarea B | arbol | 0 ms | Tiene nice 0, que son 1024 de peso. Le toca el 25 % y ha corrido 0 ms. En el árbol es un nodo negro. |  | apunta tarea-a: Su hijo izquierdo, con un número más bajo o igual. apunta tarea-c: Su hijo derecho, con un número más alto o igual.',
+      'Tarea B | arbol | 0 ms | Tiene nice 0, que son 1024 de peso. Le toca el 16,7 % y ha corrido 0 ms. En el árbol es un nodo negro. |  | apunta tarea-a: Su hijo izquierdo, con un número más bajo o igual. apunta tarea-d: Su hijo derecho, con un número más alto o igual.',
     );
-    expect(ver(estado, 'tarea-d')).toContain('En el árbol es un nodo rojo. |  | ');
+    expect(ver(estado, 'tarea-f')).toContain('En el árbol es un nodo rojo. |  | ');
     expect(ver(estado, 'procesador')).toBe(
-      'El procesador | - | Libre | La siguiente es A, durante 12 ms como mucho. |  | necesita tarea-a: Es la que toca según la regla.',
+      'El procesador | - | Libre | La siguiente es A, durante 8 ms como mucho. |  | necesita tarea-a: Es la que toca según la regla.',
     );
     expect(ver(estado, 'media')).toContain('La media del tiempo virtual | - | 0 ms | Por donde irían todas');
     expect(ver(estado, 'durmiendo')).toBe('no existe');
@@ -139,8 +139,8 @@ describe('las piezas', () => {
   it('cada tarea enseña su nice y lo que ha corrido, sin redondear', () => {
     const cifras = motor.examinar(enEscena('misma-distancia', 1).estado, 'tarea-a')?.cifras;
     expect(cifras?.map(({ nombre, valor }) => `${nombre}: ${valor}`)).toEqual([
-      'Nice: −5',
-      'Ha corrido: 36,142 ms',
+      'Nice: −10',
+      'Ha corrido: 31,712 ms',
     ]);
   });
 
@@ -171,7 +171,7 @@ describe('las piezas', () => {
 describe('lo que descubre cada escena', () => {
   it.each([
     ['amable', 1, 'A se ha llevado el 75,4 % del procesador.'],
-    ['misma-distancia', 1, 'El 75,3 % y el 75,3 %.'],
+    ['misma-distancia', 1, 'El 66,1 % y el 66,3 %.'],
     [
       'dormilona',
       2,

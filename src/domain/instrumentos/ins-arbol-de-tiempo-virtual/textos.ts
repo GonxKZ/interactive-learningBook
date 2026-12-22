@@ -1,21 +1,21 @@
 /** Lo que se lee del árbol: cada paso, antes y después de darlo. */
+import { escritor, numeroEscrito } from '#dominio/texto/numeros.ts';
 import { leToca, listas, PESO_DE_CERO } from './maquina.ts';
 import type { Accion, Estado, Suceso } from './maquina.ts';
 
-export const conComa = (numero: number, decimales = 1): string =>
-  String(Math.round(numero * 10 ** decimales) / 10 ** decimales).replace('.', ',');
+const conUno = escritor({ maximumFractionDigits: 1 });
+const conDos = escritor({ maximumFractionDigits: 2 });
+const conTres = escritor({ maximumFractionDigits: 3 });
 
-const conMillares = (numero: number): string =>
-  numero < 10_000 ? String(numero) : String(numero).replace(/\B(?=(\d{3})+$)/gu, '\u202F');
-
-export const enMs = (micros: number): string => `${conComa(micros / 1000, 2)} ms`;
+export const enMs = (micros: number): string => `${conDos(micros / 1000)} ms`;
 /** Sin redondear. */
-export const justo = (micros: number): string => `${conComa(micros / 1000, 3)} ms`;
-export const enTanto = (parte: number): string => `${conComa(100 * parte)} %`;
-export const peso = (numero: number): string => conMillares(numero);
+export const justo = (micros: number): string => `${conTres(micros / 1000)} ms`;
+export const enTanto = (parte: number): string => `${conUno(100 * parte)} %`;
+export const peso = numeroEscrito;
 
-export const conSigno = (nice: number): string => (nice < 0 ? `−${String(-nice)}` : String(nice));
+export const conSigno = numeroEscrito;
 export const deNice = (nice: number): string => `nice ${conSigno(nice)}`;
+
 
 export function describir(accion: Accion, estado: Estado): string {
   if (accion.tipo === 'nice')

@@ -33,23 +33,21 @@ Pulsas una tecla en el editor. Lo que te importa ahora es cuánto tarda en pasar
 
 La tercera medida es la *equidad*, que a cada uno le toque su parte. Si tú y otra persona usáis el mismo servidor, esperas que la mitad sea tuya, aunque ella haya lanzado diez programas y tú uno.
 
-Las tres no se pueden mejorar a la vez. Para que un trabajo acabe pronto conviene dejarlo correr sin interrupciones, y mientras tanto los demás no contestan. Para que contesten todos hay que cortarles a menudo, y entonces acaban más tarde. Un planificador elige a cuál de las medidas hace caso, y casi todos los que vienen a continuación son maneras distintas de elegir.
+Cada una tira para un lado. Los dos procesos del principio contestan enseguida, porque ninguno pasa más de unos milisegundos sin correr. A cambio, el primero que acabe habrá tardado casi el doble que si hubiera estado solo. Un planificador elige a cuál de las tres medidas hace más caso.
 
-Empezamos con un solo procesador y con unas condiciones que no se dan en la realidad. Los trabajos llegan a la vez, no esperan al disco y se sabe cuánto va a durar cada uno. Iremos quitando estas condiciones una por una.
+Para comparar maneras de repartir nos bastan un procesador y tres trabajos. A pasa una foto a otro formato y necesita 60 ms. B revisa la ortografía de una página y necesita 30. C pinta en la pantalla la letra que acabas de pulsar, y con 6 tiene bastante. Los números son inventados. Lo que importa es que hay uno largo, uno mediano y uno muy corto.
 
 ## Detrás de uno largo esperan todos los cortos
 
 <Desarrolla tema="fifo-y-convoy" />
 
-Lo primero que se le ocurre a cualquiera es atenderlos por orden de llegada, sin cortar a nadie. Es lo que hace la caja de un supermercado, y se llama *FIFO*, por *first in, first out*.
+Lo primero que se le ocurre a cualquiera es atenderlos por orden de llegada, sin cortar a nadie. Así funciona una impresora que usan varias personas, y se llama *FIFO*, por *first in, first out*. No hay que saber nada de los trabajos ni quitarle el procesador a ninguno.
 
-En la tira de abajo, cada trabajo ocupa el procesador durante un trozo, y el trozo es tan largo como lo que tarda. A dura 100 ms. B y C, 10 cada uno. Han llegado los tres a la vez, y A se ha puesto el primero por casualidad.
+En la tira de abajo, cada trabajo ocupa el procesador durante un trozo, y el trozo es tan largo como lo que tarda.
 
 <Instrumento id="ins-simulador-de-planificacion" escena="convoy" />
 
-Es lo que te pasa en el supermercado con una botella de agua detrás de un carro lleno. Con tres personas es una mala tarde. En un procesador, detrás de cada trabajo largo se va formando una fila de cortos. Se llama *efecto convoy*, por los coches que van detrás de un camión en una carretera estrecha <F id="03-libro-2023-ostep-07-cpu-sched" en="§7.3" />.
-
-A iba a tardar 100 ms de todas formas. Quienes pierden son B y C, que esperan diez veces lo que necesitan.
+La letra ha esperado quince veces lo que necesitaba. Es lo que te pasa con la impresora cuando mandas una hoja detrás de alguien que ha mandado un libro. Si los trabajos no paran de llegar, detrás de cada uno largo se va formando una fila de cortos. Se llama *efecto convoy*, por los coches que van detrás de un camión en una carretera estrecha <F id="03-libro-2023-ostep-07-cpu-sched" en="§7.3" />.
 
 ## El orden se puede elegir
 
@@ -59,15 +57,15 @@ Los mismos tres trabajos, y esta vez eliges tú. Pulsa el que quieras que corra 
 
 <Instrumento id="ins-simulador-de-planificacion" escena="el-mejor-orden" />
 
-Poner delante al más corto se llama *SJF*, por *shortest job first*. Si todos llegan a la vez, no hay orden con una media de retorno más baja. Se ve con dos trabajos. Si uno largo va justo delante de uno corto y los cambias de sitio, el largo se retrasa lo que dura el corto y el corto se adelanta lo que dura el largo. Lo que se gana es más que lo que se pierde. Cualquier orden que no vaya de menor a mayor tiene una pareja así, y se puede mejorar.
+Poner delante al más corto se llama *SJF*, por *shortest job first*. Si todos llegan a la vez, no hay orden con una media de retorno más baja. Se ve con la foto y la página. Si la foto va justo delante y las cambias de sitio, la foto se retrasa 30 ms, lo que dura la página, y la página se adelanta 60, lo que dura la foto. Se gana más de lo que se pierde. Cualquier orden que no vaya de menor a mayor tiene una pareja así, y se puede mejorar.
 
-La primera condición que cae es la de llegar a la vez. Si B y C llegan cuando A ya ha empezado, no sirve de nada saber que son más cortos. A tiene el procesador y no lo va a soltar.
+Hasta ahora estaban los tres desde el principio. Un ordenador los recibe según van saliendo, y tú pulsas la tecla cuando la foto lleva ya un rato. Saber que la letra es corta sirve de poco si no se puede volver a elegir.
 
 <Instrumento id="ins-simulador-de-planificacion" escena="llega-tarde" />
 
-Lo de la derecha se llama *STCF*, por *shortest time to completion first*. Cada vez que llega un trabajo mira cuál acabaría antes contando desde ese momento, y si no es el que está corriendo, lo expropia. Hace falta el reloj de <C id="nucleo-y-privilegios" />, o al menos que el sistema recupere el procesador cuando llega algo nuevo.
+Lo de la derecha se llama *STCF*, por *shortest time to completion first*. Cada vez que llega un trabajo compara lo que le falta a cada uno, y no lo que duraba al empezar. Si el que menos necesita no es el que está corriendo, lo expropia. Hace falta el reloj de <C id="nucleo-y-privilegios" />, o al menos que el sistema recupere el procesador cuando llega algo nuevo.
 
-Queda la condición más difícil de cumplir. El planificador tendría que saber que B dura 10 ms, y no hay manera de averiguarlo sin ejecutarlo. Ni siquiera se puede saber si acabará, porque es el problema de la parada de <C id="lo-indecidible" />. A veces hay una pista, porque ayer duró lo mismo, y a veces lo dice quien lo encarga. Un sistema operativo de uso general recibe programas que no ha visto nunca.
+Las dos necesitan saber cuánto dura cada trabajo, y no hay manera de averiguarlo sin ejecutarlo. Ni siquiera se puede saber si acabará, porque es el problema de la parada de <C id="lo-indecidible" />. A veces hay una pista, porque ayer duró lo mismo, y a veces lo dice quien lo encarga. Un sistema operativo de uso general recibe programas que no ha visto nunca.
 
 Así que ni SJF ni STCF se pueden usar tal cual. Sirven para saber cuánto se podría ganar. Un planificador de verdad se compara con lo que habría hecho uno que lo supiera todo.
 
@@ -75,41 +73,52 @@ Así que ni SJF ni STCF se pueden usar tal cual. Sirven para saber cuánto se po
 
 <Desarrolla tema="turno-rotatorio" />
 
-Tres trabajos iguales, de 5 ms, que llegan a la vez. Con lo anterior, el tercero no empieza hasta que acaban los otros dos. Si hay una persona esperando a que el tercero dé señales de vida, 10 ms se notan poco. Con trabajos de 5 segundos serían 10 segundos.
-
-El *turno rotatorio* deja correr a cada uno un rato fijo, el *cuanto*, y pasa al siguiente. Al llegar al último vuelve al primero. No necesita saber nada de nadie.
+Si no se sabe cuánto va a durar nadie, se puede hacer que ninguno corra demasiado rato seguido. El *turno rotatorio* deja a cada uno un rato fijo, el *cuanto*, y pasa al siguiente. Al llegar al último vuelve al primero.
 
 <Instrumento id="ins-simulador-de-planificacion" escena="turnos" />
 
-El retorno ha empeorado mucho. Los tres terminan casi juntos, al final, y para la media es de lo peor que se puede hacer. Repartir por igual retrasa a todos <F id="03-libro-2023-ostep-07-cpu-sched" en="§7.7" />.
+La letra ha salido en el 18, y por orden de llegada salía en el 96. A quien le sienta mal es a los trabajos parecidos. Dos fotos de 60 ms, una detrás de otra, acaban en el 60 y en el 120. Por turnos de 6 ms acaban en el 114 y en el 120. La segunda no ha ganado nada y la primera ha tardado casi el doble <F id="03-libro-2023-ostep-07-cpu-sched" en="§7.7" />.
 
-Con turnos más cortos la respuesta mejora todavía más. Lo que impide hacerlos cortísimos es que cambiar de uno a otro cuesta. En <C id="hilos" /> mediste unos microsegundos, sin contar la caché, que hay que volver a llenar. En esta escena el cambio cuesta 1 ms, una exageración para que se vea.
+Con turnos más cortos empezarían todos antes. El problema es que pasar de uno a otro cuesta. En esta escena cuesta 1 ms, una exageración para que se vea.
 
 <Instrumento id="ins-simulador-de-planificacion" escena="turnos-cortos" />
 
-Haz la cuenta con números de verdad. Si cambiar cuesta 5 µs y los turnos son de 3 ms, se va en cambios menos del 0,2 % del tiempo. Con turnos de 10 µs se iría la tercera parte. Un turno tiene que ser largo comparado con lo que cuesta cambiar, y corto comparado con lo que una persona nota. Entre unos microsegundos y unas décimas de segundo hay sitio de sobra, y ahí están los tres milisegundos del principio.
+Haz la cuenta con números de verdad. En <C id="hilos" /> mediste unos microsegundos por cambio, sin contar la caché, que hay que volver a llenar. Pon que sean 5. Los turnos del programa del principio eran de unos 3 ms, así que en cambios se iba menos del 0,2 % del tiempo. Con turnos de 10 µs se iría la tercera parte. El límite por el otro lado lo pone quien está esperando. Con veinte programas dando vueltas y turnos de 100 ms, tu letra tardaría dos segundos en aparecer.
+
+Ya están las cuatro combinaciones de lo que un planificador puede saber y de lo que puede hacer.
+
+<Comparativa titulo="Cuatro planificadores, según lo que saben y lo que pueden">
+
+|                                 | No puede quitar el procesador | Sí puede       |
+| ------------------------------- | ----------------------------- | -------------- |
+| **Sabe lo que dura cada uno**   | SJF                           | STCF           |
+| **No lo sabe**                  | FIFO                          | Turno rotatorio |
+
+</Comparativa>
+
+Un sistema de verdad puede quitar el procesador y no sabe lo que dura nada. Le toca la casilla de abajo a la derecha, y dentro de poco verás que se puede hacer algo mejor que turnarse.
 
 ## Mientras uno espera al disco corre otro
 
 <Desarrolla tema="solapar-la-espera" />
 
-La siguiente condición que cae es la de no esperar. Casi ningún programa calcula de principio a fin. Lee un archivo, trabaja un poco, escribe, espera a que alguien pulse una tecla. Un disco de los que no giran tarda en contestar unas decenas de microsegundos, y uno de los que giran, unos milisegundos. En unos milisegundos, un procesador ejecuta millones de instrucciones.
+La foto, la página y la letra solo calculaban. Una copia de seguridad se pasa la mayor parte del tiempo esperando. Lee un trozo del disco, lo comprime y pide el siguiente. Un disco de los que no giran tarda en contestar unas decenas de microsegundos, y uno de los que giran, unos milisegundos. En unos milisegundos, un procesador ejecuta millones de instrucciones.
 
-En esta escena, A corre 10 ms y espera al disco otros 10, y así cinco veces. B calcula 50 ms seguidos.
+En esta escena, A es la copia, con cuatro trozos, y B, un cálculo de 40 ms.
 
 <Instrumento id="ins-simulador-de-planificacion" escena="solapar" />
 
-Un trabajo que espera pasa a *bloqueado*, y el planificador no lo tiene en cuenta hasta que llega la respuesta. A la derecha ha corrido B en cada hueco. El disco y el procesador trabajan a la vez, cada uno en lo de uno distinto <F id="03-libro-2023-ostep-07-cpu-sched" en="§7.8" />.
+Un trabajo que espera pasa a *bloqueado*, y el planificador no cuenta con él hasta que llega la respuesta. A la derecha, el disco trabajaba para A mientras el procesador trabajaba para B <F id="03-libro-2023-ostep-07-cpu-sched" en="§7.8" />.
 
-Se puede ver de otra manera. Para el planificador, A ha dejado de ser un trabajo de 50 ms. Son cinco trabajos de 10 ms, cada uno con su llegada. Si se atiende antes a los cortos, A pasa delante cada vez que vuelve del disco, usa su rato y se va otra vez. Los programas que hablan con una persona son así. Despiertan, hacen muy poco y se vuelven a dormir. Conviene atenderlos enseguida, porque alguien está mirando y porque sale barato.
+Mira también qué pasa cuando el disco contesta. A pasa delante de B, porque le bastan 6 ms para volver a marcharse. B pierde poco, y el disco vuelve a tener trabajo enseguida. Los programas que hablan con una persona se portan como A. Despiertan, hacen muy poco y se vuelven a dormir. Conviene atenderlos pronto, porque alguien está mirando y porque sale barato.
 
 ## Lo que ha hecho hasta ahora dice mucho de lo que hará
 
 <Desarrolla tema="mlfq" />
 
-Queremos que los trabajos cortos pasen delante, sin saber cuáles lo son. Se puede suponer algo y corregirlo. A todo el que llega se le trata como si fuera corto. Si lo es, acaba enseguida y ha ido bien. Si no acaba, ya hemos aprendido algo de él, y se le baja la prioridad.
+Cuánto va a durar un trabajo no se sabe. Cuánto lleva corrido, sí, porque lo apunta el propio planificador. Con eso se puede ordenar la fila, y que pase delante el que menos haya corrido. El que acaba de llegar va el primero, porque lleva cero. Si era corto habrá terminado antes de acumular nada, y si era largo se irá quedando atrás él solo.
 
-Eso es una *cola multinivel con realimentación*, o MLFQ, por *multi-level feedback queue*. La describieron Corbató y otros en 1962, para uno de los primeros sistemas que repartían un ordenador entre varias personas <F id="03-libro-2023-ostep-08-cpu-sched-mlfq" en="pág. 1" />. Aquí está con tres colas, cada una con una prioridad.
+Más adelante llevaremos una lista ordenada así, tarea a tarea. Mucho antes se hizo algo más tosco y muy barato, que es repartirlos en unas pocas colas. Cuanto más has corrido, más abajo estás. Se llama *cola multinivel con realimentación*, o MLFQ, por *multi-level feedback queue*. La describieron Corbató y otros en 1962, para uno de los primeros sistemas que repartían un ordenador entre varias personas <F id="03-libro-2023-ostep-08-cpu-sched-mlfq" en="pág. 1" />. Aquí está con tres colas, cada una con una prioridad.
 
 <Lamina id="lam-colas-de-mlfq" recorrido="uno-largo-baja" />
 
@@ -121,51 +130,47 @@ Las reglas son cinco. Las dos primeras dicen quién corre <F id="03-libro-2023-o
 4. El que gasta el tiempo que se da en una cola baja a la siguiente.
 5. Cada cierto tiempo suben todos a la más alta.
 
-La quinta está para arreglar un problema que todavía no has visto. Con las cuatro primeras se puede contestar a una pregunta concreta. A lleva 60 ms corriendo y necesita 60 más. En ese momento llega B, que necesita 20.
+La quinta está para arreglar un problema que todavía no has visto. Con las cuatro primeras ya se puede seguir a tres trabajos por las colas. A es largo y lleva un rato corriendo cuando aparecen los otros dos, primero B y después C.
 
 <Instrumento id="ins-simulador-de-planificacion" escena="aprende" />
 
-B ha tenido el procesador para él solo desde que ha llegado, como si el planificador supiera que era corto. No lo sabía. Lo que sabía es que A era largo.
+Nadie le ha dicho al planificador cuánto iba a durar ninguno, y las colas lo han ido contando. B y C han tenido el procesador para ellos desde que llegaron. A lo ha pagado con 26 ms de espera, en dos veces.
 
-Lo mismo le ocurre a un editor de texto. Corre un instante, espera una tecla y nunca llega a gastar lo que se le da arriba. Se queda en la cola más alta sin que nadie haya tenido que apuntar en ningún sitio que es un editor de texto. Las colas de abajo suelen tener además turnos más largos. A quien va a calcular una hora le conviene que lo interrumpan poco.
+Las colas de abajo suelen tener además turnos más largos <F id="03-libro-2023-ostep-08-cpu-sched-mlfq" en="§8.5" />. A quien va a calcular una hora le conviene que lo interrumpan poco.
 
 ## Un programa puede hacerse pasar por corto
 
 <Desarrolla tema="enganar-a-mlfq" />
 
-La regla 4 dice que baja el que gasta su tiempo. La primera versión decía algo parecido que no es lo mismo. Bajaba el que agotaba el rato sin soltar el procesador, y al que lo soltaba antes se le perdonaba lo gastado. Era una manera de no castigar a los programas que esperan al disco.
+La primera versión de la regla 4 perdonaba. Bajaba el que agotaba su rato de una vez, y al que soltaba el procesador un poco antes se le ponía la cuenta a cero. Parecía lo justo con los programas que esperan al disco.
 
-Alguien que conozca la regla puede aprovecharla. Corre 9 ms de los 10 que le dan, pide al disco un dato que no necesita, y vuelve con la cuenta a cero.
+Ponte en el lugar de alguien que conoce esa regla y quiere que su cálculo acabe antes que los demás. Corre 9 ms de los 10 que le dan, pide al disco un dato que no necesita, y vuelve con la cuenta a cero.
 
 <Instrumento id="ins-simulador-de-planificacion" escena="tramposo" />
 
-A la derecha está la regla 4 tal como la has leído. Lo que se ha gastado en una cola se suma, de una vez o a ratos, y al llegar al tope se baja <F id="03-libro-2023-ostep-08-cpu-sched-mlfq" en="§8.4" />. En la lámina puedes seguir ese caso en el tercer recorrido.
+A la derecha está la regla 4 tal como la has leído. Los 9 ms siguen apuntados cuando B vuelve del disco, y al primer milisegundo que corre se llena la cuenta <F id="03-libro-2023-ostep-08-cpu-sched-mlfq" en="§8.4" />. En la lámina puedes seguir ese caso en el tercer recorrido.
 
-<Nota titulo="Quién iba a hacer eso">
-
-En un ordenador personal, casi nadie. En una máquina compartida en la que se paga por el procesador, cualquiera que quiera ir más rápido que los demás. Un planificador es una de las partes de un sistema operativo que hay que diseñar pensando en que alguien intentará aprovecharse de ella, igual que las que guardan permisos.
-
-</Nota>
-
-El otro problema no necesita mala intención. A es largo y está abajo. Arriba hay dos programas que hablan mucho con el disco.
+El otro problema no necesita mala intención. Compilas un proyecto con muchos archivos pequeños. El compilador arranca una vez por archivo, y cada vez es un proceso nuevo, que entra arriba. Abajo hay un cálculo largo que empezó antes.
 
 <Instrumento id="ins-simulador-de-planificacion" escena="hambre" />
 
-Si arriba hay siempre alguien, los de abajo no corren. Cuando un trabajo está listo y no le toca nunca se dice que sufre *inanición*. Para eso está la regla 5, el *impulso*. Todos vuelven arriba cada cierto tiempo, y en la cola de arriba se turnan. También arregla el caso de un programa que ha estado una hora calculando y ahora se pone a hablar contigo. Sin el impulso seguiría en la cola de abajo por lo que hizo antes.
+Cuando un trabajo está listo y no le toca nunca se dice que sufre *inanición*. Con un proyecto grande, A podría pasar minutos así. Para eso está la regla 5, el *impulso*. Cada cierto tiempo vuelven todos arriba, con la cuenta a cero, y en la cola de arriba se turnan.
 
-¿Cada cuánto? Muy a menudo, y las colas dejan de distinguir a nadie. De tarde en tarde, y los de abajo pasan hambre. John Ousterhout llamaba a los números de este tipo *constantes vudú*, porque parece que haga falta magia para acertarlos <F id="03-libro-2023-ostep-08-cpu-sched-mlfq" en="§8.3" />.
+También le hace falta a un editor de texto. Corre un instante con cada tecla, pero la regla 4 no olvida, y después de unos cuantos párrafos habría gastado lo que se da arriba. Sin el impulso bajaría como si fuera un cálculo, y a partir de entonces notarías las teclas.
+
+Falta decidir cada cuánto <F id="03-libro-2023-ostep-08-cpu-sched-mlfq" en="§8.3" />. En la escena «A tu manera» puedes probar con un impulso cada 5 ms y con otro cada 200. Con el primero nadie llega a gastar los 10 ms de la cola de arriba, no baja nadie y lo que queda es un turno rotatorio. Con el segundo han acabado todos antes de que llegue. John Ousterhout llamaba a los números de este tipo *constantes vudú*, porque parece que haga falta magia para acertarlos.
 
 ## Dar a cada uno una parte, con billetes
 
 <Desarrolla tema="loteria-y-paso" />
 
-Hasta aquí la pregunta era quién va antes. Se puede hacer otra distinta. ¿Qué parte del procesador le toca a cada uno? Si pagas la mitad de un servidor, quieres la mitad, y te da igual el orden.
+Hasta aquí la pregunta era quién va antes. Si pagas la mitad de un servidor, te da igual el orden. Lo que quieres es la mitad.
 
 La *lotería* reparte billetes. En cada turno se saca un número al azar y corre quien tenga ese billete. Con 50 billetes de 100, te tocará la mitad de las veces.
 
 <Codigo ejemplo="planificacion/billetes" archivo="reparto.c" region="loteria" />
 
-`al_azar` da un número menor que el que se le pide. Lo saca multiplicando y sumando sobre `semilla`, que con `static` conserva su valor de una llamada a la siguiente. El apóstrofo separa las cifras y no cambia el número. El bucle va restando los billetes de cada trabajo hasta que el número cae dentro de los de alguien. Lo que tiene de bueno es que no hay nada más. Si llega un trabajo nuevo se suman sus billetes, y no hay que recordar cuánto ha corrido nadie.
+`al_azar` da un número menor que el que se le pide. Lo saca multiplicando y sumando sobre `semilla`, que con `static` conserva su valor de una llamada a la siguiente. El apóstrofo separa las cifras y no cambia el número. El bucle va restando los billetes de cada trabajo hasta que el número cae dentro de los de alguien. No queda apuntado nada de lo que ha pasado. Para meter un cuarto trabajo bastaría con darle un sitio en `billetes` y subir `todos`.
 
 La alternativa sin azar es la *planificación por pasos*. A cada trabajo se le da un *paso*, más pequeño cuantos más billetes tenga. Cada vez que corre avanza un paso, y corre siempre el que menos haya avanzado.
 
@@ -186,11 +191,11 @@ Dos de doce son el 16,7 %. No lo podías saber, y de eso se trata. Con otra semi
   </Respuesta>
 </Predice>
 
-En esta escena los billetes son 100, 50 y 250, los del ejemplo del libro de Arpaci-Dusseau.
+Con diez turnos se pueden seguir las dos cuentas a mano. Aquí los billetes son 50, 30 y 20.
 
 <Instrumento id="ins-simulador-de-planificacion" escena="billetes" />
 
-Por pasos se cumple la proporción cada vez que se completa una vuelta. A cambio hay que guardar el recorrido de cada uno, y eso complica las llegadas. Si entra un trabajo nuevo con el recorrido a cero, corre él solo hasta alcanzar a los demás <F id="03-libro-2023-ostep-09-cpu-sched-lottery" en="§9.6" />. Guarda este problema, que vuelve enseguida.
+El recuento se paga cuando llega alguien. En `reparto.c`, al cabo de los cien mil turnos, los tres recorridos van por diez millones. Pon que entonces entra un cuarto trabajo con 25 billetes y el recorrido a cero. Avanza 400 en cada turno, así que correría él solo los 25 000 turnos siguientes <F id="03-libro-2023-ostep-09-cpu-sched-lottery" en="§9.6" />. Guarda este problema, que vuelve enseguida.
 
 ## Un reloj que va más despacio para quien más pesa
 
@@ -202,9 +207,9 @@ Cada trabajo lleva un reloj propio, el *tiempo virtual*, que avanza mientras cor
 
 Para encontrar al más atrasado sin mirarlos todos, los guarda en un *árbol rojinegro*. Es una estructura en la que cada nodo tiene a su izquierda los menores y a su derecha los mayores, y que se recoloca sola para que ninguna rama se alargue. Lo construirás en <C id="arboles-equilibrados" />. Aquí basta con saber que el siguiente es el de más a la izquierda, y que con mil trabajos se llega a cualquier sitio en unas veinte comparaciones como mucho.
 
-<Instrumento id="ins-arbol-de-tiempo-virtual" escena="cuatro-iguales" />
+<Instrumento id="ins-arbol-de-tiempo-virtual" escena="seis-iguales" />
 
-Fíjate en que no hay cuanto. CFS toma un rato, de 48 ms en el ejemplo, y quiere que todos corran una vez dentro de él, así que lo divide entre los que haya. Con cuatro tocan a 12 ms. Con cien tocarían a medio milisegundo y se iría mucho tiempo en cambios, de modo que hay un mínimo, de unos 6 ms <F id="03-libro-2023-ostep-09-cpu-sched-lottery" en="§9.7" />.
+En la escena, cada una ha corrido 8 ms seguidos, y ese número no está en ninguna regla. CFS parte de un rato en el que quiere que corran todas, 48 ms en el ejemplo, y lo divide entre las que haya. Si llegaran otras cien, tocarían a menos de medio milisegundo y se iría mucho tiempo en cambios, así que hay un mínimo, de unos 6 ms <F id="03-libro-2023-ostep-09-cpu-sched-lottery" en="§9.7" />.
 
 ### Los billetes de Linux se llaman `nice`
 
@@ -237,7 +242,7 @@ En el tiempo virtual, el peso cambia la velocidad del reloj. El de nice 0 va a l
 
 <Instrumento id="ins-arbol-de-tiempo-virtual" escena="amable" />
 
-De 0 a 5 hay cinco puntos, y de −5 a 0, también. Lo mismo de 5 a 10.
+Aquí hay dos parejas. En una, los valores de `nice` son −10 y −7, que piden mucho. En la otra, 10 y 13, que piden poco.
 
 <Instrumento id="ins-arbol-de-tiempo-virtual" escena="misma-distancia" />
 
@@ -247,7 +252,7 @@ Falta el problema que dejamos guardado. Un trabajo que ha dormido un buen rato t
 
 <Instrumento id="ins-arbol-de-tiempo-virtual" escena="dormilona" />
 
-CFS le pone el reloj del más atrasado de los que están despiertos. Así vuelve el primero y no acapara. Lo paga quien duerme a menudo y poco rato, que nunca llega a recibir toda su parte <F id="03-libro-2023-ostep-09-cpu-sched-lottery" en="§9.7" />.
+La de la izquierda es el cuarto trabajo de `reparto.c`, el que llegaba con el recorrido a cero. CFS hace lo de la derecha. Quien sale perdiendo es el que duerme a menudo y poco rato. Cada vez que vuelve le han puesto el reloj en hora, y lo que se le debía se ha perdido <F id="03-libro-2023-ostep-09-cpu-sched-lottery" en="§9.7" />.
 
 ## Desde la versión 6.6 cada tarea lleva también un plazo
 
@@ -358,7 +363,7 @@ El que encuentra el cerrojo cerrado espera. Como solo puede sacar uno cada vez, 
   </Respuesta>
 </Predice>
 
-Una cola para cada procesador tiene otra ventaja. Un hilo que ha estado corriendo ha llenado de sus datos la caché de ese procesador. Si la próxima vez le toca en el mismo, puede que sigan allí. A la preferencia por volver al mismo sitio se la llama *afinidad* <F id="03-libro-2023-ostep-10-cpu-sched-multi" en="§10.3" />. Con una cola común, a cada hilo le toca donde caiga. Con una por procesador, se queda.
+Una cola para cada procesador tiene otra ventaja. Pon un hilo que acaba de recorrer una tabla de 512 KiB. Si lo siguiente que hace es volver a recorrerla, le conviene que sea en el mismo procesador, que ya la tiene en su caché. A esa preferencia por volver al mismo sitio se la llama *afinidad* <F id="03-libro-2023-ostep-10-cpu-sched-multi" en="§10.3" />. Con una cola común, a cada hilo le toca donde caiga. Con una por procesador, se queda.
 
 La afinidad también se puede imponer. Es lo que hacen `taskset` y `sched_setaffinity`, que dan una lista de procesadores permitidos. En este capítulo han servido para que dos programas compitan por uno.
 
@@ -366,17 +371,15 @@ La afinidad también se puede imponer. Es lo que hacen `taskset` y `sched_setaff
 
 <Desarrolla tema="equilibrar-la-carga" />
 
-Con una cola por procesador hay un problema nuevo. Dos colas con dos hilos cada una están bien. Si los dos de la primera terminan, un procesador se queda parado y el otro tiene dos hilos turnándose. Nadie ha hecho nada mal, y se está perdiendo medio ordenador.
-
-Hay que mover hilos. Puede hacerlo el que está ocupado, repartiendo, o el que se ha quedado sin nada, que mira en las colas de los demás y se lleva algo. A lo segundo se le llama *robo de trabajo* <F id="03-libro-2023-ostep-10-cpu-sched-multi" en="§10.5" />, y <C id="robo-de-trabajo" /> lo construye. Linux hace las dos cosas. Cada pocos milisegundos compara colas, y cuando un procesador se queda sin trabajo busca enseguida <F id="03-paper-2016-lozi-linux-sched-2016" en="§2.2" />.
-
-En este programa, cuatro procesos que dan vueltas empiezan atados al procesador 3. El padre les quita la atadura y va apuntando en qué procesador está cada uno.
+Las colas se desigualan solas. Los hilos acaban, se duermen o crean otros, y cada procesador solo mira la suya. En este programa la desigualdad se ha hecho a propósito. Cuatro procesos que dan vueltas empiezan atados al procesador 3, y ninguno de los otros quince tiene nada de ellos. El padre les quita la atadura y va apuntando en qué procesador está cada uno.
 
 <Codigo ejemplo="planificacion/reparte" archivo="reparte.c" region="suelta" />
 
 <Salida ejemplo="planificacion/reparte" paso="ejecutar" />
 
-Cada línea es un momento en que alguno ha cambiado de sitio, con el procesador de los cuatro. Tardan unos once milisegundos en empezar a moverse, y al final hay dos en el 6 y dos en el 0. Nadie les ha dicho que se fueran. Al quitarles la atadura solo se les ha dado permiso. En los demás procesadores había otros programas, y por eso no acaba cada uno en el suyo.
+Cada línea es un momento en que alguno ha cambiado de sitio, con el procesador de los cuatro. Tardan unos once milisegundos en empezar a moverse, y al final hay dos en el 6 y dos en el 0. En los demás procesadores había otros programas, y por eso no acaba cada uno en el suyo.
+
+El padre solo les ha dado permiso. Quien los ha movido es el planificador, y se puede hacer desde los dos lados. El procesador que tiene muchos puede mandar alguno a otro sitio, o el que se queda sin nada puede mirar en las colas de los demás y llevarse uno. A lo segundo se le llama *robo de trabajo* <F id="03-libro-2023-ostep-10-cpu-sched-multi" en="§10.5" />, y <C id="robo-de-trabajo" /> lo construye. Linux hace las dos cosas. Cada pocos milisegundos compara colas, y cuando un procesador se queda sin trabajo busca enseguida <F id="03-paper-2016-lozi-linux-sched-2016" en="§2.2" />.
 
 Mover un hilo cuesta. Sus registros están en la memoria y da igual quién los cargue, pero sus datos se han quedado en la caché del procesador anterior. Este otro programa recorre 512 KiB dos veces seguidas, saltando de una línea a otra sin orden, y después se muda de procesador y vuelve a empezar.
 
@@ -392,9 +395,9 @@ Mudarse le ha costado un cuarto de milisegundo, con el procesador a 1,4 GHz, por
 
 <Desarrolla tema="nucleos-parados" />
 
-Se puede pedir una cosa muy sencilla a cualquier planificador de este tipo. Si hay un hilo listo que no está corriendo, que no haya ningún procesador parado. Por un momento puede pasar, entre que uno se queda libre y encuentra trabajo. No debería durar.
+Los cuatro procesos de `reparte.c` pasaron once milisegundos amontonados en el procesador 3 antes de que se llevaran a dos. Es normal. Linux no compara las colas sin parar, y mover hilos también cuesta. La avería sería que siguieran allí un segundo después, con otros procesadores sin nada que hacer.
 
-En 2016, Jean-Pierre Lozi y otros cinco investigadores publicaron que en Linux duraba segundos <F id="03-paper-2016-lozi-linux-sched-2016" en="«Abstract» y §1" />. Una base de datos comercial iba más lenta de lo que debía en una máquina de 64 procesadores. Iban en ocho *nodos* de ocho, cada uno con su memoria cerca. Al buscar la causa encontraron cuatro errores.
+En 2016, Jean-Pierre Lozi y otros cinco investigadores publicaron que en Linux eso ocurría, y que duraba segundos <F id="03-paper-2016-lozi-linux-sched-2016" en="«Abstract» y §1" />. Una base de datos comercial iba más lenta de lo que debía en una máquina de 64 procesadores. Iban en ocho *nodos* de ocho, cada uno con su memoria cerca. Al buscar la causa encontraron cuatro errores.
 
 <Comparativa titulo="Los cuatro errores que encontraron">
 
@@ -424,7 +427,9 @@ Con la octava parte de los procesadores se esperaría que tardara ocho veces má
 
 Los demás errores eran más discretos. En trabajos corrientes se perdía entre un 13 y un 24 %.
 
-Llevaban años ahí porque nada se rompía. El programa acababa y el resultado era correcto. Las herramientas de siempre enseñan medias por segundo, y muchos de aquellos huecos duraban unas décimas. Los autores escribieron una comprobación que se parece a los <T id="invariante">invariantes</T> del primer volumen. Una vez por segundo mira si hay algún procesador parado mientras otro tiene hilos esperando, y si los hay vigila durante 100 ms. Si para entonces nadie lo ha arreglado, avisa <F id="03-paper-2016-lozi-linux-sched-2016" en="§4.1" />.
+Con `top` no se habría visto nada. Los huecos de la base de datos duraban unas décimas de segundo, y `top` enseña un resumen de los últimos segundos. Ahí, un procesador que ha estado parado tres décimas parece ocupado. Además el programa acababa y su resultado era correcto, y de un error así no avisa nadie <F id="03-paper-2016-lozi-linux-sched-2016" en="§1" />.
+
+Los autores escribieron una comprobación que se parece a los <T id="invariante">invariantes</T> del primer volumen. Una vez por segundo mira si hay algún procesador parado mientras otro tiene hilos esperando, y si los hay vigila durante 100 ms. Si para entonces nadie lo ha arreglado, avisa <F id="03-paper-2016-lozi-linux-sched-2016" en="§4.1" />.
 
 El más viejo de los cuatro estaba desde la versión 2.6.32, de 2009. La comprobación no depende de ninguna. Para pasarla de la 3.17 a la 4.3 cambiaron una línea.
 
@@ -432,11 +437,11 @@ Al repartir el procesador, el sistema operativo ha podido dárselo entero a cada
 
 ## Ejercicios
 
-<Ejercicio id="tres-politicas-a-mano" titulo="Diez, diez y cien" tipo="lapiz">
+<Ejercicio id="tres-politicas-a-mano" titulo="Las mismas cuentas, sin simulador" tipo="lapiz">
 
-Llegan a la vez tres trabajos, y en la lista están en este orden: A dura 10 ms, B dura 100 y C dura 10. Cambiar de uno a otro no cuesta nada.
+Llegan a la vez tres trabajos, y en la lista están en este orden: A dura 24 ms, B dura 90 y C dura 12. Cambiar de uno a otro no cuesta nada.
 
-Dibuja la tira del procesador con FIFO, con SJF y con turno rotatorio de 10 ms, y calcula en cada caso el retorno medio y la respuesta media. Después di qué pasaría con las dos medidas si el turno fuera de 1 ms.
+Dibuja la tira del procesador con FIFO, con SJF y con turno rotatorio de 12 ms, y calcula en cada caso el retorno medio y la respuesta media. Después di qué pasaría con las dos medidas si el turno fuera de 1 ms.
 
 <Pista>
 
@@ -448,13 +453,13 @@ El retorno se cuenta desde que llegan, y aquí llegan todos en el instante 0. Es
 
 | Política        | Acaban A, B y C | Retorno medio | Empiezan A, B y C | Respuesta media |
 | --------------- | --------------- | ------------- | ----------------- | --------------- |
-| FIFO            | 10, 110, 120    | 80 ms         | 0, 10, 110        | 40 ms           |
-| SJF             | 10, 120, 20     | 50 ms         | 0, 20, 10         | 10 ms           |
-| Turnos de 10 ms | 10, 120, 30     | 53,3 ms       | 0, 10, 20         | 10 ms           |
+| FIFO            | 24, 114, 126    | 88 ms         | 0, 24, 114        | 46 ms           |
+| SJF             | 36, 126, 12     | 58 ms         | 12, 36, 0         | 16 ms           |
+| Turnos de 12 ms | 48, 126, 36     | 70 ms         | 0, 12, 24         | 12 ms           |
 
-Los turnos quedan muy cerca de SJF sin saber cuánto dura nadie. Pasa porque el turno es justo lo que duran los cortos, y a cada uno le basta con uno.
+Los turnos se quedan a medio camino en el retorno, sin saber cuánto dura nadie, y ganan en la respuesta.
 
-Con turnos de 1 ms, la respuesta media baja a 1 ms, porque empiezan en 0, 1 y 2. El retorno empeora un poco. Mientras están los tres, cada uno avanza 1 ms de cada 3. A acaba en el 28 y C, en el 30. B sigue en el 120. La media es de 59,3 ms.
+Con turnos de 1 ms, la respuesta media baja a 1 ms, porque empiezan en 0, 1 y 2. El retorno empeora un poco. Mientras están los tres, cada uno avanza 1 ms de cada 3, y C acaba otra vez en el 36. A ha corrido entonces 12 de sus 24. Los otros 12 los hace a medias con B y acaba en el 59. B sigue en el 126. La media es de 73,7 ms.
 
 Se puede comprobar en la escena «A tu manera» del simulador.
 

@@ -71,6 +71,78 @@ const salidaDeParametros = z.object({
 });
 type Parametros = z.infer<typeof salidaDeParametros>;
 
+/**
+ * Lo mejor de varias tandas. Cada parámetro se mide en tres momentos distintos y se guarda el menor tiempo:
+ * cuando el enlace PCIe o la memoria bajan de velocidad, o la máquina está ocupada, todo tarda más, nunca menos.
+ */
+function loMejor(tandas: readonly Parametros[]): Parametros {
+  const [primera, ...otras] = tandas;
+  if (primera === undefined) throw new Error('No se ha medido ninguna tanda');
+  type Fila = Readonly<Record<string, number | string>>;
+  const menor = <F extends Fila>(fila: F, iguales: readonly (Fila | undefined)[]): F => ({
+    ...fila,
+    ...Object.fromEntries(
+      Object.entries(fila)
+        .filter(([campo]) => /ns$/iu.test(campo))
+        .map(([campo, ns]) => [campo, Math.min(...[ns, ...iguales.map((una) => una?.[campo])].map(Number))]),
+    ),
+  });
+  const filas = <F extends Fila>(cuales: (una: Parametros) => readonly F[]): F[] =>
+    cuales(primera).map((fila, i) =>
+      menor(
+        fila,
+        otras.map((una) => cuales(una)[i]),
+      ),
+    );
+  return {
+    ...primera,
+    copias: filas((una) => una.copias),
+    aisladas: filas((una) => una.aisladas),
+    ternas: filas((una) => una.ternas),
+    aLaVez: filas((una) => una.aLaVez),
+    llamadas: menor(
+      primera.llamadas,
+      otras.map((una) => una.llamadas),
+    ),
+    usar: filas((una) => una.usar),
+  };
+}
+
+/** Lo mismo con las trazas: de cada kernel, el menor tiempo de los tres; de lo demás, la mediana. */
+function mejorTraza(trazas: readonly Trazado[]): Trazado {
+  const [primera] = trazas;
+  if (primera === undefined) throw new Error('No hay ninguna traza');
+  const medianas = <C extends string>(
+    cuales: (una: Trazado) => Readonly<Record<C, number>>,
+    campos: readonly C[],
+  ) =>
+    Object.fromEntries(
+      campos.map((campo) => [campo, redonda(mediana(trazas.map((una) => cuales(una)[campo])))]),
+    );
+  const tamanos = [...new Set(trazas.flatMap(({ kernels }) => kernels.map(({ bytes }) => bytes)))];
+  return {
+    kernels: tamanos
+      .sort((a, b) => a - b)
+      .map((bytes) => ({
+        bytes,
+        ns: Math.min(
+          ...trazas.flatMap(({ kernels }) =>
+            kernels.filter((uno) => uno.bytes === bytes).map(({ ns }) => ns),
+          ),
+        ),
+      })),
+    arranque: { ...primera.arranque, ...medianas((una) => una.arranque, ['ida', 'calculo', 'vuelta']) },
+    traspaso: {
+      ...primera.traspaso,
+      ...medianas((una) => una.traspaso, ['ida-calculo', 'calculo-vuelta', 'vuelta-ida']),
+    },
+    aviso: { ...primera.aviso, ...medianas((una) => una.aviso, ['stream', 'evento', 'todo']) },
+  };
+}
+
+const TANDAS = 3;
+const enTandas = <T>(medir: () => T): readonly T[] => Array.from({ length: TANDAS }, medir);
+
 const redonda = (ns: number): number => Math.round(ns);
 
 /** Una serie con los nanosegundos redondeados, que no baja al crecer el tamaño. */
@@ -174,7 +246,8 @@ async function guardar(destino: URL, texto: string, parser: 'json' | 'typescript
 const versiones = herramientas();
 process.stdout.write(`Midiendo los parámetros en ${versiones.gpu}…\n`);
 const tuberia = compilar(TUBERIA, OPCIONES);
-const parametros = salidaDeParametros.parse(JSON.parse(ejecutar(compilar(PARAMETROS, OPCIONES), '')));
+const deParametros = compilar(PARAMETROS, OPCIONES);
+const parametros = loMejor(enTandas(() => salidaDeParametros.parse(JSON.parse(ejecutar(deParametros, '')))));
 const paraLaTraza = (calculo: 'ligero' | 'pesado'): string =>
   Array.from({ length: 15 }, (_, i) => 2 ** (12 + i))
     .flatMap((trozo) =>
@@ -193,9 +266,16 @@ const paraLaTraza = (calculo: 'ligero' | 'pesado'): string =>
 process.stdout.write('Trazando la tubería con Nsight Systems…\n');
 const medidas = medidasDe(
   parametros,
-  trazar(tuberia, paraLaTraza('ligero'), MHZ),
-  trazar(tuberia, paraLaTraza('pesado'), MHZ),
+  mejorTraza(enTandas(() => trazar(tuberia, paraLaTraza('ligero'), MHZ))),
+  mejorTraza(enTandas(() => trazar(tuberia, paraLaTraza('pesado'), MHZ))),
 );
+// Si el procesador está muy repartido, las llamadas y los avisos tardan varias veces más y lo que se midiera
+// después no valdría. Con la máquina tranquila una copia se encola en unos 2 µs y el aviso llega en unos 4.
+if (medidas.llamadas.copia > 3000 || medidas.aviso.stream > 7000) {
+  throw new Error(
+    `La máquina está demasiado ocupada para medir: encolar una copia tarda ${medidas.llamadas.copia} ns y enterarse de que ha acabado, ${medidas.aviso.stream} ns`,
+  );
+}
 await guardar(
   new URL('../../../src/domain/laboratorios/lab12/envios/medidas.ts', import.meta.url),
   `/**

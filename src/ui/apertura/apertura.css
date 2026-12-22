@@ -893,6 +893,10 @@
       margin: 0;
     }
 
+    .pliego__titulo + .pliego__pie {
+      margin-block-start: 3mm;
+    }
+
     .paginas > .parada,
     .paginas > #descenso + .parada {
       display: grid;
@@ -927,6 +931,13 @@
     .perfil__corte {
       block-size: 26mm;
       margin-inline-end: 14mm;
+    }
+
+    /* Aunque se imprima mientras se escribe, el programa sale entero. */
+    .letras text:not(.respuesta),
+    .tecla {
+      opacity: 1 !important;
+      animation: none !important;
     }
 
     .tapa,

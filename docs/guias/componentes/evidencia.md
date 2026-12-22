@@ -61,6 +61,28 @@ Qué ve el lector:
 
 Los diagnósticos se reconocen por su forma en GCC, Clang, rustc, javac, nvcc, Python, la JVM, el enlazador, AddressSanitizer, UndefinedBehaviorSanitizer, ThreadSanitizer, LeakSanitizer y Valgrind. Lo que no se reconoce se enseña igual, como texto.
 
+## `<Medicion>`
+
+Lo que ha medido un programa, con todas sus medidas a la vista.
+
+```mdx
+<Medicion id="cache/de-16-en-16" />
+```
+
+`id` es el del ejemplo. Su manifiesto lleva la clave `medicion`, que dice qué paso mide, y en su carpeta está `medidas.json`, con cada repetición. Las palabras (la pregunta, la unidad, lo que puede engañar) se leen del manifiesto, y se pueden corregir sin volver a medir.
+
+Qué se ve:
+
+- Cada punto pequeño es una medida. La línea une las medianas. La barra ancha dice entre qué valores está la mediana de verdad, con al menos un 95 % de confianza; sale de contar repeticiones y no supone qué forma tienen los datos. Con menos de seis no hay barra, y se dice.
+- El eje vertical empieza siempre en cero. En el horizontal, si cada valor es el doble que el anterior, las columnas van a la misma distancia y debajo se avisa.
+- Al pie está la máquina, la frecuencia a la que iba, el compilador, la fecha y cuánto trabajo tenía encima. La frecuencia es `entorno.megahercios` en `medidas.json`; si falta, la figura dice que no se anotó.
+- Tocar una columna separa sus medidas, de la menor a la mayor, y dice los números. Con el teclado, las flechas pasan de una a otra y Escape la cierra.
+- Debajo se abren lo que puede estar engañando y la tabla con todas las medidas, en el orden en que se guardaron. En papel salen abiertas.
+
+Una gráfica admite tres series. Con más no se distinguen: haz dos mediciones.
+
+Antes de enseñarla se comprueba que `medidas.json` es de las fuentes de hoy y que cada repetición la escribió el paso que mide. Si algo no cuadra, la página no se construye. Si `medidas.json` todavía no existe, la página deja su sitio y `pnpm contenido:comprobar` lo da por hacer; con `--publicar` es un error.
+
 ## Colores
 
 Los colores del código son los de los bloques de código del texto: la hoja de la página los define con los nombres de Shiki (`--astro-code-foreground`, `--astro-code-background`, `--astro-code-token-keyword`…) y estos componentes solo los leen, con una clase por variable. Lo que añaden ellos sale de los tokens:

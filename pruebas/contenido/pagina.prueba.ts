@@ -2,7 +2,9 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
+import { EvidenciaPendiente } from '#aplicacion/libro/evidencia-pendiente.ts';
 import type { EjemploComprobado, Evidencia } from '#aplicacion/libro/libro.ts';
+import type { Medicion } from '#dominio/evidencia/evidencia.ts';
 import { DIBUJANTES, revisarPaginas } from '#herramientas/contenido/pagina.ts';
 import { leerContenido } from '#infra/contenido/contenido.ts';
 import { leerCapitulo } from '#infra/contenido/lector.ts';
@@ -43,11 +45,35 @@ const COLGANTE: EjemploComprobado = {
   ]),
 };
 const no = (id: string) => Promise.reject(new Error(`El ejemplo «${id}» no se puede mostrar`));
+const TIEMPOS: Medicion = {
+  id: 'ambito/tiempos',
+  huella: '0'.repeat(64),
+  pregunta: '¿Cuánto tarda?',
+  magnitud: 'Tiempo',
+  unidad: 'ms',
+  variable: 'Datos',
+  entorno: {
+    procesador: 'uno',
+    sistema: 'Linux',
+    compilador: 'gcc',
+    opciones: '-O2',
+    aislamiento: 'ninguno',
+    cargaInicial: 1,
+    fecha: '2026-01-01',
+  },
+  series: [{ nombre: 'una', puntos: [{ x: 1, repeticiones: [1] }] }],
+  amenazas: ['Una sola medida.'],
+};
 const evidencia: Evidencia = {
   ejemplo: (id) => (id === 'ambito/colgante' ? Promise.resolve(COLGANTE) : no(id)),
   ejecucion: no,
   rayosX: no,
-  medicion: no,
+  medicion: (id) => {
+    if (id === 'ambito/tiempos') return Promise.resolve(TIEMPOS);
+    return id === 'ambito/sin-medir'
+      ? Promise.reject(new EvidenciaPendiente('La medición de «ambito/sin-medir» está pendiente'))
+      : no(id);
+  },
 };
 
 const biblioteca = bibliotecaDePrueba();
@@ -72,6 +98,24 @@ async function revisar(texto: string, conLaLectura = false): Promise<readonly st
 test('un libro que se construye no tiene nada que decir', async () => {
   const hallazgos = await revisarPaginas({ lectura, biblioteca, evidencia, elegidos: null, yaDicho: [] });
   expect(hallazgos).toEqual([]);
+});
+
+test('lo que falta por generar no detiene la página, pero queda por hacer', async () => {
+  const texto = 'Uno.\n\n<Medicion id="ambito/sin-medir" />\n\n<Medicion id="ambito/nada" />';
+  const capitulos = lectura.capitulos.map((uno) =>
+    uno.id === 'ambito' ? { ...uno, ...leerCapitulo('ambito', texto), fuente: texto } : uno,
+  );
+  const hallazgos = await revisarPaginas({
+    lectura: { ...lectura, capitulos },
+    biblioteca,
+    evidencia,
+    elegidos: new Set(['ambito']),
+    yaDicho: [],
+  });
+  expect(hallazgos.map(({ clase, linea, que }) => [clase, linea, que])).toEqual([
+    ['por-hacer', 3, '<Medicion>: La medición de «ambito/sin-medir» está pendiente'],
+    ['error', 5, '<Medicion>: El ejemplo «ambito/nada» no se puede mostrar'],
+  ]);
 });
 
 describe('una predicción', () => {

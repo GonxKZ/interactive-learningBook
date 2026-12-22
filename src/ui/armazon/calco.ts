@@ -127,7 +127,7 @@ function huecoDe(previo: Element | null): HTMLElement {
 function vaConElSiguiente(elemento: Element): boolean {
   if (getComputedStyle(elemento).breakAfter === 'avoid') return true;
   let sigue = elemento.nextElementSibling;
-  while (sigue !== null && sigue.getClientRects().length === 0) sigue = sigue.nextElementSibling;
+  while (sigue?.getClientRects().length === 0) sigue = sigue.nextElementSibling;
   for (let uno = sigue; uno !== null; uno = uno.firstElementChild)
     if (getComputedStyle(uno).breakBefore === 'avoid') return true;
   return false;
@@ -173,7 +173,9 @@ export function calcar(
   // Si el de antes no se ve, el hueco sí tiene que ocupar sitio.
   hueco.style.setProperty('display', 'block', 'important');
   hueco.style.breakAfter = !abrePagina ? 'avoid' : FORZADO.test(corteDeAntes) ? corteDeAntes : 'auto';
-  hueco.style.blockSize = abrePagina ? 'var(--caja-alto)' : `${primero.arriba}px`;
+  // Para medir, la mitad: con la altura entera, lo que baja un margen podría echar el bloque a otra página.
+  const paraMedir = primero.arriba / 2;
+  hueco.style.blockSize = abrePagina ? 'var(--caja-alto)' : `${paraMedir}px`;
   const suyos = hermanos(primero.elemento, ultimo.elemento).map(copiaDe);
   copia.append(hueco, ...suyos);
   cara.append(copia);
@@ -189,7 +191,7 @@ export function calcar(
       (abre.getClientRects()[0]?.top ?? 0) -
       copia.getBoundingClientRect().top -
       Number.parseFloat(paddingBlockStart);
-    hueco.style.blockSize = `${Math.max(0, 2 * primero.arriba - altura)}px`;
+    hueco.style.blockSize = `${Math.max(0, primero.arriba - (altura - paraMedir))}px`;
   }
   return cara;
 }

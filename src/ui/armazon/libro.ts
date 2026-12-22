@@ -139,7 +139,8 @@ export function abrirLibro(libro: HTMLElement): void {
       : [[adornos[1], primera]];
 
   function mostrar(primera: number): void {
-    paginas.scrollLeft = (primera - 1) * ancho;
+    // También arriba: al ir a un apartado, el navegador puede haber bajado la página unos píxeles.
+    paginas.scrollTo({ left: (primera - 1) * ancho, top: 0, behavior: 'instant' });
     for (const [adorno, cual] of lados(primera)) vestir(adorno, cual);
   }
 
@@ -419,7 +420,11 @@ export function abrirLibro(libro: HTMLElement): void {
     if (suya !== null && pliegoDe(suya, hojas) !== pagina) quedarse(pliegoDe(suya, hojas));
   });
   paginas.addEventListener('scroll', () => {
-    if (vuelo !== null || Math.abs(paginas.scrollLeft - (pagina - 1) * ancho) < 1.5) return;
+    if (vuelo !== null) return;
+    if (Math.abs(paginas.scrollLeft - (pagina - 1) * ancho) < 1.5) {
+      if (paginas.scrollTop !== 0) mostrar(pagina);
+      return;
+    }
     // Al buscar en la página, el navegador deja en el centro lo que ha encontrado.
     const { left, width } = paginas.getBoundingClientRect();
     quedarse(pliegoDe(paginaEn(left + width / 2), hojas));

@@ -1,0 +1,39 @@
+{
+  "id": "rx-matriz-por-bloques",
+  "titulo": "Seis bucles y las pocas instrucciones que se repiten",
+  "archivo": "bloques.c",
+  "capas": [
+    {
+      "id": "ir",
+      "genera": "llvm-ir",
+      "opciones": "-std=c23 -O2 -fno-unroll-loops"
+    },
+    {
+      "id": "x86-64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2 -fno-unroll-loops"
+    },
+    {
+      "id": "aarch64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O2 -fno-unroll-loops"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-64",
+      "de": "c[i][j] += a[i][k] * b[k][j]",
+      "contiene": "mulsd",
+      "texto": "Lee un número de `b` y lo multiplica en la misma instrucción. El de `a` lo ha leído la anterior."
+    },
+    {
+      "capa": "aarch64",
+      "de": "c[i][j] += a[i][k] * b[k][j]",
+      "contiene": "fmadd",
+      "texto": "ARM multiplica y suma con una sola instrucción."
+    }
+  ]
+}

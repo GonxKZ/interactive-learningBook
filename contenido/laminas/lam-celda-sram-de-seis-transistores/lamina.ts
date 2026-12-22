@@ -1,5 +1,6 @@
 import type { Pieza } from '#dominio/anatomia/anatomia.ts';
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
+import type { Relacion } from '#dominio/anatomia/relacion.ts';
 
 const DREPPER = { recurso: 'drepper-2007-memory', lugar: '§2.1.1, fig. 2.4, p. 5' };
 
@@ -11,8 +12,8 @@ const delAnillo = (id: string, inversor: 'izquierdo' | 'derecho', clase: 'nMOS' 
   categoria: 'implementacion',
   queEs:
     clase === 'pMOS'
-      ? 'Un transistor que une la salida del inversor con la alimentación cuando a su puerta le llega un 0.'
-      : 'Un transistor que une la salida del inversor con tierra cuando a su puerta le llega un 1.',
+      ? 'Un transistor que une la salida del inversor con la alimentación cuando a su mando le llega un 0.'
+      : 'Un transistor que une la salida del inversor con tierra cuando a su mando le llega un 1.',
   porQue:
     clase === 'pMOS'
       ? 'Repone la carga que se va perdiendo mientras el inversor da un 1. Por él no hace falta refrescar la celda.'
@@ -24,6 +25,14 @@ const delAnillo = (id: string, inversor: 'izquierdo' | 'derecho', clase: 'nMOS' 
   termino: 'transistor',
   capitulo: 'transistores-y-puertas',
   cita: DREPPER,
+});
+
+const llevaCorriente = (desde: string, hacia: string, explicacion: string): Relacion => ({
+  tipo: 'alimenta',
+  matiz: 'lleva-corriente',
+  desde,
+  hacia,
+  explicacion,
 });
 
 const lamina: Lamina = {
@@ -93,7 +102,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Un interruptor entre Q y la línea de bit.',
       porQue:
-        'Es la puerta de entrada y de salida del bit. Con ella cerrada, la celda no se entera de lo que pasa en su columna.',
+        'Por él entra y sale el bit. Mientras está cortado, la celda no se entera de lo que pasa en su columna.',
       sinElla: 'El bit estaría guardado y no habría manera de sacarlo.',
       termino: 'transistor',
       cita: DREPPER,
@@ -155,11 +164,20 @@ const lamina: Lamina = {
       sinElla: 'Ningún lado podría bajar a 0, y al leer no habría por dónde vaciar la línea de bit.',
     },
   ],
+  matices: [
+    {
+      id: 'lleva-corriente',
+      verbo: 'alimenta',
+      directa: 'lleva corriente a',
+      inversa: 'recibe corriente de',
+      queSignifica: 'Por ahí pasa la carga cuando el camino está cerrado.',
+    },
+  ],
   relaciones: [
-    { tipo: 'alimenta', desde: 'alimentacion', hacia: 'm2', explicacion: 'Le da la carga que sostiene Q̄.' },
-    { tipo: 'alimenta', desde: 'alimentacion', hacia: 'm4', explicacion: 'Le da la carga que sostiene Q.' },
-    { tipo: 'alimenta', desde: 'm1', hacia: 'tierra', explicacion: 'Por él se vacía Q̄ cuando vale 0.' },
-    { tipo: 'alimenta', desde: 'm3', hacia: 'tierra', explicacion: 'Por él se vacía Q cuando vale 0.' },
+    llevaCorriente('alimentacion', 'm2', 'Le da la carga que sostiene Q̄.'),
+    llevaCorriente('alimentacion', 'm4', 'Le da la carga que sostiene Q.'),
+    llevaCorriente('m1', 'tierra', 'Por él se vacía Q̄ cuando vale 0.'),
+    llevaCorriente('m3', 'tierra', 'Por él se vacía Q cuando vale 0.'),
     { tipo: 'alimenta', desde: 'inversor-izquierdo', hacia: 'inversor-derecho', explicacion: 'Le pasa Q̄.' },
     {
       tipo: 'alimenta',

@@ -702,12 +702,12 @@ const memoriaVirtual = planificar({
     '03-especificacion-2025-kdoc-memory-model',
     '03-especificacion-2025-kdoc-mm_process_addrs',
     '03-guia_curso-2009-duarte-anatomy',
-  ],
-  lecturas: [
+    '03-especificacion-2025-man-man5_proc_pid_maps',
+    '03-especificacion-2025-man-man2_mmap',
     '03-ref-1962-kilburn-atlas-one-level-storage',
-    '03-ref-1970-denning-virtual-memory',
-    '03-libro-2023-ostep-12-vm-dialogue',
+    'intel-2026-sdm-vol3a',
   ],
+  lecturas: ['03-ref-1970-denning-virtual-memory', '03-libro-2023-ostep-12-vm-dialogue'],
 });
 
 const traducirDirecciones = planificar({
@@ -795,7 +795,7 @@ const traducirDirecciones = planificar({
   hiperaristas: ['he-os-virtual-memory-and-isolation'],
   laboratorios: ['lab03'],
   laminas: ['lam-arbol-de-tablas-de-paginas', 'lam-entrada-de-tabla-de-paginas'],
-  instrumentos: ['ins-traductor-de-direcciones'],
+  instrumentos: ['ins-arbol-de-tablas'],
   rayosx: ['rx-escribir-en-solo-lectura'],
   terminos: ['tabla-de-paginas', 'entrada-de-tabla-de-paginas', 'recorrido-de-tablas'],
   fuentes: [
@@ -808,15 +808,18 @@ const traducirDirecciones = planificar({
     '03-guia_curso-2024-mit-61810-l-vm',
     '03-especificacion-2019-arm-mmu-guide-2020',
     '03-especificacion-2025-linux-page-tables',
+    '03-especificacion-2025-kdoc-x86_64_mm_memory_map',
     '03-especificacion-2025-kdoc-x86_64_5level_paging',
     '03-especificacion-2017-intel-5level-wp',
     '03-guia_curso-2005-lwn-4level',
     '03-guia_curso-2017-lwn-5level',
+  ],
+  lecturas: [
     '03-guia_curso-2023-ostep-hw-vm-paging',
     '03-guia_curso-2023-ostep-hw-vm-smalltables',
     '03-libro-2004-gorman-understand',
+    '03-ref-2005-bovet-cesati-understanding-linux-kernel',
   ],
-  lecturas: ['03-ref-2005-bovet-cesati-understanding-linux-kernel'],
 });
 
 const tlb = planificar({
@@ -1119,6 +1122,12 @@ const archivosEnMemoria = planificar({
     '03-especificacion-2025-man-man2_mremap',
     '03-especificacion-2025-kdoc-mm_page_cache',
     '03-especificacion-2025-freebsd-arch-vm',
+    '03-paper-1974-ritchie-unix-1974',
+    '03-libro-2023-ostep-39-file-intro',
+    '03-especificacion-2025-kdoc-mm-api',
+    '03-especificacion-2025-kdoc-admin_sysctl_vm',
+    '03-especificacion-2025-man-man5_proc_pid_smaps',
+    '16_gui_2024_cmu_15445_03_database_storage_notes',
   ],
 });
 
@@ -1320,7 +1329,10 @@ const paginasEnormes = planificar({
     '03-especificacion-2025-kdoc-admin_mm_transhuge',
     '03-especificacion-2025-kdoc-admin_mm_hugetlbpage',
     '03-especificacion-2025-linux-mm-concepts',
+    '03-especificacion-2025-linux-proc',
+    '03-especificacion-2025-man-man2_madvise',
     'intel-2026-sdm-vol3a',
+    'amd-2023-sog-zen4-57647',
     '03-especificacion-2019-arm-mmu-guide-2020',
     '03-paper-2016-kwon-ingens-2016',
     '03-paper-2013-basu-directseg-2013',
@@ -1423,6 +1435,7 @@ const medirLaMemoria = planificar({
     '03-especificacion-2025-kdoc-mm_numa',
     '03-especificacion-2025-kdoc-admin_mm_numa_policy',
     '03-especificacion-2025-kdoc-mm_physical_memory',
+    'drepper-2007-memory',
   ],
   lecturas: ['03-ref-2020-gregg-systems-performance-2e'],
 });
@@ -1481,10 +1494,10 @@ const sistemasDeArchivos = planificar({
   dialogaCon: ['procesos', 'sobrevivir-a-un-apagon', 'motor-de-almacenamiento'],
   hiperaristas: ['he-distributed-systems-and-system-design'],
   laminas: ['lam-capas-de-un-sistema-de-archivos'],
-  instrumentos: ['ins-inodo-y-sus-punteros'],
-  rayosx: ['rx-archivo-borrado-pero-abierto'],
+  instrumentos: ['ins-del-nombre-al-byte', 'ins-inodo-y-sus-punteros', 'ins-memoria-flash'],
   terminos: ['sistema-de-archivos', 'inodo'],
   fuentes: [
+    '03-paper-1974-ritchie-unix-1974',
     '03-libro-2023-ostep-37-file-disks',
     '03-libro-2023-ostep-39-file-intro',
     '03-libro-2023-ostep-40-file-implementation',
@@ -1551,9 +1564,9 @@ const sobrevivirAUnApagon = planificar({
   dialogaCon: ['archivos-en-memoria', 'motor-de-almacenamiento', 'arboles-lsm', 'transacciones'],
   hiperaristas: ['he-distributed-systems-and-system-design'],
   instrumentos: ['ins-corte-de-luz-en-el-diario'],
-  rayosx: ['rx-guardar-sin-fsync'],
   terminos: ['registro-por-diario'],
   fuentes: [
+    '03-especificacion-2025-kdoc-vfs',
     '03-libro-2023-ostep-39-file-intro',
     '03-libro-2023-ostep-42-file-journaling',
     '03-libro-2023-ostep-43-file-lfs',
@@ -1741,6 +1754,11 @@ const leerOtrosLenguajes = planificar({
         'Leer la partícula en Rust: `fn`, `let` y `let mut`, el tipo detrás del nombre (`x: i32`), `impl Particula` para las funciones del tipo, `&self` y `&mut self`, el `&p` que presta la partícula a `informar`, el `!` de `println!`, que avisa de que es una macro, y el rango `1..=3`, que incluye el 3.',
     },
     {
+      id: 'buscar-y-no-encontrar',
+      compromiso:
+        'Leer en Java, en Python y en Rust la función `buscar`, que recorre una lista y puede no encontrar nada: los arrays y las listas, el `for` que pasa por todos los elementos, `if` y `else`, `null`, `None` y `Option`, `match`, y qué pasa en cada uno cuando se usa el resultado sin comprobarlo.',
+    },
+    {
       id: 'typescript',
       compromiso:
         'Leer la partícula en TypeScript: los tipos escritos tras dos puntos, que se borran antes de ejecutar, `const` y `let`, la flecha `=>` de una función sin nombre, `new` y `this` como en Java y el texto entre comillas invertidas con `${}`.',
@@ -1748,17 +1766,12 @@ const leerOtrosLenguajes = planificar({
     {
       id: 'bash',
       compromiso:
-        'Leer la partícula en Bash: la primera línea `#!`, que elige el intérprete, variables sin tipo que se leen con `$`, `x=0` sin espacios junto al igual, `local`, `$1` y `$2` dentro de una función, `$(( x + v ))` para la cuenta, `$( … )` para recoger lo que imprime una orden, `do … done` donde C pone llaves y una función que entrega su resultado imprimiéndolo, porque su `return` solo da el estado de salida.',
+        'Leer la partícula en Bash: la primera línea `#!`, que elige el intérprete, variables sin tipo que se leen con `$`, `x=0` sin espacios junto al igual, `local`, `$1` y `$2` dentro de una función, `$(( x + v ))` para la cuenta, `$( … )` para recoger lo que imprime una orden, `do … done` donde C pone llaves y una función que entrega su resultado imprimiéndolo, porque su `return` solo da el código de salida, que tiene 8 bits.',
     },
     {
       id: 'lo-que-no-se-escribe',
       compromiso:
         'Señalar en cada versión lo que ocurre sin estar escrito (el objeto que llega a `mover` sin aparecer entre los paréntesis, la llamada al destructor dentro de `delete`, la conversión de los números a texto en el `+` de Java, los tipos que TypeScript borra antes de ejecutar y el proceso hijo que Bash crea para cada `$( … )`) y comprobar cada cosa con la herramienta que la enseña.',
-    },
-    {
-      id: 'falsos-amigos',
-      compromiso:
-        'Separar los signos que se escriben igual y significan otra cosa según el lenguaje: `&` en C, en C++, en Rust y en Bash, `const` en C++ y en TypeScript, `new` en C++ y en Java, `let` en Rust y en TypeScript, y los dos puntos de C++, Python, Rust y TypeScript.',
     },
     {
       id: 'lo-que-contesta-el-compilador',
@@ -1768,7 +1781,12 @@ const leerOtrosLenguajes = planificar({
     {
       id: 'tabla-de-construcciones',
       compromiso:
-        'Terminar con la tabla de todas las construcciones que han salido y, al lado de cada una, el capítulo del libro que la desmonta entera, para volver a ella cuando un programa posterior traiga algo que no se reconoce.',
+        'Reunir en una tabla todas las construcciones que han salido y, al lado de cada una, el capítulo del libro que la desmonta entera, para volver a ella cuando un programa posterior traiga algo que no se reconoce.',
+    },
+    {
+      id: 'falsos-amigos',
+      compromiso:
+        'Separar los signos que se escriben igual y significan otra cosa según el lenguaje: `&` en C, en C++, en Rust y en Bash, `const` en C++ y en TypeScript, `new` en C++ y en Java, `let` en Rust y en TypeScript, los dos puntos de C++, Python, Rust y TypeScript, y el `=` entre dos partículas, que en C y en C++ copia, en Java y en Python hace que dos nombres lleven a la misma y en Rust la cambia de dueña.',
     },
   ],
   prerrequisitos: ['leer-un-programa'],
@@ -1792,7 +1810,6 @@ const leerOtrosLenguajes = planificar({
     'nombres-en-python',
     'prestamos',
   ],
-  laminas: ['lam-construcciones-y-capitulos'],
   instrumentos: ['ins-lo-que-no-se-escribe'],
   terminos: [],
   fuentes: [
@@ -2270,7 +2287,7 @@ const structsPorDentro = planificar({
 const punterosYArrays = planificar({
   id: 'punteros-y-arrays',
   titulo: 'Punteros y arrays en C',
-  pregunta: '¿Por qué sizeof de mi array da 40 en main y 8 dentro de la función a la que se lo paso?',
+  pregunta: '¿Por qué una función no sabe cuántos elementos tiene el array que le paso?',
   promesa:
     'Sabrás explicar cuándo un array se convierte en un puntero y cuándo no, hacer aritmética de punteros sin salirte de lo permitido, recorrer arrays de varias dimensiones y cadenas, y decir qué promete `restrict`.',
   bloques: ['G'],
@@ -2797,7 +2814,7 @@ const arenasPoolsYSlabs = planificar({
     {
       id: 'cinco-asignadores-una-secuencia',
       compromiso:
-        'Comparar una arena, un pool, un slab, un buddy y unas listas segregadas sobre la misma secuencia de peticiones, por fragmentación interna, fragmentación externa y tiempo.',
+        'Comparar una arena, un pool, un slab, un buddy y unas listas segregadas sobre la misma secuencia de peticiones, por fragmentación interna, fragmentación externa y páginas ocupadas.',
     },
   ],
   prerrequisitos: ['asignador-por-dentro'],
@@ -2968,7 +2985,7 @@ const tipoEfectivoYAliasing = planificar({
     {
       id: 'el-memset-de-lattner',
       compromiso:
-        'Explicar el ejemplo de Lattner en el que un bucle que pone ceros se convierte en una llamada a `memset` solo porque la regla lo permite.',
+        'Explicar cómo un bucle que pone ceros se convierte en una llamada a `memset` solo porque la regla lo permite, y qué pasa si el puntero cae sobre el contador.',
     },
     {
       id: 'por-que-existe-la-regla',
@@ -3261,7 +3278,11 @@ const erroresDeMemoria = planificar({
   laboratorios: ['lab04'],
   laminas: ['lam-mapa-de-errores-de-memoria', 'lam-la-misma-direccion-otro-objeto'],
   instrumentos: ['ins-errores-paso-a-paso'],
-  rayosx: ['rx-uso-tras-liberar-lee-otro-dueno', 'rx-desbordamiento-con-mensaje-enganoso'],
+  rayosx: [
+    'rx-uso-tras-liberar-lee-otro-dueno',
+    'rx-desbordamiento-con-mensaje-enganoso',
+    'rx-luz-sin-valor',
+  ],
   terminos: [
     'error-espacial',
     'error-temporal',
@@ -3758,6 +3779,7 @@ export const diseccionesDelVolumen2: Readonly<Partial<Record<IdCapitulo, readonl
   ],
   'llamadas-al-sistema': ['dis-write-en-registros'],
   'ambito-y-vida': ['dis-static'],
+  'punteros-y-arrays': ['dis-array-de-punteros-y-puntero-a-array'],
 };
 
 /**

@@ -1,0 +1,29 @@
+{
+  "id": "archivos-en-memoria/proyectable",
+  "huella": "20af49563e33cf3589a08a211b5d1bfdeaeac48a74fd08078bf0160b5c660fae",
+  "huellas": {
+    "manifiesto": "abb2bcd9f36f62d99ec24e5a0de154d272e9d510d656f8a9b70b41a13bb14608",
+    "archivos": [
+      {
+        "nombre": "intentar.c",
+        "huella": "ea083f6aecae780b479d2e22378d3569beb137fe694fef202583eb374f8740ad"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:21:07.048Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra intentar.c -o intentar && ./intentar intentar.c /proc/self/status 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "intentar.c: read devuelve 1; mmap funciona\n/proc/self/status: read devuelve 1; mmap: No such device\n",
+      "errores": ""
+    }
+  ]
+}

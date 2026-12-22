@@ -1,0 +1,41 @@
+{
+  "id": "hilos/se-cae",
+  "huella": "0b29c5dbae44e250e7b1f703d08b47a43a67e95c83d2f72382158f101ad1317b",
+  "huellas": {
+    "manifiesto": "6d0a768dd018448acbfbb63e2e894b0aab6eb759b2a407f11f2a2b6dc005e32c",
+    "archivos": [
+      {
+        "nombre": "hilo.c",
+        "huella": "ad0ca76a23caac4de26cde60ac6ae9f9fb1d7214a8edcec397d1e0810436f314"
+      },
+      {
+        "nombre": "proceso.c",
+        "huella": "1dbdb4706f384e3c54f2b3aed2c02875fa973f084805ec38766a3bab3ee4d874"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:46:51.890Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "hilo",
+      "orden": "gcc -std=gnu23 -Wall -Wextra hilo.c -o hilo && ./hilo",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "proceso",
+      "orden": "gcc -std=gnu23 -Wall -Wextra proceso.c -o proceso && ./proceso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "main sigue vivo\n",
+      "errores": ""
+    }
+  ]
+}

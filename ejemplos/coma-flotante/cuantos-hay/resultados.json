@@ -1,0 +1,29 @@
+{
+  "id": "coma-flotante/cuantos-hay",
+  "huella": "ba008ff09e84735236b3c94c40d6d0b8b96aba2900bafd023999bb29261b780a",
+  "huellas": {
+    "manifiesto": "ddee04853bd7263f6da0834e699ea42340e7ea104f2adb7e1360b28bcebaec6f",
+    "archivos": [
+      {
+        "nombre": "cuantos.c",
+        "huella": "6c03eed9dc521af997712f1b8f217f4a25e3ce70fe066f295d5908850e992e8b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:10.538Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 cuantos.c -o cuantos && ./cuantos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de 1 a 2 hay 8388608 pasos\nde 1000000 a 2000000 hay 8388608 pasos\nde 0 a 1 hay 1065353216 pasos\n",
+      "errores": ""
+    }
+  ]
+}

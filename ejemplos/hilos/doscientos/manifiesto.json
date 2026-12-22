@@ -1,0 +1,21 @@
+{
+  "id": "hilos/doscientos",
+  "titulo": "Doscientos hilos dormidos",
+  "archivos": [
+    "dormidos.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra dormidos.c -o dormidos && ./dormidos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "Threads:\\s+201"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

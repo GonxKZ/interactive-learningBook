@@ -137,13 +137,13 @@ Fallan 5 de 5. LRU echa la página que lleva más tiempo sin usarse, y en un buc
     disco/a-1 · Copia de la página 1: Al día
       Tiene todo lo que se ha escrito en la página.
     disco/a-2 · Copia de la página 2: Le falta 1 escritura
-      Se ha escrito en la página después de traerla, y lo escrito solo está en la memoria. Llegará aquí cuando la página salga de su marco.
+      Lo último que se ha escrito en la página solo está en el marco 3. Llegará aquí cuando la página salga de él.
     disco/a-3 · Copia de la página 3: Le falta 1 escritura
-      Se ha escrito en la página después de traerla, y lo escrito solo está en la memoria. Llegará aquí cuando la página salga de su marco.
+      Lo último que se ha escrito en la página solo está en el marco 0. Llegará aquí cuando la página salga de él.
     disco/a-4 · Copia de la página 4: Le falta 1 escritura
-      Se ha escrito en la página después de traerla, y lo escrito solo está en la memoria. Llegará aquí cuando la página salga de su marco.
+      Lo último que se ha escrito en la página solo está en el marco 1. Llegará aquí cuando la página salga de él.
     disco/a-5 · Copia de la página 5: Le falta 1 escritura
-      Se ha escrito en la página después de traerla, y lo escrito solo está en la memoria. Llegará aquí cuando la página salga de su marco.
+      Lo último que se ha escrito en la página solo está en el marco 2. Llegará aquí cuando la página salga de él.
   proceso-a · Proceso A: Ha terminado sus 15 peticiones
     Ya ha hecho todas sus peticiones.
     posee → memoria/marco-0: Su página 3 está en este marco.

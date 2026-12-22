@@ -6,7 +6,7 @@ export const fichaDeReemplazo: FichaDeMesa = {
   resumen:
     'Unos procesos piden páginas, la memoria solo tiene marcos para unas pocas y una política decide cuál sale cada vez que falta una.',
   representa: [
-    'FIFO, LRU, la óptima, el azar y el reloj eligen víctima como los describe OSTEP en su capítulo 22, y con su cadena de ejemplo repiten las figuras 22.1, 22.2 y 22.5 petición a petición.',
+    'FIFO, LRU, la óptima, el azar y el reloj eligen víctima como los describe OSTEP en su capítulo 22. Con su cadena de ejemplo, la óptima, FIFO y LRU repiten las figuras 22.1, 22.2 y 22.5 petición a petición.',
     'El reloj con bit de modificada prefiere las páginas limpias: en una vuelta busca una que ni se haya usado ni esté sucia, sin tocar nada, y en la siguiente acepta una sucia y apaga a su paso los bits de uso.',
     'Una página sucia se escribe en el disco antes de dejar su marco; una limpia sale sin escribir nada, porque el disco ya tiene una copia igual.',
     'El conjunto de trabajo es el de Denning: las páginas distintas de las últimas peticiones de cada proceso, contadas en su propio tiempo, que no corre mientras piden los demás.',

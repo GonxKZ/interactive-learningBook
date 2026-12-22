@@ -5,7 +5,7 @@
  */
 import { tirarEntero } from '#dominio/azar/azar.ts';
 import type { Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
-import { avanzarTurno, futuro, quienPide } from './planificador.ts';
+import { avanzarTurno, esperaAReanudarse, futuro, quienPide } from './planificador.ts';
 import type {
   Atendida,
   EstadoDeReemplazo,
@@ -56,7 +56,7 @@ const sumarEscritura = (escrituras: EstadoDeReemplazo['escrituras'], clave: stri
 });
 
 /** Si el disco tiene una copia de la página: la que escribió al echarla o, desde el principio, todas. */
-const tieneCopia = ({ disco, configuracion }: EstadoDeReemplazo, clave: string): boolean =>
+export const tieneCopia = ({ disco, configuracion }: EstadoDeReemplazo, clave: string): boolean =>
   disco[clave] !== undefined || configuracion.primeraVez === 'disco';
 
 /** Saca una página de su marco: si está sucia la escribe en el disco, y si está limpia la tira. */
@@ -85,7 +85,10 @@ function soltar(estado: EstadoDeReemplazo, indice: number, marco: Marco): Paso {
       estado: {
         ...estado,
         marcos,
-        cuentas: { ...cuentas, escriturasPerdidas: cuentas.escriturasPerdidas + 1 },
+        cuentas: {
+          ...cuentas,
+          escriturasPerdidas: cuentas.escriturasPerdidas + marco.version - (estado.disco[clave] ?? 0),
+        },
       },
       sucesos: [{ tipo: 'descartada', pagina, marco: indice, como: 'perdiendo-lo-escrito' }],
     };
@@ -282,7 +285,8 @@ function eleccionDirecta(
         const posicion = proximas.findIndex(
           ({ proceso, pagina }) => proceso === marco.proceso && pagina === marco.pagina,
         );
-        return posicion < 0 ? Number.POSITIVE_INFINITY : posicion;
+        if (posicion >= 0) return posicion;
+        return esperaAReanudarse(estado, marco) ? Number.MAX_SAFE_INTEGER : Number.POSITIVE_INFINITY;
       };
       const indice = preferido(
         marcos,
@@ -291,9 +295,10 @@ function eleccionDirecta(
       );
       const marco = marcos[indice];
       const falta = marco === null || marco === undefined ? Number.POSITIVE_INFINITY : cuando(marco);
-      return Number.isFinite(falta)
-        ? { indice, motivo: 'tarda-mas-en-volver', vuelveEn: falta + 1, estado }
-        : { indice, motivo: 'no-vuelve', vuelveEn: null, estado };
+      if (falta === Number.POSITIVE_INFINITY) return { indice, motivo: 'no-vuelve', vuelveEn: null, estado };
+      return falta === Number.MAX_SAFE_INTEGER
+        ? { indice, motivo: 'espera-a-reanudarse', vuelveEn: null, estado }
+        : { indice, motivo: 'tarda-mas-en-volver', vuelveEn: falta + 1, estado };
     }
     case 'azar': {
       const { valor, azar } = tirarEntero(estado.azar, 0, marcos.length - 1);
@@ -359,7 +364,16 @@ function pasoDelRelojConEscritura(estado: EstadoDeReemplazo, fallo: FalloPorEleg
   if (buscaLimpia) {
     return {
       estado: { ...estado, manecilla, enCurso },
-      sucesos: [{ tipo: 'pasa-de-largo', pagina, marco: indice, uso: marco.uso, sucia: marco.sucia }],
+      sucesos: [
+        {
+          tipo: 'pasa-de-largo',
+          pagina,
+          marco: indice,
+          uso: marco.uso,
+          sucia: marco.sucia,
+          avanza: manecilla !== indice,
+        },
+      ],
     };
   }
   return {
@@ -448,7 +462,11 @@ export function hastaTerminar(inicio: Paso): Paso {
     estado = paso.estado;
     sucesos.push(...paso.sucesos);
   }
-  return { estado, sucesos };
+  const avanza = estado.manecilla !== inicio.estado.manecilla;
+  return {
+    estado,
+    sucesos: sucesos.map((suceso) => (suceso.tipo === 'pasa-de-largo' ? { ...suceso, avanza } : suceso)),
+  };
 }
 
 export function peticionEntera(estado: EstadoDeReemplazo): Paso {

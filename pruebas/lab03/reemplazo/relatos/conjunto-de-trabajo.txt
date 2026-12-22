@@ -30,18 +30,18 @@ Con la ventana de 3 hay 3 fallos y con la de 2, 9. El programa usa tres páginas
 9. Pide la página 3 (30 ms)
   La página 3 está en el marco 2: acierto. [memoria/marco-2, cuentas, proceso-a/peticion-9]
 10. Pide la página 4 (40 ms)
-  La página 1 no está entre las que ha usado el proceso A en sus últimas 3 peticiones: sale del conjunto de trabajo y deja libre el marco 0. [memoria/marco-0, proceso-a]
+  La página 1 no está entre las que ha usado el proceso A en sus últimas 3 peticiones: sale del conjunto de trabajo y deja libre el marco 0. [memoria/marco-0, proceso-a/conjunto-de-trabajo]
   La página 1 está limpia: el disco ya tiene una copia igual, así que el marco 0 queda libre sin escribir nada. [memoria/marco-0]
   La página 4 no está en memoria: fallo de página. El marco 0 está libre. [cuentas, proceso-a/peticion-10]
   La página 4 llega del disco al marco 0. [memoria/marco-0, cuentas, disco, proceso-a/peticion-10]
 11. Pide la página 5 (50 ms)
-  La página 2 no está entre las que ha usado el proceso A en sus últimas 3 peticiones: sale del conjunto de trabajo y deja libre el marco 1. [memoria/marco-1, proceso-a]
+  La página 2 no está entre las que ha usado el proceso A en sus últimas 3 peticiones: sale del conjunto de trabajo y deja libre el marco 1. [memoria/marco-1, proceso-a/conjunto-de-trabajo]
   La página 2 está limpia: el disco ya tiene una copia igual, así que el marco 1 queda libre sin escribir nada. [memoria/marco-1]
   La página 5 no está en memoria: fallo de página. El marco 1 está libre. [cuentas, proceso-a/peticion-11]
   La página 5 llega del disco al marco 1. [memoria/marco-1, cuentas, disco, proceso-a/peticion-11]
 12. Pide la página 4 (50 ms)
   La página 4 está en el marco 0: acierto. [memoria/marco-0, cuentas, proceso-a/peticion-12]
-  La página 3 no está entre las que ha usado el proceso A en sus últimas 3 peticiones: sale del conjunto de trabajo y deja libre el marco 2. [memoria/marco-2, proceso-a]
+  La página 3 no está entre las que ha usado el proceso A en sus últimas 3 peticiones: sale del conjunto de trabajo y deja libre el marco 2. [memoria/marco-2, proceso-a/conjunto-de-trabajo]
   La página 3 está limpia: el disco ya tiene una copia igual, así que el marco 2 queda libre sin escribir nada. [memoria/marco-2]
 13. Pide la página 5 (50 ms)
   La página 5 está en el marco 1: acierto. [memoria/marco-1, cuentas, proceso-a/peticion-13]
@@ -171,47 +171,47 @@ Con la ventana de 3 hay 3 fallos y con la de 2, 9. El programa usa tres páginas
   La página 2 no está en memoria: fallo de página. El marco 1 está libre. [cuentas, proceso-a/peticion-2]
   La página 2 llega del disco al marco 1. [memoria/marco-1, cuentas, disco, proceso-a/peticion-2]
 3. Pide la página 3 (30 ms)
-  La página 1 no está entre las que ha usado el proceso A en sus últimas 2 peticiones: sale del conjunto de trabajo y deja libre el marco 0. [memoria/marco-0, proceso-a]
+  La página 1 no está entre las que ha usado el proceso A en sus últimas 2 peticiones: sale del conjunto de trabajo y deja libre el marco 0. [memoria/marco-0, proceso-a/conjunto-de-trabajo]
   La página 1 está limpia: el disco ya tiene una copia igual, así que el marco 0 queda libre sin escribir nada. [memoria/marco-0]
   La página 3 no está en memoria: fallo de página. El marco 0 está libre. [cuentas, proceso-a/peticion-3]
   La página 3 llega del disco al marco 0. [memoria/marco-0, cuentas, disco, proceso-a/peticion-3]
 4. Pide la página 1 (40 ms)
-  La página 2 no está entre las que ha usado el proceso A en sus últimas 2 peticiones: sale del conjunto de trabajo y deja libre el marco 1. [memoria/marco-1, proceso-a]
+  La página 2 no está entre las que ha usado el proceso A en sus últimas 2 peticiones: sale del conjunto de trabajo y deja libre el marco 1. [memoria/marco-1, proceso-a/conjunto-de-trabajo]
   La página 2 está limpia: el disco ya tiene una copia igual, así que el marco 1 queda libre sin escribir nada. [memoria/marco-1]
   La página 1 no está en memoria: fallo de página. El marco 1 está libre. [cuentas, proceso-a/peticion-4]
   La página 1 llega del disco al marco 1. [memoria/marco-1, cuentas, disco, proceso-a/peticion-4]
 5. Pide la página 2 (50 ms)
-  La página 3 no está entre las que ha usado el proceso A en sus últimas 2 peticiones: sale del conjunto de trabajo y deja libre el marco 0. [memoria/marco-0, proceso-a]
+  La página 3 no está entre las que ha usado el proceso A en sus últimas 2 peticiones: sale del conjunto de trabajo y deja libre el marco 0. [memoria/marco-0, proceso-a/conjunto-de-trabajo]
   La página 3 está limpia: el disco ya tiene una copia igual, así que el marco 0 queda libre sin escribir nada. [memoria/marco-0]
   La página 2 no está en memoria: fallo de página. El marco 0 está libre. [cuentas, proceso-a/peticion-5]
   La página 2 llega del disco al marco 0. [memoria/marco-0, cuentas, disco, proceso-a/peticion-5]
 6. Pide la página 3 (60 ms)
-  La página 1 no está entre las que ha usado el proceso A en sus últimas 2 peticiones: sale del conjunto de trabajo y deja libre el marco 1. [memoria/marco-1, proceso-a]
+  La página 1 no está entre las que ha usado el proceso A en sus últimas 2 peticiones: sale del conjunto de trabajo y deja libre el marco 1. [memoria/marco-1, proceso-a/conjunto-de-trabajo]
   La página 1 está limpia: el disco ya tiene una copia igual, así que el marco 1 queda libre sin escribir nada. [memoria/marco-1]
   La página 3 no está en memoria: fallo de página. El marco 1 está libre. [cuentas, proceso-a/peticion-6]
   La página 3 llega del disco al marco 1. [memoria/marco-1, cuentas, disco, proceso-a/peticion-6]
 7. Pide la página 1 (70 ms)
-  La página 2 no está entre las que ha usado el proceso A en sus últimas 2 peticiones: sale del conjunto de trabajo y deja libre el marco 0. [memoria/marco-0, proceso-a]
+  La página 2 no está entre las que ha usado el proceso A en sus últimas 2 peticiones: sale del conjunto de trabajo y deja libre el marco 0. [memoria/marco-0, proceso-a/conjunto-de-trabajo]
   La página 2 está limpia: el disco ya tiene una copia igual, así que el marco 0 queda libre sin escribir nada. [memoria/marco-0]
   La página 1 no está en memoria: fallo de página. El marco 0 está libre. [cuentas, proceso-a/peticion-7]
   La página 1 llega del disco al marco 0. [memoria/marco-0, cuentas, disco, proceso-a/peticion-7]
 8. Pide la página 2 (80 ms)
-  La página 3 no está entre las que ha usado el proceso A en sus últimas 2 peticiones: sale del conjunto de trabajo y deja libre el marco 1. [memoria/marco-1, proceso-a]
+  La página 3 no está entre las que ha usado el proceso A en sus últimas 2 peticiones: sale del conjunto de trabajo y deja libre el marco 1. [memoria/marco-1, proceso-a/conjunto-de-trabajo]
   La página 3 está limpia: el disco ya tiene una copia igual, así que el marco 1 queda libre sin escribir nada. [memoria/marco-1]
   La página 2 no está en memoria: fallo de página. El marco 1 está libre. [cuentas, proceso-a/peticion-8]
   La página 2 llega del disco al marco 1. [memoria/marco-1, cuentas, disco, proceso-a/peticion-8]
 9. Pide la página 3 (90 ms)
-  La página 1 no está entre las que ha usado el proceso A en sus últimas 2 peticiones: sale del conjunto de trabajo y deja libre el marco 0. [memoria/marco-0, proceso-a]
+  La página 1 no está entre las que ha usado el proceso A en sus últimas 2 peticiones: sale del conjunto de trabajo y deja libre el marco 0. [memoria/marco-0, proceso-a/conjunto-de-trabajo]
   La página 1 está limpia: el disco ya tiene una copia igual, así que el marco 0 queda libre sin escribir nada. [memoria/marco-0]
   La página 3 no está en memoria: fallo de página. El marco 0 está libre. [cuentas, proceso-a/peticion-9]
   La página 3 llega del disco al marco 0. [memoria/marco-0, cuentas, disco, proceso-a/peticion-9]
 10. Pide la página 4 (100 ms)
-  La página 2 no está entre las que ha usado el proceso A en sus últimas 2 peticiones: sale del conjunto de trabajo y deja libre el marco 1. [memoria/marco-1, proceso-a]
+  La página 2 no está entre las que ha usado el proceso A en sus últimas 2 peticiones: sale del conjunto de trabajo y deja libre el marco 1. [memoria/marco-1, proceso-a/conjunto-de-trabajo]
   La página 2 está limpia: el disco ya tiene una copia igual, así que el marco 1 queda libre sin escribir nada. [memoria/marco-1]
   La página 4 no está en memoria: fallo de página. El marco 1 está libre. [cuentas, proceso-a/peticion-10]
   La página 4 llega del disco al marco 1. [memoria/marco-1, cuentas, disco, proceso-a/peticion-10]
 11. Pide la página 5 (110 ms)
-  La página 3 no está entre las que ha usado el proceso A en sus últimas 2 peticiones: sale del conjunto de trabajo y deja libre el marco 0. [memoria/marco-0, proceso-a]
+  La página 3 no está entre las que ha usado el proceso A en sus últimas 2 peticiones: sale del conjunto de trabajo y deja libre el marco 0. [memoria/marco-0, proceso-a/conjunto-de-trabajo]
   La página 3 está limpia: el disco ya tiene una copia igual, así que el marco 0 queda libre sin escribir nada. [memoria/marco-0]
   La página 5 no está en memoria: fallo de página. El marco 0 está libre. [cuentas, proceso-a/peticion-11]
   La página 5 llega del disco al marco 0. [memoria/marco-0, cuentas, disco, proceso-a/peticion-11]

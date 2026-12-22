@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { conComa, enCifras, duracion, enumerar } from './numeros.ts';
+import { conComa, duracion, enCifras, enumerar, unaOVarias } from './numeros.ts';
 
 describe('enCifras', () => {
   it('deja juntas las cuatro cifras y, desde cinco, separa los millares con un espacio fino', () => {
@@ -43,5 +43,13 @@ describe('enumerar', () => {
     expect(enumerar(['1'])).toBe('1');
     expect(enumerar(['1', '2'])).toBe('1 y 2');
     expect(enumerar(['1', '2', '4'])).toBe('1, 2 y 4');
+  });
+});
+
+describe('unaOVarias', () => {
+  it('concuerda con la cantidad', () => {
+    expect(unaOVarias(1, 'petición', 'peticiones')).toBe('1 petición');
+    expect(unaOVarias(0, 'petición', 'peticiones')).toBe('0 peticiones');
+    expect(unaOVarias(12_000, 'fallo', 'fallos')).toBe('12\u202F000 fallos');
   });
 });

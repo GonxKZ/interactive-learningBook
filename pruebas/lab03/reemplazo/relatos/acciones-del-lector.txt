@@ -44,14 +44,14 @@ El proceso Z pide la página 1 (400 ns)
   No hay ningún proceso que se llame Z.
 Mide el conjunto de trabajo de cada proceso en su última petición (10 ms)
   El conjunto de trabajo de cada proceso se mide ahora en su última petición.
-  La página 5 de B no está entre las que ha usado el proceso B en su última petición: sale del conjunto de trabajo y deja libre el marco 1. [memoria/marco-1, proceso-b]
+  La página 5 de B no está entre las que ha usado el proceso B en su última petición: sale del conjunto de trabajo y deja libre el marco 1. [memoria/marco-1, proceso-b/conjunto-de-trabajo]
   La página 5 de B está sucia: se escribe en el disco antes de dejar libre el marco 1. [memoria/marco-1, disco/b-5, disco, cuentas]
 Mide el conjunto de trabajo de cada proceso en su última petición (10 ms)
   La ventana ya tenía ese tamaño.
 Mide el conjunto de trabajo de cada proceso en sus últimas 21 peticiones (10 ms)
   La ventana tiene que medir entre 1 y 20 peticiones.
 El proceso B pide la página 5 (10 ms)
-  La página 6 de B no está entre las que ha usado el proceso B en su última petición: sale del conjunto de trabajo y deja libre el marco 0. [memoria/marco-0, proceso-b]
+  La página 6 de B no está entre las que ha usado el proceso B en su última petición: sale del conjunto de trabajo y deja libre el marco 0. [memoria/marco-0, proceso-b/conjunto-de-trabajo]
   La página 6 de B no tiene nada escrito: el marco 0 queda libre y, si se vuelve a pedir, se llenará otra vez de ceros. [memoria/marco-0]
   La página 5 de B no está en memoria: fallo de página. El marco 0 está libre. [cuentas, proceso-b/peticion-2]
 Pide la siguiente página (10 ms)
@@ -96,20 +96,20 @@ memoria · Memoria principal: 2 de 2 marcos ocupados
       El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
       (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
     memoria/marco-1/bit-de-modificada · Bit de modificada del marco 1: 1
-      Alguien ha escrito en la página desde que llegó, así que el disco tiene una copia vieja.
+      Alguien ha escrito en la página desde que llegó. El disco no guarda nada de ella, así que habrá que escribirla en él si sale.
       (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
 disco · Disco: 1 lectura y 1 escritura
   Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 10 ms, y un acceso a memoria, 100 ns.
   Leer o escribir una página: 10 ms
-  disco/a-1 · Copia de la página 1 de A: Le falta 1 escritura
-    Se ha escrito en la página después de traerla, y lo escrito solo está en la memoria. Llegará aquí cuando la página salga de su marco.
+  disco/a-1 · Copia de la página 1 de A: Sin copia
+    El disco no guarda nada de esta página. Lo que se ha escrito en ella solo está en el marco 1. Llegará aquí cuando la página salga de él.
   disco/b-2 · Copia de la página 2 de B: Sin copia
-    El disco no guarda nada de esta página: mientras nadie escriba en ella y tenga que salir, no hace falta.
+    El disco no guarda nada de esta página. Mientras nadie escriba en ella no hace falta: basta con volver a llenar un marco de ceros.
   disco/b-5 · Copia de la página 5 de B: Al día
     Tiene todo lo que se ha escrito en la página.
   disco/b-6 · Copia de la página 6 de B: Sin copia
-    El disco no guarda nada de esta página: mientras nadie escriba en ella y tenga que salir, no hace falta.
-proceso-a · Proceso A: Ha terminado sus 1 petición
+    El disco no guarda nada de esta página. Mientras nadie escriba en ella no hace falta: basta con volver a llenar un marco de ceros.
+proceso-a · Proceso A: Ha terminado su petición
   Ya ha hecho todas sus peticiones.
   posee → memoria/marco-1: Su página 1 está en este marco.
   proceso-a/conjunto-de-trabajo · Conjunto de trabajo de A: 1 página: 1
@@ -181,10 +181,10 @@ El proceso B pide la página 6 (300 ns)
 Trae la página pedida (300 ns)
   Todavía no hay marco para la página: falta elegir cuál sale.
 Termina de atender la página 6 de B (400 ns)
-  La página 2 de B, en el marco 0, se ha usado hace poco: la manecilla pasa de largo sin tocar nada.
-  La página 5 de B, en el marco 1, se ha usado hace poco y está sucia: la manecilla pasa de largo sin tocar nada.
-  La página 2 de B, en el marco 0, tiene el bit de uso encendido: la manecilla se lo apaga y pasa al siguiente marco. [memoria/marco-0]
-  La página 5 de B, en el marco 1, tiene el bit de uso encendido: la manecilla se lo apaga y pasa al siguiente marco. [memoria/marco-1]
+  La página 2 de B, en el marco 0, se ha usado hace poco: la manecilla pasa de largo sin tocar nada. [manecilla]
+  La página 5 de B, en el marco 1, se ha usado hace poco y está sucia: la manecilla pasa de largo sin tocar nada. [manecilla]
+  La página 2 de B, en el marco 0, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-0]
+  La página 5 de B, en el marco 1, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-1]
   La página 2 de B, en el marco 0, ni se ha usado desde la última pasada ni está sucia: la manecilla la elige. [memoria/marco-0]
   La página 2 de B no tiene nada escrito: el marco 0 queda libre y, si se vuelve a pedir, se llenará otra vez de ceros. [memoria/marco-0]
   El disco no guarda nada de la página 6 de B: el sistema operativo llena de ceros el marco 0. [memoria/marco-0, cuentas]
@@ -210,8 +210,8 @@ El proceso A pide la página 1 para escribir en ella (600 ns)
   La página 1 de A no está en memoria: fallo de página. No queda ningún marco libre, así que otra página tiene que salir. [cuentas, proceso-a/peticion-1]
   La página 5 de B, en el marco 1, se ha usado hace poco y está sucia: la manecilla pasa de largo sin tocar nada.
   La página 6 de B, en el marco 0, se ha usado hace poco: la manecilla pasa de largo sin tocar nada.
-  La página 5 de B, en el marco 1, tiene el bit de uso encendido: la manecilla se lo apaga y pasa al siguiente marco. [memoria/marco-1]
-  La página 6 de B, en el marco 0, tiene el bit de uso encendido: la manecilla se lo apaga y pasa al siguiente marco. [memoria/marco-0]
+  La página 5 de B, en el marco 1, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-1]
+  La página 6 de B, en el marco 0, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-0]
   La página 5 de B, en el marco 1, está sucia, y antes se busca una limpia: la manecilla pasa de largo sin tocar nada.
   La página 6 de B, en el marco 0, ni se ha usado desde la última pasada ni está sucia: la manecilla la elige. [memoria/marco-0]
   La página 6 de B no tiene nada escrito: el marco 0 queda libre y, si se vuelve a pedir, se llenará otra vez de ceros. [memoria/marco-0]
@@ -236,7 +236,7 @@ memoria · Memoria principal: 2 de 2 marcos ocupados
       El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
       (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
     memoria/marco-0/bit-de-modificada · Bit de modificada del marco 0: 1
-      Alguien ha escrito en la página desde que llegó, así que el disco tiene una copia vieja.
+      Alguien ha escrito en la página desde que llegó. El disco no guarda nada de ella, así que habrá que escribirla en él si sale.
       (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
   memoria/marco-1 · Marco 1: Página 5 de B
     Guarda la página 5 de B, que llegó en la petición 2 y se usó por última vez en la 5. Está sucia: si sale, antes hay que escribirla en el disco.
@@ -248,7 +248,7 @@ memoria · Memoria principal: 2 de 2 marcos ocupados
       El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
       (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
     memoria/marco-1/bit-de-modificada · Bit de modificada del marco 1: 1
-      Alguien ha escrito en la página desde que llegó, así que el disco tiene una copia vieja.
+      Alguien ha escrito en la página desde que llegó. El disco no guarda nada de ella, así que habrá que escribirla en él si sale.
       (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
 manecilla · Manecilla del reloj: Marco 1
   Recorre los marcos en círculo cuando hay que echar una página. En la primera vuelta busca una que ni se haya usado ni esté sucia, sin tocar nada; si no la encuentra, en la segunda acepta una sucia y apaga a su paso los bits de uso.
@@ -256,15 +256,15 @@ manecilla · Manecilla del reloj: Marco 1
 disco · Disco: 0 lecturas y 0 escrituras
   Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 10 ms, y un acceso a memoria, 100 ns.
   Leer o escribir una página: 10 ms
-  disco/a-1 · Copia de la página 1 de A: Le falta 1 escritura
-    Se ha escrito en la página después de traerla, y lo escrito solo está en la memoria. Llegará aquí cuando la página salga de su marco.
+  disco/a-1 · Copia de la página 1 de A: Sin copia
+    El disco no guarda nada de esta página. Lo que se ha escrito en ella solo está en el marco 0. Llegará aquí cuando la página salga de él.
   disco/b-2 · Copia de la página 2 de B: Sin copia
-    El disco no guarda nada de esta página: mientras nadie escriba en ella y tenga que salir, no hace falta.
-  disco/b-5 · Copia de la página 5 de B: Le faltan 2 escrituras
-    Se ha escrito en la página después de traerla, y lo escrito solo está en la memoria. Llegará aquí cuando la página salga de su marco.
+    El disco no guarda nada de esta página. Mientras nadie escriba en ella no hace falta: basta con volver a llenar un marco de ceros.
+  disco/b-5 · Copia de la página 5 de B: Sin copia
+    El disco no guarda nada de esta página. Lo que se ha escrito en ella solo está en el marco 1. Llegará aquí cuando la página salga de él.
   disco/b-6 · Copia de la página 6 de B: Sin copia
-    El disco no guarda nada de esta página: mientras nadie escriba en ella y tenga que salir, no hace falta.
-proceso-a · Proceso A: Ha terminado sus 1 petición
+    El disco no guarda nada de esta página. Mientras nadie escriba en ella no hace falta: basta con volver a llenar un marco de ceros.
+proceso-a · Proceso A: Ha terminado su petición
   Ya ha hecho todas sus peticiones.
   posee → memoria/marco-0: Su página 1 está en este marco.
   proceso-a/conjunto-de-trabajo · Conjunto de trabajo de A: 1 página: 1

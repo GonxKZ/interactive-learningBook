@@ -12,11 +12,11 @@ FIFO echa la página 1 una vez y el reloj, ninguna. Los dos recorren los marcos 
 1. Pide la página 4 (30 ms)
   La página 4 no está en memoria: fallo de página. No queda ningún marco libre, así que otra página tiene que salir. [cuentas, proceso-a/peticion-5]
 2. La manecilla mira el marco 0 (30 ms)
-  La página 2, en el marco 0, tiene el bit de uso encendido: la manecilla se lo apaga y pasa al siguiente marco. [memoria/marco-0]
+  La página 2, en el marco 0, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-0]
 3. La manecilla mira el marco 1 (30 ms)
-  La página 1, en el marco 1, tiene el bit de uso encendido: la manecilla se lo apaga y pasa al siguiente marco. [memoria/marco-1]
+  La página 1, en el marco 1, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-1]
 4. La manecilla mira el marco 2 (30 ms)
-  La página 3, en el marco 2, tiene el bit de uso encendido: la manecilla se lo apaga y pasa al siguiente marco. [memoria/marco-2]
+  La página 3, en el marco 2, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-2]
 5. La manecilla mira el marco 0 (30 ms)
   La página 2, en el marco 0, tiene el bit de uso apagado: la manecilla la elige. [memoria/marco-0]
   La página 2 está limpia: el disco ya tiene una copia igual, así que el marco 0 queda libre sin escribir nada. [memoria/marco-0]
@@ -27,7 +27,7 @@ FIFO echa la página 1 una vez y el reloj, ninguna. Los dos recorren los marcos 
 8. Pide la página 5 (40 ms)
   La página 5 no está en memoria: fallo de página. No queda ningún marco libre, así que otra página tiene que salir. [cuentas, proceso-a/peticion-7]
 9. La manecilla mira el marco 1 (40 ms)
-  La página 1, en el marco 1, tiene el bit de uso encendido: la manecilla se lo apaga y pasa al siguiente marco. [memoria/marco-1]
+  La página 1, en el marco 1, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-1]
 10. La manecilla mira el marco 2 (40 ms)
   La página 3, en el marco 2, tiene el bit de uso apagado: la manecilla la elige. [memoria/marco-2]
   La página 3 está limpia: el disco ya tiene una copia igual, así que el marco 2 queda libre sin escribir nada. [memoria/marco-2]
@@ -86,7 +86,7 @@ FIFO echa la página 1 una vez y el reloj, ninguna. Los dos recorren los marcos 
       Tiene todo lo que se ha escrito en la página.
     disco/a-7 · Copia de la página 7: Al día
       Tiene todo lo que se ha escrito en la página.
-  proceso-a · Proceso A: Le toca, 7 de 12 peticiones
+  proceso-a · Proceso A: Espera su página, 7 de 12 peticiones
     Las próximas páginas que pedirá son la 1, la 6, la 1, la 7 y la 1.
     posee → memoria/marco-0: Su página 4 está en este marco.
     posee → memoria/marco-1: Su página 1 está en este marco.
@@ -150,11 +150,11 @@ FIFO echa la página 1 una vez y el reloj, ninguna. Los dos recorren los marcos 
 13. Pide la página 6 (50 ms)
   La página 6 no está en memoria: fallo de página. No queda ningún marco libre, así que otra página tiene que salir. [cuentas, proceso-a/peticion-9]
 14. La manecilla mira el marco 0 (50 ms)
-  La página 4, en el marco 0, tiene el bit de uso encendido: la manecilla se lo apaga y pasa al siguiente marco. [memoria/marco-0]
+  La página 4, en el marco 0, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-0]
 15. La manecilla mira el marco 1 (50 ms)
-  La página 1, en el marco 1, tiene el bit de uso encendido: la manecilla se lo apaga y pasa al siguiente marco. [memoria/marco-1]
+  La página 1, en el marco 1, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-1]
 16. La manecilla mira el marco 2 (50 ms)
-  La página 5, en el marco 2, tiene el bit de uso encendido: la manecilla se lo apaga y pasa al siguiente marco. [memoria/marco-2]
+  La página 5, en el marco 2, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-2]
 17. La manecilla mira el marco 0 (50 ms)
   La página 4, en el marco 0, tiene el bit de uso apagado: la manecilla la elige. [memoria/marco-0]
   La página 4 está limpia: el disco ya tiene una copia igual, así que el marco 0 queda libre sin escribir nada. [memoria/marco-0]
@@ -165,7 +165,7 @@ FIFO echa la página 1 una vez y el reloj, ninguna. Los dos recorren los marcos 
 20. Pide la página 7 (60 ms)
   La página 7 no está en memoria: fallo de página. No queda ningún marco libre, así que otra página tiene que salir. [cuentas, proceso-a/peticion-11]
 21. La manecilla mira el marco 1 (60 ms)
-  La página 1, en el marco 1, tiene el bit de uso encendido: la manecilla se lo apaga y pasa al siguiente marco. [memoria/marco-1]
+  La página 1, en el marco 1, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-1]
 22. La manecilla mira el marco 2 (60 ms)
   La página 5, en el marco 2, tiene el bit de uso apagado: la manecilla la elige. [memoria/marco-2]
   La página 5 está limpia: el disco ya tiene una copia igual, así que el marco 2 queda libre sin escribir nada. [memoria/marco-2]

@@ -62,7 +62,7 @@ const agendaDe = ({ procesos, turno, configuracion }: EstadoDeReemplazo): Agenda
   programas: configuracion.programas,
   turno,
   porTurno: configuracion.turno,
-  admitidos: configuracion.admitidos,
+  admitidos: Math.max(1, configuracion.admitidos),
 });
 
 /** El proceso al que le toca y la página que pide; `null` si ninguno puede pedir nada. */
@@ -75,6 +75,18 @@ export function avanzarTurno(turno: Turno, indice: number, porTurno: number): Tu
   return indice === turno.indice && turno.seguidas < porTurno
     ? { indice, seguidas: turno.seguidas + 1 }
     : { indice, seguidas: 1 };
+}
+
+/** Si la página es de un proceso suspendido que la pedirá cuando se reanude. */
+export function esperaAReanudarse(
+  { procesos, configuracion }: EstadoDeReemplazo,
+  { proceso, pagina }: Pagina,
+): boolean {
+  const indice = procesos.findIndex(({ nombre }) => nombre === proceso);
+  const suyo = procesos[indice];
+  if (suyo?.suspendido !== true) return false;
+  const pendientes = configuracion.programas[indice]?.peticiones.slice(suyo.hechas) ?? [];
+  return pendientes.some((peticion) => peticion.pagina === pagina);
 }
 
 /** Las páginas que se pedirán de aquí al final, en orden, si el lector no interviene. */

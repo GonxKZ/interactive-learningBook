@@ -57,8 +57,8 @@ Se lee la copia del disco, que nadie había puesto al día, y lo escrito se ha p
   disco · Disco: 4 lecturas y 0 escrituras
     Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 10 ms, y un acceso a memoria, 100 ns.
     Leer o escribir una página: 10 ms
-    disco/a-1 · Copia de la página 1: Le falta 1 escritura
-      Se ha escrito en la página después de traerla, y lo escrito solo está en la memoria. Llegará aquí cuando la página salga de su marco.
+    disco/a-1 · Copia de la página 1: Ha perdido 1 escritura
+      La página salió de la memoria sin guardarse. Lo que hay ahora en el marco 1 es otra vez esta copia vieja.
     disco/a-2 · Copia de la página 2: Al día
       Tiene todo lo que se ha escrito en la página.
     disco/a-3 · Copia de la página 3: Al día

@@ -1,5 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { codificar, deLatin1, descodificar, enLatin1 } from './texto.ts';
 
 const estricto = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
@@ -48,7 +49,7 @@ describe('propiedades del texto', () => {
           expect(leido).toBe(estricto.decode(Uint8Array.from(bytes.slice(0, error.lugar))));
         }
       }),
-      { numRuns: 2000 },
+      { numRuns: casos(2000) },
     );
   });
 

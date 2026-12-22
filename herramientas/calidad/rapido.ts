@@ -31,10 +31,11 @@ import {
   claveDeSincronia,
   claveDeTipos,
   leerProyecto,
+  yaMiradoEnAstro,
 } from './rapido/proyecto.ts';
 import type { Proyecto } from './rapido/proyecto.ts';
 import { deUna } from './rapido/tarea.ts';
-import type { Orden, Tarea } from './rapido/tarea.ts';
+import type { Entera, Orden, Tarea } from './rapido/tarea.ts';
 
 const compilar = (configuracion: string, apuntes: string): Orden => ({
   argumentos: [
@@ -51,41 +52,53 @@ const compilar = (configuracion: string, apuntes: string): Orden => ({
 const esDelNucleo = (ruta: string): boolean => /^src\/(?:domain|application)\//u.test(ruta);
 
 function planificar(proyecto: Proyecto, memoria: Memoria): Readonly<Record<Paso, Tarea>> {
-  const entera = (nombre: Paso, clave: string, ...ordenes: readonly Orden[]): Tarea =>
-    deUna(proyecto, memoria, nombre, clave, ordenes);
+  const entera = (tarea: Entera): Tarea => deUna(proyecto, memoria, tarea);
   return {
-    guardia: entera('guardia', resumir([proyecto.entorno, proyecto.arbol.todo]), {
-      argumentos: ['herramientas/repo/guardia-publicacion.ts'],
+    guardia: entera({
+      nombre: 'guardia',
+      clave: resumir([proyecto.entorno, proyecto.arbol.todo]),
+      ordenes: [{ argumentos: ['herramientas/repo/guardia-publicacion.ts'] }],
     }),
     'formato:comprobar': formato(proyecto, memoria),
-    'tipos:dominio': entera(
-      'tipos:dominio',
-      claveDeTipos(proyecto, esDelNucleo),
-      compilar('tsconfig.dominio.json', 'dominio.tsbuildinfo'),
-    ),
-    'tipos:app': entera(
-      'tipos:app',
-      claveDeTipos(proyecto, () => true),
-      compilar('tsconfig.json', 'app.tsbuildinfo'),
-    ),
-    // La sincronización ya está hecha, y a la vez que ESLint no se puede repetir.
-    'tipos:astro': entera('tipos:astro', claveDeAstro(proyecto), {
-      argumentos: [ASTRO, 'check', '--noSync', '--minimumFailingSeverity', 'warning'],
+    'tipos:dominio': entera({
+      nombre: 'tipos:dominio',
+      clave: claveDeTipos(proyecto, esDelNucleo),
+      ordenes: [compilar('tsconfig.dominio.json', 'dominio.tsbuildinfo')],
+    }),
+    'tipos:app': entera({
+      nombre: 'tipos:app',
+      clave: claveDeTipos(proyecto, () => true),
+      ordenes: [compilar('tsconfig.json', 'app.tsbuildinfo')],
+    }),
+    'tipos:astro': entera({
+      nombre: 'tipos:astro',
+      clave: claveDeAstro(proyecto),
+      // La sincronización ya está hecha, y a la vez que ESLint no se puede repetir.
+      ordenes: [{ argumentos: [ASTRO, 'check', '--noSync', '--minimumFailingSeverity', 'warning'] }],
+      sobra: (ruta) => yaMiradoEnAstro(proyecto, ruta),
     }),
     lint: estilo(proyecto, memoria),
     'pruebas:cobertura': pruebas(proyecto, memoria),
-    'contenido:comprobar': entera('contenido:comprobar', claveDelContenido(proyecto), {
-      argumentos: ['herramientas/contenido/comprobar.ts'],
+    'contenido:comprobar': entera({
+      nombre: 'contenido:comprobar',
+      clave: claveDelContenido(proyecto),
+      ordenes: [{ argumentos: ['herramientas/contenido/comprobar.ts'] }],
     }),
-    // En otra carpeta, para no pisar el sitio que alguien esté mirando.
-    build: entera(
-      'build',
-      claveDelSitio(proyecto),
-      { argumentos: [ASTRO, 'build', '--force', '--outDir', '.cache/rapido/libro/dist'] },
-      { argumentos: [join(RAIZ, 'herramientas/busqueda/indexar.ts')], carpeta: join(TEMPORAL, 'libro') },
-    ),
-    'pruebas:construccion': entera('pruebas:construccion', claveDeConstruccion(proyecto), {
-      argumentos: [VITEST, 'run', '--allowOnly=false', '--config=vitest.construccion.config.ts'],
+    build: entera({
+      nombre: 'build',
+      clave: claveDelSitio(proyecto),
+      // En otra carpeta, para no pisar el sitio que alguien esté mirando.
+      ordenes: [
+        { argumentos: [ASTRO, 'build', '--force', '--outDir', '.cache/rapido/libro/dist'] },
+        { argumentos: [join(RAIZ, 'herramientas/busqueda/indexar.ts')], carpeta: join(TEMPORAL, 'libro') },
+      ],
+    }),
+    'pruebas:construccion': entera({
+      nombre: 'pruebas:construccion',
+      clave: claveDeConstruccion(proyecto),
+      ordenes: [
+        { argumentos: [VITEST, 'run', '--allowOnly=false', '--config=vitest.construccion.config.ts'] },
+      ],
     }),
     navegador: navegador(proyecto, memoria),
   };

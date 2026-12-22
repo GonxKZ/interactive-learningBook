@@ -66,16 +66,23 @@ export interface Orden {
   readonly carpeta?: string;
 }
 
+export interface Entera {
+  readonly nombre: Paso;
+  /** Resume lo que se sabe que mira. */
+  readonly clave: string;
+  readonly ordenes: readonly Orden[];
+  /** Lo que lee y no hace falta apuntar. */
+  readonly sobra?: (ruta: string) => boolean;
+}
+
 /**
- * Una comprobación que se hace entera o no se hace. `clave` resume lo que se sabe que mira. Además se
- * apunta lo que lee de verdad, por si a esa lista le falta algo.
+ * Una comprobación que se hace entera o no se hace. Además de su clave cuenta lo que lee de verdad, por si
+ * a la lista de lo que mira le falta algo.
  */
 export function deUna(
   proyecto: Proyecto,
   memoria: Memoria,
-  nombre: Paso,
-  clave: string,
-  ordenes: readonly Orden[],
+  { nombre, clave, ordenes, sobra = () => false }: Entera,
 ): Tarea {
   return {
     nombre,
@@ -93,7 +100,12 @@ export function deUna(
         if (!bien) return { bien, texto: textos.join('\n'), anotar: nada };
       }
       const leidas = leidasEn(leerDiario(readFileSync(diario, 'utf8')), LUGAR);
-      const traza = trazar(proyecto, clave, leidas, desde);
+      const traza = trazar(
+        proyecto,
+        clave,
+        [...leidas].filter((ruta) => !sobra(ruta)),
+        desde,
+      );
       return {
         bien: true,
         texto: textos.join('\n'),

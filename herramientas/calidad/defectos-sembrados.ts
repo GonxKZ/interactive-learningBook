@@ -155,10 +155,21 @@ export const DEFECTOS: readonly Defecto[] = [
     loVe: ['lint'],
   },
 
+  {
+    nombre: 'una regla rota en un archivo con corchetes en el nombre',
+    sembrar: cambiar('src/pages/libro/[capitulo].astro', '---\n', '---\nlet nadieLoCambia = 1;\nvoid nadieLoCambia;\n'),
+    loVe: ['lint'],
+  },
+
   // Formato.
   {
     nombre: 'un espacio de más',
     sembrar: anadir('src/domain/azar/azar.ts', '\n\n\n'),
+    loVe: ['formato:comprobar'],
+  },
+  {
+    nombre: 'un espacio de más en un archivo con corchetes en el nombre',
+    sembrar: anadir('src/pages/libro/[capitulo].astro', '\n\n\n'),
     loVe: ['formato:comprobar'],
   },
   {

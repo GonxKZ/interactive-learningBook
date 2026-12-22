@@ -64,7 +64,8 @@ function modulosCargados(desde: number): ReadonlyMap<string, readonly string[]> 
       for (const [prueba, { at, deps }] of Object.entries(files)) {
         if (at < desde) continue;
         const suyos = deps
-          .map((i) => modules[i] ?? TODO)
+          // Un `import './x.css?raw'` se apunta con su «?raw».
+          .map((i) => modules[i]?.split('?', 1)[0] ?? TODO)
           .filter((modulo) => !modulo.includes('node_modules/'));
         cargados.set(prueba, suyos);
       }
@@ -178,8 +179,15 @@ export function pruebas(proyecto: Proyecto, memoria: Memoria): Tarea {
       },
     );
     if (!existsSync(informe)) return { bien: false, texto, anotar: nada };
-    const { pasan, erroresSueltos } = esquemaDeInforme.parse(JSON.parse(readFileSync(informe, 'utf8')));
+    const { ejecutadas, pasan, erroresSueltos } = esquemaDeInforme.parse(
+      JSON.parse(readFileSync(informe, 'utf8')),
+    );
     if (erroresSueltos > 0) return { bien: false, texto, anotar: nada };
+    const olvidadas = elegidas.filter((prueba) => !ejecutadas.includes(prueba));
+    if (olvidadas.length > 0) {
+      const aviso = `Vitest no ha ejecutado ${olvidadas.join(', ')}. ¿Ha cambiado qué archivos son pruebas?`;
+      return { bien: false, texto: `${texto}\n${aviso}`, anotar: nada };
+    }
 
     const trazas = trazarPasadas(proyecto, configuracion, pasan, { diarios, principal, nuevas, desde });
     return {

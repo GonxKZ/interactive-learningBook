@@ -5,7 +5,7 @@
  * Todas incluyen el entorno, así que cambiar una versión, una opción o estas mismas herramientas obliga a
  * comprobarlo todo otra vez.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { huellaDe, huellaDeGrupo, resumir } from './arbol.ts';
 import type { Arbol } from './arbol.ts';
@@ -30,7 +30,9 @@ const AMPLIA_LO_GLOBAL = /^[ \t]*(?:export[ \t]+)?declare[ \t]+(?:global|module)
 /** Con esto, lo que carga un módulo depende de qué archivos haya, y no solo de lo que diga. */
 const BUSCA_ARCHIVOS = /\bimport\.meta\.glob\s*[(<]/u;
 
-/** Variables que cambian lo que hace una prueba. Las de cada sesión no cuentan. */
+/** Estas las leen las herramientas y el propio Node, aunque el proyecto no las nombre. */
+const VARIABLES_DE_TODOS = ['CI', 'LANG', 'LC_ALL', 'TZ'];
+/** Las demás variables que cambian lo que hace una prueba. Las de cada sesión no cuentan. */
 const VARIABLE = /\bprocess\.env(?:\.|\[\s*['"])([A-Z][A-Z0-9_]*)/gu;
 const DE_LA_SESION =
   /^(?:PATH|HOME|TMPDIR|NODE_OPTIONS|GITHUB_.*|ESTRATOS_(?:TESTIGO\w*|DIARIOS|COBERTURA|INFORME))$/u;
@@ -49,7 +51,7 @@ export interface Proyecto {
 }
 
 function variablesDe(textos: Iterable<string>): readonly string[] {
-  const nombres = new Set<string>();
+  const nombres = new Set(VARIABLES_DE_TODOS);
   for (const texto of textos) for (const [, nombre = ''] of texto.matchAll(VARIABLE)) nombres.add(nombre);
   return [...nombres].filter((nombre) => !DE_LA_SESION.test(nombre)).sort();
 }
@@ -128,6 +130,10 @@ export function claveDeAstro(proyecto: Proyecto): string {
   return con(proyecto, 'astro', [...cierre(proyecto.grafo, suyos), ...proyecto.globales]);
 }
 
+/** Lo que `astro check` lee y ya está mirado: los `.ts` los comprueba `tsc`, y los demás están en su clave. */
+export const yaMiradoEnAstro = ({ arbol }: Proyecto, ruta: string): boolean =>
+  TYPESCRIPT.test(ruta) || arbol.carpetas.has(ruta === '' ? '.' : ruta);
+
 /**
  * Las reglas con tipos dependen de lo que declaran los archivos importados. Por eso la caché de ESLint,
  * que solo mira el propio archivo, da por buenos errores nuevos.
@@ -176,8 +182,14 @@ export const claveDeCobertura = (proyecto: Proyecto, trazas: Iterable<string>): 
 export const pruebasDeNavegador = (proyecto: Proyecto): readonly string[] =>
   rutasDe(proyecto).filter((ruta) => PRUEBA_DE_NAVEGADOR.test(ruta));
 
+/** Chrome se actualiza solo. Pesa demasiado para leerlo entero en cada ejecución. */
+function versionDeChrome(): string {
+  const chrome = statSync('/opt/google/chrome/chrome', { throwIfNoEntry: false });
+  return chrome === undefined ? 'en otro sitio' : `${chrome.size} ${chrome.mtimeMs}`;
+}
+
 export const configuracionDeNavegador = (proyecto: Proyecto): string =>
-  con(proyecto, 'navegador', cierre(proyecto.grafo, ['playwright.config.ts']));
+  resumir([versionDeChrome(), con(proyecto, 'navegador', cierre(proyecto.grafo, ['playwright.config.ts']))]);
 
 export const claveDeConstruccion = (proyecto: Proyecto): string =>
   con(proyecto, 'construccion', [

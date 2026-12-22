@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import paquete from '../../package.json' with { type: 'json' };
+import deNavegador from '../../playwright.config.ts';
+import unitarias from '../../vitest.config.ts';
+import deConstruccion from '../../vitest.construccion.config.ts';
 import { formatearDuracion } from './rapido.ts';
 import { FILAS } from './rapido/pasos.ts';
 
@@ -37,6 +40,22 @@ describe('hace todo lo que hace la comprobación entera', () => {
       build: 'astro build && node herramientas/busqueda/indexar.ts',
       navegador: 'NODE_OPTIONS=--disable-warning=ExperimentalWarning playwright test',
     });
+  });
+
+  // Y si falla esta, cambia cómo busca las pruebas `herramientas/calidad/rapido/proyecto.ts`.
+  it('con las mismas pruebas', () => {
+    expect(unitarias.test?.include).toEqual([
+      '{src,herramientas,integraciones,servidor,pruebas}/**/*.{prueba,propiedades}.{ts,tsx}',
+    ]);
+    expect(unitarias.test?.exclude).toEqual([
+      '**/node_modules/**',
+      '.worktrees/**',
+      '.stryker-tmp/**',
+      'dist/**',
+      'pruebas/construccion/**',
+    ]);
+    expect(deConstruccion.test?.include).toEqual(['pruebas/construccion/**/*.prueba.ts']);
+    expect([deNavegador.testDir, deNavegador.testMatch]).toEqual(['pruebas/navegador', '**/*.navegador.ts']);
   });
 
   it('y la CI no comprueba nada más, salvo lo que solo tiene sentido allí', () => {

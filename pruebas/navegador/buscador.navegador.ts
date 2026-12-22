@@ -100,6 +100,53 @@ test('se escribe una palabra, se elige con las flechas y se llega a su página',
   await expect(elegido(page)).toHaveAttribute('href', '/glosario/tlb/');
 });
 
+test('una lámina de esta misma página se alcanza de una vez, sin salir de ella', async ({ page }) => {
+  await page.goto(servidor.origen + CAPITULO);
+  // Al final de una página larga, y con un mando suyo como los que tiene una lámina de verdad.
+  await page.evaluate(() => {
+    document.querySelector('main')?.insertAdjacentHTML(
+      'beforeend',
+      `<div style="block-size: 4000px"></div>
+      <figure data-lamina="lam-cache-asociativa-por-conjuntos" style="block-size: 200px">
+        <button type="button" data-mando="cerrar">Cerrar la ficha</button>
+      </figure>`,
+    );
+  });
+  const lamina = page.locator('[data-lamina="lam-cache-asociativa-por-conjuntos"]');
+  await page.keyboard.press('Control+k');
+  await expect(palabra(page)).toBeFocused();
+  await expect(page.getByRole('option').first()).toBeVisible();
+  await expect(page.getByRole('option', { name: 'Cerrar la ficha' })).toHaveCount(0);
+
+  await page.keyboard.type('una caché de 64 conjuntos y 8 vías');
+  await expect(elegido(page)).toHaveAttribute('href', /lam-cache-asociativa-por-conjuntos/u);
+  await page.evaluate(() => {
+    document.addEventListener('scroll', () => {
+      document.body.dataset['paradas'] = `${document.body.dataset['paradas'] ?? ''} ${Math.round(scrollY)}`;
+    });
+  });
+  await page.keyboard.press('Enter');
+  await expect(paleta(page)).toBeHidden();
+  await expect(lamina).toBeInViewport({ ratio: 1 });
+  await expect(page).toHaveURL(servidor.origen + CAPITULO);
+  // Un viaje suave pasa por decenas de sitios, y el libro lo cortaría en el primero.
+  const paradas = await page.evaluate(
+    () => new Set(document.body.dataset['paradas']?.trim().split(' ')).size,
+  );
+  expect(paradas).toBe(1);
+});
+
+test('el capítulo siguiente sale en el índice aunque solo lo sepa el libro abierto', async ({ page }) => {
+  await page.goto(servidor.origen + CAPITULO);
+  await page.evaluate(() => {
+    document.querySelector('main')?.setAttribute('data-libro', '');
+    document.querySelector('main')?.setAttribute('data-siguiente', '/glosario/tlb/');
+  });
+  await page.keyboard.press('Control+k');
+  await page.getByRole('option', { name: 'Ir al capítulo siguiente' }).click();
+  await expect(page).toHaveURL(/\/glosario\/tlb\/$/u);
+});
+
 test('lo que se teclea antes de que llegue la paleta no se pierde', async ({ page }) => {
   await page.goto(servidor.origen + CAPITULO);
   await page.route('**/*.js', async (peticion) => {

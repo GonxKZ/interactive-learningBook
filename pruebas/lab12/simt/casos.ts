@@ -2,6 +2,7 @@
  * Los kernels que se comparan con la GPU: los de la mesa y cientos escritos al azar, con `if`, bucles,
  * `break`, `continue` y `return` metidos unos en otros.
  */
+import { createHash } from 'node:crypto';
 import { crearAzar, tirarEntero } from '#dominio/azar/azar.ts';
 import { analizar } from '#dominio/laboratorios/lab12/simt/lenguaje/analizar.ts';
 import type { Kernel } from '#dominio/laboratorios/lab12/simt/lenguaje/arbol.ts';
@@ -185,3 +186,17 @@ export function ejecutarModelo(caso: Caso, planificacion: Planificacion): Recorr
   }
   return { final: ejecucion, trazas };
 }
+
+export const resumir = (texto: string): string =>
+  createHash('sha256').update(texto).digest('hex').slice(0, 16);
+
+/** Por qué sentencias pasa cada carril, sin mirar con quién. */
+export const camino = (trazas: readonly (readonly string[])[]): string =>
+  trazas.map((traza) => traza.map((apunte) => apunte.split(':')[0]).join(' ')).join('\n');
+
+/** Cuántas vueltas da quien espera a otro hilo depende del reparto de turnos, que no está documentado. */
+export const comparable = ({ nombre }: Caso): boolean => nombre !== 'aviso';
+
+/** Si algún carril puede dejar un bucle, o una vuelta, a medias. Ahí nvcc reúne a los carriles a su manera. */
+export const dejaBuclesAMedias = ({ fuente }: Caso): boolean =>
+  /\b(?:for|while)\b/u.test(fuente) && /\b(?:break|continue|return)\b/u.test(fuente);

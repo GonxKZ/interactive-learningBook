@@ -4,22 +4,18 @@
  *
  *     node pruebas/lab12/simt/contrastar.ts
  */
-import { createHash } from 'node:crypto';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { compilar, ejecutar, guardar, herramientas } from '../comun/gpu.ts';
-import { AL_AZAR, casos, ejecutarModelo, instrumentar } from './casos.ts';
+import { AL_AZAR, camino, casos, comparable, ejecutarModelo, instrumentar, resumir } from './casos.ts';
 import type { Caso } from './casos.ts';
 
 const OPCIONES = ['-O3', '-std=c++17', '-arch=sm_89'];
 /** Kernels por programa: compilarlos todos juntos pide mucha memoria. */
 const POR_TANDA = 60;
 const APUNTES = 4096;
-
-export const resumir = (texto: string): string =>
-  createHash('sha256').update(texto).digest('hex').slice(0, 16);
 
 const programa = (lista: readonly Caso[]): string => `#include <cstdio>
 #include <cstring>
@@ -66,14 +62,21 @@ ${lista
 const versiones = herramientas();
 const lista = casos();
 const carpeta = mkdtempSync(join(tmpdir(), 'simt-'));
-const medidos: { nombre: string; memoria: string; mascaras: string; apuntes: number }[] = [];
+interface Medido {
+  readonly nombre: string;
+  /** Resúmenes del kernel, de lo que dejó en la memoria, del camino de cada carril y de sus máscaras. */
+  readonly fuente: string;
+  readonly memoria: string;
+  readonly camino: string | null;
+  readonly mascaras: string | null;
+}
+
+const medidos: Medido[] = [];
 const distintos: string[] = [];
-let fuentes = '';
 
 for (let desde = 0; desde < lista.length; desde += POR_TANDA) {
   const tanda = lista.slice(desde, desde + POR_TANDA);
   const fuente = programa(tanda);
-  fuentes += fuente;
   const archivo = join(carpeta, `kernels${desde}.cu`);
   writeFileSync(archivo, fuente);
   process.stderr.write(
@@ -90,22 +93,22 @@ for (let desde = 0; desde < lista.length; desde += POR_TANDA) {
     const trazas = lineas.splice(0, 32).map((linea) => linea.replace(/^\d+ ?/u, ''));
     const modelo = ejecutarModelo(caso, 'por-hilo');
     const suya = modelo.final.global.map((vector) => vector.join(' '));
-    // Cuántas vueltas da quien espera a otro hilo depende del reparto de turnos, que no está documentado.
-    const comparables = caso.nombre !== 'aviso';
-    const iguales =
-      !comparables || modelo.trazas.every((traza, carril) => traza.join(' ') === trazas[carril]);
+    const comparado = comparable(caso);
+    const iguales = !comparado || modelo.trazas.every((traza, carril) => traza.join(' ') === trazas[carril]);
     if (!iguales || suya.join('\n') !== memoria.join('\n')) {
       distintos.push(caso.nombre);
+      const deCada = [memoria, trazas, suya, modelo.trazas.map((traza) => traza.join(' '))];
       writeFileSync(
         join(carpeta, `${caso.nombre}.txt`),
-        `${caso.fuente}\n\nGPU\n${memoria.join('\n')}\n${trazas.join('\n')}\n\nMODELO\n${suya.join('\n')}\n${modelo.trazas.map((traza) => traza.join(' ')).join('\n')}\n`,
+        [caso.fuente, ...deCada.map((lineas) => lineas.join('\n'))].join('\n\n'),
       );
     }
     medidos.push({
       nombre: caso.nombre,
+      fuente: resumir(caso.fuente),
       memoria: resumir(memoria.join('\n')),
-      mascaras: comparables ? resumir(trazas.join('\n')) : '',
-      apuntes: comparables ? trazas.join(' ').split(' ').length : 0,
+      camino: comparado ? resumir(camino(trazas.map((traza) => traza.split(' ')))) : null,
+      mascaras: comparado ? resumir(trazas.join('\n')) : null,
     });
   }
 }
@@ -114,11 +117,8 @@ await guardar(new URL('./medido.json', import.meta.url), {
   herramientas: versiones,
   opciones: OPCIONES,
   alAzar: AL_AZAR,
-  programas: resumir(fuentes),
   kernels: medidos,
 });
 process.stderr.write(
-  distintos.length === 0
-    ? `Los ${lista.length} kernels coinciden con el modelo en cada máscara y en cada resultado.\n`
-    : `${distintos.length} de ${lista.length} kernels no coinciden: ${distintos.join(', ')}. Los detalles están en ${carpeta}\n`,
+  `${lista.length - distintos.length} de ${lista.length} kernels coinciden con el modelo en cada máscara y en cada resultado. Los demás están en ${carpeta}\n`,
 );

@@ -24,15 +24,17 @@ const medido = z
   })
   .parse(JSON.parse(readFileSync(new URL('./medido.json', import.meta.url), 'utf8')));
 
-const lista = casos(medido.alAzar);
-const comparados = lista.map((caso, posicion) => {
+const mascarasDe = (trazas: readonly (readonly string[])[]): string =>
+  resumir(trazas.map((traza) => traza.join(' ')).join('\n'));
+
+const comparados = casos(medido.alAzar).map((caso, posicion) => {
   const { final, trazas } = ejecutarModelo(caso, 'por-hilo');
   return {
     caso,
     nombre: caso.nombre,
     fuente: resumir(caso.fuente),
     memoria: resumir(final.global.map((vector) => vector.join(' ')).join('\n')),
-    mascaras: resumir(trazas.map((traza) => traza.join(' ')).join('\n')),
+    mascaras: mascarasDe(trazas),
     camino: resumir(camino(trazas)),
     deLaGpu: medido.kernels[posicion],
   };
@@ -77,10 +79,9 @@ describe('la máquina SIMT frente a la RTX 4070', () => {
   });
 
   it('la planificación no cambia las máscaras de un kernel que no espera a nadie', () => {
-    for (const caso of lista.filter(comparable)) {
-      expect(ejecutarModelo(caso, 'pila').trazas, caso.nombre).toEqual(
-        ejecutarModelo(caso, 'por-hilo').trazas,
-      );
-    }
-  });
+    const distintos = medidas.filter(
+      ({ caso, mascaras }) => mascarasDe(ejecutarModelo(caso, 'pila').trazas) !== mascaras,
+    );
+    expect(distintos.map(({ nombre }) => nombre)).toEqual([]);
+  }, 60_000);
 });

@@ -17,9 +17,11 @@ import type { Biblioteca } from '#aplicacion/libro/libro.ts';
 import { capitulosDe } from '#dominio/curriculo/capitulo.ts';
 import { cargarBiblioteca } from '#infra/biblioteca/biblioteca.ts';
 import { leerContenido } from '#infra/contenido/contenido.ts';
-import { mapaDeDependencias, revisarContenido } from '#infra/contenido/revision.ts';
+import { mapaDeDependencias, porSitio, revisarContenido } from '#infra/contenido/revision.ts';
+import { abrirEvidencia } from '#infra/evidencia/evidencia.ts';
 import { abrirAnalizadores, cuantosHilos } from './analizadores.ts';
 import { informar } from './informe.ts';
+import { revisarPaginas } from './pagina.ts';
 import { seleccionar } from './seleccion.ts';
 
 const { values, positionals } = parseArgs({
@@ -70,10 +72,18 @@ if (values.dependencias) {
   const mapa = mapaDeDependencias(lectura).filter(({ capitulo }) => elegidos?.has(capitulo) ?? true);
   console.log(JSON.stringify(mapa, null, 2));
 } else {
-  const { texto, errores } = informar(revisarContenido(lectura, biblioteca), {
+  const revision = revisarContenido(lectura, biblioteca);
+  const deLasPaginas = await revisarPaginas({
+    lectura,
+    biblioteca,
+    evidencia: abrirEvidencia({ raiz }),
     elegidos,
-    publicar: values.publicar,
+    yaDicho: revision.hallazgos,
   });
+  const { texto, errores } = informar(
+    { ...revision, hallazgos: [...revision.hallazgos, ...deLasPaginas].sort(porSitio) },
+    { elegidos, publicar: values.publicar },
+  );
   if (elegidos === null) {
     const previstos = capitulosDe(lectura.contenido.plan).length;
     console.log(`Capítulos con texto: ${lectura.capitulos.length} de ${previstos}\n`);

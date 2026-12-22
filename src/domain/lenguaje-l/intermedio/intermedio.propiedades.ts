@@ -10,13 +10,21 @@ import {
   type Particula,
 } from '../anfitrion.ts';
 import { interpretar } from '../interprete.ts';
+import { buscar } from '../tablas.ts';
 import { constantes, definiciones, disponibles, signos, vivas } from './analisis-de-flujo.ts';
 import { bajar } from './bajar.ts';
 import { calcularDominancia, domina, postordenInverso } from './dominancia.ts';
 import { ejecutarIr } from './ejecutar-ir.ts';
 import { ESTRATEGIAS, ORDENES, resolverFlujo, type AnalisisDeFlujo } from './flujo.ts';
-import { sucesoresDe, type Bloque, type FuncionIr, type ProgramaIr } from './ir.ts';
-import { NOMBRES_DE_PASES, optimizar } from './pases.ts';
+import {
+  escribirFuncionIr,
+  nombreDeRegistro,
+  sucesoresDe,
+  type Bloque,
+  type FuncionIr,
+  type ProgramaIr,
+} from './ir.ts';
+import { loQueCambia, NOMBRES_DE_PASES, optimizar } from './pases.ts';
 import { conFisicos, interferenciasDe, repartir } from './registros.ts';
 import { anidar } from './seleccion.ts';
 import { quitarPhis } from './sin-ssa.ts';
@@ -28,7 +36,7 @@ const condiciones: fc.Arbitrary<Condiciones> = fc.record({
   caja: fc.constant({ radio: 1.5, lado: 10 }),
   limites: fc.record({ presupuesto: fc.nat({ max: 400 }), niveles: fc.integer({ min: 20, max: 200 }) }),
 });
-const PARTICULA: Particula = { id: 7n, x: 10, y: 1.5, vx: 2, vy: -3, edad: 0n };
+const PARTICULA: Particula = { id: 7n, x: 10.1, y: 1.1, vx: 2, vy: -3, edad: 0n };
 
 const enTodas = (programa: ProgramaIr, cambiar: (funcion: FuncionIr) => FuncionIr): ProgramaIr => ({
   ...programa,
@@ -104,6 +112,49 @@ describe('la representación intermedia hace lo mismo que el programa', () => {
         return conFisicos(reparto);
       });
       haceLoMismo(fuente, limites, repartido);
+    },
+  );
+});
+
+describe('lo que se enseña de una función', () => {
+  const pases = fc.array(fc.constantFrom(...NOMBRES_DE_PASES), { minLength: 1, maxLength: 8 });
+  const repetidos = (nombres: readonly string[]): readonly string[] =>
+    nombres.filter((nombre, lugar) => nombres.indexOf(nombre) !== lugar);
+
+  test.prop([cinta, pases])(
+    'cada registro y cada bloque tienen un nombre que no lleva ningún otro',
+    (decisiones, elegidos) => {
+      const programa = bajar(comprobar(programaDe(decisiones)));
+      const optimizado = optimizar(enTodas(programa, construirSsa), elegidos);
+      for (const version of [programa, optimizado, enTodas(optimizado, quitarPhis)]) {
+        for (const funcion of version.funciones.values()) {
+          expect(repetidos(funcion.registros.map((_, numero) => nombreDeRegistro(funcion, numero)))).toEqual(
+            [],
+          );
+          expect(repetidos(funcion.bloques.map(({ nombre }) => nombre))).toEqual([]);
+        }
+      }
+    },
+  );
+
+  test.prop([cinta, pases])(
+    'si un pase cambia algo, se cuenta, y lo que se mueve estaba y sigue estando',
+    (decisiones, elegidos) => {
+      let actual = enTodas(bajar(comprobar(programaDe(decisiones))), construirSsa);
+      for (const pase of elegidos) {
+        const siguiente = optimizar(actual, [pase]);
+        for (const [nodo, despues] of siguiente.funciones) {
+          const antes = buscar(actual.funciones, nodo);
+          const { iguales, quita, pone, mueve, aparece, desaparece } = loQueCambia(antes, despues);
+          expect(iguales).toBe([quita, pone, mueve, aparece, desaparece].every(({ length }) => length === 0));
+          const [viejo, nuevo] = [escribirFuncionIr(antes), escribirFuncionIr(despues)];
+          for (const texto of [...quita, ...mueve.map((una) => una.texto)]) expect(viejo).toContain(texto);
+          for (const texto of [...pone, ...mueve.map((una) => una.texto)]) expect(nuevo).toContain(texto);
+          for (const bloque of aparece) expect(viejo).not.toContain(`\n${bloque}:`);
+          for (const { bloque } of desaparece) expect(nuevo).not.toContain(`\n${bloque}:`);
+        }
+        actual = siguiente;
+      }
     },
   );
 });

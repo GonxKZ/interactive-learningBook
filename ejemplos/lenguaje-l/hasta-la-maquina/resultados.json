@@ -1,6 +1,6 @@
 {
   "id": "lenguaje-l/hasta-la-maquina",
-  "huella": "895d3e8226de7b4a1deb0a7de0c2ecc820889e6b3257c6cf883aa40feb54ba4f",
+  "huella": "15cf119935015a2a8204331e51c166c718975fd2c423ef8165cef8ce3fda4aa9",
   "huellas": {
     "manifiesto": "45c02c2c7bfe52c8dbdaefe0d8a8352bd738a544bdf7fd61d40838a6ca78746f",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "hola.ll",
-        "huella": "3c2f164727bbed8cb64ad52c97ef98e36c962d09340fe0e723637e15ab14cc53"
+        "huella": "a46d36d7652acc073621357ae24e97b14756469855af45556aa16a48de58965b"
       },
       {
         "nombre": "contador.l",
@@ -18,7 +18,7 @@
       },
       {
         "nombre": "contador.ll",
-        "huella": "76dd80a46707fcbe3596e51780681f5ed414652c4eb52ac8f76bb0b86db77c5a"
+        "huella": "a844a08ff9e02a4c9c706529e7552a9c59dd03cd4ff1705d2e0e6c0f3739786c"
       },
       {
         "nombre": "reglas.l",
@@ -26,7 +26,7 @@
       },
       {
         "nombre": "reglas.ll",
-        "huella": "0364112f505678ee3fe5e772995c2dc647cadb0ffa2cb7c2f51bc178eed9dad0"
+        "huella": "306a2a018c91e418b1924dc362b88f68c69f35f726622c8af26d8025292540f1"
       },
       {
         "nombre": "desborda.l",
@@ -34,7 +34,7 @@
       },
       {
         "nombre": "desborda.ll",
-        "huella": "ab26530048f85ae2557a1146018fc4ac492b7a80834c8bda5f13f40f7b594e94"
+        "huella": "0769be26957f2803c3ffe8186904f5cefe5c00159621a82b11f89c09c27843b5"
       },
       {
         "nombre": "justo.l",
@@ -42,7 +42,7 @@
       },
       {
         "nombre": "justo.ll",
-        "huella": "9154712e3b09702360794439038f32839ef5310834f2c11a70be0c5da1ad0982"
+        "huella": "64c1d38c3da239734c54a5300cd9a4142c38cf5ac6101b2695c684a30fd3a6a1"
       },
       {
         "nombre": "agotado.l",
@@ -50,7 +50,7 @@
       },
       {
         "nombre": "agotado.ll",
-        "huella": "7f9392c837510cded87c4ac40e1790666d945b5c1b9cd46d1cf4c237e0832fe3"
+        "huella": "8cf285d83b7b936a33ad31e7609bf9772193daced0be939f25634d47f4bae5b1"
       },
       {
         "nombre": "reparte.l",
@@ -58,7 +58,7 @@
       },
       {
         "nombre": "reparte.ll",
-        "huella": "5923d001f5c9d97ee2b0ed47d51dd180113731518b7ad90264f88d40e74689fe"
+        "huella": "2b008a27d8c1a4e0462e0d4ca30486d65f3d1aa2d52464195c39d3e5c6e88d3e"
       },
       {
         "nombre": "reparte.s",
@@ -70,11 +70,11 @@
       },
       {
         "nombre": "l_rt.c",
-        "huella": "f796f76fcaf1d9d69cf3348a78efc79a88c02a673a18ce182ef4985acf308456"
+        "huella": "f4a87be25b6bb5d87775cfeda194c35c20a1c17f9a129dcb208a4ffb82355a25"
       }
     ]
   },
-  "ejecutado": "2026-12-22T09:19:20.699Z",
+  "ejecutado": "2026-12-22T13:55:12.166Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -105,7 +105,7 @@
       "orden": "opt -passes='function(mem2reg)' -S hola.ll | sed -n '/^define internal i64 @f.cuadrado/,/^}/p'",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "define internal i64 @f.cuadrado(ptr %entorno, i64 %n.arg) {\n  %1 = call { i64, i1 } @llvm.smul.with.overflow.i64(i64 %n.arg, i64 %n.arg)\n  %2 = extractvalue { i64, i1 } %1, 1\n  br i1 %2, label %mul.1.no_cabe, label %mul.1.cabe\n\nmul.1.cabe:                                       ; preds = %0\n  %3 = extractvalue { i64, i1 } %1, 0\n  ret i64 %3\n\nmul.1.no_cabe:                                    ; preds = %0\n  call void @l_error(i32 1, i32 2, i32 16)\n  unreachable\n}\n",
+      "salida": "define internal i64 @f.cuadrado(ptr %l.entorno, i64 %n.arg) {\n  %1 = call { i64, i1 } @llvm.smul.with.overflow.i64(i64 %n.arg, i64 %n.arg)\n  %2 = extractvalue { i64, i1 } %1, 1\n  br i1 %2, label %mul.1.no_cabe, label %mul.1.cabe\n\nmul.1.cabe:                                       ; preds = %0\n  %3 = extractvalue { i64, i1 } %1, 0\n  ret i64 %3\n\nmul.1.no_cabe:                                    ; preds = %0\n  call void @l_error(i32 1, i32 2, i32 16)\n  unreachable\n}\n",
       "errores": ""
     },
     {
@@ -113,7 +113,7 @@
       "orden": "opt -passes='function(mem2reg)' -S hola.ll | sed -n '/^define internal void @f.principal/,/^para.1.fin/p'",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "define internal void @f.principal(ptr %entorno) {\n  br label %para.1.mira\n\npara.1.mira:                                      ; preds = %para.1.paso, %0\n  %i.cuenta.0 = phi i64 [ 1, %0 ], [ %6, %para.1.paso ]\n  %suma.0 = phi i64 [ 0, %0 ], [ %5, %para.1.paso ]\n  %1 = icmp slt i64 %i.cuenta.0, 11\n  br i1 %1, label %para.1.vuelta, label %para.1.fin\n\npara.1.vuelta:                                    ; preds = %para.1.mira\n  call void @l_gasta(i32 7, i32 5)\n  call void @l_abre(i64 5, i32 8, i32 23)\n  %2 = call i64 @f.cuadrado(ptr null, i64 %i.cuenta.0)\n  call void @l_cierra(i64 5)\n  %3 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %suma.0, i64 %2)\n  %4 = extractvalue { i64, i1 } %3, 1\n  br i1 %4, label %suma.1.no_cabe, label %suma.1.cabe\n\nsuma.1.cabe:                                      ; preds = %para.1.vuelta\n  %5 = extractvalue { i64, i1 } %3, 0\n  br label %para.1.paso\n\npara.1.paso:                                      ; preds = %suma.1.cabe\n  %6 = add i64 %i.cuenta.0, 1\n  br label %para.1.mira\n\npara.1.fin:                                       ; preds = %para.1.mira\n",
+      "salida": "define internal void @f.principal(ptr %l.entorno) {\n  br label %para.1.mira\n\npara.1.mira:                                      ; preds = %para.1.paso, %0\n  %i.cuenta.0 = phi i64 [ 1, %0 ], [ %6, %para.1.paso ]\n  %suma.0 = phi i64 [ 0, %0 ], [ %5, %para.1.paso ]\n  %1 = icmp slt i64 %i.cuenta.0, 11\n  br i1 %1, label %para.1.vuelta, label %para.1.fin\n\npara.1.vuelta:                                    ; preds = %para.1.mira\n  call void @l_gasta(i32 7, i32 5)\n  call void @l_abre(i64 5, i32 8, i32 23)\n  %2 = call i64 @f.cuadrado(ptr null, i64 %i.cuenta.0)\n  call void @l_cierra(i64 5)\n  %3 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %suma.0, i64 %2)\n  %4 = extractvalue { i64, i1 } %3, 1\n  br i1 %4, label %suma.1.no_cabe, label %suma.1.cabe\n\nsuma.1.cabe:                                      ; preds = %para.1.vuelta\n  %5 = extractvalue { i64, i1 } %3, 0\n  br label %para.1.paso\n\npara.1.paso:                                      ; preds = %suma.1.cabe\n  %6 = add i64 %i.cuenta.0, 1\n  br label %para.1.mira\n\npara.1.fin:                                       ; preds = %para.1.mira\n",
       "errores": ""
     },
     {
@@ -121,7 +121,7 @@
       "orden": "opt -O2 -S hola.ll | sed -n '/^define .*@f.principal/,/^}/p'",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "define internal void @f.principal(ptr readnone captures(none) %entorno) {\npara.1.vuelta:\n  %l_presupuesto.promoted = load i64, ptr @l_presupuesto, align 4\n  %l_niveles.promoted = load i64, ptr @l_niveles, align 4\n  %0 = icmp eq i64 %l_presupuesto.promoted, 0\n  br i1 %0, label %agotado.i, label %l_gasta.exit\n\nagotado.i:                                        ; preds = %suma.1.cabe.8, %suma.1.cabe.7, %suma.1.cabe.6, %suma.1.cabe.5, %suma.1.cabe.4, %suma.1.cabe.3, %suma.1.cabe.2, %suma.1.cabe.1, %suma.1.cabe, %para.1.vuelta\n  tail call void @l_error(i32 4, i32 7, i32 5)\n  unreachable\n\nl_gasta.exit:                                     ; preds = %para.1.vuelta\n  %1 = add i64 %l_presupuesto.promoted, -1\n  store i64 %1, ptr @l_presupuesto, align 4\n  %2 = icmp eq i64 %1, 0\n  br i1 %2, label %agotado.i.i, label %l_gasta.exit.i\n\nagotado.i.i:                                      ; preds = %l_gasta.exit.9, %l_gasta.exit.8, %l_gasta.exit.7, %l_gasta.exit.6, %l_gasta.exit.5, %l_gasta.exit.4, %l_gasta.exit.3, %l_gasta.exit.2, %l_gasta.exit.1, %l_gasta.exit\n  tail call void @l_error(i32 4, i32 8, i32 23)\n  unreachable\n\nl_gasta.exit.i:                                   ; preds = %l_gasta.exit\n  %3 = add i64 %l_presupuesto.promoted, -2\n  store i64 %3, ptr @l_presupuesto, align 4\n  %4 = icmp ult i64 %l_niveles.promoted, 5\n  br i1 %4, label %no_cabe.i, label %suma.1.cabe\n\nno_cabe.i:                                        ; preds = %l_gasta.exit.i\n  tail call void @l_error(i32 5, i32 8, i32 23)\n  unreachable\n\nsuma.1.cabe:                                      ; preds = %l_gasta.exit.i\n  %5 = icmp eq i64 %3, 0\n  br i1 %5, label %agotado.i, label %l_gasta.exit.1\n\nl_gasta.exit.1:                                   ; preds = %suma.1.cabe\n  %6 = add i64 %l_presupuesto.promoted, -3\n  store i64 %6, ptr @l_presupuesto, align 4\n  %7 = icmp eq i64 %6, 0\n  br i1 %7, label %agotado.i.i, label %suma.1.cabe.1\n\nsuma.1.cabe.1:                                    ; preds = %l_gasta.exit.1\n  %8 = add i64 %l_presupuesto.promoted, -4\n  store i64 %8, ptr @l_presupuesto, align 4\n  store i64 %l_niveles.promoted, ptr @l_niveles, align 4\n  %9 = icmp eq i64 %8, 0\n  br i1 %9, label %agotado.i, label %l_gasta.exit.2\n\nl_gasta.exit.2:                                   ; preds = %suma.1.cabe.1\n  %10 = add i64 %l_presupuesto.promoted, -5\n  store i64 %10, ptr @l_presupuesto, align 4\n  %11 = icmp eq i64 %10, 0\n  br i1 %11, label %agotado.i.i, label %suma.1.cabe.2\n\nsuma.1.cabe.2:                                    ; preds = %l_gasta.exit.2\n  %12 = add i64 %l_presupuesto.promoted, -6\n  store i64 %12, ptr @l_presupuesto, align 4\n  %13 = icmp eq i64 %12, 0\n  br i1 %13, label %agotado.i, label %l_gasta.exit.3\n\nl_gasta.exit.3:                                   ; preds = %suma.1.cabe.2\n  %14 = add i64 %l_presupuesto.promoted, -7\n  store i64 %14, ptr @l_presupuesto, align 4\n  %15 = icmp eq i64 %14, 0\n  br i1 %15, label %agotado.i.i, label %suma.1.cabe.3\n\nsuma.1.cabe.3:                                    ; preds = %l_gasta.exit.3\n  %16 = add i64 %l_presupuesto.promoted, -8\n  store i64 %16, ptr @l_presupuesto, align 4\n  %17 = icmp eq i64 %16, 0\n  br i1 %17, label %agotado.i, label %l_gasta.exit.4\n\nl_gasta.exit.4:                                   ; preds = %suma.1.cabe.3\n  %18 = add i64 %l_presupuesto.promoted, -9\n  store i64 %18, ptr @l_presupuesto, align 4\n  %19 = icmp eq i64 %18, 0\n  br i1 %19, label %agotado.i.i, label %suma.1.cabe.4\n\nsuma.1.cabe.4:                                    ; preds = %l_gasta.exit.4\n  %20 = add i64 %l_presupuesto.promoted, -10\n  store i64 %20, ptr @l_presupuesto, align 4\n  %21 = icmp eq i64 %20, 0\n  br i1 %21, label %agotado.i, label %l_gasta.exit.5\n\nl_gasta.exit.5:                                   ; preds = %suma.1.cabe.4\n  %22 = add i64 %l_presupuesto.promoted, -11\n  store i64 %22, ptr @l_presupuesto, align 4\n  %23 = icmp eq i64 %22, 0\n  br i1 %23, label %agotado.i.i, label %suma.1.cabe.5\n\nsuma.1.cabe.5:                                    ; preds = %l_gasta.exit.5\n  %24 = add i64 %l_presupuesto.promoted, -12\n  store i64 %24, ptr @l_presupuesto, align 4\n  %25 = icmp eq i64 %24, 0\n  br i1 %25, label %agotado.i, label %l_gasta.exit.6\n\nl_gasta.exit.6:                                   ; preds = %suma.1.cabe.5\n  %26 = add i64 %l_presupuesto.promoted, -13\n  store i64 %26, ptr @l_presupuesto, align 4\n  %27 = icmp eq i64 %26, 0\n  br i1 %27, label %agotado.i.i, label %suma.1.cabe.6\n\nsuma.1.cabe.6:                                    ; preds = %l_gasta.exit.6\n  %28 = add i64 %l_presupuesto.promoted, -14\n  store i64 %28, ptr @l_presupuesto, align 4\n  %29 = icmp eq i64 %28, 0\n  br i1 %29, label %agotado.i, label %l_gasta.exit.7\n\nl_gasta.exit.7:                                   ; preds = %suma.1.cabe.6\n  %30 = add i64 %l_presupuesto.promoted, -15\n  store i64 %30, ptr @l_presupuesto, align 4\n  %31 = icmp eq i64 %30, 0\n  br i1 %31, label %agotado.i.i, label %suma.1.cabe.7\n\nsuma.1.cabe.7:                                    ; preds = %l_gasta.exit.7\n  %32 = add i64 %l_presupuesto.promoted, -16\n  store i64 %32, ptr @l_presupuesto, align 4\n  %33 = icmp eq i64 %32, 0\n  br i1 %33, label %agotado.i, label %l_gasta.exit.8\n\nl_gasta.exit.8:                                   ; preds = %suma.1.cabe.7\n  %34 = add i64 %l_presupuesto.promoted, -17\n  store i64 %34, ptr @l_presupuesto, align 4\n  %35 = icmp eq i64 %34, 0\n  br i1 %35, label %agotado.i.i, label %suma.1.cabe.8\n\nsuma.1.cabe.8:                                    ; preds = %l_gasta.exit.8\n  %36 = add i64 %l_presupuesto.promoted, -18\n  store i64 %36, ptr @l_presupuesto, align 4\n  %37 = icmp eq i64 %36, 0\n  br i1 %37, label %agotado.i, label %l_gasta.exit.9\n\nl_gasta.exit.9:                                   ; preds = %suma.1.cabe.8\n  %38 = add i64 %l_presupuesto.promoted, -19\n  store i64 %38, ptr @l_presupuesto, align 4\n  %39 = icmp eq i64 %38, 0\n  br i1 %39, label %agotado.i.i, label %suma.1.cabe.9\n\nsuma.1.cabe.9:                                    ; preds = %l_gasta.exit.9\n  %40 = add i64 %l_presupuesto.promoted, -20\n  store i64 %40, ptr @l_presupuesto, align 4\n  %41 = tail call ptr @l_texto_e(i64 385)\n  %42 = tail call ptr @l_une(ptr nonnull @t.0, ptr %41, i32 10, i32 35)\n  tail call void @l_escribe(ptr %42, i32 10, i32 5)\n  %43 = tail call ptr @l_texto_n(double 0x3FF6A09E667F3BCD)\n  %44 = tail call ptr @l_une(ptr nonnull @t.1, ptr %43, i32 11, i32 27)\n  tail call void @l_escribe(ptr %44, i32 11, i32 5)\n  %45 = tail call ptr @l_texto_e(i64 -3)\n  %46 = tail call ptr @l_une(ptr nonnull @t.2, ptr %45, i32 12, i32 25)\n  %47 = tail call ptr @l_une(ptr %46, ptr nonnull @t.3, i32 12, i32 42)\n  %48 = tail call ptr @l_texto_e(i64 1)\n  %49 = tail call ptr @l_une(ptr %47, ptr %48, i32 12, i32 59)\n  tail call void @l_escribe(ptr %49, i32 12, i32 5)\n  %50 = tail call ptr @l_texto_n(double 0x3FD3333333333334)\n  %51 = tail call ptr @l_une(ptr nonnull @t.4, ptr %50, i32 13, i32 28)\n  tail call void @l_escribe(ptr %51, i32 13, i32 5)\n  %52 = tail call ptr @l_texto_n(double 0x7FF0000000000000)\n  %53 = tail call ptr @l_une(ptr nonnull @t.5, ptr %52, i32 14, i32 28)\n  tail call void @l_escribe(ptr %53, i32 14, i32 5)\n  tail call void @l_escribe(ptr nonnull @l_cierto, i32 15, i32 5)\n  ret void\n}\n",
+      "salida": "define internal void @f.principal(ptr readnone captures(none) %l.entorno) {\npara.1.vuelta:\n  %l_presupuesto.promoted = load i64, ptr @l_presupuesto, align 4\n  %l_niveles.promoted = load i64, ptr @l_niveles, align 4\n  %0 = icmp eq i64 %l_presupuesto.promoted, 0\n  br i1 %0, label %agotado.i, label %l_gasta.exit\n\nagotado.i:                                        ; preds = %suma.1.cabe.8, %suma.1.cabe.7, %suma.1.cabe.6, %suma.1.cabe.5, %suma.1.cabe.4, %suma.1.cabe.3, %suma.1.cabe.2, %suma.1.cabe.1, %suma.1.cabe, %para.1.vuelta\n  tail call void @l_error(i32 4, i32 7, i32 5)\n  unreachable\n\nl_gasta.exit:                                     ; preds = %para.1.vuelta\n  %1 = add i64 %l_presupuesto.promoted, -1\n  store i64 %1, ptr @l_presupuesto, align 4\n  %2 = icmp eq i64 %1, 0\n  br i1 %2, label %agotado.i.i, label %l_gasta.exit.i\n\nagotado.i.i:                                      ; preds = %l_gasta.exit.9, %l_gasta.exit.8, %l_gasta.exit.7, %l_gasta.exit.6, %l_gasta.exit.5, %l_gasta.exit.4, %l_gasta.exit.3, %l_gasta.exit.2, %l_gasta.exit.1, %l_gasta.exit\n  tail call void @l_error(i32 4, i32 8, i32 23)\n  unreachable\n\nl_gasta.exit.i:                                   ; preds = %l_gasta.exit\n  %3 = add i64 %l_presupuesto.promoted, -2\n  store i64 %3, ptr @l_presupuesto, align 4\n  %4 = icmp ult i64 %l_niveles.promoted, 5\n  br i1 %4, label %no_cabe.i, label %suma.1.cabe\n\nno_cabe.i:                                        ; preds = %l_gasta.exit.i\n  tail call void @l_error(i32 5, i32 8, i32 23)\n  unreachable\n\nsuma.1.cabe:                                      ; preds = %l_gasta.exit.i\n  %5 = icmp eq i64 %3, 0\n  br i1 %5, label %agotado.i, label %l_gasta.exit.1\n\nl_gasta.exit.1:                                   ; preds = %suma.1.cabe\n  %6 = add i64 %l_presupuesto.promoted, -3\n  store i64 %6, ptr @l_presupuesto, align 4\n  %7 = icmp eq i64 %6, 0\n  br i1 %7, label %agotado.i.i, label %suma.1.cabe.1\n\nsuma.1.cabe.1:                                    ; preds = %l_gasta.exit.1\n  %8 = add i64 %l_presupuesto.promoted, -4\n  store i64 %8, ptr @l_presupuesto, align 4\n  store i64 %l_niveles.promoted, ptr @l_niveles, align 4\n  %9 = icmp eq i64 %8, 0\n  br i1 %9, label %agotado.i, label %l_gasta.exit.2\n\nl_gasta.exit.2:                                   ; preds = %suma.1.cabe.1\n  %10 = add i64 %l_presupuesto.promoted, -5\n  store i64 %10, ptr @l_presupuesto, align 4\n  %11 = icmp eq i64 %10, 0\n  br i1 %11, label %agotado.i.i, label %suma.1.cabe.2\n\nsuma.1.cabe.2:                                    ; preds = %l_gasta.exit.2\n  %12 = add i64 %l_presupuesto.promoted, -6\n  store i64 %12, ptr @l_presupuesto, align 4\n  %13 = icmp eq i64 %12, 0\n  br i1 %13, label %agotado.i, label %l_gasta.exit.3\n\nl_gasta.exit.3:                                   ; preds = %suma.1.cabe.2\n  %14 = add i64 %l_presupuesto.promoted, -7\n  store i64 %14, ptr @l_presupuesto, align 4\n  %15 = icmp eq i64 %14, 0\n  br i1 %15, label %agotado.i.i, label %suma.1.cabe.3\n\nsuma.1.cabe.3:                                    ; preds = %l_gasta.exit.3\n  %16 = add i64 %l_presupuesto.promoted, -8\n  store i64 %16, ptr @l_presupuesto, align 4\n  %17 = icmp eq i64 %16, 0\n  br i1 %17, label %agotado.i, label %l_gasta.exit.4\n\nl_gasta.exit.4:                                   ; preds = %suma.1.cabe.3\n  %18 = add i64 %l_presupuesto.promoted, -9\n  store i64 %18, ptr @l_presupuesto, align 4\n  %19 = icmp eq i64 %18, 0\n  br i1 %19, label %agotado.i.i, label %suma.1.cabe.4\n\nsuma.1.cabe.4:                                    ; preds = %l_gasta.exit.4\n  %20 = add i64 %l_presupuesto.promoted, -10\n  store i64 %20, ptr @l_presupuesto, align 4\n  %21 = icmp eq i64 %20, 0\n  br i1 %21, label %agotado.i, label %l_gasta.exit.5\n\nl_gasta.exit.5:                                   ; preds = %suma.1.cabe.4\n  %22 = add i64 %l_presupuesto.promoted, -11\n  store i64 %22, ptr @l_presupuesto, align 4\n  %23 = icmp eq i64 %22, 0\n  br i1 %23, label %agotado.i.i, label %suma.1.cabe.5\n\nsuma.1.cabe.5:                                    ; preds = %l_gasta.exit.5\n  %24 = add i64 %l_presupuesto.promoted, -12\n  store i64 %24, ptr @l_presupuesto, align 4\n  %25 = icmp eq i64 %24, 0\n  br i1 %25, label %agotado.i, label %l_gasta.exit.6\n\nl_gasta.exit.6:                                   ; preds = %suma.1.cabe.5\n  %26 = add i64 %l_presupuesto.promoted, -13\n  store i64 %26, ptr @l_presupuesto, align 4\n  %27 = icmp eq i64 %26, 0\n  br i1 %27, label %agotado.i.i, label %suma.1.cabe.6\n\nsuma.1.cabe.6:                                    ; preds = %l_gasta.exit.6\n  %28 = add i64 %l_presupuesto.promoted, -14\n  store i64 %28, ptr @l_presupuesto, align 4\n  %29 = icmp eq i64 %28, 0\n  br i1 %29, label %agotado.i, label %l_gasta.exit.7\n\nl_gasta.exit.7:                                   ; preds = %suma.1.cabe.6\n  %30 = add i64 %l_presupuesto.promoted, -15\n  store i64 %30, ptr @l_presupuesto, align 4\n  %31 = icmp eq i64 %30, 0\n  br i1 %31, label %agotado.i.i, label %suma.1.cabe.7\n\nsuma.1.cabe.7:                                    ; preds = %l_gasta.exit.7\n  %32 = add i64 %l_presupuesto.promoted, -16\n  store i64 %32, ptr @l_presupuesto, align 4\n  %33 = icmp eq i64 %32, 0\n  br i1 %33, label %agotado.i, label %l_gasta.exit.8\n\nl_gasta.exit.8:                                   ; preds = %suma.1.cabe.7\n  %34 = add i64 %l_presupuesto.promoted, -17\n  store i64 %34, ptr @l_presupuesto, align 4\n  %35 = icmp eq i64 %34, 0\n  br i1 %35, label %agotado.i.i, label %suma.1.cabe.8\n\nsuma.1.cabe.8:                                    ; preds = %l_gasta.exit.8\n  %36 = add i64 %l_presupuesto.promoted, -18\n  store i64 %36, ptr @l_presupuesto, align 4\n  %37 = icmp eq i64 %36, 0\n  br i1 %37, label %agotado.i, label %l_gasta.exit.9\n\nl_gasta.exit.9:                                   ; preds = %suma.1.cabe.8\n  %38 = add i64 %l_presupuesto.promoted, -19\n  store i64 %38, ptr @l_presupuesto, align 4\n  %39 = icmp eq i64 %38, 0\n  br i1 %39, label %agotado.i.i, label %suma.1.cabe.9\n\nsuma.1.cabe.9:                                    ; preds = %l_gasta.exit.9\n  %40 = add i64 %l_presupuesto.promoted, -20\n  store i64 %40, ptr @l_presupuesto, align 4\n  %41 = tail call ptr @l_texto_e(i64 385)\n  %42 = tail call ptr @l_une(ptr nonnull @t.0, ptr %41, i32 10, i32 35)\n  tail call void @l_escribe(ptr %42, i32 10, i32 5)\n  %43 = tail call ptr @l_texto_n(double 0x3FF6A09E667F3BCD)\n  %44 = tail call ptr @l_une(ptr nonnull @t.1, ptr %43, i32 11, i32 27)\n  tail call void @l_escribe(ptr %44, i32 11, i32 5)\n  %45 = tail call ptr @l_texto_e(i64 -3)\n  %46 = tail call ptr @l_une(ptr nonnull @t.2, ptr %45, i32 12, i32 25)\n  %47 = tail call ptr @l_une(ptr %46, ptr nonnull @t.3, i32 12, i32 42)\n  %48 = tail call ptr @l_texto_e(i64 1)\n  %49 = tail call ptr @l_une(ptr %47, ptr %48, i32 12, i32 59)\n  tail call void @l_escribe(ptr %49, i32 12, i32 5)\n  %50 = tail call ptr @l_texto_n(double 0x3FD3333333333334)\n  %51 = tail call ptr @l_une(ptr nonnull @t.4, ptr %50, i32 13, i32 28)\n  tail call void @l_escribe(ptr %51, i32 13, i32 5)\n  %52 = tail call ptr @l_texto_n(double 0x7FF0000000000000)\n  %53 = tail call ptr @l_une(ptr nonnull @t.5, ptr %52, i32 14, i32 28)\n  tail call void @l_escribe(ptr %53, i32 14, i32 5)\n  tail call void @l_escribe(ptr nonnull @l_cierto, i32 15, i32 5)\n  ret void\n}\n",
       "errores": ""
     },
     {

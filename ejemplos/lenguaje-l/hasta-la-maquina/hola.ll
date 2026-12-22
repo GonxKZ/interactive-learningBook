@@ -104,25 +104,25 @@ no_cabe:
 }
 
 ; Las funciones nativas, con la forma de cualquier otra, por si el programa las usa como valor.
-define internal void @n.escribe(ptr %entorno, ptr %texto) {
+define internal void @n.escribe(ptr %l.entorno, ptr %texto) {
   %1 = load i32, ptr @l_linea
   %2 = load i32, ptr @l_columna
   call void @l_escribe(ptr %texto, i32 %1, i32 %2)
   ret void
 }
-define internal double @n.raiz(ptr %entorno, double %x) {
+define internal double @n.raiz(ptr %l.entorno, double %x) {
   %1 = call double @llvm.sqrt.f64(double %x)
   ret double %1
 }
-define internal double @n.suelo(ptr %entorno, double %x) {
+define internal double @n.suelo(ptr %l.entorno, double %x) {
   %1 = call double @llvm.floor.f64(double %x)
   ret double %1
 }
-define internal double @n.num(ptr %entorno, i64 %n) {
+define internal double @n.num(ptr %l.entorno, i64 %n) {
   %1 = sitofp i64 %n to double
   ret double %1
 }
-define internal i64 @n.ent(ptr %entorno, double %x) {
+define internal i64 @n.ent(ptr %l.entorno, double %x) {
   %1 = load i32, ptr @l_linea
   %2 = load i32, ptr @l_columna
   %3 = call i64 @l_ent(double %x, i32 %1, i32 %2)
@@ -138,7 +138,7 @@ define internal i64 @n.ent(ptr %entorno, double %x) {
 @t.6 = private unnamed_addr constant { i64, [9 x i8] } { i64 9, [9 x i8] c"principal" }
 
 ; region: cuadrado
-define internal i64 @f.cuadrado(ptr %entorno, i64 %n.arg) {
+define internal i64 @f.cuadrado(ptr %l.entorno, i64 %n.arg) {
   %n = alloca i64
   store i64 %n.arg, ptr %n
   %1 = load i64, ptr %n
@@ -156,7 +156,7 @@ mul.1.no_cabe:
 ; endregion
 
 ; region: principal
-define internal void @f.principal(ptr %entorno) {
+define internal void @f.principal(ptr %l.entorno) {
   %suma = alloca i64
   %i.cuenta = alloca i64
   %i.limite = alloca i64

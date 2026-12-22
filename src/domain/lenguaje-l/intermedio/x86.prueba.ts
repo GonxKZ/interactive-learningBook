@@ -46,26 +46,45 @@ regla r(p: Particula, dt: Num) -> Particula { f(dt, 7); devuelve p con { vy: dt 
 describe('las glosas de x86-64', () => {
   it('dicen lo que hace cada instrucción', () => {
     expect(
-      [
-        'mov rax, rbx',
-        'mov [rbp - 8], rdi',
-        'mov rax, [rbx + 8]',
-        'jo .L1_p1_1_2',
-        'setnp cl',
-        'cmovs rax, rcx',
-      ].map(glosarX86),
+      ['mov rax, rbx', 'mov [rbp - 8], rdi', 'mov rax, [rbx + 8]', 'jo .L1_p1_1_2', 'cmovs rax, rcx'].map(
+        (texto) => glosarX86(['neg rax', texto, 'comisd xmm0, xmm1', 'setnp cl'])[1],
+      ),
     ).toMatchInlineSnapshot(`
       [
         "Copia \`rbx\` en \`rax\`.",
         "Guarda \`rdi\` en memoria.",
         "Trae el dato de memoria a \`rax\`.",
         "Salta a \`.L1_p1_1_2\` si la cuenta anterior no ha cabido en 64 bits.",
-        "Pone \`cl\` a 1 si ninguno de los dos es \`nan\`, y a 0 si no.",
         "Copia \`rcx\` en \`rax\` solo si el resultado ha sido negativo. No hay ningún salto.",
       ]
     `);
-    expect(() => glosarX86('hlt')).toThrow('No hay glosa para `hlt`.');
-    expect(() => glosarX86('jz .L1')).toThrow('No hay glosa');
+    expect(() => glosarX86(['hlt'])).toThrow('No hay glosa para `hlt`');
+    expect(() => glosarX86(['jb .L1'])).toThrow('No hay glosa para `jb .L1` con los indicadores de nada.');
+    expect(() => glosarX86(['neg rax', 'jb .L1'])).toThrow('con los indicadores de cuenta.');
+  });
+
+  it('dicen de una misma letra lo que quiere decir detrás de cada comparación', () => {
+    const detrasDe = (compara: string, ...siguen: readonly string[]): readonly string[] =>
+      glosarX86([compara, 'mov rax, rbx', ...siguen]).slice(2);
+    expect(detrasDe('comisd xmm0, xmm1', 'ja .L1', 'jbe .L2', 'setae al')).toEqual([
+      'Salta a `.L1` si el primero era mayor.',
+      'Salta a `.L2` si el primero era menor o igual, o alguno es `nan`.',
+      'Pone `al` a 1 si el primero era mayor o igual, y a 0 si no.',
+    ]);
+    expect(detrasDe('ucomisd xmm0, xmm1', 'jne .L1', 'jp .L1', 'setnp cl')).toEqual([
+      'Salta a `.L1` si eran distintos y ninguno es `nan`.',
+      'Salta a `.L1` si alguno de los dos es `nan`.',
+      'Pone `cl` a 1 si ninguno de los dos es `nan`, y a 0 si no.',
+    ]);
+    expect(detrasDe('cmp rax, rcx', 'jb .L1', 'cmovg rax, rcx', 'je .L2')).toEqual([
+      'Salta a `.L1` si el primero era menor, contándolos como números sin signo.',
+      'Copia `rcx` en `rax` solo si el primero era mayor. No hay ningún salto.',
+      'Salta a `.L2` si eran iguales.',
+    ]);
+    expect(detrasDe('test eax, eax', 'je .L1', 'jne .L2')).toEqual([
+      'Salta a `.L1` si era cero.',
+      'Salta a `.L2` si no era cero.',
+    ]);
   });
 });
 

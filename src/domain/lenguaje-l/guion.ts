@@ -135,6 +135,9 @@ export function citar(texto: string, tramo: Tramo): string {
   const letras = Array.from(trozoDe(texto, tramo).replace(/\s+/gu, ' '));
   if (letras.length <= LARGO) return letras.join('');
   // Con un acento grave dentro no se puede escribir como código, y se leería un paréntesis sin cerrar.
-  const [antesDelAcento = ''] = letras.slice(0, LARGO - 1).join('').split('`');
+  const [antesDelAcento = ''] = letras
+    .slice(0, LARGO - 1)
+    .join('')
+    .split('`');
   return `${antesDelAcento}…`;
 }

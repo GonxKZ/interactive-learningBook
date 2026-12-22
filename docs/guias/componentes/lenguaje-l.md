@@ -116,7 +116,7 @@ La primera columna es el byte y la segunda, la línea del programa.
 `emitirIr` traduce un programa comprobado y `escribirModuloDeIr` lo pone en texto. La función `doble` de antes queda así:
 
 ```llvm
-define internal i64 @f.doble(ptr %entorno, i64 %n.arg) {
+define internal i64 @f.doble(ptr %l.entorno, i64 %n.arg) {
   %n = alloca i64
   store i64 %n.arg, ptr %n
   %1 = load i64, ptr %n
@@ -143,6 +143,8 @@ Para que compile hay que poner delante `PRELUDIO_DE_IR` y enlazarlo con el anfit
 | `sin-huecos`, `con-phi` | Lo que hace `mem2reg` con los huecos de la pila |
 | `optimizado` | Lo que queda de `principal` con `-O2` |
 | `desborda`, `justo`, `agotado` | Los programas que fallan y los que están a punto |
+
+El anfitrión no devuelve la memoria hasta que acaba el programa. Uno que cree muchas estructuras o muchos textos dentro de un bucle puede llenar la que tiene y salir con el código 70, aunque el intérprete lo termine bien.
 
 Un capítulo los enseña como cualquier otra [evidencia](../evidencia.md). En los `.ll`, cada función es una región con su nombre, y las que no tienen nombre llevan delante el de la función en la que están: `contador-1`.
 
@@ -179,6 +181,10 @@ if (comprobado !== null) {
 | `repartir` | Da a cada valor un registro de los que haya, por coloreado o por barrido, y derrama lo que no cabe |
 | `generarX86` | Elige las instrucciones y escribe ensamblador de x86-64 para Linux |
 
+En el texto, los resultados intermedios se llaman `%0`, `%1` y así. En L un nombre no puede llevar `%`, de modo que no se confunden con una variable. Las de una función copiada dentro de otra llevan delante el nombre de la suya y el número de la copia: `doble.1.n.1`.
+
+`glosarX86` explica en una frase cada instrucción del ensamblador. Hay que darle las de un trozo entero, porque lo que hace un salto depende de la comparación que tenga delante.
+
 `ejecutarIr(programa)` es otra manera de ejecutar L. Las pruebas la usan después de cada transformación con programas al azar: el resultado tiene que ser el mismo, hasta la columna del fallo y la última unidad de presupuesto.
 
 En `PROGRAMAS_DE_EJEMPLO` hay tres programas pensados para enseñar algo: `PHI_DE_SOBRA` tiene el doble de phi en la forma mínima que en la podada, `IMPORTA_EL_ORDEN` sale peor con los mismos pases en otro orden, y `CON_HUECOS` obliga al barrido sin huecos a usar la pila cuando los otros dos métodos no la necesitan.
@@ -193,13 +199,13 @@ Para enseñar una misma función traducida de las dos maneras, `ejemplos/lenguaj
 
 ### Sus instrumentos
 
-Los cinco enseñan una función del programa. Si no se dice cuál en `funcion`, es `principal`, y si no la hay, la primera.
+Los cinco enseñan una función del programa. Si no se dice cuál en `funcion`, es `principal`, y si no la hay, la primera. Admiten programas de hasta 8000 letras. Con uno más largo, lo dicen en `errores` y no enseñan nada.
 
 | Instrumento | Motor | Qué más se elige | Qué se ve |
 | --- | --- | --- | --- |
 | `ins-construir-ssa-de-l` | `motorDeSsa` | `metodo` y `forma` | Los bloques, quién domina a quién, las fronteras, dónde cae cada phi y cómo se renombra cada variable |
 | `ins-marco-de-flujo-de-l` | `motorDeFlujo` | `analisis`, `estrategia`, `orden` y `enSsa` | Lo que se sabe al entrar y al salir de cada bloque, y cuántas veces se ha evaluado cada uno |
-| `ins-optimizador-de-l` | `motorDeOptimizador` | `pases` | Lo que quita y pone cada pase, y cuántas instrucciones se ejecutan antes y después |
+| `ins-optimizador-de-l` | `motorDeOptimizador` | `pases` | Lo que quita, pone y mueve cada pase, y cuántas instrucciones se ejecutan antes y después |
 | `ins-asignador-de-registros` | `motorDeRegistros` | `metodo`, `registros` y `pases` | Quién interfiere con quién, en qué orden se decide y qué acaba en la pila |
 | `ins-generador-x86-de-l` | `motorDeX86` | `pases` | Qué instrucciones de la representación intermedia cubre cada una de la máquina |
 

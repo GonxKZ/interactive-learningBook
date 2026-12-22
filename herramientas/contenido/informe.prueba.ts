@@ -64,6 +64,25 @@ Lo harán otros. No tienes que tocar nada:
     });
   });
 
+  it('un consejo se enseña con la forma de callarlo, y nunca cuenta como error', () => {
+    const consejo: Hallazgo = {
+      ...base,
+      clase: 'repasar',
+      que: '«puntero colgante» va sin enlazar y lo explica más adelante errores-de-memoria',
+      arreglo: '<T id="puntero-colgante" adelanto="…">puntero colgante</T>',
+    };
+    const conConsejo = { hallazgos: [consejo], sinEscribir: [] };
+    expect(informar(conConsejo, deUno('pilas'))).toEqual({
+      errores: 0,
+      texto: `Para que lo mires tú. No impide entregar:
+  contenido/v1/pilas.mdx:7  «puntero colgante» va sin enlazar y lo explica más adelante errores-de-memoria  <T id="puntero-colgante" adelanto="…">puntero colgante</T>
+  Si ahí no es el término, dilo en el capítulo: {/* sin enlazar: esas palabras */}
+
+✓ Ningún hilo suelto · 1 para mirar`,
+    });
+    expect(informar(conConsejo, { elegidos: null, publicar: true }).errores).toBe(0);
+  });
+
   it('si no tiene texto se dice, y no es un error', () => {
     expect(informar({ ...revision, hallazgos: [] }, deUno('tlb'))).toEqual({
       errores: 0,

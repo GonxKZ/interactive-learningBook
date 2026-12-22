@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { comprobar } from '../_pruebas/implementaciones.ts';
 import { escribirPiezas, revisarMotor } from '../_pruebas/revisar-motor.ts';
 import * as PROGRAMAS from '../programas.ts';
+import { bajar } from './bajar.ts';
 import { ESTRATEGIAS, ORDENES } from './flujo.ts';
 import { motorDeFlujo, NOMBRES_DE_ANALISIS } from './motor-de-flujo.ts';
-import { motorDeOptimizador } from './motor-de-optimizador.ts';
+import { motorDeOptimizador, type ConfiguracionDeOptimizador } from './motor-de-optimizador.ts';
 import { motorDeRegistros } from './motor-de-registros.ts';
 import { motorDeSsa, type ConfiguracionDeSsa } from './motor-de-ssa.ts';
 import { elegirFuncion } from './piezas-de-ir.ts';
@@ -126,6 +128,60 @@ describe('el motor del optimizador', () => {
     await expect(`${historia(relato)}\n${escribirPiezas(motorDeOptimizador, ultimo)}\n`).toMatchFileSnapshot(
       '../_pruebas/historias/optimizador.txt',
     );
+  });
+});
+
+describe('lo que cuenta el optimizador de cada pase', () => {
+  const contar = (fuente: string, pases: ConfiguracionDeOptimizador['pases']): readonly string[] =>
+    revisarMotor(motorDeOptimizador, { fuente, pases }).relato;
+  const RAIZ = `fn principal() {
+  var s = 0.0;
+  sea x = raiz(3.0);
+  para i en 0..10 { s = s + raiz(x * 2.0); }
+  escribe(texto(s));
+}`;
+
+  it('una cuenta que sale de un bucle se mueve de bloque', () => {
+    const relato = contar(RAIZ, ['copias', 'bucles']).join('\n');
+    expect(relato).toMatch(/`%\d+ = mul_n x\.1, 2\.0` pasa de `para\.1\.vuelta` a `entrada`\./u);
+    expect(relato).not.toContain('no ha cambiado nada');
+  });
+
+  it('un bloque que se junta con otro se nombra', () => {
+    const relato = contar('fn principal() { si cierto { escribe("a"); } escribe("b"); }', ['constantes']);
+    expect(relato.join('\n')).toMatch(/El bloque `si\.1\.\w+` se ha juntado con `entrada`\./u);
+    expect(relato.join('\n')).not.toContain('no ha encontrado nada');
+  });
+
+  it('y si no hay nada que hacer, lo dice', () => {
+    expect(contar('fn principal() { escribe("a"); }', ['bucles']).join('\n')).toContain(
+      'Este pase no ha encontrado nada que cambiar en la función.',
+    );
+  });
+});
+
+describe('los programas largos', () => {
+  const REPITE = (veces: number): string =>
+    `fn principal() { var x = 1; ${'si cierto{}'.repeat(veces)} escribe(texto(x)); }`;
+
+  it('el instrumento dice que no los admite, aunque estén bien', () => {
+    const { vista } = motorDeSsa.iniciar({ fuente: REPITE(800) });
+    expect(vista.errores.map(({ codigo, mensaje }) => [codigo, mensaje])).toEqual([
+      [
+        'largo-para-el-instrumento',
+        `El programa tiene ${REPITE(800).length} letras y este instrumento admite 8000.`,
+      ],
+    ]);
+    expect(motorDeSsa.iniciar({ fuente: REPITE(700) }).vista.errores).toEqual([]);
+  });
+
+  it('el método de Braun aguanta miles de `si` seguidos', () => {
+    const [funcion] = bajar(comprobar(REPITE(2200))).funciones.values();
+    if (funcion === undefined) throw new Error('No hay ninguna función');
+    const phis = construirSsaDeBraun(funcion).bloques.flatMap(({ instrucciones }) =>
+      instrucciones.filter(({ operacion }) => operacion === 'phi'),
+    );
+    expect(phis).toEqual([]);
   });
 });
 

@@ -11,8 +11,14 @@ import { inspect } from 'node:util';
 import { comprobar } from '../../src/domain/lenguaje-l/_pruebas/implementaciones.ts';
 import { programaDe } from '../../src/domain/lenguaje-l/_pruebas/programas-al-azar.ts';
 import type { ProgramaComprobado } from '../../src/domain/lenguaje-l/analisis.ts';
-import { PROGRAMAS, ejecutar, interpretar, moverParticulas } from '../../src/domain/lenguaje-l/index.ts';
-import { ANFITRION, azar, cintaDe, numerosDificiles } from './evidencia-de-llvm.ts';
+import {
+  PROGRAMAS,
+  ejecutar,
+  interpretar,
+  moverParticulas,
+  type Particula,
+} from '../../src/domain/lenguaje-l/index.ts';
+import { ANFITRION, azar, cintaDe, numerosDificiles, particulaDe } from './evidencia-de-llvm.ts';
 
 export interface Traduccion {
   /** El nombre del archivo, que le dice a Clang qué lleva dentro: `programa.ll` o `programa.s`. */
@@ -58,8 +64,7 @@ function esperado(comprobado: ProgramaComprobado): Salida {
   return { salida: conSalto(salida), error: `${aviso}gastado: ${gastado}\n` };
 }
 
-function esperadoConReglas(comprobado: ProgramaComprobado): Salida {
-  const particula = { id: 7n, x: 10, y: 1.5, vx: 2, vy: -3, edad: 0n };
+function esperadoConReglas(comprobado: ProgramaComprobado, particula: Particula): Salida {
   const cargado = interpretar(comprobado);
   const { salida, fallos, particulas } = moverParticulas(cargado, [particula], 0.1);
   const [{ id, x, y, vx, vy, edad } = particula] = particulas;
@@ -80,7 +85,11 @@ export function comparar({ evidencia, huella, maneras }: Comparacion): void {
   const carpeta = mkdtempSync(join(tmpdir(), 'l-compilado-'));
   const distintos: string[] = [];
 
-  const probar = (fuente: string, [nombre, traducir]: Comparacion['maneras'][number]): void => {
+  const probar = (
+    fuente: string,
+    [nombre, traducir]: Comparacion['maneras'][number],
+    particula: Particula,
+  ): void => {
     const comprobado = comprobar(fuente);
     const { archivo, texto, opciones } = traducir(comprobado);
     const ejecutable = join(carpeta, 'programa');
@@ -95,8 +104,15 @@ export function comparar({ evidencia, huella, maneras }: Comparacion): void {
     writeFileSync(join(carpeta, archivo), texto);
     compilar(...opciones, join(carpeta, archivo), join(carpeta, 'l_rt.o'), '-lm', '-o', ejecutable);
     mirar(orden(ejecutable, '--cuenta'), esperado(comprobado), 'principal');
-    if (fuente.includes('regla ') && interpretar(comprobado).inicio.fallo === null)
-      mirar(orden(ejecutable, '--reglas', '0.1', '7,10,1.5,2,-3,0'), esperadoConReglas(comprobado), 'reglas');
+    if (fuente.includes('regla ') && interpretar(comprobado).inicio.fallo === null) {
+      const { id, x, y, vx, vy, edad } = particula;
+      const escrita = [id, x, y, vx, vy, edad].join(',');
+      mirar(
+        orden(ejecutable, '--reglas', '0.1', escrita),
+        esperadoConReglas(comprobado, particula),
+        `reglas ${escrita}`,
+      );
+    }
   };
 
   try {
@@ -104,11 +120,14 @@ export function comparar({ evidencia, huella, maneras }: Comparacion): void {
     const enC = `${ANFITRION}/l_rt.c`;
     compilar('-std=c23', '-O2', '-Wconversion', '-c', enC, '-o', join(carpeta, 'l_rt.o'));
     const fijos = [...Object.values(PROGRAMAS), ...numerosDificiles()];
-    for (const fuente of fijos) for (const manera of maneras) probar(fuente, manera);
+    // 10,1 no cabe en 32 bits: así se ve si las reglas la reciben ya redondeada.
+    const primera = { id: 7n, x: 10.1, y: 1.5, vx: 2, vy: -3, edad: 0n };
+    for (const fuente of fijos) for (const manera of maneras) probar(fuente, manera, primera);
     const siguiente = azar(semilla);
     for (let hechos = 0; hechos < cuantos; hechos += 1) {
       const manera = maneras[hechos % maneras.length];
-      if (manera !== undefined) probar(programaDe(cintaDe(siguiente)), manera);
+      const programa = programaDe(cintaDe(siguiente));
+      if (manera !== undefined) probar(programa, manera, particulaDe(siguiente));
     }
     process.stdout.write(
       `${fijos.length} programas fijos y ${cuantos} al azar: ${distintos.length} distintos.\n`,

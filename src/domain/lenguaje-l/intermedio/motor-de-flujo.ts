@@ -150,6 +150,8 @@ function contarFlujo<Hecho>(
   modo: ModoDeResolver,
 ): readonly SucesoDeAnalisis[] {
   const guion: SucesoDeAnalisis[] = [];
+  /** Los bloques que ya se han mirado alguna vez. */
+  const vistos = new Set<number>();
   const adelante = analisis.direccion === 'adelante';
   const nombre = (bloque: number): string => codigo(nombreDeBloque(funcion, bloque));
   const { escribir, pasar, pasarFinal } = analisis;
@@ -216,9 +218,10 @@ function contarFlujo<Hecho>(
           pendientes,
           anuncio: `Terminar con ${nombre(bloque)}`,
           relato: cambia
-            ? `Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. ${siguen}`
-            : `Sale lo mismo que la última vez. ${modo.estrategia === 'vueltas' ? 'Sus vecinos no se enteran.' : siguen}`,
+            ? `${vistos.has(bloque) ? 'Ha salido algo distinto que la última vez' : 'No es lo que se suponía al empezar'}, y puede afectar a sus vecinos. ${siguen}`
+            : `Sale lo mismo que ${vistos.has(bloque) ? 'la última vez' : 'se suponía al empezar'}. ${modo.estrategia === 'vueltas' ? 'Sus vecinos no se enteran.' : siguen}`,
         });
+        vistos.add(bloque);
         break;
       }
       case 'estable':

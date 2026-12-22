@@ -7,7 +7,7 @@ import { motorDeGuion, numeroDe, pieza, type MotorDeGuion } from '../guion.ts';
 import { numeroEscrito } from '../../texto/numeros.ts';
 import { examinarError, idsDeErrores } from '../piezas-de-error.ts';
 import { ejecutarIr } from './ejecutar-ir.ts';
-import { type FuncionIr, type Operacion, type ProgramaIr } from './ir.ts';
+import { escribirFuncionIr, type FuncionIr, type Operacion, type ProgramaIr } from './ir.ts';
 import { enSsa, loQueCambia, optimizar, type NombreDePase } from './pases.ts';
 import {
   elegirFuncion,
@@ -76,6 +76,10 @@ export interface EtapaDeOptimizador {
 export type SucesoDeOptimizador = { readonly anuncio: string; readonly relato: string } & (
   | { readonly tipo: 'empieza'; readonly pase: NombreDePase }
   | { readonly tipo: 'quita' | 'pone'; readonly texto: string }
+  /** Una instrucción que sigue igual y ha cambiado de bloque. */
+  | { readonly tipo: 'mueve'; readonly texto: string; readonly de: string; readonly a: string }
+  /** Un bloque nuevo, o uno que ya no está. */
+  | { readonly tipo: 'bloque'; readonly nombre: string; readonly esta: boolean }
   /** El programa se ejecuta otra vez y se compara. */
   | { readonly tipo: 'acaba'; readonly etapa: EtapaDeOptimizador; readonly igual: boolean }
 );
@@ -88,6 +92,8 @@ export interface VistaDeOptimizador {
     readonly pase: NombreDePase;
     readonly quita: readonly string[];
     readonly pone: readonly string[];
+    readonly mueve: readonly { readonly texto: string; readonly de: string; readonly a: string }[];
+    readonly bloques: readonly { readonly nombre: string; readonly esta: boolean }[];
   } | null;
   /** Si después de todos los pases el programa sigue escribiendo, fallando y gastando lo mismo. */
   readonly igual: boolean;
@@ -133,9 +139,8 @@ function contarPase(
   pase: NombreDePase,
 ): readonly SucesoDeOptimizador[] {
   const { titulo, hace } = FICHAS_DE_PASES[pase];
-  const { quita, pone } = loQueCambia(antes.funcion, despues.funcion);
+  const { quita, pone, mueve, aparece, desaparece, iguales } = loQueCambia(antes.funcion, despues.funcion);
   const igual = mismoResultado(antes.resultado, despues.resultado);
-  const nada = quita.length === 0 && pone.length === 0;
   const enOtras = `En esta función no ha cambiado nada, pero sí en otras: al ejecutar el programa se hacen ${numeroEscrito(despues.ejecutadas)} instrucciones y antes eran ${numeroEscrito(antes.ejecutadas)}.`;
   const deNada =
     antes.ejecutadas === despues.ejecutadas
@@ -156,12 +161,37 @@ function contarPase(
       anuncio: `Poner ${codigo(texto)}`,
       relato: `Ahora está ${codigo(texto)}.`,
     })),
+    ...mueve.map(({ texto, de, a }): SucesoDeOptimizador => ({
+      tipo: 'mueve',
+      texto,
+      de,
+      a,
+      anuncio: `Mover ${codigo(texto)}`,
+      relato: `${codigo(texto)} pasa de ${codigo(de)} a ${codigo(a)}.`,
+    })),
+    ...aparece.map((nombre): SucesoDeOptimizador => ({
+      tipo: 'bloque',
+      nombre,
+      esta: true,
+      anuncio: `Añadir ${codigo(nombre)}`,
+      relato: `Hay un bloque nuevo, ${codigo(nombre)}.`,
+    })),
+    ...desaparece.map(({ bloque, con }): SucesoDeOptimizador => ({
+      tipo: 'bloque',
+      nombre: bloque,
+      esta: false,
+      anuncio: `Quitar ${codigo(bloque)}`,
+      relato:
+        con === null
+          ? `Ya no está el bloque ${codigo(bloque)}.`
+          : `El bloque ${codigo(bloque)} se ha juntado con ${codigo(con)}.`,
+    })),
     {
       tipo: 'acaba',
       etapa: despues,
       igual,
       anuncio: 'Ejecutar el programa y comparar',
-      relato: `${nada ? deNada : cuenta} ${
+      relato: `${iguales ? deNada : cuenta} ${
         igual
           ? 'Escribe, falla y gasta lo mismo que antes.'
           : 'El programa ya no hace lo mismo que antes, así que el pase está mal.'
@@ -174,11 +204,21 @@ function aplicar(vista: VistaDeOptimizador, suceso: SucesoDeOptimizador): VistaD
   const { enMarcha, etapas } = vista;
   switch (suceso.tipo) {
     case 'empieza':
-      return { ...vista, enMarcha: { pase: suceso.pase, quita: [], pone: [] } };
+      return { ...vista, enMarcha: { pase: suceso.pase, quita: [], pone: [], mueve: [], bloques: [] } };
     case 'quita':
     case 'pone':
       if (enMarcha === null) return vista;
       return { ...vista, enMarcha: { ...enMarcha, [suceso.tipo]: [...enMarcha[suceso.tipo], suceso.texto] } };
+    case 'mueve': {
+      if (enMarcha === null) return vista;
+      const { texto, de, a } = suceso;
+      return { ...vista, enMarcha: { ...enMarcha, mueve: [...enMarcha.mueve, { texto, de, a }] } };
+    }
+    case 'bloque': {
+      if (enMarcha === null) return vista;
+      const { nombre, esta } = suceso;
+      return { ...vista, enMarcha: { ...enMarcha, bloques: [...enMarcha.bloques, { nombre, esta }] } };
+    }
     case 'acaba':
       return {
         ...vista,
@@ -225,6 +265,27 @@ function examinar(vista: VistaDeOptimizador, id: IdPieza): PiezaViva | null {
 
 const INVARIANTES: readonly Invariante<VistaDeOptimizador>[] = [
   { nombre: 'ningún pase cambia lo que hace el programa', seCumple: ({ igual }) => igual },
+  {
+    nombre: 'cada etapa cuenta las instrucciones que tiene su función',
+    seCumple: ({ etapas }) => etapas.every(({ funcion, escritas }) => escritas === cuantasEscritas(funcion)),
+  },
+  {
+    nombre: 'lo que un pase quita o mueve estaba antes de empezarlo',
+    seCumple: ({ etapas, enMarcha }) => {
+      const ultima = etapas.at(-1);
+      if (enMarcha === null || ultima === undefined) return true;
+      const antes = new Set(
+        escribirFuncionIr(ultima.funcion)
+          .split('\n')
+          .map((linea) => linea.trim()),
+      );
+      const { quita, mueve } = enMarcha;
+      return (
+        quita.every((texto) => antes.has(texto)) &&
+        mueve.every(({ texto, de, a }) => antes.has(texto) && de !== a)
+      );
+    },
+  },
 ];
 
 export const motorDeOptimizador: MotorDeGuion<

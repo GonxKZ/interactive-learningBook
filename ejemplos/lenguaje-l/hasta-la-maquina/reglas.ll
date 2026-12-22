@@ -104,25 +104,25 @@ no_cabe:
 }
 
 ; Las funciones nativas, con la forma de cualquier otra, por si el programa las usa como valor.
-define internal void @n.escribe(ptr %entorno, ptr %texto) {
+define internal void @n.escribe(ptr %l.entorno, ptr %texto) {
   %1 = load i32, ptr @l_linea
   %2 = load i32, ptr @l_columna
   call void @l_escribe(ptr %texto, i32 %1, i32 %2)
   ret void
 }
-define internal double @n.raiz(ptr %entorno, double %x) {
+define internal double @n.raiz(ptr %l.entorno, double %x) {
   %1 = call double @llvm.sqrt.f64(double %x)
   ret double %1
 }
-define internal double @n.suelo(ptr %entorno, double %x) {
+define internal double @n.suelo(ptr %l.entorno, double %x) {
   %1 = call double @llvm.floor.f64(double %x)
   ret double %1
 }
-define internal double @n.num(ptr %entorno, i64 %n) {
+define internal double @n.num(ptr %l.entorno, i64 %n) {
   %1 = sitofp i64 %n to double
   ret double %1
 }
-define internal i64 @n.ent(ptr %entorno, double %x) {
+define internal i64 @n.ent(ptr %l.entorno, double %x) {
   %1 = load i32, ptr @l_linea
   %2 = load i32, ptr @l_columna
   %3 = call i64 @l_ent(double %x, i32 %1, i32 %2)
@@ -153,7 +153,7 @@ define internal void @g.REBOTE.calcula() {
 ; endregion
 
 ; region: gravedad
-define internal ptr @f.gravedad(ptr %entorno, ptr %p.arg, double %dt.arg) {
+define internal ptr @f.gravedad(ptr %l.entorno, ptr %p.arg, double %dt.arg) {
   %p = alloca ptr
   %dt = alloca double
   store ptr %p.arg, ptr %p
@@ -175,7 +175,7 @@ define internal ptr @f.gravedad(ptr %entorno, ptr %p.arg, double %dt.arg) {
 ; endregion
 
 ; region: mueve
-define internal ptr @f.mueve(ptr %entorno, ptr %p.arg, double %dt.arg) {
+define internal ptr @f.mueve(ptr %l.entorno, ptr %p.arg, double %dt.arg) {
   %p = alloca ptr
   %dt = alloca double
   store ptr %p.arg, ptr %p
@@ -223,7 +223,7 @@ suma.1.no_cabe:
 ; endregion
 
 ; region: suelo
-define internal ptr @f.suelo(ptr %entorno, ptr %p.arg, double %dt.arg) {
+define internal ptr @f.suelo(ptr %l.entorno, ptr %p.arg, double %dt.arg) {
   %p = alloca ptr
   %dt = alloca double
   store ptr %p.arg, ptr %p

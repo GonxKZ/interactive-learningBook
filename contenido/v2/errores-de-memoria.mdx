@@ -173,7 +173,7 @@ Con «Eva» escribe `7 puntos`. Con «Luz», que no está en el equipo, muere.
 
 <Salida ejemplo="errores-de-memoria/nulo" paso="luz" />
 
-Un puntero nulo no lleva a ningún sitio, y <Epi c="norma">usarlo para llegar a la memoria es comportamiento indefinido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.4.2, párr. 4" />. Aquí muere en el acto. <Epi c="implementacion">`nullptr` se guarda como la dirección 0, y Linux no deja que un programa corriente tenga nada por debajo de la 65 536</Epi>, así que el procesador no encuentra memoria y el sistema operativo para el programa. GDB dice qué dirección se quería leer.
+Un puntero nulo no lleva a ningún sitio, y <Epi c="norma">usarlo para llegar a la memoria es comportamiento indefinido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.4.2, párr. 4" />. Aquí muere en el acto. <Epi c="implementacion">`nullptr` se guarda como la dirección 0, y Linux no deja que un programa corriente tenga nada por debajo de la 65 536</Epi>, así que el procesador no encuentra memoria y el sistema operativo para el programa. GDB dice qué dirección se quería leer.
 
 <Salida ejemplo="errores-de-memoria/nulo" paso="direccion" />
 
@@ -535,7 +535,7 @@ Los programas de este capítulo tienen veinte o treinta líneas, y un compilador
 - `sin-valor.c` pide lo justo e imprime un número que no ha escrito.
 - Cuatro se equivocan con `free`. A `no-liberar.c` se le olvida, `antes-de-tiempo.c` lo llama cuando todavía le queda una lectura, `dos-veces.c` lo repite y `lo-que-no-toca.c` le da la dirección del segundo byte de su bloque.
 
-Pedir de menos tiene una variante que no se ve leyendo el código. En `malloc(n * sizeof(int))`, si `n` vale 4 611 686 018 427 387 905, el producto no cabe en 64 bits, da la vuelta y se piden 4 bytes. `calloc` comprueba esa cuenta por ti (<C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C>).
+Pedir de menos tiene una variante que no se ve leyendo el código. En `malloc(n * sizeof(int))`, si `n` vale 4 611 686 018 427 387 905, el producto no cabe en 64 bits, da la vuelta y se piden 4 bytes. `calloc` comprueba esa cuenta por ti (<C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C>).
 
 La selección sale de OSTEP, un libro de sistemas operativos, que cuenta que el compilador no se queja de ninguno <F id="03-libro-2023-ostep-14-vm-api" en="págs. 4 a 7" />. Eso se puede comprobar.
 

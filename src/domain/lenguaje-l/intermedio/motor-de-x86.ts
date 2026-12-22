@@ -4,6 +4,7 @@ import type { Invariante, PiezaViva, RelacionViva } from '../../laboratorios/nuc
 import { codigo, type ErrorDeL } from '../errores.ts';
 import { motorDeGuion, numeroDe, pieza, type MotorDeGuion } from '../guion.ts';
 import { examinarError, idsDeErrores } from '../piezas-de-error.ts';
+import { en } from '../tablas.ts';
 import { glosarX86 } from './glosas-x86.ts';
 import {
   escribirFinal,
@@ -13,6 +14,7 @@ import {
   usaSusRegistros,
   type FuncionIr,
   type Instruccion,
+  type Operando,
 } from './ir.ts';
 import { enSsa, optimizar, type NombreDePase } from './pases.ts';
 import {
@@ -23,7 +25,7 @@ import {
   idDeInstruccion,
   type ConfiguracionDeIr,
 } from './piezas-de-ir.ts';
-import { cuentasDe } from './seleccion.ts';
+import { seLee } from './seleccion.ts';
 import { quitarPhis } from './sin-ssa.ts';
 import { generarX86, nombreDeFisico, type FuncionX86, type InstruccionX86 } from './x86.ts';
 
@@ -31,6 +33,11 @@ export interface ConfiguracionDeX86 extends ConfiguracionDeIr {
   /** Los pases que se aplican antes de traducir. */
   readonly pases?: readonly NombreDePase[];
 }
+
+/** Lo que se gana metiendo una cuenta dentro de otra. */
+export type Ahorro = 'una-instruccion' | 'guardar-el-resultado' | 'el-no';
+const ahorroDe = ({ operacion }: Instruccion): Ahorro =>
+  operacion === 'NO' ? 'el-no' : seLee(operacion) ? 'una-instruccion' : 'guardar-el-resultado';
 
 export type SucesoDeX86 = { readonly anuncio: string; readonly relato: string } &
   /** Una cuenta que hará la misma instrucción que la usa. `por` es `null` si es la última línea del bloque. */
@@ -40,6 +47,7 @@ export type SucesoDeX86 = { readonly anuncio: string; readonly relato: string } 
         readonly cuenta: number;
         readonly por: number | null;
         readonly bloque: number;
+        readonly ahorro: Ahorro;
       }
     | {
         readonly tipo: 'reparte';
@@ -57,6 +65,7 @@ export interface VistaDeX86 {
     readonly cuenta: number;
     readonly por: number | null;
     readonly bloque: number;
+    readonly ahorro: Ahorro;
   }[];
   readonly asignados: readonly { readonly registro: number; readonly fisico: string }[];
   readonly bloques: readonly {
@@ -78,21 +87,35 @@ function contarLlevadas(funcion: FuncionIr, conCuentas: FuncionIr): readonly Suc
     return codigo(original === undefined ? '' : escribirInstruccion(funcion, original));
   };
   return conCuentas.bloques.flatMap(({ id: bloque, instrucciones, final }) => {
-    const contar = (cuentas: readonly Instruccion[], por: number | null): readonly SucesoDeX86[] => {
-      const suelto = funcion.bloques.find((uno) => uno.id === bloque)?.final ?? final;
+    const suelto = funcion.bloques.find((uno) => uno.id === bloque)?.final ?? final;
+    const contar = (operandos: readonly Operando[], por: number | null): readonly SucesoDeX86[] => {
       const quien = por === null ? codigo(escribirFinal(funcion, suelto)) : escribir(por);
-      return cuentas.map(({ id }) => ({
-        tipo: 'lleva',
-        cuenta: id,
-        por,
-        bloque,
-        anuncio: `Ver qué cabe en ${quien}`,
-        relato: `${escribir(id)} cabe dentro de ${quien}. Una sola instrucción de la máquina hará las dos cosas.`,
-      }));
+      return operandos.flatMap((operando): readonly SucesoDeX86[] => {
+        if (operando.clase !== 'cuenta') return [];
+        const { cuenta } = operando;
+        const ahorro = ahorroDe(cuenta);
+        const gana = {
+          'una-instruccion': 'Una sola instrucción de la máquina hará las dos cosas.',
+          'guardar-el-resultado': `${por === null ? 'El salto' : 'El `no`'} mirará lo que deja la comparación en los indicadores. No hace falta guardar antes un \`cierto\` o un \`falso\`.`,
+          'el-no': `No hace falta ninguna instrucción: ${por === null ? 'se salta' : 'se mira'} al revés.`,
+        }[ahorro];
+        return [
+          {
+            tipo: 'lleva',
+            cuenta: cuenta.id,
+            por,
+            bloque,
+            ahorro,
+            anuncio: `Ver qué cabe en ${quien}`,
+            relato: `${escribir(cuenta.id)} cabe dentro de ${quien}. ${gana}`,
+          },
+          ...contar(cuenta.operandos, cuenta.id),
+        ];
+      });
     };
     return [
-      ...instrucciones.flatMap(({ id, operandos }) => contar(cuentasDe(operandos), id)),
-      ...contar(cuentasDe(operandosDeFinal(final)), null),
+      ...instrucciones.flatMap(({ id, operandos }) => contar(operandos, id)),
+      ...contar(operandosDeFinal(final), null),
     ];
   });
 }
@@ -125,8 +148,8 @@ function contarGeneracion(funcion: FuncionIr, generada: FuncionX86): readonly Su
         anuncio: `Empezar ${codigo(etiqueta)}`,
         relato: `Empieza ${codigo(etiqueta)}.`,
       },
-      ...instrucciones.map((instruccion): SucesoDeX86 => {
-        const glosa = glosarX86(instruccion.texto);
+      ...glosarX86(instrucciones.map(({ texto }) => texto)).map((glosa, lugar): SucesoDeX86 => {
+        const instruccion = en(instrucciones, lugar);
         const texto = codigo(instruccion.texto);
         return {
           tipo: 'escribe',
@@ -144,8 +167,8 @@ function aplicar(vista: VistaDeX86, suceso: SucesoDeX86): VistaDeX86 {
   const { llevadas, bloques, escritas } = vista;
   switch (suceso.tipo) {
     case 'lleva': {
-      const { cuenta, por, bloque } = suceso;
-      return { ...vista, llevadas: [...llevadas, { cuenta, por, bloque }] };
+      const { cuenta, por, bloque, ahorro } = suceso;
+      return { ...vista, llevadas: [...llevadas, { cuenta, por, bloque, ahorro }] };
     }
     case 'reparte':
       return { ...vista, asignados: suceso.asignados };
@@ -193,7 +216,16 @@ function examinar(vista: VistaDeX86, id: IdPieza): PiezaViva | null {
       relaciones:
         bloque === null
           ? []
-          : [{ tipo: 'traduce', hacia: idDeBloque(bloque), explicacion: 'Hace lo mismo que ese bloque.' }],
+          : [
+              {
+                tipo: 'traduce',
+                hacia: idDeBloque(bloque),
+                explicacion:
+                  bloques.filter((otro) => otro.bloque === bloque).length === 1
+                    ? 'Hace lo mismo que ese bloque.'
+                    : 'Hace una parte de ese bloque.',
+              },
+            ],
     });
   }
   const deEscrita = numeroDe(id, 'x86');
@@ -236,7 +268,11 @@ function examinar(vista: VistaDeX86, id: IdPieza): PiezaViva | null {
       const fisico = asignados.find(({ registro }) => registro === suya?.destino)?.fisico;
       if (llevada !== undefined) {
         const hacia = llevada.por === null ? idDeFinal(llevada.bloque) : idDeInstruccion(llevada.por);
-        const explicacion = 'La hará la misma instrucción de la máquina.';
+        const explicacion = {
+          'una-instruccion': 'La hará la misma instrucción de la máquina.',
+          'guardar-el-resultado': 'Ahí se mira lo que deja en los indicadores.',
+          'el-no': 'No necesita ninguna instrucción: ahí se mira al revés.',
+        }[llevada.ahorro];
         return { relaciones: [{ tipo: 'alimenta', hacia, explicacion }] };
       }
       if (fisico === undefined || suya?.destino === null || suya === undefined) return {};

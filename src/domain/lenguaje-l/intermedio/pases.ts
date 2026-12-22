@@ -3,13 +3,15 @@
  * igual, falla igual y en el mismo sitio, y gasta el mismo presupuesto.
  */
 import { buscar, en } from '../tablas.ts';
-import { mostrarValor } from '../valores.ts';
 import { constantes } from './analisis-de-flujo.ts';
 import { calcularDominancia, domina, postordenInverso } from './dominancia.ts';
 import { resolverFlujo } from './flujo.ts';
 import {
+  claveDeCuenta,
   constante,
   daSiempreLoMismo,
+  escribirFinal,
+  escribirFuncionIr,
   escribirInstruccion,
   operandosDeFinal,
   predecesoresDe,
@@ -126,13 +128,6 @@ export function propagarCopias(funcion: FuncionIr): FuncionIr {
 
 // Cuentas repetidas
 
-/** Distinta para dos operandos distintos. Un texto va entero: al enseñarlo se corta, y dos podrían parecer el mismo. */
-function claveDeOperando(operando: Operando): string {
-  if (operando.clase !== 'constante') return JSON.stringify(operando);
-  const { valor } = operando;
-  return typeof valor === 'string' ? JSON.stringify(valor) : `=${typeof valor} ${mostrarValor(valor)}`;
-}
-
 /** Una cuenta que ya se ha hecho en un bloque por el que se pasa siempre no se vuelve a hacer. */
 export function reutilizarCuentas(funcion: FuncionIr): FuncionIr {
   const dominancia = calcularDominancia(funcion.bloques);
@@ -144,11 +139,9 @@ export function reutilizarCuentas(funcion: FuncionIr): FuncionIr {
     operando.clase === 'registro' ? (cambios.get(operando.registro) ?? operando) : operando;
   for (const id of dominancia.orden) {
     for (const instruccion of buscar(porId, id).instrucciones) {
-      const { operacion, destino, datos } = instruccion;
+      const { operacion, destino } = instruccion;
       if (destino === null || !daSiempreLoMismo(operacion)) continue;
-      const operandos = instruccion.operandos.map(cambiar);
-      const claves = operandos.map(claveDeOperando);
-      const huella = [operacion, ...datos, ...claves].join(' ');
+      const huella = claveDeCuenta({ ...instruccion, operandos: instruccion.operandos.map(cambiar) });
       const iguales = hechas.get(huella) ?? [];
       const otra = iguales.find(({ bloque }) => domina(dominancia, bloque, id));
       if (otra === undefined) hechas.set(huella, [...iguales, { bloque: id, destino }]);
@@ -367,8 +360,15 @@ function copiarEn(funcion: FuncionIr, bloque: Bloque, llamada: Instruccion, otra
   const primerBloque = 1 + Math.max(...funcion.bloques.map(({ id }) => id));
   const primerId = siguienteId(funcion);
   const resto = primerBloque + 1 + Math.max(...otra.bloques.map(({ id }) => id));
-  const veces = funcion.bloques.filter(({ nombre }) => nombre.startsWith(`${otra.nombre}.`)).length;
-  const nombre = (parte: string): string => `${otra.nombre}.${veces + 1}.${parte}`;
+  // Cada copia lleva su número, para que sus bloques y sus variables no se llamen como los de otra.
+  const nombrados = [...funcion.bloques, ...funcion.registros].flatMap(({ nombre: suyo }) =>
+    suyo.startsWith(`${otra.nombre}.`) ? [Number.parseInt(suyo.slice(otra.nombre.length + 1), 10)] : [],
+  );
+  const copia = 1 + Math.max(0, ...nombrados);
+  const nombre = (parte: string): string => `${otra.nombre}.${copia}.${parte}`;
+  const suyos = otra.registros.map((registro) =>
+    registro.nombre === '' ? registro : { ...registro, nombre: nombre(registro.nombre) },
+  );
 
   const pasados = new Map(otra.parametros.map((parametro, i) => [parametro, en(llamada.operandos, i)]));
   const traducir = (operando: Operando): Operando => {
@@ -446,7 +446,7 @@ function copiarEn(funcion: FuncionIr, bloque: Bloque, llamada: Instruccion, otra
       : partido;
     return uno.id === bloque.id ? [llegado, ...copiados, despues] : [llegado];
   });
-  return { ...funcion, registros: [...funcion.registros, ...otra.registros], bloques };
+  return { ...funcion, registros: [...funcion.registros, ...suyos], bloques };
 }
 
 // Cuentas sencillas
@@ -561,18 +561,81 @@ export const optimizar = (programa: ProgramaIr, pases: readonly NombreDePase[]):
     programa,
   );
 
-/** Las instrucciones de una función que no están en la otra, escritas. */
-export function loQueCambia(antes: FuncionIr, despues: FuncionIr): { quita: string[]; pone: string[] } {
-  const escribir = (funcion: FuncionIr): Map<number, string> =>
-    new Map(
-      funcion.bloques.flatMap(({ instrucciones }) =>
-        instrucciones.map(
-          (instruccion) => [instruccion.id, escribirInstruccion(funcion, instruccion)] as const,
+/** Lo que hay que contar de una función para ver qué le ha hecho un pase. */
+export interface Diferencias {
+  /** Instrucciones y últimas líneas, escritas. */
+  readonly quita: readonly string[];
+  readonly pone: readonly string[];
+  /** Instrucciones que siguen igual en otro bloque que ya estaba o que es nuevo. */
+  readonly mueve: readonly { readonly texto: string; readonly de: string; readonly a: string }[];
+  /** Bloques que ya no están. `con` es el bloque al que han ido sus instrucciones, si alguna queda. */
+  readonly desaparece: readonly { readonly bloque: string; readonly con: string | null }[];
+  readonly aparece: readonly string[];
+  /** Si no ha cambiado nada de nada. */
+  readonly iguales: boolean;
+}
+
+interface Linea {
+  readonly texto: string;
+  readonly bloque: Bloque;
+}
+
+/** Cada instrucción por su número, y la última línea de cada bloque por el del bloque. */
+function lineasDe(funcion: FuncionIr): {
+  readonly instrucciones: ReadonlyMap<number, Linea>;
+  readonly finales: ReadonlyMap<number, Linea>;
+} {
+  const { bloques } = funcion;
+  return {
+    instrucciones: new Map(
+      bloques.flatMap((bloque) =>
+        bloque.instrucciones.map(
+          (una) => [una.id, { texto: escribirInstruccion(funcion, una), bloque }] as const,
         ),
       ),
-    );
-  const [viejas, nuevas] = [escribir(antes), escribir(despues)];
-  const quita = Array.from(viejas).filter(([id, texto]) => nuevas.get(id) !== texto);
-  const pone = Array.from(nuevas).filter(([id, texto]) => viejas.get(id) !== texto);
-  return { quita: quita.map(([, texto]) => texto), pone: pone.map(([, texto]) => texto) };
+    ),
+    finales: new Map(
+      bloques.map((bloque) => [bloque.id, { texto: escribirFinal(funcion, bloque.final), bloque }]),
+    ),
+  };
+}
+
+export function loQueCambia(antes: FuncionIr, despues: FuncionIr): Diferencias {
+  const [viejas, nuevas] = [lineasDe(antes), lineasDe(despues)];
+  const textosDe = (unas: ReadonlyMap<number, Linea>, otras: ReadonlyMap<number, Linea>): readonly string[] =>
+    Array.from(unas).flatMap(([id, { texto }]) => (otras.get(id)?.texto === texto ? [] : [texto]));
+  // De un bloque que desaparece o que es nuevo ya se habla aparte: su última línea no se cuenta suelta.
+  const comunes = (
+    unos: ReadonlyMap<number, Linea>,
+    otros: ReadonlyMap<number, Linea>,
+  ): ReadonlyMap<number, Linea> => new Map(Array.from(unos).filter(([id]) => otros.has(id)));
+  const [finalesViejos, finalesNuevos] = [
+    comunes(viejas.finales, nuevas.finales),
+    comunes(nuevas.finales, viejas.finales),
+  ];
+  const mudanzas = Array.from(viejas.instrucciones).flatMap(([id, { texto, bloque }]) => {
+    const ahora = nuevas.instrucciones.get(id);
+    return ahora === undefined || ahora.bloque.id === bloque.id ? [] : [{ texto, de: bloque, a: ahora }];
+  });
+  return {
+    quita: [
+      ...textosDe(viejas.instrucciones, nuevas.instrucciones),
+      ...textosDe(finalesViejos, finalesNuevos),
+    ],
+    pone: [
+      ...textosDe(nuevas.instrucciones, viejas.instrucciones),
+      ...textosDe(finalesNuevos, finalesViejos),
+    ],
+    mueve: mudanzas
+      .filter(({ de, a, texto }) => nuevas.finales.has(de.id) && a.texto === texto)
+      .map(({ texto, de, a }) => ({ texto, de: de.nombre, a: a.bloque.nombre })),
+    desaparece: antes.bloques
+      .filter(({ id }) => !nuevas.finales.has(id))
+      .map(({ id, nombre }) => ({
+        bloque: nombre,
+        con: mudanzas.find(({ de }) => de.id === id)?.a.bloque.nombre ?? null,
+      })),
+    aparece: despues.bloques.filter(({ id }) => !viejas.finales.has(id)).map(({ nombre }) => nombre),
+    iguales: escribirFuncionIr(antes) === escribirFuncionIr(despues),
+  };
 }

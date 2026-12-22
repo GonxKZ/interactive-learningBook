@@ -34,7 +34,7 @@ div.1.no_cabe:
   unreachable
 }
 
-define internal i64 @f.DOBLE.1(ptr %entorno, i64 %n.arg) {
+define internal i64 @f.DOBLE.1(ptr %l.entorno, i64 %n.arg) {
   %n = alloca i64
   store i64 %n.arg, ptr %n
   %1 = load i64, ptr %n
@@ -50,7 +50,7 @@ suma.1.no_cabe:
   unreachable
 }
 
-define internal i64 @f.cuentas(ptr %entorno, i64 %a.arg, i64 %b.arg) {
+define internal i64 @f.cuentas(ptr %l.entorno, i64 %a.arg, i64 %b.arg) {
   %a = alloca i64
   %b = alloca i64
   %r = alloca i64
@@ -143,7 +143,7 @@ resta.2.no_cabe:
   unreachable
 }
 
-define internal double @f.reales(ptr %entorno, double %x.arg, double %y.arg) {
+define internal double @f.reales(ptr %l.entorno, double %x.arg, double %y.arg) {
   %x = alloca double
   %y = alloca double
   %a = alloca double
@@ -175,7 +175,7 @@ define internal double @f.reales(ptr %entorno, double %x.arg, double %y.arg) {
   ret double %22
 }
 
-define internal ptr @f.textos(ptr %entorno, ptr %t.arg, i1 %b.arg, double %x.arg, i64 %n.arg) {
+define internal ptr @f.textos(ptr %l.entorno, ptr %t.arg, i1 %b.arg, double %x.arg, i64 %n.arg) {
   %t = alloca ptr
   %b = alloca i8
   %x = alloca double
@@ -215,7 +215,7 @@ si.1.fin:
   ret ptr %19
 }
 
-define internal i1 @f.ordenes(ptr %entorno, i64 %a.arg, double %x.arg, i1 %b.arg) {
+define internal i1 @f.ordenes(ptr %l.entorno, i64 %a.arg, double %x.arg, i1 %b.arg) {
   %a = alloca i64
   %x = alloca double
   %b = alloca i8
@@ -320,7 +320,7 @@ y.6.fin:
   ret i1 %47
 }
 
-define internal void @f.ramas_vacias(ptr %entorno) {
+define internal void @f.ramas_vacias(ptr %l.entorno) {
   br i1 true, label %si.1.cierto, label %si.1.falso
 si.1.cierto:
   br label %si.1.fin
@@ -330,7 +330,7 @@ si.1.fin:
   ret void
 }
 
-define internal i64 @f.ramas(ptr %entorno, i64 %a.arg) {
+define internal i64 @f.ramas(ptr %l.entorno, i64 %a.arg) {
   %a = alloca i64
   store i64 %a.arg, ptr %a
   %1 = load i64, ptr %a
@@ -361,7 +361,7 @@ si.3.falso:
   ret i64 3
 }
 
-define internal %l.fn @f.bucles(ptr %entorno, i64 %tope.arg) {
+define internal %l.fn @f.bucles(ptr %l.entorno, i64 %tope.arg) {
   %tope = alloca i64
   %i.cuenta = alloca i64
   %i.limite = alloca i64
@@ -452,16 +452,16 @@ suma.1.no_cabe:
   unreachable
 }
 
-define internal i64 @f.bucles.1(ptr %entorno) {
-  %1 = getelementptr ptr, ptr %entorno, i64 0
+define internal i64 @f.bucles.1(ptr %l.entorno) {
+  %1 = getelementptr ptr, ptr %l.entorno, i64 0
   %2 = load ptr, ptr %1
   %3 = load i64, ptr %2
   ret i64 %3
 }
 
-define internal i64 @f.bucles.2(ptr %entorno) {
+define internal i64 @f.bucles.2(ptr %l.entorno) {
   %dentro = alloca %l.fn
-  %1 = getelementptr ptr, ptr %entorno, i64 0
+  %1 = getelementptr ptr, ptr %l.entorno, i64 0
   %2 = load ptr, ptr %1
   %3 = load i64, ptr %2
   %4 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %3, i64 1)
@@ -469,11 +469,11 @@ define internal i64 @f.bucles.2(ptr %entorno) {
   br i1 %5, label %suma.1.no_cabe, label %suma.1.cabe
 suma.1.cabe:
   %6 = extractvalue { i64, i1 } %4, 0
-  %7 = getelementptr ptr, ptr %entorno, i64 0
+  %7 = getelementptr ptr, ptr %l.entorno, i64 0
   %8 = load ptr, ptr %7
   store i64 %6, ptr %8
   %9 = call ptr @l_reserva(i64 8)
-  %10 = getelementptr ptr, ptr %entorno, i64 0
+  %10 = getelementptr ptr, ptr %l.entorno, i64 0
   %11 = load ptr, ptr %10
   %12 = getelementptr ptr, ptr %9, i64 0
   store ptr %11, ptr %12
@@ -492,21 +492,21 @@ suma.1.no_cabe:
   unreachable
 }
 
-define internal i64 @f.bucles.3(ptr %entorno) {
-  %1 = getelementptr ptr, ptr %entorno, i64 0
+define internal i64 @f.bucles.3(ptr %l.entorno) {
+  %1 = getelementptr ptr, ptr %l.entorno, i64 0
   %2 = load ptr, ptr %1
   %3 = load i64, ptr %2
   ret i64 %3
 }
 
-define internal i64 @f.ent_de(ptr %entorno, i64 %n.arg) {
+define internal i64 @f.ent_de(ptr %l.entorno, i64 %n.arg) {
   %n = alloca i64
   store i64 %n.arg, ptr %n
   %1 = load i64, ptr %n
   ret i64 %1
 }
 
-define internal i64 @f.valores(ptr %entorno, %l.fn %f.arg, ptr %c.arg) {
+define internal i64 @f.valores(ptr %l.entorno, %l.fn %f.arg, ptr %c.arg) {
   %f = alloca %l.fn
   %c = alloca ptr
   %otra = alloca ptr
@@ -576,7 +576,7 @@ define internal i64 @f.valores(ptr %entorno, %l.fn %f.arg, ptr %c.arg) {
   ret i64 %43
 }
 
-define internal ptr @f.quieta(ptr %entorno, ptr %p.arg, double %dt.arg) {
+define internal ptr @f.quieta(ptr %l.entorno, ptr %p.arg, double %dt.arg) {
   %p = alloca ptr
   %dt = alloca double
   store ptr %p.arg, ptr %p
@@ -597,7 +597,7 @@ define internal ptr @f.quieta(ptr %entorno, ptr %p.arg, double %dt.arg) {
   ret ptr %2
 }
 
-define internal void @f.principal(ptr %entorno) {
+define internal void @f.principal(ptr %l.entorno) {
   call void @l_abre(i64 10, i32 42, i32 18)
   %1 = call %l.fn @f.bucles(ptr null, i64 3)
   call void @l_cierra(i64 10)
@@ -624,7 +624,7 @@ define internal void @f.principal(ptr %entorno) {
   ret void
 }
 
-define internal double @f.principal.1(ptr %entorno, double %x.arg) {
+define internal double @f.principal.1(ptr %l.entorno, double %x.arg) {
   %x = alloca double
   store double %x.arg, ptr %x
   %1 = load double, ptr %x

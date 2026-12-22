@@ -12,6 +12,7 @@ import { mismoValor, mostrarValor, type Valor } from '../valores.ts';
 import { diferencia, interseccion, mismosElementos, union, type Conjunto } from './conjuntos.ts';
 import type { AnalisisDeFlujo } from './flujo.ts';
 import {
+  claveDeCuenta,
   daSiempreLoMismo,
   escribirInstruccion,
   nombreDeRegistro,
@@ -90,19 +91,18 @@ export function definiciones(funcion: FuncionIr): AnalisisDeFlujo<Conjunto<numbe
   };
 }
 
-/** Una cuenta escrita sin su destino, para reconocer dos iguales. */
-export const huellaDeCuenta = (funcion: FuncionIr, instruccion: Instruccion): string =>
-  escribirInstruccion(funcion, { ...instruccion, destino: null });
-
 /**
- * Las cuentas que ya se han hecho por todos los caminos y seguirían dando lo mismo. `null` es «todas»: lo que
- * se supone de un bloque al que todavía no se ha llegado.
+ * Las cuentas que ya se han hecho por todos los caminos y seguirían dando lo mismo, por su clave. `null` es
+ * «todas»: lo que se supone de un bloque al que todavía no se ha llegado.
  */
 export function disponibles(funcion: FuncionIr): AnalisisDeFlujo<Conjunto<string> | null> {
-  const lee = new Map<string, Conjunto<number>>();
+  const cuentas = new Map<string, { readonly lee: Conjunto<number>; readonly escrita: string }>();
   for (const { instrucciones } of funcion.bloques) {
     for (const instruccion of instrucciones) {
-      lee.set(huellaDeCuenta(funcion, instruccion), new Set(registrosDe(instruccion.operandos)));
+      cuentas.set(claveDeCuenta(instruccion), {
+        lee: new Set(registrosDe(instruccion.operandos)),
+        escrita: escribirInstruccion(funcion, { ...instruccion, destino: null }),
+      });
     }
   }
   return {
@@ -116,13 +116,14 @@ export function disponibles(funcion: FuncionIr): AnalisisDeFlujo<Conjunto<string
       const { operacion, destino, operandos } = instruccion;
       const quedan = new Set(hecho);
       const cuenta = daSiempreLoMismo(operacion) && operandos.length > 0;
-      if (cuenta) quedan.add(huellaDeCuenta(funcion, instruccion));
+      if (cuenta) quedan.add(claveDeCuenta(instruccion));
       // Si cambia una variable, las cuentas hechas con ella ya no valen.
       if (destino !== null)
-        for (const otra of quedan) if (lee.get(otra)?.has(destino) === true) quedan.delete(otra);
+        for (const otra of quedan) if (cuentas.get(otra)?.lee.has(destino) === true) quedan.delete(otra);
       return quedan;
     },
-    escribir: (hecho) => (hecho === null ? ['todas'] : Array.from(hecho).sort()),
+    escribir: (hecho) =>
+      hecho === null ? ['todas'] : Array.from(hecho, (clave) => cuentas.get(clave)?.escrita ?? clave).sort(),
   };
 }
 

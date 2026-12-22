@@ -203,7 +203,8 @@ export const daSiempreLoMismo = (operacion: Operacion): boolean => !NO_SE_REPITE
 
 export function nombreDeRegistro({ registros }: FuncionIr, numero: number): string {
   const { nombre, version } = registros[numero] ?? { nombre: '', version: 0 };
-  if (nombre === '') return `t${numero}`;
+  // Con `%`, que en L no puede ir en un nombre: `t3` podría ser también una variable del programa.
+  if (nombre === '') return `%${numero}`;
   return version === 0 ? nombre : `${nombre}.${version}`;
 }
 
@@ -229,6 +230,24 @@ export function escribirInstruccion(funcion: FuncionIr, instruccion: Instruccion
   const hace = `${operacion.toLowerCase()}${conDatos}${partes.length === 0 ? '' : ` ${partes.join(', ')}`}`;
   return destino === null ? hace : `${nombreDeRegistro(funcion, destino)} = ${hace}`;
 }
+
+function claveDeValor(valor: Valor): string {
+  if (typeof valor === 'string') return JSON.stringify(valor);
+  if (valor === null || typeof valor !== 'object') return `=${typeof valor} ${mostrarValor(valor)}`;
+  if (valor.clase === 'nativa') return `nativa ${valor.nombre}`;
+  if (valor.clase === 'clausura') return `fn ${[valor.funcion, ...valor.celdas].join(' ')}`;
+  return `{${[valor.numero, ...valor.campos.map(claveDeValor)].join(' ')}}`;
+}
+
+/** Distinta para dos operandos distintos. Lo que se enseña no sirve para comparar, porque lo largo se corta. */
+export function claveDeOperando(operando: Operando): string {
+  if (operando.clase === 'constante') return claveDeValor(operando.valor);
+  return operando.clase === 'cuenta' ? `(${claveDeCuenta(operando.cuenta)})` : JSON.stringify(operando);
+}
+
+/** La misma para dos cuentas que hacen lo mismo con los mismos datos, aunque lo dejen en otro sitio. */
+export const claveDeCuenta = ({ operacion, datos, operandos }: Instruccion): string =>
+  [operacion, ...datos, ...operandos.map(claveDeOperando)].join(' ');
 
 export function escribirFinal(funcion: FuncionIr, final: Final): string {
   if (final.clase === 'salta') return `salta ${nombreDeBloque(funcion, final.a)}`;

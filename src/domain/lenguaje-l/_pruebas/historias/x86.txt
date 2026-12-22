@@ -1,7 +1,7 @@
-Ver qué cabe en `si t4, para.1.vuelta, para.1.fin`
-  `t4 = menor_e i.cuenta.2, tope.1` cabe dentro de `si t4, para.1.vuelta, para.1.fin`. Una sola instrucción de la máquina hará las dos cosas.
-Ver qué cabe en `si t7, si.1.cierto, para.1.vuelta.camino.1`
-  `t7 = igual_e t6, 0` cabe dentro de `si t7, si.1.cierto, para.1.vuelta.camino.1`. Una sola instrucción de la máquina hará las dos cosas.
+Ver qué cabe en `si %4, para.1.vuelta, para.1.fin`
+  `%4 = menor_e i.cuenta.2, tope.1` cabe dentro de `si %4, para.1.vuelta, para.1.fin`. El salto mirará lo que deja la comparación en los indicadores. No hace falta guardar antes un `cierto` o un `falso`.
+Ver qué cabe en `si %7, si.1.cierto, para.1.vuelta.camino.1`
+  `%7 = igual_e %6, 0` cabe dentro de `si %7, si.1.cierto, para.1.vuelta.camino.1`. El salto mirará lo que deja la comparación en los indicadores. No hace falta guardar antes un `cierto` o un `falso`.
 Repartir los registros de la máquina
   Se usan 4 registros: `rsi, rdi, r8, r9`.
 Empezar `"f.suma"`
@@ -25,13 +25,13 @@ Empezar `.L24_1`
 Escribir `cmp rsi, r9`
   Escribe `cmp rsi, r9`. Compara los dos y deja el resultado en los indicadores.
 Escribir `jge .L24_3`
-  Escribe `jge .L24_3`. Salta a `.L24_3` si el primero era mayor o igual, con su signo.
+  Escribe `jge .L24_3`. Salta a `.L24_3` si el primero era mayor o igual.
 Empezar `.L24_2`
   Empieza `.L24_2`.
 Escribir `cmp qword ptr l_presupuesto[rip], 0`
   Escribe `cmp qword ptr l_presupuesto[rip], 0`. Compara los dos y deja el resultado en los indicadores.
 Escribir `je .L24_p4_3_3`
-  Escribe `je .L24_p4_3_3`. Salta a `.L24_p4_3_3` si eran iguales, o el resultado ha sido cero.
+  Escribe `je .L24_p4_3_3`. Salta a `.L24_p4_3_3` si eran iguales.
 Escribir `sub qword ptr l_presupuesto[rip], 1`
   Escribe `sub qword ptr l_presupuesto[rip], 1`. Resta `1`. El resultado queda en `qword ptr l_presupuesto[rip]`.
 Escribir `mov rax, rsi`
@@ -47,7 +47,7 @@ Escribir `mov r8, rdx`
 Escribir `cmp r8, 0`
   Escribe `cmp r8, 0`. Compara los dos y deja el resultado en los indicadores.
 Escribir `je .L24_4`
-  Escribe `je .L24_4`. Salta a `.L24_4` si eran iguales, o el resultado ha sido cero.
+  Escribe `je .L24_4`. Salta a `.L24_4` si eran iguales.
 Empezar `.L24_6`
   Empieza `.L24_6`.
 Escribir `jmp .L24_5`
@@ -109,16 +109,16 @@ bloque-1: Bloque `para.1.mira` = 2 líneas
   Se llega desde `entrada` y `si.1.fin`.
   precede -> bloque-2: El programa puede seguir por ahí.
   precede -> bloque-3: El programa puede seguir por ahí.
-    instruccion-3: Instrucción de `para i en 0..tope { si i % 3 == 0 { tot…` = `t4 = menor_e i.cuenta.2, tope.1`
+    instruccion-3: Instrucción de `para i en 0..tope { si i % 3 == 0 { tot…` = `%4 = menor_e i.cuenta.2, tope.1`
       `cierto` si el primero es menor, mirando el signo.
       [sale de: línea 3, columna 3]
       necesita -> instruccion-14: Ahí recibe su valor `i.cuenta.2`.
       necesita -> instruccion-18: Ahí recibe su valor `i.cuenta.2`.
-      alimenta -> final-1: La hará la misma instrucción de la máquina.
-    final-1: Última línea del bloque = `si t4, para.1.vuelta, para.1.fin`
+      alimenta -> final-1: Ahí se mira lo que deja en los indicadores.
+    final-1: Última línea del bloque = `si %4, para.1.vuelta, para.1.fin`
       Aquí acaba el bloque. Elige por cuál de los dos sigue. Sale de `para i en 0..tope { si i % 3 == 0 { tot…`.
       [sale de: línea 3, columna 3]
-      necesita -> instruccion-3: Ahí recibe su valor `t4`.
+      necesita -> instruccion-3: Ahí recibe su valor `%4`.
 bloque-2: Bloque `para.1.vuelta` = 4 líneas
   Se llega desde `para.1.mira`.
   precede -> bloque-4: El programa puede seguir por ahí.
@@ -126,20 +126,20 @@ bloque-2: Bloque `para.1.vuelta` = 4 líneas
     instruccion-4: Instrucción de `para i en 0..tope { si i % 3 == 0 { tot…` = `gasta`
       Gasta una unidad de presupuesto por esta vuelta. Si no queda, para el programa.
       [sale de: línea 3, columna 3]
-    instruccion-6: Instrucción de `i % 3` = `t6 = mod_e i.cuenta.2, 3`
-      El resto de dividir, con el signo del primero. Para el programa si el divisor es cero. `t6` va en `r8`.
+    instruccion-6: Instrucción de `i % 3` = `%6 = mod_e i.cuenta.2, 3`
+      El resto de dividir, con el signo del primero. Para el programa si el divisor es cero. `%6` va en `r8`.
       [sale de: línea 3, columna 26]
       necesita -> instruccion-14: Ahí recibe su valor `i.cuenta.2`.
       necesita -> instruccion-18: Ahí recibe su valor `i.cuenta.2`.
-    instruccion-7: Instrucción de `i % 3 == 0` = `t7 = igual_e t6, 0`
+    instruccion-7: Instrucción de `i % 3 == 0` = `%7 = igual_e %6, 0`
       `cierto` si los dos enteros son iguales.
       [sale de: línea 3, columna 26]
-      necesita -> instruccion-6: Ahí recibe su valor `t6`.
-      alimenta -> final-2: La hará la misma instrucción de la máquina.
-    final-2: Última línea del bloque = `si t7, si.1.cierto, para.1.vuelta.camino.1`
+      necesita -> instruccion-6: Ahí recibe su valor `%6`.
+      alimenta -> final-2: Ahí se mira lo que deja en los indicadores.
+    final-2: Última línea del bloque = `si %7, si.1.cierto, para.1.vuelta.camino.1`
       Aquí acaba el bloque. Elige por cuál de los dos sigue. Sale de `si i % 3 == 0 { total = total + i; }`.
       [sale de: línea 3, columna 23]
-      necesita -> instruccion-7: Ahí recibe su valor `t7`.
+      necesita -> instruccion-7: Ahí recibe su valor `%7`.
 bloque-6: Bloque `para.1.vuelta.camino.1` = 2 líneas
   Se llega desde `para.1.vuelta`.
   precede -> bloque-5: El programa puede seguir por ahí.
@@ -229,7 +229,7 @@ trozo-2: Trozo `.L24_1` = 2 instrucciones
       traduce -> instruccion-3: Hace su trabajo.
       traduce -> final-1: Compara y salta por ella.
     x86-7: Instrucción `jge` = `jge .L24_3`
-      Salta a `.L24_3` si el primero era mayor o igual, con su signo.
+      Salta a `.L24_3` si el primero era mayor o igual.
       [sale de: línea 3, columna 3]
       traduce -> instruccion-3: Hace su trabajo.
       traduce -> final-1: Compara y salta por ella.
@@ -241,7 +241,7 @@ trozo-3: Trozo `.L24_2` = 10 instrucciones
       [sale de: línea 3, columna 3]
       traduce -> instruccion-4: Hace su trabajo.
     x86-9: Instrucción `je` = `je .L24_p4_3_3`
-      Salta a `.L24_p4_3_3` si eran iguales, o el resultado ha sido cero.
+      Salta a `.L24_p4_3_3` si eran iguales.
       [sale de: línea 3, columna 3]
       traduce -> instruccion-4: Hace su trabajo.
     x86-10: Instrucción `sub` = `sub qword ptr l_presupuesto[rip], 1`
@@ -274,7 +274,7 @@ trozo-3: Trozo `.L24_2` = 10 instrucciones
       traduce -> instruccion-7: Hace su trabajo.
       traduce -> final-2: Compara y salta por ella.
     x86-17: Instrucción `je` = `je .L24_4`
-      Salta a `.L24_4` si eran iguales, o el resultado ha sido cero.
+      Salta a `.L24_4` si eran iguales.
       [sale de: línea 3, columna 23]
       traduce -> instruccion-7: Hace su trabajo.
       traduce -> final-2: Compara y salta por ella.

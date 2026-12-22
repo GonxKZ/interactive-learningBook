@@ -1,11 +1,11 @@
 ---
-/** Las cinco escenas del procesador para dos programas, cada una como sale en el capítulo. */
+/** Las escenas del reloj, los dos modos y las puertas, cada una como sale en el capítulo. */
 import { mesaDeLasTresPiezas } from '#dominio/instrumentos/ins-ejecucion-directa-limitada/instrumento.ts';
 import Mesa from '../../laboratorio/Mesa.astro';
 ---
 
-<section aria-labelledby="muestra-tres-piezas">
-  <h2 id="muestra-tres-piezas">Un procesador para dos programas</h2>
+<section aria-labelledby="muestra-tres">
+  <h2 id="muestra-tres">Tres piezas para no perder el procesador</h2>
   {mesaDeLasTresPiezas.escenarios.map(({ id }) => (
     <Mesa mesa={mesaDeLasTresPiezas.ficha.id} escena={id} />
   ))}

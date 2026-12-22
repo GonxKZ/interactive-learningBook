@@ -209,6 +209,13 @@ const Renglones = ({ de, tarea }: { readonly de: readonly Renglon[]; readonly ta
   </ol>
 );
 
+/** El núcleo está parado mientras corre un programa. En una rutina suya puede estar corriendo A. */
+function comoEstaElNucleo({ quien, tarea }: Dibujo['estado']): string {
+  if (quien !== 'nucleo') return 'parado';
+  if (tarea === 'rutina') return 'en la rutina';
+  return tarea === 'salir-de-la-rutina' ? 'sale de ella' : 'corriendo';
+}
+
 function Nucleo({ estado, pieza, relacion }: Dibujo) {
   const { quien, tarea, turno, configuracion, colado } = estado;
   const ahora = quien === 'nucleo' ? tarea : null;
@@ -220,7 +227,7 @@ function Nucleo({ estado, pieza, relacion }: Dibujo) {
     >
       <div className="tres__tareas">
         <p>
-          <strong>Núcleo</strong> <i data-valor>{quien === 'nucleo' ? 'corriendo' : 'parado'}</i>
+          <strong>Núcleo</strong> <i data-valor>{comoEstaElNucleo(estado)}</i>
         </p>
         <Renglones de={renglonesDelNucleo(estado)} tarea={ahora} />
       </div>
@@ -315,7 +322,7 @@ const esTurno = (valor: string): valor is Configuracion['turno'] => valor in TUR
 const opcionesDe = (rotulos: Readonly<Record<string, string>>) =>
   Object.entries(rotulos).map(([valor, rotulo]) => ({ valor, rotulo }));
 
-const TECLA: readonly Accion[] = [{ tipo: 'tecla' }];
+const TECLA: Accion = { tipo: 'tecla' };
 
 export default registrarVista(mesaDeLasTresPiezas, {
   Vista,
@@ -362,5 +369,6 @@ export default registrarVista(mesaDeLasTresPiezas, {
         esTurno(valor) ? { ...configuracion, turno: valor } : configuracion,
     },
   ],
-  acciones: () => TECLA,
+  // Con un aviso esperando, otro no cambia nada.
+  acciones: ({ teclaPendiente }) => (teclaPendiente ? [] : [TECLA]),
 });

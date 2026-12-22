@@ -3,11 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import lamina from '#contenido/laminas/lam-vida-de-un-bloque/lamina.ts';
 import {
-  INICIAL,
   ETAPAS,
   LAMINAS,
-  UNA_VIDA_ENTERA,
-  UNO_PEQUENO,
+  REPOSO,
+  estadoDelPaso,
   fisicos,
   montaje,
 } from '#contenido/laminas/lam-vida-de-un-bloque/montaje.ts';
@@ -16,8 +15,16 @@ import { alReves, cuaternion, girar, resta, suma } from '#dominio/montaje/algebr
 import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
-const con = (etapa: Etapa): Estado => ({ etapa, pequeno: 'en-la-bandeja' });
-const estados: readonly Estado[] = [...ETAPAS.map(con), { etapa: 'sin-pedir', pequeno: 'en-uso' }];
+const con = (etapa: Etapa): Estado => ({ ...REPOSO, etapa });
+const pasosDe = (recorrido: 'una-vida-entera' | 'uno-pequeno'): readonly Estado[] =>
+  (lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? []).map((_, paso) =>
+    estadoDelPaso(recorrido, paso),
+  );
+const estados: readonly Estado[] = [
+  ...ETAPAS.map(con),
+  ...pasosDe('una-vida-entera'),
+  ...pasosDe('uno-pequeno'),
+];
 const nombres = (estado: Estado) => montaje(estado).solidos.map(({ id }) => id);
 
 function solido(estado: Estado, cual: string): Solido {
@@ -90,13 +97,13 @@ function estaDentro(uno: Solido, otro: Solido): boolean {
 
 describe('el montaje de la vida de un trozo', () => {
   it('tiene un cuerpo para cada pieza de la lámina y no nombra ninguna que no exista', () => {
-    const montadas = new Set(montaje(INICIAL).solidos.map(({ pieza }) => pieza));
+    const montadas = new Set(montaje(REPOSO).solidos.map(({ pieza }) => pieza));
     expect(montadas).toEqual(new Set(lamina.piezas.map(({ id }) => id)));
   });
 
   it('conserva los mismos sólidos en todas las etapas, para que se muevan y no aparezcan', () => {
-    expect(new Set(nombres(INICIAL)).size).toBe(nombres(INICIAL).length);
-    for (const estado of estados) expect(nombres(estado)).toEqual(nombres(INICIAL));
+    expect(new Set(nombres(REPOSO)).size).toBe(nombres(REPOSO).length);
+    for (const estado of estados) expect(nombres(estado)).toEqual(nombres(REPOSO));
   });
 
   it('cabe entero en el marco en todas las etapas, posado y levantado', () => {
@@ -167,10 +174,9 @@ describe('el montaje de la vida de un trozo', () => {
   });
 
   it('lo que nombra cada paso está a la vista, y no metido dentro de otra cosa', () => {
-    const recorridos = [UNA_VIDA_ENTERA, UNO_PEQUENO];
-    lamina.recorridos.forEach(({ pasos }, cual) => {
+    lamina.recorridos.forEach(({ id, pasos }) => {
       pasos.forEach(({ pieza }, paso) => {
-        const { solidos } = montaje(recorridos[cual]?.[paso] ?? INICIAL);
+        const { solidos } = montaje(estadoDelPaso(id, paso));
         const suyos = solidos.filter((uno) => uno.pieza === pieza);
         const aLaVista = suyos.filter(
           (uno) => !solidos.some((otro) => otro !== uno && estaDentro(uno, otro)),
@@ -182,21 +188,66 @@ describe('el montaje de la vida de un trozo', () => {
 
   it('hasta que no se escribe no hay ningún dato encendido', () => {
     expect(solido(con('entregado'), 'bytes').luz).toBe(0);
-    expect(solido(con('escrito'), 'bytes').luz).toBe(1);
+    const luces = (['empezado', 'escrito', 'en-uso'] as const).map(
+      (etapa) => solido(con(etapa), 'bytes').luz ?? 0,
+    );
+    expect(luces[0]).toBeGreaterThan(0);
+    expect(luces).toEqual(luces.toSorted((unas, otras) => unas - otras));
+    expect(luces.at(-1)).toBe(1);
+  });
+
+  it('se adelanta quien está trabajando, y nadie más', () => {
+    const adelantados = (estado: Estado): readonly string[] =>
+      montaje(estado).solidos.flatMap(({ id, en }) =>
+        /^(?:renglon|funcion)-/u.test(id) && en.some((cota, eje) => cota !== solido(REPOSO, id).en[eje])
+          ? [id]
+          : [],
+      );
+    expect(pasosDe('una-vida-entera').map(adelantados)).toEqual([
+      ['renglon-cuenta'],
+      ['funcion-malloc'],
+      ['funcion-malloc'],
+      ['funcion-malloc'],
+      [],
+      ['renglon-comprobar'],
+      ['renglon-primeros-valores'],
+      ['renglon-primeros-valores'],
+      [],
+      ['renglon-soltar'],
+      ['funcion-free'],
+      ['funcion-free'],
+    ]);
+    expect(pasosDe('uno-pequeno').map(adelantados)).toEqual([
+      ['funcion-malloc'],
+      [],
+      ['funcion-free'],
+      [],
+      ['funcion-malloc'],
+    ]);
   });
 
   it('el trozo pequeño va y viene sin mover nada del núcleo', () => {
-    const [bandeja, uso] = (['en-la-bandeja', 'en-uso'] as const).map((pequeno) =>
-      montaje({ etapa: 'sin-pedir', pequeno }).solidos.filter(({ id }) => !id.startsWith('trozo-')),
-    );
-    expect(uso).toEqual(bandeja);
-    expect(UNO_PEQUENO.every(({ etapa }) => etapa === 'sin-pedir')).toBe(true);
+    const delNucleo = (estado: Estado) =>
+      montaje(estado).solidos.filter(({ pieza = '' }) => pieza.startsWith('nucleo'));
+    for (const estado of pasosDe('uno-pequeno'))
+      expect(delNucleo(estado)).toEqual(delNucleo(con('sin-pedir')));
   });
 
-  it('tiene un estado por cada paso de sus recorridos, y las etapas van en orden', () => {
-    const pasos = lamina.recorridos.map(({ pasos: suyos }) => suyos.length);
-    expect([UNA_VIDA_ENTERA, UNO_PEQUENO].map(({ length }) => length)).toEqual(pasos);
-    const orden = UNA_VIDA_ENTERA.map(({ etapa }) => ETAPAS.indexOf(etapa));
+  it('el trozo pequeño sale a mirarse, se entrega, se llena, pasa por `free` y vuelve a la bandeja', () => {
+    const [, mirando] = pasosDe('una-vida-entera');
+    const pequeno = (estado: Estado | undefined) => solido(estado ?? REPOSO, 'trozo-pequeno');
+    expect(pequeno(mirando).en[1]).toBeGreaterThan(pequeno(REPOSO).en[1]);
+    const [entregado, usado, devuelto, libre, otraVez] = pasosDe('uno-pequeno').map(pequeno);
+    expect(usado?.en).toEqual(entregado?.en);
+    expect(usado?.luz).toBeGreaterThan(entregado?.luz ?? 1);
+    expect(libre?.en).toEqual(pequeno(REPOSO).en);
+    expect(devuelto?.en).not.toEqual(libre?.en);
+    expect(devuelto?.en).not.toEqual(usado?.en);
+    expect(otraVez).toEqual(entregado);
+  });
+
+  it('las etapas van en orden', () => {
+    const orden = pasosDe('una-vida-entera').map(({ etapa }) => ETAPAS.indexOf(etapa));
     expect(orden).toEqual(orden.toSorted((unos, otros) => unos - otros));
   });
 });

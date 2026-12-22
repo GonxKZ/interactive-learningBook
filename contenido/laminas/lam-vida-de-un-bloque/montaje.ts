@@ -5,7 +5,12 @@
  * del núcleo una tira de papel, que son direcciones sin nada debajo, y las láminas no se mueven. Bajan a la tira
  * cuando el programa escribe, y vuelven al núcleo cuando libera. Es lo que mide `paginas.c`: 1 MiB, 1, 101 y 1.
  * Aparte, un trozo pequeño va y viene entre el programa y la bandeja de la biblioteca sin pasar por el núcleo.
+ *
+ * Quien está trabajando se adelanta: un renglón del programa o una función de la biblioteca.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
+import { suma } from '#dominio/montaje/algebra.ts';
 import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 export const ETAPAS = [
@@ -15,6 +20,7 @@ export const ETAPAS = [
   'entregado',
   'empezado',
   'escrito',
+  'en-uso',
   'liberado',
   'devuelto',
 ] as const;
@@ -22,11 +28,16 @@ export type Etapa = (typeof ETAPAS)[number];
 
 export interface Estado {
   readonly etapa: Etapa;
-  /** Dónde está el trozo pequeño. */
-  readonly pequeno: 'en-la-bandeja' | 'en-uso';
+  /**
+   * Dónde está el trozo pequeño. `mirado` es que `malloc` lo ha sacado de la bandeja para ver si sirve, y `devuelto`,
+   * que `free` lo tiene en el mostrador.
+   */
+  readonly pequeno: 'en-la-bandeja' | 'mirado' | 'entregado' | 'en-uso' | 'devuelto';
+  /** El renglón o la función que está trabajando. */
+  readonly trabaja: Renglon | Funcion | null;
 }
 
-export const INICIAL: Estado = { etapa: 'entregado', pequeno: 'en-la-bandeja' };
+export const REPOSO: Estado = { etapa: 'entregado', pequeno: 'en-la-bandeja', trabaja: null };
 
 export const LAMINAS = 25;
 export const MIB_POR_LAMINA = 4;
@@ -34,7 +45,7 @@ export const MIB_POR_LAMINA = 4;
 /** Cuántas láminas hay ya debajo de la tira. Al escribir los primeros valores bajan las primeras. */
 function puestas(etapa: Etapa): number {
   if (etapa === 'empezado') return 3;
-  return etapa === 'escrito' || etapa === 'liberado' ? LAMINAS : 0;
+  return entre(etapa, 'escrito', 'liberado') ? LAMINAS : 0;
 }
 
 /** Mebibytes de memoria física que tiene el trozo grande en cada etapa. */
@@ -77,12 +88,17 @@ const RENGLONES = [
   { id: 'primeros-valores', texto: 'memset(p, 1, …)', z: -0.4 },
   { id: 'soltar', texto: 'antes de free…', z: 0.9 },
 ] as const;
+type Renglon = (typeof RENGLONES)[number]['id'];
 
 const FUNCIONES = [
   { id: 'malloc', x: -3.2 },
   { id: 'realloc', x: 0 },
   { id: 'free', x: 3.2 },
 ] as const;
+type Funcion = (typeof FUNCIONES)[number]['id'];
+
+/** Lo que se sale de su sitio quien está trabajando. */
+const SE_ADELANTA = { renglon: [0.8, 0.2, 0], funcion: [0, 0.8, 0.5] } as const satisfies Record<string, V3>;
 
 const FIJOS: readonly Solido[] = [
   {
@@ -94,18 +110,6 @@ const FIJOS: readonly Solido[] = [
     material: 'papel',
     impresos: [{ texto: 'Tu programa', en: [0, -4.1], cuerpo: 0.5 }],
   },
-  ...RENGLONES.map(({ id, texto, z }): Solido => ({
-    id: `renglon-${id}`,
-    pieza: `programa/${id}`,
-    forma: 'caja',
-    en: [PROGRAMA[0], 0.06, PROGRAMA[2] + z],
-    mide: [5.4, 0.08, 1],
-    material: 'papel',
-    tono: 0.3,
-    aparte: [-0.8, 1, 0],
-    turno: TURNOS.papeles,
-    impresos: codigo(texto, 0.42),
-  })),
   {
     id: 'mostrador',
     pieza: 'biblioteca',
@@ -115,19 +119,6 @@ const FIJOS: readonly Solido[] = [
     material: 'carton',
     impresos: [{ texto: 'La biblioteca de C', en: [-5.2, 1.15], cuerpo: 0.45 }],
   },
-  ...FUNCIONES.map(({ id, x }): Solido => ({
-    id: `funcion-${id}`,
-    pieza: `biblioteca/${id}`,
-    forma: 'caja',
-    en: [BIBLIOTECA[0] - 2.2 + x, 0.85, BIBLIOTECA[2] - 0.3],
-    mide: [2.9, 0.05, 1.1],
-    giro: [58, 0, 0],
-    material: 'papel',
-    tono: 0.3,
-    aparte: [0, 1.2, 0.4],
-    turno: TURNOS.papeles,
-    impresos: codigo(id, 0.5),
-  })),
   {
     id: 'bandeja',
     pieza: 'biblioteca/libres',
@@ -148,6 +139,41 @@ const FIJOS: readonly Solido[] = [
     tono: -0.4,
     impresos: [{ texto: 'El núcleo', en: [-3.8, 1.5], cuerpo: 0.45 }],
   },
+];
+
+const conSuAdelanto = (en: V3, cuanto: V3, trabaja: boolean): V3 => (trabaja ? suma(en, cuanto) : en);
+
+/** Los renglones del programa y las funciones de la biblioteca. */
+const quienTrabaja = ({ trabaja }: Estado): readonly Solido[] => [
+  ...RENGLONES.map(({ id, texto, z }): Solido => ({
+    id: `renglon-${id}`,
+    pieza: `programa/${id}`,
+    forma: 'caja',
+    en: conSuAdelanto([PROGRAMA[0], 0.06, PROGRAMA[2] + z], SE_ADELANTA.renglon, trabaja === id),
+    mide: [5.4, 0.08, 1],
+    material: 'papel',
+    tono: 0.3,
+    aparte: [-0.8, 1, 0],
+    turno: TURNOS.papeles,
+    impresos: codigo(texto, 0.42),
+  })),
+  ...FUNCIONES.map(({ id, x }): Solido => ({
+    id: `funcion-${id}`,
+    pieza: `biblioteca/${id}`,
+    forma: 'caja',
+    en: conSuAdelanto(
+      [BIBLIOTECA[0] - 2.2 + x, 0.85, BIBLIOTECA[2] - 0.3],
+      SE_ADELANTA.funcion,
+      trabaja === id,
+    ),
+    mide: [2.9, 0.05, 1.1],
+    giro: [58, 0, 0],
+    material: 'papel',
+    tono: 0.3,
+    aparte: [0, 1.2, 0.4],
+    turno: TURNOS.papeles,
+    impresos: codigo(id, 0.5),
+  })),
 ];
 
 /** Dónde cae cada celda de la tira. */
@@ -199,8 +225,8 @@ const PLEGADO = 0.5;
 
 /** Lo que `malloc` entrega: la faja que lo junta todo, los apuntes de delante y los bytes del programa. */
 function trozo({ etapa }: Estado): readonly Solido[] {
-  const apuntado = entre(etapa, 'apuntado', 'escrito');
-  const escrito = etapa === 'escrito';
+  const apuntado = entre(etapa, 'apuntado', 'en-uso');
+  const escrito = entre(etapa, 'escrito', 'en-uso');
   const empezado = etapa === 'empezado';
   const y = GROSOR + 0.03;
   const centro = TIRA.x + TIRA.ancho / 2;
@@ -237,8 +263,8 @@ function trozo({ etapa }: Estado): readonly Solido[] {
       mide: [ancho(TIRA.ancho - 0.1), 0.1, 1.2],
       material: 'papel',
       tono: 0.3,
-      // Antes de escribir no hay ningún dato que enseñar.
-      luz: escrito ? 1 : empezado ? 0.3 : 0,
+      // Antes de escribir no hay ningún dato que enseñar, y cuando más se ven es mientras se usan.
+      luz: etapa === 'en-uso' ? 1 : escrito ? 0.6 : empezado ? 0.3 : 0,
       // No se aparta. El hilo de `p` acaba aquí, y lo demás se abre a su alrededor.
       turno: TURNOS.datos,
       impresos: apuntado
@@ -252,7 +278,7 @@ function trozo({ etapa }: Estado): readonly Solido[] {
 function puntero({ etapa }: Estado): readonly Solido[] {
   const caja: V3 = [PROGRAMA[0] + 1.4, 0.06, PROGRAMA[2] + 2.9];
   const guarda = entre(etapa, 'entregado', 'devuelto');
-  const vale = entre(etapa, 'entregado', 'escrito');
+  const vale = entre(etapa, 'entregado', 'en-uso');
   const mano: V3 = [caja[0] + 0.9, 0.3, caja[2] - 0.3];
   return [
     {
@@ -285,17 +311,26 @@ function puntero({ etapa }: Estado): readonly Solido[] {
  * de la lámina. En la bandeja hay una funda que lo envuelve, y cuando se lo llevan se mete en el cartón.
  */
 function trozoPequeno({ pequeno }: Estado): readonly Solido[] {
-  const enUso = pequeno === 'en-uso';
+  const delPrograma = pequeno === 'entregado' || pequeno === 'en-uso';
+  // La funda solo está en la bandeja.
+  const libre = pequeno === 'en-la-bandeja' || pequeno === 'mirado';
+  const sube = pequeno === 'mirado' ? 1.1 : 0;
+  const sitio: V3 = delPrograma
+    ? [PROGRAMA[0] - 1.6, 0.06, PROGRAMA[2] + 2.9]
+    : pequeno === 'devuelto'
+      ? [BIBLIOTECA[0] + 1, 0.3, BIBLIOTECA[2] + 0.95]
+      : [BANDEJA[0], 0.42 + sube, BANDEJA[2]];
   return [
     {
       id: 'trozo-pequeno',
       pieza: 'trozo/datos',
       forma: 'caja',
-      en: enUso ? [PROGRAMA[0] - 1.6, 0.06, PROGRAMA[2] + 2.9] : [BANDEJA[0], 0.42, BANDEJA[2]],
+      en: sitio,
       mide: [1.2, 0.2, 0.9],
       material: 'papel',
-      luz: enUso ? 1 : 0.15,
-      aparte: [0, enUso ? 0.8 : 1.2, 0],
+      // Lo entregan con lo que tuviera de antes, y quien lo llena es el programa.
+      luz: pequeno === 'en-uso' ? 1 : 0.15,
+      aparte: [0, libre ? 1.2 : 0.8, 0],
       turno: TURNOS.pequeno,
       impresos: codigo('24', 0.4),
     },
@@ -303,13 +338,13 @@ function trozoPequeno({ pequeno }: Estado): readonly Solido[] {
       id: 'trozo-libre',
       pieza: 'biblioteca/libres',
       forma: 'caja',
-      en: [BANDEJA[0], enUso ? 0.1 : 0.41, BANDEJA[2]],
-      mide: enUso ? [0.1, 0.02, 0.1] : [1.26, 0.23, 0.96],
+      en: [BANDEJA[0], libre ? 0.41 + sube : 0.1, BANDEJA[2]],
+      mide: libre ? [1.26, 0.23, 0.96] : [0.1, 0.02, 0.1],
       material: 'papel',
-      luz: enUso ? 0 : 0.15,
-      aparte: [0, enUso ? 0 : 1.2, 0],
+      luz: libre ? 0.15 : 0,
+      aparte: [0, libre ? 1.2 : 0, 0],
       turno: TURNOS.pequeno,
-      impresos: enUso ? [] : codigo('24', 0.4),
+      impresos: libre ? codigo('24', 0.4) : [],
     },
   ];
 }
@@ -319,6 +354,7 @@ export const montaje = (estado: Estado): Montaje => ({
   pose: { mira: [-1, 0.4, 2], distancia: 40.5, grados: -12, altura: 48 },
   solidos: [
     ...FIJOS,
+    ...quienTrabaja(estado),
     tira(estado),
     ...Array.from({ length: LAMINAS }, (_, i) => lamina(i, estado)),
     ...trozo(estado),
@@ -327,29 +363,41 @@ export const montaje = (estado: Estado): Montaje => ({
   ],
 });
 
-const con = (etapa: Etapa): Estado => ({ etapa, pequeno: 'en-la-bandeja' });
+const con = (
+  etapa: Etapa,
+  trabaja: Estado['trabaja'],
+  pequeno: Estado['pequeno'] = 'en-la-bandeja',
+): Estado => ({
+  etapa,
+  trabaja,
+  pequeno,
+});
 
-/** Un estado por cada paso de «Cien mebibytes, de la petición a la vuelta». */
-export const UNA_VIDA_ENTERA: readonly Estado[] = [
-  con('sin-pedir'),
-  con('sin-pedir'),
-  con('con-direcciones'),
-  con('apuntado'),
-  con('entregado'),
-  con('entregado'),
-  con('empezado'),
-  con('escrito'),
-  con('escrito'),
-  con('escrito'),
-  con('liberado'),
-  con('devuelto'),
-];
+const PASOS = {
+  'una-vida-entera': [
+    con('sin-pedir', 'cuenta'),
+    // En la bandeja hay un trozo libre, y es de 24 bytes.
+    con('sin-pedir', 'malloc', 'mirado'),
+    con('con-direcciones', 'malloc'),
+    con('apuntado', 'malloc'),
+    con('entregado', null),
+    con('entregado', 'comprobar'),
+    con('empezado', 'primeros-valores'),
+    con('escrito', 'primeros-valores'),
+    con('en-uso', null),
+    con('en-uso', 'soltar'),
+    con('liberado', 'free'),
+    con('devuelto', 'free'),
+  ],
+  // El núcleo no aparece en ninguno.
+  'uno-pequeno': [
+    con('sin-pedir', 'malloc', 'entregado'),
+    con('sin-pedir', null, 'en-uso'),
+    con('sin-pedir', 'free', 'devuelto'),
+    con('sin-pedir', null, 'en-la-bandeja'),
+    con('sin-pedir', 'malloc', 'entregado'),
+  ],
+} satisfies Readonly<Record<string, readonly Estado[]>>;
 
-/** Y por cada uno de «Una partícula, que se queda en casa». El núcleo no aparece en ninguno. */
-export const UNO_PEQUENO: readonly Estado[] = [
-  { etapa: 'sin-pedir', pequeno: 'en-uso' },
-  { etapa: 'sin-pedir', pequeno: 'en-uso' },
-  { etapa: 'sin-pedir', pequeno: 'en-la-bandeja' },
-  { etapa: 'sin-pedir', pequeno: 'en-la-bandeja' },
-  { etapa: 'sin-pedir', pequeno: 'en-uso' },
-];
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<Estado>(PASOS[suRecorrido(PASOS, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;

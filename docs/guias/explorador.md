@@ -79,7 +79,7 @@ Cada obra es una hoja y cada año, una fila: 2026 arriba y 1936 abajo. Todo lo q
 
 En cada fila, las obras de silicio van en el centro y las demás capas las envuelven, hasta la GPU. La fila más ancha es 2014, y lo es porque dos libros están guardados capítulo a capítulo: *Operating Systems: Three Easy Pieces* y *Game Programming Patterns*. La página lo dice.
 
-Junto al nombre de cada capa va cuántas obras quedan al pulsarla, como en las casillas. Son algunas más que sus hojas (en Silicio, 146 y 143): una obra con copias está en las carpetas de todas, pero su hoja va en la capa del original.
+Junto al nombre de cada capa van sus hojas, y las ocho cuentas suman las obras de la biblioteca. Al pulsarla quedan algunas más (en Silicio, 146 y no 143): una obra con copias está en las carpetas de todas, pero su hoja va en la capa del original. Debajo de los nombres se dice cuántas son.
 
 ### Responder y suceder
 
@@ -93,7 +93,7 @@ Para distinguirlas no se mira el identificador: una arista es sucesión si su te
 
 ### Cómo se recorre
 
-- **Por época**: arrastrando por el eje de los años, tocando uno para quedarse con su década o con los dos mandos que hay para el teclado.
+- **Por época**: arrastrando por el eje de los años, tocando uno para quedarse con su década o con los dos mandos que hay para el teclado. En las puntas del eje asoman dos lengüetas con el primer año y el último: tirar de una mueve ese extremo y deja quieto el otro.
 - **Por problema**: escribiendo una pregunta del libro. Al pasar por cada resultado se encienden sus obras, y al elegirla se filtra la lista.
 - **Por parentesco**: tocando una obra. Sale el hilo de respuestas que pasa por ella, paso a paso, y los capítulos que la usan.
 

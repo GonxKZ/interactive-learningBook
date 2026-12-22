@@ -97,7 +97,16 @@ export class MapaDeLaBiblioteca extends HTMLElement {
   #acabaDeArrastrar = false;
   /** Dónde se posó el dedo que aún no se ha levantado. */
   #dedo: Sitio | null = null;
-  #arrastre: { readonly inicio: number; readonly y: number; movido: boolean } | null = null;
+  #arrastre: {
+    /** El extremo que se queda quieto. */
+    readonly inicio: number;
+    /** De la fila que se toca a la del extremo que se mueve: una lengüeta se coge por debajo o por encima. */
+    readonly desfase: number;
+    /** El año que había debajo al pulsar. */
+    readonly tocado: number;
+    readonly y: number;
+    movido: boolean;
+  } | null = null;
   #controlador: AbortController | null = null;
 
   connectedCallback(): void {
@@ -136,6 +145,7 @@ export class MapaDeLaBiblioteca extends HTMLElement {
       lienzo.addEventListener('keydown', this.#alTeclear, { signal });
       this.#escucharArrastre(lienzo, signal, (evento) => evento.pointerType === 'mouse');
     }
+    this.#pintarAnios(null);
     const eje = this.#uno('.mapa__anios');
     if (eje !== null) this.#escucharArrastre(eje, signal, () => true, this.#elegirDecada);
 
@@ -178,10 +188,14 @@ export class MapaDeLaBiblioteca extends HTMLElement {
     const observador = new ResizeObserver(() => {
       this.#colocarPasos();
       this.#apartarLaNota();
+      this.#apartarDecadas();
     });
     if (cuerpo !== null) observador.observe(cuerpo);
     signal.addEventListener('abort', () => observador.disconnect());
-    void document.fonts.ready.then(() => this.#colocarPasos());
+    void document.fonts.ready.then(() => {
+      this.#colocarPasos();
+      this.#apartarDecadas();
+    });
   }
 
   disconnectedCallback(): void {
@@ -666,21 +680,29 @@ export class MapaDeLaBiblioteca extends HTMLElement {
     for (const asa of this.querySelectorAll<HTMLElement>('.mapa__asa')) {
       const esDesde = asa.dataset['extremo'] === 'desde';
       const anio = esDesde ? desde : hasta;
-      asa.hidden = anios === null;
+      asa.hidden = false;
       asa.textContent = String(anio);
       asa.style.setProperty('--fila', String(this.#anios.hasta - anio + (esDesde ? 1 : 0)));
     }
-    // Una década que cayera debajo de uno de los dos años elegidos no se leería.
-    for (const decada of this.querySelectorAll<HTMLElement>('.mapa__decada')) {
-      const suyo = Number(decada.textContent);
-      const tapada = suyo - hasta > -2 && suyo - hasta < 4;
-      decada.hidden = anios !== null && (tapada || (desde - suyo > -2 && desde - suyo < 4));
-    }
+    this.#apartarDecadas();
     for (const rango of this.#rangos()) {
       const anio = rango.dataset['extremo'] === 'desde' ? desde : hasta;
       rango.value = String(anio);
       rango.setAttribute('aria-valuetext', String(anio));
     }
+  }
+
+  /** Una década que cayera debajo de una de las dos lengüetas no se leería. Depende del tamaño de la letra. */
+  #apartarDecadas(): void {
+    const lenguetas = [...this.querySelectorAll('.mapa__asa')].map((asa) => asa.getBoundingClientRect());
+    const decadas = [...this.querySelectorAll<HTMLElement>('.mapa__decada')];
+    for (const decada of decadas) decada.hidden = false;
+    const cajas = decadas.map((decada) => decada.getBoundingClientRect());
+    decadas.forEach((decada, cual) => {
+      const suya = cajas[cual];
+      decada.hidden =
+        suya !== undefined && lenguetas.some(({ top, bottom }) => suya.top < bottom && suya.bottom > top);
+    });
   }
 
   #elegirAnios(anios: Intervalo): void {
@@ -701,9 +723,20 @@ export class MapaDeLaBiblioteca extends HTMLElement {
     this.#elegirAnios(elegidos);
   };
 
-  #anioEn(evento: MouseEvent): number {
+  /** El año que hay a esa altura, sumándole `desfase`. Más allá de los bordes, el del borde. */
+  #anioEn(evento: MouseEvent, desfase = 0): number {
     const fila = Math.floor(this.#enElMapa(evento).punto.y);
-    return Math.max(this.#anios.desde, Math.min(this.#anios.hasta, this.#anios.hasta - fila));
+    return Math.max(this.#anios.desde, Math.min(this.#anios.hasta, this.#anios.hasta - fila + desfase));
+  }
+
+  /** Coger una lengüeta mueve su extremo y deja quieto el otro. En el resto del eje se empieza de nuevo. */
+  #cogerDe(evento: MouseEvent): { readonly inicio: number; readonly desfase: number } {
+    const asa = evento.target instanceof Element ? evento.target.closest<HTMLElement>('.mapa__asa') : null;
+    if (asa === null) return { inicio: this.#anioEn(evento), desfase: 0 };
+    const { desde, hasta } = this.#estado?.anios ?? this.#anios;
+    const [suyo, otro] = asa.dataset['extremo'] === 'desde' ? [desde, hasta] : [hasta, desde];
+    const fila = Math.floor(this.#enElMapa(evento).punto.y);
+    return { inicio: otro, desfase: suyo - (this.#anios.hasta - fila) };
   }
 
   /** Tocar un año del eje deja su década. Volver a tocarla la quita. */
@@ -724,14 +757,19 @@ export class MapaDeLaBiblioteca extends HTMLElement {
     alTocar: (anio: number) => void = () => undefined,
   ): void {
     const elegidos = (evento: PointerEvent): Intervalo => {
-      const ahora = this.#anioEn(evento);
+      const ahora = this.#anioEn(evento, this.#arrastre?.desfase);
       const inicio = this.#arrastre?.inicio ?? ahora;
       return { desde: Math.min(inicio, ahora), hasta: Math.max(inicio, ahora) };
     };
     const alEmpezar = (evento: Event): void => {
       this.#acabaDeArrastrar = false;
       if (!(evento instanceof PointerEvent) || evento.button !== 0 || !vale(evento)) return;
-      this.#arrastre = { inicio: this.#anioEn(evento), y: evento.clientY, movido: false };
+      this.#arrastre = {
+        ...this.#cogerDe(evento),
+        tocado: this.#anioEn(evento),
+        y: evento.clientY,
+        movido: false,
+      };
       zona.setPointerCapture(evento.pointerId);
     };
     const alMover = (evento: Event): void => {
@@ -744,11 +782,11 @@ export class MapaDeLaBiblioteca extends HTMLElement {
     };
     const alSoltar = (evento: Event): void => {
       if (!(evento instanceof PointerEvent) || this.#arrastre === null) return;
-      const { movido, inicio } = this.#arrastre;
+      const { movido, tocado } = this.#arrastre;
       const anios = elegidos(evento);
       this.#arrastre = null;
       if (!movido) {
-        alTocar(inicio);
+        alTocar(tocado);
         return;
       }
       this.#elegirAnios(anios);

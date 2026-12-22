@@ -181,6 +181,21 @@
   translate: 0 0;
 }
 
+/* Sin años elegidos esperan dentro del eje, en sus dos puntas: son lo que dice que se puede tirar de ellas. */
+.mapa:not([data-con-anios]) .mapa__asa {
+  background: var(--papel-elevado);
+  box-shadow: 0 0 0 var(--trazo) var(--linea-firme);
+  color: var(--tinta);
+}
+
+.mapa:not([data-con-anios]) .mapa__asa[data-extremo='hasta'] {
+  translate: 0 0;
+}
+
+.mapa:not([data-con-anios]) .mapa__asa[data-extremo='desde'] {
+  translate: 0 -100%;
+}
+
 /* — Las hojas — */
 .mapa__lienzo {
   position: relative;

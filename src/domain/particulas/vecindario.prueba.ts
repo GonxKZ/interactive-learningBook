@@ -47,6 +47,17 @@ describe('a quién mira una partícula', () => {
     }
   });
 
+  it('sabe en qué sitio quedará al ordenarlas, y dónde empieza su celda', () => {
+    const sinOrdenar = crearBufer(crearEstadoInicial(200, 7));
+    const ordenada = crearBufer(crearEstadoInicial(200, 7));
+    repartir(ordenada);
+    for (const [sitio, { id }] of particulasDelBufer(sinOrdenar).entries()) {
+      const { celda, primerSitio, sitioAlOrdenar } = vecindarioDe(sinOrdenar, sitio, true);
+      expect(sitioAlOrdenar).toBe(sitioDe(ordenada, id));
+      expect(primerSitio).toBe(ordenada.inicio.getUint32(4 * celda, true));
+    }
+  });
+
   it('los empujes suman, bit a bit, la fuerza del modelo', () => {
     const estado = crearEstadoInicial(200, 7);
     const fuerzas = calcularFuerzas(ordenarPorCeldas(estado.particulas, estado.celdasPorLado));

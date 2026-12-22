@@ -13,9 +13,16 @@ export interface EstadoDeLasDos {
   readonly chip: string | null;
 }
 
+export const INICIAL: EstadoDeLasDos = { ordenador: null, chip: null };
+
 export const BYTES_DE_HOJA = 4096;
 const GROSOR = 0.05;
 const PASO = 0.06;
+/** La cara de arriba de las dos bases. */
+const SUELO = 0.5;
+const FONDO = 5;
+const GROSOR_DE_TARJETA = 0.3;
+const LUZ = 0.6;
 
 /** Cuántos bytes hay en cada montón de hojas. */
 export const MONTONES = [
@@ -32,7 +39,7 @@ export const MONTONES = [
 
 export const hojasDe = (bytes: number): number => Math.ceil(bytes / BYTES_DE_HOJA);
 const altoDe = (bytes: number): number => hojasDe(bytes) * PASO;
-const FLASH = 0.5 + altoDe(128 * 1024);
+const FLASH = SUELO + altoDe(128 * 1024);
 
 interface Tarjeta {
   readonly pieza: string;
@@ -55,15 +62,16 @@ const TARJETAS: readonly Tarjeta[] = [
   { pieza: 'chip/main', rotulo: 'main', en: [9, FLASH + 1.05, -3], sube: 12 },
 ];
 
-const montones: readonly Solido[] = MONTONES.map(({ pieza, bytes, en, material }) => ({
+const monton = ({ pieza, bytes, en, material }: (typeof MONTONES)[number], encendido: boolean): Solido => ({
   id: `hojas-${pieza}`,
   pieza,
   forma: 'caja',
   en,
-  mide: [6, GROSOR, 5],
+  mide: [6, GROSOR, FONDO],
   material,
+  luz: encendido ? 1 : 0,
   copias: { cuantas: [1, hojasDe(bytes), 1], paso: [1, PASO, 1] },
-}));
+});
 
 const BASES: readonly Solido[] = [
   {
@@ -73,7 +81,7 @@ const BASES: readonly Solido[] = [
     en: [-14.5, 0, 1],
     mide: [18, 0.5, 16],
     material: 'laca',
-    impresos: [{ texto: 'Tu ordenador', en: [0, 7], cuerpo: 0.9, tinta: 'claro' }],
+    impresos: [{ texto: 'Tu ordenador', en: [2.6, 7], cuerpo: 0.9, tinta: 'claro' }],
   },
   {
     id: 'chip',
@@ -83,7 +91,7 @@ const BASES: readonly Solido[] = [
     mide: [18, 0.5, 16],
     material: 'laca',
     tono: 0.3,
-    impresos: [{ texto: 'El chip', en: [0, 7], cuerpo: 0.9, tinta: 'claro' }],
+    impresos: [{ texto: 'El chip', en: [2.6, 7], cuerpo: 0.9, tinta: 'claro' }],
   },
 ];
 
@@ -94,7 +102,7 @@ const tarjeta = ({ pieza, rotulo, en, sube }: Tarjeta, encendida: boolean, i: nu
   pieza,
   forma: 'caja',
   en,
-  mide: [6, 0.3, 5],
+  mide: [6, GROSOR_DE_TARJETA, FONDO],
   material: 'carton',
   tono: i % 2 === 0 ? 0 : -0.35,
   luz: encendida ? 1 : 0,
@@ -103,38 +111,39 @@ const tarjeta = ({ pieza, rotulo, en, sube }: Tarjeta, encendida: boolean, i: nu
   impresos: [{ texto: rotulo, en: [0, 0], cuerpo: 0.8 }],
 });
 
-/** Dónde está la luz de una máquina: encima de la pieza por la que va, o apagada en su base. Sube con su tarjeta. */
-function donde(pieza: string | null, base: V3): Pick<Solido, 'en' | 'luz' | 'aparte' | 'turno'> {
+/** La luz va por delante de la pila, a la altura de la pieza por la que va el programa, y sube con ella. */
+function luzDe(maquina: string, pieza: string | null): readonly Solido[] {
   const i = TARJETAS.findIndex((una) => una.pieza === pieza);
   const suya = TARJETAS[i];
-  if (suya !== undefined) {
-    const { en, sube } = suya;
-    return { en: [en[0] + 2.4, en[1] + 0.3, en[2] + 1.8], luz: 1, aparte: [0, sube, 0], turno: turnoDe(i) };
-  }
-  const monton = MONTONES.find((uno) => uno.pieza === pieza);
-  if (monton === undefined) return { en: base, luz: 0 };
-  const [x, y, z] = monton.en;
-  return { en: [x + 2.4, y + altoDe(monton.bytes), z + 1.8], luz: 1 };
+  const hojas = MONTONES.find((uno) => uno.pieza === pieza);
+  const debajo = suya ?? hojas;
+  if (debajo === undefined) return [];
+  const [x, y, z] = debajo.en;
+  const alto = hojas === undefined ? GROSOR_DE_TARJETA : altoDe(hojas.bytes);
+  return [
+    {
+      id: `va-por-${maquina}`,
+      forma: 'esfera',
+      en: [x + 2.2, Math.max(SUELO, y + (alto - LUZ) / 2), z + FONDO / 2 + 0.1],
+      mide: [LUZ, LUZ, LUZ],
+      material: 'dato',
+      luz: 1,
+      ...(suya === undefined ? {} : { aparte: [0, suya.sube, 0], turno: turnoDe(i) }),
+    },
+  ];
 }
 
-export const montaje = ({ ordenador, chip }: EstadoDeLasDos): Montaje => ({
-  metros: 1e-2,
-  pose: { mira: [0, 8, 0], distancia: 66, grados: -18, altura: 24 },
-  solidos: [
-    ...BASES,
-    ...montones,
-    ...TARJETAS.map((una, i) => tarjeta(una, una.pieza === ordenador || una.pieza === chip, i)),
-    ...(
-      [
-        ['va-por-el-ordenador', donde(ordenador, [-7, 0.5, 7])],
-        ['va-por-el-chip', donde(chip, [21, 0.5, 7])],
-      ] as const
-    ).map(([id, sitio]): Solido => ({
-      id,
-      forma: 'esfera',
-      mide: [0.6, 0.6, 0.6],
-      material: 'dato',
-      ...sitio,
-    })),
-  ],
-});
+export const montaje = ({ ordenador, chip }: EstadoDeLasDos): Montaje => {
+  const va = (pieza: string): boolean => pieza === ordenador || pieza === chip;
+  return {
+    metros: 1e-2,
+    pose: { mira: [-1, 15, 0], distancia: 104, grados: -18, altura: 20 },
+    solidos: [
+      ...BASES,
+      ...MONTONES.map((uno) => monton(uno, va(uno.pieza))),
+      ...TARJETAS.map((una, i) => tarjeta(una, va(una.pieza), i)),
+      ...luzDe('el-ordenador', ordenador),
+      ...luzDe('el-chip', chip),
+    ],
+  };
+};

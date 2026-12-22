@@ -1,0 +1,42 @@
+---
+/**
+ * El sitio de una figura que el texto ya nombra y que todavía no se puede enseñar. Lo lee quien lee el
+ * libro: dice qué habrá ahí, sin identificadores. Los atributos que se le pasen quedan en la `<figure>`,
+ * para encontrarla. Cuando la figura exista, su componente la dibuja y este deja de salir.
+ */
+interface Props {
+  /** «Aquí irá un simulador que todavía se está construyendo.» */
+  frase: string;
+}
+const { frase, ...atributos } = Astro.props;
+---
+
+<figure class="en-obras" data-en-obras {...atributos}>
+  <p>{frase}</p>
+</figure>
+
+<style>
+  @layer componentes {
+    .en-obras {
+      display: grid;
+      place-items: center;
+      min-block-size: 7rem;
+      margin: var(--e5) 0;
+      padding: var(--e4);
+      border-block: var(--trazo) solid var(--linea);
+      background: linear-gradient(var(--acento-tenue), transparent 60%);
+    }
+
+    .en-obras p {
+      max-inline-size: 26rem;
+      margin: 0;
+      color: var(--tinta-secundaria);
+      font-family: var(--letra-prosa);
+      font-size: var(--cuerpo-prosa);
+      font-style: italic;
+      line-height: var(--interlinea-interfaz);
+      text-align: center;
+      text-wrap: balance;
+    }
+  }
+</style>

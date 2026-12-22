@@ -1,4 +1,6 @@
 ---
+import EnObras from '#ui/texto/EnObras.astro';
+
 interface Props {
   id: string;
   capas?: readonly string[];
@@ -6,4 +8,8 @@ interface Props {
 const { id, capas } = Astro.props;
 ---
 
-<figure data-rayosx={id} data-capas={capas?.join(' ')}></figure>
+<EnObras
+  frase="Aquí irá el mismo programa visto por dentro, hasta las instrucciones que ejecuta la máquina."
+  data-rayosx={id}
+  data-capas={capas?.join(' ')}
+/>

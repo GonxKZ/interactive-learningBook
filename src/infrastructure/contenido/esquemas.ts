@@ -315,6 +315,7 @@ export const portada: z.ZodType<Laboratorio> = z.strictObject({
   titulo: texto,
   resumen: texto,
   mesas: z.tuple([texto], texto),
+  previstas: opcional(z.array(texto)),
 });
 
 /** Lo que exportan `labNN/<mesa>/mesa.ts` e `ins-…/instrumento.ts`: lo que devuelve `registrar`. */

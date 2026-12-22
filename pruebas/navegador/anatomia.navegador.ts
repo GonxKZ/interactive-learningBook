@@ -326,22 +326,44 @@ test('el mismo controlador <anatomia-viva> funciona sobre código coloreado y so
   }
 });
 
-test('un vínculo se toca: el primer clic cuenta qué une y el segundo lleva al otro lado', async ({
-  page,
-}) => {
+/** Elige la L2 y da un punto junto a una de sus líneas, cuando ya ha terminado de colocarse. */
+async function juntoAUnVinculo(page: Page): Promise<readonly [number, number]> {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1440, height: 900 });
   await abrirLamina(page);
   await elegir(page, 'l2');
   const linea = page.locator('svg.dibujo .vinculo[data-encendida] .vinculo__linea').first();
+  await linea.scrollIntoViewIfNeeded();
   const caja = await linea.boundingBox();
   if (caja === null) throw new Error('No se ve ningún vínculo');
-  // Al lado de la línea, no encima: con el dedo no se acierta en dos píxeles.
-  const [x, y] = [caja.x + caja.width / 2 + 5, caja.y + caja.height * 0.25];
-  await page.touchscreen.tap(x, y).catch(() => page.mouse.click(x, y));
+  // Al lado de la línea, no encima: en dos píxeles no se acierta.
+  return [caja.x + caja.width / 2 + 5, caja.y + caja.height * 0.25];
+}
+
+async function cuentaQueUne(page: Page): Promise<void> {
   await expect(page.locator('svg.dibujo .vinculo[data-tocada]')).toHaveCount(1);
   await expect(page.locator('.lamina__estado')).toContainText('entrega datos a «Caché L1 de datos»');
   await expect(page.locator('.ficha[data-pieza="l2"] .vinculo-en-ficha[data-tocada]')).toHaveCount(1);
+}
+
+test('con el ratón, señalar un vínculo cuenta qué une y el clic lleva al otro lado', async ({ page }) => {
+  const punto = await juntoAUnVinculo(page);
+  await page.mouse.move(...punto);
+  await cuentaQueUne(page);
+  await page.mouse.click(...punto);
+  await expect(page.locator('.ficha[data-pieza="l1d"]')).toHaveAttribute('data-elegida', '');
+});
+
+test.describe('con el dedo', () => {
+  test.use({ hasTouch: true });
+
+  test('el primer toque en un vínculo cuenta qué une y el segundo lleva al otro lado', async ({ page }) => {
+    const punto = await juntoAUnVinculo(page);
+    await page.touchscreen.tap(...punto);
+    await cuentaQueUne(page);
+    await page.touchscreen.tap(...punto);
+    await expect(page.locator('.ficha[data-pieza="l1d"]')).toHaveAttribute('data-elegida', '');
+  });
 });
 
 test('señalar una relación en la ficha enciende su línea', async ({ page }) => {

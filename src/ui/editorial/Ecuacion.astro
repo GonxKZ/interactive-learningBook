@@ -1,8 +1,13 @@
 ---
+import EnObras from '#ui/texto/EnObras.astro';
+
 interface Props {
   id: string;
 }
 const { id } = Astro.props;
 ---
 
-<figure data-ecuacion={id}></figure>
+<EnObras
+  frase="Aquí irá una fórmula para tocar símbolo a símbolo, que todavía se está componiendo."
+  data-ecuacion={id}
+/>

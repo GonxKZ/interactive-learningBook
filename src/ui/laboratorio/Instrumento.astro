@@ -1,4 +1,6 @@
 ---
+import EnObras from '#ui/texto/EnObras.astro';
+
 interface Props {
   id: string;
   escena?: string;
@@ -6,4 +8,8 @@ interface Props {
 const { id, escena } = Astro.props;
 ---
 
-<figure data-instrumento={id} data-escena={escena}></figure>
+<EnObras
+  frase="Aquí irá un simulador que todavía se está construyendo."
+  data-instrumento={id}
+  data-escena={escena}
+/>

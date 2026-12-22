@@ -93,7 +93,7 @@ Una ilustración hecha de piezas que se exploran una a una. Con `pieza` se abre 
 
 ### `<Diseccion id>`
 
-Una declaración, una instrucción o una fórmula desmontada símbolo a símbolo, con sus relaciones. Los datos están en `contenido/disecciones/<id>.ts`.
+Un programa corto, una declaración o una instrucción que se toca pieza a pieza: qué es cada trozo, por qué está, qué pasa si falta y con cuáles está unido. Los datos están en `contenido/disecciones/<id>.ts` y se escriben como dice [disecciones.md](disecciones.md).
 
 ```mdx
 <Diseccion id="dis-static" />
@@ -163,7 +163,7 @@ Una línea temporal pequeña con los hitos indicados y lo que pasó entre ellos.
 
 ## Código y evidencia
 
-### `<Codigo ejemplo archivo region? resalta?>` y `<Salida ejemplo paso?>`
+### `<Codigo ejemplo archivo region? resalta? sinDesenlace?>` y `<Salida ejemplo paso?>`
 
 Código de `ejemplos/` y lo que produjo al ejecutarlo. Las regiones se marcan en el código con comentarios `// region: nombre` y `// endregion`.
 

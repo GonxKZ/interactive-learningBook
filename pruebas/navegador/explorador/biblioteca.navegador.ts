@@ -307,6 +307,8 @@ test('el mapa dibuja las 1753 obras y distingue responder de ir detrás', async 
   await expect(page.locator('.mapa__sucesiones path')).toHaveCount(158);
   expect(await trazo('.mapa__curvas path')).toBe('none');
   expect(await trazo('.mapa__sucesiones path')).not.toBe('none');
+  // Se abre con un hilo de cinco pasos ya dibujado.
+  await expect(page.locator('.mapa__hilo path')).toHaveCount(4);
   await expect(page.locator('.mapa__leyenda')).toContainText('Son 54.');
   await expect(page.locator('.mapa__leyenda')).toContainText(
     'Son 158, y eso no quiere decir que le respondiera.',
@@ -350,7 +352,7 @@ test('una obra que solo va detrás de otra lo dice, sin contarlo como respuesta'
   await expect(ficha).toContainText(
     'Van seguidas en el tiempo. No quiere decir que una respondiera a la otra.',
   );
-  expect(await page.locator('.mapa__sucesiones path[data-dentro]').count()).toBeGreaterThan(0);
+  expect(await page.locator('.mapa__hilo .mapa__detras').count()).toBeGreaterThan(0);
 });
 
 test('el mapa se recorre con el teclado', async ({ page }) => {
@@ -468,6 +470,43 @@ test('en pantalla ancha cada paso va junto a su año, sin pisar a otro, con una 
     expect(await page.locator('.mapa__guias path').count(), ruta).toBe(lados.length);
   }
 });
+
+for (const [ancho, letra] of [
+  [320, 1],
+  [768, 1],
+  [1024, 1],
+  [1280, 1],
+  [1440, 1],
+  [1920, 1],
+  [1024, 2],
+  [1440, 2],
+] as const) {
+  test(`a ${ancho} px y con la letra por ${letra}, la explicación no pisa el tronco, las capas ni los pasos`, async ({
+    page,
+  }) => {
+    await abrir(page, { ruta: '/biblioteca/', ancho, letra });
+    const caja = async (selector: string) => {
+      const suya = await page.locator(selector).first().boundingBox();
+      if (suya === null) throw new Error(`No se ve ${selector}`);
+      return suya;
+    };
+    const explicacion = await caja('.mapa__cabecera');
+    const pisa = (otra: typeof explicacion): boolean =>
+      explicacion.x < otra.x + otra.width &&
+      otra.x < explicacion.x + explicacion.width &&
+      explicacion.y < otra.y + otra.height &&
+      otra.y < explicacion.y + explicacion.height;
+    expect(pisa(await caja('.mapa__capas'))).toBe(false);
+    expect(pisa(await caja('.mapa__lado'))).toBe(false);
+    // O va encima del mapa, o cabe a la izquierda de sus marcas.
+    const lienzo = await caja('.mapa__lienzo');
+    const marcas = await page
+      .locator('.marca')
+      .evaluateAll((todas) => todas.map((marca) => marca.getBoundingClientRect().left));
+    const encima = explicacion.y + explicacion.height <= lienzo.y;
+    expect(encima || explicacion.x + explicacion.width < Math.min(...marcas)).toBe(true);
+  });
+}
 
 test('en un teléfono, el dedo elige la obra más cercana y los pasos van debajo del mapa', async ({
   browser,

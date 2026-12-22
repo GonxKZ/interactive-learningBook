@@ -14,6 +14,16 @@ describe('las curvas entre obras', () => {
     );
   });
 
+  it('sin apertura mínima, la de dos años vecinos apenas sale y la de un mismo año no sale', () => {
+    const pegada = { minimo: 0, porFila: 0.3 };
+    expect(trazarArco({ x: 4, y: 10.5 }, { x: 1, y: 9.5 }, 'derecha', 70, pegada)).toBe(
+      'M4 10.5C4.3 10.5 4.3 9.5 1 9.5',
+    );
+    expect(trazarArco({ x: 4, y: 10.5 }, { x: -6, y: 10.5 }, 'izquierda', 70, pegada)).toBe(
+      'M4 10.5C-6 10.5 -6 10.5 -6 10.5',
+    );
+  });
+
   it('nunca pasa del borde del mapa', () => {
     expect(trazarArco({ x: 0, y: 90 }, { x: 0, y: 0 }, 'derecha', 40)).toBe('M0 90C40 90 40 0 0 0');
     expect(trazarArco({ x: 0, y: 90 }, { x: 0, y: 0 }, 'izquierda', 40)).toBe('M0 90C-40 90 -40 0 0 0');

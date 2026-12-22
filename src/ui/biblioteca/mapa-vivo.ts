@@ -21,9 +21,8 @@ import {
   fichaDeSeleccion,
   nombrarObra,
 } from '#aplicacion/biblioteca/mapa/ficha.ts';
-import type { PasoDeFicha } from '#aplicacion/biblioteca/mapa/ficha.ts';
 import { momentosDe } from '#aplicacion/biblioteca/mapa/hilo.ts';
-import { curvaEntre, repartirPorVolumen } from '#aplicacion/biblioteca/mapa/mapa.ts';
+import { curvaDeSucesion, curvasDelHilo, repartirPorVolumen } from '#aplicacion/biblioteca/mapa/mapa.ts';
 import type { Mapa } from '#aplicacion/biblioteca/mapa/mapa.ts';
 import { cifra } from '#aplicacion/biblioteca/nombres.ts';
 import type { IdCapitulo, IdRecurso } from '#dominio/compartido/identificadores.ts';
@@ -84,7 +83,6 @@ export class MapaDeLaBiblioteca extends HTMLElement {
   #acabaDeArrastrar = false;
   #arrastre: { readonly inicio: number; readonly y: number; movido: boolean } | null = null;
   #controlador: AbortController | null = null;
-  readonly #ancha = matchMedia('(min-width: 64rem)');
 
   connectedCallback(): void {
     this.#controlador = new AbortController();
@@ -238,7 +236,6 @@ export class MapaDeLaBiblioteca extends HTMLElement {
     const deObra = fichaDeObra(mapa, posicion);
     const dePregunta = deObra === null && pregunta !== null ? fichaDePregunta(mapa, pregunta) : null;
     let respuestas: readonly number[] = [];
-    let suyos: readonly number[] = [];
     let anuncio = 'El mapa, sin nada elegido';
 
     if (deObra !== null) {
@@ -248,23 +245,29 @@ export class MapaDeLaBiblioteca extends HTMLElement {
           cerrar: pregunta === null ? 'Dejar de mirarla' : 'Volver a la pregunta',
         }),
       );
-      this.#pintarHilo(mapa, deObra.pasos);
+      const suyos = momentosDe(mapa.datos, posicion);
+      const detras = mapa.datos.sucesiones.filter(
+        ({ desde, hacia }) => suyos.includes(desde) || suyos.includes(hacia),
+      );
+      this.#pintarHilo(
+        curvasDelHilo(mapa, deObra.pasos),
+        detras.map((sucesion) => curvaDeSucesion(mapa, sucesion)),
+      );
       const suHoja = centroDe(mapa.disposicion, posicion);
       this.#pintarMarcas([
         ...deObra.pasos.map(({ marca, anio }) => ({ ...marca, anio })),
         ...(suHoja === null ? [] : [{ ...suHoja, elegida: true }]),
       ]);
-      suyos = momentosDe(mapa.datos, posicion);
       anuncio = deObra.obra.titulo;
     } else if (dePregunta !== null) {
       seccion.replaceChildren(...escribirFichaDePregunta(entorno, dePregunta));
-      this.#pintarHilo(mapa, []);
+      this.#pintarHilo([]);
       this.#pintarMarcas(dePregunta.fuentes.map(({ hoja }) => hoja));
       anuncio = dePregunta.capitulo.pregunta;
     } else if (encendidas !== null) {
       const ficha = fichaDeSeleccion(mapa, new Set(Array.from(encendidas)), anios);
       seccion.replaceChildren(...escribirFichaDeSeleccion(entorno, ficha, encendidas.length, anios));
-      this.#pintarHilo(mapa, ficha.pasos);
+      this.#pintarHilo(curvasDelHilo(mapa, ficha.pasos));
       this.#pintarMarcas(ficha.pasos.map(({ marca, anio }) => ({ ...marca, anio })));
       ({ respuestas } = ficha);
       anuncio = '';
@@ -276,10 +279,6 @@ export class MapaDeLaBiblioteca extends HTMLElement {
     this.querySelectorAll('.mapa__curvas path').forEach((curva, k) => {
       curva.toggleAttribute('data-dentro', respuestas.includes(k));
     });
-    this.querySelectorAll('.mapa__sucesiones path').forEach((curva, k) => {
-      const { desde = -1, hacia = -1 } = mapa.datos.sucesiones[k] ?? {};
-      curva.toggleAttribute('data-dentro', suyos.includes(desde) || suyos.includes(hacia));
-    });
     // Cuántas obras deja el filtro ya lo anuncia el explorador.
     if (anuncio !== '') this.#decir(anuncio);
     this.#loQueSeCuenta = clave;
@@ -287,17 +286,20 @@ export class MapaDeLaBiblioteca extends HTMLElement {
     this.#colocarPasos();
   }
 
-  #pintarHilo(mapa: Mapa, pasos: readonly PasoDeFicha[]): void {
+  /** Las respuestas del hilo y, de puntos, las obras que solo van delante o detrás. */
+  #pintarHilo(respuestas: readonly string[], sucesiones: readonly string[] = []): void {
     const hilo = this.#uno('.mapa__hilo');
     if (hilo === null) return;
-    const curvas = pasos.slice(1).flatMap(({ marca: desde }, k) => {
-      const hacia = pasos[k]?.marca;
-      if (hacia === undefined) return [];
+    const dibujar = (trazo: string, clase = ''): SVGPathElement => {
       const curva = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      curva.setAttribute('d', curvaEntre(mapa, desde, hacia));
-      return [curva];
-    });
-    hilo.replaceChildren(...curvas);
+      curva.setAttribute('d', trazo);
+      if (clase !== '') curva.classList.add(clase);
+      return curva;
+    };
+    hilo.replaceChildren(
+      ...sucesiones.map((trazo) => dibujar(trazo, 'mapa__detras')),
+      ...respuestas.map((trazo) => dibujar(trazo)),
+    );
     // Se vuelve a dibujar desde abajo, en el orden en que ocurrió.
     hilo.removeAttribute('data-nuevo');
     void hilo.getBoundingClientRect();
@@ -330,9 +332,11 @@ export class MapaDeLaBiblioteca extends HTMLElement {
     guias.replaceChildren();
     if (lista === null) return;
     const pasos = [...lista.querySelectorAll<HTMLElement>('.paso')];
-    lista.toggleAttribute('data-colocados', this.#ancha.matches);
-    this.toggleAttribute('data-con-guias', this.#ancha.matches);
-    if (!this.#ancha.matches) {
+    // Lo decide la hoja de estilo, según lo que mide el mapa y el tamaño de la letra.
+    const alLado = getComputedStyle(guias).getPropertyValue('--pasos-al-lado').trim() === '1';
+    lista.toggleAttribute('data-colocados', alLado);
+    this.toggleAttribute('data-con-guias', alLado);
+    if (!alLado) {
       lista.style.blockSize = '';
       return;
     }

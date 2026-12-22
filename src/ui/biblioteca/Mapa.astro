@@ -10,7 +10,12 @@
  */
 import { trazarHojas } from '#aplicacion/biblioteca/mapa/disposicion.ts';
 import type { FichaDeObra } from '#aplicacion/biblioteca/mapa/ficha.ts';
-import { curvaDe, curvaDeSucesion, repartirPorVolumen } from '#aplicacion/biblioteca/mapa/mapa.ts';
+import {
+  curvaDe,
+  curvaDeSucesion,
+  curvasDelHilo,
+  repartirPorVolumen,
+} from '#aplicacion/biblioteca/mapa/mapa.ts';
 import type { Mapa } from '#aplicacion/biblioteca/mapa/mapa.ts';
 import { cifra } from '#aplicacion/biblioteca/nombres.ts';
 import type { PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
@@ -57,15 +62,6 @@ const conObras = indice.totalPorAnio.flatMap((cuantas, k) =>
   cuantas > 0 ? [{ anio: anios.desde + k, cuantas }] : [],
 );
 
-/** Las respuestas del hilo del ejemplo, para dibujarlas ya encendidas. */
-const hiloDelEjemplo = ejemplo.pasos.flatMap(({ marca }) => {
-  const momento = mapa.marcas.indexOf(marca);
-  return momento === -1 ? [] : [momento];
-});
-const enElHilo = datos.respuestas.filter(({ desde, hacia }) => {
-  const k = hiloDelEjemplo.indexOf(desde);
-  return k > 0 && hiloDelEjemplo[k - 1] === hacia;
-});
 const lugarX = (x: number): number => (x + anchura / 2) / anchura;
 ---
 
@@ -142,8 +138,8 @@ const lugarX = (x: number): number => (x + anchura / 2) / anchura;
         </g>
       </svg>
       <svg class="mapa__dibujo mapa__hilo" viewBox={caja} preserveAspectRatio="none" aria-hidden="true">
-        {enElHilo.map((respuesta) => (
-          <path d={curvaDe(mapa, respuesta)} />
+        {curvasDelHilo(mapa, ejemplo.pasos).map((curva) => (
+          <path d={curva} />
         ))}
       </svg>
       <div class="mapa__marcas" aria-hidden="true">

@@ -7,6 +7,7 @@
 .mapa {
   display: block;
   margin-block-end: var(--e7);
+  container: mapa / inline-size;
   --alto-de-fila: 6px;
   --alto-del-mapa: calc(var(--filas) * var(--alto-de-fila));
 }
@@ -86,16 +87,24 @@
   margin-block-start: var(--e5);
 }
 
-@media (min-width: 64rem) {
+/* Lo que se cuenta, al lado del mapa. Se mide el mapa y no la ventana: así también cuenta el tamaño de la letra. */
+@container mapa (min-width: 58rem) {
   .mapa__cuerpo {
     grid-template-columns: 2.5rem minmax(0, 1fr) clamp(20rem, 30%, 27rem);
-    grid-template-rows: auto 1fr;
-    column-gap: 0;
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .mapa__cuerpo > :is(.mapa__anios, .mapa__lienzo) {
+    grid-row: 2;
   }
 
   .mapa__cuerpo > .mapa__capas {
-    grid-row: 2;
+    grid-row: 3;
     grid-column: 1 / span 2;
+  }
+
+  .mapa__guias {
+    --pasos-al-lado: 1;
   }
 
   .mapa__pasos .paso__porque {
@@ -103,21 +112,24 @@
     line-height: 1.4;
   }
 
-  /* Abajo, donde el tronco es estrecho, sobra sitio a su izquierda. */
-  .mapa__cabecera {
-    position: absolute;
-    inset-block-start: calc(var(--alto-del-mapa) - 14.5rem);
-    inset-inline-start: 4.5rem;
-    inline-size: clamp(13rem, 18vw, 17rem);
-    margin: 0;
-    font-size: var(--cuerpo-nota);
-  }
-
   .mapa__lado {
-    grid-row: 1 / span 2;
+    grid-row: 2 / span 2;
     grid-column: 3;
     margin-block-start: 0;
     padding-inline-start: var(--e8);
+  }
+}
+
+/* Abajo, donde el tronco es estrecho, sobra sitio a su izquierda. Crece hacia arriba: nunca pisa las capas. */
+@container mapa (min-width: 74rem) {
+  .mapa__cabecera {
+    position: absolute;
+    inset-block-start: var(--alto-del-mapa);
+    inset-inline-start: 4.5rem;
+    translate: 0 -100%;
+    inline-size: clamp(13rem, 20cqi, 17rem);
+    margin: 0;
+    font-size: var(--cuerpo-nota);
   }
 }
 
@@ -261,12 +273,6 @@
   stroke-opacity: 0.07;
 }
 
-.mapa .mapa__sucesiones path[data-dentro] {
-  stroke: var(--acento);
-  stroke-width: 2.5px;
-  stroke-opacity: 1;
-}
-
 .mapa .mapa__curvas path[data-dentro] {
   stroke: var(--acento);
   stroke-opacity: 0.6;
@@ -286,6 +292,12 @@
 .mapa__hilo path {
   stroke: var(--acento);
   stroke-width: 2.5px;
+}
+
+.mapa__hilo .mapa__detras {
+  stroke-width: 3px;
+  stroke-dasharray: 0 5;
+  stroke-linecap: round;
 }
 
 /* — Lo que se señala — */

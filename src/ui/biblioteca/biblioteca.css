@@ -19,6 +19,7 @@
 
 .biblioteca__pagina--mapa {
   max-inline-size: 90rem;
+  padding-inline: clamp(var(--e3), 2.5vw, var(--e6));
 }
 
 .biblioteca__pagina--ficha {
@@ -494,7 +495,8 @@ a:focus-visible {
   gap: var(--e2);
 }
 
-.ficha__lista a {
+.ficha__lista a,
+.ficha__en-el-mapa a {
   color: var(--tinta);
   text-underline-offset: 0.2em;
   overflow-wrap: anywhere;

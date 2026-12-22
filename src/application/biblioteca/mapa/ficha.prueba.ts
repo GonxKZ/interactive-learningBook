@@ -6,7 +6,7 @@ import { indexar } from '../indice.ts';
 import { BIBLIOTECA, ESCRITOS, hito, PLAN, POR_QUE, responde } from './_pruebas/biblioteca.ts';
 import { prepararDatosDelMapa } from './datos.ts';
 import { buscarPreguntas, fichaDeObra, fichaDePregunta, fichaDeSeleccion, nombrarObra } from './ficha.ts';
-import { curvaDe, curvaDeSucesion, prepararMapa, repartirPorVolumen } from './mapa.ts';
+import { curvaDe, curvaDeSucesion, curvasDelHilo, prepararMapa, repartirPorVolumen } from './mapa.ts';
 
 function mapaDe(biblioteca: typeof BIBLIOTECA, porQue: ReadonlyMap<IdArista, string> = POR_QUE) {
   const catalogo = compactar(biblioteca, PLAN);
@@ -44,6 +44,21 @@ describe('la curva de una respuesta', () => {
   it('sin alguno de los dos momentos no hay curva', () => {
     expect(curvaDe(mapa, { desde: 0, hacia: 99, porQue: '' })).toBe('');
     expect(curvaDe(mapa, { desde: 99, hacia: 0, porQue: '' })).toBe('');
+  });
+});
+
+describe('las curvas de un hilo', () => {
+  it('hay una por cada paso menos el primero, y sube del más antiguo al más reciente', () => {
+    const pasos = [{ marca: { x: 2, y: 5.5 } }, { marca: { x: 0, y: 10.5 } }, { marca: { x: 1, y: 40.5 } }];
+    const curvas = curvasDelHilo(mapa, pasos);
+    expect(curvas).toHaveLength(2);
+    expect(curvas[0]).toMatch(/^M0 10\.5C.* 2 5\.5$/u);
+    expect(curvas[1]).toMatch(/^M1 40\.5C.* 0 10\.5$/u);
+  });
+
+  it('un paso solo, o ninguno, no tiene curva', () => {
+    expect(curvasDelHilo(mapa, [])).toEqual([]);
+    expect(curvasDelHilo(mapa, [{ marca: { x: 2, y: 5.5 } }])).toEqual([]);
   });
 });
 

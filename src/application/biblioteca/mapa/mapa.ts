@@ -1,6 +1,7 @@
 /** Todo lo que hace falta para dibujar el mapa y moverse por él, preparado una sola vez. */
 import type { Indice } from '../indice.ts';
 import { trazarArco } from './arcos.ts';
+import type { Apertura } from './arcos.ts';
 import { disponerCatalogo } from './datos.ts';
 import type { DatosDelMapa } from './datos.ts';
 import { centroDe, filaDelAnio } from './disposicion.ts';
@@ -65,7 +66,7 @@ export function prepararMapa(indice: Indice, datos: DatosDelMapa): Mapa {
 }
 
 /** La curva que une dos puntos del mapa, por el lado en el que está el segundo, el de la obra que responde. */
-export const curvaEntre = ({ disposicion }: Mapa, desde: Punto, hacia: Punto): string =>
+const curvaEntre = ({ disposicion }: Mapa, desde: Punto, hacia: Punto): string =>
   trazarArco(desde, hacia, hacia.x >= 0 ? 'derecha' : 'izquierda', disposicion.ancho / 2);
 
 /** La curva de una respuesta, entre las marcas de sus dos momentos. */
@@ -75,8 +76,18 @@ export function curvaDe(mapa: Mapa, { desde, hacia }: Respuesta): string {
   return origen === undefined || destino === undefined ? '' : curvaEntre(mapa, origen, destino);
 }
 
-/** Las sucesiones van más pegadas al tronco que las respuestas, para que no se confundan. */
-const HOJAS_POR_FILA_DE_UNA_SUCESION = 0.3;
+/** Las curvas de un hilo contado del paso más reciente al más antiguo, cada una de un paso al de encima. */
+export const curvasDelHilo = (mapa: Mapa, pasos: readonly { readonly marca: Punto }[]): readonly string[] =>
+  pasos.slice(1).flatMap(({ marca: desde }, k) => {
+    const hacia = pasos[k]?.marca;
+    return hacia === undefined ? [] : [curvaEntre(mapa, desde, hacia)];
+  });
+
+/**
+ * Las sucesiones van pegadas al tronco, para que no se confundan con las respuestas. Entre años vecinos no
+ * salen de él: quedan bajo las hojas hasta que se elige una de sus obras.
+ */
+const DE_UNA_SUCESION: Apertura = { minimo: 0, porFila: 0.3 };
 
 /** La curva de dos momentos seguidos, por el otro lado que la de una respuesta. */
 export function curvaDeSucesion({ marcas, disposicion }: Mapa, { desde, hacia }: Sucesion): string {
@@ -84,7 +95,7 @@ export function curvaDeSucesion({ marcas, disposicion }: Mapa, { desde, hacia }:
   const destino = marcas[hacia];
   if (origen === undefined || destino === undefined) return '';
   const lado = destino.x >= 0 ? 'izquierda' : 'derecha';
-  return trazarArco(origen, destino, lado, disposicion.ancho / 2, HOJAS_POR_FILA_DE_UNA_SUCESION);
+  return trazarArco(origen, destino, lado, disposicion.ancho / 2, DE_UNA_SUCESION);
 }
 
 /** Las obras de cada volumen, para dar a cada uno su tono. Un volumen sin obras no sale. */
